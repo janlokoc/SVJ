@@ -1326,6 +1326,234 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('V Záznamech správce vidí neúspěšné přihlášení přes Google i zrušení propojení (kdo, kdy, poskytovatel).');
     }
 
+    // Dnešní datum podle webu (časové pásmo Praha) a posun o dny – pro rozvrhy a umělé odečty.
+    const [pToday, pWeekday] = execFileSync('php', ['-r', 'date_default_timezone_set("Europe/Prague"); echo date("Y-m-d N");']).toString().trim().split(' ');
+    const addD = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+    const helpLink = async (page, slug) => !!(await page.$(`main .page-head a.help-link[href$="/admin/napoveda/${slug}"]`));
+
+    // ---------- Úklid a údržba s potvrzením QR ----------
+    begin('uklid-a-udrzba-qr', 'Načtení QR kódu skutečným telefonem (fotoaparát iPhonu nebo Androidu) jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je, že QR kód na listu obsahuje adresu stránky pro potvrzení (shodný s kódem vytvořeným pro tuto adresu), a stránka pro pracovníka v prohlížeči o šířce telefonu 390 px. Tisk listu na tiskárně jsme neověřovali. Běh zkoušel týdenní činnost; rozvrh každý druhý týden a měsíčně a lhůty pro započtení potvrzení (7 a 15 dní) pokrývají unit testy. Firma a pracovník jsou smyšlení.');
+    {
+      await admin.goto(T + '/admin/cinnosti');
+      check(await helpLink(admin, 'uklid-a-udrzba-qr'), 'odkaz na návod u nadpisu');
+      check(await navGroup(admin, '/admin/cinnosti') === 'Provoz domu', 'Úklid a údržba (QR) v menu Provoz domu');
+      await admin.click('main a:has-text("+ Přidat činnost")');
+      await admin.fill('[name=title]', 'Úklid schodiště'); await admin.fill('[name=place]', 'Vchod A, přízemí až 3. patro');
+      const supId = sql("SELECT id FROM suppliers WHERE name = 'Úklid Čistý dům'");
+      await admin.selectOption('[name=supplier_id]', supId); await admin.selectOption('[name=freq]', 'weekly'); await admin.selectOption('[name=weekday]', pWeekday);
+      await admin.fill('[name=start_date]', addD(pToday, -22));
+      check(await admin.isChecked('[name=public_last]') && await admin.isChecked('[name=active]'), 'nová činnost: ukázat obyvatelům a běží – předvoleno');
+      await shot(admin.locator('main form.card'), 'uklid-1-cinnost.jpg');
+      await admin.click('main form.card button[type=submit]');
+      const cid = (/\/admin\/cinnosti\/(\d+)$/.exec(admin.url()) || [])[1];
+      const f1 = await flash(admin);
+      check(!!cid && f1.includes('Činnost je uložená') && f1.includes('Nezapomeňte firmě nastavit PIN') && f1.includes('Firma zatím nemá PIN'), 'činnost uložena, výzva k PINu: ' + f1);
+      step('Správce založil činnost „Úklid schodiště“ (každý týden, firma Úklid Čistý dům z evidence dodavatelů, platí od data před třemi týdny); web upozornil, že firma ještě nemá PIN.');
+      await admin.goto(T + '/admin/cinnosti');
+      check((await text(admin, '.cin-table')).includes('chybí PIN firmy'), 'přehled: chybí PIN firmy');
+      await admin.selectOption('#piny [name=supplier_id]', supId); await admin.fill('#piny [name=pin]', '4821'); await admin.click('#piny button[type=submit]');
+      check((await flash(admin)).includes('PIN firmy je uložený'), 'PIN uložen');
+      const hash = sql(`SELECT pin_hash FROM cin_pins WHERE supplier_id = ${supId}`);
+      check(hash.startsWith('$') && !hash.includes('4821'), 'PIN uložen jen jako hash');
+      check(!(await text(admin, '.cin-table')).includes('chybí PIN firmy') && (await text(admin, '#piny')).includes('PIN nastaven ' + czDate(pToday)), 'u firmy vidět, kdy byl PIN nastaven');
+      step('V části PIN firem nastavil PIN 4821; web ho uložil jen jako hash (zpět ho nezobrazí) a u firmy ukazuje datum nastavení.');
+      await shot(admin.locator('#piny'), 'uklid-2-pin.jpg');
+
+      const token = sql(`SELECT token FROM cin_tasks WHERE id = ${cid}`);
+      const link = T + '/hotovo/' + token;
+      check(/^[a-f0-9]{40}$/.test(token), 'adresa z QR je neuhodnutelná (40 znaků)');
+      await admin.goto(T + `/admin/cinnosti/${cid}/tisk`);
+      const sheet = await text(admin, '.cin-sheet');
+      check(sheet.includes('Úklid schodiště') && sheet.includes('Vchod A, přízemí až 3. patro') && sheet.includes('Každý týden') && sheet.includes('Zadejte PIN své firmy') && sheet.includes('Hotovo'), 'list: činnost, místo, rozvrh, návod pro pracovníka');
+      const dOf = (svg) => (/ d="([^"]+)"/.exec(svg) || [])[1];
+      const want = dOf(execFileSync('php', ['-r', 'require "app/qr.php"; echo qr_svg(getenv("L"), "x");'], { env: { ...env, L: link }, cwd: ROOT }).toString());
+      check(!!want && (await admin.getAttribute('.cin-sheet-qr svg path', 'd')) === want, 'QR kód na listu kóduje adresu ' + link.replace(token, '…'));
+      step('List s QR kódem (A5) obsahuje název domu a činnosti, místo, rozvrh a třikrokový návod; QR kód je shodný s kódem vytvořeným pro adresu stránky pro potvrzení.');
+      await shot(admin.locator('.cin-sheet'), 'uklid-3-list.jpg');
+
+      // Pracovník: telefon bez přihlášení
+      const wctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' }); await offline(wctx);
+      const w = await wctx.newPage(); w.setDefaultTimeout(10000);
+      const r0 = await w.goto(link);
+      const wt = await text(w, 'body');
+      check(r0.status() === 200 && wt.includes('Úklid schodiště') && wt.includes('Vchod A, přízemí až 3. patro'), 'stránka z QR bez přihlášení: název a místo');
+      check(!wt.includes('Čistý dům') && !wt.includes('777 100 204') && !wt.includes('Novák') && !(await w.$('a[href*="/admin"]')), 'stránka z QR neukazuje jiné údaje domu');
+      check(await w.evaluate(() => document.documentElement.scrollWidth) <= 390, 'na šířce telefonu 390 px bez vodorovného posouvání');
+      check((await w.getAttribute('[name=pin]', 'inputmode')) === 'numeric' && (await w.getAttribute('[name=pin]', 'type')) === 'password', 'PIN: číselná klávesnice, skryté znaky');
+      await shot(w.locator('main.cin-confirm'), 'uklid-4-telefon.jpg');
+      await w.fill('[name=pin]', '1111'); await Promise.all([w.waitForNavigation(), w.click('.cin-done')]);
+      check((await text(w, 'body')).includes('PIN nesouhlasí') && sql(`SELECT COUNT(*) FROM cin_confirms WHERE task_id = ${cid}`) === '0', 'špatný PIN: chyba, nic se neuložilo');
+      const photo = path.join(STORE, 'schodiste.jpg');
+      execFileSync('php', ['-r', '$i = imagecreatetruecolor(800, 600); imagefill($i, 0, 0, imagecolorallocate($i, 196, 180, 140)); imagejpeg($i, $argv[1]);', photo]);
+      await w.fill('[name=pin]', '4821'); await w.fill('[name=note]', 'Rozbitá žárovka ve 2. patře'); await w.setInputFiles('[name=photo]', photo);
+      await Promise.all([w.waitForNavigation(), w.click('.cin-done')]);
+      const ok = await text(w, 'body');
+      check(ok.includes('Děkujeme, zapsáno') && ok.includes(`(termín ${czDate(pToday)})`), 'potvrzeno k dnešnímu termínu: ' + ok.slice(0, 200));
+      const conf = sql(`SELECT due_date || '|' || ip || '|' || length(photo) || '|' || note FROM cin_confirms WHERE task_id = ${cid}`);
+      check(conf === `${pToday}|127.0.0.x|36|Rozbitá žárovka ve 2. patře`, 'uloženo: termín, zkrácená IP, fotka, poznámka: ' + conf);
+      check(await w.evaluate(() => document.documentElement.scrollWidth) <= 390, 'potvrzení na šířce telefonu bez posouvání');
+      step('Pracovník na telefonu (390 px, bez přihlášení) vidí jen název domu, činnost a místo; se špatným PINem web napsal „PIN nesouhlasí“ a nic neuložil, se správným PINem, poznámkou a fotkou potvrdil „Hotovo“ k dnešnímu termínu. Uložila se zkrácená IP adresa (127.0.0.x).');
+      await shot(w.locator('main.cin-confirm'), 'uklid-5-zapsano.jpg');
+      for (let i = 0; i < 7; i++) { await w.goto(link); await w.fill('[name=pin]', '0000'); await Promise.all([w.waitForNavigation(), w.click('.cin-done')]); }
+      await w.goto(link); await w.fill('[name=pin]', '4821'); await Promise.all([w.waitForNavigation(), w.click('.cin-done')]);
+      check((await text(w, 'body')).includes('Příliš mnoho chybných pokusů') && !(await w.$('[name=pin]')) && sql(`SELECT COUNT(*) FROM cin_confirms WHERE task_id = ${cid}`) === '1', 'po 8 chybných PINech zablokováno i se správným PINem');
+      step('Po 8 chybných PINech z jednoho zařízení web další zadání (i se správným PINem) odmítl: „Příliš mnoho chybných pokusů. Zkuste to prosím za 15 minut.“');
+      run('DELETE FROM cin_attempts');
+      check((await w.goto(T + '/hotovo/' + 'ab'.repeat(20))).status() === 404, 'neznámý kód: stránka neexistuje');
+      await wctx.close();
+
+      // Výbor: přehled, detail, úvodní stránka, e-mail
+      await admin.goto(T + '/admin/cinnosti');
+      const missing = await admin.locator('.cin-table .cin-dot.cin-missing').count();
+      const doneN = await admin.locator('.cin-table .cin-dot.cin-done').count();
+      check(missing === 3 && doneN === 1, `přehled: 3× chybí, 1× hotovo (${missing}, ${doneN})`);
+      await shot(admin.locator('.cin-table'), 'uklid-6-prehled.jpg');
+      await admin.goto(T + `/admin/cinnosti/${cid}`);
+      const hist = await text(admin, 'section[aria-labelledby=cin-hist-h]');
+      check((hist.match(/Chybí potvrzení/g) || []).length === 3 && hist.includes('Rozbitá žárovka ve 2. patře') && hist.includes('IP 127.0.0.x'), 'detail: tři chybějící termíny, potvrzení s poznámkou a IP');
+      const photoUrl = await admin.getAttribute('section[aria-labelledby=cin-hist-h] a:has-text("fotka")', 'href');
+      const pr = await admin.evaluate(async (u) => { const r = await fetch(u); return [r.status, r.headers.get('content-type') || '']; }, photoUrl);
+      check(pr[0] === 200 && pr[1].startsWith('image/jpeg'), 'fotka k potvrzení se správci otevře: ' + pr.join(' '));
+      await shot(admin.locator('section[aria-labelledby=cin-hist-h]'), 'uklid-7-historie.jpg', 700);
+      await admin.goto(T + '/admin');
+      check((await text(admin)).includes('Chybí potvrzení úklidu nebo údržby (za 30 dní): 3'), 'úvodní stránka administrace: počet chybějících potvrzení');
+      const m0 = mailLen(); await daily();
+      const am = mailsSince(m0).filter((m) => m.subject.includes('Chybí potvrzení úklidu nebo údržby'));
+      check(am.length >= 1 && am.every((m) => m.body.includes('Úklid schodiště') && m.body.includes(czDate(addD(pToday, -7))) && m.body.includes(czDate(addD(pToday, -14))) && !m.body.includes(czDate(addD(pToday, -21)))),
+        'e-mail správcům: chybějící termíny za posledních 14 dní');
+      check(am.some((m) => m.to.includes(who.admin)), 'e-mail dostal správce webu');
+      const m1 = mailLen(); await daily();
+      check(!mailsSince(m1).some((m) => m.subject.includes('Chybí potvrzení úklidu')), 'stejné chybějící potvrzení se neohlásí dvakrát');
+      step(`Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; úvodní stránka administrace hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny ${czDate(addD(pToday, -14))} a ${czDate(addD(pToday, -7))} (kontrola se dívá 14 dní zpět); podruhé už ne.`);
+      await owner.goto(T + '/uklid');
+      const ru = await text(owner);
+      check(ru.includes('Úklid schodiště') && ru.includes('Naposledy:') && ru.includes(czDate(pToday)) && !ru.includes('žárovka'), 'obyvatel: kdy naposledy, bez poznámek');
+      step('Přihlášený obyvatel vidí na stránce Úklid a údržba datum posledního potvrzení a příští termín, ne poznámky ani fotky.');
+    }
+
+    // ---------- Neobvyklá spotřeba vody ----------
+    begin('neobvykla-spotreba-vody', 'Odečty jsou smyšlené, vložené přímo do databáze, jako by je poslala odečtová firma. Upozornění do telefonu (push) při neobvyklé spotřebě ověřovací běh nezkoušel; ověřeny jsou e-maily vlastníkovi a správcům.');
+    {
+      const reads = (unit, meter, kind, series) => run(series.map(([ago, amount]) => `INSERT INTO readings (unit_id, kind, meter_no, amount, read_date) VALUES (${unitId(unit)}, '${kind}', '${meter}', ${amount}, '${addD(pToday, -ago)}');`).join(' '));
+      const save = async () => { await admin.click('main form.card button[type=submit]'); return flash(admin); };
+      await admin.goto(T + '/admin/odecty');
+      await admin.click('main a:has-text("Neobvyklá spotřeba")');
+      check(admin.url().endsWith('/admin/odecty/upozorneni') && await helpLink(admin, 'neobvykla-spotreba-vody'), 'Odečty měřidel → Neobvyklá spotřeba, odkaz na návod');
+      const rule = await text(admin, 'section[aria-labelledby=spot-rule-h]');
+      check(rule.includes('3× vyšší') && rule.includes('0,3 m³ za den') && await admin.isChecked('[name=on]') && await admin.isChecked('[name=owner]'), 'výchozí stav: zapnuto, 3×, 0,3 m³ za den, i vlastníkovi');
+      await admin.fill('[name=factor]', '1');
+      check((await save()).includes('Násobek obvyklé spotřeby zadejte jako číslo od 1,5 do 20'), 'násobek mimo meze odmítnut');
+      await admin.fill('[name=factor]', '3'); await admin.fill('[name=min]', '0,3');
+      check((await save()).includes('Nastavení upozornění je uložené'), 'nastavení uloženo');
+      await admin.evaluate(() => { const a = document.querySelector('section[aria-labelledby=spot-rule-h]'); const f = document.querySelector('main form.card'); const w = document.createElement('div'); w.id = 'spot-shot'; a.before(w); w.append(a, f); });
+      await shot(admin.locator('#spot-shot'), 'spotreba-1-nastaveni.jpg', 1100);
+      step('Správce otevřel Odečty měřidel → Neobvyklá spotřeba: pravidlo je popsané s aktuálními hodnotami (výchozí 3× víc než obvykle a aspoň 0,3 m³ za den, upozornit i vlastníka); násobek 1 web odmítl (povoleno 1,5 až 20).');
+
+      // Tři vodoměry po 10 dnech: únik (0,1 → 0,75 m³/den), nárůst pod 0,3 m³/den (0,05 → 0,25) a nárůst jen 2,5× (0,2 → 0,5).
+      reads('A/5', 'SV-77001', 'sv', [[42, 10], [32, 11], [22, 12], [12, 13], [4, 19]]);
+      reads('A/6', 'SV-77002', 'sv', [[42, 5], [32, 5.5], [22, 6], [12, 6.5], [4, 8.5]]);
+      reads('B/1', 'TV-77003', 'tv', [[42, 3], [32, 5], [22, 7], [12, 9], [4, 13]]);
+      const horak = sql("SELECT u.email FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE u.kind = 'owner' AND uu.unit_id = " + unitId('A/5'));
+      const tenantA5 = sql("SELECT u.email FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE u.kind = 'tenant' AND uu.unit_id = " + unitId('A/5'));
+      let m0 = mailLen(); await daily();
+      let sm = mailsSince(m0).filter((m) => m.subject.includes('Neobvyklá spotřeba vody'));
+      const toOwner = sm.filter((m) => m.to.includes(horak));
+      check(!!horak && toOwner.length === 1 && toOwner[0].body.includes('SV-77001') && toOwner[0].body.includes('0,75 m³ za den') && toOwner[0].body.includes('0,1 m³ za den') && toOwner[0].body.includes('protékající splachovač'),
+        'vlastník jednotky A/5 dostal e-mail s obdobím a spotřebou');
+      check(!!tenantA5 && !sm.some((m) => m.to.includes(tenantA5)), 'nájemník jednotky e-mail nedostal');
+      const toAdmin = sm.filter((m) => m.to.includes(who.admin));
+      check(toAdmin.length === 1 && toAdmin[0].body.includes('SV-77001') && toAdmin[0].body.includes('Vlastník dostal upozornění e-mailem.'), 'souhrn správcům s poznámkou o vlastníkovi');
+      check(!sm.some((m) => m.body.includes('SV-77002') || m.body.includes('TV-77003')), 'bez upozornění: nárůst pod 0,3 m³/den a nárůst jen 2,5×');
+      check(sql("SELECT COUNT(*) FROM spot_alerts WHERE meter_no LIKE '%-7700%'") === '1', 'jedno upozornění v databázi');
+      step('Uměle vložené odečty tří vodoměrů po 10 dnech: (1) 0,1 m³ za den, pak 0,75 m³ za den → upozornění; (2) 0,05, pak 0,25 m³ za den (5× víc, ale pod 0,3 m³) → bez upozornění; (3) 0,2, pak 0,5 m³ za den (jen 2,5× víc) → bez upozornění.');
+      step('Při denní kontrole dostal vlastník jednotky e-mail (období, 0,75 m³ za den, obvykle 0,1 m³ za den, doporučení zkontrolovat byt), nájemník téže jednotky ne; správce dostal souhrn s poznámkou, že vlastník upozornění dostal.');
+      m0 = mailLen(); await daily();
+      check(!mailsSince(m0).some((m) => m.subject.includes('Neobvyklá spotřeba vody')), 'stejný úsek se neohlásí dvakrát');
+      step('Další denní kontrola stejný úsek znovu neohlásila.');
+
+      // Bez upozornění vlastníka: jen správcům.
+      await admin.uncheck('[name=owner]'); await save();
+      reads('A/2', 'SV-77004', 'sv', [[42, 20], [32, 21], [22, 22], [12, 23], [4, 31]]);
+      const novak = sql("SELECT group_concat(u.email) FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE u.kind = 'owner' AND uu.unit_id = " + unitId('A/2')).split(',');
+      m0 = mailLen(); await daily();
+      sm = mailsSince(m0).filter((m) => m.subject.includes('Neobvyklá spotřeba vody'));
+      check(sm.some((m) => m.to.includes(who.admin) && m.body.includes('SV-77004') && m.body.includes('Vlastník upozornění nedostal')) && !sm.some((m) => novak.some((x) => m.to.includes(x))), 'bez „Upozornit i vlastníka“: jen správcům');
+      step('S vypnutou volbou „Upozornit i vlastníka jednotky“ šel e-mail jen správcům (s poznámkou, že vlastník upozornění nedostal).');
+      // Vypnuté hlídání: nic; po zapnutí se úsek ohlásí.
+      await admin.check('[name=owner]'); await admin.uncheck('[name=on]'); await save();
+      reads('B/2', 'SV-77005', 'sv', [[42, 30], [32, 31], [22, 32], [12, 33], [4, 41]]);
+      m0 = mailLen(); await daily();
+      check(!mailsSince(m0).some((m) => m.subject.includes('Neobvyklá spotřeba vody')), 'vypnuté hlídání: žádné upozornění');
+      await admin.check('[name=on]'); await save();
+      m0 = mailLen(); await daily();
+      check(mailsSince(m0).some((m) => m.subject.includes('Neobvyklá spotřeba vody') && m.body.includes('SV-77005')), 'po zapnutí se úsek ohlásí');
+      step('S vypnutým „Hlídat neobvyklou spotřebu vody“ denní kontrola nic neohlásila; po zapnutí ohlásila úsek s odečtem z posledních 7 dní.');
+      await admin.reload();
+      const row = await text(admin, 'main table tbody tr:has-text("SV-77001")');
+      check(/0,75 m³ 0,1 m³ ano$/.test(row.trim()), 'Poslední upozornění: spotřeba, obvyklá spotřeba, vlastník upozorněn: ' + row);
+      await shot(admin.locator('main table').last(), 'spotreba-2-upozorneni.jpg');
+      step('Tabulka Poslední upozornění ukazuje jednotku, vodoměr, období, spotřebu za den, obvyklou spotřebu a zda vlastník dostal upozornění.');
+    }
+
+    // ---------- Štítky na zvonky a schránky ----------
+    begin('stitky-na-zvonky', 'Tisk na skutečné tiskárně a na skutečný arch se štítky jsme ověřit nemohli – ověřovací běh tiskárnu nemá. Ověřeno je rozmístění štítků na stránce v milimetrech (včetně posunu z kalibrace a začátku od zvoleného štítku) a tisk z prohlížeče do PDF ve formátu A4. Jména jsou smyšlená.');
+    {
+      run(`UPDATE units SET owner_note = 'Ing. Král Zdeněk' WHERE id = ${unitId('B/5')}`);
+      await admin.goto(T + '/admin/jednotky'); await admin.click('main a:has-text("Štítky na zvonky")');
+      check(admin.url().endsWith('/admin/jednotky/stitky/nova') && await helpLink(admin, 'stitky-na-zvonky'), 'Jednotky → Štítky na zvonky: nová šablona, odkaz na návod');
+      check((await text(admin)).includes('Jméno na zvonek a schránku jen se souhlasem obyvatele'), 'upozornění na souhlas obyvatel');
+      const card = (h) => admin.locator(`main section.card:has(h2:has-text("${h}"))`);
+      check((await card('Štítek a arch').textContent()).includes('Na arch A4 se vejde 42 štítků'), 'výchozí 60 × 18 mm, 3 × 14 = 42 štítků');
+      const rowOf = (u) => admin.locator(`.stitky-table tr:has(input[name="units[]"][value="${unitId(u)}"])`);
+      const autoA2 = (await rowOf('A/2').locator('td').nth(2).textContent()).trim(); const autoB5 = (await rowOf('B/5').locator('td').nth(2).textContent()).trim();
+      check(autoA2 === 'Novák, Nováková' && autoB5 === 'Král', `jména z evidence: příjmení, bez SJM a titulu (${autoA2}; ${autoB5})`);
+      await admin.fill('[name=w]', '75'); await admin.click('button[name=go][value=""]');
+      const tid = (/\/stitky\/(\d+)$/.exec(admin.url()) || [])[1];
+      check(!!tid && (await flash(admin)).includes('je uložená') && (await card('Štítek a arch').textContent()).includes('Štítky přesahují šířku archu A4 o 30 mm'), 'štítky 3 × 75 mm se na A4 nevejdou: upozornění o kolik');
+      step('Jednotky → Štítky na zvonky otevřely novou šablonu (60 × 18 mm, 3 × 14 = 42 štítků na A4) s upozorněním na souhlas obyvatel; jména z evidence bez titulů a údaje SJM („Novák, Nováková“). Při šířce 75 mm web po uložení napsal, že štítky přesahují šířku A4 o 30 mm.');
+      await admin.fill('[name=w]', '60'); await admin.fill('[name=ox]', '1,5'); await admin.fill('[name=oy]', '-0,5'); await admin.fill('[name=start]', '4');
+      await admin.fill(`[name="text[${unitId('A/2')}]"]`, 'Novákovi');
+      await admin.fill(`[name="text[${unitId('A/3')}]"]`, 'Dvořák, Dvořáková-Procházková');
+      await admin.check(`[name="skip[${unitId('B/3')}]"]`);
+      await admin.click('button[name=go][value=tisk]');
+      await admin.waitForLoadState('load'); await admin.evaluate(() => document.fonts.ready);
+      check(admin.url().endsWith(`/stitky/${tid}/tisk`), 'Uložit a zobrazit tisk');
+      const n = Number(sql('SELECT COUNT(*) FROM units')) - 1;
+      check(new RegExp(`${n} štítk\\S* na 1 archu`).test(await text(admin, '.stitky-bar')), `náhled: ${n} štítků na 1 archu`);
+      const labels = await admin.$$eval('.stitky-l', (x) => x.map((y) => [y.className, y.textContent.trim()]));
+      check(labels[0][0].includes('p3') && labels.some((l) => l[1] === 'Novákovi') && !labels.some((l) => l[1].includes('Marek')), 'začíná štítkem č. 4, vlastní text, vynechaná jednotka chybí');
+      const geo = await admin.evaluate(() => {
+        const s = document.querySelector('.stitky-sheet').getBoundingClientRect(); const l = document.querySelector('.stitky-l.p3').getBoundingClientRect(); const mm = s.width / 210;
+        return { h: s.height / mm, x: (l.left - s.left) / mm, y: (l.top - s.top) / mm, w: l.width / mm, lh: l.height / mm };
+      });
+      const near = (a, v) => Math.abs(a - v) < 0.2;
+      check(near(geo.h, 297) && near(geo.x, 16.5) && near(geo.y, 40) && near(geo.w, 60) && near(geo.lh, 18), 'štítek č. 4 v mm: vlevo 15 + 1,5, nahoře 22,5 − 0,5 + 18; 60 × 18 mm ' + JSON.stringify(geo));
+      const fit = await admin.$eval('.stitky-l:has-text("Dvořáková-Procházková")', (el) => ({ fs: parseFloat(getComputedStyle(el).fontSize), over: el.scrollWidth > el.clientWidth + 1 }));
+      check(fit.fs < 18.6 && !fit.over, 'dlouhé jméno se zmenšilo a vešlo se: ' + JSON.stringify(fit));
+      step(`Se šablonou 60 × 18 mm, posunem 1,5 mm doprava a 0,5 mm nahoru a začátkem od štítku č. 4 ukázal náhled ${n} štítků na jednom archu A4; první štítek leží na pozici č. 4 přesně 16,5 mm zleva a 40 mm shora a měří 60 × 18 mm. Vlastní text „Novákovi“ se vytiskne místo „Novák, Nováková“, vynechaná jednotka B/3 chybí a dlouhé jméno se zmenšilo, aby se vešlo.`);
+      const css = await admin.evaluate(async () => (await fetch(document.querySelector('link[href*="styl.css"]').href)).text());
+      const pdfOut = path.join(STORE, 'stitky.pdf'); await admin.pdf({ path: pdfOut, preferCSSPageSize: true, printBackground: true });
+      const pdfTxt = fs.readFileSync(pdfOut, 'latin1');
+      const box = (/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/.exec(pdfTxt) || []).slice(1).map(Number);
+      check(css.includes('@page { size: A4 portrait; margin: 0; }') && Math.abs(box[0] - 595.3) < 1 && Math.abs(box[1] - 841.9) < 1 && (pdfTxt.match(/\/Type\s*\/Page(?![s\w])/g) || []).length === 1, 'tisk do PDF: jedna stránka A4 ' + box.join('×'));
+      step('Tisk z prohlížeče (Chromium) do PDF dal jednu stránku A4 bez okrajů.');
+      await admin.evaluate(() => window.scrollTo(0, 0));
+      await shot(admin.locator('.stitky-sheet').first(), 'stitky-4-nahled.jpg', 520);
+      await admin.goto(T + `/admin/jednotky/stitky/${tid}`);
+      check((await rowOf('B/3').getAttribute('class')) === 'is-skipped' && (await card('Jmenovky').textContent()).replace(/\s+/g, ' ').includes(`Jmenovky (${n} k tisku)`), 'vynechaná jednotka označená, počet k tisku');
+      await shot(card('Štítek a arch'), 'stitky-1-arch.jpg');
+      await shot(card('Kalibrace tiskárny'), 'stitky-2-kalibrace.jpg');
+      await shot(card('Jmenovky'), 'stitky-3-jmenovky.jpg', 760);
+      await admin.goto(T + '/admin/jednotky/stitky/nova');
+      check((await admin.inputValue(`[name="text[${unitId('A/2')}]"]`)) === 'Novákovi' && await admin.isChecked(`[name="skip[${unitId('B/3')}]"]`), 'vlastní text a vynechání platí i v další šabloně');
+      step('V nové (druhé) šabloně je vlastní text i vynechání jednotky převzaté – platí pro všechny šablony.');
+      const tCount = sql('SELECT COUNT(*) FROM label_templates');
+      edition('free'); await admin.goto(T + '/admin/jednotky/stitky/nova');
+      check(admin.url().endsWith(`/stitky/${tid}`) && (await flash(admin)).includes('má jednu šablonu') && sql('SELECT COUNT(*) FROM label_templates') === tCount, 'edice Zdarma: jedna šablona');
+      edition('premium', true);
+      step('V edici Zdarma web další šablonu nezaložil a vrátil správce ke stávající.');
+    }
+
     // @@DALSI@@
     BETAS.forEach((k) => pset('beta_' + k, 'off'));
 

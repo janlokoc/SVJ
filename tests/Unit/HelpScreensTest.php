@@ -1,0 +1,72 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Tests\TestCase;
+
+/**
+ * Návody k úklidu s QR, neobvyklé spotřebě vody a štítkům na zvonky: článek je zapsaný v HELP, má soubor a snímky
+ * a odkaz „Jak na to?“ je přímo v záhlaví obrazovky, kde se věc dělá.
+ */
+final class HelpScreensTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (!function_exists('help_visible')) {
+            $route = function (): void {};
+            require_once dirname(__DIR__, 2) . '/app/routes_help.php';
+        }
+        $this->loginAs('admin');
+    }
+
+    /** Obrazovka => [článek, adresa administrace, pohled, proměnné pohledu]. */
+    public static function screens(): array
+    {
+        return [
+            'úklid s QR' => ['uklid-a-udrzba-qr', '/admin/cinnosti', 'ext/cinnosti/admin', fn() => ['tasks' => [], 'grid' => [], 'suppliers' => [], 'pins' => []]],
+            'neobvyklá spotřeba' => ['neobvykla-spotreba-vody', '/admin/odecty/upozorneni', 'ext/spotreba/admin', fn() => ['cfg' => spot_settings(), 'recent' => []]],
+            'štítky' => ['stitky-na-zvonky', '/admin/jednotky/stitky', 'ext/stitky/admin', fn() => ['t' => ['id' => 0] + STITKY_DEFAULT, 'templates' => [], 'labels' => [],
+                'warnings' => [], 'error' => '', 'canAdd' => true]],
+        ];
+    }
+
+    private function render(string $view, array $vars): string
+    {
+        extract($vars);
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/' . $view . '.php';
+        return (string) ob_get_clean();
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('screens')]
+    public function testArticleRegisteredAndLinkedFromScreen(string $slug, string $adminUrl, string $view, \Closure $vars): void
+    {
+        $this->assertArrayHasKey($slug, HELP);
+        $this->assertFalse(HELP[$slug][2], 'návod pro správce, ne veřejný');
+        $this->assertContains($adminUrl, HELP[$slug][3]);
+        $this->assertTrue(help_visible($slug));
+        $file = dirname(__DIR__, 2) . "/app/help/$slug.php";
+        $this->assertFileExists($file);
+        // Každý snímek, na který článek odkazuje, existuje (pořizuje ho tools/napoveda/overit.js).
+        preg_match_all("/help_fig\\('([^']+)'/", (string) file_get_contents($file), $m);
+        $this->assertNotEmpty($m[1], "$slug: článek má snímky");
+        foreach ($m[1] as $img) {
+            $this->assertFileExists(dirname(__DIR__, 2) . '/assets/help/' . $img, "$slug: snímek $img");
+        }
+        $html = $this->render($view, $vars());
+        $this->assertMatchesRegularExpression('~<header class="page-head[^"]*">(?:(?!</header>).)*href="' . preg_quote(url('/admin/napoveda/' . $slug), '~') . '"~s', $html,
+            'odkaz na návod je v záhlaví obrazovky u nadpisu');
+    }
+
+    public function testSpotrebaScreenStatesHowManyReadingsAreNeeded(): void
+    {
+        // Pravidlo na obrazovce odpovídá kódu: nejnovější úsek a aspoň 3 předchozí = 5 odečtů.
+        $html = $this->render('ext/spotreba/admin', ['cfg' => spot_settings(), 'recent' => []]);
+        $this->assertStringContainsString('aspoň 5 odečtů', $html);
+        $rows = fn(array $amounts) => array_map(fn($i, $a) => ['read_date' => date('Y-m-d', strtotime('2026-01-01 +' . (10 * $i) . ' days')), 'amount' => $a], array_keys($amounts), $amounts);
+        $this->assertNull(spot_check($rows([10, 11, 12, 18]), 3.0, 0.3), '4 odečty nestačí');
+        $this->assertNotNull(spot_check($rows([10, 11, 12, 13, 19]), 3.0, 0.3), '5 odečtů stačí');
+    }
+}

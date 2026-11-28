@@ -3,13 +3,14 @@ $num = fn(float $v) => rtrim(rtrim(number_format($v, 3, ',', ''), '0'), ','); ?>
 <div class="wrap page">
   <p class="crumbs"><a href="<?= url('/admin/odecty') ?>">← Odečty měřidel</a></p>
   <header class="page-head"><h1>Neobvyklá spotřeba vody</h1>
-    <p class="lead">Z dálkových odečtů vodoměrů web pozná neobvykle vysokou spotřebu – typicky protékající splachovač, kapající kohoutek nebo prasklé potrubí – a upozorní vlastníka jednotky i správce webu.</p></header>
+    <p class="lead">Z dálkových odečtů vodoměrů web pozná neobvykle vysokou spotřebu – typicky protékající splachovač, kapající kohoutek nebo prasklé potrubí – a upozorní vlastníka jednotky i správce webu.</p>
+    <p><?= function_exists('help_link') ? help_link('neobvykla-spotreba-vody') : '' ?></p></header>
 
   <section class="card" aria-labelledby="spot-rule-h">
     <h2 id="spot-rule-h">Jak to web posuzuje</h2>
     <ul>
       <li>U každého vodoměru (studená i teplá voda) spočítá z po sobě jdoucích odečtů průměrnou spotřebu za den.</li>
-      <li>Nejnovější úsek porovná s <strong>mediánem</strong> (prostřední hodnotou) denní spotřeby za předchozích 30 dní; když přicházejí jen měsíční odečty, s mediánem posledních 6 odečtů. Potřebuje aspoň 3 předchozí odečty.</li>
+      <li>Nejnovější úsek porovná s <strong>mediánem</strong> (prostřední hodnotou) denní spotřeby za předchozích 30 dní; když přicházejí jen měsíční odečty, s mediánem posledních 6 odečtů. Potřebuje aspoň 5 odečtů (3 předchozí úseky a nejnovější).</li>
       <li>Upozorní, když je denní spotřeba aspoň <strong><?= e($num($cfg['factor'])) ?>× vyšší</strong> než obvyklá a zároveň aspoň <strong><?= e($num($cfg['min'])) ?> m³ za den</strong>. Trvale protékající voda se tak pozná i v prázdném bytě.</li>
       <li>Kontrola běží jednou denně nad odečty z posledních 7 dní; každý úsek se ohlásí jen jednou.</li>
       <li>Vlastník dostane e-mail, jen když má na webu účet a zapnutá upozornění e-mailem. Správci webu dostanou souhrn vždy.</li>

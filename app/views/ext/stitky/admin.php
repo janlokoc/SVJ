@@ -7,7 +7,7 @@ $per = $t['cols'] * $t['rows'];
 <div class="wrap page stitky-admin">
   <p class="crumbs"><a href="<?= url('/admin/jednotky') ?>">← Jednotky</a></p>
   <header class="page-head row"><h1>Štítky na zvonky a schránky</h1>
-    <?php if ($t['id']): ?><span class="actions"><a class="btn" href="<?= url('/admin/jednotky/stitky/' . $t['id'] . '/tisk') ?>">Náhled a tisk</a></span><?php endif ?></header>
+    <span class="actions"><?= function_exists('help_link') ? help_link('stitky-na-zvonky') : '' ?><?php if ($t['id']): ?><a class="btn" href="<?= url('/admin/jednotky/stitky/' . $t['id'] . '/tisk') ?>">Náhled a tisk</a><?php endif ?></span></header>
   <p class="lead">Jmenovky do zvonkového tabla a na poštovní schránky se jmény z evidence jednotek. Vytisknete je na arch samolepicích štítků A4, nebo na tvrdší papír a nastříháte.</p>
   <p class="callout stitky-gdpr"><strong>Jméno na zvonek a schránku jen se souhlasem obyvatele.</strong> Jmenovky visí na veřejném místě. Kdo jméno vystavené nechce, tomu jednotku vynechejte nebo napište jen číslo bytu.</p>
 

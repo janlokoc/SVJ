@@ -2,7 +2,7 @@
 $stateLabel = ['done' => 'hotovo', 'late' => 'hotovo pozdě', 'missing' => 'chybí', 'today' => 'dnes', 'planned' => 'plán']; ?>
 <div class="wrap page">
   <header class="page-head row"><h1>Úklid a údržba s potvrzením QR</h1>
-    <span class="actions"><a class="btn" href="<?= url('/admin/cinnosti/nova') ?>">+ Přidat činnost</a></span></header>
+    <span class="actions"><?= function_exists('help_link') ? help_link('uklid-a-udrzba-qr') : '' ?><a class="btn" href="<?= url('/admin/cinnosti/nova') ?>">+ Přidat činnost</a></span></header>
   <p class="lead">Pravidelné práce firem v domě (úklid schodiště, údržba zeleně…). Na místo vyvěsíte list s QR kódem; pracovník ho po práci načte telefonem, zadá PIN své firmy a potvrdí „Hotovo“. Když potvrzení k termínu nepřijde, druhý den pošleme správcům e-mail.</p>
   <?php if (!$tasks): ?><p class="empty">Zatím žádná činnost. Začněte tlačítkem „Přidat činnost“ – firmu vyberete z <a href="<?= url('/admin/dodavatele') ?>">evidence dodavatelů</a>.</p><?php else: ?>
   <h2>Přehled potvrzení</h2>

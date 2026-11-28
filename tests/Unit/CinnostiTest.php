@@ -123,6 +123,21 @@ final class CinnostiTest extends TestCase
         $this->assertSame('2026-11-19 16:05:00', cin_last_confirm((int) $t['id'])['done_at']);
     }
 
+    public function testConfirmationCountsOnlyNearTheTerm(): void
+    {
+        // Lhůty z návodu v nápovědě: týdně 3 dny, každý druhý týden 7 dní, měsíčně 15 dní od termínu.
+        $weekly = ['freq' => 'weekly', 'day' => 5, 'start_date' => '2026-11-01'];
+        $this->assertSame('2026-11-20', cin_due_for($weekly, '2026-11-23'), 'týdně: 3 dny po termínu');
+        $bi = ['freq' => 'biweekly', 'day' => 1, 'start_date' => '2026-11-02'];
+        $this->assertSame('2026-11-16', cin_due_for($bi, '2026-11-23'), 'každý druhý týden: 7 dní po termínu');
+        $this->assertSame('2026-11-30', cin_due_for($bi, '2026-11-24'), 'blíž k dalšímu termínu');
+        $monthly = ['freq' => 'monthly', 'day' => 1, 'start_date' => '2026-01-01'];
+        $this->assertSame('2026-03-01', cin_due_for($monthly, '2026-03-15'), 'měsíčně: 14 dní po termínu');
+        $this->assertSame(15, cin_half_period($monthly));
+        $this->assertSame(7, cin_half_period($bi));
+        $this->assertSame(3, cin_half_period($weekly));
+    }
+
     public function testWrongPinIsLimited(): void
     {
         $t = $this->task();

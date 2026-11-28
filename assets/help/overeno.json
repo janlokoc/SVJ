@@ -229,6 +229,46 @@
     ],
     "note": "Přihlášení na stránkách Googlu, Microsoftu, Applu a Facebooku jsme ověřit nemohli – jsou to cizí weby a ověřovací běh u nich nemá účty; místo nich se otevřela prázdná zkušební stránka. Ověřena je strana webu: tlačítka, přesměrování k poskytovateli se zabezpečením (state, PKCE), zrušené přihlášení, odmítnutí odkazu z cizího prohlížeče, zrušení propojení a Záznamy. Výměnu kódu za identitu, vyhledání účtu podle ověřeného e-mailu a dokončení propojení pokrývají unit testy se vzorovými odpověďmi poskytovatelů."
   },
+  "uklid-a-udrzba-qr": {
+    "date": "2026-11-28",
+    "checks": 29,
+    "steps": [
+      "Správce založil činnost „Úklid schodiště“ (každý týden, firma Úklid Čistý dům z evidence dodavatelů, platí od data před třemi týdny); web upozornil, že firma ještě nemá PIN.",
+      "V části PIN firem nastavil PIN 4821; web ho uložil jen jako hash (zpět ho nezobrazí) a u firmy ukazuje datum nastavení.",
+      "List s QR kódem (A5) obsahuje název domu a činnosti, místo, rozvrh a třikrokový návod; QR kód je shodný s kódem vytvořeným pro adresu stránky pro potvrzení.",
+      "Pracovník na telefonu (390 px, bez přihlášení) vidí jen název domu, činnost a místo; se špatným PINem web napsal „PIN nesouhlasí“ a nic neuložil, se správným PINem, poznámkou a fotkou potvrdil „Hotovo“ k dnešnímu termínu. Uložila se zkrácená IP adresa (127.0.0.x).",
+      "Po 8 chybných PINech z jednoho zařízení web další zadání (i se správným PINem) odmítl: „Příliš mnoho chybných pokusů. Zkuste to prosím za 15 minut.“",
+      "Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; úvodní stránka administrace hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny 14. 11. 2026 a 21. 11. 2026 (kontrola se dívá 14 dní zpět); podruhé už ne.",
+      "Přihlášený obyvatel vidí na stránce Úklid a údržba datum posledního potvrzení a příští termín, ne poznámky ani fotky."
+    ],
+    "note": "Načtení QR kódu skutečným telefonem (fotoaparát iPhonu nebo Androidu) jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je, že QR kód na listu obsahuje adresu stránky pro potvrzení (shodný s kódem vytvořeným pro tuto adresu), a stránka pro pracovníka v prohlížeči o šířce telefonu 390 px. Tisk listu na tiskárně jsme neověřovali. Běh zkoušel týdenní činnost; rozvrh každý druhý týden a měsíčně a lhůty pro započtení potvrzení (7 a 15 dní) pokrývají unit testy. Firma a pracovník jsou smyšlení."
+  },
+  "neobvykla-spotreba-vody": {
+    "date": "2026-11-28",
+    "checks": 14,
+    "steps": [
+      "Správce otevřel Odečty měřidel → Neobvyklá spotřeba: pravidlo je popsané s aktuálními hodnotami (výchozí 3× víc než obvykle a aspoň 0,3 m³ za den, upozornit i vlastníka); násobek 1 web odmítl (povoleno 1,5 až 20).",
+      "Uměle vložené odečty tří vodoměrů po 10 dnech: (1) 0,1 m³ za den, pak 0,75 m³ za den → upozornění; (2) 0,05, pak 0,25 m³ za den (5× víc, ale pod 0,3 m³) → bez upozornění; (3) 0,2, pak 0,5 m³ za den (jen 2,5× víc) → bez upozornění.",
+      "Při denní kontrole dostal vlastník jednotky e-mail (období, 0,75 m³ za den, obvykle 0,1 m³ za den, doporučení zkontrolovat byt), nájemník téže jednotky ne; správce dostal souhrn s poznámkou, že vlastník upozornění dostal.",
+      "Další denní kontrola stejný úsek znovu neohlásila.",
+      "S vypnutou volbou „Upozornit i vlastníka jednotky“ šel e-mail jen správcům (s poznámkou, že vlastník upozornění nedostal).",
+      "S vypnutým „Hlídat neobvyklou spotřebu vody“ denní kontrola nic neohlásila; po zapnutí ohlásila úsek s odečtem z posledních 7 dní.",
+      "Tabulka Poslední upozornění ukazuje jednotku, vodoměr, období, spotřebu za den, obvyklou spotřebu a zda vlastník dostal upozornění."
+    ],
+    "note": "Odečty jsou smyšlené, vložené přímo do databáze, jako by je poslala odečtová firma. Upozornění do telefonu (push) při neobvyklé spotřebě ověřovací běh nezkoušel; ověřeny jsou e-maily vlastníkovi a správcům."
+  },
+  "stitky-na-zvonky": {
+    "date": "2026-11-28",
+    "checks": 14,
+    "steps": [
+      "Jednotky → Štítky na zvonky otevřely novou šablonu (60 × 18 mm, 3 × 14 = 42 štítků na A4) s upozorněním na souhlas obyvatel; jména z evidence bez titulů a údaje SJM („Novák, Nováková“). Při šířce 75 mm web po uložení napsal, že štítky přesahují šířku A4 o 30 mm.",
+      "Se šablonou 60 × 18 mm, posunem 1,5 mm doprava a 0,5 mm nahoru a začátkem od štítku č. 4 ukázal náhled 11 štítků na jednom archu A4; první štítek leží na pozici č. 4 přesně 16,5 mm zleva a 40 mm shora a měří 60 × 18 mm. Vlastní text „Novákovi“ se vytiskne místo „Novák, Nováková“, vynechaná jednotka B/3 chybí a dlouhé jméno se zmenšilo, aby se vešlo.",
+      "Tisk z prohlížeče (Chromium) do PDF dal jednu stránku A4 bez okrajů.",
+      "V nové (druhé) šabloně je vlastní text i vynechání jednotky převzaté – platí pro všechny šablony.",
+      "V edici Zdarma web další šablonu nezaložil a vrátil správce ke stávající."
+    ],
+    "note": "Tisk na skutečné tiskárně a na skutečný arch se štítky jsme ověřit nemohli – ověřovací běh tiskárnu nemá. Ověřeno je rozmístění štítků na stránce v milimetrech (včetně posunu z kalibrace a začátku od zvoleného štítku) a tisk z prohlížeče do PDF ve formátu A4. Jména jsou smyšlená."
+  },
   "import-z-katastru": {
     "date": "2026-11-28",
     "checks": 3,
