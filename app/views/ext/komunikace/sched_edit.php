@@ -19,7 +19,7 @@ $isPost = $item['kind'] === 'post';
       <label>Předmět <input type="text" name="subject" value="<?= e((string) $d['subject']) ?>" maxlength="150" required></label>
       <label>Text zprávy <textarea name="body" rows="12" required><?= e((string) $d['body']) ?></textarea></label>
     <?php endif ?>
-    <label><?= $isPost ? 'Zveřejnit' : 'Odeslat' ?> (den a čas) <input type="datetime-local" name="run_at" value="<?= e(str_replace(' ', 'T', substr($runAt, 0, 16))) ?>" min="<?= e(date('Y-m-d\TH:i', time() + 300)) ?>" step="300" required></label>
+    <label><?= $isPost ? 'Zveřejnit' : 'Odeslat' ?> (den a čas) <input type="datetime-local" name="run_at" value="<?= e(str_replace(' ', 'T', substr($runAt, 0, 16))) ?>" min="<?= e(date('Y-m-d\TH:i', time() + 300)) ?>" required></label>
     <p class="hint"><?= e(sched_delay_note()) ?></p>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit změny</button><a class="btn btn-ghost" href="<?= url('/admin/naplanovano') ?>">Zpět bez uložení</a></div>
   </form>

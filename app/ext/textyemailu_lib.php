@@ -29,7 +29,7 @@ const MAIL_TEMPLATES = [
     ],
     'upominka' => [
         'Upomínka nedoplatku',
-        'Tlačítko „Poslat upomínky“ v části Platby na jednotku – vlastníkům jednotek s nedoplatkem.',
+        'Tlačítko „Poslat upomínku dlužníkům“ v části Platby na jednotku – vlastníkům jednotek s nedoplatkem.',
         'Dobrý den,',
         "Pokud jste platbu mezitím odeslali, považujte tuto zprávu za bezpředmětnou.\n\n{dum}",
         ['jmeno' => 'jméno vlastníka', 'dum' => 'název společenství', 'jednotka' => 'označení jednotky', 'castka' => 'výše nedoplatku'],

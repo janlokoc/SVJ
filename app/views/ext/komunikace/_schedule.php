@@ -9,7 +9,7 @@ $schedPost = $schedWhat === 'post';
 <fieldset class="sched-box">
   <legend><?= $schedPost ? 'Zveřejnit později' : 'Odeslat později' ?></legend>
   <div class="form-row">
-    <label>Den a čas <input type="datetime-local" name="run_at" value="<?= e(str_replace(' ', 'T', substr($schedValue, 0, 16))) ?>" min="<?= e(date('Y-m-d\TH:i', time() + 300)) ?>" step="300"></label>
+    <label>Den a čas <input type="datetime-local" name="run_at" value="<?= e(str_replace(' ', 'T', substr($schedValue, 0, 16))) ?>" min="<?= e(date('Y-m-d\TH:i', time() + 300)) ?>"></label>
     <div class="sched-btn"><button class="btn btn-ghost" type="submit" name="action" value="schedule"><?= $schedPost ? 'Naplánovat zveřejnění' : 'Naplánovat odeslání' ?></button></div>
   </div>
   <p class="hint"><?= e(sched_delay_note()) ?> <?= $schedPost ? 'Obyvatelé aktualitu do té doby neuvidí; při zveřejnění dostanou upozornění do telefonu.' : 'Příjemci se spočítají až při odeslání, takže zpráva dojde i lidem, kteří mezitím přibudou.' ?>
