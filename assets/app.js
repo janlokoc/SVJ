@@ -964,3 +964,29 @@ document.querySelectorAll('[data-person-form]').forEach((form) => {
   unit.addEventListener('change', render);
   render();
 });
+
+/* Blok A: výběr příjemců hromadné zprávy – počet podle zvolené části domu a potvrzení před odesláním */
+document.querySelectorAll('[data-rcpt-pick]').forEach((box) => {
+  let counts = {};
+  try { counts = JSON.parse(box.dataset.counts || '{}'); } catch (err) { counts = {}; }
+  const who = box.querySelector('[data-rcpt-who]');
+  const where = box.querySelector('[data-rcpt-where]');
+  const out = box.querySelector('[data-rcpt-count]');
+  const text = (sel) => (sel && sel.options ? sel.options[sel.selectedIndex].text : '');
+  const update = () => {
+    const w = who ? who.value : 'owners';
+    if (where) where.disabled = w === 'committee';
+    const place = where && !where.disabled ? where.value : '';
+    const n = counts[w + '|' + place] ?? 0;
+    if (out) out.textContent = n + (n === 1 ? ' příjemci' : ' příjemcům');
+    box.dataset.summary = (text(who) || 'Vlastníci') + (place ? ' – ' + text(where) : '') + ' (' + n + ')';
+  };
+  if (who) who.addEventListener('change', update);
+  if (where) where.addEventListener('change', update);
+  update();
+});
+document.addEventListener('submit', (e) => {
+  if (!e.submitter || !e.submitter.hasAttribute('data-rcpt-confirm')) return;
+  const box = e.target.querySelector('[data-rcpt-pick]');
+  if (box && !window.confirm('Opravdu odeslat zprávu? Příjemci: ' + (box.dataset.summary || '') + '. Odeslání nelze vzít zpět.')) e.preventDefault();
+});

@@ -54,6 +54,10 @@ const PLAN_FEATURES = [
     'plan-oprav' => ['premium', 'Plán oprav a fond oprav', 'Plánované opravy a výhled fondu oprav na 10–20 let s návrhem, o kolik zvýšit příspěvky.', '~^/(admin/)?plan-oprav(/|$)~'],
     'vydaje' => ['premium', 'Faktury a výdaje', 'Evidence přijatých faktur pro domy bez účetní: kategorie nákladů, schválení výborem, hlídání splatnosti, přehled za rok a export CSV pro účetní.', '~^/admin/vydaje(/|$)~'],
     'ucetnictvi-export' => ['standard', 'Export do účetnictví', 'Vlastníci, předpisy a platby jedním kliknutím do POHODY, Money S3, ABRA Flexi nebo CSV. Import jednotek z tabulky je ve všech edicích.', '~^/admin/ucetnictvi/export$~'],
+    // Blok A – komunikace (app/ext/komunikace_lib.php, planovani_lib.php, textyemailu_lib.php)
+    'skupiny' => ['standard', 'Skupiny příjemců', 'Zpráva jen jednomu vchodu, patru, výboru nebo vlastní skupině jednotek (např. garážím) – s počtem příjemců před odesláním.', '~^/admin/skupiny-prijemcu(/|$)~'],
+    'planovani' => ['standard', 'Naplánované odeslání', 'Zpráva e-mailem nebo aktualita odejde v den a čas, který zvolíte; do té doby jde upravit nebo zrušit.', '~^/admin/naplanovano(/|$)~'],
+    'sablony-emailu' => ['standard', 'Texty automatických e-mailů', 'Vlastní oslovení a závěr u pozvánky na web, upomínky, informace o spotřebě a pozvánky na shromáždění.', '~^/admin/texty-emailu(/|$)~'],
 ];
 
 function plan_managed(): bool

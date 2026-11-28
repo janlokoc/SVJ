@@ -8,11 +8,7 @@
   <?php endif ?>
   <form method="post" action="<?= url('/admin/zpravy/nova') ?>" class="card form">
     <?= csrf_field() ?><input type="hidden" name="nonce" value="<?= e($nonce) ?>">
-    <label>Komu
-      <select name="audience">
-        <?php foreach (AUDIENCES as $k => $label): ?><option value="<?= $k ?>"<?= $m['audience'] === $k ? ' selected' : '' ?>><?= $label ?> (příjemců: <?= $counts[$k] ?>)</option><?php endforeach ?>
-      </select>
-    </label>
+    <?php $rcptWho = $m['audience']; $rcptWhere = $m['scope'] ?? ''; $rcptCounts = $rcptCounts ?? []; $rcptWhoSelect = true; require __DIR__ . '/../ext/komunikace/_recipients.php'; ?>
     <p class="hint">Zpráva jde jen lidem s aktivním účtem na webu.<?= $optedOut ? ' Vypnuté zasílání má ' . $optedOut . ' z nich – ti zprávu nedostanou.' : '' ?> Každý dostane vlastní e-mail, adresy ostatních nevidí.</p>
     <?php if (function_exists('partner_house_templates')) { $tplList = partner_house_templates('mailing'); $tplTitle = '[name=subject]'; $tplBody = 'textarea[name=body]'; require __DIR__ . '/../partner/_tpl_pick.php'; } ?>
     <label>Předmět <input type="text" name="subject" value="<?= e($m['subject']) ?>" maxlength="150" required></label>
@@ -20,10 +16,11 @@
     <?php $aiTarget = 'textarea[name=body]'; $aiTasks = !empty($aiInvite) ? ['invite', 'polish', 'shorten'] : ['draft', 'polish', 'shorten']; $aiContext = $aiInvite ?? ''; require __DIR__ . '/_ai.php'; ?>
     <p class="hint">E-mail se posílá bez příloh – na dokumenty odkažte adresou na webu. Pod text se automaticky doplní, kdo zprávu posílá a jak si zasílání vypnout.<?= setting_on('mail_tracking') ? ' Odkazy na tento web se u každého příjemce evidují, takže uvidíte, kdo se proklikl.' : '' ?></p>
     <div class="actions">
-      <button class="btn btn-big" type="submit" name="action" value="send" data-confirm-audience>Odeslat zprávu</button>
+      <button class="btn btn-big" type="submit" name="action" value="send" data-rcpt-confirm>Odeslat zprávu</button>
       <button class="btn btn-ghost" type="submit" name="action" value="test">Poslat zkoušku</button>
     </div>
     <label class="test-to">Zkoušku poslat na <input type="email" name="test_to" value="<?= e(post('test_to') ?: (user()['email'] ?? '')) ?>" autocomplete="email"></label>
+    <?php $schedWhat = 'mailing'; $schedValue = $m['run_at'] ?? ''; require __DIR__ . '/../ext/komunikace/_schedule.php'; ?>
     <p class="hint">Odeslanou zprávu už nelze vzít zpět. Nejdřív si pošlete zkoušku.</p>
   </form>
 </div>

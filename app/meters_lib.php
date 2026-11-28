@@ -210,8 +210,9 @@ function meter_notice_send(string $ym, bool $onlyNew = false): int
     $sent = 0;
     $GLOBALS['MAIL_BULK'] = true;   // hromadné upozornění: nad limit hostingu čeká ve frontě
     foreach ($people as $p) {
-        $text = "Dobrý den,\n\nna webu " . site('name') . " je informace o spotřebě tepla a vody ve Vaší jednotce za $month.\n"
-            . "Najdete ji po přihlášení v části Odečty měřidel: " . absolute_url('/odecty') . "\n\nTuto zprávu posíláme každý měsíc, protože měřidla se odečítají na dálku (zákon č. 67/2013 Sb., § 8a).\n";
+        // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); odkaz a zákonné upozornění jsou povinné.
+        $text = mail_tpl_text('spotreba', ['jmeno' => $p['name'], 'mesic' => $month], "na webu " . site('name') . " je informace o spotřebě tepla a vody ve Vaší jednotce za $month.\n"
+            . "Najdete ji po přihlášení v části Odečty měřidel: " . absolute_url('/odecty') . "\n\nTuto zprávu posíláme každý měsíc, protože měřidla se odečítají na dálku (zákon č. 67/2013 Sb., § 8a).");
         $sent += send_mail($p['email'], 'Spotřeba za ' . $month . ' – ' . site('name'), $text) ? 1 : 0;
     }
     $GLOBALS['MAIL_BULK'] = false;

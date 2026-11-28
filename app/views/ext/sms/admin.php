@@ -15,6 +15,7 @@ $priceCzk = $price / 100;
       <h2>Nová zpráva vlastníkům</h2>
       <p>Příjemci: <strong><?= count($recipients) ?></strong> vlastníků s mobilem na webu.<?= $bad ? ' <span class="muted">Neplatné nebo pevné číslo má ' . count($bad) . ' – opravte ho v části Uživatelé.</span>' : '' ?></p>
       <form method="post" class="form"><?= csrf_field() ?>
+        <?php if (count($scopeCounts ?? []) > 1) { $rcptWho = 'owners'; $rcptWhere = $scope ?? ''; $rcptCounts = $scopeCounts; $rcptWhoSelect = false; require __DIR__ . '/../komunikace/_recipients.php'; } ?>
         <label>Text zprávy <textarea name="text" rows="5" maxlength="2000" required><?= e($preview['text'] ?? $text) ?></textarea></label>
         <?php $aiTarget = 'textarea[name=text]'; $aiTasks = ['sms', 'polish']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
         <label class="check"><input type="checkbox" name="plain" value="1"<?= $plain ? ' checked' : '' ?>> Odstranit diakritiku (do jedné SMS se vejde 160 znaků místo 70)</label>
@@ -30,8 +31,8 @@ $priceCzk = $price / 100;
           <?= $managed && $balance !== null && $balance < $preview['total'] ? '<br><strong>Kredit služeb nestačí (vystačí na ' . (int) $balance . ' SMS).</strong> ' . credit_topup_link() : '' ?></p>
         <?php if ($preview['recipients'] > 0 && (!$managed || $balance >= $preview['total'])): ?>
         <form method="post" data-confirm="Odeslat SMS <?= (int) $preview['recipients'] ?> vlastníkům?"><?= csrf_field() ?>
-          <input type="hidden" name="text" value="<?= e($preview['text']) ?>"><?= $plain ? '<input type="hidden" name="plain" value="1">' : '' ?>
-          <button class="btn" type="submit" name="action" value="send">Odeslat <?= (int) $preview['recipients'] ?> vlastníkům</button></form>
+          <input type="hidden" name="text" value="<?= e($preview['text']) ?>"><?= $plain ? '<input type="hidden" name="plain" value="1">' : '' ?><input type="hidden" name="scope" value="<?= e($scope ?? '') ?>">
+          <button class="btn" type="submit" name="action" value="send">Odeslat <?= (int) $preview['recipients'] ?> vlastníkům<?= ($scope ?? '') !== '' ? ' (' . e(rcpt_place_label($scope)) . ')' : '' ?></button></form>
         <?php endif ?>
       </div>
       <?php endif ?>

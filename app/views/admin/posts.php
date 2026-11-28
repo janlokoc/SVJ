@@ -1,5 +1,6 @@
 <div class="wrap page">
   <header class="page-head row"><h1>Aktuality</h1><a class="btn" href="<?= url('/admin/aktuality/nova') ?>">+ Nová aktualita</a></header>
+  <?php if (sched_on() && ($schedPosts = array_values(array_filter(sched_list()[0], fn($x) => $x['kind'] === 'post')))): ?><p class="callout">Naplánované ke zveřejnění: <?= implode(', ', array_map(fn($x) => '<strong>' . e($x['title']) . '</strong> (' . e(cz_datetime($x['run_at'])) . ')', $schedPosts)) ?>. <a href="<?= url('/admin/naplanovano') ?>">Upravit nebo zrušit</a></p><?php endif ?>
   <table class="table">
     <thead><tr><th>Nadpis</th><th>Zveřejněno</th><th>Viditelnost</th><th>Přílohy</th><th></th></tr></thead>
     <tbody>
