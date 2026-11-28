@@ -2249,6 +2249,7 @@ body.in-admin .narrow:has(table.table) { max-width: 1240px; }
 .revf-protocols { list-style: none; padding: 0; margin: 0 0 1rem; }
 .revf-protocols li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); }
 .revf-upload { margin-top: 1rem; }
+.revf-findings { margin-top: 2rem; }
 .cin-dots { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: 0; }
 .cin-dot { display: flex; flex-direction: column; align-items: center; min-width: 3.6rem; padding: .25rem .35rem; border-radius: 8px; background: var(--surface-2); font-size: .8rem; line-height: 1.2; }
 .cin-dot small { font-size: .72rem; }

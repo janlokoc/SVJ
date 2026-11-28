@@ -4,7 +4,7 @@ $base = url('/admin/revize/' . (int) $m['id'] . '/nalezy'); ?>
 <div class="wrap page">
   <p class="crumbs"><a href="<?= url('/admin/revize') ?>">← Revize a údržba</a> · <a href="<?= url('/admin/revize/nalezy') ?>">Všechny otevřené nálezy</a></p>
   <header class="page-head"><h1><?= e($m['title']) ?></h1>
-    <p class="lead"><?= $m['contractor'] !== '' ? 'Provádí ' . e($m['contractor']) . '. ' : '' ?>Naposledy provedeno: <?= $m['last_date'] ? cz_date($m['last_date']) : '–' ?> · příští termín: <?= $m['next_date'] ? cz_date($m['next_date']) : '–' ?>.</p></header>
+    <p class="lead"><?= $m['contractor'] !== '' ? 'Provádí ' . e($m['contractor']) . ' · ' : '' ?>Naposledy provedeno: <?= $m['last_date'] ? cz_date($m['last_date']) : '–' ?> · příští termín: <?= $m['next_date'] ? cz_date($m['next_date']) : '–' ?>.</p></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
 
   <section class="card" aria-labelledby="revf-prot-h">
@@ -26,7 +26,7 @@ $base = url('/admin/revize/' . (int) $m['id'] . '/nalezy'); ?>
     </form>
   </section>
 
-  <section aria-labelledby="revf-find-h">
+  <section class="revf-findings" aria-labelledby="revf-find-h">
     <h2 id="revf-find-h">Nálezy</h2>
     <?php if (!$findings): ?><p class="empty">K této revizi není zapsaný žádný nález.</p><?php else: ?>
     <table class="table revf-table">

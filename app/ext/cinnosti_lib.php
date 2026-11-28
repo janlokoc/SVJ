@@ -8,7 +8,7 @@ declare(strict_types=1);
  * - Každá činnost má neuhodnutelnou adresu /hotovo/{token} (160 bitů náhody) – A5 list s QR kódem visí na místě.
  * - Pracovník firmy načte QR, zadá PIN firmy (nastaví výbor, uložen jen jako hash), volitelně poznámku a fotku, potvrdí „Hotovo“.
  *   Ukládá se čas a zkrácená IP adresa. Stránka bez přihlášení ukáže jen název a místo činnosti; špatný PIN se počítá
- *   do limitu pokusů (tabulka login_attempts jako u přihlášení).
+ *   do limitu pokusů (vlastní tabulka cin_attempts, princip jako login_attempts u přihlášení).
  * - Potvrzení se přiřadí k nejbližšímu termínu. Chybějící potvrzení den po termínu → e-mail správcům (denní úloha).
  * - Obyvatelé volitelně vidí „Kdy se naposledy uklízelo“ (/uklid).
  */
@@ -46,6 +46,8 @@ function cin_ready(?PDO $pdo = null): void
         . " token {$s(64)}, active $int, public_last $int, note $text, created_at {$s(19)})$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS cin_pins (supplier_id $int, pin_hash {$s(255)}, updated_at {$s(19)}, PRIMARY KEY (supplier_id))$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS cin_confirms ($id, task_id $int, due_date {$s(10)}, done_at {$s(19)}, supplier_id $int, note $text, photo {$s(80)}, ip {$s(64)})$end");
+    // Chybné PINy (vzor login_attempts; vlastní tabulka, aby překlep pracovníka neblokoval přihlašování obyvatel ze stejné sítě).
+    $pdo->exec("CREATE TABLE IF NOT EXISTS cin_attempts (ip {$s(45)}, at $int, task_id $int)$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS cin_alerts (task_id $int, due_date {$s(10)}, sent_at {$s(19)}, PRIMARY KEY (task_id, due_date))$end");
 }
 
@@ -206,6 +208,7 @@ function cin_delete(int $id): void
     }
     q('DELETE FROM cin_confirms WHERE task_id = ?', [$id]);
     q('DELETE FROM cin_alerts WHERE task_id = ?', [$id]);
+    q('DELETE FROM cin_attempts WHERE task_id = ?', [$id]);
     q('DELETE FROM cin_tasks WHERE id = ?', [$id]);
 }
 
@@ -242,14 +245,16 @@ function cin_pin_suppliers(): array
 /** Je zkoušení PINu z této adresy nebo na tuto činnost zablokované (15 minut)? */
 function cin_blocked(int $taskId, ?string $ip = null): bool
 {
+    cin_ready();
     $ip ??= client_ip();
-    q('DELETE FROM login_attempts WHERE at < ?', [time() - 900]);
-    return (int) val("SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND email LIKE '#cin%'", [$ip]) >= CIN_FAIL_IP
-        || (int) val('SELECT COUNT(*) FROM login_attempts WHERE email = ?', ['#cin' . $taskId]) >= CIN_FAIL_TASK;
+    q('DELETE FROM cin_attempts WHERE at < ?', [time() - 900]);
+    return (int) val('SELECT COUNT(*) FROM cin_attempts WHERE ip = ?', [$ip]) >= CIN_FAIL_IP
+        || (int) val('SELECT COUNT(*) FROM cin_attempts WHERE task_id = ?', [$taskId]) >= CIN_FAIL_TASK;
 }
 function cin_fail(int $taskId, ?string $ip = null): void
 {
-    q('INSERT INTO login_attempts (ip, at, email) VALUES (?,?,?)', [$ip ?? client_ip(), time(), '#cin' . $taskId]);
+    cin_ready();
+    q('INSERT INTO cin_attempts (ip, at, task_id) VALUES (?,?,?)', [$ip ?? client_ip(), time(), $taskId]);
 }
 /** Zkrácená IP adresa (bez posledního bloku): 192.168.10.x, 2001:db8:1::. */
 function cin_ip_short(string $ip): string

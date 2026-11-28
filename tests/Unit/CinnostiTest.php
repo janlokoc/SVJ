@@ -21,7 +21,7 @@ final class CinnostiTest extends TestCase
         foreach (['cin_tasks', 'cin_confirms', 'cin_alerts', 'cin_pins'] as $t) {
             q("DELETE FROM $t");
         }
-        q("DELETE FROM login_attempts WHERE email LIKE '#cin%'");
+        q('DELETE FROM cin_attempts');
         q("INSERT INTO suppliers (name, field, phone, email, note) VALUES ('Úklid Vzor s.r.o.', 'úklid', '', 'uklid@example.cz', '')");
         $this->sid = (int) db()->lastInsertId();
     }
@@ -32,7 +32,7 @@ final class CinnostiTest extends TestCase
             cin_delete((int) $t['id']);
         }
         q('DELETE FROM cin_pins');
-        q("DELETE FROM login_attempts WHERE email LIKE '#cin%'");
+        q('DELETE FROM cin_attempts');
         q('DELETE FROM suppliers WHERE id = ?', [$this->sid]);
     }
 
@@ -142,6 +142,9 @@ final class CinnostiTest extends TestCase
         }
         $this->assertTrue(cin_blocked((int) $t['id'], '192.0.2.250'));
         $this->assertSame(1, (int) val('SELECT COUNT(*) FROM cin_confirms WHERE task_id = ?', [$t['id']]), 'zapsalo se jen potvrzení z jiné adresy');
+        $_SERVER['REMOTE_ADDR'] = '198.51.100.7';
+        $this->assertFalse(login_blocked('nekdo@example.cz'), 'chybné PINy neblokují přihlašování obyvatel ze stejné sítě');
+        $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
     }
 
     public function testMissingConfirmationMailedOnceDayAfter(): void

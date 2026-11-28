@@ -12,6 +12,6 @@
     <li>Zadejte PIN své firmy, případně poznámku nebo fotku.</li>
     <li>Klepněte na <strong>Hotovo</strong>.</li>
   </ol>
-  <p class="cin-sheet-note">Pro pracovníky firmy <?= e($t['supplier'] ?? '') ?>. Prosíme nesundávat.</p>
+  <p class="cin-sheet-note">Pro pracovníky firmy <?= e($t['supplier'] ?? '') ?> · Prosíme nesundávat</p>
 </main>
 <script src="<?= asset('app.js') ?>" defer></script>

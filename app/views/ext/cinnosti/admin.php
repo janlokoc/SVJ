@@ -26,7 +26,7 @@ $stateLabel = ['done' => 'hotovo', 'late' => 'hotovo pozdě', 'missing' => 'chyb
 
   <section class="card" id="piny" aria-labelledby="cin-pin-h">
     <h2 id="cin-pin-h">PIN firem</h2>
-    <p>Každá firma má vlastní PIN (4–8 číslic), kterým její pracovníci potvrzují hotovou práci. Web ho uloží jen zašifrovaný – po uložení ho už neuvidíte, můžete jen nastavit nový. Po <?= CIN_FAIL_IP ?> chybných pokusech z jednoho zařízení se zadávání na čtvrt hodiny zablokuje.</p>
+    <p>Každá firma má vlastní PIN (4–8 číslic), kterým její pracovníci potvrzují hotovou práci. Web si ho uloží jen v nevratně zašifrované podobě – po uložení ho už neuvidíte, můžete jen nastavit nový. Po <?= CIN_FAIL_IP ?> chybných pokusech z jednoho zařízení se zadávání na čtvrt hodiny zablokuje.</p>
     <?php if (!$suppliers): ?><p class="empty">V <a href="<?= url('/admin/dodavatele') ?>">evidenci dodavatelů</a> zatím není žádná firma.</p><?php else: ?>
     <form method="post" action="<?= url('/admin/cinnosti/pin') ?>" class="form">
       <?= csrf_field() ?>
