@@ -237,3 +237,6 @@ function revf_dashboard_html(): string
     return '<div class="flash flash-' . ($c['overdue'] ? 'error' : 'info') . '">Otevřené nálezy z revizí: <strong>' . $c['open'] . '</strong>'
         . ($c['overdue'] ? ', z toho po termínu odstranění: <strong>' . $c['overdue'] . '</strong>' : '') . '. <a href="' . e(url('/admin/revize/nalezy')) . '">Zobrazit nálezy</a></div>';
 }
+
+// Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'revf_ready', 'tables' => ['revf_protocols', 'revf_findings']];

@@ -11,7 +11,7 @@ final class BackupExtTablesTest extends TestCase
     public function testModuleTablesAreBackedUpAndRestored(): void
     {
         $tables = backup_ext_tables();
-        foreach (['cm_meetings', 'task_items', 'opr_repairs', 'vyd_invoices'] as $t) {
+        foreach (['cm_meetings', 'task_items', 'opr_repairs', 'vyd_invoices', 'revf_findings', 'cin_confirms'] as $t) {
             $this->assertContains($t, $tables, "$t je v záloze");
         }
         $data = backup_data();

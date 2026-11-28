@@ -412,3 +412,6 @@ function cin_public_visible(): bool
     cin_ready();
     return (bool) val('SELECT 1 FROM cin_tasks WHERE active = 1 AND public_last = 1 LIMIT 1');
 }
+
+// Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'cin_ready', 'tables' => ['cin_tasks', 'cin_pins', 'cin_confirms']];
