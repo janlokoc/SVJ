@@ -136,6 +136,13 @@ function house_dashboard(PDO $pdo, int $days, bool $full = true, array $staffIds
         $upcoming[] = ['date' => $r['due_date'], 'title' => 'Termín hlášení: ' . $r['subject'], 'late' => $r['due_date'] < $today];
     }
     $upcoming = function_exists('modf_upcoming') ? [...$upcoming, ...modf_upcoming($pdo, $today)] : $upcoming;   // smlouvy, vyúčtování
+    foreach ((array) ($GLOBALS['EXT_UPCOMING'] ?? []) as $extUpcoming) {   // moduly: $GLOBALS['EXT_UPCOMING'][klíč] = fn(PDO, dnes): [['date', 'title', 'late'], …]
+        try {
+            $upcoming = [...$upcoming, ...$extUpcoming($pdo, $today)];
+        } catch (Throwable $e) {
+            error_log('SVJ web, Co se blíží: ' . $e->getMessage());
+        }
+    }
     usort($upcoming, fn($a, $b) => strcmp($a['date'], $b['date']));
     $d['upcoming'] = array_slice($upcoming, 0, 6);
     return $d;
