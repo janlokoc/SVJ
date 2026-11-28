@@ -113,19 +113,43 @@ function pdf_text_builtin(string $pdf): string
         }
     }
     $stream = function (string $obj): ?string {
-        if (!preg_match('/stream\r?\n(.*)\r?\nendstream/s', $obj, $s)) {
+        if (!preg_match('/stream\r?\n(.*?)\r?\n?endstream\s*$/s', $obj, $s)) {   // někdy bez konce řádku před endstream
             return null;
         }
         $data = $s[1];
-        if (str_contains($obj, '/FlateDecode')) {
-            $d = @gzuncompress($data);
-            if ($d === false) {
-                $d = @gzinflate(substr($data, 2));
-            }
-            return $d === false ? null : $d;
+        // Filtry v pořadí, jak jsou uvedené (např. [/ASCII85Decode /FlateDecode]); neznámý filtr = proud nepřečteme.
+        $filters = [];
+        if (preg_match('/\/Filter\s*\[([^\]]*)\]/', $obj, $fl)) {
+            preg_match_all('/\/(\w+)/', $fl[1], $fn);
+            $filters = $fn[1];
+        } elseif (preg_match('/\/Filter\s*\/(\w+)/', $obj, $fl)) {
+            $filters = [$fl[1]];
         }
-        return str_contains($obj, '/Filter') ? null : $data;
+        foreach ($filters as $f) {
+            $data = match ($f) {
+                'FlateDecode', 'Fl' => (($d = @gzuncompress($data)) !== false ? $d : @gzinflate(substr($data, 2))),
+                'ASCII85Decode', 'A85' => pdf_ascii85($data),
+                'ASCIIHexDecode', 'AHx' => @hex2bin((fn($h) => strlen($h) % 2 ? $h . '0' : $h)(preg_replace('/[^0-9A-Fa-f]/', '', explode('>', $data)[0]))),
+                default => false,
+            };
+            if ($data === false || $data === null) {
+                return null;
+            }
+        }
+        return $data;
     };
+    // Objekty uložené v objektových proudech (/Type /ObjStm, PDF 1.5+) – typicky písma a jejich převodní tabulky.
+    foreach ($objects as $obj) {
+        if (!preg_match('/\/Type\s*\/ObjStm/', $obj) || !preg_match('/\/First\s+(\d+)/', $obj, $fm) || ($data = $stream($obj)) === null) {
+            continue;
+        }
+        $first = (int) $fm[1];
+        preg_match_all('/(\d+)\s+(\d+)/', substr($data, 0, $first), $hp, PREG_SET_ORDER);
+        foreach ($hp as $i => [, $on, $off]) {
+            $end = isset($hp[$i + 1]) ? $first + (int) $hp[$i + 1][2] : strlen($data);
+            $objects[(int) $on] ??= substr($data, $first + (int) $off, max(0, $end - $first - (int) $off));
+        }
+    }
     // Převodní tabulky písem: ToUnicode CMap (kódy znaků → Unicode).
     $cmaps = [];
     foreach ($objects as $num => $obj) {
@@ -195,8 +219,11 @@ function pdf_text_builtin(string $pdf): string
     // Názvy písem v jednotlivých stránkách → převodní tabulka.
     $fontMap = [];
     foreach ($objects as $num => $obj) {
-        if (preg_match('/\/Font\s*<<(.*?)>>/s', $obj, $fd)) {
-            preg_match_all('/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+0\s+R/', $fd[1], $fr, PREG_SET_ORDER);
+        // Slovník písem přímo ve zdrojích stránky, nebo odkazem (/Font 13 0 R – LibreOffice a jiné).
+        $fdict = preg_match('/\/Font\s*<<(.*?)>>/s', $obj, $fd) ? $fd[1]
+            : (preg_match('/\/Font\s+(\d+)\s+0\s+R/', $obj, $fi) && isset($objects[(int) $fi[1]]) && !preg_match('/\/Type\s*\/Font\b/', $objects[(int) $fi[1]]) ? $objects[(int) $fi[1]] : null);
+        if ($fdict !== null) {
+            preg_match_all('/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+0\s+R/', $fdict, $fr, PREG_SET_ORDER);
             foreach ($fr as $f) {
                 if (isset($cmaps[(int) $f[2]])) {
                     $fontMap[$f[1]] = $cmaps[(int) $f[2]];
@@ -263,7 +290,69 @@ function pdf_text_builtin(string $pdf): string
             }
         }
     }
+    return pdf_text_sane($out);
+}
+/** ASCII85 (Adobe) → bajty. */
+function pdf_ascii85(string $s): string|false
+{
+    $s = preg_replace('/\s+/', '', $s);
+    if (str_starts_with($s, '<~')) {
+        $s = substr($s, 2);
+    }
+    $s = explode('~>', $s)[0];
+    $out = '';
+    $chunk = [];
+    for ($i = 0, $n = strlen($s); $i < $n; $i++) {
+        $c = $s[$i];
+        if ($c === 'z' && !$chunk) {
+            $out .= "\0\0\0\0";
+            continue;
+        }
+        $v = ord($c) - 33;
+        if ($v < 0 || $v > 84) {
+            return false;
+        }
+        $chunk[] = $v;
+        if (count($chunk) === 5) {
+            $num = 0;
+            foreach ($chunk as $d) {
+                $num = $num * 85 + $d;
+            }
+            $out .= pack('N', $num);
+            $chunk = [];
+        }
+    }
+    if ($chunk) {
+        $pad = 5 - count($chunk);
+        $chunk = array_merge($chunk, array_fill(0, $pad, 84));
+        $num = 0;
+        foreach ($chunk as $d) {
+            $num = $num * 85 + $d;
+        }
+        $out .= substr(pack('N', $num), 0, 4 - $pad);
+    }
     return $out;
+}
+/**
+ * Pojistka: řádky, které po přečtení vypadají jako nesmysl (písmo, jehož kódování neznáme), do vyhledávání nepatří –
+ * výsledek by ukazoval rozsypané znaky. Nesmysl = převažují jednoznakové „slova“ nebo neobvyklé symboly.
+ */
+function pdf_text_sane(string $text): string
+{
+    $keep = [];
+    foreach (preg_split('/\R/u', $text) as $line) {
+        $tokens = preg_split('/\s+/u', trim($line), -1, PREG_SPLIT_NO_EMPTY);
+        if (count($tokens) >= 5) {
+            $single = count(array_filter($tokens, fn($t) => mb_strlen($t) === 1));
+            $chars = preg_replace('/\s+/u', '', $line);
+            $odd = preg_match_all('/[^\p{L}\p{N}.,;:!?()\[\]\-–—„“”"\'\/%§&@+=*°€$#…]/u', $chars);
+            if ($single / count($tokens) > 0.45 || $odd / max(1, mb_strlen($chars)) > 0.2) {
+                continue;
+            }
+        }
+        $keep[] = $line;
+    }
+    return implode("\n", $keep);
 }
 /** Znak podle názvu glyfu PDF (Adobe Glyph List – podmnožina pro češtinu a slovenštinu, uniXXXX, písmena a číslice). */
 function pdf_glyph_char(string $name): ?string
@@ -289,7 +378,7 @@ function pdf_glyph_char(string $name): ?string
     return null;
 }
 /** Doplní text u dokumentů, které ho ještě nemají (postupně, aby se stránka nezdržela). */
-const PDF_TEXT_VERSION = '2';   // 2 = písma s vlastním kódováním (/Differences); při zvýšení se PDF přečtou znovu
+const PDF_TEXT_VERSION = '3';   // 2 = /Differences; 3 = písma odkazem, objektové proudy, ASCII85, bez nesmyslných řádků; při zvýšení se PDF přečtou znovu
 function search_index_pending(int $limit = 15, float $seconds = 4.0): int
 {
     if (setting('pdf_text_v') !== PDF_TEXT_VERSION) {
