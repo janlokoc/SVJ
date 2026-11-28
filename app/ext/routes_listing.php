@@ -310,7 +310,15 @@ $route('POST', '/admin/nastaveni/inzeraty', function () {
             redirect('/admin/nastaveni#penb');
         }
     }
-    listing_penb_file($stored, isset($_POST['penb_offer']), isset($_POST['penb_remove']));
+    $linkId = (int) post('penb_link');
+    if (!$stored && !isset($_POST['penb_remove']) && $linkId && $linkId !== (int) setting('penb_doc_id')) {
+        if ($err = listing_penb_link($linkId)) {
+            flash($err, 'error');
+            redirect('/admin/nastaveni#penb');
+        }
+    } else {
+        listing_penb_file($stored, isset($_POST['penb_offer']), isset($_POST['penb_remove']));
+    }
     listing_setting_save('listing_locality', mb_substr(post('listing_locality'), 0, 100));
     flash('Nastavení průkazu a inzerátů je uloženo.');
     redirect('/admin/nastaveni#penb');

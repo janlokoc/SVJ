@@ -167,10 +167,40 @@ function listing_penb_save(string $class, string $until): ?string
  * $offer = nabídnout ho vlastníkům v Dokumentech (pak je to běžný dokument „jen pro přihlášené“, jinak ho vidí jen správci);
  * $remove = průkaz smazat. Dosavadní soubor se při nahrání nového smaže.
  */
+/** PDF dokumenty, které jde propojit jako průkaz (průkazy a technická dokumentace nahoře). */
+function listing_penb_candidates(): array
+{
+    return all("SELECT id, title, category, doc_date, original_name FROM documents WHERE lower(original_name) LIKE '%.pdf' OR lower(filename) LIKE '%.pdf'
+        ORDER BY CASE WHEN lower(title) LIKE '%průkaz%' OR lower(title) LIKE '%penb%' OR lower(title) LIKE '%energet%' THEN 0 WHEN category = 'technicke' THEN 1 ELSE 2 END, doc_date DESC, id DESC LIMIT 200");
+}
+/**
+ * Propojí průkaz s dokumentem, který už je v Dokumentech (nic se nenahrává znovu). Dosavadní nahraný průkaz se smaže,
+ * propojený dokument patří Dokumentům – při zrušení propojení nebo nahrání nového zůstane. Vrací chybu, nebo null.
+ */
+function listing_penb_link(int $docId): ?string
+{
+    $doc = one('SELECT * FROM documents WHERE id = ?', [$docId]);
+    if (!$doc || !preg_match('/\.pdf$/i', (string) ($doc['original_name'] ?: $doc['filename']))) {
+        return 'Vybraný dokument není PDF.';
+    }
+    listing_penb_file(null, false, true);
+    listing_setting_save('penb_doc_id', (string) $docId);
+    listing_setting_save('penb_doc_linked', '1');
+    return null;
+}
 function listing_penb_file(?array $stored, bool $offer, bool $remove = false): void
 {
     $docId = (int) setting('penb_doc_id');
     $doc = $docId ? one('SELECT * FROM documents WHERE id = ?', [$docId]) : null;
+    if (setting('penb_doc_linked') === '1') {
+        // Propojený dokument z Dokumentů: průkaz ho jen používá – nemažeme ho a jeho viditelnost se řídí v Dokumentech.
+        if (!$remove && !$stored) {
+            return;
+        }
+        listing_setting_save('penb_doc_linked', '');
+        listing_setting_save('penb_doc_id', '');
+        $doc = null;
+    }
     $file = preg_match('/^[a-f0-9]{32}\.pdf$/', setting('penb_file')) ? setting('penb_file') : '';
     if ($remove || $stored) {
         if ($doc) {
