@@ -1,0 +1,58 @@
+<?php /* Faktura – formulář a detail. $v, $id, $errors, $suppliers, $repairs, $contracts, $canApprove, $approvers. */
+$amount = (float) $v['amount'] ? str_replace('.', ',', (string) round((float) $v['amount'], 2)) : '';
+$approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
+<div class="wrap page narrow">
+  <p class="crumbs"><a href="<?= url('/admin/vydaje') ?>">← Faktury a výdaje</a></p>
+  <h1><?= e($title) ?></h1>
+  <?php require __DIR__ . '/../../_errors.php'; ?>
+  <?php if ($id && $v['approval'] === 'pending'): ?>
+  <div class="card vyd-approve">
+    <p><span class="status status-in_progress">Ke schválení</span> <?= $v['requested_name'] !== '' ? 'O schválení požádal(a) ' . e($v['requested_name']) . '.' : '' ?> Dokud faktura není schválená, nejde označit jako zaplacenou.</p>
+    <?php if ($canApprove): ?><form method="post" action="<?= url('/admin/vydaje/' . $id . '/schvalit') ?>" data-confirm="Schválit fakturu na <?= e(modf_money((float) $v['amount'], 2)) ?>?"><?= csrf_field() ?><button class="btn" type="submit">Schválit fakturu</button></form>
+    <?php else: ?><p class="hint">Schválit ji může: <?= e(implode(', ', array_column($approvers, 'name'))) ?>.</p><?php endif ?>
+  </div>
+  <?php elseif ($id && $v['approval'] === 'approved'): ?>
+  <p class="hint"><span class="status status-done">Schváleno</span> <?= e($v['approved_name']) ?>, <?= cz_datetime($v['approved_at']) ?>. Změna částky nebo dodavatele schválení zruší.</p>
+  <?php endif ?>
+  <?php if ($id && $v['status'] !== 'paid' && $v['approval'] !== 'pending'): ?>
+  <form method="post" action="<?= url('/admin/vydaje/' . $id . '/zaplaceno') ?>" class="card form vyd-pay">
+    <?= csrf_field() ?>
+    <div class="form-row"><label>Zaplaceno dne <input type="date" name="paid_on" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>"></label>
+      <div class="actions"><button class="btn" type="submit">Označit jako zaplacenou</button></div></div>
+  </form>
+  <?php endif ?>
+  <form method="post" enctype="multipart/form-data" class="card form" action="<?= url($id ? '/admin/vydaje/' . $id : '/admin/vydaje/nova') ?>">
+    <?= csrf_field() ?>
+    <div class="form-row">
+      <?php if ($suppliers): ?><label>Dodavatel z evidence <select name="supplier_id"><option value="0">– jiný (vyplňte vedle) –</option><?php foreach ($suppliers as $sid => $sname): ?><option value="<?= (int) $sid ?>"<?= (int) $v['supplier_id'] === (int) $sid ? ' selected' : '' ?>><?= e($sname) ?></option><?php endforeach ?></select></label><?php endif ?>
+      <label><?= $suppliers ? 'nebo jiný dodavatel' : 'Dodavatel' ?> <input type="text" name="supplier_name" value="<?= e($v['supplier_name']) ?>" maxlength="191"></label>
+    </div>
+    <div class="form-row">
+      <label>Číslo faktury <input type="text" name="number" value="<?= e($v['number']) ?>" maxlength="80"></label>
+      <label>Vystaveno <input type="date" name="issued_on" value="<?= e($v['issued_on']) ?>" required></label>
+      <label>Splatnost <input type="date" name="due_on" value="<?= e($v['due_on']) ?>"></label>
+    </div>
+    <div class="form-row">
+      <label>Částka k úhradě (Kč) <input type="text" name="amount" inputmode="decimal" value="<?= e($amount) ?>" required></label>
+      <label>Kategorie nákladu <select name="category"><?php foreach (VYD_CATEGORIES as $k => $label): ?><option value="<?= $k ?>"<?= $v['category'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
+    </div>
+    <label class="check"><input type="checkbox" name="vat" value="1"<?= (int) $v['vat'] ? ' checked' : '' ?>> <span>Faktura je s DPH <small>Jen pro přehled účetní – web daň nepočítá ani nerozpočítává.</small></span></label>
+    <?php if ($repairs || $contracts): ?><div class="form-row">
+      <?php if ($repairs): ?><label>K opravě <select name="repair_id"><option value="0">–</option><?php foreach ($repairs as $rid => $rname): ?><option value="<?= (int) $rid ?>"<?= (int) $v['repair_id'] === (int) $rid ? ' selected' : '' ?>><?= e($rname) ?></option><?php endforeach ?></select></label><?php endif ?>
+      <?php if ($contracts): ?><label>Ke smlouvě <select name="contract_id"><option value="0">–</option><?php foreach ($contracts as $cid => $cname): ?><option value="<?= (int) $cid ?>"<?= (int) $v['contract_id'] === (int) $cid ? ' selected' : '' ?>><?= e($cname) ?></option><?php endforeach ?></select></label><?php endif ?>
+    </div><?php endif ?>
+    <?php if ((int) $v['repair_id'] && $id): ?><p class="hint"><a href="<?= url('/admin/opravy/' . (int) $v['repair_id']) ?>">Otevřít opravu</a></p><?php endif ?>
+    <label>Popis <textarea name="description" rows="2" maxlength="2000" placeholder="Např. Úklid společných prostor – listopad"><?= e($v['description']) ?></textarea></label>
+    <label>Soubor faktury (PDF, sken) <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>"></label>
+    <?php if ($v['filename'] !== ''): ?><p class="hint">Uloženo: <a href="<?= url('/admin/vydaje/' . $id . '/soubor') ?>" target="_blank" rel="noopener"><?= e($v['original_name']) ?></a>. Nový soubor ho nahradí.
+      <label class="check"><input type="checkbox" name="remove_file" value="1"> odstranit soubor</label></p><?php endif ?>
+    <p class="hint">Soubor faktury vidí jen správci webu a kontrolní komise.</p>
+    <div class="form-row">
+      <label>Stav <select name="status"><?php foreach (VYD_STATUS as $k => $label): ?><option value="<?= $k ?>"<?= $v['status'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
+      <label>Zaplaceno dne <input type="date" name="paid_on" value="<?= e($v['paid_on']) ?>"></label>
+    </div>
+    <?php if (!$approvalLocked): ?><label class="check"><input type="checkbox" name="needs_approval" value="1"<?= !empty($v['needs_approval']) ? ' checked' : '' ?>> <span>Ke schválení výborem <small>Schvalovatelé (<?= e(implode(', ', array_column($approvers, 'name'))) ?>) dostanou e-mail; zapíše se, kdo a kdy fakturu schválil.</small></span></label><?php endif ?>
+    <div class="actions"><button class="btn btn-big" type="submit">Uložit fakturu</button><a class="btn btn-ghost" href="<?= url('/admin/vydaje') ?>">Zpět na přehled</a></div>
+  </form>
+  <?php if ($id): ?><form method="post" action="<?= url('/admin/vydaje/' . $id . '/smazat') ?>" data-confirm="Smazat fakturu i se souborem?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat fakturu</button></form><?php endif ?>
+</div>

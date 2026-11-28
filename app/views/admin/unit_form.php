@@ -34,4 +34,5 @@
     </fieldset>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit jednotku</button><a class="btn btn-ghost" href="<?= url('/admin/jednotky') ?>">Zrušit</a></div>
   </form>
+  <?php if (!empty($unit['id'])) { foreach ((array) ($GLOBALS['EXT_UNIT_PANELS'] ?? []) as $extPanel) { echo $extPanel((int) $unit['id']); } } /* moduly: např. historie oprav */ ?>
 </div>

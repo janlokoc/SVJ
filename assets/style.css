@@ -2273,3 +2273,11 @@ body.in-admin .narrow:has(table.table) { max-width: 1240px; }
 .cm-item-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: .75rem; }
 .cm-minutes h3 { font-size: 1.05rem; margin-bottom: .3rem; }
 @media print { .cm-minutes h3 { break-after: avoid; } }
+/* Blok D: opravy a pojistné události, faktury a výdaje */
+.opr-ticket-link { margin: .6rem 0; }
+.opr-claim, .vyd-approve { border-left: 3px solid var(--primary); }
+.vyd-chart .dash-col .dash-x { visibility: visible; font-size: .68rem; transform: rotate(-30deg); transform-origin: top center; }
+.vyd-chart { margin-bottom: 3rem; }
+.vyd-cats th[scope="row"] { text-align: left; }
+.vyd-alert a { font-weight: 600; }
+@media (max-width: 640px) { .vyd-chart .dash-col .dash-x { font-size: .6rem; } }
