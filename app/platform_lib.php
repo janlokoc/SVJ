@@ -529,6 +529,10 @@ function tenant_usage_report(array $t): array
     $one = function (string $sql, array $p = []) use ($pdo) { $st = $pdo->prepare($sql); $st->execute($p); return $st->fetchColumn(); };
     $bytes = ['documents' => 0, 'tickets' => 0, 'other' => 0];
     $docFiles = array_flip(array_filter(array_map('strval', $pdo->query('SELECT filename FROM documents WHERE filename IS NOT NULL')->fetchAll(PDO::FETCH_COLUMN))));
+    if (function_exists('docver_ready')) {
+        docver_ready($pdo);   // starší verze dokumentů se počítají k dokumentům (app/ext/docver_lib.php)
+        $docFiles += array_flip(array_filter(array_map('strval', $pdo->query('SELECT filename FROM doc_versions')->fetchAll(PDO::FETCH_COLUMN))));
+    }
     $ticketFiles = array_flip(array_map('strval', $pdo->query('SELECT filename FROM ticket_files')->fetchAll(PDO::FETCH_COLUMN)));
     $dir = tenant_storage($slug) . '/uploads';
     if (is_dir($dir)) {

@@ -173,10 +173,7 @@ $docForm = function (int $id = 0) {
             if ($id) {
                 q('UPDATE documents SET title = ?, category = ?, visibility = ?, doc_date = ?, unit_id = ? WHERE id = ?', [$doc['title'], $doc['category'], $doc['visibility'], $doc['doc_date'], $doc['unit_id'], $id]);
                 if ($up) {
-                    if ($doc['filename']) {
-                        @unlink(UPLOAD_DIR . '/' . basename($doc['filename']));
-                    }
-                    q('UPDATE documents SET filename = ?, original_name = ?, size = ?, external_url = NULL, content = NULL WHERE id = ?', [$up[0], $up[1], $up[2], $id]);
+                    docver_add($id, $up);   // předchozí soubor zůstane v historii verzí (app/ext/docver_lib.php)
                 }
             } else {
                 q('INSERT INTO documents (title, category, visibility, doc_date, filename, original_name, size, unit_id) VALUES (?,?,?,?,?,?,?,?)',

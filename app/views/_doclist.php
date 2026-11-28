@@ -9,6 +9,7 @@
       </span>
       <span class="doc-go"><?= icon('download') ?></span>
     </a>
+    <?php if (user() && function_exists('docver_shown') && isset(docver_shown()[(int) $d['id']])): ?><a class="doc-versions" href="<?= url('/dokumenty/' . $d['id'] . '/verze') ?>">starší verze</a><?php endif ?>
     <?php if ($docAdmin ??= function_exists('is_admin') && is_admin()): ?><a class="doc-edit" href="<?= url('/admin/dokumenty/' . $d['id']) ?>" title="Upravit dokument (název, kategorie, viditelnost)"><?= icon('edit') ?><span class="sr-only">Upravit</span></a><?php endif ?>
   </li>
 <?php endforeach ?>

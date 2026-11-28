@@ -4,9 +4,11 @@
   <?php require __DIR__ . '/../_errors.php'; ?>
   <form method="post" enctype="multipart/form-data" class="card form">
     <?= csrf_field() ?>
-    <label><?= $doc['id'] ? 'Nahradit soubor (nepovinné)' : 'Soubor' ?>
-      <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>"<?= $doc['id'] ? '' : ' required' ?>></label>
-    <p class="hint"><?php if ($doc['id']): ?>Současný soubor: <a href="<?= url('/soubor/' . $doc['id']) ?>"><?= e($doc['original_name'] ?: 'otevřít') ?></a>. <?php endif ?>Povolené typy: <?= implode(', ', ALLOWED_EXT) ?>. Limit serveru: <?= e(ini_get('upload_max_filesize')) ?>.</p>
+    <?php if (!$doc['id']): ?>
+    <label>Soubor
+      <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>" required></label>
+    <p class="hint">Povolené typy: <?= implode(', ', ALLOWED_EXT) ?>. Limit serveru: <?= e(ini_get('upload_max_filesize')) ?>.</p>
+    <?php endif ?>
     <label>Název <input type="text" name="title" value="<?= e($doc['title']) ?>" maxlength="200" placeholder="Když nevyplníte, použije se název souboru"></label>
     <div class="form-row">
       <label>Kategorie
@@ -20,4 +22,5 @@
     <p class="hint">Dokument přiřazený jednotce uvidí jen lidé z této jednotky a výbor – hodí se pro vyúčtování nebo předpis záloh.</p>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit dokument</button><a class="btn btn-ghost" href="<?= url('/admin/dokumenty') ?>">Zrušit</a></div>
   </form>
+  <?php if ($doc['id']) { require __DIR__ . '/../ext/docver/_panel.php'; } ?>
 </div>
