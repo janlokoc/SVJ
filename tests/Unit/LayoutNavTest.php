@@ -26,7 +26,8 @@ final class LayoutNavTest extends TestCase
     public function testAdminMenuShowsBetaBadge(): void
     {
         $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
-        $this->assertStringContainsString('<?php if (isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span>', $s);
+        $this->assertStringContainsString('<?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span>', $s);
+        $this->assertStringContainsString('<?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span>', $s, 'beta i na záložce');
         $this->assertStringNotContainsString("' · beta'", $s);
         $this->assertStringContainsString('.admin-nav .plan-tag.tag-beta', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
     }
@@ -41,5 +42,23 @@ final class LayoutNavTest extends TestCase
         foreach (['/vyuziti', '/kredit', '/rejstriky', '/zajem', '/zaznamy'] as $p) {
             $this->assertStringContainsString("['" . $p . "'", $s, $p . ' still reachable');
         }
+    }
+
+    /** Související stránky administrace jsou v menu jedna položka a na stránce záložky (ADMIN_HUBS). */
+    public function testAdminHubsShortenMenu(): void
+    {
+        $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
+        $this->assertStringContainsString('$adminHubs = ADMIN_HUBS;', $s);
+        $this->assertStringContainsString('<nav class="admin-tabs"', $s);
+        $all = [];
+        foreach (ADMIN_HUBS as [$label, $members]) {
+            $this->assertGreaterThan(1, count($members), $label);
+            foreach ($members as $m) {
+                $this->assertNotContains($m, $all, "$m je jen v jedné skupině");
+                $all[] = $m;
+            }
+        }
+        $this->assertContains('/admin/sms', ADMIN_HUBS[2][1]);
+        $this->assertStringContainsString('.admin-tabs a[aria-current]', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
     }
 }

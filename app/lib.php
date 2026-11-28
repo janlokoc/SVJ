@@ -1661,6 +1661,27 @@ function unit_area_label(mixed $area): string
     $f = (float) $area;
     return str_replace('.', ',', rtrim(rtrim(number_format($f, 2, '.', ''), '0'), '.')) . "\u{a0}m²";
 }
+/**
+ * Položky menu administrace spojené do jedné (12/2026): [název v menu, [adresy částí v pořadí záložek]].
+ * V menu je odkaz na první dostupnou část, na stránce části se ostatní ukážou jako záložky.
+ */
+const ADMIN_HUBS = [
+    ['Termíny', ['/admin/terminy', '/admin/shromazdeni-online']],
+    ['Vývěska a plakát', ['/admin/vyveska', '/admin/plakat']],
+    ['E-maily', ['/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms']],
+    ['Hlasování a ankety', ['/admin/hlasovani', '/admin/ankety']],
+    ['Platby a účetnictví', ['/admin/platby', '/admin/ucetnictvi']],
+    ['Katastr a rejstříky', ['/admin/rejstriky', '/admin/insolvence']],
+    ['Schůze výboru a úkoly', ['/admin/schuze-vyboru', '/admin/ukoly']],
+    ['Revize a údržba', ['/admin/revize', '/admin/cinnosti']],
+    ['Opravy, výdaje a fond', ['/admin/opravy', '/admin/vydaje', '/admin/plan-oprav']],
+    ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy']],
+    ['Odečty a vyúčtování', ['/admin/odecty', '/admin/vyuctovani']],
+    ['Předplatné a kredit', ['/admin/predplatne', '/admin/kredit']],
+    ['Data a záloha', ['/admin/data-domu', '/admin/zaloha', '/admin/zaznamy']],
+    ['Převod a napojení', ['/admin/prevod', '/admin/api']],
+    ['Průvodce a nápověda', ['/admin/pruvodce', '/admin/napoveda']],
+];
 function all_units(): array
 {
     return all('SELECT * FROM units ORDER BY entrance, number + 0, number');

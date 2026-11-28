@@ -2358,3 +2358,10 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
   .stitky-l { outline: 0; }
   .stitky-l, .stitky-m { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Záložky spojených položek administrace (ADMIN_HUBS) */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 1.25rem 0 0; padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+.admin-tabs a { padding: .4rem .85rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.admin-tabs a:hover { border-color: var(--primary); }
+.admin-tabs a[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.admin-tabs a[aria-current] .plan-tag { color: inherit; }
