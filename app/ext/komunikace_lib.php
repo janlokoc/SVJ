@@ -107,6 +107,13 @@ function rcpt_floor_label(string $floor): string
     }
     return preg_match('/^\d+$/', $f) ? $f . '. patro' : $f;
 }
+/** Druhy jednotek, které dům má (byty, garáže, nebytové prostory) – podle evidence jednotek (units.kind). */
+function rcpt_kinds(): array
+{
+    $labels = ['byt' => 'Byty', 'garaz' => 'Garáže', 'nebyt' => 'Nebytové prostory'];
+    $have = array_column(all("SELECT DISTINCT kind FROM units WHERE kind <> ''"), 'kind');
+    return array_intersect_key($labels, array_flip($have));
+}
 /**
  * Části domu, kterým jde zpráva poslat: [nadpis skupiny => [klíč => popis]].
  * Vchody a patra se nabízejí, jen když jich dům má víc (u jediného vchodu by volba nic nezměnila).
@@ -116,6 +123,13 @@ function rcpt_places(): array
     $out = ['' => ['' => 'Celý dům']];
     if (!rcpt_on()) {
         return $out;
+    }
+    // Druh jednotky: hotové skupiny podle evidence (např. jen garáže) – nabízí se, když dům má víc druhů jednotek.
+    $kinds = rcpt_kinds();
+    if (count($kinds) > 1) {
+        foreach ($kinds as $k => $label) {
+            $out['Druh jednotky']['druh:' . $k] = $label;
+        }
     }
     $entrances = array_values(array_filter(array_column(all("SELECT DISTINCT entrance FROM units WHERE entrance <> '' ORDER BY entrance"), 'entrance'), 'strlen'));
     if (count($entrances) > 1) {
@@ -149,6 +163,9 @@ function rcpt_place_label(string $where): string
 function rcpt_places_all(): array
 {
     $out = ['' => 'Celý dům'];
+    foreach (rcpt_kinds() as $k => $label) {
+        $out['druh:' . $k] = mb_strtolower($label);
+    }
     foreach (all("SELECT DISTINCT entrance FROM units WHERE entrance <> ''") as $r) {
         $out['vchod:' . $r['entrance']] = 'vchod ' . $r['entrance'];
     }
@@ -186,6 +203,7 @@ function rcpt_unit_ids(string $where): ?array
     $ids = match ($kind) {
         'vchod' => array_column(all('SELECT id FROM units WHERE entrance = ?', [$value]), 'id'),
         'patro' => array_column(all('SELECT id FROM units WHERE TRIM(floor) = ?', [$value]), 'id'),
+        'druh' => array_column(all('SELECT id FROM units WHERE kind = ?', [$value]), 'id'),
         'skupina' => rcpt_group((int) $value)['units'] ?? [],
         default => [],
     };

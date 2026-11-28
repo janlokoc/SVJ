@@ -990,3 +990,16 @@ document.addEventListener('submit', (e) => {
   const box = e.target.querySelector('[data-rcpt-pick]');
   if (box && !window.confirm('Opravdu odeslat zprávu? Příjemci: ' + (box.dataset.summary || '') + '. Odeslání nelze vzít zpět.')) e.preventDefault();
 });
+
+// Skupiny příjemců: rychlý výběr jednotek podle druhu (byty, garáže…) nebo vchodu – přidá je k zaškrtnutým; „Zrušit výběr“ vše odškrtne.
+document.querySelectorAll('[data-rcpt-units]').forEach((box) => {
+  box.querySelectorAll('[data-rcpt-select]').forEach((btn) => btn.addEventListener('click', () => {
+    const [type, value] = btn.dataset.rcptSelect.split(/:(.*)/s);
+    box.querySelectorAll('input[name="units[]"]').forEach((cb) => {
+      if (type === 'none') cb.checked = false;
+      else if ((type === 'kind' && cb.dataset.kind === value) || (type === 'entrance' && cb.dataset.entrance === value)) cb.checked = true;
+    });
+    const name = box.closest('form')?.querySelector('[name=name]');
+    if (name && !name.value && type === 'kind') name.value = btn.textContent.trim();
+  }));
+});

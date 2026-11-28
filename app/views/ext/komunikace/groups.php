@@ -35,15 +35,20 @@ $selected = array_flip(array_map('intval', $group['units']));
     <?php if (!$units): ?>
       <p class="empty">Dům zatím nemá žádné jednotky. Založte je v části <a href="<?= url('/admin/jednotky') ?>">Jednotky</a>.</p>
     <?php else: ?>
-    <fieldset class="rcpt-units">
+    <fieldset class="rcpt-units" data-rcpt-units>
       <legend>Jednotky ve skupině</legend>
+      <?php $rcKinds = rcpt_kinds(); ?>
+      <p class="rcpt-quick"><span class="muted">Rychle vybrat:</span>
+        <?php foreach ($rcKinds as $rk => $rl): ?><button type="button" class="btn btn-small btn-ghost" data-rcpt-select="kind:<?= e($rk) ?>"><?= e($rl) ?></button> <?php endforeach ?>
+        <?php if (count($byEntrance) > 1): foreach (array_keys($byEntrance) as $en): if ($en === '') { continue; } ?><button type="button" class="btn btn-small btn-ghost" data-rcpt-select="entrance:<?= e($en) ?>">Vchod <?= e($en) ?></button> <?php endforeach; endif ?>
+        <button type="button" class="btn btn-small btn-ghost" data-rcpt-select="none">Zrušit výběr</button></p>
       <?php foreach ($byEntrance as $en => $list): ?>
         <div class="rcpt-units-block">
           <?php if (count($byEntrance) > 1): ?><p class="h-small"><?= $en !== '' ? 'Vchod ' . e($en) : 'Bez vchodu' ?></p><?php endif ?>
           <div class="rcpt-units-grid">
           <?php foreach ($list as $un): $own = $owners[(int) $un['id']] ?? []; ?>
-            <label class="check"><input type="checkbox" name="units[]" value="<?= (int) $un['id'] ?>"<?= isset($selected[(int) $un['id']]) ? ' checked' : '' ?>>
-              <span><?= e(unit_name($un)) ?><?= $un['floor'] !== '' ? ' <small class="muted">· ' . e(rcpt_floor_label((string) $un['floor'])) . '</small>' : '' ?><?= $own ? '<br><small class="muted">' . e(implode(', ', $own)) . '</small>' : '' ?></span></label>
+            <label class="check"><input type="checkbox" name="units[]" value="<?= (int) $un['id'] ?>" data-kind="<?= e((string) ($un['kind'] ?? '')) ?>" data-entrance="<?= e((string) $un['entrance']) ?>"<?= isset($selected[(int) $un['id']]) ? ' checked' : '' ?>>
+              <span><?= e(unit_name($un)) ?><?= ($un['kind'] ?? '') !== '' ? ' <span class="tag tag-kind-' . e($un['kind']) . '">' . e(mb_strtolower(explode(' (', UNIT_KINDS[$un['kind']] ?? '')[0])) . '</span>' : '' ?><?php $rcSub = array_filter([$un['floor'] !== '' ? rcpt_floor_label((string) $un['floor']) : '', implode(', ', $own)]); ?><?= $rcSub ? '<br><small class="muted">' . e(implode(' · ', $rcSub)) . '</small>' : '' ?></span></label>
           <?php endforeach ?>
           </div>
         </div>

@@ -2365,3 +2365,4 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .admin-tabs a:hover { border-color: var(--primary); }
 .admin-tabs a[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .admin-tabs a[aria-current] .plan-tag { color: inherit; }
+.rcpt-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .2rem 0 .8rem; }
