@@ -436,3 +436,6 @@ function opr_unit_panel(int $unitId): string
     require dirname(__DIR__) . '/views/ext/opravy/_unit.php';
     return (string) ob_get_clean();
 }
+
+// Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files']];

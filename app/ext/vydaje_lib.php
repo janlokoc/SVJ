@@ -473,3 +473,6 @@ function vyd_upcoming(PDO $pdo, string $today, int $days = 30): array
     }
     return $out;
 }
+
+// Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'vyd_ready', 'tables' => ['vyd_invoices']];

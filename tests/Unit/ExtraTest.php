@@ -403,7 +403,7 @@ final class ExtraTest extends TestCase
     {
         $snap = backup_data();
         $this->assertSame('svj-backup-1', $snap['format']);
-        $this->assertSame(BACKUP_TABLES, array_keys($snap['tables']));
+        $this->assertSame(array_merge(BACKUP_TABLES, backup_ext_tables()), array_keys($snap["tables"]), "jádro i tabulky modulů");
         $countsBefore = array_map('count', $snap['tables']);
         $this->assertGreaterThan(0, $countsBefore['units']);
         $this->assertGreaterThan(0, $countsBefore['posts']);

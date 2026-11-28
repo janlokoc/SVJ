@@ -232,11 +232,30 @@ function daily_tasks(): void
 const BACKUP_TABLES = ['users', 'units', 'user_units', 'posts', 'documents', 'post_documents', 'contacts', 'events', 'event_documents', 'forum_posts', 'tickets',
     'mailings', 'event_rsvp', 'mailing_recipients', 'settings', 'audit_log', 'polls', 'poll_items', 'poll_votes', 'maintenance', 'readings', 'resources', 'reservations', 'keys_log', 'surveys', 'survey_options', 'survey_answers', 'tasks', 'suppliers', 'unit_accounts', 'messages', 'ticket_files', 'event_presence', 'event_proxy_files', 'meeting_motions', 'meeting_votes', 'push_subs', 'ticket_log'];
 
+/**
+ * Tabulky modulů z app/ext, které si je zakládají samy (*_ready): modul se do zálohy přihlásí
+ * $GLOBALS['EXT_BACKUP'][] = ['ready' => 'nazev_ready', 'tables' => [nadřazené tabulky první, …]]. Před čtením i obnovou se tabulky založí.
+ */
+function backup_ext_tables(?PDO $pdo = null): array
+{
+    $out = [];
+    foreach ($GLOBALS['EXT_BACKUP'] ?? [] as $m) {
+        if (is_callable($m['ready'] ?? null)) {
+            ($m['ready'])($pdo);
+        }
+        foreach ($m['tables'] ?? [] as $t) {
+            if (preg_match('/^[a-z_]+$/', $t) && !in_array($t, $out, true) && !in_array($t, BACKUP_TABLES, true)) {
+                $out[] = $t;
+            }
+        }
+    }
+    return $out;
+}
 function backup_data(): array
 {
     ticket_ready();
     $data = ['format' => 'svj-backup-1', 'created' => date('c'), 'tables' => []];
-    foreach (BACKUP_TABLES as $t) {
+    foreach (array_merge(BACKUP_TABLES, backup_ext_tables()) as $t) {
         $data['tables'][$t] = all("SELECT * FROM $t");
     }
     return $data;
@@ -249,14 +268,16 @@ function restore_data(array $data): array
     }
     $pdo = db();
     ticket_ready($pdo);
+    // Tabulky modulů obnovíme jen, když je záloha obsahuje (starší zálohy je nemají – jejich obsah pak zůstane).
+    $tables = array_merge(BACKUP_TABLES, array_values(array_filter(backup_ext_tables($pdo), fn($t) => array_key_exists($t, $data['tables'] ?? []))));
     $mysql = db_driver() === 'mysql';
     $pdo->exec($mysql ? 'SET FOREIGN_KEY_CHECKS = 0' : 'PRAGMA foreign_keys = OFF');
     $counts = [];
     $pdo->beginTransaction();
-    foreach (array_reverse(BACKUP_TABLES) as $t) {
+    foreach (array_reverse($tables) as $t) {
         $pdo->exec("DELETE FROM $t");
     }
-    foreach (BACKUP_TABLES as $t) {
+    foreach ($tables as $t) {
         $counts[$t] = 0;
         foreach ($data['tables'][$t] ?? [] as $row) {
             $cols = array_keys($row);

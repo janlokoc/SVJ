@@ -340,3 +340,6 @@ function task_daily(?string $today = null): int
     }
     return $sent;
 }
+
+// Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'task_ready', 'tables' => ['task_meta', 'task_items', 'task_files', 'task_notes']];

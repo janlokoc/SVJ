@@ -311,3 +311,6 @@ function cm_next(): ?array
     cm_ready();
     return one('SELECT * FROM cm_meetings WHERE meet_date >= ? ORDER BY meet_date, meet_time, id LIMIT 1', [date('Y-m-d')]);
 }
+
+// Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'cm_ready', 'tables' => ['cm_meetings', 'cm_items', 'cm_attendance', 'cm_votes']];
