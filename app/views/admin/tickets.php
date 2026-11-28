@@ -20,6 +20,7 @@
       <div class="prose"><?= format_text($t['body']) ?></div>
       <?php $ticketFiles = $files[(int) $t['id']] ?? []; require __DIR__ . '/../_ticket_files.php'; ?>
       <?php $forStaff = true; require __DIR__ . '/../_ticket_thread.php'; ?>
+      <?php foreach ((array) ($GLOBALS['EXT_TICKET_ACTIONS'] ?? []) as $extAction) { echo $extAction($t); } /* moduly: např. „Založit opravu“ (app/ext/opravy_lib.php) */ ?>
       <form method="post" action="<?= url('/admin/zavady/' . $t['id']) ?>" class="form ticket-form">
         <?= csrf_field() ?><input type="hidden" name="f" value="<?= e($filter) ?>">
         <details class="ticket-edit"><summary>Upravit text hlášení</summary>
