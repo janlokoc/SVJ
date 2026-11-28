@@ -35,14 +35,14 @@ $n = 1;
     <h3><?= $i + 1 ?>) <?= e($it['title']) ?></h3>
     <?php if ($it['body'] !== ''): ?><div class="prose"><?= format_text($it['body']) ?></div><?php endif ?>
     <?php if ($it['resolution'] !== ''): ?>
-      <p><strong>Návrh usnesení k bodu <?= $i + 1 ?>:</strong> <?= e($it['resolution']) ?><br>
+      <p><strong>Usnesení k bodu <?= $i + 1 ?>:</strong> <?= e($it['resolution']) ?><br>
         Hlasování: pro <?= (int) $r['count']['yes'] ?>, proti <?= (int) $r['count']['no'] ?>, zdržel se <?= (int) $r['count']['abstain'] ?> (přítomno <?= (int) $r['present'] ?> členů).
         <?php if ($r['names']['no']): ?>Proti: <?= e(implode(', ', $r['names']['no'])) ?>.<?php endif ?>
         <?php if ($r['names']['abstain']): ?>Zdržel se: <?= e(implode(', ', $r['names']['abstain'])) ?>.<?php endif ?><br>
         Usnesení <strong><?= !$r['voted'] ? 'nebylo hlasováno' : ($r['passed'] ? 'bylo přijato' : 'nebylo přijato') ?></strong><?= $r['voted'] && !$r['quorate'] ? ' (výbor nebyl usnášeníschopný)' : '' ?>.</p>
     <?php endif ?>
     <?php if (!empty($tasks[(int) $it['id']])): ?>
-      <p>Úkoly: <?php foreach ($tasks[(int) $it['id']] as $k => $t): ?><?= $k ? '; ' : '' ?><?= e($t['title']) ?><?= $t['assignee'] !== '' ? ' – ' . e($t['assignee']) : '' ?><?= $t['due_date'] ? ', termín ' . e(cz_date((string) $t['due_date'])) : '' ?><?php endforeach ?>.</p>
+      <p>Úkoly: <?= e(implode('; ', array_map(fn($t) => rtrim($t['title'], '.') . ($t['assignee'] !== '' ? ' – ' . $t['assignee'] : '') . ($t['due_date'] ? ', termín ' . cz_date((string) $t['due_date']) : ''), $tasks[(int) $it['id']]))) ?>.</p>
     <?php endif ?>
   <?php endforeach ?>
   <?php endif ?>

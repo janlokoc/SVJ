@@ -254,6 +254,12 @@ final class CommitteeMeetingTest extends TestCase
         $this->assertStringContainsString('Proti: Bohumil Místní', $html);
         $this->assertStringContainsString('<strong>nebylo přijato</strong>', $html);
         $this->assertStringContainsString('TEST Objednat opravu – Alena Předsedová, termín 15. 1. 2027', $html);
+        $this->assertStringContainsString('<strong>Usnesení k bodu 1:</strong>', $html);
+        q("UPDATE tasks SET title = 'TEST Objednat opravu s.r.o.' WHERE id = ?", [$t]);
+        $tasks = [$item => [one('SELECT t.id, t.title, t.assignee, t.due_date FROM tasks t WHERE id = ?', [$t])]];
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/vybor/minutes.php';
+        $this->assertStringNotContainsString('s.r.o..', (string) ob_get_clean(), 'tečka za úkolem se nezdvojí');
         $this->assertStringContainsString('Různé &lt;b&gt;', $html, 'text se escapuje');
         $this->assertStringContainsString('data-print', $html);
         $this->assertStringNotContainsString('Petr Neaktivní', $html);
