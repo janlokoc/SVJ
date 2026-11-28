@@ -47,6 +47,7 @@
           <li><small class="muted"><?= cz_datetime($r['at']) ?></small> · <?= e($r['user_name'] !== '' ? $r['user_name'] : 'Web') ?> – <?= e(ticket_log_label($r)) ?><?= $r['text'] !== '' && !in_array($r['kind'], ['msg_admin', 'msg_author'], true) ? ': ' . e($r['text']) : '' ?></li>
         <?php endforeach ?></ol></details>
       <?php endif ?>
+      <?php if (function_exists('task_ready') && !is_audit()): ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/ukoly/novy?zavada=' . (int) $t['id']) ?>">Založit úkol ze závady</a></p><?php endif ?>
       <form method="post" action="<?= url('/admin/zavady/' . $t['id'] . '/smazat') ?>" data-confirm="Opravdu smazat toto hlášení?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat hlášení</button></form>
     </article>
   <?php endforeach ?>
