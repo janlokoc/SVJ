@@ -180,6 +180,7 @@ final class CommScheduleTest extends TestCase
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('type="datetime-local" name="run_at"', $html);
         $this->assertStringContainsString('value="schedule">Naplánovat odeslání', $html);
+        $this->assertStringNotContainsString('step=', $html, 'krok odvozený od minima by v prohlížeči odmítl běžné časy');
         $post = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/post_form.php');
         $this->assertStringContainsString("\$schedWhat = 'post'", $post);
         $this->assertSame('planovani', plan_feature_for('/admin/naplanovano/5'));
