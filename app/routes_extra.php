@@ -195,6 +195,9 @@ $route('GET', '/terminy/(\d+)/plna-moc', function (int $id) {
 // ---------- Obecné evidence: seznam, formulář, smazání ----------
 
 foreach (crud_defs() as $slug => $def) {
+    if ($slug === 'ukoly' && function_exists('task_ready')) {
+        continue;   // Úkoly mají vlastní stránky (app/ext/routes_ukoly.php)
+    }
     $route('GET', "/admin/$slug", function () use ($slug, $def) {
         require_admin();
         // Prostory a jejich rezervace jsou na jedné stránce.

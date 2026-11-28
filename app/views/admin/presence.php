@@ -83,6 +83,7 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
         <?php endif ?>
         <div class="actions">
           <form method="post" action="<?= url($base) ?>" class="inline-form"<?= $closed ? '' : ' data-confirm="Uzavřít hlasování? Výsledek se zafixuje."' ?>><?= csrf_field() ?><input type="hidden" name="motion_id" value="<?= $m['id'] ?>"><button class="btn btn-small<?= $closed ? ' btn-ghost' : '' ?>" name="do" value="<?= $closed ? 'motion-reopen' : 'motion-close' ?>" type="submit"><?= $closed ? 'Znovu otevřít' : 'Uzavřít hlasování' ?></button></form>
+          <?php if ($closed && $r['passed'] && function_exists('task_ready') && !is_audit()): ?><a class="btn btn-small btn-ghost" href="<?= url('/admin/ukoly/novy?usneseni=' . (int) $m['id']) ?>">Úkol z usnesení</a><?php endif ?>
           <?php if (!$closed): ?><details class="motion-edit"><summary>upravit znění</summary>
             <form method="post" action="<?= url($base) ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="motion-edit"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>">
               <label>Znění návrhu <input type="text" name="title" value="<?= e($m['title']) ?>" maxlength="300" required></label>
