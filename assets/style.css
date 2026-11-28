@@ -2240,3 +2240,17 @@ body.in-admin .narrow:has(table.table) { max-width: 1240px; }
 .person-pick legend { font-weight: 600; margin-bottom: .4rem; padding: 0; }
 .person-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .person-chips .asst-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* Blok A: komunikace – výběr příjemců, skupiny jednotek, naplánované odeslání, texty automatických e-mailů */
+.rcpt-pick .rcpt-count { margin: 0; }
+.rcpt-pick .hint { margin: 0; }
+.rcpt-units-block + .rcpt-units-block { margin-top: .6rem; }
+.rcpt-units-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: .35rem 1rem; }
+.rcpt-units-grid .check { align-items: flex-start; }
+.sched-box .sched-btn { display: flex; align-items: end; }
+.sched-box .hint { margin: 0; }
+.mail-tpl-fixed { margin: 0; color: var(--muted); }
+.mail-tpl-preview { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: .95rem; line-height: 1.5; background: var(--soft); border-radius: var(--radius); padding: 1rem; margin: 0; }
+.mail-tpl-preview mark { background: color-mix(in srgb, var(--line) 70%, transparent); color: inherit; border-radius: 3px; }
+td.row-actions { white-space: nowrap; }
+td.row-actions form.inline { display: inline; }

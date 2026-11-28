@@ -446,11 +446,18 @@ function sms_send(string $phone, string $text): bool
     return sms_send_ex($phone, $text, (string) ($GLOBALS['SMS_SOURCE'] ?? 'modul'))['ok'];
 }
 
-/** Vlastníci s telefonem: [['id', 'name', 'phone' (E.164)]], bez duplicit čísel; [neplatná čísla] zvlášť. */
-function sms_owner_recipients(): array
+/**
+ * Vlastníci s telefonem: [['id', 'name', 'phone' (E.164)]], bez duplicit čísel; [neplatná čísla] zvlášť.
+ * $onlyIds: jen tyto účty (část domu – skupiny příjemců, app/ext/komunikace_lib.php); null = všichni vlastníci.
+ */
+function sms_owner_recipients(?array $onlyIds = null): array
 {
     $ok = $bad = $seen = [];
+    $only = $onlyIds === null ? null : array_flip(array_map('intval', $onlyIds));
     foreach (all("SELECT id, name, phone FROM users WHERE active = 1 AND kind = 'owner' AND phone <> '' ORDER BY name") as $u) {
+        if ($only !== null && !isset($only[(int) $u['id']])) {
+            continue;
+        }
         $p = sms_normalize((string) $u['phone']);
         if ($p === null || !sms_is_mobile($p)) {
             $bad[] = $u;
@@ -465,9 +472,9 @@ function sms_owner_recipients(): array
     return [$ok, $bad];
 }
 /** Hromadná zpráva vlastníkům: nejdřív ověří kredit na všechny, pak posílá. Vrací [odesláno, neodesláno, chyba|null]. */
-function sms_send_owners(string $text): array
+function sms_send_owners(string $text, ?array $onlyIds = null): array
 {
-    [$rcpt] = sms_owner_recipients();
+    [$rcpt] = sms_owner_recipients($onlyIds);
     if (!$rcpt) {
         return [0, 0, 'Žádný vlastník nemá na webu vyplněný mobil.'];
     }

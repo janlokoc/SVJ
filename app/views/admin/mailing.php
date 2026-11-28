@@ -6,7 +6,7 @@ $clicked = count(array_filter($recipients, fn($r) => $r['clicked_at']));
 <div class="wrap page">
   <p class="crumbs"><a href="<?= url('/admin/zpravy') ?>">← Zprávy e-mailem</a></p>
   <header class="page-head"><h1><?= e($m['subject']) ?></h1>
-    <p class="lead">Odesláno <?= cz_datetime($m['sent_at']) ?> · <?= $m['audience'] === 'owners' ? 'vlastníkům' : 'všem obyvatelům' ?><?= $m['author_name'] ? ' · ' . e($m['author_name']) : '' ?></p></header>
+    <p class="lead">Odesláno <?= cz_datetime($m['sent_at']) ?> · příjemci: <?= e(rcpt_mailing_label($m)) ?><?= $m['author_name'] ? ' · ' . e($m['author_name']) : '' ?></p></header>
   <div class="stat-grid">
     <div class="stat"><span class="stat-num"><?= $sent ?></span><span>předáno k odeslání</span></div>
     <?php if ($m['tracked']): ?>

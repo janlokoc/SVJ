@@ -78,6 +78,21 @@ $postForm = function (int $id = 0) {
                 }
             }
         }
+        // Zveřejnit později (app/ext/planovani_lib.php): nová aktualita se zapíše až ve zvolený čas.
+        if (!$errors && !$id && post('action') === 'schedule') {
+            $at = sched_parse_time(post('run_at'));
+            if (!sched_on()) {
+                $errors[] = 'Naplánované zveřejnění je v edici Standard.';
+            } elseif ($err = sched_time_error($at)) {
+                $errors[] = $err;
+            } else {
+                $sid = sched_add('post', $at, ['title' => $post['title'], 'body' => $post['body'], 'visibility' => $post['visibility'], 'pinned' => $post['pinned'],
+                    'documents' => array_values(array_unique($selected)), 'uploads' => $new], $post['title'], (int) $admin['id']);
+                audit('Naplánovaná aktualita', $post['title'] . ' · ' . cz_datetime($at));
+                flash('Aktualita se zveřejní ' . cz_datetime($at) . '. Do té doby ji můžete upravit nebo zrušit.');
+                redirect('/admin/naplanovano#p' . $sid);
+            }
+        }
         if (!$errors) {
             $args = [$post['title'], $post['body'], $post['visibility'], $post['pinned'], $post['published_at']];
             if ($id) {
@@ -658,11 +673,13 @@ $route('GET', '/admin/zpravy', function () {
 
 $mailForm = function () {
     $admin = require_admin();
-    $m = ['subject' => '', 'body' => '', 'audience' => 'owners'];
+    $m = ['subject' => '', 'body' => '', 'audience' => 'owners', 'scope' => '', 'run_at' => ''];
     $errors = [];
     $notice = null;
     if ($GLOBALS['METHOD'] === 'POST') {
-        $m = ['subject' => post('subject'), 'body' => post('body'), 'audience' => isset(AUDIENCES[post('audience')]) ? post('audience') : 'owners'];
+        // Komu a které části domu (skupiny příjemců: app/ext/komunikace_lib.php).
+        [$who, $where] = rcpt_normalize(post('audience'), post('scope'));
+        $m = ['subject' => post('subject'), 'body' => post('body'), 'audience' => $who, 'scope' => $where, 'run_at' => post('run_at')];
         if ($m['subject'] === '' || mb_strlen($m['subject']) > 150) {
             $errors[] = 'Vyplňte předmět (nejvýše 150 znaků).';
         }
@@ -673,8 +690,25 @@ $mailForm = function () {
             $errors[] = 'Nejdřív v Nastavení vyplňte adresu odesílatele e-mailů.';
         }
         [$text, $html] = build_mail($m['body'], null);
-        if (!$errors && post('action') !== 'test' && ($limitError = plan_limit_error('mails', count(mail_recipients($m['audience']))))) {
+        if (!$errors && post('action') !== 'test' && ($limitError = plan_limit_error('mails', count(rcpt_users($who, $where))))) {
             $errors[] = $limitError;
+        }
+        // Naplánované odeslání (app/ext/planovani_lib.php): zpráva čeká a odejde ve zvolený čas.
+        if (!$errors && post('action') === 'schedule') {
+            $at = sched_parse_time(post('run_at'));
+            if (!sched_on()) {
+                $errors[] = 'Naplánované odeslání je v edici Standard.';
+            } elseif ($err = sched_time_error($at)) {
+                $errors[] = $err;
+            } elseif (!hash_equals((string) ($_SESSION['mail_nonce'] ?? ''), post('nonce')) || post('nonce') === '') {
+                $errors[] = 'Formulář už byl jednou odeslán. Zkontrolujte naplánované zprávy, než ho odešlete znovu.';
+            } else {
+                unset($_SESSION['mail_nonce']);
+                $sid = sched_add('mailing', $at, ['subject' => $m['subject'], 'body' => $m['body'], 'audience' => $who, 'scope' => $where], $m['subject'], (int) $admin['id']);
+                audit('Naplánovaná zpráva e-mailem', $m['subject'] . ' · ' . cz_datetime($at) . ' · ' . rcpt_label($who, $where));
+                flash('Zpráva je naplánovaná na ' . cz_datetime($at) . ' (' . rcpt_label($who, $where) . '). Do té doby ji můžete upravit nebo zrušit.');
+                redirect('/admin/naplanovano#p' . $sid);
+            }
         }
         $testTo = filter_var(post('test_to'), FILTER_VALIDATE_EMAIL) ? post('test_to') : $admin['email'];
         if (!$errors && post('action') === 'test') {
@@ -694,24 +728,8 @@ $mailForm = function () {
             } else {
                 unset($_SESSION['mail_nonce']);
                 @set_time_limit(600);
-                $tracked = setting_on('mail_tracking');
-                q('INSERT INTO mailings (subject, body, audience, tracked, sent_by) VALUES (?,?,?,?,?)', [$m['subject'], $m['body'], $m['audience'], $tracked ? 1 : 0, $admin['id']]);
-                $mailingId = (int) db()->lastInsertId();
-                $sent = 0;
-                $failed = [];
-                // Hromadná zpráva: nad hodinový limit hostingu čeká ve frontě a odchází postupně.
-                mail_bulk(function () use ($m, $tracked, $mailingId, &$sent, &$failed) {
-                    foreach (mail_recipients($m['audience']) as $r) {
-                        $token = bin2hex(random_bytes(16));
-                        [$text, $html] = build_mail($m['body'], $tracked ? $token : null);
-                        $ok = send_mail($r['email'], $m['subject'], $text, $html);
-                        $ok ? $sent++ : $failed[] = $r['name'] . ' <' . $r['email'] . '>';
-                        q('INSERT INTO mailing_recipients (mailing_id, user_id, name, email, token, sent_ok) VALUES (?,?,?,?,?,?)', [$mailingId, $r['id'], $r['name'], $r['email'], $token, $ok ? 1 : 0]);
-                    }
-                });
-                q('UPDATE mailings SET sent_count = ?, failed_count = ?, failed_list = ? WHERE id = ?', [$sent, count($failed), implode("\n", $failed), $mailingId]);
-                push_notify(array_column(mail_recipients($m['audience']), 'id'), site('name'), 'Zpráva od výboru: ' . $m['subject'], '/');
-                audit('mailing_sent', $m['subject'] . ' · ' . $sent . ' příjemců');
+                // Odeslání a zápis do historie (app/ext/komunikace_lib.php – stejně odchází i naplánovaná zpráva).
+                ['id' => $mailingId, 'sent' => $sent, 'failed' => $failed] = mailing_deliver($m, (int) $admin['id']);
                 $fake = in_array(mail_route(), ['staging-off', 'local'], true);
                 flash(($fake ? "Zpráva se skutečně nikomu nedoručila ($sent příjemců). " . mail_route_note() : "Zpráva byla předána k odeslání $sent příjemcům." . mailq_note()) . ($failed ? ' Nepodařilo se: ' . count($failed) . ' – viz historie.' : ''), $failed || $fake ? 'info' : 'ok');
                 redirect('/admin/zpravy/' . $mailingId);
@@ -722,9 +740,10 @@ $mailForm = function () {
         }
     } elseif (($eid = (int) ($_GET['termin'] ?? 0)) && ($evp = one('SELECT * FROM events WHERE id = ?', [$eid]))) {
         $m['subject'] = $evp['title'] . ' ' . cz_date($evp['event_date']);
-        $m['body'] = 'Výbor SVJ Vás zve: ' . $evp['title'] . ' se koná **' . cz_date($evp['event_date'], true) . ($evp['event_time'] ? ' v ' . $evp['event_time'] : '') . '**'
+        // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); údaje termínu a odkaz jsou povinné.
+        $m['body'] = mail_tpl_text('pozvanka-shromazdeni', ['nazev' => $evp['title'], 'datum' => cz_date($evp['event_date'])], $evp['title'] . ' se koná **' . cz_date($evp['event_date'], true) . ($evp['event_time'] ? ' v ' . $evp['event_time'] : '') . '**'
             . ($evp['place'] ? ', ' . $evp['place'] : '') . '.' . ($evp['note'] ? ' ' . $evp['note'] : '')
-            . ($evp['rsvp'] ? "\n\nDejte nám prosím vědět, zda přijdete – stačí jedno kliknutí po přihlášení:\n" . absolute_url('/terminy/' . $eid) . "\n\nPotřebujeme vědět předem, zda bude shromáždění usnášeníschopné." : "\n\nPodrobnosti: " . absolute_url('/terminy/' . $eid));
+            . ($evp['rsvp'] ? "\n\nDejte nám prosím vědět, zda přijdete – stačí jedno kliknutí po přihlášení:\n" . absolute_url('/terminy/' . $eid) . "\n\nPotřebujeme vědět předem, zda bude shromáždění usnášeníschopné." : "\n\nPodrobnosti: " . absolute_url('/terminy/' . $eid)));
         // Podklady pro AI pomocníka („Napsat pozvánku“): údaje termínu, program a podklady.
         $evDocTitles = array_column(all('SELECT d.title FROM documents d JOIN event_documents ed ON ed.document_id = d.id WHERE ed.event_id = ?', [$eid]), 'title');
         $aiInvite = implode("\n", array_filter(['Název: ' . $evp['title'], 'Datum: ' . cz_date($evp['event_date'], true), $evp['event_time'] ? 'Čas: ' . $evp['event_time'] : '',
@@ -740,7 +759,7 @@ $mailForm = function () {
     render('admin/mailing_form', [
         'title' => 'Nová zpráva e-mailem', 'm' => $m, 'errors' => $errors, 'notice' => $notice, 'aiInvite' => $aiInvite ?? '',
         'nonce' => $_SESSION['mail_nonce'] = bin2hex(random_bytes(16)),
-        'counts' => ['owners' => count(mail_recipients('owners')), 'all' => count(mail_recipients('all'))],
+        'counts' => ['owners' => count(mail_recipients('owners')), 'all' => count(mail_recipients('all'))], 'rcptCounts' => rcpt_counts(),
         'optedOut' => (int) val('SELECT COUNT(*) FROM users WHERE active = 1 AND email_notify = 0'),
     ]);
 };

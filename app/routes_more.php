@@ -252,10 +252,11 @@ $adminAccounts = function () {
                 if ($r['balance'] >= 0) {
                     continue;   // mezitím doplaceno (platba z banky)
                 }
-                $text = "Dobrý den,\n\nu jednotky " . unit_name($r) . " evidujeme k " . cz_date($r['as_of']) . " nedoplatek " . account_money(-(float) $r['balance']) . ".\n"
-                    . 'Prosíme o úhradu na účet společenství ' . setting('account') . ($r['vs'] !== '' ? ', variabilní symbol ' . $r['vs'] : '') . ".\nPlatební údaje včetně QR kódu najdete po přihlášení: " . absolute_url('/platby')
-                    . "\n\nPokud jste platbu mezitím odeslali, považujte tuto zprávu za bezpředmětnou.\n\n" . site('name');
-                foreach (all("SELECT u.email FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE uu.unit_id = ? AND u.active = 1 AND u.kind = 'owner'", [$r['id']]) as $owner) {
+                // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); částka, účet a odkaz jsou povinné.
+                $core = "u jednotky " . unit_name($r) . " evidujeme k " . cz_date($r['as_of']) . " nedoplatek " . account_money(-(float) $r['balance']) . ".\n"
+                    . 'Prosíme o úhradu na účet společenství ' . setting('account') . ($r['vs'] !== '' ? ', variabilní symbol ' . $r['vs'] : '') . ".\nPlatební údaje včetně QR kódu najdete po přihlášení: " . absolute_url('/platby');
+                foreach (all("SELECT u.email, u.name FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE uu.unit_id = ? AND u.active = 1 AND u.kind = 'owner'", [$r['id']]) as $owner) {
+                    $text = mail_tpl_text('upominka', ['jmeno' => $owner['name'], 'jednotka' => unit_name($r), 'castka' => account_money(-(float) $r['balance'])], $core);
                     send_mail($owner['email'], 'Nedoplatek – ' . unit_name($r) . ' – ' . site('name'), $text) ? $sent++ : $failed++;
                 }
                 q('UPDATE unit_accounts SET reminded_at = ? WHERE unit_id = ?', [date('Y-m-d H:i:s'), $r['id']]);

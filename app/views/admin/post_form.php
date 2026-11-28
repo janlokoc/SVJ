@@ -24,6 +24,7 @@
       <p class="hint">Nahrané soubory se zároveň zařadí do sekce Dokumenty (kategorie Oznámení). Limit serveru: <?= e(ini_get('upload_max_filesize')) ?> na soubor.</p>
       <?php $pickId = 'doc-pick'; $pickLabel = 'Nebo vyberte z existujících dokumentů'; $pickSelected = $selected; require __DIR__ . '/_doc_pick.php'; ?>
     </fieldset>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit aktualitu</button><a class="btn btn-ghost" href="<?= url('/admin/aktuality') ?>">Zrušit</a></div>
+    <div class="actions"><button class="btn btn-big" type="submit" name="action" value="save">Uložit aktualitu</button><a class="btn btn-ghost" href="<?= url('/admin/aktuality') ?>">Zrušit</a></div>
+    <?php if (!$post['id']) { $schedWhat = 'post'; $schedValue = post('run_at'); require __DIR__ . '/../ext/komunikace/_schedule.php'; } ?>
   </form>
 </div>

@@ -171,6 +171,14 @@ if (preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})$~', $PATH, $cronKey) && ($IS_PL
     if (function_exists('inbound_on') && inbound_on()) {
         echo 'Odpovědi e-mailem: ' . inbound_run_summary(inbound_run(null, 30)) . "\n";
     }
+    // Rozšíření (app/ext): $GLOBALS['EXT_CRON'][] = 'funkce' – vrací řádek do výpisu (např. naplánované odeslání, app/ext/planovani_lib.php).
+    foreach ((array) ($GLOBALS['EXT_CRON'] ?? []) as $extCron) {
+        try {
+            echo $extCron();
+        } catch (Throwable $e) {
+            error_log('SVJ web, cron rozšíření: ' . $e->getMessage());
+        }
+    }
     [$sentQ, $badQ, $leftQ] = mailq_run(100, true);
     echo "E-maily z fronty: odesláno $sentQ, nepodařilo se $badQ, čeká $leftQ\n";
     if (platform_enabled()) {

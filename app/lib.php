@@ -2350,7 +2350,8 @@ function send_account_invite(array $user): array
     $token = bin2hex(random_bytes(32));
     q('UPDATE users SET invite_hash = ?, invite_expires = ? WHERE id = ?', [hash('sha256', $token), date('Y-m-d H:i:s', time() + $days * 86400), $user['id']]);
     $link = absolute_url('/pozvanka/' . $token);
-    $text = "Dobrý den,\n\nvýbor " . site('name') . " Vám založil účet na webu společenství. Najdete tam oznámení výboru, dokumenty a můžete potvrdit účast na shromáždění.\n\nÚčet si aktivujete nastavením hesla na této adrese (platí $days dní):\n$link\n\nPřihlašovat se budete tímto e-mailem. Pokud zprávu nečekáte, ignorujte ji prosím.\n";
+    // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); odkaz a jeho platnost jsou povinné.
+    $text = mail_tpl_text('pozvanka-ucet', ['jmeno' => (string) ($user['name'] ?? '')], "Účet si aktivujete nastavením hesla na této adrese (platí $days dní):\n$link\n\nPřihlašovat se budete tímto e-mailem.");
     return [send_mail($user['email'], 'Váš účet na webu ' . site('name'), $text), $link];
 }
 
