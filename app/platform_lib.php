@@ -413,7 +413,7 @@ function platform_prices_2026_11(PDO $pdo): void
 const PLATFORM_SEO_PAGES = [
     '/' => ['1.0', 'Web pro SVJ zdarma: aktuality, dokumenty, e-maily vlastníkům, hlasování a shromáždění, hlášení závad a platby na jednotku. Hotový za pět minut, bez programování.'],
     '/funkce' => ['0.8', 'Co umí web pro společenství vlastníků jednotek: shromáždění a hlasování podle podílů, dokumenty, hlášení závad, odečty, platby, upozornění do telefonu a AI pomocník.'],
-    '/cenik' => ['0.8', 'Ceník webu pro SVJ: edice Zdarma, Standard a Premium. Ceny bez DPH, placené edice 30 dní na zkoušku zdarma.'],
+    '/cenik' => ['0.8', 'Ceník webu pro SVJ: edice Zdarma, Standard a Premium. Ceny bez DPH, placené edice 60 dní na zkoušku zdarma.'],
     '/pro-spravce' => ['0.7', 'Pro správcovské firmy a bytová družstva: všechny spravované domy na jednom místě. Partnerský portál zdarma, SVJ platí Vám.'],
     '/pro-spravce/program' => ['0.6', 'Partnerský program pro správcovské firmy: portál zdarma, množstevní sleva, Vaše marže a fakturace SVJ.'],
     '/mesicni-informace-o-spotrebe' => ['0.7', 'Měsíční informace o spotřebě tepla a teplé vody: co musí SVJ od roku 2027 splnit a jak to zařídí web domu s dálkovými odečty.'],

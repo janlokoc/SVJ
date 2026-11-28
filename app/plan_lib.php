@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Edice služby (Zdarma, Standard, Premium): limity, funkce podle edice a zkoušení placených funkcí na 30 dní.
+// Edice služby (Zdarma, Standard, Premium): limity, funkce podle edice a zkoušení placených funkcí (PLAN_TRIAL_DAYS).
 // Web mimo platformu a web „bez placení“ (domluvený s provozovatelem) nemá žádné omezení.
 
 const EDITIONS = ['free' => 'Zdarma', 'standard' => 'Standard', 'premium' => 'Premium'];
 const EDITION_RANK = ['free' => 0, 'standard' => 1, 'premium' => 2];
-const PLAN_TRIAL_DAYS = 30;
+const PLAN_TRIAL_DAYS = 60;   // od 12/2026 (dřív 30): výbor se za měsíc nerozhodne, rozhoduje často až schůze
 
 /** Limity edic: klíč => [název, jednotka]. Hodnoty jsou v Nastavení služby (lim_<edice>_<klíč>), 0 = bez omezení. */
 const PLAN_LIMITS = [
@@ -28,7 +28,7 @@ const PLAN_LIMIT_DEFAULTS = [
  * Vzor bez adres (null) znamená, že se funkce hlídá jinde (šablony, jazyky).
  */
 const PLAN_FEATURES = [
-    'ankety' => ['standard', 'Ankety', 'Rychlé zjištění názoru sousedů – termín brigády, barva fasády, zájem o kolárnu.', '~^/(admin/)?ankety(/|$)~'],
+    // Ankety jsou od 12/2026 ve všech edicích (i Zdarma) – rychlý dotaz na sousedy patří k základu webu domu.
     'platby' => ['premium', 'Platby na jednotku', 'Každý vlastník vidí své zálohy a nedoplatky, výbor posílá upomínky.', '~^/(admin/)?platby(/|$)~'],
     'push' => ['standard', 'Upozornění do telefonu', 'Nové aktuality, zprávy od výboru a sousedů, změny u závad a měsíční spotřeba přímo na displej telefonu – web přidaný na plochu funguje jako aplikace.', null],
     'odecty' => ['standard', 'Odečty měřidel', 'Dálkové odečty od odečtové firmy (import i automatický příjem), měsíční spotřeba pro obyvatele a ruční samoodečty ostatních měřidel.', '~^/(admin/)?odecty(/|$)~'],
@@ -79,7 +79,7 @@ function tenant_edition(?array $t): string
     $today = date('Y-m-d');
     $grace = date('Y-m-d', strtotime('-' . pset_int('grace_days', 0, 365) . ' day'));
     $paid = $t['paid_until'] !== '' && $t['paid_until'] >= $grace ? (isset(EDITIONS[$t['plan'] ?? '']) && $t['plan'] !== 'free' ? $t['plan'] : 'standard') : 'free';
-    // Zkouška edice (od 11/2026 Standard nebo Premium na 30 dní, jednou za web); starší weby se zkušební dobou mají Standard.
+    // Zkouška edice (Standard nebo Premium na PLAN_TRIAL_DAYS dní, jednou za web); starší weby se zkušební dobou mají Standard.
     $trial = $t['trial_ends'] !== '' && $t['trial_ends'] >= $today ? (in_array($t['trial_plan'] ?? '', ['standard', 'premium'], true) ? $t['trial_plan'] : 'standard') : 'free';
     return EDITION_RANK[$trial] > EDITION_RANK[$paid] ? $trial : $paid;
 }

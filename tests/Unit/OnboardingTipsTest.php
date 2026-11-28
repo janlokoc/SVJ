@@ -237,8 +237,9 @@ final class OnboardingTipsTest extends TestCase
         q('DELETE FROM maintenance');
         pset_save('beta_insolvence', 'beta');
         $tips = feature_tips();
-        foreach (['push', 'ankety', 'revize', 'platby', 'banka', 'beta-insolvence'] as $k) {
+        foreach (['push', 'revize', 'platby', 'banka', 'beta-insolvence'] as $k) {
             $this->assertArrayNotHasKey($k, $tips, "$k is not in the free edition");
         }
+        $this->assertArrayHasKey('ankety', $tips, 'ankety jsou od 12/2026 i v edici Zdarma');
     }
 }

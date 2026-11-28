@@ -69,7 +69,7 @@ final class PlanTest extends TestCase
         $this->assertSame(array_keys(EDITIONS), array_keys(EDITION_RANK));
         $this->assertLessThan(EDITION_RANK['standard'], EDITION_RANK['free']);
         $this->assertLessThan(EDITION_RANK['premium'], EDITION_RANK['standard']);
-        $this->assertSame(30, PLAN_TRIAL_DAYS);
+        $this->assertSame(60, PLAN_TRIAL_DAYS, 'od 12/2026 zkouška 60 dní');
         foreach (array_keys(PLAN_LIMIT_DEFAULTS) as $edition) {
             $this->assertArrayHasKey($edition, EDITIONS);
             $this->assertSame(array_keys(PLAN_LIMITS), array_values(array_intersect(array_keys(PLAN_LIMITS), array_keys(PLAN_LIMIT_DEFAULTS[$edition]))));
@@ -98,8 +98,9 @@ final class PlanTest extends TestCase
 
     public function testPlanFeatureFor(): void
     {
-        $this->assertSame('ankety', plan_feature_for('/ankety'));
-        $this->assertSame('ankety', plan_feature_for('/admin/ankety/5'));
+        $this->assertSame('klice', plan_feature_for('/admin/klice'));
+        $this->assertSame('klice', plan_feature_for('/admin/klice/5'));
+        $this->assertNull(plan_feature_for('/admin/ankety/5'), 'ankety jsou ve všech edicích');
         $this->assertSame('platby', plan_feature_for('/admin/platby'));
         $this->assertSame('rezervace', plan_feature_for('/prostory'));
         $this->assertSame('zapis', plan_feature_for('/admin/terminy/12/zapis'));
@@ -226,7 +227,7 @@ final class PlanTest extends TestCase
     {
         $this->setDumEdition('standard');
         $this->assertSame('standard', plan_edition());
-        $this->assertSame('on', plan_state('ankety'));
+        $this->assertSame('on', plan_state('klice'));
         $this->assertSame('on', plan_state('odecty'));
         $this->assertSame('available', plan_state('platby'), 'Premium funkce jde ve Standardu vyzkoušet');
         $this->assertFalse(plan_has('platby'));
@@ -282,9 +283,10 @@ final class PlanTest extends TestCase
     {
         $this->setDumEdition('free');
         $this->assertSame('free', plan_edition());
-        $this->assertSame('available', plan_state('ankety'));
+        $this->assertSame('available', plan_state('klice'));
         $this->assertSame('available', plan_state('platby'));
-        $this->assertFalse(plan_has('ankety'));
+        $this->assertFalse(plan_has('klice'));
+        $this->assertTrue(plan_has('ankety'), 'ankety jsou i v edici Zdarma');
         $this->assertSame(pset_int('lim_free_users', 0, 10000000), plan_limit('users'));
         $err = plan_limit_error('users', 100000);
         $this->assertIsString($err);
