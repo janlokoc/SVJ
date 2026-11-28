@@ -1,7 +1,7 @@
 <p>Data webu patří Vašemu společenství. V administraci si kdykoli stáhnete <strong>export všech dat</strong> a <strong>smlouvu o zpracování osobních údajů</strong> předvyplněnou údaji společenství – obojí patří do dokumentace GDPR, kterou výbor jako správce osobních údajů vede.</p>
 
 <h2>1. Otevřete Data a smlouva</h2>
-<p>V administraci zvolte <strong>Správa webu → Data a smlouva</strong> (odkaz je i nahoře v Nastavení).</p>
+<p>V administraci zvolte <strong>Správa webu → Data a záloha</strong> (odkaz je i nahoře v Nastavení).</p>
 <?= help_fig('data-1-stranka.jpg', 'Stránka Data a smlouva: export dat a smlouva o zpracování.') ?>
 
 <h2>2. Stáhněte export všech dat</h2>

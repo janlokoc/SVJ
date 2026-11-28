@@ -516,6 +516,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const as = async (email, mobile = true) => { const ctx = await b.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: 'cs-CZ' }); await offline(ctx); const p = await ctx.newPage(); p.on('dialog', (d) => d.accept()); p.setDefaultTimeout(10000); await login(p, email); return p; };
     const tomas = await as('tomas.dvorak@example.cz');
     const navGroup = async (page, href) => (await page.locator(`.admin-group:has(a[href$="${href}"]) .admin-label`).first().textContent().catch(() => '')).trim();
+    // Stránka spojená v menu s dalšími (ADMIN_HUBS): v menu je skupina zvýrazněná a stránka je mezi záložkami nahoře.
+    const navTab = async (page, href) => { await page.goto(T + href); return (await page.locator(`.admin-tabs a[href$="${href}"]`).count()) > 0 ? (await page.locator('.admin-group:has(a[aria-current]) .admin-label').first().textContent().catch(() => '')).trim() + ' / ' + (await page.locator('.admin-menu a[aria-current]').first().innerText()).trim() : ''; };
     const flash = async (page) => (await page.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
     const today = new Date().toISOString().slice(0, 10);
     const plusDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -543,7 +545,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       run("UPDATE users SET phone = '541 123 456' WHERE email = 'eva.svobodova@example.cz'");
       edition('premium', true);
       await admin.goto(T + '/admin/sms');
-      check(await navGroup(admin, '/admin/sms') === 'Komunikace', 'SMS zprávy v menu administrace');
+      check(await navTab(admin, '/admin/sms') === 'Komunikace / E-maily', 'SMS zprávy: Komunikace → E-maily, záložka SMS');
       let kr = await text(admin, '#kredit');
       check(kr.includes('100 z 100 SMS v ceně edice Premium') && /Jedna SMS stojí 1,50 Kč bez DPH a platí se z kreditu služeb/.test(kr), 'Premium: 100 SMS v ceně, cena 1,50 Kč: ' + kr);
       const rcpt = await text(admin, 'main .card');
@@ -1035,7 +1037,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // ---------- Propojení s účetnictvím ----------
     begin('ucetnictvi', 'Import souborů do skutečné POHODY, Money S3 a ABRA Flexi jsme neověřili – tyto programy nemáme; ověřeno je, že web soubory vytvoří ve tvaru podle zveřejněných schémat výrobců. Předvolby programů správy domů (DOMSYS, IDES, MECOM, INTEGRI) jsou jen odhad názvů sloupců – soubory z těchto programů jsme neměli.');
     {
-      check(await navGroup(admin, '/admin/ucetnictvi') === 'Dům a lidé', 'Účetnictví v menu administrace');
+      check(await navTab(admin, '/admin/ucetnictvi') === 'Dům a lidé / Platby a účetnictví', 'Účetnictví: Dům a lidé → Platby a účetnictví, záložka');
       run("DELETE FROM settings WHERE key = 'ico'");
       await admin.goto(T + '/admin/ucetnictvi');
       check((await flash(admin)).includes('chybí IČ společenství'), 'upozornění na chybějící IČ');
@@ -1336,7 +1338,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     {
       await admin.goto(T + '/admin/cinnosti');
       check(await helpLink(admin, 'uklid-a-udrzba-qr'), 'odkaz na návod u nadpisu');
-      check(await navGroup(admin, '/admin/cinnosti') === 'Provoz domu', 'Úklid a údržba (QR) v menu Provoz domu');
+      check(await navTab(admin, '/admin/cinnosti') === 'Provoz domu / Revize a údržba', 'Úklid a údržba (QR): Provoz domu → Revize a údržba, záložka');
+      await admin.goto(T + '/admin/cinnosti');
       await admin.click('main a:has-text("+ Přidat činnost")');
       await admin.fill('[name=title]', 'Úklid schodiště'); await admin.fill('[name=place]', 'Vchod A, přízemí až 3. patro');
       const supId = sql("SELECT id FROM suppliers WHERE name = 'Úklid Čistý dům'");
