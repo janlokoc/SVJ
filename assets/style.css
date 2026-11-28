@@ -2240,3 +2240,40 @@ body.in-admin .narrow:has(table.table) { max-width: 1240px; }
 .person-pick legend { font-weight: 600; margin-bottom: .4rem; padding: 0; }
 .person-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 .person-chips .asst-chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* Blok C: technika – nálezy z revizí, úklid a údržba s potvrzením QR (app/ext/revize_lib.php, app/ext/cinnosti_lib.php) */
+.revf-sev { font-weight: 700; white-space: nowrap; }
+.revf-sev-zavazna { color: var(--warn); }
+.revf-sev-nebezpecna { color: var(--accent); }
+.revf-overdue td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.revf-protocols { list-style: none; padding: 0; margin: 0 0 1rem; }
+.revf-protocols li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.revf-upload { margin-top: 1rem; }
+.cin-dots { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: 0; }
+.cin-dot { display: flex; flex-direction: column; align-items: center; min-width: 3.6rem; padding: .25rem .35rem; border-radius: 8px; background: var(--surface-2); font-size: .8rem; line-height: 1.2; }
+.cin-dot small { font-size: .72rem; }
+.cin-done, .cin-dot.cin-done { background: var(--ok-soft); color: var(--ok); }
+.cin-late, .cin-dot.cin-late { background: var(--warn-soft); color: var(--warn); }
+.cin-missing, .cin-dot.cin-missing { background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 82%, var(--ink)); font-weight: 700; outline: 2px solid var(--accent); outline-offset: -2px; }
+.cin-today, .cin-planned { background: var(--surface-2); color: var(--muted); }
+.cin-state { display: inline-block; font-size: .8rem; font-weight: 700; padding: .2rem .7rem; border-radius: 999px; }
+.cin-row-missing td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.cin-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.cin-list h2 { margin-top: 0; }
+.cin-confirm { max-width: 30rem; margin: 0 auto; padding: 1.25rem 16px 2.5rem; }
+.cin-confirm h1 { font-size: 1.6rem; margin: .2rem 0; }
+.cin-confirm-form input[type=password] { font-size: 1.6rem; letter-spacing: .3em; text-align: center; }
+.cin-confirm-form input[type=file] { max-width: 100%; }
+.cin-done.btn { width: 100%; min-height: 3.4rem; font-size: 1.25rem; }
+.cin-sheet-house { text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; color: var(--muted); margin: 0; }
+.cin-print-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: 1rem 16px; }
+.cin-sheet { width: 148mm; max-width: 100%; min-height: 200mm; margin: 0 auto 2rem; padding: 10mm; border: 1px dashed var(--line); background: #fff; color: #000; text-align: center; box-sizing: border-box; }
+.cin-sheet h1 { font-size: 2rem; margin: .4rem 0; color: #000; }
+.cin-sheet-place, .cin-sheet-when { font-size: 1.15rem; margin: .2rem 0; }
+.cin-sheet-qr .qr { width: 90mm; height: 90mm; max-width: 100%; border: 0; margin: 6mm auto; display: block; }
+.cin-sheet-steps { text-align: left; font-size: 1.05rem; margin: 0 auto; max-width: 110mm; }
+.cin-sheet-note { font-size: .85rem; margin-top: 6mm; }
+@page cin-a5 { size: A5 portrait; margin: 8mm; }   /* jen list s QR kódem, ostatní tisk webu se nemění */
+@media print {
+  .cin-sheet { page: cin-a5; border: 0; width: auto; min-height: 0; margin: 0; padding: 0; }
+}
