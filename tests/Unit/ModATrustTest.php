@@ -77,7 +77,7 @@ final class ModATrustTest extends TestCase
             $this->assertTrue($zip->open($file));
             $data = json_decode((string) $zip->getFromName('data.json'), true);
             $this->assertSame('svj-backup-1', $data['format']);
-            $this->assertSame(BACKUP_TABLES, array_keys($data['tables']));
+            $this->assertSame(array_merge(BACKUP_TABLES, backup_ext_tables()), array_keys($data["tables"]), "jádro i tabulky modulů");
             $this->assertContains('petr.novak@example.cz', array_column($data['tables']['users'], 'email'));
             $this->assertStringContainsString('data.json', (string) $zip->getFromName('CTI-ME.txt'));
             $zip->close();

@@ -291,3 +291,6 @@ function mailing_deliver(array $m, int $authorId): array
     audit('mailing_sent', $m['subject'] . ' · ' . $sent . ' příjemců', $authorId ?: null);
     return ['id' => $mailingId, 'sent' => $sent, 'failed' => $failed];
 }
+
+// Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'rcpt_ready', 'tables' => ['rcpt_groups', 'mailing_scope']];

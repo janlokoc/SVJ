@@ -568,11 +568,10 @@ $route('POST', '/admin/dokumenty/zakladni', function () {
     $old = core_doc($key);
     $visibility = isset(VISIBILITY[post('visibility')]) ? post('visibility') : $def[2];
     if ($old) {
-        // Nová verze nahradí soubor u téhož dokumentu, takže odkazy z aktualit a termínů zůstanou platné.
-        if ($old['filename'] && preg_match('/^[a-f0-9]{32}\.[a-z]+$/', $old['filename'])) {
-            @unlink(UPLOAD_DIR . '/' . $old['filename']);
-        }
-        q('UPDATE documents SET filename = ?, original_name = ?, size = ?, external_url = NULL, content = NULL, visibility = ?, doc_date = ? WHERE id = ?', [$filename, $original, $size, $visibility, date('Y-m-d'), $old['id']]);
+        // Nová verze nahradí soubor u téhož dokumentu, takže odkazy z aktualit a termínů zůstanou platné;
+        // předchozí soubor zůstane v historii verzí (app/ext/docver_lib.php).
+        docver_add((int) $old['id'], $stored);
+        q('UPDATE documents SET visibility = ?, doc_date = ? WHERE id = ?', [$visibility, date('Y-m-d'), $old['id']]);
     } else {
         q('INSERT INTO documents (title, category, visibility, filename, original_name, size, doc_date) VALUES (?,?,?,?,?,?,?)', [$def[0], $def[1], $visibility, $filename, $original, $size, date('Y-m-d')]);
         $id = (int) db()->lastInsertId();

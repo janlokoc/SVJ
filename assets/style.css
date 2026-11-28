@@ -2331,3 +2331,30 @@ body.in-admin .narrow:has(table.table) { max-width: 1240px; }
 .mail-tpl-preview mark { background: color-mix(in srgb, var(--line) 70%, transparent); color: inherit; border-radius: 3px; }
 td.row-actions { white-space: nowrap; }
 td.row-actions form.inline { display: inline; }
+/* Blok B: verze dokumentů a štítky na zvonky a schránky (app/ext/docver_lib.php, app/ext/stitky_lib.php) */
+.doc-versions { position: absolute; right: 2.6rem; bottom: .5rem; font-size: .85rem; color: var(--muted); }
+.doc-versions:hover { color: var(--primary); }
+.docver h3 { margin-top: 1.4rem; }
+.docver-new { border-top: 1px solid var(--line, #ddd); padding-top: 1rem; display: grid; gap: .8rem; }
+.docver-show { margin-top: 1rem; }
+.docver-show .btn { margin-left: .4rem; }
+.stitky-admin .chip-note { font-size: .9rem; color: var(--muted); align-self: center; }
+.stitky-form > .card { margin-bottom: 1rem; }
+.stitky-table input[type=text] { min-height: 38px; padding: .3rem .5rem; width: 100%; min-width: 8rem; }
+.stitky-table tr.is-skipped td { opacity: .55; }
+.stitky-table .check { justify-content: center; }
+.stitky-delete { margin-top: 1rem; }
+body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; padding: .7rem 1rem; background: var(--bg, #fff); border-bottom: 1px solid var(--line, #ddd); font-size: .92rem; }
+.stitky-empty { padding: 1rem; }
+.stitky-pages { overflow-x: auto; padding: 1rem 0; background: #e9e9e9; }
+.stitky-sheet { position: relative; overflow: hidden; margin: 0 auto 1rem; background: #fff; color: #000; box-shadow: 0 1px 6px rgba(0, 0, 0, .25); }
+.stitky-l { position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 1.5mm; padding: 0 1.5mm; overflow: hidden; white-space: nowrap; line-height: 1.1; color: #000; outline: .2mm dashed #b5b5b5; outline-offset: -.1mm; }
+.stitky-l .n { font-size: .7em; font-weight: 400; }
+.stitky-m { position: absolute; display: block; background: #000; }
+@media print {
+  body.bare, body.bare .stitky-pages { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  .stitky-sheet { margin: 0; box-shadow: none; break-after: page; page-break-after: always; }
+  .stitky-sheet:last-child { break-after: auto; page-break-after: auto; }
+  .stitky-l { outline: 0; }
+  .stitky-l, .stitky-m { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

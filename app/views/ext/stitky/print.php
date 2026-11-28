@@ -1,0 +1,17 @@
+<?php /** Tisk štítků: archy A4, pozice a rozměry v mm posílá …/styl.css. @var array $t @var array $sheets @var int $count @var int $marks */ ?>
+<div class="stitky-bar no-print">
+  <a class="btn btn-small btn-ghost" href="<?= url('/admin/jednotky/stitky/' . $t['id']) ?>">← Zpět k úpravám</a>
+  <button class="btn btn-small" type="button" data-print>Vytisknout</button>
+  <span><?= e($t['name']) ?> · <?= $count ?> <?= $count === 1 ? 'štítek' : ($count >= 2 && $count <= 4 ? 'štítky' : 'štítků') ?> na <?= count($sheets) ?> <?= count($sheets) === 1 ? 'archu' : 'arších' ?> A4. V okně tisku zvolte měřítko 100 % (skutečná velikost) a bez okrajů / záhlaví.</span>
+</div>
+<?php if (!$sheets): ?><p class="stitky-empty no-print">Není co tisknout – všechny jednotky jsou vynechané nebo nemají jméno.</p><?php endif ?>
+<div class="stitky-pages">
+<?php foreach ($sheets as $cells): ?>
+  <div class="stitky-sheet">
+    <?php foreach ($cells as $i => $l): if ($l === null) { continue; } ?>
+    <div class="stitky-l p<?= $i ?>"><?php if ($t['number'] || $t['names'] === 'zadne'): ?><span class="n"><?= e($l['number']) ?></span><?php endif ?><?php if ($l['text'] !== ''): ?><span class="t"><?= e($l['text']) ?></span><?php endif ?></div>
+    <?php endforeach ?>
+    <?php for ($k = 0; $k < $marks; $k++): ?><i class="stitky-m m<?= $k ?>"></i><?php endfor ?>
+  </div>
+<?php endforeach ?>
+</div>

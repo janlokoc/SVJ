@@ -1288,6 +1288,9 @@ function delete_document(int $id): void
         @unlink(UPLOAD_DIR . '/' . $d['filename']);
     }
     q('DELETE FROM documents WHERE id = ?', [$id]);
+    if (function_exists('docver_purge')) {
+        docver_purge($id);   // starší verze souboru (app/ext/docver_lib.php)
+    }
 }
 function http_download(string $url, bool $allowHttp = false): ?string
 {

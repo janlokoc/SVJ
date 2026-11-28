@@ -263,3 +263,6 @@ function sched_cron(): string
     }
     return $woke ? "Naplánované odeslání: probuzeno webů $woke\n" : '';
 }
+
+// Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'sched_ready', 'tables' => ['sched_items']];
