@@ -8,6 +8,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.11.30.2', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Hlášení a nápady: jasnější vyřizování', 'items' => [
+        ['change', 'Nápady na zlepšení webu dostanou odpověď a stav „Posuzujeme“, dokud o nich provozovatel nerozhodne; o rozhodnutí dáme vědět.'],
+        ['change', 'Opravy nahlášených chyb mají vždy kontrolní test a objeví se v Novinkách.'],
+    ]],
     ['version' => '2026.11.30.1', 'date' => '2026-11-30', 'title' => 'Doporučení za kredit, víc v Premium, dostupnost služby', 'items' => [
         ['change', 'Doporučení jinému SVJ: obě společenství dostanou 300 Kč do kreditu služeb, jakmile doporučené poprvé zaplatí edici – na AI, kontroly katastru, SMS a další služby.'],
         ['new', 'Edice Premium: převod obsahu ze starého webu za Vás zdarma, 100 použití AI měsíčně v ceně a neomezený počet hlasování.'],
