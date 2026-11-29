@@ -297,6 +297,35 @@ final class ReportsTest extends TestCase
         $this->assertCount(2, rq("SELECT * FROM reports WHERE type = 'auto' AND body LIKE ?", ['%' . $msg . '%'])->fetchAll());
     }
 
+    /** Pravidla agenta (docs/agent-hlaseni.md): „Plánujeme“ a „Nebudeme řešit“ rozhoduje jen provozovatel. */
+    public function testAgentMayNotDecidePlannedOrRejected(): void
+    {
+        $r = ['status' => 'new'];
+        foreach (['considering', 'in_progress', 'done', 'new'] as $ok) {
+            $this->assertNull(report_agent_status_error($r, $ok), $ok);
+        }
+        $this->assertStringContainsString('jen provozovatel', (string) report_agent_status_error($r, 'planned'));
+        $this->assertStringContainsString('jen provozovatel', (string) report_agent_status_error($r, 'rejected'));
+        $this->assertStringContainsString('Neznámý stav', (string) report_agent_status_error($r, 'xyz'));
+        $this->assertNull(report_agent_status_error(['status' => 'planned'], 'planned'), 'odpověď bez změny stavu je v pořádku');
+        $this->assertSame([], array_diff(REPORT_AGENT_STATUS, array_keys(REPORT_STATUS)));
+        $this->assertFileExists(dirname(__DIR__, 2) . '/docs/agent-hlaseni.md', 'pravidla agenta jsou v repozitáři');
+    }
+
+    /** „Posuzujeme“ je otevřené hlášení: v seznamu K vyřízení a chyba webu se k němu přičítá, místo aby vznikla nová. */
+    public function testConsideringIsOpen(): void
+    {
+        $this->assertContains('considering', REPORT_OPEN);
+        $this->assertArrayHasKey('considering', REPORT_STATUS_CLASS);
+        $msg = 'Posuzovaná chyba ' . bin2hex(random_bytes(4));
+        report_auto($this->boom($msg));
+        $id = (int) rq("SELECT id FROM reports WHERE type = 'auto' AND body LIKE ?", ['%' . $msg . '%'])->fetchColumn();
+        rq("UPDATE reports SET status = 'considering' WHERE id = ?", [$id]);
+        report_auto($this->boom($msg));
+        $this->assertSame(2, (int) rq('SELECT hits FROM reports WHERE id = ?', [$id])->fetchColumn());
+        $this->assertSame(1, (int) rq('SELECT COUNT(*) FROM reports WHERE id = ? AND ' . report_open_sql(), [$id])->fetchColumn());
+    }
+
     public function testPrioritySortPutsOpenPremiumFirst(): void
     {
         $this->assertArrayHasKey('dum', report_premium_tenants(), 'Web bez placení má edici Premium.');

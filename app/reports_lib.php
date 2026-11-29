@@ -5,8 +5,29 @@ declare(strict_types=1);
 // hlavní správce v konzoli, na webu jednoho společenství jeho správci v administraci.
 
 const REPORT_TYPES = ['bug' => 'Na webu něco nefunguje', 'idea' => 'Nápad, jak web zlepšit'];
-const REPORT_STATUS = ['new' => 'Nové', 'in_progress' => 'Řeší se', 'planned' => 'Plánujeme', 'done' => 'Vyřešeno', 'rejected' => 'Nebudeme řešit'];
-const REPORT_STATUS_CLASS = ['new' => 'new', 'in_progress' => 'in_progress', 'planned' => 'in_progress', 'done' => 'done', 'rejected' => 'rsvp-no'];
+const REPORT_STATUS = ['new' => 'Nové', 'considering' => 'Posuzujeme', 'in_progress' => 'Řeší se', 'planned' => 'Plánujeme', 'done' => 'Vyřešeno', 'rejected' => 'Nebudeme řešit'];
+const REPORT_STATUS_CLASS = ['new' => 'new', 'considering' => 'in_progress', 'in_progress' => 'in_progress', 'planned' => 'in_progress', 'done' => 'done', 'rejected' => 'rsvp-no'];
+/** Otevřená hlášení (k vyřízení). */
+const REPORT_OPEN = ['new', 'considering', 'in_progress', 'planned'];
+/**
+ * Stavy, které smí nastavit AI agent (MCP). „Plánujeme“ a „Nebudeme řešit“ jsou rozhodnutí provozovatele (pravidla agenta:
+ * docs/agent-hlaseni.md) – agent nápad jen převezme („Posuzujeme“) a předá provozovateli.
+ */
+const REPORT_AGENT_STATUS = ['new', 'considering', 'in_progress', 'done'];
+/** Smí AI agent nastavit tento stav? null = ano, jinak důvod (stav beze změny je vždy v pořádku). */
+function report_agent_status_error(array $r, string $status): ?string
+{
+    if ($status === $r['status'] || in_array($status, REPORT_AGENT_STATUS, true)) {
+        return null;
+    }
+    return isset(REPORT_STATUS[$status]) ? 'Stav ' . $status . ' rozhoduje jen provozovatel (v konzoli). Agent smí: ' . implode(', ', REPORT_AGENT_STATUS) . '.'
+        : 'Neznámý stav. Povolené: ' . implode(', ', REPORT_AGENT_STATUS) . '.';
+}
+/** SQL podmínka „otevřené hlášení“. */
+function report_open_sql(): string
+{
+    return "status IN ('" . implode("','", REPORT_OPEN) . "')";
+}
 
 function reports_central(): bool
 {
@@ -231,7 +252,7 @@ function report_auto(Throwable $e): void
         $fp = md5(get_class($e) . '|' . $where . '|' . mb_substr($e->getMessage(), 0, 200));
         $tenant = defined('TENANT') ? TENANT : '';
         $now = date('Y-m-d H:i:s');
-        $old = rq("SELECT id FROM reports WHERE type = 'auto' AND fingerprint = ? AND tenant = ? AND status IN ('new','in_progress','planned') ORDER BY id DESC LIMIT 1", [$fp, $tenant])->fetchColumn();
+        $old = rq("SELECT id FROM reports WHERE type = 'auto' AND fingerprint = ? AND tenant = ? AND " . report_open_sql() . " ORDER BY id DESC LIMIT 1", [$fp, $tenant])->fetchColumn();
         if ($old) {
             rq('UPDATE reports SET hits = hits + 1, updated_at = ? WHERE id = ?', [$now, $old]);
             return;
@@ -335,7 +356,7 @@ function report_admin_page(string $base, string $rest, string $method, string $b
         $filter === 'all' => '1=1',
         $filter === 'auto' => "type = 'auto'",
         isset(REPORT_STATUS[$filter]) => 'status = ' . reports_pdo()->quote($filter),
-        default => "status IN ('new','in_progress','planned')",
+        default => report_open_sql(),
     };
     report_messages_ready();
     render('reports/admin_list', ['title' => 'Hlášení', 'base' => $base, 'filter' => $filter,
@@ -364,7 +385,7 @@ function report_premium_tenants(): array
 function report_priority_sort(array $rows): array
 {
     $prem = report_premium_tenants();
-    $open = ['new' => 0, 'in_progress' => 0, 'planned' => 0];
+    $open = array_flip(REPORT_OPEN);
     foreach ($rows as $i => &$r) {
         $r['premium'] = isset($prem[$r['tenant'] ?? '']);
         $r['_k'] = [isset($open[$r['status']]) ? 0 : 1, $r['status'] === 'new' ? 0 : 1, $r['premium'] && isset($open[$r['status']]) ? 0 : 1, $i];

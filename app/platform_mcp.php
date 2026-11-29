@@ -56,9 +56,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // ---------- Nástroje ----------
 $tools = [
     ['name' => 'list_reports', 'title' => 'Seznam hlášení',
-        'description' => 'Vypíše hlášení: nová první, mezi otevřenými hlášení z edice Premium (přednostní podpora – řešte je jako první), jinak nejnovější změny první. Výchozí jsou otevřená (new, in_progress, planned).',
+        'description' => 'Vypíše hlášení: nová první, mezi otevřenými hlášení z edice Premium (přednostní podpora – řešte je jako první), jinak nejnovější změny první. Výchozí jsou otevřená (new, considering, in_progress, planned).',
         'inputSchema' => ['type' => 'object', 'properties' => [
-            'status' => ['type' => 'string', 'enum' => ['open', 'new', 'in_progress', 'planned', 'done', 'rejected', 'all'], 'description' => 'Stav; open = new + in_progress + planned.'],
+            'status' => ['type' => 'string', 'enum' => ['open', ...array_keys(REPORT_STATUS), 'all'], 'description' => 'Stav; open = new + considering + in_progress + planned.'],
             'type' => ['type' => 'string', 'enum' => ['bug', 'idea', 'auto'], 'description' => 'bug = něco nefunguje, idea = nápad, auto = chyba zachycená webem.'],
             'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100]]],
         'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
@@ -67,13 +67,13 @@ $tools = [
         'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']], 'required' => ['id']],
         'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
     ['name' => 'reply_to_report', 'title' => 'Odpovědět autorovi',
-        'description' => 'Přidá do vlákna hlášení odpověď autorovi (autor ji dostane e-mailem a uvidí v části Moje hlášení, kde může odpovědět), volitelně změní stav. Odpověď česky, vykat.',
+        'description' => 'Přidá do vlákna hlášení odpověď autorovi (autor ji dostane e-mailem a uvidí v části Moje hlášení, kde může odpovědět), volitelně změní stav (new, considering, in_progress, done; planned a rejected rozhoduje jen provozovatel). Odpověď česky, vykat.',
         'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'message' => ['type' => 'string', 'maxLength' => 5000],
-            'status' => ['type' => 'string', 'enum' => array_keys(REPORT_STATUS)]], 'required' => ['id', 'message']],
+            'status' => ['type' => 'string', 'enum' => REPORT_AGENT_STATUS]], 'required' => ['id', 'message']],
         'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'openWorldHint' => true]],
     ['name' => 'set_report_status', 'title' => 'Změnit stav hlášení',
-        'description' => 'Změní stav (new, in_progress, planned, done, rejected) a volitelně doplní interní poznámku pro provozovatele (autor ji nevidí). Autor dostane e-mail jen při změně na done, rejected nebo planned.',
-        'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'status' => ['type' => 'string', 'enum' => array_keys(REPORT_STATUS)],
+        'description' => 'Změní stav (new, considering, in_progress, done; planned a rejected rozhoduje jen provozovatel) a volitelně doplní interní poznámku pro provozovatele (autor ji nevidí). Autor dostane e-mail jen při změně na done.',
+        'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'status' => ['type' => 'string', 'enum' => REPORT_AGENT_STATUS],
             'note' => ['type' => 'string', 'maxLength' => 5000, 'description' => 'Interní poznámka; připojí se k dosavadní.']], 'required' => ['id', 'status']],
         'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'openWorldHint' => true]],
 ];
@@ -86,7 +86,7 @@ $call = function (string $name, array $a) use ($text, $find): array {
             $where = ['1=1'];
             $p = [];
             if ($status === 'open') {
-                $where[] = "status IN ('new','in_progress','planned')";
+                $where[] = report_open_sql();
             } elseif (isset(REPORT_STATUS[$status])) {
                 $where[] = 'status = ?';
                 $p[] = $status;
@@ -139,8 +139,8 @@ $call = function (string $name, array $a) use ($text, $find): array {
                 return $text('Hlášení s tímto číslem neexistuje.', true);
             }
             $status = (string) ($a['status'] ?? $r['status']);
-            if (!isset(REPORT_STATUS[$status])) {
-                return $text('Neznámý stav. Povolené: ' . implode(', ', array_keys(REPORT_STATUS)), true);
+            if (($err = report_agent_status_error($r, $status)) !== null) {
+                return $text($err, true);
             }
             if ($name === 'reply_to_report') {
                 $msg = trim((string) ($a['message'] ?? ''));
