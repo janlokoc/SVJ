@@ -840,8 +840,8 @@ Tato smlouva podle čl. 28 nařízení (EU) 2016/679 (GDPR) upravuje zpracován�
 
 ## 2. Rozsah zpracování
 **Účel:** provoz webu společenství, komunikace s vlastníky a obyvateli, organizace shromáždění a hlasování, evidence jednotek a správa domu.
-**Subjekty údajů:** vlastníci jednotek, členové jejich domácností, nájemníci, členové výboru a kontrolní komise a kontaktní osoby dodavatelů.
-**Kategorie údajů:** jméno a příjmení, e-mail, telefon, adresa, označení jednotky a spoluvlastnický podíl, funkce v orgánech společenství, údaje o účasti a hlasování, předepsané zálohy a stav plateb na jednotku včetně variabilního symbolu, odečty měřidel, evidence klíčů a rezervací, obsah vložených zpráv, hlášení, příloh a dokumentů, technické údaje o přihlášení (čas, IP adresa).
+**Subjekty údajů:** vlastníci jednotek, členové jejich domácností, nájemníci, členové výboru a kontrolní komise, kontaktní osoby a pracovníci dodavatelů.
+**Kategorie údajů:** jméno a příjmení, e-mail, telefon, adresa, označení jednotky a spoluvlastnický podíl, funkce v orgánech společenství, údaje o účasti a hlasování, předepsané zálohy a stav plateb na jednotku včetně variabilního symbolu, odečty měřidel, evidence klíčů a rezervací, obsah vložených zpráv, hlášení, příloh a dokumentů, technické údaje o přihlášení (čas, IP adresa); u vlastníků, u kterých správce zapne hlídání insolvence nebo lustraci exekucí, také datum narození; evidence oprav, pojistných událostí, přijatých faktur a smluv s dodavateli; účast a hlasování na schůzích výboru; potvrzení úklidu a údržby od dodavatelů (čas, poznámka, fotografie, zkrácená IP adresa).
 **Zvláštní kategorie údajů** (například údaje o zdravotním stavu) služba nevyžaduje a správce je do ní nevkládá.
 Zpracovatel údaje nepoužívá k vlastním účelům, k marketingu ani k profilování.
 **Doba:** po dobu trvání smlouvy o poskytování služby a nejdéle 6 měsíců po jejím skončení.
@@ -856,9 +856,9 @@ Porušení zabezpečení osobních údajů oznámí správci bez zbytečného od
 Na žádost poskytne správci informace potřebné k doložení splnění povinností a umožní audit v přiměřeném rozsahu, nejvýše jednou ročně a po předchozí domluvě.
 
 ## 4. Další zpracovatelé
-Správce souhlasí se zapojením dalších zpracovatelů v rozsahu nezbytném pro provoz služby: poskytovatele serverů a služby pro odesílání e-mailů; u funkcí s umělou inteligencí (AI pomocník, AI asistent, AI zápis) také poskytovatele AI služby Anthropic (Claude), kterému se předává jen text zadaný do těchto funkcí a vybrané úryvky podkladů domu. Upozornění do telefonu doručují push služby prohlížečů (Apple, Google, Mozilla, Microsoft) v zašifrované podobě, kterou nemohou přečíst. Zpracovatel je zaváže ke stejné ochraně údajů. O zamýšlené změně informuje správce nejméně 30 dní předem; správce může vznést námitku a při nesouhlasu službu ukončit.
+Správce souhlasí se zapojením dalších zpracovatelů v rozsahu nezbytném pro provoz služby: poskytovatele serverů a služby pro odesílání e-mailů; u funkcí s umělou inteligencí také poskytovatele AI služby Anthropic (Claude). AI se předává jen obsah nezbytný pro funkci, kterou uživatel nebo správce spustí: text zadaný do AI pomocníka, poznámky nebo text zápisu, text nahraného dokumentu, z něhož má AI navrhnout údaje, text aktuality či oznámení k překladu do jazykových verzí webu, a u AI asistenta dotaz s vybranými úryvky podkladů domu a s údaji, které by tazatel na webu sám viděl (např. termíny, stav jeho hlášení, odečty a předpis jeho jednotky); údaje jiných jednotek se asistentovi nepředávají. Podle smluvních podmínek poskytovatele se obsah předaný přes jeho rozhraní nepoužívá k trénování modelů. Pokud správce zapne příslušnou funkci, zapojí se také brána pro odesílání SMS a poskytovatel přístupu k bankovním účtům (PSD2); dotazy do veřejných rejstříků (insolvenční rejstřík, katastr nemovitostí, Centrální evidence exekucí) a přihlášení přes Google, Microsoft, Apple nebo Facebook probíhají u jejich provozovatelů jako samostatných správců. Upozornění do telefonu doručují push služby prohlížečů (Apple, Google, Mozilla, Microsoft) v zašifrované podobě, kterou nemohou přečíst. Zpracovatel je zaváže ke stejné ochraně údajů. O zamýšlené změně informuje správce nejméně 30 dní předem; správce může vznést námitku a při nesouhlasu službu ukončit.
 Údaje jsou uloženy na serverech v Evropské unii.
-Použije-li uživatel pomocníka s umělou inteligencí, odešle se text, který do něj vloží, poskytovateli této služby, jehož servery mohou být mimo Evropskou unii; předání se řídí standardními smluvními doložkami nebo jiným nástrojem podle kapitoly V GDPR. Správce může tuto funkci v nastavení webu vypnout a odpovídá za to, jaké údaje do ní jeho uživatelé vkládají.
+Servery poskytovatele AI mohou být mimo Evropskou unii; předání se řídí standardními smluvními doložkami nebo jiným nástrojem podle kapitoly V GDPR. Správce může v nastavení webu vypnout AI celou i jednotlivé funkce a odpovídá za to, jaké údaje do AI jeho uživatelé vkládají.
 
 ## 5. Skončení zpracování
 Po skončení služby zpracovatel umožní správci stáhnout zálohu dat a poté údaje smaže, nejpozději do 6 měsíců, ledaže právní předpis ukládá jejich další uchování. Ze záloh údaje zmizí s jejich pravidelnou obměnou.
@@ -887,8 +887,14 @@ function pset(string $key): string
     if ($cache === null || $key === '__reset') {
         $cache = array_column(pq('SELECT key, value FROM platform_settings')->fetchAll(), 'value', 'key');
     }
+    // Smlouva uložená beze změny ve starším výchozím znění se zobrazuje v aktuálním (12/2026: AI funkce a nové kategorie údajů).
+    if ($key === 'dpa' && isset($cache['dpa']) && in_array(md5($cache['dpa']), PLATFORM_DPA_OLD, true)) {
+        return PLATFORM_DPA;
+    }
     return $cache[$key] ?? (PLATFORM_DEFAULTS[$key] ?? '');
 }
+/** Otisky dřívějších výchozích znění smlouvy o zpracování (správce je neupravil – nahradí je aktuální znění). */
+const PLATFORM_DPA_OLD = ['3b96962c08305e373a0a3c5126857fdd'];
 function pset_save(string $key, string $value): void
 {
     pq('INSERT INTO platform_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [$key, $value]);

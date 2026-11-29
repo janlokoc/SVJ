@@ -297,6 +297,13 @@ function restore_data(array $data): array
 
 // ---------- Ochrana osobních údajů ----------
 
+/** Otisky dřívějších výchozích znění stránky Ochrana osobních údajů – uložená beze změny se zobrazí v aktuálním znění. */
+const PRIVACY_OLD = ['276690ad4ce6d9e01f8a965e33a7d432'];
+function privacy_text(): string
+{
+    $t = setting('privacy_text');
+    return $t === '' || in_array(md5($t), PRIVACY_OLD, true) ? PRIVACY_DEFAULT : $t;
+}
 const PRIVACY_DEFAULT = <<<'TXT'
 ## Kdo údaje zpracovává
 Správcem osobních údajů je společenství vlastníků jednotek, kterému tento web patří. Kontakt na výbor najdete na stránce Kontakty.
@@ -319,7 +326,7 @@ Ke správě domu a plnění povinností společenství: vedení seznamu členů,
 
 ## Kdo údaje zpracovává pro společenství
 - Provozovatel této webové služby, který web technicky provozuje a zálohuje (zpracovatel; je uveden v patičce nebo na stránce služby). Při řešení podpory může do webu nahlédnout jen pro čtení; každý takový vstup je zapsán v záznamech, které má výbor k dispozici.
-- Pokud výbor používá AI pomocníka, odesílá se text, který mu výbor zadá, ke zpracování společnosti Anthropic. Výbor do něj nemá vkládat osobní údaje, které tam být nemusí.
+- Pokud výbor používá funkce s umělou inteligencí (pomocník při psaní textů, asistent odpovídající podle dokumentů domu, překlad aktualit do jiných jazyků, návrh údajů z nahraného dokumentu), odesílá se ke zpracování společnosti Anthropic jen text potřebný pro danou funkci. Asistent dostane jen údaje, které tazatel na webu sám vidí – nikdy údaje jiných jednotek. Obsah se podle podmínek poskytovatele nepoužívá k trénování AI. Výbor může AI na webu vypnout a nemá do ní vkládat osobní údaje, které tam být nemusí.
 Údaje se nepředávají nikomu dalšímu a nepoužívají se k reklamě.
 
 ## E-maily

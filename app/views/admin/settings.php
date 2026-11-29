@@ -126,7 +126,7 @@
     </fieldset>
     <fieldset id="gdpr">
       <legend>Ochrana osobních údajů</legend>
-      <label>Text stránky „Ochrana osobních údajů“ <textarea name="privacy_text" rows="12"><?= e(setting('privacy_text') !== '' ? setting('privacy_text') : PRIVACY_DEFAULT) ?></textarea></label>
+      <label>Text stránky „Ochrana osobních údajů“ <textarea name="privacy_text" rows="12"><?= e(privacy_text()) ?></textarea></label>
       <p class="hint">Předvyplněný text je návrh odpovídající tomu, co web skutečně ukládá. Než ho zveřejníte obyvatelům, nechte ho projít výborem; nadpisy začínají dvěma křížky (## ).</p>
       <?= $saveBtn('gdpr') ?>
     </fieldset>
