@@ -20,7 +20,7 @@ $route('GET', '/admin/rejstriky', function () {
     if (!rej_nav_visible()) {
         not_found();
     }
-    render('ext/rejstriky/summary', ['title' => 'Katastr a rejstříky', 'sum' => rej_summary(), 'premium' => rej_premium(), 'usage' => rej_usage_tenant(10)]);
+    render('ext/rejstriky/summary', ['title' => 'Katastr a rejstříky', 'sum' => rej_summary(), 'premium' => rej_edition_ok('insolvence'), 'usage' => rej_usage_tenant(10)]);
 });
 
 // ---------- Změny v katastru ----------
@@ -28,7 +28,7 @@ $route('GET', '/admin/rejstriky/katastr', function () use ($rejGate) {
     $rejGate('katastr');
     rej_ready();
     $show = ($_GET['zobrazit'] ?? '') === 'vse' ? 'all' : 'new';
-    render('ext/rejstriky/katastr', ['title' => 'Změny v katastru', 'premium' => rej_premium(), 'configured' => rej_katastr_configured(), 'target' => rej_katastr_target(),
+    render('ext/rejstriky/katastr', ['title' => 'Změny v katastru', 'premium' => rej_edition_ok('katastr'), 'configured' => rej_katastr_configured(), 'target' => rej_katastr_target(),
         'on' => setting('rej_katastr_on'), 'last' => explode('|', setting('rej_katastr_last'), 3), 'units' => (int) val('SELECT COUNT(*) FROM units'),
         'lvCount' => rej_katastr_lv_count(), 'price' => rej_katastr_check_price(), 'freq' => rej_katastr_freq(), 'credit' => rej_katastr_credit(),
         'balance' => rej_katastr_credit() ? credit_balance_h(TENANT) : null, 'show' => $show,
@@ -95,7 +95,7 @@ $route('POST', '/admin/rejstriky/katastr', function () use ($rejGate) {
 // ---------- Lustrace exekucí ----------
 $route('GET', '/admin/rejstriky/exekuce', function () use ($rejGate) {
     $rejGate('exekuce');
-    render('ext/rejstriky/exekuce', ['title' => 'Lustrace exekucí', 'premium' => rej_premium(), 'configured' => rej_cee_configured(), 'subjects' => rej_premium() ? rej_exekuce_subjects() : [],
+    render('ext/rejstriky/exekuce', ['title' => 'Lustrace exekucí', 'premium' => rej_edition_ok('exekuce'), 'configured' => rej_cee_configured(), 'subjects' => rej_edition_ok('exekuce') ? rej_exekuce_subjects() : [],
         'latest' => rej_exekuce_latest(), 'price' => rej_price('rej_price_exekuce'), 'creditOk' => rej_exekuce_credit_ok()]);
 });
 $route('POST', '/admin/rejstriky/exekuce', function () use ($rejGate) {

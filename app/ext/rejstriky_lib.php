@@ -52,8 +52,11 @@ function rej_visible(string $feature): bool
     return function_exists('beta_visible') && beta_visible($feature);
 }
 /** Smí ji dům používat (viditelná + edice Premium)? */
-/** Edice, od které funkci dům smí používat: insolvence od Standardu (rejstřík je zdarma), katastr a exekuce Premium. */
-const REJ_EDITION = ['insolvence' => 'standard', 'katastr' => 'premium', 'exekuce' => 'premium'];
+/**
+ * Edice, od které funkci dům smí používat: insolvence od Standardu (rejstřík je zdarma), katastr a exekuce od 2027 ve všech
+ * edicích – každé použití se platí z kreditu služeb s marží, omezení na Premium by jen bránilo.
+ */
+const REJ_EDITION = ['insolvence' => 'standard', 'katastr' => 'free', 'exekuce' => 'free'];
 function rej_edition_ok(string $feature): bool
 {
     if (!function_exists('plan_managed') || !plan_managed()) {

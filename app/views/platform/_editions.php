@@ -7,19 +7,19 @@ $lim = fn(string $ed, string $k) => pset_int("lim_{$ed}_{$k}", 0, 10000000);
 // U AI je 0 „nic v ceně, jen kredity“ (ne „bez omezení“).
 $limTxt = fn(string $k, int $v, string $unit) => $k === 'ai' ? ($v ? number_format($v, 0, ',', "\u{a0}") . ' + kredity' : 'jen za kredity')
     : ($v ? number_format($v, 0, ',', "\u{a0}") . ($unit !== '' ? ' ' . $unit : '') : 'bez omezení');
-$edNotes = ['free' => 'Web domu pro každé společenství. Bez časového omezení.', 'standard' => 'Pro výbor, který přes web opravdu řídí dům.', 'premium' => 'Bez limitů, s platbami na jednotku, rezervacemi a jazykovými verzemi.'];
+$edNotes = ['free' => 'Web domu pro každé společenství. Bez časového omezení.', 'standard' => 'Pro výbor, který přes web opravdu řídí dům.', 'premium' => 'Bez limitů, s platbami na jednotku, fakturami a jazykovými verzemi.'];
 $edExtra = [
-    'free' => ['Veřejný web: aktuality, dokumenty, kontakty, termíny', 'Přihlášení obyvatel, hlášení závad, vývěska, ankety', 'Jeden pevný vzhled (šablona i barvy)', 'V patičce odkaz na službu', 'AI pomocník a asistent za AI kredity (1 kredit = 1 Kč)'],
-    'standard' => ['Vše z edice Zdarma', 'Více hlasování ročně, zápis ze shromáždění', 'Dálkové odečty, revize, klíče a čipy', 'Upozornění do telefonu', 'Úkoly a usnesení, dodavatelé', '3 šablony a 3 barvy, vlastní logo, bez odkazu v patičce', 'Záloha všech dat ke stažení', number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . ' použití AI měsíčně v ceně (pomocník pro texty, asistent, čtení dokumentů, zápis), další za AI kredity'],
-    'premium' => ['Vše z edice Standard', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . ' použití AI měsíčně v ceně místo ' . number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . ', další za AI kredity', 'Platby na jednotku s upomínkami, rezervace prostor', 'Jazykové verze webu', 'Všech 10 šablon a 10 barev místo 3 a 3', 'Přednostní podpora', 'Přístup k novým funkcím ještě před spuštěním (beta program)'],
+    'free' => ['Veřejný web: aktuality, dokumenty, kontakty, termíny', 'Přihlášení obyvatel, hlášení závad, vývěska, ankety, žádosti', 'Shromáždění online jednou ročně, převod starého webu přes AI', 'Jeden pevný vzhled (šablona i barvy)', 'V patičce odkaz na službu', 'AI pomocník a asistent za AI kredity (1 kredit = 1 Kč)'],
+    'standard' => ['Vše z edice Zdarma', 'Více hlasování ročně, zápis ze shromáždění', 'Dálkové odečty, revize, klíče a čipy', 'Upozornění do telefonu', 'Úkoly a usnesení, dodavatelé', 'Plán oprav a fond oprav, rezervace prostor', '3 šablony a 3 barvy, vlastní logo, bez odkazu v patičce', 'Záloha všech dat ke stažení', number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . ' použití AI měsíčně v ceně (pomocník pro texty, asistent, čtení dokumentů, zápis), další za AI kredity'],
+    'premium' => ['Vše z edice Standard', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . ' použití AI měsíčně v ceně místo ' . number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . ', další za AI kredity', 'Platby na jednotku s upomínkami', 'Faktury a výdaje pro domy bez účetní', 'Jazykové verze webu', 'Všech 10 šablon a 10 barev místo 3 a 3', 'Přednostní podpora', 'Přístup k novým funkcím ještě před spuštěním (beta program)'],
 ];
 $edCompact = !empty($edCompact);
 if ($edCompact) {
     // Krátký výčet toho, co edice přidává oproti nižší; počty (účty, e-maily…) jsou v limitech výše, tady se neopakují.
     $edExtra = [
         'free' => ['Veřejný web a část pro obyvatele', 'Hlášení závad, vývěska, ankety, termíny do kalendáře', 'Jeden pevný vzhled', 'AI za kredity'],
-        'standard' => ['AI v ceně (' . $lim('standard', 'ai') . '× měsíčně), další za kredity', 'Hlasování a zápis ze shromáždění', 'Odečty, revize, klíče, úkoly a dodavatelé', 'Upozornění do telefonu', '3 šablony, 3 barvy a logo, bez odkazu v patičce, záloha dat'],
-        'premium' => ['AI v ceně (' . $lim('premium', 'ai') . '× měsíčně), další za kredity', 'Platby na jednotku s upomínkami', 'Rezervace, jazykové verze, všech 10 šablon a 10 barev', 'Přednostní podpora a beta program'],
+        'standard' => ['AI v ceně (' . $lim('standard', 'ai') . '× měsíčně), další za kredity', 'Hlasování a zápis ze shromáždění', 'Odečty, revize, klíče, úkoly a dodavatelé', 'Plán oprav a fond oprav, rezervace', 'Upozornění do telefonu', '3 šablony, 3 barvy a logo, bez odkazu v patičce, záloha dat'],
+        'premium' => ['AI v ceně (' . $lim('premium', 'ai') . '× měsíčně), další za kredity', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev', 'Přednostní podpora a beta program'],
     ];
 } ?>
 <div class="editions<?= $edCompact ? ' editions-compact' : '' ?>">

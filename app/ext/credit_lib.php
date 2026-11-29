@@ -508,7 +508,7 @@ function credit_price_list(): array
         ['key' => 'bankid', 'name' => 'Hlasování s ověřením přes Bank iD', 'desc' => 'Hlasování mimo zasedání (per rollam), kde vlastník potvrdí svou totožnost přihlášením do banky.', 'h' => credit_setting('bankid_price') * 100, 'unit' => 'za každého ověřeného hlasujícího, z kreditu', 'credit' => true],
     ];
     if (function_exists('rej_katastr_check_price')) {
-        $rows[] = ['key' => 'katastr', 'name' => 'Kontrola změn v katastru', 'desc' => 'Edice Premium. Výbor si zvolí, jak často (měsíčně, čtvrtletně, pololetně, ročně), nebo kontroluje jen na vyžádání; bez ročního poplatku. Běžný dům má jeden list vlastnictví.',
+        $rows[] = ['key' => 'katastr', 'name' => 'Kontrola změn v katastru', 'desc' => 'Ve všech edicích. Výbor si zvolí, jak často (měsíčně, čtvrtletně, pololetně, ročně), nebo kontroluje jen na vyžádání; bez ročního poplatku. Běžný dům má jeden list vlastnictví.',
             'h' => rej_price('rej_price_katastr_check') * 100, 'unit' => 'za každý list vlastnictví a kontrolu, z kreditu', 'credit' => true];
     }
     return $rows;

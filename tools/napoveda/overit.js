@@ -1251,8 +1251,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       edition('premium', true); await admin.goto(T + '/admin/rejstriky/katastr');
       check(!(await admin.$('[name=lv]')), 'bez nastavení u provozovatele se sledování katastru nenabízí (zůstává v Připravujeme)');
       setCfg('katastr', { user: 'WSZKOUSKA', password: 'zkouska', endpoint: FAKE + '/wsdp' }); setCfg('exekuce', { api_key: 'KEY', api_secret: 'SECRET', url: FAKE + '/cee' }); setCfg('isir', { url: FAKE + '/isir' });
-      edition('standard'); await admin.goto(T + '/admin/rejstriky/katastr');
-      check((await text(admin)).includes('Sledování katastru je součástí edice Premium'), 'jen edice Premium'); edition('premium', true);
+      edition('free'); await admin.goto(T + '/admin/rejstriky/katastr');
+      check(!(await text(admin)).includes('součástí edice Premium') && !!(await admin.$('[name=lv]')), 'katastr i v edici Zdarma (platí se z kreditu)'); edition('premium', true);
       await admin.reload();
       check((await text(admin, '.page-head')).includes('tak často, jak si zvolíte, nebo jen na Vaše kliknutí'), 'četnost si volí výbor');
       await admin.fill('[name=ku]', '610372'); await admin.fill('[name=lv]', '4321'); await admin.click('form:has([value=target]) button');
@@ -1267,7 +1267,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await shot(admin.locator('.card:has(h2:has-text("Sledování"))'), 'rejstriky-2-cetnost.jpg');
       await admin.check('[name=confirm]'); await admin.click('button:has-text("Zapnout sledování")');
       check((await flash(admin)).includes('Sledování je zapnuté (každé čtvrtletí)') && !psql("SELECT id FROM payments WHERE tenant = 'dum' AND kind = 'addon' AND status = 'pending'"), 'sledování zapnuto, žádná roční výzva k platbě: ' + await flash(admin));
-      step('Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 149 Kč bez DPH za kontrolu jednoho listu vlastnictví z kreditu služeb (se dvěma LV 298 Kč), bez ročního poplatku. Výbor volí četnost: každý měsíc, čtvrtletí (asi 596 Kč ročně), půl roku, jednou ročně, nebo jen na vyžádání. Po potvrzení ceny „Zapnout sledování“ se nevystavila žádná faktura. Bez nastavení u provozovatele web jen upozorní; funkce je jen v edici Premium.');
+      step('Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 149 Kč bez DPH za kontrolu jednoho listu vlastnictví z kreditu služeb (se dvěma LV 298 Kč), bez ročního poplatku. Výbor volí četnost: každý měsíc, čtvrtletí (asi 596 Kč ročně), půl roku, jednou ročně, nebo jen na vyžádání. Po potvrzení ceny „Zapnout sledování“ se nevystavila žádná faktura. Bez nastavení u provozovatele web jen upozorní; funkce je ve všech edicích (i ve Zdarma), protože každá kontrola se platí z kreditu.');
       // Insolvence osob (před kontrolou katastru – převzetí nového vlastníka pak údaje smaže).
       await admin.goto(T + '/admin/insolvence#osoby');
       check(!(await admin.$('#osoby input[name*=rodne], #osoby input[name*=rc]')), 'rodné číslo se nezadává');

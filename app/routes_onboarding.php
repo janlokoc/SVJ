@@ -60,10 +60,8 @@ function onboarding_steps(): array
     }
     // Převod starého webu přes AI asistenta a MCP (11/2026): postup přímo v průvodci, placený převod jako záloha.
     $migPrice = function_exists('pset_int') ? pset_int('price_migration', 0, 1000000) : 0;
-    $apiOn = !function_exists('plan_has') || plan_has('api');
     $how = ['prevod' => ['steps' => [
-        ($apiOn ? '' : 'Převod přes AI je v edici Standard a Premium – v Předplatné si edici zapněte na ' . PLAN_TRIAL_DAYS . ' dní zdarma. ')
-            . 'Na stránce Převod ze starého webu vytvořte jedním tlačítkem klíč pro asistenta.',
+        'Na stránce Převod ze starého webu (ve všech edicích) vytvořte jedním tlačítkem klíč pro asistenta.',
         'Zkopírujte vzorové zadání (přes MCP, nebo přes API, když máte MCP zakázané) a dejte ho AI asistentovi spolu s adresou starého webu nebo exportem. Obyvatelům se při převodu nic neposílá.',
         'Projděte si výsledek a klíč zrušte.',
     ], 'help' => 'api-a-mcp', 'alt' => $migPrice ? ['/admin/predplatne#prevod', 'Netroufáte si? Převod za Vás udělá provozovatel za ' . money_czk($migPrice) . ' bez DPH (jednorázově, viz ceník).', 'Objednat převod'] : null]];

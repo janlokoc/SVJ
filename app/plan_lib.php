@@ -18,7 +18,7 @@ const PLAN_LIMITS = [
     'storage' => ['Úložiště dokumentů', 'MB'],   // poslední: v ceníku i přehledech se ukazuje na konci
 ];
 const PLAN_LIMIT_DEFAULTS = [
-    'free' => ['admins' => 1, 'users' => 20, 'mails' => 30, 'storage' => 5, 'ai' => 0, 'polls' => 1],
+    'free' => ['admins' => 1, 'users' => 50, 'mails' => 150, 'storage' => 50, 'ai' => 0, 'polls' => 1],
     'standard' => ['admins' => 3, 'users' => 150, 'mails' => 500, 'storage' => 100, 'ai' => 15, 'polls' => 5],
     'premium' => ['admins' => 0, 'users' => 0, 'mails' => 0, 'storage' => 500, 'ai' => 50, 'polls' => 0],
 ];
@@ -34,8 +34,9 @@ const PLAN_FEATURES = [
     'platby' => ['premium', 'Platby na jednotku', 'Každý vlastník vidí své zálohy a nedoplatky, výbor posílá upomínky.', '~^/(admin/)?platby(/|$)~'],
     'push' => ['standard', 'Upozornění do telefonu', 'Nové aktuality, zprávy od výboru a sousedů, změny u závad a měsíční spotřeba přímo na displej telefonu – web přidaný na plochu funguje jako aplikace.', null],
     'odecty' => ['standard', 'Odečty měřidel', 'Dálkové odečty od odečtové firmy (import i automatický příjem), měsíční spotřeba pro obyvatele a ruční samoodečty ostatních měřidel.', '~^/(admin/)?odecty(/|$)~'],
-    'rezervace' => ['premium', 'Rezervace', 'Rezervace společenské místnosti, sušárny nebo parkovacího místa.', '~^/(admin/)?(rezervace|prostory)(/|$)~'],
-    'api' => ['standard', 'API a napojení', 'Napojení dodavatelů (odečtová firma, účetní program, správce) a AI asistentů přes API a MCP.', '~^/admin/(api|prevod)(/|$)~'],
+    'rezervace' => ['standard', 'Rezervace', 'Rezervace společenské místnosti, sušárny nebo parkovacího místa.', '~^/(admin/)?(rezervace|prostory)(/|$)~'],
+    // Převod ze starého webu (/admin/prevod: dočasný klíč jen pro zápis obsahu) je od 2027 ve všech edicích – doporučujeme ho místo placeného převodu.
+    'api' => ['standard', 'API a napojení', 'Trvalé napojení dodavatelů (odečtová firma, účetní program, správce) a AI asistentů přes API a MCP. Převod obsahu ze starého webu je ve všech edicích.', '~^/admin/api(/|$)~'],
     'revize' => ['standard', 'Revize', 'Hlídání termínů revizí a kontrol s upozorněním předem, protokoly a nálezy s termínem odstranění.', '~^/admin/revize(/|$)~'],
     'cinnosti' => ['standard', 'Práce dodavatelů s potvrzením QR', 'Pracovník kterékoli firmy (úklid, údržba, kotelna…) potvrdí hotovou práci načtením QR kódu na místě; chybějící potvrzení web ohlásí.', '~^/(admin/cinnosti|uklid)(/|$)~'],
     'klice' => ['standard', 'Klíče a čipy', 'Evidence, kdo má který klíč a čip.', '~^/admin/klice(/|$)~'],
@@ -50,7 +51,7 @@ const PLAN_FEATURES = [
     'vyuctovani' => ['standard', 'Vyúčtování služeb', 'Vyúčtování jednotek na webu: vlastníci potvrdí převzetí, podávají námitky, výbor hlídá zákonné lhůty.', '~^/(admin/)?vyuctovani(/|$)~'],
     'smlouvy' => ['standard', 'Smlouvy a pojištění', 'Evidence smluv a pojištění s připomínkou výpovědní lhůty a konce smlouvy.', '~^/admin/smlouvy(/|$)~'],
     'opravy' => ['standard', 'Opravy a pojistné události', 'Oprava ze závady jedním tlačítkem: dodavatel, odhad a skutečná cena, stav, dotčené jednotky, nabídky a protokoly; pojistné události s plněním a spoluúčastí.', '~^/admin/opravy(/|$)~'],
-    'plan-oprav' => ['premium', 'Plán oprav a fond oprav', 'Plánované opravy a výhled fondu oprav na 10–20 let s návrhem, o kolik zvýšit příspěvky.', '~^/(admin/)?plan-oprav(/|$)~'],
+    'plan-oprav' => ['standard', 'Plán oprav a fond oprav', 'Plánované opravy a výhled fondu oprav na 10–20 let s návrhem, o kolik zvýšit příspěvky.', '~^/(admin/)?plan-oprav(/|$)~'],
     'vydaje' => ['premium', 'Faktury a výdaje', 'Evidence přijatých faktur pro domy bez účetní: kategorie nákladů, schválení výborem, hlídání splatnosti, přehled za rok a export CSV pro účetní.', '~^/admin/vydaje(/|$)~'],
     'stitky' => ['standard', 'Více šablon štítků na zvonky a schránky', 'Jmenovky do zvonkového tabla i na poštovní schránky v několika rozměrech – každý formát štítků jako vlastní šablona. Edice Zdarma má jednu šablonu.', null],   // Blok B: app/ext/stitky_lib.php
     'ucetnictvi-export' => ['standard', 'Export do účetnictví', 'Vlastníci, předpisy a platby jedním kliknutím do POHODY, Money S3, ABRA Flexi nebo CSV. Import jednotek z tabulky je ve všech edicích.', '~^/admin/ucetnictvi/export$~'],
@@ -165,7 +166,7 @@ function plan_limit_error(string $key, int $add = 1): ?string
  * Funkce přesunuté ze Standardu do Premium: klíč => den přesunu. Web, který si Standard zaplatil před tímto dnem,
  * je má dál až do konce tehdy zaplaceného období.
  */
-const PLAN_MOVED = ['platby' => '2026-11-22', 'rezervace' => '2026-11-22', 'jazyky' => '2026-11-22'];
+const PLAN_MOVED = ['platby' => '2026-11-22', 'jazyky' => '2026-11-22'];   // rezervace jsou od 2027 zpět ve Standardu
 function plan_kept(string $feature): bool
 {
     static $paid = null;

@@ -331,6 +331,7 @@ SQL);
     if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 37) {
         // Ceník 2027 (rozhodnutí provozovatele 11/2026): Standard 990 Kč, Premium 1 990 Kč ročně (příplatek za jednotky beze změny).
         // Doporučení: nové SVJ sleva 300 Kč v obou edicích, doporučující SVJ kredit 150 Kč, odkaz doporučitele 500 Kč v obou edicích.
+        // Edice Zdarma: 50 účtů, 150 hromadných e-mailů měsíčně, 50 MB (dřív 20 / 30 / 5 – web nešel normálně používat).
         // AI: v ceně Zdarma 0, Standard 15, Premium 50 použití měsíčně, dál AI kredity (1 kredit = 1 Kč, odečet skutečná cena × 3),
         // balíčky 100 / 300 / 1 000 kreditů. Ceny tokenů (Kč za milion) se nastaví podle ceníku Opus 5.5 ($4 / $20 při 23 Kč za $) –
         // kredity se pak vždy počítají podle cen nastavených v konzoli (provozovatel je může později změnit).
@@ -347,8 +348,10 @@ SQL);
             UPDATE credit_ledger SET lot_id = id WHERE ref = 'ai-credits-2027' AND lot_id = 0;
             UPDATE tenants SET ai_credits = 0 WHERE ai_credits > 0;
             UPDATE tenant_addons SET active = 0 WHERE addon = 'katastr';
-            DELETE FROM platform_settings WHERE key IN ('founding_on', 'beta_insolvence');
-            INSERT INTO platform_settings (key, value) VALUES ('founding_on', '0'), ('beta_insolvence', 'on');
+            DELETE FROM platform_settings WHERE key IN ('founding_on', 'beta_insolvence', 'price_migration');
+            INSERT INTO platform_settings (key, value) VALUES ('founding_on', '0'), ('beta_insolvence', 'on'), ('price_migration', '900');
+            DELETE FROM platform_settings WHERE key IN ('lim_free_users', 'lim_free_mails', 'lim_free_storage');
+            INSERT INTO platform_settings (key, value) VALUES ('lim_free_users', '50'), ('lim_free_mails', '150'), ('lim_free_storage', '50');
             DELETE FROM platform_settings WHERE key IN ('rej_price_katastr_house', 'rej_price_katastr_lv_extra', 'rej_katastr_days');
             UPDATE platform_settings SET value = replace(value, 'K edici lze objednat doplňky na rok (například úložiště navíc nebo AI kredity) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka.', 'K edici lze objednat doplňky na rok (například úložiště navíc) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka. AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.') WHERE key = 'terms';
             PRAGMA user_version = 37;");
@@ -915,8 +918,8 @@ Po skončení služby zpracovatel umožní správci stáhnout zálohu dat a pot�
 TXT;
 const PLATFORM_DEFAULTS = [
     'service_name' => 'Web pro SVJ', 'signup_open' => '1', 'demo_auto' => '1', 'delete_days' => '365', 'price_domain' => '999', 'domain_dns' => '', 'ai_model' => '', 'hosting_note' => '', 'grace_days' => '14',
-    'period' => 'year', 'referral_reward' => '150', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_markup' => '3', 'demo_refresh_days' => '7', 'price_migration' => '1500', 'price_standard' => '990', 'price_premium' => '1990',
-    'lim_free_admins' => '1', 'lim_free_users' => '20', 'lim_free_mails' => '30', 'lim_free_storage' => '5', 'lim_free_ai' => '0', 'lim_free_polls' => '1',
+    'period' => 'year', 'referral_reward' => '150', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_markup' => '3', 'demo_refresh_days' => '7', 'price_migration' => '900', 'price_standard' => '990', 'price_premium' => '1990',
+    'lim_free_admins' => '1', 'lim_free_users' => '50', 'lim_free_mails' => '150', 'lim_free_storage' => '50', 'lim_free_ai' => '0', 'lim_free_polls' => '1',
     'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '5',
     'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '50', 'lim_premium_polls' => '0',
     'account' => '', 'recipient' => '', 'contact_email' => '', 'mail_from' => '',

@@ -2,7 +2,7 @@
   <header class="page-head"><h1>Katastr a rejstříky</h1>
     <p class="lead">Výbor se včas dozví o prodeji bytu, novém spoluvlastníkovi, insolvenci nebo exekuci vlastníka – a stihne přihlásit pohledávku nebo upravit evidenci.</p></header>
   <?php if (!$premium): ?>
-  <div class="card"><p>Hlídání katastru a lustrace exekucí jsou součástí edice Premium (hlídání insolvencí je i ve Standardu). <a href="<?= url('/admin/predplatne') ?>#edice">Předplatné</a></p></div>
+  <div class="card"><p>Hlídání insolvencí je součástí edice Standard a Premium. Kontroly katastru a lustrace exekucí jsou ve všech edicích a platí se z kreditu služeb. <a href="<?= url('/admin/predplatne') ?>#edice">Předplatné</a></p></div>
   <?php endif ?>
   <div class="two-col">
     <?php if (isset($sum['katastr'])): $k = $sum['katastr']; ?>

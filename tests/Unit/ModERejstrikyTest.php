@@ -187,9 +187,11 @@ final class ModERejstrikyTest extends TestCase
             pq("UPDATE tenants SET billing = 1, plan = 'standard', paid_until = ?, trial_ends = '' WHERE slug = 'dum'", [date('Y-m-d', strtotime('+100 day'))]);
             $this->assertSame('standard', plan_edition());
             $this->assertTrue(rej_allowed('insolvence'));
-            $this->assertFalse(rej_allowed('katastr'));
-            $this->assertFalse(rej_allowed('exekuce'));
-            $this->assertSame(['insolvence' => 'standard', 'katastr' => 'premium', 'exekuce' => 'premium'], REJ_EDITION, 'free edition has none');
+            $this->assertTrue(rej_allowed('katastr'), 'od 2027 ve všech edicích, platí se z kreditu');
+            $this->assertTrue(rej_allowed('exekuce'));
+            $this->assertSame(['insolvence' => 'standard', 'katastr' => 'free', 'exekuce' => 'free'], REJ_EDITION);
+            $this->assertSame(0, EDITION_RANK[REJ_EDITION['katastr']], 'katastr i v edici Zdarma');
+            $this->assertSame(EDITION_RANK['standard'], EDITION_RANK[REJ_EDITION['insolvence']], 'insolvence jen Standard a Premium');
         } finally {
             pq('UPDATE tenants SET billing = ?, plan = ?, paid_until = ?, trial_ends = ? WHERE slug = \'dum\'', [$orig['billing'], $orig['plan'], $orig['paid_until'], $orig['trial_ends']]);
         }

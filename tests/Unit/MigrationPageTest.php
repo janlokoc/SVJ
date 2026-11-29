@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\TestCase;
 
 /** Převod ze starého webu: vlastní stránka oddělená od API a napojení; klíč jedním tlačítkem s oprávněními jen pro převod. */
@@ -38,7 +40,8 @@ final class MigrationPageTest extends TestCase
         $r = (string) file_get_contents($root . '/app/ext/routes_api.php');
         $this->assertStringContainsString("\$route('POST', '/admin/prevod'", $r);
         $this->assertArrayHasKey('/admin/prevod', $GLOBALS['EXT_ADMIN_NAV']);
-        $this->assertMatchesRegularExpression(PLAN_FEATURES['api'][3], '/admin/prevod', 'převod přes AI je v placených edicích (lze vyzkoušet)');
+        $this->assertDoesNotMatchRegularExpression(PLAN_FEATURES['api'][3], '/admin/prevod', 'převod přes AI je od 2027 ve všech edicích');
+        $this->assertMatchesRegularExpression(PLAN_FEATURES['api'][3], '/admin/api', 'trvalé API pro dodavatele od Standardu');
         $mv = (string) file_get_contents($root . '/app/views/ext/api/migration.php');
         $this->assertStringContainsString('Zkopírovat zadání – API', $mv);
         $this->assertStringContainsString('Objednat převod', $mv);
@@ -46,5 +49,22 @@ final class MigrationPageTest extends TestCase
         $av = (string) file_get_contents($root . '/app/views/ext/api/admin.php');
         $this->assertStringContainsString('api_prompts_committee()', $av, 'API a napojení bez zadání pro převod');
         $this->assertStringNotContainsString('api_prompts_migration()', $av);
+    }
+
+    /** Od 2027: klíč pro převod ze starého webu funguje i v edici Zdarma, ostatní API klíče až od Standardu. */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testMigrationKeyWorksInFreeEdition(): void
+    {
+        pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
+        $this->assertSame('free', plan_edition());
+        $this->assertFalse(api_available());
+        [, $mig] = api_key_create(API_MIGRATION_KEY, API_MIGRATION_SCOPES, '', 1);
+        [, $other] = api_key_create('Účetní', ['ledger:write'], '', 1);
+        $k = api_authenticate($mig, '203.0.113.7');
+        $this->assertArrayHasKey('scope_list', $k, 'klíč pro převod projde');
+        $this->assertSame(402, api_authenticate($other, '203.0.113.7')[0], 'trvalé napojení dodavatele až od Standardu');
+        [, $fake] = api_key_create(API_MIGRATION_KEY, ['ledger:write'], '', 1);
+        $this->assertSame(402, api_authenticate($fake, '203.0.113.7')[0], 'jen se jménem to nejde – rozhodují oprávnění');
     }
 }

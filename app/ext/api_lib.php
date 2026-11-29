@@ -176,8 +176,10 @@ function api_authenticate(string $plain, string $ip): array
         api_log((int) $k['id'], $ip, $GLOBALS['METHOD'] ?? '', $GLOBALS['PATH'] ?? '', 403, false, 'adresa není povolená');
         return [403, 'Z této IP adresy klíč nelze použít.'];
     }
-    if (!api_available()) {
-        return [402, 'API je součástí placených edic (Standard, Premium).'];
+    // Klíč pro převod ze starého webu (jen oprávnění k zápisu obsahu) funguje ve všech edicích; ostatní klíče od edice Standard.
+    $migration = (string) $k['name'] === API_MIGRATION_KEY && !array_diff(array_filter(explode(' ', (string) $k['scopes'])), API_MIGRATION_SCOPES);
+    if (!api_available() && !$migration) {
+        return [402, 'API je součástí placených edic (Standard, Premium). Převod obsahu ze starého webu funguje ve všech edicích.'];
     }
     q('UPDATE api_keys SET last_used_at = ? WHERE id = ?', [date('Y-m-d H:i:s'), $k['id']]);
     $k['scope_list'] = array_filter(explode(' ', (string) $k['scopes']));

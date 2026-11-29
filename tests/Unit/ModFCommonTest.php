@@ -39,18 +39,18 @@ final class ModFCommonTest extends TestCase
     {
         $this->assertSame('standard', PLAN_FEATURES['vyuctovani'][0]);
         $this->assertSame('standard', PLAN_FEATURES['smlouvy'][0]);
-        $this->assertSame('premium', PLAN_FEATURES['plan-oprav'][0]);
+        $this->assertSame('standard', PLAN_FEATURES['plan-oprav'][0], 'od 2027 ve Standardu');
         $this->assertSame('vyuctovani', plan_feature_for('/admin/vyuctovani/5'));
         $this->assertSame('vyuctovani', plan_feature_for('/vyuctovani'));
         $this->assertSame('smlouvy', plan_feature_for('/admin/smlouvy/nova'));
         $this->assertSame('plan-oprav', plan_feature_for('/plan-oprav'));
         $this->assertSame('plan-oprav', plan_feature_for('/admin/plan-oprav/3/smazat'));
         $this->assertNull(plan_feature_for('/admin/vyuctovanix'));
-        // Edice Zdarma: nic z modulu, Standard: vyúčtování a smlouvy, výhled fondu až Premium.
+        // Edice Zdarma: nic z modulu, Standard: vyúčtování, smlouvy a od 2027 i výhled fondu oprav.
         $_SESSION['demo_edition'] = 'standard';
         $this->assertSame('standard', tenant_edition(['demo' => 1]));
         $this->assertSame(EDITION_RANK['standard'], EDITION_RANK[PLAN_FEATURES['smlouvy'][0]]);
-        $this->assertLessThan(EDITION_RANK[PLAN_FEATURES['plan-oprav'][0]], EDITION_RANK['standard']);
+        $this->assertSame(EDITION_RANK['standard'], EDITION_RANK[PLAN_FEATURES['plan-oprav'][0]]);
     }
 
     public function testAdminMenuItems(): void

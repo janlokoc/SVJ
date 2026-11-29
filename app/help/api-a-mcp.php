@@ -1,4 +1,4 @@
-<p>Web domu má <strong>API</strong> (rozhraní pro programy) a <strong>MCP</strong> (rozhraní pro AI asistenty jako Claude, ChatGPT nebo Copilot). Přes ně mohou web plnit daty ti, kdo je mají: odečtová firma posílá odečty, účetní předpisy a platby, a obsah starého webu si můžete převést sami – skriptem nebo s pomocí AI asistenta, bez objednávky převodu. API a MCP jsou v edicích Standard a Premium.</p>
+<p>Web domu má <strong>API</strong> (rozhraní pro programy) a <strong>MCP</strong> (rozhraní pro AI asistenty jako Claude, ChatGPT nebo Copilot). Přes ně mohou web plnit daty ti, kdo je mají: odečtová firma posílá odečty, účetní předpisy a platby, a obsah starého webu si můžete převést sami – skriptem nebo s pomocí AI asistenta, bez objednávky převodu. Převod ze starého webu funguje ve všech edicích (i ve Zdarma); trvalé napojení dodavatelů přes API a MCP je v edicích Standard a Premium. Kdo si převod netroufne, tomu ho uděláme za 900 Kč bez DPH (zálohovou fakturou předem).</p>
 
 <h2>Klíč pro dodavatele nebo asistenta</h2>
 <ol>

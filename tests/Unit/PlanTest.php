@@ -241,11 +241,13 @@ final class PlanTest extends TestCase
         $this->assertFalse(plan_trial_start('platby'), 'každou funkci jde vyzkoušet jen jednou');
 
         // Skončená zkouška: jen pro čtení.
-        pq('INSERT INTO feature_trials (tenant, feature, started, ends) VALUES (?,?,?,?)', ['dum', 'rezervace', date('Y-m-d', strtotime('-40 day')), date('Y-m-d', strtotime('-1 day'))]);
+        pq('INSERT INTO feature_trials (tenant, feature, started, ends) VALUES (?,?,?,?)', ['dum', 'vydaje', date('Y-m-d', strtotime('-40 day')), date('Y-m-d', strtotime('-1 day'))]);
         plan_trials(true);
-        $this->assertSame('expired', plan_state('rezervace'));
-        $this->assertFalse(plan_has('rezervace'));
-        $this->assertFalse(plan_trial_start('rezervace'));
+        $this->assertSame('expired', plan_state('vydaje'));
+        $this->assertFalse(plan_has('vydaje'));
+        $this->assertFalse(plan_trial_start('vydaje'));
+        $this->assertSame('on', plan_state('rezervace'), 'rezervace jsou od 2027 ve Standardu');
+        $this->assertSame('on', plan_state('plan-oprav'), 'plán oprav je od 2027 ve Standardu');
 
         // Zkouška končící dnes ještě běží.
         trial_set('dum', 'jazyky', date('Y-m-d'));
