@@ -838,19 +838,51 @@ function theme_set(string $theme): void
     }
     setcookie('svj_theme', $theme, $opt);
 }
+/**
+ * Klasický nebo glassy vzhled (průsvitné karty nad barevným pozadím). Výchozí volí výbor v nastavení webu (site_glass),
+ * každý návštěvník si ho přepne v patičce (cookie svj_ui, platí pro celou službu). Vrací 'glass' nebo ''.
+ */
+function ui_style(): string
+{
+    $c = (string) ($_COOKIE['svj_ui'] ?? '');
+    if ($c === 'glass' || $c === 'classic') {
+        return $c === 'glass' ? 'glass' : '';
+    }
+    try {
+        return defined('TENANT') && function_exists('setting') && setting('site_glass') === '1' ? 'glass' : '';
+    } catch (Throwable) {
+        return '';
+    }
+}
+function ui_set(string $ui): void
+{
+    $opt = ['expires' => $ui === '' ? time() - 3600 : time() + 365 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+        'secure' => ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'];
+    $main = function_exists('platform_main_domain') ? platform_main_domain() : '';
+    $host = strtolower((string) preg_replace('~:\d+$~', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    if ($main !== '' && str_contains($main, '.') && !filter_var($main, FILTER_VALIDATE_IP) && ($host === $main || str_ends_with($host, '.' . $main))) {
+        $opt['domain'] = $main;
+    }
+    setcookie('svj_ui', $ui, $opt);
+    $_COOKIE['svj_ui'] = $ui;
+}
 /** Atribut pro <html>; bez volby se vzhled řídí nastavením zařízení. */
 function theme_attr(): string
 {
-    return theme() !== '' ? ' data-theme="' . theme() . '"' : '';
+    return (theme() !== '' ? ' data-theme="' . theme() . '"' : '') . (ui_style() === 'glass' ? ' data-ui="glass"' : '');
 }
 /** Přepínač vzhledu do patičky. */
 function theme_switch(): string
 {
-    $out = '<span class="theme-switch" role="group" aria-label="Vzhled" translate="no">';
+    $out = '<span class="theme-switches"><span class="theme-switch" role="group" aria-label="Vzhled" translate="no">';
     foreach (['svetly' => ['light', 'Světlý'], 'tmavy' => ['dark', 'Tmavý'], 'system' => ['', 'Podle zařízení']] as $slug => [$val, $label]) {
         $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (theme() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
     }
-    return $out . '</span>';
+    $out .= '</span><span class="theme-switch" role="group" aria-label="Styl" translate="no">';
+    foreach (['klasicky' => ['', 'Klasický'], 'glassy' => ['glass', 'Glassy']] as $slug => [$val, $label]) {
+        $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (ui_style() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
+    }
+    return $out . '</span></span>';
 }
 /** Zkušební prostředí (v storage/config.php: 'env' => 'staging'). */
 function is_staging(): bool

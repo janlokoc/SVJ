@@ -934,6 +934,7 @@ html[data-style="vlidna"] .table { border-width: 2px; }
 .theme-switch { display: inline-flex; gap: .25rem; flex-wrap: wrap; }
 .theme-switch a { padding: .15rem .5rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .theme-switch a[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.theme-switches { display: inline-flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 @media print { .theme-switch { display: none; } }
 .console-foot { display: flex; justify-content: flex-end; padding-block: 1.5rem; }
 @media print { .console-foot { display: none; } }
@@ -2505,3 +2506,43 @@ th[aria-sort=descending] .th-arrow::after { content: '↓'; opacity: 1; }
 .table-pager { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .7rem 0 0; }
 .table-pager:empty { display: none; }
 .table-pager .link { margin-left: .6rem; }
+
+/* ---------- Styl Glassy (data-ui="glass" na <html>): průsvitné plochy nad jemně barevným pozadím ----------
+ * Volí výbor v nastavení (site_glass), návštěvník v patičce. Pozadí z barev webu (--primary, --accent), takže sedí
+ * ke každé barevné variantě i k tmavému režimu. Formuláře, tabulky a dlouhé texty zůstávají na plném podkladu.
+ * Bez podpory backdrop-filter nebo při „omezit průhlednost“ v zařízení se plochy vrátí na plné (klasický vzhled). */
+html[data-ui="glass"] body {
+  background:
+    radial-gradient(70vmax 70vmax at -10% -10%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 70%),
+    radial-gradient(60vmax 60vmax at 110% 105%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+    radial-gradient(45vmax 45vmax at 60% 45%, color-mix(in srgb, #d4aa3c 14%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-ui="glass"] {
+    --glass: color-mix(in srgb, var(--surface) 62%, transparent);
+    --glass-line: color-mix(in srgb, var(--surface) 55%, var(--line));
+    --glass-shadow: 0 1px 0 color-mix(in srgb, #fff 35%, transparent) inset, 0 12px 32px -16px rgba(0, 0, 0, .28);
+  }
+  html[data-ui="glass"] :is(.card, .post-card, .event-card, .doc, .contact, .stat, .dash-tile, .ticket, .reply, .thread-list a, .ap-item,
+    .search-results li, .help-list li, .onb-step, .cal-item, .for-me-list a, .tenant-jump a, .edition, .planned li, .lp-unique li, .chips a) {
+    background: var(--glass); border-color: var(--glass-line); box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  }
+  html[data-ui="glass"] :is(.card, .post-card, .event-card, .stat, .dash-tile, .ap-item, .edition) { border-radius: max(var(--radius), 18px); }
+  html[data-ui="glass"] .site-header { background: color-mix(in srgb, var(--surface) 55%, transparent); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-bottom-color: var(--glass-line); }
+  html[data-ui="glass"] .admin-nav { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border-right-color: var(--glass-line); }
+  html[data-ui="glass"] .site-footer { background: color-mix(in srgb, var(--surface) 45%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  /* Čitelnost: formuláře, tabulky a jejich pole zůstávají plné. */
+  html[data-ui="glass"] :is(.card, .stat) :is(input, select, textarea) { background-color: var(--surface); }
+  html[data-ui="glass"] .card:has(> form.form), html[data-ui="glass"] .card:has(table.table) { background: color-mix(in srgb, var(--surface) 90%, transparent); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ui="glass"] body { background: var(--bg); }
+  html[data-ui="glass"] :is(.card, .post-card, .event-card, .doc, .contact, .stat, .dash-tile, .ticket, .reply, .thread-list a, .ap-item,
+    .search-results li, .help-list li, .onb-step, .cal-item, .for-me-list a, .tenant-jump a, .edition, .planned li, .lp-unique li, .chips a, .admin-nav, .site-footer) {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+@media print { html[data-ui="glass"] body { background: #fff; } }

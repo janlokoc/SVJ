@@ -149,8 +149,12 @@ if (platform_enabled() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
 }
 // Světlý / tmavý vzhled / podle zařízení – volba návštěvníka, platí pro celou službu.
 // Platí i v konzoli platformy (/sprava/vzhled/…), kde se předpona /sprava odstraňuje až později.
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(svetly|tmavy|system)$~', $PATH, $tm)) {
-    theme_set(['svetly' => 'light', 'tmavy' => 'dark', 'system' => ''][$tm[2]]);
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(svetly|tmavy|system|klasicky|glassy)$~', $PATH, $tm)) {
+    if (in_array($tm[2], ['klasicky', 'glassy'], true)) {
+        ui_set($tm[2] === 'glassy' ? 'glass' : 'classic');   // klasický i glassy = výslovná volba návštěvníka, přebije výchozí styl webu
+    } else {
+        theme_set(['svetly' => 'light', 'tmavy' => 'dark', 'system' => ''][$tm[2]]);
+    }
     $back = (string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);
     $back = $BASE !== '' && str_starts_with($back, $BASE) ? substr($back, strlen($BASE)) : $back;
     header('Location: ' . url(preg_match('~^/(?![/\\\\])[^\s\\\\]*$~', $back) && !str_contains($back, '/vzhled/') ? $back : ($tm[1] !== '' ? '/sprava' : '/')), true, 303);

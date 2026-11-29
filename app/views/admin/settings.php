@@ -48,6 +48,9 @@
           <label class="look look-<?= $k ?>"><input type="radio" name="site_look" value="<?= $k ?>"<?= site_look_used() === $k ? ' checked' : '' ?><?= !$plusOk && in_array($k, PREMIUM_LOOKS, true) ? ' disabled' : '' ?>><span class="look-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e($label) ?></span><?= plan_managed() && !plan_has('sablony') && $k !== 'les' ? '<span class="plan-tag look-tag">' . (in_array($k, PREMIUM_LOOKS, true) ? 'Premium' : 'Standard') . '</span>' : (!$plusOk && in_array($k, PREMIUM_LOOKS, true) ? '<span class="plan-tag look-tag">Premium</span>' : '') ?></label>
         <?php endforeach ?>
       </div>
+      <p class="h-small">Styl</p>
+      <label class="check"><input type="checkbox" name="site_glass" value="1"<?= setting('site_glass') === '1' ? ' checked' : '' ?>> Glassy – průsvitné karty nad jemně barevným pozadím</label>
+      <p class="hint">Výchozí styl pro všechny. Každý si ho může u sebe přepnout v patičce webu (Klasický / Glassy). Kdo má v zařízení zapnuté omezení průhlednosti, nebo jeho prohlížeč průsvitnost neumí, uvidí klasický styl.</p>
       <?php if (plan_managed() && !plan_has('sablony')): ?><p class="hint">Vlastní logo je součástí edice Standard.</p><?php else: ?>
       <label>Logo (PNG nebo JPG do 1 MB, nepovinné) <input type="file" name="logo" accept=".png,.jpg,.jpeg"></label>
       <?php if (setting('logo') !== ''): ?><p class="logo-current"><img src="<?= url('/logo') ?>?v=<?= e(substr(setting('logo'), 0, 8)) ?>" alt="Současné logo"> <label class="check"><input type="checkbox" name="logo_remove"> Odebrat logo</label></p><?php endif ?>
