@@ -13,6 +13,8 @@
       <span class="hint">Jitsi Meet je zdarma. Kdo místnost otevírá (předsedající), se musí přihlásit účtem Google, GitHub nebo Facebook; vlastníci se připojují bez účtu. Místnost dostane náhodný název a odkaz uvidí jen vlastníci, kteří se v den shromáždění připojí na webu.</span></p>
     <label class="check"><input type="checkbox" name="hybrid_statutes" value="1"<?= (int) $h['statutes_ok'] === 1 ? ' checked' : '' ?>>
       <span>Stanovy umožňují účast a hlasování technickými prostředky <small>Povinné. Bez takového ustanovení ve stanovách (§ 1206 odst. 2 občanského zákoníku) se online účast a hlasování nepočítají – shromáždění musí být prezenční.</small></span></label>
+    <label>Článek stanov, který to připouští <input type="text" name="hybrid_statutes_ref" value="<?= e($h['statutes_ref'] ?? '') ?>" maxlength="200" placeholder="např. čl. VIII odst. 4 stanov"></label>
+    <p class="hint">Pozvánka musí uvést podmínky online účasti a hlasování: jak se připojit, že se totožnost ověřuje přihlášením na web (případně kódem z e-mailu), že online se hlasuje na webu ve vymezeném čase s předvybraným souhlasem, který platí až po potvrzení, a že kdo nepotvrdí nebo není připojen, se počítá jako „zdržel se“ / nepřítomný. Lhůta pozvánky podle stanov, jinak 30 dní.</p>
     <details class="hint"><summary>Vzorové ustanovení stanov</summary>
       <p><?= e(HYBRID_STATUTES_CLAUSE) ?></p>
       <p>Změnu stanov schvaluje shromáždění (obvykle kvalifikovanou většinou podle stanov) a zapisuje se do veřejného rejstříku. Znění si nechte zkontrolovat – web ho jen nabízí jako vzor.</p></details>

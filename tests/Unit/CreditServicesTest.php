@@ -36,7 +36,7 @@ final class CreditServicesTest extends TestCase
 
     private static function online(string $form = 'online', string $url = 'https://meet.jit.si/Shromazdeni-test'): array
     {
-        return ['hybrid_form' => $form, 'hybrid_video_url' => $url, 'hybrid_statutes' => '1'];
+        return ['hybrid_form' => $form, 'hybrid_video_url' => $url, 'hybrid_statutes' => '1', 'hybrid_statutes_ref' => 'čl. VIII odst. 4'];
     }
 
     #[RunInSeparateProcess]

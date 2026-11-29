@@ -54,6 +54,12 @@ function hybrid_ready(?PDO $pdo = null): void
         if ($liveCols && !in_array('closes_at', $liveCols, true)) {
             $pdo->exec('ALTER TABLE hybrid_live ADD COLUMN closes_at ' . ($mysql ? "VARCHAR(19) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''"));
         }
+        // 12/2026: článek stanov, který účast a hlasování technickými prostředky připouští (uvádí se v pozvánce a v zápisu).
+        $evCols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM hybrid_events')->fetchAll(PDO::FETCH_ASSOC), 'Field')
+            : array_column($pdo->query('PRAGMA table_info(hybrid_events)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if ($evCols && !in_array('statutes_ref', $evCols, true)) {
+            $pdo->exec('ALTER TABLE hybrid_events ADD COLUMN statutes_ref ' . ($mysql ? "VARCHAR(200) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''"));
+        }
         return;
     }
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
@@ -61,7 +67,7 @@ function hybrid_ready(?PDO $pdo = null): void
     $int = $mysql ? 'INT' : 'INTEGER';
     $auto = $mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
     $pdo->exec("CREATE TABLE hybrid_events (event_id $int NOT NULL PRIMARY KEY, form {$s(10)}, video_url {$s(500)}, statutes_ok $int NOT NULL DEFAULT 0,"
-        . " statutes_by $int NOT NULL DEFAULT 0, statutes_at {$s(19)}, updated_at {$s(19)})$end");
+        . " statutes_by $int NOT NULL DEFAULT 0, statutes_at {$s(19)}, updated_at {$s(19)}, statutes_ref {$s(200)})$end");
     $pdo->exec("CREATE TABLE hybrid_attendance (id $auto, event_id $int NOT NULL, unit_id $int NOT NULL, user_id $int NOT NULL, joined_at {$s(19)},"
         . " left_at {$s(19)}, ip {$s(45)}, verified {$s(10)})$end");
     $pdo->exec('CREATE INDEX hybrid_attendance_event ON hybrid_attendance (event_id, unit_id)');
@@ -136,7 +142,7 @@ function hybrid_event(int $eventId): array
 {
     hybrid_ready();
     $row = one('SELECT * FROM hybrid_events WHERE event_id = ?', [$eventId]);
-    return ($row ?: []) + ['event_id' => $eventId, 'form' => 'prezencni', 'video_url' => '', 'statutes_ok' => 0, 'statutes_by' => 0, 'statutes_at' => '', 'updated_at' => ''];
+    return ($row ?: []) + ['event_id' => $eventId, 'form' => 'prezencni', 'video_url' => '', 'statutes_ok' => 0, 'statutes_by' => 0, 'statutes_at' => '', 'updated_at' => '', 'statutes_ref' => ''];
 }
 /** Termín, na kterém se dá účastnit online: funkce zapnutá, forma hybridní/online, potvrzené stanovy a odkaz na videohovor. */
 function hybrid_remote(int $eventId): ?array
@@ -188,8 +194,12 @@ function hybrid_event_input(array $in): array
     $form = isset(HYBRID_FORMS[$form]) ? $form : 'prezencni';
     $url = trim((string) ($in['hybrid_video_url'] ?? ''));
     $ok = !empty($in['hybrid_statutes']);
+    $ref = mb_substr(trim((string) ($in['hybrid_statutes_ref'] ?? '')), 0, 200);
     $errors = [];
     if ($form !== 'prezencni') {
+        if ($ok && $ref === '') {
+            $errors[] = 'Doplňte článek stanov, který účast a hlasování technickými prostředky připouští (např. „čl. VIII odst. 4“) – uvede se v pozvánce i v zápisu.';
+        }
         if (!$ok) {
             $errors[] = 'Hybridní nebo online shromáždění jde zapnout jen tehdy, když stanovy umožňují účast a hlasování technickými prostředky. Ověřte stanovy a potvrďte to zaškrtnutím – jinak zvolte prezenční formu.';
         }
@@ -197,7 +207,7 @@ function hybrid_event_input(array $in): array
             $errors[] = $err;
         }
     }
-    return [$errors, ['form' => $form, 'video_url' => $form === 'prezencni' ? '' : $url, 'statutes_ok' => $form !== 'prezencni' && $ok ? 1 : 0]];
+    return [$errors, ['form' => $form, 'video_url' => $form === 'prezencni' ? '' : $url, 'statutes_ok' => $form !== 'prezencni' && $ok ? 1 : 0, 'statutes_ref' => $form !== 'prezencni' ? $ref : '']];
 }
 /** Háček formuláře termínu: chyby formy (prázdné, když funkce není zapnutá), včetně nedostatku kreditu v edici Standard. */
 function hybrid_event_check(array $post, int $eventId = 0): array
@@ -241,9 +251,9 @@ function hybrid_event_store(int $eventId, array $post, int $userId): void
     }
     $by = $d['statutes_ok'] ? ((int) $old['statutes_ok'] === 1 ? (int) $old['statutes_by'] : $userId) : 0;
     $at = $d['statutes_ok'] ? ((int) $old['statutes_ok'] === 1 ? (string) $old['statutes_at'] : $now) : '';
-    q('INSERT INTO hybrid_events (event_id, form, video_url, statutes_ok, statutes_by, statutes_at, updated_at) VALUES (?,?,?,?,?,?,?)
-        ON CONFLICT(event_id) DO UPDATE SET form = excluded.form, video_url = excluded.video_url, statutes_ok = excluded.statutes_ok, statutes_by = excluded.statutes_by, statutes_at = excluded.statutes_at, updated_at = excluded.updated_at',
-        [$eventId, $d['form'], $d['video_url'], $d['statutes_ok'], $by, $at, $now]);
+    q('INSERT INTO hybrid_events (event_id, form, video_url, statutes_ok, statutes_by, statutes_at, updated_at, statutes_ref) VALUES (?,?,?,?,?,?,?,?)
+        ON CONFLICT(event_id) DO UPDATE SET form = excluded.form, video_url = excluded.video_url, statutes_ok = excluded.statutes_ok, statutes_by = excluded.statutes_by, statutes_at = excluded.statutes_at, updated_at = excluded.updated_at, statutes_ref = excluded.statutes_ref',
+        [$eventId, $d['form'], $d['video_url'], $d['statutes_ok'], $by, $at, $now, $d['statutes_ref']]);
     if ($d['form'] !== $old['form']) {
         audit('Forma shromáždění', HYBRID_FORMS[$d['form']] . ($d['statutes_ok'] ? ' · stanovy potvrzeny' : ''));
     }

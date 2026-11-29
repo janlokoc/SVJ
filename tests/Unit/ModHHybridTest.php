@@ -100,7 +100,7 @@ final class ModHHybridTest extends TestCase
         $id = (int) db()->lastInsertId();
         $this->events[] = $id;
         if ($form !== 'prezencni') {
-            hybrid_event_store($id, ['hybrid_form' => $form, 'hybrid_video_url' => $url, 'hybrid_statutes' => $statutes ? '1' : ''], 1);
+            hybrid_event_store($id, ['hybrid_form' => $form, 'hybrid_video_url' => $url, 'hybrid_statutes' => $statutes ? '1' : '', 'hybrid_statutes_ref' => 'čl. VIII odst. 4'], 1);
             if (!$statutes) {   // bez potvrzení by se neuložilo – zapíšeme přímo, abychom ověřili, že se pak online nekoná
                 q("INSERT INTO hybrid_events (event_id, form, video_url, statutes_ok) VALUES (?,?,?,0)", [$id, $form, $url]);
             }
@@ -147,7 +147,7 @@ final class ModHHybridTest extends TestCase
         hybrid_ready($pdo);
         $cols = fn(string $t) => array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name');
         $this->assertSame(['motion_id', 'unit_id', 'choice', 'method', 'voted_at'], $cols('meeting_votes'));
-        $this->assertSame(['event_id', 'form', 'video_url', 'statutes_ok', 'statutes_by', 'statutes_at', 'updated_at'], $cols('hybrid_events'));
+        $this->assertSame(['event_id', 'form', 'video_url', 'statutes_ok', 'statutes_by', 'statutes_at', 'updated_at', 'statutes_ref'], $cols('hybrid_events'));
         $this->assertSame(['id', 'event_id', 'unit_id', 'user_id', 'joined_at', 'left_at', 'ip', 'verified'], $cols('hybrid_attendance'));
         $this->assertSame(['motion_id', 'opened_at', 'opened_by', 'closes_at'], $cols('hybrid_live'));
         // dřívější hlasy zapsané správcem mají prázdný způsob (= na místě)
@@ -218,19 +218,21 @@ final class ModHHybridTest extends TestCase
     {
         [$errors, $d] = hybrid_event_input(['hybrid_form' => 'prezencni', 'hybrid_video_url' => 'https://x.cz/a']);
         $this->assertSame([], $errors);
-        $this->assertSame(['form' => 'prezencni', 'video_url' => '', 'statutes_ok' => 0], $d);
+        $this->assertSame(['form' => 'prezencni', 'video_url' => '', 'statutes_ok' => 0, 'statutes_ref' => ''], $d);
 
         [$errors] = hybrid_event_input(['hybrid_form' => 'hybridni', 'hybrid_video_url' => 'https://meet.jit.si/a']);
         $this->assertCount(1, $errors);
         $this->assertStringContainsString('stanovy', $errors[0]);
 
-        [$errors] = hybrid_event_input(['hybrid_form' => 'online', 'hybrid_statutes' => '1', 'hybrid_video_url' => '']);
+        [$errors] = hybrid_event_input(['hybrid_form' => 'online', 'hybrid_statutes' => '1', 'hybrid_video_url' => 'https://meet.jit.si/a']);
+        $this->assertStringContainsString('článek stanov', implode(' ', $errors), 'bez článku stanov nejde');
+        [$errors] = hybrid_event_input(['hybrid_form' => 'online', 'hybrid_statutes' => '1', 'hybrid_statutes_ref' => 'čl. VIII odst. 4', 'hybrid_video_url' => '']);
         $this->assertCount(1, $errors);
         $this->assertStringContainsString('odkaz', $errors[0]);
 
-        [$errors, $d] = hybrid_event_input(['hybrid_form' => 'online', 'hybrid_statutes' => '1', 'hybrid_video_url' => ' https://meet.jit.si/a ']);
+        [$errors, $d] = hybrid_event_input(['hybrid_form' => 'online', 'hybrid_statutes' => '1', 'hybrid_statutes_ref' => 'čl. VIII odst. 4', 'hybrid_video_url' => ' https://meet.jit.si/a ']);
         $this->assertSame([], $errors);
-        $this->assertSame(['form' => 'online', 'video_url' => 'https://meet.jit.si/a', 'statutes_ok' => 1], $d);
+        $this->assertSame(['form' => 'online', 'video_url' => 'https://meet.jit.si/a', 'statutes_ok' => 1, 'statutes_ref' => 'čl. VIII odst. 4'], $d);
 
         [, $d] = hybrid_event_input(['hybrid_form' => 'nesmysl']);
         $this->assertSame('prezencni', $d['form']);
@@ -248,12 +250,12 @@ final class ModHHybridTest extends TestCase
     {
         $id = $this->event('prezencni');
         $this->assertSame('prezencni', hybrid_event($id)['form'], 'bez záznamu je termín prezenční');
-        hybrid_event_store($id, ['hybrid_form' => 'hybridni', 'hybrid_video_url' => 'https://meet.jit.si/a', 'hybrid_statutes' => '1'], 7);
+        hybrid_event_store($id, ['hybrid_form' => 'hybridni', 'hybrid_video_url' => 'https://meet.jit.si/a', 'hybrid_statutes' => '1', 'hybrid_statutes_ref' => 'čl. VIII odst. 4'], 7);
         $h = hybrid_event($id);
         $this->assertSame(['hybridni', 'https://meet.jit.si/a', 1, 7], [$h['form'], $h['video_url'], (int) $h['statutes_ok'], (int) $h['statutes_by']]);
         $this->assertNotSame('', $h['statutes_at']);
         // další uložení jiným správcem nemění, kdo stanovy potvrdil
-        hybrid_event_store($id, ['hybrid_form' => 'online', 'hybrid_video_url' => 'https://meet.jit.si/b', 'hybrid_statutes' => '1'], 9);
+        hybrid_event_store($id, ['hybrid_form' => 'online', 'hybrid_video_url' => 'https://meet.jit.si/b', 'hybrid_statutes' => '1', 'hybrid_statutes_ref' => 'čl. VIII odst. 4'], 9);
         $this->assertSame(7, (int) hybrid_event($id)['statutes_by']);
         $this->assertNotNull(hybrid_remote($id));
         // neplatný vstup se neuloží
@@ -269,7 +271,7 @@ final class ModHHybridTest extends TestCase
     {
         $id = $this->event('prezencni');
         $this->tenantSetting('hybrid_on', '0');
-        hybrid_event_store($id, ['hybrid_form' => 'online', 'hybrid_video_url' => 'https://meet.jit.si/a', 'hybrid_statutes' => '1'], 1);
+        hybrid_event_store($id, ['hybrid_form' => 'online', 'hybrid_video_url' => 'https://meet.jit.si/a', 'hybrid_statutes' => '1', 'hybrid_statutes_ref' => 'čl. VIII odst. 4'], 1);
         $this->assertSame('prezencni', hybrid_event($id)['form']);
     }
 
@@ -503,6 +505,10 @@ final class ModHHybridTest extends TestCase
         $this->assertStringContainsString("'Potvrdit souhlas'", $o);
         $this->assertStringContainsString('počítáte se jako „zdržel se“', $o);
         $this->assertStringContainsString('data-countdown', $o);
+        $mn = (string) file_get_contents($root . '/app/views/admin/minutes.php');
+        $this->assertStringContainsString('Při hlasování přítomno', $mn, 'zápis: přítomnost u každého hlasování');
+        $this->assertStringContainsString('Protokol hlasování', $mn);
+        $this->assertStringContainsString("\$h['statutes_ref']", (string) file_get_contents($root . '/app/views/ext/hybrid/_minutes.php'), 'zápis cituje článek stanov');
         $v = (string) file_get_contents($root . '/app/views/admin/presence.php');
         $this->assertStringContainsString('nepotvrdil(a) – počítá se „zdržel se“', $v, 'listina výboru rozlišuje online');
     }

@@ -50,9 +50,13 @@
     <h2><?= $n++ ?>. Hlasování na shromáždění</h2>
     <?php foreach ($motions as $i => $m): $r = $m['res']; ?>
       <p><strong><?= $i + 1 ?>) <?= e($m['title']) ?></strong><br>
+        Při hlasování přítomno <?= percent_cz((float) ($r['presentPct'] ?? 0)) ?> všech hlasů<?= isset($r['quorate']) && !$r['quorate'] ? ' – shromáždění nebylo usnášeníschopné' : '' ?>.
         Pro <?= percent_cz($r['yes']) ?> (<?= (int) $r['count']['yes'] ?> jednotek), proti <?= percent_cz($r['no']) ?> (<?= (int) $r['count']['no'] ?>), zdrželo se <?= percent_cz($r['abstain']) ?> (<?= (int) $r['count']['abstain'] ?>) – z hlasů přítomných.
         Usnesení <strong><?= $r['passed'] ? 'bylo přijato' : 'nebylo přijato' ?></strong> (potřeba: <?= e($r['label']) ?>)<?= $m['status'] !== 'closed' ? ' <em class="no-print">– hlasování zatím není uzavřené</em>' : '' ?>.<?= function_exists('hybrid_motion_split') && ($split = hybrid_motion_split($r)) !== '' ? '<br>' . e($split) : '' ?></p>
     <?php endforeach ?>
+    <?php if (!function_exists('hybrid_event') || hybrid_event((int) $ev['id'])['form'] === 'prezencni'): ?>
+      <p>Způsob hlasování: <?= meeting_negative() ? 'negativní podle stanov (' . e(setting('meeting_negative_ref')) . ') – kdo se nepřihlásil jako proti nebo zdržel se, hlasoval pro' : 'aktivní – u každé přítomné jednotky byl zapsán hlas pro, proti, nebo zdržel se; bez zapsaného hlasu zdržel se' ?>. Jmenovitý přehled hlasů je v příloze Protokol hlasování (uchovává se u společenství, nezveřejňuje se).</p>
+    <?php endif ?>
   <?php endif ?>
   <?php foreach ($polls as $p): ?>
     <h2><?= $n++ ?>. Hlasování: <?= e($p['poll']['title']) ?></h2>

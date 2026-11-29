@@ -5,7 +5,8 @@ foreach ($log as $a) {
 } ?>
 <h2 class="hybrid-minutes-h">Forma shromáždění</h2>
 <p>Shromáždění se konalo jako <strong><?= e(mb_strtolower(HYBRID_FORMS[$h['form']] ?? HYBRID_FORMS['prezencni'])) ?></strong><?php if ($h['form'] !== 'prezencni' && $h['video_url'] !== ''): ?>;
-  vlastníci se mohli účastnit a hlasovat technickými prostředky (<?= e(hybrid_provider($h['video_url'])) ?>), jak to umožňují stanovy. Vlastníci účastnící se online byli ověřeni přihlášením do webu společenství<?= setting('hybrid_email_code') === '1' ? ' a jednorázovým kódem zaslaným e-mailem' : '' ?> a hlasovali na webu<?php endif ?>.</p>
+  vlastníci se mohli účastnit a hlasovat technickými prostředky (<?= e(hybrid_provider($h['video_url'])) ?>), jak to umožňují stanovy<?= ($h['statutes_ref'] ?? '') !== '' ? ' (' . e($h['statutes_ref']) . ')' : '' ?>. Vlastníci účastnící se online byli ověřeni přihlášením do webu společenství<?= setting('hybrid_email_code') === '1' ? ' a jednorázovým kódem zaslaným e-mailem' : '' ?> a hlasovali na webu: hlasování o každém návrhu spustil předsedající s vyhlášeným časovým limitem, předvybraný souhlas platil jen po potvrzení a kdo hlas nepotvrdil, byl započten jako „zdržel se“<?php endif ?>.</p>
+<p>Způsob hlasování v sále: <?= function_exists('meeting_negative') && meeting_negative() ? 'negativní podle stanov (' . e(setting('meeting_negative_ref')) . ') – kdo se nepřihlásil jako proti nebo zdržel se, hlasoval pro' : 'aktivní – u každé přítomné jednotky byl zapsán hlas pro, proti, nebo zdržel se; bez zapsaného hlasu zdržel se' ?>. Jmenovitý přehled hlasů s časy je v příloze Protokol hlasování (uchovává se u společenství; obsahuje osobní údaje, proto se nezveřejňuje).</p>
 <?php if ($byUnit): ?>
 <p>Online se účastnili vlastníci těchto jednotek (čas připojení – odchodu):</p>
 <ul class="hybrid-minutes-list">
