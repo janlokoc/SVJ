@@ -18,6 +18,9 @@ final class TableToolsTest extends TestCase
         $this->assertStringContainsString(".filter((b) => !b.closest('tr[hidden]'))", $js, 'vybrat vše jen viditelné řádky');
         $this->assertStringContainsString('if (c.values.filter((v) => chipTexts.has(v)).length >= 2) return;', $js, 'bez druhého filtru u sloupce, který filtrují odkazy nahoře');
         $this->assertStringContainsString('if (!ta !== !tb) return ta ? -1 : 1;', $js, 'prázdné hodnoty vždy na konec');
+        $this->assertStringContainsString("table.matches('.price-table, .limits-table')", $js, 'ceníkové tabulky bez hledání');
+        $this->assertStringContainsString("document.documentElement.dataset.site === 'sluzba'", $js, 'na webu služby (ceník, landing) bez nástrojů');
+        $this->assertStringContainsString('data-site="sluzba"', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
         $this->assertStringContainsString('th[aria-sort=ascending] .th-arrow::after', (string) file_get_contents($root . '/assets/style.css'));
     }
 }
