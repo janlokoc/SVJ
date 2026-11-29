@@ -368,6 +368,14 @@ SQL);
         }
         $pdo->exec('PRAGMA user_version = 39;');
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 40) {
+        // Doporučení 2027: obě SVJ po 300 Kč kreditu služeb (místo slevy / kreditu na fakturu); doporučitel z Obchodu sleva 300 Kč.
+        // Slevy už udělené domům, které ještě nezaplatily, zůstávají (welcome_*).
+        $pdo->exec("DELETE FROM platform_settings WHERE key IN ('referral_reward', 'referral_welcome', 'referral_welcome_premium');
+            INSERT INTO platform_settings (key, value) VALUES ('referral_reward', '300'), ('referral_welcome', '300'), ('referral_welcome_premium', '300');
+            UPDATE promoters SET discount = 300, discount_premium = 300;
+            PRAGMA user_version = 40;");
+    }
     return $pdo;
 }
 /** Vypnuté funkce beta programu (i nikdy nenastavené) přepne do bety; spuštěné ('on') a starší zapnuté hlídání insolvencí nechá. */
@@ -930,7 +938,7 @@ Po skončení služby zpracovatel umožní správci stáhnout zálohu dat a pot�
 TXT;
 const PLATFORM_DEFAULTS = [
     'service_name' => 'Web pro SVJ', 'signup_open' => '1', 'demo_auto' => '1', 'delete_days' => '365', 'price_domain' => '999', 'domain_dns' => '', 'ai_model' => '', 'hosting_note' => '', 'grace_days' => '14',
-    'period' => 'year', 'referral_reward' => '150', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_markup' => '3', 'demo_refresh_days' => '7', 'price_migration' => '900', 'price_standard' => '990', 'price_premium' => '1990',
+    'period' => 'year', 'referral_reward' => '300', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_markup' => '3', 'demo_refresh_days' => '7', 'price_migration' => '900', 'price_standard' => '990', 'price_premium' => '1990',
     'lim_free_admins' => '1', 'lim_free_users' => '50', 'lim_free_mails' => '150', 'lim_free_storage' => '50', 'lim_free_ai' => '0', 'lim_free_polls' => '1',
     'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '5',
     'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '100', 'lim_premium_polls' => '0',
@@ -1750,8 +1758,8 @@ function referral_register(string $code, array $new): void
     if (!$ref || $ref['slug'] === $new['slug'] || ($ref['owner_email'] !== '' && strcasecmp($ref['owner_email'], (string) $new['owner_email']) === 0)) {
         return;
     }
+    // Od 2027 bez slevy z faktury: obě společenství dostanou kredit služeb, až nové poprvé zaplatí edici (referral_reward).
     pq('UPDATE tenants SET referred_by = ? WHERE slug = ?', [$ref['slug'], $new['slug']]);
-    welcome_grant($new['slug'], pset_int('referral_welcome', 0, 100000), pset_int('referral_welcome_premium', 0, 100000), $ref['name']);
     pq('INSERT OR IGNORE INTO referrals (referrer, referred, referred_name, created_at) VALUES (?,?,?,?)', [$ref['slug'], $new['slug'], $new['name'], date('Y-m-d H:i:s')]);
 }
 // ---------- Sleva na první rok (doporučení domem i doporučitelem z Obchodu) ----------
@@ -1773,8 +1781,8 @@ function referral_note(): string
         return 'Web Vám doporučuje <strong>' . e($who) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH), od druhého roku platí běžná cena.' : '.');
     }
     if (!empty($_SESSION['ref']['name'])) {
-        $w = welcome_text(pset_int('referral_welcome', 0, 100000), pset_int('referral_welcome_premium', 0, 100000));
-        return 'Doporučilo Vás <strong>' . e((string) $_SESSION['ref']['name']) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH), od druhého roku platí běžná cena.' : '.');
+        $w = pset_int('referral_welcome', 0, 100000);
+        return 'Doporučilo Vás <strong>' . e((string) $_SESSION['ref']['name']) . '</strong>' . ($w ? ' – po první platbě za edici dostanete ' . e(money_czk($w)) . ' do kreditu služeb (na AI, kontroly katastru, SMS a další služby).' : '.');
     }
     return '';
 }
@@ -1787,10 +1795,7 @@ function session_welcome(string $edition): array
     if (!empty($_SESSION['promo']['name'])) {
         return [(int) ($_SESSION['promo'][$edition === 'premium' ? 'discount_premium' : 'discount'] ?? 0), (string) $_SESSION['promo']['name']];
     }
-    if (!empty($_SESSION['ref']['name'])) {
-        return [pset_int($edition === 'premium' ? 'referral_welcome_premium' : 'referral_welcome', 0, 100000), (string) $_SESSION['ref']['name']];
-    }
-    return [0, ''];
+    return [0, ''];   // doporučení domem: od 2027 kredit služeb po první platbě, ne sleva z ceny
 }
 /**
  * Cena na první rok po slevě z doporučení (u ceny edice): přeškrtnutá běžná cena, cena prvního roku a upozornění,
@@ -1827,14 +1832,16 @@ function welcome_for(array $t, string $edition): int
 }
 
 /**
- * Odměna doporučiteli: připíše se jako kredit ve chvíli, kdy doporučené společenství poprvé zaplatí roční edici.
- * Za každé doporučené společenství jen jednou.
+ * Odměna za doporučení (od 2027 kredit služeb, ne sleva z faktury – tržba za edice zůstává celá): ve chvíli, kdy doporučené
+ * společenství poprvé zaplatí roční edici, dostane doporučující referral_reward a nové referral_welcome Kč kreditu služeb
+ * (platí credit_valid_months měsíců). Za každé doporučené společenství jen jednou.
  */
 function referral_reward(array $paid, array $payment): void
 {
     $r = pq("SELECT * FROM referrals WHERE referred = ? AND rewarded_at = ''", [$paid['slug']])->fetch();
     $amount = pset_int('referral_reward', 0, 100000);
-    if (!$r || $amount === 0) {
+    $welcome = pset_int('referral_welcome', 0, 100000);
+    if (!$r || ($amount === 0 && $welcome === 0) || !function_exists('credit_add')) {
         return;
     }
     $ref = tenant_row($r['referrer']);
@@ -1842,11 +1849,20 @@ function referral_reward(array $paid, array $payment): void
         return;
     }
     pq('UPDATE referrals SET rewarded_at = ?, amount = ? WHERE id = ?', [date('Y-m-d H:i:s'), $amount, $r['id']]);
-    pq('UPDATE tenants SET credit = credit + ? WHERE slug = ?', [$amount, $ref['slug']]);
-    pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), '', '', 'Odměna za doporučení', $ref['slug'] . ' · +' . $amount . ' Kč za ' . $paid['slug']]);
-    if ($ref['owner_email'] !== '') {
-        platform_mail($ref['owner_email'], 'Odměna za doporučení: ' . money_czk($amount) . ' – ' . $ref['name'], "Dobrý den,\n\nspolečenství " . $paid['name'] . ", které jste nám doporučili, si zaplatilo edici. Děkujeme!\n"
-            . "Na účet webu " . $ref['name'] . " jsme připsali kredit " . money_czk($amount) . ". Odečte se sám od Vaší platby za další období (při roční platbě).\n\nPřehled doporučení: " . tenant_url($ref, '/admin/predplatne') . '#doporuceni');
+    if ($amount) {
+        credit_add($ref['slug'], $amount * 100, 'bonus', 'Odměna za doporučení: ' . $paid['name'], 'provozovatel');
+    }
+    if ($welcome) {
+        credit_add($paid['slug'], $welcome * 100, 'bonus', 'Uvítací kredit – doporučení od ' . $ref['name'], 'provozovatel');
+    }
+    pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), '', '', 'Odměna za doporučení', $ref['slug'] . ' · +' . $amount . ' Kč kreditu, ' . $paid['slug'] . ' · +' . $welcome . ' Kč kreditu']);
+    if ($amount && $ref['owner_email'] !== '') {
+        platform_mail($ref['owner_email'], 'Odměna za doporučení: ' . money_czk($amount) . ' kreditu – ' . $ref['name'], "Dobrý den,\n\nspolečenství " . $paid['name'] . ", které jste nám doporučili, si zaplatilo edici. Děkujeme!\n"
+            . "Webu " . $ref['name'] . " jsme připsali " . money_czk($amount) . " do kreditu služeb – můžete ho použít na AI, kontroly katastru, SMS a další služby. Kredit platí " . credit_setting('credit_valid_months') . " měsíců.\n\nPřehled doporučení: " . tenant_url($ref, '/admin/predplatne') . '#doporuceni');
+    }
+    if ($welcome && $paid['owner_email'] !== '') {
+        platform_mail($paid['owner_email'], 'Uvítací kredit ' . money_czk($welcome) . ' – ' . $paid['name'], "Dobrý den,\n\ndíky doporučení od " . $ref['name'] . " jsme webu " . $paid['name'] . " připsali " . money_czk($welcome)
+            . " do kreditu služeb – na AI, kontroly katastru, SMS a další služby. Kredit platí " . credit_setting('credit_valid_months') . " měsíců.\n\nKredit služeb: " . tenant_url($paid, '/admin/kredit') . "\n");
     }
 }
 

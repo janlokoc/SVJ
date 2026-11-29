@@ -270,8 +270,8 @@ function about_photo_delete(): void
 // přes odkaz dostane slevu na první roční platbu za edici (výchozí Standard 500 Kč, Premium 1 000 Kč bez DPH; welcome_grant()).
 // Po kliknutí web ukáže, kdo doporučuje („Jméno na webu“, např. jen křestní jméno). Sleduje se: kliknutí, založené a zaplacené weby.
 
-const PROMOTER_DISCOUNT = 500;
-const PROMOTER_DISCOUNT_PREMIUM = 500;
+const PROMOTER_DISCOUNT = 300;
+const PROMOTER_DISCOUNT_PREMIUM = 300;
 
 /** Kód z příjmení (bez diakritiky, malými písmeny), při shodě s číslem: „kysucan“, „kysucan2“. */
 function promoter_code_make(string $name): string

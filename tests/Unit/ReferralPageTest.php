@@ -25,7 +25,7 @@ final class ReferralPageTest extends TestCase
         try {
             $html = $this->view('ext/pricing/referral');
             $this->assertStringContainsString('<strong>300 Kč</strong>', $html);
-            $this->assertStringContainsString('slevu <strong>500 Kč na Standard nebo 1 000 Kč na Premium</strong> na první rok', $html);
+            $this->assertStringContainsString('do kreditu služeb – a oni také <strong>500 Kč</strong>', $html);
             $this->assertStringContainsString('Jak to funguje', $html);
             $this->assertStringContainsString('poprvé zaplatí roční edici', $html);
             $this->assertStringContainsString('nevyplácí v penězích', $html);

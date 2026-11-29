@@ -104,7 +104,7 @@ final class CreditTest extends TestCase
         $this->assertSame(25, credit_setting('bankid_price'));
         $this->pset('bankid_price', 'nesmysl');
         $this->assertSame(19, credit_setting('bankid_price'), 'neplatná hodnota = výchozí');
-        $this->assertSame(['topup', 'sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote', 'refund', 'fix', 'expire', 'migrate'], array_keys(CREDIT_KINDS));
+        $this->assertSame(['topup', 'sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote', 'bonus', 'refund', 'fix', 'expire', 'migrate'], array_keys(CREDIT_KINDS));
         $this->assertSame('1 234,50 Kč', str_replace("\u{a0}", ' ', credit_money(123450)));
         $this->assertSame('99 Kč', str_replace("\u{a0}", ' ', credit_money(9900)));
         $this->assertSame('−1,50 Kč', str_replace("\u{a0}", ' ', credit_money(-150)));

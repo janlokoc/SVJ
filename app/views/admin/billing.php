@@ -93,17 +93,17 @@
     </ul>
   </div>
 
-  <?php $rwd = pset_int('referral_reward', 0, 100000); if ($rwd && empty($t['demo'])): $rwdWelcome = welcome_text(pset_int('referral_welcome', 0, 100000), pset_int('referral_welcome_premium', 0, 100000)); ?>
+  <?php $rwd = pset_int('referral_reward', 0, 100000); if ($rwd && empty($t['demo'])): $rwdWelcome = pset_int('referral_welcome', 0, 100000); ?>
   <div class="card" id="doporuceni">
     <h2>Doporučení a kredity</h2>
-    <p>Pošlete svůj odkaz jinému společenství. Když si potom zaplatí edici, <strong>získáte kredit <?= money_czk($rwd) ?></strong><?= $rwdWelcome !== '' ? ' a oni slevu ' . e($rwdWelcome) . ' na první rok' : '' ?>. Kredity se sčítají a samy se odečtou od Vaší platby za další období.</p>
+    <p>Pošlete svůj odkaz jinému společenství. Když si potom zaplatí edici, <strong>dostanete <?= money_czk($rwd) ?> do kreditu služeb</strong><?= $rwdWelcome ? ' a oni také ' . money_czk($rwdWelcome) : '' ?> – na AI, kontroly katastru, SMS a další služby (<a href="<?= url('/admin/kredit') ?>">Kredit služeb</a>). Odměny se sčítají, počet doporučení není omezený.</p>
     <ul class="ref-stats">
       <li><strong><?= $ref['clicks'] ?></strong><span>otevření odkazu</span></li>
       <li><strong><?= $ref['registered'] ?></strong><span>registrací</span></li>
       <li><strong><?= $ref['converted'] ?></strong><span>platících</span></li>
-      <li class="is-credit"><strong><?= money_czk($ref['credit']) ?></strong><span>kredit k uplatnění</span></li>
+      <li class="is-credit"><strong><?= money_czk($ref['earned']) ?></strong><span>získáno celkem</span></li>
     </ul>
-    <?php if ($ref['credit'] > 0): ?><p class="flash flash-ok">Kredit <?= money_czk($ref['credit']) ?> se odečte od příští roční platby za edici<?= $state['mode'] === 'paid' ? ' – tedy při prodloužení po ' . cz_date($state['until']) : '' ?>.</p><?php endif ?>
+    <?php if ($ref['credit'] > 0): ?><p class="flash flash-ok">Dřívější odměna <?= money_czk($ref['credit']) ?> se odečte od příští roční platby za edici<?= $state['mode'] === 'paid' ? ' – tedy při prodloužení po ' . cz_date($state['until']) : '' ?>.</p><?php endif ?>
     <label>Váš odkaz pro doporučení <input type="text" value="<?= e($refLink) ?>" readonly data-select-all></label>
     <p class="actions"><button class="btn btn-small" type="button" data-copy="<?= e($refLink) ?>">Zkopírovat odkaz</button>
       <a class="btn btn-small btn-ghost" href="mailto:?subject=<?= rawurlencode('Web pro naše společenství – doporučení') ?>&amp;body=<?= rawurlencode("Dobrý den,\n\npro web našeho společenství používáme tuto službu a jsme s ní spokojení. Základní web je zdarma:\n" . $refLink . "\n\nS pozdravem") ?>">Poslat e-mailem</a></p>

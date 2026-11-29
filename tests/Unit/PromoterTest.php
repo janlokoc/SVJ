@@ -50,8 +50,8 @@ final class PromoterTest extends TestCase
         $this->assertSame([], promoter_save(['name' => 'Jan Novotný']));
         $p = pq("SELECT * FROM promoters WHERE name = 'Jan Novotný'")->fetch();
         $this->assertSame('novotny', $p['code']);
-        $this->assertSame(500, (int) $p['discount'], 'výchozí sleva 500 Kč (Standard)');
-        $this->assertSame(500, (int) $p['discount_premium'], 'výchozí sleva 500 Kč i v Premium (od 2027 jednotně)');
+        $this->assertSame(300, (int) $p['discount'], 'výchozí sleva 300 Kč (od 2027)');
+        $this->assertSame(300, (int) $p['discount_premium'], 'výchozí sleva 300 Kč i v Premium');
         $this->assertSame([], promoter_save(['name' => 'Eva Novotná']));
         $this->assertSame('novotna', pq("SELECT code FROM promoters WHERE name = 'Eva Novotná'")->fetchColumn());
         $this->assertSame([], promoter_save(['name' => 'Petr Novotný']));

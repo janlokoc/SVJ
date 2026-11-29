@@ -13,8 +13,8 @@ final class PricesTest extends TestCase
     {
         $this->assertSame('990', PLATFORM_DEFAULTS['price_standard']);
         $this->assertSame('1990', PLATFORM_DEFAULTS['price_premium']);
-        $this->assertSame(['300', '300', '150'], [PLATFORM_DEFAULTS['referral_welcome'], PLATFORM_DEFAULTS['referral_welcome_premium'], PLATFORM_DEFAULTS['referral_reward']]);
-        $this->assertSame([500, 500], [PROMOTER_DISCOUNT, PROMOTER_DISCOUNT_PREMIUM]);
+        $this->assertSame(['300', '300', '300'], [PLATFORM_DEFAULTS['referral_welcome'], PLATFORM_DEFAULTS['referral_welcome_premium'], PLATFORM_DEFAULTS['referral_reward']]);
+        $this->assertSame([300, 300], [PROMOTER_DISCOUNT, PROMOTER_DISCOUNT_PREMIUM]);
         $this->assertSame(['0', '15', '100'], [PLATFORM_DEFAULTS['lim_free_ai'], PLATFORM_DEFAULTS['lim_standard_ai'], PLATFORM_DEFAULTS['lim_premium_ai']]);
     }
 

@@ -23,7 +23,7 @@ declare(strict_types=1);
  */
 
 const CREDIT_KINDS = ['topup' => 'Dobití', 'sms' => 'SMS zprávy', 'exekuce' => 'Lustrace exekucí', 'bankid' => 'Hlasování s ověřením přes Bank iD', 'online' => 'Shromáždění online',
-    'ai' => 'AI', 'katastr' => 'Kontrola katastru', 'vote' => 'Jednorázové hlasování',
+    'ai' => 'AI', 'katastr' => 'Kontrola katastru', 'vote' => 'Jednorázové hlasování', 'bonus' => 'Odměna za doporučení',
     'refund' => 'Vrácení zůstatku', 'fix' => 'Oprava', 'expire' => 'Propadnutí po době platnosti', 'migrate' => 'Převod dosavadního SMS kreditu'];
 /** Služby, které čerpají kredit (souhrn spotřeby). */
 const CREDIT_SERVICES = ['sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote'];
@@ -150,7 +150,7 @@ function credit_tx(callable $fn): mixed
  */
 function credit_add(string $tenant, int $amountH, string $kind, string $note = '', string $by = ''): ?int
 {
-    if ($amountH <= 0 || !in_array($kind, ['topup', 'migrate', 'fix'], true) || !tenant_row($tenant)) {
+    if ($amountH <= 0 || !in_array($kind, ['topup', 'migrate', 'fix', 'bonus'], true) || !tenant_row($tenant)) {
         return null;
     }
     $months = max(1, credit_setting('credit_valid_months'));
