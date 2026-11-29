@@ -99,7 +99,7 @@ function ap_collect(?string $today = null): array
 {
     $today ??= date('Y-m-d');
     $items = [];
-    $sources = ['ap_src_revize', 'ap_src_findings', 'ap_src_tickets', 'ap_src_invoices', 'ap_src_contracts', 'ap_src_cleaning', 'ap_src_water', 'ap_src_debts',
+    $sources = ['ap_src_revize', 'ap_src_findings', 'ap_src_tickets', 'ap_src_invoices', 'ap_src_contracts', 'ap_src_cleaning', 'ap_src_requests', 'ap_src_water', 'ap_src_debts',
         'ap_src_settlement', 'ap_src_meeting', 'ap_src_tasks', 'ap_src_committee'];
     foreach ($sources as $src) {
         try {
@@ -283,8 +283,18 @@ function ap_src_cleaning(string $today): array
         return [];
     }
     $n = cin_missing_count($today);
-    return $n ? [ap_item('cin:missing', 'Úklid', 'Chybí potvrzení práce dodavatele: ' . $n . '×', 'Za posledních 30 dní nepřišlo potvrzení QR kódem. Ověřte u firmy, zda se práce udělala.',
+    return $n ? [ap_item('cin:missing', 'Dodavatelé', 'Chybí potvrzení práce dodavatele: ' . $n . '×', 'Za posledních 30 dní nepřišlo potvrzení QR kódem. Ověřte u firmy, zda se práce udělala.',
         '', '/admin/cinnosti', (string) $n, $today, [], 'week')] : [];
+}
+/** Žádosti obyvatel čekající na vyřízení (app/ext/zadosti_lib.php): termín týden od nejstarší. */
+function ap_src_requests(string $today): array
+{
+    if (!function_exists('zadost_pending') || !zadost_enabled() || !($n = zadost_pending())) {
+        return [];
+    }
+    $oldest = (string) val("SELECT MIN(created_at) FROM zadosti WHERE status = 'new'");
+    return [ap_item('zad:pending', 'Žádosti', 'Žádosti obyvatel čekají na vyřízení: ' . $n . '×', 'Po schválení se změna sama zapíše do evidence; obyvatel dostane e-mail.',
+        ap_add_days(substr($oldest, 0, 10), 7), '/admin/zadosti', (string) val("SELECT MAX(id) FROM zadosti WHERE status = 'new'"), $today)];
 }
 function ap_src_water(string $today): array
 {

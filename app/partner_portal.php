@@ -406,6 +406,40 @@ if ($PATH === '/hlaseni') {
     render('partner/tickets', ['title' => 'Hlášení', 'rows' => $rows, 'houses' => $houses, 'filter' => $filter, 'house' => $house, 'counts' => $counts]);
     exit;
 }
+// Žádosti obyvatel ze všech domů firmy (jen čtení – schvalují se ve webu domu, app/ext/zadosti_lib.php).
+if ($PATH === '/zadosti') {
+    $houses = partner_tenants((int) $partner['id']);
+    $filter = ($_GET['f'] ?? '') === 'vse' ? 'vse' : 'cekaji';
+    $house = (string) ($_GET['dum'] ?? '');
+    $rows = [];
+    $counts = ['cekaji' => 0, 'vse' => 0];
+    foreach ($houses as $h) {
+        if ($house !== '' && $house !== $h['slug']) {
+            continue;
+        }
+        try {
+            $pdo = tenant_pdo($h['slug']);
+            zadost_ready($pdo);
+            $names = [];
+            foreach ($pdo->query('SELECT * FROM units')->fetchAll() as $un) {
+                $names[(int) $un['id']] = unit_name($un);
+            }
+            foreach ($pdo->query('SELECT z.id, z.type, z.data, z.unit_id, z.status, z.created_at, z.decided_at, u.name AS user_name FROM zadosti z LEFT JOIN users u ON u.id = z.user_id ORDER BY z.id DESC LIMIT 300')->fetchAll() as $r) {
+                $r += ['slug' => $h['slug'], 'house' => $h['name'], 'unit' => $names[(int) $r['unit_id']] ?? ''];
+                $counts['vse']++;
+                $counts['cekaji'] += $r['status'] === 'new' ? 1 : 0;
+                if ($filter === 'vse' || $r['status'] === 'new') {
+                    $rows[] = $r;
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('SVJ partner, žádosti domu ' . $h['slug'] . ': ' . $e->getMessage());
+        }
+    }
+    usort($rows, fn($a, $b) => [$a['status'] !== 'new', $a['status'] === 'new' ? $a['created_at'] : '', $b['created_at']] <=> [$b['status'] !== 'new', $b['status'] === 'new' ? $b['created_at'] : '', $a['created_at']]);
+    render('partner/requests', ['title' => 'Žádosti', 'rows' => $rows, 'houses' => $houses, 'filter' => $filter, 'house' => $house, 'counts' => $counts]);
+    exit;
+}
 // Faktury společenstvím: SVJ platí za web partnerovi (jeho cenou), partner platí platformě společnou fakturou.
 if (preg_match('~^/fakturace/svj/(\d+)$~', $PATH, $m)) {
     $inv = pq('SELECT * FROM partner_svj_invoices WHERE id = ? AND partner_id = ?', [(int) $m[1], $partner['id']])->fetch() ?: not_found();

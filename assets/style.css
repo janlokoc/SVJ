@@ -2648,3 +2648,20 @@ html[data-ui="glass"] body {
 .vote-protocol .vp-steps ul { margin: .4rem 0 0; padding-left: 1.2rem; font-size: .9rem; }
 @media print { .vote-protocol .vp-motion { break-inside: avoid-page; box-shadow: none; } .vote-protocol details { display: block; } .vote-protocol details > summary { display: none; } }
 .vote-protocol td[data-label="Čas"], .vote-protocol td[data-label="IP"] { white-space: nowrap; }
+
+/* Žádosti a formuláře */
+.zad-group { margin: 0 0 1.5rem; }
+.zad-group h2 { font-size: 1.1rem; margin-bottom: .6rem; }
+.zad-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.zad-tile { display: flex; gap: .75rem; align-items: flex-start; height: 100%; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: inherit; text-decoration: none; }
+.zad-tile:hover, .zad-tile:focus-visible { border-color: var(--accent); }
+.zad-tile .icon { flex: none; color: var(--accent); margin-top: .15rem; }
+.zad-tile span { display: flex; flex-direction: column; gap: .2rem; }
+.zad-tile small { color: var(--muted); font-size: .85rem; line-height: 1.35; }
+.status-zad-new { background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 82%, var(--ink)); }
+.status-zad-approved { background: var(--ok-soft); color: var(--ok); }
+.status-zad-returned { background: var(--warn-soft); color: var(--warn); }
+.zad-values { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: .45rem 1rem; margin: 0; }
+.zad-values dt { color: var(--muted); }
+.zad-values dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .zad-values { grid-template-columns: 1fr; } .zad-values dd { margin-bottom: .4rem; } }

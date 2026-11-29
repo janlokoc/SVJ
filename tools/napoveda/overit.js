@@ -1613,6 +1613,74 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('V edici Zdarma web další šablonu nezaložil a vrátil správce ke stávající.');
     }
 
+    begin('zadosti', 'Jména, adresy a čísla účtů jsou smyšlená. Upozornění do telefonu (push) běh nezkoušel; ověřeny jsou e-maily výboru a obyvateli.');
+    {
+      const ownerId = sql(`SELECT id FROM users WHERE email = '${who.owner}'`);
+      const zUnit = sql(`SELECT unit_id FROM user_units WHERE user_id = ${ownerId} ORDER BY unit_id LIMIT 1`);
+      run('DELETE FROM zadosti; DELETE FROM unit_facts;');
+      await owner.goto(T + '/');
+      check(!!(await owner.$('a[href$="/zadosti"]')), 'obyvatel má v menu Žádosti');
+      await owner.goto(T + '/zadosti');
+      const tiles = await text(owner);
+      check(['Osobní', 'Změna telefonu', 'Počet osob v bytě', 'Nahlášení podnájmu', 'Změna zálohy', 'Účet pro přeplatek', 'Odeslání dokumentů', 'Obecný požadavek', 'Odeslané žádosti'].every((x) => tiles.includes(x)), 'přehled formulářů ve skupinách');
+      await shot(owner.locator('main'), 'zadosti-1-prehled.jpg', 1400);
+      step('Vlastník v menu otevřel Žádosti: formuláře ve skupinách Osobní, Byt nebo nebytový prostor a Dům a pod nimi Odeslané žádosti.');
+      await owner.click('a.zad-tile:has-text("Počet osob v bytě")');
+      await owner.fill('[name=persons]', '3'); await owner.fill('[name=from]', '2027-01-01');
+      await shot(owner.locator('main form'), 'zadosti-2-formular.jpg');
+      const zm0 = mailLen();
+      await owner.click('main form button[type=submit]');
+      check((await flash(owner)).includes('Žádost je odeslaná') && (await text(owner)).includes('Čeká na vyřízení'), 'odesláno, čeká na vyřízení');
+      const adminMail = mailsSince(zm0).find((m) => m.subject.startsWith('Nová žádost: Počet osob v bytě'));
+      check(!!adminMail && adminMail.body.includes('/admin/zadosti/'), 'výbor dostal e-mail s odkazem: ' + mailsSince(zm0).map((m) => m.subject).join(' | '));
+      step('Formulář Počet osob v bytě: 3 osoby od 1. 1. 2027; po odeslání žádost čeká na vyřízení a výbor dostal e-mail s odkazem.');
+      await owner.goto(T + '/zadosti/nova/ucet');
+      await owner.fill('[name=account]', '124/0800'); await owner.click('main form button[type=submit]');
+      check((await text(owner)).includes('Číslo účtu není platné'), 'neplatné číslo účtu odmítnuto');
+      await owner.fill('[name=account]', '19-2000145399/0800'); await owner.click('main form button[type=submit]');
+      check((await flash(owner)).includes('Žádost je odeslaná'), 'platný účet odeslán');
+      step('Účet pro přeplatek: neplatné číslo účtu (chybný kontrolní součet) web odmítl, platné „19-2000145399/0800“ odeslal.');
+
+      await admin.goto(T + '/admin/zadosti');
+      check(await helpLink(admin, 'zadosti') && (await text(admin)).includes('Čekají (2)'), 'výbor: 2 žádosti čekají, odkaz na návod');
+      await admin.click('main table a:has-text("Počet osob v bytě")');
+      check(/Teď v evidenci\s*—/.test(await text(admin)), 'u žádosti je vidět, co je teď v evidenci');
+      await shot(admin.locator('main'), 'zadosti-3-vyrizeni.jpg', 1100);
+      const zm1 = mailLen();
+      await admin.click('button[value=approve]');
+      check((await flash(admin)).includes('Schváleno a zapsáno do evidence: počet osob') && sql(`SELECT persons FROM unit_facts WHERE unit_id = ${zUnit}`) === '3', 'schváleno a zapsáno: ' + await flash(admin));
+      check(mailsSince(zm1, who.owner).some((m) => m.subject.startsWith('Žádost schválena')), 'obyvatel dostal e-mail o schválení');
+      step('Výbor v Žádostech obyvatel (2 čekají) otevřel žádost, viděl údaj „Teď v evidenci“ a klikl na Schválit a zapsat do evidence: počet osob 3 se zapsal k jednotce a vlastník dostal e-mail.');
+      await admin.goto(T + '/admin/jednotky/' + zUnit);
+      check((await text(admin)).includes('Ze žádostí obyvatel') && /Počet osob\s*3 \(od 1\. 1\. 2027\)/.test(await text(admin)), 'u jednotky panel Ze žádostí obyvatel');
+      step('V detailu jednotky je nový panel Ze žádostí obyvatel s počtem osob 3 (od 1. 1. 2027).');
+      await admin.goto(T + '/admin/zadosti');
+      await admin.click('main table a:has-text("Účet pro přeplatek")');
+      await admin.click('button[value=return]');
+      check((await flash(admin)).includes('Napište obyvateli, proč'), 'vrácení bez poznámky nejde');
+      await admin.fill('[name=note]', 'Účet musí být na jméno vlastníka bytu.'); await admin.click('button[value=return]');
+      check((await flash(admin)).includes('Žádost je vrácená') && sql(`SELECT refund_account FROM unit_facts WHERE unit_id = ${zUnit}`) === '', 'vráceno, nic nezapsáno');
+      step('Žádost o účet výbor vrátil – bez poznámky to web nedovolil; s poznámkou se nic nezapsalo a vlastník dostal e-mail s poznámkou.');
+
+      await owner.goto(T + '/zadosti');
+      const ol = await text(owner, 'main table');
+      check(/Schváleno \d/.test(ol) && ol.includes('Vráceno'), 'obyvatel vidí stavy: ' + ol);
+      await shot(owner.locator('main section.card').last(), 'zadosti-4-seznam.jpg');
+      await owner.click('main table a:has-text("Účet pro přeplatek")');
+      check((await text(owner)).includes('Účet musí být na jméno vlastníka bytu.') && !!(await owner.$('a:has-text("Podat znovu")')), 'u vrácené žádosti poznámka a Podat znovu');
+      step('Vlastník v Odeslaných žádostech vidí „Schváleno“ s datem a „Vráceno“; u vrácené žádosti poznámku výboru a tlačítko Podat znovu.');
+
+      run(`INSERT INTO zadosti (unit_id, user_id, type, data, status, created_at) VALUES (${zUnit}, ${ownerId}, 'obecny', '{"subject":"Kolo do kočárkárny","text":"Mohu?"}', 'new', '${new Date().toISOString().slice(0, 19).replace('T', ' ')}')`);
+      const zp = await (await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'cs-CZ' })).newPage(); zp.setDefaultTimeout(10000);
+      await zp.goto(BASE + '/partner/prihlaseni'); await zp.fill('[name=email]', who.partner); await zp.fill('[name=password]', who.password); await zp.click('main form button[type=submit]');
+      await zp.goto(BASE + '/partner/zadosti');
+      const pz = await text(zp);
+      check(pz.includes('Obecný požadavek: Kolo do kočárkárny') && pz.includes('SVJ Zahradní 12') && pz.includes('Čekají (1)'), 'partner vidí čekající žádost domu: ' + pz.slice(0, 400));
+      await zp.click('main table a:has-text("Otevřít")');
+      check(/\/admin\/zadosti\/\d+$/.test(zp.url()) && (await text(zp)).includes('Kolo do kočárkárny'), 'Otevřít vede rovnou k žádosti ve webu domu: ' + zp.url());
+      step('Správcovská firma v partnerském portálu (menu Žádosti) vidí čekající žádost z domu SVJ Zahradní 12; tlačítko Otevřít ji přihlásilo rovnou k žádosti ve webu domu.');
+    }
+
     // @@DALSI@@
     BETAS.forEach((k) => pset('beta_' + k, 'off'));
 

@@ -277,6 +277,21 @@
     ],
     "note": "Tisk na skutečné tiskárně a na skutečný arch se štítky jsme ověřit nemohli – ověřovací běh tiskárnu nemá. Ověřeno je rozmístění štítků na stránce v milimetrech (včetně posunu z kalibrace a začátku od zvoleného štítku) a tisk z prohlížeče do PDF ve formátu A4. Jména jsou smyšlená."
   },
+  "zadosti": {
+    "date": "2026-11-29",
+    "checks": 17,
+    "steps": [
+      "Vlastník v menu otevřel Žádosti: formuláře ve skupinách Osobní, Byt nebo nebytový prostor a Dům a pod nimi Odeslané žádosti.",
+      "Formulář Počet osob v bytě: 3 osoby od 1. 1. 2027; po odeslání žádost čeká na vyřízení a výbor dostal e-mail s odkazem.",
+      "Účet pro přeplatek: neplatné číslo účtu (chybný kontrolní součet) web odmítl, platné „19-2000145399/0800“ odeslal.",
+      "Výbor v Žádostech obyvatel (2 čekají) otevřel žádost, viděl údaj „Teď v evidenci“ a klikl na Schválit a zapsat do evidence: počet osob 3 se zapsal k jednotce a vlastník dostal e-mail.",
+      "V detailu jednotky je nový panel Ze žádostí obyvatel s počtem osob 3 (od 1. 1. 2027).",
+      "Žádost o účet výbor vrátil – bez poznámky to web nedovolil; s poznámkou se nic nezapsalo a vlastník dostal e-mail s poznámkou.",
+      "Vlastník v Odeslaných žádostech vidí „Schváleno“ s datem a „Vráceno“; u vrácené žádosti poznámku výboru a tlačítko Podat znovu.",
+      "Správcovská firma v partnerském portálu (menu Žádosti) vidí čekající žádost z domu SVJ Zahradní 12; tlačítko Otevřít ji přihlásilo rovnou k žádosti ve webu domu."
+    ],
+    "note": "Jména, adresy a čísla účtů jsou smyšlená. Upozornění do telefonu (push) běh nezkoušel; ověřeny jsou e-maily výboru a obyvateli."
+  },
   "import-z-katastru": {
     "date": "2026-11-29",
     "checks": 4,

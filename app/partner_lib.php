@@ -459,9 +459,13 @@ function partner_next(): string
     if (ctype_digit((string) ($_GET['zavada'] ?? ''))) {
         return '/admin/zavady?f=vse#z' . (int) $_GET['zavada'];
     }
+    if (ctype_digit((string) ($_GET['zadost'] ?? ''))) {
+        return '/admin/zadosti/' . (int) $_GET['zadost'];
+    }
     return match ((string) ($_GET['k'] ?? '')) {
         'prehled' => '/admin/prehled-spravy',
         'zavady' => '/admin/zavady',
+        'zadosti' => '/admin/zadosti',
         'revize' => '/admin/revize',
         default => '',
     };
@@ -469,7 +473,7 @@ function partner_next(): string
 /** Je adresa po vstupu povolená (jen vybrané stránky administrace)? */
 function partner_next_ok(string $next): bool
 {
-    return (bool) preg_match('~^/admin(/zavady(\?f=vse)?(#z\d+)?|/prehled-spravy|/revize)?$~D', $next);
+    return (bool) preg_match('~^/admin(/zavady(\?f=vse)?(#z\d+)?|/zadosti(/\d+)?|/prehled-spravy|/revize)?$~D', $next);
 }
 
 // ---------- Ukázka partnerského portálu ----------

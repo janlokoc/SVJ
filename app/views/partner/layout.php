@@ -30,6 +30,7 @@
         <li><a href="<?= url('/prehled') ?>"<?= $path === '/prehled' ? ' aria-current="page"' : '' ?>>Přehled</a></li>
         <li><a href="<?= url('/kalendar') ?>"<?= $path === '/kalendar' ? ' aria-current="page"' : '' ?>>Kalendář</a></li>
         <li><a href="<?= url('/hlaseni') ?>"<?= $path === '/hlaseni' ? ' aria-current="page"' : '' ?>>Hlášení</a></li>
+        <li><a href="<?= url('/zadosti') ?>"<?= $path === '/zadosti' ? ' aria-current="page"' : '' ?>>Žádosti</a></li>
         <li><a href="<?= url('/fakturace') ?>"<?= str_starts_with($path, '/fakturace') ? ' aria-current="page"' : '' ?>>Fakturace</a></li>
         <li><a href="<?= url('/hromadne') ?>"<?= in_array($path, ['/hromadne', '/sablony'], true) ? ' aria-current="page"' : '' ?>>Hromadně</a></li>
         <li><a href="<?= url('/firma') ?>"<?= $path === '/firma' ? ' aria-current="page"' : '' ?>>Firma</a></li>
