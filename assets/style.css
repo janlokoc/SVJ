@@ -2410,3 +2410,6 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .aidoc-link .hint { margin: 0; }
 .aidoc-summary, .aidoc-core, .aidoc-start { margin-bottom: 1rem; }
 .aidoc-kind a[aria-current] { font-weight: 700; }
+/* Nastavení → Umělá inteligence */
+.ai-subs { margin: .2rem 0 .4rem 1.6rem; display: grid; gap: .1rem; }
+.ai-usage { margin: .6rem 0 0; font-size: .92rem; color: var(--muted); }

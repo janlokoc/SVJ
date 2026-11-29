@@ -300,7 +300,11 @@ document.querySelectorAll('.ai-box').forEach((box) => {
         before = read(); write(d.text); undo.hidden = false;
         status.textContent = d.truncated ? 'Hotovo, ale text byl příliš dlouhý a je uříznutý. Zkontrolujte konec.' : 'Hotovo. Text si přečtěte a upravte, než ho uložíte.';
         if (d.note) { status.className = 'ai-status is-warn'; status.textContent = 'Upozornění: ' + d.note + ' ' + status.textContent; }   // AI blok G
-      } else { status.className = 'ai-status is-bad'; status.textContent = d.error || 'Nepodařilo se.'; }
+      } else {
+        status.className = 'ai-status is-bad'; status.textContent = d.error || 'Nepodařilo se.';
+        // Vyčerpaný limit: rovnou odkaz na dokoupení kreditů (zálohová faktura v Předplatném).
+        if (d.buy) { const a = document.createElement('a'); a.href = d.buy; a.textContent = ' Dokoupit AI kredity'; status.appendChild(a); }
+      }
     } catch (e) { status.className = 'ai-status is-bad'; status.textContent = 'Nepodařilo se spojit se serverem.'; }
     buttons.forEach((b) => { b.disabled = false; });
   }));

@@ -22,5 +22,5 @@ $examples = array_slice(assistant_examples(), 0, 4); ?>
       <?php if ($history): ?><button class="btn btn-ghost" type="submit" name="do" value="nova" formnovalidate>Nový rozhovor</button><?php endif ?></div>
     <?php if (!$history): ?><p class="hint">Například: <?php foreach ($examples as $i => $ex): ?><button class="link-btn chat-example" type="button" data-fill="#asistent-q"><?= e($ex) ?></button><?= $i < count($examples) - 1 ? ' · ' : '' ?><?php endforeach ?></p><?php endif ?>
   </form>
-  <p class="hint">Odpovědi připravuje umělá inteligence (Claude od společnosti Anthropic) z podkladů tohoto webu a může se splést – u důležitých věcí si zdroj otevřete nebo se zeptejte výboru. Otázka a vybrané úryvky podkladů se ke zpracování odesílají této službě; nepište do otázky osobní údaje. Rozhovor se na webu neukládá.</p>
+  <p class="hint">Odpovědi připravuje umělá inteligence (Claude od společnosti Anthropic) z podkladů tohoto webu a může se splést – u důležitých věcí si zdroj otevřete nebo se zeptejte výboru. Ke zpracování se odesílá otázka, vybrané úryvky podkladů a – ptáte-li se na sebe – údaje Vaší jednotky (např. spotřeba nebo stav hlášení), nikdy údaje sousedů. Jiné osobní údaje do otázky nepište. Rozhovor se na webu neukládá.</p>
 </div>

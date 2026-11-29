@@ -908,7 +908,7 @@ return [
     'Např. Kdy se platí zálohy do fondu oprav?' => 'Napr. Kedy sa platia zálohy do fondu opráv?',
     'Zeptat se' => 'Opýtať sa',
     'Například:' => 'Napríklad:',
-    'Odpovědi připravuje umělá inteligence (Claude od společnosti Anthropic) z podkladů tohoto webu a může se splést – u důležitých věcí si zdroj otevřete nebo se zeptejte výboru. Otázka a vybrané úryvky podkladů se ke zpracování odesílají této službě; nepište do otázky osobní údaje. Rozhovor se na webu neukládá.' => 'Odpovede pripravuje umelá inteligencia (Claude od spoločnosti Anthropic) z podkladov tohto webu a môže sa pomýliť – pri dôležitých veciach si zdroj otvorte alebo sa opýtajte výboru. Otázka a vybrané úryvky podkladov sa na spracovanie odosielajú tejto službe; nepíšte do otázky osobné údaje. Rozhovor sa na webe neukladá.',
+    'Odpovědi připravuje umělá inteligence (Claude od společnosti Anthropic) z podkladů tohoto webu a může se splést – u důležitých věcí si zdroj otevřete nebo se zeptejte výboru. Ke zpracování se odesílá otázka, vybrané úryvky podkladů a – ptáte-li se na sebe – údaje Vaší jednotky (např. spotřeba nebo stav hlášení), nikdy údaje sousedů. Jiné osobní údaje do otázky nepište. Rozhovor se na webu neukládá.' => 'Odpovede pripravuje umelá inteligencia (Claude od spoločnosti Anthropic) z podkladov tohto webu a môže sa pomýliť – pri dôležitých veciach si otvorte zdroj alebo sa opýtajte výboru. Na spracovanie sa odosiela otázka, vybrané úryvky podkladov a – ak sa pýtate na seba – údaje Vašej jednotky (napr. spotreba alebo stav hlásenia), nikdy údaje susedov. Iné osobné údaje do otázky nepíšte. Rozhovor sa na webe neukladá.',
     'od #. #. #' => 'od #. #. #',
     'Pozvánka' => 'Pozvánka',
     'Stav opravy' => 'Stav opravy',

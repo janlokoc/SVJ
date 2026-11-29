@@ -176,6 +176,12 @@ function ai_quota_error(): ?string
     return 'Měsíční limit AI (' . $limit . ' použití) je vyčerpán. Obnoví se prvního dne příštího měsíce'
         . (platform_enabled() ? ', nebo si v části Předplatné dokupte AI kredity.' : '.');
 }
+/** Odkaz na dokoupení AI kreditů pro správce (jen na platformě, kde se kredity prodávají). */
+function ai_buy_link(): array
+{
+    return function_exists('platform_enabled') && platform_enabled() && function_exists('pset_int') && pset_int('price_ai_pack', 0, 1000000) && function_exists('is_admin') && is_admin()
+        ? ['buy' => url('/admin/predplatne#ai-kredity')] : [];
+}
 /** Započte jedno použití AI: v rámci měsíčního limitu, po jeho vyčerpání z kreditů. */
 function ai_count_use(): void
 {
@@ -209,7 +215,7 @@ function ai_run(string $task, string $input, string $context = ''): array
         return ['error' => 'Text je na pomocníka příliš dlouhý (nejvýše ' . ($task === 'minutes' ? '120 000' : '20 000') . ' znaků). Zkraťte ho, nebo ho zpracujte po částech.'];
     }
     if ($quota = ai_quota_error()) {
-        return ['error' => $quota];
+        return ['error' => $quota] + ai_buy_link();
     }
     // Uhlazení a zkrácení pracují jen s textem v poli – údaje z formuláře (datum, místo…) by do něj model jinak doplnil.
     if (in_array($task, ['polish', 'shorten'], true)) {

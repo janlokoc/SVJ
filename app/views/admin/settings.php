@@ -105,8 +105,6 @@
     <fieldset id="pozvanky">
       <legend>Pozvánky členů domácnosti</legend>
       <label class="check"><input type="checkbox" name="invite_enabled"<?= setting_on('invite_enabled') ? ' checked' : '' ?>> Vlastníci mohou sami pozvat manžela, manželku nebo spoluvlastníka</label>
-      <?php if (ai_configured()): ?><label class="check"><input type="checkbox" name="ai_enabled"<?= setting_on('ai_enabled', true) ? ' checked' : '' ?>> <span>AI pomocník pro výbor <small>Pomáhá psát oznámení, e-maily a odpovědi na závady. Je v ceně. Text, který mu správce zadá, se odesílá ke zpracování společnosti Anthropic; po vypnutí se tlačítka pomocníka nezobrazují.</small></span></label>
-      <label class="check"><input type="checkbox" name="ai_residents"<?= setting_on('ai_residents', true) ? ' checked' : '' ?>> <span>AI pomocník i pro obyvatele <small>U hlášení závad, diskuse a zpráv výboru mohou obyvatelé nechat svůj text uhladit nebo zkrátit (nejvýše <?= AI_RESIDENT_DAILY ?>× denně na osobu, počítá se do měsíčního limitu webu).</small></span></label><?php endif ?>
       <label class="check"><input type="checkbox" name="invite_by_tenants"<?= setting_on('invite_by_tenants', false) ? ' checked' : '' ?>> <span>Zvát mohou i nájemníci <small>Člověk pozvaný nájemníkem je vždy veden jako nájemník.</small></span></label>
       <div class="form-row">
         <label>Pozvaný vlastníkem je veden jako
@@ -124,6 +122,21 @@
       <p class="hint">Obvykle 50 % (přítomna většina všech hlasů). Řiďte se stanovami.</p>
       <?= $saveBtn('shromazdeni') ?>
     </fieldset>
+    <?php if (ai_configured()): $aiLim = ai_settings()['limit']; $aiUsedN = ai_used(); $aiCred = ai_credits(); ?>
+    <fieldset id="ai">
+      <legend>Umělá inteligence</legend>
+      <p class="hint">AI pomáhá výboru psát texty, odpovídá obyvatelům podle dokumentů domu, překládá aktuality a čte nahrané dokumenty. Text potřebný pro danou funkci se odesílá ke zpracování společnosti Anthropic; nepoužívá se k trénování AI. <a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></p>
+      <label class="check"><input type="checkbox" name="ai_enabled"<?= setting_on('ai_enabled', true) ? ' checked' : '' ?>> <span><strong>Používat AI na tomto webu</strong> <small>Po vypnutí se žádná AI funkce nezobrazí ani nespustí a nic se nikam neodesílá.</small></span></label>
+      <div class="ai-subs">
+        <label class="check"><input type="checkbox" name="ai_residents"<?= setting_on('ai_residents', true) ? ' checked' : '' ?>> <span>Pomocník i pro obyvatele <small>U hlášení závad, diskuse a zpráv výboru si obyvatel nechá text uhladit nebo zkrátit (nejvýše <?= AI_RESIDENT_DAILY ?>× denně).</small></span></label>
+        <label class="check"><input type="checkbox" name="ai_house_context"<?= setting_on('ai_house_context', true) ? ' checked' : '' ?>> <span>Pomocník zná údaje o domě <small>Název, adresu, funkce ve výboru a pravidla hlasování ze stanov – texty pak sedí na Váš dům. <a href="<?= url('/admin/ai-pravidla') ?>">Pravidla pro AI</a></small></span></label>
+        <label class="check"><input type="checkbox" name="ai_assistant_data"<?= setting_on('ai_assistant_data', true) ? ' checked' : '' ?>> <span>Asistent odpovídá i z údajů tazatele <small>Na otázku „kolik jsem spotřeboval“ nebo „jak je na tom moje hlášení“ použije jen údaje jeho jednotky – nikdy údaje sousedů.</small></span></label>
+        <?php if (plan_has('jazyky')): ?><label class="check"><input type="checkbox" name="ai_translate"<?= setting_on('ai_translate', true) ? ' checked' : '' ?>> <span>Překládat aktuality a termíny do jazykových verzí <small>Jednou při uložení; překlad jde opravit. <a href="<?= url('/admin/preklady') ?>">Překlady</a></small></span></label><?php endif ?>
+        <label class="check"><input type="checkbox" name="ai_docread"<?= setting_on('ai_docread', true) ? ' checked' : '' ?>> <span>Číst nahrané dokumenty <small>Na klepnutí navrhne název, kategorii, termín revize nebo údaje faktury; nic nepřepíše samo.</small></span></label>
+      </div>
+      <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredity navíc: <strong>' . $aiCred . '</strong>' : '' ?><?= platform_enabled() && pset_int('price_ai_pack', 0, 1000000) ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dokoupit AI kredity</a>' : '' ?></p>
+    </fieldset>
+    <?php endif ?>
     <fieldset id="gdpr">
       <legend>Ochrana osobních údajů</legend>
       <label>Text stránky „Ochrana osobních údajů“ <textarea name="privacy_text" rows="12"><?= e(privacy_text()) ?></textarea></label>
