@@ -103,6 +103,8 @@ html[data-style="noviny"] .eyebrow { font-size: .8rem; letter-spacing: .09em; te
 .icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
 .empty { color: var(--muted); padding: 1.5rem; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
 .hint { font-size: .9rem; color: var(--muted); margin: -.25rem 0 0; }
+/* Poznámka pod formulářem, tlačítkem nebo tabulkou nesmí být nalepená (záporný okraj platí jen pod polem formuláře). */
+form + .hint, .form + .hint, .actions + .hint, .btn + .hint, button + .hint, table + .hint, .table-wrap + .hint, .card > form + p.hint { margin-top: 1rem; }
 .crumbs { margin-bottom: 1rem; font-weight: 600; }
 .crumbs a { text-decoration: none; }
 .note { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; background: var(--soft); border-radius: var(--radius); padding: .9rem 1.1rem; margin-top: 1.5rem; }
