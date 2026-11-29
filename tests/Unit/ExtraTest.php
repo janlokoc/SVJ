@@ -224,6 +224,8 @@ final class ExtraTest extends TestCase
         $origLast = setting('last_daily');
         try {
             q("DELETE FROM settings WHERE `key` = 'last_daily'");
+            // Týdenní e-mail autopilota (app/ext/autopilot_lib.php) by revize zmínil také – tady se zkouší jen připomínka revizí.
+            q("INSERT INTO settings (`key`, value) VALUES ('ap_weekly', '0') ON CONFLICT(`key`) DO UPDATE SET value = excluded.value");
             setting('__reset');
             daily_tasks();
             setting('__reset');
@@ -267,6 +269,7 @@ final class ExtraTest extends TestCase
             $this->assertStringNotContainsString("Revize $tag late", quoted_printable_decode(end($again)['body']));
         } finally {
             q('DELETE FROM maintenance WHERE id IN (' . implode(',', $ids) . ')');
+            q("DELETE FROM settings WHERE `key` = 'ap_weekly'");
             q("DELETE FROM settings WHERE `key` = 'last_daily'");
             if ($origLast !== '') {
                 q("INSERT INTO settings (`key`, value) VALUES ('last_daily', ?)", [$origLast]);

@@ -41,6 +41,9 @@ const AI_TASKS = [
         . 'Když chybí důležitý údaj, který zájemci obvykle hledají (stav bytu, vybavení, sklep, kdy je volný), napiš na jeho místo [doplnit: …]. Číslo bytu, vchod ani jména sousedů neuváděj. Cenu a kontakt do textu nepiš – web je ukazuje zvlášť.'],
     'fb' => ['Zkrátit pro Facebook', 'Z textu inzerátu v kontextu (a z rozepsaného příspěvku níže, je-li nějaký) napiš krátký příspěvek do facebookové skupiny nebo na Bazoš: nejvýše 600 znaků, bez emoji, bez hashtagů. '
         . 'První řádek: typ, dispozice, plocha a lokalita. Pak 2–4 krátké věty s tím nejdůležitějším z inzerátu. Cenu uveď přesně podle kontextu. Nic nepřidávej, co v textu ani kontextu není. Odkaz nepiš – připojí se sám.'],
+    // Autopilot výboru (app/ext/autopilot_lib.php): jen po klepnutí výboru, text se nikam sám neodesílá.
+    'supplier' => ['Připravit text pomocí AI', 'Uprav níže e-mail výboru dodavateli (objednávka revize nebo opravy, poptávka nabídky): zdvořile, věcně a stručně. Zachovej všechny údaje – adresu, názvy, popis závady či nálezu, termíny – a oslovení i podpis z textu; nic nepřidávej (žádné ceny, termíny ani jména, která v textu nejsou). Vrať jen text e-mailu.'],
+    'monthly' => ['Uhladit pomocí AI', 'Text níže je strukturovaný přehled toho, co se v domě za měsíc udělalo, sestavený z evidence webu. Přepiš ho na krátkou, přívětivou aktualitu výboru pro obyvatele: úvodní věta, pak výčet hotových věcí (řádky začínající „- “), na konci poděkování. Zachovej všechna fakta, názvy, počty a data; nic nepřidávej a nic nevynechávej.'],
     'reply' => ['Navrhnout odpověď', 'Napiš krátkou odpověď výboru obyvateli na jeho hlášení uvedené v kontextu. Poznámky níže říkají, co mu má výbor sdělit; když jsou prázdné, potvrď přijetí a napiš, že se výbor ozve.'],
 ];
 
@@ -121,6 +124,7 @@ function ai_demo_text(string $task, string $input): string
         'polish' => $cap($t) . (preg_match('/[.!?]$/u', $t) ? '' : '.'),
         'shorten' => implode(' ', array_slice($sentences, 0, max(1, (int) ceil(count($sentences) / 2)))),
         'sms' => mb_substr($t, 0, 150),
+        'supplier', 'monthly' => $t . "\n\n" . $note,
         'program', 'resolution' => implode("\n", array_map(fn($l) => ($task === 'program' ? '- ' : 'Shromáždění vlastníků schvaluje ') . trim($l, " -•\t"), array_filter(preg_split('/\R|;/u', $t)))) . "\n\n" . $note,
         default => "Vážení sousedé,\n\n" . ($t !== '' ? $cap($t) : 'zde bude text oznámení.') . "\n\nDěkujeme za pochopení.\nVýbor společenství\n\n" . $note,
     };

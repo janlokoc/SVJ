@@ -1,0 +1,71 @@
+<?php /* Co je potřeba. $items = ap_items(), $counts, $on (akce v edici), $ro (kontrolní komise), $calendarYear (0 = nenabízet), $summary (návrh shrnutí nebo null), $weekly, $ticketDays. */
+$act = $on && !$ro; ?>
+<div class="wrap page">
+  <header class="page-head"><h1>Co je potřeba</h1>
+    <p class="lead">Všechno, co výbor čeká, na jednom místě – sestavené z dat webu (revize, závady, platby, smlouvy, termíny a úkoly). Nic se neodešle, nezaplatí ani nerozhodne samo: každou akci potvrzujete Vy.</p></header>
+  <?php if (!$on): ?><div class="flash flash-info">Přehled máte v každé edici. Akce na klepnutí (upomínka, e-mail dodavateli, svolání shromáždění, odložení), týdenní e-mail, roční kalendář a měsíční shrnutí jsou v edici Standard. <a href="<?= url('/admin/autopilot/akce') ?>">Vyzkoušet</a></div><?php endif ?>
+
+  <?php if ($calendarYear && !$ro): ?>
+  <section class="card ap-offer" aria-labelledby="ap-cal-h">
+    <h2 id="ap-cal-h">Roční kalendář výboru na rok <?= (int) $calendarYear ?></h2>
+    <p>Opakované povinnosti roku (závěrka, vyúčtování, shromáždění, pojištění…) můžete založit jako úkoly s termínem. Vyberete, které chcete.</p>
+    <div class="actions"><a class="btn" href="<?= url('/admin/autopilot/kalendar') ?>">Vybrat povinnosti</a>
+      <form method="post" action="<?= url('/admin/autopilot/kalendar') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="skip"><button class="btn btn-ghost" type="submit">Teď ne</button></form></div>
+  </section>
+  <?php endif ?>
+  <?php if ($summary && !$ro): ?>
+  <section class="card ap-offer" aria-labelledby="ap-sum-h">
+    <h2 id="ap-sum-h">Shrnutí měsíce pro vlastníky</h2>
+    <p>Návrh aktuality „<?= e($summary['title']) ?>“ je připravený z dat webu. Přečtěte ho, upravte a zveřejněte – nebo ho vynechte.</p>
+    <a class="btn" href="<?= url('/admin/autopilot/shrnuti') ?>">Otevřít návrh</a>
+  </section>
+  <?php endif ?>
+
+  <nav class="chips ap-counts" aria-label="Naléhavost">
+    <?php foreach (AP_LEVELS as $lk => $ll): ?><a href="#ap-<?= $lk ?>" class="ap-chip-<?= $lk ?>"><?= e($ll) ?> <small>(<?= (int) $counts[$lk] ?>)</small></a><?php endforeach ?>
+  </nav>
+  <?php if (!$items): ?><p class="empty">Nic naléhavého – výbor má hotovo. Přehled se plní sám, jakmile se blíží termín revize, smlouvy nebo lhůty.</p><?php endif ?>
+  <?php foreach (AP_LEVELS as $lk => $ll): $rows = array_filter($items, fn($it) => $it['level'] === $lk); if (!$rows) { continue; } ?>
+  <section class="ap-level" id="ap-<?= $lk ?>" aria-labelledby="ap-h-<?= $lk ?>">
+    <h2 id="ap-h-<?= $lk ?>"><?= e($ll) ?></h2>
+    <ul class="ap-list">
+      <?php foreach ($rows as $it): ?>
+      <li class="ap-item ap-<?= $lk ?>">
+        <div class="ap-main">
+          <span class="ap-src"><?= e($it['source']) ?></span>
+          <a class="ap-title" href="<?= url($it['href']) ?>"><?= e($it['title']) ?></a>
+          <p class="ap-why"><?= e($it['why']) ?></p>
+        </div>
+        <div class="ap-when"><?= $it['due'] !== '' ? cz_date($it['due']) : '' ?><?= $lk === 'late' && $it['due'] !== '' ? ' <span class="tag tag-late">po termínu</span>' : '' ?></div>
+        <?php if ($act): ?>
+        <div class="ap-actions">
+          <?php foreach ($it['actions'] as [$kind, $label]): ?>
+            <?php if ($kind === 'remind'): ?><form method="post" action="<?= url('/admin/platby') ?>" data-confirm="Poslat upomínku e-mailem vlastníkům všech jednotek s nedoplatkem?"><?= csrf_field() ?><input type="hidden" name="action" value="remind"><button class="btn btn-small" type="submit"><?= e($label) ?></button></form>
+            <?php elseif ($kind === 'supplier'): ?><a class="btn btn-small btn-ghost" href="<?= url('/admin/autopilot/email?k=' . rawurlencode($it['key'])) ?>"><?= e($label) ?></a>
+            <?php elseif ($kind === 'meeting'): ?><a class="btn btn-small" href="<?= e(url(ap_meeting_url())) ?>"><?= e($label) ?></a>
+            <?php elseif ($kind === 'reply'): ?><a class="btn btn-small" href="<?= url($it['href']) ?>"><?= e($label) ?></a>
+            <?php endif ?>
+          <?php endforeach ?>
+          <form method="post" action="<?= url('/admin/autopilot/stav') ?>"><?= csrf_field() ?><input type="hidden" name="key" value="<?= e($it['key']) ?>"><input type="hidden" name="sig" value="<?= e($it['sig']) ?>"><input type="hidden" name="do" value="snooze"><button class="link" type="submit">Odložit o týden</button></form>
+          <form method="post" action="<?= url('/admin/autopilot/stav') ?>"><?= csrf_field() ?><input type="hidden" name="key" value="<?= e($it['key']) ?>"><input type="hidden" name="sig" value="<?= e($it['sig']) ?>"><input type="hidden" name="do" value="done"><button class="link" type="submit">Vyřízeno</button></form>
+        </div>
+        <?php endif ?>
+      </li>
+      <?php endforeach ?>
+    </ul>
+  </section>
+  <?php endforeach ?>
+
+  <?php if ($act): ?>
+  <section class="card" id="nastaveni" aria-labelledby="ap-set-h">
+    <h2 id="ap-set-h">Nastavení</h2>
+    <form method="post" action="<?= url('/admin/autopilot/nastaveni') ?>" class="form">
+      <?= csrf_field() ?>
+      <label class="check"><input type="checkbox" name="weekly" value="1"<?= $weekly ? ' checked' : '' ?>> Týdenní e-mail správcům „Co je tento týden potřeba“ (odejde jen, když je něco po termínu nebo na tento týden)</label>
+      <label>Upozornit na nevyřízenou závadu starší než (dní) <input type="number" name="ticket_days" min="1" max="90" value="<?= (int) $ticketDays ?>"></label>
+      <button class="btn" type="submit">Uložit</button>
+    </form>
+    <p class="hint">Roční kalendář si můžete kdykoli <a href="<?= url('/admin/autopilot/kalendar') ?>">nabídnout znovu</a>. Shrnutí měsíce se připraví vždy 1. den v měsíci za předchozí měsíc.</p>
+  </section>
+  <?php endif ?>
+</div>

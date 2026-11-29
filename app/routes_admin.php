@@ -289,6 +289,10 @@ $eventForm = function (int $id = 0) {
     require_admin();
     $ev = $id ? (one('SELECT * FROM events WHERE id = ?', [$id]) ?? not_found())
         : ['id' => 0, 'title' => 'Shromáždění vlastníků SVJ', 'event_date' => '', 'event_time' => '', 'place' => '', 'note' => '', 'rsvp' => 1, 'program' => ''];
+    if (!$id && isset($_GET['autopilot'])) {   // „Svolat shromáždění“ z autopilota (app/ext/autopilot_lib.php): datum a program jen jako návrh
+        $ev['event_date'] = valid_date((string) ($_GET['datum'] ?? '')) ? (string) $_GET['datum'] : '';
+        $ev['program'] = mb_substr(trim((string) ($_GET['program'] ?? '')), 0, 4000);
+    }
     $evDocs = $id ? array_map('intval', array_column(all('SELECT document_id FROM event_documents WHERE event_id = ?', [$id]), 'document_id')) : [];
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
