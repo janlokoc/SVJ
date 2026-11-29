@@ -1110,8 +1110,11 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
     search.type = 'search'; search.placeholder = t[0]; search.setAttribute('aria-label', t[0]);
     bar.appendChild(search);
     const filters = [];
+    // Sloupec, který už filtrují odkazy nahoře na stránce (např. kategorie dokumentů), druhý filtr nedostane.
+    const chipTexts = new Set([...document.querySelectorAll('nav.chips a, .chips a')].map((a) => a.textContent.replace(/\s+/g, ' ').trim()));
     cols.forEach((c) => {
       if (!c.label || c.values.length < 2 || c.values.length > 12 || c.values.length >= rows.length || c.values.some((v) => v.length > 40)) return;
+      if (c.values.filter((v) => chipTexts.has(v)).length >= 2) return;
       const sel = document.createElement('select');
       sel.setAttribute('aria-label', c.label);
       sel.innerHTML = '<option value="">' + c.label + ': ' + t[1] + '</option>';
