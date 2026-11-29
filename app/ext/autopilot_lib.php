@@ -551,10 +551,16 @@ function ap_weekly_text(array $items): string
 /** Denní úloha: jednou za kalendářní týden pošle správcům přehled, je-li co hlásit. Vrací počet e-mailů. */
 function ap_daily(?string $today = null): int
 {
-    if (!ap_on() || !setting_on('ap_weekly', true)) {
+    if (!ap_on()) {
         return 0;
     }
     $today ??= date('Y-m-d');
+    if (ap_brief_on()) {
+        ap_brief_make($today);   // jednou týdně; chyba (limit, výpadek) nevadí – výbor si ho může připravit na stránce
+    }
+    if (!setting_on('ap_weekly', true)) {
+        return 0;
+    }
     $week = date('o-W', strtotime($today));
     if (setting('ap_weekly_week') === $week) {
         return 0;
@@ -563,6 +569,9 @@ function ap_daily(?string $today = null): int
     $text = ap_weekly_text(ap_items($today));
     if ($text === '') {
         return 0;
+    }
+    if ($brief = ap_brief($today)) {
+        $text = "Doporučení od AI na tento týden:\n" . $brief['text'] . "\n\n" . $text;
     }
     $sent = 0;
     foreach (all("SELECT email FROM users WHERE role = 'admin' AND active = 1") as $a) {
@@ -784,3 +793,85 @@ function ap_dashboard_html(): string
 
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'ap_ready', 'tables' => ['ap_state', 'ap_summaries']];
+
+// ---------- Týdenní doporučení od AI ----------
+// Jednou za kalendářní týden (denní běh, nebo klepnutím na stránce) AI z položek přehledu napíše krátké doporučení,
+// co řešit a v jakém pořadí. Uloží se (nastavení ap_brief) a do konce týdne se nevolá znovu – 1 použití AI týdně.
+// AI dostane jen zdroj, název, důvod a termín položek (žádné e-maily ani telefony). Na ukázce se AI nevolá.
+
+const AP_BRIEF_MAX_ITEMS = 25;
+
+/** Má web týdenní doporučení od AI (edice s autopilotem, AI zapnutá, výbor ho nevypnul)? */
+function ap_brief_on(): bool
+{
+    return ap_on() && function_exists('ai_available') && ai_available() && setting_on('ap_ai_brief', true);
+}
+
+/** Uložené doporučení pro tento týden: ['week', 'text', 'at', 'n'] nebo null. */
+function ap_brief(?string $today = null): ?array
+{
+    $b = json_decode(setting('ap_brief'), true);
+    $week = date('o-W', strtotime($today ?? date('Y-m-d')));
+    return is_array($b) && ($b['week'] ?? '') === $week && trim((string) ($b['text'] ?? '')) !== '' ? $b : null;
+}
+
+/** Podklad pro AI: řádky „[Po termínu] Revize · Hasicí přístroje – důvod (termín 12. 3. 2026)“. */
+function ap_brief_input(array $items): string
+{
+    $lines = [];
+    foreach (array_slice($items, 0, AP_BRIEF_MAX_ITEMS) as $it) {
+        $lines[] = '[' . (AP_LEVELS[$it['level']] ?? '') . '] ' . $it['source'] . ' · ' . $it['title'] . ' – ' . $it['why'] . ($it['due'] !== '' ? ' (termín ' . cz_date($it['due']) . ')' : '');
+    }
+    return implode("\n", $lines);
+}
+
+/** Ukázka bez AI: pořadí podle naléhavosti, aby bylo vidět, jak doporučení vypadá. */
+function ap_brief_demo(array $items): string
+{
+    $top = array_slice($items, 0, 3);
+    $out = [];
+    foreach ($top as $i => $it) {
+        $out[] = ($i + 1) . '. ' . $it['title'] . ' – ' . ($it['level'] === 'late' ? 'je po termínu, vyřešte nejdřív.' : ($it['level'] === 'week' ? 'termín je tento týden.' : 'stačí naplánovat.'));
+    }
+    return implode("\n", $out) . "\n(Ukázka – ve vlastním webu doporučení napíše AI z přehledu Vašeho domu.)";
+}
+
+/**
+ * Připraví a uloží doporučení na tento týden. $force = znovu i když už pro tento týden je (klepnutí „Připravit znovu“).
+ * Vrací ['text'] nebo ['error'] nebo ['skip' => důvod] (není co doporučit / už je hotové).
+ */
+function ap_brief_make(?string $today = null, bool $force = false): array
+{
+    $today ??= date('Y-m-d');
+    if (!ap_brief_on()) {
+        return ['error' => 'Doporučení od AI není na tomto webu zapnuté.'];
+    }
+    if (!$force && ap_brief($today)) {
+        return ['skip' => 'done'];
+    }
+    $items = ap_items($today);
+    if (!$items) {
+        return ['skip' => 'empty'];
+    }
+    if (ai_demo()) {
+        $text = ap_brief_demo($items);
+    } else {
+        if ($quota = ai_quota_error()) {
+            return ['error' => $quota];
+        }
+        $r = ai_text_call('Jsi pomocník výboru společenství vlastníků. Níže je přehled toho, co výbor čeká (z dat webu). Napiš krátké doporučení na tento týden: '
+            . 'nejvýš 5 očíslovaných bodů v pořadí, v jakém je řešit, u každého jednou větou proč a co konkrétně udělat. Věci po termínu a havárie dej první, '
+            . 'související položky spoj do jednoho bodu. Vycházej jen z přehledu, nic nedomýšlej (žádné částky, jména ani lhůty, které v něm nejsou). '
+            . 'Piš česky, věcně, vykej, bez úvodu a bez závěrečných frází.', 'polish', ap_brief_input($items));
+        if (isset($r['message'])) {
+            ai_count_use();
+            ai_track_tokens($r['message']);
+        }
+        if (!isset($r['text'])) {
+            return ['error' => $r['error'] ?? 'AI doporučení teď nevzniklo.'];
+        }
+        $text = mb_substr(trim($r['text']), 0, 2000);
+    }
+    ap_setting_save('ap_brief', json_encode(['week' => date('o-W', strtotime($today)), 'text' => $text, 'at' => date('Y-m-d H:i'), 'n' => count($items)], JSON_UNESCAPED_UNICODE));
+    return ['text' => $text];
+}

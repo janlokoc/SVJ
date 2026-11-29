@@ -279,4 +279,43 @@ final class AutopilotTest extends TestCase
             pq('UPDATE tenants SET billing = ?, plan = ?, paid_until = ?, trial_ends = ? WHERE slug = ?', [$old['billing'], $old['plan'], $old['paid_until'], $old['trial_ends'], 'dum']);
         }
     }
+
+    public function testWeeklyAiBriefOncePerWeekWithoutApiOnDemo(): void
+    {
+        $this->ins('maintenance', ['title' => 'Revize kotle AP', 'contractor' => '', 'interval_months' => 12, 'next_date' => '2026-11-10']);
+        $this->assertFalse(ap_brief_on(), 'bez nastavené AI není');
+        $this->assertArrayHasKey('error', ap_brief_make(self::TODAY));
+        $GLOBALS['DEMO'] = true;
+        $this->assertTrue(ap_brief_on());
+        $input = ap_brief_input(ap_items(self::TODAY));
+        $this->assertStringContainsString('[Po termínu]', $input);
+        $this->assertStringContainsString('Revize kotle AP', $input);
+        $this->assertStringNotContainsString('@', $input, 'AI nedostane e-maily');
+        $r = ap_brief_make(self::TODAY);
+        $this->assertStringContainsString('Revize kotle AP', $r['text']);
+        $this->assertStringContainsString('Ukázka', $r['text'], 'ukázka bez volání AI');
+        $this->assertSame(['skip' => 'done'], ap_brief_make(self::TODAY), 'jednou za týden');
+        $this->assertNotNull(ap_brief('2026-11-23'), 'platí celý týden');
+        $this->assertNull(ap_brief('2026-11-30'), 'nový týden = nové doporučení');
+        ap_daily('2026-11-30');
+        $this->assertNotNull(ap_brief('2026-11-30'), 'denní běh ho připraví sám');
+        ap_setting_save('ap_ai_brief', '0');
+        $this->assertFalse(ap_brief_on(), 'výbor ho může vypnout');
+    }
+
+    public function testBriefOnPage(): void
+    {
+        $GLOBALS['DEMO'] = true;
+        $this->ins('maintenance', ['title' => 'Revize komína AP', 'contractor' => '', 'interval_months' => 12, 'next_date' => '2026-11-10']);
+        ap_brief_make(date('Y-m-d'));
+        $items = ap_items();
+        $counts = ap_counts($items);
+        [$on, $ro, $calendarYear, $summary, $weekly, $ticketDays, $brief, $briefOn, $briefSet] = [true, false, 0, null, true, 7, ap_brief(), true, true];
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/autopilot/index.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('Doporučení na tento týden', $html);
+        $this->assertStringContainsString('class="ai-tag">AI<', $html);
+        $this->assertStringContainsString('name="brief"', $html, 'přepínač v nastavení');
+    }
 }

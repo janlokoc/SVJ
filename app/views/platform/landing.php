@@ -42,7 +42,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <div><h3 class="lpx-ai-col">Pro výbor</h3>
         <ul class="lpx-ai-grid">
           <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Autopilot: co je potřeba</h3>
-            <p>Revize před termínem, nálezy, nevyřízené závady, faktury ke splatnosti, končící smlouvy, nedoplatky i zákonné lhůty na jedné obrazovce. U každé položky hotová akce na klepnutí a jednou týdně souhrn e-mailem.</p></li>
+            <p>Revize před termínem, nálezy, nevyřízené závady, faktury ke splatnosti, končící smlouvy, nedoplatky i zákonné lhůty na jedné obrazovce. AI k tomu každý týden napíše doporučení, co řešit nejdřív a proč. U každé položky hotová akce na klepnutí a jednou týdně souhrn e-mailem.</p></li>
           <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Pomocník, který zná Váš dům</h3>
             <p>Oznámení, pozvánky, program i návrhy usnesení z pár poznámek – s názvem domu, funkcemi výboru a pravidly hlasování z Vašich stanov. Upozorní, když věc potřebuje kvalifikovanou většinu.</p></li>
           <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Dokumenty se vyplní samy</h3>
@@ -62,7 +62,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
             <p>Hlášení závady nebo příspěvek do diskuse si obyvatel nechá uhladit jedním klepnutím.</p></li>
         </ul></div>
     </div>
-    <p class="lpx-fineprint">V ceně je <?= $num($lim('standard', 'ai'), 'použití') ?> AI měsíčně v edici Standard a <?= $num($lim('premium', 'ai'), 'použití') ?> v Premium<?= function_exists('pset_int') && pset_int('price_ai_pack', 0, 1000000) ? '; další AI kredity dokoupíte na fakturu (' . e(number_format(pset_int('ai_pack', 1, 100000), 0, ',', "\u{a0}")) . ' použití za ' . money_czk(pset_int('price_ai_pack', 0, 1000000)) . ' bez DPH) a nepropadají' : '' ?>. Autopilot sestavuje přehled bez AI, takže limit nečerpá. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Edice Zdarma AI nemá (rozpoznání havárie funguje bez AI ve všech edicích), ale Standard můžete <?= PLAN_TRIAL_DAYS ?> dní vyzkoušet zdarma.</p>
+    <p class="lpx-fineprint">V ceně je <?= $num($lim('standard', 'ai'), 'použití') ?> AI měsíčně v edici Standard a <?= $num($lim('premium', 'ai'), 'použití') ?> v Premium<?= function_exists('pset_int') && pset_int('price_ai_pack', 0, 1000000) ? '; další AI kredity dokoupíte na fakturu (' . e(number_format(pset_int('ai_pack', 1, 100000), 0, ',', "\u{a0}")) . ' použití za ' . money_czk(pset_int('price_ai_pack', 0, 1000000)) . ' bez DPH) a nepropadají' : '' ?>. Přehled autopilota se sestavuje bez AI; týdenní doporučení od AI stojí jedno použití týdně. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Edice Zdarma AI nemá (rozpoznání havárie funguje bez AI ve všech edicích), ale Standard můžete <?= PLAN_TRIAL_DAYS ?> dní vyzkoušet zdarma.</p>
   </div>
 </section>
 <?php endif ?>

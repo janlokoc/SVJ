@@ -1,10 +1,23 @@
-<?php /* Co je potřeba. $items = ap_items(), $counts, $on (akce v edici), $ro (kontrolní komise), $calendarYear (0 = nenabízet), $summary (návrh shrnutí nebo null), $weekly, $ticketDays. */
+<?php /* Co je potřeba. $items = ap_items(), $counts, $on (akce v edici), $ro (kontrolní komise), $calendarYear (0 = nenabízet), $brief (ap_brief()), $briefOn, $briefSet, $summary (návrh shrnutí nebo null), $weekly, $ticketDays. */
 $act = $on && !$ro; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Co je potřeba</h1>
     <p class="lead">Všechno, co výbor čeká, na jednom místě – sestavené z dat webu (revize, závady, platby, smlouvy, termíny a úkoly). Nic se neodešle, nezaplatí ani nerozhodne samo: každou akci potvrzujete Vy.</p></header>
   <?php if (!$on): ?><div class="flash flash-info">Přehled máte v každé edici. Akce na klepnutí (upomínka, e-mail dodavateli, svolání shromáždění, odložení), týdenní e-mail, roční kalendář a měsíční shrnutí jsou v edici Standard. <a href="<?= url('/admin/autopilot/akce') ?>">Vyzkoušet</a></div><?php endif ?>
 
+  <?php if ($briefOn && ($brief || ($items && !$ro))): ?>
+  <section class="card ap-offer ap-brief" id="ap-brief" aria-labelledby="ap-brief-h">
+    <h2 id="ap-brief-h"><span class="ai-tag">AI</span> Doporučení na tento týden</h2>
+    <?php if ($brief): ?>
+      <div class="ap-brief-text"><?= nl2br(e($brief['text'])) ?></div>
+      <p class="hint">Napsala AI z přehledu níže (<?= e(cz_date(substr($brief['at'], 0, 10))) ?>). Je to jen návrh pořadí – nic samo nedělá a fakta ověřte v položkách.</p>
+      <?php if (!$ro && $act): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="again"><button class="btn btn-small btn-ghost" type="submit">Připravit znovu (1 použití AI)</button></form><?php endif ?>
+    <?php else: ?>
+      <p>AI z přehledu níže navrhne, co řešit tento týden a v jakém pořadí. Připravuje se samo jednou týdně (1 použití AI), poprvé ho můžete připravit hned.</p>
+      <?php if ($act): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><button class="btn" type="submit">Připravit doporučení</button></form><?php endif ?>
+    <?php endif ?>
+  </section>
+  <?php endif ?>
   <?php if ($calendarYear && !$ro): ?>
   <section class="card ap-offer" aria-labelledby="ap-cal-h">
     <h2 id="ap-cal-h">Roční kalendář výboru na rok <?= (int) $calendarYear ?></h2>
@@ -62,6 +75,7 @@ $act = $on && !$ro; ?>
     <form method="post" action="<?= url('/admin/autopilot/nastaveni') ?>" class="form">
       <?= csrf_field() ?>
       <label class="check"><input type="checkbox" name="weekly" value="1"<?= $weekly ? ' checked' : '' ?>> Týdenní e-mail správcům „Co je tento týden potřeba“ (odejde jen, když je něco po termínu nebo na tento týden)</label>
+      <?php if (function_exists('ai_available') && ai_available()): ?><input type="hidden" name="brief_shown" value="1"><label class="check"><input type="checkbox" name="brief" value="1"<?= $briefSet ? ' checked' : '' ?>> Týdenní doporučení od AI – co řešit a v jakém pořadí (1 použití AI týdně; přehled se odešle ke zpracování službě Claude od Anthropic)</label><?php endif ?>
       <label>Upozornit na nevyřízenou závadu starší než (dní) <input type="number" name="ticket_days" min="1" max="90" value="<?= (int) $ticketDays ?>"></label>
       <button class="btn" type="submit">Uložit</button>
     </form>

@@ -2427,6 +2427,10 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .ap-offer { border-left: 5px solid var(--primary); margin: 0 0 1.25rem; }
 .ap-offer + .ap-counts, .ap-offer + .ap-offer { margin-top: 0; }
 .ap-counts { margin: 1.25rem 0 1rem; }
+.ai-tag { display: inline-block; vertical-align: middle; font-size: .7rem; font-weight: 700; letter-spacing: .05em; padding: .1rem .5rem; margin-right: .35rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.ap-brief { border-left-color: var(--accent); }
+.ap-brief-text { margin: .5rem 0 .75rem; line-height: 1.55; }
+.ap-brief form { margin-top: .75rem; }
 .ap-offer .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .ap-counts .ap-chip-late small { color: var(--accent); font-weight: 700; }
 .ap-level { margin-top: 1.5rem; }
