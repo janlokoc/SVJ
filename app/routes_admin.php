@@ -4,7 +4,8 @@ declare(strict_types=1);
 $route('GET', '/admin', function () {
     require_admin();
     render('admin/dashboard', [
-        'title' => 'Administrace',
+        'title' => 'Přehled',
+        'dash' => admin_dash(),
         'stats' => [
             'posts' => (int) val('SELECT COUNT(*) FROM posts'),
             'documents' => (int) val('SELECT COUNT(*) FROM documents'),

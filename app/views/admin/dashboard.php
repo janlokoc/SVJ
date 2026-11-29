@@ -1,12 +1,12 @@
 <div class="wrap page">
-  <header class="page-head"><h1>Administrace</h1><p class="lead">Správa obsahu webu, uživatelů a hlášených závad a požadavků.</p></header>
+  <header class="page-head dsh-head"><h1>Přehled</h1><p class="lead">Stav domu <?= e(site('title')) ?> k <?= cz_date($dash['today']) ?> – peníze, závady, revize, termíny i lidé na jednom místě. Klepnutím na kartu otevřete podrobnosti.</p></header>
   <div class="flash flash-error" id="storage-probe" data-probe="<?= e(json_encode([url('/storage/.gitkeep'), url('/app/schema.sql'), url('/tools/import-webnode.php')])) ?>" hidden>Pozor: server zpřístupňuje vnitřní soubory webu (složky app, storage nebo tools jsou čitelné zvenku). Soubor .htaccess na tomto hostingu nefunguje – obraťte se na poskytovatele hostingu, než web začnete používat.</div>
   <?php if (plan_managed() && ($pt = plan_tenant()) && (int) $pt['partner_id'] && $pt['partner_status'] === 'pending' && ($pp = partner_row((int) $pt['partner_id']))): ?><div class="flash flash-info">Správcovská firma <strong><?= e($pp['name']) ?></strong> žádá o přístup k administraci webu. <a href="<?= url('/admin/spravce-domu') ?>">Schválit nebo odmítnout</a></div><?php endif ?>
-  <?php if (!empty($_SESSION['partner'])): ?><?php elseif (user()['totp_enabled'] == 0): ?><div class="flash flash-info">Váš účet správce chrání jen heslo. <a href="<?= url('/muj-ucet#overeni') ?>">Zapněte si dvoufázové ověření</a> – trvá to dvě minuty.</div>
+  <?php if (!empty($_SESSION['partner'])): ?><?php elseif (user()['totp_enabled'] == 0): if (!dash_hidden('2fa')): ?><div class="flash flash-info dash-notice"><span>Váš účet správce chrání jen heslo. <a href="<?= url('/muj-ucet#overeni') ?>">Zapněte si dvoufázové ověření</a> – trvá to dvě minuty.</span><?= dash_hide_form('2fa') ?></div><?php endif ?>
   <?php elseif ($adminsWithout2fa): ?><div class="flash flash-info">Správců bez dvoufázového ověření: <?= $adminsWithout2fa ?>. Požádejte je, ať si ho zapnou ve svém účtu.</div><?php endif ?>
   <?php if ($failed24 >= 20): ?><div class="flash flash-error">Za posledních 24 hodin bylo <?= $failed24 ?> neúspěšných pokusů o přihlášení. Podívejte se do <a href="<?= url('/admin/zaznamy?jen-problemy') ?>">Záznamů</a>.</div><?php endif ?>
-  <?php if ($maintenanceDue): ?><div class="flash flash-<?= maintenance_state($maintenanceDue[0]['next_date']) === 'overdue' ? 'error' : 'info' ?>">Blíží se termín revize: <?= e(implode('; ', array_map(fn($m) => $m['title'] . ' (' . cz_date($m['next_date']) . (maintenance_state($m['next_date']) === 'overdue' ? ', po termínu' : '') . ')', $maintenanceDue))) ?>. <a href="<?= url('/admin/revize') ?>">Otevřít revize</a></div><?php endif ?>
-  <?php foreach ((array) ($GLOBALS['EXT_DASHBOARD'] ?? []) as $extDash) { echo $extDash(); }   // upozornění modulů (app/ext: $GLOBALS['EXT_DASHBOARD'][] = funkce vracející HTML) ?>
+  <?php $revSig = implode('|', array_map(fn($m) => $m['id'] . ':' . $m['next_date'], $maintenanceDue)); if ($maintenanceDue && !dash_hidden('revize', $revSig)): ?><div class="flash flash-<?= maintenance_state($maintenanceDue[0]['next_date']) === 'overdue' ? 'error' : 'info' ?> dash-notice"><span>Blíží se termín revize: <?= e(implode('; ', array_map(fn($m) => $m['title'] . ' (' . cz_date($m['next_date']) . (maintenance_state($m['next_date']) === 'overdue' ? ', po termínu' : '') . ')', $maintenanceDue))) ?>. <a href="<?= url('/admin/revize') ?>">Otevřít revize</a></span><?= dash_hide_form('revize', $revSig) ?></div><?php endif ?>
+  <?php foreach ((array) ($GLOBALS['EXT_DASHBOARD'] ?? []) as $extDash) { if (!in_array($extDash, ['ap_dashboard_html', 'revf_dashboard_html'], true)) { echo $extDash(); } }   // autopilot a nálezy jsou v kartách přehledu níže   // upozornění modulů (app/ext: $GLOBALS['EXT_DASHBOARD'][] = funkce vracející HTML) ?>
   <?php if (plan_managed() && ($bs = $GLOBALS['BILLING'] ?? null) && $bs['mode'] !== 'free'): $activeTrials = array_filter(plan_trials(), fn($tr) => $tr['ends'] >= date('Y-m-d') && plan_state($tr['feature']) === 'trial'); ?>
   <p class="plan-line">Edice <strong><?= e(EDITIONS[$bs['edition']]) ?></strong><?= match ($bs['mode']) { 'paid' => ' · zaplaceno do ' . cz_date($bs['until']), 'trial' => ' · na zkoušku do ' . cz_date($bs['until']), 'grace' => ' · předplatné skončilo ' . cz_date($bs['until']), default => ' · bez časového omezení' } ?><?php foreach ($activeTrials as $tr): ?> · zkouška „<?= e(PLAN_FEATURES[$tr['feature']][1]) ?>“ do <?= cz_date($tr['ends']) ?><?php endforeach ?>
     · <a href="<?= url('/admin/predplatne') ?>">Předplatné a limity</a></p>
@@ -36,13 +36,8 @@
     </ul>
   </section>
   <?php endif; endif ?>
-  <div class="stat-grid">
-    <a class="stat" href="<?= url('/admin/aktuality') ?>"><span class="stat-num"><?= $stats['posts'] ?></span><span>aktualit</span></a>
-    <a class="stat" href="<?= url('/admin/dokumenty') ?>"><span class="stat-num"><?= $stats['documents'] ?></span><span>dokumentů</span></a>
-    <a class="stat" href="<?= url('/admin/uzivatele') ?>"><span class="stat-num"><?= $stats['users'] ?></span><span>aktivních účtů</span></a>
-    <a class="stat<?= $stats['tickets'] ? ' stat-alert' : '' ?>" href="<?= url('/admin/zavady') ?>"><span class="stat-num"><?= $stats['tickets'] ?></span><span>otevřených závad a požadavků</span></a>
-  </div>
-  <div class="actions">
+  <?php require __DIR__ . '/_dash.php'; ?>
+  <div class="actions dsh-actions">
     <a class="btn" href="<?= url('/admin/aktuality/nova') ?>">+ Nová aktualita</a>
     <a class="btn btn-ghost" href="<?= url('/admin/zpravy/nova') ?>">+ Zpráva e-mailem</a>
     <a class="btn btn-ghost" href="<?= url('/admin/dokumenty/novy') ?>">+ Nahrát dokument</a>
@@ -55,18 +50,6 @@
     <p><?= $external ?> dokumentů zatím odkazuje na soubory uložené na původním webu (Webnode). Než starý web zrušíte, stáhněte je sem – jinak odkazy přestanou fungovat.</p>
     <form method="post" action="<?= url('/admin/import') ?>"><?= csrf_field() ?><button class="btn" type="submit">Stáhnout dalších 15 souborů</button></form>
   </div>
-  <?php endif ?>
-  <h2>Otevřené závady a požadavky</h2>
-  <?php if (!$tickets): ?><p class="empty">Žádná otevřená závada ani požadavek.</p><?php else: ?>
-  <table class="table">
-    <thead><tr><th>Závada / požadavek</th><th>Kdo</th><th>Kdy</th><th>Stav</th></tr></thead>
-    <tbody>
-    <?php foreach ($tickets as $t): ?>
-      <tr><td data-label="Závada / požadavek"><a href="<?= url('/admin/zavady') ?>#z<?= $t['id'] ?>"><?= e($t['subject']) ?></a></td><td data-label="Kdo"><?= e(author_label($t)) ?></td><td data-label="Kdy"><?= cz_date($t['created_at']) ?></td>
-        <td data-label="Stav"><span class="status status-<?= e($t['status']) ?>"><?= TICKET_STATUS[$t['status']] ?></span></td></tr>
-    <?php endforeach ?>
-    </tbody>
-  </table>
   <?php endif ?>
   <?php if (plan_managed()): ?>
   <section class="dash-planned">
