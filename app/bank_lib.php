@@ -12,24 +12,25 @@ declare(strict_types=1);
  * a automaticky denně Fio API (token jen pro čtení, zdarma; zadává výbor).
  */
 
-function bank_ready(): void
+function bank_ready(?PDO $pdo = null): void
 {
-    static $done = false;
-    if ($done) {
+    static $done = [];
+    $pdo ??= db();
+    if (isset($done[spl_object_id($pdo)])) {
         return;
     }
-    $done = true;
-    $mysql = db_driver() === 'mysql';
-    $exists = $mysql ? (bool) db()->query("SHOW TABLES LIKE 'bank_tx'")->fetch() : (bool) db()->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bank_tx'")->fetch();
+    $done[spl_object_id($pdo)] = true;
+    $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'bank_tx'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bank_tx'")->fetch();
     if ($exists) {
         return;
     }
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
-    db()->exec('CREATE TABLE bank_tx (id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT') . ", tx_id {$s(80)}, tx_date {$s(10)}, amount " . ($mysql ? 'DECIMAL(12,2)' : 'REAL')
+    $pdo->exec('CREATE TABLE bank_tx (id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT') . ", tx_id {$s(80)}, tx_date {$s(10)}, amount " . ($mysql ? 'DECIMAL(12,2)' : 'REAL')
         . " NOT NULL DEFAULT 0, vs {$s(20)}, counter_account {$s(60)}, counter_name {$s(140)}, message {$s(255)}, unit_id " . ($mysql ? 'INT' : 'INTEGER') . " NOT NULL DEFAULT 0, source {$s(20)}, created_at {$s(19)})"
         . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));
-    db()->exec('CREATE UNIQUE INDEX bank_tx_id ON bank_tx (tx_id)');
-    db()->exec('CREATE INDEX bank_tx_unit ON bank_tx (unit_id, tx_date)');
+    $pdo->exec('CREATE UNIQUE INDEX bank_tx_id ON bank_tx (tx_id)');
+    $pdo->exec('CREATE INDEX bank_tx_unit ON bank_tx (unit_id, tx_date)');
 }
 function bank_utf8(string $s): string
 {

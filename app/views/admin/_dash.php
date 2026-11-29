@@ -107,7 +107,7 @@ $LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
     </section>
     <?php endif ?>
 
-    <?php if ($inv): $catMax = max(1, ...array_map(fn($c) => (float) $c['sum'], $inv['cats'] ?: [['sum' => 1]])); ?>
+    <?php if ($inv && ($inv['year_total'] > 0 || $inv['unpaid'])): $catMax = max(1, ...array_map(fn($c) => (float) $c['sum'], $inv['cats'] ?: [['sum' => 1]])); ?>
     <section class="card dsh-card" aria-labelledby="dsh-inv-h">
       <div class="dsh-card-head"><h2 id="dsh-inv-h">Výdaje <?= e($year) ?></h2><a href="<?= url('/admin/vydaje') ?>">Faktury</a></div>
       <p class="dsh-big"><?= e(dash_czk($inv['year_total'])) ?></p>

@@ -122,12 +122,14 @@ function dash_money(string $today): ?array
     $received = [];
     if (function_exists('bank_ready')) {
         bank_ready();
-        foreach (all("SELECT substr(tx_date, 1, 7) ym, SUM(amount) s FROM bank_tx WHERE amount > 0 AND tx_date >= ? AND unit_id IS NOT NULL GROUP BY ym", [$year . '-01-01']) as $r) {
+        foreach (all("SELECT substr(tx_date, 1, 7) ym, SUM(amount) s FROM bank_tx WHERE amount > 0 AND tx_date >= ? AND unit_id > 0 GROUP BY ym", [$year . '-01-01']) as $r) {
             $received[$r['ym']] = (float) $r['s'];
         }
     }
     $series = [];
-    for ($m = 1; $m <= (int) substr($today, 5, 2); $m++) {
+    // Rozběhnutý měsíc jen tehdy, když už v něm nějaké platby přišly (jinak by vypadal jako nezaplacený).
+    $lastMonth = (int) substr($today, 5, 2) - (isset($received[substr($today, 0, 7)]) ? 0 : 1);
+    for ($m = 1; $m <= $lastMonth; $m++) {
         $ym = $year . '-' . sprintf('%02d', $m);
         $series[] = ['label' => DASH_MONTHS[$m - 1], 'a' => $prescribed, 'b' => $received[$ym] ?? 0.0];
     }
@@ -233,7 +235,7 @@ function dash_water(string $today): ?array
     foreach (array_reverse($m, true) as $ym => $rows) {
         $sum = 0.0;
         foreach ($rows as $r) {
-            $sum += in_array($r['kind'], ['sv', 'tv'], true) ? (float) $r['consumption'] : 0.0;
+            $sum += in_array($r[1], ['sv', 'tv'], true) ? (float) $r[3] : 0.0;   // monthly_consumption: [jednotka, druh, měřidlo, spotřeba, stav]
         }
         $series[] = ['label' => DASH_MONTHS[(int) substr((string) $ym, 5, 2) - 1], 'a' => round($sum, 1)];
     }

@@ -241,3 +241,106 @@ function seed_demo_more(PDO $pdo): void
         $ins('messages', ['from_id' => $uid[$from], 'to_id' => $uid[$to], 'body' => $body, 'created_at' => $at($d, $time), 'read_at' => $read ? $at($d, '23:00:00') : null]);
     }
 }
+
+/**
+ * Ukázka pro Přehled administrace (grafy za rok): platby z banky po měsících, historie odečtů vody, starší vyřešené závady,
+ * faktury letošního roku, fond oprav s plánem oprav. Vše smyšlené. Volá seed_after() po seed_demo_more().
+ */
+function seed_demo_dash(PDO $pdo, ?string $today = null): void
+{
+    $today ??= date('Y-m-d');
+    $ins = function (string $table, array $row) use ($pdo): int {
+        $pdo->prepare("INSERT INTO $table (`" . implode('`,`', array_keys($row)) . '`) VALUES (' . implode(',', array_fill(0, count($row), '?')) . ')')->execute(array_values($row));
+        return (int) $pdo->lastInsertId();
+    };
+    $set = fn(string $k, string $v) => $pdo->prepare('INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value')->execute([$k, $v]);
+    $year = (int) substr($today, 0, 4);
+    $month = (int) substr($today, 5, 2);
+
+    // Platby z banky za uzavřené měsíce letošního roku: většina platí včas, dlužníci poslední dva měsíce ne, pár plateb chodí pozdě.
+    bank_ready($pdo);
+    $accounts = $pdo->query('SELECT unit_id, prescribed, balance, vs FROM unit_accounts ORDER BY unit_id')->fetchAll();
+    foreach ($accounts as $k => $a) {
+        for ($m = 1; $m < $month; $m++) {
+            $late = (float) $a['balance'] < -5000 && $m >= $month - 2;
+            if ($late || ((float) $a['balance'] < 0 && $m === $month - 1) || ($k % 5 === 3 && $m % 4 === 0)) {
+                continue;
+            }
+            $ins('bank_tx', ['tx_id' => 'ukazka-' . $year . '-' . $m . '-' . $a['unit_id'], 'tx_date' => sprintf('%04d-%02d-%02d', $year, $m, 8 + $k % 12), 'amount' => (float) $a['prescribed'],
+                'vs' => (string) $a['vs'], 'counter_name' => 'Vlastník jednotky', 'message' => 'Zálohy ' . $m . '/' . $year, 'unit_id' => (int) $a['unit_id'], 'source' => 'demo',
+                'created_at' => sprintf('%04d-%02d-%02d 06:00:00', $year, $m, 9 + $k % 12)]);
+        }
+    }
+
+    // Odečty vody: stav k poslednímu dni každého z uplynulých 13 měsíců (spotřeba v zimě vyšší), u stávajících měřidel navazuje na poslední stav.
+    $meters = $pdo->query("SELECT unit_id, kind, meter_no, MIN(amount) amount FROM readings WHERE kind IN ('sv', 'tv') GROUP BY unit_id, kind, meter_no")->fetchAll();
+    $have = array_column($meters, 'unit_id');
+    $n = 0;
+    foreach ($pdo->query('SELECT id FROM units ORDER BY id')->fetchAll() as $un) {
+        if (!in_array($un['id'], $have) && $n++ < 6) {
+            $meters[] = ['unit_id' => $un['id'], 'kind' => 'sv', 'meter_no' => 'SV-3' . sprintf('%04d', $un['id']), 'amount' => 180 + 17 * $n];
+            $meters[] = ['unit_id' => $un['id'], 'kind' => 'tv', 'meter_no' => 'TV-3' . sprintf('%04d', $un['id']), 'amount' => 90 + 11 * $n];
+        }
+    }
+    foreach ($meters as $i => $mt) {
+        $amount = (float) $mt['amount'];
+        $base = $mt['kind'] === 'sv' ? 3.2 + ($i % 4) * .6 : 1.6 + ($i % 3) * .4;
+        for ($back = 1; $back <= 13; $back++) {
+            $t = strtotime('last day of -' . $back . ' month', strtotime(substr($today, 0, 7) . '-15'));
+            $seasonal = 1 + .18 * cos(2 * M_PI * ((int) date('n', $t) - 1) / 12);
+            $amount = round($amount - $base * $seasonal, 1);
+            $ins('readings', ['unit_id' => (int) $mt['unit_id'], 'kind' => $mt['kind'], 'meter_no' => $mt['meter_no'], 'amount' => max(0, $amount), 'read_date' => date('Y-m-d', $t)]);
+        }
+    }
+
+    // Starší závady za poslední rok (vyřešené), aby graf ukazoval provoz domu.
+    foreach ([['Nefunguje zvonek u vchodu B', 330, 6], ['Zatéká okapem nad vchodem', 300, 12], ['Prasklá dlaždice na chodbě', 270, 20], ['Nejde zavřít okno ve sklepě', 240, 4],
+        ['Bliká světlo na schodišti', 205, 3], ['Ucpaný odpad v prádelně', 180, 2], ['Poškozená schránka č. 7', 150, 15], ['Netopí radiátor v kočárkárně', 60, 5],
+        ['Hlučné dveře výtahu', 95, 9], ['Rozbité sklo ve dveřích', 45, 7], ['Uvolněné zábradlí', 20, 6]] as [$subject, $ago, $took]) {
+        $at = date('Y-m-d 10:00:00', strtotime($today . " -$ago days"));
+        $ins('tickets', ['subject' => $subject, 'body' => 'Ukázková závada.', 'status' => 'done', 'admin_note' => 'Opraveno.', 'created_at' => $at,
+            'updated_at' => date('Y-m-d 15:00:00', strtotime($today . ' -' . max(0, $ago - $took) . ' days'))]);
+    }
+
+    // Faktury letošního roku: po kategoriích, dvě neuhrazené (jedna po splatnosti) a jedna ke schválení.
+    if (function_exists('vyd_ready')) {
+        vyd_ready($pdo);
+        $sup = array_column($pdo->query('SELECT id, name FROM suppliers ORDER BY id')->fetchAll(), 'name', 'id');
+        $sid = array_keys($sup);
+        $inv = [];
+        for ($m = 1; $m < $month; $m++) {
+            $inv[] = ['energie', 'Elektřina společné prostory ' . $m . '/' . $year, 4200 + 300 * ($m % 3), null, $m, 'paid'];
+            $inv[] = ['uklid', 'Úklid společných prostor ' . $m . '/' . $year, 6800, 3, $m, 'paid'];
+            if ($m % 3 === 0) {
+                $inv[] = ['sprava', 'Správa a účetnictví ' . $m . '/' . $year, 9600, 5, $m, 'paid'];
+            }
+        }
+        $inv[] = ['revize', 'Revize výtahů', 14500, 1, max(1, $month - 3), 'paid'];
+        $inv[] = ['opravy', 'Výměna stoupačky vchod A', 48700, 0, max(1, $month - 5), 'paid'];
+        $inv[] = ['pojisteni', 'Pojištění domu ' . $year, 31200, null, 1, 'paid'];
+        $inv[] = ['opravy', 'Oprava zatékání u okapu', 12900, 0, $month, 'unpaid'];
+        $inv[] = ['revize', 'Revize elektroinstalace', 8400, 2, max(1, $month - 1), 'late'];
+        foreach ($inv as $k => [$cat, $title, $amount, $si, $m, $state]) {
+            $issued = sprintf('%04d-%02d-%02d', $year, $m, min(25, 3 + $k % 20));
+            $due = match ($state) { 'late' => date('Y-m-d', strtotime($today . ' -6 days')), 'unpaid' => date('Y-m-d', strtotime($today . ' +10 days')), default => date('Y-m-d', strtotime($issued . ' +14 days')) };
+            $ins('vyd_invoices', ['supplier_id' => $si !== null && isset($sid[$si]) ? $sid[$si] : 0, 'supplier_name' => $si !== null && isset($sid[$si]) ? $sup[$sid[$si]] : 'Dodavatel energie',
+                'number' => 'D' . $year . sprintf('%04d', $k + 1), 'issued_on' => $issued, 'due_on' => $due, 'amount' => $amount, 'vat' => 0, 'category' => $cat, 'description' => $title,
+                'status' => $state === 'paid' ? 'paid' : 'unpaid', 'paid_on' => $state === 'paid' ? $due : '', 'approval' => $state === 'unpaid' ? 'pending' : 'approved',
+                'created_at' => $issued . ' 09:00:00', 'updated_at' => $issued . ' 09:00:00']);
+        }
+    }
+
+    // Fond oprav a plán oprav na dalších 10 let.
+    if (function_exists('modf_ready')) {
+        modf_ready($pdo);
+        foreach ([['Oprava střechy a klempířských prvků', $year + 1, 1250000, 1], ['Výměna vchodových dveří', $year + 1, 280000, 2], ['Výměna oken na schodišti', $year + 3, 640000, 2],
+            ['Modernizace výtahu', $year + 5, 1900000, 1], ['Zateplení fasády', $year + 8, 3600000, 3]] as [$title, $y, $cost, $prio]) {
+            $ins('modf_repairs', ['title' => $title, 'year' => $y, 'cost' => $cost, 'priority' => $prio, 'status' => 'planned', 'note' => '', 'created_at' => $today . ' 09:00:00']);
+        }
+    }
+    $set('modf_fund_balance', '1840000');
+    $set('modf_fund_balance_date', substr($today, 0, 7) . '-01');
+    $set('modf_fund_mode', 'shares');
+    $set('modf_fund_monthly', '38000');
+    $set('modf_fund_years', '10');
+}

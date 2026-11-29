@@ -99,5 +99,8 @@ function seed_after(PDO $pdo, string $tenant): void
     if (($row['seed'] ?? '') === 'demo') {
         require_once __DIR__ . '/seed_demo.php';
         seed_demo_more($pdo);
+        if (!empty($row['demo'])) {
+            seed_demo_dash($pdo);   // grafy Přehledu jen na veřejné ukázce (ne v domech se stejným výchozím obsahem, např. testovacím)
+        }
     }
 }

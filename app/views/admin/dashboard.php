@@ -13,6 +13,14 @@
   <?php endif ?>
   <?php if ($ct = count(cadastre_todo())): ?><div class="flash flash-info">Po importu z katastru zbývá ověřit <?= $ct ?> <?= $ct === 1 ? 'věc' : ($ct < 5 ? 'věci' : 'věcí') ?> (společné podíly více jednotek). <a href="<?= url('/admin/jednotky') ?>#k-overeni">Zobrazit a ověřit</a></div><?php endif ?>
   <?php if ($jp = join_pending_count()): ?><div class="flash flash-info">Žádosti o přiřazení k jednotce čekají na schválení: <?= $jp ?>. <a href="<?= url('/admin/uzivatele/zadosti') ?>">Ověřit a schválit</a></div><?php endif ?>
+  <div class="actions dsh-actions">
+    <a class="btn" href="<?= url('/admin/aktuality/nova') ?>">+ Nová aktualita</a>
+    <a class="btn btn-ghost" href="<?= url('/admin/zpravy/nova') ?>">+ Zpráva e-mailem</a>
+    <a class="btn btn-ghost" href="<?= url('/admin/dokumenty/novy') ?>">+ Nahrát dokument</a>
+    <a class="btn btn-ghost" href="<?= url('/admin/uzivatele/novy') ?>">+ Přidat obyvatele</a>
+    <a class="btn btn-ghost" href="<?= url('/admin/zaloha') ?>">Stáhnout zálohu</a>
+  </div>
+  <?php require __DIR__ . '/_dash.php'; ?>
   <?php $onb = onboarding_summary(); if ($onb['waiting'] && !$onb['hidden']): ?>
   <div class="card onb-card">
     <div class="onb-card-head"><h2>Průvodce nastavením</h2><span class="onb-count"><?= $onb['done'] ?> z <?= $onb['total'] ?> hotovo</span></div>
@@ -36,14 +44,6 @@
     </ul>
   </section>
   <?php endif; endif ?>
-  <?php require __DIR__ . '/_dash.php'; ?>
-  <div class="actions dsh-actions">
-    <a class="btn" href="<?= url('/admin/aktuality/nova') ?>">+ Nová aktualita</a>
-    <a class="btn btn-ghost" href="<?= url('/admin/zpravy/nova') ?>">+ Zpráva e-mailem</a>
-    <a class="btn btn-ghost" href="<?= url('/admin/dokumenty/novy') ?>">+ Nahrát dokument</a>
-    <a class="btn btn-ghost" href="<?= url('/admin/uzivatele/novy') ?>">+ Přidat obyvatele</a>
-    <a class="btn btn-ghost" href="<?= url('/admin/zaloha') ?>">Stáhnout zálohu</a>
-  </div>
   <?php if ($external): ?>
   <div class="card card-soft">
     <h2>Převod souborů ze starého webu</h2>
