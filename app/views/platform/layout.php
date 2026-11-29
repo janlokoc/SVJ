@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?= e(($title ?? '') . ' · Správa platformy SVJ') ?></title>
-<link rel="icon" href="<?= asset('favicon.svg') ?>" type="image/svg+xml">
+<?= favicon_links() ?>
 <link rel="apple-touch-icon" href="<?= asset('icon-sluzba-180.png') ?>">
 <meta name="apple-mobile-web-app-title" content="<?= e(pset('service_name')) ?>">
 <link rel="stylesheet" href="<?= asset('style.css') ?>">

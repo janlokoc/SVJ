@@ -8,7 +8,7 @@
 <title><?= e($pageTitle) ?></title>
 <?= platform_seo_head((string) ($GLOBALS['PATH'] ?? '/'), $pageTitle) ?>
 <?= $GLOBALS['HEAD_EXTRA'] ?? '' ?>
-<link rel="icon" href="<?= asset('favicon.svg') ?>" type="image/svg+xml">
+<?= favicon_links() ?>
 <link rel="apple-touch-icon" href="<?= asset('icon-sluzba-180.png') ?>">
 <meta name="apple-mobile-web-app-title" content="<?= e(pset('service_name')) ?>">
 <link rel="stylesheet" href="<?= asset('style.css') ?>">

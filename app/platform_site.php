@@ -49,6 +49,10 @@ if ($METHOD === 'GET' && $PATH === '/kdo-za-tim-stoji/foto') {
     readfile($f);
     exit;
 }
+// Ikona pro vyhledávače (Google ve výsledcích bere favicon na stálé adrese, PNG/ICO o straně násobku 48 px).
+if ($METHOD === 'GET' && $PATH === '/favicon.ico') {
+    favicon_send();
+}
 if ($METHOD === 'GET' && $PATH === '/robots.txt') {
     header('Content-Type: text/plain; charset=utf-8');
     echo platform_robots_txt();

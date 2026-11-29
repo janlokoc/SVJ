@@ -2629,3 +2629,22 @@ function cz_vocative(string $name): string
         default => $n,                                                                 // Marie, Lucie, Jiří, Ivo
     };
 }
+
+/** /favicon.ico: ikona webu (16, 32 a 48 px) se stálou adresou a dlouhou platností v mezipaměti. */
+function favicon_send(): never
+{
+    header('Content-Type: image/x-icon');
+    header('Cache-Control: public, max-age=604800');
+    header('X-Content-Type-Options: nosniff');
+    readfile(dirname(__DIR__) . '/assets/favicon.ico');
+    exit;
+}
+
+/** Odkazy na ikonu v hlavičce: SVG pro prohlížeče, PNG 96 px a /favicon.ico na stálé adrese (bez ?v=) pro vyhledávače. */
+function favicon_links(): string
+{
+    return '<link rel="icon" href="' . e(url('/favicon.ico')) . '" sizes="48x48">' . "\n"
+        . '<link rel="icon" href="' . e(url('/assets/favicon-96.png')) . '" type="image/png" sizes="96x96">' . "\n"
+        . '<link rel="icon" href="' . e(asset('favicon.svg')) . '" type="image/svg+xml">';
+}
+
