@@ -2389,3 +2389,7 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .zu-res { list-style: none; padding-left: 0; }
 .zu-res small { display: block; margin: -.2rem 0 .4rem 2rem; }
 .zu-buttons { margin: .6rem 0; }
+/* AI blok G */
+.ai-status.is-warn { color: var(--warn); }
+.aictx-preview { white-space: pre-wrap; font-size: .85rem; background: var(--soft); border: 1px solid var(--line); padding: .75rem; border-radius: .4rem; max-height: 24rem; overflow: auto; }
+.aictx-rules textarea { min-height: 14rem; font-family: inherit; }

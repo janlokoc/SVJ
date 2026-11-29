@@ -310,8 +310,10 @@ final class AiTest extends TestCase
         $this->assertNull(FakeAiClient::$ctor['baseUrl']);
         $prompt = $call['messages'][0]['content'];
         $this->assertSame('user', $call['messages'][0]['role']);
-        $this->assertSame(AI_TASKS['draft'][1] . "\n\nSpolečenství: " . site('full') . "\n\n<kontext>\nTermín: 3. 12. 2026\n</kontext>\n\n<text>\nOdstávka vody\n</text>", $prompt);
-        $this->assertSame(AI_SYSTEM, $call['system']);
+        // Oznámení dostane kontext domu (app/ext/aictx_lib.php) v systémové zprávě, název společenství je v něm.
+        $this->assertSame(AI_TASKS['draft'][1] . "\n\n<kontext>\nTermín: 3. 12. 2026\n</kontext>\n\n<text>\nOdstávka vody\n</text>", $prompt);
+        $this->assertSame(ai_system_blocks(AI_SYSTEM, aictx_house()), $call['system']);
+        $this->assertStringContainsString('Společenství: ' . site('full'), $call['system'][1]['text']);
         $this->assertSame(16000, $call['maxTokens']);
         $this->assertSame(['effort' => 'low'], $call['outputConfig']);
         $this->assertSame(ai_settings()['model'], $call['model']);

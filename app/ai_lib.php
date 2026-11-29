@@ -215,16 +215,42 @@ function ai_run(string $task, string $input, string $context = ''): array
     if (in_array($task, ['polish', 'shorten'], true)) {
         $context = '';
     }
-    $result = ai_text_call(AI_TASKS[$task][1] . "\n\nSpolečenství: " . site('full'), $task, $input, $context);
+    // Kontext domu (app/ext/aictx_lib.php): statický blok do systémové zprávy (prompt caching), doplněk zadání podle úkolu.
+    $house = function_exists('aictx_for_task') ? aictx_for_task($task) : ['house' => '', 'extra' => ''];
+    $instruction = AI_TASKS[$task][1] . ($house['house'] === '' ? "\n\nSpolečenství: " . site('full') : '') . ($house['extra'] !== '' ? "\n\n" . $house['extra'] : '');
+    $result = ai_text_call($instruction, $task, $input, $context, $house['house']);
     if (isset($result['message'])) {
         ai_count_use();
         ai_track_tokens($result['message']);
         unset($result['message']);
     }
+    // Upozornění (např. „věc potřebuje kvalifikovanou většinu“) se do pole nevkládá, ukáže se zvlášť.
+    if (isset($result['text']) && $house['extra'] !== '' && function_exists('aictx_split_note')) {
+        [$text, $note] = aictx_split_note($result['text']);
+        if ($text !== '') {
+            $result['text'] = $text;
+            if ($note !== '') {
+                $result['note'] = $note;
+            }
+        }
+    }
     return $result;
 }
+/**
+ * Systémová zpráva jako bloky textu; poslední blok nese značku pro prompt caching. Statické části musí jít první
+ * (pravidla služby, pak údaje domu), aby se prefix mezi požadavky neměnil. Pod minimální délkou se cache prostě nepoužije.
+ */
+function ai_system_blocks(string ...$parts): array
+{
+    $parts = array_values(array_filter($parts, fn($p) => trim($p) !== ''));
+    $blocks = array_map(fn($p) => ['type' => 'text', 'text' => $p], $parts);
+    if ($blocks) {
+        $blocks[count($blocks) - 1]['cacheControl'] = ['type' => 'ephemeral'];
+    }
+    return $blocks;
+}
 /** Volání modelu bez kontroly limitů: vrací ['text' => …, 'truncated' => bool, 'message' => odpověď] nebo ['error' => …]. */
-function ai_text_call(string $instruction, string $task, string $input, string $context = ''): array
+function ai_text_call(string $instruction, string $task, string $input, string $context = '', string $house = ''): array
 {
     if (ai_demo()) {
         return ['text' => ai_demo_text($task, $input), 'truncated' => false];   // bez 'message' – nic se nepočítá ani neúčtuje
@@ -236,7 +262,7 @@ function ai_text_call(string $instruction, string $task, string $input, string $
         // Když model žádost z bezpečnostních důvodů odmítne, zkusí ji služba sama na náhradním modelu.
         // Krátké úpravy textu nepotřebují dlouhé přemýšlení: nízké úsilí = odpověď za pár sekund (hosting požadavek
         // po určité době utne). Zápis ze schůze je delší a náročnější, proto střední.
-        $message = $client->beta->messages->create(maxTokens: 16000, messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'], system: AI_SYSTEM,
+        $message = $client->beta->messages->create(maxTokens: 16000, messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'], system: $house !== '' ? ai_system_blocks(AI_SYSTEM, $house) : AI_SYSTEM,
             outputConfig: ['effort' => $task === 'minutes' ? 'medium' : 'low'],
             fallbacks: 'default', betas: ['server-side-fallback-2026-07-01'], requestOptions: ai_request_options($cfg));
     } catch (\Anthropic\Core\Exceptions\AuthenticationException | \Anthropic\Core\Exceptions\PermissionDeniedException $e) {
