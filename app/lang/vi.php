@@ -1294,4 +1294,6 @@ return [
     'Zdržuji se' => 'Tôi bỏ phiếu trắng',
     'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' => '<strong>Đồng ý</strong> được chọn sẵn – chỉ có hiệu lực khi bạn xác nhận. Nếu bạn không xác nhận trước khi kết thúc biểu quyết, bạn được tính là “bỏ phiếu trắng”.',
     'Do konce hlasování ho můžete změnit.' => 'Bạn có thể thay đổi cho đến khi kết thúc biểu quyết.',
+    'Potřebuji víc času' => 'Tôi cần thêm thời gian',
+    'Výbor uvidí, že potřebujete víc času. O prodloužení rozhoduje předsedající.' => 'Ban quản trị sẽ thấy bạn cần thêm thời gian. Chủ tọa quyết định việc gia hạn.',
 ];

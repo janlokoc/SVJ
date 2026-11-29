@@ -1294,4 +1294,6 @@ return [
     'Zdržuji se' => 'I abstain',
     'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' => '<strong>Agree</strong> is preselected – it counts only once you confirm it. If you confirm nothing before voting ends, you are counted as “abstained”.',
     'Do konce hlasování ho můžete změnit.' => 'You can change it until voting ends.',
+    'Potřebuji víc času' => 'I need more time',
+    'Výbor uvidí, že potřebujete víc času. O prodloužení rozhoduje předsedající.' => 'The committee will see that you need more time. The chair decides on extending.',
 ];

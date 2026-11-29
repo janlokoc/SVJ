@@ -1294,4 +1294,6 @@ return [
     'Zdržuji se' => 'Утримуюся',
     'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' => 'Попередньо вибрано <strong>згоду</strong> – вона діє, лише коли її підтвердите. Якщо до кінця голосування нічого не підтвердите, вас зарахують як «утримався».',
     'Do konce hlasování ho můžete změnit.' => 'До кінця голосування його можна змінити.',
+    'Potřebuji víc času' => 'Мені потрібно більше часу',
+    'Výbor uvidí, že potřebujete víc času. O prodloužení rozhoduje předsedající.' => 'Комітет побачить, що вам потрібно більше часу. Про продовження вирішує головуючий.',
 ];

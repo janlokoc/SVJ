@@ -1294,4 +1294,6 @@ return [
     'Zdržuji se' => 'Zdržiavam sa',
     'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' => 'Predvolený je <strong>súhlas</strong> – platí, až keď ho potvrdíte. Ak do konca hlasovania nič nepotvrdíte, počítate sa ako „zdržal sa“.',
     'Do konce hlasování ho můžete změnit.' => 'Do konca hlasovania ho môžete zmeniť.',
+    'Potřebuji víc času' => 'Potrebujem viac času',
+    'Výbor uvidí, že potřebujete víc času. O prodloužení rozhoduje předsedající.' => 'Výbor uvidí, že potrebujete viac času. O predĺžení rozhoduje predsedajúci.',
 ];
