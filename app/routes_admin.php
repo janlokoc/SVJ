@@ -450,6 +450,9 @@ $route('GET', '/admin/zavady', function () {
     $tickets = all("SELECT t.*, u.name author_name, " . units_sql('u') . " author_units, u.phone author_phone, u.email author_email, a.name assignee_name
         FROM tickets t LEFT JOIN users u ON u.id = t.user_id LEFT JOIN users a ON a.id = t.assignee_id WHERE $where
         ORDER BY t.status = 'done', CASE WHEN t.due_date = '' THEN 1 ELSE 0 END, t.due_date, t.id DESC");
+    if (function_exists('havarie_sort')) {
+        $tickets = havarie_sort($tickets);   // naléhavá (havárie) nahoru – app/ext/havarie_lib.php
+    }
     $counts = [
         'otevrene' => (int) val("SELECT COUNT(*) FROM tickets WHERE status <> 'done'"),
         'moje' => (int) val("SELECT COUNT(*) FROM tickets WHERE status <> 'done' AND assignee_id = ?", [$me['id']]),

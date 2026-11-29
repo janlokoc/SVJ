@@ -286,7 +286,12 @@ $route('POST', '/zavady', function () {
         q('INSERT INTO ticket_files (ticket_id, filename, original_name, size) VALUES (?,?,?,?)', [$ticketId, $file, mb_substr($orig, 0, 250), $size]);
     }
     ticket_log_add($ticketId, 'created', '');
-    ticket_notify_admins(one('SELECT * FROM tickets WHERE id = ?', [$ticketId]), 'Nové hlášení', $u['name'] . ":\n" . $body . ($stored ? "\n\nPřílohy: " . count($stored) : ''));
+    // Havárie (app/ext/havarie_lib.php): priorita „naléhavé“ a e-mail správcům s předmětem HAVÁRIE.
+    $hav = function_exists('havarie_on_new_ticket') ? havarie_on_new_ticket($ticketId, $subject . ".\n" . $body) : [];
+    ticket_notify_admins(one('SELECT * FROM tickets WHERE id = ?', [$ticketId]), $hav ? 'HAVÁRIE' : 'Nové hlášení', ($hav ? havarie_mail_text($hav) . "\n\n" : '') . $u['name'] . ":\n" . $body . ($stored ? "\n\nPřílohy: " . count($stored) : ''));
+    if ($hav) {
+        $_SESSION['havarie_kinds'] = $hav;
+    }
     flash('Děkujeme, výbor Vaši závadu nebo požadavek dostal' . ($stored ? ' i s přílohami (' . count($stored) . ')' : '') . '. Stav řešení uvidíte na této stránce.');
     redirect('/zavady');
 });

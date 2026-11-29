@@ -1003,3 +1003,54 @@ document.querySelectorAll('[data-rcpt-units]').forEach((box) => {
     if (name && !name.value && type === 'kind') name.value = btn.textContent.trim();
   }));
 });
+
+/* AI blok H: rozpoznání havárie už během psaní hlášení závady (bez AI). Vzory a pravidla jsou stejné jako na serveru
+   (app/ext/havarie_lib.php havarie_detect) – přicházejí v data-havarie. Ukáže upozornění s havarijními čísly a pokyny. */
+document.querySelectorAll('form[data-havarie]').forEach((form) => {
+  let rules;
+  try { rules = JSON.parse(form.dataset.havarie); } catch (err) { return; }
+  const box = form.querySelector('[data-havarie-box]');
+  if (!box || !rules.kinds) return;
+  const neg = new RegExp(rules.neg);
+  const stale = new RegExp(rules.stale);
+  const staleBut = new RegExp(rules.staleBut);
+  const kinds = Object.entries(rules.kinds).map(([k, ps]) => [k, ps.map((p) => new RegExp(p, 'g'))]);
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ \t ]+/g, ' ');
+  const detect = (text) => {
+    const found = new Set();
+    norm(text).split(/[.!?;\n]+/).forEach((raw) => {
+      const s = raw.trim();
+      if (s === '' || (stale.test(s) && !staleBut.test(s))) return;
+      kinds.forEach(([k, ps]) => {
+        if (found.has(k)) return;
+        ps.some((re) => [...s.matchAll(re)].some((m) => {
+          const before = s.slice(0, m.index).trim().split(/\s+/).slice(-3).join(' ');
+          if (neg.test(before + ' ' + m[0])) return false;
+          found.add(k);
+          return true;
+        }));
+      });
+    });
+    return Object.keys(rules.kinds).filter((k) => found.has(k));
+  };
+  form.havarieDetect = detect;
+  const fields = ['subject', 'body'].map((n) => form.querySelector('[name=' + n + ']')).filter(Boolean);
+  let timer = null;
+  const update = () => {
+    const found = detect(fields.map((f) => f.value).join('.\n'));
+    box.hidden = found.length === 0;
+    box.querySelectorAll('[data-havarie-kind]').forEach((li) => { li.hidden = !found.includes(li.dataset.havarieKind); });
+  };
+  fields.forEach((f) => f.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 250); }));
+  update();
+});
+/* AI blok H: „Navrhnout úkoly ze zápisu“ u zápisu ze shromáždění – zápis se neukládá, proto se text ze stránky
+   (průběh jednání a poznámky) přiloží k formuláři až při odeslání. */
+document.querySelectorAll('form[data-zu-minutes]').forEach((form) => form.addEventListener('submit', () => {
+  const parts = [];
+  const notes = document.querySelector('.minutes-ai textarea[name=notes]');
+  const body = document.getElementById('minutes-body');
+  if (body) parts.push(body.innerText.trim());
+  if (notes && notes.value.trim() !== '') parts.push(notes.value.trim());
+  form.querySelector('input[name=text]').value = parts.join('\n\n');
+}));

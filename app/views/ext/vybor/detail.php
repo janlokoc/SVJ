@@ -135,6 +135,7 @@
   <section class="card" id="zverejneni">
     <h2>Zápis</h2>
     <p><a class="btn btn-small" href="<?= url('/admin/schuze-vyboru/' . $id . '/zapis') ?>">Otevřít zápis k tisku</a> <span class="hint">Zápis se sestaví z účasti, programu a hlasování. Vytiskněte ho nebo uložte jako PDF.</span></p>
+    <?php if (!$ro && function_exists('zu_buttons')) { echo zu_buttons('schuze', $id); } /* AI blok H: úkoly ze zápisu */ ?>
     <?php if ($doc): ?>
       <p>Zveřejněno v Dokumentech: <a href="<?= url('/soubor/' . $doc['id']) ?>"><?= e($doc['title']) ?></a> <small class="muted">(<?= e(VISIBILITY[$doc['visibility']] ?? '') ?>)</small></p>
       <?php if (!$ro): ?><form method="post" action="<?= $act ?>" data-confirm="Zápis z Dokumentů odebrat?"><?= csrf_field() ?><input type="hidden" name="do" value="unpublish"><button class="link-danger" type="submit">Zrušit zveřejnění</button></form><?php endif ?>

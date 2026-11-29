@@ -2367,3 +2367,25 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .admin-tabs a[aria-current] .plan-tag { color: inherit; }
 .rcpt-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .2rem 0 .8rem; }
 .lang-note { color: var(--muted); font-size: .8rem; }
+
+/* AI blok H: upozornění na havárii u hlášení závady, priorita v administraci, úkoly ze zápisu */
+.hav-box { border: 2px solid var(--accent); border-radius: 12px; padding: .9rem 1rem; margin: .5rem 0 1rem; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.hav-box[hidden] { display: none; }
+.hav-box h2 { margin: 0 0 .4rem; font-size: 1.15rem; color: var(--accent); }
+.hav-phones { list-style: none; padding: 0; margin: .3rem 0 .6rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .35rem; }
+.hav-phones li { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .35rem .6rem; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+.hav-phones span { font-size: .85rem; line-height: 1.2; overflow-wrap: anywhere; }
+.hav-phones a { font: 700 1.1rem var(--display); white-space: nowrap; text-decoration: none; }
+.hav-general a { font-size: 1rem; }
+.hav-advice { margin: .3rem 0 .5rem; padding-left: 1.2rem; }
+.hav-admin { border-left: 4px solid var(--accent); padding: .4rem .8rem; margin: .6rem 0; background: color-mix(in srgb, var(--accent) 6%, var(--surface)); border-radius: 6px; }
+.hav-admin p { margin: .2rem 0; }
+.hav-tag { background: var(--accent); color: #fff; }
+.hav-admin-mark { margin: .3rem 0; }
+.zu-table td { vertical-align: top; }
+.zu-table input[type=text] { width: 100%; min-width: 12rem; }
+@media (min-width: 760px) { .zu-table td:nth-child(2) { width: 45%; } }
+.zu-demo { font-size: .8rem; }
+.zu-res { list-style: none; padding-left: 0; }
+.zu-res small { display: block; margin: -.2rem 0 .4rem 2rem; }
+.zu-buttons { margin: .6rem 0; }
