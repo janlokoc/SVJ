@@ -180,7 +180,7 @@ function aictx_rules_summarize(string $text): array
         . 'U kvalifikované většiny a souhlasu všech vyjmenuj konkrétní věci, jak je stanovy uvádějí. Drž se znění stanov a nic nedoplňuj ze zákona ani z obecných znalostí. '
         . 'Nepiš zástupné poznámky typu [doplnit]; co z úryvků jasně nevyplývá, vynech. Pravidla výboru uveď zvlášť až za pravidly shromáždění.', 'polish', mb_substr($text, 0, 4000));
     if (isset($r['message'])) {
-        ai_count_use();
+        ai_count_use($r['message'], 'Pravidla hlasování ze stanov');
         ai_track_tokens($r['message']);
         unset($r['message']);
     }

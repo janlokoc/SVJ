@@ -251,7 +251,7 @@ function zu_propose(array $src, array $people): array
     }
     $r = ai_text_call(ZU_INSTRUCTION . "\n\nSpolečenství: " . site('full'), 'ukoly', $src['text'], $context);
     if (isset($r['message'])) {
-        ai_count_use();
+        ai_count_use($r['message'], 'Úkoly a usnesení ze zápisu');
         ai_track_tokens($r['message']);
     }
     if (isset($r['error'])) {

@@ -14,8 +14,20 @@ final class CreditTest extends TestCase
 {
     private array $saved = [];
 
+    /**
+     * Mechanismus ročních doplňků k předplatnému (addon_*) se zkouší na zkušebním doplňku se starými cenami sledování katastru
+     * (1 490 Kč za dům vč. 1 LV, 990 Kč další LV) – od 2027 se katastr platí za kontrolu z kreditu a doplňkem už není.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $GLOBALS['BILLING_ADDONS']['katastr'] = ['name' => 'Sledování změn v katastru', 'price' => fn(int $lv): int => $lv <= 0 ? 0 : 1490 + ($lv - 1) * 990,
+            'qty' => fn(int $lv): string => $lv . ' LV'];
+    }
+
     protected function tearDown(): void
     {
+        unset($GLOBALS['BILLING_ADDONS']['katastr']);
         foreach ($this->saved as $k => $v) {
             if ($v === null) {
                 pq('DELETE FROM platform_settings WHERE key = ?', [$k]);
@@ -83,7 +95,7 @@ final class CreditTest extends TestCase
             $this->assertContains($c, $cols);
         }
         $this->assertContains('addons', array_column(platform_db()->query('PRAGMA table_info(payments)')->fetchAll(), 'name'));
-        $this->assertSame(['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'sms_free_premium' => 100], CREDIT_DEFAULTS);
+        $this->assertSame(['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'price_online_meeting_free' => 500, 'sms_free_premium' => 100], CREDIT_DEFAULTS);
         foreach (array_keys(CREDIT_DEFAULTS) as $k) {
             $this->pset($k, null);
             $this->assertSame(CREDIT_DEFAULTS[$k], credit_setting($k));
@@ -92,7 +104,7 @@ final class CreditTest extends TestCase
         $this->assertSame(25, credit_setting('bankid_price'));
         $this->pset('bankid_price', 'nesmysl');
         $this->assertSame(19, credit_setting('bankid_price'), 'neplatná hodnota = výchozí');
-        $this->assertSame(['topup', 'sms', 'exekuce', 'bankid', 'online', 'refund', 'fix', 'expire', 'migrate'], array_keys(CREDIT_KINDS));
+        $this->assertSame(['topup', 'sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote', 'refund', 'fix', 'expire', 'migrate'], array_keys(CREDIT_KINDS));
         $this->assertSame('1 234,50 Kč', str_replace("\u{a0}", ' ', credit_money(123450)));
         $this->assertSame('99 Kč', str_replace("\u{a0}", ' ', credit_money(9900)));
         $this->assertSame('−1,50 Kč', str_replace("\u{a0}", ' ', credit_money(-150)));
@@ -209,7 +221,7 @@ final class CreditTest extends TestCase
         $this->pset('account', '19-2000145399/0800');
         $this->pset('vat_payer', '1');
         $t = $this->house();
-        $this->assertSame('Dobít lze 300 až 100 000 Kč.', str_replace("\u{a0}", ' ', (string) credit_topup_order($t, 299)));
+        $this->assertSame('Dobít lze 100 až 100 000 Kč.', str_replace("\u{a0}", ' ', (string) credit_topup_order($t, 99)));
         $this->assertIsString(credit_topup_order($t, 100001));
         $p = credit_topup_order($t, 500);
         $this->assertSame(['credit', 500, '500', 21], [$p['kind'], (int) $p['amount'], $p['item'], (int) $p['vat_rate']]);
@@ -329,7 +341,7 @@ final class CreditTest extends TestCase
         // nastavení cen v konzoli: klíče a aktuální hodnoty
         $f = credit_console_fields();
         $this->assertArrayNotHasKey('price_online_meeting', $f, 'online meetings are included, no price in the console');
-        foreach (['sms_price_h', 'rej_price_exekuce', 'bankid_price', 'rej_price_katastr_house', 'rej_price_katastr_lv_extra', 'credit_valid_months', 'credit_low_h', 'sms_free_premium'] as $k) {
+        foreach (['sms_price_h', 'rej_price_exekuce', 'bankid_price', 'rej_price_katastr_check', 'credit_valid_months', 'credit_low_h', 'sms_free_premium'] as $k) {
             $this->assertArrayHasKey($k, $f);
         }
     }
@@ -369,7 +381,7 @@ final class CreditTest extends TestCase
         foreach (CREDIT_TOPUPS as $a) {
             $this->assertStringContainsString('value="' . $a . '"', $html);
         }
-        $this->assertStringContainsString('name="custom" min="300"', $html);
+        $this->assertStringContainsString('name="custom" min="100"', $html);
         $this->assertStringContainsString('Lustrace v Centrální evidenci exekucí', $html);
     }
 
@@ -386,14 +398,14 @@ final class CreditTest extends TestCase
         $this->assertStringContainsString('Služby z kreditu a doplňky', $html);
         $this->assertMatchesRegularExpression('~Lustrace v Centrální evidenci exekucí</strong><br>~', $html, 'spuštěná funkce bez štítku');
         $this->assertMatchesRegularExpression('~Hlasování s ověřením přes Bank iD</strong> <span class="tag">připravujeme</span>~', $html);
-        $this->assertMatchesRegularExpression('~Sledování změn v katastru</strong> <span class="tag">připravujeme</span>~', $html, 'beta se veřejně ukazuje jako připravujeme');
+        $this->assertMatchesRegularExpression('~Kontrola změn v katastru</strong> <span class="tag">připravujeme</span>~', $html, 'beta se veřejně ukazuje jako připravujeme');
         $this->assertStringNotContainsString('tag-beta', $html);
         $this->assertStringContainsString('99 Kč', $html);
         $this->assertStringNotContainsString('119,79 Kč', $html, 'only prices without VAT');
         $this->assertStringNotContainsString('s DPH', $html);
         $this->assertStringContainsString('za každý dotaz, z kreditu', $html, 'unit says per use');
-        $this->assertStringContainsString('ročně za dům vč. 1 LV', $html, 'unit says per year');
-        $this->assertStringContainsString('1 490 Kč', $html);
+        $this->assertStringContainsString('za každý list vlastnictví a kontrolu, z kreditu', $html, 'katastr: za kontrolu');
+        $this->assertStringContainsString('149 Kč', $html);
         $this->assertStringNotContainsString('490 Kč</strong><br><small class="muted">za shromáždění', $html, 'online meeting has no price');
         $this->assertStringContainsString('1,50 Kč', $html);
         $this->assertStringContainsString('Hlídání insolvencí vlastníků', $html);
@@ -401,7 +413,7 @@ final class CreditTest extends TestCase
         $this->assertMatchesRegularExpression('~Hlídání insolvencí vlastníků.*?v ceně – Standard i Premium~s', $html);
         $this->assertMatchesRegularExpression('~Shromáždění online nebo hybridně.*?v ceně – Standard i Premium~s', $html);
         $this->assertStringContainsString('v ceně – všechny edice', $html);
-        $this->assertStringContainsString('300 Kč', $html, 'nejmenší dobití');
+        $this->assertStringContainsString('od 100 Kč', $html, 'nejmenší dobití');
     }
 
     // ---------- Doplňky k předplatnému ----------

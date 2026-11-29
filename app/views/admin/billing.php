@@ -35,7 +35,7 @@
     <ul class="usage">
       <?php foreach ($usage as $k => $u): [$label, $unit] = PLAN_LIMITS[$k]; if ($k === 'ai' && !ai_configured()) { continue; } $pct = $u['limit'] ? min(100, (int) round(100 * $u['used'] / $u['limit'])) : 0; ?>
       <li<?= $u['limit'] && $pct >= 100 ? ' class="is-full"' : ($u['limit'] && $pct >= 80 ? ' class="is-near"' : '') ?>><span><?= e($label) ?></span>
-        <strong><?= number_format($u['used'], 0, ',', "\u{a0}") ?><?= $u['limit'] ? ' z ' . number_format($u['limit'], 0, ',', "\u{a0}") : '' ?><?= $unit !== '' ? ' ' . $unit : '' ?><?= $u['limit'] ? '' : ' <small class="muted">· bez omezení</small>' ?></strong>
+        <strong><?= number_format($u['used'], 0, ',', "\u{a0}") ?><?= $u['limit'] ? ' z ' . number_format($u['limit'], 0, ',', "\u{a0}") : '' ?><?= $unit !== '' ? ' ' . $unit : '' ?><?= $u['limit'] ? '' : ($k === 'ai' ? ' <small class="muted">· jen za <a href="#ai-kredity">AI kredity</a></small>' : ' <small class="muted">· bez omezení</small>') ?></strong>
         <?php if ($u['limit']): ?><progress class="bar" value="<?= min($u['used'], $u['limit']) ?>" max="<?= $u['limit'] ?>"></progress><?php endif ?></li>
       <?php endforeach ?>
     </ul>
@@ -146,25 +146,30 @@
   </div>
 
   <div class="card" id="ai-kredity">
-    <h2>AI pomocník a asistent</h2>
-    <?php $aiLimit = $usage['ai']['limit']; $aiUsed = $usage['ai']['used']; $credits = (int) ($t['ai_credits'] ?? 0); $packN = pset_int('ai_pack', 1, 100000); $packP = pset_int('price_ai_pack', 0, 1000000); ?>
-    <p>Tento měsíc využito <strong><?= $aiUsed ?><?= $aiLimit ? ' z ' . $aiLimit : '' ?></strong> použití AI<?= $aiLimit ? '' : ' (bez omezení)' ?><?= $credits ? ' · dokoupené kredity: <strong>' . $credits . '</strong>' : '' ?>.</p>
+    <h2>AI</h2>
+    <?php $aiLimit = (int) ai_settings()['limit']; $aiUsed = ai_used(); $credits = ai_credits(); $spent = (int) setting('ai_cred_' . date('Y-m'), '0'); ?>
+    <p><?php if ($aiLimit): ?>V ceně edice je <strong><?= $aiLimit ?></strong> použití AI měsíčně – tento měsíc využito <strong><?= min($aiUsed, $aiLimit) ?> z <?= $aiLimit ?></strong>.<?php else: ?>V edici <?= e(EDITIONS[$edition] ?? '') ?> není AI v ceně – platí se z kreditu služeb.<?php endif ?>
+      Kredit služeb: <strong><?= number_format($credits, 0, ',', "\u{a0}") ?> Kč</strong><?= $spent ? ' · na AI tento měsíc ' . $spent . ' Kč' : '' ?>.</p>
     <?php if ($aiLimit): ?><progress class="bar bar-wide" value="<?= min($aiUsed, $aiLimit) ?>" max="<?= $aiLimit ?>"></progress><?php endif ?>
-    <p class="hint">Do limitu se počítá každá otázka AI asistentovi a každý text od AI pomocníka. Limit se obnoví prvního dne v měsíci; když dojde, čerpají se dokoupené kredity, které nepropadají.</p>
+    <p class="hint">AI nad rámec edice se platí z kreditu služeb: 1 kredit = 1 Kč bez DPH, odečítá se podle náročnosti dotazu<?= $aiLimit ? ', až se vyčerpají použití v ceně (obnoví se 1. dne v měsíci)' : '' ?>. Týdenní doporučení autopilota je v ceně a kredit nečerpá.</p>
+    <p class="actions"><a class="btn" href="<?= url('/admin/kredit') ?>#dobit">Dobít kredit služeb</a> <a class="btn btn-ghost" href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI – kdo, kdy a na co</a></p>
+    <details class="ai-advice"><summary>Kolik kreditu na AI počítat?</summary>
+      <p>Orientační spotřeba:</p>
+      <ul><?php foreach (AI_CREDIT_EXAMPLES as [$what, $n]): ?><li><?= e($what) ?>: <strong><?= e($n) ?> kredity</strong></li><?php endforeach ?></ul>
+      <p>Na běžný provoz doporučujeme:</p>
+      <ul><?php foreach (AI_CREDIT_ADVICE as [$who, $how]): ?><li><?= e($who) ?>: <strong><?= e($how) ?></strong></li><?php endforeach ?></ul>
+      <p class="muted">Jde o odhad – skutečná spotřeba závisí na délce textů a dokumentů. Kredit platí 24 měsíců od dobití.</p>
+    </details>
     <?php if ($creditsPayment): $cp = $creditsPayment; ?>
-      <h3>Platba za <?= (int) $cp['item'] ?> AI kreditů</h3>
+      <h3>Dřívější objednávka AI kreditů (<?= money_czk((int) $cp['amount']) ?>)</h3>
+      <p class="hint">Po zaplacení se částka připíše do kreditu služeb.</p>
       <?php if ($cp['status'] === 'claimed'): ?><div class="flash flash-info">Platbu jste nahlásili jako odeslanou <?= cz_datetime($cp['claimed_at']) ?>. Čeká na potvrzení provozovatelem.</div><?php endif ?>
       <div class="pay"><?php if ($creditsQr): ?><div class="pay-qr"><?= $creditsQr ?><small>Načtěte v bankovní aplikaci</small></div><?php endif ?>
         <dl class="pay-data"><dt>Částka</dt><dd><strong><?= pay_money($cp) ?></strong><?= pay_vat_hint($cp) ?></dd><?php if ($iban): ?><dt>Číslo účtu</dt><dd><?= e(pset('account')) ?></dd><?php endif ?><dt>Variabilní symbol</dt><dd><code><?= e($cp['vs']) ?></code></dd></dl></div>
       <div class="actions">
-        <?php if ($cp['status'] === 'pending'): ?><form method="post" action="<?= url('/admin/predplatne/ai-kredity') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="claim"><button class="btn" type="submit">Platbu za AI kredity jsem odeslal(a)</button></form><?php endif ?>
-        <a class="btn btn-ghost" href="<?= url('/admin/predplatne/doklad/' . $cp['id']) ?>">Zálohová faktura k tisku</a>
+        <?php if ($cp['status'] === 'pending'): ?><form method="post" action="<?= url('/admin/predplatne/ai-kredity') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="claim"><button class="btn" type="submit">Platbu jsem odeslal(a)</button></form><?php endif ?>
         <?php if ($cp['status'] === 'pending'): ?><form method="post" action="<?= url('/admin/predplatne/ai-kredity') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="cancel"><button class="btn btn-ghost" type="submit">Zrušit objednávku</button></form><?php endif ?>
       </div>
-    <?php elseif ($aiLimit && $packP): ?>
-      <form method="post" action="<?= url('/admin/predplatne/ai-kredity') ?>" class="storage-order"><?= csrf_field() ?><input type="hidden" name="action" value="order">
-        <label>Dokoupit AI kredity <select name="packs"><?php foreach ([1, 2, 5] as $n): ?><option value="<?= $n ?>"><?= number_format($n * $packN, 0, ',', "\u{a0}") ?> dotazů · <?= money_czk($n * $packP) ?></option><?php endforeach ?></select></label>
-        <button class="btn" type="submit">Objednat AI kredity</button></form>
     <?php endif ?>
   </div>
 

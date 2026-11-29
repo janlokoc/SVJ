@@ -104,7 +104,7 @@ final class PlanTest extends TestCase
         $this->assertSame('platby', plan_feature_for('/admin/platby'));
         $this->assertSame('rezervace', plan_feature_for('/prostory'));
         $this->assertSame('zapis', plan_feature_for('/admin/terminy/12/zapis'));
-        $this->assertSame('ai-asistent', plan_feature_for('/asistent'));
+        $this->assertNull(plan_feature_for('/asistent'), 'AI asistent je od 2027 ve všech edicích (za kredity)');
         $this->assertNull(plan_feature_for('/admin/terminy/12'));
         $this->assertNull(plan_feature_for('/anketyx'));
         $this->assertNull(plan_feature_for('/aktuality'));
@@ -306,8 +306,23 @@ final class PlanTest extends TestCase
         $this->assertTrue(plan_kept('platby'));
         $this->assertSame('on', plan_state('platby'), 'Standard zaplacený před přesunem má funkci do konce období');
         $this->assertSame('on', plan_state('rezervace'));
-        $this->assertFalse(plan_kept('ai-asistent'), 'nepřesunutá funkce se neponechává');
-        $this->assertSame('available', plan_state('ai-asistent'));
+        $this->assertFalse(plan_kept('vzhledy-plus'), 'nepřesunutá funkce se neponechává');
+        $this->assertSame('available', plan_state('vzhledy-plus'));
+    }
+
+    /** AI v ceně snížená ceníkem 2027: kdo zaplatil před změnou, má staré použití do konce zaplaceného období. */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testAiLimitKeptForPeriodPaidBeforeChange(): void
+    {
+        $this->setDumEdition('standard');
+        $this->assertSame(0, plan_ai_kept());
+        $this->assertSame(pset_int('lim_standard_ai', 0, 100000), ai_settings()['limit']);
+        $until = date('Y-m-d', strtotime('+100 day'));
+        pq("INSERT INTO payments (tenant, vs, amount, months, status, created_at, paid_at, period_from, period_to, kind, item) VALUES ('dum', '2', 1990, 12, 'paid', ?, ?, ?, ?, 'service', 'standard')",
+            ['2026-06-10 10:00:00', '2026-06-10 10:00:00', '2026-06-10', $until]);
+        $this->assertSame(30, plan_ai_kept());
+        $this->assertSame(30, ai_settings()['limit'], 'zaplaceno před změnou: 30 použití do konce období');
     }
 
     #[RunInSeparateProcess]

@@ -167,7 +167,7 @@ function aif_translate(string $kind, int $id, bool $force = false): array
         . implode(', ', array_map(fn($l) => $l . ' (' . (AIF_TR_LANG_NAMES[$l] ?? $l) . ')', $langs)) . ".\n"
         . "Odpověz JSON objektem přesně v tomto tvaru: $shape\n\n<text>\n" . json_encode(array_intersect_key($src, array_flip($fields)), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . "\n</text>";
     // Výstup ≈ počet jazyků × délka textu; ukrajinština a vietnamština potřebují víc tokenů na znak.
-    $r = aif_call(AIF_TR_SYSTEM, $prompt, 400 + (int) ceil($len * 0.6) * count($langs));
+    $r = aif_call(AIF_TR_SYSTEM, $prompt, 400 + (int) ceil($len * 0.6) * count($langs), 'Překlad do jazykových verzí');
     $data = isset($r['text']) && empty($r['truncated']) ? aif_json($r['text']) : null;
     $out = [];
     if ($data !== null) {

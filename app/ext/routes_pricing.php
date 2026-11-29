@@ -33,14 +33,15 @@ $route('POST', '/admin/hlasovani/jednorazove', function () {
     }
     $p = vote_payment($t);
     $action = post('action');
-    if ($action === 'order') {
-        $r = vote_order($t);
-        if (is_string($r)) {
-            flash($r, 'error');
-            redirect('/admin/hlasovani');
+    if ($action === 'buy') {
+        $u = user();
+        if ($err = vote_buy($t, (string) ($u['name'] ?? ''))) {
+            flash($err, 'error');
+            redirect('/admin/hlasovani/nove#jednorazove-hlasovani');
         }
-        audit('Jednorázové hlasování: objednávka', $r['amount'] . ' Kč, variabilní symbol ' . $r['vs']);
-        flash('Jednorázové hlasování je objednané. Po připsání platby ho zapneme – platební údaje jsou níže.');
+        audit('Jednorázové hlasování z kreditu služeb', money_czk(vote_price()));
+        flash('Hotovo: z kreditu služeb se strhlo ' . money_czk(vote_price()) . '. Teď můžete vypsat jedno hlasování navíc (do ' . VOTE_PASS_DAYS . ' dní).');
+        redirect('/admin/hlasovani/nove');
     } elseif ($action === 'claim' && $p && $p['status'] === 'pending') {
         pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
         audit('Jednorázové hlasování: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);

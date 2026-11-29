@@ -141,7 +141,7 @@
         <?php if (plan_has('jazyky')): ?><label class="check"><input type="checkbox" name="ai_translate"<?= setting_on('ai_translate', true) ? ' checked' : '' ?>> <span>Překládat aktuality a termíny do jazykových verzí <small>Jednou při uložení; překlad jde opravit. <a href="<?= url('/admin/preklady') ?>">Překlady</a></small></span></label><?php endif ?>
         <label class="check"><input type="checkbox" name="ai_docread"<?= setting_on('ai_docread', true) ? ' checked' : '' ?>> <span>Číst nahrané dokumenty <small>Na klepnutí navrhne název, kategorii, termín revize nebo údaje faktury; nic nepřepíše samo.</small></span></label>
       </div>
-      <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredity navíc: <strong>' . $aiCred . '</strong>' : '' ?><?= platform_enabled() && pset_int('price_ai_pack', 0, 1000000) ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dokoupit AI kredity</a>' : '' ?></p>
+      <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredity navíc: <strong>' . $aiCred . '</strong>' : '' ?><?= platform_enabled() ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dobít AI kredity</a>' : '' ?> · <a href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI</a></p>
     </fieldset>
     <?php endif ?>
     <fieldset id="gdpr">

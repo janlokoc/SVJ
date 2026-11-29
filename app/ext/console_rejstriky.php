@@ -7,7 +7,7 @@ if ($PATH === '/rejstriky') {
     if ($METHOD === 'POST' && post('action') === 'prices') {
         foreach (REJ_PRICES as $key => [$default, $label]) {
             $v = preg_replace('/\s+/', '', post($key));
-            if ($v !== '' && ctype_digit($v) && (int) $v <= 1000000 && ($key !== 'rej_katastr_days' || (int) $v >= 1)) {
+            if ($v !== '' && ctype_digit($v) && (int) $v <= 1000000 ) {
                 pset_save($key, (string) (int) $v);
             }
         }

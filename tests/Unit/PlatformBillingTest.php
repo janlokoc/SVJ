@@ -488,17 +488,19 @@ final class PlatformBillingTest extends TestCase
         $this->assertSame('Edice je zaplacená jen do ' . cz_date($firstTo) . '.', $notes[0]);
     }
 
+    /** Dřívější objednávka AI kreditů: od 2027 se zaplacená částka připíše do kreditu služeb, storno ji z něj odebere. */
     public function testBillingStornoAiCredits(): void
     {
         $t = $this->newTenant();
         pq("INSERT INTO payments (tenant, vs, amount, months, status, created_at, kind, item) VALUES (?, '9', 190, 0, 'pending', ?, 'aicredits', '200')", [$t['slug'], date('Y-m-d H:i:s')]);
         $id = (int) platform_db()->lastInsertId();
         $this->assertSame(['from' => date('Y-m-d'), 'to' => date('Y-m-d')], billing_confirm($this->payment($id), 'x'));
-        $this->assertSame(200, (int) tenant_row($t['slug'])['ai_credits']);
-        pq('UPDATE tenants SET ai_credits = 50 WHERE slug = ?', [$t['slug']]);
+        $this->assertSame(19000, credit_balance_h($t['slug']), 'zaplacených 190 Kč je v kreditu služeb');
+        $this->assertSame(0, (int) tenant_row($t['slug'])['ai_credits']);
+        credit_charge($t['slug'], 14000, 'ai', 'spotřeba');
         [, $notes] = billing_storno($this->payment($id), 'x', '');
-        $this->assertSame(0, (int) tenant_row($t['slug'])['ai_credits'], 'kredity neklesnou pod nulu');
-        $this->assertStringContainsString('200 AI kreditů', $notes[0]);
+        $this->assertSame(0, credit_balance_h($t['slug']), 'odebere se nejvýš zůstatek');
+        $this->assertStringContainsString('víc nezbývalo', $notes[0]);
     }
 
     // ---------- Doporučení ----------

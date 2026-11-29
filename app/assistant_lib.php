@@ -286,7 +286,7 @@ function assistant_ask(string $question, array $history = []): array
     if (isset($r['error'])) {
         return $r;
     }
-    ai_count_use();
+    ai_count_use(null, 'Otázka AI asistentovi');
     return ['text' => $r['text'], 'sources' => $sources];
 }
 /** Obecné volání Claude pro asistenta: vrací ['text' => …] nebo ['error' => srozumitelná věta]. */
@@ -390,6 +390,6 @@ function assistant_examples(): array
 function assistant_widget_on(): bool
 {
     $path = $GLOBALS['PATH'] ?? '/';
-    return user() && function_exists('ai_available') && ai_available() && plan_has('ai-asistent') && feature_on('asistent')
+    return user() && function_exists('ai_available') && ai_available() && ai_has_budget() && feature_on('asistent')
         && !str_starts_with($path, '/asistent') && ($GLOBALS['LAYOUT'] ?? 'layout') === 'layout';
 }

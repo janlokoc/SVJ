@@ -7,9 +7,9 @@ $browser = fn(string $f, string $alt, string $addr = '') => '<div class="lpx-bro
 $lim = fn(string $ed, string $k) => function_exists('pset_int') ? pset_int('lim_' . $ed . '_' . $k, 0, 10000000) : 0;
 $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n, 0, ',', "\u{a0}") . "\u{a0}" . $unit;
 $editions = [
-    'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled']],
-    'standard' => ['Pro běžné společenství.', ['Autopilot výboru a AI pomocník, který zná Váš dům', 'Prezence, hlasování a zápis ze shromáždění', 'Dálkové odečty a upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé']],
-    'premium' => ['Pro velké domy a správu plateb.', ['AI asistent odpovídá obyvatelům podle stanov, dokumentů i údajů jejich bytu', 'Aktuality automaticky v 5 jazycích', 'AI zápis ze shromáždění z poznámek i přepisu, ' . $num($lim('premium', 'ai'), 'použití AI') . ' měsíčně', 'Platby na jednotku s upomínkami, rezervace', 'Jazykové verze, všech 10 šablon a 10 barev']],
+    'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled', 'AI z kreditu služeb (1 kredit = 1 Kč)']],
+    'standard' => ['Pro běžné společenství.', ['Autopilot výboru, ' . number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . "\u{a0}použití AI měsíčně v ceně", 'Prezence, hlasování a zápis ze shromáždění', 'Dálkové odečty a upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé']],
+    'premium' => ['Pro velké domy a správu plateb.', ['Aktuality automaticky v 5 jazycích', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . "\u{a0}použití AI měsíčně v ceně", 'Platby na jednotku s upomínkami, rezervace', 'Jazykové verze, všech 10 šablon a 10 barev']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 ?>
@@ -43,26 +43,26 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
         <ul class="lpx-ai-grid">
           <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Autopilot: co je potřeba</h3>
             <p>Revize před termínem, nálezy, nevyřízené závady, faktury ke splatnosti, končící smlouvy, nedoplatky i zákonné lhůty na jedné obrazovce. AI k tomu každý týden napíše doporučení, co řešit nejdřív a proč. U každé položky hotová akce na klepnutí a jednou týdně souhrn e-mailem.</p></li>
-          <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Pomocník, který zná Váš dům</h3>
+          <li><span class="lpx-ai-tag is-all">Všechny edice</span><h3>Pomocník, který zná Váš dům</h3>
             <p>Oznámení, pozvánky, program i návrhy usnesení z pár poznámek – s názvem domu, funkcemi výboru a pravidly hlasování z Vašich stanov. Upozorní, když věc potřebuje kvalifikovanou většinu.</p></li>
-          <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Dokumenty se vyplní samy</h3>
+          <li><span class="lpx-ai-tag is-all">Všechny edice</span><h3>Dokumenty se vyplní samy</h3>
             <p>Z nahraného protokolu revize navrhne příští termín a nálezy, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost. Stanovy a domovní řád zařadí na správné místo.</p></li>
-          <li><span class="lpx-ai-tag">Premium</span><h3>Zápis a úkoly ze schůze</h3>
+          <li><span class="lpx-ai-tag is-all">Všechny edice</span><h3>Zápis a úkoly ze schůze</h3>
             <p>Z poznámek nebo přepisu napíše průběh jednání a ze zápisu navrhne úkoly s řešitelem a termínem. Účast a výsledky hlasování doplní web sám.</p></li>
         </ul></div>
       <div><h3 class="lpx-ai-col">Pro obyvatele</h3>
         <ul class="lpx-ai-grid">
-          <li><span class="lpx-ai-tag">Premium</span><h3>Asistent, který ví, jak to u Vás chodí</h3>
+          <li><span class="lpx-ai-tag is-all">Všechny edice</span><h3>Asistent, který ví, jak to u Vás chodí</h3>
             <p>„Od kolika je noční klid?“ „Kolik jsem letos spotřeboval vody?“ „Jak je na tom moje hlášení?“ Odpoví podle stanov a dokumentů domu i podle údajů jejich bytu – vždy s odkazem na zdroj, nikdy z údajů sousedů.</p></li>
           <li><span class="lpx-ai-tag">Premium</span><h3>Aktuality v jejich jazyce</h3>
             <p>Oznámení o odstávce vody si soused z Ukrajiny nebo Vietnamu přečte ve své řeči. Překlad vznikne jednou při zveřejnění a výbor ho může opravit.</p></li>
           <li><span class="lpx-ai-tag is-all">Všechny edice</span><h3>Havárie poznáme hned</h3>
             <p>Když obyvatel píše „teče voda“ nebo „cítím plyn“, ještě před odesláním uvidí, co udělat a kam volat. Výboru jde hned e-mail HAVÁRIE i s navrženým instalatérem.</p></li>
-          <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Uhladit a zkrátit</h3>
+          <li><span class="lpx-ai-tag is-all">Všechny edice</span><h3>Uhladit a zkrátit</h3>
             <p>Hlášení závady nebo příspěvek do diskuse si obyvatel nechá uhladit jedním klepnutím.</p></li>
         </ul></div>
     </div>
-    <p class="lpx-fineprint">V ceně je <?= $num($lim('standard', 'ai'), 'použití') ?> AI měsíčně v edici Standard a <?= $num($lim('premium', 'ai'), 'použití') ?> v Premium<?= function_exists('pset_int') && pset_int('price_ai_pack', 0, 1000000) ? '; další AI kredity dokoupíte na fakturu (' . e(number_format(pset_int('ai_pack', 1, 100000), 0, ',', "\u{a0}")) . ' použití za ' . money_czk(pset_int('price_ai_pack', 0, 1000000)) . ' bez DPH) a nepropadají' : '' ?>. Přehled autopilota se sestavuje bez AI; týdenní doporučení od AI stojí jedno použití týdně. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Edice Zdarma AI nemá (rozpoznání havárie funguje bez AI ve všech edicích), ale Standard můžete <?= PLAN_TRIAL_DAYS ?> dní vyzkoušet zdarma.</p>
+    <p class="lpx-fineprint">AI je ve všech edicích. V ceně je <?= number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") ?> použití měsíčně v edici Standard a <?= number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") ?> v Premium; další použití (a v edici Zdarma všechna) se platí z předplaceného kreditu služeb – 1 kredit = 1 Kč bez DPH, odečítá se podle náročnosti dotazu (text pro výbor asi 2 Kč, otázka asistentovi asi 3 Kč; malému domu vystačí 300 Kč zhruba na rok). Přehled autopilota se sestavuje bez AI; týdenní doporučení od AI je v ceně a kredity nečerpá. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Rozpoznání havárie funguje bez AI ve všech edicích.</p>
   </div>
 </section>
 <?php endif ?>
@@ -144,7 +144,6 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <?php endforeach ?>
     </div>
     <p class="lp-more"><a href="<?= url('/cenik') ?>">Podrobné porovnání edic, limity a doplňky</a></p>
-    <?php require __DIR__ . '/_founding.php'; ?>
     <p class="lpx-partner-note"><strong>Spravujete víc domů?</strong> Partnerský portál pro správcovské firmy je zdarma – platíte jen za weby domů, a ty Vám platí jednotlivá SVJ. <a href="<?= url('/pro-spravce') ?>">Jak to funguje</a></p>
     <?php if (vat_payer()): ?><p class="vat-note"><?= e(vat_note()) ?></p><?php endif ?>
   </div>

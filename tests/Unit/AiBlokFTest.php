@@ -153,9 +153,9 @@ final class AiBlokFTest extends TestCase
 
     public function testPlanSwitchesAndBackup(): void
     {
-        $this->assertSame('standard', PLAN_FEATURES['ai-dokumenty'][0]);
-        $this->assertSame('ai-dokumenty', plan_feature_for('/admin/dokumenty/5/z-dokumentu'));
-        $this->assertSame('ai-dokumenty', plan_feature_for('/admin/dokumenty/analyzovat'));
+        // Od 2027 je čtení dokumentů ve všech edicích (platí se použitím v ceně nebo AI kredity), adresy edice nehlídá.
+        $this->assertArrayNotHasKey('ai-dokumenty', PLAN_FEATURES);
+        $this->assertNull(plan_feature_for('/admin/dokumenty/5/z-dokumentu'));
         $this->assertNull(plan_feature_for('/admin/dokumenty/5'));
         $tables = backup_ext_tables();
         $this->assertContains('aif_translations', $tables);

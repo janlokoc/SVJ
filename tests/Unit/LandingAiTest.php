@@ -12,7 +12,7 @@ final class LandingAiTest extends TestCase
     {
         $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
         $this->assertLessThan(strpos($s, 'id="shromazdeni"'), strpos($s, 'id="ai"'), 'AI hned pod úvodem');
-        foreach (['Pro výbor', 'Pro obyvatele', 'Autopilot: co je potřeba', 'Aktuality v jejich jazyce', 'Havárie poznáme hned', 'nepoužívá se k trénování', 'dokoupíte na fakturu'] as $t) {
+        foreach (['Pro výbor', 'Pro obyvatele', 'Autopilot: co je potřeba', 'Aktuality v jejich jazyce', 'Havárie poznáme hned', 'nepoužívá se k trénování', '1 kredit = 1 Kč', 'AI je ve všech edicích'] as $t) {
             $this->assertStringContainsString($t, $s);
         }
     }

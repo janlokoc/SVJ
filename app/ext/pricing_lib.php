@@ -165,13 +165,32 @@ function vote_confirm(array $p, string $by): ?array
     }
     return ['from' => $from, 'to' => $to];
 }
-/** Kolik hlasování navíc má web díky zaplaceným jednorázovým hlasováním, která ještě platí. */
+/**
+ * Koupí jednorázové hlasování z kreditu služeb (od 2027 místo výzvy k platbě): jedno hlasování nad limit edice Zdarma,
+ * vypsat ho jde do VOTE_PASS_DAYS dní. Vrací null, nebo text chyby.
+ */
+function vote_buy(array $t, string $by = ''): ?string
+{
+    if (!vote_offerable($t)) {
+        return 'Jednorázové hlasování se nabízí jen webům v edici Zdarma.';
+    }
+    $h = vote_price() * 100;
+    if (!function_exists('credit_charge') || !credit_enough($t['slug'], $h)) {
+        return 'Na jednorázové hlasování (' . money_czk(vote_price()) . ') nestačí kredit služeb. Dobijte ho v části Kredit služeb.';
+    }
+    return credit_charge($t['slug'], $h, 'vote', 'Jednorázové hlasování – 1 hlasování nad limit edice Zdarma na ' . VOTE_PASS_DAYS . ' dní', 'vote:' . date('YmdHis'), 1, $by)
+        ? null : 'Kredit služeb se nepodařilo použít. Zkuste to prosím znovu.';
+}
+/** Kolik hlasování navíc má web díky jednorázovým hlasováním, která ještě platí (z kreditu i dřívější zaplacené výzvy). */
 function vote_extra_polls(?array $t): int
 {
     if (!$t) {
         return 0;
     }
-    return (int) pq("SELECT COUNT(*) FROM payments WHERE tenant = ? AND kind = 'vote' AND status = 'paid' AND period_to >= ?", [$t['slug'], date('Y-m-d')])->fetchColumn();
+    $paid = (int) pq("SELECT COUNT(*) FROM payments WHERE tenant = ? AND kind = 'vote' AND status = 'paid' AND period_to >= ?", [$t['slug'], date('Y-m-d')])->fetchColumn();
+    $credit = function_exists('credit_balance_h') ? (int) pq("SELECT COALESCE(SUM(qty), 0) FROM credit_ledger WHERE tenant = ? AND kind = 'vote' AND at >= ?",
+        [$t['slug'], date('Y-m-d H:i:s', strtotime('-' . VOTE_PASS_DAYS . ' day'))])->fetchColumn() : 0;
+    return $paid + max(0, $credit);
 }
 /** Text položky na faktuře. */
 function vote_invoice_item(array $p): string

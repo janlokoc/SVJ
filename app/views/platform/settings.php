@@ -67,11 +67,8 @@
       <label>Balíček úložiště navíc (MB) <input type="number" name="storage_pack_mb" value="<?= e($v['storage_pack_mb']) ?>" min="1" required></label>
       <label>Cena balíčku (Kč za rok; 0 = nenabízet) <input type="number" name="price_storage" value="<?= e($v['price_storage']) ?>" min="0" required></label>
     </div>
-    <div class="form-row">
-      <label>Balíček AI kreditů (počet dotazů) <input type="number" name="ai_pack" value="<?= e($v['ai_pack']) ?>" min="1" required></label>
-      <label>Cena balíčku AI kreditů (Kč; 0 = nenabízet) <input type="number" name="price_ai_pack" value="<?= e($v['price_ai_pack']) ?>" min="0" required></label>
-    </div>
-    <p class="hint">AI kredity se čerpají, až web vyčerpá měsíční limit AI své edice, a nepropadají. Cena by měla pokrýt náklady na AI službu (orientačně desítky haléřů až korunu za dotaz asistenta).</p>
+    <label>Přirážka k ceně AI (násobek) <input type="text" inputmode="decimal" name="ai_markup" value="<?= e(str_replace('.', ',', $v['ai_markup'])) ?>" required></label>
+    <p class="hint">AI kredity: 1 kredit = 1 Kč bez DPH, platí se z kreditu služeb (dobití <?= implode(' / ', CREDIT_TOPUPS) ?> Kč). Každé použití AI nad rámec edice odečte skutečnou cenu volání (podle cen tokenů níže) × přirážka, zaokrouhleno nahoru, aspoň 1 kredit; pohyb se zapíše do výpisu kreditu služeb s tím, kdo a na co AI použil.</p>
     <label>Jednorázový převod obsahu ze starého webu (Kč) <input type="number" name="price_migration" value="<?= e($v['price_migration']) ?>" min="0" required></label>
     <?php /* Vlastní doménu už nenabízíme – hodnoty zůstávají jen pro weby, které ji mají (prodloužení). */ ?>
     <input type="hidden" name="price_domain" value="<?= e($v['price_domain']) ?>"><input type="hidden" name="domain_dns" value="<?= e($v['domain_dns']) ?>">
@@ -131,8 +128,8 @@
       <label>Cena vstupních tokenů (Kč za 1 milion) <input type="text" inputmode="decimal" name="ai_price_in" value="<?= e(str_replace('.', ',', $v['ai_price_in'])) ?>" pattern="\d{1,6}([,.]\d{1,4})?" required></label>
       <label>Cena výstupních tokenů (Kč za 1 milion) <input type="text" inputmode="decimal" name="ai_price_out" value="<?= e(str_replace('.', ',', $v['ai_price_out'])) ?>" pattern="\d{1,6}([,.]\d{1,4})?" required></label>
     </div>
-    <p class="hint">Opište z ceníku v Claude Console pro model, který používáte, a přepočtěte z USD na Kč (např. 0,10 USD × kurz). Desetinná místa piště s čárkou. Vstup = otázka a podklady domu, výstup = odpověď. Levnější čtení z mezipaměti (cache) se počítá jako běžný vstup, odhad je tedy spíš vyšší.</p>
-    <?php $ov = function_exists('ai_cost_overview') ? ai_cost_overview() : [0, 0, 0, 0.0, []]; [$ovUses, $ovIn, $ovOut, $ovCzk, $ovRows] = $ov; $creditUnit = pset_int('price_ai_pack', 0, 1000000) / max(1, pset_int('ai_pack', 1, 100000)); $priced = ai_token_price('ai_price_in') + ai_token_price('ai_price_out') > 0; ?>
+    <p class="hint">Podle těchto cen se počítají AI kredity (cena volání × přirážka), bez ohledu na model, který web skutečně používá. Nastaveno podle ceníku Claude Opus 5.5 ($4 / $20 za milion tokenů) při kurzu 23 Kč za dolar; když ceny změníte, kredity se od té chvíle počítají podle nových. Desetinná místa pište s čárkou. Zápis do mezipaměti (cache) se počítá 1,25× vstupu, čtení z ní 0,1× vstupu.</p>
+    <?php $ov = function_exists('ai_cost_overview') ? ai_cost_overview() : [0, 0, 0, 0.0, []]; [$ovUses, $ovIn, $ovOut, $ovCzk, $ovRows] = $ov; $creditUnit = 1.0; $priced = ai_token_price('ai_price_in') + ai_token_price('ai_price_out') > 0; ?>
     <div class="ai-costs" id="ai-naklady">
       <p class="h-small">Náklady na AI tento měsíc</p>
       <?php if (!$ovUses && !$ovIn): ?><p class="muted">Zatím žádné použití AI.</p><?php else: ?>

@@ -13,6 +13,27 @@ use Tests\TestCase;
  */
 final class AiTest extends TestCase
 {
+    private ?int $ledgerMax = null;
+
+    /** Nastaví kredit služeb domu na $kc Kč (od 2027 se z něj platí AI nad rámec edice); tearDown pohyby smaže. */
+    private function setCredit(int $kc): void
+    {
+        $this->ledgerMax ??= (int) pq('SELECT COALESCE(MAX(id), 0) FROM credit_ledger')->fetchColumn();
+        $diff = $kc * 100 - credit_balance_h(TENANT);
+        if ($diff > 0) {
+            credit_add(TENANT, $diff, 'fix', 'test');
+        } elseif ($diff < 0) {
+            credit_charge(TENANT, -$diff, 'fix', 'test');
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->ledgerMax !== null) {
+            pq('DELETE FROM credit_ledger WHERE id > ?', [$this->ledgerMax]);
+        }
+        parent::tearDown();
+    }
     private static function ym(): string
     {
         return date('Y-m');
@@ -128,42 +149,111 @@ final class AiTest extends TestCase
             $this->assertSame(2, ai_used());
 
             self::setSetting($key, (string) $limit);
-            pq('UPDATE tenants SET ai_credits = 0 WHERE slug = ?', [TENANT]);
+            $this->setCredit(0);
             $this->assertSame(0, ai_credits());
             $err = ai_quota_error();
-            $this->assertSame('Měsíční limit AI (' . $limit . ' použití) je vyčerpán. Obnoví se prvního dne příštího měsíce, nebo si v části Předplatné dokupte AI kredity.', $err);
+            $this->assertSame('Měsíční limit AI (' . $limit . ' použití v ceně edice) je vyčerpán. Další použití se platí z kreditu služeb – dobijte ho v části Kredit služeb, nebo počkejte na 1. den příštího měsíce.', $err);
 
-            // Dokoupené kredity: limit vyčerpán, ale lze dál – použití se strhne z kreditů, ne z měsíčního počtu.
-            pq('UPDATE tenants SET ai_credits = 2 WHERE slug = ?', [TENANT]);
-            $this->assertSame(2, ai_credits());
+            // Kredity: použití v ceně vyčerpána, ale lze dál – strhne se skutečná cena × 3 (aspoň 1 kredit), ne měsíční počet.
+            $this->setCredit(12);
             $this->assertNull(ai_quota_error());
+            $GLOBALS['AI_LAST_COST'] = 0.05;
             ai_count_use();
-            $this->assertSame(1, ai_credits());
+            $this->assertSame(11, ai_credits(), 'levné volání: 1 kredit');
             $this->assertSame($limit, ai_used());
+            $GLOBALS['AI_LAST_COST'] = 2.5;
             ai_count_use();
-            $this->assertSame(0, ai_credits());
+            $this->assertSame(3, ai_credits(), '2,50 Kč × 3 = 7,50 → 8 kreditů');
+            $GLOBALS['AI_LAST_COST'] = 2.0;
+            ai_count_use();
+            $this->assertSame(0, ai_credits(), 'víc, než zbývá: kredity na nule, nikdy záporné');
             $this->assertNotNull(ai_quota_error());
-            ai_count_use();   // bez kreditů (např. souběh): započte se do měsíce
-            $this->assertSame($limit + 1, ai_used());
+            $this->assertSame($limit, ai_used(), 'použití v ceně se nepřičítají');
+            unset($GLOBALS['AI_LAST_COST']);
         } finally {
             self::setSetting($key, $origUsed);
-            pq('UPDATE tenants SET ai_credits = ? WHERE slug = ?', [$origCredits, TENANT]);
         }
     }
 
-    public function testZeroLimitMeansUnlimited(): void
+    /** Na platformě je u AI 0 „nic v ceně, jen kredity“ (ne „bez omezení“). */
+    public function testZeroLimitMeansCreditsOnly(): void
     {
         $orig = self::psetRaw('lim_premium_ai');
         $key = 'ai_used_' . self::ym();
         $origUsed = setting($key) === '' ? null : setting($key);
+        $origCredits = (int) tenant_row(TENANT)['ai_credits'];
         try {
             pset_save('lim_premium_ai', '0');
             $this->assertSame(0, ai_settings()['limit']);
-            self::setSetting($key, '99999');
+            self::setSetting($key, null);
+            $this->setCredit(0);
+            $this->assertStringContainsString('není AI v ceně, platí se z AI kreditů', (string) ai_quota_error());
+            $this->assertFalse(ai_has_budget());
+            $this->setCredit(5);
             $this->assertNull(ai_quota_error());
+            $GLOBALS['AI_LAST_COST'] = 0.0;
+            ai_count_use();
+            unset($GLOBALS['AI_LAST_COST']);
+            $this->assertSame(4, ai_credits());
+            $this->assertSame(0, ai_used(), 'bez použití v ceně se počítají jen kredity');
         } finally {
             self::restorePset('lim_premium_ai', $orig);
             self::setSetting($key, $origUsed);
+        }
+    }
+
+    /** Záznam spotřeby: kdo, kdy, na co, hrazeno v ceně nebo kolik kreditů; obsah se neukládá. */
+    public function testUsageLog(): void
+    {
+        $key = 'ai_used_' . self::ym();
+        $origUsed = setting($key) === '' ? null : setting($key);
+        $origCredits = (int) tenant_row(TENANT)['ai_credits'];
+        $u = $this->loginAs('admin');
+        ai_log_ready();
+        $before = (int) val('SELECT COALESCE(MAX(id), 0) FROM ai_log');
+        $msg = (object) ['usage' => (object) ['inputTokens' => 1000, 'outputTokens' => 1000, 'cacheCreationInputTokens' => 0, 'cacheReadInputTokens' => 0]];
+        try {
+            self::setSetting($key, null);
+            ai_count_use($msg, 'Napsat oznámení');
+            self::setSetting($key, (string) ai_settings()['limit']);
+            $this->setCredit(50);
+            ai_count_use($msg, 'Otázka AI asistentovi');
+            $rows = all('SELECT * FROM ai_log WHERE id > ? ORDER BY id', [$before]);
+            $this->assertCount(2, $rows);
+            $this->assertSame(['Napsat oznámení', 'included', 0, (int) $u['id']], [$rows[0]['what'], $rows[0]['paid'], (int) $rows[0]['credits'], (int) $rows[0]['user_id']]);
+            $this->assertSame(['Otázka AI asistentovi', 'credits'], [$rows[1]['what'], $rows[1]['paid']]);
+            $expected = ai_credits_for(ai_message_cost_czk($msg));
+            $this->assertSame($expected, (int) $rows[1]['credits']);
+            $this->assertSame(50 - $expected, ai_credits());
+            $this->assertSame(1000, (int) $rows[1]['tokens_out']);
+            $this->assertContains('Otázka AI asistentovi', array_column(ai_log_month(date('Y-m')), 'what'));
+            $led = pq("SELECT * FROM credit_ledger WHERE tenant = ? AND kind = 'ai' ORDER BY id DESC LIMIT 1", [TENANT])->fetch();
+            $this->assertSame(['Otázka AI asistentovi', $u['name'], -$expected * 100], [$led['note'], $led['by_whom'], (int) $led['delta_h']], 've výpisu kreditu: na co, kdo, kolik');
+        } finally {
+            self::setSetting($key, $origUsed);
+            q('DELETE FROM ai_log WHERE id > ?', [$before]);
+        }
+    }
+
+    /** Cena volání podle cen tokenů z konzole (ceník Opus 5.5) a přepočet na kredity × přirážka. */
+    public function testMessageCostAndCredits(): void
+    {
+        $orig = [self::psetRaw('ai_price_in'), self::psetRaw('ai_price_out'), self::psetRaw('ai_markup')];
+        try {
+            pset_save('ai_price_in', '92');
+            pset_save('ai_price_out', '460');
+            pset_save('ai_markup', '3');
+            $msg = (object) ['usage' => (object) ['inputTokens' => 10000, 'outputTokens' => 1000, 'cacheCreationInputTokens' => 0, 'cacheReadInputTokens' => 20000]];
+            // 10 000 × 92 + 20 000 × 9,2 + 1 000 × 460 = 920 000 + 184 000 + 460 000 = 1 564 000 / 1 000 000 = 1,564 Kč
+            $this->assertEqualsWithDelta(1.564, ai_message_cost_czk($msg), 0.0001);
+            $this->assertSame(5, ai_credits_for(1.564), '1,564 × 3 = 4,69 → 5');
+            $this->assertSame(1, ai_credits_for(0.0), 'aspoň 1 kredit');
+            $this->assertSame(3, ai_credits_for(1.0), 'přesně 3,00 → 3');
+            $this->assertSame([100, 300, 1000, 2000], CREDIT_TOPUPS);
+        } finally {
+            self::restorePset('ai_price_in', $orig[0]);
+            self::restorePset('ai_price_out', $orig[1]);
+            self::restorePset('ai_markup', $orig[2]);
         }
     }
 
@@ -408,9 +498,11 @@ final class AiTest extends TestCase
         self::fakeSdk();
         pq("UPDATE tenants SET billing = 1, plan = 'free', paid_until = '', trial_ends = '' WHERE slug = ?", [TENANT]);
         $this->assertSame('free', plan_edition());
-        $this->assertSame(['error' => 'AI pomocník je součástí edice Standard. Vyzkoušet ho můžete v části Předplatné.'], ai_run('draft', 'poznámky'));
+        $this->setCredit(0);
+        $r = ai_run('draft', 'poznámky');
+        $this->assertStringContainsString('v edici Zdarma není AI v ceně, platí se z AI kreditů', $r['error'] ?? '', 'Zdarma: AI jen po dobití kreditů');
         $this->assertSame([], FakeAiClient::$calls);
-        $this->assertSame((int) pset_int('lim_free_ai', 0, 100000), ai_settings()['limit'], 'free edition limit');
+        $this->assertSame(0, ai_settings()['limit'], 'Zdarma nemá žádné použití AI v ceně');
     }
 
     #[RunInSeparateProcess]

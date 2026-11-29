@@ -66,7 +66,8 @@ function ai_settings(): array
     // Na platformě určuje limit hlavní správce: základní počet použití je v ceně, vyšší má web s doplňkem AI Plus.
     if (platform_enabled() && defined('TENANT') && TENANT !== '') {
         $plus = ai_plus_active(tenant_row(TENANT));
-        $limit = plan_limit('ai');
+        // Od 2027 je u AI 0 „nic v ceně“ (ne „bez omezení“): Zdarma 0, Standard 5, Premium 15 použití, dál se platí kredity.
+        $limit = function_exists('plan_limit_of') && function_exists('plan_edition') ? max(plan_limit_of(plan_edition(), 'ai'), plan_ai_kept()) : 0;
         if ($plus) {
             $limit = max($limit, pset_int('lim_premium_ai', 0, 100000));   // dříve zaplacený doplněk AI Plus platí do konce období
         }
@@ -78,6 +79,7 @@ function ai_settings(): array
     // Klíč bez mezer a zalomení řádků kolem (častá chyba při vkládání do config.php).
     // workspace_id je potřeba jen u osobního klíče (sk-ant-usr…), který není vázaný na jeden workspace.
     return ['key' => trim((string) ($c['api_key'] ?? '')), 'model' => $model, 'base_url' => (string) ($c['base_url'] ?? ''), 'limit' => $limit, 'plus' => $plus,
+        'credits' => ai_credits_mode(),
         'workspace' => trim((string) ($c['workspace_id'] ?? ''))];
 }
 /** Volby požadavku pro knihovnu Anthropic: hlavička workspace u klíčů, které ho samy neurčují. */
@@ -136,6 +138,12 @@ function ai_used(): int
 /** Zapíše skutečně spotřebované tokeny (účtuje je Anthropic) k webu a měsíci – kvůli hlídání nákladů. */
 function ai_track_tokens($message): void
 {
+    $GLOBALS['AI_LAST_COST'] = ai_message_cost_czk($message);
+    try {
+        $GLOBALS['AI_LAST_TOKENS'] = [(int) $message->usage->inputTokens + (int) ($message->usage->cacheCreationInputTokens ?? 0) + (int) ($message->usage->cacheReadInputTokens ?? 0), (int) $message->usage->outputTokens];
+    } catch (Throwable $e) {
+        unset($GLOBALS['AI_LAST_TOKENS']);
+    }
     try {
         $u = $message->usage;
         $in = (int) $u->inputTokens + (int) ($u->cacheCreationInputTokens ?? 0) + (int) ($u->cacheReadInputTokens ?? 0);
@@ -152,6 +160,32 @@ function ai_cost_czk(int $in, int $out): float
 {
     return function_exists('pset') ? ($in * ai_token_price('ai_price_in') + $out * ai_token_price('ai_price_out')) / 1000000 : 0.0;
 }
+/**
+ * Skutečná cena jednoho volání v Kč podle cen tokenů v konzoli (ceník Opus 5.5 bez ohledu na použitý model – rozhodnutí
+ * provozovatele 11/2026): vstup, zápis do cache 1,25× vstupu, čtení z cache 0,1× vstupu, výstup.
+ */
+function ai_message_cost_czk($message): float
+{
+    try {
+        $u = $message->usage;
+        $pin = ai_token_price('ai_price_in');
+        return ((int) $u->inputTokens * $pin + (int) ($u->cacheCreationInputTokens ?? 0) * $pin * 1.25 + (int) ($u->cacheReadInputTokens ?? 0) * $pin * 0.1
+            + (int) $u->outputTokens * ai_token_price('ai_price_out')) / 1000000;
+    } catch (Throwable $e) {
+        return 0.0;
+    }
+}
+/** Kolik kreditů (1 kredit = 1 Kč) stojí volání: skutečná cena × přirážka z konzole (výchozí 3), nahoru na celé, aspoň 1. */
+function ai_credits_for(float $costCzk): int
+{
+    $markup = function_exists('pset') ? max(1.0, (float) str_replace(',', '.', pset('ai_markup') ?: '3')) : 3.0;
+    return max(1, (int) ceil(round($costCzk * $markup, 6)));
+}
+/** Platí se AI na tomto webu kredity? (jen na platformě; samostatná instalace má jen měsíční limit z config.php). */
+function ai_credits_mode(): bool
+{
+    return function_exists('platform_enabled') && platform_enabled() && defined('TENANT') && TENANT !== '';
+}
 /** Cena tokenů z konzole (Kč za milion, může mít desetinná místa). */
 function ai_token_price(string $key): float
 {
@@ -162,40 +196,122 @@ function ai_czk(float $x): string
 {
     return number_format($x, $x < 100 ? 2 : 0, ',', "\u{a0}") . "\u{a0}Kč";
 }
-/** Zbývající dokoupené AI kredity webu (jen na platformě). */
+/** Zbývající kredit pro AI v celých kreditech (1 kredit = 1 Kč) – od 2027 kredit služeb domu (app/ext/credit_lib.php). */
 function ai_credits(): int
 {
-    return platform_enabled() && defined('TENANT') && TENANT !== '' ? (int) (tenant_row(TENANT)['ai_credits'] ?? 0) : 0;
+    return ai_credits_mode() && function_exists('credit_balance_h') ? intdiv(max(0, credit_balance_h(TENANT)), 100) : 0;
 }
-/** Smí web teď použít AI? Nejdřív měsíční limit edice, pak dokoupené kredity. Vrací null, nebo text chyby. */
+/** Smí web teď použít AI? Nejdřív použití v ceně edice, pak dokoupené kredity. Vrací null, nebo text chyby. */
 function ai_quota_error(): ?string
 {
     if (ai_demo()) {
         return null;
     }
-    $limit = ai_settings()['limit'];
-    if ($limit === 0 || ai_used() < $limit || ai_credits() > 0) {
+    $s = ai_settings();
+    $limit = $s['limit'];
+    if (!$s['credits']) {
+        return $limit === 0 || ai_used() < $limit ? null : 'Měsíční limit AI (' . $limit . ' použití) je vyčerpán. Obnoví se prvního dne příštího měsíce.';
+    }
+    if (ai_used() < $limit || ai_credits() > 0) {
         return null;
     }
-    return 'Měsíční limit AI (' . $limit . ' použití) je vyčerpán. Obnoví se prvního dne příštího měsíce'
-        . (platform_enabled() ? ', nebo si v části Předplatné dokupte AI kredity.' : '.');
+    return $limit === 0
+        ? 'Měsíční limit AI: v edici ' . (function_exists('plan_edition') && defined('EDITIONS') ? EDITIONS[plan_edition()] : 'Zdarma') . ' není AI v ceně, platí se z AI kreditů. Dobijte kredit v části Kredit služeb (1 kredit = 1 Kč).'
+        : 'Měsíční limit AI (' . $limit . ' použití v ceně edice) je vyčerpán. Další použití se platí z kreditu služeb – dobijte ho v části Kredit služeb, nebo počkejte na 1. den příštího měsíce.';
+}
+/** Použití AI v ceně ještě zbývají, nebo jsou kredity (pro skrytí AI funkcí obyvatelům, když by stejně nefungovaly). */
+function ai_has_budget(): bool
+{
+    return ai_quota_error() === null;
 }
 /** Odkaz na dokoupení AI kreditů pro správce (jen na platformě, kde se kredity prodávají). */
 function ai_buy_link(): array
 {
-    return function_exists('platform_enabled') && platform_enabled() && function_exists('pset_int') && pset_int('price_ai_pack', 0, 1000000) && function_exists('is_admin') && is_admin()
-        ? ['buy' => url('/admin/predplatne#ai-kredity')] : [];
+    return function_exists('platform_enabled') && platform_enabled() && function_exists('is_admin') && is_admin()
+        ? ['buy' => url('/admin/kredit') . '#dobit'] : [];
 }
-/** Započte jedno použití AI: v rámci měsíčního limitu, po jeho vyčerpání z kreditů. */
-function ai_count_use(): void
+/**
+ * Započte jedno použití AI: v rámci použití v ceně edice, po jejich vyčerpání odečte kredity podle skutečné ceny volání × přirážka.
+ * $message = odpověď služby (kvůli spotřebovaným tokenům); bez ní se vezme poslední volání (ai_track_tokens).
+ * $what = na co se AI použila (do záznamu spotřeby, Předplatné → Spotřeba AI).
+ */
+function ai_count_use($message = null, string $what = ''): void
 {
-    $limit = ai_settings()['limit'];
-    if ($limit > 0 && ai_used() >= $limit && ai_credits() > 0) {
-        pq('UPDATE tenants SET ai_credits = ai_credits - 1 WHERE slug = ? AND ai_credits > 0', [TENANT]);
+    $s = ai_settings();
+    if ($s['credits'] && ai_used() >= $s['limit']) {
+        $cost = $message !== null ? ai_message_cost_czk($message) : (float) ($GLOBALS['AI_LAST_COST'] ?? 0.0);
+        // Z kreditu služeb: kolik stojí, nejvýš kolik zbývá (souběh dvou dotazů) – zůstatek nikdy nejde do minusu.
+        $n = min(ai_credits_for($cost), ai_credits());
+        if ($n > 0 && function_exists('credit_charge')) {
+            credit_charge(TENANT, $n * 100, 'ai', $what !== '' ? $what : 'Použití AI', '', 1, (string) (user()['name'] ?? 'web'));
+        }
+        q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = value + ?", ['ai_cred_' . date('Y-m'), (string) $n, $n]);
+        setting('__reset');
+        ai_log_use($message, $what, $n, 'credits');
         return;
     }
     q("INSERT INTO settings (`key`, value) VALUES (?, '1') ON CONFLICT(`key`) DO UPDATE SET value = value + 1", ['ai_used_' . date('Y-m')]);
     setting('__reset');
+    ai_log_use($message, $what, 0, $s['credits'] ? 'included' : 'free');
+}
+
+// ---------- Záznam spotřeby AI (kdo, kdy, na co, kolik kreditů) ----------
+
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'ai_log_ready', 'tables' => ['ai_log']];
+/** Jak bylo použití hrazeno. */
+const AI_LOG_PAID = ['included' => 'v ceně edice', 'credits' => 'z kreditů', 'free' => 'zdarma'];
+
+function ai_log_ready(?PDO $pdo = null): void
+{
+    static $done = [];
+    $pdo ??= db();
+    $key = spl_object_id($pdo);
+    if (isset($done[$key])) {
+        return;
+    }
+    $done[$key] = true;
+    $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'ai_log'")->fetch()
+        : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ai_log'")->fetch();
+    if ($exists) {
+        return;
+    }
+    $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
+    $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
+    $id = 'id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT');
+    // cost_h = skutečná cena v haléřích (podle cen tokenů v konzoli); credits = odečtené kredity (0 = v ceně / zdarma).
+    $pdo->exec("CREATE TABLE ai_log ($id, at {$s(19)}, user_id $int, what {$s(200)}, tokens_in $int, tokens_out $int, cost_h $int, credits $int, paid {$s(10)})"
+        . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));
+    $pdo->exec('CREATE INDEX ai_log_at ON ai_log (at)');
+}
+/** Zapíše jedno použití AI do záznamu spotřeby. Chyba zápisu nikdy nezastaví práci s AI. */
+function ai_log_use($message, string $what, int $credits, string $paid): void
+{
+    try {
+        ai_log_ready();
+        $in = $out = 0;
+        $cost = 0.0;
+        if ($message !== null && isset($message->usage)) {
+            $u = $message->usage;
+            $in = (int) $u->inputTokens + (int) ($u->cacheCreationInputTokens ?? 0) + (int) ($u->cacheReadInputTokens ?? 0);
+            $out = (int) $u->outputTokens;
+            $cost = ai_message_cost_czk($message);
+        } elseif (isset($GLOBALS['AI_LAST_TOKENS'])) {
+            [$in, $out] = $GLOBALS['AI_LAST_TOKENS'];
+            $cost = (float) ($GLOBALS['AI_LAST_COST'] ?? 0.0);
+        }
+        q('INSERT INTO ai_log (at, user_id, what, tokens_in, tokens_out, cost_h, credits, paid) VALUES (?,?,?,?,?,?,?,?)',
+            [date('Y-m-d H:i:s'), (int) (user()['id'] ?? 0), mb_substr($what !== '' ? $what : 'Použití AI', 0, 200), $in, $out, (int) round($cost * 100), $credits, $paid]);
+    } catch (Throwable $e) {
+        error_log('SVJ web, záznam spotřeby AI: ' . $e->getMessage());
+    }
+}
+/** Záznam spotřeby za měsíc 'Y-m' (nejnovější první) se jménem toho, kdo AI použil. */
+function ai_log_month(string $ym): array
+{
+    ai_log_ready();
+    return all('SELECT l.*, u.name AS user_name FROM ai_log l LEFT JOIN users u ON u.id = l.user_id WHERE l.at >= ? AND l.at < ? ORDER BY l.id DESC LIMIT 2000',
+        [$ym . '-01', date('Y-m-01', strtotime($ym . '-01 +1 month'))]);
 }
 /** Zavolá Claude a vrátí ['text' => …] nebo ['error' => …]. Chybu vždy vrací jako srozumitelnou větu pro správce. */
 function ai_run(string $task, string $input, string $context = ''): array
@@ -207,10 +323,7 @@ function ai_run(string $task, string $input, string $context = ''): array
     if (!ai_available()) {
         return ['error' => 'AI pomocník není na tomto webu zapnutý.'];
     }
-    // Používání AI stojí provozovatele peníze, proto pomocník pro texty není v edici Zdarma.
-    if (function_exists('plan_has') && !plan_has('ai-pomocnik')) {
-        return ['error' => 'AI pomocník je součástí edice Standard. Vyzkoušet ho můžete v části Předplatné.'];
-    }
+    // Od 2027 je AI ve všech edicích; co není v ceně edice, platí se z AI kreditů (ai_quota_error).
     $input = trim($input);
     if ($input === '' && !in_array($task, ['reply', 'invite', 'rationale', 'fb'], true)) {
         return ['error' => 'Nejdřív napište text nebo aspoň pár poznámek.'];
@@ -230,7 +343,7 @@ function ai_run(string $task, string $input, string $context = ''): array
     $instruction = AI_TASKS[$task][1] . ($house['house'] === '' ? "\n\nSpolečenství: " . site('full') : '') . ($house['extra'] !== '' ? "\n\n" . $house['extra'] : '');
     $result = ai_text_call($instruction, $task, $input, $context, $house['house']);
     if (isset($result['message'])) {
-        ai_count_use();
+        ai_count_use($result['message'], AI_TASKS[$task][0] . (!empty($GLOBALS['AI_RESIDENT']) ? ' (obyvatel)' : ''));
         ai_track_tokens($result['message']);
         unset($result['message']);
     }
@@ -311,7 +424,7 @@ const AI_RESIDENT_DAILY = 20;
 /** AI pomocník pro přihlášeného obyvatele: jen úprava vlastního textu, nejvýš 20× denně; počítá se do limitu webu. */
 function ai_resident_available(): bool
 {
-    return ai_available() && setting_on('ai_residents', true) && (!function_exists('plan_has') || plan_has('ai-pomocnik'));
+    return ai_available() && setting_on('ai_residents', true) && ai_has_budget();
 }
 function ai_run_resident(array $user, string $task, string $input, string $context = ''): array
 {
@@ -326,7 +439,9 @@ function ai_run_resident(array $user, string $task, string $input, string $conte
         return ['error' => 'Dnes jste pomocníka použili už ' . AI_RESIDENT_DAILY . '×. Zkuste to prosím zítra.'];
     }
     // Údaje z formuláře (kontext) jen u inzerátu; uhlazení a zkrácení pracují jen s vlastním textem (ai_run kontext zahodí).
+    $GLOBALS['AI_RESIDENT'] = true;
     $r = ai_run($task, $input, in_array($task, ['listing', 'fb'], true) ? mb_substr($context, 0, 4000) : '');
+    unset($GLOBALS['AI_RESIDENT']);
     if (isset($r['text'])) {
         q("INSERT INTO settings (`key`, value) VALUES (?, '1') ON CONFLICT(`key`) DO UPDATE SET value = value + 1", [$key]);
         setting('__reset');

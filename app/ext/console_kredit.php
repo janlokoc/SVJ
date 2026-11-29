@@ -32,7 +32,7 @@ if ($PATH === '/kredit') {
                 if ($v === '' || !is_numeric($v) || (float) $v < 0 || (float) $v > 1000000) {
                     continue;
                 }
-                if (in_array($key, ['credit_valid_months', 'rej_katastr_days'], true) && (int) $v < 1) {
+                if ($key === 'credit_valid_months' && (int) $v < 1) {
                     continue;
                 }
                 $store = $unit === 'h' ? (string) (int) round((float) $v * 100) : (string) (int) $v;
@@ -40,7 +40,7 @@ if ($PATH === '/kredit') {
                 $saved[] = $key . '=' . $store;
             }
             platform_log('Kredit služeb: ceny', implode(', ', $saved));
-            flash('Uloženo. Nové ceny platí pro další čerpání; doplněk katastru se za nové ceny účtuje od další faktury.');
+            flash('Uloženo. Nové ceny platí pro další čerpání.');
             redirect('/kredit#ceny');
         }
         redirect('/kredit');

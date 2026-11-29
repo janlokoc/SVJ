@@ -48,7 +48,7 @@ function aidoc_ready(?PDO $pdo = null): void
 /** Smí se na tomto webu číst dokumenty pomocí AI? */
 function aidoc_on(): bool
 {
-    return plan_has('ai-dokumenty') && ai_available() && setting_on('ai_docread', true);
+    return ai_available() && setting_on('ai_docread', true);
 }
 /** Dokument jde analyzovat: nahraný soubor (ne odkaz na starý web) a ne dokument jedné jednotky. */
 function aidoc_eligible(array $doc): bool
@@ -387,7 +387,7 @@ function aidoc_analyze(array $doc, bool $force = false): array
         . ' "faktura": {"supplier": "dodavatel (název firmy)", "number": "číslo faktury", "issued_on": "", "due_on": "", "amount": 0}}' . "\n"
         . 'Vyplň jen objekt odpovídající druhu dokumentu (ostatní vynech). ' . ($known ? 'Tyto údaje už známe, neopakuj je: ' . json_encode($known, JSON_UNESCAPED_UNICODE) . '. ' : '')
         . "Společenství: " . site('full') . "\n\n<dokument>\n" . aidoc_excerpt($text) . "\n</dokument>";
-    $r = aif_call(AIDOC_SYSTEM, $prompt, 2500);
+    $r = aif_call(AIDOC_SYSTEM, $prompt, 2500, 'Přečtení dokumentu: ' . mb_substr((string) $doc['original_name'], 0, 80));
     $data = isset($r['text']) ? aif_json($r['text']) : null;
     if ($data === null) {
         $err = $r['error'] ?? 'Odpověď služby AI se nepodařilo přečíst.';

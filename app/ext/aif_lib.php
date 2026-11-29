@@ -14,7 +14,7 @@ declare(strict_types=1);
  * Zavolá model: vrací ['text' => …, 'truncated' => bool] nebo ['error' => srozumitelná věta]. Úspěšné volání
  * se započte do limitu webu a zapíší se spotřebované tokeny.
  */
-function aif_call(string $system, string $prompt, int $maxTokens): array
+function aif_call(string $system, string $prompt, int $maxTokens, string $what = 'AI zpracování dokumentu'): array
 {
     if (!ai_available()) {
         return ['error' => 'AI není na tomto webu zapnutá.'];
@@ -43,7 +43,7 @@ function aif_call(string $system, string $prompt, int $maxTokens): array
             $text .= $block->text;
         }
     }
-    ai_count_use();
+    ai_count_use($message, $what);
     ai_track_tokens($message);
     $text = trim($text);
     return $text === '' ? ['error' => 'Služba AI nevrátila žádný text. Zkuste to znovu.'] : ['text' => $text, 'truncated' => ($message->stopReason ?? '') === 'max_tokens'];

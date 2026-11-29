@@ -866,15 +866,14 @@ function ap_brief_make(?string $today = null, bool $force = false): array
     if (ai_demo()) {
         $text = ap_brief_demo($items);
     } else {
-        if ($quota = ai_quota_error()) {
-            return ['error' => $quota];
-        }
+        // Týdenní doporučení je automatické a krátké: nepočítá se do použití v ceně ani do kreditů (rozhodnutí 11/2026),
+        // aby výboru tiše nevyčerpalo AI. Tokeny se zapíší kvůli přehledu nákladů.
         $r = ai_text_call('Jsi pomocník výboru společenství vlastníků. Níže je přehled toho, co výbor čeká (z dat webu). Napiš krátké doporučení na tento týden: '
             . 'nejvýš 5 očíslovaných bodů v pořadí, v jakém je řešit, u každého jednou větou proč a co konkrétně udělat. Věci po termínu a havárie dej první, '
             . 'související položky spoj do jednoho bodu. Vycházej jen z přehledu, nic nedomýšlej (žádné částky, jména ani lhůty, které v něm nejsou). '
             . 'Piš česky, věcně, vykej, bez úvodu a bez závěrečných frází.', 'polish', ap_brief_input($items));
         if (isset($r['message'])) {
-            ai_count_use();
+            ai_log_use($r['message'], 'Týdenní doporučení autopilota', 0, 'free');
             ai_track_tokens($r['message']);
         }
         if (!isset($r['text'])) {

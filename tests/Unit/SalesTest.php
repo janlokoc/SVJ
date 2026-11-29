@@ -92,6 +92,9 @@ final class SalesTest extends TestCase
         $this->assertSame(date('Y-m-d'), $t['founding']);
         pset_save('price_standard', '2490');
         $this->assertSame(1990, edition_price('standard', $t), 'cena zamčená ze dne označení');
+        pset_save('price_standard', '990');
+        $this->assertSame(990, edition_price('standard', $t), 'po zlevnění zakládající dům neplatí víc než ceník');
+        pset_save('price_standard', '2490');
         $this->assertSame(2490, edition_price('standard', $this->tenant()), 'ostatní platí nový ceník');
         $this->assertSame(2490, edition_price('standard'), 'veřejný ceník se nemění');
         $this->assertSame(0, migration_price($t));
@@ -161,16 +164,13 @@ final class SalesTest extends TestCase
         $this->assertStringNotContainsString('about-photo', $html, 'bez fotky žádný obrázek');
     }
 
-    public function testFoundingPromoOnLanding(): void
+    /** Nabídka zakládajících domů skončila s ceníkem 2027 – na úvodní stránce se neukazuje ani se zapnutým přepínačem. */
+    public function testFoundingPromoRemoved(): void
     {
         pset_save('founding_on', '1');
         pset_save('founding_slots', (string) (founding_used() + 3));
-        pset_save('price_standard', '1990');
-        $html = $this->view();
-        $this->assertStringContainsString('Zakládající domy: zbývá 3 místa z', $html);
-        $this->assertStringContainsString('1 990 Kč ročně', $html);
-        pset_save('founding_on', '0');
         $this->assertStringNotContainsString('Zakládající domy', $this->view());
+        pset_save('founding_on', '0');
     }
 
     public function testPhotoUploadAcceptsImagesOnly(): void
@@ -195,7 +195,7 @@ final class SalesTest extends TestCase
         $this->assertStringContainsString("['/obchod', 'Obchod'", (string) file_get_contents($root . '/app/views/platform/layout.php'));
         $this->assertContains('kdo-za-tim-stoji', PLATFORM_PATHS);
         $this->assertStringContainsString("\$PATH === '/kdo-za-tim-stoji/foto'", (string) file_get_contents($root . '/app/platform_site.php'));
-        $this->assertStringContainsString("require __DIR__ . '/_founding.php'", (string) file_get_contents($root . '/app/views/platform/pricing.php'));
+        $this->assertStringNotContainsString('_founding.php', (string) file_get_contents($root . '/app/views/platform/pricing.php'), 'nabídka zakládajících domů skončila (2027)');
     }
 
     private function view(): string

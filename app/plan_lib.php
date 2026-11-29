@@ -14,19 +14,21 @@ const PLAN_LIMITS = [
     'polls' => ['Hlasování ročně', ''],
     'users' => ['Účty obyvatel', ''],
     'mails' => ['Hromadné e-maily měsíčně', ''],
-    'ai' => ['Použití AI měsíčně', ''],
+    'ai' => ['Použití AI měsíčně v ceně', ''],   // 0 = nic v ceně, jen AI kredity (u ostatních limitů 0 = bez omezení)
     'storage' => ['Úložiště dokumentů', 'MB'],   // poslední: v ceníku i přehledech se ukazuje na konci
 ];
 const PLAN_LIMIT_DEFAULTS = [
-    'free' => ['admins' => 1, 'users' => 20, 'mails' => 30, 'storage' => 5, 'ai' => 5, 'polls' => 1],
-    'standard' => ['admins' => 3, 'users' => 150, 'mails' => 500, 'storage' => 100, 'ai' => 30, 'polls' => 5],
-    'premium' => ['admins' => 0, 'users' => 0, 'mails' => 0, 'storage' => 500, 'ai' => 300, 'polls' => 0],
+    'free' => ['admins' => 1, 'users' => 20, 'mails' => 30, 'storage' => 5, 'ai' => 0, 'polls' => 1],
+    'standard' => ['admins' => 3, 'users' => 150, 'mails' => 500, 'storage' => 100, 'ai' => 15, 'polls' => 5],
+    'premium' => ['admins' => 0, 'users' => 0, 'mails' => 0, 'storage' => 500, 'ai' => 50, 'polls' => 0],
 ];
 
 /**
  * Funkce, které nejsou v edici Zdarma: klíč => [nejnižší edice, název, popis, vzor adres, které k funkci patří].
  * Vzor bez adres (null) znamená, že se funkce hlídá jinde (šablony, jazyky).
  */
+// AI funkce (pomocník, asistent, čtení dokumentů, zápis) jsou od 2027 ve všech edicích: edice se liší jen počtem použití v ceně,
+// zbytek se platí z AI kreditů (app/ai_lib.php, ai_quota_error).
 const PLAN_FEATURES = [
     // Ankety jsou od 12/2026 ve všech edicích (i Zdarma) – rychlý dotaz na sousedy patří k základu webu domu.
     'platby' => ['premium', 'Platby na jednotku', 'Každý vlastník vidí své zálohy a nedoplatky, výbor posílá upomínky.', '~^/(admin/)?platby(/|$)~'],
@@ -45,10 +47,6 @@ const PLAN_FEATURES = [
     'sablony' => ['standard', 'Šablony, barvy a logo', 'Tři šablony a tři barvy webu a vlastní logo. Edice Zdarma má jeden pevný vzhled bez přizpůsobení.', null],
     'vzhledy-plus' => ['premium', 'Deset šablon a deset barev', 'Všech deset šablon (navíc Novinová, Vlídná, Cedule, Panelák, Činžák, Čitelná a Vývěska) a deset barevných variant.', null],
     'jazyky' => ['premium', 'Jazykové verze', 'Web i ve slovenštině, angličtině, ukrajinštině a vietnamštině.', null],
-    'ai-pomocnik' => ['standard', 'AI pomocník pro výbor', 'Z poznámek napíše oznámení, e-mail, pozvánku, program nebo návrhy usnesení, text uhladí či zkrátí a navrhne odpověď na závadu.', null],
-    'ai-asistent' => ['premium', 'AI asistent', 'Obyvatelé i výbor se ptají běžnou řečí a dostanou odpověď podle stanov, domovního řádu, dokumentů a oznámení domu – s odkazy na zdroje.', '~^/asistent(/|$)~'],
-    'ai-dokumenty' => ['standard', 'AI čtení dokumentů', 'Z nahraného dokumentu navrhne název, kategorii, datum a shrnutí; u revizní zprávy, smlouvy nebo faktury předvyplní termíny, nálezy a částky ke schválení.', '~^/admin/dokumenty/(\\d+/z-dokumentu|analyzovat|navrhy)$~'],   // AI blok F: app/ext/aidoc_lib.php
-    'ai-zapis' => ['premium', 'AI zápis z poznámek a přepisu', 'Pomocník napíše průběh jednání z poznámek nebo nahraného přepisu schůze.', '~^/admin/prepis$~'],
     'vyuctovani' => ['standard', 'Vyúčtování služeb', 'Vyúčtování jednotek na webu: vlastníci potvrdí převzetí, podávají námitky, výbor hlídá zákonné lhůty.', '~^/(admin/)?vyuctovani(/|$)~'],
     'smlouvy' => ['standard', 'Smlouvy a pojištění', 'Evidence smluv a pojištění s připomínkou výpovědní lhůty a konce smlouvy.', '~^/admin/smlouvy(/|$)~'],
     'opravy' => ['standard', 'Opravy a pojistné události', 'Oprava ze závady jedním tlačítkem: dodavatel, odhad a skutečná cena, stav, dotčené jednotky, nabídky a protokoly; pojistné události s plněním a spoluúčastí.', '~^/admin/opravy(/|$)~'],
@@ -179,6 +177,20 @@ function plan_kept(string $feature): bool
     }
     return $paid !== '' && substr($paid, 0, 10) < PLAN_MOVED[$feature];
 }
+/**
+ * AI v ceně edice se od ceníku 2027 snížila (Standard 30 → 15, Premium 300 → 50 použití měsíčně). Kdo edici zaplatil
+ * před změnou, má staré použití v ceně až do konce zaplaceného období (obchodní podmínky: změna limitů až od dalšího období).
+ */
+const PLAN_AI_OLD = ['since' => '2026-12-01', 'standard' => 30, 'premium' => 300];
+function plan_ai_kept(): int
+{
+    $ed = plan_edition();
+    if (!plan_managed() || !isset(PLAN_AI_OLD[$ed])) {
+        return 0;
+    }
+    $paid = (string) pq("SELECT MIN(paid_at) FROM payments WHERE tenant = ? AND kind = 'service' AND status = 'paid' AND item = ? AND period_to >= ?", [TENANT, $ed, date('Y-m-d')])->fetchColumn();
+    return $paid !== '' && substr($paid, 0, 10) < PLAN_AI_OLD['since'] ? PLAN_AI_OLD[$ed] : 0;
+}
 /** Zkoušení funkcí tohoto webu: klíč => ['started' => …, 'ends' => …]. */
 function plan_trials(bool $reload = false): array
 {
@@ -235,9 +247,10 @@ function plan_feature_for(string $path): ?string
 function edition_price(string $edition, array|int|null $size = null): int
 {
     $base = $edition === 'free' ? 0 : pset_int('price_' . $edition, 0, 1000000);
-    // Zakládající dům (app/sales_lib.php) má cenu Standardu zamčenou ze dne, kdy se jím stal.
+    // Zakládající dům (app/sales_lib.php, nabídka ukončena 2027) má cenu Standardu zamčenou ze dne, kdy se jím stal – ale nikdy
+    // nezaplatí víc než běžný ceník (po zlevnění 2027 platí nižší, běžná cena).
     if ($edition === 'standard' && is_array($size) && (int) ($size['founding_std'] ?? 0) > 0) {
-        $base = (int) $size['founding_std'];
+        $base = min($base, (int) $size['founding_std']);
     }
     return $base && $size !== null && function_exists('edition_surcharge') ? $base + edition_surcharge($edition, is_array($size) ? tenant_unit_count($size) : $size) : $base;
 }

@@ -86,7 +86,7 @@ $apEmail = function () {
         }
     }
     render('ext/autopilot/email', ['title' => 'E-mail dodavateli', 'item' => $item, 'mail' => $mail, 'errors' => $errors, 'note' => $note,
-        'aiOk' => function_exists('ai_available') && ai_available() && (!function_exists('plan_has') || plan_has('ai-pomocnik'))]);
+        'aiOk' => function_exists('ai_available') && ai_available()]);
 };
 $route('GET', '/admin/autopilot/email', $apEmail);
 $route('POST', '/admin/autopilot/email', $apEmail);
@@ -145,7 +145,7 @@ $apSummary = function () {
         $s = ap_summary($month);
     }
     render('ext/autopilot/summary', ['title' => 'Shrnutí měsíce pro vlastníky', 'month' => $month, 's' => $s, 'errors' => $errors,
-        'aiOk' => function_exists('ai_available') && ai_available() && (!function_exists('plan_has') || plan_has('ai-pomocnik')), 'demo' => function_exists('ai_demo') && ai_demo()]);
+        'aiOk' => function_exists('ai_available') && ai_available(), 'demo' => function_exists('ai_demo') && ai_demo()]);
 };
 $route('GET', '/admin/autopilot/shrnuti', $apSummary);
 $route('POST', '/admin/autopilot/shrnuti', $apSummary);

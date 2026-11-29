@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * Kredit služeb – jeden předplacený kredit v Kč na dům pro služby placené podle spotřeby
- * (SMS, lustrace exekucí, ověření hlasu přes Bank iD, online shromáždění v edici Standard).
+ * (SMS, lustrace exekucí, ověření hlasu přes Bank iD, online shromáždění v edici Standard, AI nad rámec edice, kontroly katastru).
+ * Od 2027 jsou v něm i AI kredity (1 kredit = 1 Kč): AI se odečítá jako pohyb 'ai' s tím, kdo a na co ji použil.
  *
  * - Pohyby v databázi platformy (credit_ledger), částky v haléřích bez DPH. Kladný pohyb (dobití, převod, oprava)
  *   založí „šarži“ s platností credit_valid_months měsíců (výchozí 24); čerpá se od šarže, která propadá nejdřív (FIFO).
@@ -22,14 +23,15 @@ declare(strict_types=1);
  */
 
 const CREDIT_KINDS = ['topup' => 'Dobití', 'sms' => 'SMS zprávy', 'exekuce' => 'Lustrace exekucí', 'bankid' => 'Hlasování s ověřením přes Bank iD', 'online' => 'Shromáždění online',
+    'ai' => 'AI', 'katastr' => 'Kontrola katastru', 'vote' => 'Jednorázové hlasování',
     'refund' => 'Vrácení zůstatku', 'fix' => 'Oprava', 'expire' => 'Propadnutí po době platnosti', 'migrate' => 'Převod dosavadního SMS kreditu'];
 /** Služby, které čerpají kredit (souhrn spotřeby). */
-const CREDIT_SERVICES = ['sms', 'exekuce', 'bankid', 'online'];
+const CREDIT_SERVICES = ['sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote'];
 /** Výchozí nastavení provozovatele (pset): měsíce platnosti, hranice upozornění (haléře), ceny v Kč bez DPH, SMS v Premium. */
-const CREDIT_DEFAULTS = ['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'sms_free_premium' => 100];
+const CREDIT_DEFAULTS = ['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'price_online_meeting_free' => 500, 'sms_free_premium' => 100];
 /** Nabízené částky dobití (Kč bez DPH) a nejmenší vlastní částka. */
-const CREDIT_TOPUPS = [300, 500, 1000, 2000];
-const CREDIT_TOPUP_MIN = 300;
+const CREDIT_TOPUPS = [100, 300, 1000, 2000];
+const CREDIT_TOPUP_MIN = 100;
 const CREDIT_TOPUP_MAX = 100000;
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/kredit'] = ['Kredit služeb', 'Správa webu', fn() => credit_nav_visible()];
@@ -293,7 +295,7 @@ function credit_low_check(string $tenant, int $before, int $after): void
     }
     foreach (credit_admin_emails($tenant) as $to) {
         platform_mail($to, 'Dochází kredit služeb – ' . $t['name'], "Dobrý den,\n\nkredit služeb webu " . $t['name'] . ' klesl na ' . credit_money($after) . ".\n"
-            . "Z kreditu se platí SMS zprávy, lustrace exekucí, ověření hlasu přes Bank iD a online shromáždění. Když kredit dojde, tyto služby nepůjdou použít.\n\n"
+            . "Z kreditu se platí AI nad rámec edice, SMS zprávy, kontroly katastru, lustrace exekucí, ověření hlasu přes Bank iD a online shromáždění. Když kredit dojde, tyto služby nepůjdou použít.\n\n"
             . 'Dobít ho můžete v administraci webu: ' . tenant_url($t, '/admin/kredit') . "\n");
     }
 }
@@ -316,10 +318,13 @@ function credit_nav_visible(): bool
     if (!credit_managed()) {
         return false;
     }
-    foreach (['sms', 'exekuce', 'bankid', 'shromazdeni-online'] as $k) {
+    foreach (['sms', 'exekuce', 'bankid', 'shromazdeni-online', 'katastr'] as $k) {
         if (beta_visible($k)) {
             return true;
         }
+    }
+    if (function_exists('ai_configured') && ai_configured()) {
+        return true;   // AI nad rámec edice se platí z kreditu
     }
     return (bool) pq('SELECT 1 FROM credit_ledger WHERE tenant = ? LIMIT 1', [TENANT])->fetchColumn();
 }
@@ -483,9 +488,8 @@ function credit_console_fields(): array
         'sms_free_premium' => ['SMS v ceně edice Premium (kusů za kalendářní rok)', '', fn() => credit_setting('sms_free_premium')],
         'rej_price_exekuce' => ['Lustrace exekucí – cena za dotaz (Kč)', 'Kč', fn() => rej_price('rej_price_exekuce')],
         'bankid_price' => ['Bank iD – cena za ověřený hlas (Kč)', 'Kč', fn() => credit_setting('bankid_price')],
-        'rej_price_katastr_house' => ['Sledování katastru – za dům a rok vč. 1 LV (Kč, doplněk k předplatnému)', 'Kč', fn() => rej_price('rej_price_katastr_house')],
-        'rej_price_katastr_lv_extra' => ['Sledování katastru – každý další LV a rok (Kč)', 'Kč', fn() => rej_price('rej_price_katastr_lv_extra')],
-        'rej_katastr_days' => ['Sledování katastru – kontrola každých (dní)', '', fn() => rej_price('rej_katastr_days')],
+        'price_online_meeting_free' => ['Shromáždění online v edici Zdarma – druhé a další v roce (Kč)', 'Kč', fn() => credit_setting('price_online_meeting_free')],
+        'rej_price_katastr_check' => ['Kontrola katastru – za 1 list vlastnictví a kontrolu (Kč)', 'Kč', fn() => rej_price('rej_price_katastr_check')],
     ];
 }
 
@@ -503,9 +507,9 @@ function credit_price_list(): array
         ['key' => 'exekuce', 'name' => 'Lustrace v Centrální evidenci exekucí', 'desc' => 'Na kliknutí výboru, platí se jen úspěšný dotaz.', 'h' => (function_exists('rej_price') ? rej_price('rej_price_exekuce') : 99) * 100, 'unit' => 'za každý dotaz, z kreditu', 'credit' => true],
         ['key' => 'bankid', 'name' => 'Hlasování s ověřením přes Bank iD', 'desc' => 'Hlasování mimo zasedání (per rollam), kde vlastník potvrdí svou totožnost přihlášením do banky.', 'h' => credit_setting('bankid_price') * 100, 'unit' => 'za každého ověřeného hlasujícího, z kreditu', 'credit' => true],
     ];
-    if (function_exists('rej_katastr_year_price')) {
-        $rows[] = ['key' => 'katastr', 'name' => 'Sledování změn v katastru', 'desc' => 'Edice Premium. Kontrola listu vlastnictví každých ' . max(1, rej_price('rej_katastr_days')) . ' dní; každý další LV '
-            . money_czk(rej_price('rej_price_katastr_lv_extra')) . ' ročně. Při zapnutí v průběhu roku se platí jen poměrná část.', 'h' => rej_katastr_year_price(1) * 100, 'unit' => 'ročně za dům vč. 1 LV, s předplatným', 'credit' => false];
+    if (function_exists('rej_katastr_check_price')) {
+        $rows[] = ['key' => 'katastr', 'name' => 'Kontrola změn v katastru', 'desc' => 'Edice Premium. Výbor si zvolí, jak často (měsíčně, čtvrtletně, pololetně, ročně), nebo kontroluje jen na vyžádání; bez ročního poplatku. Běžný dům má jeden list vlastnictví.',
+            'h' => rej_price('rej_price_katastr_check') * 100, 'unit' => 'za každý list vlastnictví a kontrolu, z kreditu', 'credit' => true];
     }
     return $rows;
 }

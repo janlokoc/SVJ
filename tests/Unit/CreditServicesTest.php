@@ -109,6 +109,34 @@ final class CreditServicesTest extends TestCase
         $this->assertSame(2000, credit_balance_h(TENANT));
     }
 
+    /** Od 2027 i v edici Zdarma: první online/hybridní shromáždění v kalendářním roce zdarma, každé další 500 Kč z kreditu. */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testOnlineMeetingInFreeEditionOncePerYear(): void
+    {
+        $this->prepare('free');
+        pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
+        $this->assertSame('free', plan_edition());
+        $this->assertTrue(hybrid_available(), 'online shromáždění je ve všech edicích');
+        $first = $this->event(12);
+        $this->assertFalse(hybrid_paid($first), 'první v roce zdarma');
+        $this->assertSame([], hybrid_event_check(self::online(), $first));
+        hybrid_event_store($first, self::online(), 1);
+        $this->assertSame('online', hybrid_event($first)['form']);
+        $this->assertSame(0, credit_balance_h(TENANT));
+        $this->assertFalse(hybrid_paid($first), 'úprava téhož termínu zůstává zdarma');
+
+        $second = $this->event(14);
+        $this->assertTrue(hybrid_paid($second), 'druhé v roce se platí');
+        $this->assertSame(50000, hybrid_price_h());
+        $err = hybrid_event_check(self::online(), $second);
+        $this->assertStringContainsString('první online nebo hybridní shromáždění v roce zdarma', $err[0] ?? '');
+        credit_add(TENANT, 60000, 'topup', 'test');
+        hybrid_event_store($second, self::online('hybridni'), 1);
+        $this->assertSame('hybridni', hybrid_event($second)['form']);
+        $this->assertSame(10000, credit_balance_h(TENANT), '600 − 500 Kč');
+    }
+
     public function testPremiumMeetingIsIncluded(): void
     {
         pq('DELETE FROM credit_ledger WHERE tenant = ?', [TENANT]);

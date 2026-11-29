@@ -290,15 +290,21 @@ $route('POST', '/admin/prepis', function () {
     exit;
 });
 
+// Spotřeba AI: kdo, kdy a na co AI použil a kolik kreditů to stálo (app/ai_lib.php, ai_log).
+$route('GET', '/admin/ai-spotreba', function () {
+    require_admin();
+    $ym = preg_match('/^\d{4}-\d{2}$/', (string) ($_GET['m'] ?? '')) ? (string) $_GET['m'] : date('Y-m');
+    $months = [];
+    for ($i = 0; $i < 12; $i++) {
+        $months[] = date('Y-m', strtotime(date('Y-m-01') . " -$i month"));
+    }
+    render('admin/ai_log', ['title' => 'Spotřeba AI', 'ym' => $ym, 'months' => $months, 'rows' => ai_log_month($ym), 'credits' => ai_credits(), 'limit' => ai_settings()['limit']]);
+});
 $route('POST', '/admin/ai', function () {
     require_admin();
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     @set_time_limit(180);
-    if (post('task') === 'minutes' && !plan_has('ai-zapis')) {
-        echo json_encode(['error' => 'Zápis pomocí AI je součástí edice Premium. Vyzkoušet ho můžete v části Předplatné.'], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
     $result = ai_run(post('task'), (string) ($_POST['text'] ?? ''), mb_substr((string) ($_POST['context'] ?? ''), 0, 8000));
     echo json_encode($result, JSON_UNESCAPED_UNICODE);
     exit;

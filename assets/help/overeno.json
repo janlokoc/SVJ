@@ -74,7 +74,7 @@
     "steps": [
       "SMS zprávy (Komunikace): edice Premium má 100 SMS ročně v ceně, další SMS stojí 1,50 Kč bez DPH z kreditu služeb. Příjemci: 4 vlastníci s mobilem; pevnou linku web vynechal a napsal, kolik jich je.",
       "S diakritikou má zpráva (106 znaků) 2 SMS na příjemce, celkem 8 SMS za 12 Kč – kredit 5 Kč nestačí (na 3 SMS), web odeslání nenabídne a nabídne dobití.",
-      "Tlačítko „Dobít kredit“ vede na Kredit služeb (kredit platí 24 měsíců): objednáno dobití 500 Kč, zálohová faktura s variabilním symbolem; po potvrzení platby provozovatelem se kredit připsal.",
+      "Tlačítko „Dobít kredit“ vede na Kredit služeb (kredit platí 24 měsíců): objednáno dobití 300 Kč (na výběr 100, 300, 1 000 a 2 000 Kč), zálohová faktura s variabilním symbolem; po potvrzení platby provozovatelem se kredit připsal.",
       "Bez diakritiky se zpráva vejde do 1 SMS; náhled ukázal text, počet SMS, příjemce a celkovou cenu 6 Kč bez DPH.",
       "Odesláno 3 vlastníkům; z kreditu se strhlo 4 × 1,50 Kč a za zprávu, kterou brána odmítla, se 1,50 Kč vrátilo. Přehled odeslaných zpráv je dole na stránce.",
       "V edici Premium se nejdřív čerpají SMS v ceně edice – kredit služeb se nezměnil."
@@ -102,10 +102,10 @@
   },
   "shromazdeni-online": {
     "date": "2026-11-29",
-    "checks": 36,
+    "checks": 37,
     "steps": [
       "Administrace → Shromáždění online: povoleno pro dům i ověření kódem z e-mailu; stránka nabízí vzorové ustanovení stanov.",
-      "U termínu ve Standardu i Premium je online forma v ceně (žádná cena); u tlačítka Vytvořit místnost Jitsi web upozorní, že předsedající se k Jitsi přihlásí účtem Google, GitHub nebo Facebook.",
+      "U termínu ve Standardu i Premium je online forma v ceně (žádná cena); v edici Zdarma web u formy napíše, že první online nebo hybridní shromáždění v roce je zdarma a každé další stojí 500 Kč z kreditu služeb. U tlačítka Vytvořit místnost Jitsi web upozorní, že předsedající se k Jitsi přihlásí účtem Google, GitHub nebo Facebook.",
       "U termínu: forma Hybridní, „Vytvořit místnost Jitsi“ doplnilo adresu meet.jit.si s náhodným názvem; bez potvrzení stanov a bez článku stanov termín uložit nešel, s nimi ano.",
       "Vlastník v den konání klikl na „Připojit se online“, zadal kód z e-mailu; web ho zapsal do prezence za jednotku 12A/2 a videohovor otevřel v nové kartě.",
       "V Prezenci na místě se online přítomnost a součet podílů obnovily samy (bez načtení stránky); seznam připojení ukazuje kdo, kdy, ověření a IP adresu.",
@@ -213,12 +213,12 @@
   },
   "katastr-a-rejstriky": {
     "date": "2026-11-29",
-    "checks": 27,
+    "checks": 29,
     "steps": [
-      "Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 1 490 Kč za dům a rok bez DPH včetně 1 LV (se dvěma LV 2 480 Kč). Po potvrzení ceny „Zapnout sledování“ vznikla výzva k platbě za zbytek zaplaceného období (dál se platí s ročním předplatným). Web kontroluje každých 30 dní. Bez nastavení u provozovatele web jen upozorní; funkce je jen v edici Premium.",
+      "Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 149 Kč bez DPH za kontrolu jednoho listu vlastnictví z kreditu služeb (se dvěma LV 298 Kč), bez ročního poplatku. Výbor volí četnost: každý měsíc, čtvrtletí (asi 596 Kč ročně), půl roku, jednou ročně, nebo jen na vyžádání. Po potvrzení ceny „Zapnout sledování“ se nevystavila žádná faktura. Bez nastavení u provozovatele web jen upozorní; funkce je jen v edici Premium.",
       "Insolvence vlastníků → Fyzické osoby: po výběru jednotky web nabídl jejího vlastníka (z katastru, případně uživatele webu u jednotky) – klepnutím se doplnilo příjmení a jméno; ručně jen datum narození (rodné číslo se nezadává), „Hlídat“. „Zkontrolovat teď“ našlo řízení, výsledek se ukázal přímo v části Fyzické osoby a správcům přišel e-mail s upozorněním na lhůtu dvou měsíců.",
       "Lustrace exekucí: na seznamu je osoba s datem narození i firma s IČO; cena 99 Kč bez DPH za dotaz se platí z kreditu služeb – když kredit nestačí, web lustraci vůbec nenabídne. Po zaškrtnutí ceny a „Lustrovat“ web uložil nalezenou exekuci 999EX120/23 s datem a z kreditu strhl 99 Kč. Sám se dotaz nespustil.",
-      "„Zkontrolovat teď“: web stáhl výpis LV a napoprvé ho porovnal s evidencí jednotek – ukázal nového vlastníka jednotky 12A/3 a probíhající řízení (plombu); správcům přišel e-mail.",
+      "„Zkontrolovat teď“: web strhl z kreditu služeb 149 Kč (ve výpisu kreditu je, kdo kontrolu spustil), stáhl výpis LV a napoprvé ho porovnal s evidencí jednotek – ukázal nového vlastníka jednotky 12A/3 a probíhající řízení (plombu); správcům přišel e-mail.",
       "„Převzít do evidence“ přepsalo vlastníka jednotky 12A/3 a smazalo údaje bývalého vlastníka (hlídání insolvence i výsledek lustrace); plombu jsme „vzali na vědomí“.",
       "Údaje vidí jen správci (obyvatel stránku neotevře); „Nehlídat a smazat“ osobu i její výsledky smazalo."
     ],

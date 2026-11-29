@@ -705,12 +705,16 @@ if ($PATH === '/nastaveni') {
             $in['invoice_note'] = '';
         }
         $in['period'] = 'year';
-        foreach ((['price_domain' => 'Cena vlastní domény', 'grace_days' => 'Lhůta po splatnosti', 'delete_days' => 'Lhůta pro smazání', 'invoice_due_days' => 'Splatnost zálohové faktury', 'price_standard' => 'Cena edice Standard', 'vat_rate' => 'Sazba DPH', 'referral_reward' => 'Odměna za doporučení', 'referral_welcome' => 'Sleva pro doporučeného (Standard)', 'referral_welcome_premium' => 'Sleva pro doporučeného (Premium)', 'storage_pack_mb' => 'Velikost balíčku úložiště', 'price_storage' => 'Cena balíčku úložiště', 'ai_pack' => 'Velikost balíčku AI kreditů', 'price_ai_pack' => 'Cena balíčku AI kreditů', 'demo_refresh_days' => 'Obnova ukázkového webu', 'price_migration' => 'Cena převodu obsahu', 'price_premium' => 'Cena edice Premium'] + array_combine(array_map(fn($k) => $k, array_filter(array_keys(PLATFORM_DEFAULTS), fn($k) => str_starts_with($k, 'lim_'))), array_map(fn($k) => 'Limit ' . $k, array_filter(array_keys(PLATFORM_DEFAULTS), fn($k) => str_starts_with($k, 'lim_'))))) as $k => $label) {
+        foreach ((['price_domain' => 'Cena vlastní domény', 'grace_days' => 'Lhůta po splatnosti', 'delete_days' => 'Lhůta pro smazání', 'invoice_due_days' => 'Splatnost zálohové faktury', 'price_standard' => 'Cena edice Standard', 'vat_rate' => 'Sazba DPH', 'referral_reward' => 'Odměna za doporučení', 'referral_welcome' => 'Sleva pro doporučeného (Standard)', 'referral_welcome_premium' => 'Sleva pro doporučeného (Premium)', 'storage_pack_mb' => 'Velikost balíčku úložiště', 'price_storage' => 'Cena balíčku úložiště', 'demo_refresh_days' => 'Obnova ukázkového webu', 'price_migration' => 'Cena převodu obsahu', 'price_premium' => 'Cena edice Premium'] + array_combine(array_map(fn($k) => $k, array_filter(array_keys(PLATFORM_DEFAULTS), fn($k) => str_starts_with($k, 'lim_'))), array_map(fn($k) => 'Limit ' . $k, array_filter(array_keys(PLATFORM_DEFAULTS), fn($k) => str_starts_with($k, 'lim_'))))) as $k => $label) {
             if (!ctype_digit($in[$k]) || (int) $in[$k] > 1000000) {
                 $errors[] = $label . ': zadejte celé číslo.';
             }
         }
         $errors = array_merge($errors, function_exists('pricing_settings_errors') ? pricing_settings_errors($in) : []);   // ceny podle velikosti, hlasování, aplikace (app/ext)
+        $in['ai_markup'] = str_replace([' ', ','], ['', '.'], (string) ($in['ai_markup'] ?? '3'));
+        if (!preg_match('/^\d{1,2}(\.\d{1,2})?$/', $in['ai_markup']) || (float) $in['ai_markup'] < 1) {
+            $errors[] = 'Přirážka k ceně AI: zadejte číslo 1 až 99 (např. 3).';
+        }
         foreach (['ai_price_in' => 'Cena vstupních tokenů', 'ai_price_out' => 'Cena výstupních tokenů'] as $k => $label) {
             $in[$k] = str_replace([' ', ','], ['', '.'], (string) ($in[$k] ?? '0'));
             if (!preg_match('/^\d{1,6}(\.\d{1,4})?$/', $in[$k])) {
@@ -904,16 +908,13 @@ if ($PATH === '/obchod') {
         if ($a === 'settings') {
             $goal = (int) ($_POST['sales_goal'] ?? 0);
             $dl = (string) ($_POST['sales_deadline'] ?? '');
-            $slots = (int) ($_POST['founding_slots'] ?? 0);
-            if ($goal < 1 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dl) || $slots < 0) {
+            if ($goal < 1 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $dl)) {
                 flash('Cíl musí být aspoň 1 dům a termín platné datum.', 'error');
                 redirect('/obchod#cil');
             }
             pset_save('sales_goal', (string) $goal);
             pset_save('sales_deadline', $dl);
-            pset_save('founding_slots', (string) $slots);
-            pset_save('founding_on', !empty($_POST['founding_on']) ? '1' : '0');
-            platform_log('Obchod: cíl a zakládající domy', $goal . ' do ' . $dl . ' · zakládající ' . (!empty($_POST['founding_on']) ? 'zapnuto' : 'vypnuto') . ', míst ' . $slots);
+            platform_log('Obchod: cíl', $goal . ' do ' . $dl);   // nabídka zakládajících domů skončila s ceníkem 2027
             flash('Uloženo.');
             redirect('/obchod#cil');
         }

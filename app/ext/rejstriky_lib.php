@@ -16,16 +16,14 @@ declare(strict_types=1);
 
 /** Ceny a parametry (konzole → Katastr a rejstříky): klíč => [výchozí hodnota, popis]. Ceny bez DPH. */
 const REJ_PRICES = [
-    'rej_price_katastr_house' => [1490, 'Sledování katastru – cena pro zákazníka za dům a rok včetně 1 LV (Kč, doplněk k ročnímu předplatnému)'],
-    'rej_price_katastr_lv_extra' => [990, 'Sledování katastru – každý další LV a rok (Kč)'],
+    'rej_price_katastr_check' => [149, 'Kontrola katastru – cena pro zákazníka za jeden list vlastnictví a kontrolu (Kč, z kreditu služeb)'],
     'rej_price_exekuce' => [99, 'Lustrace exekucí – cena pro zákazníka za jeden dotaz (Kč, z kreditu služeb)'],
     'rej_cost_katastr_lv' => [100, 'Náklad provozovatele: výpis LV z WSDP (Kč, položka 5001 sazebníku ČÚZK)'],
     'rej_cost_exekuce' => [60, 'Náklad provozovatele: jeden dotaz do CEE (Kč, podle ceníku Exekutorské komory)'],
-    'rej_katastr_days' => [30, 'Jak často se katastr kontroluje (dní)'],
 ];
 
 /** Druhy záznamů spotřeby. */
-const REJ_USAGE_KINDS = ['katastr_lv' => 'Výpis LV (katastr)', 'katastr_year' => 'Sledování katastru – roční poplatek', 'exekuce' => 'Lustrace exekucí'];
+const REJ_USAGE_KINDS = ['katastr_lv' => 'Výpis LV (katastr)', 'katastr_year' => 'Sledování katastru – roční poplatek (do 2026)', 'exekuce' => 'Lustrace exekucí'];
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/rejstriky'] = ['Katastr a rejstříky', 'Dům a lidé', fn() => rej_nav_visible()];
 $GLOBALS['EXT_DAILY'][] = 'rej_daily';
@@ -223,7 +221,7 @@ function rej_summary(): array
     if (rej_visible('katastr')) {
         $out['katastr'] = ['allowed' => rej_allowed('katastr'), 'configured' => rej_katastr_configured(), 'on' => setting('rej_katastr_on') !== '',
             'last' => explode('|', setting('rej_katastr_last'), 3), 'open' => (int) val("SELECT COUNT(*) FROM rej_katastr_changes WHERE status = 'new'"),
-            'lv' => max(1, count(rej_katastr_target()['lv'])), 'price' => rej_katastr_year_price(max(1, count(rej_katastr_target()['lv'])))];
+            'lv' => max(1, count(rej_katastr_target()['lv'])), 'price' => rej_katastr_check_price()];
     }
     if (rej_visible('insolvence')) {
         $persons = all('SELECT isir_found FROM rej_persons');

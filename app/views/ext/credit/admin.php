@@ -5,7 +5,7 @@ $iban = cz_iban(pset('account'));
 ?>
 <div class="wrap page">
   <header class="page-head"><h1>Kredit služeb</h1>
-    <p class="lead">Z předplaceného kreditu se platí služby podle skutečné spotřeby – SMS zprávy, lustrace exekucí, ověření hlasu přes Bank iD a online shromáždění. Kredit platí <?= (int) $months ?> měsíců od dobití; zůstatek se dá vrátit při zrušení služby.</p></header>
+    <p class="lead">Z předplaceného kreditu se platí služby podle skutečné spotřeby – AI nad rámec edice (1 kredit = 1 Kč), kontroly katastru, SMS zprávy, lustrace exekucí, ověření hlasu přes Bank iD a online shromáždění. Ve výpisu je u každé položky, kdo ji použil a na co. Kredit platí <?= (int) $months ?> měsíců od dobití; zůstatek se dá vrátit při zrušení služby.</p></header>
 
   <div class="two-col">
     <section class="card">
@@ -57,13 +57,14 @@ $iban = cz_iban(pset('account'));
   <section class="card">
     <h2>Pohyby kreditu</h2>
     <?php if (!$rows): ?><p class="muted">Zatím žádné pohyby.</p><?php else: ?>
-    <table class="table"><thead><tr><th>Kdy</th><th>Co</th><th>Částka</th></tr></thead><tbody>
+    <table class="table"><thead><tr><th>Kdy</th><th>Co</th><th>Kdo</th><th>Částka</th></tr></thead><tbody>
       <?php foreach ($rows as $r): ?><tr>
         <td data-label="Kdy"><?= e(cz_date(substr($r['at'], 0, 10))) ?> <small class="muted"><?= e(substr($r['at'], 11, 5)) ?></small></td>
-        <td data-label="Co"><?= e(CREDIT_KINDS[$r['kind']] ?? $r['kind']) ?><?= (int) $r['qty'] && in_array($r['kind'], CREDIT_SERVICES, true) ? ' · ' . (int) $r['qty'] . ' ks' : '' ?><?= $r['note'] !== '' ? '<br><small class="muted">' . e($r['note']) . '</small>' : '' ?></td>
+        <td data-label="Co"><?= e(CREDIT_KINDS[$r['kind']] ?? $r['kind']) ?><?= (int) $r['qty'] && in_array($r['kind'], CREDIT_SERVICES, true) && !in_array($r['kind'], ['ai', 'katastr'], true) ? ' · ' . (int) $r['qty'] . ' ks' : '' ?><?= $r['note'] !== '' ? '<br><small class="muted">' . e($r['note']) . '</small>' : '' ?></td>
+        <td data-label="Kdo"><?= $r['by_whom'] !== '' ? e($r['by_whom']) : '<span class="muted">—</span>' ?></td>
         <td data-label="Částka"><?= (int) $r['delta_h'] > 0 ? '+' : '' ?><?= e((int) $r['delta_h'] === 0 ? 'v ceně edice' : credit_money((int) $r['delta_h'])) ?></td></tr><?php endforeach ?>
     </tbody></table>
-    <p class="hint">Posledních 50 pohybů. Částky jsou bez DPH.</p>
+    <p class="hint">Posledních 50 pohybů. Částky jsou bez DPH. Použití AI v ceně edice (bez platby) najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.</p>
     <?php endif ?>
   </section>
 </div>

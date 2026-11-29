@@ -160,12 +160,33 @@ final class ModGVoteTest extends TestCase
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/pricing/vote_offer.php';
         $html = ob_get_clean();
-        $this->assertStringContainsString('Objednat jednorázové hlasování', $html);
-        $this->assertStringContainsString('/admin/hlasovani/jednorazove', $html);
-        vote_order(plan_tenant());
+        $this->assertStringContainsString('Kredit služeb nestačí', $html, 'bez kreditu: nabídne dobití');
+        $this->assertStringContainsString('/admin/kredit#dobit', $html);
+        credit_add('dum', 100000, 'fix', 'test');
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/pricing/vote_offer.php';
-        $this->assertStringContainsString('Platební údaje', ob_get_clean(), 'objednané hlasování: odkaz na platbu');
+        $html = str_replace("\u{a0}", ' ', (string) ob_get_clean());
+        $this->assertStringContainsString('Koupit z kreditu služeb (500 Kč)', $html);
+        $this->assertStringContainsString('value="buy"', $html);
+    }
+
+    /** Od 2027 se jednorázové hlasování platí z kreditu služeb: 500 Kč, jedno hlasování navíc na VOTE_PASS_DAYS dní. */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testVoteBoughtFromCredit(): void
+    {
+        pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
+        $t = tenant_row('dum');
+        $this->assertStringContainsString('nestačí kredit služeb', (string) vote_buy($t, 'Jana'));
+        credit_add('dum', 60000, 'fix', 'test');
+        $before = vote_extra_polls($t);
+        $this->assertNull(vote_buy($t, 'Jana Výborová'));
+        $this->assertSame(10000, credit_balance_h('dum'), '600 − 500 Kč');
+        $this->assertSame($before + 1, vote_extra_polls($t));
+        $row = pq("SELECT * FROM credit_ledger WHERE tenant = 'dum' AND kind = 'vote'")->fetch();
+        $this->assertSame(['Jana Výborová', 1], [$row['by_whom'], (int) $row['qty']]);
+        pq("UPDATE credit_ledger SET at = ? WHERE tenant = 'dum' AND kind = 'vote'", [date('Y-m-d H:i:s', strtotime('-' . (VOTE_PASS_DAYS + 1) . ' day'))]);
+        $this->assertSame($before, vote_extra_polls($t), 'po ' . VOTE_PASS_DAYS . ' dnech nevyužité hlasování propadne');
     }
 
     // ---------- Edice Zdarma podle velikosti ----------

@@ -1,6 +1,6 @@
 <div class="wrap page">
   <header class="page-head"><h1>Změny v katastru</h1>
-    <p class="lead">Web každých <?= (int) $days ?> dní stáhne z katastru nemovitostí výpis listu vlastnictví budovy a porovná ho s minulým stavem. Nový vlastník, změna podílu nebo probíhající řízení (plomba) se ukáže zde a správcům přijde e-mail.</p>
+    <p class="lead">Web stáhne z katastru nemovitostí výpis listu vlastnictví budovy – tak často, jak si zvolíte, nebo jen na Vaše kliknutí – a porovná ho s minulým stavem. Nový vlastník, změna podílu nebo probíhající řízení (plomba) se ukáže zde a správcům přijde e-mail.</p>
     <p><a href="<?= url('/admin/rejstriky') ?>">← Katastr a rejstříky</a> <?= help_link('katastr-a-rejstriky') ?></p></header>
   <?php $betaKey = 'katastr'; require __DIR__ . '/../../admin/_beta.php'; ?>
   <?php if (!$premium): ?>
@@ -20,25 +20,25 @@
     </form>
     <div class="card">
       <h2>Sledování</h2>
+      <?php $freqSelect = function (string $cur) { ob_start(); ?><label>Jak často kontrolovat <select name="freq"><?php foreach (REJ_KATASTR_FREQ as $k => [$l, $d]): ?><option value="<?= $k ?>"<?= $cur === $k ? ' selected' : '' ?>><?= e($l) ?><?= $d ? ' – asi ' . money_czk((int) round(365 / $d) * rej_katastr_check_price()) . ' ročně' : '' ?></option><?php endforeach ?></select></label><?php return ob_get_clean(); }; ?>
+      <p>Cena: <strong><?= e(money_czk(rej_price('rej_price_katastr_check'))) ?> za kontrolu jednoho listu vlastnictví</strong> bez DPH, z kreditu služeb<?= $lvCount > 1 ? ' – u Vašeho domu (' . (int) $lvCount . ' LV) <strong>' . e(money_czk($price)) . ' za kontrolu</strong>' : '' ?>. Žádný roční poplatek: platíte jen kontroly, které proběhnou.<?= $balance !== null ? ' Kredit služeb: <strong>' . e(credit_money($balance)) . '</strong> – <a href="' . url('/admin/kredit') . '#dobit">dobít</a>.' : '' ?></p>
       <?php if ($on === ''): ?>
-      <p>Cena: <strong><?= e(money_czk(rej_price('rej_price_katastr_house'))) ?> za dům a rok</strong> včetně 1 listu vlastnictví, každý další LV <?= e(money_czk(rej_price('rej_price_katastr_lv_extra'))) ?> ročně (bez DPH).
-        <?= $lvCount > 1 ? 'U Vašeho domu (' . (int) $lvCount . ' LV) <strong>' . e(money_czk($price)) . ' ročně</strong>. ' : '' ?><?= $billed ? 'Platí se s ročním předplatným; když sledování zapnete v průběhu zaplaceného období, zaplatíte jen poměrnou část do jeho konce.' : '' ?></p>
       <form method="post" class="form">
         <?= csrf_field() ?><input type="hidden" name="action" value="activate">
-        <label class="check"><input type="checkbox" name="confirm" value="1" required> <span>Souhlasím s cenou <?= e(money_czk($price)) ?> ročně bez DPH.</span></label>
+        <?= $freqSelect($freq) ?>
+        <label class="check"><input type="checkbox" name="confirm" value="1" required> <span>Souhlasím s cenou <?= e(money_czk($price)) ?> bez DPH za každou kontrolu, strženou z kreditu služeb.</span></label>
         <button class="btn" type="submit"<?= $target['ku'] === '' ? ' disabled' : '' ?>>Zapnout sledování</button>
       </form>
       <?php else: ?>
-      <?php if ($payment && rej_katastr_unpaid($payment)): ?><p class="callout">Sledování je <strong>pozastavené</strong>: výzva k platbě (VS <?= e($payment['vs']) ?>) je nezaplacená déle než <?= REJ_KATASTR_GRACE_DAYS ?> dní. Po zaplacení se kontroly obnoví – <a href="<?= url('/admin/predplatne') ?>#doplnky">platební údaje</a>.</p>
-      <?php elseif ($payment): ?><p class="callout">Za zbytek zaplaceného období čeká platba <?= pay_money($payment) ?> (VS <?= e($payment['vs']) ?>) – <a href="<?= url('/admin/predplatne') ?>#doplnky">platební údaje</a>.</p><?php endif ?>
-      <p><span class="status status-done">zapnuto</span> od <?= e(cz_date($on)) ?> · <?= e(money_czk($price)) ?> ročně bez DPH.
+      <p><span class="status status-done">zapnuto</span> od <?= e(cz_date($on)) ?> · kontrola <?= e(REJ_KATASTR_FREQ[$freq][0]) ?>.
         <?= ($last[0] ?? '') !== '' ? '<br>Poslední kontrola ' . e($last[0]) . ': ' . e($last[2] ?? '') . '.' : '<br>Zatím bez kontroly.' ?></p>
+      <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="freq"><?= $freqSelect($freq) ?><button class="btn btn-ghost btn-small" type="submit">Uložit četnost</button></form>
       <form method="post" class="actions">
         <?= csrf_field() ?>
-        <button class="btn btn-ghost" type="submit" name="action" value="run"<?= $configured ? '' : ' disabled' ?>>Zkontrolovat teď</button>
+        <button class="btn btn-ghost" type="submit" name="action" value="run"<?= $configured ? '' : ' disabled' ?>>Zkontrolovat teď (<?= e(money_czk($price)) ?>)</button>
         <button class="btn btn-ghost btn-small" type="submit" name="action" value="deactivate">Vypnout sledování</button>
       </form>
-      <p class="hint">Mimořádná kontrola stojí provozovatele další výpis z katastru – používejte ji jen po prodeji bytu, o kterém víte.</p>
+      <p class="hint">Mimořádnou kontrolu se vyplatí spustit hlavně po prodeji bytu, o kterém víte. Každá kontrola se zapíše do výpisu kreditu služeb (kdo ji spustil a kolik stála).</p>
       <?php endif ?>
     </div>
   </div>

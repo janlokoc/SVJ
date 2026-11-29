@@ -34,9 +34,6 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="settings">
         <div class="form-row"><label>Cíl – cizích platících domů <input type="number" name="sales_goal" min="1" value="<?= $goal ?>" required></label>
           <label>Do kdy <input type="date" name="sales_deadline" value="<?= e($funnel['deadline']) ?>" required></label></div>
-        <label class="check"><input type="checkbox" name="founding_on" value="1"<?= pset('founding_on') === '1' ? ' checked' : '' ?>> Nabízet „zakládající domy“ na úvodní stránce a v ceníku</label>
-        <label>Počet zakládajících míst <input type="number" name="founding_slots" min="0" value="<?= founding_slots() ?>"></label>
-        <p class="hint">Zakládající dům má převod starého webu zdarma a cenu Standardu ze dne, kdy ho tak označíte, natrvalo (přirážka za jednotky nad paušál se počítá dál). Obsazeno <?= founding_used() ?> z <?= founding_slots() ?>. Když jsou místa obsazená, nabídka z webu sama zmizí.</p>
         <button class="btn" type="submit">Uložit</button></form>
     </details>
   </section>

@@ -30,8 +30,8 @@ $route('GET', '/admin/rejstriky/katastr', function () use ($rejGate) {
     $show = ($_GET['zobrazit'] ?? '') === 'vse' ? 'all' : 'new';
     render('ext/rejstriky/katastr', ['title' => 'Změny v katastru', 'premium' => rej_premium(), 'configured' => rej_katastr_configured(), 'target' => rej_katastr_target(),
         'on' => setting('rej_katastr_on'), 'last' => explode('|', setting('rej_katastr_last'), 3), 'units' => (int) val('SELECT COUNT(*) FROM units'),
-        'lvCount' => rej_katastr_lv_count(), 'price' => rej_katastr_year_price(rej_katastr_lv_count()), 'billed' => rej_katastr_billed(), 'payment' => rej_katastr_payment(),
-        'days' => max(1, rej_price('rej_katastr_days')), 'show' => $show,
+        'lvCount' => rej_katastr_lv_count(), 'price' => rej_katastr_check_price(), 'freq' => rej_katastr_freq(), 'credit' => rej_katastr_credit(),
+        'balance' => rej_katastr_credit() ? credit_balance_h(TENANT) : null, 'show' => $show,
         'changes' => all('SELECT * FROM rej_katastr_changes' . ($show === 'new' ? " WHERE status = 'new'" : '') . ' ORDER BY id DESC LIMIT 300'),
         'unitNames' => array_column(array_map(fn($u) => ['id' => $u['id'], 'n' => unit_name($u)], all_units()), 'n', 'id')]);
 });
@@ -52,34 +52,36 @@ $route('POST', '/admin/rejstriky/katastr', function () use ($rejGate) {
             rej_set('rej_katastr_ku', post('ku'));
             rej_set('rej_katastr_lv', $lv);
             audit('Katastr: budova', 'k.ú. ' . post('ku') . ', LV ' . $lv);
-            if (setting('rej_katastr_on') !== '' && rej_katastr_lv_count() !== $before) {
-                rej_katastr_target_changed();
-                flash('Uloženo. Cena sledování je teď ' . money_czk(rej_katastr_year_price(rej_katastr_lv_count())) . ' ročně bez DPH' . (rej_katastr_lv_count() > $before && rej_katastr_payment() ? '; za další LV do konce zaplaceného období je výzva k platbě v části Předplatné.' : '.'));
+            if (rej_katastr_lv_count() !== $before) {
+                flash('Uloženo. Jedna kontrola teď stojí ' . money_czk(rej_katastr_check_price()) . ' bez DPH (' . rej_katastr_lv_count() . ' LV).');
             } else {
                 flash('Uloženo.');
             }
         }
-    } elseif ($action === 'activate') {
-        if (post('confirm') !== '1') {
-            flash('Pro zapnutí potvrďte cenu sledování.', 'error');
+    } elseif ($action === 'activate' || $action === 'freq') {
+        $freq = isset(REJ_KATASTR_FREQ[post('freq')]) ? post('freq') : 'q';
+        if ($action === 'activate' && post('confirm') !== '1') {
+            flash('Pro zapnutí potvrďte cenu kontroly.', 'error');
         } elseif (rej_katastr_target()['ku'] === '' || !rej_katastr_target()['lv']) {
             flash('Nejdřív doplňte kód katastrálního území a číslo LV budovy.', 'error');
+        } elseif ($action === 'freq') {
+            rej_set('rej_katastr_freq', $freq);
+            audit('Katastr: četnost kontrol', REJ_KATASTR_FREQ[$freq][0]);
+            flash('Uloženo: kontrola ' . REJ_KATASTR_FREQ[$freq][0] . '.');
         } else {
-            $price = rej_katastr_activate();
-            audit('Katastr: sledování zapnuto', money_czk($price) . ' ročně');
-            $pay = rej_katastr_payment();
-            flash('Sledování je zapnuté. První kontrola proběhne během dne – nebo ji spusťte tlačítkem „Zkontrolovat teď“.'
-                . ($pay ? ' Za zbytek zaplaceného období (' . pay_money($pay) . ') je výzva k platbě v části Předplatné; dál se sledování platí s ročním předplatným.' : ''));
+            rej_katastr_activate($freq);
+            audit('Katastr: sledování zapnuto', REJ_KATASTR_FREQ[$freq][0] . ', ' . money_czk(rej_katastr_check_price()) . ' za kontrolu');
+            flash('Sledování je zapnuté (' . REJ_KATASTR_FREQ[$freq][0] . '). ' . ($freq === 'manual' ? 'Kontrolu spustíte tlačítkem „Zkontrolovat teď“.' : 'První kontrola proběhne během dne – nebo ji spusťte tlačítkem „Zkontrolovat teď“.'));
         }
     } elseif ($action === 'deactivate') {
         rej_katastr_deactivate();
         audit('Katastr: sledování vypnuto');
-        flash('Sledování je vypnuté. Zaplacené období se nevrací; na další roční faktuře už nebude.', 'info');
+        flash('Sledování je vypnuté. Další kontroly se nebudou platit ani spouštět.', 'info');
     } elseif ($action === 'run') {
         if (setting('rej_katastr_on') === '') {
             flash('Nejdřív sledování zapněte.', 'error');
         } else {
-            $r = rej_katastr_run();
+            $r = rej_katastr_run(true, (string) $u['name']);
             audit('Katastr: kontrola', $r['ok'] ? 'nových změn ' . $r['new'] : $r['error']);
             flash(!$r['ok'] ? 'Kontrola se nepovedla: ' . $r['error'] : ($r['pending'] ? 'Katastr výpis ještě připravuje – dokončí se při příští kontrole.' : ($r['new'] ? 'Nových změn: ' . $r['new'] . '.' : 'Bez nových změn.')),
                 !$r['ok'] ? 'error' : ($r['new'] ? 'info' : 'ok'));

@@ -6,13 +6,16 @@ namespace Tests\Unit;
 use PDO;
 use Tests\TestCase;
 
-/** Ceny edic od 11/2026: Standard 1 990 Kč, Premium 4 490 Kč ročně (bez DPH). */
+/** Ceny edic od 2027 (rozhodnutí 11/2026): Standard 990 Kč, Premium 1 990 Kč ročně (bez DPH). */
 final class PricesTest extends TestCase
 {
     public function testDefaultPrices(): void
     {
-        $this->assertSame('1990', PLATFORM_DEFAULTS['price_standard']);
-        $this->assertSame('4490', PLATFORM_DEFAULTS['price_premium']);
+        $this->assertSame('990', PLATFORM_DEFAULTS['price_standard']);
+        $this->assertSame('1990', PLATFORM_DEFAULTS['price_premium']);
+        $this->assertSame(['300', '300', '150'], [PLATFORM_DEFAULTS['referral_welcome'], PLATFORM_DEFAULTS['referral_welcome_premium'], PLATFORM_DEFAULTS['referral_reward']]);
+        $this->assertSame([500, 500], [PROMOTER_DISCOUNT, PROMOTER_DISCOUNT_PREMIUM]);
+        $this->assertSame(['0', '15', '50'], [PLATFORM_DEFAULTS['lim_free_ai'], PLATFORM_DEFAULTS['lim_standard_ai'], PLATFORM_DEFAULTS['lim_premium_ai']]);
     }
 
     public function testFreshPlatformUsesNewPrices(): void
@@ -21,8 +24,8 @@ final class PricesTest extends TestCase
         try {
             pq("DELETE FROM platform_settings WHERE key IN ('price_standard', 'price_premium')");
             pset('__reset');
-            $this->assertSame(1990, edition_price('standard'));
-            $this->assertSame(4490, edition_price('premium'));
+            $this->assertSame(990, edition_price('standard'));
+            $this->assertSame(1990, edition_price('premium'));
             $this->assertSame(0, edition_price('free'));
         } finally {
             pset_save('price_standard', $old[0]);

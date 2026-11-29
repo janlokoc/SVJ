@@ -292,13 +292,7 @@ $route('POST', '/admin/predplatne/ai-kredity', function () {
         pq("UPDATE payments SET status = 'cancelled', note = 'objednávka zrušena správcem webu' WHERE id = ?", [$p['id']]);
         flash('Objednávka AI kreditů je zrušena.', 'info');
     } elseif ($action === 'order') {
-        if ($p && $p['status'] === 'claimed') {
-            flash('Jednu platbu za AI kredity jste už nahlásili. Počkejte prosím na její potvrzení.', 'error');
-        } else {
-            $p = ai_credits_order($t, (int) post('packs'));
-            audit('AI kredity: objednávka', $p['item'] . ' dotazů · ' . $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
-            flash('AI kredity jsou objednané. Připíšeme je po připsání platby – údaje jsou níže.');
-        }
+        redirect('/admin/kredit#dobit');   // od 2027 se AI platí z kreditu služeb
     }
     redirect('/admin/predplatne#ai-kredity');
 });

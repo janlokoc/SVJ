@@ -14,11 +14,13 @@ declare(strict_types=1);
  *    https://cuzk.gov.cz/Katastr-nemovitosti/Poskytovani-udaju-z-KN/Dalkovy-pristup/Uctovani-vystupu-z-KN-poskytovanych-DP-A-WSDP.aspx
  *
  * Proč ne ČÚZK „Služba sledování změn“: tu smí používat jen vlastník nebo jiný oprávněný k nemovitosti (SVJ ani provozovatel jím u bytů nejsou).
- * Proto web jednou za 30 dní (nastavitelné, rej_katastr_days) stáhne výpis LV budovy a porovná ho s minulým stavem.
+ * Proto web stáhne výpis LV budovy podle četnosti, kterou si zvolí výbor (měsíčně, čtvrtletně, pololetně, ročně, nebo jen
+ * na vyžádání tlačítkem), a porovná ho s minulým stavem.
  *
- * Cena: doplněk k ročnímu předplatnému – rej_price_katastr_house (1 490 Kč) za dům a rok včetně 1 LV, každý další LV
- * rej_price_katastr_lv_extra (990 Kč). Zapnutí v průběhu zaplaceného období = poměrná část do jeho konce (addon_set()
- * v app/platform_lib.php). Dům bez předplatného (bez placení, ukázka) se jako dosud jen zapisuje do spotřeby (rej_usage).
+ * Cena (od 2027, rozhodnutí provozovatele 11/2026): žádný roční poplatek – každá kontrola stojí rej_price_katastr_check (149 Kč)
+ * za každý list vlastnictví a strhne se z kreditu služeb (pohyb 'katastr', kdo kontrolu spustil). Když kredit nestačí,
+ * kontrola neproběhne a správci dostanou e-mail. Nepovedený výpis se do kreditu vrátí. Dům mimo platformu (samostatná
+ * instalace) se jako dosud jen zapisuje do spotřeby (rej_usage).
  *
  * NEOVĚŘENO PROTI SKUTEČNÉ SLUŽBĚ: volání a čtení odpovědi jsou napsané podle WSDL/XSD a popisu, testované na vzorových XML.
  * Účet dálkového přístupu (WSDP) zřizuje ČÚZK; přihlašovací údaje patří do storage/config.php:
@@ -29,24 +31,35 @@ const REJ_WSDP_URL = 'https://katastr.cuzk.gov.cz/ws/wsdp/3.1';
 const REJ_CHANGE_KINDS = ['owner' => 'Nový vlastník', 'share' => 'Změna podílu', 'plomba' => 'Probíhající řízení (plomba)', 'new_unit' => 'Nová jednotka v katastru', 'gone_unit' => 'Jednotka chybí v katastru'];
 const REJ_CHANGE_STATUS = ['new' => 'k vyřízení', 'applied' => 'převzato do evidence', 'dismissed' => 'vzato na vědomí'];
 
-// Doplněk k ročnímu předplatnému (fakturace: addon_set / billing_order v app/platform_lib.php).
-$GLOBALS['BILLING_ADDONS']['katastr'] = ['name' => 'Sledování změn v katastru', 'price' => fn(int $lv): int => rej_katastr_year_price($lv),
-    'qty' => fn(int $lv): string => $lv . ' LV'];
+/** Četnost kontrol, kterou volí výbor: klíč => [popis, dní mezi kontrolami (0 = jen na vyžádání)]. */
+const REJ_KATASTR_FREQ = ['m' => ['každý měsíc', 30], 'q' => ['každé čtvrtletí', 91], 'h' => ['každého půl roku', 182], 'y' => ['jednou ročně', 365], 'manual' => ['jen na vyžádání (tlačítkem)', 0]];
 
-/** Roční cena sledování (Kč bez DPH): dům včetně 1 LV + každý další LV. */
-function rej_katastr_year_price(int $lv): int
+/** Cena jedné kontroly domu (Kč bez DPH): cena za LV × počet sledovaných LV. */
+function rej_katastr_check_price(?int $lv = null): int
 {
-    return $lv <= 0 ? 0 : rej_price('rej_price_katastr_house') + ($lv - 1) * rej_price('rej_price_katastr_lv_extra');
+    return rej_price('rej_price_katastr_check') * ($lv ?? rej_katastr_lv_count());
+}
+/** Zvolená četnost (výchozí čtvrtletně). */
+function rej_katastr_freq(): string
+{
+    $f = setting('rej_katastr_freq');
+    return isset(REJ_KATASTR_FREQ[$f]) ? $f : 'q';
+}
+/** Odhad ročních nákladů při zvolené četnosti (Kč) – jen pro informaci výboru. */
+function rej_katastr_year_estimate(?string $freq = null): int
+{
+    $days = REJ_KATASTR_FREQ[$freq ?? rej_katastr_freq()][1];
+    return $days ? (int) round(365 / $days) * rej_katastr_check_price() : 0;
 }
 /** Počet sledovaných LV (aspoň 1). */
 function rej_katastr_lv_count(): int
 {
     return max(1, count(rej_katastr_target()['lv']));
 }
-/** Účtuje se sledování fakturou (dům s předplatným na platformě)? Jinak se jako dosud jen zapisuje do spotřeby. */
-function rej_katastr_billed(): bool
+/** Platí se kontrola z kreditu služeb (dům na platformě)? Jinak se jako dosud jen zapisuje do spotřeby. */
+function rej_katastr_credit(): bool
 {
-    return function_exists('plan_managed') && plan_managed() && addon_billable(tenant_row(TENANT));
+    return function_exists('credit_managed') && credit_managed();
 }
 
 function rej_katastr_config(): array
@@ -502,7 +515,7 @@ function rej_katastr_fetch_lv(string $ku, string $lv, string $pendingId = ''): a
  * Kontrola katastru: stáhne LV budovy, porovná s minulým stavem (napoprvé s evidencí jednotek), zapíše změny a pošle e-mail správcům.
  * Vrací ['ok' => bool, 'new' => počet nových změn, 'pending' => bool, 'error' => text].
  */
-function rej_katastr_run(bool $notify = true): array
+function rej_katastr_run(bool $notify = true, string $by = ''): array
 {
     rej_ready();
     $t = rej_katastr_target();
@@ -513,16 +526,37 @@ function rej_katastr_run(bool $notify = true): array
     $now = ['units' => [], 'plomby' => []];
     $stillPending = [];
     $error = '';
+    // Z kreditu služeb se platí každý nový výpis (dokončení výpisu, který katastr teprve připravoval, je už zaplacené).
+    $priceH = rej_price('rej_price_katastr_check') * 100;
+    $newLv = array_values(array_filter($t['lv'], fn($lv) => ($pending[$lv] ?? '') === ''));
+    if (rej_katastr_credit() && $newLv && !credit_enough(TENANT, $priceH * count($newLv))) {
+        $error = 'Kredit služeb nestačí na kontrolu (' . money_czk(rej_price('rej_price_katastr_check') * count($newLv)) . '). Dobijte ho v části Kredit služeb.';
+        rej_set('rej_katastr_last', date('Y-m-d H:i') . '|chyba|' . $error);
+        if ($by === '') {
+            foreach (rej_admin_emails() as $to) {
+                send_mail($to, 'Kontrola katastru neproběhla – ' . site('name'), "Dobrý den,\n\nplánovaná kontrola katastru neproběhla, protože kredit služeb nestačí.\nDobít ho můžete v administraci: " . absolute_url('/admin/kredit') . "\n");
+            }
+        }
+        return ['ok' => false, 'new' => 0, 'pending' => false, 'error' => $error, 'credit' => true];
+    }
     foreach ($t['lv'] as $lv) {
+        $isNew = ($pending[$lv] ?? '') === '';
+        $ref = 'katastr-' . $lv . '-' . date('YmdHis');
+        if ($isNew && rej_katastr_credit()) {
+            credit_charge(TENANT, $priceH, 'katastr', 'Kontrola katastru: LV ' . $lv . ', k.ú. ' . $t['ku'], $ref, 1, $by !== '' ? $by : 'web (podle nastavené četnosti)');
+        }
         $r = rej_katastr_fetch_lv($t['ku'], $lv, (string) ($pending[$lv] ?? ''));
         if ($r['pending'] !== '') {
             $stillPending[$lv] = $r['pending'];
         }
         if (!$r['ok']) {
+            if ($isNew && $r['pending'] === '' && rej_katastr_credit()) {
+                credit_reverse(TENANT, $ref, 'Vráceno – výpis z katastru se nepovedl');
+            }
             $error = $r['error'];
             continue;
         }
-        rej_usage_add('katastr_lv', 1, 0, $r['cena'] ?: rej_price('rej_cost_katastr_lv'), 'LV ' . $lv . ', k.ú. ' . $t['ku']);
+        rej_usage_add('katastr_lv', 1, rej_katastr_credit() ? 0 : rej_price('rej_price_katastr_check'), $r['cena'] ?: rej_price('rej_cost_katastr_lv'), 'LV ' . $lv . ', k.ú. ' . $t['ku']);
         $p = rej_katastr_parse_lv($r['xml']);
         if ($p['error'] !== '') {
             $error = $p['error'];
@@ -569,70 +603,34 @@ function rej_katastr_run(bool $notify = true): array
     }
     return ['ok' => true, 'new' => count($new), 'pending' => false, 'error' => ''];
 }
-/**
- * Zapne sledování (správce odsouhlasil cenu). Dům s předplatným: doplněk k předplatnému (výzva k platbě za zbytek období);
- * jinak se roční poplatek jako dosud zapíše do spotřeby. Vrací roční cenu (Kč bez DPH).
- */
-function rej_katastr_activate(): int
+/** Zapne sledování se zvolenou četností (správce odsouhlasil cenu za kontrolu). */
+function rej_katastr_activate(string $freq = 'q'): void
 {
-    $lv = rej_katastr_lv_count();
-    $price = rej_katastr_year_price($lv);
     rej_set('rej_katastr_on', date('Y-m-d'));
-    rej_set('rej_katastr_year', date('Y-m-d'));
-    if (rej_katastr_billed()) {
-        addon_set(tenant_row(TENANT), 'katastr', $lv);
-    } else {
-        rej_usage_add('katastr_year', $lv, $price, 0, 'zapnutí sledování');
-    }
-    return $price;
-}
-/** Výzva k platbě za sledování za zbytek období (po zapnutí), nebo null. */
-function rej_katastr_payment(): ?array
-{
-    return rej_katastr_billed() ? addon_payment(tenant_row(TENANT), 'katastr') : null;
-}
-/** Doplněk se platí předem: když výzva k platbě zůstane nezaplacená déle než 30 dní, kontroly se pozastaví (náklad ČÚZK by nesl provozovatel). */
-const REJ_KATASTR_GRACE_DAYS = 30;
-function rej_katastr_unpaid(?array $payment = null): bool
-{
-    $payment ??= rej_katastr_payment();
-    return $payment !== null && $payment['status'] === 'pending' && (string) $payment['created_at'] < date('Y-m-d H:i:s', time() - REJ_KATASTR_GRACE_DAYS * 86400);
-}
-/** Správce změnil čísla LV: u zapnutého sledování se přepočítá doplněk (navýšení se doplatí poměrně). */
-function rej_katastr_target_changed(): void
-{
-    if (setting('rej_katastr_on') !== '' && rej_katastr_billed()) {
-        addon_set(tenant_row(TENANT), 'katastr', rej_katastr_lv_count());
-    }
+    rej_set('rej_katastr_freq', isset(REJ_KATASTR_FREQ[$freq]) ? $freq : 'q');
 }
 function rej_katastr_deactivate(): void
 {
     rej_set('rej_katastr_on', '');
     rej_set('rej_katastr_pending', '');
-    if (function_exists('plan_managed') && plan_managed() && ($t = tenant_row(TENANT))) {
-        addon_stop($t, 'katastr');
+    if (function_exists('plan_managed') && plan_managed() && ($t = tenant_row(TENANT)) && function_exists('addon_stop')) {
+        addon_stop($t, 'katastr');   // dřívější roční doplněk (do 2026)
     }
 }
-/** Denně: kontrola podle nastaveného intervalu (výchozí 30 dní); u domu bez předplatného roční poplatek do spotřeby. */
+/** Denně: kontrola podle četnosti zvolené výborem; „jen na vyžádání“ se sama nespouští. Rozpracovaný výpis se dokončí vždy. */
 function rej_katastr_daily(): void
 {
     if (!rej_allowed('katastr') || !rej_katastr_configured() || setting('rej_katastr_on') === '') {
         return;
     }
-    $year = setting('rej_katastr_year');
-    if ($year !== '' && $year <= date('Y-m-d', strtotime('-1 year'))) {
-        if (!rej_katastr_billed()) {
-            $lv = rej_katastr_lv_count();
-            rej_usage_add('katastr_year', $lv, rej_katastr_year_price($lv), 0, 'prodloužení sledování');
-        }
-        rej_set('rej_katastr_year', date('Y-m-d'));
-    }
-    if (rej_katastr_unpaid()) {
-        return;   // pozastaveno do zaplacení
-    }
+    $days = REJ_KATASTR_FREQ[rej_katastr_freq()][1];
+    $pending = setting('rej_katastr_pending') !== '';
     $last = substr(setting('rej_katastr_last'), 0, 10);
-    $days = max(1, rej_price('rej_katastr_days'));
-    if (setting('rej_katastr_pending') === '' && $last !== '' && $last > date('Y-m-d', time() - $days * 86400)) {
+    if (!$pending && ($days === 0 || ($last !== '' && $last > date('Y-m-d', time() - $days * 86400)))) {
+        return;
+    }
+    // Po neúspěchu kvůli kreditu se to zkusí znovu až za týden, ať správci nedostávají e-mail každý den.
+    if (!$pending && str_contains(setting('rej_katastr_last'), 'Kredit služeb nestačí') && $last > date('Y-m-d', time() - 7 * 86400)) {
         return;
     }
     rej_katastr_run();

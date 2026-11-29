@@ -328,6 +328,31 @@ SQL);
             INSERT INTO platform_settings (key, value) VALUES ('beta_shromazdeni-online', 'on');
             PRAGMA user_version = 36;");
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 37) {
+        // Ceník 2027 (rozhodnutí provozovatele 11/2026): Standard 990 Kč, Premium 1 990 Kč ročně (příplatek za jednotky beze změny).
+        // Doporučení: nové SVJ sleva 300 Kč v obou edicích, doporučující SVJ kredit 150 Kč, odkaz doporučitele 500 Kč v obou edicích.
+        // AI: v ceně Zdarma 0, Standard 15, Premium 50 použití měsíčně, dál AI kredity (1 kredit = 1 Kč, odečet skutečná cena × 3),
+        // balíčky 100 / 300 / 1 000 kreditů. Ceny tokenů (Kč za milion) se nastaví podle ceníku Opus 5.5 ($4 / $20 při 23 Kč za $) –
+        // kredity se pak vždy počítají podle cen nastavených v konzoli (provozovatel je může později změnit).
+        $pdo->exec("DELETE FROM platform_settings WHERE key IN ('price_standard', 'price_premium', 'referral_welcome', 'referral_welcome_premium', 'referral_reward',
+                'lim_free_ai', 'lim_standard_ai', 'lim_premium_ai');
+            INSERT INTO platform_settings (key, value) VALUES ('price_standard', '990'), ('price_premium', '1990'), ('referral_welcome', '300'),
+                ('referral_welcome_premium', '300'), ('referral_reward', '150'), ('lim_free_ai', '0'), ('lim_standard_ai', '15'), ('lim_premium_ai', '50');
+            DELETE FROM platform_settings WHERE key IN ('ai_price_in', 'ai_price_out');
+            INSERT INTO platform_settings (key, value) VALUES ('ai_price_in', '92'), ('ai_price_out', '460');
+            UPDATE promoters SET discount = 500, discount_premium = 500;
+            INSERT INTO credit_ledger (tenant, at, delta_h, kind, note, by_whom, lot_id, expires_at, ref, qty)
+                SELECT slug, datetime('now', 'localtime'), ai_credits * 100, 'migrate', 'Převod dosavadních AI kreditů (1 kredit = 1 Kč)', 'provozovatel', 0,
+                    date('now', 'localtime', '+24 months'), 'ai-credits-2027', 0 FROM tenants WHERE ai_credits > 0;
+            UPDATE credit_ledger SET lot_id = id WHERE ref = 'ai-credits-2027' AND lot_id = 0;
+            UPDATE tenants SET ai_credits = 0 WHERE ai_credits > 0;
+            UPDATE tenant_addons SET active = 0 WHERE addon = 'katastr';
+            DELETE FROM platform_settings WHERE key IN ('founding_on', 'beta_insolvence');
+            INSERT INTO platform_settings (key, value) VALUES ('founding_on', '0'), ('beta_insolvence', 'on');
+            DELETE FROM platform_settings WHERE key IN ('rej_price_katastr_house', 'rej_price_katastr_lv_extra', 'rej_katastr_days');
+            UPDATE platform_settings SET value = replace(value, 'K edici lze objednat doplňky na rok (například úložiště navíc nebo AI kredity) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka.', 'K edici lze objednat doplňky na rok (například úložiště navíc) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka. AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.') WHERE key = 'terms';
+            PRAGMA user_version = 37;");
+    }
     return $pdo;
 }
 /** Vypnuté funkce beta programu (i nikdy nenastavené) přepne do bety; spuštěné ('on') a starší zapnuté hlídání insolvencí nechá. */
@@ -619,9 +644,9 @@ function tenant_usage_report(array $t): array
         $verdict[] = ['bad', 'Vyčerpaný limit: ' . implode(', ', array_map(fn($l) => $l[0], $full)) . '.' . ($edition !== 'premium' ? ' Vhodné nabídnout vyšší edici' . (isset($full['storage']) ? ' nebo úložiště navíc' : '') . '.' : '')];
     }
     $aiCost = ai_cost_czk((int) $one('SELECT value FROM settings WHERE `key` = ?', ['ai_tin_' . date('Y-m')]), (int) $one('SELECT value FROM settings WHERE `key` = ?', ['ai_tout_' . date('Y-m')]));
-    $creditPrice = pset_int('price_ai_pack', 0, 1000000) / max(1, pset_int('ai_pack', 1, 100000));
-    if ($used['ai'] > 0 && $aiCost > 0 && $creditPrice > 0 && $aiCost / $used['ai'] > $creditPrice) {
-        $verdict[] = ['bad', 'AI je u tohoto webu dražší, než za kolik prodáváte kredity: průměrně ' . str_replace('.', ',', (string) round($aiCost / $used['ai'], 2)) . ' Kč za použití proti ' . str_replace('.', ',', (string) round($creditPrice, 2)) . ' Kč v kreditech. Zvažte menší model nebo vyšší cenu kreditů.'];
+    // Kredity se účtují podle skutečné ceny × přirážka, takže se AI nad rámec edice vždy zaplatí; hlídá se jen cena použití v ceně edice.
+    if ($used['ai'] > 0 && $aiCost / max(1, $used['ai']) > 3) {
+        $verdict[] = ['warn', 'Použití AI v ceně edice tu vychází průměrně na ' . str_replace('.', ',', (string) round($aiCost / $used['ai'], 2)) . ' Kč (dlouhé dokumenty nebo dotazy).'];
     }
     if ($near) {
         $verdict[] = ['warn', 'Blíží se limitu (80 % a víc): ' . implode(', ', array_map(fn($l) => $l[0] . ' ' . $l[4] . ' %', $near)) . '.'];
@@ -806,7 +831,7 @@ Poskytovatel se zákazníkem komunikuje elektronicky – e-mailem na adresy spr�
 ## 2. Edice, doplňky a cena
 Služba se poskytuje v edicích uvedených v ceníku na webu poskytovatele. Edice Zdarma je bezplatná a časově neomezená; má limity uvedené v ceníku a web v ní může obsahovat odkaz na službu.
 Funkce vyšších edic si zákazník může jednou na dobu uvedenou v administraci bezplatně vyzkoušet. Zkoušením nevzniká povinnost placenou edici objednat.
-Placená edice se objednává v administraci na jeden rok. K edici lze objednat doplňky na rok (například úložiště navíc nebo AI kredity) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka.
+Placená edice se objednává v administraci na jeden rok. K edici lze objednat doplňky na rok (například úložiště navíc) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka. AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.
 Ceny jsou uvedeny bez daně z přidané hodnoty; je-li poskytovatel jejím plátcem, připočte ji v zákonné výši. Platí se předem bankovním převodem na základě zálohové faktury (výzvy k platbě) se splatností na ní uvedenou. Po připsání platby vystaví poskytovatel fakturu – daňový doklad a zpřístupní ji v administraci. Placená edice nebo doplněk se zapne po připsání platby.
 Kredit získaný za doporučení služby se odečte od ceny další roční edice. Nelze ho vyplatit v penězích ani převést na jiného zákazníka.
 
@@ -890,10 +915,10 @@ Po skončení služby zpracovatel umožní správci stáhnout zálohu dat a pot�
 TXT;
 const PLATFORM_DEFAULTS = [
     'service_name' => 'Web pro SVJ', 'signup_open' => '1', 'demo_auto' => '1', 'delete_days' => '365', 'price_domain' => '999', 'domain_dns' => '', 'ai_model' => '', 'hosting_note' => '', 'grace_days' => '14',
-    'period' => 'year', 'referral_reward' => '300', 'referral_welcome' => '500', 'referral_welcome_premium' => '1000', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_pack' => '200', 'price_ai_pack' => '190', 'ai_price_in' => '0', 'ai_price_out' => '0', 'demo_refresh_days' => '7', 'price_migration' => '1500', 'price_standard' => '1990', 'price_premium' => '4490',
-    'lim_free_admins' => '1', 'lim_free_users' => '20', 'lim_free_mails' => '30', 'lim_free_storage' => '5', 'lim_free_ai' => '5', 'lim_free_polls' => '1',
-    'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '30', 'lim_standard_polls' => '5',
-    'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '300', 'lim_premium_polls' => '0',
+    'period' => 'year', 'referral_reward' => '150', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_markup' => '3', 'demo_refresh_days' => '7', 'price_migration' => '1500', 'price_standard' => '990', 'price_premium' => '1990',
+    'lim_free_admins' => '1', 'lim_free_users' => '20', 'lim_free_mails' => '30', 'lim_free_storage' => '5', 'lim_free_ai' => '0', 'lim_free_polls' => '1',
+    'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '5',
+    'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '50', 'lim_premium_polls' => '0',
     'account' => '', 'recipient' => '', 'contact_email' => '', 'mail_from' => '',
     'op_name' => '', 'op_ico' => '', 'op_dic' => '', 'op_address' => '', 'op_register' => '', 'op_phone' => '',
     'invoice_note' => 'Dodavatel není plátcem DPH.', 'invoice_due_days' => '14', 'vat_payer' => '0', 'vat_rate' => '21', 'legal_checked' => '0',
@@ -1176,10 +1201,12 @@ function billing_confirm(array $p, string $by): ?array
         $no = $year . sprintf('%04d', 1 + (int) pq('SELECT COUNT(*) FROM payments WHERE invoice_no LIKE ?', [$year . '%'])->fetchColumn());
         pq("UPDATE payments SET status = 'paid', paid_at = ?, period_from = ?, period_to = ?, confirmed_by = ?, invoice_no = ?, invoice_data = ? WHERE id = ?",
             [date('Y-m-d H:i:s'), $today, $today, $by, $no, json_encode(invoice_parties($t), JSON_UNESCAPED_UNICODE), $p['id']]);
-        pq('UPDATE tenants SET ai_credits = ai_credits + ? WHERE slug = ?', [(int) $p['item'], $t['slug']]);
+        // Od 2027 jsou AI kredity v kreditu služeb (1 kredit = 1 Kč): připíše se zaplacená částka.
+        if (function_exists('credit_add')) {
+            credit_add($t['slug'], (int) $p['amount'] * 100, 'migrate', 'AI kredity z dřívější objednávky ' . $p['vs'], $by);
+        }
         if ($t['owner_email'] !== '') {
-            platform_mail($t['owner_email'], 'AI kredity připsány – ' . $t['name'], "Dobrý den,\n\npřijali jsme platbu " . pay_money($p) . " za AI kredity. Web " . $t['name'] . " má navíc " . (int) $p['item']
-                . " dotazů na AI; použijí se, až se vyčerpá měsíční limit edice, a nepropadají.\nFakturu č. $no si můžete stáhnout po přihlášení do administrace: " . tenant_url($t, '/admin/predplatne/doklad/' . $p['id']) . "\n\nDěkujeme.");
+            platform_mail($t['owner_email'], 'AI kredity připsány – ' . $t['name'], "Dobrý den,\n\npřijali jsme platbu " . pay_money($p) . " za AI kredity a připsali jsme ji do kreditu služeb webu " . $t['name'] . " (1 kredit = 1 Kč). Z kreditu služeb se platí AI nad rámec edice i další služby podle spotřeby.\nFakturu č. $no si můžete stáhnout po přihlášení do administrace: " . tenant_url($t, '/admin/predplatne/doklad/' . $p['id']) . "\n\nDěkujeme.");
         }
         return ['from' => $today, 'to' => $today];
     }
@@ -1442,7 +1469,7 @@ function invoice_view(array $p): ?array
     $issued = substr((string) ($paid ? $p['paid_at'] : $p['created_at']), 0, 10);
     $iban = (string) ($parties['supplier']['iban'] ?? '');
     $lines = invoice_addon_lines($p);
-    return ['lines' => $lines, 'item' => match ($p['kind'] ?? 'service') { 'credit' => credit_invoice_item($p), 'addon' => 'Doplňky k předplatnému', 'domain' => 'Vlastní doména ' . $p['item'] . ' – provoz webu na této doméně', 'ai' => 'Doplněk AI Plus – ' . $p['item'], 'migration' => 'Jednorázový převod obsahu z webu ' . $p['item'], 'storage' => 'Úložiště navíc ' . (int) $p['item'] . ' MB na 1 rok', 'aicredits' => 'AI kredity – ' . (int) $p['item'] . ' dotazů na AI (nepropadají)', 'vote' => vote_invoice_item($p), default => isset(EDITIONS[$p['item'] ?? '']) ? 'Web společenství – edice ' . EDITIONS[$p['item']] . ' na 1 rok' : null }, 'p' => $p, 'paid' => $paid, 'parties' => $parties, 'issued' => $issued, 'due' => date('Y-m-d', strtotime($issued . ' +' . pset_int('invoice_due_days', 0, 90) . ' day')),
+    return ['lines' => $lines, 'item' => match ($p['kind'] ?? 'service') { 'credit' => credit_invoice_item($p), 'addon' => 'Doplňky k předplatnému', 'domain' => 'Vlastní doména ' . $p['item'] . ' – provoz webu na této doméně', 'ai' => 'Doplněk AI Plus – ' . $p['item'], 'migration' => 'Jednorázový převod obsahu z webu ' . $p['item'], 'storage' => 'Úložiště navíc ' . (int) $p['item'] . ' MB na 1 rok', 'aicredits' => 'AI kredity – ' . (int) $p['item'] . ' kreditů (1 kredit = 1 Kč, nepropadají)', 'vote' => vote_invoice_item($p), default => isset(EDITIONS[$p['item'] ?? '']) ? 'Web společenství – edice ' . EDITIONS[$p['item']] . ' na 1 rok' : null }, 'p' => $p, 'paid' => $paid, 'parties' => $parties, 'issued' => $issued, 'due' => date('Y-m-d', strtotime($issued . ' +' . pset_int('invoice_due_days', 0, 90) . ' day')),
         'site' => $t ? preg_replace('~^https?://~', '', rtrim(tenant_url($t), '/')) : $p['tenant'],
         'storno' => $p['status'] === 'storno', 'credit' => false,
         'qr' => !$paid && $iban !== '' ? qr_svg(spayd($iban, pay_total($p), $p['vs'], 'Web SVJ ' . $p['tenant'], pset('recipient'), true), 'QR kód pro okamžitou platbu') : ''];
@@ -2008,24 +2035,16 @@ function ai_credits_payment(array $t): ?array
     $p = pq("SELECT * FROM payments WHERE tenant = ? AND kind = 'aicredits' AND status IN ('pending','claimed') ORDER BY id DESC LIMIT 1", [$t['slug']])->fetch();
     return $p ?: null;
 }
-/** Objednávka balíčků AI kreditů; 'item' nese počet dotazů. Nahrazuje nezaplacenou objednávku. */
-function ai_credits_order(array $t, int $packs): array
-{
-    $packs = max(1, min(20, $packs));
-    $n = $packs * pset_int('ai_pack', 1, 100000);
-    $amount = $packs * pset_int('price_ai_pack', 0, 1000000);
-    if ($p = ai_credits_payment($t)) {
-        if ($p['status'] === 'claimed') {
-            return $p;
-        }
-        pq('UPDATE payments SET amount = ?, item = ? WHERE id = ?', [$amount, (string) $n, $p['id']]);
-        return pq('SELECT * FROM payments WHERE id = ?', [$p['id']])->fetch();
-    }
-    pq("INSERT INTO payments (vat_rate, tenant, amount, months, created_at, kind, item) VALUES (" . vat_rate_now() . ",?,?,0,?,'aicredits',?)", [$t['slug'], $amount, date('Y-m-d H:i:s'), (string) $n]);
-    $id = (int) platform_db()->lastInsertId();
-    pq('UPDATE payments SET vs = ? WHERE id = ?', [date('y') . sprintf('%06d', $id), $id]);
-    return pq('SELECT * FROM payments WHERE id = ?', [$id])->fetch();
-}
+/**
+ * Orientační spotřeba kreditů (odhad z velikosti požadavků při cenách tokenů Opus 5.5 a přirážce 3×; skutečnost závisí
+ * na délce textů a dokumentů domu): [co, kolik kreditů].
+ */
+const AI_CREDIT_EXAMPLES = [['text pro výbor (oznámení, pozvánka, odpověď na hlášení)', 'asi 2'], ['otázka AI asistentovi', 'asi 3'],
+    ['přečtení nahraného dokumentu', 'asi 4'], ['zápis ze schůze z přepisu', '15–20']];
+/** Doporučení pro běžný provoz: [velikost domu, kolik kreditů ročně]. */
+const AI_CREDIT_ADVICE = [['malý dům (do 20 bytů), AI hlavně výbor', '300 kreditů vystačí zhruba na rok'],
+    ['střední dům (20–60 bytů), výbor i asistent pro obyvatele', '1 000 kreditů zhruba na rok'],
+    ['velký dům nebo hodně dotazů obyvatel', '1 000 kreditů na půl roku až rok – spotřebu vidíte ve výpisu kreditu']];
 function ai_plus_active(?array $t): bool
 {
     return $t && ($t['ai_until'] ?? '') !== '' && $t['ai_until'] >= date('Y-m-d');
@@ -2408,8 +2427,7 @@ function billing_storno(array $p, string $by, string $reason): ?array
                 $notes[] = 'Jednorázové hlasování už neplatí (hlasování, které web mezitím vypsal, zůstává).';
                 break;
             case 'aicredits':
-                pq('UPDATE tenants SET ai_credits = MAX(0, ai_credits - ?) WHERE slug = ?', [(int) $p['item'], $t['slug']]);
-                $notes[] = 'Odebráno ' . (int) $p['item'] . ' AI kreditů (nejvýš tolik, kolik jich zbývalo).';
+                $notes[] = function_exists('credit_storno_take') ? credit_storno_take($t['slug'], (int) $p['amount'] * 100, 'storno faktury ' . $p['invoice_no'], $by) : '';
                 break;
             case 'credit':
                 $notes[] = credit_storno_take($t['slug'], (int) $p['amount'] * 100, 'storno faktury ' . $p['invoice_no'], $by);
