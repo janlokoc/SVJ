@@ -77,11 +77,13 @@ function motion_result(array $m, array $p): array
     $count = ['yes' => 0, 'no' => 0, 'abstain' => 0];
     $byMode = ['site' => $count, 'online' => $count];
     $present = $all = 0.0;
+    $units = [];   // jmenovitý stav k zafixování při uzavření (protokol hlasování)
     foreach ($p['rows'] as $r) {
         $all += $r['weight'];
         if ($r['mode'] === 'self' || $r['mode'] === 'proxy' || $r['mode'] === 'online') {
             // Online přítomný, který nehlasoval, se zdržel (mlčení online může být jen výpadek spojení).
             $c = $votes[(int) $r['id']] ?? ($r['mode'] === 'online' ? 'abstain' : 'yes');
+            $units[(int) $r['id']] = ['mode' => $r['mode'], 'choice' => $c, 'pct' => round((float) ($r['pct'] ?? 0), 4)];
             $sum[$c] += $r['weight'];
             $count[$c]++;
             $byMode[$r['mode'] === 'online' ? 'online' : 'site'][$c]++;
@@ -96,7 +98,7 @@ function motion_result(array $m, array $p): array
     $pct = fn(float $x) => $present > 0 ? $x / $present * 100 : 0.0;
     return ['yes' => $pct($sum['yes']), 'no' => $pct($sum['no']), 'abstain' => $pct($sum['abstain']), 'count' => $count,
         'yesOfAll' => $all > 0 ? $sum['yes'] / $all * 100 : 0.0, 'basis' => $basis, 'label' => $label, 'quorate' => $p['quorate'],
-        'passed' => $p['quorate'] && $enough && $base > 0, 'presentPct' => $p['percent'], 'closed' => false, 'votes' => $votes, 'byMode' => $byMode];
+        'passed' => $p['quorate'] && $enough && $base > 0, 'presentPct' => $p['percent'], 'closed' => false, 'votes' => $votes, 'byMode' => $byMode, 'units' => $units];
 }
 function motion_verdict(array $r): string
 {
@@ -251,9 +253,14 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
             $r = motion_result($m, presence($id));
             unset($r['closed']);
             q("UPDATE meeting_motions SET status = 'closed', result = ?, closed_at = ? WHERE id = ?", [json_encode($r, JSON_UNESCAPED_UNICODE), date('Y-m-d H:i:s'), $m['id']]);
+            if (function_exists('hybrid_live_set')) {
+                hybrid_live_end($id, (int) $m['id'], (int) $admin['id'], false);   // uzavřením končí i hlasování online
+            }
             audit('presence', 'Hlasování uzavřeno: ' . $m['title'] . ' · ' . ($r['passed'] ? 'přijato' : 'nepřijato'));
+            votelog(['event_id' => $id, 'motion_id' => $m['id'], 'user_id' => $admin['id'], 'action' => 'close', 'detail' => motion_verdict($r)]);
         } elseif ($do === 'motion-reopen') {
             q("UPDATE meeting_motions SET status = 'open', result = NULL, closed_at = '' WHERE id = ?", [$m['id']]);
+            votelog(['event_id' => $id, 'motion_id' => $m['id'], 'user_id' => $admin['id'], 'action' => 'reopen']);
         } elseif ($do === 'vote' && $m['status'] !== 'closed') {
             $choice = post('choice');
             $unit = (int) post('unit_id');
@@ -271,6 +278,9 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
                 q('INSERT INTO meeting_votes (motion_id, unit_id, choice) VALUES (?,?,?) ON CONFLICT(motion_id, unit_id) DO UPDATE SET choice = excluded.choice', [$m['id'], $unit, $choice]);
             } else {
                 q('DELETE FROM meeting_votes WHERE motion_id = ? AND unit_id = ?', [$m['id'], $unit]);
+            }
+            if (isset(MOTION_CHOICES[$choice])) {
+                votelog(['event_id' => $id, 'motion_id' => $m['id'], 'unit_id' => $unit, 'user_id' => $admin['id'], 'action' => 'vote', 'choice' => $choice, 'method' => 'site']);
             }
             if (post('ajax') === '1') {
                 header('Content-Type: application/json; charset=utf-8');

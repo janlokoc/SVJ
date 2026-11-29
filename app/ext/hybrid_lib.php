@@ -419,7 +419,74 @@ function hybrid_live_set(int $eventId, int $motionId, bool $on, int $userId = 0,
         $seconds = isset(HYBRID_DURATIONS[$seconds]) ? $seconds : 0;
         q('INSERT INTO hybrid_live (motion_id, opened_at, opened_by, closes_at) VALUES (?,?,?,?)', [$motionId, date('Y-m-d H:i:s'), $userId, $seconds ? date('Y-m-d H:i:s', time() + $seconds) : '']);
     }
+    votelog(['event_id' => $eventId, 'motion_id' => $motionId, 'user_id' => $userId, 'action' => $on ? 'open' : 'stop', 'detail' => $on ? ($seconds ? 'odpočet ' . HYBRID_DURATIONS[$seconds] : 'bez limitu') : '']);
     return true;
+}
+/** Prodlouží běžící (nebo právě skončené) hlasování online o $seconds; bez limitu zůstane bez limitu. */
+function hybrid_live_extend(int $eventId, int $motionId, int $seconds, int $userId = 0): bool
+{
+    hybrid_ready();
+    $l = one('SELECT l.* FROM hybrid_live l JOIN meeting_motions m ON m.id = l.motion_id WHERE l.motion_id = ? AND m.event_id = ? AND m.status <> \'closed\'', [$motionId, $eventId]);
+    if (!$l || $l['closes_at'] === '' || !in_array($seconds, [30, 60, 120], true)) {
+        return false;
+    }
+    $from = max(time(), strtotime($l['closes_at']));
+    q('UPDATE hybrid_live SET closes_at = ? WHERE motion_id = ?', [date('Y-m-d H:i:s', $from + $seconds), $motionId]);
+    votelog(['event_id' => $eventId, 'motion_id' => $motionId, 'user_id' => $userId, 'action' => 'extend', 'detail' => '+' . $seconds . ' s']);
+    return true;
+}
+/** Ukončí hlasování online hned (všichni online hlasovali, nebo předsedající rozhodl). $log = false při uzavření návrhu (zapíše se „uzavřeno“). */
+function hybrid_live_end(int $eventId, int $motionId, int $userId = 0, bool $log = true): bool
+{
+    hybrid_ready();
+    $l = one('SELECT l.* FROM hybrid_live l JOIN meeting_motions m ON m.id = l.motion_id WHERE l.motion_id = ? AND m.event_id = ?', [$motionId, $eventId]);
+    if (!$l || ($l['closes_at'] !== '' && strtotime($l['closes_at']) <= time())) {
+        return false;
+    }
+    q('UPDATE hybrid_live SET closes_at = ? WHERE motion_id = ?', [date('Y-m-d H:i:s', time() - 1), $motionId]);
+    if ($log) {
+        votelog(['event_id' => $eventId, 'motion_id' => $motionId, 'user_id' => $userId, 'action' => 'end']);
+    }
+    return true;
+}
+/** Vlastník online žádá o víc času (jednou za návrh). Vrací chybu, nebo null. */
+function hybrid_more_time(int $eventId, int $motionId, array $user): ?string
+{
+    $live = array_column(hybrid_live_motions($eventId), null, 'id');
+    if (!isset($live[$motionId])) {
+        return 'O tomto návrhu se už online nehlasuje.';
+    }
+    $units = array_keys(array_filter(hybrid_user_modes($eventId, $user), fn($m) => $m === 'online'));
+    if (!$units) {
+        return 'Žádat o víc času může jen vlastník připojený online.';
+    }
+    votelog_ready();
+    if (val("SELECT 1 FROM meeting_log WHERE motion_id = ? AND user_id = ? AND action = 'more_time' AND at >= ?", [$motionId, (int) $user['id'], (string) $live[$motionId]['opened_at']])) {
+        return null;   // už požádal – nic dalšího
+    }
+    votelog(['event_id' => $eventId, 'motion_id' => $motionId, 'unit_id' => $units[0], 'user_id' => (int) $user['id'], 'action' => 'more_time', 'method' => 'online']);
+    return null;
+}
+/**
+ * Průběh hlasování online u návrhu pro výbor: kolik online přítomných jednotek už hlasovalo, kdo ještě ne,
+ * a kdo žádá o víc času (od posledního spuštění).
+ */
+function hybrid_live_progress(int $eventId, int $motionId): array
+{
+    hybrid_ready();
+    votelog_ready();
+    $online = all("SELECT un.* FROM event_presence p JOIN units un ON un.id = p.unit_id WHERE p.event_id = ? AND p.mode = 'online' ORDER BY un.entrance, un.number + 0, un.number", [$eventId]);
+    foreach ($online as &$o) {
+        $o['who'] = implode(', ', array_unique(array_column(all("SELECT u.name FROM hybrid_attendance a JOIN users u ON u.id = a.user_id WHERE a.event_id = ? AND a.unit_id = ? AND a.left_at = ''", [$eventId, (int) $o['id']]), 'name')));
+    }
+    unset($o);
+    $voted = array_map('intval', array_column(all("SELECT unit_id FROM meeting_votes WHERE motion_id = ? AND method = 'online'", [$motionId]), 'unit_id'));
+    $opened = (string) val('SELECT opened_at FROM hybrid_live WHERE motion_id = ?', [$motionId]);
+    $req = all("SELECT l.*, u.name FROM meeting_log l LEFT JOIN users u ON u.id = l.user_id WHERE l.motion_id = ? AND l.action = 'more_time' AND l.at >= ? ORDER BY l.id", [$motionId, $opened]);
+    $missing = array_values(array_filter($online, fn($u) => !in_array((int) $u['id'], $voted, true)));
+    return ['online' => count($online), 'voted' => count($online) - count($missing),
+        'missing' => array_map(fn($u) => unit_name($u) . ($u['who'] ? ' (' . $u['who'] . ')' : ''), $missing),
+        'requests' => array_map(fn($r) => (string) ($r['name'] ?? '') . ' · ' . substr($r['at'], 11, 8), $req)];
 }
 /** Návrhy, o kterých se právě hlasuje online (otevřené, puštěné předsedajícím a s neuplynulým odpočtem). */
 function hybrid_live_motions(int $eventId): array
@@ -467,6 +534,7 @@ function hybrid_vote(int $eventId, int $motionId, array $user, string $choice): 
     foreach ($units as $unitId) {
         q("INSERT INTO meeting_votes (motion_id, unit_id, choice, method, voted_at) VALUES (?,?,?,'online',?)
             ON CONFLICT(motion_id, unit_id) DO UPDATE SET choice = excluded.choice, method = excluded.method, voted_at = excluded.voted_at", [$motionId, $unitId, $choice, $now]);
+        votelog(['event_id' => $eventId, 'motion_id' => $motionId, 'unit_id' => $unitId, 'user_id' => (int) $user['id'], 'action' => 'vote', 'choice' => $choice, 'method' => 'online']);
     }
     audit('Hlas online', $live[$motionId]['title'] . ' · ' . mb_strtolower(MOTION_CHOICES[$choice]) . ' · jednotek ' . count($units), (int) $user['id']);
     return null;
@@ -519,7 +587,19 @@ function hybrid_admin_state(int $eventId): array
             $motions[$m['id']] = motion_summary($m['res']) + ['online' => hybrid_motion_split($m['res'])];
         }
     }
-    return ['ok' => true, 'online' => (int) ($p['counts']['online'] ?? 0), 'modes' => $modes, 'motions' => $motions, 'live' => hybrid_live_ids($eventId), 'timers' => hybrid_live_info($eventId)] + presence_summary($p);
+    return ['ok' => true, 'online' => (int) ($p['counts']['online'] ?? 0), 'modes' => $modes, 'motions' => $motions, 'live' => hybrid_live_ids($eventId), 'timers' => hybrid_live_info($eventId), 'livehtml' => hybrid_live_html($eventId)] + presence_summary($p);
+}
+/** Seznam návrhů s ovládáním hlasování online (panel výboru; obnovuje se průběžně – app.js nahradí obsah [data-hybrid-live]). */
+function hybrid_live_html(int $eventId): string
+{
+    $ev = one('SELECT * FROM events WHERE id = ?', [$eventId]);
+    $p = presence($eventId);
+    $motions = meeting_motions($eventId, $p);
+    $live = hybrid_live_ids($eventId);
+    $timers = hybrid_live_info($eventId);
+    ob_start();
+    require __DIR__ . '/../views/ext/hybrid/_live_list.php';
+    return (string) ob_get_clean();
 }
 /** Otisk stavu pro vlastníka: když se změní (nový návrh k hlasování, konec hlasování, odpojení), stránka se načte znovu. */
 function hybrid_owner_signature(int $eventId, array $user): string

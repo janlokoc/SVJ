@@ -121,6 +121,7 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
   <p class="actions">
     <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence') ?>">Prezenční listina k tisku</a>
     <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/zapis') ?>">Zápis ze shromáždění</a>
+    <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/protokol-hlasovani') ?>">Protokol hlasování (kdo jak hlasoval)</a>
   </p>
   <form method="post" action="<?= url($base) ?>" class="inline-form" data-confirm="Opravdu vynulovat celou prezenci? Nahrané plné moci zůstanou."><?= csrf_field() ?><button class="btn btn-small btn-ghost" name="do" value="reset" type="submit">Vynulovat prezenci</button></form>
   <p class="hint">Zápis ze shromáždění počítá usnášeníschopnost z této prezence, jakmile je v ní zapsaná alespoň jedna jednotka. Zmocněnec přinese podepsanou plnou moc vytištěnou – zaškrtněte „plná moc předložena“. Plné moci, které vlastníci nahráli předem k pozvánce, jsou u jednotky vidět. Zastoupení bez plné moci se do součtu počítá, web na něj jen upozorní.</p>

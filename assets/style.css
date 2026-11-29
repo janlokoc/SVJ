@@ -2638,3 +2638,11 @@ html[data-ui="glass"] body {
 .vote-list li.is-online { background: color-mix(in srgb, var(--primary) 6%, transparent); border-radius: 8px; }
 .vote-online { font-size: .92rem; }
 .presence-online { margin: 0; font-size: .9rem; color: var(--muted); }
+.hybrid-live-list li { display: grid; gap: .35rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.hybrid-live-list li.is-running { border-left: 4px solid var(--ok); padding-left: .6rem; }
+.hl-controls { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.hl-progress { margin: 0; font-size: .92rem; }
+.hl-request { margin: 0; padding: .4rem .6rem; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-weight: 600; font-size: .92rem; }
+.vote-protocol .vp-motion { margin-bottom: 1.25rem; }
+.vote-protocol .vp-steps ul { margin: .4rem 0 0; padding-left: 1.2rem; font-size: .9rem; }
+@media print { .vote-protocol .vp-motion { break-inside: avoid-page; box-shadow: none; } .vote-protocol details { display: block; } .vote-protocol details > summary { display: none; } }

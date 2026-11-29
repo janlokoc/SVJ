@@ -821,6 +821,16 @@ document.querySelectorAll('[data-hybrid-admin-poll]').forEach((panel) => {
         updateMotion(id, m);
         const el = document.querySelector('[data-motion="' + id + '"] [data-m=online]'); if (el) el.textContent = m.online || '';
       });
+      // Ovládání hlasování online (odpočet, kdo ještě nehlasoval, žádosti o víc času): nahradí se, jen když se změnilo a výbor v něm zrovna nic nevybírá.
+      const liveBox = document.querySelector('[data-hybrid-live]');
+      if (liveBox && typeof s.livehtml === 'string' && liveBox.dataset.html !== s.livehtml && !liveBox.contains(document.activeElement)) {
+        const strip = (h) => h.replace(/data-countdown="\d+"/g, '').replace(/>\d+ s</g, '><');
+        if (!liveBox.dataset.html || strip(liveBox.dataset.html) !== strip(s.livehtml)) {
+          liveBox.innerHTML = s.livehtml;
+          if (window.svjInitCountdowns) window.svjInitCountdowns(liveBox);
+        }
+        liveBox.dataset.html = s.livehtml;
+      }
       if (tick) tick.textContent = '(naposledy ' + new Date().toLocaleTimeString('cs-CZ') + ')';
     } catch (e) { if (tick) tick.textContent = '(spojení se nepodařilo – zkouším znovu)'; }
   }, 4000);
@@ -1183,14 +1193,16 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
 })();
 
 // Odpočet hlasování online (shromáždění): [data-countdown] = zbývající sekundy; po vypršení stránka vlastníka sama ukáže konec (dotaz na stav).
-document.querySelectorAll('[data-countdown]').forEach((el) => {
+const initCountdowns = (root) => root.querySelectorAll('[data-countdown]').forEach((el) => {
   const end = Date.now() + Number(el.dataset.countdown) * 1000;
   const tick = () => {
     const s = Math.max(0, Math.round((end - Date.now()) / 1000));
     el.textContent = s > 0 ? (s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' min' : s + ' s') : 'čas vypršel';
     el.closest('.hybrid-countdown, .tag')?.classList.toggle('is-ending', s > 0 && s <= 10);
-    if (s > 0) window.setTimeout(tick, 250);
+    if (s > 0 && el.isConnected) window.setTimeout(tick, 250);
   };
   tick();
 });
+initCountdowns(document);
+window.svjInitCountdowns = initCountdowns;
 

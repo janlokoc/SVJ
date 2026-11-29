@@ -40,13 +40,33 @@ $route('POST', '/admin/terminy/(\d+)/online', function (int $id) {
         not_found();
     }
     $motionId = (int) post('motion_id');
-    $on = post('do') === 'live-on';
+    $do = post('do');
+    $title = (string) val('SELECT title FROM meeting_motions WHERE id = ? AND event_id = ?', [$motionId, $id]);
+    if ($do === 'extend-30' || $do === 'extend-60') {
+        $ok = hybrid_live_extend($id, $motionId, $do === 'extend-30' ? 30 : 60, (int) $admin['id']);
+        audit('presence', 'Hlasování online prodlouženo: ' . $title);
+        $ok ? flash('Hlasování online je prodloužené o ' . ($do === 'extend-30' ? '30 sekund' : '1 minutu') . '.') : flash('Prodloužit jde jen běžící hlasování s odpočtem.', 'error');
+        redirect('/admin/terminy/' . $id . '/prezence-na-miste#online');
+    }
+    if ($do === 'end') {
+        hybrid_live_end($id, $motionId, (int) $admin['id']);
+        audit('presence', 'Hlasování online ukončeno: ' . $title);
+        flash('Hlasování online je ukončené. Zkontrolujte hlasy v sále a návrh uzavřete.');
+        redirect('/admin/terminy/' . $id . '/prezence-na-miste#m' . $motionId);
+    }
+    $on = $do === 'live-on';
     $secs = (int) post('seconds');
     if (hybrid_live_set($id, $motionId, $on, (int) $admin['id'], $secs)) {
         audit('presence', ($on ? 'Hlasování online spuštěno' . ($secs ? ' (' . HYBRID_DURATIONS[$secs] . ')' : '') . ': ' : 'Hlasování online zastaveno: ') . (string) val('SELECT title FROM meeting_motions WHERE id = ?', [$motionId]));
         flash($on ? 'Návrh je puštěný k hlasování online' . ($secs ? ' na ' . HYBRID_DURATIONS[$secs] : '') . '. Připojení vlastníci ho uvidí do několika sekund.' : 'Hlasování online o návrhu je zastavené.');
     }
     redirect('/admin/terminy/' . $id . '/prezence-na-miste#m' . $motionId);
+});
+// Protokol hlasování: jmenovitě kdo jak hlasoval (v sále / online), kdo hlas zaznamenal, kdy, z jaké IP, historie změn a kroky řízení.
+$route('GET', '/admin/terminy/(\d+)/protokol-hlasovani', function (int $id) {
+    require_admin();
+    $ev = one('SELECT * FROM events WHERE id = ?', [$id]) ?? not_found();
+    render('admin/vote_protocol', ['title' => 'Protokol hlasování', 'ev' => $ev, 'h' => function_exists('hybrid_event') ? hybrid_event($id) : null, 'protocol' => votelog_protocol($id), 'p' => presence($id)]);
 });
 $route('GET', '/admin/terminy/(\d+)/online/stav', function (int $id) {
     require_admin();
@@ -104,6 +124,11 @@ $route('POST', '/terminy/(\d+)/online', function (int $id) {
         audit('Odchod ze shromáždění online', 'jednotek ' . $n, (int) $u['id']);
         flash('Odešel(a) jste ze shromáždění. Děkujeme za účast.');
         redirect('/terminy/' . $id);
+    }
+    if ($do === 'more-time') {
+        $err = hybrid_more_time($id, (int) post('motion_id'), $u);
+        $err ? flash($err, 'error') : flash('Výbor uvidí, že potřebujete víc času. O prodloužení rozhoduje předsedající.');
+        redirect($back . '#m' . (int) post('motion_id'));
     }
     if ($do === 'vote') {
         $err = hybrid_vote($id, (int) post('motion_id'), $u, post('choice'));

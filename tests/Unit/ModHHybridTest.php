@@ -505,6 +505,72 @@ final class ModHHybridTest extends TestCase
         $this->assertStringContainsString('nepotvrdil(a) – počítá se „zdržel se“', $v, 'listina výboru rozlišuje online');
     }
 
+    public function testExtendEndMoreTimeAndProgress(): void
+    {
+        $id = $this->event('hybridni');
+        $a = $this->owner([11]);
+        $b = $this->owner([12]);
+        hybrid_join($id, $a);
+        hybrid_join($id, $b);
+        $m = $this->motion($id);
+        $this->assertFalse(hybrid_live_extend($id, $m, 30), 'neběží');
+        hybrid_live_set($id, $m, true, 1, 30);
+        $before = strtotime(hybrid_live_info($id)[$m]['closes_at']);
+        $this->assertTrue(hybrid_live_extend($id, $m, 60, 1));
+        $this->assertSame($before + 60, strtotime(hybrid_live_info($id)[$m]['closes_at']));
+        $this->assertFalse(hybrid_live_extend($id, $m, 45), 'jen 30, 60 nebo 120 s');
+        $pr = hybrid_live_progress($id, $m);
+        $this->assertSame([2, 0], [$pr['online'], $pr['voted']]);
+        hybrid_vote($id, $m, $a, 'no');
+        $this->assertNull(hybrid_more_time($id, $m, $b));
+        $this->assertNull(hybrid_more_time($id, $m, $b), 'podruhé se nic nepřidá');
+        $pr = hybrid_live_progress($id, $m);
+        $this->assertSame(1, $pr['voted']);
+        $this->assertCount(1, $pr['missing']);
+        $this->assertCount(1, $pr['requests']);
+        $this->assertNotNull(hybrid_more_time($id, $m, $this->owner([3])), 'nepřipojený nežádá');
+        $this->assertTrue(hybrid_live_end($id, $m, 1));
+        $this->assertSame([], hybrid_live_motions($id));
+        $this->assertFalse(hybrid_live_end($id, $m, 1), 'už skončilo');
+        $this->assertTrue(hybrid_live_extend($id, $m, 30, 1), 'po skončení jde prodloužit (znovu otevřít na 30 s)');
+        $this->assertNotSame([], hybrid_live_motions($id));
+        $acts = array_column(votelog_motion($m), 'action');
+        $this->assertSame(['open', 'extend', 'vote', 'more_time', 'end', 'extend'], $acts, 'kniha hlasů zaznamená každý krok');
+        $this->assertStringContainsString('hlasuje se online', hybrid_live_html($id));
+    }
+
+    public function testVoteLogAndProtocolNameEveryVote(): void
+    {
+        $id = $this->event('hybridni');
+        $a = $this->owner([11]);
+        hybrid_join($id, $a);
+        $this->onSite($id, 12);
+        $m = $this->motion($id);
+        hybrid_live_set($id, $m, true, 1, 60);
+        hybrid_vote($id, $m, $a, 'yes');
+        hybrid_vote($id, $m, $a, 'no');
+        $log = array_values(array_filter(votelog_motion($m), fn($l) => $l['action'] === 'vote'));
+        $this->assertCount(2, $log, 'změna hlasu se zapíše, nepřepíše');
+        $this->assertSame(['yes', 'no'], array_column($log, 'choice'));
+        $this->assertSame((int) $a['id'], (int) $log[1]['user_id']);
+        $this->assertSame('online', $log[1]['method']);
+        $this->assertNotSame('', $log[1]['at']);
+        $pr = votelog_protocol($id);
+        $mine = array_values(array_filter($pr, fn($x) => (int) $x['m']['id'] === $m))[0];
+        $byUnit = [];
+        foreach ($mine['lines'] as $l) {
+            $byUnit[$l['mode']] = $l;
+        }
+        $this->assertSame('no', $byUnit['online']['choice']);
+        $this->assertSame(1, $byUnit['online']['changes']);
+        $this->assertSame('hlasoval(a) online', $byUnit['online']['how']);
+        $this->assertSame('self', $byUnit['self']['mode']);
+        // Uzavření zafixuje jmenovitý stav; pozdější odchod ho nezmění.
+        $res = motion_result(one('SELECT * FROM meeting_motions WHERE id = ?', [$m]), presence($id));
+        $this->assertArrayHasKey('units', $res);
+        $this->assertSame('online', $res['units'][11]['mode']);
+    }
+
     public function testVoteCoversAllOnlineUnitsOfOwnerAndCanBeChanged(): void
     {
         $id = $this->event('hybridni');

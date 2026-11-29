@@ -30,6 +30,7 @@ $base = '/terminy/' . $ev['id'] . '/online'; ?>
             <button class="btn btn-big<?= $primary ? '' : ' btn-ghost' ?>" type="submit" name="choice" value="<?= $k ?>"<?= $mine === $k ? ' aria-pressed="true"' : '' ?>><?= e($label) ?></button>
           <?php endforeach ?>
         </form>
+        <?php if ($left !== null): ?><form method="post" action="<?= url($base) ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="do" value="more-time"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>"><button class="link-btn" type="submit">Potřebuji víc času</button></form><?php endif ?>
         <p class="hint"><?= $mine ? 'Váš hlas: <strong>' . e(MOTION_CHOICES[$mine]) . '</strong>. Do konce hlasování ho můžete změnit.' : 'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' ?></p>
       </article>
     <?php endforeach ?>
