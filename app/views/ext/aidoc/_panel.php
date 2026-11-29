@@ -19,6 +19,10 @@ $aidocLeft = aidoc_quota_left();
     </form>
   <?php endif ?>
   <?php if ($aidocOpen): ?>
+    <?php if (count($aidocOpen) > 1 && !is_audit()): ?>
+    <form method="post" action="<?= url('/admin/dokumenty/navrhy-vse') ?>" class="aidoc-all" data-confirm="Použít všechny návrhy (<?= count($aidocOpen) ?><?= count($aidocOpen) >= 20 ? ' a další' : '' ?>)? Změní se název, kategorie a datum dokumentů; revize, smlouvy a faktury se hromadně nezakládají."><?= csrf_field() ?>
+      <button class="btn btn-small" type="submit">Použít všechny návrhy</button> <span class="hint">Název, kategorie a datum; Základní dokument jen na volné místo. Návrh, který se Vám nelíbí, nejdřív zahoďte.</span></form>
+    <?php endif ?>
     <ul class="aidoc-list">
     <?php foreach ($aidocOpen as $o): $line = aidoc_summary_line(aidoc_clean($o['data'])); ?>
       <li><a href="<?= url('/admin/dokumenty/' . (int) $o['id'] . '/z-dokumentu') ?>"><strong><?= e($o['title']) ?></strong></a> – AI navrhuje: <?= e($line !== '' ? $line : 'bez změn údajů') ?>

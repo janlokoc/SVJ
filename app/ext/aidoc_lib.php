@@ -18,8 +18,8 @@ declare(strict_types=1);
 
 const AIDOC_MAX_CHARS = 6000;
 /** Kolik dokumentů zpracuje jedno klepnutí na hromadnou analýzu (a nejvýš kolik sekund). */
-const AIDOC_BATCH = 5;
-const AIDOC_BATCH_SECONDS = 25;
+const AIDOC_BATCH = 10;
+const AIDOC_BATCH_SECONDS = 40;
 const AIDOC_KINDS = ['revize' => 'Protokol o revizi nebo kontrole', 'smlouva' => 'Smlouva', 'faktura' => 'Faktura'];
 const AIDOC_TEXT_EXT = ['pdf', 'docx', 'odt', 'ods', 'xlsx', 'txt'];
 const AIDOC_MONTHS = ['ledna' => 1, 'února' => 2, 'března' => 3, 'dubna' => 4, 'května' => 5, 'června' => 6, 'července' => 7, 'srpna' => 8, 'září' => 9, 'října' => 10, 'listopadu' => 11, 'prosince' => 12];
@@ -298,7 +298,12 @@ function aidoc_clean(array $s): array
     $str = fn($v, int $n) => is_string($v) || is_numeric($v) ? mb_substr(trim((string) $v), 0, $n) : '';
     $date = fn($v) => is_string($v) && valid_date(trim($v)) ? trim($v) : '';
     $kind = isset(AIDOC_KINDS[$s['kind'] ?? '']) ? $s['kind'] : '';
-    $out = ['title' => $str($s['title'] ?? '', 200), 'category' => isset(CATEGORIES[$s['category'] ?? '']) ? $s['category'] : '', 'doc_date' => $date($s['doc_date'] ?? ''),
+    // Název, který nic neříká („Nečitelný dokument“, „Neznámý“, „Bez názvu“), se nenavrhuje – dokument si nechá svůj.
+    $title = $str($s['title'] ?? '', 200);
+    if (preg_match('/^(neč[ií]teln|nezn[aá]m|bez n[aá]zvu|dokument$|unknown|untitled)/iu', $title)) {
+        $title = '';
+    }
+    $out = ['title' => $title, 'category' => isset(CATEGORIES[$s['category'] ?? '']) ? $s['category'] : '', 'doc_date' => $date($s['doc_date'] ?? ''),
         'summary' => $str($s['summary'] ?? '', 600), 'kind' => $kind, 'core' => defined('CORE_DOCS') && isset(CORE_DOCS[$s['core'] ?? '']) ? $s['core'] : '', 'ico' => preg_match('/^\d{8}$/', (string) ($s['ico'] ?? '')) ? $s['ico'] : '',
         'ai' => !empty($s['ai']), 'demo' => !empty($s['demo'])];
     $r = (array) ($s['revize'] ?? []);
@@ -421,6 +426,7 @@ function aidoc_quota_left(): ?int
 function aidoc_batch(int $limit = AIDOC_BATCH): array
 {
     aidoc_ready();
+    @set_time_limit(AIDOC_BATCH_SECONDS + 30);
     $res = ['done' => 0, 'notext' => 0, 'errors' => 0, 'stopped' => null];
     if (!aidoc_on()) {
         $res['stopped'] = 'Čtení dokumentů pomocí AI není na tomto webu zapnuté.';
@@ -494,6 +500,29 @@ function aidoc_apply(int $docId, array $in): array
         aidoc_decide($docId, 'applied');
     }
     return $err;
+}
+/**
+ * Použije všechny čekající návrhy najednou (název, kategorie, datum; Základní dokument jen na volné místo).
+ * Revize, smlouvy a faktury se hromadně nezakládají – ty jdou jen přes podrobnosti návrhu. Vrací [použito, základních, obsazeno].
+ */
+function aidoc_apply_all(): array
+{
+    $n = $core = $taken = 0;
+    foreach (aidoc_open_suggestions(500) as $row) {
+        $doc = one('SELECT * FROM documents WHERE id = ?', [(int) $row['id']]);
+        if (!$doc) {
+            continue;
+        }
+        $sg = aidoc_clean($row['data']);
+        if (aidoc_apply((int) $doc['id'], ['title' => $sg['title'] ?: $doc['title'], 'category' => $sg['category'] ?: $doc['category'], 'doc_date' => $sg['doc_date'] ?: (string) $doc['doc_date']])) {
+            continue;
+        }
+        $n++;
+        if ($sg['core'] !== '') {
+            aidoc_set_core((int) $doc['id'], $sg['core']) === 'ok' ? $core++ : $taken++;
+        }
+    }
+    return [$n, $core, $taken];
 }
 /** Kopie souboru dokumentu pro modul se samostatným souborem (smlouvy, faktury), aby smazání v modulu nesmazalo dokument. */
 function aidoc_copy_file(array $doc): ?array

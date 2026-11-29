@@ -28,6 +28,16 @@ $route('POST', '/admin/dokumenty/analyzovat', function () use ($aidocGuard) {
     redirect('/admin/dokumenty#ai-navrhy');
 });
 
+// Použít všechny čekající návrhy najednou.
+$route('POST', '/admin/dokumenty/navrhy-vse', function () use ($aidocGuard) {
+    $aidocGuard();
+    [$n, $core, $taken] = aidoc_apply_all();
+    audit('AI: návrhy k dokumentům použity hromadně', (string) $n);
+    flash('Použito návrhů: ' . $n . '.' . ($core ? ' Mezi Základní dokumenty zařazeno: ' . $core . '.' : '') . ($taken ? ' U ' . $taken . ' návrhů bylo místo Základního dokumentu obsazené – nahradit ho můžete v podrobnostech.' : '')
+        . ' Revize, smlouvy a faktury z návrhů se zakládají jen v podrobnostech.');
+    redirect('/admin/dokumenty#ai-navrhy');
+});
+
 // Návrh z přehledu: Použít (název, kategorie, datum) / Zahodit.
 $route('POST', '/admin/dokumenty/navrhy', function () use ($aidocGuard) {
     $aidocGuard();
