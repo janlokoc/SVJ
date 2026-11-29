@@ -8,8 +8,8 @@ $lim = fn(string $ed, string $k) => function_exists('pset_int') ? pset_int('lim_
 $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n, 0, ',', "\u{a0}") . "\u{a0}" . $unit;
 $editions = [
     'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled']],
-    'standard' => ['Pro běžné společenství.', ['Prezence, hlasování a zápis ze shromáždění', 'Dálkové odečty a upozornění do telefonu', 'Revize, úkoly a dodavatelé', '3 šablony, 3 barvy a vlastní logo']],
-    'premium' => ['Pro velké domy a správu plateb.', ['AI asistent odpovídá obyvatelům podle stanov a dokumentů domu', 'AI zápis ze shromáždění z poznámek i přepisu, ' . $num($lim('premium', 'ai'), 'použití AI') . ' měsíčně', 'Platby na jednotku s upomínkami, rezervace', 'Jazykové verze, všech 10 šablon a 10 barev']],
+    'standard' => ['Pro běžné společenství.', ['Autopilot výboru a AI pomocník, který zná Váš dům', 'Prezence, hlasování a zápis ze shromáždění', 'Dálkové odečty a upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé']],
+    'premium' => ['Pro velké domy a správu plateb.', ['AI asistent odpovídá obyvatelům podle stanov, dokumentů i údajů jejich bytu', 'Aktuality automaticky v 5 jazycích', 'AI zápis ze shromáždění z poznámek i přepisu, ' . $num($lim('premium', 'ai'), 'použití AI') . ' měsíčně', 'Platby na jednotku s upomínkami, rezervace', 'Jazykové verze, všech 10 šablon a 10 barev']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 ?>
@@ -17,8 +17,8 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   <div class="wrap lpx-hero-grid">
     <div class="lpx-hero-text">
       <p class="lpx-eyebrow">Pro společenství vlastníků jednotek</p>
-      <h1>Web pro Vaše SVJ. Hotový za pět minut.</h1>
-      <p class="lpx-lead">Veřejný web domu, část pro obyvatele a administrace pro výbor. Shromáždění s prezencí, hlasováním a zápisem, závady i dokumenty na jednom místě.</p>
+      <h1>Web pro Vaše SVJ, který za výbor myslí dopředu.</h1>
+      <p class="lpx-lead">Veřejný web domu, část pro obyvatele a administrace pro výbor – s umělou inteligencí, která hlídá termíny, píše texty a odpovídá sousedům. Výbor jen schvaluje.</p>
       <div class="actions"><?= $cta() ?><?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div>
       <?php if (!empty($_SESSION['ref']['name'])): ?><p class="lp-note lp-ref">Doporučilo Vás <strong><?= e($_SESSION['ref']['name']) ?></strong>.</p><?php endif ?>
       <?php if ($open): ?><p class="lp-note">Bez platební karty a bez časového omezení.</p>
@@ -31,6 +31,41 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
     </div>
   </div>
 </section>
+
+<?php if (function_exists('ai_configured') && ai_configured()): ?>
+<section class="lpx-section lpx-ai" id="ai">
+  <div class="wrap">
+    <p class="lpx-eyebrow">Co jinde nemají</p>
+    <h2>Umělá inteligence, která výboru ušetří večery</h2>
+    <p class="lpx-intro">Web sám hlídá, co je v domě potřeba, připraví texty a odpoví sousedům na běžné otázky. Nic neodejde, nezaplatí se ani nerozhodne bez výboru – AI navrhuje, výbor schvaluje.</p>
+    <div class="lpx-ai-cols">
+      <div><h3 class="lpx-ai-col">Pro výbor</h3>
+        <ul class="lpx-ai-grid">
+          <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Autopilot: co je potřeba</h3>
+            <p>Revize před termínem, nálezy, nevyřízené závady, faktury ke splatnosti, končící smlouvy, nedoplatky i zákonné lhůty na jedné obrazovce. U každé položky hotová akce na klepnutí a jednou týdně souhrn e-mailem.</p></li>
+          <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Pomocník, který zná Váš dům</h3>
+            <p>Oznámení, pozvánky, program i návrhy usnesení z pár poznámek – s názvem domu, funkcemi výboru a pravidly hlasování z Vašich stanov. Upozorní, když věc potřebuje kvalifikovanou většinu.</p></li>
+          <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Dokumenty se vyplní samy</h3>
+            <p>Z nahraného protokolu revize navrhne příští termín a nálezy, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost. Stanovy a domovní řád zařadí na správné místo.</p></li>
+          <li><span class="lpx-ai-tag">Premium</span><h3>Zápis a úkoly ze schůze</h3>
+            <p>Z poznámek nebo přepisu napíše průběh jednání a ze zápisu navrhne úkoly s řešitelem a termínem. Účast a výsledky hlasování doplní web sám.</p></li>
+        </ul></div>
+      <div><h3 class="lpx-ai-col">Pro obyvatele</h3>
+        <ul class="lpx-ai-grid">
+          <li><span class="lpx-ai-tag">Premium</span><h3>Asistent, který ví, jak to u Vás chodí</h3>
+            <p>„Od kolika je noční klid?“ „Kolik jsem letos spotřeboval vody?“ „Jak je na tom moje hlášení?“ Odpoví podle stanov a dokumentů domu i podle údajů jejich bytu – vždy s odkazem na zdroj, nikdy z údajů sousedů.</p></li>
+          <li><span class="lpx-ai-tag">Premium</span><h3>Aktuality v jejich jazyce</h3>
+            <p>Oznámení o odstávce vody si soused z Ukrajiny nebo Vietnamu přečte ve své řeči. Překlad vznikne jednou při zveřejnění a výbor ho může opravit.</p></li>
+          <li><span class="lpx-ai-tag is-all">Všechny edice</span><h3>Havárie poznáme hned</h3>
+            <p>Když obyvatel píše „teče voda“ nebo „cítím plyn“, ještě před odesláním uvidí, co udělat a kam volat. Výboru jde hned e-mail HAVÁRIE i s navrženým instalatérem.</p></li>
+          <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Uhladit a zkrátit</h3>
+            <p>Hlášení závady nebo příspěvek do diskuse si obyvatel nechá uhladit jedním klepnutím.</p></li>
+        </ul></div>
+    </div>
+    <p class="lpx-fineprint">V ceně je <?= $num($lim('standard', 'ai'), 'použití') ?> AI měsíčně v edici Standard a <?= $num($lim('premium', 'ai'), 'použití') ?> v Premium<?= function_exists('pset_int') && pset_int('price_ai_pack', 0, 1000000) ? '; další AI kredity dokoupíte na fakturu (' . e(number_format(pset_int('ai_pack', 1, 100000), 0, ',', "\u{a0}")) . ' použití za ' . money_czk(pset_int('price_ai_pack', 0, 1000000)) . ' bez DPH) a nepropadají' : '' ?>. Autopilot sestavuje přehled bez AI, takže limit nečerpá. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Edice Zdarma AI nemá (rozpoznání havárie funguje bez AI ve všech edicích), ale Standard můžete <?= PLAN_TRIAL_DAYS ?> dní vyzkoušet zdarma.</p>
+  </div>
+</section>
+<?php endif ?>
 
 <section class="lpx-section lpx-meeting" id="shromazdeni">
   <div class="wrap">
@@ -48,30 +83,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   </div>
 </section>
 
-<?php if (function_exists('ai_configured') && ai_configured()): ?>
-<section class="lpx-section lpx-ai" id="ai">
-  <div class="wrap">
-    <p class="lpx-eyebrow">Umělá inteligence v ceně</p>
-    <h2>AI, která píše za výbor a odpovídá sousedům</h2>
-    <p class="lpx-intro">Pomocník je přímo tam, kde se píše a hledá – u oznámení, pozvánek, hlasování i zápisu. Navrhne text, vy ho zkontrolujete a uložíte. Nic neodejde samo.</p>
-    <ul class="lpx-ai-grid">
-      <li><span class="lpx-ai-tag">Premium</span><h3>AI asistent pro obyvatele</h3>
-        <p>„Od kolika je noční klid?“ „Kam nahlásit závadu?“ Obyvatelé se ptají běžnou řečí v okně v rohu webu a dostanou odpověď podle stanov, domovního řádu, dokumentů a oznámení domu – vždy s odkazem, odkud odpověď je.</p></li>
-      <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Oznámení a e-maily</h3>
-        <p>Z pár poznámek napíše oznámení nebo e-mail vlastníkům. Uhladí pravopis a tón, dlouhý text zkrátí na podstatné.</p></li>
-      <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Program a pozvánka</h3>
-        <p>Uspořádá program shromáždění do bodů, u každého hlasování napíše, co se schvaluje, a z termínu připraví pozvánku s programem a odkazem na podklady.</p></li>
-      <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Hlasování per rollam</h3>
-        <p>Z poznámek zformuluje jednoznačné návrhy usnesení a napíše vlastníkům odůvodnění – co návrh obnáší a dokdy hlasovat.</p></li>
-      <li><span class="lpx-ai-tag">Premium</span><h3>Zápis ze shromáždění</h3>
-        <p>Z poznámek nebo nahraného přepisu napíše průběh jednání po bodech programu. Účast a výsledky hlasování doplní web sám.</p></li>
-      <li><span class="lpx-ai-tag is-all">Standard i Premium</span><h3>Odpovědi na závady</h3>
-        <p>K hlášení obyvatele navrhne věcnou a zdvořilou odpověď výboru – stačí doplnit, co se zařídí.</p></li>
-    </ul>
-    <p class="lpx-fineprint">V ceně je <?= $num($lim('standard', 'ai'), 'použití') ?> AI pomocníka měsíčně v edici Standard a <?= $num($lim('premium', 'ai'), 'použití') ?> v Premium; edice Zdarma AI nemá, ale Standard můžete <?= PLAN_TRIAL_DAYS ?> dní vyzkoušet zdarma. Text se zpracuje službou Claude od společnosti Anthropic; pomocníka lze v nastavení webu vypnout.</p>
-  </div>
-</section>
-<?php endif ?>
+
 
 <section class="lpx-section lpx-meters" id="odecty">
   <div class="wrap">

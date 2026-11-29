@@ -1,0 +1,19 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Tests\TestCase;
+
+/** Úvodní stránka služby: AI jako hlavní výhoda – hned pod úvodem, zvlášť pro výbor a pro obyvatele, s limity a kredity. */
+final class LandingAiTest extends TestCase
+{
+    public function testAiSectionFirstWithBothAudiences(): void
+    {
+        $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
+        $this->assertLessThan(strpos($s, 'id="shromazdeni"'), strpos($s, 'id="ai"'), 'AI hned pod úvodem');
+        foreach (['Pro výbor', 'Pro obyvatele', 'Autopilot: co je potřeba', 'Aktuality v jejich jazyce', 'Havárie poznáme hned', 'nepoužívá se k trénování', 'dokoupíte na fakturu'] as $t) {
+            $this->assertStringContainsString($t, $s);
+        }
+    }
+}

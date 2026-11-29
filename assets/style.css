@@ -2444,3 +2444,7 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
   .ap-when { text-align: left; }
   .ap-dash { flex-wrap: wrap; }
 }
+/* Úvodní stránka: AI pro výbor a pro obyvatele ve dvou sloupcích */
+.lpx-ai-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 2rem; margin-top: 1.5rem; }
+.lpx-ai-cols .lpx-ai-grid { grid-template-columns: 1fr; }
+.lpx-ai-col { font-size: 1.25rem; margin: 0 0 .8rem; color: var(--primary); }
