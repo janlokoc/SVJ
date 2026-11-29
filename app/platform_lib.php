@@ -356,6 +356,18 @@ SQL);
             UPDATE platform_settings SET value = replace(value, 'K edici lze objednat doplňky na rok (například úložiště navíc nebo AI kredity) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka.', 'K edici lze objednat doplňky na rok (například úložiště navíc) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka. AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.') WHERE key = 'terms';
             PRAGMA user_version = 37;");
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 38) {
+        // Premium 2027: 100 použití AI měsíčně v ceně (místo 50), převod obsahu zdarma, neomezený počet hlasování (beze změny).
+        $pdo->exec("UPDATE platform_settings SET value = '100' WHERE key = 'lim_premium_ai' AND value = '50';
+            PRAGMA user_version = 38;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 39) {
+        // Zkušební prostředí nemá ukazovat osobní telefon provozovatele (pole „telefon“ v Nastavení služby); produkce beze změny.
+        if (function_exists('is_staging') && is_staging()) {
+            $pdo->exec("UPDATE platform_settings SET value = '' WHERE key = 'op_phone'");
+        }
+        $pdo->exec('PRAGMA user_version = 39;');
+    }
     return $pdo;
 }
 /** Vypnuté funkce beta programu (i nikdy nenastavené) přepne do bety; spuštěné ('on') a starší zapnuté hlídání insolvencí nechá. */
@@ -921,7 +933,7 @@ const PLATFORM_DEFAULTS = [
     'period' => 'year', 'referral_reward' => '150', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_markup' => '3', 'demo_refresh_days' => '7', 'price_migration' => '900', 'price_standard' => '990', 'price_premium' => '1990',
     'lim_free_admins' => '1', 'lim_free_users' => '50', 'lim_free_mails' => '150', 'lim_free_storage' => '50', 'lim_free_ai' => '0', 'lim_free_polls' => '1',
     'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '5',
-    'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '50', 'lim_premium_polls' => '0',
+    'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '100', 'lim_premium_polls' => '0',
     'account' => '', 'recipient' => '', 'contact_email' => '', 'mail_from' => '',
     'op_name' => '', 'op_ico' => '', 'op_dic' => '', 'op_address' => '', 'op_register' => '', 'op_phone' => '',
     'invoice_note' => 'Dodavatel není plátcem DPH.', 'invoice_due_days' => '14', 'vat_payer' => '0', 'vat_rate' => '21', 'legal_checked' => '0',

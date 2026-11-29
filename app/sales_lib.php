@@ -61,10 +61,13 @@ function founding_set(string $slug, bool $on): bool
     }
     return true;
 }
-/** Zakládající dům má převod obsahu zdarma. */
+/** Převod obsahu zdarma: zakládající dům a od 2027 dům se zaplacenou edicí Premium (ne na zkoušku). */
 function migration_price(?array $t): int
 {
-    return $t && (string) ($t['founding'] ?? '') !== '' ? 0 : pset_int('price_migration', 0, 1000000);
+    if ($t && ((string) ($t['founding'] ?? '') !== '' || (($t['plan'] ?? '') === 'premium' && (string) ($t['paid_until'] ?? '') >= date('Y-m-d') && empty($t['demo'])))) {
+        return 0;
+    }
+    return pset_int('price_migration', 0, 1000000);
 }
 
 /** Web je oznámený sousedům (první hromadný e-mail) – stejné pravidlo jako u týdenního přehledu. */

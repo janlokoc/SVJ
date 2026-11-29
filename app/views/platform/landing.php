@@ -9,7 +9,7 @@ $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n,
 $editions = [
     'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled', 'AI z kreditu služeb (1 kredit = 1 Kč)']],
     'standard' => ['Pro běžné společenství.', ['Autopilot výboru, ' . number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . "\u{a0}použití AI měsíčně v ceně", 'Prezence, hlasování a zápis ze shromáždění', 'Dálkové odečty a upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé', 'Plán oprav a fond oprav, rezervace']],
-    'premium' => ['Pro velké domy a správu plateb.', ['Aktuality automaticky v 5 jazycích', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . "\u{a0}použití AI měsíčně v ceně", 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
+    'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování, převod obsahu za Vás zdarma', 'Aktuality automaticky v 5 jazycích', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . "\u{a0}použití AI měsíčně v ceně", 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 ?>

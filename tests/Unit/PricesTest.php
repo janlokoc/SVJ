@@ -15,7 +15,7 @@ final class PricesTest extends TestCase
         $this->assertSame('1990', PLATFORM_DEFAULTS['price_premium']);
         $this->assertSame(['300', '300', '150'], [PLATFORM_DEFAULTS['referral_welcome'], PLATFORM_DEFAULTS['referral_welcome_premium'], PLATFORM_DEFAULTS['referral_reward']]);
         $this->assertSame([500, 500], [PROMOTER_DISCOUNT, PROMOTER_DISCOUNT_PREMIUM]);
-        $this->assertSame(['0', '15', '50'], [PLATFORM_DEFAULTS['lim_free_ai'], PLATFORM_DEFAULTS['lim_standard_ai'], PLATFORM_DEFAULTS['lim_premium_ai']]);
+        $this->assertSame(['0', '15', '100'], [PLATFORM_DEFAULTS['lim_free_ai'], PLATFORM_DEFAULTS['lim_standard_ai'], PLATFORM_DEFAULTS['lim_premium_ai']]);
     }
 
     public function testFreshPlatformUsesNewPrices(): void
@@ -54,5 +54,16 @@ final class PricesTest extends TestCase
         $this->assertSame('300' . "\u{a0}" . 'Kč', welcome_text(300, 300));
         $this->assertSame('500' . "\u{a0}" . 'Kč na Standard nebo 1' . "\u{a0}" . '000' . "\u{a0}" . 'Kč na Premium', welcome_text(500, 1000));
         $this->assertSame('', welcome_text(0, 0));
+    }
+
+    /** Premium 2027: převod obsahu za dům zdarma (zaplacené Premium, ne zkouška), neomezená hlasování. */
+    public function testPremiumMigrationFreeAndUnlimitedPolls(): void
+    {
+        $future = date('Y-m-d', strtotime('+100 day'));
+        $this->assertSame(0, migration_price(['plan' => 'premium', 'paid_until' => $future]));
+        $this->assertSame(pset_int('price_migration', 0, 1000000), migration_price(['plan' => 'standard', 'paid_until' => $future]));
+        $this->assertSame(pset_int('price_migration', 0, 1000000), migration_price(['plan' => 'premium', 'paid_until' => '']), 'zkouška / nezaplaceno');
+        $this->assertSame('900', PLATFORM_DEFAULTS['price_migration']);
+        $this->assertSame('0', PLATFORM_DEFAULTS['lim_premium_polls'], '0 = neomezeně');
     }
 }
