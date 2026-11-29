@@ -192,6 +192,7 @@ function ticket_log_label(array $r): string
         'msg_author' => 'odpověď obyvatele',
         'reminder' => 'připomínka',
         'repair' => 'oprava',
+        'priority' => 'priorita',
         default => $r['kind'],
     };
 }
