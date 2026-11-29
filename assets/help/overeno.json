@@ -102,7 +102,7 @@
   },
   "shromazdeni-online": {
     "date": "2026-11-29",
-    "checks": 35,
+    "checks": 36,
     "steps": [
       "Administrace → Shromáždění online: povoleno pro dům i ověření kódem z e-mailu; stránka nabízí vzorové ustanovení stanov.",
       "U termínu ve Standardu i Premium je online forma v ceně (žádná cena); u tlačítka Vytvořit místnost Jitsi web upozorní, že předsedající se k Jitsi přihlásí účtem Google, GitHub nebo Facebook.",
@@ -112,6 +112,7 @@
       "Vlastník uviděl návrh s odpočtem 1 minuty a předvybraným souhlasem, který platí až po potvrzení (Potvrdit souhlas / Nesouhlasím / Zdržuji se); klikl „Potřebuji víc času“.",
       "Výbor u návrhu viděl odpočet, „0 z 2 online jednotek hlasovalo“, kdo ještě nehlasoval a žádost o víc času se jménem; hlasování prodloužil o minutu. Vlastník pak hlasoval „Nesouhlasím“.",
       "Návrh puštěný k hlasování online se vlastníkovi objevil sám; hlasoval „proti“. U návrhu se průběžně ukázalo „Online pro 0, proti 1, zdrželo se 1“ – druhý online přítomný nehlasoval, počítá se jako zdržel se.",
+      "Hlasy v sále: výbor sečetl ruce a tlačítkem „Všem v sále bez zapsaného hlasu: Pro“ zapsal sedmi jednotkám v sále „pro“ (aktivní hlasování; v knize hlasů je každá jednotka zvlášť).",
       "Druhý vlastník klikl „Odcházím“ – přestal se počítat do přítomných; tlačítkem „Připojit se online“ se vrátil.",
       "Výbor hlasování online ukončil tlačítkem „Ukončit hlasování online“ dřív, než vypršel čas.",
       "Po „Uzavřít hlasování“ návrh z obrazovky vlastníka zmizel – online už hlasovat nejde.",
