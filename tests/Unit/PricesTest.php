@@ -47,4 +47,12 @@ final class PricesTest extends TestCase
         platform_prices_2026_11($pdo);
         $this->assertSame(['price_premium' => '6990', 'price_standard' => '2490'], $pdo->query('SELECT key, value FROM platform_settings ORDER BY key')->fetchAll(PDO::FETCH_KEY_PAIR));
     }
+
+    /** Stejná sleva v obou edicích se nerozepisuje („300 Kč na Standard nebo 300 Kč na Premium“ → „300 Kč“). */
+    public function testWelcomeTextCollapsesEqualDiscounts(): void
+    {
+        $this->assertSame('300' . "\u{a0}" . 'Kč', welcome_text(300, 300));
+        $this->assertSame('500' . "\u{a0}" . 'Kč na Standard nebo 1' . "\u{a0}" . '000' . "\u{a0}" . 'Kč na Premium', welcome_text(500, 1000));
+        $this->assertSame('', welcome_text(0, 0));
+    }
 }

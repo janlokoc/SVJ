@@ -1747,6 +1747,9 @@ function referral_register(string $code, array $new): void
 /** Text slevy pro nové společenství: „500 Kč na Standard nebo 1 000 Kč na Premium“. */
 function welcome_text(int $std, int $prem): string
 {
+    if ($std && $std === $prem) {
+        return money_czk($std);   // stejná sleva v obou edicích (od 2027): bez rozepisování po edicích
+    }
     return implode(' nebo ', array_filter([$std ? money_czk($std) . ' na Standard' : '', $prem ? money_czk($prem) . ' na Premium' : '']));
 }
 /** Poznámka po kliknutí na odkaz doporučení (HTML, escapované): kdo doporučuje a jakou slevu na první rok dostanete. '' = bez doporučení. */
