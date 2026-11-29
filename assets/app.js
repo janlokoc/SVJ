@@ -1167,7 +1167,9 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
         head.querySelectorAll('th[aria-sort]').forEach((th) => th.removeAttribute('aria-sort'));
         c.th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
         rows.sort((a, b) => {
-          const [ka, va] = key(cellText(a.cells[c.i])); const [kb, vb] = key(cellText(b.cells[c.i]));
+          const ta = cellText(a.cells[c.i]); const tb = cellText(b.cells[c.i]);
+          if (!ta !== !tb) return ta ? -1 : 1;   // prázdná hodnota (např. bez data) vždy na konec, v obou směrech
+          const [ka, va] = key(ta); const [kb, vb] = key(tb);
           if (ka !== kb) return (ka - kb) * dir;
           return (ka === 0 ? va - vb : String(va).localeCompare(String(vb), 'cs')) * dir;
         }).forEach((r) => body.appendChild(r));

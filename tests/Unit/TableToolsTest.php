@@ -17,6 +17,7 @@ final class TableToolsTest extends TestCase
         $this->assertStringContainsString("const d = s.match(/^(\\d{1,2})\\.\\s*(\\d{1,2})\\.\\s*(\\d{4})/);", $js, 'české datum se řadí jako datum');
         $this->assertStringContainsString(".filter((b) => !b.closest('tr[hidden]'))", $js, 'vybrat vše jen viditelné řádky');
         $this->assertStringContainsString('if (c.values.filter((v) => chipTexts.has(v)).length >= 2) return;', $js, 'bez druhého filtru u sloupce, který filtrují odkazy nahoře');
+        $this->assertStringContainsString('if (!ta !== !tb) return ta ? -1 : 1;', $js, 'prázdné hodnoty vždy na konec');
         $this->assertStringContainsString('th[aria-sort=ascending] .th-arrow::after', (string) file_get_contents($root . '/assets/style.css'));
     }
 }
