@@ -56,6 +56,8 @@ final class PromoterTest extends TestCase
         $this->assertSame('novotna', pq("SELECT code FROM promoters WHERE name = 'Eva Novotná'")->fetchColumn());
         $this->assertSame([], promoter_save(['name' => 'Petr Novotný']));
         $this->assertSame('novotny2', pq("SELECT code FROM promoters WHERE name = 'Petr Novotný'")->fetchColumn());
+        $this->assertSame('cervenka', promoter_code_make('Tomáš Červenka'), 'Č na začátku se nesmí ztratit');
+        $this->assertSame('zizka', promoter_code_make('Jan Žižka'));
         $this->assertNotEmpty(promoter_save(['name' => 'X', 'code' => 'Špatný kód!']));
         $this->assertNotEmpty(promoter_save(['name' => 'Y', 'code' => 'novotny']), 'obsazený kód');
         $this->assertStringEndsWith('/?od=novotny', promoter_link($p));

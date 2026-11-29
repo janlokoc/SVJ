@@ -274,7 +274,8 @@ const PROMOTER_DISCOUNT_PREMIUM = 1000;
 function promoter_code_make(string $name): string
 {
     $parts = preg_split('/\s+/u', trim($name)) ?: [];
-    $base = strtolower(preg_replace('/[^A-Za-z0-9]+/', '', (string) iconv('UTF-8', 'ASCII//TRANSLIT', (string) end($parts))));
+    // Vlastní převod diakritiky (ascii_text): iconv//TRANSLIT na serveru podle locale písmena jako Č zahazoval („ervenka“).
+    $base = preg_replace('/[^a-z0-9]+/', '', ascii_text((string) end($parts)));
     $base = substr($base !== '' ? $base : 'doporuceni', 0, 24);
     $code = $base;
     for ($i = 2; strlen($code) < 3 || pq('SELECT 1 FROM promoters WHERE code = ?', [$code])->fetchColumn(); $i++) {
