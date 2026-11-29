@@ -197,6 +197,7 @@ function sched_exec(array $item): array
             }
         }
         push_notify(array_diff(push_all_user_ids(), [$by]), site('name'), 'Nová aktualita: ' . $d['title'], '/aktuality/' . $postId);
+        function_exists('aif_tr_queue') && aif_tr_queue('post', $postId);   // AI blok F: překlad při zveřejnění
         audit('Naplánovaná aktualita zveřejněna', (string) $d['title'], $by ?: null);
         return [$postId, null];
     }

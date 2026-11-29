@@ -317,7 +317,7 @@ function ai_call(string|array $system, array $messages, int $maxTokens): array
 {
     if (function_exists('ai_demo') && ai_demo()) {
         // Ukázkový web: odpověď bez volání AI (žádné tokeny); odkaz [1] ukáže první nalezený zdroj, je-li nějaký.
-        $hasSource = str_contains($system . (json_encode($messages, JSON_UNESCAPED_UNICODE) ?: ''), '[1]');
+        $hasSource = str_contains((is_array($system) ? (string) json_encode($system, JSON_UNESCAPED_UNICODE) : $system) . (json_encode($messages, JSON_UNESCAPED_UNICODE) ?: ''), '[1]');
         return ['text' => 'Ukázka odpovědi: ve vlastním webu asistent odpoví běžnou řečí podle stanov, domovního řádu a dalších dokumentů domu'
             . ($hasSource ? ' – k Vaší otázce se nejvíc hodí tento dokument [1].' : '.') . ' Na ukázce se nic neodesílá ke zpracování.'];
     }

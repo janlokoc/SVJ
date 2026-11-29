@@ -115,6 +115,7 @@ $postForm = function (int $id = 0) {
                     q('INSERT INTO post_documents (post_id, document_id) VALUES (?,?)', [$id, $docId]);
                 }
             }
+            aif_tr_queue('post', $id);   // AI blok F: strojový překlad po odeslání odpovědi, jen při změně textu
             flash('Aktualita byla uložena.');
             redirect('/admin/aktuality');
         }
@@ -193,6 +194,8 @@ $docForm = function (int $id = 0) {
             } else {
                 q('INSERT INTO documents (title, category, visibility, doc_date, filename, original_name, size, unit_id) VALUES (?,?,?,?,?,?,?,?)',
                     [$doc['title'], $doc['category'], $doc['visibility'], $doc['doc_date'], $up[0], $up[1], $up[2], $doc['unit_id']]);
+                flash('Dokument byl uložen.');
+                redirect(aidoc_after_upload((int) db()->lastInsertId()));   // AI blok F: nabídne údaje z dokumentu
             }
             flash('Dokument byl uložen.');
             redirect('/admin/dokumenty');
@@ -316,6 +319,7 @@ $eventForm = function (int $id = 0) {
                 }
             }
             function_exists('hybrid_event_store') && hybrid_event_store($id, $_POST, (int) user()['id']);
+            aif_tr_queue('event', $id);   // AI blok F: strojový překlad
             flash('Termín byl uložen.');
             redirect('/admin/terminy');
         }
@@ -656,6 +660,8 @@ $route('POST', '/admin/nastaveni', function () {
     $shown = (array) ($_POST['features'] ?? []);
     $save('hidden_features', implode(',', array_values(array_diff(array_keys(FEATURES), $shown))));
     ext_menu_save(array_map('strval', (array) ($_POST['ext_menu'] ?? [])));   // části z modulů (např. Inzeráty)
+    setting('__reset');
+    aif_tr_queue('intro', 0);   // AI blok F: úvodní text se přeloží, jen když se změnil
     flash('Nastavení bylo uloženo.');
     // Tlačítko Uložit u sekce: stránka se po uložení vrátí k ní (viz settings.php).
     if (preg_match('/^[a-z]{2,20}$/', post('sekce'))) {

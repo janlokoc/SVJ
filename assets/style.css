@@ -2393,3 +2393,20 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .ai-status.is-warn { color: var(--warn); }
 .aictx-preview { white-space: pre-wrap; font-size: .85rem; background: var(--soft); border: 1px solid var(--line); padding: .75rem; border-radius: .4rem; max-height: 24rem; overflow: auto; }
 .aictx-rules textarea { min-height: 14rem; font-family: inherit; }
+/* AI blok F – strojový překlad obsahu a čtení dokumentů */
+.tr-note { color: var(--muted); font-size: .85rem; margin: -.3rem 0 1rem; }
+.tr-note a { white-space: nowrap; }
+.tr-hint.is-error { color: var(--danger, #b42318); }
+.tr-pair { display: grid; gap: .6rem; grid-template-columns: 1fr; border-top: 1px solid var(--line, #ddd); padding-top: .8rem; margin-top: .8rem; }
+@media (min-width: 760px) { .tr-pair { grid-template-columns: 1fr 1fr; } }
+.tr-orig { background: var(--soft); border-radius: var(--radius); padding: .6rem .8rem; margin: 0; font-size: .92rem; }
+.aidoc-panel { margin: 0 0 1.2rem; }
+.aidoc-panel .aidoc-batch { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.aidoc-panel .aidoc-batch .hint { flex: 1 1 18rem; margin: 0; }
+.aidoc-list { list-style: none; padding: 0; margin: .8rem 0 0; }
+.aidoc-list li { padding: .5rem 0; border-top: 1px solid var(--line, #ddd); }
+.aidoc-list .inline-form { display: inline-flex; gap: .3rem; margin: 0 .4rem; }
+.aidoc-link { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.aidoc-link .hint { margin: 0; }
+.aidoc-summary, .aidoc-core, .aidoc-start { margin-bottom: 1rem; }
+.aidoc-kind a[aria-current] { font-weight: 700; }

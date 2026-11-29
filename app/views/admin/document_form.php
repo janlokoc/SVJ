@@ -2,6 +2,7 @@
   <p class="crumbs"><a href="<?= url('/admin/dokumenty') ?>">← Dokumenty</a></p>
   <h1><?= e($title) ?></h1>
   <?php require __DIR__ . '/../_errors.php'; ?>
+  <?php require __DIR__ . '/../ext/aidoc/_link.php'; ?>
   <form method="post" enctype="multipart/form-data" class="card form">
     <?= csrf_field() ?>
     <?php if (!$doc['id']): ?>
