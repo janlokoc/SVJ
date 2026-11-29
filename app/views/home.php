@@ -4,7 +4,7 @@
       <p class="eyebrow"><?= e(site('tagline')) ?></p>
       <h1><?= e(site('title')) ?><?php if (site('accent') !== ''): ?> <span class="h1-sub"><?= e(site('accent')) ?></span><?php endif ?></h1>
       <?php if (!user()): ?>
-      <p class="lead"><?= e(setting('intro')) ?></p>
+      <p class="lead"><?= e(aif_tr_intro()) ?></p>
       <div class="actions">
         <a class="btn btn-big" href="<?= url('/aktuality') ?>">Aktuální oznámení</a>
         <a class="btn btn-big btn-ghost" href="<?= url('/dokumenty') ?>">Dokumenty</a>

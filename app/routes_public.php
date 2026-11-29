@@ -44,8 +44,8 @@ $route('GET', '/', function () {
     $v = vis_sql();
     render('home', [
         'title' => null,
-        'posts' => all("SELECT * FROM posts WHERE $v AND published_at <= date('now','localtime') ORDER BY pinned DESC, published_at DESC, id DESC LIMIT 4"),
-        'event' => one("SELECT * FROM events WHERE event_date >= date('now','localtime') ORDER BY event_date LIMIT 1"),
+        'posts' => aif_tr_apply('post', all("SELECT * FROM posts WHERE $v AND published_at <= date('now','localtime') ORDER BY pinned DESC, published_at DESC, id DESC LIMIT 4")),
+        'event' => aif_tr_one('event', one("SELECT * FROM events WHERE event_date >= date('now','localtime') ORDER BY event_date LIMIT 1")),
         'emergency' => all("SELECT * FROM contacts WHERE grp = 'havarie' ORDER BY sort, id"),
         'counts' => array_column(all('SELECT category, COUNT(*) c FROM documents WHERE ' . doc_scope_sql() . ' GROUP BY category'), 'c', 'category'),
         'mine' => home_for_me(),
@@ -54,7 +54,7 @@ $route('GET', '/', function () {
 
 $route('GET', '/aktuality', function () {
     $v = vis_sql();
-    $posts = all("SELECT * FROM posts WHERE $v AND published_at <= date('now','localtime') ORDER BY pinned DESC, published_at DESC, id DESC");
+    $posts = aif_tr_apply('post', all("SELECT * FROM posts WHERE $v AND published_at <= date('now','localtime') ORDER BY pinned DESC, published_at DESC, id DESC"));
     render('posts', ['title' => 'Aktuality', 'posts' => $posts]);
 });
 
@@ -66,6 +66,7 @@ $route('GET', '/aktuality/(\d+)', function (int $id) {
     if ($post['visibility'] === 'residents') {
         require_login();
     }
+    $post = aif_tr_one('post', $post);   // AI blok F: strojový překlad do jazyka stránky (uložený, bez volání AI)
     render('post', ['title' => $post['title'], 'post' => $post, 'docs' => post_documents($id)]);
 });
 

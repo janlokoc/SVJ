@@ -315,8 +315,8 @@ $route('GET', '/zavady/priloha/(\d+)', function (int $id) {
 $route('GET', '/terminy', function () {
     require_login();
     render('events', ['title' => 'Termíny',
-        'upcoming' => all("SELECT * FROM events WHERE event_date >= date('now','localtime') ORDER BY event_date, event_time"),
-        'past' => all("SELECT * FROM events WHERE event_date < date('now','localtime') ORDER BY event_date DESC LIMIT 20"),
+        'upcoming' => aif_tr_apply('event', all("SELECT * FROM events WHERE event_date >= date('now','localtime') ORDER BY event_date, event_time")),
+        'past' => aif_tr_apply('event', all("SELECT * FROM events WHERE event_date < date('now','localtime') ORDER BY event_date DESC LIMIT 20")),
         'feed' => absolute_url('/kalendar/' . calendar_token() . '.ics')]);
 });
 // Jeden termín jako soubor do kalendáře. Nejbližší termín je vidět i na úvodní stránce, proto ho smí stáhnout kdokoli; ostatní jen přihlášení.
@@ -337,7 +337,7 @@ $route('GET', '/kalendar/([a-f0-9]{32})\.ics', function (string $token) {
 });
 $route('GET', '/terminy/(\d+)', function (int $id) {
     $u = require_login();
-    $ev = one('SELECT * FROM events WHERE id = ?', [$id]) ?? not_found();
+    $ev = aif_tr_one('event', one('SELECT * FROM events WHERE id = ?', [$id]) ?? not_found());   // AI blok F: uložený překlad
     $mine = $ev['rsvp'] && $u['kind'] === 'owner'
         ? all('SELECT un.*, r.status, r.proxy_name, ru.name responder, f.original_name AS file_name, f.uploaded_at AS file_at FROM units un JOIN user_units uu ON uu.unit_id = un.id
             LEFT JOIN event_rsvp r ON r.unit_id = un.id AND r.event_id = ? LEFT JOIN users ru ON ru.id = r.user_id
