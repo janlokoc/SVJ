@@ -1,7 +1,7 @@
 <?php /* AI pomocník u textového pole: $aiTarget = selektor pole, $aiTasks = které úkoly nabídnout, $aiContext = volitelný kontext (např. text hlášení), $aiFields = [jméno pole => popisek] – hodnoty dalších polí formuláře se přidají ke kontextu */
 if (ai_available() && function_exists('ai_credits_mode') && ai_credits_mode() && !ai_has_budget()): ?>
 <p class="ai-box ai-upsell"><span class="ai-label">AI pomocník</span> Tento text Vám může napsat nebo uhladit AI. <?= ai_settings()['limit'] ? 'Použití v ceně edice jsou na tento měsíc vyčerpaná' : 'V edici ' . e(EDITIONS[plan_edition()]) . ' se AI platí z kreditů' ?> – 1 kredit = 1 Kč, text pro výbor stojí asi 2 kredity.
-  <a href="<?= url('/admin/predplatne') ?>#ai-kredity">Dobít AI kredity</a></p>
+  <a href="<?= url('/admin/kredit') ?>#dobit">Dobít kredit služeb</a></p>
 <?php elseif (ai_available()): ?>
 <div class="ai-box" data-ai-target="<?= e($aiTarget) ?>" data-ai-url="<?= url('/admin/ai') ?>" data-ai-context="<?= e($aiContext ?? '') ?>"<?= !empty($aiFields) ? ' data-ai-fields="' . e(json_encode($aiFields, JSON_UNESCAPED_UNICODE)) . '"' : '' ?><?= !empty($aiOutput) ? ' data-ai-output="' . e($aiOutput) . '"' : '' ?>>
   <span class="ai-label">AI pomocník</span>

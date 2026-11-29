@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Modul E – hlídání katastru a rejstříků (placený doplněk edice Premium).
  *
  * - Změny v katastru: dálkový přístup ČÚZK (WSDP 3.1), každých 30 dní výpis LV domu, porovnání s evidencí jednotek (app/ext/rej_katastr_lib.php).
- *   Platí se jako doplněk k ročnímu předplatnému (1 490 Kč za dům vč. 1 LV, další LV 990 Kč; addon_set() v app/platform_lib.php).
+ *   Od 2027 bez ročního poplatku: 149 Kč za list vlastnictví a kontrolu z kreditu služeb, četnost volí výbor (app/ext/rej_katastr_lib.php).
  * - Insolvence fyzických osob: ISIR podle jména a data narození (app/ext/rej_isir_lib.php); firmy dál hlídá app/isir_lib.php. V edici Premium bez příplatku.
  * - Exekuce: lustrace v Centrální evidenci exekucí na kliknutí správce (app/ext/rej_exekuce_lib.php), platí se z kreditu služeb.
  *
