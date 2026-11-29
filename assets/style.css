@@ -2665,3 +2665,14 @@ html[data-ui="glass"] body {
 .zad-values dt { color: var(--muted); }
 .zad-values dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .zad-values { grid-template-columns: 1fr; } .zad-values dd { margin-bottom: .4rem; } }
+
+/* Novinky (change log) a servisní okno */
+.novinky-rel h2 { font-size: 1.15rem; margin-bottom: .2rem; }
+.novinky-rel.is-new { border-color: var(--accent); }
+.novinky-items { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .5rem; }
+.novinky-items li { line-height: 1.45; }
+.novinky-kind { display: inline-block; min-width: 5.2rem; font-size: .78rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; text-align: center; margin-right: .35rem; }
+.novinky-new { background: var(--ok-soft); color: var(--ok); }
+.novinky-change { background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 82%, var(--ink)); }
+.novinky-fix { background: var(--warn-soft); color: var(--warn); }
+.maint-bar { background: var(--warn-soft); color: var(--ink); text-align: center; padding: .5rem 1rem; font-size: .92rem; border-bottom: 1px solid var(--line); }

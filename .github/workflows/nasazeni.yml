@@ -49,12 +49,24 @@ jobs:
   deploy:
     needs: testy
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 150
     env:
       BRANCH: ${{ github.ref_name == 'main' && 'produkce' || 'staging' }}
     steps:
       - name: Stažení zdrojového kódu
         uses: actions/checkout@v4
+
+      # Produkce se nenasazuje během probíhajícího online shromáždění (odpověď je jen ano/ne, bez údajů domů).
+      # Čeká nejvýš 2 hodiny; když stránka neodpovídá (např. první nasazení s touto kontrolou), nasazuje se hned.
+      - name: Neprobíhá online shromáždění?
+        if: github.ref_name == 'main'
+        run: |
+          for i in $(seq 1 24); do
+            live=$(curl -s -m 20 https://spolecnyweb.cz/provoz/shromazdeni | grep -o '"live":true' || true)
+            if [ -z "$live" ]; then echo "Žádné online shromáždění neprobíhá – nasazuje se."; exit 0; fi
+            echo "Probíhá online shromáždění – čekám 5 minut ($i/24)."; sleep 300
+          done
+          echo "Online shromáždění probíhá déle než 2 hodiny – nasazení zastaveno, spusťte ho znovu později."; exit 1
 
       - name: Kontrola syntaxe PHP
         run: find app index.php tools -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null

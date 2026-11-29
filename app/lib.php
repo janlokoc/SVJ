@@ -901,7 +901,9 @@ function support_bar(): string
 }
 function staging_bar(): string
 {
-    return is_staging() ? '<div class="staging-bar" role="note">Zkušební prostředí – data se mohou kdykoli smazat, e-maily neodcházejí skutečným lidem.</div>' : '';
+    // Pruhy nahoře na každé stránce: zkušební prostředí a ohlášené servisní okno (app/ext/novinky_lib.php).
+    return (is_staging() ? '<div class="staging-bar" role="note">Zkušební prostředí – data se mohou kdykoli smazat, e-maily neodcházejí skutečným lidem.</div>' : '')
+        . (function_exists('maintenance_bar') ? maintenance_bar() : '');
 }
 function redirect(string $path): never
 {

@@ -8,6 +8,16 @@
   souhlas platí jen pro ten jeden výčet změn.
 - Ceny se uvádějí jen bez DPH (i na veřejném ceníku, rozhodnutí provozovatele 11/2026); DPH se dopočítá až na faktuře.
 
+## Novinky, verze a provoz (od 11/2026 závazné)
+
+- Každé nasazení do produkce má zápis v **Novinkách** (`app/changelog_data.php`, nejnovější první): verze
+  `RRRR.MM.DD.N` (datum nasazení a pořadí v tom dni), krátký název a body „Novinka / Změna / Oprava“ psané pro výbor –
+  co dům získá, ne technicky. Na stagingu má zápis `'pending' => true`; při nasazení do produkce se doplní verze
+  a datum a `pending` se smaže (ve stejném commitu, který jde do `main`). Test `NovinkyTest` hlídá formát.
+- Cílová dostupnost 99,5 % měsíčně. Běžné změny se nasazují bez výpadku, nikdy během probíhajícího online shromáždění
+  (GitHub Actions čeká). Větší změny (výpadek, migrace dat) jen v servisním okně úterý nebo čtvrtek 21–23 h, ohlášeném
+  v konzoli (Provoz a novinky) nejméně 24 hodin předem.
+
 ## Nápověda (od 11/2026 závazné)
 
 Co není z obrazovky intuitivní, dostane článek v nápovědě – a to **se snímky a ověřeným postupem**:

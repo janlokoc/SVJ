@@ -33,7 +33,7 @@ let current = null;
 
 const check = (ok, what) => { results[current].checks++; if (!ok) failures.push(`${current}: ${what}`); };
 const step = (text) => results[current].steps.push(text);
-const begin = (slug, note = '') => { current = slug; results[slug] = { date: new Date().toISOString().slice(0, 10), checks: 0, steps: [], note }; };
+const begin = (slug, note = '') => { current = slug; results[slug] = { date: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }), checks: 0, steps: [], note }; };
 const env = { ...process.env, SVJ_STORAGE: STORE, SVJ_PUSH_TEST: '1' };
 const crypto = require('crypto');
 const sql = (q) => { try { return execFileSync('php', ['-r', '$f = glob(getenv("SVJ_STORAGE") . "/tenants/dum/*.sqlite")[0]; $p = new PDO("sqlite:$f"); echo $p->query(getenv("Q"))->fetchColumn();'], { env: { ...env, Q: q } }).toString().trim(); } catch (e) { throw new Error("SQL: " + q + " " + e.stderr); } };
@@ -103,7 +103,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
     // ---------- Shromáždění ----------
     begin('shromazdeni');
-    const date = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
+    const date = new Date(Date.now() + 10 * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
     await admin.goto(T + '/admin/terminy/novy');
     await admin.fill('[name=title]', 'Řádné shromáždění vlastníků'); await admin.fill('[name=event_date]', date); await admin.fill('[name=event_time]', '18:00'); await admin.fill('[name=place]', 'Kočárkárna');
     await admin.check('[name=rsvp]');
@@ -181,14 +181,14 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await shot(admin.locator('#prijem'), 'api-1-adresa.jpg', 700);
     const auth = { Authorization: 'Bearer ' + key };
     const unit = sql(`SELECT entrance || '/' || number FROM units WHERE id = ${ownerUnit}`);
-    const day = new Date().toISOString().slice(0, 10);
+    const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
     const jsonReq = JSON.stringify([{ unit, meter_no: 'TV-104233', kind: 'tv', amount: 44.27, date: day }, { unit: 'Z/99', kind: 'tv', amount: 3, date: day }], null, 2);
     const r1 = await post(api, jsonReq, 'application/json', auth);
     check(r1.status === 200 && JSON.parse(r1.body).saved === 1 && JSON.parse(r1.body).errors.length === 1, 'JSON s klíčem v hlavičce: 1 uloženo, 1 chyba ' + r1.body);
     const csvReq = `jednotka;číslo měřidla;druh;stav;datum odečtu\n${unit};TV-104233;teplá voda;45,05;${day}`;
     const r2 = await post(api, csvReq, 'text/csv', { 'X-Api-Key': key });
     check(r2.status === 200 && JSON.parse(r2.body).updated === 1, 'CSV s hlavičkou X-Api-Key přepsalo stav ' + r2.body);
-    const r4 = await post(api, JSON.stringify([{ meter_no: 'TV-104233', kind: 'tv', amount: 44.5, date: new Date(Date.now() - 86400000).toISOString().slice(0, 10) }]), 'application/json', auth);
+    const r4 = await post(api, JSON.stringify([{ meter_no: 'TV-104233', kind: 'tv', amount: 44.5, date: new Date(Date.now() - 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }) }]), 'application/json', auth);
     check(r4.status === 200 && JSON.parse(r4.body).saved === 1, 'jednotku lze vynechat, když web zná číslo měřidla');
     const rOld = await post(api + '/' + key, '[]', 'application/json');
     check(rOld.status === 200, 'starší adresa s klíčem v adrese funguje');
@@ -519,8 +519,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // Stránka spojená v menu s dalšími (ADMIN_HUBS): v menu je skupina zvýrazněná a stránka je mezi záložkami nahoře.
     const navTab = async (page, href) => { await page.goto(T + href); return (await page.locator(`.admin-tabs a[href$="${href}"]`).count()) > 0 ? (await page.locator('.admin-group:has(a[aria-current]) .admin-label').first().textContent().catch(() => '')).trim() + ' / ' + (await page.locator('.admin-menu a[aria-current]').first().innerText()).trim() : ''; };
     const flash = async (page) => (await page.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
-    const today = new Date().toISOString().slice(0, 10);
-    const plusDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    const plusDays = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });   // datum jako web (český čas), ne UTC – kolem půlnoci se liší
     const czDate = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${dd}. ${m}. ${y}`; };
     const unitId = (u) => sql(`SELECT id FROM units WHERE entrance || '/' || number = '${u}'`);
     const daily = async () => { run("DELETE FROM settings WHERE key = 'last_daily'"); await owner.goto(T + '/'); };

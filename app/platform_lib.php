@@ -374,6 +374,7 @@ SQL);
         $pdo->exec("DELETE FROM platform_settings WHERE key IN ('referral_reward', 'referral_welcome', 'referral_welcome_premium');
             INSERT INTO platform_settings (key, value) VALUES ('referral_reward', '300'), ('referral_welcome', '300'), ('referral_welcome_premium', '300');
             UPDATE promoters SET discount = 300, discount_premium = 300;
+            UPDATE platform_settings SET value = replace(value, 'Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Usiluje o nepřetržitou dostupnost, konkrétní míru dostupnosti však nezaručuje. Plánovanou údržbu provádí pokud možno v noci a delší odstávku oznamuje předem.', 'Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Cílová dostupnost služby je 99,5 % v kalendářním měsíci (nejvýše asi 3,6 hodiny výpadku); nezapočítávají se ohlášená servisní okna a výpadky mimo vliv poskytovatele (připojení k internetu, doručování e-mailů, služby třetích stran, vyšší moc). Jde o cíl, ne o smluvně zaručenou dostupnost s náhradou. Běžné úpravy se nasazují bez výpadku; větší změny se provádějí v servisním okně (úterý nebo čtvrtek 21–23 h), které poskytovatel oznámí v administraci nejméně 24 hodin předem. Přehled změn služby je na stránce Novinky.') WHERE key = 'terms';
             PRAGMA user_version = 40;");
     }
     return $pdo;
@@ -871,7 +872,7 @@ Službu není dovoleno používat k rozesílání nevyžádaných nebo obchodní
 Obsah, který je zjevně protiprávní, může poskytovatel znepřístupnit; zákazníka o tom bez odkladu informuje. Poskytovatel nemá povinnost obsah vkládaný zákazníkem sledovat.
 
 ## 5. Práva a povinnosti poskytovatele
-Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Usiluje o nepřetržitou dostupnost, konkrétní míru dostupnosti však nezaručuje. Plánovanou údržbu provádí pokud možno v noci a delší odstávku oznamuje předem.
+Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Cílová dostupnost služby je 99,5 % v kalendářním měsíci (nejvýše asi 3,6 hodiny výpadku); nezapočítávají se ohlášená servisní okna a výpadky mimo vliv poskytovatele (připojení k internetu, doručování e-mailů, služby třetích stran, vyšší moc). Jde o cíl, ne o smluvně zaručenou dostupnost s náhradou. Běžné úpravy se nasazují bez výpadku; větší změny se provádějí v servisním okně (úterý nebo čtvrtek 21–23 h), které poskytovatel oznámí v administraci nejméně 24 hodin předem. Přehled změn služby je na stránce Novinky.
 Zálohy slouží k obnově služby po havárii. Zákazníkovi v placené edici poskytovatel umožňuje stáhnout si vlastní úplnou zálohu dat a doporučuje to dělat pravidelně.
 Poskytovatel do obsahu webu zákazníka nenahlíží, ledaže o to zákazník požádá při řešení podpory nebo to vyžaduje odstranění závady či plnění právní povinnosti. Dělá to v režimu podpory: do webu vstoupí za některého z jeho uživatelů **pouze pro čtení** – nemůže v něm nic změnit, odeslat ani smazat a soukromé zprávy mezi uživateli nevidí. Každý takový vstup se s důvodem a časem zapíše do záznamů webu, kde ho správce společenství vidí.
 Na žádost uživatele může poskytovatel poslat odkaz pro nastavení nového hesla nebo vypnout dvoufázové ověření; hesla uživatelů nezná a nemůže je zobrazit.

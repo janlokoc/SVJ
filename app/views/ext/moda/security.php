@@ -21,6 +21,7 @@ $op = $s['operator']; ?>
       <div class="card"><h3>Každé SVJ odděleně</h3><p>Každé společenství má <strong>vlastní databázi</strong>, vlastní složku se soubory a vlastní přihlašování. Přihlášení platí jen pro web jednoho domu – účtem z jednoho SVJ se do jiného nedostanete.</p></div>
       <div class="card"><h3>Přihlášení a hesla</h3><p>Šifrované spojení (HTTPS), hesla uložená jen jako otisk, ochrana proti hádání hesel, dvoufázové ověření kódem z telefonu a přihlášení jednorázovým odkazem z e-mailu. Po nečinnosti se uživatel sám odhlásí.</p></div>
       <div class="card"><h3>Kdo co udělal</h3><p>Změny v administraci se zapisují do záznamů, které nejde dodatečně upravit (každý záznam navazuje otiskem na předchozí). Výbor je vidí v administraci.</p></div>
+      <div class="card"><h3>Dostupnost a údržba</h3><p>Cílová dostupnost je <strong>99,5 % v každém měsíci</strong> (hosting sám garantuje 99,9 %). Běžné úpravy nasazujeme bez výpadku a nikdy během probíhajícího online shromáždění; větší změny jen v servisním okně (úterý nebo čtvrtek 21–23 h), oznámeném v administraci nejméně 24 hodin předem. Co se změnilo, najdete v <a href="<?= url('/novinky') ?>">Novinkách</a>.</p></div>
       <div class="card"><h3>Podpora jen pro čtení</h3><p>Do webu domu vstupujeme jen při řešení podpory, a to v režimu, ve kterém nejde nic změnit ani odeslat. Každý vstup se zapíše do záznamů webu.</p></div>
     </div>
   </div>
