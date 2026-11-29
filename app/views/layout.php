@@ -250,7 +250,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     </nav>
   </div>
   <div class="wrap footer-bottom"><?= theme_switch() ?>
-    <?php if (plan_has('jazyky')): ?><span class="lang-switch" translate="no"><?php foreach (LANGS as $code => $langName): ?><a href="<?= url('/jazyk/' . $code) ?>" lang="<?= $code ?>" hreflang="<?= $code ?>"<?= current_lang() === $code ? ' aria-current="true"' : '' ?>><?= strtoupper($code) ?></a><?php endforeach ?></span><?php if (!page_translatable()): ?> <small class="lang-note">Administrace je jen česky – jazyk platí pro web obyvatel.</small><?php endif ?><?php endif ?>
+    <?php if (plan_has('jazyky') && page_translatable()): ?><span class="lang-switch" translate="no"><?php foreach (LANGS as $code => $langName): ?><a href="<?= url('/jazyk/' . $code) ?>" lang="<?= $code ?>" hreflang="<?= $code ?>"<?= current_lang() === $code ? ' aria-current="true"' : '' ?>><?= strtoupper($code) ?></a><?php endforeach ?></span><?php endif ?>
   </div>
 </footer>
 <?php require __DIR__ . '/reports/_widget.php'; ?>
