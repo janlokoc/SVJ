@@ -26,7 +26,9 @@ const AICTX_NAME_TASKS = ['invite'];
 /** Značka řádku s upozorněním; server ho z textu vyjme a ukáže zvlášť (do pole se nevloží). */
 const AICTX_NOTE_MARK = 'UPOZORNĚNÍ:';
 /** Nejvýše znaků pravidel hlasování v kontextu. */
-const AICTX_RULES_MAX = 1500;
+const AICTX_RULES_MAX = 1800;
+/** Verze výtahu pravidel ze stanov – při změně se automatický (ne ručně uložený) výtah přepočítá. */
+const AICTX_EXTRACT_V = '2';
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/ai-pravidla'] = ['Pravidla pro AI', 'Správa webu', fn() => function_exists('ai_available') && ai_available()];
 
@@ -66,24 +68,43 @@ function aictx_rules_document(): ?array
  */
 function aictx_rules_extract(string $content): string
 {
-    $keys = '/usnasen|vetsin|kvor|ctvrtin|tretin|3\/4|2\/3|souhlas vsech|per rollam|mimo zasedani|potrebny pocet hlasu/';
-    $out = [];
-    $seen = [];
+    $keys = '/usnasen|vetsin|kvor|ctvrtin|tretin|3\/4|2\/3|souhlas vsech|per rollam|mimo zasedani|potrebny pocet hlasu|korespondencn|1210|(pisemn\S*\s+(hlasov|rozhod|form))/';
+    // Text ze PDF má konce řádků uprostřed vět: nejdřív složit odstavce (nový odstavec = nadpis článku, číslovaný
+    // bod „(2)“, „2.“, „a)“, nebo předchozí řádek skončil tečkou či středníkem), teprve pak dělit na věty (12/2026).
+    $paras = [];
+    $buf = '';
     $article = '';
-    $len = 0;
+    $flush = function () use (&$buf, &$paras, &$article) {
+        if (trim($buf) !== '') {
+            $paras[] = [$article, trim($buf)];
+        }
+        $buf = '';
+    };
     foreach (preg_split('/\R/u', str_replace("\r", '', $content)) as $line) {
         $line = trim(preg_replace('/\s+/u', ' ', $line));
         if ($line === '') {
+            $flush();
             continue;
         }
         if (preg_match('/^(Čl\.|Článek|čl\.)\s*([0-9]+[a-z]?|[IVXLC]+)\b\.?/u', $line, $m)) {
+            $flush();
             $article = 'Čl. ' . $m[2];
             // Samotný nadpis článku („Čl. 13 Kvalifikovaná většina“) není pravidlo.
             if (mb_strlen($line) < 80 && !preg_match('/[.;:]\s*\S/u', mb_substr($line, mb_strlen($m[0])))) {
                 continue;
             }
+        } elseif (preg_match('/^(\(?\d{1,2}[.)]|[a-z]\))\s/u', $line) || preg_match('/[.;:!?]$/u', $buf)) {
+            $flush();
         }
-        foreach (preg_split('/(?<=[.;!?])(?<!Čl\.)(?<!čl\.)(?<!odst\.)(?<!písm\.)\s+(?=\p{Lu})/u', $line) as $sentence) {
+        // Rozdělené slovo na konci řádku („většino-“ + „u“) se spojí bez mezery.
+        $buf = preg_match('/\p{L}-$/u', $buf) && preg_match('/^\p{Ll}/u', $line) ? mb_substr($buf, 0, -1) . $line : ($buf === '' ? $line : $buf . ' ' . $line);
+    }
+    $flush();
+    $out = [];
+    $seen = [];
+    $len = 0;
+    foreach ($paras as [$art, $para]) {
+        foreach (preg_split('/(?<=[.;!?])(?<!Čl\.)(?<!čl\.)(?<!odst\.)(?<!písm\.)(?<!tzv\.)(?<!např\.)\s+(?=\p{Lu}|\(\d)/u', $para) as $sentence) {
             $n = search_norm($sentence);
             if (!preg_match($keys, $n) || mb_strlen($sentence) < 15) {
                 continue;
@@ -93,8 +114,8 @@ function aictx_rules_extract(string $content): string
                 continue;
             }
             $seen[$sig] = true;
-            $sentence = mb_strlen($sentence) > 320 ? mb_substr($sentence, 0, 317) . '…' : $sentence;
-            $item = '- ' . ($article !== '' && !str_starts_with($sentence, $article) ? $article . ': ' : '') . $sentence;
+            $sentence = mb_strlen($sentence) > 400 ? mb_substr($sentence, 0, 397) . '…' : $sentence;
+            $item = '- ' . ($art !== '' && !str_starts_with($sentence, $art) ? $art . ': ' : '') . $sentence;
             if ($len + mb_strlen($item) > AICTX_RULES_MAX) {
                 break 2;
             }
@@ -119,9 +140,10 @@ function aictx_rules(): array
         return ['text' => (string) ($saved['text'] ?? ''), 'manual' => true, 'doc' => $saved['doc'] ?? null, 'title' => (string) ($saved['title'] ?? ''),
             'stale' => $doc !== null && $hash !== ($saved['hash'] ?? ''), 'at' => (string) ($saved['at'] ?? '')];
     }
-    if (!$saved || ($saved['hash'] ?? '') !== $hash) {
+    // Výtah se přepočítá při změně stanov i při nové verzi výtahu (12/2026: celé věty místo útržků řádků z PDF).
+    if (!$saved || ($saved['hash'] ?? '') !== $hash || ($saved['xv'] ?? '') !== AICTX_EXTRACT_V) {
         $saved = ['text' => $doc ? aictx_rules_extract((string) $doc['content']) : '', 'manual' => false, 'doc' => $doc ? (int) $doc['id'] : null,
-            'title' => $doc ? $doc['title'] : '', 'hash' => $hash, 'at' => date('Y-m-d H:i')];
+            'title' => $doc ? $doc['title'] : '', 'hash' => $hash, 'xv' => AICTX_EXTRACT_V, 'at' => date('Y-m-d H:i')];
         aictx_setting_save('ai_rules', json_encode($saved, JSON_UNESCAPED_UNICODE));
     }
     return ['text' => (string) $saved['text'], 'manual' => false, 'doc' => $saved['doc'], 'title' => (string) $saved['title'], 'stale' => false, 'at' => (string) $saved['at']];
@@ -137,7 +159,7 @@ function aictx_rules_save(string $text): void
     }
     $doc = aictx_rules_document();
     aictx_setting_save('ai_rules', json_encode(['text' => mb_substr($text, 0, 3000), 'manual' => true, 'doc' => $doc ? (int) $doc['id'] : null, 'title' => $doc ? $doc['title'] : '',
-        'hash' => $doc ? md5((string) $doc['content']) : '', 'at' => date('Y-m-d H:i')], JSON_UNESCAPED_UNICODE));
+        'hash' => $doc ? md5((string) $doc['content']) : '', 'xv' => AICTX_EXTRACT_V, 'at' => date('Y-m-d H:i')], JSON_UNESCAPED_UNICODE));
 }
 
 /** Zestručnění výtahu pomocí AI (jedno použití, počítá se do limitu). Výsledek se neukládá – výbor ho zkontroluje a uloží sám. */
@@ -155,7 +177,8 @@ function aictx_rules_summarize(string $text): array
     }
     $r = ai_text_call('Z úryvků stanov níže stručně vypiš pravidla hlasování shromáždění vlastníků: kdy je usnášeníschopné, jaká většina stačí běžně a které věci potřebují kvalifikovanou většinu '
         . '(jakou), případně souhlas všech, a jak se rozhoduje mimo zasedání (per rollam). Každé pravidlo na samostatný řádek začínající „- “ a na konci řádku v závorce článek (Čl. …). '
-        . 'Jen to, co v úryvcích je; nic nedoplňuj ze zákona ani z obecných znalostí.', 'polish', mb_substr($text, 0, 4000));
+        . 'U kvalifikované většiny a souhlasu všech vyjmenuj konkrétní věci, jak je stanovy uvádějí. Drž se znění stanov a nic nedoplňuj ze zákona ani z obecných znalostí. '
+        . 'Nepiš zástupné poznámky typu [doplnit]; co z úryvků jasně nevyplývá, vynech. Pravidla výboru uveď zvlášť až za pravidly shromáždění.', 'polish', mb_substr($text, 0, 4000));
     if (isset($r['message'])) {
         ai_count_use();
         ai_track_tokens($r['message']);
