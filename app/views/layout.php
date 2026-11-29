@@ -148,7 +148,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     $adminGroups = ['Obsah webu' => ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/terminy', '/admin/vyveska'],
         'Komunikace' => ['/admin/zpravy', '/admin/hlasovani', '/admin/ankety', '/admin/zavady'],
         'Dům a lidé' => ['/admin/jednotky', '/admin/uzivatele', '/admin/platby', '/admin/insolvence', '/admin/klice'],
-        'Provoz domu' => ['/admin/prehled-spravy', '/admin/ukoly', '/admin/odecty', '/admin/revize', '/admin/dodavatele', '/admin/rezervace'],
+        'Provoz domu' => ['/admin/autopilot', '/admin/prehled-spravy', '/admin/ukoly', '/admin/odecty', '/admin/revize', '/admin/dodavatele', '/admin/rezervace'],
         'Správa webu' => ['/admin/pruvodce', '/admin/napoveda', '/admin/nastaveni', '/admin/zaznamy', '/admin/zaloha', '/admin/predplatne', '/admin/spravce-domu', '/admin/hlaseni']];
     foreach ((array) ($GLOBALS['EXT_ADMIN_NAV'] ?? []) as $extHref => [, $extGroup]) {
         if (isset($adminGroups[$extGroup]) && !in_array($extHref, $adminGroups[$extGroup], true)) {

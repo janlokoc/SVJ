@@ -58,6 +58,8 @@ const PLAN_FEATURES = [
     // Blok A – komunikace (app/ext/komunikace_lib.php, planovani_lib.php, textyemailu_lib.php)
     'skupiny' => ['standard', 'Skupiny příjemců', 'Zpráva jen jednomu vchodu, patru, výboru nebo vlastní skupině jednotek (např. garážím) – s počtem příjemců před odesláním.', '~^/admin/skupiny-prijemcu(/|$)~'],
     'planovani' => ['standard', 'Naplánované odeslání', 'Zpráva e-mailem nebo aktualita odejde v den a čas, který zvolíte; do té doby jde upravit nebo zrušit.', '~^/admin/naplanovano(/|$)~'],
+    // Blok I – autopilot výboru (app/ext/autopilot_lib.php): přehled „Co je potřeba“ je ve všech edicích, akce pod /admin/autopilot/… ve Standardu.
+    'autopilot' => ['standard', 'Autopilot výboru', 'Akce na klepnutí u přehledu „Co je potřeba“ (upomínka, e-mail dodavateli, svolání shromáždění), týdenní e-mail výboru, roční kalendář povinností a měsíční shrnutí pro vlastníky.', '~^/admin/autopilot/.~'],
     'sablony-emailu' => ['standard', 'Texty automatických e-mailů', 'Vlastní oslovení a závěr u pozvánky na web, upomínky, informace o spotřebě a pozvánky na shromáždění.', '~^/admin/texty-emailu(/|$)~'],
 ];
 
