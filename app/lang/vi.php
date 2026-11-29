@@ -1279,4 +1279,12 @@ return [
     'Na webu' => 'Trên trang web',
     'Informace' => 'Thông tin',
     'Plocha předzahrádky (m²)' => 'Diện tích vườn trước (m²)',
+    'Pozvaný dostane e-mail s odkazem, nastaví si heslo a jeho účet se přiřadí k Vaší jednotce.' => 'Người được mời sẽ nhận e-mail có đường dẫn, tự đặt mật khẩu và tài khoản sẽ được gắn với căn hộ của bạn.',
+    'Koho zvete' => 'Bạn mời ai',
+    'Manžela, manželku, spoluvlastníka nebo jiného člena domácnosti' => 'Vợ/chồng, đồng sở hữu hoặc thành viên khác trong gia đình',
+    'Bude mít stejný přístup jako Vy.' => 'Họ sẽ có quyền truy cập như bạn.',
+    'Nájemníka' => 'Người thuê nhà',
+    'Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.' => 'Họ sẽ thấy thông tin dành cho cư dân và có thể báo hỏng hóc; không biểu quyết, không đăng ký họp chủ sở hữu và không thấy các khoản phải nộp.',
+    'Pozvat člena domácnosti nebo nájemníka' => 'Mời thành viên gia đình hoặc người thuê nhà',
+    'Pozvat dalšího člena domácnosti' => 'Mời thêm thành viên gia đình',
 ];

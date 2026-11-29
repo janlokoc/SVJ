@@ -105,16 +105,18 @@ $route('POST', '/muj-ucet/pozvat', function () use ($accountData) {
         render('account', $accountData($u, $errors));
         return;
     }
+    // Vlastník může pozvat i nájemníka (12/2026); nájemník zve vždy jen nájemníka; jinak podle nastavení webu.
+    $newKind = $u['kind'] === 'tenant' || post('kind') === 'tenant' ? 'tenant' : (setting('invite_kind', 'owner') === 'tenant' ? 'tenant' : 'owner');
     $token = bin2hex(random_bytes(32));
     q("INSERT INTO users (name, email, role, kind, password_hash, invited_by, invite_hash, invite_expires) VALUES (?,?,'resident',?,?,?,?,?)",
-        [$name, $email, $u['kind'] === 'tenant' ? 'tenant' : (setting('invite_kind', 'owner') === 'tenant' ? 'tenant' : 'owner'), NO_PASSWORD, $u['id'], hash('sha256', $token), date('Y-m-d H:i:s', time() + $days * 86400)]);
+        [$name, $email, $newKind, NO_PASSWORD, $u['id'], hash('sha256', $token), date('Y-m-d H:i:s', time() + $days * 86400)]);
     $newId = (int) db()->lastInsertId();
     foreach ($chosen as $unitId) {
         q('INSERT INTO user_units (user_id, unit_id) VALUES (?,?)', [$newId, $unitId]);
     }
     audit('invite_sent', $email);
     $link = absolute_url('/pozvanka/' . $token);
-    $text = "Dobrý den,\n\n" . $u['name'] . " Vás zve na web " . site('name') . " jako dalšího člena domácnosti.\n\nÚčet si aktivujete nastavením hesla na této adrese (platí $days dní):\n$link\n\nPokud pozvánku nečekáte, zprávu prosím ignorujte.\n";
+    $text = "Dobrý den,\n\n" . $u['name'] . " Vás zve na web " . site('name') . ($newKind === 'tenant' && $u['kind'] === 'owner' ? ' jako nájemníka bytu.' : ' jako dalšího člena domácnosti.') . "\n\nÚčet si aktivujete nastavením hesla na této adrese (platí $days dní):\n$link\n\nPokud pozvánku nečekáte, zprávu prosím ignorujte.\n";
     if (send_mail($email, 'Pozvánka na web ' . site('name'), $text)) {
         flash('Pozvánka byla odeslána na ' . $email . '. Platí ' . $days . ' dní.');
     } else {

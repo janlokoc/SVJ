@@ -1279,4 +1279,12 @@ return [
     'Na webu' => 'Na webe',
     'Informace' => 'Informácie',
     'Plocha předzahrádky (m²)' => 'Plocha predzáhradky (m²)',
+    'Pozvaný dostane e-mail s odkazem, nastaví si heslo a jeho účet se přiřadí k Vaší jednotce.' => 'Pozvaný dostane e-mail s odkazom, nastaví si heslo a jeho účet sa priradí k Vašej jednotke.',
+    'Koho zvete' => 'Koho pozývate',
+    'Manžela, manželku, spoluvlastníka nebo jiného člena domácnosti' => 'Manžela, manželku, spoluvlastníka alebo iného člena domácnosti',
+    'Bude mít stejný přístup jako Vy.' => 'Bude mať rovnaký prístup ako Vy.',
+    'Nájemníka' => 'Nájomníka',
+    'Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.' => 'Uvidí informácie pre obyvateľov a môže hlásiť poruchy; nehlasuje, neprihlasuje sa na zhromaždenie vlastníkov a nevidí predpisy platieb.',
+    'Pozvat člena domácnosti nebo nájemníka' => 'Pozvať člena domácnosti alebo nájomníka',
+    'Pozvat dalšího člena domácnosti' => 'Pozvať ďalšieho člena domácnosti',
 ];

@@ -18,13 +18,22 @@ $route('POST', '/admin/dokumenty/analyzovat', function () use ($aidocGuard) {
     $aidocGuard();
     $r = aidoc_batch();
     $left = aidoc_pending_count();
-    $msg = 'Zpracováno dokumentů: ' . $r['done'] . ($r['notext'] ? ', bez textu (sken): ' . $r['notext'] : '') . ($r['errors'] ? ', s chybou: ' . $r['errors'] : '') . '.';
+    $msg = 'Zpracováno dokumentů: ' . $r['done'] . ($r['notext'] ? ', bez textu (sken): ' . $r['notext'] : '') . ($r['errors'] ? ', s chybou: ' . $r['errors'] . ' (např. ' . $r['last_error'] . ' – dokumenty s chybou jsou níže, znovu je zkusíte jednotlivě)' : '') . '.';
     $msg .= $left ? ' Zbývá ' . $left . ' – pokračujte dalším klepnutím.' : ' Všechny dokumenty jsou zpracované.';
     if ($r['stopped']) {
         $msg = $r['stopped'] . ' ' . $msg;
     }
     audit('AI: analýza dokumentů', $msg);
     flash($msg, $r['stopped'] ? 'error' : 'ok');
+    redirect('/admin/dokumenty#ai-navrhy');
+});
+
+// Dokument, u kterého analýza skončila chybou: zkusit znovu (jednotlivě – automaticky se chybné neopakují).
+$route('POST', '/admin/dokumenty/analyzovat-znovu', function () use ($aidocGuard) {
+    $aidocGuard();
+    $doc = one('SELECT * FROM documents WHERE id = ?', [(int) post('document_id')]) ?? not_found();
+    $r = aidoc_analyze($doc, true);
+    flash(isset($r['status']) ? ($r['status'] === 'notext' ? '„' . $doc['title'] . '“ neobsahuje text (sken).' : 'Návrh k „' . $doc['title'] . '“ je připravený.') : 'Ani napodruhé to nevyšlo: ' . ($r['error'] ?? 'chyba') . ' Údaje můžete doplnit ručně v úpravě dokumentu.', isset($r['status']) ? 'ok' : 'error');
     redirect('/admin/dokumenty#ai-navrhy');
 });
 

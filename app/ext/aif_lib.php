@@ -61,11 +61,21 @@ function aif_json(string $text): ?array
     $text = trim((string) preg_replace('/^```(?:json)?\s*|\s*```$/u', '', trim($text)));
     $start = strpos($text, '{');
     $end = strrpos($text, '}');
-    if ($start === false || $end === false || $end < $start) {
+    if ($start === false) {
         return null;
     }
-    $data = json_decode(substr($text, $start, $end - $start + 1), true);
-    return is_array($data) ? $data : null;
+    $data = $start !== false && $end !== false && $end > $start ? json_decode(substr($text, $start, $end - $start + 1), true) : null;
+    if (is_array($data)) {
+        return $data;
+    }
+    // Useknutá odpověď (dlouhý dokument): zachránit aspoň jednoduché údaje, které stihly přijít celé.
+    $out = [];
+    foreach (['title', 'category', 'doc_date', 'summary', 'kind', 'core'] as $k) {
+        if (preg_match('/"' . $k . '"\s*:\s*"((?:[^"\\\\]|\\\\.)*)"/u', $text, $m)) {
+            $out[$k] = json_decode('"' . $m[1] . '"') ?? $m[1];
+        }
+    }
+    return isset($out['title']) || isset($out['category']) ? $out + ['partial' => true] : null;
 }
 
 /** Založí tabulku (MySQL i SQLite) – sdílená pomůcka pro *_ready() modulů bloku F. */

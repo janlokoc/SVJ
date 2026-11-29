@@ -2494,3 +2494,6 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .th-arrow::after { content: '↕'; opacity: .35; font-size: .9em; }
 th[aria-sort=ascending] .th-arrow::after { content: '↑'; opacity: 1; }
 th[aria-sort=descending] .th-arrow::after { content: '↓'; opacity: 1; }
+.table-pager { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .7rem 0 0; }
+.table-pager:empty { display: none; }
+.table-pager .link { margin-left: .6rem; }

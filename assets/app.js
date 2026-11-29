@@ -1085,8 +1085,9 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
 // Tabulky se záhlavím: hledání, filtr podle sloupců s několika hodnotami a řazení kliknutím na záhlaví (12/2026).
 // Platí pro table.table s aspoň 6 řádky; tabulka s atributem data-no-tools nástroje nedostane.
 (() => {
-  const L = { cs: ['Hledat v tabulce', 'Vše', 'Nalezeno %n z %m', 'Seřadit'], sk: ['Hľadať v tabuľke', 'Všetko', 'Nájdené %n z %m', 'Zoradiť'],
-    en: ['Search the table', 'All', 'Showing %n of %m', 'Sort'], uk: ['Пошук у таблиці', 'Усе', 'Знайдено %n з %m', 'Сортувати'], vi: ['Tìm trong bảng', 'Tất cả', 'Tìm thấy %n / %m', 'Sắp xếp'] };
+  const L = { cs: ['Hledat v tabulce', 'Vše', 'Nalezeno %n z %m', 'Seřadit', 'Zobrazit vše', 'Stránka'], sk: ['Hľadať v tabuľke', 'Všetko', 'Nájdené %n z %m', 'Zoradiť', 'Zobraziť všetko', 'Strana'],
+    en: ['Search the table', 'All', 'Showing %n of %m', 'Sort', 'Show all', 'Page'], uk: ['Пошук у таблиці', 'Усе', 'Знайдено %n з %m', 'Сортувати', 'Показати все', 'Сторінка'], vi: ['Tìm trong bảng', 'Tất cả', 'Tìm thấy %n / %m', 'Sắp xếp', 'Hiện tất cả', 'Trang'] };
+  const PAGE = 25;
   const t = L[(document.documentElement.lang || 'cs').slice(0, 2)] || L.cs;
   const norm = (s) => s.toLocaleLowerCase('cs').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
   const cellText = (td) => (td ? (td.dataset.sort || td.innerText) : '').replace(/\s+/g, ' ').trim();
@@ -1126,19 +1127,35 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
     count.className = 'table-tools-count muted';
     bar.appendChild(count);
     table.before(bar);
-    const apply = () => {
+    // Stránkování: po PAGE řádcích; počítá se z řádků, které prošly hledáním a filtrem.
+    const pager = document.createElement('nav');
+    pager.className = 'table-pager';
+    pager.setAttribute('aria-label', t[5]);
+    table.after(pager);
+    let page = 0;
+    let showAll = false;
+    const apply = (resetPage = true) => {
+      if (resetPage === true) page = 0;
       const q = norm(search.value);
-      let n = 0;
-      rows.forEach((r) => {
-        const ok = (!q || norm(r.innerText).includes(q)) && filters.every(([i, sel]) => !sel.value || cellText(r.cells[i]) === sel.value);
-        r.hidden = !ok;
-        n += ok ? 1 : 0;
-      });
-      count.textContent = q || filters.some(([, s]) => s.value) ? t[2].replace('%n', n).replace('%m', rows.length) : '';
+      const match = rows.filter((r) => (!q || norm(r.innerText).includes(q)) && filters.every(([i, sel]) => !sel.value || cellText(r.cells[i]) === sel.value));
+      const pages = showAll ? 1 : Math.max(1, Math.ceil(match.length / PAGE));
+      page = Math.min(page, pages - 1);
+      const set = new Set(showAll ? match : match.slice(page * PAGE, page * PAGE + PAGE));
+      rows.forEach((r) => { r.hidden = !set.has(r); });
+      count.textContent = q || filters.some(([, s]) => s.value) ? t[2].replace('%n', match.length).replace('%m', rows.length) : '';
+      pager.innerHTML = '';
+      if (pages > 1) {
+        const btn = (label, p, current) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-small' + (current ? '' : ' btn-ghost'); b.textContent = label;
+          if (current) b.setAttribute('aria-current', 'page'); b.addEventListener('click', () => { page = p; apply(false); table.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); pager.appendChild(b); };
+        if (page > 0) btn('‹', page - 1, false);
+        for (let p = 0; p < pages; p++) { if (pages <= 9 || p === 0 || p === pages - 1 || Math.abs(p - page) <= 2) btn(String(p + 1), p, p === page); else if (Math.abs(p - page) === 3) { const s = document.createElement('span'); s.textContent = '…'; pager.appendChild(s); } }
+        if (page < pages - 1) btn('›', page + 1, false);
+        const all = document.createElement('button'); all.type = 'button'; all.className = 'link'; all.textContent = t[4]; all.addEventListener('click', () => { showAll = true; apply(false); }); pager.appendChild(all);
+      }
       document.dispatchEvent(new CustomEvent('table-filtered', { detail: table }));
     };
-    search.addEventListener('input', apply);
-    filters.forEach(([, sel]) => sel.addEventListener('change', apply));
+    search.addEventListener('input', () => apply());
+    filters.forEach(([, sel]) => sel.addEventListener('change', () => apply()));
     cols.forEach((c) => {
       if (!c.label || c.values.length < 2) return;
       const btn = document.createElement('button');
@@ -1154,7 +1171,9 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
           if (ka !== kb) return (ka - kb) * dir;
           return (ka === 0 ? va - vb : String(va).localeCompare(String(vb), 'cs')) * dir;
         }).forEach((r) => body.appendChild(r));
+        apply();
       });
     });
+    apply();
   });
 })();

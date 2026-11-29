@@ -5,7 +5,7 @@ if (!function_exists('aidoc_on') || !aidoc_on()) {
 }
 $aidocPending = aidoc_pending_count();
 $aidocOpen = aidoc_open_suggestions();
-if (!$aidocPending && !$aidocOpen) {
+if (!$aidocPending && !$aidocOpen && !aidoc_error_rows(1)) {
     return;
 }
 $aidocLeft = aidoc_quota_left();
@@ -17,6 +17,12 @@ $aidocLeft = aidoc_quota_left();
       <button class="btn btn-small" type="submit">Analyzovat dosud nezpracované dokumenty (<?= $aidocPending ?>)</button>
       <span class="hint"><?php if (aif_demo()): ?>Na ukázkovém webu se AI nevolá a z limitu se nic nečerpá – návrhy vzniknou jen z textu dokumentů. <?php endif ?>Každý dokument s textem spotřebuje 1 použití AI, tedy nejvýše <?= $aidocPending ?> z měsíčního limitu<?= $aidocLeft !== null ? ' (zbývá ' . $aidocLeft . ')' : '' ?>; skeny bez textu nic nestojí. Jedno klepnutí zpracuje <?= AIDOC_BATCH ?> dokumentů, při vyčerpání limitu se zastaví a příště pokračuje. Nic se nepřepíše samo – dostanete návrhy ke schválení.</span>
     </form>
+  <?php endif ?>
+  <?php $aidocErr = aidoc_error_rows(); if ($aidocErr): ?>
+    <details class="aidoc-errors"><summary>Dokumenty, které se nepodařilo zpracovat (<?= count($aidocErr) ?>)</summary>
+      <ul class="aidoc-list"><?php foreach ($aidocErr as $er): ?><li><a href="<?= url('/admin/dokumenty/' . (int) $er['id']) ?>"><strong><?= e($er['title']) ?></strong></a> – <?= e($er['error'] !== '' ? $er['error'] : 'chyba') ?>
+        <?php if (!is_audit()): ?><form method="post" action="<?= url('/admin/dokumenty/analyzovat-znovu') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="document_id" value="<?= (int) $er['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Zkusit znovu</button></form><?php endif ?></li><?php endforeach ?></ul>
+    </details>
   <?php endif ?>
   <?php if ($aidocOpen): ?>
     <?php if (count($aidocOpen) > 1 && !is_audit()): ?>

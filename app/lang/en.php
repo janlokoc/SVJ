@@ -1279,4 +1279,12 @@ return [
     'Na webu' => 'On the website',
     'Informace' => 'Information',
     'Plocha předzahrádky (m²)' => 'Front garden area (m²)',
+    'Pozvaný dostane e-mail s odkazem, nastaví si heslo a jeho účet se přiřadí k Vaší jednotce.' => 'The invited person gets an e-mail with a link, sets a password and the account is assigned to your unit.',
+    'Koho zvete' => 'Who are you inviting',
+    'Manžela, manželku, spoluvlastníka nebo jiného člena domácnosti' => 'Your spouse, co-owner or another household member',
+    'Bude mít stejný přístup jako Vy.' => 'They will have the same access as you.',
+    'Nájemníka' => 'A tenant',
+    'Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.' => 'They will see information for residents and can report defects; they do not vote, do not register for owners’ meetings and do not see payment schedules.',
+    'Pozvat člena domácnosti nebo nájemníka' => 'Invite a household member or a tenant',
+    'Pozvat dalšího člena domácnosti' => 'Invite another household member',
 ];

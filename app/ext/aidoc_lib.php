@@ -387,7 +387,7 @@ function aidoc_analyze(array $doc, bool $force = false): array
         . ' "faktura": {"supplier": "dodavatel (název firmy)", "number": "číslo faktury", "issued_on": "", "due_on": "", "amount": 0}}' . "\n"
         . 'Vyplň jen objekt odpovídající druhu dokumentu (ostatní vynech). ' . ($known ? 'Tyto údaje už známe, neopakuj je: ' . json_encode($known, JSON_UNESCAPED_UNICODE) . '. ' : '')
         . "Společenství: " . site('full') . "\n\n<dokument>\n" . aidoc_excerpt($text) . "\n</dokument>";
-    $r = aif_call(AIDOC_SYSTEM, $prompt, 1200);
+    $r = aif_call(AIDOC_SYSTEM, $prompt, 2500);
     $data = isset($r['text']) ? aif_json($r['text']) : null;
     if ($data === null) {
         $err = $r['error'] ?? 'Odpověď služby AI se nepodařilo přečíst.';
@@ -405,7 +405,14 @@ function aidoc_analyze(array $doc, bool $force = false): array
 // ---------- Hromadná analýza dříve nahraných dokumentů ----------
 
 const AIDOC_PENDING_SQL = "FROM documents d LEFT JOIN docai_results r ON r.document_id = d.id WHERE d.filename IS NOT NULL AND d.filename <> '' AND d.unit_id IS NULL"
-    . " AND (r.document_id IS NULL OR r.file_key <> d.filename OR r.status = 'error')";
+    . " AND (r.document_id IS NULL OR r.file_key <> d.filename)";   // dokument s chybou se automaticky nezkouší znovu (plýtvalo by to limitem) – jen tlačítkem u něj
+
+/** Dokumenty, u kterých analýza skončila chybou (u aktuálního souboru): [id, title, error]. */
+function aidoc_error_rows(int $limit = 20): array
+{
+    aidoc_ready();
+    return all("SELECT d.id, d.title, r.error FROM docai_results r JOIN documents d ON d.id = r.document_id WHERE r.status = 'error' AND r.file_key = d.filename ORDER BY r.analyzed_at DESC LIMIT " . (int) $limit);
+}
 
 /** Počet dosud nezpracovaných dokumentů (nové, s novou verzí souboru, nebo s chybou). */
 function aidoc_pending_count(): int
@@ -444,7 +451,12 @@ function aidoc_batch(int $limit = AIDOC_BATCH): array
             $res['stopped'] = $r['error'];
             break;
         }
-        !isset($r['status']) ? $res['errors']++ : ($r['status'] === 'notext' ? $res['notext']++ : $res['done']++);
+        if (!isset($r['status'])) {
+            $res['errors']++;
+            $res['last_error'] = $doc['title'] . ': ' . ($r['error'] ?? 'chyba');
+        } else {
+            $r['status'] === 'notext' ? $res['notext']++ : $res['done']++;
+        }
     }
     return $res;
 }

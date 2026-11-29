@@ -1279,4 +1279,12 @@ return [
     'Na webu' => 'На сайті',
     'Informace' => 'Інформація',
     'Plocha předzahrádky (m²)' => 'Площа палісадника (м²)',
+    'Pozvaný dostane e-mail s odkazem, nastaví si heslo a jeho účet se přiřadí k Vaší jednotce.' => 'Запрошена особа отримає e-mail з посиланням, встановить пароль і її обліковий запис буде прив’язано до вашої квартири.',
+    'Koho zvete' => 'Кого запрошуєте',
+    'Manžela, manželku, spoluvlastníka nebo jiného člena domácnosti' => 'Чоловіка, дружину, співвласника або іншого члена домогосподарства',
+    'Bude mít stejný přístup jako Vy.' => 'Матиме такий самий доступ, як ви.',
+    'Nájemníka' => 'Орендаря',
+    'Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.' => 'Бачитиме інформацію для мешканців і може повідомляти про несправності; не голосує, не реєструється на збори власників і не бачить нарахування платежів.',
+    'Pozvat člena domácnosti nebo nájemníka' => 'Запросити члена домогосподарства або орендаря',
+    'Pozvat dalšího člena domácnosti' => 'Запросити ще одного члена домогосподарства',
 ];

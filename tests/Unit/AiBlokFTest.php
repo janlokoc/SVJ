@@ -324,7 +324,7 @@ final class AiBlokFTest extends TestCase
         $this->assertSame('2026-11-17', $s['faktura']['due_on']);
         $prompt = BlokFFakeClient::$calls[0]['messages'][0]['content'];
         $this->assertStringContainsString('Tyto údaje už známe', $prompt);
-        $this->assertLessThanOrEqual(1200, BlokFFakeClient::$calls[0]['maxTokens']);
+        $this->assertLessThanOrEqual(2500, BlokFFakeClient::$calls[0]['maxTokens']);
         $this->assertSame($used + 1, ai_used());
 
         // Stejný soubor se znovu nečte; nová verze (jiný soubor) ano.

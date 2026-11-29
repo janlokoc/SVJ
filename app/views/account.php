@@ -104,9 +104,15 @@
     <?php endif ?>
     <?php if ($canInvite): ?>
     <form method="post" action="<?= url('/muj-ucet/pozvat') ?>" class="card form">
-      <h3>Pozvat manžela, manželku nebo dalšího člena domácnosti</h3>
-      <p class="hint">Pozvaný dostane e-mail s odkazem, nastaví si heslo a jeho účet se přiřadí k Vaší jednotce. Bude mít stejný přístup jako Vy.</p>
+      <h3><?= $u['kind'] === 'owner' ? 'Pozvat člena domácnosti nebo nájemníka' : 'Pozvat dalšího člena domácnosti' ?></h3>
+      <p class="hint">Pozvaný dostane e-mail s odkazem, nastaví si heslo a jeho účet se přiřadí k Vaší jednotce.</p>
       <?= csrf_field() ?>
+      <?php if ($u['kind'] === 'owner'): ?>
+      <fieldset><legend>Koho zvete</legend>
+        <label class="check"><input type="radio" name="kind" value="household" checked> <span>Manžela, manželku, spoluvlastníka nebo jiného člena domácnosti <small>Bude mít stejný přístup jako Vy.</small></span></label>
+        <label class="check"><input type="radio" name="kind" value="tenant"> <span>Nájemníka <small>Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.</small></span></label>
+      </fieldset>
+      <?php endif ?>
       <div class="form-row">
         <label>Jméno a příjmení <input type="text" name="name" id="invite-name" required></label>
         <label>E-mail <input type="email" name="email" id="invite-email" required></label>
