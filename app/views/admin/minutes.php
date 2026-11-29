@@ -44,6 +44,7 @@
   </form>
   <?php endif ?>
   <div contenteditable="true" class="fill fill-block" id="minutes-body">Sem doplňte průběh jednání, přednesené zprávy a diskuzi.</div>
+  <?php if (function_exists('zu_buttons')) { echo zu_buttons('shromazdeni', (int) $ev['id']); } /* AI blok H: úkoly ze zápisu */ ?>
   <?php $n = $ev['program'] !== '' ? 4 : 3; ?>
   <?php if ($motions): ?>
     <h2><?= $n++ ?>. Hlasování na shromáždění</h2>
