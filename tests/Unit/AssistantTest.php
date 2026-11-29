@@ -206,7 +206,7 @@ final class AssistantTest extends TestCase
         $this->assertSame('Noční klid platí od 22 hodin [1].', $r['text']);
         $this->assertNotEmpty($r['sources']);
         $call = end(FakeAssistantClient::$calls);
-        $this->assertSame(ASSISTANT_SYSTEM, $call['system']);
+        $this->assertSame(ai_system_blocks(ASSISTANT_SYSTEM), $call['system']);
         $this->assertSame(16000, $call['maxTokens']);
         $msgs = $call['messages'];
         $this->assertCount(7, $msgs, 'last 3 exchanges + question');

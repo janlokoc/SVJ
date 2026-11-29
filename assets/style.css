@@ -2367,3 +2367,8 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .admin-tabs a[aria-current] .plan-tag { color: inherit; }
 .rcpt-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .2rem 0 .8rem; }
 .lang-note { color: var(--muted); font-size: .8rem; }
+
+/* AI blok G */
+.ai-status.is-warn { color: var(--warn); }
+.aictx-preview { white-space: pre-wrap; font-size: .85rem; background: var(--soft); border: 1px solid var(--line); padding: .75rem; border-radius: .4rem; max-height: 24rem; overflow: auto; }
+.aictx-rules textarea { min-height: 14rem; font-family: inherit; }
