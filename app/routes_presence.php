@@ -204,9 +204,9 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
         redirect('/admin/terminy/' . $id . '/prezence-na-miste');
     }
     if ($do === 'reset') {
-        q('DELETE FROM event_presence WHERE event_id = ?', [$id]);
+        q("DELETE FROM event_presence WHERE event_id = ? AND mode <> 'online'", [$id]);
         audit('presence', 'Prezence vynulována');
-        flash('Prezence byla vynulována. Plné moci zůstaly nahrané.');
+        flash('Prezence na místě byla vynulována (online připojení zůstali). Plné moci zůstaly nahrané.');
         redirect('/admin/terminy/' . $id . '/prezence-na-miste');
     }
     // ---- Návrhy a hlasování na shromáždění ----
@@ -257,7 +257,16 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
         } elseif ($do === 'vote' && $m['status'] !== 'closed') {
             $choice = post('choice');
             $unit = (int) post('unit_id');
-            // Online přítomnému se hlas „pro“ ukládá výslovně (bez záznamu by se počítal jako „zdržel se“).
+            // Online přítomný hlasuje sám na webu (ověřený přihlášením); výbor jeho hlas nezapisuje ani nepřepisuje.
+            if (val("SELECT 1 FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode = 'online'", [$id, $unit])) {
+                if (post('ajax') === '1') {
+                    header('Content-Type: application/json; charset=utf-8');
+                    echo json_encode(['ok' => false, 'error' => 'Jednotka je přítomná online – hlasuje sama na webu.'], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+                flash('Jednotka je přítomná online – hlasuje sama na webu.', 'error');
+                redirect('/admin/terminy/' . $id . '/prezence-na-miste#m' . $m['id']);
+            }
             if ($choice === 'no' || $choice === 'abstain' || ($choice === 'yes' && val("SELECT 1 FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode = 'online'", [$id, $unit]))) {
                 q('INSERT INTO meeting_votes (motion_id, unit_id, choice) VALUES (?,?,?) ON CONFLICT(motion_id, unit_id) DO UPDATE SET choice = excluded.choice', [$m['id'], $unit, $choice]);
             } else {
@@ -284,7 +293,8 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
             ON CONFLICT(event_id, unit_id) DO UPDATE SET mode = excluded.mode, proxy_name = excluded.proxy_name, proxy_ok = excluded.proxy_ok, checked_by = excluded.checked_by, checked_at = excluded.checked_at",
             [$id, $unitId, $mode, $proxy, $mode === 'proxy' && post('proxy_ok') === '1' ? 1 : 0, $admin['id'], date('Y-m-d H:i:s')]);
     } else {
-        q('DELETE FROM event_presence WHERE event_id = ? AND unit_id = ?', [$id, $unitId]);
+        // Online připojeného vlastníka neodhlásí výbor uložením prezence – odchází sám tlačítkem „Odcházím“.
+        q("DELETE FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode <> 'online'", [$id, $unitId]);
     }
     if (post('ajax') === '1') {
         header('Content-Type: application/json; charset=utf-8');

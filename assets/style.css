@@ -2628,3 +2628,13 @@ html[data-ui="glass"] body {
 .price-welcome-now { font-size: 1rem; }
 .price-welcome-now s { color: var(--muted); }
 .price-welcome-now strong { color: var(--ok); font-size: 1.15rem; }
+
+/* Shromáždění online: odpočet a volba souhlasu (app/views/ext/hybrid/owner.php) */
+.hybrid-countdown { margin: .25rem 0 .5rem; font-size: 1.1rem; }
+.hybrid-countdown strong { font-variant-numeric: tabular-nums; }
+.hybrid-countdown.is-ending strong, .tag.is-ending { color: var(--bad, #b3261e); }
+.hybrid-choices { flex-wrap: wrap; gap: .5rem; }
+.hybrid-motion.is-voted { border-color: var(--ok); }
+.vote-list li.is-online { background: color-mix(in srgb, var(--primary) 6%, transparent); border-radius: 8px; }
+.vote-online { font-size: .92rem; }
+.presence-online { margin: 0; font-size: .9rem; color: var(--muted); }

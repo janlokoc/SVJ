@@ -1287,4 +1287,11 @@ return [
     'Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.' => 'Uvidí informácie pre obyvateľov a môže hlásiť poruchy; nehlasuje, neprihlasuje sa na zhromaždenie vlastníkov a nevidí predpisy platieb.',
     'Pozvat člena domácnosti nebo nájemníka' => 'Pozvať člena domácnosti alebo nájomníka',
     'Pozvat dalšího člena domácnosti' => 'Pozvať ďalšieho člena domácnosti',
+    'Na hlasování zbývá' => 'Na hlasovanie zostáva',
+    'Potvrdit souhlas' => 'Potvrdiť súhlas',
+    'Souhlasím' => 'Súhlasím',
+    'Nesouhlasím' => 'Nesúhlasím',
+    'Zdržuji se' => 'Zdržiavam sa',
+    'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' => 'Predvolený je <strong>súhlas</strong> – platí, až keď ho potvrdíte. Ak do konca hlasovania nič nepotvrdíte, počítate sa ako „zdržal sa“.',
+    'Do konce hlasování ho můžete změnit.' => 'Do konca hlasovania ho môžete zmeniť.',
 ];

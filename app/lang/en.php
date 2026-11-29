@@ -1287,4 +1287,11 @@ return [
     'Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.' => 'They will see information for residents and can report defects; they do not vote, do not register for owners’ meetings and do not see payment schedules.',
     'Pozvat člena domácnosti nebo nájemníka' => 'Invite a household member or a tenant',
     'Pozvat dalšího člena domácnosti' => 'Invite another household member',
+    'Na hlasování zbývá' => 'Time left to vote',
+    'Potvrdit souhlas' => 'Confirm I agree',
+    'Souhlasím' => 'I agree',
+    'Nesouhlasím' => 'I disagree',
+    'Zdržuji se' => 'I abstain',
+    'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' => '<strong>Agree</strong> is preselected – it counts only once you confirm it. If you confirm nothing before voting ends, you are counted as “abstained”.',
+    'Do konce hlasování ho můžete změnit.' => 'You can change it until voting ends.',
 ];

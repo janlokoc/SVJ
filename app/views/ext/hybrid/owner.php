@@ -18,17 +18,19 @@ $base = '/terminy/' . $ev['id'] . '/online'; ?>
     <?php if (!$motions): ?>
       <p class="muted" aria-live="polite">Právě se o ničem nehlasuje. Jakmile předsedající pustí návrh k hlasování, objeví se tady sám (stránka se obnovuje).</p>
     <?php endif ?>
-    <?php foreach ($motions as $m): $mine = $myVotes[(int) $m['id']] ?? null; ?>
-      <article class="card hybrid-motion" id="m<?= $m['id'] ?>">
+    <?php foreach ($motions as $m): $mine = $myVotes[(int) $m['id']] ?? null; $left = $m['closes_at'] !== '' ? max(0, strtotime($m['closes_at']) - time()) : null; ?>
+      <article class="card hybrid-motion<?= $mine ? ' is-voted' : '' ?>" id="m<?= $m['id'] ?>">
         <h3><?= e($m['title']) ?></h3>
         <p class="muted">Potřeba: <?= e((MAJORITY[$m['majority']] ?? MAJORITY['half'])[0]) ?></p>
-        <form method="post" action="<?= url($base) ?>" class="actions">
+        <?php if ($left !== null): ?><p class="hybrid-countdown" aria-live="polite">Na hlasování zbývá <strong data-countdown="<?= $left ?>"><?= $left ?> s</strong></p><?php endif ?>
+        <form method="post" action="<?= url($base) ?>" class="actions hybrid-choices">
           <?= csrf_field() ?><input type="hidden" name="do" value="vote"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>">
-          <?php foreach (MOTION_CHOICES as $k => $label): ?>
-            <button class="btn<?= $mine === $k ? '' : ' btn-ghost' ?>" type="submit" name="choice" value="<?= $k ?>"<?= $mine === $k ? ' aria-pressed="true"' : '' ?>><?= $label ?></button>
+          <?php foreach (['yes' => $mine === 'yes' ? 'Souhlasím ✓' : ($mine ? 'Souhlasím' : 'Potvrdit souhlas'), 'no' => 'Nesouhlasím' . ($mine === 'no' ? ' ✓' : ''), 'abstain' => 'Zdržuji se' . ($mine === 'abstain' ? ' ✓' : '')] as $k => $label): ?>
+            <?php $primary = $mine === $k || (!$mine && $k === 'yes'); ?>
+            <button class="btn btn-big<?= $primary ? '' : ' btn-ghost' ?>" type="submit" name="choice" value="<?= $k ?>"<?= $mine === $k ? ' aria-pressed="true"' : '' ?>><?= e($label) ?></button>
           <?php endforeach ?>
         </form>
-        <p class="hint"><?= $mine ? 'Váš hlas: <strong>' . e(MOTION_CHOICES[$mine]) . '</strong>. Do uzavření hlasování ho můžete změnit.' : 'Zatím jste nehlasoval(a). Kdo z online přítomných nehlasuje, počítá se jako „zdržel se“.' ?></p>
+        <p class="hint"><?= $mine ? 'Váš hlas: <strong>' . e(MOTION_CHOICES[$mine]) . '</strong>. Do konce hlasování ho můžete změnit.' : 'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' ?></p>
       </article>
     <?php endforeach ?>
 

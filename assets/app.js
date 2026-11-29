@@ -1181,3 +1181,16 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
     apply();
   });
 })();
+
+// Odpočet hlasování online (shromáždění): [data-countdown] = zbývající sekundy; po vypršení stránka vlastníka sama ukáže konec (dotaz na stav).
+document.querySelectorAll('[data-countdown]').forEach((el) => {
+  const end = Date.now() + Number(el.dataset.countdown) * 1000;
+  const tick = () => {
+    const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+    el.textContent = s > 0 ? (s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' min' : s + ' s') : 'čas vypršel';
+    el.closest('.hybrid-countdown, .tag')?.classList.toggle('is-ending', s > 0 && s <= 10);
+    if (s > 0) window.setTimeout(tick, 250);
+  };
+  tick();
+});
+

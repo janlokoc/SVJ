@@ -320,6 +320,14 @@ SQL);
             UPDATE platform_settings SET value = '500' WHERE key = 'referral_welcome' AND value = '150';
             PRAGMA user_version = 35;");
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 36) {
+        // 12/2026: jednorázové hlasování 500 Kč (z 990 Kč, jen pokud ho provozovatel neměnil); shromáždění online a hybridně
+        // (s odpočtem hlasování) je spuštěné pro všechny domy Standard a Premium – už ne „připravujeme“.
+        $pdo->exec("UPDATE platform_settings SET value = '500' WHERE key = 'price_vote' AND value = '990';
+            DELETE FROM platform_settings WHERE key = 'beta_shromazdeni-online';
+            INSERT INTO platform_settings (key, value) VALUES ('beta_shromazdeni-online', 'on');
+            PRAGMA user_version = 36;");
+    }
     return $pdo;
 }
 /** Vypnuté funkce beta programu (i nikdy nenastavené) přepne do bety; spuštěné ('on') a starší zapnuté hlídání insolvencí nechá. */
@@ -892,7 +900,7 @@ const PLATFORM_DEFAULTS = [
     'terms' => PLATFORM_TERMS, 'dpa' => PLATFORM_DPA,
     'partner_discounts' => "5:10\n20:15\n50:20",
     'google_verification' => '',
-    'price_flat_units' => '50', 'price_unit_standard' => '20', 'price_unit_premium' => '40', 'free_max_units' => '0', 'price_vote' => '990', 'compare_on' => '0',
+    'price_flat_units' => '50', 'price_unit_standard' => '20', 'price_unit_premium' => '40', 'free_max_units' => '0', 'price_vote' => '500', 'compare_on' => '0',
     'sales_goal' => '5', 'sales_deadline' => '2027-05-31', 'founding_on' => '0', 'founding_slots' => '10', 'about_name' => '', 'about_role' => '', 'about_story' => '', 'twa_package' => '', 'twa_sha256' => '',
     'pricelist' => "Provoz webu a zálohy | v ceně\nPodpora e-mailem | v ceně\nÚpravy webu na míru | 900 Kč / hod\nŠkolení výboru (online, 1 hodina) | 900 Kč",
 ];

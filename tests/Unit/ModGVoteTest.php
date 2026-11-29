@@ -79,7 +79,7 @@ final class ModGVoteTest extends TestCase
         $this->assertIsArray($p);
         $this->assertSame('vote', $p['kind']);
         $this->assertSame(vote_price(), (int) $p['amount']);
-        $this->assertSame(990, (int) $p['amount']);
+        $this->assertSame(500, (int) $p['amount']);
         $this->assertNotSame('', $p['vs']);
         $this->assertSame($p['id'], vote_order($t)['id'], 'druhá objednávka vrátí tu otevřenou');
         $this->assertSame($p['id'], vote_payment($t)['id']);

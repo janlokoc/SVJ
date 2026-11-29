@@ -149,7 +149,7 @@ final class ModHHybridTest extends TestCase
         $this->assertSame(['motion_id', 'unit_id', 'choice', 'method', 'voted_at'], $cols('meeting_votes'));
         $this->assertSame(['event_id', 'form', 'video_url', 'statutes_ok', 'statutes_by', 'statutes_at', 'updated_at'], $cols('hybrid_events'));
         $this->assertSame(['id', 'event_id', 'unit_id', 'user_id', 'joined_at', 'left_at', 'ip', 'verified'], $cols('hybrid_attendance'));
-        $this->assertSame(['motion_id', 'opened_at', 'opened_by'], $cols('hybrid_live'));
+        $this->assertSame(['motion_id', 'opened_at', 'opened_by', 'closes_at'], $cols('hybrid_live'));
         // dřívější hlasy zapsané správcem mají prázdný způsob (= na místě)
         $this->assertSame('', $pdo->query('SELECT method FROM meeting_votes')->fetchColumn());
     }
@@ -449,6 +449,60 @@ final class ModHHybridTest extends TestCase
         q("UPDATE meeting_motions SET status = 'closed' WHERE id = ?", [$m]);
         $this->assertNotNull(hybrid_vote($id, $m, $owner, 'yes'), 'po uzavření se hlasovat nedá');
         $this->assertSame('no', val('SELECT choice FROM meeting_votes WHERE motion_id = ? AND unit_id = 11', [$m]));
+    }
+
+    public function testCountdownEndsOnlineVoting(): void
+    {
+        $id = $this->event('online');
+        $owner = $this->owner([11]);
+        $m = $this->motion($id);
+        hybrid_join($id, $owner);
+        $this->assertTrue(hybrid_live_set($id, $m, true, 1, 60));
+        $info = hybrid_live_info($id)[$m];
+        $this->assertGreaterThan(55, $info['left']);
+        $this->assertFalse($info['ended']);
+        $this->assertSame($m, (int) hybrid_live_motions($id)[0]['id']);
+        $this->assertNull(hybrid_vote($id, $m, $owner, 'yes'));
+        // Odpočet vypršel: online se už hlasovat nedá, hlas zůstává.
+        q('UPDATE hybrid_live SET closes_at = ? WHERE motion_id = ?', [date('Y-m-d H:i:s', time() - 1), $m]);
+        $this->assertSame([], hybrid_live_motions($id));
+        $this->assertTrue(hybrid_live_info($id)[$m]['ended']);
+        $this->assertStringContainsString('vypršel', (string) hybrid_vote($id, $m, $owner, 'no'));
+        $this->assertSame('yes', val('SELECT choice FROM meeting_votes WHERE motion_id = ? AND unit_id = 11', [$m]));
+        // Bez limitu a neznámá délka = bez limitu.
+        hybrid_live_set($id, $m, true, 1, 0);
+        $this->assertNull(hybrid_live_info($id)[$m]['left']);
+        hybrid_live_set($id, $m, true, 1, 7);
+        $this->assertNull(hybrid_live_info($id)[$m]['left']);
+        $this->assertSame([30, 60, 90, 120, 0], array_keys(HYBRID_DURATIONS));
+    }
+
+    public function testOnlineOwnerIsNotLoggedOutDuringMeeting(): void
+    {
+        $id = $this->event('online');
+        $owner = $this->owner([11]);
+        hybrid_join($id, $owner);
+        $this->assertGreaterThanOrEqual(strtotime(date('Y-m-d 23:59:00')), (int) ($_SESSION['meeting_live'] ?? 0), 'do konce dne konání');
+        hybrid_leave($id, $owner);
+        $this->assertArrayNotHasKey('meeting_live', $_SESSION);
+        $idx = (string) file_get_contents(dirname(__DIR__, 2) . '/index.php');
+        $this->assertStringContainsString("\$inMeeting = (int) (\$_SESSION['meeting_live'] ?? 0) >= time();", $idx);
+        $this->assertStringContainsString('if (!$inMeeting && (time() - ($_SESSION[\'seen\'] ?? 0) > IDLE_LIMIT', $idx);
+    }
+
+    public function testCommitteeCannotOverwriteOnlineUnitsAndOwnerUiConfirms(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $r = (string) file_get_contents($root . '/app/routes_presence.php');
+        $this->assertStringContainsString("Jednotka je přítomná online – hlasuje sama na webu.", $r);
+        $this->assertStringContainsString("DELETE FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode <> 'online'", $r, 'uložení prezence neodhlásí online');
+        $this->assertStringContainsString("DELETE FROM event_presence WHERE event_id = ? AND mode <> 'online'", $r, 'vynulování nechá online');
+        $o = (string) file_get_contents($root . '/app/views/ext/hybrid/owner.php');
+        $this->assertStringContainsString("'Potvrdit souhlas'", $o);
+        $this->assertStringContainsString('počítáte se jako „zdržel se“', $o);
+        $this->assertStringContainsString('data-countdown', $o);
+        $v = (string) file_get_contents($root . '/app/views/admin/presence.php');
+        $this->assertStringContainsString('nepotvrdil(a) – počítá se „zdržel se“', $v, 'listina výboru rozlišuje online');
     }
 
     public function testVoteCoversAllOnlineUnitsOfOwnerAndCanBeChanged(): void

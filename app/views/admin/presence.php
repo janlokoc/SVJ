@@ -26,6 +26,7 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
         <td data-label="Vlastník"><?= e($r['owner_note']) ?><?php if ($r['rsvp']): ?><br><small class="muted">Přihláška: <?= e(mb_strtolower(RSVP[$r['rsvp']])) ?><?= $r['rsvp'] === 'proxy' && $r['rsvp_proxy'] ? ' (' . e($r['rsvp_proxy']) . ')' : '' ?></small><?php endif ?></td>
         <td data-label="Podíl"><?= e($r['share']) ?><?php if ($p['byShare']): ?><br><small class="muted"><?= e(str_replace('.', ',', (string) round($r['pct'], 2))) ?> %</small><?php endif ?></td>
         <td data-label="Přítomnost">
+          <?php if ($mode === 'online'): ?><p class="presence-online"><span class="tag hybrid-online-tag">online</span> přihlášen(a) na webu – odchod jen tlačítkem „Odcházím“ u vlastníka</p><?php else: ?>
           <form method="post" action="<?= url($base) ?>" class="presence-form">
             <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $r['id'] ?>">
             <fieldset class="seg"><legend class="sr-only">Přítomnost jednotky <?= e(unit_name($r)) ?></legend>
@@ -38,7 +39,7 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
             </div>
             <button class="btn btn-small btn-ghost presence-save" type="submit">Uložit</button>
             <span class="presence-state" aria-live="polite"></span><span class="tag hybrid-online-tag" data-online-badge<?= $mode === 'online' ? '' : ' hidden' ?>>online</span>
-          </form>
+          </form><?php endif ?>
         </td>
         <td data-label="Plná moc předem">
           <?php if ($r['file_id']): ?>
@@ -65,17 +66,21 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
         <p class="motion-verdict"><strong data-m="verdict"><?= e($ms['verdict']) ?></strong></p>
         <?php if (function_exists('hybrid_motion_split')): ?><p class="hint" data-m="online"><?= e(hybrid_motion_split($r)) ?></p><?php endif ?>
         <?php if (!$closed): ?>
-        <details class="motion-votes"<?= $i === count($motions) - 1 ? ' open' : '' ?>><summary>Kdo je proti a kdo se zdržel</summary>
+        <details class="motion-votes"<?= $i === count($motions) - 1 ? ' open' : '' ?>><summary>Kdo je proti a kdo se zdržel <small class="muted">– v sále klikněte, online hlasují sami</small></summary>
           <ul class="vote-list">
-          <?php foreach ($p['rows'] as $u): $c = $r['votes'][(int) $u['id']] ?? 'yes'; ?>
-            <li data-unit="<?= $u['id'] ?>"<?= $u['mode'] ? '' : ' hidden' ?>>
+          <?php foreach ($p['rows'] as $u): $isOnline = ($u['mode'] ?? '') === 'online'; $c = $r['votes'][(int) $u['id']] ?? ($isOnline ? null : 'yes'); ?>
+            <li data-unit="<?= $u['id'] ?>"<?= $u['mode'] ? '' : ' hidden' ?> class="<?= $isOnline ? 'is-online' : 'is-site' ?>">
+              <?php if ($isOnline): ?>
+              <p class="vote-form"><span class="vote-unit"><strong><?= e(unit_name($u)) ?></strong> <span class="tag hybrid-online-tag">online</span> <small class="muted"><?= e($u['owner_note']) ?></small></span>
+                <span class="vote-online"><?= $c ? 'hlasoval(a) na webu: <strong>' . e(MOTION_CHOICES[$c]) . '</strong>' : '<span class="muted">nepotvrdil(a) – počítá se „zdržel se“</span>' ?></span></p>
+              <?php else: ?>
               <form method="post" action="<?= url($base) ?>" class="vote-form"><?= csrf_field() ?><input type="hidden" name="do" value="vote"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>"><input type="hidden" name="unit_id" value="<?= $u['id'] ?>">
                 <span class="vote-unit"><strong><?= e(unit_name($u)) ?></strong> <small class="muted"><?= e($u['owner_note']) ?></small></span>
                 <fieldset class="seg seg-small"><legend class="sr-only">Hlas jednotky <?= e(unit_name($u)) ?></legend>
                   <?php foreach (MOTION_CHOICES as $k => $label): ?><label><input type="radio" name="choice" value="<?= $k ?>"<?= $c === $k ? ' checked' : '' ?>><span><?= $label ?></span></label><?php endforeach ?>
                 </fieldset>
                 <button class="btn btn-small btn-ghost presence-save" type="submit">Uložit</button>
-              </form></li>
+              </form><?php endif ?></li>
           <?php endforeach ?>
           </ul>
           <p class="hint" data-none-present<?= $p['counts']['yes'] + $p['counts']['proxy'] + ($p['counts']['online'] ?? 0) ? ' hidden' : '' ?>>Zatím není nikdo přítomen – nejdřív vyplňte prezenci výše.</p>

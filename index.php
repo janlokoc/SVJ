@@ -113,9 +113,11 @@ if (($_SESSION['t'] ?? $sessionOwner) !== $sessionOwner) {
 }
 $_SESSION['t'] = $sessionOwner;
 
-// Automatické odhlášení po delší nečinnosti a nejdéle po 12 hodinách.
+// Automatické odhlášení po delší nečinnosti a nejdéle po 12 hodinách – ne však vlastníka připojeného ke shromáždění online
+// (do konce dne konání, hybrid_join): odhlášení uprostřed hlasování by ho vyřadilo z přítomných.
 if (!$IS_PLATFORM && !empty($_SESSION['uid'])) {
-    if (time() - ($_SESSION['seen'] ?? 0) > IDLE_LIMIT || time() - ($_SESSION['start'] ?? 0) > SESSION_LIMIT) {
+    $inMeeting = (int) ($_SESSION['meeting_live'] ?? 0) >= time();
+    if (!$inMeeting && (time() - ($_SESSION['seen'] ?? 0) > IDLE_LIMIT || time() - ($_SESSION['start'] ?? 0) > SESSION_LIMIT)) {
         audit('session_expired');
         $_SESSION = [];
         session_regenerate_id(true);

@@ -1287,4 +1287,11 @@ return [
     'Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.' => 'Бачитиме інформацію для мешканців і може повідомляти про несправності; не голосує, не реєструється на збори власників і не бачить нарахування платежів.',
     'Pozvat člena domácnosti nebo nájemníka' => 'Запросити члена домогосподарства або орендаря',
     'Pozvat dalšího člena domácnosti' => 'Запросити ще одного члена домогосподарства',
+    'Na hlasování zbývá' => 'До кінця голосування залишилося',
+    'Potvrdit souhlas' => 'Підтвердити згоду',
+    'Souhlasím' => 'Погоджуюся',
+    'Nesouhlasím' => 'Не погоджуюся',
+    'Zdržuji se' => 'Утримуюся',
+    'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' => 'Попередньо вибрано <strong>згоду</strong> – вона діє, лише коли її підтвердите. Якщо до кінця голосування нічого не підтвердите, вас зарахують як «утримався».',
+    'Do konce hlasování ho můžete změnit.' => 'До кінця голосування його можна змінити.',
 ];

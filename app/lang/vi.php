@@ -1287,4 +1287,11 @@ return [
     'Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.' => 'Họ sẽ thấy thông tin dành cho cư dân và có thể báo hỏng hóc; không biểu quyết, không đăng ký họp chủ sở hữu và không thấy các khoản phải nộp.',
     'Pozvat člena domácnosti nebo nájemníka' => 'Mời thành viên gia đình hoặc người thuê nhà',
     'Pozvat dalšího člena domácnosti' => 'Mời thêm thành viên gia đình',
+    'Na hlasování zbývá' => 'Thời gian còn lại để biểu quyết',
+    'Potvrdit souhlas' => 'Xác nhận đồng ý',
+    'Souhlasím' => 'Tôi đồng ý',
+    'Nesouhlasím' => 'Tôi không đồng ý',
+    'Zdržuji se' => 'Tôi bỏ phiếu trắng',
+    'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' => '<strong>Đồng ý</strong> được chọn sẵn – chỉ có hiệu lực khi bạn xác nhận. Nếu bạn không xác nhận trước khi kết thúc biểu quyết, bạn được tính là “bỏ phiếu trắng”.',
+    'Do konce hlasování ho můžete změnit.' => 'Bạn có thể thay đổi cho đến khi kết thúc biểu quyết.',
 ];
