@@ -2473,3 +2473,5 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .law-scan { margin: 1rem 0 0; }
 .law-console textarea { width: 100%; }
 .law-danger { margin-top: 1rem; }
+/* Přehled administrace: statistiky nejsou nalepené na kartě nad nimi */
+* + .stat-grid { margin-top: 1.5rem; }
