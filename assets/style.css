@@ -2513,15 +2513,15 @@ th[aria-sort=descending] .th-arrow::after { content: '↓'; opacity: 1; }
  * Bez podpory backdrop-filter nebo při „omezit průhlednost“ v zařízení se plochy vrátí na plné (klasický vzhled). */
 html[data-ui="glass"] body {
   background:
-    radial-gradient(70vmax 70vmax at -10% -10%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 70%),
-    radial-gradient(60vmax 60vmax at 110% 105%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
-    radial-gradient(45vmax 45vmax at 60% 45%, color-mix(in srgb, #d4aa3c 14%, transparent), transparent 70%),
+    radial-gradient(65vmax 65vmax at 5% 15%, color-mix(in srgb, var(--primary) 42%, transparent), transparent 70%),
+    radial-gradient(60vmax 60vmax at 100% 95%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%),
+    radial-gradient(40vmax 40vmax at 65% 40%, color-mix(in srgb, #d4aa3c 20%, transparent), transparent 70%),
     var(--bg);
   background-attachment: fixed;
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html[data-ui="glass"] {
-    --glass: color-mix(in srgb, var(--surface) 62%, transparent);
+    --glass: color-mix(in srgb, var(--surface) 56%, transparent);
     --glass-line: color-mix(in srgb, var(--surface) 55%, var(--line));
     --glass-shadow: 0 1px 0 color-mix(in srgb, #fff 35%, transparent) inset, 0 12px 32px -16px rgba(0, 0, 0, .28);
   }
