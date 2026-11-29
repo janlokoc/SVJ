@@ -276,10 +276,11 @@
   },
   "import-z-katastru": {
     "date": "2026-11-29",
-    "checks": 3,
+    "checks": 4,
     "steps": [
       "Náhled našel 6 jednotek a součet podílů 100 %.",
-      "Po uložení vzniklo 6 jednotek s vlastníky a podíly."
+      "Po uložení vzniklo 6 jednotek s vlastníky a podíly.",
+      "Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu."
     ],
     "note": "Kopírování ze stránky Nahlížení do KN nešlo ověřit automaticky – web katastru strojové procházení blokuje. Ověřeno je vložení textu ve stejné podobě, v jaké ho stránka katastru zkopíruje."
   }

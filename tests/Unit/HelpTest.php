@@ -76,4 +76,29 @@ final class HelpTest extends TestCase
         $this->assertFalse(help_visible('neexistuje'));
         $this->assertSame('', help_link('neexistuje'));
     }
+    private function article(string $slug): string
+    {
+        ob_start();
+        include dirname(__DIR__, 2) . "/app/help/$slug.php";
+        return (string) ob_get_clean();
+    }
+
+    /** Konec návodu k importu z katastru: dokud hlídání katastru není vidět, odkazuje na připravovanou funkci, potom na návod k ní. */
+    public function testCadastreImportPointsToAutomaticCheck(): void
+    {
+        if (!platform_enabled()) {
+            $this->markTestSkipped('beta program works only on the platform');
+        }
+        $this->beta('katastr', 'off');
+        $html = $this->article('import-z-katastru');
+        $this->assertStringContainsString('Automatická kontrola změn v katastru', $html);
+        $this->assertStringContainsString('Připravujeme', $html);
+        $this->assertStringContainsString('/admin/predplatne/funkce/katastr', $html);
+        $this->assertStringNotContainsString('/admin/napoveda/katastr-a-rejstriky', $html);
+
+        $this->beta('katastr', 'on');
+        $html = $this->article('import-z-katastru');   // TestCase: funkce beta programu jsou připravené
+        $this->assertStringContainsString('/admin/napoveda/katastr-a-rejstriky', $html);
+        $this->assertStringNotContainsString('Připravujeme', $html);
+    }
 }

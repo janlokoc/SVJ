@@ -33,3 +33,10 @@
   <li><strong>Adresy vlastníků</strong> z katastru se uloží k jednotce pro seznam členů a doručování. Vidí je jen správci webu.</li>
   <li><strong>Účty obyvatel</strong> import nezakládá. Lidé se přidají sami přes odkaz pro přiřazení k jednotce, nebo jim účet založíte v Uživatelích.</li>
 </ul>
+
+<h2>Automatická kontrola změn v katastru</h2>
+<?php if (function_exists('beta_visible') && beta_visible('katastr')): ?>
+<p>Import je jednorázový. Aby se Vám evidence nerozcházela s katastrem, může web list vlastnictví kontrolovat sám a upozornit výbor, když se u jednotky změní vlastník nebo podíl. Změnu pak převezmete jedním kliknutím. Jak sledování zapnout, popisuje návod <a href="<?= e(url('/admin/napoveda/katastr-a-rejstriky')) ?>">Katastr, insolvence a exekuce</a>.</p>
+<?php else: ?>
+<p>Import je jednorázový – po prodeji bytu ho musíte zopakovat sami. <strong>Připravujeme</strong> automatickou kontrolu: web bude list vlastnictví pravidelně porovnávat s evidencí jednotek, při změně vlastníka nebo podílu upozorní výbor a změnu převezmete jedním kliknutím. Bude to doplněk edice Premium.<?php if (function_exists('platform_enabled') && platform_enabled()): ?> <a href="<?= e(url('/admin/predplatne/funkce/katastr')) ?>">Více o připravované funkci</a> – tam nám také můžete dát vědět, že o ni máte zájem.<?php endif ?></p>
+<?php endif ?>

@@ -1611,6 +1611,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check(done.includes('nových jednotek 6'), 'uloženo 6 nových jednotek: ' + done); step('Po uložení vzniklo 6 jednotek s vlastníky a podíly.');
     check(sql('SELECT COUNT(*) FROM units') === '6', 'jednotky v databázi: ' + sql("SELECT group_concat(entrance || '/' || number) FROM units"));
     await shot(admin.locator('main'), 'katastr-3-hotovo.jpg', 700);
+    // Konec návodu: hlídání katastru je zatím vypnuté (beta „off“) – článek odkazuje na připravovanou funkci.
+    await admin.goto(T + '/admin/napoveda/import-z-katastru');
+    await admin.click('a:has-text("Více o připravované funkci")');
+    check(admin.url().endsWith('/admin/predplatne/funkce/katastr') && (await text(admin)).includes('Dejte mi vědět'), 'odkaz na připravované hlídání katastru: ' + admin.url());
+    step('Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu.');
     // ---------- Snímek pro stránku Pro správce domů (assets/landing) – až na konci: založí ukázkový web a ukázkovou správcovskou firmu ----------
     await s.goto(BASE + '/sprava'); s.once('dialog', (d) => d.accept());
     await Promise.all([s.waitForNavigation(), s.click('form[action$="/demo"] button')]);
