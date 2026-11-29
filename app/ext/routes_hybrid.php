@@ -58,7 +58,8 @@ $route('POST', '/admin/terminy/(\d+)/online', function (int $id) {
     $secs = (int) post('seconds');
     if (hybrid_live_set($id, $motionId, $on, (int) $admin['id'], $secs)) {
         audit('presence', ($on ? 'Hlasování online spuštěno' . ($secs ? ' (' . HYBRID_DURATIONS[$secs] . ')' : '') . ': ' : 'Hlasování online zastaveno: ') . (string) val('SELECT title FROM meeting_motions WHERE id = ?', [$motionId]));
-        flash($on ? 'Návrh je puštěný k hlasování online' . ($secs ? ' na ' . HYBRID_DURATIONS[$secs] : '') . '. Připojení vlastníci ho uvidí do několika sekund.' : 'Hlasování online o návrhu je zastavené.');
+        $na = [30 => '30 sekund', 60 => '1 minutu', 90 => '1,5 minuty', 120 => '2 minuty'];
+        flash($on ? 'Návrh je puštěný k hlasování online' . (isset($na[$secs]) ? ' na ' . $na[$secs] : ' bez časového limitu') . '. Připojení vlastníci ho uvidí do několika sekund.' : 'Hlasování online o návrhu je zastavené.');
     }
     redirect('/admin/terminy/' . $id . '/prezence-na-miste#m' . $motionId);
 });

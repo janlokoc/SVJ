@@ -738,11 +738,17 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click('main form button[type=submit]');
       check((await text(admin)).includes('jde zapnout jen tehdy, když stanovy umožňují'), 'bez potvrzení stanov termín nejde uložit');
       await admin.check('[name=hybrid_statutes]');
+      await admin.click('main form button[type=submit]');
+      check((await text(admin)).includes('Doplňte článek stanov'), 'bez článku stanov termín nejde uložit');
+      await admin.check('input[name=hybrid_form][value=hybridni]'); await admin.check('[name=hybrid_statutes]');
+      if (!(await admin.inputValue('[name=hybrid_video_url]'))) await admin.fill('[name=hybrid_video_url]', room);
+      await admin.fill('[name=hybrid_statutes_ref]', 'čl. VIII odst. 4');
       await shot(admin.locator('fieldset.hybrid-fields'), 'shrom-online-2-termin.jpg');
       await admin.click('main form button[type=submit]');
       const ev = sql("SELECT id FROM events WHERE title = 'Mimořádné shromáždění vlastníků'");
       check(!!ev && sql(`SELECT form || ' ' || statutes_ok FROM hybrid_events WHERE event_id = ${ev}`) === 'hybridni 1', 'termín uložen jako hybridní');
-      step('U termínu: forma Hybridní, „Vytvořit místnost Jitsi“ doplnilo adresu meet.jit.si s náhodným názvem; bez potvrzení stanov termín uložit nešel, s ním ano.');
+      check(sql(`SELECT statutes_ref FROM hybrid_events WHERE event_id = ${ev}`) === 'čl. VIII odst. 4', 'článek stanov uložen');
+      step('U termínu: forma Hybridní, „Vytvořit místnost Jitsi“ doplnilo adresu meet.jit.si s náhodným názvem; bez potvrzení stanov a bez článku stanov termín uložit nešel, s nimi ano.');
 
       // Prezence na místě: 7 jednotek osobně, návrhy z programu.
       await admin.goto(T + `/admin/terminy/${ev}/prezence-na-miste`);
@@ -778,11 +784,26 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       // Hlasování online.
       const motion = admin.locator('.motion', { hasText: 'Výměna vchodových dveří' });
       const mid = (await motion.getAttribute('id')).slice(1);
+      check((await admin.inputValue(`.hybrid-live-list form:has(input[value="${mid}"]) select[name=seconds]`)) === '60', 'výchozí odpočet 1 minuta');
       await admin.click(`.hybrid-live-list form:has(input[value="${mid}"]) button[value=live-on]`);
-      check((await flash(admin)).includes('Návrh je puštěný k hlasování online'), 'návrh puštěn k hlasování online');
+      check((await flash(admin)).includes('Návrh je puštěný k hlasování online na 1 minutu'), 'návrh puštěn k hlasování online s odpočtem');
       await owner.waitForSelector('.hybrid-motion', { timeout: 12000 });
+      const own = await text(owner, '.hybrid-motion');
+      check(own.includes('Na hlasování zbývá') && own.includes('Potvrdit souhlas') && own.includes('Nesouhlasím') && own.includes('Zdržuji se') && own.includes('platí, až ho potvrdíte'), 'vlastník: odpočet, předvybraný souhlas k potvrzení: ' + own.slice(0, 300));
+      await owner.click('.hybrid-motion button:has-text("Potřebuji víc času")');
+      check((await flash(owner)).includes('Výbor uvidí, že potřebujete víc času'), 'žádost o víc času odeslána');
+      await shot(owner.locator('.hybrid-motion'), 'shrom-online-5-hlasovani.jpg');
+      step('Vlastník uviděl návrh s odpočtem 1 minuty a předvybraným souhlasem, který platí až po potvrzení (Potvrdit souhlas / Nesouhlasím / Zdržuji se); klikl „Potřebuji víc času“.');
+      await admin.waitForFunction(() => (document.querySelector('[data-hybrid-live]')?.textContent || '').includes('Žádost o víc času'), null, { timeout: 12000 });
+      const live1 = await text(admin, '[data-hybrid-live]');
+      check(live1.includes('0 z 2') && live1.includes('Ještě nehlasovali') && live1.includes('Petr Novák'), 'výbor vidí, kdo ještě nehlasoval a kdo žádá o víc času: ' + live1.slice(0, 400));
+      await admin.click(`.hybrid-live-list form:has(input[value="${mid}"]) button[value=extend-60]`);
+      check((await flash(admin)).includes('prodloužené o 1 minutu'), 'hlasování prodlouženo');
       await owner.click('.hybrid-motion button[value=no]');
       check((await flash(owner)).includes('Hlas je zaznamenaný: proti'), 'vlastník hlasoval online');
+      await admin.goto(T + `/admin/terminy/${ev}/prezence-na-miste#online`);
+      await shot(admin.locator('[data-hybrid-live]'), 'shrom-online-5b-rizeni.jpg');
+      step('Výbor u návrhu viděl odpočet, „0 z 2 online jednotek hlasovalo“, kdo ještě nehlasoval a žádost o víc času se jménem; hlasování prodloužil o minutu. Vlastník pak hlasoval „Nesouhlasím“.');
       await admin.waitForFunction((x) => (document.querySelector('[data-motion="' + x + '"] [data-m=online]')?.textContent || '').includes('Online pro 0, proti 1, zdrželo se 1'), mid, { timeout: 12000 });
       check(true, 'průběžný výsledek: online proti 1, nehlasující online se zdržel');
       step('Návrh puštěný k hlasování online se vlastníkovi objevil sám; hlasoval „proti“. U návrhu se průběžně ukázalo „Online pro 0, proti 1, zdrželo se 1“ – druhý online přítomný nehlasoval, počítá se jako zdržel se.');
@@ -797,12 +818,23 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check((await text(tomas, '.hybrid-status')).includes('Jste přítomen(a) online'), 'návrat stejným tlačítkem');
       step('Druhý vlastník klikl „Odcházím“ – přestal se počítat do přítomných; tlačítkem „Připojit se online“ se vrátil.');
       await admin.reload();
+      await admin.click(`.hybrid-live-list form:has(input[value="${mid}"]) button[value=end]`);
+      check((await flash(admin)).includes('Hlasování online je ukončené'), 'hlasování online ukončeno ručně');
+      step('Výbor hlasování online ukončil tlačítkem „Ukončit hlasování online“ dřív, než vypršel čas.');
       await admin.locator(`#m${mid} button[value=motion-close]`).click(); await admin.waitForLoadState();
       await owner.goto(T + '/terminy/' + ev + '/online');
       check(!(await owner.$('.hybrid-motion')) && (await text(owner)).includes('Právě se o ničem nehlasuje'), 'po uzavření už online hlasovat nejde');
       step('Po „Uzavřít hlasování“ návrh z obrazovky vlastníka zmizel – online už hlasovat nejde.');
+      await admin.goto(T + `/admin/terminy/${ev}/protokol-hlasovani`);
+      const pr = await text(admin, 'main');
+      check(pr.includes('Protokol hlasování') && pr.includes('12A/2') && pr.includes('online') && pr.includes('hlasoval(a) online') && pr.includes('Proti') && pr.includes('127.0.0.1')
+        && pr.includes('žádost o víc času') && pr.includes('prodlouženo') && pr.includes('hlasování online ukončeno') && pr.includes('hlasování uzavřeno'), 'protokol: jmenovitě, způsob, čas, IP, průběh: ' + pr.slice(0, 600));
+      await admin.evaluate(() => document.querySelectorAll('.vp-steps').forEach((d) => { d.open = true; }));
+      await shot(admin.locator('.vp-motion', { hasText: 'Výměna vchodových dveří' }), 'shrom-online-7-protokol.jpg');
+      step('Protokol hlasování uvádí po jednotkách podíl, účast (v sále / online), hlas, kdo ho zaznamenal, čas a u online IP adresu; průběh: spuštění, žádost o víc času, prodloužení, ukončení, uzavření.');
       await admin.goto(T + `/admin/terminy/${ev}/zapis`);
       const z = await text(admin);
+      check(z.includes('čl. VIII odst. 4') && z.includes('Při hlasování přítomno') && z.includes('kdo hlas nepotvrdil, byl započten jako „zdržel se“'), 'zápis: článek stanov, přítomnost u hlasování, pravidla online');
       check(z.includes('Shromáždění se konalo jako hybridní') && z.includes('Jitsi Meet') && z.includes('jednorázovým kódem zaslaným e-mailem') && z.includes('Online se účastnili') && /12A\/3[^–]*–\s*\d\d:\d\d–\d\d:\d\d, \d\d:\d\d–konec/.test(z) && z.includes('Online pro 0, proti 1, zdrželo se 1'),
         'zápis: forma, služba, online účastníci s časy, hlasy online a na místě: ' + z.slice(0, 900));
       step('Zápis uvádí formu (hybridní), službu (Jitsi Meet), ověření kódem z e-mailu, online účastníky s časy připojení a odchodu a u návrhu hlasy online a na místě.');
@@ -1412,7 +1444,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(missing === 3 && doneN === 1, `přehled: 3× chybí, 1× hotovo (${missing}, ${doneN})`);
       await shot(admin.locator('.cin-table'), 'uklid-6-prehled.jpg');
       await admin.goto(T + `/admin/cinnosti/${cid}`);
-      const hist = await text(admin, 'section[aria-labelledby=cin-hist-h]');
+      const hist = await text(admin, 'section[aria-labelledby=cin-hist-h] tbody');   // jen řádky – filtr nad tabulkou má „Chybí potvrzení“ i mezi volbami
       check((hist.match(/Chybí potvrzení/g) || []).length === 3 && hist.includes('Rozbitá žárovka ve 2. patře') && hist.includes('IP 127.0.0.x'), 'detail: tři chybějící termíny, potvrzení s poznámkou a IP');
       const photoUrl = await admin.getAttribute('section[aria-labelledby=cin-hist-h] a:has-text("fotka")', 'href');
       const pr = await admin.evaluate(async (u) => { const r = await fetch(u); return [r.status, r.headers.get('content-type') || '']; }, photoUrl);
