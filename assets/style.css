@@ -2549,17 +2549,17 @@ html[data-ui="glass"] body {
 
 /* ---------- Přehled administrace (app/views/admin/_dash.php): ukazatele, karty, grafy SVG ---------- */
 .dsh { display: grid; gap: 1.25rem; margin: 1.25rem 0 1.75rem; }
-.dsh-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: .9rem; }
+.dsh-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: .75rem; }
 :root { --bad: #b3261e; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bad: #ff8a80; } }
 :root[data-theme="dark"] { --bad: #ff8a80; }
-.dsh-kpi { display: flex; flex-direction: column; gap: .2rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); min-width: 0; }
+.dsh-kpi { display: flex; flex-direction: column; gap: .2rem; padding: .9rem .95rem; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); min-width: 0; }
 .dsh-kpi:hover { box-shadow: 0 0 0 2px var(--primary); }
 .dsh-kpi.is-ok { border-top-color: var(--ok); }
 .dsh-kpi.is-warn { border-top-color: #c99a1c; }
 .dsh-kpi.is-bad { border-top-color: var(--bad); }
 .dsh-kpi-label { font-size: .88rem; font-weight: 600; color: var(--muted); }
-.dsh-kpi-num { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.dsh-kpi-num { font-size: clamp(1.3rem, 1rem + .9vw, 1.7rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
 .dsh-kpi.is-bad .dsh-kpi-num { color: var(--bad); }
 .dsh-kpi-sub { font-size: .84rem; color: var(--muted); }
 .dsh-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }

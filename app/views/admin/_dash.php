@@ -31,7 +31,7 @@ $LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
     <?php if ($fund): ?>
     <a class="dsh-kpi<?= $fund['negative'] ? ' is-warn' : '' ?>" href="<?= url('/admin/plan-oprav') ?>">
       <span class="dsh-kpi-label">Fond oprav</span><span class="dsh-kpi-num"><?= e(dash_czk($fund['balance'])) ?></span>
-      <span class="dsh-kpi-sub">+<?= e(dash_czk($fund['monthly'])) ?> měsíčně<?= $fund['negative'] ? ' · podle plánu v mínusu ' . (int) $fund['negative'] : '' ?></span></a>
+      <span class="dsh-kpi-sub">+<?= e(dash_czk($fund['monthly'])) ?> měsíčně<?= $fund['negative'] ? ' · nestačí v ' . (int) $fund['negative'] : '' ?></span></a>
     <?php endif ?>
     <?php if ($inv): ?>
     <a class="dsh-kpi<?= $inv['late'] ? ' is-bad' : ($inv['unpaid'] ? ' is-warn' : ' is-ok') ?>" href="<?= url('/admin/vydaje') ?>">
