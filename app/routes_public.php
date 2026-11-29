@@ -368,8 +368,6 @@ $route('POST', '/obnova-hesla/([a-f0-9]{64})', $resetPassword);
 // ---------- Logo společenství ----------
 
 // Popis webu pro telefon: díky němu jde web „přidat na plochu“ a otevírat jako aplikaci.
-$route('GET', '/favicon.ico', fn() => favicon_send());
-
 $route('GET', '/manifest.webmanifest', function () {
     header('Content-Type: application/manifest+json; charset=utf-8');
     header('Cache-Control: public, max-age=3600');

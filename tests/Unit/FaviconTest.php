@@ -21,5 +21,6 @@ final class FaviconTest extends TestCase
             $this->assertStringContainsString('favicon_links()', (string) file_get_contents($root . '/' . $f), $f);
         }
         $this->assertStringContainsString("'/favicon.ico'", (string) file_get_contents($root . '/app/platform_site.php'));
+        $this->assertMatchesRegularExpression("~PATH === '/favicon.ico'\) \{\s*favicon_send\(\);~", (string) file_get_contents($root . '/index.php'), 'web domu: soubor, ne přesměrování na SVG');
     }
 }

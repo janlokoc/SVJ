@@ -383,10 +383,9 @@ if (TENANT !== '' && !$needsSetup && ($planFeature = plan_feature_for($PATH)) !=
     }
 }
 
-// Ikonu webu žádají některé prohlížeče na pevné adrese.
+// Ikonu webu žádají prohlížeče i vyhledávače na pevné adrese – skutečný soubor ICO, ne přesměrování.
 if ($PATH === '/favicon.ico') {
-    header('Location: ' . asset('favicon.svg'), true, 302);
-    exit;
+    favicon_send();
 }
 
 // Úlohy jednou denně (připomenutí revizí) spustí první návštěva dne.
