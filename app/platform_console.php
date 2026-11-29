@@ -872,6 +872,17 @@ if ($PATH === '/obchod') {
             flash(implode(' ', $errors), 'error');
             redirect('/obchod#kontakty');
         }
+        if ($a === 'promoter_add' || $a === 'promoter_save') {
+            $errors = promoter_save($_POST, $a === 'promoter_save' ? $id : null);
+            if ($errors) {
+                $_SESSION['promoter_form'] = $_POST;
+                flash(implode(' ', $errors), 'error');
+            } else {
+                platform_log($a === 'promoter_add' ? 'Obchod: nový doporučitel' : 'Obchod: doporučitel upraven', mb_substr(trim((string) ($_POST['name'] ?? '')), 0, 120));
+                flash($a === 'promoter_add' ? 'Doporučitel je přidaný. Odkaz najdete v seznamu.' : 'Doporučitel je uložený.');
+            }
+            redirect('/obchod#doporucitele');
+        }
         if ($a === 'lead_delete' && $id) {
             pq('DELETE FROM leads WHERE id = ?', [$id]);
             flash('Kontakt je smazaný.');
@@ -946,9 +957,11 @@ if ($PATH === '/obchod') {
     $leads = pq('SELECT * FROM leads ORDER BY updated_at DESC, id DESC')->fetchAll();
     $leadForm = $_SESSION['lead_form'] ?? [];
     $tForm = $_SESSION['testimonial_form'] ?? [];
-    unset($_SESSION['lead_form'], $_SESSION['testimonial_form']);
+    $pForm = $_SESSION['promoter_form'] ?? [];
+    unset($_SESSION['lead_form'], $_SESSION['testimonial_form'], $_SESSION['promoter_form']);
     render('platform/sales', ['title' => 'Obchod', 'funnel' => sales_funnel($houses, $leads), 'houses' => $houses, 'leads' => $leads,
-        'testimonials' => pq('SELECT * FROM testimonials ORDER BY sort, id')->fetchAll(), 'leadForm' => $leadForm, 'tForm' => $tForm]);
+        'testimonials' => pq('SELECT * FROM testimonials ORDER BY sort, id')->fetchAll(), 'leadForm' => $leadForm, 'tForm' => $tForm,
+        'promoters' => promoter_overview(), 'pForm' => $pForm]);
     exit;
 }
 if ($PATH === '/zaznamy') {

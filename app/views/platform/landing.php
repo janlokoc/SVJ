@@ -20,7 +20,8 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <h1>Web pro Vaše SVJ, který za výbor myslí dopředu.</h1>
       <p class="lpx-lead">Veřejný web domu, část pro obyvatele a administrace pro výbor – s umělou inteligencí, která hlídá termíny, píše texty a odpovídá sousedům. Výbor jen schvaluje.</p>
       <div class="actions"><?= $cta() ?><?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div>
-      <?php if (!empty($_SESSION['ref']['name'])): ?><p class="lp-note lp-ref">Doporučilo Vás <strong><?= e($_SESSION['ref']['name']) ?></strong>.</p><?php endif ?>
+      <?php if (!empty($_SESSION['promo']['name'])): ?><p class="lp-note lp-ref">Doporučil Vás <strong><?= e($_SESSION['promo']['name']) ?></strong><?= $_SESSION['promo']['discount'] ? ' – na první roční platbu za edici máte slevu ' . e(money_czk((int) $_SESSION['promo']['discount'])) . ' bez DPH' : '' ?>.</p>
+      <?php elseif (!empty($_SESSION['ref']['name'])): ?><p class="lp-note lp-ref">Doporučilo Vás <strong><?= e($_SESSION['ref']['name']) ?></strong>.</p><?php endif ?>
       <?php if ($open): ?><p class="lp-note">Bez platební karty a bez časového omezení.</p>
       <?php else: ?><p class="lp-note">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ' – napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
     </div>

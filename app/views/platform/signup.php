@@ -6,7 +6,8 @@
     <?php endforeach ?>
   </ol>
   <?php if (!empty($_SESSION['spartner']['name'])): ?><div class="flash flash-ok">Web zakládáte přes odkaz správcovské firmy <strong><?= e($_SESSION['spartner']['name']) ?></strong>. V posledním kroku můžete potvrdit, že bude Váš dům na webu spravovat.</div><?php endif ?>
-  <?php if (!empty($_SESSION['ref']['name'])): ?><div class="flash flash-ok">Doporučilo Vás <strong><?= e($_SESSION['ref']['name']) ?></strong>.<?= pset_int('referral_welcome', 0, 100000) ? ' Na první roční platbu za edici dostanete slevu ' . money_czk(pset_int('referral_welcome', 0, 100000)) . '.' : '' ?> Web je i tak zdarma.</div><?php endif ?>
+  <?php if (!empty($_SESSION['promo']['name'])): ?><div class="flash flash-ok">Doporučil Vás <strong><?= e($_SESSION['promo']['name']) ?></strong>.<?= $_SESSION['promo']['discount'] ? ' Na první roční platbu za edici dostanete slevu ' . e(money_czk((int) $_SESSION['promo']['discount'])) . ' bez DPH – připíše se k webu hned při založení.' : '' ?></div>
+  <?php elseif (!empty($_SESSION['ref']['name'])): ?><div class="flash flash-ok">Doporučilo Vás <strong><?= e($_SESSION['ref']['name']) ?></strong>.<?= pset_int('referral_welcome', 0, 100000) ? ' Na první roční platbu za edici dostanete slevu ' . money_czk(pset_int('referral_welcome', 0, 100000)) . '.' : '' ?> Web je i tak zdarma.</div><?php endif ?>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if ($step === 1): ?>
   <form method="post" class="card form">

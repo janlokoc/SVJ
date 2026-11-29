@@ -22,6 +22,10 @@ if ($METHOD === 'GET' && isset($_GET['ref']) && ($refOwner = referral_owner((str
     }
     $_SESSION['ref'] = ['code' => $refOwner['ref_code'], 'name' => $refOwner['name']];
 }
+// Odkaz doporučitele (?od=KÓD, Obchod v konzoli): sleva na první roční platbu, zapamatuje se do konce registrace.
+if ($METHOD === 'GET' && isset($_GET['od']) && ($promo = promoter_by_code((string) $_GET['od']))) {
+    promoter_click($promo);
+}
 if ($PATH === '/' && $METHOD === 'GET') {
     demo_update_content();   // ukázka ze staršího obsahu (např. bez zpráv nebo anket) se založí znovu
     // Ukázkový web se založí sám při prvním zobrazení úvodní stránky (jde vypnout v Nastavení služby).
@@ -222,10 +226,13 @@ if (isset($steps[$PATH])) {
             $title = trim(preg_replace('/^(SVJ|Společenství vlastníků( jednotek)?)\s+/iu', '', $signup['name'])) ?: $signup['name'];
             tenant_create(['slug' => $slug, 'name' => $signup['name'], 'title' => $title, 'full' => $signup['full'] ?? '', 'address' => $signup['address'], 'look' => $signup['look'], 'style' => $signup['style'] ?? 'klasik',
                 'billing' => 1, 'terms_at' => date('Y-m-d H:i:s'), 'trial_ends' => '', 'owner_name' => $person, 'owner_email' => $email, 'note' => 'registrace z webu']);
-            if (!empty($_SESSION['ref']['code'])) {
+            if (!empty($_SESSION['promo']['id'])) {
+                promoter_register((int) $_SESSION['promo']['id'], $slug);   // sleva doporučitele; uvítací kredit z doporučení domu se pak nesčítá
+                unset($_SESSION['promo']);
+            } elseif (!empty($_SESSION['ref']['code'])) {
                 referral_register($_SESSION['ref']['code'], tenant_row($slug));
-                unset($_SESSION['ref']);
             }
+            unset($_SESSION['ref']);
             if (!empty($_SESSION['spartner']['id']) && isset($_POST['partner_ok']) && ($sp = partner_row((int) $_SESSION['spartner']['id'])) && $sp['active']) {
                 pq("UPDATE tenants SET partner_id = ?, partner_status = 'active', partner_billing = 1, partner_since = ? WHERE slug = ?", [$sp['id'], date('Y-m-d H:i:s'), $slug]);
                 pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $email, client_ip(), 'Registrace přes odkaz partnera', $sp['name'] . ' · ' . $slug]);

@@ -261,3 +261,111 @@ function about_photo_delete(): void
         @unlink(about_photo_dir() . '/photo.' . $ext);
     }
 }
+
+// ---------- Doporučitelé: vlastní odkaz se slevou na první rok ----------
+// Provozovatel v Obchodu přidá doporučitele (člověka, ne dům). Ten dostane odkaz spolecnyweb.cz/?od=KÓD; web založený
+// přes odkaz dostane kredit = sleva (výchozí 500 Kč bez DPH), který se odečte od první roční platby za edici (billing: tenants.credit).
+// Sleduje se: kliknutí, založené weby, zaplacené weby.
+
+const PROMOTER_DISCOUNT = 500;
+
+/** Kód z příjmení (bez diakritiky, malými písmeny), při shodě s číslem: „kysucan“, „kysucan2“. */
+function promoter_code_make(string $name): string
+{
+    $parts = preg_split('/\s+/u', trim($name)) ?: [];
+    $base = strtolower(preg_replace('/[^A-Za-z0-9]+/', '', (string) iconv('UTF-8', 'ASCII//TRANSLIT', (string) end($parts))));
+    $base = substr($base !== '' ? $base : 'doporuceni', 0, 24);
+    $code = $base;
+    for ($i = 2; strlen($code) < 3 || pq('SELECT 1 FROM promoters WHERE code = ?', [$code])->fetchColumn(); $i++) {
+        $code = $base . $i;
+    }
+    return $code;
+}
+function promoter_code_ok(string $code): bool
+{
+    return (bool) preg_match('/^[a-z0-9][a-z0-9-]{2,29}$/', $code);
+}
+/** Uloží doporučitele: [chyby]. Bez kódu se vytvoří z příjmení. */
+function promoter_save(array $in, ?int $id = null): array
+{
+    $name = trim((string) ($in['name'] ?? ''));
+    $code = strtolower(trim((string) ($in['code'] ?? '')));
+    $discount = (int) ($in['discount'] ?? PROMOTER_DISCOUNT);
+    $err = [];
+    if ($name === '' || mb_strlen($name) > 120) {
+        $err[] = 'Zadejte jméno doporučitele.';
+    }
+    if ($code === '' && !$id) {
+        $code = $name !== '' ? promoter_code_make($name) : '';
+    }
+    if ($code !== '' && !promoter_code_ok($code)) {
+        $err[] = 'Kód smí obsahovat jen malá písmena bez diakritiky, číslice a pomlčku (3–30 znaků).';
+    } elseif ($code !== '' && pq('SELECT 1 FROM promoters WHERE code = ? AND id <> ?', [$code, (int) $id])->fetchColumn()) {
+        $err[] = 'Kód „' . $code . '“ už má jiný doporučitel.';
+    }
+    if ($discount < 0 || $discount > 100000) {
+        $err[] = 'Sleva musí být 0 až 100 000 Kč.';
+    }
+    if ($err) {
+        return $err;
+    }
+    $note = mb_substr(trim((string) ($in['note'] ?? '')), 0, 500);
+    if ($id) {
+        pq('UPDATE promoters SET name = ?, code = COALESCE(NULLIF(?, \'\'), code), discount = ?, note = ?, active = ? WHERE id = ?', [$name, $code, $discount, $note, !empty($in['active']) ? 1 : 0, $id]);
+    } else {
+        pq('INSERT INTO promoters (name, code, discount, note, active, created_at) VALUES (?,?,?,?,1,?)', [$name, $code, $discount, $note, date('Y-m-d H:i:s')]);
+    }
+    return [];
+}
+/** Aktivní doporučitel podle kódu z odkazu, jinak null. */
+function promoter_by_code(string $code): ?array
+{
+    $code = strtolower(trim($code));
+    if (!promoter_code_ok($code)) {
+        return null;
+    }
+    $p = pq('SELECT * FROM promoters WHERE code = ? AND active = 1', [$code])->fetch();
+    return $p ?: null;
+}
+function promoter_link(array $p): string
+{
+    return platform_url('/') . '?od=' . rawurlencode($p['code']);
+}
+/** Nový web přišel přes odkaz doporučitele: zapíše ho a připíše kredit = sleva na první roční platbu. Jen jednou za web. */
+function promoter_register(int $promoterId, string $slug): bool
+{
+    $p = pq('SELECT * FROM promoters WHERE id = ? AND active = 1', [$promoterId])->fetch();
+    $t = tenant_row($slug);
+    if (!$p || !$t || (int) ($t['promoter_id'] ?? 0) || !empty($t['demo'])) {
+        return false;
+    }
+    pq('UPDATE tenants SET promoter_id = ?, promoter_discount = ?, credit = credit + ? WHERE slug = ?', [$p['id'], (int) $p['discount'], (int) $p['discount'], $slug]);
+    pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), '', function_exists('client_ip') ? client_ip() : '', 'Registrace přes odkaz doporučitele',
+        $p['name'] . ' · ' . $slug . ' · sleva ' . (int) $p['discount'] . ' Kč']);
+    return true;
+}
+/** Kliknutí na odkaz (jednou za návštěvu, ne roboti). */
+function promoter_click(array $p): void
+{
+    if (($_SESSION['promo']['id'] ?? 0) !== (int) $p['id'] && !preg_match('~bot|crawl|spider|preview~i', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) {
+        pq('UPDATE promoters SET clicks = clicks + 1 WHERE id = ?', [$p['id']]);
+    }
+    $_SESSION['promo'] = ['id' => (int) $p['id'], 'name' => $p['name'], 'discount' => (int) $p['discount']];
+}
+/** Doporučitelé s výsledky: kliknutí, založené weby (s názvy) a kolik z nich už zaplatilo. */
+function promoter_overview(): array
+{
+    $out = [];
+    foreach (pq('SELECT * FROM promoters ORDER BY active DESC, name')->fetchAll() as $p) {
+        $sites = pq('SELECT slug, name, created_at, promoter_discount FROM tenants WHERE promoter_id = ? ORDER BY created_at DESC', [$p['id']])->fetchAll();
+        foreach ($sites as &$s) {
+            $s['paid'] = sales_tenant_paid($s['slug']);
+        }
+        unset($s);
+        $paid = array_filter($sites, fn($s) => $s['paid']);
+        $out[] = $p + ['link' => promoter_link($p), 'sites' => $sites, 'registered' => count($sites), 'paid_count' => count($paid),
+            'discount_used' => array_sum(array_map(fn($s) => (int) $s['promoter_discount'], $paid))];
+    }
+    return $out;
+}
+

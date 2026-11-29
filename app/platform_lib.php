@@ -303,6 +303,13 @@ SQL);
               visible INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
             PRAGMA user_version = 33;");
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 34) {
+        // Obchod – doporučitelé (app/sales_lib.php): vlastní odkaz se slevou na první roční platbu, sledování, kolik webů ho použilo.
+        $pdo->exec("CREATE TABLE promoters (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, code TEXT NOT NULL UNIQUE, discount INTEGER NOT NULL DEFAULT 500,
+              note TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1, clicks INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL);
+            ALTER TABLE tenants ADD COLUMN promoter_id INTEGER NOT NULL DEFAULT 0; ALTER TABLE tenants ADD COLUMN promoter_discount INTEGER NOT NULL DEFAULT 0;
+            PRAGMA user_version = 34;");
+    }
     return $pdo;
 }
 /** Vypnuté funkce beta programu (i nikdy nenastavené) přepne do bety; spuštěné ('on') a starší zapnuté hlídání insolvencí nechá. */
