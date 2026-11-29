@@ -2620,3 +2620,7 @@ html[data-ui="glass"] body {
   html[data-ui="glass"] .dsh-kpi.is-bad { border-top-color: var(--bad); }
   html[data-ui="glass"] .dsh-list li { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
 }
+
+/* Po kliknutí na odkaz doporučení: kdo doporučuje a jaká je sleva (landing, platform_lib referral_note) */
+.lp-ref-banner { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: 12px; background: var(--ok-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent); font-size: 1.02rem; max-width: 46rem; }
+.lp-ref-banner strong { color: var(--ok); }

@@ -13,12 +13,14 @@ final class PromoterTest extends TestCase
 {
     private array $slugs = [];
     private string $oldPrice = '';
+    private string $oldPrem = '';
 
     protected function setUp(): void
     {
         parent::setUp();
         pq('DELETE FROM promoters');
         $this->oldPrice = pset('price_standard');
+        $this->oldPrem = pset('price_premium');
         unset($_SESSION['promo']);
     }
 
@@ -30,6 +32,7 @@ final class PromoterTest extends TestCase
         }
         pq('DELETE FROM promoters');
         pset_save('price_standard', $this->oldPrice);
+        pset_save('price_premium', $this->oldPrem);
         unset($_SESSION['promo']);
         parent::tearDown();
     }
@@ -47,7 +50,8 @@ final class PromoterTest extends TestCase
         $this->assertSame([], promoter_save(['name' => 'Jan Novotný']));
         $p = pq("SELECT * FROM promoters WHERE name = 'Jan Novotný'")->fetch();
         $this->assertSame('novotny', $p['code']);
-        $this->assertSame(500, (int) $p['discount'], 'výchozí sleva 500 Kč');
+        $this->assertSame(500, (int) $p['discount'], 'výchozí sleva 500 Kč (Standard)');
+        $this->assertSame(1000, (int) $p['discount_premium'], 'výchozí sleva 1 000 Kč (Premium)');
         $this->assertSame([], promoter_save(['name' => 'Eva Novotná']));
         $this->assertSame('novotna', pq("SELECT code FROM promoters WHERE name = 'Eva Novotná'")->fetchColumn());
         $this->assertSame([], promoter_save(['name' => 'Petr Novotný']));
@@ -63,23 +67,36 @@ final class PromoterTest extends TestCase
     public function testRegistrationGivesFirstYearDiscountOnce(): void
     {
         pset_save('price_standard', '2400');
-        promoter_save(['name' => 'Karel Testovací', 'code' => 'karel-t']);
+        pset_save('price_premium', '4490');
+        promoter_save(['name' => 'Karel Testovací', 'code' => 'karel-t', 'display' => 'Karel', 'discount' => 500, 'discount_premium' => 1000]);
         $p = promoter_by_code('karel-t');
         promoter_click($p);
         promoter_click($p);
         $this->assertSame(1, (int) pq('SELECT clicks FROM promoters WHERE id = ?', [$p['id']])->fetchColumn(), 'jedno kliknutí za návštěvu');
-        $this->assertSame('Karel Testovací', $_SESSION['promo']['name']);
+        $this->assertSame('Karel', $_SESSION['promo']['name'], 'na webu jméno pro zobrazení');
+        $this->assertSame('Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500' . "\u{a0}" . 'Kč na Standard nebo 1' . "\u{a0}" . '000' . "\u{a0}" . 'Kč na Premium (bez DPH).',
+            referral_note());
         $t = $this->tenant();
         $this->assertTrue(promoter_register((int) $p['id'], $t['slug']));
         $this->assertFalse(promoter_register((int) $p['id'], $t['slug']), 'jen jednou za web');
         $t = tenant_row($t['slug']);
-        $this->assertSame(500, (int) $t['credit']);
+        $this->assertSame(0, (int) $t['credit']);
         $this->assertSame((int) $p['id'], (int) $t['promoter_id']);
+        $this->assertSame('Karel', $t['welcome_from']);
+        $order = billing_order($t, 'premium');
+        $this->assertSame(1000, (int) $order['welcome'], 'Premium: 1 000 Kč v první roční platbě');
         $order = billing_order($t, 'standard');
-        $this->assertSame(500, (int) $order['discount'], 'sleva v první roční platbě');
+        $this->assertSame(500, (int) $order['welcome'], 'Standard: 500 Kč');
+        $this->assertSame(2400 - 500, (int) $order['amount']);
+        $lines = invoice_addon_lines($order);
+        $this->assertSame(['Sleva na první rok (doporučení)', -500], end($lines));
+        billing_confirm($order, 'x');
+        $this->assertSame(1, (int) tenant_row($t['slug'])['welcome_used']);
+        $this->assertSame(0, (int) billing_order(tenant_row($t['slug']), 'standard')['welcome'], 'jen první rok');
         $ov = promoter_overview();
         $this->assertSame(1, $ov[0]['registered']);
-        $this->assertSame(0, $ov[0]['paid_count']);
+        $this->assertSame(1, $ov[0]['paid_count']);
+        $this->assertSame(500, $ov[0]['discount_used']);
         $this->assertSame($t['slug'], $ov[0]['sites'][0]['slug']);
     }
 
@@ -91,12 +108,13 @@ final class PromoterTest extends TestCase
         $this->assertStringContainsString("promoter_register((int) \$_SESSION['promo']['id'], \$slug)", $site);
         $this->assertStringContainsString('id="doporucitele"', (string) file_get_contents($root . '/app/views/platform/sales.php'));
         $this->assertStringContainsString("\$a === 'promoter_add'", (string) file_get_contents($root . '/app/platform_console.php'));
-        $_SESSION['promo'] = ['id' => 1, 'name' => 'Karel Testovací', 'discount' => 500];
+        $this->assertStringContainsString('Máte slevu na první rok', (string) file_get_contents($root . '/app/views/admin/billing.php'), 'nový web vidí slevu v Předplatném');
+        $_SESSION['promo'] = ['id' => 1, 'name' => 'Karel', 'discount' => 500, 'discount_premium' => 1000];
         $open = true;
         $demo = null;
         ob_start();
         require $root . '/app/views/platform/landing.php';
         $html = str_replace("\u{a0}", ' ', (string) ob_get_clean());
-        $this->assertStringContainsString('Doporučil Vás <strong>Karel Testovací</strong> – na první roční platbu za edici máte slevu 500 Kč bez DPH', $html);
+        $this->assertStringContainsString('class="lp-ref-banner" role="status">Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500 Kč na Standard nebo 1 000 Kč na Premium (bez DPH).', $html);
     }
 }

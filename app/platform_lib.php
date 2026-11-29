@@ -310,6 +310,16 @@ SQL);
             ALTER TABLE tenants ADD COLUMN promoter_id INTEGER NOT NULL DEFAULT 0; ALTER TABLE tenants ADD COLUMN promoter_discount INTEGER NOT NULL DEFAULT 0;
             PRAGMA user_version = 34;");
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 35) {
+        // Sleva na první rok podle edice (doporučitel i odkaz hotového webu): Standard 500 Kč, Premium 1 000 Kč bez DPH.
+        // Už se nepřipisuje jako kredit, ale odečte se jednou z první zaplacené roční platby za edici (payments.welcome).
+        $pdo->exec("ALTER TABLE tenants ADD COLUMN welcome_std INTEGER NOT NULL DEFAULT 0; ALTER TABLE tenants ADD COLUMN welcome_prem INTEGER NOT NULL DEFAULT 0;
+            ALTER TABLE tenants ADD COLUMN welcome_used INTEGER NOT NULL DEFAULT 0; ALTER TABLE tenants ADD COLUMN welcome_from TEXT NOT NULL DEFAULT '';
+            ALTER TABLE payments ADD COLUMN welcome INTEGER NOT NULL DEFAULT 0;
+            ALTER TABLE promoters ADD COLUMN discount_premium INTEGER NOT NULL DEFAULT 1000; ALTER TABLE promoters ADD COLUMN display TEXT NOT NULL DEFAULT '';
+            UPDATE platform_settings SET value = '500' WHERE key = 'referral_welcome' AND value = '150';
+            PRAGMA user_version = 35;");
+    }
     return $pdo;
 }
 /** Vypnuté funkce beta programu (i nikdy nenastavené) přepne do bety; spuštěné ('on') a starší zapnuté hlídání insolvencí nechá. */
@@ -872,7 +882,7 @@ Po skončení služby zpracovatel umožní správci stáhnout zálohu dat a pot�
 TXT;
 const PLATFORM_DEFAULTS = [
     'service_name' => 'Web pro SVJ', 'signup_open' => '1', 'demo_auto' => '1', 'delete_days' => '365', 'price_domain' => '999', 'domain_dns' => '', 'ai_model' => '', 'hosting_note' => '', 'grace_days' => '14',
-    'period' => 'year', 'referral_reward' => '300', 'referral_welcome' => '150', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_pack' => '200', 'price_ai_pack' => '190', 'ai_price_in' => '0', 'ai_price_out' => '0', 'demo_refresh_days' => '7', 'price_migration' => '1500', 'price_standard' => '1990', 'price_premium' => '4490',
+    'period' => 'year', 'referral_reward' => '300', 'referral_welcome' => '500', 'referral_welcome_premium' => '1000', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_pack' => '200', 'price_ai_pack' => '190', 'ai_price_in' => '0', 'ai_price_out' => '0', 'demo_refresh_days' => '7', 'price_migration' => '1500', 'price_standard' => '1990', 'price_premium' => '4490',
     'lim_free_admins' => '1', 'lim_free_users' => '20', 'lim_free_mails' => '30', 'lim_free_storage' => '5', 'lim_free_ai' => '5', 'lim_free_polls' => '1',
     'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '30', 'lim_standard_polls' => '5',
     'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '300', 'lim_premium_polls' => '0',
@@ -1100,7 +1110,9 @@ function billing_order(array $t, string $edition): ?array
     // Doplňky k předplatnému (např. sledování katastru) jsou na téže faktuře jako další řádky.
     $addons = addon_year_lines($t);
     $amount = max(0, edition_price($edition, $t) - billing_credit($t, $edition)) + array_sum(array_column($addons, 'price'));
-    // Kredit za doporučení se strhne až při potvrzení platby.
+    // Sleva na první rok (doporučení) a pak kredit; kredit se strhne až při potvrzení platby.
+    $welcome = min($amount, welcome_for($t, $edition));
+    $amount -= $welcome;
     $discount = min($amount, max(0, (int) ($t['credit'] ?? 0)));
     $amount -= $discount;
     $addonsJson = $addons ? json_encode($addons, JSON_UNESCAPED_UNICODE) : '';
@@ -1109,10 +1121,10 @@ function billing_order(array $t, string $edition): ?array
         return $p;
     }
     if ($p) {
-        pq('UPDATE payments SET amount = ?, months = ?, item = ?, discount = ?, addons = ? WHERE id = ?', [$amount, $months, $edition, $discount, $addonsJson, $p['id']]);
+        pq('UPDATE payments SET amount = ?, months = ?, item = ?, discount = ?, welcome = ?, addons = ? WHERE id = ?', [$amount, $months, $edition, $discount, $welcome, $addonsJson, $p['id']]);
         return pq('SELECT * FROM payments WHERE id = ?', [$p['id']])->fetch();
     }
-    pq("INSERT INTO payments (vat_rate, tenant, amount, months, created_at, kind, item, discount, addons) VALUES (" . vat_rate_now() . ",?,?,?,?,'service',?,?,?)", [$t['slug'], $amount, $months, date('Y-m-d H:i:s'), $edition, $discount, $addonsJson]);
+    pq("INSERT INTO payments (vat_rate, tenant, amount, months, created_at, kind, item, discount, welcome, addons) VALUES (" . vat_rate_now() . ",?,?,?,?,'service',?,?,?,?)", [$t['slug'], $amount, $months, date('Y-m-d H:i:s'), $edition, $discount, $welcome, $addonsJson]);
     $id = (int) platform_db()->lastInsertId();
     pq('UPDATE payments SET vs = ? WHERE id = ?', [date('y') . sprintf('%06d', $id), $id]);
     return pq('SELECT * FROM payments WHERE id = ?', [$id])->fetch();
@@ -1214,6 +1226,9 @@ function billing_confirm(array $p, string $by): ?array
         return ['from' => $from, 'to' => $to];
     }
     pq("UPDATE tenants SET paid_until = ?, plan = ?, period = 'year', billing = 1, auto_renew = 1, reminded = '', credit = MAX(0, credit - ?) WHERE slug = ?", [$to, $edition, (int) ($p['discount'] ?? 0), $t['slug']]);
+    if ((int) ($p['welcome'] ?? 0) > 0) {
+        pq('UPDATE tenants SET welcome_used = 1 WHERE slug = ?', [$t['slug']]);   // sleva na první rok je vyčerpaná
+    }
     addons_mark_paid($t['slug'], payment_addons($p), $to);
     referral_reward($t, $p);
     if ($t['owner_email'] !== '') {
@@ -1685,9 +1700,52 @@ function referral_register(string $code, array $new): void
     if (!$ref || $ref['slug'] === $new['slug'] || ($ref['owner_email'] !== '' && strcasecmp($ref['owner_email'], (string) $new['owner_email']) === 0)) {
         return;
     }
-    pq('UPDATE tenants SET referred_by = ?, credit = credit + ? WHERE slug = ?', [$ref['slug'], pset_int('referral_welcome', 0, 100000), $new['slug']]);
+    pq('UPDATE tenants SET referred_by = ? WHERE slug = ?', [$ref['slug'], $new['slug']]);
+    welcome_grant($new['slug'], pset_int('referral_welcome', 0, 100000), pset_int('referral_welcome_premium', 0, 100000), $ref['name']);
     pq('INSERT OR IGNORE INTO referrals (referrer, referred, referred_name, created_at) VALUES (?,?,?,?)', [$ref['slug'], $new['slug'], $new['name'], date('Y-m-d H:i:s')]);
 }
+// ---------- Sleva na první rok (doporučení domem i doporučitelem z Obchodu) ----------
+
+/** Text slevy pro nové společenství: „500 Kč na Standard nebo 1 000 Kč na Premium“. */
+function welcome_text(int $std, int $prem): string
+{
+    return implode(' nebo ', array_filter([$std ? money_czk($std) . ' na Standard' : '', $prem ? money_czk($prem) . ' na Premium' : '']));
+}
+/** Poznámka po kliknutí na odkaz doporučení (HTML, escapované): kdo doporučuje a jakou slevu na první rok dostanete. '' = bez doporučení. */
+function referral_note(): string
+{
+    if (!empty($_SESSION['promo']['name'])) {
+        $who = (string) $_SESSION['promo']['name'];
+        $w = welcome_text((int) ($_SESSION['promo']['discount'] ?? 0), (int) ($_SESSION['promo']['discount_premium'] ?? 0));
+        return 'Web Vám doporučuje <strong>' . e($who) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH).' : '.');
+    }
+    if (!empty($_SESSION['ref']['name'])) {
+        $w = welcome_text(pset_int('referral_welcome', 0, 100000), pset_int('referral_welcome_premium', 0, 100000));
+        return 'Doporučilo Vás <strong>' . e((string) $_SESSION['ref']['name']) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH).' : '.');
+    }
+    return '';
+}
+/** Nové společenství dostane slevu na první roční platbu za edici; $from = kdo ho doporučil (zobrazí se v administraci a na faktuře). */
+function welcome_grant(string $slug, int $std, int $prem, string $from): void
+{
+    if ($std <= 0 && $prem <= 0) {
+        return;
+    }
+    pq('UPDATE tenants SET welcome_std = ?, welcome_prem = ?, welcome_used = 0, welcome_from = ? WHERE slug = ? AND welcome_used = 0', [$std, $prem, mb_substr($from, 0, 120), $slug]);
+}
+/** Sleva na první rok pro danou edici: jen dokud web nemá žádnou zaplacenou platbu za edici. */
+function welcome_for(array $t, string $edition): int
+{
+    if ((int) ($t['welcome_used'] ?? 1) || !in_array($edition, ['standard', 'premium'], true)) {
+        return 0;
+    }
+    $v = (int) ($edition === 'premium' ? ($t['welcome_prem'] ?? 0) : ($t['welcome_std'] ?? 0));
+    if ($v <= 0 || pq("SELECT 1 FROM payments WHERE tenant = ? AND kind = 'service' AND status = 'paid' LIMIT 1", [$t['slug']])->fetchColumn()) {
+        return 0;
+    }
+    return $v;
+}
+
 /**
  * Odměna doporučiteli: připíše se jako kredit ve chvíli, kdy doporučené společenství poprvé zaplatí roční edici.
  * Za každé doporučené společenství jen jednou.
@@ -2605,7 +2663,7 @@ function addons_storno(string $slug, array $lines): array
 function invoice_addon_lines(array $p): array
 {
     $addons = payment_addons($p);
-    if (!$addons) {
+    if (!$addons && (int) ($p['discount'] ?? 0) <= 0 && (int) ($p['welcome'] ?? 0) <= 0) {
         return [];
     }
     $paid = in_array($p['status'], ['paid', 'storno'], true);
@@ -2613,10 +2671,13 @@ function invoice_addon_lines(array $p): array
     $lines = [];
     $sum = array_sum(array_map(fn($a) => (int) $a['price'], $addons));
     if (($p['kind'] ?? 'service') === 'service') {
-        $lines[] = ['Web společenství – edice ' . (EDITIONS[$p['item']] ?? $p['item']) . $period, (int) $p['amount'] + (int) ($p['discount'] ?? 0) - $sum];
+        $lines[] = ['Web společenství – edice ' . (EDITIONS[$p['item']] ?? $p['item']) . $period, (int) $p['amount'] + (int) ($p['discount'] ?? 0) + (int) ($p['welcome'] ?? 0) - $sum];
     }
     foreach ($addons as $a) {
         $lines[] = [(string) $a['name'] . (!empty($a['year']) ? $period : ' – zbytek období ' . cz_date((string) $a['from']) . ' – ' . cz_date((string) $a['to'])), (int) $a['price']];
+    }
+    if ((int) ($p['welcome'] ?? 0) > 0) {
+        $lines[] = ['Sleva na první rok (doporučení)', -(int) $p['welcome']];
     }
     if ((int) ($p['discount'] ?? 0) > 0) {
         $lines[] = ['Sleva (kredit za doporučení)', -(int) $p['discount']];

@@ -531,7 +531,10 @@ final class PlatformBillingTest extends TestCase
         referral_register($code, $new);
         $row = tenant_row($new['slug']);
         $this->assertSame($ref['slug'], $row['referred_by']);
-        $this->assertSame(pset_int('referral_welcome', 0, 100000), (int) $row['credit']);
+        $this->assertSame(0, (int) $row['credit'], 'sleva na první rok už není kredit');
+        $this->assertSame(pset_int('referral_welcome', 0, 100000), (int) $row['welcome_std']);
+        $this->assertSame(pset_int('referral_welcome_premium', 0, 100000), (int) $row['welcome_prem']);
+        $this->assertSame($ref['name'], $row['welcome_from']);
         $this->assertSame(1, (int) pq('SELECT COUNT(*) FROM referrals WHERE referrer = ? AND referred = ?', [$ref['slug'], $new['slug']])->fetchColumn());
         referral_register('neplatny', $this->newTenant());
         $this->assertSame(1, (int) pq('SELECT COUNT(*) FROM referrals WHERE referrer = ?', [$ref['slug']])->fetchColumn());
@@ -542,6 +545,7 @@ final class PlatformBillingTest extends TestCase
 
         // První zaplacená edice doporučeného připíše odměnu doporučiteli (jen jednou).
         $p = billing_order($row, 'standard');
+        $this->assertSame(pset_int('referral_welcome', 0, 100000), (int) $p['welcome'], 'sleva na první rok ve výzvě k platbě');
         $this->assertSame('ordered', referral_overview(tenant_row($ref['slug']))['rows'][0]['state']);
         billing_confirm($p, 'x');
         $reward = pset_int('referral_reward', 0, 100000);
@@ -550,7 +554,9 @@ final class PlatformBillingTest extends TestCase
         $this->assertSame('converted', $o['rows'][0]['state']);
         $this->assertSame($reward, $o['earned']);
         $this->assertNotEmpty(array_filter($this->decodedMails(), fn($m) => $m['to'] === $ref['owner_email'] && str_starts_with($m['subject'], 'Odměna za doporučení')));
+        $this->assertSame(1, (int) tenant_row($new['slug'])['welcome_used']);
         $p2 = billing_order(tenant_row($new['slug']), 'standard');
+        $this->assertSame(0, (int) $p2['welcome'], 'sleva jen na první rok');
         billing_confirm($p2, 'x');
         $this->assertSame($reward, (int) tenant_row($ref['slug'])['credit'], 'odměna jen jednou');
     }

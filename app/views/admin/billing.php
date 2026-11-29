@@ -1,5 +1,6 @@
 <div class="wrap page narrow">
   <h1>Předplatné</h1>
+  <?php if (empty($t['welcome_used']) && ((int) ($t['welcome_std'] ?? 0) || (int) ($t['welcome_prem'] ?? 0))): ?><div class="flash flash-ok">Máte slevu na první rok <?= e(welcome_text((int) $t['welcome_std'], (int) $t['welcome_prem'])) ?> (bez DPH)<?= trim((string) ($t['welcome_from'] ?? '')) !== '' ? ' – doporučení: ' . e($t['welcome_from']) : '' ?>. Odečte se sama od první roční platby za edici.</div><?php endif ?>
   <?php if (!empty($t['partner_billing']) && $t['partner_status'] === 'active' && ($bp = partner_row((int) $t['partner_id']))): ?>
   <div class="callout">Web Vám zajišťuje <strong>správce domu <?= e($bp['name']) ?></strong> – edici objednává a prodlužuje on a za web Vám fakturuje podle Vaší dohody (například jako součást správy). Doplňky níže si můžete objednat sami. <a href="<?= url('/admin/spravce-domu') ?>">Správce domu</a></div>
   <?php $svjInv = pq("SELECT * FROM partner_svj_invoices WHERE tenant = ? AND status <> 'cancelled' ORDER BY id DESC LIMIT 20", [TENANT])->fetchAll(); if ($svjInv): ?>
@@ -92,10 +93,10 @@
     </ul>
   </div>
 
-  <?php $rwd = pset_int('referral_reward', 0, 100000); if ($rwd && empty($t['demo'])): $rwdWelcome = pset_int('referral_welcome', 0, 100000); ?>
+  <?php $rwd = pset_int('referral_reward', 0, 100000); if ($rwd && empty($t['demo'])): $rwdWelcome = welcome_text(pset_int('referral_welcome', 0, 100000), pset_int('referral_welcome_premium', 0, 100000)); ?>
   <div class="card" id="doporuceni">
     <h2>Doporučení a kredity</h2>
-    <p>Pošlete svůj odkaz jinému společenství. Když si potom zaplatí edici, <strong>získáte kredit <?= money_czk($rwd) ?></strong><?= $rwdWelcome ? ' a oni slevu ' . money_czk($rwdWelcome) . ' na první rok' : '' ?>. Kredity se sčítají a samy se odečtou od Vaší platby za další období.</p>
+    <p>Pošlete svůj odkaz jinému společenství. Když si potom zaplatí edici, <strong>získáte kredit <?= money_czk($rwd) ?></strong><?= $rwdWelcome !== '' ? ' a oni slevu ' . e($rwdWelcome) . ' na první rok' : '' ?>. Kredity se sčítají a samy se odečtou od Vaší platby za další období.</p>
     <ul class="ref-stats">
       <li><strong><?= $ref['clicks'] ?></strong><span>otevření odkazu</span></li>
       <li><strong><?= $ref['registered'] ?></strong><span>registrací</span></li>

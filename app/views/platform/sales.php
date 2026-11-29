@@ -97,16 +97,16 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
 
   <section id="doporucitele">
     <h2>Doporučitelé</h2>
-    <p class="muted">Člověk, který službu doporučuje dál, dostane vlastní odkaz. Web založený přes odkaz dostane slevu na první roční platbu za edici (připíše se jako kredit hned při založení). Sledujete kliknutí, založené a zaplacené weby.</p>
+    <p class="muted">Člověk, který službu doporučuje dál, dostane vlastní odkaz. Po kliknutí web ukáže, kdo ho doporučil, a web založený přes odkaz dostane slevu na první roční platbu za edici (Standard / Premium). Sledujete kliknutí, založené a zaplacené weby. Hotové weby mají vlastní odkaz v administraci (Předplatné → Doporučení) se stejnou slevou z Nastavení služby a odměnou pro SVJ.</p>
     <?php if ($promoters): ?>
     <div class="table-wrap"><table class="table">
       <thead><tr><th>Doporučitel</th><th>Odkaz</th><th>Sleva</th><th>Kliknutí</th><th>Založené weby</th><th>Zaplatilo</th></tr></thead>
       <tbody>
       <?php foreach ($promoters as $p): ?>
         <tr<?= $p['active'] ? '' : ' class="muted"' ?>>
-          <td data-label="Doporučitel"><strong><?= e($p['name']) ?></strong><?= $p['active'] ? '' : ' <span class="tag">vypnuto</span>' ?><?= $p['note'] !== '' ? '<br><small class="muted">' . e($p['note']) . '</small>' : '' ?></td>
+          <td data-label="Doporučitel"><strong><?= e($p['name']) ?></strong><?= trim((string) $p['display']) !== '' ? '<br><small class="muted">na webu: ' . e($p['display']) . '</small>' : '' ?><?= $p['active'] ? '' : ' <span class="tag">vypnuto</span>' ?><?= $p['note'] !== '' ? '<br><small class="muted">' . e($p['note']) . '</small>' : '' ?></td>
           <td data-label="Odkaz"><input type="text" readonly value="<?= e($p['link']) ?>" aria-label="Odkaz pro <?= e($p['name']) ?>" onclick="this.select()"></td>
-          <td data-label="Sleva"><?= e(money_czk((int) $p['discount'])) ?></td>
+          <td data-label="Sleva"><?= e(welcome_text((int) $p['discount'], (int) $p['discount_premium'])) ?></td>
           <td data-label="Kliknutí"><?= (int) $p['clicks'] ?></td>
           <td data-label="Založené weby"><?= (int) $p['registered'] ?><?php if ($p['sites']): ?><details><summary>Které</summary><ul><?php foreach ($p['sites'] as $s): ?><li><?= e($s['name']) ?> <small class="muted"><?= cz_date(substr($s['created_at'], 0, 10)) ?><?= $s['paid'] ? ' · zaplatilo' : '' ?></small></li><?php endforeach ?></ul></details><?php endif ?></td>
           <td data-label="Zaplatilo"><?= (int) $p['paid_count'] ?><?= $p['discount_used'] ? ' <small class="muted">(sleva ' . e(money_czk((int) $p['discount_used'])) . ')</small>' : '' ?></td>
@@ -117,7 +117,8 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
     <?php foreach ($promoters as $p): ?>
     <details class="card"><summary>Upravit: <?= e($p['name']) ?></summary>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="promoter_save"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
-        <div class="form-row"><label>Jméno <input type="text" name="name" value="<?= e($p['name']) ?>" required maxlength="120"></label><label>Kód v odkazu <input type="text" name="code" value="<?= e($p['code']) ?>" pattern="[a-z0-9][a-z0-9\-]{2,29}"></label><label>Sleva (Kč bez DPH) <input type="number" name="discount" min="0" max="100000" value="<?= (int) $p['discount'] ?>"></label></div>
+        <div class="form-row"><label>Jméno <input type="text" name="name" value="<?= e($p['name']) ?>" required maxlength="120"></label><label>Kód v odkazu <input type="text" name="code" value="<?= e($p['code']) ?>" pattern="[a-z0-9][a-z0-9\-]{2,29}"></label><label>Jméno na webu <input type="text" name="display" value="<?= e($p['display']) ?>" maxlength="80" placeholder="<?= e($p['name']) ?>"></label></div>
+        <div class="form-row"><label>Sleva na první rok – Standard (Kč bez DPH) <input type="number" name="discount" min="0" max="100000" value="<?= (int) $p['discount'] ?>"></label><label>Sleva na první rok – Premium (Kč bez DPH) <input type="number" name="discount_premium" min="0" max="100000" value="<?= (int) $p['discount_premium'] ?>"></label></div>
         <label>Poznámka <input type="text" name="note" value="<?= e($p['note']) ?>" maxlength="500"></label>
         <label class="check"><input type="checkbox" name="active" value="1"<?= $p['active'] ? ' checked' : '' ?>> Odkaz platí (vypnutý odkaz slevu nedá, dosavadní weby ji mají dál)</label>
         <p class="hint">Změna kódu znamená nový odkaz – starý přestane fungovat.</p>
@@ -128,7 +129,9 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
     <form method="post" class="card form"><h3>Přidat doporučitele</h3><?= csrf_field() ?><input type="hidden" name="action" value="promoter_add">
       <div class="form-row"><label>Jméno <input type="text" name="name" value="<?= e($pForm['name'] ?? '') ?>" required maxlength="120"></label>
         <label>Kód v odkazu (nepovinné) <input type="text" name="code" value="<?= e($pForm['code'] ?? '') ?>" pattern="[a-z0-9][a-z0-9\-]{2,29}" placeholder="vytvoří se z příjmení"></label>
-        <label>Sleva (Kč bez DPH) <input type="number" name="discount" min="0" max="100000" value="<?= (int) ($pForm['discount'] ?? PROMOTER_DISCOUNT) ?>"></label></div>
+        <label>Jméno na webu (nepovinné) <input type="text" name="display" value="<?= e($pForm['display'] ?? '') ?>" maxlength="80" placeholder="např. jen křestní jméno"></label></div>
+      <div class="form-row"><label>Sleva na první rok – Standard (Kč bez DPH) <input type="number" name="discount" min="0" max="100000" value="<?= (int) ($pForm['discount'] ?? PROMOTER_DISCOUNT) ?>"></label>
+        <label>Sleva na první rok – Premium (Kč bez DPH) <input type="number" name="discount_premium" min="0" max="100000" value="<?= (int) ($pForm['discount_premium'] ?? PROMOTER_DISCOUNT_PREMIUM) ?>"></label></div>
       <label>Poznámka (nepovinné) <input type="text" name="note" value="<?= e($pForm['note'] ?? '') ?>" maxlength="500" placeholder="např. odkud ho známe, na čem jsme se domluvili"></label>
       <button class="btn" type="submit">Přidat</button></form>
   </section>

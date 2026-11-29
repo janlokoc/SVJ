@@ -19,11 +19,13 @@ final class ReferralPageTest extends TestCase
     {
         $old = [pset('referral_reward'), pset('referral_welcome')];
         pset_save('referral_reward', '300');
-        pset_save('referral_welcome', '150');
+        pset_save('referral_welcome', '500');
+        $oldPrem = pset('referral_welcome_premium');
+        pset_save('referral_welcome_premium', '1000');
         try {
             $html = $this->view('ext/pricing/referral');
             $this->assertStringContainsString('<strong>300 Kč</strong>', $html);
-            $this->assertStringContainsString('slevu <strong>150 Kč</strong>', $html);
+            $this->assertStringContainsString('slevu <strong>500 Kč na Standard nebo 1 000 Kč na Premium</strong> na první rok', $html);
             $this->assertStringContainsString('Jak to funguje', $html);
             $this->assertStringContainsString('poprvé zaplatí roční edici', $html);
             $this->assertStringContainsString('nevyplácí v penězích', $html);
@@ -31,6 +33,7 @@ final class ReferralPageTest extends TestCase
         } finally {
             pset_save('referral_reward', $old[0]);
             pset_save('referral_welcome', $old[1]);
+            pset_save('referral_welcome_premium', $oldPrem);
         }
     }
 

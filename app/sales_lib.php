@@ -264,10 +264,11 @@ function about_photo_delete(): void
 
 // ---------- Doporučitelé: vlastní odkaz se slevou na první rok ----------
 // Provozovatel v Obchodu přidá doporučitele (člověka, ne dům). Ten dostane odkaz spolecnyweb.cz/?od=KÓD; web založený
-// přes odkaz dostane kredit = sleva (výchozí 500 Kč bez DPH), který se odečte od první roční platby za edici (billing: tenants.credit).
-// Sleduje se: kliknutí, založené weby, zaplacené weby.
+// přes odkaz dostane slevu na první roční platbu za edici (výchozí Standard 500 Kč, Premium 1 000 Kč bez DPH; welcome_grant()).
+// Po kliknutí web ukáže, kdo doporučuje („Jméno na webu“, např. jen křestní jméno). Sleduje se: kliknutí, založené a zaplacené weby.
 
 const PROMOTER_DISCOUNT = 500;
+const PROMOTER_DISCOUNT_PREMIUM = 1000;
 
 /** Kód z příjmení (bez diakritiky, malými písmeny), při shodě s číslem: „kysucan“, „kysucan2“. */
 function promoter_code_make(string $name): string
@@ -291,6 +292,8 @@ function promoter_save(array $in, ?int $id = null): array
     $name = trim((string) ($in['name'] ?? ''));
     $code = strtolower(trim((string) ($in['code'] ?? '')));
     $discount = (int) ($in['discount'] ?? PROMOTER_DISCOUNT);
+    $discountPrem = (int) ($in['discount_premium'] ?? PROMOTER_DISCOUNT_PREMIUM);
+    $display = mb_substr(trim((string) ($in['display'] ?? '')), 0, 80);
     $err = [];
     if ($name === '' || mb_strlen($name) > 120) {
         $err[] = 'Zadejte jméno doporučitele.';
@@ -303,7 +306,7 @@ function promoter_save(array $in, ?int $id = null): array
     } elseif ($code !== '' && pq('SELECT 1 FROM promoters WHERE code = ? AND id <> ?', [$code, (int) $id])->fetchColumn()) {
         $err[] = 'Kód „' . $code . '“ už má jiný doporučitel.';
     }
-    if ($discount < 0 || $discount > 100000) {
+    if ($discount < 0 || $discount > 100000 || $discountPrem < 0 || $discountPrem > 100000) {
         $err[] = 'Sleva musí být 0 až 100 000 Kč.';
     }
     if ($err) {
@@ -311,9 +314,10 @@ function promoter_save(array $in, ?int $id = null): array
     }
     $note = mb_substr(trim((string) ($in['note'] ?? '')), 0, 500);
     if ($id) {
-        pq('UPDATE promoters SET name = ?, code = COALESCE(NULLIF(?, \'\'), code), discount = ?, note = ?, active = ? WHERE id = ?', [$name, $code, $discount, $note, !empty($in['active']) ? 1 : 0, $id]);
+        pq('UPDATE promoters SET name = ?, code = COALESCE(NULLIF(?, \'\'), code), discount = ?, discount_premium = ?, display = ?, note = ?, active = ? WHERE id = ?',
+            [$name, $code, $discount, $discountPrem, $display, $note, !empty($in['active']) ? 1 : 0, $id]);
     } else {
-        pq('INSERT INTO promoters (name, code, discount, note, active, created_at) VALUES (?,?,?,?,1,?)', [$name, $code, $discount, $note, date('Y-m-d H:i:s')]);
+        pq('INSERT INTO promoters (name, code, discount, discount_premium, display, note, active, created_at) VALUES (?,?,?,?,?,?,1,?)', [$name, $code, $discount, $discountPrem, $display, $note, date('Y-m-d H:i:s')]);
     }
     return [];
 }
@@ -327,11 +331,16 @@ function promoter_by_code(string $code): ?array
     $p = pq('SELECT * FROM promoters WHERE code = ? AND active = 1', [$code])->fetch();
     return $p ?: null;
 }
+/** Jak se doporučitel ukáže na webu po kliknutí na odkaz („Jméno na webu“, jinak celé jméno). */
+function promoter_display(array $p): string
+{
+    return trim((string) ($p['display'] ?? '')) !== '' ? trim((string) $p['display']) : (string) $p['name'];
+}
 function promoter_link(array $p): string
 {
     return platform_url('/') . '?od=' . rawurlencode($p['code']);
 }
-/** Nový web přišel přes odkaz doporučitele: zapíše ho a připíše kredit = sleva na první roční platbu. Jen jednou za web. */
+/** Nový web přišel přes odkaz doporučitele: zapíše ho a dá mu slevu na první roční platbu podle edice. Jen jednou za web. */
 function promoter_register(int $promoterId, string $slug): bool
 {
     $p = pq('SELECT * FROM promoters WHERE id = ? AND active = 1', [$promoterId])->fetch();
@@ -339,9 +348,10 @@ function promoter_register(int $promoterId, string $slug): bool
     if (!$p || !$t || (int) ($t['promoter_id'] ?? 0) || !empty($t['demo'])) {
         return false;
     }
-    pq('UPDATE tenants SET promoter_id = ?, promoter_discount = ?, credit = credit + ? WHERE slug = ?', [$p['id'], (int) $p['discount'], (int) $p['discount'], $slug]);
+    pq('UPDATE tenants SET promoter_id = ?, promoter_discount = ? WHERE slug = ?', [$p['id'], (int) $p['discount'], $slug]);
+    welcome_grant($slug, (int) $p['discount'], (int) ($p['discount_premium'] ?? 0), promoter_display($p));
     pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), '', function_exists('client_ip') ? client_ip() : '', 'Registrace přes odkaz doporučitele',
-        $p['name'] . ' · ' . $slug . ' · sleva ' . (int) $p['discount'] . ' Kč']);
+        $p['name'] . ' · ' . $slug . ' · sleva ' . welcome_text((int) $p['discount'], (int) ($p['discount_premium'] ?? 0))]);
     return true;
 }
 /** Kliknutí na odkaz (jednou za návštěvu, ne roboti). */
@@ -350,21 +360,21 @@ function promoter_click(array $p): void
     if (($_SESSION['promo']['id'] ?? 0) !== (int) $p['id'] && !preg_match('~bot|crawl|spider|preview~i', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) {
         pq('UPDATE promoters SET clicks = clicks + 1 WHERE id = ?', [$p['id']]);
     }
-    $_SESSION['promo'] = ['id' => (int) $p['id'], 'name' => $p['name'], 'discount' => (int) $p['discount']];
+    $_SESSION['promo'] = ['id' => (int) $p['id'], 'name' => promoter_display($p), 'discount' => (int) $p['discount'], 'discount_premium' => (int) ($p['discount_premium'] ?? 0)];
 }
 /** Doporučitelé s výsledky: kliknutí, založené weby (s názvy) a kolik z nich už zaplatilo. */
 function promoter_overview(): array
 {
     $out = [];
     foreach (pq('SELECT * FROM promoters ORDER BY active DESC, name')->fetchAll() as $p) {
-        $sites = pq('SELECT slug, name, created_at, promoter_discount FROM tenants WHERE promoter_id = ? ORDER BY created_at DESC', [$p['id']])->fetchAll();
+        $sites = pq('SELECT slug, name, created_at, promoter_discount, welcome_used FROM tenants WHERE promoter_id = ? ORDER BY created_at DESC', [$p['id']])->fetchAll();
         foreach ($sites as &$s) {
             $s['paid'] = sales_tenant_paid($s['slug']);
         }
         unset($s);
         $paid = array_filter($sites, fn($s) => $s['paid']);
         $out[] = $p + ['link' => promoter_link($p), 'sites' => $sites, 'registered' => count($sites), 'paid_count' => count($paid),
-            'discount_used' => array_sum(array_map(fn($s) => (int) $s['promoter_discount'], $paid))];
+            'discount_used' => (int) pq("SELECT COALESCE(SUM(p.welcome), 0) FROM payments p JOIN tenants t ON t.slug = p.tenant WHERE t.promoter_id = ? AND p.status = 'paid'", [$p['id']])->fetchColumn()];
     }
     return $out;
 }
