@@ -96,6 +96,23 @@ final class NovinkyTest extends TestCase
         $this->assertSame('', maintenance_bar(), 'konec před začátkem = neplatné');
     }
 
+    /** Uložené obchodní podmínky se starou větou o dostupnosti dostanou 99,5 % (oprava: na stagingu migrace v40 větu nezměnila). */
+    public function testTermsMigrationReplacesAvailabilitySentence(): void
+    {
+        $pdo = new \PDO('sqlite::memory:');
+        $pdo->exec('CREATE TABLE platform_settings (key TEXT PRIMARY KEY, value TEXT)');
+        $old = 'Úvod. Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Usiluje o nepřetržitou dostupnost, konkrétní míru dostupnosti však nezaručuje. Plánovanou údržbu provádí pokud možno v noci a delší odstávku oznamuje předem. Závěr.';
+        $pdo->prepare('INSERT INTO platform_settings VALUES (?, ?), (?, ?)')->execute(['terms', $old, 'other', $old]);
+        platform_terms_2026_11($pdo);
+        platform_terms_2026_11($pdo);
+        $new = (string) $pdo->query("SELECT value FROM platform_settings WHERE key = 'terms'")->fetchColumn();
+        $this->assertStringContainsString('Cílová dostupnost služby je 99,5 %', $new);
+        $this->assertStringStartsWith('Úvod. ', $new);
+        $this->assertStringEndsWith(' Závěr.', $new);
+        $this->assertSame(1, substr_count($new, '99,5 %'));
+        $this->assertSame($old, $pdo->query("SELECT value FROM platform_settings WHERE key = 'other'")->fetchColumn(), 'jiná nastavení beze změny');
+    }
+
     public function testMeetingLiveIsBooleanOnly(): void
     {
         $this->assertIsBool(meeting_live_anywhere());
