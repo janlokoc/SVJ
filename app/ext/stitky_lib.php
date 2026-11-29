@@ -28,7 +28,7 @@ const STITKY_SOURCES = ['evidence' => 'Vlastník dle evidence (z katastru)', 'uc
 const STITKY_DEFAULT = [
     'name' => 'Zvonkové tablo', 'w' => 60.0, 'h' => 18.0, 'cols' => 3, 'rows' => 14, 'mt' => 22.5, 'ml' => 15.0, 'gx' => 0.0, 'gy' => 0.0,
     'font' => 'sans', 'size' => 14, 'bold' => 1, 'align' => 'center',
-    'names' => 'prijmeni', 'all' => 1, 'number' => 0, 'source' => 'evidence', 'note_order' => 'prijmeni', 'tenant' => 0,
+    'names' => 'prijmeni', 'all' => 1, 'family' => 1, 'number' => 0, 'source' => 'evidence', 'note_order' => 'prijmeni', 'tenant' => 0,
     'order' => 'vchod', 'entrance' => '*', 'ox' => 0.0, 'oy' => 0.0, 'marks' => 1, 'start' => 1,
 ];
 /** Tituly, které se na jmenovku netisknou. */
@@ -95,7 +95,7 @@ function stitky_normalize(array $in): array
     $num('ox', -20, 20);
     $num('oy', -20, 20);
     $int('start', 1, 400);
-    foreach (['bold', 'all', 'number', 'tenant', 'marks'] as $k) {
+    foreach (['bold', 'all', 'family', 'number', 'tenant', 'marks'] as $k) {
         if (array_key_exists($k, $in)) {
             $t[$k] = !empty($in[$k]) && (string) $in[$k] !== '0' ? 1 : 0;
         }
@@ -184,6 +184,7 @@ function stitky_people(string $text, string $order = 'prijmeni'): array
     $out = [];
     foreach (preg_split('/\s*(?:;|\n|,(?!\s*(?:s\.\s*r\.\s*o|a\.\s*s|spol|v\.\s*o\.\s*s|z\.\s*s|o\.\s*p\.\s*s|ph\.?\s*d|csc|mba|dis)\b)|\s+a\s+|\s*&\s*)\s*/iu', $text) as $part) {
         $part = trim(preg_replace('/\s+/u', ' ', $part), " ,\t");
+        $part = preg_replace('/^(?:SJM|SJ|BSM)\s+/u', '', $part);   // katastr: „SJ Novák Petr a Nováková Marie“ (společné jmění manželů)
         if ($part === '') {
             continue;
         }
@@ -210,11 +211,83 @@ function stitky_people(string $text, string $order = 'prijmeni'): array
         return !isset($seen[$k]) && ($seen[$k] = true);
     }));
 }
-/** Text jmenovky z osob podle šablony („Novák, Nováková“ / „Petr Novák, Marie Nováková“). */
+/**
+ * Mužská a ženská podoba téhož příjmení? (Novák/Nováková, Svoboda/Svobodová, Šimek/Šimková, Němec/Němcová, Havel/Havlová,
+ * Černý/Černá; nesklonná Jirků/Jirků i stejné příjmení dvou žen.) Pravidlem v PHP – bez AI, nic neopouští server.
+ */
+function stitky_same_family(string $a, string $b): bool
+{
+    $a = mb_strtolower($a);
+    $b = mb_strtolower($b);
+    if ($a === $b) {
+        return true;
+    }
+    foreach ([[$a, $b], [$b, $a]] as [$m, $f]) {
+        $cand = [$m . 'ová', $m . 'á'];
+        if (preg_match('/^(.+)[aeo]$/u', $m, $x)) {
+            $cand[] = $x[1] . 'ová';
+        }
+        if (preg_match('/^(.+)e([kcl])$/u', $m, $x)) {
+            $cand[] = $x[1] . $x[2] . 'ová';
+        }
+        if (preg_match('/^(.+)ý$/u', $m, $x)) {
+            $cand[] = $x[1] . 'á';
+        }
+        if (in_array($f, $cand, true)) {
+            return true;
+        }
+    }
+    return false;
+}
+/**
+ * Rodina jedním jménem: „Novákovi“, „Černí“ – když jsou na jednotce dva a víc lidí s jedním příjmením (manželé, rodiče
+ * s dětmi). Návrh odvodí z ženské podoby (Nováková → Novákovi, Černá → Černí); bez ní (dva muži) nic nenavrhne.
+ * Vrací [příjmení rodiny, křestní jména] nebo null.
+ */
+function stitky_family(array $people): ?array
+{
+    if (count($people) < 2) {
+        return null;
+    }
+    foreach ($people as $p) {
+        if (!stitky_same_family($people[0]['last'], $p['last']) || preg_match('/[\s.\d]/u', $p['last'])) {
+            return null;   // jiné příjmení, firma nebo dvojité příjmení
+        }
+    }
+    $lasts = array_column($people, 'last');
+    $fem = null;
+    foreach ($lasts as $l) {
+        if (preg_match('/(ová|á)$/u', $l) && ($fem === null || mb_strlen($l) > mb_strlen($fem))) {
+            $fem = $l;
+        }
+    }
+    if ($fem === null) {
+        $same = count(array_unique(array_map('mb_strtolower', $lasts))) === 1 && preg_match('/[ůíoe]$/u', $lasts[0]);
+        return $same ? [$lasts[0], array_column($people, 'first')] : null;   // nesklonné (Jirků, Krejčí) zůstává
+    }
+    if (preg_match('/^(.+)ová$/u', $fem, $x)) {
+        $family = $x[1] . 'ovi';
+    } elseif (preg_match('/^(.+)á$/u', $fem, $x)) {
+        $family = $x[1] . 'í';
+    } else {
+        return null;
+    }
+    return [$family, array_column($people, 'first')];
+}
+/** Text jmenovky z osob podle šablony („Novák, Nováková“ / „Petr Novák, Marie Nováková“ / s rodinou „Novákovi“). */
 function stitky_format(array $people, array $t): string
 {
     if ($t['names'] === 'zadne' || !$people) {
         return '';
+    }
+    if ($t['all'] && !empty($t['family']) && ($fam = stitky_family($people))) {
+        [$family, $firsts] = $fam;
+        $firsts = array_values(array_filter($firsts, fn($f) => $f !== ''));
+        if ($t['names'] === 'cele' && count($firsts) === count($people) && count($firsts) <= 3) {
+            $last = array_pop($firsts);
+            return ($firsts ? implode(', ', $firsts) . ' a ' : '') . $last . ' ' . $family;
+        }
+        return $family;
     }
     if (!$t['all']) {
         $people = [$people[0]];

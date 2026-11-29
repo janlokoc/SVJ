@@ -58,15 +58,41 @@ final class StitkyTest extends TestCase
         $this->assertSame([['first' => '', 'last' => 'Lipová 12 s.r.o.']], stitky_people('Lipová 12 s.r.o.'));
         $this->assertSame([['first' => 'Petr', 'last' => 'Novák']], stitky_people('Novák Petr; Novák Petr'), 'stejná osoba jednou');
         $this->assertSame([], stitky_people(''));
+        // Katastr píše společné jmění manželů předponou „SJ“ / „SJM“ – na jmenovku nepatří (dřív vznikalo „SJ, Nováková“).
+        $this->assertSame([['first' => 'Petr', 'last' => 'Novák'], ['first' => 'Marie', 'last' => 'Nováková']], stitky_people('SJ Novák Petr a Nováková Marie'));
+        $this->assertSame([['first' => 'Petr', 'last' => 'Novák'], ['first' => 'Marie', 'last' => 'Nováková']], stitky_people('SJM Novák Petr a Nováková Marie'));
+    }
+
+    /** Rodina jedním jménem: pravidla české přechýlení, bez AI. */
+    public function testFamilyName(): void
+    {
+        $t = stitky_normalize([]);
+        $f = fn(string $owners) => stitky_format(stitky_people($owners), $t);
+        $this->assertSame('Novákovi', $f('SJ Novák Petr a Nováková Marie'));
+        $this->assertSame('Svobodovi', $f('Svoboda Jan a Svobodová Eva'));
+        $this->assertSame('Šimkovi', $f('Šimek Karel a Šimková Jana'));
+        $this->assertSame('Němcovi', $f('Němec Ota; Němcová Iva'));
+        $this->assertSame('Havlovi', $f('Havel Petr a Havlová Olga'));
+        $this->assertSame('Černí', $f('Černý Jan a Černá Eva'));
+        $this->assertSame('Novákovi', $f('Nováková Eva a Nováková Jana'), 'matka a dcera');
+        $this->assertSame('Jirků', $f('Jirků Jan a Jirků Eva'), 'nesklonné příjmení');
+        $this->assertSame('Novák, Dvořáková', $f('Novák Petr a Dvořáková Eva'), 'různá příjmení zůstanou');
+        $this->assertSame('Novák', $f('Novák Petr; Novák Jan'), 'dva muži: bez ženské podoby nic nenavrhne');
+        $this->assertSame('Dvořáková-Procházková, Procházka', $f('Dvořáková-Procházková Eva a Procházka Jan'));
+        $this->assertSame('Novák', $f('Novák Petr'), 'jeden vlastník');
+        $this->assertSame('Petr a Marie Novákovi', stitky_format(stitky_people('Novák Petr a Nováková Marie'), stitky_normalize(['names' => 'cele'])));
+        $this->assertSame('Novák', stitky_format(stitky_people('Novák Petr a Nováková Marie'), stitky_normalize(['all' => '0'])), 'jen první vlastník');
     }
 
     public function testFormatModes(): void
     {
         $p = stitky_people('Novák Petr a Nováková Marie');
         $t = stitky_normalize([]);
-        $this->assertSame('Novák, Nováková', stitky_format($p, $t));
+        $this->assertSame('Novákovi', stitky_format($p, $t), 'výchozí: rodina jedním jménem');
+        $this->assertSame('Novák, Nováková', stitky_format($p, stitky_normalize(['family' => '0'])));
         $this->assertSame('Novák', stitky_format($p, stitky_normalize(['all' => '0'])));
-        $this->assertSame('Petr Novák, Marie Nováková', stitky_format($p, stitky_normalize(['names' => 'cele'])));
+        $this->assertSame('Petr a Marie Novákovi', stitky_format($p, stitky_normalize(['names' => 'cele'])));
+        $this->assertSame('Petr Novák, Marie Nováková', stitky_format($p, stitky_normalize(['names' => 'cele', 'family' => '0'])));
         $this->assertSame('', stitky_format($p, stitky_normalize(['names' => 'zadne'])));
         $this->assertSame('Dvořák', stitky_format(stitky_people('Dvořák Tomáš a Dvořák Jan'), $t), 'stejné příjmení jednou');
     }
@@ -95,13 +121,13 @@ final class StitkyTest extends TestCase
         $this->account($b, 'Lukáš Černý', 'tenant');
         $this->account($c, 'Hana Procházková', 'owner');
 
-        $t = stitky_normalize([]);
+        $t = stitky_normalize(['family' => '0']);
         $l = array_column($this->mine($t), null, 'unit_id');
         $this->assertSame('Novák, Nováková', $l[$a]['text']);
         $this->assertSame('Dvořák', $l[$b]['text'], 'bez volby nájemníka vlastník');
         $this->assertSame('Procházková', $l[$c]['text'], 'prázdná evidence → účet vlastníka');
 
-        $l = array_column($this->mine(stitky_normalize(['tenant' => '1'])), null, 'unit_id');
+        $l = array_column($this->mine(stitky_normalize(['tenant' => '1', 'family' => '0'])), null, 'unit_id');
         $this->assertSame('Černý', $l[$b]['text'], 'u jednotky s nájemníkem nájemník');
         $this->assertTrue($l[$b]['tenant']);
         $this->assertSame('Novák, Nováková', $l[$a]['text'], 'bez nájemníka zůstává vlastník');

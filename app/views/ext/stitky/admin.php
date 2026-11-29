@@ -48,6 +48,7 @@ $per = $t['cols'] * $t['rows'];
         <label>Evidence uvádí jména <select name="note_order"><option value="prijmeni"<?= $t['note_order'] === 'prijmeni' ? ' selected' : '' ?>>Příjmení Jméno (jako katastr)</option><option value="jmeno"<?= $t['note_order'] === 'jmeno' ? ' selected' : '' ?>>Jméno Příjmení</option></select></label>
       </div>
       <label class="check"><input type="checkbox" name="all" value="1"<?= $t['all'] ? ' checked' : '' ?>> <span>Všechna jména na jednotce <small>Jinak jen první vlastník (např. jen „Novák“ místo „Novák, Nováková“).</small></span></label>
+      <label class="check"><input type="checkbox" name="family" value="1"<?= !empty($t['family']) ? ' checked' : '' ?>> <span>Rodinu jedním jménem <small>Manželé a rodina s jedním příjmením dostanou společnou jmenovku: „Novákovi“ místo „Novák, Nováková“ (s celými jmény „Petr a Marie Novákovi“). Platí jen při tisku všech jmen; kde se to nehodí, napište vlastní text.</small></span></label>
       <label class="check"><input type="checkbox" name="number" value="1"<?= $t['number'] ? ' checked' : '' ?>> <span>Číslo jednotky <small>Před jménem, menším písmem – hodí se na schránky.</small></span></label>
       <label class="check"><input type="checkbox" name="tenant" value="1"<?= $t['tenant'] ? ' checked' : '' ?>> <span>U jednotky s nájemníkem tisknout nájemníka <small>Podle účtů nájemníků na webu; bez účtu nájemníka zůstane vlastník.</small></span></label>
     </section>
@@ -68,6 +69,7 @@ $per = $t['cols'] * $t['rows'];
         <?php endif ?>
         <label>Začít od štítku č. <input type="number" name="start" min="1" max="<?= $per ?>" value="<?= $t['start'] ?>"></label>
       </div>
+      <?php if (count(entrances()) > 1): ?><p class="hint">Každý vchod má vlastní tablo? Nechte „Všechny vchody“ a v náhledu tisku vyberte vchod – vytiskne se (nebo uloží do PDF) jen ten.</p><?php endif ?>
       <p class="hint">„Začít od štítku“ se hodí na načatý arch: štítky se počítají po řádcích zleva doprava, prvních několik zůstane prázdných.</p>
     </section>
 

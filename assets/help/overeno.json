@@ -265,11 +265,13 @@
   },
   "stitky-na-zvonky": {
     "date": "2026-11-29",
-    "checks": 14,
+    "checks": 17,
     "steps": [
-      "Jednotky → Štítky na zvonky otevřely novou šablonu (60 × 18 mm, 3 × 14 = 42 štítků na A4) s upozorněním na souhlas obyvatel; jména z evidence bez titulů a údaje SJM („Novák, Nováková“). Při šířce 75 mm web po uložení napsal, že štítky přesahují šířku A4 o 30 mm.",
-      "Se šablonou 60 × 18 mm, posunem 1,5 mm doprava a 0,5 mm nahoru a začátkem od štítku č. 4 ukázal náhled 11 štítků na jednom archu A4; první štítek leží na pozici č. 4 přesně 16,5 mm zleva a 40 mm shora a měří 60 × 18 mm. Vlastní text „Novákovi“ se vytiskne místo „Novák, Nováková“, vynechaná jednotka B/3 chybí a dlouhé jméno se zmenšilo, aby se vešlo.",
+      "Jednotky → Štítky na zvonky otevřely novou šablonu (60 × 18 mm, 3 × 14 = 42 štítků na A4) s upozorněním na souhlas obyvatel; jména z evidence bez titulů a údaje SJM; manželé Novák a Nováková dostali společnou jmenovku „Novákovi“. Při šířce 75 mm web po uložení napsal, že štítky přesahují šířku A4 o 30 mm.",
+      "Se šablonou 60 × 18 mm, posunem 1,5 mm doprava a 0,5 mm nahoru a začátkem od štítku č. 4 ukázal náhled 11 štítků na jednom archu A4; první štítek leží na pozici č. 4 přesně 16,5 mm zleva a 40 mm shora a měří 60 × 18 mm. Vlastní text „Nováková“ se vytiskne místo „Novákovi“, z katastru zapsaných „SJ Malý Tomáš a Malá Jana“ je jmenovka „Malí“, vynechaná jednotka B/3 chybí a dlouhé jméno se zmenšilo, aby se vešlo.",
       "Tisk z prohlížeče (Chromium) do PDF dal jednu stránku A4 bez okrajů.",
+      "V náhledu tisku odkaz „Tisknout: … B“ ukázal jen 5 štítků vchodu B (bez jmenovek z vchodu A) – každý vchod jde vytisknout nebo uložit do PDF zvlášť.",
+      "S vypnutou volbou „Rodinu jedním jménem“ byla jmenovka „Malý, Malá“, po zapnutí znovu „Malí“.",
       "V nové (druhé) šabloně je vlastní text i vynechání jednotky převzaté – platí pro všechny šablony.",
       "V edici Zdarma web další šablonu nezaložil a vrátil správce ke stávající."
     ],

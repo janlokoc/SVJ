@@ -22,7 +22,7 @@ $stitkyForm = function (int $id = 0) {
     $error = '';
     if ($GLOBALS['METHOD'] === 'POST') {
         $in = $_POST;
-        foreach (['bold', 'all', 'number', 'tenant', 'marks'] as $k) {
+        foreach (['bold', 'all', 'family', 'number', 'tenant', 'marks'] as $k) {
             $in[$k] = isset($_POST[$k]) ? '1' : '0';   // nezaškrtnuté políčko se neposílá
         }
         $r = stitky_save($id, $in);
@@ -59,11 +59,17 @@ $route('POST', '/admin/jednotky/stitky/(\d+)/smazat', function (int $id) {
 $route('GET', '/admin/jednotky/stitky/(\d+)/tisk', function (int $id) {
     require_admin();
     $t = stitky_template($id) ?? not_found();
+    // Každý vchod zvlášť (vlastní arch / PDF): ?vchod=… u šablony pro všechny vchody.
+    $ents = $t['entrance'] === '*' ? entrances() : [];
+    $vchod = isset($_GET['vchod']) && in_array((string) $_GET['vchod'], $ents, true) ? (string) $_GET['vchod'] : null;
+    if ($vchod !== null) {
+        $t['entrance'] = $vchod;
+    }
     $labels = stitky_print_labels($t, stitky_labels($t));
     $GLOBALS['LAYOUT'] = 'layout_bare';
     $GLOBALS['HEAD_EXTRA'] = ($GLOBALS['HEAD_EXTRA'] ?? '') . '<link rel="stylesheet" href="' . e(url('/admin/jednotky/stitky/' . $id . '/styl.css?v=' . substr(md5(json_encode($t)), 0, 8))) . '">'
         . '<script src="' . e(asset('stitky.js')) . '" defer></script>';
-    render('ext/stitky/print', ['title' => 'Tisk: ' . $t['name'], 't' => $t, 'sheets' => stitky_sheets($t, $labels), 'count' => count($labels), 'marks' => count(stitky_marks($t))]);
+    render('ext/stitky/print', ['title' => 'Tisk: ' . $t['name'] . ($vchod !== null ? ' – ' . trim(unit_prefix() . ' ' . $vchod) : ''), 't' => $t, 'ents' => count($ents) > 1 ? $ents : [], 'vchod' => $vchod, 'sheets' => stitky_sheets($t, $labels), 'count' => count($labels), 'marks' => count(stitky_marks($t))]);
 });
 
 $route('GET', '/admin/jednotky/stitky/(\d+)/styl\.css', function (int $id) {
