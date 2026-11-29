@@ -467,7 +467,7 @@ function api_document_save(array $m, ?array $file): array|string
             }
             q('UPDATE documents SET filename = ?, original_name = ?, size = ?, external_url = NULL WHERE id = ?', [$file[0], $file[1], $file[2], $id]);
         }
-        return [$id, false];
+        return [$id, false, api_document_core($id, (string) ($m['core'] ?? ''))];
     }
     if (!$file) {
         return 'Chybí soubor';
@@ -475,7 +475,28 @@ function api_document_save(array $m, ?array $file): array|string
     q('INSERT INTO documents (title, category, visibility, doc_date, filename, original_name, size, unit_id) VALUES (?,?,?,?,?,?,?,?)', [$title, $cat, $vis, $date ?: null, $file[0], $file[1], $file[2], $unitId]);
     $id = (int) db()->lastInsertId();
     api_ref_save('document', $ext, $id);
-    return [$id, true];
+    return [$id, true, api_document_core($id, (string) ($m['core'] ?? ''))];
+}
+/**
+ * Zařazení mezi Základní dokumenty (stanovy, domovní řád…) podle druhu, který rozpoznal převádějící asistent (12/2026) –
+ * web pak dokument nemusí analyzovat vlastní AI. Obsazené místo se nepřepíše. Vrací 'ok', 'taken', 'unknown' nebo ''.
+ */
+function api_document_core(int $id, string $core): string
+{
+    if ($core === '' || !function_exists('core_doc')) {
+        return '';
+    }
+    if (!isset(CORE_DOCS[$core])) {
+        return 'unknown';
+    }
+    $cur = core_doc($core);
+    if ($cur && (int) $cur['id'] !== $id) {
+        return 'taken';
+    }
+    q('DELETE FROM settings WHERE `key` = ?', ['core_doc_' . $core]);
+    q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['core_doc_' . $core, (string) $id]);
+    q('UPDATE documents SET category = ? WHERE id = ?', [CORE_DOCS[$core][1], $id]);
+    return 'ok';
 }
 /**
  * Lidé: účet obyvatele s jednotkami (podle označení). Pozvánky se neposílají – pošle je výbor, až bude web připravený.
@@ -651,6 +672,7 @@ function api_prompts(): array
     $rules = "\n\nRozhoduj sám podle těchto pravidel a na nic se mě neptej; sporné případy rozhodni podle nich a vypiš je na konci:\n"
         . "- Dokumenty: všechny nahraj jen pro přihlášené (visibility residents) – web je tak stejně uloží; zveřejnit je může výbor sám. Aktuality s osobními údaji (jména, telefony) jen pro přihlášené, ostatní veřejně.\n"
         . "- Kategorie dokumentů: stanovy a smlouvy (zakladni), pozvánky (pozvanky), zápisy (zapisy), účetní závěrky (uzaverky), revizní a technické zprávy, PENB, návody k zařízením (technicke), nabídky a projekty (nabidky), formuláře (formulare), ostatní (oznameni).\n"
+        . "- Základní dokumenty: rozpoznáš-li podle názvu a obsahu " . implode(', ', array_map(fn($k, $d) => mb_strtolower($d[0]) . " (core=$k)", array_keys(CORE_DOCS), CORE_DOCS)) . ", pošli u dokumentu i core – web ho sám zařadí do správné sekce. Má-li dokument víc verzí, core dej jen té nejnovější.\n"
         . "- Texty aktualit vyčisti od zbytků webu (menu, patičky, „číst dál“), obsah neměň.\n"
         . "- Revize a kontroly s datem (plyn, elektro, hromosvod, hydranty, hasicí přístroje, komíny, výtahy…) zapiš nástrojem import_maintenance (naposledy provedeno, interval v měsících nebo příští termín) – web pak termín hlídá. Do termínů (events) je nedávej.\n"
         . "- Co v podkladech chybí (např. kontakty na výbor nebo havarijní linky), nevymýšlej – jen to uveď v závěrečném přehledu.\n"
@@ -706,8 +728,8 @@ function api_mcp_tools(array $key): array
             'inputSchema' => ['type' => 'object', 'required' => ['people'], 'properties' => ['people' => ['type' => 'array', 'items' => ['type' => 'object']]]]],
         ['name' => 'import_maintenance', 'scope' => 'maintenance:write', 'title' => 'Převod: revize a kontroly', 'description' => 'Zapíše revize do Hlídání revizí {ext_id, title, contractor, last_date, interval_months, next_date, note}; web pak termín hlídá a upozorní předem.',
             'inputSchema' => ['type' => 'object', 'required' => ['items'], 'properties' => ['items' => ['type' => 'array', 'items' => ['type' => 'object']]]]],
-        ['name' => 'upload_document', 'scope' => 'documents:write', 'title' => 'Převod: dokument', 'description' => 'Nahraje jeden dokument {filename, content_base64, title, category, date, visibility, unit, ext_id}. Větší soubory raději přes REST /api/v1/documents.',
-            'inputSchema' => ['type' => 'object', 'required' => ['filename', 'content_base64'], 'properties' => ['filename' => ['type' => 'string'], 'content_base64' => ['type' => 'string'], 'title' => ['type' => 'string'], 'category' => ['type' => 'string', 'enum' => array_keys(CATEGORIES)],
+        ['name' => 'upload_document', 'scope' => 'documents:write', 'title' => 'Převod: dokument', 'description' => 'Nahraje jeden dokument {filename, content_base64, title, category, date, visibility, unit, ext_id, core}. core = druh základního dokumentu (stanovy, domovni-rad…) – web ho zařadí do Základních dokumentů; obsazené místo nepřepíše (odpověď core: taken). Větší soubory raději přes REST /api/v1/documents.',
+            'inputSchema' => ['type' => 'object', 'required' => ['filename', 'content_base64'], 'properties' => ['filename' => ['type' => 'string'], 'content_base64' => ['type' => 'string'], 'title' => ['type' => 'string'], 'category' => ['type' => 'string', 'enum' => array_keys(CATEGORIES)], 'core' => ['type' => 'string', 'enum' => array_keys(CORE_DOCS)],
                 'date' => ['type' => 'string'], 'visibility' => ['type' => 'string', 'enum' => ['public', 'residents']], 'unit' => ['type' => 'string'], 'ext_id' => ['type' => 'string']]]],
         ['name' => 'create_post', 'scope' => 'posts:write', 'title' => 'Zveřejnit aktualitu', 'description' => 'Zveřejní aktualitu na webu domu a pošle upozornění obyvatelům. Jen na výslovný pokyn uživatele s potvrzeným textem.',
             'inputSchema' => ['type' => 'object', 'required' => ['title', 'body'], 'properties' => ['title' => ['type' => 'string', 'maxLength' => 200], 'body' => ['type' => 'string', 'maxLength' => 20000],
@@ -779,7 +801,7 @@ function api_mcp_call(array $key, string $name, array $a): array
                 @unlink(UPLOAD_DIR . '/' . $file[0]);
                 return $text($r, true);
             }
-            return $text(['id' => $r[0], 'created' => $r[1]]);
+            return $text(['id' => $r[0], 'created' => $r[1]] + (($r[2] ?? '') !== '' ? ['core' => $r[2]] : []));
         case 'create_post':
             $title = trim((string) ($a['title'] ?? ''));
             $body = trim((string) ($a['body'] ?? ''));
@@ -853,7 +875,7 @@ function api_openapi(): array
             '/contacts' => ['put' => ['summary' => 'Převod: kontakty – upsert podle ext_id (jinak skupina + jméno)', 'x-scope' => 'contacts:write', 'requestBody' => $body('ContactIn'), 'responses' => $saved]],
             '/people' => ['post' => ['summary' => 'Převod: účty obyvatel s jednotkami; pozvánky se neposílají', 'x-scope' => 'people:write', 'requestBody' => $body('PersonIn'), 'responses' => $saved]],
             '/maintenance' => ['put' => ['summary' => 'Převod: revize a kontroly do Hlídání revizí – upsert podle ext_id (jinak názvu)', 'x-scope' => 'maintenance:write', 'requestBody' => $body('MaintenanceIn'), 'responses' => $saved]],
-            '/documents' => ['post' => ['summary' => 'Převod: jeden dokument (multipart pole file, nebo JSON content_base64); upsert podle ext_id', 'x-scope' => 'documents:write',
+            '/documents' => ['post' => ['summary' => 'Převod: jeden dokument (multipart pole file, nebo JSON content_base64); upsert podle ext_id; pole core (stanovy, domovni-rad…) zařadí dokument do Základních dokumentů', 'x-scope' => 'documents:write',
                 'requestBody' => ['content' => ['multipart/form-data' => ['schema' => ['$ref' => '#/components/schemas/DocumentIn']], 'application/json' => ['schema' => ['$ref' => '#/components/schemas/DocumentIn']]]], 'responses' => $saved]],
         ],
         'components' => [

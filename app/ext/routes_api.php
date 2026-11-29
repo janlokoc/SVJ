@@ -189,7 +189,7 @@ $route('POST', '/api/v1/documents', function () use ($apiAuth, $apiDone) {
         $apiDone(400, ['ok' => false, 'error' => $r]);
     }
     [$id, $created] = $r;
-    $apiDone($created ? 201 : 200, ['ok' => true, 'id' => $id, 'created' => $created], ($created ? 'dokument nový ' : 'dokument upraven ') . $id);
+    $apiDone($created ? 201 : 200, ['ok' => true, 'id' => $id, 'created' => $created] + (($r[2] ?? '') !== '' ? ['core' => $r[2]] : []), ($created ? 'dokument nový ' : 'dokument upraven ') . $id);
 });
 $route('PUT', '/api/v1/maintenance', function () use ($apiAuth, $apiDone, $apiJson, $apiRows) {
     $apiAuth('maintenance:write');
