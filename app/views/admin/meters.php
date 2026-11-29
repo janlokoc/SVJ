@@ -1,7 +1,7 @@
 <?php /* Dálkové odečty: $remote, $prev, $withData, $units, $bySource, $notices, $plan, $missing, $meterMissing, $pending, $apiUrl, $apiBase, $apiToken, $apiLast, $apiFails, $apiLog, $history, $preview */
 $prevName = month_label($prev); ?>
 <div class="wrap page narrow">
-  <p><a href="<?= url('/admin/odecty') ?>">← Odečty měřidel</a></p>
+  <p><a href="<?= url('/admin/odecty') ?>">← Odečty měřidel</a> · <a href="<?= url('/admin/odecty/meridla') ?>">Měřidla a jejich jednotky</a></p>
   <header class="page-head"><h1>Dálkové odečty</h1>
     <p class="lead">Od 1. 1. 2027 musí být měřidla tepla, teplé vody a indikátory topných nákladů odečitatelná na dálku a obyvatelé mají každý měsíc dostat informaci o své spotřebě. Data Vám dodá odečtová firma (soubor nebo automaticky) – web je ukáže obyvatelům a upozorní je.</p></header>
 
@@ -59,12 +59,12 @@ $prevName = month_label($prev); ?>
     <h2>Nahrát data od odečtové firmy</h2>
     <p>Soubor CSV (z Excelu „Uložit jako CSV“). Sloupce web pozná podle záhlaví: <strong>jednotka</strong> nebo <strong>číslo měřidla</strong>, <strong>druh</strong> (teplá voda, studená voda, teplo, indikátor…), <strong>stav</strong> a <strong>datum odečtu</strong>. Opakované nahrání stejných dat nic nezdvojí.</p>
     <?php if ($preview): ?>
-      <div class="flash flash-<?= $preview['bad'] ? 'info' : 'ok' ?>">V souboru je <?= $preview['total'] ?> řádků: <strong><?= $preview['ok'] ?> v pořádku</strong><?= $preview['bad'] ? ', ' . count($preview['bad']) . (count($preview['bad']) >= 50 ? ' a více' : '') . ' s chybou (neuloží se)' : '' ?>.</div>
+      <div class="flash flash-<?= $preview['bad'] ? 'info' : 'ok' ?>">V souboru je <?= $preview['total'] ?> řádků: <strong><?= $preview['ok'] ?> v pořádku</strong><?= $preview['bad'] ? ', ' . count($preview['bad']) . (count($preview['bad']) >= 50 ? ' a více' : '') . ' s chybou' : '' ?>.<?= !empty($preview['nounit']) ? ' Z toho ' . (int) $preview['nounit'] . ' bez rozpoznané jednotky – po uložení je přiřadíte v části Měřidla. Ostatní chybné řádky se neuloží.' : ($preview['bad'] ? ' Chybné řádky se neuloží.' : '') ?></div>
       <?php if ($preview['sample']): ?><table class="table"><thead><tr><th>Jednotka</th><th>Měřidlo</th><th>Stav</th><th>Datum</th></tr></thead><tbody>
         <?php $un = unit_options(); foreach ($preview['sample'] as [, $d]): ?><tr><td data-label="Jednotka"><?= e($un[$d['unit_id']] ?? '') ?></td><td data-label="Měřidlo"><?= e(READING_KINDS[$d['kind']]) ?><?= $d['meter_no'] !== '' ? ' <small class="muted">č. ' . e($d['meter_no']) . '</small>' : '' ?></td><td data-label="Stav"><?= e(str_replace('.', ',', (string) $d['amount'])) ?></td><td data-label="Datum"><?= cz_date($d['read_date']) ?></td></tr><?php endforeach ?>
       </tbody></table><?php endif ?>
       <?php if ($preview['bad']): ?><details><summary>Řádky s chybou</summary><ul><?php foreach ($preview['bad'] as [$no, , $err]): ?><li>Řádek <?= $no + 1 ?>: <?= e($err) ?></li><?php endforeach ?></ul></details><?php endif ?>
-      <?php if ($preview['ok']): ?><form method="post" action="<?= url('/admin/odecty/dalkove') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="save"><input type="hidden" name="data" value="<?= e($preview['data']) ?>"><button class="btn" type="submit">Uložit <?= $preview['ok'] ?> odečtů</button></form><?php endif ?>
+      <?php if ($preview['ok'] || !empty($preview['nounit'])): ?><form method="post" action="<?= url('/admin/odecty/dalkove') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="save"><input type="hidden" name="data" value="<?= e($preview['data']) ?>"><button class="btn" type="submit">Uložit <?= $preview['ok'] ?> odečtů<?= !empty($preview['nounit']) ? ' a ' . (int) $preview['nounit'] . ' poslat k přiřazení' : '' ?></button></form><?php endif ?>
     <?php else: ?>
       <form method="post" action="<?= url('/admin/odecty/dalkove') ?>" enctype="multipart/form-data" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="preview">
         <label>Soubor CSV <input type="file" name="file" accept=".csv,.txt" required></label>

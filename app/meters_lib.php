@@ -7,6 +7,9 @@ declare(strict_types=1);
 // automaticky přes adresu pro příjem dat), ukáže obyvatelům měsíční spotřebu a upozorní je e-mailem.
 
 /** Druhy měřidel, které se odečítají na dálku: obyvatel je nezadává ručně. Výchozí podle zákona: teplá voda, teplo, indikátory. */
+// Přiřazení měřidel k jednotkám a čekající řádky bez jednotky patří do zálohy webu.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'meters_ready', 'tables' => ['meter_map', 'reading_unmatched']];
+
 function remote_kinds(): array
 {
     $v = setting('remote_kinds', 'tv,teplo,itn');
@@ -49,10 +52,128 @@ function meter_unit_from(string $label, string $meterNo, array $units): ?int
             return (int) $byNumber[0]['id'];
         }
     }
-    if ($meterNo !== '' && ($id = val('SELECT unit_id FROM readings WHERE meter_no = ? ORDER BY read_date DESC, id DESC LIMIT 1', [$meterNo]))) {
-        return (int) $id;
+    if ($meterNo !== '') {
+        meters_ready();
+        // Pevné přiřazení z obrazovky Měřidla má přednost před historií (měřidlo přesunuté nebo nové bez jednotky v datech).
+        if ($id = val('SELECT unit_id FROM meter_map WHERE meter_no = ? AND unit_id > 0 ORDER BY id DESC LIMIT 1', [$meterNo])) {
+            return (int) $id;
+        }
+        if ($id = val('SELECT unit_id FROM readings WHERE meter_no = ? ORDER BY read_date DESC, id DESC LIMIT 1', [$meterNo])) {
+            return (int) $id;
+        }
     }
     return null;
+}
+
+// ---------- Měřidla: přehled, pevné přiřazení k jednotce, nepřiřazené řádky ----------
+
+/** Přehled měřidel s výrobním číslem: jednotka (pevné přiřazení, jinak podle posledního odečtu), poslední odečet, počet odečtů. */
+function meter_list(): array
+{
+    meters_ready();
+    $map = [];
+    foreach (all('SELECT * FROM meter_map ORDER BY id') as $m) {
+        $map[$m['meter_no']] = $m;
+    }
+    $out = [];
+    foreach (all("SELECT meter_no, kind, COUNT(*) n, MAX(read_date) last_date FROM readings WHERE meter_no <> '' GROUP BY meter_no, kind ORDER BY meter_no") as $r) {
+        $last = one('SELECT unit_id, amount, read_date FROM readings WHERE meter_no = ? AND kind = ? ORDER BY read_date DESC, id DESC LIMIT 1', [$r['meter_no'], $r['kind']]);
+        $m = $map[$r['meter_no']] ?? null;
+        $out[$r['meter_no'] . '|' . $r['kind']] = ['meter_no' => $r['meter_no'], 'kind' => $r['kind'], 'unit_id' => $m ? (int) $m['unit_id'] : (int) $last['unit_id'], 'fixed' => (bool) $m,
+            'note' => $m['note'] ?? '', 'count' => (int) $r['n'], 'last_date' => (string) $last['read_date'], 'last_amount' => (float) $last['amount'],
+            'mismatch' => $m && (int) $m['unit_id'] !== (int) $last['unit_id']];
+    }
+    foreach ($map as $no => $m) {   // ručně přidané měřidlo, které ještě nemá odečet
+        if (!array_filter(array_keys($out), fn($k) => str_starts_with($k, $no . '|'))) {
+            $out[$no . '|' . $m['kind']] = ['meter_no' => $no, 'kind' => $m['kind'], 'unit_id' => (int) $m['unit_id'], 'fixed' => true, 'note' => $m['note'], 'count' => 0, 'last_date' => '', 'last_amount' => 0.0, 'mismatch' => false];
+        }
+    }
+    return array_values($out);
+}
+/**
+ * Pevně přiřadí měřidlo k jednotce. $from (Y-m-d) = od kdy: odečty od toho dne se přeřadí také (např. po přestěhování měřidla
+ * nebo opravě chybného přiřazení); '' = jen další odečty. Vrací počet přeřazených odečtů.
+ */
+function meter_assign(string $meterNo, string $kind, int $unitId, string $from = '', string $note = ''): int
+{
+    meters_ready();
+    $meterNo = mb_substr(trim($meterNo), 0, 50);
+    if ($meterNo === '' || !isset(READING_KINDS[$kind]) || !one('SELECT id FROM units WHERE id = ?', [$unitId])) {
+        return -1;
+    }
+    q('DELETE FROM meter_map WHERE meter_no = ?', [$meterNo]);
+    q('INSERT INTO meter_map (meter_no, kind, unit_id, note, updated_at) VALUES (?,?,?,?,?)', [$meterNo, $kind, $unitId, mb_substr(trim($note), 0, 200), date('Y-m-d H:i:s')]);
+    $moved = 0;
+    if ($from !== '' && valid_date($from)) {
+        $moved = q('UPDATE readings SET unit_id = ? WHERE meter_no = ? AND kind = ? AND read_date >= ? AND unit_id <> ?', [$unitId, $meterNo, $kind, $from, $unitId])->rowCount();
+    }
+    meter_unmatched_resolve();
+    return $moved;
+}
+/** Zruší pevné přiřazení (měřidlo se pak páruje zase podle jednotky v datech a historie). */
+function meter_unassign(string $meterNo): void
+{
+    meters_ready();
+    q('DELETE FROM meter_map WHERE meter_no = ?', [$meterNo]);
+}
+/**
+ * Řádky importu / příjmu bez rozpoznané jednotky (jinak v pořádku) uloží do reading_unmatched, ať je správce přiřadí.
+ * Stejný řádek dvakrát neuloží. Vrací počet nových.
+ */
+function meter_unmatched_store(array $checked, string $source): int
+{
+    meters_ready();
+    $n = 0;
+    foreach ($checked as $c) {
+        [, $d, $err, $r] = $c + [3 => []];
+        if ($d || !str_starts_with((string) $err, 'Neznámá jednotka')) {
+            continue;
+        }
+        $kind = meter_kind_from((string) ($r['kind'] ?? ''));
+        $amount = str_replace([' ', "\u{a0}", ','], ['', '', '.'], trim((string) ($r['amount'] ?? '')));
+        $dd = trim((string) ($r['date'] ?? ''));
+        $date = preg_match('~^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})~', $dd, $m) ? sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]) : substr($dd, 0, 10);
+        $meter = mb_substr(trim((string) ($r['meter_no'] ?? '')), 0, 50);
+        if (!$kind || !is_numeric($amount) || !valid_date($date) || $date > date('Y-m-d')) {
+            continue;   // jiná chyba než jednotka – přiřazení by nepomohlo
+        }
+        if (one('SELECT id FROM reading_unmatched WHERE meter_no = ? AND kind = ? AND read_date = ? AND unit_label = ?', [$meter, $kind, $date, mb_substr(trim((string) ($r['unit'] ?? '')), 0, 50)])) {
+            continue;
+        }
+        q('INSERT INTO reading_unmatched (unit_label, meter_no, kind, amount, read_date, source, created_at) VALUES (?,?,?,?,?,?,?)',
+            [mb_substr(trim((string) ($r['unit'] ?? '')), 0, 50), $meter, $kind, (float) $amount, $date, $source, date('Y-m-d H:i:s')]);
+        $n++;
+    }
+    return $n;
+}
+/** Nepřiřazený řádek → jednotka: uloží odečet a (má-li číslo měřidla) měřidlo k jednotce pevně přiřadí. */
+function meter_unmatched_assign(int $id, int $unitId): bool
+{
+    meters_ready();
+    $r = one('SELECT * FROM reading_unmatched WHERE id = ?', [$id]);
+    if (!$r || !one('SELECT id FROM units WHERE id = ?', [$unitId])) {
+        return false;
+    }
+    if ($r['meter_no'] !== '') {
+        meter_assign($r['meter_no'], $r['kind'], $unitId);   // uloží i ostatní čekající řádky téhož měřidla
+    }
+    if (one('SELECT id FROM reading_unmatched WHERE id = ?', [$id])) {
+        meter_rows_save([[0, ['unit_id' => $unitId, 'kind' => $r['kind'], 'meter_no' => $r['meter_no'], 'amount' => (float) $r['amount'], 'read_date' => $r['read_date']], '']], 'import');
+        q('DELETE FROM reading_unmatched WHERE id = ?', [$id]);
+    }
+    return true;
+}
+/** Čekající řádky, jejichž měřidlo už má pevné přiřazení, uloží k jednotce. Vrací počet uložených. */
+function meter_unmatched_resolve(): int
+{
+    meters_ready();
+    $n = 0;
+    foreach (all("SELECT u.*, m.unit_id map_unit FROM reading_unmatched u JOIN meter_map m ON m.meter_no = u.meter_no WHERE u.meter_no <> '' AND m.unit_id > 0") as $r) {
+        meter_rows_save([[0, ['unit_id' => (int) $r['map_unit'], 'kind' => $r['kind'], 'meter_no' => $r['meter_no'], 'amount' => (float) $r['amount'], 'read_date' => $r['read_date']], '']], 'import');
+        q('DELETE FROM reading_unmatched WHERE id = ?', [$r['id']]);
+        $n++;
+    }
+    return $n;
 }
 /**
  * Převede vstupní řádky (z CSV nebo z JSON) na odečty. Každý řádek: [jednotka, číslo měřidla, druh, stav, datum].
@@ -404,6 +525,10 @@ function meters_ready(?PDO $pdo = null): void
         // ok: 1 přijato, 0 odmítnuto (špatný klíč, nepovolená adresa, blokace); auth: 'header' | 'url'.
         'meter_api_log' => "CREATE TABLE meter_api_log ($id, at {$s(19)}, ip {$s(45)}, ok $int, auth {$s(10)}, saved $int, updated $int, held $int, errors $int, note {$s(200)})$end",
         'reading_pending' => "CREATE TABLE reading_pending ($id, unit_id $int, kind {$s(10)}, meter_no {$s(50)}, amount $num, read_date {$s(10)}, source {$s(10)}, reason {$s(200)}, created_at {$s(19)})$end",
+        // Měřidla (12/2026): pevné přiřazení výrobního čísla k jednotce (přednost před historií odečtů) a řádky z importu / příjmu,
+        // u kterých web jednotku nepoznal – čekají, až správce jednotku vybere.
+        'meter_map' => "CREATE TABLE meter_map ($id, meter_no {$s(50)}, kind {$s(10)}, unit_id $int, note {$s(200)}, updated_at {$s(19)})$end",
+        'reading_unmatched' => "CREATE TABLE reading_unmatched ($id, unit_label {$s(50)}, meter_no {$s(50)}, kind {$s(10)}, amount $num, read_date {$s(10)}, source {$s(10)}, created_at {$s(19)})$end",
         'reading_history' => "CREATE TABLE reading_history ($id, reading_id $int, unit_id $int, kind {$s(10)}, meter_no {$s(50)}, read_date {$s(10)}, old_amount $num, old_source {$s(10)}, new_amount $num, new_source {$s(10)}, changed_at {$s(19)}, user_id " . ($mysql ? 'INT NULL' : 'INTEGER') . ")$end",
     ];
     foreach ($tables as $name => $ddl) {

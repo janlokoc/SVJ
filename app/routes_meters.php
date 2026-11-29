@@ -89,14 +89,56 @@ $route('POST', '/admin/odecty/dalkove', function () {
         } elseif ($do === 'preview') {
             $checked = meter_rows_check($rows);
             $_SESSION['meter_preview'] = ['data' => base64_encode($text), 'ok' => count(array_filter($checked, fn($c) => $c[1])), 'bad' => array_slice(array_values(array_filter($checked, fn($c) => !$c[1])), 0, 50),
-                'sample' => array_slice(array_values(array_filter($checked, fn($c) => $c[1])), 0, 10), 'total' => count($checked)];
+                'sample' => array_slice(array_values(array_filter($checked, fn($c) => $c[1])), 0, 10), 'total' => count($checked),
+                'nounit' => count(array_filter($checked, fn($c) => !$c[1] && str_starts_with((string) $c[2], 'Neznámá jednotka')))];
         } else {
-            [$new, $upd] = meter_rows_save(meter_rows_check($rows), 'import');
-            audit('meter_import', 'nových ' . $new . ', přepsaných ' . $upd);
-            flash('Uloženo: nových odečtů ' . $new . ($upd ? ', přepsaných ' . $upd : '') . '.');
+            $checked = meter_rows_check($rows);
+            [$new, $upd] = meter_rows_save($checked, 'import');
+            $um = meter_unmatched_store($checked, 'import');
+            audit('meter_import', 'nových ' . $new . ', přepsaných ' . $upd . ($um ? ', bez jednotky ' . $um : ''));
+            flash('Uloženo: nových odečtů ' . $new . ($upd ? ', přepsaných ' . $upd : '') . '.' . ($um ? ' U ' . $um . ' řádků web nepoznal jednotku – přiřaďte je v části Měřidla.' : ''));
+            if ($um) {
+                redirect('/admin/odecty/meridla#neprirazene');
+            }
         }
     }
     redirect('/admin/odecty/dalkove');
+});
+
+// ---------- Měřidla: které měřidlo patří ke které jednotce, přeřazení, nepřiřazené řádky ----------
+$route('GET', '/admin/odecty/meridla', function () {
+    require_admin();
+    meters_ready();
+    $units = all_units();
+    render('admin/meter_map', ['title' => 'Měřidla', 'meters' => meter_list(), 'units' => array_column(array_map(fn($u) => ['id' => (int) $u['id'], 'name' => unit_name($u)], $units), 'name', 'id'),
+        'unmatched' => all('SELECT * FROM reading_unmatched ORDER BY meter_no, read_date, id LIMIT 500')]);
+});
+$route('POST', '/admin/odecty/meridla', function () {
+    require_admin();
+    $do = post('do');
+    if ($do === 'assign') {
+        $moved = meter_assign(post('meter_no'), post('kind'), (int) post('unit_id'), post('from'), post('note'));
+        if ($moved < 0) {
+            flash('Vyplňte číslo měřidla, druh a jednotku.', 'error');
+        } else {
+            audit('meter_map', post('meter_no') . ' → jednotka ' . (int) post('unit_id') . ($moved ? ', přeřazeno odečtů ' . $moved : ''));
+            flash('Měřidlo ' . post('meter_no') . ' je přiřazené k jednotce' . ($moved ? '; přeřazeno odečtů: ' . $moved : '') . '. Další odečty se přiřadí samy.');
+        }
+    } elseif ($do === 'unassign') {
+        meter_unassign(post('meter_no'));
+        audit('meter_map', post('meter_no') . ' – pevné přiřazení zrušeno');
+        flash('Pevné přiřazení je zrušené. Měřidlo se páruje podle jednotky v datech a posledního odečtu.', 'info');
+    } elseif ($do === 'match') {
+        $ok = meter_unmatched_assign((int) post('id'), (int) post('unit_id'));
+        flash($ok ? 'Odečet je uložený k jednotce' . (post('meter_no') !== '' ? ' a měřidlo ' . post('meter_no') . ' je k ní přiřazené' : '') . '.' : 'Vyberte jednotku.', $ok ? 'ok' : 'error');
+        redirect('/admin/odecty/meridla#neprirazene');
+    } elseif ($do === 'dismiss') {
+        meters_ready();
+        q('DELETE FROM reading_unmatched WHERE id = ?', [(int) post('id')]);
+        flash('Řádek je zahozený, neuložil se.', 'info');
+        redirect('/admin/odecty/meridla#neprirazene');
+    }
+    redirect('/admin/odecty/meridla');
 });
 
 // ---------- Automatický příjem dat (odečtová firma nebo vlastní sběrnice) ----------
@@ -142,9 +184,16 @@ $meterApi = function (string $urlToken = '') {
     }
     $checked = meter_rows_check($rows);
     [$new, $upd, $held] = meter_rows_save($checked, 'api');
+    $unmatched = meter_unmatched_store($checked, 'api');   // čekají na přiřazení jednotky v části Měřidla
     $errors = array_map(fn($c) => ['row' => $c[0], 'error' => $c[2]], array_values(array_filter($checked, fn($c) => !$c[1])));
     meter_api_log($ip, true, $auth, [$new, $upd, $held, count($errors)]);
-    audit('meter_import', 'automaticky (' . $ip . ') · nových ' . $new . ', přepsaných ' . $upd . ($held ? ', ke schválení ' . $held : '') . ($errors ? ', chybných ' . count($errors) : ''));
+    audit('meter_import', 'automaticky (' . $ip . ') · nových ' . $new . ', přepsaných ' . $upd . ($held ? ', ke schválení ' . $held : '') . ($errors ? ', chybných ' . count($errors) : '') . ($unmatched ? ', bez jednotky ' . $unmatched : ''));
+    if ($unmatched) {
+        foreach (meter_admin_emails() as $to) {
+            send_mail($to, 'Odečty bez jednotky – ' . site('name'), "Dobrý den,\n\nautomatický příjem dat přinesl $unmatched " . ($unmatched === 1 ? 'odečet' : 'odečtů') . " měřidel, u kterých web nepoznal jednotku (nové nebo vyměněné měřidlo bez označení jednotky)."
+                . " Přiřaďte je prosím jednotce – další odečty téhož měřidla se pak přiřadí samy:\n" . absolute_url('/admin/odecty/meridla#neprirazene') . "\n");
+        }
+    }
     if ($held) {
         foreach (meter_admin_emails() as $to) {
             send_mail($to, 'Odečty ke schválení – ' . site('name'), "Dobrý den,\n\nautomatický příjem dat přinesl $held " . ($held === 1 ? 'odečet, který vypadá podezřele' : 'odečtů, které vypadají podezřele')
