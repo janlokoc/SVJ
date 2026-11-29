@@ -807,8 +807,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.waitForFunction((x) => (document.querySelector('[data-motion="' + x + '"] [data-m=online]')?.textContent || '').includes('Online pro 0, proti 1, zdrželo se 1'), mid, { timeout: 12000 });
       check(true, 'průběžný výsledek: online proti 1, nehlasující online se zdržel');
       step('Návrh puštěný k hlasování online se vlastníkovi objevil sám; hlasoval „proti“. U návrhu se průběžně ukázalo „Online pro 0, proti 1, zdrželo se 1“ – druhý online přítomný nehlasoval, počítá se jako zdržel se.');
-      await admin.locator(`#m${mid} details.motion-votes`).evaluate((d) => { d.open = false; });
-      await shot(admin.locator(`#m${mid}`), 'shrom-online-5-hlasovani.jpg');
+      // Aktivní hlasování v sále: po sečtení rukou zbylým v sále „pro“ najednou.
+      await admin.locator(`#m${mid} details.motion-votes`).evaluate((d) => { d.open = true; });
+      await admin.click(`#m${mid} form.vote-rest button[value=yes]`);
+      check((await flash(admin)).includes('Zapsáno 7 jednotkám v sále: pro'), 'hlasy v sále zapsány najednou');
+      step('Hlasy v sále: výbor sečetl ruce a tlačítkem „Všem v sále bez zapsaného hlasu: Pro“ zapsal sedmi jednotkám v sále „pro“ (aktivní hlasování; v knize hlasů je každá jednotka zvlášť).');
       // Odchod a návrat.
       await tomas.goto(T + '/terminy/' + ev + '/online'); await tomas.click('button[value=leave]');
       check((await flash(tomas)).includes('Odešel(a) jste ze shromáždění'), 'odchod');
