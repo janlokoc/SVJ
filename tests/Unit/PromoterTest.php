@@ -74,8 +74,11 @@ final class PromoterTest extends TestCase
         promoter_click($p);
         $this->assertSame(1, (int) pq('SELECT clicks FROM promoters WHERE id = ?', [$p['id']])->fetchColumn(), 'jedno kliknutí za návštěvu');
         $this->assertSame('Karel', $_SESSION['promo']['name'], 'na webu jméno pro zobrazení');
-        $this->assertSame('Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500' . "\u{a0}" . 'Kč na Standard nebo 1' . "\u{a0}" . '000' . "\u{a0}" . 'Kč na Premium (bez DPH).',
+        $this->assertSame('Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500' . "\u{a0}" . 'Kč na Standard nebo 1' . "\u{a0}" . '000' . "\u{a0}" . 'Kč na Premium (bez DPH), od druhého roku platí běžná cena.',
             referral_note());
+        $this->assertSame([1000, 'Karel'], session_welcome('premium'));
+        $this->assertSame([500, 'Karel'], session_welcome('standard'));
+        $this->assertSame([0, ''], session_welcome('free'));
         $t = $this->tenant();
         $this->assertTrue(promoter_register((int) $p['id'], $t['slug']));
         $this->assertFalse(promoter_register((int) $p['id'], $t['slug']), 'jen jednou za web');
@@ -100,6 +103,16 @@ final class PromoterTest extends TestCase
         $this->assertSame($t['slug'], $ov[0]['sites'][0]['slug']);
     }
 
+    public function testWelcomePriceHtml(): void
+    {
+        $this->assertSame('', welcome_price_html(0, 500, 'X'), 'edice zdarma');
+        $this->assertSame('', welcome_price_html(1990, 0, 'X'));
+        $h = str_replace("\u{a0}", ' ', welcome_price_html(300, 500, 'X'));
+        $this->assertStringContainsString('<strong>0 Kč</strong> za první rok', $h, 'sleva nejvýš do ceny');
+        $view = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_editions.php');
+        $this->assertStringContainsString('[welcome_for($t, $ek), (string) ($t[\'welcome_from\'] ?? \'\')] : session_welcome($ek)', $view, 'ceník v administraci i na webu');
+    }
+
     public function testSignupAndConsoleWiring(): void
     {
         $root = dirname(__DIR__, 2);
@@ -110,11 +123,14 @@ final class PromoterTest extends TestCase
         $this->assertStringContainsString("\$a === 'promoter_add'", (string) file_get_contents($root . '/app/platform_console.php'));
         $this->assertStringContainsString('Máte slevu na první rok', (string) file_get_contents($root . '/app/views/admin/billing.php'), 'nový web vidí slevu v Předplatném');
         $_SESSION['promo'] = ['id' => 1, 'name' => 'Karel', 'discount' => 500, 'discount_premium' => 1000];
+        pset_save('price_premium', '4490');
         $open = true;
         $demo = null;
         ob_start();
         require $root . '/app/views/platform/landing.php';
         $html = str_replace("\u{a0}", ' ', (string) ob_get_clean());
-        $this->assertStringContainsString('class="lp-ref-banner" role="status">Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500 Kč na Standard nebo 1 000 Kč na Premium (bez DPH).', $html);
+        $this->assertStringContainsString('class="lp-ref-banner" role="status">Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500 Kč na Standard nebo 1 000 Kč na Premium (bez DPH), od druhého roku platí běžná cena.', $html);
+        $this->assertStringContainsString('<s>4 490 Kč</s> <strong>3 490 Kč</strong> za první rok', $html, 'ceník na landing page: Premium po slevě');
+        $this->assertStringContainsString('Díky doporučení (Karel) sleva 1 000 Kč bez DPH. Platí jen pro první roční platbu; od druhého roku se účtuje běžná cena edice platná v den prodloužení.', $html);
     }
 }

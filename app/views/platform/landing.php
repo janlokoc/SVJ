@@ -136,6 +136,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
           <h3><?= e($en) ?></h3>
           <p class="lpx-amount"><?= $price > 0 ? money_czk($price) . ' <small>/ rok</small> <b class="vat-tag">bez DPH</b>' : '0 Kč <small>navždy</small>' ?></p>
           <?php if ($price > 0 && function_exists('price_vat_html')): ?><p class="edition-vat"><?= price_vat_html($price) ?></p><?php endif ?>
+          <?php [$wAmt, $wWho] = session_welcome($ek); echo welcome_price_html($price, $wAmt, $wWho); ?>
           <p class="muted"><?= e($who) ?></p>
           <ul class="lp-check"><?php foreach ($points as $pt): ?><li><?= e($pt) ?></li><?php endforeach ?></ul>
           <?php if ($open): ?><a class="btn<?= $ek === 'standard' ? '' : ' btn-ghost' ?>" href="<?= url('/registrace') ?>"><?= $ek === 'free' ? 'Založit zdarma' : 'Vyzkoušet ' . PLAN_TRIAL_DAYS . ' dní' ?></a><?php endif ?>

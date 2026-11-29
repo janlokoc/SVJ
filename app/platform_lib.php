@@ -1717,13 +1717,40 @@ function referral_note(): string
     if (!empty($_SESSION['promo']['name'])) {
         $who = (string) $_SESSION['promo']['name'];
         $w = welcome_text((int) ($_SESSION['promo']['discount'] ?? 0), (int) ($_SESSION['promo']['discount_premium'] ?? 0));
-        return 'Web Vám doporučuje <strong>' . e($who) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH).' : '.');
+        return 'Web Vám doporučuje <strong>' . e($who) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH), od druhého roku platí běžná cena.' : '.');
     }
     if (!empty($_SESSION['ref']['name'])) {
         $w = welcome_text(pset_int('referral_welcome', 0, 100000), pset_int('referral_welcome_premium', 0, 100000));
-        return 'Doporučilo Vás <strong>' . e((string) $_SESSION['ref']['name']) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH).' : '.');
+        return 'Doporučilo Vás <strong>' . e((string) $_SESSION['ref']['name']) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH), od druhého roku platí běžná cena.' : '.');
     }
     return '';
+}
+/** Sleva na první rok z odkazu v této návštěvě (ještě před registrací): [částka, kdo doporučuje]. */
+function session_welcome(string $edition): array
+{
+    if (!in_array($edition, ['standard', 'premium'], true)) {
+        return [0, ''];
+    }
+    if (!empty($_SESSION['promo']['name'])) {
+        return [(int) ($_SESSION['promo'][$edition === 'premium' ? 'discount_premium' : 'discount'] ?? 0), (string) $_SESSION['promo']['name']];
+    }
+    if (!empty($_SESSION['ref']['name'])) {
+        return [pset_int($edition === 'premium' ? 'referral_welcome_premium' : 'referral_welcome', 0, 100000), (string) $_SESSION['ref']['name']];
+    }
+    return [0, ''];
+}
+/**
+ * Cena na první rok po slevě z doporučení (u ceny edice): přeškrtnutá běžná cena, cena prvního roku a upozornění,
+ * že od druhého roku se účtuje běžná cena platná v den prodloužení. '' = bez slevy.
+ */
+function welcome_price_html(int $price, int $welcome, string $who): string
+{
+    $welcome = min($welcome, $price);
+    if ($price <= 0 || $welcome <= 0) {
+        return '';
+    }
+    return '<p class="price-welcome"><span class="price-welcome-now"><s>' . e(money_czk($price)) . '</s> <strong>' . e(money_czk($price - $welcome)) . '</strong> za první rok</span>'
+        . '<span>Díky doporučení' . ($who !== '' ? ' (' . e($who) . ')' : '') . ' sleva ' . e(money_czk($welcome)) . ' bez DPH. Platí jen pro první roční platbu; od druhého roku se účtuje běžná cena edice platná v den prodloužení.</span></p>';
 }
 /** Nové společenství dostane slevu na první roční platbu za edici; $from = kdo ho doporučil (zobrazí se v administraci a na faktuře). */
 function welcome_grant(string $slug, int $std, int $prem, string $from): void
