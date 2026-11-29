@@ -9,7 +9,7 @@
       "Správce v přihláškách vidí zastoupení i nahranou plnou moc.",
       "Prezence: přítomno 74,0 % hlasů, shromáždění je usnášeníschopné.",
       "Z programu web předvybral 3 body k hlasování; zahájení, diskuzi a ukončení ne.",
-      "U návrhu „Zvýšení příspěvku do fondu oprav“: 2 proti, 1 se zdržel – Návrh prošel – pro hlasovalo 67,5 % přítomných, potřeba je nadpoloviční většina přítomných.",
+      "U návrhu „Zvýšení příspěvku do fondu oprav“: 2 proti, 1 se zdržel – Návrh neprošel – pro hlasovalo 0,0 % přítomných, potřeba je nadpoloviční většina přítomných.",
       "Výsledky hlasování a účast se propsaly do zápisu."
     ],
     "note": ""
@@ -102,16 +102,20 @@
   },
   "shromazdeni-online": {
     "date": "2026-11-29",
-    "checks": 25,
+    "checks": 35,
     "steps": [
       "Administrace → Shromáždění online: povoleno pro dům i ověření kódem z e-mailu; stránka nabízí vzorové ustanovení stanov.",
       "U termínu ve Standardu i Premium je online forma v ceně (žádná cena); u tlačítka Vytvořit místnost Jitsi web upozorní, že předsedající se k Jitsi přihlásí účtem Google, GitHub nebo Facebook.",
-      "U termínu: forma Hybridní, „Vytvořit místnost Jitsi“ doplnilo adresu meet.jit.si s náhodným názvem; bez potvrzení stanov termín uložit nešel, s ním ano.",
+      "U termínu: forma Hybridní, „Vytvořit místnost Jitsi“ doplnilo adresu meet.jit.si s náhodným názvem; bez potvrzení stanov a bez článku stanov termín uložit nešel, s nimi ano.",
       "Vlastník v den konání klikl na „Připojit se online“, zadal kód z e-mailu; web ho zapsal do prezence za jednotku 12A/2 a videohovor otevřel v nové kartě.",
       "V Prezenci na místě se online přítomnost a součet podílů obnovily samy (bez načtení stránky); seznam připojení ukazuje kdo, kdy, ověření a IP adresu.",
+      "Vlastník uviděl návrh s odpočtem 1 minuty a předvybraným souhlasem, který platí až po potvrzení (Potvrdit souhlas / Nesouhlasím / Zdržuji se); klikl „Potřebuji víc času“.",
+      "Výbor u návrhu viděl odpočet, „0 z 2 online jednotek hlasovalo“, kdo ještě nehlasoval a žádost o víc času se jménem; hlasování prodloužil o minutu. Vlastník pak hlasoval „Nesouhlasím“.",
       "Návrh puštěný k hlasování online se vlastníkovi objevil sám; hlasoval „proti“. U návrhu se průběžně ukázalo „Online pro 0, proti 1, zdrželo se 1“ – druhý online přítomný nehlasoval, počítá se jako zdržel se.",
       "Druhý vlastník klikl „Odcházím“ – přestal se počítat do přítomných; tlačítkem „Připojit se online“ se vrátil.",
+      "Výbor hlasování online ukončil tlačítkem „Ukončit hlasování online“ dřív, než vypršel čas.",
       "Po „Uzavřít hlasování“ návrh z obrazovky vlastníka zmizel – online už hlasovat nejde.",
+      "Protokol hlasování uvádí po jednotkách podíl, účast (v sále / online), hlas, kdo ho zaznamenal, čas a u online IP adresu; průběh: spuštění, žádost o víc času, prodloužení, ukončení, uzavření.",
       "Zápis uvádí formu (hybridní), službu (Jitsi Meet), ověření kódem z e-mailu, online účastníky s časy připojení a odchodu a u návrhu hlasy online a na místě.",
       "Prezenční listina má u online jednotek „online“ a v příloze seznam připojení a hlasů odevzdaných online."
     ],
