@@ -2367,3 +2367,28 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .admin-tabs a[aria-current] .plan-tag { color: inherit; }
 .rcpt-quick { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .2rem 0 .8rem; }
 .lang-note { color: var(--muted); font-size: .8rem; }
+/* Blok J: legislativní novinky (app/ext/legislativa_lib.php) – karta na Přehledu, stránka domu, konzole */
+.law-card { margin-bottom: 1.5rem; border-left: 4px solid var(--primary); }
+.law-card .law-count { color: var(--muted); font-size: .92rem; }
+.law-list { margin: .7rem 0; padding-left: 1.1rem; }
+.law-list li + li { margin-top: .3rem; }
+.law-card > p:last-child { margin: 0; }
+.law-tag { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: var(--soft); color: var(--ink); vertical-align: middle; }
+.law-tag-duty { background: var(--warn-soft); color: var(--warn); }
+.law-notice { margin-bottom: 1rem; }
+.law-notice-duty { border-left: 4px solid var(--warn); }
+.law-notice-head h2 { margin: 0 0 .3rem; font-size: 1.25rem; }
+.law-meta { display: flex; flex-wrap: wrap; gap: .3rem .9rem; align-items: center; margin: 0 0 .8rem; font-size: .92rem; }
+.law-body, .law-steps { overflow-wrap: anywhere; }
+.law-notice h3 { margin: 1rem 0 .3rem; font-size: 1rem; }
+.law-source { font-size: .92rem; overflow-wrap: anywhere; }
+.law-actions { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin-top: .8rem; }
+.law-actions form { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin: 0; }
+.law-closed { margin-top: 1.5rem; }
+.law-closed > summary { cursor: pointer; font-weight: 600; margin-bottom: 1rem; }
+.law-cands { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .8rem; }
+.law-cands p { margin: 0 0 .3rem; overflow-wrap: anywhere; }
+.law-cand-meta { font-size: .88rem; }
+.law-scan { margin: 1rem 0 0; }
+.law-console textarea { width: 100%; }
+.law-danger { margin-top: 1rem; }
