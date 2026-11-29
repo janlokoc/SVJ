@@ -97,13 +97,33 @@ function ai_sdk_ready(): bool
 }
 /** Pomocník je k dispozici: klíč v nastavení serveru, knihovna na místě a správce webu ho nemá vypnutý. */
 /** Na serveru je pomocník nastaven (klíč a knihovna), bez ohledu na to, zda ho konkrétní web má zapnutý. */
+/** Ukázkový web: AI je vidět a „odpovídá“, ale nic se neposílá ke zpracování – žádné tokeny (12/2026). */
+function ai_demo(): bool
+{
+    return !empty($GLOBALS['DEMO']);
+}
 function ai_configured(): bool
 {
-    return ai_settings()['key'] !== '' && ai_sdk_ready();
+    return ai_demo() || (ai_settings()['key'] !== '' && ai_sdk_ready());
 }
 function ai_available(): bool
 {
-    return ai_settings()['key'] !== '' && setting_on('ai_enabled', true) && ai_sdk_ready();
+    return ai_demo() ? setting_on('ai_enabled', true) : ai_settings()['key'] !== '' && setting_on('ai_enabled', true) && ai_sdk_ready();
+}
+/** Ukázková odpověď pomocníka sestavená bez AI z textu, který uživatel zadal. */
+function ai_demo_text(string $task, string $input): string
+{
+    $note = '(Ukázka – ve vlastním webu text napíše AI podle Vašich poznámek.)';
+    $t = trim(preg_replace('/[ \t]+/u', ' ', $input));
+    $sentences = preg_split('/(?<=[.!?])\s+/u', $t, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $cap = fn(string $x) => $x === '' ? '' : mb_strtoupper(mb_substr($x, 0, 1)) . mb_substr($x, 1);
+    return match ($task) {
+        'polish' => $cap($t) . (preg_match('/[.!?]$/u', $t) ? '' : '.'),
+        'shorten' => implode(' ', array_slice($sentences, 0, max(1, (int) ceil(count($sentences) / 2)))),
+        'sms' => mb_substr($t, 0, 150),
+        'program', 'resolution' => implode("\n", array_map(fn($l) => ($task === 'program' ? '- ' : 'Shromáždění vlastníků schvaluje ') . trim($l, " -•\t"), array_filter(preg_split('/\R|;/u', $t)))) . "\n\n" . $note,
+        default => "Vážení sousedé,\n\n" . ($t !== '' ? $cap($t) : 'zde bude text oznámení.') . "\n\nDěkujeme za pochopení.\nVýbor společenství\n\n" . $note,
+    };
 }
 function ai_used(): int
 {
@@ -146,6 +166,9 @@ function ai_credits(): int
 /** Smí web teď použít AI? Nejdřív měsíční limit edice, pak dokoupené kredity. Vrací null, nebo text chyby. */
 function ai_quota_error(): ?string
 {
+    if (ai_demo()) {
+        return null;
+    }
     $limit = ai_settings()['limit'];
     if ($limit === 0 || ai_used() < $limit || ai_credits() > 0) {
         return null;
@@ -203,6 +226,9 @@ function ai_run(string $task, string $input, string $context = ''): array
 /** Volání modelu bez kontroly limitů: vrací ['text' => …, 'truncated' => bool, 'message' => odpověď] nebo ['error' => …]. */
 function ai_text_call(string $instruction, string $task, string $input, string $context = ''): array
 {
+    if (ai_demo()) {
+        return ['text' => ai_demo_text($task, $input), 'truncated' => false];   // bez 'message' – nic se nepočítá ani neúčtuje
+    }
     $cfg = ai_settings();
     $prompt = $instruction . ($context !== '' ? "\n\n<kontext>\n$context\n</kontext>" : '') . "\n\n<text>\n$input\n</text>";
     try {
