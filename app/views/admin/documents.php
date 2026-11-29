@@ -5,11 +5,22 @@
     <?php foreach (CATEGORIES as $k => $label): ?><a href="<?= url('/admin/dokumenty?kategorie=' . $k) ?>"<?= $cat === $k ? ' aria-current="true"' : '' ?>><?= $label ?></a><?php endforeach ?>
   </nav>
   <?php require __DIR__ . '/../ext/aidoc/_panel.php'; ?>
+  <?php $bulkQ = $cat !== '' ? '?kategorie=' . rawurlencode($cat) : ''; ?>
+  <?php if ($docs): ?>
+  <form id="hromadne" method="post" action="<?= url('/admin/dokumenty/viditelnost-hromadne' . $bulkQ) ?>" class="bulk-bar" data-bulk><?= csrf_field() ?>
+    <label class="check"><input type="checkbox" data-bulk-all> <span>Vybrat vše</span></label>
+    <span class="muted" data-bulk-count>Nic není vybráno</span>
+    <span class="bulk-actions">Nastavit vybraným:
+      <button class="btn btn-small btn-ghost" type="submit" name="visibility" value="public" disabled>Veřejné</button>
+      <button class="btn btn-small btn-ghost" type="submit" name="visibility" value="residents" disabled><?= icon('lock') ?> Jen pro přihlášené</button></span>
+  </form>
+  <?php endif ?>
   <table class="table">
-    <thead><tr><th>Název</th><th>Kategorie</th><th>Datum</th><th>Viditelnost</th><th></th></tr></thead>
+    <thead><tr><th class="t-check"><span class="sr-only">Vybrat</span></th><th>Název</th><th>Kategorie</th><th>Datum</th><th>Viditelnost</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($docs as $d): ?>
       <tr>
+        <td class="t-check"><?php if (!$d['unit_id']): ?><input type="checkbox" name="ids[]" value="<?= (int) $d['id'] ?>" form="hromadne" aria-label="Vybrat: <?= e($d['title']) ?>"><?php endif ?></td>
         <td data-label="Název"><a href="<?= url('/admin/dokumenty/' . $d['id']) ?>"><strong><?= e($d['title']) ?></strong></a>
           <?php if (!$d['filename']): ?><span class="tag">na starém webu</span><?php endif ?></td>
         <td data-label="Kategorie"><?= CATEGORIES[$d['category']] ?? e($d['category']) ?></td>

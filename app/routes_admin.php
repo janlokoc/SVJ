@@ -219,6 +219,21 @@ $route('POST', '/admin/dokumenty/(\d+)/viditelnost', function (int $id) {
     }
     redirect('/admin/dokumenty' . (isset($_GET['kategorie']) ? '?kategorie=' . rawurlencode((string) $_GET['kategorie']) : ''));
 });
+// Hromadná změna viditelnosti vybraných dokumentů (dokumenty jednotek se nemění – patří jen své jednotce).
+$route('POST', '/admin/dokumenty/viditelnost-hromadne', function () {
+    require_admin();
+    $vis = post('visibility') === 'residents' ? 'residents' : 'public';
+    $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['ids'] ?? [])))));
+    $n = 0;
+    foreach (array_slice($ids, 0, 1000) as $id) {
+        $n += q('UPDATE documents SET visibility = ? WHERE id = ? AND unit_id IS NULL', [$vis, $id])->rowCount();
+    }
+    if ($n) {
+        audit('Dokumenty: hromadná změna viditelnosti', $n . ' × ' . VISIBILITY[$vis]);
+    }
+    flash($n ? 'Viditelnost změněna u ' . $n . ' ' . ($n === 1 ? 'dokumentu' : 'dokumentů') . ': ' . mb_strtolower(VISIBILITY[$vis]) . '.' : 'Nevybrali jste žádný dokument.', $n ? 'ok' : 'error');
+    redirect('/admin/dokumenty' . (isset($_GET['kategorie']) ? '?kategorie=' . rawurlencode((string) $_GET['kategorie']) : ''));
+});
 $route('POST', '/admin/dokumenty/(\d+)/smazat', function (int $id) {
     require_admin();
     delete_document($id);

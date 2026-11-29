@@ -1059,3 +1059,20 @@ document.querySelectorAll('form[data-zu-minutes]').forEach((form) => form.addEve
   if (notes && notes.value.trim() !== '') parts.push(notes.value.trim());
   form.querySelector('input[name=text]').value = parts.join('\n\n');
 }));
+
+// Dokumenty: hromadná změna viditelnosti – vybrat vše, počet vybraných, tlačítka až po výběru.
+document.querySelectorAll('[data-bulk]').forEach((form) => {
+  const boxes = () => [...document.querySelectorAll('input[type=checkbox][form="' + form.id + '"]')];
+  const all = form.querySelector('[data-bulk-all]');
+  const count = form.querySelector('[data-bulk-count]');
+  const buttons = form.querySelectorAll('button[type=submit]');
+  const update = () => {
+    const n = boxes().filter((b) => b.checked).length;
+    count.textContent = n ? 'Vybráno: ' + n : 'Nic není vybráno';
+    buttons.forEach((b) => { b.disabled = n === 0; });
+    if (all) { all.checked = n > 0 && n === boxes().length; all.indeterminate = n > 0 && n < boxes().length; }
+  };
+  if (all) all.addEventListener('change', () => { boxes().forEach((b) => { b.checked = all.checked; }); update(); });
+  boxes().forEach((b) => b.addEventListener('change', update));
+  update();
+});
