@@ -1778,7 +1778,7 @@ function attendance(int $eventId): array
         }
     }
     unset($r);
-    $threshold = setting_int('quorum_percent', 50, 1, 99);
+    $threshold = setting_int('quorum_percent', 50, 50, 99);
     $percent = $total > 0 ? $present / $total * 100 : 0.0;
     return ['rows' => $rows, 'byShare' => $byShare, 'percent' => $percent, 'threshold' => $threshold,
         'quorate' => $percent > $threshold, 'counts' => $counts, 'units' => count($rows)];

@@ -497,6 +497,8 @@ final class ModHHybridTest extends TestCase
         $this->assertStringContainsString("Jednotka je přítomná online – hlasuje sama na webu.", $r);
         $this->assertStringContainsString("DELETE FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode <> 'online'", $r, 'uložení prezence neodhlásí online');
         $this->assertStringContainsString("DELETE FROM event_presence WHERE event_id = ? AND mode <> 'online'", $r, 'vynulování nechá online');
+        $this->assertStringContainsString("\$do === 'vote-rest'", $r, 'aktivní hlasování: zbylým v sále najednou');
+        $this->assertStringContainsString("if (isset(MOTION_CHOICES[\$choice]) && (\$choice !== 'yes' || !meeting_negative()))", $r, 'v aktivním hlasování se „pro“ ukládá výslovně');
         $o = (string) file_get_contents($root . '/app/views/ext/hybrid/owner.php');
         $this->assertStringContainsString("'Potvrdit souhlas'", $o);
         $this->assertStringContainsString('počítáte se jako „zdržel se“', $o);
@@ -592,6 +594,8 @@ final class ModHHybridTest extends TestCase
 
     public function testWeightedResultCountsOnlineNonVotersAsAbstainAndSplitsByMode(): void
     {
+        $this->tenantSetting('meeting_negative', '1');   // negativní hlasování v sále podle stanov
+        $this->tenantSetting('meeting_negative_ref', 'čl. VII odst. 5');
         $id = $this->event('hybridni');
         $this->onSite($id, 1);                 // na místě, neřekl nic → pro
         $this->onSite($id, 5);                 // na místě proti
@@ -621,12 +625,21 @@ final class ModHHybridTest extends TestCase
 
     public function testOnSiteResultWithoutOnlineParticipantsIsUnchanged(): void
     {
+        $this->tenantSetting('meeting_negative', '1');
+        $this->tenantSetting('meeting_negative_ref', 'čl. VII odst. 5');
         $id = $this->event('prezencni');
         $this->onSite($id, 1);
         $this->onSite($id, 2);
         $m = $this->motion($id);
         $r = motion_result(one('SELECT * FROM meeting_motions WHERE id = ?', [$m]), presence($id));
-        $this->assertSame(['yes' => 2, 'no' => 0, 'abstain' => 0], $r['count'], 'na místě dál platí „kdo neřekne jinak, je pro“');
+        $this->assertSame(['yes' => 2, 'no' => 0, 'abstain' => 0], $r['count'], 'negativní hlasování podle stanov: „kdo neřekne jinak, je pro“');
+        // Bez článku stanov negativní hlasování neplatí, i když je přepínač zapnutý.
+        $this->tenantSetting('meeting_negative_ref', '');
+        $this->assertFalse(meeting_negative());
+        $r = motion_result(one('SELECT * FROM meeting_motions WHERE id = ?', [$m]), presence($id));
+        $this->assertSame(['yes' => 0, 'no' => 0, 'abstain' => 2], $r['count'], 'aktivní hlasování: bez zapsaného hlasu = zdržel se');
+        $this->assertFalse($r['negative']);
+        $this->assertSame(['mode' => 'self', 'choice' => 'abstain'], array_intersect_key($r['units'][1], ['mode' => 1, 'choice' => 1]));
         $this->assertSame(0, presence($id)['counts']['online']);
     }
 

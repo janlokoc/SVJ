@@ -91,7 +91,8 @@ function votelog_protocol(int $eventId): array
             $explicit = isset($res['votes'][(int) $uid]);
             $lines[] = ['unit' => isset($rowsById[$uid]) ? unit_name($rowsById[$uid]) : '#' . $uid, 'owner' => (string) ($rowsById[$uid]['owner_note'] ?? ''),
                 'pct' => (float) ($u['pct'] ?? 0), 'mode' => (string) $u['mode'], 'choice' => (string) $u['choice'],
-                'how' => $u['mode'] === 'online' ? ($explicit ? 'hlasoval(a) online' : 'nepotvrdil(a) online – zdržel se') : ($explicit ? 'zapsal výbor v sále' : 'v sále se nepřihlásil(a) jako proti ani zdržel se – pro'),
+                'how' => $u['mode'] === 'online' ? ($explicit ? 'hlasoval(a) online' : 'nepotvrdil(a) online – zdržel se')
+                    : ($explicit ? 'zapsal výbor v sále' : (!empty($res['negative']) ? 'v sále se nepřihlásil(a) jako proti ani zdržel se – pro (negativní hlasování podle stanov)' : 'v sále hlas nezapsán – zdržel se')),
                 'by' => $last['user_name'] ?? '', 'at' => $last['at'] ?? '', 'ip' => $u['mode'] === 'online' ? ($last['ip'] ?? '') : '', 'changes' => max(0, count($hist) - 1), 'history' => $hist];
         }
         usort($lines, fn($a, $b) => strnatcmp($a['unit'], $b['unit']));

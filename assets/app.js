@@ -530,7 +530,7 @@ function updateMotion(id, m) {
   ['yes', 'no', 'abstain'].forEach((k) => { const el = card.querySelector('.mb-' + k); if (el) el.style.width = m['w' + k] + '%'; });
   card.classList.toggle('is-passed', m.passed);
 }
-document.querySelectorAll('.vote-form').forEach((form) => {
+document.querySelectorAll('form.vote-form').forEach((form) => {
   const send = async () => {
     const data = new FormData(form); data.append('ajax', '1');
     try {

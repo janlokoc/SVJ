@@ -121,8 +121,12 @@
     </fieldset>
     <fieldset id="shromazdeni">
       <legend>Shromáždění</legend>
-      <label>Usnášeníschopnost: je potřeba více než (% všech hlasů) <input type="number" name="quorum_percent" min="1" max="99" value="<?= setting_int('quorum_percent', 50, 1, 99) ?>"></label>
-      <p class="hint">Obvykle 50 % (přítomna většina všech hlasů). Řiďte se stanovami.</p>
+      <label>Usnášeníschopnost: je potřeba více než (% všech hlasů) <input type="number" name="quorum_percent" min="50" max="99" value="<?= setting_int('quorum_percent', 50, 50, 99) ?>"></label>
+      <p class="hint">Zákon: přítomni vlastníci s většinou všech hlasů (více než 50 %, § 1206 odst. 2 OZ). Stanovy mohou hranici zvýšit, snížit ne.</p>
+      <p class="h-small">Hlasování v sále</p>
+      <label class="check"><input type="checkbox" name="meeting_negative" value="1"<?= setting('meeting_negative') === '1' ? ' checked' : '' ?>> Negativní hlasování: kdo se v sále nepřihlásí jako proti nebo zdržel se, hlasuje pro</label>
+      <label>Článek stanov, který negativní hlasování připouští <input type="text" name="meeting_negative_ref" value="<?= e(setting('meeting_negative_ref')) ?>" maxlength="200" placeholder="např. čl. VII odst. 5 stanov"></label>
+      <p class="hint">Bez výslovné úpravy ve stanovách nelze z mlčení dovozovat hlas pro (NS 26 Cdo 3777/2019, 26 Cdo 3787/2022) – pak se hlasuje aktivně: u každé přítomné jednotky se zapíše pro, proti, nebo zdržel se; kdo nehlasoval, počítá se jako zdržel se. Online se vždy hlasuje aktivně.</p>
       <?= $saveBtn('shromazdeni') ?>
     </fieldset>
     <?php if (ai_configured()): $aiLim = ai_settings()['limit']; $aiUsedN = ai_used(); $aiCred = ai_credits(); ?>

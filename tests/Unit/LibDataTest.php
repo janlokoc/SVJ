@@ -166,7 +166,7 @@ final class LibDataTest extends TestCase
         $eventId = (int) db()->lastInsertId();
         q("INSERT INTO units (entrance, number, share) VALUES ('Z', ?, '')", ['nos' . random_int(1000, 9999)]);
         $unitId = (int) db()->lastInsertId();
-        $this->setSetting('quorum_percent', '5');
+        $this->setSetting('quorum_percent', '60');
         try {
             q("INSERT INTO event_rsvp (event_id, unit_id, status) VALUES (?, ?, 'yes')", [$eventId, $unitId]);
             $a = attendance($eventId);
@@ -175,8 +175,10 @@ final class LibDataTest extends TestCase
                 $this->assertSame(1.0, $r['weight']);
             }
             $this->assertEqualsWithDelta(100 / $a['units'], $a['percent'], 1e-9);
-            $this->assertSame(5, $a['threshold']);
-            $this->assertSame($a['percent'] > 5, $a['quorate']);
+            $this->assertSame(60, $a['threshold']);
+            $this->assertSame($a['percent'] > 60, $a['quorate']);
+            $this->setSetting('quorum_percent', '5');
+            $this->assertSame(50, attendance($eventId)['threshold'], 'méně než většinu všech hlasů stanovy určit nemohou (§ 1206 odst. 2 OZ)');
         } finally {
             q('DELETE FROM event_rsvp WHERE event_id = ?', [$eventId]);
             q('DELETE FROM events WHERE id = ?', [$eventId]);

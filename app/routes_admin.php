@@ -544,8 +544,8 @@ $route('POST', '/admin/zavady/(\d+)/smazat', function (int $id) {
 // ---------- Nastavení ----------
 
 const SETTING_KEYS = ['site_name', 'site_title', 'site_accent', 'site_tagline', 'site_full', 'site_unit_prefix', 'site_entrances', 'site_look', 'site_style', 'site_lang', 'site_url', 'intro', 'address', 'ico', 'account', 'emergency_note', 'forum_note', 'webmaster_email', 'mail_from', 'mail_from_name', 'mail_reply_to',
-    'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'invite_kind', 'invite_max', 'invite_days', 'quorum_percent', 'privacy_text', 'site_glass'];
-const BOOL_SETTINGS = ['mail_tracking', 'invite_enabled', 'invite_by_tenants', 'site_glass'];
+    'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'invite_kind', 'invite_max', 'invite_days', 'quorum_percent', 'privacy_text', 'site_glass', 'meeting_negative', 'meeting_negative_ref'];
+const BOOL_SETTINGS = ['mail_tracking', 'invite_enabled', 'invite_by_tenants', 'site_glass', 'meeting_negative'];
 // ---------- Uvolnění místa: promazání starých příloh závad, zpráv a rozeslaných e-mailů ----------
 
 /** Co jde promazat a kolik toho je: druh => [název, popis, počet, bajtů]. Starší než $months měsíců. */
@@ -666,6 +666,16 @@ $route('POST', '/admin/nastaveni', function () {
         // a správce nevěděl, že web vypadá jinak, než zvolil (11/2026).
         if (plan_managed() && !plan_has('vzhledy-plus') && (($k === 'site_style' && in_array($v, PREMIUM_STYLES, true)) || ($k === 'site_look' && in_array($v, PREMIUM_LOOKS, true)))) {
             $v = $k === 'site_style' ? site_style_used() : site_look_used();
+        }
+        if ($k === 'quorum_percent') {
+            $v = (string) max(50, min(99, (int) $v));   // stanovy hranici smí zvýšit, ne snížit (§ 1206 odst. 2 OZ)
+        }
+        if ($k === 'meeting_negative_ref') {
+            $v = mb_substr(trim($v), 0, 200);
+        }
+        if ($k === 'meeting_negative' && $v === '1' && trim(post('meeting_negative_ref')) === '') {
+            $v = '0';   // negativní hlasování jen s odkazem na článek stanov
+            flash('Negativní hlasování („kdo se nepřihlásí, je pro“) jsme nezapnuli – doplňte článek stanov, který ho připouští.', 'error');
         }
         if ($k === 'site_lang' && !isset(LANGS[$v])) {
             $v = 'cs';

@@ -54,7 +54,10 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
   <?php if (function_exists('hybrid_presence_panel')) { hybrid_presence_panel($ev, $p, $motions); } ?>
   <section class="motions" id="navrhy">
     <h2>Hlasování o návrzích</h2>
-    <p class="hint">Přečtěte návrh, zeptejte se „Kdo je proti? Kdo se zdržel?“ a u těch jednotek to klikněte. Ostatní přítomní se počítají jako pro. Procenta jsou z hlasů přítomných podle podílů. Po skončení hlasování návrh uzavřete – výsledek se zafixuje a pozdější odchody ho nezmění.</p>
+    <?php $negative = meeting_negative(); ?>
+    <?php if ($negative): ?><p class="hint">Negativní hlasování podle stanov (<?= e(setting('meeting_negative_ref')) ?>): přečtěte návrh, zeptejte se „Kdo je proti? Kdo se zdržel?“ a u těch jednotek to klikněte. Ostatní přítomní v sále se počítají jako pro. Online přítomní hlasují sami.</p>
+    <?php else: ?><p class="hint">Aktivní hlasování: zeptejte se „Kdo je pro? Kdo je proti? Kdo se zdržel?“ a u jednotek v sále zapište hlas – po sečtení můžete zbylým přítomným v sále zapsat stejný hlas najednou. Kdo nemá hlas zapsaný, počítá se jako zdržel se. Online přítomní hlasují sami. (Negativní hlasování lze zapnout v Nastavení, jen pokud ho připouštějí stanovy.)</p><?php endif ?>
+    <p class="hint">Procenta jsou z hlasů přítomných podle podílů; usnášeníschopnost se počítá u každého hlasování z aktuální prezence. Po skončení hlasování návrh uzavřete – výsledek i jmenovitý stav se zafixují a pozdější odchody je nezmění.</p>
     <?php foreach ($motions as $i => $m): $r = $m['res']; $ms = motion_summary($r); $closed = $m['status'] === 'closed'; ?>
       <article class="card motion<?= $r['passed'] ? ' is-passed' : '' ?><?= $closed ? ' is-closed' : '' ?>" id="m<?= $m['id'] ?>" data-motion="<?= $m['id'] ?>">
         <header class="motion-head"><h3><?= $i + 1 ?>. <?= e($m['title']) ?></h3>
@@ -66,9 +69,11 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
         <p class="motion-verdict"><strong data-m="verdict"><?= e($ms['verdict']) ?></strong></p>
         <?php if (function_exists('hybrid_motion_split')): ?><p class="hint" data-m="online"><?= e(hybrid_motion_split($r)) ?></p><?php endif ?>
         <?php if (!$closed): ?>
-        <details class="motion-votes"<?= $i === count($motions) - 1 ? ' open' : '' ?>><summary>Kdo je proti a kdo se zdržel <small class="muted">– v sále klikněte, online hlasují sami</small></summary>
+        <details class="motion-votes"<?= $i === count($motions) - 1 ? ' open' : '' ?>><summary><?= $negative ? 'Kdo je proti a kdo se zdržel' : 'Hlasy v sále' ?> <small class="muted">– v sále klikněte, online hlasují sami</small></summary>
+          <?php if (!$negative): ?><form method="post" action="<?= url($base) ?>" class="inline-form vote-rest"><?= csrf_field() ?><input type="hidden" name="do" value="vote-rest"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>">
+            <span class="muted">Všem v sále bez zapsaného hlasu:</span> <?php foreach (MOTION_CHOICES as $k => $label): ?><button class="btn btn-small btn-ghost" name="choice" value="<?= $k ?>" type="submit"><?= e($label) ?></button><?php endforeach ?></form><?php endif ?>
           <ul class="vote-list">
-          <?php foreach ($p['rows'] as $u): $isOnline = ($u['mode'] ?? '') === 'online'; $c = $r['votes'][(int) $u['id']] ?? ($isOnline ? null : 'yes'); ?>
+          <?php foreach ($p['rows'] as $u): $isOnline = ($u['mode'] ?? '') === 'online'; $c = $r['votes'][(int) $u['id']] ?? ($isOnline || !$negative ? null : 'yes'); ?>
             <li data-unit="<?= $u['id'] ?>"<?= $u['mode'] ? '' : ' hidden' ?> class="<?= $isOnline ? 'is-online' : 'is-site' ?>">
               <?php if ($isOnline): ?>
               <p class="vote-form"><span class="vote-unit"><strong><?= e(unit_name($u)) ?></strong> <span class="tag hybrid-online-tag">online</span> <small class="muted"><?= e($u['owner_note']) ?></small></span>
