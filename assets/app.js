@@ -1062,7 +1062,8 @@ document.querySelectorAll('form[data-zu-minutes]').forEach((form) => form.addEve
 
 // Dokumenty: hromadná změna viditelnosti – vybrat vše, počet vybraných, tlačítka až po výběru.
 document.querySelectorAll('[data-bulk]').forEach((form) => {
-  const boxes = () => [...document.querySelectorAll('input[type=checkbox][form="' + form.id + '"]')];
+  // Jen řádky, které jsou vidět (po hledání nebo filtru v tabulce se skryté nevybírají).
+  const boxes = () => [...document.querySelectorAll('input[type=checkbox][form="' + form.id + '"]')].filter((b) => !b.closest('tr[hidden]'));
   const all = form.querySelector('[data-bulk-all]');
   const count = form.querySelector('[data-bulk-count]');
   const buttons = form.querySelectorAll('button[type=submit]');
@@ -1074,5 +1075,83 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
   };
   if (all) all.addEventListener('change', () => { boxes().forEach((b) => { b.checked = all.checked; }); update(); });
   boxes().forEach((b) => b.addEventListener('change', update));
+  document.addEventListener('table-filtered', () => {
+    document.querySelectorAll('tr[hidden] input[type=checkbox][form="' + form.id + '"]').forEach((b) => { b.checked = false; });
+    update();
+  });
   update();
 });
+
+// Tabulky se záhlavím: hledání, filtr podle sloupců s několika hodnotami a řazení kliknutím na záhlaví (12/2026).
+// Platí pro table.table s aspoň 6 řádky; tabulka s atributem data-no-tools nástroje nedostane.
+(() => {
+  const L = { cs: ['Hledat v tabulce', 'Vše', 'Nalezeno %n z %m', 'Seřadit'], sk: ['Hľadať v tabuľke', 'Všetko', 'Nájdené %n z %m', 'Zoradiť'],
+    en: ['Search the table', 'All', 'Showing %n of %m', 'Sort'], uk: ['Пошук у таблиці', 'Усе', 'Знайдено %n з %m', 'Сортувати'], vi: ['Tìm trong bảng', 'Tất cả', 'Tìm thấy %n / %m', 'Sắp xếp'] };
+  const t = L[(document.documentElement.lang || 'cs').slice(0, 2)] || L.cs;
+  const norm = (s) => s.toLocaleLowerCase('cs').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+  const cellText = (td) => (td ? (td.dataset.sort || td.innerText) : '').replace(/\s+/g, ' ').trim();
+  const key = (s) => {
+    const d = s.match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/);
+    if (d) return [0, Number(d[3]) * 10000 + Number(d[2]) * 100 + Number(d[1])];
+    const n = s.replace(/\s| /g, '').replace(/(Kč|%|m²|m³|kWh)$/i, '').replace(',', '.');
+    if (/^-?\d+(\.\d+)?$/.test(n)) return [0, Number(n)];
+    return [1, s];
+  };
+  document.querySelectorAll('table.table').forEach((table, ti) => {
+    const head = table.tHead && table.tHead.rows[0];
+    const body = table.tBodies[0];
+    if (!head || !body || table.hasAttribute('data-no-tools') || table.closest('[data-no-tools]')) return;
+    const rows = [...body.rows].filter((r) => r.cells.length === head.cells.length);
+    if (rows.length < 6) return;
+    const cols = [...head.cells].map((th, i) => ({ th, i, label: th.textContent.replace(/\s+/g, ' ').trim(), values: [...new Set(rows.map((r) => cellText(r.cells[i])).filter(Boolean))] }));
+    const bar = document.createElement('div');
+    bar.className = 'table-tools';
+    const search = document.createElement('input');
+    search.type = 'search'; search.placeholder = t[0]; search.setAttribute('aria-label', t[0]);
+    bar.appendChild(search);
+    const filters = [];
+    cols.forEach((c) => {
+      if (!c.label || c.values.length < 2 || c.values.length > 12 || c.values.length >= rows.length || c.values.some((v) => v.length > 40)) return;
+      const sel = document.createElement('select');
+      sel.setAttribute('aria-label', c.label);
+      sel.innerHTML = '<option value="">' + c.label + ': ' + t[1] + '</option>';
+      c.values.sort((a, b) => a.localeCompare(b, 'cs')).forEach((v) => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+      bar.appendChild(sel);
+      filters.push([c.i, sel]);
+    });
+    const count = document.createElement('span');
+    count.className = 'table-tools-count muted';
+    bar.appendChild(count);
+    table.before(bar);
+    const apply = () => {
+      const q = norm(search.value);
+      let n = 0;
+      rows.forEach((r) => {
+        const ok = (!q || norm(r.innerText).includes(q)) && filters.every(([i, sel]) => !sel.value || cellText(r.cells[i]) === sel.value);
+        r.hidden = !ok;
+        n += ok ? 1 : 0;
+      });
+      count.textContent = q || filters.some(([, s]) => s.value) ? t[2].replace('%n', n).replace('%m', rows.length) : '';
+      document.dispatchEvent(new CustomEvent('table-filtered', { detail: table }));
+    };
+    search.addEventListener('input', apply);
+    filters.forEach(([, sel]) => sel.addEventListener('change', apply));
+    cols.forEach((c) => {
+      if (!c.label || c.values.length < 2) return;
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'th-sort'; btn.title = t[3];
+      btn.innerHTML = c.th.innerHTML + '<span class="th-arrow" aria-hidden="true"></span>';
+      c.th.innerHTML = ''; c.th.appendChild(btn);
+      btn.addEventListener('click', () => {
+        const dir = c.th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+        head.querySelectorAll('th[aria-sort]').forEach((th) => th.removeAttribute('aria-sort'));
+        c.th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+        rows.sort((a, b) => {
+          const [ka, va] = key(cellText(a.cells[c.i])); const [kb, vb] = key(cellText(b.cells[c.i]));
+          if (ka !== kb) return (ka - kb) * dir;
+          return (ka === 0 ? va - vb : String(va).localeCompare(String(vb), 'cs')) * dir;
+        }).forEach((r) => body.appendChild(r));
+      });
+    });
+  });
+})();

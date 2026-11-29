@@ -2484,3 +2484,13 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 /* Panel AI u dokumentů: tlačítka „Analyzovat“ a „Použít všechny návrhy“ s odstupem */
 .aidoc-panel .aidoc-all { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
 .aidoc-panel .aidoc-all .hint { flex: 1 1 18rem; margin: 0; }
+/* Nástroje tabulek: hledání, filtry, řazení */
+.table-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: 0 0 .6rem; }
+.table-tools input[type=search] { flex: 1 1 14rem; max-width: 22rem; min-height: 2.4rem; padding: .35rem .8rem; }
+.table-tools select { width: auto; max-width: 16rem; min-height: 2.4rem; padding: .3rem .6rem; }
+.table-tools-count { font-size: .9rem; }
+.th-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+.th-sort:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 3px; }
+.th-arrow::after { content: '↕'; opacity: .35; font-size: .9em; }
+th[aria-sort=ascending] .th-arrow::after { content: '↑'; opacity: 1; }
+th[aria-sort=descending] .th-arrow::after { content: '↓'; opacity: 1; }
