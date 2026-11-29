@@ -2481,3 +2481,6 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .bulk-bar .check { margin: 0; }
 .bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-left: auto; font-size: .92rem; }
 .table .t-check { width: 2rem; }
+/* Panel AI u dokumentů: tlačítka „Analyzovat“ a „Použít všechny návrhy“ s odstupem */
+.aidoc-panel .aidoc-all { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.aidoc-panel .aidoc-all .hint { flex: 1 1 18rem; margin: 0; }
