@@ -947,6 +947,13 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
         });
         req.on('error', reject); req.end(body);
       });
+      // Odkazy na související návody: v administraci i na veřejné adrese (účetní bez přihlášení).
+      for (const [pg, base] of [[admin, T + '/admin/napoveda/api-a-mcp'], [s, T + '/napoveda/api-a-mcp']]) {
+        await pg.goto(base);
+        await pg.click('.help-body a:has-text("Konto bytu z POHODY")');
+        check((await text(pg, 'h1')).includes('Konto bytu z POHODY'), 'odkaz na návod POHODA z ' + base + ': ' + pg.url());
+      }
+      step('Odkaz „Konto bytu z POHODY“ v návodu otevřel návod k POHODĚ – v administraci i na veřejné adrese bez přihlášení.');
       await admin.goto(T + '/admin/api');
       await admin.fill('#novy [name=name]', 'Převod starého webu');
       for (const sc of ['documents:write', 'events:write', 'contacts:write', 'posts:write']) await admin.check(`#novy input[value="${sc}"]`);

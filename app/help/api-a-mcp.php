@@ -20,4 +20,4 @@
 <?= help_fig('api-2-volani.jpg', 'Poslední volání: převod termínů, dokumentu a kontaktů přes API a MCP.') ?>
 
 <h2>Odečty a účetnictví</h2>
-<p>Pro odečtovou firmu je samostatný návod <a href="<?= url('/napoveda/odecty-api') ?>">Dálkové odečty</a>, pro konto bytu z účetnictví <a href="<?= url('/napoveda/pohoda-konto') ?>">Konto bytu z POHODY</a>.</p>
+<p>Pro odečtovou firmu je samostatný návod <a href="<?= url(($public ?? false) ? '/napoveda/odecty-api' : '/admin/napoveda/odecty-api') ?>">Dálkové odečty</a>, pro konto bytu z účetnictví <a href="<?= url(($public ?? false) ? '/napoveda/pohoda-konto' : '/admin/napoveda/pohoda-konto') ?>">Konto bytu z POHODY</a>.</p>

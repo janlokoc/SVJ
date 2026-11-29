@@ -146,8 +146,9 @@
   },
   "api-a-mcp": {
     "date": "2026-11-29",
-    "checks": 10,
+    "checks": 12,
     "steps": [
+      "Odkaz „Konto bytu z POHODY“ v návodu otevřel návod k POHODĚ – v administraci i na veřejné adrese bez přihlášení.",
       "Správce v API a napojení vytvořil klíč „Převod starého webu“ s oprávněními documents:write, events:write, contacts:write a posts:write; klíč swk_… se ukázal jednou.",
       "Přes REST API se převedl termín (opakované odeslání se stejným ext_id ho jen upravilo), dokument „Domovní řád“ (asistent ho poslal jako veřejný, web ho uložil jen pro přihlášené) a starší aktualita s původním datem; obyvatelům nepřišel žádný e-mail.",
       "AI asistent přes MCP (initialize, tools/list) viděl jen nástroje podle oprávnění klíče (bez účtů obyvatel) a nástrojem import_contacts převedl havarijní kontakt, který se ukázal v Kontaktech.",

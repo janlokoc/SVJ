@@ -101,4 +101,16 @@ final class HelpTest extends TestCase
         $this->assertStringContainsString('/admin/napoveda/katastr-a-rejstriky', $html);
         $this->assertStringNotContainsString('Připravujeme', $html);
     }
+
+    /** Odkaz na veřejnou adresu /napoveda/… musí vést na veřejný článek – jinak čtenář bez přihlášení dostane „nenalezeno“. */
+    public function testPublicHelpLinksPointToPublicArticles(): void
+    {
+        foreach (glob(dirname(__DIR__, 2) . '/app/help/*.php') as $f) {
+            preg_match_all("~'/napoveda/([a-z0-9-]+)'~", (string) file_get_contents($f), $m);
+            foreach ($m[1] as $slug) {
+                $this->assertArrayHasKey($slug, HELP, basename($f) . " → $slug");
+                $this->assertTrue(HELP[$slug][2], basename($f) . " odkazuje veřejně na neveřejný článek $slug");
+            }
+        }
+    }
 }
