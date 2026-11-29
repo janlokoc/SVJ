@@ -283,7 +283,7 @@ function ap_src_cleaning(string $today): array
         return [];
     }
     $n = cin_missing_count($today);
-    return $n ? [ap_item('cin:missing', 'Úklid', 'Chybí potvrzení úklidu nebo údržby: ' . $n . '×', 'Za posledních 30 dní nepřišlo potvrzení QR kódem. Ověřte u firmy, zda se práce udělala.',
+    return $n ? [ap_item('cin:missing', 'Úklid', 'Chybí potvrzení práce dodavatele: ' . $n . '×', 'Za posledních 30 dní nepřišlo potvrzení QR kódem. Ověřte u firmy, zda se práce udělala.',
         '', '/admin/cinnosti', (string) $n, $today, [], 'week')] : [];
 }
 function ap_src_water(string $today): array
@@ -682,7 +682,7 @@ function ap_summary_facts(string $month): array
         cin_ready();
         $n = (int) val('SELECT COUNT(*) FROM cin_confirms WHERE done_at >= ? AND done_at <= ?', [$from . ' 00:00:00', $to . ' 23:59:59']);
         if ($n) {
-            $facts['Úklid a údržba'] = ['Potvrzené práce úklidové a údržbové firmy: ' . $n . '×'];
+            $facts['Práce dodavatelů'] = ['Potvrzené práce dodavatelů (QR): ' . $n . '×'];
         }
     }
     return $facts;

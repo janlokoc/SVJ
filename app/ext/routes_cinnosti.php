@@ -14,14 +14,14 @@ $route('GET', '/admin/cinnosti', function () {
         $span = $t['freq'] === 'monthly' ? 200 : ($t['freq'] === 'biweekly' ? 90 : 45);
         $grid[$t['id']] = array_reverse(array_slice(cin_history($t, date('Y-m-d', strtotime("-$span days")), $today), 0, 6));
     }
-    render('ext/cinnosti/admin', ['title' => 'Úklid a údržba s potvrzením QR', 'tasks' => $tasks, 'grid' => $grid,
+    render('ext/cinnosti/admin', ['title' => 'Práce dodavatelů s potvrzením QR', 'tasks' => $tasks, 'grid' => $grid,
         'suppliers' => all('SELECT id, name, field FROM suppliers ORDER BY name'), 'pins' => cin_pin_suppliers()]);
 });
 $route('POST', '/admin/cinnosti/pin', function () {
     require_admin();
     $err = cin_pin_set((int) post('supplier_id'), post('pin'));
     if ($err === null) {
-        audit('Úklid a údržba: nastaven PIN firmy', (string) val('SELECT name FROM suppliers WHERE id = ?', [(int) post('supplier_id')]));
+        audit('Práce dodavatelů: nastaven PIN firmy', (string) val('SELECT name FROM suppliers WHERE id = ?', [(int) post('supplier_id')]));
     }
     flash($err ?? 'PIN firmy je uložený. Sdělte ho firmě – web ho už nikde neukáže.', $err ? 'error' : 'ok');
     redirect('/admin/cinnosti#piny');
@@ -61,7 +61,7 @@ $route('POST', '/admin/cinnosti/(\d+)/nova-adresa', function (int $id) {
     require_admin();
     cin_task($id) ?? not_found();
     cin_token_renew($id);
-    audit('Úklid a údržba: nový QR kód', (string) $id);
+    audit('Práce dodavatelů: nový QR kód', (string) $id);
     flash('QR kód je nový – vytiskněte list znovu a vyměňte ho na místě. Starý kód už nefunguje.');
     redirect('/admin/cinnosti/' . $id);
 });
@@ -134,5 +134,5 @@ $route('GET', '/uklid', function () {
             $rows[] = ['t' => $t, 'last' => cin_last_confirm((int) $t['id']), 'next' => cin_next_due($t)];
         }
     }
-    render('ext/cinnosti/residents', ['title' => 'Úklid a údržba', 'rows' => $rows]);
+    render('ext/cinnosti/residents', ['title' => 'Práce v domě', 'rows' => $rows]);
 });

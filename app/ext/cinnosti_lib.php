@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * Blok C – technika: opakované činnosti s potvrzením přes QR kód (funkce 'cinnosti', edice Standard).
  *
- * - Výbor založí činnost (úklid schodiště každý pátek, údržba zeleně měsíčně…) a přiřadí dodavatele z evidence.
+ * - Výbor založí činnost (úklid schodiště každý pátek, údržba zeleně měsíčně, kontrola kotelny, zimní údržba chodníku…) a přiřadí dodavatele z evidence.
  * - Každá činnost má neuhodnutelnou adresu /hotovo/{token} (160 bitů náhody) – A5 list s QR kódem visí na místě.
  * - Pracovník firmy načte QR, zadá PIN firmy (nastaví výbor, uložen jen jako hash), volitelně poznámku a fotku, potvrdí „Hotovo“.
  *   Ukládá se čas a zkrácená IP adresa. Stránka bez přihlášení ukáže jen název a místo činnosti; špatný PIN se počítá
@@ -21,8 +21,8 @@ const CIN_FAIL_TASK = 20;
 /** Fotka k potvrzení: nejvýš tolik bajtů (před zmenšením). */
 const CIN_PHOTO_BYTES = 15 * 1048576;
 
-$GLOBALS['EXT_ADMIN_NAV']['/admin/cinnosti'] = ['Úklid a údržba (QR)', 'Provoz domu'];
-$GLOBALS['EXT_RESIDENT_NAV']['/uklid'] = ['Úklid a údržba', fn() => cin_public_visible()];
+$GLOBALS['EXT_ADMIN_NAV']['/admin/cinnosti'] = ['Práce dodavatelů (QR)', 'Provoz domu'];
+$GLOBALS['EXT_RESIDENT_NAV']['/uklid'] = ['Práce v domě', fn() => cin_public_visible()];
 $GLOBALS['EXT_DAILY'][] = 'cin_daily';
 $GLOBALS['EXT_DASHBOARD'][] = 'cin_dashboard_html';
 
@@ -388,7 +388,7 @@ function cin_daily(?string $today = null): int
     $text = "Dobrý den,\n\nk těmto pravidelným činnostem nepřišlo potvrzení, že jsou hotové:\n\n" . implode("\n", $lines)
         . "\n\nMožná pracovník zapomněl načíst QR kód, nebo se činnost neprovedla. Přehled potvrzení: " . absolute_url('/admin/cinnosti') . "\n";
     foreach (all("SELECT email FROM users WHERE role = 'admin' AND active = 1") as $a) {
-        send_mail($a['email'], 'Chybí potvrzení úklidu nebo údržby – ' . site('name'), $text);
+        send_mail($a['email'], 'Chybí potvrzení práce dodavatele – ' . site('name'), $text);
     }
     foreach ($missing as [$t, $d]) {
         q('INSERT INTO cin_alerts (task_id, due_date, sent_at) VALUES (?,?,?)', [(int) $t['id'], $d, date('Y-m-d H:i:s')]);
@@ -401,9 +401,9 @@ function cin_dashboard_html(): string
         return '';
     }
     $n = cin_missing_count();
-    return $n ? '<div class="flash flash-info">Chybí potvrzení úklidu nebo údržby (za 30 dní): <strong>' . $n . '</strong>. <a href="' . e(url('/admin/cinnosti')) . '">Zobrazit přehled</a></div>' : '';
+    return $n ? '<div class="flash flash-info">Chybí potvrzení práce dodavatele (za 30 dní): <strong>' . $n . '</strong>. <a href="' . e(url('/admin/cinnosti')) . '">Zobrazit přehled</a></div>' : '';
 }
-/** Ukazuje se obyvatelům stránka „Úklid a údržba“? (Funkce v edici a aspoň jedna činnost s volbou „ukázat obyvatelům“.) */
+/** Ukazuje se obyvatelům stránka „Práce v domě“? (Funkce v edici a aspoň jedna činnost s volbou „ukázat obyvatelům“.) */
 function cin_public_visible(): bool
 {
     if (function_exists('plan_has') && !plan_has('cinnosti')) {

@@ -2,7 +2,7 @@
 $stateLabel = ['done' => 'Hotovo', 'late' => 'Hotovo po termínu', 'missing' => 'Chybí potvrzení', 'today' => 'Dnes', 'planned' => 'Naplánováno'];
 $id = (int) $t['id']; ?>
 <div class="wrap page">
-  <p class="crumbs"><a href="<?= url('/admin/cinnosti') ?>">← Úklid a údržba</a></p>
+  <p class="crumbs"><a href="<?= url('/admin/cinnosti') ?>">← Práce dodavatelů</a></p>
   <header class="page-head row"><h1><?= e($id ? $t['title'] : 'Nová činnost') ?></h1>
     <?php if ($id): ?><span class="actions"><a class="btn" href="<?= url('/admin/cinnosti/' . $id . '/tisk') ?>" target="_blank" rel="noopener">Vytisknout QR list (A5)</a></span><?php endif ?></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
@@ -45,7 +45,7 @@ $id = (int) $t['id']; ?>
     </div>
     <p class="hint">Potvrzení se počítá k nejbližšímu termínu – úklid „v pátek“ tedy může proběhnout i ve čtvrtek. U týdenní činnosti se potvrzení počítá nejvýš 3 dny od termínu, u měsíční 15 dní. Když do konce dne termínu nepřijde, druhý den pošleme správcům e-mail.</p>
     <label>Poznámka pro výbor <input type="text" name="note" value="<?= e($t['note']) ?>" maxlength="1000"></label>
-    <label class="check"><input type="checkbox" name="public_last"<?= (int) $t['public_last'] ? ' checked' : '' ?>> <span>Ukázat obyvatelům, kdy se naposledy dělalo <small>Přihlášení obyvatelé uvidí v menu „Úklid a údržba“ datum posledního potvrzení a příští termín (ne poznámky ani fotky).</small></span></label>
+    <label class="check"><input type="checkbox" name="public_last"<?= (int) $t['public_last'] ? ' checked' : '' ?>> <span>Ukázat obyvatelům, kdy se naposledy dělalo <small>Přihlášení obyvatelé uvidí v menu „Práce v domě“ datum posledního potvrzení a příští termín (ne poznámky ani fotky).</small></span></label>
     <label class="check"><input type="checkbox" name="active"<?= (int) $t['active'] ? ' checked' : '' ?>> <span>Činnost běží <small>Vypnutá činnost nehlídá termíny a QR kód nefunguje.</small></span></label>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit</button><a class="btn btn-ghost" href="<?= url('/admin/cinnosti') ?>">Zrušit</a></div>
   </form>

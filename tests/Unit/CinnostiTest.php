@@ -233,4 +233,12 @@ final class CinnostiTest extends TestCase
         cin_delete((int) $t['id']);
         $this->assertFileDoesNotExist(cin_photo_dir() . '/' . $c['photo'], 'smazáním činnosti zmizí i fotky');
     }
+
+    /** Funkce je pro jakéhokoli dodavatele, ne jen úklid – názvy v menu to musí říkat. */
+    public function testNamesAreForAnySupplier(): void
+    {
+        $this->assertSame('Práce dodavatelů (QR)', $GLOBALS['EXT_ADMIN_NAV']['/admin/cinnosti'][0]);
+        $this->assertSame('Práce v domě', $GLOBALS['EXT_RESIDENT_NAV']['/uklid'][0]);
+        $this->assertStringNotContainsString('Úklid', PLAN_FEATURES['cinnosti'][1]);
+    }
 }

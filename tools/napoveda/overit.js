@@ -1380,7 +1380,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     {
       await admin.goto(T + '/admin/cinnosti');
       check(await helpLink(admin, 'uklid-a-udrzba-qr'), 'odkaz na návod u nadpisu');
-      check(await navTab(admin, '/admin/cinnosti') === 'Provoz domu / Revize a údržba', 'Úklid a údržba (QR): Provoz domu → Revize a údržba, záložka');
+      check(await navTab(admin, '/admin/cinnosti') === 'Provoz domu / Revize a údržba', 'Práce dodavatelů (QR): Provoz domu → Revize a údržba, záložka');
       await admin.goto(T + '/admin/cinnosti');
       await admin.click('main a:has-text("+ Přidat činnost")');
       await admin.fill('[name=title]', 'Úklid schodiště'); await admin.fill('[name=place]', 'Vchod A, přízemí až 3. patro');
@@ -1461,9 +1461,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(pr[0] === 200 && pr[1].startsWith('image/jpeg'), 'fotka k potvrzení se správci otevře: ' + pr.join(' '));
       await shot(admin.locator('section[aria-labelledby=cin-hist-h]'), 'uklid-7-historie.jpg', 700);
       await admin.goto(T + '/admin');
-      check((await text(admin)).includes('Chybí potvrzení úklidu nebo údržby (za 30 dní): 3'), 'úvodní stránka administrace: počet chybějících potvrzení');
+      check((await text(admin)).includes('Chybí potvrzení práce dodavatele (za 30 dní): 3'), 'úvodní stránka administrace: počet chybějících potvrzení');
       const m0 = mailLen(); await daily();
-      const am = mailsSince(m0).filter((m) => m.subject.includes('Chybí potvrzení úklidu nebo údržby'));
+      const am = mailsSince(m0).filter((m) => m.subject.includes('Chybí potvrzení práce dodavatele'));
       check(am.length >= 1 && am.every((m) => m.body.includes('Úklid schodiště') && m.body.includes(czDate(addD(pToday, -7))) && m.body.includes(czDate(addD(pToday, -14))) && !m.body.includes(czDate(addD(pToday, -21)))),
         'e-mail správcům: chybějící termíny za posledních 14 dní');
       check(am.some((m) => m.to.includes(who.admin)), 'e-mail dostal správce webu');
@@ -1473,7 +1473,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await owner.goto(T + '/uklid');
       const ru = await text(owner);
       check(ru.includes('Úklid schodiště') && ru.includes('Naposledy:') && ru.includes(czDate(pToday)) && !ru.includes('žárovka'), 'obyvatel: kdy naposledy, bez poznámek');
-      step('Přihlášený obyvatel vidí na stránce Úklid a údržba datum posledního potvrzení a příští termín, ne poznámky ani fotky.');
+      step('Přihlášený obyvatel vidí na stránce Práce v domě datum posledního potvrzení a příští termín, ne poznámky ani fotky.');
     }
 
     // ---------- Neobvyklá spotřeba vody ----------

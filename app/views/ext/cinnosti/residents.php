@@ -1,6 +1,6 @@
-<?php /* Pro obyvatele: kdy se naposledy uklízelo. $rows [['t', 'last' (potvrzení|null), 'next' ('Y-m-d'|'')]]. */ ?>
+<?php /* Pro obyvatele: kdy dodavatelé naposledy potvrdili práci. $rows [['t', 'last' (potvrzení|null), 'next' ('Y-m-d'|'')]]. */ ?>
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Úklid a údržba</h1>
+  <header class="page-head"><h1>Práce v domě</h1>
     <p class="lead">Kdy firma naposledy potvrdila hotovou práci a kdy přijde příště.</p></header>
   <?php if (!$rows): ?><p class="empty">Zatím tu nic není.</p><?php else: ?>
   <ul class="cin-list">

@@ -245,7 +245,7 @@
       "Pracovník na telefonu (390 px, bez přihlášení) vidí jen název domu, činnost a místo; se špatným PINem web napsal „PIN nesouhlasí“ a nic neuložil, se správným PINem, poznámkou a fotkou potvrdil „Hotovo“ k dnešnímu termínu. Uložila se zkrácená IP adresa (127.0.0.x).",
       "Po 8 chybných PINech z jednoho zařízení web další zadání (i se správným PINem) odmítl: „Příliš mnoho chybných pokusů. Zkuste to prosím za 15 minut.“",
       "Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; úvodní stránka administrace hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny 15. 11. 2026 a 22. 11. 2026 (kontrola se dívá 14 dní zpět); podruhé už ne.",
-      "Přihlášený obyvatel vidí na stránce Úklid a údržba datum posledního potvrzení a příští termín, ne poznámky ani fotky."
+      "Přihlášený obyvatel vidí na stránce Práce v domě datum posledního potvrzení a příští termín, ne poznámky ani fotky."
     ],
     "note": "Načtení QR kódu skutečným telefonem (fotoaparát iPhonu nebo Androidu) jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je, že QR kód na listu obsahuje adresu stránky pro potvrzení (shodný s kódem vytvořeným pro tuto adresu), a stránka pro pracovníka v prohlížeči o šířce telefonu 390 px. Tisk listu na tiskárně jsme neověřovali. Běh zkoušel týdenní činnost; rozvrh každý druhý týden a měsíčně a lhůty pro započtení potvrzení (7 a 15 dní) pokrývají unit testy. Firma a pracovník jsou smyšlení."
   },
