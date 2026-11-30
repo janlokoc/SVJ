@@ -1696,7 +1696,13 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // Nové společenství zatím jednotky nemá – stejně jako při prvním importu.
     run('DELETE FROM user_units; DELETE FROM units;');
     await admin.goto(T + '/admin/jednotky');
+    // Nápověda k obrazovce: rámeček je na obrazovce zavřený a nabízí tento návod.
+    check(await admin.locator('details.page-help:not([open]) a[href$="/admin/napoveda/import-z-katastru"]').count() === 1, 'rámeček „Nápověda k této stránce“ s odkazem na návod');
+    step('Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.');
     await admin.click('a:has-text("Import z katastru")');
+    // Při chybě (prázdný import) se nápověda otevře sama a u chyby je odkaz na návod.
+    await admin.click('button[value=preview]');
+    check(await admin.locator('details.page-help-err[open]').count() === 1 && await admin.locator('.flash-error .flash-help a[href*="/admin/napoveda/"]').count() === 1, 'při chybě se nápověda otevře a u chyby je odkaz na návod');
     await shot(admin.locator('main form'), 'katastr-1-vlozit.jpg');
     await admin.fill('#cadastre-text', fs.readFileSync(path.join(__dirname, 'katastr-ukazka.txt'), 'utf8'));
     await admin.click('button[value=preview]');
