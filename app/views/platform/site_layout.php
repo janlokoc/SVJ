@@ -61,6 +61,7 @@
       <div><h2 class="footer-head">Kontakt a podpora</h2><ul>
         <?php if (pset('contact_email') !== ''): ?><li><a href="mailto:<?= e(pset('contact_email')) ?>"><?= e(pset('contact_email')) ?></a></li><?php endif ?>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Nahlásit problém nebo nápad</a></li>
+        <li><a href="<?= url('/partner/prihlaseni') ?>">Vstup pro partnery</a></li>
         <li><a href="<?= url('/sprava') ?>" rel="nofollow">Správa platformy</a></li></ul></div>
     </nav>
   </div>
