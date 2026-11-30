@@ -102,6 +102,8 @@
       <label>Kontaktní e-mail (zobrazuje se na webu) <input type="email" name="contact_email" value="<?= e($v['contact_email']) ?>"></label>
       <label>Odesílatel e-mailů služby <input type="email" name="mail_from" value="<?= e($v['mail_from']) ?>"></label>
     </div>
+    <label>E-mail o hlášeních (na kontaktní e-mail) <select name="reports_mail"><?php foreach (REPORTS_MAIL as $k => $label): ?><option value="<?= $k ?>"<?= ($v['reports_mail'] ?? 'stale') === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
+    <p class="hint">Hlášení vyřizuje agent čtyřikrát denně a ozve se jen tehdy, když je potřeba Vaše rozhodnutí. Pojistka pošle e-mail, když nějaké hlášení zůstane 24 hodin bez odpovědi.</p>
     <p class="hint">Z adresy odesílatele chodí potvrzení registrace, připomenutí konce zkušební doby a potvrzení plateb. Bez ní se tyto e-maily neposílají. Nově založené weby ji dostanou jako výchozího odesílatele.</p>
     <?php $mq = mailq_status(); ?>
     <p class="hint" id="fronta-emailu"><strong>Odesílání e-mailů (všechny weby):</strong> za poslední hodinu <?= $mq['sent'] ?> z limitu <?= $mq['limits']['hour'] ?> (hromadné zprávy nejvýš <?= $mq['limits']['bulk'] ?> za hodinu).

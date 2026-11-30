@@ -23,6 +23,31 @@ function report_agent_status_error(array $r, string $status): ?string
     return isset(REPORT_STATUS[$status]) ? 'Stav ' . $status . ' rozhoduje jen provozovatel (v konzoli). Agent smí: ' . implode(', ', REPORT_AGENT_STATUS) . '.'
         : 'Neznámý stav. Povolené: ' . implode(', ', REPORT_AGENT_STATUS) . '.';
 }
+/** Upozornění provozovateli e-mailem (nastavení služby): all = o každém novém hlášení, stale = jen pojistka, když hlášení 24 h nikdo nevyřídil, off = nikdy. */
+const REPORTS_MAIL = ['stale' => 'Jen když hlášení 24 hodin nikdo nevyřídil (pojistka, když agent neběží)', 'all' => 'O každém novém hlášení', 'off' => 'Nikdy'];
+/**
+ * Pojistka (denně): hlášení od lidí, která jsou déle než 24 hodin nová a nikdo na ně neodpověděl – agent neběží nebo nestíhá.
+ * Jeden souhrnný e-mail provozovateli, každé hlášení nejvýš jednou. Vrací počet hlášení v e-mailu.
+ */
+function reports_stale_alert(?string $now = null): int
+{
+    if (!reports_central() || pset('reports_mail') !== 'stale' || !filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL)) {
+        return 0;
+    }
+    report_messages_ready();
+    $before = date('Y-m-d H:i:s', strtotime($now ?? 'now') - 86400);
+    $rows = rq("SELECT id, tenant, type, body, created_at FROM reports WHERE status = 'new' AND type <> 'auto' AND created_at <= ? AND id > ?
+        AND NOT EXISTS (SELECT 1 FROM report_messages m WHERE m.report_id = reports.id AND m.author = 'staff') ORDER BY id", [$before, (int) pset('reports_stale_last')])->fetchAll();
+    if (!$rows) {
+        return 0;
+    }
+    platform_mail(pset('contact_email'), 'Hlášení bez odpovědi déle než 24 hodin: ' . count($rows),
+        "Tato hlášení nikdo nevyřídil déle než 24 hodin – zkontrolujte, jestli agent na hlášení běží:\n\n"
+        . implode("\n", array_map(fn($r) => '#' . $r['id'] . ' (' . ($r['tenant'] !== '' ? 'web ' . $r['tenant'] : 'web služby') . ', ' . substr($r['created_at'], 0, 16) . '): ' . mb_strimwidth(preg_replace('/\s+/u', ' ', $r['body']), 0, 120, '…'), $rows))
+        . "\n\nVyřídit: " . platform_url('/sprava/hlaseni'));
+    pset_save('reports_stale_last', (string) max(array_column($rows, 'id')));
+    return count($rows);
+}
 /** SQL podmínka „otevřené hlášení“. */
 function report_open_sql(): string
 {
@@ -120,7 +145,7 @@ function report_submit(array $who): array
     rq('INSERT INTO reports (tenant, user_id, user_name, user_email, user_role, type, body, url, page_title, agent, viewport, screenshot, created_at, updated_at, ip) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         [$who['tenant'], $who['user_id'], $who['name'], $who['email'], $who['role'], $type, $body, preg_match('~^https?://~', $url) ? $url : '', $clean('title', 255),
             mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255), $clean('viewport', 40), $shot, $now, $now, client_ip()]);
-    if (reports_central() && pset('contact_email') !== '') {
+    if (reports_central() && pset('contact_email') !== '' && pset('reports_mail') === 'all') {
         platform_mail(pset('contact_email'), 'Nové hlášení: ' . REPORT_TYPES[$type], ($who['name'] !== '' ? $who['name'] . ' ' : '') . '<' . $who['email'] . '>' . ($who['tenant'] !== '' ? ', web ' . $who['tenant'] : '')
             . "\nStránka: $url\n\n$body\n\nVyřídit: " . platform_url('/sprava/hlaseni'));
     }
@@ -235,7 +260,7 @@ function report_add_followup(array $r, array $who, string $body, string $shot = 
     $now = date('Y-m-d H:i:s');
     rq('INSERT INTO report_messages (report_id, author, by_name, body, screenshot, created_at) VALUES (?,?,?,?,?,?)', [$r['id'], 'user', $who['name'], $body, $shot, $now]);
     rq("UPDATE reports SET status = 'new', updated_at = ? WHERE id = ?", [$now, $r['id']]);
-    if (reports_central() && pset('contact_email') !== '') {
+    if (reports_central() && pset('contact_email') !== '' && pset('reports_mail') === 'all') {
         platform_mail(pset('contact_email'), 'Doplnění k hlášení č. ' . $r['id'], ($who['name'] !== '' ? $who['name'] . ' ' : '') . '<' . $who['email'] . '>' . ($r['tenant'] !== '' ? ', web ' . $r['tenant'] : '')
             . "
 

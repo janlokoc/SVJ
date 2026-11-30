@@ -127,6 +127,7 @@ final class ReportsTest extends TestCase
     public function testSubmitMailsOperatorWhenContactSet(): void
     {
         $restore = $this->psetTemp('contact_email', 'provozovatel@example.org');
+        $restoreMode = $this->psetTemp('reports_mail', 'all');
         try {
             $_POST = ['body' => 'Rozbitý kalendář ' . $this->ip, 'type' => 'bug', 'url' => 'https://x.test.invalid/terminy'];
             $this->assertSame([], report_submit($this->who()));
@@ -138,6 +139,7 @@ final class ReportsTest extends TestCase
             $this->assertStringContainsString('/sprava/hlaseni', $m[0]['body']);
         } finally {
             $restore();
+            $restoreMode();
         }
     }
 
@@ -295,6 +297,57 @@ final class ReportsTest extends TestCase
         rq("UPDATE reports SET status = 'done' WHERE id = ?", [$rows[0]['id']]);
         report_auto($this->boom($msg));
         $this->assertCount(2, rq("SELECT * FROM reports WHERE type = 'auto' AND body LIKE ?", ['%' . $msg . '%'])->fetchAll());
+    }
+
+    /** Výchozí: o novém hlášení provozovatel e-mail nedostane (vyřizuje agent a ozve se jen kvůli rozhodnutí). */
+    public function testSubmitDoesNotMailOperatorByDefault(): void
+    {
+        $restore = $this->psetTemp('contact_email', 'provozovatel@example.org');
+        pq("DELETE FROM platform_settings WHERE key = 'reports_mail'");
+        pset('__reset');
+        try {
+            $this->assertSame('stale', pset('reports_mail'));
+            $_POST = ['body' => 'Tichá chyba ' . $this->ip, 'type' => 'bug', 'url' => 'https://x.test.invalid/'];
+            $this->assertSame([], report_submit($this->who()));
+            $this->assertSame([], array_values(array_filter($this->decodedMails(), fn($m) => str_contains($m['body'], 'Tichá chyba ' . $this->ip))));
+        } finally {
+            $restore();
+        }
+    }
+
+    /** Pojistka: hlášení bez odpovědi déle než 24 hodin přijde provozovateli jednou v souhrnném e-mailu. */
+    public function testStaleAlertOncePerReport(): void
+    {
+        $restore = $this->psetTemp('contact_email', 'provozovatel@example.org');
+        $restoreMode = $this->psetTemp('reports_mail', 'stale');
+        $restoreLast = $this->psetTemp('reports_stale_last', '0');
+        try {
+            rq("UPDATE reports SET status = 'done' WHERE status = 'new'");
+            $old = date('Y-m-d H:i:s', time() - 30 * 3600);
+            $mk = function (string $body, string $created, string $type = 'bug') {
+                rq('INSERT INTO reports (tenant, type, body, status, created_at, updated_at) VALUES (?,?,?,?,?,?)', ['dum', $type, $body, 'new', $created, $created]);
+                return (int) reports_pdo()->lastInsertId();
+            };
+            $stale = $mk('Stará bez odpovědi ' . $this->ip, $old);
+            $mk('Čerstvá ' . $this->ip, date('Y-m-d H:i:s'));
+            $mk('Chyba webu ' . $this->ip, $old, 'auto');
+            $answered = $mk('Stará s odpovědí ' . $this->ip, $old);
+            report_messages_ready();
+            rq('INSERT INTO report_messages (report_id, author, by_name, body, screenshot, created_at) VALUES (?,?,?,?,?,?)', [$answered, 'staff', 'AI agent', 'Upřesněte prosím…', '', $old]);
+            $this->assertSame(1, reports_stale_alert());
+            $m = array_values(array_filter($this->decodedMails(), fn($m) => str_contains($m['body'], 'Stará bez odpovědi ' . $this->ip)));
+            $this->assertCount(1, $m);
+            $this->assertStringContainsString('#' . $stale, $m[0]['body']);
+            $this->assertStringNotContainsString('Čerstvá', $m[0]['body']);
+            $this->assertSame(0, reports_stale_alert(), 'podruhé už ne');
+            $this->psetTemp('reports_mail', 'off');
+            $mk('Další stará ' . $this->ip, $old);
+            $this->assertSame(0, reports_stale_alert(), 'vypnuto');
+        } finally {
+            $restoreLast();
+            $restoreMode();
+            $restore();
+        }
     }
 
     /** Pravidla agenta (docs/agent-hlaseni.md): „Plánujeme“ a „Nebudeme řešit“ rozhoduje jen provozovatel. */

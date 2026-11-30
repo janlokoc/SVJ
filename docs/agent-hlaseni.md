@@ -104,14 +104,21 @@ o nich provozovatel. Agent je v souhrnu zmíní jen tehdy, když se k nim od min
 
 ## 6. Souhrn pro provozovatele (na konci každého běhu)
 
-Pořadí:
-1. bezpečnostní problémy;
-2. co čeká na jeho rozhodnutí: nápady `considering` s odhadem, velké chyby 3.2, nejasná hlášení bez odpovědi;
-3. opravy čekající na nasazení: commit, jak ověřeno a co je neověřené. Formulace: „čeká ve větvi stagingu na pokyn k
-   nasazení do produkce“;
-4. co bylo uzavřeno jako nasazené.
+Provozovatel chce být rušen **jen tehdy, když je potřeba jeho rozhodnutí**. Souhrn (poslední zpráva běhu, přijde mu
+do telefonu) proto:
 
-U každé položky uvést číslo hlášení a web (slug), ne jméno autora. Když se od minulého běhu nic nezměnilo, stačí jedna věta.
+- **Když nic nečeká na jeho rozhodnutí:** jen jedna věta: `Nic k rozhodnutí.`, případně s počty, např.
+  `Nic k rozhodnutí (vyřízeno 3, opraveno 1, čeká na nasazení 1).` Žádné podrobnosti.
+- **Když něco čeká:** začít `Potřebuji Vaše rozhodnutí:`. Pak jen položky, které ho potřebují, každou jednou větou
+  s číslem hlášení a webem (slug, ne jméno autora):
+  1. bezpečnostní problémy (3.3);
+  2. nové nápady `considering` s odhadem (3.5), které od minulého běhu přibyly;
+  3. velké chyby (3.2);
+  4. nejasná hlášení, kde autor 14 dní neodpověděl;
+  5. opravy čekající na nasazení do produkce, uvést commit a „ověřeno / neověřeno“. Stačí jednou denně, v běhu
+     v 19:47, ne v každém běhu.
+- Položku, kterou už nahlásil a o které provozovatel ještě nerozhodl, nehlásit znovu v každém běhu. Připomenout ji
+  nejvýš jednou týdně.
 
 ## 7. Přístup (MCP)
 

@@ -965,7 +965,7 @@ const PLATFORM_DEFAULTS = [
     'lim_free_admins' => '1', 'lim_free_users' => '50', 'lim_free_mails' => '150', 'lim_free_storage' => '50', 'lim_free_ai' => '0', 'lim_free_polls' => '1',
     'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '5',
     'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '100', 'lim_premium_polls' => '0',
-    'account' => '', 'recipient' => '', 'contact_email' => '', 'mail_from' => '',
+    'account' => '', 'recipient' => '', 'contact_email' => '', 'reports_mail' => 'stale', 'mail_from' => '',
     'op_name' => '', 'op_ico' => '', 'op_dic' => '', 'op_address' => '', 'op_register' => '', 'op_phone' => '',
     'invoice_note' => 'Dodavatel není plátcem DPH.', 'invoice_due_days' => '14', 'vat_payer' => '0', 'vat_rate' => '21', 'legal_checked' => '0',
     'terms' => PLATFORM_TERMS, 'dpa' => PLATFORM_DPA,
@@ -1368,6 +1368,12 @@ function platform_daily(): void
         return;
     }
     pset_save('last_daily', date('Y-m-d'));
+    if (function_exists('reports_stale_alert')) {
+        try {
+            reports_stale_alert();
+        } catch (Throwable $e) {
+        }
+    }
     foreach (pq("SELECT * FROM tenants WHERE billing = 1 AND active = 1 AND demo = 0 AND owner_email <> ''")->fetchAll() as $t) {
         $s = billing_state($t);
         if ($s['until'] === '') {

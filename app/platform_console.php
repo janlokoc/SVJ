@@ -726,6 +726,9 @@ if ($PATH === '/nastaveni') {
                 $errors[] = $label . ' nemá správný tvar.';
             }
         }
+        if (!isset(REPORTS_MAIL[$in['reports_mail'] ?? ''])) {
+            $in['reports_mail'] = 'stale';
+        }
         if ($in['account'] !== '' && !cz_iban($in['account'])) {
             $errors[] = 'Číslo účtu není platné. Zadejte ho ve tvaru 123456789/0800 nebo jako IBAN (CZ…).';
         }
