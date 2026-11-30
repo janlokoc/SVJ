@@ -8,7 +8,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.11.30.2', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Hlášení a nápady: jasnější vyřizování', 'items' => [
+    ['version' => '2026.11.30.2', 'date' => '2026-11-30', 'title' => 'Hlášení a nápady: jasnější vyřizování', 'items' => [
         ['change', 'Nápady na zlepšení webu dostanou odpověď a stav „Posuzujeme“, dokud o nich provozovatel nerozhodne; o rozhodnutí dáme vědět.'],
         ['change', 'Opravy nahlášených chyb mají vždy kontrolní test a objeví se v Novinkách.'],
     ]],
