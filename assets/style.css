@@ -2538,6 +2538,8 @@ html[data-ui="glass"] body {
   /* Čitelnost: formuláře, tabulky a jejich pole zůstávají plné. */
   html[data-ui="glass"] :is(.card, .stat) :is(input, select, textarea) { background-color: var(--surface); }
   html[data-ui="glass"] .card:has(> form.form), html[data-ui="glass"] .card:has(table.table) { background: color-mix(in srgb, var(--surface) 90%, transparent); }
+  /* Zvýrazněná první dlaždice „Šest věcí…“ má bílý text – musí zůstat na tmavém podkladu (jinak je nečitelná). */
+  html[data-ui="glass"] .lp-unique li:first-child { background: color-mix(in srgb, var(--primary) 90%, transparent); border-color: var(--primary); }
 }
 @media (prefers-reduced-transparency: reduce) {
   html[data-ui="glass"] body { background: var(--bg); }
@@ -2545,6 +2547,7 @@ html[data-ui="glass"] body {
     .search-results li, .help-list li, .onb-step, .cal-item, .for-me-list a, .tenant-jump a, .edition, .planned li, .lp-unique li, .chips a, .admin-nav, .site-footer) {
     background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
+  html[data-ui="glass"] .lp-unique li:first-child { background: var(--primary); }
 }
 @media print { html[data-ui="glass"] body { background: #fff; } }
 

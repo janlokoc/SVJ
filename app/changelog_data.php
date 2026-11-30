@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.11.30.2', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Katalog funkcí', 'items' => [
+        ['new', 'Katalog funkcí na stránce Co web umí: u každé funkce, jaký problém řeší, co dům získá, pro koho je a v jaké edici.'],
+        ['fix', 'Stránka Co web umí: první zvýrazněná dlaždice byla na světlém pozadí nečitelná.'],
+    ]],
     ['version' => '2026.11.30.1', 'date' => '2026-11-30', 'title' => 'Novinky a ohlášení údržby', 'items' => [
         ['new', 'Novinky: přehled nových funkcí a oprav s číslem verze, v administraci štítek „Co je nového“.'],
         ['new', 'Ohlášená údržba: pruh na webu nejméně 24 hodin předem, kdy může být web krátce nedostupný.'],
