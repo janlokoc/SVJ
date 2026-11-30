@@ -19,7 +19,7 @@
     <?php if ($state['mode'] === 'basic'): ?>
       <p>Web běží zdarma a bez časového omezení. Platí pro něj limity níže; funkce vyšších edic si můžete každou na <?= PLAN_TRIAL_DAYS ?> dní vyzkoušet.<?= $state['until'] !== '' ? ' Placená edice skončila ' . cz_date($state['until']) . ' – nic jsme nesmazali.' : '' ?></p>
     <?php elseif ($state['mode'] === 'trial'): ?>
-      <p>Váš web má edici Standard na zkoušku do <strong><?= cz_date($state['until']) ?></strong> (ještě <?= $state['days'] ?> dní). Potom přejde na edici Zdarma – poběží dál, jen s jejími limity.</p>
+      <p>Váš web má edici <?= e(EDITIONS[$edition]) ?> na zkoušku do <strong><?= cz_date($state['until']) ?></strong> (ještě <?= $state['days'] ?> dní). Potom přejde na edici Zdarma – poběží dál, jen s jejími limity.</p>
     <?php elseif ($state['mode'] === 'paid'): ?>
       <p>Zaplaceno do <strong><?= cz_date($state['until']) ?></strong> (ještě <?= $state['days'] ?> dní).</p>
       <?php if (!empty($t['auto_renew'])): ?>

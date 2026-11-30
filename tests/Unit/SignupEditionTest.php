@@ -57,4 +57,12 @@ final class SignupEditionTest extends TestCase
         $this->assertStringContainsString('Edici Premium máte na zkoušku zdarma do 29. 1. 2027', $html);
         $this->assertStringNotContainsString('bez časového omezení', $html);
     }
+
+    /** Oprava: Předplatné psalo u zkoušky vždy „edici Standard“, i když běžela zkouška Premium. */
+    public function testBillingTrialNamesActualEdition(): void
+    {
+        $v = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/billing.php');
+        $this->assertStringContainsString('Váš web má edici <?= e(EDITIONS[$edition]) ?> na zkoušku do', $v);
+        $this->assertStringNotContainsString('Váš web má edici Standard na zkoušku', $v);
+    }
 }

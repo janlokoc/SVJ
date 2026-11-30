@@ -11,6 +11,7 @@ declare(strict_types=1);
 return [
     ['version' => '2026.11.30.5', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Založení webu s vybranou edicí', 'items' => [
         ['fix', 'Založení webu tlačítkem u edice Standard nebo Premium vytvořilo web v edici Zdarma. Průvodce teď zvolenou edici ukazuje v každém kroku a web ji dostane rovnou na zkoušku; v Premium nabídne všech deset šablon a barev.'],
+        ['fix', 'Předplatné: u zkoušky edice Premium psalo, že jde o zkoušku Standardu.'],
     ]],
     ['version' => '2026.11.30.4', 'date' => '2026-11-30', 'title' => 'Nápověda i pro obyvatele', 'items' => [
         ['new', 'Nápověda k této stránce i na stránkách pro obyvatele: co tu najdou a jak na to, s odkazem na podporu webu.'],
