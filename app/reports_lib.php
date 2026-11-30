@@ -24,7 +24,7 @@ function report_agent_status_error(array $r, string $status): ?string
         : 'Neznámý stav. Povolené: ' . implode(', ', REPORT_AGENT_STATUS) . '.';
 }
 /** Upozornění provozovateli e-mailem (nastavení služby): all = o každém novém hlášení, stale = jen pojistka, když hlášení 24 h nikdo nevyřídil, off = nikdy. */
-const REPORTS_MAIL = ['stale' => 'Jen když hlášení 24 hodin nikdo nevyřídil (pojistka, když agent neběží)', 'all' => 'O každém novém hlášení', 'off' => 'Nikdy'];
+const REPORTS_MAIL = ['stale' => 'Jen když hlášení 24 hodin nikdo nevyřídil (pojistka, když agent neběží)', 'all' => 'O každém novém hlášení a doplnění od autora', 'off' => 'Nikdy'];
 /**
  * Pojistka (denně): hlášení od lidí, která jsou déle než 24 hodin nová a nikdo na ně neodpověděl – agent neběží nebo nestíhá.
  * Jeden souhrnný e-mail provozovateli, každé hlášení nejvýš jednou. Vrací počet hlášení v e-mailu.

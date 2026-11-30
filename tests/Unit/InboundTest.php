@@ -225,6 +225,7 @@ final class InboundTest extends TestCase
     public function testReportReplyByEmailIsAddedToThread(): void
     {
         $this->pset('contact_email', 'podpora@example.cz');
+        $this->pset('reports_mail', 'all');   // výchozí je jen pojistka po 24 hodinách
         $r = $this->report(['status' => 'done']);
         report_update($r, 'done', 'Opraveno, zkuste to prosím znovu.', '', 'Podpora');
         $mail = array_values(array_filter($this->decodedMails(), fn($m) => $m['to'] === $r['user_email']))[0];
