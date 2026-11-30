@@ -72,7 +72,7 @@ return [
         ['key' => 'jednotky', 'help' => 'import-z-katastru', 'name' => 'Jednotky, vlastníci a podíly', 'for' => ['vybor'], 'admin' => ['/admin/jednotky', '/admin/kontakty'],
             'problem' => 'Seznam vlastníků je tabulka u jednoho člena výboru a nikdo neví, zda je aktuální.',
             'gain' => 'Evidence s importem z katastru, kontakty a podíly na jednom místě pro celý výbor.'],
-        ['key' => 'uzivatele', 'name' => 'Účty obyvatel a pozvánky', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/uzivatele'],
+        ['key' => 'uzivatele', 'help' => 'pozvani-obyvatel', 'name' => 'Účty obyvatel a pozvánky', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/uzivatele'],
             'problem' => 'Hesla se rozdávají na papírku a nájemníci se k informacím nedostanou.',
             'gain' => 'Vlastník pozve členy domácnosti i nájemníky sám; každý vidí jen to, co mu patří.'],
         ['key' => 'rejstriky', 'credit' => true, 'help' => 'katastr-a-rejstriky', 'name' => 'Katastr, insolvence a exekuce', 'for' => ['vybor'], 'admin' => ['/admin/rejstriky'],

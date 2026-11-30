@@ -292,6 +292,19 @@
     ],
     "note": "Jména, adresy a čísla účtů jsou smyšlená. Upozornění do telefonu (push) běh nezkoušel; ověřeny jsou e-maily výboru a obyvateli."
   },
+  "pozvani-obyvatel": {
+    "date": "2026-11-30",
+    "checks": 13,
+    "steps": [
+      "Seznam z tabulky (jméno, příjmení, telefon, e-mail, vlastník/nájemník, jednotka) vložený do Importu ze seznamu: náhled ukázal 3 řádky, 2 účty se založí a řádek s chybným e-mailem se přeskočí s vysvětlením. Řádek se záhlavím web sám vynechal.",
+      "Po „Založit 2 účtů“ s rozesláním pozvánek web založil oba účty, přiřadil je k jednotkám a každému poslal e-mail s odkazem na nastavení hesla.",
+      "V „Odkaz pro obyvatele“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.",
+      "Obyvatel bez účtu otevřel odkaz na telefonu, vyplnil jméno, e-mail a jednotku a odeslal žádost; web mu napsal, že výbor žádost ověří.",
+      "Správce v žádosti zaškrtl, že ověřil e-mail i příslušnost k jednotce (bez toho schválit nejde), a „Schválit a založit účet“ založil účet s jednotkou; žadateli přišel e-mail s odkazem na nastavení hesla.",
+      "„Vytvořit nový odkaz“ zneplatnil ten dosavadní: na starém odkazu web napíše, že už neplatí."
+    ],
+    "note": "Jména a e-maily jsou smyšlené. Kopírování z Excelu do pole běh nahrazuje vložením stejného textu (sloupce oddělené tabulátorem)."
+  },
   "import-z-katastru": {
     "date": "2026-11-30",
     "checks": 6,

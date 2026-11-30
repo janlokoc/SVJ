@@ -1693,6 +1693,70 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // @@DALSI@@
     BETAS.forEach((k) => pset('beta_' + k, 'off'));
 
+    begin('pozvani-obyvatel', 'Jména a e-maily jsou smyšlené. Kopírování z Excelu do pole běh nahrazuje vložením stejného textu (sloupce oddělené tabulátorem).');
+    {
+      // Jednotky tak, jak je správce vidí v Jednotkách (s předponou domu, např. 12A/1).
+      await admin.goto(T + '/admin/jednotky');
+      const firstUnit = ((await text(admin)).match(/\b(\d*)[A-Z]\/\d+\b/) || ['', ''])[1];
+      const pre = firstUnit;
+      const [u1, u2] = sql("SELECT group_concat(entrance || '/' || number, ',') FROM (SELECT * FROM units ORDER BY entrance, number LIMIT 2)").split(',').map((x) => pre + x);
+      run("DELETE FROM users WHERE email LIKE '%@pozvani.example.cz'; DELETE FROM unit_requests;");
+      await admin.goto(T + '/admin/uzivatele');
+      check(await admin.locator('details.page-help a[href$="/admin/napoveda/pozvani-obyvatel"]').count() === 1, 'rámeček nápovědy u Uživatelů nabízí tento návod');
+      await admin.click('main a:visible:has-text("Import ze seznamu")');
+      const list = ['Jméno\tPříjmení\tTelefon\tE-mail\tTyp\tJednotka',
+        `Jana\tKrátká\t777 111 222\tjana.kratka@pozvani.example.cz\tvlastník\t${u1}`,
+        `Petr\tDlouhý\t\tpetr.dlouhy@pozvani.example.cz\tnájemník\t${u2}`,
+        'Eva\tChybná\t\teva-bez-zavinace\tvlastník\t'].join('\n');
+      await admin.fill('#users-text', list); await admin.click('button[value=preview]');
+      const pv = await text(admin);
+      check(pv.includes('Řádků: 3, založí se: 2, přeskočí se: 1') && pv.includes('E-mail nemá správný tvar.'), 'náhled: 2 se založí, 1 chyba: ' + pv.slice(0, 200));
+      step('Seznam z tabulky (jméno, příjmení, telefon, e-mail, vlastník/nájemník, jednotka) vložený do Importu ze seznamu: náhled ukázal 3 řádky, 2 účty se založí a řádek s chybným e-mailem se přeskočí s vysvětlením. Řádek se záhlavím web sám vynechal.');
+      await shot(admin.locator('main'), 'pozvani-1-nahled.jpg', 1100);
+      const m0 = mailLen();
+      check(await admin.isChecked('#users-invite'), 'rozeslání pozvánek je předvybrané');
+      await admin.click('button[value=save]');
+      check((await text(admin, '.flash')).includes('Založeno účtů: 2. Pozvánek odesláno: 2'), 'založeno 2, pozvánky 2: ' + await text(admin, '.flash'));
+      const inv = mailsSince(m0, 'jana.kratka@pozvani.example.cz');
+      check(inv.length === 1 && inv[0].body.includes('nastavením hesla'), 'pozvánka s odkazem na nastavení hesla');
+      check(sql(`SELECT COUNT(*) FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE u.email LIKE '%@pozvani.example.cz'`) === '2', 'oba přiřazení ke své jednotce');
+      step('Po „Založit 2 účtů“ s rozesláním pozvánek web založil oba účty, přiřadil je k jednotkám a každému poslal e-mail s odkazem na nastavení hesla.');
+
+      // Kdo v seznamu není: odkaz (QR) pro přiřazení k jednotce se schválením výborem.
+      await admin.goto(T + '/admin/uzivatele');
+      await admin.click('main a:visible:has-text("Odkaz pro obyvatele")');
+      await admin.click('button[value=on]');
+      const link = (await admin.inputValue('.join-url')).match(/https:\/\/\S+\/pripojit\/[a-f0-9]+/);
+      check(!!link && await admin.locator('main svg').count() > 0, 'odkaz a QR kód pro přiřazení');
+      await shot(admin.locator('main'), 'pozvani-2-odkaz.jpg', 900);
+      step('V „Odkaz pro obyvatele“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.');
+      const guest = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' })).newPage();
+      await guest.goto(link[0]);
+      await guest.fill('[name=name]', 'Karel Nový'); await guest.fill('[name=email]', 'karel.novy@pozvani.example.cz');
+      await guest.selectOption('[name=unit_id]', { index: 1 }); await guest.check('[name=agree]');
+      await shot(guest.locator('main form'), 'pozvani-3-formular.jpg');
+      const m1 = mailLen();
+      await guest.click('main form button[type=submit]');
+      check((await text(guest)).includes('Žádost je odeslaná'), 'žádost odeslaná');
+      step('Obyvatel bez účtu otevřel odkaz na telefonu, vyplnil jméno, e-mail a jednotku a odeslal žádost; web mu napsal, že výbor žádost ověří.');
+      await admin.goto(T + '/admin/uzivatele/zadosti');
+      check((await text(admin)).includes('Karel Nový'), 'správce vidí žádost');
+      await admin.click('main form.join-approve button[value=approve]');
+      check(await admin.locator('main form.join-approve input[name=verified]:invalid').count() === 1, 'bez potvrzení ověření nejde schválit');
+      await admin.check('main form.join-approve [name=verified]');
+      await shot(admin.locator('main'), 'pozvani-4-schvalit.jpg', 1000);
+      await admin.click('main form.join-approve button[value=approve]');
+      check((await text(admin, '.flash')).includes('je založený a přiřazený k jednotce'), 'schváleno: účet založen');
+      check(mailsSince(m1, 'karel.novy@pozvani.example.cz').some((m) => m.body.includes('nastavením hesla')), 'žadatel dostal odkaz na nastavení hesla');
+      step('Správce v žádosti zaškrtl, že ověřil e-mail i příslušnost k jednotce (bez toho schválit nejde), a „Schválit a založit účet“ založil účet s jednotkou; žadateli přišel e-mail s odkazem na nastavení hesla.');
+      await admin.goto(T + '/admin/uzivatele/zadosti'); await admin.click('button[value=new]');
+      await guest.goto(link[0]);
+      check((await text(guest)).includes('Odkaz neplatí'), 'po vytvoření nového odkazu starý neplatí');
+      step('„Vytvořit nový odkaz“ zneplatnil ten dosavadní: na starém odkazu web napíše, že už neplatí.');
+      await guest.context().close();
+      run("DELETE FROM user_units WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@pozvani.example.cz'); DELETE FROM users WHERE email LIKE '%@pozvani.example.cz'; DELETE FROM unit_requests;");
+    }
+
     begin('import-z-katastru', 'Kopírování ze stránky Nahlížení do KN nešlo ověřit automaticky – web katastru strojové procházení blokuje. Ověřeno je vložení textu ve stejné podobě, v jaké ho stránka katastru zkopíruje.');
     // Nové společenství zatím jednotky nemá – stejně jako při prvním importu.
     run('DELETE FROM user_units; DELETE FROM units;');

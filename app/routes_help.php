@@ -23,6 +23,7 @@ const HELP = [
     'sms-zpravy' => ['SMS zprávy vlastníkům', 'Kredit, výběr příjemců a odeslání SMS při havárii nebo odstávce.', false, ['/admin/sms'], ['sms']],
     'katastr-a-rejstriky' => ['Katastr, insolvence a exekuce', 'Hlídání změn v katastru, insolvencí vlastníků a ověření v Centrální evidenci exekucí.', false, ['/admin/rejstriky'], ['katastr', 'insolvence', 'exekuce']],
     'data-a-smlouva' => ['Data domu a smlouva o zpracování', 'Export všech dat webu a smlouva o zpracování osobních údajů pro dokumentaci GDPR.', false, ['/admin/data-domu']],
+    'pozvani-obyvatel' => ['Pozvání obyvatel na web', 'Import seznamu z tabulky s rozesláním pozvánek a odkaz s QR kódem, přes který se obyvatelé sami přihlásí k jednotce.', false, ['/admin/uzivatele']],
     'zadosti' => ['Žádosti obyvatel', 'Co obyvatelé vyplní, jak žádost schválit nebo vrátit a co se po schválení samo zapíše do evidence.', false, ['/admin/zadosti']],
     'uklid-a-udrzba-qr' => ['Práce dodavatelů s potvrzením QR', 'Úklid, údržba i jiná pravidelná práce: činnost s rozvrhem, PIN firmy, list s QR kódem, co uvidí pracovník a jak poznáte chybějící potvrzení.', false, ['/admin/cinnosti']],
     'neobvykla-spotreba-vody' => ['Neobvyklá spotřeba vody', 'Podle jakého pravidla web pozná únik vody z odečtů, kde se nastavuje práh a kdo dostane upozornění.', false, ['/admin/odecty/upozorneni', '/admin/odecty']],
