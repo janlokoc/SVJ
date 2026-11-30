@@ -12,6 +12,7 @@ return [
     ['version' => '2026.11.30.9', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Spuštění webu: převod a pozvání přes QR kód', 'items' => [
         ['fix', 'Spuštění webu: hotový převod ze starého webu nešel uzavřít. Uzavře se zrušením klíče („Převod je hotový – zrušit klíč“), nebo tlačítkem „Převod je hotový“.'],
         ['new', 'Spuštění webu: sousedy můžete pozvat jen odkazem s QR kódem – zaregistrují se sami a Vy schválíte. Odkaz přijde i do oznámení a na plakát; web jde spustit i bez e-mailu, jen plakátem.'],
+        ['fix', 'API: ověření klíče (GET /api/v1) odmítalo klíč, který neměl oprávnění ke čtení jednotek, i když smí zapisovat.'],
     ]],
     ['version' => '2026.11.30.8', 'date' => '2026-11-30', 'title' => 'Spuštění webu: návrat na krok', 'items' => [
         ['fix', 'Spuštění webu: po návratu z kroku („Hotovo, pokračovat“) se stránka otevřela na prvním nedokončeném kroku místo na tom, ze kterého jste přišli.'],

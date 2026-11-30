@@ -18,7 +18,8 @@ $apiAuth = function (string $scope) use ($apiOut): array {
     if (isset($k[0]) && is_int($k[0])) {
         $apiOut($k[0], ['ok' => false, 'error' => $k[1]]);
     }
-    if (!api_can($k, $scope)) {
+    // '' = jen ověření klíče (GET /api/v1): odpoví každý platný klíč, ať má jakákoli oprávnění.
+    if ($scope !== '' && !api_can($k, $scope)) {
         api_log((int) $k['id'], $ip, $GLOBALS['METHOD'], $GLOBALS['PATH'], 403, false, 'chybí oprávnění ' . $scope);
         $apiOut(403, ['ok' => false, 'error' => 'Klíč nemá oprávnění „' . $scope . '“. Správce ho může přidat v Administrace → API a napojení.']);
     }
@@ -43,7 +44,7 @@ $apiJson = function () use ($apiDone): array {
 };
 
 $route('GET', '/api/v1', function () use ($apiAuth, $apiDone) {
-    $k = $apiAuth('units:read');
+    $k = $apiAuth('');   // ověření klíče a výpis oprávnění – bez požadavku na konkrétní oprávnění (dřív units:read)
     $apiDone(200, ['ok' => true, 'house' => site('name'), 'key' => $k['name'], 'scopes' => $k['scope_list'], 'docs' => function_exists('platform_url') ? platform_url('/api') : '']);
 });
 $route('GET', '/api/v1/units', function () use ($apiAuth, $apiDone) {
