@@ -47,4 +47,14 @@ final class SignupEditionTest extends TestCase
         $this->assertNull(edition_trial_problem($t, 'premium'));
         $this->assertNotNull(edition_trial_problem($t, 'free'));
     }
+
+    public function testDonePageMentionsTrial(): void
+    {
+        $done = ['name' => 'SVJ Test', 'site' => 'https://test.example', 'go' => '#', 'edition' => 'premium', 'trial_ends' => '2027-01-29'];
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/platform/signup_done.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('Edici Premium máte na zkoušku zdarma do 29. 1. 2027', $html);
+        $this->assertStringNotContainsString('bez časového omezení', $html);
+    }
 }

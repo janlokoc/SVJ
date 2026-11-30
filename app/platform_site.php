@@ -282,7 +282,8 @@ if (isset($steps[$PATH])) {
                     : 'Web běží v edici Zdarma bez časového omezení. Vyšší edici si můžete na ' . PLAN_TRIAL_DAYS . ' dní vyzkoušet v administraci v části Předplatné.'));
             unset($_SESSION['signup']);
             // Na web společenství (jiná adresa) se z formuláře nedá přesměrovat přímo – pravidla stránky to prohlížeči zakazují. Přechod obstará mezistránka.
-            $_SESSION['signup_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'go' => tenant_url($t, '/vitejte/' . $token)];
+            $_SESSION['signup_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'go' => tenant_url($t, '/vitejte/' . $token),
+                'edition' => $signupEdition, 'trial_ends' => (string) (tenant_row($slug)['trial_ends'] ?? '')];
             redirect('/registrace/hotovo');
         }
         $signup += ['person' => $person, 'email' => $email];
