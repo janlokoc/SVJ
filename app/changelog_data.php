@@ -9,6 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.11.30.7', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Spuštění webu', 'items' => [
+        ['new', 'Po založení webu jedna jasná cesta „Spuštění webu“: otázka, odkud začínáte, a pět kroků za sebou (Dům, Obsah, Lidé, Kontrola, Spustit). Web sám pozná, co je hotové, a napíše konkrétně co – třeba „6 jednotek, podíly dávají 100 %“.'],
+        ['new', 'Na obrazovkách, kam krok vede, je nahoře lišta „Spuštění webu – hotovo, pokračovat“, takže se v administraci neztratíte.'],
+        ['new', 'Plný přehled s grafy se ukáže až po spuštění webu; místo dlouhého průvodce nabízí jen tři doporučené další kroky.'],
+    ]],
     ['version' => '2026.11.30.6', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Převod ze starého webu', 'items' => [
         ['new', 'Převod ze starého webu: adresu starého webu vyplníte do pole a web ji sám doplní do zadání pro AI asistenta.'],
         ['fix', 'Převod ze starého webu: při zkoušce edice Premium stránka neříkala, že s objednaným Premium je převod za Vás zdarma.'],

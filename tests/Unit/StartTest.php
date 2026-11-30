@@ -1,0 +1,114 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Tests\TestCase;
+
+/** Spuštění webu (app/start_lib.php, app/views/admin/start.php): lineární cesta po založení místo prázdného přehledu. */
+final class StartTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (function_exists('api_ready')) {
+            api_ready();   // tabulky založit mimo transakci (ROLLBACK by je jinak zrušil a api_ready si pamatuje, že jsou)
+        }
+        db()->beginTransaction();   // každý test si stav webu upraví a na konci se vrátí
+    }
+
+    protected function tearDown(): void
+    {
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
+        setting('__reset');
+        unset($_SESSION['start_step']);
+        parent::tearDown();
+    }
+
+    private function fresh(): void
+    {
+        q('DELETE FROM mailings');
+        q("DELETE FROM settings WHERE `key` IN ('launched_at', 'onb_hidden', 'start_from', 'start_preview', 'start_welcome_ok') OR `key` LIKE 'start_skip_%'");
+        setting('__reset');
+    }
+
+    public function testNewWebIsNotLaunchedUntilAnnounced(): void
+    {
+        $this->fresh();
+        $this->assertFalse(start_launched());
+        q("INSERT INTO mailings (subject, body, audience, sent_at) VALUES ('Náš dům má nový web', 'Text', 'all', datetime('now'))");
+        $this->assertTrue(start_launched(), 'první hromadný e-mail = web je spuštěný');
+    }
+
+    public function testStepsKnowWhatIsDoneConcretely(): void
+    {
+        $this->fresh();
+        $s = start_summary();
+        $this->assertSame(['dum', 'obsah', 'lide', 'kontrola', 'spustit'], array_keys($s['phases']));
+        $this->assertArrayNotHasKey('prevod', $s['steps'], 'bez odpovědi „Odkud začínáte“ se převod nenabízí');
+        $units = (int) val('SELECT COUNT(*) FROM units');
+        $this->assertGreaterThan(0, $units, 'ukázkový dům má jednotky');
+        $this->assertTrue($s['steps']['jednotky']['done']);
+        $this->assertStringContainsString($units . ' jednot', $s['steps']['jednotky']['summary']);
+        $this->assertStringContainsString('podíly dávají', $s['steps']['jednotky']['summary']);
+        $this->assertFalse($s['steps']['spustit']['done']);
+        $firstOpen = array_values(array_filter($s['steps'], fn($x) => !$x['done']))[0];
+        $this->assertSame($firstOpen['phase'], $s['current'], 'aktuální fáze = první s nehotovým krokem');
+
+        start_setting('start_from', 'prevod');
+        $this->assertArrayHasKey('prevod', start_steps(), 'se starým webem je první krok převod');
+        $this->assertSame('dum', start_steps()['prevod']['phase']);
+    }
+
+    public function testOptionalStepsCanBeSkippedRequiredNot(): void
+    {
+        $this->fresh();
+        $this->assertFalse(start_steps()['nahled']['required']);
+        start_setting('start_skip_nahled', '1');
+        $this->assertTrue(start_steps()['nahled']['done']);
+        $this->assertTrue(start_steps()['nahled']['skipped']);
+        $this->assertTrue(start_steps()['jednotky']['required']);
+    }
+
+    public function testSharesProblemIsReported(): void
+    {
+        $this->fresh();
+        $id = (int) val('SELECT id FROM units ORDER BY id LIMIT 1');
+        q("UPDATE units SET share = '1/1' WHERE id = ?", [$id]);
+        $this->assertStringContainsString('Součet podílů není 100 %', start_steps()['jednotky']['problem']);
+    }
+
+    public function testBarOnlyWhileLaunching(): void
+    {
+        $this->fresh();
+        $_SESSION['start_step'] = 'kontakty';
+        $this->assertSame('Kontakty a havarijní čísla', start_active_step()['title']);
+        q("INSERT INTO mailings (subject, body, audience, sent_at) VALUES ('x', 'y', 'all', datetime('now'))");
+        $this->assertNull(start_active_step(), 'po spuštění už lišta není');
+    }
+
+    public function testPageShowsQuestionThenPhases(): void
+    {
+        $this->fresh();
+        $this->loginAs('admin');
+        $render = function (): string {
+            $st = start_summary();
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/admin/start.php';
+            return (string) ob_get_clean();
+        };
+        $q = $render();
+        $this->assertStringContainsString('Odkud začínáte?', $q);
+        $this->assertStringNotContainsString('st-phase', $q, 'před odpovědí jen otázka');
+        start_setting('start_from', 'nula');
+        $p = $render();
+        $this->assertSame(5, substr_count($p, 'class="card st-phase'));
+        $this->assertSame(1, substr_count($p, '" open id="faze-'), 'otevřená je jen aktuální fáze');
+        $this->assertStringContainsString('Krok ', $p);
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString("redirect('/admin/start')", (string) file_get_contents($root . '/app/routes_admin.php'), 'přehled před spuštěním vede sem');
+        $this->assertStringContainsString("redirect('/admin/start')", (string) file_get_contents($root . '/app/routes_billing.php'), 'po založení rovnou sem');
+    }
+}

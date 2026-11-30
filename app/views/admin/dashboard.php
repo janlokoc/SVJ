@@ -22,10 +22,9 @@
     <a class="btn btn-ghost" href="<?= url('/admin/zaloha') ?>">Stáhnout zálohu</a>
   </div>
   <?php require __DIR__ . '/_dash.php'; ?>
-  <?php $onb = onboarding_summary(); if ($onb['waiting'] && !$onb['hidden']): ?>
+  <?php $onb = onboarding_summary(); $onb['waiting'] = array_values(array_filter($onb['waiting'], fn($w) => in_array($w['key'], ONBOARDING_AFTER_LAUNCH, true))); if ($onb['waiting'] && !$onb['hidden']): ?>
   <div class="card onb-card">
-    <div class="onb-card-head"><h2>Průvodce nastavením</h2><span class="onb-count"><?= $onb['done'] ?> z <?= $onb['total'] ?> hotovo</span></div>
-    <progress class="bar" max="<?= $onb['total'] ?>" value="<?= $onb['done'] ?>"><?= $onb['done'] ?> z <?= $onb['total'] ?></progress>
+    <div class="onb-card-head"><h2>Doporučené další kroky</h2></div>
     <ul class="onb-next">
       <?php foreach (array_slice($onb['waiting'], 0, 3) as $s): ?><li><span class="light light-<?= $s['important'] ? 'must' : 'wait' ?>" aria-hidden="true"></span> <a href="<?= url($s['href']) ?>"><?= e($s['title']) ?></a> <small class="muted"><?= $s['important'] ? 'čeká – důležité' : 'čeká' ?></small></li><?php endforeach ?>
     </ul>

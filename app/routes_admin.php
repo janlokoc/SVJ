@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 $route('GET', '/admin', function () {
     require_admin();
+    // Dokud web není spuštěný (oznámený sousedům), přehled je cesta Spuštění webu – ne prázdné grafy (11/2026).
+    if (!start_launched() && empty($_SESSION['partner'])) {
+        redirect('/admin/start');
+    }
     render('admin/dashboard', [
         'title' => 'Přehled',
         'dash' => admin_dash(),
@@ -781,6 +785,12 @@ $mailForm = function () {
         if ($errors) {
             http_response_code(422);
         }
+    } elseif (isset($_GET['spusteni'])) {
+        // Spuštění webu: oznámení sousedům s adresou webu – text si výbor upraví.
+        $m['audience'] = 'all';
+        $m['subject'] = 'Náš dům má nový web: ' . preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/'));
+        $m['body'] = "Dobrý den,\n\nnáš dům má nový web " . rtrim(absolute_url('/'), '/') . ". Najdete na něm aktuality, dokumenty (stanovy, domovní řád, zápisy), kontakty a havarijní čísla"
+            . " a můžete na něm nahlásit závadu.\n\nKdo dostal pozvánku e-mailem, přihlásí se e-mailem a heslem, které si v pozvánce zvolil. Kdo pozvánku nemá, napište nám.\n\nVýbor " . site('name');
     } elseif (($eid = (int) ($_GET['termin'] ?? 0)) && ($evp = one('SELECT * FROM events WHERE id = ?', [$eid]))) {
         $m['subject'] = $evp['title'] . ' ' . cz_date($evp['event_date']);
         // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); údaje termínu a odkaz jsou povinné.

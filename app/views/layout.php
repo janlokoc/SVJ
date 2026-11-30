@@ -210,13 +210,20 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?php endif ?>
 
 <main id="obsah">
+  <?php if (is_admin() && function_exists('start_active_step') && $path !== '/admin/start' && ($stStep = start_active_step())): $stSum = start_summary(); ?>
+  <div class="st-bar" role="region" aria-label="Spuštění webu"><div class="wrap st-bar-in">
+    <span><strong>Spuštění webu</strong> · krok <?= $stSum['index'] ?> z <?= $stSum['total'] ?>: <?= e($stStep['title']) ?>
+      <?= $stStep['done'] ? '<span class="st-bar-ok">✓ ' . e($stStep['summary'] !== '' ? $stStep['summary'] : 'hotovo') . '</span>' : '' ?></span>
+    <a class="btn btn-small" href="<?= url('/admin/start') ?>"><?= $stStep['done'] ? 'Hotovo, pokračovat' : 'Zpět na spuštění webu' ?></a>
+  </div></div>
+  <?php endif ?>
   <?php if ($inAdmin && ($tabHub = array_values(array_filter($adminHubs ?? [], fn($hb) => count($hb[1]) > 1 && array_filter($hb[1], $adminActive)))[0] ?? null)): ?>
   <div class="wrap"><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
   <?php endif ?>
   <?php if (!empty($GLOBALS['PLAN_READONLY']) && is_admin()): $ro = PLAN_FEATURES[$GLOBALS['PLAN_READONLY']]; ?><div class="wrap"><div class="flash flash-info" translate="no">Zkouška funkce „<?= e($ro[1]) ?>“ skončila. Vše, co v ní je, zůstává uložené a viditelné, ale nejde nic přidat ani změnit. <a href="<?= url('/admin/predplatne') ?>#edice">Přejít na edici <?= e(EDITIONS[$ro[0]]) ?></a></div></div><?php endif ?>
   <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce. <a href="<?= url('/admin/predplatne') ?>#zrusit">Zobrazit nebo vzít žádost zpět</a></div></div><?php endif ?>
   <?php if ($inAdmin && is_audit()): ?><div class="wrap"><div class="flash flash-info audit-note">Jste v administraci jako <strong>kontrolní komise</strong> – vidíte vše, ale nic nezměníte. Tlačítka pro úpravy nefungují; změny dělá výbor.</div></div><?php endif ?>
-  <?php if (is_admin() && setting('verify_pending') !== ''): ?><div class="wrap"><div class="flash flash-info" translate="no"><strong>Potvrďte e-mail.</strong> Dokud nekliknete na odkaz z e-mailu, který jsme poslali na <?= e(explode('|', setting('verify_pending') . '|')[1]) ?>, web vidíte jen Vy – návštěvníci uvidí „Web se připravuje“.
+  <?php if (is_admin() && setting('verify_pending') !== '' && $path !== '/admin/start'): ?><div class="wrap"><div class="flash flash-info" translate="no"><strong>Potvrďte e-mail.</strong> Dokud nekliknete na odkaz z e-mailu, který jsme poslali na <?= e(explode('|', setting('verify_pending') . '|')[1]) ?>, web vidíte jen Vy – návštěvníci uvidí „Web se připravuje“.
     <form method="post" action="<?= url('/overit-email/znovu') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Poslat odkaz znovu</button></form></div></div><?php endif ?>
   <?php if ($billingNote !== ''): ?><div class="wrap"><div class="flash flash-info bill-note" translate="no"><?= e($billingNote) ?> <a href="<?= url('/admin/predplatne') ?>">Zobrazit platební údaje</a></div></div><?php endif ?>
   <?php if ($flash): ?>

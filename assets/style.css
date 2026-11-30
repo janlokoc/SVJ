@@ -2707,3 +2707,46 @@ html[data-ui="glass"] body {
 .page-help-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
 .page-help-err { border-color: var(--accent); background: var(--accent-soft); }
 .flash-help { margin-top: .4rem; font-size: .92rem; }
+
+/* Spuštění webu (app/views/admin/start.php) a lišta na obrazovkách, kam krok vede */
+.st-bar { background: var(--primary); color: var(--on-primary); position: sticky; top: 0; z-index: 30; }
+.st-bar-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem 0; }
+.st-bar .btn { background: var(--on-primary); color: var(--primary); border-color: var(--on-primary); }
+.st-bar-ok { margin-left: .5rem; font-weight: 600; }
+.st-question h2 { margin-top: 0; }
+.st-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; margin-top: 1rem; }
+.st-choice { display: flex; flex-direction: column; gap: .4rem; text-align: left; padding: 1.1rem 1.2rem; border: 2px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.st-choice:hover, .st-choice:focus-visible { border-color: var(--primary); }
+.st-choice span { color: var(--muted); font-size: .95rem; }
+.st-preview { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; counter-reset: stp; margin: 1rem 0; color: var(--muted); }
+.st-preview li { counter-increment: stp; }
+.st-preview li::before { content: counter(stp) ". "; }
+.st-preview li:not(:last-child)::after { content: " →"; margin-left: .5rem; }
+.st-progress { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0 0 .4rem; }
+.st-progress li { display: flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .92rem; }
+.st-progress li span { display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--surface); font-weight: 700; font-size: .8rem; }
+.st-progress li.is-done { background: var(--ok-soft); color: var(--ok); }
+.st-progress li.is-current { background: var(--primary); color: var(--on-primary); }
+.st-progress li.is-current span { color: var(--primary); }
+.st-where { margin: .2rem 0 1rem; }
+.st-phase { padding: 0; margin-bottom: .75rem; }
+.st-phase > summary { cursor: pointer; list-style: none; padding: 1rem 1.2rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; font-weight: 700; font-size: 1.1rem; }
+.st-phase > summary::-webkit-details-marker { display: none; }
+.st-phase > summary small { font-weight: 400; font-size: .9rem; }
+.st-phase[open] > summary { border-bottom: 1px solid var(--line); }
+.st-num { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--surface-2); font-size: .9rem; }
+.st-phase.is-done .st-num { background: var(--ok-soft); color: var(--ok); }
+.st-phase > .st-problem, .st-phase > .hint { margin: .8rem 1.2rem; }
+.st-steps { list-style: none; margin: 0; padding: .4rem 1.2rem 1rem; display: grid; gap: .2rem; }
+.st-step { display: grid; grid-template-columns: 1.8rem 1fr; gap: .7rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.st-step:last-child { border-bottom: 0; }
+.st-mark { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-weight: 700; color: var(--ok); margin-top: .15rem; }
+.st-step.is-done .st-mark { border-color: var(--ok); background: var(--ok-soft); }
+.st-step h3 { margin: 0 0 .25rem; font-size: 1.02rem; }
+.st-step p { margin: 0 0 .4rem; }
+.st-summary { font-weight: 600; color: var(--ok); }
+.st-problem { color: var(--warn); background: var(--warn-soft); padding: .45rem .7rem; border-radius: 8px; }
+.st-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.st-actions form { margin: 0; }
+.st-later { display: grid; gap: .4rem; }
+.st-from { margin-top: 1rem; }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 // Průvodce pro nového správce: co je potřeba udělat, než web ukáže sousedům. U každého kroku semafor –
 // hotovo (pozná se samo podle obsahu webu, nebo to správce odškrtne), čeká, nebo přeskočeno.
 
+/** Po spuštění webu (app/start_lib.php) nabízí přehled už jen tyto volitelné kroky (nejvýš tři). */
+const ONBOARDING_AFTER_LAUNCH = ['overeni', 'zastup', 'vzhled', 'vybor', 'termin', 'udaje-ochrana'];
 const ONBOARDING_GROUPS = ['zaklad' => 'Základ webu', 'prevod' => 'Převod ze starého webu', 'dum' => 'Dům a lidé', 'obsah' => 'Obsah', 'start' => 'Před spuštěním'];
 /** Kroky, které přinese převod starého webu (u nich průvodce odkáže na převod, dokud o něm správce nerozhodne). */
 const ONBOARDING_FROM_MIGRATION = ['jednotky', 'ucty', 'kontakty', 'dokumenty', 'aktualita', 'termin'];
@@ -101,8 +103,55 @@ function onboarding_save(string $key, string $value): void
     setting('__reset');
 }
 
+// ---------- Spuštění webu (app/start_lib.php) ----------
+
+$route('GET', '/admin/start', function () {
+    require_admin();
+    unset($_SESSION['start_step']);
+    render('admin/start', ['title' => 'Spuštění webu', 'st' => start_summary()]);
+});
+$route('POST', '/admin/start/odkud', function () {
+    require_admin();
+    if (isset(START_FROM[post('from')]) || post('from') === '') {
+        start_setting('start_from', post('from'));
+    }
+    redirect('/admin/start');
+});
+// Krok vede na jinou obrazovku: zapamatuje se, aby tam byla lišta „Spuštění webu – hotovo, pokračovat“.
+$route('GET', '/admin/start/jdi/([a-z-]+)', function (string $key) {
+    require_admin();
+    $steps = start_steps();
+    if (!isset($steps[$key])) {
+        redirect('/admin/start');
+    }
+    $_SESSION['start_step'] = $key;
+    redirect($steps[$key]['href']);
+});
+$route('POST', '/admin/start/preskocit/([a-z-]+)', function (string $key) {
+    require_admin();
+    $steps = start_steps();
+    if (isset($steps[$key]) && !$steps[$key]['required']) {
+        start_setting('start_skip_' . $key, post('undo') === '1' ? '' : '1');
+    }
+    redirect('/admin/start#krok-' . $key);
+});
+$route('POST', '/admin/start/uvitani', function () {
+    require_admin();
+    start_setting('start_welcome_ok', '1');
+    redirect('/admin/start#krok-aktualita');
+});
+$route('GET', '/admin/start/nahled', function () {
+    require_admin();
+    start_setting('start_preview', date('Y-m-d H:i:s'));
+    $_SESSION['start_step'] = 'nahled';
+    redirect('/');
+});
+
 $route('GET', '/admin/pruvodce', function () {
     require_admin();
+    if (!start_launched()) {
+        redirect('/admin/start');
+    }
     render('admin/onboarding', ['title' => 'Průvodce nastavením', 'o' => onboarding_summary()]);
 });
 

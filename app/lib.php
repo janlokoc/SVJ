@@ -2627,6 +2627,7 @@ require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/partner_lib.php';
 require_once __DIR__ . '/sales_lib.php';
+require_once __DIR__ . '/start_lib.php';
 require_once __DIR__ . '/plan_lib.php';
 require_once __DIR__ . '/qr.php';
 require_once __DIR__ . '/reports_lib.php';

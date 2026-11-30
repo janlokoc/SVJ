@@ -15,9 +15,7 @@ $route('GET', '/vitejte/([a-f0-9]{64})', function (string $token) {
     login_user($admin);
     q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$admin['id']]);
     audit('login', $admin['email'] . ' (první přihlášení po registraci)');
-    $b = billing_state(tenant_row(TENANT));
-    flash('Web je založen a běží zdarma. Začněte nastavením, kontakty na výbor a seznamem jednotek.');
-    redirect('/admin');
+    redirect('/admin/start');
 });
 
 // Potvrzení e-mailu zakladatele (odkaz z registrace): teprve potom je web veřejně vidět.

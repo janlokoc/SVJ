@@ -1,0 +1,86 @@
+<?php
+/* Spuštění webu (app/start_lib.php): otázka „Odkud začínáte?“, pak 5 fází po sobě; vždy otevřená jen ta aktuální. $st */
+$phaseKeys = array_keys(START_PHASES);
+$stepCard = function (array $s) { ?>
+  <li class="st-step<?= $s['done'] ? ' is-done' : '' ?><?= $s['problem'] !== '' ? ' has-problem' : '' ?>" id="krok-<?= e($s['key']) ?>">
+    <span class="st-mark" aria-hidden="true"><?= $s['done'] ? '✓' : '' ?></span>
+    <div class="st-body">
+      <h3><?= e($s['title']) ?><?= !$s['required'] ? ' <small class="muted">nepovinné</small>' : '' ?></h3>
+      <?php if ($s['done'] && $s['summary'] !== ''): ?><p class="st-summary"><?= e($s['summary']) ?></p>
+      <?php elseif ($s['skipped']): ?><p class="st-summary muted">Přeskočeno</p>
+      <?php else: ?><p class="muted"><?= e($s['why']) ?></p><?php endif ?>
+      <?php if ($s['problem'] !== ''): ?><p class="st-problem"><?= e($s['problem']) ?></p><?php endif ?>
+      <div class="st-actions">
+        <?php if ($s['key'] === 'email' && !$s['done']): ?>
+          <form method="post" action="<?= url('/overit-email/znovu') ?>"><?= csrf_field() ?><button class="btn btn-small" type="submit">Poslat odkaz znovu</button></form>
+          <span class="muted">Klikněte na odkaz v e-mailu z registrace.</span>
+        <?php elseif ($s['key'] === 'aktualita' && !$s['done']): ?>
+          <a class="btn btn-small" href="<?= url('/admin/start/jdi/aktualita') ?>"><?= e($s['label']) ?></a>
+          <form method="post" action="<?= url('/admin/start/uvitani') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Uvítání nechat, jak je</button></form>
+        <?php elseif (!$s['done'] || $s['problem'] !== ''): ?>
+          <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/' . $s['key']) ?>"><?= e($s['done'] ? 'Opravit' : $s['label']) ?></a>
+        <?php else: ?>
+          <a class="link" href="<?= url('/admin/start/jdi/' . $s['key']) ?>">Upravit</a>
+        <?php endif ?>
+        <?php if (!$s['required'] && !$s['done'] && $s['key'] !== 'aktualita'): ?><form method="post" action="<?= url('/admin/start/preskocit/' . $s['key']) ?>"><?= csrf_field() ?><button class="link" type="submit">Přeskočit</button></form><?php endif ?>
+        <?php if ($s['skipped']): ?><form method="post" action="<?= url('/admin/start/preskocit/' . $s['key']) ?>"><?= csrf_field() ?><input type="hidden" name="undo" value="1"><button class="link" type="submit">Vrátit</button></form><?php endif ?>
+      </div>
+    </div>
+  </li>
+<?php }; ?>
+<div class="wrap page narrow st-page">
+  <header class="page-head"><h1>Spuštění webu</h1>
+    <p class="lead"><?= $st['launched'] ? 'Web je spuštěný – sousedé o něm vědí.' : 'Pět kroků, než web oznámíte sousedům. Hotové kroky web pozná sám a napíše, co v nich je. Kdykoli můžete odejít – tady najdete, kde jste skončili.' ?></p></header>
+
+  <?php if (!$st['launched'] && $st['from'] === ''): ?>
+  <section class="card st-question" aria-labelledby="st-q">
+    <h2 id="st-q">Odkud začínáte?</h2>
+    <p>Podle odpovědi Vám průvodce nabídne jen to, co potřebujete.</p>
+    <form method="post" action="<?= url('/admin/start/odkud') ?>" class="st-choices"><?= csrf_field() ?>
+      <button class="st-choice" name="from" value="prevod" type="submit"><strong>Máme starý web nebo export od správce</strong><span>AI asistent obsah přenese – aktuality, dokumenty, kontakty, jednotky. Zdarma, za pár minut.</span></button>
+      <button class="st-choice" name="from" value="nula" type="submit"><strong>Začínáme od nuly</strong><span>Jednotky naráz z katastru, pak kontakty, dokumenty a pozvání sousedů.</span></button>
+    </form>
+  </section>
+  <ol class="st-preview"><?php foreach (START_PHASES as $label): ?><li><?= e($label) ?></li><?php endforeach ?></ol>
+  <?php else: ?>
+
+  <?php if (!$st['launched']): ?>
+  <ol class="st-progress" aria-label="Postup">
+    <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; ?>
+      <li class="<?= $ph['done'] ? 'is-done' : ($ph['key'] === $st['current'] ? 'is-current' : '') ?>"<?= $ph['key'] === $st['current'] ? ' aria-current="step"' : '' ?>><span><?= $ph['done'] ? '✓' : $i ?></span> <?= e($ph['label']) ?></li>
+    <?php endforeach ?>
+  </ol>
+  <p class="st-where">Krok <?= $st['index'] ?> z <?= $st['total'] ?>: <strong><?= e(START_PHASES[$st['current']]) ?></strong></p>
+  <?php else: ?>
+  <div class="flash flash-ok"><strong>Hotovo – web je spuštěný.</strong> Dál už web běží sám; přehled administrace ukazuje, co se v domě děje.</div>
+  <?php endif ?>
+
+  <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; $open = !$st['launched'] && $ph['key'] === $st['current']; ?>
+  <details class="card st-phase<?= $ph['done'] ? ' is-done' : '' ?>"<?= $open ? ' open' : '' ?> id="faze-<?= e($ph['key']) ?>">
+    <summary><span class="st-num"><?= $ph['done'] ? '✓' : $i ?></span> <?= e($ph['label']) ?>
+      <small class="muted"><?= $ph['done'] ? implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps']))) : ($open ? '' : 'čeká') ?></small></summary>
+    <?php if ($ph['key'] === 'spustit' && !$st['launched'] && $st['blocking']): ?>
+      <p class="st-problem">Před oznámením ještě chybí: <?= e(implode(', ', array_map(fn($s) => $s['title'], $st['blocking']))) ?>. Oznámit web můžete i tak – ale sousedé uvidí neúplný web<?= in_array('email', array_column($st['blocking'], 'key'), true) ? ', a dokud nepotvrdíte e-mail, uvidí jen „Web se připravuje“' : '' ?>.</p>
+    <?php endif ?>
+    <ul class="st-steps"><?php foreach ($ph['steps'] as $s) { $stepCard($s); } ?></ul>
+    <?php if ($ph['key'] === 'spustit'): ?><p class="hint">Plakát s QR kódem do vchodu: <a href="<?= url('/admin/plakat') ?>">Vývěska a plakát</a>.</p><?php endif ?>
+  </details>
+  <?php endforeach ?>
+
+  <?php if ($st['launched']): ?>
+  <section class="card">
+    <h2>Volitelně, až budete mít chvíli</h2>
+    <ul class="st-later">
+      <li><a href="<?= url('/muj-ucet#overeni') ?>">Dvoufázové ověření správce</a> – ochrana účtu, který vidí údaje všech obyvatel.</li>
+      <li><a href="<?= url('/admin/uzivatele') ?>">Druhý správce</a> – zástup při dovolené nebo nemoci.</li>
+      <li><a href="<?= url('/admin/nastaveni') ?>">Vzhled a logo</a> – šablona, barvy, logo domu.</li>
+      <li><a href="<?= url('/admin/revize') ?>">Revize a kontroly</a> – web připomene termíny předem.</li>
+    </ul>
+    <p><a class="btn" href="<?= url('/admin') ?>">Přejít na přehled</a></p>
+  </section>
+  <?php endif ?>
+
+  <form method="post" action="<?= url('/admin/start/odkud') ?>" class="st-from"><?= csrf_field() ?>
+    <span class="muted">Začínáte: <?= e(START_FROM[$st['from']] ?? '—') ?>.</span> <button class="link" name="from" value="" type="submit">Změnit</button></form>
+  <?php endif ?>
+</div>

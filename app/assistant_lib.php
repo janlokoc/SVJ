@@ -391,5 +391,5 @@ function assistant_widget_on(): bool
 {
     $path = $GLOBALS['PATH'] ?? '/';
     return user() && function_exists('ai_available') && ai_available() && ai_has_budget() && feature_on('asistent')
-        && !str_starts_with($path, '/asistent') && ($GLOBALS['LAYOUT'] ?? 'layout') === 'layout';
+        && !str_starts_with($path, '/asistent') && $path !== '/admin/start' && ($GLOBALS['LAYOUT'] ?? 'layout') === 'layout';
 }
