@@ -34,4 +34,12 @@ final class LandingContrastTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\.brand-text strong \{ white-space: nowrap/', $css);
         $this->assertStringNotContainsString(', .brand-text strong { white-space: nowrap; }', $css);
     }
+
+    /** Oprava: dlouhý název domu přetékal přes menu a účet na šířkách tabletu a notebooku. */
+    public function testHeaderFitsLongHouseName(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringContainsString('@media (min-width: 1101px) { .brand { max-width: clamp(9.5rem, 18vw, 24rem); flex: 0 0 auto; } }', $css);
+        $this->assertStringContainsString('@media (min-width: 1101px) and (max-width: 1500px) { .user-link .user-id { display: none; } }', $css);
+    }
 }
