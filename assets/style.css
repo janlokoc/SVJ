@@ -134,7 +134,7 @@ form + .hint, .form + .hint, .actions + .hint, .btn + .hint, button + .hint, tab
 .header-row { display: flex; align-items: center; gap: 1.5rem; min-height: 68px; }
 .brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--ink); text-decoration: none; }
 .brand { min-width: 0; } .brand-text { min-width: 0; } .brand-text strong { overflow-wrap: anywhere; }   /* dlouhý název domu bez mezer nesmí na telefonu rozšířit stránku */
-@media (min-width: 1101px) { .brand { max-width: clamp(11rem, 20vw, 24rem); flex: 0 0 auto; } }   /* dlouhý název domu: nejvýš tato šířka, zalomí se – menu a účet se vejdou */
+@media (min-width: 1101px) { .brand { max-width: clamp(10rem, 18vw, 24rem); flex: 0 0 auto; } }   /* dlouhý název domu: nejvýš tato šířka, zalomí se – menu a účet se vejdou */
 .brand-mark { width: 40px; height: 30px; fill: var(--primary); }
 .brand-mark rect:nth-child(2) { fill: var(--accent); }
 .brand-text { display: grid; line-height: 1.1; }
@@ -1662,7 +1662,7 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .search-results li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; }
 .search-results p { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; }
 .search-results mark, .search-results strong mark { background: var(--accent-soft); color: inherit; padding: 0 .1em; border-radius: 3px; }
-@media (max-width: 560px) { .search-link span { display: none; } }
+@media (max-width: 560px), (min-width: 1101px) and (max-width: 1300px) { .search-link span { display: none; } }   /* na úzkém počítači jen lupa, ať se vejde menu */
 .search-page > .hint:last-child { margin-top: 1.5rem; }
 
 /* AI asistent */
