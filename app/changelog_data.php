@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.1', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Spuštění webu: návrat na krok', 'items' => [
+        ['fix', 'Spuštění webu: po návratu z kroku („Hotovo, pokračovat“) se stránka otevřela na prvním nedokončeném kroku místo na tom, ze kterého jste přišli.'],
+    ]],
     ['version' => '2026.11.30.7', 'date' => '2026-11-30', 'title' => 'Spuštění webu', 'items' => [
         ['new', 'Po založení webu jedna jasná cesta „Spuštění webu“: otázka, odkud začínáte, a pět kroků za sebou (Dům, Obsah, Lidé, Kontrola, Spustit). Web sám pozná, co je hotové, a napíše konkrétně co – třeba „6 jednotek, podíly dávají 100 %“.'],
         ['new', 'Na obrazovkách, kam krok vede, je nahoře lišta „Spuštění webu – hotovo, pokračovat“, takže se v administraci neztratíte.'],

@@ -55,7 +55,7 @@ $stepCard = function (array $s) { ?>
   <div class="flash flash-ok"><strong>Hotovo – web je spuštěný.</strong> Dál už web běží sám; přehled administrace ukazuje, co se v domě děje.</div>
   <?php endif ?>
 
-  <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; $open = !$st['launched'] && $ph['key'] === $st['current']; ?>
+  <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; $open = !$st['launched'] && ($ph['key'] === $st['current'] || $ph['key'] === ($focus ?? '')); ?>
   <details class="card st-phase<?= $ph['done'] ? ' is-done' : '' ?>"<?= $open ? ' open' : '' ?> id="faze-<?= e($ph['key']) ?>">
     <summary><span class="st-num"><?= $ph['done'] ? '✓' : $i ?></span> <?= e($ph['label']) ?>
       <small class="muted"><?= $ph['done'] ? implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps']))) : ($open ? '' : 'čeká') ?></small></summary>

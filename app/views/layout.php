@@ -214,7 +214,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <div class="st-bar" role="region" aria-label="Spuštění webu"><div class="wrap st-bar-in">
     <span><strong>Spuštění webu</strong> · krok <?= $stSum['index'] ?> z <?= $stSum['total'] ?>: <?= e($stStep['title']) ?>
       <?= $stStep['done'] ? '<span class="st-bar-ok">✓ ' . e($stStep['summary'] !== '' ? $stStep['summary'] : 'hotovo') . '</span>' : '' ?></span>
-    <a class="btn btn-small" href="<?= url('/admin/start') ?>"><?= $stStep['done'] ? 'Hotovo, pokračovat' : 'Zpět na spuštění webu' ?></a>
+    <a class="btn btn-small" href="<?= url('/admin/start') ?>?z=<?= e($stStep['key']) ?>#krok-<?= e($stStep['key']) ?>"><?= $stStep['done'] ? 'Hotovo, pokračovat' : 'Zpět na spuštění webu' ?></a>
   </div></div>
   <?php endif ?>
   <?php if ($inAdmin && ($tabHub = array_values(array_filter($adminHubs ?? [], fn($hb) => count($hb[1]) > 1 && array_filter($hb[1], $adminActive)))[0] ?? null)): ?>

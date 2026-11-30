@@ -108,7 +108,10 @@ function onboarding_save(string $key, string $value): void
 $route('GET', '/admin/start', function () {
     require_admin();
     unset($_SESSION['start_step']);
-    render('admin/start', ['title' => 'Spuštění webu', 'st' => start_summary()]);
+    $st = start_summary();
+    // Návrat z kroku (lišta „Hotovo, pokračovat“): otevřít fázi, ze které správce přichází – ne skočit na první nedokončenou.
+    $focus = $st['steps'][(string) ($_GET['z'] ?? '')]['phase'] ?? '';
+    render('admin/start', ['title' => 'Spuštění webu', 'st' => $st, 'focus' => $focus]);
 });
 $route('POST', '/admin/start/odkud', function () {
     require_admin();

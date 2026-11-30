@@ -93,7 +93,8 @@ final class StartTest extends TestCase
     {
         $this->fresh();
         $this->loginAs('admin');
-        $render = function (): string {
+        $focus = '';
+        $render = function () use (&$focus): string {
             $st = start_summary();
             ob_start();
             require dirname(__DIR__, 2) . '/app/views/admin/start.php';
@@ -106,6 +107,9 @@ final class StartTest extends TestCase
         $p = $render();
         $this->assertSame(5, substr_count($p, 'class="card st-phase'));
         $this->assertSame(1, substr_count($p, '" open id="faze-'), 'otevřená je jen aktuální fáze');
+        $focus = 'spustit';
+        $back = $render();
+        $this->assertStringContainsString('" open id="faze-spustit"', $back, 'po návratu z kroku 5 je otevřená jeho fáze');
         $this->assertStringContainsString('Krok ', $p);
         $root = dirname(__DIR__, 2);
         $this->assertStringContainsString("redirect('/admin/start')", (string) file_get_contents($root . '/app/routes_admin.php'), 'přehled před spuštěním vede sem');
