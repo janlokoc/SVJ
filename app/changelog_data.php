@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.01.1', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Spuštění webu: návrat na krok', 'items' => [
+    ['version' => '2026.11.30.8', 'date' => '2026-11-30', 'title' => 'Spuštění webu: návrat na krok', 'items' => [
         ['fix', 'Spuštění webu: po návratu z kroku („Hotovo, pokračovat“) se stránka otevřela na prvním nedokončeném kroku místo na tom, ze kterého jste přišli.'],
     ]],
     ['version' => '2026.11.30.7', 'date' => '2026-11-30', 'title' => 'Spuštění webu', 'items' => [
