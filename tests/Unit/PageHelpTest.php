@@ -65,4 +65,12 @@ final class PageHelpTest extends TestCase
         $this->assertStringContainsString('data-report-open', $box);
         unset($GLOBALS['PAGE_HAD_ERROR']);
     }
+
+    /** Oprava: import z katastru vypisoval chybu po svém, takže se nápověda při chybě neotevřela. */
+    public function testCadastreImportErrorUsesSharedErrors(): void
+    {
+        $v = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/units_import.php');
+        $this->assertStringContainsString("require __DIR__ . '/../_errors.php'", $v);
+        $this->assertStringNotContainsString('<div class="flash flash-error">Ve vloženém textu', $v);
+    }
 }
