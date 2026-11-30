@@ -8,7 +8,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.11.30.3', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Rychlejší odpovědi na hlášení', 'items' => [
+    ['version' => '2026.11.30.3', 'date' => '2026-11-30', 'title' => 'Rychlejší odpovědi na hlášení', 'items' => [
         ['change', 'Hlášení a nápady vyřizujeme čtyřikrát denně. V edici Premium odpovíme do 4 hodin (hlášení podaná mezi 8. a 20. hodinou), ostatním zpravidla do 24 hodin.'],
     ]],
     ['version' => '2026.11.30.2', 'date' => '2026-11-30', 'title' => 'Hlášení a nápady: jasnější vyřizování', 'items' => [
