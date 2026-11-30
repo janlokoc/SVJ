@@ -11,12 +11,6 @@ $unique = [
     $ai ? ['AI pomocník v ceně', 'Z pár poznámek napíše oznámení nebo e-mail vlastníkům, uhladí text a navrhne odpověď na nahlášenou závadu. Text vždy schvaluje výbor.']
         : ['Vývěska u vchodu', 'Veřejná stránka s oznámeními, termíny a havarijními čísly. Cedulku s QR kódem vytisknete ke vchodu, nebo stránku pustíte na obrazovce v hale.'],
 ];
-$groups = [
-    'Komunikace' => ['Aktuality a dokumenty – veřejné, pro přihlášené, nebo jen pro jednu jednotku', 'Hlasování per rollam podle spoluvlastnických podílů', 'Ankety pro rychlé zjištění názoru', 'Hlášení závad se stavem a přiřazeným dodavatelem', 'Diskuze sousedů', 'Termíny do kalendáře v telefonu'],
-    'Dům a lidé' => ['Jednotky, vlastníci a podíly s importem z katastru', 'Pozvánky pro členy domácnosti a nájemníky', 'Evidence klíčů a čipů', 'Samoodečty měřidel', 'Rezervace společných prostor', 'Základní dokumenty: stanovy, domovní řád a další na jednom místě'],
-    'Práce výboru' => ['Úkoly a usnesení – kdo co zařídí a do kdy', 'Kalendář revizí s upozorněním předem', 'Evidence dodavatelů', 'Zápis ze shromáždění jedním kliknutím', 'Veřejná vývěska s QR kódem ke vchodu', 'Převod obsahu ze stávajícího webu'],
-    'Bezpečnost' => ['Oddělená databáze a soubory každého společenství', 'Dvoufázové přihlášení', 'Záznamy o práci správců, které nejdou smazat', 'Úplná záloha ke stažení kdykoli', 'Web jde na telefonu přidat na plochu', 'Tlačítko Nahlásit na každé stránce'],
-];
 $templates = ['klasik' => 'les', 'modern' => 'more', 'vecna' => 'cihla'];
 $premiumTemplates = ['noviny' => 'grafit', 'vlidna' => 'svestka', 'cedule' => 'pulnoc', 'panelak' => 'petrolej', 'cinzak' => 'oliva', 'citelna' => 'nebe', 'vyveska' => 'malina'];
 ?>
@@ -55,10 +49,35 @@ $premiumTemplates = ['noviny' => 'grafit', 'vlidna' => 'svestka', 'cedule' => 'p
 </div></section>
 
 <section class="wrap lp-section" id="vse">
-  <h2>A všechno ostatní, co výbor potřebuje</h2>
-  <div class="lp-groups">
-    <?php foreach ($groups as $name => $items): ?><div><h3><?= e($name) ?></h3><ul class="lp-check"><?php foreach ($items as $it): ?><li><?= e($it) ?></li><?php endforeach ?></ul></div><?php endforeach ?>
+  <h2>Katalog funkcí: co která funkce domu přinese</h2>
+  <p class="lead">U každé funkce najdete, jaký problém řeší a co s ní dům získá. Ceny jednotlivých edic a služeb jsou v <a href="<?= url('/cenik') ?>">ceníku</a>.</p>
+  <div class="cat-filter" role="group" aria-label="Zobrazit funkce pro">
+    <button type="button" class="btn btn-small" data-cat-for="" aria-pressed="true">Vše</button>
+    <?php foreach (CATALOG_FOR as $k => $label): ?><button type="button" class="btn btn-small btn-ghost" data-cat-for="<?= $k ?>" aria-pressed="false"><?= e($label) ?></button><?php endforeach ?>
   </div>
+  <?php foreach (catalog() as $group => $items): ?>
+    <h3 class="cat-group"><?= e($group) ?></h3>
+    <div class="cat-grid">
+      <?php foreach ($items as $it): ?>
+        <article class="cat-card" id="funkce-<?= e($it['key']) ?>" data-for="<?= e(implode(' ', $it['for'])) ?>">
+          <header><h4><?= e($it['name']) ?></h4><span class="cat-ed cat-ed-<?= e($it['edition']) ?>"><?= e($it['edition_label']) ?></span></header>
+          <p class="cat-problem"><strong>Bez webu:</strong> <?= e($it['problem']) ?></p>
+          <p class="cat-gain"><strong>S webem:</strong> <?= e($it['gain']) ?></p>
+          <footer><span class="muted">Pro: <?= e(implode(', ', array_map(fn($f) => mb_strtolower(CATALOG_FOR[$f]), $it['for']))) ?></span></footer>
+        </article>
+      <?php endforeach ?>
+    </div>
+  <?php endforeach ?>
+  <script>
+  document.querySelectorAll('[data-cat-for]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.getAttribute('data-cat-for');
+      document.querySelectorAll('[data-cat-for]').forEach(function (x) { var on = x === b; x.setAttribute('aria-pressed', on); x.classList.toggle('btn-ghost', !on); });
+      document.querySelectorAll('.cat-card').forEach(function (c) { c.hidden = f !== '' && (' ' + c.getAttribute('data-for') + ' ').indexOf(' ' + f + ' ') < 0; });
+      document.querySelectorAll('.cat-grid').forEach(function (g) { var h = g.previousElementSibling; h.hidden = !g.querySelector('.cat-card:not([hidden])'); });
+    });
+  });
+  </script>
 </section>
 
 <?php require __DIR__ . '/_integrations.php'; ?>
