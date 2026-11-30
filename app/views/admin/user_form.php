@@ -37,7 +37,10 @@
     <p class="hint">Zprávy určené vlastníkům (například pozvánky na shromáždění) se nájemníkům neposílají.</p>
     <label class="check"><input type="checkbox" name="email_notify"<?= $u['email_notify'] ? ' checked' : '' ?>> Posílat důležité zprávy výboru e-mailem</label>
     <label class="check"><input type="checkbox" name="active"<?= $u['active'] ? ' checked' : '' ?>> Účet je aktivní (může se přihlásit)</label>
-    <?php if (!$u['id']): ?><p class="hint">Po uložení se zobrazí dočasné heslo, které uživateli předáte.</p><?php endif ?>
+    <?php if (!$u['id']): $mailOk = (bool) filter_var(setting('mail_from'), FILTER_VALIDATE_EMAIL); ?>
+      <label class="check"><input type="checkbox" name="invite"<?= $mailOk ? ' checked' : ' disabled' ?>> <span>Poslat pozvánku e-mailem
+        <small><?= $mailOk ? 'Uživatel dostane odkaz, kterým si sám nastaví heslo (platí ' . setting_int('invite_days', 14, 1, 90) . ' dní). Nic mu nepředáváte. Bez zaškrtnutí se zobrazí dočasné heslo, které mu předáte sami.' : 'Nejdřív v Nastavení vyplňte adresu odesílatele e-mailů. Zatím se po uložení zobrazí dočasné heslo, které uživateli předáte sami.' ?></small></span></label>
+    <?php endif ?>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit uživatele</button><a class="btn btn-ghost" href="<?= url('/admin/uzivatele') ?>">Zrušit</a></div>
   </form>
   <?php if ($u['id'] && (int) $u['id'] !== (int) user()['id']): ?>

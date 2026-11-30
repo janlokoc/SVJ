@@ -11,7 +11,7 @@
   <?php if ($np): ?>
   <div class="card card-soft credentials">
     <h2>Přihlašovací údaje pro: <?= e($np['name']) ?></h2>
-    <p>Předejte je osobně nebo bezpečnou cestou. <strong>Heslo se zobrazuje jen teď</strong> – po prvním přihlášení si ho uživatel musí změnit.</p>
+    <p><strong>Uživateli jsme nic neposlali.</strong> Předejte mu tyto údaje osobně nebo bezpečnou cestou – <strong>heslo se zobrazuje jen teď</strong>; po prvním přihlášení si ho musí změnit. Příště můžete při zakládání zaškrtnout „Poslat pozvánku e-mailem“ a heslo si nastaví sám.</p>
     <dl><dt>E-mail</dt><dd><code><?= e($np['email']) ?></code></dd><dt>Dočasné heslo</dt><dd><code><?= e($np['password']) ?></code></dd></dl>
   </div>
   <?php endif ?>

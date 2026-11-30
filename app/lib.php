@@ -2290,6 +2290,26 @@ function parse_cadastre(string $text): array
  * Zpracuje seznam uživatelů vložený z tabulky (sloupce: jméno, příjmení, telefon, e-mail, vlastník/nájemník, volitelně jednotka).
  * Oddělovačem může být tabulátor (kopie z Excelu), středník nebo čárka. Vrací řádky se stavem „ok“, „exists“ nebo „error“.
  */
+/**
+ * Založí účet z formuláře Nový uživatel. $args = [jméno, e-mail, role, telefon, aktivní, druh, e-mailové zprávy, funkce].
+ * S pozvánkou (je-li nastavený odesílatel) bez hesla a s e-mailem pro nastavení hesla: ['invite'] nebo, když e-mail
+ * neodešel, ['link', odkaz k předání]. Bez pozvánky s dočasným heslem: ['password', heslo]. Vrací [id, způsob, data].
+ */
+function user_create_new(array $args, bool $invite): array
+{
+    if ($invite && filter_var(setting('mail_from'), FILTER_VALIDATE_EMAIL)) {
+        q('INSERT INTO users (name, email, role, phone, active, kind, email_notify, position, password_hash) VALUES (?,?,?,?,?,?,?,?,?)', [...$args, NO_PASSWORD]);
+        $id = (int) db()->lastInsertId();
+        audit('user_created', $args[1] . ' · ' . $args[2] . ' · pozvánka e-mailem');
+        [$sent, $link] = send_account_invite(one('SELECT * FROM users WHERE id = ?', [$id]));
+        return $sent ? [$id, 'invite', ''] : [$id, 'link', $link];
+    }
+    $pass = random_password();
+    q('INSERT INTO users (name, email, role, phone, active, kind, email_notify, position, password_hash, must_change_password) VALUES (?,?,?,?,?,?,?,?,?,1)', [...$args, password_hash($pass, PASSWORD_DEFAULT)]);
+    $id = (int) db()->lastInsertId();
+    audit('user_created', $args[1] . ' · ' . $args[2]);
+    return [$id, 'password', $pass];
+}
 function parse_user_import(string $text): array
 {
     $lines = array_values(array_filter(preg_split('/\R/u', $text), fn($l) => trim($l) !== ''));

@@ -415,11 +415,15 @@ $userForm = function (int $id = 0) {
                 $userId = $id;
                 flash('Uživatel byl uložen.');
             } else {
-                $pass = random_password();
-                q('INSERT INTO users (name, email, role, phone, active, kind, email_notify, position, password_hash, must_change_password) VALUES (?,?,?,?,?,?,?,?,?,1)', [...$args, password_hash($pass, PASSWORD_DEFAULT)]);
-                $userId = (int) db()->lastInsertId();
-                audit('user_created', $u['email'] . ' · ' . $u['role']);
-                $_SESSION['new_password'] = ['name' => $u['name'], 'email' => $u['email'], 'password' => $pass];
+                // Výchozí (11/2026): pozvánka e-mailem s odkazem na nastavení hesla; bez ní dočasné heslo k předání.
+                [$userId, $how, $data] = user_create_new($args, isset($_POST['invite']));
+                if ($how === 'invite') {
+                    flash('Uživatel je uložený a na ' . $u['email'] . ' jsme mu poslali pozvánku s odkazem na nastavení hesla (platí ' . setting_int('invite_days', 14, 1, 90) . ' dní). Nic dalšího mu předávat nemusíte.');
+                } elseif ($how === 'link') {
+                    $_SESSION['admin_invite_link'] = ['name' => $u['name'], 'link' => $data];
+                } else {
+                    $_SESSION['new_password'] = ['name' => $u['name'], 'email' => $u['email'], 'password' => $data];
+                }
             }
             q('DELETE FROM user_units WHERE user_id = ?', [$userId]);
             foreach (array_unique($unitIds) as $unitId) {
