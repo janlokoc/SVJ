@@ -17,6 +17,16 @@ $stepCard = function (array $s) { ?>
         <?php elseif ($s['key'] === 'aktualita' && !$s['done']): ?>
           <a class="btn btn-small" href="<?= url('/admin/start/jdi/aktualita') ?>"><?= e($s['label']) ?></a>
           <form method="post" action="<?= url('/admin/start/uvitani') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Uvítání nechat, jak je</button></form>
+        <?php elseif ($s['key'] === 'spustit' && !$s['done']): ?>
+          <a class="btn btn-small" href="<?= url('/admin/start/jdi/spustit') ?>"><?= e($s['label']) ?></a>
+          <a class="btn btn-small btn-ghost" href="<?= url('/admin/plakat') ?>">Plakát s QR kódem</a>
+          <form method="post" action="<?= url('/admin/start/spustit') ?>" data-confirm="Spustit web bez e-mailu? Sousedé se o něm dozví z plakátu ve vchodu."><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Spustit web bez e-mailu</button></form>
+        <?php elseif ($s['key'] === 'lide'): ?>
+          <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/lide') ?>">Odkaz a QR kód pro sousedy</a>
+          <a class="btn btn-small btn-ghost" href="<?= url('/admin/start/jdi/lide') ?>?k=import">Seznam z tabulky</a>
+        <?php elseif ($s['key'] === 'prevod' && !$s['done']): ?>
+          <a class="btn btn-small" href="<?= url('/admin/start/jdi/prevod') ?>"><?= e($s['label']) ?></a>
+          <form method="post" action="<?= url('/admin/start/prevod-hotovo') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Převod je hotový</button></form>
         <?php elseif (!$s['done'] || $s['problem'] !== ''): ?>
           <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/' . $s['key']) ?>"><?= e($s['done'] ? 'Opravit' : $s['label']) ?></a>
         <?php else: ?>

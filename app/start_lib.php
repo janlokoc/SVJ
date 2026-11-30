@@ -48,12 +48,17 @@ function start_steps(): array
     $ownPost = $n("SELECT COUNT(*) FROM posts WHERE title <> 'Vítejte na novém webu'");
     $people = $n("SELECT COUNT(*) FROM users WHERE active = 1 AND role <> 'admin'");
     $loggedIn = $n("SELECT COUNT(*) FROM users WHERE active = 1 AND role <> 'admin' AND last_login_at IS NOT NULL AND last_login_at <> ''");
-    $pending = function_exists('join_pending_count') ? join_pending_count() : 0;
+    $pending = (int) val("SELECT COUNT(*) FROM unit_requests WHERE status = 'pending'");
     $imported = false;
     if (function_exists('api_ready')) {
         api_ready();
-        $imported = $n('SELECT COUNT(*) FROM api_refs') > 0;
+        // Převod je hotový: asistent něco zapsal, správce klíč pro převod zrušil („Převod je hotový“), nebo to potvrdil sám.
+        $imported = $n('SELECT COUNT(*) FROM api_refs') > 0
+            || (defined('API_MIGRATION_KEY') && $n("SELECT COUNT(*) FROM api_keys WHERE name = ? AND revoked_at <> ''", [API_MIGRATION_KEY]) > 0);
     }
+    $imported = $imported || setting('start_prevod_done') === '1'
+        || (function_exists('tenant_migrated') && defined('TENANT') && TENANT !== '' && tenant_migrated(TENANT) !== '');
+    $joinOn = setting('join_on') === '1' && setting('join_token') !== '';   // odkaz pro samostatnou registraci (routes_join.php)
     $plural = fn(int $c, string $one, string $few, string $many) => $c . ' ' . ($c === 1 ? $one : ($c >= 2 && $c <= 4 ? $few : $many));
     $steps = [];
     if ($from === 'prevod') {
@@ -73,14 +78,15 @@ function start_steps(): array
         '/admin/dokumenty/hromadne', 'Nahrát dokumenty', $docs > 0, $docs ? $plural($docs, 'dokument', 'dokumenty', 'dokumentů') : '', '', true];
     $steps['aktualita'] = ['obsah', 'Uvítací aktualita', 'Pár vět sousedům: k čemu web je a co na něm najdou. Uvítací text z registrace stačí upravit.',
         '/admin/aktuality', 'Upravit uvítání', $ownPost > 0 || setting('start_welcome_ok') === '1', $ownPost ? $plural($ownPost, 'aktualita', 'aktuality', 'aktualit') : (setting('start_welcome_ok') === '1' ? 'Uvítací text ponechán' : ''), '', false];
-    $steps['lide'] = ['lide', 'Pozvat obyvatele', 'Z tabulky (každý dostane e-mail a heslo si zvolí sám), nebo odkazem s QR kódem do vchodu – sousedé se přihlásí sami a Vy jen schválíte.',
-        '/admin/uzivatele', 'Pozvat obyvatele', $people > 0 || $pending > 0,
-        $people || $pending ? trim(($people ? $plural($people, 'pozvaný obyvatel', 'pozvaní obyvatelé', 'pozvaných obyvatel') . ', přihlášeno ' . $loggedIn : '') . ($pending ? ($people ? ' · ' : '') . 'čeká na schválení ' . $pending : '')) : '', '', true];
+    $steps['lide'] = ['lide', 'Pozvat obyvatele', 'Dvě cesty, můžete i obě: seznam z tabulky (každý dostane e-mail a heslo si zvolí sám), nebo odkaz s QR kódem – sousedé se zaregistrují sami a Vy jen schválíte, že k domu patří. Odkaz pak přijde i do oznámení v kroku 5 a na plakát do vchodu.',
+        '/admin/uzivatele/zadosti', 'Odkaz a QR kód pro sousedy', $people > 0 || $pending > 0 || $joinOn,
+        trim(($people ? $plural($people, 'pozvaný obyvatel', 'pozvaní obyvatelé', 'pozvaných obyvatel') . ', přihlášeno ' . $loggedIn : '')
+            . ($joinOn ? ($people ? ' · ' : '') . 'odkaz pro registraci zapnutý' : '') . ($pending ? ' · čeká na schválení ' . $pending : '')), '', true];
     $steps['email'] = ['kontrola', 'Potvrzený e-mail', 'Dokud nepotvrdíte e-mail z registrace, web vidíte jen Vy – sousedé uvidí „Web se připravuje“.',
         '/admin', 'Poslat odkaz znovu', setting('verify_pending') === '', setting('verify_pending') === '' ? 'Potvrzeno – web je veřejný' : '', '', true];
     $steps['nahled'] = ['kontrola', 'Náhled očima souseda', 'Projděte si úvodní stránku tak, jak ji uvidí obyvatelé, než jim web oznámíte.',
         '/admin/start/nahled', 'Zobrazit web', setting('start_preview') !== '', setting('start_preview') !== '' ? 'Prohlédnuto ' . cz_date(substr(setting('start_preview'), 0, 10)) : '', '', false];
-    $steps['spustit'] = ['spustit', 'Oznámit web sousedům', 'Jeden e-mail všem s adresou webu (připravený text upravíte) a plakát s QR kódem do vchodu. Tím je web spuštěný.',
+    $steps['spustit'] = ['spustit', 'Oznámit web sousedům', 'E-mail všem, kdo už účet mají (připravený text s adresou webu a odkazem pro registraci upravíte), a plakát s QR kódem do vchodu. Zvete-li jen přes QR kód, stačí plakát a „Spustit web“.',
         '/admin/zpravy/nova?spusteni=1', 'Napsat oznámení', start_launched(), start_launched() ? 'Spuštěno' . (setting('launched_at') !== '' ? ' ' . cz_date(substr(setting('launched_at'), 0, 10)) : '') : '', '', true];
     $out = [];
     foreach ($steps as $key => [$phase, $title, $why, $href, $label, $done, $summary, $problem, $required]) {

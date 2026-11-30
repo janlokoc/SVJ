@@ -790,7 +790,9 @@ $mailForm = function () {
         $m['audience'] = 'all';
         $m['subject'] = 'Náš dům má nový web: ' . preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/'));
         $m['body'] = "Dobrý den,\n\nnáš dům má nový web " . rtrim(absolute_url('/'), '/') . ". Najdete na něm aktuality, dokumenty (stanovy, domovní řád, zápisy), kontakty a havarijní čísla"
-            . " a můžete na něm nahlásit závadu.\n\nKdo dostal pozvánku e-mailem, přihlásí se e-mailem a heslem, které si v pozvánce zvolil. Kdo pozvánku nemá, napište nám.\n\nVýbor " . site('name');
+            . " a můžete na něm nahlásit závadu.\n\nKdo dostal pozvánku e-mailem, přihlásí se e-mailem a heslem, které si v pozvánce zvolil."
+            . (join_link() !== '' ? "\n\nKdo účet ještě nemá, zaregistruje se sám na této adrese – vybere svůj byt a my jen ověříme, že k domu patří:\n" . join_link()
+                : ' Kdo pozvánku nemá, napište nám.') . "\n\nVýbor " . site('name');
     } elseif (($eid = (int) ($_GET['termin'] ?? 0)) && ($evp = one('SELECT * FROM events WHERE id = ?', [$eid]))) {
         $m['subject'] = $evp['title'] . ' ' . cz_date($evp['event_date']);
         // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); údaje termínu a odkaz jsou povinné.

@@ -116,4 +116,28 @@ final class StartTest extends TestCase
         $this->assertStringContainsString("redirect('/admin/start')", (string) file_get_contents($root . '/app/routes_admin.php'), 'přehled před spuštěním vede sem');
         $this->assertStringContainsString("redirect('/admin/start')", (string) file_get_contents($root . '/app/routes_billing.php'), 'po založení rovnou sem');
     }
+
+    /** Převod jde uzavřít (zrušený klíč nebo „Převod je hotový“); pozvání jen odkazem s QR kódem stačí; spuštění bez e-mailu. */
+    public function testMigrationJoinLinkAndLaunchWithoutMail(): void
+    {
+        $this->fresh();
+        start_setting('start_from', 'prevod');
+        q("DELETE FROM settings WHERE `key` IN ('start_prevod_done', 'join_on')");
+        setting('__reset');
+        start_setting('start_prevod_done', '1');
+        $this->assertTrue(start_steps()['prevod']['done'], '„Převod je hotový“ krok uzavře');
+
+        q("DELETE FROM users WHERE role <> 'admin'");
+        q('DELETE FROM unit_requests');
+        $this->assertFalse(start_steps()['lide']['done']);
+        start_setting('join_token', str_repeat('a', 24));
+        start_setting('join_on', '1');
+        $this->assertTrue(start_steps()['lide']['done'], 'zapnutý odkaz pro registraci stačí');
+        $this->assertStringContainsString('odkaz pro registraci zapnutý', start_steps()['lide']['summary']);
+
+        $this->assertFalse(start_launched());
+        start_setting('launched_at', date('Y-m-d H:i:s'));
+        $this->assertTrue(start_launched(), 'spuštění bez e-mailu (jen plakát a QR kód)');
+        $this->assertStringContainsString("start_setting('start_prevod_done', '1')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_api.php'), 'zrušení klíče = převod hotový');
+    }
 }

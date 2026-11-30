@@ -256,6 +256,9 @@ $adminMigration = function () {
             $_SESSION['api_migration_key'] = $plain;
         } elseif (post('do') === 'revoke' && $old) {
             api_key_revoke((int) $old['id']);
+            if (function_exists('start_setting')) {
+                start_setting('start_prevod_done', '1');   // Spuštění webu: krok Převod je hotový
+            }
             flash('Klíč pro převod je zrušený. Asistent už do webu nic nezapíše.');
         }
         redirect('/admin/prevod');

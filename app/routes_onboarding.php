@@ -128,7 +128,7 @@ $route('GET', '/admin/start/jdi/([a-z-]+)', function (string $key) {
         redirect('/admin/start');
     }
     $_SESSION['start_step'] = $key;
-    redirect($steps[$key]['href']);
+    redirect($key === 'lide' && ($_GET['k'] ?? '') === 'import' ? '/admin/uzivatele/import' : $steps[$key]['href']);
 });
 $route('POST', '/admin/start/preskocit/([a-z-]+)', function (string $key) {
     require_admin();
@@ -137,6 +137,18 @@ $route('POST', '/admin/start/preskocit/([a-z-]+)', function (string $key) {
         start_setting('start_skip_' . $key, post('undo') === '1' ? '' : '1');
     }
     redirect('/admin/start#krok-' . $key);
+});
+$route('POST', '/admin/start/prevod-hotovo', function () {
+    require_admin();
+    start_setting('start_prevod_done', '1');
+    redirect('/admin/start?z=prevod#krok-prevod');
+});
+$route('POST', '/admin/start/spustit', function () {
+    require_admin();
+    start_setting('launched_at', date('Y-m-d H:i:s'));
+    audit('Spuštění webu', 'bez e-mailu (plakát / QR kód)');
+    flash('Web je spuštěný. Vyvěste plakát s QR kódem do vchodu – sousedé se zaregistrují sami a Vy jen schválíte žádosti.');
+    redirect('/admin/start');
 });
 $route('POST', '/admin/start/uvitani', function () {
     require_admin();
