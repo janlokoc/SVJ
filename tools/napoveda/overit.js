@@ -1490,7 +1490,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const reads = (unit, meter, kind, series) => run(series.map(([ago, amount]) => `INSERT INTO readings (unit_id, kind, meter_no, amount, read_date) VALUES (${unitId(unit)}, '${kind}', '${meter}', ${amount}, '${addD(pToday, -ago)}');`).join(' '));
       const save = async () => { await admin.click('main form.card button[type=submit]'); return flash(admin); };
       await admin.goto(T + '/admin/odecty');
-      await admin.click('main a:has-text("Neobvyklá spotřeba")');
+      await admin.click('main a:visible:has-text("Neobvyklá spotřeba")');
       check(admin.url().endsWith('/admin/odecty/upozorneni') && await helpLink(admin, 'neobvykla-spotreba-vody'), 'Odečty měřidel → Neobvyklá spotřeba, odkaz na návod');
       const rule = await text(admin, 'section[aria-labelledby=spot-rule-h]');
       check(rule.includes('3× vyšší') && rule.includes('0,3 m³ za den') && await admin.isChecked('[name=on]') && await admin.isChecked('[name=owner]'), 'výchozí stav: zapnuto, 3×, 0,3 m³ za den, i vlastníkovi');
@@ -1552,7 +1552,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     begin('stitky-na-zvonky', 'Tisk na skutečné tiskárně a na skutečný arch se štítky jsme ověřit nemohli – ověřovací běh tiskárnu nemá. Ověřeno je rozmístění štítků na stránce v milimetrech (včetně posunu z kalibrace a začátku od zvoleného štítku) a tisk z prohlížeče do PDF ve formátu A4. Jména jsou smyšlená.');
     {
       run(`UPDATE units SET owner_note = 'Ing. Král Zdeněk' WHERE id = ${unitId('B/5')}`);
-      await admin.goto(T + '/admin/jednotky'); await admin.click('main a:has-text("Štítky na zvonky")');
+      await admin.goto(T + '/admin/jednotky'); await admin.click('main a:visible:has-text("Štítky na zvonky")');
       check(admin.url().endsWith('/admin/jednotky/stitky/nova') && await helpLink(admin, 'stitky-na-zvonky'), 'Jednotky → Štítky na zvonky: nová šablona, odkaz na návod');
       check((await text(admin)).includes('Jméno na zvonek a schránku jen se souhlasem obyvatele'), 'upozornění na souhlas obyvatel');
       const card = (h) => admin.locator(`main section.card:has(h2:has-text("${h}"))`);
