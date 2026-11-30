@@ -161,6 +161,11 @@ if (isset($steps[$PATH])) {
         render('platform/message', ['title' => 'Registrace je pozastavena', 'message' => 'Nová společenství teď zakládáme jen po domluvě.' . (pset('contact_email') !== '' ? ' Napište nám na ' . pset('contact_email') . '.' : '')]);
         exit;
     }
+    // Edice zvolená u ceníku (?edice=standard|premium): web vznikne rovnou se zkouškou této edice; ?edice=free volbu zruší.
+    if (isset($_GET['edice'])) {
+        $_SESSION['signup_edition'] = in_array($_GET['edice'], ['standard', 'premium'], true) ? (string) $_GET['edice'] : '';
+    }
+    $signupEdition = (string) ($_SESSION['signup_edition'] ?? '');
     $errors = [];
     $step = array_search($PATH, array_keys($steps), true) + 1;
     // Na další krok se nejde dostat bez dokončení předchozího.
@@ -241,8 +246,11 @@ if (isset($steps[$PATH])) {
                 }
             }
             unset($_SESSION['spartner']);
-            // Jiná šablona než základní je funkce edice Standard: nový web ji dostane rovnou na zkoušku.
-            if (($signup['style'] ?? 'klasik') !== 'klasik') {
+            // Zvolená edice (Standard nebo Premium) běží rovnou na zkoušku; jinak jiná šablona než základní dostane zkoušku funkce.
+            if ($signupEdition !== '') {
+                edition_trial_start(tenant_row($slug), $signupEdition);
+                unset($_SESSION['signup_edition']);
+            } elseif (($signup['style'] ?? 'klasik') !== 'klasik') {
                 pq('INSERT INTO feature_trials (tenant, feature, started, ends) VALUES (?,?,?,?)', [$slug, 'sablony', date('Y-m-d'), date('Y-m-d', strtotime('+' . PLAN_TRIAL_DAYS . ' day'))]);
             }
             $pdo = tenant_pdo($slug);
@@ -269,7 +277,9 @@ if (isset($steps[$PATH])) {
             $t = tenant_row($slug);
             platform_mail($email, 'Potvrďte e-mail – web ' . $signup['name'], "Dobrý den,\n\nweb společenství " . $signup['name'] . " je založen na adrese " . rtrim(tenant_url($t), '/') . ".\n\n"
                 . "Potvrďte prosím svůj e-mail na této adrese – dokud ho nepotvrdíte, web vidíte jen Vy, návštěvníci uvidí jen „Web se připravuje“:\n" . tenant_url($t, '/overit-email/' . $vtoken) . "\n\n"
-                . "Přihlásíte se e-mailem $email a heslem, které jste si zvolili při registraci.\n\nWeb běží v edici Zdarma bez časového omezení. Funkce vyšších edic si můžete každou na 30 dní vyzkoušet v administraci v části Předplatné.");
+                . "Přihlásíte se e-mailem $email a heslem, které jste si zvolili při registraci.\n\n" . ($signupEdition !== ''
+                    ? 'Web má edici ' . EDITIONS[$signupEdition] . ' na ' . PLAN_TRIAL_DAYS . ' dní na zkoušku zdarma (do ' . cz_date(date('Y-m-d', strtotime('+' . PLAN_TRIAL_DAYS . ' day'))) . '). Potom se sám vrátí do edice Zdarma, pokud edici v administraci v části Předplatné neobjednáte – nic se neplatí ani neprodlužuje automaticky.'
+                    : 'Web běží v edici Zdarma bez časového omezení. Vyšší edici si můžete na ' . PLAN_TRIAL_DAYS . ' dní vyzkoušet v administraci v části Předplatné.'));
             unset($_SESSION['signup']);
             // Na web společenství (jiná adresa) se z formuláře nedá přesměrovat přímo – pravidla stránky to prohlížeči zakazují. Přechod obstará mezistránka.
             $_SESSION['signup_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'go' => tenant_url($t, '/vitejte/' . $token)];
@@ -289,7 +299,7 @@ if (isset($steps[$PATH])) {
         }
         $officers = $_SESSION['signup']['officers'];
     }
-    render('platform/signup', ['title' => 'Založení webu', 'officers' => $officers, 'errors' => $errors, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '']]);
+    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '']]);
     exit;
 }
 // Rozšíření veřejného webu služby: app/ext/site_*.php (stránka, kterou modul obslouží, skončí exit).

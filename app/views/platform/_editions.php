@@ -45,7 +45,7 @@ if ($edCompact) {
     </ul><?php endif ?>
     <ul class="lp-check"><?php foreach ($edExtra[$ek] as $line): ?><li><?= e($line) ?></li><?php endforeach ?></ul>
     <?php if ($edView === 'landing'): ?>
-      <a class="btn<?= $ek === 'standard' ? '' : ' btn-ghost' ?>" href="<?= url('/registrace') ?>"><?= $ek === 'free' ? 'Založit web zdarma' : 'Založit a vyzkoušet ' . PLAN_TRIAL_DAYS . ' dní' ?></a>
+      <a class="btn<?= $ek === 'standard' ? '' : ' btn-ghost' ?>" href="<?= url('/registrace' . ($ek !== 'free' ? '?edice=' . $ek : '?edice=free')) ?>"><?= $ek === 'free' ? 'Založit web zdarma' : 'Založit a vyzkoušet ' . PLAN_TRIAL_DAYS . ' dní' ?></a>
     <?php elseif ($ek !== 'free' && !empty($t['billing']) && billing_order_problem($t, $ek)): ?>
       <p class="hint">Přechod možný po <?= cz_date($t['paid_until']) ?>, kdy skončí zaplacená edice <?= e(EDITIONS[$edNow]) ?>.</p>
     <?php elseif ($ek !== 'free' && !empty($t['billing'])): $edCredit = billing_credit($t, $ek); ?>

@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.11.30.5', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Založení webu s vybranou edicí', 'items' => [
+        ['fix', 'Založení webu tlačítkem u edice Standard nebo Premium vytvořilo web v edici Zdarma. Průvodce teď zvolenou edici ukazuje v každém kroku a web ji dostane rovnou na zkoušku; v Premium nabídne všech deset šablon a barev.'],
+    ]],
     ['version' => '2026.11.30.4', 'date' => '2026-11-30', 'title' => 'Nápověda i pro obyvatele', 'items' => [
         ['new', 'Nápověda k této stránce i na stránkách pro obyvatele: co tu najdou a jak na to, s odkazem na podporu webu.'],
         ['new', 'Nový návod Pozvání obyvatel na web: import seznamu z tabulky s pozvánkami a odkaz s QR kódem, přes který se obyvatelé sami přihlásí k jednotce.'],

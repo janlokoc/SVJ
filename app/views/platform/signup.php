@@ -7,6 +7,7 @@
   </ol>
   <?php if (!empty($_SESSION['spartner']['name'])): ?><div class="flash flash-ok">Web zakládáte přes odkaz správcovské firmy <strong><?= e($_SESSION['spartner']['name']) ?></strong>. V posledním kroku můžete potvrdit, že bude Váš dům na webu spravovat.</div><?php endif ?>
   <?php if ($refNote = referral_note()): ?><div class="flash flash-ok"><?= $refNote ?> Sleva se připíše k webu hned při založení, základní web je i tak zdarma.</div><?php endif ?>
+  <div class="flash flash-info signup-edition" role="status"><?php if ($edition !== ''): ?>Zakládáte web s edicí <strong><?= e(EDITIONS[$edition]) ?></strong> – prvních <?= PLAN_TRIAL_DAYS ?> dní na zkoušku zdarma. Potom se web sám vrátí do edice Zdarma, pokud edici neobjednáte; nic se neplatí automaticky. <a href="?edice=free">Založit jen zdarma</a><?php else: ?>Zakládáte web v edici <strong>Zdarma</strong>. <a href="?edice=standard">Vyzkoušet Standard</a> nebo <a href="?edice=premium">Premium</a> na <?= PLAN_TRIAL_DAYS ?> dní zdarma.<?php endif ?></div>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if ($step === 1): ?>
   <form method="post" class="card form">
@@ -28,15 +29,17 @@
     <?= csrf_field() ?>
     <p>Vyberte šablonu a barvy webu <strong><?= e(tenant_address($s['slug'])) ?></strong>. Obojí můžete později kdykoli změnit v nastavení.</p>
     <p class="h-small">Šablona</p>
-    <p class="hint">Šablona Klasická je v edici Zdarma. Ostatní patří do edice Standard – když si některou vyberete, dostanete ji na <?= PLAN_TRIAL_DAYS ?> dní na zkoušku a potom se web vrátí ke Klasické, dokud nepřejdete na Standard.</p>
+    <?php if ($edition === 'premium'): ?><p class="hint">V edici Premium máte všech <?= count(STYLES) ?> šablon a <?= count(LOOKS) ?> barev.</p>
+    <?php elseif ($edition === 'standard'): ?><p class="hint">V edici Standard máte tyto tři šablony a tři barvy; dalších sedm má edice Premium.</p>
+    <?php else: ?><p class="hint">Šablona Klasická je v edici Zdarma. Ostatní patří do edice Standard – když si některou vyberete, dostanete ji na <?= PLAN_TRIAL_DAYS ?> dní na zkoušku a potom se web vrátí ke Klasické, dokud nepřejdete na Standard.</p><?php endif ?>
     <div class="look-cards" role="radiogroup" aria-label="Šablona webu">
-      <?php foreach (array_diff_key(STYLES, array_flip(PREMIUM_STYLES)) as $style => $label): $look = $s['look'] ?: 'les'; $miniName = trim(preg_replace('/^(SVJ|Společenství vlastníků( jednotek)?)\s+/iu', '', $s['name'])); ?>
+      <?php foreach ($edition === 'premium' ? STYLES : array_diff_key(STYLES, array_flip(PREMIUM_STYLES)) as $style => $label): $look = $s['look'] ?: 'les'; $miniName = trim(preg_replace('/^(SVJ|Společenství vlastníků( jednotek)?)\s+/iu', '', $s['name'])); ?>
         <label class="look-card"><input type="radio" name="style" value="<?= $style ?>"<?= $s['style'] === $style ? ' checked' : '' ?>><?php require __DIR__ . '/_mini.php'; ?><span><?= e($label) ?></span></label>
       <?php endforeach ?>
     </div>
     <p class="h-small">Barvy</p>
     <div class="look-picker" role="radiogroup" aria-label="Barvy webu">
-      <?php foreach (array_diff_key(LOOKS, array_flip(PREMIUM_LOOKS)) as $k => $label): ?>
+      <?php foreach ($edition === 'premium' ? LOOKS : array_diff_key(LOOKS, array_flip(PREMIUM_LOOKS)) as $k => $label): ?>
         <label class="look look-<?= $k ?>"><input type="radio" name="look" value="<?= $k ?>"<?= ($s['look'] ?: 'les') === $k ? ' checked' : '' ?>><span class="look-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e($label) ?></span></label>
       <?php endforeach ?>
     </div>
@@ -57,7 +60,7 @@
     <p class="hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
     <?php if (!empty($_SESSION['spartner']['name'])): ?><label class="check"><input type="checkbox" name="partner_ok" value="1"> <span>Souhlasíme, aby web domu spravovala firma <strong><?= e($_SESSION['spartner']['name']) ?></strong> <small>Její pracovníci budou mít přístup do administrace webu (včetně údajů o vlastnících) a budou se starat o hlášení, oznámení a termíny. Přístup jí výbor může kdykoli odebrat v administraci (Správce domu).</small></span></label><?php endif ?>
     <label class="check"><input type="checkbox" name="agree" required> <span>Souhlasím s <a href="<?= url('/podminky') ?>" target="_blank" rel="noopener">obchodními podmínkami</a> a se <a href="<?= url('/zpracovani-udaju') ?>" target="_blank" rel="noopener">smlouvou o zpracování osobních údajů</a> a beru na vědomí <a href="<?= url('/ochrana-udaju') ?>" target="_blank" rel="noopener">zásady ochrany osobních údajů</a> <small>Web běží v edici Zdarma bez časového omezení a nic neplatíte. Placenou edici si můžete objednat později v administraci.</small></span></label>
-    <div class="actions"><button class="btn btn-big" type="submit">Založit web zdarma</button><a class="btn btn-ghost" href="<?= url('/registrace/vzhled') ?>">Zpět</a></div>
+    <div class="actions"><button class="btn btn-big" type="submit"><?= $edition !== '' ? 'Založit web a zkoušet ' . e(EDITIONS[$edition]) : 'Založit web zdarma' ?></button><a class="btn btn-ghost" href="<?= url('/registrace/vzhled') ?>">Zpět</a></div>
   </form>
   <?php endif ?>
 </div>
