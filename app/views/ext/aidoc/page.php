@@ -29,7 +29,7 @@ $action = url('/admin/dokumenty/' . (int) $doc['id'] . '/z-dokumentu');
     <?php if (!empty($s['demo'])): ?><p class="note">Ukázka: na ukázkovém webu se AI nevolá – návrh vznikl jen z názvu souboru a z údajů nalezených v textu.</p><?php endif ?>
     <?php if ($res['decision'] === 'applied'): ?><p class="note">Návrh už jste použili. Můžete ho použít znovu nebo údaje upravit.</p><?php elseif ($res['decision'] === 'dismissed'): ?><p class="note">Návrh jste zahodili.</p><?php endif ?>
     <?php if (($s['summary'] ?? '') !== ''): ?>
-      <section class="card aidoc-summary"><h2 class="h-small">Shrnutí<?= !empty($s['ai']) ? ' <span class="tag">AI</span>' : '' ?></h2><p><?= nl2br(e($s['summary'])) ?></p></section>
+      <section class="card aidoc-summary"><h2 class="h-small">Shrnutí<?= !empty($s['ai']) ? ' <span class="tag">AI</span>' : '' ?></h2><div class="prose"><?= format_text((string) $s['summary']) ?></div></section>
     <?php endif ?>
 
     <form method="post" action="<?= $action ?>" class="card form">

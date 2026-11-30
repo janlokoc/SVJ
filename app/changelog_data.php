@@ -12,6 +12,7 @@ return [
     ['version' => '2026.11.30.6', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Převod ze starého webu', 'items' => [
         ['new', 'Převod ze starého webu: adresu starého webu vyplníte do pole a web ji sám doplní do zadání pro AI asistenta.'],
         ['fix', 'Převod ze starého webu: při zkoušce edice Premium stránka neříkala, že s objednaným Premium je převod za Vás zdarma.'],
+        ['fix', 'Doporučení AI na tento týden a shrnutí dokumentů ukazovala hvězdičky místo tučného písma.'],
     ]],
     ['version' => '2026.11.30.5', 'date' => '2026-11-30', 'title' => 'Založení webu s vybranou edicí', 'items' => [
         ['fix', 'Založení webu tlačítkem u edice Standard nebo Premium vytvořilo web v edici Zdarma. Průvodce teď zvolenou edici ukazuje v každém kroku a web ji dostane rovnou na zkoušku; v Premium nabídne všech deset šablon a barev.'],

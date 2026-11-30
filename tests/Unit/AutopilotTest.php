@@ -318,4 +318,13 @@ final class AutopilotTest extends TestCase
         $this->assertStringContainsString('class="ai-tag">AI<', $html);
         $this->assertStringContainsString('name="brief"', $html, 'přepínač v nastavení');
     }
+
+    /** Oprava: doporučení AI ukazovalo hvězdičky (**tučně**) místo tučného písma. */
+    public function testBriefAndAiSummaryRenderBold(): void
+    {
+        $this->assertStringContainsString('<strong>Zajistit shromáždění.</strong>', format_text('1. **Zajistit shromáždění.** Termín zatím chybí.'));
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString("format_text(\$brief['text'])", (string) file_get_contents($root . '/app/views/ext/autopilot/index.php'));
+        $this->assertStringContainsString("format_text((string) \$s['summary'])", (string) file_get_contents($root . '/app/views/ext/aidoc/page.php'));
+    }
 }

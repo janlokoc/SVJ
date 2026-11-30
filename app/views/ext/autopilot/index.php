@@ -9,7 +9,7 @@ $act = $on && !$ro; ?>
   <section class="card ap-offer ap-brief" id="ap-brief" aria-labelledby="ap-brief-h">
     <h2 id="ap-brief-h"><span class="ai-tag">AI</span> Doporučení na tento týden</h2>
     <?php if ($brief): ?>
-      <div class="ap-brief-text"><?= nl2br(e($brief['text'])) ?></div>
+      <div class="ap-brief-text prose"><?= format_text($brief['text']) ?></div>
       <p class="hint">Napsala AI z přehledu níže (<?= e(cz_date(substr($brief['at'], 0, 10))) ?>). Je to jen návrh pořadí – nic samo nedělá a fakta ověřte v položkách.</p>
       <?php if (!$ro && $act): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="again"><button class="btn btn-small btn-ghost" type="submit">Připravit znovu (1 použití AI)</button></form><?php endif ?>
     <?php else: ?>
