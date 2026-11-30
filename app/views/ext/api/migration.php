@@ -1,5 +1,5 @@
 <?php /* Převod ze starého webu: klíč jedním tlačítkem, zadání pro AI (MCP nebo API), zrušení klíče; placený převod jako záloha. $key, $new */
-$mig = function_exists('pset_int') ? pset_int('price_migration', 0, 1000000) : 0; ?>
+?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Převod ze starého webu</h1>
     <p class="lead">Obsah starého webu nebo export z portálu správce (např. INTEGRI G5i) převedete sami s pomocí AI asistenta – za pár minut a zdarma. Obyvatelům se při převodu nic neposílá a opakování nic nezdvojí. <?= help_link('api-a-mcp', 'Návod se snímky') ?></p></header>

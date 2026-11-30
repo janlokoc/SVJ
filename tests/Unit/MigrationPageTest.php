@@ -44,7 +44,7 @@ final class MigrationPageTest extends TestCase
         $this->assertMatchesRegularExpression(PLAN_FEATURES['api'][3], '/admin/api', 'trvalé API pro dodavatele od Standardu');
         $mv = (string) file_get_contents($root . '/app/views/ext/api/migration.php');
         $this->assertStringContainsString('Zkopírovat zadání – API', $mv);
-        $this->assertStringContainsString('Objednat převod', $mv);
+        $this->assertStringContainsString('migration_offer_note(', $mv, 'nabídka placeného převodu (Objednat převod) podle edice');
         $this->assertStringContainsString('export dat od Vaší správcovské firmy', $mv, 'u převodu z exportu je řečeno, že export je nutný');
         $av = (string) file_get_contents($root . '/app/views/ext/api/admin.php');
         $this->assertStringContainsString('api_prompts_committee()', $av, 'API a napojení bez zadání pro převod');
