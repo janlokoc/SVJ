@@ -133,6 +133,7 @@ form + .hint, .form + .hint, .actions + .hint, .btn + .hint, button + .hint, tab
 .site-header { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .header-row { display: flex; align-items: center; gap: 1.5rem; min-height: 68px; }
 .brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--ink); text-decoration: none; }
+.brand { min-width: 0; } .brand-text { min-width: 0; } .brand-text strong { overflow-wrap: anywhere; }   /* dlouhý název domu bez mezer nesmí na telefonu rozšířit stránku */
 .brand-mark { width: 40px; height: 30px; fill: var(--primary); }
 .brand-mark rect:nth-child(2) { fill: var(--accent); }
 .brand-text { display: grid; line-height: 1.1; }

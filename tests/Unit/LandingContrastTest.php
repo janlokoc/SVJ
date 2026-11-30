@@ -24,4 +24,10 @@ final class LandingContrastTest extends TestCase
         $this->assertStringContainsString('<div class="form-row form-row-top">' . "\n      <label>Spoluvlastnický podíl", (string) file_get_contents($root . '/app/views/admin/unit_form.php'));
         $this->assertStringContainsString('.form-row-top { align-items: start; }', (string) file_get_contents($root . '/assets/style.css'));
     }
+
+    /** Oprava: dlouhý název domu bez mezer rozšířil stránku na telefonu (vodorovné posouvání). */
+    public function testLongHouseNameWraps(): void
+    {
+        $this->assertStringContainsString('.brand-text strong { overflow-wrap: anywhere; }', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
+    }
 }
