@@ -662,6 +662,8 @@ function api_posts_import(array $rows): array
     return [$new, $upd, $err];
 }
 
+/** Místo pro adresu starého webu v zadání; stránka Převod ji nahradí adresou, kterou správce vyplní (assets/app.js). */
+const API_OLD_WEB = 'našeho starého webu (adresu Ti pošlu v další zprávě)';
 /**
  * Vzorová zadání pro AI asistenta (administrace → API a napojení): [nadpis, potřebná oprávnění, text]. Správce je jen
  * zkopíruje do asistenta s připojeným MCP serverem domu – nemusí je vymýšlet ani psát podporu.
@@ -682,7 +684,7 @@ function api_prompts(): array
         . "- Na konci napiš přehled: co jsi převedl (počty), co ne a proč, a co mám doplnit ručně.";
     return [
         ['Převod starého webu', ['documents:write', 'posts:write', 'events:write', 'contacts:write', 'maintenance:write'],
-            "Jsi připojený k webu našeho společenství „{$house}“ přes MCP server {$mcp}. Převeď obsah našeho starého webu [ADRESA STARÉHO WEBU] do nového webu: "
+            "Jsi připojený k webu našeho společenství „{$house}“ přes MCP server {$mcp}. Převeď obsah " . API_OLD_WEB . " do nového webu: "
             . "aktuality nástrojem import_posts s původním datem, dokumenty (PDF, Word, Excel) stáhni a nahraj nástrojem upload_document, kontakty nástrojem import_contacts, budoucí termíny (shromáždění, odečty, úklid) nástrojem import_events a revize nástrojem import_maintenance." . $rules],
         ['Převod z exportu portálu správce (např. INTEGRI, DOMUS)', ['units:write', 'people:write', 'documents:write', 'contacts:write', 'maintenance:write'],
             "Jsi připojený k webu našeho společenství „{$house}“ přes MCP server {$mcp}. Přikládám export z portálu naší správcovské firmy. Převeď ho do nového webu: "

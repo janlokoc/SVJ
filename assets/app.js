@@ -1216,3 +1216,19 @@ document.querySelectorAll('[data-cat-for]').forEach(function (b) {
     document.querySelectorAll('.cat-grid').forEach(function (g) { var h = g.previousElementSibling; if (h) { h.hidden = !g.querySelector('.cat-card:not([hidden])'); } });
   });
 });
+
+// Převod ze starého webu: vyplněná adresa starého webu se dosadí do zadání pro asistenta (text i kopírovací tlačítka).
+document.querySelectorAll('[data-old-web]').forEach((input) => {
+  const phrase = input.dataset.oldWebPhrase || '';
+  const apply = () => {
+    let url = input.value.trim();
+    if (url !== '' && !/^https?:\/\//i.test(url)) { url = 'https://' + url; }
+    const repl = url === '' ? phrase : 'našeho starého webu ' + url;
+    document.querySelectorAll('[data-old-web-tpl]').forEach((el) => {
+      const text = el.dataset.oldWebTpl.split(phrase).join(repl);
+      if (el.tagName === 'TEXTAREA') { el.value = text; } else { el.dataset.copy = text; }
+    });
+  };
+  input.addEventListener('input', apply);
+  apply();
+});

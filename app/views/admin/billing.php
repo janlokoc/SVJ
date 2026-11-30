@@ -196,7 +196,7 @@
       <?php endif ?>
     <?php else: ?>
       <?php if ($migration): ?><div class="flash flash-ok">Převod z <?= e(migration_source($migration)) ?> byl dokončen <?= cz_date($migration['done_at']) ?>.<?= $migration['done_note'] !== '' ? ' ' . e($migration['done_note']) : '' ?></div><?php endif ?>
-      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás – <?= $price > 0 ? '<strong>' . money_czk($price) . ' jednorázově</strong>, v kterékoli edici' : '<strong>zdarma</strong>, protože jste zakládající dům' ?>.</p>
+      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás – <?= $price > 0 ? '<strong>' . money_czk($price) . ' jednorázově</strong>, v kterékoli edici; v zaplacené edici Premium zdarma' : '<strong>zdarma</strong>, protože máte edici Premium' ?>.</p>
       <div class="req-box">
         <strong>Co k převodu potřebujeme</strong>
         <ol>

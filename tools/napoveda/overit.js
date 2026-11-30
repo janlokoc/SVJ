@@ -1029,6 +1029,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const mk = await admin.inputValue('#krok-1 input');
       const mt = await text(admin);
       check(/^swk_[a-f0-9]{40}$/.test(mk) && mt.includes('Zkopírovat zadání – MCP') && mt.includes('Zkopírovat zadání – API') && sql(`SELECT scopes FROM api_keys WHERE name = 'Převod starého webu' AND revoked_at = ''`).includes('maintenance:write'), 'stránka Převod ze starého webu: klíč jedním tlačítkem a zadání MCP/API');
+      await admin.fill('[data-old-web]', 'svj-zahradni.webnode.cz');
+      const pr = await admin.inputValue('#krok-2 details[open] textarea');
+      const cp = await admin.getAttribute('#krok-2 details[open] button[data-old-web-tpl]', 'data-copy');
+      check(pr.includes('Převeď obsah našeho starého webu https://svj-zahradni.webnode.cz do nového webu') && cp.includes('https://svj-zahradni.webnode.cz') && !/\[[A-ZÁ-Ž ]{4,}/.test(pr), 'adresa starého webu dosazená do zadání i do kopírování');
+      step('Adresa starého webu vyplněná do pole (stačí bez https://) se hned dosadí do zadání i do textu, který zkopíruje tlačítko.');
       await admin.click('#krok-3 button[type=submit]');
       check(sql(`SELECT COUNT(*) FROM api_keys WHERE name = 'Převod starého webu' AND revoked_at = ''`) === '0', 'klíč pro převod zrušen');
       step('Na stránce Převod ze starého webu vytvořilo jedno tlačítko klíč s oprávněními pro převod (včetně revizí), stránka nabízí zadání přes MCP i přes API a tlačítko „Převod je hotový – zrušit klíč“ klíč zrušilo.');

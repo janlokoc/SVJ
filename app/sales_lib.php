@@ -70,6 +70,26 @@ function migration_price(?array $t): int
     return pset_int('price_migration', 0, 1000000);
 }
 
+/**
+ * Věta „Netroufáte si?“ na stránce Převod ze starého webu (HTML): zaplacené Premium má převod zdarma, při zkoušce Premium
+ * a v ostatních edicích cena s tím, že s objednaným Premium je převod zdarma. '' = převod se nenabízí (cena 0 v nastavení).
+ */
+function migration_offer_note(?array $t): string
+{
+    $order = '<a href="' . e(url('/admin/predplatne#prevod')) . '">Objednat převod</a>';
+    if ($t && migration_price($t) === 0 && pset_int('price_migration', 0, 1000000) > 0) {
+        return 'Netroufáte si? V edici Premium Vám převod uděláme zdarma. ' . $order;
+    }
+    $price = pset_int('price_migration', 0, 1000000);
+    if ($price === 0) {
+        return '';
+    }
+    $premium = '<a href="' . e(url('/admin/predplatne#edice')) . '">Objednat Premium</a>';
+    $trialPremium = $t && function_exists('billing_state') && (billing_state($t)['mode'] ?? '') === 'trial' && tenant_edition($t) === 'premium';
+    return $trialPremium
+        ? 'Netroufáte si? Zkoušíte edici Premium – když si ji objednáte, převod Vám uděláme zdarma. ' . $premium . ' · nebo převod samostatně za ' . money_czk($price) . ' bez DPH: ' . $order
+        : 'Netroufáte si? Převod za Vás udělá provozovatel za ' . money_czk($price) . ' bez DPH (jednorázově), v edici Premium zdarma. ' . $order;
+}
 /** Web je oznámený sousedům (první hromadný e-mail) – stejné pravidlo jako u týdenního přehledu. */
 function sales_tenant_launched(string $slug): bool
 {
