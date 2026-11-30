@@ -55,6 +55,40 @@ function help_link(string $slug, string $label = 'Jak na to?'): string
     }
     return '<a class="help-link" href="' . url('/admin/napoveda/' . $slug) . '">' . icon('doc') . ' ' . e($label) . '</a>';
 }
+/**
+ * Nápověda k obrazovce administrace (rámeček „Nápověda k této stránce“ a odkaz u chybového hlášení):
+ * funkce z katalogu (k čemu obrazovka je) a viditelné návody, které se k adrese vážou. Rozhoduje nejdelší shoda adresy.
+ * @return array{feature: ?array, articles: list<string>}
+ */
+function help_for_path(string $path): array
+{
+    $path = '/' . trim(strtok($path, '?') ?: '/', '/');
+    $match = fn(string $p) => $p === $path || str_starts_with($path, rtrim($p, '/') . '/');
+    $feature = null;
+    $best = 0;
+    if (function_exists('catalog_flat')) {
+        foreach (catalog_flat() as $it) {
+            foreach ($it['admin'] as $p) {
+                if ($match($p) && strlen($p) > $best) {
+                    [$feature, $best] = [$it, strlen($p)];
+                }
+            }
+        }
+    }
+    $scored = [];
+    foreach (HELP as $slug => $a) {
+        $len = max(array_map(fn($p) => $match($p) ? strlen($p) : 0, $a[3] ?? []) ?: [0]);
+        if ($len > 0 && help_visible($slug)) {
+            $scored[$slug] = $len;
+        }
+    }
+    arsort($scored);   // nejpřesnější shoda první
+    // Návod uvedený u funkce v katalogu patří k ní, i když se k adrese neváže.
+    if ($feature && !empty($feature['help']) && help_visible($feature['help']) && !isset($scored[$feature['help']])) {
+        $scored[$feature['help']] = 0;
+    }
+    return ['feature' => $feature, 'articles' => array_keys($scored)];
+}
 /** Kdy a čím byl postup naposledy ověřen (zapisuje tools/napoveda/overit.js). */
 function help_verified(string $slug): ?array
 {

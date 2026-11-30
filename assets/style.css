@@ -2694,3 +2694,15 @@ html[data-ui="glass"] body {
 .cat-ed-premium { background: var(--accent-soft); }
 .cat-ed-standard { background: var(--surface-2); }
 .cat-card[hidden], .cat-group[hidden] { display: none; }
+
+/* Nápověda k obrazovce administrace (app/views/_page_help.php) */
+.page-help { margin: .75rem 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: .95rem; }
+.page-help > summary { cursor: pointer; padding: .55rem .9rem; color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: .4rem; list-style: none; }
+.page-help > summary::-webkit-details-marker { display: none; }
+.page-help > summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
+.page-help[open] > summary::after { content: "▴"; }
+.page-help-body { padding: 0 .9rem .8rem; display: grid; gap: .5rem; }
+.page-help-body p { margin: 0; }
+.page-help-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+.page-help-err { border-color: var(--accent); background: var(--accent-soft); }
+.flash-help { margin-top: .4rem; font-size: .92rem; }

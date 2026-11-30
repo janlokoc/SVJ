@@ -1,0 +1,68 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Tests\TestCase;
+
+/** Nápověda k obrazovce administrace (help_for_path, app/views/_page_help.php, odkaz u chybového hlášení). */
+final class PageHelpTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        if (!function_exists('help_visible')) {
+            $route = function (): void {};
+            require_once dirname(__DIR__, 2) . '/app/routes_help.php';
+        }
+    }
+
+    public function testMatchesFeatureAndArticlesByLongestPath(): void
+    {
+        $h = help_for_path('/admin/jednotky/stitky');
+        $this->assertSame('jednotky', $h['feature']['key']);
+        $this->assertSame('stitky-na-zvonky', $h['articles'][0], 'nejpřesnější návod první');
+        $this->assertContains('import-z-katastru', $h['articles']);
+
+        $h = help_for_path('/admin/terminy/12/zapis?x=1');
+        $this->assertSame('shromazdeni', $h['feature']['key']);
+        $this->assertContains('shromazdeni', $h['articles']);
+
+        $this->assertNull(help_for_path('/admin/jednotkyx')['feature'], 'jen celé části adresy');
+        $this->assertSame(['feature' => null, 'articles' => []], help_for_path('/admin'));
+    }
+
+    /** Každá obrazovka z katalogu má nápovědu aspoň v podobě „k čemu je“ – rámeček se ukáže všude. */
+    public function testEveryCatalogScreenHasPageHelp(): void
+    {
+        foreach (catalog_flat() as $it) {
+            foreach ($it['admin'] as $p) {
+                $this->assertNotNull(help_for_path($p)['feature'], $p);
+            }
+        }
+    }
+
+    public function testErrorsOfferArticleAndOpenBox(): void
+    {
+        $this->loginAs("admin");
+        $GLOBALS['PATH'] = '/admin/jednotky';
+        unset($GLOBALS['PAGE_HAD_ERROR']);
+        $errors = ['Chybí číslo jednotky.'];
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/_errors.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('Chybí číslo jednotky.', $html);
+        $this->assertStringContainsString('/admin/napoveda/', $html);
+        $this->assertTrue($GLOBALS['PAGE_HAD_ERROR']);
+
+        $path = '/admin/jednotky';
+        $flash = null;
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/_page_help.php';
+        $box = (string) ob_get_clean();
+        $this->assertStringContainsString('<details class="page-help page-help-err" open>', $box);
+        $this->assertStringContainsString('Nepovedlo se?', $box);
+        $this->assertStringContainsString('data-report-open', $box);
+        unset($GLOBALS['PAGE_HAD_ERROR']);
+    }
+}
