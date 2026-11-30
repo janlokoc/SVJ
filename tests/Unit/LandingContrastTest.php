@@ -16,4 +16,12 @@ final class LandingContrastTest extends TestCase
         // Pravidlo pro dlaždici musí být až za obecným skleněným pravidlem (jinak ho přebije).
         $this->assertGreaterThan(strpos($css, '.edition, .planned li, .lp-unique li, .chips a) {'), strpos($css, 'html[data-ui="glass"] .lp-unique li:first-child'));
     }
+
+    /** Oprava: ve formuláři jednotky bylo pole Plocha posunuté dolů vedle podílu s procenty pod polem. */
+    public function testUnitFormRowAlignsTop(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString('<div class="form-row form-row-top">' . "\n      <label>Spoluvlastnický podíl", (string) file_get_contents($root . '/app/views/admin/unit_form.php'));
+        $this->assertStringContainsString('.form-row-top { align-items: start; }', (string) file_get_contents($root . '/assets/style.css'));
+    }
 }

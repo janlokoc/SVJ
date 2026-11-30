@@ -287,6 +287,7 @@ textarea { resize: vertical; min-height: 6rem; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
 input[type=file] { font: inherit; font-weight: 400; width: 100%; min-width: 0; }
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1rem; align-items: end; }
+.form-row-top { align-items: start; }   /* pole s poznámkou pod sebou (např. podíl v %) nemá posunout sousední pole */
 .form .check { display: flex; grid-template-columns: none; align-items: flex-start; gap: .6rem; font-weight: 500; cursor: pointer; }
 .check input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; accent-color: var(--primary); flex: none; }
 .check small { color: var(--muted); display: block; }
