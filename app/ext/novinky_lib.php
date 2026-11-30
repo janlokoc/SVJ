@@ -10,7 +10,8 @@ declare(strict_types=1);
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/novinky'] = ['Co je nového', 'Správa webu'];
 
-const CHANGELOG_KINDS = ['new' => 'Novinka', 'change' => 'Změna', 'fix' => 'Oprava'];
+/** Do Novinek patří jen nové funkce a opravy chyb (ne ceny, edice a způsob provozu). */
+const CHANGELOG_KINDS = ['new' => 'Novinka', 'fix' => 'Oprava'];
 
 /** Záznamy change logu (nejnovější první). Na produkci bez těch, které jsou zatím jen na stagingu. */
 function changelog(?bool $withPending = null): array

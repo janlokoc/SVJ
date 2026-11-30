@@ -2,7 +2,7 @@
 <div class="wrap page narrow novinky">
   <?php if ($admin): ?><p class="crumbs"><a href="<?= url('/admin') ?>">← Přehled</a></p><?php endif ?>
   <header class="page-head"><h1><?= $admin ? 'Co je nového' : 'Novinky' ?></h1>
-    <p class="lead">Co jsme ve službě zlepšili a opravili. Aktuální verze <strong><?= e(app_version()) ?></strong>. Běžné úpravy nasazujeme bez výpadku; větší změny jen v ohlášeném servisním okně.</p></header>
+    <p class="lead">Nové funkce a opravy chyb. Aktuální verze <strong><?= e(app_version()) ?></strong>. Běžné úpravy nasazujeme bez výpadku; větší změny jen v ohlášeném servisním okně.</p></header>
   <?php foreach ($rows as $i => $r): ?>
   <section class="card novinky-rel<?= $admin && $i < ($unseen ?? 0) ? ' is-new' : '' ?>">
     <h2><?= e($r['title']) ?><?= !empty($r['pending']) ? ' <span class="tag">jen na zkušebním webu</span>' : '' ?><?= $admin && $i < ($unseen ?? 0) ? ' <span class="tag">nové</span>' : '' ?></h2>

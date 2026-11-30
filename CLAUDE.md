@@ -10,9 +10,11 @@
 
 ## Novinky, verze a provoz (od 11/2026 závazné)
 
-- Každé nasazení do produkce má zápis v **Novinkách** (`app/changelog_data.php`, nejnovější první): verze
-  `RRRR.MM.DD.N` (datum nasazení a pořadí v tom dni), krátký název a body „Novinka / Změna / Oprava“ psané pro výbor –
-  co dům získá, ne technicky. Na stagingu má zápis `'pending' => true`; při nasazení do produkce se doplní verze
+- Nasazení do produkce, které přináší **novou funkci nebo opravu chyby**, má zápis v **Novinkách**
+  (`app/changelog_data.php`, nejnovější první): verze `RRRR.MM.DD.N` (datum nasazení a pořadí v tom dni), krátký název
+  a body „Novinka / Oprava“ psané pro výbor – co dům získá, ne technicky. Rozhodnutí o cenách, edicích a způsobu provozu
+  služby (doby odpovědí, dostupnost…) do Novinek nepatří – jsou v ceníku a obchodních podmínkách; nasazení jen s nimi
+  zápis nemá a verze se nemění. Na stagingu má zápis `'pending' => true`; při nasazení do produkce se doplní verze
   a datum a `pending` se smaže (ve stejném commitu, který jde do `main`). Test `NovinkyTest` hlídá formát.
 - Cílová dostupnost 99,5 % měsíčně. Běžné změny se nasazují bez výpadku, nikdy během probíhajícího online shromáždění
   (GitHub Actions čeká). Větší změny (výpadek, migrace dat) jen v servisním okně úterý nebo čtvrtek 21–23 h, ohlášeném
