@@ -2690,3 +2690,4 @@ html[data-ui="glass"] body {
 .cat-ed { align-self: flex-start; font-size: .78rem; padding: .1rem .5rem; border-radius: 999px; background: var(--soft); }
 .cat-ed-premium { background: var(--accent-soft); }
 .cat-ed-standard { background: var(--surface-2); }
+.cat-card[hidden], .cat-group[hidden] { display: none; }
