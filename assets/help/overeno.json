@@ -294,8 +294,10 @@
   },
   "import-z-katastru": {
     "date": "2026-11-30",
-    "checks": 4,
+    "checks": 6,
     "steps": [
+      "Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.",
+      "Když vložený text výpis z katastru neobsahuje, web napíše proč, rámeček nápovědy se sám otevře a u chyby je odkaz na tento návod.",
       "Náhled našel 6 jednotek a součet podílů 100 %.",
       "Po uložení vzniklo 6 jednotek s vlastníky a podíly.",
       "Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu."
