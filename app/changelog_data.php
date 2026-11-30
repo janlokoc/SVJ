@@ -14,7 +14,7 @@ return [
         ['fix', 'Převod ze starého webu: při zkoušce edice Premium stránka neříkala, že s objednaným Premium je převod za Vás zdarma.'],
         ['fix', 'Doporučení AI na tento týden a shrnutí dokumentů ukazovala hvězdičky místo tučného písma.'],
         ['fix', 'Formulář jednotky: pole Plocha bylo posunuté vedle spoluvlastnického podílu.'],
-        ['new', 'Nový uživatel: web mu rovnou pošle pozvánku e-mailem a heslo si nastaví sám; dočasné heslo k ručnímu předání zůstává jako možnost.'],
+        ['new', 'Hesla si každý volí sám: nový uživatel dostane e-mail s odkazem, kde si heslo nastaví (a tím potvrdí svůj e-mail). „Nové heslo“ u uživatele pošle odkaz místo vygenerovaného hesla.'],
     ]],
     ['version' => '2026.11.30.5', 'date' => '2026-11-30', 'title' => 'Založení webu s vybranou edicí', 'items' => [
         ['fix', 'Založení webu tlačítkem u edice Standard nebo Premium vytvořilo web v edici Zdarma. Průvodce teď zvolenou edici ukazuje v každém kroku a web ji dostane rovnou na zkoušku; v Premium nabídne všech deset šablon a barev.'],

@@ -415,14 +415,12 @@ $userForm = function (int $id = 0) {
                 $userId = $id;
                 flash('Uživatel byl uložen.');
             } else {
-                // Výchozí (11/2026): pozvánka e-mailem s odkazem na nastavení hesla; bez ní dočasné heslo k předání.
-                [$userId, $how, $data] = user_create_new($args, isset($_POST['invite']));
+                // Web hesla negeneruje: uživatel dostane e-mail a heslo si zvolí sám (tím potvrdí i svůj e-mail).
+                [$userId, $how, $data] = user_create_new($args);
                 if ($how === 'invite') {
-                    flash('Uživatel je uložený a na ' . $u['email'] . ' jsme mu poslali pozvánku s odkazem na nastavení hesla (platí ' . setting_int('invite_days', 14, 1, 90) . ' dní). Nic dalšího mu předávat nemusíte.');
-                } elseif ($how === 'link') {
-                    $_SESSION['admin_invite_link'] = ['name' => $u['name'], 'link' => $data];
+                    flash('Uživatel je uložený. Na ' . $u['email'] . ' jsme mu poslali e-mail s odkazem, kde si zvolí heslo (platí ' . setting_int('invite_days', 14, 1, 90) . ' dní). Nic dalšího mu předávat nemusíte.');
                 } else {
-                    $_SESSION['new_password'] = ['name' => $u['name'], 'email' => $u['email'], 'password' => $data];
+                    $_SESSION['admin_invite_link'] = ['name' => $u['name'], 'link' => $data];
                 }
             }
             q('DELETE FROM user_units WHERE user_id = ?', [$userId]);
@@ -444,10 +442,11 @@ $route('POST', '/admin/uzivatele/(\d+)', $userForm);
 $route('POST', '/admin/uzivatele/(\d+)/heslo', function (int $id) {
     require_admin();
     $u = one('SELECT * FROM users WHERE id = ?', [$id]) ?? not_found();
-    $pass = random_password();
-    q('UPDATE users SET password_hash = ?, must_change_password = 1, invite_hash = NULL, invite_expires = NULL WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $id]);
+    // Web hesla negeneruje: uživatel dostane odkaz a nové heslo si zvolí sám; dosavadní heslo platí, dokud ho nezmění.
     audit('password_reset', $u['email']);
-    $_SESSION['new_password'] = ['name' => $u['name'], 'email' => $u['email'], 'password' => $pass];
+    send_password_reset($u)
+        ? flash('Na ' . $u['email'] . ' jsme poslali odkaz na nastavení nového hesla. Dosavadní heslo platí, dokud si nové nezvolí.')
+        : flash('E-mail s odkazem se nepodařilo odeslat. Zkontrolujte adresu odesílatele v Nastavení.', 'error');
     redirect('/admin/uzivatele');
 });
 $route('POST', '/admin/uzivatele/(\d+)/smazat', function (int $id) {

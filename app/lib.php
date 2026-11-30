@@ -2292,23 +2292,16 @@ function parse_cadastre(string $text): array
  */
 /**
  * Založí účet z formuláře Nový uživatel. $args = [jméno, e-mail, role, telefon, aktivní, druh, e-mailové zprávy, funkce].
- * S pozvánkou (je-li nastavený odesílatel) bez hesla a s e-mailem pro nastavení hesla: ['invite'] nebo, když e-mail
- * neodešel, ['link', odkaz k předání]. Bez pozvánky s dočasným heslem: ['password', heslo]. Vrací [id, způsob, data].
+ * Web hesla negeneruje (11/2026): účet je bez hesla a uživatel dostane e-mail s odkazem, kde si heslo zvolí sám – tím
+ * zároveň potvrdí, že e-mail je jeho. Vrací [id, 'invite'], nebo [id, 'link', odkaz], když e-mail odeslat nešlo.
  */
-function user_create_new(array $args, bool $invite): array
+function user_create_new(array $args): array
 {
-    if ($invite && filter_var(setting('mail_from'), FILTER_VALIDATE_EMAIL)) {
-        q('INSERT INTO users (name, email, role, phone, active, kind, email_notify, position, password_hash) VALUES (?,?,?,?,?,?,?,?,?)', [...$args, NO_PASSWORD]);
-        $id = (int) db()->lastInsertId();
-        audit('user_created', $args[1] . ' · ' . $args[2] . ' · pozvánka e-mailem');
-        [$sent, $link] = send_account_invite(one('SELECT * FROM users WHERE id = ?', [$id]));
-        return $sent ? [$id, 'invite', ''] : [$id, 'link', $link];
-    }
-    $pass = random_password();
-    q('INSERT INTO users (name, email, role, phone, active, kind, email_notify, position, password_hash, must_change_password) VALUES (?,?,?,?,?,?,?,?,?,1)', [...$args, password_hash($pass, PASSWORD_DEFAULT)]);
+    q('INSERT INTO users (name, email, role, phone, active, kind, email_notify, position, password_hash) VALUES (?,?,?,?,?,?,?,?,?)', [...$args, NO_PASSWORD]);
     $id = (int) db()->lastInsertId();
-    audit('user_created', $args[1] . ' · ' . $args[2]);
-    return [$id, 'password', $pass];
+    audit('user_created', $args[1] . ' · ' . $args[2] . ' · pozvánka e-mailem');
+    [$sent, $link] = send_account_invite(one('SELECT * FROM users WHERE id = ?', [$id]));
+    return $sent ? [$id, 'invite', ''] : [$id, 'link', $link];
 }
 function parse_user_import(string $text): array
 {

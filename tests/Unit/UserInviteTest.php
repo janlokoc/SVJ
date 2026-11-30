@@ -5,38 +5,29 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 
-/** Nový uživatel z formuláře: výchozí je pozvánka e-mailem (heslo si nastaví sám); bez ní dočasné heslo k předání. */
+/** Web hesla negeneruje: nový uživatel dostane e-mail a heslo si zvolí sám; „nové heslo“ pošle odkaz. */
 final class UserInviteTest extends TestCase
 {
-    private function args(string $email): array
-    {
-        return ['Martin Zkušební', $email, 'admin', '', 1, 'owner', 1, ''];
-    }
-
-    public function testInviteSendsSetPasswordMail(): void
+    public function testNewUserGetsInviteWithoutPassword(): void
     {
         $this->loginAs('admin');
         $email = 'novy.spravce.' . bin2hex(random_bytes(3)) . '@example.cz';
         $this->assertNotFalse(filter_var(setting('mail_from'), FILTER_VALIDATE_EMAIL), 'testovací dům má odesílatele');
-        [$id, $how] = user_create_new($this->args($email), true);
+        [$id, $how] = user_create_new(['Martin Zkušební', $email, 'admin', '', 1, 'owner', 1, '']);
         $this->assertSame('invite', $how);
-        $this->assertSame(NO_PASSWORD, val('SELECT password_hash FROM users WHERE id = ?', [$id]), 'bez hesla – nastaví si ho sám');
-        $mail = array_values(array_filter($this->mails(), fn($m) => str_contains((string) ($m['to'] ?? ''), $email)));
-        $this->assertCount(1, $mail, 'pozvánka odešla');
+        $this->assertSame(NO_PASSWORD, val('SELECT password_hash FROM users WHERE id = ?', [$id]), 'bez hesla – zvolí si ho sám');
+        $this->assertCount(1, array_filter($this->mails(), fn($m) => str_contains((string) ($m['to'] ?? ''), $email)), 'pozvánka odešla');
         q('DELETE FROM users WHERE id = ?', [$id]);
     }
 
-    public function testWithoutInviteGivesTemporaryPassword(): void
+    public function testNoGeneratedPasswordsInAdmin(): void
     {
-        $this->loginAs('admin');
-        $email = 'novy.spravce.' . bin2hex(random_bytes(3)) . '@example.cz';
-        $before = count($this->mails());
-        [$id, $how, $pass] = user_create_new($this->args($email), false);
-        $this->assertSame('password', $how);
-        $this->assertTrue(password_verify($pass, (string) val('SELECT password_hash FROM users WHERE id = ?', [$id])));
-        $this->assertSame(1, (int) val('SELECT must_change_password FROM users WHERE id = ?', [$id]));
-        $this->assertCount($before, $this->mails(), 'nic se neposlalo');
-        q('DELETE FROM users WHERE id = ?', [$id]);
-        $this->assertStringContainsString('Uživateli jsme nic neposlali.', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/users.php'));
+        $root = dirname(__DIR__, 2);
+        foreach (['app/routes_admin.php', 'app/views/admin/users.php', 'app/views/admin/user_form.php', 'app/lib.php'] as $f) {
+            $code = (string) file_get_contents("$root/$f");
+            $this->assertDoesNotMatchRegularExpression('/random_password\(\)(?!:)/', preg_replace('/function random_password\(\)/', '', $code), $f);
+            $this->assertStringNotContainsString('Dočasné heslo', $code, $f);
+        }
+        $this->assertStringContainsString('send_password_reset($u)', (string) file_get_contents("$root/app/routes_admin.php"), 'Nové heslo = odkaz e-mailem');
     }
 }
