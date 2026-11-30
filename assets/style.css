@@ -2752,3 +2752,4 @@ html[data-ui="glass"] body {
 .st-actions form { margin: 0; }
 .st-later { display: grid; gap: .4rem; }
 .st-from { margin-top: 1rem; }
+.st-step.st-focus { background: var(--soft); border-radius: 8px; }

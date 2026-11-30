@@ -1232,3 +1232,13 @@ document.querySelectorAll('[data-old-web]').forEach((input) => {
   input.addEventListener('input', apply);
   apply();
 });
+
+// Spuštění webu: návrat z kroku (?z=…#krok-…) – sjet na krok, ze kterého správce přichází.
+document.addEventListener('DOMContentLoaded', () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const target = id.startsWith('krok-') && document.querySelector('.st-page #' + CSS.escape(id));
+  if (!target) return;
+  const d = target.closest('details'); if (d) d.open = true;
+  target.scrollIntoView({ block: 'center' });
+  target.classList.add('st-focus');
+});

@@ -110,6 +110,7 @@ final class StartTest extends TestCase
         $focus = 'spustit';
         $back = $render();
         $this->assertStringContainsString('" open id="faze-spustit"', $back, 'po návratu z kroku 5 je otevřená jeho fáze');
+        $this->assertStringContainsString("id.startsWith('krok-')", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'), 'stránka sjede na krok');
         $this->assertStringContainsString('Krok ', $p);
         $root = dirname(__DIR__, 2);
         $this->assertStringContainsString("redirect('/admin/start')", (string) file_get_contents($root . '/app/routes_admin.php'), 'přehled před spuštěním vede sem');
