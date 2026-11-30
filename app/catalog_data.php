@@ -104,7 +104,7 @@ return [
         ['key' => 'plan-oprav', 'plan' => 'plan-oprav', 'help' => 'plan-oprav', 'name' => 'Plán oprav a fond oprav', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/plan-oprav'],
             'problem' => 'Na velkou opravu chybí peníze a zvýšení příspěvků přijde nečekaně.',
             'gain' => 'Výhled fondu na 10–20 let ukáže včas, kolik bude potřeba a o kolik zvýšit příspěvky.'],
-        ['key' => 'kredit', 'name' => 'Kredit služeb', 'for' => ['vybor'], 'admin' => ['/admin/kredit'],
+        ['key' => 'kredit', 'help' => 'kredit-sluzeb', 'name' => 'Kredit služeb', 'for' => ['vybor'], 'admin' => ['/admin/kredit'],
             'problem' => 'Za každou drobnou službu jiná faktura a nejasné, kdo co utratil.',
             'gain' => 'Jeden kredit pro AI, katastr, SMS a další služby; ve výpisu je u každé položky kdo a na co.'],
     ],

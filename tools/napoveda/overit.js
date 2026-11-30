@@ -591,6 +591,38 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     }
 
     // ---------- Hlasování mimo zasedání (per rollam) ----------
+    begin('kredit-sluzeb', 'Platbu z banky ověřovací běh neposílá – připsání platby potvrzuje provozovatel v konzoli stejně jako u skutečné platby. QR kód je ověřen tak, že ho web vygeneroval pro účet provozovatele s variabilním symbolem objednávky; načtení v aplikaci banky běh nezkoušel.');
+    {
+      const before = creditH();
+      // Účet provozovatele pro QR platbu (smyšlené číslo s platným kontrolním součtem); po návodu se vrátí původní stav.
+      const accBefore = psql("SELECT COALESCE((SELECT value FROM platform_settings WHERE key = 'account'), '#')");
+      prun("INSERT INTO platform_settings (key, value) VALUES ('account', '1234567899/2010') ON CONFLICT(key) DO UPDATE SET value = excluded.value");
+      await admin.goto(T + '/admin/kredit');
+      const kp = await text(admin);
+      check(kp.includes('Zůstatek') && kp.includes('Kredit platí 24 měsíců od dobití') && kp.includes('Pohyby kreditu'), 'stránka Kredit služeb: zůstatek, platnost, pohyby');
+      check(await admin.locator('details.page-help a[href$="/admin/napoveda/kredit-sluzeb"]').count() === 1, 'rámeček nápovědy nabízí tento návod');
+      await shot(admin.locator('main'), 'kredit-1-prehled.jpg', 1100);
+      step('Správa webu → Kredit služeb ukazuje zůstatek, za co se kredit platí a ceny, platnost 24 měsíců od dobití a pohyby kreditu.');
+      await admin.check('#dobit [name=amount][value="jina"]'); await admin.fill('#dobit [name=custom]', '50'); await admin.click('#dobit button[type=submit]');
+      check(await admin.locator('#dobit [name=custom]:invalid').count() === 1 && admin.url().endsWith('/admin/kredit'), 'méně než 100 Kč formulář neodešle');
+      step('Jinou částku pod 100 Kč formulář neodešle.');
+      await admin.check('#dobit [name=amount][value="jina"]'); await admin.fill('#dobit [name=custom]', '250'); await admin.click('#dobit button[type=submit]');
+      check((await flash(admin)).includes('Dobití je objednané') && (await text(admin, '#platba')).includes('Variabilní symbol') && await admin.locator('#platba svg').count() > 0, 'zálohová faktura s variabilním symbolem a QR kódem');
+      await shot(admin.locator('#platba'), 'kredit-2-platba.jpg');
+      step('Jiná částka 250 Kč → „Objednat dobití“: web vystavil zálohovou fakturu s variabilním symbolem a QR kódem pro platbu z aplikace banky.');
+      await admin.click('#platba button:has-text("Platbu jsem odeslal(a)")');
+      check((await flash(admin)).includes('kredit připíšeme'), 'nahlášená platba');
+      const vs = psql("SELECT vs FROM payments WHERE tenant = 'dum' AND kind = 'credit' ORDER BY id DESC LIMIT 1");
+      await s.goto(BASE + '/sprava/platby'); await s.locator('tr', { hasText: vs }).locator('button:has-text("Platba dorazila")').click();
+      check(creditH() === before + 25000, 'připsáno 250 Kč: ' + (creditH() - before));
+      await admin.goto(T + '/admin/kredit');
+      const row = await admin.locator('section:has(h2:has-text("Pohyby kreditu")) tbody tr').first().textContent();
+      check(/\+\s*250/.test(row.replace(/\s+/g, ' ')), 'v pohybech je dobití +250 Kč: ' + row);
+      await shot(admin.locator('section:has(h2:has-text("Pohyby kreditu"))'), 'kredit-3-pohyby.jpg', 700);
+      step('Po „Platbu jsem odeslal(a)“ a potvrzení platby provozovatelem se kredit připsal; v Pohybech kreditu je dobití +250 Kč nahoře.');
+      prun(accBefore === '#' ? "DELETE FROM platform_settings WHERE key = 'account'" : "UPDATE platform_settings SET value = '" + accBefore.replace(/'/g, "''") + "' WHERE key = 'account'");
+    }
+
     begin('hlasovani-per-rollam', 'Právní výklad (zákon, odborný článek, vzor stanov) ověřovací běh neověřuje – je to text, ne funkce webu. Ověření hlasu přes Bank iD jsme ověřit nemohli: potřebuje smlouvu s Bankovní identitou a přihlášení do skutečné banky; ověřeno je jen, že web Bank iD bez nastavení nenabídne. SMS s kódem přijala místo telefonu zkušební SMS brána.');
     {
       const myVote = async (page, item1, item2) => {

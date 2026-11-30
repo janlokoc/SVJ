@@ -81,6 +81,17 @@
     ],
     "note": "Doručení SMS do telefonu jsme ověřit nemohli – ověřovací běh nesmí posílat skutečné SMS. Zprávy místo smluvní SMS brány přijala zkušební brána se stejným rozhraním (GoSMS.cz). Ověřeno je vše na straně webu: SMS v ceně edice Premium, kredit služeb a jeho dobití, náhled a cena, výběr příjemců, odeslání bráně a vrácení peněz za zprávu, kterou brána odmítla."
   },
+  "kredit-sluzeb": {
+    "date": "2026-11-30",
+    "checks": 7,
+    "steps": [
+      "Správa webu → Kredit služeb ukazuje zůstatek, za co se kredit platí a ceny, platnost 24 měsíců od dobití a pohyby kreditu.",
+      "Jinou částku pod 100 Kč formulář neodešle.",
+      "Jiná částka 250 Kč → „Objednat dobití“: web vystavil zálohovou fakturu s variabilním symbolem a QR kódem pro platbu z aplikace banky.",
+      "Po „Platbu jsem odeslal(a)“ a potvrzení platby provozovatelem se kredit připsal; v Pohybech kreditu je dobití +250 Kč nahoře."
+    ],
+    "note": "Platbu z banky ověřovací běh neposílá – připsání platby potvrzuje provozovatel v konzoli stejně jako u skutečné platby. QR kód je ověřen tak, že ho web vygeneroval pro účet provozovatele s variabilním symbolem objednávky; načtení v aplikaci banky běh nezkoušel."
+  },
   "hlasovani-per-rollam": {
     "date": "2026-11-30",
     "checks": 24,
