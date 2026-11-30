@@ -380,6 +380,10 @@ SQL);
         platform_terms_2026_11($pdo);
         $pdo->exec('PRAGMA user_version = 41;');
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 42) {
+        platform_terms_support_2026_11($pdo);
+        $pdo->exec('PRAGMA user_version = 42;');
+    }
     return $pdo;
 }
 /**
@@ -389,6 +393,13 @@ SQL);
 function platform_terms_2026_11(PDO $pdo): void
 {
     $pdo->exec("UPDATE platform_settings SET value = replace(value, 'Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Usiluje o nepřetržitou dostupnost, konkrétní míru dostupnosti však nezaručuje. Plánovanou údržbu provádí pokud možno v noci a delší odstávku oznamuje předem.', 'Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Cílová dostupnost služby je 99,5 % v kalendářním měsíci (nejvýše asi 3,6 hodiny výpadku); nezapočítávají se ohlášená servisní okna a výpadky mimo vliv poskytovatele (připojení k internetu, doručování e-mailů, služby třetích stran, vyšší moc). Jde o cíl, ne o smluvně zaručenou dostupnost s náhradou. Běžné úpravy se nasazují bez výpadku; větší změny se provádějí v servisním okně (úterý nebo čtvrtek 21–23 h), které poskytovatel oznámí v administraci nejméně 24 hodin předem. Přehled změn služby je na stránce Novinky.') WHERE key = 'terms';");
+}
+/** Obchodní podmínky 11/2026: doba odpovědi na hlášení (Premium 4 hodiny). Jen tam, kde věta o reklamaci zůstala v původním znění. */
+function platform_terms_support_2026_11(PDO $pdo): void
+{
+    $old = 'Poskytovatel se k reklamaci vyjádří do 10 pracovních dnů.';
+    $st = $pdo->prepare("UPDATE platform_settings SET value = replace(value, ?, ?) WHERE key = 'terms' AND instr(value, ?) > 0 AND instr(value, 'cílová doba první odpovědi') = 0");
+    $st->execute([$old, $old . ' Na hlášení z formuláře „Podpora webu“ poskytovatel odpovídá zpravidla do 24 hodin; v edici Premium (přednostní podpora) je cílová doba první odpovědi 4 hodiny u hlášení podaných denně mezi 8. a 20. hodinou, u později podaných do 9 hodin následujícího dne. Jde o cíl, ne o smluvně zaručenou lhůtu s náhradou.', $old]);
 }
 /** Vypnuté funkce beta programu (i nikdy nenastavené) přepne do bety; spuštěné ('on') a starší zapnuté hlídání insolvencí nechá. */
 function platform_beta_2026_11(PDO $pdo): void
@@ -895,7 +906,7 @@ Některé funkce (návrhy textů, zápis ze shromáždění z poznámek nebo př
 Výstup je návrh, který musí člověk před použitím zkontrolovat. Poskytovatel neodpovídá za jeho věcnou ani právní správnost.
 
 ## 7. Reklamace
-Vadu služby zákazník oznámí bez zbytečného odkladu formulářem „Podpora webu“ nebo e-mailem na kontaktní adresu poskytovatele a popíše, v čem spočívá. Poskytovatel se k reklamaci vyjádří do 10 pracovních dnů.
+Vadu služby zákazník oznámí bez zbytečného odkladu formulářem „Podpora webu“ nebo e-mailem na kontaktní adresu poskytovatele a popíše, v čem spočívá. Poskytovatel se k reklamaci vyjádří do 10 pracovních dnů. Na hlášení z formuláře „Podpora webu“ poskytovatel odpovídá zpravidla do 24 hodin; v edici Premium (přednostní podpora) je cílová doba první odpovědi 4 hodiny u hlášení podaných denně mezi 8. a 20. hodinou, u později podaných do 9 hodin následujícího dne. Jde o cíl, ne o smluvně zaručenou lhůtu s náhradou.
 Je-li reklamace oprávněná a vada podstatně omezila užívání placené edice, má zákazník právo na přiměřenou slevu, případně na prodloužení zaplaceného období o dobu, po kterou vada trvala.
 
 ## 8. Odpovědnost

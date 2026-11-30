@@ -11,7 +11,7 @@ $edNotes = ['free' => 'Web domu pro každé společenství. Bez časového omeze
 $edExtra = [
     'free' => ['Veřejný web: aktuality, dokumenty, kontakty, termíny', 'Přihlášení obyvatel, hlášení závad, vývěska, ankety, žádosti', 'Shromáždění online jednou ročně, převod starého webu přes AI', 'Jeden pevný vzhled (šablona i barvy)', 'V patičce odkaz na službu', 'AI pomocník a asistent z kreditu služeb (1 kredit = 1 Kč)'],
     'standard' => ['Vše z edice Zdarma', 'Více hlasování ročně, zápis ze shromáždění', 'Dálkové odečty, revize, klíče a čipy', 'Upozornění do telefonu', 'Úkoly a usnesení, dodavatelé', 'Plán oprav a fond oprav, rezervace prostor', '3 šablony a 3 barvy, vlastní logo, bez odkazu v patičce', 'Záloha všech dat ke stažení', number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . ' použití AI měsíčně v ceně (pomocník pro texty, asistent, čtení dokumentů, zápis), další z kreditu služeb'],
-    'premium' => ['Vše z edice Standard', 'Neomezený počet hlasování (Standard ' . $lim('standard', 'polls') . ' ročně)', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . ' použití AI měsíčně v ceně místo ' . number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . ', další z kreditu služeb', 'Převod obsahu ze starého webu za Vás zdarma (jinak ' . money_czk(pset_int('price_migration', 0, 1000000)) . ')', 'Platby na jednotku s upomínkami', 'Faktury a výdaje pro domy bez účetní', 'Jazykové verze webu', 'Všech 10 šablon a 10 barev místo 3 a 3', 'Přednostní podpora', 'Přístup k novým funkcím ještě před spuštěním (beta program)'],
+    'premium' => ['Vše z edice Standard', 'Neomezený počet hlasování (Standard ' . $lim('standard', 'polls') . ' ročně)', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . ' použití AI měsíčně v ceně místo ' . number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . ', další z kreditu služeb', 'Převod obsahu ze starého webu za Vás zdarma (jinak ' . money_czk(pset_int('price_migration', 0, 1000000)) . ')', 'Platby na jednotku s upomínkami', 'Faktury a výdaje pro domy bez účetní', 'Jazykové verze webu', 'Všech 10 šablon a 10 barev místo 3 a 3', 'Přednostní podpora: odpověď na hlášení do 4 hodin (8–20 h)', 'Přístup k novým funkcím ještě před spuštěním (beta program)'],
 ];
 $edCompact = !empty($edCompact);
 if ($edCompact) {
@@ -19,7 +19,7 @@ if ($edCompact) {
     $edExtra = [
         'free' => ['Veřejný web a část pro obyvatele', 'Hlášení závad, vývěska, ankety, termíny do kalendáře', 'Jeden pevný vzhled', 'AI z kreditu služeb'],
         'standard' => ['AI v ceně (' . $lim('standard', 'ai') . '× měsíčně), další z kreditu', 'Hlasování a zápis ze shromáždění', 'Odečty, revize, klíče, úkoly a dodavatelé', 'Plán oprav a fond oprav, rezervace', 'Upozornění do telefonu', '3 šablony, 3 barvy a logo, bez odkazu v patičce, záloha dat'],
-        'premium' => ['Neomezená hlasování, AI v ceně (' . $lim('premium', 'ai') . '× měsíčně)', 'Převod obsahu za Vás zdarma', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev', 'Přednostní podpora a beta program'],
+        'premium' => ['Neomezená hlasování, AI v ceně (' . $lim('premium', 'ai') . '× měsíčně)', 'Převod obsahu za Vás zdarma', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev', 'Přednostní podpora (odpověď do 4 hodin) a beta program'],
     ];
 } ?>
 <div class="editions<?= $edCompact ? ' editions-compact' : '' ?>">

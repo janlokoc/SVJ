@@ -29,7 +29,10 @@ Komunikace česky, formálně (Vy), stručně. Poctivě rozlišovat „ověřeno
 
 ## 2. Pořadí práce
 
-1. Načíst `list_reports` (výchozí = otevřená). Hlášení z edice Premium mají přednost.
+1. Načíst `list_reports` (výchozí = otevřená). Hlášení z edice Premium mají přednost: zpracovat je jako první a malé
+   opravy (3.1) z Premium dělat před ostatními. Agent běží 4× denně (7:47, 11:47, 15:47, 19:47). Premium má slíbenou
+   cílovou dobu první odpovědi 4 hodiny (8–20 h), ostatní zpravidla 24 hodin: každé nové hlášení proto v běhu dostane
+   aspoň první odpověď (i když se teprve zjišťuje), a když se nestihne, je v souhrnu jako první.
 2. **Uzavřít nasazené opravy** (bod 4).
 3. **Zpracovat hlášení ve stavu `new`**, nejvýš 10 za jeden běh. Patří sem i hlášení, k nimž autor něco doplnil:
    doplnění vrátí hlášení do `new`.

@@ -113,6 +113,22 @@ final class NovinkyTest extends TestCase
         $this->assertSame($old, $pdo->query("SELECT value FROM platform_settings WHERE key = 'other'")->fetchColumn(), 'jiná nastavení beze změny');
     }
 
+    /** Podmínky: doba odpovědi na hlášení (Premium 4 hodiny) se doplní jednou, jen k původní větě o reklamaci. */
+    public function testTermsSupportResponseTime(): void
+    {
+        $pdo = new \PDO('sqlite::memory:');
+        $pdo->exec('CREATE TABLE platform_settings (key TEXT PRIMARY KEY, value TEXT)');
+        $old = 'A. Poskytovatel se k reklamaci vyjádří do 10 pracovních dnů. B.';
+        $pdo->prepare('INSERT INTO platform_settings VALUES (?, ?), (?, ?)')->execute(['terms', $old, 'other', $old]);
+        platform_terms_support_2026_11($pdo);
+        platform_terms_support_2026_11($pdo);
+        $new = (string) $pdo->query("SELECT value FROM platform_settings WHERE key = 'terms'")->fetchColumn();
+        $this->assertSame(1, substr_count($new, 'cílová doba první odpovědi 4 hodiny'));
+        $this->assertStringEndsWith(' B.', $new);
+        $this->assertSame($old, $pdo->query("SELECT value FROM platform_settings WHERE key = 'other'")->fetchColumn());
+        $this->assertStringContainsString('cílová doba první odpovědi 4 hodiny', (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_lib.php'), 'výchozí znění podmínek');
+    }
+
     public function testMeetingLiveIsBooleanOnly(): void
     {
         $this->assertIsBool(meeting_live_anywhere());
