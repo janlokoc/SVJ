@@ -529,7 +529,7 @@ div.stat:hover { border-color: var(--line); }
 .slug-row input:not([type=checkbox], [type=radio], [type=file], [type=hidden]) { flex: 1; min-width: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-weight: 600; }
 .slug-row input:focus { box-shadow: none; }
 @media (max-width: 480px) { .slug-row > span { padding: 0 .5rem; font-size: .88rem; } }
-.nav-more summary, .brand-text strong { white-space: nowrap; }
+.nav-more summary { white-space: nowrap; }   /* název domu se smí zalomit (jinak přetekl přes menu) */
 @media (min-width: 1101px) and (max-width: 1400px) { .site-nav { gap: .5rem; } .header-row { gap: 1rem; } }
 /* Hlavička využívá celou šířku okna, aby se vedle menu vešlo i celé jméno přihlášeného. */
 .site-header .wrap { width: min(1500px, 100% - 2rem); }

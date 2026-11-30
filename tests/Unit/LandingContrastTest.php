@@ -28,6 +28,10 @@ final class LandingContrastTest extends TestCase
     /** Oprava: dlouhý název domu bez mezer rozšířil stránku na telefonu (vodorovné posouvání). */
     public function testLongHouseNameWraps(): void
     {
-        $this->assertStringContainsString('.brand-text strong { overflow-wrap: anywhere; }', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringContainsString('.brand-text strong { overflow-wrap: anywhere; }', $css);
+        // Oprava: s nezalomitelným názvem (nowrap) se zúžená značka překrývala s menu na tabletu.
+        $this->assertDoesNotMatchRegularExpression('/\.brand-text strong \{ white-space: nowrap/', $css);
+        $this->assertStringNotContainsString(', .brand-text strong { white-space: nowrap; }', $css);
     }
 }
