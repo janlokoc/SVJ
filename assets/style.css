@@ -134,6 +134,7 @@ form + .hint, .form + .hint, .actions + .hint, .btn + .hint, button + .hint, tab
 .header-row { display: flex; align-items: center; gap: 1.5rem; min-height: 68px; }
 .brand { display: inline-flex; align-items: center; gap: .7rem; color: var(--ink); text-decoration: none; }
 .brand { min-width: 0; } .brand-text { min-width: 0; } .brand-text strong { overflow-wrap: anywhere; }   /* dlouhý název domu bez mezer nesmí na telefonu rozšířit stránku */
+@media (min-width: 1101px) { .brand { max-width: clamp(11rem, 22vw, 24rem); flex-shrink: 1; } }   /* dlouhý název domu: nejvýš tato šířka, zalomí se – menu a účet se vejdou */
 .brand-mark { width: 40px; height: 30px; fill: var(--primary); }
 .brand-mark rect:nth-child(2) { fill: var(--accent); }
 .brand-text { display: grid; line-height: 1.1; }
