@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.11.30.3', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Nápověda na každé obrazovce administrace', 'items' => [
+    ['version' => '2026.11.30.3', 'date' => '2026-11-30', 'title' => 'Nápověda na každé obrazovce administrace', 'items' => [
         ['new', 'Na každé obrazovce administrace rámeček „Nápověda k této stránce“: k čemu obrazovka je, návody k ní a cesta k podpoře.'],
         ['new', 'Když se něco nepovede (chyba ve formuláři), nápověda se otevře sama a u chyby je odkaz na návod.'],
     ]],
