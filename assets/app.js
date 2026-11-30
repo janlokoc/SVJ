@@ -1206,3 +1206,13 @@ const initCountdowns = (root) => root.querySelectorAll('[data-countdown]').forEa
 initCountdowns(document);
 window.svjInitCountdowns = initCountdowns;
 
+
+// Katalog funkcí (/funkce): filtr podle toho, pro koho funkce je.
+document.querySelectorAll('[data-cat-for]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var f = b.getAttribute('data-cat-for');
+    document.querySelectorAll('[data-cat-for]').forEach(function (x) { var on = x === b; x.setAttribute('aria-pressed', on ? 'true' : 'false'); x.classList.toggle('btn-ghost', !on); });
+    document.querySelectorAll('.cat-card').forEach(function (c) { c.hidden = f !== '' && (' ' + c.getAttribute('data-for') + ' ').indexOf(' ' + f + ' ') < 0; });
+    document.querySelectorAll('.cat-grid').forEach(function (g) { var h = g.previousElementSibling; if (h) { h.hidden = !g.querySelector('.cat-card:not([hidden])'); } });
+  });
+});

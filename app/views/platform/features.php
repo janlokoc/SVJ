@@ -68,16 +68,6 @@ $premiumTemplates = ['noviny' => 'grafit', 'vlidna' => 'svestka', 'cedule' => 'p
       <?php endforeach ?>
     </div>
   <?php endforeach ?>
-  <script>
-  document.querySelectorAll('[data-cat-for]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var f = b.getAttribute('data-cat-for');
-      document.querySelectorAll('[data-cat-for]').forEach(function (x) { var on = x === b; x.setAttribute('aria-pressed', on); x.classList.toggle('btn-ghost', !on); });
-      document.querySelectorAll('.cat-card').forEach(function (c) { c.hidden = f !== '' && (' ' + c.getAttribute('data-for') + ' ').indexOf(' ' + f + ' ') < 0; });
-      document.querySelectorAll('.cat-grid').forEach(function (g) { var h = g.previousElementSibling; h.hidden = !g.querySelector('.cat-card:not([hidden])'); });
-    });
-  });
-  </script>
 </section>
 
 <?php require __DIR__ . '/_integrations.php'; ?>

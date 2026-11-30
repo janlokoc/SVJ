@@ -55,6 +55,14 @@ final class CatalogTest extends TestCase
         $this->assertSame([], array_values($missing), 'obrazovky bez záznamu v katalogu');
     }
 
+    /** CSP povoluje jen skripty ze souborů: filtr katalogu je v app.js, ne vložený ve stránce (oprava: filtr nefungoval). */
+    public function testFilterScriptIsNotInline(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertStringNotContainsString('<script', (string) file_get_contents($root . '/app/views/platform/features.php'));
+        $this->assertStringContainsString('[data-cat-for]', (string) file_get_contents($root . '/assets/app.js'));
+    }
+
     public function testEditionComesFromPlanFeatures(): void
     {
         $byKey = array_column(catalog_flat(), null, 'key');
