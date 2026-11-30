@@ -13,6 +13,7 @@ return [
         ['new', 'Po založení webu jedna jasná cesta „Spuštění webu“: otázka, odkud začínáte, a pět kroků za sebou (Dům, Obsah, Lidé, Kontrola, Spustit). Web sám pozná, co je hotové, a napíše konkrétně co – třeba „6 jednotek, podíly dávají 100 %“.'],
         ['new', 'Na obrazovkách, kam krok vede, je nahoře lišta „Spuštění webu – hotovo, pokračovat“, takže se v administraci neztratíte.'],
         ['new', 'Plný přehled s grafy se ukáže až po spuštění webu; místo dlouhého průvodce nabízí jen tři doporučené další kroky.'],
+        ['fix', 'Dlouhý název domu se v hlavičce překrýval s menu (tablet) a na telefonu rozšiřoval stránku.'],
     ]],
     ['version' => '2026.11.30.6', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Převod ze starého webu', 'items' => [
         ['new', 'Převod ze starého webu: adresu starého webu vyplníte do pole a web ji sám doplní do zadání pro AI asistenta.'],
