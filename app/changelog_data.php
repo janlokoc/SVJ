@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.11.30.5', 'date' => '2026-11-30', 'pending' => true, 'title' => 'Založení webu s vybranou edicí', 'items' => [
+    ['version' => '2026.11.30.5', 'date' => '2026-11-30', 'title' => 'Založení webu s vybranou edicí', 'items' => [
         ['fix', 'Založení webu tlačítkem u edice Standard nebo Premium vytvořilo web v edici Zdarma. Průvodce teď zvolenou edici ukazuje v každém kroku a web ji dostane rovnou na zkoušku; v Premium nabídne všech deset šablon a barev.'],
         ['fix', 'Předplatné: u zkoušky edice Premium psalo, že jde o zkoušku Standardu.'],
     ]],
