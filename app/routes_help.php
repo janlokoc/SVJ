@@ -89,6 +89,27 @@ function help_for_path(string $path): array
     }
     return ['feature' => $feature, 'articles' => array_keys($scored)];
 }
+/**
+ * Nápověda na stránce pro obyvatele: [text, veřejné viditelné návody], nebo null. Nejdelší shoda adresy.
+ * @return array{text: string, articles: list<string>}|null
+ */
+function help_for_resident(string $path): ?array
+{
+    static $data = null;
+    $data ??= (array) require __DIR__ . '/resident_help_data.php';
+    $path = '/' . trim(strtok($path, '?') ?: '/', '/');
+    $best = null;
+    foreach ($data as $p => $row) {
+        if (($p === $path || str_starts_with($path, $p . '/')) && ($best === null || strlen($p) > strlen($best))) {
+            $best = $p;
+        }
+    }
+    if ($best === null) {
+        return null;
+    }
+    [$text, $slugs] = $data[$best];
+    return ['text' => $text, 'articles' => array_values(array_filter($slugs, fn($s) => !empty(HELP[$s][2]) && help_visible($s)))];
+}
 /** Kdy a čím byl postup naposledy ověřen (zapisuje tools/napoveda/overit.js). */
 function help_verified(string $slug): ?array
 {

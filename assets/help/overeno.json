@@ -1,7 +1,7 @@
 {
   "shromazdeni": {
     "date": "2026-11-30",
-    "checks": 11,
+    "checks": 12,
     "steps": [
       "Termín s programem a přihlašováním se uložil.",
       "Odkaz „Pozvat e-mailem“ předvyplnil pozvánku s odkazem na přihlášení.",

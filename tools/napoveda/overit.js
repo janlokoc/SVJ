@@ -117,6 +117,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check((await admin.inputValue('[name=subject]')).includes('Řádné shromáždění vlastníků') && (await admin.inputValue('[name=body]')).includes('/terminy/' + evId), 'Pozvat e-mailem předvyplní pozvánku s odkazem'); step('Odkaz „Pozvat e-mailem“ předvyplnil pozvánku s odkazem na přihlášení.');
 
     await owner.goto(T + '/terminy/' + evId);
+    check(await owner.locator('details.page-help:not([open])').count() === 1 && (await owner.textContent('details.page-help .page-help-body')).includes('potvrďte účast nebo plnou moc'), 'nápověda k této stránce i pro obyvatele');
     await owner.fill('.rsvp-card [name=proxy_name]', 'Marie Nováková'); await owner.click('.rsvp-card button[value=proxy]');
     const pdf = path.join(STORE, 'plna-moc.pdf'); fs.writeFileSync(pdf, '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
     await owner.setInputFiles('.proxy-upload input[type=file]', pdf); await owner.click('.proxy-upload button[type=submit]');

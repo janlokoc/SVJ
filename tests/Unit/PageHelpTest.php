@@ -73,4 +73,24 @@ final class PageHelpTest extends TestCase
         $this->assertStringContainsString("require __DIR__ . '/../_errors.php'", $v);
         $this->assertStringNotContainsString('<div class="flash flash-error">Ve vloženém textu', $v);
     }
+
+    /** Každá stránka pro obyvatele z menu (FEATURES) a z rozšíření má nápovědu; odkazuje jen na veřejné návody. */
+    public function testResidentPagesHaveHelp(): void
+    {
+        $data = (array) require dirname(__DIR__, 2) . '/app/resident_help_data.php';
+        $pages = array_merge(...array_map(fn($f) => $f[1], array_values(FEATURES)));
+        foreach (array_diff($pages, ['/asistent']) as $p) {
+            $this->assertArrayHasKey($p, $data, $p);
+        }
+        foreach ($data as $p => [$text, $slugs]) {
+            $this->assertGreaterThan(20, mb_strlen($text), $p);
+            foreach ($slugs as $slug) {
+                $this->assertTrue(!empty(HELP[$slug][2]), "$p: návod $slug musí být veřejný");
+            }
+        }
+        $h = help_for_resident('/terminy/5');
+        $this->assertStringContainsString('Shromáždění', $h['text']);
+        $this->assertNull(help_for_resident('/'));
+        $this->assertSame(['upozorneni-do-telefonu'], array_slice(help_for_resident('/muj-ucet')['articles'], 0, 1));
+    }
 }
