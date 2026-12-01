@@ -24,4 +24,17 @@
     <?= aif_tr_form_hint('event', (int) $ev['id']) ?>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit termín</button><a class="btn btn-ghost" href="<?= url('/admin/terminy') ?>">Zrušit</a></div>
   </form>
+  <?php if (!empty($ev['id']) && function_exists('event_series_future')): $future = event_series_future((int) $ev['id']); ?>
+  <section class="card" id="opakovani">
+    <h2>Opakování</h2>
+    <?php if ($future): ?><p>Termín se opakuje – budoucích termínů v řadě: <strong><?= count($future) ?></strong> (nejbližší <?= cz_date($future[0]['event_date']) ?>).</p><?php endif ?>
+    <form method="post" action="<?= url('/admin/terminy/' . (int) $ev['id'] . '/opakovat') ?>" class="form-row"><?= csrf_field() ?>
+      <label>Opakovat <select name="freq"><?php foreach (EVENT_REPEAT_FREQ as $k => $l): ?><option value="<?= $k ?>"><?= e($l) ?></option><?php endforeach ?></select></label>
+      <label>do <input type="date" name="until" required min="<?= e($ev['event_date']) ?>" max="<?= date('Y-m-d', strtotime('+2 years')) ?>" value="<?= date('Y-12-31') ?>"></label>
+      <button class="btn btn-ghost" type="submit">Založit opakování</button>
+    </form>
+    <p class="hint">Každé opakování je samostatný termín se stejným názvem, časem, místem a poznámkou (bez sběru účasti); upravit nebo smazat ho můžete zvlášť. Nejvýše <?= EVENT_REPEAT_MAX ?> opakování a 2 roky dopředu.</p>
+    <?php if ($future): ?><form method="post" action="<?= url('/admin/terminy/' . (int) $ev['id'] . '/opakovat') ?>" data-confirm="Smazat všechny budoucí termíny této řady?"><?= csrf_field() ?><input type="hidden" name="delete_future" value="1"><button class="link-danger" type="submit">Smazat budoucí opakování (<?= count($future) ?>)</button></form><?php endif ?>
+  </section>
+  <?php endif ?>
 </div>
