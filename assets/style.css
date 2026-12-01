@@ -2765,7 +2765,7 @@ html[data-ui="glass"] body {
 .zar-config { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); padding: .6rem .8rem; border-radius: 8px; font-size: .88rem; }
 
 /* Vánoční vzhled (Nastavení → Vzhled, 1. 12. – 6. 1.; návštěvník vypne v patičce). Bez skriptů; omezené animace = bez pohybu. */
-.festive-lights { position: relative; z-index: 5; display: flex; justify-content: space-around; height: 22px; margin-top: -2px; padding: 0 .6rem; overflow: hidden; pointer-events: none;
+.festive-lights { position: relative; z-index: 5; display: flex; justify-content: space-around; height: 34px; margin: -2px 0 -12px; padding: 0 .6rem; overflow: hidden; pointer-events: none;
   background: linear-gradient(transparent 4px, color-mix(in srgb, var(--ink) 55%, transparent) 4px 5px, transparent 5px); }
 .festive-lights i { width: 9px; height: 14px; margin-top: 5px; border-radius: 50% 50% 45% 45%; background: #e2432b; box-shadow: 0 0 8px 2px currentColor; color: #e2432b; animation: festive-twinkle 2.4s ease-in-out infinite; }
 .festive-lights i:nth-child(5n+2) { background: #3fbf4f; color: #3fbf4f; animation-delay: .4s; }
@@ -2777,10 +2777,10 @@ html[data-ui="glass"] body {
 @media (min-width: 1100px) { .festive-lights i:nth-child(n+17) { display: block; } .festive-lights i:nth-child(n+25) { display: none; } }
 /* Web služby: svislé řetězy po stranách textu (drát + světýlka) přes celou délku stránky, posouvají se se stránkou. */
 body.lp { position: relative; }
-.festive-chain { position: absolute; top: 0; bottom: 0; width: 22px; display: flex; flex-direction: column; justify-content: flex-start; gap: 64px; align-items: center; padding: 100px 0 0; overflow: hidden; pointer-events: none; z-index: 15; }
+.festive-chain { position: absolute; top: 0; bottom: 0; width: 60px; display: flex; flex-direction: column; justify-content: flex-start; gap: 64px; align-items: center; padding: 100px 0 0; overflow: hidden; pointer-events: none; z-index: 15; }
 .festive-chain::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(60, 70, 60, .35); border-radius: 1px; }
-.festive-chain-left { left: max(4px, calc((100vw - 1120px) / 2 - 62px)); }
-.festive-chain-right { right: max(4px, calc((100vw - 1120px) / 2 - 62px)); }
+.festive-chain-left { left: max(0px, calc((100vw - 1120px) / 2 - 81px)); }
+.festive-chain-right { right: max(0px, calc((100vw - 1120px) / 2 - 81px)); }
 .festive-chain i { position: relative; flex: none; width: 11px; height: 15px; border-radius: 50% 50% 45% 45%; background: #e2432b; box-shadow: 0 0 9px 2px currentColor; color: #e2432b; animation: festive-twinkle 2.4s ease-in-out infinite; }
 .festive-chain i:nth-child(odd) { transform: translateX(-5px) rotate(12deg); }
 .festive-chain i:nth-child(even) { transform: translateX(5px) rotate(-12deg); }

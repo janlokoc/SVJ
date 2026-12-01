@@ -55,4 +55,12 @@ final class FestiveSnowTest extends TestCase
         $this->assertStringContainsString('.festive-snow-low {', $css);
         $this->assertStringContainsString('.festive-snow-high::after {', $css);
     }
+
+    /** Oprava: světýlka i se září se do pruhu vejdou (dřív je pruh široký 22 px a vysoký 22 px po stranách usekl). */
+    public function testBulbsNotClipped(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringContainsString('.festive-chain { position: absolute; top: 0; bottom: 0; width: 60px;', $css);
+        $this->assertStringContainsString('height: 34px; margin: -2px 0 -12px', $css, 'vodorovný řetěz: místo pro záři, bez posunu stránky');
+    }
 }
