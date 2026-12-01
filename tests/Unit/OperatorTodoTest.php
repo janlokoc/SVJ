@@ -11,7 +11,7 @@ final class OperatorTodoTest extends TestCase
     public function testItemsHaveDetailedStepsAndKnownBeta(): void
     {
         $items = operator_todo();
-        foreach (['cron', 'api-klic', 'provozovatel', 'sso-google', 'sso-microsoft', 'sso-facebook', 'sms', 'psd2', 'katastr', 'exekuce', 'bankid', 'google-play', 'isir'] as $k) {
+        foreach (['cron', 'katastr-api', 'api-klic', 'provozovatel', 'sso-google', 'sso-microsoft', 'sso-facebook', 'sms', 'psd2', 'katastr', 'exekuce', 'bankid', 'google-play', 'isir'] as $k) {
             $this->assertArrayHasKey($k, $items, $k);
         }
         foreach ($items as $k => $t) {
@@ -118,5 +118,14 @@ final class OperatorTodoTest extends TestCase
         $fb = implode(' ', operator_todo()['sso-facebook']['steps']);
         $this->assertStringContainsString('firemní portfolio', $fb);
         $this->assertStringContainsString('Teprve teď', $fb);
+    }
+
+    public function testKatastrApiStatusFromConfig(): void
+    {
+        $t = operator_todo()['katastr-api'];
+        $this->assertFalse($t['ready'], 'v testech klíč není');
+        $this->assertStringContainsString('katastr_api', $t['missing']);
+        $this->assertStringContainsString('registrace.cuzk.gov.cz', implode(' ', $t['steps']));
+        $this->assertFalse($t['manual']);
     }
 }

@@ -33,6 +33,9 @@ function operator_todo(): array
             $missing = $ready ? '' : ((string) (app_config()['cron_key'] ?? '') === ''
                 ? 'V config.php chybí cron_key.'
                 : 'Klíč v config.php je, ale plánovač za posledních 26 hodin neběžel – zkontrolujte secret CRON_URL na GitHubu a spusťte „Denní úlohy webů“ ručně.');
+        } elseif ($key === 'katastr-api') {
+            $ready = trim((string) ((app_config()['katastr_api'] ?? [])['key'] ?? '')) !== '';
+            $missing = $ready ? '' : 'V config.php chybí klíč katastr_api.';
         } elseif (in_array($key, OPERATOR_TODO_MANUAL, true)) {
             $ready = pset('todo_done_' . $key) === '1';   // web to sám nepozná – provozovatel potvrdí tlačítkem
         } elseif ($key === 'google-play') {
