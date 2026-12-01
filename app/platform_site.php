@@ -111,6 +111,10 @@ if ($METHOD === 'GET' && $PATH === '/ochrana-udaju') {
     render('platform/text', ['title' => 'Ochrana osobních údajů', 'body' => PLATFORM_PRIVACY, 'also' => ['/zpracovani-udaju', 'Smlouva o zpracování osobních údajů (pro weby společenství)']]);
     exit;
 }
+if ($METHOD === 'GET' && $PATH === '/smazani-udaju') {
+    render('platform/text', ['title' => 'Jak smazat své údaje', 'body' => PLATFORM_DELETION, 'also' => ['/ochrana-udaju', 'Ochrana osobních údajů']]);
+    exit;
+}
 if ($METHOD === 'GET' && ($PATH === '/podminky' || $PATH === '/zpracovani-udaju')) {
     $terms = $PATH === '/podminky';
     render('platform/text', ['title' => $terms ? 'Obchodní podmínky' : 'Smlouva o zpracování osobních údajů', 'body' => pset($terms ? 'terms' : 'dpa'),

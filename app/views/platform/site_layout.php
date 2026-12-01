@@ -56,6 +56,7 @@
       <div><h2 class="footer-head">Smlouvy a bezpečnost</h2><ul>
         <li><a href="<?= url('/podminky') ?>">Obchodní podmínky</a></li>
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
+        <li><a href="<?= url('/smazani-udaju') ?>">Jak smazat své údaje</a></li>
         <li><a href="<?= url('/zpracovani-udaju') ?>">Smlouva o zpracování údajů</a></li>
         <li><a href="<?= url('/bezpecnost') ?>">Bezpečnost a ochrana dat</a></li></ul></div>
       <div><h2 class="footer-head">Kontakt a podpora</h2><ul>

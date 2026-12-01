@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.3', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Návod ke smazání údajů', 'items' => [
+        ['new', 'Nová stránka Jak smazat své údaje (odkaz v patičce webu služby): jak zrušit propojení s Facebookem, Googlem nebo Microsoftem a jak požádat o smazání účtu.'],
+    ]],
     ['version' => '2026.12.01.2', 'date' => '2026-12-01', 'title' => 'Vánoční vzhled a přihlášení přes Google', 'items' => [
         ['new', 'Vánoční vzhled webu: výbor ho zapne v Nastavení → Vzhled – řetěz světýlek pod hlavičkou a jemný sníh, jen od 1. 12. do 6. 1. Každý návštěvník si ozdoby může v patičce vypnout.'],
         ['new', 'Přihlášení přes Google je spuštěné pro všechny weby (Microsoft a Facebook přibudou). Přihlášení přes Apple se nenabízí.'],

@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji'];
+const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -522,6 +522,7 @@ const PLATFORM_SEO_PAGES = [
     '/podminky' => ['0.2', 'Obchodní podmínky služby.'],
     '/ochrana-udaju' => ['0.2', 'Zásady ochrany osobních údajů.'],
     '/zpracovani-udaju' => ['0.2', 'Smlouva o zpracování osobních údajů pro weby společenství.'],
+    '/smazani-udaju' => ['0.2', 'Jak smazat své údaje: zrušení propojení s Facebookem, Googlem nebo Microsoftem a smazání účtu.'],
 ];
 /** robots.txt hlavní domény: soukromé části mimo vyhledávače; zkušební web celý mimo. */
 function platform_robots_txt(): string
@@ -844,6 +845,29 @@ function tenant_delete_storage(string $slug): void
 
 
 // ---------- Nastavení služby, registrace a předplatné ----------
+
+/* Veřejná stránka /smazani-udaju – návod ke smazání údajů (Facebook ji pro přihlášení vyžaduje jako „Data deletion instructions URL“). */
+const PLATFORM_DELETION = <<<'TXT'
+## Přihlášení přes Facebook, Google nebo Microsoft
+Když se přihlašujete přes Facebook, Google nebo Microsoft, web si uloží jen identifikátor Vašeho účtu u dané služby a e-mail, který služba poslala. Nic dalšího (přátele, příspěvky, fotky) web nedostává.
+
+Propojení zrušíte sami:
+1. Přihlaste se na web svého domu (nebo do partnerského portálu).
+2. Otevřete **Můj účet** a sjeďte k části **Přihlášení přes další účty**.
+3. U dané služby klikněte na **Zrušit propojení**. Uložený identifikátor i e-mail se tím hned smažou.
+
+Propojení můžete zrušit i na straně služby: na Facebooku v **Nastavení a soukromí → Nastavení → Aplikace a weby** odeberte aplikaci Společný WEB. Na webu se pak už přes Facebook nepřihlásíte; uložený identifikátor smažete krokem 3 výše, nebo nám napište a smažeme ho my.
+
+## Smazání celého účtu na webu domu
+Údaje obyvatel webu domu spravuje společenství vlastníků (SVJ) – to je jejich správce, my jsme zpracovatel. O smazání účtu proto požádejte **výbor svého domu**: správce webu účet smaže v administraci (Uživatelé → účet → Smazat účet).
+
+Když výbor nereaguje, nebo nevíte, na koho se obrátit, napište nám na kontaktní e-mail uvedený nahoře. Žádost předáme společenství a dohlédneme na její vyřízení, nejpozději do 30 dnů.
+
+## Účet partnera nebo správce služby
+O smazání účtu pracovníka správcovské firmy nebo celého webu domu požádejte e-mailem na kontakt nahoře. Odpovíme do 30 dnů.
+
+Podrobnosti o tom, jaké údaje zpracováváme a jak dlouho, najdete v zásadách ochrany osobních údajů.
+TXT;
 
 const PLATFORM_PRIVACY = <<<'TXT'
 ## Kdo údaje zpracovává
