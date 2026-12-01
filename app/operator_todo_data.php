@@ -29,7 +29,7 @@ return [
     'seznam-webmaster' => ['Seznam Webmaster a Firmy.cz', 'V Česku hledá velká část lidí přes Seznam.cz – i starší členové výborů. Bez přihlášení stránky Seznam o webu neví.', [
         'Otevřete https://reporter.seznam.cz/wm (Seznam Webmaster; adresa ověřena 12/2026), přihlaste se Seznam účtem a přidejte web https://spolecnyweb.cz.',
         'Zvolte ověření meta značkou, zkopírujte hodnotu content a vložte ji v konzoli → Nastavení služby → „Ověření v Seznam Webmaster“. Uložte a ověřte.',
-        'V Seznam Webmaster odešlete mapu stránek https://spolecnyweb.cz/sitemap.xml a požádejte o zaindexování úvodní stránky.',
+        'Mapu stránek odesílat nemusíte: je uvedená v https://spolecnyweb.cz/robots.txt a vyhledávače si ji tam najdou (u Seznamu podle jeho dokumentace, neověřeno).',
         'Na firmy.cz zdarma založte firmu (provozovatel služby) s odkazem na spolecnyweb.cz a krátkým popisem „Webové stránky a aplikace pro SVJ“.',
         'Tady klikněte na „Hotovo“. Postup na stránkách Seznamu odtud vyzkoušet nešlo.',
     ], '', 'zdarma', '', ''],
