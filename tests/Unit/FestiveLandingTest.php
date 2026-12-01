@@ -24,12 +24,24 @@ final class FestiveLandingTest extends TestCase
         $this->assertFalse(festive_available('2026-12-15') && !defined('TENANT'));
     }
 
+    public function testDemoSitesAlwaysFestiveInPeriod(): void
+    {
+        $GLOBALS['DEMO'] = true;
+        try {
+            $this->assertTrue(festive_available('2026-12-24'));
+            $this->assertFalse(festive_available('2026-11-30'));
+        } finally {
+            $GLOBALS['DEMO'] = false;
+        }
+    }
+
     public function testLandingHasVerticalChainsOnBothSides(): void
     {
         $root = dirname(__DIR__, 2);
-        $v = (string) file_get_contents($root . '/app/views/platform/landing.php');
-        $this->assertStringContainsString("\$GLOBALS['FESTIVE_PAGE'] = true;", $v);
-        $this->assertStringContainsString("\$chain('left') . \$chain('right')", $v);
+        $v = (string) file_get_contents($root . '/app/views/platform/site_layout.php');
+        $this->assertStringContainsString("\$GLOBALS['FESTIVE_PAGE'] = true;", $v, 'všechny stránky webu služby');
+        $this->assertStringContainsString('festive-chain festive-chain-left', $v);
+        $this->assertStringContainsString('festive-chain festive-chain-right', $v);
         $css = (string) file_get_contents($root . '/assets/style.css');
         $this->assertStringContainsString('.festive-chain { position: fixed; top: 0; bottom: 0;', $css);
         $this->assertStringContainsString('flex-direction: column', $css);
