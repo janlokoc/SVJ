@@ -9,7 +9,7 @@
       <div class="core-doc-head"><span class="status status-<?= $d ? 'done' : 'rsvp-no' ?>"><?= $d ? 'nahráno' : 'chybí' ?></span><h2><?= e($s[0]) ?></h2></div>
       <p class="muted"><?= e($s[3]) ?></p>
       <?php if ($d): ?><p><a href="<?= url('/soubor/' . $d['id']) ?>"><?= e($d['original_name']) ?></a> <small class="muted">· <?= e(file_size((int) $d['size'])) ?> · <?= cz_date($d['doc_date']) ?> · <?= e(mb_strtolower(VISIBILITY[$d['visibility']])) ?></small>
-        · <a href="<?= url('/admin/dokumenty/' . $d['id']) ?>">upravit</a></p><?php endif ?>
+        · <a href="<?= url('/admin/dokumenty/' . $d['id']) ?>">upravit</a><?php if ($key === 'stanovy' && function_exists('statutes_doc')): ?> · <a href="<?= url('/admin/stanovy-rozbor') ?>">rozbor stanov</a><?php endif ?></p><?php endif ?>
       <form method="post" action="<?= url('/admin/dokumenty/zakladni') ?>" enctype="multipart/form-data" class="core-doc-form">
         <?= csrf_field() ?><input type="hidden" name="key" value="<?= e($key) ?>">
         <label class="sr-only" for="file-<?= e($key) ?>">Soubor – <?= e($s[0]) ?></label>

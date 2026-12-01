@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
+        ['new', 'Rozbor stanov: web ukáže, zda stanovy upravují online shromáždění, hlasování per rollam, elektronické doručování a ověření totožnosti, a k chybějícím věcem nabídne vzorovou formulaci a návrh usnesení pro shromáždění.'],
         ['fix', 'Přístupnost: odkaz na účet v hlavičce neměl text pro čtečky obrazovky. Nová stránka Přístupnost popisuje, jak web testujeme.'],
         ['new', 'Předání agendy novému výboru: kontrolní seznam (rejstřík, datová schránka, banka, web, klíče) a předávací protokol vyplněný z webu.'],
         ['new', 'Připravenost na dálkové odečty 2027: u každé jednotky, zda data chodí dálkově, kdy končí ověření měřidel, a kontrolní seznam povinností.'],
