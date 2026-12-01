@@ -63,4 +63,17 @@ final class FestiveSnowTest extends TestCase
         $this->assertStringContainsString('.festive-chain { position: absolute; top: 0; bottom: 0; width: 96px;', $css);
         $this->assertStringContainsString('height: 56px; margin: -2px 0 -34px', $css, 'vodorovný řetěz: místo pro záři, bez posunu stránky');
     }
+
+    /** Oprava: ozdoby srazily plynulost stránky na 16 snímků/s – animace jen transformací a průhledností, ne pozadím, stínem a filtrem. */
+    public function testAnimationsStayOnCompositor(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        preg_match_all('~@keyframes festive-[a-z]+ \{[^\n]*~', $css, $m);
+        $this->assertCount(2, $m[0]);
+        foreach ($m[0] as $kf) {
+            $this->assertDoesNotMatchRegularExpression('~background-position|box-shadow|filter~', $kf, $kf);
+        }
+        $this->assertDoesNotMatchRegularExpression('~\.festive-snow[^{]*\{[^}]*filter:~', $css, 'žádný stín přes celou obrazovku');
+        $this->assertStringContainsString("str_repeat('<i></i>', 90)", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php'));
+    }
 }
