@@ -18,6 +18,14 @@ function operator_todo(): array
             $miss = function_exists('sso_missing') ? sso_missing($p) : ['client_id'];
             $ready = !$miss;
             $missing = $miss ? 'V config.php chybí: ' . implode(', ', $miss) : '';
+        } elseif ($key === 'sms') {
+            // Brána vybraná v konzoli (SMS) a všechny její údaje v config.php.
+            $prov = pset('sms_provider');
+            $miss = in_array($prov, ['gosms', 'bulkgate'], true) && function_exists('sms_config_missing') ? sms_config_missing($prov) : [];
+            $ready = in_array($prov, ['gosms', 'bulkgate'], true) && !$miss;
+            $missing = !in_array($prov, ['gosms', 'bulkgate'], true)
+                ? 'V konzoli → SMS ještě není vybraná brána (teď „Jen záznam“ – nic se neodešle). Vyberte GoSMS nebo BulkGate.'
+                : ($miss ? 'V config.php chybí pro ' . (SMS_PROVIDERS[$prov] ?? $prov) . ': ' . implode(', ', $miss) : '');
         } elseif ($key === 'google-play') {
             $ready = pset('twa_package') !== '' && pset('twa_sha256') !== '';
         } elseif ($key === 'isir') {

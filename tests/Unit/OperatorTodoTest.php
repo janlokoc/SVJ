@@ -47,6 +47,7 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('Meta', $html);
         $this->assertStringContainsString('/sso/callback/facebook', $html);
         $this->assertStringContainsString("['/zarizeni', 'Co je potřeba zařídit']", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $this->assertStringContainsString("['/sms', 'SMS brána']", (string) file_get_contents($root . '/app/views/platform/layout.php'), 'SMS brána je v menu konzole');
     }
 
     /** Přihlášení přes další účty spuštěné migrací v43 (Google nastavený); Apple se nepodporuje. */
@@ -55,5 +56,23 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString("INSERT INTO platform_settings (key, value) VALUES ('beta_sso', 'on');", (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_lib.php'));
         $this->assertSame(['google', 'microsoft', 'facebook'], array_keys(SSO_PROVIDERS));
         $this->assertSame('Přihlášení přes Google, Microsoft a Facebook', BETA_FEATURES['sso'][0]);
+    }
+
+    /** SMS: „nastaveno“ až s vybranou bránou v konzoli a všemi jejími údaji; jinak stránka napíše, co přesně chybí. */
+    public function testSmsTellsWhatIsMissing(): void
+    {
+        $old = pset('sms_provider');
+        try {
+            pset_save('sms_provider', 'log');
+            $t = operator_todo()['sms'];
+            $this->assertFalse($t['ready']);
+            $this->assertStringContainsString('není vybraná brána', $t['missing']);
+            pset_save('sms_provider', 'gosms');
+            $t = operator_todo()['sms'];
+            $this->assertFalse($t['ready'], 'v testech config.php údaje GoSMS nemá');
+            $this->assertStringContainsString('gosms_channel', $t['missing']);
+        } finally {
+            pset_save('sms_provider', $old);
+        }
     }
 }
