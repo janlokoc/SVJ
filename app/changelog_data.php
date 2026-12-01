@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.01.16', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Dokumenty: čtení PDF a stahování', 'items' => [
+    ['version' => '2026.12.01.16', 'date' => '2026-12-01', 'title' => 'Dokumenty: čtení PDF a stahování', 'items' => [
         ['fix', 'Některá PDF z Wordu (např. stanovy) se při hledání a pro AI pomocníka četla bez písmen „t“ a bez celých vět. Dokumenty si web přečte znovu sám.'],
         ['fix', 'Dokumenty: šipka u dokumentu soubor opravdu stáhne; kliknutím na dlaždici se otevře.'],
     ]],
