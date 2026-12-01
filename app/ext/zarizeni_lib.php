@@ -7,6 +7,8 @@ declare(strict_types=1);
  * UKOLY-PROVOZOVATELE.md.
  */
 
+/** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
+const OPERATOR_TODO_MANUAL = ['api-klic', 'provozovatel'];
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
 function operator_todo(): array
 {
@@ -26,6 +28,13 @@ function operator_todo(): array
             $missing = !in_array($prov, ['gosms', 'bulkgate'], true)
                 ? 'V konzoli → SMS ještě není vybraná brána (teď „Jen záznam“ – nic se neodešle). Vyberte GoSMS nebo BulkGate.'
                 : ($miss ? 'V config.php chybí pro ' . (SMS_PROVIDERS[$prov] ?? $prov) . ': ' . implode(', ', $miss) : '');
+        } elseif ($key === 'cron') {
+            $ready = function_exists('cron_healthy') && cron_healthy();
+            $missing = $ready ? '' : ((string) (app_config()['cron_key'] ?? '') === ''
+                ? 'V config.php chybí cron_key.'
+                : 'Klíč v config.php je, ale plánovač za posledních 26 hodin neběžel – zkontrolujte secret CRON_URL na GitHubu a spusťte „Denní úlohy webů“ ručně.');
+        } elseif (in_array($key, OPERATOR_TODO_MANUAL, true)) {
+            $ready = pset('todo_done_' . $key) === '1';   // web to sám nepozná – provozovatel potvrdí tlačítkem
         } elseif ($key === 'google-play') {
             $ready = pset('twa_package') !== '' && pset('twa_sha256') !== '';
         } elseif ($key === 'isir') {
@@ -34,7 +43,8 @@ function operator_todo(): array
             $ready = function_exists('beta_ready') && beta_ready(['psd2' => 'bank-psd2'][$key] ?? $key);
         }
         $stage = $beta !== '' && function_exists('beta_stage') ? beta_stage($beta) : '';
-        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing');
+        $manual = in_array($key, OPERATOR_TODO_MANUAL, true);
+        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual');
     }
     return $out;
 }

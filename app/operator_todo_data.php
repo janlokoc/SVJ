@@ -9,6 +9,27 @@ declare(strict_types=1);
  * Údaje: key => [název, k čemu, kroky (pole vět), řádek do config.php ('' = nic), náklady, beta klíč ('' = bez bety), návratová adresa ('' = žádná)].
  */
 return [
+    'cron' => ['Plánovač denních úloh', 'Denní úlohy webů (připomínky revizí, indexace dokumentů, banka, rejstříky) spustí brzy ráno plánovač – návštěvník na ně nečeká. Bez něj je spouští první návštěva dne a ta se zdrží.', [
+        'Vymyslete náhodný klíč: 30–40 znaků z písmen, číslic, - a _ (např. ze správce hesel). Nikam ho neposílejte.',
+        'Na serveru (správa hostingu → soubory) otevřete storage/config.php a vložte řádek níže s tímto klíčem. Soubor uložte.',
+        'Na GitHubu otevřete repozitář webu → Settings → Secrets and variables → Actions → New repository secret.',
+        'Name: CRON_URL, Secret: https://spolecnyweb.cz/cron/ a za lomítko ten klíč. Uložte (Add secret).',
+        'V repozitáři → Actions → „Denní úlohy webů“ → Run workflow. Po minutě má běh zelenou fajfku a ve výpisu „Denní úlohy webů: spuštěno …“.',
+        'Obnovte tuto stránku – položka se změní na „nastaveno“ (web pozná, že plánovač za posledních 26 hodin běžel). Dál běží sám každé ráno.',
+    ], "'cron_key' => '…',", 'zdarma', '', ''],
+    'api-klic' => ['Nový klíč API u domu, kde se importovala nástěnka', 'Při importu nástěnky (kontakty a termín z fotky) se klíč API toho domu dostal do konverzace s AI. Klíč je třeba vyměnit – starý pak nikdo nepoužije.', [
+        'Přihlaste se do administrace toho domu → Napojení (API a MCP), adresa /admin/api.',
+        'U klíče použitého pro import zvolte „Zrušit“.',
+        'Pokud klíč ještě potřebujete (AI asistent, převod obsahu), vytvořte nový a vložte ho jen do svého asistenta – ne do chatu.',
+        'Tady klikněte na „Hotovo“ (web to sám nepozná).',
+    ], '', 'zdarma', '', ''],
+    'provozovatel' => ['Změna provozovatele služby (až bude rozhodnuto)', 'Pokud bude provozovatelem jiná osoba (např. podnikatel – neplátce DPH), musí mít v živnosti obor pro webové služby a v konzoli její údaje. Do té doby nic neměňte.', [
+        'Nový provozovatel si nechá na živnostenském úřadě (nebo přes Portál občana) doplnit obor „Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály“.',
+        'V konzoli → Nastavení služby vyplňte jméno, adresu, IČO, číslo účtu a kontakt nového provozovatele.',
+        'Není-li plátce DPH: zrušte zaškrtnutí „Provozovatel je plátce DPH“ a DIČ nechte prázdné. Ceník pak píše „konečná cena, nejsme plátci DPH“ a faktury jdou bez DPH.',
+        'Smlouvy u služeb (GoSMS, Google, hosting, Facebook) převeďte na nového provozovatele; texty obchodních podmínek a ochrany údajů zkontroluje účetní nebo právník.',
+        'Tady klikněte na „Hotovo“.',
+    ], '', 'správní poplatek podle úřadu', '', ''],
     'sso-google' => ['Přihlášení přes Google', 'Obyvatelé, výbory a pracovníci partnerů se přihlásí účtem Google (jen ti, kdo účet na webu už mají a propojí si ho).', [
         'Otevřete console.cloud.google.com a přihlaste se firemním účtem Google (účet, který bude aplikaci spravovat i za rok).',
         'Nahoře vyberte „Vytvořit projekt“, pojmenujte ho např. „Společný WEB – přihlášení“ a vytvořte.',
@@ -34,9 +55,10 @@ return [
         '„Moje aplikace → Vytvořit aplikaci“, případ použití „Ověřování a vyžádání dat od uživatelů pomocí Facebook Login“, typ „Consumer“. Název „Společný WEB“.',
         'V aplikaci otevřete „Facebook Login → Nastavení“ a do „Platné URI pro přesměrování OAuth“ vložte návratovou adresu níže. Uložte.',
         'V „Nastavení aplikace → Základní“ vyplňte adresu zásad ochrany osobních údajů (https://spolecnyweb.cz/ochrana-udaju), podmínek (https://spolecnyweb.cz/podminky), ikonu a kategorii. Zkopírujte „ID aplikace“ a „Tajný klíč aplikace“.',
-        'V „Ověření firmy“ ověřte firmu (Meta to pro přihlášení veřejnosti vyžaduje; trvá to dny).',
+        'Meta pro přihlášení veřejnosti vyžaduje ověřenou firmu: na business.facebook.com založte firemní portfolio, aplikaci k němu připojte a v „Centrum zabezpečení → Ověření firmy“ ji ověřte (IČO, výpis z rejstříku, doména nebo e-mail na spolecnyweb.cz; trvá dny). Hlásí-li „Platba je zablokovaná“, nejdřív to vyřešte na facebook.com/accountquality, nebo portfolio založte jiným účtem bez omezení.',
+        'Do „Nastavení aplikace → Základní → Domény aplikace“ napište spolecnyweb.cz a dole přidejte platformu Web s adresou https://spolecnyweb.cz/.',
         'Přepněte aplikaci z režimu „Vývoj“ do „Živé“ (přepínač nahoře) – do té doby se přihlásí jen správci aplikace.',
-        'Do storage/config.php vložte řádek \'facebook\' níže dovnitř existující části \'sso\' => [ … ] (vedle Googlu, ne jako novou část sso). ID aplikace může být v uvozovkách i bez nich.',
+        'Teprve teď do storage/config.php vložte (nebo odkomentujte) řádek \'facebook\' níže dovnitř existující části \'sso\' => [ … ]. Dřív ne: tlačítko „Přihlásit přes Facebook“ by se ukázalo všem, ale fungovalo jen Vám.',
         'Obnovte tuto stránku a v Beta programu zapněte přihlášení.',
     ], "'sso' => [\n    'google' => [ … ],   // co už tam máte\n    'facebook' => ['app_id' => '…', 'app_secret' => '…'],\n],", 'zdarma', 'sso', '/sso/callback/facebook'],
     'sms' => ['SMS brána', 'SMS zprávy vlastníkům (havárie, odstávky). Domy je platí z kreditu služeb; cenu pro domy určujete Vy.', [

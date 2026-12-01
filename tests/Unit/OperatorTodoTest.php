@@ -11,7 +11,7 @@ final class OperatorTodoTest extends TestCase
     public function testItemsHaveDetailedStepsAndKnownBeta(): void
     {
         $items = operator_todo();
-        foreach (['sso-google', 'sso-microsoft', 'sso-facebook', 'sms', 'psd2', 'katastr', 'exekuce', 'bankid', 'google-play', 'isir'] as $k) {
+        foreach (['cron', 'api-klic', 'provozovatel', 'sso-google', 'sso-microsoft', 'sso-facebook', 'sms', 'psd2', 'katastr', 'exekuce', 'bankid', 'google-play', 'isir'] as $k) {
             $this->assertArrayHasKey($k, $items, $k);
         }
         foreach ($items as $k => $t) {
@@ -74,5 +74,49 @@ final class OperatorTodoTest extends TestCase
         } finally {
             pset_save('sms_provider', $old);
         }
+    }
+
+    /** Úkoly, které web nepozná: potvrzení tlačítkem Hotovo (a vrácení). */
+    public function testManualTasksConfirmedByButton(): void
+    {
+        $old = pset('todo_done_api-klic');
+        try {
+            pset_save('todo_done_api-klic', '');
+            $items = operator_todo();
+            $this->assertFalse($items['api-klic']['ready']);
+            $this->assertTrue($items['api-klic']['manual']);
+            $this->assertFalse($items['cron']['manual']);
+            pset_save('todo_done_api-klic', '1');
+            $this->assertTrue(operator_todo()['api-klic']['ready']);
+        } finally {
+            pset_save('todo_done_api-klic', $old);
+        }
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString("~^/zarizeni/hotovo/([a-z0-9-]+)$~", (string) file_get_contents($root . '/app/ext/console_zarizeni.php'));
+        $items = operator_todo();
+        $title = 'x';
+        ob_start();
+        require $root . '/app/views/ext/zarizeni/console.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('/zarizeni/hotovo/api-klic', $html);
+    }
+
+    /** Plánovač: stav podle běhu /cron (cron_last) a klíče v config.php; Facebook až po ověření firmy a režimu Živé. */
+    public function testCronAndFacebookSteps(): void
+    {
+        $old = pset('cron_last');
+        try {
+            pset_save('cron_last', '');
+            $c = operator_todo()['cron'];
+            $this->assertFalse($c['ready']);
+            $this->assertNotSame('', $c['missing']);
+            pset_save('cron_last', (string) time());
+            $this->assertTrue(operator_todo()['cron']['ready']);
+        } finally {
+            pset_save('cron_last', $old);
+        }
+        $fb = implode(' ', operator_todo()['sso-facebook']['steps']);
+        $this->assertStringContainsString('firemní portfolio', $fb);
+        $this->assertStringContainsString('Teprve teď', $fb);
     }
 }

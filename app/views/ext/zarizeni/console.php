@@ -3,7 +3,7 @@ $stageLabel = ['off' => 'vypnuto', 'beta' => 'beta (jen Premium)', 'on' => 'spu�
 $open = array_filter($items, fn($t) => !$t['ready']); ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Co je potřeba zařídit</h1>
-    <p class="lead">Účty a smlouvy u externích služeb, které funkce webu potřebují. Stav web zjistí sám: jakmile údaje vložíte do <code>storage/config.php</code> na serveru, položka se změní na „nastaveno“. Přístupové údaje patří jen tam – ne do repozitáře, e-mailu ani chatu.</p></header>
+    <p class="lead">Všechno, co musíte zařídit Vy: účty a smlouvy u externích služeb a nastavení na serveru. Stav web zjistí sám (jakmile údaje vložíte do <code>storage/config.php</code>, položka se změní na „nastaveno“); co poznat nemůže, potvrdíte tlačítkem „Hotovo“. Přístupové údaje patří jen tam – ne do repozitáře, e-mailu ani chatu.</p></header>
   <p><strong><?= count($open) ?></strong> z <?= count($items) ?> čeká na zařízení. Funkci pak zapnete v <a href="<?= url('/nastaveni') ?>#beta">Nastavení služby → Beta program</a> (beta = jen domy v edici Premium, spuštěno = všichni).</p>
   <p class="hint">Postupy na cizích webech (Google, Microsoft, Meta, banky, úřady) jsou podle jejich dokumentace – vyzkoušet je odtud nešlo a jejich obrazovky se mění; když se popis neshoduje, řiďte se jejich průvodcem.</p>
   <?php foreach ($items as $t): ?>
@@ -17,6 +17,7 @@ $open = array_filter($items, fn($t) => !$t['ready']); ?>
     <ol class="zar-steps"><?php foreach ($t['steps'] as $s): ?><li><?= e($s) ?></li><?php endforeach ?></ol>
     <?php if ($t['callback'] !== ''): ?><p>Návratová adresa: <code><?= e(rtrim(platform_url('/'), '/') . $t['callback']) ?></code></p><?php endif ?>
     <?php if ($t['config'] !== ''): ?><p>Řádek do <code>storage/config.php</code> (místo … Vaše údaje):</p><pre class="zar-config"><?= e($t['config']) ?></pre><?php endif ?>
+    <?php if (!empty($t['manual'])): ?><form method="post" action="<?= url('/zarizeni/hotovo/' . $t['key']) ?>"><?= csrf_field() ?><?php if ($t['ready']): ?><input type="hidden" name="undo" value="1"><button class="btn btn-small btn-ghost" type="submit">Vrátit mezi čekající</button><?php else: ?><button class="btn btn-small" type="submit">Hotovo</button><?php endif ?></form><?php endif ?>
     <?php if ($t['ready'] && $t['beta'] !== '' && $t['stage'] === 'off'): ?><p class="callout">Údaje jsou nastavené – funkci teď zapněte v <a href="<?= url('/nastaveni') ?>#beta">Beta programu</a>.</p><?php endif ?>
   </details>
   <?php endforeach ?>
