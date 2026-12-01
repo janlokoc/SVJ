@@ -109,7 +109,7 @@ return [
         'Obnovte tuto stránku a v Beta programu přepněte „Sledování změn v katastru“ na beta.',
         'V administraci zkušebního domu: Katastr a rejstříky → zadat k. ú. a LV → „Zkontrolovat teď“.',
     ], "'katastr' => ['user' => '…', 'password' => '…'],", 'cca 100 Kč za výpis LV (neověřeno)', 'katastr', ''],
-    'katastr-api' => ['Katastr – bezplatné API ČÚZK', 'Levné hlídání změn vlastníků: web se zdarma podívá, zda u jednotky běží řízení (prodej), a placený výpis LV stáhne jen tehdy. Načtení jednotek domu bez kopírování. API je zdarma, ale nevrací osobní údaje (jména vlastníků).', [
+    'katastr-api' => ['Katastr – bezplatné API ČÚZK (až po změně provozovatele)', 'Řešit až po převedení služby na nového provozovatele (úkol „Změna provozovatele služby“) – registruje se on. Levné hlídání změn vlastníků: web se zdarma podívá, zda u jednotky běží řízení (prodej), a placený výpis LV stáhne jen tehdy. Načtení jednotek domu bez kopírování. API je zdarma, ale nevrací osobní údaje (jména vlastníků).', [
         'Otevřete https://registrace.cuzk.gov.cz/ a klikněte na dlaždici „API dat katastru nemovitostí“.',
         'Přihlaste se: fyzická osoba přes Identitu občana, firma přes zákaznický účet dálkového přístupu (založení: https://zadosti.cuzk.gov.cz/zadostdp). Registrujte toho, kdo je provozovatelem služby – klíč se nesmí předávat jiné osobě.',
         'Přečtěte podmínky https://api-kn.cuzk.gov.cz/PodminkyUzivani (údaje jen k účelům podle katastrálního zákona, limit počtu dotazů, klíč nesmí být v prohlížeči ani aplikaci).',
