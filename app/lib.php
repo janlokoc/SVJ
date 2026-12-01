@@ -1549,6 +1549,8 @@ function send_mail(string $to, string $subject, string $text, ?string $html = nu
     if (!filter_var($from, FILTER_VALIDATE_EMAIL) || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
         return false;
     }
+    $logTo = $to;
+    $logSubject = $subject;
     // Zkušební prostředí: e-maily nejdou skutečným lidem, ale na jednu adresu z nastavení (nebo se neodešlou vůbec).
     if (is_staging()) {
         $catch = (string) (app_config()['staging_mail'] ?? '');
@@ -1587,7 +1589,11 @@ function send_mail(string $to, string $subject, string $text, ?string $html = nu
         . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n"
         . quoted_printable_encode(str_replace(["\r\n", "\r", "\n"], ["\n", "\n", "\r\n"], $html)) . "\r\n--$b--\r\n";
     $msg = ['to' => $to, 'from' => $from, 'subject' => mb_encode_mimeheader($subject, 'UTF-8', 'B', "\r\n"), 'headers' => $headers, 'body' => $body];
-    return function_exists('mailq_send') ? mailq_send($msg) : mail_deliver($msg);
+    $ok = function_exists('mailq_send') ? mailq_send($msg) : mail_deliver($msg);
+    if (function_exists('sentlog_mail')) {
+        sentlog_mail($logTo, $logSubject, $ok);   // záznam odeslaných e-mailů pro výbor (app/ext/odeslane_lib.php)
+    }
+    return $ok;
 }
 /** Prostý text e-mailu jako jednoduché HTML (odstavce, řádky, odkazy) – zprávy s oběma verzemi méně padají do spamu. */
 function mail_text_html(string $text): string
