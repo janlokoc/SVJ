@@ -12,7 +12,7 @@ $ssoKeys = ['google' => "'google' => ['client_id' => '…', 'client_secret' => '
     <table class="table"><thead><tr><th>Poskytovatel</th><th>Stav</th><th>Návratová adresa (zaregistrujte ji u poskytovatele)</th></tr></thead><tbody>
       <?php foreach (SSO_PROVIDERS as $sp => $sl): $miss = sso_missing($sp); ?>
         <tr><td data-label="Poskytovatel"><?= sso_logo($sp) ?> <strong><?= e($sl) ?></strong></td>
-          <td data-label="Stav"><?php if (!$miss): ?><span class="status status-done">Nastaveno</span><?php else: ?><span class="status">Nenastaveno</span><br><small class="muted">chybí v config.php: <?= e(implode(', ', $miss)) ?></small><?php endif ?></td>
+          <td data-label="Stav"><?php if (!$miss): ?><span class="status status-done">Nastaveno</span><?php else: ?><span class="status">Nenastaveno</span><br><small class="muted">chybí v config.php: <?= e(implode(', ', $miss)) ?><?= sso_missing_hint($sp) !== '' ? '<br>' . e(sso_missing_hint($sp)) : '' ?></small><?php endif ?></td>
           <td data-label="Návratová adresa"><code><?= e(sso_redirect_uri($sp)) ?></code></td></tr>
       <?php endforeach ?>
     </tbody></table>

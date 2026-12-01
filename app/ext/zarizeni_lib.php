@@ -17,7 +17,7 @@ function operator_todo(): array
             $p = substr($key, 4);
             $miss = function_exists('sso_missing') ? sso_missing($p) : ['client_id'];
             $ready = !$miss;
-            $missing = $miss ? 'V config.php chybí: ' . implode(', ', $miss) : '';
+            $missing = $miss ? trim('V config.php chybí: ' . implode(', ', $miss) . '. ' . (function_exists('sso_missing_hint') ? sso_missing_hint($p) : '')) : '';
         } elseif ($key === 'sms') {
             // Brána vybraná v konzoli (SMS) a všechny její údaje v config.php.
             $prov = pset('sms_provider');

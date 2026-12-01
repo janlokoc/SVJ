@@ -75,7 +75,8 @@ function sso_missing(string $p): array
             }
             continue;
         }
-        if (!is_string($c[$k] ?? null) || trim($c[$k]) === '') {
+        $v = $c[$k] ?? null;   // ID aplikace Facebooku zapsané bez uvozovek (číslo) platí taky
+        if (!(is_string($v) || is_int($v)) || trim((string) $v) === '') {
             $miss[] = $k;
         }
     }
@@ -88,12 +89,23 @@ function sso_missing(string $p): array
     return $miss;
 }
 /** Nastavení poskytovatele, nebo null, když není (úplně) nastaven. */
+/** Rada k chybějícím údajům: když chybí všechno, bývá to druhá část 'sso' v config.php (platí jen poslední) nebo překlep v názvu. */
+function sso_missing_hint(string $p): string
+{
+    $miss = sso_missing($p);
+    if (!$miss || count($miss) < count(sso_required_keys($p))) {
+        return '';
+    }
+    return isset(sso_config()[$p])
+        ? 'Část \'' . $p . '\' v config.php je, ale bez těchto klíčů – zkontrolujte jejich názvy.'
+        : 'Web v části \'sso\' nenašel \'' . $p . '\'. Máte-li v config.php \'sso\' => [ … ] víckrát, platí jen poslední – dejte všechny služby do jedné části \'sso\'.';
+}
 function sso_provider_config(string $p): ?array
 {
     if (!isset(SSO_PROVIDERS[$p]) || sso_missing($p)) {
         return null;
     }
-    $c = (array) sso_config()[$p];
+    $c = array_map(fn($v) => is_int($v) ? (string) $v : $v, (array) sso_config()[$p]);
     return match ($p) {
         'microsoft' => $c + ['tenant' => 'common'],
         'facebook' => $c + ['graph_version' => 'v23.0', 'trust_email' => false],   // bezpečnost 11/2026: e-mailu z Facebooku nevěříme, jen propojenému účtu

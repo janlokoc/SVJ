@@ -16,7 +16,7 @@ return [
         'V „APIs a služby → Přihlašovací údaje“ zvolte „Vytvořit přihlašovací údaje → ID klienta OAuth“, typ „Webová aplikace“.',
         'Do „Autorizované URI přesměrování“ vložte přesně návratovou adresu níže (pro staging i produkci zvlášť, pokud chcete zkoušet na stagingu).',
         'Po uložení zkopírujte „ID klienta“ a „Tajný klíč klienta“.',
-        'Na serveru (správa hostingu → soubory) otevřete storage/config.php a do části sso vložte řádek níže s těmito hodnotami. Soubor uložte.',
+        'Na serveru (správa hostingu → soubory) otevřete storage/config.php a vložte část sso podle ukázky níže. Všechny služby (Google, Microsoft, Facebook) patří do jedné části \'sso\' => [ … ] – je-li v souboru víckrát, platí jen poslední. Soubor uložte.',
         'Obnovte tuto stránku – stav se změní na „nastaveno“. Pak v Nastavení služby → Beta program přepněte „Přihlášení přes Google, Microsoft a Facebook“ na beta (jen Premium) nebo spuštěno (všichni).',
     ], "'sso' => ['google' => ['client_id' => '…', 'client_secret' => '…']],", 'zdarma', 'sso', '/sso/callback/google'],
     'sso-microsoft' => ['Přihlášení přes Microsoft', 'Přihlášení osobním (Outlook.com, Hotmail) i pracovním účtem Microsoft.', [
@@ -26,9 +26,9 @@ return [
         'Identifikátor URI přesměrování: platforma „Web“ a návratová adresa níže. Zaregistrujte.',
         'Na přehledu aplikace zkopírujte „ID aplikace (klienta)“.',
         'V „Certifikáty a tajné kódy → Nový tajný klíč klienta“ vytvořte klíč s nejdelší platností a zkopírujte jeho Hodnotu (ukáže se jen jednou). Do kalendáře si poznamenejte datum vypršení.',
-        'Do storage/config.php do části sso vložte řádek níže s těmito hodnotami.',
+        'Do storage/config.php vložte řádek \'microsoft\' níže dovnitř existující části \'sso\' => [ … ] (vedle Googlu, ne jako novou část sso).',
         'Obnovte tuto stránku a v Beta programu zapněte přihlášení (viz Google).',
-    ], "'sso' => ['microsoft' => ['client_id' => '…', 'client_secret' => '…']],", 'zdarma', 'sso', '/sso/callback/microsoft'],
+    ], "'sso' => [\n    'google' => [ … ],   // co už tam máte\n    'microsoft' => ['client_id' => '…', 'client_secret' => '…'],\n],", 'zdarma', 'sso', '/sso/callback/microsoft'],
     'sso-facebook' => ['Přihlášení přes Facebook', 'Přihlášení účtem Facebook. Podle e-mailu z Facebooku se k existujícímu účtu nepřihlašuje – jen účty, které si uživatel propojil sám.', [
         'Otevřete developers.facebook.com a přihlaste se účtem, pod kterým bude aplikace (ideálně účet firmy, ne osobní).',
         '„Moje aplikace → Vytvořit aplikaci“, případ použití „Ověřování a vyžádání dat od uživatelů pomocí Facebook Login“, typ „Consumer“. Název „Společný WEB“.',
@@ -36,9 +36,9 @@ return [
         'V „Nastavení aplikace → Základní“ vyplňte adresu zásad ochrany osobních údajů (https://spolecnyweb.cz/ochrana-udaju), podmínek (https://spolecnyweb.cz/podminky), ikonu a kategorii. Zkopírujte „ID aplikace“ a „Tajný klíč aplikace“.',
         'V „Ověření firmy“ ověřte firmu (Meta to pro přihlášení veřejnosti vyžaduje; trvá to dny).',
         'Přepněte aplikaci z režimu „Vývoj“ do „Živé“ (přepínač nahoře) – do té doby se přihlásí jen správci aplikace.',
-        'Do storage/config.php do části sso vložte řádek níže s ID a tajným klíčem.',
+        'Do storage/config.php vložte řádek \'facebook\' níže dovnitř existující části \'sso\' => [ … ] (vedle Googlu, ne jako novou část sso). ID aplikace může být v uvozovkách i bez nich.',
         'Obnovte tuto stránku a v Beta programu zapněte přihlášení.',
-    ], "'sso' => ['facebook' => ['app_id' => '…', 'app_secret' => '…']],", 'zdarma', 'sso', '/sso/callback/facebook'],
+    ], "'sso' => [\n    'google' => [ … ],   // co už tam máte\n    'facebook' => ['app_id' => '…', 'app_secret' => '…'],\n],", 'zdarma', 'sso', '/sso/callback/facebook'],
     'sms' => ['SMS brána', 'SMS zprávy vlastníkům (havárie, odstávky). Domy je platí z kreditu služeb; cenu pro domy určujete Vy.', [
         'Vyberte bránu: GoSMS.cz (gosms.eu) nebo BulkGate (bulkgate.com). Obě mají české API; web umí obě.',
         'Založte firemní účet a v nastavení ověřte odesílatele (text, který uvidí příjemce, např. „SVJ“ nebo „SpolecnyWeb“) – schvaluje se ručně.',
