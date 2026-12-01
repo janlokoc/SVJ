@@ -1,0 +1,37 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * Konzole → Co je potřeba zařídit: externí účty a smlouvy (data v app/operator_todo_data.php) s podrobným postupem
+ * a stavem, který web pozná sám (údaje v storage/config.php, stav funkce v Beta programu). Nahrazuje čtení souboru
+ * UKOLY-PROVOZOVATELE.md.
+ */
+
+/** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
+function operator_todo(): array
+{
+    $out = [];
+    foreach ((array) require __DIR__ . '/../operator_todo_data.php' as $key => [$title, $why, $steps, $config, $cost, $beta, $callback]) {
+        $missing = '';
+        if (str_starts_with($key, 'sso-')) {
+            $p = substr($key, 4);
+            $miss = function_exists('sso_missing') ? sso_missing($p) : ['client_id'];
+            $ready = !$miss;
+            $missing = $miss ? 'V config.php chybí: ' . implode(', ', $miss) : '';
+        } elseif ($key === 'google-play') {
+            $ready = pset('twa_package') !== '' && pset('twa_sha256') !== '';
+        } elseif ($key === 'isir') {
+            $ready = true;
+        } else {
+            $ready = function_exists('beta_ready') && beta_ready(['psd2' => 'bank-psd2'][$key] ?? $key);
+        }
+        $stage = $beta !== '' && function_exists('beta_stage') ? beta_stage($beta) : '';
+        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing');
+    }
+    return $out;
+}
+/** Kolik položek ještě čeká (údaje nenastavené). */
+function operator_todo_open(): int
+{
+    return count(array_filter(operator_todo(), fn($t) => !$t['ready']));
+}

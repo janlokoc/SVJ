@@ -2756,3 +2756,10 @@ html[data-ui="glass"] body {
 .st-later { display: grid; gap: .4rem; }
 .st-from { margin-top: 1rem; }
 .st-step.st-focus { background: var(--soft); border-radius: 8px; }
+
+/* Konzole → Co je potřeba zařídit */
+.zar-item > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; font-size: 1.05rem; }
+.zar-item[open] > summary { margin-bottom: .6rem; }
+.zar-item.is-ready > summary strong { color: var(--muted); }
+.zar-steps { display: grid; gap: .4rem; padding-left: 1.3rem; }
+.zar-config { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); padding: .6rem .8rem; border-radius: 8px; font-size: .88rem; }

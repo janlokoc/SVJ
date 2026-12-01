@@ -1,0 +1,23 @@
+<?php /* Konzole → Co je potřeba zařídit. $items (operator_todo()) */
+$stageLabel = ['off' => 'vypnuto', 'beta' => 'beta (jen Premium)', 'on' => 'spuštěno'];
+$open = array_filter($items, fn($t) => !$t['ready']); ?>
+<div class="wrap page narrow">
+  <header class="page-head"><h1>Co je potřeba zařídit</h1>
+    <p class="lead">Účty a smlouvy u externích služeb, které funkce webu potřebují. Stav web zjistí sám: jakmile údaje vložíte do <code>storage/config.php</code> na serveru, položka se změní na „nastaveno“. Přístupové údaje patří jen tam – ne do repozitáře, e-mailu ani chatu.</p></header>
+  <p><strong><?= count($open) ?></strong> z <?= count($items) ?> čeká na zařízení. Funkci pak zapnete v <a href="<?= url('/nastaveni') ?>#beta">Nastavení služby → Beta program</a> (beta = jen domy v edici Premium, spuštěno = všichni).</p>
+  <p class="hint">Postupy na cizích webech (Google, Microsoft, Apple, Meta, banky, úřady) jsou podle jejich dokumentace – vyzkoušet je odtud nešlo a jejich obrazovky se mění; když se popis neshoduje, řiďte se jejich průvodcem.</p>
+  <?php foreach ($items as $t): ?>
+  <details class="card zar-item<?= $t['ready'] ? ' is-ready' : '' ?>" id="<?= e($t['key']) ?>"<?= $t['ready'] ? '' : ' open' ?>>
+    <summary><strong><?= e($t['title']) ?></strong>
+      <span class="status <?= $t['ready'] ? 'status-done' : 'status-new' ?>"><?= $t['ready'] ? 'nastaveno' : 'chybí' ?></span>
+      <?php if ($t['stage'] !== ''): ?><span class="tag">funkce: <?= e($stageLabel[$t['stage']] ?? $t['stage']) ?></span><?php endif ?>
+    </summary>
+    <p><?= e($t['why']) ?> <span class="muted">Náklady: <?= e($t['cost']) ?>.</span></p>
+    <?php if ($t['missing'] !== ''): ?><p class="st-problem"><?= e($t['missing']) ?></p><?php endif ?>
+    <ol class="zar-steps"><?php foreach ($t['steps'] as $s): ?><li><?= e($s) ?></li><?php endforeach ?></ol>
+    <?php if ($t['callback'] !== ''): ?><p>Návratová adresa: <code><?= e(rtrim(platform_url('/'), '/') . $t['callback']) ?></code></p><?php endif ?>
+    <?php if ($t['config'] !== ''): ?><p>Řádek do <code>storage/config.php</code> (místo … Vaše údaje):</p><pre class="zar-config"><?= e($t['config']) ?></pre><?php endif ?>
+    <?php if ($t['ready'] && $t['beta'] !== '' && $t['stage'] === 'off'): ?><p class="callout">Údaje jsou nastavené – funkci teď zapněte v <a href="<?= url('/nastaveni') ?>#beta">Beta programu</a>.</p><?php endif ?>
+  </details>
+  <?php endforeach ?>
+</div>

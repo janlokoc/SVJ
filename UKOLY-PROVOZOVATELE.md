@@ -1,5 +1,7 @@
 # Co potřebuji od provozovatele
 
+> Účty a smlouvy u externích služeb (oddíl 1) jsou s podrobným postupem a stavem, který web pozná sám, v konzoli: **Co je potřeba zařídit** (`/sprava/zarizeni`, data v `app/operator_todo_data.php`). Tento soubor drží zbytek (ověření, texty, rozhodnutí, ceny).
+
 Stav k 26. 11. 2026. Funkce níže jsou na webu hotové a otestované unit testy. Všechny, které stojí peníze nebo potřebují
 smlouvu, jsou v **beta programu vypnuté** (konzole `/sprava` → Beta program, položky `beta_*`). Zapněte je až
 po vyřízení bodu níže a vždy nejdřív na stagingu (`beta` = jen domy s Premium, `on` = všichni).
