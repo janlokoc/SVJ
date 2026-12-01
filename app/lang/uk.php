@@ -76,6 +76,7 @@ return [
     'E-mail' => 'Електронна пошта',
     'Heslo' => 'Пароль',
     'Zapomněli jste heslo?' => 'Забули пароль?',
+    'Přihlásit se otiskem prstu nebo obličejem' => 'Увійти відбитком пальця або обличчям',
     'Nemáte účet? Přístup Vám založí výbor SVJ – viz' => 'Немає облікового запису? Його створить комітет об’єднання – див.',
     'Zapomenuté heslo' => 'Забутий пароль',
     'Zadejte e-mail, kterým se přihlašujete. Pošleme Vám odkaz, přes který si nastavíte nové heslo.' => 'Введіть електронну адресу, з якою ви входите. Ми надішлемо посилання для встановлення нового пароля.',

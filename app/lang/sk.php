@@ -76,6 +76,7 @@ return [
     'E-mail' => 'E-mail',
     'Heslo' => 'Heslo',
     'Zapomněli jste heslo?' => 'Zabudli ste heslo?',
+    'Přihlásit se otiskem prstu nebo obličejem' => 'Prihlásiť sa odtlačkom prsta alebo tvárou',
     'Nemáte účet? Přístup Vám založí výbor SVJ – viz' => 'Nemáte účet? Prístup Vám založí výbor spoločenstva – pozri',
     'Zapomenuté heslo' => 'Zabudnuté heslo',
     'Zadejte e-mail, kterým se přihlašujete. Pošleme Vám odkaz, přes který si nastavíte nové heslo.' => 'Zadajte e-mail, ktorým sa prihlasujete. Pošleme Vám odkaz, cez ktorý si nastavíte nové heslo.',

@@ -76,6 +76,7 @@ return [
     'E-mail' => 'E-mail',
     'Heslo' => 'Password',
     'Zapomněli jste heslo?' => 'Forgot your password?',
+    'Přihlásit se otiskem prstu nebo obličejem' => 'Sign in with fingerprint or face',
     'Nemáte účet? Přístup Vám založí výbor SVJ – viz' => 'No account? The committee will create one for you – see',
     'Zapomenuté heslo' => 'Forgotten password',
     'Zadejte e-mail, kterým se přihlašujete. Pošleme Vám odkaz, přes který si nastavíte nové heslo.' => 'Enter the e-mail you sign in with. We will send you a link to set a new password.',

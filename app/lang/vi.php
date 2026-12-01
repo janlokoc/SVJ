@@ -76,6 +76,7 @@ return [
     'E-mail' => 'E-mail',
     'Heslo' => 'Mật khẩu',
     'Zapomněli jste heslo?' => 'Quên mật khẩu?',
+    'Přihlásit se otiskem prstu nebo obličejem' => 'Đăng nhập bằng vân tay hoặc khuôn mặt',
     'Nemáte účet? Přístup Vám založí výbor SVJ – viz' => 'Chưa có tài khoản? Ban quản trị sẽ tạo cho bạn – xem',
     'Zapomenuté heslo' => 'Quên mật khẩu',
     'Zadejte e-mail, kterým se přihlašujete. Pošleme Vám odkaz, přes který si nastavíte nové heslo.' => 'Nhập e-mail bạn dùng để đăng nhập. Chúng tôi sẽ gửi liên kết để đặt mật khẩu mới.',
