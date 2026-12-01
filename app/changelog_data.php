@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Pro výbory: revize, dokumenty a evidence', 'items' => [
+        ['new', 'Revize z katalogu: zaškrtnete, co v domě máte (výtah, plyn, komín, hromosvod, elektro, hasicí přístroje…), a revize se založí se zákonnou lhůtou podle přehledu MMR. Stačí doplnit, kdy byla naposledy.'],
+    ]],
     ['version' => '2026.12.01.13', 'date' => '2026-12-01', 'title' => 'Čitelnost a zabezpečené adresy', 'items' => [
         ['fix', 'Web šel otevřít i přes nezabezpečenou adresu http://; teď vždy přesměruje na zabezpečené https://.'],
         ['fix', 'V tmavém vzhledu měly některé rámečky (reference na stránce Kdo za tím stojí) bílé pozadí se světlým, skoro neviditelným textem.'],
