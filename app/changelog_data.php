@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.01.4', 'date' => '2026-12-01', 'pending' => true, 'title' => 'SMS zprávy vlastníkům', 'items' => [
+    ['version' => '2026.12.01.4', 'date' => '2026-12-01', 'title' => 'SMS zprávy vlastníkům', 'items' => [
         ['new', 'SMS zprávy vlastníkům jsou spuštěné pro všechny weby: důležité oznámení (havárie, odstávka) odejde i jako SMS – jen těm, kdo nemají e-mail, nebo všem. Platí se z kreditu služeb.'],
     ]],
     ['version' => '2026.12.01.3', 'date' => '2026-12-01', 'title' => 'Návod ke smazání údajů', 'items' => [
