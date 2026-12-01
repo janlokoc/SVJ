@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.15', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Připravujeme: hlídání katastru', 'items' => [
+        ['fix', 'Připravujeme: popis hlídání změn v katastru odpovídá plánu – hlídání zdarma, platí se jen výpis z listu vlastnictví, když u jednotky probíhá řízení.'],
+    ]],
     ['version' => '2026.12.01.14', 'date' => '2026-12-01', 'title' => 'Umělá inteligence, revize z katalogu, potvrzení o dluzích', 'items' => [
         ['new', 'Nová stránka Umělá inteligence pro SVJ: co AI ve webu domu umí, jak je to bezpečné a kolik stojí.'],
         ['new', 'Potvrzení o dluzích při prodeji bytu (§ 1186 občanského zákoníku): u jednotky jedním kliknutím k tisku, s částkou z účetnictví domu.'],

@@ -121,7 +121,7 @@ final class BetaMarkersTest extends TestCase
         $this->pset('beta_sms', 'on');
         $this->assertArrayNotHasKey('sms', planned_features(true), 'spuštěná funkce z Připravujeme zmizí');
         $this->assertArrayHasKey('ai-zapis-nahravka', planned_features(true), 'not a beta feature');
-        $this->assertStringContainsString('149 Kč za kontrolu', PLANNED_FEATURES['katastr'][2]);
+        $this->assertStringContainsString('120 Kč za výpis jen když u jednotky probíhá řízení', PLANNED_FEATURES['katastr'][2], 'plánovaný model: hlídání zdarma, platí se jen výpis při řízení');
         $this->assertStringContainsString('19 Kč', PLANNED_FEATURES['bankid'][2]);
     }
 }
