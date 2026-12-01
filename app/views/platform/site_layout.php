@@ -62,7 +62,8 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= url('/smazani-udaju') ?>">Jak smazat své údaje</a></li>
         <li><a href="<?= url('/zpracovani-udaju') ?>">Smlouva o zpracování údajů</a></li>
-        <li><a href="<?= url('/bezpecnost') ?>">Bezpečnost a ochrana dat</a></li></ul></div>
+        <li><a href="<?= url('/bezpecnost') ?>">Bezpečnost a ochrana dat</a></li>
+        <li><a href="<?= url('/stav') ?>">Stav služby</a></li></ul></div>
       <div><h2 class="footer-head">Kontakt a podpora</h2><ul>
         <?php if (pset('contact_email') !== ''): ?><li><a href="mailto:<?= e(pset('contact_email')) ?>"><?= e(pset('contact_email')) ?></a></li><?php endif ?>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Nahlásit problém nebo nápad</a></li>

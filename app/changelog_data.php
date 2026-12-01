@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
+        ['new', 'Stránka Stav služby (/stav): ohlášená servisní okna, cílová dostupnost a poslední změny; pro hlášení bezpečnostních problémů security.txt.'],
         ['new', 'Žádosti: nový typ Porušení domovního řádu (hluk, nepořádek, poškozování) – vidí ho jen výbor, sousedé nepoznají, kdo ho podal.'],
         ['new', 'Žádosti: nový typ Nabíječka elektromobilu – žádost o souhlas s wallboxem v garáži s místem, výkonem, napájením a přílohami.'],
         ['new', 'Odeslané e-maily a SMS: výbor vidí, komu a kdy web poslal pozvánku, upozornění nebo připomínku (bez obsahu zpráv).'],

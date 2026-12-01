@@ -33,6 +33,8 @@ function operator_todo(): array
             $missing = $ready ? '' : ((string) (app_config()['cron_key'] ?? '') === ''
                 ? 'V config.php chybí cron_key.'
                 : 'Klíč v config.php je, ale plánovač za posledních 26 hodin neběžel – zkontrolujte secret CRON_URL na GitHubu a spusťte „Denní úlohy webů“ ručně.');
+        } elseif ($key === 'monitor') {
+            $ready = preg_match('~^https://~', pset('status_monitor_url')) === 1;
         } elseif ($key === 'inbound') {
             // Bez části inbound v config.php je funkce vypnutá (nepovinná); jinak hotovo, dokud poslední kontrola neskončila chybou.
             $st = function_exists('inbound_on') && inbound_on() ? inbound_state() : [];

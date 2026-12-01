@@ -23,6 +23,14 @@ return [
         'Heslo (a případně host imap.… a port 993) opravte v storage/config.php v části inbound podle řádku níže. Uložte.',
         'V konzoli → Odpovědi e-mailem klikněte na kontrolu schránky, nebo počkejte na ranní plánovač. Obnovte tuto stránku – po úspěšné kontrole se položka změní na „nastaveno“.',
     ], "'inbound' => ['host' => 'imap.…', 'port' => 993, 'secure' => 'ssl', 'user' => 'odpovedi@…', 'password' => '…', 'address' => 'odpovedi@…'],", 'zdarma', '', ''],
+    'monitor' => ['Nezávislé hlídání dostupnosti', 'Služba mimo náš server každých pár minut zkusí otevřít web; při výpadku Vám pošle e-mail a veřejně ukáže dostupnost (odkaz na stránce Stav služby). Podklad pro slib 99,5 %.', [
+        'Založte si účet zdarma u služby pro hlídání dostupnosti, např. UptimeRobot (uptimerobot.com) – bezplatný tarif stačí.',
+        'Přidejte monitor typu HTTP(s) na https://spolecnyweb.cz/stav s kontrolou každých 5 minut a upozorněním na Váš e-mail.',
+        'Přidejte druhý monitor na ukázkový web domu (https://demo.spolecnyweb.cz/), ať hlídáte i weby domů.',
+        'V UptimeRobotu vytvořte veřejnou stránku stavu (Status page) s oběma monitory a zkopírujte její adresu.',
+        'V konzoli → Nastavení služby ji vložte do pole „Veřejné měření dostupnosti“ a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
+        'Postup na webu UptimeRobotu odtud vyzkoušet nešlo; jejich obrazovky se mohou lišit.',
+    ], '', 'zdarma', '', ''],
     'google-search' => ['Google Search Console', 'Aby Google web spolecnyweb.cz našel, zaindexoval a ukazoval ve výsledcích (dnes ho nenajde). Zdarma; ukáže i, na co lidé hledají.', [
         'Otevřete search.google.com/search-console a přihlaste se účtem Google, který bude službu spravovat.',
         'Přidat službu → typ „Předpona adresy URL“ → https://spolecnyweb.cz/ → Pokračovat.',

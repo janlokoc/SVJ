@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju'];
+const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -529,6 +529,7 @@ const PLATFORM_SEO_PAGES = [
     '/cenik' => ['0.8', 'Ceník webu pro SVJ: edice Zdarma, Standard a Premium. Ceny bez DPH, placené edice 60 dní na zkoušku zdarma.'],
     '/pro-spravce' => ['0.7', 'Pro správcovské firmy a bytová družstva: všechny spravované domy na jednom místě. Partnerský portál zdarma, SVJ platí Vám.'],
     '/pro-spravce/program' => ['0.6', 'Partnerský program pro správcovské firmy: portál zdarma, množstevní sleva, Vaše marže a fakturace SVJ.'],
+    '/stav' => ['0.3', 'Stav služby: ohlášená servisní okna, cílová dostupnost 99,5 %, verze a poslední změny.'],
     '/umela-inteligence' => ['0.7', 'Umělá inteligence pro SVJ: AI napíše oznámení, pozvánku i zápis ze schůze, přečte dokumenty, hlídá termíny a odpovídá obyvatelům podle stanov. Výbor schvaluje, ve všech edicích.'],
     '/mesicni-informace-o-spotrebe' => ['0.7', 'Měsíční informace o spotřebě tepla a teplé vody: co musí SVJ od roku 2027 splnit a jak to zařídí web domu s dálkovými odečty.'],
     '/podminky' => ['0.2', 'Obchodní podmínky služby.'],
@@ -536,6 +537,14 @@ const PLATFORM_SEO_PAGES = [
     '/zpracovani-udaju' => ['0.2', 'Smlouva o zpracování osobních údajů pro weby společenství.'],
     '/smazani-udaju' => ['0.2', 'Jak smazat své údaje: zrušení propojení s Facebookem, Googlem nebo Microsoftem a smazání účtu.'],
 ];
+/** security.txt (RFC 9116) pro hlášení bezpečnostních problémů; platnost rok dopředu. */
+function security_txt(): string
+{
+    $mail = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : '';
+    return ($mail !== '' ? "Contact: mailto:$mail\n" : '') . 'Contact: ' . platform_url('/hlaseni') . "\n"
+        . 'Expires: ' . gmdate('Y-m-d\TH:i:s\Z', strtotime('+1 year')) . "\nPreferred-Languages: cs, en\n"
+        . 'Canonical: ' . platform_url('/.well-known/security.txt') . "\nPolicy: " . platform_url('/bezpecnost') . "\n";
+}
 /** robots.txt hlavní domény: soukromé části mimo vyhledávače; zkušební web celý mimo. */
 function platform_robots_txt(): string
 {
@@ -1015,7 +1024,7 @@ const PLATFORM_DEFAULTS = [
     'invoice_note' => 'Dodavatel není plátcem DPH.', 'invoice_due_days' => '14', 'vat_payer' => '0', 'vat_rate' => '21', 'legal_checked' => '0',
     'terms' => PLATFORM_TERMS, 'dpa' => PLATFORM_DPA,
     'partner_discounts' => "5:10\n20:15\n50:20",
-    'google_verification' => '', 'seznam_verification' => '',
+    'google_verification' => '', 'seznam_verification' => '', 'status_monitor_url' => '',
     'price_flat_units' => '50', 'price_unit_standard' => '20', 'price_unit_premium' => '40', 'free_max_units' => '0', 'price_vote' => '500', 'compare_on' => '0',
     'sales_goal' => '5', 'sales_deadline' => '2027-05-31', 'founding_on' => '0', 'founding_slots' => '10', 'about_name' => '', 'about_role' => '', 'about_story' => '', 'twa_package' => '', 'twa_sha256' => '',
     'pricelist' => "Provoz webu a zálohy | v ceně\nPodpora e-mailem | v ceně\nÚpravy webu na míru | 900 Kč / hod\nŠkolení výboru (online, 1 hodina) | 900 Kč",
