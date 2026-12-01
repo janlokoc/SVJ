@@ -215,6 +215,13 @@ function seed_demo_more(PDO $pdo): void
     ] as [$name, $field, $phone, $email, $note]) {
         $sup[] = $ins('suppliers', ['name' => $name, 'field' => $field, 'phone' => $phone, 'email' => $email, 'note' => $note]);
     }
+    if (function_exists('suprate_ready')) {
+        // Hodnocení vlastních dodavatelů (návrh #16); ukázka na platformu nesdílí.
+        suprate_ready($pdo);
+        foreach ([[1, 5, 1], [3, 4, 1], [4, 3, 2]] as [$i, $score, $onTime]) {
+            $ins('supplier_ratings', ['supplier_id' => $sup[$i], 'ico' => '', 'score' => $score, 'on_time' => $onTime, 'shared' => 0, 'updated_at' => date('Y-m-d')]);
+        }
+    }
     $ticket = (int) $pdo->query("SELECT id FROM tickets WHERE status <> 'done' ORDER BY id LIMIT 1")->fetchColumn();
     if ($ticket) {
         $pdo->prepare('UPDATE tickets SET supplier_id = ? WHERE id = ?')->execute([$sup[0], $ticket]);
@@ -342,7 +349,12 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
         modf_ready($pdo);
         foreach ([['Oprava střechy a klempířských prvků', $year + 1, 1250000, 1], ['Výměna vchodových dveří', $year + 1, 280000, 2], ['Výměna oken na schodišti', $year + 3, 640000, 2],
             ['Modernizace výtahu', $year + 5, 1900000, 1], ['Zateplení fasády', $year + 8, 3600000, 3]] as [$title, $y, $cost, $prio]) {
-            $ins('modf_repairs', ['title' => $title, 'year' => $y, 'cost' => $cost, 'priority' => $prio, 'status' => 'planned', 'note' => '', 'created_at' => $today . ' 09:00:00']);
+            $rid = $ins('modf_repairs', ['title' => $title, 'year' => $y, 'cost' => $cost, 'priority' => $prio, 'status' => 'planned', 'note' => '', 'created_at' => $today . ' 09:00:00']);
+            if ($title === 'Zateplení fasády' && function_exists('modf_funding_ready')) {
+                // Ukázka financování bezúročným úvěrem NZÚ (návrh #14).
+                modf_funding_ready($pdo);
+                $ins('modf_repair_funding', ['repair_id' => $rid, 'kind' => 'nzu', 'amount' => 2400000, 'years' => 15, 'rate' => '0']);
+            }
         }
     }
     $set('modf_fund_balance', '1840000');

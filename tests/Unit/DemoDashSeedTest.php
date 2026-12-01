@@ -18,7 +18,7 @@ final class DemoDashSeedTest extends TestCase
         copy($src, $copy);
         $pdo = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
         $pdo->exec('DELETE FROM unit_accounts');
-        foreach (['bank_tx', 'vyd_invoices', 'modf_repairs'] as $t) {
+        foreach (['bank_tx', 'vyd_invoices', 'modf_repairs', 'modf_repair_funding'] as $t) {
             if ($pdo->query("SELECT 1 FROM sqlite_master WHERE name = '$t'")->fetchColumn()) {
                 $pdo->exec("DELETE FROM $t");   // kopie testovací databáze: jen data této ukázky
             }
@@ -38,10 +38,11 @@ final class DemoDashSeedTest extends TestCase
             $this->assertSame(1, (int) $pdo->query("SELECT COUNT(*) FROM vyd_invoices WHERE approval = 'pending'")->fetchColumn());
             $this->assertSame('1840000', $pdo->query("SELECT value FROM settings WHERE `key` = 'modf_fund_balance'")->fetchColumn());
             $this->assertSame(5, (int) $pdo->query("SELECT COUNT(*) FROM modf_repairs WHERE status = 'planned'")->fetchColumn());
+            $this->assertSame('nzu', $pdo->query('SELECT kind FROM modf_repair_funding')->fetchColumn(), 'ukázka financování z NZÚ');
         } finally {
             $pdo = null;
             @unlink($copy);
         }
-        $this->assertSame(7, DEMO_CONTENT_VERSION, 'ukázka se po nasazení založí znovu');
+        $this->assertSame(8, DEMO_CONTENT_VERSION, 'ukázka se po nasazení založí znovu');
     }
 }
