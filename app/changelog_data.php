@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.01.7', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Vánoční vzhled: hustota sněhu', 'items' => [
+    ['version' => '2026.12.01.7', 'date' => '2026-12-01', 'title' => 'Vánoční vzhled: hustota sněhu', 'items' => [
         ['new', 'Vánoční vzhled: v patičce si každý zvolí, kolik má padat sněhu (málo, středně, hodně), a světýlka může vypnout zvlášť.'],
         ['fix', 'Vánoční řetězy na webu služby stály při posouvání stránky na místě; teď jsou přichycené ke stránce a posouvají se s ní.'],
     ]],
