@@ -871,6 +871,26 @@ function theme_attr(): string
 {
     return (theme() !== '' ? ' data-theme="' . theme() . '"' : '') . (ui_style() === 'glass' ? ' data-ui="glass"' : '');
 }
+/** Vánoční období (1. 12. – 6. 1.), kdy může běžet vánoční vzhled. */
+function festive_period(?string $today = null): bool
+{
+    $md = substr($today ?? date('Y-m-d'), 5);
+    return $md >= '12-01' || $md <= '01-06';
+}
+/** Vánoční vzhled webu domu: výbor ho zapnul (Nastavení → Vzhled) a je vánoční období. */
+function festive_available(?string $today = null): bool
+{
+    try {
+        return festive_period($today) && defined('TENANT') && function_exists('setting') && setting('site_festive') === '1';
+    } catch (Throwable) {
+        return false;
+    }
+}
+/** Ukázat ozdoby tomuto návštěvníkovi? (Může si je vypnout v patičce – volba platí pro celou službu.) */
+function festive_on(?string $today = null): bool
+{
+    return festive_available($today) && ($_COOKIE['svj_festive'] ?? '') !== 'off';
+}
 /** Přepínač vzhledu do patičky. */
 function theme_switch(): string
 {
@@ -881,6 +901,12 @@ function theme_switch(): string
     $out .= '</span><span class="theme-switch" role="group" aria-label="Styl" translate="no">';
     foreach (['klasicky' => ['', 'Klasický'], 'glassy' => ['glass', 'Glassy']] as $slug => [$val, $label]) {
         $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (ui_style() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
+    }
+    if (festive_available()) {
+        $out .= '</span><span class="theme-switch" role="group" aria-label="Vánoční ozdoby" translate="no">';
+        foreach (['vanoce' => [true, 'Vánoce'], 'bez-ozdob' => [false, 'Bez ozdob']] as $slug => [$val, $label]) {
+            $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_on() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
+        }
     }
     return $out . '</span></span>';
 }

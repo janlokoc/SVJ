@@ -50,6 +50,8 @@
       </div>
       <p class="h-small">Styl</p>
       <label class="check"><input type="checkbox" name="site_glass" value="1"<?= setting('site_glass') === '1' ? ' checked' : '' ?>> Glassy – průsvitné karty nad jemně barevným pozadím</label>
+      <label class="check"><input type="checkbox" name="site_festive" value="1"<?= setting('site_festive') === '1' ? ' checked' : '' ?>> Vánoční vzhled – řetěz světýlek pod hlavičkou a jemný sníh, jen od 1. 12. do 6. 1.</label>
+      <p class="hint">Mimo toto období se nic neukazuje. Každý návštěvník si ozdoby může vypnout v patičce webu (Vánoce / Bez ozdob); kdo má v zařízení omezené animace, sníh nepadá.</p>
       <p class="hint">Výchozí styl pro všechny. Každý si ho může u sebe přepnout v patičce webu (Klasický / Glassy). Kdo má v zařízení zapnuté omezení průhlednosti, nebo jeho prohlížeč průsvitnost neumí, uvidí klasický styl.</p>
       <?php if (plan_managed() && !plan_has('sablony')): ?><p class="hint">Vlastní logo je součástí edice Standard.</p><?php else: ?>
       <label>Logo (PNG nebo JPG do 1 MB, nepovinné) <input type="file" name="logo" accept=".png,.jpg,.jpeg"></label>

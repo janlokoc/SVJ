@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.2', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Vánoční vzhled', 'items' => [
+        ['new', 'Vánoční vzhled webu: výbor ho zapne v Nastavení → Vzhled – řetěz světýlek pod hlavičkou a jemný sníh, jen od 1. 12. do 6. 1. Každý návštěvník si ozdoby může v patičce vypnout.'],
+    ]],
     ['version' => '2026.12.01.1', 'date' => '2026-12-01', 'title' => 'Drobné opravy', 'items' => [
         ['fix', 'Při zkoušce edice Premium se na několika místech psalo „Standard na zkoušku“; teď je uvedená skutečná edice.'],
         ['fix', 'Ve skleněném vzhledu byla aktivní záložka (bílý text na světlém podkladu) nečitelná.'],

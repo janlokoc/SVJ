@@ -151,8 +151,11 @@ if (platform_enabled() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
 }
 // Světlý / tmavý vzhled / podle zařízení – volba návštěvníka, platí pro celou službu.
 // Platí i v konzoli platformy (/sprava/vzhled/…), kde se předpona /sprava odstraňuje až později.
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(svetly|tmavy|system|klasicky|glassy)$~', $PATH, $tm)) {
-    if (in_array($tm[2], ['klasicky', 'glassy'], true)) {
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(svetly|tmavy|system|klasicky|glassy|vanoce|bez-ozdob)$~', $PATH, $tm)) {
+    if (in_array($tm[2], ['vanoce', 'bez-ozdob'], true)) {
+        // Vánoční ozdoby: návštěvník si je může vypnout (platí do konce období, cookie na 60 dní).
+        setcookie('svj_festive', $tm[2] === 'vanoce' ? 'on' : 'off', ['expires' => time() + 60 * 86400, 'path' => '/', 'secure' => ($_SERVER['HTTPS'] ?? '') !== '' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax']);
+    } elseif (in_array($tm[2], ['klasicky', 'glassy'], true)) {
         ui_set($tm[2] === 'glassy' ? 'glass' : 'classic');   // klasický i glassy = výslovná volba návštěvníka, přebije výchozí styl webu
     } else {
         theme_set(['svetly' => 'light', 'tmavy' => 'dark', 'system' => ''][$tm[2]]);

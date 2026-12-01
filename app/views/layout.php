@@ -77,7 +77,7 @@ $inAdmin = str_starts_with($path, '/admin') && can_view_admin();
 $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : flash();
 ?>
 <!doctype html>
-<html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(site_look_used()) ?>" data-style="<?= e(site_style_used()) ?>"<?= theme_attr() ?>>
+<html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(site_look_used()) ?>" data-style="<?= e(site_style_used()) ?>"<?= theme_attr() ?><?= festive_on() ? ' data-festive="1"' : '' ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -130,6 +130,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     </nav>
   </div>
 </header>
+<?php if (festive_on()): ?><div class="festive-lights" aria-hidden="true"><?php for ($fi = 0; $fi < 40; $fi++): ?><i></i><?php endfor ?></div><div class="festive-snow" aria-hidden="true"></div><?php endif ?>
 
 <?php if (!empty($GLOBALS['DEMO'])): ?>
 <div class="demo-bar" translate="no"><div class="wrap">

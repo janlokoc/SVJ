@@ -42,7 +42,7 @@ final class GlassyUiTest extends TestCase
         $this->assertStringContainsString('/vzhled/klasicky', $html);
         $this->assertMatchesRegularExpression('~/vzhled/glassy" rel="nofollow" aria-current="true">Glassy~', $html);
         $root = dirname(__DIR__, 2);
-        $this->assertMatchesRegularExpression('~\(svetly\|tmavy\|system\|klasicky\|glassy\)~', (string) file_get_contents($root . '/index.php'));
+        $this->assertMatchesRegularExpression('~\(svetly\|tmavy\|system\|klasicky\|glassy\|vanoce\|bez-ozdob\)~', (string) file_get_contents($root . '/index.php'));
         $this->assertStringContainsString('name="site_glass"', (string) file_get_contents($root . '/app/views/admin/settings.php'));
         $this->assertMatchesRegularExpression("~const BOOL_SETTINGS = \[[^]]*'site_glass'~", (string) file_get_contents($root . '/app/routes_admin.php'));
     }
