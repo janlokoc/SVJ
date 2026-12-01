@@ -390,6 +390,11 @@ SQL);
         $pdo->exec("DELETE FROM platform_settings WHERE key = 'beta_sso'; INSERT INTO platform_settings (key, value) VALUES ('beta_sso', 'on');
             PRAGMA user_version = 43;");
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 44) {
+        // SMS zprávy vlastníkům spuštěné pro všechny (12/2026, brána GoSMS ověřená zkušební SMS). Domy je platí z kreditu služeb.
+        $pdo->exec("DELETE FROM platform_settings WHERE key = 'beta_sms'; INSERT INTO platform_settings (key, value) VALUES ('beta_sms', 'on');
+            PRAGMA user_version = 44;");
+    }
     return $pdo;
 }
 /**
