@@ -2775,12 +2775,13 @@ html[data-ui="glass"] body {
 .festive-lights i:nth-child(n+9) { display: none; }   /* řídce jako opravdový řetěz: telefon 8, tablet 16, počítač 24 */
 @media (min-width: 700px) { .festive-lights i:nth-child(n+9) { display: block; } .festive-lights i:nth-child(n+17) { display: none; } }
 @media (min-width: 1100px) { .festive-lights i:nth-child(n+17) { display: block; } .festive-lights i:nth-child(n+25) { display: none; } }
-/* Úvodní stránka služby: svislé řetězy po stranách textu (drát + světýlka), pevně u okraje okna přes celou stránku. */
-.festive-chain { position: fixed; top: 0; bottom: 0; width: 22px; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: .8rem 0; pointer-events: none; z-index: 15; }
+/* Web služby: svislé řetězy po stranách textu (drát + světýlka) přes celou délku stránky, posouvají se se stránkou. */
+body.lp { position: relative; }
+.festive-chain { position: absolute; top: 0; bottom: 0; width: 22px; display: flex; flex-direction: column; justify-content: flex-start; gap: 64px; align-items: center; padding: 100px 0 0; overflow: hidden; pointer-events: none; z-index: 15; }
 .festive-chain::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(60, 70, 60, .35); border-radius: 1px; }
 .festive-chain-left { left: max(4px, calc((100vw - 1120px) / 2 - 62px)); }
 .festive-chain-right { right: max(4px, calc((100vw - 1120px) / 2 - 62px)); }
-.festive-chain i { position: relative; width: 11px; height: 15px; border-radius: 50% 50% 45% 45%; background: #e2432b; box-shadow: 0 0 9px 2px currentColor; color: #e2432b; animation: festive-twinkle 2.4s ease-in-out infinite; }
+.festive-chain i { position: relative; flex: none; width: 11px; height: 15px; border-radius: 50% 50% 45% 45%; background: #e2432b; box-shadow: 0 0 9px 2px currentColor; color: #e2432b; animation: festive-twinkle 2.4s ease-in-out infinite; }
 .festive-chain i:nth-child(odd) { transform: translateX(-5px) rotate(12deg); }
 .festive-chain i:nth-child(even) { transform: translateX(5px) rotate(-12deg); }
 .festive-chain i:nth-child(5n+2) { background: #3fbf4f; color: #3fbf4f; animation-delay: .4s; }

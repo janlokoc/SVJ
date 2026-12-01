@@ -15,8 +15,8 @@
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <body class="lp">
-<?php $GLOBALS['FESTIVE_PAGE'] = true;   // vánoční ozdoby na všech stránkách webu služby (1. 12.–6. 1.), návštěvník je vypne v patičce
-if (festive_on()): ?><div class="festive-chain festive-chain-left" aria-hidden="true"><?= str_repeat('<i></i>', 12) ?></div><div class="festive-chain festive-chain-right" aria-hidden="true"><?= str_repeat('<i></i>', 12) ?></div><div class="festive-snow" aria-hidden="true"></div><?php endif ?>
+<?php $GLOBALS['FESTIVE_PAGE'] = true;   // vánoční ozdoby na všech stránkách webu služby; 160 světýlek po 79 px stačí na ~12 000 px, delší stránka je dál bez nich (1. 12.–6. 1.), návštěvník je vypne v patičce
+if (festive_on()): ?><div class="festive-chain festive-chain-left" aria-hidden="true"><?= str_repeat('<i></i>', 160) ?></div><div class="festive-chain festive-chain-right" aria-hidden="true"><?= str_repeat('<i></i>', 160) ?></div><div class="festive-snow" aria-hidden="true"></div><?php endif ?>
 <?= staging_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header class="site-header">

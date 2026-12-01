@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.7', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Vánoční řetězy', 'items' => [
+        ['fix', 'Vánoční řetězy na webu služby stály při posouvání stránky na místě; teď jsou přichycené ke stránce a posouvají se s ní.'],
+    ]],
     ['version' => '2026.12.01.6', 'date' => '2026-12-01', 'title' => 'Vánoční vzhled všude', 'items' => [
         ['new', 'Vánoční ozdoby jsou na všech stránkách webu služby (ceník, funkce, návody) a na ukázkových webech domů.'],
         ['fix', 'Vánoční řetězy světýlek končily pod úvodní sekcí; teď vedou po stranách celé stránky.'],
