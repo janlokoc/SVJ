@@ -2,11 +2,14 @@
 declare(strict_types=1);
 
 /** Jednoduché jednostránkové PDF s nadpisem – ukázkové dokumenty, aby šly v ukázce opravdu otevřít. */
-function demo_pdf(string $title): string
+function demo_pdf(string $title, array $lines = []): string
 {
     $text = strtr($title, ['á' => 'a', 'č' => 'c', 'ď' => 'd', 'é' => 'e', 'ě' => 'e', 'í' => 'i', 'ň' => 'n', 'ó' => 'o', 'ř' => 'r', 'š' => 's', 'ť' => 't', 'ú' => 'u', 'ů' => 'u', 'ý' => 'y', 'ž' => 'z',
         'Á' => 'A', 'Č' => 'C', 'É' => 'E', 'Í' => 'I', 'Ř' => 'R', 'Š' => 'S', 'Ú' => 'U', 'Ž' => 'Z', '–' => '-', '(' => '', ')' => '', '\\' => '']);
     $stream = "BT /F1 20 Tf 60 760 Td ($text) Tj ET\nBT /F1 12 Tf 60 730 Td (Ukazkovy dokument - SVJ Zahradni 12) Tj ET";
+    foreach ($lines as $i => $line) {   // jen ASCII (standardní písmo bez češtiny)
+        $stream .= "\nBT /F1 10 Tf 60 " . (700 - $i * 16) . ' Td (' . str_replace(['(', ')', '\\'], '', $line) . ') Tj ET';
+    }
     $objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
         '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
         '<< /Length ' . strlen($stream) . " >>\nstream\n$stream\nendstream", '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
@@ -64,7 +67,10 @@ function seed_demo(PDO $pdo, string $uploads): void
         ['zapis', 'Zápis ze shromáždění', 'zapisy', 'residents', -200, null], ['uzav', 'Účetní závěrka za loňský rok', 'uzaverky', 'residents', -150, null], ['rozp', 'Návrh rozpočtu na příští rok', 'nabidky', 'residents', -6, null],
         ['zmena', 'Formulář – změna počtu osob v bytě', 'formulare', 'public', -300, null], ['vyuct', 'Vyúčtování služeb – jednotka 12A/2', 'oznameni', 'residents', -120, 1]] as [$key, $title, $cat, $vis, $days, $forUnit]) {
         $file = bin2hex(random_bytes(16)) . '.pdf';
-        file_put_contents($uploads . '/' . $file, demo_pdf($title));
+        // Stanovy s textem pro ukázku Rozboru stanov (app/ext/stanovy_lib.php): per rollam a e-mail ano, účast na dálku a ověření totožnosti chybí.
+        file_put_contents($uploads . '/' . $file, demo_pdf($title, $key !== 'stanovy' ? [] : ['Clanek 8 Shromazdeni. Shromazdeni svolava vybor pozvankou vyvesenou v dome nejmene 15 dnu predem.',
+            'Shromazdeni je usnasenischopne, jsou-li pritomni vlastnici s vetsinou hlasu.', 'Clanek 9 Rozhodovani. Shromazdeni muze rozhodovat i per rollam; navrh rozhodnuti zasila vybor vlastnikum.',
+            'Clanek 10 Dorucovani. Pozvanky a oznameni lze vlastnikum zasilat take na e-mailovou adresu, kterou sdelili.', 'Clanek 12 Vybor. Vybor ma tri cleny, funkcni obdobi je pet let.']));
         $doc[$key] = $ins('documents', ['title' => $title, 'category' => $cat, 'visibility' => $vis, 'filename' => $file, 'original_name' => $key . '.pdf', 'size' => filesize($uploads . '/' . $file),
             'doc_date' => $day($days), 'unit_id' => $forUnit === null ? null : $unit[$forUnit]]);
     }
@@ -147,7 +153,8 @@ function seed_demo(PDO $pdo, string $uploads): void
     foreach (['intro' => 'Ukázkový web smyšleného společenství vlastníků. Prohlédněte si veřejnou část, část pro obyvatele i administraci – změny se v ukázce neukládají.',
         'address' => 'Zahradní 12, Brno', 'ico' => '00000000', 'account' => '000000-0000000000/0000', 'webmaster_email' => '',
         'emergency_note' => "V případě havárie volejte uvedená čísla.\n\n**Výjezd havarijní služby musí odsouhlasit člen výboru** – kromě situací, kdy hrozí škoda na zdraví nebo majetku.",
-        'forum_note' => 'Diskuze není oficiální komunikační kanál s výborem. Vulgární a urážlivé příspěvky správce maže.'] as $k => $v) {
+        'forum_note' => 'Diskuze není oficiální komunikační kanál s výborem. Vulgární a urážlivé příspěvky správce maže.',
+        'core_doc_stanovy' => (string) $doc['stanovy']] as $k => $v) {
         $ins('settings', ['key' => $k, 'value' => $v]);
     }
 }

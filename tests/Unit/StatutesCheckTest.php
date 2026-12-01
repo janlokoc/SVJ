@@ -55,4 +55,16 @@ final class StatutesCheckTest extends TestCase
         $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_stanovy.php');
         $this->assertSame(2, substr_count($routes, 'require_admin();'));
     }
+
+    public function testDemoStatutesPdfIsReadable(): void
+    {
+        require_once dirname(__DIR__, 2) . '/app/seed_demo.php';
+        $f = tempnam(sys_get_temp_dir(), 'st') . '.pdf';
+        file_put_contents($f, demo_pdf('Stanovy', ['Clanek 9 Rozhodovani. Shromazdeni muze rozhodovat i per rollam.', 'Pozvanky lze zasilat take na e-mailovou adresu.']));
+        $r = statutes_keyword_check(doc_text_extract($f, 'pdf'));
+        unlink($f);
+        $this->assertSame('ano', $r['perrollam']['status']);
+        $this->assertSame('ano', $r['edoruceni']['status']);
+        $this->assertSame('ne', $r['online']['status']);
+    }
 }
