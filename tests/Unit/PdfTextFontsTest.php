@@ -57,6 +57,6 @@ final class PdfTextFontsTest extends TestCase
         $ok = 'Oznámení se doručuje na e-mailovou adresu člena společenství.';
         $this->assertSame($ok, pdf_text_sane($garbage . "\n" . $ok));
         $this->assertSame('Čl. 5 a 6', pdf_text_sane('Čl. 5 a 6'), 'krátké řádky zůstávají');
-        $this->assertSame('3', PDF_TEXT_VERSION, 'PDF se po opravě přečtou znovu');
+        $this->assertSame('4', PDF_TEXT_VERSION, 'PDF se po opravě přečtou znovu');
     }
 }

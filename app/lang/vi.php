@@ -776,6 +776,7 @@ return [
     'Termín už proběhl. Plnou moc předejte výboru.' => 'Sự kiện đã diễn ra. Hãy nộp giấy ủy quyền cho ban quản trị.',
     'Nahraná plná moc byla odstraněna.' => 'Đã xóa giấy ủy quyền đã tải lên.',
     'Děkujeme, podepsaná plná moc je nahraná. Výbor ji uvidí u prezence; originál ať má zmocněnec s sebou, pokud ho stanovy vyžadují.' => 'Cảm ơn, giấy ủy quyền đã ký đã được tải lên. Ban quản trị sẽ thấy khi điểm danh; người được ủy quyền nên mang theo bản gốc nếu điều lệ yêu cầu.',
+    'Stáhnout soubor' => 'Tải tệp xuống',
     'Stáhnout' => 'Tải xuống',
     'Tento dokument je uložený mimo web společenství ({}). Otevře se v samostatném okně, které zavřete tlačítkem Hotovo.' => 'Tài liệu này được lưu bên ngoài trang web của hội ({}). Tài liệu sẽ mở trong cửa sổ riêng, bạn đóng bằng nút Xong.',
     'Otevřít dokument' => 'Mở tài liệu',

@@ -776,6 +776,7 @@ return [
     'Termín už proběhl. Plnou moc předejte výboru.' => 'Termín už prebehol. Plnú moc odovzdajte výboru.',
     'Nahraná plná moc byla odstraněna.' => 'Nahratá plná moc bola odstránená.',
     'Děkujeme, podepsaná plná moc je nahraná. Výbor ji uvidí u prezence; originál ať má zmocněnec s sebou, pokud ho stanovy vyžadují.' => 'Ďakujeme, podpísaná plná moc je nahratá. Výbor ju uvidí pri prezencii; originál nech má splnomocnenec so sebou, ak ho stanovy vyžadujú.',
+    'Stáhnout soubor' => 'Stiahnuť súbor',
     'Stáhnout' => 'Stiahnuť',
     'Tento dokument je uložený mimo web společenství ({}). Otevře se v samostatném okně, které zavřete tlačítkem Hotovo.' => 'Tento dokument je uložený mimo web spoločenstva ({}). Otvorí sa v samostatnom okne, ktoré zatvoríte tlačidlom Hotovo.',
     'Otevřít dokument' => 'Otvoriť dokument',

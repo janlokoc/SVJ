@@ -2201,6 +2201,9 @@ tr.is-neg td { color: var(--accent); }
 .done-form { display: inline-flex; gap: .4rem; align-items: center; }
 .done-form input[type=date] { padding: .2rem .4rem; min-height: 0; font-size: .9rem; width: auto; }
 .doc-list li { position: relative; }
+.doc-list .doc { padding-right: 2.6rem; }
+.doc-dl { position: absolute; right: .55rem; top: .55rem; padding: .3rem; border-radius: 6px; color: var(--primary); line-height: 0; opacity: .7; }   /* šipka = stáhnout; dlaždice = otevřít */
+.doc-dl:hover { opacity: 1; background: var(--soft); }
 .doc-edit { position: absolute; right: .55rem; bottom: .45rem; padding: .2rem; border-radius: 6px; color: var(--muted); line-height: 0; }
 .doc-edit:hover { color: var(--primary); background: var(--soft); }
 .flash-here { margin: .5rem 0 1rem; }

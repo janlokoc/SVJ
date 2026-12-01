@@ -776,6 +776,7 @@ return [
     'Termín už proběhl. Plnou moc předejte výboru.' => 'The event has already taken place. Hand the power of attorney to the committee.',
     'Nahraná plná moc byla odstraněna.' => 'The uploaded power of attorney has been removed.',
     'Děkujeme, podepsaná plná moc je nahraná. Výbor ji uvidí u prezence; originál ať má zmocněnec s sebou, pokud ho stanovy vyžadují.' => 'Thank you, the signed power of attorney has been uploaded. The committee will see it at the attendance desk; the proxy should bring the original if the bylaws require it.',
+    'Stáhnout soubor' => 'Download file',
     'Stáhnout' => 'Download',
     'Tento dokument je uložený mimo web společenství ({}). Otevře se v samostatném okně, které zavřete tlačítkem Hotovo.' => 'This document is stored outside the association’s website ({}). It opens in a separate window, which you close with the Done button.',
     'Otevřít dokument' => 'Open the document',

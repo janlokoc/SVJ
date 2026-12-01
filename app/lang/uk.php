@@ -776,6 +776,7 @@ return [
     'Termín už proběhl. Plnou moc předejte výboru.' => 'Подія вже відбулася. Передайте довіреність комітету.',
     'Nahraná plná moc byla odstraněna.' => 'Завантажену довіреність видалено.',
     'Děkujeme, podepsaná plná moc je nahraná. Výbor ji uvidí u prezence; originál ať má zmocněnec s sebou, pokud ho stanovy vyžadují.' => 'Дякуємо, підписану довіреність завантажено. Комітет побачить її під час реєстрації присутніх; оригінал довірена особа повинна мати з собою, якщо цього вимагає статут.',
+    'Stáhnout soubor' => 'Завантажити файл',
     'Stáhnout' => 'Завантажити',
     'Tento dokument je uložený mimo web společenství ({}). Otevře se v samostatném okně, které zavřete tlačítkem Hotovo.' => 'Цей документ зберігається поза сайтом об’єднання ({}). Він відкриється в окремому вікні, яке можна закрити кнопкою «Готово».',
     'Otevřít dokument' => 'Відкрити документ',

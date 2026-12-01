@@ -169,6 +169,19 @@ function pdf_text_builtin(string $pdf): string
             }
             if (preg_match_all('/beginbfrange(.*?)endbfrange/s', $data, $br)) {
                 foreach ($br[1] as $block) {
+                    // Rozsah se seznamem cílů: <019A> <019B> [<0074> <0165>] – Word (Calibri) tak zapisuje třeba „t“ a „ť“
+                    // (12/2026: ze stanov zmizela všechna „t“ a některá velká písmena).
+                    preg_match_all('/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*\[((?:\s*<[0-9A-Fa-f]*>)*)\s*\]/', $block, $arr, PREG_SET_ORDER);
+                    foreach ($arr as $r) {
+                        preg_match_all('/<([0-9A-Fa-f]*)>/', $r[3], $dsts);
+                        $lo = hexdec($r[1]);
+                        foreach ($dsts[1] as $i => $dst) {
+                            if ($i > hexdec($r[2]) - $lo || $dst === '') {
+                                break;
+                            }
+                            $map[str_pad(dechex($lo + $i), strlen($r[1]), '0', STR_PAD_LEFT)] = mb_convert_encoding((string) hex2bin(strlen($dst) % 2 ? '0' . $dst : $dst), 'UTF-8', 'UTF-16BE');
+                        }
+                    }
                     preg_match_all('/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/', $block, $ranges, PREG_SET_ORDER);
                     foreach ($ranges as $r) {
                         $lo = hexdec($r[1]);
@@ -233,13 +246,60 @@ function pdf_text_builtin(string $pdf): string
     }
     $decodeLiteral = fn(string $s) => preg_replace_callback('/\\\\([nrtbf()\\\\]|[0-7]{1,3})/', fn($x) => match ($x[1]) {
         'n' => "\n", 'r' => "\r", 't' => "\t", 'b' => "\x08", 'f' => "\f", '(' => '(', ')' => ')', '\\' => '\\', default => chr(octdec($x[1])) }, $s);
-    $out = '';
-    foreach ($objects as $obj) {
-        if (str_contains($obj, '/ToUnicode') || preg_match('/\/(Subtype\s*\/(Image|XML)|Type\s*\/(XRef|ObjStm|Metadata))/', $obj)) {
+    // Obsah stránky bývá rozdělený do více proudů (/Contents [965 0 R 966 0 R …] – Word): čte se jako jeden celek,
+    // jinak se na hranici ztratí nastavené písmo i rozdělené řádky (12/2026: ze stanov zmizely celé věty).
+    // Pořadí stránek podle stromu /Pages /Kids (u PDF pro web je první stránka uložená až na konci souboru).
+    $order = [];
+    $walk = function (int $n, int $depth) use (&$walk, &$order, $objects): void {
+        $o = $objects[$n] ?? '';
+        if ($depth > 30 || isset($order[$n])) {
+            return;
+        }
+        if (preg_match('/\/Kids\s*\[([^\]]*)\]/', $o, $km)) {
+            preg_match_all('/(\d+)\s+0\s+R/', $km[1], $kids);
+            foreach ($kids[1] as $k) {
+                $walk((int) $k, $depth + 1);
+            }
+        } elseif (preg_match('/\/Type\s*\/Page\b/', $o)) {
+            $order[$n] = count($order);
+        }
+    };
+    foreach ($objects as $num => $obj) {
+        if (preg_match('/\/Type\s*\/Catalog\b/', $obj) && preg_match('/\/Pages\s+(\d+)\s+0\s+R/', $obj, $pr)) {
+            $walk((int) $pr[1], 0);
+            break;
+        }
+    }
+    $chunks = [];
+    $used = [];
+    foreach ($objects as $pnum => $obj) {
+        if (!preg_match('/\/Type\s*\/Page\b/', $obj) || !preg_match('/\/Contents\s*(\[[^\]]*\]|\d+\s+0\s+R)/', $obj, $cm)) {
             continue;
         }
-        $data = $stream($obj);
-        if ($data === null || !str_contains($data, 'BT')) {
+        preg_match_all('/(\d+)\s+0\s+R/', $cm[1], $refs);
+        $page = [];
+        foreach ($refs[1] as $r) {
+            if (isset($objects[(int) $r]) && ($d = $stream($objects[(int) $r])) !== null) {
+                $page[] = $d;
+                $used[(int) $r] = true;
+            }
+        }
+        if ($page) {
+            $chunks[isset($order[$pnum]) ? $order[$pnum] : 100000 + (int) $refs[1][0]] = implode("\n", $page);
+        }
+    }
+    ksort($chunks);
+    foreach ($objects as $num => $obj) {   // proudy mimo stránky (formuláře, starší PDF bez /Contents u stránky)
+        if (isset($used[$num]) || str_contains($obj, '/ToUnicode') || preg_match('/\/(Subtype\s*\/(Image|XML)|Type\s*\/(XRef|ObjStm|Metadata))/', $obj)) {
+            continue;
+        }
+        if (($d = $stream($obj)) !== null && str_contains($d, 'BT')) {
+            $chunks['o' . $num] = $d;
+        }
+    }
+    $out = '';
+    foreach ($chunks as $data) {
+        if (!str_contains($data, 'BT')) {
             continue;
         }
         $font = null;
@@ -343,7 +403,9 @@ function pdf_text_sane(string $text): string
     foreach (preg_split('/\R/u', $text) as $line) {
         $tokens = preg_split('/\s+/u', trim($line), -1, PREG_SPLIT_NO_EMPTY);
         if (count($tokens) >= 5) {
-            $single = count(array_filter($tokens, fn($t) => mb_strlen($t) === 1));
+            // Jednopísmenná česká slova (v, s, k, z, o, u, a, i), čísla a § nejsou známka rozsypaného textu (12/2026: ze stanov
+            // zmizel řádek „o v souladu s § 9 odst. 4 zákona…“).
+            $single = count(array_filter($tokens, fn($t) => mb_strlen($t) === 1 && !preg_match('/^[vskzouaiVSKZOUAI§\d]$/u', $t)));
             $chars = preg_replace('/\s+/u', '', $line);
             $odd = preg_match_all('/[^\p{L}\p{N}.,;:!?()\[\]\-–—„“”"\'\/%§&@+=*°€$#…]/u', $chars);
             if ($single / count($tokens) > 0.45 || $odd / max(1, mb_strlen($chars)) > 0.2) {
@@ -378,7 +440,7 @@ function pdf_glyph_char(string $name): ?string
     return null;
 }
 /** Doplní text u dokumentů, které ho ještě nemají (postupně, aby se stránka nezdržela). */
-const PDF_TEXT_VERSION = '3';   // 2 = /Differences; 3 = písma odkazem, objektové proudy, ASCII85, bez nesmyslných řádků; při zvýšení se PDF přečtou znovu
+const PDF_TEXT_VERSION = '4';   // 2 = /Differences; 3 = písma odkazem, objektové proudy, ASCII85, bez nesmyslných řádků; 4 = bfrange se seznamem, obsah stránky z více proudů, pořadí stránek, česká jednopísmenná slova; při zvýšení se PDF přečtou znovu
 function search_index_pending(int $limit = 15, float $seconds = 4.0): int
 {
     if (setting('pdf_text_v') !== PDF_TEXT_VERSION) {
