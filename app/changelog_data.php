@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
+        ['new', 'Prezence a hlasování na shromáždění i při výpadku internetu: zápisy se uloží v zařízení a samy se odešlou, jakmile se spojení obnoví.'],
         ['new', 'Přihlášení otiskem prstu nebo obličejem (passkeys): v Můj účet si přidáte passkey a pak se přihlásíte bez hesla. Je bezpečnější než heslo – nejde uhodnout ani vylákat na podvodném webu.'],
         ['new', 'Zápis v rejstříku: web jednou týdně porovná zapsaný výbor a kontrolní komisi s otevřenými daty justice.cz, upozorní na rozdíl proti webu a při změně zápisu pošle výboru e-mail. Sbírku listin otevřená data neobsahují – web na ni jen odkáže.'],
         ['new', 'Doporučení dodavatelů mezi domy: výbor ohodnotí své dodavatele a může hodnocení sdílet; při hledání firmy pak vidí, jak ji hodnotí jiné domy (bez údaje, který dům hodnotil).'],

@@ -5,6 +5,7 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
   <header class="page-head"><h1>Prezence na místě</h1>
     <p class="lead"><?= e($ev['title']) ?> · <?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?>. U každé jednotky klikněte, zda je vlastník přítomen osobně, nebo ho zastupuje zmocněnec – podíly se sčítají hned. <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p></header>
   <?php foreach ($errors as $err): ?><div class="flash flash-error"><?= e($err) ?></div><?php endforeach ?>
+  <div class="flash flash-info" data-offline-banner role="status" hidden><span data-offline-text></span></div>
   <?php if (!$p['units'] || !empty($sharesBlock)): ?>
     <?php require __DIR__ . '/_shares_needed.php'; ?>
   <?php else: ?>
@@ -130,5 +131,6 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
   </p>
   <form method="post" action="<?= url($base) ?>" class="inline-form" data-confirm="Opravdu vynulovat celou prezenci? Nahrané plné moci zůstanou."><?= csrf_field() ?><button class="btn btn-small btn-ghost" name="do" value="reset" type="submit">Vynulovat prezenci</button></form>
   <p class="hint">Zápis ze shromáždění počítá usnášeníschopnost z této prezence, jakmile je v ní zapsaná alespoň jedna jednotka. Zmocněnec přinese podepsanou plnou moc vytištěnou – zaškrtněte „plná moc předložena“. Plné moci, které vlastníci nahráli předem k pozvánce, jsou u jednotky vidět. Zastoupení bez plné moci se do součtu počítá, web na něj jen upozorní.</p>
+  <p class="hint">Když v sále vypadne internet, zapisujte dál: prezence a hlasy se uloží v tomto zařízení a odešlou se samy, jakmile se spojení obnoví (stránku mezitím nezavírejte ani neobnovujte). Pro jistotu si předem vytiskněte prezenční listinu.</p>
   <?php endif ?>
 </div>

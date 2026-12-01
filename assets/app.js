@@ -490,6 +490,47 @@ document.querySelectorAll('input[type=file][data-shrink-photos]').forEach((input
 });
 
 
+// Prezence a hlasování bez internetu: co se nepodaří odeslat, počká v tomto zařízení (localStorage) a odešle se samo po
+// obnovení spojení. Server zápis prezence i hlasu jen přepíše, takže opakované odeslání nevadí. Platný token formuláře
+// se při odeslání bere z aktuální stránky (po novém přihlášení starý neplatí).
+const offlineQ = (() => {
+  const key = 'svj-offline:' + location.pathname;
+  const banner = document.querySelector('[data-offline-banner]');
+  const read = () => { try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch (e) { return []; } };
+  const show = (msg) => {
+    if (!banner) return;
+    const n = read().length;
+    banner.hidden = !n && !msg;
+    banner.querySelector('[data-offline-text]').textContent = msg || ('Bez připojení k internetu. V tomto zařízení čeká změn: ' + n + ' – odešlou se samy, jakmile se spojení obnoví. Stránku nezavírejte.');
+  };
+  const write = (q) => { try { if (q.length) localStorage.setItem(key, JSON.stringify(q)); else localStorage.removeItem(key); } catch (e) { /* úložiště nedostupné */ } show(); };
+  let busy = false;
+  const flush = async () => {
+    const q = read();
+    if (busy || !q.length || navigator.onLine === false) return;
+    busy = true;
+    const token = (document.querySelector('input[name=_csrf]') || {}).value || '';
+    let sent = 0;
+    while (q.length) {
+      const f = new FormData(); Object.entries(q[0].fields).forEach(([k, v]) => f.append(k, v)); f.set('_csrf', token);
+      let r;
+      try { r = await fetch(q[0].url, { method: 'POST', body: f, credentials: 'same-origin' }); } catch (e) { break; }
+      if (r.redirected && /\/prihlaseni/.test(r.url)) { busy = false; show('Změny čekají v tomto zařízení, ale přihlášení vypršelo. Přihlaste se znovu v jiném okně a pak tuto stránku obnovte – změny se odešlou.'); return; }
+      q.shift(); write(q); sent++;
+    }
+    busy = false;
+    if (sent && !q.length) location.reload();   // souhrn a výsledky hlasování podle serveru
+  };
+  const add = (url, data) => {
+    const fields = {}; data.forEach((v, k) => { if (typeof v === 'string') fields[k] = v; });
+    const q = read(); q.push({ url, fields, at: Date.now() }); write(q);
+  };
+  window.addEventListener('online', flush);
+  window.addEventListener('offline', () => show());
+  if (banner) { setInterval(flush, 20000); show(); flush(); }
+  return { add };
+})();
+
 // Prezence na shromáždění: přepnutí přítomnosti se hned uloží a přepočítá podíly
 document.querySelectorAll('.presence-form').forEach((form) => {
   const row = form.closest('tr');
@@ -515,7 +556,8 @@ document.querySelectorAll('.presence-form').forEach((form) => {
       Object.entries(s.motions || {}).forEach(([id, m]) => updateMotion(id, m));
       state.textContent = 'uloženo';
     } catch (e) {
-      state.textContent = 'nepodařilo se uložit – zkuste to znovu';
+      if (e instanceof TypeError) { offlineQ.add(form.action, data); state.textContent = 'uloženo v zařízení – odešle se po připojení'; }
+      else state.textContent = 'nepodařilo se uložit – zkuste to znovu';
     }
   };
   form.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', save));
@@ -536,7 +578,9 @@ document.querySelectorAll('form.vote-form').forEach((form) => {
     try {
       const res = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' });
       updateMotion(form.querySelector('[name=motion_id]').value, await res.json());
-    } catch (e) { form.classList.add('is-error'); }
+    } catch (e) {
+      if (e instanceof TypeError) { offlineQ.add(form.action, data); form.classList.add('is-queued'); } else form.classList.add('is-error');
+    }
   };
   form.querySelectorAll('input[name=choice]').forEach((r) => r.addEventListener('change', send));
   form.addEventListener('submit', (e) => { e.preventDefault(); send(); });
