@@ -1392,4 +1392,7 @@ return [
     'Přihláška na brigádu zrušena.' => 'Your sign-up for the work day was cancelled.',
     'Děkujeme, jste přihlášen(a) na brigádu.' => 'Thank you, you are signed up for the work day.',
     'Potvrďte, že jste si přečetl(a) poučení o bezpečnosti.' => 'Please confirm that you have read the safety instructions.',
+    'Fotogalerie' => 'Photo gallery',
+    'Žádné album zatím není.' => 'There are no albums yet.',
+    '← Fotogalerie' => '← Photo gallery',
 ];

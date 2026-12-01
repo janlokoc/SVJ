@@ -1392,4 +1392,7 @@ return [
     'Přihláška na brigádu zrušena.' => 'Реєстрацію на толоку скасовано.',
     'Děkujeme, jste přihlášen(a) na brigádu.' => 'Дякуємо, ви записані на толоку.',
     'Potvrďte, že jste si přečetl(a) poučení o bezpečnosti.' => 'Підтвердіть, що ви прочитали інструктаж з безпеки.',
+    'Fotogalerie' => 'Фотогалерея',
+    'Žádné album zatím není.' => 'Альбомів поки немає.',
+    '← Fotogalerie' => '← Фотогалерея',
 ];

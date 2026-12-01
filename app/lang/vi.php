@@ -1392,4 +1392,7 @@ return [
     'Přihláška na brigádu zrušena.' => 'Đã hủy đăng ký tham gia.',
     'Děkujeme, jste přihlášen(a) na brigádu.' => 'Cảm ơn, bạn đã đăng ký tham gia.',
     'Potvrďte, že jste si přečetl(a) poučení o bezpečnosti.' => 'Vui lòng xác nhận bạn đã đọc hướng dẫn an toàn.',
+    'Fotogalerie' => 'Thư viện ảnh',
+    'Žádné album zatím není.' => 'Chưa có album nào.',
+    '← Fotogalerie' => '← Thư viện ảnh',
 ];

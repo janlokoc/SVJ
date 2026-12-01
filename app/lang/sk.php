@@ -1392,4 +1392,7 @@ return [
     'Přihláška na brigádu zrušena.' => 'Prihláška na brigádu zrušená.',
     'Děkujeme, jste přihlášen(a) na brigádu.' => 'Ďakujeme, ste prihlásený(á) na brigádu.',
     'Potvrďte, že jste si přečetl(a) poučení o bezpečnosti.' => 'Potvrďte, že ste si prečítal(a) poučenie o bezpečnosti.',
+    'Fotogalerie' => 'Fotogaléria',
+    'Žádné album zatím není.' => 'Zatiaľ tu nie je žiadny album.',
+    '← Fotogalerie' => '← Fotogaléria',
 ];
