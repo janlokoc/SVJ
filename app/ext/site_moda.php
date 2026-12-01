@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 // Modul A: veřejná stránka hlavního webu služby „Bezpečnost a ochrana dat“.
 
+if ($METHOD === 'GET' && $PATH === '/pristupnost') {
+    render('ext/pristupnost/page', ['title' => 'Přístupnost']);
+    exit;
+}
 if ($METHOD === 'GET' && $PATH === '/stav') {
     render('ext/stav/page', ['title' => 'Stav služby']);
     exit;

@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/novinky'] = ['Co je nového', 'Správa webu'];
 
+/** Poslední automatický test přístupnosti (axe-core, WCAG 2.1 AA) – stránka /pristupnost. Při novém testu aktualizovat. */
+const ACCESSIBILITY_TESTED = '2026-12-02';
+
 /** Do Novinek patří jen nové funkce a opravy chyb (ne ceny, edice a způsob provozu). */
 const CHANGELOG_KINDS = ['new' => 'Novinka', 'fix' => 'Oprava'];
 
