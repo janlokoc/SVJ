@@ -9,6 +9,7 @@ declare(strict_types=1);
 $GLOBALS['EXT_ADMIN_NAV']['/admin/brigady'] = ['Brigády', 'Dům a lidé'];
 const BRIGADE_SAFETY_DEFAULT = "Práce děláte dobrovolně a na vlastní odpovědnost; dělejte jen to, na co si troufáte.\nPoužívejte rukavice a vhodnou obuv, u práce s nářadím ochranné brýle.\nNelezte na žebřík ani do výšky bez druhé osoby, nepracujte na elektrických rozvodech.\nDěti mohou pomáhat jen pod dohledem dospělého.\nÚraz nebo škodu hned nahlaste organizátorovi brigády.";
 
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'brigade_ready', 'tables' => ['brigades', 'brigade_signups']];
 function brigade_ready(?PDO $pdo = null): void
 {
     static $done = [];

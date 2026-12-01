@@ -11,6 +11,18 @@ declare(strict_types=1);
 const MODF_REPAIR_STATUS = ['planned' => 'Plánováno', 'approved' => 'Schváleno', 'in_progress' => 'Probíhá', 'postponed' => 'Odloženo', 'done' => 'Hotovo'];
 const MODF_PRIORITY = [1 => 'Vysoká', 2 => 'Střední', 3 => 'Nízká'];
 const MODF_FUND_MODES = ['shares' => 'Celková částka za dům, rozpočítaná podle podílů', 'flat' => 'Stejná částka za každou jednotku'];
+/** Financování opravy (návrh #14): fond, bankovní úvěr, bezúročný úvěr z Nové zelené úsporám. */
+const MODF_FUNDING = ['fund' => 'Z fondu oprav', 'loan' => 'Úvěr', 'nzu' => 'Bezúročný úvěr NZÚ'];
+/** Podmínky NZÚ pro bytové domy podle podkladů SFŽP (stav k datu níže; podmínky se mění – vždy ověřit na webu programu). */
+const MODF_NZU_CHECKED = '2026-05-28';
+const MODF_NZU_URL = 'https://novazelenausporam.cz/';
+const MODF_NZU_CHECKLIST = [
+    'Žádá společenství vlastníků (nebo bytové družstvo) jako vlastník domu.',
+    'Bezúročný úvěr jde jen na opatření se zateplením nebo s obnovitelným zdrojem (např. fotovoltaika, tepelné čerpadlo).',
+    'Výše úvěru je omezená částkou na bytovou jednotku – aktuální limit ověřte v podmínkách programu.',
+    'O přijetí úvěru a jeho zajištění rozhoduje shromáždění; potřebnou většinu určují stanovy.',
+    'Projekt a odborné podklady k žádosti připraví projektant nebo energetický specialista.',
+];
 const MODF_FUND_KEYS = ['balance', 'balance_date', 'mode', 'monthly', 'years', 'inflation', 'published'];
 
 function modf_fund_settings(): array
@@ -88,6 +100,26 @@ function modf_unit_contributions(array $s, array $units, ?float $total = null): 
     return $out;
 }
 
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'modf_funding_ready', 'tables' => ['modf_repair_funding']];
+function modf_funding_ready(?PDO $pdo = null): void
+{
+    static $done = [];
+    $pdo ??= db();
+    if (isset($done[spl_object_id($pdo)])) {
+        return;
+    }
+    $done[spl_object_id($pdo)] = true;
+    aif_create($pdo, 'modf_repair_funding', ['repair_id' => 'i', 'kind' => 's', 'amount' => 'i', 'years' => 'i', 'rate' => 's'], 'repair_id');
+}
+/** Roční splátka úvěru (anuita); bezúročný úvěr = rovnoměrně. */
+function modf_loan_payment(float $amount, int $years, float $rate): float
+{
+    if ($amount <= 0 || $years <= 0) {
+        return 0.0;
+    }
+    $r = $rate / 100;
+    return $r <= 0 ? $amount / $years : $amount * $r / (1 - (1 + $r) ** -$years);
+}
 function modf_repair_validate(array $in, ?int $thisYear = null): array
 {
     $thisYear ??= (int) date('Y');
@@ -110,6 +142,23 @@ function modf_repair_validate(array $in, ?int $thisYear = null): array
     if (!isset(MODF_REPAIR_STATUS[$d['status']])) {
         $err[] = 'Vyberte stav.';
     }
+    $d['funding'] = isset(MODF_FUNDING[$in['funding'] ?? '']) ? (string) $in['funding'] : 'fund';
+    $amount = modf_number((string) ($in['loan_amount'] ?? ''));
+    $rate = modf_number((string) ($in['loan_rate'] ?? ''));
+    $d['loan_amount'] = $d['funding'] === 'fund' || $amount === null ? 0 : (int) round($amount);
+    $d['loan_years'] = $d['funding'] === 'fund' ? 0 : (int) ($in['loan_years'] ?? 0);
+    $d['loan_rate'] = $d['funding'] === 'loan' && $rate !== null ? round($rate, 2) : 0.0;
+    if ($d['funding'] !== 'fund') {
+        if ($d['loan_amount'] <= 0 || $d['loan_amount'] > $d['cost']) {
+            $err[] = 'Zadejte výši úvěru (nejvýš odhad nákladů opravy).';
+        }
+        if ($d['loan_years'] < 1 || $d['loan_years'] > 40) {
+            $err[] = 'Zadejte dobu splácení úvěru v letech (1–40).';
+        }
+        if ($d['funding'] === 'loan' && ($d['loan_rate'] < 0 || $d['loan_rate'] > 30)) {
+            $err[] = 'Zadejte úrokovou sazbu v procentech ročně.';
+        }
+    }
     return [$d, $err];
 }
 function modf_repair_save(array $d, int $id = 0): int
@@ -117,15 +166,39 @@ function modf_repair_save(array $d, int $id = 0): int
     modf_ready();
     if ($id) {
         q('UPDATE modf_repairs SET title = ?, year = ?, cost = ?, priority = ?, status = ?, note = ? WHERE id = ?', [$d['title'], $d['year'], $d['cost'], $d['priority'], $d['status'], $d['note'], $id]);
+        if (array_key_exists('funding', $d)) {
+            modf_funding_save($id, $d);
+        }
         return $id;
     }
     q('INSERT INTO modf_repairs (title, year, cost, priority, status, note, created_at) VALUES (?,?,?,?,?,?,?)', [$d['title'], $d['year'], $d['cost'], $d['priority'], $d['status'], $d['note'], date('Y-m-d H:i:s')]);
-    return (int) db()->lastInsertId();
+    $id = (int) db()->lastInsertId();
+    modf_funding_save($id, $d);
+    return $id;
+}
+function modf_funding_save(int $id, array $d): void
+{
+    modf_funding_ready();
+    q('DELETE FROM modf_repair_funding WHERE repair_id = ?', [$id]);
+    if (($d['funding'] ?? 'fund') !== 'fund') {
+        q('INSERT INTO modf_repair_funding (repair_id, kind, amount, years, rate) VALUES (?,?,?,?,?)', [$id, $d['funding'], (int) $d['loan_amount'], (int) $d['loan_years'], (string) $d['loan_rate']]);
+    }
 }
 function modf_repairs(): array
 {
     modf_ready();
-    return all("SELECT * FROM modf_repairs ORDER BY status = 'done', year, priority, id");
+    modf_funding_ready();
+    $rows = all("SELECT * FROM modf_repairs ORDER BY status = 'done', year, priority, id");
+    $fund = [];
+    foreach (all('SELECT * FROM modf_repair_funding') as $f) {
+        $fund[(int) $f['repair_id']] = $f;
+    }
+    foreach ($rows as &$r) {
+        $f = $fund[(int) $r['id']] ?? null;
+        $r += ['funding' => $f['kind'] ?? 'fund', 'loan_amount' => (int) ($f['amount'] ?? 0), 'loan_years' => (int) ($f['years'] ?? 0), 'loan_rate' => (float) ($f['rate'] ?? 0)];
+    }
+    unset($r);
+    return $rows;
 }
 
 /**
@@ -143,6 +216,7 @@ function modf_fund_projection(array $s, array $repairs, int $unitCount, ?string 
     $monthly = modf_fund_monthly_total($s, $unitCount);
     $last = $start + $s['years'] - 1;
     $costs = array_fill($start, $s['years'], 0.0);
+    $repay = [];
     $beyond = [];
     foreach ($repairs as $r) {
         if ($r['status'] === 'done') {
@@ -153,7 +227,16 @@ function modf_fund_projection(array $s, array $repairs, int $unitCount, ?string 
             $beyond[] = $r;
             continue;
         }
-        $costs[$y] += (float) $r['cost'] * (1 + $s['inflation'] / 100) ** ($y - $start);
+        // Úvěr (i bezúročný NZÚ): z fondu se v roce opravy platí jen část bez úvěru, splátky pak ročně od dalšího roku.
+        $loan = ($r['funding'] ?? 'fund') !== 'fund' ? min((float) ($r['loan_amount'] ?? 0), (float) $r['cost']) : 0.0;
+        $costs[$y] += max(0.0, (float) $r['cost'] * (1 + $s['inflation'] / 100) ** ($y - $start) - $loan);
+        if ($loan > 0) {
+            $pay = modf_loan_payment($loan, (int) $r['loan_years'], (float) ($r['loan_rate'] ?? 0));
+            for ($i = 1; $i <= (int) $r['loan_years'] && $y + $i <= $last; $i++) {
+                $costs[$y + $i] += $pay;
+                $repay[$y + $i] = ($repay[$y + $i] ?? 0) + $pay;
+            }
+        }
     }
     $years = [];
     $bal = (float) $s['balance'];
@@ -166,7 +249,7 @@ function modf_fund_projection(array $s, array $repairs, int $unitCount, ?string 
         $months = $y === $start ? $firstMonths : 12;
         $income = $monthly * $months;
         $end = $bal + $income - $cost;
-        $years[] = ['year' => $y, 'start' => round($bal, 2), 'income' => round($income, 2), 'cost' => round($cost, 2), 'end' => round($end, 2), 'negative' => $end < -0.005];
+        $years[] = ['year' => $y, 'start' => round($bal, 2), 'income' => round($income, 2), 'cost' => round($cost, 2), 'end' => round($end, 2), 'negative' => $end < -0.005, 'repay' => round($repay[$y] ?? 0, 2)];
         if ($end < -0.005 && $firstNeg === null) {
             $firstNeg = $y;
         }

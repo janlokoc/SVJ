@@ -38,13 +38,18 @@ $thisYear = (int) date('Y'); ?>
       <?php foreach ($repairs as $r): ?><tr<?= $r['status'] === 'done' ? ' class="muted"' : '' ?>>
         <td data-label="Oprava"><a href="<?= url('/admin/plan-oprav/' . $r['id']) ?>"><strong><?= e($r['title']) ?></strong></a><?= $r['note'] !== '' ? '<br><small class="muted">' . e(mb_strimwidth($r['note'], 0, 120, '…')) . '</small>' : '' ?></td>
         <td data-label="Rok"><?= (int) $r['year'] ?><?= $r['status'] !== 'done' && (int) $r['year'] < $thisYear ? ' <span class="tag tag-late">po plánu</span>' : '' ?></td>
-        <td data-label="Odhad nákladů"><?= modf_money((int) $r['cost']) ?></td>
+        <td data-label="Odhad nákladů"><?= modf_money((int) $r['cost']) ?><?php if (($r['funding'] ?? 'fund') !== 'fund'): ?><br><small class="muted"><?= e(MODF_FUNDING[$r['funding']]) ?> <?= modf_money((int) $r['loan_amount']) ?> na <?= (int) $r['loan_years'] ?> let</small><?php endif ?></td>
         <td data-label="Priorita"><?= e(MODF_PRIORITY[(int) $r['priority']] ?? '') ?></td>
         <td data-label="Stav"><?= e(MODF_REPAIR_STATUS[$r['status']] ?? $r['status']) ?></td>
         <td class="t-actions"><form method="post" action="<?= url('/admin/plan-oprav/' . $r['id'] . '/smazat') ?>" data-confirm="Odebrat „<?= e($r['title']) ?>“ z plánu?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
       </tr><?php endforeach ?>
     </tbody></table>
     <?php endif ?>
+    <details class="modf-nzu"><summary>Bezúročný úvěr z Nové zelené úsporám – kontrolní seznam</summary>
+      <p>Zateplení nebo fotovoltaiku může dům financovat bezúročným úvěrem z programu Nová zelená úsporám a nemusí kvůli tomu hned zvyšovat příspěvky do fondu. U opravy zvolte Financování → Bezúročný úvěr NZÚ a výhled ukáže dopad splátek.</p>
+      <ul><?php foreach (MODF_NZU_CHECKLIST as $c): ?><li><?= e($c) ?></li><?php endforeach ?></ul>
+      <p class="hint">Podle podkladů Státního fondu životního prostředí ke dni <?= e(cz_date(MODF_NZU_CHECKED)) ?>. Podmínky programu se mění – aktuální znění vždy ověřte na <a href="<?= e(MODF_NZU_URL) ?>" rel="noopener" target="_blank">novazelenausporam.cz</a>.</p>
+    </details>
     <details class="modf-add"<?= $repairForm['title'] !== '' ? ' open' : '' ?>><summary>+ Přidat opravu</summary>
       <form method="post" action="<?= url('/admin/plan-oprav') ?>" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="repair">
         <?php $r = $repairForm; require __DIR__ . '/_repair_fields.php'; ?>

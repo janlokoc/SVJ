@@ -9,6 +9,7 @@ declare(strict_types=1);
  */
 const METER_REMOTE_DEADLINE = '2027-01-01';
 
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'meter_info_ready', 'tables' => ['meter_info']];
 function meter_info_ready(?PDO $pdo = null): void
 {
     static $done = [];

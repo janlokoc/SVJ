@@ -225,7 +225,7 @@ $route('POST', '/admin/plan-oprav', function () use ($modfFundPage) {
 $modfRepairForm = function (int $id) {
     require_admin();
     modf_ready();
-    $r = one('SELECT * FROM modf_repairs WHERE id = ?', [$id]) ?? not_found();
+    $r = array_values(array_filter(modf_repairs(), fn($x) => (int) $x['id'] === $id))[0] ?? not_found();
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
         [$d, $errors] = modf_repair_validate($_POST);

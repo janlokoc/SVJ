@@ -6,6 +6,7 @@ declare(strict_types=1);
  * informaci na webu otevřel. Výbor tím při kontrole nebo sporu doloží, že každý byt informaci dostal (zákon 67/2013 Sb., § 8a).
  */
 
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'mnotice_ready', 'tables' => ['meter_notice_log', 'meter_notice_view']];
 function mnotice_ready(?PDO $pdo = null): void
 {
     static $done = [];

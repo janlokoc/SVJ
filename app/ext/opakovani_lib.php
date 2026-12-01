@@ -9,6 +9,7 @@ declare(strict_types=1);
 const EVENT_REPEAT_FREQ = ['week' => 'každý týden', '2weeks' => 'každé 2 týdny', 'month' => 'každý měsíc', 'year' => 'každý rok'];
 const EVENT_REPEAT_MAX = 104;
 
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'event_series_ready', 'tables' => ['event_series']];
 function event_series_ready(?PDO $pdo = null): void
 {
     static $done = [];

@@ -9,6 +9,7 @@ $GLOBALS['EXT_RESIDENT_NAV']['/galerie'] = ['Fotogalerie', fn() => gallery_has_a
 $GLOBALS['EXT_ADMIN_NAV']['/admin/galerie'] = ['Fotogalerie', 'Obsah webu'];
 const GALLERY_PHOTOS_MAX = 200;
 
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'gallery_ready', 'tables' => ['gallery_albums', 'gallery_photos']];
 function gallery_ready(?PDO $pdo = null): void
 {
     static $done = [];
