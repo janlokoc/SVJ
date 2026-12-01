@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.01.11', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Rychlejší načítání', 'items' => [
+    ['version' => '2026.12.01.11', 'date' => '2026-12-01', 'title' => 'Rychlejší načítání', 'items' => [
         ['fix', 'Po přepnutí vzhledu v patičce (světlý/tmavý, Vánoce, sníh) stránka odjela nahoru; teď zůstane na místě.'],
         ['fix', 'Prohlížeč stahoval skript webu (80 kB, bez komprese) skoro při každé návštěvě znovu. Teď ho dostane zkomprimovaný a uloží si ho, stejně jako styly a obrázky.'],
         ['fix', 'První návštěvník dne čekal na stránku i několik sekund, než web dokončil denní úlohy (připomínky, banka, rejstříky, indexace dokumentů). Úlohy teď spouští brzy ráno plánovač; když se k domu nedostane, zkrácená verze proběhne při návštěvě až po 10. hodině.'],
