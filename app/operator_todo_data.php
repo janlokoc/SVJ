@@ -155,6 +155,19 @@ return [
         'V konzoli → Nastavení služby vyplňte twa_package a twa_sha256 – web pak vystaví ověřovací soubor pro Google.',
         'Nahrajte balíček do Google Play a projděte schválením.',
     ], '', '25 USD jednorázově', '', ''],
+    'app-store' => ['Aplikace v App Store (iPhone) – vývojářský účet', 'Návrh #17: aby obyvatelé s iPhonem našli aplikaci domu v App Store. Bez vývojářského účtu Apple aplikaci zveřejnit nejde; vývoj začne, až bude účet hotový.', [
+        'Rozhodněte, na koho účet poběží: na stávajícího, nebo až na nového provozovatele (úkol „Změna provozovatele služby“) – převod účtu je u Apple složitý.',
+        'Na developer.apple.com/programs se zaregistrujte do Apple Developer Program (99 USD ročně). Za firmu je potřeba číslo D-U-N-S (zdarma, vyřízení trvá i několik dní); jako fyzická osoba stačí Apple ID s dvoufázovým ověřením.',
+        'Až bude účet aktivní, napište do chatu „App Store účet hotový“ – připravím aplikaci (obal webu s výběrem domu a upozorněními) a postup nahrání.',
+        'Upozornění (neověřeno): Apple může odmítnout aplikaci, která je jen obalem webu (pravidla App Store, bod 4.2). Proto bude mít aplikace vlastní funkce navíc (upozornění, výběr domu, QR kód z plakátu).',
+        'Tady klikněte na „Hotovo“, až bude účet aktivní.',
+    ], '', '99 USD ročně', '', ''],
+    'bankid-sign' => ['Bank iD Sign – podepsaný hlas per rollam (zjistit nabídku)', 'Návrh #7: hlas per rollam podepsaný přes bankovní identitu, aby měl větší právní jistotu než prosté ověření. Než začne vývoj, je potřeba znát cenu a smluvní podmínky.', [
+        'Na bankid.cz (sekce pro firmy) nebo u obchodního kontaktu Bankovní identity, a.s. si vyžádejte nabídku na produkt Bank iD Sign: cenu za podpis, měsíční poplatky a úroveň podpisu (zaručený, nebo kvalifikovaný).',
+        'Zeptejte se, zda jde Bank iD Sign použít v rámci stávající smlouvy na Bank iD (úkol „Bank iD“), nebo je potřeba nová.',
+        'Ceny a podmínky napište do chatu – navrhnu, za kolik ho nabízet domům (z kreditu služeb, bez ztráty), a pak ho napojím.',
+        'Tady klikněte na „Hotovo“, až budete mít nabídku.',
+    ], '', 'podle nabídky Bankovní identity', '', ''],
     'isir' => ['Insolvenční rejstřík (ISIR)', 'Hlídání insolvencí vlastníků – veřejná služba, žádný účet ani smlouva.', [
         'Nic zařizovat nemusíte.',
         'Jen ověřte na produkci v jednom domě: Insolvence vlastníků → přidat fyzickou osobu → „Zkontrolovat teď“, že se vrátí výsledek (pole pro fyzické osoby nešlo ověřit proti živé službě).',
