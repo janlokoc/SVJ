@@ -1242,3 +1242,20 @@ document.addEventListener('DOMContentLoaded', () => {
   target.scrollIntoView({ block: 'center' });
   target.classList.add('st-focus');
 });
+
+// Volby vzhledu v patičce (světlý/tmavý, Vánoce, sníh, světýlka): po přepnutí se stránka načte znovu – vrátí se na totéž
+// místo, ne nahoru. Pozice (vzdálenost od konce stránky) se uloží jen na chvíli (20 s) a jen pro tutéž adresu.
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest('.theme-switch a');
+  if (!a) return;
+  try { sessionStorage.setItem('vzhled-scroll', JSON.stringify({ p: location.pathname, b: document.documentElement.scrollHeight - window.scrollY, t: Date.now() })); } catch (e) { /* bez úložiště */ }
+});
+(() => {
+  let s = null;
+  try { s = JSON.parse(sessionStorage.getItem('vzhled-scroll') || 'null'); sessionStorage.removeItem('vzhled-scroll'); } catch (e) { return; }
+  if (!s || s.p !== location.pathname || Date.now() - s.t > 20000) return;
+  // Měří se od konce stránky: volby jsou v patičce a obrázky výš se mohou načíst později (stránka se prodlouží).
+  const go = () => window.scrollTo({ top: document.documentElement.scrollHeight - s.b, behavior: 'instant' });   // bez plynulého posunu (web má scroll-behavior: smooth)
+  go();
+  window.addEventListener('load', () => { go(); setTimeout(go, 300); }, { once: true });
+})();
