@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.01.9', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Rychlejší stránky s vánočním vzhledem', 'items' => [
+    ['version' => '2026.12.01.9', 'date' => '2026-12-01', 'title' => 'Rychlejší stránky s vánočním vzhledem', 'items' => [
         ['fix', 'S vánočními ozdobami se stránky načítaly a posouvaly pomalu (sníh a světýlka zatěžovaly prohlížeč). Ozdoby teď kreslí grafická karta a stránka běží plynule.'],
     ]],
     ['version' => '2026.12.01.8', 'date' => '2026-12-01', 'title' => 'Vánoční světýlka', 'items' => [
