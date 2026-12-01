@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
+        ['new', 'Zápis v rejstříku: web jednou týdně porovná zapsaný výbor a kontrolní komisi s otevřenými daty justice.cz, upozorní na rozdíl proti webu a při změně zápisu pošle výboru e-mail. Sbírku listin otevřená data neobsahují – web na ni jen odkáže.'],
         ['new', 'Doporučení dodavatelů mezi domy: výbor ohodnotí své dodavatele a může hodnocení sdílet; při hledání firmy pak vidí, jak ji hodnotí jiné domy (bez údaje, který dům hodnotil).'],
         ['new', 'Plán oprav: u opravy lze zvolit financování úvěrem nebo bezúročným úvěrem z Nové zelené úsporám – výhled fondu započte splátky a ukáže, o kolik méně je potřeba zvýšit příspěvky. Kontrolní seznam podmínek NZÚ pro bytové domy.'],
         ['new', 'Rozbor stanov: web ukáže, zda stanovy upravují online shromáždění, hlasování per rollam, elektronické doručování a ověření totožnosti, a k chybějícím věcem nabídne vzorovou formulaci a návrh usnesení pro shromáždění.'],
