@@ -165,13 +165,21 @@ function maintenance_state(?string $next): string
 // ---------- Úlohy jednou denně (bez plánovače na hostingu: spustí je první návštěva dne) ----------
 
 /** Kdy spustit denní úlohy: po odeslání odpovědi (PHP-FPM), jinak hned. Vrací 'after' / 'now' / '' (dnes už proběhly). */
-function daily_tasks_schedule(): string
+function daily_tasks_schedule(?int $hour = null, ?bool $cronHealthy = null, ?bool $cronRequest = null): string
 {
     if (setting('last_daily') === date('Y-m-d')) {
         return '';
     }
-    if (!function_exists('fastcgi_finish_request')) {
-        daily_tasks();
+    $cronRequest ??= str_starts_with((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 'spolecnyweb-cron/');
+    $cronHealthy ??= cron_healthy();
+    $hour ??= (int) date('G');
+    // Plánovač (/cron/<klíč>) běží: úlohy spustí on brzy ráno, návštěvník na ně nečeká. Pojistka: dům, na který
+    // se plánovač do 10 h nedostal, je dostane od první návštěvy jako dřív.
+    if (!$cronRequest && $cronHealthy && $hour < 10) {
+        return 'cron';
+    }
+    if (!function_exists('fastcgi_finish_request')) {   // hosting bez PHP-FPM (cgi-fcgi): odpověď nejde odeslat dřív
+        daily_tasks($cronRequest ? 8.0 : 2.0);
         return 'now';
     }
     register_shutdown_function(function () {
@@ -182,12 +190,17 @@ function daily_tasks_schedule(): string
         ignore_user_abort(true);
         @set_time_limit(120);
         try {
-            daily_tasks();
+            daily_tasks(8.0);
         } catch (Throwable $e) {
             error_log('SVJ web, denní úlohy: ' . $e->getMessage());
         }
     });
     return 'after';
+}
+/** Běžel plánovač (/cron/<klíč>) za posledních 26 hodin? Bez platformy (jeden web) se neví – pak ne. */
+function cron_healthy(): bool
+{
+    return function_exists('platform_enabled') && platform_enabled() && function_exists('pset') && (int) pset('cron_last') > time() - 26 * 3600;
 }
 /** robots.txt webu domu: soukromé části mimo vyhledávače; zkušební prostředí celé mimo. */
 function tenant_robots_txt(): string
@@ -198,7 +211,8 @@ function tenant_robots_txt(): string
     return "User-agent: *\nDisallow: /admin\nDisallow: /muj-ucet\nDisallow: /vzhled/\nDisallow: /api/\n";
 }
 
-function daily_tasks(): void
+/** $indexBudget = kolik sekund smí trvat indexace nových dokumentů (návštěva 2 s, plánovač 8 s). */
+function daily_tasks(float $indexBudget = 8.0): void
 {
     // Přímo z databáze, ne z načtených nastavení: úlohy po odeslání stránky mohou běžet z více souběžných požadavků.
     $last = one("SELECT value FROM settings WHERE `key` = 'last_daily'");
@@ -210,7 +224,7 @@ function daily_tasks(): void
         meter_daily();   // měsíční informace o spotřebě (dálkové odečty)
     }
     if (function_exists('search_index_pending')) {
-        search_index_pending(200, 8.0);   // text z nových dokumentů pro hledání
+        search_index_pending(200, $indexBudget);   // text z nových dokumentů pro hledání
     }
     if (function_exists('isir_daily')) {
         try {

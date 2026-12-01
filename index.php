@@ -224,6 +224,7 @@ if (preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})$~', $PATH, $cronKey) && ($IS_PL
     [$sentQ, $badQ, $leftQ] = mailq_run(100, true);
     echo "E-maily z fronty: odesláno $sentQ, nepodařilo se $badQ, čeká $leftQ\n";
     if (platform_enabled()) {
+        pset_save('cron_last', (string) time());   // návštěvníci pak ráno na denní úlohy nečekají (daily_tasks_schedule)
         platform_daily();
         [$woke, $waiting] = cron_wake_tenants(60);
         echo "Denní úlohy webů: spuštěno $woke" . ($waiting ? ", zbývá $waiting (příště)" : '') . "\n";

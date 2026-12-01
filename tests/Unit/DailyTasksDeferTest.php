@@ -34,7 +34,7 @@ final class DailyTasksDeferTest extends TestCase
             q("DELETE FROM settings WHERE `key` = 'last_daily'");
             q("INSERT INTO settings (`key`, value) VALUES ('ap_weekly', '0') ON CONFLICT(`key`) DO UPDATE SET value = excluded.value");
             setting('__reset');
-            $this->assertSame('now', daily_tasks_schedule());
+            $this->assertSame('now', daily_tasks_schedule(8, false, false), 'plánovač neběží → návštěva spustí úlohy jako dřív');
             $this->assertSame(date('Y-m-d'), val("SELECT value FROM settings WHERE `key` = 'last_daily'"));
         } finally {
             q("INSERT INTO settings (`key`, value) VALUES ('last_daily', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [(string) $orig]);
@@ -80,5 +80,40 @@ final class DailyTasksDeferTest extends TestCase
     private function mailsSafe(): array
     {
         return method_exists($this, 'mails') ? $this->mails() : [];
+    }
+
+    public function testCronTakesMorningTasks(): void
+    {
+        $orig = setting('last_daily');
+        try {
+            q("DELETE FROM settings WHERE `key` = 'last_daily'");
+            setting('__reset');
+            $this->assertSame('cron', daily_tasks_schedule(7, true, false), 'ráno při běžícím plánovači návštěvník nečeká');
+            $this->assertNotSame(date('Y-m-d'), val("SELECT value FROM settings WHERE `key` = 'last_daily'"), 'úlohy se nespustily');
+            if (!function_exists('fastcgi_finish_request')) {
+                $this->assertSame('now', daily_tasks_schedule(11, true, false), 'pojistka: do 10 h se plánovač nedostal');
+                q("DELETE FROM settings WHERE `key` = 'last_daily'");
+                setting('__reset');
+                $this->assertSame('now', daily_tasks_schedule(5, true, true), 'požadavek plánovače úlohy spustí');
+            }
+        } finally {
+            q("INSERT INTO settings (`key`, value) VALUES ('last_daily', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [(string) $orig]);
+            setting('__reset');
+        }
+    }
+
+    public function testCronRunIsRecorded(): void
+    {
+        $old = pset('cron_last');
+        try {
+            pset_save('cron_last', (string) (time() - 3600));
+            $this->assertTrue(cron_healthy());
+            pset_save('cron_last', (string) (time() - 27 * 3600));
+            $this->assertFalse(cron_healthy(), 'plánovač 26 h neběžel');
+        } finally {
+            pset_save('cron_last', $old);
+        }
+        $this->assertStringContainsString("pset_save('cron_last', (string) time());", (string) file_get_contents(dirname(__DIR__, 2) . '/index.php'));
+        $this->assertStringContainsString('search_index_pending(200, $indexBudget);', (string) file_get_contents(dirname(__DIR__, 2) . '/app/extra_lib.php'));
     }
 }

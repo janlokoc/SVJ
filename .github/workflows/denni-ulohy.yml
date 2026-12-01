@@ -1,0 +1,39 @@
+# Denní úlohy webů brzy ráno (plánovač místo první návštěvy dne).
+#
+# Hosting nemá PHP-FPM, takže web nemůže úlohy pustit „až po odeslání stránky“ – bez plánovače by na ně čekal první
+# návštěvník dne (připomínky revizí, indexace dokumentů, banka, rejstříky – i několik sekund). Tento běh zavolá adresu
+# /cron/<klíč>; ta odešle frontu e-mailů a postupně spustí denní úlohy všech webů (každé volání nejvýš 60 s, proto
+# několik běhů po sobě). Web si čas běhu zapíše; dokud plánovač běží, návštěvníci před 10. hodinou na úlohy nečekají.
+#
+# GitHub Secret (Settings → Secrets and variables → Actions):
+#   CRON_URL   celá adresa https://spolecnyweb.cz/cron/<klíč>; klíč je 'cron_key' v storage/config.php na serveru
+#              (16–100 znaků: písmena, číslice, - a _)
+name: Denní úlohy webů
+
+on:
+  schedule:
+    - cron: '23 2 * * *'   # 3:23 / 4:23 českého času
+    - cron: '43 2 * * *'
+    - cron: '13 3 * * *'
+    - cron: '43 4 * * *'   # dobíhající weby
+  workflow_dispatch:
+
+concurrency:
+  group: denni-ulohy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  cron:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Spuštění denních úloh
+        env:
+          CRON_URL: ${{ secrets.CRON_URL }}
+        run: |
+          if [ -z "$CRON_URL" ]; then echo "Chybí secret CRON_URL – denní úlohy zatím spouští první návštěva dne."; exit 0; fi
+          echo "::add-mask::${CRON_URL##*/cron/}"
+          curl -fsS --retry 2 --retry-delay 15 --max-time 170 -A 'spolecnyweb-cron/1.0' "$CRON_URL"

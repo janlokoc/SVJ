@@ -9,8 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.11', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Rychlejší první návštěva dne', 'items' => [
+        ['fix', 'První návštěvník dne čekal na stránku i několik sekund, než web dokončil denní úlohy (připomínky, banka, rejstříky, indexace dokumentů). Úlohy teď spouští brzy ráno plánovač; když se k domu nedostane, zkrácená verze proběhne při návštěvě až po 10. hodině.'],
+    ]],
     ['version' => '2026.12.01.10', 'date' => '2026-12-01', 'title' => 'Rychlejší weby domů', 'items' => [
-        ['fix', 'První návštěvník dne čekal na stránku i několik sekund, než web dokončil denní úlohy (připomínky, banka, rejstříky). Úlohy teď běží až po zobrazení stránky.'],
+        ['fix', 'Vyhledávače dostávaly u webů domů místo souboru robots.txt chybovou stránku; teď ho dostanou hned.'],
     ]],
     ['version' => '2026.12.01.9', 'date' => '2026-12-01', 'title' => 'Rychlejší stránky s vánočním vzhledem', 'items' => [
         ['fix', 'S vánočními ozdobami se stránky načítaly a posouvaly pomalu (sníh a světýlka zatěžovaly prohlížeč). Ozdoby teď kreslí grafická karta a stránka běží plynule.'],
