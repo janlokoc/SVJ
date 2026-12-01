@@ -43,6 +43,7 @@
     <div class="set-part" data-group="sluzba" id="vyhledavace">
     <h2>Vyhledávače</h2>
     <label>Ověření v Google Search Console <small class="muted">(nepovinné)</small> <input type="text" name="google_verification" value="<?= e($v['google_verification']) ?>" placeholder="kód z meta značky google-site-verification" maxlength="100"></label>
+    <label>Ověření v Seznam Webmaster <small class="muted">(nepovinné)</small> <input type="text" name="seznam_verification" value="<?= e($v['seznam_verification']) ?>" placeholder="kód z meta značky seznam-wmt" maxlength="100"></label>
     <p class="hint">V Search Console zvolte ověření „Značka HTML“ a sem vložte jen kód z atributu content. Mapa stránek pro vyhledávače je na <code><?= e(platform_url('/sitemap.xml')) ?></code>.</p>
     </div>
     <div class="set-part" data-group="ceny" id="ceny">

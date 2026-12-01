@@ -84,6 +84,11 @@ $IS_PLATFORM = false;
 if (platform_enabled()) {
     $host = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
     $onMain = $host === platform_domain() || $host === 'www.' . platform_domain();
+    // www.doména → doména (jedna adresa pro vyhledávače; dřív web běžel na obou bez přesměrování).
+    if ($host === 'www.' . platform_domain() && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        header('Location: https://' . platform_domain() . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+        exit;
+    }
     $tenantRow = null;
     // Weby jako složky hlavní domény (svj.cz/tabor): první část adresy určí společenství a zbytek je adresa uvnitř jeho webu.
     if ($onMain && platform_paths() && preg_match('~^/([a-z0-9][a-z0-9-]{1,38})(/.*)?$~', $PATH, $pm) && !in_array($pm[1], PLATFORM_PATHS, true) && ($tenantRow = tenant_row($pm[1]))) {
