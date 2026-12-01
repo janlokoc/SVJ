@@ -36,5 +36,6 @@ final class SearchVisibilityTest extends TestCase
             $this->assertTrue($items[$k]['manual'], $k);
         }
         $this->assertStringContainsString('sitemap.xml', implode(' ', $items['google-search']['steps']));
+        $this->assertStringContainsString('https://reporter.seznam.cz/wm', implode(' ', $items['seznam-webmaster']['steps']), 'search.seznam.cz/webmaster neexistuje');
     }
 }
