@@ -60,7 +60,7 @@ final class FestiveSnowTest extends TestCase
     public function testBulbsNotClipped(): void
     {
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
-        $this->assertStringContainsString('.festive-chain { position: absolute; top: 0; bottom: 0; width: 60px;', $css);
-        $this->assertStringContainsString('height: 34px; margin: -2px 0 -12px', $css, 'vodorovný řetěz: místo pro záři, bez posunu stránky');
+        $this->assertStringContainsString('.festive-chain { position: absolute; top: 0; bottom: 0; width: 96px;', $css);
+        $this->assertStringContainsString('height: 56px; margin: -2px 0 -34px', $css, 'vodorovný řetěz: místo pro záři, bez posunu stránky');
     }
 }

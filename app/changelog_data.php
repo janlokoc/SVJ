@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.01.8', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Vánoční světýlka', 'items' => [
+        ['new', 'Vánoční světýlka vypadají jako opravdové žárovičky: oválek se světlým středem, září kolem a paticí; blikají jasem.'],
         ['fix', 'Vánoční světýlka byla po stranách useknutá; teď jsou vidět celá i se září.'],
     ]],
     ['version' => '2026.12.01.7', 'date' => '2026-12-01', 'title' => 'Vánoční vzhled: hustota sněhu', 'items' => [
