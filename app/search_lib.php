@@ -82,12 +82,61 @@ function doc_text_extract(string $path, string $ext): string
             'txt' => (string) file_get_contents($path),
             default => '',
         };
+        // Sken bez textové vrstvy (PDF ze skeneru) nebo fotka dokumentu: rozpoznání textu programem tesseract, má-li ho server.
+        if ((in_array($ext, ['jpg', 'jpeg', 'png'], true) || ($ext === 'pdf' && mb_strlen(trim($t)) < 30)) && ocr_tools()['tesseract'] !== '') {
+            $t = trim($t . "\n" . ocr_text($path, $ext));
+        }
         $t = html_entity_decode($t, ENT_QUOTES | ENT_XML1, 'UTF-8');
         $t = mb_convert_encoding($t, 'UTF-8', 'UTF-8');
         return mb_substr(trim(preg_replace('/[ \t\x{00A0}]+/u', ' ', preg_replace('/\R{3,}/u', "\n\n", $t))), 0, 200000);
     } catch (Throwable $e) {
         return '';
     }
+}
+/** Programy pro rozpoznání textu (OCR) na serveru: ['tesseract' => cesta|'' , 'pdftoppm' => cesta|'']. */
+function ocr_tools(): array
+{
+    static $t = null;
+    if ($t !== null) {
+        return $t;
+    }
+    $find = function (string $bin): string {
+        if (!function_exists('shell_exec') || getenv('SVJ_OCR_OFF') === '1') {
+            return '';
+        }
+        foreach (['/usr/bin/', '/usr/local/bin/', '/opt/homebrew/bin/'] as $dir) {
+            if (is_executable($dir . $bin)) {
+                return $dir . $bin;
+            }
+        }
+        return '';
+    };
+    return $t = ['tesseract' => $find('tesseract'), 'pdftoppm' => $find('pdftoppm')];
+}
+/** Rozpoznaný text skenu (čeština a angličtina); PDF nejvýš prvních 20 stran. Bez programů prázdný text. */
+function ocr_text(string $path, string $ext): string
+{
+    $tools = ocr_tools();
+    if ($tools['tesseract'] === '') {
+        return '';
+    }
+    $run = fn(string $img) => (string) @shell_exec(escapeshellarg($tools['tesseract']) . ' ' . escapeshellarg($img) . ' - -l ces+eng 2>/dev/null');
+    if ($ext !== 'pdf') {
+        return $run($path);
+    }
+    if ($tools['pdftoppm'] === '') {
+        return '';
+    }
+    $dir = sys_get_temp_dir() . '/svj-ocr-' . bin2hex(random_bytes(6));
+    @mkdir($dir, 0700);
+    @shell_exec(escapeshellarg($tools['pdftoppm']) . ' -r 200 -gray -png -f 1 -l 20 ' . escapeshellarg($path) . ' ' . escapeshellarg($dir . '/s') . ' 2>/dev/null');
+    $out = '';
+    foreach (glob($dir . '/s*.png') ?: [] as $img) {
+        $out .= $run($img) . "\n";
+        @unlink($img);
+    }
+    @rmdir($dir);
+    return $out;
 }
 /** Text z PDF: program pdftotext, pokud ho server má; jinak vlastní čtení (běžná PDF z Wordu, tiskáren a prohlížečů). */
 function pdf_text(string $path): string
@@ -443,10 +492,13 @@ function pdf_glyph_char(string $name): ?string
 const PDF_TEXT_VERSION = '4';   // 2 = /Differences; 3 = písma odkazem, objektové proudy, ASCII85, bez nesmyslných řádků; 4 = bfrange se seznamem, obsah stránky z více proudů, pořadí stránek, česká jednopísmenná slova; při zvýšení se PDF přečtou znovu
 function search_index_pending(int $limit = 15, float $seconds = 4.0): int
 {
-    if (setting('pdf_text_v') !== PDF_TEXT_VERSION) {
-        q("UPDATE documents SET content = NULL WHERE filename IS NOT NULL AND filename <> '' AND (lower(original_name) LIKE '%.pdf' OR lower(filename) LIKE '%.pdf')");
+    // Verze čtení PDF a dostupnost OCR: když se změní (nová oprava, server dostal tesseract), PDF a obrázky se přečtou znovu.
+    $ver = PDF_TEXT_VERSION . (ocr_tools()['tesseract'] !== '' ? '+ocr' : '');
+    if (setting('pdf_text_v') !== $ver) {
+        q("UPDATE documents SET content = NULL WHERE filename IS NOT NULL AND filename <> '' AND (lower(original_name) LIKE '%.pdf' OR lower(filename) LIKE '%.pdf'"
+            . (str_ends_with($ver, '+ocr') ? " OR lower(filename) LIKE '%.jpg' OR lower(filename) LIKE '%.jpeg' OR lower(filename) LIKE '%.png'" : '') . ')');
         q('DELETE FROM settings WHERE `key` = ?', ['pdf_text_v']);
-        q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['pdf_text_v', PDF_TEXT_VERSION]);
+        q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['pdf_text_v', $ver]);
         setting('__reset');
     }
     $start = microtime(true);

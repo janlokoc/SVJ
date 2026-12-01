@@ -31,6 +31,12 @@ return [
         'V konzoli → Nastavení služby ji vložte do pole „Veřejné měření dostupnosti“ a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
         'Postup na webu UptimeRobotu odtud vyzkoušet nešlo; jejich obrazovky se mohou lišit.',
     ], '', 'zdarma', '', ''],
+    'ocr' => ['Hledání v naskenovaných dokumentech (OCR)', 'Aby web našel text i v naskenovaných PDF a fotkách dokumentů, potřebuje server program tesseract s češtinou (a pdftoppm pro PDF). Bez něj se skeny při hledání a pro AI pomocníka nečtou.', [
+        'Stav níže ukazuje, zda server programy má (web to zjistí sám).',
+        'Na sdíleném hostingu si programy nainstalovat nemůžete: napište podpoře Českého hostingu, zda mohou na server doplnit tesseract-ocr s jazykovým balíčkem ces a poppler-utils (pdftoppm). Odtud ověřit nešlo, zda to nabízejí.',
+        'Když to nepůjde, skeny se dál nečtou; jako náhradu lze později zapnout čtení skenů přes AI (dražší, z kreditu).',
+        'Po doplnění programů si web dokumenty přečte znovu sám při denních úlohách.',
+    ], '', 'zdarma (podle hostingu)', '', ''],
     'google-search' => ['Google Search Console', 'Aby Google web spolecnyweb.cz našel, zaindexoval a ukazoval ve výsledcích (dnes ho nenajde). Zdarma; ukáže i, na co lidé hledají.', [
         'Otevřete search.google.com/search-console a přihlaste se účtem Google, který bude službu spravovat.',
         'Přidat službu → typ „Předpona adresy URL“ → https://spolecnyweb.cz/ → Pokračovat.',

@@ -33,6 +33,10 @@ function operator_todo(): array
             $missing = $ready ? '' : ((string) (app_config()['cron_key'] ?? '') === ''
                 ? 'V config.php chybí cron_key.'
                 : 'Klíč v config.php je, ale plánovač za posledních 26 hodin neběžel – zkontrolujte secret CRON_URL na GitHubu a spusťte „Denní úlohy webů“ ručně.');
+        } elseif ($key === 'ocr') {
+            $tools = function_exists('ocr_tools') ? ocr_tools() : ['tesseract' => '', 'pdftoppm' => ''];
+            $ready = $tools['tesseract'] !== '' && $tools['pdftoppm'] !== '';
+            $missing = $ready ? '' : 'Na serveru chybí: ' . implode(', ', array_keys(array_filter($tools, fn($p) => $p === ''))) . '.';
         } elseif ($key === 'monitor') {
             $ready = preg_match('~^https://~', pset('status_monitor_url')) === 1;
         } elseif ($key === 'inbound') {
