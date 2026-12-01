@@ -42,5 +42,6 @@ final class FestiveTest extends TestCase
         $css = (string) file_get_contents($root . '/assets/style.css');
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce) { .festive-lights i, .festive-snow { animation: none; }', $css);
         $this->assertStringContainsString('pointer-events: none', $css);
+        $this->assertStringContainsString('.festive-lights i:nth-child(n+25) { display: none; }', $css, 'nejvýš 24 světýlek – řídce');
     }
 }
