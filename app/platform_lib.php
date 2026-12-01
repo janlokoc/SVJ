@@ -52,6 +52,8 @@ function platform_enabled(): bool
 {
     return platform_domain() !== '';
 }
+/** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
+const PLATFORM_DB_VERSION = 44;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -78,6 +80,10 @@ CREATE TABLE super_admins (
 CREATE TABLE platform_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, admin TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', action TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '');
 CREATE TABLE attempts (ip TEXT NOT NULL, at INTEGER NOT NULL);
 SQL);
+    }
+    // Databáze je aktuální (běžný případ): jeden dotaz místo kontroly každé migrace zvlášť.
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() >= PLATFORM_DB_VERSION) {
+        return $pdo;
     }
     // Pozdější rozšíření: předplatné, platby, nastavení služby a samoobslužná registrace.
     if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 1) {

@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.10', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Rychlejší weby domů', 'items' => [
+        ['fix', 'První návštěvník dne čekal na stránku i několik sekund, než web dokončil denní úlohy (připomínky, banka, rejstříky). Úlohy teď běží až po zobrazení stránky.'],
+    ]],
     ['version' => '2026.12.01.9', 'date' => '2026-12-01', 'title' => 'Rychlejší stránky s vánočním vzhledem', 'items' => [
         ['fix', 'S vánočními ozdobami se stránky načítaly a posouvaly pomalu (sníh a světýlka zatěžovaly prohlížeč). Ozdoby teď kreslí grafická karta a stránka běží plynule.'],
     ]],

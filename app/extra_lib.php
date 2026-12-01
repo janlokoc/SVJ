@@ -164,9 +164,45 @@ function maintenance_state(?string $next): string
 
 // ---------- Úlohy jednou denně (bez plánovače na hostingu: spustí je první návštěva dne) ----------
 
-function daily_tasks(): void
+/** Kdy spustit denní úlohy: po odeslání odpovědi (PHP-FPM), jinak hned. Vrací 'after' / 'now' / '' (dnes už proběhly). */
+function daily_tasks_schedule(): string
 {
     if (setting('last_daily') === date('Y-m-d')) {
+        return '';
+    }
+    if (!function_exists('fastcgi_finish_request')) {
+        daily_tasks();
+        return 'now';
+    }
+    register_shutdown_function(function () {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();   // relace se uvolní hned – další stránka téhož uživatele nečeká na úlohy
+        }
+        fastcgi_finish_request();
+        ignore_user_abort(true);
+        @set_time_limit(120);
+        try {
+            daily_tasks();
+        } catch (Throwable $e) {
+            error_log('SVJ web, denní úlohy: ' . $e->getMessage());
+        }
+    });
+    return 'after';
+}
+/** robots.txt webu domu: soukromé části mimo vyhledávače; zkušební prostředí celé mimo. */
+function tenant_robots_txt(): string
+{
+    if (function_exists('is_staging') && is_staging()) {
+        return "User-agent: *\nDisallow: /\n";
+    }
+    return "User-agent: *\nDisallow: /admin\nDisallow: /muj-ucet\nDisallow: /vzhled/\nDisallow: /api/\n";
+}
+
+function daily_tasks(): void
+{
+    // Přímo z databáze, ne z načtených nastavení: úlohy po odeslání stránky mohou běžet z více souběžných požadavků.
+    $last = one("SELECT value FROM settings WHERE `key` = 'last_daily'");
+    if (($last['value'] ?? '') === date('Y-m-d')) {
         return;
     }
     q("INSERT INTO settings (`key`, value) VALUES ('last_daily', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [date('Y-m-d')]);

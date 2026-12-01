@@ -83,6 +83,13 @@ if (platform_enabled()) {
             exit;
         }
         boot_tenant($tenantRow['slug']);
+        // robots.txt webu domu hned, bez relace, databáze a stránky 404 (dřív šel přes celý web a vracel chybovou stránku).
+        if ($PATH === '/robots.txt') {
+            header('Content-Type: text/plain; charset=utf-8');
+            header('Cache-Control: public, max-age=86400');
+            echo tenant_robots_txt();
+            exit;
+        }
     }
 } else {
     boot_tenant('');
@@ -402,9 +409,10 @@ if ($PATH === '/favicon.ico') {
     favicon_send();
 }
 
-// Úlohy jednou denně (připomenutí revizí) spustí první návštěva dne.
+// Úlohy jednou denně (připomenutí revizí, indexace dokumentů, banka, rejstříky) spustí první návštěva dne – až po odeslání
+// stránky, ať první návštěvník dne nečeká (dřív i 10 s). Bez PHP-FPM to nejde, pak se spustí jako dřív před stránkou.
 if ($METHOD === 'GET' && !$needsSetup && !support_mode()) {
-    daily_tasks();
+    daily_tasks_schedule();
 }
 // Odpovědi e-mailem čekající na tento web (když je nepřevzal požadavek z cronu): převezmou se po vyřízení požadavku.
 if (function_exists('inbound_marker') && !$IS_PLATFORM && !support_mode() && is_file(inbound_marker(TENANT))) {
