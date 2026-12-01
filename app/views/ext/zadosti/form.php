@@ -22,7 +22,7 @@ $needsUnit = zadost_needs_unit($type); ?>
         <?php else: ?><input type="text" name="<?= $k ?>" maxlength="200" value="<?= $val ?>"<?= $r ?>><?php endif ?>
         <?php if ($hint !== ''): ?><small class="muted"><?= e($hint) ?></small><?php endif ?></label>
     <?php endforeach ?>
-    <?php if (in_array($type, ['dokumenty', 'obecny', 'podnajem', 'zaloha'], true)): ?>
+    <?php if (in_array($type, ['dokumenty', 'obecny', 'podnajem', 'zaloha', 'domovni-rad', 'nabijecka'], true)): ?>
     <label>Přílohy<?= $type === 'dokumenty' ? '' : ' <small class="muted">(nepovinné)</small>' ?> <input type="file" name="files[]" multiple accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" data-shrink<?= $type === 'dokumenty' ? ' required' : '' ?>>
       <small class="muted">Nejvýše 4 soubory (PDF, JPG, PNG).</small></label>
     <?php endif ?>

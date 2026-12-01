@@ -28,6 +28,8 @@ const ZADOST_TYPES = [
     'zaloha' => ['Změna zálohy', 'byt', 'owner', true, 'Žádost o vyšší nebo nižší měsíční zálohu (např. po vyúčtování).'],
     'ucet' => ['Účet pro přeplatek', 'byt', 'owner', true, 'Číslo účtu, na který Vám společenství pošle přeplatek z vyúčtování.'],
     'dokumenty' => ['Odeslání dokumentů', 'byt', 'all', false, 'Smlouva, doklad, plná moc nebo jiný dokument pro výbor a správu domu.'],
+    'domovni-rad' => ['Porušení domovního řádu', 'dum', 'all', false, 'Hluk, nepořádek, poškozování nebo jiné porušení pravidel domu. Hlášení vidí jen výbor – sousedé ani ten, koho se týká, se nedozví, kdo ho podal.'],
+    'nabijecka' => ['Nabíječka elektromobilu', 'byt', 'owner', false, 'Žádost o souhlas s instalací nabíječky (wallboxu) v garáži nebo na parkovacím místě. Přiložte projekt nebo nabídku montážní firmy; po instalaci revizní zprávu.'],
     'obecny' => ['Obecný požadavek', 'dum', 'all', false, 'Cokoli dalšího – dotaz, návrh, žádost o souhlas (např. se stavební úpravou).'],
 ];
 const ZADOST_MAX = 3000;
@@ -143,6 +145,14 @@ function zadost_fields(string $type): array
         'ucet' => ['account' => ['Číslo účtu', 'text', true, 'Ve tvaru 123456789/0800 nebo IBAN.']],
         'dokumenty' => ['subject' => ['Co posíláte', 'text', true, 'Např. nájemní smlouva, plná moc.'], 'text' => ['Poznámka', 'textarea', false, '']],
         'obecny' => ['subject' => ['Stručně', 'text', true, ''], 'text' => ['Popis', 'textarea', true, '']],
+        'domovni-rad' => ['subject' => ['Co se děje', 'text', true, 'Např. hluk po 22. hodině, kouření ve společných prostorách, odpadky na chodbě.'],
+            'where' => ['Kde a kdy', 'text', true, 'Např. vchod B, 3. patro; opakovaně v noci z pátku na sobotu.'],
+            'text' => ['Popis', 'textarea', false, 'Stačí popsat, co se děje – výbor dohledá, koho se to týká.']],
+        'nabijecka' => ['place' => ['Kde má nabíječka být', 'text', true, 'Např. garáž č. 12, parkovací místo P5.'],
+            'power' => ['Výkon nabíječky', 'text', true, 'Např. 11 kW, třífázová.'],
+            'connection' => ['Odkud bude napájená', 'text', true, 'Z elektroměru mého bytu, nebo ze společné elektřiny přes podružný elektroměr.'],
+            'installer' => ['Montážní firma', 'text', false, ''],
+            'text' => ['Poznámka', 'textarea', false, 'Např. termín montáže, kdo zaplatí úpravy rozvodů.']],
         default => [],
     };
 }
