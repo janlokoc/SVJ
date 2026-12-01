@@ -34,5 +34,6 @@
     </fieldset>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit jednotku</button><a class="btn btn-ghost" href="<?= url('/admin/jednotky') ?>">Zrušit</a></div>
   </form>
+  <?php if (!empty($unit['id'])): ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/jednotky/' . (int) $unit['id'] . '/potvrzeni-dluhy') ?>">Potvrzení o dluzích (prodej jednotky)</a> <small class="muted">podle § 1186 občanského zákoníku, k tisku a podpisu výborem</small></p><?php endif ?>
   <?php if (!empty($unit['id'])) { foreach ((array) ($GLOBALS['EXT_UNIT_PANELS'] ?? []) as $extPanel) { echo $extPanel((int) $unit['id']); } } /* moduly: např. historie oprav */ ?>
 </div>

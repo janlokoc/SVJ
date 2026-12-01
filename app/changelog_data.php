@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Pro výbory: revize, dokumenty a evidence', 'items' => [
+        ['new', 'Potvrzení o dluzích při prodeji bytu (§ 1186 občanského zákoníku): u jednotky jedním kliknutím k tisku, s částkou z účetnictví domu.'],
         ['new', 'Revize z katalogu: zaškrtnete, co v domě máte (výtah, plyn, komín, hromosvod, elektro, hasicí přístroje…), a revize se založí se zákonnou lhůtou podle přehledu MMR. Stačí doplnit, kdy byla naposledy.'],
     ]],
     ['version' => '2026.12.01.13', 'date' => '2026-12-01', 'title' => 'Čitelnost a zabezpečené adresy', 'items' => [
