@@ -5,7 +5,7 @@ $open = array_filter($items, fn($t) => !$t['ready']); ?>
   <header class="page-head"><h1>Co je potřeba zařídit</h1>
     <p class="lead">Účty a smlouvy u externích služeb, které funkce webu potřebují. Stav web zjistí sám: jakmile údaje vložíte do <code>storage/config.php</code> na serveru, položka se změní na „nastaveno“. Přístupové údaje patří jen tam – ne do repozitáře, e-mailu ani chatu.</p></header>
   <p><strong><?= count($open) ?></strong> z <?= count($items) ?> čeká na zařízení. Funkci pak zapnete v <a href="<?= url('/nastaveni') ?>#beta">Nastavení služby → Beta program</a> (beta = jen domy v edici Premium, spuštěno = všichni).</p>
-  <p class="hint">Postupy na cizích webech (Google, Microsoft, Apple, Meta, banky, úřady) jsou podle jejich dokumentace – vyzkoušet je odtud nešlo a jejich obrazovky se mění; když se popis neshoduje, řiďte se jejich průvodcem.</p>
+  <p class="hint">Postupy na cizích webech (Google, Microsoft, Meta, banky, úřady) jsou podle jejich dokumentace – vyzkoušet je odtud nešlo a jejich obrazovky se mění; když se popis neshoduje, řiďte se jejich průvodcem.</p>
   <?php foreach ($items as $t): ?>
   <details class="card zar-item<?= $t['ready'] ? ' is-ready' : '' ?>" id="<?= e($t['key']) ?>"<?= $t['ready'] ? '' : ' open' ?>>
     <summary><strong><?= e($t['title']) ?></strong>

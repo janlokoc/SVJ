@@ -26,6 +26,6 @@ return [
     '/inzeraty' => ['Nabídky sousedů: prodej nebo pronájem bytu, garáže či sklepa. Vlastní inzerát přidáte tady.', []],
     '/uklid' => ['Kdy firmy naposledy uklízely nebo dělaly údržbu a kdy přijdou příště.', []],
     '/byt' => ['Závady uvnitř Vašeho bytu (ne ve společných prostorách): nahlásíte je výboru a uvidíte, jak se řeší.', []],
-    '/muj-ucet' => ['Jméno, e-mail, heslo, jazyk webu a upozornění. Tady si také zapnete přihlášení přes Google, Microsoft nebo Apple a upozornění do telefonu.', ['upozorneni-do-telefonu', 'prihlaseni-sso']],
+    '/muj-ucet' => ['Jméno, e-mail, heslo, jazyk webu a upozornění. Tady si také zapnete přihlášení přes Google, Microsoft nebo Facebook a upozornění do telefonu.', ['upozorneni-do-telefonu', 'prihlaseni-sso']],
     '/hlaseni' => ['Vaše hlášení podpoře webu (něco nefunguje nebo nápad). Odpověď uvidíte tady a přijde Vám e-mailem.', []],
 ];

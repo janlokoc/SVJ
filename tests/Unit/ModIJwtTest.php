@@ -151,22 +151,4 @@ final class ModIJwtTest extends ModISsoCase
         $this->verify(self::jwt(self::claims()));
     }
 
-    public function testAppleClientSecretIsSignedJwtWithRequiredClaims(): void
-    {
-        $cfg = sso_provider_config('apple');
-        $now = 1_800_000_000;
-        $jwt = sso_apple_client_secret($cfg, $now);
-        [$h, $c, $signed, $sig] = sso_jwt_parts($jwt);
-        $this->assertSame('ES256', $h['alg']);
-        $this->assertSame('KEY1234567', $h['kid']);
-        $this->assertSame(['iss' => 'TEAM123456', 'iat' => $now, 'exp' => $now + 600, 'aud' => 'https://appleid.apple.com', 'sub' => 'cz.example.web'], $c);
-        $this->assertTrue(sso_jws_verify('ES256', $signed, $sig, self::ec('apple-p8')[1]));
-        // Klíč ze souboru (.p8) funguje stejně.
-        $file = ROOT_STORAGE . '/AuthKey_TEST.p8';
-        file_put_contents($file, self::ecPem());
-        $fromFile = sso_apple_client_secret(['private_key_path' => $file, 'private_key' => ''] + $cfg, $now);
-        [, , $signed2, $sig2] = sso_jwt_parts($fromFile);
-        $this->assertTrue(sso_jws_verify('ES256', $signed2, $sig2, self::ec('apple-p8')[1]));
-        unlink($file);
-    }
 }

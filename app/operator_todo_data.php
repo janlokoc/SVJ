@@ -17,7 +17,7 @@ return [
         'Do „Autorizované URI přesměrování“ vložte přesně návratovou adresu níže (pro staging i produkci zvlášť, pokud chcete zkoušet na stagingu).',
         'Po uložení zkopírujte „ID klienta“ a „Tajný klíč klienta“.',
         'Na serveru (správa hostingu → soubory) otevřete storage/config.php a do části sso vložte řádek níže s těmito hodnotami. Soubor uložte.',
-        'Obnovte tuto stránku – stav se změní na „nastaveno“. Pak v Nastavení služby → Beta program přepněte „Přihlášení přes Google, Microsoft, Apple a Facebook“ na beta (jen Premium) nebo spuštěno (všichni).',
+        'Obnovte tuto stránku – stav se změní na „nastaveno“. Pak v Nastavení služby → Beta program přepněte „Přihlášení přes Google, Microsoft a Facebook“ na beta (jen Premium) nebo spuštěno (všichni).',
     ], "'sso' => ['google' => ['client_id' => '…', 'client_secret' => '…']],", 'zdarma', 'sso', '/sso/callback/google'],
     'sso-microsoft' => ['Přihlášení přes Microsoft', 'Přihlášení osobním (Outlook.com, Hotmail) i pracovním účtem Microsoft.', [
         'Otevřete entra.microsoft.com (Microsoft Entra) a přihlaste se účtem, pod kterým bude aplikace registrovaná.',
@@ -29,15 +29,6 @@ return [
         'Do storage/config.php do části sso vložte řádek níže s těmito hodnotami.',
         'Obnovte tuto stránku a v Beta programu zapněte přihlášení (viz Google).',
     ], "'sso' => ['microsoft' => ['client_id' => '…', 'client_secret' => '…']],", 'zdarma', 'sso', '/sso/callback/microsoft'],
-    'sso-apple' => ['Přihlášení přes Apple', 'Přihlášení účtem Apple (iPhone). Apple vyžaduje placený vývojářský účet.', [
-        'Zaplaťte Apple Developer Program (developer.apple.com, 99 USD ročně) – na firmu je potřeba číslo D-U-N-S.',
-        'V „Certificates, Identifiers & Profiles → Identifiers“ vytvořte App ID s funkcí „Sign in with Apple“.',
-        'Vytvořte „Services ID“ (např. cz.spolecnyweb.login), zapněte u něj „Sign in with Apple“ a v „Configure“ zadejte doménu spolecnyweb.cz a návratovou adresu níže.',
-        'V „Keys“ vytvořte klíč s „Sign in with Apple“ a stáhněte soubor .p8 (jde jen jednou). Zapište si Key ID a Team ID (vpravo nahoře).',
-        'Soubor .p8 nahrajte na server do složky storage (mimo veřejný web), ne do repozitáře.',
-        'Do storage/config.php do části sso vložte řádek níže: client_id = Services ID, team_id, key_id a private_key_path = cesta k souboru .p8.',
-        'Obnovte tuto stránku a v Beta programu zapněte přihlášení.',
-    ], "'sso' => ['apple' => ['client_id' => 'cz.spolecnyweb.login', 'team_id' => '…', 'key_id' => '…', 'private_key_path' => __DIR__ . '/apple-signin.p8']],", '99 USD ročně', 'sso', '/sso/callback/apple'],
     'sso-facebook' => ['Přihlášení přes Facebook', 'Přihlášení účtem Facebook. Podle e-mailu z Facebooku se k existujícímu účtu nepřihlašuje – jen účty, které si uživatel propojil sám.', [
         'Otevřete developers.facebook.com a přihlaste se účtem, pod kterým bude aplikace (ideálně účet firmy, ne osobní).',
         '„Moje aplikace → Vytvořit aplikaci“, případ použití „Ověřování a vyžádání dat od uživatelů pomocí Facebook Login“, typ „Consumer“. Název „Společný WEB“.',

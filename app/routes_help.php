@@ -29,7 +29,7 @@ const HELP = [
     'uklid-a-udrzba-qr' => ['Práce dodavatelů s potvrzením QR', 'Úklid, údržba i jiná pravidelná práce: činnost s rozvrhem, PIN firmy, list s QR kódem, co uvidí pracovník a jak poznáte chybějící potvrzení.', false, ['/admin/cinnosti']],
     'neobvykla-spotreba-vody' => ['Neobvyklá spotřeba vody', 'Podle jakého pravidla web pozná únik vody z odečtů, kde se nastavuje práh a kdo dostane upozornění.', false, ['/admin/odecty/upozorneni', '/admin/odecty']],
     'stitky-na-zvonky' => ['Štítky na zvonky a schránky', 'Šablona v milimetrech, načatý arch, ruční přepsání jmen, souhlas obyvatel a kalibrace tiskárny.', false, ['/admin/jednotky/stitky', '/admin/jednotky']],
-    'prihlaseni-sso' => ['Přihlášení přes Google, Microsoft, Apple a Facebook', 'Přihlášení jedním kliknutím a propojení účtu na webu s účtem u Googlu, Microsoftu, Applu nebo Facebooku.', true, ['/muj-ucet'], ['sso']],
+    'prihlaseni-sso' => ['Přihlášení přes Google, Microsoft a Facebook', 'Přihlášení jedním kliknutím a propojení účtu na webu s účtem u Googlu, Microsoftu, Applu nebo Facebooku.', true, ['/muj-ucet'], ['sso']],
 ];
 /** Je článek vidět? Články k funkcím beta programu jen tam, kde je funkce vidět. */
 function help_visible(string $slug): bool

@@ -1,13 +1,13 @@
 <?php
-// Konzole → Nastavení služby: přihlášení přes Google, Microsoft, Apple a Facebook. Tajné údaje se nikdy nezobrazují.
+// Konzole → Nastavení služby: přihlášení přes Google, Microsoft a Facebook. Tajné údaje se nikdy nezobrazují.
 $ssoKeys = ['google' => "'google' => ['client_id' => '…', 'client_secret' => '…']",
     'microsoft' => "'microsoft' => ['client_id' => '…', 'client_secret' => '…', 'tenant' => 'common']",
     'apple' => "'apple' => ['client_id' => 'Services ID', 'team_id' => '…', 'key_id' => '…', 'private_key_path' => '/cesta/mimo/web/AuthKey_….p8']",
     'facebook' => "'facebook' => ['app_id' => '…', 'app_secret' => '…']"];
 ?>
   <section class="card" id="sso">
-    <h2>Přihlášení přes další účty (Google, Microsoft, Apple, Facebook)</h2>
-    <p>Obyvatelé, výbory a pracovníci partnerů se mohou přihlásit účtem Google, Microsoft, Apple nebo Facebook. <strong>Účty se tím nezakládají</strong> – přihlásí se jen ten, kdo už účet má a poskytovatel potvrdí stejný ověřený e-mail, nebo kdo si účet propojil v části Můj účet. Kdo má zapnuté dvoufázové ověření, zadá kód i potom.</p>
+    <h2>Přihlášení přes další účty (Google, Microsoft, Facebook)</h2>
+    <p>Obyvatelé, výbory a pracovníci partnerů se mohou přihlásit účtem Google, Microsoft nebo Facebook. <strong>Účty se tím nezakládají</strong> – přihlásí se jen ten, kdo už účet má a poskytovatel potvrdí stejný ověřený e-mail, nebo kdo si účet propojil v části Můj účet. Kdo má zapnuté dvoufázové ověření, zadá kód i potom.</p>
     <p>Weby domů: <strong><?= e(BETA_STAGES[beta_stage('sso')]) ?></strong> – mění se v části <a href="#beta">Nové funkce (beta program)</a>.</p>
     <table class="table"><thead><tr><th>Poskytovatel</th><th>Stav</th><th>Návratová adresa (zaregistrujte ji u poskytovatele)</th></tr></thead><tbody>
       <?php foreach (SSO_PROVIDERS as $sp => $sl): $miss = sso_missing($sp); ?>
@@ -17,7 +17,7 @@ $ssoKeys = ['google' => "'google' => ['client_id' => '…', 'client_secret' => '
       <?php endforeach ?>
     </tbody></table>
     <details><summary>Co zapsat do storage/config.php</summary>
-      <p class="hint">Klíče patří jen do souboru <code>storage/config.php</code> na serveru (nikdy do gitu ani sem do formuláře). Klíč Apple (.p8) uložte mimo veřejnou složku webu.</p>
+      <p class="hint">Klíče patří jen do souboru <code>storage/config.php</code> na serveru (nikdy do gitu ani sem do formuláře).</p>
       <pre class="report-trace">'sso' => [
 <?php foreach ($ssoKeys as $line): ?>    <?= e($line) ?>,
 <?php endforeach ?>],</pre>

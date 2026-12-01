@@ -75,11 +75,12 @@ final class ModISsoFlowTest extends ModISsoCase
         $this->assertSame('', sso_account_box('site', 1));
         pset_save('beta_sso', 'on');
         $u = $this->makeUser('box.' . bin2hex(random_bytes(3)) . '@example.org');
-        sso_site_link((int) $u['id'], self::identity('apple', 'apple-sub-1', 'abc@privaterelay.appleid.com'));
+        sso_site_link((int) $u['id'], self::identity('google', 'google-sub-1', 'abc@gmail.example'));
         $box = sso_account_box('site', (int) $u['id']);
-        $this->assertStringContainsString('/muj-ucet/sso/apple/odpojit', $box);
-        $this->assertStringContainsString('abc@privaterelay.appleid.com', $box);
-        $this->assertStringContainsString('/muj-ucet/sso/google/propojit', $box);
+        $this->assertStringContainsString('/muj-ucet/sso/google/odpojit', $box);
+        $this->assertStringContainsString('abc@gmail.example', $box);
+        $this->assertStringNotContainsString('Apple', $box, 'Apple se nenabízí');
+        $this->assertStringContainsString('/muj-ucet/sso/microsoft/propojit', $box);
         $this->assertStringContainsString('name="_csrf"', $box);
     }
 
@@ -138,10 +139,9 @@ final class ModISsoFlowTest extends ModISsoCase
         $this->assertSame(['query', 'S256'], [$q['response_mode'], $q['code_challenge_method']]);
         $this->assertArrayHasKey('nonce', $q);
 
-        [$q, $flow] = $this->begin('apple');
-        $this->assertStringStartsWith('https://appleid.apple.com/auth/authorize?', $q['_url']);
-        $this->assertSame(['form_post', 'name email', 'cz.example.web', $flow['nonce']], [$q['response_mode'], $q['scope'], $q['client_id'], $q['nonce']]);
-        $this->assertArrayNotHasKey('code_challenge', $q, 'Apple PKCE nedokumentuje');
+        // Apple se nepodporuje (12/2026): přihlášení přes něj nejde spustit, i když by byl v config.php.
+        $this->assertArrayNotHasKey('apple', SSO_PROVIDERS);
+        $this->assertArrayNotHasKey('apple', sso_configured());
 
         [$q] = $this->begin('facebook');
         $this->assertStringStartsWith('https://www.facebook.com/v23.0/dialog/oauth?', $q['_url']);
@@ -305,31 +305,6 @@ final class ModISsoFlowTest extends ModISsoCase
         $this->assertFalse(sso_ms_issuer_ok(['tid' => $org, 'iss' => 'https://sts.windows.net/' . $org . '/'], 'common'), 'v1 vydavatel');
         $this->assertFalse(sso_ms_issuer_ok(['tid' => 'nesmysl', 'iss' => 'https://login.microsoftonline.com/nesmysl/v2.0'], 'common'));
         $this->assertFalse(sso_ms_issuer_ok(['iss' => 'https://login.microsoftonline.com//v2.0'], 'common'));
-    }
-
-    public function testAppleFormPostFlowWithPrivateRelayEmail(): void
-    {
-        [$q, $flow] = $this->begin('apple');
-        $this->fakeHttp([
-            'https://appleid.apple.com/auth/token' => fn() => self::ok(['id_token' => self::jwt(['iss' => 'https://appleid.apple.com', 'aud' => 'cz.example.web', 'sub' => '001234.abcd.1234',
-                'email' => 'x7y8@privaterelay.appleid.com', 'email_verified' => 'true', 'is_private_email' => 'true', 'iat' => time(), 'exp' => time() + 600, 'nonce' => $flow['nonce']], [], self::rsa())]),
-            'https://appleid.apple.com/auth/keys' => self::jwks(),
-        ]);
-        // Apple posílá odpověď POSTem včetně jména uživatele (jen poprvé).
-        $r = sso_callback('apple', ['state' => $q['state'], 'code' => 'apple-code', 'user' => '{"name":{"firstName":"Jana"}}']);
-        $h = sso_handoff_take($r['token'], 'site', 'dum');
-        $this->assertSame(['001234.abcd.1234', 'x7y8@privaterelay.appleid.com', true, true],
-            [$h['identity']['subject'], $h['identity']['email'], $h['identity']['email_verified'], $h['identity']['private_email']]);
-        parse_str($this->requests[0]['body'], $form);
-        $this->assertSame(['cz.example.web', 'authorization_code', 'apple-code'], [$form['client_id'], $form['grant_type'], $form['code']]);
-        $this->assertArrayNotHasKey('code_verifier', $form);
-        [, $claims, $signed, $sig] = sso_jwt_parts($form['client_secret']);
-        $this->assertSame(['TEAM123456', 'cz.example.web', 'https://appleid.apple.com'], [$claims['iss'], $claims['sub'], $claims['aud']]);
-        $this->assertTrue(sso_jws_verify('ES256', $signed, $sig, self::ec('apple-p8')[1]), 'client_secret podepsaný klíčem .p8');
-
-        // Zrušení na straně Apple.
-        [$q] = $this->begin('apple');
-        $this->assertSame('denied', sso_handoff_take(sso_callback('apple', ['state' => $q['state'], 'error' => 'user_cancelled_authorize'])['token'], 'site', 'dum')['error']);
     }
 
     public function testFacebookFlowUsesAppSecretProof(): void

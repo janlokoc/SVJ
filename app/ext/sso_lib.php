@@ -32,7 +32,8 @@ declare(strict_types=1);
  * mají vlastní přepínač v Nastavení služby → Přihlášení přes další účty (konzole výchozí vypnuto).
  */
 
-const SSO_PROVIDERS = ['google' => 'Google', 'microsoft' => 'Microsoft', 'apple' => 'Apple', 'facebook' => 'Facebook'];
+// Apple se nepodporuje (rozhodnutí provozovatele 12/2026); kód pro Apple zůstává, ale poskytovatel se nenabízí.
+const SSO_PROVIDERS = ['google' => 'Google', 'microsoft' => 'Microsoft', 'facebook' => 'Facebook'];
 /** Tenant osobních účtů Microsoft (Outlook.com, Hotmail): e-mail těchto účtů Microsoft ověřuje. */
 const SSO_MS_CONSUMERS = '9188040d-6c67-4c5b-b112-36a304b66dad';
 const SSO_FLOW_TTL = 900;      // od kliknutí na tlačítko po návrat od poskytovatele
@@ -871,8 +872,8 @@ function sso_account_box(string $ctx, int $uid): string
     $links = $ctx === 'site' ? sso_links($uid) : sso_platform_links($ctx === 'partner' ? 'partner' : 'super', $uid);
     $base = $ctx === 'site' ? '/muj-ucet/sso/' : '/sso/';
     $out = '<section class="household" id="sso"><h2>Přihlášení přes další účty' . (function_exists('beta_is') && beta_is('sso') ? ' <span class="tag tag-beta">Beta</span>' : '') . '</h2><div class="card form">'
-        . '<p>Propojte si účet Google, Microsoft, Apple nebo Facebook a přihlašujte se jedním kliknutím. Propojení se hodí hlavně tehdy, když '
-        . 'u poskytovatele používáte jiný e-mail než tady (nebo u Apple skrytý e-mail). Heslo ani dvoufázové ověření se tím nemění.'
+        . '<p>Propojte si účet Google, Microsoft nebo Facebook a přihlašujte se jedním kliknutím. Propojení se hodí hlavně tehdy, když '
+        . 'u poskytovatele používáte jiný e-mail než tady. Heslo ani dvoufázové ověření se tím nemění.'
         . ($ctx === 'site' && defined('HELP') && isset(HELP['prihlaseni-sso']) ? ' <a href="' . e(url('/napoveda/prihlaseni-sso')) . '">Jak propojení funguje</a>' : '') . '</p><ul class="sso-links">';
     foreach ($list as $p => $label) {
         $l = $links[$p] ?? null;

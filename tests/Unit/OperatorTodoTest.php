@@ -11,7 +11,7 @@ final class OperatorTodoTest extends TestCase
     public function testItemsHaveDetailedStepsAndKnownBeta(): void
     {
         $items = operator_todo();
-        foreach (['sso-google', 'sso-microsoft', 'sso-apple', 'sso-facebook', 'sms', 'psd2', 'katastr', 'exekuce', 'bankid', 'google-play', 'isir'] as $k) {
+        foreach (['sso-google', 'sso-microsoft', 'sso-facebook', 'sms', 'psd2', 'katastr', 'exekuce', 'bankid', 'google-play', 'isir'] as $k) {
             $this->assertArrayHasKey($k, $items, $k);
         }
         foreach ($items as $k => $t) {
@@ -22,7 +22,7 @@ final class OperatorTodoTest extends TestCase
         }
         $this->assertSame('/sso/callback/facebook', $items['sso-facebook']['callback']);
         $this->assertStringContainsString("'facebook' => ['app_id'", $items['sso-facebook']['config']);
-        $this->assertStringContainsString("'private_key_path'", $items['sso-apple']['config'], 'stejný klíč, jaký čte sso_lib');
+        $this->assertArrayNotHasKey('sso-apple', $items, 'Apple se nepodporuje');
     }
 
     /** Stav podle config.php: v testech není nic nastavené, kromě ISIR (nic se nezařizuje). */
@@ -47,5 +47,13 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('Meta', $html);
         $this->assertStringContainsString('/sso/callback/facebook', $html);
         $this->assertStringContainsString("['/zarizeni', 'Co je potřeba zařídit']", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+    }
+
+    /** Přihlášení přes další účty spuštěné migrací v43 (Google nastavený); Apple se nepodporuje. */
+    public function testSsoLaunchedWithoutApple(): void
+    {
+        $this->assertStringContainsString("INSERT INTO platform_settings (key, value) VALUES ('beta_sso', 'on');", (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_lib.php'));
+        $this->assertSame(['google', 'microsoft', 'facebook'], array_keys(SSO_PROVIDERS));
+        $this->assertSame('Přihlášení přes Google, Microsoft a Facebook', BETA_FEATURES['sso'][0]);
     }
 }

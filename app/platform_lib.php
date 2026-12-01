@@ -384,6 +384,12 @@ SQL);
         platform_terms_support_2026_11($pdo);
         $pdo->exec('PRAGMA user_version = 42;');
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 43) {
+        // Přihlášení přes další účty spuštěné pro všechny (12/2026, Google nastavený). Nabízí se jen poskytovatel s údaji
+        // v config.php – Facebook a Microsoft se ukážou samy, jakmile je provozovatel doplní. Apple se nepodporuje.
+        $pdo->exec("DELETE FROM platform_settings WHERE key = 'beta_sso'; INSERT INTO platform_settings (key, value) VALUES ('beta_sso', 'on');
+            PRAGMA user_version = 43;");
+    }
     return $pdo;
 }
 /**
