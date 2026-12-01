@@ -9,7 +9,26 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
+// Měření fází požadavku (jen zkušební prostředí): hlavička Server-Timing – kde web tráví čas, viditelné v nástrojích prohlížeče.
+$GLOBALS['TIMING'] = [['start', $_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true)]];
+$tmark = function (string $name): void { $GLOBALS['TIMING'][] = [$name, microtime(true)]; };
 require __DIR__ . '/app/lib.php';
+$tmark('lib');
+if (is_staging()) {
+    header_register_callback(function () use ($tmark) {
+        $tmark('send');
+        $parts = [];
+        foreach ($GLOBALS['TIMING'] as $i => [$name, $t]) {
+            if ($i > 0) {
+                $parts[] = $name . ';dur=' . round(($t - $GLOBALS['TIMING'][$i - 1][1]) * 1000, 1);
+            }
+        }
+        $op = function_exists('opcache_get_status') ? @opcache_get_status(false) : false;
+        $parts[] = 'opcache;desc=' . (is_array($op) && !empty($op['opcache_enabled']) ? 'on' : 'off');
+        $parts[] = 'sapi;desc=' . PHP_SAPI;
+        header('Server-Timing: ' . implode(', ', $parts));
+    });
+}
 
 // Chyby se návštěvníkům nikdy nevypisují (prozradily by cesty a strukturu webu); zapisují se do protokolu serveru.
 ini_set('display_errors', '0');
@@ -83,6 +102,7 @@ if (platform_enabled()) {
             exit;
         }
         boot_tenant($tenantRow['slug']);
+        $tmark('boot');
         // robots.txt webu domu hned, bez relace, databáze a stránky 404 (dřív šel přes celý web a vracel chybovou stránku).
         if ($PATH === '/robots.txt') {
             header('Content-Type: text/plain; charset=utf-8');
@@ -112,6 +132,7 @@ ini_set('session.gc_divisor', '100');
 session_name(!$IS_PLATFORM && !empty($GLOBALS['ASSET_BASE_SET']) ? 'svj_s_' . str_replace('-', '_', TENANT) : 'svj_session');
 session_set_cookie_params(['lifetime' => 0, 'path' => $BASE . '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
 session_start();
+$tmark('session');
 // Přihlášení platí jen pro web, na kterém vzniklo: relaci nejde přenést na web jiného společenství ani do konzole platformy.
 $sessionOwner = $IS_PLATFORM ? '#platform' : TENANT;
 if (($_SESSION['t'] ?? $sessionOwner) !== $sessionOwner) {
@@ -260,6 +281,7 @@ if (db_driver() === 'sqlite' && !extension_loaded('pdo_sqlite')) {
 } else {
     try {
         db();
+        $tmark('db');
     } catch (PDOException $e) {
         error_log('SVJ web, databáze: ' . $e->getMessage());
         $dbProblem = db_driver() === 'mysql'
@@ -409,6 +431,7 @@ if ($PATH === '/favicon.ico') {
     favicon_send();
 }
 
+$tmark('setup');
 // Úlohy jednou denně (připomenutí revizí, indexace dokumentů, banka, rejstříky) spustí první návštěva dne – až po odeslání
 // stránky, ať první návštěvník dne nečeká (dřív i 10 s). Bez PHP-FPM to nejde, pak se spustí jako dřív před stránkou.
 if ($METHOD === 'GET' && !$needsSetup && !support_mode()) {
@@ -472,6 +495,7 @@ foreach (FEATURES as $key => [$label, $public, $adminPaths]) {
     }
 }
 
+$tmark('routes');
 foreach ($routes as [$m, $pattern, $handler]) {
     if ($m === $METHOD && preg_match('#^' . $pattern . '$#', $PATH, $mm)) {
         $args = array_map(fn($v) => ctype_digit($v) ? (int) $v : $v, array_slice($mm, 1));
