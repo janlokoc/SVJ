@@ -42,4 +42,15 @@ final class ZadostNewTypesTest extends TestCase
             }
         }
     }
+
+    /** Oprava: typ s pomlčkou (domovni-rad) vracel 404 – trasa povolovala jen písmena. */
+    public function testRouteAllowsEveryType(): void
+    {
+        $r = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_zadosti.php');
+        preg_match("~'/zadosti/nova/(\\([^)]*\\))'~", $r, $m);
+        $this->assertNotEmpty($m);
+        foreach (array_keys(ZADOST_TYPES) as $t) {
+            $this->assertMatchesRegularExpression('~^' . $m[1] . '$~', $t, $t);
+        }
+    }
 }

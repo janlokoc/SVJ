@@ -43,8 +43,8 @@ $zadostForm = function (string $type) use ($zadostGuard) {
     }
     render('ext/zadosti/form', ['title' => ZADOST_TYPES[$type][0], 'type' => $type, 'fields' => zadost_fields($type), 'units' => zadost_my_units($u), 'error' => $error]);
 };
-$route('GET', '/zadosti/nova/([a-z]+)', $zadostForm);
-$route('POST', '/zadosti/nova/([a-z]+)', $zadostForm);
+$route('GET', '/zadosti/nova/([a-z-]+)', $zadostForm);
+$route('POST', '/zadosti/nova/([a-z-]+)', $zadostForm);
 
 $route('GET', '/zadosti/(\d+)', function (int $id) use ($zadostGuard) {
     $u = $zadostGuard();
