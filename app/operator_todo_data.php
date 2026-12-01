@@ -17,6 +17,12 @@ return [
         'V repozitáři → Actions → „Denní úlohy webů“ → Run workflow. Po minutě má běh zelenou fajfku a ve výpisu „Denní úlohy webů: spuštěno …“.',
         'Obnovte tuto stránku – položka se změní na „nastaveno“ (web pozná, že plánovač za posledních 26 hodin běžel). Dál běží sám každé ráno.',
     ], "'cron_key' => '…',", 'zdarma', '', ''],
+    'inbound' => ['Schránka pro odpovědi e-mailem', 'Obyvatelé a správci odpovídají na upozornění (závady, inzeráty) přímo z e-mailu a odpověď se sama připojí k vláknu. Web se ale do schránky nepřihlásí – odpovědi e-mailem teď nefungují.', [
+        'V administraci e-mailu na hostingu (Český hosting → E-maily) zkontrolujte schránku, kterou máte v storage/config.php v části inbound (user = celá e-mailová adresa).',
+        'Nastavte schránce nové heslo, nebo ověřte to stávající přihlášením do webmailu.',
+        'Heslo (a případně host imap.… a port 993) opravte v storage/config.php v části inbound podle řádku níže. Uložte.',
+        'V konzoli → Odpovědi e-mailem klikněte na kontrolu schránky, nebo počkejte na ranní plánovač. Obnovte tuto stránku – po úspěšné kontrole se položka změní na „nastaveno“.',
+    ], "'inbound' => ['host' => 'imap.…', 'port' => 993, 'secure' => 'ssl', 'user' => 'odpovedi@…', 'password' => '…', 'address' => 'odpovedi@…'],", 'zdarma', '', ''],
     'google-search' => ['Google Search Console', 'Aby Google web spolecnyweb.cz našel, zaindexoval a ukazoval ve výsledcích (dnes ho nenajde). Zdarma; ukáže i, na co lidé hledají.', [
         'Otevřete search.google.com/search-console a přihlaste se účtem Google, který bude službu spravovat.',
         'Přidat službu → typ „Předpona adresy URL“ → https://spolecnyweb.cz/ → Pokračovat.',

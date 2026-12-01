@@ -33,6 +33,12 @@ function operator_todo(): array
             $missing = $ready ? '' : ((string) (app_config()['cron_key'] ?? '') === ''
                 ? 'V config.php chybí cron_key.'
                 : 'Klíč v config.php je, ale plánovač za posledních 26 hodin neběžel – zkontrolujte secret CRON_URL na GitHubu a spusťte „Denní úlohy webů“ ručně.');
+        } elseif ($key === 'inbound') {
+            // Bez části inbound v config.php je funkce vypnutá (nepovinná); jinak hotovo, dokud poslední kontrola neskončila chybou.
+            $st = function_exists('inbound_on') && inbound_on() ? inbound_state() : [];
+            $err = (string) ($st['last_error'] ?? '') !== '' && (string) ($st['last_error_at'] ?? '') >= (string) ($st['last_ok'] ?? '');
+            $ready = !$err;
+            $missing = $err ? 'Poslední kontrola schránky (' . substr((string) $st['last_error_at'], 0, 16) . '): ' . mb_strimwidth((string) $st['last_error'], 0, 200, '…') : '';
         } elseif ($key === 'katastr-api') {
             $ready = trim((string) ((app_config()['katastr_api'] ?? [])['key'] ?? '')) !== '';
             $missing = $ready ? '' : 'V config.php chybí klíč katastr_api.';

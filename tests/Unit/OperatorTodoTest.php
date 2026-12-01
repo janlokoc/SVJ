@@ -128,4 +128,25 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('registrace.cuzk.gov.cz', implode(' ', $t['steps']));
         $this->assertFalse($t['manual']);
     }
+
+    /** Schránka pro odpovědi: chyba poslední kontroly se ukáže jako úkol, úspěšná kontrola ho uzavře. */
+    public function testInboundErrorShowsAsTask(): void
+    {
+        if (!function_exists('inbound_on') || !inbound_on()) {
+            $this->assertTrue(operator_todo()['inbound']['ready'], 'bez nastavené schránky nic nechybí');
+            $this->assertStringContainsString("'last_error_at'", (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/zarizeni_lib.php'));
+            return;
+        }
+        $old = inbound_state();
+        try {
+            inbound_state(['last_error' => 'AUTHENTICATIONFAILED', 'last_error_at' => '2026-12-01 20:00:00', 'last_ok' => '2026-12-01 10:00:00']);
+            $t = operator_todo()['inbound'];
+            $this->assertFalse($t['ready']);
+            $this->assertStringContainsString('AUTHENTICATIONFAILED', $t['missing']);
+            inbound_state(['last_ok' => '2026-12-01 21:00:00']);
+            $this->assertTrue(operator_todo()['inbound']['ready']);
+        } finally {
+            inbound_state($old);
+        }
+    }
 }
