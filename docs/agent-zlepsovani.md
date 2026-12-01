@@ -19,7 +19,7 @@ v legislativě, co umí konkurence a co je nového v bezpečnosti a technologií
 
 1. Přes MCP (`https://spolecnyweb.cz/sprava/mcp`, stejný přístup jako agent na hlášení) načíst `list_proposals` –
    co už bylo navrženo, přijato, odloženo nebo zamítnuto (zamítnuté znovu nenavrhovat, odložené jen s novým důvodem).
-2. Přečíst, co služba umí: `app/catalog_data.php`, `PLANNED_FEATURES` a `BETA_FEATURES` v `app/platform_lib.php`,
+2. Přečíst předchozí průzkumy v `docs/vyzkum/` (navazovat, neopakovat) a co služba umí: `app/catalog_data.php`, `PLANNED_FEATURES` a `BETA_FEATURES` v `app/platform_lib.php`,
    `app/changelog_data.php`. Nenavrhovat, co už existuje.
 3. Průzkum (střídat témata, ať se za měsíc probere vše):
    - **Legislativa:** e-Sbírka, zakonyprolidi.cz, MMR, ČÚZK, MPO, ERÚ – změny týkající se SVJ (občanský zákoník,
@@ -35,7 +35,8 @@ v legislativě, co umí konkurence a co je nového v bezpečnosti a technologií
 5. **Přijaté návrhy** (`accepted`): nejvýš jeden malý (S) za běh udělat na větvi `claude/svj-web-redesign-admin-1m52yt`
    podle CLAUDE.md (unit testy, nápověda, Novinky s `pending`), nastavit `in_progress` s poznámkou, co je na stagingu.
    Větší přijaté návrhy jen rozpracovat do poznámky (návrh řešení), kód ne. `done` nastavit až po nasazení do produkce.
-6. Co musí udělat provozovatel (účet, smlouva, nastavení) → do `app/operator_todo_data.php` (CLAUDE.md).
+6. Zjištění týdne (se zdroji, „ověřeno/neověřeno“) připsat do `docs/vyzkum/RRRR-MM.md` na vývojové větvi – další běhy na ně navazují.
+7. Co musí udělat provozovatel (účet, smlouva, nastavení) → do `app/operator_todo_data.php` (CLAUDE.md).
 
 ## 3. Souhrn pro provozovatele
 
