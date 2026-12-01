@@ -1003,13 +1003,18 @@ function not_found(): never
 function render(string $view, array $data = []): void
 {
     extract($data, EXTR_SKIP);
+    $t0 = microtime(true);
     ob_start();
     require __DIR__ . '/views/' . $view . '.php';
     $content = ob_get_clean();
+    $t1 = microtime(true);
     ob_start();
     require __DIR__ . '/views/' . ($GLOBALS['LAYOUT'] ?? 'layout') . '.php';
     $html = ob_get_clean();
-    echo page_translatable() ? translate_html($html, current_lang()) : $html;
+    $t2 = microtime(true);
+    $out = page_translatable() ? translate_html($html, current_lang()) : $html;
+    $GLOBALS['TIMING_RENDER'] = ['view' => $t1 - $t0, 'layout' => $t2 - $t1, 'translate' => microtime(true) - $t2];   // měření na stagingu (index.php)
+    echo $out;
 }
 /**
  * Značky do <head> jedné stránky (náhled při sdílení na Facebooku či WhatsAppu, kanonická adresa). Trasa je nastaví

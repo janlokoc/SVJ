@@ -28,6 +28,14 @@ if (is_staging()) {
         $parts[] = 'sapi;desc=' . PHP_SAPI;
         header('Server-Timing: ' . implode(', ', $parts));
     });
+    // Celkový čas až po vykreslení (hlavička odchází dřív): komentář na konec HTML stránky.
+    register_shutdown_function(function () {
+        $ct = implode(' ', array_filter(headers_list(), fn($h) => stripos($h, 'Content-Type:') === 0));
+        if ($ct === '' || stripos($ct, 'text/html') !== false) {
+            echo "\n<!-- timing total=" . round((microtime(true) - $GLOBALS['TIMING'][0][1]) * 1000, 1) . 'ms peak=' . round(memory_get_peak_usage() / 1048576, 1) . 'MB'
+                . (isset($GLOBALS['TIMING_RENDER']) ? ' ' . implode(' ', array_map(fn($k, $v) => $k . '=' . round($v * 1000, 1) . 'ms', array_keys($GLOBALS['TIMING_RENDER']), $GLOBALS['TIMING_RENDER'])) : '') . ' -->';
+        }
+    });
 }
 
 // Chyby se návštěvníkům nikdy nevypisují (prozradily by cesty a strukturu webu); zapisují se do protokolu serveru.
