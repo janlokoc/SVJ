@@ -31,7 +31,7 @@ final class FestiveLandingTest extends TestCase
         $this->assertStringContainsString("\$GLOBALS['FESTIVE_PAGE'] = true;", $v);
         $this->assertStringContainsString("\$chain('left') . \$chain('right')", $v);
         $css = (string) file_get_contents($root . '/assets/style.css');
-        $this->assertStringContainsString('.festive-chain { position: absolute; top: 0; bottom: 0;', $css);
+        $this->assertStringContainsString('.festive-chain { position: fixed; top: 0; bottom: 0;', $css);
         $this->assertStringContainsString('flex-direction: column', $css);
         $this->assertStringContainsString('@media (max-width: 1279px) { .festive-chain { display: none; } }', $css);
     }

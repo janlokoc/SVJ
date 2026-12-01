@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.6', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Vánoční úvodní stránka', 'items' => [
+        ['fix', 'Vánoční řetězy světýlek končily pod úvodní sekcí; teď vedou po stranách celé stránky.'],
+    ]],
     ['version' => '2026.12.01.5', 'date' => '2026-12-01', 'title' => 'Vánoční úvodní stránka', 'items' => [
         ['new', 'Úvodní stránka služby má do 6. 1. vánoční ozdoby: svislé řetězy světýlek po stranách a jemný sníh. Vypnout je jde v patičce (Bez ozdob).'],
     ]],
