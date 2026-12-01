@@ -76,6 +76,23 @@ $tools = [
         'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'status' => ['type' => 'string', 'enum' => REPORT_AGENT_STATUS],
             'note' => ['type' => 'string', 'maxLength' => 5000, 'description' => 'Interní poznámka; připojí se k dosavadní.']], 'required' => ['id', 'status']],
         'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'openWorldHint' => true]],
+    ['name' => 'list_proposals', 'title' => 'Návrhy zlepšení',
+        'description' => 'Vypíše návrhy zlepšení služby a jejich stav (new = čeká na rozhodnutí provozovatele, accepted = přijato – udělat, in_progress, done, postponed, rejected). Použijte před add_proposal, ať se návrhy neopakují.',
+        'inputSchema' => ['type' => 'object', 'properties' => ['status' => ['type' => 'string', 'enum' => array_keys(PROPOSAL_STATUS)]]],
+        'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
+    ['name' => 'add_proposal', 'title' => 'Přidat návrh zlepšení',
+        'description' => 'Přidá návrh zlepšení do konzole (stav new). Česky, pro provozovatele: co dům získá, co přesně udělat, zdroj a jistota. Stejný název se nepřidá dvakrát.',
+        'inputSchema' => ['type' => 'object', 'properties' => [
+            'title' => ['type' => 'string', 'maxLength' => 160], 'area' => ['type' => 'string', 'enum' => array_keys(PROPOSAL_AREAS)],
+            'benefit' => ['type' => 'string', 'maxLength' => 1000], 'detail' => ['type' => 'string', 'maxLength' => 4000],
+            'effort' => ['type' => 'string', 'enum' => array_keys(PROPOSAL_EFFORT)], 'source' => ['type' => 'string', 'maxLength' => 500],
+            'confidence' => ['type' => 'string', 'enum' => PROPOSAL_CONFIDENCE]], 'required' => ['title', 'area', 'benefit', 'detail']],
+        'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'openWorldHint' => false]],
+    ['name' => 'set_proposal_status', 'title' => 'Stav návrhu',
+        'description' => 'U přijatého návrhu nastaví in_progress (rozpracováno na stagingu) nebo done (nasazeno do produkce) s poznámkou. Přijmout, odložit a zamítnout rozhoduje jen provozovatel.',
+        'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'status' => ['type' => 'string', 'enum' => PROPOSAL_AGENT_STATUS],
+            'note' => ['type' => 'string', 'maxLength' => 2000]], 'required' => ['id', 'status']],
+        'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'openWorldHint' => false]],
 ];
 $text = fn(string $t, bool $error = false) => ['content' => [['type' => 'text', 'text' => $t]], 'isError' => $error];
 $find = fn($id) => is_int($id) || ctype_digit((string) $id) ? (rq('SELECT * FROM reports WHERE id = ?', [(int) $id])->fetch() ?: null) : null;
@@ -156,6 +173,20 @@ $call = function (string $name, array $a) use ($text, $find): array {
             report_update($r, $status, '', $newNote, 'AI agent (MCP)');
             platform_log('Hlášení: stav (AI agent)', 'č. ' . $r['id'] . ' · ' . REPORT_STATUS[$status]);
             return $text('Stav hlášení #' . $r['id'] . ' je teď ' . $status . '.' . ($status !== $r['status'] && in_array($status, ['done', 'rejected', 'planned'], true) && $r['type'] !== 'auto' && $r['user_email'] !== '' ? ' Autor dostal e-mail.' : ''));
+        case 'list_proposals':
+            $rows = proposals_list((string) ($a['status'] ?? ''));
+            return $text($rows ? implode("\n", array_map(fn($p) => '#' . $p['id'] . ' [' . $p['status'] . ', ' . $p['area'] . ', ' . $p['effort'] . '] ' . $p['title']
+                . ($p['note'] !== '' ? "\n  poznámka: " . mb_strimwidth(preg_replace('/\s+/', ' ', $p['note']), 0, 300, '…') : ''), $rows)) : 'Žádné návrhy.');
+        case 'add_proposal':
+            $r = proposal_add($a);
+            if (is_string($r)) {
+                return $text($r, true);
+            }
+            platform_log('Návrh zlepšení (AI agent)', '#' . $r . ' · ' . mb_strimwidth((string) $a['title'], 0, 80, '…'));
+            return $text('Návrh #' . $r . ' přidán, čeká na rozhodnutí provozovatele.');
+        case 'set_proposal_status':
+            $err = proposal_set_status((int) ($a['id'] ?? 0), (string) ($a['status'] ?? ''), true, (string) ($a['note'] ?? ''));
+            return $err ? $text($err, true) : $text('Stav návrhu uložen.');
     }
     return $text('Neznámý nástroj.', true);
 };
