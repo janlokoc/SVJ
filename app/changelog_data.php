@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
+        ['new', 'Předání agendy novému výboru: kontrolní seznam (rejstřík, datová schránka, banka, web, klíče) a předávací protokol vyplněný z webu.'],
         ['new', 'Připravenost na dálkové odečty 2027: u každé jednotky, zda data chodí dálkově, kdy končí ověření měřidel, a kontrolní seznam povinností.'],
         ['new', 'Hledání v naskenovaných dokumentech: web rozpozná text skenů a fotek dokumentů, pokud to server umožňuje (program tesseract).'],
         ['new', 'Opakované termíny: úklid, schůze výboru nebo odečty založíte jednou a zvolíte, jak často a do kdy se opakují; řadu lze zrušit celou.'],
