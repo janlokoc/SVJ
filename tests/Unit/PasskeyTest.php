@@ -144,6 +144,19 @@ final class PasskeyTest extends TestCase
         $this->assertStringContainsString('passkey_needs_password()', (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_passkey.php'));
     }
 
+    public function testDemoShowsExplanationOnly(): void
+    {
+        $u = one("SELECT * FROM users WHERE active = 1 ORDER BY id LIMIT 1");
+        $GLOBALS['DEMO'] = true;
+        try {
+            $html = passkey_account_box($u);
+        } finally {
+            unset($GLOBALS['DEMO']);
+        }
+        $this->assertStringNotContainsString('data-passkey-register', $html);
+        $this->assertStringContainsString('V ukázce', $html);
+    }
+
     public function testCborRejectsTruncated(): void
     {
         $this->expectException(\RuntimeException::class);

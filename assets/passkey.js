@@ -10,7 +10,10 @@
     var body = new URLSearchParams();
     body.set('_csrf', form.querySelector('input[name=_csrf]').value);
     return fetch(form.getAttribute('data-options'), { method: 'POST', body: body, credentials: 'same-origin', headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!(r.headers.get('Content-Type') || '').includes('application/json')) throw new Error('Passkey teď nejde použít. Obnovte stránku a zkuste to znovu.');
+        return r.json();
+      })
       .then(function (o) { if (o.error) throw new Error(o.error); return o; });
   }
   function fail(form, e) {

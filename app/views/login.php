@@ -9,7 +9,7 @@
       <label>Heslo <input type="password" name="password" autocomplete="current-password" required></label>
       <button class="btn btn-big" type="submit">Přihlásit se</button>
     </form>
-    <?php if (function_exists('passkey_login_options')): ?>
+    <?php if (function_exists('passkey_login_options') && empty($GLOBALS['DEMO'])): ?>
     <form method="post" action="<?= url('/prihlaseni/passkey') ?>" class="form passkey-login" data-passkey-login data-options="<?= url('/prihlaseni/passkey/volby') ?>" hidden>
       <?= csrf_field() ?><input type="hidden" name="id"><input type="hidden" name="client"><input type="hidden" name="authdata"><input type="hidden" name="signature">
       <button class="btn btn-ghost btn-big" type="submit">Přihlásit se otiskem prstu nebo obličejem</button>

@@ -293,6 +293,9 @@ function passkey_account_box(array $u): string
     if (support_mode() || !empty($_SESSION['partner'])) {
         return '';
     }
+    if (!empty($GLOBALS['DEMO'])) {
+        return '<section class="household" id="passkeys"><h2>Přihlášení otiskem prstu nebo obličejem</h2><div class="card"><p>Ve vlastním webu si tu přidáte passkey a budete se přihlašovat bez hesla – otiskem prstu, obličejem nebo PINem zařízení. V ukázce se nic neukládá, proto ji tu vyzkoušet nejde.</p></div></section>';
+    }
     ob_start();
     $keys = passkey_list((int) $u['id']);
     require __DIR__ . '/../views/ext/passkey/_account.php';
