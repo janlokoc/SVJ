@@ -104,7 +104,12 @@ $readingsPage = function () {
         'manualKinds' => meter_manual_fallback() ? READING_KINDS : array_diff_key(READING_KINDS, array_flip(remote_kinds())), 'remote' => remote_kinds(), 'monthly' => monthly_consumption($mine), 'overview' => remote_kinds() ? meter_overview($mine) : [],
         'lateMonth' => remote_kinds() && $mine && (int) date('j') >= METER_MISSING_DAY ? meter_late_month($mine) : '']);
 };
-$route('GET', '/odecty', $readingsPage);
+$route('GET', '/odecty', function () use ($readingsPage) {
+    if (($u = user()) && function_exists('mnotice_viewed')) {
+        mnotice_viewed((int) $u['id']);   // doklad, že si obyvatel informaci o spotřebě otevřel
+    }
+    $readingsPage();
+});
 $route('POST', '/odecty', $readingsPage);
 
 // ---------- Rezervace společných prostor ----------

@@ -334,7 +334,11 @@ function meter_notice_send(string $ym, bool $onlyNew = false): int
         // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); odkaz a zákonné upozornění jsou povinné.
         $text = mail_tpl_text('spotreba', ['jmeno' => $p['name'], 'mesic' => $month], "na webu " . site('name') . " je informace o spotřebě tepla a vody ve Vaší jednotce za $month.\n"
             . "Najdete ji po přihlášení v části Odečty měřidel: " . absolute_url('/odecty') . "\n\nTuto zprávu posíláme každý měsíc, protože měřidla se odečítají na dálku (zákon č. 67/2013 Sb., § 8a).");
-        $sent += send_mail($p['email'], 'Spotřeba za ' . $month . ' – ' . site('name'), $text) ? 1 : 0;
+        $ok = send_mail($p['email'], 'Spotřeba za ' . $month . ' – ' . site('name'), $text);
+        $sent += $ok ? 1 : 0;
+        if (function_exists('mnotice_log')) {   // doklad o doručení po jednotkách (app/ext/doruceni_lib.php)
+            mnotice_log($ym, (int) $p['id'], (string) $p['email'], array_intersect($target, array_map('intval', array_column(all('SELECT unit_id FROM user_units WHERE user_id = ?', [$p['id']]), 'unit_id'))), (bool) $ok);
+        }
     }
     $GLOBALS['MAIL_BULK'] = false;
     push_notify(array_column($people, 'id'), site('name'), 'Spotřeba za ' . $month . ' je na webu.', '/odecty');

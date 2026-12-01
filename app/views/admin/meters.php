@@ -117,7 +117,7 @@ $prevName = month_label($prev); ?>
     <form method="post" action="<?= url('/admin/odecty/dalkove') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="do" value="notice"><input type="hidden" name="mesic" value="<?= e($prev) ?>">
       <button class="btn<?= isset($notices[$prev]) || $plan['on'] ? ' btn-ghost' : '' ?>" type="submit"><?= isset($notices[$prev]) ? 'Poslat znovu' : 'Poslat teď' ?> za <?= e($prevName) ?></button></form>
     </details>
-    <?php if ($notices): ?><table class="table"><thead><tr><th>Měsíc</th><th>Odesláno</th><th>Kdy</th></tr></thead><tbody><?php foreach ($notices as $ym => [$when, $n]): ?><tr><td data-label="Měsíc"><?= e(month_label($ym)) ?></td><td data-label="Odesláno"><?= (int) $n ?> e-mailů</td><td data-label="Kdy"><?= e(cz_datetime($when)) ?></td></tr><?php endforeach ?></tbody></table><?php endif ?>
+    <?php if ($notices): ?><table class="table"><thead><tr><th>Měsíc</th><th>Odesláno</th><th>Kdy</th></tr></thead><tbody><?php foreach ($notices as $ym => [$when, $n]): ?><tr><td data-label="Měsíc"><?= e(month_label($ym)) ?></td><td data-label="Odesláno"><?= (int) $n ?> e-mailů</td><td data-label="Kdy"><?= e(cz_datetime($when)) ?> · <a href="<?= url('/admin/odecty/protokol/' . $ym) ?>">doklad o doručení</a></td></tr><?php endforeach ?></tbody></table><?php endif ?>
   </section>
   <p class="hint">Údaje o zákonech jsou shrnutí; přesné povinnosti a lhůty si ověřte u odečtové firmy nebo správce domu.</p>
 </div>
