@@ -84,9 +84,13 @@ $IS_PLATFORM = false;
 if (platform_enabled()) {
     $host = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
     $onMain = $host === platform_domain() || $host === 'www.' . platform_domain();
-    // www.doména → doména (jedna adresa pro vyhledávače; dřív web běžel na obou bez přesměrování).
-    if ($host === 'www.' . platform_domain() && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
-        header('Location: https://' . platform_domain() . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+    // www.doména → doména a http → https (jedna adresa pro vyhledávače; Google dřív viděl http:// i https:// jako dvě
+    // kopie). Jen u adres pod doménou služby – vlastní domény domů certifikát mít nemusí.
+    $isHttps = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    $underService = $host === platform_domain() || str_ends_with($host, '.' . platform_domain());
+    if ($underService && PHP_SAPI !== 'cli-server' && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+        && ($host === 'www.' . platform_domain() || !$isHttps)) {
+        header('Location: https://' . ($host === 'www.' . platform_domain() ? platform_domain() : $host) . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
         exit;
     }
     $tenantRow = null;

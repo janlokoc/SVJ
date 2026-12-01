@@ -12,8 +12,9 @@ final class SearchVisibilityTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $idx = (string) file_get_contents($root . '/index.php');
-        $this->assertStringContainsString("if (\$host === 'www.' . platform_domain() && (\$_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {", $idx);
-        $this->assertStringContainsString("header('Location: https://' . platform_domain() . (\$_SERVER['REQUEST_URI'] ?? '/'), true, 301);", $idx);
+        $this->assertStringContainsString("&& (\$host === 'www.' . platform_domain() || !\$isHttps)) {", $idx, 'www i http → https');
+        $this->assertStringContainsString("\$underService = \$host === platform_domain() || str_ends_with(\$host, '.' . platform_domain());", $idx, 'vlastní domény domů ne');
+        $this->assertStringContainsString("PHP_SAPI !== 'cli-server'", $idx, 'místní vývoj bez https');
         $this->assertArrayHasKey('seznam_verification', PLATFORM_DEFAULTS);
         $this->assertStringContainsString('name="seznam_verification"', (string) file_get_contents($root . '/app/views/platform/settings.php'));
         $old = pset('seznam_verification');
