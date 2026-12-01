@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.12', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Přehlednější přidání termínu do kalendáře', 'items' => [
+        ['new', 'Termíny: jedno hlavní tlačítko „Přidat do kalendáře“ (funguje v telefonu i v Outlooku), ostatní kalendáře pod „Jiný kalendář“. U Outlooku je rozlišený pracovní a osobní účet.'],
+    ]],
     ['version' => '2026.12.01.11', 'date' => '2026-12-01', 'title' => 'Rychlejší načítání', 'items' => [
         ['fix', 'Po přepnutí vzhledu v patičce (světlý/tmavý, Vánoce, sníh) stránka odjela nahoru; teď zůstane na místě.'],
         ['fix', 'Prohlížeč stahoval skript webu (80 kB, bez komprese) skoro při každé návštěvě znovu. Teď ho dostane zkomprimovaný a uloží si ho, stejně jako styly a obrázky.'],

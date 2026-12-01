@@ -32,8 +32,6 @@ final class I18nCoverageTest extends TestCase
      */
     private const SKIP = [
         'E-mail' => 'stejné ve všech jazycích',
-        'Outlook (Microsoft 365)' => 'název služby',
-        'Outlook.com' => 'název služby',
         'Facebook' => 'název služby',
         'WhatsApp' => 'název služby',
         'Web' => 'skryté pole proti robotům (honeypot)',
