@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.1', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Drobné opravy', 'items' => [
+        ['fix', 'Při zkoušce edice Premium se na několika místech psalo „Standard na zkoušku“; teď je uvedená skutečná edice.'],
+        ['fix', 'Ve skleněném vzhledu byla aktivní záložka (bílý text na světlém podkladu) nečitelná.'],
+    ]],
     ['version' => '2026.11.30.9', 'date' => '2026-11-30', 'title' => 'Spuštění webu: převod a pozvání přes QR kód', 'items' => [
         ['fix', 'Spuštění webu: hotový převod ze starého webu nešel uzavřít. Uzavře se zrušením klíče („Převod je hotový – zrušit klíč“), nebo tlačítkem „Převod je hotový“.'],
         ['new', 'Spuštění webu: sousedy můžete pozvat jen odkazem s QR kódem – zaregistrují se sami a Vy schválíte. Odkaz přijde i do oznámení a na plakát; web jde spustit i bez e-mailu, jen plakátem.'],

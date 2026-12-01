@@ -42,4 +42,13 @@ final class LandingContrastTest extends TestCase
         $this->assertStringContainsString('@media (min-width: 1101px) { .brand { max-width: clamp(9.5rem, 18vw, 24rem); flex: 0 0 auto; } }', $css);
         $this->assertStringContainsString('@media (min-width: 1101px) and (max-width: 1500px) { .user-link .user-id { display: none; } }', $css);
     }
+
+    /** Oprava: aktivní záložka v Nastavení služby (konzole) měla ve skleněném vzhledu bílý text na světlém podkladu a lepila se na kartu nad sebou. */
+    public function testActiveChipReadableInGlass(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertSame(2, substr_count($css, 'html[data-ui="glass"] .chips a[aria-current] { background: var(--primary);'));
+        $this->assertGreaterThan(strpos($css, '.planned li, .lp-unique li, .chips a) {'), strpos($css, 'html[data-ui="glass"] .chips a[aria-current]'));
+        $this->assertStringContainsString('.set-tabs { margin: 1rem 0 1.25rem; }', $css);
+    }
 }

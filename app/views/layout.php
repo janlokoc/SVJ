@@ -68,7 +68,7 @@ if (isset($adminNav['/admin/rejstriky'])) {
 }
 $billingNote = !is_admin() || $path === '/admin/predplatne' ? '' : match (true) {
     $billing['mode'] === 'grace' => 'Předplatné edice ' . EDITIONS[$billing['edition']] . ' skončilo. Bez platby web brzy přejde na edici Zdarma.',
-    $billing['mode'] === 'trial' && $billing['days'] <= 7 => 'Standard na zkoušku končí ' . cz_date($billing['until']) . ', potom web poběží v edici Zdarma.',
+    $billing['mode'] === 'trial' && $billing['days'] <= 7 => 'Edice ' . (EDITIONS[$billing['edition']] ?? 'Standard') . ' na zkoušku končí ' . cz_date($billing['until']) . ', potom web poběží v edici Zdarma.',
     $billing['mode'] === 'paid' && $billing['days'] <= 14 => 'Předplatné edice ' . EDITIONS[$billing['edition']] . ' končí ' . cz_date($billing['until']) . '.',
     default => '',
 };

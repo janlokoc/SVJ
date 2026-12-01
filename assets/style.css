@@ -2167,7 +2167,7 @@ tr.is-neg td { color: var(--accent); }
 .integ-form { margin-top: 1.2rem; }
 .ledger-items { width: 100%; border-collapse: collapse; }
 .ledger-items td { padding: .4rem .2rem; border-bottom: 1px solid var(--line); }
-.set-tabs { margin-bottom: 1.25rem; }
+.set-tabs { margin: 1rem 0 1.25rem; }
 .set-part[hidden] { display: none !important; }
 
 /* Jednotky: upozornění z importu z katastru k ověření */
@@ -2543,6 +2543,8 @@ html[data-ui="glass"] body {
   html[data-ui="glass"] .card:has(> form.form), html[data-ui="glass"] .card:has(table.table) { background: color-mix(in srgb, var(--surface) 90%, transparent); }
   /* Zvýrazněná první dlaždice „Šest věcí…“ má bílý text – musí zůstat na tmavém podkladu (jinak je nečitelná). */
   html[data-ui="glass"] .lp-unique li:first-child { background: color-mix(in srgb, var(--primary) 90%, transparent); border-color: var(--primary); }
+  /* Aktivní záložka (chips) má bílý text – musí zůstat na plné barvě, jinak je ve skle nečitelná. */
+  html[data-ui="glass"] .chips a[aria-current] { background: var(--primary); border-color: var(--primary); }
 }
 @media (prefers-reduced-transparency: reduce) {
   html[data-ui="glass"] body { background: var(--bg); }
@@ -2551,6 +2553,7 @@ html[data-ui="glass"] body {
     background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   html[data-ui="glass"] .lp-unique li:first-child { background: var(--primary); }
+  html[data-ui="glass"] .chips a[aria-current] { background: var(--primary); }
 }
 @media print { html[data-ui="glass"] body { background: #fff; } }
 

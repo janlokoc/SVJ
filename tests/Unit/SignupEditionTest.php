@@ -65,4 +65,15 @@ final class SignupEditionTest extends TestCase
         $this->assertStringContainsString('Váš web má edici <?= e(EDITIONS[$edition]) ?> na zkoušku do', $v);
         $this->assertStringNotContainsString('Váš web má edici Standard na zkoušku', $v);
     }
+
+    /** Oprava: konzole u webu na zkoušce Premium psala „edice Premium · Standard na zkoušku“. */
+    public function testConsoleTrialDoesNotNameStandard(): void
+    {
+        $v = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/tenant_form.php');
+        $this->assertStringNotContainsString("' · Standard na zkoušku", $v);
+        $this->assertStringContainsString("'trial' => ' · na zkoušku do '", $v);
+        $root = dirname(__DIR__, 2);
+        $this->assertStringNotContainsString("'trial' => 'Standard na zkoušku", (string) file_get_contents($root . '/app/views/platform/dashboard.php'), 'přehled konzole');
+        $this->assertStringNotContainsString("=> 'Standard na zkoušku končí", (string) file_get_contents($root . '/app/views/layout.php'), 'pruh v administraci domu');
+    }
 }

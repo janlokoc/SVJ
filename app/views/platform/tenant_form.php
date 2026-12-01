@@ -129,7 +129,7 @@
   <?php if (!$new): ?>
   <div class="card" id="predplatne">
     <h2>Předplatné</h2>
-    <p>Teď: <strong><?= $bstate['mode'] === 'free' ? 'bez placení a bez omezení' : 'edice ' . e(EDITIONS[$bstate['edition']]) ?></strong><?= match ($bstate['mode']) { 'paid' => ' · zaplaceno do ' . cz_date($bstate['until']) . ' (ještě ' . $bstate['days'] . ' dní)', 'trial' => ' · Standard na zkoušku do ' . cz_date($bstate['until']),
+    <p>Teď: <strong><?= $bstate['mode'] === 'free' ? 'bez placení a bez omezení' : 'edice ' . e(EDITIONS[$bstate['edition']]) ?></strong><?= match ($bstate['mode']) { 'paid' => ' · zaplaceno do ' . cz_date($bstate['until']) . ' (ještě ' . $bstate['days'] . ' dní)', 'trial' => ' · na zkoušku do ' . cz_date($bstate['until']),
       'grace' => ' · po splatnosti od ' . cz_date($bstate['until']) . ', za ' . max(0, pset_int('grace_days', 0, 365) + $bstate['days']) . ' dní přejde na Zdarma', 'basic' => $bstate['until'] !== '' ? ' · placená edice skončila ' . cz_date($bstate['until']) : ' · nikdy neplatil', default => '' } ?></p>
     <form method="post" action="<?= url('/svj/' . $t['slug'] . '/predplatne') ?>" class="form">
       <?= csrf_field() ?>
