@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.01.13', 'date' => '2026-12-01', 'pending' => true, 'title' => 'Čitelnost v tmavém vzhledu', 'items' => [
+        ['fix', 'V tmavém vzhledu měly některé rámečky (reference na stránce Kdo za tím stojí) bílé pozadí se světlým, skoro neviditelným textem.'],
+    ]],
     ['version' => '2026.12.01.12', 'date' => '2026-12-01', 'title' => 'Přehlednější přidání termínu do kalendáře', 'items' => [
         ['new', 'Termíny: jedno hlavní tlačítko „Přidat do kalendáře“ (funguje v telefonu i v Outlooku), ostatní kalendáře pod „Jiný kalendář“. U Outlooku je rozlišený pracovní a osobní účet.'],
     ]],
