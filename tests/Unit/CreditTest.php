@@ -405,7 +405,7 @@ final class CreditTest extends TestCase
         $this->assertStringNotContainsString('s DPH', $html);
         $this->assertStringContainsString('za každý dotaz, z kreditu', $html, 'unit says per use');
         $this->assertStringContainsString('za každý list vlastnictví a kontrolu, z kreditu', $html, 'katastr: za kontrolu');
-        $this->assertStringContainsString('149 Kč', $html);
+        $this->assertStringContainsString('120 Kč', $html);
         $this->assertStringNotContainsString('490 Kč</strong><br><small class="muted">za shromáždění', $html, 'online meeting has no price');
         $this->assertStringContainsString('1,50 Kč', $html);
         $this->assertStringContainsString('Hlídání insolvencí vlastníků', $html);

@@ -88,8 +88,8 @@ final class ModERejstrikyTest extends TestCase
         foreach (array_keys(REJ_PRICES) as $k) {
             $this->pset($k, null);
         }
-        // Ceny od 2027: katastr 149 Kč za list vlastnictví a kontrolu z kreditu (žádný roční poplatek), lustrace 99 Kč.
-        $this->assertSame(149, rej_price('rej_price_katastr_check'));
+        // Ceny od 2027: katastr 120 Kč za list vlastnictví a kontrolu z kreditu (žádný roční poplatek), lustrace 99 Kč.
+        $this->assertSame(120, rej_price('rej_price_katastr_check'), 'jako konkurence (SVJsystem 120 Kč), ČÚZK účtuje 100 Kč');
         $this->assertSame(99, rej_price('rej_price_exekuce'));
         $this->assertSame(100, rej_price('rej_cost_katastr_lv'));
         $this->assertSame(0, rej_price('rej_price_katastr_house'), 'roční poplatek se už nepoužívá');
@@ -156,9 +156,9 @@ final class ModERejstrikyTest extends TestCase
         q("UPDATE rej_persons SET isir_found = '[{\"sz\":\"1 INS 1/2026\"}]'");
         $s = rej_summary();
         $this->assertSame(['katastr', 'insolvence'], array_keys($s));
-        $this->assertSame([1, 149], [$s['katastr']['lv'], $s['katastr']['price']], 'bez zadaného LV se počítá s jedním; cena za kontrolu');
+        $this->assertSame([1, 120], [$s['katastr']['lv'], $s['katastr']['price']], 'bez zadaného LV se počítá s jedním; cena za kontrolu');
         rej_set('rej_katastr_lv', '11, 12');
-        $this->assertSame([2, 298], [rej_summary()['katastr']['lv'], rej_summary()['katastr']['price']]);
+        $this->assertSame([2, 240], [rej_summary()['katastr']['lv'], rej_summary()['katastr']['price']]);
         $this->assertFalse($s['katastr']['on']);
         $this->assertSame([1, 1], [$s['insolvence']['persons'], $s['insolvence']['person_hits']]);
         $this->pset('beta_exekuce', 'on');

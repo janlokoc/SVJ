@@ -17,7 +17,7 @@ declare(strict_types=1);
  * Proto web stáhne výpis LV budovy podle četnosti, kterou si zvolí výbor (měsíčně, čtvrtletně, pololetně, ročně, nebo jen
  * na vyžádání tlačítkem), a porovná ho s minulým stavem.
  *
- * Cena (od 2027, rozhodnutí provozovatele 11/2026): žádný roční poplatek – každá kontrola stojí rej_price_katastr_check (149 Kč)
+ * Cena (od 2027, rozhodnutí provozovatele 11/2026): žádný roční poplatek – každá kontrola stojí rej_price_katastr_check (120 Kč; ČÚZK účtuje 100 Kč za LV, rozhodnutí provozovatele 12/2026: jako konkurence, bez prodělku)
  * za každý list vlastnictví a strhne se z kreditu služeb (pohyb 'katastr', kdo kontrolu spustil). Když kredit nestačí,
  * kontrola neproběhne a správci dostanou e-mail. Nepovedený výpis se do kreditu vrátí. Dům mimo platformu (samostatná
  * instalace) se jako dosud jen zapisuje do spotřeby (rej_usage).

@@ -116,7 +116,7 @@ return [
         'Obnovte tuto stránku a v Beta programu přepněte „Propojení s účty u dalších bank (PSD2)“ na beta.',
         'V administraci zkušebního domu: Platby → Banky → připojit banku a ověřit, že se platby stáhnou.',
     ], "'bank' => ['gocardless_id' => '…', 'gocardless_key' => '…'],", 'podle ceníku GoCardless', 'bank-psd2', ''],
-    'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 149 Kč za list vlastnictví).', [
+    'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 120 Kč za list vlastnictví; ČÚZK účtuje 100 Kč).', [
         'Na nahlizenidokn.cuzk.gov.cz → „Dálkový přístup“ podejte žádost o účet dálkového přístupu pro firmu (smlouva s ČÚZK, placený přístup).',
         'Po schválení si v aplikaci DP vytvořte uživatele pro webové služby (WSDP) a zapište si přihlašovací jméno a heslo.',
         'Do storage/config.php vložte část katastr podle řádku níže.',

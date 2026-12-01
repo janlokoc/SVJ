@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Modul E – hlídání katastru a rejstříků (placený doplněk edice Premium).
  *
  * - Změny v katastru: dálkový přístup ČÚZK (WSDP 3.1), každých 30 dní výpis LV domu, porovnání s evidencí jednotek (app/ext/rej_katastr_lib.php).
- *   Od 2027 bez ročního poplatku: 149 Kč za list vlastnictví a kontrolu z kreditu služeb, četnost volí výbor (app/ext/rej_katastr_lib.php).
+ *   Od 2027 bez ročního poplatku: 120 Kč za list vlastnictví a kontrolu z kreditu služeb, četnost volí výbor (app/ext/rej_katastr_lib.php).
  * - Insolvence fyzických osob: ISIR podle jména a data narození (app/ext/rej_isir_lib.php); firmy dál hlídá app/isir_lib.php. V edici Premium bez příplatku.
  * - Exekuce: lustrace v Centrální evidenci exekucí na kliknutí správce (app/ext/rej_exekuce_lib.php), platí se z kreditu služeb.
  *
@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 /** Ceny a parametry (konzole → Katastr a rejstříky): klíč => [výchozí hodnota, popis]. Ceny bez DPH. */
 const REJ_PRICES = [
-    'rej_price_katastr_check' => [149, 'Kontrola katastru – cena pro zákazníka za jeden list vlastnictví a kontrolu (Kč, z kreditu služeb)'],
+    'rej_price_katastr_check' => [120, 'Kontrola katastru – cena pro zákazníka za jeden list vlastnictví a kontrolu (Kč, z kreditu služeb)'],
     'rej_price_exekuce' => [99, 'Lustrace exekucí – cena pro zákazníka za jeden dotaz (Kč, z kreditu služeb)'],
     'rej_cost_katastr_lv' => [100, 'Náklad provozovatele: výpis LV z WSDP (Kč, položka 5001 sazebníku ČÚZK)'],
     'rej_cost_exekuce' => [60, 'Náklad provozovatele: jeden dotaz do CEE (Kč, podle ceníku Exekutorské komory)'],

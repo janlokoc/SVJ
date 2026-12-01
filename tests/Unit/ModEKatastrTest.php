@@ -246,7 +246,7 @@ final class ModEKatastrTest extends TestCase
         $this->assertCount(1, $usage);
         $this->assertSame(100, (int) $usage[0]['cost']);
         $this->assertSame(0, (int) $usage[0]['price'], 'na platformě se platí z kreditu, ne ve spotřebě');
-        $this->assertSame((1000 - 149) * 100, credit_balance_h(TENANT), '149 Kč za LV z kreditu služeb');
+        $this->assertSame((1000 - 120) * 100, credit_balance_h(TENANT), '120 Kč za LV z kreditu služeb');
         $row = pq("SELECT * FROM credit_ledger WHERE tenant = ? AND kind = 'katastr'", [TENANT])->fetch();
         $this->assertSame(['Kontrola katastru: LV 4321, k.ú. 610372', 'web (podle nastavené četnosti)', 1], [$row['note'], $row['by_whom'], (int) $row['qty']]);
 
@@ -299,7 +299,7 @@ final class ModEKatastrTest extends TestCase
 
     public function testRunWithoutCreditDoesNotCallCadastre(): void
     {
-        $this->prepareTarget(100);   // méně než 149 Kč
+        $this->prepareTarget(100);   // méně než 120 Kč
         $r = rej_katastr_run(true, 'Jana Výborová');
         $this->assertFalse($r['ok']);
         $this->assertStringContainsString('Kredit služeb nestačí', $r['error']);
