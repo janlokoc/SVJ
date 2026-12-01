@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju'];
+const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -529,6 +529,7 @@ const PLATFORM_SEO_PAGES = [
     '/cenik' => ['0.8', 'Ceník webu pro SVJ: edice Zdarma, Standard a Premium. Ceny bez DPH, placené edice 60 dní na zkoušku zdarma.'],
     '/pro-spravce' => ['0.7', 'Pro správcovské firmy a bytová družstva: všechny spravované domy na jednom místě. Partnerský portál zdarma, SVJ platí Vám.'],
     '/pro-spravce/program' => ['0.6', 'Partnerský program pro správcovské firmy: portál zdarma, množstevní sleva, Vaše marže a fakturace SVJ.'],
+    '/umela-inteligence' => ['0.7', 'Umělá inteligence pro SVJ: AI napíše oznámení, pozvánku i zápis ze schůze, přečte dokumenty, hlídá termíny a odpovídá obyvatelům podle stanov. Výbor schvaluje, ve všech edicích.'],
     '/mesicni-informace-o-spotrebe' => ['0.7', 'Měsíční informace o spotřebě tepla a teplé vody: co musí SVJ od roku 2027 splnit a jak to zařídí web domu s dálkovými odečty.'],
     '/podminky' => ['0.2', 'Obchodní podmínky služby.'],
     '/ochrana-udaju' => ['0.2', 'Zásady ochrany osobních údajů.'],

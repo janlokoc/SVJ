@@ -71,5 +71,6 @@ $premiumTemplates = ['noviny' => 'grafit', 'vlidna' => 'svestka', 'cedule' => 'p
 </section>
 
 <?php require __DIR__ . '/_integrations.php'; ?>
+<section class="wrap lp-section narrow" id="ai-stranka"><p class="lpx-partner-note"><strong>Umělá inteligence</strong> – texty, zápisy, dokumenty a asistent pro obyvatele. Výbor schvaluje, ve všech edicích. <a href="<?= url('/umela-inteligence') ?>">Co AI umí</a></p></section>
 <section class="wrap lp-section narrow" id="spotreba"><p class="lpx-partner-note"><strong>Měsíční informace o spotřebě tepla a teplé vody</strong> – povinná nejpozději od ledna 2027. Web ji obyvatelům zpřístupní z dálkových odečtů a upozorní je. <a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Jak to funguje</a></p></section>
 <section class="wrap lp-section narrow"><div class="actions lp-final"><?= $cta() ?><a class="btn btn-big btn-ghost" href="<?= url('/cenik') ?>">Ceník</a></div></section>

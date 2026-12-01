@@ -17,6 +17,10 @@ if ($METHOD === 'GET' && $PATH === '/srovnani' && compare_enabled()) {
     render('ext/pricing/compare', ['title' => 'Srovnání s jinými službami pro SVJ']);
     exit;
 }
+if ($METHOD === 'GET' && $PATH === '/umela-inteligence') {
+    render('ext/pricing/ai', ['title' => 'Umělá inteligence pro SVJ – AI pomocník výboru i obyvatel']);
+    exit;
+}
 if ($METHOD === 'GET' && $PATH === '/mesicni-informace-o-spotrebe') {
     render('ext/pricing/consumption', ['title' => 'Měsíční informace o spotřebě tepla a teplé vody']);
     exit;

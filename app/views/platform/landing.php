@@ -38,6 +38,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
     <p class="lpx-eyebrow">Co jinde nemají</p>
     <h2>Umělá inteligence, která výboru ušetří večery</h2>
     <p class="lpx-intro">Web sám hlídá, co je v domě potřeba, připraví texty a odpoví sousedům na běžné otázky. Nic neodejde, nezaplatí se ani nerozhodne bez výboru – AI navrhuje, výbor schvaluje.</p>
+    <p class="lp-more"><a href="<?= url('/umela-inteligence') ?>">Vše o umělé inteligenci ve webu domu</a></p>
     <div class="lpx-ai-cols">
       <div><h3 class="lpx-ai-col">Pro výbor</h3>
         <ul class="lpx-ai-grid">
