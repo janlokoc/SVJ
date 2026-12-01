@@ -2832,3 +2832,6 @@ body.lp { position: relative; }
 .gal-grid img { border-radius: 8px; }
 .gal-admin li { display: grid; gap: .3rem; }
 @media print { .page-break { break-before: page; page-break-before: always; } }
+/* Doporučení dodavatelů: hodnocení vlastních dodavatelů pod sebou */
+.supplier-rate { padding: .8rem 0; border-top: 1px solid var(--line); }
+.supplier-rate:first-of-type { border-top: 0; }
