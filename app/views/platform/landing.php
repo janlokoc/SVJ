@@ -12,8 +12,11 @@ $editions = [
     'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování, převod obsahu za Vás zdarma', 'Aktuality automaticky v 5 jazycích', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . "\u{a0}použití AI měsíčně v ceně", 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
+$GLOBALS['FESTIVE_PAGE'] = true;   // vánoční ozdoby na úvodní stránce (1. 12.–6. 1.), návštěvník je vypne v patičce
+$chain = fn(string $side) => '<div class="festive-chain festive-chain-' . $side . '" aria-hidden="true">' . str_repeat('<i></i>', 12) . '</div>';
 ?>
-<section class="lpx-hero">
+<section class="lpx-hero<?= festive_on() ? ' is-festive' : '' ?>">
+  <?php if (festive_on()): ?><?= $chain('left') . $chain('right') ?><div class="festive-snow" aria-hidden="true"></div><?php endif ?>
   <div class="wrap lpx-hero-grid">
     <div class="lpx-hero-text">
       <p class="lpx-eyebrow">Pro společenství vlastníků jednotek</p>

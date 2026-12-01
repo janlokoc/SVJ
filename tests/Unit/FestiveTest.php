@@ -40,7 +40,7 @@ final class FestiveTest extends TestCase
         $this->assertStringContainsString("'site_glass', 'site_festive', 'meeting_negative'];", (string) file_get_contents($root . '/app/routes_admin.php'), 'ukládá se jako zaškrtávátko');
         $this->assertStringContainsString('vanoce|bez-ozdob', (string) file_get_contents($root . '/index.php'));
         $css = (string) file_get_contents($root . '/assets/style.css');
-        $this->assertStringContainsString('@media (prefers-reduced-motion: reduce) { .festive-lights i, .festive-snow { animation: none; }', $css);
+        $this->assertStringContainsString('@media (prefers-reduced-motion: reduce) { .festive-lights i, .festive-chain i, .festive-snow { animation: none; }', $css);
         $this->assertStringContainsString('pointer-events: none', $css);
         $this->assertStringContainsString('.festive-lights i:nth-child(n+25) { display: none; }', $css, 'nejvýš 24 světýlek – řídce');
     }

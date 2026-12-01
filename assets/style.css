@@ -2775,6 +2775,23 @@ html[data-ui="glass"] body {
 .festive-lights i:nth-child(n+9) { display: none; }   /* řídce jako opravdový řetěz: telefon 8, tablet 16, počítač 24 */
 @media (min-width: 700px) { .festive-lights i:nth-child(n+9) { display: block; } .festive-lights i:nth-child(n+17) { display: none; } }
 @media (min-width: 1100px) { .festive-lights i:nth-child(n+17) { display: block; } .festive-lights i:nth-child(n+25) { display: none; } }
+/* Úvodní stránka služby: svislé řetězy po stranách textu (drát + světýlka), jen v úvodní sekci. */
+.lpx-hero.is-festive { position: relative; }
+.festive-chain { position: absolute; top: 0; bottom: 0; width: 22px; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: .8rem 0; pointer-events: none; z-index: 1; }
+.festive-chain::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: rgba(60, 70, 60, .35); border-radius: 1px; }
+.festive-chain-left { left: max(4px, calc((100vw - 1120px) / 2 - 62px)); }
+.festive-chain-right { right: max(4px, calc((100vw - 1120px) / 2 - 62px)); }
+.festive-chain i { position: relative; width: 11px; height: 15px; border-radius: 50% 50% 45% 45%; background: #e2432b; box-shadow: 0 0 9px 2px currentColor; color: #e2432b; animation: festive-twinkle 2.4s ease-in-out infinite; }
+.festive-chain i:nth-child(odd) { transform: translateX(-5px) rotate(12deg); }
+.festive-chain i:nth-child(even) { transform: translateX(5px) rotate(-12deg); }
+.festive-chain i:nth-child(5n+2) { background: #3fbf4f; color: #3fbf4f; animation-delay: .4s; }
+.festive-chain i:nth-child(5n+3) { background: #f2c230; color: #f2c230; animation-delay: .8s; }
+.festive-chain i:nth-child(5n+4) { background: #3a8ff0; color: #3a8ff0; animation-delay: 1.2s; }
+.festive-chain i:nth-child(5n+5) { background: #e85aa6; color: #e85aa6; animation-delay: 1.6s; }
+.festive-chain i:nth-child(n+9) { display: none; }
+@media (min-width: 700px) { .festive-chain i:nth-child(n+9) { display: block; } }
+@media (max-width: 1279px) { .festive-chain { display: none; } }   /* vedle textu je místo až na širokém displeji */
+[data-theme="dark"] .festive-chain::before { background: rgba(220, 230, 220, .3); }
 @keyframes festive-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; box-shadow: 0 0 3px 1px currentColor; } }
 .festive-snow { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: .7;
   background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(2px 2px at 120px 80px, #fff, transparent), radial-gradient(3px 3px at 220px 150px, #fff, transparent),
@@ -2782,5 +2799,5 @@ html[data-ui="glass"] body {
   background-size: 320px 300px; animation: festive-snow 18s linear infinite; }
 html:not([data-theme="dark"]) .festive-snow { filter: drop-shadow(0 0 1px rgba(80, 100, 120, .55)); }
 @keyframes festive-snow { from { background-position: 0 -300px; } to { background-position: 40px 300px; } }
-@media (prefers-reduced-motion: reduce) { .festive-lights i, .festive-snow { animation: none; } .festive-snow { display: none; } }
-@media print { .festive-lights, .festive-snow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .festive-lights i, .festive-chain i, .festive-snow { animation: none; } .festive-snow { display: none; } }
+@media print { .festive-lights, .festive-chain, .festive-snow { display: none; } }

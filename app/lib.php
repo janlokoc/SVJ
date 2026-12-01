@@ -881,7 +881,8 @@ function festive_period(?string $today = null): bool
 function festive_available(?string $today = null): bool
 {
     try {
-        return festive_period($today) && defined('TENANT') && function_exists('setting') && setting('site_festive') === '1';
+        // Úvodní stránka služby (landing) má ozdoby v období vždy – nastaví $GLOBALS['FESTIVE_PAGE'] (12/2026).
+        return festive_period($today) && (!empty($GLOBALS['FESTIVE_PAGE']) || (defined('TENANT') && function_exists('setting') && setting('site_festive') === '1'));
     } catch (Throwable) {
         return false;
     }
