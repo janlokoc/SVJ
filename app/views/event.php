@@ -13,6 +13,7 @@
     <a class="more" href="<?= url('/terminy') ?>">Všechny termíny <?= icon('arrow') ?></a></p>
 
   <?php if (function_exists('hybrid_event_box')) { hybrid_event_box($ev); } ?>
+  <?php if (function_exists('brigade_event_box')) { brigade_event_box($ev); } ?>
   <?php if ($ev['rsvp']): ?>
     <section class="rsvp">
       <?php if ($att['units']): ?>
