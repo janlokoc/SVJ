@@ -893,6 +893,22 @@ function festive_on(?string $today = null): bool
 {
     return festive_available($today) && ($_COOKIE['svj_festive'] ?? '') !== 'off';
 }
+/** Hustota sněhu, kterou si návštěvník zvolil v patičce: low / mid (výchozí) / high. */
+function festive_snow(): string
+{
+    $v = (string) ($_COOKIE['svj_snow'] ?? '');
+    return in_array($v, ['low', 'high'], true) ? $v : 'mid';
+}
+/** Svítí světýlka? Návštěvník je může vypnout zvlášť a nechat jen sníh. */
+function festive_lights_on(): bool
+{
+    return ($_COOKIE['svj_lights'] ?? '') !== 'off';
+}
+/** Vrstva se sněhem v hustotě podle volby návštěvníka. */
+function festive_snow_html(): string
+{
+    return '<div class="festive-snow festive-snow-' . festive_snow() . '" aria-hidden="true"></div>';
+}
 /** Přepínač vzhledu do patičky. */
 function theme_switch(): string
 {
@@ -908,6 +924,16 @@ function theme_switch(): string
         $out .= '</span><span class="theme-switch" role="group" aria-label="Vánoční ozdoby" translate="no">';
         foreach (['vanoce' => [true, 'Vánoce'], 'bez-ozdob' => [false, 'Bez ozdob']] as $slug => [$val, $label]) {
             $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_on() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
+        }
+        if (festive_on()) {
+            $out .= '</span><span class="theme-switch" role="group" aria-label="Sníh" translate="no">';
+            foreach (['snih-malo' => ['low', 'Málo sněhu'], 'snih-stredne' => ['mid', 'Středně'], 'snih-hodne' => ['high', 'Hodně']] as $slug => [$val, $label]) {
+                $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_snow() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
+            }
+            $out .= '</span><span class="theme-switch" role="group" aria-label="Světýlka" translate="no">';
+            foreach (['svetla-zapnout' => [true, 'Světýlka'], 'svetla-vypnout' => [false, 'Bez světýlek']] as $slug => [$val, $label]) {
+                $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_lights_on() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
+            }
         }
     }
     return $out . '</span></span>';

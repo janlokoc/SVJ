@@ -2795,7 +2795,15 @@ body.lp { position: relative; }
   background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(2px 2px at 120px 80px, #fff, transparent), radial-gradient(3px 3px at 220px 150px, #fff, transparent),
     radial-gradient(2px 2px at 300px 40px, #fff, transparent), radial-gradient(3px 3px at 60px 200px, #fff, transparent), radial-gradient(2px 2px at 180px 260px, #fff, transparent);
   background-size: 320px 300px; animation: festive-snow 18s linear infinite; }
+/* Hustota sněhu podle volby v patičce: málo = řidší a průhlednější, hodně = druhá vrstva vloček s jiným rytmem. */
+.festive-snow-low { opacity: .45; background-size: 520px 480px; }
+.festive-snow-high { opacity: .9; }
+.festive-snow-high::after { content: ""; position: absolute; inset: 0; animation: festive-snow 11s linear infinite;
+  background-image: radial-gradient(4px 4px at 40px 60px, #fff, transparent), radial-gradient(3px 3px at 150px 20px, #fff, transparent), radial-gradient(4px 4px at 90px 170px, #fff, transparent),
+    radial-gradient(3px 3px at 200px 120px, #fff, transparent), radial-gradient(4px 4px at 10px 140px, #fff, transparent);
+  background-size: 230px 210px; }
+html:not([data-theme="dark"]) .festive-snow-high { filter: drop-shadow(0 0 1.5px rgba(60, 80, 100, .8)); }
 html:not([data-theme="dark"]) .festive-snow { filter: drop-shadow(0 0 1px rgba(80, 100, 120, .55)); }
 @keyframes festive-snow { from { background-position: 0 -300px; } to { background-position: 40px 300px; } }
-@media (prefers-reduced-motion: reduce) { .festive-lights i, .festive-chain i, .festive-snow { animation: none; } .festive-snow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .festive-lights i, .festive-chain i, .festive-snow, .festive-snow::after { animation: none; } .festive-snow { display: none; } }
 @media print { .festive-lights, .festive-chain, .festive-snow { display: none; } }

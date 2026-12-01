@@ -130,7 +130,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     </nav>
   </div>
 </header>
-<?php if (festive_on()): ?><div class="festive-lights" aria-hidden="true"><?php for ($fi = 0; $fi < 40; $fi++): ?><i></i><?php endfor ?></div><div class="festive-snow" aria-hidden="true"></div><?php endif ?>
+<?php if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-lights" aria-hidden="true"><?php for ($fi = 0; $fi < 40; $fi++): ?><i></i><?php endfor ?></div><?php endif ?><?= festive_snow_html() ?><?php endif ?>
 
 <?php if (!empty($GLOBALS['DEMO'])): ?>
 <div class="demo-bar" translate="no"><div class="wrap">

@@ -151,8 +151,13 @@ if (platform_enabled() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
 }
 // Světlý / tmavý vzhled / podle zařízení – volba návštěvníka, platí pro celou službu.
 // Platí i v konzoli platformy (/sprava/vzhled/…), kde se předpona /sprava odstraňuje až později.
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(svetly|tmavy|system|klasicky|glassy|vanoce|bez-ozdob)$~', $PATH, $tm)) {
-    if (in_array($tm[2], ['vanoce', 'bez-ozdob'], true)) {
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(svetly|tmavy|system|klasicky|glassy|vanoce|bez-ozdob|snih-malo|snih-stredne|snih-hodne|svetla-zapnout|svetla-vypnout)$~', $PATH, $tm)) {
+    $festiveCookie = ['expires' => time() + 60 * 86400, 'path' => '/', 'secure' => ($_SERVER['HTTPS'] ?? '') !== '' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax'];
+    if (str_starts_with($tm[2], 'snih-')) {
+        setcookie('svj_snow', ['snih-malo' => 'low', 'snih-stredne' => 'mid', 'snih-hodne' => 'high'][$tm[2]], $festiveCookie);   // hustota sněhu
+    } elseif (str_starts_with($tm[2], 'svetla-')) {
+        setcookie('svj_lights', $tm[2] === 'svetla-zapnout' ? 'on' : 'off', $festiveCookie);   // světýlka zvlášť, sníh zůstane
+    } elseif (in_array($tm[2], ['vanoce', 'bez-ozdob'], true)) {
         // Vánoční ozdoby: návštěvník si je může vypnout (platí do konce období, cookie na 60 dní).
         setcookie('svj_festive', $tm[2] === 'vanoce' ? 'on' : 'off', ['expires' => time() + 60 * 86400, 'path' => '/', 'secure' => ($_SERVER['HTTPS'] ?? '') !== '' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax']);
     } elseif (in_array($tm[2], ['klasicky', 'glassy'], true)) {
