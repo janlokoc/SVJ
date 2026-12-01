@@ -21,6 +21,11 @@
     <p class="hint">Export obsahuje osobní údaje obyvatel – uchovávejte ho bezpečně. Stažení se zapíše do záznamů. Své vlastní údaje si každý uživatel stáhne v Můj účet → Moje údaje a soukromí.</p>
   </section>
 
+  <section class="card" id="gdpr">
+    <h2>GDPR pro společenství</h2>
+    <p>Společenství je správcem osobních údajů vlastníků a obyvatel. Připravili jsme vzor <strong>záznamů o činnostech zpracování</strong> sestavený z toho, co Váš web eviduje, <strong>informaci pro obyvatele</strong> k vyvěšení a postup ke <strong>kamerovému systému</strong>.</p>
+    <p><a class="btn btn-ghost" href="<?= url('/admin/data-domu/gdpr') ?>">Otevřít GDPR balíček</a></p>
+  </section>
   <section class="card" id="smlouva">
     <h2>Smlouva o zpracování osobních údajů</h2>
     <?php if ($dpa): ?>

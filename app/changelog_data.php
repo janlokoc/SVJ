@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
+        ['new', 'GDPR pro společenství (Data a smlouva): vzor záznamů o činnostech zpracování z toho, co web domu eviduje, informace pro obyvatele k vyvěšení a postup ke kamerovému systému.'],
         ['new', 'Fotogalerie: alba z brigád, oprav a akcí – pro obyvatele, nebo veřejná. Fotky se při nahrání samy zmenší.'],
         ['new', 'Brigády: u termínu výbor napíše úkoly a poučení o bezpečnosti, sousedé se přihlásí na konkrétní práci a potvrdí poučení; listina k tisku.'],
         ['new', 'Stránka Stav služby (/stav): ohlášená servisní okna, cílová dostupnost a poslední změny; pro hlášení bezpečnostních problémů security.txt.'],

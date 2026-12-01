@@ -113,6 +113,10 @@ $dataPage = function (?string $error = null) {
         'files' => (int) val('SELECT COUNT(*) FROM documents WHERE filename IS NOT NULL'), 'size' => (int) val('SELECT COALESCE(SUM(size), 0) FROM documents WHERE filename IS NOT NULL')]);
 };
 $route('GET', '/admin/data-domu', fn() => $dataPage());
+$route('GET', '/admin/data-domu/gdpr', function () {
+    require_admin();
+    render('ext/gdpr/package', ['title' => 'GDPR – záznamy o zpracování a informace pro obyvatele', 'acts' => gdpr_activities()]);
+});
 $route('POST', '/admin/data-domu/export', function () use ($dataPage) {
     $admin = require_admin();
     if (!password_verify((string) ($_POST['current_password'] ?? ''), $admin['password_hash'])) {

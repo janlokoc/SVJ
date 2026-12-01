@@ -2831,3 +2831,4 @@ body.lp { position: relative; }
 .gal-albums .gal-meta { display: block; padding: 0 .7rem .6rem; color: var(--muted); font-size: .9rem; }
 .gal-grid img { border-radius: 8px; }
 .gal-admin li { display: grid; gap: .3rem; }
+@media print { .page-break { break-before: page; page-break-before: always; } }
