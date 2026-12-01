@@ -3,7 +3,7 @@ $prevName = month_label($prev); ?>
 <div class="wrap page narrow">
   <p><a href="<?= url('/admin/odecty') ?>">← Odečty měřidel</a> · <a href="<?= url('/admin/odecty/meridla') ?>">Měřidla a jejich jednotky</a></p>
   <header class="page-head"><h1>Dálkové odečty</h1>
-    <p class="lead">Od 1. 1. 2027 musí být měřidla tepla, teplé vody a indikátory topných nákladů odečitatelná na dálku a obyvatelé mají každý měsíc dostat informaci o své spotřebě. Data Vám dodá odečtová firma (soubor nebo automaticky) – web je ukáže obyvatelům a upozorní je.</p></header>
+    <p class="lead">Od 1. 1. 2027 musí být měřidla tepla, teplé vody a indikátory topných nákladů odečitatelná na dálku a obyvatelé mají každý měsíc dostat informaci o své spotřebě. Data Vám dodá odečtová firma (soubor nebo automaticky) – web je ukáže obyvatelům a upozorní je.</p><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/odecty/pripravenost') ?>">Připravenost na rok 2027</a></p></header>
 
   <section class="card">
     <h2>Stav za <?= e($prevName) ?></h2>

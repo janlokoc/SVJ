@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
+        ['new', 'Připravenost na dálkové odečty 2027: u každé jednotky, zda data chodí dálkově, kdy končí ověření měřidel, a kontrolní seznam povinností.'],
         ['new', 'Hledání v naskenovaných dokumentech: web rozpozná text skenů a fotek dokumentů, pokud to server umožňuje (program tesseract).'],
         ['new', 'Opakované termíny: úklid, schůze výboru nebo odečty založíte jednou a zvolíte, jak často a do kdy se opakují; řadu lze zrušit celou.'],
         ['new', 'GDPR pro společenství (Data a smlouva): vzor záznamů o činnostech zpracování z toho, co web domu eviduje, informace pro obyvatele k vyvěšení a postup ke kamerovému systému.'],
