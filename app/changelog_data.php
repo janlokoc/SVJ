@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.02.8', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Face ID po každém přihlášení heslem', 'items' => [
+        ['new', 'Po přihlášení heslem web nabídne přihlašování Face ID nebo otiskem prstu i později, nejen po úplně prvním přihlášení. Nabídka se ukáže jednou, jen na zařízení, které to umí; „Teď ne“ platí pro dané zařízení.'],
+    ]],
     ['version' => '2026.12.02.7', 'date' => '2026-12-02', 'title' => 'Snazší první přihlášení na mobilu', 'items' => [
         ['new', 'Po aktivaci účtu web jednou větou řekne, co na něm vlastník najde, a pomůže přidat web na plochu telefonu: na Androidu tlačítkem, na iPhonu obrázkovým postupem.'],
         ['new', 'Hned po aktivaci účtu jde zapnout přihlašování otiskem prstu nebo obličejem – bez dalšího zadávání hesla.'],

@@ -27,7 +27,7 @@ final class WelcomeOnboardingTest extends TestCase
         }
         $this->assertStringNotContainsString('style="', $html);
         $root = dirname(__DIR__, 2);
-        $this->assertStringContainsString("post('back') === 'vitejte' ? '/vitejte#bez-hesla'", (string) file_get_contents($root . '/app/ext/routes_passkey.php'));
+        $this->assertStringContainsString('$back === \'vitejte\' ? \'/vitejte#bez-hesla\'', (string) file_get_contents($root . '/app/ext/routes_passkey.php'));
         $js = (string) file_get_contents($root . '/assets/app.js');
         $this->assertStringContainsString('beforeinstallprompt', $js);
         $this->assertStringContainsString('[data-install-card]', $js);

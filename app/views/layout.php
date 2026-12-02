@@ -228,6 +228,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <?php if ($flash): ?>
     <div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?></div></div>
   <?php endif ?>
+  <?= function_exists('passkey_offer_html') ? passkey_offer_html($path) : '' ?>
   <?php if ($inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; } ?>
   <?php if (!$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; } ?>
   <?= $content ?>

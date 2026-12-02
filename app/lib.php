@@ -2071,9 +2071,13 @@ function login_failed(string $email, string $what = 'login_failed'): void
     q('INSERT INTO login_attempts (ip, at, email) VALUES (?,?,?)', [client_ip(), time(), mb_strtolower($email)]);
     audit($what, $email);
 }
-function finish_login(array $u, mixed $after): never
+function finish_login(array $u, mixed $after, string $method = 'password'): never
 {
     login_user($u);
+    // Kdo se nepřihlásil passkey, tomu web jednou nabídne přihlašování otiskem / Face ID (passkey_offer_html v rozvržení).
+    if ($method !== 'passkey') {
+        $_SESSION['pk_offer'] = 1;
+    }
     q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$u['id']]);
     q('DELETE FROM login_attempts WHERE ip = ? OR email = ?', [client_ip(), mb_strtolower($u['email'])]);
     audit('login', $u['email']);
