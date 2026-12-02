@@ -61,4 +61,16 @@ final class LayoutNavTest extends TestCase
         $this->assertContains('/admin/sms', ADMIN_HUBS[2][1]);
         $this->assertStringContainsString('.admin-tabs a[aria-current]', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
     }
+
+    /** Stránka „Připravujeme“ (např. Bankovní identita) nezvýrazní v menu i Předplatné a kredit (oprava 12/2026). */
+    public function testPlannedFeaturePageDoesNotHighlightSubscription(): void
+    {
+        $this->assertFalse(admin_nav_active('/admin/predplatne', '/admin/predplatne/funkce/bankid'));
+        $this->assertTrue(admin_nav_active('/admin/predplatne', '/admin/predplatne'));
+        $this->assertTrue(admin_nav_active('/admin/predplatne', '/admin/predplatne/objednavka'));
+        $this->assertTrue(admin_nav_active('/admin/shromazdeni', '/admin/terminy/5/prezence-na-miste'));
+        $this->assertFalse(admin_nav_active('/admin/terminy', '/admin/terminy/5/prezence-na-miste'));
+        $this->assertTrue(admin_nav_active('/admin/rezervace', '/admin/prostory/3'));
+        $this->assertFalse(admin_nav_active('/admin', '/admin/platby'));
+    }
 }

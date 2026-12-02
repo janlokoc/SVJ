@@ -1764,6 +1764,25 @@ function unit_area_label(mixed $area): string
  * Položky menu administrace spojené do jedné (12/2026): [název v menu, [adresy částí v pořadí záložek]].
  * V menu je odkaz na první dostupnou část, na stránce části se ostatní ukážou jako záložky.
  */
+/**
+ * Je položka menu administrace aktivní na adrese $path? Podle začátku adresy, s výjimkami: stránky shromáždění
+ * pod /admin/terminy/{id}/… patří k Shromáždění; stránky „Připravujeme“ (/admin/predplatne/funkce/…) mají v menu vlastní
+ * položku, takže se nezvýrazní i Předplatné a kredit (oprava 12/2026).
+ */
+function admin_nav_active(string $href, string $path): bool
+{
+    if ($href === '/admin') {
+        return $path === '/admin';
+    }
+    $assemblyPage = (bool) preg_match('~^/admin/terminy/\d+/(ucast|prezence|podklady|zapis|protokol-hlasovani)~', $path);
+    return match ($href) {
+        '/admin/shromazdeni' => $path === $href || str_starts_with($path, $href . '/') || $assemblyPage,
+        '/admin/terminy' => str_starts_with($path, $href) && !$assemblyPage,
+        '/admin/predplatne' => str_starts_with($path, $href) && !str_starts_with($path, '/admin/predplatne/funkce/'),
+        default => str_starts_with($path, $href) || ($href === '/admin/rezervace' && str_starts_with($path, '/admin/prostory'))
+            || ($href === '/admin/rejstriky' && str_starts_with($path, '/admin/insolvence')),
+    };
+}
 const ADMIN_HUBS = [
     ['Shromáždění', ['/admin/shromazdeni', '/admin/shromazdeni-online']],
     ['Vývěska a plakát', ['/admin/vyveska', '/admin/plakat']],

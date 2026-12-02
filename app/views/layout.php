@@ -156,14 +156,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
             $adminGroups[$extGroup][] = $extHref;
         }
     }
-    // Stránky shromáždění pod /admin/terminy/{id}/… (prezence, přihlášky, podklady, zápis, protokol) patří do sekce Shromáždění.
-    $assemblyPage = (bool) preg_match('~^/admin/terminy/\d+/(ucast|prezence|podklady|zapis|protokol-hlasovani)~', $path);
-    $adminActive = fn(string $href) => $href === '/admin' ? $path === '/admin' : match ($href) {
-        '/admin/shromazdeni' => $path === $href || str_starts_with($path, $href . '/') || $assemblyPage,
-        '/admin/terminy' => str_starts_with($path, $href) && !$assemblyPage,
-        default => str_starts_with($path, $href) || ($href === '/admin/rezervace' && str_starts_with($path, '/admin/prostory'))
-            || ($href === '/admin/rejstriky' && str_starts_with($path, '/admin/insolvence')),
-    };
+    $adminActive = fn(string $href) => admin_nav_active($href, $path);
     // Související stránky jsou v menu jedna položka; na stránce se jejich části ukážou jako záložky nahoře (12/2026 – menu bylo příliš dlouhé).
     $adminHubs = ADMIN_HUBS;
     $hubOf = [];
