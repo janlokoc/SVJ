@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.02.5', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Tiskové sestavy pro nástěnku a schránky', 'items' => [
+    ['version' => '2026.12.02.5', 'date' => '2026-12-02', 'title' => 'Tiskové sestavy pro nástěnku a schránky', 'items' => [
         ['new', 'Tiskové sestavy: všechno, co web umí vytisknout, na jednom místě – nástěnka a schránky, shromáždění, hlasování a podklady pro výbor.'],
         ['new', 'Vývěska na nástěnku pro sousedy bez internetu: vyberete, co na ní bude – registrace na web s QR kódem, oznámení celým textem, nejbližší shromáždění s programem, termíny, havarijní telefony a kontakty na výbor.'],
         ['new', 'Pozvánky na web do schránek: pro každou jednotku zvlášť, s QR kódem, který rovnou vybere jednotku při registraci; výchozí jen pro jednotky, kde ještě nikdo nemá účet.'],
