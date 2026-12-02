@@ -2865,3 +2865,49 @@ body.lp { position: relative; }
   .pack-ballots .ballot:last-child { break-after: auto; page-break-after: auto; }
   .pack-ballots .sign-row { margin-top: 1.2rem; }
 }
+
+/* Shromáždění (app/ext/shromazdeni_lib.php): skupiny hlasovacích karet, sčítání karet, kroky shromáždění */
+.card-badge { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9rem; padding: 0 .35rem; border-radius: 6px; font-weight: 800; background: var(--grp-bg, #7d8590); color: var(--grp-fg, #fff); border: 1px solid rgba(0, 0, 0, .3); -webkit-print-color-adjust: exact; print-color-adjust: exact; vertical-align: middle; }
+.card-badge-big { min-width: 3rem; height: 3rem; font-size: 1.6rem; border-radius: 8px; }
+.card-c-d62828 { --grp-bg: #d62828; --grp-fg: #fff; }
+.card-c-1d63c8 { --grp-bg: #1d63c8; --grp-fg: #fff; }
+.card-c-2a9d3f { --grp-bg: #2a9d3f; --grp-fg: #fff; }
+.card-c-e9c400 { --grp-bg: #e9c400; --grp-fg: #000; }
+.card-c-f07f13 { --grp-bg: #f07f13; --grp-fg: #000; }
+.card-c-7b3fb5 { --grp-bg: #7b3fb5; --grp-fg: #fff; }
+.card-c-e4609b { --grp-bg: #e4609b; --grp-fg: #000; }
+.card-c-7a5230 { --grp-bg: #7a5230; --grp-fg: #fff; }
+.card-c-17a2b8 { --grp-bg: #17a2b8; --grp-fg: #000; }
+.card-c-7d8590 { --grp-bg: #7d8590; --grp-fg: #fff; }
+.card-c-111111 { --grp-bg: #111111; --grp-fg: #fff; }
+.card-c-ffffff { --grp-bg: #ffffff; --grp-fg: #000; }
+.vote-card[data-group] { position: relative; padding-left: calc(1.2rem + 14px); }
+.vote-card-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: var(--grp-bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.vote-card-group { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; font-weight: 700; }
+.card-tally { margin: .6rem 0; }
+.card-tally caption { text-align: left; font-weight: 700; padding: .3rem 0; }
+.card-tally .input-count { width: 4.5rem; }
+.card-tally tr.is-over td { background: var(--warn-soft); }
+.card-tally tr.is-over [data-card-rest] { color: var(--warn); font-weight: 700; }
+.assembly-panel { margin: .6rem 0; display: grid; gap: .5rem; }
+.assembly-phone { padding: .6rem .8rem; border-radius: 8px; background: var(--surface-2); }
+.assembly-phone p { margin: 0 0 .4rem; }
+.assembly-detail .st-progress a { color: inherit; text-decoration: none; }
+.assembly-notice { align-items: end; flex-wrap: wrap; }
+.assembly-methods { margin: .3rem 0 .6rem; padding-left: 1.2rem; }
+.assembly-qr { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.assembly-qr svg { width: 140px; height: 140px; background: #fff; padding: 6px; border-radius: 6px; }
+.assembly-points { margin: .2rem 0 .5rem; padding-left: 1.4rem; }
+.assembly-points li { margin: .15rem 0; }
+.assembly-point legend { font-weight: 700; }
+.assembly-point.is-empty { border-style: dashed; }
+.assembly-point .point-order input { width: 4.5rem; }
+.assembly-point .point-title, .assembly-point .point-motion { flex: 1 1 18rem; }
+.result-list { list-style: none; padding: 0; margin: .3rem 0; display: grid; gap: .3rem; }
+.result-list li { padding: .35rem .6rem; border-radius: 6px; border-left: 4px solid var(--line); background: var(--surface-2); }
+.result-list li.is-passed { border-left-color: var(--ok); }
+.result-list li.is-failed { border-left-color: var(--warn); }
+.assembly-vote-call .btn-big { width: 100%; }
+.card-groups .input-short { width: 6rem; }
+@media print { .pack-groups td { height: 2.2rem; } }
+.tag-warn { background: var(--warn-soft); color: var(--warn); }

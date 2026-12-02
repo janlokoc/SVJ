@@ -1765,7 +1765,7 @@ function unit_area_label(mixed $area): string
  * V menu je odkaz na první dostupnou část, na stránce části se ostatní ukážou jako záložky.
  */
 const ADMIN_HUBS = [
-    ['Termíny', ['/admin/terminy', '/admin/shromazdeni-online']],
+    ['Shromáždění', ['/admin/shromazdeni', '/admin/shromazdeni-online']],
     ['Vývěska a plakát', ['/admin/vyveska', '/admin/plakat']],
     ['E-maily', ['/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms']],
     ['Hlasování a ankety', ['/admin/hlasovani', '/admin/ankety']],
@@ -2511,6 +2511,10 @@ const ADMIN_ACTIONS = [
     '/admin/ankety/(\d+)' => ['Úprava ankety', 'surveys', 'title'],
     '/admin/ankety/(\d+)/smazat' => ['Smazání ankety', 'surveys', 'title'],
     '/admin/terminy/(\d+)/ucast' => ['Zápis účasti na shromáždění', 'events', 'title'],
+    '/admin/shromazdeni/(\d+)' => ['Svolání a zápis shromáždění', 'events', 'title'],
+    '/admin/shromazdeni/(\d+)/program' => ['Program shromáždění', 'events', 'title'],
+    '/admin/shromazdeni/(\d+)/hlasovani' => ['Hlasování na shromáždění (karty, mobily)', 'events', 'title'],
+    '/admin/shromazdeni/skupiny' => ['Skupiny hlasovacích karet', null, null],
     '/admin/uzivatele/novy' => ['Založení účtu', null, null],
     '/admin/uzivatele/(\d+)' => ['Úprava účtu', 'users', 'email'],
     '/admin/uzivatele/(\d+)/smazat' => ['Smazání účtu', 'users', 'email'],

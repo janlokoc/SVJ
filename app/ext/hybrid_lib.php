@@ -589,6 +589,10 @@ function hybrid_online_votes(int $eventId): array
 /** Kolik hlasů přišlo online a kolik na místě (z výsledku motion_result). */
 function hybrid_motion_split(array $res): string
 {
+    // Hlasovalo se i kartami po skupinách nebo mobilem v sále: popis všech způsobů (app/ext/shromazdeni_lib.php).
+    if (function_exists('assembly_method_split') && ($all = assembly_method_split($res)) !== '') {
+        return $all;
+    }
     $by = $res['byMode'] ?? null;
     if (!$by || array_sum($by['online'] ?? []) === 0) {
         return '';

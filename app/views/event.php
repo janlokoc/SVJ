@@ -1,6 +1,6 @@
-<?php $t = strtotime($ev['event_date']); ?>
+<?php $t = strtotime($ev['event_date']); $isAssembly = function_exists('assembly_is') && assembly_is($ev); $listUrl = $isAssembly ? '/shromazdeni' : '/terminy'; ?>
 <div class="wrap page narrow">
-  <p class="crumbs"><a href="<?= url('/terminy') ?>">← Termíny</a></p>
+  <p class="crumbs"><a href="<?= url($listUrl) ?>">← <?= $isAssembly ? 'Shromáždění' : 'Termíny' ?></a></p>
   <p class="eyebrow"><?= weekday_name((int) date('w', $t)) ?> <?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?></p>
   <h1><?= e($ev['title']) ?></h1>
   <?= aif_tr_note($ev) ?>
@@ -10,8 +10,9 @@
       <a class="btn btn-small btn-ghost" href="<?= e(google_calendar_url($ev)) ?>" target="_blank" rel="noopener noreferrer">Google Kalendář</a>
       <a class="btn btn-small btn-ghost" href="<?= e(outlook_calendar_url($ev)) ?>" target="_blank" rel="noopener noreferrer">Outlook – pracovní nebo školní účet</a>
       <a class="btn btn-small btn-ghost" href="<?= e(outlook_calendar_url($ev, 'outlook.live.com')) ?>" target="_blank" rel="noopener noreferrer">Outlook – osobní účet (outlook.com, hotmail)</a></details>
-    <a class="more" href="<?= url('/terminy') ?>">Všechny termíny <?= icon('arrow') ?></a></p>
+    <a class="more" href="<?= url($listUrl) ?>"><?= $isAssembly ? 'Všechna shromáždění' : 'Všechny termíny' ?> <?= icon('arrow') ?></a></p>
 
+  <?php if ($isAssembly) { assembly_resident_box($ev); } ?>
   <?php if (function_exists('hybrid_event_box')) { hybrid_event_box($ev); } ?>
   <?php if (function_exists('brigade_event_box')) { brigade_event_box($ev); } ?>
   <?php if ($ev['rsvp']): ?>
@@ -72,5 +73,5 @@
   <?php if ($ev['program'] !== ''): ?><h2>Program</h2><div class="prose"><?= format_text($ev['program'], true) ?></div><?php endif ?>
   <?php if ($evDocs): ?><h2>Podklady</h2><?php $docs = $evDocs; require __DIR__ . '/_doclist.php'; ?><?php endif ?>
   <?php if ($evPolls): ?><h2>Hlasování</h2><ul class="thread-list"><?php foreach ($evPolls as $pl): ?><li><a href="<?= url('/hlasovani/' . $pl['id']) ?>"><span class="thread-title"><?= e($pl['title']) ?></span><span class="thread-meta"><?= POLL_STATES[poll_state($pl)] ?></span></a></li><?php endforeach ?></ul><?php endif ?>
-  <?php if (is_admin()): ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/ucast') ?>">Přehled účasti pro výbor</a></p><?php endif ?>
+  <?php if (is_admin()): ?><p><a class="btn btn-small btn-ghost" href="<?= url($isAssembly ? '/admin/shromazdeni/' . $ev['id'] : '/admin/terminy/' . $ev['id'] . '/ucast') ?>"><?= $isAssembly ? 'Shromáždění v administraci' : 'Přehled účasti pro výbor' ?></a></p><?php endif ?>
 </div>
