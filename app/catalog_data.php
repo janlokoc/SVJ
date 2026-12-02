@@ -53,7 +53,7 @@ return [
         ['key' => 'sablony-emailu', 'plan' => 'sablony-emailu', 'name' => 'Texty automatických e-mailů', 'for' => ['vybor'], 'admin' => ['/admin/texty-emailu'],
             'problem' => 'Automatické e-maily zní cize a sousedé je berou jako reklamu.',
             'gain' => 'Pozvánky a upomínky mají Vaše oslovení a podpis, jako byste je psali sami.'],
-        ['key' => 'vyveska', 'name' => 'Vývěska a plakát do vchodu', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/vyveska', '/admin/plakat'],
+        ['key' => 'vyveska', 'name' => 'Vývěska, plakát a tiskové sestavy', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/vyveska', '/admin/plakat', '/admin/tisk'],
             'problem' => 'Papíry na nástěnce zastarají a nikdo je nesundá.',
             'gain' => 'Veřejná stránka s oznámeními a havarijními čísly; plakát s QR kódem ke vchodu ji otevře v telefonu.'],
         ['key' => 'jazyky', 'plan' => 'jazyky', 'name' => 'Jazykové verze', 'for' => ['vlastnici'], 'admin' => ['/admin/preklady'],

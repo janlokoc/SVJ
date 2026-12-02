@@ -1968,6 +1968,49 @@ a.dash-tile:hover { border-color: var(--primary); }
   .poster-lead, .poster-steps { font-size: 14pt; }
   .dpa-doc .prose { font-size: 10.5pt; }
 }
+/* Vývěska k tisku na nástěnku a pozvánky do schránek (12/2026) */
+.board-print-tools { margin-bottom: 1rem; }
+.board-print, .letter { max-width: 190mm; margin: 0 auto 1.5rem; padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.bp-head { text-align: center; border-bottom: 2px solid currentColor; margin-bottom: 1rem; padding-bottom: .5rem; }
+.bp-head h1 { margin: .2rem 0; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.bp-date { margin: 0; color: var(--muted); }
+.board-print section { margin: 0 0 1.1rem; break-inside: avoid; }
+.board-print h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
+.bp-join { display: grid; grid-template-columns: minmax(0, 42mm) 1fr; gap: 1.2rem; align-items: center; border: 2px solid currentColor; border-radius: 10px; padding: 1rem; }
+.bp-qr svg, .letter-qr svg { width: 100%; height: auto; display: block; }
+.bp-web { font-size: 1.3rem; font-weight: 700; word-break: break-all; margin: 0 0 .4rem; }
+.bp-join ol { margin: 0 0 .4rem; padding-left: 1.3rem; }
+.bp-post { border-top: 1px solid var(--line); padding-top: .5rem; margin-top: .5rem; }
+.bp-post h3 { margin: 0 0 .3rem; font-size: 1.15rem; }
+.bp-post h3 small { font-weight: 400; color: var(--muted); }
+.bp-list { padding-left: 1.2rem; margin: 0; line-height: 1.6; }
+.bp-when { font-size: 1.15rem; }
+.bp-foot { text-align: center; margin-top: 1rem; }
+.letter { text-align: center; }
+.letter-to { font-size: clamp(1.5rem, 5vw, 2.2rem); margin: .3rem 0 .8rem; }
+.letter-to span { font-size: .7em; font-weight: 400; }
+.letter-lead { font-size: 1.15rem; max-width: 34em; margin: 0 auto; }
+.letter-qr { width: min(60vw, 70mm); margin: 1rem auto .4rem; }
+.letter-offline { max-width: 34em; margin: 1.2rem auto 0; padding: .8rem; border: 1px dashed currentColor; border-radius: 8px; }
+.bp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.bp-table td:first-child { width: 45%; }
+.bp-table td.bp-phone { width: 22%; }
+.bp-table td:last-child { word-break: break-all; }
+.bp-table td { padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.bp-table .bp-phone { font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+.bp-contacts.is-emergency { border: 2px solid currentColor; border-radius: 10px; padding: .8rem; }
+.print-hub-list { list-style: none; padding: 0; margin: 0; }
+.print-hub-list li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.print-hub-list li:last-child { border-bottom: 0; }
+@media (max-width: 560px) { .bp-join { grid-template-columns: 1fr; } .bp-qr { max-width: 50mm; margin: 0 auto; } }
+@media print {
+  .board-print, .letter { border: 0; border-radius: 0; padding: 0; max-width: none; margin: 0; background: #fff; color: #000; }
+  .board-print { font-size: 12.5pt; }
+  .letter { break-after: page; page-break-after: always; font-size: 13pt; }
+  .letter:last-of-type { break-after: auto; page-break-after: auto; }
+  .bp-head h1 { font-size: 24pt; }
+  .letter-qr { width: 70mm; }
+}
 /* ---------- Modul F: provoz domu (vyúčtování služeb, plán oprav a fond oprav, smlouvy a pojištění) ---------- */
 .modf-links { margin-top: -.4rem; }
 .modf-alert p { margin: 0 0 .4rem; }

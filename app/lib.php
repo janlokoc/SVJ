@@ -1785,7 +1785,7 @@ function admin_nav_active(string $href, string $path): bool
 }
 const ADMIN_HUBS = [
     ['Shromáždění', ['/admin/shromazdeni', '/admin/shromazdeni-online']],
-    ['Vývěska a plakát', ['/admin/vyveska', '/admin/plakat']],
+    ['Tisk a nástěnka', ['/admin/tisk', '/admin/vyveska', '/admin/plakat']],
     ['E-maily', ['/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms']],
     ['Hlasování a ankety', ['/admin/hlasovani', '/admin/ankety']],
     ['Platby a účetnictví', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi']],

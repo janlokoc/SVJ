@@ -36,7 +36,9 @@ $joinForm = function (string $token) {
         return;
     }
     $units = all('SELECT * FROM units ORDER BY entrance, number');
-    $in = ['name' => '', 'email' => '', 'phone' => '', 'kind' => 'owner', 'unit_id' => 0, 'note' => ''];
+    // ?jednotka=ID z pozvánky do schránky (QR kód) jednotku předvybere – obyvatel ji může změnit.
+    $pre = (int) ($_GET['jednotka'] ?? 0);
+    $in = ['name' => '', 'email' => '', 'phone' => '', 'kind' => 'owner', 'unit_id' => $pre && val('SELECT 1 FROM units WHERE id = ?', [$pre]) ? $pre : 0, 'note' => ''];
     $errors = [];
     $done = false;
     if ($GLOBALS['METHOD'] === 'POST') {
