@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.02.7', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Snazší první přihlášení na mobilu', 'items' => [
+    ['version' => '2026.12.02.7', 'date' => '2026-12-02', 'title' => 'Snazší první přihlášení na mobilu', 'items' => [
         ['new', 'Po aktivaci účtu web jednou větou řekne, co na něm vlastník najde, a pomůže přidat web na plochu telefonu: na Androidu tlačítkem, na iPhonu obrázkovým postupem.'],
         ['new', 'Hned po aktivaci účtu jde zapnout přihlašování otiskem prstu nebo obličejem – bez dalšího zadávání hesla.'],
     ]],
