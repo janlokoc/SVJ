@@ -122,4 +122,26 @@ final class PrintBoardLettersTest extends TestCase
         $this->assertTrue(admin_nav_active('/admin/tisk', '/admin/tisk'));
         $this->assertContains('/admin/tisk', array_merge(...array_column(ADMIN_HUBS, 1)), 'v menu v části Tisk a nástěnka');
     }
+
+    /** Každá tisková sestava má na každé stránce QR kód stránky, odkud je (okrajové pole @page v samostatném CSS). */
+    public function testPrintSourceQrOnEveryPage(): void
+    {
+        $this->assertSame('/aktuality', print_source_url('/admin/vyveska/tisk'));
+        $this->assertSame('/kontakty', print_source_url('/admin/kontakty/tisk'));
+        $this->assertSame('/hlasovani/7', print_source_url('/admin/hlasovani/7/listky'));
+        $this->assertSame('/admin/predani', print_source_url('/admin/predani'), 'sestavy výboru vedou na sebe');
+        $this->assertStringEndsWith('/3', (string) print_source_url('/admin/terminy/3/zapis'), 'zápis vede na stránku shromáždění/termínu');
+        $this->assertNull(print_source_url('/admin/jednotky/stitky/1/tisk'), 'štítky na zvonky QR kód nemají');
+        $this->assertNull(print_source_url('/admin/terminy'), 'běžná stránka není sestava');
+        $css = print_source_css('/admin/kontakty/tisk', '2026-12-02');
+        $this->assertStringContainsString('@bottom-right { content: url("data:image/svg+xml;base64,', $css);
+        $this->assertStringContainsString('/kontakty  ·  vytištěno 2. 12. 2026', $css);
+        $this->assertStringContainsString('margin-bottom: 24mm', $css);
+        $this->assertSame('', print_source_css('/admin'));
+        $this->assertStringContainsString('/tisk/zdroj.css?z=%2Fadmin%2Fkontakty%2Ftisk', print_source_link('/admin/kontakty/tisk'));
+        $this->assertSame('', print_source_link('/admin'));
+        foreach (['layout.php', 'layout_bare.php'] as $l) {
+            $this->assertStringContainsString('print_source_link(', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/' . $l), $l);
+        }
+    }
 }

@@ -90,7 +90,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="<?= e(mb_substr(site('title'), 0, 14)) ?>">
 <meta name="theme-color" content="<?= e(LOOK_COLORS[site_look_used()]) ?>">
-<link rel="stylesheet" href="<?= asset('style.css') ?>">
+<link rel="stylesheet" href="<?= asset('style.css') ?>"><?= print_source_link($path) ?>
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <body<?= $inAdmin ? ' class="in-admin"' : '' ?>>

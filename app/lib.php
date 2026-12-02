@@ -1783,6 +1783,47 @@ function admin_nav_active(string $href, string $path): bool
             || ($href === '/admin/rejstriky' && str_starts_with($path, '/admin/insolvence')),
     };
 }
+/**
+ * Tiskové sestavy (12/2026): odkud sestava je – adresa stránky na webu, kterou ukáže QR kód v patičce každé vytištěné
+ * stránky. Sestavy pro obyvatele vedou na stránku, kterou obyvatel otevře (zápis → stránka shromáždění), sestavy pro výbor
+ * na sebe. Null = stránka není tisková sestava, nebo QR kód nemá (štítky na zvonky, listy s QR pro úklid, plakát a pozvánky – ty QR mají).
+ */
+function print_source_url(string $path): ?string
+{
+    $assembly = fn(int $id) => function_exists('assembly_event_path') ? assembly_event_path($id) : '/terminy/' . $id;
+    return match (true) {
+        $path === '/admin/vyveska/tisk' => '/aktuality',
+        $path === '/admin/kontakty/tisk' => '/kontakty',
+        (bool) preg_match('~^/admin/terminy/(\d+)/(podklady|prezence|zapis|protokol-hlasovani)$~', $path, $m) => $assembly((int) $m[1]),
+        (bool) preg_match('~^/terminy/(\d+)/plna-moc$~', $path, $m) => $assembly((int) $m[1]),
+        (bool) preg_match('~^/admin/hlasovani/(\d+)/(listky|protokol)$~', $path, $m) => '/hlasovani/' . $m[1],
+        (bool) preg_match('~^/admin/(predani|data-domu/gdpr|data-domu/smlouva|odecty/protokol/\d{4}-\d{2}|jednotky/\d+/potvrzeni-dluhy|schuze-vyboru/\d+/zapis)$~', $path) => $path,
+        default => null,
+    };
+}
+/** Odkaz na styl patičky tiskové sestavy (do <head> za style.css), nebo '' – stránka není tisková sestava. */
+function print_source_link(string $path): string
+{
+    return print_source_url($path) === null ? '' : '<link rel="stylesheet" media="print" href="' . e(url('/tisk/zdroj.css?z=' . rawurlencode($path))) . '">';
+}
+/**
+ * Patička na každé vytištěné stránce sestavy: v dolním okraji stránky (@page okrajová pole – opakují se na každé stránce
+ * a nepřekryjí text) QR kód a adresa zdroje. Samostatný soubor CSS, protože CSP nepovoluje vložené styly.
+ */
+function print_source_css(string $path, ?string $today = null): string
+{
+    $src = print_source_url($path);
+    if ($src === null) {
+        return '';
+    }
+    $url = absolute_url($src);
+    $svg = preg_replace('~^<svg ~', '<svg width="62" height="62" ', qr_svg($url, 'QR kód zdroje sestavy'));
+    $text = 'Online: ' . preg_replace('~^https?://~', '', $url) . '  ·  vytištěno ' . cz_date($today ?? date('Y-m-d'));
+    $q = fn(string $v) => '"' . addcslashes($v, "\"\\\n") . '"';
+    return "@page {\n  margin-bottom: 24mm;\n"
+        . '  @bottom-right { content: url(' . $q('data:image/svg+xml;base64,' . base64_encode((string) $svg)) . "); vertical-align: middle; text-align: right; }\n"
+        . '  @bottom-left { content: ' . $q($text) . "; font-size: 8pt; color: #444; vertical-align: middle; }\n}\n";
+}
 const ADMIN_HUBS = [
     ['Shromáždění', ['/admin/shromazdeni', '/admin/shromazdeni-online']],
     ['Tisk a nástěnka', ['/admin/tisk', '/admin/vyveska', '/admin/plakat']],

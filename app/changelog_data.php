@@ -14,6 +14,7 @@ return [
         ['new', 'Vývěska na nástěnku pro sousedy bez internetu: vyberete, co na ní bude – registrace na web s QR kódem, oznámení celým textem, nejbližší shromáždění s programem, termíny, havarijní telefony a kontakty na výbor.'],
         ['new', 'Pozvánky na web do schránek: pro každou jednotku zvlášť, s QR kódem, který rovnou vybere jednotku při registraci; výchozí jen pro jednotky, kde ještě nikdo nemá účet.'],
         ['new', 'Kontakty k tisku: výbor, správa domu a havarijní telefony na jedné stránce A4.'],
+        ['new', 'Každá tisková sestava (zápis, prezenční listina, hlasovací lístky, vývěska, kontakty…) má na každé stránce dole QR kód a adresu stránky na webu, odkud je, a datum vytištění.'],
     ]],
     ['version' => '2026.12.02.4', 'date' => '2026-12-02', 'title' => 'Menu administrace a hlasování mobilem', 'items' => [
         ['new', 'Formulář shromáždění vysvětluje, že prezenční shromáždění může mít hlasování mobilem v sále – bez videohovoru, bez online formy.'],

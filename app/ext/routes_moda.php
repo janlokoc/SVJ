@@ -97,6 +97,14 @@ $route('GET', '/admin/plakat/schranky', function () {
     render('ext/moda/letters', ['title' => 'Pozvánky do schránek', 'letters' => moda_letters($all), 'all' => $all, 'p' => moda_poster(false),
         'hasJoin' => moda_join_link() !== '', 'contact' => moda_print_contact()]);
 });
+// Patička tiskových sestav (QR kód zdroje na každé stránce): CSS se okrajovým polem @page, viz print_source_css().
+$route('GET', '/tisk/zdroj\.css', function () {
+    require_login();
+    header('Content-Type: text/css; charset=utf-8');
+    header('Cache-Control: private, max-age=0');
+    echo print_source_css((string) ($_GET['z'] ?? ''));
+    exit;
+});
 $route('GET', '/admin/tisk', function () {
     require_admin();
     render('ext/moda/print_hub', ['title' => 'Tiskové sestavy', 'groups' => moda_print_catalog()]);

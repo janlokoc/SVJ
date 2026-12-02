@@ -7,6 +7,7 @@
 <title><?= e(($title ?? '') . ' · ' . site('name')) ?></title>
 <link rel="icon" href="<?= asset('favicon.svg') ?>" type="image/svg+xml">
 <link rel="stylesheet" href="<?= asset('style.css') ?>">
+<?= print_source_link($GLOBALS['PATH'] ?? '') ?>
 <?php /* Až za style.css: styl konkrétní stránky (např. @page arch štítků bez okrajů) musí mít přednost před obecným. */ ?>
 <?= $GLOBALS['HEAD_EXTRA'] ?? '' ?>
 </head>
