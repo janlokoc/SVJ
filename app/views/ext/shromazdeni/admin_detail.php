@@ -30,7 +30,7 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
   <?php require __DIR__ . '/../../_errors.php'; ?>
 
   <ol class="st-progress" aria-label="Kroky shromáždění">
-    <?php foreach ($order as $i => $k): ?><li class="<?= $i < $cur ? 'is-done' : ($i === $cur ? 'is-current' : '') ?>"><a href="#<?= $k ?>"><span><?= $i + 1 ?>. <?= e($phases[$k]) ?></span></a></li><?php endforeach ?>
+    <?php foreach ($order as $i => $k): ?><li class="<?= $i < $cur ? 'is-done' : ($i === $cur ? 'is-current' : '') ?>"<?= $i === $cur ? ' aria-current="step"' : '' ?>><a href="#<?= $k ?>"><span><?= $i + 1 ?></span> <?= e($phases[$k]) ?></a></li><?php endforeach ?>
   </ol>
 
   <details class="card st-phase<?= $cur > 0 ? ' is-done' : '' ?>" id="svolani"<?= $o['step'] === 'svolani' || $o['step'] === 'pred' ? ' open' : '' ?>>

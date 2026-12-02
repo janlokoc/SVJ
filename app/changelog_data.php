@@ -9,6 +9,13 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.03.1', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Shromáždění: vlastní sekce, program po bodech a hlasování kartami', 'items' => [
+        ['new', 'Shromáždění má vlastní sekci v administraci i v menu pro obyvatele: připravovaná shromáždění a archiv s výsledky usnesení a zápisy. Stránka shromáždění vede výbor po krocích svolání, příprava, na místě a po shromáždění a hlídá lhůtu pozvánky.'],
+        ['new', 'Program shromáždění po bodech: u každého bodu název, zda se o něm hlasuje, vysvětlení pro vlastníky a znění návrhu usnesení. Z bodů se skládá pozvánka, podklady k tisku, návrhy k hlasování i zápis.'],
+        ['new', 'Hlasování kartami po skupinách: jednotky se stejným podílem mají kartu stejné barvy a písmena. Skrutátor zapíše jen počty zvednutých karet, web je přepočítá podle podílů a ohlídá, že jich není víc, než je lidí v sále.'],
+        ['new', 'Hlasování mobilem v sále: kdo je na shromáždění osobně a má telefon, hlasuje na webu; ostatní kartami. Výsledek sečte všechny způsoby a zápis uvede, jak se hlasovalo.'],
+        ['new', 'Podepsaný zápis zveřejníte jedním nahráním přímo na stránce shromáždění – vlastníci ho uvidí spolu s výsledky.'],
+    ]],
     ['version' => '2026.12.02.2', 'date' => '2026-12-02', 'title' => 'Oprava tisku a úplný export dat domu', 'items' => [
         ['fix', 'Tištěné dokumenty (prezenční listina, podklady na shromáždění, plné moci, protokoly) mají zase okraje stránky – dřív se tiskly až k okraji papíru a tiskárna je ořízla.'],
         ['fix', 'Data a smlouva: ZIP „všechna data domu“ a záloha v administraci nově obsahují i vyúčtování a námitky, plán oprav, smlouvy, hlasování per rollam, vlákna k jednotkám, inzeráty, účast na shromáždění online, předpisy a platby z účetnictví a z banky, historii odečtů, hlídání rejstříků, žádosti o přiřazení k jednotce a záznam odeslaných e-mailů a SMS. Ze zálohy se tato data i obnoví.'],

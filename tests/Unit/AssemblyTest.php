@@ -217,6 +217,8 @@ final class AssemblyTest extends TestCase
         $this->assertSame(['Zahájení', 'Volba výboru'], array_column($pts, 'title'), 'pořadí podle čísla');
         $this->assertSame('two_thirds', $pts[1]['majority']);
         $this->assertSame("- Zahájení\n- Volba výboru\nKandidáti jsou na nástěnce.\nNávrh usnesení: Shromáždění volí členy výboru.", (string) val('SELECT program FROM events WHERE id = ?', [$id]));
+        // Pozvánka e-mailem (předvyplněná zpráva) obsahuje program po bodech.
+        $this->assertStringContainsString('"\\n\\nProgram:\\n" . assembly_points_text($pts)', (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_admin.php'));
         [$errors] = assembly_points_save($id, ['title' => [''], 'body' => ['text bez názvu']]);
         $this->assertNotEmpty($errors);
         $this->assertCount(2, assembly_points($id), 'při chybě se nic nezmění');

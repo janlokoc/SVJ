@@ -815,6 +815,8 @@ $mailForm = function () {
         // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); údaje termínu a odkaz jsou povinné.
         $m['body'] = mail_tpl_text('pozvanka-shromazdeni', ['nazev' => $evp['title'], 'datum' => cz_date($evp['event_date'])], $evp['title'] . ' se koná **' . cz_date($evp['event_date'], true) . ($evp['event_time'] ? ' v ' . $evp['event_time'] : '') . '**'
             . ($evp['place'] ? ', ' . $evp['place'] : '') . '.' . ($evp['note'] ? ' ' . $evp['note'] : '')
+            // Shromáždění: pozvánka obsahuje program po bodech včetně návrhů usnesení (app/ext/shromazdeni_lib.php).
+            . (function_exists('assembly_is') && assembly_is($evp) && ($pts = assembly_points($eid)) ? "\n\nProgram:\n" . assembly_points_text($pts) : '')
             . ($evp['rsvp'] ? "\n\nDejte nám prosím vědět, zda přijdete – stačí jedno kliknutí po přihlášení:\n" . $evUrl . "\n\nPotřebujeme vědět předem, zda bude shromáždění usnášeníschopné." : "\n\nPodrobnosti: " . $evUrl));
         // Podklady pro AI pomocníka („Napsat pozvánku“): údaje termínu, program a podklady.
         $evDocTitles = array_column(all('SELECT d.title FROM documents d JOIN event_documents ed ON ed.document_id = d.id WHERE ed.event_id = ?', [$eid]), 'title');
