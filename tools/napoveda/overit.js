@@ -102,33 +102,70 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const text = async (page, sel = 'main') => (await page.textContent(sel)).replace(/\s+/g, ' ');
 
     // ---------- Shromáždění ----------
-    begin('shromazdeni');
+    begin('shromazdeni', 'Zákonnou lhůtu pozvánky (15 dní, § 1207 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek.');
     const date = new Date(Date.now() + 10 * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
-    await admin.goto(T + '/admin/terminy/novy');
+    const shToday = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    await admin.goto(T + '/admin/shromazdeni');
+    await admin.click('a:has-text("Svolat shromáždění")');
+    check(admin.url().includes('/admin/terminy/novy?druh=shromazdeni') && await admin.isChecked('[name=assembly]'), 'Svolat shromáždění otevře formulář shromáždění');
     await admin.fill('[name=title]', 'Řádné shromáždění vlastníků'); await admin.fill('[name=event_date]', date); await admin.fill('[name=event_time]', '18:00'); await admin.fill('[name=place]', 'Kočárkárna');
-    await admin.check('[name=rsvp]');
+    check(await admin.isChecked('[name=rsvp]'), 'sběr přihlášek je u shromáždění zapnutý');
     await admin.fill('[name=program]', '- Zahájení shromáždění\n- Volba zapisovatele\n- Schválení účetní závěrky za rok 2026\nPodklady jsou v Dokumentech.\n- Zvýšení příspěvku do fondu oprav na 50 Kč/m²\n- Diskuze\n- Ukončení shromáždění');
     await admin.$eval('[name=program]', (t) => { t.rows = 8; t.scrollTop = 0; t.blur(); });
     await shot(admin.locator('main form'), 'shrom-1-termin.jpg', 1150);
     await admin.click('main form button[type=submit]');
     const evId = sql("SELECT id FROM events WHERE title = 'Řádné shromáždění vlastníků'");
-    check(!!evId, 'termín se uložil'); step('Termín s programem a přihlašováním se uložil.');
-    await admin.goto(T + '/admin/terminy'); await admin.click(`a[href$="/admin/zpravy/nova?termin=${evId}"]`);
-    check((await admin.inputValue('[name=subject]')).includes('Řádné shromáždění vlastníků') && (await admin.inputValue('[name=body]')).includes('/terminy/' + evId), 'Pozvat e-mailem předvyplní pozvánku s odkazem'); step('Odkaz „Pozvat e-mailem“ předvyplnil pozvánku s odkazem na přihlášení.');
+    check(!!evId && admin.url().endsWith('/admin/shromazdeni/' + evId), 'po uložení se otevřela stránka shromáždění: ' + admin.url());
+    check(sql(`SELECT kind FROM events WHERE id = ${evId}`) === 'shromazdeni', 'uloženo jako shromáždění');
+    step('Shromáždění → Svolat shromáždění: shromáždění s programem a přihlašováním se uložilo a otevřela se jeho stránka po krocích.');
+    const pts = await admin.$$eval('#program .assembly-points li', (x) => x.map((y) => y.textContent.replace(/\s+/g, ' ').trim()));
+    check(pts.length === 6 && pts.filter((t) => t.includes('hlasuje se')).length === 3 && !pts.some((t) => /^(Zahájení|Diskuze|Ukončení).*hlasuje se/.test(t)), 'program rozdělen na 6 bodů, 3 k hlasování: ' + pts.join(' | '));
+    step('Program se rozdělil na 6 bodů; u 3 bodů, o kterých se rozhoduje, web předvyplnil „hlasuje se“.');
+    await admin.click('#program a:has-text("Upravit program")');
+    const zvys = admin.locator('fieldset.assembly-point').nth(3);
+    check((await zvys.locator('input[name^=title]').inputValue()).startsWith('Zvýšení příspěvku'), 'čtvrtý bod je zvýšení příspěvku');
+    await zvys.locator('textarea[name^=body]').fill('Fond oprav nestačí na výměnu oken v roce 2028 – podrobnosti v plánu oprav.');
+    await zvys.locator('input[name^=motion]').fill('Shromáždění schvaluje zvýšení příspěvku do fondu oprav na 50 Kč/m² od 1. 1. 2027.');
+    await shot(zvys, 'shrom-1b-bod-programu.jpg');
+    await admin.click('main form.assembly-program button[type=submit]');
+    check(admin.url().includes('/admin/shromazdeni/' + evId) && (await text(admin, '#program')).includes('Návrh usnesení: Shromáždění schvaluje zvýšení'), 'bod programu s návrhem usnesení uložen');
+    step('U bodu „Zvýšení příspěvku“ jsme doplnili vysvětlení pro vlastníky a znění návrhu usnesení.');
+    check((await text(admin, '#svolani')).includes('nejpozději'), 'lhůta pozvánky: nejpozději kdy rozeslat');
+    await admin.click(`#svolani a[href$="/admin/zpravy/nova?termin=${evId}"]`);
+    check((await admin.inputValue('[name=subject]')).includes('Řádné shromáždění vlastníků') && (await admin.inputValue('[name=body]')).includes('/shromazdeni/' + evId), 'Poslat pozvánku e-mailem předvyplní pozvánku s odkazem');
+    step('Tlačítko „Poslat pozvánku e-mailem“ předvyplnilo pozvánku s odkazem na stránku shromáždění.');
+    await admin.goto(T + '/admin/shromazdeni/' + evId);
+    await admin.fill('#svolani [name=notice_date]', shToday); await admin.fill('#svolani [name=notice_how]', 'vyvěšeno na nástěnce u vchodu');
+    await admin.click('#svolani form.assembly-notice button');
+    check((await text(admin, '#svolani')).includes('Pozvánka odešla jen 10 dní předem'), 'zapsané vyvěšení se porovná s lhůtou: ' + (await text(admin, '#svolani')).slice(0, 900));
+    step('Zapsali jsme vyvěšení pozvánky 10 dní předem – web upozornil, že lhůta 15 dní nebyla dodržena.');
+    await admin.evaluate(() => window.scrollTo(0, 0)); await shot(admin.locator('main'), 'shrom-0-prehled.jpg', 1100);
 
     await owner.goto(T + '/terminy/' + evId);
+    check(owner.url().endsWith('/shromazdeni/' + evId), 'dosavadní adresa /terminy/{id} vede na stránku shromáždění');
     check(await owner.locator('details.page-help:not([open])').count() === 1 && (await owner.textContent('details.page-help .page-help-body')).includes('potvrďte účast nebo plnou moc'), 'nápověda k této stránce i pro obyvatele');
+    check((await text(owner)).includes('Fond oprav nestačí na výměnu oken'), 'vlastník vidí vysvětlení k bodu programu');
     await owner.fill('.rsvp-card [name=proxy_name]', 'Marie Nováková'); await owner.click('.rsvp-card button[value=proxy]');
     const pdf = path.join(STORE, 'plna-moc.pdf'); fs.writeFileSync(pdf, '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
     await owner.setInputFiles('.proxy-upload input[type=file]', pdf); await owner.click('.proxy-upload button[type=submit]');
     check((await text(owner)).includes('Nahráno: plna-moc.pdf'), 'vlastník nahrál plnou moc');
-    check(!!(await owner.$('a:has-text("Vytisknout plnou moc")')), 'odkaz na předvyplněnou plnou moc'); step('Vlastník zvolil zastoupení a nahrál podepsanou plnou moc.');
+    check(!!(await owner.$('a:has-text("Vytisknout plnou moc")')), 'odkaz na předvyplněnou plnou moc'); step('Vlastník (menu Shromáždění) zvolil zastoupení a nahrál podepsanou plnou moc.');
     await shot(owner.locator('.rsvp-card').first(), 'shrom-2-prihlaska.jpg');
     const ownerUnit = await owner.getAttribute('.rsvp-card input[name=unit_id]', 'value');
 
     await admin.goto(T + `/admin/terminy/${evId}/ucast`);
     check((await text(admin)).includes('plná moc nahrána'), 'správce vidí nahranou plnou moc'); step('Správce v přihláškách vidí zastoupení i nahranou plnou moc.');
-    await admin.click('a:has-text("Prezence na místě")');
+    await admin.goto(T + `/admin/terminy/${evId}/podklady?cast[]=karty&cast[]=archy-skupiny`);
+    const unitCount = Number(sql('SELECT COUNT(*) FROM units'));
+    check(await admin.locator('.vote-card[data-group]').count() === unitCount, 'každá karta má skupinu (písmeno a barvu)');
+    check(await admin.locator('.pack-groups').count() === 3, 'sčítací arch po skupinách pro každý návrh');
+    step(`Podklady k tisku: ${unitCount} hlasovacích karet s písmenem a barvou skupiny a sčítací archy po skupinách.`);
+    await shot(admin.locator('.vote-card').first(), 'shrom-5b-karta.jpg', 500);
+
+    // Den konání: shromáždění přesuneme na dnešek (hlasování mobilem jde jen v den konání).
+    run(`UPDATE events SET event_date = '${shToday}' WHERE id = ${evId}`);
+    await admin.goto(T + `/admin/shromazdeni/${evId}`);
+    await admin.click('#na-miste a:has-text("Prezence a hlasování")');
     const rows = await admin.$$('.presence-row');
     const want = Math.ceil(rows.length * 0.6);
     for (let i = 0; i < want; i++) {
@@ -137,39 +174,99 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click(`#${id} input[name=mode][value=self] + span`);
       await admin.waitForFunction((x) => document.querySelector('#' + x + ' .presence-state').textContent === 'uloženo', id);
     }
-    await admin.click(`#j${ownerUnit} input[name=mode][value=proxy] + span`);
+    // Vlastník nakonec přišel osobně a hlasuje mobilem.
+    await admin.click(`#j${ownerUnit} input[name=mode][value=self] + span`);
+    await admin.waitForFunction((x) => document.querySelector('#j' + x + ' .presence-state').textContent === 'uloženo', ownerUnit);
+    check(await admin.isVisible(`#j${ownerUnit} .presence-phone`), 'u osobně přítomného je volba „hlasuje mobilem“');
+    await admin.evaluate((x) => { document.querySelector('#j' + x + ' .presence-state').textContent = ''; }, ownerUnit);
+    await admin.check(`#j${ownerUnit} .presence-phone input`);
     await admin.waitForFunction((x) => document.querySelector('#j' + x + ' .presence-state').textContent === 'uloženo', ownerUnit);
     const lastId = await rows[rows.length - 1].getAttribute('id');
-    await admin.click(`#${lastId} input[name=mode][value=proxy] + span`); await admin.fill(`#${lastId} [name=proxy_name]`, 'Josef Svoboda'); await admin.check(`#${lastId} [name=proxy_ok]`); await admin.waitForLoadState('networkidle');
+    await admin.click(`#${lastId} input[name=mode][value=proxy] + span`);
     await admin.waitForFunction((x) => document.querySelector('#' + x + ' .presence-state').textContent === 'uloženo', lastId);
+    await admin.evaluate((x) => { document.querySelector('#' + x + ' .presence-state').textContent = ''; }, lastId);   // čekáme na uložení plné moci, ne přepnutí na zmocněnce
+    await admin.fill(`#${lastId} [name=proxy_name]`, 'Josef Svoboda'); await admin.check(`#${lastId} [name=proxy_ok]`);
+    await admin.waitForFunction((x) => document.querySelector('#' + x + ' .presence-state').textContent === 'uloženo', lastId);
+    check(!(await admin.isVisible(`#${lastId} .presence-phone`)), 'zmocněnec hlasuje kartou (bez volby mobil)');
     await admin.reload();
+    check(sql(`SELECT COUNT(*) FROM meeting_inroom WHERE event_id = ${evId} AND unit_id = ${ownerUnit}`) === '1', 'hlasování mobilem uloženo');
     const verdict = await admin.textContent('[data-p=verdict]');
     check(verdict.includes('je usnášeníschopné'), 'prezence: usnášeníschopnost'); check((await admin.textContent('[data-p=missing-wrap]')) !== null && await admin.$eval('[data-p=missing-wrap]', (x) => x.hidden), 'plné moci předloženy');
-    step(`Prezence: přítomno ${(await admin.textContent('[data-p=percent]')).trim()} hlasů, shromáždění je usnášeníschopné.`);
+    step(`Prezence: přítomno ${(await admin.textContent('[data-p=percent]')).trim()} hlasů, shromáždění je usnášeníschopné; vlastník přítomný osobně hlasuje mobilem, ostatní kartou.`);
     await admin.evaluate(() => window.scrollTo(0, 0)); await shot(admin.locator('.presence-bar'), 'shrom-3-prezence-soucet.jpg');
     await shot(admin.locator('.presence-table'), 'shrom-4-prezence-tabulka.jpg', 560);
 
     const checked = await admin.$$eval('.motion-program input[type=checkbox]:checked', (x) => x.map((y) => y.parentElement.textContent.trim()));
-    check(checked.length === 3 && !checked.some((c) => /Zahájení|Diskuze|Ukončení/.test(c)), 'z programu předvybrány jen body k rozhodnutí'); step('Z programu web předvybral 3 body k hlasování; zahájení, diskuzi a ukončení ne.');
+    check(checked.length === 3 && !checked.some((c) => /Zahájení|Diskuze|Ukončení/.test(c)) && checked.some((c) => c.startsWith('Shromáždění schvaluje zvýšení')), 'z programu předvybrány body „hlasuje se“ se zněním návrhu: ' + checked.join(' | '));
+    step('Z programu web předvybral 3 body, o kterých se hlasuje; u zvýšení příspěvku převzal znění návrhu usnesení.');
     await shot(admin.locator('.motion-program'), 'shrom-5-z-programu.jpg');
     await admin.click('.motion-program button'); await admin.waitForURL('**#navrhy');
-    const card = admin.locator('.motion').nth(2);
-    await card.locator('details.motion-votes').evaluate((d) => { d.open = true; });
-    const voters = card.locator('.vote-list li:not([hidden])');
-    await voters.nth(0).locator('input[value=no] + span').click(); await voters.nth(1).locator('input[value=no] + span').click(); await voters.nth(2).locator('input[value=abstain] + span').click();
-    await admin.waitForTimeout(600);
-    const mv = await card.locator('[data-m=verdict]').textContent();
-    check(/Návrh (prošel|neprošel)/.test(mv), 'výsledek návrhu'); step('U návrhu „Zvýšení příspěvku do fondu oprav“: 2 proti, 1 se zdržel – ' + mv.trim());
+    let card = admin.locator('.motion').nth(2);
+    // Mobil: návrh puštěný na mobily, vlastník hlasuje proti.
+    await card.locator('.assembly-phone button[name=seconds][value="120"]').click(); await admin.waitForURL('**#m*');
+    await owner.goto(T + `/shromazdeni/${evId}`);
+    check((await text(owner)).includes('Hlasujete v sále mobilem'), 'vlastník na stránce shromáždění vidí výzvu k hlasování mobilem');
+    await owner.click('a:has-text("Otevřít hlasování")');
+    await owner.click('.hybrid-motion button[value=no]');
+    check((await text(owner)).includes('Váš hlas: Proti'), 'hlas mobilem zaznamenán');
+    await shot(owner.locator('.hybrid-motion').first(), 'shrom-6b-mobil.jpg');
+    step('Předsedající pustil návrh na mobily na 2 minuty; vlastník na stránce shromáždění v telefonu hlasoval proti.');
+    // Karty po skupinách.
+    await admin.reload();
+    card = admin.locator('.motion').nth(2);
+    check((await card.textContent()).includes('Hlasovalo 1 z 1'), 'výbor vidí, kolik hlasujících mobilem už hlasovalo');
+    await card.locator('button[value=cards-on]').click(); await admin.waitForURL('**#m*');
+    card = admin.locator('.motion').nth(2);
+    const groups = await card.locator('tr[data-card-group]').count();
+    check(groups >= 1, 'tabulka skupin karet');
+    const first = card.locator('tr[data-card-group]').first();
+    const n0 = Number(await first.getAttribute('data-card-group'));
+    // Překročení: víc karet, než kolik je v sále.
+    await first.locator('input[name$="[yes]"]').evaluate((i, n) => { i.removeAttribute('max'); i.value = String(n + 1); }, n0);
+    await card.locator('button[value=cards-save]').click(); await admin.waitForURL('**#m*');
+    check((await text(admin, '.flash-error')).includes('je víc, než kolik je v sále karet této skupiny'), 'web odmítl víc karet, než je hlasujících ve skupině');
+    card = admin.locator('.motion').nth(2);
+    let cardsYes = 0, cardsNo = 0;
+    for (let i = 0; i < groups; i++) {
+      const row = card.locator('tr[data-card-group]').nth(i);
+      const n = Number(await row.getAttribute('data-card-group'));
+      const no = i === 0 && n > 1 ? 1 : 0;
+      const yes = Math.max(0, n - no - (i === 0 && n > 2 ? 1 : 0));
+      await row.locator('input[name$="[yes]"]').fill(String(yes)); await row.locator('input[name$="[no]"]').fill(String(no)); await row.locator('input[name$="[abstain]"]').fill('0');
+      cardsYes += yes; cardsNo += no;
+    }
+    check((await card.locator('tr[data-card-group]').first().locator('[data-card-rest]').textContent()).trim() === (n0 > 2 ? '1' : '0'), 'zbytek se ukáže jako „nehlasoval“ hned při psaní');
     await shot(card, 'shrom-6-hlasovani.jpg');
-    fs.mkdirSync(path.join(ROOT, 'assets/landing'), { recursive: true });
+    await card.locator('button[value=cards-save]').click(); await admin.waitForURL('**#m*');
+    card = admin.locator('.motion').nth(2);
+    const mv = await card.locator('[data-m=verdict]').textContent();
+    const ct = (await card.textContent()).replace(/\s+/g, ' ');
+    check(/Návrh (prošel|neprošel)/.test(mv), 'výsledek návrhu');
+    check(ct.includes('kartami po skupinách pro ' + cardsYes + ', proti ' + cardsNo), 'výsledek uvádí počty karet: ' + ct.slice(0, 600));
+    check(ct.includes('mobilem v sále pro 0, proti 1'), 'výsledek uvádí hlas mobilem');
+    step(`Kartami: pro ${cardsYes}, proti ${cardsNo} karet podle skupin; mobilem 1 proti. Web výsledek přepočítal podle podílů – ${mv.trim()}`);
     await card.locator('button[value=motion-close]').click(); await admin.waitForURL('**#m*');
     check((await admin.locator('.motion').nth(2).textContent()).includes('uzavřeno'), 'návrh uzavřen');
     while (await admin.$('.motion button[value=motion-close]')) { await admin.click('.motion button[value=motion-close]'); await admin.waitForLoadState(); }
     await admin.goto(T + `/admin/terminy/${evId}/zapis`);
     const z = await text(admin);
-    check(z.includes('Hlasování na shromáždění') && z.includes('Zvýšení příspěvku do fondu oprav'), 'výsledky v zápisu: ' + z.slice(0, 600)); step('Výsledky hlasování a účast se propsaly do zápisu.');
+    check(z.includes('Hlasování na shromáždění') && z.includes('Shromáždění schvaluje zvýšení příspěvku') && z.includes('Hlasovalo se zvednutím hlasovacích karet') && z.includes('mobilem v sále'), 'výsledky a způsob hlasování v zápisu: ' + z.slice(0, 600));
+    step('Výsledky hlasování, způsob sčítání karet po skupinách a hlasy mobilem se propsaly do zápisu.');
     await admin.evaluate(() => { const h = [...document.querySelectorAll('.minutes h2')].find((x) => x.textContent.includes('Hlasování na shromáždění')); const wrap = document.createElement('div'); wrap.id = 'zapis-hlasovani'; h.before(wrap); let n = h; const parts = []; while (n && !(n !== h && n.tagName === 'H2')) { parts.push(n); n = n.nextElementSibling; } parts.forEach((x) => wrap.appendChild(x)); });
     await shot(admin.locator('#zapis-hlasovani'), 'shrom-7-zapis.jpg');
+    // Zveřejnění zápisu a výsledky pro vlastníky.
+    await admin.goto(T + `/admin/shromazdeni/${evId}`);
+    await admin.$eval('#po', (d) => { d.open = true; });
+    const zapisPdf = path.join(STORE, 'zapis.pdf'); fs.writeFileSync(zapisPdf, '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
+    await admin.setInputFiles('#po input[type=file]', zapisPdf); await admin.click('#po form.assembly-publish button');
+    await admin.$eval('#po', (d) => { d.open = true; });
+    check((await text(admin, '#po')).includes('Zveřejněno: Zápis ze shromáždění'), 'zápis zveřejněn');
+    await owner.goto(T + `/shromazdeni/${evId}`);
+    const shText = await text(owner);
+    check(shText.includes('Výsledky') && shText.includes('Shromáždění schvaluje zvýšení příspěvku') && shText.includes('Zápis ze shromáždění'), 'vlastník vidí výsledky a zápis');
+    await shot(owner.locator('.assembly-results'), 'shrom-8-vysledky.jpg');
+    step('Výbor nahrál podepsaný zápis na stránce shromáždění; vlastník u shromáždění vidí výsledky usnesení a zápis.');
+    fs.mkdirSync(path.join(ROOT, 'assets/landing'), { recursive: true });
 
     // ---------- Dálkové odečty: příjem dat ----------
     begin('odecty-api');

@@ -8,13 +8,14 @@ declare(strict_types=1);
  *
  * meeting_log: event_id, motion_id, unit_id (0 = celý návrh), user_id (kdo krok udělal: člen výboru, nebo vlastník online),
  *   action (vote | open | extend | end | stop | close | reopen | more_time), choice (yes/no/abstain u hlasu),
- *   method (site = zapsal výbor v sále, online = vlastník přes web), detail, ip, at (s přesností na sekundy).
+ *   method (site = zapsal výbor v sále, online = vlastník přes web, phone = vlastník v sále mobilem, cards = počty karet po skupinách),
+ *   detail, ip, at (s přesností na sekundy).
  */
 
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'votelog_ready', 'tables' => ['meeting_log']];
 
 const VOTELOG_ACTIONS = ['vote' => 'hlas', 'open' => 'hlasování online spuštěno', 'extend' => 'prodlouženo', 'end' => 'hlasování online ukončeno',
-    'stop' => 'hlasování online zastaveno', 'close' => 'hlasování uzavřeno', 'reopen' => 'znovu otevřeno', 'more_time' => 'žádost o víc času'];
+    'stop' => 'hlasování online zastaveno', 'close' => 'hlasování uzavřeno', 'reopen' => 'znovu otevřeno', 'more_time' => 'žádost o víc času', 'cards' => 'počty karet zapsány'];
 
 function votelog_ready(?PDO $pdo = null): void
 {
@@ -89,11 +90,19 @@ function votelog_protocol(int $eventId): array
             $hist = $byUnit[(int) $uid] ?? [];
             $last = $hist ? end($hist) : null;
             $explicit = isset($res['votes'][(int) $uid]);
+            $phone = ($u['via'] ?? '') === 'phone';
+            $card = ($u['choice'] ?? '') === 'card';
+            $group = $card ? ($res['cards'][$u['group'] ?? 0]['label'] ?? '') : '';
             $lines[] = ['unit' => isset($rowsById[$uid]) ? unit_name($rowsById[$uid]) : '#' . $uid, 'owner' => (string) ($rowsById[$uid]['owner_note'] ?? ''),
-                'pct' => (float) ($u['pct'] ?? 0), 'mode' => (string) $u['mode'], 'choice' => (string) $u['choice'],
-                'how' => $u['mode'] === 'online' ? ($explicit ? 'hlasoval(a) online' : 'nepotvrdil(a) online – zdržel se')
-                    : ($explicit ? 'zapsal výbor v sále' : (!empty($res['negative']) ? 'v sále se nepřihlásil(a) jako proti ani zdržel se – pro (negativní hlasování podle stanov)' : 'v sále hlas nezapsán – zdržel se')),
-                'by' => $last['user_name'] ?? '', 'at' => $last['at'] ?? '', 'ip' => $u['mode'] === 'online' ? ($last['ip'] ?? '') : '', 'changes' => max(0, count($hist) - 1), 'history' => $hist];
+                'pct' => (float) ($u['pct'] ?? 0), 'mode' => $phone ? 'phone' : (string) $u['mode'], 'choice' => (string) $u['choice'],
+                'how' => match (true) {
+                    $card => 'kartou skupiny ' . $group . ' – hlasy sečteny po skupinách (počty u návrhu)',
+                    $phone => $explicit ? 'hlasoval(a) mobilem v sále' : 'mobilem nehlasoval(a) – zdržel se',
+                    $u['mode'] === 'online' => $explicit ? 'hlasoval(a) online' : 'nepotvrdil(a) online – zdržel se',
+                    default => $explicit ? 'zapsal výbor v sále' : (!empty($res['negative']) ? 'v sále se nepřihlásil(a) jako proti ani zdržel se – pro (negativní hlasování podle stanov)' : 'v sále hlas nezapsán – zdržel se'),
+                },
+                'by' => $card ? '' : ($last['user_name'] ?? ''), 'at' => $card ? '' : ($last['at'] ?? ''), 'ip' => $u['mode'] === 'online' || $phone ? ($last['ip'] ?? '') : '',
+                'changes' => $card ? 0 : max(0, count($hist) - 1), 'history' => $card ? [] : $hist];
         }
         usort($lines, fn($a, $b) => strnatcmp($a['unit'], $b['unit']));
         $out[] = ['m' => $m, 'res' => $res, 'lines' => $lines, 'steps' => array_values(array_filter($log, fn($l) => $l['action'] !== 'vote'))];

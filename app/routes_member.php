@@ -342,7 +342,9 @@ $route('GET', '/kalendar/([a-f0-9]{32})\.ics', function (string $token) {
     }
     send_ics(ics_calendar(all("SELECT * FROM events WHERE event_date >= ? ORDER BY event_date", [date('Y-m-d', time() - 60 * 86400)])), 'terminy.ics');
 });
-$route('GET', '/terminy/(\d+)', function (int $id) {
+/** Stránka termínu pro obyvatele (/terminy/{id}); shromáždění má stejnou stránku na /shromazdeni/{id} (app/ext/routes_shromazdeni.php). */
+function member_event_page(int $id): void
+{
     $u = require_login();
     $ev = aif_tr_one('event', one('SELECT * FROM events WHERE id = ?', [$id]) ?? not_found());   // AI blok F: uložený překlad
     $mine = $ev['rsvp'] && $u['kind'] === 'owner'
@@ -352,9 +354,19 @@ $route('GET', '/terminy/(\d+)', function (int $id) {
             WHERE uu.user_id = ? ORDER BY un.entrance, un.number', [$id, $id, $u['id']])
         : [];
     render('event', ['title' => $ev['title'], 'ev' => $ev, 'mine' => $mine, 'att' => $ev['rsvp'] ? attendance($id) : null,
-        'evDocs' => all('SELECT d.* FROM documents d JOIN event_documents ed ON ed.document_id = d.id WHERE ed.event_id = ? AND ' . doc_scope_sql('d') . ' ORDER BY d.title', [$id]),
+        // Zápis ze shromáždění je u shromáždění ve Výsledcích (app/views/ext/shromazdeni/_resident_box.php), ne mezi podklady.
+        'evDocs' => array_values(array_filter(all('SELECT d.* FROM documents d JOIN event_documents ed ON ed.document_id = d.id WHERE ed.event_id = ? AND ' . doc_scope_sql('d') . ' ORDER BY d.title', [$id]),
+            fn($d) => $d['category'] !== 'zapisy' || !function_exists('assembly_is') || !assembly_is($ev))),
         'evPolls' => all('SELECT * FROM polls WHERE event_id = ? ORDER BY id', [$id]),
         'open' => $ev['event_date'] >= date('Y-m-d')]);
+}
+$route('GET', '/terminy/(\d+)', function (int $id) {
+    // Shromáždění má vlastní část webu; dosavadní odkazy (pozvánky v e-mailech) vedou dál na jeho stránku.
+    if (function_exists('assembly_is') && assembly_is($id)) {
+        require_login();
+        redirect('/shromazdeni/' . $id);
+    }
+    member_event_page($id);
 });
 
 $route('POST', '/terminy/(\d+)/ucast', function (int $id) {
@@ -372,5 +384,5 @@ $route('POST', '/terminy/(\d+)/ucast', function (int $id) {
             ON CONFLICT(event_id, unit_id) DO UPDATE SET user_id = excluded.user_id, status = excluded.status, proxy_name = excluded.proxy_name, updated_at = datetime('now','localtime')", [$id, $unitId, $u['id'], $status, $proxy]);
         flash('Děkujeme, účast je zaznamenaná. Do dne konání ji můžete změnit.');
     }
-    redirect('/terminy/' . $id);
+    redirect(function_exists('assembly_event_path') ? assembly_event_path($id) : '/terminy/' . $id);
 });

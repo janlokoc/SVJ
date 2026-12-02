@@ -295,7 +295,10 @@ $route('POST', '/admin/kontakty/(\d+)/smazat', function (int $id) {
 
 $route('GET', '/admin/terminy', function () {
     require_admin();
-    render('admin/events', ['title' => 'Termíny', 'events' => all('SELECT * FROM events ORDER BY event_date DESC')]);
+    // Shromáždění mají vlastní sekci (app/ext/shromazdeni_lib.php); tady jsou běžné termíny.
+    $assemblies = function_exists('assembly_count') ? assembly_count() : 0;
+    render('admin/events', ['title' => 'Termíny', 'assemblies' => $assemblies,
+        'events' => all('SELECT * FROM events' . (function_exists('assembly_count') ? " WHERE kind <> 'shromazdeni'" : '') . ' ORDER BY event_date DESC')]);
 });
 // Nová adresa odběru kalendáře domu: dosavadní přestane fungovat (bezpečnost 11/2026 – bývalí obyvatelé ji jinak mají napořád).
 $route('POST', '/admin/terminy/novy-odkaz-kalendare', function () {
@@ -307,8 +310,11 @@ $route('POST', '/admin/terminy/novy-odkaz-kalendare', function () {
 });
 $eventForm = function (int $id = 0) {
     require_admin();
+    function_exists('assembly_ready') && assembly_ready();   // sloupec events.kind (shromáždění / běžný termín)
+    // Nové shromáždění přichází ze sekce Shromáždění (?druh=shromazdeni) nebo z autopilota; v Termínech vzniká běžný termín.
+    $newAssembly = ($_GET['druh'] ?? '') === 'shromazdeni' || isset($_GET['autopilot']);
     $ev = $id ? (one('SELECT * FROM events WHERE id = ?', [$id]) ?? not_found())
-        : ['id' => 0, 'title' => 'Shromáždění vlastníků SVJ', 'event_date' => '', 'event_time' => '', 'place' => '', 'note' => '', 'rsvp' => 1, 'program' => ''];
+        : ['id' => 0, 'title' => $newAssembly ? 'Shromáždění vlastníků SVJ' : '', 'event_date' => '', 'event_time' => '', 'place' => '', 'note' => '', 'rsvp' => $newAssembly ? 1 : 0, 'program' => '', 'kind' => $newAssembly ? 'shromazdeni' : ''];
     if (!$id && isset($_GET['autopilot'])) {   // „Svolat shromáždění“ z autopilota (app/ext/autopilot_lib.php): datum a program jen jako návrh
         $ev['event_date'] = valid_date((string) ($_GET['datum'] ?? '')) ? (string) $_GET['datum'] : '';
         $ev['program'] = mb_substr(trim((string) ($_GET['program'] ?? '')), 0, 4000);
@@ -316,7 +322,9 @@ $eventForm = function (int $id = 0) {
     $evDocs = $id ? array_map('intval', array_column(all('SELECT document_id FROM event_documents WHERE event_id = ?', [$id]), 'document_id')) : [];
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
-        $ev = array_merge($ev, ['title' => post('title'), 'event_date' => post('event_date'), 'event_time' => post('event_time'), 'place' => post('place'), 'note' => post('note'), 'rsvp' => isset($_POST['rsvp']) ? 1 : 0, 'program' => mb_substr(post('program'), 0, 4000)]);
+        // Program shromáždění se upravuje po bodech (/admin/shromazdeni/{id}/program) – bez pole ve formuláři zůstává.
+        $ev = array_merge($ev, ['title' => post('title'), 'event_date' => post('event_date'), 'event_time' => post('event_time'), 'place' => post('place'), 'note' => post('note'), 'rsvp' => isset($_POST['rsvp']) ? 1 : 0,
+            'program' => isset($_POST['program']) ? mb_substr(post('program'), 0, 4000) : (string) $ev['program'], 'kind' => isset($_POST['assembly']) ? 'shromazdeni' : '']);
         $evDocs = array_map('intval', (array) ($_POST['documents'] ?? []));
         if ($ev['title'] === '') {
             $errors[] = 'Vyplňte název.';
@@ -344,12 +352,20 @@ $eventForm = function (int $id = 0) {
             }
             function_exists('hybrid_event_store') && hybrid_event_store($id, $_POST, (int) user()['id']);
             aif_tr_queue('event', $id);   // AI blok F: strojový překlad
+            if (function_exists('assembly_set_kind')) {
+                assembly_set_kind($id, $ev['kind'] === 'shromazdeni');
+                if ($ev['kind'] === 'shromazdeni') {
+                    flash('Shromáždění je uložené. Pokračujte podle kroků níže.');
+                    redirect('/admin/shromazdeni/' . $id);
+                }
+            }
             flash('Termín byl uložen.');
             redirect('/admin/terminy');
         }
         http_response_code(422);
     }
-    render('admin/event_form', ['title' => $ev['id'] ? 'Upravit termín' : 'Nový termín', 'ev' => $ev, 'errors' => $errors, 'evDocs' => $evDocs,
+    $isAssembly = ($ev['kind'] ?? '') === 'shromazdeni';
+    render('admin/event_form', ['title' => $isAssembly ? ($ev['id'] ? 'Upravit shromáždění' : 'Svolat shromáždění') : ($ev['id'] ? 'Upravit termín' : 'Nový termín'), 'ev' => $ev, 'isAssembly' => $isAssembly, 'errors' => $errors, 'evDocs' => $evDocs,
         'documents' => all('SELECT id, title, category, doc_date FROM documents WHERE unit_id IS NULL ORDER BY created_at DESC, id DESC')]);
 };
 $route('GET', '/admin/terminy/novy', $eventForm);
@@ -795,16 +811,19 @@ $mailForm = function () {
                 : ' Kdo pozvánku nemá, napište nám.') . "\n\nVýbor " . site('name');
     } elseif (($eid = (int) ($_GET['termin'] ?? 0)) && ($evp = one('SELECT * FROM events WHERE id = ?', [$eid]))) {
         $m['subject'] = $evp['title'] . ' ' . cz_date($evp['event_date']);
+        $evUrl = absolute_url(function_exists('assembly_event_path') ? assembly_event_path($eid) : '/terminy/' . $eid);   // shromáždění má vlastní stránku
         // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); údaje termínu a odkaz jsou povinné.
         $m['body'] = mail_tpl_text('pozvanka-shromazdeni', ['nazev' => $evp['title'], 'datum' => cz_date($evp['event_date'])], $evp['title'] . ' se koná **' . cz_date($evp['event_date'], true) . ($evp['event_time'] ? ' v ' . $evp['event_time'] : '') . '**'
             . ($evp['place'] ? ', ' . $evp['place'] : '') . '.' . ($evp['note'] ? ' ' . $evp['note'] : '')
-            . ($evp['rsvp'] ? "\n\nDejte nám prosím vědět, zda přijdete – stačí jedno kliknutí po přihlášení:\n" . absolute_url('/terminy/' . $eid) . "\n\nPotřebujeme vědět předem, zda bude shromáždění usnášeníschopné." : "\n\nPodrobnosti: " . absolute_url('/terminy/' . $eid)));
+            // Shromáždění: pozvánka obsahuje program po bodech včetně návrhů usnesení (app/ext/shromazdeni_lib.php).
+            . (function_exists('assembly_is') && assembly_is($evp) && ($pts = assembly_points($eid)) ? "\n\nProgram:\n" . assembly_points_text($pts) : '')
+            . ($evp['rsvp'] ? "\n\nDejte nám prosím vědět, zda přijdete – stačí jedno kliknutí po přihlášení:\n" . $evUrl . "\n\nPotřebujeme vědět předem, zda bude shromáždění usnášeníschopné." : "\n\nPodrobnosti: " . $evUrl));
         // Podklady pro AI pomocníka („Napsat pozvánku“): údaje termínu, program a podklady.
         $evDocTitles = array_column(all('SELECT d.title FROM documents d JOIN event_documents ed ON ed.document_id = d.id WHERE ed.event_id = ?', [$eid]), 'title');
         $aiInvite = implode("\n", array_filter(['Název: ' . $evp['title'], 'Datum: ' . cz_date($evp['event_date'], true), $evp['event_time'] ? 'Čas: ' . $evp['event_time'] : '',
             $evp['place'] ? 'Místo: ' . $evp['place'] : '', $evp['note'] ? 'Poznámka: ' . $evp['note'] : '', $evp['program'] !== '' ? "Program:\n" . str_replace('**', '', $evp['program']) : '',
             $evDocTitles ? 'Podklady (na stránce termínu): ' . implode('; ', $evDocTitles) : '',
-            'Stránka termínu' . ($evp['rsvp'] ? ' (podrobnosti, podklady a potvrzení účasti po přihlášení)' : ' (podrobnosti)') . ': ' . absolute_url('/terminy/' . $eid)]));
+            'Stránka termínu' . ($evp['rsvp'] ? ' (podrobnosti, podklady a potvrzení účasti po přihlášení)' : ' (podrobnosti)') . ': ' . $evUrl]));
     } elseif (($pid = (int) ($_GET['aktualita'] ?? 0)) && ($p = one('SELECT * FROM posts WHERE id = ?', [$pid]))) {
         $docs = post_documents($pid);
         $m['subject'] = $p['title'];

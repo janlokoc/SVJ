@@ -27,7 +27,7 @@ final class MeetingPackTest extends TestCase
 
     public function testPartsSelection(): void
     {
-        $this->assertSame(['listina', 'karty', 'archy', 'plne-moci', 'program'], meeting_pack_parts([]));
+        $this->assertSame(['listina', 'karty', 'archy', 'archy-skupiny', 'plne-moci', 'program'], meeting_pack_parts([]));
         $this->assertSame(['karty', 'listky'], meeting_pack_parts(['cast' => ['listky', 'karty', 'nesmysl']]));
         $this->assertSame([], meeting_pack_parts(['cast' => []]));
     }

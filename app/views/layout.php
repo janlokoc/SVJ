@@ -2,7 +2,7 @@
 $path = $GLOBALS['PATH'];
 $u = user();
 $nav = ['/' => 'Úvod', '/aktuality' => 'Aktuality', '/dokumenty' => 'Dokumenty', '/kontakty' => 'Kontakty'];
-$more = $u ? ['/zpravy' => 'Zprávy', '/diskuze' => 'Diskuze', '/zavady' => 'Závady a požadavky', '/hlasovani' => 'Hlasování', '/ankety' => 'Ankety', '/terminy' => 'Termíny', '/platby' => 'Platby a zálohy', '/odecty' => 'Odečty měřidel', '/rezervace' => 'Rezervace'] + (function_exists('ai_available') && ai_available() ? ['/asistent' => 'AI asistent'] : []) : [];
+$more = $u ? ['/zpravy' => 'Zprávy', '/diskuze' => 'Diskuze', '/zavady' => 'Závady a požadavky', '/hlasovani' => 'Hlasování', '/ankety' => 'Ankety', '/shromazdeni' => 'Shromáždění', '/terminy' => 'Termíny', '/platby' => 'Platby a zálohy', '/odecty' => 'Odečty měřidel', '/rezervace' => 'Rezervace'] + (function_exists('ai_available') && ai_available() ? ['/asistent' => 'AI asistent'] : []) : [];
 // Rozšíření: položky menu Pro obyvatele z modulů ($GLOBALS['EXT_RESIDENT_NAV'][adresa] = [název, nepovinně funkce „ukázat?“]).
 foreach ($u ? (array) ($GLOBALS['EXT_RESIDENT_NAV'] ?? []) : [] as $extHref => $extItem) {
     if (!isset($extItem[1]) || ($extItem[1])()) {
@@ -30,7 +30,7 @@ $more = array_diff_key($more, array_flip($hiddenPaths), array_flip($planHidden))
 $chatUnread = $u && isset($more['/zpravy']) ? (int) val('SELECT COUNT(*) FROM messages WHERE to_id = ? AND read_at IS NULL', [$u['id']]) : 0;
 $caseUnread = $u && isset($more['/byt']) && function_exists('unitcase_unread') ? unitcase_unread($u) : 0;   // Závady v bytě (nájemník ↔ vlastník)
 $active = fn(string $href) => $href === '/' ? $path === '/' : str_starts_with($path, $href);
-$adminNav = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Přehled správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/terminy' => 'Termíny',
+$adminNav = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Přehled správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/shromazdeni' => 'Shromáždění', '/admin/terminy' => 'Termíny',
     '/admin/hlasovani' => 'Hlasování', '/admin/ankety' => 'Ankety', '/admin/ukoly' => 'Úkoly a usnesení', '/admin/dodavatele' => 'Dodavatelé', '/admin/platby' => 'Platby na jednotku',
     '/admin/vyveska' => 'Vývěska', '/admin/kontakty' => 'Kontakty', '/admin/jednotky' => 'Jednotky', '/admin/uzivatele' => 'Uživatelé', '/admin/zavady' => 'Závady a požadavky',
     '/admin/odecty' => 'Odečty', '/admin/revize' => 'Revize', '/admin/rezervace' => 'Prostory a rezervace', '/admin/klice' => 'Klíče a čipy',
@@ -146,7 +146,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?php endif ?>
 <?php if ($inAdmin):
     // Položky administrace seskupené podle toho, k čemu slouží; skupina bez dostupných položek se nezobrazí.
-    $adminGroups = ['Obsah webu' => ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/terminy', '/admin/vyveska'],
+    $adminGroups = ['Obsah webu' => ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/shromazdeni', '/admin/terminy', '/admin/vyveska'],
         'Komunikace' => ['/admin/zpravy', '/admin/hlasovani', '/admin/ankety', '/admin/zavady'],
         'Dům a lidé' => ['/admin/jednotky', '/admin/uzivatele', '/admin/platby', '/admin/insolvence', '/admin/klice'],
         'Provoz domu' => ['/admin/autopilot', '/admin/prehled-spravy', '/admin/ukoly', '/admin/odecty', '/admin/revize', '/admin/dodavatele', '/admin/rezervace'],
@@ -156,8 +156,14 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
             $adminGroups[$extGroup][] = $extHref;
         }
     }
-    $adminActive = fn(string $href) => $href === '/admin' ? $path === '/admin' : (str_starts_with($path, $href) || ($href === '/admin/rezervace' && str_starts_with($path, '/admin/prostory'))
-        || ($href === '/admin/rejstriky' && str_starts_with($path, '/admin/insolvence')));
+    // Stránky shromáždění pod /admin/terminy/{id}/… (prezence, přihlášky, podklady, zápis, protokol) patří do sekce Shromáždění.
+    $assemblyPage = (bool) preg_match('~^/admin/terminy/\d+/(ucast|prezence|podklady|zapis|protokol-hlasovani)~', $path);
+    $adminActive = fn(string $href) => $href === '/admin' ? $path === '/admin' : match ($href) {
+        '/admin/shromazdeni' => $path === $href || str_starts_with($path, $href . '/') || $assemblyPage,
+        '/admin/terminy' => str_starts_with($path, $href) && !$assemblyPage,
+        default => str_starts_with($path, $href) || ($href === '/admin/rezervace' && str_starts_with($path, '/admin/prostory'))
+            || ($href === '/admin/rejstriky' && str_starts_with($path, '/admin/insolvence')),
+    };
     // Související stránky jsou v menu jedna položka; na stránce se jejich části ukážou jako záložky nahoře (12/2026 – menu bylo příliš dlouhé).
     $adminHubs = ADMIN_HUBS;
     $hubOf = [];

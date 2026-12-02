@@ -535,12 +535,14 @@ const offlineQ = (() => {
 document.querySelectorAll('.presence-form').forEach((form) => {
   const row = form.closest('tr');
   const proxy = form.querySelector('.presence-proxy');
+  const phone = form.querySelector('.presence-phone');   // osobně přítomný hlasuje mobilem / kartou (shromazdeni_lib.php)
   const state = form.querySelector('.presence-state');
   const save = async () => {
     const mode = (form.querySelector('input[name=mode]:checked') || {}).value || '';
     row.dataset.mode = mode;
     row.classList.toggle('is-present', mode !== '');
     proxy.hidden = mode !== 'proxy';
+    if (phone) phone.hidden = mode !== 'self';
     const data = new FormData(form); data.append('ajax', '1');
     state.textContent = 'ukládám…';
     try {
@@ -562,7 +564,21 @@ document.querySelectorAll('.presence-form').forEach((form) => {
   };
   form.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', save));
   proxy.querySelectorAll('input').forEach((i) => i.addEventListener('change', save));
+  if (phone) phone.querySelector('input').addEventListener('change', save);
   form.addEventListener('submit', (e) => { e.preventDefault(); save(); });
+});
+// Počty karet po skupinách: zbytek do počtu karet v sále se hned ukáže jako „nehlasoval“, překročení se zvýrazní.
+document.querySelectorAll('[data-card-group]').forEach((row) => {
+  const n = parseInt(row.dataset.cardGroup, 10) || 0;
+  const rest = row.querySelector('[data-card-rest]');
+  const inputs = row.querySelectorAll('input[type=number]');
+  const calc = () => {
+    let sum = 0; inputs.forEach((i) => { sum += parseInt(i.value, 10) || 0; });
+    rest.textContent = sum > n ? 'o ' + (sum - n) + ' víc!' : String(n - sum);
+    row.classList.toggle('is-over', sum > n);
+  };
+  inputs.forEach((i) => i.addEventListener('input', calc));
+  calc();
 });
 
 function updateMotion(id, m) {

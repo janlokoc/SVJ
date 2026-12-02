@@ -1,5 +1,6 @@
+<?php $isAssembly = $isAssembly ?? false; $structured = $isAssembly && !empty($ev['id']); /* program shromáždění se upravuje po bodech */ ?>
 <div class="wrap page narrow">
-  <p class="crumbs"><a href="<?= url('/admin/terminy') ?>">← Termíny</a></p>
+  <p class="crumbs"><?php if ($isAssembly): ?><a href="<?= url(!empty($ev['id']) ? '/admin/shromazdeni/' . $ev['id'] : '/admin/shromazdeni') ?>">← Shromáždění</a><?php else: ?><a href="<?= url('/admin/terminy') ?>">← Termíny</a><?php endif ?></p>
   <h1><?= e($title) ?></h1>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <form method="post" class="card form">
@@ -11,18 +12,23 @@
     </div>
     <label>Místo <input type="text" name="place" value="<?= e($ev['place']) ?>" placeholder="Např. sušárna vchodu B"></label>
     <label>Poznámka <input type="text" name="note" value="<?= e($ev['note']) ?>"></label>
+    <?php if ($structured): ?>
+    <p class="callout">Program shromáždění upravujete po bodech – název, zda se o bodu hlasuje, vysvětlení a návrh usnesení: <a href="<?= url('/admin/shromazdeni/' . $ev['id'] . '/program') ?>">Upravit program</a>.</p>
+    <?php else: ?>
     <label>Program <textarea name="program" rows="6" placeholder="- Zahájení a volba předsedajícího&#10;- Schválení účetní závěrky&#10;- …"><?= e($ev['program']) ?></textarea></label>
     <div class="text-preview" data-preview-for="program" data-preview-notes hidden><p class="h-small">Náhled – takhle program uvidí obyvatelé</p><div class="prose" aria-live="polite"></div></div>
     <?php $aiTarget = 'textarea[name=program]'; $aiTasks = ['program', 'polish']; $aiContext = ''; $aiFields = ['title' => 'Název', 'event_date' => 'Datum', 'event_time' => 'Čas', 'place' => 'Místo', 'note' => 'Poznámka']; require __DIR__ . '/_ai.php'; unset($aiFields); ?>
-    <p class="hint">Každý bod na samostatný řádek začínající pomlčkou a mezerou; řádek bez pomlčky je jen poznámka k předchozímu bodu (např. „Účast nutná“). Zobrazí se přihlášeným obyvatelům na stránce termínu. Na shromáždění web v Prezenci na místě z bodů, o kterých se rozhoduje, nabídne návrhy k hlasování a jejich výsledky doplní do zápisu; informativní body (zahájení, diskuze, ukončení) nechá bez hlasování.</p>
+    <p class="hint">Každý bod na samostatný řádek začínající pomlčkou a mezerou; řádek bez pomlčky je jen poznámka k předchozímu bodu (např. „Účast nutná“). Zobrazí se přihlášeným obyvatelům na stránce termínu.<?= $isAssembly ? ' U shromáždění pak každý bod upravíte zvlášť: zda se o něm hlasuje, vysvětlení pro vlastníky a znění návrhu usnesení.' : '' ?></p>
+    <?php endif ?>
     <fieldset>
       <legend>Podklady</legend>
       <?php $pickId = 'event-docs'; $pickLabel = 'Vyberte z dokumentů'; $pickSelected = $evDocs; require __DIR__ . '/_doc_pick.php'; ?>
     </fieldset>
     <?php if (function_exists('hybrid_form_fields')) { hybrid_form_fields((int) $ev['id']); } ?>
+    <label class="check"><input type="checkbox" name="assembly"<?= $isAssembly ? ' checked' : '' ?>> <span>Shromáždění vlastníků <small>Má vlastní sekci Shromáždění: pozvánka, prezence, hlasování a zápis. Úklid, odečty nebo brigády nechte jako běžný termín.</small></span></label>
     <label class="check"><input type="checkbox" name="rsvp"<?= $ev['rsvp'] ? ' checked' : '' ?>> <span>Sbírat účast vlastníků <small>Vlastníci na webu potvrdí, zda přijdou, a výbor uvidí odhad usnášeníschopnosti.</small></span></label>
     <?= aif_tr_form_hint('event', (int) $ev['id']) ?>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit termín</button><a class="btn btn-ghost" href="<?= url('/admin/terminy') ?>">Zrušit</a></div>
+    <div class="actions"><button class="btn btn-big" type="submit"><?= $isAssembly ? 'Uložit shromáždění' : 'Uložit termín' ?></button><a class="btn btn-ghost" href="<?= url($isAssembly ? '/admin/shromazdeni' : '/admin/terminy') ?>">Zrušit</a></div>
   </form>
   <?php if (!empty($ev['id']) && function_exists('event_series_future')): $future = event_series_future((int) $ev['id']); ?>
   <section class="card" id="opakovani">

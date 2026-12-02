@@ -1,18 +1,24 @@
 {
   "shromazdeni": {
     "date": "2026-12-02",
-    "checks": 12,
+    "checks": 37,
     "steps": [
-      "Termín s programem a přihlašováním se uložil.",
-      "Odkaz „Pozvat e-mailem“ předvyplnil pozvánku s odkazem na přihlášení.",
-      "Vlastník zvolil zastoupení a nahrál podepsanou plnou moc.",
+      "Shromáždění → Svolat shromáždění: shromáždění s programem a přihlašováním se uložilo a otevřela se jeho stránka po krocích.",
+      "Program se rozdělil na 6 bodů; u 3 bodů, o kterých se rozhoduje, web předvyplnil „hlasuje se“.",
+      "U bodu „Zvýšení příspěvku“ jsme doplnili vysvětlení pro vlastníky a znění návrhu usnesení.",
+      "Tlačítko „Poslat pozvánku e-mailem“ předvyplnilo pozvánku s odkazem na stránku shromáždění.",
+      "Zapsali jsme vyvěšení pozvánky 10 dní předem – web upozornil, že lhůta 15 dní nebyla dodržena.",
+      "Vlastník (menu Shromáždění) zvolil zastoupení a nahrál podepsanou plnou moc.",
       "Správce v přihláškách vidí zastoupení i nahranou plnou moc.",
-      "Prezence: přítomno 74,0 % hlasů, shromáždění je usnášeníschopné.",
-      "Z programu web předvybral 3 body k hlasování; zahájení, diskuzi a ukončení ne.",
-      "U návrhu „Zvýšení příspěvku do fondu oprav“: 2 proti, 1 se zdržel – Návrh neprošel – pro hlasovalo 0,0 % přítomných, potřeba je nadpoloviční většina přítomných.",
-      "Výsledky hlasování a účast se propsaly do zápisu."
+      "Podklady k tisku: 12 hlasovacích karet s písmenem a barvou skupiny a sčítací archy po skupinách.",
+      "Prezence: přítomno 74,0 % hlasů, shromáždění je usnášeníschopné; vlastník přítomný osobně hlasuje mobilem, ostatní kartou.",
+      "Z programu web předvybral 3 body, o kterých se hlasuje; u zvýšení příspěvku převzal znění návrhu usnesení.",
+      "Předsedající pustil návrh na mobily na 2 minuty; vlastník na stránce shromáždění v telefonu hlasoval proti.",
+      "Kartami: pro 7, proti 1 karet podle skupin; mobilem 1 proti. Web výsledek přepočítal podle podílů – Návrh prošel – pro hlasovalo 78,4 % přítomných, potřeba je nadpoloviční většina přítomných.",
+      "Výsledky hlasování, způsob sčítání karet po skupinách a hlasy mobilem se propsaly do zápisu.",
+      "Výbor nahrál podepsaný zápis na stránce shromáždění; vlastník u shromáždění vidí výsledky usnesení a zápis."
     ],
-    "note": ""
+    "note": "Zákonnou lhůtu pozvánky (15 dní, § 1207 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek."
   },
   "odecty-api": {
     "date": "2026-12-02",
