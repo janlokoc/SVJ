@@ -9,6 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.02.6', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Kratší menu a hledání v administraci', 'items' => [
+        ['new', 'Menu administrace je kratší: související stránky jsou jedna položka se záložkami (Agenda výboru, Termíny a brigády, Žádosti a závady, Prostory, klíče a rezervace, Přehled správy…) a Připravujeme je sbalené.'],
+        ['new', 'Pole „Najít v administraci“ nahoře v menu: při psaní nechá jen odpovídající položky (najde i podle slov jako „banka“, „tisk“ nebo „dluh“); Enter otevře celé hledání.'],
+        ['fix', 'Hledání na webu najde správcům i stránky administrace a články nápovědy – dřív hledalo jen v obsahu (aktuality, dokumenty, termíny…).'],
+    ]],
     ['version' => '2026.12.02.5', 'date' => '2026-12-02', 'title' => 'Tiskové sestavy pro nástěnku a schránky', 'items' => [
         ['new', 'Tiskové sestavy: všechno, co web umí vytisknout, na jednom místě – nástěnka a schránky, shromáždění, hlasování a podklady pro výbor.'],
         ['new', 'Vývěska na nástěnku pro sousedy bez internetu: vyberete, co na ní bude – registrace na web s QR kódem, oznámení celým textem, nejbližší shromáždění s programem, termíny, havarijní telefony a kontakty na výbor.'],

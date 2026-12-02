@@ -69,6 +69,30 @@ if (probe) {
 
 // Tisk plné moci a prezenční listiny
 document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+
+// Hledání v menu administrace: při psaní nechá jen položky, které odpovídají (název, části spojené položky i slova jako
+// „banka“ nebo „tisk“); Enter otevře úplné hledání na webu (/hledat), které najde i nápovědu a obsah.
+const adminFind = document.querySelector('[data-admin-find]');
+if (adminFind) {
+  const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const menu = adminFind.closest('.admin-menu');
+  adminFind.addEventListener('input', () => {
+    const words = norm(adminFind.value.trim()).split(/\s+/).filter((w) => w.length > 1);
+    menu.querySelectorAll('.admin-group').forEach((g) => {
+      let shown = 0;
+      g.querySelectorAll('li').forEach((li) => {
+        const hay = norm(li.textContent + ' ' + (li.dataset.find || ''));
+        const ok = !words.length || words.every((w) => hay.includes(w));
+        li.hidden = !ok;
+        shown += ok ? 1 : 0;
+      });
+      g.hidden = words.length > 0 && shown === 0;
+      if (g.tagName === 'DETAILS' && words.length && shown) g.open = true;
+    });
+    const home = menu.querySelector('.admin-home');
+    if (home) home.hidden = words.length > 0 && !norm(home.textContent).includes(words.join(' '));
+  });
+}
 // Rozbalovací nabídka „Pro obyvatele“ se zavře kliknutím mimo ni
 document.addEventListener('click', (e) => { document.querySelectorAll('.nav-more details[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
 

@@ -1765,6 +1765,31 @@ function unit_area_label(mixed $area): string
  * V menu je odkaz na první dostupnou část, na stránce části se ostatní ukážou jako záložky.
  */
 /**
+ * Stránky administrace k hledání: [adresa => [název, slova]] – základní menu, moduly (jen viditelné) a části spojených
+ * položek (název skupiny jako další slova).
+ */
+function admin_search_pages(): array
+{
+    $pages = ADMIN_NAV_BASE;
+    foreach ((array) ($GLOBALS['EXT_ADMIN_NAV'] ?? []) as $href => $item) {
+        if (!isset($item[2]) || ($item[2])()) {
+            $pages[$href] = $item[0];
+        }
+    }
+    $out = [];
+    foreach ($pages as $href => $label) {
+        $out[$href] = [$label, ADMIN_SEARCH_WORDS[$href] ?? ''];
+    }
+    foreach (ADMIN_HUBS as [$hub, $members]) {
+        foreach ($members as $m) {
+            if (isset($out[$m])) {
+                $out[$m][1] = trim($out[$m][1] . ' ' . $hub);
+            }
+        }
+    }
+    return $out;
+}
+/**
  * Je položka menu administrace aktivní na adrese $path? Podle začátku adresy, s výjimkami: stránky shromáždění
  * pod /admin/terminy/{id}/… patří k Shromáždění; stránky „Připravujeme“ (/admin/predplatne/funkce/…) mají v menu vlastní
  * položku, takže se nezvýrazní i Předplatné a kredit (oprava 12/2026).
@@ -1824,22 +1849,42 @@ function print_source_css(string $path, ?string $today = null): string
         . '  @bottom-right { content: url(' . $q('data:image/svg+xml;base64,' . base64_encode((string) $svg)) . "); vertical-align: middle; text-align: right; }\n"
         . '  @bottom-left { content: ' . $q($text) . "; font-size: 8pt; color: #444; vertical-align: middle; }\n}\n";
 }
+/** Základní položky menu administrace (moduly přidávají další přes $GLOBALS['EXT_ADMIN_NAV']). */
+const ADMIN_NAV_BASE = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Přehled správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/shromazdeni' => 'Shromáždění', '/admin/terminy' => 'Termíny',
+    '/admin/hlasovani' => 'Hlasování', '/admin/ankety' => 'Ankety', '/admin/ukoly' => 'Úkoly a usnesení', '/admin/dodavatele' => 'Dodavatelé', '/admin/platby' => 'Platby na jednotku',
+    '/admin/vyveska' => 'Vývěska', '/admin/kontakty' => 'Kontakty', '/admin/jednotky' => 'Jednotky', '/admin/uzivatele' => 'Uživatelé', '/admin/zavady' => 'Závady a požadavky',
+    '/admin/odecty' => 'Odečty', '/admin/revize' => 'Revize', '/admin/rezervace' => 'Prostory a rezervace', '/admin/klice' => 'Klíče a čipy',
+    '/admin/pruvodce' => 'Průvodce nastavením', '/admin/napoveda' => 'Nápověda', '/admin/nastaveni' => 'Nastavení', '/admin/zaznamy' => 'Záznamy', '/admin/zaloha' => 'Záloha'];
+/** Slova, podle kterých hledání (i pole v menu) najde stránku administrace, i když nejsou v jejím názvu. */
+const ADMIN_SEARCH_WORDS = [
+    '/admin/banka' => 'banka fio bankovní účet token zůstatek příkaz', '/admin/platby' => 'zálohy dluh nedoplatek upomínka předpis variabilní symbol banka výpis',
+    '/admin/tisk' => 'tisk vytisknout pdf nástěnka sestava papír', '/admin/vyveska' => 'nástěnka qr obrazovka', '/admin/plakat' => 'qr registrace pozvánka vchod',
+    '/admin/zpravy' => 'email e-mail rozeslat zpráva obyvatelům', '/admin/uzivatele' => 'účty registrace pozvat obyvatele heslo přístup', '/admin/jednotky' => 'byty podíly vlastníci katastr štítky zvonky',
+    '/admin/nastaveni' => 'logo barvy vzhled adresa číslo účtu', '/admin/odecty' => 'vodoměry teplo měřidla spotřeba dálkové', '/admin/shromazdeni' => 'schůze vlastníků prezence zápis plná moc program karty',
+    '/admin/hlasovani' => 'per rollam lístky', '/admin/zaloha' => 'export stáhnout', '/admin/data-domu' => 'gdpr export smlouva osobní údaje', '/admin/predplatne' => 'edice cena faktura platba',
+    '/admin/kredit' => 'dobít sms bank id', '/admin/vydaje' => 'faktury náklady výdaje', '/admin/dokumenty' => 'stanovy soubory pdf', '/admin/zavady' => 'porucha havárie hlášení',
+    '/admin/revize' => 'revize kontrola výtah plyn elektro', '/admin/plan-oprav' => 'fond oprav dlouhodobá záloha', '/admin/kontakty' => 'telefon výbor havárie',
+];
 const ADMIN_HUBS = [
     ['Shromáždění', ['/admin/shromazdeni', '/admin/shromazdeni-online']],
+    ['Termíny a brigády', ['/admin/terminy', '/admin/brigady']],
     ['Tisk a nástěnka', ['/admin/tisk', '/admin/vyveska', '/admin/plakat']],
-    ['E-maily', ['/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms']],
+    ['E-maily', ['/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane']],
     ['Hlasování a ankety', ['/admin/hlasovani', '/admin/ankety']],
     ['Platby a účetnictví', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi']],
     ['Katastr a rejstříky', ['/admin/rejstriky', '/admin/insolvence']],
-    ['Schůze výboru a úkoly', ['/admin/schuze-vyboru', '/admin/ukoly']],
+    ['Agenda výboru', ['/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stanovy-rozbor']],
     ['Revize a údržba', ['/admin/revize', '/admin/cinnosti']],
     ['Opravy, výdaje a fond', ['/admin/opravy', '/admin/vydaje', '/admin/plan-oprav']],
-    ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy']],
+    ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni']],
     ['Odečty a vyúčtování', ['/admin/odecty', '/admin/vyuctovani']],
     ['Předplatné a kredit', ['/admin/predplatne', '/admin/kredit']],
     ['Data a záloha', ['/admin/data-domu', '/admin/zaloha', '/admin/zaznamy']],
     ['Převod a napojení', ['/admin/prevod', '/admin/api']],
-    ['Průvodce a nápověda', ['/admin/pruvodce', '/admin/napoveda']],
+    ['Průvodce a nápověda', ['/admin/pruvodce', '/admin/napoveda', '/admin/novinky']],
+    ['Přehled správy', ['/admin/autopilot', '/admin/prehled-spravy']],
+    ['Žádosti a závady', ['/admin/zavady', '/admin/zadosti']],
+    ['Prostory, klíče a rezervace', ['/admin/rezervace', '/admin/klice']],
 ];
 function all_units(): array
 {
