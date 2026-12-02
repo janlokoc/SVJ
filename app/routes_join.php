@@ -27,6 +27,23 @@ function join_cleanup(): void
     q("DELETE FROM unit_requests WHERE status <> 'pending' AND decided_at < ?", [date('Y-m-d H:i:s', time() - 30 * 86400)]);
 }
 
+/**
+ * Jednotky pro veřejný formulář tak, jak je lidé znají: skupiny „Vchod 12A · 3. patro“ a v nich „byt 5 · 68 m²“
+ * (číslo za lomítkem bývá číslo bytu na dveřích a schránce). Jména vlastníků se tu neukazují – odkaz visí na chodbě.
+ */
+function join_unit_options(array $units): array
+{
+    $out = [];
+    foreach ($units as $un) {
+        $g = trim(($un['entrance'] !== '' ? 'Vchod ' . unit_prefix() . $un['entrance'] : 'Dům') . ($un['floor'] !== '' ? ' · ' . $un['floor'] . '. patro' : ''));
+        $kind = (string) ($un['kind'] ?? '');
+        $what = match ($kind) { 'garaz' => 'garáž', 'nebyt' => 'nebytový prostor', default => 'byt' };
+        $area = function_exists('unit_area_label') ? unit_area_label($un['area'] ?? null) : '';
+        $out[$g][] = [(int) $un['id'], $what . ' ' . $un['number'] . ($area !== '' ? ' · ' . $area : '')];
+    }
+    return $out;
+}
+
 // ---------- Veřejný formulář ----------
 
 $joinForm = function (string $token) {
@@ -38,12 +55,13 @@ $joinForm = function (string $token) {
     $units = all('SELECT * FROM units ORDER BY entrance, number');
     // ?jednotka=ID z pozvánky do schránky (QR kód) jednotku předvybere – obyvatel ji může změnit.
     $pre = (int) ($_GET['jednotka'] ?? 0);
-    $in = ['name' => '', 'email' => '', 'phone' => '', 'kind' => 'owner', 'unit_id' => $pre && val('SELECT 1 FROM units WHERE id = ?', [$pre]) ? $pre : 0, 'note' => ''];
+    $in = ['name' => '', 'email' => '', 'phone' => '', 'kind' => 'owner', 'unit_id' => $pre && val('SELECT 1 FROM units WHERE id = ?', [$pre]) ? $pre : -1, 'note' => '', 'where' => ''];
     $errors = [];
     $done = false;
     if ($GLOBALS['METHOD'] === 'POST') {
         $in = ['name' => mb_substr(post('name'), 0, 120), 'email' => mb_substr(post('email'), 0, 190), 'phone' => mb_substr(post('phone'), 0, 40),
-            'kind' => post('kind') === 'tenant' ? 'tenant' : 'owner', 'unit_id' => (int) post('unit_id'), 'note' => mb_substr(post('note'), 0, 500)];
+            'kind' => post('kind') === 'tenant' ? 'tenant' : 'owner', 'unit_id' => post('unit_id') === '' ? -1 : (int) post('unit_id'), 'note' => mb_substr(post('note'), 0, 500),
+            'where' => mb_substr(trim(post('where')), 0, 300)];
         q('DELETE FROM login_attempts WHERE at < ?', [time() - 3600]);
         if (post('website') !== '') {
             $done = true;   // robot vyplnil skryté pole – tváříme se, že je hotovo
@@ -61,8 +79,13 @@ $joinForm = function (string $token) {
             } else {
                 $in['phone'] = $ph;
             }
-            if (!$in['unit_id'] || !val('SELECT 1 FROM units WHERE id = ?', [$in['unit_id']])) {
-                $errors[] = 'Vyberte svou jednotku.';
+            // 0 = „nevím, kterou jednotku“: stačí popis bytu, jednotku vybere výbor při schvalování.
+            if ($in['unit_id'] === 0) {
+                if (mb_strlen($in['where']) < 3) {
+                    $errors[] = 'Popište prosím, kde bydlíte (patro, číslo na dveřích nebo schránce, jméno na zvonku) – výbor podle toho vybere jednotku.';
+                }
+            } elseif ($in['unit_id'] < 0 || !val('SELECT 1 FROM units WHERE id = ?', [$in['unit_id']])) {
+                $errors[] = 'Vyberte svou jednotku, nebo „Nevím přesně“.';
             }
             if (!isset($_POST['agree'])) {
                 $errors[] = 'Potvrďte prosím souhlas se zpracováním údajů.';
@@ -73,8 +96,8 @@ $joinForm = function (string $token) {
             // Stejná žádost podruhé jen přepíše tu první; jestli e-mail už na webu účet má, se tu neprozrazuje.
             q("DELETE FROM unit_requests WHERE status = 'pending' AND email = ? AND unit_id = ?", [$in['email'], $in['unit_id']]);
             q("INSERT INTO unit_requests (name, email, phone, kind, unit_id, note, status, created_at, ip) VALUES (?,?,?,?,?,?,'pending',?,?)",
-                [$in['name'], $in['email'], $in['phone'], $in['kind'], $in['unit_id'], $in['note'], date('Y-m-d H:i:s'), client_ip()]);
-            $unit = unit_name(one('SELECT * FROM units WHERE id = ?', [$in['unit_id']]));
+                [$in['name'], $in['email'], $in['phone'], $in['kind'], $in['unit_id'], mb_substr(trim(($in['unit_id'] === 0 ? 'Kde bydlí: ' . $in['where'] . "\n" : '') . $in['note']), 0, 500), date('Y-m-d H:i:s'), client_ip()]);
+            $unit = $in['unit_id'] ? unit_name(one('SELECT * FROM units WHERE id = ?', [$in['unit_id']])) : 'podle Vašeho popisu („' . $in['where'] . '“)';
             audit('join_requested', $in['email'] . ' · ' . $unit . ' · ' . KINDS[$in['kind']]);
             send_mail($in['email'], 'Žádost o přiřazení k jednotce – ' . site('name'), "Dobrý den,\n\nna webu " . site('name') . " jsme přijali Vaši žádost o přiřazení k jednotce $unit.\n"
                 . "Výbor teď ověří, že jste vlastníkem nebo nájemníkem této jednotky. Po schválení Vám přijde e-mail s odkazem, přes který si nastavíte heslo.\n\nPokud jste o nic nežádali, zprávu ignorujte.\n");
@@ -90,7 +113,7 @@ $joinForm = function (string $token) {
             http_response_code(422);
         }
     }
-    render('join', ['title' => 'Přiřazení k jednotce', 'units' => $units, 'in' => $in, 'errors' => $errors, 'done' => $done, 'token' => $token]);
+    render('join', ['title' => 'Přiřazení k jednotce', 'units' => $units, 'unitOptions' => join_unit_options($units), 'in' => $in, 'errors' => $errors, 'done' => $done, 'token' => $token]);
 };
 $route('GET', '/pripojit/([A-Za-z0-9]{16,64})', $joinForm);
 $route('POST', '/pripojit/([A-Za-z0-9]{16,64})', $joinForm);
@@ -132,12 +155,17 @@ $route('POST', '/admin/uzivatele/zadosti/odkaz', function () {
 $route('POST', '/admin/uzivatele/zadosti/(\d+)', function (int $id) {
     $me = require_admin();
     $r = one("SELECT * FROM unit_requests WHERE id = ? AND status = 'pending'", [$id]);
-    $unit = $r ? one('SELECT * FROM units WHERE id = ?', [$r['unit_id']]) : null;
-    if (!$r || !$unit) {
-        flash('Žádost už je vyřízená nebo jednotka mezitím zanikla.', 'error');
-        redirect('/admin/uzivatele/zadosti');
+    // Žadatel jednotku neznal (unit_id 0): vybere ji výbor ve formuláři schválení.
+    $unitId = $r && (int) $r['unit_id'] === 0 ? (int) post('unit_id') : (int) ($r['unit_id'] ?? 0);
+    $unit = $r && $unitId ? one('SELECT * FROM units WHERE id = ?', [$unitId]) : null;
+    if (!$r || (!$unit && ((int) $r['unit_id'] !== 0 || post('do') !== 'reject'))) {
+        flash(!$r ? 'Žádost už je vyřízená.' : ((int) $r['unit_id'] === 0 ? 'Vyberte jednotku, ke které žadatel patří.' : 'Jednotka mezitím zanikla.'), 'error');
+        redirect('/admin/uzivatele/zadosti' . ($r ? '#z' . $id : ''));
     }
-    $unitName = unit_name($unit);
+    $unitName = $unit ? unit_name($unit) : 'podle popisu žadatele';
+    if ($unit && (int) $r['unit_id'] === 0) {
+        q('UPDATE unit_requests SET unit_id = ? WHERE id = ?', [(int) $unit['id'], $id]);
+    }
     if (post('do') === 'reject') {
         $reason = mb_substr(trim(post('reason')), 0, 300);
         q("UPDATE unit_requests SET status = 'rejected', decided_at = ?, decided_by = ?, decision_note = ? WHERE id = ?", [date('Y-m-d H:i:s'), $me['id'], $reason, $id]);

@@ -9,9 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.02.6', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Kratší menu a hledání v administraci', 'items' => [
+    ['version' => '2026.12.02.6', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Kratší menu, hledání v administraci a snazší registrace', 'items' => [
         ['new', 'Menu administrace je kratší: související stránky jsou jedna položka se záložkami (Agenda výboru, Termíny a brigády, Žádosti a závady, Prostory, klíče a rezervace, Přehled správy…) a Připravujeme je sbalené.'],
         ['new', 'Pole „Najít v administraci“ nahoře v menu: při psaní nechá jen odpovídající položky (najde i podle slov jako „banka“, „tisk“ nebo „dluh“); Enter otevře celé hledání.'],
+        ['new', 'Registrace obyvatel: jednotka se vybírá podle vchodu a patra („Vchod 12A · 3. patro – byt 5“), ne podle čísla z katastru. Kdo neví, zvolí „Nevím přesně“ a popíše, kde bydlí – jednotku pak vybere výbor při schválení.'],
         ['fix', 'Hledání na webu najde správcům i stránky administrace a články nápovědy – dřív hledalo jen v obsahu (aktuality, dokumenty, termíny…).'],
     ]],
     ['version' => '2026.12.02.5', 'date' => '2026-12-02', 'title' => 'Tiskové sestavy pro nástěnku a schránky', 'items' => [

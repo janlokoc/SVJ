@@ -70,6 +70,15 @@ if (probe) {
 // Tisk plné moci a prezenční listiny
 document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
 
+// Přiřazení k jednotce: pole „popište, kde bydlíte“ jen u volby „Nevím přesně“ (bez JS je vidět vždy).
+const joinUnit = document.querySelector('[data-join-unit]');
+const joinWhere = document.querySelector('[data-join-where]');
+if (joinUnit && joinWhere) {
+  const sync = () => { joinWhere.hidden = joinUnit.value !== '0'; };
+  joinUnit.addEventListener('change', sync);
+  sync();
+}
+
 // Hledání v menu administrace: při psaní nechá jen položky, které odpovídají (název, části spojené položky i slova jako
 // „banka“ nebo „tisk“); Enter otevře úplné hledání na webu (/hledat), které najde i nápovědu a obsah.
 const adminFind = document.querySelector('[data-admin-find]');
