@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.02.4', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Menu administrace a hlasování mobilem', 'items' => [
+    ['version' => '2026.12.02.4', 'date' => '2026-12-02', 'title' => 'Menu administrace a hlasování mobilem', 'items' => [
         ['new', 'Formulář shromáždění vysvětluje, že prezenční shromáždění může mít hlasování mobilem v sále – bez videohovoru, bez online formy.'],
         ['fix', 'Menu administrace: u stránek v části Připravujeme (např. Bankovní identita) se už nezvýrazňuje zároveň i Předplatné a kredit.'],
     ]],
