@@ -9,6 +9,8 @@ $GLOBALS['EXT_ADMIN_NAV']['/admin/odeslane'] = ['Odeslané e-maily a SMS', 'Komu
 $GLOBALS['EXT_DAILY'][] = 'sentlog_daily';
 const SENTLOG_KEEP_DAYS = 400;
 
+// Export dat domu: záznam odeslaných e-mailů (bez obsahu) – doklad např. o rozeslání pozvánky.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'sentlog_ready', 'tables' => ['mail_log']];
 function sentlog_ready(?PDO $pdo = null): void
 {
     static $done = [];

@@ -38,6 +38,9 @@ const API_MIGRATION_KEY = 'Převod starého webu';
 const API_MAX_BODY = 5 * 1048576;
 const API_MAX_ROWS = 5000;
 
+// Export dat domu: api_refs (převod obsahu z původního systému – bez nich by opakovaný import po obnově zdvojil záznamy).
+// Nezálohuje se api_keys (tajné klíče – po obnově se vydají nové) ani api_log (technický záznam volání).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'api_ready', 'tables' => ['api_refs']];
 function api_ready(?PDO $pdo = null): void
 {
     static $done = [];

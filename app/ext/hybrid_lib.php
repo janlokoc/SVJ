@@ -35,6 +35,9 @@ const HYBRID_STATUTES_CLAUSE = 'Shromáždění se lze zúčastnit a hlasovat na
 // Položka v menu administrace (jen když provozovatel funkci spustil a dům má edici Standard nebo vyšší).
 $GLOBALS['EXT_ADMIN_NAV']['/admin/shromazdeni-online'] = ['Shromáždění online', 'Obsah webu', fn() => hybrid_available()];
 
+// Export dat domu: forma shromáždění a účast online (doklad pro zápis). hybrid_ready() před obnovou doplní i sloupce meeting_votes.
+// hybrid_live se nezálohuje: právě otevřené hlasování online – po skončení se řádek maže, po obnově by hlasování nesmyslně „běželo“.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'hybrid_ready', 'tables' => ['hybrid_events', 'hybrid_attendance']];
 /** Tabulky modulu v databázi domu (založí se při prvním použití) a sloupce u hlasů na shromáždění. */
 function hybrid_ready(?PDO $pdo = null): void
 {

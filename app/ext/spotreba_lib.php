@@ -20,6 +20,8 @@ const SPOT_DEFAULTS = ['spot_on' => '1', 'spot_factor' => '3', 'spot_min' => '0.
 
 $GLOBALS['EXT_DAILY'][] = 'spot_daily';
 
+// Export dat domu: upozornění na neobvyklou spotřebu (výbor je vidí v přehledu; zároveň brání opakovanému upozornění).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'spot_ready', 'tables' => ['spot_alerts']];
 function spot_ready(?PDO $pdo = null): void
 {
     static $done = [];

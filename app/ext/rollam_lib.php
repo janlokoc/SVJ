@@ -22,6 +22,9 @@ const ROLLAM_CODE_SENDS = 3;
 /** Hláška vlastníkovi, když kredit domu nestačí na ověření přes Bank iD. */
 const ROLLAM_BANKID_NO_CREDIT = 'Ověření totožnosti přes Bank iD je dočasně nedostupné: společenství nemá předplacený kredit na tuto službu. Výbor jsme upozornili, aby kredit dobil – zkuste to prosím později, nebo se obraťte na výbor (můžete hlasovat i listinně).';
 
+// Export dat domu: nastavení a hlasy per rollam včetně ověřených totožností (doklad o hlasování).
+// rollam_pending se nezálohuje: rozpracované hlasy čekající na kód (hash jednorázového kódu, platnost minuty) – po obnově nemají smysl.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'rollam_ready', 'tables' => ['rollam_polls', 'rollam_records', 'rollam_identities']];
 function rollam_ready(?PDO $pdo = null): void
 {
     static $done = [];

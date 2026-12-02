@@ -414,4 +414,6 @@ function cin_public_visible(): bool
 }
 
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
-$GLOBALS['EXT_BACKUP'][] = ['ready' => 'cin_ready', 'tables' => ['cin_tasks', 'cin_pins', 'cin_confirms']];
+// cin_alerts = odeslaná upozornění na nepotvrzený úklid (bez nich by se po obnově poslala znovu).
+// cin_attempts se nezálohuje: chybné PINy z IP adres (ochrana proti hádání), mažou se samy.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'cin_ready', 'tables' => ['cin_tasks', 'cin_pins', 'cin_confirms', 'cin_alerts']];
