@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
+    ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
         ['new', 'Podklady k tisku na shromáždění: jedním tiskem prezenční listina, hlasovací karty jednotek (vlastník je zvedá při hlasování), sčítací archy k návrhům, hlasovací lístky, prázdné plné moci a program.'],
         ['new', 'Prezence a hlasování na shromáždění i při výpadku internetu: zápisy se uloží v zařízení a samy se odešlou, jakmile se spojení obnoví.'],
         ['new', 'Přihlášení otiskem prstu nebo obličejem (passkeys): v Můj účet si přidáte passkey a pak se přihlásíte bez hesla. Je bezpečnější než heslo – nejde uhodnout ani vylákat na podvodném webu.'],
