@@ -1769,7 +1769,7 @@ const ADMIN_HUBS = [
     ['Vývěska a plakát', ['/admin/vyveska', '/admin/plakat']],
     ['E-maily', ['/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms']],
     ['Hlasování a ankety', ['/admin/hlasovani', '/admin/ankety']],
-    ['Platby a účetnictví', ['/admin/platby', '/admin/ucetnictvi']],
+    ['Platby a účetnictví', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi']],
     ['Katastr a rejstříky', ['/admin/rejstriky', '/admin/insolvence']],
     ['Schůze výboru a úkoly', ['/admin/schuze-vyboru', '/admin/ukoly']],
     ['Revize a údržba', ['/admin/revize', '/admin/cinnosti']],

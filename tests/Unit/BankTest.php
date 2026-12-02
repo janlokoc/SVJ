@@ -336,18 +336,31 @@ final class BankTest extends TestCase
         }
     }
 
-    public function testDailyWithMalformedTokenRecordsErrorWithoutNetwork(): void
+    public function testDailyMigratesLegacyTokenToAccountAndRecordsErrorWithoutNetwork(): void
     {
         $origToken = one('SELECT value FROM settings WHERE `key` = ?', ['fio_token']);
-        $origLast = one('SELECT value FROM settings WHERE `key` = ?', ['bank_last']);
+        fio_ready();
+        $saved = all('SELECT * FROM bank_accounts');
+        $savedTokens = all('SELECT * FROM bank_tokens');
         try {
-            self::setSetting('fio_token', 'bad token!');   // tvar neprojde → bank_fio_fetch vrátí chybu bez spojení
+            q('DELETE FROM bank_accounts');   // převod nastane jen, když dům ještě žádný účet nemá
+            q('DELETE FROM bank_tokens');
+            self::setSetting('fio_token', 'bad token!');   // tvar neprojde → chyba bez spojení
             bank_daily();
-            $last = (string) val('SELECT value FROM settings WHERE `key` = ?', ['bank_last']);
-            $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}\|chyba\|Token Fio API nemá správný tvar\.$/u', $last);
+            $this->assertSame('', setting('fio_token'), 'token se z nastavení (a tím i z exportu dat) přesunul');
+            $acc = one('SELECT * FROM bank_accounts ORDER BY id DESC LIMIT 1');
+            $this->assertSame('Účet společenství', $acc['name']);
+            $this->assertSame('Token Fio API chybí nebo nemá správný tvar.', $acc['last_result']);
+            $this->assertSame('bad token!', fio_token((int) $acc['id']));
         } finally {
+            q('DELETE FROM bank_accounts');
+            q('DELETE FROM bank_tokens');
+            foreach ([['bank_accounts', $saved], ['bank_tokens', $savedTokens]] as [$t, $rows]) {
+                foreach ($rows as $r) {
+                    q("INSERT INTO $t (" . implode(',', array_keys($r)) . ') VALUES (' . implode(',', array_fill(0, count($r), '?')) . ')', array_values($r));
+                }
+            }
             self::setSetting('fio_token', $origToken['value'] ?? null);
-            self::setSetting('bank_last', $origLast['value'] ?? null);
         }
     }
 

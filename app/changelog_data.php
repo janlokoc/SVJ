@@ -9,6 +9,18 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.03.1', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Fio banka naplno', 'items' => [
+        ['new', 'Bankovní účty: víc účtů ve Fio bance (provozní, fond oprav) se zůstatkem na jednom místě; zůstatek fondu oprav se sám zapisuje do Plánu oprav.'],
+        ['new', 'Faktury do banky k podpisu: schválenou fakturu (i víc najednou) web pošle do Fio jako platební příkaz – zaplatí se, až ho podepíšete v bankovnictví. Po zaplacení se faktura podle výpisu sama označí jako zaplacená.'],
+        ['new', 'Platby bez variabilního symbolu: po ručním přiřazení si web zapamatuje účet plátce a další jeho platby přiřadí k jednotce sám.'],
+        ['new', 'Automatické upomínky dlužníkům od zvolené částky, nejvýš jednou za zvolený počet dní.'],
+        ['new', 'Hlídání tokenu Fio: e-mail výboru 14 dní před koncem platnosti a hned, když banka token odmítne.'],
+        ['fix', 'Upozornění „Nedoplatek na zálohách“ na úvodní stránce a potvrzení o dluzích při prodeji bytu počítají i platby, které už přišly do banky.'],
+        ['fix', 'Dokumenty: čtení dokumentů pomocí AI omylem navrhovalo název „Stanovy společenství“ i zápisům a jiným dokumentům, které stanovy jen zmiňují („viz stanovy“). Už přejmenované dokumenty web ukáže v Dokumentech a nabídne jejich nové přečtení.'],
+        ['fix', 'Štítky na zvonky a schránky se zase tisknou na arch A4 bez okrajů – po úpravě okrajů tisku 2. 12. dostaly okraje běžného tisku a arch se posunul.'],
+        ['fix', 'Nápověda ke katastru uváděla starou cenu kontroly 149 Kč; správně je 120 Kč bez DPH za list vlastnictví.'],
+        ['fix', 'Program shromáždění: bod „Zahájení a volba zapisovatele“ web nabídne k hlasování (dřív ho kvůli slovu „Zahájení“ vynechal).'],
+    ]],
     ['version' => '2026.12.02.2', 'date' => '2026-12-02', 'title' => 'Oprava tisku a úplný export dat domu', 'items' => [
         ['fix', 'Tištěné dokumenty (prezenční listina, podklady na shromáždění, plné moci, protokoly) mají zase okraje stránky – dřív se tiskly až k okraji papíru a tiskárna je ořízla.'],
         ['fix', 'Data a smlouva: ZIP „všechna data domu“ a záloha v administraci nově obsahují i vyúčtování a námitky, plán oprav, smlouvy, hlasování per rollam, vlákna k jednotkám, inzeráty, účast na shromáždění online, předpisy a platby z účetnictví a z banky, historii odečtů, hlídání rejstříků, žádosti o přiřazení k jednotce a záznam odeslaných e-mailů a SMS. Ze zálohy se tato data i obnoví.'],

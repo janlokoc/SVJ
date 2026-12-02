@@ -475,6 +475,13 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const smsSent = [];
     const SMS_REJECT = '+420606555666';
     const gc = { n: 0, req: {}, tx: [] };
+    // Fio API (dokumentace https://www.fio.cz/docs/cz/API_Bankovnictvi.pdf, kap. 5 a 6): pohyby JSON a import příkazů.
+    const fio = { tx: [], balance: 185400, imports: [] };
+    const fioCol = (v, id) => (v === undefined || v === null ? null : { value: v, name: '', id });
+    const fioStatement = () => ({ accountStatement: { info: { accountId: '2000145399', bankId: '2010', currency: 'CZK', iban: 'CZ1220100000002000145399', bic: 'FIOBCZPPXXX',
+      openingBalance: 180000, closingBalance: fio.balance, dateStart: '', dateEnd: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }) + '+0100' },
+      transactionList: { transaction: fio.tx.map((t) => ({ column22: fioCol(t.id, 22), column0: fioCol(t.date + '+0100', 0), column1: fioCol(t.amount, 1), column14: fioCol('CZK', 14),
+        column2: fioCol(t.acc, 2), column3: fioCol(t.bank, 3), column10: fioCol(t.name, 10), column5: fioCol(t.vs, 5), column16: fioCol(t.msg, 16), column8: fioCol(t.amount > 0 ? 'Bezhotovostní příjem' : 'Bezhotovostní platba', 8) })) } } });
     const fixture = (f) => fs.readFileSync(path.join(ROOT, 'tests/Unit/fixtures', f), 'utf8');
     const wsdpReport = (stav, content) => '<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>'
       + '<ns2:GenerujSestavuResponse xmlns:ns2="urn:cz:gov:cuzk:iskn:types:wsdp:sestavy:3.1" xmlns:ns3="urn:cz:gov:cuzk:iskn:types:common:3.1">'
@@ -505,6 +512,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
         + '</ns2:getIsirWsCuzkDataResponse></soap:Body></soap:Envelope>');
       // Dálkový přístup do katastru (WSDP 3.1, služba sestavy): vzorový výpis LV z unit testů.
       if (p === '/wsdp/sestavy') return xml(body.includes('GenerujLVZjednoduseneRequest') ? wsdpReport('zpracovává se', '') : wsdpReport('zpracován', fixture('ModE/lv_budova.xml')));
+      // Fio API: pohyby za období (token v adrese) a import platebních příkazů (multipart, pole type/token/file).
+      if (/^\/fio\/periods\/[A-Za-z0-9]+\/\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}\/transactions\.json$/.test(p)) return json(200, fioStatement());
+      if (p === '/fio/import/' && req.method === 'POST') { fio.imports.push(body); return xml('<?xml version="1.0" encoding="UTF-8"?><responseImport><result><errorCode>0</errorCode><idInstruction>' + (700100 + fio.imports.length) + '</idInstruction><status>ok</status></result></responseImport>'); }
       json(404, {});
     }); }).listen(FAKE_PORT, '127.0.0.1');
     // Cizí weby v prohlížeči (videohovor, banka, přihlášení u poskytovatelů) se neotevírají – místo nich je prázdná zkušební stránka.
@@ -535,6 +545,81 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // Kredit služeb: provozovatel připíše opravu (Kč, záporná = odečíst) v konzoli.
     const creditFix = async (czk, note) => { await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', String(czk)); await s.fill('form:has([value=fix]) [name=note]', note); await s.click('form:has([value=fix]) button[type=submit]'); };
     const creditH = () => Number(psql("SELECT COALESCE(SUM(delta_h), 0) FROM credit_ledger WHERE tenant = 'dum'"));
+
+    // ---------- Fio banka: účty, pohyby, faktury a příkazy k podpisu ----------
+    begin('fio-banka', 'Vytvoření tokenu v internetovém bankovnictví Fio a podpis příkazů v bance jsme ověřit nemohli – jsou na webu a v aplikaci banky a potřebují skutečný účet. Místo Fio API odpovídala zkušební služba podle dokumentace Fio (verze 16. 10. 2025): výpis pohybů ve formátu JSON a import příkazů ve formátu Fio XML. Ověřeno je vše na straně webu. Platby, účty a firma jsou smyšlené.');
+    {
+      setCfg('bank', { fio_url: FAKE + '/fio' });
+      const pre = sql("SELECT value FROM settings WHERE key = 'site_unit_prefix'") || '';
+      const u1 = sql("SELECT entrance || '/' || number FROM units ORDER BY id LIMIT 1"), u2 = sql("SELECT entrance || '/' || number FROM units ORDER BY id LIMIT 1 OFFSET 2");
+      fio.tx = [{ id: 9100001, date: plusDays(-3), amount: 4250, acc: '19-2000145399', bank: '0800', name: 'Novák Petr', vs: '4801', msg: 'záloha' },
+        { id: 9100002, date: plusDays(-2), amount: 3000, acc: '2000145399', bank: '0100', name: 'Svobodová Jana', msg: 'zaloha byt' }];
+      await admin.goto(T + '/admin/banka');
+      check(await navTab(admin, '/admin/banka') === 'Dům a lidé / Platby a účetnictví', 'Bankovní účty: Dům a lidé → Platby a účetnictví, záložka: ' + await navTab(admin, '/admin/banka')); step('Bankovní účty jsou v menu Dům a lidé → Platby a účetnictví jako záložka.');
+      await admin.fill('#ucet [name=name]', 'Provozní účet');
+      await admin.selectOption('#ucet [name=kind]', 'provozni');
+      await admin.fill('#ucet [name=token]', 'FioToken' + 'a1b2c3d4e5'.repeat(4));
+      await admin.check('#ucet [name=can_pay][value="1"]');
+      await shot(admin.locator('#ucet'), 'fio-1-pripojeni.jpg');
+      await admin.click('#ucet button[type=submit]');
+      check((await flash(admin)).includes('je propojený'), 'účet připojen: ' + await flash(admin)); step('Po vložení tokenu web hned stáhl pohyby za posledních 90 dní.');
+      check(fakeLog.some((r) => /^\/fio\/periods\/FioToken/.test(r.path)), 'web volal Fio API s tokenem');
+      check((await text(admin, '.fio-accounts')).includes('185 400'), 'zůstatek účtu'); step('Na stránce je zůstatek účtu (185 400 Kč) a datum posledního stažení.');
+      check(!(await admin.content()).includes('a1b2c3d4e5a1b2c3d4e5'), 'token se na stránce neukazuje');
+      check(sql(`SELECT unit_id FROM bank_tx WHERE tx_id = 'fio:9100001'`) === unitId(u1), 'platba s VS 4801 spárována s jednotkou');
+      await shot(admin.locator('.fio-accounts'), 'fio-2-ucet.jpg');
+      // Platba bez VS: ruční přiřazení s pamětí plátce.
+      await admin.goto(T + '/admin/platby#banka');
+      const um = admin.locator('.bank-tx tr.is-unmatched', { hasText: 'Svobodová' });
+      await um.locator('select').selectOption({ label: pre + u2 });
+      check(await um.locator('[name=remember]').isChecked(), 'zapamatovat plátce je předvolené');
+      await um.locator('button').click();
+      check(sql(`SELECT unit_id FROM bank_tx WHERE tx_id = 'fio:9100002'`) === unitId(u2), 'ruční přiřazení'); step('Platbu bez variabilního symbolu výbor přiřadil k jednotce; web si zapamatoval účet plátce.');
+      fio.tx.push({ id: 9100003, date: plusDays(-1), amount: 3000, acc: '2000145399', bank: '0100', name: 'Svobodová Jana', msg: 'zaloha prosinec' });
+      await admin.goto(T + '/admin/banka');
+      await admin.click('.fio-accounts form:has([value=sync]) button');
+      check(sql(`SELECT unit_id FROM bank_tx WHERE tx_id = 'fio:9100003'`) === unitId(u2), 'další platba ze stejného účtu spárována sama'); step('Další platba ze stejného účtu se po stažení přiřadila k jednotce sama.');
+      // Faktura → příkaz do Fio k podpisu.
+      await admin.goto(T + '/admin/vydaje/nova');
+      await admin.fill('[name=supplier_name]', 'Úklid Horák s.r.o.');
+      await admin.fill('[name=number]', 'F2026-118');
+      await admin.fill('[name=issued_on]', today);
+      await admin.fill('[name=due_on]', plusDays(10));
+      await admin.fill('[name=amount]', '4 840');
+      await admin.selectOption('[name=category]', 'uklid');
+      await admin.fill('[name=pay_account]', '1000000005/0300');
+      await admin.fill('[name=pay_vs]', '2026118');
+      await admin.click('form.card.form button.btn-big');
+      check(sql("SELECT pay_account FROM vyd_invoices WHERE number = 'F2026-118'") === '1000000005/0300', 'účet dodavatele uložen'); step('U faktury je účet dodavatele a variabilní symbol.');
+      await shot(admin.locator('#banka'), 'fio-3-faktura.jpg');
+      await admin.click('#banka button[value=send]');
+      check((await flash(admin)).includes('Podepište'), 'příkaz odeslán: ' + await flash(admin)); step('Tlačítkem Poslat do Fio k podpisu odešel příkaz do banky; web připomene, že ho musí podepsat oprávněná osoba.');
+      const imp = fio.imports[fio.imports.length - 1] || '';
+      check(imp.includes('name="type"') && imp.includes('xml') && imp.includes('<accountFrom>2000145399</accountFrom>') && imp.includes('<accountTo>1000000005</accountTo>') && imp.includes('<bankCode>0300</bankCode>')
+        && imp.includes('<amount>4840.00</amount>') && imp.includes('<vs>2026118</vs>') && imp.includes('<date>' + plusDays(10) + '</date>'), 'příkaz ve formátu Fio XML se splatností');
+      check((await text(admin, '#banka')).includes('Odesláno do banky k podpisu'), 'stav příkazu u faktury');
+      // Po podpisu v bance: odchozí platba ve výpisu označí fakturu jako zaplacenou.
+      fio.tx.push({ id: 9100004, date: today, amount: -4840, acc: '1000000005', bank: '0300', name: 'Úklid Horák s.r.o.', vs: '2026118' });
+      fio.balance -= 4840;
+      await admin.goto(T + '/admin/banka');
+      await admin.click('.fio-accounts form:has([value=sync]) button');
+      check((await flash(admin)).includes('zaplacených faktur 1'), 'odchozí platba spárována: ' + await flash(admin));
+      check(sql("SELECT status FROM vyd_invoices WHERE number = 'F2026-118'") === 'paid', 'faktura zaplacená'); step('Odchozí platba z výpisu se spárovala s fakturou a faktura je zaplacená.');
+      await shot(admin.locator('main section.card').last(), 'fio-4-pohyby.jpg', 700);
+      // Automatické upomínky.
+      await admin.goto(T + '/admin/platby#upominky');
+      await admin.check('#upominky [name=auto]');
+      await admin.fill('#upominky [name=min]', '1000');
+      await admin.click('#upominky button');
+      check(sql("SELECT value FROM settings WHERE key = 'remind_auto'") === '1' && sql("SELECT value FROM settings WHERE key = 'remind_min'") === '1000', 'automatické upomínky zapnuté'); step('Automatické upomínky dlužníkům od 1 000 Kč jsou zapnuté.');
+      await shot(admin.locator('#upominky'), 'fio-5-upominky.jpg');
+      run("DELETE FROM settings WHERE key IN ('remind_auto', 'remind_min')");
+      // Odpojení: token se smaže, stažené pohyby zůstanou.
+      await admin.goto(T + '/admin/banka');
+      await admin.click('.fio-accounts form:has([value=disconnect]) button');
+      check((await flash(admin)).includes('je odpojený') && sql('SELECT COUNT(*) FROM bank_tokens') === '0' && sql("SELECT COUNT(*) FROM bank_tx WHERE tx_id LIKE 'fio:91%'") === '4', 'odpojení účtu: token smazán, pohyby zůstaly');
+      step('Odpojit: web token smazal, stažené pohyby zůstaly.');
+    }
 
     // ---------- SMS zprávy ----------
     begin('sms-zpravy', 'Doručení SMS do telefonu jsme ověřit nemohli – ověřovací běh nesmí posílat skutečné SMS. Zprávy místo smluvní SMS brány přijala zkušební brána se stejným rozhraním (GoSMS.cz). Ověřeno je vše na straně webu: SMS v ceně edice Premium, kredit služeb a jeho dobití, náhled a cena, výběr příjemců, odeslání bráně a vrácení peněz za zprávu, kterou brána odmítla.');
@@ -1237,7 +1322,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     {
       await admin.goto(T + '/admin/platby');
       check(!(await admin.$('#banka .psd2-panel a:has-text("Propojit účet")')), 'bez nastavení u provozovatele se propojení nenabízí (zůstává v Připravujeme)');
-      setCfg('bank', { gocardless_id: 'zkouska', gocardless_key: 'zkouska', gocardless_url: FAKE + '/gc' });
+      setCfg('bank', { ...(cfg.bank || {}), gocardless_id: 'zkouska', gocardless_key: 'zkouska', gocardless_url: FAKE + '/gc' });
       await admin.reload();
       await admin.click('#banka .psd2-panel a:has-text("Propojit účet u ČS, KB, ČSOB a dalších bank")');
       gc.tx = [
@@ -1252,8 +1337,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const agr = JSON.parse(fakeLog.find((x) => x.path === '/gc/agreements/enduser/').body);
       check(agr.max_historical_days === 90 && agr.access_valid_for_days === 90 && agr.access_scope.join() === 'details,transactions', 'souhlas jen pro čtení na 90 dní');
       const btx = await text(admin, '#banka');
-      check(btx.includes('Poslední příchozí platby') && btx.includes('Tomáš Dvořák') && (await admin.locator('.bank-tx tr.is-unmatched', { hasText: 'Eva Svobodová' }).count()) === 1, 'spárovaná platba a nespárovaná k ručnímu přiřazení');
-      step('Platby na jednotku → „Propojit účet u ČS, KB, ČSOB a dalších bank“: bez nastavení u provozovatele web jen oznámí, že propojení není nastavené. S nastavením: výběr banky, „Pokračovat do banky“, návrat z banky – web načetl účet a hned stáhl 2 platby; platba s VS 4803 se spárovala, platba bez VS zůstala v Posledních příchozích platbách k ručnímu přiřazení. Souhlas je jen pro čtení (údaje o účtu a pohyby) na 90 dní.');
+      check(btx.includes('Příchozí platby') && btx.includes('Tomáš Dvořák') && (await admin.locator('.bank-tx tr.is-unmatched', { hasText: 'Eva Svobodová' }).count()) === 1, 'spárovaná platba a nespárovaná k ručnímu přiřazení');
+      step('Platby na jednotku → „Propojit účet u ČS, KB, ČSOB a dalších bank“: bez nastavení u provozovatele web jen oznámí, že propojení není nastavené. S nastavením: výběr banky, „Pokračovat do banky“, návrat z banky – web načetl účet a hned stáhl 2 platby; platba s VS 4803 se spárovala, platba bez VS zůstala nahoře v Příchozích platbách k ručnímu přiřazení. Souhlas je jen pro čtení (údaje o účtu a pohyby) na 90 dní.');
       await admin.goto(T + '/admin/platby/banky');
       const card = admin.locator('section.card').first();
       check((await card.textContent()).includes('Propojeno') && (await card.textContent()).includes('123456789/0300') && (await card.textContent()).includes(czDate(plusDays(90))), 'propojení: účet a platnost souhlasu');
@@ -1295,17 +1380,17 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check((await text(admin, '.page-head')).includes('tak často, jak si zvolíte, nebo jen na Vaše kliknutí'), 'četnost si volí výbor');
       await admin.fill('[name=ku]', '610372'); await admin.fill('[name=lv]', '4321'); await admin.click('form:has([value=target]) button');
       await admin.fill('[name=lv]', '4321, 4322'); await admin.click('form:has([value=target]) button');
-      check((await text(admin, '.card:has(h2:has-text("Sledování"))')).includes('u Vašeho domu (2 LV) 298 Kč za kontrolu'), 'dva LV: 2 × 149 Kč za kontrolu');
+      check((await text(admin, '.card:has(h2:has-text("Sledování"))')).includes('u Vašeho domu (2 LV) 240 Kč za kontrolu'), 'dva LV: 2 × 120 Kč za kontrolu');
       await admin.fill('[name=lv]', '4321'); await admin.click('form:has([value=target]) button');
       const priceTxt = await text(admin, '.card:has(h2:has-text("Sledování"))');
-      check(priceTxt.includes('Cena: 149 Kč za kontrolu jednoho listu vlastnictví bez DPH, z kreditu služeb') && priceTxt.includes('Žádný roční poplatek'), 'cena za kontrolu u tlačítka: ' + priceTxt);
+      check(priceTxt.includes('Cena: 120 Kč za kontrolu jednoho listu vlastnictví bez DPH, z kreditu služeb') && priceTxt.includes('Žádný roční poplatek'), 'cena za kontrolu u tlačítka: ' + priceTxt);
       const freqOpts = await admin.$$eval('.card:has(h2:has-text("Sledování")) select[name=freq] option', (o) => o.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
-      check(freqOpts.length === 5 && freqOpts.includes('každé čtvrtletí – asi 596 Kč ročně') && freqOpts.includes('jen na vyžádání (tlačítkem)'), 'četnost: měsíčně, čtvrtletně, pololetně, ročně, na vyžádání: ' + freqOpts.join(' | '));
+      check(freqOpts.length === 5 && freqOpts.includes('každé čtvrtletí – asi 480 Kč ročně') && freqOpts.includes('jen na vyžádání (tlačítkem)'), 'četnost: měsíčně, čtvrtletně, pololetně, ročně, na vyžádání: ' + freqOpts.join(' | '));
       await admin.selectOption('.card:has(h2:has-text("Sledování")) select[name=freq]', 'q');
       await shot(admin.locator('.card:has(h2:has-text("Sledování"))'), 'rejstriky-2-cetnost.jpg');
       await admin.check('[name=confirm]'); await admin.click('button:has-text("Zapnout sledování")');
       check((await flash(admin)).includes('Sledování je zapnuté (každé čtvrtletí)') && !psql("SELECT id FROM payments WHERE tenant = 'dum' AND kind = 'addon' AND status = 'pending'"), 'sledování zapnuto, žádná roční výzva k platbě: ' + await flash(admin));
-      step('Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 149 Kč bez DPH za kontrolu jednoho listu vlastnictví z kreditu služeb (se dvěma LV 298 Kč), bez ročního poplatku. Výbor volí četnost: každý měsíc, čtvrtletí (asi 596 Kč ročně), půl roku, jednou ročně, nebo jen na vyžádání. Po potvrzení ceny „Zapnout sledování“ se nevystavila žádná faktura. Bez nastavení u provozovatele web jen upozorní; funkce je ve všech edicích (i ve Zdarma), protože každá kontrola se platí z kreditu.');
+      step('Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 120 Kč bez DPH za kontrolu jednoho listu vlastnictví z kreditu služeb (se dvěma LV 240 Kč), bez ročního poplatku. Výbor volí četnost: každý měsíc, čtvrtletí (asi 480 Kč ročně), půl roku, jednou ročně, nebo jen na vyžádání. Po potvrzení ceny „Zapnout sledování“ se nevystavila žádná faktura. Bez nastavení u provozovatele web jen upozorní; funkce je ve všech edicích (i ve Zdarma), protože každá kontrola se platí z kreditu.');
       // Insolvence osob (před kontrolou katastru – převzetí nového vlastníka pak údaje smaže).
       await admin.goto(T + '/admin/insolvence#osoby');
       check(!(await admin.$('#osoby input[name*=rodne], #osoby input[name*=rc]')), 'rodné číslo se nezadává');
@@ -1344,13 +1429,13 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.goto(T + '/admin/rejstriky/katastr');
       const m1 = mailLen(); const beforeK = creditH();
       await admin.click('button[value=run]');
-      check(beforeK - creditH() === 14900 && psql("SELECT by_whom FROM credit_ledger WHERE tenant = 'dum' AND kind = 'katastr' ORDER BY id DESC LIMIT 1") !== '', 'kontrola stála 149 Kč z kreditu, ve výpisu je, kdo ji spustil: ' + (beforeK - creditH()));
+      check(beforeK - creditH() === 12000 && psql("SELECT by_whom FROM credit_ledger WHERE tenant = 'dum' AND kind = 'katastr' ORDER BY id DESC LIMIT 1") !== '', 'kontrola stála 120 Kč z kreditu, ve výpisu je, kdo ji spustil: ' + (beforeK - creditH()));
       check(/Nových změn: \d+/.test(await flash(admin)), 'kontrola katastru: ' + await flash(admin));
       check(mailsSince(m1, who.admin).some((m) => m.subject.startsWith('Změny v katastru')), 'e-mail o změnách');
       const ch = await text(admin, 'section.card:has(h2:has-text("Zjištěné změny"))');
       check(ch.includes('Nový vlastník') && ch.includes('Malý Ondřej') && ch.includes('Probíhající řízení (plomba)'), 'změny: nový vlastník a plomba: ' + ch.slice(0, 500));
       await shot(admin.locator('section.card:has(h2:has-text("Zjištěné změny"))'), 'rejstriky-1-katastr.jpg', 1000);
-      step('„Zkontrolovat teď“: web strhl z kreditu služeb 149 Kč (ve výpisu kreditu je, kdo kontrolu spustil), stáhl výpis LV a napoprvé ho porovnal s evidencí jednotek – ukázal nového vlastníka jednotky 12A/3 a probíhající řízení (plombu); správcům přišel e-mail.');
+      step('„Zkontrolovat teď“: web strhl z kreditu služeb 120 Kč (ve výpisu kreditu je, kdo kontrolu spustil), stáhl výpis LV a napoprvé ho porovnal s evidencí jednotek – ukázal nového vlastníka jednotky 12A/3 a probíhající řízení (plombu); správcům přišel e-mail.');
       const personId = sql("SELECT id FROM rej_persons WHERE surname = 'Dvořák'");
       await admin.locator('tr', { hasText: 'Malý Ondřej' }).locator('button[value=apply]').click();
       check((await flash(admin)).includes('Údaje bývalého vlastníka pro hlídání insolvence se smazaly') && sql(`SELECT owner_note FROM units WHERE id = ${unitId('A/3')}`) === 'Malý Ondřej'
@@ -1830,7 +1915,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await prt.evaluate(() => document.querySelector('.demo-bar')?.remove());
     await prt.screenshot({ path: path.join(ROOT, 'assets/landing/partner-prehled.jpg'), type: 'jpeg', quality: 74 });
   } catch (e) {
-    failures.push('přerušeno: ' + e.message.split('\n')[0]);
+    failures.push('přerušeno (' + current + '): ' + e.message.split('\n')[0]);
+    console.error(e.stack);
   } finally {
     await b.close(); server.kill(); tls.close(); if (fake) fake.close(); fs.rmSync(STORE, { recursive: true, force: true });
   }

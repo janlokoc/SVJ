@@ -1,0 +1,67 @@
+<?php /* Bankovní účty ve Fio. $accounts, $tx, $errors, $form (neuložený formulář), $edit (upravovaný účet). */
+$f = $form ?? ($edit ? $edit + ['token' => ''] : ['id' => 0, 'name' => '', 'kind' => $accounts ? 'fond' : 'provozni', 'token' => '', 'can_pay' => 0, 'token_until' => date('Y-m-d', time() + FIO_TOKEN_DAYS * 86400)]);
+$today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['active']); ?>
+<div class="wrap page">
+  <header class="page-head"><h1>Bankovní účty</h1>
+    <p class="lead">Účty společenství ve Fio bance: web jednou denně stáhne pohyby, příchozí platby přiřadí k jednotkám, odchozí k fakturám, ukáže zůstatky a umí poslat fakturu do banky k podpisu. <?= help_link('fio-banka') ?></p></header>
+  <?php require __DIR__ . '/../../_errors.php'; ?>
+
+  <?php if ($active): ?>
+  <div class="dash-tiles fio-accounts">
+    <?php foreach ($active as $a): $soon = valid_date((string) $a['token_until']) && $a['token_until'] <= date('Y-m-d', strtotime($today) + FIO_WARN_DAYS * 86400); $bad = $a['last_result'] !== '' && !str_starts_with((string) $a['last_result'], 'ok'); ?>
+    <div class="dash-tile<?= $bad ? ' is-bad' : '' ?>">
+      <span class="dash-label"><?= e($a['name']) ?> <small class="muted"><?= e(FIO_KINDS[$a['kind']] ?? '') ?></small></span>
+      <span class="dash-num"><?= $a['balance_at'] !== '' ? account_money((float) $a['balance']) : '–' ?></span>
+      <span class="dash-sub"><?= $a['balance_at'] !== '' ? 'zůstatek k ' . cz_date($a['balance_at']) : 'zůstatek po prvním stažení' ?><?= $a['number'] !== '' ? '<br>účet ' . e($a['number'] . '/' . ($a['bank_code'] ?: '2010')) : '' ?></span>
+      <span class="dash-sub"><?php if ($bad): ?><strong class="is-debt"><?= e($a['last_result']) ?></strong><?php elseif ($a['last_at'] !== ''): ?>staženo <?= cz_datetime($a['last_at']) ?><?php endif ?></span>
+      <span class="dash-sub"><?= (int) $a['can_pay'] ? 'token: sledování a příkazy' : 'token: jen sledování' ?><?= $a['token_until'] !== '' ? ', platí do ' . cz_date($a['token_until']) : '' ?><?= $soon ? ' <span class="tag tag-late">prodlužte</span>' : '' ?></span>
+      <span class="actions">
+        <form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="sync"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="btn btn-small" type="submit">Stáhnout teď</button></form>
+        <a class="btn btn-small btn-ghost" href="<?= url('/admin/banka?upravit=' . (int) $a['id']) ?>#ucet">Upravit</a>
+        <form method="post" class="inline-form" data-confirm="Odpojit účet <?= e($a['name']) ?>? Token se smaže, stažené pohyby zůstanou."><?= csrf_field() ?><input type="hidden" name="action" value="disconnect"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="link-btn" type="submit">odpojit</button></form>
+      </span>
+    </div>
+    <?php endforeach ?>
+  </div>
+  <?php if (array_filter($active, fn($a) => $a['kind'] === 'fond')): ?><p class="hint">Zůstatek účtu „Fond oprav“ se po každém stažení sám zapíše do <a href="<?= url('/admin/plan-oprav') ?>">Plánu oprav</a> jako stav fondu.</p><?php endif ?>
+  <?php else: ?>
+  <p class="empty">Zatím není připojený žádný účet. Stačí token z internetového bankovnictví Fio – postup je v nápovědě.</p>
+  <?php endif ?>
+
+  <form method="post" class="card form" id="ucet" action="<?= url('/admin/banka') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) ($f['id'] ?? 0) ?>">
+    <h2><?= (int) ($f['id'] ?? 0) ? 'Upravit účet' : ($active ? 'Připojit další účet' : 'Připojit účet ve Fio') ?></h2>
+    <div class="form-row">
+      <label>Název <input type="text" name="name" value="<?= e((string) $f['name']) ?>" maxlength="100" placeholder="např. Provozní účet"></label>
+      <label>Účet slouží jako <select name="kind"><?php foreach (FIO_KINDS as $k => $label): ?><option value="<?= $k ?>"<?= $f['kind'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
+    </div>
+    <label>Token Fio API <input type="password" name="token" autocomplete="off" placeholder="<?= (int) ($f['id'] ?? 0) ? 'token je uložený – pro změnu vložte nový' : 'vložte token z internetového bankovnictví Fio' ?>"></label>
+    <div class="form-row">
+      <label>Token platí do <input type="date" name="token_until" value="<?= e((string) $f['token_until']) ?>" max="<?= date('Y-m-d', time() + FIO_TOKEN_DAYS * 86400) ?>"></label>
+      <fieldset class="checks"><legend>Oprávnění tokenu</legend>
+        <label class="check"><input type="radio" name="can_pay" value="0"<?= (int) $f['can_pay'] ? '' : ' checked' ?>> Sledování účtu (jen čtení)</label>
+        <label class="check"><input type="radio" name="can_pay" value="1"<?= (int) $f['can_pay'] ? ' checked' : '' ?>> Sledování účtu a zadávání platebních příkazů</label></fieldset>
+    </div>
+    <p class="hint">Token vytvoříte v internetovém bankovnictví Fio: Nastavení → API → Přidat token; vyberte účet, oprávnění a platnost (nejvýš 180 dní, lze zapnout automatické prodlužování). Token se v bance musí potvrdit a funguje asi 5 minut po vytvoření. I s oprávněním k příkazům web nic nezaplatí sám – každý příkaz musí oprávněná osoba v bance podepsat. Za 14 dní před koncem platnosti správcům přijde upozornění.</p>
+    <div class="actions"><button class="btn" type="submit"><?= (int) ($f['id'] ?? 0) ? 'Uložit' : 'Připojit a stáhnout pohyby' ?></button><?php if ((int) ($f['id'] ?? 0)): ?> <a href="<?= url('/admin/banka') ?>">Zrušit</a><?php endif ?></div>
+  </form>
+
+  <?php if ($tx): ?>
+  <section class="card">
+    <h2>Poslední pohyby</h2>
+    <p class="hint">Nespárované příchozí platby přiřadíte k jednotce v <a href="<?= url('/admin/platby#banka') ?>">Platbách na jednotku</a>. Odchozí platba se spáruje s fakturou ve <a href="<?= url('/admin/vydaje') ?>">Výdajích</a>, když sedí částka a variabilní symbol nebo účet dodavatele.</p>
+    <table class="table bank-tx"><thead><tr><th>Datum</th><th>Částka</th><th>Protistrana</th><th>VS</th><th>Patří k</th></tr></thead><tbody>
+    <?php foreach ($tx as $t): $in = (float) $t['amount'] > 0; ?>
+      <tr<?= $in && !(int) $t['unit_id'] ? ' class="is-unmatched"' : '' ?>>
+        <td data-label="Datum"><?= cz_date($t['tx_date']) ?><?= $t['account_name'] ? '<br><small class="muted">' . e($t['account_name']) . '</small>' : '' ?></td>
+        <td data-label="Částka"><strong class="<?= $in ? 'is-ok' : 'is-debt' ?>"><?= ($in ? '+' : '−') . account_money(abs((float) $t['amount'])) ?></strong></td>
+        <td data-label="Protistrana"><small><?= e($t['counter_name'] !== '' ? $t['counter_name'] : $t['counter_account']) ?><?= $t['message'] !== '' ? '<br><span class="muted">' . e(mb_strimwidth($t['message'], 0, 60, '…')) . '</span>' : '' ?></small></td>
+        <td data-label="VS"><?= e($t['vs']) ?: '—' ?></td>
+        <td data-label="Patří k"><?php if ($in): ?><?= $t['number'] !== null ? e(unit_name($t)) : '<span class="muted">nespárováno</span>' ?>
+          <?php elseif ((int) $t['invoice_id']): ?><a href="<?= url('/admin/vydaje/' . (int) $t['invoice_id']) ?>">faktura <?= e(trim($t['supplier_name'] . ' ' . $t['invoice_number'])) ?></a>
+          <?php else: ?><span class="muted">výdaj</span><?php endif ?></td>
+      </tr>
+    <?php endforeach ?>
+    </tbody></table>
+  </section>
+  <?php endif ?>
+</div>

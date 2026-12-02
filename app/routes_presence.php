@@ -147,6 +147,10 @@ function program_points(string $program): array
             continue;
         }
         $skip = (bool) preg_match('/^(zahájení|ukončení|závěr|podněty|diskuz|různé|informace|zpráva|účast|prezence|kontrola usnášeníschopnosti)/iu', $t);
+        // „Zahájení a volba zapisovatele“: o volbě (předsedajícího, zapisovatele, ověřovatele) se hlasuje, i když je ve stejném bodě se zahájením.
+        if ($skip && preg_match('/(?<!\pL)(volba|volí|zvolení|schválení|schvaluje)(?!\pL)/iu', $t)) {
+            $skip = false;
+        }
         $out[] = [mb_substr($t, 0, 300), !$skip];
     }
     return $out;

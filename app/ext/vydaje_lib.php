@@ -49,13 +49,21 @@ function vyd_ready(?PDO $pdo = null): void
         . " filename {$s(80)}, original_name {$s(255)}, size $int, status {$s(10)}, paid_on {$s(10)},"
         . " approval {$s(10)}, requested_by $int, requested_name {$s(191)}, approved_by $int, approved_name {$s(191)}, approved_at {$s(19)},"
         . " reminded {$s(30)}, created_at {$s(19)}, created_by $int, updated_at {$s(19)})$end");
+    // 12/2026 (Fio): účet dodavatele a VS pro platební příkaz, stav příkazu („sent:2026-12-03 10:00“), spárovaná odchozí platba.
+    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM vyd_invoices')->fetchAll(PDO::FETCH_ASSOC), 'Field')
+        : array_column($pdo->query('PRAGMA table_info(vyd_invoices)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    foreach (['pay_account' => $s(40), 'pay_vs' => $s(10), 'pay_order' => $s(30), 'bank_tx_id' => $int] as $c => $def) {
+        if (!in_array($c, $cols, true)) {
+            $pdo->exec("ALTER TABLE vyd_invoices ADD COLUMN $c $def");
+        }
+    }
 }
 
 function vyd_blank(): array
 {
     return ['id' => 0, 'supplier_id' => 0, 'supplier_name' => '', 'number' => '', 'issued_on' => date('Y-m-d'), 'due_on' => '', 'amount' => 0.0, 'vat' => 0, 'category' => 'jine',
         'repair_id' => 0, 'contract_id' => 0, 'description' => '', 'filename' => '', 'original_name' => '', 'status' => 'unpaid', 'paid_on' => '', 'approval' => '',
-        'approved_name' => '', 'approved_at' => '', 'requested_name' => '', 'needs_approval' => 0];
+        'approved_name' => '', 'approved_at' => '', 'requested_name' => '', 'needs_approval' => 0, 'pay_account' => '', 'pay_vs' => '', 'pay_order' => '', 'bank_tx_id' => 0];
 }
 /** Opravy k výběru (id => název), má-li dům modul Opravy. */
 function vyd_repairs(): array
@@ -101,6 +109,19 @@ function vyd_validate(array $in, ?string $today = null): array
     $d['status'] = (string) ($in['status'] ?? 'unpaid');
     $d['paid_on'] = trim((string) ($in['paid_on'] ?? ''));
     $d['needs_approval'] = !empty($in['needs_approval']) ? 1 : 0;
+    $d['pay_account'] = preg_replace('/\s+/', '', (string) ($in['pay_account'] ?? ''));
+    $d['pay_vs'] = preg_replace('/\s+/', '', (string) ($in['pay_vs'] ?? ''));
+    if ($d['pay_account'] !== '') {
+        $norm = function_exists('bank_account_norm') ? bank_account_norm($d['pay_account']) : '';
+        if ($norm === '' || !cz_iban($norm)) {
+            $err[] = 'Číslo účtu dodavatele zadejte ve tvaru 123456789/0800 (případně s předčíslím 19-123456789/0800) – takové číslo účtu neexistuje.';
+        } else {
+            $d['pay_account'] = $norm;
+        }
+    }
+    if ($d['pay_vs'] !== '' && !preg_match('/^\d{1,10}$/', $d['pay_vs'])) {
+        $err[] = 'Variabilní symbol může mít jen číslice (nejvýš 10).';
+    }
 
     if ($d['supplier_id'] && !isset(modf_suppliers()[$d['supplier_id']])) {
         $d['supplier_id'] = 0;
@@ -171,7 +192,12 @@ function vyd_save(array $d, int $id = 0, ?array $by = null, ?array $file = null)
     if ($approval === 'pending' && $d['status'] === 'paid') {
         return [$id, 'Faktura čeká na schválení výborem – jako zaplacenou ji označte až po schválení.'];
     }
-    $cols = ['supplier_id', 'supplier_name', 'number', 'issued_on', 'due_on', 'amount', 'vat', 'category', 'repair_id', 'contract_id', 'description', 'status', 'paid_on'];
+    // Účet dodavatele se u nové faktury převezme z jeho poslední faktury, když ho výbor nevyplnil.
+    if (!$old && ($d['pay_account'] ?? '') === '' && (int) $d['supplier_id']) {
+        $d['pay_account'] = (string) val("SELECT pay_account FROM vyd_invoices WHERE supplier_id = ? AND pay_account <> '' ORDER BY id DESC LIMIT 1", [(int) $d['supplier_id']]);
+    }
+    $d += ['pay_account' => '', 'pay_vs' => ''];
+    $cols = ['supplier_id', 'supplier_name', 'number', 'issued_on', 'due_on', 'amount', 'vat', 'category', 'repair_id', 'contract_id', 'description', 'status', 'paid_on', 'pay_account', 'pay_vs'];
     $vals = array_map(fn($c) => $d[$c], $cols);
     $now = date('Y-m-d H:i:s');
     $requested = $approval === 'pending' && (!$old || $old['approval'] !== 'pending');

@@ -245,7 +245,12 @@ function aidoc_core_guess(string $title, string $file, string $text = ''): strin
     if (!defined('CORE_DOCS')) {
         return '';
     }
-    $sources = [search_norm($title . ' ' . preg_replace('/[_\-.]+/', ' ', pathinfo($file, PATHINFO_FILENAME))), search_norm(mb_substr($text, 0, 600))];
+    // Z textu jen nadpis (první řádky): zmínka v textu („za správnost zápisu zodpovídá předsedající, viz stanovy“) z dokumentu
+    // stanovy nedělá. Zápis, pozvánka, usnesení ani zpráva Základním dokumentem nejsou, i když ho v nadpisu jmenují.
+    $heading = search_norm(implode(' ', array_slice(array_values(array_filter(array_map('trim', preg_split('/\R/u', mb_substr($text, 0, 1500))), fn($l) => $l !== '')), 0, 3)));
+    $notCore = '/^\s*(zapis|pozvank|pozvani|usneseni|zprava|prezencni|program)/u';
+    $name = search_norm($title . ' ' . preg_replace('/[_\-.]+/', ' ', pathinfo($file, PATHINFO_FILENAME)));
+    $sources = array_values(array_filter([preg_match($notCore, search_norm(pathinfo($file, PATHINFO_FILENAME))) ? '' : $name, preg_match($notCore, $heading) ? '' : $heading]));
     foreach ($sources as $hay) {
         foreach (AIDOC_CORE_PATTERNS as $key => $re) {
             if (isset(CORE_DOCS[$key]) && preg_match('/' . $re . '/u', $hay)) {
@@ -254,6 +259,48 @@ function aidoc_core_guess(string $title, string $file, string $text = ''): strin
         }
     }
     return '';
+}
+/**
+ * Oprava (12/2026): dřív web poznal Základní dokument i podle slova kdekoli na začátku textu – zápisy se zmínkou „viz stanovy“
+ * tak dostaly návrh „Stanovy společenství“ a po „Použít všechny návrhy“ i tento název. Jednou projde použité návrhy: kde nová
+ * logika Základní dokument nepozná a dokument má pořád jeho název, smaže návrh (dokument se znovu nabídne k analýze), uvolní
+ * místo Základního dokumentu a zapamatuje si dokumenty k upozornění výboru. Vrací id dotčených dokumentů.
+ */
+function aidoc_core_fix(): array
+{
+    if (setting('aidoc_core_fix') !== '') {
+        return array_map('intval', (array) json_decode(setting('aidoc_core_fix'), true));
+    }
+    aidoc_ready();
+    $ids = [];
+    foreach (all("SELECT r.document_id, r.data, d.title, d.original_name, d.content FROM docai_results r JOIN documents d ON d.id = r.document_id WHERE r.decision = 'applied'") as $r) {
+        $core = (string) ((json_decode((string) $r['data'], true) ?: [])['core'] ?? '');
+        if ($core === '' || !isset(CORE_DOCS[$core]) || $r['title'] !== CORE_DOCS[$core][0]) {
+            continue;
+        }
+        if (aidoc_core_guess('', (string) $r['original_name'], (string) $r['content']) !== '') {
+            continue;   // dokument opravdu je Základní dokument (podle souboru nebo nadpisu)
+        }
+        $ids[] = (int) $r['document_id'];
+        q('DELETE FROM docai_results WHERE document_id = ?', [$r['document_id']]);
+        if ((string) setting('core_doc_' . $core) === (string) $r['document_id']) {
+            q('DELETE FROM settings WHERE `key` = ?', ['core_doc_' . $core]);
+        }
+    }
+    q('DELETE FROM settings WHERE `key` = ?', ['aidoc_core_fix']);
+    q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['aidoc_core_fix', json_encode($ids)]);
+    setting('__reset');
+    return $ids;
+}
+/** Dokumenty z opravy aidoc_core_fix(), které mají pořád nesprávný název (návrh ještě nebyl použit). */
+function aidoc_core_fix_open(): array
+{
+    $ids = aidoc_core_fix();
+    if (!$ids) {
+        return [];
+    }
+    $names = array_column(CORE_DOCS, 0);
+    return array_values(array_filter(all('SELECT id, title, original_name FROM documents WHERE id IN (' . implode(',', $ids) . ')'), fn($d) => in_array($d['title'], $names, true)));
 }
 /**
  * Zařadí dokument na místo Základního dokumentu (stejná logika jako API: api_document_core). Obsazené místo jiným
@@ -359,7 +406,9 @@ function aidoc_analyze(array $doc, bool $force = false): array
         return aidoc_result($doc);
     }
     $rx = aidoc_regex($text);
-    $rx['core'] = aidoc_core_guess((string) $doc['title'], (string) $doc['original_name'], $text);
+    // Dokument z opravy aidoc_core_fix() má dosud chybný název Základního dokumentu – ten se k poznání nepoužije.
+    $fixed = in_array((int) $doc['id'], array_map('intval', (array) json_decode(setting('aidoc_core_fix', '[]'), true)), true);
+    $rx['core'] = aidoc_core_guess($fixed ? '' : (string) $doc['title'], (string) $doc['original_name'], $text);
     if ($rx['core'] !== '') {
         // Základní dokument poznaný bez AI (název, soubor, začátek textu): AI se vůbec nevolá.
         $s = aidoc_clean(aidoc_merge(['title' => CORE_DOCS[$rx['core']][0], 'category' => CORE_DOCS[$rx['core']][1], 'kind' => '', 'demo' => aif_demo()], ['core' => $rx['core'], 'first_date' => $rx['first_date']]));

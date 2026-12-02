@@ -38,13 +38,21 @@ $filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
     </div>
     <div class="actions"><button class="btn btn-small" type="submit">Zobrazit</button><?php if ($filtered || $f['rok'] !== (int) date('Y')): ?> <a href="<?= url('/admin/vydaje') ?>">Zrušit filtr</a><?php endif ?></div>
   </form>
+  <?php $fioOn = function_exists('fio_ready') && array_filter(fio_accounts(true), fn($a) => $a['number'] !== ''); $fioPayable = $fioOn ? array_filter($rows, fn($v) => fio_payable($v) === null) : []; ?>
+  <?php if ($fioPayable): $fioAll = array_values(array_filter(fio_accounts(true), fn($a) => $a['number'] !== '')); ?>
+  <form method="post" action="<?= url('/admin/vydaje/do-banky') ?>" id="pay-bulk" class="card form vyd-bulk"><?= csrf_field() ?>
+    <p><strong>Zaplatit přes Fio:</strong> zaškrtněte faktury v tabulce (nabízí se jen schválené nezaplacené s účtem dodavatele) a pošlete je do banky jednou dávkou k podpisu.</p>
+    <div class="form-row"><label>Z účtu <select name="account_id"><?php foreach ($fioAll as $a): ?><option value="<?= (int) $a['id'] ?>"><?= e($a['name']) ?><?= (int) $a['can_pay'] ? '' : ' (jen soubor)' ?></option><?php endforeach ?></select></label>
+      <div class="actions"><?php if (fio_pay_accounts()): ?><button class="btn" name="do" value="send" type="submit">Poslat vybrané do Fio k podpisu</button><?php endif ?><button class="btn btn-ghost" name="do" value="file" type="submit">Stáhnout soubor příkazů (XML)</button></div></div>
+  </form>
+  <?php endif ?>
   <?php if (!$rows): ?><p class="empty"><?= $filtered ? 'V tomto výběru žádná faktura není.' : 'Zatím tu žádná faktura není. Zapište první tlačítkem „Zapsat fakturu“.' ?></p><?php else: ?>
   <table class="table">
     <thead><tr><th>Dodavatel</th><th>Kategorie</th><th>Vystaveno</th><th>Splatnost</th><th>Částka</th><th>Stav</th><th></th></tr></thead>
     <tbody>
-    <?php foreach ($rows as $v): ?>
+    <?php foreach ($rows as $k => $v): ?>
       <tr id="f<?= (int) $v['id'] ?>"<?= $v['late'] ? ' class="is-neg"' : '' ?>>
-        <td data-label="Dodavatel"><a href="<?= url('/admin/vydaje/' . $v['id']) ?>"><strong><?= e($v['supplier']) ?></strong></a><?= $v['number'] !== '' ? '<br><small class="muted">č. ' . e($v['number']) . '</small>' : '' ?></td>
+        <td data-label="Dodavatel"><?php if (isset($fioPayable[$k])): ?><input type="checkbox" name="ids[]" value="<?= (int) $v['id'] ?>" form="pay-bulk" aria-label="Zaplatit fakturu přes Fio"> <?php endif ?><a href="<?= url('/admin/vydaje/' . $v['id']) ?>"><strong><?= e($v['supplier']) ?></strong></a><?= $v['number'] !== '' ? '<br><small class="muted">č. ' . e($v['number']) . '</small>' : '' ?></td>
         <td data-label="Kategorie"><?= e(VYD_CATEGORIES[$v['category']] ?? '') ?></td>
         <td data-label="Vystaveno"><?= cz_date($v['issued_on']) ?></td>
         <td data-label="Splatnost"><?= $v['due_on'] !== '' ? cz_date($v['due_on']) : '–' ?><?= $v['late'] ? ' <span class="tag tag-late">po splatnosti</span>' : '' ?></td>
@@ -54,6 +62,7 @@ $filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
         <td class="t-actions">
           <?php if ($v['approval'] === 'pending' && $canApprove): ?><form method="post" action="<?= url('/admin/vydaje/' . $v['id'] . '/schvalit') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="back" value="list"><button class="btn btn-small" type="submit">Schválit</button></form>
           <?php elseif ($v['status'] !== 'paid' && $v['approval'] !== 'pending'): ?><form method="post" action="<?= url('/admin/vydaje/' . $v['id'] . '/zaplaceno') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="back" value="list"><button class="btn btn-small btn-ghost" type="submit">Zaplaceno dnes</button></form><?php endif ?>
+          <?php if (str_starts_with((string) ($v['pay_order'] ?? ''), 'sent')): ?><small class="muted">v bance k podpisu</small><?php endif ?>
           <?php if ($v['filename'] !== ''): ?><a href="<?= url('/admin/vydaje/' . $v['id'] . '/soubor') ?>" target="_blank" rel="noopener">Soubor</a><?php endif ?></td>
       </tr>
     <?php endforeach ?>

@@ -21,6 +21,22 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
       <div class="actions"><button class="btn" type="submit">Označit jako zaplacenou</button></div></div>
   </form>
   <?php endif ?>
+  <?php if ($id && function_exists('fio_ready') && $v['status'] !== 'paid'): $fioOrder = fio_invoice_order($id); $fioWhy = fio_payable($v); $fioPay = fio_pay_accounts(); $fioAll = array_values(array_filter(fio_accounts(true), fn($a) => $a['number'] !== '')); ?>
+  <section class="card vyd-bank" id="banka">
+    <h2>Zaplatit přes banku</h2>
+    <?php if ($fioOrder): ?><p><span class="status status-<?= $fioOrder['status'] === 'error' ? 'new' : 'in_progress' ?>"><?= $fioOrder['status'] === 'sent' ? 'Odesláno do banky k podpisu' : ($fioOrder['status'] === 'file' ? 'Stažen soubor příkazu' : 'Odeslání se nepovedlo') ?></span>
+      <small class="muted"><?= cz_datetime($fioOrder['sent_at']) ?><?= $fioOrder['sent_by'] !== '' ? ', ' . e($fioOrder['sent_by']) : '' ?><?= $fioOrder['message'] !== '' ? ' – ' . e($fioOrder['message']) : '' ?></small></p><?php endif ?>
+    <?php if ($fioWhy !== null): ?><p class="hint"><?= e($fioWhy) ?></p>
+    <?php elseif (!$fioAll): ?><p class="hint">Propojte účet společenství ve Fio bance v <a href="<?= url('/admin/banka') ?>">Bankovních účtech</a> – pak sem web pošle příkaz k podpisu jedním tlačítkem.</p>
+    <?php else: ?>
+    <form method="post" action="<?= url('/admin/vydaje/do-banky') ?>" class="form-row"><?= csrf_field() ?><input type="hidden" name="ids[]" value="<?= $id ?>"><input type="hidden" name="back" value="<?= $id ?>">
+      <label>Z účtu <select name="account_id"><?php foreach ($fioAll as $a): ?><option value="<?= (int) $a['id'] ?>"><?= e($a['name']) ?><?= (int) $a['can_pay'] ? '' : ' (jen soubor)' ?></option><?php endforeach ?></select></label>
+      <div class="actions"><?php if ($fioPay): ?><button class="btn" name="do" value="send" type="submit" data-confirm="Poslat příkaz na <?= e(modf_money((float) $v['amount'], 2)) ?> do Fio? Provede se, až ho podepíšete v bankovnictví.">Poslat do Fio k podpisu</button><?php endif ?>
+        <button class="btn btn-ghost" name="do" value="file" type="submit">Stáhnout soubor příkazu (XML)</button></div></form>
+    <p class="hint">Banka příkaz neprovede, dokud ho oprávněná osoba nepodepíše v internetovém bankovnictví nebo aplikaci Fio. Po zaplacení se faktura v Bankovních účtech sama označí jako zaplacená (podle odchozí platby). <?= help_link('fio-banka') ?></p>
+    <?php endif ?>
+  </section>
+  <?php endif ?>
   <form method="post" enctype="multipart/form-data" class="card form" action="<?= url($id ? '/admin/vydaje/' . $id : '/admin/vydaje/nova') ?>">
     <?= csrf_field() ?>
     <div class="form-row">
@@ -36,6 +52,11 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
       <label>Částka k úhradě (Kč) <input type="text" name="amount" inputmode="decimal" value="<?= e($amount) ?>" required></label>
       <label>Kategorie nákladu <select name="category"><?php foreach (VYD_CATEGORIES as $k => $label): ?><option value="<?= $k ?>"<?= $v['category'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
     </div>
+    <div class="form-row">
+      <label>Účet dodavatele <input type="text" name="pay_account" value="<?= e((string) ($v['pay_account'] ?? '')) ?>" maxlength="40" placeholder="123456789/0800" inputmode="numeric" autocomplete="off"></label>
+      <label>Variabilní symbol <input type="text" name="pay_vs" value="<?= e((string) ($v['pay_vs'] ?? '')) ?>" maxlength="10" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <p class="hint">Opište z faktury. Podle nich web pozná fakturu v odchozích platbách z Fio (označí ji jako zaplacenou) a může ji poslat do banky k podpisu. U dalších faktur téhož dodavatele z evidence se účet doplní sám.</p>
     <label class="check"><input type="checkbox" name="vat" value="1"<?= (int) $v['vat'] ? ' checked' : '' ?>> <span>Faktura je s DPH <small>Jen pro přehled účetní – web daň nepočítá ani nerozpočítává.</small></span></label>
     <?php if ($repairs || $contracts): ?><div class="form-row">
       <?php if ($repairs): ?><label>K opravě <select name="repair_id"><option value="0">–</option><?php foreach ($repairs as $rid => $rname): ?><option value="<?= (int) $rid ?>"<?= (int) $v['repair_id'] === (int) $rid ? ' selected' : '' ?>><?= e($rname) ?></option><?php endforeach ?></select></label><?php endif ?>
