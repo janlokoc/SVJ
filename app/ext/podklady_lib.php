@@ -11,10 +11,13 @@ const MEETING_PACK_PARTS = [
     'listina' => ['Prezenční listina k podpisům', true],
     'karty' => ['Hlasovací karty jednotek (2 na stránku, rozstřihnout)', true],
     'archy' => ['Sčítací archy k návrhům (pro skrutátory)', true],
-    'listky' => ['Hlasovací lístky jednotek (písemné hlasování, 1 stránka na jednotku)', false],
+    'listky' => ['Hlasovací lístky jednotek (písemné hlasování, 2 na stránku, rozstřihnout)', false],
     'plne-moci' => ['Prázdné plné moci', true],
     'program' => ['Program shromáždění (k vyvěšení a rozdání)', true],
 ];
+
+/** Nejvýš tolik návrhů se vejde na hlasovací lístek o velikosti půl A4; při více návrzích je lístek na celou stránku. */
+const MEETING_PACK_HALF_MAX = 8;
 
 /** Vybrané části z dotazu; bez výběru výchozí sada. */
 function meeting_pack_parts(array $query): array

@@ -50,7 +50,8 @@ final class MeetingPackTest extends TestCase
         $units = all_units();
         $html = $this->render($ev, ['program', 'listina', 'karty', 'archy', 'listky', 'plne-moci'], 2);
         $this->assertSame(count($units), substr_count($html, 'class="vote-card"'), 'karta pro každou jednotku');
-        $this->assertSame(count($units), substr_count($html, '<h1>Hlasovací lístek</h1>'), 'lístek pro každou jednotku');
+        $this->assertSame(count($units), substr_count($html, '<div class="ballot">'), 'lístek pro každou jednotku');
+        $this->assertStringContainsString('pack-ballots is-half', $html, 'lístky po dvou na A4');
         $this->assertSame(2, substr_count($html, '<h1>Plná moc</h1>'));
         $this->assertStringContainsString('<h1>Prezenční listina</h1>', $html);
         $this->assertStringContainsString('Sčítací arch – návrh 1', $html);
@@ -71,6 +72,15 @@ final class MeetingPackTest extends TestCase
         $this->assertStringContainsString("table.closest('[data-no-tools], .print-doc')", $js, 'tiskové tabulky bez hledání a stránkování');
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
         $this->assertStringContainsString('.admin-tabs, .page-help, .site-footer', $css, 'záložky a nápověda se netisknou');
+    }
+
+    public function testManyMotionsBallotFullPage(): void
+    {
+        $ev = one('SELECT * FROM events ORDER BY id LIMIT 1');
+        $ev['program'] = implode("\n", array_map(fn($i) => $i . '. Schválení bodu číslo ' . $i, range(1, MEETING_PACK_HALF_MAX + 1)));
+        $ev['id'] = 999998;
+        $html = $this->render($ev, ['listky']);
+        $this->assertStringNotContainsString('is-half', $html, 's mnoha návrhy celý list na lístek');
     }
 
     public function testRouteIsAdminOnlyAndLinked(): void

@@ -2846,6 +2846,9 @@ body.lp { position: relative; }
 .vote-card-owner { font-size: 1.4rem; }
 .vote-card-weight { font-size: 1.1rem; }
 .vote-card-foot { font-size: .8rem; margin-top: .8rem !important; }
+.ballot { margin-bottom: 1.5rem; }
+.ballot h2 { font-size: 1.3rem; margin: 0 0 .3rem; }
+.ballot p { line-height: 1.4; margin: 0 0 .5rem; }
 .pack-ballot .box { text-align: center; font-size: 1.4rem; width: 5rem; }
 .pack-tally td:nth-child(n+4) { width: 13mm; }
 @media print {
@@ -2853,4 +2856,10 @@ body.lp { position: relative; }
   .vote-card:nth-child(2n) { break-after: page; page-break-after: always; }
   .vote-card:nth-child(2n+1) { border-bottom-style: dashed; }
   .meeting-pack .pack-part { margin-top: 0; }
+  .pack-ballots .ballot { break-after: page; page-break-after: always; break-inside: avoid; }
+  .pack-ballots.is-half .ballot { height: 128mm; overflow: hidden; margin: 0 0 6mm; break-after: auto; page-break-after: auto; }
+  .pack-ballots.is-half .ballot:nth-child(2n) { break-after: page; page-break-after: always; }
+  .pack-ballots.is-half .ballot:nth-child(2n+1) { border-bottom: 1px dashed #000; }
+  .pack-ballots .ballot:last-child { break-after: auto; page-break-after: auto; }
+  .pack-ballots .sign-row { margin-top: 1.2rem; }
 }

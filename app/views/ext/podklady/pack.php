@@ -5,8 +5,11 @@ $n = count($rows);
 $when = cz_date($ev['event_date'], true) . ($ev['event_time'] ? ' v ' . $ev['event_time'] : '') . ($ev['place'] ? ' · ' . $ev['place'] : '');
 $weight = fn(array $r) => ($r['share'] !== '' && $r['share'] !== null ? $r['share'] . ' · ' : '') . percent_cz((float) $r['pct']) . ' hlasů';
 $sheetMotions = $motions ?: array_fill(0, 3, ['', '']);   // bez návrhů prázdné archy k vyplnění rukou
+$ballotMotions = $motions ?: array_fill(0, 5, ['', '']);
+// Lístky po dvou na A4 (rozstřihnout); s mnoha návrhy se na půl stránky nevejdou – pak po jednom.
+$ballotHalf = count($ballotMotions) <= MEETING_PACK_HALF_MAX;
 $pages = ['listina' => (int) ceil($n / 18), 'karty' => (int) ceil($n / 2), 'archy' => count($sheetMotions) * max(1, (int) ceil($n / 22)),
-    'listky' => $n, 'plne-moci' => $copies, 'program' => 1];
+    'listky' => $ballotHalf ? (int) ceil($n / 2) : $n, 'plne-moci' => $copies, 'program' => 1];
 $total = array_sum(array_intersect_key($pages, array_flip($parts)));
 $on = fn(string $k) => in_array($k, $parts, true);
 ?>
@@ -84,21 +87,23 @@ $on = fn(string $k) => in_array($k, $parts, true);
   </section>
   <?php endforeach; endif ?>
 
-  <?php if ($on('listky')): foreach ($rows as $r): ?>
-  <section class="<?= $part() ?>">
-    <h1>Hlasovací lístek</h1>
-    <p><strong><?= e($ev['title']) ?></strong> · <?= e($when) ?></p>
-    <p>Jednotka <strong><?= e(unit_name($r)) ?></strong> · <?= e((string) $r['owner_note']) ?> · váha hlasu <?= e($weight($r)) ?></p>
-    <table class="table print-table pack-ballot">
-      <thead><tr><th>Návrh</th><th>Pro</th><th>Proti</th><th>Zdržel se</th></tr></thead>
-      <tbody><?php foreach ($motions ?: array_fill(0, 5, ['', '']) as $mi => [$mt]): ?>
-        <tr><td><?= $mi + 1 ?>. <?= $mt !== '' ? e($mt) : '' ?></td><td class="box">☐</td><td class="box">☐</td><td class="box">☐</td></tr>
-      <?php endforeach ?></tbody>
-    </table>
-    <p>U každého návrhu označte jednu možnost.</p>
-    <div class="sign-row"><div>...............................................<br>jméno hlasujícího (vlastník / zmocněnec)</div><div>...............................................<br>podpis</div></div>
+  <?php if ($on('listky')): ?>
+  <section class="<?= $part() ?> pack-ballots<?= $ballotHalf ? ' is-half' : '' ?>">
+    <?php foreach ($rows as $r): ?>
+    <div class="ballot">
+      <h2>Hlasovací lístek – jednotka <?= e(unit_name($r)) ?></h2>
+      <p><?= e($ev['title']) ?> · <?= e($when) ?><br><?= e((string) $r['owner_note']) ?> · váha hlasu <?= e($weight($r)) ?></p>
+      <table class="table print-table pack-ballot">
+        <thead><tr><th>Návrh</th><th>Pro</th><th>Proti</th><th>Zdržel se</th></tr></thead>
+        <tbody><?php foreach ($ballotMotions as $mi => [$mt]): ?>
+          <tr><td><?= $mi + 1 ?>. <?= $mt !== '' ? e($mt) : '' ?></td><td class="box">☐</td><td class="box">☐</td><td class="box">☐</td></tr>
+        <?php endforeach ?></tbody>
+      </table>
+      <div class="sign-row"><div>.........................................<br>jméno hlasujícího (vlastník / zmocněnec)</div><div>.........................................<br>podpis</div></div>
+    </div>
+    <?php endforeach ?>
   </section>
-  <?php endforeach; endif ?>
+  <?php endif ?>
 
   <?php if ($on('plne-moci')): for ($i = 0; $i < $copies; $i++): ?>
   <section class="<?= $part() ?>">
