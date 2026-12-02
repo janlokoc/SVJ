@@ -288,6 +288,16 @@ function passkey_delete(int $uid, string $credId): bool
 }
 
 /** Rámeček v Můj účet. */
+/** Nabídka passkey na uvítací stránce po aktivaci účtu (heslo je čerstvě zadané, takže se znovu neptáme). */
+function passkey_welcome_box(): string
+{
+    if (support_mode() || !empty($_SESSION['partner']) || !empty($GLOBALS['DEMO'])) {
+        return '';
+    }
+    ob_start();
+    require __DIR__ . '/../views/ext/passkey/_welcome.php';
+    return (string) ob_get_clean();
+}
 function passkey_account_box(array $u): string
 {
     if (support_mode() || !empty($_SESSION['partner'])) {

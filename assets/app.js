@@ -70,6 +70,28 @@ if (probe) {
 // Tisk plné moci a prezenční listiny
 document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
 
+// Uvítání: „Přidat na plochu“ – Android/Chrome nabídne instalaci tlačítkem, iPhone dostane obrázkový postup (Safari
+// instalaci tlačítkem neumí), web otevřený z plochy napíše, že je hotovo.
+const installCard = document.querySelector('[data-install-card]');
+if (installCard) {
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const inApp = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const show = (sel, on) => { const el = installCard.querySelector(sel); if (el) el.hidden = !on; };
+  if (inApp) { show('[data-install-done]', true); show('[data-install-other]', false); }
+  else if (isIos) { show('[data-install-ios]', true); }
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; show('[data-install-android]', true); });
+  const btn = installCard.querySelector('[data-install-btn]');
+  if (btn) btn.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const r = await deferred.userChoice.catch(() => null);
+    deferred = null;
+    show('[data-install-android]', false);
+    if (r && r.outcome === 'accepted') { show('[data-install-done]', true); show('[data-install-other]', false); }
+  });
+}
+
 // Přiřazení k jednotce: pole „popište, kde bydlíte“ jen u volby „Nevím přesně“ (bez JS je vidět vždy).
 const joinUnit = document.querySelector('[data-join-unit]');
 const joinWhere = document.querySelector('[data-join-where]');
@@ -641,7 +663,7 @@ document.querySelectorAll('[data-push]').forEach(async (box) => {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const say = (t) => { state.textContent = t; };
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    say(ios && !standalone ? 'Nejdřív si web přidejte na plochu (návod níže), pak ho otevřete z plochy.' : 'Tento prohlížeč upozornění neumí.');
+    say(ios && !standalone ? 'Nejdřív si web přidejte na plochu, pak ho otevřete z plochy.' : 'Tento prohlížeč upozornění neumí.');
     box.querySelector('.push-ios').hidden = !ios; return;
   }
   const key = Uint8Array.from(atob(box.dataset.key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));

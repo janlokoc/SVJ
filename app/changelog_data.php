@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.02.7', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Snazší první přihlášení na mobilu', 'items' => [
+        ['new', 'Po aktivaci účtu web jednou větou řekne, co na něm vlastník najde, a pomůže přidat web na plochu telefonu: na Androidu tlačítkem, na iPhonu obrázkovým postupem.'],
+        ['new', 'Hned po aktivaci účtu jde zapnout přihlašování otiskem prstu nebo obličejem – bez dalšího zadávání hesla.'],
+    ]],
     ['version' => '2026.12.02.6', 'date' => '2026-12-02', 'title' => 'Kratší menu, hledání v administraci a snazší registrace', 'items' => [
         ['new', 'Menu administrace je kratší: související stránky jsou jedna položka se záložkami (Agenda výboru, Termíny a brigády, Žádosti a závady, Prostory, klíče a rezervace, Přehled správy…) a Připravujeme je sbalené.'],
         ['new', 'Pole „Najít v administraci“ nahoře v menu: při psaní nechá jen odpovídající položky (najde i podle slov jako „banka“, „tisk“ nebo „dluh“); Enter otevře celé hledání.'],

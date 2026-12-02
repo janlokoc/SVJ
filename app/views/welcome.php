@@ -1,7 +1,19 @@
 <?php /* Uvítání po přijetí pozvánky: upozornění do telefonu a způsob upozorňování. */ ?>
 <div class="wrap page narrow welcome">
   <header class="page-head"><h1>Vítejte, <?= e(cz_vocative(explode(' ', trim($u['name']))[0])) ?>!</h1>
-    <p class="lead">Účet je aktivní. Ještě jedna věc na minutu: jak Vám máme dávat vědět o novinkách v domě.</p></header>
+    <p class="lead">Účet je aktivní. Na webu najdete oznámení výboru, dokumenty, termíny a hlasování – a z mobilu nahlásíte závadu. Ještě minutka na nastavení:</p></header>
+  <section class="card install-card" id="na-plochu" data-install-card>
+    <h2>Web na ploše telefonu</h2>
+    <p>Přidejte si web na plochu – otevřete ho jedním klepnutím jako aplikaci.</p>
+    <p class="actions" data-install-android hidden><button class="btn btn-big" type="button" data-install-btn>Přidat na plochu</button></p>
+    <ol class="install-steps" data-install-ios hidden>
+      <li>Dole v Safari klepněte na <span class="install-ico" aria-label="Sdílet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></span> <strong>Sdílet</strong>.</li>
+      <li>Posuňte nabídku dolů a klepněte na <span class="install-ico" aria-label="Přidat na plochu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <strong>Přidat na plochu</strong>.</li>
+      <li>Potvrďte tlačítkem <strong>Přidat</strong> a web pak otevírejte z nové ikony na ploše.</li>
+    </ol>
+    <p class="hint" data-install-other>Návod pro iPhone i Android: <a href="<?= url('/napoveda/upozorneni-do-telefonu') ?>">web na ploše telefonu a upozornění</a>.</p>
+    <p class="hint" data-install-done hidden>Web už máte na ploše.</p>
+  </section>
   <?php if (plan_has('push')): ?>
   <section class="card form push-card" id="upozorneni">
     <h2>Upozornění do telefonu</h2>
@@ -10,6 +22,7 @@
     <p class="hint"><a href="<?= url('/napoveda/upozorneni-do-telefonu') ?>">Návod: web na ploše telefonu a upozornění (iPhone i Android)</a></p>
   </section>
   <?php endif ?>
+  <?= function_exists('passkey_welcome_box') ? passkey_welcome_box() : '' ?>
   <form method="post" action="<?= url('/vitejte') ?>" class="card form">
     <?= csrf_field() ?>
     <h2>Jak Vám máme dávat vědět</h2>

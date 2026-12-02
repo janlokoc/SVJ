@@ -29,7 +29,7 @@ $route('POST', '/muj-ucet/passkey', function () use ($pkAccountUser) {
     }
     $err = passkey_register($u, post('client'), post('attestation'), post('name'));
     flash($err !== '' ? 'Passkey se nepodařilo přidat: ' . $err : 'Passkey je přidaná. Příště se můžete přihlásit otiskem prstu, obličejem nebo PINem zařízení.', $err !== '' ? 'error' : 'ok');
-    redirect('/muj-ucet#passkeys');
+    redirect(post('back') === 'vitejte' ? '/vitejte#bez-hesla' : '/muj-ucet#passkeys');   // z uvítací stránky zpět na ni
 });
 $route('POST', '/muj-ucet/passkey/odebrat', function () use ($pkAccountUser) {
     $u = $pkAccountUser();
