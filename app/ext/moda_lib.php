@@ -21,6 +21,9 @@ const EXPORT_FREE_DAYS = 30;         // export dat v edici bez zálohy: jednou z
 $GLOBALS['EXT_ADMIN_NAV']['/admin/plakat'] = ['Plakát do vchodu', 'Komunikace'];
 $GLOBALS['EXT_ADMIN_NAV']['/admin/data-domu'] = ['Data a smlouva', 'Správa webu'];
 
+// Export dat domu: nastavení přehledu e-mailem a odeslané připomínky hlasování.
+// login_links se nezálohuje: jednorázové přihlašovací odkazy (tajné tokeny s krátkou platností).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'moda_ready', 'tables' => ['digest_prefs', 'poll_reminders']];
 function moda_ready(?PDO $pdo = null): void
 {
     static $done = [];

@@ -8,7 +8,9 @@ declare(strict_types=1);
 
 /** Druhy měřidel, které se odečítají na dálku: obyvatel je nezadává ručně. Výchozí podle zákona: teplá voda, teplo, indikátory. */
 // Přiřazení měřidel k jednotkám a čekající řádky bez jednotky patří do zálohy webu.
-$GLOBALS['EXT_BACKUP'][] = ['ready' => 'meters_ready', 'tables' => ['meter_map', 'reading_unmatched']];
+// reading_history = kdo a kdy přepsal odečet (dohledatelnost), reading_pending = odečty zadržené ke schválení.
+// meter_api_log se nezálohuje: technický záznam pokusů o automatický příjem (IP, odmítnuté klíče).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'meters_ready', 'tables' => ['meter_map', 'reading_unmatched', 'reading_pending', 'reading_history']];
 
 function remote_kinds(): array
 {

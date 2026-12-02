@@ -147,6 +147,9 @@ function psd2_error(array $r): string
 
 // ---------- Tabulky domu ----------
 
+// psd2_links / psd2_accounts se do exportu dat domu nedávají: propojení platí jen u účtu služby u poskytovatele PSD2
+// (requisition a souhlas banky se na jiný server ani po obnově nepřenesou – výbor banku propojí znovu). Stažené platby jsou v bank_tx.
+
 function psd2_ready(?PDO $pdo = null): void
 {
     static $done = [];

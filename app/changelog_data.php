@@ -9,8 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.02.2', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Oprava tisku', 'items' => [
+    ['version' => '2026.12.02.2', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Oprava tisku a úplný export dat domu', 'items' => [
         ['fix', 'Tištěné dokumenty (prezenční listina, podklady na shromáždění, plné moci, protokoly) mají zase okraje stránky – dřív se tiskly až k okraji papíru a tiskárna je ořízla.'],
+        ['fix', 'Data a smlouva: ZIP „všechna data domu“ a záloha v administraci nově obsahují i vyúčtování a námitky, plán oprav, smlouvy, hlasování per rollam, vlákna k jednotkám, inzeráty, účast na shromáždění online, předpisy a platby z účetnictví a z banky, historii odečtů, hlídání rejstříků, žádosti o přiřazení k jednotce a záznam odeslaných e-mailů a SMS. Ze zálohy se tato data i obnoví.'],
     ]],
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
         ['new', 'Podklady k tisku na shromáždění: jedním tiskem prezenční listina, hlasovací karty jednotek (vlastník je zvedá při hlasování), sčítací archy k návrhům, hlasovací lístky, prázdné plné moci a program.'],

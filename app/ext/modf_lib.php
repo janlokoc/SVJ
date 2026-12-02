@@ -12,6 +12,8 @@ $GLOBALS['EXT_ADMIN_NAV']['/admin/vyuctovani'] = ['Vyúčtování služeb', 'Pro
 $GLOBALS['EXT_ADMIN_NAV']['/admin/plan-oprav'] = ['Plán oprav a fond', 'Provoz domu'];
 $GLOBALS['EXT_ADMIN_NAV']['/admin/smlouvy'] = ['Smlouvy a pojištění', 'Provoz domu'];
 
+// Export dat domu (backup_data): vyúčtování, námitky, plán oprav, smlouvy; modf_reminders = které připomínky už odešly (bez nich by se po obnově poslaly znovu).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'modf_ready', 'tables' => ['modf_settlements', 'modf_settlement_items', 'modf_objections', 'modf_repairs', 'modf_contracts', 'modf_reminders']];
 /** Založí tabulky modulu (jednou za požadavek a databázi). */
 function modf_ready(?PDO $pdo = null): void
 {

@@ -282,6 +282,31 @@ function daily_tasks(float $indexBudget = 8.0): void
 const BACKUP_TABLES = ['users', 'units', 'user_units', 'posts', 'documents', 'post_documents', 'contacts', 'events', 'event_documents', 'forum_posts', 'tickets',
     'mailings', 'event_rsvp', 'mailing_recipients', 'settings', 'audit_log', 'polls', 'poll_items', 'poll_votes', 'maintenance', 'readings', 'resources', 'reservations', 'keys_log', 'surveys', 'survey_options', 'survey_answers', 'tasks', 'suppliers', 'unit_accounts', 'messages', 'ticket_files', 'event_presence', 'event_proxy_files', 'meeting_motions', 'meeting_votes', 'push_subs', 'ticket_log'];
 
+// Žádosti o přiřazení k jednotce (schema_v10) – data domu. Přes EXT_BACKUP, ne BACKUP_TABLES, aby obnova starší zálohy
+// (bez této tabulky) stávající žádosti nesmazala. Tabulku zakládá migrace, „ready“ proto není potřeba.
+$GLOBALS['EXT_BACKUP'][] = ['tables' => ['unit_requests']];
+
+/**
+ * Tabulky v databázi domu, které do exportu dat domu (backup_data) záměrně nepatří – s důvodem.
+ * Test BackupCoverageTest selže, když nová tabulka domu není v BACKUP_TABLES, v EXT_BACKUP ani tady.
+ * (Úplná záloha služby, app/backup_lib.php, kopíruje celé databáze včetně těchto tabulek.)
+ */
+const EXPORT_SKIP = [
+    'login_attempts' => 'neúspěšná přihlášení z IP adres (ochrana proti hádání hesel), mažou se samy',
+    'login_links' => 'jednorázové přihlašovací odkazy – tajné tokeny s krátkou platností',
+    'rollam_pending' => 'rozpracovaný hlas per rollam čekající na ověřovací kód (hash kódu, platnost minuty)',
+    'listing_hits' => 'omezení počtu zpráv a hlášení u inzerátů z jedné IP adresy, maže se po dni',
+    'hybrid_live' => 'právě otevřené hlasování online; po skončení se maže, po obnově by hlasování „běželo“',
+    'cin_attempts' => 'chybné PINy pracovníků úklidu z IP adres (ochrana proti hádání)',
+    'meter_api_log' => 'technický záznam pokusů o automatický příjem odečtů (IP, odmítnuté klíče)',
+    'api_keys' => 'tajné API klíče (hash) – po obnově na jiném serveru se vydají nové',
+    'api_log' => 'technický záznam volání API (IP, stavové kódy)',
+    'psd2_links' => 'propojení s bankou platí jen u účtu služby u poskytovatele PSD2; po obnově se banka propojí znovu (platby jsou v bank_tx)',
+    'psd2_accounts' => 'účty k propojení psd2_links – viz tam',
+    'reports' => 'hlášení chyb a podnětů provozovateli služby (na platformě jsou v databázi služby), ne data domu',
+    'report_messages' => 'vlákno k hlášení provozovateli – viz reports',
+];
+
 /**
  * Tabulky modulů z app/ext, které si je zakládají samy (*_ready): modul se do zálohy přihlásí
  * $GLOBALS['EXT_BACKUP'][] = ['ready' => 'nazev_ready', 'tables' => [nadřazené tabulky první, …]]. Před čtením i obnovou se tabulky založí.

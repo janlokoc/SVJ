@@ -187,6 +187,8 @@ function sms_charge(string $tenant, int $n, string $note): ?string
 
 // ---------- Záznam odeslaných zpráv (databáze domu) ----------
 
+// Export dat domu: odeslané SMS (výbor jimi dokládá rozeslání, obrazovka Odeslané e-maily a SMS).
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'sms_ready', 'tables' => ['sms_log']];
 function sms_ready(?PDO $pdo = null): void
 {
     static $done = [];

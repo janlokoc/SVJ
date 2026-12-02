@@ -85,6 +85,8 @@ function rej_admin_emails(): array
 
 // ---------- Tabulky v databázi domu ----------
 
+// Export dat domu: hlídané osoby, zjištěné změny v katastru a výsledky lustrací exekucí.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'rej_ready', 'tables' => ['rej_persons', 'rej_katastr_changes', 'rej_exekuce']];
 function rej_ready(?PDO $pdo = null): void
 {
     static $done = [];

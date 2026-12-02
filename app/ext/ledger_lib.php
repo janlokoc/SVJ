@@ -25,6 +25,8 @@ declare(strict_types=1);
 const LEDGER_SOURCES = ['pohoda' => 'POHODA'];
 const LEDGER_MAX_BYTES = 20 * 1048576;
 
+// Export dat domu: předpisy a platby z účetnictví a záznam importů.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'ledger_ready', 'tables' => ['ledger_docs', 'ledger_imports']];
 function ledger_ready(?PDO $pdo = null): void
 {
     static $done = [];

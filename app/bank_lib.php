@@ -12,6 +12,8 @@ declare(strict_types=1);
  * a automaticky denně Fio API (token jen pro čtení, zdarma; zadává výbor).
  */
 
+// Export dat domu: načtené platby z bankovních výpisů.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'bank_ready', 'tables' => ['bank_tx']];
 function bank_ready(?PDO $pdo = null): void
 {
     static $done = [];

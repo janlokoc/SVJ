@@ -689,6 +689,8 @@ function sso_apple_client_secret(array $cfg, ?int $now = null): string
 
 // ---------- Propojené účty ----------
 
+// Export dat domu: propojené účty (Google, Microsoft…) – stejně jako passkeys patří k účtům uživatelů.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'sso_ready', 'tables' => ['user_sso']];
 /** Tabulka propojení v databázi domu (založí se při prvním použití). */
 function sso_ready(?PDO $pdo = null): void
 {

@@ -33,6 +33,8 @@ function unitcase_setting(string $key, string $value): void
     setting('__reset');
 }
 
+// Export dat domu: vlákna k jednotce, zprávy, přílohy a co kdo přečetl.
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'unitcase_ready', 'tables' => ['unit_cases', 'unit_case_messages', 'unit_case_files', 'unit_case_reads']];
 /** Tabulky modulu (jednou za požadavek a databázi). */
 function unitcase_ready(?PDO $pdo = null): void
 {
