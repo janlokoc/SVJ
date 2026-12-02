@@ -1137,7 +1137,7 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
 });
 
 // Tabulky se záhlavím: hledání, filtr podle sloupců s několika hodnotami a řazení kliknutím na záhlaví (12/2026).
-// Platí pro table.table s aspoň 6 řádky; tabulka s atributem data-no-tools, ceníková tabulka a web služby (data-site="sluzba") nástroje nedostanou.
+// Platí pro table.table s aspoň 6 řádky; tabulka s atributem data-no-tools, tisková tabulka (.print-table, .print-doc), ceníková tabulka a web služby (data-site="sluzba") nástroje nedostanou.
 (() => {
   const L = { cs: ['Hledat v tabulce', 'Vše', 'Nalezeno %n z %m', 'Seřadit', 'Zobrazit vše', 'Stránka'], sk: ['Hľadať v tabuľke', 'Všetko', 'Nájdené %n z %m', 'Zoradiť', 'Zobraziť všetko', 'Strana'],
     en: ['Search the table', 'All', 'Showing %n of %m', 'Sort', 'Show all', 'Page'], uk: ['Пошук у таблиці', 'Усе', 'Знайдено %n з %m', 'Сортувати', 'Показати все', 'Сторінка'], vi: ['Tìm trong bảng', 'Tất cả', 'Tìm thấy %n / %m', 'Sắp xếp', 'Hiện tất cả', 'Trang'] };
@@ -1156,7 +1156,8 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
     const head = table.tHead && table.tHead.rows[0];
     const body = table.tBodies[0];
     // Ne na prezentačním webu služby (ceník, landing) a ne u ceníkových tabulek – tam hledání nedává smysl.
-    if (!head || !body || table.hasAttribute('data-no-tools') || table.closest('[data-no-tools]') || table.matches('.price-table, .limits-table')
+    // Ani u tiskových dokumentů: stránkování po 25 řádcích by zbytek řádků z tisku vynechalo.
+    if (!head || !body || table.hasAttribute('data-no-tools') || table.closest('[data-no-tools], .print-doc') || table.matches('.price-table, .limits-table, .print-table')
       || document.documentElement.dataset.site === 'sluzba') return;
     const rows = [...body.rows].filter((r) => r.cells.length === head.cells.length);
     if (rows.length < 6) return;

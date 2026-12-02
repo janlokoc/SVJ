@@ -126,6 +126,7 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
 
   <p class="actions">
     <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence') ?>">Prezenční listina k tisku</a>
+    <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/podklady') ?>">Podklady k tisku (karty, archy, plné moci)</a>
     <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/zapis') ?>">Zápis ze shromáždění</a>
     <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/protokol-hlasovani') ?>">Protokol hlasování (kdo jak hlasoval)</a>
   </p>

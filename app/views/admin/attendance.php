@@ -19,7 +19,7 @@
     <div class="stat"><span class="stat-num"><?= $c['no'] ?></span><span>nepřijde</span></div>
     <div class="stat"><span class="stat-num"><?= $c['none'] ?></span><span>bez odpovědi</span></div>
   </div>
-  <p class="actions"><a class="btn" href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence-na-miste') ?>">Prezence na místě</a> <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence') ?>">Prezenční listina k tisku</a></p>
+  <p class="actions"><a class="btn" href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence-na-miste') ?>">Prezence na místě</a> <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence') ?>">Prezenční listina k tisku</a> <a class="btn btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/podklady') ?>">Podklady k tisku (karty, archy, plné moci)</a></p>
   <p class="hint">Tady jsou <strong>přihlášky předem</strong> – kdo říká, že přijde. Odpověď můžete zapsat i za vlastníka, který se ozval jinak než přes web. Skutečnou účast na shromáždění, plné moci a hlasování o návrzích vedete v <a href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence-na-miste') ?>">Prezenci na místě</a>.</p>
   <table class="table attendance-table">
     <thead><tr><th>Jednotka</th><th>Vlastník dle evidence</th><th>Podíl</th><th>Účast</th><th>Zapsal(a)</th><th></th></tr></thead>
