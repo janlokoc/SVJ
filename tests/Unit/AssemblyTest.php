@@ -298,6 +298,9 @@ final class AssemblyTest extends TestCase
         $this->assertNotNull(inroom_vote($id, (int) $m['id'], $owner, 'no'), 'hlasování ještě nebylo puštěno');
         $this->assertSame(['ok', 'Návrh je puštěný na mobily. Vlastníci ho uvidí na stránce shromáždění do několika sekund.'], assembly_voting_action($id, (int) $m['id'], 'phone-on', ['seconds' => '60'], 1));
         $this->assertNull(inroom_vote($id, (int) $m['id'], $owner, 'no'));
+        // Prezenční shromáždění bez videohovoru: hlasování mobilem v sále nepotřebuje online ani hybridní formu.
+        $this->assertFalse(function_exists('hybrid_remote') && hybrid_remote($id), 'prezenční forma, nikdo na dálku');
+        $this->assertStringContainsString('Prezenční s hlasováním mobilem', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/hybrid/_event_fields.php'), 'formulář to výboru vysvětlí');
         $this->assertSame([(int) $m['id'] => 'no'], inroom_my_votes($id, $owner));
         $this->assertNotNull(inroom_vote($id, (int) $m['id'], $this->owner([$b1]), 'yes'), 'kdo hlasuje kartou, mobilem nehlasuje');
 
