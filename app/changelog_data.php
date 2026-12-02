@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.02.2', 'date' => '2026-12-02', 'pending' => true, 'title' => 'Oprava tisku', 'items' => [
+        ['fix', 'Tištěné dokumenty (prezenční listina, podklady na shromáždění, plné moci, protokoly) mají zase okraje stránky – dřív se tiskly až k okraji papíru a tiskárna je ořízla.'],
+    ]],
     ['version' => '2026.12.02.1', 'date' => '2026-12-02', 'title' => 'Návrhy z průzkumu: agenda výboru', 'items' => [
         ['new', 'Podklady k tisku na shromáždění: jedním tiskem prezenční listina, hlasovací karty jednotek (vlastník je zvedá při hlasování), sčítací archy k návrhům, hlasovací lístky, prázdné plné moci a program.'],
         ['new', 'Prezence a hlasování na shromáždění i při výpadku internetu: zápisy se uloží v zařízení a samy se odešlou, jakmile se spojení obnoví.'],

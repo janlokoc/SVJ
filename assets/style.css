@@ -471,6 +471,9 @@ div.stat:hover { border-color: var(--line); }
 .sign-cell { min-width: 9rem; height: 2.4rem; }
 .print-doc h1 { font-size: 2rem; }
 .print-doc p { line-height: 1.9; }
+/* Tisk: běžné okraje stránky (tiskárna k okraji papíru netiskne); jen leták má vlastní stránku bez okrajů. */
+@page { size: A4; margin: 14mm 12mm; }
+@page leaflet { size: A4; margin: 0; }
 @media print {
   .no-print, .flash { display: none !important; }
   .print-doc { max-width: none; width: 100%; padding: 0; }
@@ -1909,9 +1912,8 @@ a.dash-tile:hover { border-color: var(--primary); }
 .lf-foot { margin-top: auto; padding: 5mm 16mm; background: var(--lf-soft); display: flex; flex-wrap: wrap; gap: 1mm 6mm; font-size: 9pt; color: #3b4f52; }
 .lf-foot span:first-child { font-weight: 700; color: var(--lf-brand); }
 @media print {
-  @page { size: A4; margin: 0; }
   .leaflet-stage { padding: 0; overflow: visible; }
-  .leaflet { box-shadow: none; width: 210mm; height: 297mm; min-height: 0; overflow: hidden; }
+  .leaflet { page: leaflet; box-shadow: none; width: 210mm; height: 297mm; min-height: 0; overflow: hidden; }
   body:has(.leaflet) > :not(main) { display: none !important; }
   main:has(.leaflet) > :not(#letak), main:has(.leaflet) { padding: 0 !important; margin: 0 !important; }
   main:has(.leaflet) > :not(#letak) { display: none !important; }

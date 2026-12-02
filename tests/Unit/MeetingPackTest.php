@@ -72,6 +72,9 @@ final class MeetingPackTest extends TestCase
         $this->assertStringContainsString("table.closest('[data-no-tools], .print-doc')", $js, 'tiskové tabulky bez hledání a stránkování');
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
         $this->assertStringContainsString('.admin-tabs, .page-help, .site-footer', $css, 'záložky a nápověda se netisknou');
+        // Běžný tisk má okraje (tiskárna k okraji papíru netiskne); nulové okraje smí mít jen pojmenovaná stránka (leták).
+        $this->assertStringContainsString('@page { size: A4; margin: 14mm 12mm; }', $css);
+        $this->assertDoesNotMatchRegularExpression('/@page\s*\{[^}]*margin:\s*0\s*;/', $css, 'žádné globální nulové okraje');
     }
 
     public function testManyMotionsBallotFullPage(): void
