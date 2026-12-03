@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.03.4', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Výběr modelu AI pro dům', 'items' => [
+        ['new', 'Výbor si v Nastavení → Umělá inteligence vybere model AI podle kvality a ceny (Úsporný, Vyvážený, Nejpřesnější) – se srovnáním, na co se který hodí a kolik stojí běžné použití.'],
+        ['new', 'AI se z kreditu služeb strhává přesně podle zvoleného modelu a délky textu, na haléře – krátká úprava textu úsporným modelem stojí jen pár haléřů.'],
+    ]],
     ['version' => '2026.12.03.3', 'date' => '2026-12-03', 'title' => 'AI pomocník s úspornějším modelem', 'items' => [
         ['fix', 'AI pomocník funguje i s úspornějším modelem, který může provozovatel služby zvolit kvůli ceně – dřív mohl hlásit chybu místo textu.'],
     ]],

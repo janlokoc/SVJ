@@ -216,6 +216,7 @@ final class ZapisUkolyTest extends TestCase
     {
         ini_set('error_log', ROOT_STORAGE . '/php-error.log');
         file_put_contents(ROOT_STORAGE . '/config.php', "<?php\nreturn ['platform' => ['domain' => 'test.invalid'], 'ai' => ['api_key' => 'sk-ant-test-zu']];\n");
+        self::aiCreditForProcess();   // AI se platí z kreditu služeb
         spl_autoload_register(function (string $class): void {
             if ($class === 'Anthropic\\Client') {
                 class_alias(ZuFakeAiClient::class, 'Anthropic\\Client');
@@ -232,7 +233,7 @@ final class ZapisUkolyTest extends TestCase
         [$id, , , $a, $b] = $this->meeting();
         q('UPDATE cm_meetings SET notes = ? WHERE id = ?', [str_repeat('Dlouhá diskuse. ', 1000), $id]);
         $this->assertTrue(zu_ai_on());
-        $used = ai_used();
+        $used = self::aiCharges();
         $src = zu_source('schuze', $id);
         $r = zu_propose($src, task_people());
         $this->assertFalse($r['demo']);
@@ -245,13 +246,13 @@ final class ZapisUkolyTest extends TestCase
         $this->assertStringContainsString("Body programu:\n1. Oprava střechy", $prompt);
         $this->assertStringNotContainsString('@example.cz', $prompt, 'žádné e-maily');
         $this->assertLessThan(ZU_MAX_INPUT + 1500, mb_strlen($prompt), 'vstup je ořezaný');
-        $this->assertSame($used + 1, ai_used());
+        $this->assertSame($used + 1, self::aiCharges());
 
         // Stejný zápis podruhé: z paměti relace, bez volání a bez započtení.
         $again = zu_propose($src, task_people());
         $this->assertTrue($again['cached']);
         $this->assertCount(1, ZuFakeAiClient::$calls);
-        $this->assertSame($used + 1, ai_used());
+        $this->assertSame($used + 1, self::aiCharges());
 
         // Hlavní vypínač AI domu: nic se neposílá.
         q("INSERT INTO settings (`key`, value) VALUES ('ai_enabled', '0') ON CONFLICT(`key`) DO UPDATE SET value = excluded.value");
@@ -267,7 +268,7 @@ final class ZapisUkolyTest extends TestCase
     public function testAiQuotaExhausted(): void
     {
         [$id] = $this->meeting();
-        q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", ['ai_used_' . date('Y-m'), (string) ai_settings()['limit']]);
+        self::aiNoCredit();
         setting('__reset');
         if (ai_settings()['limit'] === 0) {
             $this->markTestSkipped('edice bez limitu');

@@ -57,17 +57,77 @@ Drž se jen toho, co je v zadání. Nevymýšlej data, časy, částky, jména a
 Výstup se vloží rovnou do formuláře, proto vrať jen samotný text: bez úvodu, bez vysvětlení, bez nadpisu a bez podpisu. Formátování je jednoduché: odstavce oddělené prázdným řádkem, výčet řádky začínající „- “, zvýraznění **tučně** jen u toho nejdůležitějšího (typicky datum a čas).
 TXT;
 
+/**
+ * Modely, ze kterých si vybírá výbor domu (Nastavení → Umělá inteligence): id => [název, krátký kód pro ceny v konzoli,
+ * výchozí cena vstupu a výstupu v Kč za milion tokenů (ceník Anthropic 11/2026 při kurzu 23 Kč/$), srovnání pro výbor].
+ * Kredit domu se strhává podle ceny zvoleného modelu × přirážka; ceny lze upravit v konzoli.
+ */
+const AI_MODELS = [
+    'claude-haiku-5-5' => ['Úsporný', 'haiku', 2.3, 11.5, ['use' => 'Krátké oznámení, uhlazení a zkrácení textu, SMS', 'czech' => 'dobrá, u dlouhých textů občas méně přesná', 'speed' => 'nejrychlejší']],
+    'claude-sonnet-5-5' => ['Vyvážený', 'sonnet', 46.0, 230.0, ['use' => 'Všechny běžné úkoly výboru včetně zápisů a odpovědí obyvatelům', 'czech' => 'velmi dobrá', 'speed' => 'rychlý']],
+    'claude-opus-5-5' => ['Nejpřesnější', 'opus', 92.0, 460.0, ['use' => 'Dlouhé zápisy ze shromáždění, rozbor stanov, náročné dopisy', 'czech' => 'nejlepší', 'speed' => 'pomalejší']],
+];
+/** Ceny modelu v Kč za milion tokenů [vstup, výstup] z konzole (Opus: původní klíče ai_price_in/out); neznámý model = ceny Opusu. */
+function ai_model_prices(string $model): array
+{
+    $short = AI_MODELS[$model][1] ?? 'opus';
+    $def = AI_MODELS['claude-opus-5-5'];
+    foreach (AI_MODELS as $id => $m) {
+        if ($m[1] === $short) {
+            $def = $m;
+        }
+    }
+    $suffix = $short === 'opus' ? '' : '_' . $short;
+    $get = function (string $key, float $fallback): float {
+        $v = function_exists('pset') ? pset($key) : '';
+        return $v === '' ? $fallback : max(0.0, (float) str_replace(',', '.', $v));
+    };
+    return [$get('ai_price_in' . $suffix, $def[2]), $get('ai_price_out' . $suffix, $def[3])];
+}
+/** Model zvolený výborem tohoto domu (jen z nabídky AI_MODELS), nebo ''. */
+function ai_tenant_model(): string
+{
+    if (!function_exists('setting') || !defined('TENANT') || TENANT === '') {
+        return '';
+    }
+    try {
+        $m = setting('ai_model');
+    } catch (Throwable) {
+        return '';
+    }
+    return isset(AI_MODELS[$m]) ? $m : '';
+}
+/**
+ * Orientační cena jednoho běžného použití v Kč pro dům (cca 2 000 tokenů vstupu a 1 000 výstupu, včetně přirážky).
+ * Jen pro srovnání modelů na obrazovce – skutečná cena závisí na délce textu.
+ */
+function ai_model_use_czk(string $model, int $in = 2000, int $out = 1000): float
+{
+    [$pin, $pout] = ai_model_prices($model);
+    $markup = function_exists('pset') ? max(1.0, (float) str_replace(',', '.', pset('ai_markup') ?: '3')) : 3.0;
+    return ($in * $pin + $out * $pout) / 1000000 * $markup;
+}
+/** „Úsporný asi 0,05 Kč, Vyvážený asi 0,97 Kč, Nejpřesnější asi 1,93 Kč“ – orientační ceny běžného použití pro texty a ceník. */
+function ai_price_examples(): string
+{
+    $out = [];
+    foreach (AI_MODELS as $id => $m) {
+        $out[] = $m[0] . ' asi ' . number_format(ai_model_use_czk($id), 2, ',', "\u{a0}") . "\u{a0}Kč";
+    }
+    return implode(', ', $out);
+}
 function ai_settings(): array
 {
     $c = (array) (app_config()['ai'] ?? []);
-    $model = (string) ($c['model'] ?? 'claude-opus-5-5');
+    $model = (string) ($c['model'] ?? 'claude-sonnet-5-5');
     $limit = (int) ($c['monthly_limit'] ?? 30);
     $plus = false;
     // Na platformě určuje limit hlavní správce: základní počet použití je v ceně, vyšší má web s doplňkem AI Plus.
     if (platform_enabled() && defined('TENANT') && TENANT !== '') {
         $plus = ai_plus_active(tenant_row(TENANT));
-        // Od 2027 je u AI 0 „nic v ceně“ (ne „bez omezení“): Zdarma 0, Standard 5, Premium 15 použití, dál se platí kredity.
-        $limit = function_exists('plan_limit_of') && function_exists('plan_edition') ? max(plan_limit_of(plan_edition(), 'ai'), plan_ai_kept()) : 0;
+        // Od 12/2026 není AI v ceně žádné edice (rozhodnutí provozovatele): každé použití se platí z kreditu služeb podle
+        // modelu, který si dům zvolil. Doběhnou jen použití, která si dům zaplatil dřív (plan_ai_kept, doplněk AI Plus).
+        $limit = function_exists('plan_ai_kept') ? plan_ai_kept() : 0;
         if ($plus) {
             $limit = max($limit, pset_int('lim_premium_ai', 0, 100000));   // dříve zaplacený doplněk AI Plus platí do konce období
         }
@@ -75,6 +135,10 @@ function ai_settings(): array
     // Model zvolený v konzoli platí pro všechny weby i pro zkoušku spojení v konzoli.
     if (platform_enabled() && pset('ai_model') !== '') {
         $model = pset('ai_model');
+    }
+    // Výbor domu si model vybral sám (Nastavení → Umělá inteligence): platí pro jeho web a podle něj se účtuje.
+    if (platform_enabled() && ($own = ai_tenant_model()) !== '') {
+        $model = $own;
     }
     // Klíč bez mezer a zalomení řádků kolem (častá chyba při vkládání do config.php).
     // workspace_id je potřeba jen u osobního klíče (sk-ant-usr…), který není vázaný na jeden workspace.
@@ -156,7 +220,8 @@ function ai_track_tokens($message): void
         $u = $message->usage;
         $in = (int) $u->inputTokens + (int) ($u->cacheCreationInputTokens ?? 0) + (int) ($u->cacheReadInputTokens ?? 0);
         $out = (int) $u->outputTokens;
-        foreach (['ai_tin_' => $in, 'ai_tout_' => $out] as $k => $n) {
+        $mczk = (int) round(($GLOBALS['AI_LAST_COST'] ?? 0.0) * 1000);   // skutečný náklad v tisícinách Kč podle zvoleného modelu
+        foreach (['ai_tin_' => $in, 'ai_tout_' => $out, 'ai_mczk_' => $mczk] as $k => $n) {
             q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = value + ?", [$k . date('Y-m'), (string) $n, $n]);
         }
     } catch (Throwable $e) {
@@ -164,24 +229,34 @@ function ai_track_tokens($message): void
     }
 }
 /** Odhad nákladu v Kč za dané tokeny podle cen v konzoli (Kč za milion vstupních / výstupních tokenů). */
-function ai_cost_czk(int $in, int $out): float
+function ai_cost_czk(int $in, int $out, ?string $model = null): float
 {
-    return function_exists('pset') ? ($in * ai_token_price('ai_price_in') + $out * ai_token_price('ai_price_out')) / 1000000 : 0.0;
+    if (!function_exists('pset')) {
+        return 0.0;
+    }
+    [$pin, $pout] = ai_model_prices($model ?? ai_settings()['model']);
+    return ($in * $pin + $out * $pout) / 1000000;
 }
 /**
- * Skutečná cena jednoho volání v Kč podle cen tokenů v konzoli (ceník Opus 5.5 bez ohledu na použitý model – rozhodnutí
- * provozovatele 11/2026): vstup, zápis do cache 1,25× vstupu, čtení z cache 0,1× vstupu, výstup.
+ * Skutečná cena jednoho volání v Kč podle cen tokenů zvoleného modelu (konzole; od 12/2026 si model volí výbor domu):
+ * vstup, zápis do cache 1,25× vstupu, čtení z cache 0,1× vstupu, výstup.
  */
 function ai_message_cost_czk($message): float
 {
     try {
         $u = $message->usage;
-        $pin = ai_token_price('ai_price_in');
+        [$pin, $pout] = ai_model_prices(ai_settings()['model']);
         return ((int) $u->inputTokens * $pin + (int) ($u->cacheCreationInputTokens ?? 0) * $pin * 1.25 + (int) ($u->cacheReadInputTokens ?? 0) * $pin * 0.1
-            + (int) $u->outputTokens * ai_token_price('ai_price_out')) / 1000000;
+            + (int) $u->outputTokens * $pout) / 1000000;
     } catch (Throwable $e) {
         return 0.0;
     }
+}
+/** Kolik haléřů kreditu stojí volání: skutečná cena × přirážka z konzole (výchozí 3), nahoru na haléře, aspoň 1 haléř. */
+function ai_charge_h(float $costCzk): int
+{
+    $markup = function_exists('pset') ? max(1.0, (float) str_replace(',', '.', pset('ai_markup') ?: '3')) : 3.0;
+    return max(1, (int) ceil(round($costCzk * $markup * 100, 6)));
 }
 /** Kolik kreditů (1 kredit = 1 Kč) stojí volání: skutečná cena × přirážka z konzole (výchozí 3), nahoru na celé, aspoň 1. */
 function ai_credits_for(float $costCzk): int
@@ -248,14 +323,15 @@ function ai_count_use($message = null, string $what = ''): void
     $s = ai_settings();
     if ($s['credits'] && ai_used() >= $s['limit']) {
         $cost = $message !== null ? ai_message_cost_czk($message) : (float) ($GLOBALS['AI_LAST_COST'] ?? 0.0);
-        // Z kreditu služeb: kolik stojí, nejvýš kolik zbývá (souběh dvou dotazů) – zůstatek nikdy nejde do minusu.
-        $n = min(ai_credits_for($cost), ai_credits());
-        if ($n > 0 && function_exists('credit_charge')) {
-            credit_charge(TENANT, $n * 100, 'ai', $what !== '' ? $what : 'Použití AI', '', 1, (string) (user()['name'] ?? 'web'));
+        // Z kreditu služeb přesně podle ceny zvoleného modelu (v haléřích), nejvýš kolik zbývá (souběh dvou dotazů) –
+        // zůstatek nikdy nejde do minusu.
+        $h = min(ai_charge_h($cost), function_exists('credit_balance_h') ? max(0, credit_balance_h(TENANT)) : 0);
+        if ($h > 0 && function_exists('credit_charge')) {
+            credit_charge(TENANT, $h, 'ai', $what !== '' ? $what : 'Použití AI', '', 1, (string) (user()['name'] ?? 'web'));
         }
-        q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = value + ?", ['ai_cred_' . date('Y-m'), (string) $n, $n]);
+        q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = value + ?", ['ai_credh_' . date('Y-m'), (string) $h, $h]);
         setting('__reset');
-        ai_log_use($message, $what, $n, 'credits');
+        ai_log_use($message, $what, $h, 'credits_h');
         return;
     }
     q("INSERT INTO settings (`key`, value) VALUES (?, '1') ON CONFLICT(`key`) DO UPDATE SET value = value + 1", ['ai_used_' . date('Y-m')]);
@@ -267,7 +343,13 @@ function ai_count_use($message = null, string $what = ''): void
 
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'ai_log_ready', 'tables' => ['ai_log']];
 /** Jak bylo použití hrazeno. */
-const AI_LOG_PAID = ['included' => 'v ceně edice', 'credits' => 'z kreditů', 'free' => 'zdarma'];
+const AI_LOG_PAID = ['included' => 'v ceně edice', 'credits' => 'z kreditů', 'credits_h' => 'z kreditu', 'free' => 'zdarma'];
+/** Kolik Kč z kreditu stálo AI tento měsíc (dřívější celé kredity + od 12/2026 haléře). */
+function ai_month_spent_czk(?string $ym = null): float
+{
+    $ym ??= date('Y-m');
+    return (int) setting('ai_cred_' . $ym, '0') + (int) setting('ai_credh_' . $ym, '0') / 100;
+}
 
 function ai_log_ready(?PDO $pdo = null): void
 {

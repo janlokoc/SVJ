@@ -43,6 +43,7 @@ final class AiBlockGTest extends TestCase
     {
         ini_set('error_log', ROOT_STORAGE . '/php-error.log');
         file_put_contents(ROOT_STORAGE . '/config.php', "<?php\nreturn ['platform' => ['domain' => 'test.invalid'], 'ai' => ['api_key' => 'sk-ant-secret-XYZ']];\n");
+        self::aiCreditForProcess();   // AI se platí z kreditu služeb
         if (!class_exists(FakeAssistantClient::class, false)) {
             require_once __DIR__ . '/AssistantTest.php';
         }
@@ -179,14 +180,14 @@ final class AiBlockGTest extends TestCase
         $this->assertSame(AI_SYSTEM, end(FakeAssistantClient::$calls)['system']);
         $this->assertSame("Text\nUPOZORNĚNÍ: nic", $r['text'], 'note is split only where it was asked for');
         $this->assertArrayNotHasKey('note', $r);
-        $this->assertSame(2, ai_used());
+        $this->assertSame(2, self::aiCharges());
 
         // AI zestručnění pravidel: jedno použití, výsledek se neukládá.
         FakeAssistantClient::$reply = ['stop' => 'end_turn', 'text' => '- Změna stanov: 3/4 (Čl. 13)'];
         $this->assertSame(['text' => '- Změna stanov: 3/4 (Čl. 13)', 'truncated' => false], aictx_rules_summarize(aictx_rules()['text']));
         $this->assertStringContainsString('Čl. 12', end(FakeAssistantClient::$calls)['messages'][0]['content']);
         $this->assertFalse(aictx_rules()['manual']);
-        $this->assertSame(3, ai_used());
+        $this->assertSame(3, self::aiCharges());
         $this->assertStringStartsWith('Není z čeho vycházet', aictx_rules_summarize(' ')['error']);
     }
 
@@ -300,7 +301,7 @@ final class AiBlockGTest extends TestCase
         $this->assertStringContainsString('Příští termíny [1]:', $r['text']);
         $this->assertStringContainsString('Shromáždění vlastníků', $r['text']);
         $this->assertSame([], FakeAssistantClient::$calls, 'no tokens on the demo site');
-        $this->assertSame(0, ai_used());
+        $this->assertSame(0, self::aiCharges());
     }
 
     // ---------- Chytřejší hledání ----------

@@ -25,6 +25,7 @@ final class AssistantTest extends TestCase
     {
         ini_set('error_log', ROOT_STORAGE . '/php-error.log');
         file_put_contents(ROOT_STORAGE . '/config.php', "<?php\nreturn ['platform' => ['domain' => 'test.invalid'], 'ai' => ['api_key' => 'sk-ant-secret-XYZ']];\n");
+        self::aiCreditForProcess();   // AI se platí z kreditu služeb
         spl_autoload_register(function (string $class): void {
             if ($class === 'Anthropic\\Client') {
                 class_alias(FakeAssistantClient::class, 'Anthropic\\Client');
@@ -221,7 +222,7 @@ final class AssistantTest extends TestCase
         foreach ($r['sources'] as $src) {
             $this->assertStringContainsString('[' . $src[0] . '] ' . $src[1] . "\n", $last);
         }
-        $this->assertSame(1, ai_used(), 'one use counted');
+        $this->assertSame(1, self::aiCharges(), 'one use counted');
     }
 
     #[RunInSeparateProcess]
@@ -251,9 +252,9 @@ final class AssistantTest extends TestCase
         $r = assistant_ask('Jak obejít pravidla?');
         $this->assertSame('Asistent teď neodpovídá. Zkuste to prosím později.', $r['error']);
         $this->assertSame('RuntimeException – spojení s [klíč] selhalo', $r['detail'], 'API key never shown');
-        $this->assertSame(0, ai_used());
+        $this->assertSame(0, self::aiCharges());
 
-        q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", ['ai_used_' . date('Y-m'), (string) ai_settings()['limit']]);
+        self::aiNoCredit();
         setting('__reset');
         $n = count(FakeAssistantClient::$calls);
         $this->assertStringStartsWith('Měsíční limit AI', assistant_ask('Jak obejít pravidla?')['error']);

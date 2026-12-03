@@ -23,6 +23,7 @@ final class AiBlokFTest extends TestCase
     {
         ini_set('error_log', ROOT_STORAGE . '/php-error.log');
         file_put_contents(ROOT_STORAGE . '/config.php', "<?php\nreturn ['platform' => ['domain' => 'test.invalid'], 'ai' => ['api_key' => 'sk-ant-test-123']];\n");
+        self::aiCreditForProcess();   // AI se platí z kreditu služeb
         spl_autoload_register(function (string $class): void {
             if ($class === 'Anthropic\\Client') {
                 class_alias(BlokFFakeClient::class, 'Anthropic\\Client');
@@ -175,7 +176,7 @@ final class AiBlokFTest extends TestCase
     public function testDemoTranslatesAndReadsWithoutAi(): void
     {
         $GLOBALS['DEMO'] = true;
-        $used = ai_used();
+        $used = self::aiCharges();
         $this->assertTrue(aif_tr_on());
         q('INSERT INTO posts (title, body, published_at) VALUES (?,?,?)', ['Brigáda', 'V sobotu uklízíme dvůr.', date('Y-m-d')]);
         $pid = (int) db()->lastInsertId();
@@ -195,7 +196,7 @@ final class AiBlokFTest extends TestCase
             $this->assertSame(12345.5, $res['data']['faktura']['amount']);
             $this->assertStringContainsString('Ukázka', $res['data']['summary']);
             aidoc_batch();   // hromadná analýza v ukázce nic nečerpá
-            $this->assertSame($used, ai_used(), 'v ukázce se nic nepočítá do limitu');
+            $this->assertSame($used, self::aiCharges(), 'v ukázce se nic nepočítá do limitu');
         } finally {
             q('DELETE FROM posts WHERE id = ?', [$pid]);
             q('DELETE FROM aif_translations WHERE kind = ? AND item_id = ?', ['post', $pid]);
@@ -218,7 +219,7 @@ final class AiBlokFTest extends TestCase
         $pid = (int) db()->lastInsertId();
         $json = fn(string $suffix) => json_encode(array_fill_keys(['sk', 'en', 'uk', 'vi'], ['title' => 'Water outage' . $suffix, 'body' => 'No water on Wednesday **8–12**.']));
         BlokFFakeClient::$reply = "```json\n" . $json('') . "\n```";
-        $used = ai_used();
+        $used = self::aiCharges();
 
         $this->assertSame(['ok' => true, 'cached' => false], aif_translate('post', $pid));
         $this->assertCount(1, BlokFFakeClient::$calls, 'jedno volání pro všechny jazyky');
@@ -231,7 +232,7 @@ final class AiBlokFTest extends TestCase
             $this->assertStringContainsString('"' . $l . '": {', $prompt);
         }
         $this->assertStringContainsString('Odstávka vody', $prompt);
-        $this->assertSame($used + 1, ai_used(), 'započteno jedno použití');
+        $this->assertSame($used + 1, self::aiCharges(), 'započteno jedno použití');
 
         // Stejný text = žádné další volání (ani při uložení beze změny).
         $this->assertSame(['ok' => true, 'cached' => true], aif_translate('post', $pid));
@@ -313,7 +314,7 @@ final class AiBlokFTest extends TestCase
         $inv = self::doc(self::INVOICE, 'faktura.txt');
         BlokFFakeClient::$reply = json_encode(['title' => 'Faktura za servis výtahu', 'category' => 'oznameni', 'doc_date' => '2026-11-03', 'summary' => 'Servis výtahu za říjen.',
             'kind' => 'faktura', 'faktura' => ['supplier' => 'Výtahy Novák s.r.o.', 'number' => 'X', 'amount' => 99]]);
-        $used = ai_used();
+        $used = self::aiCharges();
         $res = aidoc_analyze($inv);
         $this->assertSame('ok', $res['status']);
         $s = $res['data'];
@@ -325,7 +326,7 @@ final class AiBlokFTest extends TestCase
         $prompt = BlokFFakeClient::$calls[0]['messages'][0]['content'];
         $this->assertStringContainsString('Tyto údaje už známe', $prompt);
         $this->assertLessThanOrEqual(2500, BlokFFakeClient::$calls[0]['maxTokens']);
-        $this->assertSame($used + 1, ai_used());
+        $this->assertSame($used + 1, self::aiCharges());
 
         // Stejný soubor se znovu nečte; nová verze (jiný soubor) ano.
         aidoc_analyze($inv);
@@ -353,12 +354,12 @@ final class AiBlokFTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $pending, 'nová verze faktury čeká');
         $rev = self::doc(self::REVISION, 'revize.txt');
         $this->assertSame($pending + 1, aidoc_pending_count());
-        q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", ['ai_used_' . date('Y-m'), (string) ai_settings()['limit']]);
+        self::aiNoCredit();
         setting('__reset');
         $b = aidoc_batch();
         $this->assertStringStartsWith('Měsíční limit AI', (string) $b['stopped']);
         $this->assertSame($pending + 1, aidoc_pending_count(), 'nic se neoznačilo jako hotové');
-        self::set('ai_used_' . date('Y-m'), '0');
+        self::aiCreditForProcess();   // kredit dobit – pokračuje se
         BlokFFakeClient::$reply = json_encode(['title' => 'Revize elektro', 'category' => 'technicke', 'kind' => 'revize', 'summary' => 'Revize s 2 závadami.',
             'revize' => ['subject' => 'Elektroinstalace', 'contractor' => 'Jan Dvořák']]);
         for ($i = 0; $i < 10 && aidoc_pending_count(); $i++) {

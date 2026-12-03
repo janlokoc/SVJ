@@ -16,6 +16,54 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         return array_map(fn($l) => json_decode($l, true), array_slice(file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES), $this->mailStart));
     }
     private int $mailStart = 0;
+    private ?int $aiLedgerFrom = null;
+    private static ?int $aiProcessFrom = null;
+
+    /**
+     * AI se na platformě od 12/2026 platí jen z kreditu služeb: test, který volá pomocníka, si dobije kredit domu.
+     * Pohyby kreditu z testu se v tearDown smažou, aby neovlivnily testy kreditu.
+     */
+    protected function aiCredit(int $kc = 1000): void
+    {
+        if (!function_exists('credit_add') || !defined('TENANT')) {
+            return;
+        }
+        $this->aiLedgerFrom ??= (int) pq('SELECT COALESCE(MAX(id), 0) FROM credit_ledger')->fetchColumn();
+        credit_add(TENANT, $kc * 100, 'fix', 'test AI');
+    }
+    /**
+     * Totéž pro test v samostatném procesu (náhradní klient AI): dobije kredit a po skončení procesu pohyby smaže.
+     * Volá se až po zápisu config.php – dřívější práce s databází by načetla konfiguraci bez klíče.
+     */
+    protected static function aiCreditForProcess(int $kc = 1000): void
+    {
+        if (!function_exists('credit_add') || !defined('TENANT')) {
+            return;
+        }
+        self::$aiProcessFrom ??= (int) pq('SELECT COALESCE(MAX(id), 0) FROM credit_ledger')->fetchColumn();
+        credit_add(TENANT, $kc * 100, 'fix', 'test AI');
+    }
+    /** Kolikrát se v tomto testu strhla AI z kreditu (od 12/2026 místo počítadla použití v ceně edice). */
+    protected static function aiCharges(): int
+    {
+        return (int) pq("SELECT COUNT(*) FROM credit_ledger WHERE tenant = ? AND kind = 'ai' AND id > ?", [TENANT, self::$aiProcessFrom ?? 0])->fetchColumn();
+    }
+    /** Vyčerpá kredit domu (náhrada za dřívější „vyčerpaný měsíční limit AI“). */
+    protected static function aiNoCredit(): void
+    {
+        if (($h = credit_balance_h(TENANT)) > 0) {
+            credit_charge(TENANT, $h, 'fix', 'test AI');
+        }
+    }
+    protected function tearDown(): void
+    {
+        $from = $this->aiLedgerFrom ?? self::$aiProcessFrom;
+        if ($from !== null) {
+            pq('DELETE FROM credit_ledger WHERE id > ?', [$from]);
+            $this->aiLedgerFrom = self::$aiProcessFrom = null;
+        }
+        parent::tearDown();
+    }
 
     protected function setUp(): void
     {

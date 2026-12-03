@@ -712,6 +712,10 @@ $route('POST', '/admin/nastaveni', function () {
         if (plan_has('jazyky')) {
             $save('ai_translate', isset($_POST['ai_translate']) ? '1' : '0');
         }
+        if (platform_enabled() && isset(AI_MODELS[post('ai_model')]) && post('ai_model') !== setting('ai_model')) {
+            $save('ai_model', post('ai_model'));   // model AI pro tento dům – podle něj se účtuje kredit
+            audit('settings_saved', 'Model AI: ' . AI_MODELS[post('ai_model')][0]);
+        }
     }
     // Menu: zaškrtnuté části se zobrazují, ostatní se schovají.
     $shown = (array) ($_POST['features'] ?? []);

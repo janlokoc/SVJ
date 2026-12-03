@@ -319,7 +319,7 @@ final class PlanTest extends TestCase
     {
         $this->setDumEdition('standard');
         $this->assertSame(0, plan_ai_kept());
-        $this->assertSame(pset_int('lim_standard_ai', 0, 100000), ai_settings()['limit']);
+        $this->assertSame(0, ai_settings()['limit'], 'od 12/2026 není AI v ceně edice');
         $until = date('Y-m-d', strtotime('+100 day'));
         pq("INSERT INTO payments (tenant, vs, amount, months, status, created_at, paid_at, period_from, period_to, kind, item) VALUES ('dum', '2', 1990, 12, 'paid', ?, ?, ?, ?, 'service', 'standard')",
             ['2026-06-10 10:00:00', '2026-06-10 10:00:00', '2026-06-10', $until]);

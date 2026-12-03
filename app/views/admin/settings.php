@@ -143,6 +143,20 @@
         <?php if (plan_has('jazyky')): ?><label class="check"><input type="checkbox" name="ai_translate"<?= setting_on('ai_translate', true) ? ' checked' : '' ?>> <span>Překládat aktuality a termíny do jazykových verzí <small>Jednou při uložení; překlad jde opravit. <a href="<?= url('/admin/preklady') ?>">Překlady</a></small></span></label><?php endif ?>
         <label class="check"><input type="checkbox" name="ai_docread"<?= setting_on('ai_docread', true) ? ' checked' : '' ?>> <span>Číst nahrané dokumenty <small>Na klepnutí navrhne název, kategorii, termín revize nebo údaje faktury; nic nepřepíše samo.</small></span></label>
       </div>
+      <?php if (platform_enabled()): $aiCur = ai_settings()['model']; ?>
+      <div class="ai-models" id="ai-model">
+        <p><strong>Který model AI používat</strong> – liší se kvalitou textu a cenou. Každé použití AI se platí z kreditu služeb podle zvoleného modelu; platíte jen to, co opravdu použijete.</p>
+        <div class="table-wrap"><table class="table ai-model-table" data-no-tools>
+          <thead><tr><th>Model</th><th>Na co se hodí</th><th>Čeština</th><th>Rychlost</th><th>Běžné použití*</th></tr></thead>
+          <tbody><?php foreach (AI_MODELS as $mid => [$mname, , , , $mcmp]): ?>
+            <tr><td data-label="Model"><label class="check"><input type="radio" name="ai_model" value="<?= e($mid) ?>"<?= $aiCur === $mid ? ' checked' : '' ?>> <span><strong><?= e($mname) ?></strong></span></label></td>
+              <td data-label="Na co se hodí"><?= e($mcmp['use']) ?></td><td data-label="Čeština"><?= e($mcmp['czech']) ?></td><td data-label="Rychlost"><?= e($mcmp['speed']) ?></td>
+              <td data-label="Běžné použití">asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid), 2))) ?> Kč</td></tr>
+          <?php endforeach ?></tbody>
+        </table></div>
+        <p class="hint">* Orientačně za jedno běžné použití (krátké oznámení nebo úprava textu) z kreditu služeb, bez DPH. Dlouhý zápis ze shromáždění stojí zhruba 5–10× víc.  Nevíte-li, zvolte Vyvážený – model můžete kdykoli změnit.</p>
+      </div>
+      <?php endif ?>
       <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredity navíc: <strong>' . $aiCred . '</strong>' : '' ?><?= platform_enabled() ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dobít AI kredity</a>' : '' ?> · <a href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI</a></p>
     </fieldset>
     <?php endif ?>

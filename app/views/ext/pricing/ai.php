@@ -63,7 +63,7 @@ $shot = is_file(__DIR__ . '/../../../../assets/landing/zapis.jpg');
 <section class="lpx-section">
   <div class="wrap narrow">
     <h2>Kolik to stojí</h2>
-    <p>AI je ve všech edicích. V ceně je <?= number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") ?> použití měsíčně v edici Standard a <?= number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") ?> v Premium. Další použití – a v edici Zdarma všechna – se platí z předplaceného kreditu služeb: 1 kredit = 1 Kč bez DPH, podle náročnosti (text pro výbor asi 2 Kč, otázka asistentovi asi 3 Kč). Malému domu vystačí 300 Kč zhruba na rok. <a href="<?= url('/cenik') ?>">Celý ceník</a></p>
+    <p>AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč bez DPH) – dům platí jen to, co opravdu použije. Výbor si zvolí model podle kvality a ceny; orientačně za běžné použití (krátký text): <?= e(ai_price_examples()) ?>. Delší texty, například zápis ze shromáždění, stojí úměrně víc. <a href="<?= url('/cenik') ?>">Celý ceník</a></p>
   </div>
 </section>
 

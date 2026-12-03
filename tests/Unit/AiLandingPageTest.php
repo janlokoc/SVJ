@@ -28,7 +28,8 @@ final class AiLandingPageTest extends TestCase
         $this->assertStringContainsString('<h1>', $html);
         $this->assertStringContainsString('AI navrhuje, výbor schvaluje', $html);
         $this->assertStringContainsString('nepoužívá se k trénování', $html);
-        $this->assertStringContainsString(number_format(pset_int('lim_standard_ai', 0, 10000000), 0, ',', "\u{a0}") . "\u{a0}" . 'použití měsíčně', str_replace(' použití', "\u{a0}použití", $html));
+        $this->assertStringContainsString('platí se podle spotřeby', $html, 'AI není v ceně edice – podle spotřeby z kreditu');
+        $this->assertStringContainsString('Vyvážený asi', str_replace("\u{a0}", ' ', $html), 'srovnání modelů s cenou');
         $this->assertStringNotContainsString('style="', $html);
     }
 }

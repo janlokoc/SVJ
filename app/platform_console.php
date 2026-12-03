@@ -715,7 +715,8 @@ if ($PATH === '/nastaveni') {
         if (!preg_match('/^\d{1,2}(\.\d{1,2})?$/', $in['ai_markup']) || (float) $in['ai_markup'] < 1) {
             $errors[] = 'Přirážka k ceně AI: zadejte číslo 1 až 99 (např. 3).';
         }
-        foreach (['ai_price_in' => 'Cena vstupních tokenů', 'ai_price_out' => 'Cena výstupních tokenů'] as $k => $label) {
+        foreach (['ai_price_in' => 'Nejpřesnější: cena vstupu', 'ai_price_out' => 'Nejpřesnější: cena výstupu', 'ai_price_in_sonnet' => 'Vyvážený: cena vstupu',
+            'ai_price_out_sonnet' => 'Vyvážený: cena výstupu', 'ai_price_in_haiku' => 'Úsporný: cena vstupu', 'ai_price_out_haiku' => 'Úsporný: cena výstupu'] as $k => $label) {
             $in[$k] = str_replace([' ', ','], ['', '.'], (string) ($in[$k] ?? '0'));
             if (!preg_match('/^\d{1,6}(\.\d{1,4})?$/', $in[$k])) {
                 $errors[] = $label . ': zadejte číslo (Kč za milion tokenů, např. 2,30).';

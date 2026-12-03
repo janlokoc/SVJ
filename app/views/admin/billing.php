@@ -147,11 +147,11 @@
 
   <div class="card" id="ai-kredity">
     <h2>AI</h2>
-    <?php $aiLimit = (int) ai_settings()['limit']; $aiUsed = ai_used(); $credits = ai_credits(); $spent = (int) setting('ai_cred_' . date('Y-m'), '0'); ?>
-    <p><?php if ($aiLimit): ?>V ceně edice je <strong><?= $aiLimit ?></strong> použití AI měsíčně – tento měsíc využito <strong><?= min($aiUsed, $aiLimit) ?> z <?= $aiLimit ?></strong>.<?php else: ?>V edici <?= e(EDITIONS[$edition] ?? '') ?> není AI v ceně – platí se z kreditu služeb.<?php endif ?>
-      Kredit služeb: <strong><?= number_format($credits, 0, ',', "\u{a0}") ?> Kč</strong><?= $spent ? ' · na AI tento měsíc ' . $spent . ' Kč' : '' ?>.</p>
+    <?php $aiLimit = (int) ai_settings()['limit']; $aiUsed = ai_used(); $credits = ai_credits(); $spent = ai_month_spent_czk(); ?>
+    <p><?php if ($aiLimit): ?>V ceně edice je <strong><?= $aiLimit ?></strong> použití AI měsíčně – tento měsíc využito <strong><?= min($aiUsed, $aiLimit) ?> z <?= $aiLimit ?></strong>.<?php else: ?>AI se platí z kreditu služeb podle modelu, který jste zvolili v <a href="<?= url('/admin/nastaveni') ?>#ai-model">Nastavení → Umělá inteligence</a> (teď <?= e(AI_MODELS[ai_settings()['model']][0] ?? ai_settings()['model']) ?>).<?php endif ?>
+      Kredit služeb: <strong><?= number_format($credits, 0, ',', "\u{a0}") ?> Kč</strong><?= $spent > 0 ? ' · na AI tento měsíc ' . e(number_format($spent, 2, ',', "\u{a0}")) . "\u{a0}Kč" : '' ?>.</p>
     <?php if ($aiLimit): ?><progress class="bar bar-wide" value="<?= min($aiUsed, $aiLimit) ?>" max="<?= $aiLimit ?>"></progress><?php endif ?>
-    <p class="hint">AI nad rámec edice se platí z kreditu služeb: 1 kredit = 1 Kč bez DPH, odečítá se podle náročnosti dotazu<?= $aiLimit ? ', až se vyčerpají použití v ceně (obnoví se 1. dne v měsíci)' : '' ?>. Týdenní doporučení autopilota je v ceně a kredit nečerpá.</p>
+    <p class="hint">Z kreditu služeb (1 kredit = 1 Kč bez DPH) se u každého použití odečte jeho cena podle zvoleného modelu a délky textu, na haléře<?= $aiLimit ? ' – až se vyčerpají dříve zaplacená použití (obnoví se 1. dne v měsíci)' : '' ?>. Orientačně za běžné použití: <?= e(ai_price_examples()) ?>. Týdenní doporučení autopilota je v ceně a kredit nečerpá.</p>
     <p class="actions"><a class="btn" href="<?= url('/admin/kredit') ?>#dobit">Dobít kredit služeb</a> <a class="btn btn-ghost" href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI – kdo, kdy a na co</a></p>
     <details class="ai-advice"><summary>Kolik kreditu na AI počítat?</summary>
       <p>Orientační spotřeba:</p>

@@ -724,7 +724,7 @@ function tenant_usage_report(array $t): array
     $aiCost = ai_cost_czk((int) $one('SELECT value FROM settings WHERE `key` = ?', ['ai_tin_' . date('Y-m')]), (int) $one('SELECT value FROM settings WHERE `key` = ?', ['ai_tout_' . date('Y-m')]));
     // Kredity se účtují podle skutečné ceny × přirážka, takže se AI nad rámec edice vždy zaplatí; hlídá se jen cena použití v ceně edice.
     if ($used['ai'] > 0 && $aiCost / max(1, $used['ai']) > 3) {
-        $verdict[] = ['warn', 'Použití AI v ceně edice tu vychází průměrně na ' . str_replace('.', ',', (string) round($aiCost / $used['ai'], 2)) . ' Kč (dlouhé dokumenty nebo dotazy).'];
+        $verdict[] = ['warn', 'Dříve zaplacené použití AI tu vychází průměrně na ' . str_replace('.', ',', (string) round($aiCost / $used['ai'], 2)) . ' Kč (dlouhé dokumenty nebo dotazy).'];
     }
     if ($near) {
         $verdict[] = ['warn', 'Blíží se limitu (80 % a víc): ' . implode(', ', array_map(fn($l) => $l[0] . ' ' . $l[4] . ' %', $near)) . '.'];
@@ -1016,7 +1016,7 @@ Po skončení služby zpracovatel umožní správci stáhnout zálohu dat a pot�
 TXT;
 const PLATFORM_DEFAULTS = [
     'service_name' => 'Web pro SVJ', 'signup_open' => '1', 'demo_auto' => '1', 'delete_days' => '365', 'price_domain' => '999', 'domain_dns' => '', 'ai_model' => '', 'hosting_note' => '', 'grace_days' => '14',
-    'period' => 'year', 'referral_reward' => '300', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_markup' => '3', 'demo_refresh_days' => '7', 'price_migration' => '900', 'price_standard' => '990', 'price_premium' => '1990',
+    'period' => 'year', 'referral_reward' => '300', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_price_in_sonnet' => '46', 'ai_price_out_sonnet' => '230', 'ai_price_in_haiku' => '2.3', 'ai_price_out_haiku' => '11.5', 'ai_markup' => '3', 'demo_refresh_days' => '7', 'price_migration' => '900', 'price_standard' => '990', 'price_premium' => '1990',
     'lim_free_admins' => '1', 'lim_free_users' => '50', 'lim_free_mails' => '150', 'lim_free_storage' => '50', 'lim_free_ai' => '0', 'lim_free_polls' => '1',
     'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '5',
     'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '100', 'lim_premium_polls' => '0',
@@ -2140,7 +2140,9 @@ function ai_cost_overview(?string $ym = null): array
         if ($uses + $in + $out === 0) {
             continue;
         }
-        $czk = ai_cost_czk($in, $out);
+        // Od 12/2026 se ukládá skutečný náklad podle modelu domu; dřívější měsíce podle ceníku Opusu.
+        $mczk = $get('ai_mczk_' . $ym);
+        $czk = $mczk > 0 ? $mczk / 1000 : ai_cost_czk($in, $out, 'claude-opus-5-5');
         $rows[$t['slug']] = [$t['name'], $uses, $in, $out, $czk];
         $tot = [$tot[0] + $uses, $tot[1] + $in, $tot[2] + $out, $tot[3] + $czk];
     }

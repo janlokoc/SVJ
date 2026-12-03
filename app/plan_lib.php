@@ -14,13 +14,12 @@ const PLAN_LIMITS = [
     'polls' => ['Hlasování ročně', ''],
     'users' => ['Účty obyvatel', ''],
     'mails' => ['Hromadné e-maily měsíčně', ''],
-    'ai' => ['Použití AI měsíčně v ceně', ''],   // 0 = nic v ceně, jen AI kredity (u ostatních limitů 0 = bez omezení)
     'storage' => ['Úložiště dokumentů', 'MB'],   // poslední: v ceníku i přehledech se ukazuje na konci
 ];
 const PLAN_LIMIT_DEFAULTS = [
-    'free' => ['admins' => 1, 'users' => 50, 'mails' => 150, 'storage' => 50, 'ai' => 0, 'polls' => 1],
-    'standard' => ['admins' => 3, 'users' => 150, 'mails' => 500, 'storage' => 100, 'ai' => 15, 'polls' => 5],
-    'premium' => ['admins' => 0, 'users' => 0, 'mails' => 0, 'storage' => 500, 'ai' => 100, 'polls' => 0],
+    'free' => ['admins' => 1, 'users' => 50, 'mails' => 150, 'storage' => 50, 'polls' => 1],
+    'standard' => ['admins' => 3, 'users' => 150, 'mails' => 500, 'storage' => 100, 'polls' => 5],
+    'premium' => ['admins' => 0, 'users' => 0, 'mails' => 0, 'storage' => 500, 'polls' => 0],
 ];
 
 /**

@@ -8,8 +8,8 @@ $lim = fn(string $ed, string $k) => function_exists('pset_int') ? pset_int('lim_
 $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n, 0, ',', "\u{a0}") . "\u{a0}" . $unit;
 $editions = [
     'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled', 'AI z kreditu služeb (1 kredit = 1 Kč)']],
-    'standard' => ['Pro běžné společenství.', ['Autopilot výboru, ' . number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") . "\u{a0}použití AI měsíčně v ceně", 'Prezence, hlasování a zápis ze shromáždění', 'Dálkové odečty a upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé', 'Plán oprav a fond oprav, rezervace']],
-    'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování, převod obsahu za Vás zdarma', 'Aktuality automaticky v 5 jazycích', number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") . "\u{a0}použití AI měsíčně v ceně", 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
+    'standard' => ['Pro běžné společenství.', ['Autopilot výboru, AI podle spotřeby', 'Prezence, hlasování a zápis ze shromáždění', 'Dálkové odečty a upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé', 'Plán oprav a fond oprav, rezervace']],
+    'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování, převod obsahu za Vás zdarma', 'Aktuality automaticky v 5 jazycích', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 ?>
@@ -63,7 +63,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
             <p>Hlášení závady nebo příspěvek do diskuse si obyvatel nechá uhladit jedním klepnutím.</p></li>
         </ul></div>
     </div>
-    <p class="lpx-fineprint">AI je ve všech edicích. V ceně je <?= number_format($lim('standard', 'ai'), 0, ',', "\u{a0}") ?> použití měsíčně v edici Standard a <?= number_format($lim('premium', 'ai'), 0, ',', "\u{a0}") ?> v Premium; další použití (a v edici Zdarma všechna) se platí z předplaceného kreditu služeb – 1 kredit = 1 Kč bez DPH, odečítá se podle náročnosti dotazu (text pro výbor asi 2 Kč, otázka asistentovi asi 3 Kč; malému domu vystačí 300 Kč zhruba na rok). Přehled autopilota se sestavuje bez AI; týdenní doporučení od AI je v ceně a kredity nečerpá. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Rozpoznání havárie funguje bez AI ve všech edicích.</p>
+    <p class="lpx-fineprint">AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb – 1 kredit = 1 Kč bez DPH. Výbor si zvolí model podle kvality a ceny; orientačně za běžné použití: <?= e(ai_price_examples()) ?>, delší texty úměrně víc. Přehled autopilota se sestavuje bez AI; týdenní doporučení od AI je v ceně a kredity nečerpá. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Rozpoznání havárie funguje bez AI ve všech edicích.</p>
   </div>
 </section>
 <?php endif ?>
