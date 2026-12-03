@@ -10,6 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.03.10', 'date' => '2026-12-03', 'pending' => true, 'title' => 'PDF i na iPadu', 'items' => [
+        ['new', 'Plakát a pozvánky do schránek: názory a dotazy směřují výboru s kontaktem z Kontaktů – a když dům na webu výbor nemá, kontrolní komisi.'],
         ['fix', 'Plakát „Zkoušíme nový web“ při tisku ze Safari na iPadu už nepřetéká zápatím na druhou stránku – je o něco menší, s rezervou na okraje Safari.'],
         ['fix', 'Web přidaný na plochu iPadu: tlačítko Vytisknout nic nedělalo, protože se iPad hlásí jako počítač Mac. Teď i na iPadu nabídne „Vytvořit PDF“ ke sdílení nebo tisku (bez prázdné stránky navíc). Stejně se na iPadu správně ukazuje návod k přidání na plochu a k upozorněním.'],
     ]],

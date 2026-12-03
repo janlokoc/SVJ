@@ -1,9 +1,10 @@
 <?php
 /* Plakát / pozvánka na web domu (A4 na výšku): $p (moda_poster()), $features (moda_trial_features()), $qr (SVG), $steps,
-   $contact, $trial (varianta „Zkoušíme nový web“), volitelně $unitLabel a $unitOwner (pozvánka do schránky)
+   $feedback (moda_feedback()), $trial (varianta „Zkoušíme nový web“), volitelně $unitLabel a $unitOwner (pozvánka do schránky)
    a $offline (věta pro sousedy bez internetu). */
 $unitLabel ??= '';
 $unitOwner ??= '';
+$feedback ??= moda_feedback();
 $features ??= [];
 $trial = !empty($trial);
 ?>
@@ -32,7 +33,7 @@ $trial = !empty($trial);
   </section>
   <?php if (!empty($offline)): ?><p class="tp-offline"><?= e($offline) ?></p><?php endif ?>
   <footer class="tp-foot">
-    <span class="tp-ask"><?= icon('chat') ?><span><?= $trial ? 'Názory a dotazy' : 'Dotazy' ?><?= $contact !== '' ? ': <strong>' . e($contact) . '</strong>' : ' posílejte výboru' ?></span></span>
-    <span>Výbor <?= e($p['title']) ?> · <?= cz_date(date('Y-m-d')) ?></span>
+    <span class="tp-ask"><?= icon('chat') ?><span><?= $trial ? 'Názory a dotazy' : 'Dotazy' ?> posílejte <?= e($feedback['to']) ?><?= $feedback['contact'] !== '' ? ': <strong>' . e($feedback['contact']) . '</strong>' : '' ?></span></span>
+    <span><?= e($feedback['signed']) ?> <?= e($p['title']) ?> · <?= cz_date(date('Y-m-d')) ?></span>
   </footer>
 </article>

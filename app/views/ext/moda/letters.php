@@ -11,7 +11,7 @@
 <?php if (!$letters): ?><p class="empty no-print">Všechny jednotky už mají na webu účet – pozvánku není komu poslat. Pro všechny jednotky ji vytisknete tlačítkem nahoře.</p><?php endif ?>
 <?php foreach ($letters as $l): ?>
 <?php
-  $qr = $l['qr']; $unitLabel = $l['label']; $unitOwner = $l['owner']; $contact = $contact ?? '';
+  $qr = $l['qr']; $unitLabel = $l['label']; $unitOwner = $l['owner']; $feedback ??= moda_feedback();
   $steps = $hasJoin ? ['Naskenujte QR kód fotoaparátem telefonu – jednotka ' . $l['label'] . ' už bude vybraná.', 'Vyplňte jméno a e-mail.', 'Výbor žádost ověří a na e-mail Vám přijde pozvánka k nastavení hesla.'] : $p['steps'];
   $offline = 'Nemáte internet? Nic se pro Vás nemění – důležité informace budou dál na nástěnce v domě a výbor Vám je na požádání dá i na papíře.';
   require __DIR__ . '/_trial.php'; ?>

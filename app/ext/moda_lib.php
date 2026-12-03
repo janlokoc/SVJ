@@ -431,6 +431,27 @@ function moda_print_contact(): string
     return implode(', ', $parts);
 }
 /**
+ * Komu posílat názory a dotazy z plakátu a pozvánek (12/2026): výboru, a když dům na webu výbor nemá (ani v Kontaktech,
+ * ani u lidí s funkcí ve výboru), kontrolní komisi. Kontakt jen ze zveřejněných Kontaktů (nikdy e-mail uživatele),
+ * jinak e-mail pro odpovědi webu. Vrací ['to' => 'výboru' | 'kontrolní komisi', 'signed' => podpis v patičce, 'contact' => text].
+ */
+function moda_feedback(): array
+{
+    $fmt = function (?array $c): string {
+        return $c ? implode(', ', array_filter([trim(($c['role'] !== '' ? $c['role'] . ' ' : '') . $c['name']), $c['phone'], $c['email']])) : '';
+    };
+    $kkRole = "(LOWER(role) LIKE '%komis%')";
+    $vybor = $fmt(one("SELECT * FROM contacts WHERE grp = 'vybor' AND NOT $kkRole AND (phone <> '' OR email <> '') ORDER BY sort, id LIMIT 1"));
+    $kk = $fmt(one("SELECT * FROM contacts WHERE $kkRole AND (phone <> '' OR email <> '') ORDER BY sort, id LIMIT 1"));
+    $hasVybor = $vybor !== '' || (bool) val("SELECT 1 FROM users WHERE active = 1 AND position IN ('predseda_svj','predseda','mistopredseda','clen_vyboru')");
+    $hasKk = $kk !== '' || (bool) val("SELECT 1 FROM users WHERE active = 1 AND position IN ('predseda_kk','clen_kk')");
+    $generic = moda_poster(false)['contact'];
+    if (!$hasVybor && $hasKk) {
+        return ['to' => 'kontrolní komisi', 'signed' => 'Kontrolní komise', 'contact' => $kk !== '' ? $kk : $generic];
+    }
+    return ['to' => 'výboru', 'signed' => 'Výbor', 'contact' => $vybor !== '' ? $vybor : $generic];
+}
+/**
  * Pozvánky do schránek: jedna stránka na jednotku. QR kód vede na formulář přihlášení s předvybranou jednotkou (je-li odkaz
  * pro přiřazení zapnutý), jinak na adresu webu. $all = false: jen jednotky, ke kterým ještě nikdo nemá účet.
  */

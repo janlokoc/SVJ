@@ -13,5 +13,5 @@
   <?php endif ?>
   <span class="hint">Tiskněte na A4 na výšku; v dialogu tisku vypněte záhlaví a zápatí prohlížeče.</span>
 </div>
-<?php $qr = $p['qr']; $steps = $p['steps']; $contact = $p['contact']; require __DIR__ . '/_trial.php'; ?>
+<?php $qr = $p['qr']; $steps = $p['steps']; $feedback = moda_feedback(); require __DIR__ . '/_trial.php'; ?>
 </div>
