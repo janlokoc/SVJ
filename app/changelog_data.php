@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.03.9', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Plakát na jednu stránku i ze Safari', 'items' => [
+    ['version' => '2026.12.03.9', 'date' => '2026-12-03', 'title' => 'Plakát na jednu stránku i ze Safari', 'items' => [
         ['fix', 'Plakát a pozvánky na web domu se vejdou na jednu stránku A4 i při tisku ze Safari na iPadu, iPhonu a Macu – Safari přidává vlastní okraje, záhlaví a zápatí, a plakát pak přetékal na druhou stránku.'],
     ]],
     ['version' => '2026.12.03.8', 'date' => '2026-12-03', 'title' => 'Face ID má přednost, PDF z telefonu', 'items' => [
