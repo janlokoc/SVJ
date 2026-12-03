@@ -1665,7 +1665,7 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .search-results li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; }
 .search-results p { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; }
 .search-results mark, .search-results strong mark { background: var(--accent-soft); color: inherit; padding: 0 .1em; border-radius: 3px; }
-@media (max-width: 560px), (min-width: 1101px) and (max-width: 1300px) { .search-link span { display: none; } }   /* na úzkém počítači jen lupa, ať se vejde menu */
+@media (min-width: 1101px) and (max-width: 1300px) { .search-link span { display: none; } }   /* na úzkém počítači jen lupa, ať se vejde menu; v menu telefonu i s popiskem */
 .search-page > .hint:last-child { margin-top: 1.5rem; }
 
 /* AI asistent */
@@ -2961,3 +2961,10 @@ body.lp { position: relative; }
 .tag-warn { background: var(--warn-soft); color: var(--warn); }
 /* Výběr modelu AI v nastavení: názvy modelů a rychlost bez zalomení uprostřed slova */
 .ai-model-table td:first-child, .ai-model-table td:nth-child(4), .ai-model-table td:nth-child(5) { white-space: nowrap; }
+/* Telefon a tablet: lupa hledání přímo v horní liště vedle Menu (v zavřeném menu by nebyla vidět) */
+.search-quick { display: none; }
+@media (max-width: 1100px) {
+  .js .search-quick { display: inline-flex; align-items: center; justify-content: center; margin-left: auto; width: 44px; height: 44px; border-radius: 10px; color: var(--ink); border: 1px solid var(--line); }
+  .js .search-quick svg { width: 1.25rem; height: 1.25rem; }
+  .js .search-quick + .nav-toggle { margin-left: 0; }
+}
