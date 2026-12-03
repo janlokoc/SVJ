@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.03.6', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Plakát „Zkoušíme nový web“', 'items' => [
+    ['version' => '2026.12.03.6', 'date' => '2026-12-03', 'title' => 'Plakát „Zkoušíme nový web“', 'items' => [
         ['new', 'Tiskové sestavy: plakát do vchodu a pozvánky do schránek ve variantě „Zkoušíme nový web“ – s přehledem, co web domu umí, QR kódem na registraci a prosbou o názor.'],
     ]],
     ['version' => '2026.12.03.5', 'date' => '2026-12-03', 'title' => 'Hledání na telefonu', 'items' => [
