@@ -27,7 +27,7 @@ $trial = !empty($trial);
     <div class="tp-qr"><?= $qr ?><p><?= e($p['web']) ?></p></div>
     <div class="tp-steps">
       <h2><?= $trial ? 'Jak začít' : (!empty($p['join']) || $unitLabel !== '' ? 'Jak se zaregistrovat' : 'Jak získat účet') ?></h2>
-      <ol><?php foreach ($steps as $st): ?><li><?= e($st) ?></li><?php endforeach ?></ol>
+      <ol><?php foreach (array_values($steps) as $i => $st): ?><li><span class="tp-n" aria-hidden="true"><?= $i + 1 ?></span><?= e($st) ?></li><?php endforeach ?></ol>
     </div>
   </section>
   <?php if (!empty($offline)): ?><p class="tp-offline"><?= e($offline) ?></p><?php endif ?>

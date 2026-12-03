@@ -209,11 +209,18 @@
         var p = pages[i];
         say(o, 'Připravuji PDF… stránka ' + (i + 1) + ' z ' + pages.length);
         var h = Math.ceil(p[1] - p[0]);
-        return window.modernScreenshot.domToJpeg(document.body, {
-          width: contentW, height: h, scale: scale, quality: 0.92, backgroundColor: '#ffffff', workerNumber: 0,
+        return window.modernScreenshot.domToCanvas(document.body, {
+          width: contentW, height: h, scale: scale, backgroundColor: '#ffffff', workerNumber: 0,
           style: { transform: 'translateY(' + (-p[0]) + 'px)', transformOrigin: 'top left', margin: '0', width: contentW + 'px' },
           filter: function (n) { return !(n.nodeType === 1 && (n.id === 'pdf-overlay' || (n.matches && n.matches('script, .no-print')))); }
-        }).then(function (url) {
+        }).then(function (cv) {
+          // Bílý podklad pod celou stránku (konec dokumentu by jinak v JPEG zčernal).
+          var page = document.createElement('canvas');
+          page.width = Math.round(contentW * scale); page.height = Math.round(h * scale);
+          var g = page.getContext('2d');
+          g.fillStyle = '#ffffff'; g.fillRect(0, 0, page.width, page.height);
+          g.drawImage(cv, 0, 0, page.width, page.height);
+          var url = page.toDataURL('image/jpeg', 0.92);
           images.push({ bytes: dataUrlBytes(url), w: Math.round(contentW * scale), h: Math.round(h * scale) });
           i++;
           return next();
