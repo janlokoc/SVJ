@@ -75,6 +75,7 @@ return [
     'Pro obyvatele domu a členy výboru.' => 'Для мешканців будинку та членів комітету.',
     'E-mail' => 'Електронна пошта',
     'Heslo' => 'Пароль',
+    'Přihlásit se heslem' => 'Увійти за допомогою пароля',
     'Zapomněli jste heslo?' => 'Забули пароль?',
     'Přihlásit se otiskem prstu nebo obličejem' => 'Увійти відбитком пальця або обличчям',
     'Nemáte účet? Přístup Vám založí výbor SVJ – viz' => 'Немає облікового запису? Його створить комітет об’єднання – див.',

@@ -75,6 +75,7 @@ return [
     'Pro obyvatele domu a členy výboru.' => 'For residents and committee members.',
     'E-mail' => 'E-mail',
     'Heslo' => 'Password',
+    'Přihlásit se heslem' => 'Sign in with password',
     'Zapomněli jste heslo?' => 'Forgot your password?',
     'Přihlásit se otiskem prstu nebo obličejem' => 'Sign in with fingerprint or face',
     'Nemáte účet? Přístup Vám založí výbor SVJ – viz' => 'No account? The committee will create one for you – see',

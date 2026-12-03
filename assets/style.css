@@ -300,6 +300,9 @@ legend { font-weight: 700; padding-inline: .4rem; }
 .auth { display: grid; place-items: start center; }
 .auth-card { width: min(100%, 440px); padding: clamp(1.4rem, 4vw, 2.25rem); }
 .auth-card h1 { font-size: 2rem; }
+.auth-password { margin: 1rem 0; }
+.auth-password summary { cursor: pointer; font-weight: 600; color: var(--primary); padding: .4rem 0; }
+.auth-password[open] summary { margin-bottom: .6rem; }
 .auth-card .hint { margin-top: 1.25rem; }
 
 /* Diskuze a závady */

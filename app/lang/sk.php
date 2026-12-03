@@ -75,6 +75,7 @@ return [
     'Pro obyvatele domu a členy výboru.' => 'Pre obyvateľov domu a členov výboru.',
     'E-mail' => 'E-mail',
     'Heslo' => 'Heslo',
+    'Přihlásit se heslem' => 'Prihlásiť sa heslom',
     'Zapomněli jste heslo?' => 'Zabudli ste heslo?',
     'Přihlásit se otiskem prstu nebo obličejem' => 'Prihlásiť sa odtlačkom prsta alebo tvárou',
     'Nemáte účet? Přístup Vám založí výbor SVJ – viz' => 'Nemáte účet? Prístup Vám založí výbor spoločenstva – pozri',

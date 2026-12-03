@@ -40,6 +40,13 @@
     p.setAttribute('role', 'alert');
     p.textContent = (e && e.message) || 'Passkey se nepodařilo použít.';
   }
+  function fillLogin(form, c) {
+    form.elements.id.value = b64u.enc(c.rawId);
+    form.elements.client.value = b64u.enc(c.response.clientDataJSON);
+    form.elements.authdata.value = b64u.enc(c.response.authenticatorData);
+    form.elements.signature.value = b64u.enc(c.response.signature);
+  }
+  var conditional = null;
   document.querySelectorAll('[data-passkey-unsupported]').forEach(function (el) { el.hidden = ok; });
   if (!ok) return;
   document.querySelectorAll('[data-passkey-register],[data-passkey-login]').forEach(function (form) {
@@ -59,16 +66,32 @@
             form.elements.attestation.value = b64u.enc(c.response.attestationObject);
           });
         }
-        return navigator.credentials.get({ publicKey: o }).then(function (c) {
-          form.elements.id.value = b64u.enc(c.rawId);
-          form.elements.client.value = b64u.enc(c.response.clientDataJSON);
-          form.elements.authdata.value = b64u.enc(c.response.authenticatorData);
-          form.elements.signature.value = b64u.enc(c.response.signature);
-        });
+        if (conditional) { conditional.abort(); conditional = null; }   // nabídka v poli e-mail se ruší, platí tlačítko
+        return navigator.credentials.get({ publicKey: o }).then(function (c) { fillLogin(form, c); });
       }).then(function () {
         form.setAttribute('data-ready', '1');
         form.submit();
       }).catch(function (e) { fail(form, e); });
     });
   });
+  // Passkey v nabídce automatického vyplnění (pole e-mail s autocomplete="username webauthn"): telefon nabídne
+  // Face ID / otisk přímo tam, kde by jinak nabídl uložené heslo – passkey tak dostane přednost.
+  var loginForm = document.querySelector('[data-passkey-login]');
+  if (loginForm && document.querySelector('input[autocomplete~="webauthn"]') && PublicKeyCredential.isConditionalMediationAvailable) {
+    PublicKeyCredential.isConditionalMediationAvailable().then(function (yes) {
+      if (!yes) return;
+      conditional = new AbortController();
+      var signal = conditional.signal;
+      return options(loginForm).then(function (o) {
+        if (signal.aborted) return;
+        o.challenge = b64u.dec(o.challenge);
+        return navigator.credentials.get({ publicKey: o, mediation: 'conditional', signal: signal }).then(function (c) {
+          if (!c) return;
+          fillLogin(loginForm, c);
+          loginForm.setAttribute('data-ready', '1');
+          loginForm.submit();
+        });
+      });
+    }).catch(function () {});   // zrušeno nebo nepodporováno – zůstává tlačítko
+  }
 })();

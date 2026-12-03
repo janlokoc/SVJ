@@ -75,6 +75,7 @@ return [
     'Pro obyvatele domu a členy výboru.' => 'Dành cho cư dân và thành viên ban quản trị.',
     'E-mail' => 'E-mail',
     'Heslo' => 'Mật khẩu',
+    'Přihlásit se heslem' => 'Đăng nhập bằng mật khẩu',
     'Zapomněli jste heslo?' => 'Quên mật khẩu?',
     'Přihlásit se otiskem prstu nebo obličejem' => 'Đăng nhập bằng vân tay hoặc khuôn mặt',
     'Nemáte účet? Přístup Vám založí výbor SVJ – viz' => 'Chưa có tài khoản? Ban quản trị sẽ tạo cho bạn – xem',
