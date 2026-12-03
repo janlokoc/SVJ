@@ -330,6 +330,9 @@ function ai_count_use($message = null, string $what = ''): void
             credit_charge(TENANT, $h, 'ai', $what !== '' ? $what : 'Použití AI', '', 1, (string) (user()['name'] ?? 'web'));
         }
         q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = value + ?", ['ai_credh_' . date('Y-m'), (string) $h, $h]);
+        if ((user()['role'] ?? '') !== 'admin') {   // útrata obyvatel – pro měsíční limit, který nastavuje výbor
+            q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = value + ?", ['ai_resh_' . date('Y-m'), (string) $h, $h]);
+        }
         setting('__reset');
         ai_log_use($message, $what, $h, 'credits_h');
         return;
@@ -508,12 +511,36 @@ function ai_text_call(string $instruction, string $task, string $input, string $
     return ['text' => $text, 'truncated' => $message->stopReason === 'max_tokens', 'message' => $message];
 }
 /** Úkoly AI pomocníka, které smí použít i obyvatel (úprava vlastního textu). */
+/**
+ * Kolik Kč měsíčně smí AI pro obyvatele (asistent, úprava textu) stáhnout z kreditu domu – nastavuje výbor (výchozí 50 Kč,
+ * 0 = obyvatelé AI z kreditu nečerpají). Po vyčerpání asistent odpovídá bez AI z dokumentů domu.
+ */
+const AI_RESIDENT_CAP_DEFAULT = 50;
+function ai_resident_cap_kc(): int
+{
+    $v = setting('ai_resident_cap', (string) AI_RESIDENT_CAP_DEFAULT);
+    return ctype_digit($v) ? min(100000, (int) $v) : AI_RESIDENT_CAP_DEFAULT;
+}
+/** Kolik haléřů z kreditu letos v tomto měsíci stála AI obyvatel. */
+function ai_resident_spent_h(?string $ym = null): int
+{
+    return (int) setting('ai_resh_' . ($ym ?? date('Y-m')), '0');
+}
+/** Je pro obyvatele měsíční limit AI z kreditu vyčerpaný (nebo nulový)? Správců se netýká. */
+function ai_resident_cap_reached(?array $u = null): bool
+{
+    $u ??= user();
+    if (!ai_credits_mode() || ($u['role'] ?? '') === 'admin') {
+        return false;
+    }
+    return ai_resident_spent_h() >= ai_resident_cap_kc() * 100;
+}
 const AI_RESIDENT_TASKS = ['polish', 'shorten', 'listing', 'fb'];
 const AI_RESIDENT_DAILY = 20;
 /** AI pomocník pro přihlášeného obyvatele: jen úprava vlastního textu, nejvýš 20× denně; počítá se do limitu webu. */
 function ai_resident_available(): bool
 {
-    return ai_available() && setting_on('ai_residents', true) && ai_has_budget();
+    return ai_available() && setting_on('ai_residents', true) && ai_has_budget() && !ai_resident_cap_reached();
 }
 function ai_run_resident(array $user, string $task, string $input, string $context = ''): array
 {
@@ -522,6 +549,9 @@ function ai_run_resident(array $user, string $task, string $input, string $conte
     }
     if (!in_array($task, AI_RESIDENT_TASKS, true)) {
         return ['error' => 'Tento úkol pomocníka je jen pro správce.'];
+    }
+    if (ai_resident_cap_reached($user)) {
+        return ['error' => 'Pomocník pro obyvatele je tento měsíc vyčerpaný (limit nastavuje výbor). Text můžete odeslat i bez úprav.'];
     }
     $key = 'ai_res_' . (int) $user['id'] . '_' . date('Y-m-d');
     if ((int) setting($key, '0') >= AI_RESIDENT_DAILY) {

@@ -257,7 +257,9 @@ final class AssistantTest extends TestCase
         self::aiNoCredit();
         setting('__reset');
         $n = count(FakeAssistantClient::$calls);
-        $this->assertStringStartsWith('Měsíční limit AI', assistant_ask('Jak obejít pravidla?')['error']);
+        $r = assistant_ask('Jak obejít pravidla?');
+        $this->assertTrue($r['noai'] ?? false, 'bez kreditu odpoví bez AI');
+        $this->assertNotSame('', $r['text'], 'odpověď bez AI (úryvky, nebo rada obrátit se na výbor)');
         $this->assertCount($n, FakeAssistantClient::$calls);
     }
 

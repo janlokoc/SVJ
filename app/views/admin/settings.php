@@ -143,6 +143,10 @@
         <?php if (plan_has('jazyky')): ?><label class="check"><input type="checkbox" name="ai_translate"<?= setting_on('ai_translate', true) ? ' checked' : '' ?>> <span>Překládat aktuality a termíny do jazykových verzí <small>Jednou při uložení; překlad jde opravit. <a href="<?= url('/admin/preklady') ?>">Překlady</a></small></span></label><?php endif ?>
         <label class="check"><input type="checkbox" name="ai_docread"<?= setting_on('ai_docread', true) ? ' checked' : '' ?>> <span>Číst nahrané dokumenty <small>Na klepnutí navrhne název, kategorii, termín revize nebo údaje faktury; nic nepřepíše samo.</small></span></label>
       </div>
+      <?php if (platform_enabled()): ?>
+      <label>Kolik smí obyvatelé měsíčně použít z kreditu na AI (Kč) <input type="number" name="ai_resident_cap" min="0" max="100000" value="<?= ai_resident_cap_kc() ?>">
+        <small>Asistent pro obyvatele a úprava jejich textů. Tento měsíc <?= e(number_format(ai_resident_spent_h() / 100, 2, ',', "\u{a0}")) ?>&nbsp;Kč. Po vyčerpání (nebo při 0) asistent odpovídá bez AI – úryvky z dokumentů domu, zdarma.</small></label>
+      <?php endif ?>
       <?php if (platform_enabled()): $aiCur = ai_settings()['model']; ?>
       <div class="ai-models" id="ai-model">
         <p><strong>Který model AI používat</strong> – liší se kvalitou textu a cenou. Každé použití AI se platí z kreditu služeb podle zvoleného modelu; platíte jen to, co opravdu použijete.</p>

@@ -272,8 +272,9 @@ function assistant_ask(string $question, array $history = []): array
     if (!empty($GLOBALS['DEMO']) && function_exists('asist_demo_answer') && ($demo = asist_demo_answer($sources)) !== null) {
         return ['text' => $demo, 'sources' => $sources];
     }
-    if ($quota = ai_quota_error()) {
-        return ['error' => $quota];
+    // Bez kreditu (nebo po vyčerpání měsíčního limitu pro obyvatele) asistent odpoví bez AI – z nalezených podkladů, zdarma.
+    if (ai_quota_error() !== null || ai_resident_cap_reached()) {
+        return assistant_noai_answer($sources);
     }
     $podklady = $sources ? implode("\n\n", array_map(fn($s) => '[' . $s[0] . '] ' . $s[1] . "\n" . $s[3], $sources)) : '(K otázce se v podkladech webu nic nenašlo.)';
     $messages = [];
@@ -390,6 +391,30 @@ function assistant_examples(): array
 function assistant_widget_on(): bool
 {
     $path = $GLOBALS['PATH'] ?? '/';
-    return user() && function_exists('ai_available') && ai_available() && ai_has_budget() && feature_on('asistent')
+    // Bez kreditu se asistent neschovává – odpovídá bez AI z dokumentů domu (assistant_noai_answer).
+    return user() && function_exists('ai_available') && ai_available() && feature_on('asistent')
         && !str_starts_with($path, '/asistent') && $path !== '/admin/start' && ($GLOBALS['LAYOUT'] ?? 'layout') === 'layout';
 }
+
+/**
+ * Odpověď bez AI: úryvky z nalezených podkladů (dokumenty domu, termíny, údaje tazatele) s odkazy. Nic se neúčtuje.
+ * Správce navíc uvidí, že pro odpověď pomocí AI je potřeba kredit.
+ */
+function assistant_noai_answer(array $sources): array
+{
+    $admin = (user()['role'] ?? '') === 'admin';
+    if (!$sources) {
+        return ['text' => 'K otázce jsem v dokumentech domu nic nenašel. Zkuste ji položit jinými slovy, nebo se obraťte na výbor (Kontakty).', 'sources' => [], 'noai' => true];
+    }
+    $parts = ['Odpovídám bez AI – tady je, co k otázce web našel v podkladech domu:'];
+    foreach (array_slice($sources, 0, 3) as $s) {
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $s[3])), fn($l) => $l !== '' && !str_starts_with($l, 'Údaje jednotek tazatele')));
+        $text = implode("\n", array_slice($lines, 0, 3));
+        $parts[] = $s[1] . ' [' . $s[0] . "]:\n" . (mb_strlen($text) > 400 ? mb_substr($text, 0, 397) . '…' : $text);
+    }
+    if ($admin) {
+        $parts[] = 'Pro odpověď vlastními slovy pomocí AI dobijte kredit služeb.';
+    }
+    return ['text' => implode("\n\n", $parts), 'sources' => $sources, 'noai' => true];
+}
+
