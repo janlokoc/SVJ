@@ -80,3 +80,15 @@ $route('GET', '/admin/jednotky/stitky/(\d+)/styl\.css', function (int $id) {
     echo stitky_css($t);
     exit;
 });
+
+// Obyvatel: co má být na jeho zvonku a schránce (Můj účet).
+$route('POST', '/muj-ucet/zvonek', function () {
+    $u = require_login();
+    if (support_mode() || !empty($_SESSION['partner'])) {
+        not_found();
+    }
+    $err = stitky_pref_save((int) $u['id'], (int) post('unit_id'), post('choice'), post('text'));
+    flash($err !== '' ? $err : 'Uloženo. Výbor podle toho připraví jmenovku na zvonek a schránku.', $err !== '' ? 'error' : 'ok');
+    redirect('/muj-ucet#zvonek');
+});
+

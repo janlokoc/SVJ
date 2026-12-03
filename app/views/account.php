@@ -74,6 +74,7 @@
       <?php endif ?>
     </div>
   </section>
+  <?= function_exists('stitky_pref_box') ? stitky_pref_box($u) : '' ?>
   <?= function_exists('passkey_account_box') ? passkey_account_box($u) : '' ?>
   <?= function_exists('sso_account_box') && empty($_SESSION['partner']) ? sso_account_box('site', (int) $u['id']) : '' ?>
   <?php if ($units): ?>

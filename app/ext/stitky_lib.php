@@ -10,6 +10,8 @@ declare(strict_types=1);
  * - Jména se berou živě z evidence: pole „Vlastník dle evidence“ (units.owner_note, z katastru ve tvaru „Příjmení Jméno“),
  *   nebo z účtů vlastníků na webu; u jednotky s nájemníkem lze tisknout nájemníka.
  * - Ruční text a vynechání jednotky (label_overrides) platí pro všechny šablony – jméno na zvonek jen se souhlasem obyvatele.
+ * - Volba obyvatele (label_prefs, Můj účet → Jmenovka na zvonku): jméno podle evidence / vlastní text / jen číslo jednotky.
+ *   Ruční úprava výboru má přednost. Šablona s volbou „Jména jen se souhlasem“ tiskne u jednotek bez volby jen číslo.
  * - Tisk přes prohlížeč: stránka s @page A4 bez okrajů a pozicemi v mm. CSP nepovoluje vložené styly, proto rozměry
  *   šablony posílá samostatná adresa …/styl.css (stitky_css).
  */
@@ -29,8 +31,10 @@ const STITKY_DEFAULT = [
     'name' => 'Zvonkové tablo', 'w' => 60.0, 'h' => 18.0, 'cols' => 3, 'rows' => 14, 'mt' => 22.5, 'ml' => 15.0, 'gx' => 0.0, 'gy' => 0.0,
     'font' => 'sans', 'size' => 14, 'bold' => 1, 'align' => 'center',
     'names' => 'prijmeni', 'all' => 1, 'family' => 1, 'number' => 0, 'source' => 'evidence', 'note_order' => 'prijmeni', 'tenant' => 0,
-    'order' => 'vchod', 'entrance' => '*', 'ox' => 0.0, 'oy' => 0.0, 'marks' => 1, 'start' => 1,
+    'order' => 'vchod', 'entrance' => '*', 'ox' => 0.0, 'oy' => 0.0, 'marks' => 1, 'start' => 1, 'consent' => 0,
 ];
+/** Volba obyvatele, co má být na jeho zvonku a schránce. */
+const STITKY_PREFS = ['name' => 'Jméno podle evidence', 'own' => 'Vlastní text', 'number' => 'Jen číslo jednotky (bez jména)'];
 /** Tituly, které se na jmenovku netisknou. */
 const STITKY_TITLES = ['ing', 'mgr', 'bc', 'mudr', 'judr', 'phdr', 'rndr', 'mvdr', 'paeddr', 'doc', 'prof', 'dr', 'ph.d', 'phd', 'csc', 'drsc', 'mba', 'dis', 'arch', 'ing.arch', 'th.d', 'llm', 'msc'];
 
@@ -51,6 +55,7 @@ function stitky_ready(?PDO $pdo = null): void
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
     $pdo->exec("CREATE TABLE IF NOT EXISTS label_templates ($id, name {$s(80)}, data {$s(4000)}, created_at {$s(19)})$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS label_overrides (unit_id INT NOT NULL PRIMARY KEY, text {$s(120)}, skip $int)$end");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS label_prefs (unit_id INT NOT NULL PRIMARY KEY, choice {$s(10)}, text {$s(120)}, user_id $int, updated_at {$s(19)})$end");
 }
 
 // ---------- Šablony ----------
@@ -95,7 +100,7 @@ function stitky_normalize(array $in): array
     $num('ox', -20, 20);
     $num('oy', -20, 20);
     $int('start', 1, 400);
-    foreach (['bold', 'all', 'family', 'number', 'tenant', 'marks'] as $k) {
+    foreach (['bold', 'all', 'family', 'number', 'tenant', 'marks', 'consent'] as $k) {
         if (array_key_exists($k, $in)) {
             $t[$k] = !empty($in[$k]) && (string) $in[$k] !== '0' ? 1 : 0;
         }
@@ -299,6 +304,44 @@ function stitky_format(array $people, array $t): string
     return implode(', ', array_values(array_unique($parts)));
 }
 
+/** Volby obyvatel: [unit_id => ['choice', 'text', 'user_id', 'updated_at']]. */
+function stitky_prefs(): array
+{
+    stitky_ready();
+    $out = [];
+    foreach (all('SELECT * FROM label_prefs') as $r) {
+        $out[(int) $r['unit_id']] = $r;
+    }
+    return $out;
+}
+/** Uloží volbu obyvatele pro jeho jednotku. Vrací chybu, nebo ''. */
+function stitky_pref_save(int $userId, int $unitId, string $choice, string $text): string
+{
+    stitky_ready();
+    if (!val('SELECT 1 FROM user_units WHERE user_id = ? AND unit_id = ?', [$userId, $unitId])) {
+        return 'K této jednotce nemáte přístup.';
+    }
+    if (!isset(STITKY_PREFS[$choice])) {
+        return 'Vyberte, co má být na zvonku.';
+    }
+    $text = $choice === 'own' ? mb_substr(trim(preg_replace('/\s+/u', ' ', $text)), 0, 60) : '';
+    if ($choice === 'own' && $text === '') {
+        return 'Napište text jmenovky (např. Novákovi).';
+    }
+    q('DELETE FROM label_prefs WHERE unit_id = ?', [$unitId]);
+    q('INSERT INTO label_prefs (unit_id, choice, text, user_id, updated_at) VALUES (?,?,?,?,?)', [$unitId, $choice, $text, $userId, date('Y-m-d H:i:s')]);
+    return '';
+}
+/** Jednotky (z $unitIds), u kterých obyvatel ještě nezvolil, co má být na zvonku. */
+function stitky_pref_missing(array $unitIds): array
+{
+    if (!$unitIds) {
+        return [];
+    }
+    $prefs = stitky_prefs();
+    return array_values(array_filter(array_map('intval', $unitIds), fn($id) => !isset($prefs[$id])));
+}
+
 /** Ruční texty a vynechané jednotky: [unit_id => ['text' => …, 'skip' => bool]]. */
 function stitky_overrides(): array
 {
@@ -328,9 +371,10 @@ function stitky_overrides_save(array $unitIds, array $texts, array $skips): void
  * Jmenovky podle šablony, v pořadí tisku: [['unit_id', 'unit', 'number', 'auto', 'text', 'skip', 'tenant', 'floor'], …].
  * Obsahuje i vynechané jednotky (editor je ukazuje); tisk bere jen ty bez 'skip' (stitky_print_labels).
  */
-function stitky_labels(array $t, ?array $overrides = null): array
+function stitky_labels(array $t, ?array $overrides = null, ?array $prefs = null): array
 {
     $overrides ??= stitky_overrides();
+    $prefs ??= stitky_prefs();
     $units = all('SELECT * FROM units');
     $accounts = [];
     foreach (all('SELECT uu.unit_id, u.name, u.kind FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE u.active = 1 ORDER BY u.id') as $a) {
@@ -353,8 +397,16 @@ function stitky_labels(array $t, ?array $overrides = null): array
         }
         $auto = stitky_format($people, $t);
         $ov = $overrides[$uid] ?? ['text' => '', 'skip' => false];
+        // Volba obyvatele: vlastní text, nebo jen číslo jednotky; bez volby a se šablonou „jen se souhlasem“ také jen číslo.
+        $pref = $prefs[$uid]['choice'] ?? '';
+        $text = match (true) {
+            $ov['text'] !== '' => $ov['text'],
+            $pref === 'own' => (string) $prefs[$uid]['text'],
+            $pref === 'number', $pref === '' && !empty($t['consent']) => unit_name($un),
+            default => $auto,
+        };
         $out[] = ['unit_id' => $uid, 'unit' => unit_name($un), 'number' => unit_name($un), 'entrance' => (string) $un['entrance'], 'floor' => (string) $un['floor'],
-            'num' => (string) $un['number'], 'auto' => $auto, 'text' => $ov['text'] !== '' ? $ov['text'] : $auto, 'own' => $ov['text'] !== '', 'skip' => $ov['skip'], 'tenant' => $tenant];
+            'num' => (string) $un['number'], 'auto' => $auto, 'text' => $text, 'own' => $ov['text'] !== '', 'skip' => $ov['skip'], 'tenant' => $tenant, 'pref' => $pref];
     }
     $cmp = fn(string $a, string $b) => [(float) $a, $a] <=> [(float) $b, $b];
     usort($out, function ($a, $b) use ($t, $cmp) {
@@ -458,4 +510,27 @@ function stitky_css(array $t): string
 }
 
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
-$GLOBALS['EXT_BACKUP'][] = ['ready' => 'stitky_ready', 'tables' => ['label_templates', 'label_overrides']];
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'stitky_ready', 'tables' => ['label_templates', 'label_overrides', 'label_prefs']];
+
+/** Používá dům štítky na zvonky (má aspoň jednu šablonu)? Jen pak web obyvatele na volbu upozorní. */
+function stitky_in_use(): bool
+{
+    stitky_ready();
+    return (bool) val('SELECT 1 FROM label_templates LIMIT 1');
+}
+/** Rámeček v Můj účet: co má být na zvonku a schránce u každé jednotky uživatele. */
+function stitky_pref_box(array $u): string
+{
+    if (support_mode() || !empty($_SESSION['partner'])) {
+        return '';
+    }
+    $units = all('SELECT un.* FROM units un JOIN user_units uu ON uu.unit_id = un.id WHERE uu.user_id = ? ORDER BY un.entrance, un.number + 0', [(int) $u['id']]);
+    if (!$units) {
+        return '';
+    }
+    $prefs = stitky_prefs();
+    ob_start();
+    require __DIR__ . '/../views/ext/stitky/_pref.php';
+    return (string) ob_get_clean();
+}
+

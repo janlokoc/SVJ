@@ -50,6 +50,7 @@ $per = $t['cols'] * $t['rows'];
       <label class="check"><input type="checkbox" name="all" value="1"<?= $t['all'] ? ' checked' : '' ?>> <span>Všechna jména na jednotce <small>Jinak jen první vlastník (např. jen „Novák“ místo „Novák, Nováková“).</small></span></label>
       <label class="check"><input type="checkbox" name="family" value="1"<?= !empty($t['family']) ? ' checked' : '' ?>> <span>Rodinu jedním jménem <small>Manželé a rodina s jedním příjmením dostanou společnou jmenovku: „Novákovi“ místo „Novák, Nováková“ (s celými jmény „Petr a Marie Novákovi“). Platí jen při tisku všech jmen; kde se to nehodí, napište vlastní text.</small></span></label>
       <label class="check"><input type="checkbox" name="number" value="1"<?= $t['number'] ? ' checked' : '' ?>> <span>Číslo jednotky <small>Před jménem, menším písmem – hodí se na schránky.</small></span></label>
+      <label class="check"><input type="checkbox" name="consent" value="1"<?= !empty($t['consent']) ? ' checked' : '' ?>> <span>Jména jen se souhlasem obyvatele <small>Obyvatelé volí v Můj účet, co má být na jejich zvonku. Kdo zatím nezvolil, dostane jmenovku jen s číslem jednotky.</small></span></label>
       <label class="check"><input type="checkbox" name="tenant" value="1"<?= $t['tenant'] ? ' checked' : '' ?>> <span>U jednotky s nájemníkem tisknout nájemníka <small>Podle účtů nájemníků na webu; bez účtu nájemníka zůstane vlastník.</small></span></label>
     </section>
 
@@ -90,7 +91,7 @@ $per = $t['cols'] * $t['rows'];
       <table class="table stitky-table">
         <thead><tr><th>Jednotka</th><th>Patro</th><th>Z evidence</th><th>Vlastní text</th><th>Vynechat</th></tr></thead>
         <tbody><?php foreach ($labels as $l): $uid = $l['unit_id']; ?>
-          <tr<?= $l['skip'] ? ' class="is-skipped"' : '' ?>><td data-label="Jednotka"><input type="hidden" name="units[]" value="<?= $uid ?>"><strong><?= e($l['unit']) ?></strong><?= $l['tenant'] ? ' <span class="tag">nájemník</span>' : '' ?></td>
+          <tr<?= $l['skip'] ? ' class="is-skipped"' : '' ?>><td data-label="Jednotka"><input type="hidden" name="units[]" value="<?= $uid ?>"><strong><?= e($l['unit']) ?></strong><?= $l['tenant'] ? ' <span class="tag">nájemník</span>' : '' ?><?php if (($l['pref'] ?? '') !== ''): ?><br><small class="muted">obyvatel: <?= e(mb_strtolower(STITKY_PREFS[$l['pref']])) ?></small><?php elseif (!empty($t['consent'])): ?><br><small class="muted">bez souhlasu – jen číslo</small><?php endif ?></td>
             <td data-label="Patro"><?= e($l['floor']) ?></td>
             <td data-label="Z evidence"><?= $l['auto'] !== '' ? e($l['auto']) : '<span class="muted">bez jména</span>' ?></td>
             <td data-label="Vlastní text"><input type="text" name="text[<?= $uid ?>]" value="<?= e($l['own'] ? $l['text'] : '') ?>" maxlength="120" placeholder="<?= e($l['auto']) ?>" aria-label="Vlastní text pro <?= e($l['unit']) ?>"></td>

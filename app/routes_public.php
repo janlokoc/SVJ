@@ -37,6 +37,9 @@ function home_for_me(): array
     if (feature_on('zavady') && ($t = one("SELECT COUNT(*) n, MAX(status = 'in_progress') busy FROM tickets WHERE user_id = ? AND status <> 'done'", [$u['id']])) && (int) $t['n'] > 0) {
         $out[] = ['Vaše hlášení', (int) $t['n'] . ((int) $t['n'] === 1 ? ' otevřené' : ' otevřená') . ((int) $t['busy'] ? ' – výbor na něm pracuje' : ' – čeká na výbor'), '/zavady', false];
     }
+    if ($units && function_exists('stitky_in_use') && stitky_in_use() && stitky_pref_missing($units)) {
+        $out[] = ['Co má být na Vašem zvonku?', 'Jméno, vlastní text, nebo jen číslo bytu – rozhodněte sami', '/muj-ucet#zvonek', false];
+    }
     return $out;
 }
 
