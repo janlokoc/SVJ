@@ -9,7 +9,7 @@
         <span class="doc-meta"><?= e(implode(' · ', array_filter([cz_date($d['doc_date']), file_size((int) $d['size'])]))) ?><?php if ($d['unit_id']): ?> <span class="tag tag-pin"><?= icon('lock') ?> jen Vaše jednotka</span><?php elseif ($d['visibility'] === 'residents'): ?> <span class="tag tag-lock"><?= icon('lock') ?> jen pro přihlášené</span><?php endif ?></span>
       </span>
     </a>
-    <?php if ($hasFile): ?><a class="doc-dl" href="<?= url('/soubor/' . $d['id']) ?>?stahnout" download title="Stáhnout soubor"><?= icon('download') ?><span class="sr-only">Stáhnout</span></a><?php endif ?>
+    <?php if ($hasFile): ?><a class="doc-dl" href="<?= url('/soubor/' . $d['id']) ?>?stahnout" download target="_blank" rel="noopener" title="Stáhnout soubor"><?= icon('download') ?><span class="sr-only">Stáhnout</span></a><?php endif ?>
     <?php if (user() && function_exists('docver_shown') && isset(docver_shown()[(int) $d['id']])): ?><a class="doc-versions" href="<?= url('/dokumenty/' . $d['id'] . '/verze') ?>">starší verze</a><?php endif ?>
     <?php if ($docAdmin ??= function_exists('is_admin') && is_admin()): ?><a class="doc-edit" href="<?= url('/admin/dokumenty/' . $d['id']) ?>" title="Upravit dokument (název, kategorie, viditelnost)"><?= icon('edit') ?><span class="sr-only">Upravit</span></a><?php endif ?>
   </li>

@@ -69,6 +69,14 @@ if (probe) {
 
 // Tisk plné moci a prezenční listiny
 document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+// Soubor (PDF, obrázek) otevřený přímo by v telefonu – hlavně u webu přidaného na plochu – zabral celé okno bez cesty zpět.
+// Proto se přímé odkazy na soubory (ne náhled uvnitř webu) otevírají v samostatném okně, které má tlačítko Hotovo / Zavřít.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[href*="/soubor/"]');
+  if (!a || a.target || /[?&]nahled\b/.test(a.getAttribute('href') || '')) return;
+  a.target = '_blank';
+  a.rel = 'noopener';
+}, true);
 
 // Uvítání: „Přidat na plochu“ – Android/Chrome nabídne instalaci tlačítkem, iPhone dostane obrázkový postup (Safari
 // instalaci tlačítkem neumí), web otevřený z plochy napíše, že je hotovo.

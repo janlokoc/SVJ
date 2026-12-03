@@ -2,7 +2,7 @@
   <div class="file-bar">
     <a class="btn btn-ghost" href="<?= url('/dokumenty') ?>" data-back>← Zpět</a>
     <h1><?= e($d['title']) ?></h1>
-    <?php if (empty($external)): ?><a class="btn" href="<?= url('/soubor/' . $d['id']) ?>?stahnout=1" download="<?= e($name) ?>">Stáhnout</a><?php endif ?>
+    <?php if (empty($external)): ?><a class="btn" href="<?= url('/soubor/' . $d['id']) ?>?stahnout=1" download="<?= e($name) ?>" target="_blank" rel="noopener">Stáhnout</a><?php endif ?>
   </div>
   <?php if (!empty($external)): ?>
     <div class="card card-soft"><p>Tento dokument je uložený mimo web společenství (<?= e((string) parse_url($external, PHP_URL_HOST)) ?>). Otevře se v samostatném okně, které zavřete tlačítkem Hotovo.</p>
