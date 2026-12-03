@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.03.7', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Přihlášení otiskem a hezčí tiskové sestavy', 'items' => [
+    ['version' => '2026.12.03.7', 'date' => '2026-12-03', 'title' => 'Přihlášení otiskem a hezčí tiskové sestavy', 'items' => [
         ['fix', 'Tisk z webu přidaného na plochu iPhonu: tlačítko Vytisknout dřív nic neudělalo. Teď stránku otevře v Safari, kde se tisk spustí sám.'],
         ['fix', 'Kdo už má na telefonu přihlášení otiskem prstu nebo Face ID, nedostává po přihlášení heslem znovu nabídku k zapnutí – a místo anglické chyby uvidí, jak se příště přihlásit bez hesla.'],
         ['fix', 'Hlasovací lístek per rollam se vejde na jednu stránku A4 (dřív přetekly dva řádky na další list) a tabulka výsledků v protokolu o hlasování už nepřetéká okraj stránky.'],
