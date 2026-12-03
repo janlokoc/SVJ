@@ -80,7 +80,6 @@
       var r = el.getBoundingClientRect();
       if (!r.height) return;
       var top = r.top - bodyTop, bottom = r.bottom - bodyTop;
-      end = Math.max(end, bottom);
       edges.push(top, bottom);
       var cs = getComputedStyle(el), tag = el.tagName;
       if (cs.breakAfter === 'page' || cs.pageBreakAfter === 'always') forced.push(bottom);
@@ -89,6 +88,9 @@
       for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim()) { text = true; break; }
       var avoid = cs.breakInside === 'avoid' || cs.pageBreakInside === 'avoid';
       if ((text && !/^inline/.test(cs.display)) || /^(TR|IMG|SVG|CANVAS|HR|LI|H[1-6])$/i.test(tag) || (avoid && r.height < pageH)) atoms.push([top, bottom]);
+      // Konec obsahu jen podle textu, obrázků a rámečků s pozadím – vysoké prázdné prvky (postranní panel na iPadu) by přidaly prázdnou stránku.
+      var painted = text || /^(IMG|SVG|CANVAS|HR|TR)$/i.test(tag) || (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent' && tag !== 'BODY' && tag !== 'HTML') || parseFloat(cs.borderTopWidth) > 0;
+      if (painted) end = Math.max(end, bottom);
     });
     edges.sort(function (a, b) { return a - b; });
     forced.sort(function (a, b) { return a - b; });
@@ -111,7 +113,8 @@
         }
         if (cut === null) cut = limit;   // nic bezpečného – řez natvrdo
       }
-      if (cut - y0 > 4) pages.push([y0, cut]);
+      var a0 = y0, a1 = cut;
+      if (cut - y0 > 4 && atoms.some(function (a) { return a[1] > a0 + 1 && a[0] < a1 - 1; })) pages.push([y0, cut]);   // prázdnou stránku vynechat
       y0 = cut;
       // vynechat prázdné místo na začátku další stránky
       var nextEdge = edges.find(function (e) { return e > y0 + 1; });

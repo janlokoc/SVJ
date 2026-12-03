@@ -27,6 +27,7 @@ final class PrintFromHomeScreenTest extends TestCase
         $this->assertStringContainsString("/Filter /DCTDecode", $pdf, 'skládá PDF se stránkami A4');
         $this->assertStringContainsString('navigator.share({ files: [file]', $pdf, 'sdílení → Tisk / Uložit');
         $this->assertStringContainsString("vendor/modern-screenshot.js", $pdf);
+        $this->assertStringContainsString('prázdnou stránku vynechat', $pdf, 'iPad 12/2026: vysoký prázdný panel přidával prázdnou stránku');
         $this->assertFileExists($root . '/assets/vendor/modern-screenshot.js');
         $this->assertFileExists($root . '/assets/vendor/modern-screenshot-LICENSE.txt', 'licence převzaté knihovny');
         $this->assertStringContainsString('.pdf-overlay', (string) file_get_contents($root . '/assets/style.css'));
