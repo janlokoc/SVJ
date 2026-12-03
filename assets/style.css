@@ -2959,3 +2959,5 @@ body.lp { position: relative; }
 .card-groups .input-short { width: 6rem; }
 @media print { .pack-groups td { height: 2.2rem; } }
 .tag-warn { background: var(--warn-soft); color: var(--warn); }
+/* Výběr modelu AI v nastavení: názvy modelů a rychlost bez zalomení uprostřed slova */
+.ai-model-table td:first-child, .ai-model-table td:nth-child(4), .ai-model-table td:nth-child(5) { white-space: nowrap; }
