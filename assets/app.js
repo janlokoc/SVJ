@@ -68,18 +68,20 @@ if (probe) {
 }
 
 // Tisk sestav. Web otevřený z plochy iPhonu/iPadu (aplikace z plochy) tisknout neumí – window.print() tam nic neudělá.
-// Stránka se proto otevře v prohlížeči s ?tisk=1 a dialog tisku se tam otevře sám (stejně ve stitky.js).
+// Místo tisku se proto v telefonu připraví PDF (assets/pdf.js), které jde přes Sdílet vytisknout nebo uložit (stejně ve stitky.js).
 const printIosApp = /iPhone|iPad|iPod/.test(navigator.userAgent) && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
-document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => {
-  if (!printIosApp) { window.print(); return; }
-  if (!window.confirm('Aplikace z plochy na iPhonu tisknout neumí. Otevřeme stránku v Safari, kde se tisk spustí sám (může být potřeba se tam přihlásit). Pokračovat?')) return;
-  const u = new URL(window.location.href);
-  u.searchParams.set('tisk', '1');
-  window.open(u.href, '_blank', 'noopener');
-}));
-if (!printIosApp && new URLSearchParams(window.location.search).get('tisk') === '1' && document.querySelector('[data-print]')) {
-  window.addEventListener('load', () => setTimeout(() => window.print(), 400));
+const appScript = document.querySelector('script[src*="app.js"]');
+function svjPdf() {
+  if (window.svjMakePdf) { window.svjMakePdf(); return; }
+  const s = document.createElement('script');
+  s.src = appScript.src.replace(/app\.js(\?.*)?$/, 'pdf.js');
+  s.onload = () => window.svjMakePdf();
+  document.head.appendChild(s);
 }
+document.querySelectorAll('[data-print]').forEach((b) => {
+  if (printIosApp) b.textContent = 'Vytvořit PDF';
+  b.addEventListener('click', () => { if (printIosApp) svjPdf(); else window.print(); });
+});
 // Soubor (PDF, obrázek) otevřený přímo by v telefonu – hlavně u webu přidaného na plochu – zabral celé okno bez cesty zpět.
 // Proto se přímé odkazy na soubory (ne náhled uvnitř webu) otevírají v samostatném okně, které má tlačítko Hotovo / Zavřít.
 document.addEventListener('click', (e) => {

@@ -15,20 +15,20 @@
   }
   function init() {
     fit();
-    // Aplikace z plochy na iPhonu tisknout neumí: stránka se otevře v Safari s ?tisk=1 a tisk se spustí tam (jako v app.js).
+    // Aplikace z plochy na iPhonu tisknout neumí: místo tisku se připraví PDF (assets/pdf.js, jako v app.js).
     var iosApp = /iPhone|iPad|iPod/.test(navigator.userAgent) && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
+    var me = document.querySelector('script[src*="stitky.js"]');
     document.querySelectorAll('[data-print]').forEach(function (b) {
+      if (iosApp) b.textContent = 'Vytvořit PDF';
       b.addEventListener('click', function () {
         if (!iosApp) { window.print(); return; }
-        if (!window.confirm('Aplikace z plochy na iPhonu tisknout neumí. Otevřeme stránku v Safari, kde se tisk spustí sám (může být potřeba se tam přihlásit). Pokračovat?')) return;
-        var u = new URL(window.location.href);
-        u.searchParams.set('tisk', '1');
-        window.open(u.href, '_blank', 'noopener');
+        if (window.svjMakePdf) { window.svjMakePdf(); return; }
+        var s = document.createElement('script');
+        s.src = me.src.replace(/stitky\.js(\?.*)?$/, 'pdf.js');
+        s.onload = function () { window.svjMakePdf(); };
+        document.head.appendChild(s);
       });
     });
-    if (!iosApp && new URLSearchParams(window.location.search).get('tisk') === '1') {
-      window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 400); });
-    }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(fit);
     }

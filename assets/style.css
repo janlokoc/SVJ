@@ -3033,3 +3033,11 @@ body.lp { position: relative; }
   .is-letter .tp-join { margin: 4mm 0; padding: 4mm; }
   .is-letter .tp-lead { margin: 4mm 2mm 2mm; font-size: 11.5pt; }
 }
+
+/* ---------- PDF v telefonu (assets/pdf.js) – web z plochy iPhonu neumí tisknout ---------- */
+.pdf-overlay { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgba(10, 16, 14, .72); }
+.pdf-overlay[hidden] { display: none; }
+.pdf-box { width: min(100%, 26rem); padding: 1.3rem 1.4rem; border-radius: var(--radius, 14px); background: var(--surface, #fff); color: var(--ink, #17211e); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+.pdf-msg { margin: 0 0 1rem; font-size: 1.05rem; line-height: 1.45; }
+.pdf-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
+.pdf-actions:empty { display: none; }

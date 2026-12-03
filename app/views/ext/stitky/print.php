@@ -6,7 +6,7 @@
   <span><?= e($t['name']) ?><?= $vchod !== null ? ' – ' . e($vchod === '' ? 'bez vchodu' : trim(unit_prefix() . ' ' . $vchod)) : '' ?> · <?= $count ?> <?= $count === 1 ? 'štítek' : ($count >= 2 && $count <= 4 ? 'štítky' : 'štítků') ?> na <?= count($sheets) ?> <?= count($sheets) === 1 ? 'archu' : 'arších' ?> A4. V okně tisku zvolte měřítko 100 % (skutečná velikost) a bez okrajů / záhlaví.</span>
 </div>
 <?php if (!$sheets): ?><p class="stitky-empty no-print">Není co tisknout – všechny jednotky jsou vynechané nebo nemají jméno.</p><?php endif ?>
-<div class="stitky-pages">
+<div class="stitky-pages" data-pdf-margin0>
 <?php foreach ($sheets as $cells): ?>
   <div class="stitky-sheet">
     <?php foreach ($cells as $i => $l): if ($l === null) { continue; } ?>

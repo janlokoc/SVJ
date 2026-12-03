@@ -9,7 +9,8 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.03.8', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Přihlášení otiskem má přednost', 'items' => [
+    ['version' => '2026.12.03.8', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Face ID má přednost, PDF z telefonu', 'items' => [
+        ['fix', 'Tisk z webu přidaného na plochu iPhonu: místo tlačítka Vytisknout, které tam nefungovalo, je „Vytvořit PDF“ – sestava se v telefonu převede do PDF, které vytisknete přes Sdílet → Tisk nebo uložíte.'],
         ['fix', 'Na telefonu, kde máte přihlášení otiskem prstu nebo Face ID, je na přihlašovací stránce nahoře právě toto tlačítko a heslo se nabízí až po rozkliknutí „Přihlásit se heslem“. Telefon navíc nabízí passkey přímo v poli e-mail, místo uloženého hesla.'],
     ]],
     ['version' => '2026.12.03.7', 'date' => '2026-12-03', 'title' => 'Přihlášení otiskem a hezčí tiskové sestavy', 'items' => [
