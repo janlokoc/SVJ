@@ -10,7 +10,7 @@
 </div>
 <?php if (!$letters): ?><p class="empty no-print">Všechny jednotky už mají na webu účet – pozvánku není komu poslat. Pro všechny jednotky ji vytisknete tlačítkem nahoře.</p><?php endif ?>
 <?php foreach ($letters as $l): ?>
-<article class="letter">
+<article class="letter<?= $trial ? ' is-trial' : '' ?>">
   <p class="poster-eyebrow"><?= e($p['name']) ?></p>
   <h1 class="letter-to">Jednotka <?= e($l['label']) ?><?= $l['owner'] !== '' ? '<br><span>' . e($l['owner']) . '</span>' : '' ?></h1>
   <?php if ($trial): ?>

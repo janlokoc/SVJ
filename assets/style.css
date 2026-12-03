@@ -2968,6 +2968,19 @@ body.lp { position: relative; }
   .js .search-quick svg { width: 1.25rem; height: 1.25rem; }
   .js .search-quick + .nav-toggle { margin-left: 0; }
 }
-/* Plakát a pozvánky „Zkoušíme nový web“: přehled funkcí */
-.poster-features { text-align: left; max-width: 32em; margin: 0 auto 1rem; padding-left: 1.3em; font-size: 1.1rem; line-height: 1.5; }
-@media print { .poster-features { font-size: 12.5pt; margin-bottom: 6mm; } }
+/* Plakát a pozvánky „Zkoušíme nový web“: přehled funkcí ve dvou sloupcích, menší QR – vše na jednu A4 */
+.poster-features { text-align: left; max-width: 40em; margin: 0 auto 1rem; padding-left: 1.3em; font-size: 1.05rem; line-height: 1.4; columns: 2 16em; column-gap: 2em; }
+.poster-features li { break-inside: avoid; margin-bottom: .2em; }
+.is-trial .poster-qr { width: min(55vw, 60mm); }
+.is-trial .letter-qr { width: min(45vw, 50mm); }
+.is-trial .poster-h { margin-top: .8rem; }
+@media print {
+  .poster-features { font-size: 11pt; margin-bottom: 4mm; }
+  .is-trial .poster-qr { width: 60mm; margin: 3mm auto 2mm; }
+  .is-trial .letter-qr { width: 48mm; margin: 3mm auto 2mm; }
+  .is-trial .poster-lead, .is-trial .poster-steps { font-size: 12pt; }
+  .is-trial .poster-title { font-size: 26pt; }
+  .is-trial.letter, .is-trial.poster { break-inside: avoid; }
+  .is-trial .letter-offline { margin-top: 4mm; padding: 2mm 3mm; font-size: 10.5pt; }
+  .is-trial .poster-foot { margin-top: 4mm; }
+}

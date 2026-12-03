@@ -13,7 +13,7 @@
   <?php endif ?>
   <span class="hint">Tiskněte na A4 na výšku; v dialogu tisku vypněte záhlaví a zápatí prohlížeče.</span>
 </div>
-<article class="poster">
+<article class="poster<?= $trial ? ' is-trial' : '' ?>">
   <p class="poster-eyebrow"><?= $trial ? 'Zkoušíme nový web našeho domu' : 'Web našeho domu' ?></p>
   <h1 class="poster-title"><?= e($p['name']) ?></h1>
   <?php if ($p['address'] !== ''): ?><p class="poster-address"><?= e($p['address']) ?></p><?php endif ?>
