@@ -24,11 +24,13 @@ final class DoorbellConsentTest extends TestCase
         [$user, $unit] = $this->pair();
         $t = STITKY_DEFAULT;
         $un = one('SELECT * FROM units WHERE id = ?', [$unit]);
+        stitky_ready();
         try {
             q('DELETE FROM label_prefs WHERE unit_id = ?', [$unit]);
             $auto = $this->label($t, $unit)['auto'];
             $this->assertSame($auto, $this->label($t, $unit)['text'], 'bez volby a bez „jen se souhlasem“ beze změny');
-            $this->assertSame(unit_name($un), $this->label(['consent' => 1] + $t, $unit)['text'], 'šablona jen se souhlasem: bez volby jen číslo');
+            $l = $this->label(['consent' => 1] + $t, $unit);
+            $this->assertSame(['', true], [$l['text'], $l['number_only']], 'šablona jen se souhlasem: bez volby jen číslo');
             $this->assertContains($unit, stitky_pref_missing([$unit]));
 
             $this->assertSame('', stitky_pref_save($user, $unit, 'own', '  Novákovi  '));
@@ -36,7 +38,22 @@ final class DoorbellConsentTest extends TestCase
             $this->assertSame([], stitky_pref_missing([$unit]));
 
             $this->assertSame('', stitky_pref_save($user, $unit, 'number', 'ignorováno'));
-            $this->assertSame(unit_name($un), $this->label($t, $unit)['text'], 'jen číslo platí vždy');
+            $l = $this->label($t, $unit);
+            $this->assertSame(['', true], [$l['text'], $l['number_only']], 'jen číslo platí vždy');
+            // Tisk: číslo jednotky právě jednou – i u šablony, která čísla tiskne, i u šablony bez čísel.
+            foreach ([0, 1] as $withNumbers) {
+                $tt = ['id' => 0, 'number' => $withNumbers, 'entrance' => (string) $un['entrance']] + $t;
+                $print = array_values(array_filter(stitky_print_labels($tt, stitky_labels($tt)), fn($x) => $x['unit_id'] === $unit));
+                $this->assertCount(1, $print, 'štítek se vytiskne');
+                $html = (function (array $t, array $sheets): string {
+                    $marks = 0; $ents = []; $vchod = null; $count = 1;
+                    ob_start();
+                    require dirname(__DIR__, 2) . '/app/views/ext/stitky/print.php';
+                    return (string) ob_get_clean();
+                })($tt, stitky_sheets($tt, $print));
+                $this->assertSame(1, substr_count($html, e(unit_name($un))), 'číslo jednotky na štítku jednou');
+                $this->assertStringNotContainsString(e($auto), $html, 'bez jména');
+            }
 
             $this->assertSame('', stitky_pref_save($user, $unit, 'name', ''));
             $this->assertSame($auto, $this->label(['consent' => 1] + $t, $unit)['text'], 'souhlas se jménem');

@@ -10,7 +10,7 @@
 <?php foreach ($sheets as $cells): ?>
   <div class="stitky-sheet">
     <?php foreach ($cells as $i => $l): if ($l === null) { continue; } ?>
-    <div class="stitky-l p<?= $i ?>"><?php if ($t['number'] || $t['names'] === 'zadne'): ?><span class="n"><?= e($l['number']) ?></span><?php endif ?><?php if ($l['text'] !== ''): ?><span class="t"><?= e($l['text']) ?></span><?php endif ?></div>
+    <div class="stitky-l p<?= $i ?>"><?php if ($t['number'] || $t['names'] === 'zadne' || !empty($l['number_only'])): ?><span class="n"><?= e($l['number']) ?></span><?php endif ?><?php if ($l['text'] !== ''): ?><span class="t"><?= e($l['text']) ?></span><?php endif ?></div>
     <?php endforeach ?>
     <?php for ($k = 0; $k < $marks; $k++): ?><i class="stitky-m m<?= $k ?>"></i><?php endfor ?>
   </div>

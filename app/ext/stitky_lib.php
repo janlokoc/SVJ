@@ -399,14 +399,16 @@ function stitky_labels(array $t, ?array $overrides = null, ?array $prefs = null)
         $ov = $overrides[$uid] ?? ['text' => '', 'skip' => false];
         // Volba obyvatele: vlastní text, nebo jen číslo jednotky; bez volby a se šablonou „jen se souhlasem“ také jen číslo.
         $pref = $prefs[$uid]['choice'] ?? '';
+        // „Jen číslo“: text prázdný a štítek nese číslo jednotky (i když šablona čísla jinak netiskne) – číslo se tak nevytiskne dvakrát.
+        $numberOnly = $ov['text'] === '' && ($pref === 'number' || ($pref === '' && !empty($t['consent'])));
         $text = match (true) {
             $ov['text'] !== '' => $ov['text'],
+            $numberOnly => '',
             $pref === 'own' => (string) $prefs[$uid]['text'],
-            $pref === 'number', $pref === '' && !empty($t['consent']) => unit_name($un),
             default => $auto,
         };
         $out[] = ['unit_id' => $uid, 'unit' => unit_name($un), 'number' => unit_name($un), 'entrance' => (string) $un['entrance'], 'floor' => (string) $un['floor'],
-            'num' => (string) $un['number'], 'auto' => $auto, 'text' => $text, 'own' => $ov['text'] !== '', 'skip' => $ov['skip'], 'tenant' => $tenant, 'pref' => $pref];
+            'num' => (string) $un['number'], 'auto' => $auto, 'text' => $text, 'own' => $ov['text'] !== '', 'skip' => $ov['skip'], 'tenant' => $tenant, 'pref' => $pref, 'number_only' => $numberOnly];
     }
     $cmp = fn(string $a, string $b) => [(float) $a, $a] <=> [(float) $b, $b];
     usort($out, function ($a, $b) use ($t, $cmp) {
@@ -422,7 +424,7 @@ function stitky_labels(array $t, ?array $overrides = null, ?array $prefs = null)
 /** Jmenovky k tisku: bez vynechaných a bez prázdných (jednotka bez jména a bez čísla). */
 function stitky_print_labels(array $t, array $labels): array
 {
-    return array_values(array_filter($labels, fn($l) => !$l['skip'] && ($l['text'] !== '' || $t['number'] || $t['names'] === 'zadne')));
+    return array_values(array_filter($labels, fn($l) => !$l['skip'] && ($l['text'] !== '' || !empty($l['number_only']) || $t['number'] || $t['names'] === 'zadne')));
 }
 /** Rozložení na archy: [[pozice => jmenovka|null, …], …]. Prvních start−1 pozic prvního archu zůstane prázdných (načatý arch). */
 function stitky_sheets(array $t, array $labels): array

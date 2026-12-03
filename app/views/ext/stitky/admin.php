@@ -94,7 +94,7 @@ $per = $t['cols'] * $t['rows'];
           <tr<?= $l['skip'] ? ' class="is-skipped"' : '' ?>><td data-label="Jednotka"><input type="hidden" name="units[]" value="<?= $uid ?>"><strong><?= e($l['unit']) ?></strong><?= $l['tenant'] ? ' <span class="tag">nájemník</span>' : '' ?><?php if (($l['pref'] ?? '') !== ''): ?><br><small class="muted">obyvatel: <?= e(mb_strtolower(STITKY_PREFS[$l['pref']])) ?></small><?php elseif (!empty($t['consent'])): ?><br><small class="muted">bez souhlasu – jen číslo</small><?php endif ?></td>
             <td data-label="Patro"><?= e($l['floor']) ?></td>
             <td data-label="Z evidence"><?= $l['auto'] !== '' ? e($l['auto']) : '<span class="muted">bez jména</span>' ?></td>
-            <td data-label="Vlastní text"><input type="text" name="text[<?= $uid ?>]" value="<?= e($l['own'] ? $l['text'] : '') ?>" maxlength="120" placeholder="<?= e($l['auto']) ?>" aria-label="Vlastní text pro <?= e($l['unit']) ?>"></td>
+            <td data-label="Vlastní text"><input type="text" name="text[<?= $uid ?>]" value="<?= e($l['own'] ? $l['text'] : '') ?>" maxlength="120" placeholder="<?= e(!empty($l['number_only']) ? $l['unit'] : ($l['own'] ? $l['auto'] : $l['text'])) ?>" aria-label="Vlastní text pro <?= e($l['unit']) ?>"></td>
             <td data-label="Vynechat"><label class="check"><input type="checkbox" name="skip[<?= $uid ?>]" value="1"<?= $l['skip'] ? ' checked' : '' ?>> <span class="sr-only">Vynechat <?= e($l['unit']) ?></span></label></td></tr>
         <?php endforeach ?></tbody>
       </table>

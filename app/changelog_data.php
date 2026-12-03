@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.03.2', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Štítky na zvonky podle volby obyvatel', 'items' => [
+        ['fix', 'Štítky na zvonky: u obyvatele, který zvolil „jen číslo bytu“, se číslo už netiskne dvakrát, a v editoru štítků je u každé jednotky vidět text, který se opravdu vytiskne.'],
+    ]],
     ['version' => '2026.12.03.1', 'date' => '2026-12-03', 'title' => 'Jmenovka na zvonku podle obyvatele', 'items' => [
         ['new', 'Obyvatel si v Můj účet zvolí, co má být na jeho zvonku a schránce: jméno, vlastní text (např. Novákovi), nebo jen číslo bytu. Výbor to vidí u tisku štítků a může tisknout jména jen se souhlasem.'],
     ]],
