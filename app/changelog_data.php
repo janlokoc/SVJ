@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.03.3', 'date' => '2026-12-03', 'pending' => true, 'title' => 'AI pomocník s úspornějším modelem', 'items' => [
+    ['version' => '2026.12.03.3', 'date' => '2026-12-03', 'title' => 'AI pomocník s úspornějším modelem', 'items' => [
         ['fix', 'AI pomocník funguje i s úspornějším modelem, který může provozovatel služby zvolit kvůli ceně – dřív mohl hlásit chybu místo textu.'],
     ]],
     ['version' => '2026.12.03.2', 'date' => '2026-12-03', 'title' => 'Štítky na zvonky a dokumenty v telefonu', 'items' => [
