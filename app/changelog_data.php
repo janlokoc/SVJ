@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.03.2', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Štítky na zvonky a dokumenty v telefonu', 'items' => [
+    ['version' => '2026.12.03.2', 'date' => '2026-12-03', 'title' => 'Štítky na zvonky a dokumenty v telefonu', 'items' => [
         ['fix', 'Štítky na zvonky: u obyvatele, který zvolil „jen číslo bytu“, se číslo už netiskne dvakrát, a v editoru štítků je u každé jednotky vidět text, který se opravdu vytiskne.'],
         ['fix', 'Dokumenty v telefonu: stažený nebo otevřený soubor (např. stanovy) se otevře v samostatném okně s tlačítkem Hotovo – dřív u webu přidaného na plochu zabral celou obrazovku a nešlo se vrátit.'],
     ]],
