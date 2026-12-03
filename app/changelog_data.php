@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.03.1', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Jmenovka na zvonku podle obyvatele', 'items' => [
+    ['version' => '2026.12.03.1', 'date' => '2026-12-03', 'title' => 'Jmenovka na zvonku podle obyvatele', 'items' => [
         ['new', 'Obyvatel si v Můj účet zvolí, co má být na jeho zvonku a schránce: jméno, vlastní text (např. Novákovi), nebo jen číslo bytu. Výbor to vidí u tisku štítků a může tisknout jména jen se souhlasem.'],
     ]],
     ['version' => '2026.12.02.8', 'date' => '2026-12-02', 'title' => 'Face ID po každém přihlášení heslem', 'items' => [
