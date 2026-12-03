@@ -69,4 +69,14 @@ final class TrialPosterTest extends TestCase
         $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_moda.php');
         $this->assertStringNotContainsString("plan_has('plakat", $routes, 've všech edicích');
     }
+
+    /** iPad/Safari 12/2026: plakát přetekl na 2. stránku (Safari tiskne s vlastními okraji). Tiskové rozměry s rezervou. */
+    public function testPrintSizesLeaveRoomForSafari(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringContainsString('ověřeno s okraji 25 × 20 mm', $css);
+        $this->assertStringContainsString('.tposter:not(.is-letter) .tp-qr { width: 48mm; }', $css);
+        $this->assertStringContainsString('.tposter:not(.is-letter) .tp-title { font-size: 26pt; }', $css);
+        $this->assertStringNotContainsString('counter(tp)', $css, 'čísla kroků v textu, ne v ::before (PDF z telefonu)');
+    }
 }
