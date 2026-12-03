@@ -1,0 +1,60 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Tests\TestCase;
+
+/** Plakát a pozvánky „Zkoušíme nový web“: přehled zapnutých funkcí a QR kód na registraci – ve všech edicích. */
+final class TrialPosterTest extends TestCase
+{
+    public function testFeaturesFollowEnabledParts(): void
+    {
+        $orig = setting('hidden_features');
+        try {
+            $this->setHidden('');
+            $all = moda_trial_features(20);
+            $this->assertContains(MODA_TRIAL_FEATURES['zavady'], $all);
+            $this->setHidden('zavady,platby');
+            $some = moda_trial_features(20);
+            $this->assertNotContains(MODA_TRIAL_FEATURES['zavady'], $some, 'vypnutá část se nenabízí');
+            $this->assertNotContains(MODA_TRIAL_FEATURES['platby'], $some);
+            $this->assertLessThanOrEqual(3, count(moda_trial_features(3)));
+        } finally {
+            $this->setHidden($orig);
+        }
+    }
+
+    private function setHidden(string $v): void
+    {
+        q("DELETE FROM settings WHERE `key` = 'hidden_features'");
+        q("INSERT INTO settings (`key`, value) VALUES ('hidden_features', ?)", [$v]);
+        setting('__reset');
+    }
+
+    public function testPosterAndLettersTrialVariant(): void
+    {
+        $this->loginAs('admin');
+        $render = function (string $view, array $vars): string {
+            extract($vars);
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/moda/' . $view . '.php';
+            return (string) ob_get_clean();
+        };
+        $p = moda_poster(false);
+        $html = $render('poster', ['p' => $p, 'hasJoin' => false, 'withJoin' => false, 'trial' => true, 'features' => moda_trial_features()]);
+        $this->assertStringContainsString('Zkoušíme nový web našeho domu', $html);
+        $this->assertStringContainsString('Co na webu najdete', $html);
+        $this->assertStringContainsString('<svg', $html, 'QR kód');
+        $plain = $render('poster', ['p' => $p, 'hasJoin' => false, 'withJoin' => false]);
+        $this->assertStringNotContainsString('Zkoušíme nový web našeho domu', $plain, 'běžný plakát beze změny');
+        $letters = moda_letters(true);
+        $html = $render('letters', ['letters' => array_slice($letters, 0, 2), 'all' => true, 'p' => $p, 'hasJoin' => false, 'contact' => 'výbor', 'trial' => true, 'features' => moda_trial_features(6)]);
+        $this->assertStringContainsString('výbor zkouší nový web našeho domu', $html);
+        $this->assertStringContainsString('zkouska=1', $html, 'přepínání zachová variantu');
+        $hub = array_merge(...array_values(moda_print_catalog()));
+        $this->assertContains('/admin/plakat?zkouska=1', array_column($hub, 1), 'v tiskových sestavách');
+        $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_moda.php');
+        $this->assertStringNotContainsString("plan_has('plakat", $routes, 've všech edicích');
+    }
+}

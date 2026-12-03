@@ -2968,3 +2968,6 @@ body.lp { position: relative; }
   .js .search-quick svg { width: 1.25rem; height: 1.25rem; }
   .js .search-quick + .nav-toggle { margin-left: 0; }
 }
+/* Plakát a pozvánky „Zkoušíme nový web“: přehled funkcí */
+.poster-features { text-align: left; max-width: 32em; margin: 0 auto 1rem; padding-left: 1.3em; font-size: 1.1rem; line-height: 1.5; }
+@media print { .poster-features { font-size: 12.5pt; margin-bottom: 6mm; } }

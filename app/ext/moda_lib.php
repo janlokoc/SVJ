@@ -389,6 +389,34 @@ function moda_poster(bool $withJoin): array
         'qr' => qr_svg($target, $join !== '' ? 'QR kód pro přihlášení k jednotce' : 'QR kód s adresou webu'), 'steps' => $steps, 'contact' => $contact];
 }
 
+/** Co web umí pro obyvatele – jen funkce, které má dům zapnuté (pro variantu „Zkoušíme nový web“ plakátu a pozvánek). */
+const MODA_TRIAL_FEATURES = [
+    'aktuality' => 'Oznámení výboru na jednom místě, i s upozorněním do e-mailu',
+    'dokumenty' => 'Dokumenty domu – stanovy, zápisy, vyúčtování – kdykoli po ruce',
+    'zavady' => 'Nahlášení závady s fotkou a přehled, jak se řeší',
+    'hlasovani' => 'Hlasování a ankety bez papírů',
+    'terminy' => 'Termíny – shromáždění, odečty, úklid – i do kalendáře v telefonu',
+    'odecty' => 'Odečty měřidel a přehled vlastní spotřeby',
+    'platby' => 'Přehled záloh a plateb, placení QR kódem',
+    'rezervace' => 'Rezervace společných prostor',
+    'zpravy' => 'Zprávy sousedům a výboru',
+    'kontakty' => 'Kontakty na výbor a havarijní služby',
+];
+/** Zapnuté funkce pro přehled na plakátu a v pozvánce (nejvýš $max). */
+function moda_trial_features(int $max = 7): array
+{
+    $out = [];
+    foreach (MODA_TRIAL_FEATURES as $key => $text) {
+        if (feature_on($key)) {
+            $out[] = $text;
+        }
+    }
+    if (feature_on('asistent') && function_exists('ai_available') && ai_available()) {
+        $out[] = 'Asistent, který odpoví na otázky podle stanov a domovního řádu';
+    }
+    return array_slice($out, 0, $max);
+}
+
 // ---------- Tisk pro lidi bez internetu: pozvánky do schránek a vývěska na nástěnku (12/2026) ----------
 
 /** Kontakt na výbor pro tištěné materiály: e-mail pro odpovědi, jinak první telefon a e-mail z kontaktů výboru. */
@@ -477,6 +505,8 @@ function moda_print_catalog(?string $today = null): array
         ['Vývěska na nástěnku', '/admin/vyveska/tisk', 'Oznámení, termíny, shromáždění a kontakty pro sousedy bez internetu – vyberete, co na ní bude.'],
         ['Pozvánky na web do schránek', '/admin/plakat/schranky', 'Pro každou jednotku zvlášť, s QR kódem k registraci.'],
         ['Plakát do vchodu', '/admin/plakat', 'A4 s QR kódem a postupem registrace.'],
+        ['Zkoušíme nový web – plakát', '/admin/plakat?zkouska=1', 'Plakát, že výbor zkouší nový web: co umí, QR kód na registraci a prosba o názor.'],
+        ['Zkoušíme nový web – pozvánky do schránek', '/admin/plakat/schranky?zkouska=1', 'Totéž do schránek, pro každou jednotku s QR kódem k registraci.'],
         ['Kontakty', '/admin/kontakty/tisk', 'Výbor, správa domu a havarijní telefony na jednu stránku.'],
         ['Cedulka s QR kódem vývěsky', '/admin/vyveska', 'Malá cedulka k vchodu nebo do výtahu.'],
         ['Štítky na zvonky a schránky', '/admin/jednotky/stitky', 'Jmenovky na arch samolepek.'],

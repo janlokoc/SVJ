@@ -87,14 +87,18 @@ $route('GET', '/admin/plakat', function () {
     require_admin();
     $hasJoin = moda_join_link() !== '';
     $withJoin = $hasJoin && ($_GET['odkaz'] ?? '1') !== '0';
-    render('ext/moda/poster', ['title' => 'Plakát do vchodu', 'p' => moda_poster($withJoin), 'hasJoin' => $hasJoin, 'withJoin' => $withJoin]);
+    $trial = ($_GET['zkouska'] ?? '') === '1';
+    render('ext/moda/poster', ['title' => $trial ? 'Zkoušíme nový web – plakát' : 'Plakát do vchodu', 'p' => moda_poster($withJoin), 'hasJoin' => $hasJoin, 'withJoin' => $withJoin,
+        'trial' => $trial, 'features' => $trial ? moda_trial_features() : []]);
 });
 
 // Pozvánky do schránek (jedna stránka na jednotku) a vývěska k vytištění na nástěnku.
 $route('GET', '/admin/plakat/schranky', function () {
     require_admin();
     $all = ($_GET['vse'] ?? '') === '1';
-    render('ext/moda/letters', ['title' => 'Pozvánky do schránek', 'letters' => moda_letters($all), 'all' => $all, 'p' => moda_poster(false),
+    $trial = ($_GET['zkouska'] ?? '') === '1';
+    render('ext/moda/letters', ['title' => $trial ? 'Zkoušíme nový web – pozvánky' : 'Pozvánky do schránek', 'letters' => moda_letters($all), 'all' => $all, 'p' => moda_poster(false),
+        'trial' => $trial, 'features' => $trial ? moda_trial_features(6) : [],
         'hasJoin' => moda_join_link() !== '', 'contact' => moda_print_contact()]);
 });
 // Patička tiskových sestav (QR kód zdroje na každé stránce): CSS se okrajovým polem @page, viz print_source_css().
