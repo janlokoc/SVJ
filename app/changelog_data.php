@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.03.4', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Výběr modelu AI pro dům', 'items' => [
+    ['version' => '2026.12.03.4', 'date' => '2026-12-03', 'title' => 'Výběr modelu AI pro dům', 'items' => [
         ['new', 'Výbor si v Nastavení → Umělá inteligence vybere model AI podle kvality a ceny (Úsporný, Vyvážený, Nejpřesnější) – se srovnáním, na co se který hodí a kolik stojí běžné použití.'],
         ['new', 'AI se z kreditu služeb strhává přesně podle zvoleného modelu a délky textu, na haléře – krátká úprava textu úsporným modelem stojí jen pár haléřů.'],
         ['new', 'Asistent pro obyvatele funguje i bez kreditu: odpoví bez AI úryvky z dokumentů domu, zdarma. Výbor nastaví, kolik smí obyvatelé měsíčně z kreditu na AI použít (výchozí 50 Kč).'],
