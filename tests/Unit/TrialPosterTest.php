@@ -74,9 +74,9 @@ final class TrialPosterTest extends TestCase
     public function testPrintSizesLeaveRoomForSafari(): void
     {
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
-        $this->assertStringContainsString('ověřeno s okraji 25 × 20 mm', $css);
-        $this->assertStringContainsString('.tposter:not(.is-letter) .tp-qr { width: 48mm; }', $css);
-        $this->assertStringContainsString('.tposter:not(.is-letter) .tp-title { font-size: 26pt; }', $css);
+        $this->assertStringContainsString('ověřeno s okraji 35 × 22 mm', $css);
+        $this->assertStringContainsString('.tposter:not(.is-letter) .tp-qr { width: 40mm; }', $css);
+        $this->assertStringContainsString('.tposter:not(.is-letter) .tp-title { font-size: 24pt; }', $css);
         $this->assertStringNotContainsString('counter(tp)', $css, 'čísla kroků v textu, ne v ::before (PDF z telefonu)');
     }
 }
