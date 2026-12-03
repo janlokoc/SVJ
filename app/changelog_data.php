@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.03.10', 'date' => '2026-12-03', 'pending' => true, 'title' => 'PDF i na iPadu', 'items' => [
+        ['fix', 'Web přidaný na plochu iPadu: tlačítko Vytisknout nic nedělalo, protože se iPad hlásí jako počítač Mac. Teď i na iPadu nabídne „Vytvořit PDF“ ke sdílení nebo tisku. Stejně se na iPadu správně ukazuje návod k přidání na plochu a k upozorněním.'],
+    ]],
     ['version' => '2026.12.03.9', 'date' => '2026-12-03', 'title' => 'Plakát na jednu stránku i ze Safari', 'items' => [
         ['fix', 'Plakát a pozvánky na web domu se vejdou na jednu stránku A4 i při tisku ze Safari na iPadu, iPhonu a Macu – Safari přidává vlastní okraje, záhlaví a zápatí, a plakát pak přetékal na druhou stránku.'],
     ]],

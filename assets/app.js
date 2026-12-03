@@ -69,7 +69,9 @@ if (probe) {
 
 // Tisk sestav. Web otevřený z plochy iPhonu/iPadu (aplikace z plochy) tisknout neumí – window.print() tam nic neudělá.
 // Místo tisku se proto v telefonu připraví PDF (assets/pdf.js), které jde přes Sdílet vytisknout nebo uložit (stejně ve stitky.js).
-const printIosApp = /iPhone|iPad|iPod/.test(navigator.userAgent) && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
+// iPad (iPadOS 13+) se hlásí jako Mac – pozná se podle dotykové obrazovky.
+const appleTouch = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const printIosApp = appleTouch && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
 const appScript = document.querySelector('script[src*="app.js"]');
 function svjPdf() {
   if (window.svjMakePdf) { window.svjMakePdf(); return; }
@@ -95,7 +97,7 @@ document.addEventListener('click', (e) => {
 // instalaci tlačítkem neumí), web otevřený z plochy napíše, že je hotovo.
 const installCard = document.querySelector('[data-install-card]');
 if (installCard) {
-  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const isIos = appleTouch;
   const inApp = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   const show = (sel, on) => { const el = installCard.querySelector(sel); if (el) el.hidden = !on; };
   if (inApp) { show('[data-install-done]', true); show('[data-install-other]', false); }
@@ -681,7 +683,7 @@ document.querySelectorAll('form.vote-form').forEach((form) => {
 // Upozornění do telefonu: zapnutí a vypnutí na tomto zařízení
 document.querySelectorAll('[data-push]').forEach(async (box) => {
   const state = box.querySelector('.push-state'), on = box.querySelector('[data-push-on]'), off = box.querySelector('[data-push-off]');
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = appleTouch, standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const say = (t) => { state.textContent = t; };
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
     say(ios && !standalone ? 'Nejdřív si web přidejte na plochu, pak ho otevřete z plochy.' : 'Tento prohlížeč upozornění neumí.');

@@ -18,6 +18,7 @@ final class PrintFromHomeScreenTest extends TestCase
             $js = (string) file_get_contents($root . '/assets/' . $f);
             $this->assertMatchesRegularExpression('/iPhone\|iPad\|iPod.*standalone/s', $js, "$f pozná aplikaci z plochy na iOS");
             $this->assertStringContainsString('pdf.js', $js, "$f načte výrobu PDF");
+            $this->assertStringContainsString("/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1", $js, "$f pozná i iPad (hlásí se jako Mac) – chyba 12/2026");
             $this->assertStringContainsString('svjMakePdf()', $js);
             $this->assertStringContainsString('Vytvořit PDF', $js, 'tlačítko říká, co udělá');
         }
