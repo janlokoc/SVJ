@@ -51,7 +51,14 @@ final class TrialPosterTest extends TestCase
         $this->assertStringContainsString('Jak začít', $html);
         $this->assertStringContainsString('<svg', $html, 'QR kód');
         $plain = $render('poster', ['p' => $p, 'hasJoin' => false, 'withJoin' => false]);
-        $this->assertStringNotContainsString('class="tposter', $plain, 'běžný plakát beze změny');
+        $this->assertStringContainsString('class="tposter"', $plain, 'běžný plakát má stejný vzhled');
+        $this->assertStringContainsString('Náš dům má<br>nový web', $plain);
+        $this->assertStringNotContainsString('Zkoušíme', substr($plain, (int) strpos($plain, '<article')), 'bez „zkoušíme“ (mimo přepínač variant)');
+        $this->assertStringNotContainsString('Warning', $plain);
+        $plainLetters = $render('letters', ['letters' => array_slice(moda_letters(true), 0, 1), 'all' => true, 'p' => $p, 'hasJoin' => false, 'contact' => 'výbor']);
+        $this->assertStringContainsString('class="tposter is-letter"', $plainLetters);
+        $this->assertStringContainsString('Nemáte internet?', $plainLetters);
+        $this->assertStringNotContainsString('Zkoušíme', substr($plainLetters, (int) strpos($plainLetters, '<article')));
         $letters = moda_letters(true);
         $html = $render('letters', ['letters' => array_slice($letters, 0, 2), 'all' => true, 'p' => $p, 'hasJoin' => false, 'contact' => 'výbor', 'trial' => true, 'features' => moda_trial_features(6)]);
         $this->assertStringContainsString('Pro jednotku', $html);

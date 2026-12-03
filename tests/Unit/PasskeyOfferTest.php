@@ -10,7 +10,7 @@ final class PasskeyOfferTest extends TestCase
 {
     protected function tearDown(): void
     {
-        unset($_COOKIE['pk_no'], $GLOBALS['DEMO_SAVED']);
+        unset($_COOKIE['pk_no'], $_COOKIE['pk_has'], $GLOBALS['DEMO_SAVED']);
     }
 
     public function testOfferShownOnceAfterPasswordLogin(): void
@@ -32,6 +32,26 @@ final class PasskeyOfferTest extends TestCase
         $_SESSION['pk_offer'] = 1;
         $_COOKIE['pk_no'] = '1';
         $this->assertSame('', passkey_offer_html('/'), '„Teď ne“ na tomto zařízení platí');
+    }
+
+    /** Chyba z 12/2026: kdo passkey na zařízení už měl, dostal po přihlášení heslem nabídku znovu a „The object is in an invalid state“. */
+    public function testNotOfferedOnDeviceThatHasPasskey(): void
+    {
+        if (!empty($GLOBALS['DEMO'])) {
+            $this->markTestSkipped('ukázkový web passkeys neukládá');
+        }
+        $this->loginAs('resident');
+        $_SESSION['pk_offer'] = 1;
+        passkey_mark_device();
+        $this->assertSame('1', $_COOKIE['pk_has']);
+        $this->assertSame('', passkey_offer_html('/aktuality'), 'zařízení s passkey nabídku nedostane');
+        $root = dirname(__DIR__, 2);
+        $routes = (string) file_get_contents($root . '/app/ext/routes_passkey.php');
+        $this->assertSame(3, substr_count($routes, 'passkey_mark_device()'), 'po přidání, po přihlášení passkey a při hlášení prohlížeče');
+        $js = (string) file_get_contents($root . '/assets/passkey.js');
+        $this->assertStringContainsString("e.name === 'InvalidStateError'", $js, 'srozumitelná zpráva místo anglické chyby');
+        $this->assertStringContainsString("body.set('mam', '1')", $js);
+        $this->assertStringContainsString('Přihlásit se otiskem prstu nebo obličejem', (string) file_get_contents($root . '/app/views/login.php'), 'zpráva odkazuje na skutečné tlačítko');
     }
 
     public function testWiring(): void

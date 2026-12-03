@@ -2065,7 +2065,19 @@ tr.is-neg td { color: var(--accent); }
   .rollam-ballot { break-after: page; page-break-after: always; }
   .rollam-ballot + .rollam-ballot { margin-top: 0; border-top: 0; padding-top: 0; }
   .rollam-records { font-size: 9pt; }
+  /* Lístek se vejde na jednu stránku A4 (§ 1212: plné znění a podpis na jedné listině). */
+  .rollam-doc p, .rollam-doc li { line-height: 1.45; }
+  .rollam-doc h2 { margin: 6mm 0 2mm; font-size: 14pt; }
+  .rollam-doc h1 { margin: 1mm 0 3mm; }
+  .rollam-ballot-head { margin: 0; }
+  .rollam-ballot-items li { margin-bottom: 3mm; }
+  .rollam-ballot-items li p { margin: 0 0 1.5mm; }
+  .rollam-sign { margin-top: 7mm; }
+  /* Výsledky: text bodu se zalamuje, čísla zůstávají v jednom řádku a tabulka nepřeteče stránku. */
+  .print-table.rollam-result td:first-child { white-space: normal !important; width: 52%; }
+  .print-table.rollam-result td:not(:first-child) { white-space: nowrap !important; }
 }
+.rollam-doc .rollam-meta + h2, .rollam-doc .rollam-meta + .hint + h2 { margin-top: 1.4rem; }
 
 /* ---------- Inzeráty vlastníků (app/ext/listing_lib.php) ---------- */
 .lst-head { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: flex-end; justify-content: space-between; margin-bottom: 1.25rem; }

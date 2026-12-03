@@ -295,7 +295,7 @@ function passkey_delete(int $uid, string $credId): bool
  */
 function passkey_offer_html(string $path): string
 {
-    if (empty($_SESSION['pk_offer']) || !user() || !empty($_COOKIE['pk_no']) || $path === '/vitejte' || str_starts_with($path, '/muj-ucet')
+    if (empty($_SESSION['pk_offer']) || !user() || !empty($_COOKIE['pk_no']) || !empty($_COOKIE['pk_has']) || $path === '/vitejte' || str_starts_with($path, '/muj-ucet')
         || support_mode() || !empty($_SESSION['partner']) || !empty($GLOBALS['DEMO']) || ($GLOBALS['METHOD'] ?? 'GET') !== 'GET') {
         return '';
     }
@@ -303,6 +303,17 @@ function passkey_offer_html(string $path): string
     ob_start();
     require __DIR__ . '/../views/ext/passkey/_offer.php';
     return (string) ob_get_clean();
+}
+/**
+ * Zapamatuje si, že toto zařízení už passkey pro web má (po přidání, po přihlášení passkey, nebo když prohlížeč
+ * při přidání ohlásí, že passkey na zařízení už je) – nabídka po přihlášení heslem se tu pak neukazuje.
+ */
+function passkey_mark_device(): void
+{
+    $_COOKIE['pk_has'] = '1';
+    if (!headers_sent()) {
+        setcookie('pk_has', '1', ['expires' => time() + 5 * 365 * 86400, 'path' => '/', 'secure' => ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax']);
+    }
 }
 /** Nabídka passkey na uvítací stránce po aktivaci účtu (heslo je čerstvě zadané, takže se znovu neptáme). */
 function passkey_welcome_box(): string

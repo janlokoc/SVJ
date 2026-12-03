@@ -13,20 +13,5 @@
   <?php endif ?>
   <span class="hint">Tiskněte na A4 na výšku; v dialogu tisku vypněte záhlaví a zápatí prohlížeče.</span>
 </div>
-<?php if ($trial): $qr = $p['qr']; $steps = $p['steps']; $contact = $p['contact']; require __DIR__ . '/_trial.php'; else: ?>
-<article class="poster">
-  <p class="poster-eyebrow">Web našeho domu</p>
-  <h1 class="poster-title"><?= e($p['name']) ?></h1>
-  <?php if ($p['address'] !== ''): ?><p class="poster-address"><?= e($p['address']) ?></p><?php endif ?>
-  <div class="poster-qr"><?= $p['qr'] ?></div>
-  <p class="poster-web"><?= e($p['web']) ?></p>
-  <p class="poster-lead">Aktuality od výboru, dokumenty, hlášení závad, hlasování a termíny – na jednom místě, i v mobilu.</p>
-  <h2 class="poster-h"><?= $p['join'] ? 'Jak se zaregistrovat' : 'Jak získat účet' ?></h2>
-  <ol class="poster-steps">
-    <?php foreach ($p['steps'] as $step): ?><li><?= e($step) ?></li><?php endforeach ?>
-  </ol>
-  <?php if ($p['contact'] !== ''): ?><p class="poster-contact">Dotazy: <?= e($p['contact']) ?></p><?php endif ?>
-  <p class="poster-foot">Výbor <?= e($p['title']) ?> · vyvěšeno <?= cz_date(date('Y-m-d')) ?></p>
-</article>
-<?php endif ?>
+<?php $qr = $p['qr']; $steps = $p['steps']; $contact = $p['contact']; require __DIR__ . '/_trial.php'; ?>
 </div>

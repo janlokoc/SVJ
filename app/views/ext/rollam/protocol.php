@@ -19,7 +19,7 @@
 
   <h2>Výsledek</h2>
   <p>Hlasovalo jednotek: <strong><?= $res['voted'] ?></strong> z <?= count($res['units']) ?> (<?= percent_cz($res['turnout']) ?> všech hlasů).</p>
-  <table class="table print-table">
+  <table class="table print-table rollam-result">
     <thead><tr><th>Bod</th><th>Pro</th><th>Proti</th><th>Zdržel(a) se</th><th>Výsledek</th></tr></thead>
     <tbody><?php foreach ($res['items'] as $n => $it): ?>
       <tr><td><?= $n + 1 ?>. <?= e(mb_strimwidth($it['question'], 0, 120, '…')) ?></td>

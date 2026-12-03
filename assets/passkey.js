@@ -18,6 +18,23 @@
   }
   function fail(form, e) {
     if (e && e.name === 'NotAllowedError') return;   // uživatel okno zavřel
+    if (e && e.name === 'InvalidStateError' && form.hasAttribute('data-passkey-register')) {
+      // Passkey pro tento web na zařízení už je: zapamatovat si to (nabídka po přihlášení se už neukáže) a říct to lidsky.
+      var skip = form.querySelector('[data-pk-skip]');
+      if (skip) {
+        var body = new URLSearchParams();
+        body.set('_csrf', form.querySelector('input[name=_csrf]').value);
+        body.set('mam', '1');
+        fetch(skip.getAttribute('formaction'), { method: 'POST', body: body, credentials: 'same-origin' }).catch(function () {});
+      }
+      e = new Error('Na tomto zařízení už přihlášení otiskem prstu nebo obličejem máte. Příště na přihlašovací stránce zvolte „Přihlásit se otiskem prstu nebo obličejem“ – heslo nebude potřeba.');
+      var info = form.querySelector('.passkey-error') || form.appendChild(document.createElement('p'));
+      info.className = 'flash flash-info passkey-error';
+      info.setAttribute('role', 'status');
+      info.textContent = e.message;
+      form.querySelectorAll('.actions').forEach(function (a) { a.hidden = true; });
+      return;
+    }
     var p = form.querySelector('.passkey-error') || form.appendChild(document.createElement('p'));
     p.className = 'flash flash-error passkey-error';
     p.setAttribute('role', 'alert');

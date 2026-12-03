@@ -1213,7 +1213,8 @@ function is_admin(): bool
 function require_login(): array
 {
     if (!user()) {
-        $_SESSION['after_login'] = $GLOBALS['PATH'] ?? '/';
+        // ?tisk=1 (stránka otevřená z aplikace na ploše kvůli tisku) přežije přihlášení, aby se tisk po něm spustil sám.
+        $_SESSION['after_login'] = ($GLOBALS['PATH'] ?? '/') . (($_GET['tisk'] ?? '') === '1' ? '?tisk=1' : '');
         flash('Tato část webu je jen pro obyvatele domu. Přihlaste se prosím.', 'info');
         redirect('/prihlaseni');
     }
