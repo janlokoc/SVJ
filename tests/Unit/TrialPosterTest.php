@@ -15,6 +15,9 @@ final class TrialPosterTest extends TestCase
             $this->setHidden('');
             $all = moda_trial_features(20);
             $this->assertContains(MODA_TRIAL_FEATURES['zavady'], $all);
+            foreach ($all as [$ic]) {
+                $this->assertStringContainsString('<path', icon($ic), "ikona $ic je v sadě ikon webu");
+            }
             $this->setHidden('zavady,platby');
             $some = moda_trial_features(20);
             $this->assertNotContains(MODA_TRIAL_FEATURES['zavady'], $some, 'vypnutá část se nenabízí');
@@ -43,14 +46,16 @@ final class TrialPosterTest extends TestCase
         };
         $p = moda_poster(false);
         $html = $render('poster', ['p' => $p, 'hasJoin' => false, 'withJoin' => false, 'trial' => true, 'features' => moda_trial_features()]);
-        $this->assertStringContainsString('Zkoušíme nový web našeho domu', $html);
-        $this->assertStringContainsString('Co na webu najdete', $html);
+        $this->assertStringContainsString('Zkoušíme nový web<br>našeho domu', $html);
+        $this->assertStringContainsString('class="tp-grid"', $html);
+        $this->assertStringContainsString('Jak začít', $html);
         $this->assertStringContainsString('<svg', $html, 'QR kód');
         $plain = $render('poster', ['p' => $p, 'hasJoin' => false, 'withJoin' => false]);
-        $this->assertStringNotContainsString('Zkoušíme nový web našeho domu', $plain, 'běžný plakát beze změny');
+        $this->assertStringNotContainsString('class="tposter', $plain, 'běžný plakát beze změny');
         $letters = moda_letters(true);
         $html = $render('letters', ['letters' => array_slice($letters, 0, 2), 'all' => true, 'p' => $p, 'hasJoin' => false, 'contact' => 'výbor', 'trial' => true, 'features' => moda_trial_features(6)]);
-        $this->assertStringContainsString('výbor zkouší nový web našeho domu', $html);
+        $this->assertStringContainsString('Pro jednotku', $html);
+        $this->assertSame(2, substr_count($html, 'class="tposter is-letter"'), 'pozvánka pro každou jednotku');
         $this->assertStringContainsString('zkouska=1', $html, 'přepínání zachová variantu');
         $hub = array_merge(...array_values(moda_print_catalog()));
         $this->assertContains('/admin/plakat?zkouska=1', array_column($hub, 1), 'v tiskových sestavách');

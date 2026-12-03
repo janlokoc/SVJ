@@ -389,30 +389,30 @@ function moda_poster(bool $withJoin): array
         'qr' => qr_svg($target, $join !== '' ? 'QR kód pro přihlášení k jednotce' : 'QR kód s adresou webu'), 'steps' => $steps, 'contact' => $contact];
 }
 
-/** Co web umí pro obyvatele – jen funkce, které má dům zapnuté (pro variantu „Zkoušíme nový web“ plakátu a pozvánek). */
+/** Co web umí pro obyvatele: klíč části webu => [ikona, název, krátký popis] – na plakát „Zkoušíme nový web“ jen zapnuté části. */
 const MODA_TRIAL_FEATURES = [
-    'aktuality' => 'Oznámení výboru na jednom místě, i s upozorněním do e-mailu',
-    'dokumenty' => 'Dokumenty domu – stanovy, zápisy, vyúčtování – kdykoli po ruce',
-    'zavady' => 'Nahlášení závady s fotkou a přehled, jak se řeší',
-    'hlasovani' => 'Hlasování a ankety bez papírů',
-    'terminy' => 'Termíny – shromáždění, odečty, úklid – i do kalendáře v telefonu',
-    'odecty' => 'Odečty měřidel a přehled vlastní spotřeby',
-    'platby' => 'Přehled záloh a plateb, placení QR kódem',
-    'rezervace' => 'Rezervace společných prostor',
-    'zpravy' => 'Zprávy sousedům a výboru',
-    'kontakty' => 'Kontakty na výbor a havarijní služby',
+    'aktuality' => ['megaphone', 'Oznámení výboru', 'Vše důležité na jednom místě, i s upozorněním do e-mailu.'],
+    'dokumenty' => ['doc', 'Dokumenty domu', 'Stanovy, zápisy a vyúčtování kdykoli po ruce.'],
+    'zavady' => ['wrench', 'Hlášení závad', 'S fotkou z mobilu – a vidíte, jak se řeší.'],
+    'hlasovani' => ['vote', 'Hlasování a ankety', 'Rozhodujte bez papírů a běhání po domě.'],
+    'terminy' => ['calendar', 'Termíny', 'Shromáždění, odečty, úklid – i do kalendáře v telefonu.'],
+    'odecty' => ['meter', 'Odečty a spotřeba', 'Stavy měřidel a přehled vlastní spotřeby.'],
+    'platby' => ['wallet', 'Zálohy a platby', 'Přehled plateb, placení QR kódem.'],
+    'rezervace' => ['key', 'Rezervace', 'Společenská místnost, sušárna a další prostory.'],
+    'zpravy' => ['chat', 'Zprávy', 'Napište sousedům nebo výboru.'],
+    'kontakty' => ['phone', 'Kontakty', 'Výbor a havarijní služby vždy po ruce.'],
 ];
-/** Zapnuté funkce pro přehled na plakátu a v pozvánce (nejvýš $max). */
-function moda_trial_features(int $max = 7): array
+/** Zapnuté funkce pro plakát a pozvánku (nejvýš $max): [[ikona, název, popis], …]. */
+function moda_trial_features(int $max = 6): array
 {
     $out = [];
-    foreach (MODA_TRIAL_FEATURES as $key => $text) {
+    foreach (MODA_TRIAL_FEATURES as $key => $f) {
         if (feature_on($key)) {
-            $out[] = $text;
+            $out[] = $f;
         }
     }
     if (feature_on('asistent') && function_exists('ai_available') && ai_available()) {
-        $out[] = 'Asistent, který odpoví na otázky podle stanov a domovního řádu';
+        $out[] = ['sparkle', 'Asistent', 'Odpoví na otázky podle stanov a domovního řádu.'];
     }
     return array_slice($out, 0, $max);
 }

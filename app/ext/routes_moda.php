@@ -98,7 +98,7 @@ $route('GET', '/admin/plakat/schranky', function () {
     $all = ($_GET['vse'] ?? '') === '1';
     $trial = ($_GET['zkouska'] ?? '') === '1';
     render('ext/moda/letters', ['title' => $trial ? 'Zkoušíme nový web – pozvánky' : 'Pozvánky do schránek', 'letters' => moda_letters($all), 'all' => $all, 'p' => moda_poster(false),
-        'trial' => $trial, 'features' => $trial ? moda_trial_features(6) : [],
+        'trial' => $trial, 'features' => $trial ? moda_trial_features(4) : [],
         'hasJoin' => moda_join_link() !== '', 'contact' => moda_print_contact()]);
 });
 // Patička tiskových sestav (QR kód zdroje na každé stránce): CSS se okrajovým polem @page, viz print_source_css().

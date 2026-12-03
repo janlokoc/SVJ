@@ -2968,19 +2968,53 @@ body.lp { position: relative; }
   .js .search-quick svg { width: 1.25rem; height: 1.25rem; }
   .js .search-quick + .nav-toggle { margin-left: 0; }
 }
-/* Plakát a pozvánky „Zkoušíme nový web“: přehled funkcí ve dvou sloupcích, menší QR – vše na jednu A4 */
-.poster-features { text-align: left; max-width: 40em; margin: 0 auto 1rem; padding-left: 1.3em; font-size: 1.05rem; line-height: 1.4; columns: 2 16em; column-gap: 2em; }
-.poster-features li { break-inside: avoid; margin-bottom: .2em; }
-.is-trial .poster-qr { width: min(55vw, 60mm); }
-.is-trial .letter-qr { width: min(45vw, 50mm); }
-.is-trial .poster-h { margin-top: .8rem; }
+/* Plakát a pozvánky „Zkoušíme nový web“ (app/views/ext/moda/_trial.php): leták na jednu A4, barvy webu se tisknou */
+.tposter { max-width: 190mm; margin: 0 auto 1.5rem; background: #fff; color: #17211e; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.tp-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.6rem 1.8rem; background: var(--primary); color: var(--on-primary); }
+.tp-house { margin: 0 0 .3rem; font-size: .95rem; opacity: .85; letter-spacing: .02em; }
+.tp-title { margin: 0; font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.08; color: inherit; }
+.tp-sub { margin: .5rem 0 0; font-weight: 600; display: inline-block; padding: .2rem .7rem; border-radius: 999px; background: color-mix(in srgb, var(--on-primary) 18%, transparent); }
+.tp-head-icon { flex: none; width: 5.5rem; height: 5.5rem; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--on-primary) 15%, transparent); }
+.tp-head-icon svg { width: 3.2rem; height: 3.2rem; }
+.tp-lead { margin: 1.2rem 1.8rem .4rem; font-size: 1.12rem; }
+.tp-grid { list-style: none; margin: .6rem 1.8rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.tp-grid li { display: flex; gap: .7rem; align-items: flex-start; padding: .7rem .8rem; border-radius: 12px; background: color-mix(in srgb, var(--primary) 7%, #fff); }
+.tp-ic { flex: none; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 10px; background: var(--primary); color: var(--on-primary); }
+.tp-ic svg { width: 1.35rem; height: 1.35rem; }
+.tp-grid strong { display: block; font-size: 1.02rem; }
+.tp-grid small { display: block; color: #4a5753; font-size: .88rem; line-height: 1.35; }
+.tp-join { display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: center; margin: 1rem 1.8rem; padding: 1.1rem 1.2rem; border: 2px solid var(--primary); border-radius: 14px; }
+.tp-qr { width: 46mm; text-align: center; }
+.tp-qr svg { width: 100%; height: auto; display: block; }
+.tp-qr p { margin: .3rem 0 0; font-weight: 700; font-size: .85rem; word-break: break-all; }
+.tp-steps h2 { margin: 0 0 .5rem; font-size: 1.35rem; color: var(--primary); }
+.tp-steps ol { list-style: none; counter-reset: tp; margin: 0; padding: 0; }
+.tp-steps li { counter-increment: tp; position: relative; padding-left: 2.4rem; margin-bottom: .55rem; line-height: 1.4; }
+.tp-steps li::before { content: counter(tp); position: absolute; left: 0; top: -.05rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .95rem; }
+.tp-offline { margin: 0 1.8rem; font-size: .92rem; color: #4a5753; }
+.tp-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem 1rem; padding: .9rem 1.8rem; margin-top: .9rem; background: color-mix(in srgb, var(--primary) 7%, #fff); font-size: .92rem; }
+.tp-ask { display: inline-flex; align-items: center; gap: .4rem; flex: 1 1 60%; }
+.tp-ask strong { font-weight: 700; }
+.tp-ask svg { width: 1.1rem; height: 1.1rem; }
+@media (max-width: 640px) { .tp-grid { grid-template-columns: 1fr; } .tp-join { grid-template-columns: 1fr; justify-items: center; } .tp-head-icon { display: none; } }
 @media print {
-  .poster-features { font-size: 11pt; margin-bottom: 4mm; }
-  .is-trial .poster-qr { width: 60mm; margin: 3mm auto 2mm; }
-  .is-trial .letter-qr { width: 48mm; margin: 3mm auto 2mm; }
-  .is-trial .poster-lead, .is-trial .poster-steps { font-size: 12pt; }
-  .is-trial .poster-title { font-size: 26pt; }
-  .is-trial.letter, .is-trial.poster { break-inside: avoid; }
-  .is-trial .letter-offline { margin-top: 4mm; padding: 2mm 3mm; font-size: 10.5pt; }
-  .is-trial .poster-foot { margin-top: 4mm; }
+  .tposter { max-width: none; margin: 0; border: 0; border-radius: 0; break-after: page; page-break-after: always; break-inside: avoid; }
+  .tposter:last-child { break-after: auto; page-break-after: auto; }
+  .tp-head { padding: 9mm 10mm; border-radius: 4mm; }
+  .tp-title { font-size: 28pt; }
+  .tp-lead { margin: 6mm 2mm 2mm; font-size: 12.5pt; }
+  .tp-grid { margin: 3mm 0; gap: 3mm; }
+  .tp-grid li { padding: 3mm; }
+  .tp-join { margin: 5mm 0; padding: 5mm; }
+  .tp-qr { width: 48mm; }
+  .tp-offline { margin: 0 2mm; }
+  .tp-foot { margin-top: 4mm; padding: 4mm 5mm; border-radius: 3mm; }
+  .tposter:not(.is-letter) .tp-qr { width: 56mm; }
+  .tposter:not(.is-letter) .tp-title { font-size: 30pt; }
+  .tposter:not(.is-letter) .tp-steps li { font-size: 12pt; margin-bottom: 2.5mm; }
+  .is-letter .tp-head { padding: 7mm 9mm; }
+  .is-letter .tp-title { font-size: 24pt; }
+  .is-letter .tp-qr { width: 44mm; }
+  .is-letter .tp-join { margin: 4mm 0; padding: 4mm; }
+  .is-letter .tp-lead { margin: 4mm 2mm 2mm; font-size: 11.5pt; }
 }

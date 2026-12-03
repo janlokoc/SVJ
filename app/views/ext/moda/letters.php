@@ -10,15 +10,15 @@
 </div>
 <?php if (!$letters): ?><p class="empty no-print">Všechny jednotky už mají na webu účet – pozvánku není komu poslat. Pro všechny jednotky ji vytisknete tlačítkem nahoře.</p><?php endif ?>
 <?php foreach ($letters as $l): ?>
-<article class="letter<?= $trial ? ' is-trial' : '' ?>">
+<?php if ($trial):
+  $qr = $l['qr']; $unitLabel = $l['label']; $contact = $contact ?? '';
+  $steps = $hasJoin ? ['Naskenujte QR kód fotoaparátem telefonu – jednotka ' . $l['label'] . ' už bude vybraná.', 'Vyplňte jméno a e-mail.', 'Výbor žádost ověří a na e-mail Vám přijde pozvánka k nastavení hesla.'] : $p['steps'];
+  $offline = 'Nemáte internet? Nic se pro Vás nemění – důležité informace budou dál na nástěnce v domě.';
+  require __DIR__ . '/_trial.php'; else: ?>
+<article class="letter">
   <p class="poster-eyebrow"><?= e($p['name']) ?></p>
   <h1 class="letter-to">Jednotka <?= e($l['label']) ?><?= $l['owner'] !== '' ? '<br><span>' . e($l['owner']) . '</span>' : '' ?></h1>
-  <?php if ($trial): ?>
-  <p class="letter-lead">Dobrý den,<br>výbor zkouší nový web našeho domu. Pro obyvatele je zdarma – zaregistrujte se, vyzkoušejte ho a dejte nám vědět, co se Vám líbí a co chybí.</p>
-  <?php if ($features): ?><ul class="poster-features"><?php foreach ($features as $f): ?><li><?= e($f) ?></li><?php endforeach ?></ul><?php endif ?>
-  <?php else: ?>
   <p class="letter-lead">Dobrý den,<br>náš dům má nový web. Najdete na něm oznámení výboru, dokumenty, termíny, hlasování a můžete na něm nahlásit závadu – i z mobilu.</p>
-  <?php endif ?>
   <div class="letter-qr"><?= $l['qr'] ?></div>
   <p class="poster-web"><?= e($p['web']) ?></p>
   <h2 class="poster-h">Jak se zaregistrovat</h2>
@@ -27,5 +27,6 @@
   <p class="letter-offline"><strong>Nemáte internet?</strong> Nic se pro Vás nemění – důležité informace budou dál na nástěnce v domě a výbor Vám je na požádání dá i na papíře.</p>
   <?php if ($contact !== ''): ?><p class="poster-contact">Výbor: <?= e($contact) ?></p><?php endif ?>
 </article>
+<?php endif ?>
 <?php endforeach ?>
 </div>
