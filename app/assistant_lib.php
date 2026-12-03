@@ -324,8 +324,8 @@ function ai_call(string|array $system, array $messages, int $maxTokens): array
     $cfg = ai_settings();
     try {
         $client = new \Anthropic\Client(apiKey: $cfg['key'], baseUrl: $cfg['base_url'] !== '' ? $cfg['base_url'] : null);
-        $message = $client->beta->messages->create(maxTokens: $maxTokens, messages: $messages, model: $cfg['model'], system: $system,
-            fallbacks: 'default', betas: ['server-side-fallback-2026-07-01'], requestOptions: ai_request_options($cfg));
+        $message = $client->beta->messages->create(...ai_fallback_args($cfg['model']), maxTokens: $maxTokens, messages: $messages, model: $cfg['model'], system: $system,
+            requestOptions: ai_request_options($cfg));
     } catch (\Anthropic\Core\Exceptions\RateLimitException | \Anthropic\Core\Exceptions\OverloadedException $e) {
         return ['error' => 'Asistent je teď přetížený. Zkuste to prosím za chvíli znovu.', 'detail' => ai_error_detail($e)];
     } catch (Throwable $e) {

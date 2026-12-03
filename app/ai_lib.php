@@ -82,6 +82,14 @@ function ai_settings(): array
         'credits' => ai_credits_mode(),
         'workspace' => trim((string) ($c['workspace_id'] ?? ''))];
 }
+/**
+ * Automatický náhradní model při odmítnutí (server-side fallback) jen u modelů, které ho podporují (Opus, Sonnet 5.5, Fable,
+ * Mythos). Haiku 5.5 a starší modely ho nemají – parametry se jim neposílají. Rozbaluje se jako první argument create().
+ */
+function ai_fallback_args(string $model): array
+{
+    return preg_match('/^claude-(opus-5|sonnet-5-5|fable-5|mythos-5)/', $model) ? ['fallbacks' => 'default', 'betas' => ['server-side-fallback-2026-07-01']] : [];
+}
 /** Volby požadavku pro knihovnu Anthropic: hlavička workspace u klíčů, které ho samy neurčují. */
 function ai_request_options(array $cfg): ?array
 {
@@ -385,9 +393,8 @@ function ai_text_call(string $instruction, string $task, string $input, string $
         // Když model žádost z bezpečnostních důvodů odmítne, zkusí ji služba sama na náhradním modelu.
         // Krátké úpravy textu nepotřebují dlouhé přemýšlení: nízké úsilí = odpověď za pár sekund (hosting požadavek
         // po určité době utne). Zápis ze schůze je delší a náročnější, proto střední.
-        $message = $client->beta->messages->create(maxTokens: 16000, messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'], system: $house !== '' ? ai_system_blocks(AI_SYSTEM, $house) : AI_SYSTEM,
-            outputConfig: ['effort' => $task === 'minutes' ? 'medium' : 'low'],
-            fallbacks: 'default', betas: ['server-side-fallback-2026-07-01'], requestOptions: ai_request_options($cfg));
+        $message = $client->beta->messages->create(...ai_fallback_args($cfg['model']), maxTokens: 16000, messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'], system: $house !== '' ? ai_system_blocks(AI_SYSTEM, $house) : AI_SYSTEM,
+            outputConfig: ['effort' => $task === 'minutes' ? 'medium' : 'low'], requestOptions: ai_request_options($cfg));
     } catch (\Anthropic\Core\Exceptions\AuthenticationException | \Anthropic\Core\Exceptions\PermissionDeniedException $e) {
         error_log('SVJ web, AI: ' . $e->getMessage());
         return ['error' => 'Služba odmítla přihlašovací klíč. Zkontrolujte api_key v souboru storage/config.php.'];

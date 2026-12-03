@@ -28,8 +28,8 @@ function aif_call(string $system, string $prompt, int $maxTokens, string $what =
     $cfg = ai_settings();
     try {
         $client = new \Anthropic\Client(apiKey: $cfg['key'], baseUrl: $cfg['base_url'] !== '' ? $cfg['base_url'] : null);
-        $message = $client->beta->messages->create(maxTokens: max(256, min(16000, $maxTokens)), messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'],
-            system: $system, outputConfig: ['effort' => 'low'], fallbacks: 'default', betas: ['server-side-fallback-2026-07-01'], requestOptions: ai_request_options($cfg));
+        $message = $client->beta->messages->create(...ai_fallback_args($cfg['model']), maxTokens: max(256, min(16000, $maxTokens)), messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'],
+            system: $system, outputConfig: ['effort' => 'low'], requestOptions: ai_request_options($cfg));
     } catch (Throwable $e) {
         error_log('SVJ web, AI blok F: ' . $e->getMessage());
         return ['error' => 'Služba AI teď neodpovídá. Zkuste to prosím za chvíli znovu.'];
