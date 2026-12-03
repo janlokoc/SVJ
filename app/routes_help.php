@@ -8,12 +8,13 @@
 /** Články: slug => [název, krátký popis, veřejný?, adresy administrace, u kterých se nabízí, (volitelně) funkce beta programu – článek je vidět, jen když je vidět aspoň jedna z nich]. */
 const HELP = [
     'import-z-katastru' => ['Import jednotek z katastru', 'Jak z Nahlížení do katastru nemovitostí naráz založit jednotky s vlastníky a podíly.', false, ['/admin/jednotky']],
-    'shromazdeni' => ['Shromáždění od pozvánky po zápis', 'Přihlášky, plné moci, prezence na místě, hlasování o návrzích a zápis.', false, ['/admin/terminy']],
+    'shromazdeni' => ['Shromáždění od pozvánky po zápis', 'Svolání a program po bodech, přihlášky a plné moci, prezence, hlasování kartami po skupinách i mobilem v sále, zápis a jeho zveřejnění.', false, ['/admin/shromazdeni', '/admin/terminy']],
     'upozorneni-do-telefonu' => ['Web na ploše telefonu a upozornění', 'Jak si web přidat na plochu jako aplikaci a zapnout upozornění na displej (iPhone i Android).', true, ['/muj-ucet']],
+    'fio-banka' => ['Fio banka: účty, faktury a příkazy k podpisu', 'Token Fio API, víc účtů a zůstatky, párování příchozích i odchozích plateb, faktury k podpisu v bance a automatické upomínky.', false, ['/admin/banka', '/admin/vydaje', '/admin/platby']],
     'parovani-plateb' => ['Párování plateb s bankou', 'Jak nahrát výpis z banky (nebo zapojit Fio API), aby se zálohy jednotek aktualizovaly samy.', false, ['/admin/platby']],
     'odecty-api' => ['Dálkové odečty: příjem dat od odečtové firmy', 'Technický popis pro odečtovou firmu – formát dat, ukázky a odpovědi.', true, ['/admin/odecty']],
     'hlasovani-per-rollam' => ['Hlasování mimo zasedání (per rollam)', 'Co říká zákon, ověření hlasu, papírové lístky a protokol s kontrolou neporušenosti.', false, ['/admin/hlasovani']],
-    'shromazdeni-online' => ['Shromáždění online a hybridně', 'Stanovy, zapnutí pro dům, připojení vlastníků přes videohovor, prezence a hlasování na dálku.', false, ['/admin/shromazdeni-online', '/admin/terminy'], ['shromazdeni-online']],
+    'shromazdeni-online' => ['Shromáždění online a hybridně', 'Stanovy, zapnutí pro dům, připojení vlastníků přes videohovor, prezence a hlasování na dálku.', false, ['/admin/shromazdeni-online', '/admin/shromazdeni', '/admin/terminy'], ['shromazdeni-online']],
     'vyuctovani-sluzeb' => ['Vyúčtování služeb přes web', 'Doručení vyúčtování vlastníkům, potvrzení převzetí, námitky a zákonné lhůty.', false, ['/admin/vyuctovani']],
     'plan-oprav' => ['Plán oprav a fond oprav', 'Jak zadat stav fondu a plánované opravy a z výpočtu poznat, zda je třeba zvýšit příspěvky.', false, ['/admin/plan-oprav']],
     'api-a-mcp' => ['API a MCP: napojení dodavatelů a převod obsahu', 'Klíč pro odečtovou firmu, účetní nebo AI asistenta; převod obsahu starého webu přes API nebo MCP.', true, ['/admin/api']],

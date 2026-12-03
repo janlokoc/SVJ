@@ -1,0 +1,81 @@
+<?php
+// Bankovní účty ve Fio (app/ext/fio_lib.php): připojení účtů tokenem, zůstatky, pohyby, platební příkazy z Výdajů.
+// Edice: jako Platby na jednotku (plan_has('platby')); příkazy k fakturám jen s modulem Výdaje.
+
+$fioPage = function () {
+    $me = require_admin();
+    if (function_exists('plan_has') && !plan_has('platby')) {
+        redirect('/admin/platby');
+    }
+    $errors = [];
+    $form = null;
+    if ($GLOBALS['METHOD'] === 'POST') {
+        $action = post('action');
+        $id = (int) post('id');
+        if ($action === 'save') {
+            [$newId, $errors] = fio_account_save($_POST, $id && fio_account($id) ? $id : 0);
+            if (!$errors) {
+                audit('Bankovní účty: ' . ($id ? 'úprava účtu' : 'připojení účtu'), (string) post('name'));
+                $acc = fio_account($newId);
+                if (fio_token($newId) !== '') {
+                    [$ok, $text] = fio_sync($newId);
+                    flash($ok ? 'Účet ' . $acc['name'] . ' je propojený: ' . $text . '. Dál se pohyby stahují samy jednou denně.' : 'Účet je uložený, ale stažení se nepovedlo: ' . $text, $ok ? 'ok' : 'error');
+                }
+                redirect('/admin/banka');
+            }
+            $form = $_POST + ['id' => $id];
+        }
+        if ($action === 'sync' && fio_account($id)) {
+            [$ok, $text] = fio_sync($id);
+            flash($ok ? 'Staženo: ' . $text . '.' : $text, $ok ? 'ok' : 'error');
+            redirect('/admin/banka');
+        }
+        if ($action === 'disconnect' && ($acc = fio_account($id))) {
+            fio_account_disconnect($id);
+            audit('Bankovní účty: odpojení účtu', (string) $acc['name']);
+            flash('Účet ' . $acc['name'] . ' je odpojený a token smazaný. Stažené pohyby zůstaly. Token zrušte i v internetovém bankovnictví Fio.', 'info');
+            redirect('/admin/banka');
+        }
+    }
+    bank_ready();
+    vyd_ready();   // pohyby se spojují s fakturami (LEFT JOIN vyd_invoices)
+    $edit = isset($_GET['upravit']) ? fio_account((int) $_GET['upravit']) : null;
+    $tx = all('SELECT t.*, a.name AS account_name, un.entrance, un.number, v.supplier_name, v.number AS invoice_number FROM bank_tx t LEFT JOIN bank_accounts a ON a.id = t.account_id
+        LEFT JOIN units un ON un.id = t.unit_id LEFT JOIN vyd_invoices v ON v.id = t.invoice_id ORDER BY t.tx_date DESC, t.id DESC LIMIT 50');
+    render('ext/bank/fio', ['title' => 'Bankovní účty', 'accounts' => fio_accounts(), 'tx' => $tx, 'errors' => $errors, 'form' => $form, 'edit' => $edit, 'me' => $me]);
+};
+$route('GET', '/admin/banka', $fioPage);
+$route('POST', '/admin/banka', $fioPage);
+
+/** Faktury → platební příkazy do Fio (do=send) nebo soubor Fio XML ke stažení (do=file). */
+$route('POST', '/admin/vydaje/do-banky', function () {
+    $me = require_admin();
+    $ids = array_map('intval', (array) ($_POST['ids'] ?? []));
+    $back = (int) post('back') ? '/admin/vydaje/' . (int) post('back') . '#banka' : '/admin/vydaje?stav=unpaid';
+    $accId = (int) post('account_id');
+    if (!$ids) {
+        flash('Zaškrtněte faktury, které chcete zaplatit.', 'error');
+        redirect($back);
+    }
+    if (post('do') === 'file') {
+        $acc = fio_account($accId);
+        [$ok, $skipped] = fio_pick_invoices($ids);
+        if (!$acc || $acc['number'] === '' || !$ok) {
+            flash(!$ok ? 'Žádnou z vybraných faktur nejde zaplatit' . ($skipped ? ': ' . implode(' ', $skipped) : '.') : 'Číslo účtu zatím neznáme – nejdřív v Bankovních účtech stáhněte pohyby.', 'error');
+            redirect($back);
+        }
+        foreach ($ok as $v) {
+            fio_order_log($v, $accId, 'file', '', 'soubor ke stažení', $me);
+        }
+        audit('Faktury: soubor platebních příkazů', count($ok) . ' faktur, účet ' . $acc['name']);
+        header_remove('Content-Security-Policy');
+        header('Content-Type: application/xml; charset=utf-8');
+        header('Content-Disposition: attachment; filename="prikazy-fio-' . date('Y-m-d') . '.xml"');
+        echo fio_order_xml($acc, $ok);
+        exit;
+    }
+    [$ok, $text] = fio_send_orders($accId, $ids, $me);
+    audit('Faktury: příkazy do Fio', ($ok ? 'odesláno' : 'neodesláno') . ' · ' . mb_substr($text, 0, 150));
+    flash($text, $ok ? 'ok' : 'error');
+    redirect($back);
+});

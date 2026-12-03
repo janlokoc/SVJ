@@ -12,10 +12,15 @@ $pages = ['listina' => (int) ceil($n / 18), 'karty' => (int) ceil($n / 2), 'arch
     'listky' => $ballotHalf ? (int) ceil($n / 2) : $n, 'plne-moci' => $copies, 'program' => 1];
 $total = array_sum(array_intersect_key($pages, array_flip($parts)));
 $on = fn(string $k) => in_array($k, $parts, true);
+// Skupiny karet podle podílů (app/ext/shromazdeni_lib.php): písmeno a barva na kartě, archy po skupinách.
+$cardOf = function_exists('assembly_card_info') ? assembly_card_info() : [];
+$cardGroups = function_exists('card_groups') ? card_groups() : [];
+$pages['archy-skupiny'] = $cardGroups ? count($sheetMotions) : 0;
+$total = array_sum(array_intersect_key($pages, array_flip($parts)));
 ?>
 <div class="wrap page print-doc meeting-pack">
   <div class="no-print">
-    <p class="crumbs"><a href="<?= url('/admin/terminy/' . $ev['id'] . '/ucast') ?>">← Přihlášky na termín</a></p>
+    <p class="crumbs"><a href="<?= url('/admin/shromazdeni/' . $ev['id']) ?>">← Shromáždění</a></p>
     <header class="page-head"><h1>Podklady k tisku na shromáždění</h1>
       <p class="lead"><?= e($ev['title']) ?> · <?= e($when) ?>. Vyberte, co chcete mít na místě na papíře, a vytiskněte vše najednou – každá část začíná na nové stránce.</p></header>
     <form method="get" action="<?= url('/admin/terminy/' . $ev['id'] . '/podklady') ?>" class="card form">
@@ -60,8 +65,11 @@ $on = fn(string $k) => in_array($k, $parts, true);
   <?php if ($on('karty')): ?>
   <section class="<?= $part() ?> pack-cards">
     <?php foreach ($rows as $i => $r): ?>
-      <div class="vote-card">
+      <?php $cg = $cardOf[(int) $r['id']] ?? null; ?>
+      <div class="vote-card"<?= $cg ? ' data-group="' . e($cg['label']) . '"' : '' ?>>
+        <?php if ($cg): ?><span class="vote-card-stripe <?= card_color_class($cg['color']) ?>" aria-hidden="true"></span><?php endif ?>
         <p class="vote-card-head"><?= e(site('name')) ?> · <?= e($ev['title']) ?> · <?= cz_date($ev['event_date']) ?></p>
+        <?php if ($cg): ?><p class="vote-card-group"><span class="card-badge card-badge-big <?= card_color_class($cg['color']) ?>"><?= e($cg['label']) ?></span> <span>Skupina <?= e($cg['label']) ?> · <?= e(CARD_COLORS[$cg['color']] ?? '') ?></span></p><?php endif ?>
         <p class="vote-card-unit"><?= e(unit_name($r)) ?></p>
         <p class="vote-card-owner"><?= e((string) $r['owner_note']) ?></p>
         <p class="vote-card-weight">Váha hlasu: <strong><?= e($weight($r)) ?></strong></p>
@@ -82,6 +90,21 @@ $on = fn(string $k) => in_array($k, $parts, true);
         <tr><td><strong><?= e(unit_name($r)) ?></strong></td><td><?= e((string) $r['owner_note']) ?></td><td><?= e(percent_cz((float) $r['pct'])) ?></td><td></td><td></td><td></td><td></td></tr>
       <?php endforeach ?>
         <tr><td colspan="3"><strong>Součet hlasů (%)</strong></td><td></td><td></td><td></td><td></td></tr></tbody>
+    </table>
+    <p>Návrh byl <strong>přijat / nepřijat</strong>. Sečetl(a): ........................................ Podpis: ....................</p>
+  </section>
+  <?php endforeach; endif ?>
+
+  <?php if ($on('archy-skupiny') && $cardGroups): foreach ($sheetMotions as $mi => [$mt, $maj]): ?>
+  <section class="<?= $part() ?>">
+    <h1>Sčítací arch po skupinách – návrh <?= $mi + 1 ?></h1>
+    <p><strong>Návrh:</strong> <?= $mt !== '' ? e($mt) : '..........................................................................................................................................' ?></p>
+    <p>Potřebná většina: <?= $maj !== '' ? e($maj) : '..............................................' ?>. Spočítejte zvednuté karty každé barvy; kdo hlasuje mobilem, kartu nezvedá. Počty zapište i na web (Prezence a hlasování → Sčítat kartami po skupinách).</p>
+    <table class="table print-table pack-tally pack-groups">
+      <thead><tr><th>Skupina</th><th>Podíl jedné karty</th><th>Karet v sále</th><th>Pro</th><th>Proti</th><th>Zdržel se</th><th>Nehlasoval</th></tr></thead>
+      <tbody><?php foreach ($cardGroups as $g): ?>
+        <tr><td><span class="card-badge <?= card_color_class($g['color']) ?>"><?= e($g['label']) ?></span> <?= e(CARD_COLORS[$g['color']] ?? '') ?></td><td><?= e($g['share']) ?> (<?= e(percent_cz($g['pct'])) ?>)</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <?php endforeach ?></tbody>
     </table>
     <p>Návrh byl <strong>přijat / nepřijat</strong>. Sečetl(a): ........................................ Podpis: ....................</p>
   </section>

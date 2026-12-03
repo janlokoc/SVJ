@@ -2,7 +2,7 @@
 $path = $GLOBALS['PATH'];
 $u = user();
 $nav = ['/' => 'Úvod', '/aktuality' => 'Aktuality', '/dokumenty' => 'Dokumenty', '/kontakty' => 'Kontakty'];
-$more = $u ? ['/zpravy' => 'Zprávy', '/diskuze' => 'Diskuze', '/zavady' => 'Závady a požadavky', '/hlasovani' => 'Hlasování', '/ankety' => 'Ankety', '/terminy' => 'Termíny', '/platby' => 'Platby a zálohy', '/odecty' => 'Odečty měřidel', '/rezervace' => 'Rezervace'] + (function_exists('ai_available') && ai_available() ? ['/asistent' => 'AI asistent'] : []) : [];
+$more = $u ? ['/zpravy' => 'Zprávy', '/diskuze' => 'Diskuze', '/zavady' => 'Závady a požadavky', '/hlasovani' => 'Hlasování', '/ankety' => 'Ankety', '/shromazdeni' => 'Shromáždění', '/terminy' => 'Termíny', '/platby' => 'Platby a zálohy', '/odecty' => 'Odečty měřidel', '/rezervace' => 'Rezervace'] + (function_exists('ai_available') && ai_available() ? ['/asistent' => 'AI asistent'] : []) : [];
 // Rozšíření: položky menu Pro obyvatele z modulů ($GLOBALS['EXT_RESIDENT_NAV'][adresa] = [název, nepovinně funkce „ukázat?“]).
 foreach ($u ? (array) ($GLOBALS['EXT_RESIDENT_NAV'] ?? []) : [] as $extHref => $extItem) {
     if (!isset($extItem[1]) || ($extItem[1])()) {
@@ -30,11 +30,7 @@ $more = array_diff_key($more, array_flip($hiddenPaths), array_flip($planHidden))
 $chatUnread = $u && isset($more['/zpravy']) ? (int) val('SELECT COUNT(*) FROM messages WHERE to_id = ? AND read_at IS NULL', [$u['id']]) : 0;
 $caseUnread = $u && isset($more['/byt']) && function_exists('unitcase_unread') ? unitcase_unread($u) : 0;   // Závady v bytě (nájemník ↔ vlastník)
 $active = fn(string $href) => $href === '/' ? $path === '/' : str_starts_with($path, $href);
-$adminNav = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Přehled správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/terminy' => 'Termíny',
-    '/admin/hlasovani' => 'Hlasování', '/admin/ankety' => 'Ankety', '/admin/ukoly' => 'Úkoly a usnesení', '/admin/dodavatele' => 'Dodavatelé', '/admin/platby' => 'Platby na jednotku',
-    '/admin/vyveska' => 'Vývěska', '/admin/kontakty' => 'Kontakty', '/admin/jednotky' => 'Jednotky', '/admin/uzivatele' => 'Uživatelé', '/admin/zavady' => 'Závady a požadavky',
-    '/admin/odecty' => 'Odečty', '/admin/revize' => 'Revize', '/admin/rezervace' => 'Prostory a rezervace', '/admin/klice' => 'Klíče a čipy',
-    '/admin/pruvodce' => 'Průvodce nastavením', '/admin/napoveda' => 'Nápověda', '/admin/nastaveni' => 'Nastavení', '/admin/zaznamy' => 'Záznamy', '/admin/zaloha' => 'Záloha'];
+$adminNav = ADMIN_NAV_BASE;
 if (!reports_central()) {
     $adminNav['/admin/hlaseni'] = 'Hlášení';
 }
@@ -90,7 +86,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="<?= e(mb_substr(site('title'), 0, 14)) ?>">
 <meta name="theme-color" content="<?= e(LOOK_COLORS[site_look_used()]) ?>">
-<link rel="stylesheet" href="<?= asset('style.css') ?>">
+<link rel="stylesheet" href="<?= asset('style.css') ?>"><?= print_source_link($path) ?>
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <body<?= $inAdmin ? ' class="in-admin"' : '' ?>>
@@ -146,7 +142,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?php endif ?>
 <?php if ($inAdmin):
     // Položky administrace seskupené podle toho, k čemu slouží; skupina bez dostupných položek se nezobrazí.
-    $adminGroups = ['Obsah webu' => ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/terminy', '/admin/vyveska'],
+    $adminGroups = ['Obsah webu' => ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/shromazdeni', '/admin/terminy', '/admin/vyveska'],
         'Komunikace' => ['/admin/zpravy', '/admin/hlasovani', '/admin/ankety', '/admin/zavady'],
         'Dům a lidé' => ['/admin/jednotky', '/admin/uzivatele', '/admin/platby', '/admin/insolvence', '/admin/klice'],
         'Provoz domu' => ['/admin/autopilot', '/admin/prehled-spravy', '/admin/ukoly', '/admin/odecty', '/admin/revize', '/admin/dodavatele', '/admin/rezervace'],
@@ -156,8 +152,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
             $adminGroups[$extGroup][] = $extHref;
         }
     }
-    $adminActive = fn(string $href) => $href === '/admin' ? $path === '/admin' : (str_starts_with($path, $href) || ($href === '/admin/rezervace' && str_starts_with($path, '/admin/prostory'))
-        || ($href === '/admin/rejstriky' && str_starts_with($path, '/admin/insolvence')));
+    $adminActive = fn(string $href) => admin_nav_active($href, $path);
     // Související stránky jsou v menu jedna položka; na stránce se jejich části ukážou jako záložky nahoře (12/2026 – menu bylo příliš dlouhé).
     $adminHubs = ADMIN_HUBS;
     $hubOf = [];
@@ -193,18 +188,21 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <nav class="admin-nav" aria-label="Administrace">
   <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span>Administrace · <?= e($adminCurrent) ?></span></button>
   <div class="admin-menu" id="admin-menu">
+    <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" autocomplete="off" data-admin-find></form>
     <?php if (isset($adminNav['/admin'])): ?><a class="admin-home" href="<?= url('/admin') ?>"<?= $adminActive('/admin') ? ' aria-current="page"' : '' ?>>Přehled</a><?php endif ?>
     <?php foreach ($adminGroups as $group => $hrefs): $items = array_intersect_key($adminNav, array_flip($hrefs)); if (!$items) { continue; } ?>
       <div class="admin-group"><span class="admin-label"><?= e($group) ?></span>
         <ul><?php foreach ($hrefs as $href): if (!isset($items[$href])) { continue; } $isHub = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1;
           if ($isHub && $adminHubs[$hubOf[$href]][1][0] !== $href) { continue; }   // část skupiny – v menu ji zastupuje první dostupná část ?>
-          <li><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?>><?= e($isHub ? $adminHubs[$hubOf[$href]][0] : $items[$href]) ?><?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $hubTag($href) ?></a></li><?php endforeach ?></ul>
+          <?php $findWords = implode(' ', array_map(fn($m) => ($adminNav[$m] ?? '') . ' ' . (ADMIN_SEARCH_WORDS[$m] ?? ''), $isHub ? $adminHubs[$hubOf[$href]][1] : [$href])); ?>
+          <li data-find="<?= e($findWords) ?>"><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?>><?= e($isHub ? $adminHubs[$hubOf[$href]][0] : $items[$href]) ?><?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $hubTag($href) ?></a></li><?php endforeach ?></ul>
       </div>
     <?php endforeach ?>
     <?php if (plan_managed()): ?>
-      <div class="admin-group admin-planned"><span class="admin-label">Připravujeme</span>
-        <ul><?php foreach (planned_features() as $pk => $pf): $ph = '/admin/predplatne/funkce/' . $pk; ?><li><a href="<?= url($ph) ?>"<?= $path === $ph ? ' aria-current="page"' : '' ?> title="<?= e($pf[2]) ?>"><?= e($pf[3]) ?></a></li><?php endforeach ?></ul>
-      </div>
+      <?php $planned = planned_features(); $plannedOpen = str_starts_with($path, '/admin/predplatne/funkce/'); ?>
+      <?php if ($planned): ?><details class="admin-group admin-planned"<?= $plannedOpen ? ' open' : '' ?>><summary class="admin-label">Připravujeme (<?= count($planned) ?>)</summary>
+        <ul><?php foreach ($planned as $pk => $pf): $ph = '/admin/predplatne/funkce/' . $pk; ?><li><a href="<?= url($ph) ?>"<?= $path === $ph ? ' aria-current="page"' : '' ?> title="<?= e($pf[2]) ?>"><?= e($pf[3]) ?></a></li><?php endforeach ?></ul>
+      </details><?php endif ?>
     <?php endif ?>
   </div>
 </nav>
@@ -230,6 +228,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <?php if ($flash): ?>
     <div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?></div></div>
   <?php endif ?>
+  <?= function_exists('passkey_offer_html') ? passkey_offer_html($path) : '' ?>
   <?php if ($inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; } ?>
   <?php if (!$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; } ?>
   <?= $content ?>

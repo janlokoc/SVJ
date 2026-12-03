@@ -38,7 +38,7 @@ $done = array_values(array_filter($rows, fn($r) => $r['status'] !== 'pending'));
       <dl class="pay-data">
         <dt>E-mail</dt><dd><?= e($r['email']) ?><?= $r['account'] ? ' <small class="muted">· na webu už má účet' . ((int) $r['account']['active'] ? '' : ' (vypnutý)') . '</small>' : '' ?></dd>
         <?php if ($r['phone'] !== ''): ?><dt>Telefon</dt><dd><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $r['phone'])) ?>"><?= e($r['phone']) ?></a></dd><?php endif ?>
-        <dt>Jednotka</dt><dd><strong><?= $r['number'] !== null ? e(unit_prefix() . $r['entrance'] . '/' . $r['number']) : '<span class="muted">jednotka zanikla</span>' ?></strong></dd>
+        <dt>Jednotka</dt><dd><strong><?= (int) $r['unit_id'] === 0 ? '<span class="tag">žadatel ji nezná – vyberte ji níže podle popisu</span>' : ($r['number'] !== null ? e(unit_prefix() . $r['entrance'] . '/' . $r['number']) : '<span class="muted">jednotka zanikla</span>') ?></strong></dd>
         <?php if ($r['note'] !== ''): ?><dt>Poznámka</dt><dd><?= e($r['note']) ?></dd><?php endif ?>
         <dt>Odesláno</dt><dd><?= cz_datetime($r['created_at']) ?></dd>
       </dl>
@@ -46,12 +46,13 @@ $done = array_values(array_filter($rows, fn($r) => $r['status'] !== 'pending'));
         <p class="h-small">K ověření</p>
         <ul>
           <li>Vlastník podle evidence: <?= ($r['owner_note'] ?? '') !== '' ? '<strong>' . e($r['owner_note']) . '</strong>' : '<span class="muted">neuvedeno (doplníte importem z katastru)</span>' ?></li>
-          <?php $same = count(array_filter($pending, fn($x) => $x['unit_id'] === $r['unit_id'])); if ($same > 1): ?><li><strong>Na stejnou jednotku čeká žádostí: <?= $same ?>.</strong> Ověřte obě – jedna může být omyl nebo pokus o zneužití.</li><?php endif ?>
+          <?php $same = (int) $r['unit_id'] ? count(array_filter($pending, fn($x) => $x['unit_id'] === $r['unit_id'])) : 0; if ($same > 1): ?><li><strong>Na stejnou jednotku čeká žádostí: <?= $same ?>.</strong> Ověřte obě – jedna může být omyl nebo pokus o zneužití.</li><?php endif ?>
           <li>Už přiřazení k jednotce: <?= $r['current'] ? e(implode(', ', array_map(fn($c) => $c['name'] . ' (' . mb_strtolower(KINDS[$c['kind']] ?? '') . ')', $r['current']))) : '<span class="muted">nikdo</span>' ?></li>
         </ul>
         <p class="hint">Jméno nestačí – e-mail mohl vyplnit kdokoli. Ověřte ho u člověka osobně, telefonem nebo přes známý kontakt (např. e-mail z evidence vlastníků).</p>
       </div>
       <form method="post" action="<?= url('/admin/uzivatele/zadosti/' . (int) $r['id']) ?>" class="form join-approve"><?= csrf_field() ?>
+        <?php if ((int) $r['unit_id'] === 0): ?><label>Jednotka žadatele <select name="unit_id" required><option value="">– vyberte podle popisu –</option><?php foreach (all_units() as $un): ?><option value="<?= (int) $un['id'] ?>"><?= e(unit_name($un)) ?><?= $un['floor'] !== '' ? ' · ' . e($un['floor']) . '. patro' : '' ?><?= $un['owner_note'] !== '' ? ' · ' . e($un['owner_note']) : '' ?></option><?php endforeach ?></select></label><?php endif ?>
         <label class="check"><input type="checkbox" name="verified" required> <span>Ověřil(a) jsem, že e-mail patří této osobě a ta k jednotce patří.</span></label>
         <div class="actions"><button class="btn" name="do" value="approve" type="submit"><?= $r['account'] ? 'Schválit a přidat jednotku k účtu' : 'Schválit a založit účet' ?></button></div>
       </form>

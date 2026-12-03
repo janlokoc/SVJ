@@ -31,8 +31,10 @@ function debt_certificate(int $unitId, ?string $today = null): ?array
         }
     }
     if ($amount === null && ($a = one('SELECT * FROM unit_accounts WHERE unit_id = ?', [$unitId]))) {
-        $amount = max(0.0, -(float) $a['balance']);
-        $source = 'přehled plateb jednotky';
+        // Stav z účetnictví + platby z banky po dni stavu (jinak by potvrzení ukázalo dluh, který už je zaplacený).
+        $paid = function_exists('bank_paid_since') ? (bank_paid_since()[$unitId] ?? 0.0) : 0.0;
+        $amount = max(0.0, -((float) $a['balance'] + $paid));
+        $source = 'přehled plateb jednotky' . ($paid ? ' včetně plateb z banky' : '');
         $asOf = (string) ($a['as_of'] ?? '');
     }
     return ['unit' => $unit, 'owners' => $owners, 'amount' => $amount, 'source' => $source, 'as_of' => $asOf, 'items' => $items, 'date' => $today];

@@ -1764,22 +1764,127 @@ function unit_area_label(mixed $area): string
  * Položky menu administrace spojené do jedné (12/2026): [název v menu, [adresy částí v pořadí záložek]].
  * V menu je odkaz na první dostupnou část, na stránce části se ostatní ukážou jako záložky.
  */
+/**
+ * Stránky administrace k hledání: [adresa => [název, slova]] – základní menu, moduly (jen viditelné) a části spojených
+ * položek (název skupiny jako další slova).
+ */
+function admin_search_pages(): array
+{
+    $pages = ADMIN_NAV_BASE;
+    foreach ((array) ($GLOBALS['EXT_ADMIN_NAV'] ?? []) as $href => $item) {
+        if (!isset($item[2]) || ($item[2])()) {
+            $pages[$href] = $item[0];
+        }
+    }
+    $out = [];
+    foreach ($pages as $href => $label) {
+        $out[$href] = [$label, ADMIN_SEARCH_WORDS[$href] ?? ''];
+    }
+    foreach (ADMIN_HUBS as [$hub, $members]) {
+        foreach ($members as $m) {
+            if (isset($out[$m])) {
+                $out[$m][1] = trim($out[$m][1] . ' ' . $hub);
+            }
+        }
+    }
+    return $out;
+}
+/**
+ * Je položka menu administrace aktivní na adrese $path? Podle začátku adresy, s výjimkami: stránky shromáždění
+ * pod /admin/terminy/{id}/… patří k Shromáždění; stránky „Připravujeme“ (/admin/predplatne/funkce/…) mají v menu vlastní
+ * položku, takže se nezvýrazní i Předplatné a kredit (oprava 12/2026).
+ */
+function admin_nav_active(string $href, string $path): bool
+{
+    if ($href === '/admin') {
+        return $path === '/admin';
+    }
+    $assemblyPage = (bool) preg_match('~^/admin/terminy/\d+/(ucast|prezence|podklady|zapis|protokol-hlasovani)~', $path);
+    return match ($href) {
+        '/admin/shromazdeni' => $path === $href || str_starts_with($path, $href . '/') || $assemblyPage,
+        '/admin/terminy' => str_starts_with($path, $href) && !$assemblyPage,
+        '/admin/predplatne' => str_starts_with($path, $href) && !str_starts_with($path, '/admin/predplatne/funkce/'),
+        default => str_starts_with($path, $href) || ($href === '/admin/rezervace' && str_starts_with($path, '/admin/prostory'))
+            || ($href === '/admin/rejstriky' && str_starts_with($path, '/admin/insolvence')),
+    };
+}
+/**
+ * Tiskové sestavy (12/2026): odkud sestava je – adresa stránky na webu, kterou ukáže QR kód v patičce každé vytištěné
+ * stránky. Sestavy pro obyvatele vedou na stránku, kterou obyvatel otevře (zápis → stránka shromáždění), sestavy pro výbor
+ * na sebe. Null = stránka není tisková sestava, nebo QR kód nemá (štítky na zvonky, listy s QR pro úklid, plakát a pozvánky – ty QR mají).
+ */
+function print_source_url(string $path): ?string
+{
+    $assembly = fn(int $id) => function_exists('assembly_event_path') ? assembly_event_path($id) : '/terminy/' . $id;
+    return match (true) {
+        $path === '/admin/vyveska/tisk' => '/aktuality',
+        $path === '/admin/kontakty/tisk' => '/kontakty',
+        (bool) preg_match('~^/admin/terminy/(\d+)/(podklady|prezence|zapis|protokol-hlasovani)$~', $path, $m) => $assembly((int) $m[1]),
+        (bool) preg_match('~^/terminy/(\d+)/plna-moc$~', $path, $m) => $assembly((int) $m[1]),
+        (bool) preg_match('~^/admin/hlasovani/(\d+)/(listky|protokol)$~', $path, $m) => '/hlasovani/' . $m[1],
+        (bool) preg_match('~^/admin/(predani|data-domu/gdpr|data-domu/smlouva|odecty/protokol/\d{4}-\d{2}|jednotky/\d+/potvrzeni-dluhy|schuze-vyboru/\d+/zapis)$~', $path) => $path,
+        default => null,
+    };
+}
+/** Odkaz na styl patičky tiskové sestavy (do <head> za style.css), nebo '' – stránka není tisková sestava. */
+function print_source_link(string $path): string
+{
+    return print_source_url($path) === null ? '' : '<link rel="stylesheet" media="print" href="' . e(url('/tisk/zdroj.css?z=' . rawurlencode($path))) . '">';
+}
+/**
+ * Patička na každé vytištěné stránce sestavy: v dolním okraji stránky (@page okrajová pole – opakují se na každé stránce
+ * a nepřekryjí text) QR kód a adresa zdroje. Samostatný soubor CSS, protože CSP nepovoluje vložené styly.
+ */
+function print_source_css(string $path, ?string $today = null): string
+{
+    $src = print_source_url($path);
+    if ($src === null) {
+        return '';
+    }
+    $url = absolute_url($src);
+    $svg = preg_replace('~^<svg ~', '<svg width="62" height="62" ', qr_svg($url, 'QR kód zdroje sestavy'));
+    $text = 'Online: ' . preg_replace('~^https?://~', '', $url) . '  ·  vytištěno ' . cz_date($today ?? date('Y-m-d'));
+    $q = fn(string $v) => '"' . addcslashes($v, "\"\\\n") . '"';
+    return "@page {\n  margin-bottom: 24mm;\n"
+        . '  @bottom-right { content: url(' . $q('data:image/svg+xml;base64,' . base64_encode((string) $svg)) . "); vertical-align: middle; text-align: right; }\n"
+        . '  @bottom-left { content: ' . $q($text) . "; font-size: 8pt; color: #444; vertical-align: middle; }\n}\n";
+}
+/** Základní položky menu administrace (moduly přidávají další přes $GLOBALS['EXT_ADMIN_NAV']). */
+const ADMIN_NAV_BASE = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Přehled správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/shromazdeni' => 'Shromáždění', '/admin/terminy' => 'Termíny',
+    '/admin/hlasovani' => 'Hlasování', '/admin/ankety' => 'Ankety', '/admin/ukoly' => 'Úkoly a usnesení', '/admin/dodavatele' => 'Dodavatelé', '/admin/platby' => 'Platby na jednotku',
+    '/admin/vyveska' => 'Vývěska', '/admin/kontakty' => 'Kontakty', '/admin/jednotky' => 'Jednotky', '/admin/uzivatele' => 'Uživatelé', '/admin/zavady' => 'Závady a požadavky',
+    '/admin/odecty' => 'Odečty', '/admin/revize' => 'Revize', '/admin/rezervace' => 'Prostory a rezervace', '/admin/klice' => 'Klíče a čipy',
+    '/admin/pruvodce' => 'Průvodce nastavením', '/admin/napoveda' => 'Nápověda', '/admin/nastaveni' => 'Nastavení', '/admin/zaznamy' => 'Záznamy', '/admin/zaloha' => 'Záloha'];
+/** Slova, podle kterých hledání (i pole v menu) najde stránku administrace, i když nejsou v jejím názvu. */
+const ADMIN_SEARCH_WORDS = [
+    '/admin/banka' => 'banka fio bankovní účet token zůstatek příkaz', '/admin/platby' => 'zálohy dluh nedoplatek upomínka předpis variabilní symbol banka výpis',
+    '/admin/tisk' => 'tisk vytisknout pdf nástěnka sestava papír', '/admin/vyveska' => 'nástěnka qr obrazovka', '/admin/plakat' => 'qr registrace pozvánka vchod',
+    '/admin/zpravy' => 'email e-mail rozeslat zpráva obyvatelům', '/admin/uzivatele' => 'účty registrace pozvat obyvatele heslo přístup', '/admin/jednotky' => 'byty podíly vlastníci katastr štítky zvonky',
+    '/admin/nastaveni' => 'logo barvy vzhled adresa číslo účtu', '/admin/odecty' => 'vodoměry teplo měřidla spotřeba dálkové', '/admin/shromazdeni' => 'schůze vlastníků prezence zápis plná moc program karty',
+    '/admin/hlasovani' => 'per rollam lístky', '/admin/zaloha' => 'export stáhnout', '/admin/data-domu' => 'gdpr export smlouva osobní údaje', '/admin/predplatne' => 'edice cena faktura platba',
+    '/admin/kredit' => 'dobít sms bank id', '/admin/vydaje' => 'faktury náklady výdaje', '/admin/dokumenty' => 'stanovy soubory pdf', '/admin/zavady' => 'porucha havárie hlášení',
+    '/admin/revize' => 'revize kontrola výtah plyn elektro', '/admin/plan-oprav' => 'fond oprav dlouhodobá záloha', '/admin/kontakty' => 'telefon výbor havárie',
+];
 const ADMIN_HUBS = [
-    ['Termíny', ['/admin/terminy', '/admin/shromazdeni-online']],
-    ['Vývěska a plakát', ['/admin/vyveska', '/admin/plakat']],
-    ['E-maily', ['/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms']],
+    ['Shromáždění', ['/admin/shromazdeni', '/admin/shromazdeni-online']],
+    ['Termíny a brigády', ['/admin/terminy', '/admin/brigady']],
+    ['Tisk a nástěnka', ['/admin/tisk', '/admin/vyveska', '/admin/plakat']],
+    ['E-maily', ['/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane']],
     ['Hlasování a ankety', ['/admin/hlasovani', '/admin/ankety']],
-    ['Platby a účetnictví', ['/admin/platby', '/admin/ucetnictvi']],
+    ['Platby a účetnictví', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi']],
     ['Katastr a rejstříky', ['/admin/rejstriky', '/admin/insolvence']],
-    ['Schůze výboru a úkoly', ['/admin/schuze-vyboru', '/admin/ukoly']],
+    ['Agenda výboru', ['/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stanovy-rozbor']],
     ['Revize a údržba', ['/admin/revize', '/admin/cinnosti']],
     ['Opravy, výdaje a fond', ['/admin/opravy', '/admin/vydaje', '/admin/plan-oprav']],
-    ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy']],
+    ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni']],
     ['Odečty a vyúčtování', ['/admin/odecty', '/admin/vyuctovani']],
     ['Předplatné a kredit', ['/admin/predplatne', '/admin/kredit']],
     ['Data a záloha', ['/admin/data-domu', '/admin/zaloha', '/admin/zaznamy']],
     ['Převod a napojení', ['/admin/prevod', '/admin/api']],
-    ['Průvodce a nápověda', ['/admin/pruvodce', '/admin/napoveda']],
+    ['Průvodce a nápověda', ['/admin/pruvodce', '/admin/napoveda', '/admin/novinky']],
+    ['Přehled správy', ['/admin/autopilot', '/admin/prehled-spravy']],
+    ['Žádosti a závady', ['/admin/zavady', '/admin/zadosti']],
+    ['Prostory, klíče a rezervace', ['/admin/rezervace', '/admin/klice']],
 ];
 function all_units(): array
 {
@@ -1966,9 +2071,13 @@ function login_failed(string $email, string $what = 'login_failed'): void
     q('INSERT INTO login_attempts (ip, at, email) VALUES (?,?,?)', [client_ip(), time(), mb_strtolower($email)]);
     audit($what, $email);
 }
-function finish_login(array $u, mixed $after): never
+function finish_login(array $u, mixed $after, string $method = 'password'): never
 {
     login_user($u);
+    // Kdo se nepřihlásil passkey, tomu web jednou nabídne přihlašování otiskem / Face ID (passkey_offer_html v rozvržení).
+    if ($method !== 'passkey') {
+        $_SESSION['pk_offer'] = 1;
+    }
     q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$u['id']]);
     q('DELETE FROM login_attempts WHERE ip = ? OR email = ?', [client_ip(), mb_strtolower($u['email'])]);
     audit('login', $u['email']);
@@ -2511,6 +2620,10 @@ const ADMIN_ACTIONS = [
     '/admin/ankety/(\d+)' => ['Úprava ankety', 'surveys', 'title'],
     '/admin/ankety/(\d+)/smazat' => ['Smazání ankety', 'surveys', 'title'],
     '/admin/terminy/(\d+)/ucast' => ['Zápis účasti na shromáždění', 'events', 'title'],
+    '/admin/shromazdeni/(\d+)' => ['Svolání a zápis shromáždění', 'events', 'title'],
+    '/admin/shromazdeni/(\d+)/program' => ['Program shromáždění', 'events', 'title'],
+    '/admin/shromazdeni/(\d+)/hlasovani' => ['Hlasování na shromáždění (karty, mobily)', 'events', 'title'],
+    '/admin/shromazdeni/skupiny' => ['Skupiny hlasovacích karet', null, null],
     '/admin/uzivatele/novy' => ['Založení účtu', null, null],
     '/admin/uzivatele/(\d+)' => ['Úprava účtu', 'users', 'email'],
     '/admin/uzivatele/(\d+)/smazat' => ['Smazání účtu', 'users', 'email'],

@@ -179,6 +179,8 @@ final class StitkyTest extends TestCase
         $this->assertSame([86.5, 36.0], stitky_pos($t, 3), 'druhý sloupec a řádek s mezerami');
         $css = stitky_css($t);
         $this->assertStringContainsString('@page { size: A4 portrait; margin: 0; }', $css);
+        $bare = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout_bare.php');
+        $this->assertGreaterThan(strpos($bare, "asset('style.css')"), strpos($bare, "HEAD_EXTRA"), 'styl archu za style.css – jinak vyhrají okraje běžného tisku (oprava 12/2026)');
         $this->assertStringContainsString('.stitky-l { width: 70mm; height: 20mm;', $css);
         $this->assertStringContainsString('.stitky-l.p3 { left: 86.5mm; top: 36mm; }', $css);
         $this->assertStringNotContainsString('<', $css);

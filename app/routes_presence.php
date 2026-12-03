@@ -72,6 +72,8 @@ function meeting_negative(): bool
 /**
  * Výsledek hlasování o návrhu na shromáždění. Kdo je přítomen a neřekl jinak, hlasuje pro
  * („Kdo je proti? Kdo se zdržel?“). Uzavřený návrh vrací uložený výsledek – pozdější odchody ho nezmění.
+ * Hlasy přicházejí čtyřmi způsoby (app/ext/shromazdeni_lib.php): jmenovitě v sále (zapisuje výbor), počty karet po skupinách
+ * stejných podílů (u návrhu přepnutého na karty), mobilem v sále (osobně přítomný hlasuje na webu) a online (modul H).
  */
 function motion_result(array $m, array $p): array
 {
@@ -87,19 +89,37 @@ function motion_result(array $m, array $p): array
     $byMode = ['site' => $count, 'online' => $count];
     $present = $all = 0.0;
     $negative = meeting_negative();
+    $eventId = (int) ($m['event_id'] ?? 0);
+    $phone = $eventId && function_exists('inroom_phone_units') ? inroom_phone_units($eventId) : [];
+    $tally = function_exists('card_tally') ? card_tally((int) $m['id']) : null;   // null = jmenovité hlasování
+    $groupOf = $tally !== null ? card_unit_groups() : [];
+    $cards = $tally !== null ? card_voters($eventId, $p) : [];
     $units = [];   // jmenovitý stav k zafixování při uzavření (protokol hlasování)
     foreach ($p['rows'] as $r) {
         $all += $r['weight'];
         if ($r['mode'] === 'self' || $r['mode'] === 'proxy' || $r['mode'] === 'online') {
-            // Online přítomný, který nehlasoval, se zdržel (mlčení online může být jen výpadek spojení).
-            $c = $votes[(int) $r['id']] ?? ($r['mode'] !== 'online' && $negative ? 'yes' : 'abstain');
-            $units[(int) $r['id']] = ['mode' => $r['mode'], 'choice' => $c, 'pct' => round((float) ($r['pct'] ?? 0), 4)];
+            $uid = (int) $r['id'];
+            $isPhone = $r['mode'] === 'self' && isset($phone[$uid]);
+            $present += $r['weight'];
+            if ($tally !== null && !$isPhone && $r['mode'] !== 'online') {
+                // Karta: hlas se sčítá po skupinách (card_apply níže), jmenovitě není známý.
+                $units[$uid] = ['mode' => $r['mode'], 'choice' => 'card', 'group' => $groupOf[$uid]['id'] ?? 0, 'pct' => round((float) ($r['pct'] ?? 0), 4)];
+                continue;
+            }
+            // Online i mobilem v sále: kdo nehlasoval, zdržel se (mlčení může být jen výpadek spojení).
+            $c = $votes[$uid] ?? ($r['mode'] !== 'online' && !$isPhone && $negative ? 'yes' : 'abstain');
+            $units[$uid] = ['mode' => $r['mode'], 'choice' => $c, 'pct' => round((float) ($r['pct'] ?? 0), 4)] + ($isPhone ? ['via' => 'phone'] : []);
             $sum[$c] += $r['weight'];
             $count[$c]++;
-            $byMode[$r['mode'] === 'online' ? 'online' : 'site'][$c]++;
-            $present += $r['weight'];
+            if ($isPhone) {
+                $byMode['phone'] ??= ['yes' => 0, 'no' => 0, 'abstain' => 0];
+                $byMode['phone'][$c]++;
+            } else {
+                $byMode[$r['mode'] === 'online' ? 'online' : 'site'][$c]++;
+            }
         }
     }
+    $cardRes = $tally !== null ? card_apply($cards, $tally, $negative ? 'yes' : 'abstain', $sum, $count, $byMode) : null;
     [$label, $basis, $num, $den, $strict] = MAJORITY[$m['majority']] ?? MAJORITY['half'];
     $base = $basis === 'all' ? $all : $present;
     $ratio = $base > 0 ? $sum['yes'] / $base : 0.0;
@@ -108,10 +128,14 @@ function motion_result(array $m, array $p): array
     $pct = fn(float $x) => $present > 0 ? $x / $present * 100 : 0.0;
     return ['yes' => $pct($sum['yes']), 'no' => $pct($sum['no']), 'abstain' => $pct($sum['abstain']), 'count' => $count,
         'yesOfAll' => $all > 0 ? $sum['yes'] / $all * 100 : 0.0, 'basis' => $basis, 'label' => $label, 'quorate' => $p['quorate'],
-        'passed' => $p['quorate'] && $enough && $base > 0, 'presentPct' => $p['percent'], 'closed' => false, 'votes' => $votes, 'byMode' => $byMode, 'units' => $units, 'negative' => $negative];
+        'passed' => $p['quorate'] && $enough && $base > 0 && !($cardRes['over'] ?? []), 'presentPct' => $p['percent'], 'closed' => false, 'votes' => $votes, 'byMode' => $byMode, 'units' => $units, 'negative' => $negative]
+        + ($cardRes !== null ? ['cards' => $cardRes['groups'], 'cardsOver' => $cardRes['over']] : []);
 }
 function motion_verdict(array $r): string
 {
+    if (!empty($r['cardsOver'])) {
+        return 'Počty karet nesedí: ve skupině ' . implode(', ', $r['cardsOver']) . ' je zvednutých karet víc, než kolik je v sále hlasujících kartou. Přepočítejte je, nebo opravte prezenci.';
+    }
     if (!$r['quorate']) {
         return 'Shromáždění není usnášeníschopné – usnesení nelze přijmout.';
     }
@@ -147,9 +171,24 @@ function program_points(string $program): array
             continue;
         }
         $skip = (bool) preg_match('/^(zahájení|ukončení|závěr|podněty|diskuz|různé|informace|zpráva|účast|prezence|kontrola usnášeníschopnosti)/iu', $t);
+        // „Zahájení a volba zapisovatele“: o volbě (předsedajícího, zapisovatele, ověřovatele) se hlasuje, i když je ve stejném bodě se zahájením.
+        if ($skip && preg_match('/(?<!\pL)(volba|volí|zvolení|schválení|schvaluje)(?!\pL)/iu', $t)) {
+            $skip = false;
+        }
         $out[] = [mb_substr($t, 0, 300), !$skip];
     }
     return $out;
+}
+/**
+ * Kandidáti na návrhy k hlasování: [[znění, hlasuje se?, většina], …]. U shromáždění z bodů programu (přepínač „hlasuje se“,
+ * znění návrhu usnesení – app/ext/shromazdeni_lib.php), jinak odhadem z textového programu.
+ */
+function meeting_program_candidates(array $ev): array
+{
+    if (function_exists('assembly_points') && assembly_is($ev) && ($pts = assembly_points((int) $ev['id']))) {
+        return array_map(fn($pt) => [assembly_point_motion($pt), (bool) $pt['vote'], isset(MAJORITY[$pt['majority']]) ? $pt['majority'] : 'half'], $pts);
+    }
+    return array_map(fn($x) => [$x[0], $x[1], 'half'], program_points((string) ($ev['program'] ?? '')));
 }
 /** Návrhy k termínu s výsledky. */
 function meeting_motions(int $eventId, array $p): array
@@ -217,6 +256,10 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
     }
     if ($do === 'reset') {
         q("DELETE FROM event_presence WHERE event_id = ? AND mode <> 'online'", [$id]);
+        if (function_exists('assembly_ready')) {
+            assembly_ready();
+            q('DELETE FROM meeting_inroom WHERE event_id = ?', [$id]);   // kdo hlasuje mobilem se zapíše znovu s prezencí
+        }
         audit('presence', 'Prezence vynulována');
         flash('Prezence na místě byla vynulována (online připojení zůstali). Plné moci zůstaly nahrané.');
         redirect('/admin/terminy/' . $id . '/prezence-na-miste');
@@ -234,14 +277,15 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
         redirect('/admin/terminy/' . $id . '/prezence-na-miste#navrhy');
     }
     if ($do === 'motion-program') {
-        $points = program_points((string) val('SELECT program FROM events WHERE id = ?', [$id]));
+        $points = meeting_program_candidates(one('SELECT * FROM events WHERE id = ?', [$id]) ?? ['id' => $id, 'program' => '']);
         $have = array_flip(array_column(all('SELECT title FROM meeting_motions WHERE event_id = ?', [$id]), 'title'));
         $sort = (int) val('SELECT COALESCE(MAX(sort), 0) FROM meeting_motions WHERE event_id = ?', [$id]);
         $added = 0;
         foreach ((array) ($_POST['points'] ?? []) as $i) {
             $t = $points[(int) $i][0] ?? null;
             if ($t !== null && !isset($have[$t])) {
-                q("INSERT INTO meeting_motions (event_id, title, majority, sort, status, closed_at) VALUES (?,?,?,?,'open','')", [$id, $t, 'half', ++$sort]);
+                q("INSERT INTO meeting_motions (event_id, title, majority, sort, status, closed_at) VALUES (?,?,?,?,'open','')", [$id, $t, $points[(int) $i][2] ?? 'half', ++$sort]);
+                $have[$t] = true;
                 $added++;
             }
         }
@@ -258,10 +302,15 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
             }
         } elseif ($do === 'motion-delete') {
             q('DELETE FROM meeting_votes WHERE motion_id = ?', [$m['id']]);
+            function_exists('card_mode_set') && card_mode_set((int) $m['id'], false);
             q('DELETE FROM meeting_motions WHERE id = ?', [$m['id']]);
         } elseif ($do === 'motion-close') {
             $r = motion_result($m, presence($id));
             unset($r['closed']);
+            if (!empty($r['cardsOver'])) {
+                flash(motion_verdict($r) . ' Návrh zůstal otevřený.', 'error');
+                redirect('/admin/terminy/' . $id . '/prezence-na-miste#m' . $m['id']);
+            }
             q("UPDATE meeting_motions SET status = 'closed', result = ?, closed_at = ? WHERE id = ?", [json_encode($r, JSON_UNESCAPED_UNICODE), date('Y-m-d H:i:s'), $m['id']]);
             if (function_exists('hybrid_live_set')) {
                 hybrid_live_end($id, (int) $m['id'], (int) $admin['id'], false);   // uzavřením končí i hlasování online
@@ -274,8 +323,9 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
         } elseif ($do === 'vote-rest' && $m['status'] !== 'closed' && isset(MOTION_CHOICES[post('choice')])) {
             // Aktivní hlasování v sále: po sečtení rukou zapíše zvolený hlas všem přítomným v sále, kteří ještě hlas zapsaný nemají.
             $n = 0;
+            $phone = function_exists('inroom_phone_units') ? inroom_phone_units($id) : [];
             foreach (presence($id)['rows'] as $r) {
-                if (in_array($r['mode'], ['self', 'proxy'], true) && !val('SELECT 1 FROM meeting_votes WHERE motion_id = ? AND unit_id = ?', [$m['id'], $r['id']])) {
+                if (in_array($r['mode'], ['self', 'proxy'], true) && !isset($phone[(int) $r['id']]) && !val('SELECT 1 FROM meeting_votes WHERE motion_id = ? AND unit_id = ?', [$m['id'], $r['id']])) {
                     q('INSERT INTO meeting_votes (motion_id, unit_id, choice) VALUES (?,?,?)', [$m['id'], $r['id'], post('choice')]);
                     votelog(['event_id' => $id, 'motion_id' => $m['id'], 'unit_id' => $r['id'], 'user_id' => $admin['id'], 'action' => 'vote', 'choice' => post('choice'), 'method' => 'site', 'detail' => 'hromadně – ostatní v sále']);
                     $n++;
@@ -286,14 +336,16 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
         } elseif ($do === 'vote' && $m['status'] !== 'closed') {
             $choice = post('choice');
             $unit = (int) post('unit_id');
-            // Online přítomný hlasuje sám na webu (ověřený přihlášením); výbor jeho hlas nezapisuje ani nepřepisuje.
-            if (val("SELECT 1 FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode = 'online'", [$id, $unit])) {
+            // Online přítomný (a v sále hlasující mobilem) hlasuje sám na webu (ověřený přihlášením); výbor jeho hlas nezapisuje ani nepřepisuje.
+            $isPhone = function_exists('inroom_phone_units') && isset(inroom_phone_units($id)[$unit]);
+            if ($isPhone || val("SELECT 1 FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode = 'online'", [$id, $unit])) {
+                $msg = $isPhone ? 'Jednotka v sále hlasuje mobilem – hlasuje sama na webu. Když jí mobil nefunguje, přepněte ji v prezenci na hlasování kartou.' : 'Jednotka je přítomná online – hlasuje sama na webu.';
                 if (post('ajax') === '1') {
                     header('Content-Type: application/json; charset=utf-8');
-                    echo json_encode(['ok' => false, 'error' => 'Jednotka je přítomná online – hlasuje sama na webu.'], JSON_UNESCAPED_UNICODE);
+                    echo json_encode(['ok' => false, 'error' => $msg], JSON_UNESCAPED_UNICODE);
                     exit;
                 }
-                flash('Jednotka je přítomná online – hlasuje sama na webu.', 'error');
+                flash($msg, 'error');
                 redirect('/admin/terminy/' . $id . '/prezence-na-miste#m' . $m['id']);
             }
             // Negativní hlasování: „pro“ je výchozí, zapisuje se jen proti / zdržel se. Aktivní hlasování: každý hlas výslovně.
@@ -325,9 +377,12 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
         q("INSERT INTO event_presence (event_id, unit_id, mode, proxy_name, proxy_ok, checked_by, checked_at) VALUES (?,?,?,?,?,?,?)
             ON CONFLICT(event_id, unit_id) DO UPDATE SET mode = excluded.mode, proxy_name = excluded.proxy_name, proxy_ok = excluded.proxy_ok, checked_by = excluded.checked_by, checked_at = excluded.checked_at",
             [$id, $unitId, $mode, $proxy, $mode === 'proxy' && post('proxy_ok') === '1' ? 1 : 0, $admin['id'], date('Y-m-d H:i:s')]);
+        // Osobně přítomný hlasuje v sále mobilem, nebo kartou (app/ext/shromazdeni_lib.php); zmocněnec vždy kartou.
+        function_exists('inroom_set') && inroom_set($id, $unitId, $mode === 'self' && post('phone') === '1');
     } else {
         // Online připojeného vlastníka neodhlásí výbor uložením prezence – odchází sám tlačítkem „Odcházím“.
         q("DELETE FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode <> 'online'", [$id, $unitId]);
+        function_exists('inroom_set') && inroom_set($id, $unitId, false);
     }
     if (post('ajax') === '1') {
         header('Content-Type: application/json; charset=utf-8');
@@ -338,7 +393,7 @@ $route('POST', '/admin/terminy/(\d+)/prezence-na-miste', function (int $id) {
                 $motions[$m['id']] = motion_summary($m['res']);
             }
         }
-        echo json_encode(['ok' => true, 'motions' => $motions] + presence_summary($p), JSON_UNESCAPED_UNICODE);
+        echo json_encode(['ok' => true, 'motions' => $motions, 'phone' => function_exists('inroom_phone_units') ? count(inroom_phone_units($id)) : 0] + presence_summary($p), JSON_UNESCAPED_UNICODE);
         exit;
     }
     redirect('/admin/terminy/' . $id . '/prezence-na-miste#j' . $unitId);
@@ -362,7 +417,7 @@ $route('POST', '/terminy/(\d+)/plna-moc/nahrat', function (int $id) {
     } else {
         flash('Děkujeme, podepsaná plná moc je nahraná. Výbor ji uvidí u prezence; originál ať má zmocněnec s sebou, pokud ho stanovy vyžadují.');
     }
-    redirect('/terminy/' . $id . '#j' . $unitId);
+    redirect((function_exists('assembly_event_path') ? assembly_event_path($id) : '/terminy/' . $id) . '#j' . $unitId);
 });
 $route('GET', '/terminy/(\d+)/plna-moc/soubor', function (int $id) {
     require_login();

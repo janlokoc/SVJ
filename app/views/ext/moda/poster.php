@@ -3,6 +3,8 @@
 <div class="poster-tools no-print">
   <a class="btn btn-small btn-ghost" href="<?= url('/admin') ?>">← Administrace</a>
   <button class="btn btn-small" type="button" data-print>Vytisknout</button>
+  <a class="btn btn-small btn-ghost" href="<?= url('/admin/plakat/schranky') ?>">Pozvánky do schránek (pro každou jednotku)</a>
+  <a class="btn btn-small btn-ghost" href="<?= url('/admin/vyveska/tisk') ?>">Vývěska k tisku na nástěnku</a>
   <?php if ($hasJoin): ?>
     <a class="btn btn-small btn-ghost" href="<?= url('/admin/plakat?odkaz=' . ($withJoin ? '0' : '1')) ?>"><?= $withJoin ? 'QR kód jen s adresou webu' : 'QR kód s odkazem pro přihlášení k jednotce' ?></a>
   <?php else: ?>

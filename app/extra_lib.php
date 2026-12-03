@@ -301,6 +301,7 @@ const EXPORT_SKIP = [
     'meter_api_log' => 'technický záznam pokusů o automatický příjem odečtů (IP, odmítnuté klíče)',
     'api_keys' => 'tajné API klíče (hash) – po obnově na jiném serveru se vydají nové',
     'api_log' => 'technický záznam volání API (IP, stavové kódy)',
+    'bank_tokens' => 'tokeny Fio API k bankovním účtům – tajné; po obnově je výbor vloží znovu (účty jsou v bank_accounts)',
     'psd2_links' => 'propojení s bankou platí jen u účtu služby u poskytovatele PSD2; po obnově se banka propojí znovu (platby jsou v bank_tx)',
     'psd2_accounts' => 'účty k propojení psd2_links – viz tam',
     'reports' => 'hlášení chyb a podnětů provozovateli služby (na platformě jsou v databázi služby), ne data domu',

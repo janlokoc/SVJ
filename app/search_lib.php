@@ -553,6 +553,25 @@ function site_search(string $q): array
             $groups[$key] = [$label, array_slice($rows, 0, 30), count($rows)];
         }
     };
+    // Správce: stránky administrace (i podle slov z ADMIN_SEARCH_WORDS a názvu spojené položky) a články nápovědy – nahoře.
+    if ($admin) {
+        $rows = [];
+        foreach (admin_search_pages() as $href => [$label, $words]) {
+            if (($s = $hit([$label, $words])) !== null) {
+                $rows[] = [$label, $href, '', 'Administrace', $s + 100];
+            }
+        }
+        $add('administrace', 'Stránky administrace', $rows);
+        if (defined('HELP') && function_exists('help_visible')) {
+            $rows = [];
+            foreach (HELP as $slug => $h) {
+                if (help_visible($slug) && ($s = $hit([$h[0], $h[1]])) !== null) {
+                    $rows[] = [$h[0], '/admin/napoveda/' . $slug, $h[1], 'Nápověda', $s];
+                }
+            }
+            $add('napoveda', 'Nápověda', $rows);
+        }
+    }
     if (feature_on('aktuality')) {
         $rows = [];
         foreach (all('SELECT id, title, body, published_at FROM posts WHERE ' . vis_sql() . " AND published_at <= date('now','localtime')") as $r) {

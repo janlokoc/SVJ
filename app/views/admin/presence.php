@@ -1,7 +1,8 @@
 <?php /* Prezence na místě: $ev, $p (presence()), $errors */
-$s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na-miste'; ?>
+$s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na-miste';
+$phoneUnits = function_exists('inroom_phone_units') ? inroom_phone_units((int) $ev['id']) : [];   // osobně přítomní, kteří v sále hlasují mobilem ?>
 <div class="wrap page">
-  <p class="crumbs"><a href="<?= url('/admin/terminy/' . $ev['id'] . '/ucast') ?>">← Přihlášky na termín</a></p>
+  <p class="crumbs"><a href="<?= url('/admin/shromazdeni/' . $ev['id']) ?>">← Shromáždění: <?= e($ev['title']) ?></a></p>
   <header class="page-head"><h1>Prezence na místě</h1>
     <p class="lead"><?= e($ev['title']) ?> · <?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?>. U každé jednotky klikněte, zda je vlastník přítomen osobně, nebo ho zastupuje zmocněnec – podíly se sčítají hned. <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p></header>
   <?php foreach ($errors as $err): ?><div class="flash flash-error"><?= e($err) ?></div><?php endforeach ?>
@@ -34,6 +35,7 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
               <label><input type="radio" name="mode" value=""<?= $mode === '' ? ' checked' : '' ?>><span>Nepřítomen</span></label>
               <?php foreach (PRESENCE as $k => $label): ?><label><input type="radio" name="mode" value="<?= $k ?>"<?= $mode === $k ? ' checked' : '' ?>><span><?= $label ?></span></label><?php endforeach ?>
             </fieldset>
+            <?php if (function_exists('inroom_set')): ?><label class="check presence-phone"<?= $mode === 'self' ? '' : ' hidden' ?>><input type="checkbox" name="phone" value="1"<?= isset($phoneUnits[(int) $r['id']]) ? ' checked' : '' ?>> hlasuje mobilem <small class="muted">(jinak kartou)</small></label><?php endif ?>
             <div class="presence-proxy"<?= $mode === 'proxy' ? '' : ' hidden' ?>>
               <label><span class="sr-only">Jméno zmocněnce</span><input type="text" name="proxy_name" value="<?= e($proxy) ?>" placeholder="jméno zmocněnce" maxlength="190"></label>
               <?php if (!$r['file_id']): ?><label class="check"><input type="checkbox" name="proxy_ok" value="1"<?= $r['proxy_ok'] ? ' checked' : '' ?>> plná moc předložena</label><?php endif ?>
@@ -59,7 +61,7 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
     <?php if ($negative): ?><p class="hint">Negativní hlasování podle stanov (<?= e(setting('meeting_negative_ref')) ?>): přečtěte návrh, zeptejte se „Kdo je proti? Kdo se zdržel?“ a u těch jednotek to klikněte. Ostatní přítomní v sále se počítají jako pro. Online přítomní hlasují sami.</p>
     <?php else: ?><p class="hint">Aktivní hlasování: zeptejte se „Kdo je pro? Kdo je proti? Kdo se zdržel?“ a u jednotek v sále zapište hlas – po sečtení můžete zbylým přítomným v sále zapsat stejný hlas najednou. Kdo nemá hlas zapsaný, počítá se jako zdržel se. Online přítomní hlasují sami. (Negativní hlasování lze zapnout v Nastavení, jen pokud ho připouštějí stanovy.)</p><?php endif ?>
     <p class="hint">Procenta jsou z hlasů přítomných podle podílů; usnášeníschopnost se počítá u každého hlasování z aktuální prezence. Po skončení hlasování návrh uzavřete – výsledek i jmenovitý stav se zafixují a pozdější odchody je nezmění.</p>
-    <?php foreach ($motions as $i => $m): $r = $m['res']; $ms = motion_summary($r); $closed = $m['status'] === 'closed'; ?>
+    <?php foreach ($motions as $i => $m): $r = $m['res']; $ms = motion_summary($r); $closed = $m['status'] === 'closed'; $cardMode = !$closed && function_exists('card_tally') && card_tally((int) $m['id']) !== null; ?>
       <article class="card motion<?= $r['passed'] ? ' is-passed' : '' ?><?= $closed ? ' is-closed' : '' ?>" id="m<?= $m['id'] ?>" data-motion="<?= $m['id'] ?>">
         <header class="motion-head"><h3><?= $i + 1 ?>. <?= e($m['title']) ?></h3>
           <p class="muted">Potřeba: <?= e((MAJORITY[$m['majority']] ?? MAJORITY['half'])[0]) ?><?= $closed ? ' · uzavřeno ' . e(cz_datetime($m['closed_at'])) : '' ?></p></header>
@@ -69,15 +71,16 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
         <p class="motion-counts">Pro <strong data-m="yes"><?= $ms['yes'] ?></strong> (<span data-m="cyes"><?= $ms['cyes'] ?></span>) · proti <strong data-m="no"><?= $ms['no'] ?></strong> (<span data-m="cno"><?= $ms['cno'] ?></span>) · zdrželo se <strong data-m="abstain"><?= $ms['abstain'] ?></strong> (<span data-m="cabstain"><?= $ms['cabstain'] ?></span>) <small class="muted">– procenta z přítomných, v závorce počet jednotek</small></p>
         <p class="motion-verdict"><strong data-m="verdict"><?= e($ms['verdict']) ?></strong></p>
         <?php if (function_exists('hybrid_motion_split')): ?><p class="hint" data-m="online"><?= e(hybrid_motion_split($r)) ?></p><?php endif ?>
-        <?php if (!$closed): ?>
+        <?php if (function_exists('assembly_motion_panel')) { assembly_motion_panel($ev, $p, $m, $r); } ?>
+        <?php if (!$closed && !$cardMode): ?>
         <details class="motion-votes"<?= $i === count($motions) - 1 ? ' open' : '' ?>><summary><?= $negative ? 'Kdo je proti a kdo se zdržel' : 'Hlasy v sále' ?> <small class="muted">– v sále klikněte, online hlasují sami</small></summary>
           <?php if (!$negative): ?><form method="post" action="<?= url($base) ?>" class="inline-form vote-rest"><?= csrf_field() ?><input type="hidden" name="do" value="vote-rest"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>">
             <span class="muted">Všem v sále bez zapsaného hlasu:</span> <?php foreach (MOTION_CHOICES as $k => $label): ?><button class="btn btn-small btn-ghost" name="choice" value="<?= $k ?>" type="submit"><?= e($label) ?></button><?php endforeach ?></form><?php endif ?>
           <ul class="vote-list">
-          <?php foreach ($p['rows'] as $u): $isOnline = ($u['mode'] ?? '') === 'online'; $c = $r['votes'][(int) $u['id']] ?? ($isOnline || !$negative ? null : 'yes'); ?>
+          <?php foreach ($p['rows'] as $u): $isPhone = ($u['mode'] ?? '') === 'self' && isset($phoneUnits[(int) $u['id']]); $isOnline = ($u['mode'] ?? '') === 'online' || $isPhone; $c = $r['votes'][(int) $u['id']] ?? ($isOnline || !$negative ? null : 'yes'); ?>
             <li data-unit="<?= $u['id'] ?>"<?= $u['mode'] ? '' : ' hidden' ?> class="<?= $isOnline ? 'is-online' : 'is-site' ?>">
               <?php if ($isOnline): ?>
-              <p class="vote-form"><span class="vote-unit"><strong><?= e(unit_name($u)) ?></strong> <span class="tag hybrid-online-tag">online</span> <small class="muted"><?= e($u['owner_note']) ?></small></span>
+              <p class="vote-form"><span class="vote-unit"><strong><?= e(unit_name($u)) ?></strong> <span class="tag hybrid-online-tag"><?= $isPhone ? 'mobilem v sále' : 'online' ?></span> <small class="muted"><?= e($u['owner_note']) ?></small></span>
                 <span class="vote-online"><?= $c ? 'hlasoval(a) na webu: <strong>' . e(MOTION_CHOICES[$c]) . '</strong>' : '<span class="muted">nepotvrdil(a) – počítá se „zdržel se“</span>' ?></span></p>
               <?php else: ?>
               <form method="post" action="<?= url($base) ?>" class="vote-form"><?= csrf_field() ?><input type="hidden" name="do" value="vote"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>"><input type="hidden" name="unit_id" value="<?= $u['id'] ?>">
@@ -104,16 +107,16 @@ $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na
         </div>
       </article>
     <?php endforeach ?>
-    <?php $have = array_flip(array_column($motions, 'title')); $points = array_filter(program_points($ev['program']), fn($pt) => !isset($have[$pt[0]])); ?>
+    <?php $have = array_flip(array_column($motions, 'title')); $points = array_filter(meeting_program_candidates($ev), fn($pt) => !isset($have[$pt[0]])); ?>
     <?php if ($points): ?>
     <form method="post" action="<?= url($base) ?>" class="card form motion-program"><?= csrf_field() ?><input type="hidden" name="do" value="motion-program">
       <h3>Návrhy z programu</h3>
-      <p class="hint">Zaškrtnuté body programu se stanou návrhy k hlasování (nadpoloviční většina přítomných; u každého ji pak můžete změnit). Zahájení, diskuzi a ukončení web nepředvybral – hlasuje se jen o bodech, o kterých se rozhoduje.</p>
+      <p class="hint">Zaškrtnuté body programu se stanou návrhy k hlasování se zněním návrhu usnesení a většinou z programu (u každého je pak můžete změnit). Předvybrané jsou body, u kterých je v programu „hlasuje se“.</p>
       <fieldset class="checks"><?php foreach ($points as $i => [$text, $vote]): ?><label class="check"><input type="checkbox" name="points[]" value="<?= $i ?>"<?= $vote ? ' checked' : '' ?>> <?= e($text) ?></label><?php endforeach ?></fieldset>
       <button class="btn" type="submit">Vytvořit návrhy</button>
     </form>
     <?php elseif ($ev['program'] === '' && !$motions): ?>
-      <p class="hint">Tip: když k termínu napíšete <a href="<?= url('/admin/terminy/' . $ev['id']) ?>">program</a>, web z jeho bodů nabídne návrhy k hlasování.</p>
+      <p class="hint">Tip: když ke shromáždění napíšete <a href="<?= url('/admin/shromazdeni/' . $ev['id'] . '/program') ?>">program po bodech</a>, web z bodů, o kterých se hlasuje, nabídne návrhy k hlasování.</p>
     <?php endif ?>
     <form method="post" action="<?= url($base) ?>" class="card form motion-new"><?= csrf_field() ?><input type="hidden" name="do" value="motion-add">
       <h3>Nový návrh k hlasování</h3>

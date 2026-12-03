@@ -12,6 +12,47 @@ return [
     ['version' => '2026.12.03.1', 'date' => '2026-12-03', 'pending' => true, 'title' => 'Jmenovka na zvonku podle obyvatele', 'items' => [
         ['new', 'Obyvatel si v Můj účet zvolí, co má být na jeho zvonku a schránce: jméno, vlastní text (např. Novákovi), nebo jen číslo bytu. Výbor to vidí u tisku štítků a může tisknout jména jen se souhlasem.'],
     ]],
+    ['version' => '2026.12.02.8', 'date' => '2026-12-02', 'title' => 'Face ID po každém přihlášení heslem', 'items' => [
+        ['new', 'Po přihlášení heslem web nabídne přihlašování Face ID nebo otiskem prstu i později, nejen po úplně prvním přihlášení. Nabídka se ukáže jednou, jen na zařízení, které to umí; „Teď ne“ platí pro dané zařízení.'],
+    ]],
+    ['version' => '2026.12.02.7', 'date' => '2026-12-02', 'title' => 'Snazší první přihlášení na mobilu', 'items' => [
+        ['new', 'Po aktivaci účtu web jednou větou řekne, co na něm vlastník najde, a pomůže přidat web na plochu telefonu: na Androidu tlačítkem, na iPhonu obrázkovým postupem.'],
+        ['new', 'Hned po aktivaci účtu jde zapnout přihlašování otiskem prstu nebo obličejem – bez dalšího zadávání hesla.'],
+    ]],
+    ['version' => '2026.12.02.6', 'date' => '2026-12-02', 'title' => 'Kratší menu, hledání v administraci a snazší registrace', 'items' => [
+        ['new', 'Menu administrace je kratší: související stránky jsou jedna položka se záložkami (Agenda výboru, Termíny a brigády, Žádosti a závady, Prostory, klíče a rezervace, Přehled správy…) a Připravujeme je sbalené.'],
+        ['new', 'Pole „Najít v administraci“ nahoře v menu: při psaní nechá jen odpovídající položky (najde i podle slov jako „banka“, „tisk“ nebo „dluh“); Enter otevře celé hledání.'],
+        ['new', 'Registrace obyvatel: jednotka se vybírá podle vchodu a patra („Vchod 12A · 3. patro – byt 5“), ne podle čísla z katastru. Kdo neví, zvolí „Nevím přesně“ a popíše, kde bydlí – jednotku pak vybere výbor při schválení.'],
+        ['fix', 'Hledání na webu najde správcům i stránky administrace a články nápovědy – dřív hledalo jen v obsahu (aktuality, dokumenty, termíny…).'],
+    ]],
+    ['version' => '2026.12.02.5', 'date' => '2026-12-02', 'title' => 'Tiskové sestavy pro nástěnku a schránky', 'items' => [
+        ['new', 'Tiskové sestavy: všechno, co web umí vytisknout, na jednom místě – nástěnka a schránky, shromáždění, hlasování a podklady pro výbor.'],
+        ['new', 'Vývěska na nástěnku pro sousedy bez internetu: vyberete, co na ní bude – registrace na web s QR kódem, oznámení celým textem, nejbližší shromáždění s programem, termíny, havarijní telefony a kontakty na výbor.'],
+        ['new', 'Pozvánky na web do schránek: pro každou jednotku zvlášť, s QR kódem, který rovnou vybere jednotku při registraci; výchozí jen pro jednotky, kde ještě nikdo nemá účet.'],
+        ['new', 'Kontakty k tisku: výbor, správa domu a havarijní telefony na jedné stránce A4.'],
+        ['new', 'Každá tisková sestava (zápis, prezenční listina, hlasovací lístky, vývěska, kontakty…) má na každé stránce dole QR kód a adresu stránky na webu, odkud je, a datum vytištění.'],
+    ]],
+    ['version' => '2026.12.02.4', 'date' => '2026-12-02', 'title' => 'Menu administrace a hlasování mobilem', 'items' => [
+        ['new', 'Formulář shromáždění vysvětluje, že prezenční shromáždění může mít hlasování mobilem v sále – bez videohovoru, bez online formy.'],
+        ['fix', 'Menu administrace: u stránek v části Připravujeme (např. Bankovní identita) se už nezvýrazňuje zároveň i Předplatné a kredit.'],
+    ]],
+    ['version' => '2026.12.02.3', 'date' => '2026-12-02', 'title' => 'Vlastní stránka Shromáždění a Fio banka naplno', 'items' => [
+        ['new', 'Shromáždění má vlastní sekci v administraci i v menu pro obyvatele: připravovaná shromáždění a archiv s výsledky usnesení a zápisy. Stránka shromáždění vede výbor po krocích svolání, příprava, na místě a po shromáždění a hlídá lhůtu pozvánky.'],
+        ['new', 'Program shromáždění po bodech: u každého bodu název, zda se o něm hlasuje, vysvětlení pro vlastníky a znění návrhu usnesení. Z bodů se skládá pozvánka, podklady k tisku, návrhy k hlasování i zápis.'],
+        ['new', 'Hlasování kartami po skupinách: jednotky se stejným podílem mají kartu stejné barvy a písmena. Skrutátor zapíše jen počty zvednutých karet, web je přepočítá podle podílů a ohlídá, že jich není víc, než je lidí v sále.'],
+        ['new', 'Hlasování mobilem v sále: kdo je na shromáždění osobně a má telefon, hlasuje na webu; ostatní kartami. Výsledek sečte všechny způsoby a zápis uvede, jak se hlasovalo.'],
+        ['new', 'Podepsaný zápis zveřejníte jedním nahráním přímo na stránce shromáždění – vlastníci ho uvidí spolu s výsledky.'],
+        ['new', 'Bankovní účty: víc účtů ve Fio bance (provozní, fond oprav) se zůstatkem na jednom místě; zůstatek fondu oprav se sám zapisuje do Plánu oprav.'],
+        ['new', 'Faktury do banky k podpisu: schválenou fakturu (i víc najednou) web pošle do Fio jako platební příkaz – zaplatí se, až ho podepíšete v bankovnictví. Po zaplacení se faktura podle výpisu sama označí jako zaplacená.'],
+        ['new', 'Platby bez variabilního symbolu: po ručním přiřazení si web zapamatuje účet plátce a další jeho platby přiřadí k jednotce sám.'],
+        ['new', 'Automatické upomínky dlužníkům od zvolené částky, nejvýš jednou za zvolený počet dní.'],
+        ['new', 'Hlídání tokenu Fio: e-mail výboru 14 dní před koncem platnosti a hned, když banka token odmítne.'],
+        ['fix', 'Upozornění „Nedoplatek na zálohách“ na úvodní stránce a potvrzení o dluzích při prodeji bytu počítají i platby, které už přišly do banky.'],
+        ['fix', 'Dokumenty: čtení dokumentů pomocí AI omylem navrhovalo název „Stanovy společenství“ i zápisům a jiným dokumentům, které stanovy jen zmiňují („viz stanovy“). Už přejmenované dokumenty web ukáže v Dokumentech a nabídne jejich nové přečtení.'],
+        ['fix', 'Štítky na zvonky a schránky se zase tisknou na arch A4 bez okrajů – po úpravě okrajů tisku 2. 12. dostaly okraje běžného tisku a arch se posunul.'],
+        ['fix', 'Nápověda ke katastru uváděla starou cenu kontroly 149 Kč; správně je 120 Kč bez DPH za list vlastnictví.'],
+        ['fix', 'Program shromáždění: bod „Zahájení a volba zapisovatele“ web nabídne k hlasování (dřív ho kvůli slovu „Zahájení“ vynechal).'],
+    ]],
     ['version' => '2026.12.02.2', 'date' => '2026-12-02', 'title' => 'Oprava tisku a úplný export dat domu', 'items' => [
         ['fix', 'Tištěné dokumenty (prezenční listina, podklady na shromáždění, plné moci, protokoly) mají zase okraje stránky – dřív se tiskly až k okraji papíru a tiskárna je ořízla.'],
         ['fix', 'Data a smlouva: ZIP „všechna data domu“ a záloha v administraci nově obsahují i vyúčtování a námitky, plán oprav, smlouvy, hlasování per rollam, vlákna k jednotkám, inzeráty, účast na shromáždění online, předpisy a platby z účetnictví a z banky, historii odečtů, hlídání rejstříků, žádosti o přiřazení k jednotce a záznam odeslaných e-mailů a SMS. Ze zálohy se tato data i obnoví.'],

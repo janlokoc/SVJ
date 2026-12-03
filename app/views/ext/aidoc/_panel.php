@@ -3,15 +3,21 @@
 if (!function_exists('aidoc_on') || !aidoc_on()) {
     return;
 }
+$aidocFix = aidoc_core_fix_open();
 $aidocPending = aidoc_pending_count();
 $aidocOpen = aidoc_open_suggestions();
-if (!$aidocPending && !$aidocOpen && !aidoc_error_rows(1)) {
+if (!$aidocPending && !$aidocOpen && !$aidocFix && !aidoc_error_rows(1)) {
     return;
 }
 $aidocLeft = aidoc_quota_left();
 ?>
 <section class="card aidoc-panel" id="ai-navrhy">
   <h2 class="h-small">Údaje z dokumentů pomocí AI</h2>
+  <?php if ($aidocFix): ?>
+  <div class="flash flash-info aidoc-fix"><p><strong>Omluva a oprava:</strong> web dřív poznal „Stanovy“ i podle zmínky v textu (např. „viz stanovy“ v zápisu) a navrhl tak špatný název. Tyto dokumenty ho mají dosud (<?= count($aidocFix) ?>): 
+    <?php foreach (array_slice($aidocFix, 0, 12) as $i => $fx): ?><?= $i ? ', ' : '' ?><a href="<?= url('/admin/dokumenty/' . (int) $fx['id']) ?>"><?= e($fx['original_name'] ?: $fx['title']) ?></a><?php endforeach ?><?= count($aidocFix) > 12 ? ' …' : '' ?>.
+    Analyzujte je znovu (tlačítko níže) a návrhy názvů použijte, nebo název opravte ručně u dokumentu.</p></div>
+  <?php endif ?>
   <?php if ($aidocPending && !is_audit()): ?>
     <form method="post" action="<?= url('/admin/dokumenty/analyzovat') ?>" class="aidoc-batch"><?= csrf_field() ?>
       <button class="btn btn-small" type="submit">Analyzovat dosud nezpracované dokumenty (<?= $aidocPending ?>)</button>

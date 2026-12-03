@@ -1,5 +1,5 @@
 <div class="wrap page">
-  <header class="page-head row"><h1>Kontakty</h1><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Nový kontakt</a></header>
+  <header class="page-head row"><h1>Kontakty</h1><span class="actions"><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Nový kontakt</a> <a class="btn btn-ghost" href="<?= url('/admin/kontakty/tisk') ?>">Vytisknout</a></span></header>
   <table class="table">
     <thead><tr><th>Jméno</th><th>Skupina</th><th>Funkce</th><th>Telefon</th><th>E-mail</th><th></th></tr></thead>
     <tbody>

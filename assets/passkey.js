@@ -30,6 +30,7 @@
     var reg = form.hasAttribute('data-passkey-register');
     form.addEventListener('submit', function (ev) {
       if (form.getAttribute('data-ready') === '1') return;
+      if (ev.submitter && ev.submitter.hasAttribute('data-pk-skip')) return;   // „Teď ne“ – běžné odeslání bez passkey
       ev.preventDefault();
       options(form).then(function (o) {
         o.challenge = b64u.dec(o.challenge);

@@ -90,6 +90,38 @@ $route('GET', '/admin/plakat', function () {
     render('ext/moda/poster', ['title' => 'Plakát do vchodu', 'p' => moda_poster($withJoin), 'hasJoin' => $hasJoin, 'withJoin' => $withJoin]);
 });
 
+// Pozvánky do schránek (jedna stránka na jednotku) a vývěska k vytištění na nástěnku.
+$route('GET', '/admin/plakat/schranky', function () {
+    require_admin();
+    $all = ($_GET['vse'] ?? '') === '1';
+    render('ext/moda/letters', ['title' => 'Pozvánky do schránek', 'letters' => moda_letters($all), 'all' => $all, 'p' => moda_poster(false),
+        'hasJoin' => moda_join_link() !== '', 'contact' => moda_print_contact()]);
+});
+// Patička tiskových sestav (QR kód zdroje na každé stránce): CSS se okrajovým polem @page, viz print_source_css().
+$route('GET', '/tisk/zdroj\.css', function () {
+    require_login();
+    header('Content-Type: text/css; charset=utf-8');
+    header('Cache-Control: private, max-age=0');
+    echo print_source_css((string) ($_GET['z'] ?? ''));
+    exit;
+});
+$route('GET', '/admin/tisk', function () {
+    require_admin();
+    render('ext/moda/print_hub', ['title' => 'Tiskové sestavy', 'groups' => moda_print_catalog()]);
+});
+$route('GET', '/admin/kontakty/tisk', function () {
+    require_admin();
+    render('ext/moda/contacts_print', ['title' => 'Kontakty k tisku', 'groups' => moda_contacts_print(), 'p' => moda_poster(false)]);
+});
+$route('GET', '/admin/vyveska/tisk', function () {
+    require_admin();
+    $ids = isset($_GET['p']) ? array_map('intval', (array) $_GET['p']) : null;
+    // Formulář výběru posílá vždy „f=1“, takže prázdný výběr částí znamená „nic“, ne výchozí stav.
+    $parts = isset($_GET['f']) ? array_values(array_intersect(array_keys(BOARD_PRINT_PARTS), (array) ($_GET['cast'] ?? []))) : array_keys(BOARD_PRINT_PARTS);
+    $ids = isset($_GET['f']) ? array_map('intval', (array) ($_GET['p'] ?? [])) : $ids;
+    render('ext/moda/board_print', ['title' => 'Vývěska k tisku', 'b' => moda_board_print($ids), 'parts' => $parts]);
+});
+
 // ---------- Připomenutí hlasování ----------
 
 $route('POST', '/admin/hlasovani/(\d+)/pripomenout', function (int $id) {

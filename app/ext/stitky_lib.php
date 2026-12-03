@@ -495,6 +495,7 @@ function stitky_css(array $t): string
 {
     $mm = fn(float $v) => rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.') . 'mm';
     $per = $t['cols'] * $t['rows'];
+    // Běžný tisk webu má okraje (@page v style.css); tento styl se vkládá za style.css (layout_bare), takže nulové okraje archu mají přednost.
     $css = "@page { size: A4 portrait; margin: 0; }\n";
     $css .= '.stitky-sheet { width: ' . $mm(STITKY_A4[0]) . '; height: ' . $mm(STITKY_A4[1]) . "; }\n";
     $css .= '.stitky-l { width: ' . $mm($t['w']) . '; height: ' . $mm($t['h']) . '; font-family: ' . STITKY_FONTS[$t['font']][1] . '; font-size: ' . $t['size'] . 'pt; font-weight: ' . ($t['bold'] ? 700 : 400)

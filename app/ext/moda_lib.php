@@ -19,6 +19,7 @@ const POLL_REMIND_GAP = 86400;       // připomenutí hlasování nejvýš jedno
 const EXPORT_FREE_DAYS = 30;         // export dat v edici bez zálohy: jednou za 30 dní
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/plakat'] = ['Plakát do vchodu', 'Komunikace'];
+$GLOBALS['EXT_ADMIN_NAV']['/admin/tisk'] = ['Tiskové sestavy', 'Komunikace'];
 $GLOBALS['EXT_ADMIN_NAV']['/admin/data-domu'] = ['Data a smlouva', 'Správa webu'];
 
 // Export dat domu: nastavení přehledu e-mailem a odeslané připomínky hlasování.
@@ -387,6 +388,148 @@ function moda_poster(bool $withJoin): array
         'web' => preg_replace('~^https?://~', '', rtrim($web, '/')), 'target' => $target, 'join' => $join !== '',
         'qr' => qr_svg($target, $join !== '' ? 'QR kód pro přihlášení k jednotce' : 'QR kód s adresou webu'), 'steps' => $steps, 'contact' => $contact];
 }
+
+// ---------- Tisk pro lidi bez internetu: pozvánky do schránek a vývěska na nástěnku (12/2026) ----------
+
+/** Kontakt na výbor pro tištěné materiály: e-mail pro odpovědi, jinak první telefon a e-mail z kontaktů výboru. */
+function moda_print_contact(): string
+{
+    $c = one("SELECT * FROM contacts WHERE grp = 'vybor' AND (phone <> '' OR email <> '') ORDER BY sort, id LIMIT 1");
+    $parts = $c ? array_filter([trim(($c['role'] !== '' ? $c['role'] . ' ' : '') . $c['name']), $c['phone'], $c['email']]) : [];
+    if (!$parts) {
+        $mail = moda_poster(false)['contact'];
+        return $mail;
+    }
+    return implode(', ', $parts);
+}
+/**
+ * Pozvánky do schránek: jedna stránka na jednotku. QR kód vede na formulář přihlášení s předvybranou jednotkou (je-li odkaz
+ * pro přiřazení zapnutý), jinak na adresu webu. $all = false: jen jednotky, ke kterým ještě nikdo nemá účet.
+ */
+function moda_letters(bool $all = false): array
+{
+    $join = moda_join_link();
+    $web = absolute_url('/');
+    $out = [];
+    foreach (all_units() as $un) {
+        $accounts = (int) val('SELECT COUNT(*) FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE uu.unit_id = ? AND u.active = 1', [$un['id']]);
+        if (!$all && $accounts > 0) {
+            continue;
+        }
+        $target = $join !== '' ? $join . '?jednotka=' . (int) $un['id'] : $web;
+        $out[] = ['unit' => $un, 'label' => unit_name($un), 'owner' => trim((string) ($un['owner_note'] ?? '')), 'accounts' => $accounts, 'target' => $target,
+            'qr' => qr_svg($target, 'QR kód pro přihlášení k jednotce ' . unit_name($un))];
+    }
+    return $out;
+}
+/**
+ * Vývěska k vytištění na nástěnku v domě (pro ty, kdo nemají internet): vybraná oznámení celým textem, termíny na 60 dní
+ * a důležité kontakty. $postIds = null: výchozí výběr (připnutá a z posledních 45 dní, nejvýš 4).
+ */
+function moda_board_print(?array $postIds = null, ?string $today = null): array
+{
+    $today ??= date('Y-m-d');
+    $candidates = all('SELECT * FROM posts WHERE published_at <= ? ORDER BY pinned DESC, published_at DESC, id DESC LIMIT 20', [$today . ' 23:59:59']);
+    if ($postIds === null) {
+        $since = date('Y-m-d', strtotime($today) - 45 * 86400);
+        $postIds = array_slice(array_map(fn($p) => (int) $p['id'], array_filter($candidates, fn($p) => (int) $p['pinned'] || substr((string) $p['published_at'], 0, 10) >= $since)), 0, 4);
+    }
+    $postIds = array_map('intval', $postIds);
+    return ['candidates' => $candidates, 'selected' => $postIds,
+        'posts' => array_values(array_filter($candidates, fn($p) => in_array((int) $p['id'], $postIds, true))),
+        'events' => all('SELECT * FROM events WHERE event_date >= ? AND event_date <= ? ORDER BY event_date, event_time LIMIT 8', [$today, date('Y-m-d', strtotime($today) + 60 * 86400)]),
+        'emergency' => all("SELECT * FROM contacts WHERE grp = 'havarie' AND phone <> '' ORDER BY sort, id LIMIT 6"),
+        'committee' => all("SELECT * FROM contacts WHERE grp IN ('vybor', 'sprava') AND (phone <> '' OR email <> '') ORDER BY grp = 'vybor' DESC, sort, id LIMIT 6"),
+        'web' => preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/')), 'qr' => qr_svg(absolute_url('/'), 'QR kód webu'), 'today' => $today,
+        'join' => moda_poster(moda_join_link() !== ''), 'contact' => moda_print_contact(), 'assembly' => moda_next_assembly($today)];
+}
+/** Nejbližší shromáždění (od dneška) s programem po bodech, nebo null. */
+function moda_next_assembly(string $today): ?array
+{
+    if (!function_exists('assembly_ready')) {
+        return null;
+    }
+    assembly_ready();
+    $ev = one('SELECT * FROM events WHERE kind = ? AND event_date >= ? ORDER BY event_date, event_time LIMIT 1', [ASSEMBLY_KIND, $today]);
+    return $ev ? $ev + ['points' => assembly_points((int) $ev['id'])] : null;
+}
+/** Kontakty k tisku po skupinách (výbor, správa, havárie): [skupina => [kontakty]]. */
+function moda_contacts_print(): array
+{
+    $out = [];
+    foreach (CONTACT_GROUPS as $g => $label) {
+        $rows = all("SELECT * FROM contacts WHERE grp = ? ORDER BY sort, id", [$g]);
+        if ($rows) {
+            $out[$g] = ['label' => $label, 'rows' => $rows];
+        }
+    }
+    return $out;
+}
+/**
+ * Tiskové sestavy (12/2026): všechno, co web umí vytisknout, na jednom místě – [skupina => [[název, adresa, popis], …]].
+ * Sestavy k jednomu shromáždění, hlasování nebo měsíci vedou na nejbližší/poslední; ostatní na stránku, kde se vybírá.
+ */
+function moda_print_catalog(?string $today = null): array
+{
+    $today ??= date('Y-m-d');
+    $g = [];
+    $g['Nástěnka a schránky'] = [
+        ['Vývěska na nástěnku', '/admin/vyveska/tisk', 'Oznámení, termíny, shromáždění a kontakty pro sousedy bez internetu – vyberete, co na ní bude.'],
+        ['Pozvánky na web do schránek', '/admin/plakat/schranky', 'Pro každou jednotku zvlášť, s QR kódem k registraci.'],
+        ['Plakát do vchodu', '/admin/plakat', 'A4 s QR kódem a postupem registrace.'],
+        ['Kontakty', '/admin/kontakty/tisk', 'Výbor, správa domu a havarijní telefony na jednu stránku.'],
+        ['Cedulka s QR kódem vývěsky', '/admin/vyveska', 'Malá cedulka k vchodu nebo do výtahu.'],
+        ['Štítky na zvonky a schránky', '/admin/jednotky/stitky', 'Jmenovky na arch samolepek.'],
+    ];
+    if (function_exists('assembly_ready')) {
+        assembly_ready();
+    }
+    $ev = function_exists('assembly_ready')
+        ? (one('SELECT * FROM events WHERE kind = ? AND event_date >= ? ORDER BY event_date LIMIT 1', [ASSEMBLY_KIND, $today])
+            ?? one('SELECT * FROM events WHERE kind = ? ORDER BY event_date DESC LIMIT 1', [ASSEMBLY_KIND]))
+        : one('SELECT * FROM events WHERE rsvp = 1 ORDER BY event_date DESC LIMIT 1');
+    if ($ev) {
+        $id = (int) $ev['id'];
+        $when = ' (' . $ev['title'] . ', ' . cz_date($ev['event_date']) . ')';
+        $g['Shromáždění' . $when] = [
+            ['Podklady k tisku', "/admin/terminy/$id/podklady", 'Prezenční listina, hlasovací karty, sčítací archy, lístky, plné moci a program – jedním tiskem.'],
+            ['Prezenční listina', "/admin/terminy/$id/prezence", 'Seznam jednotek k podpisu u vchodu.'],
+            ['Prázdné plné moci', "/admin/terminy/$id/podklady?cast[]=plne-moci", 'Pro vlastníky, kteří na shromáždění pošlou zástupce.'],
+            ['Zápis ze shromáždění', "/admin/terminy/$id/zapis", 'Sestavený z prezence, programu a hlasování.'],
+            ['Protokol hlasování', "/admin/terminy/$id/protokol-hlasovani", 'Kdo jak hlasoval – příloha zápisu.'],
+        ];
+    }
+    $poll = one('SELECT * FROM polls ORDER BY id DESC LIMIT 1');
+    if ($poll) {
+        $g['Hlasování per rollam (' . $poll['title'] . ')'] = [
+            ['Hlasovací lístky', '/admin/hlasovani/' . (int) $poll['id'] . '/listky', 'Pro vlastníky, kteří hlasují na papíře.'],
+            ['Protokol hlasování', '/admin/hlasovani/' . (int) $poll['id'] . '/protokol', 'Výsledek s kontrolou neporušenosti.'],
+        ];
+    }
+    $ym = date('Y-m', strtotime(substr($today, 0, 7) . '-01') - 86400);
+    $g['Pro výbor'] = [
+        ['Předávací protokol agendy', '/admin/predani', 'Při změně výboru: rejstřík, banka, web, klíče.'],
+        ['Potvrzení o dluzích', '/admin/jednotky', 'Při prodeji bytu – u jednotky „Potvrzení o dluzích“.'],
+        ['Doklad o doručení informace o spotřebě (' . month_label($ym) . ')', '/admin/odecty/protokol/' . $ym, 'Komu a kdy odešla měsíční informace o spotřebě.'],
+        ['Zápisy ze schůzí výboru', '/admin/schuze-vyboru', 'U každé schůze „Zápis“.'],
+        ['Listy s QR kódem pro úklid a údržbu', '/admin/cinnosti', 'Pro potvrzování práce dodavatelů.'],
+        ['GDPR: záznamy o zpracování a informace pro obyvatele', '/admin/data-domu/gdpr', 'K vyvěšení a do dokumentace.'],
+        ['Smlouva o zpracování osobních údajů', '/admin/data-domu/smlouva', 'Mezi společenstvím a provozovatelem webu.'],
+    ];
+    // Sestavy funkcí mimo edici domu: odkaz zůstane (vede na nabídku funkce), ale se štítkem.
+    foreach ($g as &$items) {
+        foreach ($items as &$it) {
+            $feat = function_exists('plan_feature_for') ? plan_feature_for($it[1]) : null;
+            $it[3] = $feat !== null && function_exists('plan_has') && !plan_has($feat) ? (PLAN_FEATURES[$feat][1] ?? '') : '';
+        }
+        unset($it);
+    }
+    unset($items);
+    return $g;
+}
+/** Části vývěsky k tisku, které jde zapnout a vypnout: klíč => popis. */
+const BOARD_PRINT_PARTS = ['registrace' => 'Registrace na web (QR kód)', 'oznameni' => 'Oznámení', 'shromazdeni' => 'Nejbližší shromáždění s programem',
+    'terminy' => 'Termíny na 60 dní', 'havarie' => 'Havarijní telefony', 'vybor' => 'Kontakty na výbor a správce'];
 
 // ---------- 4. Pomoc s hlasováním ----------
 

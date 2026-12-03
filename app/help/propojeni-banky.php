@@ -18,7 +18,7 @@
 
 <h2>Dobré vědět</h2>
 <ul>
-  <li><strong>Variabilní symbol</strong> předávají banky přes toto rozhraní různě. Platbu, kterou web nespáruje, přiřadíte ručně v tabulce Poslední příchozí platby.</li>
+  <li><strong>Variabilní symbol</strong> předávají banky přes toto rozhraní různě. Platbu, kterou web nespáruje, přiřadíte ručně v tabulce Příchozí platby (nespárované jsou nahoře).</li>
   <li><strong>Zrušení propojení</strong> ukončí přístup k účtu; už stažené platby na webu zůstanou.</li>
   <li>Nahrávání výpisu (GPC/CSV) a Fio API fungují dál vedle tohoto propojení.</li>
 </ul>

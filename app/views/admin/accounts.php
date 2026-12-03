@@ -24,6 +24,17 @@ $with = array_filter($rows, fn($r) => $r['as_of'] !== null); $debtors = array_fi
     <form method="post" data-confirm="Smazat celý přehled plateb? Vlastníci ho přestanou vidět."><?= csrf_field() ?><input type="hidden" name="action" value="clear"><button class="btn btn-ghost" type="submit">Smazat přehled</button></form>
   </div>
   <?php endif ?>
+  <?php if ($with): ?>
+  <form method="post" class="card form" id="upominky"><?= csrf_field() ?><input type="hidden" name="action" value="remind_auto">
+    <h2>Automatické upomínky</h2>
+    <label class="check"><input type="checkbox" name="auto" value="1"<?= $remind['auto'] ? ' checked' : '' ?>> <span>Posílat upomínky dlužníkům samy <small>Web je pošle při denní kontrole plateb – vlastníkům jednotek s nedoplatkem (po započtení plateb z banky). Text upomínky upravíte v E-maily → Texty e-mailů.</small></span></label>
+    <div class="form-row">
+      <label>Od dlužné částky (Kč) <input type="text" name="min" inputmode="numeric" value="<?= (int) $remind['min'] ?>"></label>
+      <label>Znovu nejdřív po (dnech) <input type="number" name="every" min="7" max="365" value="<?= (int) $remind['every'] ?>"></label>
+    </div>
+    <div class="actions"><button class="btn btn-ghost" type="submit">Uložit</button></div>
+  </form>
+  <?php endif ?>
   <?php require __DIR__ . '/../ext/ledger/_admin.php'; ?>
   <section class="card" id="banka">
     <h2>Párování plateb s bankou</h2>
@@ -35,22 +46,26 @@ $with = array_filter($rows, fn($r) => $r['as_of'] !== null); $debtors = array_fi
         <label>Soubor výpisu <input type="file" name="statement" accept=".gpc,.abo,.csv,.txt" required></label>
         <p class="hint">Formát GPC/ABO (umí ho většina bank: KB, ČSOB, Česká spořitelna, Raiffeisenbank, Fio…) nebo CSV se sloupci Datum, Částka/Objem a VS. Stejnou platbu můžete nahrát i víckrát – podruhé se přeskočí.</p>
         <button class="btn" type="submit">Načíst výpis</button></form>
-      <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="bank_token">
+      <div class="form">
         <h3>Automaticky z Fio banky</h3>
-        <?php if ($fioToken): ?><p><span class="status status-done">Zapnuto</span> Platby se stahují samy jednou denně.<?= ($bankLast[0] ?? '') !== '' ? '<br><small class="muted">Naposledy ' . e($bankLast[0]) . ': ' . e($bankLast[2] ?? '') . '</small>' : '' ?></p><?php endif ?>
-        <label>Token Fio API <input type="password" name="token" autocomplete="off" placeholder="<?= $fioToken ? 'token je uložený – pro změnu vložte nový, prázdné = vypnout' : 'vložte token z internetového bankovnictví' ?>"></label>
-        <p class="hint">Token vytvoříte v internetovém bankovnictví Fio (Nastavení → API) s oprávněním <strong>jen pro čtení</strong> – web s ním nemůže nic zaplatit. Služba je zdarma.</p>
-        <button class="btn btn-ghost" type="submit"><?= $fioToken ? 'Uložit' : 'Zapnout' ?></button></form>
+        <?php if ($fioAccounts): ?><ul class="plain"><?php foreach ($fioAccounts as $a): if (!(int) $a['active']) { continue; } ?><li><strong><?= e($a['name']) ?></strong>
+          <?= $a['balance_at'] !== '' ? ' – zůstatek ' . account_money((float) $a['balance']) . ' k ' . cz_date($a['balance_at']) : '' ?>
+          <?= $a['last_result'] !== '' && !str_starts_with((string) $a['last_result'], 'ok') ? '<br><small class="is-debt">' . e($a['last_result']) . '</small>' : '' ?></li><?php endforeach ?></ul>
+          <p>Pohyby se stahují samy jednou denně.</p><?php else: ?>
+        <p>Máte účet ve Fio? Web bude platby stahovat sám, párovat je s jednotkami i s fakturami a ukáže zůstatky.</p><?php endif ?>
+        <a class="btn btn-ghost" href="<?= url('/admin/banka') ?>"><?= $fioAccounts ? 'Bankovní účty' : 'Připojit účet ve Fio' ?></a>
+      </div>
     </div>
     <?php if (is_file(__DIR__ . '/../ext/bank/_panel.php')) { require __DIR__ . '/../ext/bank/_panel.php'; } ?>
     <?php if ($bankTx): ?>
-    <h3>Poslední příchozí platby</h3>
+    <h3>Příchozí platby <small class="muted">(nespárované nahoře)</small></h3>
     <table class="table bank-tx"><thead><tr><th>Datum</th><th>Částka</th><th>VS</th><th>Od</th><th>Jednotka</th></tr></thead><tbody>
       <?php foreach ($bankTx as $t): ?><tr<?= $t['unit_id'] ? '' : ' class="is-unmatched"' ?>>
         <td data-label="Datum"><?= cz_date($t['tx_date']) ?></td><td data-label="Částka"><?= account_money((float) $t['amount']) ?></td><td data-label="VS"><?= e($t['vs']) ?: '—' ?></td>
         <td data-label="Od"><small><?= e($t['counter_name'] !== '' ? $t['counter_name'] : $t['counter_account']) ?><?= $t['message'] !== '' ? '<br><span class="muted">' . e(mb_strimwidth($t['message'], 0, 60, '…')) . '</span>' : '' ?></small></td>
         <td data-label="Jednotka"><form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="bank_assign"><input type="hidden" name="tx" value="<?= (int) $t['id'] ?>">
           <select name="unit_id" aria-label="Jednotka pro platbu"><option value="0"><?= $t['unit_id'] ? 'zrušit přiřazení' : 'nespárováno – vyberte' ?></option><?php foreach ($unitOpts as $u): ?><option value="<?= (int) $u['id'] ?>"<?= (int) $t['unit_id'] === (int) $u['id'] ? ' selected' : '' ?>><?= e(unit_name($u)) ?></option><?php endforeach ?></select>
+          <?php if ($t['counter_account'] !== '' && !(int) $t['unit_id']): ?><label class="check"><input type="checkbox" name="remember" value="1" checked> <small>i další platby z tohoto účtu</small></label><?php endif ?>
           <button class="btn btn-small btn-ghost" type="submit">Uložit</button></form></td></tr><?php endforeach ?>
     </tbody></table>
     <?php endif ?>

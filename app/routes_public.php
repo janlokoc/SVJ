@@ -26,7 +26,12 @@ function home_for_me(): array
         $out[] = ['Dejte vědět, zda přijdete', $ev['title'] . ' · ' . cz_date($ev['event_date']), '/terminy/' . $ev['id'], true];
     }
     if (feature_on('platby') && plan_has('platby') && $units) {
-        $debt = (float) val("SELECT COALESCE(SUM(CASE WHEN balance < 0 THEN -balance ELSE 0 END), 0) FROM unit_accounts WHERE unit_id IN ($in)");
+        // Stav z účetnictví + platby z banky po dni stavu (jako na stránce Platby a zálohy).
+        $bank = bank_paid_since();
+        $debt = 0.0;
+        foreach (all("SELECT unit_id, balance FROM unit_accounts WHERE unit_id IN ($in)") as $a) {
+            $debt += max(0.0, -((float) $a['balance'] + ($bank[(int) $a['unit_id']] ?? 0)));
+        }
         if ($debt > 0) {
             $out[] = ['Nedoplatek na zálohách', number_format($debt, 0, ',', "\u{a0}") . "\u{a0}Kč – uhradíte načtením QR kódu", '/platby', true];
         }

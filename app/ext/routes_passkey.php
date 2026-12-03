@@ -29,7 +29,18 @@ $route('POST', '/muj-ucet/passkey', function () use ($pkAccountUser) {
     }
     $err = passkey_register($u, post('client'), post('attestation'), post('name'));
     flash($err !== '' ? 'Passkey se nepodařilo přidat: ' . $err : 'Passkey je přidaná. Příště se můžete přihlásit otiskem prstu, obličejem nebo PINem zařízení.', $err !== '' ? 'error' : 'ok');
-    redirect('/muj-ucet#passkeys');
+    unset($_SESSION['pk_offer']);
+    $back = post('back');
+    // Z uvítací stránky nebo z nabídky po přihlášení zpět tam, kde byl (jen adresa na tomto webu).
+    redirect($back === 'vitejte' ? '/vitejte#bez-hesla' : (preg_match('~^/(?![/\\\\])~', $back) ? $back : '/muj-ucet#passkeys'));
+});
+// „Teď ne“ u nabídky po přihlášení: na tomto zařízení se už neptat (cookie na rok).
+$route('POST', '/muj-ucet/passkey/neptat', function () use ($pkAccountUser) {
+    $pkAccountUser();
+    unset($_SESSION['pk_offer']);
+    setcookie('pk_no', '1', ['expires' => time() + 365 * 86400, 'path' => '/', 'secure' => ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax']);
+    $back = post('back');
+    redirect(preg_match('~^/(?![/\\\\])~', $back) ? $back : '/');
 });
 $route('POST', '/muj-ucet/passkey/odebrat', function () use ($pkAccountUser) {
     $u = $pkAccountUser();
@@ -56,5 +67,5 @@ $route('POST', '/prihlaseni/passkey', function () {
         redirect('/prihlaseni');
     }
     audit('passkey_login', $u['email'], (int) $u['id']);
-    finish_login($u, $_SESSION['after_login'] ?? null);
+    finish_login($u, $_SESSION['after_login'] ?? null, 'passkey');
 });

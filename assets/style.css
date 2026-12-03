@@ -1968,6 +1968,54 @@ a.dash-tile:hover { border-color: var(--primary); }
   .poster-lead, .poster-steps { font-size: 14pt; }
   .dpa-doc .prose { font-size: 10.5pt; }
 }
+/* Vývěska k tisku na nástěnku a pozvánky do schránek (12/2026) */
+.board-print-tools { margin-bottom: 1rem; }
+.board-print, .letter { max-width: 190mm; margin: 0 auto 1.5rem; padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.bp-head { text-align: center; border-bottom: 2px solid currentColor; margin-bottom: 1rem; padding-bottom: .5rem; }
+.bp-head h1 { margin: .2rem 0; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+.bp-date { margin: 0; color: var(--muted); }
+.board-print section { margin: 0 0 1.1rem; break-inside: avoid; }
+.board-print h2 { font-size: 1.35rem; margin: 0 0 .4rem; }
+.bp-join { display: grid; grid-template-columns: minmax(0, 42mm) 1fr; gap: 1.2rem; align-items: center; border: 2px solid currentColor; border-radius: 10px; padding: 1rem; }
+.bp-qr svg, .letter-qr svg { width: 100%; height: auto; display: block; }
+.bp-web { font-size: 1.3rem; font-weight: 700; word-break: break-all; margin: 0 0 .4rem; }
+.bp-join ol { margin: 0 0 .4rem; padding-left: 1.3rem; }
+.bp-post { border-top: 1px solid var(--line); padding-top: .5rem; margin-top: .5rem; }
+.bp-post h3 { margin: 0 0 .3rem; font-size: 1.15rem; }
+.bp-post h3 small { font-weight: 400; color: var(--muted); }
+.bp-list { padding-left: 1.2rem; margin: 0; line-height: 1.6; }
+.bp-when { font-size: 1.15rem; }
+.bp-foot { text-align: center; margin-top: 1rem; }
+.letter { text-align: center; }
+.letter-to { font-size: clamp(1.5rem, 5vw, 2.2rem); margin: .3rem 0 .8rem; }
+.letter-to span { font-size: .7em; font-weight: 400; }
+.letter-lead { font-size: 1.15rem; max-width: 34em; margin: 0 auto; }
+.letter-qr { width: min(60vw, 70mm); margin: 1rem auto .4rem; }
+.letter-offline { max-width: 34em; margin: 1.2rem auto 0; padding: .8rem; border: 1px dashed currentColor; border-radius: 8px; }
+.bp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.bp-table td:first-child { width: 45%; }
+.bp-table td.bp-phone { width: 22%; }
+.bp-table td:last-child { word-break: break-all; }
+.bp-table td { padding: .45rem .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.bp-table .bp-phone { font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
+.bp-contacts.is-emergency { border: 2px solid currentColor; border-radius: 10px; padding: .8rem; }
+.install-steps { padding-left: 1.3rem; line-height: 1.7; }
+.install-ico { display: inline-flex; vertical-align: middle; padding: 2px; border: 1px solid var(--line); border-radius: 6px; }
+.admin-find { margin: 0 0 .6rem; }
+.admin-find input { width: 100%; min-height: 38px; padding: .35rem .6rem; font: inherit; border-radius: 8px; }
+details.admin-planned > summary { cursor: pointer; list-style: revert; }
+.print-hub-list { list-style: none; padding: 0; margin: 0; }
+.print-hub-list li { padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.print-hub-list li:last-child { border-bottom: 0; }
+@media (max-width: 560px) { .bp-join { grid-template-columns: 1fr; } .bp-qr { max-width: 50mm; margin: 0 auto; } }
+@media print {
+  .board-print, .letter { border: 0; border-radius: 0; padding: 0; max-width: none; margin: 0; background: #fff; color: #000; }
+  .board-print { font-size: 12.5pt; }
+  .letter { break-after: page; page-break-after: always; font-size: 13pt; }
+  .letter:last-of-type { break-after: auto; page-break-after: auto; }
+  .bp-head h1 { font-size: 24pt; }
+  .letter-qr { width: 70mm; }
+}
 /* ---------- Modul F: provoz domu (vyúčtování služeb, plán oprav a fond oprav, smlouvy a pojištění) ---------- */
 .modf-links { margin-top: -.4rem; }
 .modf-alert p { margin: 0 0 .4rem; }
@@ -2865,3 +2913,49 @@ body.lp { position: relative; }
   .pack-ballots .ballot:last-child { break-after: auto; page-break-after: auto; }
   .pack-ballots .sign-row { margin-top: 1.2rem; }
 }
+
+/* Shromáždění (app/ext/shromazdeni_lib.php): skupiny hlasovacích karet, sčítání karet, kroky shromáždění */
+.card-badge { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9rem; padding: 0 .35rem; border-radius: 6px; font-weight: 800; background: var(--grp-bg, #7d8590); color: var(--grp-fg, #fff); border: 1px solid rgba(0, 0, 0, .3); -webkit-print-color-adjust: exact; print-color-adjust: exact; vertical-align: middle; }
+.card-badge-big { min-width: 3rem; height: 3rem; font-size: 1.6rem; border-radius: 8px; }
+.card-c-d62828 { --grp-bg: #d62828; --grp-fg: #fff; }
+.card-c-1d63c8 { --grp-bg: #1d63c8; --grp-fg: #fff; }
+.card-c-2a9d3f { --grp-bg: #2a9d3f; --grp-fg: #fff; }
+.card-c-e9c400 { --grp-bg: #e9c400; --grp-fg: #000; }
+.card-c-f07f13 { --grp-bg: #f07f13; --grp-fg: #000; }
+.card-c-7b3fb5 { --grp-bg: #7b3fb5; --grp-fg: #fff; }
+.card-c-e4609b { --grp-bg: #e4609b; --grp-fg: #000; }
+.card-c-7a5230 { --grp-bg: #7a5230; --grp-fg: #fff; }
+.card-c-17a2b8 { --grp-bg: #17a2b8; --grp-fg: #000; }
+.card-c-7d8590 { --grp-bg: #7d8590; --grp-fg: #fff; }
+.card-c-111111 { --grp-bg: #111111; --grp-fg: #fff; }
+.card-c-ffffff { --grp-bg: #ffffff; --grp-fg: #000; }
+.vote-card[data-group] { position: relative; padding-left: calc(1.2rem + 14px); }
+.vote-card-stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: var(--grp-bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.vote-card-group { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; font-weight: 700; }
+.card-tally { margin: .6rem 0; }
+.card-tally caption { text-align: left; font-weight: 700; padding: .3rem 0; }
+.card-tally .input-count { width: 4.5rem; }
+.card-tally tr.is-over td { background: var(--warn-soft); }
+.card-tally tr.is-over [data-card-rest] { color: var(--warn); font-weight: 700; }
+.assembly-panel { margin: .6rem 0; display: grid; gap: .5rem; }
+.assembly-phone { padding: .6rem .8rem; border-radius: 8px; background: var(--surface-2); }
+.assembly-phone p { margin: 0 0 .4rem; }
+.assembly-detail .st-progress a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: .35rem; }
+.assembly-notice { align-items: end; flex-wrap: wrap; }
+.assembly-methods { margin: .3rem 0 .6rem; padding-left: 1.2rem; }
+.assembly-qr { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.assembly-qr svg { width: 140px; height: 140px; background: #fff; padding: 6px; border-radius: 6px; }
+.assembly-points { margin: .2rem 0 .5rem; padding-left: 1.4rem; }
+.assembly-points li { margin: .15rem 0; }
+.assembly-point legend { font-weight: 700; }
+.assembly-point.is-empty { border-style: dashed; }
+.assembly-point .point-order input { width: 4.5rem; }
+.assembly-point .point-title, .assembly-point .point-motion { flex: 1 1 18rem; }
+.result-list { list-style: none; padding: 0; margin: .3rem 0; display: grid; gap: .3rem; }
+.result-list li { padding: .35rem .6rem; border-radius: 6px; border-left: 4px solid var(--line); background: var(--surface-2); }
+.result-list li.is-passed { border-left-color: var(--ok); }
+.result-list li.is-failed { border-left-color: var(--warn); }
+.assembly-vote-call .btn-big { width: 100%; }
+.card-groups .input-short { width: 6rem; }
+@media print { .pack-groups td { height: 2.2rem; } }
+.tag-warn { background: var(--warn-soft); color: var(--warn); }

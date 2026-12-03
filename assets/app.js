@@ -69,6 +69,61 @@ if (probe) {
 
 // Tisk plné moci a prezenční listiny
 document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+
+// Uvítání: „Přidat na plochu“ – Android/Chrome nabídne instalaci tlačítkem, iPhone dostane obrázkový postup (Safari
+// instalaci tlačítkem neumí), web otevřený z plochy napíše, že je hotovo.
+const installCard = document.querySelector('[data-install-card]');
+if (installCard) {
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const inApp = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const show = (sel, on) => { const el = installCard.querySelector(sel); if (el) el.hidden = !on; };
+  if (inApp) { show('[data-install-done]', true); show('[data-install-other]', false); }
+  else if (isIos) { show('[data-install-ios]', true); }
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; show('[data-install-android]', true); });
+  const btn = installCard.querySelector('[data-install-btn]');
+  if (btn) btn.addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    const r = await deferred.userChoice.catch(() => null);
+    deferred = null;
+    show('[data-install-android]', false);
+    if (r && r.outcome === 'accepted') { show('[data-install-done]', true); show('[data-install-other]', false); }
+  });
+}
+
+// Přiřazení k jednotce: pole „popište, kde bydlíte“ jen u volby „Nevím přesně“ (bez JS je vidět vždy).
+const joinUnit = document.querySelector('[data-join-unit]');
+const joinWhere = document.querySelector('[data-join-where]');
+if (joinUnit && joinWhere) {
+  const sync = () => { joinWhere.hidden = joinUnit.value !== '0'; };
+  joinUnit.addEventListener('change', sync);
+  sync();
+}
+
+// Hledání v menu administrace: při psaní nechá jen položky, které odpovídají (název, části spojené položky i slova jako
+// „banka“ nebo „tisk“); Enter otevře úplné hledání na webu (/hledat), které najde i nápovědu a obsah.
+const adminFind = document.querySelector('[data-admin-find]');
+if (adminFind) {
+  const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const menu = adminFind.closest('.admin-menu');
+  adminFind.addEventListener('input', () => {
+    const words = norm(adminFind.value.trim()).split(/\s+/).filter((w) => w.length > 1);
+    menu.querySelectorAll('.admin-group').forEach((g) => {
+      let shown = 0;
+      g.querySelectorAll('li').forEach((li) => {
+        const hay = norm(li.textContent + ' ' + (li.dataset.find || ''));
+        const ok = !words.length || words.every((w) => hay.includes(w));
+        li.hidden = !ok;
+        shown += ok ? 1 : 0;
+      });
+      g.hidden = words.length > 0 && shown === 0;
+      if (g.tagName === 'DETAILS' && words.length && shown) g.open = true;
+    });
+    const home = menu.querySelector('.admin-home');
+    if (home) home.hidden = words.length > 0 && !norm(home.textContent).includes(words.join(' '));
+  });
+}
 // Rozbalovací nabídka „Pro obyvatele“ se zavře kliknutím mimo ni
 document.addEventListener('click', (e) => { document.querySelectorAll('.nav-more details[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
 
@@ -535,12 +590,14 @@ const offlineQ = (() => {
 document.querySelectorAll('.presence-form').forEach((form) => {
   const row = form.closest('tr');
   const proxy = form.querySelector('.presence-proxy');
+  const phone = form.querySelector('.presence-phone');   // osobně přítomný hlasuje mobilem / kartou (shromazdeni_lib.php)
   const state = form.querySelector('.presence-state');
   const save = async () => {
     const mode = (form.querySelector('input[name=mode]:checked') || {}).value || '';
     row.dataset.mode = mode;
     row.classList.toggle('is-present', mode !== '');
     proxy.hidden = mode !== 'proxy';
+    if (phone) phone.hidden = mode !== 'self';
     const data = new FormData(form); data.append('ajax', '1');
     state.textContent = 'ukládám…';
     try {
@@ -562,7 +619,21 @@ document.querySelectorAll('.presence-form').forEach((form) => {
   };
   form.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', save));
   proxy.querySelectorAll('input').forEach((i) => i.addEventListener('change', save));
+  if (phone) phone.querySelector('input').addEventListener('change', save);
   form.addEventListener('submit', (e) => { e.preventDefault(); save(); });
+});
+// Počty karet po skupinách: zbytek do počtu karet v sále se hned ukáže jako „nehlasoval“, překročení se zvýrazní.
+document.querySelectorAll('[data-card-group]').forEach((row) => {
+  const n = parseInt(row.dataset.cardGroup, 10) || 0;
+  const rest = row.querySelector('[data-card-rest]');
+  const inputs = row.querySelectorAll('input[type=number]');
+  const calc = () => {
+    let sum = 0; inputs.forEach((i) => { sum += parseInt(i.value, 10) || 0; });
+    rest.textContent = sum > n ? 'o ' + (sum - n) + ' víc!' : String(n - sum);
+    row.classList.toggle('is-over', sum > n);
+  };
+  inputs.forEach((i) => i.addEventListener('input', calc));
+  calc();
 });
 
 function updateMotion(id, m) {
@@ -592,7 +663,7 @@ document.querySelectorAll('[data-push]').forEach(async (box) => {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const say = (t) => { state.textContent = t; };
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    say(ios && !standalone ? 'Nejdřív si web přidejte na plochu (návod níže), pak ho otevřete z plochy.' : 'Tento prohlížeč upozornění neumí.');
+    say(ios && !standalone ? 'Nejdřív si web přidejte na plochu, pak ho otevřete z plochy.' : 'Tento prohlížeč upozornění neumí.');
     box.querySelector('.push-ios').hidden = !ios; return;
   }
   const key = Uint8Array.from(atob(box.dataset.key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));

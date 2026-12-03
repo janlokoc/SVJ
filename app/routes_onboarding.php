@@ -210,7 +210,7 @@ function feature_tips(): array
             function () use ($n) { bank_ready(); return $n('SELECT COUNT(*) FROM bank_tx') > 0; }, 'platby', '2026-11-25'],
         'hlasovani' => ['Hlasování přes web', 'Usnesení mimo shromáždění bez obíhání bytů – web sečte hlasy podle podílů a ohlídá většinu.', '/admin/hlasovani/nove',
             fn() => $n('SELECT COUNT(*) FROM polls') > 0, '', ''],
-        'shromazdeni' => ['Prezence na shromáždění', 'Na tabletu odklikáte přítomné, web průběžně počítá usnášeníschopnost a výsledky hlasování připraví do zápisu.', '/admin/terminy',
+        'shromazdeni' => ['Prezence na shromáždění', 'Na tabletu odklikáte přítomné, web průběžně počítá usnášeníschopnost a výsledky hlasování připraví do zápisu.', '/admin/shromazdeni',
             fn() => $n('SELECT COUNT(*) FROM event_presence') > 0, '', ''],
         'platby' => ['Zálohy a platby na jednotku', 'Vlastník vidí svůj předpis, stav plateb a QR kód pro platbu; dlužníkům web připomene.', '/admin/platby',
             fn() => $n('SELECT COUNT(*) FROM unit_accounts') > 0, 'platby', ''],

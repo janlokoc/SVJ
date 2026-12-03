@@ -17,9 +17,13 @@
         <label>Jméno a příjmení <input type="text" name="name" value="<?= e($in['name']) ?>" autocomplete="name" required maxlength="120"></label>
         <label>E-mail <small>budete se jím přihlašovat</small> <input type="email" name="email" value="<?= e($in['email']) ?>" autocomplete="email" required maxlength="190"></label>
         <label>Telefon <small>nepovinné – výbor Vám může zavolat kvůli ověření</small> <input type="tel" name="phone" value="<?= e($in['phone']) ?>" autocomplete="tel" maxlength="40" placeholder="+420 777 123 456"></label>
-        <label>Jednotka <select name="unit_id" required><option value="">– vyberte –</option>
-          <?php foreach ($units as $un): ?><option value="<?= (int) $un['id'] ?>"<?= (int) $in['unit_id'] === (int) $un['id'] ? ' selected' : '' ?>><?= e(unit_name($un)) ?><?= $un['floor'] !== '' ? ' · ' . e($un['floor']) . '. patro' : '' ?></option><?php endforeach ?>
+        <label>Kde bydlíte <small>vyberte vchod a patro, pak svůj byt – číslo bytu bývá na dveřích a na schránce</small>
+          <select name="unit_id" required data-join-unit><option value="">– vyberte –</option>
+          <?php foreach ($unitOptions as $group => $opts): ?><optgroup label="<?= e($group) ?>"><?php foreach ($opts as [$uid, $ulabel]): ?><option value="<?= $uid ?>"<?= (int) $in['unit_id'] === $uid ? ' selected' : '' ?>><?= e($ulabel) ?></option><?php endforeach ?></optgroup><?php endforeach ?>
+          <option value="0"<?= (int) $in['unit_id'] === 0 ? ' selected' : '' ?>>Nevím přesně – popíšu, kde bydlím</option>
         </select></label>
+        <label data-join-where>Nevíte, který byt vybrat? Popište, kde bydlíte <small>patro, číslo na dveřích nebo schránce, jméno na zvonku – výbor jednotku vybere za Vás</small>
+          <input type="text" name="where" value="<?= e($in['where'] ?? '') ?>" maxlength="300" placeholder="např. 3. patro vlevo od výtahu, na zvonku Novákovi"></label>
         <fieldset class="checks join-kind"><legend>Jsem</legend>
           <?php foreach (KINDS as $k => $label): ?><label class="check"><input type="radio" name="kind" value="<?= $k ?>"<?= $in['kind'] === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?>
         </fieldset>

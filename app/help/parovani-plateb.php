@@ -14,16 +14,16 @@
 <p>Výpis můžete nahrát i opakovaně nebo se překrývajícím obdobím – platby, které už web má, přeskočí.</p>
 
 <h2>3. Přiřaďte nespárované platby</h2>
-<p>Platba bez variabilního symbolu nebo s neznámým symbolem je v tabulce <strong>Poslední příchozí platby</strong> podbarvená. Vyberte u ní jednotku a klikněte na <strong>Uložit</strong>. Stav jednotky se hned přepočítá.</p>
+<p>Platba bez variabilního symbolu nebo s neznámým symbolem je v tabulce <strong>Příchozí platby</strong> nahoře a podbarvená. Vyberte u ní jednotku a klikněte na <strong>Uložit</strong>. Stav jednotky se hned přepočítá.</p>
 <?= help_fig('banka-2-prirazeno.jpg', 'Ručně přiřazená platba se připočetla ke stavu jednotky.') ?>
 
 <h2>Automaticky z Fio banky</h2>
-<p>Má-li společenství účet u Fio banky, nemusíte výpisy nahrávat: v internetovém bankovnictví Fio si vytvořte <strong>token pro API s oprávněním jen pro čtení</strong> (web s ním nemůže nic zaplatit; služba je zdarma) a vložte ho do pole <strong>Token Fio API</strong>. Web pak pohyby stahuje sám jednou denně a hned po uložení tokenu zkusí první stažení.</p>
-<p class="callout">Postup v bankovnictví Fio jsme nemohli ověřit – je na webu banky. Ověřené je, že web pohyby ve formátu Fio API načte a spáruje.</p>
+<p>Má-li společenství účet u Fio banky, nemusíte výpisy nahrávat: stačí token Fio API v <strong>Bankovních účtech</strong>. Web pak pohyby stahuje sám, páruje i odchozí platby s fakturami a ukáže zůstatky – postup je v článku <a href="<?= url('/admin/napoveda/fio-banka') ?>">Fio banka: účty, faktury a příkazy k podpisu</a>.</p>
 
 <h2>Dobré vědět</h2>
 <ul>
-  <li><strong>Odchozí platby</strong> (poplatky, faktury dodavatelům) web ignoruje – páruje jen příchozí.</li>
+  <li><strong>Odchozí platby</strong> z nahraného výpisu web nepáruje; z Fio API je spáruje s fakturami ve Výdajích.</li>
+  <li>Platbu bez symbolu přiřazenou ručně si web zapamatuje podle <strong>účtu plátce</strong> a další platby z něj přiřadí sám.</li>
   <li><strong>Variabilní symbol s úvodními nulami</strong> („0004801“) se spáruje stejně jako „4801“.</li>
   <li><strong>Vlastník</strong> v části Platby a zálohy vidí platby přijaté po dni stavu z účetnictví a stav včetně nich.</li>
 </ul>

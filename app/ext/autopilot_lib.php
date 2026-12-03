@@ -385,7 +385,7 @@ function ap_src_meeting(string $today): array
         $due = $last !== '' ? date('Y-m-d', strtotime($last . ' +1 year')) : '';
         if ($due === '' || $due <= ap_add_days($today, 60)) {
             $out[] = ap_item('shromazdeni', 'Zákonná lhůta', 'Shromáždění vlastníků', $last !== '' ? 'Poslední shromáždění bylo ' . cz_date($last) . '. Shromáždění se má sejít aspoň jednou ročně; pozvánku je třeba rozeslat aspoň 15 dní předem.'
-                : 'Na webu není zapsané žádné shromáždění. Shromáždění se má sejít aspoň jednou ročně.', $due, '/admin/terminy', $last, $today, $act);
+                : 'Na webu není zapsané žádné shromáždění. Shromáždění se má sejít aspoň jednou ročně.', $due, '/admin/shromazdeni', $last, $today, $act);
         }
     }
     // Účetní závěrka za loňský rok: od března, dokud letos neproběhlo (ani není svolané) shromáždění do konce června.
@@ -393,7 +393,7 @@ function ap_src_meeting(string $today): array
     $md = substr($today, 5, 5);
     if ($md >= '03-01' && $md <= '06-30' && !val('SELECT 1 FROM events WHERE ' . ap_meeting_sql() . ' AND event_date >= ? AND event_date <= ?', [$y . '-01-01', $y . '-06-30'])) {
         $out[] = ap_item('zaverka:' . ($y - 1), 'Zákonná lhůta', 'Schválit účetní závěrku za rok ' . ($y - 1), 'Závěrku schvaluje shromáždění, obvykle do 30. 6.; pak se ukládá do sbírky listin. Přesný termín ověřte podle stanov.',
-            $y . '-06-30', '/admin/terminy', '', $today, $act);
+            $y . '-06-30', '/admin/shromazdeni', '', $today, $act);
     }
     return $out;
 }

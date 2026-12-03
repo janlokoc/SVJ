@@ -288,6 +288,32 @@ function passkey_delete(int $uid, string $credId): bool
 }
 
 /** Rámeček v Můj účet. */
+/**
+ * Nabídka po přihlášení heslem (jednou, na první stránce po přihlášení): „Přihlašovat se příště Face ID / otiskem?“.
+ * Celý pruh je formulář data-passkey-register – passkey.js ho ukáže jen v prohlížeči, který passkeys umí.
+ * Neukáže se na zařízení, kde člověk zvolil „Teď ne“ (cookie pk_no), ani na uvítací stránce (ta má vlastní nabídku).
+ */
+function passkey_offer_html(string $path): string
+{
+    if (empty($_SESSION['pk_offer']) || !user() || !empty($_COOKIE['pk_no']) || $path === '/vitejte' || str_starts_with($path, '/muj-ucet')
+        || support_mode() || !empty($_SESSION['partner']) || !empty($GLOBALS['DEMO']) || ($GLOBALS['METHOD'] ?? 'GET') !== 'GET') {
+        return '';
+    }
+    unset($_SESSION['pk_offer']);   // jen jednou
+    ob_start();
+    require __DIR__ . '/../views/ext/passkey/_offer.php';
+    return (string) ob_get_clean();
+}
+/** Nabídka passkey na uvítací stránce po aktivaci účtu (heslo je čerstvě zadané, takže se znovu neptáme). */
+function passkey_welcome_box(): string
+{
+    if (support_mode() || !empty($_SESSION['partner']) || !empty($GLOBALS['DEMO'])) {
+        return '';
+    }
+    ob_start();
+    require __DIR__ . '/../views/ext/passkey/_welcome.php';
+    return (string) ob_get_clean();
+}
 function passkey_account_box(array $u): string
 {
     if (support_mode() || !empty($_SESSION['partner'])) {
