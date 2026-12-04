@@ -1,5 +1,5 @@
 <div class="wrap page narrow">
-  <p class="crumbs"><a href="<?= url('/admin/zpravy') ?>">← Zprávy e-mailem</a></p>
+  <p class="crumbs"><a href="<?= url('/admin/zpravy') ?>">← E-maily</a></p>
   <h1><?= e($title) ?></h1>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if ($notice): ?><div class="flash" role="status"><?= e($notice) ?></div><?php endif ?>
