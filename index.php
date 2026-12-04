@@ -319,8 +319,14 @@ $METHOD = $_SERVER['REQUEST_METHOD'] === 'POST' ? 'POST' : 'GET';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'PUT' && str_starts_with($PATH, '/api/v1/')) {
     $METHOD = 'PUT';
 }
-// Adresy pro stroje (odečty, API v1, MCP) se ověřují klíčem v hlavičce, ne formulářovým tokenem.
-if ($METHOD === 'POST' && !preg_match('~^/(api/odecty(/[a-f0-9]{40})?|api/v1(/.*)?|mcp(/swk_[a-f0-9]{40})?)$~', $PATH) && $PATH !== '/sso/callback/apple') {
+// Adresy pro stroje (odečty, API v1, MCP, výměna tokenů OAuth) se ověřují klíčem nebo tokenem, ne formulářovým tokenem.
+// Souhlas správce s připojením aplikace (/oauth/authorize/…) je běžný formulář a formulářový token má.
+$machinePath = (bool) preg_match('~^/api/odecty(/[a-f0-9]{40})?$~', $PATH) || (defined('API_MACHINE_PATHS') && preg_match(API_MACHINE_PATHS, $PATH));
+// Dotaz prohlížeče před voláním z jiné domény (CORS preflight) – jen u adres pro stroje.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS' && $machinePath && function_exists('api_preflight')) {
+    api_preflight();
+}
+if ($METHOD === 'POST' && !$machinePath && $PATH !== '/sso/callback/apple') {
     check_csrf();
 }
 

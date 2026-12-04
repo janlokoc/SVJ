@@ -2,13 +2,36 @@
 declare(strict_types=1);
 
 // REST API v1 webu domu (app/ext/api_lib.php). Veřejná dokumentace: https://<doména služby>/api .
-// Odpovědi JSON; chyby {"ok": false, "error": "…"}; každé volání v api_log.
+// Odpovědi JSON; chyby {"ok": false, "error": "…", "code": "…"}; každé volání v api_log.
+// 12/2026: X-Request-Id, strojový kód chyby, limit volání (RateLimit-*), ETag u čtení, stránkování (limit/offset), CORS.
 
 $apiOut = function (int $code, array $body): never {
-    http_response_code($code);
+    if (($body['ok'] ?? null) === false && !isset($body['code'])) {
+        $body['code'] = API_ERROR_CODES[$code] ?? 'error';
+    }
+    $json = (string) json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    api_headers();
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (isset($GLOBALS['API_RATE'])) {
+        header('RateLimit-Limit: ' . $GLOBALS['API_RATE']['limit']);
+        header('RateLimit-Remaining: ' . max(0, $GLOBALS['API_RATE']['remaining'] - 1));
+        header('RateLimit-Reset: ' . $GLOBALS['API_RATE']['reset']);
+    }
+    if ($code === 429) {
+        header('Retry-After: 60');
+    }
+    // Čtení: ETag z obsahu – klient s If-None-Match dostane 304 bez těla (data se nezměnila).
+    if ($code === 200 && ($GLOBALS['METHOD'] ?? '') === 'GET' && ($body['ok'] ?? null) === true) {
+        $etag = api_etag($json);
+        header('ETag: ' . $etag);
+        if (api_etag_match((string) ($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''), $etag)) {
+            http_response_code(304);
+            exit;
+        }
+    }
+    http_response_code($code);
+    echo $json;
     exit;
 };
 /** Ověří klíč a rozsah; vrací klíč, nebo odpoví chybou. */
@@ -16,7 +39,14 @@ $apiAuth = function (string $scope) use ($apiOut): array {
     $ip = client_ip();
     $k = api_authenticate(api_bearer(), $ip);
     if (isset($k[0]) && is_int($k[0])) {
+        if ($k[0] === 401) {
+            header('WWW-Authenticate: ' . api_www_authenticate());
+        }
         $apiOut($k[0], ['ok' => false, 'error' => $k[1]]);
+    }
+    $GLOBALS['API_RATE'] = api_rate((int) $k['id']);
+    if ($GLOBALS['API_RATE']['exceeded']) {
+        $apiOut(429, ['ok' => false, 'error' => 'Příliš mnoho volání: nejvýš ' . API_RATE_LIMIT . ' za minutu na jeden klíč. Zkuste to za minutu (hlavička Retry-After).']);
     }
     // '' = jen ověření klíče (GET /api/v1): odpoví každý platný klíč, ať má jakákoli oprávnění.
     if ($scope !== '' && !api_can($k, $scope)) {
@@ -47,13 +77,63 @@ $route('GET', '/api/v1', function () use ($apiAuth, $apiDone) {
     $k = $apiAuth('');   // ověření klíče a výpis oprávnění – bez požadavku na konkrétní oprávnění (dřív units:read)
     $apiDone(200, ['ok' => true, 'house' => site('name'), 'key' => $k['name'], 'scopes' => $k['scope_list'], 'docs' => function_exists('platform_url') ? platform_url('/api') : '']);
 });
-$route('GET', '/api/v1/units', function () use ($apiAuth, $apiDone) {
+/** Seznam jako odpověď: ?limit a ?offset vyberou stránku; vždy total (celkový počet) a, je-li stránkováno, limit a offset. */
+$apiList = function (string $prop, array $rows) use ($apiDone): never {
+    [$page, $meta] = api_page($rows, $_GET);
+    $apiDone(200, ['ok' => true, $prop => $page] + $meta);
+};
+$apiPlan = function (string $feature, string $msg) use ($apiDone): void {
+    if (function_exists('plan_has') && !plan_has($feature)) {
+        $apiDone(402, ['ok' => false, 'error' => $msg]);
+    }
+};
+$route('GET', '/api/v1/units', function () use ($apiAuth, $apiList) {
     $apiAuth('units:read');
-    $apiDone(200, ['ok' => true, 'units' => api_units()]);
+    $apiList('units', api_units());
 });
-$route('GET', '/api/v1/ledger/balances', function () use ($apiAuth, $apiDone) {
+$route('GET', '/api/v1/ledger/balances', function () use ($apiAuth, $apiList) {
     $apiAuth('ledger:read');
-    $apiDone(200, ['ok' => true, 'balances' => api_balances()]);
+    $apiList('balances', api_balances());
+});
+// Čtení obsahu (12/2026)
+$route('GET', '/api/v1/posts', function () use ($apiAuth, $apiList) {
+    $apiAuth('content:read');
+    $apiList('posts', api_posts(500, (string) ($_GET['since'] ?? '')));
+});
+$route('GET', '/api/v1/events', function () use ($apiAuth, $apiList) {
+    $apiAuth('content:read');
+    $apiList('events', api_events((string) ($_GET['from'] ?? ''), 500));
+});
+$route('GET', '/api/v1/documents', function () use ($apiAuth, $apiList) {
+    $apiAuth('content:read');
+    $apiList('documents', api_documents((string) ($_GET['category'] ?? ''), (string) ($_GET['q'] ?? ''), 500));
+});
+$route('GET', '/api/v1/documents/(\d+)', function (int $id) use ($apiAuth, $apiDone) {
+    $apiAuth('content:read');
+    $d = api_document($id, (int) ($_GET['max_chars'] ?? 50000));
+    $d ? $apiDone(200, ['ok' => true, 'document' => $d]) : $apiDone(404, ['ok' => false, 'error' => 'Dokument s tímto id mezi dokumenty domu není.']);
+});
+$route('GET', '/api/v1/contacts', function () use ($apiAuth, $apiList) {
+    $apiAuth('content:read');
+    $apiList('contacts', api_contacts());
+});
+$route('GET', '/api/v1/maintenance', function () use ($apiAuth, $apiList, $apiPlan) {
+    $apiAuth('maintenance:read');
+    $apiPlan('revize', 'Hlídání revizí je součástí edice Standard a Premium.');
+    $apiList('items', api_maintenance());
+});
+$route('GET', '/api/v1/polls', function () use ($apiAuth, $apiList) {
+    $apiAuth('polls:read');
+    $apiList('polls', api_polls(100));
+});
+$route('GET', '/api/v1/tasks', function () use ($apiAuth, $apiList, $apiPlan) {
+    $apiAuth('tasks:read');
+    $apiPlan('ukoly', 'Úkoly a usnesení jsou součástí edice Standard a Premium.');
+    $apiList('tasks', api_tasks(in_array($_GET['status'] ?? '', ['done', 'all'], true) ? (string) $_GET['status'] : 'open'));
+});
+$route('GET', '/api/v1/meter-consumption', function () use ($apiAuth, $apiList) {
+    $apiAuth('meters:read');
+    $apiList('consumption', api_consumption((int) ($_GET['months'] ?? 12)));
 });
 $apiLedger = function (bool $receivable) use ($apiAuth, $apiDone, $apiJson) {
     $k = $apiAuth('ledger:write');
@@ -109,9 +189,10 @@ $route('POST', '/api/v1/meter-readings', function () use ($apiAuth, $apiDone) {
     $apiDone(200, ['ok' => true, 'format' => $format, 'saved' => $new, 'updated' => $upd, 'held' => $held, 'errors' => array_slice($errors, 0, 100)],
         "odečty ($format): nových $new, přepsaných $upd" . ($held ? ", ke schválení $held" : ''));
 });
-$route('GET', '/api/v1/tickets', function () use ($apiAuth, $apiDone) {
+$route('GET', '/api/v1/tickets', function () use ($apiAuth, $apiList) {
     $apiAuth('tickets:read');
-    $apiDone(200, ['ok' => true, 'tickets' => api_tickets((string) ($_GET['status'] ?? ''), (int) ($_GET['limit'] ?? 200))]);
+    // limit bez offset = „nejvýš tolik nejnovějších“ (původní chování); s offset stránkuje $apiList.
+    $apiList('tickets', api_tickets((string) ($_GET['status'] ?? ''), isset($_GET['offset']) ? 500 : (int) ($_GET['limit'] ?? 200)));
 });
 $route('POST', '/api/v1/posts', function () use ($apiAuth, $apiDone, $apiJson) {
     $k = $apiAuth('posts:write');
@@ -122,8 +203,16 @@ $route('POST', '/api/v1/posts', function () use ($apiAuth, $apiDone, $apiJson) {
         $apiDone(400, ['ok' => false, 'error' => 'Vyplňte title (nejvýše 200 znaků) a body (nejvýše 20 000 znaků).']);
     }
     $vis = in_array($d['visibility'] ?? 'public', ['public', 'residents'], true) ? (string) ($d['visibility'] ?? 'public') : 'public';
+    // Idempotency-Key: opakované odeslání téhož požadavku (po výpadku spojení) nezveřejní aktualitu podruhé.
+    $idem = api_idempotency_key((int) $k['id'], (string) ($_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? ''));
+    if ($idem !== '' && ($old = api_ref('idem-post', $idem, 'posts'))) {
+        $apiDone(200, ['ok' => true, 'id' => $old, 'url' => absolute_url('/aktuality/' . $old), 'idempotent_replay' => true], 'aktualita ' . $old . ' (opakované odeslání)');
+    }
     q('INSERT INTO posts (title, body, visibility, pinned, published_at, author_id) VALUES (?,?,?,?,?,?)', [$title, $body, $vis, 0, date('Y-m-d'), null]);   // autor NULL: klíč není uživatel
     $id = (int) db()->lastInsertId();
+    if ($idem !== '') {
+        api_ref_save('idem-post', $idem, $id);
+    }
     audit('api_post', 'aktualita přes API (' . $k['name'] . '): ' . mb_substr($title, 0, 100));
     if (function_exists('push_notify') && function_exists('push_all_user_ids')) {
         push_notify(push_all_user_ids(), site('name'), 'Nová aktualita: ' . $title, '/aktuality/' . $id);
@@ -212,6 +301,9 @@ $route('PUT', '/api/v1/posts', function () use ($apiAuth, $apiDone, $apiJson, $a
 $adminApi = function () {
     $me = require_admin();
     api_ready();
+    if (function_exists('oauth_ready')) {
+        oauth_ready();
+    }
     if ($GLOBALS['METHOD'] === 'POST') {
         if (post('do') === 'create') {
             $ips = function_exists('meter_ip_list_clean') ? meter_ip_list_clean(post('ips')) : '';
@@ -235,12 +327,17 @@ $adminApi = function () {
         } elseif (post('do') === 'revoke') {
             flash(api_key_revoke((int) post('id')) ? 'Klíč je zrušený, přestal platit okamžitě.' : 'Klíč už zrušený je.', 'info');
         }
+        if (post('do') === 'disconnect' && function_exists('oauth_grant_revoke')) {
+            flash(oauth_grant_revoke((int) post('id'), 'zrušil správce v administraci') ? 'Aplikace je odpojená – k datům domu se už nedostane.' : 'Aplikace už odpojená je.', 'info');
+        }
         redirect('/admin/api');
     }
     $new = $_SESSION['api_new_key'] ?? '';
     unset($_SESSION['api_new_key']);
     render('ext/api/admin', ['title' => 'API a napojení', 'keys' => all('SELECT * FROM api_keys ORDER BY revoked_at <> \'\', id DESC'), 'new' => $new,
-        'log' => all('SELECT l.*, k.name AS key_name FROM api_log l LEFT JOIN api_keys k ON k.id = l.key_id ORDER BY l.id DESC LIMIT 30'),
+        'grants' => function_exists('oauth_grants') ? oauth_grants() : [],
+        // key_id > 0 = klíč, < 0 = připojená aplikace (číslo připojení se záporným znaménkem)
+        'log' => all('SELECT l.*, COALESCE(k.name, g.client_name) AS key_name FROM api_log l LEFT JOIN api_keys k ON k.id = l.key_id LEFT JOIN api_oauth_grants g ON g.id = -l.key_id ORDER BY l.id DESC LIMIT 30'),
         'fails' => (int) val('SELECT COUNT(*) FROM api_log WHERE ok = 0 AND at >= ?', [date('Y-m-d H:i:s', strtotime('-7 days'))])]);
 };
 // Převod ze starého webu: klíč s oprávněními pro převod jedním tlačítkem (starý klíč pro převod se zruší), zadání, zrušení.
@@ -273,12 +370,16 @@ $route('POST', '/admin/prevod', $adminMigration);
 $route('GET', '/admin/api', $adminApi);
 $route('POST', '/admin/api', $adminApi);
 
-// ---------- MCP (AI asistenti): POST /mcp, klíč v hlavičce nebo jako poslední část adresy ----------
+// ---------- MCP (AI asistenti): POST /mcp ----------
+// Přihlášení: aplikace se přihlásí sama přes OAuth (app/ext/routes_oauth.php, token swa_…), nebo klíč swk_… v hlavičce
+// Authorization, případně jako poslední část adresy /mcp/<klíč> pro klienty bez hlaviček.
 $mcpHouse = function (string $urlKey = '') use ($apiOut) {
     $ip = client_ip();
     $k = api_authenticate(api_bearer($urlKey), $ip);
     if (isset($k[0]) && is_int($k[0])) {
-        header('WWW-Authenticate: Bearer realm="spolecnyweb"');
+        if ($k[0] === 401) {
+            header('WWW-Authenticate: ' . api_www_authenticate());   // odtud aplikace zjistí, kde se přihlásit
+        }
         $apiOut($k[0], ['error' => $k[1]]);
     }
     $req = json_decode((string) file_get_contents('php://input', false, null, 0, 8 * 1048576), true);
@@ -286,12 +387,16 @@ $mcpHouse = function (string $urlKey = '') use ($apiOut) {
         $apiOut(400, ['jsonrpc' => '2.0', 'id' => null, 'error' => ['code' => -32700, 'message' => 'Parse error']]);
     }
     $batch = array_is_list($req);
-    $responses = array_values(array_filter(array_map(fn($m) => api_mcp_handle($k, $m), $batch ? $req : [$req])));
     $tools = array_filter(array_map(fn($m) => is_array($m) && ($m['method'] ?? '') === 'tools/call' ? (string) ($m['params']['name'] ?? '') : '', $batch ? $req : [$req]));
+    if ($tools && api_rate((int) $k['id'])['exceeded']) {
+        $apiOut(429, ['error' => 'Příliš mnoho volání: nejvýš ' . API_RATE_LIMIT . ' za minutu. Zkuste to za minutu.']);
+    }
+    $responses = array_values(array_filter(array_map(fn($m) => api_mcp_handle($k, $m), $batch ? $req : [$req])));
     if ($tools) {
         api_log((int) $k['id'], $ip, 'MCP', 'mcp: ' . implode(', ', $tools), 200, true);
     }
     if (!$responses) {
+        api_headers();
         http_response_code(202);
         exit;
     }
@@ -299,7 +404,9 @@ $mcpHouse = function (string $urlKey = '') use ($apiOut) {
 };
 $route('POST', '/mcp', fn() => $mcpHouse(''));
 $route('POST', '/mcp/(swk_[a-f0-9]{40})', fn(string $key) => $mcpHouse($key));
+// GET = proud událostí ze serveru (nenabízíme), DELETE = ukončení relace (relace nevedeme): 405 podle specifikace.
 $route('GET', '/mcp', function () {
+    api_headers();
     header('Allow: POST');
     http_response_code(405);
     exit;

@@ -1,6 +1,21 @@
 <p>Web domu má <strong>API</strong> (rozhraní pro programy) a <strong>MCP</strong> (rozhraní pro AI asistenty jako Claude, ChatGPT nebo Copilot). Přes ně mohou web plnit daty ti, kdo je mají: odečtová firma posílá odečty, účetní předpisy a platby, a obsah starého webu si můžete převést sami – skriptem nebo s pomocí AI asistenta, bez objednávky převodu. Převod ze starého webu funguje ve všech edicích (i ve Zdarma); trvalé napojení dodavatelů přes API a MCP je v edicích Standard a Premium. Kdo si převod netroufne, tomu ho uděláme za 900 Kč bez DPH (zálohovou fakturou předem).</p>
 
-<h2>Klíč pro dodavatele nebo asistenta</h2>
+<h2>Připojení AI asistenta – bez klíče</h2>
+<p>Asistentovi stačí dát adresu MCP serveru domu. Klíč se nikam nekopíruje: asistent Vás pošle na web domu, tam se přihlásíte a sami zaškrtnete, co smí.</p>
+<ol>
+  <li>V administraci otevřete <strong>API a napojení</strong> a v části <em>Připojit AI asistenta</em> zkopírujte adresu (končí <code>/mcp</code>).</li>
+  <li>V asistentovi přidejte vlastní konektor (MCP server) a vložte adresu. Asistent otevře stránku Vašeho webu domu.</li>
+  <li>Přihlaste se jako správce webu. Ukáže se stránka <em>Připojit aplikaci k webu domu?</em> s názvem aplikace a adresou, kam se přístup předá.</li>
+  <li>Zkontrolujte oprávnění. <strong>Čtení je předvybrané</strong> (závady, termíny, dokumenty domu, revize, úkoly…), <strong>zápis nezaškrtnutý</strong> – zaškrtněte ho jen tehdy, když má asistent na web opravdu zapisovat (např. zveřejnit aktualitu).</li>
+  <li>Klikněte na <em>Povolit připojení</em>. Prohlížeč Vás vrátí do asistenta.</li>
+</ol>
+<?= help_fig('api-3-souhlas.jpg', 'Souhlas s připojením: název aplikace, kam se přístup předá a co smí. Zápis je nezaškrtnutý.') ?>
+<p>U aplikace, kterou web nezná, uvidíte varování s adresou, kam by se přístup předal – pokračujte jen tehdy, když jste připojení sami právě spustili. Připojit aplikaci může jen správce webu; připojení platí, dokud jím jste.</p>
+<p>Připojené aplikace vidíte v <strong>API a napojení</strong>: kdo je povolil, co smějí a kdy byly naposledy použity. Tlačítkem <em>Odpojit</em> přístup okamžitě končí.</p>
+<?= help_fig('api-4-pripojene.jpg', 'Připojené aplikace v API a napojení; tlačítko Odpojit ukončí přístup okamžitě.') ?>
+<p>Asistent pak umí odpovídat nad daty domu – např. „co nás čeká v příštích týdnech“ nebo „co říkají stanovy o svolání shromáždění“. Hotová zadání najdete v API a napojení a asistent je nabízí i sám. Osobní údaje obyvatel a dokumenty jednotlivých jednotek asistent nedostane.</p>
+
+<h2>Klíč pro dodavatele</h2>
 <ol>
   <li>V administraci otevřete <strong>API a napojení</strong> (Správa webu).</li>
   <li>V části <em>Vytvořit klíč</em> napište, pro koho je (např. „Převod starého webu“), a zaškrtněte jen to, co má smět – třeba <code>documents:write</code>, <code>events:write</code>, <code>contacts:write</code> a <code>posts:write</code> pro převod obsahu.</li>
@@ -16,7 +31,7 @@
   <li><strong>S AI asistentem:</strong> v asistentovi přidejte vlastní MCP server s adresou <code>https://&lt;adresa webu&gt;/mcp</code> a klíčem (v hlavičce <code>Authorization: Bearer swk_…</code>, nebo jako adresu <code>…/mcp/swk_…</code>). Pak mu dejte exportovaná data a napište, ať je převede. Asistent vidí jen nástroje, na které má klíč oprávnění.</li>
   <li><strong>Skriptem:</strong> adresy a formáty jsou v technické dokumentaci (odkaz <em>Dokumentace</em> v API a napojení), včetně popisu OpenAPI.</li>
 </ul>
-<p class="hint">Napojení konkrétních AI asistentů (Claude, ChatGPT, Copilot) na MCP jsme <strong>neověřovali</strong> – jsou to cizí aplikace a jejich nastavení se mění. Ověřovací běh posílá na web stejné požadavky, jaké posílá asistent (protokol MCP přes HTTP), a ověřuje, že převod funguje.</p>
+<p class="hint">Kde přesně se v konkrétním asistentovi (Claude, ChatGPT, Copilot) konektor přidává, jsme <strong>neověřovali</strong> – jsou to cizí aplikace a jejich nastavení se mění; zda vlastní konektory dovoluje Váš tarif asistenta, najdete v jeho nápovědě. Ověřovací běh se chová jako asistent: posílá na web stejné požadavky (MCP a přihlášení OAuth) a souhlas správce dává ve skutečném prohlížeči.</p>
 <?= help_fig('api-2-volani.jpg', 'Poslední volání: převod termínů, dokumentu a kontaktů přes API a MCP.') ?>
 
 <h2>Odečty a účetnictví</h2>

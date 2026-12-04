@@ -58,6 +58,22 @@ if ($METHOD === 'GET' && $PATH === '/kdo-za-tim-stoji/foto') {
 if ($METHOD === 'GET' && $PATH === '/favicon.ico') {
     favicon_send();
 }
+// Weby domů jako složky hlavní domény (spolecnyweb.cz/dum): metadata OAuth podle RFC 8414 a RFC 9728 se hledají
+// v kořeni domény s cestou webu na konci (/.well-known/oauth-authorization-server/dum). Web domu je nabízí i u sebe.
+if (preg_match('~^/\.well-known/oauth-(authorization-server|protected-resource)/([a-z0-9][a-z0-9-]{1,38})(/mcp)?$~', $PATH, $wk) && function_exists('oauth_metadata')) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        api_preflight();
+    }
+    $wkTenant = platform_paths() ? tenant_row($wk[2]) : null;
+    if ($METHOD === 'GET' && $wkTenant && $wkTenant['active'] && $wkTenant['custom_domain'] === '') {
+        $wkBase = rtrim(tenant_url($wkTenant, '/'), '/');
+        api_headers();
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: public, max-age=300');
+        echo json_encode($wk[1] === 'authorization-server' ? oauth_metadata($wkBase) : oauth_resource_metadata($wkBase), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+}
 if ($METHOD === 'GET' && $PATH === '/robots.txt') {
     header('Content-Type: text/plain; charset=utf-8');
     echo platform_robots_txt();

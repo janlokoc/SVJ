@@ -1,6 +1,6 @@
 {
   "shromazdeni": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 37,
     "steps": [
       "Shromáždění → Svolat shromáždění: shromáždění s programem a přihlašováním se uložilo a otevřela se jeho stránka po krocích.",
@@ -21,7 +21,7 @@
     "note": "Zákonnou lhůtu pozvánky (15 dní, § 1207 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek."
   },
   "odecty-api": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 28,
     "steps": [
       "Správce zapnul automatický příjem a získal adresu a zvlášť klíč (klíč doporučujeme předat firmě jinou cestou než adresu).",
@@ -38,7 +38,7 @@
     "note": ""
   },
   "zavady-v-byte": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 11,
     "steps": [
       "Nájemník na stránce Závady v bytě napsal vlastníkovi závadu s fotkou; vlastník dostal e-mail jen s upozorněním a odkazem (bez obsahu zprávy).",
@@ -48,7 +48,7 @@
     "note": "Funkce nemá návod v nápovědě (obrazovka je samovysvětlující); běh ověřuje chování a soukromí."
   },
   "upozorneni-do-telefonu": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 10,
     "steps": [
       "V „Můj účet“ je část Upozornění do telefonu s tlačítkem „Zapnout upozornění na tomto zařízení“.",
@@ -63,7 +63,7 @@
     "note": "Přidání webu na plochu na skutečném iPhonu a telefonu s Androidem jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je zapnutí na webu, šifrování a doručení zprávy přes zkušební push službu a zobrazení upozornění v prohlížeči."
   },
   "parovani-plateb": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 5,
     "steps": [
       "Stav dvou jednotek z účetnictví s variabilními symboly 4801 a 4803 nahrán k 1. 11.",
@@ -75,7 +75,7 @@
     "note": "Postup v internetovém bankovnictví (stažení výpisu, vytvoření tokenu Fio) nešlo ověřit – je na webu banky. Ověřeno je načtení výpisu ve formátu GPC, spárování podle VS a ruční přiřazení."
   },
   "fio-banka": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 17,
     "steps": [
       "Bankovní účty jsou v menu Dům a lidé → Platby a účetnictví jako záložka.",
@@ -92,7 +92,7 @@
     "note": "Vytvoření tokenu v internetovém bankovnictví Fio a podpis příkazů v bance jsme ověřit nemohli – jsou na webu a v aplikaci banky a potřebují skutečný účet. Místo Fio API odpovídala zkušební služba podle dokumentace Fio (verze 16. 10. 2025): výpis pohybů ve formátu JSON a import příkazů ve formátu Fio XML. Ověřeno je vše na straně webu. Platby, účty a firma jsou smyšlené."
   },
   "sms-zpravy": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 13,
     "steps": [
       "SMS zprávy (Komunikace): edice Premium má 100 SMS ročně v ceně, další SMS stojí 1,50 Kč bez DPH z kreditu služeb. Příjemci: 4 vlastníci s mobilem; pevnou linku web vynechal a napsal, kolik jich je.",
@@ -105,7 +105,7 @@
     "note": "Doručení SMS do telefonu jsme ověřit nemohli – ověřovací běh nesmí posílat skutečné SMS. Zprávy místo smluvní SMS brány přijala zkušební brána se stejným rozhraním (GoSMS.cz). Ověřeno je vše na straně webu: SMS v ceně edice Premium, kredit služeb a jeho dobití, náhled a cena, výběr příjemců, odeslání bráně a vrácení peněz za zprávu, kterou brána odmítla."
   },
   "kredit-sluzeb": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 7,
     "steps": [
       "Správa webu → Kredit služeb ukazuje zůstatek, za co se kredit platí a ceny, platnost 24 měsíců od dobití a pohyby kreditu.",
@@ -116,7 +116,7 @@
     "note": "Platbu z banky ověřovací běh neposílá – připsání platby potvrzuje provozovatel v konzoli stejně jako u skutečné platby. QR kód je ověřen tak, že ho web vygeneroval pro účet provozovatele s variabilním symbolem objednávky; načtení v aplikaci banky běh nezkoušel."
   },
   "hlasovani-per-rollam": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 24,
     "steps": [
       "Pole Ověření hlasu nabízí žádné / kód z e-mailu (výchozí) / kód z SMS; Bank iD bez nastavení u provozovatele web nenabídne.",
@@ -135,7 +135,7 @@
     "note": "Právní výklad (zákon, odborný článek, vzor stanov) ověřovací běh neověřuje – je to text, ne funkce webu. Ověření hlasu přes Bank iD jsme ověřit nemohli: potřebuje smlouvu s Bankovní identitou a přihlášení do skutečné banky; ověřeno je jen, že web Bank iD bez nastavení nenabídne. SMS s kódem přijala místo telefonu zkušební SMS brána."
   },
   "shromazdeni-online": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 37,
     "steps": [
       "Administrace → Shromáždění online: povoleno pro dům i ověření kódem z e-mailu; stránka nabízí vzorové ustanovení stanov.",
@@ -157,12 +157,12 @@
     "note": "Videohovor samotný (Jitsi Meet, Microsoft Teams, Zoom, Google Meet) jsme neověřovali – jde o cizí služby; přihlášení předsedajícího na meet.jit.si a limit 25 připojení měsíčně jsou podle stránek Jitsi (oznámení 8/2023, podmínky 2020), neověřeno v provozu; ověřovací běh místo nich otevřel prázdnou zkušební stránku. Ověřeno je vše na webu: zapnutí pro dům, forma u termínu, připojení vlastníků s kódem z e-mailu, prezence, hlasování online, odchod a zápis."
   },
   "vyuctovani-sluzeb": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 18,
     "steps": [
       "Vyúčtování za rok 2025 je založené; web ukazuje zákonnou lhůtu pro doručení 30. 4. 2026 (4 měsíce od konce období).",
       "Nahráno 6 souborů: 5 se podle názvu přiřadilo k jednotkám, „sken-0042.pdf“ byl v Souborech bez jednotky a po výběru jednotky a „Přiřadit“ se přiřadil; jednotka 12B/2 je označená „bez účtu vlastníka“.",
-      "Po „Zveřejnit“ dostali vlastníci e-mail (nájemník ne); námitky lze podat do 1. 1. 2027 a vyúčtování už nejde smazat.",
+      "Po „Zveřejnit“ dostali vlastníci e-mail (nájemník ne); námitky lze podat do 3. 1. 2027 a vyúčtování už nejde smazat.",
       "Vlastník přes Můj účet → Moje vyúčtování otevřel PDF, potvrdil převzetí a podal námitku; správcům přišel e-mail.",
       "Stav po jednotkách ukázal potvrzení převzetí, lhůtu pro námitky a lhůtu k vyřízení; „Odeslat odpověď a uzavřít“ poslalo vlastníkovi odpověď e-mailem.",
       "Denní úloha webu připomněla správcům námitku, které za 5 dní končí lhůta k vyřízení, a vyúčtování, které je třeba doručit do 10 dnů."
@@ -170,7 +170,7 @@
     "note": "Jak soubory vyúčtování pojmenovává odečtová nebo správcovská firma, jsme ověřit nemohli – běh použil názvy podle návodu (A-1.pdf, vyuctovani_A_2.pdf …) a jeden soubor s názvem bez jednotky."
   },
   "pohoda-konto": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 3,
     "steps": [
       "Správce doplnil jednotce VS 004812, nahrál XML export (Windows-1250) a náhled ukázal 3 pohledávky, 1 platbu, 2 přeskočené doklady, 1 jednotku a neznámý VS 99999; po „Uložit doklady“ se uložily 4 doklady.",
@@ -179,21 +179,25 @@
     "note": "Postup v samotné POHODĚ (XML export) jsme neověřovali – cizí program; ověřen je import vzorového souboru podle dokumentace Stormware."
   },
   "api-a-mcp": {
-    "date": "2026-12-02",
-    "checks": 13,
+    "date": "2026-12-04",
+    "checks": 34,
     "steps": [
       "Odkaz „Konto bytu z POHODY“ v návodu otevřel návod k POHODĚ – v administraci i na veřejné adrese bez přihlášení.",
       "Správce v API a napojení vytvořil klíč „Převod starého webu“ s oprávněními documents:write, events:write, contacts:write a posts:write; klíč swk_… se ukázal jednou.",
       "Přes REST API se převedl termín (opakované odeslání se stejným ext_id ho jen upravilo), dokument „Domovní řád“ (asistent ho poslal jako veřejný, web ho uložil jen pro přihlášené) a starší aktualita s původním datem; obyvatelům nepřišel žádný e-mail.",
       "AI asistent přes MCP (initialize, tools/list) viděl jen nástroje podle oprávnění klíče (bez účtů obyvatel) a nástrojem import_contacts převedl havarijní kontakt, který se ukázal v Kontaktech.",
       "Volání jsou vidět v části Poslední volání; po kliknutí na Zrušit klíč přestal okamžitě platit (401).",
+      "Asistent dostal jen adresu MCP serveru domu. Web mu řekl, kde se přihlásit; asistent se zaregistroval a otevřel správci stránku webu domu. Nepřihlášený správce se nejdřív přihlásil a pak viděl obrazovku „Připojit aplikaci k webu domu?“ – čtení předvybrané, zápis nezaškrtnutý.",
+      "Po kliknutí na „Povolit připojení“ se správce vrátil do aplikace a ta získala přístup jen ke čtení: vidí nástroje pro čtení (závady, termíny, dokumenty domu, revize, úkoly…), dokumenty domu jako zdroje a hotová zadání; zveřejnit aktualitu nemůže.",
+      "V administraci → API a napojení je aplikace vidět mezi připojenými (kdo ji povolil, co smí, kdy byla naposledy použita) a její volání v Posledních voláních. Po kliknutí na „Odpojit“ přestala mít přístup okamžitě.",
+      "Aplikaci s neznámou návratovou adresou web ukáže s varováním a adresou, kam by se přístup předal. Obyvatel, který není správce, připojení povolit nemůže; odmítnutou nebo vyřízenou žádost nejde použít znovu.",
       "Adresa starého webu vyplněná do pole (stačí bez https://) se hned dosadí do zadání i do textu, který zkopíruje tlačítko.",
       "Na stránce Převod ze starého webu vytvořilo jedno tlačítko klíč s oprávněními pro převod (včetně revizí), stránka nabízí zadání přes MCP i přes API a tlačítko „Převod je hotový – zrušit klíč“ klíč zrušilo."
     ],
-    "note": "Napojení konkrétních AI asistentů (Claude, ChatGPT, Copilot) na MCP jsme neověřovali – cizí aplikace; běh posílá stejné požadavky protokolu MCP přes HTTP jako asistent."
+    "note": "Připojení v konkrétních AI asistentech (Claude, ChatGPT, Copilot) jsme neověřovali – cizí aplikace a jejich nastavení se mění; běh se chová jako asistent: posílá stejné požadavky (MCP a OAuth 2.1 přes HTTP) a souhlas správce dává ve skutečném prohlížeči."
   },
   "kontrolni-komise-a-napojeni": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 5,
     "steps": [
       "Člen kontrolní komise (role „Kontrolní komise“) otevřel administraci, vidí upozornění „jen pro čtení“; pokus o uložení aktuality byl odmítnut a nic se nezměnilo.",
@@ -202,7 +206,7 @@
     "note": "Funkce bez návodu v nápovědě; běh ověřuje chování."
   },
   "plan-oprav": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 9,
     "steps": [
       "Nastaven fond 650 000 Kč k 31. 10. 2026, příspěvek 15 000 Kč měsíčně za dům, výhled 15 let, růst cen 3 %; přidány 4 opravy. Hotová oprava se do výhledu nepočítá, nehotová z loňska je v prvním roce.",
@@ -213,7 +217,7 @@
     "note": "Stav fondu oprav z účetnictví si správce přináší zvenku – běh použil smyšlenou částku."
   },
   "ucetnictvi": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 19,
     "steps": [
       "Bez IČ v Nastavení web upozorní; v Nastavení exportu uložena zkratka účtu KB a splatnost 15. dne.",
@@ -226,7 +230,7 @@
     "note": "Import souborů do skutečné POHODY, Money S3 a ABRA Flexi jsme neověřili – tyto programy nemáme; ověřeno je, že web soubory vytvoří ve tvaru podle zveřejněných schémat výrobců. Předvolby programů správy domů (DOMSYS, IDES, MECOM, INTEGRI) jsou jen odhad názvů sloupců – soubory z těchto programů jsme neměli."
   },
   "data-a-smlouva": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 9,
     "steps": [
       "Data a smlouva (Správa webu, odkaz i nahoře v Nastavení): se špatným heslem export nejde, se správným se stáhl ZIP s data.json a složkou uploads; stažení je v Záznamech.",
@@ -236,7 +240,7 @@
     "note": ""
   },
   "propojeni-banky": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 14,
     "steps": [
       "Platby na jednotku → „Propojit účet u ČS, KB, ČSOB a dalších bank“: bez nastavení u provozovatele web jen oznámí, že propojení není nastavené. S nastavením: výběr banky, „Pokračovat do banky“, návrat z banky – web načetl účet a hned stáhl 2 platby; platba s VS 4803 se spárovala, platba bez VS zůstala nahoře v Příchozích platbách k ručnímu přiřazení. Souhlas je jen pro čtení (údaje o účtu a pohyby) na 90 dní.",
@@ -247,7 +251,7 @@
     "note": "Přihlášení do internetového bankovnictví a souhlas na webu banky jsme ověřit nemohli – jde o cizí weby a skutečný účet. Místo poskytovatele bankovních dat (GoCardless) odpovídala zkušební služba podle jeho zveřejněné dokumentace a místo banky zkušební stránka, která rovnou vrátila zpět na web. Ověřeno je vše na straně webu."
   },
   "katastr-a-rejstriky": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 29,
     "steps": [
       "Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 120 Kč bez DPH za kontrolu jednoho listu vlastnictví z kreditu služeb (se dvěma LV 240 Kč), bez ročního poplatku. Výbor volí četnost: každý měsíc, čtvrtletí (asi 480 Kč ročně), půl roku, jednou ročně, nebo jen na vyžádání. Po potvrzení ceny „Zapnout sledování“ se nevystavila žádná faktura. Bez nastavení u provozovatele web jen upozorní; funkce je ve všech edicích (i ve Zdarma), protože každá kontrola se platí z kreditu.",
@@ -260,7 +264,7 @@
     "note": "Stránky Nahlížení do katastru nemovitostí jsme nemohli ověřit automaticky – web katastru strojové procházení blokuje. Dálkový přístup ČÚZK (WSDP), insolvenční rejstřík ani Centrální evidenci exekucí jsme se skutečnými účty nezkoušeli: místo nich odpovídaly zkušební služby podle zveřejněné dokumentace (vzorový výpis listu vlastnictví, vzorové odpovědi). Ověřeno je vše na straně webu."
   },
   "prihlaseni-sso": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 9,
     "steps": [
       "Na stránce Přihlášení jsou pod formulářem tlačítka Google, Microsoft a Facebook; tlačítko vede na stránku poskytovatele s ochranou state a PKCE (S256).",
@@ -271,7 +275,7 @@
     "note": "Přihlášení na stránkách Googlu, Microsoftu a Facebooku jsme ověřit nemohli – jsou to cizí weby a ověřovací běh u nich nemá účty; místo nich se otevřela prázdná zkušební stránka. Ověřena je strana webu: tlačítka, přesměrování k poskytovateli se zabezpečením (state, PKCE), zrušené přihlášení, odmítnutí odkazu z cizího prohlížeče, zrušení propojení a Záznamy. Výměnu kódu za identitu, vyhledání účtu podle ověřeného e-mailu a dokončení propojení pokrývají unit testy se vzorovými odpověďmi poskytovatelů."
   },
   "uklid-a-udrzba-qr": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 29,
     "steps": [
       "Správce založil činnost „Úklid schodiště“ (každý týden, firma Úklid Čistý dům z evidence dodavatelů, platí od data před třemi týdny); web upozornil, že firma ještě nemá PIN.",
@@ -279,13 +283,13 @@
       "List s QR kódem (A5) obsahuje název domu a činnosti, místo, rozvrh a třikrokový návod; QR kód je shodný s kódem vytvořeným pro adresu stránky pro potvrzení.",
       "Pracovník na telefonu (390 px, bez přihlášení) vidí jen název domu, činnost a místo; se špatným PINem web napsal „PIN nesouhlasí“ a nic neuložil, se správným PINem, poznámkou a fotkou potvrdil „Hotovo“ k dnešnímu termínu. Uložila se zkrácená IP adresa (127.0.0.x).",
       "Po 8 chybných PINech z jednoho zařízení web další zadání (i se správným PINem) odmítl: „Příliš mnoho chybných pokusů. Zkuste to prosím za 15 minut.“",
-      "Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; úvodní stránka administrace hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny 18. 11. 2026 a 25. 11. 2026 (kontrola se dívá 14 dní zpět); podruhé už ne.",
+      "Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; úvodní stránka administrace hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny 20. 11. 2026 a 27. 11. 2026 (kontrola se dívá 14 dní zpět); podruhé už ne.",
       "Přihlášený obyvatel vidí na stránce Práce v domě datum posledního potvrzení a příští termín, ne poznámky ani fotky."
     ],
     "note": "Načtení QR kódu skutečným telefonem (fotoaparát iPhonu nebo Androidu) jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je, že QR kód na listu obsahuje adresu stránky pro potvrzení (shodný s kódem vytvořeným pro tuto adresu), a stránka pro pracovníka v prohlížeči o šířce telefonu 390 px. Tisk listu na tiskárně jsme neověřovali. Běh zkoušel týdenní činnost; rozvrh každý druhý týden a měsíčně a lhůty pro započtení potvrzení (7 a 15 dní) pokrývají unit testy. Firma a pracovník jsou smyšlení."
   },
   "neobvykla-spotreba-vody": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 14,
     "steps": [
       "Správce otevřel Odečty měřidel → Neobvyklá spotřeba: pravidlo je popsané s aktuálními hodnotami (výchozí 3× víc než obvykle a aspoň 0,3 m³ za den, upozornit i vlastníka); násobek 1 web odmítl (povoleno 1,5 až 20).",
@@ -299,7 +303,7 @@
     "note": "Odečty jsou smyšlené, vložené přímo do databáze, jako by je poslala odečtová firma. Upozornění do telefonu (push) při neobvyklé spotřebě ověřovací běh nezkoušel; ověřeny jsou e-maily vlastníkovi a správcům."
   },
   "stitky-na-zvonky": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 17,
     "steps": [
       "Jednotky → Štítky na zvonky otevřely novou šablonu (60 × 18 mm, 3 × 14 = 42 štítků na A4) s upozorněním na souhlas obyvatel; jména z evidence bez titulů a údaje SJM; manželé Novák a Nováková dostali společnou jmenovku „Novákovi“. Při šířce 75 mm web po uložení napsal, že štítky přesahují šířku A4 o 30 mm.",
@@ -313,7 +317,7 @@
     "note": "Tisk na skutečné tiskárně a na skutečný arch se štítky jsme ověřit nemohli – ověřovací běh tiskárnu nemá. Ověřeno je rozmístění štítků na stránce v milimetrech (včetně posunu z kalibrace a začátku od zvoleného štítku) a tisk z prohlížeče do PDF ve formátu A4. Jména jsou smyšlená."
   },
   "zadosti": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 17,
     "steps": [
       "Vlastník v menu otevřel Žádosti: formuláře ve skupinách Osobní, Byt nebo nebytový prostor a Dům a pod nimi Odeslané žádosti.",
@@ -328,7 +332,7 @@
     "note": "Jména, adresy a čísla účtů jsou smyšlená. Upozornění do telefonu (push) běh nezkoušel; ověřeny jsou e-maily výboru a obyvateli."
   },
   "pozvani-obyvatel": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 13,
     "steps": [
       "Seznam z tabulky (jméno, příjmení, telefon, e-mail, vlastník/nájemník, jednotka) vložený do Importu ze seznamu: náhled ukázal 3 řádky, 2 účty se založí a řádek s chybným e-mailem se přeskočí s vysvětlením. Řádek se záhlavím web sám vynechal.",
@@ -341,7 +345,7 @@
     "note": "Jména a e-maily jsou smyšlené. Kopírování z Excelu do pole běh nahrazuje vložením stejného textu (sloupce oddělené tabulátorem)."
   },
   "import-z-katastru": {
-    "date": "2026-12-02",
+    "date": "2026-12-04",
     "checks": 6,
     "steps": [
       "Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.",

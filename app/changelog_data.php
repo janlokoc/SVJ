@@ -9,6 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.04.2', 'date' => '2026-12-04', 'pending' => true, 'title' => 'AI asistent se připojí přihlášením – bez klíče', 'items' => [
+        ['new', 'AI asistentovi (Claude, ChatGPT a dalším s vlastním konektorem) stačí dát adresu z Administrace → API a napojení. Asistent Vás pošle na web domu, přihlásíte se a zaškrtnete, co smí – čtení je předvybrané, zápis povolujete zvlášť. Žádný klíč se nikam nekopíruje a připojení jde jedním tlačítkem zrušit.'],
+        ['new', 'Asistent nově čte i obsah webu: aktuality, termíny, kontakty, dokumenty domu včetně jejich textu, revize, úkoly výboru, výsledky hlasování a měsíční spotřeby. Zeptáte se třeba, co říkají stanovy o svolání shromáždění nebo co je potřeba zařídit v příštích týdnech. Osobní údaje obyvatel a dokumenty jednotlivých bytů nedostane.'],
+        ['new', 'API pro dodavatele: čtení obsahu domu, stránkování dlouhých seznamů, přehlednější chyby a ochrana proti dvojímu zveřejnění aktuality při výpadku spojení. Stávající napojení fungují beze změny.'],
+    ]],
     ['version' => '2026.12.04.1', 'date' => '2026-12-04', 'title' => 'Spuštění webu: plakát do každého vchodu', 'items' => [
         ['new', 'Spuštění webu má nový krok: vytisknout plakát „Zkoušíme nový web“ a vyvěsit ho na nástěnku v každém vchodu. Krok říká, kolik kusů a do kterých vchodů, a po vyvěšení ho potvrdíte tlačítkem „Plakáty visí“.'],
     ]],

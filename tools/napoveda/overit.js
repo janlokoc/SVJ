@@ -94,7 +94,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const code = fs.readFileSync(path.join(STORE, fs.readdirSync(STORE).find((f) => f.startsWith('instalacni-kod-platformy-'))), 'utf8').trim();
     await s.fill('#p-code', code); await s.fill('[name=name]', 'Provozovatel'); await s.fill('[name=email]', 'provoz@example.cz'); await s.fill('[name=password]', 'Konzole-overeni-2027'); await Promise.all([s.waitForNavigation(), s.click('.form button')]);
     const who = JSON.parse(execFileSync('php', [path.join(__dirname, 'priprava.php')], { env, cwd: ROOT }).toString());
-    const login = async (page, email) => { await page.goto(T + '/prihlaseni'); await page.fill('[name=email]', email); await page.fill('[name=password]', who.password); await page.click('main form button[type=submit]'); };
+    const login = async (page, email) => { await page.goto(T + '/prihlaseni'); await page.fill('[name=email]', email); await page.fill('[name=password]', who.password); await page.click('main form:has([name=password]) button[type=submit]'); };   // nad heslem je formulář přihlášení otiskem (12/2026)
     const admin = await (await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: 'cs-CZ' })).newPage(); admin.on('dialog', (d) => d.accept()); admin.setDefaultTimeout(10000);
     await login(admin, who.admin);
     const owner = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' })).newPage(); owner.on('dialog', (d) => d.accept()); owner.setDefaultTimeout(10000);
@@ -1156,7 +1156,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     }
 
     // ---------- API a MCP: klíč a převod obsahu ----------
-    begin('api-a-mcp', 'Napojení konkrétních AI asistentů (Claude, ChatGPT, Copilot) na MCP jsme neověřovali – cizí aplikace; běh posílá stejné požadavky protokolu MCP přes HTTP jako asistent.');
+    begin('api-a-mcp', 'Připojení v konkrétních AI asistentech (Claude, ChatGPT, Copilot) jsme neověřovali – cizí aplikace a jejich nastavení se mění; běh se chová jako asistent: posílá stejné požadavky (MCP a OAuth 2.1 přes HTTP) a souhlas správce dává ve skutečném prohlížeči.');
     {
       const call = (method, url, body, type, key) => new Promise((resolve, reject) => {
         const u = new URL(url);
@@ -1207,6 +1207,110 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const r4 = await call('PUT', T + '/api/v1/events', '[]', 'application/json', key);
       check(r4.status === 401, 'zrušený klíč přestal platit: ' + r4.status);
       step('Volání jsou vidět v části Poslední volání; po kliknutí na Zrušit klíč přestal okamžitě platit (401).');
+      // ----- Připojení AI asistenta přihlášením (OAuth 2.1): běh se chová jako aplikace, správce povoluje v prohlížeči -----
+      const raw = (method, url, headers = {}, body = '') => new Promise((resolve, reject) => {
+        const u = new URL(url);
+        const req = http.request({ host: '127.0.0.1', port: PORT, path: u.pathname + u.search, method, headers: { Host: u.host, 'X-Forwarded-Proto': 'https', 'Content-Length': Buffer.byteLength(body), ...headers } }, (res) => {
+          let d = ''; res.on('data', (c) => { d += c; }); res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: d }));
+        });
+        req.on('error', reject); req.end(body);
+      });
+      const u0 = await raw('POST', T + '/mcp', { 'Content-Type': 'application/json' }, '{"jsonrpc":"2.0","id":1,"method":"initialize"}');
+      const rmUrl = (/resource_metadata="([^"]+)"/.exec(u0.headers['www-authenticate'] || '') || [])[1] || '';
+      check(u0.status === 401 && rmUrl === T + '/.well-known/oauth-protected-resource', 'MCP bez přihlášení: 401 a odkaz na metadata: ' + u0.status + ' ' + u0.headers['www-authenticate']);
+      const rm = JSON.parse((await raw('GET', rmUrl)).body);
+      const asMeta = JSON.parse((await raw('GET', rm.authorization_servers[0] + '/.well-known/oauth-authorization-server')).body);
+      check(rm.resource === T + '/mcp' && asMeta.issuer === T && asMeta.code_challenge_methods_supported.join() === 'S256' && asMeta.registration_endpoint === T + '/oauth/register', 'metadata: ' + JSON.stringify(rm) + JSON.stringify(asMeta).slice(0, 300));
+      const pre = await raw('OPTIONS', T + '/mcp', { Origin: 'https://claude.ai', 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'authorization, content-type, mcp-protocol-version' });
+      check(pre.status === 204 && pre.headers['access-control-allow-origin'] === '*' && /authorization/i.test(pre.headers['access-control-allow-headers'] || ''), 'CORS preflight: ' + pre.status + ' ' + JSON.stringify(pre.headers));
+      const redirectUri = 'https://claude.ai/api/mcp/auth_callback';
+      const reg = await raw('POST', asMeta.registration_endpoint, { 'Content-Type': 'application/json' }, JSON.stringify({ client_name: 'Claude', redirect_uris: [redirectUri], token_endpoint_auth_method: 'none', grant_types: ['authorization_code', 'refresh_token'] }));
+      const client = JSON.parse(reg.body);
+      check(reg.status === 201 && /^swc_[a-f0-9]{32}$/.test(client.client_id), 'registrace aplikace: ' + reg.status + ' ' + reg.body);
+      const verifier = crypto.randomBytes(40).toString('base64url');
+      const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+      const authUrl = asMeta.authorization_endpoint + '?' + new URLSearchParams({ response_type: 'code', client_id: client.client_id, redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: 'S256', state: 'stav-overeni', scope: asMeta.scopes_supported.join(' '), resource: rm.resource });
+      // Správce ještě není přihlášený (nové okno prohlížeče): web ho nejdřív pošle na přihlášení a pak zpět k souhlasu.
+      const octx = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: 'cs-CZ' });
+      await octx.route('https://claude.ai/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>zpět v aplikaci</title>' }));
+      const op = await octx.newPage(); op.setDefaultTimeout(10000);
+      await op.goto(authUrl);
+      check(op.url().startsWith(T + '/prihlaseni'), 'nepřihlášený správce je poslán na přihlášení: ' + op.url());
+      await op.fill('[name=email]', who.admin); await op.fill('[name=password]', who.password); await op.click('main form:has([name=password]) button[type=submit]');
+      await op.waitForURL(/\/oauth\/authorize\/swq_[a-f0-9]{40}$/);
+      const ct = await text(op);
+      const writeChecked = await op.locator('input[name="scopes[]"][value$=":write"]:checked').count();
+      const readUnchecked = await op.locator('input[name="scopes[]"][value$=":read"]:not(:checked)').count();
+      check(ct.includes('Připojit aplikaci k webu domu?') && ct.includes('Claude') && ct.includes('claude.ai (Claude)') && !ct.includes('Tuto aplikaci neznáme') && writeChecked === 0 && readUnchecked === 0, 'obrazovka souhlasu: čtení předvybrané, zápis ne: ' + writeChecked + '/' + readUnchecked + ' ' + ct.slice(0, 300));
+      await shot(op.locator('main'), 'api-3-souhlas.jpg', 900);
+      step('Asistent dostal jen adresu MCP serveru domu. Web mu řekl, kde se přihlásit; asistent se zaregistroval a otevřel správci stránku webu domu. Nepřihlášený správce se nejdřív přihlásil a pak viděl obrazovku „Připojit aplikaci k webu domu?“ – čtení předvybrané, zápis nezaškrtnutý.');
+      await Promise.all([op.waitForURL(/^https:\/\/claude\.ai\/api\/mcp\/auth_callback\?/), op.click('button[value=allow]')]);
+      const back = new URL(op.url());
+      const code = back.searchParams.get('code') || '';
+      check(/^swo_[a-f0-9]{40}$/.test(code) && back.searchParams.get('state') === 'stav-overeni' && back.searchParams.get('iss') === T, 'návrat do aplikace s kódem a stavem: ' + op.url());
+      const form = (o) => new URLSearchParams(o).toString();
+      const badTok = await raw('POST', asMeta.token_endpoint, { 'Content-Type': 'application/x-www-form-urlencoded' }, form({ grant_type: 'authorization_code', code, client_id: client.client_id, redirect_uri: redirectUri, code_verifier: 'a'.repeat(43) }));
+      check(badTok.status === 400 && JSON.parse(badTok.body).error === 'invalid_grant', 'bez správného PKCE kód neplatí: ' + badTok.body);
+      // Špatný pokus kód spotřeboval – správce povolí znovu (už je přihlášený, jde rovnou na souhlas).
+      await op.goto(authUrl); await op.waitForURL(/\/oauth\/authorize\/swq_/);
+      await Promise.all([op.waitForURL(/^https:\/\/claude\.ai\/api\/mcp\/auth_callback\?/), op.click('button[value=allow]')]);
+      const code2 = new URL(op.url()).searchParams.get('code');
+      const tokRes = await raw('POST', asMeta.token_endpoint, { 'Content-Type': 'application/x-www-form-urlencoded' }, form({ grant_type: 'authorization_code', code: code2, client_id: client.client_id, redirect_uri: redirectUri, code_verifier: verifier }));
+      const tok = JSON.parse(tokRes.body);
+      check(tokRes.status === 200 && /^swa_[a-f0-9]{40}$/.test(tok.access_token) && /^swr_[a-f0-9]{40}$/.test(tok.refresh_token) && tok.token_type === 'Bearer' && !/write/.test(tok.scope) && tok.scope.includes('content:read'), 'tokeny jen s povolenými (čtecími) oprávněními: ' + tokRes.body.replace(/sw[ar]_[a-f0-9]{40}/g, 'sw…'));
+      const omcp = (m, t = tok.access_token) => raw('POST', T + '/mcp', { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t, 'MCP-Protocol-Version': '2025-11-25' }, JSON.stringify(m)).then((r) => JSON.parse(r.body));
+      const oi = await omcp({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'overeni', version: '1' } } });
+      const otools = (await omcp({ jsonrpc: '2.0', id: 2, method: 'tools/list' })).result.tools;
+      const onames = otools.map((t) => t.name);
+      check(oi.result.protocolVersion === '2025-11-25' && oi.result.capabilities.resources && oi.result.capabilities.prompts && onames.includes('list_documents') && onames.includes('list_maintenance') && !onames.includes('create_post') && !onames.includes('import_people')
+        && otools.every((t) => t.annotations && t.annotations.readOnlyHint === true), 'MCP s tokenem: verze 2025-11-25, jen čtecí nástroje s popisky: ' + onames.join(','));
+      const odocs = await omcp({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'list_documents', arguments: {} } });
+      const oprompts = (await omcp({ jsonrpc: '2.0', id: 4, method: 'prompts/list' })).result.prompts.map((x) => x.name);
+      const ores = (await omcp({ jsonrpc: '2.0', id: 5, method: 'resources/list' })).result.resources;
+      const unitDocs = Number(sql('SELECT COUNT(*) FROM documents WHERE unit_id IS NOT NULL'));
+      check(Array.isArray(odocs.result.structuredContent.items) && odocs.result.structuredContent.items.length === Number(sql('SELECT COUNT(*) FROM documents WHERE unit_id IS NULL')) && ores.length === odocs.result.structuredContent.items.length
+        && oprompts.includes('co-hlidat') && oprompts.includes('co-rikaji-dokumenty') && !oprompts.includes('oznameni-obyvatelum'), 'dokumenty domu strukturovaně (bez ' + unitDocs + ' dokumentů jednotek), zdroje a zadání podle oprávnění: ' + oprompts.join(','));
+      const noWrite = await omcp({ jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'create_post', arguments: { title: 'x', body: 'y' } } });
+      check(noWrite.result.isError === true, 'zápis, který správce nepovolil, neprojde');
+      step('Po kliknutí na „Povolit připojení“ se správce vrátil do aplikace a ta získala přístup jen ke čtení: vidí nástroje pro čtení (závady, termíny, dokumenty domu, revize, úkoly…), dokumenty domu jako zdroje a hotová zadání; zveřejnit aktualitu nemůže.');
+      const ru = await raw('GET', T + '/api/v1/units?limit=2', { Authorization: 'Bearer ' + tok.access_token });
+      const ruj = JSON.parse(ru.body);
+      const ru304 = await raw('GET', T + '/api/v1/units?limit=2', { Authorization: 'Bearer ' + tok.access_token, 'If-None-Match': ru.headers.etag });
+      const rdeny = await raw('POST', T + '/api/v1/posts', { Authorization: 'Bearer ' + tok.access_token, 'Content-Type': 'application/json' }, '{"title":"x","body":"y"}');
+      check(ru.status === 200 && ruj.units.length === 2 && ruj.total > 2 && ruj.limit === 2 && /^"[a-f0-9]{32}"$/.test(ru.headers.etag || '') && ru.headers['ratelimit-limit'] === '120' && !!ru.headers['x-request-id'] && ru304.status === 304 && ru304.body === ''
+        && rdeny.status === 403 && JSON.parse(rdeny.body).code === 'forbidden', 'REST s tokenem: stránkování, ETag/304, limit, kód chyby: ' + ru.status + ' ' + JSON.stringify(ru.headers) + ' ' + ru304.status + ' ' + rdeny.body);
+      const ref = await raw('POST', asMeta.token_endpoint, { 'Content-Type': 'application/x-www-form-urlencoded' }, form({ grant_type: 'refresh_token', refresh_token: tok.refresh_token, client_id: client.client_id }));
+      const tok2 = JSON.parse(ref.body);
+      const oldTok = await raw('POST', T + '/mcp', { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok.access_token }, '{"jsonrpc":"2.0","id":1,"method":"ping"}');
+      check(ref.status === 200 && tok2.refresh_token !== tok.refresh_token && oldTok.status === 401 && (await omcp({ jsonrpc: '2.0', id: 1, method: 'ping' }, tok2.access_token)).result !== undefined, 'obnova tokenu: nový platí, starý ne: ' + ref.status + ' ' + oldTok.status);
+      await admin.goto(T + '/admin/api');
+      const at = await text(admin, '#asistent');
+      check(at.includes('Připojené aplikace') && at.includes('Claude') && at.includes('content:read') && (await text(admin)).includes('mcp: list_documents'), 'připojená aplikace a její volání jsou v administraci: ' + at.slice(0, 300));
+      await shot(admin.locator('#asistent'), 'api-4-pripojene.jpg', 700);
+      await admin.locator('#asistent tr:has-text("Claude") button:has-text("Odpojit")').click();
+      const offTok = await raw('POST', T + '/mcp', { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok2.access_token }, '{"jsonrpc":"2.0","id":1,"method":"ping"}');
+      const offRef = await raw('POST', asMeta.token_endpoint, { 'Content-Type': 'application/x-www-form-urlencoded' }, form({ grant_type: 'refresh_token', refresh_token: tok2.refresh_token, client_id: client.client_id }));
+      check((await flash(admin)).includes('Aplikace je odpojená') && offTok.status === 401 && offRef.status === 400, 'po odpojení aplikace nemá přístup a neobnoví ho: ' + offTok.status + ' ' + offRef.status);
+      step('V administraci → API a napojení je aplikace vidět mezi připojenými (kdo ji povolil, co smí, kdy byla naposledy použita) a její volání v Posledních voláních. Po kliknutí na „Odpojit“ přestala mít přístup okamžitě.');
+      // Neznámá aplikace: varování; obyvatel (není správce) připojit nemůže; odmítnutí se vrátí jako access_denied.
+      const reg2 = JSON.parse((await raw('POST', asMeta.registration_endpoint, { 'Content-Type': 'application/json' }, JSON.stringify({ client_name: 'Claude', redirect_uris: ['https://neznama-aplikace.example/cb'] }))).body);
+      const authUrl2 = asMeta.authorization_endpoint + '?' + new URLSearchParams({ response_type: 'code', client_id: reg2.client_id, redirect_uri: 'https://neznama-aplikace.example/cb', code_challenge: challenge, code_challenge_method: 'S256', state: 's2' });
+      await octx.route('https://neznama-aplikace.example/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: 'x' }));
+      await op.goto(authUrl2); await op.waitForURL(/\/oauth\/authorize\/swq_/);
+      const wt = await text(op);
+      check(wt.includes('Tuto aplikaci neznáme') && wt.includes('neznama-aplikace.example'), 'neznámá návratová adresa: varování s adresou: ' + wt.slice(0, 300));
+      const pendingUrl = op.url();
+      await owner.goto(pendingUrl);
+      check((await text(owner)).includes('může jen správce webu') && (await owner.locator('button[value=allow]').count()) === 0, 'obyvatel aplikaci připojit nemůže');
+      await Promise.all([op.waitForURL(/^https:\/\/neznama-aplikace\.example\/cb\?/), op.click('button[value=deny]')]);
+      check(new URL(op.url()).searchParams.get('error') === 'access_denied' && new URL(op.url()).searchParams.get('state') === 's2', 'odmítnutí: ' + op.url());
+      await op.goto(pendingUrl);
+      check((await text(op)).includes('vypršela nebo už byla vyřízena'), 'vyřízenou žádost nejde použít znovu');
+      const evil = await raw('GET', asMeta.authorization_endpoint + '?' + new URLSearchParams({ response_type: 'code', client_id: client.client_id, redirect_uri: 'https://utocnik.example/cb', code_challenge: challenge, code_challenge_method: 'S256' }));
+      check(evil.status === 400 && !evil.headers.location, 'cizí návratová adresa: žádné přesměrování: ' + evil.status);
+      step('Aplikaci s neznámou návratovou adresou web ukáže s varováním a adresou, kam by se přístup předal. Obyvatel, který není správce, připojení povolit nemůže; odmítnutou nebo vyřízenou žádost nejde použít znovu.');
+      await octx.close();
+      run('DELETE FROM api_oauth_grants'); run('DELETE FROM api_oauth_codes'); run('DELETE FROM api_oauth_clients');
       await admin.goto(T + '/admin/prevod'); await admin.click('#krok-1 button[type=submit]');
       const mk = await admin.inputValue('#krok-1 input');
       const mt = await text(admin);

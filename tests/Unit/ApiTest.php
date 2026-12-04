@@ -173,7 +173,13 @@ final class ApiTest extends TestCase
         $this->assertNotFalse(json_encode($o));
         $root = dirname(__DIR__, 2);
         $index = (string) file_get_contents($root . '/index.php');
-        $this->assertStringContainsString('api/v1(/.*)?|mcp(/swk_[a-f0-9]{40})?', $index, 'API a MCP bez formulářového tokenu (ověřuje je klíč)');
+        $this->assertStringContainsString('preg_match(API_MACHINE_PATHS, $PATH)', $index, 'API a MCP bez formulářového tokenu (ověřuje je klíč)');
+        foreach (['/api/v1', '/api/v1/units', '/mcp', '/mcp/swk_' . str_repeat('a', 40), '/oauth/token', '/oauth/register', '/oauth/revoke', '/.well-known/oauth-protected-resource', '/.well-known/oauth-authorization-server'] as $path) {
+            $this->assertMatchesRegularExpression(API_MACHINE_PATHS, $path);
+        }
+        foreach (['/oauth/authorize', '/oauth/authorize/swq_' . str_repeat('a', 40), '/admin/api', '/mcp/neco', '/api/v2'] as $path) {
+            $this->assertDoesNotMatchRegularExpression(API_MACHINE_PATHS, $path, $path . ': souhlas správce a administrace formulářový token mají');
+        }
         $this->assertArrayHasKey('api', PLAN_FEATURES);
         $this->assertSame('standard', PLAN_FEATURES['api'][0], 'API od edice Standard');
         $this->assertContains('api', PLATFORM_PATHS);

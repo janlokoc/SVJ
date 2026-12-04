@@ -13,6 +13,7 @@ $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('cont
     <li>Každý požadavek posílejte s hlavičkou <code>Authorization: Bearer swk_…</code> na <code>https://&lt;dům&gt;.spolecnyweb.cz/api/v1/…</code>.</li>
   </ol>
   <p class="hint">API je součástí placených edic webu (Standard, Premium); konto bytu (předpisy a platby) edice Premium.</p>
+  <p>Aplikace, kterou používá přímo člen výboru (typicky AI asistent), klíč nepotřebuje: přihlásí se přes <a href="#oauth">OAuth</a> a správce jí na webu domu povolí, co smí.</p>
 
   <h2>Oprávnění klíče</h2>
   <ul><?php foreach (API_SCOPES as $k => $label): ?><li><code><?= e($k) ?></code> – <?= e($label) ?></li><?php endforeach ?></ul>
@@ -38,8 +39,19 @@ $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('cont
   <ul>
     <li><code>GET /api/v1/units</code> – jednotky (označení, podíl, plocha, VS), bez osobních údajů.</li>
     <li><code>GET /api/v1/tickets?status=open</code> – závady a požadavky (bez jmen obyvatel).</li>
-    <li><code>POST /api/v1/posts</code> – aktualita <code>{"title", "body", "visibility": "public"|"residents"}</code>, obyvatelé dostanou upozornění.</li>
+    <li><code>POST /api/v1/posts</code> – aktualita <code>{"title", "body", "visibility": "public"|"residents"}</code>, obyvatelé dostanou upozornění. S hlavičkou <code>Idempotency-Key</code> se při opakovaném odeslání (po výpadku spojení) nezveřejní podruhé.</li>
   </ul>
+
+  <h2 id="cteni">Čtení obsahu domu</h2>
+  <ul>
+    <li><code>GET /api/v1/posts?since=2026-01-01</code>, <code>/events?from=…</code>, <code>/contacts</code> (<code>content:read</code>) – aktuality, termíny a kontakty.</li>
+    <li><code>GET /api/v1/documents?category=zapisy&amp;q=fond+oprav</code> a <code>GET /api/v1/documents/{id}</code> (<code>content:read</code>) – dokumenty domu a text jednoho dokumentu. Dokumenty jednotlivých jednotek se nevracejí.</li>
+    <li><code>GET /api/v1/maintenance</code> (<code>maintenance:read</code>) – revize a kontroly s příštím termínem.</li>
+    <li><code>GET /api/v1/polls</code> (<code>polls:read</code>) – hlasování a výsledky po bodech (součty; kdo jak hlasoval, se nevrací).</li>
+    <li><code>GET /api/v1/tasks?status=open</code> (<code>tasks:read</code>) – úkoly a usnesení výboru.</li>
+    <li><code>GET /api/v1/meter-consumption?months=12</code> (<code>meters:read</code>) – měsíční spotřeby podle jednotek, bez jmen.</li>
+  </ul>
+  <p>Seznamy vracejí <code>total</code>; s <code>?limit=50&amp;offset=100</code> dostanete stránku (limit 1–500). Čtení nese hlavičku <code>ETag</code> – pošlete ji příště v <code>If-None-Match</code> a při nezměněných datech přijde <code>304</code> bez těla.</p>
 
   <h2 id="prevod">Převod obsahu ze starého webu</h2>
   <p>Obsah starého webu (nebo exportu z jiného portálu) převedete sami – skriptem nebo s pomocí AI asistenta přes MCP. Každý záznam může mít <code>ext_id</code> (označení v původním systému): opakované odeslání ho jen přepíše, nic se nezdvojí. Obyvatelům při převodu nic nechodí – žádná upozornění ani pozvánky.</p>
@@ -58,11 +70,29 @@ $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('cont
 
   <h2>Odpovědi a limity</h2>
   <ul>
-    <li>JSON v UTF-8. Chyba: <code>{"ok": false, "error": "…"}</code> s kódem 400 (špatná data), 401 (klíč), 402 (funkce není v edici domu), 403 (oprávnění nebo IP), 413 (nad 5 MB; dokument podle limitu serveru a úložiště edice), 429 (blokace).</li>
+    <li>JSON v UTF-8. Chyba: <code>{"ok": false, "error": "čitelný popis", "code": "strojový kód"}</code> s kódem 400 <code>invalid_request</code> (špatná data), 401 <code>unauthorized</code> (klíč nebo token), 402 <code>plan_required</code> (funkce není v edici domu), 403 <code>forbidden</code> (oprávnění nebo IP), 404 <code>not_found</code>, 413 <code>payload_too_large</code> (nad 5 MB; dokument podle limitu serveru a úložiště edice), 429 <code>rate_limited</code>.</li>
+    <li>Nejvýše <?= API_RATE_LIMIT ?> volání za minutu na jeden klíč – stav je v hlavičkách <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code> a <code>RateLimit-Reset</code>; po překročení 429 s <code>Retry-After</code>.</li>
     <li>Nejvýše 5 000 řádků v jednom požadavku. Po 10 neplatných pokusech za hodinu z jedné adresy blokace na hodinu.</li>
+    <li>Každá odpověď má <code>X-Request-Id</code> – uveďte ho, když se budete na něco ptát. Volat lze i z prohlížeče (CORS); přístup dává jen hlavička <code>Authorization</code>.</li>
     <li>Každé volání vidí výbor v administraci (kdy, odkud, výsledek).</li>
   </ul>
 
-  <h2>MCP pro AI asistenty</h2>
-  <p>Na adrese <code>https://&lt;dům&gt;.spolecnyweb.cz/mcp</code> běží server Model Context Protocol (Streamable HTTP). Asistent (Claude, ChatGPT, Copilot…) s klíčem od výboru vidí přehled domu, jednotky, závady a nedoplatky, na pokyn zveřejní aktualitu a umí převést obsah starého webu (jednotky, účty, dokumenty, termíny, kontakty, aktuality) – vždy jen v rozsahu oprávnění klíče a bez osobních údajů obyvatel. Klientům, které neumějí hlavičku, lze dát adresu <code>…/mcp/swk_…</code>.</p>
+  <h2 id="mcp">MCP pro AI asistenty</h2>
+  <p>Na adrese <code>https://&lt;dům&gt;.spolecnyweb.cz/mcp</code> běží server Model Context Protocol (Streamable HTTP, verze protokolu <?= e(implode(', ', API_MCP_VERSIONS)) ?>). Asistentovi (Claude, ChatGPT a další s vlastním konektorem MCP) stačí tato adresa: sám pošle člena výboru na web domu, ten se přihlásí a zaškrtne, co asistent smí.</p>
+  <ul>
+    <li><strong>Nástroje</strong> – přehled domu, jednotky, závady, nedoplatky, aktuality, termíny, dokumenty a jejich text, kontakty, revize, hlasování, úkoly, spotřeby; na pokyn zveřejnění aktuality a převod obsahu starého webu. Každý nástroj má popisek, zda jen čte, zapisuje, nebo oslovuje obyvatele (<code>annotations</code>), a vrací i strukturovaný výsledek (<code>structuredContent</code>).</li>
+    <li><strong>Zdroje</strong> – dokumenty domu jako text (<code>svj://dokument/{id}</code>), s oprávněním <code>content:read</code>.</li>
+    <li><strong>Zadání</strong> (prompts) – hotová zadání pro výbor: podklady pro schůzi, co hlídat v nejbližších týdnech, otázka nad dokumenty domu, oznámení obyvatelům, převod starého webu.</li>
+  </ul>
+  <p>Vždy jen v rozsahu povolených oprávnění a bez osobních údajů obyvatel. Místo přihlášení lze použít i klíč od výboru v hlavičce <code>Authorization</code>; klientům, které hlavičku neumějí, lze dát adresu <code>…/mcp/swk_…</code>.</p>
+
+  <h2 id="oauth">Přihlášení aplikace (OAuth 2.1)</h2>
+  <p>Web každého domu je sám autorizačním serverem. Postup odpovídá specifikaci autorizace MCP:</p>
+  <ol>
+    <li>Volání bez přihlášení vrátí <code>401</code> s hlavičkou <code>WWW-Authenticate: Bearer resource_metadata="…/.well-known/oauth-protected-resource"</code> (RFC 9728). Metadata autorizačního serveru jsou na <code>/.well-known/oauth-authorization-server</code> (RFC 8414).</li>
+    <li>Aplikace se zaregistruje sama: <code>POST /oauth/register</code> (RFC 7591), veřejný klient bez tajemství. Návratová adresa: <code>https://</code>, <code>http://localhost</code> (libovolný port), nebo vlastní schéma aplikace.</li>
+    <li><code>GET /oauth/authorize</code> s PKCE (<code>code_challenge_method=S256</code>, povinné). Správce domu se přihlásí a vybere oprávnění; může povolit méně, než aplikace žádá – skutečný rozsah je v odpovědi <code>scope</code>.</li>
+    <li><code>POST /oauth/token</code> vymění kód za přístupový token (platí <?= (int) (OAUTH_ACCESS_TTL / 60) ?> minut) a obnovovací token (<?= OAUTH_REFRESH_DAYS ?> dní; při každém použití se vymění). <code>POST /oauth/revoke</code> připojení zruší (RFC 7009).</li>
+  </ol>
+  <p>Přístupový token se posílá stejně jako klíč, v hlavičce <code>Authorization: Bearer</code>, a platí pro MCP i REST API tohoto domu. Připojení platí, dokud je člověk, který ho povolil, správcem webu; výbor ho vidí a může zrušit v Administrace → API a napojení.</p>
 </section>
