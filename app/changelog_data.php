@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.05.1', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Jasnější názvy, lepší hledání a přihlášení z webu služby', 'items' => [
+    ['version' => '2026.12.04.4', 'date' => '2026-12-04', 'title' => 'Jasnější názvy, lepší hledání a přihlášení z webu služby', 'items' => [
         ['fix', 'Administrace: název v menu a nadpis stránky se shodují a nad záložkami je vidět, ve které části jste. Přehled toho, co se v domě dělo, je psaný česky místo vnitřních kódů.'],
         ['fix', 'Závady: po vyřešení web řekne, kde závadu najdete, a výbor může zapsat závadu nahlášenou telefonem.'],
         ['fix', 'Hledání najde i jiné tvary slov, hlasování a ankety, úryvky jsou bez hvězdiček a při prázdném výsledku nabídne, kam dál.'],
