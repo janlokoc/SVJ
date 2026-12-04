@@ -689,10 +689,7 @@ if ($PATH === '/platby' || preg_match('~^/platby/(\d+)/(potvrdit|zrusit)$~', $PA
 if ($PATH === '/nastaveni') {
     $errors = [];
     if ($METHOD === 'POST') {
-        $in = [];
-        foreach (array_keys(PLATFORM_DEFAULTS) as $k) {
-            $in[$k] = post($k);
-        }
+        $in = platform_settings_input($_POST);
         $in['signup_open'] = isset($_POST['signup_open']) ? '1' : '0';
         $in['demo_auto'] = isset($_POST['demo_auto']) ? '1' : '0';
         $in['vat_payer'] = isset($_POST['vat_payer']) ? '1' : '0';

@@ -55,4 +55,22 @@ final class ConsoleSettingsTabsTest extends TestCase
         $this->assertStringContainsString("form.addEventListener('invalid'", $js, 'chyba v jiné záložce ji otevře');
         $this->assertStringContainsString("document.querySelector('.set-tabs')", $js);
     }
+
+    /** Chyba 12/2026: limity AI (lim_*_ai) ve formuláři už nejsou, braly se jako prázdné a nastavení nešlo uložit. */
+    public function testSettingsMissingInFormKeepStoredValue(): void
+    {
+        $in = platform_settings_input(['service_name' => '  Společný WEB ', 'lim_free_users' => '60']);
+        $this->assertSame('Společný WEB', $in['service_name']);
+        $this->assertSame('60', $in['lim_free_users']);
+        foreach (['lim_free_ai', 'lim_standard_ai', 'lim_premium_ai'] as $k) {
+            $this->assertArrayHasKey($k, PLATFORM_DEFAULTS);
+            $this->assertSame(pset($k), $in[$k], $k . ': pole ve formuláři není, zůstává uložená hodnota');
+            $this->assertTrue(ctype_digit($in[$k]), $k . ' projde kontrolou celého čísla');
+        }
+        $this->assertSame('', platform_settings_input(['op_dic' => ''])['op_dic'], 'vymazané pole se uloží prázdné');
+        // Každé číselné nastavení, které kontrola vyžaduje, buď formulář posílá, nebo má uloženou číselnou hodnotu.
+        $view = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/settings.php');
+        $this->assertStringNotContainsString('lim_<?= $ek ?>_ai', $view);
+        $this->assertStringContainsString('platform_settings_input($_POST)', (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_console.php'));
+    }
 }

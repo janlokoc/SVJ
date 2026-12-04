@@ -538,6 +538,19 @@ const PLATFORM_SEO_PAGES = [
     '/zpracovani-udaju' => ['0.2', 'Smlouva o zpracování osobních údajů pro weby společenství.'],
     '/smazani-udaju' => ['0.2', 'Jak smazat své údaje: zrušení propojení s Facebookem, Googlem nebo Microsoftem a smazání účtu.'],
 ];
+/**
+ * Hodnoty z formuláře Nastavení služby. Nastavení, které formulář neobsahuje (např. dřívější limity AI lim_*_ai –
+ * AI se od 11/2026 platí z kreditu), si nechává uloženou hodnotu; dřív se bralo jako prázdné, kontrola „zadejte celé
+ * číslo“ selhala a nastavení nešlo uložit vůbec.
+ */
+function platform_settings_input(array $post): array
+{
+    $in = [];
+    foreach (array_keys(PLATFORM_DEFAULTS) as $k) {
+        $in[$k] = array_key_exists($k, $post) && is_string($post[$k]) ? trim($post[$k]) : pset($k);
+    }
+    return $in;
+}
 /** security.txt (RFC 9116) pro hlášení bezpečnostních problémů; platnost rok dopředu. */
 function security_txt(): string
 {
