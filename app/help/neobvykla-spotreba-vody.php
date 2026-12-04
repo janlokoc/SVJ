@@ -23,7 +23,7 @@
   <li><strong>Upozornit i vlastníka jednotky</strong> – vypnutím půjde upozornění jen správcům webu.</li>
 </ul>
 <?= help_fig('spotreba-1-nastaveni.jpg', 'Pravidlo a nastavení prahu.') ?>
-<p>Hlídání je ve výchozím stavu zapnuté (3× víc než obvykle a aspoň 0,3 m³ za den, s upozorněním vlastníka). Funkce je součástí Odečtů měřidel (edice Standard a vyšší).</p>
+<p>Hlídání je ve výchozím stavu zapnuté (3× víc než obvykle a aspoň 0,3 m³ za den, s upozorněním vlastníka). Hlídání je v edicích Standard a Premium; odečty a měsíční spotřeba jsou ve všech edicích.</p>
 
 <h2>3. Kdo dostane upozornění</h2>
 <ul>

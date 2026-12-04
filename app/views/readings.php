@@ -1,5 +1,5 @@
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Odečty měřidel</h1><p class="lead"><?= $remote ? 'Spotřeba Vaší jednotky po měsících' . ($manualKinds ? ' a hlášení stavu měřidel, která se odečítají ručně.' : '.') : 'Nahlaste výboru stav vodoměru nebo jiného měřidla ve své jednotce.' ?></p></header>
+  <header class="page-head"><h1>Odečty měřidel</h1><p class="lead"><?= $remote ? 'Spotřeba Vaší jednotky po měsících' . ($manualKinds ? ' a hlášení stavu měřidel, která se odečítají ručně.' : '.') : ($manualKinds ? 'Nahlaste výboru stav vodoměru nebo jiného měřidla ve své jednotce.' : 'Stav měřidel ve Vaší jednotce odečítá odečtová firma nebo výbor.') ?></p></header>
   <?php require __DIR__ . '/_errors.php'; ?>
   <?php if (!$units): ?><p class="note">K Vašemu účtu není přiřazena žádná jednotka, proto odečet zadat nejde. Obraťte se na výbor.</p><?php else: ?>
   <?php if ($remote): ?>

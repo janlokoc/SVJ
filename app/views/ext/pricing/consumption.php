@@ -44,7 +44,7 @@ $std = edition_price('standard');
       <li><strong>Spotřeba se spočítá sama.</strong> Každý obyvatel po přihlášení vidí spotřebu své jednotky po měsících u každého měřidla – na počítači i v telefonu. Cizí jednotky nevidí.</li>
       <li><strong>Upozornění odejde samo.</strong> Když správce zapne automatické upozorňování, pátý den v měsíci dostanou obyvatelé e-mail (a kdo chce, upozornění do telefonu), že je informace za minulý měsíc na webu. Web si zaznamená, kdy a kolika lidem upozornění odešlo.</li>
     </ol>
-    <p>Dálkové odečty a měsíční informace jsou v edici <strong>Standard</strong> za <?= money_czk($std) ?> ročně <small class="vat-tag">bez DPH</small> <?= price_vat_html($std) ?><?= price_size_note('standard') !== '' ? ' (' . e(price_size_note('standard')) . ')' : '' ?>. Edici Standard si můžete <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet.</p>
+    <p>Nahrání souboru od odečtové firmy, spotřeba pro obyvatele a měsíční upozornění s dokladem o doručení jsou <strong>ve všech edicích, i ve Zdarma</strong>. Automatický příjem dat od odečtové firmy a upozornění na neobvyklou spotřebu (únik vody) přidává edice <strong>Standard</strong> za <?= money_czk($std) ?> ročně <small class="vat-tag">bez DPH</small><?= price_size_note('standard') !== '' ? ' (' . e(price_size_note('standard')) . ')' : '' ?>; můžete ji <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet.</p>
     <p class="lpx-fineprint">Co musíte zařídit Vy: dálkově odečitatelná měřidla a smlouvu s odečtovou firmou (data o spotřebě dodává ona), a s obyvateli dohodu, že informace dostávají na webu – nejlépe usnesením nebo souhlasem při registraci. Web data přijme, ukáže a obyvatele upozorní.</p>
   </div>
 </section>
@@ -55,7 +55,7 @@ $std = edition_price('standard');
     <details class="lp-faq"><summary>Stačí, když výbor pošle tabulku všem e-mailem?</summary><p>Podle výkladu MMR obyčejný e-mail bez předchozí písemné dohody nestačí a údaje o spotřebě jsou citlivé – tabulka s cizími byty do hromadného e-mailu nepatří. Web dá každému přístup jen k jeho jednotce.</p></details>
     <details class="lp-faq"><summary>Co když někdo nemá internet?</summary><p>Obyvatel si může písemně vyžádat informace v listinné podobě; náklady na tisk a doručení pak podle výkladu MMR hradí on. Ostatní dostávají informaci na webu.</p></details>
     <details class="lp-faq"><summary>Umíte načíst data od naší odečtové firmy?</summary><p>Web přijímá stavy měřidel ve formátu JSON nebo CSV na tajnou adresu, nebo ze souboru, který nahraje správce. Formát je popsaný v nápovědě; odečtové firmy obvykle umějí export do CSV. Pošlete nám ukázku jejich souboru a ověříme to s Vámi.</p></details>
-    <details class="lp-faq"><summary>Kolik to stojí?</summary><p>Edice Standard <?= money_czk($std) ?> ročně bez DPH<?= false ? '' : '' ?>. Zkušební doba <?= PLAN_TRIAL_DAYS ?> dní je zdarma a nic se automaticky nestrhává. <a href="<?= url('/cenik') ?>">Celý ceník</a></p></details>
+    <details class="lp-faq"><summary>Kolik to stojí?</summary><p>Měsíční informace ze souboru od odečtové firmy je v edici Zdarma bez poplatku. Automatický příjem a hlídání úniku vody jsou v edici Standard za <?= money_czk($std) ?> ročně bez DPH; zkušební doba <?= PLAN_TRIAL_DAYS ?> dní je zdarma a nic se automaticky nestrhává. <a href="<?= url('/cenik') ?>">Celý ceník</a></p></details>
   </div>
 </section>
 

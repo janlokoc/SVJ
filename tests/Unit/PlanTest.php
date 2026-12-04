@@ -279,6 +279,29 @@ final class PlanTest extends TestCase
         $this->assertFalse(beta_visible('insolvence'));
     }
 
+    /** Od 12/2026: základ odečtů (import, spotřeba, měsíční upozornění, doklad) je i ve Zdarma; Standard přidává automatický příjem, hlídání a samoodečty. */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testMeterReadingsBasicsAreFree(): void
+    {
+        $this->setDumEdition('free');
+        foreach (['/odecty', '/admin/odecty', '/admin/odecty/dalkove', '/admin/odecty/meridla', '/admin/odecty/protokol/2026-11', '/admin/odecty/pripravenost', '/admin/odecty/export'] as $path) {
+            $this->assertNull(plan_feature_for($path), $path . ' patří do všech edic');
+        }
+        $this->assertSame('odecty', plan_feature_for('/admin/odecty/upozorneni'), 'hlídání neobvyklé spotřeby je ve Standardu');
+        $this->assertFalse(plan_has('odecty'), 've Zdarma není automatický příjem ani samoodečty');
+        $this->assertSame('available', plan_state('odecty'), 'rozšíření jde vyzkoušet');
+
+        $root = dirname(__DIR__, 2);
+        $extra = (string) file_get_contents($root . '/app/routes_extra.php');
+        $this->assertStringContainsString("\$self = !function_exists('plan_has') || plan_has('odecty')", $extra, 'samoodečty obyvatel hlídá edice');
+        $this->assertStringContainsString("'manualKinds' => !\$self ? []", $extra);
+        $meters = (string) file_get_contents($root . '/app/routes_meters.php');
+        $this->assertStringContainsString("\$do === 'token' && !plan_has('odecty')", $meters, 'automatický příjem nejde ve Zdarma zapnout');
+        $layout = (string) file_get_contents($root . '/app/views/layout.php');
+        $this->assertStringNotContainsString("'odecty' => '/odecty'", $layout, 'Odečty se obyvatelům ve Zdarma neschovávají z menu');
+    }
+
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
     public function testFreeEdition(): void

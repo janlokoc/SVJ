@@ -74,7 +74,13 @@ $readingsPage = function () {
     $u = require_login();
     $mine = my_unit_ids();
     $errors = [];
+    $self = !function_exists('plan_has') || plan_has('odecty');   // samoodečty (obyvatel hlásí stav sám) jsou v edici Standard
     if ($GLOBALS['METHOD'] === 'POST') {
+        if (!$self) {
+            http_response_code(403);
+            flash('Hlášení stavu měřidel obyvateli tento web nemá zapnuté. Stav Vám odečte odečtová firma nebo výbor.', 'error');
+            redirect('/odecty');
+        }
         $unitId = (int) post('unit_id');
         $amount = str_replace([' ', ','], ['', '.'], post('amount'));
         if (!in_array($unitId, $mine, true)) {
@@ -101,7 +107,7 @@ $readingsPage = function () {
     }
     $rows = $mine ? all('SELECT r.*, u.name author FROM readings r LEFT JOIN users u ON u.id = r.user_id WHERE r.unit_id IN (' . implode(',', $mine) . ') ORDER BY r.read_date DESC, r.id DESC LIMIT 100') : [];
     render('readings', ['title' => 'Odečty měřidel', 'errors' => $errors, 'rows' => $rows, 'units' => array_intersect_key(unit_options(), array_flip($mine)),
-        'manualKinds' => meter_manual_fallback() ? READING_KINDS : array_diff_key(READING_KINDS, array_flip(remote_kinds())), 'remote' => remote_kinds(), 'monthly' => monthly_consumption($mine), 'overview' => remote_kinds() ? meter_overview($mine) : [],
+        'manualKinds' => !$self ? [] : (meter_manual_fallback() ? READING_KINDS : array_diff_key(READING_KINDS, array_flip(remote_kinds()))), 'remote' => remote_kinds(), 'monthly' => monthly_consumption($mine), 'overview' => remote_kinds() ? meter_overview($mine) : [],
         'lateMonth' => remote_kinds() && $mine && (int) date('j') >= METER_MISSING_DAY ? meter_late_month($mine) : '']);
 };
 $route('GET', '/odecty', function () use ($readingsPage) {

@@ -39,6 +39,9 @@ $route('POST', '/admin/odecty/dalkove', function () {
         audit('meter_settings', 'automatické měsíční upozornění ' . (isset($_POST['auto']) ? 'zapnuto' : 'vypnuto'));
         flash(isset($_POST['auto']) ? 'Automatické upozornění je zapnuté.' : 'Automatické upozornění je vypnuté – posílejte ho ručně.', isset($_POST['auto']) ? 'ok' : 'info');
         redirect('/admin/odecty/dalkove#upozorneni');
+    } elseif ($do === 'token' && !plan_has('odecty')) {
+        flash('Automatický příjem dat je v edici Standard. V edici Zdarma nahrajte soubor od odečtové firmy výše.', 'error');
+        redirect('/admin/odecty/dalkove#prijem');
     } elseif ($do === 'token') {
         meter_setting('meter_api_token', bin2hex(random_bytes(20)));
         audit('meter_settings', 'nový klíč pro příjem dat');
@@ -172,7 +175,7 @@ $meterApi = function (string $urlToken = '') {
         $answer(403, ['ok' => false, 'error' => 'Z této IP adresy příjem dat není povolený.']);
     }
     if (!plan_has('odecty')) {
-        $answer(402, ['ok' => false, 'error' => 'Odečty měřidel nejsou součástí edice tohoto webu.']);
+        $answer(402, ['ok' => false, 'error' => 'Automatický příjem odečtů je v edici Standard; v edici Zdarma nahrává data výbor souborem.']);
     }
     $body = (string) file_get_contents('php://input', false, null, 0, 5 * 1048576);
     $json = json_decode($body, true);

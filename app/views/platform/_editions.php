@@ -9,16 +9,16 @@ $limTxt = fn(string $k, int $v, string $unit) => $k === 'ai' ? ($v ? number_form
     : ($v ? number_format($v, 0, ',', "\u{a0}") . ($unit !== '' ? ' ' . $unit : '') : 'bez omezení');
 $edNotes = ['free' => 'Web domu pro každé společenství. Bez časového omezení.', 'standard' => 'Pro výbor, který přes web opravdu řídí dům.', 'premium' => 'Bez limitů, s platbami na jednotku, fakturami a jazykovými verzemi.'];
 $edExtra = [
-    'free' => ['Veřejný web: aktuality, dokumenty, kontakty, termíny', 'Přihlášení obyvatel, hlášení závad, vývěska, ankety, žádosti', 'Shromáždění online jednou ročně, převod starého webu přes AI', 'Jeden pevný vzhled (šablona i barvy)', 'V patičce odkaz na službu', 'AI pomocník a asistent z kreditu služeb (1 kredit = 1 Kč)'],
-    'standard' => ['Vše z edice Zdarma', 'Více hlasování ročně, zápis ze shromáždění', 'Dálkové odečty, revize, klíče a čipy', 'Upozornění do telefonu', 'Úkoly a usnesení, dodavatelé', 'Plán oprav a fond oprav, rezervace prostor', '3 šablony a 3 barvy, vlastní logo, bez odkazu v patičce', 'Záloha všech dat ke stažení', 'AI (pomocník pro texty, asistent, čtení dokumentů, zápis) podle spotřeby z kreditu služeb, model volí výbor'],
+    'free' => ['Veřejný web: aktuality, dokumenty, kontakty, termíny', 'Přihlášení obyvatel, hlášení závad, vývěska, ankety, žádosti', 'Měsíční informace o spotřebě z dálkových odečtů (soubor od odečtové firmy) s dokladem o doručení', 'Shromáždění online jednou ročně, převod starého webu přes AI', 'Jeden pevný vzhled (šablona i barvy)', 'V patičce odkaz na službu', 'AI pomocník a asistent z kreditu služeb (1 kredit = 1 Kč)'],
+    'standard' => ['Vše z edice Zdarma', 'Více hlasování ročně, zápis ze shromáždění', 'Automatický příjem odečtů a upozornění na neobvyklou spotřebu, samoodečty', 'Revize, klíče a čipy', 'Upozornění do telefonu', 'Úkoly a usnesení, dodavatelé', 'Plán oprav a fond oprav, rezervace prostor', '3 šablony a 3 barvy, vlastní logo, bez odkazu v patičce', 'Záloha všech dat ke stažení', 'AI (pomocník pro texty, asistent, čtení dokumentů, zápis) podle spotřeby z kreditu služeb, model volí výbor'],
     'premium' => ['Vše z edice Standard', 'Neomezený počet hlasování (Standard ' . $lim('standard', 'polls') . ' ročně)', 'Převod obsahu ze starého webu za Vás zdarma (jinak ' . money_czk(pset_int('price_migration', 0, 1000000)) . ')', 'Platby na jednotku s upomínkami', 'Faktury a výdaje pro domy bez účetní', 'Jazykové verze webu', 'Všech 10 šablon a 10 barev místo 3 a 3', 'Přednostní podpora: odpověď na hlášení do 4 hodin (8–20 h)', 'Přístup k novým funkcím ještě před spuštěním (beta program)'],
 ];
 $edCompact = !empty($edCompact);
 if ($edCompact) {
     // Krátký výčet toho, co edice přidává oproti nižší; počty (účty, e-maily…) jsou v limitech výše, tady se neopakují.
     $edExtra = [
-        'free' => ['Veřejný web a část pro obyvatele', 'Hlášení závad, vývěska, ankety, termíny do kalendáře', 'Jeden pevný vzhled', 'AI z kreditu služeb'],
-        'standard' => ['AI podle spotřeby z kreditu, model volí výbor', 'Hlasování a zápis ze shromáždění', 'Odečty, revize, klíče, úkoly a dodavatelé', 'Plán oprav a fond oprav, rezervace', 'Upozornění do telefonu', '3 šablony, 3 barvy a logo, bez odkazu v patičce, záloha dat'],
+        'free' => ['Veřejný web a část pro obyvatele', 'Hlášení závad, vývěska, ankety, termíny do kalendáře', 'Měsíční informace o spotřebě z odečtů', 'Jeden pevný vzhled', 'AI z kreditu služeb'],
+        'standard' => ['AI podle spotřeby z kreditu, model volí výbor', 'Hlasování a zápis ze shromáždění', 'Automatické odečty s hlídáním úniku vody', 'Revize, klíče, úkoly a dodavatelé', 'Plán oprav a fond oprav, rezervace', 'Upozornění do telefonu', '3 šablony, 3 barvy a logo, bez odkazu v patičce, záloha dat'],
         'premium' => ['Neomezená hlasování', 'Převod obsahu za Vás zdarma', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev', 'Přednostní podpora (odpověď do 4 hodin) a beta program'],
     ];
 } ?>

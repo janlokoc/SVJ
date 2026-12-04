@@ -32,7 +32,9 @@ const PLAN_FEATURES = [
     // Ankety jsou od 12/2026 ve všech edicích (i Zdarma) – rychlý dotaz na sousedy patří k základu webu domu.
     'platby' => ['premium', 'Platby na jednotku', 'Každý vlastník vidí své zálohy a nedoplatky, výbor posílá upomínky.', '~^/(admin/)?platby(/|$)~'],
     'push' => ['standard', 'Upozornění do telefonu', 'Nové aktuality, zprávy od výboru a sousedů, změny u závad a měsíční spotřeba přímo na displej telefonu – web přidaný na plochu funguje jako aplikace.', null],
-    'odecty' => ['standard', 'Odečty měřidel', 'Dálkové odečty od odečtové firmy (import i automatický příjem), měsíční spotřeba pro obyvatele a ruční samoodečty ostatních měřidel.', '~^/(admin/)?odecty(/|$)~'],
+    // Odečty měřidel jsou od 12/2026 v základu ve všech edicích (import souboru od odečtové firmy, měsíční spotřeba na webu,
+    // měsíční upozornění a doklad o doručení – povinná informace o spotřebě od 2027). Klíč 'odecty' hlídá jen rozšíření ve Standardu.
+    'odecty' => ['standard', 'Odečty měřidel – automaticky a s hlídáním', 'Automatický příjem dat od odečtové firmy, upozornění na neobvyklou spotřebu (únik vody) a samoodečty: obyvatelé sami hlásí stav ostatních měřidel. Import souboru, měsíční spotřeba pro obyvatele a měsíční upozornění jsou ve všech edicích.', '~^/admin/odecty/upozorneni(/|$)~'],
     'rezervace' => ['standard', 'Rezervace', 'Rezervace společenské místnosti, sušárny nebo parkovacího místa.', '~^/(admin/)?(rezervace|prostory)(/|$)~'],
     // Převod ze starého webu (/admin/prevod: dočasný klíč jen pro zápis obsahu) je od 2027 ve všech edicích – doporučujeme ho místo placeného převodu.
     'api' => ['standard', 'API a napojení', 'Trvalé napojení dodavatelů (odečtová firma, účetní program, správce) a AI asistentů přes API a MCP. Převod obsahu ze starého webu je ve všech edicích.', '~^/admin/api(/|$)~'],

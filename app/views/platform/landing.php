@@ -7,8 +7,8 @@ $browser = fn(string $f, string $alt, string $addr = '') => '<div class="lpx-bro
 $lim = fn(string $ed, string $k) => function_exists('pset_int') ? pset_int('lim_' . $ed . '_' . $k, 0, 10000000) : 0;
 $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n, 0, ',', "\u{a0}") . "\u{a0}" . $unit;
 $editions = [
-    'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled', 'AI z kreditu služeb (1 kredit = 1 Kč)']],
-    'standard' => ['Pro běžné společenství.', ['Autopilot výboru, AI podle spotřeby', 'Prezence, hlasování a zápis ze shromáždění', 'Dálkové odečty a upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé', 'Plán oprav a fond oprav, rezervace']],
+    'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', 'Měsíční informace o spotřebě z odečtů', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled', 'AI z kreditu služeb (1 kredit = 1 Kč)']],
+    'standard' => ['Pro běžné společenství.', ['Autopilot výboru, AI podle spotřeby', 'Prezence, hlasování a zápis ze shromáždění', 'Automatické odečty s hlídáním úniku vody, upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé', 'Plán oprav a fond oprav, rezervace']],
     'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování, převod obsahu za Vás zdarma', 'Aktuality automaticky v 5 jazycích', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
@@ -44,6 +44,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
           <li><strong>Spotřeba se spočítá sama.</strong> Obyvatel vidí v telefonu spotřebu po měsících u každého měřidla.</li>
           <li><strong>Upozornění odejde samo.</strong> Každý měsíc dostanou obyvatelé e-mail a web si zaznamená, komu a kdy odešel.</li>
         </ol>
+        <p>V edici Zdarma nahrajete soubor od odečtové firmy a web obyvatelům ukáže spotřebu a každý měsíc je upozorní, včetně dokladu o doručení. Edice Standard přidává automatický příjem dat a upozornění na neobvyklou spotřebu (únik vody).</p>
         <p class="lpx-fineprint">Shrnutí povinností, ne právní rada. Studená voda povinná není. Data o spotřebě dodává odečtová firma – web je přijme, ukáže a obyvatele upozorní.</p>
         <p class="lp-more"><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Co přesně musí SVJ splnit a jak to web zařídí</a></p>
       </div>

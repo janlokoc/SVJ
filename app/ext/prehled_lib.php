@@ -49,7 +49,7 @@ function admin_dash(?string $today = null): array
     $d['people'] = dash_try(fn() => dash_people());
     $d['comms'] = dash_try(fn() => dash_comms($today));
     $d['polls'] = dash_try(fn() => feature_on('hlasovani') ? dash_polls() : null);
-    $d['water'] = dash_try(fn() => plan_has('odecty') && feature_on('odecty') ? dash_water($today) : null);
+    $d['water'] = dash_try(fn() => feature_on('odecty') ? dash_water($today) : null);
     $d['tasks'] = dash_try(fn() => plan_has('ukoly') && function_exists('task_list') ? dash_tasks() : null);
     $d['ai'] = dash_try(fn() => function_exists('ai_available') && ai_available() ? ['used' => ai_used(), 'limit' => (int) ai_settings()['limit'], 'credits' => ai_credits()] : null);
     return $d;
