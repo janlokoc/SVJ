@@ -81,7 +81,7 @@
 
   <div class="card" id="funkce">
     <h2>Funkce vyšších edic</h2>
-    <p class="muted">Každou funkci si můžete jednou na <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet. Po skončení zkoušky zůstane vše, co jste do ní zapsali, uložené a viditelné – jen už nepůjde nic přidávat ani měnit, dokud nepřejdete na edici, která funkci obsahuje.</p>
+    <p class="muted">Každou funkci si můžete jednou na <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet. Po skončení zkoušky zůstane vše, co jste do ní zapsali, uložené a viditelné – jen už nepůjde nic přidávat ani měnit, dokud nepřejdete na edici, která funkci obsahuje. Tlačítko „Vyzkoušet <?= PLAN_TRIAL_DAYS ?> dní“ tady zapne na zkoušku jen tu jednu funkci; „Vyzkoušet <?= PLAN_TRIAL_DAYS ?> dní zdarma“ u edice výše zapne na zkoušku celou edici se všemi jejími funkcemi.</p>
     <ul class="plan-features">
       <?php foreach (PLAN_FEATURES as $fk => [$min, $fname, $fdesc]): $st = plan_state($fk); $tr = plan_trials()[$fk] ?? null; ?>
       <li><div><strong><?= e($fname) ?></strong> <span class="tag"><?= e(EDITIONS[$min]) ?></span><p><?= e($fdesc) ?></p></div>
