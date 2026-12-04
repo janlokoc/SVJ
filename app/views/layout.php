@@ -115,7 +115,6 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
       </ul>
       <div class="nav-user">
         <a class="search-link" href="<?= url('/hledat') ?>" title="Hledat na webu"><?= icon('search') ?><span>Hledat</span></a>
-        <a class="report-link" href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open title="Napsat podpoře webu: problém s webem nebo nápad na zlepšení"><?= icon('flag') ?><span>Podpora webu</span></a>
         <?php if ($u): ?>
           <?php if (in_array($u['role'], ['admin', 'kontrola'], true)): ?><a class="btn btn-small btn-accent" href="<?= url('/admin') ?>">Administrace</a><?php endif ?>
           <a class="user-link" href="<?= url('/muj-ucet') ?>" aria-label="Můj účet" title="Můj účet"><?= icon('user') ?><span class="user-id"><strong><?= e($u['name']) ?></strong><small><?= e(user_badge($u)) ?></small></span></a>
@@ -255,6 +254,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
         <?php if ($u): ?><li><a href="<?= url('/hlaseni') ?>#moje">Moje hlášení</a></li><?php endif ?></ul></div>
       <div><h2 class="footer-head">Informace</h2><ul>
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
+        <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Nahlásit problém nebo nápad</a></li>
         <?php if (setting('webmaster_email')): ?><li><a href="mailto:<?= e(setting('webmaster_email')) ?>">Napsat správci webu</a></li><?php endif ?>
         <?php if (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web běží zdarma na <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>
