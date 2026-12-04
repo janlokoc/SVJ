@@ -13,7 +13,7 @@
 
 <h2>2. Odkaz pro obyvatele (e-maily nemáte)</h2>
 <ol>
-  <li>V <strong>Uživatelé → Odkaz pro obyvatele</strong> klikněte na <strong>Zapnout odkaz pro přiřazení</strong>. Web ukáže odkaz a QR kód – pošlete ho sousedům nebo ho vytiskněte do vchodu.</li>
+  <li>V <strong>Uživatelé → Odkaz pro obyvatele a žádosti</strong> klikněte na <strong>Zapnout odkaz pro přiřazení</strong>. Web ukáže odkaz a QR kód – pošlete ho sousedům nebo ho vytiskněte do vchodu.</li>
 </ol>
 <?= help_fig('pozvani-2-odkaz.jpg', 'Odkaz a QR kód pro přiřazení k jednotce.') ?>
 <ol start="2">
@@ -21,7 +21,7 @@
 </ol>
 <?= help_fig('pozvani-3-formular.jpg', 'Formulář pro obyvatele v telefonu.') ?>
 <ol start="3">
-  <li>Žádost se objeví v <strong>Odkaz pro obyvatele</strong>. U ní vidíte, kdo už je k jednotce přiřazený a zda e-mail na webu účet má. <strong>Jméno nestačí</strong> – e-mail mohl vyplnit kdokoli; ověřte ho u člověka osobně, telefonem nebo podle evidence vlastníků.</li>
+  <li>Žádost se objeví v <strong>Odkaz pro obyvatele a žádosti</strong>. U ní vidíte, kdo už je k jednotce přiřazený a zda e-mail na webu účet má. <strong>Jméno nestačí</strong> – e-mail mohl vyplnit kdokoli; ověřte ho u člověka osobně, telefonem nebo podle evidence vlastníků.</li>
   <li>Zaškrtněte, že jste ověřili (bez toho schválit nejde), a klikněte na <strong>Schválit a založit účet</strong>. Žadatel dostane e-mail s odkazem na nastavení hesla.</li>
 </ol>
 <?= help_fig('pozvani-4-schvalit.jpg', 'Schválení žádosti po ověření.') ?>

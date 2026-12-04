@@ -1356,7 +1356,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check((await pub.locator('.flash').allTextContents()).join(' ').includes('požadavek na napojení jsme zapsali'), 'požadavek odeslán');
       await s.goto(BASE + '/sprava/zajem');
       check((await text(s, '#napojeni')).includes('Programko 3000'), 'provozovatel vidí požadavek v konzoli (Zájem o funkce)');
-      step('Na stránce Pro správce domů je přehled napojení (POHODA napojeno, DOMUS a INTEGRI „pracujeme na tom“); návštěvník poslal požadavek na jiný program a provozovatel ho vidí v konzoli v Zájmu o funkce.');
+      step('Na stránce Pro správcovské firmy je přehled napojení (POHODA napojeno, DOMUS a INTEGRI „pracujeme na tom“); návštěvník poslal požadavek na jiný program a provozovatel ho vidí v konzoli v Zájmu o funkce.');
       await pub.close();
     }
 
@@ -2055,7 +2055,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const link = (await admin.inputValue('.join-url')).match(/https:\/\/\S+\/pripojit\/[a-f0-9]+/);
       check(!!link && await admin.locator('main svg').count() > 0, 'odkaz a QR kód pro přiřazení');
       await shot(admin.locator('main'), 'pozvani-2-odkaz.jpg', 900);
-      step('V „Odkaz pro obyvatele“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.');
+      step('V „Odkaz pro obyvatele a žádosti“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.');
       const guest = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' })).newPage();
       await guest.goto(link[0]);
       await guest.fill('[name=name]', 'Karel Nový'); await guest.fill('[name=email]', 'karel.novy@pozvani.example.cz');
@@ -2112,7 +2112,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await admin.click('a:has-text("Více o připravované funkci")');
     check(admin.url().endsWith('/admin/predplatne/funkce/katastr') && (await text(admin)).includes('Dejte mi vědět'), 'odkaz na připravované hlídání katastru: ' + admin.url());
     step('Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu.');
-    // ---------- Snímek pro stránku Pro správce domů (assets/landing) – až na konci: založí ukázkový web a ukázkovou správcovskou firmu ----------
+    // ---------- Snímek pro stránku Pro správcovské firmy (assets/landing) – až na konci: založí ukázkový web a ukázkovou správcovskou firmu ----------
     await s.goto(BASE + '/sprava'); s.once('dialog', (d) => d.accept());
     await Promise.all([s.waitForNavigation(), s.click('form[action$="/demo"] button')]);
     const prt = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
