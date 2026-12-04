@@ -30,7 +30,7 @@ $route('GET', '/overit-email/([a-f0-9]{64})', function (string $token) {
     if (function_exists('platform_log')) {
         platform_log('Registrace: e-mail potvrzen', TENANT . ' · ' . explode('|', $v . '|')[1]);
     }
-    flash('Děkujeme, e-mail je potvrzený. Web je teď veřejně vidět.');
+    flash(start_verified_message());
     redirect(user() ? '/admin' : '/');
 });
 $route('POST', '/overit-email/znovu', function () {

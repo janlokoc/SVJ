@@ -12,6 +12,6 @@ final class SiteFooterTest extends TestCase
     {
         $v = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php');
         $this->assertStringContainsString("url('/partner/prihlaseni') ?>\">Vstup pro partnery</a>", $v);
-        $this->assertLessThan(strpos($v, 'Správa platformy'), strpos($v, 'Vstup pro partnery'));
+        $this->assertLessThan(strpos($v, 'Pro provozovatele'), strpos($v, 'Vstup pro partnery'));
     }
 }

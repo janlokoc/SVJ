@@ -16,6 +16,15 @@ function start_launched(): bool
 {
     return setting('launched_at') !== '' || (int) val('SELECT COUNT(*) FROM mailings') > 0 || setting('onb_hidden') === '1';
 }
+/**
+ * Hláška po potvrzení e-mailu zakladatele: web je vidět na své adrese; sousedé se o něm dozví až oznámením
+ * v posledním kroku Spuštění webu (dřív „Web je teď veřejně vidět“ vedle „Pět kroků, než web oznámíte sousedům“ mátlo).
+ */
+function start_verified_message(): string
+{
+    return 'Děkujeme, e-mail je potvrzený. Web už je vidět na adrese ' . preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/')) . ' každému, kdo ji zná.'
+        . (start_launched() ? '' : ' Sousedům ho oznámíte v posledním kroku Spuštění webu.');
+}
 /** Odkud správce začíná: 'prevod', 'nula', nebo '' (ještě neodpověděl). */
 function start_from(): string
 {

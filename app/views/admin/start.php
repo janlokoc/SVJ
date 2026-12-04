@@ -45,6 +45,10 @@ $stepCard = function (array $s) { ?>
   <header class="page-head"><h1>Spuštění webu</h1>
     <p class="lead"><?= $st['launched'] ? 'Web je spuštěný – sousedé o něm vědí.' : 'Pět kroků, než web oznámíte sousedům. Hotové kroky web pozná sám a napíše, co v nich je. Kdykoli můžete odejít – tady najdete, kde jste skončili.' ?></p></header>
 
+  <?php $vp = explode('|', setting('verify_pending') . '|'); if ($vp[0] !== '' && ($st['current'] !== 'kontrola' || $st['from'] === '')):   // ve fázi Kontrola je totéž jako krok „Potvrzený e-mail“ ?>
+  <div class="flash flash-info" translate="no"><strong>Potvrďte e-mail.</strong> Poslali jsme Vám e-mail na <?= e($vp[1]) ?>; potvrďte ho odkazem, který v něm najdete. Do té doby web vidíte jen Vy – návštěvníci uvidí „Web se připravuje“.
+    <form method="post" action="<?= url('/overit-email/znovu') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Poslat znovu</button></form></div>
+  <?php endif ?>
   <?php if (!$st['launched'] && $st['from'] === ''): ?>
   <section class="card st-question" aria-labelledby="st-q">
     <h2 id="st-q">Odkud začínáte?</h2>

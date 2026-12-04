@@ -157,7 +157,7 @@ if ($PATH === '/registrace/adresa' && $METHOD === 'GET') {
     $slug = slug_input((string) ($_GET['adresa'] ?? ''));
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode(['ok' => slug_problem($slug) === null, 'message' => slug_problem($slug) ?? 'Adresa ' . tenant_address($slug) . ' je volná.'], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => slug_problem($slug) === null, 'message' => signup_slug_problem($slug) ?? 'Adresa ' . tenant_address($slug) . ' je volná.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 if ($PATH === '/registrace/ares' && $METHOD === 'GET') {
@@ -170,11 +170,31 @@ if ($PATH === '/registrace/ares' && $METHOD === 'GET') {
     ares_lookup_json(mb_substr((string) ($_GET['q'] ?? ''), 0, 120));
     exit;
 }
-if ($PATH === '/registrace/hotovo' && !empty($_SESSION['signup_done'])) {
-    $done = $_SESSION['signup_done'];
-    unset($_SESSION['signup_done']);
-    $GLOBALS['HEAD_EXTRA'] = '<meta http-equiv="refresh" content="1;url=' . e($done['go']) . '">';
+if ($PATH === '/registrace/hotovo') {
+    // Obnovení stránky nebo návrat tlačítkem Zpět: stejné údaje s odkazem na přihlášení; bez údajů na stránku Přihlášení (dřív 404).
+    $done = signup_done_page();
+    if (!$done) {
+        redirect('/prihlaseni');
+    }
+    if ($done['auto']) {
+        $GLOBALS['HEAD_EXTRA'] = '<meta http-equiv="refresh" content="4;url=' . e($done['go']) . '">';   // čas přečíst si výzvu k potvrzení e-mailu
+    }
     render('platform/signup_done', ['title' => 'Web je založen', 'done' => $done]);
+    exit;
+}
+// Přihlášení: účty jsou na webech domů. Stránka to vysvětlí a na e-mail pošle seznam webů, kde má účet (login_sites_request).
+if ($PATH === '/prihlaseni') {
+    $errors = [];
+    if ($METHOD === 'POST') {
+        $err = post('website') !== '' ? null : login_sites_request(post('email'));   // pole skryté před lidmi vyplní jen robot
+        if ($err === null) {
+            flash(LOGIN_SITES_DONE);
+            redirect('/prihlaseni');
+        }
+        $errors[] = $err;
+        http_response_code(422);
+    }
+    render('platform/login_sites', ['title' => 'Přihlášení', 'errors' => $errors, 'email' => $METHOD === 'POST' ? post('email') : '', 'open' => $open]);
     exit;
 }
 if (isset($steps[$PATH])) {
@@ -199,7 +219,7 @@ if (isset($steps[$PATH])) {
         if (mb_strlen($name) < 3) {
             $errors[] = 'Vyplňte název společenství.';
         }
-        if ($problem = slug_problem($slug)) {
+        if ($problem = signup_slug_problem($slug)) {
             $errors[] = $problem;
         }
         $ico = preg_replace('/\s+/', '', post('ico'));
@@ -303,7 +323,7 @@ if (isset($steps[$PATH])) {
                     : 'Web běží v edici Zdarma bez časového omezení. Vyšší edici si můžete na ' . PLAN_TRIAL_DAYS . ' dní vyzkoušet v administraci v části Předplatné.'));
             unset($_SESSION['signup']);
             // Na web společenství (jiná adresa) se z formuláře nedá přesměrovat přímo – pravidla stránky to prohlížeči zakazují. Přechod obstará mezistránka.
-            $_SESSION['signup_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'go' => tenant_url($t, '/vitejte/' . $token),
+            $_SESSION['signup_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'go' => tenant_url($t, '/vitejte/' . $token), 'email' => $email,
                 'edition' => $signupEdition, 'trial_ends' => (string) (tenant_row($slug)['trial_ends'] ?? '')];
             redirect('/registrace/hotovo');
         }
@@ -329,4 +349,4 @@ foreach (glob(__DIR__ . '/ext/site_*.php') ?: [] as $extSite) {
     require $extSite;
 }
 http_response_code(404);
-render('platform/message', ['title' => 'Stránka nenalezena', 'message' => 'Tato stránka neexistuje.']);
+render('platform/message', ['title' => 'Stránka nenalezena', 'message' => 'Tato stránka neexistuje.', 'links' => true]);

@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost'];
+const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -852,6 +852,82 @@ function ares_rate_ok(): bool
     pq('INSERT INTO attempts (ip, at) VALUES (?,?)', [$key, time()]);
     return true;
 }
+/*
+ * Přihlášení z webu služby (/prihlaseni, 12/2026): lidé, kteří už web domu mají, hledají přihlášení na webu služby.
+ * Přihlašuje se ale vždy na adrese domu – stránka to vysvětlí a na zadaný e-mail pošle seznam webů, kde má aktivní účet.
+ * Odpověď je stejná, ať účet existuje, nebo ne (nejde zjišťovat, kdo kde bydlí); ukázkové weby se vynechávají.
+ */
+const LOGIN_SITES_PER_IP = 5;      // žádostí za 15 minut z jedné adresy
+const LOGIN_SITES_PER_EMAIL = 2;   // e-mailů za 15 minut na jednu schránku
+const LOGIN_SITES_DONE = 'Pokud má tento e-mail účet na některém webu domu, poslali jsme na něj seznam adres, kde se přihlásíte. Podívejte se i do nevyžádané pošty.';
+/** Weby domů (aktivní, bez ukázek), kde má e-mail aktivní účet. Chyby jednotlivých databází přeskočí. */
+function login_sites_for_email(string $email): array
+{
+    $out = [];
+    foreach (pq('SELECT * FROM tenants WHERE active = 1 AND demo = 0 ORDER BY name')->fetchAll() as $t) {
+        try {
+            $st = tenant_pdo((string) $t['slug'])->prepare('SELECT 1 FROM users WHERE email = ? AND active = 1');
+            $st->execute([$email]);
+            if ($st->fetchColumn()) {
+                $out[] = $t;
+            }
+        } catch (Throwable) {
+        }
+    }
+    return $out;
+}
+/** Smí se žádost zpracovat? Počítá žádosti z adresy; false = příliš mnoho žádostí (nezávisí na tom, zda e-mail existuje). */
+function login_sites_rate_ok(): bool
+{
+    $key = 'weby:' . client_ip();
+    pq('DELETE FROM attempts WHERE ip LIKE ? AND at < ?', ['weby%', time() - 900]);
+    if ((int) pq('SELECT COUNT(*) FROM attempts WHERE ip = ?', [$key])->fetchColumn() >= LOGIN_SITES_PER_IP) {
+        return false;
+    }
+    pq('INSERT INTO attempts (ip, at) VALUES (?,?)', [$key, time()]);
+    return true;
+}
+/**
+ * Zpracuje žádost o seznam webů: vrátí text chyby (neplatný e-mail, příliš mnoho žádostí z adresy), nebo null – a to i tehdy,
+ * když e-mail žádný účet nemá nebo už seznam nedávno dostal (navenek vždy stejná odpověď LOGIN_SITES_DONE).
+ */
+function login_sites_request(string $email): ?string
+{
+    $email = trim($email);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return 'Vyplňte platný e-mail.';
+    }
+    if (!login_sites_rate_ok()) {
+        return 'Příliš mnoho žádostí. Zkuste to prosím znovu za 15 minut.';
+    }
+    $key = 'weby@' . sha1(mb_strtolower($email));
+    $sites = login_sites_for_email($email);   // hledá se vždy, ať doba odpovědi neprozradí, že schránka už seznam dostala
+    if ((int) pq('SELECT COUNT(*) FROM attempts WHERE ip = ?', [$key])->fetchColumn() >= LOGIN_SITES_PER_EMAIL) {
+        return null;   // schránku nejde zahltit opakovanými žádostmi
+    }
+    pq('INSERT INTO attempts (ip, at) VALUES (?,?)', [$key, time()]);
+    if ($sites) {
+        $lines = array_map(fn($t) => '– ' . $t['name'] . ': ' . tenant_url($t, '/prihlaseni'), $sites);
+        platform_mail($email, 'Kde se přihlásíte na web svého domu', "Dobrý den,\n\ns e-mailem $email se přihlásíte na " . (count($sites) > 1 ? 'těchto webech' : 'tomto webu') . ":\n\n" . implode("\n", $lines)
+            . "\n\nPřihlašuje se vždy na adrese domu, e-mailem a heslem. Když heslo neznáte, na přihlašovací stránce webu si ho obnovíte.\n\nPokud jste o tento e-mail nežádali, nemusíte nic dělat – seznam nedostal nikdo jiný.");
+    }
+    return null;
+}
+/**
+ * Stránka „Web je založen“ (/registrace/hotovo): poprvé přihlásí správce jednorázovým odkazem ('auto' => true),
+ * při obnovení stránky nebo návratu tlačítkem Zpět ukáže totéž s odkazem na přihlášení webu (dřív 404). Null = nic nevíme.
+ */
+function signup_done_page(): ?array
+{
+    $done = $_SESSION['signup_done'] ?? null;
+    if (!is_array($done) || empty($done['site'])) {
+        return null;
+    }
+    $auto = empty($done['seen']);
+    // Jednorázový odkaz se v relaci dál nedrží – platí jen pro první zobrazení.
+    $_SESSION['signup_done'] = ['seen' => 1, 'go' => $done['site'] . '/prihlaseni'] + $done;
+    return ['auto' => $auto] + ($auto ? $done : $_SESSION['signup_done']);
+}
 function platform_log(string $action, string $detail = ''): void
 {
     pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $GLOBALS['SUPER']['email'] ?? '', client_ip(), $action, mb_substr($detail, 0, 500)]);
@@ -1104,6 +1180,12 @@ function slug_problem(string $slug): ?string
         return 'Tato adresa je vyhrazená, zvolte prosím jinou.';
     }
     return tenant_row($slug) ? 'Tato adresa už je obsazená, zvolte prosím jinou.' : null;
+}
+/** Registrace: u obsazené adresy navíc napoví, že dům už možná web má (adresu si lidé pletou s přihlášením). */
+function signup_slug_problem(string $slug): ?string
+{
+    $problem = slug_problem($slug);
+    return $problem !== null && tenant_row($slug) ? $problem . ' Možná už Váš dům web má – podívejte se na ' . tenant_address($slug) . ' a o přístup požádejte výbor.' : $problem;
 }
 function tenant_create(array $t): void
 {

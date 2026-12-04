@@ -535,6 +535,14 @@ function partner_demo_ensure(): ?array
     $u = pq('SELECT * FROM partner_users WHERE partner_id = ? AND active = 1 ORDER BY id LIMIT 1', [$pid])->fetch();
     return $u ?: null;
 }
+/**
+ * Co s adresou /prihlaseni v portálu, když je někdo přihlášený: 'portal' = přesměrovat do portálu, 'login' = ukončit ukázku
+ * a ukázat přihlášení (návštěvník ukázky klikl na „Vstup pro partnery“), '' = nic zvláštního.
+ */
+function partner_login_path_action(string $path, bool $loggedIn, bool $demo): string
+{
+    return $path !== '/prihlaseni' || !$loggedIn ? '' : ($demo ? 'login' : 'portal');
+}
 function partner_demo_id(): int
 {
     return (int) pset('demo_partner');
