@@ -423,14 +423,16 @@ $pollForm = function (int $id = 0) {
                     q('INSERT INTO poll_items (poll_id, question, sort) VALUES (?,?,?)', [$id, mb_substr($question, 0, 1000), $n]);
                 }
             }
-            flash('Hlasování bylo uloženo.');
+            $created = !$poll['id'];
+            $created || flash('Hlasování bylo uloženo.');
             function_exists('rollam_poll_saved') && rollam_poll_saved($id);   // modul B: ověření hlasu
-            redirect('/admin/hlasovani');
+            // Nové hlasování: správce uvidí, že běží, že vlastníkům nic neodešlo, a další kroky (admin/poll_results.php).
+            redirect(poll_saved_path($id, $created));
         }
         http_response_code(422);
     }
     render('admin/poll_form', ['title' => $poll['id'] ? 'Upravit hlasování' : 'Nové hlasování', 'poll' => $poll, 'itemsText' => $itemsText, 'hasVotes' => $hasVotes, 'errors' => $errors, 'sharesBlock' => $sharesBlock,
-        'events' => all('SELECT id, title, event_date FROM events ORDER BY event_date DESC')]);
+        'events' => poll_event_choices((int) $poll['event_id'])]);
 };
 $route('GET', '/admin/hlasovani/nove', $pollForm);
 $route('POST', '/admin/hlasovani/nove', $pollForm);
@@ -445,7 +447,7 @@ $route('POST', '/admin/hlasovani/(\d+)/smazat', function (int $id) {
 $route('GET', '/admin/hlasovani/(\d+)/vysledky', function (int $id) {
     require_admin();
     $poll = one('SELECT * FROM polls WHERE id = ?', [$id]) ?? not_found();
-    render('admin/poll_results', ['title' => 'Výsledky: ' . $poll['title'], 'poll' => $poll, 'state' => poll_state($poll), 'results' => poll_results($id)]);
+    render('admin/poll_results', ['title' => 'Výsledky: ' . $poll['title'], 'poll' => $poll, 'state' => poll_state($poll), 'results' => poll_results($id), 'started' => isset($_GET['spusteno'])]);
 });
 $route('POST', '/admin/hlasovani/(\d+)/vysledky', function (int $id) {
     $admin = require_admin();

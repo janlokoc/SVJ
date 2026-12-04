@@ -24,7 +24,8 @@
     <label>Patří ke shromáždění (nepovinné)
       <select name="event_id"><option value="">—</option><?php foreach ($events as $ev): ?><option value="<?= $ev['id'] ?>"<?= (int) $poll['event_id'] === (int) $ev['id'] ? ' selected' : '' ?>><?= e($ev['title']) ?> <?= cz_date($ev['event_date']) ?></option><?php endforeach ?></select></label>
     <p class="hint">Zda je hlasování přes web platné rozhodnutí mimo zasedání, určují stanovy a zákon (lhůta nejméně 15 dní, podklady, oznámení výsledku). Web hlasy sbírá a počítá; za splnění formalit odpovídá výbor.</p>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit hlasování</button><a class="btn btn-ghost" href="<?= url('/admin/hlasovani') ?>">Zrušit</a></div>
+    <?php if (!$poll['id']): ?><p class="hint"><strong>Uložením se hlasování spustí:</strong> ode dne „Hlasuje se od“ (dnes = hned) ho vlastníci na webu vidí. Web jim sám nic nepošle – oznámení e-mailem a tisk lístků nabídneme hned po uložení.</p><?php endif ?>
+    <div class="actions"><button class="btn btn-big" type="submit"><?= $poll['id'] ? 'Uložit změny' : 'Uložit a spustit hlasování' ?></button><a class="btn btn-ghost" href="<?= url('/admin/hlasovani') ?>">Zrušit</a></div>
   </form>
   <?php endif ?>
 </div>

@@ -236,6 +236,29 @@ function rcpt_users(string $who, string $where): array
     $ids = array_flip($ids);
     return array_values(array_filter($base, fn($r) => isset($ids[(int) $r['id']])));
 }
+/**
+ * Jednotky (ve zvolené části domu), kde zpráva nedojde žádnému vlastníkovi: k jednotce není účet vlastníka s e-mailem mezi příjemci.
+ * $userIds = účty, kterým zpráva skutečně odešla (už odeslaná zpráva); null = komu by odešla teď. Vrací řádky jednotek.
+ */
+function rcpt_units_without_email(string $who = 'owners', string $where = '', ?array $userIds = null): array
+{
+    [$who, $where] = rcpt_normalize($who, $where);
+    $userIds ??= array_column(rcpt_users($who, $where), 'id');
+    $userIds = array_values(array_filter(array_map('intval', $userIds)));
+    $reached = $userIds ? array_flip(array_map('intval', array_column(all("SELECT DISTINCT uu.unit_id FROM user_units uu JOIN users u ON u.id = uu.user_id
+        WHERE u.kind = 'owner' AND u.email <> '' AND uu.user_id IN (" . implode(',', $userIds) . ')'), 'unit_id'))) : [];
+    $scope = rcpt_unit_ids($where);
+    return array_values(array_filter(all_units(), fn($un) => !isset($reached[(int) $un['id']]) && ($scope === null || in_array((int) $un['id'], $scope, true))));
+}
+/** Věta pro správce: „3 jednotky nemají e-mail: 12A/1, 12B/2, 12B/5“ ('' = e-mail má každá jednotka). */
+function rcpt_no_email_text(array $units): string
+{
+    $n = count($units);
+    if (!$n) {
+        return '';
+    }
+    return $n . ($n === 1 ? ' jednotka nemá' : ($n < 5 ? ' jednotky nemají' : ' jednotek nemá')) . ' e-mail: ' . implode(', ', array_map('unit_name', $units));
+}
 /** Popis výběru pro lidi: „Vlastníci – vchod A“, „Výbor“. */
 function rcpt_label(string $who, string $where): string
 {
@@ -308,6 +331,12 @@ function mailing_deliver(array $m, int $authorId): array
     push_notify(array_column($recipients, 'id'), site('name'), 'Zpráva od výboru: ' . $m['subject'], '/');
     audit('mailing_sent', $m['subject'] . ' · ' . $sent . ' příjemců', $authorId ?: null);
     return ['id' => $mailingId, 'sent' => $sent, 'failed' => $failed];
+}
+
+/** Kam po odeslání zprávy: pozvánka otevřená ze shromáždění se vrací na jeho svolání, jinak detail zprávy. */
+function mailing_after_send_path(int $mailingId, ?array $invite): string
+{
+    return $invite ? (string) $invite['back'] : '/admin/zpravy/' . $mailingId;
 }
 
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).

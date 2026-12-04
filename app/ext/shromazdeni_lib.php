@@ -327,6 +327,34 @@ function assembly_notice(array $ev, ?array $mailings = null, ?array $meta = null
     $days = $sent !== '' ? (int) round((strtotime($ev['event_date']) - strtotime($sent)) / 86400) : null;
     return ['deadline' => $deadline, 'sent' => $sent, 'days' => $days, 'ok' => $days === null ? null : $days >= ASSEMBLY_NOTICE_DAYS];
 }
+/**
+ * Kolika jednotkám pozvánka e-mailem došla: ['total' => jednotek v domě, 'reached' => s e-mailem vlastníka, 'missing' => [jednotky bez e-mailu]].
+ * Po odeslání se počítá podle skutečných příjemců pozvánky, předtím podle toho, komu by e-mail vlastníkům odešel teď.
+ */
+function assembly_invite_reach(array $ev, ?array $mailings = null): array
+{
+    $mailings ??= assembly_invite_mailings($ev);
+    $ids = null;
+    if ($mailings) {
+        $ids = array_column(all('SELECT DISTINCT user_id FROM mailing_recipients WHERE sent_ok = 1 AND user_id IS NOT NULL AND mailing_id IN ('
+            . implode(',', array_map(fn($m) => (int) $m['id'], $mailings)) . ')'), 'user_id');
+    }
+    $missing = rcpt_units_without_email('owners', '', $ids);
+    $total = count(all_units());
+    return ['total' => $total, 'reached' => $total - count($missing), 'missing' => $missing];
+}
+/**
+ * Zpráva e-mailem otevřená ze shromáždění (/admin/zpravy/nova?termin=…): kam se po odeslání vrátit, tisk pro vlastníky bez e-mailu
+ * a jednotky, kterým e-mail nedojde. Null = termín není shromáždění.
+ */
+function assembly_mail_context(int $eventId): ?array
+{
+    if ($eventId <= 0 || !assembly_is($eventId)) {
+        return null;
+    }
+    return ['id' => $eventId, 'back' => '/admin/shromazdeni/' . $eventId . '#svolani', 'print' => '/admin/terminy/' . $eventId . '/podklady?cast[]=program',
+        'missing' => rcpt_units_without_email('owners', '')];
+}
 /** Aktuální krok podle data: před konáním svolání/příprava, v den konání na místě, potom po shromáždění. */
 function assembly_current_step(array $ev, ?string $today = null): string
 {
@@ -356,7 +384,7 @@ function assembly_overview(array $ev): array
     $groups = card_groups();
     return [
         'points' => count($points), 'votePoints' => count(array_filter($points, fn($x) => $x[1])), 'pointList' => assembly_points($id),
-        'mailings' => $mailings, 'meta' => $meta, 'notice' => assembly_notice($ev, $mailings, $meta),
+        'mailings' => $mailings, 'meta' => $meta, 'notice' => assembly_notice($ev, $mailings, $meta), 'reach' => assembly_invite_reach($ev, $mailings),
         'att' => $att, 'proxyFiles' => (int) val('SELECT COUNT(*) FROM event_proxy_files WHERE event_id = ?', [$id]),
         'docs' => all('SELECT d.id, d.title, d.category FROM documents d JOIN event_documents ed ON ed.document_id = d.id WHERE ed.event_id = ? ORDER BY d.title', [$id]),
         'groups' => $groups, 'sharesReady' => shares_ready(), 'sharesGap' => shares_gap(),

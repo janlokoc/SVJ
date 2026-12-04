@@ -746,6 +746,8 @@ $mailForm = function () {
     $m = ['subject' => '', 'body' => '', 'audience' => 'owners', 'scope' => '', 'run_at' => ''];
     $errors = [];
     $notice = null;
+    // Pozvánka otevřená ze shromáždění (?termin=…): jednotky bez e-mailu a návrat na svolání po odeslání (app/ext/shromazdeni_lib.php).
+    $invite = function_exists('assembly_mail_context') ? assembly_mail_context((int) ($_GET['termin'] ?? post('termin'))) : null;
     if ($GLOBALS['METHOD'] === 'POST') {
         // Komu a které části domu (skupiny příjemců: app/ext/komunikace_lib.php).
         [$who, $where] = rcpt_normalize(post('audience'), post('scope'));
@@ -802,7 +804,7 @@ $mailForm = function () {
                 ['id' => $mailingId, 'sent' => $sent, 'failed' => $failed] = mailing_deliver($m, (int) $admin['id']);
                 $fake = in_array(mail_route(), ['staging-off', 'local'], true);
                 flash(($fake ? "Zpráva se skutečně nikomu nedoručila ($sent příjemců). " . mail_route_note() : "Zpráva byla předána k odeslání $sent příjemcům." . mailq_note()) . ($failed ? ' Nepodařilo se: ' . count($failed) . ' – viz historie.' : ''), $failed || $fake ? 'info' : 'ok');
-                redirect('/admin/zpravy/' . $mailingId);
+                redirect(mailing_after_send_path($mailingId, $invite));
             }
         }
         if ($errors) {
@@ -831,6 +833,9 @@ $mailForm = function () {
             $evp['place'] ? 'Místo: ' . $evp['place'] : '', $evp['note'] ? 'Poznámka: ' . $evp['note'] : '', $evp['program'] !== '' ? "Program:\n" . str_replace('**', '', $evp['program']) : '',
             $evDocTitles ? 'Podklady (na stránce termínu): ' . implode('; ', $evDocTitles) : '',
             'Stránka termínu' . ($evp['rsvp'] ? ' (podrobnosti, podklady a potvrzení účasti po přihlášení)' : ' (podrobnosti)') . ': ' . $evUrl]));
+    } elseif (($vid = (int) ($_GET['hlasovani'] ?? 0)) && ($vp = one('SELECT * FROM polls WHERE id = ?', [$vid]))) {
+        // Oznámení hlasování vlastníkům (odkaz z výsledků po založení hlasování) – text si výbor upraví.
+        [$m['subject'], $m['body']] = poll_announce_mail($vp);
     } elseif (($pid = (int) ($_GET['aktualita'] ?? 0)) && ($p = one('SELECT * FROM posts WHERE id = ?', [$pid]))) {
         $docs = post_documents($pid);
         $m['subject'] = $p['title'];
@@ -838,7 +843,7 @@ $mailForm = function () {
             . ($p['visibility'] === 'residents' || array_filter($docs, fn($d) => $d['visibility'] === 'residents') ? "\n(Pro zobrazení se přihlaste.)" : '');
     }
     render('admin/mailing_form', [
-        'title' => 'Nová zpráva e-mailem', 'm' => $m, 'errors' => $errors, 'notice' => $notice, 'aiInvite' => $aiInvite ?? '',
+        'title' => 'Nová zpráva e-mailem', 'm' => $m, 'errors' => $errors, 'notice' => $notice, 'aiInvite' => $aiInvite ?? '', 'invite' => $invite,
         'nonce' => $_SESSION['mail_nonce'] = bin2hex(random_bytes(16)),
         'counts' => ['owners' => count(mail_recipients('owners')), 'all' => count(mail_recipients('all'))], 'rcptCounts' => rcpt_counts(),
         'optedOut' => (int) val('SELECT COUNT(*) FROM users WHERE active = 1 AND email_notify = 0'),

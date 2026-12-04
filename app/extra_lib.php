@@ -56,6 +56,42 @@ function poll_state(array $poll): string
 }
 const POLL_STATES = ['planned' => 'Připravuje se', 'open' => 'Probíhá', 'closed' => 'Ukončeno'];
 
+/** Termíny pro pole „Patří ke shromáždění“: jen shromáždění (ne úklidy, odečty…) a termín, ke kterému hlasování už patří. */
+function poll_event_choices(?int $currentId = null): array
+{
+    if (!function_exists('assembly_is')) {
+        return all('SELECT id, title, event_date FROM events ORDER BY event_date DESC');
+    }
+    assembly_ready();
+    return all('SELECT id, title, event_date FROM events WHERE kind = ? OR id = ? ORDER BY event_date DESC', [ASSEMBLY_KIND, (int) $currentId]);
+}
+/** Další kroky po založení hlasování: [[popis, adresa], …] – jen obrazovky, které na webu opravdu jsou. Web sám nic nerozesílá. */
+function poll_next_steps(array $poll): array
+{
+    $base = '/admin/hlasovani/' . (int) $poll['id'];
+    $steps = [['Oznámit vlastníkům e-mailem', '/admin/zpravy/nova?hlasovani=' . (int) $poll['id']]];
+    if (function_exists('rollam_method')) {
+        $steps[] = ['Vytisknout hlasovací lístky', $base . '/listky'];
+        $steps[] = ['Zapsat listinný hlas', $base . '/listina'];
+    } else {
+        $steps[] = ['Zapsat hlasy z papíru', $base . '/vysledky#hlasy'];
+    }
+    return $steps;
+}
+/** Kam po uložení hlasování: nové na stránku „hlasování běží, vlastníkům nic neodešlo“ s dalšími kroky, upravené zpět na seznam. */
+function poll_saved_path(int $id, bool $created): string
+{
+    return $created ? '/admin/hlasovani/' . $id . '/vysledky?spusteno=1' : '/admin/hlasovani';
+}
+/** Předvyplněný e-mail s oznámením hlasování: [předmět, text]. */
+function poll_announce_mail(array $poll): array
+{
+    $body = "Dobrý den,\n\nvýbor vyhlašuje hlasování **" . $poll['title'] . '**. Hlasuje se od ' . cz_date($poll['opens_at'], true) . ' do ' . cz_date($poll['closes_at'], true) . ' (včetně).'
+        . "\n\n" . ($poll['online'] ? 'Body hlasování najdete a hlas odevzdáte po přihlášení na webu:' : 'Body hlasování najdete po přihlášení na webu (hlasy zapisuje výbor):')
+        . "\n" . absolute_url('/hlasovani/' . (int) $poll['id']) . "\n\nVýbor " . site('name');
+    return [mb_substr('Hlasování: ' . $poll['title'], 0, 150), $body];
+}
+
 /**
  * Výsledky hlasování. Váhou hlasu je spoluvlastnický podíl jednotky (pokud ho mají vyplněný všechny jednotky, jinak 1 hlas na jednotku).
  * Návrh je přijat, když hlasy PRO přesáhnou nastavené procento VŠECH hlasů v domě – nejen těch, kdo hlasovali.
