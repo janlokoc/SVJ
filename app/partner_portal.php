@@ -53,6 +53,16 @@ if ($PATH === '/ukazka' && $METHOD === 'GET') {
 }
 $GLOBALS['PARTNER_DEMO'] = $pu && !empty($_SESSION['pdemo']) && (int) $pu['partner_id'] === partner_demo_id();
 
+// „Vstup pro partnery“ (/partner/prihlaseni) u přihlášeného: pracovník jde do portálu, návštěvník ukázky dostane přihlášení (dřív 404).
+if ($METHOD === 'GET' && ($loginAct = partner_login_path_action($PATH, (bool) $pu, $GLOBALS['PARTNER_DEMO'])) !== '') {
+    if ($loginAct === 'portal') {
+        redirect('/');
+    }
+    $logout();   // konec ukázky – dál pokračuje přihlašovací stránka
+    $pu = $partner = $GLOBALS['PARTNER_USER'] = $GLOBALS['PARTNER'] = null;
+    $GLOBALS['PARTNER_DEMO'] = false;
+}
+
 // Odběr kalendáře (Google, Outlook, telefon): tajný odkaz pracovníka, bez přihlášení.
 if ($PATH === '/kalendar.ics' && preg_match('/^[a-f0-9]{40}$/', (string) ($_GET['t'] ?? ''))) {
     $cu = pq("SELECT u.* FROM partner_users u JOIN partners p ON p.id = u.partner_id WHERE u.cal_token = ? AND u.active = 1 AND p.active = 1", [$_GET['t']])->fetch();

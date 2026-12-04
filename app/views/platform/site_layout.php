@@ -29,10 +29,10 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <?php $navPath = $GLOBALS['PATH'] ?? '/'; $navDemo = function_exists('demo_tenant') ? demo_tenant() : null; ?>
         <li><a href="<?= url('/funkce') ?>"<?= str_starts_with($navPath, '/funkce') ? ' aria-current="page"' : '' ?>>Funkce</a></li>
         <li><a href="<?= url('/cenik') ?>"<?= str_starts_with($navPath, '/cenik') ? ' aria-current="page"' : '' ?>>Ceník</a></li>
-        <li><a href="<?= url('/pro-spravce') ?>"<?= str_starts_with($navPath, '/pro-spravce') ? ' aria-current="page"' : '' ?>>Pro správce domů</a></li>
+        <li><a href="<?= url('/pro-spravce') ?>"<?= str_starts_with($navPath, '/pro-spravce') ? ' aria-current="page"' : '' ?>>Pro správcovské firmy</a></li>
         <?php if ($navDemo): ?><li><a href="<?= e(tenant_url($navDemo, '/vstup')) ?>">Ukázka webu</a></li><?php endif ?>
       </ul>
-      <div class="nav-user"><a class="btn btn-small" href="<?= url('/registrace') ?>">Založit web zdarma</a></div>
+      <div class="nav-user"><a class="btn btn-small btn-ghost" href="<?= url('/prihlaseni') ?>"<?= $navPath === '/prihlaseni' ? ' aria-current="page"' : '' ?>>Přihlásit se</a><a class="btn btn-small" href="<?= url('/registrace') ?>">Založit web zdarma</a></div>
     </nav>
   </div>
 </header>
@@ -68,8 +68,9 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
       <div><h2 class="footer-head">Kontakt a podpora</h2><ul>
         <?php if (pset('contact_email') !== ''): ?><li><a href="mailto:<?= e(pset('contact_email')) ?>"><?= e(pset('contact_email')) ?></a></li><?php endif ?>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Nahlásit problém nebo nápad</a></li>
+        <li><a href="<?= url('/prihlaseni') ?>">Přihlásit se na web domu</a></li>
         <li><a href="<?= url('/partner/prihlaseni') ?>">Vstup pro partnery</a></li>
-        <li><a href="<?= url('/sprava') ?>" rel="nofollow">Správa platformy</a></li></ul></div>
+        <li><a href="<?= url('/sprava') ?>" rel="nofollow">Pro provozovatele</a></li></ul></div>
     </nav>
   </div>
   <div class="wrap footer-bottom"><?= theme_switch() ?></div>

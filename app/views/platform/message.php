@@ -1,1 +1,5 @@
-<div class="wrap page narrow center"><h1><?= e($title) ?></h1><p class="lead"><?= e($message) ?></p></div>
+<div class="wrap page narrow center"><h1><?= e($title) ?></h1><p class="lead"><?= e($message) ?></p>
+<?php if (!empty($links)): /* stránka nenalezena: kam dál (dřív slepá ulička) */ ?>
+  <p>Chcete se přihlásit? Přihlašuje se na webu Vašeho domu, ne tady – <a href="<?= url('/prihlaseni') ?>">poradíme, kde ho najdete</a>.</p>
+  <p class="actions"><a class="btn" href="<?= url('/') ?>">Úvodní stránka</a><a class="btn btn-ghost" href="<?= url('/cenik') ?>">Ceník</a><a class="btn btn-ghost" href="<?= url('/registrace') ?>">Založit web</a></p>
+<?php endif ?></div>
