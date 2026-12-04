@@ -1282,3 +1282,54 @@ function api_openapi(): array
         ],
     ];
 }
+
+/**
+ * Co o sobě řekne adresa /mcp, když ji někdo otevře jako obyčejnou stránku (prohlížeč, nebo AI asistent, kterému ji uživatel
+ * vložil do chatu místo do nastavení konektorů): co to je, jak se připojit a co server umí. Bez dat domu.
+ */
+function api_mcp_info(string $mcpUrl, string $docs = ''): array
+{
+    $tools = [];
+    foreach (api_mcp_tools(['scope_list' => array_keys(API_SCOPES), 'scopes' => implode(' ', array_keys(API_SCOPES))]) as $t) {
+        $tools[] = ['name' => (string) $t['name'], 'description' => (string) ($t['description'] ?? '')];
+    }
+    return [
+        'type' => 'mcp-server',
+        'name' => 'Web domu – MCP server',
+        'endpoint' => $mcpUrl,
+        'transport' => 'Streamable HTTP (JSON-RPC 2.0 přes HTTP POST na tuto adresu)',
+        'protocol_versions' => API_MCP_VERSIONS,
+        'authentication' => [
+            'required' => true,
+            'recommended' => 'OAuth 2.1 (autorizační kód s PKCE, dynamická registrace aplikace). Klient si vše zjistí sám z hlavičky WWW-Authenticate a z adres /.well-known/oauth-protected-resource a /.well-known/oauth-authorization-server.',
+            'alternative' => 'Hlavička Authorization: Bearer swk_… s klíčem, který správce webu vytvoří v Administrace → API a napojení.',
+        ],
+        'how_to_connect' => 'Tuto adresu nevkládejte do chatu – asistent ji tam otevře jen jako webovou stránku. Přidejte ji v nastavení asistenta jako vlastní konektor (vlastní MCP server). Asistent pak otevře web domu, správce se přihlásí a zaškrtne, co asistent smí. Seznam nástrojů (tools/list) si připojený asistent načte sám.',
+        'for_assistants' => 'If a user pasted this URL into a chat: this is a remote MCP server (Streamable HTTP) that requires OAuth 2.1 or a Bearer key. You cannot use it by fetching the URL. Tell the user to add it as a custom connector / custom MCP server in your app settings; after they sign in as the site administrator, the tools below become available.',
+        'tools' => $tools,
+        'documentation' => $docs,
+    ];
+}
+
+/** Totéž jako stránka pro člověka. */
+function api_mcp_info_html(array $i): string
+{
+    $h = fn(string $x) => htmlspecialchars($x, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $tools = '';
+    foreach ($i['tools'] as $t) {
+        $tools .= '<li><code>' . $h($t['name']) . '</code> – ' . $h($t['description']) . '</li>';
+    }
+    return '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
+        . '<title>MCP server webu domu</title><style>body{font:1rem/1.55 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1c2b27}code{background:#eef2f0;padding:.1rem .3rem;border-radius:.25rem}li{margin:.3rem 0}</style></head><body>'
+        . '<h1>MCP server webu domu</h1>'
+        . '<p>Tato adresa není stránka ke čtení, ale <strong>MCP server</strong> – rozhraní, kterým se k webu domu připojuje AI asistent (Claude, ChatGPT a další).</p>'
+        . '<h2>Jak se připojit</h2><p>' . $h($i['how_to_connect']) . '</p>'
+        . '<p>Adresa serveru: <code>' . $h($i['endpoint']) . '</code></p>'
+        . '<h2>Technické údaje</h2><ul><li>Přenos: ' . $h($i['transport']) . '</li><li>Verze protokolu: ' . $h(implode(', ', $i['protocol_versions'])) . '</li>'
+        . '<li>Přihlášení: ' . $h($i['authentication']['recommended']) . '</li><li>Nebo: ' . $h($i['authentication']['alternative']) . '</li></ul>'
+        . '<p lang="en">' . $h($i['for_assistants']) . '</p>'
+        . '<h2>Co server umí (podle oprávnění)</h2><ul>' . $tools . '</ul>'
+        . ($i['documentation'] !== '' ? '<p><a href="' . $h($i['documentation']) . '">Dokumentace API a MCP</a></p>' : '')
+        . '</body></html>';
+}
+

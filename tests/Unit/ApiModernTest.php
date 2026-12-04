@@ -302,4 +302,30 @@ final class ApiModernTest extends TestCase
             $this->assertStringContainsString($needle, $routes, $needle);
         }
     }
+
+    /** Adresa /mcp otevřená jako stránka (i asistentem z chatu) sama řekne, co je zač a jak se připojit; proud událostí dál 405. */
+    public function testMcpAddressExplainsItself(): void
+    {
+        $i = api_mcp_info('https://dum.example.test/mcp', 'https://example.test/api');
+        $this->assertSame('https://dum.example.test/mcp', $i['endpoint']);
+        $this->assertStringContainsString('Streamable HTTP', $i['transport']);
+        $this->assertContains('2025-11-25', $i['protocol_versions']);
+        $this->assertTrue($i['authentication']['required']);
+        $this->assertStringContainsString('OAuth 2.1', $i['authentication']['recommended']);
+        $this->assertStringContainsString('custom connector', $i['for_assistants']);
+        $names = array_column($i['tools'], 'name');
+        foreach (['house_overview', 'list_documents', 'list_tickets', 'create_post'] as $n) {
+            $this->assertContains($n, $names);
+        }
+        foreach ($i['tools'] as $t) {
+            $this->assertNotSame('', $t['description'], $t['name']);
+        }
+        $html = api_mcp_info_html($i);
+        $this->assertStringContainsString('nevkládejte do chatu', $html);
+        $this->assertStringContainsString('<code>list_documents</code>', $html);
+        $this->assertStringNotContainsString('swk_' . str_repeat('a', 8), $html);
+        $this->assertStringNotContainsString('Zahradní', $html, 'žádná data domu');
+        $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_api.php');
+        $this->assertStringContainsString("str_contains(\$accept, 'text/event-stream')", $routes, 'klient, který chce proud událostí, dostane 405 podle specifikace');
+    }
 }

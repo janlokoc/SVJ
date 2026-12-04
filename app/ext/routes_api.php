@@ -405,9 +405,24 @@ $mcpHouse = function (string $urlKey = '') use ($apiOut) {
 $route('POST', '/mcp', fn() => $mcpHouse(''));
 $route('POST', '/mcp/(swk_[a-f0-9]{40})', fn(string $key) => $mcpHouse($key));
 // GET = proud událostí ze serveru (nenabízíme), DELETE = ukončení relace (relace nevedeme): 405 podle specifikace.
+// Kdo adresu otevře jako stránku (prohlížeč, asistent, kterému ji někdo vložil do chatu), dostane vysvětlení a seznam nástrojů.
 $route('GET', '/mcp', function () {
     api_headers();
-    header('Allow: POST');
-    http_response_code(405);
+    $accept = strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? ''));
+    if (str_contains($accept, 'text/event-stream')) {
+        header('Allow: POST');
+        http_response_code(405);
+        exit;
+    }
+    $info = api_mcp_info(absolute_url('/mcp'), function_exists('platform_url') ? platform_url('/api') : '');
+    header('Cache-Control: public, max-age=300');
+    header('X-Robots-Tag: noindex');
+    if (str_contains($accept, 'application/json') && !str_contains($accept, 'text/html')) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        exit;
+    }
+    header('Content-Type: text/html; charset=utf-8');
+    echo api_mcp_info_html($info);
     exit;
 });
