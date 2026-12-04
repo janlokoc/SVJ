@@ -33,10 +33,11 @@ return [
     ], '', 'zdarma', '', ''],
     'ocr' => ['Hledání v naskenovaných dokumentech (OCR)', 'Aby web našel text i v naskenovaných PDF a fotkách dokumentů, potřebuje server program tesseract s češtinou (a pdftoppm pro PDF). Bez něj se skeny při hledání a pro AI pomocníka nečtou.', [
         'Stav níže ukazuje, zda server programy má (web to zjistí sám).',
-        'Na sdíleném hostingu si programy nainstalovat nemůžete: napište podpoře Českého hostingu, zda mohou na server doplnit tesseract-ocr s jazykovým balíčkem ces a poppler-utils (pdftoppm). Odtud ověřit nešlo, zda to nabízejí.',
-        'Když to nepůjde, skeny se dál nečtou; jako náhradu lze později zapnout čtení skenů přes AI (dražší, z kreditu).',
+        'Na sdíleném webhostingu Českého hostingu to podle jejich veřejné nápovědy (ověřeno 4. 12. 2026) nejde: PHP tam má zakázané spouštění programů (exec, shell_exec, proc_open) a tesseract ani pdftoppm sdílený hosting nenabízí. Kvůli tomu podpoře psát nemusíte.',
+        'Programy „OCR – tesseract“ a nástroje pro PDF (pdftoppm) Český hosting doinstaluje jen na spravovaný virtuální server (VMS, od 250 Kč měsíčně bez DPH) nebo dedikovaný server – tiketem v klientské sekci. V tiketu chtějte i češtinu pro tesseract (balíček ces) a povolení funkce shell_exec; zda češtinu doplní a kolik si za to účtují, na webu neuvádějí.',
+        'Dokud web běží na sdíleném hostingu, skeny se nečtou. Nic dalšího teď dělat nemusíte – úkol zůstává jako připomínka pro případný přechod na vlastní server; jako náhradu lze později zapnout čtení skenů přes AI (dražší, z kreditu).',
         'Po doplnění programů si web dokumenty přečte znovu sám při denních úlohách.',
-    ], '', 'zdarma (podle hostingu)', '', ''],
+    ], '', 'jen na vlastním serveru (VMS od 250 Kč/měs. bez DPH)', '', ''],
     'google-search' => ['Google Search Console', 'Aby Google web spolecnyweb.cz našel, zaindexoval a ukazoval ve výsledcích (dnes ho nenajde). Zdarma; ukáže i, na co lidé hledají.', [
         'Otevřete search.google.com/search-console a přihlaste se účtem Google, který bude službu spravovat.',
         'Přidat službu → typ „Předpona adresy URL“ → https://spolecnyweb.cz/ → Pokračovat.',

@@ -19,6 +19,9 @@ final class OcrTest extends TestCase
             $this->assertFalse($todo['ready']);
             $this->assertStringContainsString('tesseract', $todo['missing']);
         }
+        $steps = implode(' ', operator_todo()['ocr']['steps'] ?? []);
+        $this->assertStringContainsString('sdíleném webhostingu', $steps, 'úkol říká, že na sdíleném hostingu to nejde');
+        $this->assertStringContainsString('shell_exec', $steps);
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/search_lib.php');
         $this->assertStringContainsString("-l ces+eng", $src, 'čeština');
         $this->assertStringContainsString("PDF_TEXT_VERSION . (ocr_tools()['tesseract'] !== '' ? '+ocr' : '')", $src, 'po doplnění OCR se dokumenty přečtou znovu');
