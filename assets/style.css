@@ -1589,7 +1589,7 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .lpx-section { padding: clamp(3rem, 2rem + 4vw, 5.5rem) 0; border-top: 1px solid var(--line); }
 [data-site="sluzba"] .lpx-section h2 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.6rem); line-height: 1.08; margin: 0 0 .8rem; max-width: 24ch; }
 .lpx-intro { color: var(--muted); font-size: 1.15rem; max-width: 62ch; margin: 0; }
-.lpx-meeting { background: var(--surface); }
+.lpx-meeting, .lpx-meters { background: var(--surface); }
 .lpx-ai-grid { list-style: none; padding: 0; margin: 2.5rem 0 1.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
 .lpx-ai-grid li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: .45rem; }
 [data-site="sluzba"] .lpx-ai-grid h3 { font-size: 1.2rem; margin: 0; }
