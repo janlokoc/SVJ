@@ -18,7 +18,7 @@ final class BackupCoverageTest extends TestCase
     private const PLATFORM_TABLES = ['attempts', 'credit_ledger', 'credit_state', 'feature_interest', 'feature_trials', 'feature_views', 'inbound_log',
         'inbound_pending', 'integration_requests', 'law_candidates', 'law_notices', 'leads', 'mailq', 'migrations', 'or_records', 'partner_svj_invoices',
         'partner_templates', 'partner_users', 'partners', 'payments', 'platform_log', 'platform_settings', 'platform_sso', 'promoters', 'proposals',
-        'referrals', 'rej_usage', 'shared_supplier_ratings', 'signups', 'sms_ledger', 'super_admins', 'tenant_addons', 'tenant_notices', 'tenants', 'testimonials'];
+        'referrals', 'rej_usage', 'shared_supplier_ratings', 'signups', 'site_visits', 'sms_ledger', 'super_admins', 'tenant_addons', 'tenant_notices', 'tenants', 'testimonials'];
 
     /** Názvy všech tabulek, které kód v app/ zakládá. */
     private static function createdTables(): array

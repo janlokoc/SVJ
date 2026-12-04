@@ -7,6 +7,7 @@ $GLOBALS['LAYOUT'] = 'platform/site_layout';
 if ((int) pq('SELECT COUNT(*) FROM super_admins')->fetchColumn() === 0) {
     redirect('/sprava');   // platforma ještě nemá hlavního správce
 }
+visit_track($METHOD, $PATH);   // návštěvnost bez cookies a IP adres, jen součty (app/ext/navstevnost_lib.php, konzole → Návštěvnost webu)
 $open = pset('signup_open') === '1';
 $signup = $_SESSION['signup'] ?? [];
 $steps = ['/registrace' => 'Společenství', '/registrace/vzhled' => 'Vzhled', '/registrace/spravce' => 'Účet správce'];
