@@ -1050,6 +1050,13 @@ function flash(?string $msg = null, string $type = 'ok'): ?array
     unset($_SESSION['flash']);
     return $f;
 }
+/** K právě nastavené hlášce přidá odkaz (adresa uvnitř webu a text) – např. kam se uložená věc přesunula. Zobrazuje ho rozvržení webu domu. */
+function flash_link(string $href, string $label): void
+{
+    if (isset($_SESSION['flash'])) {
+        $_SESSION['flash']['link'] = [$href, $label];
+    }
+}
 
 const MONTHS = ['', 'ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const MONTHS_NOM = ['', 'leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
@@ -1862,11 +1869,11 @@ function print_source_css(string $path, ?string $today = null): string
         . '  @bottom-left { content: ' . $q($text) . "; font-size: 8pt; color: #444; vertical-align: middle; }\n}\n";
 }
 /** Základní položky menu administrace (moduly přidávají další přes $GLOBALS['EXT_ADMIN_NAV']). */
-const ADMIN_NAV_BASE = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Přehled správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/shromazdeni' => 'Shromáždění', '/admin/terminy' => 'Termíny',
+const ADMIN_NAV_BASE = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Statistiky správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/shromazdeni' => 'Shromáždění', '/admin/terminy' => 'Termíny',
     '/admin/hlasovani' => 'Hlasování', '/admin/ankety' => 'Ankety', '/admin/ukoly' => 'Úkoly a usnesení', '/admin/dodavatele' => 'Dodavatelé', '/admin/platby' => 'Platby na jednotku',
     '/admin/vyveska' => 'Vývěska', '/admin/kontakty' => 'Kontakty', '/admin/jednotky' => 'Jednotky', '/admin/uzivatele' => 'Uživatelé', '/admin/zavady' => 'Závady a požadavky',
     '/admin/odecty' => 'Odečty', '/admin/revize' => 'Revize', '/admin/rezervace' => 'Prostory a rezervace', '/admin/klice' => 'Klíče a čipy',
-    '/admin/pruvodce' => 'Průvodce nastavením', '/admin/napoveda' => 'Nápověda', '/admin/nastaveni' => 'Nastavení', '/admin/zaznamy' => 'Záznamy', '/admin/zaloha' => 'Záloha'];
+    '/admin/pruvodce' => 'Průvodce nastavením', '/admin/napoveda' => 'Nápověda', '/admin/nastaveni' => 'Nastavení webu', '/admin/zaznamy' => 'Záznamy', '/admin/zaloha' => 'Záloha dat'];
 /** Slova, podle kterých hledání (i pole v menu) najde stránku administrace, i když nejsou v jejím názvu. */
 const ADMIN_SEARCH_WORDS = [
     '/admin/banka' => 'banka fio bankovní účet token zůstatek příkaz', '/admin/platby' => 'zálohy dluh nedoplatek upomínka předpis variabilní symbol banka výpis',
@@ -1894,7 +1901,7 @@ const ADMIN_HUBS = [
     ['Data a záloha', ['/admin/data-domu', '/admin/zaloha', '/admin/zaznamy']],
     ['Převod a napojení', ['/admin/prevod', '/admin/api']],
     ['Průvodce a nápověda', ['/admin/pruvodce', '/admin/napoveda', '/admin/novinky']],
-    ['Přehled správy', ['/admin/autopilot', '/admin/prehled-spravy']],
+    ['Co je potřeba', ['/admin/autopilot', '/admin/prehled-spravy']],
     ['Žádosti a závady', ['/admin/zavady', '/admin/zadosti']],
     ['Prostory, klíče a rezervace', ['/admin/rezervace', '/admin/klice']],
 ];
@@ -2741,6 +2748,8 @@ const AUDIT_FIELDS = ['title' => 'nadpis', 'body' => 'text', 'visibility' => 'vi
     'interval_months' => 'interval (měsíce)', 'next_date' => 'příští termín', 'label' => 'označení', 'holder' => 'komu vydáno', 'issued_at' => 'vydáno', 'returned_at' => 'vráceno',
     'kind_reading' => 'měřidlo', 'meter_no' => 'číslo měřidla', 'amount' => 'stav', 'read_date' => 'datum odečtu', 'res_date' => 'den', 'time_from' => 'od', 'time_to' => 'do', 'privacy_text' => 'text o ochraně údajů',
     // nastavení webu
+    'site_look' => 'barvy webu', 'site_style' => 'styl webu', 'site_name' => 'název webu', 'site_title' => 'nadpis webu', 'site_accent' => 'doplněk názvu', 'site_tagline' => 'řádek nad názvem', 'site_full' => 'celý název společenství',
+    'site_unit_prefix' => 'číslo před označením jednotky', 'site_entrances' => 'vchody', 'site_lang' => 'jazyk webu', 'site_glass' => 'vzhled Glassy', 'site_festive' => 'vánoční vzhled', 'mail_reply_to' => 'adresa pro odpovědi',
     'site_url' => 'adresa webu', 'intro' => 'úvodní text', 'address' => 'adresa domu', 'ico' => 'IČ', 'account' => 'číslo účtu', 'emergency_note' => 'pravidla havarijního servisu',
     'forum_note' => 'úvodní text diskuze', 'webmaster_email' => 'e-mail správce webu', 'mail_from' => 'adresa odesílatele', 'mail_from_name' => 'jméno odesílatele',
     'mail_tracking' => 'sledování e-mailů', 'invite_enabled' => 'pozvánky vlastníků', 'invite_by_tenants' => 'pozvánky od nájemníků', 'invite_kind' => 'pozvaný je veden jako',
@@ -2758,8 +2767,8 @@ function audit_value(mixed $v, string $col = ''): string
 {
     $v = trim(preg_replace('/\s+/u', ' ', (string) $v));
     $named = match ($col) {
-        'kind' => KINDS, 'role' => ROLES, 'status' => TICKET_STATUS, 'visibility' => VISIBILITY, 'category' => CATEGORIES, 'grp' => CONTACT_GROUPS, 'invite_kind' => KINDS,
-        'pinned', 'active', 'email_notify', 'rsvp', 'must_change_password', 'totp_enabled', 'mail_tracking', 'invite_enabled', 'invite_by_tenants' => ['0' => 'ne', '1' => 'ano'],
+        'kind' => KINDS, 'role' => ROLES, 'status' => TICKET_STATUS, 'visibility' => VISIBILITY, 'category' => CATEGORIES, 'grp' => CONTACT_GROUPS, 'invite_kind' => KINDS, 'site_look' => LOOKS, 'site_style' => STYLES,
+        'pinned', 'active', 'email_notify', 'rsvp', 'must_change_password', 'totp_enabled', 'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'site_glass', 'site_festive' => ['0' => 'ne', '1' => 'ano'],
         default => [],
     };
     if (isset($named[$v])) {

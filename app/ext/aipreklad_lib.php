@@ -64,6 +64,16 @@ function aif_tr_on(): bool
 {
     return plan_has('jazyky') && ai_available() && setting_on('ai_translate', true);
 }
+/** Proč Překlady obsahu nejdou otevřít (hláška po přesměrování na Přehled); '' = jsou dostupné. */
+function aif_tr_off_reason(): string
+{
+    return match (true) {
+        !plan_has('jazyky') => 'Stránka Překlady obsahu není dostupná: strojový překlad je součástí jazykových verzí webu (edice Premium).',
+        !ai_available() => 'Stránka Překlady obsahu není dostupná: ' . ai_off_reason(),
+        !setting_on('ai_translate', true) => 'Stránka Překlady obsahu není dostupná: strojový překlad obsahu je vypnutý. Zapnete ho v Nastavení webu v části Umělá inteligence.',
+        default => '',
+    };
+}
 /** Český originál položky: [pole => text], nebo null (položka neexistuje). */
 function aif_tr_source(string $kind, int $id): ?array
 {

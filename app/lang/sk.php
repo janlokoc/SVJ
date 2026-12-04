@@ -164,6 +164,8 @@ return [
     'Popis' => 'Popis',
     'Odeslat výboru' => 'Odoslať výboru',
     'Moje hlášení' => 'Moje hlásenia',
+    'Moje hlášení chyb webu' => 'Moje hlásenia chýb webu',
+    'Odpověď je přidána.' => 'Odpoveď je pridaná.',
     'Zatím jste nic neposlali.' => 'Zatiaľ ste nič neposlali.',
     'Nová' => 'Nová',
     'Řeší se' => 'Rieši sa',

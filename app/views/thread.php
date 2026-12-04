@@ -1,7 +1,7 @@
 <?php
 $me = user();
 $item = function (array $p) use ($me) { ?>
-  <article class="reply<?= ($p['author_role'] ?? '') === 'admin' ? ' is-admin' : '' ?>">
+  <article class="reply<?= ($p['author_role'] ?? '') === 'admin' ? ' is-admin' : '' ?>" id="p<?= (int) $p['id'] ?>">
     <header><strong><?= e(author_label($p)) ?></strong><?php if (($p['author_role'] ?? '') === 'admin'): ?> <span class="tag">výbor</span><?php endif ?>
       <time><?= cz_datetime($p['created_at']) ?></time>
       <?php if ($me['role'] === 'admin'): ?><a class="reply-edit" href="<?= url('/admin/diskuze/' . $p['id']) ?>">Upravit</a><?php endif ?>

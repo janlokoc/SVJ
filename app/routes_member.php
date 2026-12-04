@@ -207,7 +207,10 @@ $route('POST', '/diskuze/(\d+)', function (int $id) {
         flash('Napište prosím text odpovědi (max. 5000 znaků).', 'error');
     } else {
         q('INSERT INTO forum_posts (parent_id, body, author_id) VALUES (?,?,?)', [$id, $body, $u['id']]);
+        $replyId = (int) db()->lastInsertId();
         q("UPDATE forum_posts SET last_activity_at = datetime('now','localtime') WHERE id = ?", [$id]);
+        flash('Odpověď je přidána.');
+        redirect('/diskuze/' . $id . '#p' . $replyId);   // rovnou k nové odpovědi – dřív stránka skočila nahoru bez potvrzení
     }
     redirect('/diskuze/' . $id);
 });
@@ -251,11 +254,14 @@ $route('POST', '/zavady/(\d+)/odpoved', function (int $id) {
 
 $route('POST', '/zavady', function () {
     $u = require_login();
+    // Správce zapisuje závadu nahlášenou telefonem (tlačítko „+ Zapsat závadu“ v administraci): po uložení se vrátí do administrace.
+    $forAdmin = post('zpet') === 'admin' && is_admin();
+    $back = $forAdmin ? '/zavady?zpet=admin' : '/zavady';
     $subject = post('subject');
     $body = post('body');
     if ($subject === '' || $body === '' || mb_strlen($subject) > 150 || mb_strlen($body) > 5000) {
         flash('Vyplňte prosím stručný název i popis.', 'error');
-        redirect('/zavady');
+        redirect($back);
     }
     // Přílohy (nejvýše 4): fotografie nebo dokument. Nejdřív se ověří všechny, aby se závada neuložila napůl.
     $uploads = [];
@@ -268,7 +274,7 @@ $route('POST', '/zavady', function () {
     }
     if (count($uploads) > 4) {
         flash('K hlášení lze přiložit nejvýše 4 soubory.', 'error');
-        redirect('/zavady');
+        redirect($back);
     }
     $stored = [];
     foreach ($uploads as $f) {
@@ -278,7 +284,7 @@ $route('POST', '/zavady', function () {
                 @unlink(UPLOAD_DIR . '/' . $done[0]);
             }
             flash('Přílohu „' . basename((string) $f['name']) . '“ se nepodařilo nahrát: ' . $r . ' Hlášení nebylo odesláno.', 'error');
-            redirect('/zavady');
+            redirect($back);
         }
         $stored[] = $r;
     }
@@ -293,6 +299,11 @@ $route('POST', '/zavady', function () {
     ticket_notify_admins(one('SELECT * FROM tickets WHERE id = ?', [$ticketId]), $hav ? 'HAVÁRIE' : 'Nové hlášení', ($hav ? havarie_mail_text($hav) . "\n\n" : '') . $u['name'] . ":\n" . $body . ($stored ? "\n\nPřílohy: " . count($stored) : ''));
     if ($hav) {
         $_SESSION['havarie_kinds'] = $hav;
+    }
+    if ($forAdmin) {
+        unset($_SESSION['havarie_kinds']);
+        flash('Závada je zapsaná' . ($stored ? ' i s přílohami (' . count($stored) . ')' : '') . '. Najdete ji mezi otevřenými hlášeními.');
+        redirect('/admin/zavady#z' . $ticketId);
     }
     flash('Děkujeme, výbor Vaši závadu nebo požadavek dostal' . ($stored ? ' i s přílohami (' . count($stored) . ')' : '') . '. Stav řešení uvidíte na této stránce.');
     redirect('/zavady');

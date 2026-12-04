@@ -17,7 +17,7 @@ declare(strict_types=1);
  * Tokeny jsou v bank_tokens – mimo export dat domu (tajné). Dřívější jediný token (setting fio_token) se převede na účet.
  */
 
-$GLOBALS['EXT_ADMIN_NAV']['/admin/banka'] = ['Bankovní účty (Fio)', 'Dům a lidé', fn() => !function_exists('plan_has') || plan_has('platby')];
+$GLOBALS['EXT_ADMIN_NAV']['/admin/banka'] = ['Bankovní účty', 'Dům a lidé', fn() => !function_exists('plan_has') || plan_has('platby')];
 // Export dat domu: účty (bez tokenů) a odeslané platební příkazy. bank_tokens je v EXPORT_SKIP (app/extra_lib.php).
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'fio_ready', 'tables' => ['bank_accounts', 'bank_orders']];
 $GLOBALS['EXT_DASHBOARD'][] = 'fio_dashboard_html';

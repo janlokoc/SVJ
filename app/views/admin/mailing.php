@@ -4,7 +4,7 @@ $opened = count(array_filter($recipients, fn($r) => $r['opened_at']));
 $clicked = count(array_filter($recipients, fn($r) => $r['clicked_at']));
 ?>
 <div class="wrap page">
-  <p class="crumbs"><a href="<?= url('/admin/zpravy') ?>">← Zprávy e-mailem</a></p>
+  <p class="crumbs"><a href="<?= url('/admin/zpravy') ?>">← E-maily</a></p>
   <header class="page-head"><h1><?= e($m['subject']) ?></h1>
     <p class="lead">Odesláno <?= cz_datetime($m['sent_at']) ?> · příjemci: <?= e(rcpt_mailing_label($m)) ?><?= $m['author_name'] ? ' · ' . e($m['author_name']) : '' ?></p></header>
   <div class="stat-grid">

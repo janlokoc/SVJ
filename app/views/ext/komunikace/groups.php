@@ -7,7 +7,7 @@ foreach ($units as $un) {
 $selected = array_flip(array_map('intval', $group['units']));
 ?>
 <div class="wrap page">
-  <p class="crumbs"><a href="<?= url('/admin/zpravy') ?>">← Zprávy e-mailem</a></p>
+  <p class="crumbs"><a href="<?= url('/admin/zpravy') ?>">← E-maily</a></p>
   <header class="page-head"><h1>Skupiny příjemců</h1>
     <p class="lead">Pojmenujte jednotky, kterým často píšete zvlášť – třeba garáže, sklepy nebo byty se stoupačkou, kde se bude měnit potrubí. Skupinu pak vyberete u zprávy e-mailem v nabídce „Část domu“. Vchody, patra a výbor nabízí zpráva sama, ty zakládat nemusíte.</p></header>
 

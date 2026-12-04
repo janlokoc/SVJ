@@ -2,7 +2,7 @@
 $q = fn(int $days) => url('/admin/prehled-spravy' . ($days !== 90 ? '?obdobi=' . $days : ''));
 $per = DASH_PERIODS[$d['days']]; ?>
 <div class="wrap page">
-  <header class="page-head"><h1>Přehled správy domu</h1>
+  <header class="page-head"><h1>Statistiky správy</h1>
     <p class="lead">Jak se v domě řeší hlášení, revize a komunikace<?= $partner ? ' – včetně toho, co udělala správcovská firma <strong>' . e($partner['name']) . '</strong>' : '' ?>. Čísla se počítají průběžně; klikněte na kterékoli pro detail.</p></header>
   <nav class="chips" aria-label="Období"><?php foreach (DASH_PERIODS as $k => $label): ?><a href="<?= $q($k) ?>"<?= $d['days'] === $k ? ' aria-current="page"' : '' ?>>Posledních <?= $label ?></a><?php endforeach ?></nav>
   <div class="dash-tiles">
@@ -42,7 +42,7 @@ $per = DASH_PERIODS[$d['days']]; ?>
     <ol class="dash-timeline">
       <?php foreach ($d['timeline'] as $e): ?><li<?= $e['staff'] ? ' class="is-staff"' : '' ?>>
         <span class="dash-when"><?= cz_datetime($e['at']) ?></span>
-        <span><strong><?= e($e['who'] !== '' ? $e['who'] : 'Web') ?></strong><?= $e['staff'] ? ' <span class="tag tag-pin">správce domu</span>' : '' ?> – <?= e(AUDIT_LABELS[$e['what']] ?? $e['what']) ?><?= $e['detail'] !== '' ? '<br><small class="muted">' . e(mb_strimwidth($e['detail'], 0, 140, '…')) . '</small>' : '' ?></span></li>
+        <span><strong><?= e($e['who'] !== '' ? $e['who'] : 'Web') ?></strong><?= $e['staff'] ? ' <span class="tag tag-pin">správce domu</span>' : '' ?> – <?= e(audit_label($e['what'])) ?><?= $e['detail'] !== '' ? '<br><small class="muted">' . e(mb_strimwidth(audit_detail_text($e['what'], $e['detail']), 0, 140, '…')) . '</small>' : '' ?></span></li>
       <?php endforeach ?>
     </ol>
     <?php endif ?>

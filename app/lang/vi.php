@@ -164,6 +164,8 @@ return [
     'Popis' => 'Mô tả',
     'Odeslat výboru' => 'Gửi cho ban quản trị',
     'Moje hlášení' => 'Báo cáo của tôi',
+    'Moje hlášení chyb webu' => 'Báo cáo lỗi trang web của tôi',
+    'Odpověď je přidána.' => 'Câu trả lời đã được thêm.',
     'Zatím jste nic neposlali.' => 'Bạn chưa gửi gì.',
     'Nová' => 'Mới',
     'Řeší se' => 'Đang xử lý',

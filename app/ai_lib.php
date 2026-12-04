@@ -183,6 +183,15 @@ function ai_configured(): bool
 {
     return ai_demo() || (ai_settings()['key'] !== '' && ai_sdk_ready());
 }
+/** Proč AI na tomto webu nefunguje – věta pro výbor (nastavení, hlášky); '' = funguje. */
+function ai_off_reason(): string
+{
+    return match (true) {
+        ai_available() => '',
+        !ai_configured() => 'AI na tomto webu není nastavená' . (function_exists('plan_managed') && plan_managed() ? ' – zapíná ji provozovatel služby.' : ' – na serveru chybí klíč k AI.'),
+        default => 'AI je na tomto webu vypnutá. Zapnete ji v Nastavení webu v části Umělá inteligence.',
+    };
+}
 function ai_available(): bool
 {
     return ai_demo() ? setting_on('ai_enabled', true) : ai_settings()['key'] !== '' && setting_on('ai_enabled', true) && ai_sdk_ready();

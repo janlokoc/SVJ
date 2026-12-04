@@ -382,7 +382,7 @@ legend { font-weight: 700; padding-inline: .4rem; }
 @media (max-width: 640px) { .footer-cols { grid-template-columns: 1fr 1fr; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
-@media print { .site-header, .admin-nav, .admin-tabs, .page-help, .site-footer, .btn, .chips, .doc-filter { display: none !important; } body { background: #fff; } }
+@media print { .site-header, .admin-nav, .admin-hub-name, .admin-tabs, .page-help, .site-footer, .btn, .chips, .doc-filter { display: none !important; } body { background: #fff; } }
 
 /* Zprávy e-mailem */
 .table summary { cursor: pointer; }
@@ -2440,7 +2440,8 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 }
 
 /* Záložky spojených položek administrace (ADMIN_HUBS) */
-.admin-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: 1.25rem 0 0; padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+.admin-hub-name { margin: 1.25rem 0 0; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: .45rem 0 0; padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
 .admin-tabs a { padding: .4rem .85rem; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem; }
 .admin-tabs a:hover { border-color: var(--primary); }
 .admin-tabs a[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }

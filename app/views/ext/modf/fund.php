@@ -3,7 +3,7 @@ $planned = array_sum(array_column($proj['years'], 'cost'));
 $lowest = $proj['years'] ? min(array_column($proj['years'], 'end')) : 0;
 $thisYear = (int) date('Y'); ?>
 <div class="wrap page">
-  <header class="page-head"><h1>Plán oprav a fond oprav</h1>
+  <header class="page-head"><h1>Plán oprav a fond</h1>
     <p class="lead">Plánované opravy domu a výhled fondu oprav na <?= (int) $s['years'] ?> let: vystačí současné příspěvky, nebo bude potřeba je zvýšit?</p>
     <?= function_exists('help_link') ? help_link('plan-oprav') : '' ?></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>

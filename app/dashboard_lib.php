@@ -7,6 +7,51 @@ declare(strict_types=1);
  */
 
 const DASH_PERIODS = [30 => '30 dní', 90 => '90 dní', 365 => '12 měsíců'];
+const AUDIT_LABELS = [
+    'login' => 'Přihlášení', 'login_failed' => 'Neúspěšné přihlášení', 'login_2fa_failed' => 'Chybný ověřovací kód', 'logout' => 'Odhlášení',
+    'passkey_login' => 'Přihlášení otiskem nebo obličejem (passkey)', 'passkey_failed' => 'Neúspěšné přihlášení passkey', 'passkey_add' => 'Přidání passkey', 'passkey_remove' => 'Odebrání passkey',
+    'setup' => 'Vytvoření prvního správce', 'setup_code_failed' => 'Chybný instalační kód', 'password_changed' => 'Změna hesla', 'gdpr_export' => 'Export osobních údajů', 'gdpr_erasure' => 'Zrušení účtu na vlastní žádost',
+    '2fa_enabled' => 'Zapnutí dvoufázového ověření', '2fa_disabled' => 'Vypnutí dvoufázového ověření', '2fa_reset' => 'Správce vypnul dvoufázové ověření',
+    'cleanup' => 'Uvolnění místa (promazání starých záznamů)', 'meter_import' => 'Odečty: příjem dat', 'presence' => 'Prezence na shromáždění', 'meter_notice' => 'Odečty: měsíční informace obyvatelům', 'meter_settings' => 'Odečty: nastavení dálkových odečtů', 'join_requested' => 'Žádost o přiřazení k jednotce', 'join_approved' => 'Schválení přiřazení k jednotce', 'join_rejected' => 'Zamítnutí přiřazení k jednotce', 'join_link' => 'Odkaz pro přiřazení k jednotce', 'support_login' => 'Vstup podpory provozovatele (jen pro čtení)', 'partner_login' => 'Vstup správce domu (správcovská firma)', 'partner_approved' => 'Schválení přístupu správce domu', 'partner_revoked' => 'Ukončení přístupu správce domu', 'support_logout' => 'Odchod podpory provozovatele', 'user_created' => 'Založení účtu', 'user_updated' => 'Úprava účtu', 'user_deleted' => 'Smazání účtu', 'password_reset' => 'Nové dočasné heslo', 'password_reset_requested' => 'Žádost o nové heslo e-mailem', 'password_reset_done' => 'Nastavení nového hesla po zapomenutí',
+    'settings_saved' => 'Změna nastavení', 'mailing_sent' => 'Rozeslání e-mailu', 'post_deleted' => 'Smazání aktuality', 'document_deleted' => 'Smazání dokumentu',
+    'unit_deleted' => 'Smazání jednotky', 'users_imported' => 'Import uživatelů', 'units_imported' => 'Import jednotek z katastru', 'invite_sent' => 'Pozvánka člena domácnosti', 'invite_accepted' => 'Přijetí pozvánky', 'session_expired' => 'Odhlášení po nečinnosti',
+    'sso_login' => 'Přihlášení přes Google, Microsoft nebo Facebook', 'sso_failed' => 'Neúspěšné přihlášení přes další účet', 'sso_linked' => 'Propojení s dalším účtem', 'sso_unlinked' => 'Zrušení propojení s dalším účtem',
+    // napojení (API), měřidla, konto, termíny – dřív se v přehledu ukazoval interní kód (12/2026)
+    'api_key_new' => 'Nový klíč pro napojení (API)', 'api_key_update' => 'Úprava klíče pro napojení (API)', 'api_key_revoke' => 'Zrušení klíče pro napojení (API)',
+    'api_block' => 'Napojení (API): zablokování adresy po neplatných pokusech', 'api_oauth_grant' => 'Připojení aplikace k webu', 'api_oauth_revoke' => 'Zrušení připojení aplikace',
+    'api_post' => 'Aktualita zveřejněná přes napojení (API)', 'brigade_saved' => 'Uložení brigády', 'calendar_token' => 'Nová adresa odběru kalendáře',
+    'event_repeated' => 'Založení opakovaných termínů', 'event_series_deleted' => 'Smazání opakovaných termínů', 'ledger_import' => 'Konto bytů: nahrání dat z účetnictví',
+    'meter_api_block' => 'Odečty: zablokování adresy po neplatných pokusech', 'meter_map' => 'Odečty: přiřazení měřidla k jednotce', 'meter_missing' => 'Odečty: žádost o doplnění chybějících dat',
+    'meter_pending' => 'Odečty: rozhodnutí o nahlášeném odečtu', 'potvrzeni_dluhy' => 'Vystavení potvrzení o dluzích jednotky', 'revize_katalog' => 'Přidání revizí z katalogu',
+    'signup_verified' => 'Potvrzení e-mailu při založení webu', 'unitcase_new' => 'Nová závada v bytě (nájemník a vlastník)',
+];
+/** Název události ze záznamů česky; neznámý kód aspoň čitelně (bez podtržítek), nikdy ne interní zkratka. */
+function audit_label(string $action): string
+{
+    if (isset(AUDIT_LABELS[$action])) {
+        return AUDIT_LABELS[$action];
+    }
+    if (!preg_match('/^[a-z0-9]+(?:_[a-z0-9]+)*$/', $action)) {
+        return $action;   // akce zapsané rovnou česky („Úprava faktury“)
+    }
+    return 'Jiná událost (' . str_replace('_', ' ', $action) . ')';
+}
+/**
+ * Podrobnost události pro výbor: oprávnění klíče (meters:write) a klíče nastavení (site_look) nahradí česká slova,
+ * hodnoty vzhledu názvy. Záznamy samotné se nemění (jsou podepsané otiskem) – upravuje se jen zobrazení.
+ */
+function audit_detail_text(string $action, string $detail): string
+{
+    // oprávnění klíče API: „meters:write, units:read“ → „oprávnění: 2“ (plný výčet je u klíče v API a napojení)
+    $detail = (string) preg_replace_callback('/\b[a-z]+:(?:read|write)(?:, [a-z]+:(?:read|write))*/', fn($m) => 'oprávnění: ' . (substr_count($m[0], ',') + 1), $detail);
+    // hodnoty vzhledu: „more“ → „Moře“
+    $detail = (string) preg_replace_callback('/\b(site_look|site_style): (.*?)(?=;|$)/u', function ($m) {
+        $names = $m[1] === 'site_look' ? LOOKS : STYLES;
+        return $m[1] . ': ' . preg_replace_callback('/„([a-z]+)“/u', fn($v) => isset($names[$v[1]]) ? '„' . explode(' – ', $names[$v[1]])[0] . '“' : $v[0], $m[2]);
+    }, $detail);
+    // klíče nastavení a sloupců: „site_look:“ → „barvy webu:“
+    return (string) preg_replace_callback('/\b([a-z0-9]+(?:_[a-z0-9]+)+)(?=: )/', fn($m) => AUDIT_FIELDS[$m[1]] ?? str_replace('_', ' ', $m[1]), $detail);
+}
 /** Záznamy, které do časové osy „co se dělo“ nepatří (přihlášení apod.). */
 const DASH_QUIET = ['login', 'logout', 'login_failed', 'login_2fa_failed', 'session_expired', 'partner_login', 'support_login', 'support_logout', 'password_changed', '2fa_enabled', '2fa_disabled', 'gdpr_export', 'setup_code_failed', 'sso_login', 'sso_failed', 'sso_linked', 'sso_unlinked'];
 

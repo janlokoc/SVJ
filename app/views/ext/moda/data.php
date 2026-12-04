@@ -7,6 +7,7 @@
   <section class="card form" id="export">
     <h2>Export všech dat domu</h2>
     <p>Jeden soubor ZIP: <strong>data.json</strong> se všemi daty webu (účty, jednotky a podíly, aktuality, dokumenty, termíny, hlasování, hlášení, záznamy činnosti…) a složka <strong>uploads</strong> s nahranými soubory (<?= $files ?> dokumentů, <?= e(file_size($size) ?: '0 kB') ?>).</p>
+    <p class="hint">Obsah je stejný jako u <a href="<?= url('/admin/zaloha') ?>">Zálohy dat</a> – export je určený k převodu dat jinam (data.json je upravený pro čtení člověkem), záloha k pravidelnému stahování a obnově.</p>
     <?php if (!$backup): ?><p class="hint">Ve Vaší edici jde export stáhnout jednou za <?= EXPORT_FREE_DAYS ?> dní; neomezeně (a včetně obnovy) to umí <a href="<?= url('/admin/zaloha') ?>">Záloha dat</a> v edici Standard.</p><?php endif ?>
     <?php if ($last !== ''): ?><p class="hint">Naposledy staženo <?= e(cz_datetime($last)) ?>.</p><?php endif ?>
     <?php if ($allowed): ?>
