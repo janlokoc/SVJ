@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.05.1', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Méně omylů: hlasování, pozvánky, rezervace a odečty', 'items' => [
+    ['version' => '2026.12.04.3', 'date' => '2026-12-04', 'title' => 'Méně omylů: hlasování, pozvánky, rezervace a odečty', 'items' => [
         ['fix', 'Nové hlasování už nezačne potichu. Po uložení uvidíte, že běží a že vlastníkům zatím nic neodešlo, a hned vedle tlačítka: oznámit e-mailem, vytisknout lístky, zapsat listinný hlas.'],
         ['fix', 'Pozvánka na shromáždění: web ukáže, které jednotky nemají e-mail a pozvánku potřebují vytisknout. Svolání se neoznačí za hotové, dokud to nevyřešíte, a po odeslání Vás vrátí zpět ke svolání.'],
         ['fix', 'Rezervace zadaná výborem se už neuloží přes jinou rezervaci téhož prostoru – web řekne, kdo ho v tu dobu má.'],
