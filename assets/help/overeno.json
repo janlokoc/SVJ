@@ -202,7 +202,7 @@
     "checks": 5,
     "steps": [
       "Člen kontrolní komise (role „Kontrolní komise“) otevřel administraci, vidí upozornění „jen pro čtení“; pokus o uložení aktuality byl odmítnut a nic se nezměnilo.",
-      "Na stránce Pro správce domů je přehled napojení (POHODA napojeno, DOMUS a INTEGRI „pracujeme na tom“); návštěvník poslal požadavek na jiný program a provozovatel ho vidí v konzoli v Zájmu o funkce."
+      "Na stránce Pro správcovské firmy je přehled napojení (POHODA napojeno, DOMUS a INTEGRI „pracujeme na tom“); návštěvník poslal požadavek na jiný program a provozovatel ho vidí v konzoli v Zájmu o funkce."
     ],
     "note": "Funkce bez návodu v nápovědě; běh ověřuje chování."
   },
@@ -338,7 +338,7 @@
     "steps": [
       "Seznam z tabulky (jméno, příjmení, telefon, e-mail, vlastník/nájemník, jednotka) vložený do Importu ze seznamu: náhled ukázal 3 řádky, 2 účty se založí a řádek s chybným e-mailem se přeskočí s vysvětlením. Řádek se záhlavím web sám vynechal.",
       "Po „Založit 2 účtů“ s rozesláním pozvánek web založil oba účty, přiřadil je k jednotkám a každému poslal e-mail s odkazem na nastavení hesla.",
-      "V „Odkaz pro obyvatele“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.",
+      "V „Odkaz pro obyvatele a žádosti“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.",
       "Obyvatel bez účtu otevřel odkaz na telefonu, vyplnil jméno, e-mail a jednotku a odeslal žádost; web mu napsal, že výbor žádost ověří.",
       "Správce v žádosti zaškrtl, že ověřil e-mail i příslušnost k jednotce (bez toho schválit nejde), a „Schválit a založit účet“ založil účet s jednotkou; žadateli přišel e-mail s odkazem na nastavení hesla.",
       "„Vytvořit nový odkaz“ zneplatnil ten dosavadní: na starém odkazu web napíše, že už neplatí."
