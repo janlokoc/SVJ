@@ -7,6 +7,9 @@ $needsUnit = zadost_needs_unit($type); ?>
   <form method="post" action="<?= url('/zadosti/nova/' . $type) ?>" class="card form" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <?php $errors = $error !== '' ? [$error] : []; require __DIR__ . '/../../_errors.php'; ?>
+    <?php if ($type === 'telefon'): /* obě cesty zapisují totéž číslo u účtu (users.phone): Můj účet hned, žádost až po schválení (zadost_apply) */ ?>
+    <p class="note">Telefon si můžete změnit i sami na stránce <a href="<?= url('/muj-ucet') ?>">Můj účet</a> – tam se uloží hned. Touto žádostí se stejné číslo u Vašeho účtu změní až po schválení výborem, který se tak o změně výslovně dozví.</p>
+    <?php endif ?>
     <?php if ($needsUnit || ($type !== 'telefon' && $units)): ?>
       <?php if (count($units) > 1 || (!$needsUnit && $units)): ?>
       <label>Jednotka <select name="unit_id"><?php if (!$needsUnit): ?><option value="0">Netýká se jednotky</option><?php endif ?><?php foreach ($units as $id => $name): ?><option value="<?= (int) $id ?>"<?= (int) post('unit_id') === (int) $id ? ' selected' : '' ?> translate="no"><?= e($name) ?></option><?php endforeach ?></select></label>

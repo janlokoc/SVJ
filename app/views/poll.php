@@ -1,8 +1,9 @@
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/hlasovani') ?>">← Hlasování</a></p>
-  <p class="post-meta"><span class="status status-poll-<?= $state ?>"><?= POLL_STATES[$state] ?></span> <?= cz_date($poll['opens_at']) ?> – <?= cz_date($poll['closes_at']) ?><?= $poll['online'] ? '' : ' · hlasuje se na shromáždění' ?></p>
+  <p class="post-meta"><span class="status status-poll-<?= $state ?>"><?= POLL_STATES[$state] ?></span> <?= cz_date($poll['opens_at']) ?> – <?= cz_date($poll['closes_at']) ?><?php if (!$poll['online']): ?> <span>· hlasuje se na shromáždění</span><?php elseif (empty($poll['event_id'])): ?> <span>· hlasování mimo zasedání (per rollam)</span><?php endif ?></p>
   <h1><?= e($poll['title']) ?></h1>
-  <div class="prose"><?= format_text((string) $poll['body']) ?></div>
+  <div class="prose"><?= poll_body_html($poll) ?></div>
+  <?php if (($pollDocs = poll_materials($poll)) && $pollDocs[0] !== '/dokumenty'): ?><p class="poll-docs">Podklady k hlasování: <a href="<?= url($pollDocs[0]) ?>"><?= $pollDocs[1] ?></a></p><?php endif ?>
   <?php require __DIR__ . '/_errors.php'; ?>
 
   <?php if ($poll['online'] && $state === 'open'): ?>
@@ -14,6 +15,7 @@
         <?php if ($voted): ?>
           <p><span class="status status-done">Odhlasováno</span> <?= cz_datetime(reset($voted)['voted_at']) ?><?= reset($voted)['voter'] ? ' · ' . e(reset($voted)['voter']) : '' ?></p>
           <ol class="poll-items"><?php foreach ($items as $it): ?><li><?= e($it['question']) ?> — <strong><?= CHOICES[$voted[$it['id']]['choice'] ?? ''] ?? 'bez hlasu' ?></strong></li><?php endforeach ?></ol>
+          <p class="hint">Hlas už na webu změnit nejde. Pokud jste se spletli, napište výboru – opravu může provést jen on.</p>
         <?php else: ?>
           <ol class="poll-items">
           <?php foreach ($items as $it): ?>
