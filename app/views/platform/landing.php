@@ -86,6 +86,15 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
           <li><span class="lpx-ai-tag is-all">Všechny edice</span><h3>Uhladit a zkrátit</h3>
             <p>Hlášení závady nebo příspěvek do diskuse si obyvatel nechá uhladit jedním klepnutím.</p></li>
         </ul></div>
+      <div id="vlastni-ai"><h3 class="lpx-ai-col">Máte vlastní AI? Připojte ji k webu domu</h3>
+        <ul class="lpx-ai-grid">
+          <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Claude nebo ChatGPT přímo nad daty domu</h3>
+            <p>Web domu má vlastní MCP server – otevřený standard, kterým se AI asistenti připojují k aplikacím. Asistentovi dáte jednu adresu, přihlásíte se jako správce a zaškrtnete, co smí. Žádný klíč se nikam nekopíruje a připojení jedním tlačítkem zrušíte.</p></li>
+          <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Ptejte se své AI na svůj dům</h3>
+            <p>„Co říkají stanovy o svolání shromáždění?“ „Které revize nás čekají do léta?“ Asistent čte aktuality, termíny, dokumenty domu včetně textu, revize, úkoly výboru a spotřeby. Osobní údaje obyvatel nedostane a zapisovat smí jen to, co mu výslovně povolíte.</p></li>
+          <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Otevřené API místo uzavřené krabice</h3>
+            <p>Odečtová firma posílá stavy měřidel, účetní program předpisy a platby, správce si čte závady – bez přepisování. Stejné rozhraní použijete pro vlastní automatizace. <a href="<?= url('/api') ?>">Dokumentace API a MCP</a></p></li>
+        </ul></div>
     </div>
     <p class="lpx-fineprint">AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb – 1 kredit = 1 Kč bez DPH. Výbor si zvolí model podle kvality a ceny; orientačně za běžné použití: <?= e(ai_price_examples()) ?>, delší texty úměrně víc. Přehled autopilota se sestavuje bez AI; týdenní doporučení od AI je v ceně a kredity nečerpá. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Rozpoznání havárie funguje bez AI ve všech edicích.</p>
   </div>
