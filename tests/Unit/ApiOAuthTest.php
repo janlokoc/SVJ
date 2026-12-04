@@ -310,4 +310,14 @@ final class ApiOAuthTest extends TestCase
             $this->assertStringContainsString($t, $help);
         }
     }
+
+    /** offline_access je v metadatech ohlášené (klient pak používá obnovovací token), ale mezi oprávnění k datům nepatří. */
+    public function testOfflineAccessAdvertisedButNotAScope(): void
+    {
+        $m = oauth_metadata('https://dum.example.test');
+        $this->assertContains('offline_access', $m['scopes_supported']);
+        $this->assertContains('refresh_token', $m['grant_types_supported']);
+        $this->assertSame(['content:read'], oauth_scopes('content:read offline_access'), 'na obrazovce souhlasu se neukáže a k datům nic nepřidá');
+        $this->assertNotContains('offline_access', oauth_resource_metadata('https://dum.example.test')['scopes_supported']);
+    }
 }

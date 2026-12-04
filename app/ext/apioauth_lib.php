@@ -75,7 +75,8 @@ function oauth_metadata(string $base): array
         'code_challenge_methods_supported' => ['S256'],
         'token_endpoint_auth_methods_supported' => ['none'],
         'revocation_endpoint_auth_methods_supported' => ['none'],
-        'scopes_supported' => array_keys(API_SCOPES),
+        // offline_access: obnovovací token vydáváme vždy; někteří klienti (ChatGPT) ho bez ohlášení v metadatech nepoužijí a ptali by se na přihlášení každou hodinu.
+        'scopes_supported' => array_merge(array_keys(API_SCOPES), ['offline_access']),
         'service_documentation' => function_exists('platform_url') ? platform_url('/api') : $base,
     ];
 }

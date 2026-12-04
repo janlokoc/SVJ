@@ -17,7 +17,7 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
       <h2>MCP – pro AI asistenta</h2>
       <p>Pro Claude, ChatGPT a další asistenty, kteří umějí vlastní konektor (MCP server). Asistentovi dáte jen tuto adresu; pošle Vás sem na web, přihlásíte se jako správce a zaškrtnete, co smí. <strong>Žádný klíč se nekopíruje</strong> – přihlášení běží přes moderní standard OAuth 2.1, stejný princip jako „Přihlásit se účtem Google“.</p>
       <p><input type="text" class="join-url" value="<?= e(absolute_url('/mcp')) ?>" readonly data-select-all aria-label="Adresa MCP serveru domu"> <button class="btn btn-small" type="button" data-copy="<?= e(absolute_url('/mcp')) ?>">Zkopírovat adresu</button></p>
-      <p class="hint">Čtení (závady, termíny, dokumenty, revize…) je předvybrané, zápis povolujete zvlášť. Níže: <a href="#asistent">připojené aplikace</a> a <a href="#zadani">vzorová zadání</a>. <?= help_link('api-a-mcp', 'Návod: připojení AI asistenta') ?></p>
+      <p class="hint">Čtení (závady, termíny, dokumenty, revize…) je předvybrané, zápis povolujete zvlášť. Adresa se nevkládá do chatu, ale do nastavení asistenta (vlastní konektor); zda to asistent umí, záleží i na jeho tarifu. Níže: <a href="#asistent">připojené aplikace</a> a <a href="#zadani">vzorová zadání</a>. <?= help_link('api-a-mcp', 'Návod: připojení AI asistenta') ?></p>
     </section>
     <section class="card" id="api">
       <h2>API – pro dodavatele a programy</h2>

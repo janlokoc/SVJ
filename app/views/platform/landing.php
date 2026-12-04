@@ -89,7 +89,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <div id="vlastni-ai"><h3 class="lpx-ai-col">Máte vlastní AI? Připojte ji k webu domu</h3>
         <ul class="lpx-ai-grid">
           <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Claude nebo ChatGPT přímo nad daty domu</h3>
-            <p>Web domu má vlastní MCP server – otevřený standard, kterým se AI asistenti připojují k aplikacím. Asistentovi dáte jednu adresu, přihlásíte se jako správce a zaškrtnete, co smí. Žádný klíč se nikam nekopíruje – přihlášení běží přes moderní standard OAuth 2.1, stejný princip jako „Přihlásit se účtem Google“ – a připojení jedním tlačítkem zrušíte.</p></li>
+            <p>Web domu má vlastní MCP server – otevřený standard, kterým se AI asistenti připojují k aplikacím. Asistentovi dáte jednu adresu, přihlásíte se jako správce a zaškrtnete, co smí. Žádný klíč se nikam nekopíruje – přihlášení běží přes moderní standard OAuth 2.1, stejný princip jako „Přihlásit se účtem Google“ – a připojení jedním tlačítkem zrušíte. Zda jde vlastní konektor přidat, záleží na asistentovi a jeho tarifu.</p></li>
           <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Ptejte se své AI na svůj dům</h3>
             <p>„Co říkají stanovy o svolání shromáždění?“ „Které revize nás čekají do léta?“ Asistent čte aktuality, termíny, dokumenty domu včetně textu, revize, úkoly výboru a spotřeby. Osobní údaje obyvatel nedostane a zapisovat smí jen to, co mu výslovně povolíte.</p></li>
           <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Otevřené API místo uzavřené krabice</h3>
