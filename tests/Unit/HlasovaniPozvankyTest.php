@@ -198,25 +198,19 @@ final class HlasovaniPozvankyTest extends TestCase
 
     // ---------- Vada 2: pozvánka ----------
 
-    public function testOwnersGroupSkipsAccountsWithoutUnit(): void
+    /** Účet vlastníka bez přiřazené jednotky zprávy dál dostává – dům, který jednotky ještě nepřiřadil, nesmí přestat rozesílat. */
+    public function testOwnersGroupKeepsAccountsWithoutUnit(): void
     {
         $unit = $this->unit('1');
-        $withUnit = $this->person($unit, 'owner', 1, '!');       // založil správce, ještě se nepřihlásil – zprávy dostává
-        $noUnit = $this->person(0, 'owner', 1, '!');             // účet vlastníka bez jednotky, pozvánku ještě nepřijal
+        $withUnit = $this->person($unit, 'owner', 1, '!');
+        $noUnit = $this->person(0, 'owner', 1, '!');
         $tenantNoUnit = $this->person(0, 'tenant');
 
         $owners = self::ids(mail_recipients('owners'));
         $this->assertContains($withUnit, $owners);
-        $this->assertNotContains($noUnit, $owners, 'vlastník bez jednotky do skupiny vlastníků nepatří');
-        $this->assertNotContains($noUnit, self::ids(rcpt_users('owners', '')));
-        foreach ($owners as $id) {
-            $this->assertNotSame(0, (int) val('SELECT COUNT(*) FROM user_units WHERE user_id = ?', [$id]), 'účet #' . $id . ' má jednotku');
-        }
-        // Ostatní skupiny beze změny.
-        $all = self::ids(mail_recipients('all'));
-        $this->assertContains($noUnit, $all);
-        $this->assertContains($tenantNoUnit, $all);
-        $this->assertContains($noUnit, self::ids(rcpt_users('all', '')));
+        $this->assertContains($noUnit, $owners);
+        $this->assertNotContains($tenantNoUnit, $owners);
+        $this->assertContains($tenantNoUnit, self::ids(mail_recipients('all')));
     }
 
     public function testUnitsWithoutOwnerEmail(): void

@@ -9,6 +9,14 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.05.1', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Méně omylů: hlasování, pozvánky, rezervace a odečty', 'items' => [
+        ['fix', 'Nové hlasování už nezačne potichu. Po uložení uvidíte, že běží a že vlastníkům zatím nic neodešlo, a hned vedle tlačítka: oznámit e-mailem, vytisknout lístky, zapsat listinný hlas.'],
+        ['fix', 'Pozvánka na shromáždění: web ukáže, které jednotky nemají e-mail a pozvánku potřebují vytisknout. Svolání se neoznačí za hotové, dokud to nevyřešíte, a po odeslání Vás vrátí zpět ke svolání.'],
+        ['fix', 'Rezervace zadaná výborem se už neuloží přes jinou rezervaci téhož prostoru – web řekne, kdo ho v tu dobu má.'],
+        ['fix', 'Odečet nižší než minule se uloží až po potvrzení a u pole vidíte poslední známý stav. Překlep si obyvatel týž den sám smaže.'],
+        ['fix', 'Před smazáním jednotky web vypíše, co zmizí s ní (předpis plateb, odečty, podíl). Zápis provedení revize a objednání edice se nejdřív zeptají a ukážou, co se stane.'],
+        ['fix', 'Tabulka revizí se vejde na běžný monitor a opakování je uvedeno v měsících.'],
+    ]],
     ['version' => '2026.12.04.2', 'date' => '2026-12-04', 'title' => 'AI asistent se připojí přihlášením – bez klíče', 'items' => [
         ['new', 'AI asistentovi (Claude, ChatGPT a dalším s vlastním konektorem) stačí dát adresu z Administrace → API a napojení. Asistent Vás pošle na web domu, přihlásíte se a zaškrtnete, co smí – čtení je předvybrané, zápis povolujete zvlášť. Žádný klíč se nikam nekopíruje a připojení jde jedním tlačítkem zrušit.'],
         ['new', 'Asistent nově čte i obsah webu: aktuality, termíny, kontakty, dokumenty domu včetně jejich textu, revize, úkoly výboru, výsledky hlasování a měsíční spotřeby. Zeptáte se třeba, co říkají stanovy o svolání shromáždění nebo co je potřeba zařídit v příštích týdnech. Osobní údaje obyvatel a dokumenty jednotlivých bytů nedostane.'],
