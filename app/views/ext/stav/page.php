@@ -24,5 +24,5 @@ $recent = function_exists('changelog') ? array_slice(changelog(), 0, 5) : []; ?>
     <p><a href="<?= url('/novinky') ?>">Všechny novinky a opravy</a></p>
   </section>
   <?php endif ?>
-  <p><a href="<?= url('/bezpecnost') ?>">Bezpečnost a ochrana dat</a> · Bezpečnostní problém nám nahlaste podle <a href="<?= url('/.well-known/security.txt') ?>">security.txt</a>.</p>
+  <p><a href="<?= url('/bezpecnost') ?>">Bezpečnost a ochrana dat</a> · <a href="<?= url('/bezpecnost') ?>#nahlasit">Jak nahlásit bezpečnostní problém</a></p>
 </div>

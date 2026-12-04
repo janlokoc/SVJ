@@ -17,6 +17,18 @@ final class StatusPageTest extends TestCase
         $this->assertStringContainsString('Preferred-Languages: cs, en', $t);
     }
 
+    public function testSecurityPageExplainsHowToReport(): void
+    {
+        $s = moda_security_facts();
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/moda/security.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('id="nahlasit"', $html);
+        $this->assertStringContainsString('Našli jste bezpečnostní problém?', $html);
+        $this->assertStringContainsString('/hlaseni', $html);
+        $this->assertStringContainsString('/.well-known/security.txt', $html, 'security.txt zůstává pro nástroje');
+    }
+
     public function testPageAndMonitorTask(): void
     {
         $old = pset('status_monitor_url');
@@ -28,6 +40,8 @@ final class StatusPageTest extends TestCase
             $html = (string) ob_get_clean();
             $this->assertStringContainsString('99,5 %', $html);
             $this->assertStringContainsString('připravujeme', $html, 'bez měření nic nevymýšlíme');
+            $this->assertStringContainsString("/bezpecnost#nahlasit", $html, 'hlášení vede na srozumitelnou stránku');
+            $this->assertStringNotContainsString('security.txt</a>', $html, 'běžný čtenář nedostane odkaz na textový soubor');
             pset_save('status_monitor_url', 'https://stats.example.test/abc');
             ob_start();
             require dirname(__DIR__, 2) . '/app/views/ext/stav/page.php';

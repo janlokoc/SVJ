@@ -47,3 +47,10 @@ $op = $s['operator']; ?>
     <p class="muted">Podrobnosti: <a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a> · <a href="<?= url('/zpracovani-udaju') ?>">Smlouva o zpracování údajů</a> · <a href="<?= url('/podminky') ?>">Obchodní podmínky</a><?= $op['email'] !== '' ? ' · dotazy: <a href="mailto:' . e($op['email']) . '">' . e($op['email']) . '</a>' : '' ?></p>
   </div>
 </section>
+<section class="lpx-section" id="nahlasit">
+  <div class="wrap">
+    <h2>Našli jste bezpečnostní problém?</h2>
+    <p>Napište nám<?= $op['email'] !== '' ? ' na <a href="mailto:' . e($op['email']) . '">' . e($op['email']) . '</a> nebo' : '' ?> přes <a href="<?= url('/hlaseni') ?>">formulář pro hlášení</a>. Popište, co jste zjistili a jak to zopakovat; ozveme se a dáme vědět, až bude problém opravený. Prosíme, nezkoušejte přistupovat k datům jiných domů.</p>
+    <p class="muted">Pro automatické nástroje je kontakt i ve standardním souboru <a href="<?= url('/.well-known/security.txt') ?>">security.txt</a>.</p>
+  </div>
+</section>
