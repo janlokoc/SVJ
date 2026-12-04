@@ -68,8 +68,8 @@ function t(string $text, ?string $lang = null): string
         foreach ($wild[$lang] as $regex => $v) {
             if (preg_match($regex, $key, $m)) {
                 $i = 1;
-                $found = preg_replace_callback('/\{\}/', function () use ($m, &$i) {
-                    return $m[$i++] ?? '';
+                $found = preg_replace_callback('/\{\}/', function () use ($m, &$i, $dict) {
+                    return t_capture($m[$i++] ?? '', $dict);
                 }, $v);
                 break;
             }
@@ -81,6 +81,24 @@ function t(string $text, ?string $lang = null): string
     // Zachovat mezery okolo, aby se nespojila slova mezi značkami.
     preg_match('/^(\s*).*?(\s*)$/us', $text, $ws);
     return ($ws[1] === '' ? '' : ' ') . $found . ($ws[2] === '' ? '' : ' ');
+}
+/** Křestní jméno do pozdravu: česky v 5. pádu („Petře“), v ostatních jazycích beze změny („Hello, Petr.“). */
+function greeting_name(string $fullName, ?string $lang = null): string
+{
+    $first = explode(' ', trim($fullName))[0];
+    return ($lang ?? (page_translatable() ? current_lang() : 'cs')) === 'cs' ? cz_vocative($first) : $first;
+}
+/** Vložený údaj ({}) ve vzoru: je-li sám textem ze slovníku nebo výčtem takových textů („Teplá voda, Plyn“), přeloží se také. */
+function t_capture(string $value, array $dict): string
+{
+    $parts = explode(', ', $value);
+    foreach ($parts as $i => $p) {
+        if (!isset($dict[$p]) || str_contains($p, '{}') || str_contains($p, '#')) {
+            return $value;
+        }
+        $parts[$i] = $dict[$p];
+    }
+    return implode(', ', $parts);
 }
 /** Přeloží texty a vybrané atributy v hotové stránce. */
 function translate_html(string $html, string $lang): string

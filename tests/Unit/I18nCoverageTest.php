@@ -24,6 +24,7 @@ final class I18nCoverageTest extends TestCase
         'account', 'gdpr', 'chat', 'chat_thread', 'contacts', 'event', 'events', 'file_view', 'home', 'invite', 'join', 'login',
         'payments', 'readings', 'reservations', 'search', 'surveys', 'tickets', 'welcome', '_push_box', '_ticket_thread',
         'reports/_form', 'reports/page', 'assistant', '_assistant_widget', 'board', 'privacy', 'poll', 'post', 'documents',
+        '_resident_help', '_doclist',
     ];
 
     /**
@@ -35,6 +36,7 @@ final class I18nCoverageTest extends TestCase
         'Facebook' => 'název služby',
         'WhatsApp' => 'název služby',
         'Web' => 'skryté pole proti robotům (honeypot)',
+        'Upravit dokument (název, kategorie, viditelnost)' => 'tužka u dokumentu – vidí ji jen správce',
         'Potřeba: {}' => 'MAJORITY – ověřeno v testMajorityLabels',
         'od {} za {} {}. Vaše podíly se počítají do usnášeníschopnosti.' => 'jednotku/jednotky – ověřeno v testComposedTexts',
         '{}odpovědí: {}{}' => 'varianty ověřeny v testComposedTexts',

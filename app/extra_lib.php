@@ -93,6 +93,30 @@ function poll_announce_mail(array $poll): array
 }
 
 /**
+ * Kde má vlastník hledat podklady k hlasování: [adresa, popisek]. Patří-li hlasování k termínu (shromáždění), který má
+ * přiložené podklady viditelné pro návštěvníka, vede na ten termín; jinak na stránku Dokumenty. null = dokumenty jsou vypnuté.
+ */
+function poll_materials(array $poll): ?array
+{
+    if (!feature_on('dokumenty')) {
+        return null;
+    }
+    $eventId = (int) ($poll['event_id'] ?? 0);
+    if ($eventId && val('SELECT 1 FROM documents d JOIN event_documents ed ON ed.document_id = d.id WHERE ed.event_id = ? AND ' . doc_scope_sql('d') . ' LIMIT 1', [$eventId])) {
+        return ['/terminy/' . $eventId, 'Podklady u termínu shromáždění'];
+    }
+    return ['/dokumenty', 'Dokumenty'];
+}
+/** Text hlasování jako HTML; zmínka „v dokumentech“ (typicky „Podklady jsou v dokumentech.“) se stane odkazem na podklady. */
+function poll_body_html(array $poll): string
+{
+    $html = format_text((string) $poll['body']);
+    $m = poll_materials($poll);
+    // Slovní spojení s mezerou nemůže být uvnitř značky ani adresy (format_text odkazuje jen adresy bez mezer).
+    return $m ? (string) preg_replace('~(?<![\p{L}\p{N}])(v\s+dokumentech)(?![\p{L}\p{N}])~ui', '<a href="' . e(url($m[0])) . '">$1</a>', $html, 1) : $html;
+}
+
+/**
  * Výsledky hlasování. Váhou hlasu je spoluvlastnický podíl jednotky (pokud ho mají vyplněný všechny jednotky, jinak 1 hlas na jednotku).
  * Návrh je přijat, když hlasy PRO přesáhnou nastavené procento VŠECH hlasů v domě – nejen těch, kdo hlasovali.
  */

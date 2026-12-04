@@ -216,7 +216,7 @@ final class SearchTest extends TestCase
         $this->assertSame(['Zrzavka brigáda'], self::titles($g, 'terminy'));
         $this->assertSame(['Zrzavka v chodbě'], self::titles($g, 'zavady'));
         $this->assertSame('Moje závady a požadavky', $g['zavady'][0]);
-        $this->assertStringStartsWith('/zavady#t', $g['zavady'][1][0][1]);
+        $this->assertStringStartsWith('/zavady#z', $g['zavady'][1][0][1]);
         foreach (['jednotky', 'ucty', 'dodavatele'] as $k) {
             $this->assertArrayNotHasKey($k, $g);
         }
@@ -249,7 +249,7 @@ final class SearchTest extends TestCase
         $this->assertContains('Vyúčtování zrzavka', self::titles($g, 'dokumenty'));
         $this->assertContains('Zrzavka řád', self::titles($g, 'dokumenty'));
         $this->assertSame('Závady a požadavky', $g['zavady'][0]);
-        $this->assertStringStartsWith('/admin/zavady#t', $g['zavady'][1][0][1]);
+        $this->assertStringStartsWith('/admin/zavady#z', $g['zavady'][1][0][1]);
         $name = (string) val('SELECT name FROM users WHERE id = 3');
         $g = site_search(search_norm($name));
         $this->assertContains($name, self::titles($g, 'ucty'));

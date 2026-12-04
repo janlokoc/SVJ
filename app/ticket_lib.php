@@ -213,3 +213,40 @@ function ticket_saved_redirect(string $status, string $filter, int $id): string
     flash('Uloženo.');
     return $list . '#z' . $id;
 }
+
+/** Počet s českým tvarem: ticket_plural(1, 'nové', 'nová', 'nových') → „1 nové“; 2–4 → „nová“; 0 a 5+ → „nových“. */
+function ticket_plural(int $n, string $one, string $few, string $many): string
+{
+    return $n . ' ' . ($n === 1 ? $one : ($n >= 2 && $n <= 4 ? $few : $many));
+}
+/**
+ * Hlášení závad na úvodní stránce obyvatele: položky [text, podrobnost, odkaz, naléhavé] pro home_for_me().
+ * - „Vaše hlášení“: počty podle skutečného stavu („1 nové, 1 se řeší“) – jen dokud je něco otevřené.
+ * - Co udělal výbor za posledních $days dní (odpověď, nebo změna stavu), s odkazem na to hlášení. Web neeviduje,
+ *   co už obyvatel četl, proto se ukazuje poslední změna v tomto období, ne „nepřečtené“.
+ */
+function ticket_home_items(int $userId, int $days = 7): array
+{
+    ticket_ready();
+    $out = [];
+    $n = array_map('intval', array_column(all("SELECT status, COUNT(*) c FROM tickets WHERE user_id = ? AND status <> 'done' GROUP BY status", [$userId]), 'c', 'status'));
+    $parts = [];
+    if (!empty($n['new'])) {
+        $parts[] = ticket_plural($n['new'], 'nové', 'nová', 'nových') . ' – čeká na výbor';
+    }
+    if (!empty($n['in_progress'])) {
+        $parts[] = $n['in_progress'] . ' se řeší';
+    }
+    if ($parts) {
+        $out[] = ['Vaše hlášení', implode(', ', $parts), '/zavady', false];
+    }
+    $last = one("SELECT l.ticket_id, l.kind, l.at, t.subject, t.status FROM ticket_log l JOIN tickets t ON t.id = l.ticket_id
+        WHERE t.user_id = ? AND l.user_id <> ? AND l.at >= ? AND (l.kind = 'msg_admin' OR l.kind = 'status') ORDER BY l.id DESC LIMIT 1",
+        [$userId, $userId, date('Y-m-d H:i:s', time() - $days * 86400)]);
+    if ($last) {
+        $what = $last['kind'] === 'msg_admin' ? 'Odpověď výboru na Vaše hlášení' : ($last['status'] === 'done' ? 'Vaše hlášení je vyřešené' : 'Výbor změnil stav Vašeho hlášení');
+        $detail = $last['subject'] . ($last['kind'] === 'status' && $last['status'] !== 'done' ? ' · ' . mb_strtolower(TICKET_STATUS[$last['status']] ?? '') : '') . ' · ' . cz_date(substr((string) $last['at'], 0, 10));
+        $out[] = [$what, $detail, '/zavady#z' . (int) $last['ticket_id'], false];
+    }
+    return $out;
+}

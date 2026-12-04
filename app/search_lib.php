@@ -22,10 +22,28 @@ function search_terms(string $q): array
     $words = preg_split('/[^\p{L}\p{N}]+/u', search_norm($q), -1, PREG_SPLIT_NO_EMPTY);
     return array_slice(array_values(array_unique(array_filter($words, fn($w) => mb_strlen($w) >= 2))), 0, 8);
 }
+/** Text bez značek formátování (**tučně**, ## nadpis, - odrážka na začátku řádku) – do úryvků a nadpisů výsledků. */
+function search_plain(string $text): string
+{
+    return (string) preg_replace(['/\*\*/u', '/^[ \t]*(?:##+|-)[ \t]+/mu'], ['', ''], $text);
+}
+/**
+ * Kmeny slova pro shovívavé hledání českých tvarů: slovo o 5 a více písmenech bez posledního 1 a 2 písmen
+ * (nejméně 4 písmena) – „brigada“ → „brigad“, „briga“; „dvere“ → „dver“. Hledají se jen na začátku slova.
+ */
+function search_stems(string $term): array
+{
+    $out = [];
+    $len = mb_strlen($term);
+    for ($cut = 1; $cut <= 2 && $len >= 5 && $len - $cut >= 4; $cut++) {
+        $out[] = mb_substr($term, 0, $len - $cut);
+    }
+    return $out;
+}
 /** Úryvek kolem prvního nálezu se zvýrazněnými slovy (HTML, už ošetřené). */
 function search_snippet(string $text, array $terms, int $len = 180): string
 {
-    $text = trim(preg_replace('/\s+/u', ' ', $text));
+    $text = trim(preg_replace('/\s+/u', ' ', search_plain($text)));
     if ($text === '') {
         return '';
     }
@@ -521,31 +539,56 @@ function search_index_pending(int $limit = 15, float $seconds = 4.0): int
  * Výsledky po skupinách: [klíč => [název skupiny, [[nadpis, adresa, úryvek HTML, meta, skóre], …]]].
  * Prohledává jen to, co aktuální návštěvník smí vidět.
  */
-function site_search(string $q): array
+function site_search(string $q, ?array &$used = null): array
 {
-    $terms = search_terms($q);
+    $terms = $used = search_terms($q);
     if (!$terms) {
         return [];
     }
+    // Nejdřív přesně (bez háčků a čárek). Slovo, které se takhle nenašlo nikde, se zkusí znovu podle kmene
+    // („brigada“ najde „brigádu“, „dvere“ najde „dveří“); slova s přesným nálezem zůstávají přesná.
+    $seen = [];
+    $groups = site_search_pass(array_fill_keys($terms, []), $terms, $seen);
+    $loose = [];
+    foreach ($terms as $t) {
+        $loose[$t] = empty($seen[$t]) ? search_stems($t) : [];
+    }
+    if (array_filter($loose)) {
+        $used = array_values(array_unique(array_merge($terms, ...array_values($loose))));
+        $groups = site_search_pass($loose, $used, $seen);
+    }
+    return $groups;
+}
+/**
+ * Jeden průchod hledáním. $terms: slovo => kmeny, které se smějí použít místo něj (prázdné = jen přesně);
+ * $mark: slova ke zvýraznění v úryvcích; $seen: která slova se aspoň někde našla přesně.
+ */
+function site_search_pass(array $terms, array $mark, array &$seen): array
+{
     $u = user();
     $admin = $u && is_admin();
-    $hit = function (array $fields) use ($terms): ?int {
+    $hit = function (array $fields) use ($terms, &$seen): ?int {
         $score = 0;
-        foreach ($terms as $t) {
+        $all = true;
+        $norm = array_map(fn($f) => search_norm((string) $f), $fields);
+        foreach ($terms as $t => $stems) {
+            $t = (string) $t;
             $found = false;
-            foreach ($fields as $i => $f) {
-                $c = mb_substr_count(search_norm((string) $f), $t);
+            foreach ($norm as $i => $f) {
+                $c = mb_substr_count($f, $t);
                 if ($c) {
+                    $found = $seen[$t] = true;
+                    $score += ($i === 0 ? 10 * $c : $c) * 10;   // nadpis váží víc; přesný nález víc než nález podle kmene
+                } elseif ($stems && ($c = (int) preg_match_all('/(?<![\p{L}\p{N}])(?:' . implode('|', array_map(fn($x) => preg_quote($x, '/'), $stems)) . ')/u', $f))) {
                     $found = true;
-                    $score += $i === 0 ? 10 * $c : $c;   // nadpis váží víc
+                    $score += $i === 0 ? 10 * $c : $c;
                 }
             }
-            if (!$found) {
-                return null;   // musí se najít všechna slova
-            }
+            $all = $all && $found;   // musí se najít všechna slova (dál se jen zaznamenává, co se našlo přesně)
         }
-        return $score;
+        return $all ? $score : null;
     };
+    $terms = $mark;   // dál jen pro úryvky
     $groups = [];
     $add = function (string $key, string $label, array $rows) use (&$groups) {
         if ($rows) {
@@ -624,10 +667,36 @@ function site_search(string $q): array
         $rows = [];
         foreach (all('SELECT id, subject, location, body, status, created_at FROM tickets' . ($admin ? '' : ' WHERE user_id = ' . (int) $u['id'])) as $r) {
             if (($s = $hit([$r['subject'], $r['location'] . ' ' . $r['body']])) !== null) {
-                $rows[] = [$r['subject'], $admin ? '/admin/zavady#t' . $r['id'] : '/zavady#t' . $r['id'], search_snippet($r['body'], $terms), (TICKET_STATUS[$r['status']] ?? '') . ' · ' . cz_date($r['created_at']), $s];
+                $rows[] = [$r['subject'], $admin ? '/admin/zavady#z' . $r['id'] : '/zavady#z' . $r['id'], search_snippet($r['body'], $terms), (TICKET_STATUS[$r['status']] ?? '') . ' · ' . cz_date($r['created_at']), $s];
             }
         }
         $add('zavady', $admin ? 'Závady a požadavky' : 'Moje závady a požadavky', $rows);
+    }
+    // Hlasování a ankety: stejná pravidla jako na jejich stránkách (/hlasovani, /ankety) – jen přihlášení;
+    // hlasování, které se teprve připravuje, vidí jen výbor; ankety jen zveřejněné (posledních 50 jako na stránce).
+    if ($u && feature_on('hlasovani')) {
+        $rows = [];
+        foreach (all('SELECT * FROM polls') as $r) {
+            $state = poll_state($r);
+            if ($state === 'planned' && !$admin) {
+                continue;
+            }
+            $items = implode(' · ', array_column(all('SELECT question FROM poll_items WHERE poll_id = ? ORDER BY sort, id', [$r['id']]), 'question'));
+            if (($s = $hit([$r['title'], $r['body'] . ' ' . $items])) !== null) {
+                $rows[] = [$r['title'], '/hlasovani/' . $r['id'], search_snippet(trim($r['body'] . ' ' . $items), $terms), POLL_STATES[$state] . ' · ' . cz_date($r['opens_at']) . ' – ' . cz_date($r['closes_at']), $s];
+            }
+        }
+        $add('hlasovani', 'Hlasování', $rows);
+    }
+    if ($u && feature_on('ankety') && plan_state('ankety') !== 'available') {
+        $rows = [];
+        foreach (all('SELECT * FROM surveys WHERE published = 1 ORDER BY id DESC LIMIT 50') as $r) {
+            $options = implode(' · ', array_column(all('SELECT label FROM survey_options WHERE survey_id = ? ORDER BY sort, id', [$r['id']]), 'label'));
+            if (($s = $hit([$r['title'], $r['body'] . ' ' . $options])) !== null) {
+                $rows[] = [$r['title'], '/ankety#a' . $r['id'], search_snippet(trim($r['body'] . ' ' . $options), $terms), (string) $r['closes_at'] !== '' ? 'do ' . cz_date($r['closes_at']) : '', $s];
+            }
+        }
+        $add('ankety', 'Ankety', $rows);
     }
     if ($admin) {
         $rows = [];
@@ -654,4 +723,63 @@ function site_search(string $q): array
         $add('dodavatele', 'Dodavatelé (jen pro správce)', $rows);
     }
     return $groups;
+}
+
+/**
+ * Části webu, které návštěvník právě vidí v menu: [[název, adresa], …]. Veřejné vždy, části pro obyvatele jen
+ * přihlášenému; schované (Nastavení → Menu) a ty mimo edici domu vynechá – stejná pravidla jako menu v layout.php.
+ */
+function search_sections(): array
+{
+    $list = ['/aktuality' => 'Aktuality', '/dokumenty' => 'Dokumenty', '/kontakty' => 'Kontakty'];
+    if (user()) {
+        $list += ['/zavady' => 'Závady a požadavky', '/terminy' => 'Termíny', '/hlasovani' => 'Hlasování', '/ankety' => 'Ankety', '/platby' => 'Platby a zálohy',
+            '/odecty' => 'Odečty měřidel', '/rezervace' => 'Rezervace', '/diskuze' => 'Diskuze', '/zpravy' => 'Zprávy', '/shromazdeni' => 'Shromáždění'];
+        if (function_exists('ai_available') && ai_available()) {
+            $list['/asistent'] = 'AI asistent';
+        }
+        foreach ((array) ($GLOBALS['EXT_RESIDENT_NAV'] ?? []) as $href => $item) {
+            if (!isset($item[1]) || ($item[1])()) {
+                $list[$href] = $item[0];
+            }
+        }
+    }
+    foreach (FEATURES as $key => [, $public]) {
+        if (!feature_on($key) || (in_array($key, ['ankety', 'platby', 'rezervace'], true) && plan_state($key) === 'available')) {
+            $list = array_diff_key($list, array_flip($public));
+        }
+    }
+    $out = [];
+    foreach ($list as $href => $label) {
+        $out[] = [$label, $href];
+    }
+    return $out;
+}
+/**
+ * Části webu, jejichž název odpovídá dotazu („rezervace“, „zavady“, „hlasování“) – pro odkaz „Přejít na: …“.
+ * Každé slovo dotazu (nebo jeho kmen) musí být začátkem některého slova názvu.
+ */
+function search_section_matches(string $q): array
+{
+    $terms = array_values(array_filter(search_terms($q), fn($t) => mb_strlen($t) >= 3));
+    if (!$terms) {
+        return [];
+    }
+    $out = [];
+    foreach (search_sections() as $sec) {
+        $words = preg_split('/[^\p{L}\p{N}]+/u', search_norm($sec[0]), -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($terms as $t) {
+            $ok = false;
+            foreach (array_merge([$t], search_stems($t)) as $form) {
+                foreach ($words as $w) {
+                    $ok = $ok || str_starts_with($w, $form);
+                }
+            }
+            if (!$ok) {
+                continue 2;
+            }
+        }
+        $out[] = $sec;
+    }
+    return $out;
 }

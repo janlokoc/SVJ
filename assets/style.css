@@ -619,6 +619,16 @@ div.stat:hover { border-color: var(--line); }
 .bill-locked { border-color: var(--accent); background: var(--accent-soft); }
 .pay { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; align-items: center; margin-bottom: 1rem; }
 .pay-qr { display: grid; gap: .3rem; justify-items: center; color: var(--muted); }
+/* Platby obyvatele: nadpis (ne tlačítko), QR a vedle něj tytéž údaje textem ke zkopírování – QR nejde načíst telefonem, který ho zobrazuje. */
+.pay-how { flex: 1; min-width: min(100%, 300px); display: grid; gap: .6rem; align-content: start; }
+.pay-how h3 { margin: 0; font-size: 1.05rem; }
+.pay-how-body { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; align-items: flex-start; }
+.pay-copy { flex: 1; min-width: min(100%, 220px); margin: 0; display: grid; gap: .5rem; }
+.pay-copy div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .1rem .75rem; }
+.pay-copy dt { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+.pay-copy dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.pay-copy .btn { min-height: 44px; }
+.pay-reason { display: block; font-weight: 400; color: var(--muted); }
 .qr { width: 200px; height: 200px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 .pay-data { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1.25rem; margin: 0; flex: 1; min-width: min(100%, 260px); }
 .pay-data dt { color: var(--muted); }
@@ -1664,6 +1674,11 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .search-jump { display: flex; flex-wrap: wrap; gap: .4rem .8rem; margin: .4rem 0 1.2rem; }
 .search-jump a { text-decoration: none; font-weight: 600; }
 .search-group h2 { font-size: 1.3rem; margin: 1.6rem 0 .6rem; }
+.search-goto { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .8rem 0; font-weight: 600; }
+.search-empty { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; margin-bottom: 1rem; }
+.search-empty p { margin: 0 0 .5rem; }
+.search-sections { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; }
+.search-sections a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .search-results { list-style: none; padding: 0; margin: 0; display: grid; gap: .7rem; }
 .search-results li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; }
 .search-results p { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; }
@@ -2271,9 +2286,13 @@ tr.is-neg td { color: var(--accent); }
   .t-stack .done-form { display: flex; justify-content: flex-end; }
 }
 .doc-list li { position: relative; }
-.doc-list .doc { padding-right: 2.6rem; }
-.doc-dl { position: absolute; right: .55rem; top: .55rem; padding: .3rem; border-radius: 6px; color: var(--primary); line-height: 0; opacity: .7; }   /* šipka = stáhnout; dlaždice = otevřít */
+.doc-list .doc { padding-right: 3.4rem; }
+.doc-title { color: var(--primary); text-decoration: underline; text-decoration-thickness: .08em; text-underline-offset: .18em; }   /* název je odkaz na otevření – má tak i vypadat */
+.doc:hover .doc-title { color: var(--primary-hover); }
+/* šipka = stáhnout; dlaždice = otevřít. Plocha pro prst aspoň 44 × 44 px. */
+.doc-dl { position: absolute; right: .25rem; top: .25rem; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 10px; color: var(--primary); line-height: 0; opacity: .8; }
 .doc-dl:hover { opacity: 1; background: var(--soft); }
+.doc-list li:has(.doc-edit) .doc { min-height: 5rem; }   /* správce: tužka pod šipkou se nesmí překrývat */
 .doc-edit { position: absolute; right: .55rem; bottom: .45rem; padding: .2rem; border-radius: 6px; color: var(--muted); line-height: 0; }
 .doc-edit:hover { color: var(--primary); background: var(--soft); }
 .flash-here { margin: .5rem 0 1rem; }
@@ -2887,12 +2906,13 @@ body.lp { position: relative; }
 @media print { .festive-lights, .festive-chain, .festive-snow { display: none; } }
 /* Termíny: jedno hlavní tlačítko „Přidat do kalendáře“, ostatní kalendáře rozbalit (na telefonu dřív pět tlačítek pod sebou). */
 .cal-more { display: inline-block; }
-.cal-more > summary { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .9rem; cursor: pointer; color: var(--accent, inherit); font-weight: 600; list-style: none; }
+.cal-more > summary { display: inline-flex; align-items: center; min-height: 38px; padding: .35rem .9rem; cursor: pointer; color: var(--primary); font-size: .92rem; font-weight: 600; list-style: none; border: 1px solid var(--line); border-radius: 999px; }   /* běžné druhé tlačítko, ne barva chyby */
+.cal-more > summary:hover { background: var(--soft); border-color: var(--primary); }
 .cal-more > summary::-webkit-details-marker { display: none; }
 .cal-more > summary::after { content: "▾"; margin-left: .35rem; font-size: .85em; }
 .cal-more[open] > summary::after { content: "▴"; }
 .cal-more[open] { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; margin-top: .4rem; }
-.cal-more[open] > summary { flex-basis: 100%; padding-left: 0; }
+.cal-more[open] > summary { flex: none; }
 .cert-amount { font-size: 1.4rem; margin: 1rem 0; }
 /* Fotogalerie */
 .gal-albums, .gal-grid { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
