@@ -62,7 +62,7 @@ final class ApiOAuthTest extends TestCase
         $this->assertSame($base . '/oauth/register', $as['registration_endpoint']);
         $this->assertSame(['S256'], $as['code_challenge_methods_supported'], 'PKCE jen S256');
         $this->assertSame(['none'], $as['token_endpoint_auth_methods_supported'], 'veřejní klienti bez tajemství');
-        $this->assertSame(array_keys(API_SCOPES), $as['scopes_supported']);
+        $this->assertSame(array_merge(array_keys(API_SCOPES), ['offline_access']), $as['scopes_supported']);
         $rs = oauth_resource_metadata($base);
         $this->assertSame($base . '/mcp', $rs['resource']);
         $this->assertSame([$base], $rs['authorization_servers']);
