@@ -31,6 +31,15 @@ return [
         'V konzoli → Nastavení služby ji vložte do pole „Veřejné měření dostupnosti“ a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
         'Postup na webu UptimeRobotu odtud vyzkoušet nešlo; jejich obrazovky se mohou lišit.',
     ], '', 'zdarma', '', ''],
+    'monitor-api' => ['Skutečná dostupnost na stránce Stav služby', 'Stránka Stav služby dnes na měření jen odkazuje. S klíčem pro čtení ukáže přímo čísla z UptimeRobotu: zda web právě běží a dostupnost za tento měsíc, minulý měsíc a 90 dní – doklad ke slibu 99,5 %.', [
+        'Nejdřív mějte hotový úkol „Nezávislé hlídání dostupnosti“ (účet a monitory v UptimeRobotu).',
+        'Přihlaste se na uptimerobot.com → Integrations & API → API. V části „Read-Only API Key“ klikněte na vytvoření klíče a zkopírujte ho. Berte jen klíč pro čtení (Read-Only), ne hlavní (Main) – ten umí monitory i mazat.',
+        'Klíč vložte do storage/config.php podle řádku níže a uložte. Klíč nikam jinam neposílejte ani nevkládejte do chatu.',
+        'Monitory si v UptimeRobotu pojmenujte tak, jak je mají vidět návštěvníci (např. „Web služby“, „Weby domů“) – název se ukáže na stránce. Adresy monitorů se nezobrazují.',
+        'Máte-li v účtu i jiné monitory, které na stránku nepatří, doplňte do monitors čísla těch správných oddělená pomlčkou (číslo monitoru je v adrese jeho stránky v UptimeRobotu). Prázdné = všechny běžící.',
+        'Otevřete https://spolecnyweb.cz/stav – v části „Nezávislé hlídání dostupnosti“ se objeví tabulka. Obnovte tuto stránku – položka se změní na „nastaveno“; když klíč nesedí, uvidíte zde odpověď měření.',
+        'Ověřeno je jen spojení s rozhraním UptimeRobotu a zpracování odpovědi podle jejich dokumentace; se skutečným klíčem to odtud vyzkoušet nešlo a jejich obrazovky se mohou lišit.',
+    ], "'uptimerobot' => ['api_key' => '…', 'monitors' => ''],", 'zdarma', '', ''],
     'ocr' => ['Hledání v naskenovaných dokumentech (OCR)', 'Aby web našel text i v naskenovaných PDF a fotkách dokumentů, potřebuje server program tesseract s češtinou (a pdftoppm pro PDF). Bez něj se skeny při hledání a pro AI pomocníka nečtou.', [
         'Stav níže ukazuje, zda server programy má (web to zjistí sám).',
         'Na sdíleném webhostingu Českého hostingu to podle jejich veřejné nápovědy (ověřeno 4. 12. 2026) nejde: PHP tam má zakázané spouštění programů (exec, shell_exec, proc_open) a tesseract ani pdftoppm sdílený hosting nenabízí. Kvůli tomu podpoře psát nemusíte.',

@@ -39,6 +39,8 @@ function operator_todo(): array
             $missing = $ready ? '' : 'Na serveru chybí: ' . implode(', ', array_keys(array_filter($tools, fn($p) => $p === ''))) . '.';
         } elseif ($key === 'monitor') {
             $ready = preg_match('~^https://~', pset('status_monitor_url')) === 1;
+        } elseif ($key === 'monitor-api') {
+            [$ready, $missing] = function_exists('uptime_todo_state') ? uptime_todo_state() : [false, ''];
         } elseif ($key === 'inbound') {
             // Bez části inbound v config.php je funkce vypnutá (nepovinná); jinak hotovo, dokud poslední kontrola neskončila chybou.
             $st = function_exists('inbound_on') && inbound_on() ? inbound_state() : [];
