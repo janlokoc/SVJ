@@ -7,7 +7,7 @@
 <p>Obsah starého webu si přes ně můžete převést sami – skriptem nebo s pomocí AI asistenta, bez objednávky převodu. Převod ze starého webu funguje ve všech edicích (i ve Zdarma); trvalé napojení dodavatelů přes API a AI asistentů přes MCP je v edicích Standard a Premium. Kdo si převod netroufne, tomu ho uděláme za 900 Kč bez DPH (zálohovou fakturou předem).</p>
 
 <h2>MCP: připojení AI asistenta – bez klíče</h2>
-<p>Asistentovi stačí dát adresu MCP serveru domu. Klíč se nikam nekopíruje: asistent Vás pošle na web domu, tam se přihlásíte a sami zaškrtnete, co smí.</p>
+<p>Asistentovi stačí dát adresu MCP serveru domu. Klíč se nikam nekopíruje: asistent Vás pošle na web domu, tam se přihlásíte a sami zaškrtnete, co smí. Přihlášení běží přes moderní standard OAuth 2.1 (s ochranou PKCE) – stejný princip jako „Přihlásit se účtem Google“: asistent nikdy nevidí Vaše heslo, dostane jen časově omezený přístup, který jde kdykoli zrušit.</p>
 <ol>
   <li>V administraci otevřete <strong>API a napojení</strong> a v části <em>MCP – pro AI asistenta</em> zkopírujte adresu (končí <code>/mcp</code>).</li>
   <li>V asistentovi přidejte vlastní konektor (MCP server) a vložte adresu. Asistent otevře stránku Vašeho webu domu.</li>

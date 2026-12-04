@@ -21,7 +21,7 @@ final class LandingAiTest extends TestCase
     public function testOwnAiViaMcpAndApi(): void
     {
         $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
-        foreach (['id="vlastni-ai"', 'MCP server', 'Claude nebo ChatGPT', 'Osobní údaje obyvatel nedostane', "url('/api')"] as $t) {
+        foreach (['id="vlastni-ai"', 'MCP server', 'Claude nebo ChatGPT', 'Osobní údaje obyvatel nedostane', 'OAuth 2.1', "url('/api')"] as $t) {
             $this->assertStringContainsString($t, $s);
         }
         $this->assertSame('standard', PLAN_FEATURES['api'][0] ?? null, 'štítek „Standard i Premium“ odpovídá edici funkce');

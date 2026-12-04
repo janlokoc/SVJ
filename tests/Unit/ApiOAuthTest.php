@@ -302,6 +302,7 @@ final class ApiOAuthTest extends TestCase
         $this->assertLessThan(strpos($admin, 'id="asistent"'), strpos($admin, 'id="api"'), 'obě části jsou nad seznamy');
         $mcp = substr($admin, (int) strpos($admin, 'id="mcp"'), strpos($admin, 'id="api"') - strpos($admin, 'id="mcp"'));
         $this->assertStringContainsString("absolute_url('/mcp')", $mcp);
+        $this->assertStringContainsString('OAuth 2.1', $mcp, 'správce ví, jak přihlášení bez klíče funguje');
         $this->assertStringNotContainsString('swk_', $mcp, 'u MCP se o klíči nemluví jako o nutnosti');
         $this->assertStringNotContainsString('Adresy pro dodavatele', $admin, 'společná karta s oběma adresami zmizela');
         $help = (string) file_get_contents($root . '/app/help/api-a-mcp.php');
