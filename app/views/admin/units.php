@@ -17,7 +17,7 @@
   <table class="table" id="units-table">
     <thead><tr><th>Jednotka</th><th>Patro</th><th>Plocha</th><th>Podíl</th><th>Vlastník dle evidence</th><th>Účty na webu</th><th></th></tr></thead>
     <tbody>
-    <?php foreach ($units as $un): ?>
+    <?php $attached = units_attached(); $sharesFull = shares_full(); foreach ($units as $un): ?>
       <tr>
         <td data-label="Jednotka"><a href="<?= url('/admin/jednotky/' . $un['id']) ?>"><strong><?= e(unit_name($un)) ?></strong></a><?= ($un['kind'] ?? '') !== '' ? ' <span class="tag tag-kind-' . e($un['kind']) . '">' . e(mb_strtolower(explode(' (', UNIT_KINDS[$un['kind']] ?? '')[0])) . '</span>' : '' ?></td>
         <td data-label="Patro"><?= e($un['floor']) ?></td>
@@ -26,7 +26,7 @@
         <td data-label="Vlastník dle evidence"><?= e($un['owner_note']) ?></td>
         <td data-label="Účty na webu"><?php foreach ($people[$un['id']] ?? [] as $p): ?><div><a href="<?= url('/admin/uzivatele/' . $p['id']) ?>"><?= e($p['name']) ?></a> <small><?= mb_strtolower(KINDS[$p['kind']]) ?><?= $p['pending'] ? ', pozván(a)' : '' ?><?= $p['active'] ? '' : ', vypnutý' ?></small></div><?php endforeach ?></td>
         <td class="t-actions"><a href="<?= url('/admin/jednotky/' . $un['id']) ?>">Upravit</a>
-          <form method="post" action="<?= url('/admin/jednotky/' . $un['id'] . '/smazat') ?>" data-confirm="Opravdu smazat jednotku <?= e(unit_name($un)) ?>?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
+          <form method="post" action="<?= url('/admin/jednotky/' . $un['id'] . '/smazat') ?>" data-confirm="<?= e(unit_delete_confirm($un, $attached[$un['id']] ?? [], $sharesFull)) ?>"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
       </tr>
     <?php endforeach ?>
     </tbody>

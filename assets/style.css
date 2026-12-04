@@ -2265,6 +2265,11 @@ tr.is-neg td { color: var(--accent); }
 .cal-feed summary { cursor: pointer; font-weight: 600; }
 .done-form { display: inline-flex; gap: .4rem; align-items: center; }
 .done-form input[type=date] { padding: .2rem .4rem; min-height: 0; font-size: .9rem; width: auto; }
+/* Revize: akce pod sebou, aby se tabulka vešla na šířku a „Smazat“ nezmizelo za okrajem */
+@media (min-width: 761px) {
+  .t-stack > * { display: block; margin: 0 0 .3rem; }
+  .t-stack .done-form { display: flex; justify-content: flex-end; }
+}
 .doc-list li { position: relative; }
 .doc-list .doc { padding-right: 2.6rem; }
 .doc-dl { position: absolute; right: .55rem; top: .55rem; padding: .3rem; border-radius: 6px; color: var(--primary); line-height: 0; opacity: .7; }   /* šipka = stáhnout; dlaždice = otevřít */

@@ -1244,6 +1244,58 @@ function billing_order_problem(array $t, string $edition): ?string
     }
     return null;
 }
+/**
+ * Z čeho se složí objednávka edice na rok (vše bez DPH): cena edice, odpočet za nevyčerpanou nižší edici, doplňky,
+ * sleva na první rok, sleva z kreditu a výsledná částka. Počítá z toho billing_order() i shrnutí před objednáním.
+ */
+function billing_order_quote(array $t, string $edition): array
+{
+    $price = edition_price($edition, $t);
+    $credit = billing_credit($t, $edition);
+    // Doplňky k předplatnému (např. sledování katastru) jsou na téže faktuře jako další řádky.
+    $addons = addon_year_lines($t);
+    $amount = max(0, $price - $credit) + array_sum(array_column($addons, 'price'));
+    // Sleva na první rok (doporučení) a pak kredit; kredit se strhne až při potvrzení platby.
+    $welcome = min($amount, welcome_for($t, $edition));
+    $amount -= $welcome;
+    $discount = min($amount, max(0, (int) ($t['credit'] ?? 0)));
+    $amount -= $discount;
+    return ['price' => $price, 'credit' => $credit, 'addons' => $addons, 'welcome' => $welcome, 'discount' => $discount, 'amount' => $amount, 'months' => 12];
+}
+/**
+ * Shrnutí do potvrzovacího dialogu před objednáním edice: edice, období, počet jednotek (když na něm cena závisí),
+ * cena bez DPH a – jen u provozovatele plátce – že se na faktuře připočte DPH.
+ */
+function billing_order_confirm(array $t, string $edition, bool $renew = false): string
+{
+    $q = billing_order_quote($t, $edition);
+    $out = ($renew ? 'Prodloužit edici ' : 'Objednat edici ') . EDITIONS[$edition] . ' na 1 rok? Cena ' . money_czk($q['amount']) . (vat_payer() ? ' bez DPH' : ' (konečná cena, nejsme plátci DPH)');
+    $sur = function_exists('edition_surcharge') ? edition_surcharge($edition, tenant_unit_count($t)) : 0;
+    if ($sur > 0) {
+        $out .= ' (dům má ' . tenant_unit_count($t) . ' jednotek, v ceně je přirážka ' . money_czk($sur) . ' za jednotky nad ' . price_flat_units() . ')';
+    }
+    $out .= '.';
+    $parts = [];
+    if ($q['addons']) {
+        $parts[] = 'jsou v ní doplňky za ' . money_czk((int) array_sum(array_column($q['addons'], 'price')));
+    }
+    if ($q['credit'] > 0) {
+        $parts[] = 'odečetli jsme ' . money_czk($q['credit']) . ' za nevyčerpanou část edice ' . EDITIONS[tenant_edition($t)];
+    }
+    if ($q['welcome'] > 0) {
+        $parts[] = 'slevu na první rok ' . money_czk($q['welcome']);
+    }
+    if ($q['discount'] > 0) {
+        $parts[] = 'slevu z kreditu ' . money_czk($q['discount']);
+    }
+    if ($parts) {
+        $out .= ' Ceník ' . money_czk($q['price']) . ' za rok; ' . implode(', ', $parts) . '.';
+    }
+    if (vat_payer()) {
+        $out .= ' Na faktuře se k ceně připočte DPH ' . vat_rate_now() . "\u{a0}%.";
+    }
+    return $out . ' Vytvoří se objednávka s údaji k platbě; edice se zapne po připsání platby.';
+}
 /** Výzva k platbě za edici na rok; variabilní symbol páruje platbu na účtu. Nahlášenou platbu už nemění. */
 function billing_order(array $t, string $edition): ?array
 {
@@ -1254,14 +1306,7 @@ function billing_order(array $t, string $edition): ?array
     if (billing_order_problem($t, $edition)) {
         return null;
     }
-    // Doplňky k předplatnému (např. sledování katastru) jsou na téže faktuře jako další řádky.
-    $addons = addon_year_lines($t);
-    $amount = max(0, edition_price($edition, $t) - billing_credit($t, $edition)) + array_sum(array_column($addons, 'price'));
-    // Sleva na první rok (doporučení) a pak kredit; kredit se strhne až při potvrzení platby.
-    $welcome = min($amount, welcome_for($t, $edition));
-    $amount -= $welcome;
-    $discount = min($amount, max(0, (int) ($t['credit'] ?? 0)));
-    $amount -= $discount;
+    ['amount' => $amount, 'addons' => $addons, 'welcome' => $welcome, 'discount' => $discount] = billing_order_quote($t, $edition);
     $addonsJson = $addons ? json_encode($addons, JSON_UNESCAPED_UNICODE) : '';
     $p = billing_open($t);
     if ($p && $p['status'] === 'claimed') {

@@ -1936,6 +1936,84 @@ function share_value(string $share): float
     }
     return preg_match('~^(\d+(?:\.\d+)?)%$~', $s, $m) ? (float) $m[1] / 100 : 0.0;
 }
+/** „1 měsíc“, „3 měsíce“, „12 měsíců“ – počet se správným tvarem slova. */
+function cz_plural(int $n, string $one, string $few, string $many): string
+{
+    return $n . ' ' . ($n === 1 ? $one : ($n >= 2 && $n <= 4 ? $few : $many));
+}
+/**
+ * Co je v databázi navázané na jednotky a smazáním jednotky zanikne nebo ztratí vazbu: [unit_id => [prescribed, balance,
+ * readings, votes, rsvp, users, keys, documents]] (jen jednotky, u kterých něco je). Předpis a stav plateb, odečty, hlasy
+ * v hlasováních a přihlášky na shromáždění se smažou s jednotkou, účty obyvatel se jen odpojí, záznamy o klíčích zůstanou
+ * bez jednotky; jednotku s dokumenty smazat nejde.
+ */
+function units_attached(): array
+{
+    $out = [];
+    foreach (all('SELECT unit_id, prescribed, balance FROM unit_accounts') as $r) {
+        if ((float) $r['prescribed'] != 0 || (float) $r['balance'] != 0) {
+            $out[(int) $r['unit_id']] = ['prescribed' => (float) $r['prescribed'], 'balance' => (float) $r['balance']];
+        }
+    }
+    foreach (['readings' => 'readings', 'votes' => 'poll_votes', 'rsvp' => 'event_rsvp', 'users' => 'user_units', 'keys' => 'keys_log', 'documents' => 'documents'] as $key => $table) {
+        foreach (all("SELECT unit_id, COUNT(*) AS n FROM $table WHERE unit_id IS NOT NULL GROUP BY unit_id") as $r) {
+            $out[(int) $r['unit_id']][$key] = (int) $r['n'];
+        }
+    }
+    return $out;
+}
+/** Dává součet podílů všech jednotek právě 100 %? (Po smazání jednotky s podílem už nebude.) */
+function shares_full(): bool
+{
+    return abs(array_sum(array_map(fn($s) => share_value((string) $s), array_column(all('SELECT share FROM units'), 'share'))) - 1) < 0.0005;
+}
+/**
+ * Otázka před smazáním jednotky: vyjmenuje, co s ní zmizí ($attached = její položka z units_attached()).
+ * Když na jednotce nic nevisí, zůstane krátká otázka.
+ */
+function unit_delete_confirm(array $unit, array $attached = [], bool $sharesFull = false): string
+{
+    $name = unit_name($unit);
+    if (($n = (int) ($attached['documents'] ?? 0)) > 0) {
+        return "Jednotka $name má " . cz_plural($n, 'přiřazený dokument', 'přiřazené dokumenty', 'přiřazených dokumentů')
+            . ' – dokud je nesmažete nebo nepřiřadíte jinam, smazat ji nepůjde. Přesto zkusit?';
+    }
+    $kc = fn(float $v) => number_format(abs($v), 0, ',', ' ') . ' Kč';
+    $gone = [];
+    if ((float) ($attached['prescribed'] ?? 0) != 0) {
+        $gone[] = 'předpis plateb (' . $kc((float) $attached['prescribed']) . ')';
+    }
+    if (($bal = (float) ($attached['balance'] ?? 0)) != 0) {
+        $gone[] = ($bal < 0 ? 'evidovaný nedoplatek ' : 'evidovaný přeplatek ') . $kc($bal);
+    }
+    if (($n = (int) ($attached['readings'] ?? 0)) > 0) {
+        $gone[] = cz_plural($n, 'odečet', 'odečty', 'odečtů');
+    }
+    if (($n = (int) ($attached['votes'] ?? 0)) > 0) {
+        $gone[] = cz_plural($n, 'hlas', 'hlasy', 'hlasů') . ' v hlasováních';
+    }
+    if (($n = (int) ($attached['rsvp'] ?? 0)) > 0) {
+        $gone[] = cz_plural($n, 'přihláška', 'přihlášky', 'přihlášek') . ' na shromáždění';
+    }
+    $share = share_value((string) ($unit['share'] ?? ''));
+    if ($share > 0) {   // podíl vždy poslední – navazuje na něj dovětek o součtu
+        $gone[] = 'podíl ' . str_replace('.', ',', rtrim(rtrim(number_format(100 * $share, 2, '.', ''), '0'), '.')) . ' %'
+            . ($sharesFull ? ' – součet podílů domu pak nebude 100 %' : '');
+    }
+    $more = [];
+    if (($n = (int) ($attached['users'] ?? 0)) > 0) {
+        $more[] = 'Od jednotky se ' . ($n === 1 ? 'odpojí 1 účet' : ($n <= 4 ? "odpojí $n účty" : "odpojí $n účtů")) . ' na webu (účty samotné zůstanou).';
+    }
+    if (($n = (int) ($attached['keys'] ?? 0)) > 0) {
+        $more[] = cz_plural($n, 'záznam o klíčích zůstane', 'záznamy o klíčích zůstanou', 'záznamů o klíčích zůstane') . ' bez jednotky.';
+    }
+    if (!$gone && !$more) {
+        return "Opravdu smazat jednotku $name?";
+    }
+    $last = array_pop($gone);
+    $list = $gone ? implode(', ', $gone) . ' a ' . $last : $last;
+    return "Smazat jednotku $name?" . ($list !== null ? " Smaže se s ní i $list." : '') . ($more ? ' ' . implode(' ', $more) : '') . ' Smazání nelze vzít zpět.';
+}
 /**
  * Přehled přihlášené účasti na termínu a odhad usnášeníschopnosti.
  * Váhou jednotky je její spoluvlastnický podíl; pokud ho některá jednotka nemá vyplněný, počítá se každá jednotka stejně.
