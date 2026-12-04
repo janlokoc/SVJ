@@ -1,11 +1,9 @@
 <?php /* Návštěvnost webu služby: $days, $v (visits_summary) */
 $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-mail, aplikace)', 'web' => 'z vlastních stránek'][$s] ?? $s; ?>
 <div class="wrap page">
-  <header class="page-head"><h1>Návštěvnost webu</h1>
-    <p class="lead">Kolikrát si lidé zobrazili stránky webu služby a odkud přišli. Bez cookies a bez IP adres – ukládají se jen součty za den, stránku a zdroj, proto web nepotřebuje souhlasovou lištu. Roboti a Vaše vlastní návštěvy (přihlášení v konzoli) se nepočítají.</p></header>
-  <p class="chips"><?php foreach ([7 => '7 dní', 30 => '30 dní', 90 => '90 dní', 365 => 'rok'] as $d => $l): ?><a href="<?= url('/navstevnost?dni=' . $d) ?>"<?= $d === $days ? ' aria-current="page"' : '' ?>><?= e($l) ?></a> <?php endforeach ?></p>
+  <?php $statsLead = 'Kolikrát si lidé zobrazili stránky webu služby a odkud přišli. Bez cookies a bez IP adres – ukládají se jen součty za den, stránku a zdroj, proto web nepotřebuje souhlasovou lištu. Roboti a Vaše vlastní návštěvy se nepočítají.'; $statsDays = $days; $statsPath = '/navstevnost'; require __DIR__ . '/../../platform/_stats_head.php'; ?>
   <?php if (!$v['total']): ?><p class="empty">Za zvolené období zatím žádné návštěvy. Počítá se od nasazení počítadla (prosinec 2026).</p><?php else: ?>
-  <ul class="visit-stats">
+  <ul class="stats-kpi">
     <li><strong><?= number_format($v['total'], 0, ',', ' ') ?></strong> zobrazení stránek</li>
     <li><strong><?= number_format($v['entries'], 0, ',', ' ') ?></strong> příchodů na web (první stránka návštěvy)</li>
   </ul>

@@ -1,19 +1,24 @@
 <?php uasort($stats, fn($a, $b) => [$b['visitors'], $b['views']] <=> [$a['visitors'], $a['views']]); $max = max(1, max(array_column($stats, 'visitors'))); ?>
 <div class="wrap page">
-  <header class="page-head"><h1>Zájem o funkce</h1><p class="lead">Kolik lidí si otevřelo detail připravované funkce z ceníku na úvodní stránce nebo z Předplatného. Unikátní návštěvník se počítá jednou za den; roboti se nepočítají.</p></header>
-  <p class="chips"><?php foreach ([0 => 'Celkem', 7 => '7 dní', 30 => '30 dní', 90 => '90 dní'] as $d => $label): ?><a href="<?= url('/zajem') . ($d ? '?dni=' . $d : '') ?>"<?= $days === $d ? ' aria-current="true"' : '' ?>><?= $label ?></a> <?php endforeach ?></p>
-  <table class="table"><thead><tr><th>Funkce</th><th>Unikátní návštěvníci</th><th>Prokliky celkem</th><th>Společenství</th><th>Chtějí zprávu</th><th>Poslední proklik</th></tr></thead><tbody>
+  <?php $statsLead = 'Kolik lidí si otevřelo detail připravované funkce z ceníku na úvodní stránce nebo z Předplatného, kdo chce zprávu, až bude hotovo, a které placené funkce si domy zkoušejí. Unikátní návštěvník se počítá jednou za den; roboti se nepočítají.'; $statsDays = $days; $statsPath = '/zajem'; require __DIR__ . '/_stats_head.php'; ?>
+  <ul class="stats-kpi">
+    <li><strong><?= array_sum(array_column($stats, 'visitors')) ?></strong> unikátních zájemců o připravované funkce</li>
+    <li><strong><?= count($rows) ?></strong> chce zprávu, až bude hotovo</li>
+    <li><strong><?= array_sum(array_map(fn($r) => (int) $r['running'], $trials)) ?></strong> právě běžících zkoušek placených funkcí</li>
+  </ul>
+  <h2>Připravované funkce</h2>
+  <div class="table-scroll">  <table class="table"><thead><tr><th>Funkce</th><th>Unikátní návštěvníci</th><th>Prokliky celkem</th><th>Společenství</th><th>Chtějí zprávu</th><th>Poslední proklik</th></tr></thead><tbody>
     <?php foreach ($stats as $key => $c): ?><tr><td data-label="Funkce"><strong><?= e(PLANNED_FEATURES[$key][0] ?? (PLAN_FEATURES[$key][1] ?? $key)) ?></strong><br><small class="muted"><?= e((PLANNED_FEATURES[$key][2] ?? 'spuštěno')) ?></small><progress class="bar" value="<?= $c['visitors'] ?>" max="<?= $max ?>" aria-hidden="true"></progress></td>
-      <td data-label="Unikátní návštěvníci"><span class="stat-num"><?= $c['visitors'] ?></span></td><td data-label="Prokliky celkem"><?= $c['views'] ?></td>
+      <td data-label="Unikátní návštěvníci"><strong><?= $c['visitors'] ?></strong></td><td data-label="Prokliky celkem"><?= $c['views'] ?></td>
       <td data-label="Společenství"><?= $c['tenants'] ?></td><td data-label="Chtějí zprávu"><?= $c['notify'] ?></td>
       <td data-label="Poslední proklik"><?= $c['last'] !== '' ? cz_datetime($c['last']) : '<span class="muted">–</span>' ?></td></tr><?php endforeach ?>
-  </tbody></table>
+  </tbody></table></div>
   <p class="hint">„Společenství“ = kolik webů má správce, který si detail otevřel z administrace – to jsou platící nebo zkoušející zákazníci, jejich zájem má největší váhu.</p>
   <h2>Zkoušení placených funkcí</h2>
   <?php if (!$trials): ?><p class="muted">Zatím si žádné společenství nezapnulo zkoušku placené funkce.</p><?php else: ?>
   <table class="table"><thead><tr><th>Funkce</th><th>Edice</th><th>Zkoušelo společenství</th><th>Z toho právě zkouší</th></tr></thead><tbody>
     <?php foreach ($trials as $r): ?><tr><td data-label="Funkce"><strong><?= e(PLAN_FEATURES[$r['feature']][1] ?? $r['feature']) ?></strong></td><td data-label="Edice"><?= e(EDITIONS[PLAN_FEATURES[$r['feature']][0] ?? 'standard']) ?></td>
-      <td data-label="Zkoušelo společenství"><span class="stat-num"><?= (int) $r['n'] ?></span></td><td data-label="Z toho právě zkouší"><?= (int) $r['running'] ?></td></tr><?php endforeach ?>
+      <td data-label="Zkoušelo společenství"><strong><?= (int) $r['n'] ?></strong></td><td data-label="Z toho právě zkouší"><?= (int) $r['running'] ?></td></tr><?php endforeach ?>
   </tbody></table><?php endif ?>
   <?php if ($tenantViews): ?><h2>Která společenství se dívala</h2>
   <table class="table"><thead><tr><th>Společenství</th><th>Funkce</th><th>Počet zobrazení</th><th>Naposledy</th></tr></thead><tbody>

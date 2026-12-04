@@ -855,8 +855,8 @@ if ($PATH === '/hlaseni' || str_starts_with($PATH, '/hlaseni/')) {
     exit;
 }
 if ($PATH === '/zajem') {
-    $days = in_array((int) ($_GET['dni'] ?? 0), [7, 30, 90], true) ? (int) $_GET['dni'] : 0;
-    render('platform/interest', ['title' => 'Zájem o funkce', 'trials' => pq('SELECT feature, COUNT(*) AS n, SUM(ends >= ?) AS running FROM feature_trials GROUP BY feature ORDER BY n DESC', [date('Y-m-d')])->fetchAll(), 'stats' => feature_stats($days), 'days' => $days,
+    $days = isset(STATS_PERIODS[(int) ($_GET['dni'] ?? 30)]) ? (int) ($_GET['dni'] ?? 30) : 30;
+    render('platform/interest', ['title' => 'Statistiky: zájem o funkce', 'trials' => pq('SELECT feature, COUNT(*) AS n, SUM(ends >= ?) AS running FROM feature_trials GROUP BY feature ORDER BY n DESC', [date('Y-m-d')])->fetchAll(), 'stats' => feature_stats($days), 'days' => $days,
         'rows' => pq("SELECT i.*, t.name AS tenant_name FROM feature_interest i LEFT JOIN tenants t ON t.slug = i.tenant ORDER BY i.id DESC LIMIT 300")->fetchAll(),
         'integ' => pq('SELECT * FROM integration_requests ORDER BY id DESC LIMIT 300')->fetchAll(),
         'integCount' => pq("SELECT CASE WHEN program = 'other' THEN 'other:' || lower(other) ELSE program END AS k, COUNT(*) AS n FROM integration_requests GROUP BY k ORDER BY n DESC")->fetchAll(),
@@ -970,7 +970,7 @@ if ($PATH === '/obchod') {
     exit;
 }
 if ($PATH === '/zaznamy') {
-    render('platform/log', ['title' => 'Záznamy platformy', 'rows' => pq('SELECT * FROM platform_log ORDER BY id DESC LIMIT 500')->fetchAll(),
+    render('platform/log', ['title' => 'Statistiky: záznamy', 'rows' => pq('SELECT * FROM platform_log ORDER BY id DESC LIMIT 500')->fetchAll(),
         'notices' => pq('SELECT * FROM tenant_notices ORDER BY id DESC LIMIT 200')->fetchAll()]);
     exit;
 }
@@ -984,7 +984,7 @@ if ($PATH === '/vyuziti') {
             error_log('SVJ konzole, využití ' . $t['slug'] . ': ' . $e->getMessage());
         }
     }
-    render('platform/usage', ['title' => 'Využití funkcí', 'rows' => $rows]);
+    render('platform/usage', ['title' => 'Statistiky: využití funkcí', 'rows' => $rows]);
     exit;
 }
 if ($PATH === '/partneri') {

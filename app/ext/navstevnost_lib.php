@@ -8,6 +8,8 @@ declare(strict_types=1);
  */
 
 const VISIT_KEEP_DAYS = 400;
+/** Období ve Statistikách konzole (návštěvnost i zájem o funkce): dní => popisek; 0 = vše. */
+const STATS_PERIODS = [7 => '7 dní', 30 => '30 dní', 90 => '90 dní', 365 => 'rok', 0 => 'vše'];
 const VISIT_BOTS = '~bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|python|curl|wget|httpclient|monitor|uptime|scan|fetch|java/|go-http|okhttp|axios~i';
 
 function visits_schema(): void
@@ -88,7 +90,7 @@ function visit_track(string $method, string $path): void
 function visits_summary(int $days = 30): array
 {
     visits_schema();
-    $from = date('Y-m-d', strtotime('-' . ($days - 1) . ' day'));
+    $from = $days > 0 ? date('Y-m-d', strtotime('-' . ($days - 1) . ' day')) : '0000-00-00';
     $q = fn(string $sql) => pq($sql, [$from])->fetchAll(PDO::FETCH_ASSOC);
     return [
         'from' => $from,

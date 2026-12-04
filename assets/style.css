@@ -3053,6 +3053,9 @@ body.lp { position: relative; }
 .pdf-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
 .pdf-actions:empty { display: none; }
 
-/* Konzole: návštěvnost webu */
-.visit-stats { list-style: none; padding: 0; margin: 0 0 2rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
-.visit-stats strong { display: block; font-size: 1.8rem; line-height: 1.1; }
+/* Konzole: Statistiky (návštěvnost, zájem o funkce, využití funkcí, záznamy) – společná hlavička a souhrnná čísla */
+.stats-tabs { margin: 0 0 1rem; }
+.stats-lead { margin-bottom: 1.2rem; }
+.stats-kpi { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
+.stats-kpi li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: .92rem; }
+.stats-kpi strong { display: block; font-size: 1.8rem; line-height: 1.1; color: var(--ink); margin-bottom: .2rem; }

@@ -1,7 +1,10 @@
 <div class="wrap page">
-  <header class="page-head"><h1>Využití funkcí</h1>
-    <p class="lead">Které funkce společenství opravdu používají. Komu funkce chybí, tomu se hodí napsat nebo zavolat – a funkce, kterou nepoužívá skoro nikdo, je námět na lepší návod nebo úpravu obrazovky. Správcům se nevyužité funkce nabízejí v kartě „Vyzkoušejte“ na přehledu administrace.</p></header>
+  <?php $statsLead = 'Které funkce společenství opravdu používají. Komu funkce chybí, tomu se hodí napsat nebo zavolat – a funkce, kterou nepoužívá skoro nikdo, je námět na lepší návod nebo úpravu obrazovky.'; $statsDays = null; $statsPath = '/vyuziti'; require __DIR__ . '/_stats_head.php'; ?>
   <?php if (!$rows): ?><p class="empty">Zatím tu není žádné aktivní společenství.</p><?php else: $n = count($rows); ?>
+  <ul class="stats-kpi">
+    <li><strong><?= $n ?></strong> aktivních společenství</li>
+    <li><strong><?= str_replace('.', ',', (string) round(array_sum(array_map(fn($r) => array_sum($r['use']), $rows)) / $n, 1)) ?></strong> funkcí v průměru z <?= count(USAGE_FEATURES) ?></li>
+  </ul>
   <h2>Souhrn</h2>
   <div class="usage-sum">
     <?php foreach (USAGE_FEATURES as $k => [$label]): $c = count(array_filter($rows, fn($r) => $r['use'][$k])); ?>

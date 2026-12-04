@@ -66,10 +66,13 @@ final class NavstevnostTest extends TestCase
         visit_record('/mesicni-informace-o-spotrebe', 'lide.cz');
         $days = 30;
         $v = visits_summary(30);
+        $this->assertSame(1, visits_summary(0)['total'], '0 = celé období');
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/navstevnost/console.php';
         $html = (string) ob_get_clean();
+        $this->assertStringContainsString('<h1>Statistiky</h1>', $html);
         $this->assertStringContainsString('Návštěvnost webu', $html);
+        $this->assertStringContainsString('Zájem o funkce', $html, 'záložky Statistik');
         $this->assertStringContainsString('lide.cz', $html);
         $this->assertStringContainsString('/mesicni-informace-o-spotrebe', $html);
     }
@@ -78,6 +81,6 @@ final class NavstevnostTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $this->assertStringContainsString('visit_track($METHOD, $PATH)', (string) file_get_contents($root . '/app/platform_site.php'));
-        $this->assertStringContainsString("['/navstevnost', 'Návštěvnost webu']", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $this->assertStringContainsString("['/navstevnost', 'Statistiky']", (string) file_get_contents($root . '/app/views/platform/layout.php'));
     }
 }

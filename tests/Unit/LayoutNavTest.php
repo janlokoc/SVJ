@@ -39,8 +39,18 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('<summary>Další</summary>', $s);
         $this->assertSame(1, preg_match('~\$consoleMain = \[(.*?)\];\n~s', $s, $m));
         $this->assertLessThanOrEqual(5, substr_count($m[1], "['/"));
-        foreach (['/vyuziti', '/kredit', '/rejstriky', '/zajem', '/zaznamy'] as $p) {
+        foreach (['/navstevnost', '/kredit', '/rejstriky'] as $p) {
             $this->assertStringContainsString("['" . $p . "'", $s, $p . ' still reachable');
+        }
+        // Statistiky: návštěvnost, zájem o funkce, využití funkcí a záznamy jsou jedna položka menu; záložky jsou na stránce.
+        $this->assertStringContainsString("['/navstevnost', 'Statistiky']", $s);
+        foreach (["['/zajem', 'Zájem o funkce']", "['/vyuziti', 'Využití funkcí']", "['/zaznamy', 'Záznamy']"] as $old) {
+            $this->assertStringNotContainsString($old, $s);
+        }
+        $head = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_stats_head.php');
+        $this->assertStringContainsString("'/navstevnost' => 'Návštěvnost webu', '/zajem' => 'Zájem o funkce', '/vyuziti' => 'Využití funkcí', '/zaznamy' => 'Záznamy'", $head);
+        foreach (['app/views/ext/navstevnost/console.php', 'app/views/platform/interest.php', 'app/views/platform/usage.php', 'app/views/platform/log.php'] as $view) {
+            $this->assertStringContainsString('_stats_head.php', (string) file_get_contents(dirname(__DIR__, 2) . '/' . $view), $view . ' má společnou hlavičku Statistik');
         }
     }
 

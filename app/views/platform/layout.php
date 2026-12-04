@@ -1,4 +1,6 @@
-<?php $flash = flash(); $super = $GLOBALS['SUPER'] ?? null; $path = $GLOBALS['PATH']; ?>
+<?php $flash = flash(); $super = $GLOBALS['SUPER'] ?? null; $path = $GLOBALS['PATH'];
+// Statistiky: návštěvnost, zájem o funkce, využití funkcí a záznamy pod jednou položkou menu; záložky jsou na stránce (platform/_stats_head.php).
+$statsTabs = ['/navstevnost' => 1, '/zajem' => 1, '/vyuziti' => 1, '/zaznamy' => 1]; ?>
 <!doctype html>
 <html lang="cs" data-look="grafit"<?= theme_attr() ?>>
 <head>
@@ -28,15 +30,15 @@
       $consoleMain = [['/', 'Společenství', $path === '/' || str_starts_with($path, '/svj'), 0], ['/platby', 'Platby', str_starts_with($path, '/platby'), $claimed],
           ['/obchod', 'Obchod', $path === '/obchod', 0], ['/hlaseni', 'Hlášení', str_starts_with($path, '/hlaseni'), $newReports],
           ['/nastaveni', 'Nastavení', $path === '/nastaveni', 0]];
-      $consoleMore = [['/partneri', 'Partneři'], ['/vyuziti', 'Využití funkcí'], ['/navstevnost', 'Návštěvnost webu'], ['/kredit', 'Kredit služeb'], ['/sms', 'SMS brána'], ['/rejstriky', 'Rejstříky'], ['/legislativa', 'Legislativa'], ['/zajem', 'Zájem o funkce'], ['/zaznamy', 'Záznamy'], ['/zarizeni', 'Co je potřeba zařídit'], ['/navrhy', 'Návrhy zlepšení'], ['/provoz', 'Provoz a novinky']];
-      $moreActive = in_array($path, array_column($consoleMore, 0), true) || str_starts_with($path, '/partneri') || str_starts_with($path, '/legislativa');
+      $consoleMore = [['/partneri', 'Partneři'], ['/navstevnost', 'Statistiky'], ['/kredit', 'Kredit služeb'], ['/sms', 'SMS brána'], ['/rejstriky', 'Rejstříky'], ['/legislativa', 'Legislativa'], ['/zarizeni', 'Co je potřeba zařídit'], ['/navrhy', 'Návrhy zlepšení'], ['/provoz', 'Provoz a novinky']];
+      $moreActive = in_array($path, array_column($consoleMore, 0), true) || isset($statsTabs[$path]) || str_starts_with($path, '/partneri') || str_starts_with($path, '/legislativa');
       ?>
       <ul>
         <?php foreach ($consoleMain as [$href, $label, $active, $count]): ?>
         <li><a href="<?= url($href) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e($label) ?><?php if ($count): ?> <span class="count"><?= $count ?></span><?php endif ?></a></li>
         <?php endforeach ?>
         <li class="nav-more"><details<?= $moreActive ? ' class="is-active"' : '' ?>><summary>Další</summary>
-          <ul><?php foreach ($consoleMore as [$href, $label]): ?><li><a href="<?= url($href) ?>"<?= $path === $href ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li><?php endforeach ?></ul>
+          <ul><?php foreach ($consoleMore as [$href, $label]): ?><li><a href="<?= url($href) ?>"<?= $path === $href || ($href === '/navstevnost' && isset($statsTabs[$path])) ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li><?php endforeach ?></ul>
         </details></li>
       </ul>
       <div class="nav-user">
