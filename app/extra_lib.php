@@ -142,6 +142,21 @@ function crud_defs(): array
                 'amount' => ['Stav', 'decimal', true], 'read_date' => ['Datum odečtu', 'date', true], 'note' => ['Poznámka', 'text']]],
     ];
 }
+/**
+ * Rezervace, která se s daným časem překrývá (stejný prostor, stejný den), nebo null. Společná kontrola pro obyvatele
+ * (/rezervace) i správce (/admin/rezervace); $exceptId = upravovaná rezervace, ta se sama se sebou nesráží.
+ */
+function reservation_conflict(int $resourceId, string $day, string $from, string $to, int $exceptId = 0): ?array
+{
+    return one('SELECT r.*, u.name author_name, ' . units_sql('u') . ' author_units FROM reservations r LEFT JOIN users u ON u.id = r.user_id
+        WHERE r.resource_id = ? AND r.res_date = ? AND r.time_from < ? AND r.time_to > ? AND r.id <> ? ORDER BY r.time_from, r.id LIMIT 1', [$resourceId, $day, $to, $from, $exceptId]);
+}
+/** Chyba pro formulář správce: se kterou rezervací se zadaný čas překrývá (čas a kdo). */
+function reservation_conflict_text(array $c): string
+{
+    return 'V tomto čase už je prostor rezervovaný: ' . cz_date($c['res_date']) . ' ' . $c['time_from'] . '–' . $c['time_to'] . ', ' . author_label($c)
+        . '. Zvolte jiný čas, nebo tu rezervaci nejdřív upravte či zrušte.';
+}
 function crud_display(array $field, mixed $value): string
 {
     return match ($field[1]) {

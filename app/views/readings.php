@@ -36,26 +36,39 @@
     <h2>Nový odečet</h2>
     <?= csrf_field() ?>
     <div class="form-row">
-      <label>Jednotka <select name="unit_id" id="reading-unit"><?php foreach ($units as $id => $name): ?><option value="<?= $id ?>"><?= e($name) ?></option><?php endforeach ?></select></label>
+      <label>Jednotka <select name="unit_id" id="reading-unit"><?php foreach ($units as $id => $name): ?><option value="<?= $id ?>"<?= (int) post('unit_id') === (int) $id ? ' selected' : '' ?>><?= e($name) ?></option><?php endforeach ?></select></label>
       <label>Měřidlo <select name="kind" id="reading-kind"><?php foreach ($manualKinds as $k => $label): ?><option value="<?= $k ?>"<?= post('kind') === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select></label>
     </div>
     <div class="form-row">
       <label>Stav měřidla <input type="text" name="amount" id="reading-amount" inputmode="decimal" value="<?= e(post('amount')) ?>" placeholder="např. 123,45" required></label>
       <label>Datum odečtu <input type="date" name="read_date" value="<?= e(post('read_date') ?: date('Y-m-d')) ?>" max="<?= date('Y-m-d') ?>" required></label>
     </div>
+    <?php if (!empty($lastKnown)): ?>
+    <div class="hint" id="reading-last"><strong>Poslední známý stav</strong>
+      <ul><?php foreach ($lastKnown as $l): ?><li><span><?= READING_KINDS[$l['kind']] ?? e($l['kind']) ?></span><?= count($units) > 1 ? ' · ' . e($units[$l['unit_id']] ?? '') : '' ?><?= $l['meter_no'] !== '' ? ' <small class="muted">č. ' . e($l['meter_no']) . '</small>' : '' ?>: <strong><?= e(crud_display(['', 'decimal'], $l['amount'])) ?></strong> <?= e(meter_unit_label($l['kind'])) ?> <span>k <?= cz_date($l['read_date']) ?></span></li><?php endforeach ?></ul>
+    </div>
+    <?php endif ?>
     <label>Číslo měřidla (nepovinné) <input type="text" name="meter_no" value="<?= e(post('meter_no')) ?>" maxlength="50"></label>
     <label>Poznámka (nepovinné) <input type="text" name="note" value="<?= e(post('note')) ?>" maxlength="255"></label>
+    <?php if (!empty($lower)): ?>
+    <div class="note" role="alert" id="reading-lower">
+      <strong>Minule bylo <?= e(crud_display(['', 'decimal'], $lower['amount'])) ?> (<?= cz_date($lower['read_date']) ?>). Opravdu je stav nižší?</strong>
+      <span>Odečet jsme zatím neuložili. Opravte prosím stav měřidla, nebo nižší stav potvrďte.</span>
+      <label class="check"><input type="checkbox" name="confirm_lower" value="1"> <span>Ano, stav je opravdu nižší (například po výměně měřidla)</span></label>
+    </div>
+    <?php endif ?>
     <button class="btn" type="submit">Uložit odečet</button>
   </form>
   <?php endif ?>
   <h2>Odečty mé jednotky</h2>
   <?php if (!$rows): ?><p class="empty">Zatím žádný odečet.</p><?php else: ?>
   <table class="table">
-    <thead><tr><th>Datum</th><th>Jednotka</th><th>Měřidlo</th><th>Stav</th><th>Zdroj</th></tr></thead>
+    <thead><tr><th>Datum</th><th>Jednotka</th><th>Měřidlo</th><th>Stav</th><th>Zdroj</th><th></th></tr></thead>
     <tbody><?php foreach ($rows as $r): ?>
       <tr><td data-label="Datum"><?= cz_date($r['read_date']) ?></td><td data-label="Jednotka"><?= e($units[$r['unit_id']] ?? '') ?></td>
         <td data-label="Měřidlo"><?= READING_KINDS[$r['kind']] ?? e($r['kind']) ?><?= $r['meter_no'] ? ' <small class="muted">č. ' . e($r['meter_no']) . '</small>' : '' ?></td>
-        <td data-label="Stav"><strong><?= e(crud_display(['', 'decimal'], $r['amount'])) ?></strong></td><td data-label="Zdroj"><?= ($r['source'] ?? 'manual') === 'manual' ? e($r['author'] ?? 'ručně') : '<span class="muted">' . (($r['source'] ?? '') === 'api' ? 'dálkový odečet' : 'od odečtové firmy') . '</span>' ?></td></tr>
+        <td data-label="Stav"><strong><?= e(crud_display(['', 'decimal'], $r['amount'])) ?></strong></td><td data-label="Zdroj"><?= ($r['source'] ?? 'manual') === 'manual' ? e($r['author'] ?? 'ručně') : '<span class="muted">' . (($r['source'] ?? '') === 'api' ? 'dálkový odečet' : 'od odečtové firmy') . '</span>' ?></td>
+        <td class="t-actions"><?php if (reading_own_deletable($r, (int) (user()['id'] ?? 0))): ?><form method="post" action="<?= url('/odecty/' . $r['id'] . '/smazat') ?>" data-confirm="Smazat tento odečet?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form><?php endif ?></td></tr>
     <?php endforeach ?></tbody>
   </table>
   <?php endif; endif ?>
