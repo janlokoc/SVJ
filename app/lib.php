@@ -1551,7 +1551,9 @@ function absolute_url(string $path = '/'): string
 function mail_recipients(string $audience): array
 {
     // Účty založené správcem dostávají zprávy i před prvním přihlášením; lidé pozvaní jiným obyvatelem až po přijetí pozvánky.
-    return all("SELECT id, name, email FROM users WHERE active = 1 AND email_notify = 1 AND (password_hash <> '!' OR invited_by IS NULL)" . ($audience === 'owners' ? " AND kind = 'owner'" : '') . ' ORDER BY name');
+    // Skupina „vlastníci“: jen účty přiřazené aspoň k jedné jednotce – účet bez jednotky za žádnou jednotku nejedná.
+    return all("SELECT id, name, email FROM users WHERE active = 1 AND email_notify = 1 AND (password_hash <> '!' OR invited_by IS NULL)"
+        . ($audience === 'owners' ? " AND kind = 'owner' AND EXISTS (SELECT 1 FROM user_units uu WHERE uu.user_id = users.id)" : '') . ' ORDER BY name');
 }
 /** Odešle jeden e-mail jako prostý text v UTF-8. Vrací, zda ho server přijal k odeslání. */
 function send_mail(string $to, string $subject, string $text, ?string $html = null, ?string $from = null, ?string $fromName = null, ?string $replyTo = null): bool

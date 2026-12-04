@@ -10,6 +10,10 @@
     <?= csrf_field() ?><input type="hidden" name="nonce" value="<?= e($nonce) ?>">
     <?php $rcptWho = $m['audience']; $rcptWhere = $m['scope'] ?? ''; $rcptCounts = $rcptCounts ?? []; $rcptWhoSelect = true; require __DIR__ . '/../ext/komunikace/_recipients.php'; ?>
     <p class="hint">Zpráva jde jen lidem s aktivním účtem na webu.<?= $optedOut ? ' Vypnuté zasílání má ' . $optedOut . ' z nich – ti zprávu nedostanou.' : '' ?> Každý dostane vlastní e-mail, adresy ostatních nevidí.</p>
+    <?php if (!empty($invite)): ?><input type="hidden" name="termin" value="<?= (int) $invite['id'] ?>">
+      <?php if ($invite['missing']): ?><div class="flash flash-info" id="bez-emailu"><strong><?= e(rcpt_no_email_text($invite['missing'])) ?></strong> – těmto vlastníkům pozvánku vytiskněte a doručte jinak.
+        <a href="<?= e(url($invite['print'])) ?>">Program shromáždění k tisku</a></div><?php endif ?>
+    <?php endif ?>
     <?php if (function_exists('partner_house_templates')) { $tplList = partner_house_templates('mailing'); $tplTitle = '[name=subject]'; $tplBody = 'textarea[name=body]'; require __DIR__ . '/../partner/_tpl_pick.php'; } ?>
     <label>Předmět <input type="text" name="subject" value="<?= e($m['subject']) ?>" maxlength="150" required></label>
     <label>Text zprávy <textarea name="body" rows="12" required><?= e($m['body']) ?></textarea></label>

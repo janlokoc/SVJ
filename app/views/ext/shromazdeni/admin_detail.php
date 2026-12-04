@@ -48,14 +48,22 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
         foreach ($o['mailings'] as $ml) {
             $mailText .= 'E-mailem ' . cz_date(substr((string) $ml['sent_at'], 0, 10)) . ' – ' . (int) $ml['sent_count'] . ' příjemcům' . ((int) $ml['tracked'] ? ', otevřelo ' . (int) $ml['opened'] : '') . '. ';
         }
+        // Jednotky bez e-mailu vlastníka: pozvánka není hotová, dokud výbor nezapíše doručení jinak (vyvěšení, schránky).
+        $reach = $o['reach'];
+        $gap = $reach['missing'] && $o['meta']['notice_date'] === '';
+        $toUnits = $reach['reached'] . ($reach['reached'] === 1 ? ' jednotce' : ' jednotkám') . ' z ' . $reach['total'];
+        if ($o['mailings'] && $reach['missing']) {
+            $mailText .= 'Odesláno e-mailem ' . $toUnits . '. ';
+        }
         if ($o['meta']['notice_date'] !== '') {
             $mailText .= 'Vyvěšeno / doručeno ' . cz_date($o['meta']['notice_date']) . ($o['meta']['notice_how'] !== '' ? ' (' . $o['meta']['notice_how'] . ')' : '') . '. ';
         }
-        $step($n['sent'] !== '', 'Pozvánka', e(trim($mailText)) ?: 'Pozvánku pošlete e-mailem všem vlastníkům a vyvěste v domě. E-mail se předvyplní z údajů shromáždění a obsahuje odkaz na přihlášku.',
-            [['Poslat pozvánku e-mailem', '/admin/zpravy/nova?termin=' . $id], ['Program k vyvěšení (tisk)', $t . '/podklady?cast[]=program']]);
-        $step($n['ok'] === true, 'Lhůta ' . ASSEMBLY_NOTICE_DAYS . ' dní',
+        $step($n['sent'] !== '' && !$gap, 'Pozvánka', e(trim($mailText)) ?: 'Pozvánku pošlete e-mailem všem vlastníkům a vyvěste v domě. E-mail se předvyplní z údajů shromáždění a obsahuje odkaz na přihlášku.',
+            [['Poslat pozvánku e-mailem', '/admin/zpravy/nova?termin=' . $id], ['Program k vyvěšení (tisk)', $t . '/podklady?cast[]=program']],
+            $gap ? e(rcpt_no_email_text($reach['missing'])) . ' – těmto vlastníkům pozvánku vytiskněte a doručte jinak a doručení zapište níže.' : '', 'pozvanka');
+        $step($n['ok'] === true && !$gap, 'Lhůta ' . ASSEMBLY_NOTICE_DAYS . ' dní',
             'Pozvánku je třeba rozeslat nejméně ' . ASSEMBLY_NOTICE_DAYS . ' dní přede dnem konání – nejpozději <strong>' . cz_date($n['deadline'], true) . '</strong>. Stanovy mohou určit delší lhůtu.'
-            . ($n['ok'] === true ? ' Pozvánka odešla ' . $n['days'] . ' dní předem.' : ''),
+            . ($n['ok'] === true ? ' Pozvánka odešla ' . $n['days'] . ' dní předem' . ($gap ? ', e-mailem ale jen ' . $toUnits : '') . '.' : ''),
             [], $n['ok'] === false ? 'Pozvánka odešla jen ' . $n['days'] . ' dní předem. Shromáždění svolané pozdě může být napadnutelné – zvažte nový termín.' : ($n['sent'] === '' && $n['deadline'] < date('Y-m-d') && $ev['event_date'] >= date('Y-m-d') ? 'Lhůta už uplynula a pozvánka není zapsaná. Pokud jste ji vyvěsili nebo doručili jinak, zapište to níže.' : ''));
       ?>
       <li class="st-step"><span class="st-mark" aria-hidden="true"></span><div>
