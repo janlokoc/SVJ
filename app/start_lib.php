@@ -86,6 +86,12 @@ function start_steps(): array
         '/admin', 'Poslat odkaz znovu', setting('verify_pending') === '', setting('verify_pending') === '' ? 'Potvrzeno – web je veřejný' : '', '', true];
     $steps['nahled'] = ['kontrola', 'Náhled očima souseda', 'Projděte si úvodní stránku tak, jak ji uvidí obyvatelé, než jim web oznámíte.',
         '/admin/start/nahled', 'Zobrazit web', setting('start_preview') !== '', setting('start_preview') !== '' ? 'Prohlédnuto ' . cz_date(substr(setting('start_preview'), 0, 10)) : '', '', false];
+    // Plakát „Zkoušíme nový web“ na nástěnku v každém vchodu (12/2026) – web vyvěšení nepozná, správce ho potvrdí.
+    $ents = array_values(array_filter(entrances(), fn($e) => $e !== ''));
+    $entText = count($ents) > 1 ? count($ents) . '× – na nástěnku v každém vchodu (' . implode(', ', $ents) . ')' : 'na nástěnku ve vchodu';
+    $posted = setting('start_plakat_done');
+    $steps['plakat'] = ['spustit', 'Plakát do každého vchodu', 'Vytiskněte plakát „Zkoušíme nový web“ ' . $entText . '. Sousedé na něm uvidí, co web umí, a QR kódem se rovnou zaregistrují – i ti, na které nemáte e-mail.',
+        '/admin/plakat?zkouska=1', 'Vytisknout plakát', $posted !== '', $posted !== '' ? 'Vyvěšeno ' . cz_date(substr($posted, 0, 10)) : '', '', true];
     $steps['spustit'] = ['spustit', 'Oznámit web sousedům', 'E-mail všem, kdo už účet mají (připravený text s adresou webu a odkazem pro registraci upravíte), a plakát s QR kódem do vchodu. Zvete-li jen přes QR kód, stačí plakát a „Spustit web“.',
         '/admin/zpravy/nova?spusteni=1', 'Napsat oznámení', start_launched(), start_launched() ? 'Spuštěno' . (setting('launched_at') !== '' ? ' ' . cz_date(substr(setting('launched_at'), 0, 10)) : '') : '', '', true];
     $out = [];

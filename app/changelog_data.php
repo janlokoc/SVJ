@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.04.1', 'date' => '2026-12-04', 'pending' => true, 'title' => 'Spuštění webu: plakát do každého vchodu', 'items' => [
+        ['new', 'Spuštění webu má nový krok: vytisknout plakát „Zkoušíme nový web“ a vyvěsit ho na nástěnku v každém vchodu. Krok říká, kolik kusů a do kterých vchodů, a po vyvěšení ho potvrdíte tlačítkem „Plakáty visí“.'],
+    ]],
     ['version' => '2026.12.03.10', 'date' => '2026-12-03', 'title' => 'PDF i na iPadu', 'items' => [
         ['new', 'Plakát a pozvánky do schránek: názory a dotazy směřují výboru s kontaktem z Kontaktů – a když dům na webu výbor nemá, kontrolní komisi.'],
         ['fix', 'Plakát „Zkoušíme nový web“ při tisku ze Safari na iPadu už nepřetéká zápatím na druhou stránku – je o něco menší, s rezervou na okraje Safari.'],

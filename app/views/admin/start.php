@@ -24,6 +24,9 @@ $stepCard = function (array $s) { ?>
         <?php elseif ($s['key'] === 'lide'): ?>
           <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/lide') ?>">Odkaz a QR kód pro sousedy</a>
           <a class="btn btn-small btn-ghost" href="<?= url('/admin/start/jdi/lide') ?>?k=import">Seznam z tabulky</a>
+        <?php elseif ($s['key'] === 'plakat' && !$s['done']): ?>
+          <a class="btn btn-small" href="<?= url('/admin/start/jdi/plakat') ?>"><?= e($s['label']) ?></a>
+          <form method="post" action="<?= url('/admin/start/plakat-hotovo') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Plakáty visí</button></form>
         <?php elseif ($s['key'] === 'prevod' && !$s['done']): ?>
           <a class="btn btn-small" href="<?= url('/admin/start/jdi/prevod') ?>"><?= e($s['label']) ?></a>
           <form method="post" action="<?= url('/admin/start/prevod-hotovo') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Převod je hotový</button></form>

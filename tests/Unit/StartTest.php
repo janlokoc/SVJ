@@ -30,7 +30,7 @@ final class StartTest extends TestCase
     private function fresh(): void
     {
         q('DELETE FROM mailings');
-        q("DELETE FROM settings WHERE `key` IN ('launched_at', 'onb_hidden', 'start_from', 'start_preview', 'start_welcome_ok') OR `key` LIKE 'start_skip_%'");
+        q("DELETE FROM settings WHERE `key` IN ('launched_at', 'onb_hidden', 'start_from', 'start_preview', 'start_welcome_ok', 'start_plakat_done') OR `key` LIKE 'start_skip_%'");
         setting('__reset');
     }
 
@@ -70,6 +70,32 @@ final class StartTest extends TestCase
         $this->assertTrue(start_steps()['nahled']['done']);
         $this->assertTrue(start_steps()['nahled']['skipped']);
         $this->assertTrue(start_steps()['jednotky']['required']);
+    }
+
+    /** 12/2026: úkol vytisknout plakát „Zkoušíme nový web“ a vyvěsit ho na nástěnku v každém vchodu; potvrzuje správce. */
+    public function testPosterInEveryEntranceStep(): void
+    {
+        $this->fresh();
+        $st = start_steps();
+        $this->assertArrayHasKey('plakat', $st);
+        $this->assertSame('spustit', $st['plakat']['phase']);
+        $this->assertTrue($st['plakat']['required']);
+        $this->assertFalse($st['plakat']['done'], 'web vyvěšení nepozná sám');
+        $this->assertSame('/admin/plakat?zkouska=1', $st['plakat']['href'], 'vede na plakát „Zkoušíme nový web“');
+        $ents = array_values(array_filter(entrances(), fn($e) => $e !== ''));
+        if (count($ents) > 1) {
+            $this->assertStringContainsString(count($ents) . '× – na nástěnku v každém vchodu (' . implode(', ', $ents) . ')', $st['plakat']['why']);
+        }
+        $keys = array_keys($st);
+        $this->assertLessThan(array_search('spustit', $keys, true), array_search('plakat', $keys, true), 'před oznámením');
+        $this->assertContains('plakat', array_column(start_summary()['blocking'], 'key'));
+        start_setting('start_plakat_done', '2026-12-04 10:00:00');
+        $st = start_steps();
+        $this->assertTrue($st['plakat']['done']);
+        $this->assertSame('Vyvěšeno 4. 12. 2026', $st['plakat']['summary']);
+        $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_onboarding.php');
+        $this->assertStringContainsString("'/admin/start/plakat-hotovo'", $routes);
+        $this->assertStringContainsString('Plakáty visí', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/start.php'));
     }
 
     public function testSharesProblemIsReported(): void

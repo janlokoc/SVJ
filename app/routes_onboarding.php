@@ -143,6 +143,11 @@ $route('POST', '/admin/start/prevod-hotovo', function () {
     start_setting('start_prevod_done', '1');
     redirect('/admin/start?z=prevod#krok-prevod');
 });
+$route('POST', '/admin/start/plakat-hotovo', function () {
+    require_admin();
+    start_setting('start_plakat_done', date('Y-m-d H:i:s'));
+    redirect('/admin/start#krok-plakat');
+});
 $route('POST', '/admin/start/spustit', function () {
     require_admin();
     start_setting('launched_at', date('Y-m-d H:i:s'));
