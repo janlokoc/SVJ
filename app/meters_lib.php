@@ -247,6 +247,65 @@ function meter_write(array $d, string $source, ?array $old): void
     }
 }
 
+// ---------- Samoodečty obyvatel: poslední známý stav, potvrzení nižšího stavu, smazání vlastního odečtu ----------
+
+/** Roste stav měřidla trvale? Indikátory topení se po ročním odečtu nulují, u nich nižší stav chyba není. */
+function reading_cumulative(string $kind): bool
+{
+    return $kind !== 'itn';
+}
+/**
+ * Předchozí odečet, pokud je nově hlášený stav nižší (u měřidla s rostoucím stavem), jinak null. Porovnává se s posledním
+ * odečtem téhož měřidla k danému dni; když obyvatel číslo měřidla neuvedl nebo je nové, s posledním odečtem téhož druhu v jednotce.
+ */
+function reading_lower_than(int $unitId, string $kind, string $meterNo, float $amount, string $date): ?array
+{
+    if (!reading_cumulative($kind)) {
+        return null;
+    }
+    $byMeter = $meterNo !== '' && val('SELECT 1 FROM readings WHERE unit_id = ? AND kind = ? AND meter_no = ?', [$unitId, $kind, $meterNo]);
+    $prev = one('SELECT * FROM readings WHERE unit_id = ? AND kind = ?' . ($byMeter ? ' AND meter_no = ?' : '') . ' AND read_date <= ? ORDER BY read_date DESC, id DESC LIMIT 1',
+        $byMeter ? [$unitId, $kind, $meterNo, $date] : [$unitId, $kind, $date]);
+    return $prev && $amount + 1e-9 < (float) $prev['amount'] ? $prev : null;
+}
+/** Poslední známý stav každého měřidla (jednotka, druh, číslo) pro formulář samoodečtu; měřidla bez odečtu za poslední dva roky se neuvádějí. */
+function readings_last_known(array $unitIds, array $kinds): array
+{
+    $out = [];
+    if (!$unitIds || !$kinds) {
+        return $out;
+    }
+    $in = implode(',', array_map('intval', $unitIds));
+    $marks = implode(',', array_fill(0, count($kinds), '?'));
+    $from = date('Y-m-d', strtotime('-2 years'));
+    foreach (all("SELECT unit_id, kind, meter_no, MAX(read_date) AS last FROM readings WHERE unit_id IN ($in) AND kind IN ($marks) GROUP BY unit_id, kind, meter_no ORDER BY unit_id, kind, meter_no", array_values($kinds)) as $m) {
+        if ($m['last'] >= $from) {
+            $out[] = one('SELECT * FROM readings WHERE unit_id = ? AND kind = ? AND meter_no = ? AND read_date = ? ORDER BY id DESC LIMIT 1', [$m['unit_id'], $m['kind'], $m['meter_no'], $m['last']]);
+        }
+    }
+    return $out;
+}
+/** Smí obyvatel tento odečet smazat? Jen vlastní, ručně zadaný (ne od správce, z importu ani z dálkového odečtu) a jen v den zadání. */
+function reading_own_deletable(array $r, int $userId, ?string $today = null): bool
+{
+    return $userId > 0 && (int) ($r['user_id'] ?? 0) === $userId && ($r['source'] ?? 'manual') === 'manual'
+        && substr((string) ($r['created_at'] ?? ''), 0, 10) === ($today ?? date('Y-m-d'));
+}
+/** Smaže vlastní dnešní odečet obyvatele; původní hodnota zůstane v reading_history (nový stav prázdný = smazáno) a v záznamech. */
+function reading_delete_own(int $id, int $userId): bool
+{
+    meters_ready();
+    $r = one('SELECT * FROM readings WHERE id = ?', [$id]);
+    if (!$r || !reading_own_deletable($r, $userId)) {
+        return false;
+    }
+    q('INSERT INTO reading_history (reading_id, unit_id, kind, meter_no, read_date, old_amount, old_source, new_amount, new_source, changed_at, user_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+        [$r['id'], $r['unit_id'], $r['kind'], $r['meter_no'], $r['read_date'], $r['amount'], $r['source'] ?? 'manual', null, 'deleted', date('Y-m-d H:i:s'), $userId]);
+    q('DELETE FROM readings WHERE id = ?', [$id]);
+    audit('Smazání vlastního odečtu', (READING_KINDS[$r['kind']] ?? $r['kind']) . ' · ' . (unit_options()[$r['unit_id']] ?? '') . ' · ' . cz_date($r['read_date']) . ' · stav ' . str_replace('.', ',', (string) (float) $r['amount']), $userId);
+    return true;
+}
+
 /** CSV od odečtové firmy → vstupní řádky. Sloupce se poznají podle názvů v záhlaví. */
 function meter_csv_rows(string $text): array|string
 {

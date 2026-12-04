@@ -74,6 +74,7 @@ $readingsPage = function () {
     $u = require_login();
     $mine = my_unit_ids();
     $errors = [];
+    $lower = null;
     $self = !function_exists('plan_has') || plan_has('odecty');   // samoodečty (obyvatel hlásí stav sám) jsou v edici Standard
     if ($GLOBALS['METHOD'] === 'POST') {
         if (!$self) {
@@ -97,17 +98,22 @@ $readingsPage = function () {
         if (!valid_date(post('read_date')) || post('read_date') > date('Y-m-d')) {
             $errors[] = 'Zadejte platné datum odečtu (ne v budoucnosti).';
         }
-        if (!$errors) {
-            q('INSERT INTO readings (unit_id, kind, meter_no, amount, read_date, user_id, note) VALUES (?,?,?,?,?,?,?)',
-                [$unitId, post('kind'), mb_substr(post('meter_no'), 0, 50), (float) $amount, post('read_date'), $u['id'], mb_substr(post('note'), 0, 255)]);
+        // Nižší stav než minule bývá překlep: napoprvé se neuloží, obyvatel ho musí potvrdit (měřidlo mohlo být vyměněno).
+        if (!$errors && post('confirm_lower') !== '1') {
+            $lower = reading_lower_than((int) $unitId, post('kind'), mb_substr(post('meter_no'), 0, 50), (float) $amount, post('read_date'));
+        }
+        if (!$errors && !$lower) {
+            q('INSERT INTO readings (unit_id, kind, meter_no, amount, read_date, user_id, note, created_at) VALUES (?,?,?,?,?,?,?,?)',
+                [$unitId, post('kind'), mb_substr(post('meter_no'), 0, 50), (float) $amount, post('read_date'), $u['id'], mb_substr(post('note'), 0, 255), date('Y-m-d H:i:s')]);
             flash('Odečet je uložen. Děkujeme.');
             redirect('/odecty');
         }
         http_response_code(422);
     }
     $rows = $mine ? all('SELECT r.*, u.name author FROM readings r LEFT JOIN users u ON u.id = r.user_id WHERE r.unit_id IN (' . implode(',', $mine) . ') ORDER BY r.read_date DESC, r.id DESC LIMIT 100') : [];
+    $manualKinds = meter_manual_fallback() ? READING_KINDS : array_diff_key(READING_KINDS, array_flip(remote_kinds()));
     render('readings', ['title' => 'Odečty měřidel', 'errors' => $errors, 'rows' => $rows, 'units' => array_intersect_key(unit_options(), array_flip($mine)),
-        'manualKinds' => !$self ? [] : (meter_manual_fallback() ? READING_KINDS : array_diff_key(READING_KINDS, array_flip(remote_kinds()))), 'remote' => remote_kinds(), 'monthly' => monthly_consumption($mine), 'overview' => remote_kinds() ? meter_overview($mine) : [],
+        'lower' => $lower, 'lastKnown' => $self ? readings_last_known($mine, array_keys($manualKinds)) : [], 'manualKinds' => !$self ? [] : $manualKinds, 'remote' => remote_kinds(), 'monthly' => monthly_consumption($mine), 'overview' => remote_kinds() ? meter_overview($mine) : [],
         'lateMonth' => remote_kinds() && $mine && (int) date('j') >= METER_MISSING_DAY ? meter_late_month($mine) : '']);
 };
 $route('GET', '/odecty', function () use ($readingsPage) {
@@ -117,6 +123,14 @@ $route('GET', '/odecty', function () use ($readingsPage) {
     $readingsPage();
 });
 $route('POST', '/odecty', $readingsPage);
+// Obyvatel smí smazat jen vlastní ručně zadaný odečet, a to v den, kdy ho zadal (oprava překlepu); starší opraví výbor.
+$route('POST', '/odecty/(\d+)/smazat', function (int $id) {
+    $u = require_login();
+    reading_delete_own($id, (int) $u['id'])
+        ? flash('Odečet byl smazán.')
+        : flash('Smazat lze jen vlastní odečet v den, kdy jste ho zadali. S opravou staršího odečtu se obraťte na výbor.', 'error');
+    redirect('/odecty');
+});
 
 // ---------- Rezervace společných prostor ----------
 
@@ -155,7 +169,7 @@ $reservationsPage = function () {
         }
         $taken = [];
         foreach ($days as $d) {
-            if (val('SELECT 1 FROM reservations WHERE resource_id = ? AND res_date = ? AND time_from < ? AND time_to > ?', [$rid, $d, $to, $from])) {
+            if (reservation_conflict($rid, $d, $from, $to)) {
                 $taken[] = cz_date($d);
             }
         }
@@ -279,6 +293,10 @@ foreach (crud_defs() as $slug => $def) {
             // U revize se příští termín dopočítá z posledního provedení a intervalu.
             if ($slug === 'revize' && !$data['next_date'] && $data['last_date'] && $data['interval_months'] > 0) {
                 $data['next_date'] = date('Y-m-d', strtotime($data['last_date'] . ' +' . $data['interval_months'] . ' months'));
+            }
+            // Rezervace se nesmí překrývat s jinou (stejná kontrola jako u obyvatel); upravovaná se nesráží sama se sebou.
+            if ($slug === 'rezervace' && !$errors && ($clash = reservation_conflict((int) $data['resource_id'], $data['res_date'], $data['time_from'], $data['time_to'], $id))) {
+                $errors[] = reservation_conflict_text($clash);
             }
             if (!$errors) {
                 $cols = array_keys($data);
