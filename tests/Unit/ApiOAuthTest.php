@@ -297,5 +297,16 @@ final class ApiOAuthTest extends TestCase
         $admin = (string) file_get_contents($root . '/app/views/ext/api/admin.php');
         $this->assertStringContainsString('Připojené aplikace', $admin);
         $this->assertStringContainsString('value="disconnect"', $admin);
+        // MCP (asistent, bez klíče) a API (dodavatelé, klíč) jsou nahoře oddělené, každé se svou adresou.
+        $this->assertLessThan(strpos($admin, 'id="api"'), strpos($admin, 'id="mcp"'));
+        $this->assertLessThan(strpos($admin, 'id="asistent"'), strpos($admin, 'id="api"'), 'obě části jsou nad seznamy');
+        $mcp = substr($admin, (int) strpos($admin, 'id="mcp"'), strpos($admin, 'id="api"') - strpos($admin, 'id="mcp"'));
+        $this->assertStringContainsString("absolute_url('/mcp')", $mcp);
+        $this->assertStringNotContainsString('swk_', $mcp, 'u MCP se o klíči nemluví jako o nutnosti');
+        $this->assertStringNotContainsString('Adresy pro dodavatele', $admin, 'společná karta s oběma adresami zmizela');
+        $help = (string) file_get_contents($root . '/app/help/api-a-mcp.php');
+        foreach (['MCP: připojení AI asistenta', 'API: klíč pro dodavatele', 'api-0-prehled.jpg'] as $t) {
+            $this->assertStringContainsString($t, $help);
+        }
     }
 }

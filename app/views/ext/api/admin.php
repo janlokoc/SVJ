@@ -4,7 +4,7 @@ $base = absolute_url('/api/v1');
 $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
 <div class="wrap page">
   <header class="page-head"><h1>API a napojení</h1>
-    <p class="lead">Trvalá napojení: klíč pro dodavatele, kteří web průběžně plní daty – odečtová firma (odečty měřidel), účetní nebo správce (předpisy, pohledávky, platby) – a pro AI asistenta výboru. Jednorázový převod ze starého webu je na stránce <a href="<?= url('/admin/prevod') ?>">Převod ze starého webu</a>. Každý klíč smí jen to, co mu zaškrtnete, a jde kdykoli zrušit.</p></header>
+    <p class="lead">Dvě různé cesty k datům domu: <strong>MCP</strong> je pro AI asistenta, kterého používá výbor – připojí se přihlášením, bez klíče. <strong>API</strong> je pro dodavatele a jejich programy, které web průběžně plní daty – každý dostane vlastní klíč. Jednorázový převod ze starého webu je na stránce <a href="<?= url('/admin/prevod') ?>">Převod ze starého webu</a>.</p></header>
   <?php if ($new !== ''): ?>
   <div class="card api-new">
     <h2>Nový klíč</h2>
@@ -12,12 +12,23 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
     <p><input type="text" class="join-url" value="<?= e($new) ?>" readonly data-select-all aria-label="Nový klíč API"></p>
   </div>
   <?php endif ?>
+  <div class="two-col api-ways">
+    <section class="card" id="mcp">
+      <h2>MCP – pro AI asistenta</h2>
+      <p>Pro Claude, ChatGPT a další asistenty, kteří umějí vlastní konektor (MCP server). Asistentovi dáte jen tuto adresu; pošle Vás sem na web, přihlásíte se jako správce a zaškrtnete, co smí. <strong>Žádný klíč se nekopíruje.</strong></p>
+      <p><input type="text" class="join-url" value="<?= e(absolute_url('/mcp')) ?>" readonly data-select-all aria-label="Adresa MCP serveru domu"> <button class="btn btn-small" type="button" data-copy="<?= e(absolute_url('/mcp')) ?>">Zkopírovat adresu</button></p>
+      <p class="hint">Čtení (závady, termíny, dokumenty, revize…) je předvybrané, zápis povolujete zvlášť. Níže: <a href="#asistent">připojené aplikace</a> a <a href="#zadani">vzorová zadání</a>. <?= help_link('api-a-mcp', 'Návod: připojení AI asistenta') ?></p>
+    </section>
+    <section class="card" id="api">
+      <h2>API – pro dodavatele a programy</h2>
+      <p>Pro odečtovou firmu, účetní program nebo správce, kteří posílají a čtou data strojově (REST API). Každému <a href="#novy">vytvoříte vlastní klíč</a>, který smí jen to, co mu zaškrtnete, a jde kdykoli zrušit.</p>
+      <p><input type="text" class="join-url" value="<?= e($base) ?>" readonly data-select-all aria-label="Adresa REST API domu"> <button class="btn btn-small" type="button" data-copy="<?= e($base) ?>">Zkopírovat adresu</button></p>
+      <p class="hint">Klíč se posílá v hlavičce <code>Authorization: Bearer swk_…</code>.<?php if ($docs !== ''): ?> <a href="<?= e($docs) ?>" target="_blank" rel="noopener">Dokumentace pro dodavatele</a>.<?php endif ?> Níže: <a href="#klice">klíče</a> a <a href="#volani">poslední volání</a>. <?= help_link('api-a-mcp', 'Návod: klíč pro dodavatele') ?></p>
+    </section>
+  </div>
   <section class="card" id="asistent">
-    <h2>Připojit AI asistenta</h2>
-    <p>Asistentovi (Claude, ChatGPT a další, které umějí vlastní konektor MCP) stačí dát adresu serveru. Žádný klíč se nekopíruje: asistent Vás pošle sem na web, přihlásíte se jako správce a zaškrtnete, co smí.</p>
-    <p><input type="text" class="join-url" value="<?= e(absolute_url('/mcp')) ?>" readonly data-select-all aria-label="Adresa MCP serveru domu"> <button class="btn btn-small" type="button" data-copy="<?= e(absolute_url('/mcp')) ?>">Zkopírovat adresu</button></p>
-    <p class="hint">Čtení (závady, termíny, dokumenty, revize…) je předvybrané, zápis povolujete zvlášť. Připojení jde kdykoli zrušit níže. <?= help_link('api-a-mcp', 'Návod: připojení AI asistenta a klíč pro dodavatele') ?></p>
-    <h3 class="h-small">Připojené aplikace</h3>
+    <h2>Připojené aplikace (MCP)</h2>
+    <p class="hint">AI asistenti připojení přihlášením správce. Společné pro všechny správce webu – kterýkoli může aplikaci odpojit.</p>
     <?php if (!$grants): ?><p class="empty">Zatím žádná aplikace.</p><?php else: ?>
     <table class="table"><thead><tr><th>Aplikace</th><th>Oprávnění</th><th>Naposledy použita</th><th></th></tr></thead><tbody>
       <?php foreach ($grants as $g): $gOff = $g['revoked_at'] !== '' || $g['refresh_expires'] < date('Y-m-d H:i:s'); ?><tr<?= $gOff ? ' class="muted"' : '' ?>>
@@ -28,19 +39,10 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
       </tr><?php endforeach ?>
     </tbody></table><?php endif ?>
   </section>
-  <section class="card">
-    <h2>Adresy pro dodavatele</h2>
-    <dl class="pay-data">
-      <dt>REST API</dt><dd><code><?= e($base) ?></code></dd>
-      <dt>MCP (AI asistenti)</dt><dd><code><?= e(absolute_url('/mcp')) ?></code></dd>
-      <?php if ($docs !== ''): ?><dt>Dokumentace</dt><dd><a href="<?= e($docs) ?>" target="_blank" rel="noopener"><?= e($docs) ?></a></dd><?php endif ?>
-    </dl>
-    <p class="hint">Klíč se posílá v hlavičce <code>Authorization: Bearer swk_…</code>. <?= help_link('api-a-mcp', 'Návod: klíč pro dodavatele a AI asistenta') ?></p>
-  </section>
   <section class="card" id="zadani">
-    <h2>AI asistent výboru – vzorová zadání</h2>
+    <h2>Vzorová zadání pro AI asistenta (MCP)</h2>
     <p class="hint">Převod obsahu ze starého webu je na samostatné stránce <a href="<?= url('/admin/prevod') ?>">Převod ze starého webu</a>.</p>
-    <p>Každé zadání je ve dvou variantách. <strong>MCP</strong>: v asistentovi (Claude, ChatGPT, Copilot…) přidejte vlastní MCP server (konektor) s adresou <code><?= e(absolute_url('/mcp')) ?></code> a přihlaste se – viz <a href="#asistent">Připojit AI asistenta</a>; zadání pak asistent nabízí i sám (MCP prompts). <strong>API</strong>: když máte MCP zakázané – asistent, který umí spouštět kód s přístupem na internet (např. Claude Code), si napíše skript a volá <code><?= e(absolute_url('/api/v1')) ?></code>; klíč mu dejte do proměnné prostředí <code>SVJ_API_KEY</code>, ne do konverzace. Klíč musí mít oprávnění uvedená u zadání. Údaje v hranatých závorkách doplňte.</p>
+    <p>Každé zadání je ve dvou variantách. <strong>MCP</strong>: v asistentovi (Claude, ChatGPT, Copilot…) přidejte vlastní MCP server (konektor) s adresou <code><?= e(absolute_url('/mcp')) ?></code> a přihlaste se – viz <a href="#mcp">MCP – pro AI asistenta</a>; zadání pak asistent nabízí i sám (MCP prompts). <strong>API</strong>: když máte MCP zakázané – asistent, který umí spouštět kód s přístupem na internet (např. Claude Code), si napíše skript a volá <code><?= e(absolute_url('/api/v1')) ?></code>; klíč mu dejte do proměnné prostředí <code>SVJ_API_KEY</code>, ne do konverzace. Klíč musí mít oprávnění uvedená u zadání. Údaje v hranatých závorkách doplňte.</p>
     <?php foreach (api_prompts_committee() as $pi => [$pTitle, $pScopes, $pText]): $pRest = api_prompt_rest($pText); ?>
     <details class="api-prompt"<?= $pi === 0 ? ' open' : '' ?>><summary><strong><?= e($pTitle) ?></strong> <small class="muted">oprávnění: <?= e(implode(', ', $pScopes)) ?></small></summary>
       <p class="h-small">Přes MCP</p>
@@ -54,7 +56,7 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
   </section>
   <form method="post" action="<?= url('/admin/api') ?>" class="card form" id="novy">
     <?= csrf_field() ?><input type="hidden" name="do" value="create">
-    <h2>Vytvořit klíč</h2>
+    <h2>Vytvořit klíč (API)</h2>
     <label>Pro koho (název) <input type="text" name="name" maxlength="100" required placeholder="např. Techem – odečty, Účetní Nováková"></label>
     <fieldset class="checks"><legend>Co smí</legend>
       <?php foreach (API_SCOPES as $k => $label): ?><label class="check"><input type="checkbox" name="scopes[]" value="<?= e($k) ?>"> <span><code><?= e($k) ?></code> <small><?= e($label) ?></small></span></label><?php endforeach ?>
@@ -64,8 +66,9 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
       <small>Klíč, který zůstane zapomenutý, po vypršení sám přestane platit. Odečtové firmě nebo účetní dejte delší platnost.</small></label>
     <div class="actions"><button class="btn" type="submit">Vytvořit klíč</button></div>
   </form>
-  <section class="card">
-    <h2>Klíče</h2>
+  <section class="card" id="klice">
+    <h2>Klíče (API)</h2>
+    <p class="hint">Hodnotu klíče po vytvoření už nikdo neuvidí (ukládá se jen otisk). Seznam je společný pro všechny správce webu.</p>
     <?php if (!$keys): ?><p class="empty">Zatím žádný klíč.</p><?php else: ?>
     <table class="table"><thead><tr><th>Název</th><th>Oprávnění</th><th>Naposledy použit</th><th></th></tr></thead><tbody>
       <?php foreach ($keys as $k): ?><tr<?= $k['revoked_at'] !== '' ? ' class="muted"' : '' ?>>
@@ -83,8 +86,8 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
       </tr><?php endforeach ?>
     </tbody></table><?php endif ?>
   </section>
-  <section class="card">
-    <h2>Poslední volání</h2>
+  <section class="card" id="volani">
+    <h2>Poslední volání (API i MCP)</h2>
     <?php if ($fails): ?><p class="callout">Neplatné pokusy za 7 dní: <strong><?= $fails ?></strong>. Po 10 za hodinu web adresu na hodinu zablokuje a pošle správcům e-mail.</p><?php endif ?>
     <?php if (!$log): ?><p class="empty">Zatím žádné.</p><?php else: ?>
     <table class="table"><thead><tr><th>Kdy</th><th>Klíč / aplikace</th><th>Adresa</th><th>Výsledek</th></tr></thead><tbody>

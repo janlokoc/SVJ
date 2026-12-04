@@ -1174,6 +1174,10 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Odkaz „Konto bytu z POHODY“ v návodu otevřel návod k POHODĚ – v administraci i na veřejné adrese bez přihlášení.');
       await admin.goto(T + '/admin/api');
       await admin.fill('#novy [name=name]', 'Převod starého webu');
+      const ways = await text(admin, '.api-ways');
+      check(ways.includes('MCP – pro AI asistenta') && ways.includes('API – pro dodavatele a programy') && (await admin.inputValue('#mcp .join-url')).endsWith('/mcp') && (await admin.inputValue('#api .join-url')).endsWith('/api/v1'), 'MCP a API jsou nahoře odděleně, každé se svou adresou: ' + ways.slice(0, 200));
+      await shot(admin.locator('.api-ways'), 'api-0-prehled.jpg', 520);
+      step('Stránka API a napojení ukazuje nahoře dvě oddělené části: MCP s adresou pro AI asistenta a API s adresou pro dodavatele.');
       for (const sc of ['documents:write', 'events:write', 'contacts:write', 'posts:write']) await admin.check(`#novy input[value="${sc}"]`);
       await admin.click('#novy button[type=submit]');
       const key = await admin.inputValue('.api-new input');
