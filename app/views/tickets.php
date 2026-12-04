@@ -5,7 +5,7 @@
   <?php if (function_exists('havarie_detect') && !empty($_SESSION['havarie_kinds'])) { $havKinds = (array) $_SESSION['havarie_kinds']; unset($_SESSION['havarie_kinds']); require __DIR__ . '/ext/havarie/_box.php'; } ?>
   <form method="post" action="<?= url('/zavady') ?>" class="card form" enctype="multipart/form-data"<?= function_exists('havarie_js_rules') ? ' data-havarie="' . e(json_encode(havarie_js_rules(), JSON_UNESCAPED_UNICODE)) . '"' : '' ?>>
     <h2>Nová závada nebo požadavek</h2>
-    <?= csrf_field() ?>
+    <?= csrf_field() ?><?php if (($_GET['zpet'] ?? '') === 'admin' && is_admin()): ?><input type="hidden" name="zpet" value="admin"><?php endif ?>
     <label>Co se stalo <input type="text" name="subject" maxlength="150" placeholder="Např. nesvítí světlo na chodbě, žádost o klíč od kolárny" required></label>
     <label>Kde <input type="text" name="location" maxlength="150" placeholder="Např. vchod C, 3. patro"></label>
     <label>Popis <textarea name="body" rows="4" maxlength="5000" required></textarea></label>

@@ -14,7 +14,7 @@ $route('GET', '/admin/cinnosti', function () {
         $span = $t['freq'] === 'monthly' ? 200 : ($t['freq'] === 'biweekly' ? 90 : 45);
         $grid[$t['id']] = array_reverse(array_slice(cin_history($t, date('Y-m-d', strtotime("-$span days")), $today), 0, 6));
     }
-    render('ext/cinnosti/admin', ['title' => 'Práce dodavatelů s potvrzením QR', 'tasks' => $tasks, 'grid' => $grid,
+    render('ext/cinnosti/admin', ['title' => 'Práce dodavatelů (QR)', 'tasks' => $tasks, 'grid' => $grid,
         'suppliers' => all('SELECT id, name, field FROM suppliers ORDER BY name'), 'pins' => cin_pin_suppliers()]);
 });
 $route('POST', '/admin/cinnosti/pin', function () {

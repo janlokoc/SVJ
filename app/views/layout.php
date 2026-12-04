@@ -217,7 +217,8 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   </div></div>
   <?php endif ?>
   <?php if ($inAdmin && ($tabHub = array_values(array_filter($adminHubs ?? [], fn($hb) => count($hb[1]) > 1 && array_filter($hb[1], $adminActive)))[0] ?? null)): ?>
-  <div class="wrap"><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
+  <?php /* Název skupiny z menu nad záložkami: položka menu „E-maily“ otevře stránku s jiným nadpisem – ať je vidět, kde správce je. */ ?>
+  <div class="wrap"><p class="admin-hub-name"><?= e($tabHub[0]) ?></p><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
   <?php endif ?>
   <?php if (!empty($GLOBALS['PLAN_READONLY']) && is_admin()): $ro = PLAN_FEATURES[$GLOBALS['PLAN_READONLY']]; ?><div class="wrap"><div class="flash flash-info" translate="no">Zkouška funkce „<?= e($ro[1]) ?>“ skončila. Vše, co v ní je, zůstává uložené a viditelné, ale nejde nic přidat ani změnit. <a href="<?= url('/admin/predplatne') ?>#edice">Přejít na edici <?= e(EDITIONS[$ro[0]]) ?></a></div></div><?php endif ?>
   <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce. <a href="<?= url('/admin/predplatne') ?>#zrusit">Zobrazit nebo vzít žádost zpět</a></div></div><?php endif ?>
@@ -226,7 +227,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     <form method="post" action="<?= url('/overit-email/znovu') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Poslat odkaz znovu</button></form></div></div><?php endif ?>
   <?php if ($billingNote !== ''): ?><div class="wrap"><div class="flash flash-info bill-note" translate="no"><?= e($billingNote) ?> <a href="<?= url('/admin/predplatne') ?>">Zobrazit platební údaje</a></div></div><?php endif ?>
   <?php if ($flash): ?>
-    <div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?></div></div>
+    <div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?><?php if (!empty($flash['link'])): ?> <a href="<?= url($flash['link'][0]) ?>"><?= e($flash['link'][1]) ?></a><?php endif ?></div></div>
   <?php endif ?>
   <?= function_exists('passkey_offer_html') ? passkey_offer_html($path) : '' ?>
   <?php if ($inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; } ?>
@@ -251,7 +252,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
         <?php if (feature_on('aktuality')): ?><li><a href="<?= url('/aktuality') ?>">Aktuality</a></li><?php endif ?>
         <?php if (feature_on('dokumenty')): ?><li><a href="<?= url('/dokumenty') ?>">Dokumenty</a></li><?php endif ?>
         <?php if (feature_on('kontakty')): ?><li><a href="<?= url('/kontakty') ?>">Kontakty</a></li><?php endif ?>
-        <?php if ($u): ?><li><a href="<?= url('/hlaseni') ?>#moje">Moje hlášení</a></li><?php endif ?></ul></div>
+        <?php if ($u): ?><li><a href="<?= url('/hlaseni') ?>#moje">Moje hlášení chyb webu</a></li><?php endif ?></ul></div>
       <div><h2 class="footer-head">Informace</h2><ul>
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Nahlásit problém nebo nápad</a></li>

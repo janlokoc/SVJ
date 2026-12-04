@@ -30,7 +30,7 @@ $route('GET', '/admin/prehled-spravy', function () {
     $days = dash_period();
     $t = function_exists('tenant_row') && TENANT !== '' ? tenant_row(TENANT) : null;
     $partner = $t && (int) ($t['partner_id'] ?? 0) && $t['partner_status'] === 'active' ? partner_row((int) $t['partner_id']) : null;
-    render('admin/house_dashboard', ['title' => 'Přehled správy domu', 'd' => house_dashboard(db(), $days, true, $partner ? partner_tenant_user_ids() : []), 'partner' => $partner]);
+    render('admin/house_dashboard', ['title' => 'Statistiky správy', 'd' => house_dashboard(db(), $days, true, $partner ? partner_tenant_user_ids() : []), 'partner' => $partner]);
 });
 
 $route('POST', '/admin/import', function () {
@@ -551,8 +551,7 @@ $route('POST', '/admin/zavady/(\d+)', function (int $id) {
     } elseif ($status !== $old && !empty($t['user_id'])) {
         push_notify([(int) $t['user_id']], site('name'), 'Vaše hlášení „' . $subject . '“: ' . mb_strtolower(TICKET_STATUS[$status]), '/zavady#z' . $id);
     }
-    flash('Uloženo.');
-    redirect('/admin/zavady' . (post('f') !== '' ? '?f=' . rawurlencode(post('f')) : '') . '#z' . $id);
+    redirect(ticket_saved_redirect($status, post('f'), $id));
 });
 $route('POST', '/admin/zavady/(\d+)/smazat', function (int $id) {
     require_admin();
@@ -738,7 +737,7 @@ $route('POST', '/admin/nastaveni', function () {
 
 $route('GET', '/admin/zpravy', function () {
     require_admin();
-    render('admin/mailings', ['title' => 'Zprávy e-mailem', 'mailings' => all('SELECT m.*, u.name author_name FROM mailings m LEFT JOIN users u ON u.id = m.sent_by ORDER BY m.id DESC')]);
+    render('admin/mailings', ['title' => 'E-maily', 'mailings' => all('SELECT m.*, u.name author_name FROM mailings m LEFT JOIN users u ON u.id = m.sent_by ORDER BY m.id DESC')]);
 });
 
 $mailForm = function () {
@@ -1001,16 +1000,7 @@ $route('POST', '/admin/uzivatele/(\d+)/overeni', function (int $id) {
     redirect('/admin/uzivatele');
 });
 
-const AUDIT_LABELS = [
-    'login' => 'Přihlášení', 'login_failed' => 'Neúspěšné přihlášení', 'login_2fa_failed' => 'Chybný ověřovací kód', 'logout' => 'Odhlášení',
-    'passkey_login' => 'Přihlášení otiskem nebo obličejem (passkey)', 'passkey_failed' => 'Neúspěšné přihlášení passkey', 'passkey_add' => 'Přidání passkey', 'passkey_remove' => 'Odebrání passkey',
-    'setup' => 'Vytvoření prvního správce', 'setup_code_failed' => 'Chybný instalační kód', 'password_changed' => 'Změna hesla', 'gdpr_export' => 'Export osobních údajů', 'gdpr_erasure' => 'Zrušení účtu na vlastní žádost',
-    '2fa_enabled' => 'Zapnutí dvoufázového ověření', '2fa_disabled' => 'Vypnutí dvoufázového ověření', '2fa_reset' => 'Správce vypnul dvoufázové ověření',
-    'cleanup' => 'Uvolnění místa (promazání starých záznamů)', 'meter_import' => 'Odečty: příjem dat', 'presence' => 'Prezence na shromáždění', 'meter_notice' => 'Odečty: měsíční informace obyvatelům', 'meter_settings' => 'Odečty: nastavení dálkových odečtů', 'join_requested' => 'Žádost o přiřazení k jednotce', 'join_approved' => 'Schválení přiřazení k jednotce', 'join_rejected' => 'Zamítnutí přiřazení k jednotce', 'join_link' => 'Odkaz pro přiřazení k jednotce', 'support_login' => 'Vstup podpory provozovatele (jen pro čtení)', 'partner_login' => 'Vstup správce domu (správcovská firma)', 'partner_approved' => 'Schválení přístupu správce domu', 'partner_revoked' => 'Ukončení přístupu správce domu', 'support_logout' => 'Odchod podpory provozovatele', 'user_created' => 'Založení účtu', 'user_updated' => 'Úprava účtu', 'user_deleted' => 'Smazání účtu', 'password_reset' => 'Nové dočasné heslo', 'password_reset_requested' => 'Žádost o nové heslo e-mailem', 'password_reset_done' => 'Nastavení nového hesla po zapomenutí',
-    'settings_saved' => 'Změna nastavení', 'mailing_sent' => 'Rozeslání e-mailu', 'post_deleted' => 'Smazání aktuality', 'document_deleted' => 'Smazání dokumentu',
-    'unit_deleted' => 'Smazání jednotky', 'users_imported' => 'Import uživatelů', 'units_imported' => 'Import jednotek z katastru', 'invite_sent' => 'Pozvánka člena domácnosti', 'invite_accepted' => 'Přijetí pozvánky', 'session_expired' => 'Odhlášení po nečinnosti',
-    'sso_login' => 'Přihlášení přes Google, Microsoft nebo Facebook', 'sso_failed' => 'Neúspěšné přihlášení přes další účet', 'sso_linked' => 'Propojení s dalším účtem', 'sso_unlinked' => 'Zrušení propojení s dalším účtem',
-];
+// Názvy událostí v záznamech (AUDIT_LABELS, audit_label) jsou v app/dashboard_lib.php – používá je i Statistiky správy.
 $route('GET', '/admin/zaznamy', function () {
     require_admin();
     $only = isset($_GET['jen-problemy']);

@@ -189,7 +189,7 @@ $modfFundPage = function (array $errors = [], ?array $fundForm = null, ?array $r
     $units = all_units();
     $repairs = modf_repairs();
     $proj = modf_fund_projection($s, $repairs, count($units));
-    render('ext/modf/fund', ['title' => 'Plán oprav a fond oprav', 's' => $s, 'fundForm' => $fundForm ?? $s, 'repairs' => $repairs, 'proj' => $proj, 'chart' => modf_fund_chart($proj),
+    render('ext/modf/fund', ['title' => 'Plán oprav a fond', 's' => $s, 'fundForm' => $fundForm ?? $s, 'repairs' => $repairs, 'proj' => $proj, 'chart' => modf_fund_chart($proj),
         'contrib' => modf_unit_contributions($s, $units), 'units' => $units, 'errors' => $errors,
         'repairForm' => $repairForm ?? ['title' => '', 'year' => (int) date('Y') + 1, 'cost' => '', 'priority' => 2, 'status' => 'planned', 'note' => '']]);
 };

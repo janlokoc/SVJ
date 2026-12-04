@@ -1,5 +1,5 @@
 <div class="wrap page">
-  <header class="page-head row"><h1>Zprávy e-mailem</h1><a class="btn" href="<?= url('/admin/zpravy/nova') ?>">+ Nová zpráva</a></header>
+  <header class="page-head row"><h1>E-maily</h1><a class="btn" href="<?= url('/admin/zpravy/nova') ?>">+ Nová zpráva</a></header>
   <p class="lead">Důležité zprávy výboru rozeslané na e-maily obyvatel, kteří mají na webu účet. Aktualitu rozešlete také přímo ze seznamu aktualit odkazem „Poslat e-mailem“.</p>
   <?php if (sched_on() && ($schedWaiting = sched_list()[0])): ?><p class="callout">Naplánované k odeslání: <strong><?= count($schedWaiting) ?></strong> – nejbližší <?= e(cz_datetime($schedWaiting[0]['run_at'])) ?>. <a href="<?= url('/admin/naplanovano') ?>">Upravit nebo zrušit</a></p><?php endif ?>
   <?php if (!$mailings): ?><p class="empty">Zatím nebyla odeslána žádná zpráva.</p><?php else: ?>

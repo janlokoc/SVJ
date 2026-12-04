@@ -196,3 +196,20 @@ function ticket_log_label(array $r): string
         default => $r['kind'],
     };
 }
+
+/**
+ * Po uložení závady v administraci: hláška a adresa, kam se seznam vrátí. Vyřešená závada z výběrů „Otevřená“,
+ * „Přiřazená mně“ a „Po termínu“ zmizí – hláška proto řekne, kde je, a nabídne odkaz (dřív jen „Uloženo.“).
+ */
+function ticket_saved_redirect(string $status, string $filter, int $id): string
+{
+    $filter = in_array($filter, ['moje', 'po-terminu', 'vse'], true) ? $filter : '';
+    $list = '/admin/zavady' . ($filter !== '' ? '?f=' . $filter : '');
+    if ($status === 'done' && $filter !== 'vse') {
+        flash('Uloženo – závada je vyřešená, najdete ji pod „Všechna“.');
+        flash_link('/admin/zavady?f=vse#z' . $id, 'Zobrazit vyřešenou závadu');
+        return $list;
+    }
+    flash('Uloženo.');
+    return $list . '#z' . $id;
+}

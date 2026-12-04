@@ -25,7 +25,7 @@
       <tr>
         <td data-label="Kdy"><?= cz_datetime($r['at']) ?></td>
         <td data-label="Kdo"><?= e($r['user_name']) ?></td>
-        <td data-label="Událost"><?= $bad ? '<span class="status status-new">' : '' ?><?= e(AUDIT_LABELS[$r['action']] ?? $r['action']) ?><?= $bad ? '</span>' : '' ?></td>
+        <td data-label="Událost"><?= $bad ? '<span class="status status-new">' : '' ?><?= e(audit_label($r['action'])) ?><?= $bad ? '</span>' : '' ?></td>
         <td data-label="Podrobnost"><?= e($r['detail']) ?></td>
         <td data-label="IP adresa"><?= e($r['ip']) ?></td>
       </tr>

@@ -7,7 +7,7 @@ declare(strict_types=1);
 $aifTrGuard = function (): array {
     $me = require_admin();
     if (!aif_tr_on()) {
-        flash('Strojový překlad obsahu je součástí jazykových verzí webu (edice Premium) a potřebuje zapnutou AI.', 'error');
+        flash(aif_tr_off_reason(), 'error');   // proč stránka není dostupná – jinak by správce skončil na Přehledu bez vysvětlení
         redirect('/admin');
     }
     return $me;

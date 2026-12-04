@@ -164,6 +164,8 @@ return [
     'Popis' => 'Description',
     'Odeslat výboru' => 'Send to the committee',
     'Moje hlášení' => 'My reports',
+    'Moje hlášení chyb webu' => 'My website problem reports',
+    'Odpověď je přidána.' => 'Your reply has been added.',
     'Zatím jste nic neposlali.' => 'You have not sent anything yet.',
     'Nová' => 'New',
     'Řeší se' => 'In progress',
