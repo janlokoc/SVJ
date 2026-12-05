@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 44;
+const PLATFORM_DB_VERSION = 45;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -401,7 +401,21 @@ SQL);
         $pdo->exec("DELETE FROM platform_settings WHERE key = 'beta_sms'; INSERT INTO platform_settings (key, value) VALUES ('beta_sms', 'on');
             PRAGMA user_version = 44;");
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 45) {
+        platform_terms_ai_2026_12($pdo);
+        $pdo->exec('PRAGMA user_version = 45;');
+    }
     return $pdo;
+}
+/**
+ * Obchodní podmínky 12/2026: AI není v ceně žádné edice a platí se z kreditu služeb (dřív „nad rámec použití v ceně edice“,
+ * což od ceníku 2027 neplatí). Mění jen původní znění věty – text, který provozovatel upravil v konzoli, zůstane.
+ */
+const PLATFORM_TERMS_AI_OLD = 'AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.';
+const PLATFORM_TERMS_AI_NEW = 'Kredit služeb (1 kredit = 1 Kč bez DPH) se kupuje předem. Použití AI není v ceně žádné edice: každé použití se platí z kreditu služeb podle zvoleného modelu a délky textu, nejméně částkou za jedno použití uvedenou v ceníku. Z kreditu služeb se platí i další služby podle spotřeby, které uvádí ceník. Kredit nepropadá, nevrací se a nelze jej vyplatit v penězích.';
+function platform_terms_ai_2026_12(PDO $pdo): void
+{
+    $pdo->prepare("UPDATE platform_settings SET value = replace(value, ?, ?) WHERE key = 'terms'")->execute([PLATFORM_TERMS_AI_OLD, PLATFORM_TERMS_AI_NEW]);
 }
 /**
  * Obchodní podmínky 11/2026: věta o dostupnosti → cílová dostupnost 99,5 %, servisní okno, Novinky. Mění jen původní znění
@@ -1064,7 +1078,7 @@ Poskytovatel se zákazníkem komunikuje elektronicky – e-mailem na adresy spr�
 ## 2. Edice, doplňky a cena
 Služba se poskytuje v edicích uvedených v ceníku na webu poskytovatele. Edice Zdarma je bezplatná a časově neomezená; má limity uvedené v ceníku a web v ní může obsahovat odkaz na službu.
 Funkce vyšších edic si zákazník může jednou na dobu uvedenou v administraci bezplatně vyzkoušet. Zkoušením nevzniká povinnost placenou edici objednat.
-Placená edice se objednává v administraci na jeden rok. K edici lze objednat doplňky na rok (například úložiště navíc) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka. AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.
+Placená edice se objednává v administraci na jeden rok. K edici lze objednat doplňky na rok (například úložiště navíc) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka. Kredit služeb (1 kredit = 1 Kč bez DPH) se kupuje předem. Použití AI není v ceně žádné edice: každé použití se platí z kreditu služeb podle zvoleného modelu a délky textu, nejméně částkou za jedno použití uvedenou v ceníku. Z kreditu služeb se platí i další služby podle spotřeby, které uvádí ceník. Kredit nepropadá, nevrací se a nelze jej vyplatit v penězích.
 Ceny jsou uvedeny bez daně z přidané hodnoty; je-li poskytovatel jejím plátcem, připočte ji v zákonné výši. Platí se předem bankovním převodem na základě zálohové faktury (výzvy k platbě) se splatností na ní uvedenou. Po připsání platby vystaví poskytovatel fakturu – daňový doklad a zpřístupní ji v administraci. Placená edice nebo doplněk se zapne po připsání platby.
 Kredit získaný za doporučení služby se odečte od ceny další roční edice. Nelze ho vyplatit v penězích ani převést na jiného zákazníka.
 
