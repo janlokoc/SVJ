@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.05.1', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Srozumitelnější názvy a texty, delší platnost klíčů API', 'items' => [
+    ['version' => '2026.12.05.1', 'date' => '2026-12-05', 'title' => 'Srozumitelnější názvy a texty, delší platnost klíčů API', 'items' => [
         ['fix', 'Je jasné, kdy se mluví o správci webu (výbor) a kdy o správcovské firmě, a o jaké žádosti jde – žádosti obyvatel, nebo žádosti o přiřazení k jednotce.'],
         ['fix', 'Texty o platbě za AI říkají všude totéž: AI se platí z kreditu služeb, týdenní doporučení je zdarma.'],
         ['fix', 'Nový klíč API má předvolenou platnost 1 rok místo 24 hodin a v seznamu klíčů je vidět, kdy který vyprší.'],
