@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 const LEDGER_SOURCES = ['pohoda' => 'POHODA'];
 const LEDGER_MAX_BYTES = 20 * 1048576;
+/** Co má soubor z POHODY obsahovat – připojuje se k chybám importu. */
+const LEDGER_EXPECTED = ' Nahrajte XML export z POHODY (Datová komunikace → XML export) tak, jak ho program uložil: agendu Ostatní pohledávky a příjmy z agendy Banka. Kódování (Windows-1250 nebo UTF-8) pozná web z prvního řádku souboru.';
 
 // Export dat domu: předpisy a platby z účetnictví a záznam importů.
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'ledger_ready', 'tables' => ['ledger_docs', 'ledger_imports']];
@@ -77,16 +79,26 @@ function ledger_vs(string $vs): string
  */
 function ledger_pohoda_parse(string $xml): array|string
 {
-    if ($xml === '' || strlen($xml) > LEDGER_MAX_BYTES) {
-        return 'Soubor je prázdný nebo příliš velký (nejvýše 20 MB).';
+    if ($xml === '') {
+        return 'Soubor je prázdný.' . LEDGER_EXPECTED;
+    }
+    if (strlen($xml) > LEDGER_MAX_BYTES) {
+        return 'Soubor je příliš velký – nejvýše 20 MB. Exportujte z POHODY kratší období.';
     }
     $doc = new DOMDocument();
     $prev = libxml_use_internal_errors(true);
     $ok = $doc->loadXML($xml, LIBXML_NONET);   // bez síťových odkazů; externí entity libxml nenačítá (bez LIBXML_NOENT)
+    $errLine = (int) (libxml_get_last_error()->line ?? 0);
     libxml_clear_errors();
     libxml_use_internal_errors($prev);
     if (!$ok) {
-        return 'Soubor není platné XML. Nahrajte XML export z POHODY (Datová komunikace → XML export).';
+        $kind = import_file_kind($xml);
+        $start = ltrim((string) preg_replace('/^\xEF\xBB\xBF/', '', $xml));
+        return match (true) {
+            $kind !== '' => "Soubor je $kind, ne XML.",
+            !str_starts_with($start, '<') => 'Soubor není XML – začíná „' . mb_strimwidth(trim((string) strtok(bank_utf8($start), "\r\n")), 0, 50, '…') . '“.',
+            default => 'Soubor není platné XML' . ($errLine ? " (chyba na řádku $errLine)" : '') . ' – nejspíš je neúplný, nebo byl po exportu upravený či uložený v jiném kódování, než uvádí jeho první řádek.',
+        } . LEDGER_EXPECTED;
     }
     $x = new DOMXPath($doc);
     $ns = ['inv' => 'invoice.xsd', 'bnk' => 'bank.xsd', 'typ' => 'type.xsd'];
@@ -140,8 +152,12 @@ function ledger_pohoda_parse(string $xml): array|string
             'amount' => round($sum, 2), 'paid' => round($sum, 2), 'items' => []];
     }
     if (!$out['receivables'] && !$out['payments']) {
-        return $out['skipped'] ? 'V souboru jsou jen jiné doklady (např. vydané faktury nebo výdaje z banky). Exportujte agendu Ostatní pohledávky a příjmy z Banky.'
-            : 'V souboru nejsou žádné doklady POHODY (ostatní pohledávky ani bankovní doklady).';
+        $root = (string) ($doc->documentElement?->nodeName ?? '');
+        return match (true) {
+            $out['skipped'] > 0 => 'V souboru jsou jen jiné doklady (' . $out['skipped'] . '; např. vydané faktury nebo výdaje z banky), žádná ostatní pohledávka ani příjem z banky. Exportujte agendu Ostatní pohledávky a příjmy z agendy Banka.',
+            in_array($doc->documentElement?->localName, ['responsePack', 'dataPack'], true) => 'Soubor je z POHODY, ale nejsou v něm žádné doklady – ani ostatní pohledávky, ani bankovní doklady. Při exportu vyberte agendu Ostatní pohledávky a příjmy z agendy Banka.',
+            default => 'Soubor je XML, ale není to export dokladů z POHODY: začíná prvkem <' . mb_strimwidth($root, 0, 40, '…') . '>, čekáme rsp:responsePack nebo dat:dataPack s doklady.' . LEDGER_EXPECTED,
+        };
     }
     return $out;
 }
@@ -203,8 +219,17 @@ function ledger_import(array $parsed, string $source, string $file, int $userId)
     return ['saved' => $saved, 'units' => count($touched), 'unmatched' => $unmatched];
 }
 
+/** Zpráva po uložení dokladů z POHODY: počty a kde výsledek hledat ($r je výsledek ledger_import). */
+function ledger_import_message(array $parsed, array $r): string
+{
+    return 'Uloženo dokladů: ' . $r['saved'] . ', přiřazeno k ' . $r['units'] . ' jednotkám (pohledávek ' . count($parsed['receivables']) . ', přijatých plateb ' . count($parsed['payments'])
+        . ($parsed['skipped'] ? ', jiných dokladů přeskočeno ' . $parsed['skipped'] : '') . ')'
+        . ($r['unmatched'] ? '; ' . $r['unmatched'] . ' dokladů bez přiřazené jednotky (neznámý variabilní symbol) – doplňte VS u jednotky a nahrajte soubor znovu' : '')
+        . '. Záloha a stav přiřazených jednotek jsou přepočtené v tabulce Jednotky; vlastníci doklady vidí v části Platby a zálohy.';
+}
+
 /**
- * Konto jednotky: ['prescription' => poslední pohledávka s položkami | null, 'receivables' => za posledních $months měsíců
+ * Konto jednotky:['prescription' => poslední pohledávka s položkami | null, 'receivables' => za posledních $months měsíců
  * i starší neuhrazené (nejnovější první, s 'open'), 'payments' => přijaté platby za $months měsíců, 'open' => zbývá uhradit
  * (jen splatné a po splatnosti i před splatností dohromady), 'overdue' => z toho po splatnosti, 'as_of' => datum importu].
  */

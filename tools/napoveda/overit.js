@@ -546,7 +546,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click('form:has([value=bank_upload]) button');
       const fl = await text(admin, '.flash');
       check(fl.includes('spárováno s jednotkou 1') && fl.includes('nespárováno 1'), 'výpis GPC: ' + fl); step('Výpis GPC: platba s VS 4801 se spárovala, platba s neznámým VS zůstala k ručnímu přiřazení.');
-      const st = async (u) => (await admin.locator('table.table').last().locator('tr', { hasText: u }).first().locator('td').nth(3).textContent()).replace(/\s+/g, ' ');
+      const st = async (u) => (await admin.locator('#jednotky table.table').locator('tr', { hasText: u }).first().locator('td').nth(3).textContent()).replace(/\s+/g, ' ');
       check((await st(u1)).includes('vyrovnáno'), 'jednotka s VS 4801 vyrovnána: ' + await st(u1)); step('Jednotka s VS 4801 je po započtení platby vyrovnaná.');
       await shot(admin.locator('#banka'), 'banka-1-nacteno.jpg', 1000);
       await admin.setInputFiles('[name=statement]', path.join(__dirname, 'vypis-ukazka.gpc'));

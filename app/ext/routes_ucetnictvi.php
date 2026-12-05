@@ -33,10 +33,13 @@ $route('POST', '/admin/ucetnictvi', function () use ($acctPlatby) {
             redirect('/admin/ucetnictvi#import');
         }
         $f = $_FILES['file'] ?? null;
-        $data = $f && ($f['error'] ?? 1) === UPLOAD_ERR_OK && is_uploaded_file($f['tmp_name']) && $f['size'] <= 5_000_000 ? (string) file_get_contents($f['tmp_name']) : '';
-        $table = $data !== '' ? acct_read_table($data, (string) $f['name']) : ['error' => 'Vyberte soubor CSV nebo XLSX do 5 MB.'];
+        $problem = import_upload_problem($f, 5_000_000, '5 MB');
+        $data = $problem === '' && is_uploaded_file($f['tmp_name']) ? (string) file_get_contents($f['tmp_name']) : '';
+        $table = $data !== '' ? acct_read_table($data, (string) $f['name']) : ['error' => $problem !== '' ? $problem : 'Soubor se nepodařilo nahrát. Zkuste to prosím znovu.'];
         if ($table['error'] !== '' || !$table['rows']) {
-            flash($table['error'] !== '' ? $table['error'] : 'V souboru nejsou žádné řádky s daty.', 'error');
+            // Co je špatně + co čekáme (sloupce se přiřazují až v dalším kroku, proto tu stačí formát souboru).
+            flash(($table['error'] !== '' ? $table['error'] : 'Soubor má jen záhlaví (' . mb_strimwidth(implode('; ', $table['headers']), 0, 80, '…') . '), žádné řádky s daty.')
+                . ' Čekáme tabulku CSV (oddělovač středník, čárka nebo tabulátor; kódování UTF-8 nebo Windows-1250) nebo XLSX do 5 MB: první řádek záhlaví, pod ním jedna jednotka na řádek.', 'error');
             redirect('/admin/ucetnictvi#import');
         }
         $_SESSION['acct_imp'] = ['target' => $target, 'name' => mb_substr(basename((string) $f['name']), 0, 120), 'preset' => isset(ACCT_PRESETS[post('preset')]) ? post('preset') : '', 'table' => $table];

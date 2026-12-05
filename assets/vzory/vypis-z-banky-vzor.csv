@@ -1,0 +1,5 @@
+﻿Datum;Částka;VS;Protiúčet;Kód banky;Název protiúčtu;Zpráva pro příjemce
+5.11.2026;4250,00;4801;1000000013;0800;Jana Vzorová;Záloha listopad
+6.11.2026;3900,00;4802;1000000021;0100;Petr Ukázkový;Záloha listopad
+9.11.2026;-1500,00;;1000000048;0300;Úklid Příkladný s.r.o.;Odchozí platba – web ji přeskočí
+10.11.2026;4100,00;;1000000056;2010;Eva Smyšlená;Platba bez VS – přiřadíte ji ručně
