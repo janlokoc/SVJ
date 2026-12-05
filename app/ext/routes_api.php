@@ -313,7 +313,7 @@ $adminApi = function () {
             } elseif (!array_intersect($scopes, array_keys(API_SCOPES))) {
                 flash('Vyberte aspoň jedno oprávnění.', 'error');
             } else {
-                [, $plain] = api_key_create(post('name'), $scopes, $ips, (int) $me['id'], array_key_exists((int) post('ttl'), API_KEY_TTL) ? (int) post('ttl') : 24);
+                [, $plain] = api_key_create(post('name'), $scopes, $ips, (int) $me['id'], ctype_digit(post('ttl')) && array_key_exists((int) post('ttl'), API_KEY_TTL) ? (int) post('ttl') : API_KEY_TTL_DEFAULT);
                 $_SESSION['api_new_key'] = $plain;
                 flash('Klíč je vytvořený. Zkopírujte si ho hned – znovu ho už neuvidíte.');
             }

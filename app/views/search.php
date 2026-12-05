@@ -24,7 +24,7 @@
         <h2><?= e($label) ?> <small class="muted"><?= $n ?></small></h2>
         <ul class="search-results">
           <?php foreach ($rows as [$title, $href, $snippet, $meta]): ?>
-            <li><a href="<?= url($href) ?>"><strong><?= search_snippet($title, $mark, 200) ?></strong></a><?php if ($meta !== ''): ?> <small class="muted"><?= e($meta) ?></small><?php endif ?>
+            <li><a href="<?= url($href) ?>"><strong><?= search_snippet($title, $mark, 200) ?></strong></a><?php if ($meta !== ''): ?> <small class="muted"><?= e(search_meta_i18n($meta)) ?></small><?php endif ?>
               <?php if ($snippet !== ''): ?><p><?= $snippet ?></p><?php endif ?></li>
           <?php endforeach ?>
         </ul>

@@ -928,6 +928,49 @@ function signup_done_page(): ?array
     $_SESSION['signup_done'] = ['seen' => 1, 'go' => $done['site'] . '/prihlaseni'] + $done;
     return ['auto' => $auto] + ($auto ? $done : $_SESSION['signup_done']);
 }
+/** Kolikrát za 15 minut jde ze stránky „Web je založen“ poslat potvrzovací e-mail znovu (na web i na adresu návštěvníka). */
+const SIGNUP_RESEND_MAX = 3;
+/** Jde ze stránky „Web je založen“ poslat potvrzovací e-mail znovu? Jen dokud jsou údaje registrace v této relaci. */
+function signup_done_can_resend(?array $done): bool
+{
+    return is_array($done) && !empty($done['slug']) && !empty($done['email']) && filter_var($done['email'], FILTER_VALIDATE_EMAIL) !== false;
+}
+/**
+ * Pošle potvrzovací e-mail zakladateli znovu (tlačítko na /registrace/hotovo). Smí jen relace, která web právě založila
+ * (údaje v $_SESSION['signup_done']), a jen na e-mail, který na webu na potvrzení čeká – cizí adresu ani cizí web nejde
+ * zadat. Nejvýš SIGNUP_RESEND_MAX× za 15 minut (tabulka attempts, počítá se web i adresa návštěvníka).
+ * Starý odkaz přestává platit, stejně jako u „Poslat odkaz znovu“ v administraci. Vrací [zpráva, typ hlášky].
+ */
+function signup_done_resend(): array
+{
+    $done = $_SESSION['signup_done'] ?? null;
+    if (!signup_done_can_resend($done) || !($t = tenant_row((string) $done['slug']))) {
+        return ['Odkaz už odsud poslat nejde. Přihlaste se na svém webu – v administraci je tlačítko „Poslat odkaz znovu“.', 'error'];
+    }
+    $slug = (string) $t['slug'];
+    $pending = explode('|', (string) (tenant_settings($slug)['verify_pending'] ?? '') . '|');
+    if ($pending[0] === '') {
+        return ['E-mail už je potvrzený, web je veřejný.', 'ok'];
+    }
+    if (mb_strtolower($pending[1]) !== mb_strtolower((string) $done['email'])) {
+        return ['Odkaz už odsud poslat nejde. Přihlaste se na svém webu – v administraci je tlačítko „Poslat odkaz znovu“.', 'error'];
+    }
+    $keys = ['overeni:' . $slug, 'overeni-ip:' . client_ip()];
+    pq('DELETE FROM attempts WHERE ip LIKE ? AND at < ?', ['overeni%', time() - 900]);
+    foreach ($keys as $key) {
+        if ((int) pq('SELECT COUNT(*) FROM attempts WHERE ip = ? AND at >= ?', [$key, time() - 900])->fetchColumn() >= SIGNUP_RESEND_MAX) {
+            return ['E-mail jsme poslali už několikrát. Podívejte se prosím i do nevyžádané pošty a zkuste to znovu za 15 minut.', 'error'];
+        }
+    }
+    foreach ($keys as $key) {
+        pq('INSERT INTO attempts (ip, at) VALUES (?,?)', [$key, time()]);
+    }
+    $email = $pending[1];
+    $token = signup_verify_token($slug, $email);
+    $ok = platform_mail($email, 'Potvrďte e-mail – web ' . $t['name'], "Dobrý den,\n\npotvrďte prosím e-mail zakladatele webu " . $t['name'] . " na této adrese – teprve potom bude web veřejně vidět:\n" . tenant_url($t, '/overit-email/' . $token) . "\n\nDřívější odkaz pro potvrzení už neplatí.");
+    platform_log('Registrace: potvrzovací e-mail znovu', $slug . ' · ' . $email . ($ok ? '' : ' · nepodařilo se odeslat'));
+    return $ok ? ['Odkaz pro potvrzení jsme poslali znovu na ' . $email . '. Dřívější odkaz už neplatí.', 'ok'] : ['E-mail se nepodařilo odeslat. Zkuste to prosím za chvíli znovu.', 'error'];
+}
 function platform_log(string $action, string $detail = ''): void
 {
     pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $GLOBALS['SUPER']['email'] ?? '', client_ip(), $action, mb_substr($detail, 0, 500)]);

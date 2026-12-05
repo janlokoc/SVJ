@@ -170,6 +170,12 @@ if ($PATH === '/registrace/ares' && $METHOD === 'GET') {
     ares_lookup_json(mb_substr((string) ($_GET['q'] ?? ''), 0, 120));
     exit;
 }
+// „Poslat znovu“ na stránce Web je založen: jen relace, která web založila; CSRF hlídá index.php, počet pokusů signup_done_resend().
+if ($PATH === '/registrace/hotovo/znovu' && $METHOD === 'POST') {
+    [$msg, $type] = signup_done_resend();
+    flash($msg, $type);
+    redirect('/registrace/hotovo');
+}
 if ($PATH === '/registrace/hotovo') {
     // Obnovení stránky nebo návrat tlačítkem Zpět: stejné údaje s odkazem na přihlášení; bez údajů na stránku Přihlášení (dřív 404).
     $done = signup_done_page();
@@ -323,7 +329,7 @@ if (isset($steps[$PATH])) {
                     : 'Web běží v edici Zdarma bez časového omezení. Vyšší edici si můžete na ' . PLAN_TRIAL_DAYS . ' dní vyzkoušet v administraci v části Předplatné.'));
             unset($_SESSION['signup']);
             // Na web společenství (jiná adresa) se z formuláře nedá přesměrovat přímo – pravidla stránky to prohlížeči zakazují. Přechod obstará mezistránka.
-            $_SESSION['signup_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'go' => tenant_url($t, '/vitejte/' . $token), 'email' => $email,
+            $_SESSION['signup_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'go' => tenant_url($t, '/vitejte/' . $token), 'email' => $email, 'slug' => $slug,
                 'edition' => $signupEdition, 'trial_ends' => (string) (tenant_row($slug)['trial_ends'] ?? '')];
             redirect('/registrace/hotovo');
         }

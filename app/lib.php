@@ -912,25 +912,27 @@ function festive_snow_html(): string
 /** Přepínač vzhledu do patičky. */
 function theme_switch(): string
 {
-    $out = '<span class="theme-switches"><span class="theme-switch" role="group" aria-label="Vzhled" translate="no">';
+    // Každá skupina má viditelný popisek (dřív jen řada tlačítek bez vysvětlení); čtečkám ji pojmenuje aria-label.
+    $group = fn(string $label, string $aria = '') => '<span class="theme-switch" role="group" aria-label="' . ($aria ?: $label) . '" translate="no"><span class="switch-label" aria-hidden="true">' . $label . '</span>';
+    $out = '<span class="theme-switches">' . $group('Vzhled');
     foreach (['svetly' => ['light', 'Světlý'], 'tmavy' => ['dark', 'Tmavý'], 'system' => ['', 'Podle zařízení']] as $slug => [$val, $label]) {
         $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (theme() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
     }
-    $out .= '</span><span class="theme-switch" role="group" aria-label="Styl" translate="no">';
+    $out .= '</span>' . $group('Styl');
     foreach (['klasicky' => ['', 'Klasický'], 'glassy' => ['glass', 'Glassy']] as $slug => [$val, $label]) {
         $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (ui_style() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
     }
     if (festive_available()) {
-        $out .= '</span><span class="theme-switch" role="group" aria-label="Vánoční ozdoby" translate="no">';
+        $out .= '</span>' . $group('Výzdoba', 'Vánoční ozdoby');
         foreach (['vanoce' => [true, 'Vánoce'], 'bez-ozdob' => [false, 'Bez ozdob']] as $slug => [$val, $label]) {
             $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_on() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
         }
         if (festive_on()) {
-            $out .= '</span><span class="theme-switch" role="group" aria-label="Sníh" translate="no">';
+            $out .= '</span>' . $group('Sníh');
             foreach (['snih-malo' => ['low', 'Málo sněhu'], 'snih-stredne' => ['mid', 'Středně'], 'snih-hodne' => ['high', 'Hodně']] as $slug => [$val, $label]) {
                 $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_snow() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
             }
-            $out .= '</span><span class="theme-switch" role="group" aria-label="Světýlka" translate="no">';
+            $out .= '</span>' . $group('Světýlka');
             foreach (['svetla-zapnout' => [true, 'Světýlka'], 'svetla-vypnout' => [false, 'Bez světýlek']] as $slug => [$val, $label]) {
                 $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_lights_on() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
             }

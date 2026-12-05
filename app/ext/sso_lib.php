@@ -927,7 +927,7 @@ function sso_callback_respond(string $p): never
         $to = sso_handoff_url($r['flow'], $r['token']);
     } catch (SsoError $e) {
         http_response_code(400);
-        render(platform_enabled() ? 'platform/message' : 'error', ['title' => 'Přihlášení se nepodařilo', 'message' => $e->getMessage()]);
+        render(platform_enabled() ? 'platform/message' : 'error', ['title' => 'Přihlášení se nepodařilo', 'message' => $e->getMessage(), 'hint' => SSO_RETRY_HINT]);
         exit;
     }
     header('Location: ' . $to, true, 303);
@@ -1027,9 +1027,17 @@ function sso_platform_routes(string $ctx, string $path, string $method, ?array $
     }
     redirect('/ucet');
 }
+/** Co dělat po nepovedeném přihlášení přes Google, Microsoft, Apple nebo Facebook (stránky 404 a 400 níže). */
+const SSO_RETRY_HINT = 'Zkuste to prosím znovu z přihlašovací stránky, nebo se přihlaste e-mailem a heslem.';
+/** Údaje stránky 404 pro adresy /sso/… v partnerském portálu a konzoli: s cestou zpět na přihlášení (dřív slepá ulička). */
+function sso_not_found_page(): array
+{
+    return ['title' => 'Stránka nenalezena', 'message' => 'Tato adresa pro přihlášení přes jiný účet neexistuje, nebo tento způsob přihlášení není zapnutý.',
+        'hint' => SSO_RETRY_HINT, 'back' => [url('/'), 'Zpět na přihlášení']];
+}
 function sso_not_found(): never
 {
     http_response_code(404);
-    render('platform/message', ['title' => 'Stránka nenalezena', 'message' => 'Tato stránka neexistuje.']);
+    render('platform/message', sso_not_found_page());
     exit;
 }

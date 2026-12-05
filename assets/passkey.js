@@ -16,8 +16,27 @@
       })
       .then(function (o) { if (o.error) throw new Error(o.error); return o; });
   }
+  // Hlášky prohlížeče (DOMException) jsou anglicky – web je nahradí českou větou, která říká, co udělat.
+  // Texty z webu (Error s českou zprávou ze serveru nebo odsud) se ukážou tak, jak jsou.
+  var MESSAGES = {
+    NotAllowedError: 'Přihlášení otiskem nebo obličejem se nedokončilo – okno jste zavřeli nebo vypršel čas. Zkuste to znovu, nebo se přihlaste heslem.',
+    AbortError: 'Ověření bylo přerušeno. Zkuste to prosím znovu.',
+    InvalidStateError: 'Toto zařízení už passkey pro tento web má, nebo ji teď nejde použít. Zkuste to znovu, nebo se přihlaste heslem.',
+    SecurityError: 'Passkey jde použít jen na zabezpečené adrese tohoto webu (https). Otevřete web přímo z jeho adresy a zkuste to znovu.',
+    NotSupportedError: 'Toto zařízení nebo prohlížeč passkey neumí. Přihlaste se heslem, nebo zkuste aktuální Chrome, Edge, Safari či Firefox.',
+    ConstraintError: 'Zařízení neumí ověřit otiskem, obličejem ani PINem. Nastavte si na něm zámek obrazovky, nebo se přihlaste heslem.',
+    NotReadableError: 'Zařízení se nepodařilo použít. Odemkněte ho a zkuste to znovu, nebo se přihlaste heslem.',
+    UnknownError: 'Zařízení ohlásilo chybu. Zkuste to znovu, nebo se přihlaste heslem.',
+    generic: 'Passkey se nepodařilo použít. Zkuste to znovu, nebo se přihlaste heslem.'
+  };
+  function message(e) {
+    if (!e) return MESSAGES.generic;
+    // Chyby prohlížeče: DOMException má jméno z tabulky; TypeError a podobné mají také anglický text.
+    var browser = (typeof DOMException !== 'undefined' && e instanceof DOMException) || (e.name && e.name !== 'Error');
+    if (browser) return MESSAGES[e.name] || MESSAGES.generic;
+    return e.message || MESSAGES.generic;
+  }
   function fail(form, e) {
-    if (e && e.name === 'NotAllowedError') return;   // uživatel okno zavřel
     if (e && e.name === 'InvalidStateError' && form.hasAttribute('data-passkey-register')) {
       // Passkey pro tento web na zařízení už je: zapamatovat si to (nabídka po přihlášení se už neukáže) a říct to lidsky.
       var skip = form.querySelector('[data-pk-skip]');
@@ -35,10 +54,12 @@
       form.querySelectorAll('.actions').forEach(function (a) { a.hidden = true; });
       return;
     }
+    // Zavřené okno nebo vypršený čas není chyba webu – jen klidná informace, co dál (dřív se neukázalo nic).
+    var calm = !!e && (e.name === 'NotAllowedError' || e.name === 'AbortError');
     var p = form.querySelector('.passkey-error') || form.appendChild(document.createElement('p'));
-    p.className = 'flash flash-error passkey-error';
-    p.setAttribute('role', 'alert');
-    p.textContent = (e && e.message) || 'Passkey se nepodařilo použít.';
+    p.className = 'flash ' + (calm ? 'flash-info' : 'flash-error') + ' passkey-error';
+    p.setAttribute('role', calm ? 'status' : 'alert');
+    p.textContent = message(e);
   }
   function fillLogin(form, c) {
     form.elements.id.value = b64u.enc(c.rawId);
