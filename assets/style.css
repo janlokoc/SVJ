@@ -1697,6 +1697,7 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .search-results mark, .search-results strong mark { background: var(--accent-soft); color: inherit; padding: 0 .1em; border-radius: 3px; }
 /* Barevná hlavička (styly věcná a cedule): odkaz Hledat na počítači musí mít barvu textu hlavičky, jinak splývá s pozadím. */
 @media (min-width: 1101px) { html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-link { color: var(--on-primary); } }
+html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-quick { color: var(--on-primary); border-color: color-mix(in srgb, var(--on-primary) 50%, transparent); background: transparent; }
 @media (min-width: 1101px) and (max-width: 1300px) { .search-link span { display: none; } }   /* na úzkém počítači jen lupa, ať se vejde menu; v menu telefonu i s popiskem */
 .search-page > .hint:last-child { margin-top: 1.5rem; }
 

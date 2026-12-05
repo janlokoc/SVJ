@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.05.5', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Čitelnější odkaz Hledat', 'items' => [
-        ['fix', 'Ve vzhledech s barevnou hlavičkou je odkaz Hledat na počítači dobře čitelný – dřív splýval s pozadím.'],
+        ['fix', 'Ve vzhledech s barevnou hlavičkou je odkaz Hledat na počítači i lupa v telefonu dobře čitelná – dřív splývaly s pozadím.'],
     ]],
     ['version' => '2026.12.05.4', 'date' => '2026-12-05', 'title' => 'Drobné opravy po ručním proklikání', 'items' => [
         ['fix', 'Při oznámení hlasování e-mailem web upozorní, které jednotky e-mail nemají, a odkáže na tisk hlasovacích lístků.'],

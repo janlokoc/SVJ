@@ -52,6 +52,7 @@ final class ColorWeightTest extends TestCase
     {
         // Chyba 12/2026: ve stylech s barevnou hlavičkou měl odkaz Hledat kontrast 1,7–1,9.
         $this->assertStringContainsString('html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-link { color: var(--on-primary); }', self::css());
+        $this->assertStringContainsString('html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-quick { color: var(--on-primary);', self::css(), 'lupa v telefonu');
     }
 
     public function testDashboardNoticesAreNeutralRowsWithStripe(): void
