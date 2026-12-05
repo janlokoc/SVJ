@@ -117,7 +117,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
       <div class="nav-user">
         <a class="search-link" href="<?= url('/hledat') ?>" title="Hledat na webu"><?= icon('search') ?><span>Hledat</span></a>
         <?php if ($u): ?>
-          <?php if (in_array($u['role'], ['admin', 'kontrola'], true)): ?><a class="btn btn-small btn-accent" href="<?= url('/admin') ?>">Administrace</a><?php endif ?>
+          <?php if (in_array($u['role'], ['admin', 'kontrola'], true)): ?><a class="btn btn-small" href="<?= url('/admin') ?>">Administrace</a><?php endif ?>
           <a class="user-link" href="<?= url('/muj-ucet') ?>" aria-label="Můj účet" title="Můj účet"><?= icon('user') ?><span class="user-id"><strong><?= e($u['name']) ?></strong><small><?= e(user_badge($u)) ?></small></span></a>
           <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Odhlásit</button></form>
         <?php else: ?>
