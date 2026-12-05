@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 45;
+const PLATFORM_DB_VERSION = 46;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -405,6 +405,10 @@ SQL);
         platform_terms_ai_2026_12($pdo);
         $pdo->exec('PRAGMA user_version = 45;');
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 46) {
+        platform_terms_ai_2026_12($pdo);   // znovu: přibylo starší znění odstavce (s vlastní doménou), které je zveřejněné
+        $pdo->exec('PRAGMA user_version = 46;');
+    }
     return $pdo;
 }
 /**
@@ -413,9 +417,15 @@ SQL);
  */
 const PLATFORM_TERMS_AI_OLD = 'AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.';
 const PLATFORM_TERMS_AI_NEW = 'Kredit služeb (1 kredit = 1 Kč bez DPH) se kupuje předem. Použití AI není v ceně žádné edice: každé použití se platí z kreditu služeb podle zvoleného modelu a délky textu, nejméně částkou za jedno použití uvedenou v ceníku. Z kreditu služeb se platí i další služby podle spotřeby, které uvádí ceník. Kredit nepropadá, nevrací se a nelze jej vyplatit v penězích.';
+const PLATFORM_TERMS_AI_OLDER = 'K edici lze objednat doplňky na rok (například vlastní doménu, úložiště navíc nebo AI kredity) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka.';
+const PLATFORM_TERMS_AI_OLDER_NEW = 'K edici lze objednat doplňky na rok (například vlastní doménu nebo úložiště navíc) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka.';
 function platform_terms_ai_2026_12(PDO $pdo): void
 {
-    $pdo->prepare("UPDATE platform_settings SET value = replace(value, ?, ?) WHERE key = 'terms'")->execute([PLATFORM_TERMS_AI_OLD, PLATFORM_TERMS_AI_NEW]);
+    $st = $pdo->prepare("UPDATE platform_settings SET value = replace(value, ?, ?) WHERE key = 'terms'");
+    $st->execute([PLATFORM_TERMS_AI_OLD, PLATFORM_TERMS_AI_NEW]);
+    // Starší znění odstavce (AI kredity jako doplněk na rok, bez věty o čerpání) – jen když věta o kreditu služeb ještě chybí.
+    $pdo->prepare("UPDATE platform_settings SET value = replace(value, ?, ?) WHERE key = 'terms' AND instr(value, 'Použití AI není v ceně žádné edice') = 0")
+        ->execute([PLATFORM_TERMS_AI_OLDER, PLATFORM_TERMS_AI_OLDER_NEW . ' ' . PLATFORM_TERMS_AI_NEW]);
 }
 /**
  * Obchodní podmínky 11/2026: věta o dostupnosti → cílová dostupnost 99,5 %, servisní okno, Novinky. Mění jen původní znění
