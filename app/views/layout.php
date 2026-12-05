@@ -89,7 +89,8 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <link rel="stylesheet" href="<?= asset('style.css') ?>"><?= print_source_link($path) ?>
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
-<body<?= $inAdmin ? ' class="in-admin"' : '' ?>>
+<?php $jsLang = page_translatable() ? current_lang() : 'cs'; /* texty, které doplňuje až skript (assets/app.js), v jazyce stránky */ ?>
+<body<?= $inAdmin ? ' class="in-admin"' : '' ?> data-copied="<?= e(trim(t('Zkopírováno', $jsLang))) ?>" data-copy-select="<?= e(trim(t('Označeno – zkopírujte', $jsLang))) ?>">
 <?= staging_bar() ?>
 <?= support_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -261,7 +262,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     </nav>
   </div>
   <div class="wrap footer-bottom"><?= theme_switch() ?>
-    <?php if (plan_has('jazyky') && page_translatable()): ?><span class="lang-switch" translate="no"><?php foreach (LANGS as $code => $langName): ?><a href="<?= url('/jazyk/' . $code) ?>" lang="<?= $code ?>" hreflang="<?= $code ?>"<?= current_lang() === $code ? ' aria-current="true"' : '' ?>><?= strtoupper($code) ?></a><?php endforeach ?></span><?php endif ?>
+    <?php if (plan_has('jazyky') && page_translatable()): ?><span class="lang-switch" role="group" aria-label="Jazyk" translate="no"><span class="switch-label" aria-hidden="true">Jazyk</span><?php foreach (LANGS as $code => $langName): ?><a href="<?= url('/jazyk/' . $code) ?>" lang="<?= $code ?>" hreflang="<?= $code ?>"<?= current_lang() === $code ? ' aria-current="true"' : '' ?>><?= strtoupper($code) ?></a><?php endforeach ?></span><?php endif ?>
   </div>
 </footer>
 <?php require __DIR__ . '/reports/_widget.php'; ?>

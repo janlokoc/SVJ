@@ -62,18 +62,18 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
       <?php foreach (API_SCOPES as $k => $label): ?><label class="check"><input type="checkbox" name="scopes[]" value="<?= e($k) ?>"> <span><code><?= e($k) ?></code> <small><?= e($label) ?></small></span></label><?php endforeach ?>
     </fieldset>
     <label>Jen z IP adres dodavatele (nepovinné) <input type="text" name="ips" placeholder="203.0.113.10, 198.51.100.0/24"></label>
-    <label>Platnost <select name="ttl"><?php foreach (API_KEY_TTL as $th => $tl): ?><option value="<?= $th ?>"<?= $th === 24 ? ' selected' : '' ?>><?= e($tl) ?></option><?php endforeach ?></select>
-      <small>Klíč, který zůstane zapomenutý, po vypršení sám přestane platit. Odečtové firmě nebo účetní dejte delší platnost.</small></label>
+    <label>Platnost <select name="ttl"><?php foreach (API_KEY_TTL as $th => $tl): ?><option value="<?= $th ?>"<?= $th === API_KEY_TTL_DEFAULT ? ' selected' : '' ?>><?= e(api_key_ttl_label($th)) ?></option><?php endforeach ?></select>
+      <small>Předvolený je 1 rok – hodí se pro odečtovou firmu nebo účetní. Pro jednorázovou práci vyberte kratší platnost; klíč po vypršení sám přestane platit a v seznamu níže uvidíte, do kdy platí.</small></label>
     <div class="actions"><button class="btn" type="submit">Vytvořit klíč</button></div>
   </form>
   <section class="card" id="klice">
     <h2>Klíče (API)</h2>
     <p class="hint">Hodnotu klíče po vytvoření už nikdo neuvidí (ukládá se jen otisk). Seznam je společný pro všechny správce webu.</p>
     <?php if (!$keys): ?><p class="empty">Zatím žádný klíč.</p><?php else: ?>
-    <table class="table"><thead><tr><th>Název</th><th>Oprávnění</th><th>Naposledy použit</th><th></th></tr></thead><tbody>
-      <?php foreach ($keys as $k): ?><tr<?= $k['revoked_at'] !== '' ? ' class="muted"' : '' ?>>
-        <td data-label="Název"><strong><?= e($k['name']) ?></strong> <small class="muted"><code><?= e($k['prefix']) ?>…</code></small><?= $k['ips'] !== '' ? '<br><small class="muted">jen z ' . e($k['ips']) . '</small>' : '' ?>
-          <?php if ($k['revoked_at'] === '' && $k['expires_at'] !== ''): ?><br><small class="<?= $k['expires_at'] < date('Y-m-d H:i:s') ? 'status status-new' : 'muted' ?>"><?= $k['expires_at'] < date('Y-m-d H:i:s') ? 'vypršel ' : 'platí do ' ?><?= e(cz_datetime($k['expires_at'])) ?></small><?php endif ?></td>
+    <table class="table"><thead><tr><th>Název</th><th>Platnost</th><th>Oprávnění</th><th>Naposledy použit</th><th></th></tr></thead><tbody>
+      <?php foreach ($keys as $k): $kExp = api_key_expiry_info($k); ?><tr<?= $k['revoked_at'] !== '' ? ' class="muted"' : '' ?>>
+        <td data-label="Název"><strong><?= e($k['name']) ?></strong> <small class="muted"><code><?= e($k['prefix']) ?>…</code></small><?= $k['ips'] !== '' ? '<br><small class="muted">jen z ' . e($k['ips']) . '</small>' : '' ?></td>
+        <td data-label="Platnost"><?php if ($kExp['state'] === 'expired'): ?><span class="status status-new"><?= e($kExp['text']) ?></span><?php elseif ($kExp['state'] === 'soon'): ?><span class="status status-in_progress"><?= e($kExp['text']) ?></span><br><small class="muted"><?= e(cz_datetime($k['expires_at'])) ?> · prodloužíte v „Upravit oprávnění“</small><?php else: ?><?= e($kExp['text']) ?><?php endif ?></td>
         <td data-label="Oprávnění"><small><?= e(str_replace(' ', ', ', $k['scopes'])) ?></small>
           <?php if ($k['revoked_at'] === ''): $kScopes = explode(' ', (string) $k['scopes']); ?><details class="api-edit"><summary>Upravit oprávnění</summary>
             <form method="post" action="<?= url('/admin/api') ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="update"><input type="hidden" name="id" value="<?= (int) $k['id'] ?>">

@@ -72,7 +72,7 @@ function api_ready(?PDO $pdo = null): void
     if (!in_array('api_keys', $have, true)) {
         $pdo->exec("CREATE TABLE api_keys ($id, name {$s(100)}, prefix {$s(12)}, hash {$s(64)}, scopes {$s(300)}, ips {$s(500)}, created_by $int, created_at {$s(19)}, last_used_at {$s(19)}, revoked_at {$s(19)}, expires_at {$s(19)})$end");
     }
-    // Platnost klíče (11/2026): prázdné = bez omezení; nový klíč má výchozí platnost 24 hodin.
+    // Platnost klíče (11/2026): prázdné = bez omezení; ve formuláři je předvolený 1 rok (API_KEY_TTL_DEFAULT, 12/2026), bez volby platí 24 hodin.
     $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM api_keys')->fetchAll(), 'Field') : array_column($pdo->query('PRAGMA table_info(api_keys)')->fetchAll(), 'name');
     if (in_array('api_keys', $have, true) && !in_array('expires_at', $cols, true)) {
         $pdo->exec("ALTER TABLE api_keys ADD COLUMN expires_at {$s(19)}");
@@ -105,9 +105,47 @@ function api_available(): bool
 /** Vytvoří klíč; vrací [id, klíč v čitelné podobě – zobrazí se jen jednou]. */
 /** Volby platnosti klíče: hodin => popis; 0 = bez omezení. */
 const API_KEY_TTL = [24 => '24 hodin', 168 => '7 dní', 720 => '30 dní', 8760 => '1 rok', 0 => 'bez omezení (trvalé napojení dodavatele)'];
+/** Předvolená platnost ve formuláři Vytvořit klíč: 1 rok – napojení dodavatele (odečty, účetní) má vydržet; kratší si správce vybere. */
+const API_KEY_TTL_DEFAULT = 8760;
+/** Kolik dní před koncem platnosti se klíč v seznamu zvýrazní. */
+const API_KEY_EXPIRY_WARN_DAYS = 14;
 function api_key_expiry(int $hours): string
 {
     return $hours > 0 ? date('Y-m-d H:i:s', time() + $hours * 3600) : '';
+}
+/** Popis volby platnosti i s datem, kdy klíč vytvořený teď přestane platit: „1 rok – do 4. 12. 2027“. */
+function api_key_ttl_label(int $hours, ?int $now = null): string
+{
+    $label = API_KEY_TTL[$hours] ?? '';
+    if ($hours <= 0) {
+        return $label;
+    }
+    $end = ($now ?? time()) + $hours * 3600;
+    return $label . ' – do ' . ($hours < 48 ? cz_datetime(date('Y-m-d H:i:s', $end)) : cz_date(date('Y-m-d', $end)));
+}
+/**
+ * Platnost klíče pro seznam v administraci: ['state' => revoked|none|expired|soon|ok, 'text' => …, 'days' => zbývá dní].
+ * „soon“ = vyprší do API_KEY_EXPIRY_WARN_DAYS dní – v seznamu se zvýrazní, ať dodavateli napojení nespadne bez varování.
+ */
+function api_key_expiry_info(array $k, ?int $now = null): array
+{
+    $now ??= time();
+    $exp = (string) ($k['expires_at'] ?? '');
+    if ((string) ($k['revoked_at'] ?? '') !== '') {
+        return ['state' => 'revoked', 'text' => '–', 'days' => 0];
+    }
+    if ($exp === '' || !($t = strtotime($exp))) {
+        return ['state' => 'none', 'text' => 'bez omezení', 'days' => 0];
+    }
+    if ($t < $now) {
+        return ['state' => 'expired', 'text' => 'vypršel ' . cz_datetime($exp), 'days' => 0];
+    }
+    $days = (int) floor(($t - $now) / 86400);
+    if ($days < API_KEY_EXPIRY_WARN_DAYS) {
+        $in = $days === 0 ? 'vyprší dnes nebo zítra' : 'vyprší za ' . $days . ' ' . ($days === 1 ? 'den' : ($days < 5 ? 'dny' : 'dní'));
+        return ['state' => 'soon', 'text' => $in, 'days' => $days];
+    }
+    return ['state' => 'ok', 'text' => 'do ' . cz_date($exp), 'days' => $days];
 }
 function api_key_create(string $name, array $scopes, string $ips, int $userId, int $ttlHours = 24): array
 {
@@ -1319,9 +1357,11 @@ function api_mcp_info_html(array $i): string
     foreach ($i['tools'] as $t) {
         $tools .= '<li><code>' . $h($t['name']) . '</code> – ' . $h($t['description']) . '</li>';
     }
-    return '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
-        . '<title>MCP server webu domu</title><style>body{font:1rem/1.55 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1c2b27}code{background:#eef2f0;padding:.1rem .3rem;border-radius:.25rem}li{margin:.3rem 0}</style></head><body>'
-        . '<h1>MCP server webu domu</h1>'
+    // Styl ze stylopisu webu (asset – stejné verzování jako ostatní stránky): vložený <style> zásada CSP (style-src 'self') blokuje.
+    // Barvy a šablona domu ano, osobní volba světlý/tmavý ne – odpověď se smí ukládat do sdílené mezipaměti (Cache-Control: public).
+    return '<!doctype html><html lang="cs" data-look="' . $h(site_look_used()) . '" data-style="' . $h(site_style_used()) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
+        . '<title>MCP server webu domu</title><link rel="stylesheet" href="' . $h(asset('style.css')) . '"></head><body>'
+        . '<main class="wrap page narrow prose"><h1>MCP server webu domu</h1>'
         . '<p>Tato adresa není stránka ke čtení, ale <strong>MCP server</strong> – rozhraní, kterým se k webu domu připojuje AI asistent (Claude, ChatGPT a další).</p>'
         . '<h2>Jak se připojit</h2><p>' . $h($i['how_to_connect']) . '</p>'
         . '<p>Adresa serveru: <code>' . $h($i['endpoint']) . '</code></p>'
@@ -1330,6 +1370,6 @@ function api_mcp_info_html(array $i): string
         . '<p lang="en">' . $h($i['for_assistants']) . '</p>'
         . '<h2>Co server umí (podle oprávnění)</h2><ul>' . $tools . '</ul>'
         . ($i['documentation'] !== '' ? '<p><a href="' . $h($i['documentation']) . '">Dokumentace API a MCP</a></p>' : '')
-        . '</body></html>';
+        . '</main></body></html>';
 }
 

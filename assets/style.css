@@ -543,7 +543,7 @@ div.stat:hover { border-color: var(--line); }
 @media (min-width: 1301px) { .nav-user { flex: none; } .user-link { max-width: none; } .user-link .user-id { min-width: 0; max-width: clamp(8rem, 100vw - 1150px, 16rem); } }
 
 /* Přepínač jazyka */
-.lang-switch { display: inline-flex; gap: .25rem; }
+.lang-switch { display: inline-flex; gap: .25rem; flex-wrap: wrap; }
 .lang-switch a { padding: .15rem .5rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; font-size: .82rem; font-weight: 700; color: var(--muted); }
 .lang-switch a[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
@@ -954,6 +954,9 @@ html[data-style="vlidna"] .table { border-width: 2px; }
 .theme-switch a { padding: .15rem .5rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; font-size: .82rem; font-weight: 600; color: var(--muted); }
 .theme-switch a[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .theme-switches { display: inline-flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+/* Popisek před skupinou přepínačů v patičce (Vzhled, Styl, Výzdoba, Sníh, Světýlka, Jazyk). */
+.theme-switch, .lang-switch { align-items: center; }
+.switch-label { font-size: .78rem; font-weight: 600; color: var(--muted); margin-right: .15rem; white-space: nowrap; }
 @media print { .theme-switch { display: none; } }
 .console-foot { display: flex; justify-content: flex-end; padding-block: 1.5rem; }
 @media print { .console-foot { display: none; } }

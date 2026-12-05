@@ -726,6 +726,19 @@ function site_search_pass(array $terms, array $mark, array &$seen): array
 }
 
 /**
+ * Údaj u výsledku hledání („Řeší se · 3. 12. 2026“, „Zápisy ze shromáždění · 1. 2. 2026“, „do 5. 1. 2027“) v jazyce stránky.
+ * Skládá se z částí oddělených „ · “; celý řetězec ve slovníku není, proto se překládá po částech (stav, kategorie, „do {}“).
+ * Části, které slovník nezná (datum, místo konání zadané výborem), zůstanou beze změny.
+ */
+function search_meta_i18n(string $meta, ?string $lang = null): string
+{
+    $lang ??= page_translatable() ? current_lang() : 'cs';
+    if ($lang === 'cs' || $meta === '') {
+        return $meta;
+    }
+    return implode(' · ', array_map(fn($part) => trim(t($part, $lang)), explode(' · ', $meta)));
+}
+/**
  * Části webu, které návštěvník právě vidí v menu: [[název, adresa], …]. Veřejné vždy, části pro obyvatele jen
  * přihlášenému; schované (Nastavení → Menu) a ty mimo edici domu vynechá – stejná pravidla jako menu v layout.php.
  */
