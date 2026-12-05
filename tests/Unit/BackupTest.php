@@ -196,4 +196,14 @@ final class BackupTest extends TestCase
         $this->assertStringContainsString('-H "X-Backup-Key: $KEY"', $wf);
         $this->assertStringContainsString('::add-mask::$KEY', $wf);
     }
+
+    public function testDownloadLogEntrySaysItWasTheKeyedAutomaticBackup(): void
+    {
+        // 12/2026: záznam „Záloha stažena“ bez jména a s cizí adresou vypadal jako neznámý člověk.
+        [$action, $detail] = backup_log_entry(141977190, '203.0.113.7');
+        $this->assertSame('Záloha stažena klíčem zálohy', $action);
+        $this->assertStringStartsWith('135.4 MB · 203.0.113.7 · bez přihlášení', $detail);
+        $this->assertStringContainsString('automatická záloha (GitHub Actions', $detail);
+        $this->assertStringContainsString('platform_log(...backup_log_entry(', (string) file_get_contents(__DIR__ . '/../../app/backup_lib.php'));
+    }
 }

@@ -100,6 +100,16 @@ function backup_build(): string
     }
     return $zipPath;
 }
+/**
+ * Zápis do záznamů konzole o stažení zálohy: [akce, podrobnosti]. Záloha se stahuje jen klíčem zálohy (hlavička
+ * X-Backup-Key), bez přihlášení – proto u záznamu není jméno. Text říká, že takhle ji každou noc stahuje úloha
+ * v GitHub Actions (adresa pak patří Microsoft Azure), ať provozovatel nehledá, kdo to byl.
+ */
+function backup_log_entry(int $bytes, string $ip): array
+{
+    return ['Záloha stažena klíčem zálohy', round($bytes / 1048576, 1) . ' MB · ' . $ip
+        . ' · bez přihlášení; takto ji každou noc stahuje automatická záloha (GitHub Actions, adresy Microsoft Azure)'];
+}
 /** Odešle zálohu jako soubor ke stažení a smaže dočasné soubory. */
 function backup_send(): never
 {
@@ -113,7 +123,7 @@ function backup_send(): never
         exit;
     }
     if (function_exists('platform_log') && platform_enabled()) {
-        platform_log('Záloha stažena', round(filesize($zipPath) / 1048576, 1) . ' MB · ' . client_ip());
+        platform_log(...backup_log_entry((int) filesize($zipPath), client_ip()));
     }
     header('Content-Type: application/zip');
     header('Content-Disposition: attachment; filename="zaloha-' . date('Y-m-d') . '.zip"');
