@@ -87,6 +87,34 @@ function bank_parse_gpc(string $data): array
     }
     return $out;
 }
+/**
+ * Sloupce CSV výpisu podle názvů v záhlaví (už malými písmeny, bez uvozovek): index sloupce, nebo null.
+ * Povinné jsou date, amount a vs; ostatní se použijí, když ve výpisu jsou.
+ */
+function bank_csv_cols(array $h): array
+{
+    // Názvy v pořadí přednosti: nejdřív přesná shoda, pak začátek názvu sloupce.
+    $find = function (array $names) use ($h): ?int {
+        foreach ($names as $n) {
+            $i = array_search($n, $h, true);
+            if ($i !== false) {
+                return $i;
+            }
+        }
+        foreach ($names as $n) {
+            foreach ($h as $i => $name) {
+                if (str_starts_with($name, $n)) {
+                    return $i;
+                }
+            }
+        }
+        return null;
+    };
+    return ['date' => $find(['datum', 'datum zaúčtování', 'datum provedení', 'date']), 'amount' => $find(['objem', 'částka', 'castka', 'amount']),
+        'vs' => $find(['vs', 'variabilní symbol', 'variabilni symbol']), 'id' => $find(['id pohybu', 'id transakce', 'id']),
+        'account' => $find(['protiúčet', 'číslo protiúčtu', 'protiucet']), 'bank' => $find(['kód banky', 'kod banky']),
+        'name' => $find(['název protiúčtu', 'nazev protiuctu', 'protistrana', 'název']), 'message' => $find(['zpráva pro příjemce', 'zpráva', 'poznámka'])];
+}
 /** CSV výpis s českými záhlavími (Fio a další banky): najde řádek se záhlavím a sloupce podle názvů. */
 function bank_parse_csv(string $data): array
 {
@@ -103,30 +131,9 @@ function bank_parse_csv(string $data): array
         if ($col === null) {
             foreach ([';', ',', "\t"] as $try) {
                 $h = array_map($norm, str_getcsv($line, $try));
-                // Názvy v pořadí přednosti: nejdřív přesná shoda, pak začátek názvu sloupce.
-                $find = function (array $names) use ($h): ?int {
-                    foreach ($names as $n) {
-                        $i = array_search($n, $h, true);
-                        if ($i !== false) {
-                            return $i;
-                        }
-                    }
-                    foreach ($names as $n) {
-                        foreach ($h as $i => $name) {
-                            if (str_starts_with($name, $n)) {
-                                return $i;
-                            }
-                        }
-                    }
-                    return null;
-                };
-                $date = $find(['datum', 'datum zaúčtování', 'datum provedení', 'date']);
-                $amount = $find(['objem', 'částka', 'castka', 'amount']);
-                $vs = $find(['vs', 'variabilní symbol', 'variabilni symbol']);
-                if ($date !== null && $amount !== null && $vs !== null) {
-                    $col = ['date' => $date, 'amount' => $amount, 'vs' => $vs, 'id' => $find(['id pohybu', 'id transakce', 'id']),
-                        'account' => $find(['protiúčet', 'číslo protiúčtu', 'protiucet']), 'bank' => $find(['kód banky', 'kod banky']),
-                        'name' => $find(['název protiúčtu', 'nazev protiuctu', 'protistrana', 'název']), 'message' => $find(['zpráva pro příjemce', 'zpráva', 'poznámka'])];
+                $found = bank_csv_cols($h);
+                if ($found['date'] !== null && $found['amount'] !== null && $found['vs'] !== null) {
+                    $col = $found;
                     $sep = $try;
                     break;
                 }
@@ -345,4 +352,223 @@ function bank_remind(bool $auto = false, ?string $now = null): array
         audit($auto ? 'Platby na jednotku: automatické upomínky' : 'Platby na jednotku: upomínky', "jednotek $units, odesláno $sent" . ($failed ? ", neodesláno $failed" : ''));
     }
     return [$sent, $failed, $units];
+}
+
+// ---------- Platby na jednotku: stránka, nahrání stavu z účetnictví a srozumitelné chyby importů (12/2026) ----------
+
+/** Tvar řádku pro „Nahrát z účetnictví“ – stejný text je ve formuláři, v chybách i ve vzorovém souboru. */
+const ACCOUNTS_IMPORT_FORMAT = 'jednotka ; měsíční záloha ; stav účtu ; variabilní symbol ; poznámka';
+/** Vzorové soubory ke stažení (složka assets, smyšlené údaje). */
+const ACCOUNTS_SAMPLE = 'vzory/platby-na-jednotku-vzor.csv';
+const BANK_SAMPLE = 'vzory/vypis-z-banky-vzor.csv';
+
+/** Údaje pro stránku Platby na jednotku (/admin/platby). */
+function accounts_admin_data(): array
+{
+    bank_ready();
+    return ['bank' => bank_paid_since(),
+        'bankTx' => all('SELECT * FROM bank_tx WHERE amount > 0 ORDER BY unit_id > 0, tx_date DESC, id DESC LIMIT 60'), 'fioAccounts' => function_exists('fio_accounts') ? fio_accounts() : [], 'remind' => bank_remind_settings(),
+        'rows' => all('SELECT un.*, a.prescribed, a.balance, a.vs, a.as_of, a.reminded_at, (SELECT COUNT(*) FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE uu.unit_id = un.id AND u.active = 1) AS accounts
+            FROM units un LEFT JOIN unit_accounts a ON a.unit_id = un.id ORDER BY un.entrance, un.number + 0, un.number'), 'iban' => cz_iban(setting('account'))];
+}
+
+/**
+ * Nahraný soubor před čtením: '' = v pořádku, jinak věta, co je špatně (nevybraný, příliš velký, přerušené nahrání, prázdný).
+ * $maxBytes je největší povolená velikost včetně; $limit je táž hranice slovy („5 MB“).
+ */
+function import_upload_problem(?array $f, int $maxBytes, string $limit): string
+{
+    $err = $f['error'] ?? UPLOAD_ERR_NO_FILE;
+    if (!$f || $err === UPLOAD_ERR_NO_FILE) {
+        return 'Nevybrali jste žádný soubor.';
+    }
+    $name = '„' . mb_strimwidth(basename((string) ($f['name'] ?? '')), 0, 60, '…') . '“';
+    if (in_array($err, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || ($err === UPLOAD_ERR_OK && (int) ($f['size'] ?? 0) > $maxBytes)) {
+        return "Soubor $name je příliš velký – nejvýše $limit.";
+    }
+    if ($err !== UPLOAD_ERR_OK) {
+        return "Soubor $name se nepodařilo nahrát celý (přerušené spojení). Zkuste to prosím znovu.";
+    }
+    if ((int) ($f['size'] ?? 0) === 0) {
+        return "Soubor $name je prázdný (0 bajtů) – nejspíš se nepovedl export. Uložte ho z programu znovu.";
+    }
+    return '';
+}
+/** Soubor, který zjevně není textový výpis ani XML (podle prvních bajtů): název druhu souboru, nebo ''. */
+function import_file_kind(string $data): string
+{
+    return match (true) {
+        str_starts_with($data, '%PDF') => 'PDF',
+        str_starts_with($data, "PK\x03\x04") => 'sešit Excelu (XLSX) nebo archiv ZIP',
+        str_starts_with($data, "\xD0\xCF\x11\xE0") => 'starý sešit Excelu (XLS) nebo dokument Wordu',
+        str_starts_with($data, "\xFF\xFE") || str_starts_with($data, "\xFE\xFF") => 'text v kódování UTF-16',
+        str_contains(substr($data, 0, 2000), "\0") => 'binární soubor',
+        default => '',
+    };
+}
+
+/**
+ * Nahraje stav účtů jednotek z vložených řádků (jednotka ; záloha ; stav ; VS ; poznámka). Řádky se ukládají jeden po
+ * druhém: dobré se uloží, špatné se přeskočí – nic se nevrací zpět. Vrací ['read' => řádků s údaji, 'rows' => uložených
+ * řádků, 'units' => počet přepsaných jednotek, 'skipped' => přeskočených, 'unknown' => [označení neznámých jednotek],
+ * 'problems' => [věty k přeskočeným řádkům], 'notes' => [věty k uloženým řádkům, kde jsme něco domysleli], 'as_of' => den].
+ */
+function accounts_import_text(string $text, string $asOf): array
+{
+    $byName = [];
+    foreach (all_units() as $un) {
+        $byName[mb_strtolower(unit_name($un))] = (int) $un['id'];
+        $byName[mb_strtolower($un['entrance'] . '/' . $un['number'])] = (int) $un['id'];
+    }
+    $num = fn(string $v) => (float) str_replace([' ', "\u{a0}", 'Kč', ','], ['', '', '', '.'], $v);
+    $res = ['read' => 0, 'rows' => 0, 'units' => 0, 'skipped' => 0, 'unknown' => [], 'problems' => [], 'notes' => []];
+    $asOf = valid_date($asOf) ? $asOf : date('Y-m-d');
+    $text = (string) preg_replace('/^\xEF\xBB\xBF/', '', bank_utf8($text));
+    $first = true;
+    $seen = [];
+    foreach (preg_split('/\R/u', $text) ?: [] as $i => $line) {
+        if (trim($line, " \t\u{a0};") === '') {
+            continue;   // prázdný řádek
+        }
+        $n = $i + 1;
+        $cells = array_map('trim', preg_split('/[;\t]/', $line));
+        $isFirst = $first;
+        $first = false;
+        $noNumber = count($cells) >= 3 && !preg_match('/\d/', $cells[1] . $cells[2]);
+        if ($isFirst && $noNumber) {
+            continue;   // záhlaví zkopírované s tabulkou
+        }
+        $res['read']++;
+        if (count($cells) < 3 || $cells[0] === '' || $noNumber) {
+            $res['skipped']++;
+            $res['problems'][] = "Řádek $n: " . match (true) {
+                count($cells) < 3 && substr_count($line, ',') >= 2 => 'sloupce jsou oddělené čárkou – oddělte je středníkem nebo tabulátorem',
+                count($cells) < 3 => 'má sloupců ' . count($cells) . ' („' . mb_strimwidth(trim($line), 0, 40, '…') . '“), čekáme aspoň tři: jednotku, měsíční zálohu a stav účtu',
+                $cells[0] === '' => 'v prvním sloupci chybí označení jednotky',
+                default => 'záloha „' . $cells[1] . '“ ani stav účtu „' . $cells[2] . '“ není číslo',
+            };
+            continue;
+        }
+        $unitId = $byName[mb_strtolower(str_replace(' ', '', $cells[0]))] ?? null;
+        if (!$unitId) {
+            $res['skipped']++;
+            $res['unknown'][] = $cells[0];
+            $res['problems'][] = "Řádek $n: jednotka „" . mb_strimwidth($cells[0], 0, 40, '…') . '“ na webu neexistuje';
+            continue;
+        }
+        foreach ([1 => 'měsíční záloha', 2 => 'stav účtu'] as $c => $label) {
+            if ($cells[$c] !== '' && !preg_match('/\d/', $cells[$c])) {
+                $res['notes'][] = "Řádek $n: $label „" . mb_strimwidth($cells[$c], 0, 30, '…') . '“ není číslo – uložilo se 0 Kč';
+            }
+        }
+        if (isset($seen[$unitId])) {
+            $res['notes'][] = "Řádek $n: jednotka „" . $cells[0] . '“ je v seznamu podruhé (poprvé na řádku ' . $seen[$unitId] . ') – platí tento pozdější řádek';
+        }
+        $seen[$unitId] = $n;
+        q('DELETE FROM unit_accounts WHERE unit_id = ?', [$unitId]);
+        q('INSERT INTO unit_accounts (unit_id, prescribed, balance, vs, as_of, note) VALUES (?,?,?,?,?,?)', [$unitId, $num($cells[1]), $num($cells[2]), mb_substr(preg_replace('/\D/', '', $cells[3] ?? ''), 0, 10),
+            $asOf, mb_substr($cells[4] ?? '', 0, 250)]);
+        $res['rows']++;
+    }
+    $res['units'] = count($seen);
+    return $res + ['as_of' => $asOf];
+}
+/** Zpráva po „Nahrát z účetnictví“: [text, druh hlášky ok|info|error]. $example je označení jednotky, jak ho web zná. */
+function accounts_import_message(array $r, string $example = '48A/1'): array
+{
+    $list = function (array $items, int $max = 5): string {
+        return $items ? ' ' . implode('. ', array_slice($items, 0, $max)) . (count($items) > $max ? ' … a další (' . (count($items) - $max) . ')' : '') . '.' : '';
+    };
+    $format = ' Každý řádek má mít tvar ' . ACCOUNTS_IMPORT_FORMAT . ' – sloupce oddělené středníkem nebo tabulátorem (tak je vloží kopírování z Excelu), záporný stav je nedoplatek. Jednotku pište stejně jako na webu, např. ' . $example . '.';
+    if ($r['read'] === 0) {
+        return ['Nic se nenahrálo: ve vloženém textu není žádný řádek s údaji.' . $format, 'error'];
+    }
+    $counts = 'přečteno řádků ' . $r['read'] . ', aktualizováno jednotek ' . $r['units'] . ', přeskočeno řádků ' . $r['skipped'];
+    if ($r['rows'] === 0) {
+        return ["Nic se nenahrálo ($counts)." . $list($r['problems']) . $format, 'error'];
+    }
+    $where = ' Stav jednotek ke dni ' . cz_date($r['as_of']) . ' je v tabulce Jednotky na této stránce; vlastníci ho vidí v části Platby a zálohy.';
+    if ($r['skipped']) {
+        return ["Nahráno jen zčásti: $counts." . $list($r['problems']) . $list($r['notes'], 3) . $where . ' Přeskočené řádky opravte a vložte znovu – stačí jen ty.' . $format, 'info'];
+    }
+    return ["Nahráno: $counts." . $list($r['notes'], 3) . $where, $r['notes'] ? 'info' : 'ok'];
+}
+
+/**
+ * Proč se z výpisu nenačetla žádná příchozí platba – volá se, když bank_parse() nic nevrátí. Vrací větu, co je v souboru
+ * špatně (druh souboru, chybějící sloupce záhlaví, jen odchozí platby, nečitelná data).
+ */
+function bank_statement_problem(string $data): string
+{
+    if (($kind = import_file_kind($data)) !== '') {
+        return "Soubor je $kind, ne textový výpis.";
+    }
+    if (trim($data) === '') {
+        return 'Soubor je prázdný.';
+    }
+    if (preg_match('/^\s*</', $data)) {
+        return 'Soubor je XML nebo HTML (např. výpis camt.053 či uložená stránka bankovnictví), ten načíst neumíme.';
+    }
+    if (preg_match('/^07[45]/m', $data)) {
+        $items = $in = 0;
+        foreach (preg_split('/\R/', bank_utf8($data)) as $line) {
+            if (str_starts_with($line, '075') && mb_strlen($line) >= 97) {
+                $items++;
+                $in += in_array(mb_substr($line, 60, 1), ['2', '5'], true) ? 1 : 0;
+            }
+        }
+        return $items === 0 ? 'Výpis GPC neobsahuje žádný úplný řádek pohybu (řádky začínající 075) – soubor je nejspíš oříznutý, nebo za období nebyl žádný pohyb.'
+            : "Ve výpisu GPC je pohybů $items, ale žádná příchozí platba – jsou to jen odchozí platby.";
+    }
+    $lines = array_values(array_filter(preg_split('/\R/', bank_utf8((string) preg_replace('/^\xEF\xBB\xBF/', '', $data))), fn($l) => trim($l) !== ''));
+    $norm = fn(string $s) => mb_strtolower(trim(trim($s), '"'));
+    $names = ['date' => 'Datum', 'amount' => 'Částka (nebo Objem)', 'vs' => 'VS'];
+    $best = null;   // [počet nalezených povinných sloupců, pořadí řádku, chybějící, oddělovač, sloupce]
+    foreach (array_slice($lines, 0, 40) as $i => $line) {
+        foreach ([';', ',', "\t"] as $try) {
+            $col = bank_csv_cols(array_map($norm, str_getcsv($line, $try)));
+            $missing = array_values(array_filter(array_keys($names), fn($k) => $col[$k] === null));
+            if ($best === null || 3 - count($missing) > $best[0]) {
+                $best = [3 - count($missing), $i + 1, $missing, $try, $col];
+            }
+        }
+        if ($best[0] === 3) {
+            break;
+        }
+    }
+    if ($best[0] === 0) {
+        return 'V souboru jsme nenašli řádek se záhlavím sloupců. Soubor začíná „' . mb_strimwidth(trim($lines[0]), 0, 60, '…') . '“.';
+    }
+    if ($best[0] < 3) {
+        return 'V záhlaví (' . $best[1] . '. neprázdný řádek) chybí sloupec ' . implode(' a ', array_map(fn($k) => $names[$k], $best[2])) . '. Našli jsme: „' . mb_strimwidth(trim($lines[$best[1] - 1]), 0, 80, '…') . '“.';
+    }
+    $rows = $badDate = $notIn = 0;
+    foreach (array_slice($lines, $best[1]) as $line) {
+        $c = str_getcsv($line, $best[3]);
+        $rows++;
+        $raw = trim((string) ($c[$best[4]['date']] ?? ''));
+        if (!preg_match('/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/', $raw) && !preg_match('/^\d{4}-\d{2}-\d{2}/', $raw)) {
+            $badDate++;
+        } elseif ((float) str_replace([' ', "\u{a0}", ','], ['', '', '.'], trim((string) ($c[$best[4]['amount']] ?? ''))) <= 0) {
+            $notIn++;
+        }
+    }
+    if ($rows === 0) {
+        return 'Soubor má jen záhlaví, žádné řádky s platbami.';
+    }
+    return "Záhlaví je v pořádku, ale mezi řádky ($rows) není žádná příchozí platba" . ($notIn ? ": odchozích nebo nulových je $notIn" : '')
+        . ($badDate ? ($notIn ? ', ' : ': ') . "s nečitelným datem $badDate (čekáme 5.11.2026 nebo 2026-11-05)" : '') . '.';
+}
+/** Zpráva po načtení výpisu: kolik plateb v souboru bylo, kolik je nových, spárovaných a kde je najít. */
+function bank_upload_message(int $inFile, int $new, int $matched, int $unmatched): string
+{
+    return "Výpis načten: příchozích plateb v souboru $inFile, z toho nových plateb $new, spárováno s jednotkou $matched"
+        . ($unmatched ? ", nespárováno $unmatched – přiřaďte je níže v tabulce Příchozí platby" : '') . '.'
+        . ($inFile > $new ? ' Už dříve načtené platby se přeskočily (' . ($inFile - $new) . ').' : '')
+        . ($matched ? ' Spárované platby jsou započtené ve stavu jednotek v tabulce Jednotky.' : '');
+}
+/** Co má výpis obsahovat – připojuje se ke každé chybě nahrání výpisu. */
+function bank_statement_expected(): string
+{
+    return ' Nahrajte výpis ve formátu GPC/ABO (v bankovnictví bývá jako export pro účetnictví), nebo CSV: řádek záhlaví se sloupci Datum, Částka (nebo Objem) a VS, oddělovač středník, čárka nebo tabulátor, kódování UTF-8 nebo Windows-1250. Z výpisu se berou jen příchozí platby.';
 }

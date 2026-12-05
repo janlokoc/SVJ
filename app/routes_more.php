@@ -162,43 +162,29 @@ $adminAccounts = function () {
     if ($GLOBALS['METHOD'] === 'POST') {
         $action = post('action');
         if ($action === 'import') {
-            $byName = [];
-            foreach (all_units() as $un) {
-                $byName[mb_strtolower(unit_name($un))] = (int) $un['id'];
-                $byName[mb_strtolower($un['entrance'] . '/' . $un['number'])] = (int) $un['id'];
+            // Řádky se ukládají jeden po druhém (dobré se uloží, špatné přeskočí) – zpráva říká, co se opravdu stalo.
+            $r = accounts_import_text((string) ($_POST['text'] ?? ''), post('as_of'));
+            $units = all_units();
+            [$msg, $type] = accounts_import_message($r, $units ? unit_name($units[0]) : '48A/1');
+            audit('Platby na jednotku: import', 'jednotek ' . $r['rows'] . ($r['unknown'] ? ', nerozpoznáno ' . count($r['unknown']) : ''));
+            flash($msg, $type);
+            if ($type !== 'ok') {
+                flash_link('/assets/' . ACCOUNTS_SAMPLE, 'Stáhnout vzorový soubor (CSV)');
             }
-            $num = fn(string $v) => (float) str_replace([' ', "\u{a0}", 'Kč', ','], ['', '', '', '.'], $v);
-            $ok = 0;
-            $unknown = [];
-            foreach (preg_split('/\R/u', (string) ($_POST['text'] ?? '')) as $line) {
-                $cells = array_map('trim', preg_split('/[;\t]/', $line));
-                if (count($cells) < 3 || $cells[0] === '' || !preg_match('/\d/', $cells[1] . $cells[2])) {
-                    continue;   // prázdný řádek nebo záhlaví
-                }
-                $unitId = $byName[mb_strtolower(str_replace(' ', '', $cells[0]))] ?? null;
-                if (!$unitId) {
-                    $unknown[] = $cells[0];
-                    continue;
-                }
-                q('DELETE FROM unit_accounts WHERE unit_id = ?', [$unitId]);
-                q('INSERT INTO unit_accounts (unit_id, prescribed, balance, vs, as_of, note) VALUES (?,?,?,?,?,?)', [$unitId, $num($cells[1]), $num($cells[2]), mb_substr(preg_replace('/\D/', '', $cells[3] ?? ''), 0, 10),
-                    valid_date(post('as_of')) ? post('as_of') : date('Y-m-d'), mb_substr($cells[4] ?? '', 0, 250)]);
-                $ok++;
-            }
-            audit('Platby na jednotku: import', "jednotek $ok" . ($unknown ? ', nerozpoznáno ' . count($unknown) : ''));
-            flash("Nahráno jednotek: $ok." . ($unknown ? ' Nerozpoznané jednotky: ' . implode(', ', array_slice($unknown, 0, 10)) . '.' : ''), $ok ? 'ok' : 'error');
             redirect('/admin/platby');
         }
         if ($action === 'bank_upload') {
             $f = $_FILES['statement'] ?? null;
-            $data = $f && ($f['error'] ?? 1) === UPLOAD_ERR_OK && $f['size'] < 5_000_000 ? (string) file_get_contents($f['tmp_name']) : '';
+            $problem = import_upload_problem($f, 4_999_999, '5 MB');
+            $data = $problem === '' ? (string) file_get_contents($f['tmp_name']) : '';
             $txs = $data !== '' ? bank_parse($data) : [];
             if (!$txs) {
-                flash('Ve výpisu jsme nenašli žádnou příchozí platbu. Nahrajte výpis ve formátu GPC/ABO nebo CSV (se sloupci Datum, Částka/Objem a VS).', 'error');
+                flash(($problem !== '' ? $problem : bank_statement_problem($data)) . bank_statement_expected(), 'error');
+                flash_link('/assets/' . BANK_SAMPLE, 'Stáhnout vzorový výpis (CSV)');
             } else {
                 [$new, $matched, $unmatched] = bank_store($txs, 'soubor');
                 audit('Platby na jednotku: výpis z banky', "plateb $new, spárováno $matched");
-                flash("Výpis načten: nových plateb $new, spárováno s jednotkou $matched" . ($unmatched ? ", nespárováno $unmatched – přiřaďte je níže" : '') . '. Už dříve načtené platby se přeskočily.');
+                flash(bank_upload_message(count($txs), $new, $matched, $unmatched), $unmatched ? 'info' : 'ok');
             }
             redirect('/admin/platby#banka');
         }
@@ -234,11 +220,7 @@ $adminAccounts = function () {
             redirect('/admin/platby#upominky');
         }
     }
-    bank_ready();
-    render('admin/accounts', ['title' => 'Platby na jednotku', 'errors' => $errors, 'bank' => bank_paid_since(),
-        'bankTx' => all('SELECT * FROM bank_tx WHERE amount > 0 ORDER BY unit_id > 0, tx_date DESC, id DESC LIMIT 60'), 'fioAccounts' => function_exists('fio_accounts') ? fio_accounts() : [], 'remind' => bank_remind_settings(),
-        'rows' => all('SELECT un.*, a.prescribed, a.balance, a.vs, a.as_of, a.reminded_at, (SELECT COUNT(*) FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE uu.unit_id = un.id AND u.active = 1) AS accounts
-            FROM units un LEFT JOIN unit_accounts a ON a.unit_id = un.id ORDER BY un.entrance, un.number + 0, un.number'), 'iban' => cz_iban(setting('account'))]);
+    render('admin/accounts', ['title' => 'Platby na jednotku', 'errors' => $errors] + accounts_admin_data());
 };
 $route('GET', '/admin/platby', $adminAccounts);
 $route('POST', '/admin/platby', $adminAccounts);

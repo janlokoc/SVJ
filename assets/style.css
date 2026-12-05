@@ -3088,3 +3088,16 @@ body.lp { position: relative; }
 .stats-kpi { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
 .stats-kpi li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: .92rem; }
 .stats-kpi strong { display: block; font-size: 1.8rem; line-height: 1.1; color: var(--ink); margin-bottom: .2rem; }
+/* Platby na jednotku (12/2026): stav nahoře, jednotky hned pod ním, podrobnosti a jednorázové věci sbalené. */
+.acc-asof { margin: -.75rem 0 1rem; }
+.acc-more { margin-top: .25rem; }
+.acc-more summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+.acc-more ul { margin: .6rem 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+#jednotky { margin: 1.5rem 0; }
+#jednotky h2 { font-size: 1.3rem; }
+@media (max-width: 760px) {
+  .bank-tx .inline-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  .bank-tx select { max-width: 100%; }
+  #akce .btn, #akce form { width: 100%; }
+  #akce form .btn { width: 100%; }
+}
