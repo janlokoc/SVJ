@@ -20,6 +20,7 @@ $_SERVER['HTTP_HOST'] = 'dum.test.invalid';
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 require $root . '/vendor/autoload.php';
 require $root . '/app/lib.php';
+require_once $root . '/app/slowlog_lib.php';
 require __DIR__ . '/TestCase.php';
 // Testy počítají s výchozím stavem beta programu „vypnuto“; každý test si funkce zapíná sám
 // (migrace platformy v29 je na nové databázi přepne do bety – ta má vlastní test v BetaMarkersTest).

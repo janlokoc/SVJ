@@ -11,7 +11,7 @@ if (!support_mode() && empty($GLOBALS['DEMO']) && sched_is_due()) {
             fastcgi_finish_request();
         }
         try {
-            sched_run();
+            function_exists('slow_log_bg') ? slow_log_bg('naplanovane', fn() => sched_run()) : sched_run();
         } catch (Throwable $e) {
             error_log('SVJ web, naplánované odeslání: ' . $e->getMessage());
         }

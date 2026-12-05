@@ -254,7 +254,7 @@ function daily_tasks_schedule(?int $hour = null, ?bool $cronHealthy = null, ?boo
         return 'cron';
     }
     if (!function_exists('fastcgi_finish_request')) {   // hosting bez PHP-FPM (cgi-fcgi): odpověď nejde odeslat dřív
-        daily_tasks($cronRequest ? 8.0 : 2.0);
+        function_exists('slow_log_bg') ? slow_log_bg('denni-ulohy', fn() => daily_tasks($cronRequest ? 8.0 : 2.0)) : daily_tasks($cronRequest ? 8.0 : 2.0);
         return 'now';
     }
     register_shutdown_function(function () {

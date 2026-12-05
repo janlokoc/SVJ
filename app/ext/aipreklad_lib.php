@@ -219,7 +219,7 @@ function aif_tr_queue(string $kind, int $id): void
             fastcgi_finish_request();
         }
         try {
-            aif_translate($kind, $id);
+            function_exists('slow_log_bg') ? slow_log_bg('preklad', fn() => aif_translate($kind, $id)) : aif_translate($kind, $id);
         } catch (Throwable $e) {
             error_log('SVJ web, strojový překlad: ' . $e->getMessage());
         }

@@ -14,6 +14,10 @@ $GLOBALS['TIMING'] = [['start', $_SERVER['REQUEST_TIME_FLOAT'] ?? microtime(true
 $tmark = function (string $name): void { $GLOBALS['TIMING'][] = [$name, microtime(true)]; };
 require __DIR__ . '/app/lib.php';
 $tmark('lib');
+require __DIR__ . '/app/slowlog_lib.php';
+if (PHP_SAPI !== 'cli') {
+    slow_log_register();   // pomalé požadavky (přes 3 s) do storage/slow.log – i v produkci, bez osobních údajů
+}
 if (is_staging()) {
     header_register_callback(function () use ($tmark) {
         $tmark('send');
@@ -467,7 +471,7 @@ if (function_exists('inbound_marker') && !$IS_PLATFORM && !support_mode() && is_
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
         }
-        inbound_apply_pending();
+        slow_log_bg('odpovedi', fn() => inbound_apply_pending());
     });
 }
 // Fronta e-mailů (limit hostingu): čekající zprávy odcházejí po vyřízení požadavku, nejvýš jednou za minutu.
@@ -476,7 +480,7 @@ if (function_exists('mailq_run') && is_file(mailq_marker())) {
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();   // návštěvník nečeká na odeslání
         }
-        mailq_run();
+        slow_log_bg('fronta-emailu', fn() => mailq_run());
     });
 }
 
