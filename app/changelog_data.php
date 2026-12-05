@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.05.3', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Přehlednější Platby a Nastavení webu', 'items' => [
+    ['version' => '2026.12.05.3', 'date' => '2026-12-05', 'title' => 'Přehlednější Platby a Nastavení webu', 'items' => [
         ['fix', 'Platby a účetnictví začínají souhrnem – kolik jednotek má nedoplatek a kolik dluží – a nejčastějšími úkony; nastavení a mazání jsou až dole.'],
         ['fix', 'Když se nahrání stavu z účetnictví, výpisu z banky nebo souboru z POHODY nepovede, web řekne, který řádek nebo sloupec je špatně a jak má soubor vypadat; ke stažení jsou vzorové soubory.'],
         ['fix', 'Po nahrání web vypíše, kolik řádků přečetl, kolik jednotek aktualizoval a co přeskočil.'],
