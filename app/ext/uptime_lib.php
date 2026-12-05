@@ -149,6 +149,16 @@ function uptime_current(?array $config = null, ?callable $http = null, ?int $now
     return $d;
 }
 
+/** Je v tabulce dostupnosti aspoň jedna pomlčka (období bez měření)? Jen tehdy se pod ní pomlčka vysvětluje. */
+function uptime_has_gap(array $monitors): bool
+{
+    foreach ($monitors as $m) {
+        if (($m['month'] ?? null) === null || ($m['prev'] ?? null) === null || ($m['d90'] ?? null) === null) {
+            return true;
+        }
+    }
+    return false;
+}
 /** Procenta česky: 100 %, 99,98 %; bez čísla pomlčka. */
 function uptime_fmt(?float $p): string
 {

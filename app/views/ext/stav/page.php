@@ -28,7 +28,7 @@ $recent = function_exists('changelog') ? array_slice(changelog(), 0, 5) : []; ?>
         <td><?= e(uptime_fmt($m['d90'])) ?></td>
       </tr><?php endforeach ?></tbody>
     </table></div>
-    <p class="muted"><small>Cíl je 99,5 % v kalendářním měsíci. Načteno <?= e(cz_date(date('Y-m-d', $uptime['at']))) ?> v <?= date('G:i', $uptime['at']) ?>; čísla se obnovují přibližně po čtvrthodině. Pomlčka znamená, že za to období měření ještě neběželo.<?php if ($monitor !== ''): ?> Historii výpadků najdete na <a href="<?= e($monitor) ?>" rel="noopener noreferrer" target="_blank">stránce měření</a>.<?php endif ?></small></p>
+    <p class="muted"><small>Cíl je 99,5 % v kalendářním měsíci. Načteno <?= e(cz_date(date('Y-m-d', $uptime['at']))) ?> v <?= date('G:i', $uptime['at']) ?>; čísla se obnovují přibližně po čtvrthodině.<?= uptime_has_gap($uptime['monitors']) ? ' Pomlčka znamená, že za to období měření ještě neběželo.' : '' ?><?php if ($monitor !== ''): ?> Historii výpadků najdete na <a href="<?= e($monitor) ?>" rel="noopener noreferrer" target="_blank">stránce měření</a>.<?php endif ?></small></p>
     <?php elseif ($monitor !== ''): ?><p>Dostupnost hlídá nezávislá služba mimo náš server a historii výpadků zveřejňuje: <a href="<?= e($monitor) ?>" rel="noopener noreferrer" target="_blank">stránka s měřením dostupnosti</a>.</p>
     <?php else: ?><p class="muted">Veřejné měření dostupnosti připravujeme. Do té doby nám výpadek nahlaste na <?= pset('contact_email') !== '' ? '<a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>' : 'kontaktní e-mail' ?>.</p><?php endif ?>
   </section>

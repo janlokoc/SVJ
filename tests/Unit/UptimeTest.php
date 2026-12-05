@@ -155,4 +155,14 @@ final class UptimeTest extends TestCase
         $this->assertStringContainsString('<strong>výpadek</strong>', $html);
         $this->assertStringContainsString('stránce měření', $html);
     }
+
+    public function testDashIsExplainedOnlyWhenTableHasOne(): void
+    {
+        // 12/2026: věta o pomlčce se vypisovala i pod tabulkou bez jediné pomlčky.
+        $full = ['month' => 100.0, 'prev' => 99.9, 'd90' => 99.95];
+        $this->assertFalse(uptime_has_gap([$full, $full]));
+        $this->assertTrue(uptime_has_gap([$full, ['month' => 100.0, 'prev' => null, 'd90' => 100.0]]));
+        $this->assertFalse(uptime_has_gap([]));
+        $this->assertStringContainsString("uptime_has_gap(\$uptime['monitors']) ? ' Pomlčka znamená", (string) file_get_contents(__DIR__ . '/../../app/views/ext/stav/page.php'));
+    }
 }
