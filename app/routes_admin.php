@@ -641,21 +641,22 @@ $route('GET', '/admin/nastaveni', function () {
 });
 $route('POST', '/admin/nastaveni', function () {
     require_admin();
+    $back = settings_return_path(post('sekce'));   // zpět k části, jejíž tlačítko Uložit správce stiskl (i po chybě)
     if (post('site_url') !== '' && !preg_match('~^https?://[A-Za-z0-9.\-]+(:\d+)?(/[^\s]*)?$~', post('site_url'))) {
         flash('Adresa webu musí začínat https:// (např. https://www.vase-svj.cz). Nastavení nebylo uloženo.', 'error');
-        redirect('/admin/nastaveni');
+        redirect($back);
     }
     if (post('mail_from') !== '' && !filter_var(post('mail_from'), FILTER_VALIDATE_EMAIL)) {
         flash('Adresa odesílatele e-mailů nemá správný tvar. Nastavení nebylo uloženo.', 'error');
-        redirect('/admin/nastaveni');
+        redirect($back);
     }
     if (post('mail_reply_to') !== '' && !filter_var(post('mail_reply_to'), FILTER_VALIDATE_EMAIL)) {
         flash('Adresa pro odpovědi na e-maily nemá správný tvar. Nastavení nebylo uloženo.', 'error');
-        redirect('/admin/nastaveni');
+        redirect($back);
     }
     if (post('site_name') === '' || post('site_title') === '') {
         flash('Název společenství a krátký název na web nesmí být prázdné. Nastavení nebylo uloženo.', 'error');
-        redirect('/admin/nastaveni');
+        redirect($back);
     }
     $save = fn(string $k, string $v) => q('INSERT INTO settings (`key`, value) VALUES (?,?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value', [$k, $v]);
     // Logo: obrázek PNG nebo JPG; staré se při výměně smaže.
@@ -666,7 +667,7 @@ $route('POST', '/admin/nastaveni', function () {
         $up = in_array($ext, ['png', 'jpg', 'jpeg'], true) && (int) $_FILES['logo']['size'] <= 1048576 ? store_upload($_FILES['logo']) : 'Logo musí být obrázek PNG nebo JPG do 1 MB.';
         if (is_string($up)) {
             flash($up . ' Nastavení nebylo uloženo.', 'error');
-            redirect('/admin/nastaveni');
+            redirect($back);
         }
         if (preg_match('/^[a-f0-9]{32}\.[a-z]+$/', setting('logo'))) {
             @unlink(UPLOAD_DIR . '/' . setting('logo'));
@@ -730,7 +731,7 @@ $route('POST', '/admin/nastaveni', function () {
     if (preg_match('/^[a-z]{2,20}$/', post('sekce'))) {
         $_SESSION['settings_saved'] = post('sekce');
     }
-    redirect('/admin/nastaveni');
+    redirect($back);
 });
 
 // ---------- Zprávy e-mailem ----------
