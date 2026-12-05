@@ -36,7 +36,7 @@ const ZADOST_MAX = 3000;
 
 $GLOBALS['EXT_RESIDENT_NAV']['/zadosti'] = ['Žádosti', fn() => zadost_enabled()];
 $GLOBALS['EXT_ADMIN_NAV']['/admin/zadosti'] = ['Žádosti obyvatel', 'Dům a lidé'];
-$GLOBALS['EXT_MENU']['zadosti'] = ['Žádosti a formuláře', fn() => zadost_enabled(), fn(bool $on) => zadost_setting('zadosti_enabled', $on ? '1' : '0')];
+$GLOBALS['EXT_MENU']['zadosti'] = ['Žádosti obyvatel', fn() => zadost_enabled(), fn(bool $on) => zadost_setting('zadosti_enabled', $on ? '1' : '0')];
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'zadost_ready', 'tables' => ['zadosti', 'zadost_files', 'unit_facts']];
 
 // Detail jednotky v administraci: údaje ze schválených žádostí (počet osob, podnájem, účet pro přeplatek).
@@ -412,12 +412,12 @@ function zadost_notify_admins(array $z): void
     $link = absolute_url('/admin/zadosti/' . $z['id']);
     foreach ($admins as $a) {
         if (filter_var($a['email'], FILTER_VALIDATE_EMAIL)) {
-            send_mail($a['email'], 'Nová žádost: ' . $what . ' – ' . site('name'),
+            send_mail($a['email'], 'Nová žádost obyvatele: ' . $what . ' – ' . site('name'),
                 "Dobrý den,\n\nna webu " . site('name') . ' podal(a) ' . $z['user_name'] . " žádost: $what.\n\nVyřídit: $link\n");
         }
     }
     if ($admins && function_exists('push_notify')) {
-        push_notify(array_map('intval', array_column($admins, 'id')), site('name'), 'Nová žádost: ' . $what, '/admin/zadosti/' . $z['id']);
+        push_notify(array_map('intval', array_column($admins, 'id')), site('name'), 'Nová žádost obyvatele: ' . $what, '/admin/zadosti/' . $z['id']);
     }
 }
 /** Obyvateli: žádost vyřízena / vrácena. */

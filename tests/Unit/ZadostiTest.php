@@ -96,7 +96,7 @@ final class ZadostiTest extends TestCase
         $id = zadost_create($this->owner, 'osoby', $this->unit, ['persons' => '3', 'from' => '2026-12-01']);
         $this->assertIsInt($id);
         $mails = $this->decoded();
-        $this->assertNotEmpty(array_filter($mails, fn($m) => str_starts_with($m['subject'], 'Nová žádost: Počet osob v bytě')), 'výbor dostal e-mail');
+        $this->assertNotEmpty(array_filter($mails, fn($m) => str_starts_with($m['subject'], 'Nová žádost obyvatele: Počet osob v bytě')), 'výbor dostal e-mail');
         $this->assertSame(1, zadost_pending());
         $this->assertSame('—', zadost_current(zadost_get($id)));
         $z = $this->approve($id);

@@ -2,7 +2,7 @@
 $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : ''; ?>
 <section class="wrap lp-section lp-page-head">
   <h1>API pro dodavatele</h1>
-  <p class="lead">Plňte web domu daty přímo ze svého programu: <strong>odečty měřidel</strong> (odečtové firmy), <strong>předpisy záloh, pohledávky a platby</strong> (účetní programy a správci), <strong>aktuality</strong> a přehled <strong>závad</strong>. Vlastníci pak vše vidí na webu svého domu a v telefonu.</p>
+  <p class="lead">Plňte web domu daty přímo ze svého programu: <strong>odečty měřidel</strong> (odečtové firmy), <strong>předpisy záloh, pohledávky a platby</strong> (účetní programy a správcovské firmy), <strong>aktuality</strong> a přehled <strong>závad</strong>. Vlastníci pak vše vidí na webu svého domu a v telefonu.</p>
   <p><a class="btn" href="<?= url('/api/openapi.json') ?>">Popis OpenAPI 3.1 (JSON)</a><?php if ($contact !== ''): ?> <span class="muted">Dotazy: <?= e($contact) ?></span><?php endif ?></p>
 </section>
 <section class="wrap lp-section narrow api-docs">
@@ -13,7 +13,7 @@ $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('cont
     <li>Každý požadavek posílejte s hlavičkou <code>Authorization: Bearer swk_…</code> na <code>https://&lt;dům&gt;.spolecnyweb.cz/api/v1/…</code>.</li>
   </ol>
   <p class="hint">API je součástí placených edic webu (Standard, Premium); konto bytu (předpisy a platby) edice Premium.</p>
-  <p>Aplikace, kterou používá přímo člen výboru (typicky AI asistent), klíč nepotřebuje: přihlásí se přes <a href="#oauth">OAuth</a> a správce jí na webu domu povolí, co smí.</p>
+  <p>Aplikace, kterou používá přímo člen výboru (typicky AI asistent), klíč nepotřebuje: přihlásí se přes <a href="#oauth">OAuth</a> a správce webu jí na webu domu povolí, co smí.</p>
 
   <h2>Oprávnění klíče</h2>
   <ul><?php foreach (API_SCOPES as $k => $label): ?><li><code><?= e($k) ?></code> – <?= e($label) ?></li><?php endforeach ?></ul>

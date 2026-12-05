@@ -1872,7 +1872,7 @@ function print_source_css(string $path, ?string $today = null): string
 const ADMIN_NAV_BASE = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Statistiky správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/shromazdeni' => 'Shromáždění', '/admin/terminy' => 'Termíny',
     '/admin/hlasovani' => 'Hlasování', '/admin/ankety' => 'Ankety', '/admin/ukoly' => 'Úkoly a usnesení', '/admin/dodavatele' => 'Dodavatelé', '/admin/platby' => 'Platby na jednotku',
     '/admin/vyveska' => 'Vývěska', '/admin/kontakty' => 'Kontakty', '/admin/jednotky' => 'Jednotky', '/admin/uzivatele' => 'Uživatelé', '/admin/zavady' => 'Závady a požadavky',
-    '/admin/odecty' => 'Odečty', '/admin/revize' => 'Revize', '/admin/rezervace' => 'Prostory a rezervace', '/admin/klice' => 'Klíče a čipy',
+    '/admin/odecty' => 'Odečty měřidel', '/admin/revize' => 'Revize a údržba', '/admin/rezervace' => 'Prostory a rezervace', '/admin/klice' => 'Klíče a čipy',
     '/admin/pruvodce' => 'Průvodce nastavením', '/admin/napoveda' => 'Nápověda', '/admin/nastaveni' => 'Nastavení webu', '/admin/zaznamy' => 'Záznamy', '/admin/zaloha' => 'Záloha dat'];
 /** Slova, podle kterých hledání (i pole v menu) najde stránku administrace, i když nejsou v jejím názvu. */
 const ADMIN_SEARCH_WORDS = [
@@ -1902,7 +1902,7 @@ const ADMIN_HUBS = [
     ['Převod a napojení', ['/admin/prevod', '/admin/api']],
     ['Průvodce a nápověda', ['/admin/pruvodce', '/admin/napoveda', '/admin/novinky']],
     ['Co je potřeba', ['/admin/autopilot', '/admin/prehled-spravy']],
-    ['Žádosti a závady', ['/admin/zavady', '/admin/zadosti']],
+    ['Závady a žádosti obyvatel', ['/admin/zavady', '/admin/zadosti']],
     ['Prostory, klíče a rezervace', ['/admin/rezervace', '/admin/klice']],
 ];
 function all_units(): array

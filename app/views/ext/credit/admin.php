@@ -5,7 +5,7 @@ $iban = cz_iban(pset('account'));
 ?>
 <div class="wrap page">
   <header class="page-head"><h1>Kredit služeb</h1>
-    <p class="lead">Z předplaceného kreditu se platí služby podle skutečné spotřeby – AI nad rámec edice (1 kredit = 1 Kč), kontroly katastru, SMS zprávy, lustrace exekucí, ověření hlasu přes Bank iD a online shromáždění. Ve výpisu je u každé položky, kdo ji použil a na co. Kredit platí <?= (int) $months ?> měsíců od dobití; zůstatek se dá vrátit při zrušení služby.</p></header>
+    <p class="lead">Z předplaceného kreditu se platí služby podle skutečné spotřeby – AI (ve všech edicích podle spotřeby, 1 kredit = 1 Kč), kontroly katastru, SMS zprávy, lustrace exekucí, ověření hlasu přes Bank iD a shromáždění online. Ve výpisu je u každé položky, kdo ji použil a na co. Kredit platí <?= (int) $months ?> měsíců od dobití; zůstatek se dá vrátit při zrušení služby.</p></header>
 
   <div class="two-col">
     <section class="card">
@@ -36,8 +36,8 @@ $iban = cz_iban(pset('account'));
       </div>
       <?php endif ?>
       <?php if ($partner): ?>
-      <p>Předplatné domu platí správce <strong><?= e($partner['name']) ?></strong>. Dobití se přidá na jeho zálohovou fakturu a kredit připíšeme, až ji zaplatí.</p>
-      <?php if ($partnerPending): ?><p class="callout">Na faktuře správce čeká dobití <strong><?= money_czk((int) $partnerPending[1]['price']) ?></strong><?= $partnerPending[0]['status'] === 'claimed' ? ' – platba je nahlášená a čeká na potvrzení' : '' ?>. Nová objednávka ho nahradí.</p><?php endif ?>
+      <p>Předplatné domu platí správcovská firma <strong><?= e($partner['name']) ?></strong>. Dobití se přidá na jeho zálohovou fakturu a kredit připíšeme, až ji zaplatí.</p>
+      <?php if ($partnerPending): ?><p class="callout">Na faktuře správcovské firmy čeká dobití <strong><?= money_czk((int) $partnerPending[1]['price']) ?></strong><?= $partnerPending[0]['status'] === 'claimed' ? ' – platba je nahlášená a čeká na potvrzení' : '' ?>. Nová objednávka ho nahradí.</p><?php endif ?>
       <?php endif ?>
       <?php if (!$payment || $payment['status'] === 'pending'): ?>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="order">
@@ -47,7 +47,7 @@ $iban = cz_iban(pset('account'));
           <label>Jiná částka (Kč, nejméně <?= CREDIT_TOPUP_MIN ?>) <input type="number" name="custom" min="<?= CREDIT_TOPUP_MIN ?>" max="<?= CREDIT_TOPUP_MAX ?>" step="1" inputmode="numeric"></label>
         </fieldset>
         <?= vat_payer() ? '<p class="hint">K částce se připočte DPH ' . (int) vat_rate_now() . "\u{a0}%; kredit se připíše v částce bez DPH.</p>" : '' ?>
-        <button class="btn" type="submit"><?= $partner ? 'Přidat na fakturu správce' : ($payment ? 'Změnit objednávku' : 'Objednat dobití') ?></button>
+        <button class="btn" type="submit"><?= $partner ? 'Přidat na fakturu správcovské firmy' : ($payment ? 'Změnit objednávku' : 'Objednat dobití') ?></button>
       </form>
       <?php if (!$partner): ?><p class="hint">Dostanete zálohovou fakturu s QR kódem. Po připsání platby kredit připíšeme a pošleme fakturu.</p><?php endif ?>
       <?php endif ?>
@@ -64,7 +64,7 @@ $iban = cz_iban(pset('account'));
         <td data-label="Kdo"><?= $r['by_whom'] !== '' ? e($r['by_whom']) : '<span class="muted">—</span>' ?></td>
         <td data-label="Částka"><?= (int) $r['delta_h'] > 0 ? '+' : '' ?><?= e((int) $r['delta_h'] === 0 ? 'v ceně edice' : credit_money((int) $r['delta_h'])) ?></td></tr><?php endforeach ?>
     </tbody></table>
-    <p class="hint">Posledních 50 pohybů. Částky jsou bez DPH. Použití AI v ceně edice (bez platby) najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.</p>
+    <p class="hint">Posledních 50 pohybů. Částky jsou bez DPH. Použití AI, která kredit nečerpala (týdenní doporučení autopilota, dříve zaplacená použití), najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.</p>
     <?php endif ?>
   </section>
 </div>

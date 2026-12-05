@@ -29,10 +29,10 @@
 <p>Kdo a kdy žádost vyřídil a co se zapsalo, zůstává u žádosti a v historii změn webu.</p>
 
 <h2>4. Správcovská firma</h2>
-<p>Spravuje-li dům správcovská firma, vidí v partnerském portálu v menu <strong>Žádosti</strong> žádosti ze všech svých domů. Tlačítko <strong>Otevřít</strong> ji přihlásí rovnou k žádosti ve webu domu, kde ji vyřídí stejně jako výbor.</p>
+<p>Spravuje-li dům správcovská firma, vidí v partnerském portálu v menu <strong>Žádosti obyvatel</strong> žádosti ze všech svých domů. Tlačítko <strong>Otevřít</strong> ji přihlásí rovnou k žádosti ve webu domu, kde ji vyřídí stejně jako výbor.</p>
 
 <h2>Dobré vědět</h2>
 <ul>
-  <li>Funkce je ve všech edicích. Vypnout ji můžete v <strong>Nastavení → Menu</strong> (položka Žádosti a formuláře); obyvatelům pak zmizí z menu.</li>
+  <li>Funkce je ve všech edicích. Vypnout ji můžete v <strong>Nastavení → Menu</strong> (položka Žádosti obyvatel); obyvatelům pak zmizí z menu.</li>
   <li>Obsah žádostí vidí jen autor a správci webu. E-mail výboru obsahuje jen druh žádosti, jednotku a jméno, ne vyplněné údaje.</li>
 </ul>

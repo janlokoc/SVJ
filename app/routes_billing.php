@@ -91,7 +91,7 @@ $route('GET', '/admin/spravce-domu', function () {
     if (!$t) {
         not_found();
     }
-    render('admin/partner', ['title' => 'Správce domu', 't' => $t, 'partner' => partner_row((int) $t['partner_id'])]);
+    render('admin/partner', ['title' => 'Správce domu (firma)', 't' => $t, 'partner' => partner_row((int) $t['partner_id'])]);
 });
 $route('POST', '/admin/spravce-domu', function () {
     $u = require_admin();

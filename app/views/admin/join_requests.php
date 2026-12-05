@@ -3,7 +3,7 @@ $pending = array_values(array_filter($rows, fn($r) => $r['status'] === 'pending'
 $done = array_values(array_filter($rows, fn($r) => $r['status'] !== 'pending')); ?>
 <div class="wrap page">
   <p><a href="<?= url('/admin/uzivatele') ?>">← Uživatelé</a></p>
-  <header class="page-head"><h1>Odkaz pro obyvatele a žádosti</h1>
+  <header class="page-head"><h1>Odkaz pro obyvatele a žádosti o přiřazení</h1>
     <p class="lead">Obyvatelé se k jednotce přihlásí sami přes odkaz. Účet vznikne, až žádost schválíte – předtím ověřte, že e-mail opravdu patří vlastníkovi nebo nájemníkovi té jednotky.</p></header>
 
   <section class="card join-link" id="odkaz">
@@ -30,7 +30,7 @@ $done = array_values(array_filter($rows, fn($r) => $r['status'] !== 'pending'));
   </section>
 
   <h2>Čeká na schválení <?= $pending ? '<span class="tag">' . count($pending) . '</span>' : '' ?></h2>
-  <?php if (!$pending): ?><p class="empty">Žádná žádost nečeká.</p><?php endif ?>
+  <?php if (!$pending): ?><p class="empty">Žádná žádost o přiřazení k jednotce nečeká.</p><?php endif ?>
   <div class="join-list">
   <?php foreach ($pending as $r): ?>
     <article class="card join-req" id="z<?= (int) $r['id'] ?>">

@@ -127,7 +127,7 @@
         <li>Do <code>storage/config.php</code> přidejte řádek <code>'ai' =&gt; ['api_key' =&gt; 'sk-ant-…'],</code> – klíč nikam jinam nevkládejte a neposílejte.</li>
         <li>Klikněte níže na <strong>Vyzkoušet spojení</strong>. Pak AI pomocník funguje na všech webech (správce ho může vypnout) a AI asistent na webech v edici Premium.</li>
       </ol></details>
-    <p class="hint">Spotřebu platíte Vy z kreditu v Claude Console; společenství mají měsíční limit podle edice (tabulka výše) a mohou si dokoupit AI kredity. Anthropic účtuje <strong>tokeny</strong> (množství textu), web je u každého volání zapisuje.</p>
+    <p class="hint">Spotřebu platíte Vy z kreditu v Claude Console; společenství platí AI podle spotřeby ze svého kreditu služeb (v ceně edice žádná použití nejsou). Anthropic účtuje <strong>tokeny</strong> (množství textu), web je u každého volání zapisuje.</p>
     <p class="h-small">Ceny modelů (Kč za 1 milion tokenů, bez DPH) – výbor domu si model vybírá sám</p>
     <div class="table-wrap"><table class="table" data-no-tools><thead><tr><th>Model</th><th>Vstup</th><th>Výstup</th><th>Dům zaplatí za běžné použití</th></tr></thead><tbody>
       <?php foreach (AI_MODELS as $mid => [$mname, $mshort]): $sfx = $mshort === 'opus' ? '' : '_' . $mshort; ?>

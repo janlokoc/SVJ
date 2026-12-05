@@ -19,7 +19,7 @@ $name = site('full'); $ico = setting('ico'); $addr = setting('address'); ?>
   <p>Schváleno výborem dne ...................... · podpisy ..............................................................</p>
 
   <h1 class="page-break">Informace o zpracování osobních údajů</h1>
-  <p><?= e($name) ?> zpracovává osobní údaje vlastníků a uživatelů jednotek, aby mohlo spravovat dům: vést seznam členů, svolávat shromáždění, vybírat zálohy a příspěvky, rozúčtovávat služby, vyřizovat závady a žádosti a provozovat web domu. Údaje zpracovává jen v nezbytném rozsahu a předává je pouze tomu, kdo pro společenství pracuje (provozovatel webu, účetní či správce, odečtová firma, dodavatelé oprav).</p>
+  <p><?= e($name) ?> zpracovává osobní údaje vlastníků a uživatelů jednotek, aby mohlo spravovat dům: vést seznam členů, svolávat shromáždění, vybírat zálohy a příspěvky, rozúčtovávat služby, vyřizovat závady a žádosti a provozovat web domu. Údaje zpracovává jen v nezbytném rozsahu a předává je pouze tomu, kdo pro společenství pracuje (provozovatel webu, účetní či správcovská firma, odečtová firma, dodavatelé oprav).</p>
   <p>Máte právo na přístup ke svým údajům, jejich opravu, výmaz (pokud je společenství nepotřebuje k plnění povinností), omezení zpracování a vznést námitku. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (uoou.gov.cz). Dotazy směřujte na výbor: .......................................</p>
 
   <h1 class="page-break">Kamerový systém – postup</h1>

@@ -15,13 +15,13 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
   <div class="two-col api-ways">
     <section class="card" id="mcp">
       <h2>MCP – pro AI asistenta</h2>
-      <p>Pro Claude, ChatGPT a další asistenty, kteří umějí vlastní konektor (MCP server). Asistentovi dáte jen tuto adresu; pošle Vás sem na web, přihlásíte se jako správce a zaškrtnete, co smí. <strong>Žádný klíč se nekopíruje</strong> – přihlášení běží přes moderní standard OAuth 2.1, stejný princip jako „Přihlásit se účtem Google“.</p>
+      <p>Pro Claude, ChatGPT a další asistenty, kteří umějí vlastní konektor (MCP server). Asistentovi dáte jen tuto adresu; pošle Vás sem na web, přihlásíte se jako správce webu a zaškrtnete, co smí. <strong>Žádný klíč se nekopíruje</strong> – přihlášení běží přes moderní standard OAuth 2.1, stejný princip jako „Přihlásit se účtem Google“.</p>
       <p><input type="text" class="join-url" value="<?= e(absolute_url('/mcp')) ?>" readonly data-select-all aria-label="Adresa MCP serveru domu"> <button class="btn btn-small" type="button" data-copy="<?= e(absolute_url('/mcp')) ?>">Zkopírovat adresu</button></p>
       <p class="hint">Čtení (závady, termíny, dokumenty, revize…) je předvybrané, zápis povolujete zvlášť. Adresa se nevkládá do chatu, ale do nastavení asistenta (vlastní konektor); zda to asistent umí, záleží i na jeho tarifu. Níže: <a href="#asistent">připojené aplikace</a> a <a href="#zadani">vzorová zadání</a>. <?= help_link('api-a-mcp', 'Návod: připojení AI asistenta') ?></p>
     </section>
     <section class="card" id="api">
       <h2>API – pro dodavatele a programy</h2>
-      <p>Pro odečtovou firmu, účetní program nebo správce, kteří posílají a čtou data strojově (REST API). Každému <a href="#novy">vytvoříte vlastní klíč</a>, který smí jen to, co mu zaškrtnete, a jde kdykoli zrušit.</p>
+      <p>Pro odečtovou firmu, účetní program nebo správcovskou firmu, kteří posílají a čtou data strojově (REST API). Každému <a href="#novy">vytvoříte vlastní klíč</a>, který smí jen to, co mu zaškrtnete, a jde kdykoli zrušit.</p>
       <p><input type="text" class="join-url" value="<?= e($base) ?>" readonly data-select-all aria-label="Adresa REST API domu"> <button class="btn btn-small" type="button" data-copy="<?= e($base) ?>">Zkopírovat adresu</button></p>
       <p class="hint">Klíč se posílá v hlavičce <code>Authorization: Bearer swk_…</code>.<?php if ($docs !== ''): ?> <a href="<?= e($docs) ?>" target="_blank" rel="noopener">Dokumentace pro dodavatele</a>.<?php endif ?> Níže: <a href="#klice">klíče</a> a <a href="#volani">poslední volání</a>. <?= help_link('api-a-mcp', 'Návod: klíč pro dodavatele') ?></p>
     </section>
@@ -88,7 +88,7 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
   </section>
   <section class="card" id="volani">
     <h2>Poslední volání (API i MCP)</h2>
-    <?php if ($fails): ?><p class="callout">Neplatné pokusy za 7 dní: <strong><?= $fails ?></strong>. Po 10 za hodinu web adresu na hodinu zablokuje a pošle správcům e-mail.</p><?php endif ?>
+    <?php if ($fails): ?><p class="callout">Neplatné pokusy za 7 dní: <strong><?= $fails ?></strong>. Po 10 za hodinu web adresu na hodinu zablokuje a pošle správcům webu e-mail.</p><?php endif ?>
     <?php if (!$log): ?><p class="empty">Zatím žádné.</p><?php else: ?>
     <table class="table"><thead><tr><th>Kdy</th><th>Klíč / aplikace</th><th>Adresa</th><th>Výsledek</th></tr></thead><tbody>
       <?php foreach ($log as $l): ?><tr><td data-label="Kdy"><?= e(cz_datetime($l['at'])) ?></td><td data-label="Klíč"><?= e($l['key_name'] ?? '–') ?> <small class="muted"><?= e($l['ip']) ?></small></td>

@@ -41,7 +41,7 @@ $today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['ac
         <label class="check"><input type="radio" name="can_pay" value="0"<?= (int) $f['can_pay'] ? '' : ' checked' ?>> Sledování účtu (jen čtení)</label>
         <label class="check"><input type="radio" name="can_pay" value="1"<?= (int) $f['can_pay'] ? ' checked' : '' ?>> Sledování účtu a zadávání platebních příkazů</label></fieldset>
     </div>
-    <p class="hint">Token vytvoříte v internetovém bankovnictví Fio: Nastavení → API → Přidat token; vyberte účet, oprávnění a platnost (nejvýš 180 dní, lze zapnout automatické prodlužování). Token se v bance musí potvrdit a funguje asi 5 minut po vytvoření. I s oprávněním k příkazům web nic nezaplatí sám – každý příkaz musí oprávněná osoba v bance podepsat. Za 14 dní před koncem platnosti správcům přijde upozornění.</p>
+    <p class="hint">Token vytvoříte v internetovém bankovnictví Fio: Nastavení → API → Přidat token; vyberte účet, oprávnění a platnost (nejvýš 180 dní, lze zapnout automatické prodlužování). Token se v bance musí potvrdit a funguje asi 5 minut po vytvoření. I s oprávněním k příkazům web nic nezaplatí sám – každý příkaz musí oprávněná osoba v bance podepsat. Za 14 dní před koncem platnosti správcům webu přijde upozornění.</p>
     <div class="actions"><button class="btn" type="submit"><?= (int) ($f['id'] ?? 0) ? 'Uložit' : 'Připojit a stáhnout pohyby' ?></button><?php if ((int) ($f['id'] ?? 0)): ?> <a href="<?= url('/admin/banka') ?>">Zrušit</a><?php endif ?></div>
   </form>
 

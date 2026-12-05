@@ -29,8 +29,11 @@ final class AdminNamesTest extends TestCase
         '/admin/kredit' => 'ext/credit/admin', '/admin/rejstriky' => 'ext/rejstriky/summary', '/admin/zapis-v-rejstriku' => 'ext/orwatch/page',
         '/admin/stanovy-rozbor' => 'ext/stanovy/page', '/admin/ucetnictvi' => 'ext/ucetnictvi/admin', '/admin/preklady' => 'ext/aipreklad/list',
         '/admin/inzeraty' => 'ext/listing/admin', '/admin/dodavatele/doporuceni' => 'ext/doporuceni/page', '/admin/novinky-legislativa' => 'ext/legislativa/admin',
-        '/admin/shromazdeni' => 'ext/shromazdeni/admin_list',
+        '/admin/shromazdeni' => 'ext/shromazdeni/admin_list', '/admin/shromazdeni-online' => 'ext/hybrid/settings', '/admin/rezervace' => 'admin/spaces',
     ];
+
+    /** Evidence se společnou šablonou (admin/crud_list): nadpis je 'title' z crud_defs() v app/extra_lib.php. */
+    private const CRUD_PAGES = ['odecty', 'revize', 'klice', 'dodavatele', 'ukoly'];
 
     private static function navLabel(string $href): ?string
     {
@@ -65,6 +68,25 @@ final class AdminNamesTest extends TestCase
         $this->assertSame('Bankovní účty', self::navLabel('/admin/banka'));
     }
 
+    /** Průchod 12/2026: Odečty × Odečty měřidel, Revize × Revize a údržba, Shromáždění online (a hybridně), Prostory a rezervace. */
+    public function testCrudPagesAndOnlineMeetingUseMenuLabelAsHeading(): void
+    {
+        $defs = crud_defs();
+        foreach (self::CRUD_PAGES as $slug) {
+            $this->assertSame(self::navLabel('/admin/' . $slug), $defs[$slug]['title'], "/admin/$slug: položka menu a nadpis evidence (crud_defs) se liší");
+        }
+        $this->assertStringContainsString('<h1><?= e($def[\'title\']) ?></h1>', (string) file_get_contents(self::ROOT . '/app/views/admin/crud_list.php'));
+        $this->assertStringContainsString('render(\'admin/crud_list\', [\'title\' => $def[\'title\']', (string) file_get_contents(self::ROOT . '/app/routes_extra.php'));
+        $this->assertSame('Odečty měřidel', self::navLabel('/admin/odecty'));
+        $this->assertSame('Revize a údržba', self::navLabel('/admin/revize'));
+        $this->assertSame('Shromáždění online', self::navLabel('/admin/shromazdeni-online'));
+        $this->assertSame('Prostory a rezervace', self::navLabel('/admin/rezervace'));
+        $this->assertStringContainsString("render('ext/hybrid/settings', ['title' => 'Shromáždění online'", (string) file_get_contents(self::ROOT . '/app/ext/routes_hybrid.php'));
+        $this->assertStringContainsString("render('admin/spaces', ['title' => 'Prostory a rezervace'", (string) file_get_contents(self::ROOT . '/app/routes_extra.php'));
+        // Nápověda vede k automatickému příjmu odečtů přes název z menu.
+        $this->assertStringContainsString('<strong>Odečty měřidel → Dálkové odečty a import', (string) file_get_contents(self::ROOT . '/app/help/odecty-api.php'));
+    }
+
     /** Titulek stránky v prohlížeči (title) odpovídá nadpisu u stránek, kde se názvy měnily. */
     public function testBrowserTitleMatchesHeading(): void
     {
@@ -73,7 +95,7 @@ final class AdminNamesTest extends TestCase
         $this->assertStringContainsString("render('admin/house_dashboard', ['title' => 'Statistiky správy'", $routes('routes_admin.php'));
         $this->assertStringContainsString("render('ext/cinnosti/admin', ['title' => 'Práce dodavatelů (QR)'", $routes('ext/routes_cinnosti.php'));
         $this->assertStringContainsString("render('ext/modf/fund', ['title' => 'Plán oprav a fond'", $routes('ext/routes_modf.php'));
-        $this->assertStringContainsString("render('admin/join_requests', ['title' => 'Odkaz pro obyvatele a žádosti'", $routes('routes_join.php'));
+        $this->assertStringContainsString("render('admin/join_requests', ['title' => 'Odkaz pro obyvatele a žádosti o přiřazení'", $routes('routes_join.php'));
     }
 
     /** Skupina z menu („E-maily“, „Platby a účetnictví“) je vidět nad záložkami – položka menu otevře stránku s jiným nadpisem. */
@@ -185,8 +207,8 @@ final class AdminNamesTest extends TestCase
 
     public function testJoinLinkButtonAndPageHaveTheSameName(): void
     {
-        $this->assertStringContainsString('/admin/uzivatele/zadosti\') ?>">Odkaz pro obyvatele a žádosti<', (string) file_get_contents(self::ROOT . '/app/views/admin/users.php'));
-        $this->assertStringContainsString('<h1>Odkaz pro obyvatele a žádosti</h1>', (string) file_get_contents(self::ROOT . '/app/views/admin/join_requests.php'));
+        $this->assertStringContainsString('/admin/uzivatele/zadosti\') ?>">Odkaz pro obyvatele a žádosti o přiřazení<', (string) file_get_contents(self::ROOT . '/app/views/admin/users.php'));
+        $this->assertStringContainsString('<h1>Odkaz pro obyvatele a žádosti o přiřazení</h1>', (string) file_get_contents(self::ROOT . '/app/views/admin/join_requests.php'));
     }
 
     /** Seznam návodů přepisoval $title názvem posledního článku – v záložce prohlížeče pak nebylo „Nápověda“. */

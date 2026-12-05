@@ -5,7 +5,7 @@
     <a class="card demo-path" href="#svj"><span class="demo-path-kicker">Jsem z výboru nebo bydlím v domě</span><strong>Web společenství</strong>
       <span class="muted">Jak web vidí obyvatel, návštěvník a výbor, který ho spravuje: aktuality, dokumenty, hlasování, závady, platby.</span><span class="btn">Ukázka pro SVJ</span></a>
     <a class="card demo-path" href="<?= e(platform_url('/partner/ukazka')) ?>"><span class="demo-path-kicker">Spravuji domy jako správcovská firma</span><strong>Partnerský portál</strong>
-      <span class="muted">Všechny spravované domy na jednom místě: hlášení závad ze všech domů, vstup do administrace každého domu a jedna faktura s množstevní slevou.</span><span class="btn btn-ghost">Ukázka pro správce</span></a>
+      <span class="muted">Všechny spravované domy na jednom místě: hlášení závad ze všech domů, vstup do administrace každého domu a jedna faktura s množstevní slevou.</span><span class="btn btn-ghost">Ukázka pro správcovskou firmu</span></a>
   </div>
   <h2 id="svj" class="demo-svj-h">Ukázka pro SVJ: jakýma očima se chcete podívat?</h2>
   <p class="muted">Mezi pohledy můžete kdykoli přepnout v liště nahoře.</p>

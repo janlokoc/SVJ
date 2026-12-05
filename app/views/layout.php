@@ -40,7 +40,7 @@ if ($billing['mode'] !== 'free') {
     $adminNav['/admin/predplatne'] = 'Předplatné';
 }
 if (function_exists('plan_managed') && plan_managed()) {
-    $adminNav['/admin/spravce-domu'] = 'Správce domu';
+    $adminNav['/admin/spravce-domu'] = 'Správce domu (firma)';
 }
 $adminBeta = [];   // položky menu, které jsou v beta programu
 if (function_exists('beta_visible') && beta_visible('insolvence')) {
@@ -221,7 +221,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <div class="wrap"><p class="admin-hub-name"><?= e($tabHub[0]) ?></p><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
   <?php endif ?>
   <?php if (!empty($GLOBALS['PLAN_READONLY']) && is_admin()): $ro = PLAN_FEATURES[$GLOBALS['PLAN_READONLY']]; ?><div class="wrap"><div class="flash flash-info" translate="no">Zkouška funkce „<?= e($ro[1]) ?>“ skončila. Vše, co v ní je, zůstává uložené a viditelné, ale nejde nic přidat ani změnit. <a href="<?= url('/admin/predplatne') ?>#edice">Přejít na edici <?= e(EDITIONS[$ro[0]]) ?></a></div></div><?php endif ?>
-  <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce. <a href="<?= url('/admin/predplatne') ?>#zrusit">Zobrazit nebo vzít žádost zpět</a></div></div><?php endif ?>
+  <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce webu. <a href="<?= url('/admin/predplatne') ?>#zrusit">Zobrazit nebo vzít žádost zpět</a></div></div><?php endif ?>
   <?php if ($inAdmin && is_audit()): ?><div class="wrap"><div class="flash flash-info audit-note">Jste v administraci jako <strong>kontrolní komise</strong> – vidíte vše, ale nic nezměníte. Tlačítka pro úpravy nefungují; změny dělá výbor.</div></div><?php endif ?>
   <?php if (is_admin() && setting('verify_pending') !== '' && $path !== '/admin/start'): ?><div class="wrap"><div class="flash flash-info" translate="no"><strong>Potvrďte e-mail.</strong> Dokud nekliknete na odkaz z e-mailu, který jsme poslali na <?= e(explode('|', setting('verify_pending') . '|')[1]) ?>, web vidíte jen Vy – návštěvníci uvidí „Web se připravuje“.
     <form method="post" action="<?= url('/overit-email/znovu') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Poslat odkaz znovu</button></form></div></div><?php endif ?>

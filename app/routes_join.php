@@ -130,7 +130,7 @@ $route('GET', '/admin/uzivatele/zadosti', function () {
         $r['account'] = one('SELECT id, name, active, role FROM users WHERE email = ?', [$r['email']]);
     }
     unset($r);
-    render('admin/join_requests', ['title' => 'Odkaz pro obyvatele a žádosti', 'rows' => $rows, 'link' => join_link(),
+    render('admin/join_requests', ['title' => 'Odkaz pro obyvatele a žádosti o přiřazení', 'rows' => $rows, 'link' => join_link(),
         'qr' => join_link() !== '' ? qr_svg(join_link(), 'QR kód odkazu pro přiřazení k jednotce') : '']);
 });
 

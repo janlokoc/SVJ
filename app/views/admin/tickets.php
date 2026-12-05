@@ -1,7 +1,7 @@
 <div class="wrap page narrow">
   <header class="page-head"><h1>Závady a požadavky</h1>
     <?php if (is_admin()): ?><p><a class="btn" href="<?= url('/zavady?zpet=admin') ?>" title="Závadu, kterou Vám někdo nahlásil telefonem nebo osobně, zapíšete stejným formulářem jako obyvatel; kdo ji hlásil, napište do popisu.">+ Zapsat závadu</a></p><?php endif ?>
-    <p class="lead">Hlášení přiřaďte řešiteli a dejte mu termín. Obyvateli můžete napsat zprávu – přijde mu e-mailem a odpovědět může na webu. Nová hlášení a odpovědi chodí správcům e-mailem (přiřazená jen řešiteli).</p></header>
+    <p class="lead">Hlášení přiřaďte řešiteli a dejte mu termín. Obyvateli můžete napsat zprávu – přijde mu e-mailem a odpovědět může na webu. Nová hlášení a odpovědi chodí správcům webu e-mailem (přiřazená jen řešiteli).</p></header>
   <nav class="chips" aria-label="Filtr hlášení">
     <?php foreach (['otevrene' => 'Otevřená', 'moje' => 'Přiřazená mně', 'po-terminu' => 'Po termínu', 'vse' => 'Všechna'] as $k => $label): ?>
       <a href="<?= url('/admin/zavady' . ($k !== 'otevrene' ? '?f=' . $k : '')) ?>"<?= $filter === $k ? ' aria-current="page" class="is-active"' : '' ?>><?= $label ?> <small>(<?= $counts[$k] ?>)</small></a>

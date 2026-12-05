@@ -13,7 +13,7 @@ $welcome = ($w = pset_int('referral_welcome', 0, 100000)) ? money_czk($w) : '';
   <h2>Jak to funguje</h2>
   <ol class="ref-steps">
     <li><strong>Zkopírujte svůj odkaz.</strong> Najdete ho v administraci svého webu v části Předplatné → Doporučení a kredity. Můžete ho poslat e-mailem rovnou odtud.</li>
-    <li><strong>Pošlete ho sousednímu SVJ</strong> – výboru, předsedovi, správci, komukoli, kdo se stará o dům.</li>
+    <li><strong>Pošlete ho sousednímu SVJ</strong> – výboru, předsedovi, správcovské firmě, komukoli, kdo se stará o dům.</li>
     <li><strong>Oni si založí web.</strong> Základní web je zdarma a bez časového omezení<?= $welcome !== '' ? '; když se zaregistrují přes Váš odkaz, po první platbě za edici dostanou ' . e($welcome) . ' do kreditu služeb' : '' ?>.</li>
     <li><strong>Když poprvé zaplatí roční edici, připíšeme Vám <?= money_czk($rwd) ?> do kreditu služeb.</strong> Přijde Vám o tom e-mail; kredit platí <?= function_exists('credit_setting') ? credit_setting('credit_valid_months') : 24 ?> měsíců.</li>
   </ol>

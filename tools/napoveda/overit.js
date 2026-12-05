@@ -1966,7 +1966,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const zm0 = mailLen();
       await owner.click('main form button[type=submit]');
       check((await flash(owner)).includes('Žádost je odeslaná') && (await text(owner)).includes('Čeká na vyřízení'), 'odesláno, čeká na vyřízení');
-      const adminMail = mailsSince(zm0).find((m) => m.subject.startsWith('Nová žádost: Počet osob v bytě'));
+      const adminMail = mailsSince(zm0).find((m) => m.subject.startsWith('Nová žádost obyvatele: Počet osob v bytě'));
       check(!!adminMail && adminMail.body.includes('/admin/zadosti/'), 'výbor dostal e-mail s odkazem: ' + mailsSince(zm0).map((m) => m.subject).join(' | '));
       step('Formulář Počet osob v bytě: 3 osoby od 1. 1. 2027; po odeslání žádost čeká na vyřízení a výbor dostal e-mail s odkazem.');
       await owner.goto(T + '/zadosti/nova/ucet');
@@ -2013,7 +2013,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(pz.includes('Obecný požadavek: Kolo do kočárkárny') && pz.includes('SVJ Zahradní 12') && pz.includes('Čekají (1)'), 'partner vidí čekající žádost domu: ' + pz.slice(0, 400));
       await zp.click('main table a:has-text("Otevřít")');
       check(/\/admin\/zadosti\/\d+$/.test(zp.url()) && (await text(zp)).includes('Kolo do kočárkárny'), 'Otevřít vede rovnou k žádosti ve webu domu: ' + zp.url());
-      step('Správcovská firma v partnerském portálu (menu Žádosti) vidí čekající žádost z domu SVJ Zahradní 12; tlačítko Otevřít ji přihlásilo rovnou k žádosti ve webu domu.');
+      step('Správcovská firma v partnerském portálu (menu Žádosti obyvatel) vidí čekající žádost z domu SVJ Zahradní 12; tlačítko Otevřít ji přihlásilo rovnou k žádosti ve webu domu.');
     }
 
     // @@DALSI@@
@@ -2055,7 +2055,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const link = (await admin.inputValue('.join-url')).match(/https:\/\/\S+\/pripojit\/[a-f0-9]+/);
       check(!!link && await admin.locator('main svg').count() > 0, 'odkaz a QR kód pro přiřazení');
       await shot(admin.locator('main'), 'pozvani-2-odkaz.jpg', 900);
-      step('V „Odkaz pro obyvatele a žádosti“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.');
+      step('V „Odkaz pro obyvatele a žádosti o přiřazení“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.');
       const guest = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' })).newPage();
       await guest.goto(link[0]);
       await guest.fill('[name=name]', 'Karel Nový'); await guest.fill('[name=email]', 'karel.novy@pozvani.example.cz');

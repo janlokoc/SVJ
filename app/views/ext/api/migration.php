@@ -2,7 +2,7 @@
 ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Převod ze starého webu</h1>
-    <p class="lead">Obsah starého webu nebo export z portálu správce (např. INTEGRI G5i) převedete sami s pomocí AI asistenta – za pár minut a zdarma. Obyvatelům se při převodu nic neposílá a opakování nic nezdvojí. <?= help_link('api-a-mcp', 'Návod se snímky') ?></p></header>
+    <p class="lead">Obsah starého webu nebo export z portálu správcovské firmy (např. INTEGRI G5i) převedete sami s pomocí AI asistenta – za pár minut a zdarma. Obyvatelům se při převodu nic neposílá a opakování nic nezdvojí. <?= help_link('api-a-mcp', 'Návod se snímky') ?></p></header>
 
   <section class="card mig-step" id="krok-1">
     <h2><span class="mig-num">1</span> Klíč pro asistenta</h2>
@@ -30,7 +30,7 @@
       <input type="url" inputmode="url" placeholder="https://svj-zahradni.webnode.cz" data-old-web data-old-web-phrase="<?= e(API_OLD_WEB) ?>" autocomplete="off"></label>
     <?php foreach (api_prompts_migration() as $pi => [$pTitle, , $pText]): $pRest = api_prompt_rest($pText); ?>
     <details class="api-prompt"<?= $pi === 0 ? ' open' : '' ?>><summary><strong><?= e($pTitle) ?></strong></summary>
-      <?php if (str_starts_with($pTitle, 'Převod z exportu')): ?><p class="callout">Potřebujete <strong>export dat od Vaší správcovské firmy</strong> (z jejího portálu, např. INTEGRI G5i nebo DOMUS). Pokud ho nemáte, požádejte o něj správce – bez exportu tento převod nejde.</p><?php elseif (str_starts_with($pTitle, 'Jednotky a obyvatelé')): ?><p class="hint">Potřebujete tabulku (Excel, CSV) se seznamem jednotek a jejich vlastníků – obvykle ji má výbor nebo správcovská firma.</p><?php endif ?>
+      <?php if (str_starts_with($pTitle, 'Převod z exportu')): ?><p class="callout">Potřebujete <strong>export dat od Vaší správcovské firmy</strong> (z jejího portálu, např. INTEGRI G5i nebo DOMUS). Pokud ho nemáte, požádejte o něj správcovskou firmu – bez exportu tento převod nejde.</p><?php elseif (str_starts_with($pTitle, 'Jednotky a obyvatelé')): ?><p class="hint">Potřebujete tabulku (Excel, CSV) se seznamem jednotek a jejich vlastníků – obvykle ji má výbor nebo správcovská firma.</p><?php endif ?>
       <p class="actions"><button class="btn btn-small" type="button" data-copy="<?= e($pText) ?>" data-old-web-tpl="<?= e($pText) ?>">Zkopírovat zadání – MCP</button>
         <button class="btn btn-small btn-ghost" type="button" data-copy="<?= e($pRest) ?>" data-old-web-tpl="<?= e($pRest) ?>">Zkopírovat zadání – API</button></p>
       <textarea readonly rows="7" aria-label="Zadání: <?= e($pTitle) ?>" data-old-web-tpl="<?= e($pText) ?>"><?= e($pText) ?></textarea>

@@ -447,7 +447,7 @@ if ($PATH === '/zadosti') {
         }
     }
     usort($rows, fn($a, $b) => [$a['status'] !== 'new', $a['status'] === 'new' ? $a['created_at'] : '', $b['created_at']] <=> [$b['status'] !== 'new', $b['status'] === 'new' ? $b['created_at'] : '', $a['created_at']]);
-    render('partner/requests', ['title' => 'Žádosti', 'rows' => $rows, 'houses' => $houses, 'filter' => $filter, 'house' => $house, 'counts' => $counts]);
+    render('partner/requests', ['title' => 'Žádosti obyvatel', 'rows' => $rows, 'houses' => $houses, 'filter' => $filter, 'house' => $house, 'counts' => $counts]);
     exit;
 }
 // Faktury společenstvím: SVJ platí za web partnerovi (jeho cenou), partner platí platformě společnou fakturou.

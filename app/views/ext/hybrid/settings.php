@@ -1,6 +1,6 @@
 <?php /* Modul H: nastavení shromáždění online pro dům. $on, $code, $events */ ?>
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Shromáždění online a hybridně</h1>
+  <header class="page-head"><h1>Shromáždění online</h1>
     <p class="lead">Vlastníci se mohou shromáždění zúčastnit a hlasovat na dálku přes videohovor – jen pokud to umožňují stanovy. <?= function_exists('help_link') ? help_link('shromazdeni-online') : '' ?></p></header>
   <?php $betaKey = HYBRID_BETA; require __DIR__ . '/../../admin/_beta.php'; ?>
   <form method="post" class="card form">

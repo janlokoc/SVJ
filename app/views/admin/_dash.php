@@ -46,7 +46,7 @@ $LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
     <?php if ($ppl && $ppl['units']): ?>
     <a class="dsh-kpi" href="<?= url('/admin/uzivatele') ?>">
       <span class="dsh-kpi-label">Jednotky na webu</span><span class="dsh-kpi-num"><?= (int) round(100 * $ppl['covered'] / $ppl['units']) ?>&nbsp;%</span>
-      <span class="dsh-kpi-sub"><?= (int) $ppl['covered'] ?> z <?= (int) $ppl['units'] ?> má účet<?= $ppl['join'] ? ' · žádosti ' . (int) $ppl['join'] : '' ?></span></a>
+      <span class="dsh-kpi-sub"><?= (int) $ppl['covered'] ?> z <?= (int) $ppl['units'] ?> má účet<?= $ppl['join'] ? ' · žádosti o přiřazení ' . (int) $ppl['join'] : '' ?></span></a>
     <?php endif ?>
   </div>
 

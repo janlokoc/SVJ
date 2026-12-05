@@ -143,7 +143,7 @@ final class AiTest extends TestCase
             self::setSetting($key, null);
             $this->setCredit(0);
             $this->assertSame(0, ai_credits());
-            $this->assertStringContainsString('není AI v ceně, platí se z AI kreditů', (string) ai_quota_error());
+            $this->assertStringContainsString('není AI v ceně, platí se z kreditu služeb', (string) ai_quota_error());
 
             // Kredit: strhne se skutečná cena zvoleného modelu × 3, na haléře (aspoň 1 haléř).
             $this->setCredit(12);
@@ -179,7 +179,7 @@ final class AiTest extends TestCase
             $this->assertSame(0, ai_settings()['limit']);
             self::setSetting($key, null);
             $this->setCredit(0);
-            $this->assertStringContainsString('není AI v ceně, platí se z AI kreditů', (string) ai_quota_error());
+            $this->assertStringContainsString('není AI v ceně, platí se z kreditu služeb', (string) ai_quota_error());
             $this->assertFalse(ai_has_budget());
             $this->setCredit(5);
             $this->assertNull(ai_quota_error());
@@ -505,7 +505,7 @@ final class AiTest extends TestCase
         $this->assertSame('free', plan_edition());
         $this->setCredit(0);
         $r = ai_run('draft', 'poznámky');
-        $this->assertStringContainsString('v edici Zdarma není AI v ceně, platí se z AI kreditů', $r['error'] ?? '', 'Zdarma: AI jen po dobití kreditů');
+        $this->assertStringContainsString('v edici Zdarma není AI v ceně, platí se z kreditu služeb', $r['error'] ?? '', 'Zdarma: AI jen po dobití kreditů');
         $this->assertSame([], FakeAiClient::$calls);
         $this->assertSame(0, ai_settings()['limit'], 'Zdarma nemá žádné použití AI v ceně');
     }

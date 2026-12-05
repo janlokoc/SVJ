@@ -1,7 +1,7 @@
 <?php /* Zápis v rejstříku. $rec, $cmp, $ico */ $orgName = ['vybor' => 'Výbor (statutární orgán)', 'kk' => 'Kontrolní komise']; ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Zápis v rejstříku</h1>
-    <p class="lead">Co je o společenství zapsáno ve veřejném rejstříku a zda to odpovídá výboru na webu. Při změně zápisu web pošle správcům e-mail.</p></header>
+    <p class="lead">Co je o společenství zapsáno ve veřejném rejstříku a zda to odpovídá výboru na webu. Při změně zápisu web pošle správcům webu e-mail.</p></header>
   <?php if ($ico === ''): ?>
     <div class="card"><p>Nejdřív vyplňte IČO společenství v <a href="<?= url('/admin/nastaveni') ?>">Nastavení</a>.</p></div>
   <?php elseif (!$rec): ?>

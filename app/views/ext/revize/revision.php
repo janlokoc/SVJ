@@ -21,7 +21,7 @@ $base = url('/admin/revize/' . (int) $m['id'] . '/nalezy'); ?>
         <label>Soubor protokolu (PDF nebo sken) <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required></label>
         <label>Kdy revize proběhla <input type="date" name="done_date" value="<?= e((string) ($m['last_date'] ?: '')) ?>" max="<?= date('Y-m-d') ?>"></label>
       </div>
-      <p class="hint">Protokol se uloží do Dokumentů v kategorii Revize a technická dokumentace a uvidí ho jen přihlášení obyvatelé a správci (veřejnost ne).</p>
+      <p class="hint">Protokol se uloží do Dokumentů v kategorii Revize a technická dokumentace a uvidí ho jen přihlášení obyvatelé a správci webu (veřejnost ne).</p>
       <button class="btn" type="submit">Nahrát protokol</button>
     </form>
   </section>

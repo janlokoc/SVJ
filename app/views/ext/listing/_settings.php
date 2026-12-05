@@ -15,12 +15,12 @@ $penbFile = preg_match('/^[a-f0-9]{32}\.pdf$/', setting('penb_file')) ? setting(
       <label>Energetická třída budovy <select name="penb_class"><option value="">nezadáno</option><?php foreach (LISTING_CLASSES as $c): ?><option value="<?= $c ?>"<?= $penb['class'] === $c ? ' selected' : '' ?>><?= $c ?></option><?php endforeach ?></select></label>
       <label>Platí do <input type="date" name="penb_valid_until" value="<?= e($penb['until']) ?>"></label>
     </div>
-    <p class="hint">Třídu (A–G) a datum platnosti najdete na první straně průkazu. Vlastníkům se třída sama doplní do inzerátů. 90 dní před koncem platnosti pošleme správcům připomínku.</p>
+    <p class="hint">Třídu (A–G) a datum platnosti najdete na první straně průkazu. Vlastníkům se třída sama doplní do inzerátů. 90 dní před koncem platnosti pošleme správcům webu připomínku.</p>
     <?php if ($penb['class'] !== '' && $penb['until'] !== '' && !$penb['valid']): ?><p class="callout">Průkaz skončil <?= e(cz_date($penb['until'])) ?>. Vlastníci teď v inzerátech uvádějí třídu sami.</p><?php endif ?>
     <?php $penbLinked = $penbDoc && setting('penb_doc_linked') === '1'; ?>
     <?php if ($penbLinked): ?><p>Průkaz: <a href="<?= url('/soubor/' . $penbDoc['id']) ?>"><?= e($penbDoc['title']) ?></a> <small class="muted">(propojený dokument z Dokumentů – kdo ho vidí, nastavíte <a href="<?= url('/admin/dokumenty/' . $penbDoc['id']) ?>">u dokumentu</a>)</small></p>
     <?php elseif ($penbDoc): ?><p>Nahraný průkaz: <a href="<?= url('/soubor/' . $penbDoc['id']) ?>"><?= e($penbDoc['original_name']) ?></a> <small class="muted">(v Dokumentech pro přihlášené obyvatele)</small></p>
-    <?php elseif ($penbFile !== ''): ?><p>Nahraný průkaz: <a href="<?= url('/admin/nastaveni/penb') ?>"><?= e(setting('penb_file_name')) ?></a> <small class="muted">(vidí jen správci)</small></p><?php endif ?>
+    <?php elseif ($penbFile !== ''): ?><p>Nahraný průkaz: <a href="<?= url('/admin/nastaveni/penb') ?>"><?= e(setting('penb_file_name')) ?></a> <small class="muted">(vidí jen správci webu)</small></p><?php endif ?>
     <?php $penbCands = listing_penb_candidates(); if ($penbCands): ?>
     <label>Průkaz, který už je v Dokumentech <select name="penb_link"><option value="">– nevybráno –</option><?php foreach ($penbCands as $pc): ?><option value="<?= (int) $pc['id'] ?>"<?= $penbLinked && (int) $penbDoc['id'] === (int) $pc['id'] ? ' selected' : '' ?>><?= e($pc['title'] . ($pc['doc_date'] ? ' (' . cz_date($pc['doc_date']) . ')' : '')) ?></option><?php endforeach ?></select>
       <small class="hint">Propojí se jen odkazem – soubor nemusíte nahrávat znovu.</small></label>

@@ -4,7 +4,7 @@ $sum = ['h' => 0];
 ?>
 <div class="wrap page">
   <header class="page-head"><h1>Kredit služeb</h1>
-    <p class="lead">Předplacený kredit domů v Kč (bez DPH) na služby podle spotřeby: AI nad rámec edice, kontroly katastru, SMS, lustrace exekucí a ověření hlasu přes Bank iD (shromáždění online je v ceně edic). Dobití se platí zálohovou fakturou (Platby → potvrdit platbu); kredit se pak připíše sám. Kredit platí <?= credit_setting('credit_valid_months') ?> měsíců od dobití.</p></header>
+    <p class="lead">Předplacený kredit domů v Kč (bez DPH) na služby podle spotřeby: AI (ve všech edicích podle spotřeby), kontroly katastru, SMS, lustrace exekucí a ověření hlasu přes Bank iD (shromáždění online je v ceně edic). Dobití se platí zálohovou fakturou (Platby → potvrdit platbu); kredit se pak připíše sám. Kredit platí <?= credit_setting('credit_valid_months') ?> měsíců od dobití.</p></header>
 
   <section class="card" id="domy">
     <h2>Zůstatky domů</h2>

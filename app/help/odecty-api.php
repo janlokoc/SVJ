@@ -2,7 +2,7 @@
 <p>Tuto stránku můžete poslat odečtové firmě nebo technikovi, který spravuje dálkové odečty v domě. Popisuje, jak posílat stavy měřidel na web společenství automaticky – bez ručního nahrávání souborů.</p>
 
 <h2>Pro správce: zapnutí příjmu</h2>
-<p>V administraci <strong>Odečty → Dálkové odečty a import → Automatický příjem dat</strong> klikněte na <em>Zapnout automatický příjem</em>. Web ukáže <strong>adresu</strong> a zvlášť tajný <strong>klíč</strong>. Adresu pošlete odečtové firmě e-mailem, klíč jí předejte jinou cestou (telefonicky, SMS) – kdo klíč nezná, data poslat nemůže. Klíč můžete kdykoli vyměnit (<em>Vytvořit nový klíč</em>) nebo příjem vypnout.</p>
+<p>V administraci <strong>Odečty měřidel → Dálkové odečty a import → Automatický příjem dat</strong> klikněte na <em>Zapnout automatický příjem</em>. Web ukáže <strong>adresu</strong> a zvlášť tajný <strong>klíč</strong>. Adresu pošlete odečtové firmě e-mailem, klíč jí předejte jinou cestou (telefonicky, SMS) – kdo klíč nezná, data poslat nemůže. Klíč můžete kdykoli vyměnit (<em>Vytvořit nový klíč</em>) nebo příjem vypnout.</p>
 <?= help_fig('api-1-adresa.jpg', 'Adresa a klíč pro příjem dat (na snímku je klíč skrytý), seznam povolených IP adres a přehled posledního příjmu.') ?>
 <p><strong>Ochrana příjmu:</strong></p>
 <ul>

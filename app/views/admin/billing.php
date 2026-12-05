@@ -2,9 +2,9 @@
   <h1>Předplatné</h1>
   <?php if (empty($t['welcome_used']) && ((int) ($t['welcome_std'] ?? 0) || (int) ($t['welcome_prem'] ?? 0))): ?><div class="flash flash-ok">Máte slevu na první rok <?= e(welcome_text((int) $t['welcome_std'], (int) $t['welcome_prem'])) ?> (bez DPH)<?= trim((string) ($t['welcome_from'] ?? '')) !== '' ? ' – doporučení: ' . e($t['welcome_from']) : '' ?>. Odečte se sama od první roční platby za edici.</div><?php endif ?>
   <?php if (!empty($t['partner_billing']) && $t['partner_status'] === 'active' && ($bp = partner_row((int) $t['partner_id']))): ?>
-  <div class="callout">Web Vám zajišťuje <strong>správce domu <?= e($bp['name']) ?></strong> – edici objednává a prodlužuje on a za web Vám fakturuje podle Vaší dohody (například jako součást správy). Doplňky níže si můžete objednat sami. <a href="<?= url('/admin/spravce-domu') ?>">Správce domu</a></div>
+  <div class="callout">Web Vám zajišťuje <strong>správcovská firma <?= e($bp['name']) ?></strong> – edici objednává a prodlužuje ona a za web Vám fakturuje podle Vaší dohody (například jako součást správy). Doplňky níže si můžete objednat sami. <a href="<?= url('/admin/spravce-domu') ?>">Správce domu (firma)</a></div>
   <?php $svjInv = pq("SELECT * FROM partner_svj_invoices WHERE tenant = ? AND status <> 'cancelled' ORDER BY id DESC LIMIT 20", [TENANT])->fetchAll(); if ($svjInv): ?>
-  <div class="card" id="spravce-faktury"><h2>Faktury od správce domu</h2>
+  <div class="card" id="spravce-faktury"><h2>Faktury od správcovské firmy</h2>
     <table class="table"><thead><tr><th>Číslo</th><th>Období</th><th>Částka</th><th>Splatnost</th><th>Stav</th></tr></thead><tbody>
       <?php foreach ($svjInv as $si): ?><tr><td data-label="Číslo"><a href="<?= url('/admin/predplatne/spravce/' . (int) $si['id']) ?>"><?= e($si['number']) ?></a></td><td data-label="Období"><?= cz_date($si['period_from']) ?> – <?= cz_date($si['period_to']) ?></td>
         <td data-label="Částka"><?= money_czk((int) $si['amount'] + (int) round($si['amount'] * $si['vat_rate'] / 100)) ?></td><td data-label="Splatnost"><?= cz_date($si['due']) ?></td><td data-label="Stav"><?= e(PARTNER_SVJ_STATUS[$si['status']]) ?></td></tr><?php endforeach ?>
@@ -151,7 +151,7 @@
     <p><?php if ($aiLimit): ?>V ceně edice je <strong><?= $aiLimit ?></strong> použití AI měsíčně – tento měsíc využito <strong><?= min($aiUsed, $aiLimit) ?> z <?= $aiLimit ?></strong>.<?php else: ?>AI se platí z kreditu služeb podle modelu, který jste zvolili v <a href="<?= url('/admin/nastaveni') ?>#ai-model">Nastavení → Umělá inteligence</a> (teď <?= e(AI_MODELS[ai_settings()['model']][0] ?? ai_settings()['model']) ?>).<?php endif ?>
       Kredit služeb: <strong><?= number_format($credits, 0, ',', "\u{a0}") ?> Kč</strong><?= $spent > 0 ? ' · na AI tento měsíc ' . e(number_format($spent, 2, ',', "\u{a0}")) . "\u{a0}Kč" : '' ?>.</p>
     <?php if ($aiLimit): ?><progress class="bar bar-wide" value="<?= min($aiUsed, $aiLimit) ?>" max="<?= $aiLimit ?>"></progress><?php endif ?>
-    <p class="hint">Z kreditu služeb (1 kredit = 1 Kč bez DPH) se u každého použití odečte jeho cena podle zvoleného modelu a délky textu, na haléře<?= $aiLimit ? ' – až se vyčerpají dříve zaplacená použití (obnoví se 1. dne v měsíci)' : '' ?>. Orientačně za běžné použití: <?= e(ai_price_examples()) ?>. Týdenní doporučení autopilota je v ceně a kredit nečerpá.</p>
+    <p class="hint">Z kreditu služeb (1 kredit = 1 Kč bez DPH) se u každého použití odečte jeho cena podle zvoleného modelu a délky textu, na haléře<?= $aiLimit ? ' – až se vyčerpají dříve zaplacená použití (obnoví se 1. dne v měsíci)' : '' ?>. Orientačně za běžné použití: <?= e(ai_price_examples()) ?>. Týdenní doporučení autopilota je zdarma a kredit nečerpá.</p>
     <p class="actions"><a class="btn" href="<?= url('/admin/kredit') ?>#dobit">Dobít kredit služeb</a> <a class="btn btn-ghost" href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI – kdo, kdy a na co</a></p>
     <details class="ai-advice"><summary>Kolik kreditu na AI počítat?</summary>
       <p>Orientační spotřeba:</p>
@@ -210,7 +210,7 @@
       </div>
       <form method="post" action="<?= url('/admin/predplatne/prevod') ?>" class="form" enctype="multipart/form-data">
         <?= csrf_field() ?><input type="hidden" name="action" value="order">
-        <label>Adresa starého webu <input type="text" name="url" value="<?= e($mf['url'] ?? '') ?>" placeholder="https://svj-zahradni.webnode.cz" maxlength="300" inputmode="url" autocomplete="off"> <small>Nemáte starý web, jen export z portálu správce (např. INTEGRI)? Nechte prázdné a přiložte export níže.</small></label>
+        <label>Adresa starého webu <input type="text" name="url" value="<?= e($mf['url'] ?? '') ?>" placeholder="https://svj-zahradni.webnode.cz" maxlength="300" inputmode="url" autocomplete="off"> <small>Nemáte starý web, jen export z portálu správcovské firmy (např. INTEGRI)? Nechte prázdné a přiložte export níže.</small></label>
         <fieldset class="checks"><legend>Export nebo záloha (nepovinné)</legend>
           <label>Soubor (ZIP, Excel, PDF…, nejvýše <?= e(ini_get('upload_max_filesize')) ?>) <input type="file" name="export" accept="<?= e('.' . implode(',.', MIGRATION_EXPORT_EXT)) ?>"></label>
           <label>nebo odkaz ke stažení (OneDrive, Google Disk, Úschovna…) <input type="url" name="export_url" value="<?= e($mf['export_url'] ?? '') ?>" maxlength="500" placeholder="https://…"></label>
@@ -335,7 +335,7 @@
       <form method="post" action="<?= url('/admin/predplatne/zrusit-web') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="cancel"><button class="btn" type="submit">Vzít žádost zpět – web nemazat</button></form>
     <?php else: ?>
       <p>Smaže se celý web společenství: všechny účty, jednotky, dokumenty, hlasování, zprávy i nastavení. <strong>Nejde to vrátit.</strong></p>
-      <ul><li>Web se smaže za <?= TENANT_DELETE_WAIT_DAYS ?> dní od žádosti. Do té doby běží normálně a kterýkoli správce může žádost vzít zpět.</li>
+      <ul><li>Web se smaže za <?= TENANT_DELETE_WAIT_DAYS ?> dní od žádosti. Do té doby běží normálně a kterýkoli správce webu může žádost vzít zpět.</li>
         <li>Všem správcům webu pošleme e-mail, aby o žádosti věděli.</li>
         <li>Zaplacené předplatné se nevrací; vystavené faktury uchováváme po dobu danou účetními předpisy.</li>
         <li>Nejdřív si <a href="<?= url('/admin/zaloha') ?>">stáhněte zálohu dat</a><?= plan_has('zaloha') ? '' : ' – je součástí placených edic, v edici Zdarma ji lze jednou na ' . PLAN_TRIAL_DAYS . ' dní zdarma zapnout' ?>.</li></ul>

@@ -1,7 +1,7 @@
 <?php /* Napojení na programy správy domů a účetnictví + sběr požadavků (veřejné stránky služby). */ ?>
 <section class="wrap lp-section narrow" id="napojeni">
   <h2>Napojení na programy správy domů a účetnictví</h2>
-  <p>Web domu převezme data z programu, ve kterém správce nebo účetní vede předpisy a platby, a ukáže je vlastníkům u jejich bytu. Opačným směrem exportuje předpisy a platby do účetnictví.</p>
+  <p>Web domu převezme data z programu, ve kterém správcovská firma nebo účetní vede předpisy a platby, a ukáže je vlastníkům u jejich bytu. Opačným směrem exportuje předpisy a platby do účetnictví.</p>
   <ul class="lp-check integ-list">
     <?php foreach (INTEGRATIONS as [$name, $state, $text]): ?>
     <li><strong><?= e($name) ?></strong> <span class="tag<?= $state === 'done' ? ' tag-ok' : '' ?>"><?= $state === 'done' ? 'napojeno' : 'pracujeme na tom' ?></span><br><span class="muted"><?= e($text) ?></span></li>

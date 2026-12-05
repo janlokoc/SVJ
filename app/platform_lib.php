@@ -2475,7 +2475,7 @@ function cert_reminders(): void
 const PLANNED_FEATURES = [
     'ai-zapis-nahravka' => ['Zápis ze shromáždění z nahrávky', 'Nahrajete zvukový záznam schůze a AI z něj připraví zápis. (Zápis z poznámek a z nahraného přepisu už funguje.)', 'všechny edice · z kreditu služeb', 'Zápis z nahrávky'],
     'sms' => ['SMS upozornění', 'Důležitá oznámení a pozvánky i vlastníkům, kteří nečtou e-mail.', 'z kreditu služeb · 1,50 Kč za SMS, v Premium 100 SMS ročně v ceně', 'SMS upozornění'],
-    'katastr' => ['Hlídání změn v katastru', 'Web sám pozná, že se u jednotky změnil vlastník, a upozorní výbor.', 'všechny edice · hlídání zdarma, 120 Kč za výpis jen když u jednotky probíhá řízení', 'Hlídání katastru'],
+    'katastr' => ['Hlídání změn v katastru', 'Web sám pozná, že se u jednotky změnil vlastník, a upozorní výbor.', 'všechny edice · plánovaný způsob: hlídání zdarma, 120 Kč za výpis jen když u jednotky probíhá řízení · do jeho spuštění 120 Kč za každou kontrolu listu vlastnictví', 'Hlídání katastru'],
     'insolvence' => ['Hlídání insolvencí a exekucí', 'Upozornění, když se vlastník ocitne v insolvenčním rejstříku, aby výbor stihl přihlásit pohledávku.', 'Standard i Premium · v ceně', 'Hlídání insolvencí'],
     'bankid' => ['Hlasování s bankovní identitou', 'Ověření hlasujícího přes banku pro rozhodnutí, kde záleží na průkaznosti.', 'z kreditu služeb · 19 Kč za ověřený hlas', 'Bankovní identita'],
 ];
@@ -2522,7 +2522,7 @@ const PLANNED_DETAILS = [
         'lead' => 'Web sám pozná, že byt změnil majitele.',
         'problem' => 'Vlastník má změnu nahlásit, ale často to neudělá. Výbor pak posílá pozvánky a předpisy záloh původnímu majiteli, seznam pro hlasování neodpovídá skutečnosti a usnesení se dá kvůli tomu napadnout.',
         'how' => ['Web každý týden zdarma zkontroluje, jestli u některé jednotky domu neprobíhá v katastru řízení (typicky prodej).', 'Jen když řízení probíhá, stáhne výpis z listu vlastnictví a porovná vlastníky a podíly s evidencí. Při změně upozorní výbor e-mailem a v administraci.', 'Jedním kliknutím změnu převezmete do evidence jednotek, včetně hlasovacích podílů.', 'Před shromážděním dostanete přehled změn od posledního hlasování.'],
-        'note' => 'Ve všech edicích, bez ročního poplatku: samotné hlídání je zdarma (bezplatné rozhraní ČÚZK). Platí se jen výpis z listu vlastnictví, když u jednotky probíhá řízení – předběžně 120 Kč bez DPH z kreditu služeb (výpis je zpoplatněný státem). Výpis lze stáhnout i kdykoli na vyžádání.',
+        'note' => 'Ve všech edicích, bez ročního poplatku: samotné hlídání je zdarma (bezplatné rozhraní ČÚZK). Platí se jen výpis z listu vlastnictví, když u jednotky probíhá řízení – předběžně 120 Kč bez DPH z kreditu služeb (výpis je zpoplatněný státem). Výpis lze stáhnout i kdykoli na vyžádání. Do spuštění tohoto způsobu se platí každá kontrola: 120 Kč bez DPH za list vlastnictví z kreditu služeb, jak uvádí ceník (Kontrola změn v katastru).',
     ],
     'insolvence' => [
         'lead' => 'Upozornění, když se dlužník dostane do insolvence – dokud je čas přihlásit pohledávku.',
@@ -2532,7 +2532,7 @@ const PLANNED_DETAILS = [
     ],
     'bankid' => [
         'lead' => 'Hlasující se ověří přes svou banku – stejně jako na úřadech.',
-        'problem' => 'U hlasování mimo shromáždění (per rollam) se dá namítnout, že hlasoval někdo jiný než vlastník. U běžných věcí to nevadí, u půjčky, velké rekonstrukce nebo změny stanov ale může spor o platnost stát roky.',
+        'problem' => 'U hlasování mimo zasedání (per rollam) se dá namítnout, že hlasoval někdo jiný než vlastník. U běžných věcí to nevadí, u půjčky, velké rekonstrukce nebo změny stanov ale může spor o platnost stát roky.',
         'how' => ['U vybraného hlasování zapnete ověření bankovní identitou.', 'Vlastník před odesláním hlasu potvrdí totožnost ve svém bankovnictví.', 'K hlasu se uloží záznam o ověření, který obstojí jako důkaz.', 'Ostatní hlasování běží dál bez ověřování, jako dnes.'],
         'note' => 'Platí ho společenství z kreditu služeb podle počtu ověření, 19 Kč bez DPH za jedno; vlastníci za ověření nic neplatí.',
     ],

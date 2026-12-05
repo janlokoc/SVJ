@@ -1,6 +1,6 @@
 <?php /* Správce domu (správcovská firma): $t = řádek webu v databázi služby, $partner = firma nebo null */ $inPartner = !empty($_SESSION['partner']); ?>
 <div class="wrap page narrow">
-  <h1>Správce domu</h1>
+  <h1>Správce domu (firma)</h1>
   <p class="lead">Správcovská firma může mít přístup do administrace webu a spravovat ho za výbor. Přístup schvaluje a kdykoli může ukončit jen výbor.</p>
   <?php if (!$partner): ?>
   <div class="card">
@@ -16,7 +16,7 @@
       <?php if (!$inPartner): ?>
       <form method="post" class="form">
         <?= csrf_field() ?>
-        <label class="check"><input type="checkbox" name="billing" checked> <span>Předplatné webu bude hradit správce <small>Správce ho zaplatí na své společné faktuře za všechny domy. Když volbu vypnete, předplatné si dál hradí společenství samo.</small></span></label>
+        <label class="check"><input type="checkbox" name="billing" checked> <span>Předplatné webu bude hradit správcovská firma <small>Firma ho zaplatí na své společné faktuře za všechny domy. Když volbu vypnete, předplatné si dál hradí společenství samo.</small></span></label>
         <p class="hint">Pracovníci firmy budou do administrace vstupovat přes svůj partnerský portál. V záznamech webu bude u každé změny vidět jejich jméno i název firmy.</p>
         <div class="actions"><button class="btn" type="submit" name="action" value="approve">Schválit přístup</button>
           <button class="btn btn-ghost" type="submit" name="action" value="reject" data-confirm="Odmítnout žádost firmy <?= e($partner['name']) ?>?">Odmítnout</button></div>
@@ -30,8 +30,8 @@
       <p class="hint">Co pracovníci firmy na webu změnili, najdete v <a href="<?= url('/admin/zaznamy') ?>">Záznamech</a>. Do limitu správců webu se nepočítají.</p>
       <?php if (!$inPartner): ?>
       <form method="post" data-confirm="Ukončit přístup firmy <?= e($partner['name']) ?>? Její účty ve webu se vypnou. Zaplacené předplatné zůstává; další období si společenství hradí samo.">
-        <?= csrf_field() ?><button class="btn btn-ghost" type="submit" name="action" value="revoke">Ukončit přístup správce</button></form>
-      <?php else: ?><p class="hint">O přístupu rozhoduje výbor – ve Vašem účtu správce se tato volba nezobrazuje.</p><?php endif ?>
+        <?= csrf_field() ?><button class="btn btn-ghost" type="submit" name="action" value="revoke">Ukončit přístup správcovské firmy</button></form>
+      <?php else: ?><p class="hint">O přístupu rozhoduje výbor – ve Vašem účtu pracovníka správcovské firmy se tato volba nezobrazuje.</p><?php endif ?>
     <?php endif ?>
   </div>
   <?php endif ?>

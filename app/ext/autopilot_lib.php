@@ -293,7 +293,7 @@ function ap_src_requests(string $today): array
         return [];
     }
     $oldest = (string) val("SELECT MIN(created_at) FROM zadosti WHERE status = 'new'");
-    return [ap_item('zad:pending', 'Žádosti', 'Žádosti obyvatel čekají na vyřízení: ' . $n . '×', 'Po schválení se změna sama zapíše do evidence; obyvatel dostane e-mail.',
+    return [ap_item('zad:pending', 'Žádosti obyvatel', 'Žádosti obyvatel čekají na vyřízení: ' . $n . '×', 'Po schválení se změna sama zapíše do evidence; obyvatel dostane e-mail.',
         ap_add_days(substr($oldest, 0, 10), 7), '/admin/zadosti', (string) val("SELECT MAX(id) FROM zadosti WHERE status = 'new'"), $today)];
 }
 function ap_src_water(string $today): array

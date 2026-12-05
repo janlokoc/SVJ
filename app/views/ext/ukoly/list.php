@@ -2,7 +2,7 @@
   <header class="page-head row"><h1>Úkoly a usnesení</h1>
     <span class="actions"><?php if (function_exists('cm_ready')): ?><a class="btn btn-ghost" href="<?= url('/admin/schuze-vyboru') ?>">Schůze výboru<?= $proposals ? ' (' . (int) $proposals . ' návrhů do programu)' : '' ?></a><?php endif ?>
       <?php if (!$ro): ?><a class="btn" href="<?= url('/admin/ukoly/novy') ?>">+ Přidat úkol</a><?php endif ?></span></header>
-  <p class="lead">Co se na shromáždění nebo na výboru rozhodlo, kdo to má zařídit a do kdy. Řešiteli přijde připomínka e-mailem před termínem a v den termínu. Vidí jen správci a kontrolní komise.</p>
+  <p class="lead">Co se na shromáždění nebo na výboru rozhodlo, kdo to má zařídit a do kdy. Řešiteli přijde připomínka e-mailem před termínem a v den termínu. Vidí jen správci webu a kontrolní komise.</p>
   <nav class="chips" aria-label="Filtr úkolů">
     <?php foreach (TASK_FILTERS as $k => $label): ?>
       <a href="<?= url('/admin/ukoly' . ($k !== 'otevrene' ? '?f=' . $k : '')) ?>"<?= $filter === $k ? ' aria-current="page" class="is-active"' : '' ?>><?= $label ?> <small>(<?= (int) $counts[$k] ?>)</small></a>

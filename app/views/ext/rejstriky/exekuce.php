@@ -7,7 +7,7 @@
   <div class="card"><p>Lustrace exekucí je součástí edice Premium. <a href="<?= url('/admin/predplatne') ?>#edice">Předplatné</a></p></div>
   <?php else: ?>
   <?php if (!$configured): ?><div class="callout"><p>Propojení s evidencí exekucí zatím provozovatel nenastavil.</p></div><?php endif ?>
-  <p class="hint">Lustrovat jde vlastníky-firmy s IČO a fyzické osoby, u kterých jste na stránce <a href="<?= url('/admin/insolvence') ?>#osoby">Insolvence vlastníků</a> zadali datum narození. Cena <strong><?= e(money_czk($price)) ?> za dotaz</strong> bez DPH, platí se z <a href="<?= url('/admin/kredit') ?>">kreditu služeb</a> jen za dotaz, který se povede. Výsledek se uloží s datem a vidí ho jen správci.</p>
+  <p class="hint">Lustrovat jde vlastníky-firmy s IČO a fyzické osoby, u kterých jste na stránce <a href="<?= url('/admin/insolvence') ?>#osoby">Insolvence vlastníků</a> zadali datum narození. Cena <strong><?= e(money_czk($price)) ?> za dotaz</strong> bez DPH, platí se z <a href="<?= url('/admin/kredit') ?>">kreditu služeb</a> jen za dotaz, který se povede. Výsledek se uloží s datem a vidí ho jen správci webu.</p>
   <?php if (!$subjects): ?>
   <div class="card"><p>Zatím není koho lustrovat. Doplňte u vlastníka IČO, nebo jméno a datum narození na stránce <a href="<?= url('/admin/insolvence') ?>#osoby">Insolvence vlastníků</a>.</p></div>
   <?php else: ?>

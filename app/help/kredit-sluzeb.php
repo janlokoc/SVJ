@@ -1,4 +1,4 @@
-<p>Z <strong>kreditu služeb</strong> se platí služby podle skutečné spotřeby – AI nad rámec edice, kontroly katastru, SMS zprávy, lustrace exekucí a další. Kredit se dobíjí převodem z účtu domu a platí <strong>24 měsíců od dobití</strong>. Ceny všech služeb jsou přímo na stránce kreditu.</p>
+<p>Z <strong>kreditu služeb</strong> se platí služby podle skutečné spotřeby – AI (ve všech edicích podle spotřeby), kontroly katastru, SMS zprávy, lustrace exekucí a další. Kredit se dobíjí převodem z účtu domu a platí <strong>24 měsíců od dobití</strong>. Ceny všech služeb jsou přímo na stránce kreditu.</p>
 
 <h2>1. Zůstatek, ceny a pohyby</h2>
 <p>V administraci otevřete <strong>Správa webu → Kredit služeb</strong>. Nahoře je zůstatek, pod ním dobití, ceny služeb a <strong>Pohyby kreditu</strong> – u každé položky kdy, co a kdo službu použil.</p>

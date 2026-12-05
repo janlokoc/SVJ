@@ -89,14 +89,14 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <div id="vlastni-ai"><h3 class="lpx-ai-col">Máte vlastní AI? Připojte ji k webu domu</h3>
         <ul class="lpx-ai-grid">
           <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Claude nebo ChatGPT přímo nad daty domu</h3>
-            <p>Web domu má vlastní MCP server – otevřený standard, kterým se AI asistenti připojují k aplikacím. Asistentovi dáte jednu adresu, přihlásíte se jako správce a zaškrtnete, co smí. Žádný klíč se nikam nekopíruje – přihlášení běží přes moderní standard OAuth 2.1, stejný princip jako „Přihlásit se účtem Google“ – a připojení jedním tlačítkem zrušíte. Zda jde vlastní konektor přidat, záleží na asistentovi a jeho tarifu.</p></li>
+            <p>Web domu má vlastní MCP server – otevřený standard, kterým se AI asistenti připojují k aplikacím. Asistentovi dáte jednu adresu, přihlásíte se jako správce webu a zaškrtnete, co smí. Žádný klíč se nikam nekopíruje – přihlášení běží přes moderní standard OAuth 2.1, stejný princip jako „Přihlásit se účtem Google“ – a připojení jedním tlačítkem zrušíte. Zda jde vlastní konektor přidat, záleží na asistentovi a jeho tarifu.</p></li>
           <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Ptejte se své AI na svůj dům</h3>
             <p>„Co říkají stanovy o svolání shromáždění?“ „Které revize nás čekají do léta?“ Asistent čte aktuality, termíny, dokumenty domu včetně textu, revize, úkoly výboru a spotřeby. Osobní údaje obyvatel nedostane a zapisovat smí jen to, co mu výslovně povolíte.</p></li>
           <li><span class="lpx-ai-tag">Standard i Premium</span><h3>Otevřené API místo uzavřené krabice</h3>
-            <p>Odečtová firma posílá stavy měřidel, účetní program předpisy a platby, správce si čte závady – bez přepisování. Stejné rozhraní použijete pro vlastní automatizace. <a href="<?= url('/api') ?>">Dokumentace API a MCP</a></p></li>
+            <p>Odečtová firma posílá stavy měřidel, účetní program předpisy a platby, správcovská firma si čte závady – bez přepisování. Stejné rozhraní použijete pro vlastní automatizace. <a href="<?= url('/api') ?>">Dokumentace API a MCP</a></p></li>
         </ul></div>
     </div>
-    <p class="lpx-fineprint">AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb – 1 kredit = 1 Kč bez DPH. Výbor si zvolí model podle kvality a ceny; orientačně za běžné použití: <?= e(ai_price_examples()) ?>, delší texty úměrně víc. Přehled autopilota se sestavuje bez AI; týdenní doporučení od AI je v ceně a kredity nečerpá. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Rozpoznání havárie funguje bez AI ve všech edicích.</p>
+    <p class="lpx-fineprint">AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb – 1 kredit = 1 Kč bez DPH. Výbor si zvolí model podle kvality a ceny; orientačně za běžné použití: <?= e(ai_price_examples()) ?>, delší texty úměrně víc. Přehled autopilota se sestavuje bez AI; týdenní doporučení od AI je zdarma a kredit nečerpá. Text se zpracuje službou Claude od společnosti Anthropic, nepoužívá se k trénování a AI lze v nastavení webu vypnout celou i po funkcích. Rozpoznání havárie funguje bez AI ve všech edicích.</p>
   </div>
 </section>
 <?php endif ?>
@@ -167,7 +167,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
     <div>
       <details class="lp-faq"><summary>Je web opravdu zdarma?</summary><p>Ano. Edice Zdarma nemá časové omezení a nechceme po Vás platební kartu. Má limity (počet účtů, hromadných e-mailů a místa na dokumenty) a jeden pevný vzhled. Když limit vyčerpáte, web běží dál.</p></details>
       <details class="lp-faq"><summary>Kdo uvidí data našeho společenství?</summary><p>Každé společenství má vlastní oddělenou databázi, soubory i přihlašování. Co je veřejné a co jen pro přihlášené obyvatele, určuje Váš výbor.</p></details>
-      <details class="lp-faq"><summary>Můžeme web přestat používat a data si odnést?</summary><p>Ano. V placené edici si správce stáhne úplnou zálohu webu včetně dokumentů; v edici Zdarma si zálohu může jednou na 30 dní zdarma zapnout. Každý uživatel si své údaje stáhne kdykoli a web lze v administraci zrušit.</p></details>
+      <details class="lp-faq"><summary>Můžeme web přestat používat a data si odnést?</summary><p>Ano. V placené edici si správce webu stáhne úplnou zálohu webu včetně dokumentů; v edici Zdarma si zálohu může jednou na 30 dní zdarma zapnout. Každý uživatel si své údaje stáhne kdykoli a web lze v administraci zrušit.</p></details>
       <details class="lp-faq"><summary>Máme starý web. Půjde obsah převést?</summary><p>Ano. Dokumenty a aktuality přenesete sami, nebo si převod objednáte. Soubory se stáhnou na nový web, nezůstanou jen odkazy na ten starý.</p></details>
     </div>
   </div>

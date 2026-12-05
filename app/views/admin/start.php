@@ -54,7 +54,7 @@ $stepCard = function (array $s) { ?>
     <h2 id="st-q">Odkud začínáte?</h2>
     <p>Podle odpovědi Vám průvodce nabídne jen to, co potřebujete.</p>
     <form method="post" action="<?= url('/admin/start/odkud') ?>" class="st-choices"><?= csrf_field() ?>
-      <button class="st-choice" name="from" value="prevod" type="submit"><strong>Máme starý web nebo export od správce</strong><span>AI asistent obsah přenese – aktuality, dokumenty, kontakty, jednotky. Zdarma, za pár minut.</span></button>
+      <button class="st-choice" name="from" value="prevod" type="submit"><strong>Máme starý web nebo export od správcovské firmy</strong><span>AI asistent obsah přenese – aktuality, dokumenty, kontakty, jednotky. Zdarma, za pár minut.</span></button>
       <button class="st-choice" name="from" value="nula" type="submit"><strong>Začínáme od nuly</strong><span>Jednotky naráz z katastru, pak kontakty, dokumenty a pozvání sousedů.</span></button>
     </form>
   </section>
@@ -88,8 +88,8 @@ $stepCard = function (array $s) { ?>
   <section class="card">
     <h2>Volitelně, až budete mít chvíli</h2>
     <ul class="st-later">
-      <li><a href="<?= url('/muj-ucet#overeni') ?>">Dvoufázové ověření správce</a> – ochrana účtu, který vidí údaje všech obyvatel.</li>
-      <li><a href="<?= url('/admin/uzivatele') ?>">Druhý správce</a> – zástup při dovolené nebo nemoci.</li>
+      <li><a href="<?= url('/muj-ucet#overeni') ?>">Dvoufázové ověření správce webu</a> – ochrana účtu, který vidí údaje všech obyvatel.</li>
+      <li><a href="<?= url('/admin/uzivatele') ?>">Druhý správce webu</a> – zástup při dovolené nebo nemoci.</li>
       <li><a href="<?= url('/admin/nastaveni') ?>">Vzhled a logo</a> – šablona, barvy, logo domu.</li>
       <li><a href="<?= url('/admin/revize') ?>">Revize a kontroly</a> – web připomene termíny předem.</li>
     </ul>

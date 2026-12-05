@@ -1,6 +1,6 @@
 <div class="wrap page">
   <header class="page-head"><h1>Změny v katastru</h1>
-    <p class="lead">Web stáhne z katastru nemovitostí výpis listu vlastnictví budovy – tak často, jak si zvolíte, nebo jen na Vaše kliknutí – a porovná ho s minulým stavem. Nový vlastník, změna podílu nebo probíhající řízení (plomba) se ukáže zde a správcům přijde e-mail.</p>
+    <p class="lead">Web stáhne z katastru nemovitostí výpis listu vlastnictví budovy – tak často, jak si zvolíte, nebo jen na Vaše kliknutí – a porovná ho s minulým stavem. Nový vlastník, změna podílu nebo probíhající řízení (plomba) se ukáže zde a správcům webu přijde e-mail.</p>
     <p><a href="<?= url('/admin/rejstriky') ?>">← Katastr a rejstříky</a> <?= help_link('katastr-a-rejstriky') ?></p></header>
   <?php $betaKey = 'katastr'; require __DIR__ . '/../../admin/_beta.php'; ?>
   <?php if (!$premium): ?>

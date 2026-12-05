@@ -70,7 +70,7 @@ $shot = is_file(__DIR__ . '/../../../../assets/landing/zapis.jpg');
 <section class="lpx-section">
   <div class="wrap narrow">
     <h2>Časté otázky</h2>
-    <details class="lp-faq"><summary>Nahradí AI výbor nebo správce?</summary><p>Ne. Připraví návrhy, upozorní na termíny a odpoví na běžné dotazy. Rozhodnutí, podpisy a odeslání zůstávají na lidech.</p></details>
+    <details class="lp-faq"><summary>Nahradí AI výbor nebo správcovskou firmu?</summary><p>Ne. Připraví návrhy, upozorní na termíny a odpoví na běžné dotazy. Rozhodnutí, podpisy a odeslání zůstávají na lidech.</p></details>
     <details class="lp-faq"><summary>Co když AI napíše něco špatně?</summary><p>Každý text před zveřejněním vidí člověk a může ho upravit. Asistent obyvatelům odpovídá s odkazem na zdroj, takže si odpověď mohou ověřit.</p></details>
     <details class="lp-faq"><summary>Uvidí AI údaje o sousedech?</summary><p>Asistent pracuje jen s dokumenty, které obyvatel na webu smí vidět, a s údaji jeho vlastní jednotky. Údaje jiných bytů do odpovědi nedostane.</p></details>
     <details class="lp-faq"><summary>Musíme AI používat?</summary><p>Ne. Celý web funguje i bez ní a výbor ji může v nastavení vypnout celou nebo jen některé funkce.</p></details>

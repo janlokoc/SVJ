@@ -26,7 +26,7 @@
       </fieldset>
     <?php endforeach ?>
     <?php if ($res['how']): ?><details class="committee-how"><summary>Jak jedná za společenství (podle rejstříku)</summary><?php foreach ($res['how'] as $h): ?><p><?= e($h) ?></p><?php endforeach ?></details><?php endif ?>
-    <p class="hint">Z rejstříku se přebírá jen jméno a funkce. Datum narození ani adresu bydliště, které rejstřík také uvádí, web neukládá. Funkce je pak vidět u jména na webu; oprávnění správce dostane člen jen tehdy, když mu ho výslovně nastavíte v jeho účtu.</p>
+    <p class="hint">Z rejstříku se přebírá jen jméno a funkce. Datum narození ani adresu bydliště, které rejstřík také uvádí, web neukládá. Funkce je pak vidět u jména na webu; oprávnění správce webu dostane člen jen tehdy, když mu ho výslovně nastavíte v jeho účtu.</p>
     <div class="actions"><button class="btn" type="submit">Uložit vybrané</button><a class="btn btn-ghost" href="<?= url('/admin/uzivatele') ?>">Zpět</a></div>
   </form>
   <?php endif ?>

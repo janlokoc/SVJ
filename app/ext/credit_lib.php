@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * Kredit služeb – jeden předplacený kredit v Kč na dům pro služby placené podle spotřeby
- * (SMS, lustrace exekucí, ověření hlasu přes Bank iD, online shromáždění v edici Standard, AI nad rámec edice, kontroly katastru).
+ * (SMS, lustrace exekucí, ověření hlasu přes Bank iD, online shromáždění v edici Standard, AI podle spotřeby, kontroly katastru).
  * Od 2027 jsou v něm i AI kredity (1 kredit = 1 Kč): AI se odečítá jako pohyb 'ai' s tím, kdo a na co ji použil.
  *
  * - Pohyby v databázi platformy (credit_ledger), částky v haléřích bez DPH. Kladný pohyb (dobití, převod, oprava)
@@ -295,7 +295,7 @@ function credit_low_check(string $tenant, int $before, int $after): void
     }
     foreach (credit_admin_emails($tenant) as $to) {
         platform_mail($to, 'Dochází kredit služeb – ' . $t['name'], "Dobrý den,\n\nkredit služeb webu " . $t['name'] . ' klesl na ' . credit_money($after) . ".\n"
-            . "Z kreditu se platí AI nad rámec edice, SMS zprávy, kontroly katastru, lustrace exekucí, ověření hlasu přes Bank iD a online shromáždění. Když kredit dojde, tyto služby nepůjdou použít.\n\n"
+            . "Z kreditu se platí AI, SMS zprávy, kontroly katastru, lustrace exekucí, ověření hlasu přes Bank iD a shromáždění online. Když kredit dojde, tyto služby nepůjdou použít.\n\n"
             . 'Dobít ho můžete v administraci webu: ' . tenant_url($t, '/admin/kredit') . "\n");
     }
 }
@@ -324,7 +324,7 @@ function credit_nav_visible(): bool
         }
     }
     if (function_exists('ai_configured') && ai_configured()) {
-        return true;   // AI nad rámec edice se platí z kreditu
+        return true;   // AI podle spotřeby se platí z kreditu
     }
     return (bool) pq('SELECT 1 FROM credit_ledger WHERE tenant = ? LIMIT 1', [TENANT])->fetchColumn();
 }

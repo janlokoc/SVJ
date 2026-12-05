@@ -164,7 +164,7 @@
         <p class="hint">* Orientačně za jedno běžné použití (krátké oznámení nebo úprava textu) z kreditu služeb, bez DPH. Dlouhý zápis ze shromáždění stojí zhruba 5–10× víc.  Nevíte-li, zvolte Vyvážený – model můžete kdykoli změnit.</p>
       </div>
       <?php endif ?>
-      <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredity navíc: <strong>' . $aiCred . '</strong>' : '' ?><?= platform_enabled() ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dobít AI kredity</a>' : '' ?> · <a href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI</a></p>
+      <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredit služeb: <strong>' . $aiCred . '&nbsp;Kč</strong>' : '' ?><?= platform_enabled() ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dobít kredit služeb</a>' : '' ?> · <a href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI</a></p>
     </fieldset>
     <?php endif ?>
     <fieldset id="gdpr">
