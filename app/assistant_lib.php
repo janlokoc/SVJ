@@ -274,7 +274,7 @@ function assistant_ask(string $question, array $history = []): array
     }
     // Bez kreditu (nebo po vyčerpání měsíčního limitu pro obyvatele) asistent odpoví bez AI – z nalezených podkladů, zdarma.
     if (ai_quota_error() !== null || ai_resident_cap_reached()) {
-        return assistant_noai_answer($sources);
+        return assistant_noai_answer($sources, ai_quota_error() === null ? 'cap' : (ai_credits_mode() ? 'credit' : 'limit'));
     }
     $podklady = $sources ? implode("\n\n", array_map(fn($s) => '[' . $s[0] . '] ' . $s[1] . "\n" . $s[3], $sources)) : '(K otázce se v podkladech webu nic nenašlo.)';
     $messages = [];
@@ -397,23 +397,39 @@ function assistant_widget_on(): bool
 }
 
 /**
- * Odpověď bez AI: úryvky z nalezených podkladů (dokumenty domu, termíny, údaje tazatele) s odkazy. Nic se neúčtuje.
- * Správce navíc uvidí, že pro odpověď pomocí AI je potřeba kredit.
+ * Proč asistent odpovídá bez AI – věta pro tazatele. $reason: 'credit' = dům nemá kredit služeb (nebo vyčerpal měsíční limit),
+ * 'limit' = web bez kreditů vyčerpal měsíční limit, 'cap' = obyvatelé vyčerpali měsíční částku, kterou jim na AI vyhradil výbor. Obyvatel se dozví důvod a na koho se obrátit,
+ * správce i to, kde to změní.
  */
-function assistant_noai_answer(array $sources): array
+function assistant_noai_reason(string $reason, bool $admin): string
+{
+    if ($reason === 'cap') {
+        return 'Obyvatelé tento měsíc vyčerpali částku, kterou výbor vyhradil na odpovědi pomocí AI; obnoví se prvního dne příštího měsíce.';
+    }
+    if ($reason === 'limit') {
+        return 'Dům tento měsíc vyčerpal svůj limit použití AI; obnoví se prvního dne příštího měsíce.';
+    }
+    return $admin
+        ? 'Dům nemá kredit služeb, ze kterého se odpovědi pomocí AI platí. Dobijete ho v Administraci → Kredit služeb.'
+        : 'Dům teď nemá kredit, ze kterého se odpovědi pomocí AI platí – o dobití rozhoduje výbor.';
+}
+
+/**
+ * Odpověď bez AI: úryvky z nalezených podkladů (dokumenty domu, termíny, údaje tazatele) s odkazy. Nic se neúčtuje.
+ * Vždy řekne, proč AI neodpovídá (dřív jen „Odpovídám bez AI“ – obyvatel nevěděl proč).
+ */
+function assistant_noai_answer(array $sources, string $reason = 'credit'): array
 {
     $admin = (user()['role'] ?? '') === 'admin';
+    $why = assistant_noai_reason($reason, $admin);
     if (!$sources) {
-        return ['text' => 'K otázce jsem v dokumentech domu nic nenašel. Zkuste ji položit jinými slovy, nebo se obraťte na výbor (Kontakty).', 'sources' => [], 'noai' => true];
+        return ['text' => 'Odpovídám bez AI: ' . $why . "\n\nV dokumentech domu jsem k otázce nic nenašel. Zkuste ji položit jinými slovy, nebo se obraťte na výbor (Kontakty).", 'sources' => [], 'noai' => true];
     }
-    $parts = ['Odpovídám bez AI – tady je, co k otázce web našel v podkladech domu:'];
+    $parts = ['Odpovídám bez AI: ' . $why . "\n\nNeumím proto odpovědět vlastními slovy – tady jsou místa v podkladech domu, která se otázky mohou týkat:"];
     foreach (array_slice($sources, 0, 3) as $s) {
         $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $s[3])), fn($l) => $l !== '' && !str_starts_with($l, 'Údaje jednotek tazatele')));
         $text = implode("\n", array_slice($lines, 0, 3));
         $parts[] = $s[1] . ' [' . $s[0] . "]:\n" . (mb_strlen($text) > 400 ? mb_substr($text, 0, 397) . '…' : $text);
-    }
-    if ($admin) {
-        $parts[] = 'Pro odpověď vlastními slovy pomocí AI dobijte kredit služeb.';
     }
     return ['text' => implode("\n\n", $parts), 'sources' => $sources, 'noai' => true];
 }

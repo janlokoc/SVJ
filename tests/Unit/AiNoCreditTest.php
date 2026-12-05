@@ -16,12 +16,19 @@ final class AiNoCreditTest extends TestCase
         $this->assertTrue($r['noai']);
         $this->assertStringStartsWith('Odpovídám bez AI', $r['text']);
         $this->assertStringContainsString('Noční klid platí od 22 do 6 hodin.', $r['text']);
-        $this->assertStringNotContainsString('dobijte kredit', $r['text'], 'obyvatel kredit nedobíjí');
+        $this->assertStringNotContainsString('Dobijete', $r['text'], 'obyvatel kredit nedobíjí');
+        $this->assertStringContainsString('nemá kredit', $r['text'], 'obyvatel se dozví, proč AI neodpovídá');
+        $this->assertStringContainsString('rozhoduje výbor', $r['text']);
+        $cap = assistant_noai_answer($src, 'cap')['text'];
+        $this->assertStringContainsString('vyčerpali částku', $cap, 'jiný důvod: limit obyvatel');
+        $this->assertStringContainsString('prvního dne příštího měsíce', $cap);
+        $this->assertStringContainsString('vyčerpal svůj limit', assistant_noai_answer($src, 'limit')['text']);
+        $this->assertStringContainsString('nemá kredit', assistant_noai_answer([])['text'], 'důvod i bez nalezených podkladů');
         $this->assertSame($src, $r['sources']);
         $none = assistant_noai_answer([]);
         $this->assertStringContainsString('obraťte na výbor', $none['text']);
         $this->loginAs('admin');
-        $this->assertStringContainsString('dobijte kredit', assistant_noai_answer($src)['text'], 'správce ví, jak získat odpověď AI');
+        $this->assertStringContainsString('Dobijete ho v Administraci → Kredit služeb', assistant_noai_answer($src)['text'], 'správce ví, jak získat odpověď AI');
     }
 
     public function testResidentCap(): void
@@ -59,7 +66,7 @@ final class AiNoCreditTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $lib = (string) file_get_contents($root . '/app/assistant_lib.php');
-        $this->assertStringContainsString('return assistant_noai_answer($sources);', $lib);
+        $this->assertStringContainsString('return assistant_noai_answer($sources, ai_quota_error() === null', $lib);
         $this->assertStringNotContainsString("ai_available() && ai_has_budget() && feature_on('asistent')", $lib, 'asistent se bez kreditu neschová');
         $ai = (string) file_get_contents($root . '/app/ai_lib.php');
         $this->assertStringContainsString("['ai_resh_' . date('Y-m')", $ai, 'útrata obyvatel se počítá');
