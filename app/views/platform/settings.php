@@ -70,7 +70,8 @@
       <label>Cena balíčku (Kč za rok; 0 = nenabízet) <input type="number" name="price_storage" value="<?= e($v['price_storage']) ?>" min="0" required></label>
     </div>
     <label>Přirážka k ceně AI (násobek) <input type="text" inputmode="decimal" name="ai_markup" value="<?= e(str_replace('.', ',', $v['ai_markup'])) ?>" required></label>
-    <p class="hint">AI kredity: 1 kredit = 1 Kč bez DPH, platí se z kreditu služeb (dobití <?= implode(' / ', CREDIT_TOPUPS) ?> Kč). AI není v ceně žádné edice: každé použití odečte skutečnou cenu volání podle modelu, který si dům zvolil (ceny tokenů níže), × přirážka, zaokrouhleno nahoru na haléře; pohyb se zapíše do výpisu kreditu služeb s tím, kdo a na co AI použil.</p>
+    <label>Nejnižší cena za jedno použití AI (Kč bez DPH; 0 = bez minima) <input type="text" inputmode="decimal" name="ai_min_charge" value="<?= e(str_replace('.', ',', $v['ai_min_charge'] ?? '0.2')) ?>" required></label>
+    <p class="hint">AI kredity: 1 kredit = 1 Kč bez DPH, platí se z kreditu služeb (dobití <?= implode(' / ', CREDIT_TOPUPS) ?> Kč). AI není v ceně žádné edice: každé použití odečte skutečnou cenu volání podle modelu, který si dům zvolil (ceny tokenů níže), × přirážka, zaokrouhleno nahoru na haléře, nejméně částku z pole výše; pohyb se zapíše do výpisu kreditu služeb s tím, kdo a na co AI použil.</p>
     <label>Jednorázový převod obsahu ze starého webu (Kč) <input type="number" name="price_migration" value="<?= e($v['price_migration']) ?>" min="0" required></label>
     <?php /* Vlastní doménu už nenabízíme – hodnoty zůstávají jen pro weby, které ji mají (prodloužení). */ ?>
     <input type="hidden" name="price_domain" value="<?= e($v['price_domain']) ?>"><input type="hidden" name="domain_dns" value="<?= e($v['domain_dns']) ?>">
@@ -137,7 +138,7 @@
           <td data-label="Za běžné použití">asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid), 2))) ?> Kč <small class="muted">(náklad asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid) / max(1.0, (float) str_replace(',', '.', $v['ai_markup'] ?: '3')), 2))) ?> Kč)</small></td></tr>
       <?php endforeach ?>
     </tbody></table></div>
-    <p class="hint">Z kreditu domu se strhne skutečná cena volání podle modelu, který si dům vybral, × přirážka (na haléře) – každé placené použití tak nese marži. Výchozí ceny podle ceníku Anthropic 11/2026 (Opus 5.5 $4 / $20, Sonnet 5.5 $2 / $10, Haiku 5.5 $0,10 / $0,50 za milion tokenů) při kurzu 23 Kč za dolar; když ceny změníte, kredity se od té chvíle počítají podle nových. Desetinná místa pište s čárkou. Zápis do mezipaměti (cache) se počítá 1,25× vstupu, čtení z ní 0,1× vstupu.</p>
+    <p class="hint">Z kreditu domu se strhne skutečná cena volání podle modelu, který si dům vybral, × přirážka (na haléře) – každé placené použití tak nese marži. Výchozí ceny podle ceníku Anthropic 11/2026 (Opus 5.5 $4 / $20, Sonnet 5.5 $2 / $10, Haiku 5.5 $0,10 / $0,50 za milion tokenů; u Haiku se zadání nad 100 000 tokenů počítá 5×, jak ho účtuje výrobce) při kurzu 23 Kč za dolar; když ceny změníte, kredity se od té chvíle počítají podle nových. Desetinná místa pište s čárkou. Zápis do mezipaměti (cache) se počítá 1,25× vstupu, čtení z ní 0,1× vstupu.</p>
     <?php $ov = function_exists('ai_cost_overview') ? ai_cost_overview() : [0, 0, 0, 0.0, []]; [$ovUses, $ovIn, $ovOut, $ovCzk, $ovRows] = $ov; $creditUnit = 1.0; $priced = ai_token_price('ai_price_in') + ai_token_price('ai_price_out') > 0; ?>
     <div class="ai-costs" id="ai-naklady">
       <p class="h-small">Náklady na AI tento měsíc</p>

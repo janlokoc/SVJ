@@ -150,11 +150,11 @@ final class AiTest extends TestCase
             $this->assertNull(ai_quota_error());
             $GLOBALS['AI_LAST_COST'] = 0.05;
             ai_count_use();
-            $this->assertSame(1185, credit_balance_h(TENANT), 'levné volání: 0,05 × 3 = 15 haléřů');
+            $this->assertSame(1180, credit_balance_h(TENANT), 'levné volání: 0,05 × 3 = 15 haléřů → nejnižší cena za použití 20 haléřů');
             $this->assertSame(11, ai_credits());
             $GLOBALS['AI_LAST_COST'] = 2.5;
             ai_count_use();
-            $this->assertSame(435, credit_balance_h(TENANT), '2,50 Kč × 3 = 7,50 Kč');
+            $this->assertSame(430, credit_balance_h(TENANT), '2,50 Kč × 3 = 7,50 Kč');
             $GLOBALS['AI_LAST_COST'] = 2.0;
             ai_count_use();
             $this->assertSame(0, credit_balance_h(TENANT), 'víc, než zbývá: kredit na nule, nikdy záporný');
@@ -242,7 +242,7 @@ final class AiTest extends TestCase
             $this->assertSame(3, ai_credits_for(1.0), 'přesně 3,00 → 3');
             $this->assertSame([100, 300, 1000, 2000], CREDIT_TOPUPS);
             $this->assertSame(470, ai_charge_h(1.564), 'na haléře: 1,564 × 3 = 4,692 → 4,70 Kč');
-            $this->assertSame(1, ai_charge_h(0.0), 'aspoň 1 haléř');
+            $this->assertSame(20, ai_charge_h(0.0), 'aspoň nejnižší cena za použití (výchozí 0,20 Kč)');
             // Model zvolený domem: účtuje se podle jeho ceny (Haiku 5.5 je asi 40× levnější než Opus 5.5).
             q("DELETE FROM settings WHERE `key` = 'ai_model'");
             q("INSERT INTO settings (`key`, value) VALUES ('ai_model', 'claude-haiku-5-5')");

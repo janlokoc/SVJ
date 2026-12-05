@@ -712,6 +712,10 @@ if ($PATH === '/nastaveni') {
         if (!preg_match('/^\d{1,2}(\.\d{1,2})?$/', $in['ai_markup']) || (float) $in['ai_markup'] < 1) {
             $errors[] = 'Přirážka k ceně AI: zadejte číslo 1 až 99 (např. 3).';
         }
+        $in['ai_min_charge'] = str_replace([' ', ','], ['', '.'], (string) ($in['ai_min_charge'] ?? '0.2'));
+        if (!preg_match('/^\d{1,2}(\.\d{1,2})?$/', $in['ai_min_charge'])) {
+            $errors[] = 'Nejnižší cena za použití AI: zadejte částku v Kč (např. 0,20; 0 = bez minima).';
+        }
         foreach (['ai_price_in' => 'Nejpřesnější: cena vstupu', 'ai_price_out' => 'Nejpřesnější: cena výstupu', 'ai_price_in_sonnet' => 'Vyvážený: cena vstupu',
             'ai_price_out_sonnet' => 'Vyvážený: cena výstupu', 'ai_price_in_haiku' => 'Úsporný: cena vstupu', 'ai_price_out_haiku' => 'Úsporný: cena výstupu'] as $k => $label) {
             $in[$k] = str_replace([' ', ','], ['', '.'], (string) ($in[$k] ?? '0'));

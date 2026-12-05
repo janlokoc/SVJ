@@ -105,7 +105,7 @@ function ai_model_use_czk(string $model, int $in = 2000, int $out = 1000): float
 {
     [$pin, $pout] = ai_model_prices($model);
     $markup = function_exists('pset') ? max(1.0, (float) str_replace(',', '.', pset('ai_markup') ?: '3')) : 3.0;
-    return ($in * $pin + $out * $pout) / 1000000 * $markup;
+    return max(ai_min_charge_h() / 100, ($in * $pin + $out * $pout) / 1000000 * $markup);
 }
 /** „Úsporný asi 0,05 Kč, Vyvážený asi 0,97 Kč, Nejpřesnější asi 1,93 Kč“ – orientační ceny běžného použití pro texty a ceník. */
 function ai_price_examples(): string
@@ -114,7 +114,8 @@ function ai_price_examples(): string
     foreach (AI_MODELS as $id => $m) {
         $out[] = $m[0] . ' asi ' . number_format(ai_model_use_czk($id), 2, ',', "\u{a0}") . "\u{a0}Kč";
     }
-    return implode(', ', $out);
+    $min = ai_min_charge_h();
+    return implode(', ', $out) . ($min > 0 ? '; nejméně ' . number_format($min / 100, 2, ',', "\u{a0}") . "\u{a0}Kč za jedno použití" : '');
 }
 function ai_settings(): array
 {
@@ -243,20 +244,23 @@ function ai_cost_czk(int $in, int $out, ?string $model = null): float
     if (!function_exists('pset')) {
         return 0.0;
     }
-    [$pin, $pout] = ai_model_prices($model ?? ai_settings()['model']);
-    return ($in * $pin + $out * $pout) / 1000000;
+    $model ??= ai_settings()['model'];
+    [$pin, $pout] = ai_model_prices($model);
+    return ($in * $pin + $out * $pout) / 1000000 * ai_long_prompt_factor($model, $in);
 }
 /**
  * Skutečná cena jednoho volání v Kč podle cen tokenů zvoleného modelu (konzole; od 12/2026 si model volí výbor domu):
- * vstup, zápis do cache 1,25× vstupu, čtení z cache 0,1× vstupu, výstup.
+ * vstup, zápis do cache 1,25× vstupu, čtení z cache 0,1× vstupu, výstup; u dlouhého zadání násobek podle AI_LONG_PROMPT.
  */
 function ai_message_cost_czk($message): float
 {
     try {
         $u = $message->usage;
-        [$pin, $pout] = ai_model_prices(ai_settings()['model']);
+        $model = ai_settings()['model'];
+        [$pin, $pout] = ai_model_prices($model);
+        $prompt = (int) $u->inputTokens + (int) ($u->cacheCreationInputTokens ?? 0) + (int) ($u->cacheReadInputTokens ?? 0);
         return ((int) $u->inputTokens * $pin + (int) ($u->cacheCreationInputTokens ?? 0) * $pin * 1.25 + (int) ($u->cacheReadInputTokens ?? 0) * $pin * 0.1
-            + (int) $u->outputTokens * $pout) / 1000000;
+            + (int) $u->outputTokens * $pout) / 1000000 * ai_long_prompt_factor($model, $prompt);
     } catch (Throwable $e) {
         return 0.0;
     }
@@ -265,7 +269,24 @@ function ai_message_cost_czk($message): float
 function ai_charge_h(float $costCzk): int
 {
     $markup = function_exists('pset') ? max(1.0, (float) str_replace(',', '.', pset('ai_markup') ?: '3')) : 3.0;
-    return max(1, (int) ceil(round($costCzk * $markup * 100, 6)));
+    return max(1, ai_min_charge_h(), (int) ceil(round($costCzk * $markup * 100, 6)));
+}
+/**
+ * Nejnižší cena jednoho použití AI v haléřích (konzole: ai_min_charge v Kč, výchozí 0,20 Kč; 0 = bez minima).
+ * U nejlevnějšího modelu vychází trojnásobek skutečné ceny na pár haléřů – minimum pokrývá režii služby.
+ */
+function ai_min_charge_h(): int
+{
+    $v = function_exists('pset') ? pset('ai_min_charge') : '';
+    return max(0, (int) round((float) str_replace(',', '.', $v === '' ? '0.2' : $v) * 100));
+}
+/** Od kolika tokenů zadání je model dražší a kolikrát (ceník výrobce): Haiku 5.5 nad 100 000 tokenů 5× vstup i výstup. */
+const AI_LONG_PROMPT = ['haiku' => [100000, 5.0]];
+/** Násobek ceny podle délky zadání (vstup včetně cache) pro daný model; běžně 1. */
+function ai_long_prompt_factor(string $model, int $promptTokens): float
+{
+    $r = AI_LONG_PROMPT[AI_MODELS[$model][1] ?? ''] ?? null;
+    return $r && $promptTokens > $r[0] ? $r[1] : 1.0;
 }
 /** Kolik kreditů (1 kredit = 1 Kč) stojí volání: skutečná cena × přirážka z konzole (výchozí 3), nahoru na celé, aspoň 1. */
 function ai_credits_for(float $costCzk): int
