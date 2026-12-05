@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.05.5', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Čitelnější odkaz Hledat', 'items' => [
+    ['version' => '2026.12.05.5', 'date' => '2026-12-05', 'title' => 'Čitelnější odkaz Hledat', 'items' => [
         ['fix', 'Ve vzhledech s barevnou hlavičkou je odkaz Hledat na počítači i lupa v telefonu dobře čitelná – dřív splývaly s pozadím.'],
     ]],
     ['version' => '2026.12.05.4', 'date' => '2026-12-05', 'title' => 'Drobné opravy po ručním proklikání', 'items' => [
