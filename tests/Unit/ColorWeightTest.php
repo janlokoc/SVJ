@@ -48,6 +48,12 @@ final class ColorWeightTest extends TestCase
         $this->assertStringNotContainsString('btn-accent" href="<?= url(\'/admin\') ?>">Administrace', $layout);
     }
 
+    public function testSearchLinkIsReadableInColouredHeader(): void
+    {
+        // Chyba 12/2026: ve stylech s barevnou hlavičkou měl odkaz Hledat kontrast 1,7–1,9.
+        $this->assertStringContainsString('html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-link { color: var(--on-primary); }', self::css());
+    }
+
     public function testDashboardNoticesAreNeutralRowsWithStripe(): void
     {
         $rule = self::rule('.dsh-head ~ .flash-info');

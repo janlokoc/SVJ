@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.05.5', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Čitelnější odkaz Hledat', 'items' => [
+        ['fix', 'Ve vzhledech s barevnou hlavičkou je odkaz Hledat na počítači dobře čitelný – dřív splýval s pozadím.'],
+    ]],
     ['version' => '2026.12.05.4', 'date' => '2026-12-05', 'title' => 'Drobné opravy po ručním proklikání', 'items' => [
         ['fix', 'Při oznámení hlasování e-mailem web upozorní, které jednotky e-mail nemají, a odkáže na tisk hlasovacích lístků.'],
         ['fix', 'Když je společný prostor v daném čase obsazený, obyvatel se dozví, kdo a kdy ho má rezervovaný.'],
