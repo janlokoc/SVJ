@@ -40,6 +40,12 @@ return [
         'Otevřete https://spolecnyweb.cz/stav – v části „Nezávislé hlídání dostupnosti“ se objeví tabulka. Obnovte tuto stránku – položka se změní na „nastaveno“; když klíč nesedí, uvidíte zde odpověď měření.',
         'Ověřeno je jen spojení s rozhraním UptimeRobotu a zpracování odpovědi podle jejich dokumentace; se skutečným klíčem to odtud vyzkoušet nešlo a jejich obrazovky se mohou lišit.',
     ], "'uptimerobot' => ['api_key' => '…', 'monitors' => ''],", 'zdarma', '', ''],
+    'katastr-cena' => ['Rozhodnout, jak se bude platit hlídání katastru', 'Ceník teď ukazuje dvě věci: web dnes strhne 120 Kč bez DPH za každou kontrolu listu vlastnictví, ale v části „Připravujeme“ je slíbené hlídání zdarma s platbou jen za výpis při řízení. Dokud to nerozhodnete, je plánovaný způsob na ceníku jen označený jako plánovaný.', [
+        'Otevřete https://spolecnyweb.cz/cenik a přečtěte si řádek o katastru a položku v části „Připravujeme“.',
+        'Rozhodněte jednu z možností: (a) platí 120 Kč za každou kontrolu a slib hlídání zdarma se z „Připravujeme“ stáhne, nebo (b) hlídání zdarma s platbou jen při řízení se doprogramuje.',
+        'Rozhodnutí napište do chatu s vývojem – podle něj se upraví ceník, nebo funkce. Sami na serveru nic nenastavujete.',
+        'Po vyřízení klikněte na „Hotovo“.',
+    ], '', 'zdarma', '', ''],
     'ocr' => ['Hledání v naskenovaných dokumentech (OCR)', 'Aby web našel text i v naskenovaných PDF a fotkách dokumentů, potřebuje server program tesseract s češtinou (a pdftoppm pro PDF). Bez něj se skeny při hledání a pro AI pomocníka nečtou.', [
         'Stav níže ukazuje, zda server programy má (web to zjistí sám).',
         'Na sdíleném webhostingu Českého hostingu to podle jejich veřejné nápovědy (ověřeno 4. 12. 2026) nejde: PHP tam má zakázané spouštění programů (exec, shell_exec, proc_open) a tesseract ani pdftoppm sdílený hosting nenabízí. Kvůli tomu podpoře psát nemusíte.',

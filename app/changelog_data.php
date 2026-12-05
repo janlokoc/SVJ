@@ -9,6 +9,14 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.05.1', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Srozumitelnější názvy a texty, delší platnost klíčů API', 'items' => [
+        ['fix', 'Je jasné, kdy se mluví o správci webu (výbor) a kdy o správcovské firmě, a o jaké žádosti jde – žádosti obyvatel, nebo žádosti o přiřazení k jednotce.'],
+        ['fix', 'Texty o platbě za AI říkají všude totéž: AI se platí z kreditu služeb, týdenní doporučení je zdarma.'],
+        ['fix', 'Nový klíč API má předvolenou platnost 1 rok místo 24 hodin a v seznamu klíčů je vidět, kdy který vyprší.'],
+        ['fix', 'Chyby při přihlášení přístupovým klíčem (passkey) jsou česky a říkají, co udělat dál.'],
+        ['fix', 'Přepínače v patičce mají popisky (Vzhled, Styl, Výzdoba, Jazyk…) a v cizích jazycích je přeložená i nápověda ke stránce a údaje u výsledků hledání.'],
+        ['fix', 'Na stránce „Web je založen“ jde potvrzovací e-mail poslat znovu.'],
+    ]],
     ['version' => '2026.12.04.4', 'date' => '2026-12-04', 'title' => 'Jasnější názvy, lepší hledání a přihlášení z webu služby', 'items' => [
         ['fix', 'Administrace: název v menu a nadpis stránky se shodují a nad záložkami je vidět, ve které části jste. Přehled toho, co se v domě dělo, je psaný česky místo vnitřních kódů.'],
         ['fix', 'Závady: po vyřešení web řekne, kde závadu najdete, a výbor může zapsat závadu nahlášenou telefonem.'],
