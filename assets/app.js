@@ -820,6 +820,32 @@ document.querySelectorAll('[data-fill-target]').forEach((b) => b.addEventListene
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(show);
 })();
 
+// Nastavení webu: „Najít v nastavení“ – nechá v rozcestníku i na stránce jen části, kde se hledaný text vyskytuje
+// (bez ohledu na velikost písmen a diakritiku). Bez JavaScriptu pole není vidět a stránka funguje jako dřív.
+(() => {
+  const box = document.querySelector('[data-settings-find]');
+  if (!box) return;
+  const input = box.querySelector('input');
+  const none = document.querySelector('[data-settings-none]');
+  const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const rows = [...box.parentElement.querySelectorAll('li')].map((li) => ({ li, part: document.getElementById(li.querySelector('a').hash.slice(1)) })).filter((r) => r.part);
+  const apply = () => {
+    const q = norm(input.value.trim());
+    let shown = 0;
+    rows.forEach(({ li, part }) => {
+      const hit = q === '' || norm(li.textContent + ' ' + part.textContent).includes(q);
+      li.hidden = part.hidden = !hit;
+      if (hit) shown++;
+    });
+    if (none) none.hidden = shown > 0;
+  };
+  box.hidden = false;
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+  // Před uložením se ukáže vše: prohlížeč jinak neumí upozornit na chybně vyplněné pole ve schované části.
+  document.addEventListener('click', (e) => { if (e.target.closest('button[type=submit]') && input.value !== '') { input.value = ''; apply(); } }, true);
+})();
+
 // Zvětšení obrázku (např. snímek u hlášení) v okně nad stránkou. Odkaz na samotný obrázek by ve webu
 // přidaném na plochu telefonu otevřel obrázek bez tlačítka Zpět a nešlo by se vrátit.
 document.addEventListener('click', (e) => {

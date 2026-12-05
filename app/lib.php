@@ -967,6 +967,11 @@ function redirect(string $path): never
     header('Location: ' . url($path), true, 303);
     exit;
 }
+/** Nastavení webu: adresa pro návrat po uložení – k části (kotvě), jejíž tlačítko Uložit správce stiskl. */
+function settings_return_path(string $section): string
+{
+    return '/admin/nastaveni' . (preg_match('/^[a-z]{2,20}$/', $section) ? '#' . $section : '');
+}
 /**
  * Přechod na cizí web (banka, přihlášení u Googlu…) po odeslání formuláře. Přesměrování hlavičkou Location by prohlížeč
  * zablokoval: zásada CSP form-action 'self' platí i pro přesměrování odeslaného formuláře (Chrome, Firefox). Proto krátká

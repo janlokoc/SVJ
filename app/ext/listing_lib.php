@@ -47,6 +47,7 @@ $GLOBALS['EXT_DAILY'][] = 'listing_daily';
 // Zapnutí a vypnutí v Nastavení → Menu (dříve samostatný přepínač u PENB, správci ho v Menu hledali).
 $GLOBALS['EXT_MENU']['inzeraty'] = ['Inzeráty', fn() => listing_enabled(), fn(bool $on) => listing_setting_save('listing_enabled', $on ? '1' : '0')];
 $GLOBALS['EXT_SETTINGS'][] = __DIR__ . '/../views/ext/listing/_settings.php';
+$GLOBALS['EXT_SETTINGS_INDEX']['penb'] = ['Průkaz energetické náročnosti a inzeráty', 'Energetická třída budovy, průkaz v PDF a lokalita v inzerátech vlastníků.'];   // řádek v rozcestníku Nastavení webu
 
 // Export dat domu: inzeráty, fotky, hlášení a zájemci se zprávami.
 // listing_hits se nezálohuje: jen omezení počtu zpráv z jedné IP adresy, maže se po dni.

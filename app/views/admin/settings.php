@@ -1,5 +1,30 @@
 <div class="wrap page narrow">
   <header class="page-head"><h1>Nastavení webu</h1><p class="lead"><a href="<?= url('/admin/data-domu') ?>">Export všech dat domu a smlouva o zpracování osobních údajů</a> · <a href="<?= url('/admin/plakat') ?>">Plakát do vchodu</a></p></header>
+  <?php
+  // Rozcestník: části nastavení v pořadí, v jakém jsou na stránce (kotva => [název, co v ní je]). Názvy odpovídají nadpisům částí.
+  $settingsIndex = (plan_managed() ? ['uloziste' => ['Úložiště dokumentů', 'Kolik místa zabírají dokumenty a přílohy a jak ho uvolnit.']] : []) + [
+      'nazev' => ['Název společenství', 'Jak se dům jmenuje na webu, v e-mailech a v patičce.'],
+      'vzhled' => ['Vzhled webu', 'Šablona, barvy, styl, logo a jazyk webu.'],
+      'menu' => ['Menu – co se na webu zobrazuje', 'Které části webu obyvatelé a výbor uvidí.'],
+      'jednotky' => ['Značení jednotek', 'Číslo před označením jednotky a vchody domu.'],
+      'udaje' => ['Údaje o domě a texty webu', 'Adresa webu a domu, IČ, číslo účtu, úvodní texty, havarijní servis a e-mail správce webu.'],
+      'emaily' => ['Rozesílání e-mailů', 'Odesílatel, adresa pro odpovědi a evidence otevření zpráv.'],
+      'pozvanky' => ['Pozvánky členů domácnosti', 'Kdo smí zvát další členy domácnosti, kolik účtů na jednotku a platnost pozvánky.'],
+      'shromazdeni' => ['Shromáždění', 'Usnášeníschopnost a negativní hlasování v sále.'],
+  ] + (ai_configured() ? ['ai' => ['Umělá inteligence', 'Zapnutí AI, co smí používat obyvatelé, model a měsíční limit.']] : []) + [
+      'gdpr' => ['Ochrana osobních údajů', 'Text stránky Ochrana osobních údajů.'],
+  ] + (array) ($GLOBALS['EXT_SETTINGS_INDEX'] ?? []);   // části modulů (app/ext/*_lib.php)
+  ?>
+  <nav class="card settings-index" aria-labelledby="settings-index-h">
+    <h2 id="settings-index-h">Co chcete nastavit</h2>
+    <label class="settings-find" data-settings-find hidden>Najít v nastavení <input type="search" autocomplete="off" placeholder="např. logo, účet, pozvánky"></label>
+    <ul>
+      <?php foreach ($settingsIndex as $sid => [$sTitle, $sDesc]): ?><li><a href="#<?= e($sid) ?>"><?= e($sTitle) ?></a> <span><?= e($sDesc) ?></span></li>
+      <?php endforeach ?>
+    </ul>
+    <p class="hint" data-settings-none hidden>Nic takového v nastavení není. Zkuste jiné slovo, nebo hledané pole smažte.</p>
+    <p class="hint">Tlačítko Uložit nastavení najdete na konci každé části. Uloží změny ve všech částech od názvu společenství po ochranu osobních údajů a stránka se vrátí tam, kde jste byli.</p>
+  </nav>
   <?php if (plan_managed()): $stUsed = plan_used('storage'); $stLimit = plan_limit('storage'); $stPct = $stLimit ? min(100, (int) round(100 * $stUsed / $stLimit)) : 0;
     $stFiles = (int) val('SELECT COUNT(*) FROM documents WHERE filename IS NOT NULL') + (int) val('SELECT COUNT(*) FROM ticket_files'); $hasBilling = ($GLOBALS['BILLING']['mode'] ?? 'free') !== 'free'; ?>
   <section class="card storage-card<?= $stLimit && $stPct >= 100 ? ' is-full' : ($stLimit && $stPct >= 80 ? ' is-near' : '') ?>" id="uloziste">
@@ -16,16 +41,17 @@
   </section>
   <?php endif ?>
   <?php
-  // Každá sekce má vlastní tlačítko Uložit (uloží celý formulář); po uložení se stránka vrátí k té sekci.
+  // Každá sekce má vlastní tlačítko Uložit (uloží celý formulář); po uložení se stránka vrátí k té sekci
+  // (settings_return_path() → #kotva; hlášení o uložení i chybu tam přesune assets/app.js).
   $saved = (string) ($_SESSION['settings_saved'] ?? '');
   unset($_SESSION['settings_saved']);
-  $saveBtn = fn(string $id) => '<div class="actions section-save"><button class="btn" type="submit" name="sekce" value="' . $id . '">Uložit</button>'
-      . ($saved === $id ? ' <span class="saved-note" role="status" data-scroll-into-view>Uloženo</span>' : '') . '</div>';
+  $saveBtn = fn(string $id) => '<div class="actions section-save"><button class="btn" type="submit" name="sekce" value="' . $id . '">Uložit nastavení</button>'
+      . ($saved === $id ? ' <span class="saved-note">Uloženo</span>' : '') . '</div>';
   ?>
   <form method="post" enctype="multipart/form-data" class="card form">
     <?= csrf_field() ?>
-    <fieldset id="vzhled">
-      <legend>Název a vzhled</legend>
+    <fieldset id="nazev">
+      <legend>Název společenství</legend>
       <label>Název společenství (v e-mailech a v záhlaví prohlížeče) <input type="text" name="site_name" value="<?= e(site('name')) ?>" required></label>
       <div class="form-row">
         <label>Krátký název na web <input type="text" name="site_title" value="<?= e(site('title')) ?>" required></label>
@@ -33,6 +59,10 @@
       </div>
       <label>Celý název (patička, plná moc) <input type="text" name="site_full" value="<?= e(site('full')) ?>"></label>
       <label>Řádek nad názvem na úvodní stránce <input type="text" name="site_tagline" value="<?= e(site('tagline')) ?>"></label>
+      <?= $saveBtn('nazev') ?>
+    </fieldset>
+    <fieldset id="vzhled">
+      <legend>Vzhled webu</legend>
       <p class="h-small">Šablona</p>
       <?php if (plan_managed() && !plan_has('sablony')): ?><p class="callout">V edici <?= e(EDITIONS[plan_edition()]) ?> má web jeden pevný vzhled: šablonu Klasická a barvy Les, bez vlastního loga. Další šablony, barvy a logo jsou součástí edice Standard – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('sablony') === 'available' ? 'vyzkoušejte je na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'zkouška už skončila, přejděte na Standard' ?></a>.</p><?php endif ?>
       <?php $plusOk = !plan_managed() || plan_has('vzhledy-plus'); if (!$plusOk && plan_has('sablony')): ?><p class="callout">Šablony a barvy se štítkem Premium patří do edice Premium – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('vzhledy-plus') === 'available' ? 'vyzkoušejte je na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'přejděte na Premium' ?></a>. Bez zkoušky nebo Premium je vybrat nejde – nic se samo nezapne ani nezaplatí.</p><?php endif ?>
@@ -165,6 +195,7 @@
       </div>
       <?php endif ?>
       <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredit služeb: <strong>' . $aiCred . '&nbsp;Kč</strong>' : '' ?><?= platform_enabled() ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dobít kredit služeb</a>' : '' ?> · <a href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI</a></p>
+      <?= $saveBtn('ai') ?>
     </fieldset>
     <?php endif ?>
     <fieldset id="gdpr">
