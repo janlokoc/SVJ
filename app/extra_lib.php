@@ -211,11 +211,11 @@ function reservation_conflict(int $resourceId, string $day, string $from, string
     return one('SELECT r.*, u.name author_name, ' . units_sql('u') . ' author_units FROM reservations r LEFT JOIN users u ON u.id = r.user_id
         WHERE r.resource_id = ? AND r.res_date = ? AND r.time_from < ? AND r.time_to > ? AND r.id <> ? ORDER BY r.time_from, r.id LIMIT 1', [$resourceId, $day, $to, $from, $exceptId]);
 }
-/** Chyba pro formulář správce: se kterou rezervací se zadaný čas překrývá (čas a kdo). */
-function reservation_conflict_text(array $c): string
+/** Chyba pro formulář: se kterou rezervací se zadaný čas překrývá (čas a kdo); správci navíc rada rezervaci upravit či zrušit. */
+function reservation_conflict_text(array $c, bool $admin = true): string
 {
     return 'V tomto čase už je prostor rezervovaný: ' . cz_date($c['res_date']) . ' ' . $c['time_from'] . '–' . $c['time_to'] . ', ' . author_label($c)
-        . '. Zvolte jiný čas, nebo tu rezervaci nejdřív upravte či zrušte.';
+        . ($admin ? '. Zvolte jiný čas, nebo tu rezervaci nejdřív upravte či zrušte.' : '. Zvolte jiný čas.');
 }
 function crud_display(array $field, mixed $value): string
 {

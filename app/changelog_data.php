@@ -9,6 +9,12 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.05.4', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Drobné opravy po ručním proklikání', 'items' => [
+        ['fix', 'Při oznámení hlasování e-mailem web upozorní, které jednotky e-mail nemají, a odkáže na tisk hlasovacích lístků.'],
+        ['fix', 'Když je společný prostor v daném čase obsazený, obyvatel se dozví, kdo a kdy ho má rezervovaný.'],
+        ['fix', 'Potvrzení „Zapsat provedení“ u revize uvádí, o kterou revizi jde.'],
+        ['fix', 'Řádek se stavem účtu, který není číslo, se při nahrání stavu z účetnictví přeskočí a dosavadní údaje jednotky zůstanou – dřív se uložilo 0 Kč.'],
+    ]],
     ['version' => '2026.12.05.3', 'date' => '2026-12-05', 'title' => 'Přehlednější Platby a Nastavení webu', 'items' => [
         ['fix', 'Platby a účetnictví začínají souhrnem – kolik jednotek má nedoplatek a kolik dluží – a nejčastějšími úkony; nastavení a mazání jsou až dole.'],
         ['fix', 'Když se nahrání stavu z účetnictví, výpisu z banky nebo souboru z POHODY nepovede, web řekne, který řádek nebo sloupec je špatně a jak má soubor vypadat; ke stažení jsou vzorové soubory.'],

@@ -196,16 +196,22 @@ final class AccountsAdminTest extends TestCase
         }
     }
 
-    public function testImportNotesZeroForTextAmountAndDuplicateUnit(): void
+    public function testImportSkipsTextAmountAndNotesDuplicateUnit(): void
     {
-        $r = accounts_import_text($this->unitLabel(0) . " ; 4250 ; dluh ; 4801\n" . $this->unitLabel(0) . ' ; 4300 ; -100 ; 4801', '2026-11-01');
+        $uid = (int) $this->units[0]['id'];
+        accounts_import_text($this->unitLabel(0) . ' ; 4000 ; 50 ; 4801', '2026-10-01');
+        // Nečíselný stav: řádek se přeskočí a dosavadní předpis jednotky zůstane (dřív se uložilo 0 Kč).
+        $bad = accounts_import_text($this->unitLabel(0) . ' ; 4250 ; dluh ; 4801', '2026-11-01');
+        $this->assertSame([1, 0, 1], [$bad['read'], $bad['rows'], $bad['skipped']]);
+        $this->assertSame('Řádek 1: stav účtu „dluh“ není číslo – řádek jsme přeskočili, dosavadní údaje jednotky zůstaly', $bad['problems'][0]);
+        $this->assertSame(4000.0, (float) val('SELECT prescribed FROM unit_accounts WHERE unit_id = ?', [$uid]), 'původní předpis nepřepsán');
+        $r = accounts_import_text($this->unitLabel(0) . " ; 4250 ; -20 ; 4801\n" . $this->unitLabel(0) . ' ; 4300 ; -100 ; 4801', '2026-11-01');
         $this->assertSame([2, 2, 1, 0], [$r['read'], $r['rows'], $r['units'], $r['skipped']]);
-        $this->assertSame('Řádek 1: stav účtu „dluh“ není číslo – uložilo se 0 Kč', $r['notes'][0]);
-        $this->assertStringContainsString('Řádek 2: jednotka „' . $this->unitLabel(0) . '“ je v seznamu podruhé (poprvé na řádku 1) – platí tento pozdější řádek', $r['notes'][1]);
-        $this->assertSame(4300.0, (float) val('SELECT prescribed FROM unit_accounts WHERE unit_id = ?', [(int) $this->units[0]['id']]));
+        $this->assertStringContainsString('Řádek 2: jednotka „' . $this->unitLabel(0) . '“ je v seznamu podruhé (poprvé na řádku 1) – platí tento pozdější řádek', $r['notes'][0]);
+        $this->assertSame(4300.0, (float) val('SELECT prescribed FROM unit_accounts WHERE unit_id = ?', [$uid]));
         [$msg, $type] = accounts_import_message($r);
         $this->assertSame('info', $type);
-        $this->assertStringContainsString('Nahráno: přečteno řádků 2, aktualizováno jednotek 1, přeskočeno řádků 0. Řádek 1: stav účtu „dluh“ není číslo', $msg);
+        $this->assertStringContainsString('Nahráno: přečteno řádků 2, aktualizováno jednotek 1, přeskočeno řádků 0. Řádek 2: jednotka', $msg);
     }
 
     public function testImportMessageListsOnlyFirstFiveProblems(): void

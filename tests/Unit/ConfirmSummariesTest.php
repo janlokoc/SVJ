@@ -161,7 +161,7 @@ final class ConfirmSummariesTest extends TestCase
 
         $root = dirname(__DIR__, 2);
         $js = (string) file_get_contents($root . '/assets/app.js');
-        $this->assertStringContainsString("'Zapsat provedení ke dni '", $js);
+        $this->assertStringContainsString("'Zapsat provedení' + what + ' ke dni '", $js);
         $this->assertStringContainsString("' Příští termín se posune na '", $js);
         $this->assertStringContainsString('data-confirm-done', $js);
         $this->assertStringContainsString('.t-stack > * { display: block;', (string) file_get_contents($root . '/assets/style.css'));

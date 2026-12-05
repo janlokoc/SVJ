@@ -456,10 +456,17 @@ function accounts_import_text(string $text, string $asOf): array
             $res['problems'][] = "Řádek $n: jednotka „" . mb_strimwidth($cells[0], 0, 40, '…') . '“ na webu neexistuje';
             continue;
         }
+        // Nečíselná záloha nebo stav: řádek se přeskočí – dřív se uložilo 0 Kč a přepsalo dosavadní předpis jednotky.
+        $badCell = null;
         foreach ([1 => 'měsíční záloha', 2 => 'stav účtu'] as $c => $label) {
             if ($cells[$c] !== '' && !preg_match('/\d/', $cells[$c])) {
-                $res['notes'][] = "Řádek $n: $label „" . mb_strimwidth($cells[$c], 0, 30, '…') . '“ není číslo – uložilo se 0 Kč';
+                $badCell ??= "$label „" . mb_strimwidth($cells[$c], 0, 30, '…') . '“ není číslo – řádek jsme přeskočili, dosavadní údaje jednotky zůstaly';
             }
+        }
+        if ($badCell !== null) {
+            $res['skipped']++;
+            $res['problems'][] = "Řádek $n: $badCell";
+            continue;
         }
         if (isset($seen[$unitId])) {
             $res['notes'][] = "Řádek $n: jednotka „" . $cells[0] . '“ je v seznamu podruhé (poprvé na řádku ' . $seen[$unitId] . ') – platí tento pozdější řádek';

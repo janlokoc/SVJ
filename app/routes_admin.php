@@ -836,6 +836,7 @@ $mailForm = function () {
     } elseif (($vid = (int) ($_GET['hlasovani'] ?? 0)) && ($vp = one('SELECT * FROM polls WHERE id = ?', [$vid]))) {
         // Oznámení hlasování vlastníkům (odkaz z výsledků po založení hlasování) – text si výbor upraví.
         [$m['subject'], $m['body']] = poll_announce_mail($vp);
+        $pollMissing = ['id' => $vid, 'missing' => rcpt_units_without_email('owners', '')];
     } elseif (($pid = (int) ($_GET['aktualita'] ?? 0)) && ($p = one('SELECT * FROM posts WHERE id = ?', [$pid]))) {
         $docs = post_documents($pid);
         $m['subject'] = $p['title'];
@@ -843,7 +844,7 @@ $mailForm = function () {
             . ($p['visibility'] === 'residents' || array_filter($docs, fn($d) => $d['visibility'] === 'residents') ? "\n(Pro zobrazení se přihlaste.)" : '');
     }
     render('admin/mailing_form', [
-        'title' => 'Nová zpráva e-mailem', 'm' => $m, 'errors' => $errors, 'notice' => $notice, 'aiInvite' => $aiInvite ?? '', 'invite' => $invite,
+        'title' => 'Nová zpráva e-mailem', 'm' => $m, 'errors' => $errors, 'notice' => $notice, 'aiInvite' => $aiInvite ?? '', 'invite' => $invite, 'pollMissing' => $pollMissing ?? null,
         'nonce' => $_SESSION['mail_nonce'] = bin2hex(random_bytes(16)),
         'counts' => ['owners' => count(mail_recipients('owners')), 'all' => count(mail_recipients('all'))], 'rcptCounts' => rcpt_counts(),
         'optedOut' => (int) val('SELECT COUNT(*) FROM users WHERE active = 1 AND email_notify = 0'),

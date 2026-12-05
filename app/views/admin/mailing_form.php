@@ -14,6 +14,10 @@
       <?php if ($invite['missing']): ?><div class="flash flash-info" id="bez-emailu"><strong><?= e(rcpt_no_email_text($invite['missing'])) ?></strong> – těmto vlastníkům pozvánku vytiskněte a doručte jinak.
         <a href="<?= e(url($invite['print'])) ?>">Program shromáždění k tisku</a></div><?php endif ?>
     <?php endif ?>
+    <?php if (!empty($pollMissing['missing'])): // oznámení hlasování: komu e-mail nepřijde ?>
+      <div class="flash flash-info" id="bez-emailu"><strong><?= e(rcpt_no_email_text($pollMissing['missing'])) ?></strong> – těmto vlastníkům vytiskněte hlasovací lístek a doručte ho jinak.
+        <a href="<?= e(url('/admin/hlasovani/' . (int) $pollMissing['id'] . '/vysledky')) ?>">Zpět k hlasování (tisk lístků)</a></div>
+    <?php endif ?>
     <?php if (function_exists('partner_house_templates')) { $tplList = partner_house_templates('mailing'); $tplTitle = '[name=subject]'; $tplBody = 'textarea[name=body]'; require __DIR__ . '/../partner/_tpl_pick.php'; } ?>
     <label>Předmět <input type="text" name="subject" value="<?= e($m['subject']) ?>" maxlength="150" required></label>
     <label>Text zprávy <textarea name="body" rows="12" required><?= e($m['body']) ?></textarea></label>

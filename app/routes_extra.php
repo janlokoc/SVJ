@@ -168,13 +168,16 @@ $reservationsPage = function () {
             }
         }
         $taken = [];
+        $firstHit = null;
         foreach ($days as $d) {
-            if (reservation_conflict($rid, $d, $from, $to)) {
+            if ($hit = reservation_conflict($rid, $d, $from, $to)) {
                 $taken[] = cz_date($d);
+                $firstHit ??= $hit;
             }
         }
         if ($taken) {
-            $errors[] = count($days) === 1 ? 'V tomto čase už má rezervaci někdo jiný. Zvolte jiný čas.' : 'V tomto čase už má rezervaci někdo jiný v těchto dnech: ' . implode(', ', $taken) . '. Zvolte jiný čas nebo jiné dny.';
+            // Jedna rezervace: řekne, kdy a kdo prostor má (stejně jako správci; jména jsou vidět i v seznamu rezervací pod formulářem).
+            $errors[] = count($days) === 1 ? (current_lang() === 'cs' ? reservation_conflict_text($firstHit, false) : 'V tomto čase už má rezervaci někdo jiný. Zvolte jiný čas.') : 'V tomto čase už má rezervaci někdo jiný v těchto dnech: ' . implode(', ', $taken) . '. Zvolte jiný čas nebo jiné dny.';
         }
         if (!$errors && (int) val('SELECT COUNT(*) FROM reservations WHERE user_id = ? AND res_date >= ?', [$u['id'], date('Y-m-d')]) + count($days) > 30) {
             $errors[] = 'Můžete mít nejvýše 30 nadcházejících rezervovaných dnů. Některou rezervaci nejdřív zrušte.';

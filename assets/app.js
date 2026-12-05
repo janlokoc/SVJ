@@ -40,7 +40,8 @@ document.addEventListener('submit', (e) => {
   if (e.target.hasAttribute('data-confirm-done') && done && done.value) {
     const cz = (d) => d.getUTCDate() + '. ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCFullYear();
     const d = new Date(done.value + 'T00:00:00Z'), months = parseInt(e.target.dataset.confirmDone, 10) || 0;
-    msg = 'Zapsat provedení ke dni ' + cz(d) + '?';
+    const what = e.target.dataset.confirmName ? ' – ' + e.target.dataset.confirmName : '';
+    msg = 'Zapsat provedení' + what + ' ke dni ' + cz(d) + '?';
     if (months > 0) { d.setUTCMonth(d.getUTCMonth() + months); msg += ' Příští termín se posune na ' + cz(d) + '.'; }
   }
   if (msg && !window.confirm(msg)) e.preventDefault();
