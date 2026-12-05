@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.05.2', 'date' => '2026-12-05', 'pending' => true, 'title' => 'Asistent řekne, proč odpovídá bez AI', 'items' => [
+    ['version' => '2026.12.05.2', 'date' => '2026-12-05', 'title' => 'Asistent řekne, proč odpovídá bez AI', 'items' => [
         ['fix', 'Když AI asistent odpovídá jen úryvky z podkladů domu, napíše proč – dům nemá kredit služeb, nebo je vyčerpaný měsíční limit – a správci webu i to, kde kredit dobije.'],
     ]],
     ['version' => '2026.12.05.1', 'date' => '2026-12-05', 'title' => 'Srozumitelnější názvy a texty, delší platnost klíčů API', 'items' => [
