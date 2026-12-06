@@ -54,6 +54,8 @@ function operator_todo(): array
             $ready = pset('todo_done_' . $key) === '1';   // web to sám nepozná – provozovatel potvrdí tlačítkem
         } elseif ($key === 'google-play') {
             $ready = pset('twa_package') !== '' && pset('twa_sha256') !== '';
+        } elseif ($key === 'kompas') {
+            $ready = kompas_enabled();
         } elseif ($key === 'isir') {
             $ready = true;
         } else {

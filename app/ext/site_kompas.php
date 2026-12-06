@@ -1,0 +1,234 @@
+<?php
+declare(strict_types=1);
+
+// Kompas – trénink na přijímačky (app/ext/kompas_lib.php). Skrytá část webu služby: bez kódu z odkazu se nejde
+// zaregistrovat, nikde na ni nevede odkaz a vyhledávačům je zakázaná. Dokud provozovatel v konzoli nevytvoří odkaz, vše je 404.
+
+if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enabled()) {
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: no-store');
+    $GLOBALS['LAYOUT'] = 'ext/kompas/layout';
+    $go = function (string $path): never {
+        header('Location: ' . $path, true, 303);
+        exit;
+    };
+    $acc = !empty($_SESSION['kompas_uid']) ? kompas_account((int) $_SESSION['kompas_uid']) : null;
+    if (!$acc) {
+        unset($_SESSION['kompas_uid'], $_SESSION['kompas_child']);
+    }
+
+    // ----- Bez přihlášení -----
+    if ($METHOD === 'GET' && preg_match('~^/kompas/pozvanka/([A-Za-z0-9_-]{10,60})$~', $PATH, $m)) {
+        if (!kompas_code_ok($m[1])) {
+            http_response_code(404);
+            render('ext/kompas/message', ['title' => 'Odkaz neplatí', 'message' => 'Tento odkaz už neplatí. Požádejte o nový toho, kdo Vám ho poslal.']);
+            exit;
+        }
+        $_SESSION['kompas_invite'] = true;
+        $go($acc ? '/kompas' : '/kompas/registrace');
+    }
+    if ($PATH === '/kompas/registrace' && !$acc) {
+        if (empty($_SESSION['kompas_invite'])) {
+            http_response_code(404);
+            render('ext/kompas/message', ['title' => 'Registrace jen přes odkaz', 'message' => 'Zaregistrovat se lze jen přes odkaz s pozvánkou. Otevřete prosím odkaz, který jste dostali.']);
+            exit;
+        }
+        $errors = [];
+        if ($METHOD === 'POST') {
+            if (post('souhlas') !== '1') {
+                $errors[] = 'Potvrďte prosím, že jste rodič nebo zákonný zástupce a souhlasíte s uložením výsledků.';
+            } else {
+                [$id, $errors] = kompas_register(post('email'), post('heslo'), post('heslo2'));
+                if ($id) {
+                    session_regenerate_id(true);
+                    $_SESSION['kompas_uid'] = $id;
+                    unset($_SESSION['kompas_invite']);
+                    flash('Účet je založený. Teď přidejte profil dítěte.');
+                    $go('/kompas/profily');
+                }
+            }
+            http_response_code(422);
+        }
+        render('ext/kompas/register', ['title' => 'Registrace', 'errors' => $errors, 'email' => post('email')]);
+        exit;
+    }
+    if ($PATH === '/kompas/prihlaseni' && $METHOD === 'POST' && !$acc) {
+        $email = post('email');
+        if (platform_login_blocked($email)) {
+            flash('Příliš mnoho pokusů. Zkuste to prosím za čtvrt hodiny.', 'error');
+        } elseif ($id = kompas_login($email, post('heslo'))) {
+            session_regenerate_id(true);
+            $_SESSION['kompas_uid'] = $id;
+            $go('/kompas');
+        } else {
+            platform_login_failed($email);
+            flash('E-mail nebo heslo nesouhlasí.', 'error');
+        }
+        $go('/kompas');
+    }
+    if ($PATH === '/kompas/heslo' && !$acc) {
+        if ($METHOD === 'POST') {
+            if (!platform_login_blocked() && ($token = kompas_reset_request(post('email')))) {
+                platform_mail(mb_strtolower(trim(post('email'))), 'Kompas – nové heslo',
+                    "Dobrý den,\n\nnové heslo ke Kompasu si nastavíte na této adrese (platí hodinu):\n" . platform_url('/kompas/heslo/' . $token) . "\n\nPokud jste o nové heslo nežádali, tento e-mail smažte.\n");
+            }
+            platform_login_failed();   // brzdí hromadné zkoušení adres
+            flash('Pokud u nás účet s tímto e-mailem je, poslali jsme na něj odkaz pro nastavení nového hesla.');
+            $go('/kompas');
+        }
+        render('ext/kompas/forgot', ['title' => 'Zapomenuté heslo']);
+        exit;
+    }
+    if (preg_match('~^/kompas/heslo/([0-9a-f]{48})$~', $PATH, $m) && !$acc) {
+        if (!kompas_reset_account($m[1])) {
+            http_response_code(404);
+            render('ext/kompas/message', ['title' => 'Odkaz neplatí', 'message' => 'Odkaz pro nové heslo už neplatí. Nechte si poslat nový.']);
+            exit;
+        }
+        $error = null;
+        if ($METHOD === 'POST' && !($error = kompas_reset_apply($m[1], post('heslo'), post('heslo2')))) {
+            flash('Heslo je změněné, můžete se přihlásit.');
+            $go('/kompas');
+        }
+        render('ext/kompas/reset', ['title' => 'Nové heslo', 'error' => $error]);
+        exit;
+    }
+    if (!$acc) {
+        if ($PATH !== '/kompas') {
+            $go('/kompas');
+        }
+        render('ext/kompas/login', ['title' => 'Přihlášení']);
+        exit;
+    }
+
+    // ----- Přihlášený rodič -----
+    $uid = (int) $acc['id'];
+    $children = kompas_children($uid);
+    $child = null;
+    foreach ($children as $c) {
+        if ((int) $c['id'] === (int) ($_SESSION['kompas_child'] ?? 0)) {
+            $child = $c;
+        }
+    }
+    $child ??= $children[0] ?? null;
+    $_SESSION['kompas_child'] = $child ? (int) $child['id'] : null;
+    $cid = $child ? (int) $child['id'] : 0;
+    $GLOBALS['KOMPAS'] = ['account' => $acc, 'children' => $children, 'child' => $child];
+
+    if ($PATH === '/kompas/odhlaseni' && $METHOD === 'POST') {
+        unset($_SESSION['kompas_uid'], $_SESSION['kompas_child'], $_SESSION['kompas_hint']);
+        session_regenerate_id(true);
+        $go('/kompas');
+    }
+    if ($PATH === '/kompas/profil' && $METHOD === 'POST') {
+        if (kompas_child($uid, (int) post('id'))) {
+            $_SESSION['kompas_child'] = (int) post('id');
+        }
+        $go('/kompas');
+    }
+    if ($PATH === '/kompas/profily') {
+        if ($METHOD === 'POST') {
+            $do = post('akce');
+            if ($do === 'pridat') {
+                [$nid, $err] = kompas_child_add($uid, post('jmeno'), (int) post('cil', '70'));
+                $err ? flash($err, 'error') : flash('Profil je založený.');
+                if ($nid) {
+                    $_SESSION['kompas_child'] = $nid;
+                    $go('/kompas');
+                }
+            } elseif ($do === 'upravit') {
+                ($err = kompas_child_update($uid, (int) post('id'), post('jmeno'), (int) post('cil', '70'))) ? flash($err, 'error') : flash('Profil je uložený.');
+            } elseif ($do === 'smazat' && post('potvrdit') === '1') {
+                kompas_child_delete($uid, (int) post('id'));
+                flash('Profil i s výsledky je smazaný.');
+            } elseif ($do === 'smazat-ucet') {
+                if (kompas_login((string) $acc['email'], post('heslo')) === $uid) {
+                    kompas_account_delete($uid);
+                    unset($_SESSION['kompas_uid'], $_SESSION['kompas_child']);
+                    session_regenerate_id(true);
+                    flash('Účet a všechna data jsou smazané.');
+                    $go('/kompas');
+                }
+                flash('Heslo nesouhlasí, účet zůstal.', 'error');
+            }
+            $go('/kompas/profily');
+        }
+        render('ext/kompas/profiles', ['title' => 'Profily a účet']);
+        exit;
+    }
+    if ($PATH === '/kompas/export' && $METHOD === 'GET') {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Disposition: attachment; filename="kompas-' . date('Y-m-d') . '.json"');
+        echo json_encode(kompas_export($uid), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+    }
+    if (!$child) {
+        $go('/kompas/profily');
+    }
+    if ($PATH === '/kompas' && $METHOD === 'GET') {
+        render('ext/kompas/home', ['title' => 'Trénink', 'stats' => kompas_stats($cid), 'wrong' => count(kompas_wrong_ids($cid)), 'trend' => kompas_tests_trend(kompas_tests($cid), (int) $child['target'])]);
+        exit;
+    }
+    if ($PATH === '/kompas/start' && $METHOD === 'POST') {
+        $run = kompas_run_start($cid, post('rezim'));
+        if (!$run) {
+            flash(post('rezim') === 'chyby' ? 'Žádné chyby k opravě – všechno, co se nepovedlo, už je opravené.' : 'Tento trénink se nepodařilo spustit.', 'info');
+            $go('/kompas');
+        }
+        $go('/kompas/kolo/' . $run);
+    }
+    if (preg_match('~^/kompas/kolo/(\d+)$~', $PATH, $m) && ($run = kompas_run($cid, (int) $m[1]))) {
+        $rid = (int) $run['id'];
+        if ($METHOD === 'POST') {
+            $hinted = ($_SESSION['kompas_hint'] ?? '') === $rid . ':' . $run['pos'];
+            $res = ctype_digit(post('a')) ? kompas_answer($run, (int) post('a'), $hinted) : null;
+            unset($_SESSION['kompas_hint']);
+            $go('/kompas/kolo/' . $rid . ($res && $run['mode'] !== 'test' ? '?odpoved=' . $res['id'] : ''));
+        }
+        // Zpětná vazba k právě zodpovězené úloze (ne v mini testu – tam až na konci).
+        if (isset($_GET['odpoved']) && $run['mode'] !== 'test') {
+            foreach (kompas_run_answers($run) as $a) {
+                if ((int) $a['id'] === (int) $_GET['odpoved']) {
+                    render('ext/kompas/feedback', ['title' => KOMPAS_MODES[$run['mode']][0], 'run' => $run, 'a' => $a]);
+                    exit;
+                }
+            }
+        }
+        $q = $run['finished_at'] === null ? kompas_run_question($run) : null;
+        if (!$q) {
+            render('ext/kompas/done', ['title' => 'Hotovo', 'run' => $run, 'answers' => kompas_run_answers($run)]);
+            exit;
+        }
+        $hint = false;
+        if ($run['mode'] !== 'test' && (isset($_GET['napoveda']) || ($_SESSION['kompas_hint'] ?? '') === $rid . ':' . $run['pos'])) {
+            $_SESSION['kompas_hint'] = $rid . ':' . $run['pos'];
+            $hint = true;
+        }
+        render('ext/kompas/question', ['title' => KOMPAS_MODES[$run['mode']][0], 'run' => $run, 'q' => $q, 'order' => kompas_choice_order($rid, $run['pos']), 'hint' => $hint]);
+        exit;
+    }
+    if ($PATH === '/kompas/duvod' && $METHOD === 'POST') {
+        kompas_reason($cid, (int) post('odpoved'), post('duvod'));
+        $go('/kompas/kolo/' . (int) post('kolo'));
+    }
+    if ($PATH === '/kompas/prehled') {
+        if ($METHOD === 'POST') {
+            $err = match (post('akce')) {
+                'test' => kompas_test_add($cid, post('datum'), post('m'), post('cj'), post('poznamka')),
+                'test-smazat' => kompas_test_delete($cid, (int) post('id')),
+                'skola' => kompas_school_add($cid, post('nazev'), trim(post('hranice')), trim(post('rok'))),
+                'skola-smazat' => kompas_school_delete($cid, (int) post('id')),
+                default => null,
+            };
+            $err ? flash($err, 'error') : flash('Uloženo.');
+            $go('/kompas/prehled#' . (str_starts_with(post('akce'), 'skola') ? 'skoly' : 'testy'));
+        }
+        $tests = kompas_tests($cid);
+        render('ext/kompas/overview', ['title' => 'Přehled a trend', 'stats' => kompas_stats($cid), 'tests' => $tests, 'trend' => kompas_tests_trend($tests, (int) $child['target']),
+            'schools' => kompas_schools($cid)]);
+        exit;
+    }
+    http_response_code(404);
+    render('ext/kompas/message', ['title' => 'Stránka nenalezena', 'message' => 'Tato stránka v Kompasu není.']);
+    exit;
+}

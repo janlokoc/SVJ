@@ -9,6 +9,13 @@ declare(strict_types=1);
  * Údaje: key => [název, k čemu, kroky (pole vět), řádek do config.php ('' = nic), náklady, beta klíč ('' = bez bety), návratová adresa ('' = žádná)].
  */
 return [
+    'kompas' => ['Kompas: zapnout a rozeslat pozvánku', 'Vedlejší projekt – trénink na přijímačky (rodič a děti) na skryté adrese /kompas. Dokud ho nezapnete, jeho adresy odpovídají „stránka nenalezena“ a nikdo se nezaregistruje.', [
+        'V konzoli otevřete Další → Kompas.',
+        'Klikněte na „Zapnout a vytvořit odkaz s pozvánkou“. Stránka ukáže odkaz – jen přes něj se dá založit účet rodiče.',
+        'Odkaz pošlete rodičům, které chcete pozvat. Kdo ho otevře, zaregistruje se e-mailem a heslem a založí profily dětí.',
+        'Kdyby se odkaz dostal, kam nemá, vytvořte na stejné stránce nový – starý přestane platit, založené účty fungují dál.',
+        'Obnovte tuto stránku – položka se změní na „nastaveno“.',
+    ], '', 'zdarma', '', ''],
     'cron' => ['Plánovač denních úloh', 'Denní úlohy webů (připomínky revizí, indexace dokumentů, banka, rejstříky) spustí brzy ráno plánovač – návštěvník na ně nečeká. Bez něj je spouští první návštěva dne a ta se zdrží.', [
         'Vymyslete náhodný klíč: 30–40 znaků z písmen, číslic, - a _ (např. ze správce hesel). Nikam ho neposílejte.',
         'Na serveru (správa hostingu → soubory) otevřete storage/config.php a vložte řádek níže s tímto klíčem. Soubor uložte.',
