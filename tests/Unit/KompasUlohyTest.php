@@ -49,8 +49,9 @@ final class KompasUlohyTest extends TestCase
             } elseif (preg_match('/^Rozděl (\d+) v poměru (\d+) : (\d+)\. Jak velká je druhá/', $q['q'], $m)) {
                 $this->assertEqualsWithDelta($m[1] / ($m[2] + $m[3]) * $m[3], $val, 0.001, $id);
                 $this->assertGreaterThan((int) $m[2], (int) $m[3], "$id: druhá část má být větší");
-            } elseif (preg_match('/^Obdélník má strany (\d+) cm a (\d+) cm\. Jaký má (obvod|obsah)\?$/', $q['q'], $m) && str_starts_with($id, 'g-')) {
+            } elseif (preg_match('/^Obdélník je (\d+) cm dlouhý a (\d+) cm široký\. Jaký má (obvod|obsah)\?$/', $q['q'], $m) && str_starts_with($id, 'g-')) {
                 $this->assertEqualsWithDelta($m[3] === 'obvod' ? 2 * ($m[1] + $m[2]) : $m[1] * $m[2], $val, 0.001, $id);
+                $this->assertNotSame($m[1], $m[2], "$id: obdélník se stejnými stranami je čtverec");
             } elseif (str_starts_with($id, 'g-')) {
                 $this->fail("$id: počítaná úloha bez kontroly výsledku");
             }
@@ -63,7 +64,8 @@ final class KompasUlohyTest extends TestCase
         $right = fn(string $id): string => $bank[$id]['a'][$bank[$id]['c']];
         foreach (['m-01' => '200 Kč', 'm-04' => '6', 'm-10' => '5/6', 'm-12' => '5/9', 'm-13' => '2/5', 'm-14' => '5', 'm-17' => '29', 'm-18' => '81 cm²', 'm-19' => '10 cm',
             'm-26' => '2 km', 'm-29' => '420 Kč', 'm-30' => '18', 'm-31' => '3', 'm-32' => '−4', 'm-33' => '36', 'm-36' => '50 %',
-            'c-03' => 'Děti běžely domů.', 'c-07' => 'i', 'c-15' => 'Mně se to líbí.', 'c-16' => 'výjimka', 'c-18' => '2. pád', 'c-22' => 'čtyři', 'c-36' => 'se dvěma kamarády'] as $id => $exp) {
+            'c-03' => 'Děti běžely domů.', 'c-07' => 'i', 'c-15' => 'Mně se to líbí.', 'c-16' => 'výjimka', 'c-18' => '2. pád', 'c-22' => 'čtyři', 'c-36' => 'se dvěma kamarády',
+            'c-13' => 'mýdlo, mlýnek' /* na kávu je mlýnek, ne mlýn */] as $id => $exp) {
             $this->assertSame($exp, $right($id), $id);
         }
     }

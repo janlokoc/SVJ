@@ -14,7 +14,40 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
     };
     $acc = !empty($_SESSION['kompas_uid']) ? kompas_account((int) $_SESSION['kompas_uid']) : null;
     if (!$acc) {
-        unset($_SESSION['kompas_uid'], $_SESSION['kompas_child']);
+        unset($_SESSION['kompas_uid'], $_SESSION['kompas_child'], $_SESSION['kompas_kid'], $_SESSION['kompas_kid_mark']);
+        // Zůstat přihlášen: zařízení se zapamatovaným kódem (rodič po přihlášení, dítě po otevření svého odkazu).
+        $rem = kompas_remember_check((string) ($_COOKIE[KOMPAS_REMEMBER_COOKIE] ?? ''));
+        if ($rem && ($acc = kompas_account($rem['account'])) && ($rem['child'] === null || kompas_child($rem['account'], $rem['child']))) {
+            session_regenerate_id(true);
+            $_SESSION['kompas_uid'] = $rem['account'];
+            if ($rem['child'] !== null) {
+                $_SESSION['kompas_kid'] = $_SESSION['kompas_child'] = $rem['child'];
+                $_SESSION['kompas_kid_mark'] = kompas_child_link_mark($rem['child']);
+            }
+        } else {
+            $acc = null;
+        }
+    }
+    $json = function (array $data): never {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        exit;
+    };
+    // Odkaz pro dítě: přihlásí zařízení jen do profilu dítěte (i když je na něm zrovna přihlášený někdo jiný).
+    if (preg_match('~^/kompas/dite/([0-9a-f]{40})$~', $PATH, $m)) {
+        $kidLink = kompas_child_link_find($m[1]);
+        if (!$kidLink) {
+            http_response_code(404);
+            $GLOBALS['KOMPAS'] = null;
+            render('ext/kompas/message', ['title' => 'Odkaz neplatí', 'message' => 'Tento odkaz už neplatí. Popros rodiče o nový – vytvoří ho v Kompasu v části Profily a účet.']);
+            exit;
+        }
+        session_regenerate_id(true);
+        $_SESSION['kompas_uid'] = $kidLink['account'];
+        $_SESSION['kompas_kid'] = $_SESSION['kompas_child'] = $kidLink['child'];
+        $_SESSION['kompas_kid_mark'] = kompas_child_link_mark($kidLink['child']);
+        kompas_remember_cookie(kompas_remember_issue($kidLink['account'], $kidLink['child']));
+        $go('/kompas');
     }
 
     // ----- Bez přihlášení -----
@@ -59,10 +92,26 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
         } elseif ($id = kompas_login($email, post('heslo'))) {
             session_regenerate_id(true);
             $_SESSION['kompas_uid'] = $id;
+            if (post('zustat') === '1') {
+                kompas_remember_cookie(kompas_remember_issue($id));
+            }
             $go('/kompas');
         } else {
             platform_login_failed($email);
             flash('E-mail nebo heslo nesouhlasí.', 'error');
+        }
+        $go('/kompas');
+    }
+    if ($PATH === '/kompas/otisk/volby' && $METHOD === 'POST' && !$acc) {
+        $json(kompas_pk_login_options());
+    }
+    if ($PATH === '/kompas/otisk' && $METHOD === 'POST' && !$acc) {
+        $pk = kompas_pk_verify(post('id'), post('client'), post('authdata'), post('signature'));
+        if (is_int($pk)) {
+            session_regenerate_id(true);
+            $_SESSION['kompas_uid'] = $pk;
+        } else {
+            flash($pk, 'error');
         }
         $go('/kompas');
     }
@@ -110,13 +159,33 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
             $child = $c;
         }
     }
+    // Dítě přihlášené svým odkazem: jen jeho profil, bez účtu, profilů sourozenců, stažení a mazání dat.
+    $kid = (int) ($_SESSION['kompas_kid'] ?? 0);
+    if ($kid) {
+        $children = array_values(array_filter($children, fn($c) => (int) $c['id'] === $kid));
+        $child = $children[0] ?? null;
+        $mark = kompas_child_link_mark($kid);
+        if (!$child || $mark === '' || !hash_equals($mark, (string) ($_SESSION['kompas_kid_mark'] ?? ''))) {   // rodič profil smazal, odkaz zrušil nebo vyměnil
+            unset($_SESSION['kompas_kid_mark'], $_SESSION['kompas_uid'], $_SESSION['kompas_child'], $_SESSION['kompas_kid']);
+            kompas_remember_cookie('');
+            $go('/kompas');
+        }
+        if (in_array($PATH, ['/kompas/profil', '/kompas/profily', '/kompas/export', '/kompas/otisk/novy-volby'], true)) {
+            http_response_code(403);
+            $GLOBALS['KOMPAS'] = ['account' => $acc, 'children' => $children, 'child' => $child, 'kid' => true];
+            render('ext/kompas/message', ['title' => 'Jen pro rodiče', 'message' => 'Profily a účet spravuje rodič ze svého přihlášení. Ty tu máš svůj trénink, testy a přehled.']);
+            exit;
+        }
+    }
     $child ??= $children[0] ?? null;
     $_SESSION['kompas_child'] = $child ? (int) $child['id'] : null;
     $cid = $child ? (int) $child['id'] : 0;
-    $GLOBALS['KOMPAS'] = ['account' => $acc, 'children' => $children, 'child' => $child];
+    $GLOBALS['KOMPAS'] = ['account' => $acc, 'children' => $children, 'child' => $child, 'kid' => (bool) $kid];
 
     if ($PATH === '/kompas/odhlaseni' && $METHOD === 'POST') {
-        unset($_SESSION['kompas_uid'], $_SESSION['kompas_child'], $_SESSION['kompas_hint']);
+        unset($_SESSION['kompas_uid'], $_SESSION['kompas_child'], $_SESSION['kompas_hint'], $_SESSION['kompas_kid'], $_SESSION['kompas_kid_mark']);
+        kompas_remember_forget((string) ($_COOKIE[KOMPAS_REMEMBER_COOKIE] ?? ''));
+        kompas_remember_cookie('');
         session_regenerate_id(true);
         $go('/kompas');
     }
@@ -125,6 +194,28 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
             $_SESSION['kompas_child'] = (int) post('id');
         }
         $go('/kompas');
+    }
+    if ($PATH === '/kompas/otisk/novy-volby' && $METHOD === 'POST') {
+        $json(kompas_pk_register_options($acc));
+    }
+    if ($PATH === '/kompas/profily' && $METHOD === 'POST' && in_array(post('akce'), ['otisk-pridat', 'otisk-smazat', 'odkaz-novy', 'odkaz-zrusit'], true)) {
+        if (post('akce') === 'otisk-pridat') {
+            $err = kompas_pk_register($acc, post('client'), post('attestation'), post('nazev'));
+            $err === '' ? flash('Hotovo. Příště se na tomto zařízení přihlásíte otiskem prstu nebo obličejem – tlačítkem na přihlašovací stránce.') : flash($err, 'error');
+            $go('/kompas/profily#prihlaseni');
+        }
+        if (post('akce') === 'otisk-smazat') {
+            kompas_pk_delete($uid, post('id'));
+            flash('Zařízení je odebrané.');
+            $go('/kompas/profily#prihlaseni');
+        }
+        if (post('akce') === 'odkaz-novy' && ($tok = kompas_child_link_new($uid, (int) post('id')))) {
+            $_SESSION['kompas_link_show'] = [(int) post('id'), $tok];   // odkaz se ukáže jednou, v databázi je jen jeho otisk
+        } elseif (post('akce') === 'odkaz-zrusit') {
+            kompas_child_link_revoke($uid, (int) post('id'));
+            flash('Odkaz je zrušený a zařízení, která se jím přihlásila, jsou odhlášená.');
+        }
+        $go('/kompas/profily#odkazy');
     }
     if ($PATH === '/kompas/profily') {
         if ($METHOD === 'POST') {
@@ -153,7 +244,10 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
             }
             $go('/kompas/profily');
         }
-        render('ext/kompas/profiles', ['title' => 'Profily a účet']);
+        $linkShow = $_SESSION['kompas_link_show'] ?? null;
+        unset($_SESSION['kompas_link_show']);
+        render('ext/kompas/profiles', ['title' => 'Profily a účet', 'passkeys' => kompas_pk_list($uid), 'links' => kompas_child_links($uid),
+            'linkShow' => $linkShow ? ['child' => $linkShow[0], 'url' => platform_url('/kompas/dite/' . $linkShow[1])] : null]);
         exit;
     }
     if ($PATH === '/kompas/export' && $METHOD === 'GET') {

@@ -20,7 +20,7 @@ function kompas_handmade(): array
     $add('m-02', 'M', 'Čtení zadání', 'Petr má 36 kuliček. Jana má o třetinu méně. Kolik má Jana?', ['12', '24', '48', '33'], 1, 'Nejdřív vypočítej třetinu, potom ji odečti.', 'Třetina z 36 je 12, 36 − 12 = 24.');
     $add('m-03', 'M', 'Zlomky', 'Kolik je 3/4 z 60?', ['15', '45', '80', '40'], 1, 'Rozděl 60 na čtyři stejné části.', '60 : 4 = 15, 15 · 3 = 45.');
     $add('m-04', 'M', 'Rovnice', 'Vyřeš rovnici 3x + 7 = 25.', ['6', '8', '10', '18'], 0, 'Odečti 7 od obou stran.', '3x = 18, x = 6.');
-    $add('m-05', 'M', 'Geometrie', 'Obdélník má strany 8 cm a 5 cm. Jaký má obvod?', ['40 cm', '13 cm', '26 cm', '80 cm'], 2, 'Obvod je součet délek všech čtyř stran.', '2 · (8 + 5) = 26 cm.');
+    $add('m-05', 'M', 'Geometrie', 'Obdélník je 8 cm dlouhý a 5 cm široký. Jaký má obvod?', ['40 cm', '13 cm', '26 cm', '80 cm'], 2, 'Obvod je součet délek všech čtyř stran.', '2 · (8 + 5) = 26 cm.');
     $add('m-06', 'M', 'Jednotky', 'Kolik minut je 1,75 hodiny?', ['75', '105', '175', '90'], 1, 'Jedna hodina má 60 minut.', '1,75 · 60 = 105 minut.');
     $add('m-07', 'M', 'Procenta', 'Cena 500 Kč se zvýšila o 20 %. Jaká je nová cena?', ['100 Kč', '400 Kč', '520 Kč', '600 Kč'], 3, 'Tentokrát hledáš celou novou cenu.', '20 % z 500 je 100, 500 + 100 = 600 Kč.');
     $add('m-08', 'M', 'Poměr', 'Poměr červených a modrých míčků je 2 : 3. Celkem jich je 25. Kolik je modrých?', ['10', '15', '20', '5'], 1, 'Celkem je pět dílů.', '25 : 5 = 5, modrých je 3 · 5 = 15.');
@@ -66,7 +66,7 @@ function kompas_handmade(): array
     $add('c-10', 'CJ', 'Čtení zadání', 'Pokyn zní: Vypište z textu právě dvě přídavná jména. Co máš udělat?', ['Napsat všechna přídavná jména', 'Napsat dvě podstatná jména', 'Opsat přesně dvě přídavná jména z textu', 'Vymyslet dvě vlastní slova'], 2, '„Právě dvě“ znamená přesně dvě.', 'Vypsat znamená opsat slova z textu – a přesně dvě.');
     $add('c-11', 'CJ', 'Pravopis', 'Ve kterém slově se píše y/ý?', ['b_dlet', 'b_t (tlouct)', 'nab_dka', 'b_č'], 0, 'Vybav si vyjmenovaná slova po B.', 'Bydlet je slovo příbuzné s vyjmenovaným bydlit. Bít (tlouct), nabídka a bič se píšou s i.');
     $add('c-12', 'CJ', 'Pravopis', 'Která věta je napsána správně?', ['Sešli jsme se v pondělí s přáteli.', 'Sešly jsme se v pondělí s přátely.', 'Sešli jsme se v pondělý s přáteli.', 'Zešli jsme se v pondělí s přáteli.'], 0, 'Zkontroluj předponu, koncovku slovesa i podstatných jmen.', 'Sejít se (dohromady) – předpona s-, pondělí i přáteli s měkkým i.');
-    $add('c-13', 'CJ', 'Pravopis', 'Doplň správně: Maminka koupila m_dlo a ml_n na kávu.', ['mýdlo, mlýn', 'mídlo, mlýn', 'mýdlo, mlín', 'mídlo, mlín'], 0, 'Obě slova patří k vyjmenovaným slovům po M a L.', 'Mýdlo (mýt) i mlýn jsou vyjmenovaná slova.');
+    $add('c-13', 'CJ', 'Pravopis', 'Doplň správně: Maminka koupila m_dlo a ml_nek na kávu.', ['mýdlo, mlýnek', 'mídlo, mlýnek', 'mýdlo, mlínek', 'mídlo, mlínek'], 0, 'Hledej vyjmenovaná slova po M a po L a slova s nimi příbuzná.', 'Mýdlo (mýt) je vyjmenované slovo a mlýnek je příbuzný s vyjmenovaným slovem mlýn.');
     $add('c-14', 'CJ', 'Pravopis', 'Ve které větě je správně napsána čárka?', ['Řekl že, přijde zítra.', 'Řekl, že přijde zítra.', 'Řekl že přijde, zítra.', 'Řekl, že přijde, zítra.'], 1, 'Čárka se píše před spojkou, která uvozuje větu vedlejší.', 'Vedlejší věta „že přijde zítra“ se odděluje čárkou před že.');
     $add('c-15', 'CJ', 'Pravopis', 'Které spojení je napsáno správně?', ['Mně se to líbí.', 'Mě se to líbí.', 'Mne se to líbí.', 'Mňe se to líbí.'], 0, 'Zkus si dosadit tvar zájmena ty: tobě (mně), nebo tebe (mě)?', '„Tobě se to líbí“ – 3. pád, tedy mně.');
     $add('c-16', 'CJ', 'Pravopis', 'Které slovo je napsáno správně?', ['vyjímka', 'výjimka', 'vyjimka', 'výjímka'], 1, 'Je příbuzné se slovem vyjmout – výjimečný.', 'Správně je výjimka.');
@@ -158,10 +158,11 @@ function kompas_generated(): array
     for ($i = 0; $i < 10; $i++) {
         $a = 4 + $i;
         $b = 3 + ($i * 2) % 7;
+        $b === $a and $b = $a - 2;   // ne čtverec
         if ($i % 2 === 0) {
-            $make("g-obd-$i", 'Geometrie', "Obdélník má strany $a cm a $b cm. Jaký má obvod?", 2 * ($a + $b), [$a + $b, $a * $b, 2 * $a + $b], 'cm', 'Obvod je součet délek všech čtyř stran.', "2 · ($a + $b) = " . 2 * ($a + $b) . ' cm.');
+            $make("g-obd-$i", 'Geometrie', "Obdélník je $a cm dlouhý a $b cm široký. Jaký má obvod?", 2 * ($a + $b), [$a + $b, $a * $b, 2 * $a + $b], 'cm', 'Obvod je součet délek všech čtyř stran.', "2 · ($a + $b) = " . 2 * ($a + $b) . ' cm.');
         } else {
-            $make("g-obd-$i", 'Geometrie', "Obdélník má strany $a cm a $b cm. Jaký má obsah?", $a * $b, [2 * ($a + $b), $a + $b, $a * $b + $a], 'cm²', 'Obsah obdélníku je součin délek jeho stran.', "$a · $b = " . $a * $b . ' cm².');
+            $make("g-obd-$i", 'Geometrie', "Obdélník je $a cm dlouhý a $b cm široký. Jaký má obsah?", $a * $b, [2 * ($a + $b), $a + $b, $a * $b + $a], 'cm²', 'Obsah obdélníku je součin délek jeho stran.', "$a · $b = " . $a * $b . ' cm².');
         }
     }
     return $Q;

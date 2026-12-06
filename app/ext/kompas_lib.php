@@ -187,6 +187,7 @@ function kompas_reset_apply(string $token, string $pass, string $pass2, ?int $no
         return $p;
     }
     kq('UPDATE kompas_accounts SET pass_hash = ?, reset_hash = NULL, reset_at = NULL WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $id]);
+    kompas_remember_forget_all($id);   // nové heslo odhlásí všechna zapamatovaná zařízení (i dětská – odkaz pro dítě platí dál)
     return null;
 }
 /** Smaže účet se vším (profily dětí, odpovědi, testy, školy). */
@@ -533,7 +534,7 @@ function kompas_school_delete(int $child, int $id): void
 function kompas_export(int $account): array
 {
     kompas_exam_schema();
-    $out = ['ucet' => kompas_account($account), 'profily' => []];
+    $out = ['ucet' => kompas_account($account), 'zarizeni_s_otiskem' => array_map(fn($k) => ['nazev' => $k['name'], 'pridano' => $k['created_at'], 'naposledy' => $k['last_used']], kompas_pk_list($account)), 'profily' => []];
     foreach (kompas_children($account) as $c) {
         $out['profily'][] = ['jmeno' => $c['name'], 'cil' => (int) $c['target'],
             'odpovedi' => kq('SELECT qid, subject, topic, ok, hinted, reason, mode, at FROM kompas_answers WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),

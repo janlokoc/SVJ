@@ -81,25 +81,39 @@ return [
       'max' => 2,
       'topic' => 'Skladba',
       'context_of' => 2,
-      'text' => 'Z každé z následujících vět (upraveno podle TEXTU 1) vypište základní skladební dvojici. Slova zapište ve tvaru, v jakém jsou ve větě.',
+      'text' => 'Z každé z následujících vět (upraveno podle TEXTU 1) vypište základní skladební dvojici. Slova zapište ve tvaru, v jakém jsou ve větě; je-li sloveso zvratné, zapište ho i se zvratným „se“.',
       'type' => 'open',
       'parts' => [
         [
           'label' => '5.1',
-          'text' => 'Na stěnách tikaly desítky hodin.',
+          'text' => 'Třetího dne se ručička budíku poprvé pohnula.',
           'pts' => 1,
-          'accept' => ['desítky tikaly', 'tikaly desítky'],
+          'accept' => [
+            'ručička se pohnula', 'ručička – se pohnula', 'ručička, se pohnula', 'ručička a se pohnula',
+            'ručička / se pohnula', 'ručička + se pohnula', 'ručička — se pohnula', 'ručička; se pohnula',
+            'se pohnula ručička', 'se pohnula – ručička', 'se pohnula, ručička', 'se pohnula a ručička',
+            'se pohnula / ručička', 'se pohnula + ručička', 'se pohnula — ručička', 'se pohnula; ručička',
+            'ručička pohnula se', 'ručička – pohnula se', 'ručička, pohnula se', 'ručička a pohnula se',
+            'ručička / pohnula se', 'ručička + pohnula se', 'ručička — pohnula se', 'ručička; pohnula se',
+            'pohnula se ručička', 'pohnula se – ručička', 'pohnula se, ručička', 'pohnula se a ručička',
+            'pohnula se / ručička', 'pohnula se + ručička', 'pohnula se — ručička', 'pohnula se; ručička',
+          ],
           'numeric' => false,
         ],
         [
           'label' => '5.2',
           'text' => 'Pak mu děda vtiskl do ruky malý šroubovák.',
           'pts' => 1,
-          'accept' => ['děda vtiskl', 'vtiskl děda'],
+          'accept' => [
+            'děda vtiskl', 'děda – vtiskl', 'děda, vtiskl', 'děda a vtiskl',
+            'děda / vtiskl', 'děda + vtiskl', 'děda — vtiskl', 'děda; vtiskl',
+            'vtiskl děda', 'vtiskl – děda', 'vtiskl, děda', 'vtiskl a děda',
+            'vtiskl / děda', 'vtiskl + děda', 'vtiskl — děda', 'vtiskl; děda',
+          ],
           'numeric' => false,
         ],
       ],
-      'explain' => 'Základní skladební dvojici tvoří podmět a přísudek. 5.1: Co tikalo? Desítky (hodin) – podmětem je slovo „desítky“ v 1. pádě, slovo „hodin“ je ve 2. pádě a je to přívlastek neshodný; přísudek „tikaly“ se shoduje s podmětem „desítky“. Dvojice: desítky tikaly. 5.2: Kdo vtiskl? Děda. Dvojice: děda vtiskl.',
+      'explain' => 'Základní skladební dvojici tvoří podmět a přísudek. 5.1: Přísudkem je zvratné sloveso „se pohnula“ (zvratné „se“ je jeho součástí). Kdo, co se pohnulo? Ručička – to je podmět v 1. pádě. Slovo „budíku“ je ve 2. pádě a ručičku jen blíže určuje (přívlastek neshodný), „třetího dne“ a „poprvé“ jsou příslovečná určení. Dvojice: ručička se pohnula. 5.2: Kdo vtiskl? Děda. Slovo „šroubovák“ je ve 4. pádě (koho, co vtiskl?), je to tedy předmět, ne podmět. Dvojice: děda vtiskl.',
     ],
 
     [
@@ -121,14 +135,14 @@ return [
         ['text' => '6.3 Ráno jsme vstali brzy, nasnídali jsme se a vyrazili jsme na vrchol.', 'correct' => 'E'],
       ],
       'per' => 1,
-      'explain' => '6.1: Hlavní věta je „zjistili jsme“; na ní závisí vedlejší věty „když jsme dorazili na chatu“ (kdy?) a „že někdo nechal otevřené okno“ (co?) – jedna hlavní a dvě vedlejší (C). 6.2: Hlavní věty „Bratr chtěl jít do kina“ a „ale já jsem zůstala doma“ jsou spojeny souřadně; na druhé z nich závisí vedlejší věta „protože jsem se musela učit“ – dvě hlavní a jedna vedlejší (D). Pozor: „chtěl jít“ a „musela učit se“ je vždy jeden přísudek. 6.3: Tři přísudky (vstali jsme, nasnídali jsme se, vyrazili jsme), žádná věta nezávisí na jiné – tři věty hlavní (E).',
+      'explain' => '6.1: Hlavní věta je „zjistili jsme“; na ní závisí vedlejší věty „když jsme dorazili na chatu“ (kdy?) a „že někdo nechal otevřené okno“ (co?) – jedna hlavní a dvě vedlejší (C). 6.2: Hlavní věty „Bratr chtěl jít do kina“ a „ale já jsem zůstala doma“ jsou spojeny souřadně; na druhé z nich závisí vedlejší věta „protože jsem se musela učit“ – dvě hlavní a jedna vedlejší (D). Pozor: „chtěl jít“ i „musela jsem se učit“ je vždy jeden přísudek (způsobové sloveso s infinitivem). 6.3: Tři přísudky (vstali jsme, nasnídali jsme se, vyrazili jsme), žádná věta nezávisí na jiné – tři věty hlavní (E).',
     ],
 
     [
       'n' => 7,
       'max' => 2,
       'topic' => 'Porozumění textu',
-      'context' => "TEXT 2\n\nLišejníky patří k nejodolnějším organismům na Zemi. Rostou na skalách, na kůře stromů i na starých hřbitovních zdech a přežijí mráz, žár i dlouhé sucho. Přesto je dokáže spolehlivě zahubit něco, co člověk sám ani nevnímá: znečištěný vzduch.\n\nLišejník není jediný organismus, ale společenství houby a řasy. Houba tvoří tělo, zadržuje vodu a chrání svou partnerku před sluncem. Řasa jí to oplácí cukry, které vyrábí při fotosyntéze. Protože lišejníky nemají kořeny, přijímají vodu i živiny celým povrchem přímo z ovzduší. Spolu s nimi ovšem vstřebávají také škodliviny, jichž se neumějí zbavit.\n\nPrávě tato slabina z nich dělá cenné pomocníky vědců. Kde je ovzduší silně zatížené oxidem siřičitým, mizí nejprve keříčkovité druhy, po nich lupenité a nakonec zůstávají jen nenápadné korovité povlaky. Stačí tedy prohlédnout několik kmenů v parku a odborník získá o čistotě vzduchu první představu, aniž by potřeboval jediný přístroj.\n\nLišejníky rostou nesmírně pomalu, často jen pár milimetrů za rok. Zničený porost se proto obnovuje desítky let. Návrat citlivých druhů do měst, který badatelé nedávno zaznamenali, je tak dobrou zprávou pro obyvatele i pro přírodu.",
+      'context' => "TEXT 2\n\nLišejníky patří k nejodolnějším organismům na Zemi. Rostou na skalách, na kůře stromů i na starých hřbitovních zdech a přežijí mráz, žár i dlouhé sucho. Přesto je dokáže spolehlivě zahubit něco, co člověk sám ani nevnímá: znečištěný vzduch.\n\nLišejník není jediný organismus, ale společenství houby a řasy. Houba tvoří tělo, zadržuje vodu a chrání svou partnerku před sluncem. Řasa jí to oplácí cukry, které vyrábí při fotosyntéze. Protože lišejníky nemají kořeny, přijímají vodu i živiny celým povrchem přímo z ovzduší. Spolu s nimi ovšem vstřebávají také škodliviny, jichž se neumějí zbavit.\n\nPrávě tato slabina z nich dělá cenné pomocníky vědců. Kde je ovzduší silně zatížené oxidem siřičitým, mizí nejprve keříčkovité druhy, po nich lupenité a nakonec zůstávají jen nenápadné korovité povlaky. Stačí tedy prohlédnout několik kmenů v parku a odborník získá o čistotě vzduchu první představu, aniž by potřeboval jediný přístroj.\n\nLišejníky rostou nesmírně pomalu, často jen pár milimetrů za rok. Obnova porostu proto trvá dlouhá desetiletí. Návrat citlivých druhů do měst, který badatelé nedávno zaznamenali, je tak dobrou zprávou pro obyvatele i pro přírodu.",
       'text' => 'Rozhodněte o každém z následujících tvrzení, zda vyplývá z TEXTU 2 (A), nebo ne (N).',
       'type' => 'dich',
       'labels' => ['A', 'N'],
@@ -222,11 +236,11 @@ return [
           'label' => '',
           'text' => 'Tři přídavná jména (oddělte čárkou):',
           'pts' => 3,
-          'words' => ['zničený', 'citlivých', 'dobrou'],
+          'words' => ['dlouhá', 'citlivých', 'dobrou'],
           'exact_case' => false,
         ],
       ],
-      'explain' => 'Přídavná jména vyjadřují vlastnost podstatného jména a ptáme se na ně jaký? který? čí?: zničený (porost), citlivých (druhů), dobrou (zprávou). Slovo „který“ je zájmeno, „pár“ a „desítky“ vyjadřují počet, „nesmírně“, „pomalu“, „často“ a „nedávno“ jsou příslovce.',
+      'explain' => 'Přídavná jména vyjadřují vlastnost podstatného jména a ptáme se na ně jaký? který? čí?: dlouhá (desetiletí), citlivých (druhů), dobrou (zprávou). Slovo „který“ je zájmeno vztažné, „pár“ je číslovka neurčitá a slova „nesmírně“, „pomalu“, „často“ a „nedávno“ jsou příslovce (ptáme se na ně jak? kdy?).',
     ],
 
     [
@@ -250,7 +264,7 @@ return [
       'n' => 14,
       'max' => 3,
       'topic' => 'Slovní zásoba',
-      'context' => "V létě jsme s tetou navštívili starý větrný mlýn. Průvodce nám ukázal dřevěné soukolí a vyprávěl, jak se tam kdysi mlela mouka. Později jsme došli k vodopádu, u něhož stál malý stánek. Teta si v něm koupila pohlednici a černobílý obrázek mlýna. Večer nám u mapy prozradila, že ji ve škole nejvíc bavil zeměpis.",
+      'context' => "V létě jsme s tetou navštívili starý větrný mlýn. Průvodce nám ukázal dřevěné soukolí a vyprávěl, jak se tam dříve mlela mouka. Později jsme došli k vodopádu, u něhož stál malý stánek. Teta si v něm koupila pohlednici a černobílý obrázek mlýna. Večer nám u mapy prozradila, že ji ve škole nejvíc bavil zeměpis.",
       'text' => 'Vypište z výchozího textu tři slova složená (složeniny). Zapište je ve tvaru, v jakém jsou v textu.',
       'type' => 'open',
       'parts' => [
@@ -262,7 +276,7 @@ return [
           'exact_case' => false,
         ],
       ],
-      'explain' => 'Složené slovo má dva slovní základy (kořeny): vod-o-pád (voda + padat), čern-o-bílý (černý + bílý), země-pis (země + psát). Ostatní slova jsou odvozená předponou nebo příponou a mají jen jeden kořen: prů-vod-ce, sou-kol-í, po-hled-nice, na-vštív-ili, nej-víc (3. stupeň příslovce).',
+      'explain' => 'Složené slovo má dva slovní základy (kořeny): vod-o-pád (voda + padat), čern-o-bílý (černý + bílý), země-pis (země + psát). Ostatní slova jsou odvozená předponou nebo příponou a mají jen jeden kořen: prů-vod-ce, sou-kol-í, po-hled-nice, větr-ný. Složeninou není ani „nejvíc“ – nej- je předpona, kterou se tvoří 3. stupeň.',
     ],
 
     [
@@ -299,14 +313,14 @@ return [
           'exact_case' => false,
         ],
       ],
-      'explain' => 'zúčastnila – předpona z- + účastnit se; uvnitř slova se ů píše jen v kořeni (dům, stůl), po předponě zůstává ú. připomněl – slovo je příbuzné se slovy pomnít, vzpomněl, proto -mně-. fandily – podmět „spolužačky“ je rodu ženského, v přísudku je tedy -y. skončil – předpona s- (dokončení děje), nikoli z-. Ostatní slova v textu jsou zapsána správně (např. soupeři byli, diváci zaplnili, bohužel, vítězství, zvlášť).',
+      'explain' => 'zúčastnila – předpona z- + účastnit se; kořen slova začíná písmenem ú (účast) a to se po předponě nemění (podobně neúspěch, zúžit). připomněl – slovo je příbuzné se slovy pomnít, vzpomněl, proto -mně-. fandily – podmět „spolužačky“ je rodu ženského, v přísudku je tedy -y. skončil – předpona s- (dokončení děje), nikoli z-. Ostatní slova v textu jsou zapsána správně (např. soupeři byli, diváci zaplnili, bohužel, vítězství, zvlášť).',
     ],
 
     [
       'n' => 17,
       'max' => 1,
       'topic' => 'Porozumění textu',
-      'context' => "TEXT 3\n\nNa základní škole v našem městě platí od září nové pravidlo: mobilní telefony zůstávají po celé dopoledne ve skříňkách. Když jsem se o tom dozvěděl, čekal jsem vzpouru. Místo ní jsem po půl roce našel chodby plné hluku – a kupodivu mi to udělalo radost.\n\nJeště v minulém školním roce vypadala velká přestávka jako čekárna u lékaře. Děti seděly podél zdí, každé sklopené nad svou obrazovkou, a jediným zvukem bylo ťukání prstů. Dnes se na chodbě hraje stolní tenis, u oken se dohánějí domácí úkoly a ve druhém patře vznikl šachový kroužek. Učitelé tvrdí, že žáci přicházejí do hodin sice udýchaní, ale soustředěnější.\n\nNeříkám, že je všechno růžové. Někteří rodiče se bojí, že se svému dítěti nedovolají, a pár deváťáků považuje zákaz za křivdu. Jejich námitky je třeba brát vážně. Škola proto zřídila telefon ve vrátnici a jednou za měsíc se pravidla probírají se žákovským parlamentem.\n\nZakázat je snadné, nabídnout něco lepšího je těžší. Tady se to, zdá se, povedlo. Kdo chce dětem vzít displej, musí jim dát do ruky pálku, míč nebo aspoň dobrý důvod ke smíchu.",
+      'context' => "TEXT 3\n\nNa základní škole v našem městě platí od září nové pravidlo: mobilní telefony zůstávají po celé dopoledne ve skříňkách. Když jsem se o tom dozvěděl, čekal jsem vzpouru. Místo ní jsem po půl roce našel chodby plné hluku – a kupodivu mi to udělalo radost.\n\nJeště v minulém školním roce vypadala velká přestávka jako čekárna u lékaře. Děti seděly podél zdí, každé skloněné nad svou obrazovkou, a jediným zvukem bylo ťukání prstů. Dnes se na chodbě hraje stolní tenis, u oken se dohánějí domácí úkoly a ve druhém patře vznikl šachový kroužek. Učitelé tvrdí, že žáci přicházejí do hodin sice udýchaní, ale soustředěnější.\n\nNeříkám, že je všechno růžové. Někteří rodiče se bojí, že se svému dítěti nedovolají, a pár deváťáků považuje zákaz za křivdu. Jejich námitky je třeba brát vážně. Škola proto zřídila telefon ve vrátnici a jednou za měsíc se pravidla probírají se žákovským parlamentem.\n\nZakázat je snadné, nabídnout něco lepšího je těžší. Tady se to, zdá se, povedlo. Kdo chce dětem vzít displej, musí jim dát do ruky pálku, míč nebo aspoň dobrý důvod ke smíchu.",
       'text' => 'Které z následujících tvrzení odpovídá TEXTU 3?',
       'type' => 'choice',
       'options' => [
@@ -330,10 +344,10 @@ return [
         'Kdo jinému jámu kopá, sám do ní padá.',
         'Bez práce nejsou koláče.',
         'Tichá voda břehy mele.',
-        'Nic se nejí tak horké, jak se to uvaří.',
+        'Nic se nejí tak horké, jak se uvaří.',
       ],
       'correct' => 3,
-      'explain' => 'Přísloví „Nic se nejí tak horké, jak se to uvaří“ říká, že věci nakonec nebývají tak zlé, jak zpočátku vypadají – přesně to autor zažil. První přísloví mluví o tom, že se zlý úmysl obrátí proti svému původci, druhé o nutnosti práce a třetí o nenápadných lidech, kteří dokážou překvapit.',
+      'explain' => 'Přísloví „Nic se nejí tak horké, jak se uvaří“ říká, že věci nakonec nebývají tak zlé, jak zpočátku vypadají – přesně to autor zažil. První přísloví mluví o tom, že se zlý úmysl obrátí proti svému původci, druhé o nutnosti práce a třetí o nenápadných lidech, kteří dokážou překvapit.',
     ],
 
     [
@@ -395,13 +409,13 @@ return [
       'text' => 'Ve které z následujících vět je slovo zapsané velkými písmeny užito ve spisovném tvaru?',
       'type' => 'choice',
       'options' => [
-        'Brankář chytil míč oběma RUKAMI.',
         'O svých PŘÁTELÁCH mluvil vždy hezky.',
-        'Bez těch DVOU sešitů se zítra neobejdu.',
+        'Bez těch DVOUCH sešitů se zítra neobejdu.',
+        'Brankář chytil míč oběma RUKAMA.',
         'Děti si hrály se třemi KOŤATAMA.',
       ],
       'correct' => 2,
-      'explain' => 'Číslovka „dva“ má ve 2. pádě spisovný tvar „dvou“ (nespisovně „dvouch“) – věta je správně. Podstatná jména označující části těla mají v 7. pádě množného čísla zvláštní koncovku: rukama (ne „rukami“). Slovo „přítel“ má v 6. pádě množného čísla tvar „o přátelích“. Tvar „koťatama“ je nespisovný, správně je „se třemi koťaty“.',
+      'explain' => 'Podstatná jména označující párové části těla (ruce, nohy, oči, uši) mají v 7. pádě množného čísla zvláštní koncovku -ma: rukama, nohama, očima, ušima – tvar „rukama“ je tedy spisovný. U ostatních podstatných jmen je koncovka -ma nespisovná: správně „se třemi koťaty“, ne „koťatama“. Slovo „přítel“ má v 6. pádě množného čísla tvar „o přátelích“. Číslovka „dva“ má ve 2. pádě spisovný tvar „dvou“, tvar „dvouch“ je nespisovný.',
     ],
 
     [
@@ -424,7 +438,7 @@ return [
       'n' => 24,
       'max' => 1,
       'topic' => 'Literatura',
-      'context' => "TEXT 4\n\nListopad zamkl zahradu\na klíče hodil do vody.\nVítr si hvízdá baladu\no létě plném svobody.\n\nNa větvi zbyl už jeden list,\ntřese se jako malý pták.\nChtěl by si ještě chvíli číst\nv nebi, kde pluje šedý mrak.\n\nAž ráno přijde první mráz,\npustí se větve bez slávy.\nZahrada ztiší na čas hlas\na usne s listem u hlavy.",
+      'context' => "TEXT 4\n\nListopad zamkl zahradu\na klíče hodil do vody.\nVítr si hvízdá baladu\no létě plném svobody.\n\nMlha si sedla na plot k nám\na tiše spřádá šedou nit.\nZeptám se jí, co nevím sám:\nkam odešel ten teplý svit?\n\nKomín si z dýmu plete šál\na zve nás domů ke kamnům.\nDen by se u nich déle hřál,\nvečer však patří dlouhým snům.\n\nNa větvi zbyl už jeden list,\ntřese se jako plamínek.\nChtěl by si ještě chvíli číst\nv albu svých letních vzpomínek.\n\nAž ráno přijde bílý chlad,\npustí se větve bez slávy.\nNa dlouhý čas pak ztichne sad\na usne s listem u hlavy.",
       'text' => 'Který druh rýmu je užit ve všech slokách TEXTU 4?',
       'type' => 'choice',
       'options' => [
@@ -434,7 +448,7 @@ return [
         'přerývaný (schéma abcb)',
       ],
       'correct' => 1,
-      'explain' => 'V každé sloce se rýmuje první verš se třetím a druhý se čtvrtým: zahradu – baladu, vody – svobody; list – číst, pták – mrak; mráz – hlas, slávy – hlavy. To je rým střídavý (abab). U rýmu rozhoduje výslovnost, proto se rýmuje i mráz [mrás] – hlas.',
+      'explain' => 'V každé sloce se rýmuje první verš se třetím a druhý se čtvrtým: zahradu – baladu, vody – svobody; nám – sám, nit – svit; šál – hřál, kamnům – snům; list – číst, plamínek – vzpomínek; chlad – sad, slávy – hlavy. To je rým střídavý (abab). U rýmu rozhoduje výslovnost, ne pravopis: chlad [chlat] – sad [sat].',
     ],
 
     [
@@ -447,12 +461,12 @@ return [
       'labels' => ['A', 'N'],
       'parts' => [
         ['text' => '25.1 V první sloce je užita personifikace.', 'correct' => true],
-        ['text' => '25.2 Ve druhé sloce se vyskytuje přirovnání.', 'correct' => true],
+        ['text' => '25.2 Ve druhé sloce se vyskytuje přirovnání.', 'correct' => false],
         ['text' => '25.3 Text je psán volným veršem, jeho verše se nerýmují.', 'correct' => false],
-        ['text' => '25.4 Text se skládá ze tří čtyřverší.', 'correct' => true],
+        ['text' => '25.4 Text se skládá z pěti čtyřverší.', 'correct' => true],
       ],
       'score' => [4 => 2, 3 => 1],
-      'explain' => '25.1 ANO – listopad „zamkl zahradu“ a „hodil klíče“, vítr „si hvízdá“: neživým věcem se přisuzuje lidské jednání. 25.2 ANO – list se třese „jako malý pták“. 25.3 NE – verše mají pravidelný rým (abab) i podobnou délku, o volný verš nejde. 25.4 ANO – báseň má tři sloky po čtyřech verších.',
+      'explain' => '25.1 ANO – listopad „zamkl zahradu“ a „hodil klíče“, vítr „si hvízdá“: neživým věcem se přisuzuje lidské jednání. 25.2 NE – přirovnání (srovnání pomocí „jako“) je až ve čtvrté sloce: list se třese „jako plamínek“. Ve druhé sloce mlha „spřádá šedou nit“ – to je personifikace a metafora, nic se tu k ničemu nepřirovnává. 25.3 NE – verše mají pravidelný rým (abab) i stejnou délku (osm slabik), o volný verš nejde. 25.4 ANO – báseň má pět slok po čtyřech verších.',
     ],
 
     [
@@ -469,7 +483,7 @@ return [
         'dramatický text určený k předvádění na jevišti',
       ],
       'correct' => 0,
-      'explain' => 'Báseň nevypráví příběh s postavami, ale pomocí obrazů (zamčená zahrada, poslední list, první mráz) vyjadřuje podzimní náladu – patří tedy k lyrice. Slovo „balada“ se v textu sice objevuje, ale jen jako píseň, kterou si hvízdá vítr; báseň sama děj ani tragický závěr nemá. Chybí i ponaučení typické pro bajku a text není rozdělen na repliky postav jako drama.',
+      'explain' => 'Báseň nevypráví příběh s postavami, ale pomocí obrazů (zamčená zahrada, mlha na plotě, poslední list, ranní chlad) vyjadřuje podzimní náladu – patří tedy k lyrice. Slovo „balada“ se v textu sice objevuje, ale jen jako píseň, kterou si hvízdá vítr; báseň sama děj ani tragický závěr nemá. Chybí i ponaučení typické pro bajku a text není rozdělen na repliky postav jako drama.',
     ],
 
     [
@@ -477,7 +491,7 @@ return [
       'max' => 1,
       'topic' => 'Tvarosloví',
       'context_of' => 24,
-      'text' => 'Která z následujících možností správně určuje slovesný tvar PŘIJDE z TEXTU 4 (Až ráno přijde první mráz)?',
+      'text' => 'Která z následujících možností správně určuje slovesný tvar PŘIJDE z TEXTU 4 (Až ráno přijde bílý chlad)?',
       'type' => 'choice',
       'options' => [
         '3. osoba, číslo jednotné, způsob oznamovací, čas přítomný, vid nedokonavý',
@@ -486,24 +500,24 @@ return [
         '3. osoba, číslo jednotné, způsob podmiňovací, čas přítomný, vid dokonavý',
       ],
       'correct' => 2,
-      'explain' => 'Sloveso „přijít“ je dokonavé (nelze říct „budu přijít“). Dokonavá slovesa nevyjadřují přítomnost – jejich jednoduchý tvar (přijdu, přijdeš, přijde) označuje děj budoucí. Tvar „přijde“ (on, mráz) je tedy 3. osoba čísla jednotného, způsob oznamovací, čas budoucí. Rozkazovací způsob by zněl „přijď“, podmiňovací „přišel by“.',
+      'explain' => 'Sloveso „přijít“ je dokonavé (nelze říct „budu přijít“). Dokonavá slovesa nevyjadřují přítomnost – jejich jednoduchý tvar (přijdu, přijdeš, přijde) označuje děj budoucí. Tvar „přijde“ (on, chlad) je tedy 3. osoba čísla jednotného, způsob oznamovací, čas budoucí – i v básni jde o děj, který teprve nastane („až ráno“). Rozkazovací způsob by zněl „přijď“ (a 3. osobu jednotného čísla ani nemá), podmiňovací „přišel by“.',
     ],
 
     [
       'n' => 28,
       'max' => 1,
       'topic' => 'Skladba',
-      'context' => "TEXT 5\n\nMinulý čtvrtek se žáci devátých tříd vypravili na večerní exkurzi do hvězdárny. Počasí jim přálo. Obloha byla jasná, klidná a bez jediného mráčku. Průvodkyně nejprve vysvětlila, jak se lidé kdysi orientovali podle souhvězdí. Potom všem dovolila podívat se velkým dalekohledem na Měsíc. Největší úspěch však měl Saturn. Jeho prstence viděla většina žáků na vlastní oči poprvé v životě. Někteří si je dokonce vyfotografovali mobilním telefonem.\n\nDo observatoře se deváťáci vrátí už za měsíc. Tentokrát tam nepojedou sami, ale s mladšími ***** z prvního stupně, pro které připraví krátké vyprávění o planetách. Kdo by se chtěl do příprav zapojit, může se přihlásit u třídních učitelů. Zájemci se sejdou příští středu po vyučování v učebně fyziky.",
+      'context' => "TEXT 5\n\nMinulý čtvrtek se žáci devátých tříd vypravili na večerní exkurzi do hvězdárny. Autobus je vysadil pod kopcem krátce po setmění a zbytek cesty došli pěšky. Počasí jim přálo. Obloha byla jasná, klidná a bez jediného mráčku. Průvodkyně nejprve vysvětlila, jak se lidé kdysi orientovali podle souhvězdí. Potom si všichni mohli prohlédnout velkým dalekohledem Měsíc. Největší úspěch však měl Saturn. Jeho prstence viděla většina žáků na vlastní oči poprvé v životě. Někteří si je dokonce vyfotografovali mobilním telefonem. Snímky sice nebyly příliš ostré, přesto je hned posílali rodičům. Na závěr dostal každý účastník mapku zimní oblohy, aby mohl hvězdy pozorovat i doma.\n\nDo observatoře se deváťáci vrátí už za měsíc. Tentokrát tam nepojedou sami, ale s mladšími ***** z prvního stupně, pro které připraví krátké vyprávění o planetách. Chystají se také vyrobit jednoduché modely Slunce a Země a sestavit kvíz s několika otázkami. Kdo by se chtěl do příprav zapojit, může se přihlásit u třídních učitelů. Zájemci se sejdou příští středu po vyučování v učebně fyziky. S sebou si mají přinést jen psací potřeby a dobré nápady.",
       'text' => 'Která z následujících vět z TEXTU 5 je souvětím?',
       'type' => 'choice',
       'options' => [
-        'Potom všem dovolila podívat se velkým dalekohledem na Měsíc.',
+        'Potom si všichni mohli prohlédnout velkým dalekohledem Měsíc.',
         'Obloha byla jasná, klidná a bez jediného mráčku.',
         'Jeho prstence viděla většina žáků na vlastní oči poprvé v životě.',
         'Kdo by se chtěl do příprav zapojit, může se přihlásit u třídních učitelů.',
       ],
       'correct' => 3,
-      'explain' => 'Souvětí obsahuje alespoň dva přísudky. V poslední možnosti jsou dva: „chtěl by se zapojit“ a „může se přihlásit“ (způsobové sloveso s infinitivem tvoří vždy jeden přísudek) – jde o souvětí s vedlejší větou podmětnou. Věta o obloze má jediný přísudek „byla jasná, klidná a bez mráčku“ – čárka zde odděluje jen složky několikanásobného větného členu. Ve větě „dovolila podívat se“ je určitý slovesný tvar jen jeden (dovolila), infinitiv „podívat se“ je předmět. Třetí věta má jediný přísudek „viděla“.',
+      'explain' => 'Souvětí obsahuje alespoň dvě věty, tedy alespoň dva přísudky (určité slovesné tvary). V poslední možnosti jsou dva: „chtěl by se zapojit“ a „může se přihlásit“ – jde o souvětí s vedlejší větou podmětnou. V první možnosti je přísudek jen jeden: „mohli si prohlédnout“ (způsobové sloveso s infinitivem tvoří vždy jeden přísudek). Věta o obloze má také jediný přísudek se sponou „byla“ – čárka zde odděluje jen složky několikanásobného větného členu (jasná, klidná a bez mráčku). Třetí věta má jediný přísudek „viděla“.',
     ],
 
     [

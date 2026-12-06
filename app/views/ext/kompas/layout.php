@@ -20,8 +20,8 @@
     <a href="/kompas"<?= $path === '/kompas' ? ' aria-current="page"' : '' ?>>Trénink</a>
     <a href="/kompas/testy"<?= $path === '/kompas/testy' || str_starts_with($path, '/kompas/test/') || str_starts_with($path, '/kompas/oficialni/') ? ' aria-current="page"' : '' ?>>Testy naostro</a>
     <a href="/kompas/prehled"<?= $path === '/kompas/prehled' ? ' aria-current="page"' : '' ?>>Přehled a trend</a>
-    <a href="/kompas/profily"<?= $path === '/kompas/profily' ? ' aria-current="page"' : '' ?>>Profily a účet</a>
-    <form method="post" action="/kompas/odhlaseni"><?= csrf_field() ?><button class="k-link" type="submit">Odhlásit</button></form>
+<?php if (empty($k['kid'])): ?>    <a href="/kompas/profily"<?= $path === '/kompas/profily' ? ' aria-current="page"' : '' ?>>Profily a účet</a><?php endif ?>
+    <form method="post" action="/kompas/odhlaseni"><?= csrf_field() ?><button class="k-link" type="submit"><?= !empty($k['kid']) ? 'Odhlásit toto zařízení' : 'Odhlásit' ?></button></form>
   </nav>
   <?php endif ?>
   <?php if ($flash): ?><p class="k-flash k-flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['msg']) ?></p><?php endif ?>
