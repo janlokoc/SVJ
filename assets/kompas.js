@@ -132,3 +132,9 @@
     }, true);
   });
 })();
+
+// Potvrzení před odebráním přístupu (data-confirm na formuláři).
+document.addEventListener('submit', function (e) {
+  var msg = e.target && e.target.getAttribute && e.target.getAttribute('data-confirm');
+  if (msg && !window.confirm(msg)) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);

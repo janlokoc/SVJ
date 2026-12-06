@@ -531,10 +531,12 @@ function kompas_school_delete(int $child, int $id): void
 // ---------- Export ----------
 
 /** Všechna data účtu (pro stažení rodičem): profily, odpovědi, testy, školy. Bez hesla. */
-function kompas_export(int $account): array
+function kompas_export(int $account, ?int $me = null): array
 {
     kompas_exam_schema();
-    $out = ['ucet' => kompas_account($account), 'zarizeni_s_otiskem' => array_map(fn($k) => ['nazev' => $k['name'], 'pridano' => $k['created_at'], 'naposledy' => $k['last_used']], kompas_pk_list($account)), 'profily' => []];
+    $me ??= $account;
+    $out = ['ucet' => kompas_account($me), 'rodice' => array_column(kompas_parents($account), 'email'),
+        'zarizeni_s_otiskem' => array_map(fn($k) => ['nazev' => $k['name'], 'pridano' => $k['created_at'], 'naposledy' => $k['last_used']], kompas_pk_list($me)), 'profily' => []];
     foreach (kompas_children($account) as $c) {
         $out['profily'][] = ['jmeno' => $c['name'], 'cil' => (int) $c['target'],
             'odpovedi' => kq('SELECT qid, subject, topic, ok, hinted, reason, mode, at FROM kompas_answers WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),
