@@ -599,16 +599,22 @@ const offlineQ = (() => {
     if (busy || !q.length || navigator.onLine === false) return;
     busy = true;
     const token = (document.querySelector('input[name=_csrf]') || {}).value || '';
-    let sent = 0;
+    let sent = 0, rejected = 0;
     while (q.length) {
       const f = new FormData(); Object.entries(q[0].fields).forEach(([k, v]) => f.append(k, v)); f.set('_csrf', token);
       let r;
       try { r = await fetch(q[0].url, { method: 'POST', body: f, credentials: 'same-origin' }); } catch (e) { break; }
       if (r.redirected && /\/prihlaseni/.test(r.url)) { busy = false; show('Změny čekají v tomto zařízení, ale přihlášení vypršelo. Přihlaste se znovu v jiném okně a pak tuto stránku obnovte – změny se odešlou.'); return; }
+      // Server změnu nepřevzal (výpadek, přetížení, vypršelý formulář): zůstává ve frontě a zkusí se znovu.
+      // Odmítnutí, které by se opakovalo (hlasování skončilo, položka neexistuje), se z fronty vyřadí a řekne.
+      if (r.status >= 500 || r.status === 400 || r.status === 408 || r.status === 413 || r.status === 429) break;
+      if (!r.ok) rejected++;
       q.shift(); write(q); sent++;
     }
     busy = false;
+    if (rejected) { try { sessionStorage.setItem('svj-offline-rejected', String(rejected)); } catch (e) { /* úložiště nedostupné */ } }
     if (sent && !q.length) location.reload();   // souhrn a výsledky hlasování podle serveru
+    else if (q.length) show('Změny čekají v tomto zařízení (' + q.length + '), server je teď nepřevzal. Zkusíme to znovu za chvíli – stránku nezavírejte.');
   };
   const add = (url, data) => {
     const fields = {}; data.forEach((v, k) => { if (typeof v === 'string') fields[k] = v; });
@@ -616,7 +622,11 @@ const offlineQ = (() => {
   };
   window.addEventListener('online', flush);
   window.addEventListener('offline', () => show());
-  if (banner) { setInterval(flush, 20000); show(); flush(); }
+  if (banner) {
+    setInterval(flush, 20000); show(); flush();
+    let rej = 0; try { rej = +sessionStorage.getItem('svj-offline-rejected') || 0; sessionStorage.removeItem('svj-offline-rejected'); } catch (e) { /* úložiště nedostupné */ }
+    if (rej) show(rej + (rej === 1 ? ' změnu' : ' změn') + ' z doby bez připojení server nepřijal (např. hlasování mezitím skončilo). Zkontrolujte prosím stav níže.');
+  }
   return { add };
 })();
 
@@ -1434,4 +1444,89 @@ document.addEventListener('click', (ev) => {
   const go = () => window.scrollTo({ top: document.documentElement.scrollHeight - s.b, behavior: 'instant' });   // bez plynulého posunu (web má scroll-behavior: smooth)
   go();
   window.addEventListener('load', () => { go(); setTimeout(go, 300); }, { once: true });
+})();
+
+
+// Rozepsaný text: když se formulář neodeslal (chyba, vypršení, odhlášení), server text vrátí (data-old-input) a skript ho
+// doplní zpět do formuláře, který se odesílal na stejnou adresu.
+(() => {
+  const box = document.querySelector('[data-old-input]');
+  if (!box) return;
+  let d;
+  try { d = JSON.parse(box.dataset.oldInput); } catch (e) { return; }
+  const want = new URL(d.action, location.href).pathname;
+  const forms = [...document.querySelectorAll('form')].filter((f) => (f.getAttribute('method') || '').toLowerCase() === 'post'
+    && new URL(f.getAttribute('action') || location.href, location.href).pathname === want);
+  const fill = (form) => {
+    let n = 0;
+    Object.entries(d.fields).forEach(([name, v]) => {
+      const it = form.elements.namedItem(name);
+      if (!it) return;
+      const list = it instanceof RadioNodeList ? [...it] : [it];
+      list.forEach((el) => {
+        const type = (el.type || '').toLowerCase();
+        if (['hidden', 'file', 'password', 'submit', 'button', 'reset'].includes(type) || el.disabled || el.readOnly) return;
+        if (type === 'radio' || type === 'checkbox') {
+          if (el.value === v && !el.checked) { el.checked = true; n++; }
+          return;
+        }
+        if (el.tagName === 'SELECT') {
+          if ([...el.options].some((o) => o.value === v) && el.value !== v) { el.value = v; n++; }
+          return;
+        }
+        if (el.value !== v && (el.value === '' || el.value === el.defaultValue)) {
+          el.value = v; n++;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+    });
+    return n;
+  };
+  const form = forms.find((f) => fill(f) > 0);
+  if (!form) return;
+  for (let p = form.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+  const note = document.createElement('p');
+  note.className = 'flash flash-info form-restored';
+  note.setAttribute('role', 'status');
+  note.textContent = box.dataset.msg + (form.querySelector('input[type=file]') ? ' ' + box.dataset.msgFiles : '');
+  form.prepend(note);
+})();
+
+// Odesílání formulářů: viditelné „Odesílám…“, druhé kliknutí se neodešle (dvě stejná hlášení závady), bez připojení
+// se formulář vůbec neodešle a text zůstane na místě.
+(() => {
+  const b = document.body;
+  const say = (form, msg) => {
+    let p = form.querySelector(':scope > [data-form-note]');
+    if (!p) { p = document.createElement('p'); p.className = 'flash flash-error'; p.setAttribute('role', 'alert'); p.dataset.formNote = ''; form.prepend(p); }
+    p.textContent = msg;
+    p.scrollIntoView({ block: 'nearest' });
+  };
+  const reset = (form) => {
+    clearTimeout(form._busyT); clearTimeout(form._busyEnd);
+    delete form.dataset.busy;
+    form.classList.remove('is-busy');
+    form.querySelectorAll('[data-label]').forEach((btn) => { btn.innerHTML = btn.dataset.label; delete btn.dataset.label; btn.removeAttribute('aria-busy'); });
+  };
+  document.addEventListener('submit', (e) => {
+    const f = e.target;
+    if (e.defaultPrevented || !(f instanceof HTMLFormElement) || (f.getAttribute('method') || '').toLowerCase() !== 'post' || f.target || f.hasAttribute('data-no-busy')) return;
+    if (navigator.onLine === false) { e.preventDefault(); say(f, b.dataset.offlineMsg); return; }
+    if (f.dataset.busy) { e.preventDefault(); return; }
+    f.dataset.busy = '1';
+    const btn = e.submitter && e.submitter.tagName === 'BUTTON' ? e.submitter : f.querySelector('button[type=submit], button:not([type])');
+    f._busyT = setTimeout(() => {   // rychlé odeslání nebliká, pomalé dá najevo, že se něco děje
+      f.classList.add('is-busy');
+      if (btn && !btn.dataset.label) { btn.dataset.label = btn.innerHTML; btn.textContent = b.dataset.sending || 'Odesílám…'; btn.setAttribute('aria-busy', 'true'); }
+    }, 400);
+    f._busyEnd = setTimeout(() => reset(f), 12000);   // stahování souboru stránku neopustí – formulář se zase uvolní
+  });
+  window.addEventListener('pageshow', () => document.querySelectorAll('form[data-busy]').forEach(reset));   // návrat tlačítkem Zpět
+  if (document.querySelector('[data-offline-banner]')) return;   // shromáždění má vlastní pruh s frontou změn
+  const bar = document.createElement('div');
+  bar.className = 'net-bar'; bar.setAttribute('role', 'status'); bar.hidden = true;
+  bar.textContent = b.dataset.offlineBar || 'Bez připojení k internetu.';
+  b.append(bar);
+  const upd = () => { bar.hidden = navigator.onLine !== false; };
+  window.addEventListener('online', upd); window.addEventListener('offline', upd); upd();
 })();

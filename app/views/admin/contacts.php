@@ -1,7 +1,9 @@
 <div class="wrap page">
   <header class="page-head row"><h1>Kontakty</h1><span class="actions"><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Nový kontakt</a> <a class="btn btn-ghost" href="<?= url('/admin/kontakty/tisk') ?>">Vytisknout</a></span></header>
+  <?php if (!$contacts): ?><div class="empty"><p>Zatím tu není žádný kontakt. Přidejte členy výboru, správce domu, havarijní služby a dodavatele – obyvatelé je najdou na stránce Kontakty.</p><p><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Přidat první kontakt</a></p></div><?php else: ?>
   <table class="table">
-    <thead><tr><th>Jméno</th><th>Skupina</th><th>Funkce</th><th>Telefon</th><th>E-mail</th><th></th></tr></thead>
+    <thead><tr><th>Jméno</th>
+  <?php endif ?><th>Skupina</th><th>Funkce</th><th>Telefon</th><th>E-mail</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($contacts as $c): ?>
       <tr>

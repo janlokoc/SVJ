@@ -964,6 +964,9 @@ function staging_bar(): string
 function redirect(string $path): never
 {
     admin_audit_flush();
+    if (isset($_SESSION['old_input']) && $_SESSION['old_input']['back'] === null) {
+        $_SESSION['old_input']['back'] = $path;   // uschovaný text se vrátí na stránce, kam obsluha přesměrovala
+    }
     header('Location: ' . url($path), true, 303);
     exit;
 }
@@ -1005,6 +1008,48 @@ function not_found(): never
 {
     http_response_code(404);
     render('error', ['title' => 'Stránka nenalezena', 'message' => 'Tato stránka neexistuje, nebo byla přesunuta.']);
+    exit;
+}
+/**
+ * Stránka při chybě serveru: srozumitelně, s kódem pro hlášení a s cestou zpět. Odeslaný text se uschová (keep_input),
+ * takže po návratu k formuláři v něm zůstane.
+ */
+function server_error_page(Throwable $e): string
+{
+    $ref = strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+    error_log('SVJ web: kód chyby pro návštěvníka ' . $ref);
+    $back = null;
+    try {
+        if (function_exists('keep_input') && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && empty($GLOBALS['IS_PLATFORM'])) {
+            $back = form_back_path();
+            keep_input($back);
+        }
+    } catch (Throwable) {
+        $back = null;
+    }
+    $u = fn(string $p) => htmlspecialchars(function_exists('url') ? url($p) : $p, ENT_QUOTES);
+    $css = function_exists('asset') ? htmlspecialchars(asset('style.css'), ENT_QUOTES) : '';
+    return '<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Něco se pokazilo</title>'
+        . ($css !== '' ? '<link rel="stylesheet" href="' . $css . '">' : '') . '</head><body><main class="wrap page narrow center">'
+        . '<h1>Něco se na webu pokazilo</h1>'
+        . '<p class="lead">Omlouváme se. Chybu jsme zaznamenali a podíváme se na ni. Zkuste to prosím za chvíli znovu.</p>'
+        . ($back !== null ? '<p>Co jste do formuláře napsali, se neztratilo – po návratu ho najdete vyplněný.</p><p><a class="btn" href="' . $u($back) . '">Zpět k formuláři</a> <a class="btn btn-ghost" href="' . $u('/') . '">Na úvod</a></p>'
+            : '<p><a class="btn" href="' . $u('/') . '">Na úvod</a></p>')
+        . '<p class="muted"><small>Když se chyba opakuje, napište prosím výboru nebo podpoře a uveďte kód <strong>' . $ref . '</strong>.</small></p>'
+        . '</main></body></html>';
+}
+
+/** Část webu, kterou dům nemá zapnutou: místo „stránka neexistuje“ řekne, proč tu nic není a kdo to může změnit. */
+function feature_off_page(string $label, bool $edition = false): never
+{
+    http_response_code(404);
+    $admin = is_admin();
+    $msg = $edition
+        ? 'Část „' . $label . '“ tento dům ve své edici webu nemá.'
+        : 'Část „' . $label . '“ výbor na webu domu nezapnul, nebo ji dočasně schoval.';
+    $msg .= $admin ? '' : ' Pokud ji potřebujete, napište prosím výboru.';
+    render('error', ['title' => 'Tato část webu není zapnutá', 'message' => $msg,
+        'action' => $admin ? ($edition ? ['/admin/predplatne#funkce', 'Zobrazit edice a funkce'] : ['/admin/nastaveni#menu', 'Zapnout v Nastavení → Menu']) : null]);
     exit;
 }
 function render(string $view, array $data = []): void
@@ -1049,6 +1094,9 @@ function flash(?string $msg = null, string $type = 'ok'): ?array
     if ($msg !== null) {
         if ($type === 'error') {
             unset($GLOBALS['ADMIN_AUDIT']);   // akce se nepovedla, nezapisuje se jako provedená
+            if (!isset($_SESSION['old_input']['back']) && ($GLOBALS['LAYOUT'] ?? 'layout') === 'layout') {
+                keep_input();   // obsluha se nejspíš vrátí na formulář: vyplněný text nesmí zmizet
+            }
         }
         $_SESSION['flash'] = ['msg' => $msg, 'type' => $type];
         return null;
@@ -1227,7 +1275,9 @@ function is_admin(): bool
 function require_login(): array
 {
     if (!user()) {
-        $_SESSION['after_login'] = $GLOBALS['PATH'] ?? '/';
+        // i s parametry (?zpet=admin, filtr…), aby se po přihlášení otevřelo přesně to, co návštěvník chtěl
+        $q = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_QUERY);
+        $_SESSION['after_login'] = ($GLOBALS['PATH'] ?? '/') . (($GLOBALS['METHOD'] ?? 'GET') === 'GET' && $q !== '' ? '?' . $q : '');
         flash('Tato část webu je jen pro obyvatele domu. Přihlaste se prosím.', 'info');
         redirect('/prihlaseni');
     }
@@ -1301,9 +1351,116 @@ function check_csrf(): void
             echo json_encode(['ok' => false, 'errors' => [$msg]], JSON_UNESCAPED_UNICODE);
             exit;
         }
+        if ($code === 400 && ($GLOBALS['LAYOUT'] ?? 'layout') === 'layout') {
+            csrf_expired_recover();
+        }
         render('error', ['title' => $title, 'message' => $msg]);
         exit;
     }
+}
+
+// ---------- Rozepsaný text: po chybě, vypršení formuláře nebo odhlášení se vrátí do formuláře ----------
+
+const KEEP_INPUT_TTL = 1800;   // jak dlouho čeká uschovaný text na návrat do formuláře (s)
+
+/** Textová pole odeslaného formuláře (bez hesel, kódů, tokenů a skrytých identifikátorů s podtržítkem); vnořená jako name[klic]. */
+function keep_input_fields(array $post, string $prefix = ''): array
+{
+    $out = [];
+    foreach ($post as $k => $v) {
+        $name = $prefix === '' ? (string) $k : $prefix . '[' . $k . ']';
+        if (preg_match('/(^_|pass|heslo|token|csrf|totp|otp|secret|tajn|(^|_)(kod|code)$)/i', (string) $k)) {
+            continue;
+        }
+        if (is_array($v)) {
+            if (!array_is_list($v)) {
+                $out += keep_input_fields($v, $name);
+            }
+        } elseif (is_string($v) && $v !== '' && strlen($v) <= 20000) {
+            $out[$name] = $v;
+        }
+    }
+    return $out;
+}
+/**
+ * Uschová, co návštěvník právě odeslal, aby se mu text vrátil do formuláře (formulář se pozná podle adresy odeslání).
+ * $back = stránka, na které se má vrátit; jinak ji určí nejbližší redirect().
+ */
+function keep_input(?string $back = null, ?int $owner = null): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !isset($_SESSION)) {
+        return;
+    }
+    $fields = keep_input_fields($_POST);
+    if (!$fields || strlen((string) json_encode($fields)) > 60000) {
+        return;
+    }
+    $_SESSION['old_input'] = ['action' => url($GLOBALS['PATH'] ?? '/'), 'fields' => $fields, 'at' => time(),
+        'owner' => $owner ?? (int) ($_SESSION['uid'] ?? 0), 'back' => $back];
+}
+/** Kam se vrátit k formuláři: adresa stránky, ze které byl odeslán (jen z téhož webu), jinak adresa odeslání. */
+function form_back_path(): string
+{
+    $ref = parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+    $host = strtolower((string) ($ref['host'] ?? '')) . (isset($ref['port']) ? ':' . $ref['port'] : '');
+    $base = $GLOBALS['BASE'] ?? '';
+    $path = (string) ($ref['path'] ?? '');
+    if ($host !== '' && $host === strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')) && ($base === '' || str_starts_with($path, $base . '/') || $path === $base)) {
+        $path = substr($path, strlen($base)) ?: '/';
+        if (preg_match('~^/(?![/\\\\])~', $path)) {
+            return $path . (isset($ref['query']) ? '?' . $ref['query'] : '');
+        }
+    }
+    return $GLOBALS['PATH'] ?? '/';
+}
+/** Uschovaný text pro tuto stránku (jednorázově) – pro data-old-input v rozvržení; null = nic. */
+function old_input_take(): ?array
+{
+    $o = $_SESSION['old_input'] ?? null;
+    if (!$o) {
+        return null;
+    }
+    $uid = (int) ($_SESSION['uid'] ?? 0);
+    if (time() - (int) $o['at'] > KEEP_INPUT_TTL || ((int) $o['owner'] !== 0 && (int) $o['owner'] !== $uid && $uid !== 0)) {
+        unset($_SESSION['old_input']);   // prošlé, nebo se mezitím přihlásil někdo jiný
+        return null;
+    }
+    if ($o['back'] === null) {
+        unset($_SESSION['old_input']);   // obsluha formulář vykreslila sama i s hodnotami
+        return null;
+    }
+    if ($uid !== (int) $o['owner'] || strtok((string) $o['back'], '?#') !== ($GLOBALS['PATH'] ?? '/')) {
+        return null;   // ještě nejsme zpátky u formuláře (např. přihlašovací stránka cestou)
+    }
+    unset($_SESSION['old_input']);
+    return ['action' => $o['action'], 'fields' => $o['fields']];
+}
+/**
+ * Formulář neprošel kontrolou, protože relace mezitím skončila (nečinnost, nové přihlášení) nebo stránka byla otevřená dlouho.
+ * Text se uschová a návštěvník se vrátí k formuláři; byl-li odhlášen, nejdřív přes přihlášení. Přihlašovací stránka se jen
+ * znovu ukáže s vyplněným e-mailem.
+ */
+function csrf_expired_recover(): void
+{
+    $path = $GLOBALS['PATH'] ?? '/';
+    if ($path === '/prihlaseni') {
+        http_response_code(422);
+        render('login', ['title' => 'Přihlášení', 'email' => mb_substr(post('email'), 0, 200), 'error' => 'Přihlašovací stránka byla otevřená dlouho. Zadejte prosím heslo znovu.']);
+        exit;
+    }
+    if ($path === '/odhlaseni') {
+        redirect('/');
+    }
+    $back = form_back_path();
+    $expired = (int) ($GLOBALS['EXPIRED_UID'] ?? 0);
+    keep_input($back, $expired);
+    if ($expired) {
+        $_SESSION['after_login'] = $back;
+        flash('Po delší nečinnosti jsme Vás z bezpečnostních důvodů odhlásili. Přihlaste se prosím – co jste napsali, Vám vrátíme do formuláře.', 'info');
+        redirect('/prihlaseni');
+    }
+    flash('Stránka byla otevřená dlouho, a tak se formulář neodeslal. Text jsme Vám ve formuláři ponechali – zkontrolujte ho a odešlete znovu.', 'error');
+    redirect($back);
 }
 function post(string $key, string $default = ''): string
 {
@@ -2096,7 +2253,11 @@ function login_user(array $u): void
 {
     session_regenerate_id(true);
     // 't' váže přihlášení ke konkrétnímu společenství: relaci nejde přenést na web jiného SVJ.
+    $old = $_SESSION['old_input'] ?? null;
     $_SESSION = ['t' => TENANT, 'uid' => (int) $u['id'], 'pv' => pw_fingerprint($u['password_hash']), 'start' => time(), 'seen' => time()];
+    if ($old && in_array((int) $old['owner'], [0, (int) $u['id']], true)) {
+        $_SESSION['old_input'] = ['owner' => (int) $u['id']] + $old;   // rozepsaný text z doby před odhlášením patří jen tomu, kdo ho psal
+    }
 }
 /**
  * Zapíše událost do záznamů. Záznamy se nikdy nemažou ani neupravují; každý nese otisk navazující na předchozí,

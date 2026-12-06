@@ -52,7 +52,7 @@ set_exception_handler(function (Throwable $e) {
         http_response_code(500);
         header('Content-Type: text/html; charset=utf-8');
     }
-    echo '<!doctype html><html lang="cs"><meta charset="utf-8"><title>Chyba</title><p>Omlouváme se, na webu došlo k chybě. Zkuste to prosím za chvíli znovu.</p></html>';
+    echo server_error_page($e);
 });
 
 date_default_timezone_set('Europe/Prague');
@@ -168,6 +168,7 @@ if (!$IS_PLATFORM && !empty($_SESSION['uid'])) {
     $inMeeting = (int) ($_SESSION['meeting_live'] ?? 0) >= time();
     if (!$inMeeting && (time() - ($_SESSION['seen'] ?? 0) > IDLE_LIMIT || time() - ($_SESSION['start'] ?? 0) > SESSION_LIMIT)) {
         audit('session_expired');
+        $GLOBALS['EXPIRED_UID'] = (int) $_SESSION['uid'];   // odeslaný formulář se po přihlášení vrátí právě jemu (check_csrf)
         $_SESSION = [];
         session_regenerate_id(true);
         flash('Z bezpečnostních důvodů jsme Vás po delší nečinnosti odhlásili. Přihlaste se prosím znovu.', 'info');
@@ -433,7 +434,7 @@ if (TENANT !== '' && !$needsSetup && ($planFeature = plan_feature_for($PATH)) !=
     $inAdminPath = str_starts_with($PATH, '/admin');
     if ($planState === 'available') {
         if (!$inAdminPath || !is_admin()) {
-            $inAdminPath && !user() ? redirect('/prihlaseni') : not_found();
+            $inAdminPath && !user() ? redirect('/prihlaseni') : feature_off_page(PLAN_FEATURES[$planFeature][1], true);
         }
         if ($METHOD === 'POST') {
             redirect('/admin/predplatne#funkce');
@@ -517,7 +518,7 @@ foreach (FEATURES as $key => [$label, $public, $adminPaths]) {
     if (!feature_on($key)) {
         foreach ([...$public, ...$adminPaths] as $prefix) {
             if ($PATH === $prefix || str_starts_with($PATH, $prefix . '/')) {
-                not_found();
+                feature_off_page($label);
             }
         }
     }

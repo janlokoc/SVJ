@@ -9,6 +9,17 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.06.1', 'date' => '2026-12-06', 'pending' => true, 'title' => 'Rozepsaný text se už neztratí', 'items' => [
+        ['fix', 'Když se formulář neodešle – chybná příloha, odhlášení po delší nečinnosti, stránka otevřená dlouho –, web vrátí do formuláře, co jste napsali. Po odhlášení stačí se přihlásit a text na Vás počká.'],
+        ['fix', 'Přihlašovací stránka nechaná otevřená přes noc už neskončí chybou „Formulář vypršel“; stačí zadat heslo znovu.'],
+        ['fix', 'Při pomalém připojení tlačítko ukáže „Odesílám…“ a druhé kliknutí se neodešle – nevzniknou dvě stejná hlášení závady ani dva stejné příspěvky.'],
+        ['fix', 'Bez připojení k internetu web řekne, že je offline, a formulář neodešle, takže text zůstane na místě.'],
+        ['fix', 'Hlasy zadané na shromáždění bez připojení se při výpadku serveru neztratí – web je odešle znovu, až server odpoví.'],
+        ['fix', 'Když se na webu něco pokazí, stránka to srozumitelně vysvětlí, nabídne návrat k formuláři a uvede kód pro hlášení podpoře.'],
+        ['fix', 'Vypnutá část webu (např. Diskuze) už nevypadá jako neexistující stránka: obyvatel se dozví, že ji výbor nezapnul, správce rovnou dostane odkaz na zapnutí.'],
+        ['fix', 'Prázdné Aktuality, Kontakty a další seznamy v administraci vysvětlí, co do nich patří, a nabídnou tlačítko pro první záznam.'],
+        ['fix', 'Po přihlášení se otevře přesně ta stránka, kterou jste chtěli, včetně filtru nebo zvoleného zobrazení.'],
+    ]],
     ['version' => '2026.12.05.5', 'date' => '2026-12-05', 'title' => 'Čitelnější odkaz Hledat', 'items' => [
         ['fix', 'Ve vzhledech s barevnou hlavičkou je odkaz Hledat na počítači i lupa v telefonu dobře čitelná – dřív splývaly s pozadím.'],
     ]],

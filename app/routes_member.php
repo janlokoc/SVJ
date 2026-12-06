@@ -188,6 +188,10 @@ $route('POST', '/diskuze', function () {
         flash('Vyplňte prosím název i text příspěvku (název max. 150 znaků, text max. 5000).', 'error');
         redirect('/diskuze');
     }
+    // Dvojí odeslání (dvojklik, pomalé připojení): stejné téma od téhož autora v posledních 2 minutách se nepřidá znovu.
+    if ($dup = val('SELECT id FROM forum_posts WHERE parent_id IS NULL AND author_id = ? AND title = ? AND body = ? AND created_at >= ?', [$u['id'], $title, $body, date('Y-m-d H:i:s', time() - 120)])) {
+        redirect('/diskuze/' . $dup);
+    }
     q('INSERT INTO forum_posts (title, body, author_id) VALUES (?,?,?)', [$title, $body, $u['id']]);
     redirect('/diskuze/' . db()->lastInsertId());
 });
@@ -205,6 +209,8 @@ $route('POST', '/diskuze/(\d+)', function (int $id) {
     $body = post('body');
     if ($body === '' || mb_strlen($body) > 5000) {
         flash('Napište prosím text odpovědi (max. 5000 znaků).', 'error');
+    } elseif ($dup = val('SELECT id FROM forum_posts WHERE parent_id = ? AND author_id = ? AND body = ? AND created_at >= ?', [$id, $u['id'], $body, date('Y-m-d H:i:s', time() - 120)])) {
+        redirect('/diskuze/' . $id . '#p' . $dup);   // stejná odpověď odeslaná podruhé
     } else {
         q('INSERT INTO forum_posts (parent_id, body, author_id) VALUES (?,?,?)', [$id, $body, $u['id']]);
         $replyId = (int) db()->lastInsertId();
@@ -276,6 +282,11 @@ $route('POST', '/zavady', function () {
         flash('K hlášení lze přiložit nejvýše 4 soubory.', 'error');
         redirect($back);
     }
+    // Dvojí odeslání: stejné hlášení od téhož obyvatele v posledních 2 minutách už máme – druhé se nezakládá.
+    if (val('SELECT id FROM tickets WHERE user_id = ? AND subject = ? AND body = ? AND created_at >= ?', [$u['id'], $subject, $body, date('Y-m-d H:i:s', time() - 120)])) {
+        flash('Toto hlášení už máme – odešlo napoprvé, podruhé jsme ho nezakládali.');
+        redirect($forAdmin ? '/admin/zavady' : '/zavady');
+    }
     $stored = [];
     foreach ($uploads as $f) {
         $r = store_upload($f);
@@ -283,7 +294,7 @@ $route('POST', '/zavady', function () {
             foreach ($stored as $done) {
                 @unlink(UPLOAD_DIR . '/' . $done[0]);
             }
-            flash('Přílohu „' . basename((string) $f['name']) . '“ se nepodařilo nahrát: ' . $r . ' Hlášení nebylo odesláno.', 'error');
+            flash('Přílohu „' . basename((string) $f['name']) . '“ se nepodařilo nahrát: ' . $r . ' Hlášení nebylo odesláno – text zůstal ve formuláři, stačí vybrat jinou přílohu nebo ji vynechat.', 'error');
             redirect($back);
         }
         $stored[] = $r;

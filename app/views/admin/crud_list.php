@@ -6,7 +6,7 @@
       <?php if ($slug === 'revize' && function_exists('revf_open_by_revision')): $revfOpen = revf_open_by_revision(); ?><a class="btn btn-ghost" href="<?= url('/admin/revize/nalezy') ?>">Nálezy z revizí (<?= array_sum($revfOpen) ?>)</a><?php endif ?>
       <a class="btn" href="<?= url("/admin/$slug/novy") ?>">+ Přidat <?= e($def['one']) ?></a></span></header>
   <p class="lead"><?= e($def['lead']) ?></p>
-  <?php if (!$rows): ?><p class="empty">Zatím tu nic není.</p><?php else: ?>
+  <?php if (!$rows): ?><div class="empty"><p>Zatím tu není nic zapsané. Začněte prvním záznamem – ostatní přidáte stejně.</p><p><a class="btn" href="<?= url("/admin/$slug/novy") ?>">+ Přidat <?= e($def['one']) ?></a></p></div><?php else: ?>
   <div class="table-wrap"><table class="table">
     <thead><tr><?php foreach ($def['fields'] as $f): ?><th><?= e(preg_replace('/\s*\(.*$/u', '', $f[0])) ?></th><?php endforeach ?><th></th></tr></thead>
     <tbody>
