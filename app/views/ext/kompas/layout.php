@@ -17,6 +17,7 @@
   <?php if ($k): ?>
   <nav class="k-nav" aria-label="Kompas">
     <a href="/kompas"<?= $path === '/kompas' ? ' aria-current="page"' : '' ?>>Trénink</a>
+    <a href="/kompas/testy"<?= $path === '/kompas/testy' || str_starts_with($path, '/kompas/test/') || str_starts_with($path, '/kompas/oficialni/') ? ' aria-current="page"' : '' ?>>Testy naostro</a>
     <a href="/kompas/prehled"<?= $path === '/kompas/prehled' ? ' aria-current="page"' : '' ?>>Přehled a trend</a>
     <a href="/kompas/profily"<?= $path === '/kompas/profily' ? ' aria-current="page"' : '' ?>>Profily a účet</a>
     <form method="post" action="/kompas/odhlaseni"><?= csrf_field() ?><button class="k-link" type="submit">Odhlásit</button></form>
@@ -24,7 +25,8 @@
   <?php endif ?>
   <?php if ($flash): ?><p class="k-flash k-flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['msg']) ?></p><?php endif ?>
   <?= $content ?>
-  <footer class="k-foot"><small>Úlohy jsou vlastní tréninkové úlohy ve stylu jednotné přijímací zkoušky, ne zadání CERMAT. Body z tréninku nejsou body z přijímaček.</small></footer>
+  <footer class="k-foot"><small>Úlohy a cvičné testy jsou vlastní, postavené a bodované podle pravidel jednotné přijímací zkoušky; nejsou to zadání CERMAT. Oficiální testy najdete na webu CERMAT, kam odkazujeme.</small></footer>
 </main>
+<script src="<?= asset('kompas.js') ?>" defer></script>
 </body>
 </html>

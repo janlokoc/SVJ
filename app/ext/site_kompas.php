@@ -224,8 +224,65 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
             $go('/kompas/prehled#' . (str_starts_with(post('akce'), 'skola') ? 'skoly' : 'testy'));
         }
         $tests = kompas_tests($cid);
+        $results = kompas_exam_results($cid);
         render('ext/kompas/overview', ['title' => 'Přehled a trend', 'stats' => kompas_stats($cid), 'tests' => $tests, 'trend' => kompas_tests_trend($tests, (int) $child['target']),
-            'schools' => kompas_schools($cid)]);
+            'schools' => kompas_schools($cid), 'results' => $results, 'examTrend' => kompas_exam_trend($results), 'examTopics' => kompas_exam_topics($cid)]);
+        exit;
+    }
+    // ---------- Testy naostro: cvičné testy na čas a oficiální testy (app/ext/kompaszk_lib.php) ----------
+    if ($PATH === '/kompas/testy') {
+        if ($METHOD === 'POST') {
+            if (post('akce') === 'start' && ($aid = kompas_attempt_start($cid, post('test')))) {
+                $go('/kompas/test/' . $aid);
+            }
+            if (post('akce') === 'oficialni-smazat') {
+                kompas_official_delete($cid, (int) post('id'));
+                flash('Výsledek je smazaný.');
+            }
+            $go('/kompas/testy');
+        }
+        render('ext/kompas/exams', ['title' => 'Testy naostro', 'exams' => kompas_exams(), 'attempts' => kompas_attempts($cid), 'official' => kompas_official_list(),
+            'officialResults' => kompas_official_results($cid)]);
+        exit;
+    }
+    if (preg_match('~^/kompas/test/(\d+)$~', $PATH, $m) && ($att = kompas_attempt($cid, (int) $m[1])) && ($exam = kompas_exam($att['exam_id']))) {
+        $aid = (int) $att['id'];
+        if ($att['submitted_at'] === null && time() > (int) $att['deadline'] + KOMPAS_GRACE) {
+            kompas_attempt_close($att, null, true);   // čas vypršel bez odevzdání: platí, co bylo průběžně uloženo
+            $go('/kompas/test/' . $aid);
+        }
+        if ($METHOD === 'POST') {
+            $raw = is_array($_POST['a'] ?? null) ? $_POST['a'] : [];
+            if ($att['submitted_at'] === null) {
+                kompas_attempt_save($att, $raw);
+                if (post('akce') === 'ulozit') {
+                    http_response_code(204);   // průběžné ukládání ze stránky testu
+                    exit;
+                }
+                kompas_attempt_close(kompas_attempt($cid, $aid));
+            } elseif (post('akce') === 'obodovat') {
+                kompas_attempt_self($att, is_array($_POST['s'] ?? null) ? $_POST['s'] : []);
+                flash('Body jsou započítané.');
+            }
+            $go('/kompas/test/' . $aid);
+        }
+        if ($att['submitted_at'] === null) {
+            render('ext/kompas/exam', ['title' => $exam['title'], 'exam' => $exam, 'att' => $att, 'left' => max(0, (int) $att['deadline'] - time())]);
+        } else {
+            render('ext/kompas/exam_result', ['title' => 'Vyhodnocení', 'exam' => $exam, 'att' => $att, 'result' => kompas_score_exam($exam, $att['answers'], $att['self'])]);
+        }
+        exit;
+    }
+    if (preg_match('~^/kompas/oficialni/([a-z0-9-]+)$~', $PATH, $m) && ($off = kompas_official_list()[$m[1]] ?? null)) {
+        $error = null;
+        if ($METHOD === 'POST') {
+            $error = kompas_official_add($cid, $m[1], post('datum'), is_array($_POST['b'] ?? null) ? $_POST['b'] : [], post('celkem'));
+            if ($error === null) {
+                flash('Výsledek je zapsaný.');
+                $go('/kompas/testy#oficialni');
+            }
+        }
+        render('ext/kompas/official', ['title' => 'Oficiální test', 'ref' => $m[1], 'off' => $off, 'error' => $error]);
         exit;
     }
     http_response_code(404);

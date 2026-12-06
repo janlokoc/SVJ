@@ -503,12 +503,15 @@ function kompas_school_delete(int $child, int $id): void
 /** Všechna data účtu (pro stažení rodičem): profily, odpovědi, testy, školy. Bez hesla. */
 function kompas_export(int $account): array
 {
+    kompas_exam_schema();
     $out = ['ucet' => kompas_account($account), 'profily' => []];
     foreach (kompas_children($account) as $c) {
         $out['profily'][] = ['jmeno' => $c['name'], 'cil' => (int) $c['target'],
             'odpovedi' => kq('SELECT qid, subject, topic, ok, hinted, reason, mode, at FROM kompas_answers WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),
             'testy' => kq('SELECT date, m, cj, note FROM kompas_tests WHERE child_id = ? ORDER BY date, id', [$c['id']])->fetchAll(),
-            'skoly' => kq('SELECT name, limit_pts, year FROM kompas_schools WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll()];
+            'skoly' => kq('SELECT name, limit_pts, year FROM kompas_schools WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),
+            'cvicne_testy' => kq('SELECT exam_id, subject, started_at, submitted_at, late, score, answers, self FROM kompas_attempts WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),
+            'oficialni_testy' => kq('SELECT ref, subject, date, points, score FROM kompas_official WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll()];
     }
     return $out;
 }

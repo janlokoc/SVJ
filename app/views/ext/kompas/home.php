@@ -16,6 +16,11 @@
   </div>
   <?php if ($stats['weak']): ?><p class="k-tip"><strong>Co procvičit:</strong> <?= e(implode(', ', array_map(fn($t) => $t['topic'] . ' (' . ($t['subject'] === 'M' ? 'M' : 'ČJ') . ', ' . $t['pct'] . ' %)', $stats['weak']))) ?>.</p><?php endif ?>
 </section>
+<section class="k-card">
+  <h2>Test naostro</h2>
+  <p>Celý test jako u zkoušky – stejné úlohy, čas i bodování. Ukáže skutečné body z 50.</p>
+  <p><a class="k-btn" href="/kompas/testy">Vybrat test</a></p>
+</section>
 <section class="k-modes">
   <?php foreach (KOMPAS_MODES as $key => [$name, $desc]): ?>
   <form method="post" action="/kompas/start" class="k-mode"><?= csrf_field() ?><input type="hidden" name="rezim" value="<?= e($key) ?>">

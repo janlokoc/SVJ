@@ -1,7 +1,7 @@
 <?php $child = $GLOBALS['KOMPAS']['child']; $target = (int) $child['target'];
 $arrow = ['up' => ['↑', 'zlepšuje se'], 'down' => ['↓', 'zhoršuje se'], 'flat' => ['→', 'drží se'], '' => ['', 'málo odpovědí']];
 $sign = fn(?float $v): string => $v === null ? '–' : ($v > 0 ? '+' : '') . str_replace('.', ',', (string) $v);
-$weeklyChart = kompas_chart_weekly($stats['weekly']); $testsChart = kompas_chart_tests($tests, $target); ?>
+$weeklyChart = kompas_chart_weekly($stats['weekly']); $examChart = kompas_chart_exams($results, $target); ?>
 <section class="k-card">
   <h1>Přehled a trend – <?= e($child['name']) ?></h1>
   <div class="k-tiles">
@@ -12,6 +12,34 @@ $weeklyChart = kompas_chart_weekly($stats['weekly']); $testsChart = kompas_chart
   </div>
   <?php if ($stats['weak']): ?><p class="k-tip"><strong>Co procvičit:</strong> <?= e(implode(', ', array_map(fn($t) => $t['topic'] . ' (' . ($t['subject'] === 'M' ? 'M' : 'ČJ') . ', ' . $t['pct'] . ' %)', $stats['weak']))) ?>.</p>
   <?php elseif ($stats['n'] >= 10): ?><p class="k-tip">Žádné téma teď není pod 70 % – dobrá práce.</p><?php endif ?>
+</section>
+
+<section class="k-card" id="zkouska">
+  <h2>Celé testy – body jako u zkoušky</h2>
+  <?php if (!$results): ?>
+  <p>Tady uvidíte, jak na tom dítě opravdu je: body z celých testů psaných na čas a hodnocených podle pravidel jednotné přijímací zkoušky (každý předmět nejvýše 50 bodů). <a href="/kompas/testy">Vybrat test</a></p>
+  <?php else: ?>
+  <div class="k-tiles">
+    <?php foreach (KOMPAS_SUBJECTS as $sk => $sn): $tr = $examTrend[$sk]; ?>
+    <div class="k-tile"><span><?= e($sn) ?> – poslední test</span><strong><?= $tr ? (int) $tr['last'] . ' b. z 50' : '–' ?></strong><small><?= $tr && $tr['prev_diff'] !== null ? 'proti minulému ' . e($sign((float) $tr['prev_diff'])) . ' b., nejlepší ' . (int) $tr['best'] . ' b.' : ($tr ? 'první test' : 'zatím žádný test') ?></small></div>
+    <?php endforeach ?>
+    <div class="k-tile"><span>Součet posledních testů</span><strong><?= $examTrend['total'] !== null ? (int) $examTrend['total'] . ' b. ze 100' : '–' ?></strong><small><?= $examTrend['total'] !== null ? ($examTrend['total'] >= $target ? 'cíl ' . $target . ' b. splněn' : 'k cíli ' . $target . ' b. chybí ' . ($target - $examTrend['total']) . ' b.') : 'potřeba test z obou předmětů' ?></small></div>
+  </div>
+  <p class="k-legend"><span class="k-key k-key-1"></span> Matematika <span class="k-key k-key-2"></span> Čeština <span class="k-muted">– body z celých testů, čárkovaně polovina cíle</span></p>
+  <div class="k-chart"><?= $examChart ?></div>
+  <details><summary>Čísla v tabulce</summary>
+  <div class="k-scroll"><table class="k-table"><thead><tr><th>Datum</th><th>Předmět</th><th>Test</th><th>Body z 50</th></tr></thead><tbody>
+  <?php $kinds = ['cvicny' => 'cvičný na čas', 'oficialni' => 'oficiální', 'rucne' => 'zapsáno ručně']; foreach (array_reverse($results) as $r): ?>
+  <tr><td><?= e(cz_date($r['date'])) ?></td><td><?= e(KOMPAS_SUBJECTS[$r['subject']]) ?></td><td><?= e($r['label']) ?> <small class="k-muted">(<?= e($kinds[$r['kind']]) ?><?= $r['pending'] ? ', čeká na obodování' : '' ?>)</small></td><td><strong><?= (int) $r['score'] ?></strong></td></tr>
+  <?php endforeach ?>
+  </tbody></table></div></details>
+  <?php endif ?>
+  <?php foreach ($examTopics as $sk => $topics): ?>
+  <h3><?= e(KOMPAS_SUBJECTS[$sk]) ?> – témata v cvičných testech od nejslabšího</h3>
+  <div class="k-scroll"><table class="k-table"><thead><tr><th>Téma</th><th>Body</th><th>Úspěšnost</th></tr></thead><tbody>
+  <?php foreach ($topics as $name => $v): ?><tr><td><?= e($name) ?></td><td><?= (int) $v['pts'] ?> z <?= (int) $v['max'] ?></td><td><progress class="k-prog" max="100" value="<?= (int) $v['pct'] ?>"></progress> <?= (int) $v['pct'] ?> %</td></tr><?php endforeach ?>
+  </tbody></table></div>
+  <?php endforeach ?>
 </section>
 
 <section class="k-card">
@@ -50,17 +78,8 @@ $weeklyChart = kompas_chart_weekly($stats['weekly']); $testsChart = kompas_chart
 </section>
 
 <section class="k-card" id="testy">
-  <h2>Celé testy psané na papíře</h2>
-  <p>Zapište body z celého testu (například z dřívějších ročníků jednotné přijímací zkoušky): matematika i čeština mají každá nejvýše 50 bodů.</p>
-  <?php if ($trend): ?>
-  <div class="k-tiles">
-    <div class="k-tile"><span>Poslední test</span><strong><?= (int) $trend['last'] ?> b.</strong><small><?= e(cz_date($trend['last_date'])) ?></small></div>
-    <div class="k-tile"><span>Proti minulému</span><strong><?= $trend['prev_diff'] === null ? '–' : e($sign((float) $trend['prev_diff'])) . ' b.' ?></strong></div>
-    <div class="k-tile"><span>Od prvního testu</span><strong><?= $trend['first_diff'] === null ? '–' : e($sign((float) $trend['first_diff'])) . ' b.' ?></strong><small><?= $trend['avg_step'] === null ? '' : 'průměrně ' . e($sign((float) $trend['avg_step'])) . ' b. na test' ?></small></div>
-    <div class="k-tile"><span>K cíli <?= $target ?> b.</span><strong><?= $trend['to_target'] ? 'chybí ' . (int) $trend['to_target'] . ' b.' : 'splněno' ?></strong><small>nejlepší <?= (int) $trend['best'] ?> b.</small></div>
-  </div>
-  <div class="k-chart"><?= $testsChart ?></div>
-  <?php endif ?>
+  <h2>Zapsat body ručně</h2>
+  <p>Pro test, který není v seznamu <a href="/kompas/testy">Testy naostro</a> (například ze školy nebo z kurzu): matematika i čeština mají každá nejvýše 50 bodů.</p>
   <?php if ($tests): ?>
   <div class="k-scroll"><table class="k-table"><thead><tr><th>Datum</th><th>Matematika</th><th>Čeština</th><th>Celkem</th><th>Poznámka</th><th></th></tr></thead><tbody>
   <?php foreach (array_reverse($tests) as $t): ?><tr><td><?= e(cz_date($t['date'])) ?></td><td><?= $t['m'] ?? '–' ?></td><td><?= $t['cj'] ?? '–' ?></td><td><?= $t['total'] !== null ? '<strong>' . (int) $t['total'] . '</strong>' : '–' ?></td><td><?= e($t['note']) ?></td>
@@ -80,7 +99,7 @@ $weeklyChart = kompas_chart_weekly($stats['weekly']); $testsChart = kompas_chart
   <h2>Školy a loňské hranice</h2>
   <?php if ($schools): ?>
   <div class="k-scroll"><table class="k-table"><thead><tr><th>Škola</th><th>Hranice</th><th>Rok</th><th>Proti poslednímu testu</th><th></th></tr></thead><tbody>
-  <?php foreach ($schools as $s): $gap = $trend ? (int) $trend['last'] - (int) $s['limit_pts'] : null; ?>
+  <?php foreach ($schools as $s): $gap = $examTrend['total'] !== null ? (int) $examTrend['total'] - (int) $s['limit_pts'] : null; ?>
     <tr><td><?= e($s['name']) ?></td><td><?= (int) $s['limit_pts'] ?> b.</td><td><?= (int) $s['year'] ?></td>
       <td><?= $gap === null ? '–' : ($gap >= 0 ? '✓ nad hranicí o ' . $gap . ' b.' : 'chybí ' . (-$gap) . ' b.') ?></td>
       <td><form method="post" action="/kompas/prehled"><?= csrf_field() ?><input type="hidden" name="akce" value="skola-smazat"><input type="hidden" name="id" value="<?= (int) $s['id'] ?>"><button class="k-link" type="submit" aria-label="Smazat školu <?= e($s['name']) ?>">Smazat</button></form></td></tr>
