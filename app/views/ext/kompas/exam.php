@@ -56,6 +56,7 @@
   <h2>Odevzdat</h2>
   <p>Po odevzdání už odpovědi nejde měnit. Zkontroluj, že máš vyplněno všechno, co umíš.</p>
   <label class="k-check"><input type="checkbox" required> Mám hotovo a chci test odevzdat.</label>
+  <p class="k-flash k-flash-info" id="kx-note" role="status" hidden></p>
   <button class="k-btn" type="submit" name="akce" value="odevzdat">Odevzdat test</button>
 </section>
 </form>

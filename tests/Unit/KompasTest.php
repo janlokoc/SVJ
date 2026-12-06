@@ -281,6 +281,40 @@ final class KompasTest extends TestCase
         $this->assertSame(0, (int) kompas_pdo()->query('SELECT COUNT(*) FROM kompas_schools')->fetchColumn());
     }
 
+    public function testFormErrorsBelongToFields(): void
+    {
+        $this->assertSame('email', kompas_error_field('Zadejte platný e-mail.'));
+        $this->assertSame('email', kompas_error_field('Účet s tímto e-mailem už existuje – přihlaste se, nebo si nechte poslat odkaz na nové heslo.'));
+        $this->assertSame('heslo2', kompas_error_field('Hesla se neshodují.'));
+        $this->assertSame('heslo', kompas_error_field('Heslo musí mít alespoň 10 znaků.'));
+        $this->assertSame('heslo', kompas_error_field('Toto heslo je příliš snadné uhodnout. Zvolte jiné – nejlépe několik nesouvisejících slov.'));
+        $this->assertSame('', kompas_error_field('Odkaz už neplatí. Nechte si poslat nový.'));
+        [, $errors] = kompas_register('neni-email', 'kratke', 'jine');
+        $by = kompas_errors_by_field($errors);
+        $this->assertSame(['email', 'heslo2'], array_keys($by));
+        [$attr, $html] = kompas_field_error($by, 'email');
+        $this->assertStringContainsString('aria-invalid="true"', $attr);
+        $this->assertStringContainsString('aria-describedby="err-email"', $attr);
+        $this->assertStringContainsString('id="err-email"', $html);
+        $this->assertSame(['', ''], kompas_field_error($by, 'heslo'));
+    }
+
+    public function testInterfaceStatesArePresent(): void
+    {
+        $v = fn(string $f): string => (string) file_get_contents(__DIR__ . '/../../app/views/ext/kompas/' . $f . '.php');
+        $js = (string) file_get_contents(__DIR__ . '/../../assets/kompas.js');
+        $this->assertStringContainsString('id="k-offline"', $v('layout'), 'hlášení bez připojení na každé stránce');
+        $this->assertStringContainsString("addEventListener('offline'", $js);
+        $this->assertStringContainsString("send('odevzdat')", $js, 'test se odevzdává na pozadí – při výpadku sítě stránka s odpověďmi zůstane');
+        $this->assertStringContainsString('setTimeout(submitNow, 5000)', $js, 'neúspěšné odevzdání se zkouší znovu');
+        $this->assertStringContainsString('beforeunload', $js);
+        $this->assertStringContainsString('id="kx-note"', $v('exam'));
+        $this->assertStringContainsString('data-busy', $js, 'druhé odeslání téhož formuláře se ignoruje');
+        $this->assertStringContainsString('err-uloha', $v('official'), 'chyba u konkrétní úlohy');
+        $this->assertStringContainsString("\$_POST['b'][\$i + 1]", $v('official'), 'zapsané body po chybě zůstanou');
+        $this->assertStringContainsString('Začínáme', $v('home'), 'prázdný stav úvodní stránky');
+    }
+
     public function testNoRealNamesInRepository(): void
     {
         // Podklad pro Kompas obsahoval jméno dítěte a jeho výsledky – do repozitáře nepatří.

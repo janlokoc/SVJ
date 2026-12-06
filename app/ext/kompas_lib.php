@@ -63,6 +63,35 @@ function kq(string $sql, array $args = []): PDOStatement
     return $st;
 }
 
+/** Ke kterému poli formuláře chyba patří (email, heslo, heslo2; '' = k formuláři jako celku) – chyba se ukáže přímo u pole. */
+function kompas_error_field(string $msg): string
+{
+    return match (true) {
+        str_contains($msg, 'neshodují') => 'heslo2',
+        str_contains($msg, 'e-mail') || str_contains($msg, 'Účet s') => 'email',
+        str_contains(mb_strtolower($msg), 'heslo') => 'heslo',
+        default => '',
+    };
+}
+/** Chyby formuláře rozdělené k polím: [pole => text], pod klíčem '' ty, které k žádnému poli nepatří. */
+function kompas_errors_by_field(array $errors): array
+{
+    $out = [];
+    foreach ($errors as $e) {
+        $f = kompas_error_field((string) $e);
+        $out[$f] = isset($out[$f]) ? $out[$f] . ' ' . $e : (string) $e;
+    }
+    return $out;
+}
+/** Atributy pole s chybou a text chyby pod ním: [atributy do <input>, HTML s chybou]. */
+function kompas_field_error(array $byField, string $field): array
+{
+    if (!isset($byField[$field])) {
+        return ['', ''];
+    }
+    return [' aria-invalid="true" aria-describedby="err-' . e($field) . '" autofocus', '<small class="k-err" id="err-' . e($field) . '">' . e($byField[$field]) . '</small>'];
+}
+
 // ---------- Přístup jen přes odkaz ----------
 
 /** Kód z odkazu pro registraci ('' = Kompas je vypnutý a všechny jeho adresy odpovídají 404). */

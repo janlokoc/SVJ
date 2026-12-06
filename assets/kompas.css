@@ -136,3 +136,12 @@ details { margin: .4rem 0 .8rem; } summary { cursor: pointer; color: var(--k-pri
   .k-card { box-shadow: none; border: 0; padding: 0 0 .6rem; break-inside: avoid; } .kx-opt { border: 0; padding: .1rem 0; }
 }
 .k-table td:has(> .k-prog) { white-space: nowrap; } .kx-task { font-weight: 500; }
+
+/* ---------- Stavy rozhraní: bez připojení, odesílání, chyba u pole ---------- */
+.k-offline { position: sticky; top: 0; z-index: 20; margin: 0; padding: .6rem 1rem; background: #7c2d12; color: #fff; text-align: center; font-weight: 600; }
+.k-offline[hidden] { display: none; }
+.k-busy { opacity: .65; cursor: progress; pointer-events: none; }
+.k-busy::after { content: " …"; }
+.k-err { display: block; margin-top: .25rem; color: #a3271f; font-weight: 600; font-size: .92rem; }
+.k-form input[aria-invalid="true"], .kx-points input[aria-invalid="true"] { border-color: #a3271f; outline: 2px solid #a3271f; outline-offset: 1px; }
+.k-offline:not([hidden]) + .k-main .kx-timer { top: 4.4rem; }

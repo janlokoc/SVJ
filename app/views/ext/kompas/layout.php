@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="<?= asset('kompas.css') ?>">
 </head>
 <body>
+<p class="k-offline" id="k-offline" role="status" hidden>Jste bez připojení. Rozepsané zůstává na stránce.</p>
 <main class="k-main">
   <header class="k-head">
     <a class="k-brand" href="/kompas"><small>Přijímačky · osobní trénink</small><strong>Kompas</strong></a>
