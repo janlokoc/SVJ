@@ -57,8 +57,8 @@ function uptime_pct(mixed $v): ?float
 /**
  * Odpověď měření → ['ok' => bool, 'error' => string, 'monitors' => [['name', 'state' => up|down|paused|unknown, 'month', 'prev', 'd90']]].
  * Pozastavené monitory se nevypisují. Pořadí období odpovídá dotazu: custom_uptime_ranges = měsíc–minulý měsíc, custom_uptime_ratios = 90 dní.
- * Monitor založený nedávno (create_datetime): za dobu před založením měření vrací 0 %, proto se období, které nepokryl celé,
- * ukáže jako pomlčka a u monitoru je 'since' (od kdy měří).
+ * Monitor založený nedávno (create_datetime): období celé před založením se ukáže jako pomlčka (měření za ně vrací 0 %),
+ * u monitoru je 'since' (od kdy měří).
  */
 function uptime_parse(string $json, ?int $now = null): array
 {
@@ -90,9 +90,9 @@ function uptime_parse(string $json, ?int $now = null): array
             'd90' => uptime_pct($ratios[0] ?? null),
         ];
         $created = (int) ($m['create_datetime'] ?? 0);
-        if ($created > $periods['d90'][0] && $created <= $now) {
+        if ($created > 0 && $created > $periods['d90'][0] && $created <= $now) {
             foreach ($periods as $k => [$from, $to]) {
-                if ($created > $from) {   // období měřil jen zčásti – číslo měření by počítalo i dobu před založením
+                if ($created >= $to) {   // celé období je před založením monitoru – měření za ně vrací 0 %
                     $row[$k] = null;
                 }
             }
@@ -127,6 +127,19 @@ function uptime_refresh(?array $config = null, ?callable $http = null, ?int $now
         pset_save('uptime_error', $res['ok'] ? 'V účtu měření není žádný běžící monitor.' : $res['error']);
         return false;
     }
+    // Během probíhajícího výpadku vrací měření za období nespolehlivá čísla (6. 12. 2026: 0 % místo 99,8 %) – nechají se poslední známá.
+    $prev = [];
+    foreach ((array) (json_decode(pset('uptime_data'), true)['monitors'] ?? []) as $pm) {
+        $prev[(string) ($pm['name'] ?? '')] = $pm;
+    }
+    foreach ($res['monitors'] as &$m) {
+        if ($m['state'] === 'down' && isset($prev[$m['name']])) {
+            foreach (['month', 'prev', 'd90'] as $k) {
+                $m[$k] = isset($prev[$m['name']][$k]) ? (float) $prev[$m['name']][$k] : $m[$k];
+            }
+        }
+    }
+    unset($m);
     pset_save('uptime_data', (string) json_encode(['at' => $now, 'monitors' => $res['monitors']], JSON_UNESCAPED_UNICODE));
     pset_save('uptime_error', '');
     return true;

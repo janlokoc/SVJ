@@ -59,9 +59,9 @@ final class UptimeTest extends TestCase
             ['friendly_name' => 'Týden starý', 'status' => 2, 'create_datetime' => (int) strtotime('2026-12-01 00:00:00') - 7 * 86400 + 86400 * 2, 'custom_uptime_ranges' => '99.9-0.000', 'custom_uptime_ratio' => '99.9'],
             ['friendly_name' => 'Starý', 'status' => 2, 'create_datetime' => $now - 400 * 86400, 'custom_uptime_ranges' => '100-100', 'custom_uptime_ratio' => '100'],
         ]), $now)['monitors'];
-        $this->assertSame([null, null, null], [$new[0]['month'], $new[0]['prev'], $new[0]['d90']], 'monitor měří deset minut – žádná procenta');
+        $this->assertSame([0.0, null, 0.0], [$new[0]['month'], $new[0]['prev'], $new[0]['d90']], 'minulý měsíc je celý před založením');
         $this->assertSame($now - 600, $new[0]['since']);
-        $this->assertSame([99.9, null, null], [$new[1]['month'], $new[1]['prev'], $new[1]['d90']], 'minulý měsíc a 90 dní nepokryl celé');
+        $this->assertSame([99.9, 0.0, 99.9], [$new[1]['month'], $new[1]['prev'], $new[1]['d90']], 'zčásti měřené období ukáže číslo měření');
         $this->assertArrayNotHasKey('since', $new[2]);
         $this->assertSame(100.0, $new[2]['prev']);
 
@@ -127,6 +127,19 @@ final class UptimeTest extends TestCase
 
         $this->assertFalse(uptime_refresh($cfg, fn() => $this->body([['friendly_name' => 'X', 'status' => 0]]), $later + 1000));
         $this->assertStringContainsString('žádný běžící monitor', pset('uptime_error'));
+    }
+
+    public function testOutageKeepsLastKnownNumbers(): void
+    {
+        $cfg = ['key' => 'k', 'monitors' => ''];
+        $body = fn(int $status, string $ranges, string $ratio) => fn(array $p) => $this->body([['friendly_name' => 'Weby domů', 'status' => $status, 'custom_uptime_ranges' => $ranges, 'custom_uptime_ratio' => $ratio]]);
+        $this->assertTrue(uptime_refresh($cfg, $body(2, '99.9-100', '99.82'), 1000));
+        $this->assertTrue(uptime_refresh($cfg, $body(9, '0-0', '0'), 2000), 'při výpadku se obnoví stav');
+        $m = uptime_data(2000)['monitors'][0];
+        $this->assertSame('down', $m['state']);
+        $this->assertEquals([99.9, 100, 99.82], [$m['month'], $m['prev'], $m['d90']], 'procenta zůstanou poslední známá, ne 0 %');
+        $this->assertTrue(uptime_refresh($cfg, $body(2, '99.8-100', '99.81'), 3000));
+        $this->assertSame(99.81, uptime_data(3000)['monitors'][0]['d90'], 'po obnovení zase čerstvá čísla');
     }
 
     public function testPageShowsNumbersAndTask(): void
