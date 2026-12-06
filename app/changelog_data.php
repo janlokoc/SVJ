@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.06.2', 'date' => '2026-12-06', 'title' => 'Přesnější čísla dostupnosti', 'items' => [
+        ['fix', 'Stránka Stav služby u nově hlídaného webu neukazuje 0 % za dobu, kdy se ještě neměřilo; místo toho uvede, od kdy se měří.'],
+    ]],
     ['version' => '2026.12.06.1', 'date' => '2026-12-06', 'title' => 'Rozepsaný text se už neztratí', 'items' => [
         ['fix', 'Když se formulář neodešle – chybná příloha, odhlášení po delší nečinnosti, stránka otevřená dlouho –, web vrátí do formuláře, co jste napsali. Po odhlášení stačí se přihlásit a text na Vás počká.'],
         ['fix', 'Přihlašovací stránka nechaná otevřená přes noc už neskončí chybou „Formulář vypršel“; stačí zadat heslo znovu.'],
