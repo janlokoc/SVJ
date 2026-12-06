@@ -125,7 +125,7 @@ final class KompasTest extends TestCase
         $first = kompas_pick($cid, 'm', $same);
         $run = kompas_run($cid, (int) kompas_run_start($cid, 'm', $same));
         for ($i = 0; $i < 10; $i++) {
-            kompas_answer($run, kompas_run_question($run)['c']);
+            kompas_answer($run, kompas_right_input(kompas_run_question($run)));
             $run = kompas_run($cid, (int) $run['id']);
         }
         $this->assertSame([], array_intersect($first, kompas_pick($cid, 'm', $same)), 'další kolo nabídne úlohy, které dítě ještě nevidělo');
@@ -141,7 +141,7 @@ final class KompasTest extends TestCase
         $this->assertSame(kompas_choice_order((int) $run['id'], 0), kompas_choice_order((int) $run['id'], 0), 'pořadí možností se po obnovení stránky nemění');
 
         $q = kompas_run_question($run);
-        $wrong = ($q['c'] + 1) % 4;
+        $wrong = kompas_is_open($q) ? '987654' : ($q['c'] + 1) % 4;
         $r = kompas_answer($run, $wrong, true);
         $this->assertFalse($r['ok']);
         $this->assertFalse($r['done']);
@@ -149,11 +149,11 @@ final class KompasTest extends TestCase
         kompas_reason($cid, $r['id'], 'neexistuje');
         $this->assertSame('spech', kompas_pdo()->query('SELECT reason FROM kompas_answers WHERE id = ' . (int) $r['id'])->fetchColumn());
         $this->assertSame([$q['id']], kompas_wrong_ids($cid));
-        $this->assertNull(kompas_answer(kompas_run($cid, (int) $run['id']), 7), 'neplatná volba se nezapíše');
+        $this->assertNull(kompas_answer(kompas_run($cid, (int) $run['id']), kompas_is_open(kompas_run_question(kompas_run($cid, (int) $run['id']))) ? '' : 7), 'neplatná volba se nezapíše');
 
         for ($i = 1; $i < 8; $i++) {
             $run = kompas_run($cid, (int) $run['id']);
-            $last = kompas_answer($run, kompas_run_question($run)['c']);
+            $last = kompas_answer($run, kompas_right_input(kompas_run_question($run)));
         }
         $this->assertTrue($last['done']);
         $run = kompas_run($cid, (int) $run['id']);
@@ -167,7 +167,7 @@ final class KompasTest extends TestCase
         // Oprava chyb nabídne právě tu jednu úlohu; po správné odpovědi z chyb zmizí.
         $fix = kompas_run($cid, (int) kompas_run_start($cid, 'chyby', $same));
         $this->assertSame([$q['id']], $fix['queue']);
-        kompas_answer($fix, $q['c']);
+        kompas_answer($fix, kompas_right_input($q));
         $this->assertSame([], kompas_wrong_ids($cid));
 
         [$other] = kompas_register('jiny@example.test', self::PASS, self::PASS);
@@ -175,11 +175,40 @@ final class KompasTest extends TestCase
         $this->assertNull(kompas_run((int) $oc, (int) $run['id']), 'cizí dítě kolo nevidí');
     }
 
+    public function testOpenQuestionIsScoredFromTypedAnswer(): void
+    {
+        [, $cid] = $this->child();
+        $run = kompas_run($cid, (int) kompas_run_start($cid, 'm', fn(array $a) => $a));
+        kq('UPDATE kompas_runs SET queue = ? WHERE id = ?', [json_encode(['m-23', 'm-10', 'g-obd-1', 'm-12']), $run['id']]);   // 2,5 l · 5/6 · obsah · výběr
+        $run = kompas_run($cid, (int) $run['id']);
+        $this->assertTrue(kompas_is_open(kompas_run_question($run)));
+        $this->assertNull(kompas_answer($run, '   '), 'prázdná odpověď se nezapíše');
+        $r = kompas_answer($run, '2.5 l');
+        $this->assertTrue($r['ok'], 'desetinná tečka a připsaná jednotka platí');
+        $this->assertSame('2.5 l', kompas_pdo()->query('SELECT given FROM kompas_answers WHERE id = ' . $r['id'])->fetchColumn());
+        $this->assertNull(kompas_pdo()->query('SELECT choice FROM kompas_answers WHERE id = ' . $r['id'])->fetchColumn());
+
+        $run = kompas_run($cid, (int) $run['id']);
+        $r = kompas_answer($run, '10/12');
+        $this->assertFalse($r['ok'], 'zlomek se má zapsat v základním tvaru');
+        $row = kq('SELECT * FROM kompas_answers WHERE id = ?', [$r['id']])->fetch();
+        $this->assertSame('10/12', kompas_given_text($r['q'], $row));
+        $this->assertSame('5/6', kompas_right_text($r['q']));
+        $this->assertSame([$r['q']['id']], kompas_wrong_ids($cid));
+
+        $run = kompas_run($cid, (int) $run['id']);
+        $q = kompas_run_question($run);
+        $this->assertTrue(kompas_answer($run, kompas_right_input($q))['ok']);
+        $run = kompas_run($cid, (int) $run['id']);
+        $this->assertNull(kompas_answer($run, 'abc'), 'u výběru se text nezapíše');
+        $this->assertNotNull(kompas_answer($run, '3'));
+    }
+
     public function testMiniTestIgnoresHints(): void
     {
         [, $cid] = $this->child();
         $run = kompas_run($cid, (int) kompas_run_start($cid, 'test', fn(array $a) => $a));
-        kompas_answer($run, kompas_run_question($run)['c'], true);
+        kompas_answer($run, kompas_right_input(kompas_run_question($run)), true);
         $this->assertSame(0, (int) kompas_pdo()->query('SELECT hinted FROM kompas_answers')->fetchColumn());
     }
 

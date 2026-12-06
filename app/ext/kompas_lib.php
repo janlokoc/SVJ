@@ -47,7 +47,10 @@ function kompas_pdo(): PDO
             queue TEXT NOT NULL, pos INTEGER NOT NULL DEFAULT 0, score INTEGER NOT NULL DEFAULT 0, started_at TEXT NOT NULL, finished_at TEXT)');
         $pdo->exec('CREATE TABLE IF NOT EXISTS kompas_answers (id INTEGER PRIMARY KEY, child_id INTEGER NOT NULL REFERENCES kompas_children(id) ON DELETE CASCADE, run_id INTEGER,
             qid TEXT NOT NULL, subject TEXT NOT NULL, topic TEXT NOT NULL, ok INTEGER NOT NULL, hinted INTEGER NOT NULL DEFAULT 0, choice INTEGER, reason TEXT NOT NULL DEFAULT \'\',
-            mode TEXT NOT NULL, at TEXT NOT NULL)');
+            mode TEXT NOT NULL, at TEXT NOT NULL, given TEXT)');
+        if (!in_array('given', array_column($pdo->query('PRAGMA table_info(kompas_answers)')->fetchAll(), 'name'), true)) {
+            $pdo->exec('ALTER TABLE kompas_answers ADD COLUMN given TEXT');   // napsaná odpověď u otevřených úloh (od 12/2026)
+        }
         $pdo->exec('CREATE INDEX IF NOT EXISTS answers_child ON kompas_answers (child_id, at)');
         $pdo->exec('CREATE TABLE IF NOT EXISTS kompas_tests (id INTEGER PRIMARY KEY, child_id INTEGER NOT NULL REFERENCES kompas_children(id) ON DELETE CASCADE, date TEXT NOT NULL,
             m INTEGER, cj INTEGER, note TEXT NOT NULL DEFAULT \'\')');
@@ -316,20 +319,65 @@ function kompas_choice_order(int $runId, int $pos): array
     usort($o, fn($a, $b) => strcmp(md5("$runId:$pos:$a"), md5("$runId:$pos:$b")));
     return $o;
 }
+/** Otevřená úloha (dítě odpověď napíše, jako u přijímaček) – má 'o' => ['accept' => [...], 'numeric' => bool, 'unit' => '…']. */
+function kompas_is_open(array $q): bool
+{
+    return isset($q['o']);
+}
+/** Správná odpověď k zobrazení. */
+function kompas_right_text(array $q): string
+{
+    if (kompas_is_open($q)) {
+        $u = (string) ($q['o']['unit'] ?? '');
+        return $q['o']['accept'][0] . ($u !== '' ? ' ' . $u : '');
+    }
+    return $q['a'][$q['c']];
+}
+/** Odpověď dítěte k zobrazení (z řádku kompas_answers). */
+function kompas_given_text(array $q, array $answer): string
+{
+    if (kompas_is_open($q)) {
+        $g = (string) ($answer['given'] ?? '');
+        return $g === '' ? '(bez odpovědi)' : $g;
+    }
+    return $q['a'][(int) $answer['choice']] ?? '';
+}
+/** Správný vstup pro úlohu (pro testy a ukázky): index možnosti, nebo napsaný text. */
+function kompas_right_input(array $q): int|string
+{
+    return kompas_is_open($q) ? (string) $q['o']['accept'][0] : $q['c'];
+}
 /**
- * Zapíše odpověď na úlohu, která je na řadě, a posune kolo. $choice = index možnosti v bance (0–3).
- * Vrací ['id' => id odpovědi, 'ok' => bool, 'q' => úloha, 'done' => kolo skončilo], nebo null (kolo už skončilo / neplatná volba).
+ * Zapíše odpověď na úlohu, která je na řadě, a posune kolo. $answer = index možnosti v bance (0–3),
+ * u otevřené úlohy napsaný text (vyhodnotí kompas_open_ok – desetinná čárka i tečka, jednotku smí dítě připsat).
+ * Vrací ['id' => id odpovědi, 'ok' => bool, 'q' => úloha, 'done' => kolo skončilo], nebo null (kolo už skončilo / neplatná odpověď).
  */
-function kompas_answer(array $run, int $choice, bool $hinted = false, ?string $at = null): ?array
+function kompas_answer(array $run, int|string $answer, bool $hinted = false, ?string $at = null): ?array
 {
     $q = kompas_run_question($run);
-    if (!$q || $run['finished_at'] !== null || $choice < 0 || $choice > 3) {
+    if (!$q || $run['finished_at'] !== null) {
         return null;
     }
-    $ok = $choice === $q['c'];
+    $choice = $given = null;
+    if (kompas_is_open($q)) {
+        $given = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) $answer)), 0, 60);
+        if ($given === '') {
+            return null;
+        }
+        $ok = kompas_open_ok($q['o'], $given);
+    } else {
+        if (!is_int($answer) && !ctype_digit($answer)) {
+            return null;
+        }
+        $choice = (int) $answer;
+        if ($choice < 0 || $choice > 3) {
+            return null;
+        }
+        $ok = $choice === $q['c'];
+    }
     $at ??= date('Y-m-d H:i:s');
-    kq('INSERT INTO kompas_answers (child_id, run_id, qid, subject, topic, ok, hinted, choice, mode, at) VALUES (?,?,?,?,?,?,?,?,?,?)',
-        [$run['child_id'], $run['id'], $q['id'], $q['s'], $q['t'], (int) $ok, (int) ($hinted && $run['mode'] !== 'test'), $choice, $run['mode'], $at]);
+    kq('INSERT INTO kompas_answers (child_id, run_id, qid, subject, topic, ok, hinted, choice, given, mode, at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+        [$run['child_id'], $run['id'], $q['id'], $q['s'], $q['t'], (int) $ok, (int) ($hinted && $run['mode'] !== 'test'), $choice, $given, $run['mode'], $at]);
     $aid = (int) kompas_pdo()->lastInsertId();
     $done = $run['pos'] + 1 >= count($run['queue']);
     kq('UPDATE kompas_runs SET pos = pos + 1, score = score + ?, finished_at = ? WHERE id = ?', [(int) $ok, $done ? $at : null, $run['id']]);
@@ -539,7 +587,7 @@ function kompas_export(int $account, ?int $me = null): array
         'zarizeni_s_otiskem' => array_map(fn($k) => ['nazev' => $k['name'], 'pridano' => $k['created_at'], 'naposledy' => $k['last_used']], kompas_pk_list($me)), 'profily' => []];
     foreach (kompas_children($account) as $c) {
         $out['profily'][] = ['jmeno' => $c['name'], 'cil' => (int) $c['target'],
-            'odpovedi' => kq('SELECT qid, subject, topic, ok, hinted, reason, mode, at FROM kompas_answers WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),
+            'odpovedi' => kq('SELECT qid, subject, topic, ok, hinted, given, reason, mode, at FROM kompas_answers WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),
             'testy' => kq('SELECT date, m, cj, note FROM kompas_tests WHERE child_id = ? ORDER BY date, id', [$c['id']])->fetchAll(),
             'skoly' => kq('SELECT name, limit_pts, year FROM kompas_schools WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),
             'cvicne_testy' => kq('SELECT exam_id, subject, started_at, submitted_at, late, score, answers, self FROM kompas_attempts WHERE child_id = ? ORDER BY id', [$c['id']])->fetchAll(),

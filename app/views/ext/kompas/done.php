@@ -14,7 +14,7 @@ $bySubject = []; foreach ($answers as $a) { $s = $a['q']['s']; $bySubject[$s] ??
   <div class="k-review">
     <p class="k-step"><?= e(KOMPAS_SUBJECTS[$q['s']]) ?> · <?= e($q['t']) ?></p>
     <p><strong><?= e($q['q']) ?></strong></p>
-    <p>Tvoje odpověď: <?= e($q['a'][(int) $a['choice']] ?? '') ?> · správně: <strong><?= e($q['a'][$q['c']]) ?></strong></p>
+    <p>Tvoje odpověď: <?= e(kompas_given_text($q, $a)) ?> · správně: <strong><?= e(kompas_right_text($q)) ?></strong></p>
     <p class="k-expl"><?= e($q['e']) ?></p>
   </div>
   <?php endforeach ?>

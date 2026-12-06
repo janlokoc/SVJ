@@ -55,6 +55,9 @@ progress { width: 100%; height: 10px; accent-color: var(--k-primary); }
 .k-choices { display: grid; gap: 10px; margin: 0 0 14px; }
 .k-choices button { display: block; width: 100%; text-align: left; background: var(--k-soft); color: var(--k-ink); border: 2px solid transparent; border-radius: 12px; padding: 14px 18px; min-height: 54px; cursor: pointer; font-size: 1.1rem; }
 .k-choices button:hover { border-color: var(--k-primary); }
+.k-open { display: grid; gap: 8px; margin: 0 0 14px; justify-items: start; } .k-open label { font-weight: 600; }
+.k-open-row { display: flex; align-items: center; gap: 8px; } .k-open input { font-size: 1.25rem; padding: 10px 14px; border: 2px solid var(--k-primary); border-radius: 10px; width: 12rem; max-width: 100%; }
+.k-unit { font-size: 1.15rem; }
 .k-hint { background: var(--k-soft); border-left: 4px solid var(--k-primary); padding: 10px 14px; border-radius: 8px; }
 .k-result { font-size: 1.3rem; font-weight: 700; padding: 10px 14px; border-radius: 12px; }
 .k-good { color: var(--k-good); background: var(--k-good-bg); } .k-bad { color: var(--k-bad); background: var(--k-bad-bg); }

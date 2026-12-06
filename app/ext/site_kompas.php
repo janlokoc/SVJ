@@ -358,7 +358,7 @@ Pokud pozvánku nečekáte, tento e-mail smažte.
         $rid = (int) $run['id'];
         if ($METHOD === 'POST') {
             $hinted = ($_SESSION['kompas_hint'] ?? '') === $rid . ':' . $run['pos'];
-            $res = ctype_digit(post('a')) ? kompas_answer($run, (int) post('a'), $hinted) : null;
+            $res = kompas_answer($run, post('a'), $hinted);
             unset($_SESSION['kompas_hint']);
             $go('/kompas/kolo/' . $rid . ($res && $run['mode'] !== 'test' ? '?odpoved=' . $res['id'] : ''));
         }

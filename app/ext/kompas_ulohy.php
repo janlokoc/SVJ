@@ -4,7 +4,8 @@ declare(strict_types=1);
 /*
  * Kompas – banka tréninkových úloh k přijímačkám (vlastní úlohy ve stylu jednotné přijímací zkoušky, ne zadání CERMAT).
  * Každá úloha: id (stálé – odpovědi se k němu ukládají), s = předmět (M / CJ), t = téma, q = zadání, a = čtyři možnosti,
- * c = index správné, h = nápověda, e = vysvětlení. Úlohy s id „g-…“ vznikají výpočtem (kompas_generated()).
+ * c = index správné, h = nápověda, e = vysvětlení. Otevřená úloha (dítě výsledek napíše) má místo možností
+ * o = ['accept' => [zápisy], 'numeric' => bool, 'unit' => jednotka u políčka], a = [], c = -1; nepovinně f = obrázek SVG. Úlohy s id „g-…“ vznikají výpočtem (kompas_generated()).
  * Test KompasUlohyTest hlídá tvar i to, že u počítaných úloh správná odpověď opravdu vychází.
  */
 
@@ -90,6 +91,21 @@ function kompas_handmade(): array
     $add('c-34', 'CJ', 'Literatura a sloh', 'Které spojení je přirovnání?', ['zlaté ruce', 'chytrý jako liška', 'moře lidí', 'čas běží'], 1, 'Přirovnání obsahuje slovo jako.', '„Chytrý jako liška“ přirovnává pomocí slova jako.');
     $add('c-35', 'CJ', 'Čtení zadání', 'Úloha se ptá: Která z následujících možností NENÍ příslovcem? Kolik možností máš označit?', ['všechny, které příslovci jsou', 'právě jednu', 'dvě', 'žádnou'], 1, 'Slovo „která“ je v jednotném čísle.', 'Hledá se jedna možnost – ta, která příslovcem není.');
     $add('c-36', 'CJ', 'Tvarosloví', 'Který tvar je správný?', ['se dvěma kamarády', 'se dvěmi kamarády', 'se dvouma kamarády', 'se dvěma kamarádama'], 0, 'Číslovka dva má v 7. pádě jediný spisovný tvar.', 'Spisovně: se dvěma kamarády.');
+    // Matematika jako u přijímaček: výsledek dítě napíše samo (otevřená úloha). Výběr zůstává jen tam, kde se z možností vybírá.
+    foreach ($Q as $id => $q) {
+        if ($q['s'] !== 'M' || in_array($id, ['m-12', 'm-33'], true)) {
+            continue;
+        }
+        $right = $q['a'][$q['c']];
+        if ($id === 'm-16') {
+            $o = ['accept' => ['2a + 7', '7 + 2a'], 'numeric' => false, 'unit' => ''];
+        } elseif (preg_match('~^(\d+/\d+|−?\d{1,3}(?: \d{3})*(?:,\d+)?)\s*(.*)$~u', $right, $m)) {
+            $o = ['accept' => [$m[1]], 'numeric' => !str_contains($m[1], '/'), 'unit' => $m[2]];
+        } else {
+            continue;
+        }
+        $Q[$id] = ['a' => [], 'c' => -1, 'o' => $o] + $q;
+    }
     return $Q;
 }
 
@@ -98,36 +114,23 @@ function kompas_generated(): array
 {
     $Q = [];
     $num = fn(float|int $v): string => str_replace('.', ',', rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.'));
-    // Čtyři různé možnosti: správná + tři „chytáky“; duplicitní chyták se nahradí posunem.
-    $make = function (string $id, string $t, string $q, float|int $right, array $wrong, string $unit, string $h, string $e) use (&$Q, $num): void {
-        $vals = [(float) $right];
-        foreach ($wrong as $w) {
-            $w = (float) $w;
-            $step = max(1.0, abs((float) $right) >= 20 ? 5.0 : 1.0);
-            while (in_array($w, $vals, true) || $w < 0) {
-                $w += $step;
-            }
-            $vals[] = $w;
-        }
-        // Stálé (ne náhodné) pořadí možností podle id; při zobrazení se stejně míchá.
-        $pos = hexdec(substr(md5($id), 0, 2)) % 4;
-        $opts = array_slice($vals, 1);
-        array_splice($opts, $pos, 0, [$vals[0]]);
-        $Q[$id] = ['id' => $id, 's' => 'M', 't' => $t, 'q' => $q, 'a' => array_map(fn($v) => $num($v) . ($unit !== '' ? ' ' . $unit : ''), $opts), 'c' => $pos, 'h' => $h, 'e' => $e];
+    // Otevřená úloha: dítě výsledek napíše (stačí číselná rovnost, jednotka je u políčka).
+    $make = function (string $id, string $t, string $q, float|int $right, string $unit, string $h, string $e) use (&$Q, $num): void {
+        $Q[$id] = ['id' => $id, 's' => 'M', 't' => $t, 'q' => $q, 'a' => [], 'c' => -1, 'o' => ['accept' => [$num($right)], 'numeric' => true, 'unit' => $unit], 'h' => $h, 'e' => $e];
     };
     // Procenta: kolik je p % z n
     for ($i = 0; $i < 16; $i++) {
         $n = 120 + 20 * $i;
         $p = [10, 20, 25, 50][$i % 4];
         $v = $n * $p / 100;
-        $make("g-proc-$i", 'Procenta', "Kolik je $p % z $n?", $v, [$v + 10, $n - $v, $n * $p / 10], '', 'Procenta převeď na zlomek nebo desetinné číslo.', "$n · $p : 100 = " . $num($v) . '.');
+        $make("g-proc-$i", 'Procenta', "Kolik je $p % z $n?", $v, '', 'Procenta převeď na zlomek nebo desetinné číslo.', "$n · $p : 100 = " . $num($v) . '.');
     }
     // Procenta: sleva – nová cena
     for ($i = 0; $i < 8; $i++) {
         $n = 400 + 200 * $i;
         $p = [10, 20, 25, 30][$i % 4];
         $s = $n * $p / 100;
-        $make("g-sleva-$i", 'Procenta', "Zboží za $n Kč zlevnilo o $p %. Kolik stojí po slevě?", $n - $s, [$s, $n + $s, $n - $p], 'Kč', 'Nejdřív spočítej slevu v korunách, potom ji odečti.', "Sleva je " . $num($s) . " Kč, $n − " . $num($s) . ' = ' . $num($n - $s) . ' Kč.');
+        $make("g-sleva-$i", 'Procenta', "Zboží za $n Kč zlevnilo o $p %. Kolik stojí po slevě?", $n - $s, 'Kč', 'Nejdřív spočítej slevu v korunách, potom ji odečti.', "Sleva je " . $num($s) . " Kč, $n − " . $num($s) . ' = ' . $num($n - $s) . ' Kč.');
     }
     // Rovnice ax + b = c
     for ($i = 0; $i < 12; $i++) {
@@ -135,34 +138,35 @@ function kompas_generated(): array
         $x = 3 + $i;
         $b = 5 + 2 * ($i % 5);
         $c = $a * $x + $b;
-        $make("g-rov-$i", 'Rovnice', "Vyřeš rovnici {$a}x + $b = $c.", $x, [$x + $b, $c - $b, $x + 1], '', "Nejdřív odečti $b od obou stran, potom vyděl číslem u x.", "{$a}x = " . ($c - $b) . ", x = $x.");
+        $make("g-rov-$i", 'Rovnice', "Vyřeš rovnici {$a}x + $b = $c.", $x, '', "Nejdřív odečti $b od obou stran, potom vyděl číslem u x.", "{$a}x = " . ($c - $b) . ", x = $x.");
     }
     // Zlomek z čísla
     foreach ([[2, 3], [3, 4], [2, 5], [3, 5], [5, 6], [3, 8], [5, 8], [4, 7], [2, 9], [7, 10]] as $i => [$u, $d]) {
         $n = $d * (4 + $i);
         $v = $n / $d * $u;
-        $make("g-zlom-$i", 'Zlomky', "Kolik je $u/$d z $n?", $v, [$n / $d, $n - $v, $v + $u], '', "Rozděl $n na $d stejných dílů a vezmi jich $u.", "$n : $d = " . ($n / $d) . ', ' . ($n / $d) . " · $u = $v.");
+        $make("g-zlom-$i", 'Zlomky', "Kolik je $u/$d z $n?", $v, '', "Rozděl $n na $d stejných dílů a vezmi jich $u.", "$n : $d = " . ($n / $d) . ', ' . ($n / $d) . " · $u = $v.");
     }
     // Jednotky času
     foreach ([1.5, 2.25, 0.75, 2.5, 1.25, 3.5, 0.5, 2.75] as $i => $hrs) {
         $v = $hrs * 60;
-        $make("g-cas-$i", 'Jednotky', 'Kolik minut je ' . $num($hrs) . ' hodiny?', $v, [$hrs * 100, $v + 15, $v - 15], 'minut', 'Jedna hodina má 60 minut.', $num($hrs) . ' · 60 = ' . $num($v) . ' minut.');
+        $make("g-cas-$i", 'Jednotky', 'Kolik minut je ' . $num($hrs) . ' hodiny?', $v, 'minut', 'Jedna hodina má 60 minut.', $num($hrs) . ' · 60 = ' . $num($v) . ' minut.');
     }
     // Poměr: rozdělení celku
     foreach ([[2, 3, 40], [1, 4, 60], [3, 5, 96], [2, 7, 108], [3, 4, 84], [1, 2, 45], [4, 5, 72], [2, 5, 63]] as $i => [$u, $w, $total]) {
         $part = $total / ($u + $w);
         $v = $part * $w;
-        $make("g-pomer-$i", 'Poměr', "Rozděl $total v poměru $u : $w. Jak velká je druhá (větší) část?", $v, [$part * $u, $part, $total / $w], '', 'Sečti díly poměru a zjisti, kolik připadá na jeden díl.', "Celkem " . ($u + $w) . " dílů, jeden díl je $part, druhá část $w · $part = $v.");
+        $make("g-pomer-$i", 'Poměr', "Rozděl $total v poměru $u : $w. Jak velká je druhá (větší) část?", $v, '', 'Sečti díly poměru a zjisti, kolik připadá na jeden díl.', "Celkem " . ($u + $w) . " dílů, jeden díl je $part, druhá část $w · $part = $v.");
     }
     // Obvod a obsah obdélníku
     for ($i = 0; $i < 10; $i++) {
         $a = 4 + $i;
         $b = 3 + ($i * 2) % 7;
         $b === $a and $b = $a - 2;   // ne čtverec
+        $b > $a and [$a, $b] = [$b, $a];   // délka je delší strana
         if ($i % 2 === 0) {
-            $make("g-obd-$i", 'Geometrie', "Obdélník je $a cm dlouhý a $b cm široký. Jaký má obvod?", 2 * ($a + $b), [$a + $b, $a * $b, 2 * $a + $b], 'cm', 'Obvod je součet délek všech čtyř stran.', "2 · ($a + $b) = " . 2 * ($a + $b) . ' cm.');
+            $make("g-obd-$i", 'Geometrie', "Obdélník je $a cm dlouhý a $b cm široký. Jaký má obvod?", 2 * ($a + $b), 'cm', 'Obvod je součet délek všech čtyř stran.', "2 · ($a + $b) = " . 2 * ($a + $b) . ' cm.');
         } else {
-            $make("g-obd-$i", 'Geometrie', "Obdélník je $a cm dlouhý a $b cm široký. Jaký má obsah?", $a * $b, [2 * ($a + $b), $a + $b, $a * $b + $a], 'cm²', 'Obsah obdélníku je součin délek jeho stran.', "$a · $b = " . $a * $b . ' cm².');
+            $make("g-obd-$i", 'Geometrie', "Obdélník je $a cm dlouhý a $b cm široký. Jaký má obsah?", $a * $b, 'cm²', 'Obsah obdélníku je součin délek jeho stran.', "$a · $b = " . $a * $b . ' cm².');
         }
     }
     return $Q;
@@ -172,5 +176,13 @@ function kompas_generated(): array
 function kompas_questions(): array
 {
     static $all = null;
-    return $all ??= kompas_handmade() + kompas_generated();
+    if ($all === null) {
+        is_file(__DIR__ . '/kompas_ulohy_prij.php') and require_once __DIR__ . '/kompas_ulohy_prij.php';
+        $all = kompas_handmade();
+        foreach (function_exists('kompas_prijimacky') ? kompas_prijimacky() : [] as $q) {
+            $all[$q['id']] = $q;
+        }
+        $all += kompas_generated();
+    }
+    return $all;
 }

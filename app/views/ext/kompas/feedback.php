@@ -2,8 +2,9 @@
 <section class="k-card">
   <p class="k-step"><?= e(KOMPAS_MODES[$run['mode']][0]) ?> · <?= e(KOMPAS_SUBJECTS[$q['s']]) ?> · <?= e($q['t']) ?></p>
   <h1 class="k-q"><?= e($q['q']) ?></h1>
+  <?php if (!empty($q['f'])): ?><div class="kx-figure"><?= $q['f'] ?></div><?php endif ?>
   <p class="k-result <?= $ok ? 'k-good' : 'k-bad' ?>"><?= $ok ? '✓ Správně!' : '✗ Tentokrát ne.' ?></p>
-  <?php if (!$ok): ?><p>Tvoje odpověď: <?= e($q['a'][(int) $a['choice']] ?? '') ?><br><strong>Správná odpověď: <?= e($q['a'][$q['c']]) ?></strong></p><?php endif ?>
+  <?php if (!$ok): ?><p>Tvoje odpověď: <?= e(kompas_given_text($q, $a)) ?><br><strong>Správná odpověď: <?= e(kompas_right_text($q)) ?></strong></p><?php endif ?>
   <p class="k-expl"><?= e($q['e']) ?></p>
   <?php if (!$ok): ?>
   <form method="post" action="/kompas/duvod" class="k-reason"><?= csrf_field() ?>

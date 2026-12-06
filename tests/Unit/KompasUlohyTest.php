@@ -15,11 +15,24 @@ final class KompasUlohyTest extends TestCase
         $perSubject = ['M' => 0, 'CJ' => 0];
         foreach ($bank as $id => $q) {
             $this->assertSame($id, $q['id']);
-            $this->assertMatchesRegularExpression('/^(m|c)-\d{2}$|^g-[a-z]+-\d+$/', $id);
+            $this->assertMatchesRegularExpression('/^(m|c|p)-\d{2}$|^g-[a-z]+-\d+$/', $id);
             $this->assertArrayHasKey($q['s'], KOMPAS_SUBJECTS, $id);
-            $this->assertCount(4, $q['a'], $id);
-            $this->assertCount(4, array_unique($q['a']), "$id: možnosti se nesmějí opakovat");
-            $this->assertContains($q['c'], [0, 1, 2, 3], $id);
+            if (kompas_is_open($q)) {
+                $this->assertSame([], $q['a'], $id);
+                $this->assertNotEmpty($q['o']['accept'], $id);
+                $this->assertTrue(kompas_open_ok($q['o'], (string) $q['o']['accept'][0]), "$id: vlastní správná odpověď musí projít");
+                $this->assertTrue(kompas_open_ok($q['o'], $q['o']['accept'][0] . ' ' . $q['o']['unit']), "$id: s jednotkou také");
+                $this->assertFalse(kompas_open_ok($q['o'], '987654'), $id);
+            } else {
+                $this->assertCount(4, $q['a'], $id);
+                $this->assertCount(4, array_unique($q['a']), "$id: možnosti se nesmějí opakovat");
+                $this->assertContains($q['c'], [0, 1, 2, 3], $id);
+            }
+            if (isset($q['f'])) {
+                $this->assertStringStartsWith('<svg class="kf"', $q['f'], $id);
+                $this->assertDoesNotMatchRegularExpression('/\sstyle=|<style|<script|\son[a-z]+=|href=/i', $q['f'], "$id: obrázek bez stylů, skriptů a odkazů");
+                $this->assertDoesNotMatchRegularExpression('/^<svg[^>]*\s(width|height)=/', $q['f'], "$id: kořen bez pevné velikosti");
+            }
             foreach (['t', 'q', 'h', 'e'] as $k) {
                 $this->assertNotSame('', trim($q[$k]), "$id: chybí $k");
             }
@@ -32,7 +45,7 @@ final class KompasUlohyTest extends TestCase
     public function testGeneratedAnswersAreComputedCorrectly(): void
     {
         $bank = kompas_bank();
-        $right = fn(string $id): string => $bank[$id]['a'][$bank[$id]['c']];
+        $right = fn(string $id): string => kompas_right_text($bank[$id]);
         $this->assertSame('28', $right('g-proc-1'));             // 20 % ze 140
         foreach ($bank as $id => $q) {
             $val = (float) str_replace([',', ' '], ['.', ''], (string) preg_replace('/[^\d, ]+$/u', '', $right($id)));
@@ -61,7 +74,7 @@ final class KompasUlohyTest extends TestCase
     public function testHandmadeAnswersSpotCheck(): void
     {
         $bank = kompas_bank();
-        $right = fn(string $id): string => $bank[$id]['a'][$bank[$id]['c']];
+        $right = fn(string $id): string => kompas_right_text($bank[$id]);
         foreach (['m-01' => '200 Kč', 'm-04' => '6', 'm-10' => '5/6', 'm-12' => '5/9', 'm-13' => '2/5', 'm-14' => '5', 'm-17' => '29', 'm-18' => '81 cm²', 'm-19' => '10 cm',
             'm-26' => '2 km', 'm-29' => '420 Kč', 'm-30' => '18', 'm-31' => '3', 'm-32' => '−4', 'm-33' => '36', 'm-36' => '50 %',
             'c-03' => 'Děti běžely domů.', 'c-07' => 'i', 'c-15' => 'Mně se to líbí.', 'c-16' => 'výjimka', 'c-18' => '2. pád', 'c-22' => 'čtyři', 'c-36' => 'se dvěma kamarády',
