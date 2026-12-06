@@ -191,6 +191,12 @@ return [
         'Ceny a podmínky napište do chatu – navrhnu, za kolik ho nabízet domům (z kreditu služeb, bez ztráty), a pak ho napojím.',
         'Tady klikněte na „Hotovo“, až budete mít nabídku.',
     ], '', 'podle nabídky Bankovní identity', '', ''],
+    'hosting-vypadek' => ['Výpadek serveru 6. 12. 2026 17:52–17:57 – zeptat se hostingu', 'UptimeRobot hlásil, že se na server (IP 91.239.200.85, všechny weby domů i Kompas) 5 minut nedalo vůbec připojit (Connection Timeout, potvrzeno ze dvou míst). V tu dobu neběželo žádné nasazení ani plánovaná úloha, chyba v kódu by se projevila jinak (chybovou stránkou). Jde nejspíš o výpadek hostingu – a ten se počítá do slibu dostupnosti 99,5 %.', [
+        'Napište podpoře Českého hostingu (zákaznická administrace → Podpora, nebo e-mail podpory): „Doména spolecnyweb.cz (IP 91.239.200.85) byla 6. 12. 2026 mezi 17:52 a 17:57 nedostupná – spojení vypršelo (Connection Timeout), měřeno z Německa ze dvou míst. Šlo o výpadek nebo údržbu na Vaší straně? Hrozí to znovu?“',
+        'Jejich odpověď vložte do chatu. Pokud se výpadky opakují, navrhnu řešení (jiný tarif nebo hosting) i dopad na slib 99,5 %.',
+        'Pro příště: stejný dotaz se hodí i k dříve hlášeným pomalým odpovědím – přidejte ho do stejného e-mailu.',
+        'Tady klikněte na „Hotovo“, až budete mít odpověď.',
+    ], '', 'zdarma', '', ''],
     'isir' => ['Insolvenční rejstřík (ISIR)', 'Hlídání insolvencí vlastníků – veřejná služba, žádný účet ani smlouva.', [
         'Nic zařizovat nemusíte.',
         'Jen ověřte na produkci v jednom domě: Insolvence vlastníků → přidat fyzickou osobu → „Zkontrolovat teď“, že se vrátí výsledek (pole pro fyzické osoby nešlo ověřit proti živé službě).',
