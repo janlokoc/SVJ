@@ -11,7 +11,7 @@ declare(strict_types=1);
 return [
     ['version' => '2026.12.06.3', 'date' => '2026-12-06', 'title' => 'Dostupnost i u nově hlídaného webu', 'items' => [
         ['fix', 'Stránka Stav služby ukazuje procenta dostupnosti i za období, které se měří teprve pár dní, a během právě probíhajícího výpadku poslední známá čísla místo 0 %.'],
-    ], 'pending' => true],
+    ]],
     ['version' => '2026.12.06.2', 'date' => '2026-12-06', 'title' => 'Přesnější čísla dostupnosti', 'items' => [
         ['fix', 'Stránka Stav služby u nově hlídaného webu neukazuje 0 % za dobu, kdy se ještě neměřilo; místo toho uvede, od kdy se měří.'],
     ]],
