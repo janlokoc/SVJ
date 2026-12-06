@@ -52,6 +52,19 @@ final class UptimeTest extends TestCase
         $this->assertSame('unknown', $r['monitors'][2]['state']);
         $this->assertStringNotContainsString('tajne.example', (string) json_encode($r), 'adresy monitorů se neukládají');
 
+        // Nový monitor: za dobu před založením měření vrací 0 % a pár minut s výpadkem by dalo 0 % za měsíc.
+        $now = (int) strtotime('2026-12-06 17:55:00');
+        $new = uptime_parse($this->body([
+            ['friendly_name' => 'Weby domů', 'status' => 9, 'create_datetime' => $now - 600, 'custom_uptime_ranges' => '0.000-0.000', 'custom_uptime_ratio' => '0.000'],
+            ['friendly_name' => 'Týden starý', 'status' => 2, 'create_datetime' => (int) strtotime('2026-12-01 00:00:00') - 7 * 86400 + 86400 * 2, 'custom_uptime_ranges' => '99.9-0.000', 'custom_uptime_ratio' => '99.9'],
+            ['friendly_name' => 'Starý', 'status' => 2, 'create_datetime' => $now - 400 * 86400, 'custom_uptime_ranges' => '100-100', 'custom_uptime_ratio' => '100'],
+        ]), $now)['monitors'];
+        $this->assertSame([null, null, null], [$new[0]['month'], $new[0]['prev'], $new[0]['d90']], 'monitor měří deset minut – žádná procenta');
+        $this->assertSame($now - 600, $new[0]['since']);
+        $this->assertSame([99.9, null, null], [$new[1]['month'], $new[1]['prev'], $new[1]['d90']], 'minulý měsíc a 90 dní nepokryl celé');
+        $this->assertArrayNotHasKey('since', $new[2]);
+        $this->assertSame(100.0, $new[2]['prev']);
+
         $bad = uptime_parse('{"stat":"fail","error":{"type":"invalid_parameter","message":"api_key not found."}}');
         $this->assertFalse($bad['ok']);
         $this->assertSame('api_key not found.', $bad['error']);

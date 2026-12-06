@@ -57,9 +57,14 @@ function uptime_pct(mixed $v): ?float
 /**
  * Odpověď měření → ['ok' => bool, 'error' => string, 'monitors' => [['name', 'state' => up|down|paused|unknown, 'month', 'prev', 'd90']]].
  * Pozastavené monitory se nevypisují. Pořadí období odpovídá dotazu: custom_uptime_ranges = měsíc–minulý měsíc, custom_uptime_ratios = 90 dní.
+ * Monitor založený nedávno (create_datetime): za dobu před založením měření vrací 0 %, proto se období, které nepokryl celé,
+ * ukáže jako pomlčka a u monitoru je 'since' (od kdy měří).
  */
-function uptime_parse(string $json): array
+function uptime_parse(string $json, ?int $now = null): array
 {
+    $now ??= time();
+    $r = uptime_ranges($now);
+    $periods = ['month' => $r['month'], 'prev' => $r['prev'], 'd90' => [$now - 90 * 86400, $now]];
     $d = json_decode($json, true);
     if (!is_array($d) || ($d['stat'] ?? '') !== 'ok' || !is_array($d['monitors'] ?? null)) {
         $msg = is_array($d) && is_array($d['error'] ?? null) ? (string) ($d['error']['message'] ?? $d['error']['type'] ?? '') : '';
@@ -77,13 +82,23 @@ function uptime_parse(string $json): array
         $ranges = explode('-', (string) ($m['custom_uptime_ranges'] ?? ''));
         $ratios = explode('-', (string) ($m['custom_uptime_ratio'] ?? ''));
         $name = trim(preg_replace('~\s+~u', ' ', strip_tags((string) ($m['friendly_name'] ?? ''))));
-        $out[] = [
+        $row = [
             'name' => $name !== '' && !preg_match('~^https?://~i', $name) ? mb_substr($name, 0, 60) : 'Web ' . (count($out) + 1),
             'state' => $state,
             'month' => uptime_pct($ranges[0] ?? null),
             'prev' => uptime_pct($ranges[1] ?? null),
             'd90' => uptime_pct($ratios[0] ?? null),
         ];
+        $created = (int) ($m['create_datetime'] ?? 0);
+        if ($created > $periods['d90'][0] && $created <= $now) {
+            foreach ($periods as $k => [$from, $to]) {
+                if ($created > $from) {   // období měřil jen zčásti – číslo měření by počítalo i dobu před založením
+                    $row[$k] = null;
+                }
+            }
+            $row['since'] = $created;
+        }
+        $out[] = $row;
         if (count($out) >= 12) {
             break;
         }
@@ -107,7 +122,7 @@ function uptime_refresh(?array $config = null, ?callable $http = null, ?int $now
         $params['monitors'] = $config['monitors'];
     }
     $body = $http ? $http($params) : uptime_http($params);
-    $res = $body === null ? ['ok' => false, 'error' => 'Měření neodpovědělo.', 'monitors' => []] : uptime_parse((string) $body);
+    $res = $body === null ? ['ok' => false, 'error' => 'Měření neodpovědělo.', 'monitors' => []] : uptime_parse((string) $body, $now);
     if (!$res['ok'] || !$res['monitors']) {
         pset_save('uptime_error', $res['ok'] ? 'V účtu měření není žádný běžící monitor.' : $res['error']);
         return false;
