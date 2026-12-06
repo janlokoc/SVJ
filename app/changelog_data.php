@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.06.1', 'date' => '2026-12-06', 'pending' => true, 'title' => 'Rozepsaný text se už neztratí', 'items' => [
+    ['version' => '2026.12.06.1', 'date' => '2026-12-06', 'title' => 'Rozepsaný text se už neztratí', 'items' => [
         ['fix', 'Když se formulář neodešle – chybná příloha, odhlášení po delší nečinnosti, stránka otevřená dlouho –, web vrátí do formuláře, co jste napsali. Po odhlášení stačí se přihlásit a text na Vás počká.'],
         ['fix', 'Přihlašovací stránka nechaná otevřená přes noc už neskončí chybou „Formulář vypršel“; stačí zadat heslo znovu.'],
         ['fix', 'Při pomalém připojení tlačítko ukáže „Odesílám…“ a druhé kliknutí se neodešle – nevzniknou dvě stejná hlášení závady ani dva stejné příspěvky.'],
