@@ -30,7 +30,7 @@ final class KompasUlohyTest extends TestCase
             }
             if (isset($q['f'])) {
                 $this->assertStringStartsWith('<svg class="kf"', $q['f'], $id);
-                $this->assertDoesNotMatchRegularExpression('/\sstyle=|<style|<script|\son[a-z]+=|href=/i', $q['f'], "$id: obrázek bez stylů, skriptů a odkazů");
+                $this->assertTrue(kompas_svg_ok($q['f']), "$id: obrázek jen z povolených prvků a atributů SVG (bez stylů, skriptů a odkazů)");
                 $this->assertDoesNotMatchRegularExpression('/^<svg[^>]*\s(width|height)=/', $q['f'], "$id: kořen bez pevné velikosti");
             }
             foreach (['t', 'q', 'h', 'e'] as $k) {

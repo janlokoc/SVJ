@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 const KOMPAS_MAX_PARENTS = 4;          // zakladatel + 3 pozvaní (rodiče, nevlastní rodiče, prarodiče)
 const KOMPAS_PARENT_INVITE_TTL = 7 * 86400;
+const KOMPAS_PARENT_INVITES_DAY = 5;   // nejvýš odeslaných pozvánek na rodinu za 24 hodin (počítají se i zrušené a nahrazené)
 
 function kompas_family_schema(): void
 {
@@ -20,6 +21,9 @@ function kompas_family_schema(): void
     }
     kompas_pdo()->exec('CREATE TABLE IF NOT EXISTS kompas_parent_invites (token_hash TEXT PRIMARY KEY, family_id INTEGER NOT NULL REFERENCES kompas_accounts(id) ON DELETE CASCADE,
         email TEXT NOT NULL, invited_by INTEGER, created_at TEXT NOT NULL, expires INTEGER NOT NULL)');
+    // Záznam odeslaných pozvánek (jen čas): brzdí rozesílání e-mailů z Kompasu, zrušením pozvánky se nemaže.
+    kompas_pdo()->exec('CREATE TABLE IF NOT EXISTS kompas_parent_invite_log (id INTEGER PRIMARY KEY, family_id INTEGER NOT NULL REFERENCES kompas_accounts(id) ON DELETE CASCADE,
+        at INTEGER NOT NULL)');
 }
 /** Číslo rodiny, ke které účet patří (data dětí). */
 function kompas_family_id(int $account): int
@@ -57,6 +61,12 @@ function kompas_parent_invite(int $family, int $inviter, string $email, ?int $no
     if (count($parents) + count($other) >= KOMPAS_MAX_PARENTS) {
         return [null, 'K profilům dětí může mít přístup nejvýše ' . KOMPAS_MAX_PARENTS . ' rodičů (včetně čekajících pozvánek).'];
     }
+    $t = $now ?? time();
+    kq('DELETE FROM kompas_parent_invite_log WHERE at <= ?', [$t - 86400]);
+    if ((int) kq('SELECT COUNT(*) FROM kompas_parent_invite_log WHERE family_id = ? AND at > ?', [$family, $t - 86400])->fetchColumn() >= KOMPAS_PARENT_INVITES_DAY) {
+        return [null, 'Za posledních 24 hodin odešlo z Vaší rodiny už ' . KOMPAS_PARENT_INVITES_DAY . ' pozvánek. Další pošlete nejdřív zítra.'];
+    }
+    kq('INSERT INTO kompas_parent_invite_log (family_id, at) VALUES (?,?)', [$family, $t]);
     $token = bin2hex(random_bytes(32));
     kq('DELETE FROM kompas_parent_invites WHERE family_id = ? AND email = ?', [$family, $email]);
     kq('INSERT INTO kompas_parent_invites (token_hash, family_id, email, invited_by, created_at, expires) VALUES (?,?,?,?,?,?)',
@@ -153,6 +163,7 @@ function kompas_account_remove(int $account): string
     kq('UPDATE kompas_accounts SET family_id = ? WHERE family_id = ?', [$next, $account]);
     kq('UPDATE kompas_children SET account_id = ? WHERE account_id = ?', [$next, $account]);
     kq('UPDATE kompas_parent_invites SET family_id = ? WHERE family_id = ?', [$next, $account]);
+    kq('UPDATE kompas_parent_invite_log SET family_id = ? WHERE family_id = ?', [$next, $account]);
     if (function_exists('kompas_pk_schema')) {
         kompas_pk_schema();
         kq('UPDATE kompas_remember SET account_id = ? WHERE account_id = ? AND child_id IS NOT NULL', [$next, $account]);   // zařízení dětí zůstanou přihlášená

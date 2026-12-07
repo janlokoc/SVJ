@@ -208,7 +208,7 @@ final class KompasPrihlaseniTest extends TestCase
         $root = dirname(__DIR__, 2);
         $site = file_get_contents($root . '/app/ext/site_kompas.php');
         // Dítě přihlášené odkazem nesmí k účtu, profilům sourozenců, stažení ani mazání dat.
-        $this->assertStringContainsString("['/kompas/profil', '/kompas/profily', '/kompas/export', '/kompas/otisk/novy-volby']", $site);
+        $this->assertStringContainsString("kompas_kid_forbidden(\$PATH, \$METHOD, post('akce'))", $site);
         $this->assertStringContainsString("hash_equals(\$mark, (string) (\$_SESSION['kompas_kid_mark']", $site, 'zrušený odkaz odhlásí i otevřenou stránku');
         $this->assertMatchesRegularExpression('~\^/kompas/dite/\(\[0-9a-f\]\{40\}\)\$~', $site);
         $this->assertStringContainsString('kompas_remember_forget((string) ($_COOKIE[KOMPAS_REMEMBER_COOKIE]', $site, 'odhlášení ruší i zapamatování');

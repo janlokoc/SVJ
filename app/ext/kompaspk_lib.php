@@ -111,6 +111,21 @@ function kompas_child_link_find(string $token): ?array
     $row = kq('SELECT c.id, c.account_id FROM kompas_child_links l JOIN kompas_children c ON c.id = l.child_id WHERE l.token_hash = ?', [hash('sha256', $token)])->fetch();
     return $row ? ['account' => (int) $row['account_id'], 'child' => (int) $row['id']] : null;
 }
+/**
+ * Smí to dítě přihlášené svým odkazem? Ne k účtu, profilům (ani sourozenců), stažení dat a k mazání čehokoli
+ * (zapsané testy, školy, oficiální výsledky) – to dělá rodič ze svého přihlášení.
+ */
+function kompas_kid_forbidden(string $path, string $method, string $action = ''): bool
+{
+    if (in_array($path, ['/kompas/profil', '/kompas/profily', '/kompas/export', '/kompas/otisk/novy-volby'], true)) {
+        return true;
+    }
+    return $method === 'POST' && match ($path) {
+        '/kompas/prehled' => in_array($action, ['test-smazat', 'skola-smazat'], true),
+        '/kompas/testy' => $action === 'oficialni-smazat',
+        default => false,
+    };
+}
 /** Značka platného odkazu dítěte ('' = žádný). Přihlášení dítěte si ji pamatuje – po zrušení nebo výměně odkazu přestane platit i otevřená stránka. */
 function kompas_child_link_mark(int $child): string
 {
@@ -232,4 +247,10 @@ function kompas_pk_delete(int $account, string $credId): void
 {
     kompas_pk_schema();
     kq('DELETE FROM kompas_passkeys WHERE account_id = ? AND cred_id = ?', [$account, $credId]);
+}
+/** Odebere všechna zařízení s otiskem účtu (po nastavení nového hesla). */
+function kompas_pk_delete_all(int $account): void
+{
+    kompas_pk_schema();
+    kq('DELETE FROM kompas_passkeys WHERE account_id = ?', [$account]);
 }

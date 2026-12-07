@@ -49,6 +49,58 @@ function kompas_exam(string $id): ?array
     return kompas_exams()[$id] ?? null;
 }
 
+const KOMPAS_SVG_ELEMENTS = ['svg', 'g', 'line', 'polyline', 'polygon', 'path', 'rect', 'circle', 'ellipse', 'text', 'tspan', 'title', 'desc', 'marker', 'defs'];
+const KOMPAS_SVG_ATTRS = ['class', 'viewBox', 'role', 'aria-label', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'd', 'points',
+    'transform', 'text-anchor', 'dominant-baseline', 'font-size', 'font-weight', 'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'marker-end', 'marker-start',
+    'id', 'refX', 'refY', 'markerWidth', 'markerHeight', 'orient', 'dx', 'dy', 'xmlns'];
+/**
+ * Obrázek úlohy (vkládá se do stránky bez úprav): jen dobře utvořené SVG z povolených prvků a atributů. Žádné skripty, styly,
+ * odkazy, vložené objekty, animace, komentáře ani CDATA; hodnota atributu nesmí obsahovat „<“, „javascript:“ ani „url(“
+ * (kromě marker-start/marker-end ve tvaru url(#id)).
+ */
+function kompas_svg_ok(string $svg): bool
+{
+    $svg = trim($svg);
+    if (!str_starts_with($svg, '<svg') || preg_match('/<!|<\?/', $svg)) {   // DOCTYPE, entity, komentáře, CDATA, instrukce
+        return false;
+    }
+    $doc = new DOMDocument();
+    $prev = libxml_use_internal_errors(true);
+    $ok = $doc->loadXML($svg, LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($prev);
+    if (!$ok || $doc->documentElement === null || $doc->documentElement->localName !== 'svg' || $doc->doctype !== null) {
+        return false;
+    }
+    $check = function (DOMNode $n) use (&$check): bool {
+        foreach ($n->childNodes as $c) {
+            if ($c instanceof DOMText && !($c instanceof DOMCdataSection)) {
+                continue;
+            }
+            if (!($c instanceof DOMElement) || !$check($c)) {
+                return false;
+            }
+        }
+        if (!($n instanceof DOMElement)) {
+            return true;
+        }
+        if (!in_array($n->namespaceURI, [null, 'http://www.w3.org/2000/svg'], true) || $n->prefix !== '' || !in_array($n->localName, KOMPAS_SVG_ELEMENTS, true)) {
+            return false;
+        }
+        foreach ($n->attributes as $a) {
+            $v = (string) $a->value;
+            if ($a->namespaceURI !== null || !in_array($a->nodeName, KOMPAS_SVG_ATTRS, true) || str_contains($v, '<') || preg_match('/javascript\s*:/i', $v)) {
+                return false;
+            }
+            if (stripos($v, 'url(') !== false && !(in_array($a->nodeName, ['marker-start', 'marker-end'], true) && preg_match('/^url\(#[A-Za-z][\w-]*\)$/', $v))) {
+                return false;
+            }
+        }
+        return true;
+    };
+    return $check($doc);
+}
+
 /** Kontrola stavby testu proti skutečné zkoušce; [] = v pořádku. */
 function kompas_exam_problems(array $t): array
 {
@@ -89,8 +141,8 @@ function kompas_exam_problems(array $t): array
             $p[] = $w . 'odkaz na výchozí text, který neexistuje';
         }
         foreach (array_merge([$it['figure'] ?? ''], array_column($it['parts'] ?? [], 'figure')) as $svg) {
-            if ($svg !== '' && (!str_starts_with(ltrim($svg), '<svg') || preg_match('/\sstyle=|<style|<script|\son[a-z]+=|href=/i', $svg))) {
-                $p[] = $w . 'obrázek smí být jen SVG bez stylů, skriptů a odkazů';
+            if ($svg !== '' && !kompas_svg_ok((string) $svg)) {
+                $p[] = $w . 'obrázek smí být jen SVG z povolených prvků a atributů (bez stylů, skriptů a odkazů)';
             }
         }
         $parts = $it['parts'] ?? [];
@@ -367,8 +419,8 @@ function kompas_attempt_save(array $a, array $raw, ?int $now = null): bool
     if ($t === null || $a['submitted_at'] !== null || $now > (int) $a['deadline'] + KOMPAS_GRACE) {
         return false;
     }
-    kq('UPDATE kompas_attempts SET answers = ? WHERE id = ?', [json_encode(kompas_answers_clean($t, $raw), JSON_UNESCAPED_UNICODE), $a['id']]);
-    return true;
+    // Souběh s odevzdáním (průběžné uložení dorazí až po něm): odevzdaný pokus se už nepřepíše.
+    return kq('UPDATE kompas_attempts SET answers = ? WHERE id = ? AND submitted_at IS NULL', [json_encode(kompas_answers_clean($t, $raw), JSON_UNESCAPED_UNICODE), $a['id']])->rowCount() > 0;
 }
 /** Odevzdání: uzavře pokus a spočítá body (široce otevřené úlohy zatím za 0, dokud si je řešitel neoboduje). */
 function kompas_attempt_close(?array $a, ?int $now = null, bool $late = false): void
@@ -438,7 +490,7 @@ function kompas_official_add(int $child, string $ref, string $date, array $point
         return 'Tento test v seznamu není.';
     }
     $d = DateTime::createFromFormat('!Y-m-d', $date);
-    if (!$d || $d->format('Y-m-d') !== $date || $date > $today) {
+    if (!$d || $d->format('Y-m-d') !== $date || $date > $today || $date < '2020-01-01') {
         return 'Zadejte datum, kdy se test psal (ne v budoucnosti).';
     }
     $clean = [];
