@@ -1,5 +1,9 @@
 Options -Indexes
 AddDefaultCharset UTF-8
+# Video na úvodní stránce: titulky WebVTT a obě verze videa se správným typem (bez něj prohlížeč titulky nenačte).
+AddType text/vtt .vtt
+AddType video/webm .webm
+AddType video/mp4 .mp4
 
 <IfModule mod_rewrite.c>
 RewriteEngine On

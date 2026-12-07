@@ -84,6 +84,10 @@ if ($METHOD === 'GET' && $PATH === '/sitemap.xml') {
     echo platform_sitemap_xml();
     exit;
 }
+if ($METHOD === 'GET' && $PATH === '/video') {
+    render('platform/video', ['title' => 'Shromáždění za 30 sekund', 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
+    exit;
+}
 if ($METHOD === 'GET' && $PATH === '/pro-spravce') {
     render('platform/for_managers', ['title' => 'Pro správcovské firmy', 'demo' => demo_tenant()]);
     exit;

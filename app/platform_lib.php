@@ -549,6 +549,7 @@ function platform_prices_2026_11(PDO $pdo): void
 /** Veřejné stránky služby pro vyhledávače: cesta => [priorita, popis stránky do výsledků hledání]. */
 const PLATFORM_SEO_PAGES = [
     '/' => ['1.0', 'Web pro SVJ zdarma: aktuality, dokumenty, e-maily vlastníkům, hlasování a shromáždění, hlášení závad a platby na jednotku. Hotový za pět minut, bez programování.'],
+    '/video' => ['0.7', 'Video za 30 sekund: jak Společný WEB zvládne shromáždění vlastníků – prezence podle podílů, hlasování mobilem i kartami a výsledky rovnou v zápisu.'],
     '/funkce' => ['0.8', 'Co umí web pro společenství vlastníků jednotek: shromáždění a hlasování podle podílů, dokumenty, hlášení závad, odečty, platby, upozornění do telefonu a AI pomocník.'],
     '/cenik' => ['0.8', 'Ceník webu pro SVJ: edice Zdarma, Standard a Premium. Ceny bez DPH, placené edice 60 dní na zkoušku zdarma.'],
     '/pro-spravce' => ['0.7', 'Pro správcovské firmy a bytová družstva: všechny spravované domy na jednom místě. Partnerský portál zdarma, SVJ platí Vám.'],
@@ -612,6 +613,12 @@ function platform_seo_head(string $path, string $title): string
             . '<meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">'
             . '<meta property="og:site_name" content="' . e(pset('service_name')) . '"><meta property="og:title" content="' . e($title) . '">'
             . '<meta property="og:description" content="' . e($desc) . '"><meta property="og:url" content="' . e($url) . '">' . "\n";
+        if (($path === '/' || $path === '/video') && is_file(__DIR__ . '/../assets/landing/video/shromazdeni.mp4')) {
+            // Náhled při sdílení odkazu: plakát videa; u /video i samotné video (přehraje se přímo ve zprávě, kde to aplikace umí).
+            $out .= '<meta property="og:image" content="' . e(platform_url('/assets/landing/video/shromazdeni.jpg')) . '"><meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">'
+                . ($path === '/video' ? '<meta property="og:video" content="' . e(platform_url('/assets/landing/video/shromazdeni.mp4')) . '"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1920"><meta property="og:video:height" content="1080">' : '')
+                . '<meta name="twitter:card" content="summary_large_image">' . "\n";
+        }
     }
     if (is_staging()) {
         $out .= '<meta name="robots" content="noindex, nofollow">' . "\n";

@@ -1530,3 +1530,17 @@ document.addEventListener('click', (ev) => {
   const upd = () => { bar.hidden = navigator.onLine !== false; };
   window.addEventListener('online', upd); window.addEventListener('offline', upd); upd();
 })();
+
+// Video na úvodní stránce služby: bez zvuku se přehrává samo (jen když návštěvník nechce omezit pohyb);
+// tlačítko ho pustí od začátku se zvukem a s ovládáním.
+(() => {
+  const v = document.querySelector('video[data-promo-video][autoplay]');
+  if (!v) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+  const btn = document.querySelector('[data-promo-sound]');
+  if (btn) btn.addEventListener('click', () => {
+    v.loop = false; v.muted = false; v.controls = true; v.currentTime = 0;
+    const p = v.play(); if (p && p.catch) p.catch(() => {});
+    btn.hidden = true;
+  });
+})();
