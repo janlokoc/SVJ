@@ -46,3 +46,10 @@ Co není z obrazovky intuitivní, dostane článek v nápovědě – a to **se s
   (`tests/bootstrap.php`), e-maily se jen zachytávají, nic nesmí volat síť.
 - GitHub Actions spouští testy před každým nasazením; když neprojdou, na staging ani do produkce se nic nenasadí.
 - End-to-end testy v prohlížeči (Playwright) a `tools/napoveda/overit.js` jsou doplněk, ne náhrada unit testů.
+
+## Bezpečnostní kontrola (od 12/2026 závazné)
+
+- Před každým nasazením do produkce (hlavní web i Kompas) projít změny bezpečnostní kontrolou (`/security-review`,
+  nebo stejným postupem ručně): diff proti `origin/main` – SQL injection, XSS, obejití přihlášení a oprávnění, CSRF,
+  nahrávání souborů, únik tajných či osobních údajů. Nálezy opravit před nasazením; výsledek kontroly uvést ve výčtu změn
+  u otázky „Nasadit do produkce“. Automatická kontrola v GitHub Actions zatím ne (rozhodnutí provozovatele 12/2026).
