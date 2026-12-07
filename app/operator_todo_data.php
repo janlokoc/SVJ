@@ -203,8 +203,8 @@ return [
         'Pojistka: Fakturace → Rozpočty a upozornění → vytvořte rozpočet např. 5 USD s upozorněním e-mailem.',
         'Rozhraní API a služby → Knihovna → vyhledejte „Cloud Text-to-Speech API“ → Povolit.',
         'Rozhraní API a služby → Přihlašovací údaje → Vytvořit přihlašovací údaje → Klíč API. U klíče nastavte Omezení API jen na „Cloud Text-to-Speech API“ a uložte.',
-        'Klíč NEVKLÁDEJTE do chatu ani do konzole webu. V chatu s vývojem se objeví zabezpečený formulář „síťový klíč pro texttospeech.googleapis.com“ – klíč vložte jen tam (uloží se do nastavení prostředí vývoje). Kdyby formulář nebyl, přidejte ho v claude.ai → nastavení prostředí „SVJ“ → síťové tajné údaje: host texttospeech.googleapis.com, hlavička X-Goog-Api-Key.',
-        'Pak napište do chatu „klíč je uložený“ – vyberu 2–3 české hlasy na ukázku a po Vašem výběru video znovu sestavím (obraz zůstane).',
+        'Klíč NEVKLÁDEJTE do chatu ani do konzole webu. V claude.ai otevřete sezení s vývojem → nabídka prostředí v záhlaví („SVJ“) → Upravit → Network secrets (síťové tajné údaje) → přidat: host texttospeech.googleapis.com, hlavička X-Goog-Api-Key, hodnota = klíč. Uložte.',
+        'Pak napište do chatu „klíč je uložený“ (projeví se nejpozději v novém sezení) – vyberu 2–3 české hlasy na ukázku a po Vašem výběru video znovu sestavím (obraz zůstane).',
         'Tady klikněte na „Hotovo“.',
     ], '', 'zdarma v měsíčním limitu Googlu (neověřeno), jinak haléře', '', ''],
     'isir' => ['Insolvenční rejstřík (ISIR)', 'Hlídání insolvencí vlastníků – veřejná služba, žádný účet ani smlouva.', [
