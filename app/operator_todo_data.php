@@ -91,13 +91,16 @@ return [
         'Pokud klíč ještě potřebujete (AI asistent, převod obsahu), vytvořte nový a vložte ho jen do svého asistenta – ne do chatu.',
         'Tady klikněte na „Hotovo“ (web to sám nepozná).',
     ], '', 'zdarma', '', ''],
-    'provozovatel' => ['Změna provozovatele služby (až bude rozhodnuto)', 'Pokud bude provozovatelem jiná osoba (např. podnikatel – neplátce DPH), musí mít v živnosti obor pro webové služby a v konzoli její údaje. Do té doby nic neměňte.', [
-        'Nový provozovatel si nechá na živnostenském úřadě (nebo přes Portál občana) doplnit obor „Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály“.',
+    'provozovatel' => ['Změna provozovatele služby (až bude rozhodnuto)', 'Pokud bude provozovatelem jiná osoba (např. podnikatel – neplátce DPH), musí mít v živnosti obor pro webové služby a v konzoli její údaje. Do té doby nic neměňte. Stav živnosti budoucí provozovatelky (12/2026, podle ARES): volná živnost je aktivní, obor pro web chybí, „Zprostředkování obchodu a služeb“ už má, plátce DPH není.', [
+        'Živnost (dělá budoucí provozovatelka): ohlásí rozšíření stávající volné živnosti o obor „Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály“ – změnovým Jednotným registračním formulářem pro fyzickou osobu na rzp.gov.cz (podpis přihlášením přes bankovní identitu, eObčanku nebo z datové schránky), nebo osobně na živnostenském úřadě či Czech POINTu. Kvalifikace se nedokládá.',
+        'Ověření: po zápisu je nový obor vidět ve veřejném výpisu na rzp.gov.cz nebo ares.gov.cz.',
+        'Daně (s účetní): příjmy z webu půjdou do jejího daňového přiznání. Pozor na dvě věci: obrat za 12 měsíců nad hranici pro povinnou registraci k DPH (dnes 2 mil. Kč) a nákup služeb od firem z jiných států EU (Google, Meta) – i neplátce se tím může stát identifikovanou osobou k DPH.',
+        'Účty a smlouvy převést na ni: doména spolecnyweb.cz (držitel u registrátora), hosting, GoSMS, Google, Facebook, UptimeRobot; bankovní účet pro platby od domů na její jméno.',
         'V konzoli → Nastavení služby vyplňte jméno, adresu, IČO, číslo účtu a kontakt nového provozovatele.',
         'Není-li plátce DPH: zrušte zaškrtnutí „Provozovatel je plátce DPH“ a DIČ nechte prázdné. Ceník pak píše „konečná cena, nejsme plátci DPH“ a faktury jdou bez DPH.',
-        'Smlouvy u služeb (GoSMS, Google, hosting, Facebook) převeďte na nového provozovatele; texty obchodních podmínek a ochrany údajů zkontroluje účetní nebo právník.',
-        'Tady klikněte na „Hotovo“.',
-    ], '', 'správní poplatek podle úřadu', '', ''],
+        'Texty obchodních podmínek a ochrany osobních údajů (provozovatel = zpracovatel údajů obyvatel pro SVJ) zkontroluje účetní nebo právník; stávajícím domům změnu provozovatele oznamte e-mailem s odkazem na nové podmínky.',
+        'Postupy na rzp.gov.cz a u cizích služeb odtud vyzkoušet nešlo; obrazovky se mohou lišit. Tady klikněte na „Hotovo“.',
+    ], '', 'rozšíření oboru volné živnosti obvykle bez poplatku', '', ''],
     'sso-google' => ['Přihlášení přes Google', 'Obyvatelé, výbory a pracovníci partnerů se přihlásí účtem Google (jen ti, kdo účet na webu už mají a propojí si ho).', [
         'Otevřete console.cloud.google.com a přihlaste se firemním účtem Google (účet, který bude aplikaci spravovat i za rok).',
         'Nahoře vyberte „Vytvořit projekt“, pojmenujte ho např. „Společný WEB – přihlášení“ a vytvořte.',
