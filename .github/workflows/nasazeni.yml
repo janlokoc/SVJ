@@ -43,6 +43,10 @@ jobs:
       - name: Knihovny včetně testovacích
         run: composer install --no-interaction --no-progress
 
+      # Přesné verze knihoven jsou v composer.lock; se známou zranitelností se nic nenasadí.
+      - name: Známé zranitelnosti knihoven
+        run: composer audit --locked --no-interaction
+
       - name: Unit testy
         run: vendor/bin/phpunit --colors=never
 

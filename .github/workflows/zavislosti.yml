@@ -1,0 +1,24 @@
+name: Kontrola knihoven
+
+# Jednou týdně ověří knihovny z composer.lock proti databázi známých zranitelností (i když se zrovna nic nenasazuje).
+# Když se zranitelnost najde, běh selže a GitHub pošle e-mail; oprava = composer update dané knihovny, testy, nasazení.
+on:
+  schedule:
+    - cron: '37 6 * * 1'   # pondělí 7:37 / 8:37 českého času
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Známé zranitelnosti knihoven
+        run: composer audit --locked --no-interaction
