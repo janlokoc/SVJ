@@ -11,7 +11,9 @@ final class LandingAiTest extends TestCase
     public function testAiSectionFirstWithBothAudiences(): void
     {
         $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
-        $this->assertLessThan(strpos($s, 'id="shromazdeni"'), strpos($s, 'id="ai"'), 'AI hned pod úvodem');
+        // Shromáždění je s videem součástí úvodu (12/2026); samostatná sekce (jen bez videa) je až za AI.
+        $this->assertLessThan(strpos($s, 'lpx-section lpx-meeting'), strpos($s, 'id="ai"'), 'AI hned pod úvodem');
+        $this->assertLessThan(strpos($s, 'id="odecty"'), strpos($s, 'lpx-hero-steps'), 'kroky shromáždění jsou v úvodu pod videem');
         foreach (['Pro výbor', 'Pro obyvatele', 'Autopilot: co je potřeba', 'Aktuality v jejich jazyce', 'Havárie poznáme hned', 'nepoužívá se k trénování', '1 kredit = 1 Kč', 'AI je ve všech edicích'] as $t) {
             $this->assertStringContainsString($t, $s);
         }

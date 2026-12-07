@@ -1,5 +1,6 @@
 <?php
-/* Úvodní stránka služby (varianta A „Produkt“): ukazuje skutečný web na snímcích; hlavní je úspora času při shromáždění. */
+/* Úvodní stránka služby (varianta A „Produkt“): hlavní je úspora času při shromáždění. S videem (tools/video) je shromáždění
+   v úvodu – video a pod ním tři kroky; bez videa samostatná sekce se snímky. */
 $cta = fn(string $class = 'btn btn-big') => $open ? '<a class="' . $class . '" href="' . url('/registrace') . '">Založit web zdarma</a>' : '';
 $img = fn(string $f, string $alt, string $cls = '') => is_file(__DIR__ . '/../../../assets/landing/' . $f)
     ? '<img class="' . $cls . '" src="' . asset('landing/' . $f) . '" alt="' . e($alt) . '" loading="lazy" decoding="async">' : '';
@@ -34,6 +35,16 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
     </div>
     <?php endif ?>
   </div>
+  <?php if (promo_video_ready()): ?>
+  <div class="wrap lpx-hero-steps" id="shromazdeni">
+    <p class="lpx-eyebrow">Nejvíc času ušetří: shromáždění bez kalkulačky a bez přepisování</p>
+    <ol>
+      <li><b>Usnášeníschopnost hned</b><span>U příchozích klepnete „osobně“ nebo „zmocněnec“, spoluvlastnické podíly se sčítají samy.</span></li>
+      <li><b>Hlasování mobilem i kartami</b><span>Označíte jen, kdo je proti nebo se zdržel. Výsledek podle podílů je vidět hned.</span></li>
+      <li><b>Zápis se napíše sám</b><span>Účast a výsledky všech návrhů se propíšou do zápisu i na web domu.</span></li>
+    </ol>
+  </div>
+  <?php endif ?>
 </section>
 
 <section class="lpx-section lpx-meters" id="odecty">
@@ -105,6 +116,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 </section>
 <?php endif ?>
 
+<?php if (!promo_video_ready()): ?>
 <section class="lpx-section lpx-meeting" id="shromazdeni">
   <div class="wrap">
     <p class="lpx-eyebrow">Nejvíc času ušetří</p>
@@ -120,7 +132,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
     </ol>
   </div>
 </section>
-
+<?php endif ?>
 
 <section class="lpx-section">
   <div class="wrap">

@@ -3130,3 +3130,14 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .lpx-video-bar[hidden], .lpx-video-bar [hidden] { display: none; }
 .lpx-video-wrap { max-width: 64rem; }
 .lpx-video-page { margin: 1.5rem 0 1.8rem; }
+
+/* Úvod s videem: tři kroky shromáždění pod videem (navazují na to, co video ukázalo). */
+.lpx-video-label { font-weight: 700; margin-right: auto; }
+.lpx-hero-steps { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
+.lpx-hero-steps .lpx-eyebrow { margin-bottom: 1rem; }
+.lpx-hero-steps ol { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; counter-reset: hkrok; }
+.lpx-hero-steps li { counter-increment: hkrok; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .9rem; align-content: start; padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.lpx-hero-steps li::before { content: counter(hkrok); grid-row: span 2; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-weight: 800; }
+.lpx-hero-steps b { font-size: 1.08rem; }
+.lpx-hero-steps span { color: var(--muted); font-size: .95rem; line-height: 1.45; }
+@media (max-width: 900px) { .lpx-hero-steps ol { grid-template-columns: minmax(0, 1fr); } }
