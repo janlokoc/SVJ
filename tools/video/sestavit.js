@@ -6,7 +6,7 @@
 //   GOOGLE_TTS_VOICE=cs-CZ-Chirp3-HD-…  Google Cloud Text-to-Speech (klíč X-Goog-Api-Key doplní síťové nastavení
 //                                         prostředí – nikdy ho nepište sem ani do příkazu; GOOGLE_TTS_RATE = tempo, výchozí 1.1)
 //   PIPER_VOICE=…/cs_CZ-jirka-medium.onnx  Piper (pip install piper-tts), zdarma a offline, zní strojově
-//   TICHE=1                                bez zvuku: komentář jako titulek v obraze, délka scén podle čtení
+//   TICHE=1                                bez hlasu: komentář velkým písmem ve scéně a hudba do rytmu (hudba.py; HUDBA=0 = úplně bez zvuku)
 // Věty komentáře jsou v komentar.txt (jedna věta = jedna scéna).
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -44,7 +44,7 @@ const LEAD = 0.35, TAIL = 0.45;   // ticho před větou (přechod scény) a po n
 const timeline = []; let t = 0;
 const parts = [];
 // Bez hlasu: komentář je velkým písmem ve scéně (scena.html, window.SILENT); scény mají pevnou délku na přečtení.
-const SILENT_SCENE = [3.4, 6.6, 6.0, 5.6, 4.4];
+const SILENT_SCENE = [4, 6, 6, 6, 4];   // celé takty hudby (120 BPM = 2 s na takt)
 if (SILENT) lines.forEach((line, i) => {
   const len = SILENT_SCENE[i] || 4.5;
   timeline.push({ start: t, end: t + len, voice: t, text: line, d: len });
@@ -81,19 +81,28 @@ if (!SILENT) execFileSync('ffmpeg', ['-y', '-v', 'error', ...parts.flatMap((p) =
     await page.evaluate(() => Promise.all([...document.images].filter((i) => i.src).map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })))));
     await page.screenshot({ path: path.join(WORK, `f${String(f).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 92 });
   }
+  // Hudba (tichá verze): vlastní skladba, akcenty přesně v okamžicích, kdy naskočí slovo nebo karta.
+  if (SILENT && process.env.HUDBA !== '0') {
+    const cues = await page.evaluate(() => window.CUES);
+    fs.writeFileSync(path.join(WORK, 'cues.json'), JSON.stringify(cues));
+    execFileSync('python3', ['-I', path.join(__dirname, 'hudba.py'), path.join(WORK, 'hudba.wav'), TOTAL.toFixed(3), timeline.map((x) => x.start).join(','), path.join(WORK, 'cues.json')]);
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(WORK, 'hudba.wav'), '-af', 'loudnorm=I=-18:TP=-1.5:LRA=11', '-ar', '48000', audio]);
+  }
+  const music = SILENT && process.env.HUDBA !== '0';
   // Plakát (než se video načte): závěr scény s prezencí – je vidět, o čem video je.
   await page.evaluate((tt) => window.render(tt), timeline[1].end - .3);
   await page.screenshot({ path: path.join(OUT, 'shromazdeni.jpg'), type: 'jpeg', quality: 82 });
   await b.close();
 
   const inFrames = ['-framerate', String(FPS), '-i', path.join(WORK, 'f%05d.jpg')];
-  const aIn = SILENT ? [] : ['-i', audio];
+  const mute = SILENT && !music;
+  const aIn = mute ? [] : ['-i', audio];
   execFileSync('ffmpeg', ['-y', '-v', 'error', ...inFrames, ...aIn, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-    ...(SILENT ? ['-an'] : ['-c:a', 'aac', '-b:a', '96k', '-shortest']), path.join(OUT, 'shromazdeni.mp4')]);
+    ...(mute ? ['-an'] : ['-c:a', 'aac', '-b:a', '128k', '-shortest']), path.join(OUT, 'shromazdeni.mp4')]);
   execFileSync('ffmpeg', ['-y', '-v', 'error', ...inFrames, ...aIn, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '4',
-    ...(SILENT ? ['-an'] : ['-c:a', 'libopus', '-b:a', '64k', '-shortest']), path.join(OUT, 'shromazdeni.webm')]);
+    ...(mute ? ['-an'] : ['-c:a', 'libopus', '-b:a', '96k', '-shortest']), path.join(OUT, 'shromazdeni.webm')]);
   // Údaje pro web (app/views/platform/_video.php): má video zvuk a jak je dlouhé.
-  fs.writeFileSync(path.join(OUT, 'shromazdeni.json'), JSON.stringify({ zvuk: !SILENT, delka: Math.round(TOTAL) }) + '\n');
+  fs.writeFileSync(path.join(OUT, 'shromazdeni.json'), JSON.stringify({ zvuk: !mute, hlas: !SILENT, delka: Math.round(TOTAL) }) + '\n');
   // Titulky (pro zvuk vypnutý i pro neslyšící).
   const ts = (s) => new Date(Math.max(0, s) * 1000).toISOString().slice(11, 23);
   if (SILENT) fs.rmSync(path.join(OUT, 'shromazdeni.vtt'), { force: true });   // titulky jsou přímo v obraze

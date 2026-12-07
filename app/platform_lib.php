@@ -598,11 +598,11 @@ function promo_video_ready(): bool
 {
     return is_file(__DIR__ . '/../assets/landing/video/shromazdeni.mp4');
 }
-/** Údaje o videu z tools/video (shromazdeni.json): má zvuk a jak je dlouhé (v sekundách). */
+/** Údaje o videu z tools/video (shromazdeni.json): má zvuk (hudbu či hlas), má namluvený komentář a jak je dlouhé (v sekundách). */
 function promo_video_meta(): array
 {
     $m = json_decode((string) @file_get_contents(__DIR__ . '/../assets/landing/video/shromazdeni.json'), true);
-    return ['zvuk' => (bool) ($m['zvuk'] ?? false), 'delka' => (int) ($m['delka'] ?? 30)];
+    return ['zvuk' => (bool) ($m['zvuk'] ?? false), 'hlas' => (bool) ($m['hlas'] ?? false), 'delka' => (int) ($m['delka'] ?? 30)];
 }
 function platform_sitemap_xml(): string
 {
