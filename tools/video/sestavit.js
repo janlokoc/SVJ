@@ -2,8 +2,11 @@
 //
 //   node tools/video/sestavit.js <složka se snímky> <složka pro výstup>
 //
-// Potřebuje: Playwright, ffmpeg a Piper (pip install piper-tts) s českým hlasem cs_CZ-jirka-medium
-// (cesta k .onnx v proměnné PIPER_VOICE). Věty komentáře jsou v komentar.txt (jedna věta = jedna scéna).
+// Potřebuje Playwright, ffmpeg a hlas – jeden z:
+//   GOOGLE_TTS_VOICE=cs-CZ-Chirp3-HD-…  Google Cloud Text-to-Speech (klíč X-Goog-Api-Key doplní síťové nastavení
+//                                         prostředí – nikdy ho nepište sem ani do příkazu; GOOGLE_TTS_RATE = tempo, výchozí 1.1)
+//   PIPER_VOICE=…/cs_CZ-jirka-medium.onnx  Piper (pip install piper-tts), zdarma a offline, zní strojově
+// Věty komentáře jsou v komentar.txt (jedna věta = jedna scéna).
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -13,14 +16,26 @@ const path = require('path');
 const SHOTS = path.resolve(process.argv[2] || '');
 const OUT = path.resolve(process.argv[3] || '');
 const VOICE = process.env.PIPER_VOICE;
+const GVOICE = process.env.GOOGLE_TTS_VOICE;
 const FPS = 30;
-if (!fs.existsSync(path.join(SHOTS, 'fakta.json')) || !process.argv[3] || !VOICE) {
-  console.error('Použití: PIPER_VOICE=…/cs_CZ-jirka-medium.onnx node tools/video/sestavit.js <snímky> <výstup>'); process.exit(1);
+if (!fs.existsSync(path.join(SHOTS, 'fakta.json')) || !process.argv[3] || !(VOICE || GVOICE)) {
+  console.error('Použití: GOOGLE_TTS_VOICE=cs-CZ-… (nebo PIPER_VOICE=…/cs_CZ-jirka-medium.onnx) node tools/video/sestavit.js <snímky> <výstup>'); process.exit(1);
 }
 fs.mkdirSync(OUT, { recursive: true });
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'svj-video-sestava-'));
 const lines = fs.readFileSync(path.join(__dirname, 'komentar.txt'), 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
 const dur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim());
+
+// Google TTS přes curl (respektuje proxy prostředí, které doplní klíč); výsledek je WAV (LINEAR16).
+function speakGoogle(text, wav) {
+  const body = JSON.stringify({ input: { text }, voice: { languageCode: 'cs-CZ', name: GVOICE },
+    audioConfig: { audioEncoding: 'LINEAR16', sampleRateHertz: 48000, speakingRate: Number(process.env.GOOGLE_TTS_RATE || 1.1) } });
+  const out = execFileSync('curl', ['-sS', '--fail-with-body', '-X', 'POST', 'https://texttospeech.googleapis.com/v1/text:synthesize',
+    '-H', 'Content-Type: application/json', '-H', 'X-Goog-Api-Key: doplni-prostredi', '--data-binary', '@-'], { input: body, maxBuffer: 64 << 20 }).toString();
+  const audio = JSON.parse(out).audioContent;
+  if (!audio) throw new Error('Google TTS nevrátil zvuk: ' + out.slice(0, 300));
+  fs.writeFileSync(wav, Buffer.from(audio, 'base64'));
+}
 
 // 1) Hlas: věta po větě, ať víme, jak dlouho která scéna trvá.
 const LEAD = 0.35, TAIL = 0.45;   // ticho před větou (přechod scény) a po ní
@@ -28,7 +43,8 @@ const timeline = []; let t = 0;
 const parts = [];
 lines.forEach((line, i) => {
   const wav = path.join(WORK, `v${i + 1}.wav`);
-  execFileSync('python3', ['-m', 'piper', '-m', VOICE, '--length-scale', '0.8', '--sentence-silence', '0.12', '-f', wav], { input: line });
+  if (GVOICE) speakGoogle(line, wav);
+  else execFileSync('python3', ['-m', 'piper', '-m', VOICE, '--length-scale', '0.8', '--sentence-silence', '0.12', '-f', wav], { input: line });
   const d = dur(wav);
   const extra = i === lines.length - 1 ? 1.2 : 0;   // na konci chvíli zůstane adresa
   timeline.push({ start: t, end: t + LEAD + d + TAIL + extra, voice: t + LEAD, text: line, d });

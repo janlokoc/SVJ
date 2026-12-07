@@ -197,6 +197,16 @@ return [
         'Pro příště: stejný dotaz se hodí i k dříve hlášeným pomalým odpovědím – přidejte ho do stejného e-mailu.',
         'Tady klikněte na „Hotovo“, až budete mít odpověď.',
     ], '', 'zdarma', '', ''],
+    'hlas-videa' => ['Google Text-to-Speech – lidský hlas do videa', 'Video „Shromáždění za 30 sekund“ (úvodní stránka a /video) má teď strojový hlas Piper. Přirozenější český hlas umí Google (hlasy Chirp 3 HD). Potřebuje účet Google Cloud a klíč – používá se jen při výrobě videa, web sám ho nevolá.', [
+        'Otevřete https://console.cloud.google.com, přihlaste se účtem Google a vytvořte nový projekt (např. „spolecnyweb-video“).',
+        'Google u této služby chce zapnutou fakturaci (platební kartu), i když se vejdete do měsíčního limitu zdarma (neověřeno – podle ceníku Googlu, ověřte při zakládání). Video má asi 300 znaků, limit zdarma je řádově milion znaků měsíčně.',
+        'Pojistka: Fakturace → Rozpočty a upozornění → vytvořte rozpočet např. 5 USD s upozorněním e-mailem.',
+        'Rozhraní API a služby → Knihovna → vyhledejte „Cloud Text-to-Speech API“ → Povolit.',
+        'Rozhraní API a služby → Přihlašovací údaje → Vytvořit přihlašovací údaje → Klíč API. U klíče nastavte Omezení API jen na „Cloud Text-to-Speech API“ a uložte.',
+        'Klíč NEVKLÁDEJTE do chatu ani do konzole webu. V chatu s vývojem se objeví zabezpečený formulář „síťový klíč pro texttospeech.googleapis.com“ – klíč vložte jen tam (uloží se do nastavení prostředí vývoje). Kdyby formulář nebyl, přidejte ho v claude.ai → nastavení prostředí „SVJ“ → síťové tajné údaje: host texttospeech.googleapis.com, hlavička X-Goog-Api-Key.',
+        'Pak napište do chatu „klíč je uložený“ – vyberu 2–3 české hlasy na ukázku a po Vašem výběru video znovu sestavím (obraz zůstane).',
+        'Tady klikněte na „Hotovo“.',
+    ], '', 'zdarma v měsíčním limitu Googlu (neověřeno), jinak haléře', '', ''],
     'isir' => ['Insolvenční rejstřík (ISIR)', 'Hlídání insolvencí vlastníků – veřejná služba, žádný účet ani smlouva.', [
         'Nic zařizovat nemusíte.',
         'Jen ověřte na produkci v jednom domě: Insolvence vlastníků → přidat fyzickou osobu → „Zkontrolovat teď“, že se vrátí výsledek (pole pro fyzické osoby nešlo ověřit proti živé službě).',

@@ -101,6 +101,17 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('/zarizeni/hotovo/api-klic', $html);
     }
 
+    /** Hlas do videa: ruční úkol; klíč se nikdy nevkládá do chatu ani do konzole, jen do nastavení prostředí. */
+    public function testVideoVoiceKeyTask(): void
+    {
+        $t = operator_todo()['hlas-videa'];
+        $this->assertTrue($t['manual']);
+        $steps = implode(' ', $t['steps']);
+        $this->assertStringContainsString('Cloud Text-to-Speech API', $steps);
+        $this->assertStringContainsString('NEVKLÁDEJTE do chatu', $steps);
+        $this->assertStringContainsString('X-Goog-Api-Key', $steps);
+    }
+
     /** Plánovač: stav podle běhu /cron (cron_last) a klíče v config.php; Facebook až po ověření firmy a režimu Živé. */
     public function testCronAndFacebookSteps(): void
     {
