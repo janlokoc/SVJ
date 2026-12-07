@@ -37,11 +37,12 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   </div>
   <?php if (promo_video_ready()): ?>
   <div class="wrap lpx-hero-steps" id="shromazdeni">
-    <p class="lpx-eyebrow">Nejvíc času ušetří: shromáždění bez kalkulačky a bez přepisování</p>
-    <ol>
-      <li><b>Usnášeníschopnost hned</b><span>U příchozích klepnete „osobně“ nebo „zmocněnec“, spoluvlastnické podíly se sčítají samy.</span></li>
-      <li><b>Hlasování mobilem i kartami</b><span>Označíte jen, kdo je proti nebo se zdržel. Výsledek podle podílů je vidět hned.</span></li>
-      <li><b>Zápis se napíše sám</b><span>Účast a výsledky všech návrhů se propíšou do zápisu i na web domu.</span></li>
+    <p class="lpx-eyebrow">Nejvíc času ušetří</p>
+    <h2>Shromáždění bez kalkulačky a bez přepisování</h2>
+    <ol class="lpx-auto lpx-auto-row">
+      <li><strong>Usnášeníschopnost hned.</strong> U příchozích klepnete „osobně“ nebo „zmocněnec“, spoluvlastnické podíly se sčítají samy.</li>
+      <li><strong>Hlasování mobilem i kartami.</strong> Označíte jen, kdo je proti nebo se zdržel. Výsledek podle podílů je vidět hned.</li>
+      <li><strong>Zápis se napíše sám.</strong> Účast a výsledky všech návrhů se propíšou do zápisu i na web domu.</li>
     </ol>
   </div>
   <?php endif ?>
