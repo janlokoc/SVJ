@@ -32,7 +32,7 @@ final class PromoVideoTest extends TestCase
         $this->assertTrue($m['zvuk'], 'hraje hudba');
         $this->assertFalse($m['hlas'], 'zatím bez namluveného komentáře');
         $this->assertGreaterThan(15, $m['delka']);
-        $this->assertLessThanOrEqual(30, $m['delka'], 'stránka slibuje „za 30 sekund“');
+        $this->assertLessThanOrEqual(40, $m['delka'], 'krátké video');
     }
 
     public function testSilentLandingHasNoSoundButtonOrCaptions(): void
@@ -46,6 +46,16 @@ final class PromoVideoTest extends TestCase
         $this->assertStringContainsString('<?php if (promo_video_ready()): ?>', (string) file_get_contents($this->root . '/app/views/platform/landing.php'));
         $js = (string) file_get_contents($this->root . '/assets/app.js');
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $js, 'kdo nechce pohyb, video se samo nespustí');
+    }
+
+    /** Popisek nesmí tvrdit, že shromáždění trvá tolik co video (námitka provozovatele 12/2026). */
+    public function testLabelDoesNotSuggestMeetingTakesSeconds(): void
+    {
+        $html = $this->renderVideo(false, ['zvuk' => true, 'hlas' => false, 'delka' => 26]);
+        $this->assertStringContainsString('Jak probíhá shromáždění · video 26', $html);
+        foreach (['app/views/platform/_video.php', 'app/views/platform/video.php', 'app/platform_site.php', 'app/platform_lib.php'] as $f) {
+            $this->assertDoesNotMatchRegularExpression('/Shromáždění za|Video za \d/u', (string) file_get_contents($this->root . '/' . $f), $f);
+        }
     }
 
     public function testMusicLandingOffersSoundWithoutCaptions(): void
@@ -71,7 +81,7 @@ final class PromoVideoTest extends TestCase
         $voiced = $this->renderVideo(true, ['zvuk' => true, 'hlas' => false, 'delka' => 26]);
         $this->assertStringContainsString('<video data-promo-video controls preload="metadata"', $voiced);
         $this->assertStringNotContainsString('autoplay', $voiced, 'video se zvukem (hudba či hlas) pustí návštěvník sám');
-        $h = platform_seo_head('/video', 'Shromáždění za 30 sekund');
+        $h = platform_seo_head('/video', 'Jak probíhá shromáždění – video');
         $this->assertStringContainsString('<meta property="og:video" content="' . platform_url('/assets/landing/video/shromazdeni.mp4') . '">', $h);
         $this->assertStringContainsString('<meta property="og:image" content="' . platform_url('/assets/landing/video/shromazdeni.jpg') . '">', $h);
         $this->assertStringNotContainsString('og:video', platform_seo_head('/', 'x'));

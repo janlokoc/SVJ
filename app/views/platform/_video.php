@@ -19,7 +19,7 @@ $attrs = $meta['zvuk'] && $videoPage ? ' controls preload="metadata"' : ' autopl
   </video>
   <?php if (!$videoPage): ?>
   <figcaption class="lpx-video-bar">
-    <span class="lpx-video-label">Shromáždění za <?= (int) $meta['delka'] ?>&nbsp;sekund</span>
+    <span class="lpx-video-label">Jak probíhá shromáždění · video <?= (int) $meta['delka'] ?>&nbsp;s</span>
     <?php if ($meta['zvuk']): ?><button type="button" class="btn btn-small" data-promo-sound>▶ Pustit <?= $meta['hlas'] ? 'se zvukem' : 's hudbou' ?></button><?php endif ?>
     <a href="<?= url('/video') ?>">Odkaz na video</a>
   </figcaption>

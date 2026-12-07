@@ -549,7 +549,7 @@ function platform_prices_2026_11(PDO $pdo): void
 /** Veřejné stránky služby pro vyhledávače: cesta => [priorita, popis stránky do výsledků hledání]. */
 const PLATFORM_SEO_PAGES = [
     '/' => ['1.0', 'Web pro SVJ zdarma: aktuality, dokumenty, e-maily vlastníkům, hlasování a shromáždění, hlášení závad a platby na jednotku. Hotový za pět minut, bez programování.'],
-    '/video' => ['0.7', 'Video za 30 sekund: jak Společný WEB zvládne shromáždění vlastníků – prezence podle podílů, hlasování mobilem i kartami a výsledky rovnou v zápisu.'],
+    '/video' => ['0.7', 'Krátké video: jak Společný WEB zvládne shromáždění vlastníků – prezence podle podílů, hlasování mobilem i kartami a výsledky rovnou v zápisu.'],
     '/funkce' => ['0.8', 'Co umí web pro společenství vlastníků jednotek: shromáždění a hlasování podle podílů, dokumenty, hlášení závad, odečty, platby, upozornění do telefonu a AI pomocník.'],
     '/cenik' => ['0.8', 'Ceník webu pro SVJ: edice Zdarma, Standard a Premium. Ceny bez DPH, placené edice 60 dní na zkoušku zdarma.'],
     '/pro-spravce' => ['0.7', 'Pro správcovské firmy a bytová družstva: všechny spravované domy na jednom místě. Partnerský portál zdarma, SVJ platí Vám.'],

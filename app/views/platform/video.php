@@ -1,7 +1,7 @@
 <?php /* Samostatná stránka videa – na ni se dá odkazovat (spolecnyweb.cz/video), náhled při sdílení je v platform_seo_head(). */ ?>
 <section class="lpx-section">
   <div class="wrap lpx-video-wrap">
-    <p class="lpx-eyebrow">Shromáždění za 30 sekund</p>
+    <p class="lpx-eyebrow">Video: jak probíhá shromáždění</p>
     <h1>Bez počítání do půlnoci.</h1>
     <p class="lpx-lead">Prezence podle podílů, hlasování mobilem i kartami a výsledky rovnou v zápisu a na webu domu. Natočeno na ukázkovém domě, žádná skutečná data.</p>
     <?php $videoPage = true; include __DIR__ . '/_video.php'; ?>

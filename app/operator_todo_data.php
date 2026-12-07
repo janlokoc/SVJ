@@ -197,7 +197,7 @@ return [
         'Pro příště: stejný dotaz se hodí i k dříve hlášeným pomalým odpovědím – přidejte ho do stejného e-mailu.',
         'Tady klikněte na „Hotovo“, až budete mít odpověď.',
     ], '', 'zdarma', '', ''],
-    'hlas-videa' => ['Google Text-to-Speech – lidský hlas do videa', 'Video „Shromáždění za 30 sekund“ (úvodní stránka a /video) má teď strojový hlas Piper. Přirozenější český hlas umí Google (hlasy Chirp 3 HD). Potřebuje účet Google Cloud a klíč – používá se jen při výrobě videa, web sám ho nevolá.', [
+    'hlas-videa' => ['Google Text-to-Speech – lidský hlas do videa', 'Video o shromáždění (úvodní stránka a /video) je teď bez komentáře, jen s hudbou; dřív mělo strojový hlas Piper. Přirozenější český hlas umí Google (hlasy Chirp 3 HD). Potřebuje účet Google Cloud a klíč – používá se jen při výrobě videa, web sám ho nevolá.', [
         'Otevřete https://console.cloud.google.com, přihlaste se účtem Google a vytvořte nový projekt (např. „spolecnyweb-video“).',
         'Google u této služby chce zapnutou fakturaci (platební kartu), i když se vejdete do měsíčního limitu zdarma (neověřeno – podle ceníku Googlu, ověřte při zakládání). Video má asi 300 znaků, limit zdarma je řádově milion znaků měsíčně.',
         'Pojistka: Fakturace → Rozpočty a upozornění → vytvořte rozpočet např. 5 USD s upozorněním e-mailem.',
