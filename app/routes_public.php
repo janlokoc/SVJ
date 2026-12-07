@@ -183,7 +183,11 @@ $route('POST', '/prihlaseni', function () {
     $after = $_SESSION['after_login'] ?? null;
     if ($u['totp_enabled']) {
         session_regenerate_id(true);
+        $old = $_SESSION['old_input'] ?? null;
         $_SESSION = ['t' => TENANT, 'pending' => ['uid' => (int) $u['id'], 'at' => time(), 'after' => $after]];
+        if ($old && (int) $old['owner'] === (int) $u['id']) {
+            $_SESSION['old_input'] = $old;   // rozepsaný text počká i přes ověření kódem z aplikace
+        }
         redirect('/prihlaseni/overeni');
     }
     finish_login($u, $after);

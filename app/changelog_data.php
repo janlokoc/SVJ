@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.07.2', 'date' => '2026-12-07', 'pending' => true, 'title' => 'Rozepsaný text i s ověřením kódem', 'items' => [
+        ['fix', 'Kdo se přihlašuje i kódem z aplikace (dvoufázové ověření), dostane po odhlášení pro nečinnost napsaný text zpátky do formuláře stejně jako ostatní.'],
+    ]],
     ['version' => '2026.12.07.1', 'date' => '2026-12-07', 'title' => 'Bezpečnější formuláře', 'items' => [
         ['fix', 'Po návratu tlačítkem Zpět jde formulář pro sčítání hlasovacích lístků na shromáždění a formulář Úkoly ze zápisu znovu vyplnit a odeslat – dřív z tabulky zmizela políčka.'],
         ['fix', 'Cizí web už nemůže návštěvníkovi předvyplnit formulář na webu domu a PIN firmy se po vypršení formuláře nikde neuchovává.'],

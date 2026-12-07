@@ -131,6 +131,18 @@ final class FormRecoveryTest extends TestCase
         $this->assertSame(['body' => 'Text'], old_input_take()['fields']);
     }
 
+    public function testKeptTextSurvivesTwoFactorStep(): void
+    {
+        // Mezikrok s kódem z aplikace přepisuje relaci: text vlastníka se musí přenést (12/2026), cizí ne.
+        $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_public.php');
+        $pos = strpos($src, "'pending' => ['uid' => (int) \$u['id']");
+        $this->assertNotFalse($pos);
+        $tail = substr($src, $pos, 400);
+        $this->assertStringContainsString("if (\$old && (int) \$old['owner'] === (int) \$u['id']) {", $tail);
+        $this->assertStringContainsString("\$_SESSION['old_input'] = \$old;", $tail);
+        $this->assertStringContainsString("\$old = \$_SESSION['old_input'] ?? null;", substr($src, $pos - 200, 200));
+    }
+
     public function testBackPathOnlyFromTheSameSite(): void
     {
         $GLOBALS['PATH'] = '/diskuze/5';
