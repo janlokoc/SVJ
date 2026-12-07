@@ -6,6 +6,7 @@
 //   GOOGLE_TTS_VOICE=cs-CZ-Chirp3-HD-…  Google Cloud Text-to-Speech (klíč X-Goog-Api-Key doplní síťové nastavení
 //                                         prostředí – nikdy ho nepište sem ani do příkazu; GOOGLE_TTS_RATE = tempo, výchozí 1.1)
 //   PIPER_VOICE=…/cs_CZ-jirka-medium.onnx  Piper (pip install piper-tts), zdarma a offline, zní strojově
+//   TICHE=1                                bez zvuku: komentář jako titulek v obraze, délka scén podle čtení
 // Věty komentáře jsou v komentar.txt (jedna věta = jedna scéna).
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -17,9 +18,10 @@ const SHOTS = path.resolve(process.argv[2] || '');
 const OUT = path.resolve(process.argv[3] || '');
 const VOICE = process.env.PIPER_VOICE;
 const GVOICE = process.env.GOOGLE_TTS_VOICE;
+const SILENT = !VOICE && !GVOICE && process.env.TICHE === '1';
 const FPS = 30;
-if (!fs.existsSync(path.join(SHOTS, 'fakta.json')) || !process.argv[3] || !(VOICE || GVOICE)) {
-  console.error('Použití: GOOGLE_TTS_VOICE=cs-CZ-… (nebo PIPER_VOICE=…/cs_CZ-jirka-medium.onnx) node tools/video/sestavit.js <snímky> <výstup>'); process.exit(1);
+if (!fs.existsSync(path.join(SHOTS, 'fakta.json')) || !process.argv[3] || !(VOICE || GVOICE || SILENT)) {
+  console.error('Použití: GOOGLE_TTS_VOICE=cs-CZ-… | PIPER_VOICE=…/cs_CZ-jirka-medium.onnx | TICHE=1 node tools/video/sestavit.js <snímky> <výstup>'); process.exit(1);
 }
 fs.mkdirSync(OUT, { recursive: true });
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'svj-video-sestava-'));
@@ -41,7 +43,14 @@ function speakGoogle(text, wav) {
 const LEAD = 0.35, TAIL = 0.45;   // ticho před větou (přechod scény) a po ní
 const timeline = []; let t = 0;
 const parts = [];
-lines.forEach((line, i) => {
+// Bez hlasu: komentář je velkým písmem ve scéně (scena.html, window.SILENT); scény mají pevnou délku na přečtení.
+const SILENT_SCENE = [3.4, 6.6, 6.0, 5.6, 4.4];
+if (SILENT) lines.forEach((line, i) => {
+  const len = SILENT_SCENE[i] || 4.5;
+  timeline.push({ start: t, end: t + len, voice: t, text: line, d: len });
+  t += len;
+});
+if (!SILENT) lines.forEach((line, i) => {
   const wav = path.join(WORK, `v${i + 1}.wav`);
   if (GVOICE) speakGoogle(line, wav);
   else execFileSync('python3', ['-m', 'piper', '-m', VOICE, '--length-scale', '0.8', '--sentence-silence', '0.12', '-f', wav], { input: line });
@@ -57,14 +66,14 @@ const TOTAL = t;
 const filter = parts.map((p, i) => `[${i}:a]aresample=48000,adelay=${Math.round(p.at * 1000)}|${Math.round(p.at * 1000)}[a${i}]`).join(';')
   + ';' + parts.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${parts.length}:normalize=0,apad,atrim=0:${TOTAL.toFixed(3)},loudnorm=I=-16:TP=-1.5:LRA=11[out]`;
 const audio = path.join(WORK, 'hlas.wav');
-execFileSync('ffmpeg', ['-y', '-v', 'error', ...parts.flatMap((p) => ['-i', p.wav]), '-filter_complex', filter, '-map', '[out]', '-ac', '1', '-ar', '48000', audio]);
+if (!SILENT) execFileSync('ffmpeg', ['-y', '-v', 'error', ...parts.flatMap((p) => ['-i', p.wav]), '-filter_complex', filter, '-map', '[out]', '-ac', '1', '-ar', '48000', audio]);
 
 // 3) Obraz: scéna snímek po snímku.
 (async () => {
   const b = await chromium.launch();
   const page = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   await page.goto('file://' + path.join(__dirname, 'scena.html'));
-  await page.evaluate(([tl, facts, shots]) => { window.TIMELINE = tl; window.FACTS = facts; window.SHOTS = 'file://' + shots; }, [timeline, JSON.parse(fs.readFileSync(path.join(SHOTS, 'fakta.json'), 'utf8')), SHOTS]);
+  await page.evaluate(([tl, facts, shots, silent]) => { window.TIMELINE = tl; window.FACTS = facts; window.SHOTS = 'file://' + shots; window.SILENT = silent; }, [timeline, JSON.parse(fs.readFileSync(path.join(SHOTS, 'fakta.json'), 'utf8')), SHOTS, SILENT]);
   await page.evaluate(() => document.fonts.ready);
   const frames = Math.ceil(TOTAL * FPS);
   for (let f = 0; f < frames; f++) {
@@ -78,13 +87,17 @@ execFileSync('ffmpeg', ['-y', '-v', 'error', ...parts.flatMap((p) => ['-i', p.wa
   await b.close();
 
   const inFrames = ['-framerate', String(FPS), '-i', path.join(WORK, 'f%05d.jpg')];
-  execFileSync('ffmpeg', ['-y', '-v', 'error', ...inFrames, '-i', audio, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-    '-c:a', 'aac', '-b:a', '96k', '-shortest', path.join(OUT, 'shromazdeni.mp4')]);
-  execFileSync('ffmpeg', ['-y', '-v', 'error', ...inFrames, '-i', audio, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '4',
-    '-c:a', 'libopus', '-b:a', '64k', '-shortest', path.join(OUT, 'shromazdeni.webm')]);
+  const aIn = SILENT ? [] : ['-i', audio];
+  execFileSync('ffmpeg', ['-y', '-v', 'error', ...inFrames, ...aIn, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
+    ...(SILENT ? ['-an'] : ['-c:a', 'aac', '-b:a', '96k', '-shortest']), path.join(OUT, 'shromazdeni.mp4')]);
+  execFileSync('ffmpeg', ['-y', '-v', 'error', ...inFrames, ...aIn, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '4',
+    ...(SILENT ? ['-an'] : ['-c:a', 'libopus', '-b:a', '64k', '-shortest']), path.join(OUT, 'shromazdeni.webm')]);
+  // Údaje pro web (app/views/platform/_video.php): má video zvuk a jak je dlouhé.
+  fs.writeFileSync(path.join(OUT, 'shromazdeni.json'), JSON.stringify({ zvuk: !SILENT, delka: Math.round(TOTAL) }) + '\n');
   // Titulky (pro zvuk vypnutý i pro neslyšící).
   const ts = (s) => new Date(Math.max(0, s) * 1000).toISOString().slice(11, 23);
-  fs.writeFileSync(path.join(OUT, 'shromazdeni.vtt'), 'WEBVTT\n\n' + timeline.map((x) => `${ts(x.voice)} --> ${ts(x.voice + x.d + .2)}\n${x.text}`).join('\n\n') + '\n');
+  if (SILENT) fs.rmSync(path.join(OUT, 'shromazdeni.vtt'), { force: true });   // titulky jsou přímo v obraze
+  else fs.writeFileSync(path.join(OUT, 'shromazdeni.vtt'), 'WEBVTT\n\n' + timeline.map((x) => `${ts(x.voice)} --> ${ts(x.voice + x.d + .2)}\n${x.text}`).join('\n\n') + '\n');
   fs.rmSync(WORK, { recursive: true, force: true });
   console.log(`Hotovo: ${OUT} (${TOTAL.toFixed(1)} s)`);
 })();

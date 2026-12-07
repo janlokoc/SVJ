@@ -44,6 +44,8 @@ h1, .big { font-family: "Fraunces", serif; font-weight: 650; letter-spacing: -.0
 .brand b { font-family: "Fraunces", serif; font-size: 120px; font-weight: 700; letter-spacing: -.02em; }
 .url { font-size: 64px; font-weight: 800; color: var(--g2); background: var(--cream); padding: 18px 46px; border-radius: 999px; }
 .bar { height: 14px; border-radius: 7px; background: var(--acc); }
+.say { font-size: 54px; font-weight: 700; line-height: 1.18; color: #e6efe9; }
+.w { display: inline-block; white-space: pre; will-change: transform, opacity; }
 </style>
 </head>
 <body>
@@ -62,6 +64,7 @@ h1, .big { font-family: "Fraunces", serif; font-weight: 650; letter-spacing: -.0
     <div class="abs card" id="s2sum" style="left:760px;top:600px;width:1060px;opacity:0"><img id="s2sumimg" alt=""></div>
     <div class="abs" id="s2k" style="left:110px;top:150px"><p class="kicker">Prezence</p></div>
     <h1 class="abs head" id="s2h" style="left:110px;top:210px;width:620px">Jedno klepnutí na&nbsp;vlastníka.</h1>
+    <p class="abs say" id="s2say" style="left:110px;top:375px;width:600px;opacity:0">Podíly se sečtou samy.</p>
     <div class="abs" id="s2c" style="left:110px;top:520px"><div class="counter"><span id="s2num">0,0</span><small> %</small></div><p class="sub">hlasů podle podílů</p></div>
     <div class="abs" id="s2ok" style="left:110px;top:820px"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Usnášeníschopné</span></div>
   </section>
@@ -71,6 +74,7 @@ h1, .big { font-family: "Fraunces", serif; font-weight: 650; letter-spacing: -.0
     <div class="abs tap" id="s3tap" style="opacity:0"></div>
     <div class="abs" id="s3k" style="left:690px;top:120px"><p class="kicker">Hlasování</p></div>
     <h1 class="abs head" id="s3h" style="left:690px;top:180px;width:1150px">Mobilem i kartami. Výsledek <span class="mark">hned.</span></h1>
+    <p class="abs say" id="s3say" style="left:690px;top:395px;width:1150px;opacity:0">Výsledek podle podílů je tu <span class="mark">okamžitě.</span></p>
     <div class="abs card" id="s3card" style="left:690px;top:470px;width:1120px;height:440px"><img id="s3res" alt=""></div>
   </section>
   <!-- 4: Zápis -->
@@ -78,6 +82,7 @@ h1, .big { font-family: "Fraunces", serif; font-weight: 650; letter-spacing: -.0
     <div class="abs card" id="s4zap" style="left:110px;top:150px;width:1000px;padding:10px 20px"><img id="s4img" alt="" style="position:relative"></div>
     <div class="abs" id="s4k" style="left:1180px;top:150px"><p class="kicker">Zápis a web domu</p></div>
     <h1 class="abs head" id="s4h" style="left:1180px;top:210px;width:680px">Výsledky rovnou v&nbsp;zápisu.</h1>
+    <p class="abs say" id="s4say" style="left:1180px;top:385px;width:680px;opacity:0">do zápisu i&nbsp;na web domu.</p>
     <div class="abs card" id="s4web" style="left:1180px;top:500px;width:640px;padding:22px 26px"><img id="s4res" alt=""></div>
   </section>
   <!-- 5: Výzva -->
@@ -100,6 +105,32 @@ const set = (id, { x = 0, y = 0, s = 1, o = 1, r = 0 } = {}) => { const el = $(i
 const enter = (id, t, at, { dx = 0, dy = 60, d = .5, s0 = 1 } = {}) => { const p = easeOut(prog(t, at, d)); set(id, { x: dx * (1 - p), y: dy * (1 - p), s: s0 + (1 - s0) * p, o: p }); };
 const pop = (id, t, at, d = .45) => { const p = prog(t, at, d); set(id, { s: p === 0 ? .6 : .6 + .4 * back(p), o: clamp(p * 3) }); };
 
+// Verze bez zvuku (window.SILENT): co říkal komentář, je velkým písmem ve scéně a naskakuje slovo po slově.
+function silentLayout() {
+  window.SILENT_DONE = true;
+  const css = (id, st) => Object.assign($(id).style, st);
+  css('s2k', { top: '130px' }); css('s2h', { top: '190px', fontSize: '80px' });
+  css('s2c', { top: '540px' }); $('s2c').querySelector('.counter').style.fontSize = '180px'; css('s2ok', { top: '810px' });
+  $('s3h').textContent = 'Hlasuje se mobilem i\u00a0kartami.'; css('s3card', { top: '500px', height: '420px' });   // „i“ nezůstane na konci řádku
+  $('s4h').textContent = 'Výsledky se samy propíšou'; css('s4h', { fontSize: '76px' });
+  css('s4web', { top: '500px', width: '560px' });
+  $('s5t').textContent = 'Vyzkoušejte ukázku na'; css('s5t', { fontSize: '64px', top: '460px' });
+  ['s1b', 's1c', 's2h', 's2say', 's3h', 's3say', 's4h', 's4say', 's5t'].forEach(wordify);
+}
+// Rozdělí text prvku na slova (zvýrazněný úsek zůstane celý), aby šla animovat jednotlivě.
+function wordify(id) {
+  const el = $(id); const parts = [];
+  [...el.childNodes].forEach((n) => {
+    if (n.nodeType === 3) n.textContent.split(/(?<= )/).filter((x) => x !== '').forEach((w) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; parts.push(s); });
+    else { n.classList.add('w'); parts.push(n); }
+  });
+  el.replaceChildren(...parts);
+}
+// Slova naskakují zespodu jedno po druhém.
+function words(id, t, at, per = .11) {
+  $(id).querySelectorAll('.w').forEach((w, i) => { const p = easeOut(prog(t, at + i * per, .38)); w.style.opacity = p; w.style.transform = `translateY(${(1 - p) * 46}px)`; });
+}
+
 window.render = (t) => {
   const T = window.TIMELINE;   // [{start, end}] pro 5 scén
   const F = window.FACTS;
@@ -114,6 +145,7 @@ window.render = (t) => {
     el.style.filter = pout > 0 ? `brightness(${1 - pout * .5})` : '';
     el.style.zIndex = i;
   });
+  if (window.SILENT && !window.SILENT_DONE) silentLayout();
   // ----- 1: Hák -----
   let a = T[0].start;
   if (!$('s1bg').src) $('s1bg').src = SHOTS + '/' + F.presenceFrames[F.presenceFrames.length - 1];
@@ -121,6 +153,7 @@ window.render = (t) => {
   enter('s1a', t, a + .1, { dy: 30 });
   enter('s1b', t, a + .35, { dx: -120, dy: 0, d: .45 });
   enter('s1c', t, a + 1.6, { dx: 120, dy: 0, d: .45 });
+  if (window.SILENT) { set('s1b', {}); set('s1c', {}); words('s1b', t, a + .35); words('s1c', t, a + 1.2); }
   const pb = easeOut(prog(t, a + 2.1, .5)); $('s1bar').style.transform = `scaleX(${pb})`; $('s1bar').style.transformOrigin = 'left';
   // ----- 2: Prezence (stop-motion snímků po klepnutí) -----
   a = T[1].start;
@@ -135,6 +168,7 @@ window.render = (t) => {
   pop('s2sum', t, a + .5 + frames.length * .42, .5);
   enter('s2k', t, a + .15, { dy: 30 }); enter('s2h', t, a + .3);
   enter('s2c', t, a + .6);
+  if (window.SILENT) { set('s2h', {}); words('s2h', t, a + .3); set('s2say', {}); words('s2say', t, a + 1.0); }
   const target = parseFloat(String(F.percent).replace(',', '.'));
   const shown = Math.min(1, Math.max(0, (t - a - .5) / (frames.length * .42)));
   // Číslo vedle tabletu jde s tím, co je právě na snímku (krátce dopočítá k další hodnotě).
@@ -148,6 +182,7 @@ window.render = (t) => {
   $('s3a').src = SHOTS + '/mobil-hlasovani.png'; $('s3b').src = SHOTS + '/mobil-hlas.png'; $('s3res').src = SHOTS + '/vysledek.png';
   enter('s3ph', t, a + .1, { dy: 200, d: .6 });
   enter('s3k', t, a + .2, { dy: 30 }); enter('s3h', t, a + .35);
+  if (window.SILENT) { set('s3h', {}); words('s3h', t, a + .35); set('s3say', {}); words('s3say', t, a + 2.0); }
   // Klepnutí na „Pro“ (tlačítko je na snímku ve 20 % šířky a 71 % výšky obrazovky).
   const tapAt = a + 1.6;
   const tp = prog(t, tapAt, .55);
@@ -165,11 +200,13 @@ window.render = (t) => {
   const scroll = easeInOut(prog(t, a + .9, 2.2));
   if (t >= a + .7) set('s4zap', { s: 1 + scroll * .05 });   // pomalé přiblížení celé karty (text se neořízne)
   enter('s4k', t, a + .2, { dy: 30 }); enter('s4h', t, a + .35);
+  if (window.SILENT) { set('s4h', {}); words('s4h', t, a + .35); set('s4say', {}); words('s4say', t, a + .9); }
   enter('s4web', t, a + 2.6, { dx: 160, dy: 0, d: .55 });
   // ----- 5: Výzva -----
   a = T[4].start;
   pop('s5b', t, a + .2, .55);
   enter('s5t', t, a + .8);
+  if (window.SILENT) { set('s5t', {}); words('s5t', t, a + .9, .14); }
   pop('s5u', t, a + 2.2, .5);
 };
 </script>
