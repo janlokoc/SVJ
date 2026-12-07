@@ -35,6 +35,40 @@ final class FormRecoveryTest extends TestCase
         $f = keep_input_fields(['_csrf' => 'x', 'subject' => 'Kape kohoutek', 'body' => "Ve sklepě\nu kotelny", 'password' => 'tajne', 'new_heslo' => 'x',
             'totp_code' => '123456', 'kod' => '1234', 'token' => 'abc', 'location' => '', 'files' => ['a', 'b'], 'answer' => ['3' => 'ano', '4' => 'ne'], 'big' => str_repeat('a', 20001)]);
         $this->assertSame(['subject' => 'Kape kohoutek', 'body' => "Ve sklepě\nu kotelny", 'answer[3]' => 'ano', 'answer[4]' => 'ne'], $f);
+        // PIN firmy, klíče a podpisy odkazů se neuschovávají ani nevypisují do stránky (12/2026).
+        $f = keep_input_fields(['pin' => '4821', 'new_pin' => '1111', 'key' => 'abc', 'sig' => 'deadbeef', 'iban' => 'CZ00', 'pinned' => '1', 'assignee_id' => '3', 'note' => 'Hotovo']);
+        $this->assertSame(['pinned' => '1', 'assignee_id' => '3', 'note' => 'Hotovo'], $f);
+    }
+
+    public function testForeignSiteCannotPrefillForm(): void
+    {
+        $name = session_name();
+        $cookie = $_COOKIE;
+        try {
+            unset($_COOKIE[$name], $_SERVER['HTTP_SEC_FETCH_SITE'], $_SERVER['HTTP_ORIGIN']);
+            $this->assertFalse(form_from_own_site(), 'bez cookie relace (SameSite) jde o odeslání z cizího webu');
+            $_COOKIE[$name] = 'x';
+            $_SERVER['HTTP_SEC_FETCH_SITE'] = 'cross-site';
+            $this->assertFalse(form_from_own_site());
+            $_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-site';
+            $this->assertFalse(form_from_own_site(), 'jiný web domu na stejné doméně také ne');
+            $_SERVER['HTTP_SEC_FETCH_SITE'] = 'same-origin';
+            $this->assertTrue(form_from_own_site());
+            unset($_SERVER['HTTP_SEC_FETCH_SITE']);
+            $_SERVER['HTTP_ORIGIN'] = 'https://utocnik.example';
+            $this->assertFalse(form_from_own_site());
+            $_SERVER['HTTP_ORIGIN'] = 'null';
+            $this->assertFalse(form_from_own_site());
+            $_SERVER['HTTP_ORIGIN'] = 'https://dum.example.test';
+            $this->assertTrue(form_from_own_site());
+            unset($_SERVER['HTTP_ORIGIN']);
+            $this->assertTrue(form_from_own_site(), 'starší prohlížeč bez hlaviček: rozhoduje cookie relace');
+        } finally {
+            $_COOKIE = $cookie;
+        }
+        $src = file_get_contents(dirname(__DIR__, 2) . '/app/lib.php');
+        $this->assertStringContainsString("if (form_from_own_site()) {\n        keep_input(\$back, \$expired ?: null);", $src,
+            'vypršelý formulář: jen z vlastního webu, a přihlášenému patří jeho text');
     }
 
     public function testFlashErrorKeepsTextForTheFormAfterRedirect(): void
@@ -82,6 +116,11 @@ final class FormRecoveryTest extends TestCase
         user(true);
         $this->assertArrayNotHasKey('old_input', $_SESSION, 'jinému uživateli se text nepřenese');
 
+        // Text bez vlastníka (napsaný nepřihlášeně, třeba podvržený cizím webem) si přihlášením nikdo nepřivlastní.
+        $_SESSION = ['old_input' => ['action' => url('/zavady'), 'fields' => ['body' => 'Cizí text'], 'at' => time(), 'owner' => 0, 'back' => '/zavady']];
+        @login_user($owner);
+        $this->assertArrayNotHasKey('old_input', $_SESSION);
+
         // Týž vlastník: přenese se přes přihlášení a vrátí se na stránce formuláře.
         $_SESSION = ['old_input' => ['action' => url('/zavady'), 'fields' => ['body' => 'Text'], 'at' => time(), 'owner' => (int) $owner['id'], 'back' => '/zavady']];
         $GLOBALS['PATH'] = '/prihlaseni';
@@ -119,6 +158,9 @@ final class FormRecoveryTest extends TestCase
         $js = file_get_contents($root . '/assets/app.js');
         $this->assertStringContainsString("document.querySelector('[data-old-input]')", $js);
         $this->assertStringContainsString('if (f.dataset.busy) { e.preventDefault(); return; }', $js, 'druhé kliknutí se neodešle');
+        // Návrat Zpět obnoví jen tlačítko, ne buňky tabulek s data-label (sčítání hlasů, úkoly ze zápisu).
+        $this->assertStringContainsString("form.querySelectorAll('button[data-busy-label]')", $js);
+        $this->assertStringNotContainsString('dataset.label', $js);
         $this->assertStringContainsString('if (navigator.onLine === false) { e.preventDefault();', $js, 'bez připojení se neodešle');
         // Fronta shromáždění: výpadek serveru ji nesmaže.
         $this->assertStringContainsString('if (r.status >= 500 || r.status === 400', $js);
@@ -168,10 +210,21 @@ final class FormRecoveryTest extends TestCase
         $this->assertStringContainsString('+ Napsat první aktualitu', file_get_contents($v . 'posts.php'));
         $this->assertStringContainsString('+ Přidat první kontakt', file_get_contents($v . 'contacts.php'));
         $this->assertStringContainsString('<div class="empty">', file_get_contents($v . 'crud_list.php'));
+        // Prázdný seznam kontaktů nevypíše osiřelou hlavičku tabulky.
+        $html = render_to_string_contacts([]);
+        $this->assertStringNotContainsString('<th>Skupina</th>', $html);
+        $this->assertStringNotContainsString('</table>', $html);
     }
 
     public function testLoginReturnKeepsQuery(): void
     {
         $this->assertStringContainsString("PHP_URL_QUERY", file_get_contents(dirname(__DIR__, 2) . '/app/lib.php'));
     }
+}
+
+function render_to_string_contacts(array $contacts): string
+{
+    ob_start();
+    include dirname(__DIR__, 2) . '/app/views/admin/contacts.php';
+    return (string) ob_get_clean();
 }

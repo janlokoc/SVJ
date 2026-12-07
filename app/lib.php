@@ -1369,7 +1369,7 @@ function keep_input_fields(array $post, string $prefix = ''): array
     $out = [];
     foreach ($post as $k => $v) {
         $name = $prefix === '' ? (string) $k : $prefix . '[' . $k . ']';
-        if (preg_match('/(^_|pass|heslo|token|csrf|totp|otp|secret|tajn|(^|_)(kod|code)$)/i', (string) $k)) {
+        if (preg_match('/(^_|pass|heslo|token|csrf|totp|otp|secret|tajn|(^|_)(kod|code|pin|iban|key|klic|sig)$)/i', (string) $k)) {
             continue;
         }
         if (is_array($v)) {
@@ -1413,6 +1413,27 @@ function form_back_path(): string
     }
     return $GLOBALS['PATH'] ?? '/';
 }
+/**
+ * Odeslání přišlo z vlastního webu: prohlížeč poslal cookie relace (cizí web ji při odeslání formuláře kvůli SameSite
+ * nepošle) a hlavička Sec-Fetch-Site, případně Origin, neukazuje na cizí web.
+ */
+function form_from_own_site(): bool
+{
+    if (!isset($_COOKIE[session_name()])) {
+        return false;
+    }
+    $site = (string) ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '');
+    if ($site !== '') {
+        return $site === 'same-origin';
+    }
+    $origin = (string) ($_SERVER['HTTP_ORIGIN'] ?? '');
+    if ($origin === '' || $origin === 'null') {
+        return $origin === '';
+    }
+    $o = parse_url($origin);
+    $host = strtolower((string) ($o['host'] ?? '')) . (isset($o['port']) ? ':' . $o['port'] : '');
+    return $host === strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+}
 /** Uschovaný text pro tuto stránku (jednorázově) – pro data-old-input v rozvržení; null = nic. */
 function old_input_take(): ?array
 {
@@ -1453,7 +1474,9 @@ function csrf_expired_recover(): void
     }
     $back = form_back_path();
     $expired = (int) ($GLOBALS['EXPIRED_UID'] ?? 0);
-    keep_input($back, $expired);
+    if (form_from_own_site()) {
+        keep_input($back, $expired ?: null);   // cizí web nesmí návštěvníkovi předvyplnit formulář
+    }
     if ($expired) {
         $_SESSION['after_login'] = $back;
         flash('Po delší nečinnosti jsme Vás z bezpečnostních důvodů odhlásili. Přihlaste se prosím – co jste napsali, Vám vrátíme do formuláře.', 'info');
@@ -2255,7 +2278,7 @@ function login_user(array $u): void
     // 't' váže přihlášení ke konkrétnímu společenství: relaci nejde přenést na web jiného SVJ.
     $old = $_SESSION['old_input'] ?? null;
     $_SESSION = ['t' => TENANT, 'uid' => (int) $u['id'], 'pv' => pw_fingerprint($u['password_hash']), 'start' => time(), 'seen' => time()];
-    if ($old && in_array((int) $old['owner'], [0, (int) $u['id']], true)) {
+    if ($old && (int) $old['owner'] === (int) $u['id']) {
         $_SESSION['old_input'] = ['owner' => (int) $u['id']] + $old;   // rozepsaný text z doby před odhlášením patří jen tomu, kdo ho psal
     }
 }

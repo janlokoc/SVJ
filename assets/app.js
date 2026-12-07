@@ -1506,7 +1506,7 @@ document.addEventListener('click', (ev) => {
     clearTimeout(form._busyT); clearTimeout(form._busyEnd);
     delete form.dataset.busy;
     form.classList.remove('is-busy');
-    form.querySelectorAll('[data-label]').forEach((btn) => { btn.innerHTML = btn.dataset.label; delete btn.dataset.label; btn.removeAttribute('aria-busy'); });
+    form.querySelectorAll('button[data-busy-label]').forEach((btn) => { btn.innerHTML = btn.dataset.busyLabel; delete btn.dataset.busyLabel; btn.removeAttribute('aria-busy'); });
   };
   document.addEventListener('submit', (e) => {
     const f = e.target;
@@ -1517,7 +1517,7 @@ document.addEventListener('click', (ev) => {
     const btn = e.submitter && e.submitter.tagName === 'BUTTON' ? e.submitter : f.querySelector('button[type=submit], button:not([type])');
     f._busyT = setTimeout(() => {   // rychlé odeslání nebliká, pomalé dá najevo, že se něco děje
       f.classList.add('is-busy');
-      if (btn && !btn.dataset.label) { btn.dataset.label = btn.innerHTML; btn.textContent = b.dataset.sending || 'Odesílám…'; btn.setAttribute('aria-busy', 'true'); }
+      if (btn && !btn.dataset.busyLabel) { btn.dataset.busyLabel = btn.innerHTML; btn.textContent = b.dataset.sending || 'Odesílám…'; btn.setAttribute('aria-busy', 'true'); }
     }, 400);
     f._busyEnd = setTimeout(() => reset(f), 12000);   // stahování souboru stránku neopustí – formulář se zase uvolní
   });
