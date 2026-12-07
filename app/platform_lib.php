@@ -593,11 +593,19 @@ function platform_robots_txt(): string
     return "User-agent: *\nDisallow: /sprava\nDisallow: /partner\nDisallow: /registrace/\nDisallow: /hlaseni\nDisallow: /vzhled/\nDisallow: /zajem\n\nSitemap: " . platform_url('/sitemap.xml') . "\n";
 }
 /** sitemap.xml s veřejnými stránkami služby. */
+/** Je video „Shromáždění“ zveřejněné? Řídí se jen tím, zda jsou jeho soubory v assets/landing/video (tools/video). */
+function promo_video_ready(): bool
+{
+    return is_file(__DIR__ . '/../assets/landing/video/shromazdeni.mp4');
+}
 function platform_sitemap_xml(): string
 {
     $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     $lastmod = date('Y-m-d', (int) @filemtime(__DIR__ . '/views/platform/landing.php') ?: time());
     foreach (PLATFORM_SEO_PAGES as $path => [$prio]) {
+        if ($path === '/video' && !promo_video_ready()) {
+            continue;
+        }
         $x .= '  <url><loc>' . htmlspecialchars(platform_url($path), ENT_XML1) . '</loc><lastmod>' . $lastmod . '</lastmod><priority>' . $prio . "</priority></url>\n";
     }
     return $x . "</urlset>\n";
@@ -613,7 +621,7 @@ function platform_seo_head(string $path, string $title): string
             . '<meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">'
             . '<meta property="og:site_name" content="' . e(pset('service_name')) . '"><meta property="og:title" content="' . e($title) . '">'
             . '<meta property="og:description" content="' . e($desc) . '"><meta property="og:url" content="' . e($url) . '">' . "\n";
-        if (($path === '/' || $path === '/video') && is_file(__DIR__ . '/../assets/landing/video/shromazdeni.mp4')) {
+        if (($path === '/' || $path === '/video') && promo_video_ready()) {
             // Náhled při sdílení odkazu: plakát videa; u /video i samotné video (přehraje se přímo ve zprávě, kde to aplikace umí).
             $out .= '<meta property="og:image" content="' . e(platform_url('/assets/landing/video/shromazdeni.jpg')) . '"><meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">'
                 . ($path === '/video' ? '<meta property="og:video" content="' . e(platform_url('/assets/landing/video/shromazdeni.mp4')) . '"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1920"><meta property="og:video:height" content="1080">' : '')

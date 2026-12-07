@@ -24,7 +24,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <?php if ($open): ?><p class="lp-note">Bez platební karty a bez časového omezení.</p>
       <?php else: ?><p class="lp-note">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ' – napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
     </div>
-    <?php if (is_file(__DIR__ . '/../../../assets/landing/video/shromazdeni.mp4')): ?>
+    <?php if (promo_video_ready()): ?>
     <?php include __DIR__ . '/_video.php'; ?>
     <?php else: ?>
     <div class="lpx-devices" aria-label="Ukázka webu na počítači, tabletu a telefonu">
