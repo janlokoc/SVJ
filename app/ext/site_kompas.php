@@ -12,14 +12,16 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
         header('Location: ' . $path, true, 303);
         exit;
     };
-    $acc = !empty($_SESSION['kompas_uid']) ? kompas_account((int) $_SESSION['kompas_uid']) : null;
+    // Přihlášení v relaci platí, jen když sedí otisk účtu (nové heslo nebo převzaté číslo smazaného účtu ho zneplatní)
+    // a od přihlášení neuběhlo víc než 30 dní (limit nečinnosti webu domů se na web služby nevztahuje).
+    $acc = !empty($_SESSION['kompas_uid']) && kompas_session_valid() ? kompas_account((int) $_SESSION['kompas_uid']) : null;
     if (!$acc) {
-        unset($_SESSION['kompas_uid'], $_SESSION['kompas_child'], $_SESSION['kompas_kid'], $_SESSION['kompas_kid_mark']);
+        kompas_session_logout();
         // Zůstat přihlášen: zařízení se zapamatovaným kódem (rodič po přihlášení, dítě po otevření svého odkazu).
         $rem = kompas_remember_check((string) ($_COOKIE[KOMPAS_REMEMBER_COOKIE] ?? ''));
         if ($rem && ($acc = kompas_account($rem['account'])) && ($rem['child'] === null || kompas_child($rem['account'], $rem['child']))) {
             session_regenerate_id(true);
-            $_SESSION['kompas_uid'] = $rem['account'];
+            kompas_session_login($rem['account']);
             if ($rem['child'] !== null) {
                 $_SESSION['kompas_kid'] = $_SESSION['kompas_child'] = $rem['child'];
                 $_SESSION['kompas_kid_mark'] = kompas_child_link_mark($rem['child']);
@@ -68,8 +70,8 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
             }
             if (!$errors && !empty($id)) {
                 session_regenerate_id(true);
-                unset($_SESSION['kompas_child'], $_SESSION['kompas_kid'], $_SESSION['kompas_kid_mark']);
-                $_SESSION['kompas_uid'] = $id;
+                kompas_session_logout();
+                kompas_session_login($id);
                 flash('Hotovo – máte přístup ke stejným profilům dětí jako druhý rodič. Vidíte i jejich dosavadní výsledky.');
                 $go('/kompas');
             }
@@ -80,16 +82,23 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
         exit;
     }
     // Odkaz pro dítě: přihlásí zařízení jen do profilu dítěte (i když je na něm zrovna přihlášený někdo jiný).
+    // Otevření odkazu (GET – i náhled odkazu v chatu nebo poště) jen ukáže tlačítko; přihlásí až jeho odeslání (POST s CSRF).
     if (preg_match('~^/kompas/dite/([0-9a-f]{40})$~', $PATH, $m)) {
         $kidLink = kompas_child_link_find($m[1]);
-        if (!$kidLink) {
+        $kidChild = $kidLink ? kompas_child($kidLink['account'], $kidLink['child']) : null;
+        $GLOBALS['KOMPAS'] = null;
+        if (!$kidLink || !$kidChild) {
             http_response_code(404);
-            $GLOBALS['KOMPAS'] = null;
             render('ext/kompas/message', ['title' => 'Odkaz neplatí', 'message' => 'Tento odkaz už neplatí. Popros rodiče o nový – vytvoří ho v Kompasu v části Profily a účet.']);
             exit;
         }
+        if ($METHOD !== 'POST') {
+            render('ext/kompas/kid_login', ['title' => 'Přihlášení', 'name' => (string) $kidChild['name'], 'action' => '/kompas/dite/' . $m[1]]);
+            exit;
+        }
         session_regenerate_id(true);
-        $_SESSION['kompas_uid'] = $kidLink['account'];
+        kompas_session_logout();
+        kompas_session_login($kidLink['account']);
         $_SESSION['kompas_kid'] = $_SESSION['kompas_child'] = $kidLink['child'];
         $_SESSION['kompas_kid_mark'] = kompas_child_link_mark($kidLink['child']);
         kompas_remember_cookie(kompas_remember_issue($kidLink['account'], $kidLink['child']));
@@ -120,7 +129,7 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
                 [$id, $errors] = kompas_register(post('email'), post('heslo'), post('heslo2'));
                 if ($id) {
                     session_regenerate_id(true);
-                    $_SESSION['kompas_uid'] = $id;
+                    kompas_session_login($id);
                     unset($_SESSION['kompas_invite']);
                     flash('Účet je založený. Teď přidejte profil dítěte.');
                     $go('/kompas/profily');
@@ -137,7 +146,7 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
             flash('Příliš mnoho pokusů. Zkuste to prosím za čtvrt hodiny.', 'error');
         } elseif ($id = kompas_login($email, post('heslo'))) {
             session_regenerate_id(true);
-            $_SESSION['kompas_uid'] = $id;
+            kompas_session_login($id);
             if (post('zustat') === '1') {
                 kompas_remember_cookie(kompas_remember_issue($id));
             }
@@ -155,7 +164,7 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
         $pk = kompas_pk_verify(post('id'), post('client'), post('authdata'), post('signature'));
         if (is_int($pk)) {
             session_regenerate_id(true);
-            $_SESSION['kompas_uid'] = $pk;
+            kompas_session_login($pk);
         } else {
             flash($pk, 'error');
         }
@@ -182,7 +191,7 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
         }
         $error = null;
         if ($METHOD === 'POST' && !($error = kompas_reset_apply($m[1], post('heslo'), post('heslo2')))) {
-            flash('Heslo je změněné, můžete se přihlásit.');
+            flash('Heslo je změněné, můžete se přihlásit. Všechna ostatní zařízení jsme odhlásili; přihlášení otiskem prstu nebo obličejem je potřeba po přihlášení znovu přidat v části Profily a účet.');
             $go('/kompas');
         }
         render('ext/kompas/reset', ['title' => 'Nové heslo', 'error' => $error]);
@@ -213,11 +222,11 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
         $child = $children[0] ?? null;
         $mark = kompas_child_link_mark($kid);
         if (!$child || $mark === '' || !hash_equals($mark, (string) ($_SESSION['kompas_kid_mark'] ?? ''))) {   // rodič profil smazal, odkaz zrušil nebo vyměnil
-            unset($_SESSION['kompas_kid_mark'], $_SESSION['kompas_uid'], $_SESSION['kompas_child'], $_SESSION['kompas_kid']);
+            kompas_session_logout();
             kompas_remember_cookie('');
             $go('/kompas');
         }
-        if (in_array($PATH, ['/kompas/profil', '/kompas/profily', '/kompas/export', '/kompas/otisk/novy-volby'], true)) {
+        if (kompas_kid_forbidden($PATH, $METHOD, post('akce'))) {   // účet, profily, stažení dat a mazání (testy, školy, oficiální výsledky)
             http_response_code(403);
             $GLOBALS['KOMPAS'] = ['account' => $acc, 'children' => $children, 'child' => $child, 'kid' => true];
             render('ext/kompas/message', ['title' => 'Jen pro rodiče', 'message' => 'Profily a účet spravuje rodič ze svého přihlášení. Ty tu máš svůj trénink, testy a přehled.']);
@@ -230,7 +239,7 @@ if (($PATH === '/kompas' || str_starts_with($PATH, '/kompas/')) && kompas_enable
     $GLOBALS['KOMPAS'] = ['account' => $acc, 'children' => $children, 'child' => $child, 'kid' => (bool) $kid];
 
     if ($PATH === '/kompas/odhlaseni' && $METHOD === 'POST') {
-        unset($_SESSION['kompas_uid'], $_SESSION['kompas_child'], $_SESSION['kompas_hint'], $_SESSION['kompas_kid'], $_SESSION['kompas_kid_mark']);
+        kompas_session_logout();
         kompas_remember_forget((string) ($_COOKIE[KOMPAS_REMEMBER_COOKIE] ?? ''));
         kompas_remember_cookie('');
         session_regenerate_id(true);
@@ -310,7 +319,7 @@ Pokud pozvánku nečekáte, tento e-mail smažte.
             } elseif ($do === 'smazat-ucet') {
                 if (kompas_login((string) $acc['email'], post('heslo')) === $me) {
                     $how = kompas_account_remove($me);
-                    unset($_SESSION['kompas_uid'], $_SESSION['kompas_child']);
+                    kompas_session_logout();
                     kompas_remember_cookie('');
                     session_regenerate_id(true);
                     flash(match ($how) {

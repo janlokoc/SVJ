@@ -26,6 +26,10 @@ const KOMPAS_REASONS = [
 const KOMPAS_SUBJECTS = ['M' => 'Matematika', 'CJ' => 'Čeština'];
 const KOMPAS_MAX_CHILDREN = 6;
 const KOMPAS_RESET_TTL = 3600;
+/** Nejdelší trvání přihlášení v relaci (od přihlášení); pak se obnoví jen ze zapamatovaného zařízení (cookie „zůstat přihlášen“). */
+const KOMPAS_SESSION_MAX = 30 * 86400;
+/** Zástupný otisk hesla: u neexistujícího e-mailu se heslo ověří proti němu, aby odpověď trvala stejně jako u existujícího účtu. */
+const KOMPAS_DUMMY_HASH = '$2y$10$C4BMy03hcMtK9CFCRzNKyeUqonqPkCEfqd5lrmYk44KRgSrNXtm5y';
 
 function kompas_file(): string
 {
@@ -40,7 +44,10 @@ function kompas_pdo(): PDO
         $pdo->exec('PRAGMA busy_timeout = 5000');
         $pdo->exec('PRAGMA foreign_keys = ON');
         $pdo->exec('CREATE TABLE IF NOT EXISTS kompas_accounts (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE, pass_hash TEXT NOT NULL, created_at TEXT NOT NULL, last_login TEXT,
-            reset_hash TEXT, reset_at INTEGER)');
+            reset_hash TEXT, reset_at INTEGER, login_gen INTEGER NOT NULL DEFAULT 0)');
+        if (!in_array('login_gen', array_column($pdo->query('PRAGMA table_info(kompas_accounts)')->fetchAll(), 'name'), true)) {
+            $pdo->exec('ALTER TABLE kompas_accounts ADD COLUMN login_gen INTEGER NOT NULL DEFAULT 0');   // generace přihlášení (od 12/2026)
+        }
         $pdo->exec('CREATE TABLE IF NOT EXISTS kompas_children (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES kompas_accounts(id) ON DELETE CASCADE, name TEXT NOT NULL,
             target INTEGER NOT NULL DEFAULT 70, created_at TEXT NOT NULL)');
         $pdo->exec('CREATE TABLE IF NOT EXISTS kompas_runs (id INTEGER PRIMARY KEY, child_id INTEGER NOT NULL REFERENCES kompas_children(id) ON DELETE CASCADE, mode TEXT NOT NULL,
@@ -139,14 +146,16 @@ function kompas_register(string $email, string $pass, string $pass2): array
     if ($errors) {
         return [null, $errors];
     }
-    kq('INSERT INTO kompas_accounts (email, pass_hash, created_at) VALUES (?,?,?)', [$email, password_hash($pass, PASSWORD_DEFAULT), date('Y-m-d H:i:s')]);
+    // Generace přihlášení začíná náhodně: účet založený pod číslem smazaného účtu (i ve stejné vteřině) nepřevezme jeho relace.
+    kq('INSERT INTO kompas_accounts (email, pass_hash, created_at, login_gen) VALUES (?,?,?,?)', [$email, password_hash($pass, PASSWORD_DEFAULT), date('Y-m-d H:i:s'), random_int(1, 2 ** 40)]);
     return [(int) kompas_pdo()->lastInsertId(), []];
 }
 /** Přihlášení: id účtu, nebo null. */
 function kompas_login(string $email, string $pass): ?int
 {
     $a = kq('SELECT id, pass_hash FROM kompas_accounts WHERE email = ?', [mb_strtolower(trim($email))])->fetch();
-    if (!$a || !password_verify($pass, (string) $a['pass_hash'])) {
+    $ok = password_verify($pass, $a ? (string) $a['pass_hash'] : KOMPAS_DUMMY_HASH);   // i bez účtu: stejně dlouhá odpověď
+    if (!$a || !$ok) {
         return null;
     }
     kq('UPDATE kompas_accounts SET last_login = ? WHERE id = ?', [date('Y-m-d H:i:s'), $a['id']]);
@@ -155,6 +164,41 @@ function kompas_login(string $email, string $pass): ?int
 function kompas_account(int $id): ?array
 {
     return kq('SELECT id, email, created_at, last_login FROM kompas_accounts WHERE id = ?', [$id])->fetch() ?: null;
+}
+
+// ---------- Přihlášení v relaci ----------
+
+/**
+ * Otisk přihlášení účtu: číslo, datum založení a generace přihlášení. Změní se, když se zvýší generace (nové heslo) nebo když
+ * číslo smazaného účtu dostane nový účet – relace s otiskem starého přestane platit. '' = účet neexistuje.
+ */
+function kompas_session_mark(int $account): string
+{
+    $a = kq('SELECT id, created_at, login_gen FROM kompas_accounts WHERE id = ?', [$account])->fetch();
+    return $a ? hash('sha256', 'kompas-relace|' . $a['id'] . '|' . $a['created_at'] . '|' . $a['login_gen']) : '';
+}
+/** Zapíše přihlášení do relace (každý způsob přihlášení: heslo, otisk, zapamatované zařízení, odkaz dítěte, pozvánka). */
+function kompas_session_login(int $account, ?int $now = null): void
+{
+    $_SESSION['kompas_uid'] = $account;
+    $_SESSION['kompas_mark'] = kompas_session_mark($account);
+    $_SESSION['kompas_since'] = $now ?? time();
+}
+/** Platí přihlášení v relaci? Účet existuje, otisk sedí (heslo se nezměnilo, číslo účtu nepřevzal jiný) a od přihlášení neuběhlo víc než 30 dní. */
+function kompas_session_valid(?int $now = null): bool
+{
+    $id = (int) ($_SESSION['kompas_uid'] ?? 0);
+    if ($id <= 0 || ($now ?? time()) - (int) ($_SESSION['kompas_since'] ?? 0) > KOMPAS_SESSION_MAX) {
+        return false;
+    }
+    $mark = kompas_session_mark($id);
+    return $mark !== '' && hash_equals($mark, (string) ($_SESSION['kompas_mark'] ?? ''));
+}
+/** Odhlásí relaci z Kompasu (ostatní části relace nechá). */
+function kompas_session_logout(): void
+{
+    unset($_SESSION['kompas_uid'], $_SESSION['kompas_mark'], $_SESSION['kompas_since'], $_SESSION['kompas_child'], $_SESSION['kompas_kid'],
+        $_SESSION['kompas_kid_mark'], $_SESSION['kompas_hint']);
 }
 /** Zapomenuté heslo: uloží otisk jednorázového kódu a vrátí kód do odkazu (null = takový účet není; navenek se to neprozrazuje). */
 function kompas_reset_request(string $email, ?int $now = null): ?string
@@ -189,8 +233,11 @@ function kompas_reset_apply(string $token, string $pass, string $pass2, ?int $no
     if ($p = password_problem($pass, (string) kompas_account($id)['email'])) {
         return $p;
     }
-    kq('UPDATE kompas_accounts SET pass_hash = ?, reset_hash = NULL, reset_at = NULL WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $id]);
-    kompas_remember_forget_all($id);   // nové heslo odhlásí všechna zapamatovaná zařízení (i dětská – odkaz pro dítě platí dál)
+    // Nové heslo odhlásí všechna ostatní zařízení: vyšší generace zneplatní otevřené relace (i dětské – odkaz pro dítě platí dál),
+    // smažou se zapamatovaná zařízení i otisky prstu / obličeje (útočník si mohl přidat vlastní).
+    kq('UPDATE kompas_accounts SET pass_hash = ?, reset_hash = NULL, reset_at = NULL, login_gen = login_gen + 1 WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $id]);
+    kompas_remember_forget_all($id);
+    kompas_pk_delete_all($id);
     return null;
 }
 /** Smaže účet se vším (profily dětí, odpovědi, testy, školy). */
@@ -376,11 +423,26 @@ function kompas_answer(array $run, int|string $answer, bool $hinted = false, ?st
         $ok = $choice === $q['c'];
     }
     $at ??= date('Y-m-d H:i:s');
-    kq('INSERT INTO kompas_answers (child_id, run_id, qid, subject, topic, ok, hinted, choice, given, mode, at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-        [$run['child_id'], $run['id'], $q['id'], $q['s'], $q['t'], (int) $ok, (int) ($hinted && $run['mode'] !== 'test'), $choice, $given, $run['mode'], $at]);
-    $aid = (int) kompas_pdo()->lastInsertId();
     $done = $run['pos'] + 1 >= count($run['queue']);
-    kq('UPDATE kompas_runs SET pos = pos + 1, score = score + ?, finished_at = ? WHERE id = ?', [(int) $ok, $done ? $at : null, $run['id']]);
+    // Souběh (dvojí odeslání, dvě okna): kolo se posune jen z pozice, na které odpověď vznikla; jinak se odpověď nezapíše.
+    $pdo = kompas_pdo();
+    $own = !$pdo->inTransaction();
+    $own && $pdo->beginTransaction();
+    try {
+        $moved = kq('UPDATE kompas_runs SET pos = pos + 1, score = score + ?, finished_at = ? WHERE id = ? AND pos = ? AND finished_at IS NULL',
+            [(int) $ok, $done ? $at : null, $run['id'], $run['pos']])->rowCount();
+        if ($moved === 0) {
+            $own && $pdo->rollBack();
+            return null;
+        }
+        kq('INSERT INTO kompas_answers (child_id, run_id, qid, subject, topic, ok, hinted, choice, given, mode, at) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+            [$run['child_id'], $run['id'], $q['id'], $q['s'], $q['t'], (int) $ok, (int) ($hinted && $run['mode'] !== 'test'), $choice, $given, $run['mode'], $at]);
+        $aid = (int) $pdo->lastInsertId();
+        $own && $pdo->commit();
+    } catch (Throwable $e) {
+        $own && $pdo->inTransaction() && $pdo->rollBack();
+        throw $e;
+    }
     return ['id' => $aid, 'ok' => $ok, 'q' => $q, 'done' => $done];
 }
 /** Důvod chyby k odpovědi dítěte (jen ke špatné odpovědi). */
