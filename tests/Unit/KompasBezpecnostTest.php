@@ -338,4 +338,69 @@ final class KompasBezpecnostTest extends TestCase
         $this->assertNotNull(kompas_official_add($this->kid, 'm9-2026-r1', '0001-01-01', $pts, '', '2026-12-06'));
         $this->assertNull(kompas_official_add($this->kid, 'm9-2026-r1', '2020-01-01', $pts, '', '2026-12-06'));
     }
+
+    // ---------- 10. Stropy počtu záznamů ----------
+
+    public function testRecordLimitsStopFloodingButExplainWhy(): void
+    {
+        $L = KOMPAS_LIMITS;
+        for ($i = 0; $i < $L['tests']; $i++) {
+            kq('INSERT INTO kompas_tests (child_id, date, m, cj, note) VALUES (?,?,?,?,?)', [$this->kid, '2026-01-01', 10, 10, '']);
+        }
+        $this->assertStringContainsString('Starší smažte', (string) kompas_test_add($this->kid, '2026-02-01', '20', '', '', '2026-12-06'));
+
+        for ($i = 0; $i < $L['schools']; $i++) {
+            $this->assertNull(kompas_school_add($this->kid, 'Gymnázium ' . $i, '60', '2026'));
+        }
+        $this->assertStringContainsString('smažte', (string) kompas_school_add($this->kid, 'Další', '60', '2026'));
+
+        $max = kompas_official_list()['m9-2026-r1']['max'];
+        kompas_exam_schema();
+        for ($i = 0; $i < $L['official']; $i++) {
+            kq('INSERT INTO kompas_official (child_id, ref, subject, date, points, score) VALUES (?,?,?,?,?,?)', [$this->kid, 'm9-2026-r1', 'M', '2026-04-14', '[]', 20]);
+        }
+        $pts = [];
+        foreach ($max as $i => $m) {
+            $pts[$i + 1] = '0';
+        }
+        $this->assertStringContainsString('Starší smažte', (string) kompas_official_add($this->kid, 'm9-2026-r1', '2026-04-15', $pts, '', '2026-12-06'));
+
+        // Kola: denní strop, po 24 hodinách se uvolní.
+        $now = time();
+        for ($i = 0; $i < $L['runs_day']; $i++) {
+            kq('INSERT INTO kompas_runs (child_id, mode, queue, started_at) VALUES (?,?,?,?)', [$this->kid, 'mix', '[]', date('Y-m-d H:i:s', $now - 3600)]);
+        }
+        $this->assertTrue(kompas_runs_exhausted($this->kid, $now));
+        $this->assertNull(kompas_run_start($this->kid, 'mix'));
+        $this->assertFalse(kompas_runs_exhausted($this->kid, $now + 86400));
+
+        // Testy na nečisto: denní strop.
+        $exam = array_key_first(kompas_exams());
+        for ($i = 0; $i < $L['attempts_day']; $i++) {
+            kq('INSERT INTO kompas_attempts (child_id, exam_id, subject, started_at, deadline, submitted_at) VALUES (?,?,?,?,?,?)', [$this->kid, $exam, 'M', $now - 600, $now, $now]);
+        }
+        $this->assertNull(kompas_attempt_start($this->kid, $exam, $now));
+        $this->assertNotNull(kompas_attempt_start($this->kid, $exam, $now + 86400));
+
+        // Zařízení s otiskem: nejvýš 10 na účet.
+        for ($i = 0; $i < $L['passkeys']; $i++) {
+            $this->addPasskey($this->acc, 'klic-' . $i);
+        }
+        $this->assertStringContainsString('Nejdřív některé odeberte', kompas_pk_register(kompas_account($this->acc), '', '', 'Další'));
+    }
+
+    public function testChildDoesNotSeeDeleteButtons(): void
+    {
+        $v = dirname(__DIR__, 2) . '/app/views/ext/kompas/';
+        foreach (['overview.php' => ['test-smazat', 'skola-smazat'], 'exams.php' => ['oficialni-smazat']] as $f => $acts) {
+            $src = (string) file_get_contents($v . $f);
+            foreach ($acts as $a) {
+                $pos = strpos($src, 'value="' . $a . '"');
+                $this->assertNotFalse($pos);
+                $guard = strrpos(substr($src, 0, $pos), "empty(\$GLOBALS['KOMPAS']['kid'])");
+                $this->assertNotFalse($guard, "$f: tlačítko $a jen pro rodiče");
+                $this->assertLessThan(400, $pos - $guard, "$f: podmínka patří přímo k formuláři $a");
+            }
+        }
+    }
 }

@@ -26,6 +26,8 @@ const KOMPAS_REASONS = [
 const KOMPAS_SUBJECTS = ['M' => 'Matematika', 'CJ' => 'Čeština'];
 const KOMPAS_MAX_CHILDREN = 6;
 const KOMPAS_RESET_TTL = 3600;
+/** Strop počtu záznamů (brzda proti zahlcení databáze; běžná rodina se k nim nepřiblíží). Kola a testy na nečisto za 24 hodin, ostatní celkem. */
+const KOMPAS_LIMITS = ['runs_day' => 150, 'attempts_day' => 20, 'tests' => 200, 'schools' => 40, 'official' => 100, 'passkeys' => 10];
 /** Nejdelší trvání přihlášení v relaci (od přihlášení); pak se obnoví jen ze zapamatovaného zařízení (cookie „zůstat přihlášen“). */
 const KOMPAS_SESSION_MAX = 30 * 86400;
 /**
@@ -341,9 +343,23 @@ function kompas_wrong_ids(int $child): array
     }
     return array_values(array_filter(array_keys($last), fn($id) => !$last[$id] && isset($bank[$id])));
 }
-/** Začne kolo. Vrací id kola, nebo null (není z čeho vybírat – typicky žádné chyby k opravě). */
+/** Kolik řádků tabulky patří dítěti (volitelně od času $since ve sloupci $col). Pro stropy KOMPAS_LIMITS. */
+function kompas_count(string $table, int $child, ?string $col = null, string|int|null $since = null): int
+{
+    $sql = 'SELECT COUNT(*) FROM ' . $table . ' WHERE child_id = ?' . ($col !== null ? ' AND ' . $col . ' > ?' : '');
+    return (int) kq($sql, $col !== null ? [$child, $since] : [$child])->fetchColumn();
+}
+/** Dnes už bylo spuštěno tolik kol, že další počká do zítřka (KOMPAS_LIMITS). */
+function kompas_runs_exhausted(int $child, ?int $now = null): bool
+{
+    return kompas_count('kompas_runs', $child, 'started_at', date('Y-m-d H:i:s', ($now ?? time()) - 86400)) >= KOMPAS_LIMITS['runs_day'];
+}
+/** Začne kolo. Vrací id kola, nebo null (není z čeho vybírat – typicky žádné chyby k opravě – nebo je vyčerpaný denní strop kol). */
 function kompas_run_start(int $child, string $mode, ?callable $shuffle = null): ?int
 {
+    if (kompas_runs_exhausted($child)) {
+        return null;
+    }
     if (!isset(KOMPAS_MODES[$mode]) || !($ids = kompas_pick($child, $mode, $shuffle))) {
         return null;
     }
@@ -591,6 +607,9 @@ function kompas_test_add(int $child, string $date, string $m, string $cj, string
     if ($vals['m'] === null && $vals['cj'] === null) {
         return 'Vyplňte body aspoň z jednoho předmětu.';
     }
+    if (kompas_count('kompas_tests', $child) >= KOMPAS_LIMITS['tests']) {
+        return 'Zapsaných testů je už ' . KOMPAS_LIMITS['tests'] . '. Starší smažte, ať je místo pro nové.';
+    }
     kq('INSERT INTO kompas_tests (child_id, date, m, cj, note) VALUES (?,?,?,?,?)', [$child, $date, $vals['m'], $vals['cj'], mb_substr(trim($note), 0, 80)]);
     return null;
 }
@@ -633,6 +652,9 @@ function kompas_school_add(int $child, string $name, string $limit, string $year
     $name = trim($name);
     if ($name === '' || mb_strlen($name) > 80 || !ctype_digit($limit) || (int) $limit > 100 || !ctype_digit($year) || (int) $year < 2015 || (int) $year > (int) date('Y') + 1) {
         return 'Zadejte název školy, hranici 0–100 bodů a rok, ke kterému hranice patří.';
+    }
+    if (kompas_count('kompas_schools', $child) >= KOMPAS_LIMITS['schools']) {
+        return 'Škol je v seznamu už ' . KOMPAS_LIMITS['schools'] . '. Některou smažte, ať je místo pro novou.';
     }
     kq('INSERT INTO kompas_schools (child_id, name, limit_pts, year) VALUES (?,?,?,?)', [$child, $name, (int) $limit, (int) $year]);
     return null;

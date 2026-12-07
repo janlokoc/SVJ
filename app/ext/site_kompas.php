@@ -358,7 +358,7 @@ Pokud pozvánku nečekáte, tento e-mail smažte.
     if ($PATH === '/kompas/start' && $METHOD === 'POST') {
         $run = kompas_run_start($cid, post('rezim'));
         if (!$run) {
-            flash(post('rezim') === 'chyby' ? 'Žádné chyby k opravě – všechno, co se nepovedlo, už je opravené.' : 'Tento trénink se nepodařilo spustit.', 'info');
+            flash(kompas_runs_exhausted($cid) ? 'Na dnešek je trénování dost – další kolo půjde spustit zítra.' : (post('rezim') === 'chyby' ? 'Žádné chyby k opravě – všechno, co se nepovedlo, už je opravené.' : 'Tento trénink se nepodařilo spustit.'), 'info');
             $go('/kompas');
         }
         $go('/kompas/kolo/' . $run);
@@ -418,8 +418,11 @@ Pokud pozvánku nečekáte, tento e-mail smažte.
     // ---------- Testy naostro: cvičné testy na čas a oficiální testy (app/ext/kompaszk_lib.php) ----------
     if ($PATH === '/kompas/testy') {
         if ($METHOD === 'POST') {
-            if (post('akce') === 'start' && ($aid = kompas_attempt_start($cid, post('test')))) {
-                $go('/kompas/test/' . $aid);
+            if (post('akce') === 'start') {
+                if ($aid = kompas_attempt_start($cid, post('test'))) {
+                    $go('/kompas/test/' . $aid);
+                }
+                kompas_exam(post('test')) && flash('Testů na nečisto bylo za posledních 24 hodin už ' . KOMPAS_LIMITS['attempts_day'] . '. Další půjde spustit zítra.', 'info');
             }
             if (post('akce') === 'oficialni-smazat') {
                 kompas_official_delete($cid, (int) post('id'));

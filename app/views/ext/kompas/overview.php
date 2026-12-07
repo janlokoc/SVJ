@@ -83,7 +83,7 @@ $weeklyChart = kompas_chart_weekly($stats['weekly']); $examChart = kompas_chart_
   <?php if ($tests): ?>
   <div class="k-scroll"><table class="k-table"><thead><tr><th>Datum</th><th>Matematika</th><th>Čeština</th><th>Celkem</th><th>Poznámka</th><th></th></tr></thead><tbody>
   <?php foreach (array_reverse($tests) as $t): ?><tr><td><?= e(cz_date($t['date'])) ?></td><td><?= $t['m'] ?? '–' ?></td><td><?= $t['cj'] ?? '–' ?></td><td><?= $t['total'] !== null ? '<strong>' . (int) $t['total'] . '</strong>' : '–' ?></td><td><?= e($t['note']) ?></td>
-    <td><form method="post" action="/kompas/prehled"><?= csrf_field() ?><input type="hidden" name="akce" value="test-smazat"><input type="hidden" name="id" value="<?= (int) $t['id'] ?>"><button class="k-link" type="submit" aria-label="Smazat test z <?= e(cz_date($t['date'])) ?>">Smazat</button></form></td></tr><?php endforeach ?>
+    <td><?php if (empty($GLOBALS['KOMPAS']['kid'])): ?><form method="post" action="/kompas/prehled"><?= csrf_field() ?><input type="hidden" name="akce" value="test-smazat"><input type="hidden" name="id" value="<?= (int) $t['id'] ?>"><button class="k-link" type="submit" aria-label="Smazat test z <?= e(cz_date($t['date'])) ?>">Smazat</button></form><?php endif ?></td></tr><?php endforeach ?>
   </tbody></table></div>
   <?php endif ?>
   <form method="post" action="/kompas/prehled" class="k-form k-inline"><?= csrf_field() ?><input type="hidden" name="akce" value="test">
@@ -102,7 +102,7 @@ $weeklyChart = kompas_chart_weekly($stats['weekly']); $examChart = kompas_chart_
   <?php foreach ($schools as $s): $gap = $examTrend['total'] !== null ? (int) $examTrend['total'] - (int) $s['limit_pts'] : null; ?>
     <tr><td><?= e($s['name']) ?></td><td><?= (int) $s['limit_pts'] ?> b.</td><td><?= (int) $s['year'] ?></td>
       <td><?= $gap === null ? '–' : ($gap >= 0 ? '✓ nad hranicí o ' . $gap . ' b.' : 'chybí ' . (-$gap) . ' b.') ?></td>
-      <td><form method="post" action="/kompas/prehled"><?= csrf_field() ?><input type="hidden" name="akce" value="skola-smazat"><input type="hidden" name="id" value="<?= (int) $s['id'] ?>"><button class="k-link" type="submit" aria-label="Smazat školu <?= e($s['name']) ?>">Smazat</button></form></td></tr>
+      <td><?php if (empty($GLOBALS['KOMPAS']['kid'])): ?><form method="post" action="/kompas/prehled"><?= csrf_field() ?><input type="hidden" name="akce" value="skola-smazat"><input type="hidden" name="id" value="<?= (int) $s['id'] ?>"><button class="k-link" type="submit" aria-label="Smazat školu <?= e($s['name']) ?>">Smazat</button></form><?php endif ?></td></tr>
   <?php endforeach ?>
   </tbody></table></div>
   <p class="k-muted">Hranice z minulých let jsou jen orientační – každý rok se liší.</p>

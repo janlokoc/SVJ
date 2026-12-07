@@ -369,6 +369,9 @@ function kompas_attempt_start(int $child, string $examId, ?int $now = null): ?in
         }
         kompas_attempt_close(kompas_attempt($child, (int) $open['id']), $now, true);   // čas vypršel bez odevzdání
     }
+    if (kompas_count('kompas_attempts', $child, 'started_at', $now - 86400) >= KOMPAS_LIMITS['attempts_day']) {
+        return null;   // denní strop testů na nečisto
+    }
     kq('INSERT INTO kompas_attempts (child_id, exam_id, subject, started_at, deadline) VALUES (?,?,?,?,?)', [$child, $examId, $t['subject'], $now, $now + 60 * (int) $t['minutes']]);
     return (int) kompas_pdo()->lastInsertId();
 }
@@ -510,6 +513,9 @@ function kompas_official_add(int $child, string $ref, string $date, array $point
         $score = (int) $total;
     }
     kompas_exam_schema();
+    if (kompas_count('kompas_official', $child) >= KOMPAS_LIMITS['official']) {
+        return 'Oficiálních výsledků je už ' . KOMPAS_LIMITS['official'] . '. Starší smažte, ať je místo pro nové.';
+    }
     kq('INSERT INTO kompas_official (child_id, ref, subject, date, points, score) VALUES (?,?,?,?,?,?)', [$child, $ref, $o['s'], $date, json_encode($clean), $score]);
     return null;
 }

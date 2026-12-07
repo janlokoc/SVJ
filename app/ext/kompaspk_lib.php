@@ -174,6 +174,9 @@ function kompas_pk_register_options(array $acc): array
 function kompas_pk_register(array $acc, string $clientB64, string $attB64, string $name): string
 {
     kompas_pk_schema();
+    if ((int) kq('SELECT COUNT(*) FROM kompas_passkeys WHERE account_id = ?', [(int) $acc['id']])->fetchColumn() >= KOMPAS_LIMITS['passkeys']) {
+        return 'Zařízení s otiskem je už ' . KOMPAS_LIMITS['passkeys'] . '. Nejdřív některé odeberte.';
+    }
     try {
         $client = b64u_dec($clientB64);
         kompas_pk_client($client, 'webauthn.create', 'kpk_reg');
