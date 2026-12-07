@@ -9,6 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.07.1', 'date' => '2026-12-07', 'pending' => true, 'title' => 'Bezpečnější formuláře', 'items' => [
+        ['fix', 'Po návratu tlačítkem Zpět jde formulář pro sčítání hlasovacích lístků na shromáždění a formulář Úkoly ze zápisu znovu vyplnit a odeslat – dřív z tabulky zmizela políčka.'],
+        ['fix', 'Cizí web už nemůže návštěvníkovi předvyplnit formulář na webu domu a PIN firmy se po vypršení formuláře nikde neuchovává.'],
+        ['fix', 'Přihlášenému, kterému formulář vypršel, se napsaný text opravdu vrátí do formuláře.'],
+    ]],
     ['version' => '2026.12.06.3', 'date' => '2026-12-06', 'title' => 'Dostupnost i u nově hlídaného webu', 'items' => [
         ['fix', 'Stránka Stav služby ukazuje procenta dostupnosti i za období, které se měří teprve pár dní, a během právě probíhajícího výpadku poslední známá čísla místo 0 %.'],
     ]],
