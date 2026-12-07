@@ -28,8 +28,16 @@ const KOMPAS_MAX_CHILDREN = 6;
 const KOMPAS_RESET_TTL = 3600;
 /** Nejdelší trvání přihlášení v relaci (od přihlášení); pak se obnoví jen ze zapamatovaného zařízení (cookie „zůstat přihlášen“). */
 const KOMPAS_SESSION_MAX = 30 * 86400;
-/** Zástupný otisk hesla: u neexistujícího e-mailu se heslo ověří proti němu, aby odpověď trvala stejně jako u existujícího účtu. */
-const KOMPAS_DUMMY_HASH = '$2y$10$C4BMy03hcMtK9CFCRzNKyeUqonqPkCEfqd5lrmYk44KRgSrNXtm5y';
+/**
+ * Zástupný otisk hesla: u neexistujícího e-mailu se heslo ověří proti němu, aby odpověď trvala stejně jako u existujícího účtu.
+ * Stejná náročnost jako nová hesla (PHP 8.4 má výchozí náročnost bcryptu 12, starší verze 10).
+ */
+function kompas_dummy_hash(): string
+{
+    return (defined('PASSWORD_BCRYPT_DEFAULT_COST') ? PASSWORD_BCRYPT_DEFAULT_COST : 10) >= 12
+        ? '$2y$12$pMwibvwQ2cTYZRxT4r69LOi2/Cll67gNfPbgMDHLpTf8MZK8OL8Su'
+        : '$2y$10$C4BMy03hcMtK9CFCRzNKyeUqonqPkCEfqd5lrmYk44KRgSrNXtm5y';
+}
 
 function kompas_file(): string
 {
@@ -154,7 +162,7 @@ function kompas_register(string $email, string $pass, string $pass2): array
 function kompas_login(string $email, string $pass): ?int
 {
     $a = kq('SELECT id, pass_hash FROM kompas_accounts WHERE email = ?', [mb_strtolower(trim($email))])->fetch();
-    $ok = password_verify($pass, $a ? (string) $a['pass_hash'] : KOMPAS_DUMMY_HASH);   // i bez účtu: stejně dlouhá odpověď
+    $ok = password_verify($pass, $a ? (string) $a['pass_hash'] : kompas_dummy_hash());   // i bez účtu: stejně dlouhá odpověď
     if (!$a || !$ok) {
         return null;
     }

@@ -173,7 +173,7 @@ final class KompasBezpecnostTest extends TestCase
 
     public function testUnknownEmailLoginTakesAsLongAsWrongPassword(): void
     {
-        $info = password_get_info(KOMPAS_DUMMY_HASH);
+        $info = password_get_info(kompas_dummy_hash());
         $this->assertSame('bcrypt', $info['algoName']);
         $real = (string) kq('SELECT pass_hash FROM kompas_accounts WHERE id = ?', [$this->acc])->fetchColumn();
         $this->assertSame(password_get_info($real)['options']['cost'], $info['options']['cost'], 'stejná náročnost jako skutečná hesla');
