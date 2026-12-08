@@ -1664,13 +1664,13 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 
 /* Úvodní stránka: dálkové odečty */
 .lpx-law { display: inline-block; background: var(--accent-soft); color: var(--accent); padding: .2rem .6rem; border-radius: 4px; }
-/* Číslované kroky – jedna podoba v celé službě (odečty, shromáždění v úvodu, stránka o spotřebě):
-   číslo v kruhu, název kroku na vlastním řádku, popis tlumeně pod ním, vše v kartě. */
-.lpx-auto { list-style: none; counter-reset: a; padding: 0; margin: 1.4rem 0 1rem; display: grid; gap: .8rem; }
-.lpx-auto li { counter-increment: a; position: relative; padding: 1rem 1.15rem 1.05rem 3.7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--muted); line-height: 1.5; }
-.lpx-auto li strong { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: .2rem; }
-.lpx-auto li::before { content: counter(a); position: absolute; left: 1.1rem; top: 1rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-weight: 800; display: grid; place-items: center; font-size: 1rem; }
-.lpx-auto-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+/* Číslované kroky: jedna podoba v celé službě (odečty, shromáždění v úvodu, stránka o spotřebě).
+   Číslo, název kroku na vlastním řádku, popis pod ním; bez karet, ať stránka není samá krabička. */
+.lpx-auto { list-style: none; counter-reset: a; padding: 0; margin: 1.4rem 0 1.2rem; display: grid; gap: 1.1rem; }
+.lpx-auto li { counter-increment: a; position: relative; padding-left: 3rem; color: var(--muted); line-height: 1.55; }
+.lpx-auto li strong { display: block; color: var(--ink); font-size: 1.08rem; margin-bottom: .15rem; }
+.lpx-auto li::before { content: counter(a); position: absolute; left: 0; top: .1rem; width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--primary); color: var(--primary); font-weight: 800; display: grid; place-items: center; font-size: 1rem; }
+.lpx-auto-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
 @media (max-width: 900px) { .lpx-auto-row { grid-template-columns: minmax(0, 1fr); } }
 .lpx-fineprint { font-size: .9rem; color: var(--muted); }
 .lpx-meter-media { position: relative; padding: 0 2.5rem 3rem 0; }
@@ -3139,3 +3139,12 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .lpx-video-label { font-weight: 700; margin-right: auto; }
 .lpx-hero-steps { margin-top: clamp(2.5rem, 2rem + 2.5vw, 4rem); }
 [data-site="sluzba"] .lpx-hero-steps h2 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.6rem); line-height: 1.08; margin: 0 0 .8rem; max-width: 24ch; }
+
+/* Sekce AI na úvodní stránce: dva krátké seznamy (výbor, obyvatelé) místo mřížky karet se štítky. */
+.lpx-ai-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 3rem; margin: 2rem 0 1.5rem; }
+[data-site="sluzba"] .lpx-ai-list h3 { font-size: 1.25rem; margin: 0 0 .6rem; padding-bottom: .5rem; border-bottom: 2px solid var(--primary); }
+.lpx-ai-list dl { margin: 0; }
+.lpx-ai-list dt { font-weight: 700; color: var(--ink); margin-top: 1rem; }
+.lpx-ai-list dd { margin: .2rem 0 0; color: var(--muted); line-height: 1.55; }
+.lpx-ai-own { max-width: 62rem; padding: 1.1rem 1.3rem; border-left: 4px solid var(--primary); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; line-height: 1.6; }
+@media (max-width: 900px) { .lpx-ai-list { grid-template-columns: minmax(0, 1fr); } }

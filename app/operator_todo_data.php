@@ -207,6 +207,14 @@ return [
         'Pak napište do chatu „klíč je uložený“ (projeví se nejpozději v novém sezení) – vyberu 2–3 české hlasy na ukázku a po Vašem výběru video znovu sestavím (obraz zůstane).',
         'Tady klikněte na „Hotovo“.',
     ], '', 'zdarma v měsíčním limitu Googlu (neověřeno), jinak haléře', '', ''],
+    'kdo-za-tim' => ['Úvodní stránka: kdo za službou stojí', 'Výbor svěřuje webu údaje celého domu a chce vědět, kdo je na druhé straně. Jméno, pár vět a fotka udělají z úvodní stránky službu konkrétního člověka, ne anonymní šablonu. Sekce se zobrazí sama, jakmile ji vyplníte.', [
+        'V konzoli otevřete Obchod → Kdo za tím stojí.',
+        'Vyplňte jméno (stačí křestní) a kdo jste, např. „zakladatel, člen výboru SVJ“.',
+        'Příběh napište vlastními slovy, 3–5 vět: proč služba vznikla, jaký problém jste sami řešili, pro koho je. Pište, jak mluvíte – právě to stránku odliší od vygenerované.',
+        'Nahrajte fotku obličeje (čtvercovou). Bez fotky to funguje také, ale s ní je to důvěryhodnější.',
+        'Doporučení od výborů přidávejte jen skutečná a se souhlasem dotyčného (jméno, dům). Vymyšlená doporučení nikdy.',
+        'Stav níže se změní sám, jakmile sekce na úvodní stránce bude.',
+    ], '', 'zdarma', '', ''],
     'isir' => ['Insolvenční rejstřík (ISIR)', 'Hlídání insolvencí vlastníků – veřejná služba, žádný účet ani smlouva.', [
         'Nic zařizovat nemusíte.',
         'Jen ověřte na produkci v jednom domě: Insolvence vlastníků → přidat fyzickou osobu → „Zkontrolovat teď“, že se vrátí výsledek (pole pro fyzické osoby nešlo ověřit proti živé službě).',

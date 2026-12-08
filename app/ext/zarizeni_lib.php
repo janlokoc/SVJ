@@ -56,6 +56,9 @@ function operator_todo(): array
             $ready = pset('twa_package') !== '' && pset('twa_sha256') !== '';
         } elseif ($key === 'kompas') {
             $ready = kompas_enabled();
+        } elseif ($key === 'kdo-za-tim') {
+            $ready = function_exists('about_has_content') && about_has_content();
+            $missing = $ready ? '' : 'Sekce „Kdo za tím stojí“ zatím nemá obsah, na úvodní stránce se nezobrazuje.';
         } elseif ($key === 'isir') {
             $ready = true;
         } else {
