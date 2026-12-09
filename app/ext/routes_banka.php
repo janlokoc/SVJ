@@ -30,6 +30,20 @@ $fioPage = function () {
             flash($ok ? 'Staženo: ' . $text . '.' : $text, $ok ? 'ok' : 'error');
             redirect('/admin/banka');
         }
+        // Starší historie než 90 dní: Fio ji vydá jen krátce po povolení v internetovém bankovnictví.
+        if ($action === 'history' && ($acc = fio_account($id)) && (int) $acc['active']) {
+            $from = fio_history_from((string) post('from'));
+            if ($from === null) {
+                flash('Zadejte den, od kterého chcete pohyby stáhnout (nejpozději včera).', 'error');
+            } else {
+                [$ok, $text] = fio_sync($id, null, $from);
+                if ($ok) {
+                    audit('Bankovní účty: starší historie', $acc['name'] . ' od ' . $from);
+                }
+                flash($ok ? 'Starší historie od ' . cz_date($from) . ' stažena: ' . $text . '.' : $text, $ok ? 'ok' : 'error');
+            }
+            redirect('/admin/banka#historie');
+        }
         if ($action === 'disconnect' && ($acc = fio_account($id))) {
             fio_account_disconnect($id);
             audit('Bankovní účty: odpojení účtu', (string) $acc['name']);

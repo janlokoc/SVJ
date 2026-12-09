@@ -102,6 +102,53 @@ final class FioBankTest extends TestCase
         return bin2hex(random_bytes(4));
     }
 
+    // ---------- Starší historie ----------
+
+    /** Tlačítko „Stáhnout starší historii“: dotaz od zvoleného dne (ne jen 90 dní), bez odemčení 422 → srozumitelná rada. */
+    public function testOlderHistoryFromChosenDay(): void
+    {
+        $id = $this->account();
+        $this->fake([[200, self::statement([])]]);
+        [$ok] = fio_sync($id, '2026-12-02');
+        $this->assertTrue($ok);
+        $this->assertStringContainsString('/periods/' . self::TOKEN . '/2026-09-04/2026-12-02/', $this->calls[0][0], 'denně jen 90 dní');
+
+        $txId = 7700000 + random_int(1, 99999);
+        $this->tx[] = 'fio-' . $txId;
+        $this->fake([[200, self::statement([['id' => $txId, 'date' => '2025-02-03+0100', 'amount' => 1500.0, 'acc' => '19-2000145399', 'bank' => '0800']])]]);
+        [$ok, $text] = fio_sync($id, '2026-12-02', '2025-01-01');
+        $this->assertTrue($ok, $text);
+        $this->assertStringContainsString('/periods/' . self::TOKEN . '/2025-01-01/2026-12-02/', $this->calls[0][0]);
+        $this->assertSame(1, (int) val('SELECT COUNT(*) FROM bank_tx WHERE account_id = ? AND tx_date = ?', [$id, '2025-02-03']));
+        [$ok] = fio_sync($id, '2026-12-02', '2025-01-01');
+        $this->assertSame(1, (int) val('SELECT COUNT(*) FROM bank_tx WHERE account_id = ? AND tx_date = ?', [$id, '2025-02-03']), 'pohyb se nezdvojí');
+
+        $this->fake([[422, '']]);
+        [$ok, $text] = fio_sync($id, '2026-12-02', '2025-01-01');
+        $this->assertFalse($ok);
+        $this->assertSame(FIO_HISTORY_DENIED, $text);
+        $this->assertStringContainsString('ikonu zámku', $text);
+        $this->assertStringContainsString('10 minut', $text);
+        $this->fake([[409, '']]);
+        [, $text] = fio_sync($id, '2026-12-02', '2025-01-01');
+        $this->assertStringContainsString('30 sekund', $text, 'jiné chyby beze změny');
+    }
+
+    public function testOlderHistoryDateValidation(): void
+    {
+        $this->assertSame('2025-01-01', fio_history_from('2025-01-01', '2026-12-02'));
+        $this->assertNull(fio_history_from('2026-12-02', '2026-12-02'), 'dnešek ne');
+        $this->assertNull(fio_history_from('1999-12-31', '2026-12-02'));
+        $this->assertNull(fio_history_from('nesmysl', '2026-12-02'));
+        $root = dirname(__DIR__, 2);
+        $routes = (string) file_get_contents($root . '/app/ext/routes_banka.php');
+        $this->assertStringContainsString("\$action === 'history'", $routes);
+        $this->assertStringContainsString('fio_history_from(', $routes);
+        $view = (string) file_get_contents($root . '/app/views/ext/bank/fio.php');
+        $this->assertStringContainsString('Stáhnout starší historii', $view);
+        $this->assertStringContainsString('name="action" value="history"', $view);
+    }
+
     // ---------- Čtení výpisu ----------
 
     public function testParseIncomingOutgoingDatesAndBalance(): void

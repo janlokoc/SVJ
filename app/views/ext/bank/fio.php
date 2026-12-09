@@ -23,6 +23,21 @@ $today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['ac
     </div>
     <?php endforeach ?>
   </div>
+  <section class="card fio-history" id="historie">
+    <h2>Starší historie</h2>
+    <p>Automaticky se stahuje jen posledních 90 dní – starší pohyby Fio vydá, až je v internetovém bankovnictví povolíte. Hodí se po prvním propojení, aby zpráva o hospodaření měla celý rok.</p>
+    <ol class="fio-history-steps" data-fio-steps>
+      <li>V internetovém bankovnictví Fio klikněte vpravo nahoře na <strong>Nastavení</strong> a otevřete záložku <strong>API</strong>.</li>
+      <li>U tokenu, který jste sem vložili, klikněte na <strong>ikonu zámku</strong> a vzniklý pokyn autorizujte (SMS nebo potvrzení v aplikaci). Historie je pak 10 minut přístupná.</li>
+      <li>Do 10 minut zvolte níže účet a den, od kterého chcete pohyby, a klikněte na „Stáhnout starší historii“.</li>
+    </ol>
+    <form method="post" class="form inline-fields" action="<?= url('/admin/banka') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="history">
+      <label>Účet <select name="id"><?php foreach ($active as $a): ?><option value="<?= (int) $a['id'] ?>"><?= e($a['name']) ?></option><?php endforeach ?></select></label>
+      <label>Od dne <input type="date" name="from" value="<?= e((date('Y', strtotime($today)) - 1) . '-01-01') ?>" min="2000-01-01" max="<?= e(date('Y-m-d', strtotime($today) - 86400)) ?>" required></label>
+      <button class="btn" type="submit">Stáhnout starší historii</button>
+    </form>
+    <p class="hint">Pohyby, které už web má, se nezdvojí. Příchozí platby se spárují s jednotkami stejně jako při denním stažení. Banka vydá najednou nejvýš 50 000 pohybů a jeden dotaz za 30 sekund – u velmi dlouhé historie zvolte kratší období. Postup v bankovnictví je podle dokumentace Fio API (verze 16. 10. 2025); obrazovky banky se mohou změnit.</p>
+  </section>
   <?php if (array_filter($active, fn($a) => $a['kind'] === 'fond')): ?><p class="hint">Zůstatek účtu „Fond oprav“ se po každém stažení sám zapíše do <a href="<?= url('/admin/plan-oprav') ?>">Plánu oprav</a> jako stav fondu.</p><?php endif ?>
   <?php else: ?>
   <p class="empty">Zatím není připojený žádný účet. Stačí token z internetového bankovnictví Fio – postup je v nápovědě.</p>

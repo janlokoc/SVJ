@@ -26,6 +26,7 @@ const FIO_KINDS = ['provozni' => 'Provozní účet', 'fond' => 'Fond oprav', 'ji
 const FIO_TOKEN_DAYS = 180;      // nejdelší platnost tokenu (dokumentace Fio, kap. 2)
 const FIO_WARN_DAYS = 14;        // upozornění před koncem platnosti tokenu
 const FIO_HISTORY_DAYS = 89;     // bez odemčení v bankovnictví jen posledních 90 dní
+const FIO_HISTORY_DENIED = 'Banka starší pohyby nevydala, protože přístup ke kompletní historii není odemčený. V internetovém bankovnictví Fio otevřete Nastavení → API, u tokenu klikněte na ikonu zámku, pokyn autorizujte a do 10 minut klikněte znovu.';
 const FIO_PAYMENT_STANDARD = '431001';
 
 function fio_ready(?PDO $pdo = null): void
@@ -238,30 +239,40 @@ function fio_parse(string $json): array|string
     }
     return ['info' => $info, 'txs' => $txs];
 }
-/** Stáhne pohyby účtu (od posledního úspěšného stažení s rezervou, nejvýš 90 dní zpět). Vrací rozebraný výpis, nebo chybu. */
-function fio_fetch(array $acc, ?string $today = null): array|string
+/**
+ * Stáhne pohyby účtu (od posledního úspěšného stažení s rezervou, nejvýš 90 dní zpět). Vrací rozebraný výpis, nebo chybu.
+ * $from = starší historie od zvoleného dne (tlačítko „Stáhnout starší historii“); Fio ji vydá jen krátce po povolení
+ * v internetovém bankovnictví.
+ */
+function fio_fetch(array $acc, ?string $today = null, ?string $from = null): array|string
 {
     $today ??= date('Y-m-d');
     $token = fio_token((int) $acc['id']);
     if (!fio_token_valid($token)) {
         return 'Token Fio API chybí nebo nemá správný tvar.';
     }
-    $from = date('Y-m-d', strtotime($today) - FIO_HISTORY_DAYS * 86400);
-    if (valid_date((string) $acc['last_ok'])) {
-        $from = max($from, date('Y-m-d', strtotime((string) $acc['last_ok']) - 7 * 86400));
+    $history = $from !== null;
+    if (!$history) {
+        $from = date('Y-m-d', strtotime($today) - FIO_HISTORY_DAYS * 86400);
+        if (valid_date((string) $acc['last_ok'])) {
+            $from = max($from, date('Y-m-d', strtotime((string) $acc['last_ok']) - 7 * 86400));
+        }
     }
     [$status, $body] = fio_http(fio_base() . '/periods/' . $token . '/' . $from . '/' . $today . '/transactions.json');
+    if ($history && $status === 422) {   // dokumentace Fio API (verze 16. 10. 2025), kap. 8: data starší 90 dní bez odemčení
+        return FIO_HISTORY_DENIED;
+    }
     return fio_http_error($status) ?? fio_parse($body);
 }
 /** Stáhne a uloží pohyby jednoho účtu; zapíše výsledek k účtu. Vrací text výsledku a zda se povedlo: [ok, text]. */
-function fio_sync(int $accountId, ?string $today = null): array
+function fio_sync(int $accountId, ?string $today = null, ?string $from = null): array
 {
     $today ??= date('Y-m-d');
     $acc = fio_account($accountId);
     if (!$acc || !(int) $acc['active']) {
         return [false, 'Účet není připojený.'];
     }
-    $r = fio_fetch($acc, $today);
+    $r = fio_fetch($acc, $today, $from);
     $now = date('Y-m-d H:i:s');
     if (is_string($r)) {
         q('UPDATE bank_accounts SET last_at = ?, last_result = ? WHERE id = ?', [$now, mb_substr($r, 0, 255), $accountId]);
@@ -523,4 +534,11 @@ function fio_dashboard_html(): string
         $out .= '<div class="flash flash-info">Nespárované příchozí platby z banky: ' . $n . '. <a href="' . url('/admin/platby#banka') . '">Přiřadit k jednotkám</a></div>';
     }
     return $out;
+}
+
+/** Den, od kterého lze chtít starší historii: platné datum mezi 1. 1. 2000 a včerejškem; jinak null. */
+function fio_history_from(string $from, ?string $today = null): ?string
+{
+    $today ??= date('Y-m-d');
+    return valid_date($from) && $from >= '2000-01-01' && $from < $today ? $from : null;
 }

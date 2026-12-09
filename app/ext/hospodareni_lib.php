@@ -340,7 +340,7 @@ function hosp_checks(array $r, ?string $today = null): array
         $add('banka', 1, 'Web nezná zůstatky na bankovních účtech – zpráva bude bez nich. Připojte účet Fio (Bankovní účty), nebo zůstatky uveďte v komentáři.', '/admin/banka');
     } else {
         $bad = array_filter($r['accounts'], fn($a) => !$a['complete']);
-        $add('banka', count($bad), 'U účtu ' . implode(', ', array_map(fn($a) => $a['name'], $bad)) . " nemá web všechny pohyby za rok $y nebo zůstatek po jeho konci – zůstatky nemusí sedět. Stáhněte pohyby za celý rok (ve Fio je třeba odemknout starší data), nebo vysvětlete.", '/admin/banka');
+        $add('banka', count($bad), 'U účtu ' . implode(', ', array_map(fn($a) => $a['name'], $bad)) . " nemá web všechny pohyby za rok $y nebo zůstatek po jeho konci – zůstatky nemusí sedět. Stáhněte pohyby za celý rok tlačítkem Stáhnout starší historii v Bankovních účtech, nebo vysvětlete.", '/admin/banka#historie');
     }
     $t = $r['unit_totals'];
     $nu = (int) $t['stale'] + (int) $t['unknown'];
