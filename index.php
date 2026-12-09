@@ -536,6 +536,10 @@ foreach (FEATURES as $key => [$label, $public, $adminPaths]) {
     }
 }
 
+// Návštěvnost webů domů pro konzoli provozovatele (jen součty za den, dům a skupinu – app/ext/navstevnost_lib.php).
+if (TENANT !== '' && empty($GLOBALS['DEMO']) && function_exists('house_visit_track')) {
+    house_visit_track(TENANT, $METHOD, $PATH);
+}
 $tmark('routes');
 foreach ($routes as [$m, $pattern, $handler]) {
     if ($m === $METHOD && preg_match('#^' . $pattern . '$#', $PATH, $mm)) {

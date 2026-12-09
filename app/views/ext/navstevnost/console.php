@@ -1,7 +1,7 @@
 <?php /* Návštěvnost webu služby: $days, $v (visits_summary) */
-$srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-mail, aplikace)', 'web' => 'z vlastních stránek'][$s] ?? $s; ?>
+$srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-mail, aplikace)', 'web domu' => 'z webu domu (odkaz z webu existujícího SVJ)', 'web' => 'z vlastních stránek'][$s] ?? $s; ?>
 <div class="wrap page">
-  <?php $statsLead = 'Kolikrát si lidé zobrazili stránky webu služby a odkud přišli. Bez cookies a bez IP adres – ukládají se jen součty za den, stránku a zdroj, proto web nepotřebuje souhlasovou lištu. Roboti a Vaše vlastní návštěvy se nepočítají.'; $statsDays = $days; $statsPath = '/navstevnost'; require __DIR__ . '/../../platform/_stats_head.php'; ?>
+  <?php $statsLead = 'Kolikrát si lidé zobrazili stránky webu služby a odkud přišli; níže zvlášť používání webů jednotlivých domů. Bez cookies a bez IP adres – ukládají se jen součty za den, stránku a zdroj, proto web nepotřebuje souhlasovou lištu. Roboti a Vaše vlastní návštěvy se nepočítají.'; $statsDays = $days; $statsPath = '/navstevnost'; require __DIR__ . '/../../platform/_stats_head.php'; ?>
   <?php if (!$v['total']): ?><p class="empty">Za zvolené období zatím žádné návštěvy. Počítá se od nasazení počítadla (prosinec 2026).</p><?php else: ?>
   <ul class="stats-kpi">
     <li><strong><?= number_format($v['total'], 0, ',', ' ') ?></strong> zobrazení stránek</li>
@@ -34,5 +34,18 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
     <?php foreach ($v['days'] as $r): ?><tr><td data-label="Den"><?= e(cz_date($r['day'])) ?></td><td data-label="Zobrazení"><?= (int) $r['n'] ?></td><td data-label="Příchody"><?= (int) $r['entries'] ?></td></tr><?php endforeach ?>
   </tbody></table></div>
   <?php endif ?>
+  <h2>Weby domů</h2>
+  <?php $nf = fn(int $n) => number_format($n, 0, ',', ' '); ?>
+  <?php if (!$h['total']): ?><p class="empty">Za zvolené období žádná zobrazení webů domů. Počítá se od prosince 2026.</p><?php else: ?>
+  <ul class="stats-kpi">
+    <li><strong><?= $nf($h['total']) ?></strong> zobrazení stránek webů domů</li>
+    <?php foreach (HOUSE_VISIT_WHO as $k => $label): ?><li><strong><?= $nf($h['tot'][$k]) ?></strong> <?= e($label) ?></li><?php endforeach ?>
+  </ul>
+  <div class="table-scroll"><table class="table"><thead><tr><th>Dům</th><th>Veřejnost</th><th>Obyvatelé</th><th>Výbor</th><th>Celkem</th><th>Naposledy</th></tr></thead><tbody>
+    <?php foreach ($h['rows'] as $r): ?><tr><td data-label="Dům"><?= e($r['name']) ?></td><td data-label="Veřejnost"><?= (int) $r['host'] ?></td><td data-label="Obyvatelé"><?= (int) $r['obyvatel'] ?></td><td data-label="Výbor"><?= (int) $r['vybor'] ?></td><td data-label="Celkem"><?= (int) $r['n'] ?></td><td data-label="Naposledy"><?= e(cz_date($r['last'])) ?></td></tr><?php endforeach ?>
+  </tbody></table></div>
+  <?php endif ?>
+  <?php if ($h['quiet']): ?><p class="hint"><?= $nf($h['quiet']) ?> z <?= $nf($h['houses']) ?> aktivních webů domů za období nikdo neotevřel – mohou potřebovat pomoc s rozjezdem.</p><?php endif ?>
+  <p class="hint">Weby domů se počítají zvlášť a do čísel webu služby výše se nepřičítají. Veřejnost = nepřihlášení návštěvníci, obyvatelé = přihlášení vlastníci a nájemníci, výbor = správci webu. Podpora provozovatele, ukázkové weby a roboti se nepočítají; zase jen součty za den, bez cookies a IP adres.</p>
   <p class="hint">Odkaz s <code>?utm_source=nazev</code> (např. <code>spolecnyweb.cz/?utm_source=letak</code>) se v přehledu ukáže jako zdroj „letak“ – hodí se pro letáky, e-maily a příspěvky, kde prohlížeč odkazující stránku neposílá. Příspěvek bez odkazu se nepozná: kdo web dohledá, přijde „přímo“ nebo z vyhledávače.</p>
 </div>

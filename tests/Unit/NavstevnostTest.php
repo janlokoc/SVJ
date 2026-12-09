@@ -67,6 +67,7 @@ final class NavstevnostTest extends TestCase
         $days = 30;
         $v = visits_summary(30);
         $f = visits_funnel(30);
+        $h = house_visits_summary(30);
         $this->assertSame(1, visits_summary(0)['total'], '0 = celé období');
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/navstevnost/console.php';
@@ -104,11 +105,72 @@ final class NavstevnostTest extends TestCase
 
         $GLOBALS['PATH'] = '/navstevnost';
         ob_start();
-        render('ext/navstevnost/console', ['title' => 'Statistiky', 'days' => 7, 'v' => visits_summary(7), 'f' => $f]);
+        render('ext/navstevnost/console', ['title' => 'Statistiky', 'days' => 7, 'v' => visits_summary(7), 'f' => $f, 'h' => house_visits_summary(7)]);
         $html = (string) ob_get_clean();
         unset($GLOBALS['PATH']);
         $this->assertStringContainsString('Kde lidé odpadají', $html);
         $this->assertStringContainsString('tady ztrácíme nejvíc', $html);
         $this->assertStringContainsString('12 % z předchozího', $html);
+    }
+
+    /** Proklik z webu existujícího domu je zdroj „web domu“ (adresa /slug, subdoména i vlastní doména), ukázkový dům ne. */
+    public function testHouseRefererIsOwnSource(): void
+    {
+        pq("DELETE FROM tenants WHERE slug IN ('testdum-a', 'testdum-demo')");
+        pq("INSERT INTO tenants (slug, name, title, custom_domain, demo, created_at) VALUES ('testdum-a', 'SVJ Testovací 1', 'SVJ Testovací 1', 'svj-testovaci.cz', 0, '2026-12-01 10:00:00')");
+        pq("INSERT INTO tenants (slug, name, title, demo, created_at) VALUES ('testdum-demo', 'Ukázka', 'Ukázka', 1, '2026-12-01 10:00:00')");
+        $this->assertTrue(visit_house_referer('https://spolecnyweb.cz/testdum-a/aktuality', 'spolecnyweb.cz'));
+        $this->assertTrue(visit_house_referer('https://testdum-a.spolecnyweb.cz/', 'www.spolecnyweb.cz'));
+        $this->assertTrue(visit_house_referer('https://www.svj-testovaci.cz/', 'spolecnyweb.cz'));
+        $this->assertFalse(visit_house_referer('https://spolecnyweb.cz/cenik', 'spolecnyweb.cz'), 'stránka webu služby');
+        $this->assertFalse(visit_house_referer('https://spolecnyweb.cz/testdum-demo', 'spolecnyweb.cz'), 'ukázkový web');
+        $this->assertFalse(visit_house_referer('https://lide.cz/', 'spolecnyweb.cz'));
+        $this->assertFalse(visit_house_referer('', 'spolecnyweb.cz'));
+        pq("DELETE FROM tenants WHERE slug IN ('testdum-a', 'testdum-demo')");
+    }
+
+    /** Weby domů: počítají se zvlášť podle toho, kdo stránku zobrazil; podpora, API, soubory a roboti ne. */
+    public function testHouseVisitsCountedSeparately(): void
+    {
+        house_visits_schema();
+        pq('DELETE FROM house_visits');
+        pq("DELETE FROM tenants WHERE slug IN ('testdum-a', 'testdum-b')");
+        pq("INSERT INTO tenants (slug, name, title, demo, created_at) VALUES ('testdum-a', 'SVJ Testovací 1', 'SVJ Testovací 1', 0, '2026-12-01 10:00:00')");
+        pq("INSERT INTO tenants (slug, name, title, demo, created_at) VALUES ('testdum-b', 'SVJ Testovací 2', 'SVJ Testovací 2', 0, '2026-12-01 10:00:00')");
+        $ua = 'Mozilla/5.0 (Windows NT 10.0) Firefox/130.0';
+        $this->assertTrue(house_visit_countable('GET', '/aktuality/12', $ua));
+        $this->assertFalse(house_visit_countable('GET', '/aktuality', $ua, [], true), 'podpora provozovatele');
+        $this->assertFalse(house_visit_countable('POST', '/prihlaseni', $ua));
+        $this->assertFalse(house_visit_countable('GET', '/api/posts', $ua));
+        $this->assertFalse(house_visit_countable('GET', '/dokumenty/5/soubor.pdf', $ua));
+        $this->assertFalse(house_visit_countable('GET', '/', 'Mozilla/5.0 (compatible; SeznamBot/4.0)'));
+        foreach (['host', 'host', 'obyvatel', 'vybor'] as $who) {
+            house_visit_record('testdum-a', $who);
+        }
+        house_visit_record('testdum-b', 'host', date('Y-m-d', strtotime('-60 day')));
+        $h = house_visits_summary(30);
+        $this->assertSame(['host' => 2, 'obyvatel' => 1, 'vybor' => 1], $h['tot']);
+        $this->assertSame(4, $h['total']);
+        $this->assertSame('SVJ Testovací 1', $h['rows'][0]['name']);
+        $this->assertSame(1, (int) $h['rows'][0]['vybor']);
+        $this->assertGreaterThanOrEqual(1, $h['quiet'], 'dům B za 30 dní nikdo neotevřel');
+        $this->assertSame(5, house_visits_summary(0)['total']);
+        $this->assertSame(0, visits_summary(30)['total'], 'do webu služby se nepřičítá');
+
+        $days = 30;
+        $v = visits_summary(30);
+        $f = visits_funnel(30);
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/navstevnost/console.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('<h2>Weby domů</h2>', $html);
+        $this->assertStringContainsString('SVJ Testovací 1', $html);
+        pq('DELETE FROM house_visits');
+        pq("DELETE FROM tenants WHERE slug IN ('testdum-a', 'testdum-b')");
+    }
+
+    public function testHouseTrackingHookedIntoHouseWebs(): void
+    {
+        $this->assertStringContainsString('house_visit_track(TENANT, $METHOD, $PATH)', (string) file_get_contents(dirname(__DIR__, 2) . '/index.php'));
     }
 }

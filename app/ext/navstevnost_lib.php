@@ -69,6 +69,14 @@ function visit_track(string $method, string $path): void
         return;
     }
     $source = visit_source((string) ($_SERVER['HTTP_REFERER'] ?? ''), (string) ($_SERVER['HTTP_HOST'] ?? ''), $_GET);
+    if (in_array($source, ['web', 'přímo'], true) || str_contains($source, '.')) {
+        try {
+            if (visit_house_referer((string) ($_SERVER['HTTP_REFERER'] ?? ''), (string) ($_SERVER['HTTP_HOST'] ?? ''))) {
+                $source = VISIT_HOUSE_SOURCE;
+            }
+        } catch (Throwable $e) {
+        }
+    }
     register_shutdown_function(function () use ($path, $source) {
         if (http_response_code() !== 200) {
             return;
@@ -140,4 +148,112 @@ function visits_funnel(int $days = 30): array
     }
     unset($s);
     return ['steps' => $steps, 'leak' => $worst > 0 ? $leak : null, 'partial' => $from < VISIT_FUNNEL_SINCE];
+}
+
+
+/* ---------- Weby domů: odkud přišli na web služby a kolik se weby domů používají ---------- */
+
+/** Zdroj „web domu“: proklik z webu existujícího společenství (adresa /slug, subdoména slug.domena nebo vlastní doména domu). */
+const VISIT_HOUSE_SOURCE = 'web domu';
+/** Kdo si stránku webu domu zobrazil: nepřihlášený návštěvník, přihlášený obyvatel, výbor (správce webu). */
+const HOUSE_VISIT_WHO = ['host' => 'veřejnost', 'obyvatel' => 'obyvatelé', 'vybor' => 'výbor'];
+
+/** Přišel návštěvník z webu některého domu? Ukázkové weby se nepočítají. */
+function visit_house_referer(string $referer, string $ownHost): bool
+{
+    $host = strtolower((string) parse_url($referer, PHP_URL_HOST));
+    if ($host === '') {
+        return false;
+    }
+    $host = preg_replace('~^www\.~', '', $host);
+    $own = preg_replace('~^www\.~', '', strtolower($ownHost));
+    $slug = null;
+    if ($host === $own) {
+        $seg = explode('/', trim((string) parse_url($referer, PHP_URL_PATH), '/'))[0] ?? '';
+        $slug = preg_match('~^[a-z0-9-]{2,40}$~', $seg) ? $seg : null;
+    } elseif (str_ends_with($host, '.' . $own)) {
+        $slug = substr($host, 0, -strlen('.' . $own));
+    }
+    if ($slug !== null) {
+        return (bool) pq('SELECT 1 FROM tenants WHERE slug = ? AND demo = 0', [$slug])->fetchColumn();
+    }
+    return (bool) pq("SELECT 1 FROM tenants WHERE custom_domain <> '' AND custom_domain = ? AND demo = 0", [$host])->fetchColumn();
+}
+
+function house_visits_schema(): void
+{
+    static $done = false;
+    if (!$done) {
+        platform_db()->exec('CREATE TABLE IF NOT EXISTS house_visits (day TEXT NOT NULL, tenant TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, tenant, who))');
+        $done = true;
+    }
+}
+
+function house_visit_record(string $tenant, string $who, ?string $day = null): void
+{
+    house_visits_schema();
+    $day ??= date('Y-m-d');
+    pq('INSERT INTO house_visits (day, tenant, who, n) VALUES (?,?,?,1) ON CONFLICT (day, tenant, who) DO UPDATE SET n = n + 1', [$day, $tenant, $who]);
+    if (random_int(1, 500) === 1) {
+        pq('DELETE FROM house_visits WHERE day < ?', [date('Y-m-d', strtotime('-' . VISIT_KEEP_DAYS . ' day'))]);
+    }
+}
+
+/** Má se zobrazení stránky webu domu počítat? Jen GET stránky, ne roboti, přednačítání, podpora provozovatele ani API. */
+function house_visit_countable(string $method, string $path, string $ua, array $server = [], bool $support = false): bool
+{
+    if ($support || $method !== 'GET' || $ua === '' || preg_match(VISIT_BOTS, $ua)) {
+        return false;
+    }
+    if (strtolower((string) ($server['HTTP_PURPOSE'] ?? $server['HTTP_SEC_PURPOSE'] ?? '')) !== '') {
+        return false;
+    }
+    return (bool) preg_match('~^/[a-z0-9/._-]{0,120}$~', $path) && !preg_match('~\.(ico|txt|xml|png|jpe?g|webp|svg|css|js|json|ics|pdf)$|^/(api|mcp|cron|push|sw)(/|$)~', $path);
+}
+
+/** Zavolá se u webu domu: zobrazení se zapíše až po vykreslení, jen když stránka existuje (200, HTML). Bez cookies a IP. */
+function house_visit_track(string $tenant, string $method, string $path): void
+{
+    if ($tenant === '' || !house_visit_countable($method, $path, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), $_SERVER, function_exists('support_mode') && support_mode())) {
+        return;
+    }
+    register_shutdown_function(function () use ($tenant) {
+        if (http_response_code() !== 200) {
+            return;
+        }
+        foreach (headers_list() as $h) {
+            if (stripos($h, 'content-type:') === 0 && stripos($h, 'text/html') === false) {
+                return;
+            }
+        }
+        try {
+            $u = function_exists('user') ? user() : null;
+            house_visit_record($tenant, !$u ? 'host' : (($u['role'] ?? '') === 'admin' ? 'vybor' : 'obyvatel'));
+        } catch (Throwable $e) {
+            error_log('SVJ web, návštěvnost domu: ' . $e->getMessage());
+        }
+    });
+}
+
+/** Používání webů domů za období: součty podle toho, kdo stránky zobrazil, a tabulka po domech (bez ukázkových webů). */
+function house_visits_summary(int $days = 30): array
+{
+    house_visits_schema();
+    $from = $days > 0 ? date('Y-m-d', strtotime('-' . ($days - 1) . ' day')) : '0000-00-00';
+    $tot = array_fill_keys(array_keys(HOUSE_VISIT_WHO), 0);
+    foreach (pq('SELECT who, SUM(n) AS n FROM house_visits WHERE day >= ? GROUP BY who', [$from]) as $r) {
+        if (isset($tot[$r['who']])) {
+            $tot[$r['who']] = (int) $r['n'];
+        }
+    }
+    $rows = pq("SELECT v.tenant, COALESCE(t.name, v.tenant) AS name,
+            SUM(CASE WHEN v.who = 'host' THEN v.n ELSE 0 END) AS host,
+            SUM(CASE WHEN v.who = 'obyvatel' THEN v.n ELSE 0 END) AS obyvatel,
+            SUM(CASE WHEN v.who = 'vybor' THEN v.n ELSE 0 END) AS vybor,
+            SUM(v.n) AS n, MAX(v.day) AS last
+        FROM house_visits v LEFT JOIN tenants t ON t.slug = v.tenant
+        WHERE v.day >= ? AND COALESCE(t.demo, 0) = 0
+        GROUP BY v.tenant ORDER BY n DESC, v.tenant LIMIT 100", [$from])->fetchAll(PDO::FETCH_ASSOC);
+    $active = (int) pq('SELECT COUNT(*) FROM tenants WHERE demo = 0 AND active = 1')->fetchColumn();
+    return ['tot' => $tot, 'total' => array_sum($tot), 'rows' => $rows, 'houses' => $active, 'quiet' => max(0, $active - count($rows))];
 }
