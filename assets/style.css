@@ -3230,3 +3230,21 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 :where(details:not(.nav-more details)) > summary:hover::after { text-decoration-thickness: 2px; }
 :where(.details-action) > summary { color: var(--primary); font-weight: 600; }
 @media print { :where(details) > summary::after { display: none; } }
+
+/* Hospodaření za rok (app/ext/hospodareni_lib.php) */
+.hosp-years { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: 0 0 1rem; }
+.hosp-status.hosp-closed { background: var(--surface-2, #eef3f7); }
+.hosp-status.hosp-approved { background: var(--ok, #1f7a3a); color: #fff; }
+.hosp-checks { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.hosp-checks li { border-left: 4px solid var(--warn, #b45309); padding: .25rem .75rem; }
+.hosp-checks li.is-ok { border-left-color: var(--ok, #1f7a3a); }
+.hosp-checks p { margin: 0 0 .35rem; }
+.hosp-checks .mark { font-weight: 700; }
+.hosp-checks input[type=text] { width: 100%; }
+.hosp-comment { margin-top: 1rem; }
+.hosp-step + .hosp-step { border-top: 1px solid var(--line); margin-top: .75rem; padding-top: .75rem; }
+.hosp-budget { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.hosp-budget fieldset { align-self: start; align-content: start; }
+.hosp-budget label { display: grid; grid-template-columns: 1fr 8rem auto; gap: .5rem; align-items: center; margin: .35rem 0; }
+.hosp-budget input { text-align: right; }
+@media print { .hosp .card { break-inside: avoid; } }

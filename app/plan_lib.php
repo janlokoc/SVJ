@@ -30,7 +30,7 @@ const PLAN_LIMIT_DEFAULTS = [
 // zbytek se platí z AI kreditů (app/ai_lib.php, ai_quota_error).
 const PLAN_FEATURES = [
     // Ankety jsou od 12/2026 ve všech edicích (i Zdarma) – rychlý dotaz na sousedy patří k základu webu domu.
-    'platby' => ['premium', 'Platby na jednotku', 'Každý vlastník vidí své zálohy a nedoplatky, výbor posílá upomínky.', '~^/(admin/)?platby(/|$)~'],
+    'platby' => ['premium', 'Platby na jednotku', 'Každý vlastník vidí své zálohy a nedoplatky, výbor posílá upomínky.', '~^/(admin/)?(platby|hospodareni)(/|$)~'],
     'push' => ['standard', 'Upozornění do telefonu', 'Nové aktuality, zprávy od výboru a sousedů, změny u závad a měsíční spotřeba přímo na displej telefonu – web přidaný na plochu funguje jako aplikace.', null],
     // Odečty měřidel jsou od 12/2026 v základu ve všech edicích (import souboru od odečtové firmy, měsíční spotřeba na webu,
     // měsíční upozornění a doklad o doručení – povinná informace o spotřebě od 2027). Klíč 'odecty' hlídá jen rozšíření ve Standardu.

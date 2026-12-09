@@ -29,7 +29,7 @@ if (toggle && nav) {
 
 // Potvrzení před nevratnými akcemi (mazání, reset hesla)
 document.addEventListener('submit', (e) => {
-  let msg = e.target.dataset.confirm;
+  let msg = (e.submitter && e.submitter.dataset.confirm) || e.target.dataset.confirm;
   // Hromadný e-mail: před odesláním zopakuj, komu zpráva půjde
   if (e.submitter && e.submitter.hasAttribute('data-confirm-audience')) {
     const sel = e.target.querySelector('[name=audience]');

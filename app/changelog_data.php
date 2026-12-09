@@ -9,6 +9,12 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.09.3', 'date' => '2026-12-09', 'pending' => true, 'title' => 'Hospodaření za rok', 'items' => [
+        ['new', 'Zpráva o hospodaření za rok na jedno kliknutí (edice Premium): zůstatky na účtech, příjmy, výdaje podle kategorií, fond oprav a nedoplatky a přeplatky k 31. 12. – z údajů, které web už má. Jde vytisknout nebo uložit jako PDF.'],
+        ['new', 'Před uzavřením roku web zkontroluje, že čísla sedí: nespárované platby, platby bez faktury, nezaplacené a neschválené faktury, neúplné pohyby v bance. Co nejde vyřešit, výbor vysvětlí poznámkou.'],
+        ['new', 'Rozpočet na rok s průběžným plněním; návrh jde předvyplnit podle loňské skutečnosti.'],
+        ['new', 'Uzavřenou zprávu výbor zveřejní vlastníkům (jen součty, bez stavu jednotlivých bytů) a jedním kliknutím přidá do programu shromáždění body Zpráva o hospodaření, Rozpočet a Příspěvek do fondu oprav s návrhem usnesení.'],
+    ]],
     ['version' => '2026.12.09.2', 'date' => '2026-12-09', 'title' => 'Pohodlnější web', 'items' => [
         ['new', 'Aktualita, kterou výbor po zveřejnění upraví, ukazuje „Upraveno“ s datem – obyvatelé poznají, že se něco změnilo.'],
         ['new', 'U hesla je tlačítko s okem: heslo si před přihlášením můžete zobrazit a zkontrolovat.'],
