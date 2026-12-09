@@ -456,7 +456,7 @@ final class AssemblyTest extends TestCase
                 $tables = $m['tables'];
             }
         }
-        $this->assertSame(['meeting_meta', 'meeting_points', 'meeting_card_groups', 'meeting_card_tally', 'meeting_inroom'], $tables);
+        $this->assertSame(['meeting_meta', 'meeting_points', 'meeting_card_groups', 'meeting_card_tally', 'meeting_inroom', 'meeting_unit_merge'], $tables);
         $id = $this->assembly(1, '- Bod jedna');
         assembly_points($id);
         $data = backup_data();

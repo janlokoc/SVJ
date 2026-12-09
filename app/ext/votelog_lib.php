@@ -93,7 +93,7 @@ function votelog_protocol(int $eventId): array
             $phone = ($u['via'] ?? '') === 'phone';
             $card = ($u['choice'] ?? '') === 'card';
             $group = $card ? ($res['cards'][$u['group'] ?? 0]['label'] ?? '') : '';
-            $lines[] = ['unit' => isset($rowsById[$uid]) ? unit_name($rowsById[$uid]) : '#' . $uid, 'owner' => (string) ($rowsById[$uid]['owner_note'] ?? ''),
+            $lines[] = ['unit' => isset($rowsById[$uid]) ? voter_name($rowsById[$uid]) : '#' . $uid, 'owner' => (string) ($rowsById[$uid]['owner_note'] ?? ''),
                 'pct' => (float) ($u['pct'] ?? 0), 'mode' => $phone ? 'phone' : (string) $u['mode'], 'choice' => (string) $u['choice'],
                 'how' => match (true) {
                     $card => 'kartou skupiny ' . $group . ' – hlasy sečteny po skupinách (počty u návrhu)',

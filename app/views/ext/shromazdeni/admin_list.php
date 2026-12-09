@@ -2,7 +2,7 @@
 <div class="wrap page">
   <header class="page-head"><h1>Shromáždění</h1>
     <p class="lead">Shromáždění vlastníků od pozvánky po zápis. Běžné akce (úklid, odečty, brigády) zůstávají v <a href="<?= url('/admin/terminy') ?>">Termínech</a>. <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p>
-    <p class="actions"><a class="btn" href="<?= url('/admin/shromazdeni/nove') ?>">+ Svolat shromáždění</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/skupiny') ?>">Hlasovací karty po skupinách</a></p></header>
+    <p class="actions"><a class="btn" href="<?= url('/admin/shromazdeni/nove') ?>">+ Svolat shromáždění</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/skupiny') ?>">Hlasovací karty po skupinách</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/slouceni') ?>">Sloučení jednotek (byt + garáž)</a></p></header>
 
   <h2>Připravovaná</h2>
   <?php if (!$upcoming): ?><p class="empty">Žádné shromáždění není svolané. Shromáždění se má sejít alespoň jednou ročně.</p><?php endif ?>

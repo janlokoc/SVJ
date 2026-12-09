@@ -296,7 +296,13 @@ function hybrid_user_units(array $user): array
     if (($user['kind'] ?? '') !== 'owner') {
         return [];
     }
-    return all('SELECT un.* FROM units un JOIN user_units uu ON uu.unit_id = un.id WHERE uu.user_id = ? ORDER BY un.entrance, un.number', [(int) $user['id']]);
+    $units = all('SELECT un.* FROM units un JOIN user_units uu ON uu.unit_id = un.id WHERE uu.user_id = ? ORDER BY un.entrance, un.number', [(int) $user['id']]);
+    // Sloučená jednotka (garáž hlasující s bytem) se účastní a hlasuje za hlavní jednotku – jeden řádek, jeden hlas.
+    $ids = function_exists('unit_vote_ids') ? unit_vote_ids(array_map(fn($u) => (int) $u['id'], $units)) : null;
+    if ($ids === null || $ids === array_map(fn($u) => (int) $u['id'], $units)) {
+        return $units;
+    }
+    return all('SELECT * FROM units WHERE id IN (' . implode(',', array_map('intval', $ids ?: [0])) . ') ORDER BY entrance, number');
 }
 /** Prezence jednotek vlastníka na termínu: unit_id => mode ('' = nepřítomen). */
 function hybrid_user_modes(int $eventId, array $user): array

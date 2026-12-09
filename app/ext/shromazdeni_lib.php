@@ -25,7 +25,7 @@ const CARD_COLORS = ['#d62828' => 'červená', '#1d63c8' => 'modrá', '#2a9d3f' 
 const ASSEMBLY_STEPS = ['svolani' => 'Svolání', 'pred' => 'Před shromážděním', 'na-miste' => 'Na místě', 'po' => 'Po shromáždění'];
 
 // Export dat domu: údaje o svolání, skupiny karet, počty karet u návrhů a kdo v sále hlasuje mobilem.
-$GLOBALS['EXT_BACKUP'][] = ['ready' => 'assembly_ready', 'tables' => ['meeting_meta', 'meeting_points', 'meeting_card_groups', 'meeting_card_tally', 'meeting_inroom']];
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'assembly_ready', 'tables' => ['meeting_meta', 'meeting_points', 'meeting_card_groups', 'meeting_card_tally', 'meeting_inroom', 'meeting_unit_merge']];
 
 /** Sloupec events.kind, tabulky modulu a jednorázové označení dosavadních shromáždění. */
 function assembly_ready(?PDO $pdo = null): void
@@ -71,6 +71,10 @@ function assembly_ready(?PDO $pdo = null): void
     }
     if (!$has('meeting_inroom')) {
         $pdo->exec("CREATE TABLE meeting_inroom (event_id $int, unit_id $int, via {$s(10)}, PRIMARY KEY (event_id, unit_id))$end");
+    }
+    if (!$has('meeting_unit_merge')) {
+        // Sloučení jednotek pro hlasování (12/2026): unit_id (např. garáž) hlasuje spolu s primary_id (byt téhož vlastníka).
+        $pdo->exec("CREATE TABLE meeting_unit_merge (unit_id $int PRIMARY KEY, primary_id $int)$end");
     }
 }
 
@@ -436,7 +440,7 @@ function card_groups_sync(): int
     $have = array_column(all('SELECT * FROM meeting_card_groups ORDER BY sort, id'), null, 'share_key');
     if (!$have) {
         $n = 0;
-        foreach (card_groups_propose(all_units()) as $k => $g) {
+        foreach (card_groups_propose(voting_units()) as $k => $g) {
             q('INSERT INTO meeting_card_groups (share_key, label, color, sort) VALUES (?,?,?,?)', [(string) $k, $g['label'], $g['color'], $g['sort']]);
             $n++;
         }
@@ -446,7 +450,7 @@ function card_groups_sync(): int
     $usedLabels = array_column($have, 'label');
     $usedColors = array_column($have, 'color');
     $n = 0;
-    foreach (card_groups_propose(all_units()) as $k => $g) {
+    foreach (card_groups_propose(voting_units()) as $k => $g) {
         if (isset($have[(string) $k])) {
             continue;
         }
@@ -467,7 +471,7 @@ function card_groups_sync(): int
 function card_groups(): array
 {
     card_groups_sync();
-    $units = all_units();
+    $units = voting_units();   // sloučené jednotky mají jednu kartu se součtem podílů
     $out = [];
     foreach (all('SELECT * FROM meeting_card_groups ORDER BY sort, id') as $g) {
         $g['units'] = [];
@@ -565,7 +569,7 @@ function inroom_my_units(int $eventId, array $user): array
         return [];
     }
     $phone = inroom_phone_units($eventId);
-    return array_values(array_filter(user_unit_ids((int) $user['id']), fn($id) => isset($phone[$id])));
+    return array_values(array_filter(unit_vote_ids(user_unit_ids((int) $user['id'])), fn($id) => isset($phone[$id])));
 }
 /** Hlas vlastníka, který v sále hlasuje mobilem (za všechny své jednotky hlasující mobilem). Vrací text chyby, nebo null. */
 function inroom_vote(int $eventId, int $motionId, array $user, string $choice): ?string
@@ -892,3 +896,193 @@ function card_badge(string $label, string $color, string $class = ''): string
 {
     return '<span class="card-badge ' . card_color_class($color) . ($class !== '' ? ' ' . e($class) : '') . '" title="Skupina ' . e($label) . ' – ' . e(CARD_COLORS[$color] ?? '') . ' karta">' . e($label) . '</span>';
 }
+
+// ---------- Sloučení jednotek pro hlasování (12/2026) ----------
+/*
+ * Kdo vlastní byt a k němu třeba garáž, má na shromáždění jeden řádek prezence, jeden hlas, jednu kartu a jeden hlasovací
+ * lístek se součtem podílů. Nastavení platí pro dům (všechna shromáždění); jednotka hlasuje spolu s „hlavní“ jednotkou,
+ * jen jedna úroveň (hlavní jednotka sama s ničím sloučená není). Uzavřené hlasování má výsledek uložený, změna ho neovlivní.
+ */
+
+/** Sloučené jednotky: unit_id => primary_id (jen platné dvojice – obě jednotky existují, hlavní není sama sloučená). */
+function unit_merge_map(): array
+{
+    assembly_ready();
+    $exists = array_flip(array_map('intval', array_column(all('SELECT id FROM units'), 'id')));
+    $raw = [];
+    foreach (all('SELECT unit_id, primary_id FROM meeting_unit_merge') as $r) {
+        $raw[(int) $r['unit_id']] = (int) $r['primary_id'];
+    }
+    $out = [];
+    foreach ($raw as $u => $pr) {
+        if ($u !== $pr && isset($exists[$u], $exists[$pr]) && !isset($raw[$pr])) {
+            $out[$u] = $pr;
+        }
+    }
+    return $out;
+}
+/** Probíhá shromáždění (prezence zapsaná a návrh ještě otevřený)? Pak sloučení měnit nejde – změnily by se rozpracované výsledky. */
+function unit_merge_locked(): bool
+{
+    assembly_ready();
+    return (bool) val("SELECT 1 FROM meeting_motions m WHERE m.status <> 'closed' AND EXISTS (SELECT 1 FROM event_presence p WHERE p.event_id = m.event_id) LIMIT 1");
+}
+/** Sloučí jednotku s hlavní jednotkou. Vrací text chyby, nebo null. */
+function unit_merge_add(int $unitId, int $primaryId): ?string
+{
+    assembly_ready();
+    if (unit_merge_locked()) {
+        return 'Právě probíhá shromáždění (prezence je zapsaná a hlasování neuzavřené). Sloučení změňte až po něm.';
+    }
+    $unit = one('SELECT * FROM units WHERE id = ?', [$unitId]);
+    $primary = one('SELECT * FROM units WHERE id = ?', [$primaryId]);
+    if (!$unit || !$primary) {
+        return 'Vyberte obě jednotky.';
+    }
+    if ($unitId === $primaryId) {
+        return 'Jednotku nejde sloučit samu se sebou.';
+    }
+    $map = unit_merge_map();
+    if (isset($map[$primaryId])) {
+        return 'Jednotka ' . unit_name($primary) . ' už sama hlasuje spolu s jinou – vyberte jako hlavní tu, se kterou je sloučená.';
+    }
+    if (in_array($unitId, $map, true)) {
+        return 'S jednotkou ' . unit_name($unit) . ' už hlasují jiné jednotky – zvolte ji jako hlavní, ne jako připojenou.';
+    }
+    q('DELETE FROM meeting_unit_merge WHERE unit_id = ?', [$unitId]);
+    q('INSERT INTO meeting_unit_merge (unit_id, primary_id) VALUES (?,?)', [$unitId, $primaryId]);
+    return null;
+}
+/** Zruší sloučení jednotky. Vrací text chyby, nebo null. */
+function unit_merge_remove(int $unitId): ?string
+{
+    assembly_ready();
+    if (unit_merge_locked()) {
+        return 'Právě probíhá shromáždění (prezence je zapsaná a hlasování neuzavřené). Sloučení změňte až po něm.';
+    }
+    q('DELETE FROM meeting_unit_merge WHERE unit_id = ?', [$unitId]);
+    return null;
+}
+/** Vlastníci jednotky pro porovnání: z katastru (owner_note) bez rozdílu velikosti písmen a mezer. */
+function unit_owner_key(array $u): string
+{
+    return mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', (string) ($u['owner_note'] ?? ''))));
+}
+/**
+ * Návrhy sloučení: jednotky se stejnými vlastníky (podle zápisu z katastru), které ještě sloučené nejsou.
+ * [['primary' => jednotka, 'units' => [připojené jednotky]], …]; hlavní je byt, jinak jednotka s největším podílem.
+ */
+function unit_merge_suggest(): array
+{
+    $map = unit_merge_map();
+    $groups = [];
+    foreach (all_units() as $u) {
+        $k = unit_owner_key($u);
+        if ($k !== '' && !isset($map[(int) $u['id']])) {
+            $groups[$k][] = $u;
+        }
+    }
+    $out = [];
+    foreach ($groups as $units) {
+        if (count($units) < 2) {
+            continue;
+        }
+        usort($units, fn($a, $b) => [($a['kind'] ?? '') === 'byt' ? 0 : 1, -share_value((string) $a['share'])] <=> [($b['kind'] ?? '') === 'byt' ? 0 : 1, -share_value((string) $b['share'])]);
+        $primary = array_shift($units);
+        $units = array_values(array_filter($units, fn($u) => !in_array((int) $u['id'], $map, true)));   // hlavní jednotka jiné skupiny se nepřipojuje
+        if ($units) {
+            $out[] = ['primary' => $primary, 'units' => $units];
+        }
+    }
+    return $out;
+}
+/** Součet podílů: „141/2500“ + „12/2500“ = „153/2500“; různé jmenovatele na společný (zkrácený); jinak v procentech. */
+function share_sum(array $shares): string
+{
+    $shares = array_values(array_filter(array_map('trim', $shares), fn($x) => $x !== ''));
+    if (count($shares) < 2) {
+        return $shares[0] ?? '';
+    }
+    $gcd = function (int $a, int $b) use (&$gcd): int { return $b === 0 ? abs($a) : $gcd($b, $a % $b); };
+    $fr = [];
+    foreach ($shares as $sh) {
+        if (!preg_match('~^(\d+)\s*/\s*(\d+)$~', str_replace(' ', '', $sh), $m) || (int) $m[2] === 0) {
+            $fr = null;
+            break;
+        }
+        $fr[] = [(int) $m[1], (int) $m[2]];
+    }
+    if ($fr === null) {
+        $v = array_sum(array_map('share_value', $shares)) * 100;
+        return rtrim(rtrim(number_format($v, 6, '.', ''), '0'), '.') . '%';
+    }
+    $dens = array_unique(array_column($fr, 1));
+    if (count($dens) === 1) {
+        return array_sum(array_column($fr, 0)) . '/' . $dens[0];
+    }
+    $den = 1;
+    foreach ($dens as $d) {
+        $den = intdiv($den * $d, $gcd($den, $d));
+    }
+    $num = 0;
+    foreach ($fr as [$n, $d]) {
+        $num += $n * intdiv($den, $d);
+    }
+    $g = $gcd($num, $den) ?: 1;
+    return intdiv($num, $g) . '/' . intdiv($den, $g);
+}
+/**
+ * Jednotky tak, jak hlasují: připojené jednotky vypadnou a hlavní má součet podílů ('share'), vlastní podíl ('share_own')
+ * a seznam připojených ('merged'). Bez sloučení totéž co all_units().
+ */
+function voting_units(?array $units = null): array
+{
+    $units ??= all_units();
+    $map = unit_merge_map();
+    if (!$map) {
+        return $units;
+    }
+    $byId = [];
+    foreach ($units as $u) {
+        $byId[(int) $u['id']] = $u;
+    }
+    $out = [];
+    foreach ($units as $u) {
+        $id = (int) $u['id'];
+        if (isset($map[$id]) && isset($byId[$map[$id]])) {
+            continue;
+        }
+        $merged = array_values(array_filter($units, fn($x) => ($map[(int) $x['id']] ?? 0) === $id));
+        if ($merged) {
+            $u['share_own'] = $u['share'];
+            $u['share'] = share_sum(array_merge([(string) $u['share']], array_map(fn($x) => (string) $x['share'], $merged)));
+            $u['merged'] = $merged;
+        }
+        $out[] = $u;
+    }
+    return $out;
+}
+/** Jednotky, za které se hlasuje: připojené jednotky nahradí hlavní (bez opakování, v původním pořadí). */
+function unit_vote_ids(array $ids): array
+{
+    $map = $ids ? unit_merge_map() : [];
+    $out = [];
+    foreach ($ids as $id) {
+        $id = $map[(int) $id] ?? (int) $id;
+        if (!in_array($id, $out, true)) {
+            $out[] = $id;
+        }
+    }
+    return $out;
+}
+/** Název hlasujícího: „1/12“, se sloučenými „1/12 + garáž G/3“. */
+function voter_name(array $r): string
+{
+    $name = unit_name($r);
+    foreach ((array) ($r['merged'] ?? []) as $m) {
+        $kind = ($m['kind'] ?? '') === 'garaz' ? 'garáž ' : (($m['kind'] ?? '') === 'nebyt' ? 'nebyt. prostor ' : '');
+        $name .= ' + ' . $kind . unit_name($m);
+    }
+    return $name;
+}
+

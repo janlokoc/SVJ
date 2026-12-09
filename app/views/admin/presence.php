@@ -24,14 +24,14 @@ $phoneUnits = function_exists('inroom_phone_units') ? inroom_phone_units((int) $
     <tbody>
     <?php foreach ($p['rows'] as $r): $mode = $r['mode'] ?? ''; $proxy = $r['p_proxy'] ?: ($r['rsvp'] === 'proxy' ? $r['rsvp_proxy'] : ''); ?>
       <tr id="j<?= $r['id'] ?>" class="presence-row<?= $mode ? ' is-present' : '' ?>" data-mode="<?= e($mode) ?>">
-        <td data-label="Jednotka"><strong><?= e(unit_name($r)) ?></strong></td>
+        <td data-label="Jednotka"><strong><?= e(voter_name($r)) ?></strong></td>
         <td data-label="Vlastník"><?= e($r['owner_note']) ?><?php if ($r['rsvp']): ?><br><small class="muted">Přihláška: <?= e(mb_strtolower(RSVP[$r['rsvp']])) ?><?= $r['rsvp'] === 'proxy' && $r['rsvp_proxy'] ? ' (' . e($r['rsvp_proxy']) . ')' : '' ?></small><?php endif ?></td>
         <td data-label="Podíl"><?= e($r['share']) ?><?php if ($p['byShare']): ?><br><small class="muted"><?= e(str_replace('.', ',', (string) round($r['pct'], 2))) ?> %</small><?php endif ?></td>
         <td data-label="Přítomnost">
           <?php if ($mode === 'online'): ?><p class="presence-online"><span class="tag hybrid-online-tag">online</span> přihlášen(a) na webu – odchod jen tlačítkem „Odcházím“ u vlastníka</p><?php else: ?>
           <form method="post" action="<?= url($base) ?>" class="presence-form">
             <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $r['id'] ?>">
-            <fieldset class="seg"><legend class="sr-only">Přítomnost jednotky <?= e(unit_name($r)) ?></legend>
+            <fieldset class="seg"><legend class="sr-only">Přítomnost jednotky <?= e(voter_name($r)) ?></legend>
               <label><input type="radio" name="mode" value=""<?= $mode === '' ? ' checked' : '' ?>><span>Nepřítomen</span></label>
               <?php foreach (PRESENCE as $k => $label): ?><label><input type="radio" name="mode" value="<?= $k ?>"<?= $mode === $k ? ' checked' : '' ?>><span><?= $label ?></span></label><?php endforeach ?>
             </fieldset>
@@ -80,12 +80,12 @@ $phoneUnits = function_exists('inroom_phone_units') ? inroom_phone_units((int) $
           <?php foreach ($p['rows'] as $u): $isPhone = ($u['mode'] ?? '') === 'self' && isset($phoneUnits[(int) $u['id']]); $isOnline = ($u['mode'] ?? '') === 'online' || $isPhone; $c = $r['votes'][(int) $u['id']] ?? ($isOnline || !$negative ? null : 'yes'); ?>
             <li data-unit="<?= $u['id'] ?>"<?= $u['mode'] ? '' : ' hidden' ?> class="<?= $isOnline ? 'is-online' : 'is-site' ?>">
               <?php if ($isOnline): ?>
-              <p class="vote-form"><span class="vote-unit"><strong><?= e(unit_name($u)) ?></strong> <span class="tag hybrid-online-tag"><?= $isPhone ? 'mobilem v sále' : 'online' ?></span> <small class="muted"><?= e($u['owner_note']) ?></small></span>
+              <p class="vote-form"><span class="vote-unit"><strong><?= e(voter_name($u)) ?></strong> <span class="tag hybrid-online-tag"><?= $isPhone ? 'mobilem v sále' : 'online' ?></span> <small class="muted"><?= e($u['owner_note']) ?></small></span>
                 <span class="vote-online"><?= $c ? 'hlasoval(a) na webu: <strong>' . e(MOTION_CHOICES[$c]) . '</strong>' : '<span class="muted">nepotvrdil(a) – počítá se „zdržel se“</span>' ?></span></p>
               <?php else: ?>
               <form method="post" action="<?= url($base) ?>" class="vote-form"><?= csrf_field() ?><input type="hidden" name="do" value="vote"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>"><input type="hidden" name="unit_id" value="<?= $u['id'] ?>">
-                <span class="vote-unit"><strong><?= e(unit_name($u)) ?></strong> <small class="muted"><?= e($u['owner_note']) ?></small></span>
-                <fieldset class="seg seg-small"><legend class="sr-only">Hlas jednotky <?= e(unit_name($u)) ?></legend>
+                <span class="vote-unit"><strong><?= e(voter_name($u)) ?></strong> <small class="muted"><?= e($u['owner_note']) ?></small></span>
+                <fieldset class="seg seg-small"><legend class="sr-only">Hlas jednotky <?= e(voter_name($u)) ?></legend>
                   <?php foreach (MOTION_CHOICES as $k => $label): ?><label><input type="radio" name="choice" value="<?= $k ?>"<?= $c === $k ? ' checked' : '' ?>><span><?= $label ?></span></label><?php endforeach ?>
                 </fieldset>
                 <button class="btn btn-small btn-ghost presence-save" type="submit">Uložit</button>

@@ -97,7 +97,7 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
         <h3>Hlasovací karty a tisk</h3>
         <p>Jednotky se stejným podílem mají kartu stejné barvy:
           <?php foreach ($o['groups'] as $g): ?><?= card_badge($g['label'], $g['color']) ?> <small class="muted"><?= e($g['share']) ?> · <?= count($g['units']) ?></small> <?php endforeach ?></p>
-        <p class="st-actions"><a class="btn btn-small" href="<?= url($t . '/podklady') ?>">Podklady k tisku</a> <a class="btn btn-small btn-ghost" href="<?= url('/admin/shromazdeni/skupiny') ?>">Barvy a názvy skupin</a></p></div></li>
+        <p class="st-actions"><a class="btn btn-small" href="<?= url($t . '/podklady') ?>">Podklady k tisku</a> <a class="btn btn-small btn-ghost" href="<?= url('/admin/shromazdeni/skupiny') ?>">Barvy a názvy skupin</a> <a class="btn btn-small btn-ghost" href="<?= url('/admin/shromazdeni/slouceni') ?>">Sloučení jednotek (byt + garáž)</a></p></div></li>
     </ul>
   </details>
 

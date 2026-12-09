@@ -51,6 +51,44 @@ $assemblyGroups = function () {
 };
 $route('GET', '/admin/shromazdeni/skupiny', $assemblyGroups);
 $route('POST', '/admin/shromazdeni/skupiny', $assemblyGroups);
+// Sloučení jednotek pro hlasování: byt a garáž téhož vlastníka = jeden řádek prezence, jeden hlas a jeden lístek.
+$assemblyMerge = function () {
+    require_admin();
+    $errors = [];
+    if ($GLOBALS['METHOD'] === 'POST') {
+        $do = post('do');
+        if ($do === 'remove') {
+            $err = unit_merge_remove((int) post('unit_id'));
+            $ok = 'Sloučení je zrušené, jednotka hlasuje zase sama.';
+        } elseif ($do === 'suggest') {
+            $err = null;
+            $n = 0;
+            foreach (unit_merge_suggest() as $sg) {
+                if (in_array((string) $sg['primary']['id'], (array) ($_POST['pick'] ?? []), true)) {
+                    foreach ($sg['units'] as $u) {
+                        $err ??= unit_merge_add((int) $u['id'], (int) $sg['primary']['id']);
+                        $n += $err === null ? 1 : 0;
+                    }
+                }
+            }
+            $ok = $n ? 'Sloučeno ' . $n . ' ' . cz_plural($n, 'jednotka', 'jednotky', 'jednotek') . '.' : 'Nevybrali jste žádný návrh.';
+        } else {
+            $err = unit_merge_add((int) post('unit_id'), (int) post('primary_id'));
+            $ok = 'Jednotky jsou sloučené – na shromáždění mají jeden hlas a jeden lístek.';
+        }
+        if ($err === null) {
+            audit('Sloučení jednotek pro hlasování', $do === 'remove' ? 'zrušeno u jednotky #' . (int) post('unit_id') : ($do === 'suggest' ? 'podle návrhu' : '#' . (int) post('unit_id') . ' → #' . (int) post('primary_id')));
+            flash($ok);
+            redirect('/admin/shromazdeni/slouceni');
+        }
+        $errors[] = $err;
+        http_response_code(422);
+    }
+    render('ext/shromazdeni/merge', ['title' => 'Sloučení jednotek pro hlasování', 'voters' => array_values(array_filter(voting_units(), fn($u) => !empty($u['merged']))),
+        'units' => all_units(), 'map' => unit_merge_map(), 'suggest' => unit_merge_suggest(), 'locked' => unit_merge_locked(), 'errors' => $errors]);
+};
+$route('GET', '/admin/shromazdeni/slouceni', $assemblyMerge);
+$route('POST', '/admin/shromazdeni/slouceni', $assemblyMerge);
 
 $route('GET', '/admin/shromazdeni/(\d+)', function (int $id) {
     require_admin();

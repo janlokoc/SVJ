@@ -25,11 +25,40 @@ function presence(int $eventId): array
     foreach ($rows as $r) {
         $byShare = $byShare && share_value($r['share']) > 0;
     }
+    foreach ($rows as &$r) {
+        $r['weight'] = $byShare ? share_value($r['share']) : 1.0;
+    }
+    unset($r);
+    // Sloučené jednotky (byt + garáž téhož vlastníka, app/ext/shromazdeni_lib.php): jeden řádek hlavní jednotky se součtem
+    // podílů – jedna prezence, jeden hlas, jedna karta, jeden lístek. Prezence a hlasy připojené jednotky se nepoužijí.
+    $merge = function_exists('unit_merge_map') ? unit_merge_map() : [];
+    if ($merge) {
+        $idx = [];
+        foreach ($rows as $i => $r) {
+            $idx[(int) $r['id']] = $i;
+        }
+        foreach ($rows as $i => $r) {
+            $pi = $idx[$merge[(int) $r['id']] ?? 0] ?? null;
+            if ($pi === null) {
+                continue;
+            }
+            $rows[$pi]['weight'] += $r['weight'];
+            $rows[$pi]['share_own'] ??= $rows[$pi]['share'];
+            $rows[$pi]['merged'][] = $r;
+            unset($rows[$i]);
+        }
+        $rows = array_values($rows);
+        foreach ($rows as &$r) {
+            if (!empty($r['merged'])) {
+                $r['share'] = share_sum(array_merge([(string) $r['share_own']], array_map(fn($x) => (string) $x['share'], $r['merged'])));
+            }
+        }
+        unset($r);
+    }
     $total = $present = 0.0;
     $counts = ['yes' => 0, 'proxy' => 0, 'online' => 0, 'no' => 0, 'none' => 0];
     $missingDocs = 0;
     foreach ($rows as &$r) {
-        $r['weight'] = $byShare ? share_value($r['share']) : 1.0;
         $total += $r['weight'];
         if ($r['mode'] === 'self' || $r['mode'] === 'proxy' || $r['mode'] === 'online') {   // online = modul H (app/ext/hybrid_lib.php)
             $present += $r['weight'];

@@ -53,7 +53,7 @@ $total = array_sum(array_intersect_key($pages, array_flip($parts)));
     <table class="table print-table">
       <thead><tr><th>Jednotka</th><th>Vlastník</th><th>Podíl / hlasy</th><th>Zmocněnec (plná moc)</th><th>Podpis</th></tr></thead>
       <tbody><?php foreach ($rows as $r): ?>
-        <tr><td><strong><?= e(unit_name($r)) ?></strong></td><td><?= e((string) $r['owner_note']) ?></td><td><?= e($weight($r)) ?></td>
+        <tr><td><strong><?= e(voter_name($r)) ?></strong></td><td><?= e((string) $r['owner_note']) ?></td><td><?= e($weight($r)) ?></td>
           <td><?= $r['mode'] === 'proxy' ? e((string) $r['p_proxy']) : ($r['rsvp'] === 'proxy' ? e((string) $r['rsvp_proxy']) : '') ?></td><td class="sign-cell"></td></tr>
       <?php endforeach ?></tbody>
     </table>
@@ -70,7 +70,7 @@ $total = array_sum(array_intersect_key($pages, array_flip($parts)));
         <?php if ($cg): ?><span class="vote-card-stripe <?= card_color_class($cg['color']) ?>" aria-hidden="true"></span><?php endif ?>
         <p class="vote-card-head"><?= e(site('name')) ?> · <?= e($ev['title']) ?> · <?= cz_date($ev['event_date']) ?></p>
         <?php if ($cg): ?><p class="vote-card-group"><span class="card-badge card-badge-big <?= card_color_class($cg['color']) ?>"><?= e($cg['label']) ?></span> <span>Skupina <?= e($cg['label']) ?> · <?= e(CARD_COLORS[$cg['color']] ?? '') ?></span></p><?php endif ?>
-        <p class="vote-card-unit"><?= e(unit_name($r)) ?></p>
+        <p class="vote-card-unit"><?= e(voter_name($r)) ?></p>
         <p class="vote-card-owner"><?= e((string) $r['owner_note']) ?></p>
         <p class="vote-card-weight">Váha hlasu: <strong><?= e($weight($r)) ?></strong></p>
         <p class="vote-card-foot">Hlasovací karta – při hlasování ji zvedněte. Po skončení shromáždění ji vraťte u prezence.</p>
@@ -87,7 +87,7 @@ $total = array_sum(array_intersect_key($pages, array_flip($parts)));
     <table class="table print-table pack-tally">
       <thead><tr><th>Jednotka</th><th>Vlastník</th><th>Hlasy</th><th>Pro</th><th>Proti</th><th>Zdržel se</th><th>Nepřítomen</th></tr></thead>
       <tbody><?php foreach ($rows as $r): ?>
-        <tr><td><strong><?= e(unit_name($r)) ?></strong></td><td><?= e((string) $r['owner_note']) ?></td><td><?= e(percent_cz((float) $r['pct'])) ?></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td><strong><?= e(voter_name($r)) ?></strong></td><td><?= e((string) $r['owner_note']) ?></td><td><?= e(percent_cz((float) $r['pct'])) ?></td><td></td><td></td><td></td><td></td></tr>
       <?php endforeach ?>
         <tr><td colspan="3"><strong>Součet hlasů (%)</strong></td><td></td><td></td><td></td><td></td></tr></tbody>
     </table>
@@ -114,7 +114,7 @@ $total = array_sum(array_intersect_key($pages, array_flip($parts)));
   <section class="<?= $part() ?> pack-ballots<?= $ballotHalf ? ' is-half' : '' ?>">
     <?php foreach ($rows as $r): ?>
     <div class="ballot">
-      <h2>Hlasovací lístek – jednotka <?= e(unit_name($r)) ?></h2>
+      <h2>Hlasovací lístek – jednotka <?= e(voter_name($r)) ?></h2>
       <p><?= e($ev['title']) ?> · <?= e($when) ?><br><?= e((string) $r['owner_note']) ?> · váha hlasu <?= e($weight($r)) ?></p>
       <table class="table print-table pack-ballot">
         <thead><tr><th>Návrh</th><th>Pro</th><th>Proti</th><th>Zdržel se</th></tr></thead>

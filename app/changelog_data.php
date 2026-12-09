@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.09.1', 'date' => '2026-12-09', 'pending' => true, 'title' => 'Byt a garáž jedním hlasem', 'items' => [
+        ['new', 'Na shromáždění jde sloučit jednotky téhož vlastníka, typicky byt a garáž: v prezenci mají jeden řádek se součtem podílů, jeden hlas, jednu hlasovací kartu a jeden lístek. Návrhy web najde sám podle vlastníků z katastru (Shromáždění → Sloučení jednotek).'],
+    ]],
     ['version' => '2026.12.07.2', 'date' => '2026-12-07', 'title' => 'Rozepsaný text i s ověřením kódem', 'items' => [
         ['fix', 'Kdo se přihlašuje i kódem z aplikace (dvoufázové ověření), dostane po odhlášení pro nečinnost napsaný text zpátky do formuláře stejně jako ostatní.'],
     ]],
