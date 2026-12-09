@@ -102,6 +102,19 @@ final class OperatorTodoTest extends TestCase
     }
 
     /** Hlas do videa: ruční úkol; klíč se nikdy nevkládá do chatu ani do konzole, jen do nastavení prostředí. */
+    /** Výpadky 6.–9. 12. 2026: nový klíč (starý úkol mohl být odkliknutý), všechny časy a nejdřív kontrola záznamu pomalých požadavků. */
+    public function testHostingOutageTaskListsAllIncidents(): void
+    {
+        $all = operator_todo();
+        $this->assertArrayNotHasKey('hosting-vypadek', $all);
+        $t = $all['hosting-vypadky'];
+        $this->assertTrue($t['manual']);
+        $text = $t['why'] . ' ' . implode(' ', $t['steps']);
+        foreach (['17:52', '23:05', '23:32', '0:59', 'Pomalé požadavky'] as $needle) {
+            $this->assertStringContainsString($needle, $text);
+        }
+    }
+
     public function testVideoVoiceKeyTask(): void
     {
         $t = operator_todo()['hlas-videa'];
