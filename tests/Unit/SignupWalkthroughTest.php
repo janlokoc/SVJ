@@ -40,7 +40,7 @@ final class SignupWalkthroughTest extends TestCase
     private function signupStep(int $step, string $edition, array $errors = []): string
     {
         return $this->view('platform/signup.php', ['step' => $step, 'edition' => $edition, 'errors' => $errors, 'officers' => [],
-            'steps' => ['/registrace' => 'Společenství', '/registrace/vzhled' => 'Vzhled', '/registrace/spravce' => 'Účet správce'],
+            'steps' => ['/registrace' => 'Společenství', '/registrace/spravce' => 'Účet správce'],
             's' => ['name' => 'SVJ Testovací 1', 'slug' => 'testovaci-1', 'address' => '', 'look' => 'les', 'style' => 'klasik', 'person' => '', 'email' => '', 'ico' => '']]);
     }
 
@@ -130,24 +130,29 @@ final class SignupWalkthroughTest extends TestCase
         $this->assertStringContainsString("if (!\$done) {\n        redirect('/prihlaseni');", $site);
     }
 
-    // ---------- 3. Barvy v edici Zdarma ----------
+    // ---------- 3. Registrace ve dvou krocích (krok Vzhled vypadl 12/2026) ----------
 
-    public function testFreeEditionExplainsColours(): void
+    public function testSignupHasTwoStepsAndDefaultLook(): void
     {
-        $free = $this->signupStep(2, '');
-        $this->assertStringContainsString('Barvy Les jsou v edici Zdarma. Ostatní patří do edice Standard', $free);
-        $this->assertSame('standard', PLAN_FEATURES['sablony'][0], 'poznámka vychází ze stejné funkce jako site_look_used()');
-        $this->assertStringContainsString("plan_managed() && !plan_has('sablony')", (string) file_get_contents($this->root . '/app/lib.php'));
-        foreach (['standard', 'premium'] as $edition) {
-            $this->assertStringNotContainsString('Barvy Les jsou v edici Zdarma', $this->signupStep(2, $edition), $edition);
-        }
+        $site = (string) file_get_contents($this->root . '/app/platform_site.php');
+        $this->assertStringContainsString("\$steps = ['/registrace' => 'Společenství', '/registrace/spravce' => 'Účet správce'];", $site);
+        $this->assertStringContainsString("if (\$PATH === '/registrace/vzhled') {\n    redirect('/registrace/spravce');", $site, 'staré odkazy na krok Vzhled vedou dál');
+        $this->assertStringContainsString("'look' => isset(LOOKS[\$signup['look'] ?? '']) ? \$signup['look'] : 'les'", $site, 'web vznikne s barvami Les');
+        $html = $this->signupStep(2, '');
+        $this->assertStringNotContainsString('name="look"', $html);
+        $this->assertStringContainsString('Nastavení → Vzhled webu', $html, 'kde vzhled změnit');
+        $this->assertStringNotContainsString('registrace/vzhled', $html);
+        $this->assertStringContainsString('Pokračovat na účet správce', $this->signupStep(1, ''));
+        $this->assertTrue(visit_countable('GET', '/registrace/spravce', 'Mozilla/5.0'), 'krok Účet správce se počítá v návštěvnosti');
+        $this->assertFalse(visit_countable('GET', '/registrace/ares', 'Mozilla/5.0'));
+        $this->assertFalse(visit_countable('GET', '/registrace/hotovo', 'Mozilla/5.0'));
     }
 
     // ---------- 4. Adresa webu ----------
 
     public function testFinalAddressShownBeforeButtons(): void
     {
-        foreach ([2 => 'Pokračovat na účet správce', 3 => 'Založit web zdarma'] as $step => $button) {
+        foreach ([2 => 'Založit web zdarma'] as $step => $button) {
             $html = $this->signupStep($step, '');
             $note = 'Web vznikne na adrese <strong>' . tenant_address('testovaci-1') . '</strong>. Adresu později nejde změnit';
             $this->assertStringContainsString($note, $html, "krok $step");

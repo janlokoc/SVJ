@@ -10,7 +10,12 @@ if ((int) pq('SELECT COUNT(*) FROM super_admins')->fetchColumn() === 0) {
 visit_track($METHOD, $PATH);   // návštěvnost bez cookies a IP adres, jen součty (app/ext/navstevnost_lib.php, konzole → Návštěvnost webu)
 $open = pset('signup_open') === '1';
 $signup = $_SESSION['signup'] ?? [];
-$steps = ['/registrace' => 'Společenství', '/registrace/vzhled' => 'Vzhled', '/registrace/spravce' => 'Účet správce'];
+// Registrace ve dvou krocích (12/2026): krok Vzhled vypadl – web začne se šablonou Klasická a barvami Les (v edici Zdarma
+// jiné stejně nemá) a výbor si vzhled změní v Nastavení → Vzhled webu. Každý krok navíc část zájemců ztratí.
+$steps = ['/registrace' => 'Společenství', '/registrace/spravce' => 'Účet správce'];
+if ($PATH === '/registrace/vzhled') {
+    redirect('/registrace/spravce');   // staré odkazy a záložky
+}
 
 // Registrační odkaz správcovské firmy (?partner=KÓD): web po založení spravuje firma, když s tím výbor souhlasí.
 if ($METHOD === 'GET' && isset($_GET['partner']) && ($sp = partner_by_code((string) $_GET['partner']))) {
@@ -220,8 +225,8 @@ if (isset($steps[$PATH])) {
     $errors = [];
     $step = array_search($PATH, array_keys($steps), true) + 1;
     // Na další krok se nejde dostat bez dokončení předchozího.
-    if (($step >= 2 && empty($signup['slug'])) || ($step === 3 && empty($signup['look']))) {
-        redirect($step === 3 && !empty($signup['slug']) ? '/registrace/vzhled' : '/registrace');
+    if ($step === 2 && empty($signup['slug'])) {
+        redirect('/registrace');
     }
     if ($METHOD === 'POST' && $step === 1) {
         $name = mb_substr(post('name'), 0, 120);
@@ -243,19 +248,12 @@ if (isset($steps[$PATH])) {
         // Celý úřední název z ARES platí, jen pokud název nezměnil člověk ručně na úplně jiný.
         $full = mb_substr(post('full'), 0, 200);
         $signup = ['name' => $name, 'slug' => $slug, 'address' => mb_substr(post('address'), 0, 200), 'ico' => $ico !== '' ? (string) ares_ico($ico) : '',
-            'full' => $full !== '' && $ico !== '' ? $full : '', 'look' => $signup['look'] ?? '', 'style' => $signup['style'] ?? 'klasik'];
+            'full' => $full !== '' && $ico !== '' ? $full : '', 'look' => $signup['look'] ?? 'les', 'style' => $signup['style'] ?? 'klasik'];
         if (!$errors) {
             $_SESSION['signup'] = $signup;
-            redirect('/registrace/vzhled');
-        }
-    } elseif ($METHOD === 'POST' && $step === 2) {
-        if (isset(LOOKS[post('look')])) {
-            $_SESSION['signup']['look'] = post('look');
-            $_SESSION['signup']['style'] = isset(STYLES[post('style')]) ? post('style') : 'klasik';
             redirect('/registrace/spravce');
         }
-        $errors[] = 'Vyberte jeden ze vzhledů.';
-    } elseif ($METHOD === 'POST' && $step === 3) {
+    } elseif ($METHOD === 'POST' && $step === 2) {
         $pass = (string) ($_POST['password'] ?? '');
         $email = post('email');
         $person = mb_substr(post('person'), 0, 120);
@@ -280,7 +278,7 @@ if (isset($steps[$PATH])) {
         if (!$errors) {
             $slug = $signup['slug'];
             $title = trim(preg_replace('/^(SVJ|Společenství vlastníků( jednotek)?)\s+/iu', '', $signup['name'])) ?: $signup['name'];
-            tenant_create(['slug' => $slug, 'name' => $signup['name'], 'title' => $title, 'full' => $signup['full'] ?? '', 'address' => $signup['address'], 'look' => $signup['look'], 'style' => $signup['style'] ?? 'klasik',
+            tenant_create(['slug' => $slug, 'name' => $signup['name'], 'title' => $title, 'full' => $signup['full'] ?? '', 'address' => $signup['address'], 'look' => isset(LOOKS[$signup['look'] ?? '']) ? $signup['look'] : 'les', 'style' => $signup['style'] ?? 'klasik',
                 'billing' => 1, 'terms_at' => date('Y-m-d H:i:s'), 'trial_ends' => '', 'owner_name' => $person, 'owner_email' => $email, 'note' => 'registrace z webu']);
             if (!empty($_SESSION['promo']['id'])) {
                 promoter_register((int) $_SESSION['promo']['id'], $slug);   // sleva doporučitele; uvítací kredit z doporučení domu se pak nesčítá
@@ -344,7 +342,7 @@ if (isset($steps[$PATH])) {
     }
     // Poslední krok: členové výboru z veřejného rejstříku (jen jméno a funkce), načtené jednou za registraci.
     $officers = [];
-    if ($step === 3 && !empty($_SESSION['signup']['ico'])) {
+    if ($step === 2 && !empty($_SESSION['signup']['ico'])) {
         if (!isset($_SESSION['signup']['officers'])) {
             $r = ares_officers($_SESSION['signup']['ico']);
             $_SESSION['signup']['officers'] = $r['ok'] ? array_map(fn($m) => array_intersect_key($m, array_flip(['name', 'function', 'position', 'body'])), $r['members']) : [];

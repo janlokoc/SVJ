@@ -10,7 +10,7 @@ final class SignupEditionTest extends TestCase
 {
     private function renderStep(int $step, string $edition): string
     {
-        $steps = ['/registrace' => 'Společenství', '/registrace/vzhled' => 'Vzhled', '/registrace/spravce' => 'Účet správce'];
+        $steps = ['/registrace' => 'Společenství', '/registrace/spravce' => 'Účet správce'];
         $errors = [];
         $officers = [];
         $s = ['name' => 'SVJ Zkušební 1', 'slug' => 'zkusebni-1', 'address' => '', 'look' => 'les', 'style' => 'klasik', 'person' => '', 'email' => '', 'ico' => ''];
@@ -31,14 +31,9 @@ final class SignupEditionTest extends TestCase
 
     public function testWizardShowsChosenEdition(): void
     {
-        $html = $this->renderStep(2, 'premium');
-        $this->assertStringContainsString('Zakládáte web s edicí <strong>Premium</strong>', $html);
-        $this->assertSame(count(STYLES), substr_count($html, 'name="style"'), 'Premium nabízí všechny šablony');
-        $this->assertSame(count(LOOKS), substr_count($html, 'name="look"'));
-        $free = $this->renderStep(2, '');
-        $this->assertStringContainsString('v edici <strong>Zdarma</strong>', $free);
-        $this->assertSame(count(STYLES) - count(PREMIUM_STYLES), substr_count($free, 'name="style"'));
-        $this->assertStringContainsString('Založit web a zkoušet Standard', $this->renderStep(3, 'standard'));
+        $this->assertStringContainsString('Zakládáte web s edicí <strong>Premium</strong>', $this->renderStep(1, 'premium'));
+        $this->assertStringContainsString('v edici <strong>Zdarma</strong>', $this->renderStep(1, ''));
+        $this->assertStringContainsString('Založit web a zkoušet Standard', $this->renderStep(2, 'standard'));
     }
 
     public function testNewTenantGetsEditionTrial(): void

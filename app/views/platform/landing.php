@@ -24,6 +24,8 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
       <?php if ($open): ?><p class="lp-note">Bez platební karty a bez časového omezení.</p>
       <?php else: ?><p class="lp-note">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
+      <?php /* Cena hned v úvodu (12/2026): kdo hledá cenu, nemusí rolovat přes čtyři obrazovky. Částky z edition_price(), bez DPH. */ ?>
+      <p class="lpx-hero-price"><?= implode(' · ', array_map(fn($ek, $en) => edition_price($ek) > 0 ? e($en) . ' ' . money_czk(edition_price($ek)) . '/rok' : e($en) . ' navždy', array_keys(EDITIONS), EDITIONS)) ?>, ceny bez DPH. <a href="#cenik">Co která edice obsahuje</a></p>
     </div>
     <?php if (promo_video_ready()): ?>
     <?php include __DIR__ . '/_video.php'; ?>

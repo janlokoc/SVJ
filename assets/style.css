@@ -578,6 +578,8 @@ div.stat:hover { border-color: var(--line); }
 .mini-cards .mini-accent { background: var(--accent-soft); border-color: var(--accent); }
 .lp-hero h1 { font-size: clamp(2.5rem, 1.5rem + 5vw, 4.6rem); }
 .lp-note { color: var(--muted); font-size: .95rem; margin: 1rem 0 0; }
+.lpx-hero-price { font-size: .95rem; margin: .35rem 0 0; color: var(--ink); }
+.lpx-hero-price a { white-space: nowrap; }
 .lp-stack { position: relative; padding: 0 0 2.5rem 2.5rem; }
 .lp-stack .mini:first-child { transform: rotate(-2deg); }
 .lp-stack .mini:last-child { position: absolute; width: 62%; right: -.5rem; bottom: 0; transform: rotate(3deg); }

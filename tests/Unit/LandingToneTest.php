@@ -31,6 +31,20 @@ final class LandingToneTest extends TestCase
         $this->assertSame(1, substr_count($s, 'OAuth'), 'technické pojmy jen v jednom odstavci pro ty, kdo je hledají');
     }
 
+    /** Cena hned v úvodu (12/2026): všechny edice z edition_price(), bez DPH, odkaz na srovnání níž na stránce. */
+    public function testPricesAreInTheHero(): void
+    {
+        $src = $this->src();
+        $pos = strpos($src, 'class="lpx-hero-price"');
+        $this->assertNotFalse($pos);
+        $this->assertLessThan(strpos($src, 'lpx-hero-steps'), $pos, 'cena je v úvodu, ne až u ceníku');
+        $line = substr($src, $pos, 500);
+        $this->assertStringContainsString('edition_price($ek)', $line, 'částky se neopisují ručně');
+        $this->assertStringContainsString('ceny bez DPH', $line);
+        $this->assertStringContainsString('href="#cenik"', $line);
+        $this->assertStringContainsString('id="cenik"', $src);
+    }
+
     public function testOperatorIsAskedToIntroduceThemselves(): void
     {
         $t = operator_todo()['kdo-za-tim'];
