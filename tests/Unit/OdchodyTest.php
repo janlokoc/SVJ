@@ -119,7 +119,8 @@ final class OdchodyTest extends TestCase
         $this->assertStringContainsString('.signup-panel:target', $css);
         // Ostatní rozbalovací části: žádné trojúhelníky, kolečko +/−.
         $this->assertStringContainsString('> summary::-webkit-details-marker { display: none; }', $css);
-        $this->assertStringContainsString('summary::after { content: "−"; }', $css);
+        $this->assertStringContainsString('> summary::after { content: "Skrýt"; }', $css);
+        $this->assertStringContainsString('content: "Zobrazit"', $css);
         $this->assertStringNotContainsString('content: "▾"', $css);
     }
 }

@@ -9,7 +9,7 @@
       <label>Cíl bodů ze 100 <input type="number" name="cil" value="<?= (int) $c['target'] ?>" min="1" max="100" required></label>
       <button class="k-btn k-btn-2" type="submit">Uložit</button>
     </form>
-    <details><summary>Smazat profil <?= e($c['name']) ?></summary>
+    <details class="details-action"><summary>Smazat profil <?= e($c['name']) ?></summary>
       <form method="post" action="/kompas/profily" class="k-form"><?= csrf_field() ?><input type="hidden" name="akce" value="smazat"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
         <label class="k-check"><input type="checkbox" name="potvrdit" value="1" required> Opravdu smazat profil <?= e($c['name']) ?> se všemi odpověďmi a výsledky. Nejde to vrátit.</label>
         <button class="k-btn k-btn-danger" type="submit">Smazat profil</button>

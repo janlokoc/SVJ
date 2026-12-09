@@ -30,7 +30,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
     <h3>Cizí domy</h3>
     <div class="sales-funnel"><?php foreach ($steps as $key => [$label, $hint]): ?><div class="sales-step"><span class="stat-num"><?= (int) $c[$key] ?></span><?= e($label) ?><br><small><?= e($hint) ?></small></div><?php endforeach ?></div>
     <p class="hint">Známé domy (pro srovnání): založeno <?= $k['registrace'] ?>, oznámeno <?= $k['oznameno'] ?>, zaplaceno <?= $k['zaplaceno'] ?>. Ukázkové weby se nepočítají. Zda je dům známý, nastavíte níže v části Domy.</p>
-    <details class="card"><summary>Změnit cíl a zakládající domy</summary>
+    <details class="card details-action"><summary>Změnit cíl a zakládající domy</summary>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="settings">
         <div class="form-row"><label>Cíl – cizích platících domů <input type="number" name="sales_goal" min="1" value="<?= $goal ?>" required></label>
           <label>Do kdy <input type="date" name="sales_deadline" value="<?= e($funnel['deadline']) ?>" required></label></div>
@@ -112,7 +112,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       </tbody>
     </table></div>
     <?php foreach ($promoters as $p): ?>
-    <details class="card"><summary>Upravit: <?= e($p['name']) ?></summary>
+    <details class="card details-action"><summary>Upravit: <?= e($p['name']) ?></summary>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="promoter_save"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
         <div class="form-row"><label>Jméno <input type="text" name="name" value="<?= e($p['name']) ?>" required maxlength="120"></label><label>Kód v odkazu <input type="text" name="code" value="<?= e($p['code']) ?>" pattern="[a-z0-9][a-z0-9\-]{2,29}"></label><label>Jméno na webu <input type="text" name="display" value="<?= e($p['display']) ?>" maxlength="80" placeholder="<?= e($p['name']) ?>"></label></div>
         <div class="form-row"><label>Sleva na první rok – Standard (Kč bez DPH) <input type="number" name="discount" min="0" max="100000" value="<?= (int) $p['discount'] ?>"></label><label>Sleva na první rok – Premium (Kč bez DPH) <input type="number" name="discount_premium" min="0" max="100000" value="<?= (int) $p['discount_premium'] ?>"></label></div>

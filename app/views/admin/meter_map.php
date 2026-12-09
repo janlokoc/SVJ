@@ -59,7 +59,7 @@ $kindSelect = function (string $sel = '') : string {
           <td data-label="Poslední odečet"><?= $m['last_date'] !== '' ? cz_date($m['last_date']) . ' · ' . e(str_replace('.', ',', (string) $m['last_amount'])) : '–' ?></td>
           <td data-label="Odečtů"><?= (int) $m['count'] ?></td>
           <td data-label="Změnit">
-            <details><summary>Přeřadit</summary>
+            <details class="details-action"><summary>Přeřadit</summary>
               <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="assign"><input type="hidden" name="meter_no" value="<?= e($m['meter_no']) ?>"><input type="hidden" name="kind" value="<?= e($m['kind']) ?>">
                 <label>Jednotka <?= $unitSelect('unit_id', $m['unit_id']) ?></label>
                 <label>Přeřadit i odečty od (nepovinné) <input type="date" name="from"></label>

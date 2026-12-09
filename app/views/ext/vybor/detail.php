@@ -15,7 +15,7 @@
       <dt>Pozvánka</dt><dd><?= $m['invited_at'] !== '' ? 'odeslána ' . e(cz_datetime($m['invited_at'])) : 'zatím neodešla' ?></dd>
     </dl>
     <?php if (!$ro): ?>
-    <details><summary>Upravit údaje</summary>
+    <details class="details-action"><summary>Upravit údaje</summary>
       <form method="post" action="<?= $act ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="edit">
         <label>Název <input type="text" name="title" value="<?= e($m['title']) ?>" maxlength="200"></label>
         <div class="form-row"><label>Datum <input type="date" name="meet_date" value="<?= e($m['meet_date']) ?>" required></label><label>Čas <input type="time" name="meet_time" value="<?= e($m['meet_time']) ?>"></label></div>

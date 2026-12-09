@@ -79,7 +79,7 @@ $thisYear = (int) date('Y'); ?>
       <h2>Příspěvky jednotek</h2>
       <?php if (!$contrib): ?><p class="empty">Dům zatím nemá jednotky.</p><?php else: ?>
       <p class="hint"><?= $s['mode'] === 'flat' ? 'Stejná částka za každou jednotku.' : (in_array(0.0, array_map(fn($u) => share_value((string) $u['share']), $units), true) ? 'Některé jednotce chybí podíl – zatím se dělí rovným dílem. Doplňte podíly v části Jednotky.' : 'Rozpočítáno podle spoluvlastnických podílů.') ?></p>
-      <details><summary>Zobrazit <?= count($contrib) ?> jednotek</summary>
+      <details class="details-action"><summary>Zobrazit <?= count($contrib) ?> jednotek</summary>
         <table class="table"><thead><tr><th>Jednotka</th><th>Měsíčně</th><?php if ($proj['increase'] > 0): ?><th>Potřeba</th><?php endif ?></tr></thead><tbody>
           <?php $needs = $proj['increase'] > 0 ? modf_unit_contributions($s, $units, (float) $proj['needed']) : []; foreach ($contrib as $i => $c): ?><tr><td data-label="Jednotka"><?= e(unit_name($c['unit'])) ?></td><td data-label="Měsíčně"><?= modf_money($c['amount'], 2) ?></td>
             <?php if ($needs): ?><td data-label="Potřeba"><?= modf_money($needs[$i]['amount'], 2) ?></td><?php endif ?></tr><?php endforeach ?>
