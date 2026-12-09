@@ -1623,15 +1623,19 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
   let model;
   try { model = JSON.parse(box.dataset.savings); } catch (e) { return; }
   const units = box.querySelector('[data-savings-units]'), rate = box.querySelector('[data-savings-rate]');
-  const kc = (n) => (Math.round(n / 100) * 100).toLocaleString('cs-CZ').replace(/\s/g, ' ') + ' Kč';
+  const r100 = (n) => Math.round(n / 100) * 100;
+  const kc = (n) => r100(n).toLocaleString('cs-CZ').replace(/\s/g, ' ') + ' Kč';
   const calc = () => {
     const u = Math.max(2, Math.min(500, parseInt(units.value, 10) || 0)), r = Math.max(0, parseInt(rate.value, 10) || 0);
     const h = [0, 1, 2].map((i) => model.m.reduce((s, t) => s + t[i][0] + t[i][1] * u, 0));
+    const money = h.map((x, i) => x * r + (i === 0 ? model.print * u : 0));
     ['paper', 'web', 'ai'].forEach((k, i) => {
       box.querySelector('[data-savings-h="' + k + '"]').textContent = Math.round(h[i]);
-      box.querySelector('[data-savings-kc="' + k + '"]').textContent = kc(h[i] * r + (i === 0 ? model.print * u : 0));
+      box.querySelector('[data-savings-kc="' + k + '"]').textContent = kc(money[i]);
     });
     box.querySelector('[data-savings-diff]').textContent = Math.round(h[0]) - Math.round(h[2]);
+    const dk = box.querySelector('[data-savings-diff-kc]');
+    if (dk) { dk.textContent = kc(r100(money[0]) - r100(money[2])); }
   };
   units.addEventListener('input', calc);
   rate.addEventListener('input', calc);

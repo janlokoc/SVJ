@@ -37,6 +37,9 @@ final class UvodKalkulackaTest extends TestCase
         $this->assertStringContainsString('data-savings="', $html);
         $this->assertStringContainsString('data-savings-h="ai">7<', $html);
         $this->assertStringContainsString('Jde o náš odhad, ne měření.', $html, 'odhad je výslovně označený');
+        // Nadpis i výsledek mluví o čase i penězích (připomínka provozovatele 12/2026).
+        $this->assertStringContainsString('Kolik času a peněz ušetříte', $html);
+        $this->assertStringContainsString('data-savings-diff-kc>' . money_czk(9000 - 1800) . '<', $html, '24 bytů: 9 000 − 1 800 Kč');
         $this->assertStringNotContainsString('onsubmit', $html, 'bez vloženého JavaScriptu (CSP)');
         $js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js');
         $this->assertStringContainsString("document.querySelectorAll('[data-savings]')", $js);

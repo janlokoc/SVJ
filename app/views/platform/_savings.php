@@ -4,8 +4,8 @@ if (function_exists('savings_totals')):
     $cols = ['paper' => 'Papír a e-maily', 'web' => 'S webem', 'ai' => 'S webem a AI asistentem']; ?>
 <section class="lpx-section" id="uspora">
   <div class="wrap">
-    <h2>Kolik času výboru ušetříte</h2>
-    <p class="lpx-sub">Odhad pro běžnou agendu domu za rok. Zadejte počet bytů a kolik pro Vás má hodina práce cenu.</p>
+    <h2>Kolik času a peněz ušetříte</h2>
+    <p class="lpx-sub">Odhad pro běžnou agendu domu za rok: hodiny práce výboru a kolik stojí – podle ceny hodiny, kterou zadáte (u papíru včetně tisku a obálek).</p>
     <div class="card savings" data-savings="<?= e(json_encode($model)) ?>">
       <div class="form-row">
         <label>Počet bytů <input type="number" value="24" min="2" max="500" inputmode="numeric" data-savings-units></label>
@@ -18,7 +18,7 @@ if (function_exists('savings_totals')):
           <p class="savings-kc">≈ <span data-savings-kc="<?= $k ?>"><?= money_czk($sv[$k][1]) ?></span><?= $k === 'paper' ? ' včetně tisku' : '' ?></p></div>
         <?php endforeach ?>
       </div>
-      <p class="savings-diff">S webem a AI asistentem ušetříte asi <strong data-savings-diff><?= $sv['paper'][0] - $sv['ai'][0] ?></strong> hodin ročně oproti papíru.</p>
+      <p class="savings-diff">S webem a AI asistentem ušetříte oproti papíru asi <strong data-savings-diff><?= $sv['paper'][0] - $sv['ai'][0] ?></strong> hodin a <strong data-savings-diff-kc><?= money_czk($sv['paper'][1] - $sv['ai'][1]) ?></strong> ročně.</p>
       <details><summary>Z čeho odhad vychází</summary>
         <ul><?php foreach (SAVINGS_MODEL as $m): ?><li><strong><?= e($m[0]) ?></strong> – <?= e($m[1]) ?>. Papír <?= e(savings_fmt($m[2])) ?>, web <?= e(savings_fmt($m[3])) ?>, s AI <?= e(savings_fmt($m[4])) ?>.</li><?php endforeach ?>
           <li>Tisk a obálky na papírové cestě <?= SAVINGS_PRINT_PER_UNIT ?> Kč za byt a rok. Cena webu podle edice není započtená (<a href="#cenik">ceník</a>).</li>
