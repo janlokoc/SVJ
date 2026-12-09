@@ -30,6 +30,14 @@ return [
         'Heslo (a případně host imap.… a port 993) opravte v storage/config.php v části inbound podle řádku níže. Uložte.',
         'V konzoli → Odpovědi e-mailem klikněte na kontrolu schránky, nebo počkejte na ranní plánovač. Obnovte tuto stránku – po úspěšné kontrole se položka změní na „nastaveno“.',
     ], "'inbound' => ['host' => 'imap.…', 'port' => 993, 'secure' => 'ssl', 'user' => 'odpovedi@…', 'password' => '…', 'address' => 'odpovedi@…'],", 'zdarma', '', ''],
+    'priprava' => ['Příprava webů za výbor: kam chodí žádosti', 'Výbor může v registraci zvolit „Připravte nám web“. Web vznikne skrytý s údaji z ARES a Vy ho do 1 pracovního dne (se starým webem do 3) doplníte a pošlete výboru odkaz. Upozornění na novou žádost chodí na kontaktní e-mail služby; bez něj žádost uvidíte jen v konzoli.', [
+        'V konzoli → Nastavení → Kontakt a e-maily vyplňte Kontaktní e-mail (adresu, kterou čtete) a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
+        'Když přijde žádost, otevřete konzoli → Příprava webů. U domu je kontrolní seznam: výbor z ARES, jednotky z katastru, stanovy, dokumenty ze starého webu.',
+        'Jednotky: odkaz „Nahlížení do katastru“ otevře výpis domu; tlačítkem „Vstoupit a upravit“ přejdete do administrace domu → Jednotky → Import z katastru a výpis vložíte.',
+        'Stanovy: odkaz do Sbírky listin otevře dokumenty SVJ podle IČO; stáhněte poslední stanovy (PDF) a nahrajte je v administraci domu do Dokumentů.',
+        'Dokumenty ze starého webu se stahují samy (při ranních úlohách nebo tlačítkem „Stáhnout teď“); v administraci → Dokumenty jsou jen pro přihlášené, zkontrolujte je a smažte, co nepatří.',
+        'Hotovo – poslat odkaz: výbor dostane e-mail s odkazem na první přihlášení. Když to do 2 pracovních dnů (se starým webem 4) neuděláte, odkaz odejde sám.',
+    ], '', 'zdarma', '', ''],
     'monitor' => ['Nezávislé hlídání dostupnosti', 'Služba mimo náš server každých pár minut zkusí otevřít web; při výpadku Vám pošle e-mail a veřejně ukáže dostupnost (odkaz na stránce Stav služby). Podklad pro slib 99,5 %.', [
         'Založte si účet zdarma u služby pro hlídání dostupnosti, např. UptimeRobot (uptimerobot.com) – bezplatný tarif stačí.',
         'Přidejte monitor typu HTTP(s) na https://spolecnyweb.cz/stav s kontrolou každých 5 minut a upozorněním na Váš e-mail.',

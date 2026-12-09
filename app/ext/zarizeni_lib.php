@@ -37,6 +37,8 @@ function operator_todo(): array
             $tools = function_exists('ocr_tools') ? ocr_tools() : ['tesseract' => '', 'pdftoppm' => ''];
             $ready = $tools['tesseract'] !== '' && $tools['pdftoppm'] !== '';
             $missing = $ready ? '' : 'Na serveru chybí: ' . implode(', ', array_keys(array_filter($tools, fn($p) => $p === ''))) . '.';
+        } elseif ($key === 'priprava') {
+            $ready = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) !== false;
         } elseif ($key === 'monitor') {
             $ready = preg_match('~^https://~', pset('status_monitor_url')) === 1;
         } elseif ($key === 'monitor-api') {
