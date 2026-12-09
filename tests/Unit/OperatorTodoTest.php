@@ -115,6 +115,35 @@ final class OperatorTodoTest extends TestCase
         }
     }
 
+    /** Splněné úkoly jsou schované, ukáže je až odkaz „Zobrazit splněné“ (?vse=1). */
+    public function testDoneTasksHiddenByDefault(): void
+    {
+        $old = pset('todo_done_api-klic');
+        $root = dirname(__DIR__, 2);
+        $title = 'x';
+        $page = function (bool $showDone) use ($root, $title): string {
+            $items = operator_todo();
+            ob_start();
+            require $root . '/app/views/ext/zarizeni/console.php';
+            return (string) ob_get_clean();
+        };
+        try {
+            pset_save('todo_done_api-klic', '1');
+            $html = $page(false);
+            $this->assertStringNotContainsString('id="api-klic"', $html);
+            $this->assertMatchesRegularExpression('~Zobrazit splněné \(\d+\)~', $html);
+            $html = $page(true);
+            $this->assertStringContainsString('id="api-klic"', $html);
+            $this->assertStringContainsString('Vrátit mezi čekající', $html);
+            $this->assertStringContainsString('Skrýt splněné', $html);
+            pset_save('todo_done_api-klic', '');
+            $this->assertStringContainsString('id="api-klic"', $page(false));
+        } finally {
+            pset_save('todo_done_api-klic', $old);
+        }
+        $this->assertStringContainsString("'showDone' => (\$_GET['vse'] ?? '') === '1'", (string) file_get_contents($root . '/app/ext/console_zarizeni.php'));
+    }
+
     public function testVideoVoiceKeyTask(): void
     {
         $t = operator_todo()['hlas-videa'];
