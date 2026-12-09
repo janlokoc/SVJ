@@ -69,6 +69,9 @@ final class SlowLogTest extends TestCase
         $this->assertStringContainsString('slow_log_register();', $idx);
         $this->assertStringContainsString("slow_log_bg('fronta-emailu', fn() => mailq_run())", $idx);
         $this->assertStringContainsString("slow_log_bg('preklad'", (string) file_get_contents($root . '/app/ext/aipreklad_lib.php'));
-        $this->assertStringContainsString('slow_log_tail(30)', (string) file_get_contents($root . '/app/views/ext/novinky/console.php'));
+        $this->assertStringContainsString('slow_log_tail(30)', (string) file_get_contents($root . '/app/views/platform/slow.php'), 'Statistiky → Pomalé požadavky');
+        $this->assertStringNotContainsString('slow_log_tail', (string) file_get_contents($root . '/app/views/ext/novinky/console.php'));
+        $this->assertStringContainsString("'/pomale' => 'Pomalé požadavky'", (string) file_get_contents($root . '/app/views/platform/_stats_head.php'));
+        $this->assertStringContainsString("\$PATH === '/pomale'", (string) file_get_contents($root . '/app/ext/console_novinky.php'));
     }
 }

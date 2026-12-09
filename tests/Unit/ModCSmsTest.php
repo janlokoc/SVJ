@@ -455,7 +455,8 @@ final class ModCSmsTest extends TestCase
         $this->assertStringContainsString('Kredit služeb', $html);
         $this->assertStringContainsString('100 SMS ročně v ceně', $html);
         $this->assertStringNotContainsString('name="pack"', $html);
-        $this->assertStringContainsString('value="1.5"', $html);
+        $this->assertStringContainsString('1,5 Kč', $html, 'cena se jen ukazuje, mění se v Nastavení → Ceník');
+        $this->assertStringNotContainsString('name="price"', $html);
         $this->assertStringContainsString('Zkušební prostředí', $html);
     }
 }

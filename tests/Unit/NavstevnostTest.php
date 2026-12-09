@@ -83,7 +83,7 @@ final class NavstevnostTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $this->assertStringContainsString('visit_track($METHOD, $PATH)', (string) file_get_contents($root . '/app/platform_site.php'));
-        $this->assertStringContainsString("['/navstevnost', 'Statistiky']", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $this->assertStringContainsString("['/navstevnost', 'Statistiky'", (string) file_get_contents($root . '/app/views/platform/layout.php'));
     }
 
     /** Trychtýř: příchody → registrace → krok správce → vzniklé weby, s místem, kde odpadá nejvíc lidí. */

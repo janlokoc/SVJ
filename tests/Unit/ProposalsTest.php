@@ -39,7 +39,7 @@ final class ProposalsTest extends TestCase
         require $root . '/app/views/ext/navrhy/console.php';
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('Návrhy zlepšení', $html);
-        $this->assertStringContainsString("['/navrhy', 'Návrhy zlepšení']", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $this->assertStringContainsString("['/navrhy', 'Návrhy zlepšení'", (string) file_get_contents($root . '/app/views/platform/layout.php'));
         $mcp = (string) file_get_contents($root . '/app/platform_mcp.php');
         foreach (["'list_proposals'", "'add_proposal'", "'set_proposal_status'", 'PROPOSAL_AGENT_STATUS'] as $s) {
             $this->assertStringContainsString($s, $mcp);

@@ -46,8 +46,8 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('Co je potřeba zařídit', $html);
         $this->assertStringContainsString('Meta', $html);
         $this->assertStringContainsString('/sso/callback/facebook', $html);
-        $this->assertStringContainsString("['/zarizeni', 'Co je potřeba zařídit']", (string) file_get_contents($root . '/app/views/platform/layout.php'));
-        $this->assertStringContainsString("['/sms', 'SMS brána']", (string) file_get_contents($root . '/app/views/platform/layout.php'), 'SMS brána je v menu konzole');
+        $this->assertStringContainsString("['/zarizeni', 'Co je potřeba zařídit'", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $this->assertStringContainsString("['/sms', 'SMS brána'", (string) file_get_contents($root . '/app/views/platform/layout.php'), 'SMS brána je v menu konzole');
     }
 
     /** Přihlášení přes další účty spuštěné migrací v43 (Google nastavený); Apple se nepodporuje. */
@@ -146,13 +146,62 @@ final class OperatorTodoTest extends TestCase
             $html = $page(true);
             $this->assertStringContainsString('id="api-klic"', $html);
             $this->assertStringContainsString('Vrátit mezi čekající', $html);
-            $this->assertStringContainsString('Skrýt splněné', $html);
+            $this->assertStringContainsString('Zpět na čekající', $html);
             pset_save('todo_done_api-klic', '');
             $this->assertStringContainsString('id="api-klic"', $page(false));
         } finally {
             pset_save('todo_done_api-klic', $old);
         }
         $this->assertStringContainsString("'showDone' => (\$_GET['vse'] ?? '') === '1'", (string) file_get_contents($root . '/app/ext/console_zarizeni.php'));
+    }
+
+    /** Každý úkol má datum vzniku; seznam je od nejnovějšího. */
+    public function testTasksHaveDateAndNewestFirst(): void
+    {
+        $data = require dirname(__DIR__, 2) . '/app/operator_todo_data.php';
+        foreach (array_keys($data) as $k) {
+            $this->assertArrayHasKey($k, OPERATOR_TODO_ADDED, "Úkol $k nemá datum v OPERATOR_TODO_ADDED");
+            $this->assertMatchesRegularExpression('~^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$~', OPERATOR_TODO_ADDED[$k]);
+        }
+        $dates = array_column(operator_todo(), 'added');
+        $sorted = $dates;
+        rsort($sorted);
+        $this->assertSame($sorted, $dates);
+    }
+
+    /** Zaparkovaný úkol zmizí z čekajících i z počtu a je pod „Zobrazit zaparkované“; vrátit jde tlačítkem. */
+    public function testParkingTask(): void
+    {
+        $key = (string) array_key_first(array_filter(operator_todo(), fn($t) => !$t['ready']));
+        $this->assertNotSame('', $key);
+        $old = pset('todo_parked_' . $key);
+        $root = dirname(__DIR__, 2);
+        $title = 'x';
+        $page = function (bool $showParked) use ($root, $title): string {
+            $items = operator_todo();
+            $showDone = false;
+            ob_start();
+            require $root . '/app/views/ext/zarizeni/console.php';
+            return (string) ob_get_clean();
+        };
+        try {
+            pset_save('todo_parked_' . $key, '');
+            $before = operator_todo_open();
+            $this->assertStringContainsString('/zarizeni/parkovat/' . $key, $page(false));
+            pset_save('todo_parked_' . $key, '1');
+            $this->assertTrue(operator_todo()[$key]['parked']);
+            $this->assertSame($before - 1, operator_todo_open());
+            $html = $page(false);
+            $this->assertStringNotContainsString('id="' . $key . '"', $html);
+            $this->assertMatchesRegularExpression('~Zobrazit zaparkované \(\d+\)~', $html);
+            $html = $page(true);
+            $this->assertStringContainsString('id="' . $key . '"', $html);
+            $this->assertStringContainsString('zaparkováno', $html);
+            $this->assertStringContainsString('Vrátit mezi čekající', $html);
+        } finally {
+            pset_save('todo_parked_' . $key, $old);
+        }
+        $this->assertStringContainsString("~^/zarizeni/parkovat/([a-z0-9-]+)$~", (string) file_get_contents($root . '/app/ext/console_zarizeni.php'));
     }
 
     public function testVideoVoiceKeyTask(): void

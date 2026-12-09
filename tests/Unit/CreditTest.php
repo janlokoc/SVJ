@@ -536,7 +536,7 @@ final class CreditTest extends TestCase
         $this->assertStringContainsString('Lustrace exekucí', $html);
         $this->assertStringContainsString('Sledování změn v katastru (2 LV)', $html);
         $this->assertStringContainsString('2 480 Kč', $html);
-        $this->assertStringContainsString('value="1.5"', $html, 'cena SMS v Kč');
+        $this->assertStringContainsString("url('/nastaveni#ceny')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/credit/console.php'), 'ceny jsou v Nastavení → Ceník');
         $this->assertStringContainsString('Vrátit zůstatek', $html);
         $html = $render('ext/credit/addons_card', ['t' => $t, 'iban' => null]);
         $this->assertStringContainsString('Doplňky k předplatnému', $html);
@@ -544,4 +544,27 @@ final class CreditTest extends TestCase
         $this->assertStringContainsString('/admin/predplatne/doplnek', $html);
         $this->assertStringContainsString('/admin/predplatne/doklad/' . $pay['id'], $html);
     }
+    /** Ceny služeb se ukládají v Nastavení → Ceník (credit_prices_save), neplatné hodnoty se přeskočí. */
+    public function testPricesSavedFromSettings(): void
+    {
+        $old = ['sms_price_h' => pset('sms_price_h'), 'credit_valid_months' => pset('credit_valid_months')];
+        try {
+            $saved = credit_prices_save(['sms_price_h' => '1,75', 'credit_valid_months' => '0', 'rej_price_exekuce' => 'abc']);
+            $this->assertSame(['sms_price_h=175'], $saved);
+            $this->assertSame(175, sms_price_h());
+            $this->assertSame([], credit_prices_save(['sms_price_h' => '1.75']), 'beze změny nic neukládá');
+        } finally {
+            foreach ($old as $k => $v) {
+                pset_save($k, $v);
+            }
+        }
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString('credit_prices_save($_POST)', (string) file_get_contents($root . '/app/platform_console.php'));
+        $view = (string) file_get_contents($root . '/app/views/platform/settings.php');
+        $this->assertStringContainsString("'ceny' => 'Ceník'", $view);
+        $this->assertStringContainsString('data-group="ceny" id="ceny-sluzby"', $view);
+        $this->assertMatchesRegularExpression('~data-group="ceny" id="ceny-ai">.*?name="ai_price_in~s', $view, 'ceny AI modelů jsou v Ceníku');
+        $this->assertStringNotContainsString("'prices'", (string) file_get_contents($root . '/app/ext/console_kredit.php'));
+    }
+
 }

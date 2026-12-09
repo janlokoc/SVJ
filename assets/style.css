@@ -337,6 +337,8 @@ legend { font-weight: 700; padding-inline: .4rem; }
 .status-new { background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 82%, var(--ink)); }
 .status-in_progress { background: var(--warn-soft); color: var(--warn); }
 .status-done { background: var(--ok-soft); color: var(--ok); }
+.status-wait { background: var(--line-soft, #eef0f2); color: var(--muted); }
+.navrhy-flow { margin: .25rem 0; }
 .page > h2 { margin-top: 2.5rem; }
 
 /* Administrace */
@@ -3248,3 +3250,9 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .hosp-budget label { display: grid; grid-template-columns: 1fr 8rem auto; gap: .5rem; align-items: center; margin: .35rem 0; }
 .hosp-budget input { text-align: right; }
 @media print { .hosp .card { break-inside: avoid; } }
+.zar-item { min-width: 0; }
+.zar-steps li, .zar-item p, .zar-item code { overflow-wrap: anywhere; }
+.zar-steps { padding-left: 1.2rem; }
+.console-tabs { margin-top: .6rem; }
+.console-tabs .count { margin-left: .25rem; }
+.zar-park { margin-top: .6rem; }

@@ -32,21 +32,22 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('.admin-nav .plan-tag.tag-beta', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
     }
 
-    /** Konzole: nahoře nejvýš 5 hlavních položek, ostatní pod „Další“ (menu se vejde na jeden řádek). */
+    /** Konzole: 5 skupin nahoře (Společenství, Obchod, Úkoly, Statistiky, Nastavení), každá se záložkami; bez „Další“ (12/2026). */
     public function testConsoleMenuHasMoreDropdown(): void
     {
         $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php');
-        $this->assertStringContainsString('<summary>Další</summary>', $s);
-        $this->assertSame(1, preg_match('~\$consoleMain = \[(.*?)\];\n~s', $s, $m));
-        $this->assertLessThanOrEqual(5, substr_count($m[1], "['/"));
-        foreach (['/navstevnost', '/kredit', '/rejstriky'] as $p) {
-            $this->assertStringContainsString("['" . $p . "'", $s, $p . ' still reachable');
+        $this->assertStringNotContainsString('<summary>Další</summary>', $s);
+        $this->assertSame(1, preg_match('~\$consoleGroups = \[(.*?)\n      \];~s', $s, $m));
+        $this->assertSame(5, preg_match_all("~^          \['([^']+)', \[~m", $m[1], $g));
+        $this->assertSame(['Společenství', 'Obchod', 'Úkoly', 'Statistiky', 'Nastavení'], $g[1]);
+        foreach (['/navstevnost', '/kredit', '/rejstriky', '/legislativa', '/hlaseni', '/zarizeni', '/navrhy', '/priprava', '/partneri', '/provoz', '/sms', '/pristup-ai', '/kompas-sprava', '/platby'] as $p) {
+            $this->assertStringContainsString("['" . $p . "'", $m[1], $p . ' still reachable');
         }
-        // Statistiky: návštěvnost, zájem o funkce, využití funkcí a záznamy jsou jedna položka menu; záložky jsou na stránce.
-        $this->assertStringContainsString("['/navstevnost', 'Statistiky']", $s);
-        foreach (["['/zajem', 'Zájem o funkce']", "['/vyuziti', 'Využití funkcí']", "['/zaznamy', 'Záznamy']"] as $old) {
-            $this->assertStringNotContainsString($old, $s);
-        }
+        $this->assertMatchesRegularExpression("~\['Úkoly', \[\['/hlaseni', 'Hlášení'~", $m[1], 'Hlášení pod Úkoly');
+        $this->assertMatchesRegularExpression("~\['Obchod', \[.*'/priprava', 'Příprava webů'~", $m[1], 'Příprava webů pod Obchodem');
+        $this->assertStringContainsString("['/nastaveni#ceny', 'Ceník'", $m[1]);
+        $this->assertStringContainsString('console-tabs', $s, 'záložky skupiny pod hlavičkou');
+        $this->assertStringContainsString("['/navstevnost', 'Statistiky'", $s);
         $head = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_stats_head.php');
         $this->assertStringContainsString("'/navstevnost' => 'Návštěvnost webu', '/zajem' => 'Zájem o funkce', '/vyuziti' => 'Využití funkcí', '/zaznamy' => 'Záznamy'", $head);
         foreach (['app/views/ext/navstevnost/console.php', 'app/views/platform/interest.php', 'app/views/platform/usage.php', 'app/views/platform/log.php'] as $view) {
@@ -104,4 +105,12 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString("[data-admin-find]", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'));
         $this->assertStringContainsString('<details class="admin-group admin-planned"', $layout, 'Připravujeme je sbalené');
     }
+    /** Premium: napojení na Fio banku je vidět v úvodu i ve srovnání edic. */
+    public function testFioMentionedForPremium(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString('napojení na Fio banku', (string) file_get_contents($root . '/app/views/platform/landing.php'));
+        $this->assertStringContainsString('Napojení na Fio banku', (string) file_get_contents($root . '/app/views/platform/_editions.php'));
+    }
+
 }

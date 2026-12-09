@@ -9,6 +9,21 @@ declare(strict_types=1);
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
 const OPERATOR_TODO_MANUAL = ['google-search', 'seznam-webmaster', 'roboti-hosting', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa'];
+/**
+ * Kdy úkol vznikl (řazení od nejnovějšího). Každý nový úkol v operator_todo_data.php sem musí dostat datum
+ * (hlídá OperatorTodoTest).
+ */
+const OPERATOR_TODO_ADDED = [
+    'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
+    'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13', 'ocr' => '2026-12-01 21:33',
+    'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00', 'roboti-hosting' => '2026-12-09 08:36',
+    'bing-webmaster' => '2026-12-09 08:24', 'propagace' => '2026-12-01 18:00', 'api-klic' => '2026-12-01 17:24',
+    'provozovatel' => '2026-12-01 17:24', 'sso-google' => '2026-12-01 08:36', 'sso-microsoft' => '2026-12-01 08:36',
+    'sso-facebook' => '2026-12-01 08:36', 'sms' => '2026-12-01 08:36', 'katastr' => '2026-12-01 08:36', 'katastr-api' => '2026-12-01 19:20',
+    'exekuce' => '2026-12-01 08:36', 'bankid' => '2026-12-01 08:36', 'google-play' => '2026-12-01 08:36', 'app-store' => '2026-12-01 22:34',
+    'bankid-sign' => '2026-12-01 22:34', 'hosting-vypadky' => '2026-12-09 06:12', 'hlas-videa' => '2026-12-07 12:33',
+    'kdo-za-tim' => '2026-12-08 08:50', 'isir' => '2026-12-01 08:36',
+];
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
 function operator_todo(): array
 {
@@ -68,12 +83,15 @@ function operator_todo(): array
         }
         $stage = $beta !== '' && function_exists('beta_stage') ? beta_stage($beta) : '';
         $manual = in_array($key, OPERATOR_TODO_MANUAL, true);
-        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual');
+        $added = OPERATOR_TODO_ADDED[$key] ?? '';
+        $parked = !$ready && pset('todo_parked_' . $key, '') === '1';   // zaparkovaný úkol bez termínu, dokud ho provozovatel nevrátí
+        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual', 'added', 'parked');
     }
+    uasort($out, fn($a, $b) => strcmp($b['added'], $a['added']));   // nejnovější nahoře
     return $out;
 }
-/** Kolik položek ještě čeká (údaje nenastavené). */
+/** Kolik položek ještě čeká (údaje nenastavené, nezaparkované). */
 function operator_todo_open(): int
 {
-    return count(array_filter(operator_todo(), fn($t) => !$t['ready']));
+    return count(array_filter(operator_todo(), fn($t) => !$t['ready'] && !$t['parked']));
 }

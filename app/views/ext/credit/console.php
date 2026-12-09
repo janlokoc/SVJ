@@ -54,14 +54,7 @@ $sum = ['h' => 0];
     <?php endif ?>
   </section>
 
-  <form method="post" class="card form" id="ceny"><?= csrf_field() ?><input type="hidden" name="action" value="prices">
-    <h2>Ceny služeb a doplňků</h2>
-    <p class="hint">Ceny bez DPH (tak se ukazují i na veřejném ceníku). Změna platí pro další čerpání; zaplacené faktury se nemění.</p>
-    <?php foreach ($fields as $key => [$label, $unit, $get]): $v = $get(); ?>
-      <label><?= e($label) ?> <input type="text" name="<?= e($key) ?>" inputmode="decimal" maxlength="9" value="<?= e($unit === 'h' ? rtrim(rtrim(number_format($v / 100, 2, '.', ''), '0'), '.') : (string) $v) ?>"></label>
-    <?php endforeach ?>
-    <button class="btn" type="submit">Uložit ceny</button>
-  </form>
+  <p class="card" id="ceny">Ceny služeb a doplňků (SMS, lustrace, Bank iD, kontrola katastru, platnost kreditu) nastavíte v <a href="<?= url('/nastaveni#ceny') ?>">Nastavení → Ceník</a>.</p>
 
   <?php if ($ledger): ?>
   <section class="card">

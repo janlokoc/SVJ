@@ -25,24 +25,6 @@ if ($PATH === '/kredit') {
             flash($h > 0 ? 'Zůstatek ' . credit_money($h) . ' je odepsaný. Pošlete ho společenství převodem a vystavte opravný doklad k poslední faktuře za dobití (Platby → Storno).' : 'Společenství nemá žádný zůstatek.', $h > 0 ? 'ok' : 'info');
             redirect('/kredit#domy');
         }
-        if ($action === 'prices') {
-            $saved = [];
-            foreach (credit_console_fields() as $key => [$label, $unit]) {
-                $v = str_replace([' ', "\u{a0}", ','], ['', '', '.'], post($key));
-                if ($v === '' || !is_numeric($v) || (float) $v < 0 || (float) $v > 1000000) {
-                    continue;
-                }
-                if ($key === 'credit_valid_months' && (int) $v < 1) {
-                    continue;
-                }
-                $store = $unit === 'h' ? (string) (int) round((float) $v * 100) : (string) (int) $v;
-                pset_save($key, $store);
-                $saved[] = $key . '=' . $store;
-            }
-            platform_log('Kredit služeb: ceny', implode(', ', $saved));
-            flash('Uloženo. Nové ceny platí pro další čerpání.');
-            redirect('/kredit#ceny');
-        }
         redirect('/kredit');
     }
     $month = preg_match('/^\d{4}-\d{2}$/', (string) ($_GET['mesic'] ?? '')) ? (string) $_GET['mesic'] : date('Y-m');

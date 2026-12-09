@@ -29,3 +29,9 @@ if ($PATH === '/provoz') {
         'active' => maintenance_window(), 'rows' => changelog(true), 'live' => meeting_live_anywhere()]);
     exit;
 }
+
+// Statistiky → Pomalé požadavky (přesunuto ze stránky Provoz a novinky, 12/2026).
+if ($PATH === '/pomale' && $METHOD === 'GET') {
+    render('platform/slow', ['title' => 'Pomalé požadavky']);
+    exit;
+}

@@ -11,7 +11,7 @@
   </section>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <nav class="chips set-tabs" aria-label="Části nastavení" hidden>
-    <?php foreach (['sluzba' => 'Služba', 'ceny' => 'Ceny a edice', 'platby' => 'Platby a faktury', 'emaily' => 'E-maily', 'ai' => 'AI', 'funkce' => 'Funkce a napojení', 'pravni' => 'Právní texty', 'zaloha' => 'Záloha nastavení'] as $gk => $gn): ?><a href="#<?= $gk ?>" data-set-tab="<?= $gk ?>"><?= $gn ?></a><?php endforeach ?>
+    <?php foreach (['sluzba' => 'Služba', 'ceny' => 'Ceník', 'platby' => 'Platby a faktury', 'emaily' => 'E-maily', 'ai' => 'AI', 'funkce' => 'Funkce a napojení', 'pravni' => 'Právní texty', 'zaloha' => 'Záloha nastavení'] as $gk => $gn): ?><a href="#<?= $gk ?>" data-set-tab="<?= $gk ?>"><?= $gn ?></a><?php endforeach ?>
   </nav>
   <form method="post" class="card form" id="set-form">
     <?= csrf_field() ?>
@@ -129,16 +129,6 @@
         <li>Klikněte níže na <strong>Vyzkoušet spojení</strong>. Pak AI pomocník funguje na všech webech (správce ho může vypnout) a AI asistent na webech v edici Premium.</li>
       </ol></details>
     <p class="hint">Spotřebu platíte Vy z kreditu v Claude Console; společenství platí AI podle spotřeby ze svého kreditu služeb (v ceně edice žádná použití nejsou). Anthropic účtuje <strong>tokeny</strong> (množství textu), web je u každého volání zapisuje.</p>
-    <p class="h-small">Ceny modelů (Kč za 1 milion tokenů, bez DPH) – výbor domu si model vybírá sám</p>
-    <div class="table-wrap"><table class="table" data-no-tools><thead><tr><th>Model</th><th>Vstup</th><th>Výstup</th><th>Dům zaplatí za běžné použití</th></tr></thead><tbody>
-      <?php foreach (AI_MODELS as $mid => [$mname, $mshort]): $sfx = $mshort === 'opus' ? '' : '_' . $mshort; ?>
-        <tr><td data-label="Model"><strong><?= e($mname) ?></strong><br><small class="muted"><?= e($mid) ?></small></td>
-          <td data-label="Vstup"><input type="text" inputmode="decimal" name="ai_price_in<?= $sfx ?>" value="<?= e(str_replace('.', ',', (string) ($v['ai_price_in' . $sfx] ?? PLATFORM_DEFAULTS['ai_price_in' . $sfx]))) ?>" pattern="\d{1,6}([,.]\d{1,4})?" required aria-label="<?= e($mname) ?> – cena vstupu"></td>
-          <td data-label="Výstup"><input type="text" inputmode="decimal" name="ai_price_out<?= $sfx ?>" value="<?= e(str_replace('.', ',', (string) ($v['ai_price_out' . $sfx] ?? PLATFORM_DEFAULTS['ai_price_out' . $sfx]))) ?>" pattern="\d{1,6}([,.]\d{1,4})?" required aria-label="<?= e($mname) ?> – cena výstupu"></td>
-          <td data-label="Za běžné použití">asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid), 2))) ?> Kč <small class="muted">(náklad asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid) / max(1.0, (float) str_replace(',', '.', $v['ai_markup'] ?: '3')), 2))) ?> Kč)</small></td></tr>
-      <?php endforeach ?>
-    </tbody></table></div>
-    <p class="hint">Z kreditu domu se strhne skutečná cena volání podle modelu, který si dům vybral, × přirážka (na haléře) – každé placené použití tak nese marži. Výchozí ceny podle ceníku Anthropic 11/2026 (Opus 5.5 $4 / $20, Sonnet 5.5 $2 / $10, Haiku 5.5 $0,10 / $0,50 za milion tokenů; u Haiku se zadání nad 100 000 tokenů počítá 5×, jak ho účtuje výrobce) při kurzu 23 Kč za dolar; když ceny změníte, kredity se od té chvíle počítají podle nových. Desetinná místa pište s čárkou. Zápis do mezipaměti (cache) se počítá 1,25× vstupu, čtení z ní 0,1× vstupu.</p>
     <?php $ov = function_exists('ai_cost_overview') ? ai_cost_overview() : [0, 0, 0, 0.0, []]; [$ovUses, $ovIn, $ovOut, $ovCzk, $ovRows] = $ov; $creditUnit = 1.0; $priced = ai_token_price('ai_price_in') + ai_token_price('ai_price_out') > 0; ?>
     <div class="ai-costs" id="ai-naklady">
       <p class="h-small">Náklady na AI tento měsíc</p>
@@ -160,6 +150,27 @@
       <p class="actions"><button class="btn btn-ghost" type="submit" form="ai-test-form"<?= $aiLib && $aiKey ? '' : ' disabled aria-describedby="ai-test-why"' ?>>Vyzkoušet spojení s Claude</button></p>
       <?php if (!$aiLib || !$aiKey): ?><p class="hint" id="ai-test-why">Zkoušku spojení jde spustit, až budou oba body výše splněné (✓): <?= !$aiLib ? 'chybí knihovna' : '' ?><?= !$aiLib && !$aiKey ? ' a ' : '' ?><?= !$aiKey ? 'chybí klíč v storage/config.php' : '' ?>.</p><?php endif ?>
     </div>
+    </div>
+    <div class="set-part" data-group="ceny" id="ceny-sluzby">
+    <h2>Ceny služeb z kreditu</h2>
+    <p class="hint">Ceny bez DPH (tak se ukazují i na veřejném ceníku). Změna platí pro další čerpání; zaplacené faktury se nemění. Dřív v Kredit služeb a SMS bráně.</p>
+    <?php if (function_exists('credit_console_fields')): foreach (credit_console_fields() as $ck => [$cl, $cu, $cg]): $cv = $cg(); ?>
+      <label><?= e($cl) ?> <input type="text" name="<?= e($ck) ?>" inputmode="decimal" maxlength="9" value="<?= e($cu === 'h' ? str_replace('.', ',', rtrim(rtrim(number_format($cv / 100, 2, '.', ''), '0'), '.')) : (string) $cv) ?>"></label>
+    <?php endforeach; endif ?>
+    </div>
+    <div class="set-part" data-group="ceny" id="ceny-ai">
+    <h2>Ceny AI</h2>
+    <p class="h-small">Ceny modelů (Kč za 1 milion tokenů, bez DPH) – výbor domu si model vybírá sám</p>
+    <div class="table-wrap"><table class="table" data-no-tools><thead><tr><th>Model</th><th>Vstup</th><th>Výstup</th><th>Dům zaplatí za běžné použití</th></tr></thead><tbody>
+      <?php foreach (AI_MODELS as $mid => [$mname, $mshort]): $sfx = $mshort === 'opus' ? '' : '_' . $mshort; ?>
+        <tr><td data-label="Model"><strong><?= e($mname) ?></strong><br><small class="muted"><?= e($mid) ?></small></td>
+          <td data-label="Vstup"><input type="text" inputmode="decimal" name="ai_price_in<?= $sfx ?>" value="<?= e(str_replace('.', ',', (string) ($v['ai_price_in' . $sfx] ?? PLATFORM_DEFAULTS['ai_price_in' . $sfx]))) ?>" pattern="\d{1,6}([,.]\d{1,4})?" required aria-label="<?= e($mname) ?> – cena vstupu"></td>
+          <td data-label="Výstup"><input type="text" inputmode="decimal" name="ai_price_out<?= $sfx ?>" value="<?= e(str_replace('.', ',', (string) ($v['ai_price_out' . $sfx] ?? PLATFORM_DEFAULTS['ai_price_out' . $sfx]))) ?>" pattern="\d{1,6}([,.]\d{1,4})?" required aria-label="<?= e($mname) ?> – cena výstupu"></td>
+          <td data-label="Za běžné použití">asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid), 2))) ?> Kč <small class="muted">(náklad asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid) / max(1.0, (float) str_replace(',', '.', $v['ai_markup'] ?: '3')), 2))) ?> Kč)</small></td></tr>
+      <?php endforeach ?>
+    </tbody></table></div>
+    <p class="hint">Z kreditu domu se strhne skutečná cena volání podle modelu, který si dům vybral, × přirážka (na haléře) – každé placené použití tak nese marži. Výchozí ceny podle ceníku Anthropic 11/2026 (Opus 5.5 $4 / $20, Sonnet 5.5 $2 / $10, Haiku 5.5 $0,10 / $0,50 za milion tokenů; u Haiku se zadání nad 100 000 tokenů počítá 5×, jak ho účtuje výrobce) při kurzu 23 Kč za dolar; když ceny změníte, kredity se od té chvíle počítají podle nových. Desetinná místa pište s čárkou. Zápis do mezipaměti (cache) se počítá 1,25× vstupu, čtení z ní 0,1× vstupu.</p>
+    <p class="hint">Přirážku a nejnižší cenu za použití AI nastavíte výše u edic. Náklady na AI za tento měsíc a zkoušku spojení najdete v části AI.</p>
     </div>
     <div class="set-part" data-group="pravni" id="podminky">
     <h2>Obchodní podmínky</h2>

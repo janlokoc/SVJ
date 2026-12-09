@@ -1,6 +1,7 @@
 <?php $flash = flash(); $super = $GLOBALS['SUPER'] ?? null; $path = $GLOBALS['PATH'];
 // Statistiky: návštěvnost, zájem o funkce, využití funkcí a záznamy pod jednou položkou menu; záložky jsou na stránce (platform/_stats_head.php).
-$statsTabs = ['/navstevnost' => 1, '/zajem' => 1, '/vyuziti' => 1, '/zaznamy' => 1]; ?>
+$statsTabs = ['/navstevnost' => 1, '/zajem' => 1, '/vyuziti' => 1, '/zaznamy' => 1, '/pomale' => 1];
+$consoleTabs = []; ?>
 <!doctype html>
 <html lang="cs" data-look="grafit"<?= theme_attr() ?>>
 <head>
@@ -25,23 +26,29 @@ $statsTabs = ['/navstevnost' => 1, '/zajem' => 1, '/vyuziti' => 1, '/zaznamy' =>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu"><?= icon('menu') ?><span>Menu</span></button>
     <nav class="site-nav" id="hlavni-menu" aria-label="Menu platformy">
       <?php
-      // Hlavní položky nahoře, méně časté pod „Další“ – menu se vejde na jeden řádek.
+      // Pět skupin nahoře, každá má na stránce záložky (12/2026, rozhodnutí provozovatele). Číslo = co čeká na Vás.
       $claimed = (int) pq("SELECT COUNT(*) FROM payments WHERE status = 'claimed'")->fetchColumn();
       $newReports = reports_open_count();
       $prepCount = function_exists('prep_pending_count') ? prep_pending_count() : 0;   // weby, které čekají na přípravu za výbor (app/ext/priprava_lib.php)
-      $consoleMain = [['/', 'Společenství', $path === '/' || str_starts_with($path, '/svj'), $prepCount], ['/platby', 'Platby', str_starts_with($path, '/platby'), $claimed],
-          ['/obchod', 'Obchod', $path === '/obchod', 0], ['/hlaseni', 'Hlášení', str_starts_with($path, '/hlaseni'), $newReports],
-          ['/nastaveni', 'Nastavení', $path === '/nastaveni', 0]];
-      $consoleMore = [['/priprava', 'Příprava webů'], ['/partneri', 'Partneři'], ['/navstevnost', 'Statistiky'], ['/kredit', 'Kredit služeb'], ['/sms', 'SMS brána'], ['/rejstriky', 'Rejstříky'], ['/legislativa', 'Legislativa'], ['/zarizeni', 'Co je potřeba zařídit'], ['/navrhy', 'Návrhy zlepšení'], ['/provoz', 'Provoz a novinky'], ['/kompas-sprava', 'Kompas']];
-      $moreActive = in_array($path, array_column($consoleMore, 0), true) || isset($statsTabs[$path]) || str_starts_with($path, '/partneri') || str_starts_with($path, '/legislativa');
+      $todoOpen = function_exists('operator_todo_open') ? operator_todo_open() : 0;
+      $propNew = function_exists('proposals_waiting') ? proposals_waiting() : 0;
+      $under = fn(string $p) => $path === $p || str_starts_with($path, $p . '/');
+      $consoleGroups = [
+          ['Společenství', [['/', 'Weby', $path === '/' || str_starts_with($path, '/svj'), 0], ['/partneri', 'Partneři', $under('/partneri'), 0]]],
+          ['Obchod', [['/obchod', 'Prodej', $under('/obchod'), 0], ['/priprava', 'Příprava webů', $under('/priprava'), $prepCount], ['/platby', 'Platby', $under('/platby'), $claimed],
+              ['/kredit', 'Kredit služeb', $under('/kredit'), 0], ['/kompas-sprava', 'Kompas', $under('/kompas-sprava'), 0]]],
+          ['Úkoly', [['/hlaseni', 'Hlášení', $under('/hlaseni'), $newReports], ['/zarizeni', 'Co je potřeba zařídit', $under('/zarizeni'), $todoOpen],
+              ['/navrhy', 'Návrhy zlepšení', $under('/navrhy'), $propNew], ['/legislativa', 'Legislativa', $under('/legislativa'), 0], ['/rejstriky', 'Rejstříky', $under('/rejstriky'), 0]]],
+          ['Statistiky', [['/navstevnost', 'Statistiky', isset($statsTabs[$path]), 0]]],   // záložky Statistik jsou v platform/_stats_head.php
+          ['Nastavení', [['/nastaveni', 'Obecné', $path === '/nastaveni', 0], ['/nastaveni#ceny', 'Ceník', false, 0], ['/provoz', 'Provoz a novinky', $under('/provoz'), 0],
+              ['/sms', 'SMS brána', $under('/sms'), 0], ['/pristup-ai', 'Přístup AI', $under('/pristup-ai'), 0]]],
+      ];
       ?>
       <ul>
-        <?php foreach ($consoleMain as [$href, $label, $active, $count]): ?>
-        <li><a href="<?= url($href) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e($label) ?><?php if ($count): ?> <span class="count"><?= $count ?></span><?php endif ?></a></li>
+        <?php foreach ($consoleGroups as [$label, $tabs]): $active = (bool) array_filter($tabs, fn($t) => $t[2]); $count = array_sum(array_column($tabs, 3));
+            if ($active && count($tabs) > 1) { $consoleTabs = $tabs; } ?>
+        <li><a href="<?= url($tabs[0][0]) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e($label) ?><?php if ($count): ?> <span class="count"><?= $count ?></span><?php endif ?></a></li>
         <?php endforeach ?>
-        <li class="nav-more"><details<?= $moreActive ? ' class="is-active"' : '' ?>><summary>Další</summary>
-          <ul><?php foreach ($consoleMore as [$href, $label]): ?><li><a href="<?= url($href) ?>"<?= $path === $href || ($href === '/navstevnost' && isset($statsTabs[$path])) ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li><?php endforeach ?></ul>
-        </details></li>
       </ul>
       <div class="nav-user">
         <a class="user-link" href="<?= url('/ucet') ?>"><?= icon('user') ?><span class="user-id"><strong><?= e($super['name']) ?></strong><small>hlavní správce</small></span></a>
@@ -56,6 +63,7 @@ $statsTabs = ['/navstevnost' => 1, '/zajem' => 1, '/vyuziti' => 1, '/zaznamy' =>
 <main id="obsah">
   <?php if ($flash): ?><div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?></div></div><?php endif ?>
   <?php if ($super && empty($super['totp_enabled']) && $path !== '/ucet'): ?><div class="wrap"><div class="flash flash-info console-2fa">Konzole má přístup ke všem webům. <strong>Zapněte si ověření kódem z telefonu</strong> (dvoufázové ověření) – heslo samo nestačí. <a href="<?= url('/ucet') ?>">Zapnout v Účtu</a></div></div><?php endif ?>
+  <?php if ($consoleTabs): ?><div class="wrap"><nav class="admin-tabs console-tabs" aria-label="Záložky"><?php foreach ($consoleTabs as [$th, $tl, $ta, $tc]): ?><a href="<?= url($th) ?>"<?= $ta ? ' aria-current="page"' : '' ?>><?= e($tl) ?><?php if ($tc): ?> <span class="count"><?= $tc ?></span><?php endif ?></a><?php endforeach ?></nav></div><?php endif ?>
   <?= $content ?>
 </main>
 <footer class="wrap console-foot"><a href="<?= e(platform_url('/')) ?>">Úvodní stránka služby</a><?= theme_switch() ?></footer>

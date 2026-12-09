@@ -749,6 +749,9 @@ if ($PATH === '/nastaveni') {
                 // Platby, které ještě čekají na úhradu, se přepočtou podle nového stavu; zaplacené se nemění.
                 pq("UPDATE payments SET vat_rate = ? WHERE status IN ('pending', 'claimed')", [$in['vat_payer'] === '1' ? (int) $in['vat_rate'] : 0]);
             }
+            if (function_exists('credit_prices_save')) {   // ceny služeb z kreditu jsou od 12/2026 také v Nastavení → Ceník
+                $changed = array_merge($changed, credit_prices_save($_POST));
+            }
             platform_log('Změna nastavení služby', implode(', ', $changed));
             flash('Nastavení služby je uloženo.');
             redirect('/nastaveni');

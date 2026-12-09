@@ -24,13 +24,4 @@ $dt = fn(string $v) => $v !== '' ? str_replace(' ', 'T', $v) : ''; ?>
     <ul><?php foreach (array_slice($rows, 0, 8) as $r): ?><li><strong><?= e($r['version']) ?></strong> <?= e($r['title']) ?><?= !empty($r['pending']) ? ' <span class="tag">čeká na produkci</span>' : '' ?></li><?php endforeach ?></ul>
     <p><a href="<?= e(platform_url('/novinky')) ?>">Veřejná stránka Novinky</a></p>
   </section>
-  <section class="card" id="pomale">
-    <h2>Pomalé požadavky</h2>
-    <p class="hint">Požadavky delší než <?= (int) SLOW_LOG_SECONDS ?> s, nejnovější první. „po:“ je práce po vyřízení stránky (fronta e-mailů, překlad, naplánované odeslání, denní úlohy) – na tomto hostingu na ni návštěvník čeká. Bez osobních údajů.</p>
-    <?php if ($slow = slow_log_tail(30)): ?><div class="table-wrap"><table class="table">
-      <thead><tr><th>Kdy</th><th>Trvalo</th><th>Web</th><th>Co</th><th>Kde se čekalo</th></tr></thead>
-      <tbody><?php foreach ($slow as $r): ?><tr><td><?= e($r[0]) ?></td><td><?= e($r[1]) ?></td><td><?= e($r[2]) ?></td><td><?= e($r[3] . ' ' . $r[4]) ?></td><td><?= e($r[5]) ?></td></tr><?php endforeach ?></tbody>
-    </table></div>
-    <?php else: ?><p class="muted">Zatím žádný pomalý požadavek.</p><?php endif ?>
-  </section>
 </div>

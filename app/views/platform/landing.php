@@ -11,7 +11,7 @@ $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n,
 $editions = [
     'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', 'Měsíční informace o spotřebě z odečtů', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled', 'AI z kreditu služeb (1 kredit = 1 Kč)']],
     'standard' => ['Pro běžné společenství.', ['Autopilot výboru, AI podle spotřeby', 'Prezence, hlasování a zápis ze shromáždění', 'Automatické odečty s hlídáním úniku vody, upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé', 'Plán oprav a fond oprav, rezervace']],
-    'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování', 'Aktuality automaticky v 5 jazycích', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
+    'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování', 'Aktuality automaticky v 5 jazycích', 'Platby na jednotku s upomínkami, napojení na Fio banku, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 ?>

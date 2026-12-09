@@ -478,7 +478,27 @@ function credit_totals(string $from, string $to): array
 
 // ---------- Ceny služeb pro ceník a obrazovky ----------
 
-/** Ceny a parametry v konzoli (Kredit služeb): klíč => [popis, jednotka ('Kč'; 'h' = zadává se v Kč, ukládá v haléřích; '' = číslo), aktuální hodnota]. */
+/** Uloží ceny služeb z formuláře (Nastavení → Ceník); prázdné a neplatné hodnoty přeskočí. Vrací uložené „klíč=hodnota“. */
+function credit_prices_save(array $post): array
+{
+    $saved = [];
+    foreach (credit_console_fields() as $key => [, $unit]) {
+        if (!isset($post[$key]) || !is_string($post[$key])) {
+            continue;
+        }
+        $v = str_replace([' ', "\u{a0}", ','], ['', '', '.'], $post[$key]);
+        if ($v === '' || !is_numeric($v) || (float) $v < 0 || (float) $v > 1000000 || ($key === 'credit_valid_months' && (int) $v < 1)) {
+            continue;
+        }
+        $store = $unit === 'h' ? (string) (int) round((float) $v * 100) : (string) (int) $v;
+        if ($store !== pset($key)) {
+            pset_save($key, $store);
+            $saved[] = $key . '=' . $store;
+        }
+    }
+    return $saved;
+}
+/** Ceny a parametry v konzoli (Nastavení → Ceník): klíč => [popis, jednotka ('Kč'; 'h' = zadává se v Kč, ukládá v haléřích; '' = číslo), aktuální hodnota]. */
 function credit_console_fields(): array
 {
     return [

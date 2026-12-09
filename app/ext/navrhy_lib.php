@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Stavy: new (čeká na rozhodnutí), accepted (přijato – udělat), postponed (odloženo), rejected (zamítnuto),
  * in_progress (rozpracováno na stagingu), done (nasazeno).
  */
-const PROPOSAL_STATUS = ['new' => 'Čeká na rozhodnutí', 'accepted' => 'Přijato', 'in_progress' => 'Rozpracováno', 'done' => 'Hotovo',
+const PROPOSAL_STATUS = ['new' => 'Čeká na rozhodnutí', 'accepted' => 'Schváleno – čeká na zpracování', 'in_progress' => 'Rozpracováno', 'done' => 'Hotovo',
     'postponed' => 'Odloženo', 'rejected' => 'Zamítnuto'];
 /** Stavy, které nastavuje jen provozovatel (agent je nezmění). */
 const PROPOSAL_OPERATOR_STATUS = ['new', 'accepted', 'postponed', 'rejected'];
