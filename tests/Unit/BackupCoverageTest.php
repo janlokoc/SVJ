@@ -18,7 +18,7 @@ final class BackupCoverageTest extends TestCase
     private const PLATFORM_TABLES = ['attempts', 'credit_ledger', 'credit_state', 'feature_interest', 'feature_trials', 'feature_views', 'inbound_log',
         'inbound_pending', 'integration_requests', 'kompas_accounts', 'kompas_answers', 'kompas_attempts', 'kompas_child_links', 'kompas_children', 'kompas_official', 'kompas_parent_invite_log', 'kompas_parent_invites', 'kompas_passkeys', 'kompas_remember', 'kompas_runs', 'kompas_schools', 'kompas_tests', 'law_candidates', 'law_notices', 'leads', 'mailq', 'migrations', 'or_records', 'partner_svj_invoices',
         'partner_templates', 'partner_users', 'partners', 'payments', 'platform_log', 'platform_settings', 'platform_sso', 'promoters', 'proposals',
-        'referrals', 'rej_usage', 'shared_supplier_ratings', 'signups', 'site_visits', 'house_visits', 'sms_ledger', 'super_admins', 'tenant_addons', 'tenant_notices', 'tenants', 'testimonials'];
+        'referrals', 'rej_usage', 'shared_supplier_ratings', 'signups', 'site_visits', 'house_visits', 'signup_stats', 'signup_feedback', 'sms_ledger', 'super_admins', 'tenant_addons', 'tenant_notices', 'tenants', 'testimonials'];
 
     /** Názvy všech tabulek, které kód v app/ zakládá. */
     private static function createdTables(): array

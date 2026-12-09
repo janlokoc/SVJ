@@ -18,6 +18,19 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
     <?php endforeach ?>
   </ol>
   <p class="hint">Počítají se zobrazení stránek, ne jednotliví lidé: kdo stránku otevře dvakrát, započítá se dvakrát. Bez cookies je jednotlivé kroky nejde spojit s konkrétním člověkem.<?= $f['partial'] ? ' Krok „Vyplnili společenství“ se počítá teprve od ' . e(cz_date(VISIT_FUNNEL_SINCE)) . ', za dřívější dny je u něj méně, než bylo.' : '' ?></p>
+  <?php $o ??= signup_stats_summary($days); $nf2 = fn(int $n) => number_format($n, 0, ',', ' '); ?>
+  <h3>Co se kolem registrace děje</h3>
+  <ul class="stats-kpi">
+    <li><strong><?= $nf2($o['demo_total']) ?></strong> vstupů do ukázky<?php if ($o['demo']): ?> <small class="muted">(<?= e(implode(', ', array_map(fn($d) => $d['n'] . ' ' . $d['label'], $o['demo']))) ?>)</small><?php endif ?></li>
+    <li><strong><?= $nf2($o['leads']) ?></strong> kontaktů „Ozvěte se mi“ <small class="muted">(v <a href="<?= url('/obchod') ?>">Obchodu</a>)</small></li>
+  </ul>
+  <?php if ($o['reasons']): ?><p><strong>Co lidi zastavilo:</strong> <?= e(implode(' · ', array_map(fn($r) => $r['label'] . ' ' . $r['n'] . '×', $o['reasons']))) ?></p><?php endif ?>
+  <?php if ($o['texts']): ?><details><summary>Co k tomu napsali (posledních <?= count($o['texts']) ?>)</summary><ul>
+    <?php foreach ($o['texts'] as $t): ?><li><small class="muted"><?= e(cz_date($t['day'])) ?> · <?= e(SIGNUP_STOP_REASONS[$t['reason']] ?? $t['reason']) ?>:</small> <?= e($t['text']) ?></li><?php endforeach ?>
+  </ul></details><?php endif ?>
+  <?php if ($o['errors']): ?><p><strong>Chyby ve formuláři registrace:</strong> <?= e(implode(' · ', array_map(fn($r) => $r['label'] . ' ' . $r['n'] . '×', $o['errors']))) ?></p><?php endif ?>
+  <?php if (!$o['reasons'] && !$o['errors'] && !$o['demo_total'] && !$o['leads']): ?><p class="muted">Zatím nic – počítá se od prosince 2026.</p><?php endif ?>
+  <p class="hint">Chyby počítá jen server; co hlídá prohlížeč sám (nevyplněné povinné pole), se nezapíše. Důvody odchodu jsou anonymní a nedají se spojit s konkrétním návštěvníkem.</p>
   <h2>Odkud lidé přišli</h2>
   <div class="table-scroll"><table class="table"><thead><tr><th>Zdroj</th><th>Příchody</th><th>Naposledy</th></tr></thead><tbody>
     <?php foreach ($v['sources'] as $r): ?><tr><td data-label="Zdroj"><?= e($srcLabel($r['source'])) ?></td><td data-label="Příchody"><?= (int) $r['n'] ?></td><td data-label="Naposledy"><?= e(cz_date($r['last'])) ?></td></tr><?php endforeach ?>

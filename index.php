@@ -403,6 +403,9 @@ if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni') {
         redirect(preg_match('~^/(?![/\\\\])~', $back) ? $back : '/');
     }
     if ($PATH === '/demo-prihlaseni') {
+        if (function_exists('signup_stat') && !support_mode()) {
+            signup_stat('ukazka:' . (in_array(post('jako'), ['host', 'admin'], true) ? post('jako') : 'resident'));   // vstupy do ukázky pro Statistiky
+        }
         if (post('jako') === 'host') {
             // Návštěvník bez účtu: odhlásit a ukázat veřejnou část webu.
             $edition = $_SESSION['demo_edition'] ?? null;   // zvolená edice zůstává i po odhlášení

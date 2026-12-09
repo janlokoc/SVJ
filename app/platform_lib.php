@@ -1128,6 +1128,8 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Při založení webu:** název a adresu společenství, jméno a e-mail osoby, která web zakládá, čas souhlasu s podmínkami a IP adresu (kvůli ochraně před zneužitím registrace). Když při založení použijete hledání v ARES, pošleme do veřejného rejstříku ARES (Ministerstvo financí) jen to, co do hledání napíšete – IČO nebo část názvu společenství.
 - **Při platbě:** údaje na zálohové faktuře a faktuře, variabilní symbol a to, kdo platbu potvrdil.
 - **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, případný snímek obrazovky a kontakt, který uvedete.
+- **Když necháte kontakt v registraci („Ozvěte se mi“):** jméno, e-mail nebo telefon, dům a poznámku, které vyplníte – jen abychom se Vám ozvali. Důvod, proč v registraci nepokračujete, je anonymní.
+- **Návštěvnost:** jen součty zobrazení stránek za den, bez cookies a bez IP adres.
 - **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
 
@@ -1138,6 +1140,7 @@ K poskytování služby (plnění smlouvy), k vystavení dokladů (právní povi
 - Údaje webu společenství do jeho zrušení; nepoužívaný web v edici Zdarma mažeme po lhůtě uvedené v obchodních podmínkách, vždy s upozorněním předem. Web lze kdykoli zrušit v administraci.
 - Faktury po dobu, kterou ukládají účetní a daňové předpisy.
 - E-maily zájemců o připravované funkce do spuštění funkce, nebo dokud nepožádáte o výmaz.
+- Kontakt z registrace („Ozvěte se mi“) po dobu domluvy o webu, nejdéle 2 roky, nebo dokud nepožádáte o výmaz.
 
 ## Cookies
 Používáme jen nezbytné cookies: přihlášení, průběh registrace a zvolený světlý nebo tmavý vzhled. Žádné reklamní ani sledovací cookies třetích stran, proto nezobrazujeme cookie lištu.

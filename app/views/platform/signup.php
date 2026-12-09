@@ -43,4 +43,35 @@
     <div class="actions"><button class="btn btn-big" type="submit"><?= $edition !== '' ? 'Založit web a zkoušet ' . e(EDITIONS[$edition]) : 'Založit web zdarma' ?></button><a class="btn btn-ghost" href="<?= url('/registrace') ?>">Zpět</a></div>
   </form>
   <?php endif ?>
+  <?php $lf = $_SESSION['lead_form'] ?? []; $demoT = demo_tenant(); ?>
+  <div class="signup-help">
+    <?php if ($demoT): ?><p class="signup-help-demo">Chcete si to nejdřív vyzkoušet? <a href="<?= e(tenant_url($demoT, '/vstup')) ?>">Prohlédněte si ukázkový dům jako výbor</a> – bez účtu, nic se neukládá.</p><?php endif ?>
+    <details class="card signup-help-box" id="ozveme-se"<?= $lf ? ' open' : '' ?>>
+      <summary><strong>Nechcete to zakládat sami? Ozveme se Vám.</strong></summary>
+      <form method="post" action="<?= url('/registrace/kontakt') ?>" class="form">
+        <?= csrf_field() ?>
+        <p class="muted">Projdeme s Vámi, co web domu umí, a založíme ho spolu. Stačí e-mail nebo telefon.</p>
+        <div class="form-row">
+          <label>Jméno (nepovinné) <input type="text" name="lead_name" value="<?= e($lf['name'] ?? '') ?>" maxlength="80" autocomplete="name"></label>
+          <label>E-mail nebo telefon <input type="text" name="lead_contact" value="<?= e($lf['contact'] ?? '') ?>" maxlength="120" required autocomplete="email"></label>
+        </div>
+        <label>Dům nebo SVJ (nepovinné) <input type="text" name="lead_house" value="<?= e($lf['house'] ?? '') ?>" maxlength="120" placeholder="např. SVJ Zahradní 12, Brno"></label>
+        <label>Na co se chcete zeptat (nepovinné) <textarea name="lead_note" rows="2" maxlength="500"><?= e($lf['note'] ?? '') ?></textarea></label>
+        <p class="hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+        <p class="hint">Kontakt použijeme jen k tomu, abychom se Vám ozvali (<a href="<?= url('/ochrana-udaju') ?>" target="_blank" rel="noopener">ochrana osobních údajů</a>).</p>
+        <div class="actions"><button class="btn" type="submit">Ozvěte se mi</button></div>
+      </form>
+    </details>
+    <?php if (empty($_SESSION['stop_told'])): ?>
+    <details class="signup-help-box signup-stop">
+      <summary>Nechcete teď pokračovat? Řekněte nám proč</summary>
+      <form method="post" action="<?= url('/registrace/proc') ?>" class="form">
+        <?= csrf_field() ?>
+        <label>Pár slov navíc (nepovinné, anonymně) <input type="text" name="proc_text" maxlength="300"></label>
+        <p class="hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+        <div class="actions"><?php foreach (SIGNUP_STOP_REASONS as $k => $label): ?><button class="btn btn-ghost btn-small" type="submit" name="proc" value="<?= $k ?>"><?= e($label) ?></button><?php endforeach ?></div>
+      </form>
+    </details>
+    <?php endif ?>
+  </div>
 </div>

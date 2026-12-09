@@ -189,6 +189,31 @@ if ($PATH === '/registrace/ares' && $METHOD === 'GET') {
     ares_lookup_json(mb_substr((string) ($_GET['q'] ?? ''), 0, 120));
     exit;
 }
+// Registrace: „Ozveme se“ (kontakt do Obchodu) a anonymní „Co Vás zastavilo?“ (app/ext/odchody_lib.php). CSRF hlídá index.php.
+if ($PATH === '/registrace/kontakt' && $METHOD === 'POST') {
+    if (post('website') !== '') {
+        flash('Děkujeme, ozveme se.');   // skryté pole vyplnil robot: nic neukládat
+        redirect('/registrace');
+    }
+    $err = signup_lead_save(post('lead_name'), post('lead_contact'), post('lead_house'), post('lead_note'));
+    if ($err !== '') {
+        flash($err, 'error');
+        $_SESSION['lead_form'] = ['name' => mb_substr(post('lead_name'), 0, 80), 'contact' => mb_substr(post('lead_contact'), 0, 120), 'house' => mb_substr(post('lead_house'), 0, 120), 'note' => mb_substr(post('lead_note'), 0, 500)];
+        redirect('/registrace#ozveme-se');
+    }
+    unset($_SESSION['lead_form']);
+    flash('Děkujeme, ozveme se Vám obvykle do jednoho pracovního dne.');
+    redirect('/registrace');
+}
+if ($PATH === '/registrace/proc' && $METHOD === 'POST') {
+    if (post('website') === '' && empty($_SESSION['stop_told'])) {
+        if (signup_feedback_save(post('proc'), post('proc_text'))) {
+            $_SESSION['stop_told'] = 1;   // jeden názor za návštěvu
+        }
+    }
+    flash('Děkujeme, pomůže nám to web zlepšit.');
+    redirect('/registrace');
+}
 // „Poslat znovu“ na stránce Web je založen: jen relace, která web založila; CSRF hlídá index.php, počet pokusů signup_done_resend().
 if ($PATH === '/registrace/hotovo/znovu' && $METHOD === 'POST') {
     [$msg, $type] = signup_done_resend();
@@ -243,16 +268,20 @@ if (isset($steps[$PATH])) {
         $slug = slug_input(post('slug')) !== '' ? slug_input(post('slug')) : slugify($name);
         if (mb_strlen($name) < 3) {
             $errors[] = 'Vyplňte název společenství.';
+            signup_stat('chyba:nazev');
         }
         if ($problem = signup_slug_problem($slug)) {
             $errors[] = $problem;
+            signup_stat('chyba:adresa-webu');
         }
         $ico = preg_replace('/\s+/', '', post('ico'));
         if ($ico !== '' && ares_ico($ico) === null) {
             $errors[] = 'IČO není platné – zkontrolujte ho, nebo pole nechte prázdné.';
+            signup_stat('chyba:ico');
         } elseif ($ico !== '' && ($dup = tenant_with_ico((string) ares_ico($ico)))) {
             // Bezpečnost 11/2026: jedno SVJ = jeden web; brání i podvodnému webu s cizím IČO.
             $errors[] = 'Pro toto IČO už web společenství existuje (' . tenant_address($dup) . '). Pokud jde o Vaše SVJ, požádejte výbor o přístup' . (pset('contact_email') !== '' ? ', nebo nám napište na ' . pset('contact_email') : '') . '.';
+            signup_stat('chyba:ico-existuje');
             platform_log('Registrace: IČO už má web', $ico . ' · ' . $dup . ' · ' . client_ip());
         }
         // Celý úřední název z ARES platí, jen pokud název nezměnil člověk ručně na úplně jiný.
@@ -270,20 +299,26 @@ if (isset($steps[$PATH])) {
         pq('DELETE FROM signups WHERE at < ?', [time() - 86400]);
         if (post('website') !== '') {
             $errors[] = 'Registraci se nepodařilo dokončit.';   // pole skryté před lidmi vyplnil robot
+            signup_stat('chyba:robot');
         } elseif ((int) pq('SELECT COUNT(*) FROM signups WHERE ip = ?', [client_ip()])->fetchColumn() >= 3) {
             $errors[] = 'Z Vaší adresy už dnes vznikly tři weby. Zkuste to prosím zítra, nebo nám napište.';
+            signup_stat('chyba:limit');
         }
         if (mb_strlen($person) < 3 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Vyplňte jméno a platný e-mail.';
+            signup_stat('chyba:jmeno-email');
         }
         if ($problem = password_problem($pass, $email, $person)) {
             $errors[] = $problem;
+            signup_stat('chyba:heslo');
         }
         if (!isset($_POST['agree'])) {
             $errors[] = 'Pro založení webu je potřeba souhlasit s podmínkami služby.';
+            signup_stat('chyba:podminky');
         }
         if (!$errors && ($problem = slug_problem($signup['slug']))) {
             $errors[] = $problem . ' Vraťte se prosím na první krok.';
+            signup_stat('chyba:adresa-webu');
         }
         if (!$errors) {
             $slug = $signup['slug'];
