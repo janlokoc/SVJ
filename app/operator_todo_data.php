@@ -76,6 +76,12 @@ return [
         'Na firmy.cz zdarma založte firmu (provozovatel služby) s odkazem na spolecnyweb.cz a krátkým popisem „Webové stránky a aplikace pro SVJ“.',
         'Tady klikněte na „Hotovo“. Postup na stránkách Seznamu odtud vyzkoušet nešlo.',
     ], '', 'zdarma', '', ''],
+    'roboti-hosting' => ['Hosting odmítá roboty Seznamu a Googlu', 'Když se na spolecnyweb.cz přihlásí robot Seznamu nebo Googlu, hosting místo stránky vrací chybu 403 (ochrana Českého hostingu, ne náš web). Ověřeno 9. 12. 2026: Seznam hlášení nových stránek (IndexNow) odmítl, protože si nemohl stáhnout ani ověřovací soubor. Je to nejspíš hlavní důvod, proč Seznam a jeho AI web nezná. Bing a ChatGPT se dostanou dál.', [
+        'Pošlete podpoře Českého hostingu (zákaznická administrace → Podpora, nebo e-mail podpory): „Dobrý den, u domény spolecnyweb.cz vrací server chybu 403 požadavkům s identifikací SeznamBot a Googlebot (stránka files.cesky-hosting.cz/403.html). Prosím o povolení skutečných robotů Seznamu a Googlu, aby mohli web indexovat. Zkušební adresa: https://spolecnyweb.cz/521a12011fbb1811ce63b812e042882c.txt. Děkuji.“',
+        'Možné vysvětlení (neověřeno): hosting propouští jen „pravé“ roboty z adres Seznamu a Googlu a náš test ze serveru GitHubu se jen vydával za robota. Proti tomu ale mluví, že Seznam sám ověřovací soubor stáhnout nedokázal. Odpověď hostingu to rozhodne.',
+        'Až hosting odpoví, že je povoleno: v Seznam Webmasteru (úkol Seznam Webmaster) zkontrolujte, že se web indexuje, a dejte mi vědět – zkusím hlášení stránek Seznamu znovu.',
+        'Tady klikněte na „Hotovo“ (web to sám nepozná).',
+    ], '', 'zdarma', '', ''],
     'bing-webmaster' => ['Bing Webmaster (ChatGPT, Copilot)', 'AI asistenti jako ChatGPT a Microsoft Copilot hledají na webu přes vyhledávač Bing. Když spolecnyweb.cz v Bingu není, neumí ho doporučit ani porovnat jeho ceny. Zdarma.', [
         'Nejdřív dokončete úkol Google Search Console (Bing z něj umí web převzít bez dalšího ověřování).',
         'Otevřete https://www.bing.com/webmasters a přihlaste se účtem Microsoft, Google nebo Facebook.',

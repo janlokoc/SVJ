@@ -115,6 +115,17 @@ final class OperatorTodoTest extends TestCase
         }
     }
 
+    /** Hosting vrací 403 robotům Seznamu a Googlu: úkol s hotovým dotazem pro podporu, potvrzuje se tlačítkem. */
+    public function testCrawlerBlockTask(): void
+    {
+        $t = operator_todo()['roboti-hosting'];
+        $this->assertTrue($t['manual']);
+        $text = $t['why'] . ' ' . implode(' ', $t['steps']);
+        foreach (['SeznamBot', 'Googlebot', '403', '521a12011fbb1811ce63b812e042882c'] as $needle) {
+            $this->assertStringContainsString($needle, $text);
+        }
+    }
+
     /** Splněné úkoly jsou schované, ukáže je až odkaz „Zobrazit splněné“ (?vse=1). */
     public function testDoneTasksHiddenByDefault(): void
     {

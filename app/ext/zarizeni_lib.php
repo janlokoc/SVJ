@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
-const OPERATOR_TODO_MANUAL = ['google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa'];
+const OPERATOR_TODO_MANUAL = ['google-search', 'seznam-webmaster', 'roboti-hosting', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa'];
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
 function operator_todo(): array
 {
