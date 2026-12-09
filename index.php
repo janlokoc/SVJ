@@ -222,6 +222,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(sve
 }
 // Plánovač hostingu (webcron) volá tuto adresu s tajným klíčem z config.php ('cron_key'): odešle frontu e-mailů
 // a spustí denní úlohy i u webů, na které ten den nikdo nepřišel (upozornění na spotřebu, revize, platby).
+// Diagnostika rychlosti pro GitHub Actions (workflow Diagnostika rychlosti): pomalé požadavky bez adres domů.
+if (preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})/pomale$~', $PATH, $cronKey) && ($IS_PLATFORM || !platform_enabled())) {
+    $ck = (string) (app_config()['cron_key'] ?? '');
+    if ($ck === '' || !hash_equals($ck, $cronKey[1])) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo slow_log_report(48);
+    exit;
+}
 if (preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})$~', $PATH, $cronKey) && ($IS_PLATFORM || !platform_enabled())) {
     $ck = (string) (app_config()['cron_key'] ?? '');
     if ($ck === '' || !hash_equals($ck, $cronKey[1])) {

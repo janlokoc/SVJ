@@ -81,3 +81,22 @@ function slow_log_register(): void
         });
     });
 }
+/**
+ * Pomalé požadavky za posledních $hours hodin pro diagnostiku z GitHub Actions (/cron/<klíč>/pomale). Repozitář je veřejný,
+ * proto bez adres domů: místo webu jen „hlavní web“ / „web domu“; cesty už jsou bez čísel a tajných odkazů (slow_log_line).
+ */
+function slow_log_report(int $hours = 48, ?string $file = null, ?int $now = null): string
+{
+    $now ??= time();
+    $from = date('Y-m-d H:i:s', $now - $hours * 3600);
+    $rows = array_reverse(array_filter(slow_log_tail(2000, $file), fn($r) => $r[0] >= $from));
+    $byHour = [];
+    $out = [];
+    foreach ($rows as [$at, $dur, $tenant, $method, $path, $phases, $sapi]) {
+        $byHour[substr($at, 0, 13) . ':00'] = ($byHour[substr($at, 0, 13) . ':00'] ?? 0) + 1;
+        $out[] = implode("\t", [$at, $dur, $tenant === '-' || $tenant === '' ? 'hlavní web' : 'web domu', $method, $path, $phases, $sapi]);
+    }
+    $head = 'Pomalé požadavky (přes ' . SLOW_LOG_SECONDS . ' s) za posledních ' . $hours . ' h, čas serveru ' . date('Y-m-d H:i:s', $now) . ': ' . count($rows) . "\n";
+    $hist = $byHour ? 'Po hodinách: ' . implode(', ', array_map(fn($h, $n) => substr($h, 5) . ' ' . $n . '×', array_keys($byHour), $byHour)) . "\n" : '';
+    return $head . $hist . ($out ? implode("\n", $out) . "\n" : "Žádné – zdržení, pokud bylo, vzniklo mimo PHP (server, síť).\n");
+}

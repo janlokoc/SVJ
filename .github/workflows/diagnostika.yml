@@ -1,0 +1,34 @@
+# Diagnostika rychlosti: na vyžádání (Actions → Diagnostika rychlosti → Run workflow) vypíše pomalé požadavky
+# ze záznamu serveru za 48 h a změří odezvu hlavního webu. Pomůže rozlišit, jestli zdržení vzniká v PHP (je v záznamu),
+# nebo na serveru hostingu (v záznamu není).
+#
+# Repozitář je veřejný, výpis běhu vidí kdokoli: adresa /cron/<klíč>/pomale proto vrací jen časy, druh webu
+# („hlavní web“ / „web domu“) a cesty bez čísel – žádné adresy domů ani osobní údaje. Klíč se ve výpisu maskuje.
+#
+# GitHub Secret: CRON_URL (stejný jako pro Denní úlohy webů).
+name: Diagnostika rychlosti
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostika:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pomalé požadavky za 48 hodin
+        env:
+          CRON_URL: ${{ secrets.CRON_URL }}
+        run: |
+          if [ -z "$CRON_URL" ]; then echo "Chybí secret CRON_URL."; exit 1; fi
+          echo "::add-mask::${CRON_URL##*/cron/}"
+          curl -fsS --max-time 60 -A 'spolecnyweb-cron/1.0' "${CRON_URL%/}/pomale"
+      - name: Odezva hlavního webu (10 pokusů)
+        run: |
+          for i in $(seq 1 10); do
+            curl -s -o /dev/null --max-time 40 -w "pokus $i: HTTP %{http_code}, spojení %{time_connect} s, TLS %{time_appconnect} s, první bajt %{time_starttransfer} s, celkem %{time_total} s\n" https://spolecnyweb.cz/ || echo "pokus $i: bez odpovědi"
+            sleep 3
+          done
