@@ -110,7 +110,7 @@ final class OperatorTodoTest extends TestCase
         $t = $all['hosting-vypadky'];
         $this->assertTrue($t['manual']);
         $text = $t['why'] . ' ' . implode(' ', $t['steps']);
-        foreach (['17:52', '23:05', '23:32', '0:59', 'Pomalé požadavky'] as $needle) {
+        foreach (['17:52', '23:05', '23:32', '0:59', 'Diagnostika rychlosti', '8:43'] as $needle) {
             $this->assertStringContainsString($needle, $text);
         }
     }

@@ -548,10 +548,10 @@ function platform_prices_2026_11(PDO $pdo): void
 
 /** Veřejné stránky služby pro vyhledávače: cesta => [priorita, popis stránky do výsledků hledání]. */
 const PLATFORM_SEO_PAGES = [
-    '/' => ['1.0', 'Web pro SVJ zdarma: aktuality, dokumenty, e-maily vlastníkům, hlasování a shromáždění, hlášení závad a platby na jednotku. Hotový za pět minut, bez programování.'],
+    '/' => ['1.0', 'Web pro SVJ zdarma, s umělou inteligencí: aktuality, dokumenty, e-maily vlastníkům, hlasování a shromáždění, hlášení závad a platby na jednotku. {ceny}. Hotový za pět minut.'],
     '/video' => ['0.7', 'Krátké video: jak Společný WEB zvládne shromáždění vlastníků – prezence podle podílů, hlasování mobilem i kartami a výsledky rovnou v zápisu.'],
     '/funkce' => ['0.8', 'Co umí web pro společenství vlastníků jednotek: shromáždění a hlasování podle podílů, dokumenty, hlášení závad, odečty, platby, upozornění do telefonu a AI pomocník.'],
-    '/cenik' => ['0.8', 'Ceník webu pro SVJ: edice Zdarma, Standard a Premium. Ceny bez DPH, placené edice 60 dní na zkoušku zdarma.'],
+    '/cenik' => ['0.8', 'Ceník webu pro SVJ: {ceny}. Placené edice 60 dní na zkoušku zdarma, AI pomocník ve všech edicích.'],
     '/pro-spravce' => ['0.7', 'Pro správcovské firmy a bytová družstva: všechny spravované domy na jednom místě. Partnerský portál zdarma, SVJ platí Vám.'],
     '/pro-spravce/program' => ['0.6', 'Partnerský program pro správcovské firmy: portál zdarma, množstevní sleva, Vaše marže a fakturace SVJ.'],
     '/pristupnost' => ['0.2', 'Prohlášení o přístupnosti webu služby a webů domů: jak testujeme podle WCAG 2.1 AA a jak nahlásit problém.'],
@@ -592,6 +592,30 @@ function platform_robots_txt(): string
     }
     return "User-agent: *\nDisallow: /sprava\nDisallow: /partner\nDisallow: /registrace/\nDisallow: /hlaseni\nDisallow: /vzhled/\nDisallow: /zajem\n\nSitemap: " . platform_url('/sitemap.xml') . "\n";
 }
+/** Klíč IndexNow (hlášení změněných stránek Seznamu, Bingu a dalším vyhledávačům). Není tajný – vyhledávač si ho ověří na /<klíč>.txt. */
+function indexnow_key(): string
+{
+    return substr(hash('sha256', 'indexnow|' . platform_main_domain()), 0, 32);
+}
+/**
+ * llms.txt: stručný popis služby pro AI asistenty a vyhledávače s AI (co to je, ceny, hlavní stránky). Ceny z aktuálního ceníku.
+ */
+function platform_llms_txt(): string
+{
+    $name = pset('service_name');
+    $out = "# $name\n\n> Web pro společenství vlastníků jednotek (SVJ) a bytová družstva s umělou inteligencí. Hotový za pět minut, česky, data v EU.\n\n"
+        . "## Ceny (za rok, bez DPH)\n\n";
+    foreach (EDITIONS as $k => $ed) {
+        $price = edition_price($k);
+        $out .= '- ' . $ed . ': ' . ($price > 0 ? number_format($price, 0, ',', ' ') . ' Kč za rok' : 'zdarma, bez časového omezení') . "\n";
+    }
+    $out .= '- Placené edice ' . PLAN_TRIAL_DAYS . " dní na zkoušku zdarma. Pomocník s umělou inteligencí je ve všech edicích.\n\n## Stránky\n\n";
+    foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ',
+        '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
+        $out .= "- [$label](" . platform_url($path) . ")\n";
+    }
+    return $out;
+}
 /** sitemap.xml s veřejnými stránkami služby. */
 /** Je video „Shromáždění“ zveřejněné? Řídí se jen tím, zda jsou jeho soubory v assets/landing/video (tools/video). */
 function promo_video_ready(): bool
@@ -617,9 +641,29 @@ function platform_sitemap_xml(): string
     return $x . "</urlset>\n";
 }
 /** Hlavička stránky pro vyhledávače a sdílení: popis, kanonická adresa, Open Graph, strukturovaná data, ověření Google. */
+/** Ceny edic jednou větou (bez DPH): „Zdarma navždy, Standard 990 Kč/rok, Premium 1 990 Kč/rok bez DPH“ – z aktuálního ceníku. */
+function platform_price_line(): string
+{
+    $parts = [];
+    foreach (EDITIONS as $k => $name) {
+        $price = edition_price($k);
+        $parts[] = $price > 0 ? $name . ' ' . number_format($price, 0, ',', ' ') . ' Kč/rok' : $name . ' navždy';
+    }
+    return implode(', ', $parts) . ' bez DPH';
+}
+/** Nabídky edic pro schema.org (UnitPriceSpecification za rok, ceny bez DPH). */
+function platform_offers_ld(): array
+{
+    $offers = [];
+    foreach (EDITIONS as $k => $name) {
+        $offers[] = ['@type' => 'Offer', 'name' => 'Edice ' . $name, 'price' => (string) edition_price($k), 'priceCurrency' => 'CZK', 'url' => platform_url('/cenik'),
+            'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => (string) edition_price($k), 'priceCurrency' => 'CZK', 'unitText' => 'rok', 'valueAddedTaxIncluded' => false]];
+    }
+    return $offers;
+}
 function platform_seo_head(string $path, string $title): string
 {
-    $desc = PLATFORM_SEO_PAGES[$path][1] ?? PLATFORM_SEO_PAGES['/'][1];
+    $desc = str_replace('{ceny}', platform_price_line(), PLATFORM_SEO_PAGES[$path][1] ?? PLATFORM_SEO_PAGES['/'][1]);
     $out = '<meta name="description" content="' . e($desc) . '">' . "\n";
     if (isset(PLATFORM_SEO_PAGES[$path])) {
         $url = platform_url($path);
@@ -643,11 +687,15 @@ function platform_seo_head(string $path, string $title): string
     if (preg_match('/^[A-Za-z0-9_-]{10,100}$/', pset('seznam_verification'))) {   // Seznam Webmaster (vyhledávání Seznam.cz)
         $out .= '<meta name="seznam-wmt" content="' . e(pset('seznam_verification')) . '">' . "\n";
     }
+    if ($path === '/cenik') {   // ceník i pro vyhledávače a AI asistenty (strojově čitelné ceny edic)
+        $out .= '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => pset('service_name') . ' – web pro SVJ',
+            'url' => platform_url('/cenik'), 'description' => $desc, 'offers' => platform_offers_ld()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>' . "\n";
+    }
     if ($path === '/') {
         $op = operator();
         $data = ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => pset('service_name'), 'url' => platform_url('/'),
             'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'inLanguage' => 'cs', 'description' => $desc,
-            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'CZK', 'description' => 'Edice Zdarma bez časového omezení']];
+            'offers' => platform_offers_ld(), 'featureList' => 'Shromáždění a hlasování podle podílů, per rollam, dokumenty, aktuality, hlášení závad, odečty a měsíční informace o spotřebě, platby, umělá inteligence (oznámení, zápisy, odpovědi obyvatelům)'];
         if ($op['name'] !== '') {
             $data['provider'] = ['@type' => 'Organization', 'name' => $op['name']] + ($op['ico'] !== '' ? ['identifier' => $op['ico']] : []);
         }

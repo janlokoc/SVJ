@@ -59,6 +59,8 @@ jobs:
     steps:
       - name: Stažení zdrojového kódu
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 50   # porovnání s předchozím nasazením (hlášení IndexNow)
 
       # Produkce se nenasazuje během probíhajícího online shromáždění (odpověď je jen ano/ne, bez údajů domů).
       # Čeká nejvýš 2 hodiny; když stránka neodpovídá (např. první nasazení s touto kontrolou), nasazuje se hned.
@@ -129,3 +131,23 @@ jobs:
           git commit --quiet -m "Nasazení ${GITHUB_SHA::7} z větve ${GITHUB_REF_NAME}"
           git push origin "$BRANCH" 2>&1 | tee ../push.log
           echo "Hosting po nahrání vypisuje, jak aktualizoval obsah domény – viz výpis výše."
+
+      # Po nasazení do produkce nahlásí veřejné stránky služby vyhledávačům přes IndexNow (Seznam.cz, Bing a další;
+      # protokol sdílí hlášení mezi vyhledávači). Jen když se změnil obsah webu služby. Chyba nasazení neshodí.
+      - name: Hlášení změn vyhledávačům (IndexNow)
+        if: github.ref_name == 'main'
+        continue-on-error: true
+        run: |
+          before="${{ github.event.before }}"
+          if [ -n "$before" ] && git cat-file -e "$before" 2>/dev/null && ! git diff --name-only "$before" HEAD | grep -qE '^app/(views/platform/|platform_|plan_lib|changelog_data)'; then
+            echo "Stránky webu služby se nezměnily – nic se nehlásí."; exit 0
+          fi
+          sleep 20   # hosting mezitím nasadí novou verzi
+          key=$(printf 'indexnow|spolecnyweb.cz' | sha256sum | cut -c1-32)
+          curl -fsS --max-time 20 "https://spolecnyweb.cz/$key.txt" | grep -qx "$key" || { echo "Klíč IndexNow na webu nenalezen – nic se nehlásí."; exit 0; }
+          urls=$(curl -fsS --max-time 20 https://spolecnyweb.cz/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's#</\?loc>##g' | jq -R . | jq -sc .)
+          body=$(jq -nc --arg key "$key" --argjson urls "$urls" '{host: "spolecnyweb.cz", key: $key, keyLocation: ("https://spolecnyweb.cz/" + $key + ".txt"), urlList: $urls}')
+          for api in https://search.seznam.cz/indexnow https://api.indexnow.org/indexnow; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'Content-Type: application/json; charset=utf-8' -d "$body" "$api")
+            echo "$api: HTTP $code (200/202 = přijato)"
+          done

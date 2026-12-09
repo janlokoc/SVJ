@@ -76,6 +76,13 @@ return [
         'Na firmy.cz zdarma založte firmu (provozovatel služby) s odkazem na spolecnyweb.cz a krátkým popisem „Webové stránky a aplikace pro SVJ“.',
         'Tady klikněte na „Hotovo“. Postup na stránkách Seznamu odtud vyzkoušet nešlo.',
     ], '', 'zdarma', '', ''],
+    'bing-webmaster' => ['Bing Webmaster (ChatGPT, Copilot)', 'AI asistenti jako ChatGPT a Microsoft Copilot hledají na webu přes vyhledávač Bing. Když spolecnyweb.cz v Bingu není, neumí ho doporučit ani porovnat jeho ceny. Zdarma.', [
+        'Nejdřív dokončete úkol Google Search Console (Bing z něj umí web převzít bez dalšího ověřování).',
+        'Otevřete https://www.bing.com/webmasters a přihlaste se účtem Microsoft, Google nebo Facebook.',
+        'Zvolte import z Google Search Console, povolte přístup a vyberte https://spolecnyweb.cz/. Bing převezme web i mapu stránek.',
+        'Nové a změněné stránky webu služby se od 12/2026 hlásí Bingu i Seznamu samy při každém nasazení (IndexNow) – ručně nic odesílat nemusíte.',
+        'Tady klikněte na „Hotovo“. Postup na stránkách Bingu odtud vyzkoušet nešlo (neověřeno).',
+    ], '', 'zdarma', '', ''],
     'propagace' => ['První zákazníci: kde dát o službě vědět', 'Bez zmínek jinde web nikdo nenajde ani přes vyhledávače. Postup bez placené reklamy, pak malý test reklamy.', [
         'Facebookové skupiny výborů SVJ a bytových domů (hledejte „SVJ“, „výbor SVJ“, „společenství vlastníků“): pravidla skupiny přečíst, pak užitečný příspěvek – např. k povinným měsíčním informacím o spotřebě od 2027 s odkazem na náš návod. Ne reklama, ale pomoc.',
         'Poradny a fóra o bydlení a SVJ (diskuze pod články, odborné portály pro SVJ): odpovídat na dotazy, kde služba opravdu pomůže.',
@@ -192,7 +199,7 @@ return [
         'Tady klikněte na „Hotovo“, až budete mít nabídku.',
     ], '', 'podle nabídky Bankovní identity', '', ''],
     'hosting-vypadky' => ['Výpadky a pomalé odpovědi serveru 6.–9. 12. 2026 – zeptat se hostingu', 'UptimeRobot hlásil 4 výpadky, kdy se na server (IP 91.239.200.85, všechny weby domů i Kompas) nedalo připojit (Connection Timeout): 6. 12. v 17:52, 7. 12. ve 23:05, 8. 12. ve 23:32 a 9. 12. v 0:59, pokaždé nejvýš 5 minut a u obou hlídaných adres najednou. Od 8. 12. navíc některé odpovědi trvají 10–21 s, opět u obou adres ve stejnou chvíli. Samotná stránka se v PHP sestaví za 4–6 ms, výpadky nespadají do doby nasazení ani plánovaných úloh (ty běží ve 3–5 h ráno). Čas se tedy nejspíš ztrácí na hostingu ještě před naším kódem (čekání na volný proces PHP nebo přetížený server) – neověřeno, potvrdit to může jen hosting. Počítá se to do slibu dostupnosti 99,5 % (za 9. 12. je zatím 98,6 %).', [
-        'Nejdřív v konzoli otevřete Provoz a novinky → Pomalé požadavky. Pokud v ní kolem uvedených časů nic není, náš kód byl rychlý a zdržení vzniklo na hostingu. Pokud tam záznamy jsou, opište do chatu sloupce s časem, cestou a fázemi (osobní údaje tam nejsou).',
+        'Záznam pomalých požadavků už je zkontrolovaný (9. 12. v 9:22, běh Diagnostika rychlosti v GitHub Actions): za 48 hodin v něm není žádná stránka pro návštěvníky nad 3 s – ani 9. 12. v 8:43, kdy UptimeRobot naměřil 15–19 s. Zdržení tedy vzniká na serveru hostingu dřív, než se spustí náš kód. Konzoli kontrolovat nemusíte.',
         'Napište podpoře Českého hostingu (zákaznická administrace → Podpora, nebo e-mail podpory): „Doména spolecnyweb.cz (IP 91.239.200.85) byla nedostupná – spojení vypršelo (Connection Timeout) – 6. 12. 2026 v 17:52, 7. 12. ve 23:05, 8. 12. ve 23:32 a 9. 12. v 0:59, vždy do 5 minut, měřeno službou UptimeRobot z Evropy. Od 8. 12. také některé požadavky čekají 10–20 s, přestože PHP skript sám běží několik milisekund. Šlo o údržbu nebo přetížení serveru? Kolik souběžných procesů PHP má náš tarif a narážíme na limit? Hrozí to znovu?“',
         'Jejich odpověď vložte do chatu. Podle ní navrhnu řešení (úprava na naší straně, vyšší tarif nebo jiný hosting) a dopad na slib 99,5 %.',
         'Tady klikněte na „Hotovo“, až budete mít odpověď.',

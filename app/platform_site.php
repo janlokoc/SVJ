@@ -84,6 +84,16 @@ if ($METHOD === 'GET' && $PATH === '/robots.txt') {
     echo platform_robots_txt();
     exit;
 }
+if ($METHOD === 'GET' && $PATH === '/llms.txt' && !is_staging()) {
+    header('Content-Type: text/plain; charset=utf-8');
+    echo platform_llms_txt();
+    exit;
+}
+if ($METHOD === 'GET' && $PATH === '/' . indexnow_key() . '.txt') {   // ověření klíče IndexNow
+    header('Content-Type: text/plain; charset=utf-8');
+    echo indexnow_key();
+    exit;
+}
 if ($METHOD === 'GET' && $PATH === '/sitemap.xml') {
     header('Content-Type: application/xml; charset=utf-8');
     echo platform_sitemap_xml();

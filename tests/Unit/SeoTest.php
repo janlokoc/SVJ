@@ -58,14 +58,23 @@ final class SeoTest extends TestCase
         preg_match('~<script type="application/ld\+json">(.+)</script>~', $h, $m);
         $data = json_decode($m[1], true);
         $this->assertSame('SoftwareApplication', $data['@type']);
-        $this->assertSame('0', $data['offers']['price']);
+        $this->assertSame(['0', (string) edition_price('standard'), (string) edition_price('premium')], array_column($data['offers'], 'price'), 'všechny edice s cenou');
+        $this->assertFalse($data['offers'][1]['priceSpecification']['valueAddedTaxIncluded'], 'ceny bez DPH');
+        $this->assertStringContainsString('umělou inteligencí', $h);
+        $this->assertStringContainsString(number_format(edition_price('standard'), 0, ',', ' ') . ' Kč/rok', $h, 'cena přímo v popisu pro výsledky hledání');
+        $this->assertStringNotContainsString('{ceny}', $h);
     }
 
     public function testHeadForOtherPagesUsesOwnDescriptionAndNoStructuredData(): void
     {
+        // Ceník: ceny edic v popisu i strojově čitelně (AI vyhledávače je jinak „nenajdou“).
         $h = platform_seo_head('/cenik', 'Ceník');
-        $this->assertStringContainsString(e(PLATFORM_SEO_PAGES['/cenik'][1]), $h);
+        $this->assertStringContainsString(e(str_replace('{ceny}', platform_price_line(), PLATFORM_SEO_PAGES['/cenik'][1])), $h);
+        $this->assertStringContainsString('Premium ' . number_format(edition_price('premium'), 0, ',', ' ') . ' Kč/rok bez DPH', $h);
         $this->assertStringContainsString('href="' . platform_url('/cenik') . '"', $h);
+        preg_match('~<script type="application/ld\+json">(.+)</script>~', $h, $m);
+        $this->assertSame('Product', json_decode($m[1], true)['@type']);
+        $h = platform_seo_head('/funkce', 'Funkce');
         $this->assertStringNotContainsString('ld+json', $h);
         // Stránka mimo seznam (např. registrace): výchozí popis, žádná kanonická adresa.
         $h = platform_seo_head('/registrace', 'Registrace');
@@ -81,5 +90,20 @@ final class SeoTest extends TestCase
         $this->assertStringNotContainsString('google-site-verification', platform_seo_head('/', 'x'));
         pset_save('google_verification', '');
         $this->assertStringNotContainsString('google-site-verification', platform_seo_head('/', 'x'));
+    }
+
+    public function testLlmsTxtAndIndexNowKey(): void
+    {
+        $t = platform_llms_txt();
+        $this->assertStringStartsWith('# ', $t);
+        $this->assertStringContainsString('Standard: ' . number_format(edition_price('standard'), 0, ',', ' ') . ' Kč za rok', $t);
+        $this->assertStringContainsString('Zdarma: zdarma, bez časového omezení', $t);
+        $this->assertStringContainsString('(' . platform_url('/cenik') . ')', $t);
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/', indexnow_key());
+        $this->assertSame(substr(hash('sha256', 'indexnow|' . platform_main_domain()), 0, 32), indexnow_key(), 'stejný výpočet jako v nasazeni.yml');
+        $wf = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/nasazeni.yml');
+        $this->assertStringContainsString("printf 'indexnow|spolecnyweb.cz' | sha256sum | cut -c1-32", $wf);
+        $this->assertStringContainsString("if: github.ref_name == 'main'", $wf, 'staging se nehlásí');
+        $this->assertStringContainsString('continue-on-error: true', $wf, 'chyba hlášení neshodí nasazení');
     }
 }
