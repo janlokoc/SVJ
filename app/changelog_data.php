@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.09.2', 'date' => '2026-12-09', 'pending' => true, 'title' => 'Pohodlnější web', 'items' => [
+    ['version' => '2026.12.09.2', 'date' => '2026-12-09', 'title' => 'Pohodlnější web', 'items' => [
         ['new', 'Aktualita, kterou výbor po zveřejnění upraví, ukazuje „Upraveno“ s datem – obyvatelé poznají, že se něco změnilo.'],
         ['new', 'U hesla je tlačítko s okem: heslo si před přihlášením můžete zobrazit a zkontrolovat.'],
         ['new', 'Na dlouhých stránkách (nápověda, delší aktuality) je tenký ukazatel, kolik zbývá, a tlačítko Nahoru.'],
