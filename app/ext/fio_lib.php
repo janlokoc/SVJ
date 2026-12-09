@@ -51,6 +51,11 @@ function fio_ready(?PDO $pdo = null): void
         . " balance $money, balance_at {$s(10)}, can_pay $int, token_until {$s(10)}, active $int, last_at {$s(19)}, last_ok {$s(10)}, last_result {$s(255)},"
         . " warned {$s(30)}, created_at {$s(19)})$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS bank_tokens (account_id $int, token {$s(100)}, PRIMARY KEY (account_id))$end");
+    // provider: '' = Fio API (token), 'vypis' = účet u jiné banky, pohyby z nahraného výpisu (app/ext/bankstmt_lib.php, 12/2026).
+    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM bank_accounts')->fetchAll(), 'Field') : array_column($pdo->query('PRAGMA table_info(bank_accounts)')->fetchAll(), 'name');
+    if (!in_array('provider', $cols, true)) {
+        $pdo->exec("ALTER TABLE bank_accounts ADD COLUMN provider {$s(10)}");
+    }
     // Platební příkazy poslané do banky (nebo stažené jako soubor): status sent | error | file.
     $pdo->exec("CREATE TABLE IF NOT EXISTS bank_orders ($id, invoice_id $int, account_id $int, amount $money, account_to {$s(40)}, vs {$s(10)}, pay_date {$s(10)},"
         . " status {$s(10)}, batch_id {$s(20)}, message {$s(255)}, sent_at {$s(19)}, sent_by {$s(191)})$end");

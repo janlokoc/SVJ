@@ -233,4 +233,10 @@ return [
         'Nic zařizovat nemusíte.',
         'Jen ověřte na produkci v jednom domě: Insolvence vlastníků → přidat fyzickou osobu → „Zkontrolovat teď“, že se vrátí výsledek (pole pro fyzické osoby nešlo ověřit proti živé službě).',
     ], '', 'zdarma', 'insolvence', ''],
+    'banky-api' => ['Přímé napojení dalších bank (bez poplatků za platbu)', 'Účty u jiných bank než Fio dnes fungují přes nahraný výpis (CAMT.053, MT940, GPC, CSV). Přímé API bank pro firemní klienty by pohyby stahovalo samo jako u Fio. PSD2 agregátory jsme zamítli kvůli poplatkům za platby. Podmínky jednotlivých bank jsem neověřoval – jsou jen z průzkumu konkurence.', [
+        'Zjistěte, u kterých bank mají domy účty nejčastěji: v konzoli → Společenství otevřete pár webů, Bankovní účty → účty „z nahraného výpisu“ (kód banky je u čísla účtu).',
+        'U vybrané banky (Česká spořitelna, Komerční banka, ČSOB, Raiffeisenbank, MONETA) si na jejím webu pro vývojáře nebo u bankéře pro firmy ověřte: má API pro čtení pohybů firemního účtu, kdo se registruje (banka, nebo každé SVJ zvlášť), cena (bez poplatku za jednotlivou platbu), jak dlouho platí přístup.',
+        'Výsledek mi napište do chatu – napojení pak připravím stejně jako u Fio (token nebo souhlas výboru, denní stahování, párování).',
+        'Klikněte na „Hotovo“, až budete mít podmínky aspoň jedné banky.',
+    ], '', 'čas; cena API podle banky', '', ''],
 ];

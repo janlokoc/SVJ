@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
-const OPERATOR_TODO_MANUAL = ['google-search', 'seznam-webmaster', 'roboti-hosting', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa'];
+const OPERATOR_TODO_MANUAL = ['google-search', 'seznam-webmaster', 'roboti-hosting', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api'];
 /**
  * Kdy úkol vznikl (řazení od nejnovějšího). Každý nový úkol v operator_todo_data.php sem musí dostat datum
  * (hlídá OperatorTodoTest).
@@ -22,7 +22,7 @@ const OPERATOR_TODO_ADDED = [
     'sso-facebook' => '2026-12-01 08:36', 'sms' => '2026-12-01 08:36', 'katastr' => '2026-12-01 08:36', 'katastr-api' => '2026-12-01 19:20',
     'exekuce' => '2026-12-01 08:36', 'bankid' => '2026-12-01 08:36', 'google-play' => '2026-12-01 08:36', 'app-store' => '2026-12-01 22:34',
     'bankid-sign' => '2026-12-01 22:34', 'hosting-vypadky' => '2026-12-09 06:12', 'hlas-videa' => '2026-12-07 12:33',
-    'kdo-za-tim' => '2026-12-08 08:50', 'isir' => '2026-12-01 08:36',
+    'kdo-za-tim' => '2026-12-08 08:50', 'isir' => '2026-12-01 08:36', 'banky-api' => '2026-12-09 23:50',
 ];
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
 function operator_todo(): array

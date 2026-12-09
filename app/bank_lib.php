@@ -115,8 +115,8 @@ function bank_csv_cols(array $h): array
         'account' => $find(['protiúčet', 'číslo protiúčtu', 'protiucet']), 'bank' => $find(['kód banky', 'kod banky']),
         'name' => $find(['název protiúčtu', 'nazev protiuctu', 'protistrana', 'název']), 'message' => $find(['zpráva pro příjemce', 'zpráva', 'poznámka'])];
 }
-/** CSV výpis s českými záhlavími (Fio a další banky): najde řádek se záhlavím a sloupce podle názvů. */
-function bank_parse_csv(string $data): array
+/** CSV výpis s českými záhlavími (Fio a další banky): najde řádek se záhlavím a sloupce podle názvů. $all = i odchozí platby. */
+function bank_parse_csv(string $data, bool $all = false): array
 {
     $lines = preg_split('/\R/', bank_utf8(preg_replace('/^\xEF\xBB\xBF/', '', $data)));
     $norm = fn(string $s) => mb_strtolower(trim(trim($s), '"'));
@@ -145,8 +145,8 @@ function bank_parse_csv(string $data): array
         $amount = (float) str_replace([' ', "\u{a0}", ','], ['', '', '.'], $get($col['amount']));
         $rawDate = $get($col['date']);
         $date = preg_match('/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})/', $rawDate, $m) ? sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]) : (preg_match('/^\d{4}-\d{2}-\d{2}/', $rawDate) ? substr($rawDate, 0, 10) : '');
-        if ($date === '' || $amount <= 0) {
-            continue;   // jen příchozí platby
+        if ($date === '' || $amount == 0.0 || (!$all && $amount < 0)) {
+            continue;   // bez $all jen příchozí platby
         }
         $id = $get($col['id']);
         if ($id === '') {
@@ -158,7 +158,7 @@ function bank_parse_csv(string $data): array
             $id = 'csv:' . $id;
         }
         $acc = $get($col['account']);
-        $out[] = ['id' => $id, 'date' => $date, 'amount' => $amount, 'vs' => bank_vs($get($col['vs'])), 'account' => $acc . ($acc !== '' && $get($col['bank']) !== '' ? '/' . $get($col['bank']) : ''),
+        $out[] = ($all ? ['out' => $amount < 0] : []) + ['id' => $id, 'date' => $date, 'amount' => $amount, 'vs' => bank_vs($get($col['vs'])), 'account' => $acc . ($acc !== '' && $get($col['bank']) !== '' ? '/' . $get($col['bank']) : ''),
             'name' => $get($col['name']), 'message' => $get($col['message'])];
     }
     return $out;

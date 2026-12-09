@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.10.1', 'date' => '2026-12-10', 'pending' => true, 'title' => 'Účty u jiných bank a starší historie z Fio', 'items' => [
+        ['new', 'Bankovní účty: účet u jiné banky než Fio – stačí nahrát výpis z internetového bankovnictví (CAMT.053, MT940, GPC/ABO nebo CSV). Web z něj vezme příchozí i odchozí platby a zůstatek, spáruje zálohy s jednotkami a zahrne účet do hospodaření za rok.'],
+        ['new', 'Fio: tlačítko „Stáhnout starší historii“ – po odemčení v internetovém bankovnictví stáhne pohyby i starší než 90 dní, třeba za celý loňský rok.'],
+    ]],
     ['version' => '2026.12.09.3', 'date' => '2026-12-09', 'title' => 'Hospodaření za rok', 'items' => [
         ['new', 'Zpráva o hospodaření za rok na jedno kliknutí (edice Premium): zůstatky na účtech, příjmy, výdaje podle kategorií, fond oprav a nedoplatky a přeplatky k 31. 12. – z údajů, které web už má. Jde vytisknout nebo uložit jako PDF.'],
         ['new', 'Před uzavřením roku web zkontroluje, že čísla sedí: nespárované platby, platby bez faktury, nezaplacené a neschválené faktury, neúplné pohyby v bance. Co nejde vyřešit, výbor vysvětlí poznámkou.'],

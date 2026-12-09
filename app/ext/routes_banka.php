@@ -30,6 +30,29 @@ $fioPage = function () {
             flash($ok ? 'Staženo: ' . $text . '.' : $text, $ok ? 'ok' : 'error');
             redirect('/admin/banka');
         }
+        // Účet u jiné banky: pohyby a zůstatek z nahraného výpisu (app/ext/bankstmt_lib.php).
+        if ($action === 'stmt_add') {
+            [$newId, $errors] = bank_stmt_account_save($_POST);
+            if (!$errors) {
+                audit('Bankovní účty: účet z výpisu', (string) post('name'));
+                flash('Účet je založený. Teď k němu nahrajte výpis z bankovnictví.', 'ok');
+                redirect('/admin/banka#vypis-' . $newId);
+            }
+        }
+        if ($action === 'stmt_upload' && ($acc = fio_account($id)) && ($acc['provider'] ?? '') === 'vypis') {
+            $file = $_FILES['statement'] ?? null;
+            $problem = import_upload_problem($file, BANK_STMT_MAX_BYTES, '5 MB');
+            $data = $problem === '' ? (string) file_get_contents((string) $file['tmp_name']) : '';
+            if ($problem === '' && ($kind = import_file_kind($data)) !== '') {
+                $problem = "Soubor je $kind, ne výpis z banky.";
+            }
+            [$ok, $text] = $problem === '' ? bank_stmt_import($id, $data) : [false, $problem];
+            if ($ok) {
+                audit('Bankovní účty: výpis nahrán', $acc['name']);
+            }
+            flash($ok ? 'Načteno – ' . $text . '.' : $text . ' Podporované formáty: CAMT.053 (XML), MT940, GPC/ABO a CSV.', $ok ? 'ok' : 'error');
+            redirect('/admin/banka#vypis-' . $id);
+        }
         // Starší historie než 90 dní: Fio ji vydá jen krátce po povolení v internetovém bankovnictví.
         if ($action === 'history' && ($acc = fio_account($id)) && (int) $acc['active']) {
             $from = fio_history_from((string) post('from'));

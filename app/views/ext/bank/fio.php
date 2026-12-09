@@ -1,9 +1,10 @@
 <?php /* Bankovní účty ve Fio. $accounts, $tx, $errors, $form (neuložený formulář), $edit (upravovaný účet). */
 $f = $form ?? ($edit ? $edit + ['token' => ''] : ['id' => 0, 'name' => '', 'kind' => $accounts ? 'fond' : 'provozni', 'token' => '', 'can_pay' => 0, 'token_until' => date('Y-m-d', time() + FIO_TOKEN_DAYS * 86400)]);
-$today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['active']); ?>
+$today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['active']);
+$fioActive = array_filter($active, fn($a) => ($a['provider'] ?? '') !== 'vypis'); ?>
 <div class="wrap page">
   <header class="page-head"><h1>Bankovní účty</h1>
-    <p class="lead">Účty společenství ve Fio bance: web jednou denně stáhne pohyby, příchozí platby přiřadí k jednotkám, odchozí k fakturám, ukáže zůstatky a umí poslat fakturu do banky k podpisu. <?= help_link('fio-banka') ?></p></header>
+    <p class="lead">Účty společenství ve Fio bance: web jednou denně stáhne pohyby, příchozí platby přiřadí k jednotkám, odchozí k fakturám, ukáže zůstatky a umí poslat fakturu do banky k podpisu. Účet u jiné banky přidáte níže – pohyby a zůstatek se načtou z výpisu, který nahrajete. <?= help_link('fio-banka') ?></p></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
 
   <?php if ($active): ?>
@@ -13,16 +14,22 @@ $today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['ac
       <span class="dash-label"><?= e($a['name']) ?> <small class="muted"><?= e(FIO_KINDS[$a['kind']] ?? '') ?></small></span>
       <span class="dash-num"><?= $a['balance_at'] !== '' ? account_money((float) $a['balance']) : '–' ?></span>
       <span class="dash-sub"><?= $a['balance_at'] !== '' ? 'zůstatek k ' . cz_date($a['balance_at']) : 'zůstatek po prvním stažení' ?><?= $a['number'] !== '' ? '<br>účet ' . e($a['number'] . '/' . ($a['bank_code'] ?: '2010')) : '' ?></span>
-      <span class="dash-sub"><?php if ($bad): ?><strong class="is-debt"><?= e($a['last_result']) ?></strong><?php elseif ($a['last_at'] !== ''): ?>staženo <?= cz_datetime($a['last_at']) ?><?php endif ?></span>
-      <span class="dash-sub"><?= (int) $a['can_pay'] ? 'token: sledování a příkazy' : 'token: jen sledování' ?><?= $a['token_until'] !== '' ? ', platí do ' . cz_date($a['token_until']) : '' ?><?= $soon ? ' <span class="tag tag-late">prodlužte</span>' : '' ?></span>
+      <span class="dash-sub"><?php if ($bad): ?><strong class="is-debt"><?= e($a['last_result']) ?></strong><?php elseif ($a['last_at'] !== ''): ?><?= ($a['provider'] ?? '') === 'vypis' ? 'výpis nahrán' : 'staženo' ?> <?= cz_datetime($a['last_at']) ?><?php endif ?></span>
+      <span class="dash-sub"><?= ($a['provider'] ?? '') === 'vypis' ? 'z nahraného výpisu' : ((int) $a['can_pay'] ? 'token: sledování a příkazy' : 'token: jen sledování') ?><?= $a['token_until'] !== '' ? ', platí do ' . cz_date($a['token_until']) : '' ?><?= $soon ? ' <span class="tag tag-late">prodlužte</span>' : '' ?></span>
       <span class="actions">
+        <?php if (($a['provider'] ?? '') === 'vypis'): ?>
+        <form method="post" class="inline-form" enctype="multipart/form-data" id="vypis-<?= (int) $a['id'] ?>"><?= csrf_field() ?><input type="hidden" name="action" value="stmt_upload"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
+          <label class="sr-only" for="st-<?= (int) $a['id'] ?>">Výpis</label><input type="file" name="statement" id="st-<?= (int) $a['id'] ?>" accept=".xml,.sta,.mt940,.txt,.gpc,.abo,.csv" required><button class="btn btn-small" type="submit">Nahrát výpis</button></form>
+        <?php else: ?>
         <form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="sync"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="btn btn-small" type="submit">Stáhnout teď</button></form>
         <a class="btn btn-small btn-ghost" href="<?= url('/admin/banka?upravit=' . (int) $a['id']) ?>#ucet">Upravit</a>
+        <?php endif ?>
         <form method="post" class="inline-form" data-confirm="Odpojit účet <?= e($a['name']) ?>? Token se smaže, stažené pohyby zůstanou."><?= csrf_field() ?><input type="hidden" name="action" value="disconnect"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="link-btn" type="submit">odpojit</button></form>
       </span>
     </div>
     <?php endforeach ?>
   </div>
+  <?php if ($fioActive): ?>
   <section class="card fio-history" id="historie">
     <h2>Starší historie</h2>
     <p>Automaticky se stahuje jen posledních 90 dní – starší pohyby Fio vydá, až je v internetovém bankovnictví povolíte. Hodí se po prvním propojení, aby zpráva o hospodaření měla celý rok.</p>
@@ -32,16 +39,29 @@ $today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['ac
       <li>Do 10 minut zvolte níže účet a den, od kterého chcete pohyby, a klikněte na „Stáhnout starší historii“.</li>
     </ol>
     <form method="post" class="form inline-fields" action="<?= url('/admin/banka') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="history">
-      <label>Účet <select name="id"><?php foreach ($active as $a): ?><option value="<?= (int) $a['id'] ?>"><?= e($a['name']) ?></option><?php endforeach ?></select></label>
+      <label>Účet <select name="id"><?php foreach ($fioActive as $a): ?><option value="<?= (int) $a['id'] ?>"><?= e($a['name']) ?></option><?php endforeach ?></select></label>
       <label>Od dne <input type="date" name="from" value="<?= e((date('Y', strtotime($today)) - 1) . '-01-01') ?>" min="2000-01-01" max="<?= e(date('Y-m-d', strtotime($today) - 86400)) ?>" required></label>
       <button class="btn" type="submit">Stáhnout starší historii</button>
     </form>
     <p class="hint">Pohyby, které už web má, se nezdvojí. Příchozí platby se spárují s jednotkami stejně jako při denním stažení. Banka vydá najednou nejvýš 50 000 pohybů a jeden dotaz za 30 sekund – u velmi dlouhé historie zvolte kratší období. Postup v bankovnictví je podle dokumentace Fio API (verze 16. 10. 2025); obrazovky banky se mohou změnit.</p>
   </section>
+  <?php endif ?>
   <?php if (array_filter($active, fn($a) => $a['kind'] === 'fond')): ?><p class="hint">Zůstatek účtu „Fond oprav“ se po každém stažení sám zapíše do <a href="<?= url('/admin/plan-oprav') ?>">Plánu oprav</a> jako stav fondu.</p><?php endif ?>
   <?php else: ?>
   <p class="empty">Zatím není připojený žádný účet. Stačí token z internetového bankovnictví Fio – postup je v nápovědě.</p>
   <?php endif ?>
+
+  <form method="post" class="card form" id="jina-banka" action="<?= url('/admin/banka') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="stmt_add">
+    <h2>Účet u jiné banky</h2>
+    <p>Máte účet u jiné banky než Fio? Založte ho tu a nahrávejte do něj výpis z internetového bankovnictví – třeba jednou za měsíc. Web z něj vezme příchozí i odchozí platby a zůstatek, spáruje zálohy s jednotkami a výdaje s fakturami a zahrne účet do hospodaření za rok.</p>
+    <div class="form-row">
+      <label>Název <input type="text" name="name" maxlength="100" placeholder="např. Fond oprav – Česká spořitelna"></label>
+      <label>Účet slouží jako <select name="kind"><?php foreach (FIO_KINDS as $k => $label): ?><option value="<?= $k ?>"><?= e($label) ?></option><?php endforeach ?></select></label>
+    </div>
+    <p class="hint">Formáty výpisu: <strong>CAMT.053</strong> (XML, nabízí ho většina bank), <strong>MT940</strong>, <strong>GPC/ABO</strong> nebo <strong>CSV</strong> se sloupci Datum, Částka a VS. V bankovnictví ho najdete obvykle u výpisů nebo exportu pro účetnictví. Stejné pohyby se při opakovaném nahrání nezdvojí.
+      Přímé napojení dalších bank (<?= e(implode(', ', array_column(BANK_API_PLANNED, 0))) ?>) připravujeme – bez poplatků za jednotlivé platby.</p>
+    <div class="actions"><button class="btn btn-ghost" type="submit">Založit účet z výpisu</button></div>
+  </form>
 
   <form method="post" class="card form" id="ucet" action="<?= url('/admin/banka') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="save"><input type="hidden" name="id" value="<?= (int) ($f['id'] ?? 0) ?>">
     <h2><?= (int) ($f['id'] ?? 0) ? 'Upravit účet' : ($active ? 'Připojit další účet' : 'Připojit účet ve Fio') ?></h2>
