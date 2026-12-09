@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.10.3', 'date' => '2026-12-10', 'pending' => true, 'title' => 'Faktura vyplněná pomocí AI (beta)', 'items' => [
+    ['version' => '2026.12.10.3', 'date' => '2026-12-10', 'title' => 'Faktura vyplněná pomocí AI (beta)', 'items' => [
         ['new', 'Výdaje → Nová faktura (edice Premium, beta): nahrajte PDF nebo fotku faktury a klepněte „Vyplnit z faktury pomocí AI“. Web doplní dodavatele, DIČ, číslo, data, částku, účet a variabilní symbol; vy jen zkontrolujete a uložíte. Soubor se k faktuře rovnou přiloží.'],
     ]],
     ['version' => '2026.12.10.2', 'date' => '2026-12-10', 'title' => 'Kontrola dodavatelů v registru DPH', 'items' => [
