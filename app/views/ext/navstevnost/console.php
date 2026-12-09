@@ -7,6 +7,17 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
     <li><strong><?= number_format($v['total'], 0, ',', ' ') ?></strong> zobrazení stránek</li>
     <li><strong><?= number_format($v['entries'], 0, ',', ' ') ?></strong> příchodů na web (první stránka návštěvy)</li>
   </ul>
+  <h2>Kde lidé odpadají</h2>
+  <ol class="stats-funnel">
+    <?php foreach ($f['steps'] as $i => $s): ?>
+    <li<?= $f['leak'] === $i ? ' class="is-leak"' : '' ?>>
+      <span class="stats-funnel-n"><?= number_format($s['n'], 0, ',', ' ') ?></span>
+      <span class="stats-funnel-label"><strong><?= e($s['label']) ?></strong> <small class="muted"><?= e($s['hint']) ?></small></span>
+      <?php if ($i): ?><span class="stats-funnel-pct"><?= $s['pct'] === null ? '–' : e(str_replace('.', ',', (string) $s['pct'])) . ' % z předchozího' ?><?= $s['lost'] ? ' · odpadlo ' . number_format($s['lost'], 0, ',', ' ') : '' ?><?= $f['leak'] === $i ? ' · <strong>tady ztrácíme nejvíc</strong>' : '' ?></span><?php endif ?>
+    </li>
+    <?php endforeach ?>
+  </ol>
+  <p class="hint">Počítají se zobrazení stránek, ne jednotliví lidé: kdo stránku otevře dvakrát, započítá se dvakrát. Bez cookies je jednotlivé kroky nejde spojit s konkrétním člověkem.<?= $f['partial'] ? ' Krok „Vyplnili společenství“ se počítá teprve od ' . e(cz_date(VISIT_FUNNEL_SINCE)) . ', za dřívější dny je u něj méně, než bylo.' : '' ?></p>
   <h2>Odkud lidé přišli</h2>
   <div class="table-scroll"><table class="table"><thead><tr><th>Zdroj</th><th>Příchody</th><th>Naposledy</th></tr></thead><tbody>
     <?php foreach ($v['sources'] as $r): ?><tr><td data-label="Zdroj"><?= e($srcLabel($r['source'])) ?></td><td data-label="Příchody"><?= (int) $r['n'] ?></td><td data-label="Naposledy"><?= e(cz_date($r['last'])) ?></td></tr><?php endforeach ?>

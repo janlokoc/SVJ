@@ -102,3 +102,42 @@ function visits_summary(int $days = 30): array
         'landings' => $q("SELECT source, path, SUM(n) AS n FROM site_visits WHERE day >= ? AND source NOT IN ('web', 'přímo') GROUP BY source, path ORDER BY n DESC LIMIT 30"),
     ];
 }
+
+/** Od kdy se počítá krok Účet správce (nasazení 9. 12. 2026); dřív se krok registrace nezapisoval. */
+const VISIT_FUNNEL_SINCE = '2026-12-09';
+
+/**
+ * Kde lidé odpadají: příchody na web → začali registraci (/registrace) → vyplnili společenství (/registrace/spravce)
+ * → web vznikl (nové weby mimo ukázkové a založené partnerem). Ke každému kroku podíl z předchozího a kolik lidí odpadlo;
+ * 'leak' = index kroku, kde odpadá nejvíc lidí. Jsou to zobrazení stránek, ne jednotliví lidé (bez cookies je nejde spojit).
+ */
+function visits_funnel(int $days = 30): array
+{
+    visits_schema();
+    $from = $days > 0 ? date('Y-m-d', strtotime('-' . ($days - 1) . ' day')) : '0000-00-00';
+    $sum = fn(string $where, array $args) => (int) pq("SELECT COALESCE(SUM(n), 0) FROM site_visits WHERE day >= ? AND $where", array_merge([$from], $args))->fetchColumn();
+    try {
+        $created = (int) pq("SELECT COUNT(*) FROM tenants WHERE demo = 0 AND partner_id = 0 AND substr(created_at, 1, 10) >= ?", [$from])->fetchColumn();
+    } catch (Throwable $e) {
+        $created = (int) pq("SELECT COUNT(*) FROM tenants WHERE demo = 0 AND substr(created_at, 1, 10) >= ?", [$from])->fetchColumn();
+    }
+    $steps = [
+        ['label' => 'Přišli na web', 'hint' => 'první stránka návštěvy', 'n' => $sum("source <> 'web'", [])],
+        ['label' => 'Začali registraci', 'hint' => 'otevřeli /registrace', 'n' => $sum('path = ?', ['/registrace'])],
+        ['label' => 'Vyplnili společenství', 'hint' => 'došli na krok Účet správce', 'n' => $sum('path = ?', ['/registrace/spravce'])],
+        ['label' => 'Web vznikl', 'hint' => 'nové weby bez ukázkových a partnerských', 'n' => $created],
+    ];
+    $leak = null;
+    $worst = -1;
+    foreach ($steps as $i => &$s) {
+        $prev = $i ? $steps[$i - 1]['n'] : 0;
+        $s['pct'] = $i && $prev > 0 ? round(min($s['n'], $prev) / $prev * 100, 1) : null;
+        $s['lost'] = $i ? max(0, $prev - $s['n']) : 0;
+        if ($i && $prev > 0 && $s['lost'] > $worst) {
+            $worst = $s['lost'];
+            $leak = $i;
+        }
+    }
+    unset($s);
+    return ['steps' => $steps, 'leak' => $worst > 0 ? $leak : null, 'partial' => $from < VISIT_FUNNEL_SINCE];
+}

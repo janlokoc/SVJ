@@ -3108,6 +3108,11 @@ body.lp { position: relative; }
 .stats-lead { margin-bottom: 1.2rem; }
 .stats-kpi { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
 .stats-kpi li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: .92rem; }
+.stats-funnel { list-style: none; padding: 0; margin: 0 0 .8rem; display: grid; gap: .5rem; }
+.stats-funnel li { display: grid; grid-template-columns: 5rem 1fr; gap: .1rem 1rem; align-items: baseline; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.stats-funnel-n { grid-row: span 2; font-size: 1.6rem; font-weight: 700; color: var(--ink); }
+.stats-funnel-pct { color: var(--muted); font-size: .92rem; }
+.stats-funnel li.is-leak { border-color: var(--warn, #b45309); border-width: 2px; }
 .stats-kpi strong { display: block; font-size: 1.8rem; line-height: 1.1; color: var(--ink); margin-bottom: .2rem; }
 /* Platby na jednotku (12/2026): stav nahoře, jednotky hned pod ním, podrobnosti a jednorázové věci sbalené. */
 .acc-asof { margin: -.75rem 0 1rem; }

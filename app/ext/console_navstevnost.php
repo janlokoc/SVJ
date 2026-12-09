@@ -5,6 +5,6 @@ declare(strict_types=1);
 
 if ($PATH === '/navstevnost') {
     $days = isset(STATS_PERIODS[(int) ($_GET['dni'] ?? 30)]) ? (int) ($_GET['dni'] ?? 30) : 30;
-    render('ext/navstevnost/console', ['title' => 'Statistiky: návštěvnost webu', 'days' => $days, 'v' => visits_summary($days)]);
+    render('ext/navstevnost/console', ['title' => 'Statistiky: návštěvnost webu', 'days' => $days, 'v' => visits_summary($days), 'f' => visits_funnel($days)]);
     exit;
 }

@@ -66,6 +66,7 @@ final class NavstevnostTest extends TestCase
         visit_record('/mesicni-informace-o-spotrebe', 'lide.cz');
         $days = 30;
         $v = visits_summary(30);
+        $f = visits_funnel(30);
         $this->assertSame(1, visits_summary(0)['total'], '0 = celé období');
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/navstevnost/console.php';
@@ -82,5 +83,32 @@ final class NavstevnostTest extends TestCase
         $root = dirname(__DIR__, 2);
         $this->assertStringContainsString('visit_track($METHOD, $PATH)', (string) file_get_contents($root . '/app/platform_site.php'));
         $this->assertStringContainsString("['/navstevnost', 'Statistiky']", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+    }
+
+    /** Trychtýř: příchody → registrace → krok správce → vzniklé weby, s místem, kde odpadá nejvíc lidí. */
+    public function testFunnelShowsWhereWeLosePeople(): void
+    {
+        $d = date('Y-m-d');
+        foreach ([['/', 'přímo', 80], ['/', 'lide.cz', 20], ['/cenik', 'web', 30], ['/registrace', 'web', 12], ['/registrace/spravce', 'web', 5]] as [$path, $src, $n]) {
+            pq('INSERT INTO site_visits (day, path, source, n) VALUES (?,?,?,?)', [$d, $path, $src, $n]);
+        }
+        $before = visits_funnel(7)['steps'][3]['n'];
+        $f = visits_funnel(7);
+        $this->assertSame([100, 12, 5], array_map(fn($s) => $s['n'], array_slice($f['steps'], 0, 3)));
+        $this->assertSame(12.0, $f['steps'][1]['pct']);
+        $this->assertSame(88, $f['steps'][1]['lost']);
+        $this->assertSame(1, $f['leak'], 'nejvíc lidí odchází mezi příchodem a začátkem registrace');
+        $this->assertSame($before, $f['steps'][3]['n']);
+        $this->assertTrue(visits_funnel(0)['partial'], 'za celé období je krok správce neúplný');
+        $this->assertTrue(visit_countable('GET', '/registrace/spravce', 'Mozilla/5.0 (Windows NT 10.0) Firefox/133.0'));
+
+        $GLOBALS['PATH'] = '/navstevnost';
+        ob_start();
+        render('ext/navstevnost/console', ['title' => 'Statistiky', 'days' => 7, 'v' => visits_summary(7), 'f' => $f]);
+        $html = (string) ob_get_clean();
+        unset($GLOBALS['PATH']);
+        $this->assertStringContainsString('Kde lidé odpadají', $html);
+        $this->assertStringContainsString('tady ztrácíme nejvíc', $html);
+        $this->assertStringContainsString('12 % z předchozího', $html);
     }
 }
