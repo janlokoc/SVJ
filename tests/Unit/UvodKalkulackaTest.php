@@ -19,10 +19,10 @@ final class UvodKalkulackaTest extends TestCase
     public function testSavingsModel(): void
     {
         $t = savings_totals(24, 250);
-        $this->assertSame(33.0, $t['paper'][0]);
-        $this->assertSame(11.0, $t['web'][0]);
-        $this->assertSame(7.0, $t['ai'][0]);
-        $this->assertSame(9000, $t['paper'][1], 'hodiny × sazba + tisk, zaokrouhleno na stovky');
+        $this->assertSame(51.0, $t['paper'][0]);
+        $this->assertSame(24.0, $t['web'][0]);
+        $this->assertSame(12.0, $t['ai'][0]);
+        $this->assertSame(13500, $t['paper'][1], 'hodiny × sazba + tisk, zaokrouhleno na stovky');
         $this->assertTrue($t['paper'][0] > $t['web'][0] && $t['web'][0] > $t['ai'][0], 'pořadí papír > web > web s AI');
         $this->assertSame(savings_totals(2), savings_totals(-5), 'nesmyslný počet bytů se omezí');
         $this->assertSame('3 h + 0,05 h na byt', savings_fmt([3, 0.05]));
@@ -35,11 +35,11 @@ final class UvodKalkulackaTest extends TestCase
         require dirname(__DIR__, 2) . '/app/views/platform/_savings.php';
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('data-savings="', $html);
-        $this->assertStringContainsString('data-savings-h="ai">7<', $html);
+        $this->assertStringContainsString('data-savings-h="ai">12<', $html);
         $this->assertStringContainsString('Jde o náš odhad, ne měření.', $html, 'odhad je výslovně označený');
         // Nadpis i výsledek mluví o čase i penězích (připomínka provozovatele 12/2026).
         $this->assertStringContainsString('Kolik času a peněz ušetříte', $html);
-        $this->assertStringContainsString('data-savings-diff-kc>' . money_czk(9000 - 1800) . '<', $html, '24 bytů: 9 000 − 1 800 Kč');
+        $this->assertStringContainsString('data-savings-diff-kc>' . money_czk(13500 - 2900) . '<', $html, '24 bytů: 13 500 − 2 900 Kč');
         $this->assertStringNotContainsString('onsubmit', $html, 'bez vloženého JavaScriptu (CSP)');
         $js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js');
         $this->assertStringContainsString("document.querySelectorAll('[data-savings]')", $js);

@@ -14,6 +14,8 @@ const SAVINGS_MODEL = [
     'dotazy' => ['Dotazy sousedů', 'kde je dokument, kdy je revize, komu volat; asi 1 dotaz na 2 byty ročně', [0, 0.15], [0, 0.08], [0, 0.03]],
     'spotreba' => ['Informace o spotřebě', 'od 1. 1. 2027 každý měsíc každé jednotce', [6, 0.25], [3, 0], [3, 0]],
     'revize' => ['Revize a termíny', 'hlídat, objednat, uložit zprávu', [4, 0], [1, 0], [1, 0]],
+    'vybor' => ['Schůze výboru', '10 ročně: zápis a usnesení, úkoly z nich; AI napíše návrh zápisu z poznámek', [10, 0], [8, 0], [3, 0]],
+    'dokumenty' => ['Dokumenty a rozhodování', 'najít ve stanovách, smlouvách a starých zápisech, porovnat nabídky dodavatelů; AI hledá a shrnuje', [8, 0], [5, 0], [1.5, 0]],
 ];
 /** Tisk a obálky na papírovou cestu: Kč za byt a rok (pozvánka, 12 oznámení, informace o spotřebě). */
 const SAVINGS_PRINT_PER_UNIT = 30;
