@@ -1388,7 +1388,9 @@ function billing_set(array $t, string $edition, string $until): bool
     if (!in_array($edition, ['standard', 'premium'], true) || !valid_date($until)) {
         return false;
     }
-    pq("UPDATE tenants SET billing = 1, paid_until = ?, plan = ?, reminded = '' WHERE slug = ?", [$until, $edition, $t['slug']]);
+    // Ruční nastavení platí přesně: běžící zkouška edice se ukončí, jinak by její pozdější konec přebil zadané datum
+    // (billing_state bere pozdější z obou dat). trial_used zůstává, takže zkoušku nejde spustit znovu.
+    pq("UPDATE tenants SET billing = 1, paid_until = ?, plan = ?, trial_ends = '', reminded = '' WHERE slug = ?", [$until, $edition, $t['slug']]);
     return true;
 }
 /** Hlavní správce zapne nebo prodlouží zkoušku funkce (i opakovaně), případně ji ukončí. */

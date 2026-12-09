@@ -232,6 +232,21 @@ final class PlatformBillingTest extends TestCase
         $this->assertSame('free', billing_state(tenant_row($t['slug']))['mode']);
     }
 
+    /** Oprava 12/2026: ruční nastavení na dřívější datum než konec běžící zkoušky se zobrazovalo s datem zkoušky. */
+    public function testManualSetEndsRunningTrial(): void
+    {
+        $t = $this->newTenant();
+        pq("UPDATE tenants SET billing = 1, trial_ends = ?, trial_plan = 'premium', trial_used = ? WHERE slug = ?", [self::day('+60 day'), date('Y-m-d H:i:s'), $t['slug']]);
+        $this->assertTrue(billing_set(tenant_row($t['slug']), 'premium', self::day('+20 day')));
+        $r = tenant_row($t['slug']);
+        $this->assertSame('', $r['trial_ends']);
+        $this->assertNotSame('', $r['trial_used'], 'zkoušku nejde spustit znovu');
+        $b = billing_state($r);
+        $this->assertSame(self::day('+20 day'), $b['until']);
+        $this->assertSame('paid', $b['mode']);
+        $this->assertSame('premium', $b['edition']);
+    }
+
     // ---------- Objednávka, kredit za nižší edici ----------
 
     public function testBillingOrderProblem(): void
