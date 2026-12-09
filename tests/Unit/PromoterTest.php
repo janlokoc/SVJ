@@ -120,7 +120,8 @@ final class PromoterTest extends TestCase
         $root = dirname(__DIR__, 2);
         $site = (string) file_get_contents($root . '/app/platform_site.php');
         $this->assertStringContainsString("isset(\$_GET['od']) && (\$promo = promoter_by_code(", $site);
-        $this->assertStringContainsString("promoter_register((int) \$_SESSION['promo']['id'], \$slug)", $site);
+        $this->assertStringContainsString("promoter_register((int) \$_SESSION['promo']['id'], \$slug)", (string) file_get_contents($root . '/app/platform_lib.php'));
+        $this->assertSame(2, substr_count($site, "signup_extras(\$slug, \$signup['name'], \$email);"), 'sleva doporučitele platí v obou cestách registrace');
         $this->assertStringContainsString('id="doporucitele"', (string) file_get_contents($root . '/app/views/platform/sales.php'));
         $this->assertStringContainsString("\$a === 'promoter_add'", (string) file_get_contents($root . '/app/platform_console.php'));
         $this->assertStringContainsString('Máte slevu na první rok', (string) file_get_contents($root . '/app/views/admin/billing.php'), 'nový web vidí slevu v Předplatném');

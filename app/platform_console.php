@@ -927,6 +927,14 @@ if ($PATH === '/obchod') {
             foreach (['about_name' => 80, 'about_role' => 120, 'about_story' => 1500] as $k => $max) {
                 pset_save($k, mb_substr(trim((string) ($_POST[$k] ?? '')), 0, $max));
             }
+            // Telefon a rezervace ukázky v úvodu webu služby: jen čísla a znaky telefonu, odkaz jen https.
+            pset_save('about_phone', mb_substr(preg_replace('/[^0-9+ ]/', '', (string) ($_POST['about_phone'] ?? '')), 0, 30));
+            $booking = trim((string) ($_POST['about_booking'] ?? ''));
+            if ($booking !== '' && (!filter_var($booking, FILTER_VALIDATE_URL) || !str_starts_with(strtolower($booking), 'https://'))) {
+                flash('Odkaz na rezervaci ukázky musí začínat https://.', 'error');
+                redirect('/obchod#kdo');
+            }
+            pset_save('about_booking', mb_substr($booking, 0, 300));
             $f = $_FILES['photo'] ?? null;
             if ($f && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
                 $err = about_photo_store($f);

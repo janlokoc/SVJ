@@ -220,6 +220,15 @@ if ($PATH === '/registrace/hotovo/znovu' && $METHOD === 'POST') {
     flash($msg, $type);
     redirect('/registrace/hotovo');
 }
+// Po žádosti „Připravte nám web“: co se stane a kdy (údaje jen z této relace).
+if ($PATH === '/registrace/pripravujeme') {
+    $done = $_SESSION['prep_done'] ?? null;
+    if (!$done) {
+        redirect('/registrace');
+    }
+    render('platform/signup_prep', ['title' => 'Připravujeme Váš web', 'done' => $done]);
+    exit;
+}
 if ($PATH === '/registrace/hotovo') {
     // Obnovení stránky nebo návrat tlačítkem Zpět: stejné údaje s odkazem na přihlášení; bez údajů na stránku Přihlášení (dřív 404).
     $done = signup_done_page();
@@ -264,15 +273,11 @@ if (isset($steps[$PATH])) {
         redirect('/registrace');
     }
     if ($METHOD === 'POST' && $step === 1) {
+        // Krok 1 je jen o domě (ARES); adresu webu navrhne krok 2, kde ji jde ještě změnit.
         $name = mb_substr(post('name'), 0, 120);
-        $slug = slug_input(post('slug')) !== '' ? slug_input(post('slug')) : slugify($name);
         if (mb_strlen($name) < 3) {
             $errors[] = 'Vyplňte název společenství.';
             signup_stat('chyba:nazev');
-        }
-        if ($problem = signup_slug_problem($slug)) {
-            $errors[] = $problem;
-            signup_stat('chyba:adresa-webu');
         }
         $ico = preg_replace('/\s+/', '', post('ico'));
         if ($ico !== '' && ares_ico($ico) === null) {
@@ -286,7 +291,8 @@ if (isset($steps[$PATH])) {
         }
         // Celý úřední název z ARES platí, jen pokud název nezměnil člověk ručně na úplně jiný.
         $full = mb_substr(post('full'), 0, 200);
-        $signup = ['name' => $name, 'slug' => $slug, 'address' => mb_substr(post('address'), 0, 200), 'ico' => $ico !== '' ? (string) ares_ico($ico) : '',
+        $keepSlug = ($signup['name'] ?? '') === $name && !empty($signup['slug']) && slug_problem($signup['slug']) === null;
+        $signup = ['name' => $name, 'slug' => $keepSlug ? $signup['slug'] : ($name !== '' ? prep_free_slug($name) : ''), 'address' => mb_substr(post('address'), 0, 200), 'ico' => $ico !== '' ? (string) ares_ico($ico) : '',
             'full' => $full !== '' && $ico !== '' ? $full : '', 'look' => $signup['look'] ?? 'les', 'style' => $signup['style'] ?? 'klasik'];
         if (!$errors) {
             $_SESSION['signup'] = $signup;
@@ -296,6 +302,10 @@ if (isset($steps[$PATH])) {
         $pass = (string) ($_POST['password'] ?? '');
         $email = post('email');
         $person = mb_substr(post('person'), 0, 120);
+        $prep = post('mode') !== 'sam' && ($signup['ico'] ?? '') !== '';   // „Připravte nám web“ je hlavní cesta (i odeslání Enterem); bez IČO jen vlastní založení
+        $phone = mb_substr(post('phone'), 0, 30);
+        $oldWeb = prep_old_web_clean(post('old_web'));
+        $slugIn = slug_input(post('slug')) !== '' ? slug_input(post('slug')) : $signup['slug'];
         pq('DELETE FROM signups WHERE at < ?', [time() - 86400]);
         if (post('website') !== '') {
             $errors[] = 'Registraci se nepodařilo dokončit.';   // pole skryté před lidmi vyplnil robot
@@ -308,38 +318,58 @@ if (isset($steps[$PATH])) {
             $errors[] = 'Vyplňte jméno a platný e-mail.';
             signup_stat('chyba:jmeno-email');
         }
-        if ($problem = password_problem($pass, $email, $person)) {
+        if ($prep && ($signup['ico'] ?? '') === '') {
+            $errors[] = 'Abychom web mohli připravit (výbor z rejstříku, jednotky z katastru), potřebujeme IČO společenství. Doplňte ho v prvním kroku, nebo založte web hned sami.';
+            signup_stat('chyba:ico');
+        }
+        if ($prep && post('old_web') !== '' && $oldWeb === '') {
+            $errors[] = 'Adresa dosavadního webu není platná (např. www.svj-zahradni.cz). Pole můžete nechat prázdné.';
+        }
+        if (!$prep && ($problem = password_problem($pass, $email, $person))) {
             $errors[] = $problem;
             signup_stat('chyba:heslo');
+        }
+        if ($slugIn !== $signup['slug'] && ($problem = signup_slug_problem($slugIn))) {
+            $errors[] = $problem;
+            signup_stat('chyba:adresa-webu');
+        } else {
+            $signup['slug'] = $slugIn;
+            $_SESSION['signup']['slug'] = $slugIn;
         }
         if (!isset($_POST['agree'])) {
             $errors[] = 'Pro založení webu je potřeba souhlasit s podmínkami služby.';
             signup_stat('chyba:podminky');
         }
         if (!$errors && ($problem = slug_problem($signup['slug']))) {
-            $errors[] = $problem . ' Vraťte se prosím na první krok.';
+            $errors[] = $problem . ' Zvolte prosím jinou adresu webu.';
             signup_stat('chyba:adresa-webu');
+        }
+        if (!$errors && $prep) {
+            $slug = prep_request($signup + ['officers' => signup_officers()], ['person' => $person, 'email' => $email, 'phone' => $phone, 'old_web' => $oldWeb], $signupEdition);
+            signup_extras($slug, $signup['name'], $email);
+            unset($_SESSION['signup_edition']);
+            pq('INSERT INTO signups (ip, at) VALUES (?,?)', [client_ip(), time()]);
+            platform_log('Registrace: připravíme web za Vás', $slug . ' · ' . $signup['name'] . ' · ' . $email);
+            $pr = pq('SELECT due_on FROM site_preps WHERE slug = ?', [$slug])->fetch();
+            $t = tenant_row($slug);
+            platform_mail($email, 'Připravujeme web ' . $signup['name'], "Dobrý den,\n\nděkujeme, web společenství " . $signup['name'] . ' pro Vás připravíme na adrese ' . rtrim(tenant_url($t), '/') . ".\n\n"
+                . 'Nejpozději ' . cz_date($pr['due_on']) . ' Vám pošleme odkaz, kterým si nastavíte heslo a web převezmete. Připravíme výbor podle veřejného rejstříku, jednotky s vlastníky a podíly z katastru, '
+                . ($oldWeb !== '' ? 'dokumenty z Vašeho dosavadního webu (' . $oldWeb . '), ' : '') . "havarijní čísla a úvodní aktualitu.\n\n"
+                . 'Do té doby web návštěvníci neuvidí.' . (pset('contact_email') !== '' ? ' Kdybyste chtěli cokoli doplnit, odpovězte na tento e-mail nebo napište na ' . pset('contact_email') . '.' : ''));
+            if (pset('contact_email') !== '') {
+                platform_mail(pset('contact_email'), 'Připravit web: ' . $signup['name'], 'Nová žádost o přípravu webu ' . $signup['name'] . ' (' . $email . ").\nTermín pro výbor: " . cz_date($pr['due_on'])
+                    . ($oldWeb !== '' ? "\nDosavadní web: " . $oldWeb : '') . "\n\nKontrolní seznam: " . platform_url('/sprava/priprava'));
+            }
+            unset($_SESSION['signup']);
+            $_SESSION['prep_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'email' => $email, 'due' => $pr['due_on'], 'old_web' => $oldWeb];
+            redirect('/registrace/pripravujeme');
         }
         if (!$errors) {
             $slug = $signup['slug'];
             $title = trim(preg_replace('/^(SVJ|Společenství vlastníků( jednotek)?)\s+/iu', '', $signup['name'])) ?: $signup['name'];
             tenant_create(['slug' => $slug, 'name' => $signup['name'], 'title' => $title, 'full' => $signup['full'] ?? '', 'address' => $signup['address'], 'look' => isset(LOOKS[$signup['look'] ?? '']) ? $signup['look'] : 'les', 'style' => $signup['style'] ?? 'klasik',
                 'billing' => 1, 'terms_at' => date('Y-m-d H:i:s'), 'trial_ends' => '', 'owner_name' => $person, 'owner_email' => $email, 'note' => 'registrace z webu']);
-            if (!empty($_SESSION['promo']['id'])) {
-                promoter_register((int) $_SESSION['promo']['id'], $slug);   // sleva doporučitele; uvítací kredit z doporučení domu se pak nesčítá
-                unset($_SESSION['promo']);
-            } elseif (!empty($_SESSION['ref']['code'])) {
-                referral_register($_SESSION['ref']['code'], tenant_row($slug));
-            }
-            unset($_SESSION['ref']);
-            if (!empty($_SESSION['spartner']['id']) && isset($_POST['partner_ok']) && ($sp = partner_row((int) $_SESSION['spartner']['id'])) && $sp['active']) {
-                pq("UPDATE tenants SET partner_id = ?, partner_status = 'active', partner_billing = 1, partner_since = ? WHERE slug = ?", [$sp['id'], date('Y-m-d H:i:s'), $slug]);
-                pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $email, client_ip(), 'Registrace přes odkaz partnera', $sp['name'] . ' · ' . $slug]);
-                foreach (pq('SELECT email FROM partner_users WHERE partner_id = ? AND active = 1 AND role = \'owner\'', [$sp['id']])->fetchAll(PDO::FETCH_COLUMN) as $pe) {
-                    platform_mail($pe, 'Nový dům přes Váš odkaz: ' . $signup['name'], 'Dobrý den,' . "\n\nspolečenství " . $signup['name'] . ' si založilo web přes Váš registrační odkaz a souhlasilo se správou Vaší firmou.' . "\n\nDům najdete v partnerském portálu: " . platform_url('/partner'));
-                }
-            }
-            unset($_SESSION['spartner']);
+            signup_extras($slug, $signup['name'], $email);
             // Zvolená edice (Standard nebo Premium) běží rovnou na zkoušku; jinak jiná šablona než základní dostane zkoušku funkce.
             if ($signupEdition !== '') {
                 edition_trial_start(tenant_row($slug), $signupEdition);
@@ -351,7 +381,7 @@ if (isset($steps[$PATH])) {
             // Zakládající, který je zapsaný ve výboru, dostane i funkci (porovnává se jméno bez titulů).
             $norm = 'ares_name_key';
             $position = '';
-            foreach ($_SESSION['signup']['officers'] ?? [] as $o) {
+            foreach (signup_officers() as $o) {
                 if ($norm($o['name']) === $norm($person)) {
                     $position = $o['position'];
                 }
@@ -380,21 +410,14 @@ if (isset($steps[$PATH])) {
                 'edition' => $signupEdition, 'trial_ends' => (string) (tenant_row($slug)['trial_ends'] ?? '')];
             redirect('/registrace/hotovo');
         }
-        $signup += ['person' => $person, 'email' => $email];
+        $signup += ['person' => $person, 'email' => $email, 'phone' => $phone, 'old_web' => post('old_web'), 'mode' => $prep ? 'priprava' : 'sam'];
     }
     if ($errors) {
         http_response_code(422);
     }
     // Poslední krok: členové výboru z veřejného rejstříku (jen jméno a funkce), načtené jednou za registraci.
-    $officers = [];
-    if ($step === 2 && !empty($_SESSION['signup']['ico'])) {
-        if (!isset($_SESSION['signup']['officers'])) {
-            $r = ares_officers($_SESSION['signup']['ico']);
-            $_SESSION['signup']['officers'] = $r['ok'] ? array_map(fn($m) => array_intersect_key($m, array_flip(['name', 'function', 'position', 'body'])), $r['members']) : [];
-        }
-        $officers = $_SESSION['signup']['officers'];
-    }
-    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '']]);
+    $officers = $step === 2 ? signup_officers() : [];
+    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'priprava']]);
     exit;
 }
 // Rozšíření veřejného webu služby: app/ext/site_*.php (stránka, kterou modul obslouží, skončí exit).

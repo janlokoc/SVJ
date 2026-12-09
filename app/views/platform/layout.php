@@ -28,10 +28,11 @@ $statsTabs = ['/navstevnost' => 1, '/zajem' => 1, '/vyuziti' => 1, '/zaznamy' =>
       // Hlavní položky nahoře, méně časté pod „Další“ – menu se vejde na jeden řádek.
       $claimed = (int) pq("SELECT COUNT(*) FROM payments WHERE status = 'claimed'")->fetchColumn();
       $newReports = reports_open_count();
-      $consoleMain = [['/', 'Společenství', $path === '/' || str_starts_with($path, '/svj'), 0], ['/platby', 'Platby', str_starts_with($path, '/platby'), $claimed],
+      $prepCount = function_exists('prep_pending_count') ? prep_pending_count() : 0;   // weby, které čekají na přípravu za výbor (app/ext/priprava_lib.php)
+      $consoleMain = [['/', 'Společenství', $path === '/' || str_starts_with($path, '/svj'), $prepCount], ['/platby', 'Platby', str_starts_with($path, '/platby'), $claimed],
           ['/obchod', 'Obchod', $path === '/obchod', 0], ['/hlaseni', 'Hlášení', str_starts_with($path, '/hlaseni'), $newReports],
           ['/nastaveni', 'Nastavení', $path === '/nastaveni', 0]];
-      $consoleMore = [['/partneri', 'Partneři'], ['/navstevnost', 'Statistiky'], ['/kredit', 'Kredit služeb'], ['/sms', 'SMS brána'], ['/rejstriky', 'Rejstříky'], ['/legislativa', 'Legislativa'], ['/zarizeni', 'Co je potřeba zařídit'], ['/navrhy', 'Návrhy zlepšení'], ['/provoz', 'Provoz a novinky'], ['/kompas-sprava', 'Kompas']];
+      $consoleMore = [['/priprava', 'Příprava webů'], ['/partneri', 'Partneři'], ['/navstevnost', 'Statistiky'], ['/kredit', 'Kredit služeb'], ['/sms', 'SMS brána'], ['/rejstriky', 'Rejstříky'], ['/legislativa', 'Legislativa'], ['/zarizeni', 'Co je potřeba zařídit'], ['/navrhy', 'Návrhy zlepšení'], ['/provoz', 'Provoz a novinky'], ['/kompas-sprava', 'Kompas']];
       $moreActive = in_array($path, array_column($consoleMore, 0), true) || isset($statsTabs[$path]) || str_starts_with($path, '/partneri') || str_starts_with($path, '/legislativa');
       ?>
       <ul>

@@ -291,6 +291,13 @@ $acceptInvite = function (string $token) {
             q("UPDATE users SET password_hash = ?, invite_hash = NULL, invite_expires = NULL, last_login_at = datetime('now','localtime') WHERE id = ?", [password_hash($pass, PASSWORD_DEFAULT), $inv['id']]);
             login_user(one('SELECT * FROM users WHERE id = ?', [$inv['id']]));
             audit('invite_accepted', $inv['email']);
+            // Web připravený za výbor (app/ext/priprava_lib.php): pozvánka přišla na e-mail zakladatele, tím je e-mail ověřený a web veřejný.
+            $vp = explode('|', setting('verify_pending') . '|');
+            if ($vp[0] !== '' && strcasecmp($vp[1], (string) $inv['email']) === 0) {
+                q("DELETE FROM settings WHERE `key` = 'verify_pending'");
+                setting('__reset');
+                audit('signup_verified', $inv['email'] . ' (pozvánka po přípravě webu)');
+            }
             redirect('/vitejte');
         }
         http_response_code(422);

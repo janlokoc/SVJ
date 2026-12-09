@@ -616,6 +616,31 @@ div.stat:hover { border-color: var(--line); }
 .signup-steps .is-done { border-color: var(--primary); }
 .signup-steps a { text-decoration: none; }
 .signup-help { margin-top: 2rem; display: grid; gap: 1rem; }
+.savings { display: grid; gap: 1rem; }
+.savings-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
+.savings-col { border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; background: var(--surface); }
+.savings-col h3 { margin: 0 0 .3rem; font-size: 1rem; }
+.savings-col p { margin: 0; }
+.savings-h strong { font-size: 1.8rem; }
+.savings-ai { border-color: var(--primary); border-width: 2px; }
+.savings-diff { margin: 0; }
+.savings details ul { margin: .5rem 0; }
+.lpx-hero-person { margin: .6rem 0 0; color: var(--muted); }
+.lpx-hero-person a { white-space: nowrap; }
+.signup-path { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: grid; gap: .6rem; }
+.signup-path-main { border-color: var(--primary); border-width: 2px; }
+.signup-path h2 { margin: 0; }
+.signup-path p { margin: 0; }
+.signup-path summary { cursor: pointer; }
+.signup-path[open] summary { margin-bottom: .4rem; }
+.prep-list { display: grid; gap: 1rem; }
+.prep-check { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; }
+.prep-check li { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
+.prep-check .mark { font-weight: 700; min-width: 1.2rem; }
+.prep-check .is-ok .mark { color: var(--ok, #1f7a3a); }
+.prep-check .is-todo .mark { color: var(--muted); }
+.prep-meta { color: var(--muted); font-size: .92rem; margin: 0; }
+.prep-late { color: #b42318; font-weight: 600; }
 .signup-help-box > summary { cursor: pointer; }
 .signup-help-box[open] > summary { margin-bottom: .75rem; }
 .signup-stop { color: var(--muted); }

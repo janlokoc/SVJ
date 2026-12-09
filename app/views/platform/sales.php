@@ -140,6 +140,9 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <div class="form-row"><label>Jméno (stačí křestní) <input type="text" name="about_name" value="<?= e(pset('about_name')) ?>" maxlength="80"></label>
         <label>Kdo jste <input type="text" name="about_role" value="<?= e(pset('about_role')) ?>" maxlength="120" placeholder="např. zakladatel, člen výboru SVJ"></label></div>
       <label>Příběh <textarea name="about_story" rows="5" maxlength="1500" placeholder="Proč jste službu založil a pro koho je. Odstavce oddělte prázdným řádkem."><?= e(pset('about_story')) ?></textarea></label>
+      <div class="form-row"><label>Telefon pro zájemce (nepovinné) <input type="tel" name="about_phone" value="<?= e(pset('about_phone')) ?>" maxlength="30" placeholder="+420 …"></label>
+        <label>Odkaz na rezervaci ukázky (nepovinné) <input type="url" name="about_booking" value="<?= e(pset('about_booking')) ?>" maxlength="300" placeholder="https://cal.com/… nebo Microsoft Bookings"></label></div>
+      <p class="hint">Telefon a rezervace se ukážou v úvodu stránky u tlačítek, jen když je vyplníte. Jméno se tam objeví, jakmile je vyplněný i příběh.</p>
       <label>Fotka (JPEG, PNG nebo WebP do 3 MB) <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
       <?php if (about_photo_file() !== ''): ?><p><img class="about-photo" src="<?= e(platform_url('/kdo-za-tim-stoji/foto')) ?>?v=<?= e(pset('about_photo_v')) ?>" alt="" width="96" height="96" style="width:96px;height:96px"></p>
         <label class="check"><input type="checkbox" name="photo_delete" value="1"> Smazat fotku</label><?php endif ?>

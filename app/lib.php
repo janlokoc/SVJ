@@ -1269,6 +1269,11 @@ function user(bool $reload = false): ?array
         if ($u && function_exists('partner_session_ok') && !partner_session_ok((int) $u['id'])) {
             $u = null;
         }
+        // Vstup provozovatele pro přípravu webu platí jen do odeslání odkazu výboru (app/ext/priprava_lib.php).
+        if ($u && !empty($_SESSION['prep']) && (!function_exists('prep_open') || !prep_open(TENANT))) {
+            $u = null;
+            unset($_SESSION['prep']);
+        }
         if (!$u) {
             unset($_SESSION['uid'], $_SESSION['pv']);
         }
@@ -1541,16 +1546,20 @@ function upload_check(string $orig, string $path, int $size): ?string
     if (!in_array($ext, ALLOWED_EXT, true)) {
         return 'Nepovolený typ souboru. Povolené jsou: ' . implode(', ', ALLOWED_EXT) . '.';
     }
-    // Obsah musí odpovídat příponě – přejmenovaný program nebo skript se nenahraje.
+    if (!upload_mime_ok($ext, $path)) {
+        return 'Obsah souboru neodpovídá jeho příponě (.' . $ext . '). Soubor nebyl nahrán.';
+    }
+    return null;
+}
+/** Obsah souboru odpovídá příponě – přejmenovaný program nebo skript se nenahraje (i ve stažení ze starého webu). */
+function upload_mime_ok(string $ext, string $path): bool
+{
     $mime = (string) (new finfo(FILEINFO_MIME_TYPE))->file($path);
     $expected = ['pdf' => ['application/pdf'], 'jpg' => ['image/jpeg'], 'jpeg' => ['image/jpeg'], 'png' => ['image/png']][$ext]
         ?? ['application/zip', 'application/msword', 'application/vnd.ms-excel', 'application/vnd.ms-office', 'application/octet-stream', 'application/x-ole-storage', 'application/CDFV2',
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'application/vnd.oasis.opendocument.text', 'application/vnd.oasis.opendocument.spreadsheet'];
-    if (!in_array($mime, $expected, true)) {
-        return 'Obsah souboru neodpovídá jeho příponě (.' . $ext . '). Soubor nebyl nahrán.';
-    }
-    return null;
+    return in_array($mime, $expected, true);
 }
 /** Uloží soubor z paměti (např. přílohu e-mailu) se stejnými kontrolami jako nahraný soubor; vrací [filename, original_name, size], nebo text chyby. */
 function store_file_data(string $orig, string $data): array|string
@@ -3064,7 +3073,7 @@ function audit_chain_check(): array
 function verify_pending_path_ok(string $path): bool
 {
     return in_array($path, ['/prihlaseni', '/prihlaseni/overeni', '/odhlaseni', '/zapomenute-heslo', '/sw.js', '/manifest.webmanifest', '/apple-touch-icon.png', '/robots.txt', '/favicon.ico'], true)
-        || (bool) preg_match('~^/(vitejte|overit-email|obnova-hesla|pozvanka|podpora-vstup|spravce-vstup)/~', $path) || str_starts_with($path, '/sso/');
+        || (bool) preg_match('~^/(vitejte|overit-email|obnova-hesla|pozvanka|podpora-vstup|spravce-vstup|priprava-vstup)/~', $path) || str_starts_with($path, '/sso/');
 }
 function setting_consume(string $key, callable $check): ?string
 {

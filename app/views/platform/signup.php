@@ -12,35 +12,52 @@
   <?php if ($step === 1): ?>
   <form method="post" class="card form">
     <?= csrf_field() ?>
-    <?php $aresUrl = url('/registrace/ares'); require __DIR__ . '/_ares.php'; ?>
-    <label>Název společenství <input type="text" name="name" id="signup-name" data-ares-field="site_name" value="<?= e($s['name']) ?>" required minlength="3" maxlength="120" placeholder="SVJ Zahradní 12" autofocus></label>
-    <label>Adresa webu <span class="slug-row"><?php if (platform_main_paths()): ?><span><?= e(platform_main_domain()) ?>/</span><?php endif ?><input type="text" name="slug" data-slug-fixed="<?= e(platform_main_domain()) ?>" aria-describedby="slug-fixed-note" id="signup-slug" value="<?= e($s['slug']) ?>" pattern="[a-z0-9][a-z0-9\-]{1,38}" maxlength="39" required placeholder="zahradni"
-      data-slug-from="#signup-name" data-slug-check="<?= url('/registrace/adresa') ?>" data-slug-status="#slug-status" autocomplete="off"><?php if (!platform_main_paths()): ?><span>.<?= e(platform_main_domain()) ?></span><?php endif ?></span></label>
-    <p class="hint" id="slug-status" role="status">Doplňte jen název – část <?= e(platform_main_paths() ? platform_main_domain() . '/' : '.' . platform_main_domain()) ?> je pevná. Malá písmena bez diakritiky, číslice a pomlčka; adresu později nejde změnit.</p>
+    <h2 class="h-small">Najděte své SVJ</h2>
+    <?php $aresUrl = url('/registrace/ares'); $aresMain = true; require __DIR__ . '/_ares.php'; ?>
+    <label>Název společenství <input type="text" name="name" id="signup-name" data-ares-field="site_name" value="<?= e($s['name']) ?>" required minlength="3" maxlength="120" placeholder="SVJ Zahradní 12"></label>
     <div class="form-row">
       <label>Adresa domu (nepovinné) <input type="text" name="address" data-ares-field="address" value="<?= e($s['address']) ?>" maxlength="200" placeholder="Zahradní 12, Brno"></label>
-      <label>IČO (nepovinné) <input type="text" name="ico" data-ares-field="ico" value="<?= e($s['ico'] ?? '') ?>" inputmode="numeric" pattern="\d{8}" maxlength="8" placeholder="12345678"></label>
+      <label>IČO <input type="text" name="ico" data-ares-field="ico" value="<?= e($s['ico'] ?? '') ?>" inputmode="numeric" pattern="\d{8}" maxlength="8" placeholder="12345678"></label>
     </div>
+    <p class="hint">S IČO Vám web připravíme celý – výbor z rejstříku, jednotky a podíly z katastru. Bez IČO si web založíte sami.</p>
     <input type="hidden" name="full" data-ares-field="name" value="<?= e($s['full'] ?? '') ?>">
     <div class="actions"><button class="btn btn-big" type="submit">Pokračovat na účet správce</button></div>
   </form>
-  <?php else: $trial = 0; ?>
+  <?php else: $canPrep = ($s['ico'] ?? '') !== ''; $isSam = !$canPrep || ($s['mode'] ?? '') === 'sam'; ?>
   <form method="post" class="card form">
     <?= csrf_field() ?>
-    <p>Poslední krok: účet správce webu <strong><?= e(tenant_address($s['slug'])) ?></strong>. Další správce i obyvatele pak přidáte v administraci, vzhled webu změníte v Nastavení → Vzhled webu.</p>
+    <p>Web <strong><?= e($s['name']) ?></strong><?= ($s['ico'] ?? '') !== '' ? ' (IČO ' . e($s['ico']) . ')' : '' ?>. Kdo ho bude spravovat?</p>
     <?php if (!empty($officers)): ?>
       <div class="ares-officers"><p class="h-small">Jste ve výboru? Podle veřejného rejstříku:</p>
         <?php foreach ($officers as $o): ?><button type="button" class="asst-chip" data-fill-target="#signup-person" data-fill-value="<?= e($o['name']) ?>"><?= e($o['name']) ?> <small>· <?= e($o['function'] ?: $o['body']) ?></small></button><?php endforeach ?>
-        <p class="hint">Klepnutím doplníte své jméno a na webu dostanete i funkci. Ostatní členy výboru pozvete po založení v Uživatelé → Výbor z rejstříku.</p></div>
+        <p class="hint">Klepnutím doplníte své jméno a na webu dostanete i funkci.</p></div>
     <?php endif ?>
     <label>Jméno a příjmení <input type="text" name="person" id="signup-person" value="<?= e($s['person']) ?>" required minlength="3" maxlength="120" autocomplete="name" autofocus></label>
-    <label>E-mail <input type="email" name="email" value="<?= e($s['email']) ?>" required autocomplete="username"></label>
-    <label>Heslo (alespoň 10 znaků) <input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
+    <div class="form-row">
+      <label>E-mail <input type="email" name="email" value="<?= e($s['email']) ?>" required autocomplete="username"></label>
+      <label>Telefon (nepovinné) <input type="tel" name="phone" value="<?= e($s['phone'] ?? '') ?>" maxlength="30" autocomplete="tel"></label>
+    </div>
+    <label>Adresa webu <span class="slug-row"><?php if (platform_main_paths()): ?><span><?= e(platform_main_domain()) ?>/</span><?php endif ?><input type="text" name="slug" data-slug-fixed="<?= e(platform_main_domain()) ?>" id="signup-slug" value="<?= e($s['slug']) ?>" pattern="[a-z0-9][a-z0-9\-]{1,38}" maxlength="39" required
+      data-slug-check="<?= url('/registrace/adresa') ?>" data-slug-status="#slug-status" autocomplete="off"><?php if (!platform_main_paths()): ?><span>.<?= e(platform_main_domain()) ?></span><?php endif ?></span></label>
+    <p class="hint" id="slug-status" role="status">Navrhli jsme ji podle názvu; můžete ji změnit. Malá písmena bez diakritiky, číslice a pomlčka; později už změnit nejde.</p>
+    <p class="hint">Další správce i obyvatele pak přidáte v administraci, vzhled webu změníte v Nastavení → Vzhled webu.</p>
     <p class="hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
     <?php if (!empty($_SESSION['spartner']['name'])): ?><label class="check"><input type="checkbox" name="partner_ok" value="1"> <span>Souhlasíme, aby web domu spravovala firma <strong><?= e($_SESSION['spartner']['name']) ?></strong> <small>Její pracovníci budou mít přístup do administrace webu (včetně údajů o vlastnících) a budou se starat o hlášení, oznámení a termíny. Přístup jí výbor může kdykoli odebrat v administraci (Správce domu).</small></span></label><?php endif ?>
     <label class="check"><input type="checkbox" name="agree" required> <span>Souhlasím s <a href="<?= url('/podminky') ?>" target="_blank" rel="noopener">obchodními podmínkami</a> a se <a href="<?= url('/zpracovani-udaju') ?>" target="_blank" rel="noopener">smlouvou o zpracování osobních údajů</a> a beru na vědomí <a href="<?= url('/ochrana-udaju') ?>" target="_blank" rel="noopener">zásady ochrany osobních údajů</a> <small>Web běží v edici Zdarma bez časového omezení a nic neplatíte. Placenou edici si můžete objednat později v administraci.</small></span></label>
-    <p class="signup-address">Web vznikne na adrese <strong><?= e(tenant_address($s['slug'])) ?></strong>. Adresu později nejde změnit – <a href="<?= url('/registrace') ?>">upravit ji můžete teď</a>.</p>
-    <div class="actions"><button class="btn btn-big" type="submit"><?= $edition !== '' ? 'Založit web a zkoušet ' . e(EDITIONS[$edition]) : 'Založit web zdarma' ?></button><a class="btn btn-ghost" href="<?= url('/registrace') ?>">Zpět</a></div>
+    <?php if ($canPrep): ?>
+    <div class="signup-path signup-path-main">
+      <h2 class="h-small">Připravíme web za Vás</h2>
+      <p>Do 1 pracovního dne doplníme výbor, jednotky s vlastníky a podíly z katastru a stanovy. Pak Vám pošleme odkaz, kterým web převezmete. Nic nevyplňujete.</p>
+      <label>Adresa Vašeho dosavadního webu (nepovinné) <input type="text" name="old_web" value="<?= e($s['old_web'] ?? '') ?>" maxlength="300" inputmode="url" placeholder="např. www.svj-zahradni.cz" autocomplete="off">
+        <small class="muted">Chcete převést dokumenty? Stáhneme je a uložíme jako „jen pro přihlášené“, abyste je zkontrolovali (s převodem do 3 pracovních dnů).</small></label>
+      <div class="actions"><button class="btn btn-big" type="submit" name="mode" value="priprava"><?= $edition !== '' ? 'Připravte nám web s edicí ' . e(EDITIONS[$edition]) : 'Připravte nám web' ?></button></div>
+    </div>
+    <?php endif ?>
+    <details class="signup-path"<?= $isSam ? ' open' : '' ?>>
+      <summary><strong><?= $canPrep ? 'Chci web založit hned sám' : 'Založit web hned' ?></strong> <span class="muted">– jen heslo, web vznikne za minutu</span></summary>
+      <label>Heslo (alespoň 10 znaků) <input type="password" name="password" minlength="10" autocomplete="new-password"<?= $canPrep ? '' : ' required' ?>></label>
+      <div class="actions"><button class="btn<?= $canPrep ? ' btn-ghost' : ' btn-big' ?>" type="submit" name="mode" value="sam"><?= $edition !== '' ? 'Založit web a zkoušet ' . e(EDITIONS[$edition]) : 'Založit web zdarma' ?></button><a class="btn btn-ghost" href="<?= url('/registrace') ?>">Zpět</a></div>
+    </details>
   </form>
   <?php endif ?>
   <?php $lf = $_SESSION['lead_form'] ?? []; $demoT = demo_tenant(); ?>

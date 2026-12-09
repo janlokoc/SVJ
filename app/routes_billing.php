@@ -36,7 +36,7 @@ $route('GET', '/overit-email/([a-f0-9]{64})', function (string $token) {
 $route('POST', '/overit-email/znovu', function () {
     $u = require_admin();
     $pending = explode('|', setting('verify_pending') . '|');
-    if ($pending[0] === '') {
+    if ($pending[0] === '' || !empty($_SESSION['prep'])) {   // při přípravě za výbor odkaz posílá konzole (Hotovo – poslat odkaz)
         redirect('/admin');
     }
     $email = filter_var($pending[1], FILTER_VALIDATE_EMAIL) ? $pending[1] : $u['email'];
@@ -59,6 +59,20 @@ $route('GET', '/podpora-vstup/([a-f0-9]{64})', function (string $token) {
     $_SESSION['support'] = (string) $d['by'];
     audit('support_login', (string) $d['by'] . ' jako ' . $u['email'] . ' · důvod: ' . (string) ($d['reason'] ?? ''));
     redirect($u['role'] === 'admin' ? '/admin' : '/');
+});
+
+// Vstup provozovatele do webu, který připravuje za výbor (app/ext/priprava_lib.php): i se zápisem, ale jen dokud výboru neodešel odkaz.
+$route('GET', '/priprava-vstup/([a-f0-9]{64})', function (string $token) {
+    $d = (array) json_decode((string) setting_consume('prep_login', fn($v) => hash_equals((string) (json_decode($v, true)['hash'] ?? ''), hash('sha256', $token))), true);
+    $u = isset($d['uid']) ? one("SELECT * FROM users WHERE id = ? AND active = 1 AND role = 'admin'", [(int) $d['uid']]) : null;
+    if (!$u || !function_exists('prep_open') || !prep_open(TENANT) || !hash_equals((string) ($d['hash'] ?? ''), hash('sha256', $token)) || time() > (int) ($d['expires'] ?? 0)) {
+        flash('Odkaz pro přípravu webu už neplatí. Otevřete web znovu z konzole (Příprava webů).', 'error');
+        redirect('/');
+    }
+    login_user($u);
+    $_SESSION['prep'] = (string) $d['by'];
+    audit('prep_login', (string) $d['by'] . ' (příprava webu za výbor)');
+    redirect('/admin');
 });
 
 // Vstup pracovníka správcovské firmy (partnera): jednorázový odkaz z partnerského portálu, platí 2 minuty.

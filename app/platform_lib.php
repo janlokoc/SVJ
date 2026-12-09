@@ -714,6 +714,37 @@ function signup_verify_token(string $slug, string $email): string
     tenant_set($slug, 'verify_pending', hash('sha256', $token) . '|' . $email);
     return $token;
 }
+/** Členové výboru z veřejného rejstříku pro rozpracovanou registraci (jen jméno a funkce), načtení jednou za registraci. */
+function signup_officers(): array
+{
+    if (empty($_SESSION['signup']['ico'])) {
+        return [];
+    }
+    if (!isset($_SESSION['signup']['officers'])) {
+        $r = ares_officers($_SESSION['signup']['ico']);
+        $_SESSION['signup']['officers'] = $r['ok'] ? array_map(fn($m) => array_intersect_key($m, array_flip(['name', 'function', 'position', 'body'])), $r['members']) : [];
+    }
+    return $_SESSION['signup']['officers'];
+}
+/** Po založení webu z registrace (obě cesty): sleva doporučitele, doporučení domu, souhlas se správcovskou firmou z jejího odkazu. */
+function signup_extras(string $slug, string $name, string $email): void
+{
+    if (!empty($_SESSION['promo']['id'])) {
+        promoter_register((int) $_SESSION['promo']['id'], $slug);   // sleva doporučitele; uvítací kredit z doporučení domu se pak nesčítá
+        unset($_SESSION['promo']);
+    } elseif (!empty($_SESSION['ref']['code'])) {
+        referral_register($_SESSION['ref']['code'], tenant_row($slug));
+    }
+    unset($_SESSION['ref']);
+    if (!empty($_SESSION['spartner']['id']) && isset($_POST['partner_ok']) && ($sp = partner_row((int) $_SESSION['spartner']['id'])) && $sp['active']) {
+        pq("UPDATE tenants SET partner_id = ?, partner_status = 'active', partner_billing = 1, partner_since = ? WHERE slug = ?", [$sp['id'], date('Y-m-d H:i:s'), $slug]);
+        pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $email, client_ip(), 'Registrace přes odkaz partnera', $sp['name'] . ' · ' . $slug]);
+        foreach (pq('SELECT email FROM partner_users WHERE partner_id = ? AND active = 1 AND role = \'owner\'', [$sp['id']])->fetchAll(PDO::FETCH_COLUMN) as $pe) {
+            platform_mail($pe, 'Nový dům přes Váš odkaz: ' . $name, 'Dobrý den,' . "\n\nspolečenství " . $name . ' si založilo web přes Váš registrační odkaz a souhlasilo se správou Vaší firmou.' . "\n\nDům najdete v partnerském portálu: " . platform_url('/partner'));
+        }
+    }
+    unset($_SESSION['spartner']);
+}
 /** Web, který už má dané IČO (jiný než $except), nebo ''. Prochází nastavení webů; chyby jednotlivých databází přeskočí. */
 function tenant_with_ico(string $ico, string $except = ''): string
 {

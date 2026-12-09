@@ -11,7 +11,9 @@ $stepCard = function (array $s) { ?>
       <?php else: ?><p class="muted"><?= e($s['why']) ?></p><?php endif ?>
       <?php if ($s['problem'] !== ''): ?><p class="st-problem"><?= e($s['problem']) ?></p><?php endif ?>
       <div class="st-actions">
-        <?php if ($s['key'] === 'email' && !$s['done']): ?>
+        <?php if ($s['key'] === 'email' && !$s['done'] && !empty($_SESSION['prep'])): ?>
+          <span class="muted">Odkaz výboru pošlete z konzole → Příprava webů.</span>
+        <?php elseif ($s['key'] === 'email' && !$s['done']): ?>
           <form method="post" action="<?= url('/overit-email/znovu') ?>"><?= csrf_field() ?><button class="btn btn-small" type="submit">Poslat odkaz znovu</button></form>
           <span class="muted">Klikněte na odkaz v e-mailu z registrace.</span>
         <?php elseif ($s['key'] === 'aktualita' && !$s['done']): ?>

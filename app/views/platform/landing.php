@@ -25,6 +25,13 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
       <?php if ($open): ?><p class="lp-note">Bez platební karty a bez časového omezení.</p>
       <?php else: ?><p class="lp-note">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
+      <?php /* Kdo za službou stojí a jak se domluvit osobně (konzole → Obchod → Kdo za tím stojí); bez vyplněných údajů se nic neukáže. */
+      $hName = trim(pset('about_story')) !== '' ? pset('about_name') : ''; $hPhone = pset('about_phone'); $hBook = pset('about_booking');
+      if ($hName !== '' || $hPhone !== '' || $hBook !== ''): ?>
+      <p class="lpx-hero-person"><?php if ($hName !== ''): ?>Za službou stojí <a href="#kdo-za-tim-stoji"><?= e($hName) ?></a><?= pset('about_role') !== '' ? ', ' . e(pset('about_role')) : '' ?>.<?php endif ?>
+        <?php if ($hPhone !== ''): ?> Zavolejte: <a href="tel:<?= e(str_replace(' ', '', $hPhone)) ?>"><?= e($hPhone) ?></a><?php endif ?>
+        <?php if ($hBook !== ''): ?> <a href="<?= e($hBook) ?>" target="_blank" rel="noopener">Domluvit ukázku na 15 minut</a><?php endif ?></p>
+      <?php endif ?>
       <?php /* Cena hned v úvodu (12/2026): kdo hledá cenu, nemusí rolovat přes čtyři obrazovky. Částky z edition_price(), bez DPH. */ ?>
       <p class="lpx-hero-price"><?= implode(' · ', array_map(fn($ek, $en) => edition_price($ek) > 0 ? e($en) . ' ' . money_czk(edition_price($ek)) . '/rok' : e($en) . ' navždy', array_keys(EDITIONS), EDITIONS)) ?>, ceny bez DPH. <a href="#cenik">Co která edice obsahuje</a></p>
     </div>
@@ -141,6 +148,8 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
     <p class="lp-more"><a href="<?= url('/funkce') ?>">Všechny funkce a šablony vzhledu</a></p>
   </div>
 </section>
+
+<?php include __DIR__ . '/_savings.php'; ?>
 
 <section class="lpx-section" id="cenik">
   <div class="wrap">

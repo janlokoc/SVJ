@@ -152,12 +152,12 @@ final class SignupWalkthroughTest extends TestCase
 
     public function testFinalAddressShownBeforeButtons(): void
     {
-        foreach ([2 => 'Založit web zdarma'] as $step => $button) {
-            $html = $this->signupStep($step, '');
-            $note = 'Web vznikne na adrese <strong>' . tenant_address('testovaci-1') . '</strong>. Adresu později nejde změnit';
-            $this->assertStringContainsString($note, $html, "krok $step");
-            $this->assertLessThan(strpos($html, $button), strpos($html, $note), 'adresa je před tlačítkem');
-        }
+        // Adresu webu navrhne až krok 2 (krok 1 je jen o domě) a jde ji tam změnit; pole je před oběma tlačítky.
+        $html = $this->signupStep(2, '');
+        $field = 'name="slug" data-slug-fixed';
+        $this->assertStringContainsString('value="testovaci-1"', $html);
+        $this->assertLessThan(strpos($html, 'Založit web zdarma'), strpos($html, $field), 'adresa je před tlačítkem');
+        $this->assertStringNotContainsString('name="slug"', $this->signupStep(1, ''), 'krok 1 adresu webu nechce');
         $this->assertSame('testovaci-1', slug_input('Testovací 1'));
     }
 
@@ -169,7 +169,9 @@ final class SignupWalkthroughTest extends TestCase
         $this->assertNull(signup_slug_problem('volna-adresa-' . bin2hex(random_bytes(3))));
         $this->assertSame(slug_problem('sprava'), signup_slug_problem('sprava'), 'vyhrazená adresa bez nápovědy');
         $this->assertSame(slug_problem('x'), signup_slug_problem('x'));
-        $this->assertSame(2, substr_count((string) file_get_contents($this->root . '/app/platform_site.php'), 'signup_slug_problem($slug)'));
+        $site = (string) file_get_contents($this->root . '/app/platform_site.php');
+        $this->assertSame(1, substr_count($site, 'signup_slug_problem($slug)'), 'kontrola adresy při psaní');
+        $this->assertSame(1, substr_count($site, 'signup_slug_problem($slugIn)'), 'kontrola změněné adresy v kroku 2');
     }
 
     // ---------- 5. Stránka 404 ----------
