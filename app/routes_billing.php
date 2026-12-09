@@ -383,8 +383,8 @@ $route('POST', '/admin/predplatne/prevod', function () {
             . "\nZálohová faktura: " . platform_url('/sprava/platby/' . $p['id'] . '/doklad') . "\nVyřídit: " . platform_url('/sprava/svj/' . TENANT));
     }
     if ((int) $p['amount'] === 0) {
-        // Zakládající dům: převod zdarma, žádná výzva k platbě.
-        flash('Převod je objednán. Jako zakládající dům ho máte zdarma – pustíme se do něj hned a ozveme se na uvedený e-mail.');
+        // Převod je zdarma (od 12/2026 pro všechny): žádná výzva k platbě.
+        flash('Žádost o převod jsme přijali. Převod je zdarma – pustíme se do něj hned a ozveme se na uvedený e-mail.');
         redirect('/admin/predplatne#prevod');
     }
     // Potvrzení objednateli: co zaplatit a kde je zálohová faktura (s QR platbou).

@@ -28,19 +28,15 @@ final class MigrationPromptTest extends TestCase
         $this->assertStringContainsString("querySelectorAll('[data-old-web]')", (string) file_get_contents($root . '/assets/app.js'));
     }
 
-    /** Při zkoušce Premium věta „Netroufáte si?“ říká, že s objednaným Premium je převod zdarma; zaplacené Premium ho má zdarma. */
+    /** Od 12/2026 je převod za Vás zdarma v každé edici: věta „Netroufáte si?“ nenabízí cenu ani Premium. */
     public function testOfferNoteByEdition(): void
     {
-        $price = pset_int('price_migration', 0, 1000000);
-        $this->assertGreaterThan(0, $price);
         $base = ['slug' => 'dum', 'billing' => 1, 'demo' => 0, 'founding' => '', 'paid_until' => '', 'plan' => '', 'trial_ends' => '', 'trial_plan' => '', 'trial_used' => ''];
-        $free = migration_offer_note($base);
-        $this->assertStringContainsString(money_czk($price), $free);
-        $this->assertStringContainsString('v edici Premium zdarma', $free);
-        $trial = migration_offer_note(['trial_ends' => date('Y-m-d', strtotime('+30 day')), 'trial_plan' => 'premium', 'trial_used' => date('Y-m-d H:i:s')] + $base);
-        $this->assertStringContainsString('Zkoušíte edici Premium – když si ji objednáte, převod Vám uděláme zdarma.', $trial);
-        $paid = migration_offer_note(['plan' => 'premium', 'paid_until' => date('Y-m-d', strtotime('+200 day'))] + $base);
-        $this->assertStringContainsString('V edici Premium Vám převod uděláme zdarma.', $paid);
-        $this->assertStringNotContainsString(money_czk($price), $paid);
+        foreach ([$base, ['plan' => 'premium', 'paid_until' => date('Y-m-d', strtotime('+200 day'))] + $base, ['trial_ends' => date('Y-m-d', strtotime('+30 day')), 'trial_plan' => 'premium'] + $base] as $t) {
+            $note = migration_offer_note($t);
+            $this->assertStringContainsString('Převod za Vás uděláme zdarma, v kterékoli edici.', $note);
+            $this->assertStringNotContainsString('Kč', $note);
+            $this->assertStringNotContainsString('Premium', $note);
+        }
     }
 }

@@ -56,14 +56,17 @@ final class PricesTest extends TestCase
         $this->assertSame('', welcome_text(0, 0));
     }
 
-    /** Premium 2027: převod obsahu za dům zdarma (zaplacené Premium, ne zkouška), neomezená hlasování. */
+    /** Od 12/2026 převod obsahu za Vás zdarma v každé edici (ne výhoda Premium, ne placená služba); Premium má neomezená hlasování. */
     public function testPremiumMigrationFreeAndUnlimitedPolls(): void
     {
         $future = date('Y-m-d', strtotime('+100 day'));
-        $this->assertSame(0, migration_price(['plan' => 'premium', 'paid_until' => $future]));
-        $this->assertSame(pset_int('price_migration', 0, 1000000), migration_price(['plan' => 'standard', 'paid_until' => $future]));
-        $this->assertSame(pset_int('price_migration', 0, 1000000), migration_price(['plan' => 'premium', 'paid_until' => '']), 'zkouška / nezaplaceno');
-        $this->assertSame('900', PLATFORM_DEFAULTS['price_migration']);
+        foreach ([['plan' => 'premium', 'paid_until' => $future], ['plan' => 'standard', 'paid_until' => $future], ['plan' => '', 'paid_until' => ''], null] as $t) {
+            $this->assertSame(0, migration_price($t));
+        }
+        $root = dirname(__DIR__, 2);
+        $this->assertStringNotContainsString('Převod obsahu za Vás zdarma', (string) file_get_contents($root . '/app/views/platform/_editions.php'));
+        $this->assertStringNotContainsString('převod obsahu za Vás zdarma', (string) file_get_contents($root . '/app/views/platform/landing.php'));
+        $this->assertStringNotContainsString('převod obsahu ze staršího webu', pset('terms'), 'v podmínkách už není jako placená služba');
         $this->assertSame('0', PLATFORM_DEFAULTS['lim_premium_polls'], '0 = neomezeně');
     }
 }

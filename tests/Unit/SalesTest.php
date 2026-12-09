@@ -107,7 +107,7 @@ final class SalesTest extends TestCase
         $this->assertTrue(founding_set($t['slug'], false));
         $t = tenant_row($t['slug']);
         $this->assertSame(2490, edition_price('standard', $t));
-        $this->assertSame(1500, migration_price($t));
+        $this->assertSame(0, migration_price($t), 'převod je od 12/2026 zdarma pro všechny');
     }
 
     public function testFoundingSlotsAreLimited(): void

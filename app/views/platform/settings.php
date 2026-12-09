@@ -72,7 +72,7 @@
     <label>Přirážka k ceně AI (násobek) <input type="text" inputmode="decimal" name="ai_markup" value="<?= e(str_replace('.', ',', $v['ai_markup'])) ?>" required></label>
     <label>Nejnižší cena za jedno použití AI (Kč bez DPH; 0 = bez minima) <input type="text" inputmode="decimal" name="ai_min_charge" value="<?= e(str_replace('.', ',', $v['ai_min_charge'] ?? '0.2')) ?>" required></label>
     <p class="hint">AI kredity: 1 kredit = 1 Kč bez DPH, platí se z kreditu služeb (dobití <?= implode(' / ', CREDIT_TOPUPS) ?> Kč). AI není v ceně žádné edice: každé použití odečte skutečnou cenu volání podle modelu, který si dům zvolil (ceny tokenů níže), × přirážka, zaokrouhleno nahoru na haléře, nejméně částku z pole výše; pohyb se zapíše do výpisu kreditu služeb s tím, kdo a na co AI použil.</p>
-    <label>Jednorázový převod obsahu ze starého webu (Kč) <input type="number" name="price_migration" value="<?= e($v['price_migration']) ?>" min="0" required></label>
+    <?php /* Převod obsahu za Vás je od 12/2026 zdarma pro všechny – cena se už nenastavuje. */ ?><input type="hidden" name="price_migration" value="<?= e($v['price_migration']) ?>">
     <?php /* Vlastní doménu už nenabízíme – hodnoty zůstávají jen pro weby, které ji mají (prodloužení). */ ?>
     <input type="hidden" name="price_domain" value="<?= e($v['price_domain']) ?>"><input type="hidden" name="domain_dns" value="<?= e($v['domain_dns']) ?>">
     <?php require __DIR__ . '/../ext/pricing/settings.php'; /* modul G: ceny podle velikosti, jednorázové hlasování, srovnání, aplikace */ ?>

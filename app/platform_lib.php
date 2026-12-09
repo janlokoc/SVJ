@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 46;
+const PLATFORM_DB_VERSION = 47;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -359,7 +359,7 @@ SQL);
             DELETE FROM platform_settings WHERE key IN ('lim_free_users', 'lim_free_mails', 'lim_free_storage');
             INSERT INTO platform_settings (key, value) VALUES ('lim_free_users', '50'), ('lim_free_mails', '150'), ('lim_free_storage', '50');
             DELETE FROM platform_settings WHERE key IN ('rej_price_katastr_house', 'rej_price_katastr_lv_extra', 'rej_katastr_days');
-            UPDATE platform_settings SET value = replace(value, 'K edici lze objednat doplňky na rok (například úložiště navíc nebo AI kredity) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka.', 'K edici lze objednat doplňky na rok (například úložiště navíc) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka. AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.') WHERE key = 'terms';
+            UPDATE platform_settings SET value = replace(value, 'K edici lze objednat doplňky na rok (například úložiště navíc nebo AI kredity) a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich uvádí ceník a objednávka.', 'K edici lze objednat doplňky na rok (například úložiště navíc) a jednorázové služby. Rozsah a cenu každé z nich uvádí ceník a objednávka. AI kredity (1 kredit = 1 Kč bez DPH) se kupují předem a čerpají se za použití AI nad rámec použití v ceně edice podle náročnosti dotazu; nepropadají, nevracejí se a nelze je vyplatit v penězích.') WHERE key = 'terms';
             PRAGMA user_version = 37;");
     }
     if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 38) {
@@ -408,6 +408,11 @@ SQL);
     if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 46) {
         platform_terms_ai_2026_12($pdo);   // znovu: přibylo starší znění odstavce (s vlastní doménou), které je zveřejněné
         $pdo->exec('PRAGMA user_version = 46;');
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 47) {
+        // Převod obsahu ze starého webu je od 12/2026 zdarma pro všechny: z podmínek pryč jako příklad placené jednorázové služby.
+        $pdo->exec("UPDATE platform_settings SET value = replace(value, ' a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich', ' a jednorázové služby. Rozsah a cenu každé z nich') WHERE key = 'terms';
+            PRAGMA user_version = 47;");
     }
     return $pdo;
 }

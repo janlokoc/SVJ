@@ -60,13 +60,12 @@ function onboarding_steps(): array
     if (function_exists('plan_limit') && plan_limit('admins') === 1) {
         unset($steps['zastup']);
     }
-    // Převod starého webu přes AI asistenta a MCP (11/2026): postup přímo v průvodci, placený převod jako záloha.
-    $migPrice = function_exists('pset_int') ? pset_int('price_migration', 0, 1000000) : 0;
+    // Převod starého webu přes AI asistenta a MCP (11/2026): postup přímo v průvodci, převod za Vás zdarma jako záloha.
     $how = ['prevod' => ['steps' => [
         'Na stránce Převod ze starého webu (ve všech edicích) vytvořte jedním tlačítkem klíč pro asistenta.',
         'Zkopírujte vzorové zadání (přes MCP, nebo přes API, když máte MCP zakázané) a dejte ho AI asistentovi spolu s adresou starého webu nebo exportem. Obyvatelům se při převodu nic neposílá.',
         'Projděte si výsledek a klíč zrušte.',
-    ], 'help' => 'api-a-mcp', 'alt' => $migPrice ? ['/admin/predplatne#prevod', 'Netroufáte si? Převod za Vás udělá provozovatel za ' . money_czk($migPrice) . ' bez DPH (jednorázově, viz ceník).', 'Objednat převod'] : null]];
+    ], 'help' => 'api-a-mcp', 'alt' => ['/admin/predplatne#prevod', 'Netroufáte si? Převod za Vás uděláme zdarma, v kterékoli edici.', 'Požádat o převod']]];
     $out = [];
     foreach ($steps as $key => [$group, $title, $why, $href, $label, $auto, $important]) {
         $manual = setting('onb_' . $key);

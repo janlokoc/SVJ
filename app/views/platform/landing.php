@@ -11,7 +11,7 @@ $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n,
 $editions = [
     'free' => ['Pro malý dům, který chce začít.', ['Veřejný web a část pro obyvatele', 'Měsíční informace o spotřebě z odečtů', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'Jeden pevný vzhled', 'AI z kreditu služeb (1 kredit = 1 Kč)']],
     'standard' => ['Pro běžné společenství.', ['Autopilot výboru, AI podle spotřeby', 'Prezence, hlasování a zápis ze shromáždění', 'Automatické odečty s hlídáním úniku vody, upozornění do telefonu', 'Revize, úkoly, opravy a dodavatelé', 'Plán oprav a fond oprav, rezervace']],
-    'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování, převod obsahu za Vás zdarma', 'Aktuality automaticky v 5 jazycích', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
+    'premium' => ['Pro velké domy a správu plateb.', ['Neomezená hlasování', 'Aktuality automaticky v 5 jazycích', 'Platby na jednotku s upomínkami, faktury a výdaje', 'Jazykové verze, všech 10 šablon a 10 barev']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 ?>
@@ -183,7 +183,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <details class="lp-faq"><summary>Je web opravdu zdarma?</summary><p>Ano. Edice Zdarma nemá časové omezení a nechceme po Vás platební kartu. Má limity (počet účtů, hromadných e-mailů a místa na dokumenty) a jeden pevný vzhled. Když limit vyčerpáte, web běží dál.</p></details>
       <details class="lp-faq"><summary>Kdo uvidí data našeho společenství?</summary><p>Každé společenství má vlastní oddělenou databázi, soubory i přihlašování. Co je veřejné a co jen pro přihlášené obyvatele, určuje Váš výbor.</p></details>
       <details class="lp-faq"><summary>Můžeme web přestat používat a data si odnést?</summary><p>Ano. V placené edici si správce webu stáhne úplnou zálohu webu včetně dokumentů; v edici Zdarma si zálohu může jednou na 30 dní zdarma zapnout. Každý uživatel si své údaje stáhne kdykoli a web lze v administraci zrušit.</p></details>
-      <details class="lp-faq"><summary>Máme starý web. Půjde obsah převést?</summary><p>Ano. Dokumenty a aktuality přenesete sami, nebo si převod objednáte. Soubory se stáhnou na nový web, nezůstanou jen odkazy na ten starý.</p></details>
+      <details class="lp-faq"><summary>Máme starý web. Půjde obsah převést?</summary><p>Ano, zdarma. Při registraci zadejte adresu starého webu a dokumenty převedeme za Vás; aktuality přenesete sami s AI asistentem, nebo o převod požádáte v administraci. Soubory se stáhnou na nový web, nezůstanou jen odkazy na ten starý.</p></details>
     </div>
   </div>
 </section>

@@ -196,7 +196,7 @@
       <?php endif ?>
     <?php else: ?>
       <?php if ($migration): ?><div class="flash flash-ok">Převod z <?= e(migration_source($migration)) ?> byl dokončen <?= cz_date($migration['done_at']) ?>.<?= $migration['done_note'] !== '' ? ' ' . e($migration['done_note']) : '' ?></div><?php endif ?>
-      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás – <?= $price > 0 ? '<strong>' . money_czk($price) . ' jednorázově</strong>, v kterékoli edici; v zaplacené edici Premium zdarma' : '<strong>zdarma</strong>, protože máte edici Premium' ?>.</p>
+      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás – <strong>zdarma</strong>, v kterékoli edici.</p>
       <div class="req-box">
         <strong>Co k převodu potřebujeme</strong>
         <ol>
@@ -229,7 +229,7 @@
           <label>Telefon (nepovinné) <input type="tel" name="contact_phone" value="<?= e($mf['contact_phone'] ?? '') ?>" maxlength="40"></label>
         </div>
         <label class="check"><input type="checkbox" name="rights" required> <span>Potvrzuji, že společenství má k obsahu starého webu práva a s jeho převodem souhlasí.</span></label>
-        <div class="actions"><button class="btn" type="submit"><?= $price > 0 ? 'Objednat převod za ' . money_czk($price) : 'Objednat převod zdarma' ?></button></div>
+        <div class="actions"><button class="btn" type="submit"><?= $price > 0 ? 'Objednat převod za ' . money_czk($price) : 'Požádat o převod zdarma' ?></button></div>
       </form>
     <?php endif ?>
   </div>

@@ -185,7 +185,7 @@
   <?php else: ?>
   <div class="card" id="prevod">
     <h2>Převod obsahu ze starého webu</h2>
-    <p>Společenství převod zatím neobjednalo. Objednává ho správce webu v části Předplatné → Převod obsahu ze starého webu; po zaplacení se objednávka objeví tady.</p>
+    <p>Společenství o převod zatím nepožádalo. Žádá o něj správce webu v části Předplatné → Převod obsahu ze starého webu (zdarma); žádost se objeví tady.</p>
     <p class="hint">Obsah převedete přes API nebo MCP webu (klíč vytvoříte za správce v jeho administraci → API a napojení) – stejně jako to dělají správci sami; postup je v nápovědě „API a MCP“.</p>
   </div>
   <?php endif ?>
