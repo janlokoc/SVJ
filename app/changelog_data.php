@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.10.2', 'date' => '2026-12-10', 'pending' => true, 'title' => 'Kontrola dodavatelů v registru DPH', 'items' => [
+    ['version' => '2026.12.10.2', 'date' => '2026-12-10', 'title' => 'Kontrola dodavatelů v registru DPH', 'items' => [
         ['new', 'Výdaje: u faktury s DIČ dodavatele web ověří v registru plátců DPH, že dodavatel není nespolehlivý plátce a že účet na faktuře je mezi jeho zveřejněnými účty. Když nesedí, upozorní ještě před zaplacením – typicky při podvodné změně čísla účtu.'],
     ]],
     ['version' => '2026.12.10.1', 'date' => '2026-12-10', 'title' => 'Účty u jiných bank a starší historie z Fio', 'items' => [
