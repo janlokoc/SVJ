@@ -148,3 +148,9 @@ details { margin: .4rem 0 .8rem; } summary { cursor: pointer; color: var(--k-pri
 .k-err { display: block; margin-top: .25rem; color: #a3271f; font-weight: 600; font-size: .92rem; }
 .k-form input[aria-invalid="true"], .kx-points input[aria-invalid="true"] { border-color: #a3271f; outline: 2px solid #a3271f; outline-offset: 1px; }
 .k-offline:not([hidden]) + .k-main .kx-timer { top: 4.4rem; }
+
+/* Bez trojúhelníkových šipek: vpravo kolečko +/− (jako na hlavním webu). */
+summary { list-style: none; gap: .6rem; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; flex: none; margin-left: auto; width: 1.6em; height: 1.6em; border-radius: 50%; border: 1px solid currentColor; display: inline-grid; place-items: center; font-weight: 600; line-height: 1; }
+details[open] > summary::after { content: "−"; }

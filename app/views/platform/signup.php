@@ -44,27 +44,39 @@
     <p class="hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
     <?php if (!empty($_SESSION['spartner']['name'])): ?><label class="check"><input type="checkbox" name="partner_ok" value="1"> <span>Souhlasíme, aby web domu spravovala firma <strong><?= e($_SESSION['spartner']['name']) ?></strong> <small>Její pracovníci budou mít přístup do administrace webu (včetně údajů o vlastnících) a budou se starat o hlášení, oznámení a termíny. Přístup jí výbor může kdykoli odebrat v administraci (Správce domu).</small></span></label><?php endif ?>
     <label class="check"><input type="checkbox" name="agree" required> <span>Souhlasím s <a href="<?= url('/podminky') ?>" target="_blank" rel="noopener">obchodními podmínkami</a> a se <a href="<?= url('/zpracovani-udaju') ?>" target="_blank" rel="noopener">smlouvou o zpracování osobních údajů</a> a beru na vědomí <a href="<?= url('/ochrana-udaju') ?>" target="_blank" rel="noopener">zásady ochrany osobních údajů</a> <small>Web běží v edici Zdarma bez časového omezení a nic neplatíte. Placenou edici si můžete objednat později v administraci.</small></span></label>
+    <?php if ($canPrep): ?><h2 class="signup-fork-title">Jak chcete začít?</h2><?php endif ?>
+    <div class="signup-fork<?= $canPrep ? '' : ' signup-fork-one' ?>">
     <?php if ($canPrep): ?>
     <div class="signup-path signup-path-main">
-      <h2 class="h-small">Připravíme web za Vás</h2>
+      <p class="signup-path-tag">Doporučujeme</p>
+      <h3>Připravíme web za Vás</h3>
       <p>Do 1 pracovního dne doplníme výbor, jednotky s vlastníky a podíly z katastru a stanovy. Pak Vám pošleme odkaz, kterým web převezmete. Nic nevyplňujete.</p>
       <label>Adresa Vašeho dosavadního webu (nepovinné) <input type="text" name="old_web" value="<?= e($s['old_web'] ?? '') ?>" maxlength="300" inputmode="url" placeholder="např. www.svj-zahradni.cz" autocomplete="off">
         <small class="muted">Chcete převést dokumenty? Stáhneme je a uložíme jako „jen pro přihlášené“, abyste je zkontrolovali (s převodem do 3 pracovních dnů).</small></label>
       <div class="actions"><button class="btn btn-big" type="submit" name="mode" value="priprava"><?= $edition !== '' ? 'Připravte nám web s edicí ' . e(EDITIONS[$edition]) : 'Připravte nám web' ?></button></div>
     </div>
     <?php endif ?>
-    <details class="signup-path"<?= $isSam ? ' open' : '' ?>>
-      <summary><strong><?= $canPrep ? 'Chci web založit hned sám' : 'Založit web hned' ?></strong> <span class="muted">– jen heslo, web vznikne za minutu</span></summary>
+    <div class="signup-path">
+      <?php if ($canPrep): ?><p class="signup-path-tag signup-path-tag-alt">Hned teď</p><?php endif ?>
+      <h3><?= $canPrep ? 'Založím web sám' : 'Založit web' ?></h3>
+      <p>Zvolíte heslo a web vznikne za minutu. Jednotky z katastru a dokumenty doplníte v administraci, provede Vás kontrolní seznam.</p>
       <label>Heslo (alespoň 10 znaků) <input type="password" name="password" minlength="10" autocomplete="new-password"<?= $canPrep ? '' : ' required' ?>></label>
-      <div class="actions"><button class="btn<?= $canPrep ? ' btn-ghost' : ' btn-big' ?>" type="submit" name="mode" value="sam"><?= $edition !== '' ? 'Založit web a zkoušet ' . e(EDITIONS[$edition]) : 'Založit web zdarma' ?></button><a class="btn btn-ghost" href="<?= url('/registrace') ?>">Zpět</a></div>
-    </details>
+      <div class="actions"><button class="btn<?= $canPrep ? '' : ' btn-big' ?>" type="submit" name="mode" value="sam"><?= $edition !== '' ? 'Založit web a zkoušet ' . e(EDITIONS[$edition]) : 'Založit web zdarma' ?></button></div>
+    </div>
+    </div>
+    <p class="signup-back"><a href="<?= url('/registrace') ?>">← Zpět na výběr SVJ</a></p>
   </form>
   <?php endif ?>
   <?php $lf = $_SESSION['lead_form'] ?? []; $demoT = demo_tenant(); ?>
   <div class="signup-help">
-    <?php if ($demoT): ?><p class="signup-help-demo">Chcete si to nejdřív vyzkoušet? <a href="<?= e(tenant_url($demoT, '/vstup')) ?>">Prohlédněte si ukázkový dům jako výbor</a> – bez účtu, nic se neukládá.</p><?php endif ?>
-    <details class="card signup-help-box" id="ozveme-se"<?= $lf ? ' open' : '' ?>>
-      <summary><strong>Nechcete to zakládat sami? Ozveme se Vám.</strong></summary>
+    <h2 class="signup-fork-title">Ještě si nejste jistí?</h2>
+    <nav class="signup-tiles" aria-label="Další možnosti">
+      <?php if ($demoT): ?><a class="signup-tile signup-help-demo" href="<?= e(tenant_url($demoT, '/vstup')) ?>"><strong>Vyzkoušet ukázku</strong><span>Prohlédněte si ukázkový dům jako výbor – bez účtu, nic se neukládá.</span></a><?php endif ?>
+      <a class="signup-tile" href="#ozveme-se"><strong>Ozveme se Vám</strong><span>Nechte nám kontakt, projdeme web spolu a založíme ho s Vámi.</span></a>
+      <?php if (empty($_SESSION['stop_told'])): ?><a class="signup-tile" href="#proc"><strong>Teď ne</strong><span>Řekněte nám jedním klepnutím proč – pomůže nám to.</span></a><?php endif ?>
+    </nav>
+    <section class="card signup-help-box signup-panel<?= $lf ? ' is-open' : '' ?>" id="ozveme-se" aria-label="Ozveme se Vám">
+      <h3>Ozveme se Vám</h3>
       <form method="post" action="<?= url('/registrace/kontakt') ?>" class="form">
         <?= csrf_field() ?>
         <p class="muted">Projdeme s Vámi, co web domu umí, a založíme ho spolu. Stačí e-mail nebo telefon.</p>
@@ -78,17 +90,17 @@
         <p class="hint">Kontakt použijeme jen k tomu, abychom se Vám ozvali (<a href="<?= url('/ochrana-udaju') ?>" target="_blank" rel="noopener">ochrana osobních údajů</a>).</p>
         <div class="actions"><button class="btn" type="submit">Ozvěte se mi</button></div>
       </form>
-    </details>
+    </section>
     <?php if (empty($_SESSION['stop_told'])): ?>
-    <details class="signup-help-box signup-stop">
-      <summary>Nechcete teď pokračovat? Řekněte nám proč</summary>
+    <section class="card signup-help-box signup-stop signup-panel" id="proc" aria-label="Proč teď nepokračujete">
+      <h3>Proč teď nepokračujete?</h3>
       <form method="post" action="<?= url('/registrace/proc') ?>" class="form">
         <?= csrf_field() ?>
         <label>Pár slov navíc (nepovinné, anonymně) <input type="text" name="proc_text" maxlength="300"></label>
         <p class="hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
         <div class="actions"><?php foreach (SIGNUP_STOP_REASONS as $k => $label): ?><button class="btn btn-ghost btn-small" type="submit" name="proc" value="<?= $k ?>"><?= e($label) ?></button><?php endforeach ?></div>
       </form>
-    </details>
+    </section>
     <?php endif ?>
   </div>
 </div>

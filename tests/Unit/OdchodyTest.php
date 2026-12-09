@@ -110,5 +110,16 @@ final class OdchodyTest extends TestCase
         $view = (string) file_get_contents($root . '/app/views/platform/signup.php');
         $this->assertStringContainsString('id="ozveme-se"', $view);
         $this->assertStringContainsString("tenant_url(\$demoT, '/vstup')", $view);
+        // Rozcestník místo rozbalovacích šipek (přání provozovatele 12/2026): žádné <details>, dlaždice vedou na panely.
+        $this->assertStringNotContainsString('<details', $view);
+        $this->assertStringContainsString('href="#ozveme-se"', $view);
+        $this->assertStringContainsString('href="#proc"', $view);
+        $this->assertStringContainsString('id="proc"', $view);
+        $css = (string) file_get_contents($root . '/assets/style.css');
+        $this->assertStringContainsString('.signup-panel:target', $css);
+        // Ostatní rozbalovací části: žádné trojúhelníky, kolečko +/−.
+        $this->assertStringContainsString('> summary::-webkit-details-marker { display: none; }', $css);
+        $this->assertStringContainsString('summary::after { content: "−"; }', $css);
+        $this->assertStringNotContainsString('content: "▾"', $css);
     }
 }

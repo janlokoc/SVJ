@@ -627,12 +627,24 @@ div.stat:hover { border-color: var(--line); }
 .savings details ul { margin: .5rem 0; }
 .lpx-hero-person { margin: .6rem 0 0; color: var(--muted); }
 .lpx-hero-person a { white-space: nowrap; }
-.signup-path { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: grid; gap: .6rem; }
+.signup-fork-title { font-size: 1.15rem; margin: 1.5rem 0 .25rem; }
+.signup-fork { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; align-items: stretch; }
+.signup-path { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: flex; flex-direction: column; gap: .6rem; }
 .signup-path-main { border-color: var(--primary); border-width: 2px; }
-.signup-path h2 { margin: 0; }
+.signup-path h3 { margin: 0; font-size: 1.1rem; }
 .signup-path p { margin: 0; }
-.signup-path summary { cursor: pointer; }
-.signup-path[open] summary { margin-bottom: .4rem; }
+.signup-path .actions { margin-top: auto; }
+.signup-path-tag { font-size: .8rem; font-weight: 600; color: var(--primary); }
+.signup-path-tag-alt { color: var(--muted); }
+.signup-back { margin: .5rem 0 0; }
+.signup-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
+.signup-tile { display: flex; flex-direction: column; gap: .25rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: inherit; }
+.signup-tile strong { color: var(--primary); }
+.signup-tile span { color: var(--muted); font-size: .95rem; }
+.signup-tile:hover, .signup-tile:focus-visible { border-color: var(--primary); }
+.signup-panel { display: none; }
+.signup-panel:target, .signup-panel.is-open { display: block; }
+.signup-panel h3 { margin: 0 0 .5rem; }
 .prep-list { display: grid; gap: 1rem; }
 .prep-check { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .45rem; }
 .prep-check li { display: flex; gap: .5rem; align-items: baseline; flex-wrap: wrap; }
@@ -641,8 +653,6 @@ div.stat:hover { border-color: var(--line); }
 .prep-check .is-todo .mark { color: var(--muted); }
 .prep-meta { color: var(--muted); font-size: .92rem; margin: 0; }
 .prep-late { color: #b42318; font-weight: 600; }
-.signup-help-box > summary { cursor: pointer; }
-.signup-help-box[open] > summary { margin-bottom: .75rem; }
 .signup-stop { color: var(--muted); }
 .signup-stop .actions { flex-wrap: wrap; gap: .5rem; }
 .look-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 1rem; }
@@ -2855,8 +2865,6 @@ html[data-ui="glass"] body {
 .page-help { margin: .75rem 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-size: .95rem; }
 .page-help > summary { cursor: pointer; padding: .55rem .9rem; color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: .4rem; list-style: none; }
 .page-help > summary::-webkit-details-marker { display: none; }
-.page-help > summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
-.page-help[open] > summary::after { content: "▴"; }
 .page-help-body { padding: 0 .9rem .8rem; display: grid; gap: .5rem; }
 .page-help-body p { margin: 0; }
 .page-help-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
@@ -2966,8 +2974,6 @@ body.lp { position: relative; }
 .cal-more > summary { display: inline-flex; align-items: center; min-height: 38px; padding: .35rem .9rem; cursor: pointer; color: var(--primary); font-size: .92rem; font-weight: 600; list-style: none; border: 1px solid var(--line); border-radius: 999px; }   /* běžné druhé tlačítko, ne barva chyby */
 .cal-more > summary:hover { background: var(--soft); border-color: var(--primary); }
 .cal-more > summary::-webkit-details-marker { display: none; }
-.cal-more > summary::after { content: "▾"; margin-left: .35rem; font-size: .85em; }
-.cal-more[open] > summary::after { content: "▴"; }
 .cal-more[open] { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; margin-top: .4rem; }
 .cal-more[open] > summary { flex: none; }
 .cert-amount { font-size: 1.4rem; margin: 1rem 0; }
@@ -3213,3 +3219,12 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .notfound-row { display: flex; gap: .5rem; }
 .notfound-row input { flex: 1; min-width: 0; }
 .notfound-links { color: var(--muted); }
+
+/* Rozbalovací části bez trojúhelníkových šipek (přání provozovatele 12/2026): celý řádek je klikací, vpravo kolečko +/−.
+   Nízká specifičnost (:where), aby vlastní vzhled jednotlivých částí platil dál; menu „Další“ si nechává svou značku. */
+:where(details:not(.nav-more details)) > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .6rem; }
+:where(details:not(.nav-more details)) > summary::-webkit-details-marker { display: none; }
+:where(details:not(.nav-more details)) > summary::after { content: "+"; flex: none; margin-left: auto; width: 1.6em; height: 1.6em; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent); display: inline-grid; place-items: center; font-weight: 600; font-size: .95rem; line-height: 1; color: var(--primary); }
+:where(details[open]:not(.nav-more details)) > summary::after { content: "−"; }
+:where(details:not(.nav-more details)) > summary:hover::after { border-color: var(--primary); }
+@media print { :where(details) > summary::after { display: none; } }
