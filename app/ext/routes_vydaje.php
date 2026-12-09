@@ -48,6 +48,9 @@ $vydForm = function (int $id = 0) {
             }
             [$newId, $err] = vyd_save($d, $id, $me, $file);
             if ($err === null) {
+                if (function_exists('dph_check_invoice')) {
+                    dph_check_invoice($newId);   // registr plátců DPH (app/ext/dph_lib.php); bez DIČ nic nedělá
+                }
                 $saved = vyd_get($newId);
                 audit($id ? 'Úprava faktury' : 'Nová faktura', vyd_supplier_label($saved) . ' · ' . modf_money((float) $saved['amount'], 2) . ($saved['approval'] === 'pending' ? ' · ke schválení' : ''));
                 flash('Uloženo.' . ($saved['approval'] === 'pending' ? ($v['approval'] === 'approved' ? ' Změnila se částka nebo dodavatel, faktura proto znovu čeká na schválení.' : ' Faktura čeká na schválení výborem; schvalovatelé dostali e-mail.') : ''));

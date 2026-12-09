@@ -3256,3 +3256,5 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .console-tabs { margin-top: .6rem; }
 .console-tabs .count { margin-left: .25rem; }
 .zar-park { margin-top: .6rem; }
+.status-bad { background: color-mix(in srgb, var(--bad, #b3261e) 14%, transparent); color: var(--bad, #b3261e); }
+.vyd-dph { margin: .4rem 0; }

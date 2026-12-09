@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.10.2', 'date' => '2026-12-10', 'pending' => true, 'title' => 'Kontrola dodavatelů v registru DPH', 'items' => [
+        ['new', 'Výdaje: u faktury s DIČ dodavatele web ověří v registru plátců DPH, že dodavatel není nespolehlivý plátce a že účet na faktuře je mezi jeho zveřejněnými účty. Když nesedí, upozorní ještě před zaplacením – typicky při podvodné změně čísla účtu.'],
+    ]],
     ['version' => '2026.12.10.1', 'date' => '2026-12-10', 'title' => 'Účty u jiných bank a starší historie z Fio', 'items' => [
         ['new', 'Bankovní účty: účet u jiné banky než Fio – stačí nahrát výpis z internetového bankovnictví (CAMT.053, MT940, GPC/ABO nebo CSV). Web z něj vezme příchozí i odchozí platby a zůstatek, spáruje zálohy s jednotkami a zahrne účet do hospodaření za rok.'],
         ['new', 'Fio: tlačítko „Stáhnout starší historii“ – po odemčení v internetovém bankovnictví stáhne pohyby i starší než 90 dní, třeba za celý loňský rok.'],

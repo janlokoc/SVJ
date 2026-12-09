@@ -52,7 +52,8 @@ function vyd_ready(?PDO $pdo = null): void
     // 12/2026 (Fio): účet dodavatele a VS pro platební příkaz, stav příkazu („sent:2026-12-03 10:00“), spárovaná odchozí platba.
     $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM vyd_invoices')->fetchAll(PDO::FETCH_ASSOC), 'Field')
         : array_column($pdo->query('PRAGMA table_info(vyd_invoices)')->fetchAll(PDO::FETCH_ASSOC), 'name');
-    foreach (['pay_account' => $s(40), 'pay_vs' => $s(10), 'pay_order' => $s(30), 'bank_tx_id' => $int] as $c => $def) {
+    // 12/2026: DIČ dodavatele a výsledek kontroly v registru plátců DPH (app/ext/dph_lib.php).
+    foreach (['pay_account' => $s(40), 'pay_vs' => $s(10), 'pay_order' => $s(30), 'bank_tx_id' => $int, 'supplier_dic' => $s(12), 'dph_state' => $s(10), 'dph_text' => $s(255), 'dph_at' => $s(19)] as $c => $def) {
         if (!in_array($c, $cols, true)) {
             $pdo->exec("ALTER TABLE vyd_invoices ADD COLUMN $c $def");
         }
@@ -63,7 +64,7 @@ function vyd_blank(): array
 {
     return ['id' => 0, 'supplier_id' => 0, 'supplier_name' => '', 'number' => '', 'issued_on' => date('Y-m-d'), 'due_on' => '', 'amount' => 0.0, 'vat' => 0, 'category' => 'jine',
         'repair_id' => 0, 'contract_id' => 0, 'description' => '', 'filename' => '', 'original_name' => '', 'status' => 'unpaid', 'paid_on' => '', 'approval' => '',
-        'approved_name' => '', 'approved_at' => '', 'requested_name' => '', 'needs_approval' => 0, 'pay_account' => '', 'pay_vs' => '', 'pay_order' => '', 'bank_tx_id' => 0];
+        'approved_name' => '', 'approved_at' => '', 'requested_name' => '', 'needs_approval' => 0, 'pay_account' => '', 'pay_vs' => '', 'pay_order' => '', 'bank_tx_id' => 0, 'supplier_dic' => '', 'dph_state' => '', 'dph_text' => '', 'dph_at' => ''];
 }
 /** Opravy k výběru (id => název), má-li dům modul Opravy. */
 function vyd_repairs(): array
@@ -118,6 +119,12 @@ function vyd_validate(array $in, ?string $today = null): array
         } else {
             $d['pay_account'] = $norm;
         }
+    }
+    $d['supplier_dic'] = strtoupper(preg_replace('/\s+/', '', (string) ($in['supplier_dic'] ?? '')));
+    if ($d['supplier_dic'] !== '' && !preg_match('/^(CZ)?\d{8,10}$/', $d['supplier_dic'])) {
+        $err[] = 'DIČ dodavatele zadejte ve tvaru CZ12345678 (8 až 10 číslic).';
+    } elseif ($d['supplier_dic'] !== '' && !str_starts_with($d['supplier_dic'], 'CZ')) {
+        $d['supplier_dic'] = 'CZ' . $d['supplier_dic'];
     }
     if ($d['pay_vs'] !== '' && !preg_match('/^\d{1,10}$/', $d['pay_vs'])) {
         $err[] = 'Variabilní symbol může mít jen číslice (nejvýš 10).';
@@ -196,8 +203,11 @@ function vyd_save(array $d, int $id = 0, ?array $by = null, ?array $file = null)
     if (!$old && ($d['pay_account'] ?? '') === '' && (int) $d['supplier_id']) {
         $d['pay_account'] = (string) val("SELECT pay_account FROM vyd_invoices WHERE supplier_id = ? AND pay_account <> '' ORDER BY id DESC LIMIT 1", [(int) $d['supplier_id']]);
     }
-    $d += ['pay_account' => '', 'pay_vs' => ''];
-    $cols = ['supplier_id', 'supplier_name', 'number', 'issued_on', 'due_on', 'amount', 'vat', 'category', 'repair_id', 'contract_id', 'description', 'status', 'paid_on', 'pay_account', 'pay_vs'];
+    if (!$old && ($d['supplier_dic'] ?? '') === '' && (int) $d['supplier_id']) {
+        $d['supplier_dic'] = (string) val("SELECT supplier_dic FROM vyd_invoices WHERE supplier_id = ? AND supplier_dic <> '' ORDER BY id DESC LIMIT 1", [(int) $d['supplier_id']]);
+    }
+    $d += ['pay_account' => '', 'pay_vs' => '', 'supplier_dic' => ''];
+    $cols = ['supplier_id', 'supplier_name', 'number', 'issued_on', 'due_on', 'amount', 'vat', 'category', 'repair_id', 'contract_id', 'description', 'status', 'paid_on', 'pay_account', 'pay_vs', 'supplier_dic'];
     $vals = array_map(fn($c) => $d[$c], $cols);
     $now = date('Y-m-d H:i:s');
     $requested = $approval === 'pending' && (!$old || $old['approval'] !== 'pending');

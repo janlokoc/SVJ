@@ -53,10 +53,16 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
       <label>Kategorie nákladu <select name="category"><?php foreach (VYD_CATEGORIES as $k => $label): ?><option value="<?= $k ?>"<?= $v['category'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
     </div>
     <div class="form-row">
+      <label>DIČ dodavatele <input type="text" name="supplier_dic" value="<?= e((string) ($v['supplier_dic'] ?? '')) ?>" maxlength="12" placeholder="CZ12345678" autocomplete="off"></label>
+    </div>
+    <div class="form-row">
       <label>Účet dodavatele <input type="text" name="pay_account" value="<?= e((string) ($v['pay_account'] ?? '')) ?>" maxlength="40" placeholder="123456789/0800" inputmode="numeric" autocomplete="off"></label>
       <label>Variabilní symbol <input type="text" name="pay_vs" value="<?= e((string) ($v['pay_vs'] ?? '')) ?>" maxlength="10" inputmode="numeric" autocomplete="off"></label>
     </div>
-    <p class="hint">Opište z faktury. Podle nich web pozná fakturu v odchozích platbách z Fio (označí ji jako zaplacenou) a může ji poslat do banky k podpisu. U dalších faktur téhož dodavatele z evidence se účet doplní sám.</p>
+    <?php if ((string) ($v['dph_state'] ?? '') !== ''): $dphCls = ['ok' => 'status-done', 'warn' => 'status-in_progress', 'bad' => 'status-bad', 'unknown' => 'status-wait'][$v['dph_state']] ?? 'status-wait'; ?>
+    <p class="vyd-dph vyd-dph-<?= e($v['dph_state']) ?>"><span class="status <?= $dphCls ?>">Registr DPH: <?= e(DPH_STATES[$v['dph_state']] ?? '') ?></span> <?= e($v['dph_text']) ?> <small class="muted">Ověřeno <?= cz_datetime($v['dph_at']) ?>.</small></p>
+    <?php endif ?>
+    <p class="hint">Opište z faktury. S DIČ web ověří dodavatele v registru plátců DPH: jestli není nespolehlivý plátce a jestli je účet na faktuře mezi účty zveřejněnými u finančního úřadu. Podle účtu a VS web pozná fakturu v odchozích platbách z Fio (označí ji jako zaplacenou) a může ji poslat do banky k podpisu. U dalších faktur téhož dodavatele z evidence se účet doplní sám.</p>
     <label class="check"><input type="checkbox" name="vat" value="1"<?= (int) $v['vat'] ? ' checked' : '' ?>> <span>Faktura je s DPH <small>Jen pro přehled účetní – web daň nepočítá ani nerozpočítává.</small></span></label>
     <?php if ($repairs || $contracts): ?><div class="form-row">
       <?php if ($repairs): ?><label>K opravě <select name="repair_id"><option value="0">–</option><?php foreach ($repairs as $rid => $rname): ?><option value="<?= (int) $rid ?>"<?= (int) $v['repair_id'] === (int) $rid ? ' selected' : '' ?>><?= e($rname) ?></option><?php endforeach ?></select></label><?php endif ?>
