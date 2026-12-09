@@ -3227,7 +3227,7 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 :where(details:not(.nav-more details)) > summary::-webkit-details-marker { display: none; }
 :where(details:not(.nav-more details, .details-action, .motion-edit, .join-reject, .dash-table, .ticket-edit, .storno, .auth-password, .cm-item-edit, .api-edit)) > summary:not(.btn)::after {
   content: "Zobrazit"; flex: none; margin-left: auto; color: var(--primary); font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
-:where(details[open]:not(.nav-more details)) > summary::after { content: "Skrýt"; }
+:where(details[open]:not(.nav-more details)) > summary:not(.btn)::after { content: "Skrýt"; }   /* stejná přednost jako „Zobrazit“ (:not(.btn)), jinak by „Skrýt“ nepřebilo */
 :where(details:not(.nav-more details)) > summary:hover::after { text-decoration-thickness: 2px; }
 :where(.details-action) > summary { color: var(--primary); font-weight: 600; }
 @media print { :where(details) > summary::after { display: none; } }

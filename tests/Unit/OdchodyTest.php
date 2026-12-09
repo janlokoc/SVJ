@@ -119,7 +119,9 @@ final class OdchodyTest extends TestCase
         $this->assertStringContainsString('.signup-panel:target', $css);
         // Ostatní rozbalovací části: žádné trojúhelníky, kolečko +/−.
         $this->assertStringContainsString('> summary::-webkit-details-marker { display: none; }', $css);
-        $this->assertStringContainsString('> summary::after { content: "Skrýt"; }', $css);
+        // „Skrýt“ musí mít stejnou přednost jako „Zobrazit“ (obě se :not(.btn)) – jinak po otevření zůstalo „Zobrazit“ (chyba 12/2026).
+        $this->assertMatchesRegularExpression('~summary:not\(\.btn\)::after \{\s*content: "Zobrazit"~', $css);
+        $this->assertStringContainsString('details[open]:not(.nav-more details)) > summary:not(.btn)::after { content: "Skrýt"; }', $css);
         $this->assertStringContainsString('content: "Zobrazit"', $css);
         $this->assertStringNotContainsString('content: "▾"', $css);
     }
