@@ -5,7 +5,7 @@ $hidden = count(array_filter($docs, fn($d) => !$d['unit_id'])) - count(array_fil
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/aktuality') ?>">← Aktuality</a></p>
   <article class="article">
-    <p class="post-meta"><time datetime="<?= e($post['published_at']) ?>"><?= cz_date($post['published_at'], true) ?></time>
+    <p class="post-meta"><time datetime="<?= e($post['published_at']) ?>"><?= cz_date($post['published_at'], true) ?></time><?= post_edited_html($post) ?>
       <?php if ($post['visibility'] === 'residents'): ?><span class="tag tag-lock"><?= icon('lock') ?> jen pro přihlášené</span><?php endif ?></p>
     <h1><?= e($post['title']) ?></h1>
     <?= aif_tr_note($post) ?>

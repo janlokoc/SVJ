@@ -136,6 +136,8 @@ form + .hint, .form + .hint, .actions + .hint, .btn + .hint, button + .hint, tab
 @media (max-width: 640px) { .settings-index li { grid-template-columns: minmax(0, 1fr); } }
 .link, .link-danger { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; color: var(--primary); }
 .link-danger { color: var(--accent); }
+.link:hover, .link-btn:hover { color: var(--primary-hover); text-decoration-thickness: 2px; }
+.link-danger:hover { color: var(--bad, #b3261e); text-decoration-thickness: 2px; }
 
 /* Hlavička */
 .site-header { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
@@ -2617,6 +2619,7 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 .table-tools select { width: auto; max-width: 16rem; min-height: 2.4rem; padding: .3rem .6rem; }
 .table-tools-count { font-size: .9rem; }
 .th-sort { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+.th-sort:hover { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
 .th-sort:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 3px; }
 .th-arrow::after { content: '↕'; opacity: .35; font-size: .9em; }
 th[aria-sort=ascending] .th-arrow::after { content: '↑'; opacity: 1; }
@@ -3155,3 +3158,28 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .lpx-ai-list dd { margin: .2rem 0 0; color: var(--muted); line-height: 1.55; }
 .lpx-ai-own { max-width: 62rem; padding: 1.1rem 1.3rem; border-left: 4px solid var(--primary); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; line-height: 1.6; }
 @media (max-width: 900px) { .lpx-ai-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* Heslo: zobrazit / skrýt */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap > input { width: 100%; padding-right: 3rem; }
+.pw-toggle { position: absolute; top: 50%; right: .3rem; transform: translateY(-50%); width: 2.5rem; height: 2.5rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.pw-toggle:hover { color: var(--ink); background: var(--surface-2); }
+.pw-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.pw-toggle .pw-slash { display: none; }
+.pw-toggle[aria-pressed="true"] .pw-slash { display: inline; }
+
+/* Dlouhé stránky: ukazatel přečtení a tlačítko Nahoru */
+.read-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; background: var(--primary); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+.to-top { position: fixed; left: max(1rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 35; width: 2.9rem; height: 2.9rem; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, .14); cursor: pointer; transition: background-color .15s, color .15s, transform .15s; }
+.to-top:hover { background: var(--primary); color: var(--on-primary); border-color: var(--primary); transform: translateY(-2px); }
+.to-top:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.to-top[hidden], .read-progress[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .to-top { transition: none; } .to-top:hover { transform: none; } }
+@media print { .read-progress, .to-top, .pw-toggle { display: none !important; } }
+
+/* Stránka nenalezena: hledání a nejčastější cesty */
+.notfound-search { margin: 2rem auto 1rem; max-width: 30rem; text-align: left; }
+.notfound-search label { display: block; font-weight: 600; margin-bottom: .4rem; }
+.notfound-row { display: flex; gap: .5rem; }
+.notfound-row input { flex: 1; min-width: 0; }
+.notfound-links { color: var(--muted); }

@@ -11,6 +11,7 @@
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <body class="in-admin">
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
 <?= staging_bar() ?>
 <?php if (!empty($GLOBALS['PARTNER_DEMO'])): ?>
 <div class="demo-bar" translate="no"><div class="wrap">

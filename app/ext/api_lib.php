@@ -906,6 +906,7 @@ function api_posts_import(array $rows): array
         $vis = ($r['visibility'] ?? '') === 'residents' ? 'residents' : 'public';
         $ext = api_ext($r);
         if ($id = api_ref('post', $ext, 'posts')) {
+            post_mark_edited(one('SELECT * FROM posts WHERE id = ?', [$id]), $title, $body);
             q('UPDATE posts SET title = ?, body = ?, visibility = ?, published_at = ? WHERE id = ?', [$title, $body, $vis, $date, $id]);
             $upd++;
         } else {

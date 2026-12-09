@@ -1004,10 +1004,17 @@ function external_redirect_page(string $target, string $label = 'Pokračovat'): 
         . '<meta http-equiv="refresh" content="0;url=' . $t . '"><title>' . e($label) . '</title></head>'
         . '<body><p><a href="' . $t . '">' . e($label) . '</a></p></body></html>';
 }
+/** Slova z adresy jako návrh hledání na stránce „nenalezena“: /aktuality/vytah-oprava → „vytah oprava“; samá čísla nic. */
+function not_found_guess(string $path): string
+{
+    $words = trim((string) preg_replace('~[^\p{L}\p{N}]+~u', ' ', (string) preg_replace('~^/((admin/)?(aktuality|dokumenty|terminy|napoveda)|admin)(/|$)~', '', rawurldecode($path))));
+    return preg_match('~^[\d ]*$~', $words) ? '' : mb_substr($words, 0, 60);
+}
 function not_found(): never
 {
     http_response_code(404);
-    render('error', ['title' => 'Stránka nenalezena', 'message' => 'Tato stránka neexistuje, nebo byla přesunuta.']);
+    render('error', ['title' => 'Stránka nenalezena', 'message' => 'Tato stránka neexistuje, nebo byla přesunuta.', 'notFound' => true,
+        'guess' => not_found_guess((string) ($GLOBALS['PATH'] ?? ''))]);
     exit;
 }
 /**

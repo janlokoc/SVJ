@@ -15,6 +15,7 @@ $statsTabs = ['/navstevnost' => 1, '/zajem' => 1, '/vyuziti' => 1, '/zaznamy' =>
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <body class="in-admin">
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
 <?= staging_bar() ?>
 <header class="site-header">
   <div class="wrap header-row">

@@ -49,7 +49,7 @@ const snap = (page, file, opts = {}) => page.screenshot({ path: path.join(OUT, f
     for (let i = 0; i < 50; i++) { try { await new Promise((ok, ko) => http.get(`http://127.0.0.1:${PORT}/`, (r) => { r.resume(); ok(); }).on('error', ko)); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
     const s = await b.newPage(); await s.goto(BASE + '/sprava');
     const code = fs.readFileSync(path.join(STORE, fs.readdirSync(STORE).find((f) => f.startsWith('instalacni-kod-platformy-'))), 'utf8').trim();
-    await s.fill('#p-code', code); await s.fill('[name=name]', 'Provozovatel'); await s.fill('[name=email]', 'provoz@example.cz'); await s.fill('[name=password]', 'Konzole-video-2027'); await Promise.all([s.waitForNavigation(), s.click('.form button')]);
+    await s.fill('#p-code', code); await s.fill('[name=name]', 'Provozovatel'); await s.fill('[name=email]', 'provoz@example.cz'); await s.fill('[name=password]', 'Konzole-video-2027'); await Promise.all([s.waitForNavigation(), s.click('.form button[type=submit]')]);
     const who = JSON.parse(execFileSync('php', [path.join(ROOT, 'tools/napoveda/priprava.php')], { env, cwd: ROOT }).toString());
     const login = async (page, email) => { await page.goto(T + '/prihlaseni'); await page.fill('[name=email]', email); await page.fill('[name=password]', who.password); await page.click('main form:has([name=password]) button[type=submit]'); await page.waitForLoadState(); };
     // Správce na tabletu na šířku, vlastník v telefonu.

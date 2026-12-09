@@ -9,6 +9,12 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.09.2', 'date' => '2026-12-09', 'pending' => true, 'title' => 'Pohodlnější web', 'items' => [
+        ['new', 'Aktualita, kterou výbor po zveřejnění upraví, ukazuje „Upraveno“ s datem – obyvatelé poznají, že se něco změnilo.'],
+        ['new', 'U hesla je tlačítko s okem: heslo si před přihlášením můžete zobrazit a zkontrolovat.'],
+        ['new', 'Na dlouhých stránkách (nápověda, delší aktuality) je tenký ukazatel, kolik zbývá, a tlačítko Nahoru.'],
+        ['new', 'Když odkaz nikam nevede, stránka rovnou nabídne hledání na webu domu a odkazy na aktuality, dokumenty, termíny a kontakty.'],
+    ]],
     ['version' => '2026.12.09.1', 'date' => '2026-12-09', 'title' => 'Byt a garáž jedním hlasem', 'items' => [
         ['new', 'Na shromáždění jde sloučit jednotky téhož vlastníka, typicky byt a garáž: v prezenci mají jeden řádek se součtem podílů, jeden hlas, jednu hlasovací kartu a jeden lístek. Návrhy web najde sám podle vlastníků z katastru (Shromáždění → Sloučení jednotek).'],
     ]],

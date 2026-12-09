@@ -101,6 +101,7 @@ $postForm = function (int $id = 0) {
         if (!$errors) {
             $args = [$post['title'], $post['body'], $post['visibility'], $post['pinned'], $post['published_at']];
             if ($id) {
+                post_mark_edited(one('SELECT * FROM posts WHERE id = ?', [$id]), $post['title'], $post['body']);
                 q('UPDATE posts SET title = ?, body = ?, visibility = ?, pinned = ?, published_at = ? WHERE id = ?', [...$args, $id]);
             } else {
                 q('INSERT INTO posts (title, body, visibility, pinned, published_at, author_id) VALUES (?,?,?,?,?,?)', [...$args, $admin['id']]);
@@ -142,6 +143,8 @@ $route('POST', '/admin/aktuality/(\d+)', $postForm);
 $route('POST', '/admin/aktuality/(\d+)/smazat', function (int $id) {
     require_admin();
     q('DELETE FROM posts WHERE id = ?', [$id]);
+    post_edits_ready();
+    q('DELETE FROM post_edits WHERE post_id = ?', [$id]);
     flash('Aktualita byla smazána. Přiložené dokumenty zůstaly v sekci Dokumenty.');
     redirect('/admin/aktuality');
 });

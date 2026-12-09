@@ -1544,3 +1544,76 @@ document.addEventListener('click', (ev) => {
     btn.hidden = true;
   });
 })();
+
+// Heslo: tlačítko Zobrazit / Skrýt u každého pole pro heslo (bez JavaScriptu zůstane obyčejné pole).
+(() => {
+  const say = document.body.dataset;
+  const show = say.pwShow || 'Zobrazit heslo', hide = say.pwHide || 'Skrýt heslo';
+  document.querySelectorAll('input[type="password"]:not([data-no-reveal])').forEach((input) => {
+    if (input.closest('.pw-wrap')) return;
+    const wrap = document.createElement('span');
+    wrap.className = 'pw-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pw-toggle';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', show);
+    btn.title = show;
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="pw-slash" d="M4 4l16 16"/></svg>';
+    btn.addEventListener('click', () => {
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      btn.setAttribute('aria-pressed', String(visible));
+      btn.setAttribute('aria-label', visible ? hide : show);
+      btn.title = visible ? hide : show;
+      input.focus();
+    });
+    wrap.appendChild(btn);
+    // Před odesláním formuláře heslo zase skrýt (prohlížeč ho pak neuloží do historie vyplněného textu).
+    if (input.form) input.form.addEventListener('submit', () => { input.type = 'password'; });
+  });
+})();
+
+// Dlouhé stránky: tenký ukazatel, kolik je přečteno, a tlačítko Nahoru (jen když je stránka aspoň na tři obrazovky).
+(() => {
+  if (document.body.classList.contains('bare')) return;
+  const say = document.body.dataset;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let bar = null, top = null, ticking = false;
+  const update = () => {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const long = doc.scrollHeight > window.innerHeight * 3;
+    if (!long) { if (bar) bar.hidden = true; if (top) top.hidden = true; return; }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'read-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(bar);
+      top = document.createElement('button');
+      top.type = 'button';
+      top.className = 'to-top';
+      top.setAttribute('aria-label', say.toTop || 'Nahoru');
+      top.title = say.toTop || 'Nahoru';
+      top.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+      top.addEventListener('click', () => {
+        // Fokus na začátek obsahu (čtečka i klávesnice pokračují odtud), teprve pak posun – fokus posun nepřeruší.
+        const target = document.getElementById('obsah') || document.querySelector('main');
+        if (target) { if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }
+        window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+      });
+      document.body.appendChild(top);
+    }
+    bar.hidden = false;
+    bar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, window.scrollY / max)) + ')';
+    top.hidden = window.scrollY < window.innerHeight * 1.5;
+  };
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  window.addEventListener('load', queue);
+  queue();
+})();

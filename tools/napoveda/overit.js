@@ -92,7 +92,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // Platforma a ukázkové společenství
     const s = await b.newPage(); await s.goto(BASE + '/sprava');
     const code = fs.readFileSync(path.join(STORE, fs.readdirSync(STORE).find((f) => f.startsWith('instalacni-kod-platformy-'))), 'utf8').trim();
-    await s.fill('#p-code', code); await s.fill('[name=name]', 'Provozovatel'); await s.fill('[name=email]', 'provoz@example.cz'); await s.fill('[name=password]', 'Konzole-overeni-2027'); await Promise.all([s.waitForNavigation(), s.click('.form button')]);
+    await s.fill('#p-code', code); await s.fill('[name=name]', 'Provozovatel'); await s.fill('[name=email]', 'provoz@example.cz'); await s.fill('[name=password]', 'Konzole-overeni-2027'); await Promise.all([s.waitForNavigation(), s.click('.form button[type=submit]')]);
     const who = JSON.parse(execFileSync('php', [path.join(__dirname, 'priprava.php')], { env, cwd: ROOT }).toString());
     const login = async (page, email) => { await page.goto(T + '/prihlaseni'); await page.fill('[name=email]', email); await page.fill('[name=password]', who.password); await page.click('main form:has([name=password]) button[type=submit]'); };   // nad heslem je formulář přihlášení otiskem (12/2026)
     const admin = await (await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: 'cs-CZ' })).newPage(); admin.on('dialog', (d) => d.accept()); admin.setDefaultTimeout(10000);

@@ -1,5 +1,5 @@
 <article class="post-card<?= $p['pinned'] ? ' is-pinned' : '' ?>">
-  <p class="post-meta"><time datetime="<?= e($p['published_at']) ?>"><?= cz_date($p['published_at'], true) ?></time>
+  <p class="post-meta"><time datetime="<?= e($p['published_at']) ?>"><?= cz_date($p['published_at'], true) ?></time><?= post_edited_html($p) ?>
     <?php if ($p['pinned']): ?><span class="tag tag-pin"><?= icon('pin') ?> důležité</span><?php endif ?>
     <?php if ($p['visibility'] === 'residents'): ?><span class="tag tag-lock"><?= icon('lock') ?> jen pro přihlášené</span><?php endif ?>
   </p>
