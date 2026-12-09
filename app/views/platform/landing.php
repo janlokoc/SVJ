@@ -18,8 +18,9 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 <section class="lpx-hero">
   <div class="wrap lpx-hero-grid">
     <div class="lpx-hero-text">
-      <h1>Web pro Vaše SVJ. Hotový za pět minut.</h1>
-      <p class="lpx-lead">Sousedé v něm najdou aktuality, dokumenty a svou spotřebu. Výbor v něm připraví shromáždění, sečte hlasy a napíše všem vlastníkům. Základ je zdarma.</p>
+      <?php /* Nadpis říká přínos pro toho, kdo rozhoduje (výbor), ne název produktu; podnadpis dává konkrétní věci a důvod jednat teď (12/2026). */ ?>
+      <h1>Méně práce pro výbor SVJ.</h1>
+      <p class="lpx-lead">Shromáždění s hlasováním podle podílů, měsíční informace o spotřebě, které zákon chce od 1. 1. 2027, a web, kde sousedé najdou dokumenty a aktuality. Hotové za pět minut, základ zdarma.</p>
       <div class="actions"><?= $cta() ?><?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div>
       <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
       <?php if ($open): ?><p class="lp-note">Bez platební karty a bez časového omezení.</p>

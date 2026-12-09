@@ -45,6 +45,16 @@ final class LandingToneTest extends TestCase
         $this->assertStringContainsString('id="cenik"', $src);
     }
 
+    /** Úvod říká přínos pro výbor a zmiňuje lhůtu 1. 1. 2027 (nadpis podle „co získám“, ne „co to je“). */
+    public function testHeroSaysWhatTheCommitteeGets(): void
+    {
+        $src = $this->src();
+        $this->assertStringContainsString('<h1>Méně práce pro výbor SVJ.</h1>', $src);
+        $lead = substr($src, strpos($src, 'class="lpx-lead"'), 400);
+        $this->assertStringContainsString('1. 1. 2027', $lead);
+        $this->assertStringContainsString('základ zdarma', $lead);
+    }
+
     public function testOperatorIsAskedToIntroduceThemselves(): void
     {
         $t = operator_todo()['kdo-za-tim'];
