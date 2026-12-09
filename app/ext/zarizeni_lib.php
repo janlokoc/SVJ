@@ -64,7 +64,7 @@ function operator_todo(): array
         } elseif ($key === 'isir') {
             $ready = true;
         } else {
-            $ready = function_exists('beta_ready') && beta_ready(['psd2' => 'bank-psd2'][$key] ?? $key);
+            $ready = function_exists('beta_ready') && beta_ready($key);
         }
         $stage = $beta !== '' && function_exists('beta_stage') ? beta_stage($beta) : '';
         $manual = in_array($key, OPERATOR_TODO_MANUAL, true);

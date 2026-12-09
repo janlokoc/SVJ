@@ -380,8 +380,6 @@ const EXPORT_SKIP = [
     'api_oauth_codes' => 'jednorázové kódy a čekající žádosti o připojení aplikace (platnost minuty)',
     'api_oauth_grants' => 'připojení aplikací: otisky tajných tokenů – po obnově se aplikace připojí znovu',
     'bank_tokens' => 'tokeny Fio API k bankovním účtům – tajné; po obnově je výbor vloží znovu (účty jsou v bank_accounts)',
-    'psd2_links' => 'propojení s bankou platí jen u účtu služby u poskytovatele PSD2; po obnově se banka propojí znovu (platby jsou v bank_tx)',
-    'psd2_accounts' => 'účty k propojení psd2_links – viz tam',
     'reports' => 'hlášení chyb a podnětů provozovateli služby (na platformě jsou v databázi služby), ne data domu',
     'report_messages' => 'vlákno k hlášení provozovateli – viz reports',
 ];

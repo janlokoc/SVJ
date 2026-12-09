@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 /**
  * Služby placené z kreditu podle edice: online shromáždění (app/ext/hybrid_lib.php – Premium v ceně, Standard 490 Kč za termín,
- * vrácení při přepnutí zpět) a co je v edicích bez příplatku (insolvence a PSD2 v Premium, SSO všude, export do účetnictví od Standardu).
+ * vrácení při přepnutí zpět) a co je v edicích bez příplatku (insolvence v Premium, SSO všude, export do účetnictví od Standardu).
  *
  * Edice webu „dum“ se čte jednou za proces (plan_tenant()), proto testy edice Standard běží v samostatném procesu
  * (ten má vlastní dočasnou kopii platformy – změny se nepřenesou do ostatních testů).
@@ -172,12 +172,15 @@ final class CreditServicesTest extends TestCase
         $this->assertSame('ucetnictvi-export', plan_feature_for('/admin/ucetnictvi/export'));
         $this->assertNull(plan_feature_for('/admin/ucetnictvi'));
         $this->assertNull(plan_feature_for('/admin/ucetnictvi/import'));
-        // PSD2 patří k Platbám na jednotku (Premium), insolvence k Premium bez ceny, SSO jen podle betaprogramu.
+        // Insolvence k Premium bez ceny, SSO jen podle betaprogramu. Propojení s dalšími bankami (PSD2) zrušeno 12/2026.
         $this->assertSame('premium', PLAN_FEATURES['platby'][0]);
-        $this->assertStringContainsString("plan_has('platby')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/psd2_lib.php'));
+        $this->assertArrayNotHasKey('bank-psd2', BETA_FEATURES);
+        $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/app/ext/psd2_lib.php');
+        $this->assertStringNotContainsString('PSD2', PLATFORM_DPA, 'zpracovatelská smlouva bez poskytovatele PSD2');
+        $this->assertCount(2, PLATFORM_DPA_OLD, 'uložená smlouva s PSD2 se sama nahradí novou');
         $this->assertArrayNotHasKey('rej_price_insolvence', REJ_PRICES);
         $this->assertArrayNotHasKey('sso', PLAN_FEATURES);
-        foreach (['sms', 'exekuce', 'bankid', 'katastr', 'shromazdeni-online', 'bank-psd2', 'insolvence', 'sso'] as $k) {
+        foreach (['sms', 'exekuce', 'bankid', 'katastr', 'shromazdeni-online', 'insolvence', 'sso'] as $k) {
             $this->assertArrayHasKey($k, BETA_FEATURES, 'placené služby zůstávají v betaprogramu (výchozí stav vypnuto)');
         }
     }

@@ -277,16 +277,9 @@ function bank_paid_since(): array
     }
     return $out;
 }
-/** Denně: stáhne pohyby z bank (Fio API – app/ext/fio_lib.php, PSD2) a případně pošle automatické upomínky. */
+/** Denně: stáhne pohyby z bank (Fio API – app/ext/fio_lib.php) a případně pošle automatické upomínky. */
 function bank_daily(): void
 {
-    if (function_exists('psd2_daily')) {
-        try {
-            psd2_daily();   // účty u dalších bank přes PSD2 agregátor (app/ext/psd2_lib.php)
-        } catch (Throwable $e) {
-            error_log('SVJ web, banka PSD2: ' . $e->getMessage());
-        }
-    }
     if (function_exists('plan_has') && !plan_has('platby')) {
         return;
     }

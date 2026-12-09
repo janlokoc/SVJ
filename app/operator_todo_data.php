@@ -159,13 +159,6 @@ return [
         'V konzoli → SMS vyberte bránu (místo „Jen záznam“) a v Kredit služeb zkontrolujte cenu SMS pro domy.',
         'Obnovte tuto stránku a v Beta programu přepněte „SMS zprávy vlastníkům“ na beta.',
     ], "'sms' => ['gosms_client_id' => '…', 'gosms_client_secret' => '…', 'gosms_channel' => 123],", 'cca 1 Kč za SMS u brány', 'sms', ''],
-    'psd2' => ['Propojení s bankami (PSD2)', 'Automatické stahování plateb z ČS, KB, ČSOB, Raiffeisen, Moneta… přes GoCardless Bank Account Data.', [
-        'Otevřete bankaccountdata.gocardless.com a zaregistrujte firmu. Ověřte, že nové registrace přijímají (odtud ověřit nešlo).',
-        'V „User secrets“ vytvořte nový pár – zkopírujte Secret ID a Secret Key (klíč se ukáže jen jednou).',
-        'Do storage/config.php vložte část bank podle řádku níže.',
-        'Obnovte tuto stránku a v Beta programu přepněte „Propojení s účty u dalších bank (PSD2)“ na beta.',
-        'V administraci zkušebního domu: Platby → Banky → připojit banku a ověřit, že se platby stáhnou.',
-    ], "'bank' => ['gocardless_id' => '…', 'gocardless_key' => '…'],", 'podle ceníku GoCardless', 'bank-psd2', ''],
     'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 120 Kč za list vlastnictví; ČÚZK účtuje 100 Kč).', [
         'Na nahlizenidokn.cuzk.gov.cz → „Dálkový přístup“ podejte žádost o účet dálkového přístupu pro firmu (smlouva s ČÚZK, placený přístup).',
         'Po schválení si v aplikaci DP vytvořte uživatele pro webové služby (WSDP) a zapište si přihlašovací jméno a heslo.',

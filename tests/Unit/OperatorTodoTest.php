@@ -11,7 +11,7 @@ final class OperatorTodoTest extends TestCase
     public function testItemsHaveDetailedStepsAndKnownBeta(): void
     {
         $items = operator_todo();
-        foreach (['cron', 'katastr-api', 'api-klic', 'provozovatel', 'sso-google', 'sso-microsoft', 'sso-facebook', 'sms', 'psd2', 'katastr', 'exekuce', 'bankid', 'google-play', 'isir'] as $k) {
+        foreach (['cron', 'katastr-api', 'api-klic', 'provozovatel', 'sso-google', 'sso-microsoft', 'sso-facebook', 'sms', 'katastr', 'exekuce', 'bankid', 'google-play', 'isir'] as $k) {
             $this->assertArrayHasKey($k, $items, $k);
         }
         foreach ($items as $k => $t) {

@@ -89,7 +89,6 @@ $importForm = function () use ($example) { ?>
         <a class="btn btn-ghost" href="<?= url('/admin/banka') ?>"><?= $fioAccounts ? 'Bankovní účty' : 'Připojit účet ve Fio' ?></a>
       </div>
     </div>
-    <?php if (is_file(__DIR__ . '/../ext/bank/_panel.php')) { require __DIR__ . '/../ext/bank/_panel.php'; } ?>
     <?php if ($bankTx): ?>
     <h3>Příchozí platby <small class="muted">(nespárované nahoře)</small></h3>
     <div class="table-wrap"><table class="table bank-tx"><thead><tr><th>Datum</th><th>Částka</th><th>VS</th><th>Od</th><th>Jednotka</th></tr></thead><tbody>

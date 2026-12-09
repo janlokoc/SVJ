@@ -409,7 +409,7 @@ final class CreditTest extends TestCase
         $this->assertStringNotContainsString('490 Kč</strong><br><small class="muted">za shromáždění', $html, 'online meeting has no price');
         $this->assertStringContainsString('1,50 Kč', $html);
         $this->assertStringContainsString('Hlídání insolvencí vlastníků', $html);
-        $this->assertStringContainsString('v ceně – Premium', $html);
+        $this->assertStringNotContainsString('PSD2', $html);
         $this->assertMatchesRegularExpression('~Hlídání insolvencí vlastníků.*?v ceně – Standard i Premium~s', $html);
         $this->assertMatchesRegularExpression('~Shromáždění online<.*?v ceně – Standard i Premium \(plně online i hybridně\)~s', $html);
         $this->assertStringContainsString('v ceně – všechny edice', $html);

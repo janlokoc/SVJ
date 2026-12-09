@@ -266,7 +266,6 @@ function edition_price(string $edition, array|int|null $size = null): int
 const BETA_FEATURES = [
     'insolvence' => ['Hlídání insolvencí vlastníků', '/admin/insolvence', 'isir_enabled'],
     'sms' => ['SMS zprávy vlastníkům', '/admin/sms', ''],   // Modul C: placené SMS přes bránu (GoSMS/BulkGate), kredit v konzoli /sms
-    'bank-psd2' => ['Propojení s účty u dalších bank (PSD2)', '/admin/platby/banky', ''],   // Modul C: GoCardless Bank Account Data
     'shromazdeni-online' => ['Shromáždění online', '/admin/shromazdeni-online', ''],
     'katastr' => ['Sledování změn v katastru (WSDP ČÚZK, placené)', '/admin/rejstriky/katastr', ''],
     'exekuce' => ['Lustrace v Centrální evidenci exekucí (placené)', '/admin/rejstriky/exekuce', ''],
@@ -304,7 +303,6 @@ function beta_ready(string $key): bool
     }
     return match ($key) {
         'sms' => function_exists('sms_gateway_ready') && function_exists('sms_provider_name') && sms_gateway_ready() && (sms_provider_name() !== 'log' || is_staging()),
-        'bank-psd2' => function_exists('psd2_configured') && psd2_configured(),
         'katastr' => function_exists('rej_katastr_configured') && rej_katastr_configured(),
         'exekuce' => function_exists('rej_cee_configured') && rej_cee_configured(),
         'sso' => function_exists('sso_configured') && sso_configured() !== [],

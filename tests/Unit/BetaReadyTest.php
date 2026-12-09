@@ -6,7 +6,7 @@ namespace Tests\Unit;
 use Tests\TestCase;
 
 /**
- * Funkce v betě, ke které provozovatel nemá přístupy ke službě (SMS brána, PSD2, katastr, exekuce, SSO, Bank iD),
+ * Funkce v betě, ke které provozovatel nemá přístupy ke službě (SMS brána, katastr, exekuce, SSO, Bank iD),
  * se domu nenabízí k vyzkoušení – zůstává v „Připravujeme“, aby si nikdo nemyslel, že ji zkusí a bude fungovat.
  */
 final class BetaReadyTest extends TestCase
@@ -32,7 +32,7 @@ final class BetaReadyTest extends TestCase
 
     public function testFeaturesWithoutServiceAccessStayPlanned(): void
     {
-        foreach (['sms', 'bank-psd2', 'katastr', 'exekuce', 'sso', 'bankid'] as $k) {
+        foreach (['sms', 'katastr', 'exekuce', 'sso', 'bankid'] as $k) {
             pset_save('beta_' . $k, 'beta');
             $this->assertFalse(beta_ready($k), $k . ': testy nemají přístupy ke službě');
             $this->assertFalse(beta_visible($k), $k . ': v betě, ale bez přístupů se domu nenabízí');

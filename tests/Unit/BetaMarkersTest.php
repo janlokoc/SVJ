@@ -98,7 +98,7 @@ final class BetaMarkersTest extends TestCase
         $this->assertSame('on', $all['beta_sso'], 'launched stays launched');
         $this->assertSame('beta', $all['beta_katastr']);
         $this->assertArrayNotHasKey('beta_insolvence', $all, 'legacy switch already on');
-        foreach (['bank-psd2', 'shromazdeni-online', 'exekuce', 'bankid'] as $k) {
+        foreach (['shromazdeni-online', 'exekuce', 'bankid'] as $k) {
             $this->assertSame('beta', $all['beta_' . $k], $k);
         }
         $this->assertSame(array_keys(BETA_FEATURES), array_values(array_intersect(array_keys(BETA_FEATURES), ['insolvence', 'sms', 'bank-psd2', 'shromazdeni-online', 'katastr', 'exekuce', 'sso', 'bankid'])), 'migration covers every beta feature');

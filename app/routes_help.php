@@ -20,7 +20,6 @@ const HELP = [
     'api-a-mcp' => ['API a MCP: AI asistent, napojení dodavatelů a převod obsahu', 'Připojení AI asistenta přihlášením (bez klíče), klíč pro odečtovou firmu nebo účetní; převod obsahu starého webu přes API nebo MCP.', true, ['/admin/api']],
     'pohoda-konto' => ['Konto bytu z POHODY', 'Jak z POHODY nahrát předpisy záloh, pohledávky a platby, aby je vlastníci viděli u svého bytu.', true, ['/admin/platby']],
     'ucetnictvi' => ['Propojení s účetnictvím (POHODA, Money, ABRA Flexi)', 'Export adresáře, předpisů a plateb do účetnictví a import z programu správy domů.', false, ['/admin/ucetnictvi']],
-    'propojeni-banky' => ['Propojení s účty u dalších bank', 'Automatické stahování plateb z ČS, KB, ČSOB a dalších bank přes rozhraní PSD2.', false, ['/admin/platby'], ['bank-psd2']],
     'sms-zpravy' => ['SMS zprávy vlastníkům', 'Kredit, výběr příjemců a odeslání SMS při havárii nebo odstávce.', false, ['/admin/sms'], ['sms']],
     'katastr-a-rejstriky' => ['Katastr, insolvence a exekuce', 'Hlídání změn v katastru, insolvencí vlastníků a ověření v Centrální evidenci exekucí.', false, ['/admin/rejstriky'], ['katastr', 'insolvence', 'exekuce']],
     'data-a-smlouva' => ['Data domu a smlouva o zpracování', 'Export všech dat webu a smlouva o zpracování osobních údajů pro dokumentaci GDPR.', false, ['/admin/data-domu']],

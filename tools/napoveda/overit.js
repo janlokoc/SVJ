@@ -561,7 +561,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
     // ---------- Funkce beta programu a zkušební protějšky cizích služeb ----------
     // Funkce v betě se zapnou jen pro tento běh (dočasná složka – ostrý web se nemění) a na konci se zase vypnou.
-    const BETAS = ['sms', 'bank-psd2', 'shromazdeni-online', 'katastr', 'exekuce', 'insolvence', 'sso', 'bankid'];
+    const BETAS = ['sms', 'shromazdeni-online', 'katastr', 'exekuce', 'insolvence', 'sso', 'bankid'];
     BETAS.forEach((k) => pset('beta_' + k, 'on'));
     pset('contact_email', 'provoz@example.cz');
     // Cizí služby (SMS brána, poskytovatel bankovních dat, katastr, rejstříky) se nevolají: místo nich odpovídá tento místní server
@@ -571,7 +571,6 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const fakeLog = [];
     const smsSent = [];
     const SMS_REJECT = '+420606555666';
-    const gc = { n: 0, req: {}, tx: [] };
     // Fio API (dokumentace https://www.fio.cz/docs/cz/API_Bankovnictvi.pdf, kap. 5 a 6): pohyby JSON a import příkazů.
     const fio = { tx: [], balance: 185400, imports: [] };
     const fioCol = (v, id) => (v === undefined || v === null ? null : { value: v, name: '', id });
@@ -592,14 +591,6 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       // GoSMS.cz (https://doc.gosms.eu/): token a odeslání zprávy; jedno číslo brána „odmítne“.
       if (p === '/gosms/oauth/v2/token') return json(200, { access_token: 'SMS-TOKEN', expires_in: 3600 });
       if (p === '/gosms/api/v1/messages') { const m = JSON.parse(body); smsSent.push(m); return json(201, { recipients: { invalid: m.recipients === SMS_REJECT ? [SMS_REJECT] : [] }, link: 'api/v1/messages/' + smsSent.length }); }
-      // GoCardless Bank Account Data (API v2)
-      if (p === '/gc/token/new/') return json(200, { access: 'GC-ACCESS', access_expires: 86400, refresh: 'GC-REFRESH', refresh_expires: 2592000 });
-      if (p === '/gc/institutions/') return json(200, JSON.parse(fixture('modc/institutions_cz.json')));
-      if (p === '/gc/agreements/enduser/') return json(201, { id: 'agr-' + (gc.n + 1), ...JSON.parse(body) });
-      if (p === '/gc/requisitions/' && req.method === 'POST') { const r = JSON.parse(body); const id = 'req-' + (++gc.n); gc.req[id] = r; gc.last = id; return json(201, { id, status: 'CR', link: 'https://ob.gocardless.com/psd2/start/' + id + '/' + r.institution_id }); }
-      if (/^\/gc\/requisitions\/req-\d+\/$/.test(p)) { const id = p.split('/')[3]; if (req.method === 'DELETE') return json(200, { summary: 'Requisition deleted' }); return json(200, { id, status: 'LN', accounts: ['acc-1'], reference: gc.req[id]?.reference }); }
-      if (p === '/gc/accounts/acc-1/') return json(200, JSON.parse(fixture('modc/account.json')));
-      if (p === '/gc/accounts/acc-1/transactions/') return json(200, { transactions: { booked: gc.tx, pending: [] } });
       // Centrální evidence exekucí (API v4)
       if (p === '/cee/auth') return json(200, { token_value: 'CEE-TOKEN', valid_for: '127.0.0.1', valid_till: new Date(Date.now() + 3600000).toISOString().slice(0, 19).replace('T', ' '), data_source: 'regular' });
       if (p === '/cee/search') return json(200, { data: [{ ex_cislo: '999EX120/23', datum_zapisu: '2023-10-18', posledni_uprava: 'Pravomocná exekuce', date_vydano: '2023-10-18', subjects: [{ typ_osoby: 'F', jmeno: 'Tomáš Dvořák', datum_narozeni: '1980-05-12' }] }], info: { cena: { zaplaceno: '15 Kč' } }, status: 200 });
@@ -615,9 +606,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       json(404, {});
     }); }).listen(FAKE_PORT, '127.0.0.1');
     // Cizí weby v prohlížeči (videohovor, banka, přihlášení u poskytovatelů) se neotevírají – místo nich je prázdná zkušební stránka.
-    const offline = async (ctx) => ctx.route(/^https:\/\/(meet\.jit\.si|ob\.gocardless\.com|accounts\.google\.com|login\.microsoftonline\.com|appleid\.apple\.com|www\.facebook\.com)\//, (r) => {
+    const offline = async (ctx) => ctx.route(/^https:\/\/(meet\.jit\.si|accounts\.google\.com|login\.microsoftonline\.com|appleid\.apple\.com|www\.facebook\.com)\//, (r) => {
       const url = r.request().url();
-      if (url.startsWith('https://ob.gocardless.com/')) { const id = url.split('/')[5]; const q = gc.req[id]; return r.fulfill({ status: 200, contentType: 'text/html', body: `<!doctype html><title>Zkušební banka</title><p>Zkušební banka (ověřovací běh): <a id="souhlas" href="${q.redirect}?ref=${q.reference}">Souhlasím se sdílením pohybů</a></p>` }); }
       return r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Zkušební stránka</title><p>Cizí služba – v ověřovacím běhu se neotevírá.</p>' });
     });
     await offline(admin.context()); await offline(owner.context());
@@ -1520,56 +1510,6 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('V edici Zdarma web po stažení napíše, kdy bude možný další export (jednou za 30 dní).');
       await owner.goto(T + '/muj-ucet'); await owner.click('a:has-text("Moje údaje a soukromí")');
       check((await text(owner)).includes('Moje údaje a soukromí'), 'vlastní údaje v Můj účet');
-    }
-
-    // ---------- Propojení s účty u dalších bank (PSD2) ----------
-    begin('propojeni-banky', 'Přihlášení do internetového bankovnictví a souhlas na webu banky jsme ověřit nemohli – jde o cizí weby a skutečný účet. Místo poskytovatele bankovních dat (GoCardless) odpovídala zkušební služba podle jeho zveřejněné dokumentace a místo banky zkušební stránka, která rovnou vrátila zpět na web. Ověřeno je vše na straně webu.');
-    {
-      await admin.goto(T + '/admin/platby');
-      check(!(await admin.$('#banka .psd2-panel a:has-text("Propojit účet")')), 'bez nastavení u provozovatele se propojení nenabízí (zůstává v Připravujeme)');
-      setCfg('bank', { ...(cfg.bank || {}), gocardless_id: 'zkouska', gocardless_key: 'zkouska', gocardless_url: FAKE + '/gc' });
-      await admin.reload();
-      await admin.click('#banka .psd2-panel a:has-text("Propojit účet u ČS, KB, ČSOB a dalších bank")');
-      gc.tx = [
-        { transactionId: 'CS-1', bookingDate: today, transactionAmount: { amount: '3000.00', currency: 'CZK' }, debtorName: 'Tomáš Dvořák', endToEndId: '/VS4803/SS/KS0308', remittanceInformationUnstructured: 'Zaloha' },
-        { transactionId: 'CS-2', bookingDate: today, transactionAmount: { amount: '1200.00', currency: 'CZK' }, debtorName: 'Eva Svobodová', remittanceInformationUnstructured: 'zaloha byt 4' },
-      ];
-      await admin.reload();
-      check((await admin.$$eval('[name=institution] option', (o) => o.map((x) => x.textContent))).includes('Česká spořitelna'), 'seznam bank');
-      await admin.selectOption('[name=institution]', 'CESKA_SPORITELNA_GIBACZPX'); await Promise.all([admin.waitForURL('https://ob.gocardless.com/**'), admin.click('button:has-text("Pokračovat do banky")')]); await Promise.all([admin.waitForURL(/\/admin\/platby(#banka)?$/), admin.click('#souhlas')]);
-      const fl = await flash(admin);
-      check(admin.url().includes('/admin/platby') && fl.includes('Účet u banky Česká spořitelna je propojený (1 účet). Nových plateb 2, spárováno 1.'), 'propojeno a hned stažené platby: ' + fl+ ' ' + admin.url());
-      const agr = JSON.parse(fakeLog.find((x) => x.path === '/gc/agreements/enduser/').body);
-      check(agr.max_historical_days === 90 && agr.access_valid_for_days === 90 && agr.access_scope.join() === 'details,transactions', 'souhlas jen pro čtení na 90 dní');
-      const btx = await text(admin, '#banka');
-      check(btx.includes('Příchozí platby') && btx.includes('Tomáš Dvořák') && (await admin.locator('.bank-tx tr.is-unmatched', { hasText: 'Eva Svobodová' }).count()) === 1, 'spárovaná platba a nespárovaná k ručnímu přiřazení');
-      step('Platby na jednotku → „Propojit účet u ČS, KB, ČSOB a dalších bank“: bez nastavení u provozovatele web jen oznámí, že propojení není nastavené. S nastavením: výběr banky, „Pokračovat do banky“, návrat z banky – web načetl účet a hned stáhl 2 platby; platba s VS 4803 se spárovala, platba bez VS zůstala nahoře v Příchozích platbách k ručnímu přiřazení. Souhlas je jen pro čtení (údaje o účtu a pohyby) na 90 dní.');
-      await admin.goto(T + '/admin/platby/banky');
-      const card = admin.locator('section.card').first();
-      check((await card.textContent()).includes('Propojeno') && (await card.textContent()).includes('123456789/0300') && (await card.textContent()).includes(czDate(plusDays(90))), 'propojení: účet a platnost souhlasu');
-      await shot(card, 'banka-psd2-1-propojeno.jpg');
-      for (let i = 0; i < 3; i++) { await card.locator('button:has-text("Stáhnout teď")').click(); }
-      check((await flash(admin)).includes('nových plateb 0'), 'Stáhnout teď: nic dvakrát');
-      await card.locator('button:has-text("Stáhnout teď")').click();
-      check((await flash(admin)).includes('už dnes byl stažen 4×'), 'páté stažení za den web nepustí: ' + await flash(admin));
-      check(fakeLog.filter((x) => x.path === '/gc/accounts/acc-1/transactions/').length === 4, '4 stažení za den');
-      step('„Stáhnout teď“ stáhlo platby znovu bez zdvojení; po 4 staženích za den (včetně prvního) web další stažení nepustí.');
-      const m0 = mailLen();
-      run(`UPDATE psd2_links SET valid_until = '${plusDays(14)}'`); await daily();
-      run(`UPDATE psd2_links SET valid_until = '${plusDays(3)}'`); await daily();
-      check(mailsSince(m0, who.admin).filter((m) => m.subject.startsWith('Obnovte propojení s bankou')).length === 2, 'e-mail 14 a 3 dny před koncem souhlasu');
-      await admin.reload();
-      check((await text(admin, 'section.card')).includes('Souhlas vyprší'), 'upozornění na konec souhlasu');
-      step('14 a 3 dny před koncem souhlasu přišel správcům e-mail „Obnovte propojení s bankou“.');
-      const txCount = sql('SELECT COUNT(*) FROM bank_tx');
-      await admin.selectOption('[name=institution]', 'CESKA_SPORITELNA_GIBACZPX'); await Promise.all([admin.waitForURL('https://ob.gocardless.com/**'), admin.click('button:has-text("Pokračovat do banky")')]); await Promise.all([admin.waitForURL(/\/admin\/platby(#banka)?$/), admin.click('#souhlas')]);
-      check((await flash(admin)).includes('Nových plateb 0') && sql('SELECT COUNT(*) FROM bank_tx') === txCount, 'nové propojení platby nezdvojí');
-      await admin.goto(T + '/admin/platby/banky');
-      await admin.locator('section.card').nth(1).locator('button:has-text("Zrušit propojení")').click();
-      check((await flash(admin)).includes('je zrušené. Už stažené platby zůstávají') && sql('SELECT COUNT(*) FROM bank_tx') === txCount && fakeLog.some((x) => x.method === 'DELETE'), 'zrušení propojení, platby zůstaly');
-      step('Obnovení: banka připojená znovu – platby se nezapočítaly dvakrát; staré propojení „Zrušit propojení“ ukončilo přístup a stažené platby zůstaly.');
-      await admin.goto(T + '/admin/platby');
-      check(!!(await admin.$('form:has([value=bank_upload])')), 'nahrávání výpisu funguje dál');
     }
 
     // ---------- Katastr, insolvence a exekuce ----------
