@@ -11,11 +11,14 @@ declare(strict_types=1);
  */
 
 /**
- * Zavolá model: vrací ['text' => …, 'truncated' => bool] nebo ['error' => srozumitelná věta]. Úspěšné volání
+ * Zavolá model ($attach = bloky obrázku / PDF před zadáním, např. sken faktury): vrací ['text' => …, 'truncated' => bool] nebo ['error' => srozumitelná věta]. Úspěšné volání
  * se započte do limitu webu a zapíší se spotřebované tokeny.
  */
-function aif_call(string $system, string $prompt, int $maxTokens, string $what = 'AI zpracování dokumentu'): array
+function aif_call(string $system, string $prompt, int $maxTokens, string $what = 'AI zpracování dokumentu', array $attach = []): array
 {
+    if (isset($GLOBALS['AIF_FAKE']) && is_callable($GLOBALS['AIF_FAKE'])) {
+        return ($GLOBALS['AIF_FAKE'])($system, $prompt, $maxTokens, $attach);   // jen unit testy: bez služby AI
+    }
     if (!ai_available()) {
         return ['error' => 'AI není na tomto webu zapnutá.'];
     }
@@ -28,7 +31,7 @@ function aif_call(string $system, string $prompt, int $maxTokens, string $what =
     $cfg = ai_settings();
     try {
         $client = new \Anthropic\Client(apiKey: $cfg['key'], baseUrl: $cfg['base_url'] !== '' ? $cfg['base_url'] : null);
-        $message = $client->beta->messages->create(...ai_fallback_args($cfg['model']), maxTokens: max(256, min(16000, $maxTokens)), messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'],
+        $message = $client->beta->messages->create(...ai_fallback_args($cfg['model']), maxTokens: max(256, min(16000, $maxTokens)), messages: [['role' => 'user', 'content' => $attach ? [...$attach, ['type' => 'text', 'text' => $prompt]] : $prompt]], model: $cfg['model'],
             system: $system, outputConfig: ['effort' => 'low'], requestOptions: ai_request_options($cfg));
     } catch (Throwable $e) {
         error_log('SVJ web, AI blok F: ' . $e->getMessage());

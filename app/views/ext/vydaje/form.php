@@ -37,6 +37,7 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
     <?php endif ?>
   </section>
   <?php endif ?>
+  <?php if (!empty($aiNote)): ?><p class="vyd-ai-note" role="status" data-flash><?= e($aiNote) ?></p><?php endif ?>
   <form method="post" enctype="multipart/form-data" class="card form" action="<?= url($id ? '/admin/vydaje/' . $id : '/admin/vydaje/nova') ?>">
     <?= csrf_field() ?>
     <div class="form-row">
@@ -71,6 +72,11 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
     <?php if ((int) $v['repair_id'] && $id): ?><p class="hint"><a href="<?= url('/admin/opravy/' . (int) $v['repair_id']) ?>">Otevřít opravu</a></p><?php endif ?>
     <label>Popis <textarea name="description" rows="2" maxlength="2000" placeholder="Např. Úklid společných prostor – listopad"><?= e($v['description']) ?></textarea></label>
     <label>Soubor faktury (PDF, sken) <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>"></label>
+    <?php if (!$id && function_exists('aifak_on') && aifak_on()): ?>
+    <div class="vyd-ai"><button class="btn btn-ghost" type="submit" name="do" value="ai" formnovalidate>Vyplnit z faktury pomocí AI</button> <span class="tag tag-beta">Beta</span>
+      <p class="hint">Vyberte soubor faktury (PDF nebo fotku) a klepněte – AI doplní dodavatele, DIČ, číslo, data, částku, účet a VS do prázdných polí. Údaje zkontrolujte podle faktury; nic se neuloží, dokud nedáte Uložit fakturu. Platí se z kreditu služeb jako ostatní AI funkce.</p></div>
+    <?php endif ?>
+    <?php if (!empty($aiFile)): ?><p class="hint"><input type="hidden" name="ai_file" value="1">K faktuře se přiloží soubor <strong><?= e((string) $aiFile[1]) ?></strong> (nahraný pro AI). Jiný soubor ho nahradí.</p><?php endif ?>
     <?php if ($v['filename'] !== ''): ?><p class="hint">Uloženo: <a href="<?= url('/admin/vydaje/' . $id . '/soubor') ?>" target="_blank" rel="noopener"><?= e($v['original_name']) ?></a>. Nový soubor ho nahradí.
       <label class="check"><input type="checkbox" name="remove_file" value="1"> odstranit soubor</label></p><?php endif ?>
     <p class="hint">Soubor faktury vidí jen správci webu a kontrolní komise.</p>

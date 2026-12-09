@@ -271,6 +271,8 @@ const BETA_FEATURES = [
     'exekuce' => ['Lustrace v Centrální evidenci exekucí (placené)', '/admin/rejstriky/exekuce', ''],
     'sso' => ['Přihlášení přes Google, Microsoft a Facebook', '/muj-ucet#sso', ''],
     'bankid' => ['Hlasování s ověřením přes Bank iD (per rollam)', '/admin/hlasovani', ''],
+    // 4. položka = výchozí stav, dokud ho provozovatel v konzoli nezmění (jinak vypnuto).
+    'ai-faktury' => ['AI vytěžování faktur (Výdaje)', '/admin/vydaje/nova', '', 'beta'],
 ];
 const BETA_STAGES = ['off' => 'vypnuto', 'beta' => 'beta – jen Premium', 'on' => 'spuštěno'];
 
@@ -284,7 +286,7 @@ function beta_stage(string $key): string
         return $s;
     }
     $legacy = BETA_FEATURES[$key][2];
-    return $legacy !== '' && pset($legacy) === '1' ? 'on' : 'off';
+    return $legacy !== '' && pset($legacy) === '1' ? 'on' : (BETA_FEATURES[$key][3] ?? 'off');
 }
 /** Edice Premium (nebo web mimo předplatné). */
 function beta_premium(): bool

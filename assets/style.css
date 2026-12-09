@@ -3258,3 +3258,8 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .zar-park { margin-top: .6rem; }
 .status-bad { background: color-mix(in srgb, var(--bad, #b3261e) 14%, transparent); color: var(--bad, #b3261e); }
 .vyd-dph { margin: .4rem 0; }
+
+/* AI vytěžování faktur (Výdaje → Nová faktura) */
+.vyd-ai { margin: .25rem 0 .75rem; }
+.vyd-ai .hint { margin-top: .35rem; }
+.vyd-ai-note { background: var(--accent-soft, #eef6ee); border-left: 4px solid var(--accent, #2f7d4f); padding: .6rem .8rem; border-radius: 6px; }

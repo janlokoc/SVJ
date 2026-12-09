@@ -42,6 +42,8 @@ final class OnboardingTipsTest extends TestCase
             q('INSERT INTO settings (`key`, value) VALUES (?,?)', [$r['key'], $r['value']]);
         }
         setting('__reset');
+        pq("DELETE FROM platform_settings WHERE key = 'beta_ai-faktury'");
+        pset('__reset');
         if ($this->savedBeta === null) {
             pq("DELETE FROM platform_settings WHERE key = 'beta_insolvence'");
             pset('__reset');
@@ -165,6 +167,10 @@ final class OnboardingTipsTest extends TestCase
         $this->assertArrayNotHasKey('revize', $tips, 'demo house has maintenance');
         foreach ($tips as $k => $t) {
             $added = self::ADDED[$k] ?? '';
+            if (!empty($t['beta'])) {
+                $this->assertTrue($t['new'], "$k: beta tip is always new");
+                continue;
+            }
             $this->assertSame($added !== '' && $added >= date('Y-m-d', time() - 60 * 86400), $t['new'], "$k: new for 60 days after it was added");
         }
 
@@ -198,6 +204,7 @@ final class OnboardingTipsTest extends TestCase
         self::set('isir_ico', null);
         $this->assertSame('premium', plan_edition());
         $this->assertArrayNotHasKey('beta-insolvence', feature_tips(), 'feature off by default');
+        pset_save('beta_ai-faktury', 'off');   // jiná funkce s výchozí betou by tip předběhla
 
         pset_save('beta_insolvence', 'beta');
         $tips = feature_tips();

@@ -101,7 +101,8 @@ final class BetaMarkersTest extends TestCase
         foreach (['shromazdeni-online', 'exekuce', 'bankid'] as $k) {
             $this->assertSame('beta', $all['beta_' . $k], $k);
         }
-        $this->assertSame(array_keys(BETA_FEATURES), array_values(array_intersect(array_keys(BETA_FEATURES), ['insolvence', 'sms', 'bank-psd2', 'shromazdeni-online', 'katastr', 'exekuce', 'sso', 'bankid'])), 'migration covers every beta feature');
+        $migrated = array_keys(array_filter(BETA_FEATURES, fn($f) => !isset($f[3])));   // novější funkce mají výchozí stav v BETA_FEATURES[..][3]
+        $this->assertSame($migrated, array_values(array_intersect(array_keys(BETA_FEATURES), ['insolvence', 'sms', 'bank-psd2', 'shromazdeni-online', 'katastr', 'exekuce', 'sso', 'bankid'])), 'migration covers every beta feature');
     }
 
     /** „Připravujeme“ nenabízí funkce, které dům už má v betě; veřejný web služby jen ty spuštěné (beta je navenek „připravujeme“). */

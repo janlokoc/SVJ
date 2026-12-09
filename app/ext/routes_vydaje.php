@@ -32,7 +32,35 @@ $vydForm = function (int $id = 0) {
         $v = array_merge($v, ['repair_id' => $rid, 'category' => 'opravy', 'supplier_id' => (int) $r['supplier_id'], 'supplier_name' => (string) $r['supplier_name'], 'description' => (string) $r['title']]);
     }
     $errors = [];
-    if ($GLOBALS['METHOD'] === 'POST') {
+    $aiNote = null;
+    if ($GLOBALS['METHOD'] === 'POST' && !$id && post('do') === 'ai' && function_exists('aifak_on') && aifak_on()) {
+        // AI vytěžování faktury (app/ext/aifaktura_lib.php): jen návrh do formuláře, nic se neukládá.
+        $v = array_merge($v, array_intersect_key($_POST, array_flip(['supplier_id', 'supplier_name', 'supplier_dic', 'number', 'issued_on', 'due_on', 'amount', 'category', 'pay_account', 'pay_vs', 'description', 'vat', 'status', 'paid_on', 'needs_approval', 'repair_id', 'contract_id'])));
+        $v['amount'] = (float) str_replace([' ', ','], ['', '.'], (string) ($v['amount'] ?? 0));
+        $file = ($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE ? store_upload($_FILES['file']) : ($_SESSION['vyd_ai_file'] ?? null);
+        if (is_string($file)) {
+            $errors[] = 'Soubor faktury: ' . $file;
+        } elseif (!$file) {
+            $errors[] = 'Vyberte soubor faktury (PDF nebo fotku), ze kterého má AI údaje vyčíst.';
+        } else {
+            if (($old = $_SESSION['vyd_ai_file'] ?? null) && $old[0] !== $file[0]) {
+                @unlink(UPLOAD_DIR . '/' . basename((string) $old[0]));
+            }
+            $_SESSION['vyd_ai_file'] = $file;
+            $r = aifak_extract(UPLOAD_DIR . '/' . basename((string) $file[0]), pathinfo((string) $file[0], PATHINFO_EXTENSION));
+            if (isset($r['error'])) {
+                $errors[] = $r['error'];
+            } else {
+                [$v, $filled] = aifak_fill($v, $r['fields']);
+                $aiNote = ($filled ? 'Vyplněno z faktury: ' . count($filled) . ' ' . (count($filled) === 1 ? 'údaj' : (count($filled) < 5 ? 'údaje' : 'údajů')) . '. Zkontrolujte je podle faktury a uložte.' : 'Na faktuře se nenašlo nic, co by ve formuláři chybělo.')
+                    . (isset($r['note']) ? ' ' . $r['note'] : '') . (!empty($r['demo']) ? ' (Ukázka bez AI.)' : '');
+                audit('AI vytěžení faktury', mb_substr((string) $file[1], 0, 120));
+            }
+        }
+        if ($errors) {
+            http_response_code(422);
+        }
+    } elseif ($GLOBALS['METHOD'] === 'POST') {
         [$d, $errors] = vyd_validate($_POST);
         $file = null;
         if (!$errors && ($_FILES['file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
@@ -42,12 +70,16 @@ $vydForm = function (int $id = 0) {
                 $file = null;
             }
         }
+        if (!$id && !$file && post('ai_file') === '1' && is_array($_SESSION['vyd_ai_file'] ?? null)) {
+            $file = $_SESSION['vyd_ai_file'];   // soubor nahraný pro vytěžení AI se přiloží k faktuře
+        }
         if (!$errors) {
             if ($id && post('remove_file') === '1' && !$file) {
                 vyd_file_remove($id);
             }
             [$newId, $err] = vyd_save($d, $id, $me, $file);
             if ($err === null) {
+                unset($_SESSION['vyd_ai_file']);
                 if (function_exists('dph_check_invoice')) {
                     dph_check_invoice($newId);   // registr plátců DPH (app/ext/dph_lib.php); bez DIČ nic nedělá
                 }
@@ -56,7 +88,7 @@ $vydForm = function (int $id = 0) {
                 flash('Uloženo.' . ($saved['approval'] === 'pending' ? ($v['approval'] === 'approved' ? ' Změnila se částka nebo dodavatel, faktura proto znovu čeká na schválení.' : ' Faktura čeká na schválení výborem; schvalovatelé dostali e-mail.') : ''));
                 redirect('/admin/vydaje/' . $newId);
             }
-            if ($file) {
+            if ($file && ($file[0] ?? '') !== ($_SESSION['vyd_ai_file'][0] ?? null)) {
                 @unlink(UPLOAD_DIR . '/' . basename((string) $file[0]));
             }
             $errors[] = $err;
@@ -64,7 +96,7 @@ $vydForm = function (int $id = 0) {
         http_response_code(422);
         $v = array_merge($v, $d);
     }
-    render('ext/vydaje/form', ['title' => $id ? 'Faktura' . ($v['number'] !== '' ? ' ' . $v['number'] : '') . ' – ' . vyd_supplier_label($v) : 'Nová faktura', 'v' => $v, 'id' => $id, 'errors' => $errors, 'suppliers' => modf_suppliers(),
+    render('ext/vydaje/form', ['title' => $id ? 'Faktura' . ($v['number'] !== '' ? ' ' . $v['number'] : '') . ' – ' . vyd_supplier_label($v) : 'Nová faktura', 'v' => $v, 'id' => $id, 'errors' => $errors, 'aiNote' => $aiNote, 'aiFile' => !$id ? ($_SESSION['vyd_ai_file'] ?? null) : null, 'suppliers' => modf_suppliers(),
         'repairs' => vyd_repairs(), 'contracts' => vyd_contracts(), 'canApprove' => vyd_can_approve($me), 'approvers' => vyd_approvers()]);
 };
 $route('GET', '/admin/vydaje/nova', $vydForm);
