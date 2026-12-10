@@ -128,7 +128,7 @@ final class BetaMarkersTest extends TestCase
 
     public function testPlannedFeaturesWaitingOnOperatorHaveDetails(): void
     {
-        foreach (['prihlaseni', 'banky-api', 'ocr', 'mobilni-aplikace', 'bankid-podpis'] as $k) {
+        foreach (['prihlaseni', 'banky-api', 'ocr', 'mobilni-aplikace'] as $k) {
             $this->assertArrayHasKey($k, PLANNED_FEATURES, $k);
             $this->assertCount(4, PLANNED_FEATURES[$k], $k);
             foreach (['lead', 'problem', 'how', 'note'] as $part) {
@@ -137,5 +137,6 @@ final class BetaMarkersTest extends TestCase
         }
         $this->assertSame(['sso'], PLANNED_BETA['prihlaseni'], 'spuštěné přihlášení z Připravujeme zmizí');
         $this->assertStringContainsString('bez poplatků za platbu', PLANNED_FEATURES['banky-api'][2]);
+        $this->assertCount(1, array_filter(PLANNED_FEATURES, fn($f) => str_contains($f[0], 'bankov')), 'bankovní identita jen jednou');
     }
 }

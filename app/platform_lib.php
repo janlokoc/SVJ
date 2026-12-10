@@ -2659,7 +2659,6 @@ const PLANNED_FEATURES = [
     'banky-api' => ['Přímé napojení dalších bank', 'Pohyby z účtu u České spořitelny, KB, ČSOB, Raiffeisenbank nebo MONETA se budou stahovat samy, jako dnes u Fio.', 'Premium · v ceně, bez poplatků za platbu', 'Napojení dalších bank'],
     'ocr' => ['Hledání i v naskenovaných dokumentech', 'Web přečte text i z naskenovaných PDF a fotek, takže je najde hledání i AI pomocník.', 'všechny edice · v ceně', 'Hledání ve skenech'],
     'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'všechny edice · zdarma', 'Mobilní aplikace'],
-    'bankid-podpis' => ['Hlas podepsaný přes bankovní identitu', 'Hlas per rollam s elektronickým podpisem pro rozhodnutí, kde je potřeba nejvyšší jistota.', 'z kreditu služeb · cenu upřesníme', 'Podepsaný hlas'],
 ];
 /** Které funkce beta programu „připravovanou“ funkci nahrazují: jakmile je některá vidět, mezi připravovanými se už nenabízí. */
 const PLANNED_BETA = ['sms' => ['sms'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence', 'exekuce'], 'bankid' => ['bankid'], 'prihlaseni' => ['sso']];
@@ -2715,7 +2714,7 @@ const PLANNED_DETAILS = [
     'bankid' => [
         'lead' => 'Hlasující se ověří přes svou banku – stejně jako na úřadech.',
         'problem' => 'U hlasování mimo zasedání (per rollam) se dá namítnout, že hlasoval někdo jiný než vlastník. U běžných věcí to nevadí, u půjčky, velké rekonstrukce nebo změny stanov ale může spor o platnost stát roky.',
-        'how' => ['U vybraného hlasování zapnete ověření bankovní identitou.', 'Vlastník před odesláním hlasu potvrdí totožnost ve svém bankovnictví.', 'K hlasu se uloží záznam o ověření, který obstojí jako důkaz.', 'Ostatní hlasování běží dál bez ověřování, jako dnes.'],
+        'how' => ['U vybraného hlasování zapnete ověření bankovní identitou.', 'Vlastník před odesláním hlasu potvrdí totožnost ve svém bankovnictví.', 'K hlasu se uloží záznam o ověření, který obstojí jako důkaz.', 'Ostatní hlasování běží dál bez ověřování, jako dnes.', 'Pro rozhodnutí s velkými důsledky (úvěr, změna stanov) připravujeme i hlas podepsaný elektronickým podpisem přes banku – cenu upřesníme podle nabídky Bankovní identity.'],
         'note' => 'Platí ho společenství z kreditu služeb podle počtu ověření, 19 Kč bez DPH za jedno; vlastníci za ověření nic neplatí.',
     ],
     'prihlaseni' => [
@@ -2741,12 +2740,6 @@ const PLANNED_DETAILS = [
         'problem' => 'Web domu si dnes jde přidat na plochu telefonu a posílá upozornění. Řada lidí ale hledá aplikaci v obchodě a přidání na plochu nezná – a výbor pak vysvětluje postup každému zvlášť.',
         'how' => ['Obyvatelé si aplikaci stáhnou z App Store nebo Google Play.', 'Při prvním spuštění vyberou svůj dům a přihlásí se.', 'Upozornění na oznámení, havárie a hlasování chodí jako u jiných aplikací.', 'Obsah je stejný jako na webu domu – nic se nevyplňuje dvakrát.'],
         'note' => 'Ve všech edicích zdarma. Schválení aplikace je na Applu a Googlu; termín zveřejnění proto neslibujeme.',
-    ],
-    'bankid-podpis' => [
-        'lead' => 'Hlas per rollam podepsaný elektronickým podpisem přes banku.',
-        'problem' => 'Ověření totožnosti přes banku prokáže, kdo hlasoval. U rozhodnutí s velkými důsledky – úvěr, prodej společných prostor, změna stanov – se ale hodí hlas, který je přímo podepsaný a nedá se později zpochybnit ani pozměnit.',
-        'how' => ['U vybraného hlasování zapnete podepsané hlasy.', 'Vlastník hlas odešle a podepíše ve svém bankovnictví, bez certifikátů a čteček.', 'Podepsaný dokument s hlasem se uloží k hlasování jako důkaz.', 'Ostatní hlasování běží dál jako dnes.'],
-        'note' => 'Platit ho bude společenství z kreditu služeb za každý podpis; cenu upřesníme podle nabídky Bankovní identity. Vlastníci za podpis nic neplatí.',
     ],
 ];
 /** Otisk návštěvníka pro počítání unikátních prokliků; mění se každý den a nedá se z něj zjistit adresa. */
