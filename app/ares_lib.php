@@ -33,6 +33,9 @@ function ares_ico(string $raw): ?string
 /** Jeden požadavek na ARES; vrací dekódovaný JSON, nebo null (nedostupné, chyba, nenalezeno). */
 function ares_request(string $path, ?array $body = null): ?array
 {
+    if (isset($GLOBALS['ARES_FAKE']) && is_callable($GLOBALS['ARES_FAKE'])) {
+        return ($GLOBALS['ARES_FAKE'])($path, $body);   // jen unit testy: bez sítě
+    }
     $url = ares_base() . $path;
     $headers = ['Accept: application/json'];
     if ($body !== null) {

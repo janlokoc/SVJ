@@ -91,6 +91,13 @@ $vydForm = function (int $id = 0) {
                 if (function_exists('dph_check_invoice')) {
                     dph_check_invoice($newId);   // registr plátců DPH (app/ext/dph_lib.php); bez DIČ nic nedělá
                 }
+                if (function_exists('supw_ico_from_dic') && ($ico = supw_ico_from_dic((string) ($d['supplier_dic'] ?? '')))) {
+                    // Hlídání dodavatele v rejstříku (app/ext/supw_lib.php): ověřit hned, pokud nebyl ověřen v posledním týdnu.
+                    $sw = supw_for_dic((string) $d['supplier_dic']);
+                    if (!$sw || (string) $sw['checked_at'] < date('Y-m-d H:i:s', time() - SUPW_EVERY_DAYS * 86400)) {
+                        supw_refresh($ico, (string) ($d['supplier_name'] ?? ''));
+                    }
+                }
                 $saved = vyd_get($newId);
                 audit($id ? 'Úprava faktury' : 'Nová faktura', vyd_supplier_label($saved) . ' · ' . modf_money((float) $saved['amount'], 2) . ($saved['approval'] === 'pending' ? ' · ke schválení' : ''));
                 flash('Uloženo.' . ($saved['approval'] === 'pending' ? ($v['approval'] === 'approved' ? ' Změnila se částka nebo dodavatel, faktura proto znovu čeká na schválení.' : ' Faktura čeká na schválení výborem; schvalovatelé dostali e-mail.') : ''));
