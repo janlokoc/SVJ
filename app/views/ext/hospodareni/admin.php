@@ -2,7 +2,7 @@
 $draft = $rec['status'] === 'draft';
 $checks = $r['checks']; ?>
 <div class="wrap page hosp">
-  <header class="page-head row"><h1>Hospodaření za rok <?= $y ?></h1>
+  <header class="page-head row"><h1>Hospodaření za rok <?= $y ?></h1> <span class="no-print"><?= help_link('hospodareni-za-rok') ?></span>
     <span class="actions no-print"><a class="btn btn-ghost" href="<?= url('/admin/hospodareni/rozpocet?rok=' . ($y + 1)) ?>">Rozpočet na rok <?= $y + 1 ?></a><button class="btn btn-ghost" type="button" data-print>Vytisknout / uložit jako PDF</button></span></header>
   <p class="lead no-print">Zpráva o hospodaření za rok z údajů webu: bankovní účty, příjmy, výdaje, fond oprav a nedoplatky k 31. 12. Před uzavřením web zkontroluje, že čísla sedí. Uzavřenou zprávu zveřejníte vlastníkům a dáte ke schválení shromáždění.</p>
   <form class="no-print hosp-years" method="get" action="<?= url('/admin/hospodareni') ?>"><label>Rok <select name="rok" data-autosubmit>

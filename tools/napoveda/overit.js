@@ -603,6 +603,23 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       // Fio API: pohyby za období (token v adrese) a import platebních příkazů (multipart, pole type/token/file).
       if (/^\/fio\/periods\/[A-Za-z0-9]+\/\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}\/transactions\.json$/.test(p)) return json(200, fioStatement());
       if (p === '/fio/import/' && req.method === 'POST') { fio.imports.push(body); return xml('<?xml version="1.0" encoding="UTF-8"?><responseImport><result><errorCode>0</errorCode><idInstruction>' + (700100 + fio.imports.length) + '</idInstruction><status>ok</status></result></responseImport>'); }
+      // Registr plátců DPH (ADIS, rozhraniCRPDPH – tvar odpovědi podle WSDL, ověřeno 12/2026 na skutečné službě).
+      if (p === '/adis' && req.method === 'POST') {
+        const dics = [...body.matchAll(/<roz:dic>(\d+)<\/roz:dic>/g)].map((m) => m[1]);
+        return xml('<?xml version="1.0" encoding="utf-8"?><soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><StatusNespolehlivyPlatceResponse xmlns="http://adis.mfcr.cz/rozhraniCRPDPH/">'
+          + '<status odpovedGenerovana="' + new Date().toISOString().slice(0, 10) + '" statusCode="0" statusText="OK"/>'
+          + dics.map((d) => d === '12345679' ? '<statusPlatceDPH dic="12345679" nespolehlivyPlatce="NE" cisloFu="451"><zverejneneUcty><ucet datumZverejneni="2020-01-01"><standardniUcet cislo="1000000005" kodBanky="0300"/></ucet></zverejneneUcty></statusPlatceDPH>'
+            : '<statusPlatceDPH dic="' + d + '" nespolehlivyPlatce="NENALEZEN"/>').join('') + '</StatusNespolehlivyPlatceResponse></soapenv:Body></soapenv:Envelope>');
+      }
+      // ARES (tvar odpovědí ověřen 12/2026 na skutečné službě, firmy jsou smyšlené): 12345679 v pořádku, 10000003 v likvidaci.
+      const aresM = /^\/ares\/ekonomicke-subjekty(-vr)?\/(\d{8})$/.exec(p);
+      if (aresM) {
+        const liq = aresM[2] === '10000003';
+        const name = liq ? 'Stavby Pokus s.r.o. v likvidaci' : 'Úklid Horák s.r.o.';
+        if (aresM[1]) return json(200, { icoId: aresM[2], zaznamy: [{ primarniZaznam: true, ico: aresM[2], stavSubjektu: 'AKTIVNI', likvidace: null, insolvence: null,
+          ostatniSkutecnosti: liq ? [{ datumZapisu: '2026-10-01', hodnota: 'Společnost ke dni 01.10.2026 vstupuje do likvidace.' }] : [] }] });
+        return json(200, { ico: aresM[2], obchodniJmeno: name, pravniForma: '112', seznamRegistraci: { stavZdrojeVr: 'AKTIVNI', stavZdrojeIr: 'NEEXISTUJICI', stavZdrojeDph: 'AKTIVNI' } });
+      }
       json(404, {});
     }); }).listen(FAKE_PORT, '127.0.0.1');
     // Cizí weby v prohlížeči (videohovor, banka, přihlášení u poskytovatelů) se neotevírají – místo nich je prázdná zkušební stránka.
@@ -706,6 +723,114 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click('.fio-accounts form:has([value=disconnect]) button');
       check((await flash(admin)).includes('je odpojený') && sql('SELECT COUNT(*) FROM bank_tokens') === '0' && sql("SELECT COUNT(*) FROM bank_tx WHERE tx_id LIKE 'fio:91%'") === '4', 'odpojení účtu: token smazán, pohyby zůstaly');
       step('Odpojit: web token smazal, stažené pohyby zůstaly.');
+    }
+
+    // ---------- Účet u jiné banky (výpis) a starší historie z Fio ----------
+    begin('ucet-jine-banky', 'Stažení výpisu z internetového bankovnictví a odemčení starší historie v bankovnictví Fio jsme ověřit nemohli – jsou na webech bank a potřebují skutečný účet. Výpis CAMT.053 je smyšlený (tvar podle normy ISO 20022), místo Fio API odpovídala zkušební služba. Ověřeno je vše na straně webu.');
+    {
+      const camt = path.join(STORE, 'soubory', 'vypis-cs.xml'); fs.mkdirSync(path.dirname(camt), { recursive: true });
+      const y = today.slice(0, 4);
+      fs.writeFileSync(camt, `<?xml version="1.0" encoding="UTF-8"?><Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><GrpHdr><MsgId>1</MsgId></GrpHdr>
+<Stmt><Id>S1</Id><Acct><Id><IBAN>CZ6508000000192000145399</IBAN></Id><Ccy>CZK</Ccy></Acct>
+<Bal><Tp><CdOrPrtry><Cd>CLBD</Cd></CdOrPrtry></Tp><Amt Ccy="CZK">412300.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><Dt><Dt>${plusDays(-1)}</Dt></Dt></Bal>
+<Ntry><NtryRef>CS1</NtryRef><Amt Ccy="CZK">1500.00</Amt><CdtDbtInd>CRDT</CdtDbtInd><BookgDt><Dt>${plusDays(-5)}</Dt></BookgDt>
+ <NtryDtls><TxDtls><Refs><EndToEndId>/VS/4801</EndToEndId></Refs><RltdPties><Dbtr><Nm>Novák Petr</Nm></Dbtr></RltdPties><RmtInf><Ustrd>Fond oprav</Ustrd></RmtInf></TxDtls></NtryDtls></Ntry>
+</Stmt></BkToCstmrStmt></Document>`);
+      await admin.goto(T + '/admin/banka');
+      check(await admin.$('main .page-head a.help-link[href$="/admin/napoveda/fio-banka"]') !== null, 'odkaz na nápovědu u Bankovních účtů');
+      await admin.fill('#jina-banka [name=name]', 'Fond oprav – Česká spořitelna');
+      await admin.selectOption('#jina-banka [name=kind]', 'fond');
+      await shot(admin.locator('#jina-banka'), 'jina-banka-1-ucet.jpg');
+      await admin.click('#jina-banka button[type=submit]');
+      const accId = sql("SELECT id FROM bank_accounts WHERE name = 'Fond oprav – Česká spořitelna'");
+      check(accId !== '' && sql(`SELECT provider FROM bank_accounts WHERE id = ${accId}`) === 'vypis', 'účet z výpisu založen'); step('Účet u jiné banky jsme založili v části Účet u jiné banky – stačí název a k čemu slouží.');
+      await admin.setInputFiles(`#vypis-${accId} input[type=file]`, camt);
+      await admin.click(`#vypis-${accId} button`);
+      const fl = await flash(admin);
+      check(fl.includes('CAMT.053') && fl.includes('412 300'), 'výpis načten: ' + fl); step('Nahraný výpis CAMT.053 web načetl: pohyby, spárování podle VS a zůstatek 412 300 Kč.');
+      check(sql("SELECT unit_id FROM bank_tx WHERE tx_id = 'camt:CS1'") !== '' && sql("SELECT unit_id FROM bank_tx WHERE tx_id = 'camt:CS1'") !== '0', 'platba s VS spárována');
+      check(sql(`SELECT number || '/' || bank_code FROM bank_accounts WHERE id = ${accId}`) === '19-2000145399/0800', 'číslo účtu z výpisu');
+      check(sql("SELECT value FROM settings WHERE key = 'modf_fund_balance'") === '412300' || sql("SELECT value FROM settings WHERE key = 'modf_fund_balance'") === '412300.0', 'zůstatek fondu do plánu oprav'); step('Účet označený jako fond oprav zapsal zůstatek do Plánu oprav.');
+      await admin.setInputFiles(`#vypis-${accId} input[type=file]`, camt);
+      await admin.click(`#vypis-${accId} button`);
+      check((await flash(admin)).includes('nových 0'), 'stejný výpis podruhé nic nezdvojí'); step('Stejný výpis nahraný podruhé nic nezdvojil.');
+      await shot(admin.locator('.fio-accounts'), 'jina-banka-2-vypis.jpg');
+      // Starší historie z Fio: účet znovu připojit tokenem, pak stáhnout od zvoleného dne.
+      fio.tx.push({ id: 9100100, date: `${Number(y) - 1}-03-15`, amount: 4250, acc: '19-2000145399', bank: '0800', name: 'Novák Petr', vs: '4801', msg: 'záloha březen' });
+      await admin.fill('#ucet [name=name]', 'Provozní účet');
+      await admin.selectOption('#ucet [name=kind]', 'provozni');
+      await admin.fill('#ucet [name=token]', 'FioToken' + 'f0e1d2c3b4'.repeat(4));
+      await admin.click('#ucet button[type=submit]');
+      await admin.goto(T + '/admin/banka#historie');
+      await admin.fill('#historie [name=from]', `${Number(y) - 1}-01-01`);
+      await shot(admin.locator('#historie'), 'jina-banka-3-historie.jpg');
+      const before = fakeLog.length;
+      await admin.click('#historie button[type=submit]');
+      const fl2 = await flash(admin);
+      check(fl2.includes('Starší historie od 1. 1. ' + (Number(y) - 1)), 'starší historie stažena: ' + fl2);
+      check(fakeLog.slice(before).some((r) => r.path.includes(`/${Number(y) - 1}-01-01/`)), 'web se ptal Fio od zvoleného dne'); step('Po kliknutí na Stáhnout starší historii web požádal Fio o pohyby od zvoleného dne a starší platbu spároval.');
+      check(sql("SELECT COUNT(*) FROM bank_tx WHERE tx_id = 'fio:9100100'") === '1', 'starší pohyb uložen');
+    }
+
+    // ---------- Kontrola dodavatelů: registr plátců DPH a ARES ----------
+    begin('kontrola-dodavatelu', 'Skutečný registr plátců DPH (Finanční správa) a ARES jsme ve vývoji ověřili jen dotazem na veřejnou firmu a firmu v likvidaci (12/2026). V ověřovacím běhu odpovídaly zkušební služby se stejným tvarem odpovědí; firmy, účty a čísla jsou smyšlené. E-mail správcům při zhoršení stavu dodavatele pokrývají unit testy.');
+    {
+      setCfg('dph', { url: FAKE + '/adis' }); setCfg('ares', { base_url: FAKE + '/ares' });
+      const invoice = async (name, dic, acc, num) => {
+        await admin.goto(T + '/admin/vydaje/nova');
+        await admin.fill('[name=supplier_name]', name);
+        await admin.fill('[name=supplier_dic]', dic);
+        await admin.fill('[name=number]', num);
+        await admin.fill('[name=issued_on]', today);
+        await admin.fill('[name=due_on]', plusDays(14));
+        await admin.fill('[name=amount]', '12 100');
+        await admin.selectOption('[name=category]', 'opravy');
+        await admin.fill('[name=pay_account]', acc);
+        await admin.click('form.card.form button.btn-big');
+        return (await text(admin, 'main')).replace(/\s+/g, ' ');
+      };
+      let t = await invoice('Úklid Horák s.r.o.', 'CZ12345679', '1000000005/0300', 'F2026-201');
+      check(t.includes('Registr DPH: v pořádku') && t.includes('Rejstřík: v pořádku'), 'spolehlivý dodavatel se zveřejněným účtem: ' + t.slice(0, 200)); step('Faktura s DIČ dodavatele: web ověřil registr plátců DPH (účet je zveřejněný) a ARES (firma aktivní).');
+      t = await invoice('Úklid Horák s.r.o.', 'CZ12345679', '2000145399/0800', 'F2026-202');
+      check(t.includes('Registr DPH: pozor') && t.includes('není mezi účty'), 'účet mimo zveřejněné: upozornění'); step('Když účet na faktuře není mezi účty zveřejněnými u finančního úřadu, web upozorní a doporučí ověřit ho u dodavatele telefonicky.');
+      await shot(admin.locator('.vyd-dph').first(), 'dodavatel-1-ucet.jpg');
+      t = await invoice('Stavby Pokus s.r.o.', 'CZ10000003', '2000145399/0800', 'S-77');
+      check(t.includes('Rejstřík: pozor') && t.includes('je v likvidaci'), 'firma v likvidaci: upozornění'); step('U dodavatele v likvidaci web ukáže „Rejstřík: pozor“ s vysvětlením.');
+      await shot(admin.locator('form.card.form .vyd-dph').last(), 'dodavatel-2-likvidace.jpg');
+      await admin.goto(T + '/admin/vydaje');
+      check(await admin.$('main .page-head a.help-link[href$="/admin/napoveda/kontrola-dodavatelu"]') !== null, 'odkaz na nápovědu u Faktur a výdajů');
+      const list = await text(admin, 'main');
+      check(list.includes('Dodavatel: pozor') && list.includes('DPH: pozor'), 'v přehledu faktur je upozornění'); step('V přehledu faktur mají nezaplacené faktury takových dodavatelů štítek „Dodavatel: pozor“ nebo „DPH: pozor“.');
+      await shot(admin.locator('main table').first(), 'dodavatel-3-prehled.jpg', 600);
+    }
+
+    // ---------- Hospodaření za rok ----------
+    begin('hospodareni-za-rok', 'Čísla pocházejí z plateb, faktur a účtů vytvořených v tomto běhu (smyšlená). Schválení na shromáždění běh simuluje přidáním bodů do programu; samotné hlasování ověřuje návod Shromáždění.');
+    {
+      const y = Number(today.slice(0, 4));
+      await admin.goto(T + '/admin/hospodareni?rok=' + y);
+      check(await admin.$('main .page-head a.help-link[href$="/admin/napoveda/hospodareni-za-rok"]') !== null, 'odkaz na nápovědu u Hospodaření');
+      const t0 = await text(admin, 'main');
+      check(t0.includes('Kontrola, že to sedí') && t0.includes('Fond oprav'), 'zpráva a kontrola'); step('Hospodaření za rok ukazuje účty, příjmy, výdaje, fond oprav a nad tím Kontrolu, že to sedí.');
+      await shot(admin.locator('.hosp-check'), 'hospodareni-1-kontrola.jpg');
+      await admin.click('button[value=close]');
+      check((await flash(admin)).length > 0 && sql(`SELECT status FROM hosp_years WHERE year = ${y}`) !== 'closed', 'bez vysvětlení nejde uzavřít'); step('Bez vyřešení nebo vysvětlení všech bodů kontroly rok uzavřít nejde.');
+      const inputs = admin.locator('.hosp-checks input[type=text]');
+      for (let i = 0; i < await inputs.count(); i++) await inputs.nth(i).fill('Vysvětleno při kontrole (ověřovací běh) ' + (i + 1));
+      await admin.fill('[name=comment]', 'Rok bez mimořádných výdajů.');
+      await admin.click('button[value=close]');
+      check(sql(`SELECT status FROM hosp_years WHERE year = ${y}`) === 'closed', 'rok uzavřen'); step('Po vysvětlení bodů a doplnění komentáře výbor rok uzavřel.');
+      await admin.click('button[value=publish]');
+      check(sql(`SELECT published FROM hosp_years WHERE year = ${y}`) === '1', 'zveřejněno'); step('Uzavřenou zprávu výbor zveřejnil vlastníkům.');
+      await owner.goto(T + '/hospodareni/' + y);
+      const to = await text(owner, 'main');
+      check(to.includes('Hospodaření za rok ' + y) && !to.includes('Kontrola, že to sedí'), 'vlastník vidí zprávu bez kontroly'); step('Vlastník vidí zprávu v sekci Hospodaření – jen součty, bez stavu jednotlivých bytů.');
+      await shot(owner.locator('main'), 'hospodareni-2-vlastnik.jpg', 900);
+      await admin.goto(T + '/admin/hospodareni?rok=' + y);
+      if (await admin.$('button[value=assembly]')) {
+        await admin.click('button[value=assembly]');
+        check((await text(admin, 'main')).includes('Zpráva o hospodaření za rok ' + y), 'body do programu shromáždění'); step('Tlačítkem Přidat do programu vložil web body Zpráva o hospodaření, Rozpočet a Příspěvek do fondu oprav s návrhem usnesení.');
+      } else check(false, 'tlačítko pro program shromáždění');
     }
 
     // ---------- SMS zprávy ----------

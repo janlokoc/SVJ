@@ -58,7 +58,7 @@ $fioActive = array_filter($active, fn($a) => ($a['provider'] ?? '') !== 'vypis')
 
   <form method="post" class="card form" id="jina-banka" action="<?= url('/admin/banka') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="stmt_add">
     <h2>Účet u jiné banky</h2>
-    <p>Máte účet u jiné banky než Fio? Založte ho tu a nahrávejte do něj výpis z internetového bankovnictví – třeba jednou za měsíc. Web z něj vezme příchozí i odchozí platby a zůstatek, spáruje zálohy s jednotkami a výdaje s fakturami a zahrne účet do hospodaření za rok.</p>
+    <p>Máte účet u jiné banky než Fio? Založte ho tu a nahrávejte do něj výpis z internetového bankovnictví – třeba jednou za měsíc. Web z něj vezme příchozí i odchozí platby a zůstatek, spáruje zálohy s jednotkami a výdaje s fakturami a zahrne účet do hospodaření za rok. <?= help_link('ucet-jine-banky', 'Návod se snímky') ?></p>
     <div class="form-row">
       <label>Název <input type="text" name="name" maxlength="100" placeholder="např. Fond oprav – Česká spořitelna"></label>
       <label>Účet slouží jako <select name="kind"><?php foreach (FIO_KINDS as $k => $label): ?><option value="<?= $k ?>"><?= e($label) ?></option><?php endforeach ?></select></label>

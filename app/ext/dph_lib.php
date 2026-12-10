@@ -38,7 +38,7 @@ function dph_http(string $xml): array
     if (!function_exists('curl_init')) {
         return [0, ''];
     }
-    $ch = curl_init(DPH_URL);
+    $ch = curl_init((string) (app_config()['dph']['url'] ?? DPH_URL));   // jiná adresa jen pro ověřovací běh nápovědy (zkušební služba)
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $xml, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 4,
         CURLOPT_HTTPHEADER => ['Content-Type: text/xml; charset=utf-8', 'SOAPAction: "' . DPH_NS . 'getStatusNespolehlivyPlatce"']]);
     $body = curl_exec($ch);

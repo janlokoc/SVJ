@@ -1,7 +1,7 @@
 <?php /* Faktury a výdaje – přehled. $rows, $f, $years, $year, $summary = vyd_summary(), $chart = vyd_chart(), $pending, $late, $canApprove. */
 $filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
 <div class="wrap page">
-  <header class="page-head row"><h1>Faktury a výdaje</h1>
+  <header class="page-head row"><h1>Faktury a výdaje</h1> <?= help_link('kontrola-dodavatelu', 'Kontrola dodavatelů') ?>
     <span class="actions"><a class="btn" href="<?= url('/admin/vydaje/nova') ?>">+ Zapsat fakturu</a><a class="btn btn-ghost" href="<?= url('/admin/vydaje/export?rok=' . $year) ?>">Export pro účetní (CSV, <?= $year ?>)</a></span></header>
   <p class="lead">Evidence přijatých faktur pro domy, které nemají účetní: kdo, kolik, za co a do kdy. Faktury lze nechat schválit výborem a správcům webu přijde upozornění, když se blíží splatnost.</p>
   <p class="hint">Tato evidence je samostatná: nepřenáší se do exportu do účetnictví ani do konta bytu z POHODY (ty pracují s předpisy a platbami vlastníků). Vede-li Vám účetnictví účetní, faktury eviduje ona – tady jim můžete dát jen přehled exportem CSV. Částky se ukládají tak, jak jsou na faktuře; DPH web nepočítá.</p>
