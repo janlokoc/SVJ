@@ -125,4 +125,17 @@ final class BetaMarkersTest extends TestCase
         $this->assertStringContainsString('120 Kč za výpis jen když u jednotky probíhá řízení', PLANNED_FEATURES['katastr'][2], 'plánovaný model: hlídání zdarma, platí se jen výpis při řízení');
         $this->assertStringContainsString('19 Kč', PLANNED_FEATURES['bankid'][2]);
     }
+
+    public function testPlannedFeaturesWaitingOnOperatorHaveDetails(): void
+    {
+        foreach (['prihlaseni', 'banky-api', 'ocr', 'mobilni-aplikace', 'bankid-podpis'] as $k) {
+            $this->assertArrayHasKey($k, PLANNED_FEATURES, $k);
+            $this->assertCount(4, PLANNED_FEATURES[$k], $k);
+            foreach (['lead', 'problem', 'how', 'note'] as $part) {
+                $this->assertNotEmpty(PLANNED_DETAILS[$k][$part] ?? null, $k . ' ' . $part);
+            }
+        }
+        $this->assertSame(['sso'], PLANNED_BETA['prihlaseni'], 'spuštěné přihlášení z Připravujeme zmizí');
+        $this->assertStringContainsString('bez poplatků za platbu', PLANNED_FEATURES['banky-api'][2]);
+    }
 }

@@ -2655,9 +2655,14 @@ const PLANNED_FEATURES = [
     'katastr' => ['Hlídání změn v katastru', 'Web sám pozná, že se u jednotky změnil vlastník, a upozorní výbor.', 'všechny edice · plánovaný způsob: hlídání zdarma, 120 Kč za výpis jen když u jednotky probíhá řízení · do jeho spuštění 120 Kč za každou kontrolu listu vlastnictví', 'Hlídání katastru'],
     'insolvence' => ['Hlídání insolvencí a exekucí', 'Upozornění, když se vlastník ocitne v insolvenčním rejstříku, aby výbor stihl přihlásit pohledávku.', 'Standard i Premium · v ceně', 'Hlídání insolvencí'],
     'bankid' => ['Hlasování s bankovní identitou', 'Ověření hlasujícího přes banku pro rozhodnutí, kde záleží na průkaznosti.', 'z kreditu služeb · 19 Kč za ověřený hlas', 'Bankovní identita'],
+    'prihlaseni' => ['Přihlášení přes Google, Microsoft a Facebook', 'Obyvatelé se přihlásí účtem, který už mají, a nemusí si pamatovat další heslo.', 'všechny edice · v ceně', 'Přihlášení přes Google'],
+    'banky-api' => ['Přímé napojení dalších bank', 'Pohyby z účtu u České spořitelny, KB, ČSOB, Raiffeisenbank nebo MONETA se budou stahovat samy, jako dnes u Fio.', 'Premium · v ceně, bez poplatků za platbu', 'Napojení dalších bank'],
+    'ocr' => ['Hledání i v naskenovaných dokumentech', 'Web přečte text i z naskenovaných PDF a fotek, takže je najde hledání i AI pomocník.', 'všechny edice · v ceně', 'Hledání ve skenech'],
+    'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'všechny edice · zdarma', 'Mobilní aplikace'],
+    'bankid-podpis' => ['Hlas podepsaný přes bankovní identitu', 'Hlas per rollam s elektronickým podpisem pro rozhodnutí, kde je potřeba nejvyšší jistota.', 'z kreditu služeb · cenu upřesníme', 'Podepsaný hlas'],
 ];
 /** Které funkce beta programu „připravovanou“ funkci nahrazují: jakmile je některá vidět, mezi připravovanými se už nenabízí. */
-const PLANNED_BETA = ['sms' => ['sms'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence', 'exekuce'], 'bankid' => ['bankid']];
+const PLANNED_BETA = ['sms' => ['sms'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence', 'exekuce'], 'bankid' => ['bankid'], 'prihlaseni' => ['sso']];
 /**
  * Připravované funkce k zobrazení. Na webu domu bez těch, které dům už vidí v betě nebo spuštěné; na veřejném webu služby
  * ($public) bez těch, které už v betě nebo spuštěné jsou (pro kohokoli).
@@ -2712,6 +2717,36 @@ const PLANNED_DETAILS = [
         'problem' => 'U hlasování mimo zasedání (per rollam) se dá namítnout, že hlasoval někdo jiný než vlastník. U běžných věcí to nevadí, u půjčky, velké rekonstrukce nebo změny stanov ale může spor o platnost stát roky.',
         'how' => ['U vybraného hlasování zapnete ověření bankovní identitou.', 'Vlastník před odesláním hlasu potvrdí totožnost ve svém bankovnictví.', 'K hlasu se uloží záznam o ověření, který obstojí jako důkaz.', 'Ostatní hlasování běží dál bez ověřování, jako dnes.'],
         'note' => 'Platí ho společenství z kreditu služeb podle počtu ověření, 19 Kč bez DPH za jedno; vlastníci za ověření nic neplatí.',
+    ],
+    'prihlaseni' => [
+        'lead' => 'Přihlášení jedním klepnutím účtem Google, Microsoft nebo Facebook.',
+        'problem' => 'Obyvatelé web otevírají párkrát do roka a heslo si nepamatují. Pak volají výboru, posílají si nové heslo a část z nich to vzdá – a oznámení, dokumenty i hlasování jim unikají.',
+        'how' => ['Obyvatel si v Mém účtu jednou propojí svůj účet Google, Microsoft nebo Facebook.', 'Příště klepne na „Přihlásit přes Google“ (nebo Microsoft, Facebook) a je přihlášený, bez hesla.', 'Propojit jde jen účet, který na webu domu už existuje – nikdo cizí se tak do webu nedostane.', 'Propojení jde kdykoli zrušit a přihlašovat se zase heslem.'],
+        'note' => 'Ve všech edicích v ceně. Od Googlu, Microsoftu ani Facebooku web nepřebírá nic kromě jména a e-mailu.',
+    ],
+    'banky-api' => [
+        'lead' => 'Platby z účtu u jakékoli velké banky se spárují samy, bez nahrávání výpisů.',
+        'problem' => 'S účtem u Fio web stahuje pohyby sám. Domy s účtem u jiné banky musí výpis jednou za čas stáhnout z bankovnictví a nahrát – a když na to výbor zapomene, přehled plateb a nedoplatků neodpovídá.',
+        'how' => ['Účet u České spořitelny, Komerční banky, ČSOB, Raiffeisenbank nebo MONETA jednou propojíte s webem a schválíte přístup ve svém bankovnictví.', 'Web pak každý den stáhne nové pohyby a zůstatek.', 'Zálohy se spárují s jednotkami a odchozí platby s fakturami, jako dnes u Fio.', 'Účet se započítá do hospodaření za rok.'],
+        'note' => 'V edici Premium v ceně. Napojení přes placené zprostředkovatele s poplatkem z každé platby jsme odmítli – připravujeme přímé napojení na rozhraní bank. Které banky půjdou jako první, záleží na jejich podmínkách. Do té doby funguje nahrání výpisu (CAMT.053, MT940, GPC, CSV).',
+    ],
+    'ocr' => [
+        'lead' => 'Hledání najde slovo i v naskenované smlouvě nebo vyfocené vyhlášce.',
+        'problem' => 'Starší stanovy, smlouvy, revizní zprávy a zápisy mají domy často jen jako sken. Web v nich dnes nic nenajde, takže výbor listuje dokument po dokumentu, a AI pomocník z nich neumí odpovědět.',
+        'how' => ['Po nahrání naskenovaného PDF nebo fotky web sám rozpozná text (česky).', 'Hledání na webu pak najde dokument podle slov uvnitř, ne jen podle názvu.', 'AI pomocník z rozpoznaného textu odpoví na otázky typu „Jakou výpovědní lhůtu má smlouva na úklid?“.'],
+        'note' => 'Ve všech edicích v ceně. Rozpoznání nemusí být bezchybné u špatně čitelných skenů a rukopisu.',
+    ],
+    'mobilni-aplikace' => [
+        'lead' => 'Web domu jako aplikace z App Store a Google Play.',
+        'problem' => 'Web domu si dnes jde přidat na plochu telefonu a posílá upozornění. Řada lidí ale hledá aplikaci v obchodě a přidání na plochu nezná – a výbor pak vysvětluje postup každému zvlášť.',
+        'how' => ['Obyvatelé si aplikaci stáhnou z App Store nebo Google Play.', 'Při prvním spuštění vyberou svůj dům a přihlásí se.', 'Upozornění na oznámení, havárie a hlasování chodí jako u jiných aplikací.', 'Obsah je stejný jako na webu domu – nic se nevyplňuje dvakrát.'],
+        'note' => 'Ve všech edicích zdarma. Schválení aplikace je na Applu a Googlu; termín zveřejnění proto neslibujeme.',
+    ],
+    'bankid-podpis' => [
+        'lead' => 'Hlas per rollam podepsaný elektronickým podpisem přes banku.',
+        'problem' => 'Ověření totožnosti přes banku prokáže, kdo hlasoval. U rozhodnutí s velkými důsledky – úvěr, prodej společných prostor, změna stanov – se ale hodí hlas, který je přímo podepsaný a nedá se později zpochybnit ani pozměnit.',
+        'how' => ['U vybraného hlasování zapnete podepsané hlasy.', 'Vlastník hlas odešle a podepíše ve svém bankovnictví, bez certifikátů a čteček.', 'Podepsaný dokument s hlasem se uloží k hlasování jako důkaz.', 'Ostatní hlasování běží dál jako dnes.'],
+        'note' => 'Platit ho bude společenství z kreditu služeb za každý podpis; cenu upřesníme podle nabídky Bankovní identity. Vlastníci za podpis nic neplatí.',
     ],
 ];
 /** Otisk návštěvníka pro počítání unikátních prokliků; mění se každý den a nedá se z něj zjistit adresa. */
