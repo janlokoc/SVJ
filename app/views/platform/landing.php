@@ -149,7 +149,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   </div>
 </section>
 
-<?php include __DIR__ . '/_savings.php'; ?>
+<?php if (LANDING_SHOW_SAVINGS) { include __DIR__ . '/_savings.php'; } ?>
 
 <section class="lpx-section" id="cenik">
   <div class="wrap">

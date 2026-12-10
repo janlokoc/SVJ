@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+/** Kalkulačka úspory na úvodní stránce: schovaná na přání provozovatele (12/2026), kód zůstává pro případné vrácení. */
+const LANDING_SHOW_SAVINGS = false;
 
 /*
  * Kalkulačka úspory na úvodní stránce služby (12/2026): kolik hodin ročně stojí výbor agenda domu na papíře a v e-mailech,

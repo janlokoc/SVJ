@@ -43,7 +43,8 @@ final class UvodKalkulackaTest extends TestCase
         $this->assertStringNotContainsString('onsubmit', $html, 'bez vloženého JavaScriptu (CSP)');
         $js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js');
         $this->assertStringContainsString("document.querySelectorAll('[data-savings]')", $js);
-        $this->assertStringContainsString("include __DIR__ . '/_savings.php';", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php'));
+        $this->assertStringContainsString("if (LANDING_SHOW_SAVINGS) { include __DIR__ . '/_savings.php'; }", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php'));
+        $this->assertFalse(LANDING_SHOW_SAVINGS, 'kalkulačka je na úvodu schovaná');
     }
 
     public function testHeroShowsPersonPhoneAndBookingOnlyWhenFilled(): void
