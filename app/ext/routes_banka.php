@@ -39,6 +39,24 @@ $fioPage = function () {
                 redirect('/admin/banka#vypis-' . $newId);
             }
         }
+        if (in_array($action, ['api_connect', 'api_sync', 'api_disconnect'], true) && ($acc = fio_account($id)) && ($acc['provider'] ?? '') === 'vypis'
+            && function_exists('bankapi_config') && bankapi_config((string) $acc['bank_code'])) {
+            // Přímé API banky (app/ext/bankapi_lib.php) – jen u bank, které provozovatel zapnul v config.php.
+            if ($action === 'api_connect' && ($to = bankapi_authorize_url($id))) {
+                audit('Bankovní účty: souhlas v bance', $acc['name']);
+                redirect_external($to, 'Pokračovat do banky');   // ne hlavičkou Location: CSP form-action 'self'
+            }
+            if ($action === 'api_sync') {
+                [$ok, $text] = bankapi_sync($id);
+                flash($ok ? 'Staženo ' . $text . '.' : $text, $ok ? 'ok' : 'error');
+            }
+            if ($action === 'api_disconnect') {
+                bankapi_disconnect($id);
+                audit('Bankovní účty: odpojení od banky', $acc['name']);
+                flash('Účet je odpojený od banky; dál můžete nahrávat výpisy. Souhlas v bance případně odvolejte i v internetovém bankovnictví.');
+            }
+            redirect('/admin/banka');
+        }
         if ($action === 'stmt_upload' && ($acc = fio_account($id)) && ($acc['provider'] ?? '') === 'vypis') {
             $file = $_FILES['statement'] ?? null;
             $problem = import_upload_problem($file, BANK_STMT_MAX_BYTES, '5 MB');
@@ -82,6 +100,22 @@ $fioPage = function () {
     render('ext/bank/fio', ['title' => 'Bankovní účty', 'accounts' => fio_accounts(), 'tx' => $tx, 'errors' => $errors, 'form' => $form, 'edit' => $edit, 'me' => $me]);
 };
 $route('GET', '/admin/banka', $fioPage);
+$route('GET', '/admin/banka/api-navrat', function () {
+    require_admin();
+    if (!function_exists('bankapi_callback')) {
+        not_found();
+    }
+    [$id, $err] = bankapi_callback((string) ($_GET['code'] ?? ''), (string) ($_GET['state'] ?? ''));
+    if ($err === null) {
+        $acc = fio_account($id);
+        audit('Bankovní účty: propojeno s bankou', (string) ($acc['name'] ?? ''));
+        [$ok, $text] = bankapi_sync($id);
+        flash('Účet je propojený s bankou' . ($ok ? ': ' . $text . '. Dál se pohyby stahují samy jednou denně.' : ', ale první stažení se nepovedlo: ' . $text), $ok ? 'ok' : 'error');
+    } else {
+        flash($err, 'error');
+    }
+    redirect('/admin/banka');
+});
 $route('POST', '/admin/banka', $fioPage);
 
 /** Faktury → platební příkazy do Fio (do=send) nebo soubor Fio XML ke stažení (do=file). */

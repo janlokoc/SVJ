@@ -367,6 +367,7 @@ $GLOBALS['EXT_BACKUP'][] = ['tables' => ['unit_requests']];
  * (Úplná záloha služby, app/backup_lib.php, kopíruje celé databáze včetně těchto tabulek.)
  */
 const EXPORT_SKIP = [
+    'bankapi_tokens' => 'přístupy k API bank (souhlas výboru v bance) – tajné; po obnově výbor účet propojí znovu',
     'aifak_uploads' => 'soubory nahrané jen pro AI vytěžení faktury, ze kterých faktura ještě nevznikla; mažou se po 2 dnech',
     'login_attempts' => 'neúspěšná přihlášení z IP adres (ochrana proti hádání hesel), mažou se samy',
     'login_links' => 'jednorázové přihlašovací odkazy – tajné tokeny s krátkou platností',

@@ -20,6 +20,11 @@ $fioActive = array_filter($active, fn($a) => ($a['provider'] ?? '') !== 'vypis')
         <?php if (($a['provider'] ?? '') === 'vypis'): ?>
         <form method="post" class="inline-form" enctype="multipart/form-data" id="vypis-<?= (int) $a['id'] ?>"><?= csrf_field() ?><input type="hidden" name="action" value="stmt_upload"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
           <label class="sr-only" for="st-<?= (int) $a['id'] ?>">Výpis</label><input type="file" name="statement" id="st-<?= (int) $a['id'] ?>" accept=".xml,.sta,.mt940,.txt,.gpc,.abo,.csv" required><button class="btn btn-small" type="submit">Nahrát výpis</button></form>
+        <?php if (function_exists('bankapi_config') && bankapi_config((string) $a['bank_code'])): $apiOn = bankapi_token((int) $a['id']) !== null; ?>
+        <form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
+          <?php if ($apiOn): ?><button class="btn btn-small" name="action" value="api_sync" type="submit">Stáhnout z banky</button><button class="btn btn-small btn-ghost" name="action" value="api_disconnect" type="submit" data-confirm="Odpojit účet od banky? Pohyby už stažené zůstanou.">Odpojit od banky</button>
+          <?php else: ?><button class="btn btn-small" name="action" value="api_connect" type="submit">Propojit s bankou</button><?php endif ?></form>
+        <?php endif ?>
         <?php else: ?>
         <form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="sync"><input type="hidden" name="id" value="<?= (int) $a['id'] ?>"><button class="btn btn-small" type="submit">Stáhnout teď</button></form>
         <a class="btn btn-small btn-ghost" href="<?= url('/admin/banka?upravit=' . (int) $a['id']) ?>#ucet">Upravit</a>

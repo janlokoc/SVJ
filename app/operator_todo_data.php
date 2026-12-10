@@ -236,7 +236,9 @@ return [
     'banky-api' => ['Přímé napojení dalších bank (bez poplatků za platbu)', 'Účty u jiných bank než Fio dnes fungují přes nahraný výpis (CAMT.053, MT940, GPC, CSV). Přímé API bank pro firemní klienty by pohyby stahovalo samo jako u Fio. PSD2 agregátory jsme zamítli kvůli poplatkům za platby. Podmínky jednotlivých bank jsem neověřoval – jsou jen z průzkumu konkurence.', [
         'Zjistěte, u kterých bank mají domy účty nejčastěji: v konzoli → Společenství otevřete pár webů, Bankovní účty → účty „z nahraného výpisu“ (kód banky je u čísla účtu).',
         'U vybrané banky (Česká spořitelna, Komerční banka, ČSOB, Raiffeisenbank, MONETA) si na jejím webu pro vývojáře nebo u bankéře pro firmy ověřte: má API pro čtení pohybů firemního účtu, kdo se registruje (banka, nebo každé SVJ zvlášť), cena (bez poplatku za jednotlivou platbu), jak dlouho platí přístup.',
-        'Výsledek mi napište do chatu – napojení pak připravím stejně jako u Fio (token nebo souhlas výboru, denní stahování, párování).',
+        'Web už má připravené napojení podle Standardu ČBA pro bankovní API (souhlas výboru v bance, denní stahování pohybů a zůstatku, párování) – zatím vypnuté a neověřené proti skutečné bance. Zapne se samo, jakmile u banky budou přístupy v souboru storage/config.php na serveru (klíč bank_api, pod kódem banky: auth_url, token_url, api_base, client_id, client_secret, případně api_key). Přístupy nikam jinam nevkládejte a neposílejte je do chatu.',
+        'Pozor na adresu návratu z banky: banky obvykle chtějí předem zapsat přesnou adresu, kam se výbor po souhlasu vrátí. Dnes je to adresa webu domu …/admin/banka/api-navrat, tedy pro každý dům jiná. Zeptejte se banky, jestli jde zapsat víc adres nebo celá doména; jinak mi napište a před spuštěním udělám jednu společnou adresu na spolecnyweb.cz.',
+        'Napište mi, která banka a jaké podmínky – před spuštěním napojení vyzkouším na jejím sandboxu (zkušebním prostředí).',
         'Klikněte na „Hotovo“, až budete mít podmínky aspoň jedné banky.',
     ], '', 'čas; cena API podle banky', '', ''],
 ];
