@@ -108,6 +108,48 @@ final class AiFakturaTest extends TestCase
         $this->assertSame([], $this->calls);
     }
 
+    public function testRegexWithoutDiacritics(): void
+    {
+        $text = "FAKTURA - danovy doklad\nCislo faktury: 2026-0815\nDIC: CZ12345679\nBankovni ucet: 19-2000145399/0800\nVariabilni symbol: 20260815\n"
+            . "Datum vystaveni: 20. 11. 2026\nDatum splatnosti: 4. 12. 2026\nCelkem k uhrade: 4 840,00 Kc";
+        $r = aifak_regex($text);
+        $this->assertSame('2026-0815', $r['number']);
+        $this->assertSame('2026-11-20', $r['issued_on']);
+        $this->assertSame('2026-12-04', $r['due_on']);
+        $this->assertEqualsWithDelta(4840.0, (float) $r['amount'], 0.001);
+        $this->assertSame('19-2000145399/0800', $r['pay_account']);
+        $this->assertSame('20260815', $r['pay_vs']);
+        $this->assertSame("Cislo uctu", aifak_fold("Číslo účtu"));
+    }
+
+    public function testOrphanUploadsCleanedAfterTwoDays(): void
+    {
+        aifak_ready();
+        vyd_ready();
+        $orphan = bin2hex(random_bytes(16)) . '.pdf';
+        $kept = bin2hex(random_bytes(16)) . '.pdf';
+        $fresh = bin2hex(random_bytes(16)) . '.pdf';
+        foreach ([$orphan, $kept, $fresh] as $f) {
+            file_put_contents(UPLOAD_DIR . '/' . $f, '%PDF-1.4');
+        }
+        q('INSERT INTO aifak_uploads (filename, created_at) VALUES (?, ?), (?, ?), (?, ?)', [$orphan, '2026-12-01 10:00:00', $kept, '2026-12-01 10:00:00', $fresh, '2026-12-09 23:00:00']);
+        [$d] = vyd_validate(['supplier_name' => 'X', 'amount' => '100', 'category' => 'uklid', 'issued_on' => '2026-11-20'], '2026-12-02');
+        [$id] = vyd_save($d, 0, ['id' => 1, 'name' => 'Test'], [$kept, 'f.pdf', 8]);
+        try {
+            $this->assertSame(1, aifak_daily('2026-12-10 03:00:00'));
+            $this->assertFileDoesNotExist(UPLOAD_DIR . '/' . $orphan);
+            $this->assertFileExists(UPLOAD_DIR . '/' . $kept, 'soubor přiložený k faktuře zůstane');
+            $this->assertFileExists(UPLOAD_DIR . '/' . $fresh, 'čerstvý soubor zůstane');
+            $this->assertSame(1, (int) val('SELECT COUNT(*) FROM aifak_uploads'));
+        } finally {
+            q('DELETE FROM vyd_invoices WHERE id = ?', [$id]);
+            q('DELETE FROM aifak_uploads');
+            foreach ([$orphan, $kept, $fresh] as $f) {
+                @unlink(UPLOAD_DIR . '/' . $f);
+            }
+        }
+    }
+
     public function testBetaRegisteredAndWired(): void
     {
         $this->assertArrayHasKey('ai-faktury', BETA_FEATURES);
@@ -116,6 +158,9 @@ final class AiFakturaTest extends TestCase
         $this->assertStringContainsString("post('do') === 'ai'", $routes);
         $this->assertStringContainsString('aifak_on()', $routes);
         $this->assertStringContainsString("\$_SESSION['vyd_ai_file']", $routes);
+        $this->assertStringContainsString('aifak_track(', $routes);
+        $this->assertStringContainsString('aifak_untrack(', $routes);
+        $this->assertContains('aifak_daily', $GLOBALS['EXT_DAILY']);
         $form = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/vydaje/form.php');
         $this->assertStringContainsString('value="ai" formnovalidate', $form);
         $this->assertStringContainsString('<?= e($aiNote) ?>', $form);

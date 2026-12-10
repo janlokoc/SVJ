@@ -45,8 +45,10 @@ $vydForm = function (int $id = 0) {
         } else {
             if (($old = $_SESSION['vyd_ai_file'] ?? null) && $old[0] !== $file[0]) {
                 @unlink(UPLOAD_DIR . '/' . basename((string) $old[0]));
+                aifak_untrack((string) $old[0]);
             }
             $_SESSION['vyd_ai_file'] = $file;
+            aifak_track((string) $file[0]);   // smaže se, když z něj do 2 dnů nevznikne faktura
             $r = aifak_extract(UPLOAD_DIR . '/' . basename((string) $file[0]), pathinfo((string) $file[0], PATHINFO_EXTENSION));
             if (isset($r['error'])) {
                 $errors[] = $r['error'];
@@ -79,6 +81,12 @@ $vydForm = function (int $id = 0) {
             }
             [$newId, $err] = vyd_save($d, $id, $me, $file);
             if ($err === null) {
+                if (is_array($_SESSION['vyd_ai_file'] ?? null) && function_exists('aifak_untrack')) {
+                    aifak_untrack((string) $_SESSION['vyd_ai_file'][0]);
+                    if (($file[0] ?? null) !== $_SESSION['vyd_ai_file'][0]) {
+                        @unlink(UPLOAD_DIR . '/' . basename((string) $_SESSION['vyd_ai_file'][0]));   // nahrazen jiným souborem
+                    }
+                }
                 unset($_SESSION['vyd_ai_file']);
                 if (function_exists('dph_check_invoice')) {
                     dph_check_invoice($newId);   // registr plátců DPH (app/ext/dph_lib.php); bez DIČ nic nedělá

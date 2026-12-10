@@ -59,7 +59,88 @@ function aifak_regex(string $text): array
     if (preg_match('/variabilní\s+symbol\s*:?\s*(\d{1,10})|\bVS\s*:?\s*(\d{1,10})/iu', $text, $vm)) {
         $out['pay_vs'] = $vm[1] !== '' ? $vm[1] : ($vm[2] ?? '');
     }
+    // Faktury bez diakritiky („Cislo faktury“, „Datum splatnosti“, „Celkem k uhrade“): stejné údaje z textu bez háčků a čárek.
+    $f = aifak_fold($text);
+    $num = '(\d{1,3}(?:[ .]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)';
+    $fallback = [
+        'number' => fn() => preg_match('/(cislo\s+faktury|faktura\s+(c\.|cislo)|cislo\s+dokladu|doklad\s+(c\.|cislo))\s*:?\s*(?=[A-Z0-9\/-]*\d)(?<n>[A-Z0-9][A-Z0-9\/-]{2,30})/i', $f, $m) ? $m['n'] : '',
+        'issued_on' => fn() => aidoc_date_after($f, '(datum\s+vystaveni|vystaveno(\s+dne)?)'),
+        'due_on' => fn() => aidoc_date_after($f, '(datum\s+splatnosti|splatnost|splatno(\s+dne)?)'),
+        'amount' => fn() => preg_match('/(celkem\s+k\s+uhrade|k\s+uhrade|celkem\s+vcetne\s+dph|celkem\s+s\s+dph|celkova\s+castka)\s*:?\s*(?:Kc|CZK)?\s*' . $num . '/i', $f, $m) ? aidoc_amount($m[2]) : null,
+        'pay_account' => fn() => preg_match('/(?:cislo\s+uctu|c\.\s*uctu|bankovni\s+ucet|ucet)\s*:?\s*((?:\d{1,6}-)?\d{2,10}\s?\/\s?\d{4})/i', $f, $m) ? preg_replace('/\s+/', '', $m[1]) : '',
+        'pay_vs' => fn() => preg_match('/variabilni\s+symbol\s*:?\s*(\d{1,10})/i', $f, $m) ? $m[1] : '',
+    ];
+    foreach ($fallback as $k => $get) {
+        if ($out[$k] === '' || $out[$k] === null) {
+            $out[$k] = $get();
+        }
+    }
     return $out;
+}
+
+/** Text bez diakritiky (č → c, ř → r …) se stejnými řádky – pro hledání popisků na fakturách psaných bez háčků. */
+function aifak_fold(string $text): string
+{
+    if (class_exists('Normalizer')) {
+        $n = Normalizer::normalize($text, Normalizer::FORM_D);
+        if (is_string($n)) {
+            return (string) preg_replace('/\p{Mn}+/u', '', $n);
+        }
+    }
+    return strtr($text, ['á' => 'a', 'č' => 'c', 'ď' => 'd', 'é' => 'e', 'ě' => 'e', 'í' => 'i', 'ň' => 'n', 'ó' => 'o', 'ř' => 'r', 'š' => 's', 'ť' => 't', 'ú' => 'u', 'ů' => 'u', 'ý' => 'y', 'ž' => 'z',
+        'Á' => 'A', 'Č' => 'C', 'Ď' => 'D', 'É' => 'E', 'Ě' => 'E', 'Í' => 'I', 'Ň' => 'N', 'Ó' => 'O', 'Ř' => 'R', 'Š' => 'S', 'Ť' => 'T', 'Ú' => 'U', 'Ů' => 'U', 'Ý' => 'Y', 'Ž' => 'Z']);
+}
+
+// ---------- Úklid souborů nahraných jen pro vytěžení (faktura nakonec nevznikla) ----------
+
+/** Po kolika dnech se soubor nahraný pro AI smaže, když se z něj faktura neuložila. */
+const AIFAK_ORPHAN_DAYS = 2;
+
+$GLOBALS['EXT_DAILY'][] = 'aifak_daily';
+
+function aifak_ready(): void
+{
+    static $done = [];
+    $pdo = db();
+    if (isset($done[spl_object_id($pdo)])) {
+        return;
+    }
+    $done[spl_object_id($pdo)] = true;
+    aif_create($pdo, 'aifak_uploads', ['filename' => 's', 'created_at' => 's'], 'filename');
+}
+/** Zapamatuje soubor nahraný pro vytěžení (uložený název ze store_upload). */
+function aifak_track(string $filename): void
+{
+    aifak_ready();
+    q('DELETE FROM aifak_uploads WHERE filename = ?', [$filename]);
+    q('INSERT INTO aifak_uploads (filename, created_at) VALUES (?, ?)', [$filename, date('Y-m-d H:i:s')]);
+}
+/** Soubor se stal přílohou faktury (nebo ho správce nahradil jiným): už se nehlídá. */
+function aifak_untrack(string $filename): void
+{
+    aifak_ready();
+    q('DELETE FROM aifak_uploads WHERE filename = ?', [$filename]);
+}
+/** Denně: smaže soubory nahrané pro AI, ze kterých do AIFAK_ORPHAN_DAYS nevznikla faktura. Vrací počet smazaných. */
+function aifak_daily(?string $now = null): int
+{
+    if (!function_exists('vyd_ready') || !plan_has('vydaje')) {
+        return 0;
+    }
+    aifak_ready();
+    $limit = date('Y-m-d H:i:s', strtotime(($now ?? date('Y-m-d H:i:s')) . ' -' . AIFAK_ORPHAN_DAYS . ' days'));
+    $n = 0;
+    foreach (all('SELECT filename FROM aifak_uploads WHERE created_at < ?', [$limit]) as $r) {
+        $name = basename((string) $r['filename']);
+        vyd_ready();
+        $used = (int) val('SELECT COUNT(*) FROM vyd_invoices WHERE filename = ?', [$name]) > 0;
+        if (!$used && preg_match('/^[a-f0-9]{32}\.[a-z0-9]+$/', $name)) {
+            @unlink(UPLOAD_DIR . '/' . $name);
+            $n++;
+        }
+        q('DELETE FROM aifak_uploads WHERE filename = ?', [$r['filename']]);
+    }
+    return $n;
 }
 
 /** Návrh očištěný do tvaru formuláře faktury (neplatné hodnoty prázdné). */
