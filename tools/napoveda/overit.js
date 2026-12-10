@@ -831,6 +831,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
         await admin.click('button[value=assembly]');
         check((await text(admin, 'main')).includes('Zpráva o hospodaření za rok ' + y), 'body do programu shromáždění'); step('Tlačítkem Přidat do programu vložil web body Zpráva o hospodaření, Rozpočet a Příspěvek do fondu oprav s návrhem usnesení.');
       } else check(false, 'tlačítko pro program shromáždění');
+      // Úklid: návod Plán oprav začíná domem bez nastaveného fondu.
+      sql("DELETE FROM settings WHERE key IN ('modf_fund_balance', 'modf_fund_balance_date')");
     }
 
     // ---------- SMS zprávy ----------
