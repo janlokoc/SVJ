@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.10.4', 'date' => '2026-12-10', 'pending' => true, 'title' => 'Hlídání dodavatelů v rejstříku', 'items' => [
+    ['version' => '2026.12.10.4', 'date' => '2026-12-10', 'title' => 'Hlídání dodavatelů v rejstříku', 'items' => [
         ['new', 'Výdaje: u dodavatelů s DIČ firmy web jednou týdně ověří v ARES, jestli firma nezanikla, není v likvidaci a nevede se proti ní insolvence. Když ano, přijde správcům e-mail a u nezaplacených faktur se ukáže „Dodavatel: pozor“.'],
         ['fix', 'Faktura vyplněná pomocí AI: údaje se najdou i na fakturách psaných bez háčků a čárek.'],
     ]],
