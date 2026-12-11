@@ -692,6 +692,9 @@ function platform_seo_head(string $path, string $title): string
     if (preg_match('/^[A-Za-z0-9_-]{10,100}$/', pset('seznam_verification'))) {   // Seznam Webmaster (vyhledávání Seznam.cz)
         $out .= '<meta name="seznam-wmt" content="' . e(pset('seznam_verification')) . '">' . "\n";
     }
+    if (preg_match('/^[A-Fa-f0-9]{32}$/', pset('bing_verification'))) {   // Bing Webmaster (ChatGPT, Copilot): meta značka msvalidate.01
+        $out .= '<meta name="msvalidate.01" content="' . e(pset('bing_verification')) . '">' . "\n";
+    }
     if ($path === '/cenik') {   // ceník i pro vyhledávače a AI asistenty (strojově čitelné ceny edic)
         $out .= '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => pset('service_name') . ' – web pro SVJ',
             'url' => platform_url('/cenik'), 'description' => $desc, 'offers' => platform_offers_ld()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>' . "\n";
@@ -1289,7 +1292,7 @@ const PLATFORM_DEFAULTS = [
     'invoice_note' => 'Dodavatel není plátcem DPH.', 'invoice_due_days' => '14', 'vat_payer' => '0', 'vat_rate' => '21', 'legal_checked' => '0',
     'terms' => PLATFORM_TERMS, 'dpa' => PLATFORM_DPA,
     'partner_discounts' => "5:10\n20:15\n50:20",
-    'google_verification' => '', 'seznam_verification' => '', 'status_monitor_url' => '',
+    'google_verification' => '', 'seznam_verification' => '', 'bing_verification' => '', 'status_monitor_url' => '',
     'price_flat_units' => '50', 'price_unit_standard' => '20', 'price_unit_premium' => '40', 'free_max_units' => '0', 'price_vote' => '500', 'compare_on' => '0',
     'sales_goal' => '5', 'sales_deadline' => '2027-05-31', 'founding_on' => '0', 'founding_slots' => '10', 'about_name' => '', 'about_role' => '', 'about_story' => '', 'twa_package' => '', 'twa_sha256' => '',
     'pricelist' => "Provoz webu a zálohy | v ceně\nPodpora e-mailem | v ceně\nÚpravy webu na míru | 900 Kč / hod\nŠkolení výboru (online, 1 hodina) | 900 Kč",

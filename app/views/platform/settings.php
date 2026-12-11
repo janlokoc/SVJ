@@ -44,6 +44,7 @@
     <h2>Vyhledávače</h2>
     <label>Ověření v Google Search Console <small class="muted">(nepovinné)</small> <input type="text" name="google_verification" value="<?= e($v['google_verification']) ?>" placeholder="kód z meta značky google-site-verification" maxlength="100"></label>
     <label>Ověření v Seznam Webmaster <small class="muted">(nepovinné)</small> <input type="text" name="seznam_verification" value="<?= e($v['seznam_verification']) ?>" placeholder="kód z meta značky seznam-wmt" maxlength="100"></label>
+    <label>Ověření v Bing Webmaster <small class="muted">(nepovinné)</small> <input type="text" name="bing_verification" value="<?= e($v['bing_verification']) ?>" placeholder="kód z meta značky msvalidate.01" maxlength="32"></label>
     <label>Veřejné měření dostupnosti <small class="muted">(nepovinné)</small> <input type="url" name="status_monitor_url" value="<?= e($v['status_monitor_url']) ?>" placeholder="https://stats.uptimerobot.com/…" maxlength="200"> <small class="muted">Odkaz se ukáže na stránce Stav služby (/stav).</small></label>
     <p class="hint">V Search Console zvolte ověření „Značka HTML“ a sem vložte jen kód z atributu content. Mapa stránek pro vyhledávače je na <code><?= e(platform_url('/sitemap.xml')) ?></code>.</p>
     </div>

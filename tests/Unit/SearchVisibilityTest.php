@@ -28,6 +28,21 @@ final class SearchVisibilityTest extends TestCase
         }
     }
 
+    public function testBingMeta(): void
+    {
+        $this->assertArrayHasKey('bing_verification', PLATFORM_DEFAULTS);
+        $this->assertStringContainsString('name="bing_verification"', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/settings.php'));
+        $old = pset('bing_verification');
+        try {
+            pset_save('bing_verification', '0123456789ABCDEF0123456789ABCDEF');
+            $this->assertStringContainsString('<meta name="msvalidate.01" content="0123456789ABCDEF0123456789ABCDEF">', platform_seo_head('/', 'T'));
+            pset_save('bing_verification', 'x"><script>');
+            $this->assertStringNotContainsString('msvalidate', platform_seo_head('/', 'T'), 'neplatný kód se nevypíše');
+        } finally {
+            pset_save('bing_verification', $old);
+        }
+    }
+
     public function testOperatorTasksForVisibility(): void
     {
         $items = operator_todo();
