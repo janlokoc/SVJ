@@ -3272,7 +3272,9 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .admin-brand { display: flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; min-width: 0; margin-right: auto; }
 .admin-brand .brand-mark { width: 30px; height: 22px; fill: var(--primary); flex: none; }
 .admin-brand .brand-logo { height: 30px; width: auto; flex: none; }
-.admin-brand span { display: grid; line-height: 1.15; min-width: 0; }
+.admin-brand { flex: 1 1 auto; overflow: hidden; }
+.admin-brand span { display: grid; line-height: 1.15; min-width: 0; overflow: hidden; }
+.admin-brand small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-brand strong { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-brand small { color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .admin-top-links { display: flex; align-items: center; gap: .25rem; }
@@ -3319,7 +3321,12 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
   .admin-dock svg { width: 22px; height: 22px; }
   .admin-dock [aria-current] { color: var(--primary); }
   body.in-admin { padding-bottom: 4.2rem; }
-  body.in-admin .assistant-fab, body.in-admin .to-top { bottom: 5rem; }
+  body.in-admin .asst, body.in-admin .to-top { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+  .admin-top-links { flex: none; gap: .1rem; }
+  .admin-top-links a { flex: none; justify-content: center; min-width: 2.5rem; min-height: 2.5rem; }
+  .admin-top-links svg { width: 20px; height: 20px; min-width: 20px; min-height: 20px; }
+  .admin-logout { min-width: 2.5rem; min-height: 2.5rem; padding: .4rem; display: inline-grid; place-items: center; }
+  .admin-logout span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media print { .admin-top, .admin-dock, .admin-crumbs { display: none !important; } }
 
@@ -3374,3 +3381,5 @@ body.pro-shell .console-tabs { margin-top: 1.1rem; }
 .area-hero-grid { display: grid; gap: clamp(1.5rem, 1rem + 2vw, 3rem); align-items: center; }
 @media (min-width: 900px) { .area-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
 .area-hero-grid img { max-width: 100%; height: auto; display: block; }
+.admin-logout { display: inline-flex; align-items: center; gap: .35rem; }
+.admin-logout svg { width: 18px; height: 18px; flex: none; }

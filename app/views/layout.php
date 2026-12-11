@@ -107,7 +107,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
       <?php if (is_admin() && function_exists('help_for_path')): ?><a href="<?= url('/admin/napoveda') ?>"><?= icon('chat') ?><span>Nápověda</span></a><?php endif ?>
       <a href="<?= url('/') ?>"><?= icon('home') ?><span>Zobrazit web</span></a>
       <?php if ($u): ?><a class="admin-top-user" href="<?= url('/muj-ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($u['name']) ?><small><?= e(user_badge($u)) ?></small></span></a>
-      <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Odhlásit</button></form><?php endif ?>
+      <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost admin-logout" type="submit" title="Odhlásit"><?= icon('logout') ?><span>Odhlásit</span></button></form><?php endif ?>
     </nav>
   </div>
 </header>
@@ -224,7 +224,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 ?>
 <div class="admin-shell">
 <nav class="admin-nav" aria-label="Administrace">
-  <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span><?= e($adminAreas[$areaCurrent][0]) ?> · <?= e($adminCurrent) ?></span></button>
+  <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span><?= e($adminAreas[$areaCurrent][0]) ?><?= $adminCurrent !== $adminAreas[$areaCurrent][0] ? ' · ' . e($adminCurrent) : '' ?></span></button>
   <div class="admin-menu" id="admin-menu">
     <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" autocomplete="off" data-admin-find></form>
     <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_intersect_key($adminNav, array_flip($hrefs)); if (!$items && !($ak === 'nastaveni' && $planned)) { continue; } ?>

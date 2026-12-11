@@ -167,4 +167,14 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('class="in-admin pro-shell"', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php'));
         $this->assertStringContainsString("platform_url('/partner/')) ?>\"><?= icon('arrow') ?><span>Domy partnera</span>", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php'));
     }
+
+    public function testAdminPhoneBarFixes(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $css = (string) file_get_contents($root . '/assets/style.css');
+        $this->assertStringContainsString('body.in-admin .asst, body.in-admin .to-top', $css, 'asistent nesmí zakrývat spodní lištu');
+        $this->assertStringContainsString('.admin-top-links svg { width: 20px; height: 20px; min-width: 20px;', $css, 'ikony v horní liště se na telefonu nesmí zmenšit');
+        $layout = (string) file_get_contents($root . '/app/views/layout.php');
+        $this->assertStringContainsString("\$adminCurrent !== \$adminAreas[\$areaCurrent][0] ?", $layout, 'bez „Přehled · Přehled“');
+    }
 }
