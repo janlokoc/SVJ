@@ -3383,3 +3383,13 @@ body.pro-shell .console-tabs { margin-top: 1.1rem; }
 .area-hero-grid img { max-width: 100%; height: auto; display: block; }
 .admin-logout { display: inline-flex; align-items: center; gap: .35rem; }
 .admin-logout svg { width: 18px; height: 18px; flex: none; }
+/* Menu administrace na telefonu: panel přes obrazovku mezi horní a spodní lištou (ne přetékající přes stránku) */
+@media (max-width: 1000px) {
+  body.admin-menu-open { overflow: hidden; }
+  body.admin-menu-open .admin-nav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.admin-menu-open .admin-nav.is-open .admin-menu { position: fixed; z-index: 29; left: 0; right: 0; top: var(--admin-top-h, 3.6rem);
+    bottom: var(--admin-dock-h, calc(4rem + env(safe-area-inset-bottom, 0px))); max-height: none; overflow-y: auto; overscroll-behavior: contain;
+    display: block; padding: .75rem 1rem 1.5rem; background: var(--surface); border-top: 1px solid var(--line); }
+  body.admin-menu-open .admin-menu > * + * { margin-top: .25rem; }
+  body.admin-menu-open .asst, body.admin-menu-open .to-top { display: none; }
+}

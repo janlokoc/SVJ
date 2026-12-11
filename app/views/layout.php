@@ -242,7 +242,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <?php foreach (['prehled' => 'Přehled', 'finance' => 'Finance', 'technika' => 'Technika', 'rozhodovani' => 'Rozhodování'] as $ak => $dLabel): ?>
     <a href="<?= url($areaFirst($ak)) ?>"<?= $ak === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon(ADMIN_AREAS[$ak][1]) ?><span><?= $dLabel ?></span></a>
   <?php endforeach ?>
-  <button type="button" data-admin-dock-menu aria-controls="admin-menu"><?= icon('menu') ?><span>Vše</span></button>
+  <button type="button" data-admin-dock-menu aria-controls="admin-menu" aria-expanded="false"><?= icon('menu') ?><span>Vše</span></button>
 </nav>
 <?php endif ?>
 

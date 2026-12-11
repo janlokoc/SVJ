@@ -177,4 +177,14 @@ final class LayoutNavTest extends TestCase
         $layout = (string) file_get_contents($root . '/app/views/layout.php');
         $this->assertStringContainsString("\$adminCurrent !== \$adminAreas[\$areaCurrent][0] ?", $layout, 'bez „Přehled · Přehled“');
     }
+
+    public function testPhoneAdminMenuIsPanel(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $css = (string) file_get_contents($root . '/assets/style.css');
+        $this->assertStringContainsString('body.admin-menu-open .admin-nav.is-open .admin-menu { position: fixed;', $css, 'menu na telefonu nesmí přetékat přes stránku');
+        $this->assertStringContainsString('body.admin-menu-open .admin-nav { -webkit-backdrop-filter: none;', $css, 'skleněný vzhled nesmí rozbít pevný panel');
+        $js = (string) file_get_contents($root . '/assets/app.js');
+        $this->assertStringContainsString("classList.toggle('admin-menu-open'", $js);
+    }
 }
