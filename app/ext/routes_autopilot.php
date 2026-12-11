@@ -14,7 +14,7 @@ $route('GET', '/admin/autopilot', function () {
     }
     render('ext/autopilot/index', ['title' => 'Co je potřeba', 'items' => $items, 'brief' => ap_brief(), 'briefOn' => ap_brief_on(), 'briefSet' => setting_on('ap_ai_brief', true), 'counts' => ap_counts($items), 'on' => $on, 'ro' => is_audit(),
         'calendarYear' => $on && ap_calendar_pending() ? ap_calendar_year() : 0, 'summary' => $on ? ap_summary_pending() : null,
-        'weekly' => setting_on('ap_weekly', true), 'ticketDays' => ap_ticket_days()]);
+        'weekly' => setting_on('ap_weekly', true), 'ticketDays' => ap_ticket_days(), 'jmhz' => setting('ap_jmhz', '0') === '1']);
 });
 
 // Týdenní doporučení od AI: připravit teď (když ho ještě nepřipravil denní běh), nebo znovu.
@@ -52,6 +52,7 @@ $route('POST', '/admin/autopilot/nastaveni', function () {
     if (isset($_POST['brief_shown'])) {
         ap_setting_save('ap_ai_brief', isset($_POST['brief']) ? '1' : '0');
     }
+    ap_setting_save('ap_jmhz', isset($_POST['jmhz']) ? '1' : '0');
     ap_setting_save('ap_ticket_days', (string) max(1, min(90, (int) post('ticket_days', (string) AP_TICKET_DAYS))));
     audit('Autopilot: nastavení', (isset($_POST['weekly']) ? 'týdenní e-mail zapnutý' : 'týdenní e-mail vypnutý') . ' · závady starší ' . ap_ticket_days() . ' dní');
     flash('Nastavení autopilota je uložené.');

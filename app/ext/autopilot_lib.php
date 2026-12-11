@@ -100,7 +100,7 @@ function ap_collect(?string $today = null): array
     $today ??= date('Y-m-d');
     $items = [];
     $sources = ['ap_src_revize', 'ap_src_findings', 'ap_src_tickets', 'ap_src_invoices', 'ap_src_contracts', 'ap_src_cleaning', 'ap_src_requests', 'ap_src_water', 'ap_src_debts',
-        'ap_src_settlement', 'ap_src_meeting', 'ap_src_tasks', 'ap_src_committee'];
+        'ap_src_settlement', 'ap_src_meeting', 'ap_src_tasks', 'ap_src_committee', 'ap_src_jmhz'];
     foreach ($sources as $src) {
         try {
             $items = [...$items, ...$src($today)];
@@ -426,6 +426,27 @@ function ap_src_committee(string $today): array
             '', '/admin/schuze-vyboru', (string) $n, $today);
     }
     return $out;
+}
+
+/**
+ * Jednotné měsíční hlášení zaměstnavatele (JMHZ, zákon č. 323/2025 Sb., podání na ePortálu ČSSZ od 1. 4. 2026):
+ * SVJ, které vyplácí odměny členům orgánů, podává hlášení za každý měsíc do 20. dne následujícího měsíce.
+ * Jen když výbor v nastavení zaškrtne, že odměny vyplácí (ap_jmhz). Web hlášení nepodává – jen připomene termín.
+ */
+const AP_JMHZ_DAY = 20;
+function ap_src_jmhz(string $today): array
+{
+    if (setting('ap_jmhz', '0') !== '1' || $today < '2026-04-01') {
+        return [];
+    }
+    $month = substr($today, 0, 7);
+    $prev = date('Y-m', strtotime($month . '-01 -1 month'));
+    $due = $month . '-' . AP_JMHZ_DAY;
+    $label = ['01' => 'leden', '02' => 'únor', '03' => 'březen', '04' => 'duben', '05' => 'květen', '06' => 'červen', '07' => 'červenec',
+        '08' => 'srpen', '09' => 'září', '10' => 'říjen', '11' => 'listopad', '12' => 'prosinec'][substr($prev, 5, 2)] . ' ' . substr($prev, 0, 4);
+    return [ap_item('jmhz:' . $prev, 'Odměny výboru', 'Podat jednotné měsíční hlášení (JMHZ) za ' . $label,
+        'SVJ vyplácí odměny členům orgánů: hlášení za předchozí měsíc se podává na ePortálu ČSSZ do ' . AP_JMHZ_DAY . '. dne (obvykle ho podává účetní nebo mzdová kancelář). Po podání klepněte na Vyřízeno.',
+        $due, '/admin/autopilot#nastaveni', $prev, $today)];
 }
 
 // ---------- Akce ----------

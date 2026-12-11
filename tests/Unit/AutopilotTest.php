@@ -327,4 +327,30 @@ final class AutopilotTest extends TestCase
         $this->assertStringContainsString("format_text(\$brief['text'])", (string) file_get_contents($root . '/app/views/ext/autopilot/index.php'));
         $this->assertStringContainsString("format_text((string) \$s['summary'])", (string) file_get_contents($root . '/app/views/ext/aidoc/page.php'));
     }
+
+    public function testJmhzMonthlyReminderOnlyWhenRewardsPaid(): void
+    {
+        $find = fn(string $today) => array_values(array_filter(ap_items($today), fn($it) => str_starts_with($it['key'], 'jmhz:')));
+        $this->assertSame([], $find('2026-12-05'), 'bez zaškrtnutí nic');
+        ap_setting_save('ap_jmhz', '1');
+        $it = $find('2026-12-05');
+        $this->assertCount(1, $it);
+        $this->assertSame('jmhz:2026-11', $it[0]['key']);
+        $this->assertSame('2026-12-20', $it[0]['due']);
+        $this->assertStringContainsString('listopad 2026', $it[0]['title']);
+        $this->assertSame('late', $find('2026-12-21')[0]['level'], 'po 20. dni je po termínu');
+        $this->assertTrue(ap_set_state('jmhz:2026-11', 'done', '2026-11', 'Test', '2026-12-05'));
+        $this->assertSame([], $find('2026-12-06'), 'vyřízeno za listopad');
+        $this->assertSame('jmhz:2026-12', $find('2027-01-03')[0]['key'], 'další měsíc znovu');
+        $this->assertSame([], $find('2026-03-05'), 'před spuštěním JMHZ (1. 4. 2026) nic');
+        $view = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/autopilot/index.php');
+        $this->assertStringContainsString('name="jmhz"', $view);
+    }
+
+    public function testHeatingOver70kwInCatalog(): void
+    {
+        $c = revize_catalog();
+        $this->assertSame(60, $c['vytapeni-70kw'][2]);
+        $this->assertStringContainsString('38/2022', $c['vytapeni-70kw'][3]);
+    }
 }

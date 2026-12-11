@@ -20,6 +20,7 @@ return [
     'plyn-revize' => ['Plyn', 'Revize domovního plynovodu', 36, 'NV 191/2022 Sb., ČSN EN 1775'],
     'plyn-spotrebice' => ['Plyn', 'Revize plynových spotřebičů (společné)', 36, 'ČSN 38 6405'],
     'kotelna' => ['Kotelna', 'Kontrola účinnosti kotle (do 100 kW)', 120, 'vyhl. 194/2013 Sb.'],
+    'vytapeni-70kw' => ['Kotelna', 'Kontrola systému vytápění nad 70 kW (energetický specialista)', 60, '§ 6a zák. 406/2000 Sb., vyhl. 38/2022 Sb. (výkon zdrojů pro více bytů; nový systém poprvé do 3 let od uvedení do provozu)'],
     'hasicak' => ['Požární ochrana', 'Kontrola hasicích přístrojů', 12, 'vyhl. 246/2001 Sb. (tlaková zkouška vodních a pěnových po 3 letech, ostatních po 5 letech)'],
     'pozarni-prohlidka' => ['Požární ochrana', 'Preventivní požární prohlídka', 12, 'zák. 133/1985 Sb., vyhl. 246/2001 Sb.'],
 ];

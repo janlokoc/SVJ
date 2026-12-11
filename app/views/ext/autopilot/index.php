@@ -76,6 +76,7 @@ $act = $on && !$ro; ?>
       <?= csrf_field() ?>
       <label class="check"><input type="checkbox" name="weekly" value="1"<?= $weekly ? ' checked' : '' ?>> Týdenní e-mail správcům webu „Co je tento týden potřeba“ (odejde jen, když je něco po termínu nebo na tento týden)</label>
       <?php if (function_exists('ai_available') && ai_available()): ?><input type="hidden" name="brief_shown" value="1"><label class="check"><input type="checkbox" name="brief" value="1"<?= $briefSet ? ' checked' : '' ?>> Týdenní doporučení od AI – co řešit a v jakém pořadí (1 použití AI týdně; přehled se odešle ke zpracování službě Claude od Anthropic)</label><?php endif ?>
+      <label class="check"><input type="checkbox" name="jmhz" value="1"<?= !empty($jmhz) ? ' checked' : '' ?>> SVJ vyplácí odměny členům výboru nebo kontrolní komise – každý měsíc připomenout jednotné měsíční hlášení (JMHZ) na ČSSZ do 20. dne</label>
       <label>Upozornit na nevyřízenou závadu starší než (dní) <input type="number" name="ticket_days" min="1" max="90" value="<?= (int) $ticketDays ?>"></label>
       <button class="btn" type="submit">Uložit</button>
     </form>
