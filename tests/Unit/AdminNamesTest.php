@@ -102,13 +102,16 @@ final class AdminNamesTest extends TestCase
     public function testHubNameIsShownAboveTabs(): void
     {
         $html = $this->adminLayout('/admin/naplanovano');
-        $this->assertMatchesRegularExpression('~<p class="admin-hub-name">E-maily</p><nav class="admin-tabs" aria-label="E-maily">~', $html);
+        $this->assertMatchesRegularExpression('~<p class="admin-hub-name sr-only">E-maily</p><nav class="admin-tabs" aria-label="E-maily">~', $html);
         $html = $this->adminLayout('/admin/platby');
-        $this->assertStringContainsString('<p class="admin-hub-name">Platby a účetnictví</p>', $html);
+        $this->assertStringContainsString('<p class="admin-hub-name sr-only">Platby a účetnictví</p>', $html);
         $this->assertStringNotContainsString('admin-hub-name', $this->adminLayout('/admin/aktuality'), 'stránka bez záložek název skupiny nemá');
         $css = (string) file_get_contents(self::ROOT . '/assets/style.css');
         $this->assertStringContainsString('.admin-hub-name {', $css);
         $this->assertStringContainsString('.admin-nav, .admin-hub-name, .admin-tabs,', $css, 'netiskne se');
+        // Drobečková navigace: oblast › položka menu (12/2026).
+        $this->assertStringContainsString('<nav class="admin-crumbs" aria-label="Kde jste">', $html);
+        $this->assertMatchesRegularExpression('~admin-crumbs.*>Finance</a>.*>Platby a účetnictví</span></nav>~', $html);
     }
 
     /** „Přehled správy“ v menu otevíral stránku „Co je potřeba“; záložka se statistikami se jmenuje Statistiky správy. */
@@ -119,7 +122,7 @@ final class AdminNamesTest extends TestCase
         $this->assertSame(['/admin/autopilot', '/admin/prehled-spravy'], $hubs['Co je potřeba']);
         $this->assertSame(self::navLabel('/admin/autopilot'), 'Co je potřeba');
         $html = $this->adminLayout('/admin/prehled-spravy');
-        $this->assertStringContainsString('<p class="admin-hub-name">Co je potřeba</p>', $html);
+        $this->assertStringContainsString('<p class="admin-hub-name sr-only">Co je potřeba</p>', $html);
         $this->assertMatchesRegularExpression('~/admin/prehled-spravy" aria-current="page">Statistiky správy~', $html);
         $this->assertStringNotContainsString('>Přehled správy<', $html);
         // Hledání v administraci bere názvy z menu a skupinu přidává jako hledané slovo.

@@ -307,6 +307,9 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   const btn = document.querySelector('.admin-toggle');
   if (!btn) return;
   btn.addEventListener('click', () => { btn.setAttribute('aria-expanded', String(btn.parentElement.classList.toggle('is-open'))); });
+  // Spodní lišta na telefonu: „Vše“ otevře celé menu nahoře.
+  const dock = document.querySelector('[data-admin-dock-menu]');
+  if (dock) dock.addEventListener('click', () => { if (!btn.parentElement.classList.contains('is-open')) btn.click(); btn.scrollIntoView({ block: 'start' }); });
 })();
 
 // Levé menu administrace: výška vždy jen do spodního okraje okna, aby šlo posunout samo až na konec,
@@ -1640,3 +1643,36 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
   units.addEventListener('input', calc);
   rate.addEventListener('input', calc);
 });
+
+// Vzory dokumentů (/vzory): co návštěvník vyplní vlevo, se hned propíše do dokumentu k tisku vpravo.
+// Nic se neodesílá – formulář nemá kam odeslat a údaje zůstávají jen v prohlížeči.
+(() => {
+  const root = document.querySelector('[data-vzor]');
+  if (!root) return;
+  const form = root.querySelector('form');
+  const czDate = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? `${+m[3]}. ${+m[2]}. ${m[1]}` : v; };
+  const val = (n) => { const f = form.elements[n]; return f ? f.value.trim() : ''; };
+  const fill = () => {
+    root.querySelectorAll('[data-vz]').forEach((el) => {
+      let v = val(el.dataset.vz);
+      if (v && el.hasAttribute('data-vz-date')) v = czDate(v);
+      if (v && el.hasAttribute('data-vz-cap')) v = v.charAt(0).toUpperCase() + v.slice(1);
+      el.textContent = v || el.dataset.vzEmpty || '';
+    });
+    root.querySelectorAll('[data-vz-text]').forEach((el) => { el.textContent = val(el.dataset.vzText) || el.dataset.vzEmpty || ''; });
+    root.querySelectorAll('[data-vz-list]').forEach((el) => {
+      el.replaceChildren(...val(el.dataset.vzList).split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const li = document.createElement('li'); li.textContent = l; return li; }));
+    });
+    root.querySelectorAll('[data-vz-if]').forEach((el) => { el.hidden = !val(el.dataset.vzIf); });
+    root.querySelectorAll('[data-vz-ifnot]').forEach((el) => { el.hidden = !!val(el.dataset.vzIfnot); });
+    root.querySelectorAll('[data-vz-rows]').forEach((tb) => {
+      const n = Math.max(1, Math.min(200, parseInt(val(tb.dataset.vzRows), 10) || 1));
+      const tpl = tb.firstElementChild;
+      while (tb.children.length < n) tb.append(tpl.cloneNode(true));
+      while (tb.children.length > n) tb.lastElementChild.remove();
+    });
+  };
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', fill);
+  fill();
+})();

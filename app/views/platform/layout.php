@@ -15,7 +15,7 @@ $consoleTabs = []; ?>
 <link rel="stylesheet" href="<?= asset('style.css') ?>">
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
-<body class="in-admin">
+<body class="in-admin pro-shell">
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <?= staging_bar() ?>
 <header class="site-header">

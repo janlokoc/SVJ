@@ -1,4 +1,4 @@
-<p>Web může za výbor hlídat, jestli se u domu něco nezměnilo v <strong>katastru nemovitostí</strong>, jestli se některý vlastník neocitl v <strong>insolvenci</strong>, a na Vaše kliknutí ověří vlastníka v <strong>Centrální evidenci exekucí</strong>. Vše najdete v administraci v části <strong>Dům a lidé → Katastr a rejstříky</strong>. Kontroly katastru a lustrace exekucí jsou ve všech edicích a platí se z kreditu služeb; hlídání insolvencí je v edici Standard a Premium.</p>
+<p>Web může za výbor hlídat, jestli se u domu něco nezměnilo v <strong>katastru nemovitostí</strong>, jestli se některý vlastník neocitl v <strong>insolvenci</strong>, a na Vaše kliknutí ověří vlastníka v <strong>Centrální evidenci exekucí</strong>. Vše najdete v administraci v části <strong>Lidé a jednotky → Katastr a rejstříky</strong>. Kontroly katastru a lustrace exekucí jsou ve všech edicích a platí se z kreditu služeb; hlídání insolvencí je v edici Standard a Premium.</p>
 
 <h2>1. Změny v katastru</h2>
 <ol>

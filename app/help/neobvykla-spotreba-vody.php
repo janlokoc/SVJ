@@ -16,7 +16,7 @@
 <p class="callout">Příklad z ověření: vodoměr měl 40 dní spotřebu 0,1 m³ za den, v posledním úseku 0,75 m³ za den → upozornění. Jiný vodoměr měl 0,05 m³ a pak 0,25 m³ za den – je to 5× víc, ale méně než 0,3 m³ za den → bez upozornění. Třetí měl 0,2 m³ a pak 0,5 m³ za den – víc než 0,3 m³, ale jen 2,5× víc → bez upozornění.</p>
 
 <h2>2. Kde se nastavuje</h2>
-<p>V administraci otevřete <strong>Provoz domu → Odečty a vyúčtování</strong> a nahoře klikněte na <strong>Neobvyklá spotřeba</strong>. Tam je pravidlo popsané i s aktuálními hodnotami a pod ním <strong>Nastavení</strong>:</p>
+<p>V administraci otevřete <strong>Finance → Odečty a vyúčtování</strong> a nahoře klikněte na <strong>Neobvyklá spotřeba</strong>. Tam je pravidlo popsané i s aktuálními hodnotami a pod ním <strong>Nastavení</strong>:</p>
 <ul>
   <li><strong>Hlídat neobvyklou spotřebu vody</strong> – vypnutím se kontrola zastaví úplně.</li>
   <li><strong>Kolikrát víc než obvykle</strong> a <strong>Nejméně m³ za den</strong> – obě podmínky z bodu 1. Desetinná čísla pište s čárkou (např. 0,3).</li>

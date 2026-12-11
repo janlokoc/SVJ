@@ -31,7 +31,7 @@ $op = $s['operator']; ?>
     <h2>Role podle GDPR</h2>
     <ul class="mgr-flow">
       <li><strong>Správcem</strong> osobních údajů je společenství vlastníků (výbor rozhoduje, co se na web vloží a kdo co vidí).</li>
-      <li><strong>Zpracovatelem</strong> je provozovatel služby<?= $op['name'] !== '' ? ' – ' . e($op['name']) . ($op['ico'] !== '' ? ', IČO ' . e($op['ico']) : '') : '' ?>. Vztah upravuje <a href="<?= url('/zpracovani-udaju') ?>">smlouva o zpracování osobních údajů</a>; výbor si ji v administraci stáhne předvyplněnou údaji svého společenství (Správa webu → Data a smlouva).</li>
+      <li><strong>Zpracovatelem</strong> je provozovatel služby<?= $op['name'] !== '' ? ' – ' . e($op['name']) . ($op['ico'] !== '' ? ', IČO ' . e($op['ico']) : '') : '' ?>. Vztah upravuje <a href="<?= url('/zpracovani-udaju') ?>">smlouva o zpracování osobních údajů</a>; výbor si ji v administraci stáhne předvyplněnou údaji svého společenství (Nastavení → Data a záloha).</li>
       <li><strong>Další zpracovatelé:</strong> poskytovatel serverů a služba pro odesílání e-mailů. Text vložený do funkcí s umělou inteligencí (jen pokud je výbor používá) zpracuje poskytovatel AI; upozornění do telefonu doručují push služby prohlížečů v zašifrované podobě.</li>
     </ul>
   </div>
@@ -40,7 +40,7 @@ $op = $s['operator']; ?>
   <div class="wrap">
     <h2>Vaše data si kdykoli odnesete</h2>
     <ul class="mgr-flow">
-      <li><strong>Export všech dat domu:</strong> správce webu v administraci (Správa webu → Data a smlouva) stáhne ZIP se všemi daty v otevřeném formátu JSON a se všemi nahranými soubory – v každé edici, v edici Zdarma jednou za 30 dní.</li>
+      <li><strong>Export všech dat domu:</strong> správce webu v administraci (Nastavení → Data a záloha) stáhne ZIP se všemi daty v otevřeném formátu JSON a se všemi nahranými soubory – v každé edici, v edici Zdarma jednou za 30 dní.</li>
       <li><strong>Vlastní údaje:</strong> každý uživatel si v Můj účet → Moje údaje a soukromí stáhne vše, co o něm web ukládá, a může účet zrušit.</li>
       <li><strong>Konec služby:</strong> web lze v administraci zrušit; před smazáním dostanete možnost stáhnout zálohu.</li>
     </ul>

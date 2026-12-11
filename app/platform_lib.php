@@ -563,6 +563,25 @@ const PLATFORM_SEO_PAGES = [
     '/stav' => ['0.3', 'Stav služby: ohlášená servisní okna, cílová dostupnost 99,5 %, verze a poslední změny.'],
     '/umela-inteligence' => ['0.7', 'Umělá inteligence pro SVJ: AI napíše oznámení, pozvánku i zápis ze schůze, přečte dokumenty, hlídá termíny a odpovídá obyvatelům podle stanov. Výbor schvaluje, ve všech edicích.'],
     '/mesicni-informace-o-spotrebe' => ['0.7', 'Měsíční informace o spotřebě tepla a teplé vody: co musí SVJ od roku 2027 splnit a jak to zařídí web domu s dálkovými odečty.'],
+    '/funkce/komunikace' => ['0.7', 'Komunikace výboru SVJ se sousedy: aktuality, hromadné e-maily s přehledem čtení, dokumenty, upozornění do telefonu, vývěska a plakát do vchodu.'],
+    '/funkce/rozhodovani' => ['0.7', 'Shromáždění vlastníků a hlasování v SVJ: prezence podle podílů, hlasování kartami i mobilem, online a hybridní shromáždění, per rollam, zápis a usnesení.'],
+    '/funkce/finance' => ['0.7', 'Finance SVJ na webu: platby na jednotku, párování plateb z banky, faktury a schvalování výdajů, fond oprav, odečty měřidel a měsíční informace o spotřebě, vyúčtování služeb a zpráva o hospodaření za rok.'],
+    '/funkce/technicka-sprava' => ['0.7', 'Technická správa bytového domu: hlášení závad a žádosti obyvatel, revize a jejich lhůty, opravy a pojistné události, dodavatelé, smlouvy, prostory a klíče.'],
+    '/funkce/lide-a-jednotky' => ['0.7', 'Evidence SVJ: jednotky a spoluvlastnické podíly z katastru nemovitostí, vlastníci a nájemníci, pozvánky na web, žádosti obyvatel, hlídání insolvencí a změn v katastru.'],
+    '/funkce/ai-a-napojeni' => ['0.7', 'Umělá inteligence, API a bezpečnost webu SVJ: AI pomocník výboru, napojení na účetnictví a vlastního AI asistenta, převod ze starého webu, zálohy a záznamy.'],
+    '/jak-zacit' => ['0.6', 'Jak založit web pro SVJ: najít společenství podle IČO, založit web sami nebo nechat připravit, načíst jednotky z katastru a pozvat sousedy.'],
+    '/o-nas' => ['0.4', 'Kdo stojí za službou Společný WEB, proč vznikla a kdo ji provozuje.'],
+    '/bezpecnost' => ['0.5', 'Bezpečnost a ochrana dat webů SVJ: kde jsou data uložena, zálohy, oddělení domů, přihlášení, záznamy o práci správců a export dat.'],
+    '/vzory' => ['0.7', 'Vzory dokumentů pro SVJ zdarma: pozvánka na shromáždění, plná moc, prezenční listina, hlasovací lístek per rollam a zápis. Vyplníte v prohlížeči bez registrace.'],
+    '/vzory/pozvanka-na-shromazdeni' => ['0.6', 'Vzor pozvánky na shromáždění vlastníků jednotek zdarma: program, místo a čas, vyplnění v prohlížeči a tisk nebo PDF.'],
+    '/vzory/plna-moc-na-shromazdeni' => ['0.6', 'Vzor plné moci k zastoupení vlastníka jednotky na shromáždění SVJ zdarma, k vyplnění v prohlížeči a tisku.'],
+    '/vzory/prezencni-listina' => ['0.5', 'Vzor prezenční listiny na shromáždění SVJ s podíly pro kontrolu usnášeníschopnosti, k tisku zdarma.'],
+    '/vzory/hlasovaci-listek-per-rollam' => ['0.6', 'Vzor návrhu rozhodnutí a hlasovacího lístku per rollam pro SVJ podle § 1211 a 1212 občanského zákoníku, zdarma k vyplnění a tisku.'],
+    '/vzory/zapis-ze-shromazdeni' => ['0.5', 'Vzor zápisu ze shromáždění vlastníků jednotek: účast, předsedající, usnesení s výsledky hlasování, zdarma k tisku.'],
+    '/pruvodce' => ['0.7', 'Průvodce pro výbory SVJ: shromáždění, usnášeníschopnost, hlasování per rollam a další povinnosti výboru srozumitelně a s odkazy na zákon.'],
+    '/pruvodce/usnasenischopnost-a-nahradni-shromazdeni' => ['0.6', 'Usnášeníschopnost shromáždění SVJ: většina všech hlasů podle podílů, náhradní shromáždění se 40 % hlasů a rozhodnutí per rollam, když se vlastníci nesejdou.'],
+    '/pruvodce/hlasovani-per-rollam' => ['0.6', 'Hlasování per rollam v SVJ krok za krokem: obsah návrhu, lhůta 15 dnů, platnost hlasu, výpočet většiny a oznámení výsledku podle § 1211–1214 občanského zákoníku.'],
+    '/pruvodce/svolani-shromazdeni' => ['0.6', 'Svolání shromáždění vlastníků jednotek: kdo ho svolává, kdy ho mohou vynutit vlastníci se čtvrtinou hlasů, program, podklady a lhůta podle stanov.'],
     '/podminky' => ['0.2', 'Obchodní podmínky služby.'],
     '/ochrana-udaju' => ['0.2', 'Zásady ochrany osobních údajů.'],
     '/zpracovani-udaju' => ['0.2', 'Smlouva o zpracování osobních údajů pro weby společenství.'],
@@ -708,6 +727,9 @@ function platform_seo_head(string $path, string $title): string
             $data['provider'] = ['@type' => 'Organization', 'name' => $op['name']] + ($op['ico'] !== '' ? ['identifier' => $op['ico']] : []);
         }
         $out .= '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>' . "\n";
+    }
+    foreach ((array) ($GLOBALS['PLATFORM_JSONLD'] ?? []) as $ld) {   // strukturovaná data, která přidá stránka (drobečková navigace, postup)
+        $out .= '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>' . "\n";
     }
     return $out;
 }

@@ -659,7 +659,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       fio.tx = [{ id: 9100001, date: plusDays(-3), amount: 4250, acc: '19-2000145399', bank: '0800', name: 'Novák Petr', vs: '4801', msg: 'záloha' },
         { id: 9100002, date: plusDays(-2), amount: 3000, acc: '2000145399', bank: '0100', name: 'Svobodová Jana', msg: 'zaloha byt' }];
       await admin.goto(T + '/admin/banka');
-      check(await navTab(admin, '/admin/banka') === 'Dům a lidé / Platby a účetnictví', 'Bankovní účty: Dům a lidé → Platby a účetnictví, záložka: ' + await navTab(admin, '/admin/banka')); step('Bankovní účty jsou v menu Dům a lidé → Platby a účetnictví jako záložka.');
+      check(await navTab(admin, '/admin/banka') === 'Finance / Platby a účetnictví', 'Bankovní účty: Finance → Platby a účetnictví, záložka: ' + await navTab(admin, '/admin/banka')); step('Bankovní účty jsou v menu Dům a lidé → Platby a účetnictví jako záložka.');
       await admin.fill('#ucet [name=name]', 'Provozní účet');
       await admin.selectOption('#ucet [name=kind]', 'provozni');
       await admin.fill('#ucet [name=token]', 'FioToken' + 'a1b2c3d4e5'.repeat(4));
@@ -845,7 +845,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       run("UPDATE users SET phone = '541 123 456' WHERE email = 'eva.svobodova@example.cz'");
       edition('premium', true);
       await admin.goto(T + '/admin/sms');
-      check(await navTab(admin, '/admin/sms') === 'Komunikace / E-maily', 'SMS zprávy: Komunikace → E-maily, záložka SMS');
+      check(await navTab(admin, '/admin/sms') === 'Komunikace a web / E-maily', 'SMS zprávy: Komunikace a web → E-maily, záložka SMS');
       let kr = await text(admin, '#kredit');
       check(kr.includes('100 z 100 SMS v ceně edice Premium') && /Jedna SMS stojí 1,50 Kč bez DPH a platí se z kreditu služeb/.test(kr), 'Premium: 100 SMS v ceně, cena 1,50 Kč: ' + kr);
       const rcpt = await text(admin, 'main .card');
@@ -901,7 +901,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(kp.includes('Zůstatek') && kp.includes('Kredit platí 24 měsíců od dobití') && kp.includes('Pohyby kreditu'), 'stránka Kredit služeb: zůstatek, platnost, pohyby');
       check(await admin.locator('details.page-help a[href$="/admin/napoveda/kredit-sluzeb"]').count() === 1, 'rámeček nápovědy nabízí tento návod');
       await shot(admin.locator('main'), 'kredit-1-prehled.jpg', 1100);
-      step('Správa webu → Kredit služeb ukazuje zůstatek, za co se kredit platí a ceny, platnost 24 měsíců od dobití a pohyby kreditu.');
+      step('Nastavení → Předplatné a kredit → Kredit služeb ukazuje zůstatek, za co se kredit platí a ceny, platnost 24 měsíců od dobití a pohyby kreditu.');
       await admin.check('#dobit [name=amount][value="jina"]'); await admin.fill('#dobit [name=custom]', '50'); await admin.click('#dobit button[type=submit]');
       check(await admin.locator('#dobit [name=custom]:invalid').count() === 1 && admin.url().endsWith('/admin/kredit'), 'méně než 100 Kč formulář neodešle');
       step('Jinou částku pod 100 Kč formulář neodešle.');
@@ -1527,7 +1527,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // ---------- Propojení s účetnictvím ----------
     begin('ucetnictvi', 'Import souborů do skutečné POHODY, Money S3 a ABRA Flexi jsme neověřili – tyto programy nemáme; ověřeno je, že web soubory vytvoří ve tvaru podle zveřejněných schémat výrobců. Předvolby programů správy domů (DOMSYS, IDES, MECOM, INTEGRI) jsou jen odhad názvů sloupců – soubory z těchto programů jsme neměli.');
     {
-      check(await navTab(admin, '/admin/ucetnictvi') === 'Dům a lidé / Platby a účetnictví', 'Účetnictví: Dům a lidé → Platby a účetnictví, záložka');
+      check(await navTab(admin, '/admin/ucetnictvi') === 'Finance / Platby a účetnictví', 'Účetnictví: Finance → Platby a účetnictví, záložka');
       run("DELETE FROM settings WHERE key = 'ico'");
       await admin.goto(T + '/admin/ucetnictvi');
       check((await flash(admin)).includes('chybí IČ společenství'), 'upozornění na chybějící IČ');
@@ -1608,7 +1608,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // ---------- Data domu a smlouva o zpracování ----------
     begin('data-a-smlouva', '');
     {
-      check(await navGroup(admin, '/admin/data-domu') === 'Správa webu', 'Data a smlouva v menu Správa webu');
+      check(await navGroup(admin, '/admin/data-domu') === 'Nastavení', 'Data a smlouva v menu Nastavení');
       await admin.goto(T + '/admin/nastaveni');
       check(!!(await admin.$('.page-head a[href$="/admin/data-domu"]')), 'odkaz nahoře v Nastavení');
       await admin.click('.page-head a[href$="/admin/data-domu"]');
@@ -1642,7 +1642,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // ---------- Katastr, insolvence a exekuce ----------
     begin('katastr-a-rejstriky', 'Stránky Nahlížení do katastru nemovitostí jsme nemohli ověřit automaticky – web katastru strojové procházení blokuje. Dálkový přístup ČÚZK (WSDP), insolvenční rejstřík ani Centrální evidenci exekucí jsme se skutečnými účty nezkoušeli: místo nich odpovídaly zkušební služby podle zveřejněné dokumentace (vzorový výpis listu vlastnictví, vzorové odpovědi). Ověřeno je vše na straně webu.');
     {
-      check(await navGroup(admin, '/admin/rejstriky') === 'Dům a lidé', 'Katastr a rejstříky v menu Dům a lidé');
+      check(await navGroup(admin, '/admin/rejstriky') === 'Lidé a jednotky', 'Katastr a rejstříky v menu Lidé a jednotky');
       edition('premium', true); await admin.goto(T + '/admin/rejstriky/katastr');
       check(!(await admin.$('[name=lv]')), 'bez nastavení u provozovatele se sledování katastru nenabízí (zůstává v Připravujeme)');
       setCfg('katastr', { user: 'WSZKOUSKA', password: 'zkouska', endpoint: FAKE + '/wsdp' }); setCfg('exekuce', { api_key: 'KEY', api_secret: 'SECRET', url: FAKE + '/cee' }); setCfg('isir', { url: FAKE + '/isir' });
@@ -1782,7 +1782,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     {
       await admin.goto(T + '/admin/cinnosti');
       check(await helpLink(admin, 'uklid-a-udrzba-qr'), 'odkaz na návod u nadpisu');
-      check(await navTab(admin, '/admin/cinnosti') === 'Provoz domu / Revize a údržba', 'Práce dodavatelů (QR): Provoz domu → Revize a údržba, záložka');
+      check(await navTab(admin, '/admin/cinnosti') === 'Technická správa / Revize a údržba', 'Práce dodavatelů (QR): Technická správa → Revize a údržba, záložka');
       await admin.goto(T + '/admin/cinnosti');
       await admin.click('main a:has-text("+ Přidat činnost")');
       await admin.fill('[name=title]', 'Úklid schodiště'); await admin.fill('[name=place]', 'Vchod A, přízemí až 3. patro');
@@ -1882,7 +1882,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     begin('neobvykla-spotreba-vody', 'Odečty jsou smyšlené, vložené přímo do databáze, jako by je poslala odečtová firma. Upozornění do telefonu (push) při neobvyklé spotřebě ověřovací běh nezkoušel; ověřeny jsou e-maily vlastníkovi a správcům.');
     {
       const reads = (unit, meter, kind, series) => run(series.map(([ago, amount]) => `INSERT INTO readings (unit_id, kind, meter_no, amount, read_date) VALUES (${unitId(unit)}, '${kind}', '${meter}', ${amount}, '${addD(pToday, -ago)}');`).join(' '));
-      const save = async () => { await admin.click('main form.card button[type=submit]'); return flash(admin); };
+      const save = async () => { await Promise.all([admin.waitForNavigation(), admin.click('main form.card button[type=submit]')]); return flash(admin); };   // počkat na novou stránku, jinak se přečte hláška z předchozího uložení
       await admin.goto(T + '/admin/odecty');
       await admin.click('main a:visible:has-text("Neobvyklá spotřeba")');
       check(admin.url().endsWith('/admin/odecty/upozorneni') && await helpLink(admin, 'neobvykla-spotreba-vody'), 'Odečty měřidel → Neobvyklá spotřeba, odkaz na návod');

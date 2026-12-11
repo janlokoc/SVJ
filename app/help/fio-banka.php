@@ -10,7 +10,7 @@
 <p class="callout">Postup v bankovnictví Fio jsme nemohli ověřit – je na webu banky a potřebuje skutečný účet. Popis vychází z dokumentace Fio API (verze 16. 10. 2025).</p>
 
 <h2>2. Připojte účet na webu</h2>
-<p>V administraci otevřete <strong>Dům a lidé → Platby a účetnictví</strong> a záložku <strong>Bankovní účty</strong>. Zadejte název, k čemu účet slouží (provozní, fond oprav), vložte token, datum platnosti a oprávnění a klikněte na <strong>Připojit a stáhnout pohyby</strong>. Web hned stáhne pohyby za posledních 90 dní.</p>
+<p>V administraci otevřete <strong>Finance → Platby a účetnictví</strong> a záložku <strong>Bankovní účty</strong>. Zadejte název, k čemu účet slouží (provozní, fond oprav), vložte token, datum platnosti a oprávnění a klikněte na <strong>Připojit a stáhnout pohyby</strong>. Web hned stáhne pohyby za posledních 90 dní.</p>
 <?= help_fig('fio-1-pripojeni.jpg', 'Připojení účtu: token, platnost a oprávnění.') ?>
 <?= help_fig('fio-2-ucet.jpg', 'Připojený účet se zůstatkem a stavem posledního stažení.') ?>
 <p>Zůstatek účtu označeného jako <strong>Fond oprav</strong> se po každém stažení zapíše do Plánu oprav jako stav fondu.</p>

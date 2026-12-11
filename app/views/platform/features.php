@@ -18,6 +18,12 @@ $premiumTemplates = ['noviny' => 'grafit', 'vlidna' => 'svestka', 'cedule' => 'p
   <h1>Co web umí</h1>
   <p class="lead">Všechno, co výbor potřebuje ke komunikaci se sousedy a ke správě domu, na jednom místě.</p>
 </section>
+<section class="wrap lp-section" id="oblasti">
+  <h2>Podle oblasti</h2>
+  <ul class="area-links">
+    <?php foreach (SERVICE_AREAS as $os => $oa): ?><li><a href="<?= url('/funkce/' . $os) ?>"><?= icon(ADMIN_AREAS[$oa[0]][1]) ?><span><strong><?= e($oa[1]) ?></strong><small><?= e(mb_strimwidth($oa[3], 0, 110, '…')) ?></small></span></a></li><?php endforeach ?>
+  </ul>
+</section>
 <section class="wrap lp-section" id="funkce">
   <h2>Šest věcí, které tu máte pohromadě</h2>
   <ol class="lp-unique">

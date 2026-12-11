@@ -3,8 +3,8 @@
 
 <h2>1. Založte činnost</h2>
 <ol>
-  <li>Firma, která práci dělá, musí být v <strong>evidenci dodavatelů</strong> (Provoz domu → Dodavatelé a smlouvy). Pokud tam není, přidejte ji nejdřív.</li>
-  <li>V administraci otevřete <strong>Provoz domu → Revize a údržba</strong>, záložku <strong>Práce dodavatelů (QR)</strong>, a klikněte na <strong>+ Přidat činnost</strong>.</li>
+  <li>Firma, která práci dělá, musí být v <strong>evidenci dodavatelů</strong> (Technická správa → Dodavatelé a smlouvy). Pokud tam není, přidejte ji nejdřív.</li>
+  <li>V administraci otevřete <strong>Technická správa → Revize a údržba</strong>, záložku <strong>Práce dodavatelů (QR)</strong>, a klikněte na <strong>+ Přidat činnost</strong>.</li>
   <li>Vyplňte, <strong>co se dělá</strong> a <strong>kde</strong> (to uvidí pracovník i obyvatelé), vyberte <strong>firmu</strong>, <strong>jak často</strong> (každý týden, každý druhý týden, každý měsíc) a <strong>den</strong> – u týdenní činnosti den v týdnu, u měsíční den v měsíci. <strong>Platí od</strong> je den, od kterého se termíny hlídají.</li>
   <li>Volba <strong>Ukázat obyvatelům, kdy se naposledy dělalo</strong> přidá přihlášeným obyvatelům do menu stránku <strong>Práce v domě</strong> s datem posledního potvrzení a příštím termínem (bez poznámek a fotek).</li>
 </ol>

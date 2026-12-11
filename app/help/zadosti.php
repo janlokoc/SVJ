@@ -12,7 +12,7 @@
 
 <h2>2. Vyřízení výborem</h2>
 <ol>
-  <li>V administraci otevřete <strong>Dům a lidé → Žádosti obyvatel</strong>. Nahoře je počet čekajících; filtr přepíná na vyřízené nebo všechny.</li>
+  <li>V administraci otevřete <strong>Technická správa → Závady a žádosti obyvatel</strong>, záložka <strong>Žádosti obyvatel</strong>. Nahoře je počet čekajících; filtr přepíná na vyřízené nebo všechny.</li>
   <li>Klikněte na žádost. Vedle hodnot z formuláře je u žádostí, které se zapisují do evidence, řádek <strong>Teď v evidenci</strong> – vidíte, co se přepíše.</li>
   <li><strong>Schválit a zapsat do evidence</strong> zapíše hodnotu a obyvateli pošle e-mail. U dokumentů a obecného požadavku je tlačítko <strong>Vyřízeno</strong> (nic se nezapisuje).</li>
   <li><strong>Vrátit obyvateli</strong> jde jen s poznámkou – napište, co má upravit. Nic se nezapíše; obyvatel poznámku dostane e-mailem, uvidí ji u žádosti a může ji podat znovu.</li>

@@ -27,9 +27,14 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
     <nav class="site-nav" id="hlavni-menu" aria-label="Hlavní menu">
       <ul>
         <?php $navPath = $GLOBALS['PATH'] ?? '/'; $navDemo = function_exists('demo_tenant') ? demo_tenant() : null; ?>
-        <li><a href="<?= url('/funkce') ?>"<?= str_starts_with($navPath, '/funkce') ? ' aria-current="page"' : '' ?>>Funkce</a></li>
+        <li class="nav-more"><details<?= str_starts_with($navPath, '/funkce') ? ' class="is-active"' : '' ?>><summary>Funkce</summary>
+          <ul><li><a href="<?= url('/funkce') ?>"<?= $navPath === '/funkce' ? ' aria-current="page"' : '' ?>>Přehled všech funkcí</a></li>
+            <?php foreach (SERVICE_AREAS as $navArea => $navA): ?><li><a href="<?= url('/funkce/' . $navArea) ?>"<?= $navPath === '/funkce/' . $navArea ? ' aria-current="page"' : '' ?>><?= e($navA[2]) ?></a></li><?php endforeach ?></ul></details></li>
         <li><a href="<?= url('/cenik') ?>"<?= str_starts_with($navPath, '/cenik') ? ' aria-current="page"' : '' ?>>Ceník</a></li>
         <li><a href="<?= url('/pro-spravce') ?>"<?= str_starts_with($navPath, '/pro-spravce') ? ' aria-current="page"' : '' ?>>Pro správcovské firmy</a></li>
+        <?php $navGuide = ['/jak-zacit' => 'Jak začít', '/pruvodce' => 'Průvodce pro výbory', '/vzory' => 'Vzory dokumentů zdarma']; $navGuideOn = (bool) array_filter(array_keys($navGuide), fn($h) => str_starts_with($navPath, $h)); ?>
+        <li class="nav-more"><details<?= $navGuideOn ? ' class="is-active"' : '' ?>><summary>Průvodce</summary>
+          <ul><?php foreach ($navGuide as $gh => $gl): ?><li><a href="<?= url($gh) ?>"<?= str_starts_with($navPath, $gh) ? ' aria-current="page"' : '' ?>><?= $gl ?></a></li><?php endforeach ?></ul></details></li>
         <?php if ($navDemo): ?><li><a href="<?= e(tenant_url($navDemo, '/vstup')) ?>">Ukázka webu</a></li><?php endif ?>
       </ul>
       <div class="nav-user"><a class="btn btn-small btn-ghost" href="<?= url('/prihlaseni') ?>"<?= $navPath === '/prihlaseni' ? ' aria-current="page"' : '' ?>>Přihlásit se</a><a class="btn btn-small" href="<?= url('/registrace') ?>">Založit web zdarma</a></div>
@@ -51,11 +56,16 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/funkce') ?>">Funkce</a></li>
         <li><a href="<?= url('/cenik') ?>">Ceník</a></li>
         <li><a href="<?= url('/pro-spravce') ?>">Pro správcovské firmy</a></li>
+        <?php foreach (SERVICE_AREAS as $fArea => $fA): ?><li><a href="<?= url('/funkce/' . $fArea) ?>"><?= e($fA[2]) ?></a></li><?php endforeach ?>
         <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
         <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li>
         <li><a href="<?= url('/cenik') ?>#pripravujeme">Připravujeme</a></li>
         <li><a href="<?= url('/novinky') ?>">Novinky<?= function_exists('app_version') && app_version() !== '' ? ' <small>(verze ' . e(app_version()) . ')</small>' : '' ?></a></li>
         <?php if (pset_int('referral_reward', 0, 100000)): ?><li><a href="<?= url('/doporuceni') ?>">Doporučte nás</a></li><?php endif ?>
+        <li><a href="<?= url('/jak-zacit') ?>">Jak začít</a></li>
+        <li><a href="<?= url('/pruvodce') ?>">Průvodce pro výbory</a></li>
+        <li><a href="<?= url('/vzory') ?>">Vzory dokumentů zdarma</a></li>
+        <li><a href="<?= url('/o-nas') ?>">O nás</a></li>
         <li><a href="<?= url('/registrace') ?>">Založit web</a></li></ul></div>
       <div><h2 class="footer-head">Smlouvy a bezpečnost</h2><ul>
         <li><a href="<?= url('/podminky') ?>">Obchodní podmínky</a></li>

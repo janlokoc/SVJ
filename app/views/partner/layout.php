@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="<?= asset('style.css') ?>">
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
-<body class="in-admin">
+<body class="in-admin pro-shell">
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <?= staging_bar() ?>
 <?php if (!empty($GLOBALS['PARTNER_DEMO'])): ?>
@@ -26,17 +26,27 @@
     <?php if ($pu): ?>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu"><?= icon('menu') ?><span>Menu</span></button>
     <nav class="site-nav" id="hlavni-menu" aria-label="Menu portálu">
+      <?php
+      // Menu portálu podle práce firmy (12/2026): skupina nahoře, její části jako záložky pod hlavičkou – stejně jako konzole a administrace domu.
+      $pUnder = fn(string $p) => $path === $p || str_starts_with($path, $p . '/');
+      $pExt = [];
+      foreach ((array) ($GLOBALS['EXT_PARTNER_NAV'] ?? []) as $extHref => $extLabel) {   // Rozšíření: položky menu portálu z modulů (app/ext/*_lib.php)
+          $pExt[] = [$extHref, $extLabel, $pUnder($extHref)];
+      }
+      $partnerGroups = [
+          ['Přehled', [['/prehled', 'Přehled', $path === '/prehled']]],
+          ['Domy', [['/', 'Domy', $path === '/' || $pUnder('/domy')]]],
+          ['Agenda', [['/hlaseni', 'Hlášení', $pUnder('/hlaseni')], ['/zadosti', 'Žádosti obyvatel', $pUnder('/zadosti')], ['/kalendar', 'Kalendář', $pUnder('/kalendar')]]],
+          ['Hromadné akce', [['/hromadne', 'Oznámení a dokumenty', $pUnder('/hromadne')], ['/sablony', 'Šablony', $pUnder('/sablony')]]],
+          ['Fakturace', array_merge([['/fakturace', 'Fakturace', $pUnder('/fakturace')]], $pExt)],
+          ['Firma a tým', [['/firma', 'Firma', $pUnder('/firma')], ['/tym', 'Tým', $pUnder('/tym')], ['/ucet', 'Můj účet', $pUnder('/ucet')]]],
+      ];
+      $partnerTabs = [];
+      ?>
       <ul>
-        <li><a href="<?= url('/') ?>"<?= $path === '/' || str_starts_with($path, '/domy') ? ' aria-current="page"' : '' ?>>Domy</a></li>
-        <li><a href="<?= url('/prehled') ?>"<?= $path === '/prehled' ? ' aria-current="page"' : '' ?>>Přehled</a></li>
-        <li><a href="<?= url('/kalendar') ?>"<?= $path === '/kalendar' ? ' aria-current="page"' : '' ?>>Kalendář</a></li>
-        <li><a href="<?= url('/hlaseni') ?>"<?= $path === '/hlaseni' ? ' aria-current="page"' : '' ?>>Hlášení</a></li>
-        <li><a href="<?= url('/zadosti') ?>"<?= $path === '/zadosti' ? ' aria-current="page"' : '' ?>>Žádosti obyvatel</a></li>
-        <li><a href="<?= url('/fakturace') ?>"<?= str_starts_with($path, '/fakturace') ? ' aria-current="page"' : '' ?>>Fakturace</a></li>
-        <li><a href="<?= url('/hromadne') ?>"<?= in_array($path, ['/hromadne', '/sablony'], true) ? ' aria-current="page"' : '' ?>>Hromadně</a></li>
-        <li><a href="<?= url('/firma') ?>"<?= $path === '/firma' ? ' aria-current="page"' : '' ?>>Firma</a></li>
-        <li><a href="<?= url('/tym') ?>"<?= $path === '/tym' ? ' aria-current="page"' : '' ?>>Tým</a></li>
-        <?php foreach ((array) ($GLOBALS['EXT_PARTNER_NAV'] ?? []) as $extHref => $extLabel): // Rozšíření: položky menu portálu z modulů (app/ext/*_lib.php) ?><li><a href="<?= url($extHref) ?>"<?= str_starts_with($path, $extHref) ? ' aria-current="page"' : '' ?>><?= e($extLabel) ?></a></li><?php endforeach ?>
+        <?php foreach ($partnerGroups as [$gLabel, $gTabs]): $gActive = (bool) array_filter($gTabs, fn($t) => $t[2]); if ($gActive && count($gTabs) > 1) { $partnerTabs = $gTabs; } ?>
+        <li><a href="<?= url($gTabs[0][0]) ?>"<?= $gActive ? ' aria-current="page"' : '' ?>><?= e($gLabel) ?></a></li>
+        <?php endforeach ?>
       </ul>
       <div class="nav-user">
         <a class="user-link" href="<?= url('/ucet') ?>"><?= icon('user') ?><span class="user-id"><strong><?= e($pu['name']) ?></strong><small><?= $pu['role'] === 'owner' ? 'správce účtu firmy' : 'pracovník' ?></small></span></a>
@@ -49,6 +59,7 @@
   </div>
 </header>
 <main id="obsah">
+  <?php if (!empty($partnerTabs)): ?><div class="wrap"><nav class="admin-tabs console-tabs" aria-label="Záložky"><?php foreach ($partnerTabs as [$th, $tl, $ta]): ?><a href="<?= url($th) ?>"<?= $ta ? ' aria-current="page"' : '' ?>><?= e($tl) ?></a><?php endforeach ?></nav></div><?php endif ?>
   <?php if ($flash): ?><div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status"><?= e($flash['msg']) ?></div></div><?php endif ?>
   <?= $content ?>
 </main>

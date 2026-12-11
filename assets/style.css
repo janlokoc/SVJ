@@ -3263,3 +3263,114 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .vyd-ai { margin: .25rem 0 .75rem; }
 .vyd-ai .hint { margin-top: .35rem; }
 .vyd-ai-note { background: var(--accent-soft, #eef6ee); border-left: 4px solid var(--accent, #2f7d4f); padding: .6rem .8rem; border-radius: 6px; }
+
+/* ===== Administrace domu: vlastní rám (12/2026) =====
+   Nahoře lišta administrace (dům, nápověda, web, účet) místo menu obyvatel; vlevo oblasti podle práce výboru,
+   rozbalená jen ta, ve které správce je; nad obsahem drobečková navigace; na telefonu spodní lišta s oblastmi. */
+.admin-top { position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line); }
+.admin-top-row { display: flex; align-items: center; gap: 1rem; min-height: 3.5rem; padding: .4rem 1.25rem; }
+.admin-brand { display: flex; align-items: center; gap: .65rem; color: var(--ink); text-decoration: none; min-width: 0; margin-right: auto; }
+.admin-brand .brand-mark { width: 30px; height: 22px; fill: var(--primary); flex: none; }
+.admin-brand .brand-logo { height: 30px; width: auto; flex: none; }
+.admin-brand span { display: grid; line-height: 1.15; min-width: 0; }
+.admin-brand strong { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-brand small { color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.admin-top-links { display: flex; align-items: center; gap: .25rem; }
+.admin-top-links a { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .65rem; border-radius: 8px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.admin-top-links a:hover { background: var(--surface-2); }
+.admin-top-links svg { width: 18px; height: 18px; flex: none; }
+.admin-top-user span { display: grid; line-height: 1.15; }
+.admin-top-user small { color: var(--muted); font-weight: 500; font-size: .75rem; }
+.admin-top-links form { margin: 0 0 0 .35rem; }
+.in-admin .admin-menu { top: 3.6rem; max-height: calc(100vh - 3.6rem); max-height: calc(100dvh - 3.6rem); gap: .15rem; padding-top: 1rem; }
+.admin-nav details.admin-area { border: 0; padding: 0; margin: 0; background: none; }
+.admin-nav details.admin-area > summary { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-radius: 8px; list-style: none; cursor: pointer;
+  font-size: .95rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.admin-nav details.admin-area > summary::-webkit-details-marker { display: none; }
+.admin-nav details.admin-area > summary::after { content: none; display: none; }
+.admin-nav details.admin-area > summary:hover { background: var(--surface-2); }
+.admin-nav details.admin-area > summary svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.admin-nav details.admin-area[open] > summary { color: var(--primary); }
+.admin-nav details.admin-area[open] > summary svg { color: var(--primary); }
+.admin-nav details.admin-area > ul { margin: .1rem 0 .55rem; padding-left: 1.55rem; }
+.admin-nav details.admin-area > ul a { font-size: .93rem; padding: .26rem .65rem; }
+.admin-nav .admin-area-nastaveni { margin-top: .6rem !important; padding-top: .6rem !important; border-top: 1px solid var(--line) !important; }
+@media (min-width: 1001px) { .admin-nav .admin-group + .admin-group { padding-top: 0; border-top: 0; } }
+.admin-nav a.is-locked { color: var(--muted); }
+.plan-lock { display: inline-flex; vertical-align: -2px; margin-left: .3rem; color: var(--muted); }
+.plan-lock svg { width: 14px; height: 14px; }
+.admin-count { display: inline-block; min-width: 1.4em; padding: 0 .35em; margin-left: .3rem; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 700; text-align: center; }
+.admin-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 1.1rem 0 0; font-size: .88rem; color: var(--muted); }
+.admin-crumbs a { color: var(--muted); font-weight: 600; text-decoration: none; }
+.admin-crumbs a:hover { color: var(--primary); text-decoration: underline; }
+.admin-crumbs [aria-current] { color: var(--ink); font-weight: 700; }
+.admin-crumbs + * .admin-tabs, .admin-crumbs ~ .admin-tabs { margin-top: .3rem; }
+.admin-dock { display: none; }
+@media (max-width: 1000px) {
+  .admin-top-row { padding: .35rem 1rem; gap: .5rem; }
+  .admin-top-links span, .admin-top-links .admin-top-user small { display: none; }
+  .admin-top-links a { padding: .45rem; }
+  .in-admin .admin-menu { top: auto; }
+  .admin-dock { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: var(--surface); border-top: 1px solid var(--line); padding: .25rem .25rem calc(.25rem + env(safe-area-inset-bottom, 0px)); }
+  .admin-dock a, .admin-dock button { display: grid; justify-items: center; gap: .15rem; padding: .35rem .1rem; border: 0; background: none; border-radius: 8px;
+    color: var(--muted); font: 600 .72rem var(--font); text-decoration: none; cursor: pointer; min-width: 0; }
+  .admin-dock span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-dock svg { width: 22px; height: 22px; }
+  .admin-dock [aria-current] { color: var(--primary); }
+  body.in-admin { padding-bottom: 4.2rem; }
+  body.in-admin .assistant-fab, body.in-admin .to-top { bottom: 5rem; }
+}
+@media print { .admin-top, .admin-dock, .admin-crumbs { display: none !important; } }
+
+/* Web služby: stránky oblastí a Jak začít (12/2026) */
+.area-crumbs { display: flex; flex-wrap: wrap; gap: .45rem; padding-top: 1.2rem; font-size: .9rem; color: var(--muted); }
+.area-crumbs a { color: var(--muted); font-weight: 600; }
+.area-crumbs [aria-current] { color: var(--ink); font-weight: 700; }
+.area-links { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: .75rem; }
+.area-links a { display: flex; gap: .8rem; align-items: flex-start; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); text-decoration: none; height: 100%; }
+.area-links a:hover { border-color: var(--primary); }
+.area-links svg { width: 22px; height: 22px; flex: none; color: var(--primary); margin-top: .1rem; }
+.area-links span { display: grid; gap: .25rem; }
+.area-links small { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+.start-steps { list-style: none; counter-reset: st; margin: 0 0 2rem; padding: 0; display: grid; gap: 1.4rem; }
+.start-steps li { counter-increment: st; display: grid; grid-template-columns: 3rem minmax(0, 1fr); column-gap: 1rem; }
+.start-steps li::before { content: counter(st); grid-row: span 2; font: 700 2rem/1 var(--display, var(--font)); color: var(--primary); }
+.start-steps h2 { margin: 0 0 .3rem; }
+.start-steps p { margin: 0; }
+
+/* Partnerský portál a konzole: stejný klidný rám jako administrace domu (bílá lišta, skupiny nahoře, záložky pod ní). */
+body.pro-shell .site-header { background: var(--surface); backdrop-filter: none; }
+body.pro-shell .site-nav > ul > li > a { font-size: .95rem; font-weight: 600; }
+body.pro-shell .site-nav > ul > li > a[aria-current] { background: var(--soft); color: var(--primary); }
+body.pro-shell .console-tabs { margin-top: 1.1rem; }
+.admin-top-partner svg { transform: rotate(180deg); }
+.totp-key { overflow-wrap: anywhere; word-break: break-all; }   /* dlouhý odkaz (registrace pro partnera) nesmí na telefonu rozšířit stránku */
+
+/* Vzory dokumentů (/vzory): formulář vlevo, dokument vpravo; při tisku jen dokument. */
+.vzor-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 1.5rem; }
+.vzor-form { display: grid; gap: .8rem; position: sticky; top: 5rem; }
+.vzor-form label { display: grid; gap: .3rem; font-weight: 600; }
+.vzor-form textarea, .vzor-form input { width: 100%; }
+.vzor-doc { background: #fff; color: #111; border: 1px solid var(--line); border-radius: 6px; padding: 2.2rem 2.4rem; box-shadow: var(--shadow); font-family: Georgia, "Times New Roman", serif; line-height: 1.55; min-height: 30rem; }
+.vzor-doc h2 { font-size: 1.45rem; margin: .2rem 0 1rem; color: #111; }
+.vzor-doc h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; color: #111; }
+.vzor-head { color: #444; font-size: .92rem; border-bottom: 1px solid #ccc; padding-bottom: .6rem; }
+.vzor-big { font-size: 1.15rem; }
+.vzor-sign { margin-top: 2rem; }
+.vzor-box { white-space: pre-wrap; border: 1px solid #bbb; padding: .8rem 1rem; min-height: 4rem; }
+.vzor-vote { font-size: 1.1rem; }
+.vzor-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.vzor-table th, .vzor-table td { border: 1px solid #888; padding: .35rem .4rem; height: 2.1rem; text-align: left; }
+.vzor-note { margin-top: 2rem; max-width: 52rem; }
+.vzor [data-vz]:empty::before { content: attr(data-vz-empty); }
+@media (max-width: 900px) { .vzor-grid { grid-template-columns: minmax(0, 1fr); } .vzor-form { position: static; } .vzor-doc { padding: 1.4rem 1.2rem; } }
+@media print { .vzor-grid { display: block; } .vzor-doc { border: 0; box-shadow: none; padding: 0; } .lpx-hero, .site-header, .site-footer, .area-crumbs { display: none !important; } }
+.guide-article h2 { margin-top: 2rem; }
+.guide-article li { margin-bottom: .35rem; }
+.guide-sources { margin-top: 2.5rem; }
+.area-hero { padding: clamp(1.5rem, 1rem + 3vw, 4rem) 0 clamp(2rem, 1rem + 3vw, 4rem); }
+.area-hero .lpx-lead { margin-bottom: 1rem; }
+.area-hero-grid { display: grid; gap: clamp(1.5rem, 1rem + 2vw, 3rem); align-items: center; }
+@media (min-width: 900px) { .area-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.area-hero-grid img { max-width: 100%; height: auto; display: block; }

@@ -1248,6 +1248,7 @@ function icon(string $name): string
         'home' => '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>',
         'sparkle' => '<path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5z"/><path d="M19 17v4M17 19h4"/>',
         'phone-mobile' => '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+        'gear' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
         'check' => '<path d="m5 12 4.5 4.5L19 7"/>',
     ];
     return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? '') . '</svg>';
@@ -2097,7 +2098,7 @@ const ADMIN_HUBS = [
     ['Katastr a rejstříky', ['/admin/rejstriky', '/admin/insolvence']],
     ['Agenda výboru', ['/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stanovy-rozbor']],
     ['Revize a údržba', ['/admin/revize', '/admin/cinnosti']],
-    ['Opravy, výdaje a fond', ['/admin/opravy', '/admin/vydaje', '/admin/plan-oprav']],
+    ['Výdaje a fond oprav', ['/admin/vydaje', '/admin/plan-oprav']],
     ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni']],
     ['Odečty a vyúčtování', ['/admin/odecty', '/admin/vyuctovani']],
     ['Předplatné a kredit', ['/admin/predplatne', '/admin/kredit']],
@@ -2108,6 +2109,41 @@ const ADMIN_HUBS = [
     ['Závady a žádosti obyvatel', ['/admin/zavady', '/admin/zadosti']],
     ['Prostory, klíče a rezervace', ['/admin/rezervace', '/admin/klice']],
 ];
+/**
+ * Oblasti administrace podle práce výboru (12/2026): v menu je rozbalená jen oblast, ve které správce je.
+ * Pořadí položek v oblasti = pořadí v menu; část skupiny ADMIN_HUBS zastupuje v menu její první dostupná část.
+ * Nastavení je samostatně dole. Položka z modulu, která tu není, spadne do oblasti podle své staré skupiny (ADMIN_AREA_FALLBACK).
+ */
+const ADMIN_AREAS = [
+    'prehled' => ['Přehled', 'home', ['/admin', '/admin/autopilot', '/admin/prehled-spravy', '/admin/novinky-legislativa']],
+    'lide' => ['Lidé a jednotky', 'user', ['/admin/jednotky', '/admin/uzivatele', '/admin/rejstriky', '/admin/insolvence', '/admin/inzeraty']],
+    'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/plan-oprav', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
+    'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/rezervace', '/admin/klice']],
+    'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stanovy-rozbor']],
+    'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/kontakty', '/admin/preklady']],
+    'nastaveni' => ['Nastavení', 'gear', ['/admin/nastaveni', '/admin/predplatne', '/admin/kredit', '/admin/data-domu', '/admin/zaloha', '/admin/zaznamy', '/admin/prevod', '/admin/api', '/admin/ai-pravidla', '/admin/spravce-domu', '/admin/hlaseni', '/admin/pruvodce', '/admin/napoveda', '/admin/novinky']],
+];
+const ADMIN_AREA_FALLBACK = ['Obsah webu' => 'komunikace', 'Komunikace' => 'komunikace', 'Dům a lidé' => 'lide', 'Provoz domu' => 'technika', 'Správa webu' => 'nastaveni'];
+
+/** Oblast administrace, do které stránka patří (podle položky menu, která je pro adresu aktivní); '' mimo administraci. */
+function admin_area_of(string $href): string
+{
+    foreach (ADMIN_AREAS as $key => [, , $hrefs]) {
+        if (in_array($href, $hrefs, true)) {
+            return $key;
+        }
+    }
+    foreach (ADMIN_AREAS as $key => [, , $hrefs]) {   // podstránka položky menu (např. /admin/odecty/upozorneni)
+        foreach ($hrefs as $h) {
+            if ($h !== '/admin' && str_starts_with($href, $h . '/')) {
+                return $key;
+            }
+        }
+    }
+    $old = $GLOBALS['EXT_ADMIN_NAV'][$href][1] ?? '';
+    return ADMIN_AREA_FALLBACK[$old] ?? (str_starts_with($href, '/admin') ? 'nastaveni' : '');
+}
+
 function all_units(): array
 {
     return all('SELECT * FROM units ORDER BY entrance, number + 0, number');

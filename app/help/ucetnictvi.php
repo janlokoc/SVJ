@@ -1,4 +1,4 @@
-<p>Web si s účetním programem vyměňuje údaje přes soubory: <strong>do účetnictví</strong> pošle adresář vlastníků, předpisy záloh a platby z banky, <strong>z účetnictví</strong> (nebo z programu správy domů) načte předpisy, stavy účtů jednotek a seznam jednotek s podíly a vlastníky. Najdete to v administraci v části <strong>Dům a lidé → Platby a účetnictví</strong>, záložka <strong>Účetnictví – export a import</strong>.</p>
+<p>Web si s účetním programem vyměňuje údaje přes soubory: <strong>do účetnictví</strong> pošle adresář vlastníků, předpisy záloh a platby z banky, <strong>z účetnictví</strong> (nebo z programu správy domů) načte předpisy, stavy účtů jednotek a seznam jednotek s podíly a vlastníky. Najdete to v administraci v části <strong>Finance → Platby a účetnictví</strong>, záložka <strong>Účetnictví – export a import</strong>.</p>
 
 <h2>1. Export do účetnictví</h2>
 <ol>

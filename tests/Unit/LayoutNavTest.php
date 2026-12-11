@@ -103,7 +103,8 @@ final class LayoutNavTest extends TestCase
         $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
         $this->assertStringContainsString('data-admin-find', $layout);
         $this->assertStringContainsString("[data-admin-find]", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'));
-        $this->assertStringContainsString('<details class="admin-group admin-planned"', $layout, 'Připravujeme je sbalené');
+        $this->assertStringNotContainsString('admin-planned', $layout, 'Připravujeme je jedna položka v Nastavení, ne celý seznam');
+        $this->assertStringContainsString("Připravujeme <span class=\"admin-count\">", $layout);
     }
     /** Premium: napojení na Fio banku je vidět v úvodu i ve srovnání edic. */
     public function testFioMentionedForPremium(): void
@@ -113,4 +114,57 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('Napojení na Fio banku', (string) file_get_contents($root . '/app/views/platform/_editions.php'));
     }
 
+
+    /** Administrace domu má vlastní rám: lištu bez menu obyvatel, oblasti podle práce výboru, rozbalenou jen tu aktuální, a spodní lištu na telefonu (12/2026). */
+    public function testAdminShellAreas(): void
+    {
+        $this->assertSame(['prehled', 'lide', 'finance', 'technika', 'rozhodovani', 'komunikace', 'nastaveni'], array_keys(ADMIN_AREAS));
+        $seen = [];
+        foreach (ADMIN_AREAS as $key => [$label, $iconName, $hrefs]) {
+            $this->assertNotSame('', icon($iconName), $key);
+            foreach ($hrefs as $h) {
+                $this->assertNotContains($h, $seen, "$h je jen v jedné oblasti");
+                $seen[] = $h;
+            }
+        }
+        // Každá položka menu (základ i moduly) patří do některé oblasti; části jedné skupiny záložek do stejné oblasti.
+        foreach (array_merge(array_keys(ADMIN_NAV_BASE), array_keys($GLOBALS['EXT_ADMIN_NAV'])) as $h) {
+            $this->assertNotSame('', admin_area_of($h), $h);
+        }
+        foreach (ADMIN_HUBS as [$label, $members]) {
+            $this->assertCount(1, array_unique(array_map('admin_area_of', $members)), "$label je celé v jedné oblasti");
+        }
+        $this->assertSame('finance', admin_area_of('/admin/banka'));
+        $this->assertSame('technika', admin_area_of('/admin/revize'));
+        $this->assertSame('rozhodovani', admin_area_of('/admin/shromazdeni'));
+        $this->assertSame('nastaveni', admin_area_of('/admin/neznama-stranka-modulu'));
+        $this->loginAs('admin');
+        $GLOBALS['PATH'] = '/admin/revize';
+        $content = '<p>obsah</p>';
+        $title = 'Test';
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/layout.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('<header class="admin-top">', $html);
+        $this->assertStringNotContainsString('id="hlavni-menu"', $html, 'v administraci není menu obyvatel');
+        $this->assertSame(1, substr_count($html, 'admin-area" open') + substr_count($html, 'admin-area-technika" open'), 'rozbalená jen aktuální oblast');
+        $this->assertStringContainsString('admin-area-technika" open', $html);
+        $this->assertStringContainsString('<nav class="admin-dock"', $html);
+        $this->assertStringContainsString('data-admin-dock-menu', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'));
+    }
+
+    /** Partnerský portál: skupiny podle práce firmy se záložkami, stejný rám jako konzole; z domu vede cesta zpět do portálu (12/2026). */
+    public function testPartnerPortalGroups(): void
+    {
+        $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/partner/layout.php');
+        $this->assertSame(6, preg_match_all("~^          \['([^']+)', ~m", $s, $g));
+        $this->assertSame(['Přehled', 'Domy', 'Agenda', 'Hromadné akce', 'Fakturace', 'Firma a tým'], $g[1]);
+        foreach (['/prehled', '/hlaseni', '/zadosti', '/kalendar', '/hromadne', '/sablony', '/fakturace', '/firma', '/tym', '/ucet'] as $p) {
+            $this->assertStringContainsString("['" . $p . "'", $s, $p);
+        }
+        $this->assertStringContainsString('<nav class="admin-tabs console-tabs"', $s);
+        $this->assertStringContainsString('class="in-admin pro-shell"', $s);
+        $this->assertStringContainsString('class="in-admin pro-shell"', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php'));
+        $this->assertStringContainsString("platform_url('/partner/')) ?>\"><?= icon('arrow') ?><span>Domy partnera</span>", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php'));
+    }
 }

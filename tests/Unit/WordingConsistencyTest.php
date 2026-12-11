@@ -136,7 +136,7 @@ final class WordingConsistencyTest extends TestCase
         $this->assertStringContainsString("' · žádosti o přiřazení ' . (int) \$ppl['join']", self::src('views/admin/_dash.php'));
         $this->assertStringContainsString('Žádná žádost o přiřazení k jednotce nečeká.', self::src('views/admin/join_requests.php'));
         // Partnerský portál: menu, titulek i nadpis stejně.
-        $this->assertStringContainsString('>Žádosti obyvatel</a></li>', self::src('views/partner/layout.php'));
+        $this->assertStringContainsString("['/zadosti', 'Žádosti obyvatel'", self::src('views/partner/layout.php'));
         $this->assertStringContainsString("render('partner/requests', ['title' => 'Žádosti obyvatel'", self::src('partner_portal.php'));
         $this->assertStringContainsString('<h1>Žádosti obyvatel</h1>', self::src('views/partner/requests.php'));
         // Adresy zůstaly.

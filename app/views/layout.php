@@ -94,6 +94,24 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?= staging_bar() ?>
 <?= support_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
+<?php if ($inAdmin): ?>
+<header class="admin-top">
+  <div class="admin-top-row">
+    <a class="admin-brand" href="<?= url('/admin') ?>" aria-label="<?= e(site('name')) ?> – přehled administrace">
+      <?php if (site_logo_used() !== ''): ?><img class="brand-logo" src="<?= url('/logo') ?>?v=<?= e(substr(site_logo_used(), 0, 8)) ?>" alt="">
+      <?php else: ?><svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg><?php endif ?>
+      <span><strong><?= e(site('title')) ?></strong><small>Administrace</small></span>
+    </a>
+    <nav class="admin-top-links" aria-label="Administrace – účet">
+      <?php if (!empty($_SESSION['partner']) && empty($GLOBALS['DEMO'])): ?><a class="admin-top-partner" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?><span>Domy partnera</span></a><?php endif ?>
+      <?php if (is_admin() && function_exists('help_for_path')): ?><a href="<?= url('/admin/napoveda') ?>"><?= icon('chat') ?><span>Nápověda</span></a><?php endif ?>
+      <a href="<?= url('/') ?>"><?= icon('home') ?><span>Zobrazit web</span></a>
+      <?php if ($u): ?><a class="admin-top-user" href="<?= url('/muj-ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($u['name']) ?><small><?= e(user_badge($u)) ?></small></span></a>
+      <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Odhlásit</button></form><?php endif ?>
+    </nav>
+  </div>
+</header>
+<?php else: ?>
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="<?= url('/') ?>" aria-label="<?= e(site('name')) ?> – úvodní stránka">
@@ -127,7 +145,8 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     </nav>
   </div>
 </header>
-<?php if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-lights" aria-hidden="true"><?php for ($fi = 0; $fi < 40; $fi++): ?><i></i><?php endfor ?></div><?php endif ?><?= festive_snow_html() ?><?php endif ?>
+<?php endif ?>
+<?php if (festive_on() && !$inAdmin): ?><?php if (festive_lights_on()): ?><div class="festive-lights" aria-hidden="true"><?php for ($fi = 0; $fi < 40; $fi++): ?><i></i><?php endfor ?></div><?php endif ?><?= festive_snow_html() ?><?php endif ?>
 
 <?php if (!empty($GLOBALS['DEMO'])): ?>
 <div class="demo-bar" translate="no"><div class="wrap">
@@ -142,15 +161,15 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 </div></div>
 <?php endif ?>
 <?php if ($inAdmin):
-    // Položky administrace seskupené podle toho, k čemu slouží; skupina bez dostupných položek se nezobrazí.
-    $adminGroups = ['Obsah webu' => ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/shromazdeni', '/admin/terminy', '/admin/vyveska'],
-        'Komunikace' => ['/admin/zpravy', '/admin/hlasovani', '/admin/ankety', '/admin/zavady'],
-        'Dům a lidé' => ['/admin/jednotky', '/admin/uzivatele', '/admin/platby', '/admin/insolvence', '/admin/klice'],
-        'Provoz domu' => ['/admin/autopilot', '/admin/prehled-spravy', '/admin/ukoly', '/admin/odecty', '/admin/revize', '/admin/dodavatele', '/admin/rezervace'],
-        'Správa webu' => ['/admin/pruvodce', '/admin/napoveda', '/admin/nastaveni', '/admin/zaznamy', '/admin/zaloha', '/admin/predplatne', '/admin/spravce-domu', '/admin/hlaseni']];
-    foreach ((array) ($GLOBALS['EXT_ADMIN_NAV'] ?? []) as $extHref => [, $extGroup]) {
-        if (isset($adminGroups[$extGroup]) && !in_array($extHref, $adminGroups[$extGroup], true)) {
-            $adminGroups[$extGroup][] = $extHref;
+    // Oblasti administrace podle práce výboru (ADMIN_AREAS); rozbalená je jen oblast, ve které správce je.
+    $adminAreas = [];
+    foreach (ADMIN_AREAS as $ak => [$aLabel, $aIcon, $aHrefs]) {
+        $adminAreas[$ak] = [$aLabel, $aIcon, $aHrefs];
+    }
+    foreach (array_keys($adminNav) as $navHref) {   // položka z modulu, která v oblastech chybí
+        $ak = admin_area_of((string) $navHref);
+        if ($ak !== '' && !in_array($navHref, $adminAreas[$ak][2], true)) {
+            $adminAreas[$ak][2][] = $navHref;
         }
     }
     $adminActive = fn(string $href) => admin_nav_active($href, $path);
@@ -166,46 +185,64 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     }
     $hubActive = fn(string $href) => isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1
         ? (bool) array_filter($adminHubs[$hubOf[$href]][1], $adminActive) : $adminActive($href);
+    // Funkce mimo edici: v menu šedá se zámkem (název edice v nápovědě myši), na zkoušku malý štítek.
     $navTag = function (string $href) use ($planAdmin): string {
         $pk = $planAdmin[$href] ?? (function_exists('plan_feature_for') ? plan_feature_for($href) : null);
         if (!$pk || !isset(PLAN_FEATURES[$pk]) || ($ps = plan_state($pk)) === 'on') {
             return '';
         }
-        return ' <span class="plan-tag">' . ($ps === 'trial' ? 'zkouška' : e(EDITIONS[PLAN_FEATURES[$pk][0]])) . '</span>';
+        return $ps === 'trial' ? ' <span class="plan-tag">zkouška</span>'
+            : ' <span class="plan-lock" title="V edici ' . e(EDITIONS[PLAN_FEATURES[$pk][0]]) . '">' . icon('lock') . '<span class="sr-only">edice ' . e(EDITIONS[PLAN_FEATURES[$pk][0]]) . '</span></span>';
     };
     $hubTag = function (string $href) use ($hubOf, $adminHubs, $navTag): string {
         $members = isset($hubOf[$href]) ? $adminHubs[$hubOf[$href]][1] : [$href];
         $tags = array_map($navTag, $members);
-        return in_array('', $tags, true) ? '' : $tags[0];   // štítek edice jen když není dostupná žádná část
+        return in_array('', $tags, true) ? '' : $tags[0];   // zámek jen když není dostupná žádná část
     };
     $adminCurrent = 'Přehled';
+    $areaCurrent = 'prehled';
     foreach ($adminNav as $href => $label) {
         if ($href !== '/admin' && $adminActive($href)) {
-            $adminCurrent = $label;
+            $adminCurrent = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1 ? $adminHubs[$hubOf[$href]][0] : $label;
+            $areaCurrent = admin_area_of((string) $href) ?: 'prehled';
         }
     }
+    $plannedPrefix = '/admin/predplatne/funkce/';
+    if (str_starts_with($path, $plannedPrefix)) {
+        $areaCurrent = 'nastaveni';
+        $adminCurrent = 'Připravujeme';
+    }
+    $areaFirst = function (string $ak) use ($adminAreas, $adminNav): string {   // první dostupná stránka oblasti (spodní lišta, drobečková navigace)
+        foreach ($adminAreas[$ak][2] ?? [] as $h) {
+            if (isset($adminNav[$h])) {
+                return $h;
+            }
+        }
+        return '/admin';
+    };
+    $planned = plan_managed() ? planned_features() : [];
 ?>
 <div class="admin-shell">
 <nav class="admin-nav" aria-label="Administrace">
-  <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span>Administrace · <?= e($adminCurrent) ?></span></button>
+  <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span><?= e($adminAreas[$areaCurrent][0]) ?> · <?= e($adminCurrent) ?></span></button>
   <div class="admin-menu" id="admin-menu">
     <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" autocomplete="off" data-admin-find></form>
-    <?php if (isset($adminNav['/admin'])): ?><a class="admin-home" href="<?= url('/admin') ?>"<?= $adminActive('/admin') ? ' aria-current="page"' : '' ?>>Přehled</a><?php endif ?>
-    <?php foreach ($adminGroups as $group => $hrefs): $items = array_intersect_key($adminNav, array_flip($hrefs)); if (!$items) { continue; } ?>
-      <div class="admin-group"><span class="admin-label"><?= e($group) ?></span>
+    <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_intersect_key($adminNav, array_flip($hrefs)); if (!$items && !($ak === 'nastaveni' && $planned)) { continue; } ?>
+      <details class="admin-group admin-area admin-area-<?= e($ak) ?>"<?= $ak === $areaCurrent ? ' open' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span></summary>
         <ul><?php foreach ($hrefs as $href): if (!isset($items[$href])) { continue; } $isHub = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1;
           if ($isHub && $adminHubs[$hubOf[$href]][1][0] !== $href) { continue; }   // část skupiny – v menu ji zastupuje první dostupná část ?>
-          <?php $findWords = implode(' ', array_map(fn($m) => ($adminNav[$m] ?? '') . ' ' . (ADMIN_SEARCH_WORDS[$m] ?? ''), $isHub ? $adminHubs[$hubOf[$href]][1] : [$href])); ?>
-          <li data-find="<?= e($findWords) ?>"><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?>><?= e($isHub ? $adminHubs[$hubOf[$href]][0] : $items[$href]) ?><?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $hubTag($href) ?></a></li><?php endforeach ?></ul>
-      </div>
+          <?php $findWords = implode(' ', array_map(fn($m) => ($adminNav[$m] ?? '') . ' ' . (ADMIN_SEARCH_WORDS[$m] ?? ''), $isHub ? $adminHubs[$hubOf[$href]][1] : [$href])); $tag = $hubTag($href); ?>
+          <li data-find="<?= e($findWords) ?>"><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?><?= str_contains($tag, 'plan-lock') ? ' class="is-locked"' : '' ?>><?= e($isHub ? $adminHubs[$hubOf[$href]][0] : $items[$href]) ?><?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $tag ?></a></li><?php endforeach ?>
+          <?php if ($ak === 'nastaveni' && $planned): $pFirst = array_key_first($planned); ?><li data-find="připravujeme brzy plán funkce"><a href="<?= url($plannedPrefix . $pFirst) ?>"<?= str_starts_with($path, $plannedPrefix) ? ' aria-current="page"' : '' ?>>Připravujeme <span class="admin-count"><?= count($planned) ?></span></a></li><?php endif ?></ul>
+      </details>
     <?php endforeach ?>
-    <?php if (plan_managed()): ?>
-      <?php $planned = planned_features(); $plannedOpen = str_starts_with($path, '/admin/predplatne/funkce/'); ?>
-      <?php if ($planned): ?><details class="admin-group admin-planned"<?= $plannedOpen ? ' open' : '' ?>><summary class="admin-label">Připravujeme (<?= count($planned) ?>)</summary>
-        <ul><?php foreach ($planned as $pk => $pf): $ph = '/admin/predplatne/funkce/' . $pk; ?><li><a href="<?= url($ph) ?>"<?= $path === $ph ? ' aria-current="page"' : '' ?> title="<?= e($pf[2]) ?>"><?= e($pf[3]) ?></a></li><?php endforeach ?></ul>
-      </details><?php endif ?>
-    <?php endif ?>
   </div>
+</nav>
+<nav class="admin-dock" aria-label="Oblasti administrace">
+  <?php foreach (['prehled' => 'Přehled', 'finance' => 'Finance', 'technika' => 'Technika', 'rozhodovani' => 'Rozhodování'] as $ak => $dLabel): ?>
+    <a href="<?= url($areaFirst($ak)) ?>"<?= $ak === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon(ADMIN_AREAS[$ak][1]) ?><span><?= $dLabel ?></span></a>
+  <?php endforeach ?>
+  <button type="button" data-admin-dock-menu aria-controls="admin-menu"><?= icon('menu') ?><span>Vše</span></button>
 </nav>
 <?php endif ?>
 
@@ -217,9 +254,13 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     <a class="btn btn-small" href="<?= url('/admin/start') ?>?z=<?= e($stStep['key']) ?>#krok-<?= e($stStep['key']) ?>"><?= $stStep['done'] ? 'Hotovo, pokračovat' : 'Zpět na spuštění webu' ?></a>
   </div></div>
   <?php endif ?>
+  <?php if ($inAdmin && $path !== '/admin'): ?>
+  <?php /* Drobečková navigace: oblast › položka menu – ať je vidět, kde správce je, i když stránka má jiný nadpis. */ ?>
+  <div class="wrap"><nav class="admin-crumbs" aria-label="Kde jste"><a href="<?= url($areaFirst($areaCurrent)) ?>"><?= e($adminAreas[$areaCurrent][0]) ?></a><span aria-hidden="true">›</span><span aria-current="location"><?= e($adminCurrent) ?></span></nav></div>
+  <?php endif ?>
   <?php if ($inAdmin && ($tabHub = array_values(array_filter($adminHubs ?? [], fn($hb) => count($hb[1]) > 1 && array_filter($hb[1], $adminActive)))[0] ?? null)): ?>
   <?php /* Název skupiny z menu nad záložkami: položka menu „E-maily“ otevře stránku s jiným nadpisem – ať je vidět, kde správce je. */ ?>
-  <div class="wrap"><p class="admin-hub-name"><?= e($tabHub[0]) ?></p><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
+  <div class="wrap"><p class="admin-hub-name sr-only"><?= e($tabHub[0]) ?></p><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
   <?php endif ?>
   <?php if (!empty($GLOBALS['PLAN_READONLY']) && is_admin()): $ro = PLAN_FEATURES[$GLOBALS['PLAN_READONLY']]; ?><div class="wrap"><div class="flash flash-info" translate="no">Zkouška funkce „<?= e($ro[1]) ?>“ skončila. Vše, co v ní je, zůstává uložené a viditelné, ale nejde nic přidat ani změnit. <a href="<?= url('/admin/predplatne') ?>#edice">Přejít na edici <?= e(EDITIONS[$ro[0]]) ?></a></div></div><?php endif ?>
   <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce webu. <a href="<?= url('/admin/predplatne') ?>#zrusit">Zobrazit nebo vzít žádost zpět</a></div></div><?php endif ?>

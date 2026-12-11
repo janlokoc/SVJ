@@ -1,0 +1,23 @@
+<?php /* Web služby: jeden článek průvodce. $slug, $a (PRUVODCE) */
+[$aTitle, $aDesc, $aDate, $aSources, $aRelated] = $a;
+$GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $aTitle, 'description' => $aDesc, 'inLanguage' => 'cs',
+    'dateModified' => $aDate, 'mainEntityOfPage' => platform_url('/pruvodce/' . $slug), 'publisher' => ['@type' => 'Organization', 'name' => pset('service_name')],
+    'citation' => array_map(fn($s) => $s[1], $aSources)];
+$GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Průvodce pro výbory', 'item' => platform_url('/pruvodce')],
+    ['@type' => 'ListItem', 'position' => 2, 'name' => $aTitle, 'item' => platform_url('/pruvodce/' . $slug)]]];
+?>
+<nav class="wrap area-crumbs" aria-label="Kde jste"><a href="<?= url('/pruvodce') ?>">Průvodce pro výbory</a><span aria-hidden="true">›</span><span aria-current="page"><?= e($aTitle) ?></span></nav>
+<article class="wrap lp-section narrow guide-article">
+  <h1><?= e($aTitle) ?></h1>
+  <p class="lead"><?= e($aDesc) ?></p>
+  <p class="muted">Ověřeno k <?= cz_date($aDate) ?> podle znění zákona uvedeného dole. Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).</p>
+  <?php require __DIR__ . '/' . $slug . '.php'; ?>
+  <aside class="card card-soft guide-sources">
+    <h2 class="h3">Zdroje</h2>
+    <ul><?php foreach ($aSources as [$sl, $su]): ?><li><a href="<?= e($su) ?>" rel="noopener" target="_blank"><?= e($sl) ?></a></li><?php endforeach ?></ul>
+    <p class="muted">Obecné vysvětlení, ne právní rada. Vždy platí i stanovy Vašeho společenství.</p>
+  </aside>
+  <?php if ($aRelated): ?><p class="actions"><?php foreach ($aRelated as [$rl, $ru]): ?><a class="btn btn-ghost" href="<?= url($ru) ?>"><?= e($rl) ?></a> <?php endforeach ?></p><?php endif ?>
+  <p><a href="<?= url('/pruvodce') ?>">← Další články</a></p>
+</article>

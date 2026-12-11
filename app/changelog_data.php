@@ -9,6 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.11.2', 'date' => '2026-12-11', 'pending' => true, 'title' => 'Přehlednější administrace a vzory dokumentů', 'items' => [
+        ['new', 'Administrace má vlastní lištu a menu podle práce výboru: Přehled, Lidé a jednotky, Finance, Technická správa, Rozhodování, Komunikace a web a Nastavení. Rozbalená je jen oblast, ve které právě jste, nad obsahem je vidět, kde jste (např. Finance › Platby a účetnictví), a na telefonu je dole lišta s hlavními oblastmi.'],
+        ['new', 'Funkce, které Vaše edice nemá, jsou v menu šedé se zámkem; Připravujeme je jedna položka v Nastavení.'],
+        ['new', 'Na webu služby jsou vzory zdarma – pozvánka na shromáždění, plná moc, prezenční listina, hlasovací lístek per rollam a zápis – a Průvodce pro výbory s odkazy na zákon.'],
+    ]],
     ['version' => '2026.12.11.1', 'date' => '2026-12-11', 'title' => 'Připomínka JMHZ a kontrola vytápění', 'items' => [
         ['new', 'Co je potřeba: když SVJ vyplácí odměny členům výboru nebo kontrolní komise, zaškrtněte to v nastavení a web každý měsíc připomene jednotné měsíční hlášení (JMHZ) na ČSSZ do 20. dne. Po podání klepnete na Vyřízeno.'],
         ['new', 'Revize → Z katalogu: kontrola systému vytápění nad 70 kW (jednou za 5 let, provádí energetický specialista) – týká se domů s kotelnou nebo předávací stanicí pro více bytů.'],
