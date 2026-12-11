@@ -3393,3 +3393,8 @@ body.pro-shell .console-tabs { margin-top: 1.1rem; }
   body.admin-menu-open .admin-menu > * + * { margin-top: .25rem; }
   body.admin-menu-open .asst, body.admin-menu-open .to-top { display: none; }
 }
+/* Otevřený asistent na telefonu v administraci: přes celou obrazovku i přes spodní lištu, záhlaví s křížkem vždy vidět */
+@media (max-width: 560px) {
+  body.in-admin .asst.is-open { bottom: max(.75rem, env(safe-area-inset-bottom)); }
+  .asst.is-open .asst-panel { height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+}

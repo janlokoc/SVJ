@@ -187,4 +187,10 @@ final class LayoutNavTest extends TestCase
         $js = (string) file_get_contents($root . '/assets/app.js');
         $this->assertStringContainsString("classList.toggle('admin-menu-open'", $js);
     }
+
+    public function testAssistantCloseVisibleOnPhoneAdmin(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringContainsString('body.in-admin .asst.is-open { bottom: max(.75rem, env(safe-area-inset-bottom)); }', $css, 'otevřený asistent nesmí vyjet nad obrazovku');
+    }
 }
