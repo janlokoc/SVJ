@@ -24,6 +24,8 @@ const OPERATOR_TODO_ADDED = [
     'bankid-sign' => '2026-12-01 22:34', 'hosting-vypadky' => '2026-12-09 06:12', 'hlas-videa' => '2026-12-07 12:33',
     'kdo-za-tim' => '2026-12-08 08:50', 'isir' => '2026-12-01 08:36', 'banky-api' => '2026-12-09 23:50',
 ];
+/** Úkoly s nejvyšší prioritou (rozhodnutí provozovatele): v seznamu jsou vždy nahoře, se štítkem. */
+const OPERATOR_TODO_PRIORITY = ['roboti-hosting'];
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
 function operator_todo(): array
 {
@@ -85,9 +87,10 @@ function operator_todo(): array
         $manual = in_array($key, OPERATOR_TODO_MANUAL, true);
         $added = OPERATOR_TODO_ADDED[$key] ?? '';
         $parked = !$ready && pset('todo_parked_' . $key, '') === '1';   // zaparkovaný úkol bez termínu, dokud ho provozovatel nevrátí
-        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual', 'added', 'parked');
+        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual', 'added', 'parked')
+            + ['priority' => in_array($key, OPERATOR_TODO_PRIORITY, true)];
     }
-    uasort($out, fn($a, $b) => strcmp($b['added'], $a['added']));   // nejnovější nahoře
+    uasort($out, fn($a, $b) => [$b['priority'], $b['added']] <=> [$a['priority'], $a['added']]);   // priorita, pak nejnovější nahoře
     return $out;
 }
 /** Kolik položek ještě čeká (údaje nenastavené, nezaparkované). */

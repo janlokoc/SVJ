@@ -163,7 +163,7 @@ final class OperatorTodoTest extends TestCase
             $this->assertArrayHasKey($k, OPERATOR_TODO_ADDED, "Úkol $k nemá datum v OPERATOR_TODO_ADDED");
             $this->assertMatchesRegularExpression('~^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$~', OPERATOR_TODO_ADDED[$k]);
         }
-        $dates = array_column(operator_todo(), 'added');
+        $dates = array_column(array_filter(operator_todo(), fn($t) => !$t['priority']), 'added');   // prioritní úkoly jsou nad tím
         $sorted = $dates;
         rsort($sorted);
         $this->assertSame($sorted, $dates);
@@ -261,5 +261,14 @@ final class OperatorTodoTest extends TestCase
         } finally {
             inbound_state($old);
         }
+    }
+
+    public function testPriorityTaskIsFirst(): void
+    {
+        $items = operator_todo();
+        $this->assertSame('roboti-hosting', array_key_first($items), 'úkol s nejvyšší prioritou je nahoře');
+        $this->assertTrue($items['roboti-hosting']['priority']);
+        $this->assertFalse($items['banky-api']['priority']);
+        $this->assertStringContainsString('nejvyšší priorita', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/zarizeni/console.php'));
     }
 }

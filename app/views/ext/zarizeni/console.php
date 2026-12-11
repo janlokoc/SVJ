@@ -20,6 +20,7 @@ $list = $showParked ? $parked : ($showDone ? array_filter($items, fn($t) => !$t[
   <details class="card zar-item<?= $t['ready'] ? ' is-ready' : '' ?>" id="<?= e($t['key']) ?>"<?= $t['ready'] || $t['parked'] ? '' : ' open' ?>>
     <summary><strong><?= e($t['title']) ?></strong>
       <span class="status <?= $t['ready'] ? 'status-done' : ($t['parked'] ? 'status-wait' : 'status-new') ?>"><?= $t['ready'] ? 'nastaveno' : ($t['parked'] ? 'zaparkováno' : 'chybí') ?></span>
+      <?php if ($t['priority'] && !$t['ready']): ?><span class="tag tag-warn">nejvyšší priorita</span><?php endif ?>
       <?php if ($t['added'] !== ''): ?><span class="muted zar-added">přidáno <?= e(cz_date(substr($t['added'], 0, 10))) ?></span><?php endif ?>
       <?php if ($t['stage'] !== ''): ?><span class="tag">funkce: <?= e($stageLabel[$t['stage']] ?? $t['stage']) ?></span><?php endif ?>
     </summary>
