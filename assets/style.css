@@ -3420,3 +3420,8 @@ body.pro-shell .console-tabs { margin-top: 1.1rem; }
 .admin-nav .admin-solo > a.admin-label[aria-current] svg { color: var(--primary); }
 /* Na telefonu název stránky nese lišta menu – drobečky by ho opakovaly */
 @media (max-width: 1000px) { .js .admin-crumbs { display: none; } }
+/* Přehled agentů: popisky a hodnoty vedle sebe, na telefonu pod sebou */
+dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem 1rem; margin: .5rem 0 .75rem; }
+dl.facts dt { color: var(--muted); font-weight: 600; }
+dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { dl.facts { grid-template-columns: minmax(0, 1fr); gap: 0; } dl.facts dt { margin-top: .5rem; } }

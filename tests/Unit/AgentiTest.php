@@ -28,11 +28,32 @@ final class AgentiTest extends TestCase
         $this->assertSame('Postavil jsem návrh #33.', agent_runs('stavitel')[0]['summary']);
         $this->assertSame([], agent_runs('hlidaci'));
         $o = agents_overview();
-        $this->assertSame(array_keys(AGENTS), array_keys($o));
+        $this->assertEqualsCanonicalizing(array_keys(AGENTS), array_keys($o));
         $this->assertFalse($o['stavitel']['never']);
         $this->assertFalse($o['stavitel']['late']);
         $this->assertTrue($o['hlidaci']['never']);
         $this->assertSame(1, agents_waiting(), 'běh „čeká na Vás“ se počítá do menu');
+    }
+
+    public function testNextRunIsComputedInPragueTime(): void
+    {
+        $sat = strtotime('2026-12-12 12:00:00 Europe/Prague');   // sobota
+        $this->assertSame('Ne 13. 12. 01:13', agent_next_run(AGENTS['stavitel'], $sat));
+        $this->assertSame('Po 14. 12. 02:37', agent_next_run(AGENTS['pruzkum'], $sat), 'pondělní agent');
+        $this->assertSame('St 16. 12. 03:41', agent_next_run(AGENTS['zpetna-vazba'], $sat));
+        $this->assertSame('So 12. 12. 15:47', agent_next_run(AGENTS['hlaseni'], $sat), 'čtyři běhy denně: příští je nejbližší');
+        $this->assertSame('Ne 13. 12. 07:47', agent_next_run(AGENTS['hlaseni'], strtotime('2026-12-12 20:00:00 Europe/Prague')));
+    }
+
+    public function testEveryAgentHasDescriptionAndRulesFile(): void
+    {
+        foreach (AGENTS as $slug => $a) {
+            foreach (['name', 'role', 'every', 'times', 'doc', 'reads', 'writes'] as $k) {
+                $this->assertNotEmpty($a[$k], "$slug.$k");
+            }
+            $this->assertFileExists(dirname(__DIR__, 2) . '/docs/' . $a['doc'] . '.md');
+            $this->assertSame(array_keys(AGENT_RUN_STATUS), array_keys(agent_run_counts($slug)));
+        }
     }
 
     public function testLateAgentIsFlagged(): void
@@ -162,7 +183,7 @@ final class AgentiTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $files = ['hlaseni' => 'agent-hlaseni', 'hlidaci' => 'agent-hlidaci', 'zpetna-vazba' => 'agent-zpetna-vazba', 'pruzkum' => 'agent-zlepsovani', 'stavitel' => 'agent-stavitel', 'vydani' => 'agent-vydani'];
-        $this->assertSame(array_keys(AGENTS), array_keys($files));
+        $this->assertEqualsCanonicalizing(array_keys(AGENTS), array_keys($files));
         $overview = (string) file_get_contents($root . '/docs/agenti.md');
         foreach ($files as $slug => $f) {
             $txt = (string) file_get_contents($root . '/docs/' . $f . '.md');

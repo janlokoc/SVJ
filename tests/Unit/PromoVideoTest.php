@@ -7,8 +7,8 @@ use Tests\TestCase;
 
 /**
  * Video „Shromáždění“ (12/2026): zveřejní se, jen když jsou jeho soubory v assets/landing/video; pak ho úvodní stránka
- * ukazuje místo snímků a má i stránku /video s náhledem pro sdílení. Zatím bez hlasu: texty v obraze a hudba do jejich rytmu
- * (tools/video/hudba.py), tlačítko „Pustit s hudbou“; verze s hlasem má navíc titulky.
+ * ukazuje místo snímků a má i stránku /video s náhledem pro sdílení. Od 12/2026 (rozhodnutí provozovatele) jen video:
+ * bez hudby, bez zvuku a bez popisku s odkazem; texty jsou přímo v obraze.
  */
 final class PromoVideoTest extends TestCase
 {
@@ -20,7 +20,7 @@ final class PromoVideoTest extends TestCase
         $this->root = dirname(__DIR__, 2);
     }
 
-    public function testMusicVideoIsPublishedAndSmallEnough(): void
+    public function testSilentVideoIsPublishedAndSmallEnough(): void
     {
         $this->assertTrue(promo_video_ready());
         foreach (['mp4', 'webm', 'jpg', 'json'] as $ext) {
@@ -29,7 +29,11 @@ final class PromoVideoTest extends TestCase
         $this->assertLessThan(6_000_000, filesize($this->root . '/assets/landing/video/shromazdeni.mp4'), 'úvodní stránka nesmí stahovat obří video');
         $this->assertLessThan(6_000_000, filesize($this->root . '/assets/landing/video/shromazdeni.webm'));
         $m = promo_video_meta();
-        $this->assertTrue($m['zvuk'], 'hraje hudba');
+        $this->assertFalse($m['zvuk'], 'video je bez zvuku (bez hudby)');
+        foreach (['mp4', 'webm'] as $ext) {
+            $bin = (string) file_get_contents($this->root . '/assets/landing/video/shromazdeni.' . $ext);
+            $this->assertStringNotContainsString($ext === 'mp4' ? 'mp4a' : 'OpusHead', $bin, $ext . ' nemá zvukovou stopu');
+        }
         $this->assertFalse($m['hlas'], 'zatím bez namluveného komentáře');
         $this->assertGreaterThan(15, $m['delka']);
         $this->assertLessThanOrEqual(40, $m['delka'], 'krátké video');
@@ -42,34 +46,30 @@ final class PromoVideoTest extends TestCase
         $this->assertStringNotContainsString('data-promo-sound', $html, 'tlačítko se zvukem nemá u tiché verze smysl');
         $this->assertStringNotContainsString('<track', $html, 'texty jsou přímo v obraze');
         $this->assertStringContainsString('bez zvuku', $html);
-        $this->assertStringContainsString('href="' . url('/video') . '"', $html);
+        $this->assertStringNotContainsString('figcaption', $html, 'jen video, bez popisku');
+        $this->assertStringNotContainsString('Odkaz na video', $html);
+        $this->assertStringNotContainsString('href="' . url('/video') . '"', $html, 'bez odkazu');
         $this->assertStringContainsString('<?php if (promo_video_ready()): ?>', (string) file_get_contents($this->root . '/app/views/platform/landing.php'));
         $js = (string) file_get_contents($this->root . '/assets/app.js');
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $js, 'kdo nechce pohyb, video se samo nespustí');
     }
 
-    /** Popisek nesmí tvrdit, že shromáždění trvá tolik co video (námitka provozovatele 12/2026). */
-    public function testLabelDoesNotSuggestMeetingTakesSeconds(): void
+    /** Popisek s odkazem a tlačítko hudby jsou pryč i kdyby soubor zvuk měl; popisek nikdy netvrdí, že shromáždění trvá tolik co video. */
+    public function testNoCaptionBarEvenWithSoundFile(): void
     {
         $html = $this->renderVideo(false, ['zvuk' => true, 'hlas' => false, 'delka' => 26]);
-        $this->assertStringContainsString('Jak probíhá shromáždění · video 26', $html);
+        $this->assertStringNotContainsString('data-promo-sound', $html);
+        $this->assertStringNotContainsString('Jak probíhá shromáždění · video', $html);
+        $this->assertStringNotContainsString('<track', $html);
         foreach (['app/views/platform/_video.php', 'app/views/platform/video.php', 'app/platform_site.php', 'app/platform_lib.php'] as $f) {
             $this->assertDoesNotMatchRegularExpression('/Shromáždění za|Video za \d/u', (string) file_get_contents($this->root . '/' . $f), $f);
         }
     }
 
-    public function testMusicLandingOffersSoundWithoutCaptions(): void
-    {
-        $html = $this->renderVideo(false, ['zvuk' => true, 'hlas' => false, 'delka' => 26]);
-        $this->assertStringContainsString('data-promo-sound>▶ Pustit s hudbou', $html);
-        $this->assertStringNotContainsString('<track', $html, 'bez komentáře nejsou titulky, texty jsou v obraze');
-        $this->assertStringContainsString('s hudbou)', $html);
-    }
-
     public function testVoicedLandingOffersSoundAndCaptions(): void
     {
         $html = $this->renderVideo(false, ['zvuk' => true, 'hlas' => true, 'delka' => 32]);
-        $this->assertStringContainsString('data-promo-sound>▶ Pustit se zvukem', $html);
+        $this->assertStringNotContainsString('data-promo-sound', $html);
         $this->assertStringContainsString('kind="captions"', $html);
         $this->assertMatchesRegularExpression('/<video data-promo-video autoplay muted loop playsinline/', $html, 'bez zvuku se smí přehrát samo');
     }

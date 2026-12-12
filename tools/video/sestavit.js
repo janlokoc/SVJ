@@ -6,7 +6,7 @@
 //   GOOGLE_TTS_VOICE=cs-CZ-Chirp3-HD-…  Google Cloud Text-to-Speech (klíč X-Goog-Api-Key doplní síťové nastavení
 //                                         prostředí – nikdy ho nepište sem ani do příkazu; GOOGLE_TTS_RATE = tempo, výchozí 1.1)
 //   PIPER_VOICE=…/cs_CZ-jirka-medium.onnx  Piper (pip install piper-tts), zdarma a offline, zní strojově
-//   TICHE=1                                bez hlasu: komentář velkým písmem ve scéně a hudba do rytmu (hudba.py; HUDBA=0 = úplně bez zvuku)
+//   TICHE=1                                bez hlasu: komentář velkým písmem ve scéně, ve výchozím stavu úplně bez zvuku (od 12/2026; HUDBA=1 = s hudbou do rytmu, hudba.py)
 // Věty komentáře jsou v komentar.txt (jedna věta = jedna scéna).
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -82,13 +82,13 @@ if (!SILENT) execFileSync('ffmpeg', ['-y', '-v', 'error', ...parts.flatMap((p) =
     await page.screenshot({ path: path.join(WORK, `f${String(f).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 92 });
   }
   // Hudba (tichá verze): vlastní skladba, akcenty přesně v okamžicích, kdy naskočí slovo nebo karta.
-  if (SILENT && process.env.HUDBA !== '0') {
+  if (SILENT && process.env.HUDBA === '1') {
     const cues = await page.evaluate(() => window.CUES);
     fs.writeFileSync(path.join(WORK, 'cues.json'), JSON.stringify(cues));
     execFileSync('python3', ['-I', path.join(__dirname, 'hudba.py'), path.join(WORK, 'hudba.wav'), TOTAL.toFixed(3), timeline.map((x) => x.start).join(','), path.join(WORK, 'cues.json')]);
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(WORK, 'hudba.wav'), '-af', 'loudnorm=I=-18:TP=-1.5:LRA=11', '-ar', '48000', audio]);
   }
-  const music = SILENT && process.env.HUDBA !== '0';
+  const music = SILENT && process.env.HUDBA === '1';
   // Plakát (než se video načte): závěr scény s prezencí – je vidět, o čem video je.
   await page.evaluate((tt) => window.render(tt), timeline[1].end - .3);
   await page.screenshot({ path: path.join(OUT, 'shromazdeni.jpg'), type: 'jpeg', quality: 82 });

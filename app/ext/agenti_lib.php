@@ -11,12 +11,18 @@ declare(strict_types=1);
  * neprobíhá online shromáždění, a teprve pak posune main (a tím spustí nasazení).
  */
 const AGENTS = [
-    'hlaseni' => ['name' => 'Hlášení', 'role' => 'Třídí hlášení od uživatelů, opravuje chyby na stagingu a odpovídá autorům.', 'every' => 'čtyřikrát denně', 'max_hours' => 10],
-    'hlidaci' => ['name' => 'Hlídací', 'role' => 'Prochází web v prohlížeči, kontroluje nápovědu, pomalé požadavky, zranitelnosti a zachycené chyby; nálezy zakládá jako hlášení.', 'every' => 'denně', 'max_hours' => 30],
-    'zpetna-vazba' => ['name' => 'Zpětná vazba', 'role' => 'Čte statistiky (kde lidé odpadají, důvody odchodu, zájem o funkce, otázky asistentovi) a dělá z nich návrhy zlepšení.', 'every' => 'týdně', 'max_hours' => 24 * 8],
-    'pruzkum' => ['name' => 'Průzkum', 'role' => 'Sleduje legislativu, konkurenci, bezpečnost a trendy a dělá z nich návrhy zlepšení.', 'every' => 'týdně', 'max_hours' => 24 * 8],
-    'stavitel' => ['name' => 'Stavitel', 'role' => 'Postaví jeden schválený návrh na stagingu s testy, nápovědou a zápisem do Novinek.', 'every' => 'každou noc', 'max_hours' => 30],
-    'vydani' => ['name' => 'Vydání', 'role' => 'Shrne, co je na stagingu hotové, projde bezpečnostní kontrolou a připraví jedno vydání ke schválení.', 'every' => 'denně', 'max_hours' => 30],
+    'stavitel' => ['name' => 'Stavitel', 'role' => 'Postaví jeden schválený návrh na stagingu s testy, nápovědou a zápisem do Novinek.', 'every' => 'každou noc', 'times' => ['01:13'], 'dow' => null, 'max_hours' => 30,
+        'doc' => 'agent-stavitel', 'reads' => 'schválené návrhy (Návrhy zlepšení), kód a pravidla v repozitáři', 'writes' => 'commit na stagingu, stav návrhu „Rozpracováno“, záznam běhu'],
+    'pruzkum' => ['name' => 'Průzkum', 'role' => 'Sleduje legislativu, konkurenci, bezpečnost a trendy a dělá z nich návrhy zlepšení.', 'every' => 'týdně, pondělí', 'times' => ['02:37'], 'dow' => 1, 'max_hours' => 24 * 8,
+        'doc' => 'agent-zlepsovani', 'reads' => 'weby úřadů a konkurence, dosavadní návrhy a průzkumy', 'writes' => 'nové návrhy zlepšení, poznámky v docs/vyzkum, záznam běhu'],
+    'zpetna-vazba' => ['name' => 'Zpětná vazba', 'role' => 'Čte statistiky (kde lidé odpadají, důvody odchodu, zájem o funkce, otázky asistentovi) a dělá z nich návrhy zlepšení.', 'every' => 'týdně, středa', 'times' => ['03:41'], 'dow' => 3, 'max_hours' => 24 * 8,
+        'doc' => 'agent-zpetna-vazba', 'reads' => 'souhrnné statistiky služby (bez osobních údajů), hlášení, dosavadní návrhy', 'writes' => 'nové návrhy zlepšení, záznam běhu s čísly pro příští srovnání'],
+    'hlidaci' => ['name' => 'Hlídací', 'role' => 'Prochází web v prohlížeči, kontroluje nápovědu, pomalé požadavky, zranitelnosti a zachycené chyby; nálezy zakládá jako hlášení.', 'every' => 'denně', 'times' => ['05:23'], 'dow' => null, 'max_hours' => 30,
+        'doc' => 'agent-hlidaci', 'reads' => 'veřejné stránky produkce a stagingu, mapa stránek, knihovny, ověření nápovědy', 'writes' => 'nálezy (hlášení typu auto), záznam běhu'],
+    'vydani' => ['name' => 'Vydání', 'role' => 'Shrne, co je na stagingu hotové, projde bezpečnostní kontrolou a připraví jedno vydání ke schválení.', 'every' => 'denně', 'times' => ['06:29'], 'dow' => null, 'max_hours' => 30,
+        'doc' => 'agent-vydani', 'reads' => 'změny na stagingu proti produkci, výsledky testů a nasazení', 'writes' => 'vydání ke schválení (Agenti → Ke schválení), uzavření nasazených návrhů, záznam běhu'],
+    'hlaseni' => ['name' => 'Hlášení', 'role' => 'Třídí hlášení od uživatelů, opravuje chyby na stagingu a odpovídá autorům.', 'every' => 'čtyřikrát denně', 'times' => ['07:47', '11:47', '15:47', '19:47'], 'dow' => null, 'max_hours' => 10,
+        'doc' => 'agent-hlaseni', 'reads' => 'hlášení od lidí a nálezy Hlídacího', 'writes' => 'odpovědi autorům, opravy na stagingu, stavy hlášení, záznam běhu'],
 ];
 const AGENT_RUN_STATUS = ['ok' => 'Hotovo', 'problem' => 'Problém', 'needs_you' => 'Čeká na Vás'];
 const RELEASE_STATUS = ['pending' => 'Čeká na schválení', 'deploying' => 'Nasazuje se', 'deployed' => 'Nasazeno', 'rejected' => 'Zatím ne', 'failed' => 'Nepovedlo se', 'superseded' => 'Nahrazeno novějším'];
@@ -56,6 +62,39 @@ function agent_run_add(string $agent, string $status, string $summary, string $d
     return (int) platform_db()->lastInsertId();
 }
 
+/** Příští plánované spuštění agenta (čas Praha) jako „Po 13. 12. 01:13“. */
+function agent_next_run(array $a, ?int $now = null): string
+{
+    $tz = new DateTimeZone('Europe/Prague');
+    $from = (new DateTimeImmutable('@' . ($now ?? time())))->setTimezone($tz);
+    $names = [1 => 'Po', 2 => 'Út', 3 => 'St', 4 => 'Čt', 5 => 'Pá', 6 => 'So', 7 => 'Ne'];
+    for ($d = 0; $d < 8; $d++) {
+        $day = $from->modify("+$d day");
+        if ($a['dow'] !== null && (int) $day->format('N') !== $a['dow']) {
+            continue;
+        }
+        foreach ($a['times'] as $t) {
+            [$h, $m] = array_map('intval', explode(':', $t));
+            $at = $day->setTime($h, $m);
+            if ($at > $from) {
+                return $names[(int) $at->format('N')] . ' ' . $at->format('j. n. H:i');
+            }
+        }
+    }
+    return '–';
+}
+
+/** Kolik běhů agenta bylo za posledních 30 dní podle stavu. */
+function agent_run_counts(string $agent): array
+{
+    agenti_ready();
+    $out = array_fill_keys(array_keys(AGENT_RUN_STATUS), 0);
+    foreach (pq('SELECT status, COUNT(*) c FROM agent_runs WHERE agent = ? AND created_at >= ? GROUP BY status', [$agent, date('Y-m-d H:i:s', time() - 30 * 86400)])->fetchAll() as $r) {
+        $out[$r['status']] = (int) $r['c'];
+    }
+    return $out;
+}
+
 /** Poslední běhy (nejnovější první), volitelně jednoho agenta. */
 function agent_runs(string $agent = '', int $limit = 30): array
 {
@@ -74,7 +113,7 @@ function agents_overview(): array
     foreach (AGENTS as $slug => $a) {
         $last = pq('SELECT * FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT 1', [$slug])->fetch() ?: null;
         $age = $last ? (time() - strtotime($last['created_at'])) / 3600 : null;
-        $out[$slug] = $a + ['slug' => $slug, 'last' => $last, 'late' => $last === null ? false : $age > $a['max_hours'], 'never' => $last === null];
+        $out[$slug] = $a + ['slug' => $slug, 'next' => agent_next_run($a), 'counts' => agent_run_counts($slug), 'recent' => agent_runs($slug, 5), 'last' => $last, 'late' => $last === null ? false : $age > $a['max_hours'], 'never' => $last === null];
     }
     return $out;
 }
