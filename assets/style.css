@@ -345,7 +345,8 @@ legend { font-weight: 700; padding-inline: .4rem; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 .stat { display: grid; gap: .1rem; padding: 1.1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); text-decoration: none; font-weight: 600; }
 .stat:hover { border-color: var(--primary); color: var(--muted); }
-.stat-num { font: 600 2.4rem/1 var(--display); color: var(--ink); }
+.stat { min-width: 0; }
+.stat-num { font: 600 2.4rem/1 var(--display); color: var(--ink); display: block; white-space: nowrap; min-width: 0; overflow: hidden; }
 .stat-alert .stat-num { color: var(--accent); }
 .in-admin .page > .card { margin-top: 1.5rem; }
 .in-admin .page > .actions { margin-bottom: .5rem; }

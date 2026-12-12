@@ -1697,3 +1697,18 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
   form.addEventListener('input', fill);
   fill();
 })();
+
+/* Velká čísla v dlaždicích přehledu se zmenší, aby nepřetekla z dlaždice */
+(() => {
+  const fit = () => {
+    document.querySelectorAll('.stat-num').forEach((el) => {
+      el.style.fontSize = '';
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 1 && size > 16) { size -= 1; el.style.fontSize = size + 'px'; }
+    });
+  };
+  const run = () => { try { fit(); } catch (_) { /* bez zmenšení zůstane původní velikost */ } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(run, 150); });
+})();
