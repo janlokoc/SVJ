@@ -836,6 +836,64 @@ document.querySelectorAll('[data-ares]').forEach((box) => {
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
 });
 
+// Úvodní stránka: náhled webu domu podle IČO nebo ulice (app/ext/nahled_lib.php). Nic se nezakládá; texty jen přes textContent.
+document.querySelectorAll('[data-try]').forEach((form) => {
+  const q = form.querySelector('[data-try-q]'), go = form.querySelector('[data-try-go]');
+  const status = form.querySelector('[data-try-status]'), list = form.querySelector('[data-try-results]');
+  const box = document.querySelector('[data-try-preview]');
+  if (!q || !go || !status || !list || !box) return;
+  const say = (text, bad) => { status.textContent = text; status.classList.toggle('is-error', !!bad); };
+  const get = async (url) => (await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })).json();
+  const show = (d) => {
+    list.hidden = true; list.replaceChildren();
+    if (d.exists) { box.hidden = true; say('Web pro ' + d.name + ' už existuje. Požádejte výbor o přístup, nebo se přihlaste.', true); return; }
+    box.querySelector('[data-try-web]').textContent = d.web;
+    box.querySelector('[data-try-name]').textContent = d.name;
+    box.querySelector('[data-try-address]').textContent = d.address;
+    const ul = box.querySelector('[data-try-officers]'); ul.replaceChildren();
+    (d.officers || []).forEach((o) => {
+      const li = document.createElement('li'), n = document.createElement('strong'), f = document.createElement('small');
+      n.textContent = o.name; f.textContent = o.function ? ' · ' + o.function : ''; li.append(n, f); ul.append(li);
+    });
+    box.querySelector('[data-try-officers-box]').hidden = !(d.officers || []).length;
+    box.querySelector('[data-try-link]').setAttribute('href', d.go);
+    box.hidden = false;
+    say('Takhle by web Vašeho domu začínal. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
+    box.scrollIntoView({ block: 'nearest' });
+  };
+  const preview = async (ico) => {
+    say('Načítám údaje z rejstříku…');
+    const d = await get(form.dataset.try + '?ico=' + encodeURIComponent(ico));
+    if (!d.ok) { box.hidden = true; say(d.error || 'Údaje se nepodařilo načíst.', true); return; }
+    show(d);
+  };
+  const run = async () => {
+    const text = q.value.trim(); if (!text) { q.focus(); return; }
+    go.disabled = true;
+    try {
+      const digits = text.replace(/\s+/g, '');
+      if (/^\d{6,8}$/.test(digits)) { await preview(digits); return; }
+      say('Hledám v ARES…');
+      const d = await get(form.dataset.trySearch + '?q=' + encodeURIComponent(text));
+      if (!d.ok || !d.results) { list.hidden = true; box.hidden = true; say(d.error || 'Nic jsme nenašli. Zkuste IČO.', true); return; }
+      if (d.results.length === 1) { await preview(d.results[0].ico); return; }
+      list.replaceChildren(); list.hidden = false; box.hidden = true;
+      d.results.forEach((s) => {
+        const li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button'; b.className = 'ares-pick';
+        const n = document.createElement('strong'); n.textContent = s.name;
+        const m = document.createElement('small'); m.textContent = 'IČO ' + s.ico + (s.address ? ' · ' + s.address : '');
+        b.append(n, m);
+        b.addEventListener('click', async () => { try { await preview(s.ico); } catch (e) { say('Rejstřík se teď nepodařilo zastihnout. Zkuste to za chvíli.', true); } });
+        li.append(b); list.append(li);
+      });
+      say(d.total > d.results.length ? `Nalezeno ${d.total} SVJ, ukazujeme prvních ${d.results.length}. Vyberte své, nebo zadejte IČO.` : 'Vyberte své společenství.');
+    } catch (e) { say('Rejstřík se teď nepodařilo zastihnout. Zkuste to za chvíli.', true); }
+    finally { go.disabled = false; }
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+});
+
 // Tlačítko, které vyplní pole (např. jméno ze seznamu členů výboru)
 document.querySelectorAll('[data-fill-target]').forEach((b) => b.addEventListener('click', () => {
   const f = document.querySelector(b.dataset.fillTarget); if (!f) return;

@@ -111,7 +111,7 @@ final class WordingConsistencyTest extends TestCase
         $this->assertStringContainsString('Předplatné domu platí správcovská firma <strong>', $credit);
         $this->assertStringContainsString('>Ukázka pro správcovskou firmu<', self::src('views/demo_login.php'));
         $this->assertStringContainsString('export z portálu správcovské firmy', self::src('views/ext/api/migration.php'));
-        $this->assertStringContainsString('správcovská firma si čte závady', self::src('views/platform/landing.php'));
+        $this->assertStringContainsString('správcovská firma si čte závady', self::src('views/ext/pricing/ai.php'));
         foreach (['views/platform/landing.php', 'views/platform/pricing.php'] as $f) {
             $this->assertStringContainsString('V placené edici si správce webu stáhne úplnou zálohu', self::src($f), $f);
         }

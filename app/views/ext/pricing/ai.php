@@ -31,7 +31,7 @@ $shot = is_file(__DIR__ . '/../../../../assets/landing/zapis.jpg');
     <div class="lpx-ai-cols">
       <div><h3 class="lpx-ai-col">Pro výbor</h3>
         <ul class="lpx-ai-grid">
-          <li><h3>Autopilot: co je potřeba</h3><p>Revize před termínem, nevyřízené závady, faktury ke splatnosti, končící smlouvy, nedoplatky a zákonné lhůty na jedné obrazovce. AI každý týden napíše, co řešit nejdřív a proč – to doporučení kredit nečerpá.</p></li>
+          <li><h3>Autopilot: co je potřeba</h3><p>Revize před termínem, nevyřízené závady, faktury ke splatnosti, končící smlouvy, nedoplatky a zákonné lhůty na jedné obrazovce. Jednou měsíčně AI napíše, co řešit nejdřív a proč – to doporučení kredit nečerpá.</p></li>
           <li><h3>Texty z pár poznámek</h3><p>Oznámení, pozvánky, program shromáždění a návrhy usnesení s názvem domu a pravidly hlasování z Vašich stanov. Upozorní, když věc potřebuje kvalifikovanou většinu.</p></li>
           <li><h3>Dokumenty se vyplní samy</h3><p>Z protokolu revize navrhne příští termín a nálezy, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost. Shrne dlouhý dokument do pár vět.</p></li>
           <li><h3>Zápis a úkoly ze schůze</h3><p>Z poznámek nebo přepisu napíše průběh jednání a navrhne úkoly s řešitelem a termínem. Účast a výsledky hlasování doplní web sám.</p></li>
@@ -57,6 +57,7 @@ $shot = is_file(__DIR__ . '/../../../../assets/landing/zapis.jpg');
       <li><strong>Přehled spotřeby.</strong> Výbor vidí, kdo, kdy a na co AI použil.</li>
       <li><strong>Vlastní AI asistent.</strong> Kdo používá ChatGPT, Claude nebo jiného asistenta, může ho připojit k webu domu přes API a MCP s klíčem jen pro potřebná oprávnění – například k převodu obsahu ze starého webu.</li>
     </ul>
+    <p class="lpx-ai-own" id="vlastni-ai"><strong>Máte vlastní Claude nebo ChatGPT?</strong> Web domu se k nim umí připojit (MCP server, přihlášení přes OAuth 2.1). Asistent pak čte dokumenty, termíny a revize domu. Osobní údaje obyvatel nedostane. Stejným rozhraním posílá odečtová firma stavy měřidel a správcovská firma si čte závady. <a href="<?= url('/api') ?>">Jak připojení funguje</a></p>
   </div>
 </section>
 

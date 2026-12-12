@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'jak-zacit', 'o-nas', 'pruvodce', 'vzory'];
+const PLATFORM_PATHS = ['ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'jak-zacit', 'o-nas', 'pruvodce', 'vzory'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -571,6 +571,7 @@ const PLATFORM_SEO_PAGES = [
     '/funkce/ai-a-napojeni' => ['0.7', 'Umělá inteligence, API a bezpečnost webu SVJ: AI pomocník výboru, napojení na účetnictví a vlastního AI asistenta, převod ze starého webu, zálohy a záznamy.'],
     '/jak-zacit' => ['0.6', 'Jak založit web pro SVJ: najít společenství podle IČO, založit web sami nebo nechat připravit, načíst jednotky z katastru a pozvat sousedy.'],
     '/o-nas' => ['0.4', 'Kdo stojí za službou Společný WEB, proč vznikla a kdo ji provozuje.'],
+    '/povinnosti-vyboru' => ['0.6', 'Povinnosti a lhůty výboru SVJ: vyúčtování služeb, měsíční informace o spotřebě, shromáždění, revize a další. U každé lhůty předpis a to, co za výbor udělá web domu.'],
     '/proc-my' => ['0.5', 'Proč web SVJ právě u nás: základ zdarma navždy, ceny předem a bez poplatků z plateb, data domu kdykoli ke stažení, web připravíme za Vás. Každý důvod si ověříte sami.'],
     '/bezpecnost' => ['0.5', 'Bezpečnost a ochrana dat webů SVJ: kde jsou data uložena, zálohy, oddělení domů, přihlášení, záznamy o práci správců a export dat.'],
     '/pruvodce' => ['0.7', 'Průvodce pro výbory SVJ: shromáždění, usnášeníschopnost, hlasování per rollam a další povinnosti výboru srozumitelně a s odkazy na zákon.'],

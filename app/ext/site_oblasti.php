@@ -20,3 +20,8 @@ if ($METHOD === 'GET' && $PATH === '/proc-my') {
     render('ext/oblasti/why', ['title' => 'Proč my', 'reasons' => service_why_reasons(), 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
     exit;
 }
+// Povinnosti a lhůty výboru (12/2026): oddíly, které byly na úvodní stránce, mají vlastní stránku – úvod je kratší.
+if ($METHOD === 'GET' && $PATH === '/povinnosti-vyboru') {
+    render('ext/oblasti/duties', ['title' => 'Povinnosti a lhůty výboru SVJ', 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
+    exit;
+}

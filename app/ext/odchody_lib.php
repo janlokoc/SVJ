@@ -133,6 +133,7 @@ function signup_stats_summary(int $days = 30): array
     return [
         'demo' => $demo, 'demo_total' => array_sum(array_column($demo, 'n')),
         'leads' => $n['kontakt'] ?? 0,
+        'previews' => $n['nahled'] ?? 0, 'preview_signups' => $n['nahled:registrace'] ?? 0,
         'offers' => array_map(fn($k, $label) => ['label' => $label, 'clicks' => $n['nabidka:' . $k . ':klik'] ?? 0, 'sites' => $n['nabidka:' . $k . ':web'] ?? 0], array_keys(SIGNUP_OFFERS), SIGNUP_OFFERS),
         'reasons' => $pick('proc:', SIGNUP_STOP_REASONS),
         'errors' => $pick('chyba:', SIGNUP_ERRORS),

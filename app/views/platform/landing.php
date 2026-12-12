@@ -2,7 +2,8 @@
 /* Úvodní stránka služby. Psát obyčejnou češtinou (krátké věty, bez odborných termínů a malých nadpisů nad sekcemi),
    aby nepůsobila jako vygenerovaná šablona (rozhodnutí provozovatele 12/2026). S videem (tools/video) je shromáždění
    v úvodu: video a pod ním tři kroky; bez videa samostatná sekce se snímky. */
-$cta = fn(string $class = 'btn btn-big') => $open ? '<a class="' . $class . '" href="' . url('/registrace') . '">Založit web zdarma</a>' : '';
+/* Jedno hlavní tlačítko na celé stránce (12/2026): „Připravíme web za Vás“ vede do registrace, kde je příprava doporučená cesta. */
+$cta = fn(string $class = 'btn btn-big') => $open ? '<a class="' . $class . '" href="' . url('/registrace') . '">Připravíme web za Vás</a>' : '';
 $img = fn(string $f, string $alt, string $cls = '') => is_file(__DIR__ . '/../../../assets/landing/' . $f)
     ? '<img class="' . $cls . '" src="' . asset('landing/' . $f) . '" alt="' . e($alt) . '" loading="lazy" decoding="async">' : '';
 $browser = fn(string $f, string $alt, string $addr = '') => '<div class="lpx-browser"><div class="lpx-bar" aria-hidden="true"><i></i><i></i><i></i>' . ($addr !== '' ? '<span>' . e($addr) . '</span>' : '') . '</div>' . $img($f, $alt) . '</div>';
@@ -18,12 +19,41 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 <section class="lpx-hero">
   <div class="wrap lpx-hero-grid">
     <div class="lpx-hero-text">
-      <?php /* Nadpis říká přínos pro toho, kdo rozhoduje (výbor), ne název produktu; podnadpis dává konkrétní věci a důvod jednat teď (12/2026). */ ?>
-      <h1>Méně práce pro výbor SVJ.</h1>
-      <p class="lpx-lead">Shromáždění s hlasováním podle podílů, měsíční informace o spotřebě, které zákon chce od 1. 1. 2027, a web, kde sousedé najdou dokumenty a aktuality. Hotové za pět minut, základ zdarma.</p>
+      <?php /* Nadpis jmenuje starost výboru (povinnosti a lhůty) a podnadpis nejbližší termín. Je to odhad provozovatele z 12/2026,
+         dokud ho nepotvrdí nebo nevyvrátí rozhovory s výbory (konzole → Co je potřeba zařídit → Rozhovory s výbory). */ ?>
+      <h1>Povinnosti výboru SVJ pohlídá web za Vás.</h1>
+      <p class="lpx-lead">Od 1. 1. 2027 k nim přibývá měsíční informace o spotřebě tepla a teplé vody. Web ji obyvatelům rozešle a zapíše, komu a kdy odešla. Zvládne i shromáždění s hlasováním podle podílů, revize a dokumenty.</p>
+      <?php if ($open): /* Náhled podle IČO: návštěvník uvidí svůj dům dřív, než cokoli vyplní (app/ext/nahled_lib.php, assets/app.js). Bez skriptu formulář vede do registrace. */ ?>
+      <form class="lpx-try" method="get" action="<?= url('/registrace') ?>" data-try="<?= url('/registrace/nahled') ?>" data-try-search="<?= url('/registrace/ares') ?>">
+        <label for="try-q">Zkuste to na svém domě</label>
+        <div class="lpx-try-row">
+          <input type="search" id="try-q" name="ico" maxlength="120" placeholder="IČO, nebo ulice z názvu SVJ" autocomplete="off" enterkeyhint="search" data-try-q>
+          <button class="btn" type="submit" data-try-go>Ukázat náš web</button>
+        </div>
+        <p class="hint" data-try-status role="status" aria-live="polite">Název, sídlo a výbor načteme z veřejného rejstříku. Nic se tím nezakládá.</p>
+        <ul class="ares-results" data-try-results hidden></ul>
+      </form>
+      <div class="lpx-try-preview" data-try-preview hidden aria-live="polite">
+        <div class="lpx-browser">
+          <div class="lpx-bar" aria-hidden="true"><i></i><i></i><i></i><span data-try-web></span></div>
+          <div class="lpx-try-site">
+            <p class="lpx-try-name" data-try-name></p>
+            <p class="lpx-try-address" data-try-address></p>
+            <p class="lpx-try-nav" aria-hidden="true"><span>Aktuality</span><span>Dokumenty</span><span>Odečty</span><span>Shromáždění</span><span>Kontakty</span></p>
+            <div data-try-officers-box hidden><p class="lpx-try-label">Výbor podle veřejného rejstříku</p><ul class="lpx-try-officers" data-try-officers></ul></div>
+          </div>
+        </div>
+        <p class="lpx-try-next"><a class="btn btn-big" data-try-link href="<?= url('/registrace') ?>">Připravte nám tento web</a> <span>Jednotky, vlastníky a podíly doplníme z katastru do jednoho pracovního dne.</span></p>
+      </div>
+      <?php endif ?>
       <div class="actions"><?= $cta() ?><?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div>
       <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
-      <?php if ($open): ?><p class="lp-note">Bez platební karty a bez časového omezení.</p>
+      <?php if ($open): /* Tři nejčastější obavy hned pod tlačítkem (12/2026). */ ?>
+      <ul class="lpx-assure">
+        <li>Bez platební karty, základ je zdarma bez časového omezení</li>
+        <li>Web připravíme za Vás do jednoho pracovního dne</li>
+        <li>Data si kdykoli stáhnete a web můžete zrušit</li>
+      </ul>
       <?php else: ?><p class="lp-note">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
       <?php /* Kdo za službou stojí a jak se domluvit osobně (konzole → Obchod → Kdo za tím stojí); bez vyplněných údajů se nic neukáže. */
       $hName = trim(pset('about_story')) !== '' ? pset('about_name') : ''; $hPhone = pset('about_phone'); $hBook = pset('about_booking');
@@ -34,6 +64,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <?php endif ?>
       <?php /* Cena hned v úvodu (12/2026): kdo hledá cenu, nemusí rolovat přes čtyři obrazovky. Částky z edition_price(), bez DPH. */ ?>
       <p class="lpx-hero-price"><?= implode(' · ', array_map(fn($ek, $en) => edition_price($ek) > 0 ? e($en) . ' ' . money_czk(edition_price($ek)) . '/rok' : e($en) . ' navždy', array_keys(EDITIONS), EDITIONS)) ?>, ceny bez DPH. <a href="#cenik">Co která edice obsahuje</a></p>
+      <?php if (($perUnit = landing_price_per_unit('standard')) !== ''): ?><p class="lpx-hero-price lpx-hero-unit"><?= e(EDITIONS['standard']) ?> vyjde dům s <?= LANDING_SAMPLE_UNITS ?> byty na <strong><?= $perUnit ?> za byt měsíčně</strong>.</p><?php endif ?>
     </div>
     <?php if (promo_video_ready()): ?>
     <?php include __DIR__ . '/_video.php'; ?>
@@ -86,29 +117,11 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   <div class="wrap">
     <h2>Umělá inteligence pro běžnou agendu</h2>
     <p class="lpx-intro">Připomene termíny, z pár poznámek napíše oznámení a sousedům odpoví na běžné otázky. Sama ale nic neodešle ani nezaplatí. Vždy to schvaluje výbor.</p>
-    <div class="lpx-ai-list">
-      <div>
-        <h3>Pro výbor</h3>
-        <dl>
-          <dt>Autopilot: co je potřeba</dt>
-          <dd>Revize před termínem, nevyřízené závady, faktury ke splatnosti a končící smlouvy na jedné obrazovce. Jednou týdně k tomu přijde doporučení, co řešit nejdřív.</dd>
-          <dt>Texty a zápisy z poznámek</dt>
-          <dd>Pozvánku, oznámení nebo průběh schůze napíše podle Vašich stanov. Z protokolu o revizi vyčte příští termín.</dd>
-        </dl>
-      </div>
-      <div>
-        <h3>Pro obyvatele</h3>
-        <dl>
-          <dt>Odpovědi podle dokumentů domu</dt>
-          <dd>„Od kolika je noční klid?“ nebo „Kolik jsem letos spotřeboval vody?“ Asistent odpoví podle stanov a údajů jejich bytu, vždy s odkazem na zdroj.</dd>
-          <dt>Aktuality v jejich jazyce</dt>
-          <dd>Oznámení si soused z Ukrajiny nebo Vietnamu přečte ve své řeči (Premium).</dd>
-          <dt>Havárie poznáme hned</dt>
-          <dd>Když někdo píše „teče voda“ nebo „cítím plyn“, uvidí, co udělat a kam volat, a výboru hned odejde e-mail. Funguje i bez AI.</dd>
-        </dl>
-      </div>
-    </div>
-    <p class="lpx-ai-own" id="vlastni-ai"><strong>Máte vlastní Claude nebo ChatGPT?</strong> Web domu se k nim umí připojit (MCP server, přihlášení přes OAuth 2.1). Asistent pak čte dokumenty, termíny a revize domu. Osobní údaje obyvatel nedostane. Stejným rozhraním posílá odečtová firma stavy měřidel a správcovská firma si čte závady. <a href="<?= url('/api') ?>">Jak připojení funguje</a></p>
+    <ul class="lp-check lpx-check lpx-ai-short">
+      <li><strong>Autopilot: co je potřeba.</strong> Revize, závady, faktury a končící smlouvy na jedné obrazovce. Jednou měsíčně k tomu přijde doporučení, co řešit nejdřív.</li>
+      <li><strong>Texty a zápisy z poznámek.</strong> Pozvánku, oznámení nebo průběh schůze napíše podle Vašich stanov.</li>
+      <li><strong>Odpovědi podle dokumentů domu.</strong> Sousedům odpoví na běžné otázky s odkazem na zdroj, i v jejich jazyce.</li>
+    </ul>
     <p class="lpx-fineprint">AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč bez DPH), orientačně: <?= e(ai_price_examples()) ?>. Přehled autopilota se sestavuje bez AI a měsíční doporučení od AI je zdarma a kredit nečerpá. Text zpracuje služba Claude od společnosti Anthropic, nepoužívá se k trénování a AI jde v nastavení webu vypnout. <a href="<?= url('/umela-inteligence') ?>">Vše o AI ve webu domu</a></p>
   </div>
 </section>
@@ -149,14 +162,17 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   </div>
 </section>
 
-<?php include __DIR__ . '/_duties.php'; ?>
+<section class="lpx-section lpx-more-duties">
+  <div class="wrap"><p class="lpx-partner-note"><strong>Co všechno výbor během roku hlídá?</strong> Šest lhůt s předpisy a jeden případ od závady po zaplacenou fakturu. <a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru</a></p></div>
+</section>
+
 
 <?php if (LANDING_SHOW_SAVINGS) { include __DIR__ . '/_savings.php'; } ?>
 
 <section class="lpx-section" id="cenik">
   <div class="wrap">
     <h2>Kolik to stojí</h2>
-    <p class="lpx-intro">Ceny jsou bez DPH. Placené edice se platí ročně převodem a jejich funkce si můžete <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet.</p>
+    <p class="lpx-intro">Ceny jsou bez DPH a nezávisí na počtu bytů<?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>. Placené edice se platí ročně převodem a jejich funkce si můžete <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet.</p>
     <div class="lpx-prices">
       <?php foreach (EDITIONS as $ek => $en): $price = edition_price($ek); [$who, $points] = $editions[$ek] ?? ['', []]; ?>
         <div class="lpx-price<?= $ek === 'standard' ? ' is-main' : '' ?>">
@@ -192,6 +208,6 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 
 <?php if ($open): ?>
 <section class="lpx-cta">
-  <div class="wrap"><h2>Založte web svého domu ještě dnes.</h2><?= $cta('btn btn-big lpx-cta-btn') ?></div>
+  <div class="wrap"><h2>Web Vašeho domu připravíme do jednoho pracovního dne.</h2><?= $cta('btn btn-big lpx-cta-btn') ?></div>
 </section>
 <?php endif ?>

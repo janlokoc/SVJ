@@ -27,8 +27,9 @@ final class LandingToneTest extends TestCase
         $s = $this->src();
         $this->assertStringNotContainsString('lpx-ai-tag', $s);
         $this->assertStringNotContainsString('Co jinde nemají', $s);
-        $this->assertStringContainsString('class="lpx-ai-list"', $s);
-        $this->assertSame(1, substr_count($s, 'OAuth'), 'technické pojmy jen v jednom odstavci pro ty, kdo je hledají');
+        $this->assertStringContainsString('lpx-ai-short', $s, 'na úvodu jen tři body, podrobnosti má stránka o AI');
+        $this->assertSame(0, substr_count($s, 'OAuth'), 'technické pojmy na úvodní stránce nejsou');
+        $this->assertSame(1, substr_count((string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pricing/ai.php'), 'OAuth'), 'jen v jednom odstavci pro ty, kdo je hledají');
     }
 
     /** Cena hned v úvodu (12/2026): všechny edice z edition_price(), bez DPH, odkaz na srovnání níž na stránce. */
@@ -49,10 +50,10 @@ final class LandingToneTest extends TestCase
     public function testHeroSaysWhatTheCommitteeGets(): void
     {
         $src = $this->src();
-        $this->assertStringContainsString('<h1>Méně práce pro výbor SVJ.</h1>', $src);
+        $this->assertStringContainsString('<h1>Povinnosti výboru SVJ pohlídá web za Vás.</h1>', $src);
         $lead = substr($src, strpos($src, 'class="lpx-lead"'), 400);
         $this->assertStringContainsString('1. 1. 2027', $lead);
-        $this->assertStringContainsString('základ zdarma', $lead);
+        $this->assertStringContainsString('základ je zdarma', $src);
     }
 
     public function testOperatorIsAskedToIntroduceThemselves(): void

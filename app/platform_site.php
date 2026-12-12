@@ -189,6 +189,23 @@ if ($PATH === '/registrace/ares' && $METHOD === 'GET') {
     ares_lookup_json(mb_substr((string) ($_GET['q'] ?? ''), 0, 120));
     exit;
 }
+// Náhled webu domu na úvodní stránce (12/2026): název, sídlo a výbor z ARES podle IČO. Nic se nezakládá ani neukládá;
+// veřejné, proto se stejným omezením jako hledání v ARES. Počítá se jen počet náhledů (signup_stat), bez IČO.
+if ($PATH === '/registrace/nahled' && $METHOD === 'GET') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex');
+    if (!ares_rate_ok()) {
+        echo json_encode(['ok' => false, 'error' => 'Hledali jste v ARES už mnohokrát. Zkuste to prosím za hodinu.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $preview = landing_preview(mb_substr((string) ($_GET['ico'] ?? ''), 0, 20));
+    if (!empty($preview['ok'])) {
+        signup_stat('nahled');
+    }
+    echo json_encode($preview, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 // Registrace: „Ozveme se“ (kontakt do Obchodu) a anonymní „Co Vás zastavilo?“ (app/ext/odchody_lib.php). CSRF hlídá index.php.
 if ($PATH === '/registrace/kontakt' && $METHOD === 'POST') {
     if (post('website') !== '') {
@@ -276,6 +293,13 @@ if (isset($steps[$PATH])) {
     $signupOffer = (string) ($_SESSION['signup_offer'] ?? '');
     $errors = [];
     $step = array_search($PATH, array_keys($steps), true) + 1;
+    // Z náhledu na úvodní stránce (?ico=…): dům už je vybraný, registrace pokračuje rovnou účtem správce.
+    if ($METHOD === 'GET' && $step === 1 && isset($_GET['ico']) && is_string($_GET['ico']) && ares_ico((string) preg_replace('/\s+/', '', $_GET['ico'])) !== null && ares_rate_ok()
+        && ($fromPreview = landing_preview_signup(mb_substr($_GET['ico'], 0, 20)))) {
+        $_SESSION['signup'] = $fromPreview;
+        signup_stat('nahled:registrace');
+        redirect('/registrace/spravce');
+    }
     // Na další krok se nejde dostat bez dokončení předchozího.
     if ($step === 2 && empty($signup['slug'])) {
         redirect('/registrace');

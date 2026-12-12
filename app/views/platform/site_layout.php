@@ -66,6 +66,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <?php if (pset_int('referral_reward', 0, 100000)): ?><li><a href="<?= url('/doporuceni') ?>">Doporučte nás</a></li><?php endif ?></ul></div>
       <div><h2 class="footer-head">Pro výbory</h2><ul>
         <li><a href="<?= url('/pruvodce') ?>">Průvodce pro výbory</a></li>
+        <li><a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru</a></li>
         <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
         <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li></ul></div>
       <div><h2 class="footer-head">Smlouvy a bezpečnost</h2><ul>

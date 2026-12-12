@@ -1,0 +1,110 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Úvodní stránka služby (12/2026): náhled webu domu podle IČO, jedno hlavní tlačítko, tři ujištění, cena na byt
+ * a vlastní stránka Povinnosti a lhůty výboru. ARES se nevolá – odpovědi dává $GLOBALS['ARES_FAKE'].
+ */
+final class UvodNahledTest extends TestCase
+{
+    private const ICO = '27074358';   // platný kontrolní součet
+
+    protected function tearDown(): void
+    {
+        unset($GLOBALS['ARES_FAKE']);
+    }
+
+    private function fake(array $basic, ?array $vr = null): void
+    {
+        $GLOBALS['ARES_FAKE'] = function (string $path) use ($basic, $vr): ?array {
+            return str_contains($path, '-vr/') ? $vr : $basic;
+        };
+    }
+
+    private function svj(array $over = []): array
+    {
+        return $over + ['ico' => self::ICO, 'obchodniJmeno' => 'Společenství vlastníků jednotek domu Zkušební 99, Brno', 'pravniForma' => ARES_SVJ_FORM,
+            'sidlo' => ['textovaAdresa' => 'Zkušební 99, 60200 Brno']];
+    }
+
+    public function testPreviewShowsHouseAndCommitteeWithoutCreatingAnything(): void
+    {
+        $this->assertNotNull(ares_ico(self::ICO));
+        $before = (int) pq('SELECT COUNT(*) FROM tenants')->fetchColumn();
+        $this->fake($this->svj(), ['zaznamy' => [['primarniZaznam' => true, 'statutarniOrgany' => [['nazevOrganu' => 'Výbor', 'clenoveOrganu' => [
+            ['fyzickaOsoba' => ['jmeno' => 'JANA', 'prijmeni' => 'ZKUŠEBNÍ', 'datumNarozeni' => '1970-01-01'], 'clenstvi' => ['funkce' => ['nazev' => 'předseda výboru']]],
+            ['fyzickaOsoba' => ['jmeno' => 'PETR', 'prijmeni' => 'VZOROVÝ'], 'clenstvi' => ['funkce' => ['nazev' => 'člen výboru']], 'datumVymazu' => '2020-01-01'],
+        ]]]]]]);
+        $p = landing_preview(' 270 743 58 ');
+        $this->assertTrue($p['ok']);
+        $this->assertSame('SVJ Zkušební 99, Brno', $p['name']);
+        $this->assertSame('Zkušební 99, 60200 Brno', $p['address']);
+        $this->assertSame([['name' => 'Jana Zkušební', 'function' => 'předseda výboru']], $p['officers'], 'jen současní členové, jen jméno a funkce');
+        $this->assertStringNotContainsString('1970', json_encode($p), 'datum narození se nepředává');
+        $this->assertStringContainsString('zkusebni-99-brno', $p['web']);
+        $this->assertStringEndsWith('/registrace?ico=' . self::ICO, $p['go']);
+        $this->assertSame($before, (int) pq('SELECT COUNT(*) FROM tenants')->fetchColumn(), 'náhled nic nezakládá');
+    }
+
+    public function testPreviewRefusesWhatIsNotAnSvj(): void
+    {
+        $this->assertFalse(landing_preview('123')['ok']);
+        $this->fake($this->svj(['pravniForma' => '112']));
+        $this->assertStringContainsString('není společenství vlastníků', landing_preview(self::ICO)['error']);
+        $this->fake($this->svj(['datumZaniku' => '2020-01-01']));
+        $this->assertStringContainsString('zaniklo', landing_preview(self::ICO)['error']);
+        $GLOBALS['ARES_FAKE'] = fn() => null;
+        $this->assertFalse(landing_preview(self::ICO)['ok'], 'nedostupný ARES je chyba, ne prázdný náhled');
+        $this->assertNull(landing_preview_signup(self::ICO));
+    }
+
+    public function testSignupFromPreviewPrefillsTheHouse(): void
+    {
+        $this->fake($this->svj(), null);
+        $s = landing_preview_signup(self::ICO);
+        $this->assertSame(self::ICO, $s['ico']);
+        $this->assertSame('SVJ Zkušební 99, Brno', $s['name']);
+        $this->assertNotSame('', $s['slug']);
+        $site = (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_site.php');
+        $this->assertStringContainsString("\$PATH === '/registrace/nahled' && \$METHOD === 'GET'", $site);
+        $this->assertSame(2, substr_count($site, "signup_stat('nahled"), 'počítá se náhled i pokračování do registrace');
+        $block = substr($site, strpos($site, "'/registrace/nahled'"), 900);
+        $this->assertStringContainsString('ares_rate_ok()', $block, 'veřejný dotaz má omezení počtu');
+        $this->assertStringContainsString("landing_preview_signup(", $site);
+    }
+
+    public function testPricePerUnitComesFromEditionPrice(): void
+    {
+        $this->assertSame('', landing_price_per_unit('free'));
+        $expected = number_format(edition_price('standard') / 12 / LANDING_SAMPLE_UNITS, 2, ',', "\u{a0}") . "\u{a0}Kč";
+        $this->assertSame($expected, landing_price_per_unit('standard'));
+    }
+
+    public function testLandingHasOneMainButtonPreviewAndAssurances(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
+        $this->assertStringContainsString('>Připravíme web za Vás</a>', $src);
+        $this->assertStringNotContainsString('>Založit web zdarma</a>', $src, 'hlavní tlačítko je jen jedno');
+        $this->assertStringContainsString("data-try=\"<?= url('/registrace/nahled') ?>\"", $src);
+        $this->assertSame(3, substr_count(substr($src, strpos($src, 'class="lpx-assure"'), 400), '<li>'));
+        $this->assertStringContainsString("landing_price_per_unit('standard')", $src);
+        $this->assertStringNotContainsString("_duties.php", $src, 'lhůty a případ mají vlastní stránku');
+        $js = (string) file_get_contents($root . '/assets/app.js');
+        $try = substr($js, strpos($js, "querySelectorAll('[data-try]')"), 3600);
+        $this->assertStringNotContainsString('innerHTML', $try, 'údaje z rejstříku se vkládají jen jako text');
+        $this->assertStringContainsString('.lpx-assure', (string) file_get_contents($root . '/assets/style.css'));
+    }
+
+    public function testDutiesHaveTheirOwnPage(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertContains('povinnosti-vyboru', PLATFORM_PATHS, 'adresu si nesmí zabrat web domu');
+        $this->assertArrayHasKey('/povinnosti-vyboru', PLATFORM_SEO_PAGES);
+        $this->assertStringContainsString('/povinnosti-vyboru</loc>', platform_sitemap_xml());
+        $this->assertStringContainsString("\$PATH === '/povinnosti-vyboru'", (string) file_get_contents($root . '/app/ext/site_oblasti.php'));
+        $this->assertStringContainsString("url('/povinnosti-vyboru')", (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
+    }
+}

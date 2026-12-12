@@ -28,6 +28,8 @@ final class UvodLhutyTest extends TestCase
         $this->assertStringContainsString('landing_demo_facts($demo ?? null)', $src);
         $this->assertStringContainsString('Dům je smyšlený', $src);
         $this->assertStringContainsString('edici Premium', $src, 'případ říká, které kroky jsou v placené edici');
-        $this->assertStringContainsString("include __DIR__ . '/_duties.php'", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php'));
+        // Od 12/2026 mají oddíly vlastní stránku; úvod na ni jen odkazuje.
+        $this->assertStringContainsString("platform/_duties.php'", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/oblasti/duties.php'));
+        $this->assertStringContainsString("url('/povinnosti-vyboru')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php'));
     }
 }
