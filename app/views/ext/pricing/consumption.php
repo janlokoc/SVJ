@@ -11,7 +11,7 @@ $std = edition_price('standard');
     <p class="lpx-eyebrow lpx-law">Povinnost nejpozději od ledna 2027</p>
     <h1>Měsíční informace o spotřebě tepla a teplé vody – vyřešená webem domu</h1>
     <p class="lpx-lead">Kde se teplo a teplá voda odečítají na dálku, musí každý vlastník a nájemník <strong>každý měsíc dostat informaci o své spotřebě</strong>. Do konce roku 2026 musí mít dálkově odečitatelná měřidla prakticky každý dům s ústředním topením. Web domu ji obyvatelům zpřístupní a upozorní je – automaticky.</p>
-    <div class="actions"><?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?><a class="btn btn-big btn-ghost" href="#jak">Jak to funguje</a></div>
+    <div class="actions"><?php if ($open): ?><a class="btn btn-big" href="#zaridime">Zařídíme to za Vás</a><?php endif ?><a class="btn btn-big btn-ghost" href="#jak">Jak to funguje</a></div>
     </div>
     <?php if ($shots): ?>
     <div class="lpx-row-media lpx-meter-media">
@@ -48,6 +48,21 @@ $std = edition_price('standard');
     <p class="lpx-fineprint">Co musíte zařídit Vy: dálkově odečitatelná měřidla a smlouvu s odečtovou firmou (data o spotřebě dodává ona), a s obyvateli dohodu, že informace dostávají na webu – nejlépe usnesením nebo souhlasem při registraci. Web data přijme, ukáže a obyvatele upozorní.</p>
   </div>
 </section>
+
+<?php if ($open): ?>
+<section class="lpx-section" id="zaridime">
+  <div class="wrap narrow">
+    <h2>Zařídíme to za Vás</h2>
+    <p>Nemusíte nic nastavovat. Pošlete nám IČO společenství a e-mail a do jednoho pracovního dne Vám připravíme web s výborem z rejstříku, jednotkami z katastru a stránkou spotřeby pro obyvatele. S napojením odečtové firmy Vám pomůžeme.</p>
+    <ul class="lp-check">
+      <li><strong>Edice Standard na <?= PLAN_TRIAL_DAYS ?> dní zdarma.</strong> Potom <?= money_czk($std) ?> ročně bez DPH, nebo edice Zdarma bez poplatku. Nic se neprodlouží samo.</li>
+      <li><strong>Stihnete to do ledna.</strong> Odkaz na první přihlášení pošleme do jednoho pracovního dne od žádosti.</li>
+      <li><strong>Bez závazku.</strong> Když se web nehodí, zrušíte ho v administraci v části Předplatné a všechna data se smažou.</li>
+    </ul>
+    <div class="actions"><a class="btn btn-big" href="<?= url('/registrace?nabidka=spotreba') ?>">Chci to zařídit</a></div>
+  </div>
+</section>
+<?php endif ?>
 
 <section class="lpx-section">
   <div class="wrap narrow">

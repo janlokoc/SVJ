@@ -18,6 +18,8 @@ const SIGNUP_ERRORS = [
 const SIGNUP_DEMO_ROLES = ['host' => 'jako návštěvník', 'resident' => 'jako obyvatel', 'admin' => 'jako výbor'];
 /** Nejvýš tolik kontaktů z formuláře za den (ochrana proti zaplavení Obchodu a e-mailu). */
 const SIGNUP_LEADS_PER_DAY = 20;
+/** Úzké nabídky měřené od prokliku po založený web: klíč (?nabidka=) => název ve statistikách. */
+const SIGNUP_OFFERS = ['spotreba' => 'Měsíční informace o spotřebě: zařídíme to za Vás'];
 
 function signup_stats_schema(): void
 {
@@ -131,6 +133,7 @@ function signup_stats_summary(int $days = 30): array
     return [
         'demo' => $demo, 'demo_total' => array_sum(array_column($demo, 'n')),
         'leads' => $n['kontakt'] ?? 0,
+        'offers' => array_map(fn($k, $label) => ['label' => $label, 'clicks' => $n['nabidka:' . $k . ':klik'] ?? 0, 'sites' => $n['nabidka:' . $k . ':web'] ?? 0], array_keys(SIGNUP_OFFERS), SIGNUP_OFFERS),
         'reasons' => $pick('proc:', SIGNUP_STOP_REASONS),
         'errors' => $pick('chyba:', SIGNUP_ERRORS),
         'texts' => pq('SELECT day, reason, text FROM signup_feedback WHERE day >= ? ORDER BY id DESC LIMIT 20', [$from])->fetchAll(PDO::FETCH_ASSOC),

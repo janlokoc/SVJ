@@ -265,7 +265,15 @@ if (isset($steps[$PATH])) {
     if (isset($_GET['edice'])) {
         $_SESSION['signup_edition'] = in_array($_GET['edice'], ['standard', 'premium'], true) ? (string) $_GET['edice'] : '';
     }
+    // Úzká nabídka (12/2026): ?nabidka=spotreba ze stránky o měsíční informaci. Počítá se proklik a dokončená žádost,
+    // aby bylo vidět, kolik lidí nabídka přivede až k založení webu. Edice Standard běží na zkoušku jako z ceníku.
+    if (isset($_GET['nabidka']) && isset(SIGNUP_OFFERS[$_GET['nabidka']]) && ($_SESSION['signup_offer'] ?? '') !== $_GET['nabidka']) {
+        $_SESSION['signup_offer'] = (string) $_GET['nabidka'];
+        $_SESSION['signup_edition'] = 'standard';
+        signup_stat('nabidka:' . $_GET['nabidka'] . ':klik');
+    }
     $signupEdition = (string) ($_SESSION['signup_edition'] ?? '');
+    $signupOffer = (string) ($_SESSION['signup_offer'] ?? '');
     $errors = [];
     $step = array_search($PATH, array_keys($steps), true) + 1;
     // Na další krok se nejde dostat bez dokončení předchozího.
@@ -348,8 +356,12 @@ if (isset($steps[$PATH])) {
             $slug = prep_request($signup + ['officers' => signup_officers()], ['person' => $person, 'email' => $email, 'phone' => $phone, 'old_web' => $oldWeb], $signupEdition);
             signup_extras($slug, $signup['name'], $email);
             unset($_SESSION['signup_edition']);
+            if ($signupOffer !== '') {
+                signup_stat('nabidka:' . $signupOffer . ':web');
+                unset($_SESSION['signup_offer']);
+            }
             pq('INSERT INTO signups (ip, at) VALUES (?,?)', [client_ip(), time()]);
-            platform_log('Registrace: připravíme web za Vás', $slug . ' · ' . $signup['name'] . ' · ' . $email);
+            platform_log('Registrace: připravíme web za Vás', $slug . ' · ' . $signup['name'] . ' · ' . $email . ($signupOffer !== '' ? ' · nabídka ' . $signupOffer : ''));
             $pr = pq('SELECT due_on FROM site_preps WHERE slug = ?', [$slug])->fetch();
             $t = tenant_row($slug);
             platform_mail($email, 'Připravujeme web ' . $signup['name'], "Dobrý den,\n\nděkujeme, web společenství " . $signup['name'] . ' pro Vás připravíme na adrese ' . rtrim(tenant_url($t), '/') . ".\n\n"
@@ -397,7 +409,11 @@ if (isset($steps[$PATH])) {
             tenant_set($slug, 'signup_login', hash('sha256', $token) . '|' . (time() + 600));
             $vtoken = signup_verify_token($slug, $email);
             pq('INSERT INTO signups (ip, at) VALUES (?,?)', [client_ip(), time()]);
-            platform_log('Registrace společenství', $slug . ' · ' . $signup['name'] . ' · ' . $email);
+            if ($signupOffer !== '') {
+                signup_stat('nabidka:' . $signupOffer . ':web');
+                unset($_SESSION['signup_offer']);
+            }
+            platform_log('Registrace společenství', $slug . ' · ' . $signup['name'] . ' · ' . $email . ($signupOffer !== '' ? ' · nabídka ' . $signupOffer : ''));
             $t = tenant_row($slug);
             platform_mail($email, 'Potvrďte e-mail – web ' . $signup['name'], "Dobrý den,\n\nweb společenství " . $signup['name'] . " je založen na adrese " . rtrim(tenant_url($t), '/') . ".\n\n"
                 . "Potvrďte prosím svůj e-mail na této adrese – dokud ho nepotvrdíte, web vidíte jen Vy, návštěvníci uvidí jen „Web se připravuje“:\n" . tenant_url($t, '/overit-email/' . $vtoken) . "\n\n"
