@@ -21,6 +21,9 @@
     <a class="btn btn-ghost" href="<?= url('/admin/uzivatele/novy') ?>">+ Přidat obyvatele</a>
     <a class="btn btn-ghost" href="<?= url('/admin/zaloha') ?>">Stáhnout zálohu</a>
   </div>
+  <?php $kokpit = function_exists('kokpit') ? dash_try(fn() => kokpit($dash['today'])) : null; if ($kokpit): require __DIR__ . '/_kokpit.php'; ?>
+  <h2 class="kok-stats-h">Stav domu v číslech</h2>
+  <?php endif ?>
   <?php require __DIR__ . '/_dash.php'; ?>
   <?php $onb = onboarding_summary(); $onb['waiting'] = array_values(array_filter($onb['waiting'], fn($w) => in_array($w['key'], ONBOARDING_AFTER_LAUNCH, true))); if ($onb['waiting'] && !$onb['hidden']): ?>
   <div class="card onb-card">

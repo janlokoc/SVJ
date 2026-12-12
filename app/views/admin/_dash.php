@@ -66,7 +66,7 @@ $LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
     </section>
     <?php endif ?>
 
-    <?php if ($todo): ?>
+    <?php if ($todo && empty($kokpit)): /* s kokpitem je „Co je potřeba“ nahoře jako „Čeká na Vás“ */ ?>
     <section class="card dsh-card" aria-labelledby="dsh-todo-h">
       <div class="dsh-card-head"><h2 id="dsh-todo-h">Co je potřeba</h2><a href="<?= url('/admin/autopilot') ?>">Vše (<?= (int) $todo['counts']['all'] ?>)</a></div>
       <?php if ($todo['brief']): ?><p class="dsh-brief"><span class="ai-tag">AI</span> <?= e(mb_strimwidth(preg_replace('/\s+/u', ' ', (string) $todo['brief']['text']), 0, 170, '…')) ?></p><?php endif ?>
