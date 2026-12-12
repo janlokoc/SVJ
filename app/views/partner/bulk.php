@@ -1,5 +1,5 @@
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Hromadné oznámení</h1>
+  <header class="page-head"><h1>Oznámení a dokumenty</h1>
     <p class="lead">Jedna aktualita do více domů najednou – třeba odstávka, změna kontaktů, termíny odečtů nebo nový ceník služeb. V každém domě se zveřejní jako běžná aktualita (s přílohou v dokumentech).</p>
     <p><a href="<?= url('/sablony') ?>">Šablony textů firmy</a> – připravené texty pro oznámení a e-maily, které použijete tady i v administraci každého domu.</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>

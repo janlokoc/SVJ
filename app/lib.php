@@ -3147,6 +3147,7 @@ function user_badge(array $u): string
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/console_nav_lib.php';
+require_once __DIR__ . '/partner_nav_lib.php';
 require_once __DIR__ . '/partner_lib.php';
 require_once __DIR__ . '/sales_lib.php';
 require_once __DIR__ . '/start_lib.php';

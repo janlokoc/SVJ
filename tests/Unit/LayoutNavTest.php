@@ -12,14 +12,14 @@ final class LayoutNavTest extends TestCase
     {
         $root = dirname(__DIR__, 2) . '/app/views/';
         $checked = 0;
-        foreach (['layout.php', 'platform/site_layout.php', 'partner/layout.php'] as $f) {   // konzole má levé menu jako administrace domu (testConsoleShell)
+        foreach (['layout.php', 'platform/site_layout.php'] as $f) {   // konzole má levé menu jako administrace domu (testConsoleShell)
             $s = (string) file_get_contents($root . $f);
             $this->assertStringContainsString('class="site-nav" id="hlavni-menu"', $s, $f);
             $this->assertMatchesRegularExpression('~<button class="nav-toggle"[^>]*aria-controls="hlavni-menu"~', $s, $f);
             $this->assertLessThan(strpos($s, 'class="site-nav"'), strpos($s, 'class="nav-toggle"'), "$f: toggle before menu");
             $checked++;
         }
-        $this->assertSame(3, $checked);
+        $this->assertSame(2, $checked);
     }
 
     /** Položka menu funkce v betě má výrazný štítek Beta (ne jen text v názvu). */
@@ -190,16 +190,34 @@ final class LayoutNavTest extends TestCase
     /** Partnerský portál: skupiny podle práce firmy se záložkami, stejný rám jako konzole; z domu vede cesta zpět do portálu (12/2026). */
     public function testPartnerPortalGroups(): void
     {
-        $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/partner/layout.php');
-        $this->assertSame(6, preg_match_all("~^          \['([^']+)', ~m", $s, $g));
-        $this->assertSame(['Přehled', 'Domy', 'Agenda', 'Hromadné akce', 'Fakturace', 'Firma a tým'], $g[1]);
-        foreach (['/prehled', '/hlaseni', '/zadosti', '/kalendar', '/hromadne', '/sablony', '/fakturace', '/firma', '/tym', '/ucet'] as $p) {
-            $this->assertStringContainsString("['" . $p . "'", $s, $p);
+        $root = dirname(__DIR__, 2);
+        $s = (string) file_get_contents($root . '/app/views/partner/layout.php');
+        foreach (['class="admin-top"', 'class="admin-shell"', 'class="admin-nav"', 'class="admin-dock"', 'class="admin-crumbs"', 'data-admin-dock-menu'] as $k) {
+            $this->assertStringContainsString($k, $s, $k);
         }
-        $this->assertStringContainsString('<nav class="admin-tabs console-tabs"', $s);
+        $this->assertStringNotContainsString('console-tabs', $s, 'bez druhé řady záložek');
+        $this->assertSame(['prehled', 'domy', 'hromadne', 'fakturace', 'firma'], array_keys(PARTNER_AREAS));
+        $hrefs = [];
+        foreach (partner_areas() as [, $icon, $items]) {
+            $this->assertNotSame('', icon($icon), $icon);
+            foreach ($items as $it) {
+                $hrefs[] = $it[0];
+            }
+        }
+        $this->assertSame(count($hrefs), count(array_unique($hrefs)), 'žádná stránka dvakrát');
+        foreach (['/prehled', '/', '/hlaseni', '/zadosti', '/kalendar', '/hromadne', '/sablony', '/fakturace', '/fakturace/svj', '/firma', '/tym', '/ucet'] as $p) {
+            $this->assertContains($p, $hrefs, $p . ' je v menu');
+        }
+        $cur = fn(string $p) => partner_current($p)[0] . ' ' . partner_current($p)[1][0];
+        $this->assertSame('domy /', $cur('/domy/novy'));
+        $this->assertSame('fakturace /fakturace/svj', $cur('/fakturace/svj/5'), 'konkrétnější adresa před /fakturace');
+        $this->assertSame('fakturace /fakturace', $cur('/fakturace/doklad/3'));
+        $this->assertSame('prehled /prehled', $cur('/neco'));
+        $this->assertStringNotContainsString('console_item_active($it, $path)', $s, 'v menu je zvýrazněná jen jedna položka (ta, kterou vybere partner_current)');
+        $this->assertStringNotContainsString('console_item_active($it, $path)', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php'));
         $this->assertStringContainsString('class="in-admin pro-shell"', $s);
-        $this->assertStringContainsString('class="in-admin pro-shell"', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php'));
-        $this->assertStringContainsString("platform_url('/partner/')) ?>\"><?= icon('arrow') ?><span>Domy partnera</span>", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php'));
+        $this->assertStringContainsString('class="in-admin pro-shell"', (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $this->assertStringContainsString("platform_url('/partner/')) ?>\"><?= icon('arrow') ?><span>Domy partnera</span>", (string) file_get_contents($root . '/app/views/layout.php'));
     }
 
     public function testAdminPhoneBarFixes(): void

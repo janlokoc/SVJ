@@ -41,11 +41,11 @@
   <div class="admin-menu" id="admin-menu">
     <?php foreach (CONSOLE_AREAS as $ak => [$aLabel, $aIcon, $items]): $sum = $areaSum($ak);
       if (count($items) === 1): $it = $items[0]; /* oblast s jedinou stránkou = přímý odkaz, bez opakování názvu */ ?>
-      <div class="admin-group admin-area admin-solo admin-area-<?= e($ak) ?>"><a class="admin-label" href="<?= url($it[0]) ?>"<?= console_item_active($it, $path) ? ' aria-current="page"' : '' ?>><?= icon($aIcon) ?><span><?= e($it[1]) ?></span></a></div>
+      <div class="admin-group admin-area admin-solo admin-area-<?= e($ak) ?>"><a class="admin-label" href="<?= url($it[0]) ?>"<?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= icon($aIcon) ?><span><?= e($it[1]) ?></span></a></div>
       <?php continue; endif ?>
       <details class="admin-group admin-area admin-area-<?= e($ak) ?>"<?= $ak === $areaCurrent ? ' open' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span><?php if ($sum): ?> <span class="admin-count is-due" title="Čeká na Vás"><?= $sum ?></span><?php endif ?></summary>
         <ul<?= $ak === 'nastaveni' && $setPage ? ' data-set-tabs' : '' ?>><?php foreach ($items as $it): [$ih, $il, , $ic, $ip] = $it; $n = $ic !== '' ? ($counts[$ic] ?? 0) : 0; ?>
-          <li><a href="<?= url($ih) ?>"<?= $setPage && $ip !== '' ? ' data-set-tab="' . e($ip) . '"' : '' ?><?= console_item_active($it, $path) ? ' aria-current="page"' : '' ?>><?= e($il) ?><?php if ($n): ?> <span class="admin-count is-due"><?= $n ?></span><?php endif ?></a></li>
+          <li><a href="<?= url($ih) ?>"<?= $setPage && $ip !== '' ? ' data-set-tab="' . e($ip) . '"' : '' ?><?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= e($il) ?><?php if ($n): ?> <span class="admin-count is-due"><?= $n ?></span><?php endif ?></a></li>
         <?php endforeach ?></ul>
       </details>
     <?php endforeach ?>
