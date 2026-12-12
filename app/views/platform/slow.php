@@ -1,4 +1,4 @@
-<?php /* Konzole → Statistiky → Pomalé požadavky (app/slowlog_lib.php; dřív na stránce Provoz a novinky). */ ?>
+<?php /* Konzole → Provoz → Pomalé požadavky (app/slowlog_lib.php; dřív na stránce Provoz a novinky). */ ?>
 <div class="wrap page">
   <?php $statsLead = 'Požadavky, které trvaly déle než ' . (int) SLOW_LOG_SECONDS . ' s. Pomůže najít, jestli zdržení vzniká v našem kódu, nebo na hostingu.'; $statsDays = null; $statsPath = '/pomale'; require __DIR__ . '/_stats_head.php'; ?>
   <section class="card" id="pomale">

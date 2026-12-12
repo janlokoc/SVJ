@@ -1,7 +1,7 @@
 <?php /* Konzole: servisní okno a novinky. $w (uložené okno), $active (zobrazuje se teď?), $rows (change log vč. zkušebních), $live (probíhá online shromáždění). */
 $dt = fn(string $v) => $v !== '' ? str_replace(' ', 'T', $v) : ''; ?>
 <div class="wrap page">
-  <header class="page-head"><h1>Provoz a novinky</h1>
+  <header class="page-head"><h1>Servisní okno a verze</h1>
     <p class="lead">Verze služby <strong><?= e(app_version()) ?></strong>. Cílová dostupnost 99,5 % měsíčně. Běžné úpravy se nasazují bez výpadku; větší změny jen v servisním okně (úterý nebo čtvrtek 21–23 h), ohlášeném nejméně 24 hodin předem.</p></header>
   <section class="card">
     <h2>Probíhající online shromáždění</h2>

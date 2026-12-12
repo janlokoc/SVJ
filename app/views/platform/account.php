@@ -1,5 +1,5 @@
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Můj účet</h1><p class="lead"><?= e($super['email']) ?> · hlavní správce platformy</p></header>
+  <header class="page-head"><h1>Můj účet a správci</h1><p class="lead"><?= e($super['email']) ?> · hlavní správce platformy</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if ($newSuper): ?><div class="card card-soft credentials"><h2>Nový hlavní správce</h2><p>Předejte mu přihlašovací údaje bezpečnou cestou; heslo se zobrazuje jen teď.</p><dl><dt>E-mail</dt><dd><code><?= e($newSuper['email']) ?></code></dd><dt>Heslo</dt><dd><code><?= e($newSuper['password']) ?></code></dd></dl></div><?php endif ?>
   <div class="two-col">

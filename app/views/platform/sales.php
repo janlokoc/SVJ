@@ -17,7 +17,7 @@ $houseOptions = function (string $sel) use ($houses): string {
 $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<option value="' . e($v) . '"' . ($v === $sel ? ' selected' : '') . '>' . e($l) . '</option>', array_keys($list), $list));
 ?>
 <div class="wrap page">
-  <header class="page-head"><h1>Obchod</h1>
+  <header class="page-head"><h1>Prodej a kontakty</h1>
     <p class="lead">Cesta od prvního kontaktu k platbě. Do cíle se počítají jen <strong>cizí</strong> domy – ty, které Vás předtím neznaly. Ověřují, že se služba prodá i bez osobního vztahu.</p></header>
   <p class="chips"><a href="#cil">Cíl</a> <a href="#kontakty">Kontakty</a> <a href="#domy">Domy</a> <a href="#doporucitele">Doporučitelé</a> <a href="#kdo">Kdo za tím stojí</a> <a href="#doporuceni">Doporučení</a></p>
 

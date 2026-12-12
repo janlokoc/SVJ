@@ -58,7 +58,7 @@ final class LandingToneTest extends TestCase
     public function testOperatorIsAskedToIntroduceThemselves(): void
     {
         $t = operator_todo()['kdo-za-tim'];
-        $this->assertStringContainsString('Obchod → Kdo za tím stojí', implode(' ', $t['steps']));
+        $this->assertStringContainsString('Prodej a kontakty → Kdo za tím stojí', implode(' ', $t['steps']));
         $this->assertStringContainsString('Vymyšlená doporučení nikdy', implode(' ', $t['steps']));
         $this->assertSame(about_has_content(), $t['ready'], 'stav pozná web sám');
     }

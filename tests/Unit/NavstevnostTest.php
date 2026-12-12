@@ -72,9 +72,8 @@ final class NavstevnostTest extends TestCase
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/navstevnost/console.php';
         $html = (string) ob_get_clean();
-        $this->assertStringContainsString('<h1>Statistiky</h1>', $html);
-        $this->assertStringContainsString('Návštěvnost webu', $html);
-        $this->assertStringContainsString('Zájem o funkce', $html, 'záložky Statistik');
+        $this->assertStringContainsString('<h1>Návštěvnost webu</h1>', $html);
+        $this->assertStringNotContainsString('stats-tabs', $html, 'záložky Statistik jsou v levém menu konzole, ne na stránce');
         $this->assertStringContainsString('lide.cz', $html);
         $this->assertStringContainsString('/mesicni-informace-o-spotrebe', $html);
     }
@@ -83,7 +82,7 @@ final class NavstevnostTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $this->assertStringContainsString('visit_track($METHOD, $PATH)', (string) file_get_contents($root . '/app/platform_site.php'));
-        $this->assertStringContainsString("['/navstevnost', 'Statistiky'", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $this->assertSame('statistiky', console_current('/navstevnost')[0]);
     }
 
     /** Trychtýř: příchody → registrace → krok správce → vzniklé weby, s místem, kde odpadá nejvíc lidí. */

@@ -46,8 +46,8 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('Co je potřeba zařídit', $html);
         $this->assertStringContainsString('Meta', $html);
         $this->assertStringContainsString('/sso/callback/facebook', $html);
-        $this->assertStringContainsString("['/zarizeni', 'Co je potřeba zařídit'", (string) file_get_contents($root . '/app/views/platform/layout.php'));
-        $this->assertStringContainsString("['/sms', 'SMS brána'", (string) file_get_contents($root . '/app/views/platform/layout.php'), 'SMS brána je v menu konzole');
+        $this->assertSame(['podpora', '/zarizeni'], [console_current('/zarizeni')[0], console_current('/zarizeni')[1][0]]);
+        $this->assertSame('obsah', console_current('/sms')[0], 'SMS brána je v menu konzole');
     }
 
     /** Přihlášení přes další účty spuštěné migrací v43 (Google nastavený); Apple se nepodporuje. */

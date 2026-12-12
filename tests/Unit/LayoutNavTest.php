@@ -12,14 +12,14 @@ final class LayoutNavTest extends TestCase
     {
         $root = dirname(__DIR__, 2) . '/app/views/';
         $checked = 0;
-        foreach (['layout.php', 'platform/layout.php', 'platform/site_layout.php', 'partner/layout.php'] as $f) {
+        foreach (['layout.php', 'platform/site_layout.php', 'partner/layout.php'] as $f) {   // konzole má levé menu jako administrace domu (testConsoleShell)
             $s = (string) file_get_contents($root . $f);
             $this->assertStringContainsString('class="site-nav" id="hlavni-menu"', $s, $f);
             $this->assertMatchesRegularExpression('~<button class="nav-toggle"[^>]*aria-controls="hlavni-menu"~', $s, $f);
             $this->assertLessThan(strpos($s, 'class="site-nav"'), strpos($s, 'class="nav-toggle"'), "$f: toggle before menu");
             $checked++;
         }
-        $this->assertSame(4, $checked);
+        $this->assertSame(3, $checked);
     }
 
     /** Položka menu funkce v betě má výrazný štítek Beta (ne jen text v názvu). */
@@ -32,27 +32,61 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('.admin-nav .plan-tag.tag-beta', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
     }
 
-    /** Konzole: 5 skupin nahoře (Společenství, Obchod, Úkoly, Statistiky, Nastavení), každá se záložkami; bez „Další“ (12/2026). */
-    public function testConsoleMenuHasMoreDropdown(): void
+    /** Konzole (12/2026): levé menu s oblastmi jako administrace domu; každá stránka má v menu právě jedno místo. */
+    public function testConsoleShell(): void
     {
-        $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php');
-        $this->assertStringNotContainsString('<summary>Další</summary>', $s);
-        $this->assertSame(1, preg_match('~\$consoleGroups = \[(.*?)\n      \];~s', $s, $m));
-        $this->assertSame(5, preg_match_all("~^          \['([^']+)', \[~m", $m[1], $g));
-        $this->assertSame(['Společenství', 'Obchod', 'Úkoly', 'Statistiky', 'Nastavení'], $g[1]);
-        foreach (['/navstevnost', '/kredit', '/rejstriky', '/legislativa', '/hlaseni', '/zarizeni', '/navrhy', '/priprava', '/partneri', '/provoz', '/sms', '/pristup-ai', '/kompas-sprava', '/platby'] as $p) {
-            $this->assertStringContainsString("['" . $p . "'", $m[1], $p . ' still reachable');
+        $root = dirname(__DIR__, 2);
+        $s = (string) file_get_contents($root . '/app/views/platform/layout.php');
+        foreach (['class="admin-top"', 'class="admin-shell"', 'class="admin-nav"', 'class="admin-dock"', 'class="admin-crumbs"', 'data-admin-dock-menu', 'class="admin-toggle"'] as $k) {
+            $this->assertStringContainsString($k, $s, $k);
         }
-        $this->assertMatchesRegularExpression("~\['Úkoly', \[\['/hlaseni', 'Hlášení'~", $m[1], 'Hlášení pod Úkoly');
-        $this->assertMatchesRegularExpression("~\['Obchod', \[.*'/priprava', 'Příprava webů'~", $m[1], 'Příprava webů pod Obchodem');
-        $this->assertStringContainsString("['/nastaveni#ceny', 'Ceník'", $m[1]);
-        $this->assertStringContainsString('console-tabs', $s, 'záložky skupiny pod hlavičkou');
-        $this->assertStringContainsString("['/navstevnost', 'Statistiky'", $s);
-        $head = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_stats_head.php');
-        $this->assertStringContainsString("'/navstevnost' => 'Návštěvnost webu', '/zajem' => 'Zájem o funkce', '/vyuziti' => 'Využití funkcí', '/zaznamy' => 'Záznamy'", $head);
+        $this->assertStringNotContainsString('console-tabs', $s, 'bez druhé řady záložek');
+        $this->assertSame(['prehled', 'zakaznici', 'obchod', 'podpora', 'obsah', 'provoz', 'statistiky', 'nastaveni', 'projekty'], array_keys(CONSOLE_AREAS));
+        $hrefs = [];
+        foreach (CONSOLE_AREAS as [, $icon, $items]) {
+            $this->assertNotSame('', icon($icon), $icon);
+            foreach ($items as $it) {
+                $hrefs[] = $it[0];
+            }
+        }
+        $this->assertSame(count($hrefs), count(array_unique($hrefs)), 'žádná stránka dvakrát');
+        foreach (['/prehled', '/', '/priprava', '/partneri', '/obchod', '/platby', '/kredit', '/hlaseni', '/zarizeni', '/navrhy', '/pristup-ai', '/legislativa', '/rejstriky', '/sms', '/provoz', '/pomale', '/zaznamy', '/navstevnost', '/zajem', '/vyuziti', '/ucet', '/kompas-sprava'] as $p) {
+            $this->assertContains($p, $hrefs, $p . ' je v menu');
+        }
+        $cur = fn(string $p) => console_current($p)[0] . ' ' . console_current($p)[1][0];
+        $this->assertSame('zakaznici /', $cur('/svj/tabor'), 'detail webu patří k Webům SVJ');
+        $this->assertSame('zakaznici /', $cur('/'));
+        $this->assertSame('obchod /platby', $cur('/platby/5/doklad'));
+        $this->assertSame('podpora /hlaseni', $cur('/hlaseni/12'));
+        $this->assertSame('nastaveni /nastaveni#sluzba', $cur('/nastaveni'));
+        $this->assertSame('prehled /prehled', $cur('/neco-jineho'));
+        $this->assertTrue(console_item_active(['/', 'Weby SVJ', ['/svj'], '', ''], '/svj/nove'));
+        $this->assertFalse(console_item_active(['/', 'Weby SVJ', ['/svj'], '', ''], '/partneri'), '„/“ není předpona všeho');
+        $head = (string) file_get_contents($root . '/app/views/platform/_stats_head.php');
+        $this->assertStringNotContainsString('admin-tabs', $head, 'Statistiky bez vlastní řady záložek');
         foreach (['app/views/ext/navstevnost/console.php', 'app/views/platform/interest.php', 'app/views/platform/usage.php', 'app/views/platform/log.php'] as $view) {
-            $this->assertStringContainsString('_stats_head.php', (string) file_get_contents(dirname(__DIR__, 2) . '/' . $view), $view . ' má společnou hlavičku Statistik');
+            $this->assertStringContainsString('_stats_head.php', (string) file_get_contents($root . '/' . $view), $view . ' má společnou hlavičku Statistik');
         }
+    }
+
+    /** Konzole → Přehled: co čeká na Vás a čísla služby. */
+    public function testConsoleOverview(): void
+    {
+        $d = console_overview();
+        foreach (['waiting', 'numbers', 'latest', 'version', 'maint', 'live'] as $k) {
+            $this->assertArrayHasKey($k, $d);
+        }
+        foreach ($d['waiting'] as [$n, $what, $href]) {
+            $this->assertGreaterThan(0, $n);
+            $this->assertStringStartsWith('/', $href);
+        }
+        extract($d);
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/platform/overview.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('<h1>Přehled</h1>', $html);
+        $this->assertStringContainsString('Čeká na Vás', $html);
+        $this->assertStringContainsString('Weby SVJ', $html);
     }
 
     /** Související stránky administrace jsou v menu jedna položka a na stránce záložky (ADMIN_HUBS). */
@@ -192,5 +226,15 @@ final class LayoutNavTest extends TestCase
     {
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
         $this->assertStringContainsString('body.in-admin .asst.is-open { bottom: max(.75rem, env(safe-area-inset-bottom)); }', $css, 'otevřený asistent nesmí vyjet nad obrazovku');
+    }
+
+    /** Ceny pro zákazníky (katastr, exekuce) se mění jen v Nastavení → Ceník; Katastr a rejstříky má jen náklady (12/2026). */
+    public function testCustomerPricesOnlyInSettings(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $v = (string) file_get_contents($root . '/app/views/ext/rejstriky/console.php');
+        $this->assertStringContainsString("if (!str_starts_with(\$key, 'rej_cost_')) { continue; }", $v);
+        $this->assertStringContainsString("/nastaveni#ceny-sluzby", $v);
+        $this->assertStringContainsString("if (!str_starts_with(\$key, 'rej_cost_')) {", (string) file_get_contents($root . '/app/ext/console_rejstriky.php'));
     }
 }

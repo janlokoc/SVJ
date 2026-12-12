@@ -1,0 +1,161 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * Menu konzole provozovatele (12/2026): stejné uspořádání a vzhled jako administrace domu – levé menu s oblastmi podle
+ * práce provozovatele, horní lišta, drobečková navigace a spodní lišta na telefonu. Každá stránka konzole má v menu
+ * právě jedno místo; související věci jsou v jedné oblasti. Použití: app/views/platform/layout.php.
+ *
+ * Položka: [adresa, název, další předpony adres, které k ní patří, klíč pro počet čekajících, část Nastavení pro JS].
+ */
+const CONSOLE_AREAS = [
+    'prehled' => ['Přehled', 'home', [
+        ['/prehled', 'Přehled', [], '', ''],
+    ]],
+    'zakaznici' => ['Zákazníci', 'user', [
+        ['/', 'Weby SVJ', ['/svj'], '', ''],
+        ['/priprava', 'Příprava webů', [], 'prep', ''],
+        ['/partneri', 'Partneři', [], '', ''],
+    ]],
+    'obchod' => ['Obchod a peníze', 'wallet', [
+        ['/obchod', 'Prodej a kontakty', [], '', ''],
+        ['/platby', 'Platby a faktury', [], 'claimed', ''],
+        ['/kredit', 'Kredit služeb', [], '', ''],
+    ]],
+    'podpora' => ['Podpora a vývoj', 'chat', [
+        ['/hlaseni', 'Hlášení', [], 'reports', ''],
+        ['/zarizeni', 'Co je potřeba zařídit', [], 'todo', ''],
+        ['/navrhy', 'Návrhy zlepšení', [], 'proposals', ''],
+        ['/pristup-ai', 'Přístup pro AI k hlášením', [], '', ''],
+    ]],
+    'obsah' => ['Obsah a napojení', 'doc', [
+        ['/legislativa', 'Legislativní novinky', [], 'law', ''],
+        ['/rejstriky', 'Katastr a rejstříky', [], '', ''],
+        ['/sms', 'SMS brána', [], '', ''],
+    ]],
+    'provoz' => ['Provoz', 'wrench', [
+        ['/provoz', 'Servisní okno a verze', [], '', ''],
+        ['/pomale', 'Pomalé požadavky', [], '', ''],
+        ['/zaznamy', 'Záznamy', [], '', ''],
+    ]],
+    'statistiky' => ['Statistiky', 'meter', [
+        ['/navstevnost', 'Návštěvnost', [], '', ''],
+        ['/zajem', 'Zájem o funkce', [], '', ''],
+        ['/vyuziti', 'Využití funkcí', [], '', ''],
+    ]],
+    'nastaveni' => ['Nastavení', 'gear', [
+        ['/nastaveni#sluzba', 'Služba a provozovatel', [], '', 'sluzba'],
+        ['/nastaveni#ceny', 'Ceník', [], '', 'ceny'],
+        ['/nastaveni#platby', 'Fakturační údaje', [], '', 'platby'],
+        ['/nastaveni#emaily', 'E-maily', [], '', 'emaily'],
+        ['/nastaveni#ai', 'AI', [], '', 'ai'],
+        ['/nastaveni#funkce', 'Funkce a napojení', [], '', 'funkce'],
+        ['/nastaveni#pravni', 'Právní texty', [], '', 'pravni'],
+        ['/nastaveni#zaloha', 'Záloha nastavení', [], '', 'zaloha'],
+        ['/ucet', 'Můj účet a správci', [], '', ''],
+    ]],
+    'projekty' => ['Vedlejší projekty', 'sparkle', [
+        ['/kompas-sprava', 'Kompas', [], '', ''],
+    ]],
+];
+/** Oblasti ve spodní liště na telefonu (zbytek je pod „Vše“). */
+const CONSOLE_DOCK = ['prehled' => 'Přehled', 'zakaznici' => 'Zákazníci', 'podpora' => 'Podpora', 'statistiky' => 'Statistiky'];
+
+/** Patří adresa stránky k položce menu? (část Nastavení se pozná až v prohlížeči podle #, na serveru je aktivní první) */
+function console_item_active(array $item, string $path): bool
+{
+    [$href, , $prefixes, , $part] = $item;
+    if ($part !== '') {
+        return $path === '/nastaveni' && $part === 'sluzba';
+    }
+    if ($href === '/') {
+        $hit = $path === '/';
+    } else {
+        $hit = $path === $href || str_starts_with($path, $href . '/');
+    }
+    foreach ($prefixes as $p) {
+        $hit = $hit || $path === $p || str_starts_with($path, $p . '/');
+    }
+    return $hit;
+}
+
+/** [klíč oblasti, položka] pro stránku; neznámá stránka → Přehled. */
+function console_current(string $path): array
+{
+    foreach (CONSOLE_AREAS as $ak => [, , $items]) {
+        foreach ($items as $it) {
+            if (console_item_active($it, $path)) {
+                return [$ak, $it];
+            }
+        }
+    }
+    if (str_starts_with($path, '/nastaveni')) {
+        return ['nastaveni', CONSOLE_AREAS['nastaveni'][2][0]];
+    }
+    return ['prehled', CONSOLE_AREAS['prehled'][2][0]];
+}
+
+/** Počty čekajících věcí pro menu a Přehled (klíč → číslo). Každý zdroj jen když modul existuje. */
+function console_counts(): array
+{
+    $law = 0;
+    if (function_exists('law_ready')) {
+        try {
+            law_ready();
+            $law = (int) pq("SELECT COUNT(*) FROM law_candidates WHERE status = 'new'")->fetchColumn();
+        } catch (\Throwable $e) {
+            $law = 0;
+        }
+    }
+    return [
+        'prep' => function_exists('prep_pending_count') ? prep_pending_count() : 0,
+        'claimed' => (int) pq("SELECT COUNT(*) FROM payments WHERE status = 'claimed'")->fetchColumn(),
+        'reports' => function_exists('reports_open_count') ? reports_open_count() : 0,
+        'todo' => function_exists('operator_todo_open') ? operator_todo_open() : 0,
+        'proposals' => function_exists('proposals_waiting') ? proposals_waiting() : 0,
+        'law' => $law,
+    ];
+}
+
+/** Data Přehledu konzole: čekající úkoly (s odkazy), čísla služby a stav provozu. */
+function console_overview(): array
+{
+    $c = console_counts();
+    $tenants = pq('SELECT * FROM tenants WHERE demo = 0')->fetchAll();
+    $active = array_values(array_filter($tenants, fn($t) => (int) $t['active'] === 1));
+    $by = ['paid_standard' => 0, 'paid_premium' => 0, 'trial' => 0, 'grace' => 0, 'basic' => 0];
+    foreach ($active as $t) {
+        $b = billing_state($t);
+        if ($b['mode'] === 'paid') {
+            $by[$b['edition'] === 'premium' ? 'paid_premium' : 'paid_standard']++;
+        } elseif (isset($by[$b['mode']])) {
+            $by[$b['mode']]++;
+        }
+    }
+    $since = date('Y-m-d', strtotime('-30 day'));
+    $new30 = count(array_filter($tenants, fn($t) => substr((string) $t['created_at'], 0, 10) >= $since));
+    $deleting = array_values(array_filter($active, fn($t) => ($t['delete_at'] ?? '') !== ''));
+    $launch = function_exists('launch_checklist') ? count(launch_checklist()) : 0;
+    $plural = fn(int $n, string $one, string $few, string $many) => $n === 1 ? $one : ($n >= 2 && $n <= 4 ? $few : $many);
+    // Co čeká na Vás: [počet, text, odkaz]; jen nenulové.
+    $waiting = array_values(array_filter([
+        [$c['reports'], $plural($c['reports'], 'nové hlášení', 'nová hlášení', 'nových hlášení'), '/hlaseni'],
+        [$c['prep'], $plural($c['prep'], 'web čeká na přípravu za výbor', 'weby čekají na přípravu za výbor', 'webů čeká na přípravu za výbor'), '/priprava'],
+        [$c['claimed'], $plural($c['claimed'], 'platba čeká na potvrzení', 'platby čekají na potvrzení', 'plateb čeká na potvrzení'), '/platby'],
+        [$c['proposals'], $plural($c['proposals'], 'návrh zlepšení čeká na rozhodnutí', 'návrhy zlepšení čekají na rozhodnutí', 'návrhů zlepšení čeká na rozhodnutí'), '/navrhy'],
+        [$c['todo'], $plural($c['todo'], 'věc je potřeba zařídit', 'věci je potřeba zařídit', 'věcí je potřeba zařídit'), '/zarizeni'],
+        [$c['law'], $plural($c['law'], 'kandidát na legislativní novinku', 'kandidáti na legislativní novinku', 'kandidátů na legislativní novinku'), '/legislativa'],
+        [$launch, $plural($launch, 'údaj chybí v nastavení před spuštěním', 'údaje chybí v nastavení před spuštěním', 'údajů chybí v nastavení před spuštěním'), '/nastaveni#spusteni'],
+        [count($deleting), $plural(count($deleting), 'společenství žádá o smazání webu', 'společenství žádají o smazání webu', 'společenství žádá o smazání webu'), '/'],
+    ], fn($w) => $w[0] > 0));
+    usort($tenants, fn($a, $b) => strcmp((string) $b['created_at'], (string) $a['created_at']));
+    return [
+        'waiting' => $waiting,
+        'numbers' => ['webs' => count($active), 'off' => count($tenants) - count($active), 'new30' => $new30,
+            'partners' => (int) pq('SELECT COUNT(*) FROM partners')->fetchColumn()] + $by,
+        'latest' => array_slice($tenants, 0, 5),
+        'version' => function_exists('app_version') ? app_version() : '',
+        'maint' => function_exists('maintenance_window') ? maintenance_window() : null,
+        'live' => function_exists('meeting_live_anywhere') && meeting_live_anywhere(),
+    ];
+}

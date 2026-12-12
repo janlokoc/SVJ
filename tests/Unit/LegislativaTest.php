@@ -54,8 +54,7 @@ final class LegislativaTest extends TestCase
         $this->assertContains('law_dashboard_html', $GLOBALS['EXT_DASHBOARD']);
         $this->assertContains('law_cron', $GLOBALS['EXT_CRON']);
         $this->assertContains('law_seen', backup_ext_tables(), 'stav novinek v domě je v záloze');
-        $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php');
-        $this->assertStringContainsString("['/legislativa', 'Legislativa'", $layout, 'Legislativa je v Úkolech');
+        $this->assertSame('obsah', console_current('/legislativa/nova')[0], 'Legislativní novinky jsou v oblasti Obsah a napojení');
         $this->assertFileExists(dirname(__DIR__, 2) . '/app/ext/console_legislativa.php');
         $this->assertFalse(function_exists('law_notices_open'), 'rozhraní pro autopilota se nedělá (změna zadání)');
     }

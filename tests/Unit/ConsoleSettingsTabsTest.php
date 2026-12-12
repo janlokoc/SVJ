@@ -18,8 +18,8 @@ final class ConsoleSettingsTabsTest extends TestCase
         $s = (string) file_get_contents($root . '/app/views/platform/settings.php');
         // Části jsou záložky konzole v hlavičce (jedna řada, chyba 12/2026: dvě řady záložek nad sebou, „Ceník“ dvakrát).
         $lay = (string) file_get_contents($root . '/app/views/platform/layout.php');
-        preg_match_all("~\\['/nastaveni#([a-z]+)', '[^']+', [^\\]]*?, 0, '\\1'\\]~", $lay, $tabs);
-        $this->assertCount(8, $tabs[1], 'osm částí nastavení v záložkách konzole');
+        $tabs = [1 => array_values(array_filter(array_map(fn($it) => $it[4], CONSOLE_AREAS['nastaveni'][2])))];
+        $this->assertCount(8, $tabs[1], 'osm částí nastavení v levém menu konzole');
         $this->assertStringNotContainsString('set-tabs', $s, 'na stránce už není druhá řada záložek');
         $this->assertStringContainsString(' data-set-tabs', $lay);
         preg_match_all('~data-group="([a-z]+)"~', $s, $groups);

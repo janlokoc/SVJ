@@ -561,7 +561,7 @@ final class CreditTest extends TestCase
         $root = dirname(__DIR__, 2);
         $this->assertStringContainsString('credit_prices_save($_POST)', (string) file_get_contents($root . '/app/platform_console.php'));
         $view = (string) file_get_contents($root . '/app/views/platform/settings.php');
-        $this->assertStringContainsString("['/nastaveni#ceny', 'Ceník', false, 0, 'ceny']", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php'), 'záložka Ceník v konzoli');
+        $this->assertStringContainsString("['/nastaveni#ceny', 'Ceník', [], '', 'ceny']", (string) file_get_contents(dirname(__DIR__, 2) . '/app/console_nav_lib.php'), 'Ceník v menu Nastavení konzole');
         $this->assertStringContainsString('data-group="ceny" id="ceny-sluzby"', $view);
         $this->assertMatchesRegularExpression('~data-group="ceny" id="ceny-ai">.*?name="ai_price_in~s', $view, 'ceny AI modelů jsou v Ceníku');
         $this->assertStringNotContainsString("'prices'", (string) file_get_contents($root . '/app/ext/console_kredit.php'));

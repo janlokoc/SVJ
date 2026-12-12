@@ -10,7 +10,7 @@ declare(strict_types=1);
  */
 return [
     'kompas' => ['Kompas: zapnout a rozeslat pozvánku', 'Vedlejší projekt – trénink na přijímačky (rodič a děti) na skryté adrese /kompas. Dokud ho nezapnete, jeho adresy odpovídají „stránka nenalezena“ a nikdo se nezaregistruje.', [
-        'V konzoli otevřete Další → Kompas.',
+        'V konzoli otevřete Vedlejší projekty → Kompas.',
         'Klikněte na „Zapnout a vytvořit odkaz s pozvánkou“. Stránka ukáže odkaz – jen přes něj se dá založit účet rodiče.',
         'Odkaz pošlete rodičům, které chcete pozvat. Kdo ho otevře, zaregistruje se e-mailem a heslem a založí profily dětí.',
         'Kdyby se odkaz dostal, kam nemá, vytvořte na stejné stránce nový – starý přestane platit, založené účty fungují dál.',
@@ -31,7 +31,7 @@ return [
         'V konzoli → Odpovědi e-mailem klikněte na kontrolu schránky, nebo počkejte na ranní plánovač. Obnovte tuto stránku – po úspěšné kontrole se položka změní na „nastaveno“.',
     ], "'inbound' => ['host' => 'imap.…', 'port' => 993, 'secure' => 'ssl', 'user' => 'odpovedi@…', 'password' => '…', 'address' => 'odpovedi@…'],", 'zdarma', '', ''],
     'priprava' => ['Příprava webů za výbor: kam chodí žádosti', 'Výbor může v registraci zvolit „Připravte nám web“. Web vznikne skrytý s údaji z ARES a Vy ho do 1 pracovního dne (se starým webem do 3) doplníte a pošlete výboru odkaz. Upozornění na novou žádost chodí na kontaktní e-mail služby; bez něj žádost uvidíte jen v konzoli.', [
-        'V konzoli → Nastavení → Kontakt a e-maily vyplňte Kontaktní e-mail (adresu, kterou čtete) a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
+        'V konzoli → Nastavení → E-maily vyplňte Kontaktní e-mail (adresu, kterou čtete) a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
         'Když přijde žádost, otevřete konzoli → Příprava webů. U domu je kontrolní seznam: výbor z ARES, jednotky z katastru, stanovy, dokumenty ze starého webu.',
         'Jednotky: odkaz „Nahlížení do katastru“ otevře výpis domu; tlačítkem „Vstoupit a upravit“ přejdete do administrace domu → Jednotky → Import z katastru a výpis vložíte.',
         'Stanovy: odkaz do Sbírky listin otevře dokumenty SVJ podle IČO; stáhněte poslední stanovy (PDF) a nahrajte je v administraci domu do Dokumentů.',
@@ -158,7 +158,7 @@ return [
         'Dobijte u brány kredit (předplacený).',
         'GoSMS: v samoobsluze „API“ vytvořte klienta – zkopírujte Client ID, Client Secret a číslo kanálu. BulkGate: v „Moduly a API → Jednoduché API“ vytvořte aplikaci – zkopírujte Application ID a token.',
         'Do storage/config.php vložte část sms podle řádku níže (jen údaje zvolené brány).',
-        'V konzoli → SMS vyberte bránu (místo „Jen záznam“) a v Kredit služeb zkontrolujte cenu SMS pro domy.',
+        'V konzoli → Obsah a napojení → SMS brána vyberte bránu (místo „Jen záznam“) a v Kredit služeb zkontrolujte cenu SMS pro domy.',
         'Obnovte tuto stránku a v Beta programu přepněte „SMS zprávy vlastníkům“ na beta.',
     ], "'sms' => ['gosms_client_id' => '…', 'gosms_client_secret' => '…', 'gosms_channel' => 123],", 'cca 1 Kč za SMS u brány', 'sms', ''],
     'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 120 Kč za list vlastnictví; ČÚZK účtuje 100 Kč).', [
@@ -224,7 +224,7 @@ return [
         'Tady klikněte na „Hotovo“.',
     ], '', 'zdarma v měsíčním limitu Googlu (neověřeno), jinak haléře', '', ''],
     'kdo-za-tim' => ['Úvodní stránka: kdo za službou stojí', 'Výbor svěřuje webu údaje celého domu a chce vědět, kdo je na druhé straně. Jméno, pár vět a fotka udělají z úvodní stránky službu konkrétního člověka, ne anonymní šablonu. Sekce se zobrazí sama, jakmile ji vyplníte.', [
-        'V konzoli otevřete Obchod → Kdo za tím stojí.',
+        'V konzoli otevřete Obchod a peníze → Prodej a kontakty → Kdo za tím stojí.',
         'Vyplňte jméno (stačí křestní) a kdo jste, např. „zakladatel, člen výboru SVJ“.',
         'Příběh napište vlastními slovy, 3–5 vět: proč služba vznikla, jaký problém jste sami řešili, pro koho je. Pište, jak mluvíte – právě to stránku odliší od vygenerované.',
         'Nahrajte fotku obličeje (čtvercovou). Bez fotky to funguje také, ale s ní je to důvěryhodnější.',
@@ -236,7 +236,7 @@ return [
         'Jen ověřte na produkci v jednom domě: Insolvence vlastníků → přidat fyzickou osobu → „Zkontrolovat teď“, že se vrátí výsledek (pole pro fyzické osoby nešlo ověřit proti živé službě).',
     ], '', 'zdarma', 'insolvence', ''],
     'banky-api' => ['Přímé napojení dalších bank (bez poplatků za platbu)', 'Účty u jiných bank než Fio dnes fungují přes nahraný výpis (CAMT.053, MT940, GPC, CSV). Přímé API bank pro firemní klienty by pohyby stahovalo samo jako u Fio. PSD2 agregátory jsme zamítli kvůli poplatkům za platby. Podmínky jednotlivých bank jsem neověřoval – jsou jen z průzkumu konkurence.', [
-        'Zjistěte, u kterých bank mají domy účty nejčastěji: v konzoli → Společenství otevřete pár webů, Bankovní účty → účty „z nahraného výpisu“ (kód banky je u čísla účtu).',
+        'Zjistěte, u kterých bank mají domy účty nejčastěji: v konzoli → Zákazníci → Weby SVJ otevřete pár webů, Bankovní účty → účty „z nahraného výpisu“ (kód banky je u čísla účtu).',
         'U vybrané banky (Česká spořitelna, Komerční banka, ČSOB, Raiffeisenbank, MONETA) si na jejím webu pro vývojáře nebo u bankéře pro firmy ověřte: má API pro čtení pohybů firemního účtu, kdo se registruje (banka, nebo každé SVJ zvlášť), cena (bez poplatku za jednotlivou platbu), jak dlouho platí přístup.',
         'Web už má připravené napojení podle Standardu ČBA pro bankovní API (souhlas výboru v bance, denní stahování pohybů a zůstatku, párování) – zatím vypnuté a neověřené proti skutečné bance. Zapne se samo, jakmile u banky budou přístupy v souboru storage/config.php na serveru (klíč bank_api, pod kódem banky: auth_url, token_url, api_base, client_id, client_secret, případně api_key). Přístupy nikam jinam nevkládejte a neposílejte je do chatu.',
         'Pozor na adresu návratu z banky: banky obvykle chtějí předem zapsat přesnou adresu, kam se výbor po souhlasu vrátí. Dnes je to adresa webu domu …/admin/banka/api-navrat, tedy pro každý dům jiná. Zeptejte se banky, jestli jde zapsat víc adres nebo celá doména; jinak mi napište a před spuštěním udělám jednu společnou adresu na spolecnyweb.cz.',

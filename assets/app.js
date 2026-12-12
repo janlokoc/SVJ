@@ -1093,6 +1093,9 @@ document.addEventListener('DOMContentLoaded', () => {
     parts.forEach((p) => { p.hidden = p.dataset.group !== g; });
     if (form) form.hidden = !form.querySelector('.set-part:not([hidden])');
     tabs.querySelectorAll('[data-set-tab]').forEach((a) => { if (a.dataset.setTab === g) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const crumb = document.querySelector('.admin-crumbs [aria-current]');
+    const cur = tabs.querySelector('[data-set-tab][aria-current]');
+    if (crumb && cur) crumb.textContent = cur.textContent.trim();
     try { sessionStorage.setItem('set-tab', g); } catch (e) { /* bez úložiště */ }
     const target = scrollTo && document.getElementById(scrollTo);
     if (target && !groups.includes(scrollTo)) target.scrollIntoView({ block: 'start' });

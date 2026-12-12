@@ -6,6 +6,9 @@ declare(strict_types=1);
 if ($PATH === '/rejstriky') {
     if ($METHOD === 'POST' && post('action') === 'prices') {
         foreach (REJ_PRICES as $key => [$default, $label]) {
+            if (!str_starts_with($key, 'rej_cost_')) {
+                continue;   // ceny pro zákazníky jen v Nastavení → Ceník
+            }
             $v = preg_replace('/\s+/', '', post($key));
             if ($v !== '' && ctype_digit($v) && (int) $v <= 1000000 ) {
                 pset_save($key, (string) (int) $v);

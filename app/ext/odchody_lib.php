@@ -92,7 +92,7 @@ function signup_lead_save(string $name, string $contact, string $house, string $
         try {
             platform_mail(pset('contact_email'), 'Nový kontakt z registrace: ' . ($house !== '' ? $house : $contact),
                 "Někdo na stránce registrace nechal kontakt, ať se mu ozvete.\n\nJméno: " . ($name !== '' ? $name : '–') . "\nKontakt: " . $contact
-                . "\nDům: " . ($house !== '' ? $house : '–') . "\nPoznámka: " . ($note !== '' ? $note : '–') . "\n\nKontakt je uložený v konzoli → Obchod.",
+                . "\nDům: " . ($house !== '' ? $house : '–') . "\nPoznámka: " . ($note !== '' ? $note : '–') . "\n\nKontakt je uložený v konzoli → Obchod a peníze → Prodej a kontakty.",
                 filter_var($contact, FILTER_VALIDATE_EMAIL) ? $contact : null);
         } catch (Throwable $e) {
             error_log('SVJ web, e-mail o kontaktu z registrace: ' . $e->getMessage());

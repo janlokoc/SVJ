@@ -192,7 +192,7 @@ final class SalesTest extends TestCase
         $root = dirname(__DIR__, 2);
         $c = (string) file_get_contents($root . '/app/platform_console.php');
         $this->assertStringContainsString("if (\$PATH === '/obchod') {", $c);
-        $this->assertStringContainsString("['Obchod', [['/obchod', 'Prodej'", (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $this->assertSame('obchod', console_current('/obchod')[0]);
         $this->assertContains('kdo-za-tim-stoji', PLATFORM_PATHS);
         $this->assertStringContainsString("\$PATH === '/kdo-za-tim-stoji/foto'", (string) file_get_contents($root . '/app/platform_site.php'));
         $this->assertStringNotContainsString('_founding.php', (string) file_get_contents($root . '/app/views/platform/pricing.php'), 'nabídka zakládajících domů skončila (2027)');
