@@ -29,10 +29,10 @@ function mujbyt_data(array $u): array
     }
     $readings = [];
     if (feature_on('odecty')) {
-        foreach (all("SELECT r.unit_id, r.kind, r.amount, r.read_date FROM readings r
+        foreach (all("SELECT r.unit_id, r.kind, MAX(r.amount) AS amount, r.read_date FROM readings r
             JOIN (SELECT unit_id, kind, MAX(read_date) AS d FROM readings WHERE unit_id IN ($in) GROUP BY unit_id, kind) x
               ON x.unit_id = r.unit_id AND x.kind = r.kind AND x.d = r.read_date
-            GROUP BY r.unit_id, r.kind ORDER BY r.kind") as $r) {
+            GROUP BY r.unit_id, r.kind, r.read_date ORDER BY r.kind") as $r) {
             $readings[(int) $r['unit_id']][] = $r;
         }
     }
