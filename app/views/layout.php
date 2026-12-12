@@ -303,7 +303,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Nahlásit problém nebo nápad</a></li>
         <?php if (setting('webmaster_email')): ?><li><a href="mailto:<?= e(setting('webmaster_email')) ?>">Napsat správci webu</a></li><?php endif ?>
         <?php if (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web běží zdarma na <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li>
-        <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web domu na <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
+        <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web domu běží na službě <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>
   </div>
   <div class="wrap footer-bottom"><?= theme_switch() ?>

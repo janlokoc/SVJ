@@ -37,7 +37,7 @@ final class NavrhyMaleDavkaTest extends TestCase
     public function testDemoHouseSaysItIsADemoAndHasSitemap(): void
     {
         $seo = demo_seo('Aktuality');
-        $this->assertStringContainsString('Ukázkový web SVJ', $seo['title']);
+        $this->assertStringContainsString('Ukázkový web ' . site('name'), $seo['title']);
         $this->assertStringStartsWith('Aktuality · ', $seo['title']);
         $this->assertStringContainsString('smyšleného domu', $seo['description']);
         $xml = demo_sitemap_xml();

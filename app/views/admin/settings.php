@@ -126,7 +126,7 @@
       <label>Úvodní text diskuze <textarea name="forum_note" rows="3"><?= e(setting('forum_note')) ?></textarea></label>
       <?php $aiTarget = 'textarea[name=forum_note]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/_ai.php'; ?>
       <label>E-mail správce webu (zobrazí se v patičce, nepovinné) <input type="email" name="webmaster_email" value="<?= e(setting('webmaster_email')) ?>"></label>
-      <?php if (plan_managed() && plan_edition() !== 'free'): ?><label class="check"><input type="checkbox" name="powered_hide" value="1"<?= setting('powered_hide') === '1' ? ' checked' : '' ?>> Nezobrazovat v patičce odkaz „Web domu na <?= e(pset('service_name')) ?>“</label><?php endif ?>
+      <?php if (plan_managed() && plan_edition() !== 'free'): ?><label class="check"><input type="checkbox" name="powered_hide" value="1"<?= setting('powered_hide') === '1' ? ' checked' : '' ?>> Nezobrazovat v patičce odkaz „Web domu běží na službě <?= e(pset('service_name')) ?>“</label><?php endif ?>
       <?= $saveBtn('udaje') ?>
     </fieldset>
     <fieldset id="emaily">

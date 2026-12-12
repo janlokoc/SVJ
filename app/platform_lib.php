@@ -677,7 +677,7 @@ function demo_seo(string $title): array
 {
     $service = pset('service_name');
     return [
-        'title' => ($title !== '' ? $title . ' · ' : '') . 'Ukázkový web SVJ ' . site('name') . ' · ' . $service,
+        'title' => ($title !== '' ? $title . ' · ' : '') . 'Ukázkový web ' . site('name') . ' · ' . $service,
         'description' => 'Ukázkový web společenství vlastníků na službě ' . $service . ': aktuality, dokumenty, hlasování, platby a revize smyšleného domu. Projděte si ho jako návštěvník, obyvatel i člen výboru.',
     ];
 }
