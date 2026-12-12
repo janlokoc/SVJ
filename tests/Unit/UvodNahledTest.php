@@ -93,7 +93,11 @@ final class UvodNahledTest extends TestCase
         $this->assertStringContainsString("landing_price_per_unit('standard')", $src);
         $this->assertStringNotContainsString("_duties.php", $src, 'lhůty a případ mají vlastní stránku');
         $js = (string) file_get_contents($root . '/assets/app.js');
-        $try = substr($js, strpos($js, "querySelectorAll('[data-try]')"), 3600);
+        $try = substr($js, strpos($js, "querySelectorAll('[data-try]')"), 5600);
+        // Náhled nesmí zmizet po návratu z ukázky (hlášení provozovatele 12/2026): prohlížeč si dům pamatuje jeden den.
+        $this->assertStringContainsString("localStorage.setItem(KEY", $try);
+        $this->assertStringContainsString("addEventListener('pageshow'", $try, 'i při návratu tlačítkem Zpět');
+        $this->assertStringContainsString('origin !== location.origin', $try, 'zapamatovaný odkaz smí vést jen na tento web');
         $this->assertStringNotContainsString('innerHTML', $try, 'údaje z rejstříku se vkládají jen jako text');
         $this->assertStringContainsString('.lpx-assure', (string) file_get_contents($root . '/assets/style.css'));
     }

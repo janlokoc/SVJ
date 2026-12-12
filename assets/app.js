@@ -863,12 +863,29 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     say('Takhle by web Vašeho domu začínal. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
     box.scrollIntoView({ block: 'nearest' });
   };
+  // Nalezený dům si prohlížeč pamatuje jeden den, aby náhled nezmizel po návratu z ukázky nebo z jiné stránky.
+  const KEY = 'svj-nahled-domu', DAY = 86400000;
+  const remember = (d) => { try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), q: q.value.trim(), d })); } catch (e) { /* bez úložiště se jen nepamatuje */ } };
+  const forget = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nic */ } };
   const preview = async (ico) => {
     say('Načítám údaje z rejstříku…');
     const d = await get(form.dataset.try + '?ico=' + encodeURIComponent(ico));
-    if (!d.ok) { box.hidden = true; say(d.error || 'Údaje se nepodařilo načíst.', true); return; }
+    if (!d.ok) { box.hidden = true; forget(); say(d.error || 'Údaje se nepodařilo načíst.', true); return; }
     show(d);
+    if (!d.exists) remember(d);
   };
+  const restore = () => {
+    if (!box.hidden) return;
+    try {
+      const m = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!m || !m.d || !m.d.ok || m.d.exists || Date.now() - m.at > DAY || typeof m.d.go !== 'string' || !/^\/[^/]/.test(new URL(m.d.go, location.href).pathname) || new URL(m.d.go, location.href).origin !== location.origin) { if (m) forget(); return; }
+      if (!q.value) q.value = m.q || '';
+      const y = scrollY; show(m.d); scrollTo(0, y);
+      say('Naposledy jste si prohlíželi tento dům. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
+    } catch (e) { forget(); }
+  };
+  restore();
+  addEventListener('pageshow', (e) => { if (e.persisted) restore(); });
   const run = async () => {
     const text = q.value.trim(); if (!text) { q.focus(); return; }
     go.disabled = true;
