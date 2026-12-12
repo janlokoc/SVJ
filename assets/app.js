@@ -858,6 +858,8 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     box.querySelector('[data-try-officers-box]').hidden = !(d.officers || []).length;
     box.querySelector('[data-try-link]').setAttribute('href', d.go);
     box.hidden = false;
+    // s náhledem je hlavním tlačítkem „Připravte nám tento web“; obecné tlačítko pod ním by bylo druhé stejné
+    document.querySelectorAll('.lpx-hero .actions > .btn:not(.btn-ghost)').forEach((b) => { b.hidden = true; });
     say('Takhle by web Vašeho domu začínal. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
     box.scrollIntoView({ block: 'nearest' });
   };
