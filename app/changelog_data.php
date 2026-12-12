@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.12.4', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Kokpit výboru na úvodu administrace', 'items' => [
+    ['version' => '2026.12.12.4', 'date' => '2026-12-12', 'title' => 'Kokpit výboru na úvodu administrace', 'items' => [
         ['new', 'Úvod administrace začíná kokpitem: nahoře „Čeká na Vás“ s tím, co je po termínu nebo na řadě tento týden, a pod tím čtyři oblasti (Finance, Technická správa, Rozhodování, Lidé a jednotky) se semaforem a jednou větou, co v nich hoří.'],
         ['new', 'V kokpitu je seznam „Co web hlídá za Vás“: revize, závady, faktury, smlouvy, nedoplatky, vyúčtování, shromáždění a další. U každé položky je vidět, jestli ji web pro Váš dům hlídá, nebo proč ne.'],
     ]],
