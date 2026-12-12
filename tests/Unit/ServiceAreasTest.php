@@ -68,16 +68,16 @@ final class ServiceAreasTest extends TestCase
         $this->assertStringContainsString("url('/o-nas')", $layout);
     }
 
-    /** Vzory dokumentů a průvodce: každý je ve vyhledávačích, má zdroje a datum ověření a neodesílá vyplněné údaje (12/2026). */
+    /** Vzory jsou jen v administraci domu (ne na webu služby, staré adresy vedou na registraci); průvodce je ve vyhledávačích se zdroji a datem ověření (12/2026). */
     public function testTemplatesAndGuide(): void
     {
         $root = dirname(__DIR__, 2);
         foreach (VZORY as $slug => [$name, $lead, $fields, $note]) {
-            $this->assertArrayHasKey('/vzory/' . $slug, PLATFORM_SEO_PAGES, $slug);
+            $this->assertArrayNotHasKey('/vzory/' . $slug, PLATFORM_SEO_PAGES, $slug . ': vzor není veřejná stránka webu služby');
             $this->assertFileExists($root . '/app/views/ext/vzory/doc_' . str_replace('-', '_', $slug) . '.php');
             $this->assertMatchesRegularExpression('~§ \d{4}~u', $note, $slug . ': poznámka odkazuje na zákon');
             $GLOBALS['PLATFORM_JSONLD'] = [];
-            $html = $this->renderView('ext/vzory/form', ['title' => $name, 'slug' => $slug, 'v' => VZORY[$slug], 'open' => true]);
+            $html = $this->renderView('ext/vzory/admin', ['title' => $name, 'slug' => $slug, 'v' => VZORY[$slug], 'prefill' => []]);
             $this->assertStringContainsString('data-vzor', $html);
             $this->assertStringNotContainsString('method="post"', $html, 'vzor se nikam neodesílá');
             $this->assertStringNotContainsString('onsubmit=', $html, 'CSP: žádné vložené skripty');
@@ -85,6 +85,12 @@ final class ServiceAreasTest extends TestCase
                 $this->assertStringContainsString('name="' . $fn . '"', $html);
             }
         }
+        $this->assertArrayNotHasKey('/vzory', PLATFORM_SEO_PAGES);
+        $site = (string) file_get_contents($root . '/app/ext/site_vzory.php');
+        $this->assertStringContainsString("url('/registrace'), true, 301", $site, 'staré veřejné adresy vzorů vedou na založení webu');
+        $this->assertStringNotContainsString('/vzory', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
+        $this->assertStringContainsString('require_admin();', (string) file_get_contents($root . '/app/ext/routes_vzory_dum.php'));
+        $this->assertStringNotContainsString('plan_', (string) file_get_contents($root . '/app/ext/routes_vzory_dum.php'), 'vzory jsou ve všech edicích, i Zdarma');
         $perRollam = VZORY['hlasovaci-listek-per-rollam'][3];
         $this->assertStringContainsString('15 dnů', $perRollam);
         $this->assertStringContainsString('vlastní rukou', $perRollam);

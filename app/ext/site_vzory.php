@@ -1,14 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Web služby: vzory dokumentů zdarma (app/ext/vzory_lib.php) a průvodce pro výbory (app/ext/pruvodce_lib.php).
+// Web služby: průvodce pro výbory (app/ext/pruvodce_lib.php).
 
-if ($METHOD === 'GET' && $PATH === '/vzory') {
-    render('ext/vzory/index', ['title' => 'Vzory dokumentů pro SVJ']);
-    exit;
-}
-if ($METHOD === 'GET' && preg_match('~^/vzory/([a-z-]+)$~', $PATH, $m) && isset(VZORY[$m[1]])) {
-    render('ext/vzory/form', ['title' => VZORY[$m[1]][0] . ' – vzor', 'slug' => $m[1], 'v' => VZORY[$m[1]], 'open' => pset('signup_open') === '1']);
+// Vzory dokumentů nejsou na webu služby (rozhodnutí provozovatele 12/2026): jsou v administraci webu domu ve všech edicích,
+// i v edici Zdarma (app/ext/routes_vzory_dum.php). Staré veřejné adresy vedou na založení webu.
+if ($METHOD === 'GET' && ($PATH === '/vzory' || preg_match('~^/vzory/[a-z-]+$~', $PATH))) {
+    header('Location: ' . url('/registrace'), true, 301);
     exit;
 }
 if ($METHOD === 'GET' && $PATH === '/pruvodce') {

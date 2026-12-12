@@ -8,6 +8,6 @@
     <ul class="area-links">
       <?php foreach (PRUVODCE as $ps => $pa): ?><li><a href="<?= url('/pruvodce/' . $ps) ?>"><?= icon('doc') ?><span><strong><?= e($pa[0]) ?></strong><small><?= e($pa[1]) ?></small></span></a></li><?php endforeach ?>
     </ul>
-    <p class="muted">Články jsou obecné vysvětlení, ne právní rada. Vždy platí i stanovy Vašeho společenství. <a href="<?= url('/vzory') ?>">Vzory dokumentů zdarma</a></p>
+    <p class="muted">Články jsou obecné vysvětlení, ne právní rada. Vždy platí i stanovy Vašeho společenství. Vzory dokumentů (pozvánka, plná moc, prezenční listina, lístek per rollam, zápis) máte v administraci webu domu, i v edici Zdarma. <a href="<?= url('/registrace') ?>">Založit web zdarma</a></p>
   </div>
 </section>

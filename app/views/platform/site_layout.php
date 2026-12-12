@@ -32,7 +32,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
             <?php foreach (SERVICE_AREAS as $navArea => $navA): ?><li><a href="<?= url('/funkce/' . $navArea) ?>"<?= $navPath === '/funkce/' . $navArea ? ' aria-current="page"' : '' ?>><?= e($navA[2]) ?></a></li><?php endforeach ?></ul></details></li>
         <li><a href="<?= url('/cenik') ?>"<?= str_starts_with($navPath, '/cenik') ? ' aria-current="page"' : '' ?>>Ceník</a></li>
         <li><a href="<?= url('/pro-spravce') ?>"<?= str_starts_with($navPath, '/pro-spravce') ? ' aria-current="page"' : '' ?>>Pro správcovské firmy</a></li>
-        <?php $navGuide = ['/jak-zacit' => 'Jak začít', '/pruvodce' => 'Průvodce pro výbory', '/vzory' => 'Vzory dokumentů zdarma']; $navGuideOn = (bool) array_filter(array_keys($navGuide), fn($h) => str_starts_with($navPath, $h)); ?>
+        <?php $navGuide = ['/jak-zacit' => 'Jak začít', '/pruvodce' => 'Průvodce pro výbory']; $navGuideOn = (bool) array_filter(array_keys($navGuide), fn($h) => str_starts_with($navPath, $h)); ?>
         <li class="nav-more"><details<?= $navGuideOn ? ' class="is-active"' : '' ?>><summary>Průvodce</summary>
           <ul><?php foreach ($navGuide as $gh => $gl): ?><li><a href="<?= url($gh) ?>"<?= str_starts_with($navPath, $gh) ? ' aria-current="page"' : '' ?>><?= $gl ?></a></li><?php endforeach ?></ul></details></li>
         <?php if ($navDemo): ?><li><a href="<?= e(tenant_url($navDemo, '/vstup')) ?>">Ukázka webu</a></li><?php endif ?>
@@ -66,7 +66,6 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <?php if (pset_int('referral_reward', 0, 100000)): ?><li><a href="<?= url('/doporuceni') ?>">Doporučte nás</a></li><?php endif ?></ul></div>
       <div><h2 class="footer-head">Pro výbory</h2><ul>
         <li><a href="<?= url('/pruvodce') ?>">Průvodce pro výbory</a></li>
-        <li><a href="<?= url('/vzory') ?>">Vzory dokumentů zdarma</a></li>
         <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
         <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li></ul></div>
       <div><h2 class="footer-head">Smlouvy a bezpečnost</h2><ul>
