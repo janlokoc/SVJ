@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.12.5', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Profil domu: jen revize, které se Vás týkají', 'items' => [
+    ['version' => '2026.12.12.5', 'date' => '2026-12-12', 'title' => 'Profil domu: jen revize, které se Vás týkají', 'items' => [
         ['new', 'V části Revize je nový Profil domu. Jednou odpovíte, jestli má dům výtah, plyn, komín, vlastní kotelnu a hromosvod. Katalog zákonných revizí pak nabízí jen to, co se Vašeho domu týká.'],
         ['new', 'Když podle profilu nějaké zařízení máte, ale jeho zákonná revize se nehlídá, web na to upozorní v kokpitu a na stránce Co je potřeba. Kde odpovíte „Nevím“, web nic nevyčítá.'],
     ]],
