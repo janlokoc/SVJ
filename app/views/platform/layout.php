@@ -40,8 +40,11 @@ $consoleTabs = []; ?>
           ['Úkoly', [['/hlaseni', 'Hlášení', $under('/hlaseni'), $newReports], ['/zarizeni', 'Co je potřeba zařídit', $under('/zarizeni'), $todoOpen],
               ['/navrhy', 'Návrhy zlepšení', $under('/navrhy'), $propNew], ['/legislativa', 'Legislativa', $under('/legislativa'), 0], ['/rejstriky', 'Rejstříky', $under('/rejstriky'), 0]]],
           ['Statistiky', [['/navstevnost', 'Statistiky', isset($statsTabs[$path]), 0]]],   // záložky Statistik jsou v platform/_stats_head.php
-          ['Nastavení', [['/nastaveni', 'Obecné', $path === '/nastaveni', 0], ['/nastaveni#ceny', 'Ceník', false, 0], ['/provoz', 'Provoz a novinky', $under('/provoz'), 0],
-              ['/sms', 'SMS brána', $under('/sms'), 0], ['/pristup-ai', 'Přístup AI', $under('/pristup-ai'), 0]]],
+          // Části stránky Nastavení služby jsou přímo záložkami konzole (jedna řada, ne dvě nad sebou); páté pole = část pro JS.
+          ['Nastavení', [['/nastaveni#sluzba', 'Služba', $path === '/nastaveni', 0, 'sluzba'], ['/nastaveni#ceny', 'Ceník', false, 0, 'ceny'],
+              ['/nastaveni#platby', 'Platby a faktury', false, 0, 'platby'], ['/nastaveni#emaily', 'E-maily', false, 0, 'emaily'], ['/nastaveni#ai', 'AI', false, 0, 'ai'],
+              ['/nastaveni#funkce', 'Funkce a napojení', false, 0, 'funkce'], ['/nastaveni#pravni', 'Právní texty', false, 0, 'pravni'], ['/nastaveni#zaloha', 'Záloha', false, 0, 'zaloha'],
+              ['/provoz', 'Provoz a novinky', $under('/provoz'), 0], ['/sms', 'SMS brána', $under('/sms'), 0], ['/pristup-ai', 'Přístup AI', $under('/pristup-ai'), 0]]],
       ];
       ?>
       <ul>
@@ -63,7 +66,7 @@ $consoleTabs = []; ?>
 <main id="obsah">
   <?php if ($flash): ?><div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?></div></div><?php endif ?>
   <?php if ($super && empty($super['totp_enabled']) && $path !== '/ucet'): ?><div class="wrap"><div class="flash flash-info console-2fa">Konzole má přístup ke všem webům. <strong>Zapněte si ověření kódem z telefonu</strong> (dvoufázové ověření) – heslo samo nestačí. <a href="<?= url('/ucet') ?>">Zapnout v Účtu</a></div></div><?php endif ?>
-  <?php if ($consoleTabs): ?><div class="wrap"><nav class="admin-tabs console-tabs" aria-label="Záložky"><?php foreach ($consoleTabs as [$th, $tl, $ta, $tc]): ?><a href="<?= url($th) ?>"<?= $ta ? ' aria-current="page"' : '' ?>><?= e($tl) ?><?php if ($tc): ?> <span class="count"><?= $tc ?></span><?php endif ?></a><?php endforeach ?></nav></div><?php endif ?>
+  <?php if ($consoleTabs): ?><div class="wrap"><?php $setPage = $path === '/nastaveni'; ?><nav class="admin-tabs console-tabs" aria-label="Záložky"<?= $setPage ? ' data-set-tabs' : '' ?>><?php foreach ($consoleTabs as $ct): [$th, $tl, $ta, $tc] = $ct; $sk = $setPage ? ($ct[4] ?? '') : ''; ?><a href="<?= url($th) ?>"<?= $sk !== '' ? ' data-set-tab="' . e($sk) . '"' : '' ?><?= $ta ? ' aria-current="page"' : '' ?>><?= e($tl) ?><?php if ($tc): ?> <span class="count"><?= $tc ?></span><?php endif ?></a><?php endforeach ?></nav></div><?php endif ?>
   <?= $content ?>
 </main>
 <footer class="wrap console-foot"><a href="<?= e(platform_url('/')) ?>">Úvodní stránka služby</a><?= theme_switch() ?></footer>

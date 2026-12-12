@@ -16,8 +16,12 @@ final class ConsoleSettingsTabsTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $s = (string) file_get_contents($root . '/app/views/platform/settings.php');
-        preg_match("~\\[('sluzba' => .*?)\\] as \\\$gk~", $s, $m);
-        preg_match_all("~'([a-z]+)' => '~", $m[1], $tabs);
+        // Části jsou záložky konzole v hlavičce (jedna řada, chyba 12/2026: dvě řady záložek nad sebou, „Ceník“ dvakrát).
+        $lay = (string) file_get_contents($root . '/app/views/platform/layout.php');
+        preg_match_all("~\\['/nastaveni#([a-z]+)', '[^']+', [^\\]]*?, 0, '\\1'\\]~", $lay, $tabs);
+        $this->assertCount(8, $tabs[1], 'osm částí nastavení v záložkách konzole');
+        $this->assertStringNotContainsString('set-tabs', $s, 'na stránce už není druhá řada záložek');
+        $this->assertStringContainsString(' data-set-tabs', $lay);
         preg_match_all('~data-group="([a-z]+)"~', $s, $groups);
         $this->assertSame([], array_diff($groups[1], $tabs[1]), 'část bez záložky');
         $this->assertSame([], array_diff($tabs[1], $groups[1]), 'prázdná záložka');
@@ -53,7 +57,7 @@ final class ConsoleSettingsTabsTest extends TestCase
         }
         $js = (string) file_get_contents($root . '/assets/app.js');
         $this->assertStringContainsString("form.addEventListener('invalid'", $js, 'chyba v jiné záložce ji otevře');
-        $this->assertStringContainsString("document.querySelector('.set-tabs')", $js);
+        $this->assertStringContainsString("document.querySelector('[data-set-tabs]')", $js);
     }
 
     /** Chyba 12/2026: limity AI (lim_*_ai) ve formuláři už nejsou, braly se jako prázdné a nastavení nešlo uložit. */

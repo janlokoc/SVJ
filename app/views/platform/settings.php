@@ -10,9 +10,7 @@
     <?php else: ?><p class="muted">Provozovatel, platby, e-maily i právní texty jsou připravené.</p><?php endif ?>
   </section>
   <?php require __DIR__ . '/../_errors.php'; ?>
-  <nav class="chips set-tabs" aria-label="Části nastavení" hidden>
-    <?php foreach (['sluzba' => 'Služba', 'ceny' => 'Ceník', 'platby' => 'Platby a faktury', 'emaily' => 'E-maily', 'ai' => 'AI', 'funkce' => 'Funkce a napojení', 'pravni' => 'Právní texty', 'zaloha' => 'Záloha nastavení'] as $gk => $gn): ?><a href="#<?= $gk ?>" data-set-tab="<?= $gk ?>"><?= $gn ?></a><?php endforeach ?>
-  </nav>
+  <?php /* Části (Služba, Ceník, Platby…) jsou záložky konzole v hlavičce – app/views/platform/layout.php, $consoleGroups['Nastavení']. */ ?>
   <form method="post" class="card form" id="set-form">
     <?= csrf_field() ?>
     <div class="set-part" data-group="sluzba" id="sluzba">

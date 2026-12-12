@@ -1078,7 +1078,7 @@ document.querySelectorAll('.lst-gallery').forEach((gal) => {
 
 // Konzole → Nastavení služby: části v záložkách (bez JS se ukáže vše pod sebou). Jeden formulář – skryté části se odesílají také.
 document.addEventListener('DOMContentLoaded', () => {
-  const tabs = document.querySelector('.set-tabs');
+  const tabs = document.querySelector('[data-set-tabs]');
   if (!tabs) return;
   const parts = [...document.querySelectorAll('.set-part')];
   const form = document.getElementById('set-form');
