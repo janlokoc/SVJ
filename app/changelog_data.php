@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.12.3', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Můj byt: vše k jednotce na jedné stránce', 'items' => [
+        ['new', 'Obyvatelé mají v menu novou stránku Můj byt. U své jednotky na ní vidí zálohu a stav plateb, poslední odečty měřidel, poslední vyúčtování a závady, s odkazy na podrobnosti. Stránka ukazuje jen to, co obyvatel vidí i jinde na webu.'],
+    ]],
     ['version' => '2026.12.12.2', 'date' => '2026-12-12', 'title' => 'Když shromáždění není usnášeníschopné', 'items' => [
         ['new', 'Když se na shromáždění nesejde potřebná většina hlasů, stránka shromáždění Vám hned ukáže, co dál: rozhodnutí mimo zasedání (per rollam) nebo náhradní shromáždění, s odkazem na příslušná ustanovení občanského zákoníku.'],
         ['new', 'Hlasování per rollam připravíte jedním tlačítkem: body programu, o kterých se mělo hlasovat, a lhůta 15 dnů se vyplní samy. Před zveřejněním je zkontrolujete a upravíte.'],
