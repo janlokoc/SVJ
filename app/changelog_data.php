@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.12.2', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Když shromáždění není usnášeníschopné', 'items' => [
+    ['version' => '2026.12.12.2', 'date' => '2026-12-12', 'title' => 'Když shromáždění není usnášeníschopné', 'items' => [
         ['new', 'Když se na shromáždění nesejde potřebná většina hlasů, stránka shromáždění Vám hned ukáže, co dál: rozhodnutí mimo zasedání (per rollam) nebo náhradní shromáždění, s odkazem na příslušná ustanovení občanského zákoníku.'],
         ['new', 'Hlasování per rollam připravíte jedním tlačítkem: body programu, o kterých se mělo hlasovat, a lhůta 15 dnů se vyplní samy. Před zveřejněním je zkontrolujete a upravíte.'],
         ['new', 'Náhradní shromáždění založíte se stejným programem i návrhy usnesení, pokud ho připouštějí Vaše stanovy. Prezence u něj počítá s usnášeníschopností od 40 % všech hlasů.'],
