@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.12.1', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Vzory dokumentů přímo v administraci', 'items' => [
+    ['version' => '2026.12.12.1', 'date' => '2026-12-12', 'title' => 'Vzory dokumentů přímo v administraci', 'items' => [
         ['new', 'V administraci v části Rozhodování jsou Vzory dokumentů: pozvánka na shromáždění, plná moc, prezenční listina, hlasovací lístek per rollam a zápis. Název, adresu a IČO společenství vyplní web sám, Vy doplníte zbytek a vytisknete nebo uložíte jako PDF.'],
         ['new', 'Weby v placených edicích mají v patičce nenápadný odkaz „Web domu běží na službě Společný WEB“. Kdo ho nechce, vypne ho v Nastavení webu u údajů o domě.'],
     ]],

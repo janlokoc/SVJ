@@ -6,6 +6,9 @@
   změněné stránky na staging.spolecnyweb.cz → **zeptat se provozovatele tlačítkem v chatu** (AskUserQuestion,
   volby „Nasadit do produkce“ / „Zatím ne“) se stručným výčtem změn. Do `main` jen po kliknutí na „Nasadit do produkce“;
   souhlas platí jen pro ten jeden výčet změn.
+  **Před každou otázkou na nasazení poslat snímky změněných obrazovek** (rozhodnutí provozovatele 12/2026): stránka
+  „Náhledy před nasazením“ s odkazem přímo v textu otázky (dialog s otázkou obrázky neukáže); u každého snímku uvést,
+  zda je ze stagingu, nebo z lokální kopie. Změny bez viditelné obrazovky (jen logika, konfigurace) snímek nepotřebují – uvést to.
   Druhá cesta (od 12/2026, rozhodnutí provozovatele): naplánovaní agenti (`docs/agenti.md`) připraví vydání v konzoli
   (Agenti → Ke schválení) a provozovatel ho schválí tlačítkem „Nasadit do produkce“. Nasadí ho workflow `vydani.yml`
   (ověří schválený commit, testy, `composer audit`; `main` posune jen dopředu). Agent sám do `main` nepushuje nikdy.
