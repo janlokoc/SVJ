@@ -90,7 +90,27 @@ final class RokVyboruTest extends TestCase
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('&lt;b&gt;x&lt;/b&gt; rok', $html);
         $this->assertStringNotContainsString('<b>x</b> rok', $html);
-        $this->assertSame(12, substr_count($html, 'class="card rok-month'));
+        $this->assertSame(12, substr_count($html, '<section class="rok-month'));
+        // Skutečná osa: linka roku, 12 měsíců, značka „dnes“ a jeden bod za každou položku, odkazující na ni v seznamu.
+        $ax = rok_axis($t);
+        $this->assertCount(12, $ax['months']);
+        $this->assertNotNull($ax['today']);
+        $this->assertSame(array_sum($t['counts']), count($ax['dots']));
+        $this->assertSame(count($ax['dots']), substr_count($html, '<circle class="rok-dot '));
+        $this->assertStringContainsString('class="rok-osa-line"', $html);
+        $this->assertStringContainsString('>dnes</text>', $html);
+        foreach ($ax['dots'] as $d) {
+            $this->assertStringContainsString('id="i' . $d['n'] . '"', $html);
+            $this->assertGreaterThanOrEqual(ROK_AXIS['x0'], $d['x']);
+            $this->assertLessThanOrEqual(ROK_AXIS['x0'] + ROK_AXIS['len'], $d['x']);
+        }
+        // Body se stejným datem se neskládají přes sebe.
+        $seen = [];
+        foreach ($ax['dots'] as $d) {
+            $this->assertArrayNotHasKey($d['x'] . '|' . $d['y'], $seen);
+            $seen[$d['x'] . '|' . $d['y']] = true;
+        }
+        $this->assertNull(rok_axis(rok_timeline(2030, '2031-05-10'))['today'], 'v jiném roce značka dnes není');
         $this->assertStringContainsString('Rok výboru na časové ose', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/_kokpit.php'));
     }
 }

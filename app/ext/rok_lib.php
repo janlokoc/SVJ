@@ -96,7 +96,8 @@ function rok_timeline(int $year, ?string $today = null): array
     for ($mth = 1; $mth <= 12; $mth++) {
         $months[$mth] = ['label' => AP_MONTHS[$mth - 1], 'current' => substr($today, 0, 7) === sprintf('%04d-%02d', $year, $mth), 'worst' => '', 'items' => []];
     }
-    foreach ($items as $it) {
+    foreach ($items as $n => $it) {
+        $it['n'] = $n;
         $mth = (int) substr($it['due'], 5, 2);
         $months[$mth]['items'][] = $it;
         $counts[$it['state']]++;
@@ -116,4 +117,46 @@ function ap_jmhz_open(string $today): bool
         }
     }
     return false;
+}
+
+/** Rozměry vodorovné osy (jednotky SVG): šířka, levý okraj, délka linky, rozteč bodů nad sebou, poloměr bodu. */
+const ROK_AXIS = ['w' => 900, 'x0' => 30, 'len' => 840, 'step' => 18, 'r' => 6.5];
+
+/**
+ * Vodorovná osa roku pro SVG: body podle data (ty, které by se překryly, se skládají nad sebe), začátky měsíců a značka „dnes“.
+ * Vrací ['h', 'y' (linka), 'dots' => [['x', 'y', 'state', 'n', 'label']], 'months' => [['x', 'xm', 'n']], 'today' => x | null].
+ */
+function rok_axis(array $t): array
+{
+    $year = (int) $t['year'];
+    $days = (int) date('z', mktime(0, 0, 0, 12, 31, $year)) + 1;
+    $x = fn(string $date): float => round(ROK_AXIS['x0'] + ((int) date('z', strtotime($date))) / $days * ROK_AXIS['len'], 1);
+    $dots = [];
+    $last = [];   // úroveň => x posledního bodu
+    foreach ($t['months'] as $m) {
+        foreach ($m['items'] as $it) {
+            $px = $x($it['due']);
+            $level = 0;
+            while (isset($last[$level]) && $px - $last[$level] < ROK_AXIS['r'] * 2 + 3) {
+                $level++;
+            }
+            $last[$level] = $px;
+            $dots[] = ['x' => $px, 'level' => $level, 'state' => $it['state'], 'n' => $it['n'],
+                'label' => cz_date($it['due']) . ' · ' . $it['title'] . ' · ' . ROK_STATES[$it['state']][0]];
+        }
+    }
+    $levels = $last ? max(array_keys($last)) + 1 : 1;
+    $y = 34 + $levels * ROK_AXIS['step'];
+    foreach ($dots as &$d) {
+        $d['y'] = $y - 16 - $d['level'] * ROK_AXIS['step'];
+    }
+    unset($d);
+    $months = [];
+    for ($mth = 1; $mth <= 12; $mth++) {
+        $a = $x(sprintf('%04d-%02d-01', $year, $mth));
+        $b = $mth < 12 ? $x(sprintf('%04d-%02d-01', $year, $mth + 1)) : ROK_AXIS['x0'] + ROK_AXIS['len'];
+        $months[] = ['x' => $a, 'xm' => round(($a + $b) / 2, 1), 'n' => $mth];
+    }
+    $today = substr((string) $t['today'], 0, 4) === (string) $year ? $x((string) $t['today']) : null;
+    return ['h' => $y + 40, 'y' => $y, 'dots' => $dots, 'months' => $months, 'today' => $today];
 }

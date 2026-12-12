@@ -3499,23 +3499,36 @@ a.kok-area:hover, a.kok-area:focus-visible { border-color: var(--primary); }
 .rok-years, .rok-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: 0 0 1rem; padding: 0; list-style: none; }
 .rok-legend li { display: flex; align-items: center; gap: .4rem; color: var(--muted); }
 .rok-legend strong { color: var(--ink); }
-.rok-axis { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .35rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
-.rok-axis a { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .6rem .2rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); color: var(--ink); text-decoration: none; }
-.rok-axis a:hover, .rok-axis a:focus-visible { border-color: var(--primary); }
-.rok-axis .is-now a { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
-.rok-axis-m { font-weight: 600; }
-.rok-axis-n { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rok-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
-.rok-month { margin: 0; scroll-margin-top: 5rem; }
-.rok-month.is-now { border-color: var(--primary); }
+.rok-osa-wrap { padding: 1rem; margin: 0 0 1.75rem; overflow-x: auto; }
+.rok-osa { display: block; width: 100%; min-width: 46rem; height: auto; }
+.rok-osa-line { stroke: var(--muted); stroke-width: 2; }
+.rok-osa-tick { stroke: var(--muted); stroke-width: 1.5; }
+.rok-osa-m { fill: var(--muted); font-size: 14px; font-family: var(--font); }
+.rok-osa-m.is-now { fill: var(--ink); font-weight: 700; }
+.rok-osa a:hover .rok-osa-m { fill: var(--primary); text-decoration: underline; }
+.rok-osa-today { stroke: var(--primary); stroke-width: 2; stroke-dasharray: 4 3; }
+.rok-osa-today-t { fill: var(--primary); font-size: 13px; font-weight: 700; font-family: var(--font); }
+.rok-dot { stroke: var(--surface); stroke-width: 2; }
+.rok-dot-done { fill: #2e9a5f; }
+.rok-dot-must { fill: #d2382e; }
+.rok-dot-wait { fill: #e0a100; }
+.rok-dot-skip { fill: var(--surface); stroke: var(--muted); }
+.rok-osa a:hover .rok-dot, .rok-osa a:focus-visible .rok-dot { stroke: var(--ink); }
+.rok-months { position: relative; margin: 0 0 0 .6rem; padding: 0 0 0 1.6rem; border-left: 2px solid var(--line); max-width: 46rem; }
+.rok-month { position: relative; padding: 0 0 1.5rem; scroll-margin-top: 5rem; }
+.rok-month::before { content: ""; position: absolute; left: calc(-1.6rem - 8px); top: .3rem; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: var(--bg); border: 2px solid var(--muted); }
+.rok-month.is-now::before { background: var(--primary); border-color: var(--primary); }
+.rok-month.is-empty { padding-bottom: .9rem; }
 .rok-month h2 { margin: 0 0 .6rem; font-size: 1.1rem; }
+.rok-month.is-empty h2 { margin: 0; color: var(--muted); font-size: 1rem; }
+.rok-month h2 small { font-weight: 400; margin-left: .4rem; }
 .rok-items { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
-.rok-items li { display: flex; gap: .55rem; align-items: flex-start; }
+.rok-items li { display: flex; gap: .55rem; align-items: flex-start; scroll-margin-top: 5rem; border-radius: .5rem; }
+.rok-items li:target { outline: 2px solid var(--primary); outline-offset: 4px; }
 .rok-items .light { margin-top: .3rem; }
 .rok-items div { min-width: 0; }
 .rok-items small { display: block; }
 .kok-rok { margin: .25rem 0 0; }
-@media (max-width: 640px) { .rok-axis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 /* Revize domu pro obyvatele */
 .revdom { display: grid; gap: .9rem; margin: 0; padding: 1.25rem; list-style: none; }
