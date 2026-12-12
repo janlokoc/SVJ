@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.12.6', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Rok výboru na časové ose', 'items' => [
+    ['version' => '2026.12.12.6', 'date' => '2026-12-12', 'title' => 'Rok výboru na časové ose', 'items' => [
         ['new', 'Nová stránka Rok výboru (z kokpitu nebo ze stránky Co je potřeba): dvanáct měsíců na jedné ose s úkoly, ročními povinnostmi, revizemi, shromážděními a hlášením JMHZ. U každé věci je vidět, jestli je hotová, plánovaná, po termínu, nebo se zatím nehlídá.'],
         ['new', 'Výbor může vlastníkům ukázat přehled revizí domu (Revize a údržba → Profil domu). Přihlášení obyvatelé pak vidí, kdy která revize proběhla a kdy je další termín. Dodavatele, poznámky ani nálezy nevidí.'],
         ['fix', 'Profil domu rozlišuje komín od plynových spotřebičů a od spotřebičů na pevná paliva, takže už neupozorňuje na kontrolu spalinové cesty, která se domu netýká.'],
