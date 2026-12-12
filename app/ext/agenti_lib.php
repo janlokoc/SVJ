@@ -97,7 +97,7 @@ function release_prepare(string $sha, string $summary, string $changes, string $
     $id = (int) platform_db()->lastInsertId();
     $to = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : '';
     if ($to !== '') {
-        platform_mail($to, 'Vydání ke schválení: ' . mb_strimwidth($summary, 0, 80, '…'),
+        platform_mail($to, 'Vydání ke schválení: ' . mb_strimwidth(preg_replace('/\s+/', ' ', $summary), 0, 80, '…'),
             "Agent Vydání připravil nové vydání ke schválení.\n\n" . $summary . "\n\nOtevřít a schválit: " . platform_url('/agenti') . "\n");
     }
     return $id;

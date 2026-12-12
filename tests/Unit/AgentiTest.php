@@ -54,6 +54,13 @@ final class AgentiTest extends TestCase
         $this->assertSame(1, (int) pq("SELECT COUNT(*) FROM agent_releases WHERE status = 'superseded'")->fetchColumn());
     }
 
+    public function testMailSubjectHasNoLineBreaks(): void
+    {
+        $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/agenti_lib.php');
+        $this->assertStringContainsString("preg_replace('/\\s+/', ' ', \$summary)", $src, 'předmět e-mailu bez zalomení (injekce hlaviček)');
+        $this->assertIsInt(release_prepare(self::SHA, "Souhrn\r\nBcc: x@example.com", '', 'bez nálezů', ''));
+    }
+
     public function testApproveCallsGithubWorkflowWithApprovedShaOnly(): void
     {
         $id = release_prepare(self::SHA, 'Souhrn', '', 'bez nálezů', '');
