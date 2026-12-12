@@ -33,9 +33,10 @@ $light = ['late' => 'must', 'week' => 'wait', 'soon' => 'wait', 'ok' => 'done'];
     <ul class="kok-watch-list">
       <?php foreach ($k['watch'] as [$wLabel, $wState, $wWhat]): ?>
       <li><span class="light light-<?= $wState === 'on' ? 'done' : 'skip' ?>" aria-hidden="true"></span>
-        <div><strong><?= e($wLabel) ?></strong> <small class="muted"><?= $wState === 'on' ? e($wWhat) : ($wState === 'plan' ? 'není ve Vaší edici' : 'vypnuto') ?></small></div></li>
+        <div><strong><?= e($wLabel) ?></strong> <small class="muted"><?= $wState === 'on' ? e($wWhat) : ($wState === 'plan' ? 'není ve Vaší edici' : ($wState === 'na' ? 'netýká se Vašeho domu' : 'vypnuto')) ?></small></div></li>
       <?php endforeach ?>
     </ul>
+    <?php if (function_exists('profil_filled')): ?><p><a href="<?= url('/admin/revize/profil-domu') ?>"><?= profil_filled() ? 'Profil domu: co v domě je' : 'Vyplňte profil domu (výtah, plyn, kotelna…), ať web ví, co se Vás týká' ?></a></p><?php endif ?>
     <p class="hint"><?= $k['weekly'] ? 'Jednou týdně pošle web správcům e-mail s tím, co je potřeba – jen když je co hlásit.' : 'Týdenní e-mail správcům je vypnutý.' ?>
       Web sám nic neodesílá vlastníkům ani dodavatelům, neplatí a nerozhoduje; vše potvrzuje výbor. <a href="<?= url('/admin/autopilot') ?>">Nastavení a roční kalendář povinností</a></p>
   </details>

@@ -3488,3 +3488,9 @@ a.kok-area:hover, a.kok-area:focus-visible { border-color: var(--primary); }
 .kok-stats-h { font-size: 1.15rem; margin: 0 0 .8rem; }
 @media (max-width: 900px) { .kok-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .kok-areas, .kok-watch-list { grid-template-columns: minmax(0, 1fr); } .kok-list li { grid-template-columns: auto minmax(0, 1fr); } .kok-due { grid-column: 2; } }
+
+/* Profil domu: otázky ano / ne / nevím (12/2026). */
+.profil-q { border: 0; border-top: 1px solid var(--line); padding: .9rem 0 .4rem; margin: 0; }
+.profil-q:first-of-type { border-top: 0; }
+.profil-q legend { font-weight: 600; padding: 0; }
+.profil-opts { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }

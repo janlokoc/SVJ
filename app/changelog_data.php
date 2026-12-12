@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.12.5', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Profil domu: jen revize, které se Vás týkají', 'items' => [
+        ['new', 'V části Revize je nový Profil domu. Jednou odpovíte, jestli má dům výtah, plyn, komín, vlastní kotelnu a hromosvod. Katalog zákonných revizí pak nabízí jen to, co se Vašeho domu týká.'],
+        ['new', 'Když podle profilu nějaké zařízení máte, ale jeho zákonná revize se nehlídá, web na to upozorní v kokpitu a na stránce Co je potřeba. Kde odpovíte „Nevím“, web nic nevyčítá.'],
+    ]],
     ['version' => '2026.12.12.4', 'date' => '2026-12-12', 'title' => 'Kokpit výboru na úvodu administrace', 'items' => [
         ['new', 'Úvod administrace začíná kokpitem: nahoře „Čeká na Vás“ s tím, co je po termínu nebo na řadě tento týden, a pod tím čtyři oblasti (Finance, Technická správa, Rozhodování, Lidé a jednotky) se semaforem a jednou větou, co v nich hoří.'],
         ['new', 'V kokpitu je seznam „Co web hlídá za Vás“: revize, závady, faktury, smlouvy, nedoplatky, vyúčtování, shromáždění a další. U každé položky je vidět, jestli ji web pro Váš dům hlídá, nebo proč ne.'],

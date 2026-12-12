@@ -48,7 +48,7 @@ function kokpit_area(array $item): string
     return KOKPIT_SOURCE_AREA[$item['source'] ?? ''] ?? 'rozhodovani';
 }
 
-/** Co web pro tento dům hlídá: [co, 'on'|'plan'|'off', co přesně]. 'plan' = funkce není v edici, 'off' = sekce je vypnutá. */
+/** Co web pro tento dům hlídá: [co, 'on'|'plan'|'off'|'na', co přesně]. 'plan' = není v edici, 'off' = vypnuto, 'na' = netýká se domu. */
 function kokpit_watch(): array
 {
     $out = [];
@@ -56,7 +56,11 @@ function kokpit_watch(): array
         $state = $plan !== '' && !ap_has($plan) ? 'plan' : ($feature !== '' && !feature_on($feature) ? 'off' : 'on');
         $out[] = [$label, $state, $what];
     }
-    $out[] = ['Hlášení o odměnách výboru (JMHZ)', setting('ap_jmhz', '0') === '1' ? 'on' : 'off', 'připomenutí do 20. dne v měsíci; zapíná se v nastavení stránky Co je potřeba'];
+    $prof = function_exists('profil_get') ? profil_get() : [];
+    $out[] = ['Hlášení o odměnách výboru (JMHZ)', setting('ap_jmhz', '0') === '1' ? 'on' : (($prof['odmeny'] ?? '') === 'ne' ? 'na' : 'off'), 'připomenutí do 20. dne v měsíci; zapíná se v profilu domu'];
+    if (function_exists('profil_filled')) {
+        $out[] = ['Úplnost revizí podle profilu domu', !ap_has('revize') ? 'plan' : (profil_filled() ? 'on' : 'off'), 'upozorní, když zařízení v domě máte, ale jeho revize se nehlídá'];
+    }
     return $out;
 }
 

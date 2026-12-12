@@ -43,7 +43,7 @@ final class RevizeKatalogTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $r = (string) file_get_contents($root . '/app/ext/routes_revkatalog.php');
-        $this->assertSame(2, substr_count($r, 'require_admin()'));
+        $this->assertSame(3, substr_count($r, 'require_admin()'), 'katalog (GET, POST) a profil domu');
         $this->assertStringContainsString("url('/admin/revize/katalog')", (string) file_get_contents($root . '/app/views/admin/crud_list.php'));
     }
 }

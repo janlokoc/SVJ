@@ -1,6 +1,10 @@
 <?php /* Revize → Z katalogu. $catalog, $have */
-$groups = [];
+$groups = []; $hidden = []; $profil = profil_get();
 foreach ($catalog as $k => $c) {
+    if (profil_catalog_applies($k, $c, $profil) === 'ne' && !in_array(mb_strtolower($c[1]), $have, true)) {
+        $hidden[$c[0]] = true;   // dům to podle profilu nemá a revize v evidenci není
+        continue;
+    }
     $groups[$c[0]][$k] = $c;
 } ?>
 <div class="wrap page narrow">
@@ -18,6 +22,7 @@ foreach ($catalog as $k => $c) {
       <?php endforeach ?>
     </fieldset>
     <?php endforeach ?>
+    <p class="hint"><?= $hidden ? 'Podle profilu domu se Vás netýká a není tu vidět: ' . e(implode(', ', array_keys($hidden))) . '. ' : (profil_filled() ? '' : 'Katalog ukazuje všechna zařízení. ') ?><a href="<?= url('/admin/revize/profil-domu') ?>"><?= profil_filled() ? 'Upravit profil domu' : 'Vyplnit profil domu, ať vidíte jen to, co se Vás týká' ?></a></p>
     <p class="hint">Lhůty podle přehledu MMR „Revize a kontroly vybraných technických zařízení v bytových domech“ (<a href="<?= e(REVIZE_CATALOG_SOURCE) ?>" target="_blank" rel="noopener noreferrer">PDF</a>, ověřeno <?= e(REVIZE_CATALOG_CHECKED) ?>). Jde o výchozí lhůty – projekt, výrobce nebo stanovy mohou určit kratší; u každé revize ji můžete upravit. Provozní prohlídky výtahu (po 2 týdnech) zajišťuje servisní firma a v katalogu nejsou.</p>
     <p><button class="btn" type="submit">Přidat vybrané revize</button></p>
   </form>

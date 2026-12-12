@@ -15,3 +15,18 @@ $route('POST', '/admin/revize/katalog', function () {
     flash($n ? "Přidáno revizí: $n. U těch bez data posledního provedení doplňte termín." : 'Nic nového nepřibylo – zaškrtnuté revize už v evidenci jsou.');
     redirect('/admin/revize');
 });
+
+// Profil domu: co v domě je – podle toho se nabízí katalog revizí a hlídá úplnost (app/ext/profil_lib.php).
+$profilPage = function () {
+    $admin = require_admin();
+    if ($GLOBALS['METHOD'] === 'POST') {
+        profil_save((array) ($_POST['p'] ?? []));
+        audit('Profil domu', implode(', ', array_map(fn($k, $v) => $k . '=' . ($v === '' ? '?' : $v), array_keys(profil_get()), profil_get())), (int) $admin['id']);
+        $missing = count(profil_missing_revisions());
+        flash('Profil domu je uložený.' . ($missing ? ' Podle něj v evidenci chybí revize: ' . $missing . '. Přidejte je z katalogu.' : ''));
+        redirect($missing ? '/admin/revize/katalog' : '/admin/revize/profil-domu');
+    }
+    render('ext/revkatalog/profil', ['title' => 'Profil domu', 'profil' => profil_get(), 'missing' => profil_missing_revisions()]);
+};
+$route('GET', '/admin/revize/profil-domu', $profilPage);
+$route('POST', '/admin/revize/profil-domu', $profilPage);
