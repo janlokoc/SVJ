@@ -111,6 +111,13 @@ return [
         'Týden sledujte, zda e-maily (hlášení, upozornění, pozvánky) dál chodí do doručené pošty. Tady klikněte na „Hotovo“.',
         'Postup je podle obecné dokumentace DMARC; konkrétní záznamy domény odtud neověřím.',
     ], '', 'zdarma', '', ''],
+    'rozhovory' => ['Rozhovory s výbory: ověřit, za co domy zaplatí', 'Služba zatím nemá platícího zákazníka. Než přibudou další funkce, je potřeba zjistit od 5 až 10 lidí z cizích výborů, co je opravdu trápí a za co už platí. Rozhovor trvá 15 až 20 minut.', [
+        'Oslovte předsedy nebo členy výborů domů s 12 až 80 byty, kteří od nás web nemají: aspoň dva z domů s jiným webem, dva bez webu a jednoho až dva lidi ze správcovských firem.',
+        'Ptejte se na minulost, ne na názor, a o našem webu mluvte až na konci. Otázky: Co Vám ve výboru zabralo za poslední měsíc nejvíc času? Co je na tom nejhorší a kdy se to naposledy pokazilo? Jak to řešíte dnes? Co jste už zkusili změnit? Za co výbor loni zaplatil, aby si práci usnadnil, a kolik? Jak proběhlo poslední shromáždění? Jak budete od ledna 2027 řešit měsíční informaci o spotřebě? Kdo rozhoduje o službě za tisíc korun ročně?',
+        'Na závěr požádejte o další krok: ukázku s daty jejich domu, nebo rovnou objednávku edice Standard. Pochvala se nepočítá, počítá se čas, peníze nebo krok, který nabídnou sami.',
+        'Do pěti minut po hovoru zapište bez jmen a adres: velikost domu a kdo ho spravuje, největší bolest jejich slovy, jak to řeší dnes, za co platí a kolik, kdo rozhoduje, na jaký další krok kývli.',
+        'Záznamy mi pošlete do chatu. Po pěti rozhovorech z nich udělám přehled a návrh, co stavět, co změnit v nabídce a na koho ji mířit. Pak tady klikněte na „Hotovo“.',
+    ], '', 'zdarma', '', ''],
     'search-dotazy' => ['Search Console: na jaké dotazy se web zobrazuje', 'Po několika týdnech od odeslání mapy stránek uvidíte, na co se web zobrazuje a na co na něj lidé klikají. Podle toho doladím titulky, popisy a obsah stránek (například články průvodce).', [
         'Otevřete Google Search Console → Výkon → Výsledky hledání → Dotazy (nastavte posledních 28 dní).',
         'Pošlete mi snímek obrazovky (bez osobních údajů) s dotazy, zobrazeními, kliknutími a průměrnou pozicí. Totéž můžete udělat v Bing Webmaster (Search Performance).',
