@@ -1,0 +1,80 @@
+# Vydání do produkce tlačítkem v konzoli (Agenti → Ke schválení).
+#
+# Konzole spustí tento workflow s úplným otiskem commitu, který provozovatel schválil. Workflow:
+#   1. ověří, že staging je pořád přesně na tomto commitu a že main je jeho předek (posun main jen dopředu, bez force),
+#   2. znovu spustí kontrolu knihoven a unit testy,
+#   3. posune main na schválený commit a spustí nasazení (nasazeni.yml; to samo počká, až skončí online shromáždění).
+# Nic jiného než schválený commit se do produkce nedostane. Spuštění vyžaduje GitHub token uložený jen na serveru konzole.
+name: Vydání do produkce
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Úplný otisk schváleného commitu na stagingu (40 znaků)'
+        required: true
+        type: string
+
+concurrency:
+  group: vydani
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  STAGING_BRANCH: claude/svj-web-redesign-admin-1m52yt
+
+jobs:
+  vydani:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Kontrola vstupu
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          printf '%s' "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "Neplatný otisk commitu."; exit 1; }
+
+      - name: Stažení kódu
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.STAGING_BRANCH }}
+          fetch-depth: 0
+
+      - name: Staging je na schváleném commitu a main je jeho předek
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          git fetch --quiet origin main "$STAGING_BRANCH"
+          head=$(git rev-parse "origin/$STAGING_BRANCH")
+          if [ "$head" != "$SHA" ]; then echo "Staging se mezitím změnil (je na ${head::10}, schváleno ${SHA::10}). Agent Vydání připraví nové vydání."; exit 1; fi
+          git merge-base --is-ancestor origin/main "$SHA" || { echo "Main není předek schváleného commitu – nasazení zastaveno (posun by nebyl jen dopředu)."; exit 1; }
+          git checkout --quiet --detach "$SHA"
+
+      - name: PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, gd, intl, sodium
+          coverage: none
+
+      - name: Knihovny včetně testovacích
+        run: composer install --no-interaction --no-progress
+
+      - name: Známé zranitelnosti knihoven
+        run: composer audit --locked --no-interaction
+
+      - name: Unit testy
+        run: vendor/bin/phpunit --colors=never
+
+      - name: Posun main na schválený commit a nasazení
+        env:
+          SHA: ${{ inputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push origin "$SHA:refs/heads/main"
+          # push pomocí GITHUB_TOKEN další workflow nespustí, nasazení se proto spouští přímo
+          gh workflow run nasazeni.yml --ref main
+          echo "Main je na ${SHA::10}, nasazení do produkce spuštěno."

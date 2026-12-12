@@ -38,6 +38,13 @@ v legislativě, co umí konkurence a co je nového v bezpečnosti a technologií
 6. Zjištění týdne (se zdroji, „ověřeno/neověřeno“) připsat do `docs/vyzkum/RRRR-MM.md` na vývojové větvi – další běhy na ně navazují.
 7. Co musí udělat provozovatel (účet, smlouva, nastavení) → do `app/operator_todo_data.php` (CLAUDE.md).
 
+## 2a. Zápis běhu a návaznost
+
+Na konci běhu `report_run` (agent `pruzkum`). Práce na přijatých návrzích dělá od 12/2026 hlavně agent Stavitel
+(`docs/agent-stavitel.md`, každou noc jeden návrh); průzkum proto sám staví jen tehdy, když Stavitel v posledním týdnu neběžel
+(zjistit přes `list_agent_runs`). Návrhy z kroku 4 doplňuje i agent Zpětná vazba (`docs/agent-zpetna-vazba.md`):
+před přidáním zkontrolovat `list_proposals`, ať se nepřekrývají.
+
 ## 3. Souhrn pro provozovatele
 
 Na konci krátce: kolik návrhů přibylo (název + jednou větou proč), co je rozpracováno na stagingu a čeká na nasazení,

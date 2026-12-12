@@ -1,0 +1,179 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Tests\TestCase;
+
+/** Agenti: zápis běhů, přehled, vydání ke schválení tlačítkem (GitHub se v testech nevolá), MCP nástroje a stránka v konzoli. */
+final class AgentiTest extends TestCase
+{
+    private const SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
+
+    protected function tearDown(): void
+    {
+        unset($GLOBALS['RELEASE_HTTP'], $GLOBALS['RELEASE_CONFIG']);
+        pq("DELETE FROM agent_releases");
+        pq("DELETE FROM agent_runs");
+        parent::tearDown();
+    }
+
+    public function testRunsAreValidatedAndListed(): void
+    {
+        $this->assertIsString(agent_run_add('neznamy', 'ok', 'x'));
+        $this->assertIsString(agent_run_add('stavitel', 'divny', 'x'));
+        $this->assertIsString(agent_run_add('stavitel', 'ok', '   '));
+        $id = agent_run_add('stavitel', 'needs_you', 'Postavil jsem návrh #33.', 'Podrobnosti.');
+        $this->assertIsInt($id);
+        $this->assertSame('Postavil jsem návrh #33.', agent_runs('stavitel')[0]['summary']);
+        $this->assertSame([], agent_runs('hlidaci'));
+        $o = agents_overview();
+        $this->assertSame(array_keys(AGENTS), array_keys($o));
+        $this->assertFalse($o['stavitel']['never']);
+        $this->assertFalse($o['stavitel']['late']);
+        $this->assertTrue($o['hlidaci']['never']);
+        $this->assertSame(1, agents_waiting(), 'běh „čeká na Vás“ se počítá do menu');
+    }
+
+    public function testLateAgentIsFlagged(): void
+    {
+        agent_run_add('vydani', 'ok', 'Nic k vydání.');
+        pq("UPDATE agent_runs SET created_at = ? WHERE agent = 'vydani'", [date('Y-m-d H:i:s', time() - 40 * 3600)]);
+        $this->assertTrue(agents_overview()['vydani']['late']);
+    }
+
+    public function testReleaseNeedsFullShaAndSecurityResult(): void
+    {
+        $this->assertIsString(release_prepare('abc123', 'Souhrn', '', 'bez nálezů', ''));
+        $this->assertIsString(release_prepare(self::SHA, 'Souhrn', '', '', ''), 'bez výsledku bezpečnostní kontroly ne');
+        $this->assertIsInt(release_prepare(self::SHA, 'Souhrn', "A\nB", 'bez nálezů', '1869 prošlo'));
+        $this->assertSame(self::SHA, release_pending()['sha']);
+        $second = release_prepare(str_repeat('b', 40), 'Novější', '', 'bez nálezů', '');
+        $this->assertIsInt($second);
+        $this->assertSame($second, (int) release_pending()['id'], 'nové vydání nahradí čekající');
+        $this->assertSame(1, (int) pq("SELECT COUNT(*) FROM agent_releases WHERE status = 'superseded'")->fetchColumn());
+    }
+
+    public function testApproveCallsGithubWorkflowWithApprovedShaOnly(): void
+    {
+        $id = release_prepare(self::SHA, 'Souhrn', '', 'bez nálezů', '');
+        $calls = [];
+        $GLOBALS['RELEASE_HTTP'] = function (string $m, string $u, ?array $b) use (&$calls) {
+            $calls[] = [$m, $u, $b];
+            return [204, ''];
+        };
+        $this->assertStringContainsString('není nastavené', (string) release_approve($id), 'bez tokenu v config.php se nic nevolá');
+        $this->assertSame([], $calls);
+
+        $GLOBALS['RELEASE_CONFIG'] = ['repo' => 'vlastnik/repo', 'github_token' => 'tajny'];
+        try {
+            $this->assertTrue(release_config()['ok']);
+            $this->assertNull(release_approve($id));
+            $this->assertSame('POST', $calls[0][0]);
+            $this->assertSame('https://api.github.com/repos/vlastnik/repo/actions/workflows/vydani.yml/dispatches', $calls[0][1]);
+            $this->assertSame(['ref' => 'main', 'inputs' => ['sha' => self::SHA]], $calls[0][2]);
+            $this->assertNull(release_pending());
+            $this->assertStringContainsString('už není', (string) release_approve($id), 'podruhé ne');
+            $this->assertCount(1, $calls);
+            $this->assertNull(release_done(self::SHA, true, 'Produkce běží.'));
+            $this->assertSame('deployed', pq('SELECT status FROM agent_releases WHERE id = ?', [$id])->fetchColumn());
+        } finally {
+            unset($GLOBALS['RELEASE_CONFIG']);
+        }
+    }
+
+    public function testGithubRefusalIsReported(): void
+    {
+        $id = release_prepare(self::SHA, 'Souhrn', '', 'bez nálezů', '');
+        $GLOBALS['RELEASE_HTTP'] = fn() => [404, ''];
+        $GLOBALS['RELEASE_CONFIG'] = ['repo' => 'a/b', 'github_token' => 'x'];
+        try {
+            $this->assertStringContainsString('HTTP 404', (string) release_approve($id));
+            $this->assertSame('failed', pq('SELECT status FROM agent_releases WHERE id = ?', [$id])->fetchColumn());
+        } finally {
+            unset($GLOBALS['RELEASE_CONFIG']);
+        }
+    }
+
+    public function testRejectKeepsReleaseOnStaging(): void
+    {
+        $id = release_prepare(self::SHA, 'Souhrn', '', 'bez nálezů', '');
+        release_reject($id, 'Počkat po víkendu.');
+        $this->assertNull(release_pending());
+        $this->assertSame('rejected', pq('SELECT status FROM agent_releases WHERE id = ?', [$id])->fetchColumn());
+        $this->assertNotNull(release_done(self::SHA, true), 'nenasazované vydání se neuzavře');
+    }
+
+    public function testMenuPageAndMcpTools(): void
+    {
+        $this->assertContains('/agenti', array_map(fn($i) => $i[0], CONSOLE_AREAS['podpora'][2]));
+        $mcp = (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_mcp.php');
+        foreach (['report_run', 'list_agent_runs', 'prepare_release', 'finish_release', 'list_releases', 'add_finding', 'get_statistics'] as $tool) {
+            $this->assertStringContainsString("'name' => '$tool'", $mcp);
+            $this->assertStringContainsString("case '$tool':", $mcp);
+        }
+        release_prepare(self::SHA, 'Vydání <b>test</b>', "Změna A", 'bez nálezů', '');
+        agent_run_add('hlaseni', 'ok', 'Vyřízeno 3 hlášení.');
+        $agents = agents_overview(); $runs = agent_runs('', 25); $pending = release_pending(); $releases = release_list(8);
+        $cfg = release_config(); $live = false;
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/agenti/console.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('<h1>Agenti</h1>', $html);
+        $this->assertStringContainsString('Nasadit do produkce', $html);
+        $this->assertStringContainsString('Vydání &lt;b&gt;test&lt;/b&gt;', $html, 'výstup je escapovaný');
+        $this->assertStringContainsString('Vyřízeno 3 hlášení.', $html);
+        $this->assertStringContainsString('disabled', $html, 'bez tokenu je tlačítko neaktivní');
+    }
+
+    public function testFindingBecomesAutoReportOnce(): void
+    {
+        $this->assertIsString(agent_finding_add('', 'x'));
+        $this->assertIsString(agent_finding_add('Titul', 'x', 'https://example.com/'), 'jen adresy služby');
+        $id = agent_finding_add('Nález ' . self::SHA, 'Na /cenik chybí popis.', 'https://staging.spolecnyweb.cz/cenik');
+        $this->assertIsInt($id);
+        $r = rq('SELECT * FROM reports WHERE id = ?', [$id])->fetch();
+        $this->assertSame('auto', $r['type']);
+        $this->assertStringContainsString('Na /cenik chybí popis.', $r['body']);
+        $this->assertSame($id, agent_finding_add('Nález ' . self::SHA, 'Znovu.'), 'stejný nález se neotevře podruhé');
+        $this->assertSame(2, (int) rq('SELECT hits FROM reports WHERE id = ?', [$id])->fetchColumn());
+        rq('DELETE FROM reports WHERE id = ?', [$id]);
+    }
+
+    public function testStatisticsToolHasNoHouseNames(): void
+    {
+        $house = house_visits_summary(30);
+        unset($house['rows']);
+        $json = json_encode(['visits' => visits_summary(30), 'funnel' => visits_funnel(30), 'house' => $house, 'interest' => interest_counts()], JSON_UNESCAPED_UNICODE);
+        $this->assertJson((string) $json);
+        $mcp = (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_mcp.php');
+        $this->assertStringContainsString("unset(\$house['rows'])", $mcp, 'řádky po domech se ven nevracejí');
+    }
+
+    /** Každý agent má soubor pravidel a ten odkazuje na společná pravidla; schvalování nasazení je v CLAUDE.md. */
+    public function testEveryAgentHasRules(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $files = ['hlaseni' => 'agent-hlaseni', 'hlidaci' => 'agent-hlidaci', 'zpetna-vazba' => 'agent-zpetna-vazba', 'pruzkum' => 'agent-zlepsovani', 'stavitel' => 'agent-stavitel', 'vydani' => 'agent-vydani'];
+        $this->assertSame(array_keys(AGENTS), array_keys($files));
+        $overview = (string) file_get_contents($root . '/docs/agenti.md');
+        foreach ($files as $slug => $f) {
+            $txt = (string) file_get_contents($root . '/docs/' . $f . '.md');
+            $this->assertNotSame('', $txt, $f);
+            $this->assertStringContainsString('docs/' . $f . '.md', $overview, $f . ' je v přehledu');
+            $this->assertMatchesRegularExpression('/report_run|docs\/agenti\.md/', $txt, $f);
+        }
+        $this->assertStringContainsString('vydani.yml', (string) file_get_contents($root . '/CLAUDE.md'));
+        $this->assertStringContainsString('nikdy', mb_strtolower((string) file_get_contents($root . '/docs/agent-vydani.md')));
+    }
+
+    public function testReleaseWorkflowGuards(): void
+    {
+        $y = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/vydani.yml');
+        foreach (['workflow_dispatch', 'merge-base --is-ancestor origin/main', 'vendor/bin/phpunit', 'composer audit', 'gh workflow run nasazeni.yml --ref main', '[0-9a-f]{40}'] as $k) {
+            $this->assertStringContainsString($k, $y, $k);
+        }
+        $this->assertStringNotContainsString('--force', $y);
+        $this->assertStringNotContainsString('-f ', $y);
+    }
+}

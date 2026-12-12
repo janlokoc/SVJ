@@ -16,7 +16,7 @@ const OPERATOR_TODO_MANUAL = ['google-search', 'seznam-webmaster', 'roboti-hosti
 const OPERATOR_TODO_ADDED = [
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
     'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13', 'ocr' => '2026-12-01 21:33',
-    'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00', 'roboti-hosting' => '2026-12-09 08:36',
+    'nasazeni-tlacitkem' => '2026-12-12 20:00', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00', 'roboti-hosting' => '2026-12-09 08:36',
     'bing-webmaster' => '2026-12-09 08:24', 'propagace' => '2026-12-01 18:00', 'api-klic' => '2026-12-01 17:24',
     'provozovatel' => '2026-12-01 17:24', 'sso-google' => '2026-12-01 08:36', 'sso-microsoft' => '2026-12-01 08:36',
     'sso-facebook' => '2026-12-01 08:36', 'sms' => '2026-12-01 08:36', 'katastr' => '2026-12-01 08:36', 'katastr-api' => '2026-12-01 19:20',
@@ -66,6 +66,9 @@ function operator_todo(): array
             $err = (string) ($st['last_error'] ?? '') !== '' && (string) ($st['last_error_at'] ?? '') >= (string) ($st['last_ok'] ?? '');
             $ready = !$err;
             $missing = $err ? 'Poslední kontrola schránky (' . substr((string) $st['last_error_at'], 0, 16) . '): ' . mb_strimwidth((string) $st['last_error'], 0, 200, '…') : '';
+        } elseif ($key === 'nasazeni-tlacitkem') {
+            $ready = function_exists('release_config') && release_config()['ok'];
+            $missing = $ready ? '' : 'V config.php chybí část release (repo a github_token).';
         } elseif ($key === 'katastr-api') {
             $ready = trim((string) ((app_config()['katastr_api'] ?? [])['key'] ?? '')) !== '';
             $missing = $ready ? '' : 'V config.php chybí klíč katastr_api.';

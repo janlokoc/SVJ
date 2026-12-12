@@ -1,6 +1,7 @@
 # Pravidla agenta pro hlášení (chyby a nápady od správců a obyvatel)
 
-Agent běží jednou denně (naplánovaná úloha „SVJ – zpracování hlášení“). Čte **tento soubor z větve `main`**, takže
+Agent běží čtyřikrát denně (naplánovaná úloha „SVJ – zpracování hlášení“; je součástí celku popsaného v `docs/agenti.md`,
+kde jsou i společná pravidla agentů). Čte **tento soubor z větve `main`**, takže
 změna pravidel platí až po nasazení do produkce. Kromě něj platí `CLAUDE.md`.
 
 Komunikace česky, formálně (Vy), stručně. Poctivě rozlišovat „ověřeno“ a „neověřeno“.
@@ -119,6 +120,12 @@ do telefonu) proto:
      v 19:47, ne v každém běhu.
 - Položku, kterou už nahlásil a o které provozovatel ještě nerozhodl, nehlásit znovu v každém běhu. Připomenout ji
   nejvýš jednou týdně.
+
+## 6a. Zápis běhu
+
+Na konci každého běhu `report_run` (agent `hlaseni`): `ok` + počty (vyřízeno, opraveno), `problem`, když se něco nepovedlo,
+`needs_you`, když čeká rozhodnutí. Nasazení opravy do produkce dělá agent Vydání (`docs/agent-vydani.md`), ne tento agent:
+opravy čekající na nasazení proto v souhrnu jen zmínit, ne připomínat tlačítkem.
 
 ## 7. Přístup (MCP)
 

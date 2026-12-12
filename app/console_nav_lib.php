@@ -26,6 +26,7 @@ const CONSOLE_AREAS = [
         ['/hlaseni', 'Hlášení', [], 'reports', ''],
         ['/zarizeni', 'Co je potřeba zařídit', [], 'todo', ''],
         ['/navrhy', 'Návrhy zlepšení', [], 'proposals', ''],
+        ['/agenti', 'Agenti', [], 'agents', ''],
         ['/pristup-ai', 'Přístup pro AI k hlášením', [], '', ''],
     ]],
     'obsah' => ['Obsah a napojení', 'doc', [
@@ -113,6 +114,7 @@ function console_counts(): array
         'reports' => function_exists('reports_open_count') ? reports_open_count() : 0,
         'todo' => function_exists('operator_todo_open') ? operator_todo_open() : 0,
         'proposals' => function_exists('proposals_waiting') ? proposals_waiting() : 0,
+        'agents' => function_exists('agents_waiting') ? agents_waiting() : 0,
         'law' => $law,
     ];
 }
@@ -143,6 +145,7 @@ function console_overview(): array
         [$c['prep'], $plural($c['prep'], 'web čeká na přípravu za výbor', 'weby čekají na přípravu za výbor', 'webů čeká na přípravu za výbor'), '/priprava'],
         [$c['claimed'], $plural($c['claimed'], 'platba čeká na potvrzení', 'platby čekají na potvrzení', 'plateb čeká na potvrzení'), '/platby'],
         [$c['proposals'], $plural($c['proposals'], 'návrh zlepšení čeká na rozhodnutí', 'návrhy zlepšení čekají na rozhodnutí', 'návrhů zlepšení čeká na rozhodnutí'), '/navrhy'],
+        [$c['agents'], $plural($c['agents'], 'věc od agentů čeká na Vás (vydání ke schválení)', 'věci od agentů čekají na Vás (vydání ke schválení)', 'věcí od agentů čeká na Vás (vydání ke schválení)'), '/agenti'],
         [$c['todo'], $plural($c['todo'], 'věc je potřeba zařídit', 'věci je potřeba zařídit', 'věcí je potřeba zařídit'), '/zarizeni'],
         [$c['law'], $plural($c['law'], 'kandidát na legislativní novinku', 'kandidáti na legislativní novinku', 'kandidátů na legislativní novinku'), '/legislativa'],
         [$launch, $plural($launch, 'údaj chybí v nastavení před spuštěním', 'údaje chybí v nastavení před spuštěním', 'údajů chybí v nastavení před spuštěním'), '/nastaveni#spusteni'],

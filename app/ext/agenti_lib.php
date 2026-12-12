@@ -1,0 +1,221 @@
+<?php
+declare(strict_types=1);
+
+/*
+ * Agenti (konzole → Podpora a vývoj → Agenti): jeden stroj z naplánovaných úloh Claude, které web vylepšují.
+ * Agenti zapisují běhy a připravené vydání přes MCP (platform_mcp.php: report_run, prepare_release); provozovatel
+ * schvaluje jen návrhy (co se má stavět) a nasazení (tlačítko „Nasadit do produkce“). Pravidla: docs/agenti.md.
+ *
+ * Nasazení: tlačítko spustí GitHub workflow vydani.yml (token v storage/config.php: 'release' => ['github_token' => …,
+ * 'repo' => 'vlastnik/repozitar']). Workflow ověří, že staging je na schváleném commitu, spustí testy a zkontroluje, že
+ * neprobíhá online shromáždění, a teprve pak posune main (a tím spustí nasazení).
+ */
+const AGENTS = [
+    'hlaseni' => ['name' => 'Hlášení', 'role' => 'Třídí hlášení od uživatelů, opravuje chyby na stagingu a odpovídá autorům.', 'every' => 'čtyřikrát denně', 'max_hours' => 10],
+    'hlidaci' => ['name' => 'Hlídací', 'role' => 'Prochází web v prohlížeči, kontroluje nápovědu, pomalé požadavky, zranitelnosti a zachycené chyby; nálezy zakládá jako hlášení.', 'every' => 'denně', 'max_hours' => 30],
+    'zpetna-vazba' => ['name' => 'Zpětná vazba', 'role' => 'Čte statistiky (kde lidé odpadají, důvody odchodu, zájem o funkce, otázky asistentovi) a dělá z nich návrhy zlepšení.', 'every' => 'týdně', 'max_hours' => 24 * 8],
+    'pruzkum' => ['name' => 'Průzkum', 'role' => 'Sleduje legislativu, konkurenci, bezpečnost a trendy a dělá z nich návrhy zlepšení.', 'every' => 'týdně', 'max_hours' => 24 * 8],
+    'stavitel' => ['name' => 'Stavitel', 'role' => 'Postaví jeden schválený návrh na stagingu s testy, nápovědou a zápisem do Novinek.', 'every' => 'každou noc', 'max_hours' => 30],
+    'vydani' => ['name' => 'Vydání', 'role' => 'Shrne, co je na stagingu hotové, projde bezpečnostní kontrolou a připraví jedno vydání ke schválení.', 'every' => 'denně', 'max_hours' => 30],
+];
+const AGENT_RUN_STATUS = ['ok' => 'Hotovo', 'problem' => 'Problém', 'needs_you' => 'Čeká na Vás'];
+const RELEASE_STATUS = ['pending' => 'Čeká na schválení', 'deploying' => 'Nasazuje se', 'deployed' => 'Nasazeno', 'rejected' => 'Zatím ne', 'failed' => 'Nepovedlo se', 'superseded' => 'Nahrazeno novějším'];
+
+function agenti_ready(): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    platform_db()->exec("CREATE TABLE IF NOT EXISTS agent_runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, agent TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'ok', summary TEXT NOT NULL DEFAULT '',
+        details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)");
+    platform_db()->exec("CREATE TABLE IF NOT EXISTS agent_releases (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, sha TEXT NOT NULL, summary TEXT NOT NULL, changes TEXT NOT NULL DEFAULT '', security TEXT NOT NULL DEFAULT '',
+        tests TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, decided_at TEXT)");
+}
+
+/** Zápis běhu agenta (z MCP). Vrací id, nebo chybu jako text. */
+function agent_run_add(string $agent, string $status, string $summary, string $details = ''): int|string
+{
+    agenti_ready();
+    if (!isset(AGENTS[$agent])) {
+        return 'Neznámý agent (' . implode(', ', array_keys(AGENTS)) . ').';
+    }
+    if (!isset(AGENT_RUN_STATUS[$status])) {
+        return 'Neznámý stav (' . implode(', ', array_keys(AGENT_RUN_STATUS)) . ').';
+    }
+    $summary = trim(mb_substr($summary, 0, 600));
+    if ($summary === '') {
+        return 'Chybí shrnutí běhu.';
+    }
+    pq('INSERT INTO agent_runs (agent, status, summary, details, created_at) VALUES (?,?,?,?,?)',
+        [$agent, $status, $summary, trim(mb_substr($details, 0, 4000)), date('Y-m-d H:i:s')]);
+    pq('DELETE FROM agent_runs WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 90 * 86400)]);
+    return (int) platform_db()->lastInsertId();
+}
+
+/** Poslední běhy (nejnovější první), volitelně jednoho agenta. */
+function agent_runs(string $agent = '', int $limit = 30): array
+{
+    agenti_ready();
+    $limit = max(1, min(200, $limit));
+    return $agent !== '' && isset(AGENTS[$agent])
+        ? pq('SELECT * FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT ' . $limit, [$agent])->fetchAll()
+        : pq('SELECT * FROM agent_runs ORDER BY id DESC LIMIT ' . $limit)->fetchAll();
+}
+
+/** Přehled agentů: poslední běh a zda se zpozdil (neběžel déle, než je u něj obvyklé). */
+function agents_overview(): array
+{
+    agenti_ready();
+    $out = [];
+    foreach (AGENTS as $slug => $a) {
+        $last = pq('SELECT * FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT 1', [$slug])->fetch() ?: null;
+        $age = $last ? (time() - strtotime($last['created_at'])) / 3600 : null;
+        $out[$slug] = $a + ['slug' => $slug, 'last' => $last, 'late' => $last === null ? false : $age > $a['max_hours'], 'never' => $last === null];
+    }
+    return $out;
+}
+
+/** Připravené vydání (od agenta Vydání). Předchozí čekající se nahradí. */
+function release_prepare(string $sha, string $summary, string $changes, string $security, string $tests): int|string
+{
+    agenti_ready();
+    if (!preg_match('/^[0-9a-f]{40}$/', $sha)) {
+        return 'sha musí být úplný 40znakový otisk commitu na stagingu.';
+    }
+    $summary = trim(mb_substr($summary, 0, 1000));
+    $security = trim(mb_substr($security, 0, 3000));
+    if ($summary === '' || $security === '') {
+        return 'Chybí shrnutí nebo výsledek bezpečnostní kontroly.';
+    }
+    pq("UPDATE agent_releases SET status = 'superseded', decided_at = ? WHERE status = 'pending'", [date('Y-m-d H:i:s')]);
+    pq('INSERT INTO agent_releases (sha, summary, changes, security, tests, created_at) VALUES (?,?,?,?,?,?)',
+        [$sha, $summary, trim(mb_substr($changes, 0, 6000)), $security, trim(mb_substr($tests, 0, 500)), date('Y-m-d H:i:s')]);
+    $id = (int) platform_db()->lastInsertId();
+    $to = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : '';
+    if ($to !== '') {
+        platform_mail($to, 'Vydání ke schválení: ' . mb_strimwidth($summary, 0, 80, '…'),
+            "Agent Vydání připravil nové vydání ke schválení.\n\n" . $summary . "\n\nOtevřít a schválit: " . platform_url('/agenti') . "\n");
+    }
+    return $id;
+}
+
+function release_pending(): ?array
+{
+    agenti_ready();
+    return pq("SELECT * FROM agent_releases WHERE status = 'pending' ORDER BY id DESC LIMIT 1")->fetch() ?: null;
+}
+
+function release_list(int $limit = 10): array
+{
+    agenti_ready();
+    return pq('SELECT * FROM agent_releases ORDER BY id DESC LIMIT ' . max(1, min(50, $limit)))->fetchAll();
+}
+
+/** Počet věcí, které čekají na provozovatele v Agentech (štítek v menu): vydání ke schválení + běhy „čeká na Vás“ za 7 dní. */
+function agents_waiting(): int
+{
+    agenti_ready();
+    return (release_pending() ? 1 : 0)
+        + (int) pq("SELECT COUNT(*) FROM agent_runs WHERE status = 'needs_you' AND created_at >= ?", [date('Y-m-d H:i:s', time() - 7 * 86400)])->fetchColumn();
+}
+
+/** Nastavení pro GitHub (storage/config.php → 'release'). */
+function release_config(): array
+{
+    $c = $GLOBALS['RELEASE_CONFIG'] ?? (app_config()['release'] ?? []);   // $GLOBALS jen v testech
+    $repo = (string) ($c['repo'] ?? '');
+    $token = (string) ($c['github_token'] ?? '');
+    return ['ok' => $token !== '' && preg_match('~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~', $repo) === 1, 'repo' => $repo, 'token' => $token];
+}
+
+/** Zavolá GitHub API; vrací [HTTP kód, odpověď]. Funkce je oddělená kvůli testům (nic nevolá, když je $GLOBALS['RELEASE_HTTP']). */
+function release_http(string $method, string $url, ?array $body, string $token): array
+{
+    if (isset($GLOBALS['RELEASE_HTTP']) && is_callable($GLOBALS['RELEASE_HTTP'])) {
+        return ($GLOBALS['RELEASE_HTTP'])($method, $url, $body);
+    }
+    $ctx = stream_context_create(['http' => [
+        'method' => $method, 'timeout' => 20, 'ignore_errors' => true,
+        'header' => "Authorization: Bearer $token\r\nAccept: application/vnd.github+json\r\nUser-Agent: svj-vydani\r\nContent-Type: application/json\r\nX-GitHub-Api-Version: 2022-11-28\r\n",
+        'content' => $body === null ? '' : json_encode($body)]]);
+    $res = @file_get_contents($url, false, $ctx);
+    $code = 0;
+    foreach ($http_response_header ?? [] as $h) {
+        if (preg_match('~^HTTP/\S+\s+(\d{3})~', $h, $m)) {
+            $code = (int) $m[1];
+        }
+    }
+    return [$code, (string) $res];
+}
+
+/** Schválení vydání: spustí workflow vydani.yml s commitem. Vrací chybu jako text, jinak null. */
+function release_approve(int $id): ?string
+{
+    agenti_ready();
+    $r = pq('SELECT * FROM agent_releases WHERE id = ?', [$id])->fetch();
+    if (!$r || $r['status'] !== 'pending') {
+        return 'Toto vydání už není ke schválení.';
+    }
+    $cfg = release_config();
+    if (!$cfg['ok']) {
+        return 'Nasazení tlačítkem ještě není nastavené (úkol „Nasazení tlačítkem v konzoli“ v Co je potřeba zařídit).';
+    }
+    [$code] = release_http('POST', 'https://api.github.com/repos/' . $cfg['repo'] . '/actions/workflows/vydani.yml/dispatches',
+        ['ref' => 'main', 'inputs' => ['sha' => $r['sha']]], $cfg['token']);
+    if ($code !== 204) {
+        pq("UPDATE agent_releases SET status = 'failed', note = ?, decided_at = ? WHERE id = ?", ['GitHub odmítl spuštění (HTTP ' . $code . ').', date('Y-m-d H:i:s'), $id]);
+        return 'GitHub spuštění odmítl (HTTP ' . $code . '). Zkontrolujte token v storage/config.php.';
+    }
+    pq("UPDATE agent_releases SET status = 'deploying', decided_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $id]);
+    return null;
+}
+
+function release_reject(int $id, string $note): void
+{
+    agenti_ready();
+    pq("UPDATE agent_releases SET status = 'rejected', note = ?, decided_at = ? WHERE id = ? AND status = 'pending'",
+        [trim(mb_substr($note, 0, 500)), date('Y-m-d H:i:s'), $id]);
+}
+
+/** Dokončení z workflow (vydani.yml volá /cron/vydani-hotovo přes MCP nástroj release_done). */
+function release_done(string $sha, bool $ok, string $note = ''): ?string
+{
+    agenti_ready();
+    $r = pq("SELECT id FROM agent_releases WHERE sha = ? AND status = 'deploying' ORDER BY id DESC LIMIT 1", [$sha])->fetch();
+    if (!$r) {
+        return 'Pro tento commit není žádné nasazované vydání.';
+    }
+    pq('UPDATE agent_releases SET status = ?, note = ?, decided_at = ? WHERE id = ?',
+        [$ok ? 'deployed' : 'failed', trim(mb_substr($note, 0, 500)), date('Y-m-d H:i:s'), (int) $r['id']]);
+    return null;
+}
+
+/**
+ * Nález agenta Hlídací jako hlášení typu „auto“ (zpracuje je agent Hlášení). Stejný nález (stejný název) se neotvírá
+ * podruhé, dokud je původní otevřené: jen se zvýší počítadlo. Vrací id hlášení, nebo chybu jako text.
+ */
+function agent_finding_add(string $title, string $detail, string $url = ''): int|string
+{
+    $title = trim(mb_substr($title, 0, 160));
+    $detail = trim(mb_substr($detail, 0, 3000));
+    if ($title === '' || $detail === '') {
+        return 'Chybí název nebo popis nálezu.';
+    }
+    if ($url !== '' && !preg_match('~^https://(staging\.)?spolecnyweb\.cz(/[^\s"<>]*)?$~', $url)) {
+        return 'Adresa musí být na spolecnyweb.cz nebo staging.spolecnyweb.cz.';
+    }
+    $fp = md5('hlidaci|' . mb_strtolower($title));
+    $now = date('Y-m-d H:i:s');
+    $old = rq('SELECT id FROM reports WHERE type = ? AND fingerprint = ? AND ' . report_open_sql() . ' ORDER BY id DESC LIMIT 1', ['auto', $fp])->fetchColumn();
+    if ($old) {
+        rq('UPDATE reports SET hits = hits + 1, updated_at = ? WHERE id = ?', [$now, $old]);
+        return (int) $old;
+    }
+    rq('INSERT INTO reports (tenant, user_id, type, body, url, agent, created_at, updated_at, fingerprint, ip) VALUES (?,?,?,?,?,?,?,?,?,?)',
+        ['', 0, 'auto', 'Nález agenta Hlídací: ' . $title . "\n" . $detail, $url, 'Hlídací (AI agent)', $now, $now, $fp, '']);
+    return (int) reports_pdo()->lastInsertId();
+}

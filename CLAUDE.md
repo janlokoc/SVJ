@@ -6,6 +6,9 @@
   změněné stránky na staging.spolecnyweb.cz → **zeptat se provozovatele tlačítkem v chatu** (AskUserQuestion,
   volby „Nasadit do produkce“ / „Zatím ne“) se stručným výčtem změn. Do `main` jen po kliknutí na „Nasadit do produkce“;
   souhlas platí jen pro ten jeden výčet změn.
+  Druhá cesta (od 12/2026, rozhodnutí provozovatele): naplánovaní agenti (`docs/agenti.md`) připraví vydání v konzoli
+  (Agenti → Ke schválení) a provozovatel ho schválí tlačítkem „Nasadit do produkce“. Nasadí ho workflow `vydani.yml`
+  (ověří schválený commit, testy, `composer audit`; `main` posune jen dopředu). Agent sám do `main` nepushuje nikdy.
 - **Co musí udělat provozovatel** (nastavení na serveru, účty u služeb, secrets na GitHubu, ruční kroky): vždy i jako úkol
   v konzoli → Co je potřeba zařídit (`app/operator_todo_data.php`) s podrobným postupem; stav web pozná sám, jinak
   tlačítko „Hotovo“ (`OPERATOR_TODO_MANUAL`). Instrukce v chatu nestačí – úkol nesmí zapadnout. Před koncem práce

@@ -84,6 +84,13 @@ return [
         'Na firmy.cz zdarma založte firmu (provozovatel služby) s odkazem na spolecnyweb.cz a krátkým popisem „Webové stránky a aplikace pro SVJ“.',
         'Tady klikněte na „Hotovo“. Postup na stránkách Seznamu odtud vyzkoušet nešlo.',
     ], '', 'zdarma', '', ''],
+    'nasazeni-tlacitkem' => ['Nasazení tlačítkem v konzoli', 'Agent Vydání připraví souhrn změn a Vy do produkce nasadíte jedním tlačítkem v Agenti → Ke schválení, bez chatu a bez počítače. Aby tlačítko mohlo spustit nasazení na GitHubu, potřebuje web na serveru jednorázově vytvořený přístupový token.', [
+        'Na GitHubu otevřete Settings (vlastní účet) → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.',
+        'Název například „Konzole: vydání“, platnost zvolte nejdelší, kterou GitHub nabídne (typicky 1 rok; po vypršení se postup zopakuje). Repository access: Only select repositories → vyberte jen repozitář webu.',
+        'Permissions → Repository permissions: nastavte jen „Actions: Read and write“ (nic jiného). Vytvořte token a zkopírujte ho hned, GitHub ho už podruhé neukáže.',
+        'Na serveru otevřete storage/config.php a přidejte řádek níže (vlastník a název repozitáře podle adresy repozitáře na GitHubu). Token nikam jinam nevkládejte ani ho neposílejte v chatu.',
+        'Hotovo: stav se změní sám. Agenti → Ke schválení pak bude mít aktivní tlačítko „Nasadit do produkce“.',
+    ], "'release' => ['repo' => 'vlastnik/repozitar', 'github_token' => 'github_pat_…']", 'zdarma', '', ''],
     'roboti-hosting' => ['Hosting odmítá roboty Seznamu a Googlu', 'Když se na spolecnyweb.cz přihlásí robot Seznamu nebo Googlu, hosting místo stránky vrací chybu 403 (ochrana Českého hostingu, ne náš web). Ověřeno 9. 12. 2026: Seznam hlášení nových stránek (IndexNow) odmítl, protože si nemohl stáhnout ani ověřovací soubor. Je to nejspíš hlavní důvod, proč Seznam a jeho AI web nezná. Bing a ChatGPT se dostanou dál.', [
         'Pošlete podpoře Českého hostingu (zákaznická administrace → Podpora, nebo e-mail podpory): „Dobrý den, u domény spolecnyweb.cz vrací server chybu 403 požadavkům s identifikací SeznamBot a Googlebot (stránka files.cesky-hosting.cz/403.html). Prosím o povolení skutečných robotů Seznamu a Googlu, aby mohli web indexovat. Zkušební adresa: https://spolecnyweb.cz/521a12011fbb1811ce63b812e042882c.txt. Děkuji.“',
         'Možné vysvětlení (neověřeno): hosting propouští jen „pravé“ roboty z adres Seznamu a Googlu a náš test ze serveru GitHubu se jen vydával za robota. Proti tomu ale mluví, že Seznam sám ověřovací soubor stáhnout nedokázal. Odpověď hostingu to rozhodne.',
