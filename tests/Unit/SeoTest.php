@@ -44,7 +44,7 @@ final class SeoTest extends TestCase
             $this->assertContains(platform_url($p), $locs);
         }
         $this->assertNotContains(platform_url('/sprava'), $locs);
-        $this->assertCount(count(PLATFORM_SEO_PAGES) - (promo_video_ready() ? 0 : 1), $locs, 'stránka /video jen se zveřejněným videem');
+        $this->assertCount(count(PLATFORM_SEO_PAGES) - (promo_video_ready() ? 0 : 1) + (demo_tenant() ? 1 : 0), $locs, 'stránka /video jen se zveřejněným videem; navíc vstup do ukázkového domu');
     }
 
     public function testHeadForLandingHasCanonicalOgAndStructuredData(): void

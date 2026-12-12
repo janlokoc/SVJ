@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni'];
+const PLATFORM_PATHS = ['ochrana-udaju', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'jak-zacit', 'o-nas', 'pruvodce', 'vzory'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -571,6 +571,7 @@ const PLATFORM_SEO_PAGES = [
     '/funkce/ai-a-napojeni' => ['0.7', 'Umělá inteligence, API a bezpečnost webu SVJ: AI pomocník výboru, napojení na účetnictví a vlastního AI asistenta, převod ze starého webu, zálohy a záznamy.'],
     '/jak-zacit' => ['0.6', 'Jak založit web pro SVJ: najít společenství podle IČO, založit web sami nebo nechat připravit, načíst jednotky z katastru a pozvat sousedy.'],
     '/o-nas' => ['0.4', 'Kdo stojí za službou Společný WEB, proč vznikla a kdo ji provozuje.'],
+    '/proc-my' => ['0.5', 'Proč web SVJ právě u nás: základ zdarma navždy, ceny předem a bez poplatků z plateb, data domu kdykoli ke stažení, web připravíme za Vás. Každý důvod si ověříte sami.'],
     '/bezpecnost' => ['0.5', 'Bezpečnost a ochrana dat webů SVJ: kde jsou data uložena, zálohy, oddělení domů, přihlášení, záznamy o práci správců a export dat.'],
     '/vzory' => ['0.7', 'Vzory dokumentů pro SVJ zdarma: pozvánka na shromáždění, plná moc, prezenční listina, hlasovací lístek per rollam a zápis. Vyplníte v prohlížeči bez registrace.'],
     '/vzory/pozvanka-na-shromazdeni' => ['0.6', 'Vzor pozvánky na shromáždění vlastníků jednotek zdarma: program, místo a čas, vyplnění v prohlížeči a tisk nebo PDF.'],
@@ -661,6 +662,32 @@ function platform_sitemap_xml(): string
             continue;
         }
         $x .= '  <url><loc>' . htmlspecialchars(platform_url($path), ENT_XML1) . '</loc><lastmod>' . $lastmod . '</lastmod><priority>' . $prio . "</priority></url>\n";
+    }
+    // Ukázkový dům (návrh 43): vstupní stránka ukázky, aby ji vyhledávače a AI našly jako ukázku webu SVJ.
+    if ($demo = demo_tenant()) {
+        $x .= '  <url><loc>' . htmlspecialchars(tenant_url($demo, '/'), ENT_XML1) . '</loc><lastmod>' . date('Y-m-d') . "</lastmod><priority>0.6</priority></url>\n";
+    }
+    return $x . "</urlset>\n";
+}
+/**
+ * Název a popis stránek ukázkového domu pro vyhledávače (návrh 43): z výsledku hledání musí být zřejmé, že jde o ukázku
+ * služby se smyšleným domem, ne o skutečné společenství.
+ */
+function demo_seo(string $title): array
+{
+    $service = pset('service_name');
+    return [
+        'title' => ($title !== '' ? $title . ' · ' : '') . 'Ukázkový web SVJ ' . site('name') . ' · ' . $service,
+        'description' => 'Ukázkový web společenství vlastníků na službě ' . $service . ': aktuality, dokumenty, hlasování, platby a revize smyšleného domu. Projděte si ho jako návštěvník, obyvatel i člen výboru.',
+    ];
+}
+/** sitemap.xml ukázkového domu: jen veřejné stránky, které jsou v ukázce zapnuté. */
+function demo_sitemap_xml(): string
+{
+    $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    $pages = ['/' => true, '/aktuality' => feature_on('aktuality'), '/dokumenty' => feature_on('dokumenty'), '/terminy' => feature_on('terminy'), '/kontakty' => feature_on('kontakty')];
+    foreach (array_keys(array_filter($pages)) as $path) {
+        $x .= '  <url><loc>' . htmlspecialchars(absolute_url($path), ENT_XML1) . '</loc><lastmod>' . date('Y-m-d') . "</lastmod></url>\n";
     }
     return $x . "</urlset>\n";
 }

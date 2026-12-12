@@ -1003,6 +1003,8 @@ return [
     'Sdílet inzerát' => 'Share listing',
     'Kopírovat odkaz' => 'Copy link',
     'Odkaz na inzerát' => 'Link to the listing',
+    'Inzerát je na webu domu, který běží na službě {}. Jste ve výboru SVJ?' => 'This listing is on a building website that runs on {}. Are you on a committee of an owners association?',
+    'Web pro Váš dům je v základu zdarma' => 'A website for your building is free in the basic edition',
     'Text pro Bazoš a skupiny' => 'Text for Bazoš and groups',
     'Kopírovat text' => 'Copy text',
     'Inzerát vlastníka jednotky ve společenství {}' => 'Listing by a unit owner in {}',

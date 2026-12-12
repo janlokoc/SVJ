@@ -77,8 +77,9 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= e(!empty($title) ? $title . ' · ' . site('name') : trim(site('name') . ' ' . site('accent'))) ?></title>
-<meta name="description" content="<?= e($GLOBALS['PAGE_META']['description'] ?? site('full') . ' – aktuality, dokumenty a kontakty.') ?>">
+<?php $demoSeo = !empty($GLOBALS['DEMO']) && function_exists('demo_seo') ? demo_seo($title ?? '') : null; ?>
+<title><?= e($demoSeo ? $demoSeo['title'] : (!empty($title) ? $title . ' · ' . site('name') : trim(site('name') . ' ' . site('accent')))) ?></title>
+<meta name="description" content="<?= e($GLOBALS['PAGE_META']['description'] ?? ($demoSeo ? $demoSeo['description'] : site('full') . ' – aktuality, dokumenty a kontakty.')) ?>">
 <?= page_meta_html((array) ($GLOBALS['PAGE_META'] ?? [])) ?>
 <?= favicon_links() ?>
 <link rel="manifest" href="<?= url('/manifest.webmanifest') ?>">
@@ -301,7 +302,8 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Nahlásit problém nebo nápad</a></li>
         <?php if (setting('webmaster_email')): ?><li><a href="mailto:<?= e(setting('webmaster_email')) ?>">Napsat správci webu</a></li><?php endif ?>
-        <?php if (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web běží zdarma na <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
+        <?php if (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web běží zdarma na <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li>
+        <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web domu na <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>
   </div>
   <div class="wrap footer-bottom"><?= theme_switch() ?>

@@ -95,6 +95,9 @@ $service = plan_managed() ? pset('service_name') : '';
         <?php endif ?>
       </section>
 
+      <?php if ($vis === 'public' && !user() && plan_managed()): ?>
+      <p class="hint lst-powered">Inzerát je na webu domu, který běží na službě <?= e(pset('service_name')) ?>. Jste ve výboru SVJ? <a href="<?= e(platform_url('/')) ?>?utm_source=inzerat">Web pro Váš dům je v základu zdarma</a>.</p>
+      <?php endif ?>
       <?php if ($vis === 'public'): ?>
       <section class="card lst-share" id="sdilet">
         <h2>Sdílet inzerát</h2>

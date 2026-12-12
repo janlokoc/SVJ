@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.12.1', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Vzory dokumentů přímo v administraci', 'items' => [
+        ['new', 'V administraci v části Rozhodování jsou Vzory dokumentů: pozvánka na shromáždění, plná moc, prezenční listina, hlasovací lístek per rollam a zápis. Název, adresu a IČO společenství vyplní web sám, Vy doplníte zbytek a vytisknete nebo uložíte jako PDF.'],
+        ['new', 'Weby v placených edicích mají v patičce nenápadný odkaz „Web domu na Společném WEBu“. Kdo ho nechce, vypne ho v Nastavení webu u údajů o domě.'],
+    ]],
     ['version' => '2026.12.11.2', 'date' => '2026-12-11', 'title' => 'Přehlednější administrace a vzory dokumentů', 'items' => [
         ['new', 'Administrace má vlastní lištu a menu podle práce výboru: Přehled, Lidé a jednotky, Finance, Technická správa, Rozhodování, Komunikace a web a Nastavení. Rozbalená je jen oblast, ve které právě jste, nad obsahem je vidět, kde jste (např. Finance › Platby a účetnictví), a na telefonu je dole lišta s hlavními oblastmi.'],
         ['new', 'Funkce, které Vaše edice nemá, jsou v menu šedé se zámkem; Připravujeme je jedna položka v Nastavení.'],

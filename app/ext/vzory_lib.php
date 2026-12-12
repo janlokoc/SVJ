@@ -59,3 +59,12 @@ const VZORY_SOURCES = [
     ['Občanský zákoník, § 1205–1210 (shromáždění)', 'https://businesscenter.podnikatel.cz/pravo/zakony/obcansky-zakonik/f4582773/'],
     ['Občanský zákoník, § 1211–1214 (rozhodování mimo zasedání)', 'https://businesscenter.podnikatel.cz/pravo/zakony/obcansky-zakonik/f6774552/'],
 ];
+
+// Administrace domu: stejné vzory předvyplněné údaji domu (app/ext/routes_vzory_dum.php).
+$GLOBALS['EXT_ADMIN_NAV']['/admin/vzory'] = ['Vzory dokumentů', 'Obsah webu'];
+
+/** Údaje domu, které se do vzoru v administraci vyplní samy (název, sídlo, IČO, dnešní datum pozvánky). */
+function vzory_house_prefill(): array
+{
+    return array_filter(['svj' => site('full'), 'sidlo' => setting('address'), 'ico' => setting('ico'), 'odeslano' => date('Y-m-d')], fn($v) => $v !== '');
+}

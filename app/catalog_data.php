@@ -73,7 +73,7 @@ return [
         ['key' => 'ankety', 'name' => 'Ankety', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/ankety'],
             'problem' => 'Na termín brigády nebo barvu chodby se ptáte po jednom.',
             'gain' => 'Rychlý dotaz na sousedy s výsledkem hned, bez právní váhy hlasování.'],
-        ['key' => 'shromazdeni', 'help' => 'shromazdeni', 'name' => 'Shromáždění a termíny', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/shromazdeni', '/admin/terminy'],
+        ['key' => 'shromazdeni', 'help' => 'shromazdeni', 'name' => 'Shromáždění a termíny', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/shromazdeni', '/admin/terminy', '/admin/vzory'],
             'problem' => 'Až v den shromáždění zjistíte, že nebude usnášeníschopné.',
             'gain' => 'Vlastníci potvrdí účast předem, plné moci a prezenční listina jsou připravené k tisku, termíny jdou do kalendáře v telefonu.'],
         ['key' => 'shromazdeni-online', 'help' => 'shromazdeni-online', 'name' => 'Shromáždění online', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/shromazdeni-online'],

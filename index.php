@@ -128,7 +128,7 @@ if (platform_enabled()) {
         if ($PATH === '/robots.txt') {
             header('Content-Type: text/plain; charset=utf-8');
             header('Cache-Control: public, max-age=86400');
-            echo tenant_robots_txt();
+            echo tenant_robots_txt() . (!empty($tenantRow['demo']) && !is_staging() ? 'Sitemap: ' . tenant_url($tenantRow, '/sitemap.xml') . "\n" : '');
             exit;
         }
     }

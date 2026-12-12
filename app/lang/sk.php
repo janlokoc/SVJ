@@ -1003,6 +1003,8 @@ return [
     'Sdílet inzerát' => 'Zdieľať inzerát',
     'Kopírovat odkaz' => 'Kopírovať odkaz',
     'Odkaz na inzerát' => 'Odkaz na inzerát',
+    'Inzerát je na webu domu, který běží na službě {}. Jste ve výboru SVJ?' => 'Inzerát je na webe domu, ktorý beží na službe {}. Ste vo výbore SVJ?',
+    'Web pro Váš dům je v základu zdarma' => 'Web pre Váš dom je v základe zadarmo',
     'Text pro Bazoš a skupiny' => 'Text pre Bazoš a skupiny',
     'Kopírovat text' => 'Kopírovať text',
     'Inzerát vlastníka jednotky ve společenství {}' => 'Inzerát vlastníka jednotky v spoločenstve {}',

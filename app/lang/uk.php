@@ -1003,6 +1003,8 @@ return [
     'Sdílet inzerát' => 'Поділитися оголошенням',
     'Kopírovat odkaz' => 'Копіювати посилання',
     'Odkaz na inzerát' => 'Посилання на оголошення',
+    'Inzerát je na webu domu, který běží na službě {}. Jste ve výboru SVJ?' => 'Оголошення розміщене на сайті будинку, який працює на сервісі {}. Ви у правлінні ОСББ?',
+    'Web pro Váš dům je v základu zdarma' => 'Сайт для Вашого будинку в базовій версії безкоштовний',
     'Text pro Bazoš a skupiny' => 'Текст для Bazoš і груп',
     'Kopírovat text' => 'Копіювати текст',
     'Inzerát vlastníka jednotky ve společenství {}' => 'Оголошення власника квартири в об’єднанні {}',

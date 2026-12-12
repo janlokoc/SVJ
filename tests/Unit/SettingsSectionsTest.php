@@ -16,7 +16,7 @@ final class SettingsSectionsTest extends TestCase
     /** Pole formuláře před rozdělením na části (12/2026) – každé právě jednou. */
     private const FIELDS = ['account', 'address', 'ai_assistant_data', 'ai_docread', 'ai_enabled', 'ai_house_context', 'ai_model', 'ai_resident_cap', 'ai_residents',
         'ai_translate', 'emergency_note', 'forum_note', 'ico', 'intro', 'invite_by_tenants', 'invite_days', 'invite_enabled', 'invite_kind', 'invite_max', 'logo',
-        'logo_remove', 'mail_from', 'mail_from_name', 'mail_reply_to', 'mail_tracking', 'meeting_negative', 'meeting_negative_ref', 'privacy_text', 'quorum_percent',
+        'logo_remove', 'mail_from', 'mail_from_name', 'mail_reply_to', 'mail_tracking', 'meeting_negative', 'meeting_negative_ref', 'powered_hide', 'privacy_text', 'quorum_percent',
         'sekce', 'site_accent', 'site_entrances', 'site_festive', 'site_full', 'site_glass', 'site_lang', 'site_look', 'site_name', 'site_style', 'site_tagline',
         'site_title', 'site_unit_prefix', 'site_url', 'webmaster_email'];
 

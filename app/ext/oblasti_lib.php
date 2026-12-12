@@ -77,3 +77,25 @@ function service_start_steps(): array
         ['Předejte výboru agendu', 'Revize, smlouvy, shromáždění a platby si web pohlídá sám. Na přehledu administrace výbor vždy uvidí, co je potřeba udělat.'],
     ];
 }
+
+/**
+ * Důvody na stránce „Proč my“: [nadpis, text, odkaz k ověření, popis odkazu]. Jen to, co si návštěvník ověří na webu služby –
+ * žádné reference, počty zákazníků ani srovnání s konkrétní konkurencí.
+ */
+function service_why_reasons(): array
+{
+    $demo = demo_tenant();
+    $r = [
+        ['Základ je zdarma navždy', 'Edice Zdarma nemá časový limit ani skryté poplatky. Placené edice si ' . PLAN_TRIAL_DAYS . ' dní vyzkoušíte bez platby.', url('/cenik'), 'Ceník a srovnání edic'],
+        ['Ceny znáte předem', ucfirst(platform_price_line()) . '. Cena nezávisí na počtu plateb ani na tom, kolik vlastníků web používá, a z plateb vlastníků si nic nebereme.', url('/cenik'), 'Ceník'],
+        ['Web připravíme za Vás', 'Stačí IČO a e-mail. Název, adresu a členy výboru načteme z veřejného rejstříku a odkaz k prvnímu přihlášení pošleme obvykle do jednoho pracovního dne. Převod dokumentů ze starého webu je zdarma.', url('/jak-zacit'), 'Jak začít'],
+        ['Data jsou Vaše', 'Každý dům má data oddělená od ostatních. Výbor si je může kdykoli stáhnout a při odchodu si je odnese; nikomu je neprodáváme.', url('/bezpecnost'), 'Bezpečnost a ochrana dat'],
+        ['Web pro sousedy i nástroj pro výbor', 'Veřejný web domu s aktualitami a dokumenty a k němu administrace: shromáždění s hlasováním podle podílů, platby, revize, závady a měsíční informace o spotřebě.', url('/funkce'), 'Přehled všech funkcí'],
+        ['Vidíte, co se mění', 'Každou novou funkci a opravu zapisujeme s datem. Plánované odstávky ohlašujeme předem a cílíme na dostupnost 99,5 % měsíčně.', url('/novinky'), 'Novinky a stav služby'],
+        ['Víte, kdo za službou stojí', 'Provozovatel je uvedený jménem a IČO a můžete mu napsat přímo. Když něco nefunguje, hlášení jde rovnou tomu, kdo to opraví.', url('/o-nas'), 'O nás'],
+    ];
+    if ($demo) {
+        $r[] = ['Vyzkoušíte si to bez registrace', 'Ukázkový dům si projdete jako návštěvník, obyvatel i člen výboru. Uvidíte přesně to, co dostane Vaše společenství.', tenant_url($demo, '/vstup'), 'Ukázkový web'];
+    }
+    return $r;
+}

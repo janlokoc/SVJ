@@ -1003,6 +1003,8 @@ return [
     'Sdílet inzerát' => 'Chia sẻ tin đăng',
     'Kopírovat odkaz' => 'Sao chép liên kết',
     'Odkaz na inzerát' => 'Liên kết đến tin đăng',
+    'Inzerát je na webu domu, který běží na službě {}. Jste ve výboru SVJ?' => 'Tin đăng nằm trên trang web của tòa nhà chạy trên dịch vụ {}. Bạn ở trong ban quản trị SVJ?',
+    'Web pro Váš dům je v základu zdarma' => 'Trang web cho tòa nhà của bạn miễn phí ở gói cơ bản',
     'Text pro Bazoš a skupiny' => 'Văn bản cho Bazoš và các nhóm',
     'Kopírovat text' => 'Sao chép văn bản',
     'Inzerát vlastníka jednotky ve společenství {}' => 'Tin đăng của chủ căn hộ thuộc {}',

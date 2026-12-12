@@ -16,3 +16,7 @@ if ($METHOD === 'GET' && $PATH === '/jak-zacit') {
     render('ext/oblasti/start', ['title' => 'Jak začít', 'steps' => service_start_steps(), 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
     exit;
 }
+if ($METHOD === 'GET' && $PATH === '/proc-my') {
+    render('ext/oblasti/why', ['title' => 'Proč my', 'reasons' => service_why_reasons(), 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
+    exit;
+}

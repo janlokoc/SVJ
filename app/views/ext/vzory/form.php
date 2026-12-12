@@ -34,6 +34,7 @@ $val = fn(string $n) => '<span data-vz="' . e($n) . '" data-vz-empty="………�
       <?php foreach (VZORY_SOURCES as $i => [$sl, $su]): ?><?= $i ? ' · ' : '' ?><a href="<?= e($su) ?>" rel="noopener" target="_blank"><?= e($sl) ?></a><?php endforeach ?>. Vzor není právní rada.</p>
     <div class="card card-soft"><p><strong>Jednodušeji na webu domu:</strong> <?= e($vApp) ?></p>
       <p class="actions"><?php if ($open): ?><a class="btn" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?> <a class="btn btn-ghost" href="<?= url('/funkce/rozhodovani') ?>">Shromáždění a rozhodování</a></p></div>
+    <p class="muted">Už web domu u nás máte? Stejný vzor s předvyplněným názvem, adresou a IČO Vašeho společenství najdete po <a href="<?= url('/prihlaseni') ?>">přihlášení</a> v administraci: Rozhodování → Vzory dokumentů.</p>
     <p><a href="<?= url('/vzory') ?>">← Další vzory</a></p>
   </div>
 </section>
