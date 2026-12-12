@@ -107,6 +107,87 @@ final class ServiceAreasTest extends TestCase
         $this->assertStringContainsString('[data-vzor]', (string) file_get_contents($root . '/assets/app.js'));
     }
 
+    /**
+     * Průvodce pro výbory: každý článek má soubor, adresu, kterou směrovač přijme, zdroje jen z primárních pramenů
+     * (znění předpisů, stránky úřadů), odkazy na existující stránky a klíčové lhůty ze zákona (12/2026).
+     */
+    public function testGuideArticles(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $allowedHosts = ['www.zakonyprolidi.cz', 'businesscenter.podnikatel.cz', 'www.cssz.gov.cz', 'www.e-sbirka.cz', 'e-sbirka.gov.cz',
+            'mpsv.gov.cz', 'www.mpo.gov.cz', 'mmr.gov.cz', 'www.cuzk.cz', 'justice.cz', 'www.justice.cz', 'financnisprava.gov.cz', 'portal.gov.cz'];
+        $titles = [];
+        foreach (PRUVODCE as $slug => $a) {
+            [$title, $desc, $date, $sources, $related] = $a;
+            $this->assertMatchesRegularExpression('~^[a-z-]+$~', $slug, 'adresu článku musí přijmout směrovač');
+            $this->assertFileExists($root . '/app/views/ext/pruvodce/' . $slug . '.php');
+            $this->assertNotSame('', trim($title), $slug);
+            $this->assertNotContains($title, $titles, $slug . ': nadpis se neopakuje');
+            $titles[] = $title;
+            $this->assertGreaterThan(60, mb_strlen($desc), $slug . ': popis');
+            $this->assertLessThanOrEqual('2026-12-31', $date, $slug);
+            foreach ($sources as $src) {
+                $this->assertCount(2, $src, $slug . ': zdroj je [název, adresa]');
+                $this->assertNotSame('', trim($src[0]), $slug);
+                $this->assertStringStartsWith('https://', $src[1], $slug);
+                $this->assertContains(parse_url($src[1], PHP_URL_HOST), $allowedHosts, $slug . ': zdroj jen znění předpisu nebo stránka úřadu – ' . $src[1]);
+            }
+            foreach ($related as [$label, $path]) {
+                $this->assertNotSame('', trim($label), $slug);
+                $this->assertArrayHasKey($path, PLATFORM_SEO_PAGES, $slug . ': související odkaz vede na existující stránku – ' . $path);
+            }
+            $GLOBALS['PLATFORM_JSONLD'] = [];
+            $html = $this->renderView('ext/pruvodce/article', ['title' => $title, 'slug' => $slug, 'a' => $a]);
+            $this->assertStringContainsString('<h2>', $html, $slug);
+            $this->assertStringContainsString('§ ', $html, $slug . ': článek odkazuje na paragrafy');
+            $this->assertStringContainsString(e($a[5] ?? 'Paragrafy bez dalšího označení jsou z občanského zákoníku'), $html, $slug . ': je řečeno, ze kterého předpisu paragrafy jsou');
+            $this->assertStringContainsString('ne právní rada', $html, $slug);
+            $this->assertSame(array_map(fn($x) => $x[1], $sources), $GLOBALS['PLATFORM_JSONLD'][0]['citation'], $slug);
+            foreach ($sources as [, $srcUrl]) {
+                $this->assertStringContainsString('href="' . e($srcUrl) . '"', $html, $slug);
+            }
+            preg_match_all('~/pruvodce/([a-z-]+)"~', $html, $m);
+            foreach ($m[1] as $linked) {
+                $this->assertArrayHasKey($linked, PRUVODCE, $slug . ': odkaz na neexistující článek ' . $linked);
+            }
+            $body = (string) file_get_contents($root . '/app/views/ext/pruvodce/' . $slug . '.php');
+            $this->assertDoesNotMatchRegularExpression('~\d[\d\s]*(Kč|korun)\s*(měsíčně|ročně|bez DPH)~u', $body, $slug . ': článek neuvádí ceny');
+        }
+        // Klíčové lhůty a čísla ze zákona – při změně předpisu se článek i test upraví zároveň.
+        $facts = [
+            'informace-o-spotrebe-tepla-a-vody' => ['§ 8a', 'do konce následujícího kalendářního měsíce', '25 pracovních dnů', '1. ledna 2027', 'nelze zahrnout do nákladů na služby', 'prokazatelně vyrozumí'],
+            'online-a-hybridni-shromazdeni' => ['výslovně neupravují', '§ 1200 odst. 2 písm. d)', '§ 158 odst. 2', '§ 1212', 'stanov'],
+            'odmeny-vyboru-a-jmhz' => ['od 1. do 20. dne', '§ 1208 písm. b)', 'na každou jednotku stejně', '8 dnů', 'jen elektronicky'],
+            'kontrola-systemu-vytapeni' => ['nad 70 kW', 'do 3 let', 'nejméně jednou za 5 let', 'energetický specialista', '§ 6a'],
+            'vyuctovani-sluzeb' => ['do 4 měsíců', 'do 30 dnů', '50 Kč za každý započatý den prodlení', '§ 7 odst. 1', '§ 8 odst. 2'],
+            'predani-agendy-novemu-vyboru' => ['§ 160', 'uplynutím dvou měsíců', '§ 159', 'bez zbytečného odkladu', 'ne zákonná povinnost'],
+            'zapis-zmen-do-rejstriku' => ['bez zbytečného odkladu', 'do 15 dnů', 'do 5 pracovních dnů', 'úředně ověřen', 'úplné znění', 'do 100 000 Kč'],
+            'dluhy-pri-prodeji-bytu' => ['§ 1186', 'měl a mohl zjistit', 'ručí převodce', 'bez zbytečného odkladu'],
+            'prispevky-na-spravu-domu' => ['§ 1180', 'na každou jednotku stejně', '§ 1208 písm. c)', 'nebylo-li v prohlášení určeno jinak'],
+        ];
+        foreach ($facts as $slug => $needles) {
+            $this->assertArrayHasKey($slug, PRUVODCE);
+            $this->assertSame('2026-12-12', PRUVODCE[$slug][2], $slug);
+            $body = (string) file_get_contents($root . '/app/views/ext/pruvodce/' . $slug . '.php');
+            foreach ($needles as $needle) {
+                $this->assertStringContainsString($needle, $body, $slug . ': ' . $needle);
+            }
+        }
+        // Co zákon nechává na stanovách, článek říká výslovně.
+        foreach (array_keys($facts) as $slug) {
+            $body = (string) file_get_contents($root . '/app/views/ext/pruvodce/' . $slug . '.php');
+            if (!in_array($slug, ['kontrola-systemu-vytapeni', 'odmeny-vyboru-a-jmhz'], true)) {
+                $this->assertMatchesRegularExpression('~stanov~u', $body, $slug);
+            }
+        }
+        $index = $this->renderView('ext/pruvodce/index', ['title' => 'Průvodce pro výbory SVJ']);
+        foreach (PRUVODCE as $slug => $a) {
+            $this->assertStringContainsString('/pruvodce/' . $slug . '"', $index, $slug . ': článek je v seznamu');
+            $this->assertStringContainsString(e($a[0]), $index);
+        }
+        $GLOBALS['PLATFORM_JSONLD'] = [];
+    }
+
     private function renderView(string $view, array $vars): string
     {
         extract($vars);

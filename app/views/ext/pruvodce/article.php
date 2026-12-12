@@ -1,5 +1,6 @@
-<?php /* Web služby: jeden článek průvodce. $slug, $a (PRUVODCE) */
+<?php /* Web služby: jeden článek průvodce. $slug, $a (PRUVODCE); $a[5] = věta, ze kterého předpisu jsou paragrafy bez označení (výchozí občanský zákoník). */
 [$aTitle, $aDesc, $aDate, $aSources, $aRelated] = $a;
+$aLaw = $a[5] ?? 'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).';
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $aTitle, 'description' => $aDesc, 'inLanguage' => 'cs',
     'dateModified' => $aDate, 'mainEntityOfPage' => platform_url('/pruvodce/' . $slug), 'publisher' => ['@type' => 'Organization', 'name' => pset('service_name')],
     'citation' => array_map(fn($s) => $s[1], $aSources)];
@@ -11,7 +12,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
 <article class="wrap lp-section narrow guide-article">
   <h1><?= e($aTitle) ?></h1>
   <p class="lead"><?= e($aDesc) ?></p>
-  <p class="muted">Ověřeno k <?= cz_date($aDate) ?> podle znění zákona uvedeného dole. Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).</p>
+  <p class="muted">Ověřeno k <?= cz_date($aDate) ?> podle znění zákona uvedeného dole. <?= e($aLaw) ?></p>
   <?php require __DIR__ . '/' . $slug . '.php'; ?>
   <aside class="card card-soft guide-sources">
     <h2 class="h3">Zdroje</h2>
