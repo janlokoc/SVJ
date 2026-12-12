@@ -111,4 +111,37 @@ final class UvodNahledTest extends TestCase
         $this->assertStringContainsString("\$PATH === '/povinnosti-vyboru'", (string) file_get_contents($root . '/app/ext/site_oblasti.php'));
         $this->assertStringContainsString("url('/povinnosti-vyboru')", (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
     }
+
+    /** Ukázka s názvem domu návštěvníka: jen v jeho relaci, jen název a sídlo, jen z rejstříku podle IČO. */
+    public function testDemoCarriesVisitorsHouseNameOnlyInDemoSession(): void
+    {
+        $keepSession = $_SESSION ?? [];
+        $keepDemo = $GLOBALS['DEMO'] ?? false;
+        try {
+            $realName = setting('site_name');
+            $this->fake($this->svj(), null);
+            $this->assertTrue(demo_house_pick(self::ICO));
+            $GLOBALS['DEMO'] = false;
+            $this->assertSame($realName, setting('site_name'), 'mimo ukázku se nic nepřepisuje');
+            $GLOBALS['DEMO'] = true;
+            $this->assertSame('SVJ Zkušební 99, Brno', setting('site_name'));
+            $this->assertSame('Zkušební 99, Brno', site('title'));
+            $this->assertSame('Zkušební 99, 60200 Brno', setting('address'));
+            $this->assertSame(['demo_house'], array_keys(demo_session_keep()), 'dům přežije přepnutí pohledu');
+            $this->assertFalse(demo_house_pick('0'), 'volbu jde zrušit');
+            $this->assertSame($realName, setting('site_name'));
+            $this->assertFalse(demo_house_pick('<b>Libovolný text</b>'), 'jiný text než IČO se nepřijme');
+            $this->fake($this->svj(['pravniForma' => '112']));
+            $this->assertFalse(demo_house_pick(self::ICO), 'jen společenství vlastníků');
+        } finally {
+            $_SESSION = $keepSession;
+            $GLOBALS['DEMO'] = $keepDemo;
+        }
+        $index = (string) file_get_contents(dirname(__DIR__, 2) . '/index.php');
+        $block = substr($index, strpos($index, "isset(\$_GET['dum'])"), 400);
+        $this->assertStringContainsString('ares_rate_ok()', $block);
+        $this->assertStringContainsString("redirect('/vstup')", $block, 'IČO nezůstane v adrese');
+        $this->assertSame(3, substr_count($index, 'demo_session_keep()'));
+        $this->assertStringContainsString('smyšlené', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php'));
+    }
 }

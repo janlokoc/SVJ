@@ -860,6 +860,11 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     box.hidden = false;
     // s náhledem je hlavním tlačítkem „Připravte nám tento web“; obecné tlačítko pod ním by bylo druhé stejné
     document.querySelectorAll('.lpx-hero .actions > .btn:not(.btn-ghost)').forEach((b) => { b.hidden = true; });
+    // ukázka ponese název a sídlo nalezeného domu (předává se jen IČO, název si ukázka načte z rejstříku sama)
+    document.querySelectorAll('.lpx-hero .actions > .btn-ghost').forEach((b) => {
+      b.dataset.href = b.dataset.href || b.getAttribute('href');
+      if (/^\d{8}$/.test(d.ico || '')) { b.setAttribute('href', b.dataset.href + (b.dataset.href.includes('?') ? '&' : '?') + 'dum=' + d.ico); b.textContent = 'Prohlédnout ukázku s názvem Vašeho domu'; }
+    });
     say('Takhle by web Vašeho domu začínal. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
     box.scrollIntoView({ block: 'nearest' });
   };

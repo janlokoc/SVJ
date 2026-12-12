@@ -69,3 +69,39 @@ function landing_preview_signup(string $raw): ?array
     return ['name' => mb_substr($p['name'], 0, 120), 'slug' => prep_free_slug($p['name']), 'address' => mb_substr($p['address'], 0, 200), 'ico' => $p['ico'],
         'full' => mb_substr($p['full'], 0, 200), 'look' => 'les', 'style' => 'klasik'];
 }
+
+/*
+ * Ukázka s názvem domu návštěvníka (12/2026): po nalezení SVJ na úvodní stránce nese ukázkový web jeho název a sídlo.
+ * Platí jen pro relaci návštěvníka, nic se neukládá a obsah ukázky zůstává smyšlený. Do ukázky se předává jen IČO –
+ * název si web načte z ARES sám, takže pod značkou služby nejde zobrazit libovolný text.
+ */
+
+/** Zvolí dům pro ukázku podle IČO ('0' nebo neplatné IČO volbu zruší). Vrací, zda je dům nastaven. */
+function demo_house_pick(string $raw): bool
+{
+    unset($_SESSION['demo_house']);
+    $p = ares_ico((string) preg_replace('/\s+/', '', $raw)) !== null ? landing_preview($raw, false) : ['ok' => false];
+    if (empty($p['ok']) || !empty($p['exists'])) {
+        return false;
+    }
+    $_SESSION['demo_house'] = ['ico' => $p['ico'], 'name' => mb_substr($p['name'], 0, 120), 'title' => mb_substr(ares_short_name($p['full']), 0, 120),
+        'full' => mb_substr($p['full'], 0, 200), 'address' => mb_substr($p['address'], 0, 200)];
+    return true;
+}
+
+/** Nastavení webu, která ukázka návštěvníkovi přepíše údaji jeho domu ([] bez zvoleného domu nebo mimo ukázku). */
+function demo_house_settings(): array
+{
+    $h = $_SESSION['demo_house'] ?? null;
+    if (empty($GLOBALS['DEMO']) || !is_array($h) || ($h['name'] ?? '') === '') {
+        return [];
+    }
+    return ['site_name' => (string) $h['name'], 'site_title' => (string) $h['title'], 'site_accent' => '', 'site_full' => (string) $h['full'],
+        'site_tagline' => 'Společenství vlastníků jednotek', 'address' => (string) $h['address']];
+}
+
+/** Co z relace ukázky přežije přepnutí pohledu (návštěvník / obyvatel / správce): zvolená edice a dům návštěvníka. */
+function demo_session_keep(): array
+{
+    return array_intersect_key($_SESSION, ['demo_edition' => 1, 'demo_house' => 1]);
+}

@@ -152,6 +152,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?php if (!empty($GLOBALS['DEMO'])): ?>
 <div class="demo-bar" translate="no"><div class="wrap">
   <span class="demo-intro"><?php if (!empty($_SESSION['partner'])): ?><a class="demo-back" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?> Zpět do partnerského portálu</a><?php else: ?><a class="demo-back" href="<?= e(platform_url('/')) ?>"><?= icon('arrow') ?> Zpět na <?= e(pset('service_name')) ?></a><?php endif ?> <span><strong>Ukázkový web.</strong> Vše si proklikejte, změny se neukládají.</span></span>
+  <?php if (!empty($_SESSION['demo_house'])): ?><span class="demo-house">Ukázka nese název Vašeho domu. Lidé, dokumenty a čísla jsou smyšlené. <a href="<?= url('/vstup') ?>?dum=0">Vrátit ukázkový název</a></span><?php endif ?>
   <span class="demo-actions">Dívat se jako
     <form method="post" action="<?= url('/demo-prihlaseni') ?>"><?= csrf_field() ?><input type="hidden" name="jako" value="host"><button class="btn btn-small<?= !$u ? '' : ' btn-ghost' ?>" type="submit">návštěvník</button></form>
     <form method="post" action="<?= url('/demo-prihlaseni') ?>"><?= csrf_field() ?><input type="hidden" name="jako" value="resident"><button class="btn btn-small<?= $u && $u['role'] !== 'admin' ? '' : ' btn-ghost' ?>" type="submit">obyvatel</button></form>

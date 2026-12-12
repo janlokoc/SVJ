@@ -371,6 +371,14 @@ $GLOBALS['DEMO'] = TENANT !== '' && !empty($tenantRow['demo']);
 // Ukázkový web nemá účty s heslem: místo přihlášení nabídne vstup jedním kliknutím jako obyvatel nebo jako správce.
 // Rozcestník /vstup se ukáže vždy (odkaz „Prohlédnout ukázku“ vede sem), přihlašovací stránky jen nepřihlášenému.
 if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/vstup') {
+    // Z náhledu na úvodní stránce (?dum=IČO): ukázka ponese název a sídlo domu návštěvníka; ?dum=0 vrátí ukázkový název.
+    if (isset($_GET['dum']) && is_string($_GET['dum'])) {
+        $picked = ($_GET['dum'] === '0' || ares_rate_ok()) && demo_house_pick(mb_substr($_GET['dum'], 0, 20));
+        if ($picked && function_exists('signup_stat')) {
+            signup_stat('nahled:ukazka');
+        }
+        redirect('/vstup');
+    }
     render('demo_login', ['title' => 'Vstup do ukázky']);
     exit;
 }
@@ -378,12 +386,10 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/vstup') {
 if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/demo-vstup') {
     $who = one("SELECT * FROM users WHERE role = 'admin' AND active = 1 AND email LIKE 'ukazka-partner@%'") ?? one("SELECT * FROM users WHERE role = 'admin' AND active = 1 ORDER BY id LIMIT 1");
     if ($who) {
-        $edition = $_SESSION['demo_edition'] ?? null;
+        $keep = demo_session_keep();
         login_user($who);
         $_SESSION['partner'] = 'Ukázková správa domů s.r.o.';
-        if ($edition) {
-            $_SESSION['demo_edition'] = $edition;
-        }
+        $_SESSION += $keep;
     }
     $next = (string) ($_GET['k'] ?? '');
     redirect(partner_next_ok($next) ? $next : (ctype_digit((string) ($_GET['zavada'] ?? '')) ? '/admin/zavady?f=vse#z' . (int) $_GET['zavada'] : '/admin'));
@@ -408,18 +414,15 @@ if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni') {
         }
         if (post('jako') === 'host') {
             // Návštěvník bez účtu: odhlásit a ukázat veřejnou část webu.
-            $edition = $_SESSION['demo_edition'] ?? null;   // zvolená edice zůstává i po odhlášení
-            $_SESSION = $edition ? ['demo_edition' => $edition] : [];
+            $_SESSION = demo_session_keep();   // zvolená edice a dům návštěvníka zůstávají i po odhlášení
             session_regenerate_id(true);
             redirect('/');
         }
         $role = post('jako') === 'admin' ? 'admin' : 'resident';
         if ($demoUser = one('SELECT * FROM users WHERE role = ? AND active = 1 ORDER BY id LIMIT 1', [$role])) {
-            $edition = $_SESSION['demo_edition'] ?? null;
+            $keep = demo_session_keep();
             login_user($demoUser);
-            if ($edition) {
-                $_SESSION['demo_edition'] = $edition;
-            }
+            $_SESSION += $keep;
         }
         redirect($role === 'admin' ? '/admin' : '/');
     }

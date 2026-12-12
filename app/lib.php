@@ -802,6 +802,10 @@ function setting(string $key, string $default = ''): string
     if ($cache === null || $key === '__reset') {
         $cache = array_column(all('SELECT `key`, value FROM settings'), 'value', 'key');
     }
+    // Ukázka s názvem domu návštěvníka: jen název a sídlo, jen v jeho relaci (app/ext/nahled_lib.php).
+    if (!empty($GLOBALS['DEMO']) && !empty($_SESSION['demo_house']) && function_exists('demo_house_settings') && isset(demo_house_settings()[$key])) {
+        return demo_house_settings()[$key];
+    }
     return $cache[$key] ?? $default;
 }
 

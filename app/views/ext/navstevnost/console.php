@@ -23,7 +23,7 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
   <ul class="stats-kpi">
     <li><strong><?= $nf2($o['demo_total']) ?></strong> vstupů do ukázky<?php if ($o['demo']): ?> <small class="muted">(<?= e(implode(', ', array_map(fn($d) => $d['n'] . ' ' . $d['label'], $o['demo']))) ?>)</small><?php endif ?></li>
     <li><strong><?= $nf2($o['leads']) ?></strong> kontaktů „Ozvěte se mi“ <small class="muted">(v <a href="<?= url('/obchod') ?>">Obchodu</a>)</small></li>
-    <?php if (!empty($o['previews'])): ?><li>Náhled webu podle IČO na úvodní stránce: <strong><?= $nf2($o['previews']) ?></strong> zobrazení, <strong><?= $nf2($o['preview_signups'] ?? 0) ?></strong> pokračovalo do registrace</li><?php endif ?>
+    <?php if (!empty($o['previews'])): ?><li>Náhled webu podle IČO na úvodní stránce: <strong><?= $nf2($o['previews']) ?></strong> zobrazení, <strong><?= $nf2($o['preview_signups'] ?? 0) ?></strong> pokračovalo do registrace, <strong><?= $nf2($o['preview_demos'] ?? 0) ?></strong> do ukázky se svým názvem</li><?php endif ?>
     <?php foreach ($o['offers'] ?? [] as $of): ?><li>Nabídka „<?= e($of['label']) ?>“: <strong><?= $nf2($of['clicks']) ?></strong> prokliků do registrace, <strong><?= $nf2($of['sites']) ?></strong> založených webů</li><?php endforeach ?>
   </ul>
   <?php if ($o['reasons']): ?><p><strong>Co lidi zastavilo:</strong> <?= e(implode(' · ', array_map(fn($r) => $r['label'] . ' ' . $r['n'] . '×', $o['reasons']))) ?></p><?php endif ?>

@@ -611,6 +611,8 @@ div.stat:hover { border-color: var(--line); }
 .lpx-hero-unit { color: var(--muted); }
 .lpx-ai-short { max-width: 46rem; }
 .lpx-more-duties { padding-block: 0; }
+.demo-house { flex: 1 1 100%; font-size: .9rem; }
+.demo-house a { color: inherit; }
 .lp-stack { position: relative; padding: 0 0 2.5rem 2.5rem; }
 .lp-stack .mini:first-child { transform: rotate(-2deg); }
 .lp-stack .mini:last-child { position: absolute; width: 62%; right: -.5rem; bottom: 0; transform: rotate(3deg); }
