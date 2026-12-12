@@ -13,7 +13,7 @@ final class PlatformFooterTest extends TestCase
         $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php');
         $this->assertStringNotContainsString('footer-links', $s);
         preg_match_all('~<h2 class="footer-head">([^<]+)</h2>~', $s, $m);
-        $this->assertSame(['Služba', 'Smlouvy a bezpečnost', 'Kontakt a podpora'], $m[1]);
+        $this->assertSame(['Funkce', 'Služba', 'Pro výbory', 'Smlouvy a bezpečnost', 'Kontakt a podpora'], $m[1]);
         foreach (['/cenik', '/registrace', '/podminky', '/ochrana-udaju', '/zpracovani-udaju', '/bezpecnost', '/hlaseni', '/sprava', '/funkce', '/pro-spravce'] as $path) {
             $this->assertStringContainsString("url('$path')", $s, $path);
             $this->assertContains(trim($path, '/'), PLATFORM_PATHS, $path . ' je stránka služby');

@@ -52,21 +52,22 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
       <?php $op = operator(); if ($op['name'] !== ''): ?><p><?= e($op['name']) ?><?= $op['address'] !== '' ? ', ' . e($op['address']) : '' ?><?= $op['ico'] !== '' ? '<br>IČO ' . e($op['ico']) : '' ?><?= $op['phone'] !== '' ? ' · ' . e($op['phone']) : '' ?></p><?php endif ?>
     </div>
     <nav class="footer-cols" aria-label="Patička">
+      <div><h2 class="footer-head">Funkce</h2><ul>
+        <li><a href="<?= url('/funkce') ?>">Přehled všech funkcí</a></li>
+        <?php foreach (SERVICE_AREAS as $fArea => $fA): ?><li><a href="<?= url('/funkce/' . $fArea) ?>"><?= e($fA[2]) ?></a></li><?php endforeach ?></ul></div>
       <div><h2 class="footer-head">Služba</h2><ul>
-        <li><a href="<?= url('/funkce') ?>">Funkce</a></li>
         <li><a href="<?= url('/cenik') ?>">Ceník</a></li>
         <li><a href="<?= url('/pro-spravce') ?>">Pro správcovské firmy</a></li>
-        <?php foreach (SERVICE_AREAS as $fArea => $fA): ?><li><a href="<?= url('/funkce/' . $fArea) ?>"><?= e($fA[2]) ?></a></li><?php endforeach ?>
-        <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
-        <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li>
+        <li><a href="<?= url('/jak-zacit') ?>">Jak začít</a></li>
+        <li><a href="<?= url('/o-nas') ?>">O nás</a></li>
         <li><a href="<?= url('/cenik') ?>#pripravujeme">Připravujeme</a></li>
         <li><a href="<?= url('/novinky') ?>">Novinky<?= function_exists('app_version') && app_version() !== '' ? ' <small>(verze ' . e(app_version()) . ')</small>' : '' ?></a></li>
-        <?php if (pset_int('referral_reward', 0, 100000)): ?><li><a href="<?= url('/doporuceni') ?>">Doporučte nás</a></li><?php endif ?>
-        <li><a href="<?= url('/jak-zacit') ?>">Jak začít</a></li>
+        <?php if (pset_int('referral_reward', 0, 100000)): ?><li><a href="<?= url('/doporuceni') ?>">Doporučte nás</a></li><?php endif ?></ul></div>
+      <div><h2 class="footer-head">Pro výbory</h2><ul>
         <li><a href="<?= url('/pruvodce') ?>">Průvodce pro výbory</a></li>
         <li><a href="<?= url('/vzory') ?>">Vzory dokumentů zdarma</a></li>
-        <li><a href="<?= url('/o-nas') ?>">O nás</a></li>
-        <li><a href="<?= url('/registrace') ?>">Založit web</a></li></ul></div>
+        <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
+        <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li></ul></div>
       <div><h2 class="footer-head">Smlouvy a bezpečnost</h2><ul>
         <li><a href="<?= url('/podminky') ?>">Obchodní podmínky</a></li>
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
