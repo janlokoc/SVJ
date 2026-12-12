@@ -38,7 +38,7 @@ final class LandingToneTest extends TestCase
         $src = $this->src();
         $pos = strpos($src, 'class="lpx-hero-price"');
         $this->assertNotFalse($pos);
-        $this->assertLessThan(strpos($src, 'lpx-hero-steps'), $pos, 'cena je v úvodu, ne až u ceníku');
+        $this->assertLessThan(strpos($src, 'id="odecty"'), $pos, 'cena je v úvodu, ne až u ceníku');
         $line = substr($src, $pos, 500);
         $this->assertStringContainsString('edition_price($ek)', $line, 'částky se neopisují ručně');
         $this->assertStringContainsString('ceny bez DPH', $line);

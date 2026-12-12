@@ -14,7 +14,7 @@ final class LandingAiTest extends TestCase
         $s = (string) file_get_contents($root . '/app/views/platform/landing.php');
         // Úvod je od 12/2026 kratší: AI má tři body a odkaz, podrobnosti jsou na stránce /umela-inteligence.
         $this->assertLessThan(strpos($s, 'lpx-section lpx-meeting'), strpos($s, 'id="ai"'), 'AI před samostatnou sekcí shromáždění');
-        $this->assertLessThan(strpos($s, 'id="odecty"'), strpos($s, 'lpx-hero-steps'), 'kroky shromáždění jsou v úvodu pod videem');
+        $this->assertStringNotContainsString('lpx-hero-steps', $s, 'video a kroky pod ním už na úvodu nejsou');
         foreach (['Autopilot: co je potřeba', 'Jednou měsíčně', 'nepoužívá se k trénování', '1 kredit = 1 Kč', 'AI je ve všech edicích', "url('/umela-inteligence')"] as $t) {
             $this->assertStringContainsString($t, $s);
         }

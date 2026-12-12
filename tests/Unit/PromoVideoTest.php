@@ -49,7 +49,11 @@ final class PromoVideoTest extends TestCase
         $this->assertStringNotContainsString('figcaption', $html, 'jen video, bez popisku');
         $this->assertStringNotContainsString('Odkaz na video', $html);
         $this->assertStringNotContainsString('href="' . url('/video') . '"', $html, 'bez odkazu');
-        $this->assertStringContainsString('<?php if (promo_video_ready()): ?>', (string) file_get_contents($this->root . '/app/views/platform/landing.php'));
+        // Od 12/2026 je video na stránce Shromáždění a rozhodování, ne na úvodní stránce (rozhodnutí provozovatele).
+        $this->assertStringNotContainsString('_video.php', (string) file_get_contents($this->root . '/app/views/platform/landing.php'));
+        $area = (string) file_get_contents($this->root . '/app/views/ext/oblasti/area.php');
+        $this->assertStringContainsString("\$slug === 'rozhodovani' && promo_video_ready()", $area);
+        $this->assertStringContainsString("platform/_video.php'", $area);
         $js = (string) file_get_contents($this->root . '/assets/app.js');
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $js, 'kdo nechce pohyb, video se samo nespustí');
     }

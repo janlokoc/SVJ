@@ -1,7 +1,7 @@
 <?php
 /* Úvodní stránka služby. Psát obyčejnou češtinou (krátké věty, bez odborných termínů a malých nadpisů nad sekcemi),
-   aby nepůsobila jako vygenerovaná šablona (rozhodnutí provozovatele 12/2026). S videem (tools/video) je shromáždění
-   v úvodu: video a pod ním tři kroky; bez videa samostatná sekce se snímky. */
+   aby nepůsobila jako vygenerovaná šablona (rozhodnutí provozovatele 12/2026). Video o shromáždění je od 12/2026
+   na stránce Shromáždění a rozhodování (/funkce/rozhodovani), na úvodu jsou snímky. */
 /* Jedno hlavní tlačítko na celé stránce (12/2026): „Připravíme web za Vás“ vede do registrace, kde je příprava doporučená cesta. */
 $cta = fn(string $class = 'btn btn-big') => $open ? '<a class="' . $class . '" href="' . url('/registrace') . '">Připravíme web za Vás</a>' : '';
 $img = fn(string $f, string $alt, string $cls = '') => is_file(__DIR__ . '/../../../assets/landing/' . $f)
@@ -66,26 +66,12 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <p class="lpx-hero-price"><?= implode(' · ', array_map(fn($ek, $en) => edition_price($ek) > 0 ? e($en) . ' ' . money_czk(edition_price($ek)) . '/rok' : e($en) . ' navždy', array_keys(EDITIONS), EDITIONS)) ?>, ceny bez DPH. <a href="#cenik">Co která edice obsahuje</a></p>
       <?php if (($perUnit = landing_price_per_unit('standard')) !== ''): ?><p class="lpx-hero-price lpx-hero-unit"><?= e(EDITIONS['standard']) ?> vyjde dům s <?= LANDING_SAMPLE_UNITS ?> byty na <strong><?= $perUnit ?> za byt měsíčně</strong>.</p><?php endif ?>
     </div>
-    <?php if (promo_video_ready()): ?>
-    <?php include __DIR__ . '/_video.php'; ?>
-    <?php else: ?>
     <div class="lpx-devices" aria-label="Ukázka webu na počítači, tabletu a telefonu">
       <?= $browser('web-obyvatel.jpg', 'Úvodní stránka webu domu po přihlášení obyvatele', $host) ?>
       <div class="lpx-tablet"><?= $img('tablet.jpg', 'Prezence na shromáždění na tabletu: součet podílů a usnášeníschopnost') ?></div>
       <div class="lpx-phone"><?= $img('telefon.jpg', 'Web domu v telefonu') ?></div>
     </div>
-    <?php endif ?>
   </div>
-  <?php if (promo_video_ready()): ?>
-  <div class="wrap lpx-hero-steps" id="shromazdeni">
-    <h2>Shromáždění bez počítání na papíře</h2>
-    <ol class="lpx-auto lpx-auto-row">
-      <li><strong>Prezence</strong> U každého příchozího klepnete, jestli přišel sám, nebo za něj jde zmocněnec. Podíly se sečtou samy a hned víte, jestli jste usnášeníschopní.</li>
-      <li><strong>Hlasování</strong> Označíte jen ty, kdo jsou proti nebo se zdrželi. Výsledek podle podílů uvidíte hned. Vlastníci můžou hlasovat i mobilem.</li>
-      <li><strong>Zápis</strong> Výsledky se samy doplní do zápisu a objeví se na webu domu.</li>
-    </ol>
-  </div>
-  <?php endif ?>
 </section>
 
 <section class="lpx-section lpx-meters" id="odecty">
@@ -127,7 +113,6 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 </section>
 <?php endif ?>
 
-<?php if (!promo_video_ready()): ?>
 <section class="lpx-section lpx-meeting" id="shromazdeni">
   <div class="wrap">
     <h2>Shromáždění bez počítání na papíře</h2>
@@ -140,9 +125,9 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <li><div class="lpx-shot"><?= $img('zapis.jpg', 'Výsledky hlasování v zápisu ze shromáždění') ?></div>
         <h3>Zápis se napíše sám</h3><p>Účast i výsledky všech návrhů se propíšou do zápisu. Doplníte průběh jednání a uložíte ho jako PDF.</p></li>
     </ol>
+    <p class="lp-more"><a href="<?= url('/funkce/rozhodovani') ?>">Shromáždění a rozhodování podrobně<?= promo_video_ready() ? ', s krátkým videem' : '' ?></a></p>
   </div>
 </section>
-<?php endif ?>
 
 <section class="lpx-section">
   <div class="wrap">
