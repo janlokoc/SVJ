@@ -2287,10 +2287,10 @@ function attendance(int $eventId): array
         }
     }
     unset($r);
-    $threshold = setting_int('quorum_percent', 50, 50, 99);
     $percent = $total > 0 ? $present / $total * 100 : 0.0;
+    [$threshold, $quorate] = function_exists('assembly_quorum') ? assembly_quorum($eventId, $percent) : [setting_int('quorum_percent', 50, 50, 99), $percent > setting_int('quorum_percent', 50, 50, 99)];
     return ['rows' => $rows, 'byShare' => $byShare, 'percent' => $percent, 'threshold' => $threshold,
-        'quorate' => $percent > $threshold, 'counts' => $counts, 'units' => count($rows)];
+        'quorate' => $quorate, 'counts' => $counts, 'units' => count($rows)];
 }
 function percent_cz(float $p): string
 {

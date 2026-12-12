@@ -3433,3 +3433,8 @@ a.card-link:hover, a.card-link:focus-visible { border-color: var(--primary); }
 a.card-link h2 { color: var(--primary); }
 .why-proof { margin-bottom: 0; font-size: .95rem; color: var(--muted); }
 .lst-powered { margin: 1rem 0; }
+/* Shromáždění nebylo usnášeníschopné: tři cesty vedle sebe, na telefonu pod sebou */
+.assembly-next { border-left: 4px solid var(--warn); }
+.assembly-next-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.25rem 1.75rem; margin-top: 1rem; }
+.assembly-next-grid h3 { margin-top: 0; }
+.assembly-next-grid form { display: grid; gap: .6rem; }

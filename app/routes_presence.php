@@ -73,9 +73,10 @@ function presence(int $eventId): array
         $r['pct'] = $total > 0 ? $r['weight'] / $total * 100 : 0.0;
     }
     unset($r);
-    $threshold = setting_int('quorum_percent', 50, 50, 99);   // ne méně než většina všech hlasů (§ 1206 odst. 2 OZ; stanovy ji smí jen zvýšit)
     $percent = $total > 0 ? $present / $total * 100 : 0.0;
-    return ['rows' => $rows, 'byShare' => $byShare, 'percent' => $percent, 'threshold' => $threshold, 'quorate' => $percent > $threshold,
+    // Ne méně než většina všech hlasů (§ 1206 odst. 2 OZ; stanovy ji smí jen zvýšit); náhradní shromáždění alespoň 40 % (§ 1210).
+    [$threshold, $quorate] = function_exists('assembly_quorum') ? assembly_quorum($eventId, $percent) : [setting_int('quorum_percent', 50, 50, 99), $percent > setting_int('quorum_percent', 50, 50, 99)];
+    return ['rows' => $rows, 'byShare' => $byShare, 'percent' => $percent, 'threshold' => $threshold, 'quorate' => $quorate,
         'counts' => $counts, 'units' => count($rows), 'missingDocs' => $missingDocs, 'started' => (bool) val('SELECT 1 FROM event_presence WHERE event_id = ?', [$eventId])];
 }
 /** Potřebná většina pro přijetí návrhu: [popis, základ (present|all), čitatel, jmenovatel, ostře větší?]. */

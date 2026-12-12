@@ -29,6 +29,48 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
     <p class="actions"><a class="btn btn-small btn-ghost" href="<?= url($t) ?>">Upravit datum, místo a podklady</a> <a class="btn btn-small btn-ghost" href="<?= url('/shromazdeni/' . $id) ?>">Jak to vidí vlastníci</a></p></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
 
+  <?php if ($o['substituteOf']): ?>
+  <p class="flash flash-info">Toto je <strong>náhradní shromáždění</strong>: usnášet se může, když jsou přítomni vlastníci s alespoň <?= ASSEMBLY_SUBSTITUTE_PERCENT ?> % všech hlasů (§ 1210 občanského zákoníku). <a href="<?= url('/admin/shromazdeni/' . (int) $o['substituteOf']) ?>">Původní shromáždění</a></p>
+  <?php endif ?>
+  <?php if ($o['failed']): $votePts = $o['votePoints']; ?>
+  <section class="card assembly-next" id="co-dal">
+    <h2>Shromáždění nebylo usnášeníschopné. Co dál?</h2>
+    <p>Přítomno bylo <strong><?= percent_cz($p['percent']) ?></strong> všech hlasů, potřeba je <?= $o['substituteOf'] ? 'alespoň ' . (int) $p['threshold'] . ' %' : 'víc než ' . (int) $p['threshold'] . ' %' ?>. Usnesení proto přijmout nešlo. Zákon nabízí tyto cesty:</p>
+    <div class="assembly-next-grid">
+      <div>
+        <h3>Rozhodnout mimo zasedání (per rollam)</h3>
+        <p>Kdo shromáždění svolal, může písemně navrhnout, aby vlastníci o týchž záležitostech rozhodli mimo zasedání – i když to stanovy výslovně neupravují (§ 1211 odst. 1). Lhůta pro vyjádření je 15 dnů, pokud stanovy neurčí delší, a většina se počítá ze všech hlasů v domě (§ 1214).</p>
+        <?php if ($votePts): ?>
+        <p class="st-actions"><a class="btn btn-small" href="<?= url('/admin/hlasovani/nove') ?>?ze-shromazdeni=<?= $id ?>">Připravit hlasování z programu (<?= $votePts ?> <?= $votePts === 1 ? 'bod' : ($votePts <= 4 ? 'body' : 'bodů') ?>)</a></p>
+        <p class="hint">Hlasování se předvyplní body programu, o kterých se mělo hlasovat. Před zveřejněním ho zkontrolujete a upravíte.</p>
+        <?php else: ?><p class="hint">V programu není žádný bod, o kterém se hlasuje. <a href="<?= url('/admin/shromazdeni/' . $id . '/program') ?>">Upravit program</a></p><?php endif ?>
+        <?php foreach ($o['polls'] as $pl): ?><p>Už založeno: <a href="<?= url('/admin/hlasovani/' . $pl['id']) ?>"><?= e($pl['title']) ?></a></p><?php endforeach ?>
+      </div>
+      <?php if (!$o['substituteOf']): ?>
+      <div>
+        <h3>Svolat náhradní shromáždění</h3>
+        <p>Jen když ho připouštějí Vaše stanovy. Náhradní shromáždění se může usnášet už při účasti vlastníků s alespoň <?= ASSEMBLY_SUBSTITUTE_PERCENT ?> % všech hlasů (§ 1210). Kdo a v jaké lhůtě ho svolává, určují stanovy.</p>
+        <?php if ($o['substitute']): ?>
+        <p>Založeno: <a href="<?= url('/admin/shromazdeni/' . (int) $o['substitute']['id']) ?>"><?= e($o['substitute']['title']) ?></a> (<?= cz_date($o['substitute']['event_date']) ?>)</p>
+        <?php else: ?>
+        <form method="post" action="<?= url('/admin/shromazdeni/' . $id) ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="substitute">
+          <label>Datum <input type="date" name="date" required min="<?= date('Y-m-d', strtotime('+1 day')) ?>"></label>
+          <label>Začátek <input type="time" name="time" value="<?= e($ev['event_time']) ?>"></label>
+          <label class="check"><input type="checkbox" name="statutes" value="1" required> Stanovy našeho společenství náhradní shromáždění připouštějí</label>
+          <button class="btn btn-small" type="submit">Založit náhradní shromáždění</button></form>
+        <p class="hint">Založí se nový termín se stejným programem a návrhy usnesení. Pozvánku rozešlete podle stanov.</p>
+        <?php endif ?>
+      </div>
+      <?php endif ?>
+      <div>
+        <h3>Krajní možnost: soud</h3>
+        <p>Byla-li záležitost shromáždění řádně předložena a nerozhodlo o ní, protože nebylo usnášeníschopné, může kterýkoli vlastník z důležitého důvodu navrhnout, aby rozhodl soud (§ 1209 odst. 3). Web v tom nepomůže – poraďte se s právníkem.</p>
+      </div>
+    </div>
+    <p class="hint">Přehled není právní rada; rozhodující jsou Vaše stanovy a zákon. <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p>
+  </section>
+  <?php endif ?>
+
   <ol class="st-progress" aria-label="Kroky shromáždění">
     <?php foreach ($order as $i => $k): ?><li class="<?= $i < $cur ? 'is-done' : ($i === $cur ? 'is-current' : '') ?>"<?= $i === $cur ? ' aria-current="step"' : '' ?>><a href="#<?= $k ?>"><span><?= $i + 1 ?></span> <?= e($phases[$k]) ?></a></li><?php endforeach ?>
   </ol>

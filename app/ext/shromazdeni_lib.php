@@ -57,6 +57,12 @@ function assembly_ready(?PDO $pdo = null): void
     if (!$has('meeting_meta')) {
         $pdo->exec("CREATE TABLE meeting_meta (event_id $int PRIMARY KEY, notice_date {$s(10)}, notice_how {$s(200)}, updated_at {$s(19)})$end");
     }
+    $metaCols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM meeting_meta')->fetchAll(PDO::FETCH_ASSOC), 'Field')
+        : array_column($pdo->query('PRAGMA table_info(meeting_meta)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('substitute_of', $metaCols, true)) {
+        // Náhradní shromáždění (§ 1210 OZ): id původního shromáždění, které nebylo usnášeníschopné (návrh 33, 12/2026).
+        $pdo->exec("ALTER TABLE meeting_meta ADD COLUMN substitute_of $int");
+    }
     if (!$has('meeting_points')) {
         // Body programu: název, hlasuje se o něm?, doprovodný text pro vlastníky a znění návrhu usnesení (12/2026, dřív volný text events.program).
         $pdo->exec("CREATE TABLE meeting_points (id $auto, event_id $int, sort $int, title {$s(300)}, vote $int, body " . ($mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''")
@@ -297,7 +303,7 @@ function assembly_publish_minutes(array $ev, array $up, string $visibility = 're
 function assembly_meta(int $eventId): array
 {
     assembly_ready();
-    return (one('SELECT * FROM meeting_meta WHERE event_id = ?', [$eventId]) ?: []) + ['event_id' => $eventId, 'notice_date' => '', 'notice_how' => '', 'updated_at' => ''];
+    return (one('SELECT * FROM meeting_meta WHERE event_id = ?', [$eventId]) ?: []) + ['event_id' => $eventId, 'notice_date' => '', 'notice_how' => '', 'updated_at' => '', 'substitute_of' => 0];
 }
 function assembly_meta_save(int $eventId, string $date, string $how): ?string
 {
@@ -360,6 +366,87 @@ function assembly_mail_context(int $eventId): ?array
         'missing' => rcpt_units_without_email('owners', '')];
 }
 /** Aktuální krok podle data: před konáním svolání/příprava, v den konání na místě, potom po shromáždění. */
+// ---------- Když shromáždění není usnášeníschopné (návrh 33): náhradní shromáždění a rozhodnutí mimo zasedání ----------
+
+/** Nejmenší účast náhradního shromáždění v % všech hlasů (§ 1210 občanského zákoníku, znění od 1. 1. 2026). */
+const ASSEMBLY_SUBSTITUTE_PERCENT = 40;
+
+/** Je termín náhradním shromážděním? Vrací id původního shromáždění, jinak 0. */
+function assembly_substitute_of(int $eventId): int
+{
+    return $eventId > 0 ? (int) (assembly_meta($eventId)['substitute_of'] ?? 0) : 0;
+}
+/**
+ * Usnášeníschopnost: běžné shromáždění potřebuje většinu všech hlasů (víc než práh, § 1206 odst. 2; stanovy smí práh zvýšit),
+ * náhradní shromáždění alespoň 40 % všech hlasů (§ 1210). Vrací [práh v %, je usnášeníschopné].
+ */
+function assembly_quorum(int $eventId, float $percent): array
+{
+    if (assembly_substitute_of($eventId)) {
+        return [ASSEMBLY_SUBSTITUTE_PERCENT, $percent >= ASSEMBLY_SUBSTITUTE_PERCENT];
+    }
+    $threshold = setting_int('quorum_percent', 50, 50, 99);
+    return [$threshold, $percent > $threshold];
+}
+/** Proběhlo shromáždění (dnes nebo dřív), prezence se zapisovala a usnášeníschopné nebylo? Pak web nabídne další postup. */
+function assembly_failed_quorum(array $ev, ?array $presence, ?string $today = null): bool
+{
+    return $presence !== null && !$presence['quorate'] && $ev['event_date'] <= ($today ?? date('Y-m-d'));
+}
+/** Náhradní shromáždění založené k tomuto shromáždění (nejnovější), nebo null. */
+function assembly_substitute_for(int $eventId): ?array
+{
+    assembly_ready();
+    return one('SELECT e.* FROM events e JOIN meeting_meta m ON m.event_id = e.id WHERE m.substitute_of = ? ORDER BY e.event_date DESC, e.id DESC', [$eventId]) ?: null;
+}
+/**
+ * Založí náhradní shromáždění se stejným programem (body i návrhy usnesení). Stanovy ho musí připouštět (§ 1210) –
+ * správce to potvrzuje zaškrtnutím; lhůtu a způsob svolání určují stanovy, web je nehlídá. Vrací id nového termínu nebo text chyby.
+ */
+function assembly_substitute_create(array $ev, string $date, string $time, bool $statutesAllow, ?string $today = null): int|string
+{
+    assembly_ready();
+    $today ??= date('Y-m-d');
+    if (!$statutesAllow) {
+        return 'Náhradní shromáždění lze svolat, jen když ho připouštějí stanovy. Potvrďte to zaškrtnutím, nebo zvolte rozhodnutí mimo zasedání.';
+    }
+    if (!valid_date($date) || $date <= $today) {
+        return 'Zadejte datum náhradního shromáždění v budoucnosti.';
+    }
+    if ($time !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time)) {
+        return 'Čas zadejte ve tvaru 18:00.';
+    }
+    if (assembly_substitute_of((int) $ev['id'])) {
+        return 'Toto shromáždění už je náhradní. Další postup: rozhodnutí mimo zasedání.';
+    }
+    $cols = array_values(array_filter(array_keys($ev), fn($c) => !in_array($c, ['id', 'minutes'], true) && !is_array($ev[$c])));
+    $row = $ev;
+    $row['title'] = mb_substr('Náhradní shromáždění: ' . $ev['title'], 0, 200);
+    $row['event_date'] = $date;
+    $row['event_time'] = $time !== '' ? $time : (string) $ev['event_time'];
+    q('INSERT INTO events (' . implode(', ', array_map(fn($c) => "`$c`", $cols)) . ') VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')', array_map(fn($c) => $row[$c], $cols));
+    $new = (int) db()->lastInsertId();
+    assembly_set_kind($new, true);
+    q('INSERT INTO meeting_meta (event_id, notice_date, notice_how, updated_at, substitute_of) VALUES (?,?,?,?,?)', [$new, '', '', date('Y-m-d H:i:s'), (int) $ev['id']]);
+    foreach (assembly_points((int) $ev['id']) as $pt) {
+        q('INSERT INTO meeting_points (event_id, sort, title, vote, body, motion, majority) VALUES (?,?,?,?,?,?,?)',
+            [$new, (int) $pt['sort'], (string) $pt['title'], (int) $pt['vote'], (string) $pt['body'], (string) $pt['motion'], (string) $pt['majority']]);
+    }
+    return $new;
+}
+/** Předvyplnění hlasování mimo zasedání o týchž záležitostech (§ 1211 odst. 1): název, průvodní text, body a lhůta 15 dnů. */
+function assembly_rollam_prefill(array $ev, ?string $today = null): array
+{
+    $today ??= date('Y-m-d');
+    $items = array_column(assembly_vote_points((int) $ev['id']), 'title');
+    return [
+        'title' => mb_substr('Rozhodnutí mimo zasedání: ' . $ev['title'], 0, 200),
+        'body' => 'Shromáždění svolané na ' . cz_date($ev['event_date']) . ' nebylo usnášeníschopné. Navrhujeme proto, aby vlastníci o týchž záležitostech rozhodli mimo zasedání (§ 1211 odst. 1 občanského zákoníku). Podklady jsou stejné jako k pozvánce na shromáždění.',
+        'opens_at' => $today, 'closes_at' => date('Y-m-d', strtotime($today . ' +15 days')),
+        'event_id' => (int) $ev['id'], 'published' => 0, 'items' => implode("\n", $items),
+    ];
+}
+
 function assembly_current_step(array $ev, ?string $today = null): string
 {
     $today ??= date('Y-m-d');
@@ -397,6 +484,7 @@ function assembly_overview(array $ev): array
         'polls' => all('SELECT id, title FROM polls WHERE event_id = ? ORDER BY id', [$id]),
         'hybrid' => function_exists('hybrid_available') && hybrid_available() ? hybrid_event($id) : null,
         'step' => assembly_current_step($ev),
+        'failed' => assembly_failed_quorum($ev, $p), 'substituteOf' => assembly_substitute_of($id), 'substitute' => assembly_substitute_for($id),
     ];
 }
 

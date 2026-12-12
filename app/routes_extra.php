@@ -384,6 +384,14 @@ $pollForm = function (int $id = 0) {
         : ['id' => 0, 'title' => '', 'body' => '', 'opens_at' => date('Y-m-d'), 'closes_at' => date('Y-m-d', time() + 15 * 86400), 'threshold' => setting_int('quorum_percent', 50, 1, 99), 'online' => 1, 'published' => 1, 'event_id' => null];
     $itemsText = $id ? implode("\n", array_column(all('SELECT question FROM poll_items WHERE poll_id = ? ORDER BY sort, id', [$id]), 'question')) : '';
     $hasVotes = $id && (int) val('SELECT COUNT(*) FROM poll_votes v JOIN poll_items i ON i.id = v.item_id WHERE i.poll_id = ?', [$id]) > 0;
+    // Po neusnášeníschopném shromáždění: hlasování mimo zasedání o týchž záležitostech, předvyplněné z programu (návrh 33).
+    if (!$id && $GLOBALS['METHOD'] === 'GET' && ($fromEv = (int) ($_GET['ze-shromazdeni'] ?? 0)) && function_exists('assembly_rollam_prefill')
+        && ($srcEv = one('SELECT * FROM events WHERE id = ?', [$fromEv])) && assembly_is($srcEv)) {
+        $pre = assembly_rollam_prefill($srcEv);
+        $itemsText = $pre['items'];
+        unset($pre['items']);
+        $poll = array_merge($poll, $pre);
+    }
     $errors = [];
     $sharesBlock = !$id && !shares_ready();
     if ($GLOBALS['METHOD'] === 'POST' && $sharesBlock) {

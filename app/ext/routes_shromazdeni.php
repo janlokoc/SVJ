@@ -109,6 +109,16 @@ $route('POST', '/admin/shromazdeni/(\d+)', function (int $id) {
         }
         redirect('/admin/shromazdeni/' . $id . '#svolani');
     }
+    if (post('do') === 'substitute') {
+        $new = assembly_substitute_create($ev, post('date'), post('time'), isset($_POST['statutes']));
+        if (is_string($new)) {
+            $_SESSION['assembly_error'] = $new;
+            redirect('/admin/shromazdeni/' . $id . '#co-dal');
+        }
+        audit('Náhradní shromáždění', $ev['title'] . ' → ' . cz_date(post('date')) . ' · termín #' . $new, (int) $admin['id']);
+        flash('Náhradní shromáždění je založené se stejným programem. Rozešlete pozvánku podle stanov.');
+        redirect('/admin/shromazdeni/' . $new);
+    }
     if (post('do') === 'minutes') {
         $f = $_FILES['file'] ?? null;
         $up = $f && ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE ? store_upload($f) : 'Vyberte soubor se zápisem.';

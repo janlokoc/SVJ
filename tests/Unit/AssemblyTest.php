@@ -463,4 +463,72 @@ final class AssemblyTest extends TestCase
         $this->assertContains($id, array_map('intval', array_column($data['tables']['meeting_points'], 'event_id')));
         $this->assertSame(ASSEMBLY_KIND, array_column($data['tables']['events'], 'kind', 'id')[$id]);
     }
+
+    // ---------- Když shromáždění není usnášeníschopné (návrh 33) ----------
+
+    public function testFailedQuorumOffersSubstituteMeetingAndPerRollam(): void
+    {
+        $units = all_units();
+        [$a, $b] = [(int) $units[0]['id'], (int) $units[1]['id']];
+        $this->shares([$a => '41/100', $b => '59/100'] + array_fill_keys(array_map(fn($u) => (int) $u['id'], array_slice($units, 2)), '1/100000'));
+        $id = $this->assembly(-1, "- Zahájení\n- Schválení účetní závěrky\n- Volba člena výboru");
+        $ev = one('SELECT * FROM events WHERE id = ?', [$id]);
+        $this->assertFalse(assembly_failed_quorum($ev, null), 'bez prezence web nic netvrdí');
+        $this->present($id, $a);
+        $p = presence($id);
+        $this->assertFalse($p['quorate'], '41 % není většina všech hlasů');
+        $this->assertSame(50, $p['threshold']);
+        $this->assertTrue(assembly_failed_quorum($ev, $p));
+        $this->assertFalse(assembly_failed_quorum(['event_date' => date('Y-m-d', strtotime('+3 day'))] + $ev, $p), 'před shromážděním se postup nenabízí');
+
+        // Rozhodnutí mimo zasedání o týchž záležitostech: body, o kterých se mělo hlasovat, lhůta 15 dnů, nezveřejněné.
+        $pre = assembly_rollam_prefill($ev, '2026-12-12');
+        $this->assertSame('2026-12-27', $pre['closes_at']);
+        $this->assertSame(0, $pre['published']);
+        $this->assertSame($id, $pre['event_id']);
+        $this->assertSame(count(assembly_vote_points($id)), count(array_filter(explode("\n", $pre['items']))));
+        $this->assertStringContainsString('§ 1211 odst. 1', $pre['body']);
+
+        // Náhradní shromáždění: jen s potvrzením stanov a s datem v budoucnu; převezme program.
+        $this->assertIsString(assembly_substitute_create($ev, date('Y-m-d', strtotime('+20 day')), '18:00', false));
+        $this->assertIsString(assembly_substitute_create($ev, date('Y-m-d'), '18:00', true));
+        $this->assertIsString(assembly_substitute_create($ev, date('Y-m-d', strtotime('+20 day')), '25:00', true));
+        $new = assembly_substitute_create($ev, date('Y-m-d', strtotime('+20 day')), '19:00', true);
+        $this->assertIsInt($new);
+        $this->events[] = $new;
+        $this->assertTrue(assembly_is($new));
+        $this->assertSame($id, assembly_substitute_of($new));
+        $this->assertSame($new, (int) assembly_substitute_for($id)['id']);
+        $this->assertSame(array_column(assembly_points($id), 'title'), array_column(assembly_points($new), 'title'));
+        $this->assertSame('19:00', (string) val('SELECT event_time FROM events WHERE id = ?', [$new]));
+        $this->assertStringStartsWith('Náhradní shromáždění: ', (string) val('SELECT title FROM events WHERE id = ?', [$new]));
+
+        // Náhradní shromáždění je usnášeníschopné od 40 % všech hlasů (§ 1210); běžné se stejnou účastí ne.
+        $this->present($new, $a);
+        $pn = presence($new);
+        $this->assertSame(ASSEMBLY_SUBSTITUTE_PERCENT, $pn['threshold']);
+        $this->assertTrue($pn['quorate']);
+        $this->assertSame([40, true], assembly_quorum($new, 40.0), 'právě 40 % stačí');
+        $this->assertSame([40, false], assembly_quorum($new, 39.9));
+        $this->assertSame([50, false], assembly_quorum($id, 50.0), 'běžné shromáždění potřebuje víc než polovinu');
+        $this->assertIsString(assembly_substitute_create(one('SELECT * FROM events WHERE id = ?', [$new]), date('Y-m-d', strtotime('+40 day')), '', true), 'náhradní k náhradnímu nejde');
+
+        // Stránka shromáždění nabídne další postup jen u neusnášeníschopného.
+        $o = assembly_overview($ev);
+        $this->assertTrue($o['failed']);
+        $view = function (array $ev, array $o): string {
+            $qr = ''; $errors = [];
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/shromazdeni/admin_detail.php';
+            return (string) ob_get_clean();
+        };
+        $html = $view($ev, $o);
+        $this->assertStringContainsString('id="co-dal"', $html);
+        $this->assertStringContainsString('ze-shromazdeni=' . $id, $html);
+        $this->assertStringContainsString('Založeno:', $html, 'už založené náhradní shromáždění se nenabízí znovu');
+        $evNew = one('SELECT * FROM events WHERE id = ?', [$new]);
+        $htmlNew = $view($evNew, assembly_overview($evNew));
+        $this->assertStringNotContainsString('id="co-dal"', $htmlNew);
+        $this->assertStringContainsString('náhradní shromáždění</strong>', $htmlNew);
+    }
 }
