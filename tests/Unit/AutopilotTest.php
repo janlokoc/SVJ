@@ -281,7 +281,7 @@ final class AutopilotTest extends TestCase
         }
     }
 
-    public function testWeeklyAiBriefOncePerWeekWithoutApiOnDemo(): void
+    public function testMonthlyAiBriefOncePerMonthWithoutApiOnDemo(): void
     {
         $this->ins('maintenance', ['title' => 'Revize kotle AP', 'contractor' => '', 'interval_months' => 12, 'next_date' => '2026-11-10']);
         $this->assertFalse(ap_brief_on(), 'bez nastavené AI není');
@@ -295,11 +295,15 @@ final class AutopilotTest extends TestCase
         $r = ap_brief_make(self::TODAY);
         $this->assertStringContainsString('Revize kotle AP', $r['text']);
         $this->assertStringContainsString('Ukázka', $r['text'], 'ukázka bez volání AI');
-        $this->assertSame(['skip' => 'done'], ap_brief_make(self::TODAY), 'jednou za týden');
-        $this->assertNotNull(ap_brief('2026-11-23'), 'platí celý týden');
-        $this->assertNull(ap_brief('2026-11-30'), 'nový týden = nové doporučení');
-        ap_daily('2026-11-30');
-        $this->assertNotNull(ap_brief('2026-11-30'), 'denní běh ho připraví sám');
+        $this->assertSame(['skip' => 'done'], ap_brief_make(self::TODAY), 'jednou za měsíc');
+        $this->assertNotNull(ap_brief('2026-11-30'), 'platí celý měsíc');
+        $this->assertNull(ap_brief('2026-12-01'), 'nový měsíc = nové doporučení');
+        ap_daily('2026-12-01');
+        $this->assertNotNull(ap_brief('2026-12-01'), 'denní běh prvního dne v měsíci ho připraví sám');
+        $this->assertSame('2026-12', json_decode(setting('ap_brief'), true)['month']);
+        // Starší týdenní záznam (klíč week) už neplatí a nespadne na něm stránka.
+        ap_setting_save('ap_brief', json_encode(['week' => '2026-49', 'text' => 'staré', 'at' => '2026-12-01 08:00', 'n' => 1]));
+        $this->assertNull(ap_brief('2026-12-02'));
         ap_setting_save('ap_ai_brief', '0');
         $this->assertFalse(ap_brief_on(), 'výbor ho může vypnout');
     }
@@ -315,7 +319,8 @@ final class AutopilotTest extends TestCase
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/autopilot/index.php';
         $html = (string) ob_get_clean();
-        $this->assertStringContainsString('Doporučení na tento týden', $html);
+        $this->assertStringContainsString('Doporučení na tento měsíc', $html);
+        $this->assertStringContainsString('Je zdarma a kredit služeb nečerpá', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/autopilot/index.php'));
         $this->assertStringContainsString('class="ai-tag">AI<', $html);
         $this->assertStringContainsString('name="brief"', $html, 'přepínač v nastavení');
     }

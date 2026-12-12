@@ -30,6 +30,7 @@
         }
     }
   ?>
+  <?= ai_budget_note('Z poznámek nebo přepisu ze shromáždění Vám AI napíše část zápisu „Průběh jednání“.') ?>
   <?php if (ai_available()): ?>
   <form class="card form no-print minutes-ai">
     <?= csrf_field() ?>

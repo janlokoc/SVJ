@@ -12,6 +12,7 @@ $label = $s ? AP_MONTHS[(int) substr($month, 5, 2) - 1] . ' ' . substr($month, 0
     <?= csrf_field() ?>
     <label>Nadpis <input type="text" name="title" value="<?= e($s['title']) ?>" maxlength="250" required></label>
     <label>Text <textarea name="body" rows="16" required><?= e($s['body']) ?></textarea></label>
+    <?= ai_budget_note('Měsíční shrnutí pro vlastníky Vám AI uhladí do čtivého textu.') ?>
     <div class="actions">
       <button class="btn" type="submit" name="do" value="publish">Zveřejnit</button>
       <button class="btn btn-ghost" type="submit" name="do" value="save">Uložit návrh</button>

@@ -30,6 +30,7 @@
         <textarea id="resolution" rows="14" readonly><?= e($resolution) ?></textarea>
         <p class="hint">Text zkopírujte do pozvánky jako bod programu. Potřebnou většinu pro změnu stanov určují stanovy a zákon; po schválení se úplné znění stanov zakládá do sbírky listin.</p></section>
     <?php endif ?>
+        <?= ai_budget_note('Pravidla hlasování ze stanov Vám AI posoudí přesněji než základní rozbor.') ?>
         <form method="post" action="<?= url('/admin/stanovy-rozbor') ?>" class="actions"><?= csrf_field() ?>
       <?php if (ai_available()): ?><button class="btn btn-ghost" type="submit" name="do" value="ai">Posoudit přesněji pomocí AI</button><?php endif ?>
       <button class="btn btn-ghost" type="submit" name="do" value="basic">Posoudit znovu bez AI</button>

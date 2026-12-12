@@ -64,7 +64,7 @@ $iban = cz_iban(pset('account'));
         <td data-label="Kdo"><?= $r['by_whom'] !== '' ? e($r['by_whom']) : '<span class="muted">—</span>' ?></td>
         <td data-label="Částka"><?= (int) $r['delta_h'] > 0 ? '+' : '' ?><?= e((int) $r['delta_h'] === 0 ? 'v ceně edice' : credit_money((int) $r['delta_h'])) ?></td></tr><?php endforeach ?>
     </tbody></table>
-    <p class="hint">Posledních 50 pohybů. Částky jsou bez DPH. Použití AI, která kredit nečerpala (týdenní doporučení autopilota, dříve zaplacená použití), najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.</p>
+    <p class="hint">Posledních 50 pohybů. Částky jsou bez DPH. Použití AI, která kredit nečerpala (měsíční doporučení autopilota, dříve zaplacená použití), najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.</p>
     <?php endif ?>
   </section>
 </div>

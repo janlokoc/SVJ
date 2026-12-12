@@ -12,6 +12,7 @@ return [
     ['version' => '2026.12.12.7', 'date' => '2026-12-12', 'pending' => true, 'title' => 'Pasport domu a hlídání ověření měřidel', 'items' => [
         ['new', 'V části Revize a údržba je nový Pasport domu: rok výstavby, konstrukce, střecha, fasáda, rozvody, vytápění, energetický průkaz a pojištění na jednom místě. Hodí se při předání agendy novému výboru i pro pojišťovnu a banku. Jde vytisknout nebo uložit jako PDF.'],
         ['new', 'Web nově hlídá tři další data: konec platnosti energetického průkazu (půl roku předem), výročí pojistné smlouvy (60 dní předem) a konec ověření měřidel (půl roku předem). Uvidíte je v kokpitu, na stránce Co je potřeba a na časové ose roku.'],
+        ['new', 'Doporučení od AI na stránce Co je potřeba se nově připravuje jednou měsíčně, vždy prvního dne, a zůstává zdarma. U funkcí s AI web nově předem řekne, co AI udělá a kolik to stojí, když na ni v kreditu služeb nic nezbývá.'],
     ]],
     ['version' => '2026.12.12.6', 'date' => '2026-12-12', 'title' => 'Rok výboru na časové ose', 'items' => [
         ['new', 'Nová stránka Rok výboru (z kokpitu nebo ze stránky Co je potřeba): dvanáct měsíců na jedné ose s úkoly, ročními povinnostmi, revizemi, shromážděními a hlášením JMHZ. U každé věci je vidět, jestli je hotová, plánovaná, po termínu, nebo se zatím nehlídá.'],

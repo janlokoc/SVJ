@@ -17,15 +17,15 @@ $route('GET', '/admin/autopilot', function () {
         'weekly' => setting_on('ap_weekly', true), 'ticketDays' => ap_ticket_days(), 'jmhz' => setting('ap_jmhz', '0') === '1']);
 });
 
-// Týdenní doporučení od AI: připravit teď (když ho ještě nepřipravil denní běh), nebo znovu.
+// Měsíční doporučení od AI: připravit teď (když ho ještě nepřipravil denní běh), nebo znovu.
 $route('POST', '/admin/autopilot/doporuceni', function () {
     require_admin();
     $r = ap_brief_make(null, post('do') === 'again');
     if (isset($r['text'])) {
-        audit('Autopilot: doporučení od AI', date('o-W'));
-        flash('Doporučení na tento týden je připravené.');
+        audit('Autopilot: doporučení od AI', date('Y-m'));
+        flash('Doporučení na tento měsíc je připravené.');
     } else {
-        flash($r['error'] ?? (($r['skip'] ?? '') === 'empty' ? 'Není co doporučit – přehled je prázdný.' : 'Doporučení na tento týden už je připravené.'), isset($r['error']) ? 'error' : 'ok');
+        flash($r['error'] ?? (($r['skip'] ?? '') === 'empty' ? 'Není co doporučit – přehled je prázdný.' : 'Doporučení na tento měsíc už je připravené.'), isset($r['error']) ? 'error' : 'ok');
     }
     redirect('/admin/autopilot#ap-brief');
 });

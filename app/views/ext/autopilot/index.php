@@ -7,13 +7,13 @@ $act = $on && !$ro; ?>
 
   <?php if ($briefOn && ($brief || ($items && !$ro))): ?>
   <section class="card ap-offer ap-brief" id="ap-brief" aria-labelledby="ap-brief-h">
-    <h2 id="ap-brief-h"><span class="ai-tag">AI</span> Doporučení na tento týden</h2>
+    <h2 id="ap-brief-h"><span class="ai-tag">AI</span> Doporučení na tento měsíc</h2>
     <?php if ($brief): ?>
       <div class="ap-brief-text prose"><?= format_text($brief['text']) ?></div>
       <p class="hint">Napsala AI z přehledu níže (<?= e(cz_date(substr($brief['at'], 0, 10))) ?>). Je to jen návrh pořadí – nic samo nedělá a fakta ověřte v položkách.</p>
-      <?php if (!$ro && $act): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="again"><button class="btn btn-small btn-ghost" type="submit">Připravit znovu (1 použití AI)</button></form><?php endif ?>
+      <?php if (!$ro && $act): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="again"><button class="btn btn-small btn-ghost" type="submit">Připravit znovu</button></form><?php endif ?>
     <?php else: ?>
-      <p>AI z přehledu níže navrhne, co řešit tento týden a v jakém pořadí. Připravuje se samo jednou týdně (1 použití AI), poprvé ho můžete připravit hned.</p>
+      <p>AI z přehledu níže navrhne, co řešit tento měsíc a v jakém pořadí. Připravuje se samo vždy prvního dne v měsíci, poprvé ho můžete připravit hned. Je zdarma a kredit služeb nečerpá.</p>
       <?php if ($act): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><button class="btn" type="submit">Připravit doporučení</button></form><?php endif ?>
     <?php endif ?>
   </section>
@@ -76,7 +76,7 @@ $act = $on && !$ro; ?>
     <form method="post" action="<?= url('/admin/autopilot/nastaveni') ?>" class="form">
       <?= csrf_field() ?>
       <label class="check"><input type="checkbox" name="weekly" value="1"<?= $weekly ? ' checked' : '' ?>> Týdenní e-mail správcům webu „Co je tento týden potřeba“ (odejde jen, když je něco po termínu nebo na tento týden)</label>
-      <?php if (function_exists('ai_available') && ai_available()): ?><input type="hidden" name="brief_shown" value="1"><label class="check"><input type="checkbox" name="brief" value="1"<?= $briefSet ? ' checked' : '' ?>> Týdenní doporučení od AI – co řešit a v jakém pořadí (1 použití AI týdně; přehled se odešle ke zpracování službě Claude od Anthropic)</label><?php endif ?>
+      <?php if (function_exists('ai_available') && ai_available()): ?><input type="hidden" name="brief_shown" value="1"><label class="check"><input type="checkbox" name="brief" value="1"<?= $briefSet ? ' checked' : '' ?>> Měsíční doporučení od AI – co řešit a v jakém pořadí (vždy prvního dne v měsíci, zdarma; přehled se odešle ke zpracování službě Claude od Anthropic)</label><?php endif ?>
       <label class="check"><input type="checkbox" name="jmhz" value="1"<?= !empty($jmhz) ? ' checked' : '' ?>> SVJ vyplácí odměny členům výboru nebo kontrolní komise – každý měsíc připomenout jednotné měsíční hlášení (JMHZ) na ČSSZ do 20. dne</label>
       <label>Upozornit na nevyřízenou závadu starší než (dní) <input type="number" name="ticket_days" min="1" max="90" value="<?= (int) $ticketDays ?>"></label>
       <button class="btn" type="submit">Uložit</button>

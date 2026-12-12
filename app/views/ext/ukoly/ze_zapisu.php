@@ -49,6 +49,7 @@
     <?php endif ?>
   </section>
 
+  <?php if (!$ro): ?><?= ai_budget_note('Ze zápisu Vám AI vypíše úkoly a usnesení s termínem a tím, kdo je má na starosti.') ?><?php endif ?>
   <?php if ($aiOn && !$ro): ?>
   <section class="card">
     <h2>Návrh pomocí AI</h2>

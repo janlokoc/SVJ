@@ -18,6 +18,14 @@
   zkontrolovat, že každý požadavek na provozovatele tam je.
 - Ceny se uvádějí jen bez DPH (i na veřejném ceníku, rozhodnutí provozovatele 11/2026); DPH se dopočítá až na faktuře.
 
+## AI na webu (od 12/2026 závazné, rozhodnutí provozovatele)
+
+- U každé nové stránky a funkce zvážit, kde může výboru pomoci AI (napsat nebo uhladit text, vytěžit dokument, shrnout,
+  navrhnout pořadí), a pomoc tam nabídnout. AI se platí z kreditu služeb; cenu uvést bez DPH.
+- Kde AI umí pomoci, web to řekne i domu bez kreditu: jedna věta, co AI udělá, orientační cena a odkaz na dobití
+  (`ai_budget_note()` v `app/ai_lib.php`, u textových polí `app/views/admin/_ai.php`). Kde výbor AI vypnul, web ji nenabízí.
+- Měsíční doporučení AI na stránce Co je potřeba se připravuje vždy prvního dne v měsíci a je pro domy zdarma.
+
 ## Novinky, verze a provoz (od 11/2026 závazné)
 
 - Nasazení do produkce, které přináší **novou funkci nebo opravu chyby**, má zápis v **Novinkách**

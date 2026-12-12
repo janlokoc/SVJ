@@ -109,7 +109,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       </div>
     </div>
     <p class="lpx-ai-own" id="vlastni-ai"><strong>Máte vlastní Claude nebo ChatGPT?</strong> Web domu se k nim umí připojit (MCP server, přihlášení přes OAuth 2.1). Asistent pak čte dokumenty, termíny a revize domu. Osobní údaje obyvatel nedostane. Stejným rozhraním posílá odečtová firma stavy měřidel a správcovská firma si čte závady. <a href="<?= url('/api') ?>">Jak připojení funguje</a></p>
-    <p class="lpx-fineprint">AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč bez DPH), orientačně: <?= e(ai_price_examples()) ?>. Přehled autopilota se sestavuje bez AI a týdenní doporučení od AI je zdarma a kredit nečerpá. Text zpracuje služba Claude od společnosti Anthropic, nepoužívá se k trénování a AI jde v nastavení webu vypnout. <a href="<?= url('/umela-inteligence') ?>">Vše o AI ve webu domu</a></p>
+    <p class="lpx-fineprint">AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč bez DPH), orientačně: <?= e(ai_price_examples()) ?>. Přehled autopilota se sestavuje bez AI a měsíční doporučení od AI je zdarma a kredit nečerpá. Text zpracuje služba Claude od společnosti Anthropic, nepoužívá se k trénování a AI jde v nastavení webu vypnout. <a href="<?= url('/umela-inteligence') ?>">Vše o AI ve webu domu</a></p>
   </div>
 </section>
 <?php endif ?>

@@ -11,6 +11,7 @@
     <?php if ($mail['to'] === ''): ?><p class="hint">Dodavatele jsme v evidenci nenašli, nebo nemá e-mail. Doplňte ho ručně, případně v <a href="<?= url('/admin/dodavatele') ?>">Dodavatelích</a>.</p><?php endif ?>
     <label>Předmět <input type="text" name="subject" value="<?= e($mail['subject']) ?>" maxlength="200" required></label>
     <label>Text <textarea name="body" rows="14" required><?= e($mail['body']) ?></textarea></label>
+    <?= ai_budget_note('E-mail dodavateli Vám AI připraví z údajů o položce.') ?>
     <div class="actions">
       <button class="btn" type="submit" name="do" value="send">Odeslat</button>
       <?php if ($aiOk): ?><button class="btn btn-ghost" type="submit" name="do" value="ai">Připravit text pomocí AI</button><?php endif ?>

@@ -337,6 +337,19 @@ function ai_has_budget(): bool
 {
     return ai_quota_error() === null;
 }
+/**
+ * Nabídka AI u funkce, na kterou teď není kredit (zásada 12/2026: kde AI umí pomoci, web to řekne i domu bez kreditu).
+ * $what = jedna věta, co AI na tomto místě udělá. S kreditem, na ukázce a tam, kde výbor AI vypnul, vrací '' –
+ * tlačítko funkce pak mluví samo. Vrací hotové HTML.
+ */
+function ai_budget_note(string $what): string
+{
+    if (ai_demo() || !ai_available() || !ai_credits_mode() || ai_has_budget()) {
+        return '';
+    }
+    return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' AI se platí z kreditu služeb a ten je teď vyčerpaný. Jedno použití stojí podle zvoleného modelu haléře až koruny ('
+        . e(ai_price_examples()) . '). <a href="' . e(url('/admin/kredit')) . '#dobit">Dobít kredit služeb</a></p>';
+}
 /** Odkaz na dokoupení AI kreditů pro správce (jen na platformě, kde se kredity prodávají). */
 function ai_buy_link(): array
 {

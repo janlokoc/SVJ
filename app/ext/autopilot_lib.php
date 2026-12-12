@@ -587,7 +587,7 @@ function ap_daily(?string $today = null): int
     }
     $today ??= date('Y-m-d');
     if (ap_brief_on()) {
-        ap_brief_make($today);   // jednou týdně; chyba (limit, výpadek) nevadí – výbor si ho může připravit na stránce
+        ap_brief_make($today);   // jednou za měsíc (první denní běh v měsíci, tedy prvního); chyba (limit, výpadek) nevadí – výbor si ho může připravit na stránce
     }
     if (!setting_on('ap_weekly', true)) {
         return 0;
@@ -602,7 +602,7 @@ function ap_daily(?string $today = null): int
         return 0;
     }
     if ($brief = ap_brief($today)) {
-        $text = "Doporučení od AI na tento týden:\n" . $brief['text'] . "\n\n" . $text;
+        $text = "Doporučení od AI na tento měsíc:\n" . $brief['text'] . "\n\n" . $text;
     }
     $sent = 0;
     foreach (all("SELECT email FROM users WHERE role = 'admin' AND active = 1") as $a) {
@@ -825,25 +825,26 @@ function ap_dashboard_html(): string
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'ap_ready', 'tables' => ['ap_state', 'ap_summaries']];
 
-// ---------- Týdenní doporučení od AI ----------
-// Jednou za kalendářní týden (denní běh, nebo klepnutím na stránce) AI z položek přehledu napíše krátké doporučení,
-// co řešit a v jakém pořadí. Uloží se (nastavení ap_brief) a do konce týdne se nevolá znovu – 1 použití AI týdně.
+// ---------- Měsíční doporučení od AI ----------
+// Jednou za kalendářní měsíc (první denní běh v měsíci, tedy prvního; nebo klepnutím na stránce) AI z položek přehledu napíše
+// krátké doporučení, co řešit a v jakém pořadí. Uloží se (nastavení ap_brief) a do konce měsíce se nevolá znovu.
+// Do 12/2026 bylo týdenní; rozhodnutí provozovatele: měsíčně, vždy prvního, pro domy dál zdarma.
 // AI dostane jen zdroj, název, důvod a termín položek (žádné e-maily ani telefony). Na ukázce se AI nevolá.
 
 const AP_BRIEF_MAX_ITEMS = 25;
 
-/** Má web týdenní doporučení od AI (edice s autopilotem, AI zapnutá, výbor ho nevypnul)? */
+/** Má web měsíční doporučení od AI (edice s autopilotem, AI zapnutá, výbor ho nevypnul)? */
 function ap_brief_on(): bool
 {
     return ap_on() && function_exists('ai_available') && ai_available() && setting_on('ap_ai_brief', true);
 }
 
-/** Uložené doporučení pro tento týden: ['week', 'text', 'at', 'n'] nebo null. */
+/** Uložené doporučení pro tento měsíc: ['month', 'text', 'at', 'n'] nebo null. (Starší týdenní záznam s klíčem 'week' už neplatí.) */
 function ap_brief(?string $today = null): ?array
 {
     $b = json_decode(setting('ap_brief'), true);
-    $week = date('o-W', strtotime($today ?? date('Y-m-d')));
-    return is_array($b) && ($b['week'] ?? '') === $week && trim((string) ($b['text'] ?? '')) !== '' ? $b : null;
+    $month = substr($today ?? date('Y-m-d'), 0, 7);
+    return is_array($b) && ($b['month'] ?? '') === $month && trim((string) ($b['text'] ?? '')) !== '' ? $b : null;
 }
 
 /** Podklad pro AI: řádky „[Po termínu] Revize · Hasicí přístroje – důvod (termín 12. 3. 2026)“. */
@@ -868,7 +869,7 @@ function ap_brief_demo(array $items): string
 }
 
 /**
- * Připraví a uloží doporučení na tento týden. $force = znovu i když už pro tento týden je (klepnutí „Připravit znovu“).
+ * Připraví a uloží doporučení na tento měsíc. $force = znovu i když už pro tento měsíc je (klepnutí „Připravit znovu“).
  * Vrací ['text'] nebo ['error'] nebo ['skip' => důvod] (není co doporučit / už je hotové).
  */
 function ap_brief_make(?string $today = null, bool $force = false): array
@@ -887,14 +888,14 @@ function ap_brief_make(?string $today = null, bool $force = false): array
     if (ai_demo()) {
         $text = ap_brief_demo($items);
     } else {
-        // Týdenní doporučení je automatické a krátké: nepočítá se do použití v ceně ani do kreditů (rozhodnutí 11/2026),
+        // Měsíční doporučení je automatické a krátké: nepočítá se do použití v ceně ani do kreditů (rozhodnutí 11/2026),
         // aby výboru tiše nevyčerpalo AI. Tokeny se zapíší kvůli přehledu nákladů.
-        $r = ai_text_call('Jsi pomocník výboru společenství vlastníků. Níže je přehled toho, co výbor čeká (z dat webu). Napiš krátké doporučení na tento týden: '
+        $r = ai_text_call('Jsi pomocník výboru společenství vlastníků. Níže je přehled toho, co výbor čeká (z dat webu). Napiš krátké doporučení na tento měsíc: '
             . 'nejvýš 5 očíslovaných bodů v pořadí, v jakém je řešit, u každého jednou větou proč a co konkrétně udělat. Věci po termínu a havárie dej první, '
             . 'související položky spoj do jednoho bodu. Vycházej jen z přehledu, nic nedomýšlej (žádné částky, jména ani lhůty, které v něm nejsou). '
             . 'Piš česky, věcně, vykej, bez úvodu a bez závěrečných frází.', 'polish', ap_brief_input($items));
         if (isset($r['message'])) {
-            ai_log_use($r['message'], 'Týdenní doporučení autopilota', 0, 'free');
+            ai_log_use($r['message'], 'Měsíční doporučení autopilota', 0, 'free');
             ai_track_tokens($r['message']);
         }
         if (!isset($r['text'])) {
@@ -902,6 +903,6 @@ function ap_brief_make(?string $today = null, bool $force = false): array
         }
         $text = mb_substr(trim($r['text']), 0, 2000);
     }
-    ap_setting_save('ap_brief', json_encode(['week' => date('o-W', strtotime($today)), 'text' => $text, 'at' => date('Y-m-d H:i'), 'n' => count($items)], JSON_UNESCAPED_UNICODE));
+    ap_setting_save('ap_brief', json_encode(['month' => substr($today, 0, 7), 'text' => $text, 'at' => date('Y-m-d H:i'), 'n' => count($items)], JSON_UNESCAPED_UNICODE));
     return ['text' => $text];
 }

@@ -33,7 +33,7 @@ final class WordingConsistencyTest extends TestCase
             $this->assertStringNotContainsString('AI nad rámec edice', $s, $f);
         }
         $this->assertStringContainsString('AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb', self::src('views/platform/landing.php'));
-        $this->assertStringContainsString('týdenní doporučení od AI je zdarma a kredit nečerpá', self::src('views/platform/landing.php'));
+        $this->assertStringContainsString('měsíční doporučení od AI je zdarma a kredit nečerpá', self::src('views/platform/landing.php'));
         $this->assertStringContainsString('se ve všech edicích platí z kreditu služeb', self::src('views/platform/pricing.php'));
         // „AI nad rámec edice“ naznačovalo použití v ceně edice, která už nejsou.
         foreach (['views/ext/credit/admin.php', 'views/ext/credit/console.php', 'ext/credit_lib.php', 'help/kredit-sluzeb.php'] as $f) {
