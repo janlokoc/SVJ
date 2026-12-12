@@ -90,6 +90,18 @@ function rok_timeline(int $year, ?string $today = null): array
         }
     }
 
+    // Pasport domu: konec platnosti energetického průkazu a výročí pojistné smlouvy.
+    if (function_exists('pasport_get')) {
+        $pas = pasport_get();
+        if ($pas['penb_do'] >= $from && $pas['penb_do'] <= $to) {
+            $add('Konec platnosti energetického průkazu', $pas['penb_do'], $pas['penb_do'] < $today ? 'late' : 'plan', 'Pasport domu', '/admin/revize/pasport-domu');
+        }
+        if ($pas['pojisteni_vyroci'] !== '') {
+            $md = substr($pas['pojisteni_vyroci'], 5, 5) === '02-29' ? '02-28' : substr($pas['pojisteni_vyroci'], 5, 5);
+            $add('Výročí pojištění domu', $year . '-' . $md, $year . '-' . $md < $today ? 'past' : 'plan', 'Pasport domu', '/admin/revize/pasport-domu');
+        }
+    }
+
     usort($items, fn($a, $b) => [$a['due'], $a['title']] <=> [$b['due'], $b['title']]);
     $months = [];
     $counts = array_fill_keys(array_keys(ROK_STATES), 0);

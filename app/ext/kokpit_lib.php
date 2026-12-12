@@ -11,7 +11,7 @@ declare(strict_types=1);
 /** Zdroj položky autopilota => oblast administrace. „Zákonná lhůta“ se dělí podle klíče položky (kokpit_area). */
 const KOKPIT_SOURCE_AREA = [
     'Revize' => 'technika', 'Nález z revize' => 'technika', 'Havárie' => 'technika', 'Závada' => 'technika', 'Dodavatelé' => 'technika',
-    'Smlouva' => 'technika', 'Spotřeba' => 'technika',
+    'Smlouva' => 'technika', 'Spotřeba' => 'technika', 'Pasport domu' => 'technika', 'Měřidla' => 'technika',
     'Faktura' => 'finance', 'Platby' => 'finance', 'Odměny výboru' => 'finance',
     'Úkol' => 'rozhodovani', 'Schůze výboru' => 'rozhodovani',
     'Žádosti obyvatel' => 'lide',
@@ -60,6 +60,11 @@ function kokpit_watch(): array
     $out[] = ['Hlášení o odměnách výboru (JMHZ)', setting('ap_jmhz', '0') === '1' ? 'on' : (($prof['odmeny'] ?? '') === 'ne' ? 'na' : 'off'), 'připomenutí do 20. dne v měsíci; zapíná se v profilu domu'];
     if (function_exists('profil_filled')) {
         $out[] = ['Úplnost revizí podle profilu domu', !ap_has('revize') ? 'plan' : (profil_filled() ? 'on' : 'off'), 'upozorní, když zařízení v domě máte, ale jeho revize se nehlídá'];
+    }
+    if (function_exists('pasport_get')) {
+        $pas = pasport_get();
+        $out[] = ['Ověření (cejch) měřidel', !ap_has('odecty') ? 'plan' : (!feature_on('odecty') ? 'off' : 'on'), 'měřidla, kterým do půl roku končí ověření; data zapisujete v Odečty → Připravenost'];
+        $out[] = ['Energetický průkaz a pojištění domu', $pas['penb_do'] !== '' || $pas['pojisteni_vyroci'] !== '' ? 'on' : 'off', 'konec platnosti průkazu a výročí pojistné smlouvy; data jsou v pasportu domu'];
     }
     return $out;
 }

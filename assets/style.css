@@ -3536,3 +3536,8 @@ a.kok-area:hover, a.kok-area:focus-visible { border-color: var(--primary); }
 .revdom .light { margin-top: .3rem; }
 .revdom div { flex: 1; min-width: 0; }
 .revdom small { display: block; }
+
+/* Pasport domu */
+.pasport fieldset { margin: 0 0 1.25rem; }
+.pasport .field { display: grid; gap: .3rem; margin: 0 0 .9rem; }
+.pasport .input-short { max-width: 8rem; }

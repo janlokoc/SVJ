@@ -36,3 +36,18 @@ $profilPage = function () {
 };
 $route('GET', '/admin/revize/profil-domu', $profilPage);
 $route('POST', '/admin/revize/profil-domu', $profilPage);
+
+$pasportPage = function () {
+    $admin = require_admin();
+    if ($GLOBALS['METHOD'] === 'POST') {
+        pasport_save((array) ($_POST['p'] ?? []));
+        [$done, $total] = pasport_progress();
+        audit('Pasport domu', 'vyplněno ' . $done . ' z ' . $total, (int) $admin['id']);
+        flash('Pasport domu je uložený.');
+        redirect('/admin/revize/pasport-domu');
+    }
+    render('ext/revkatalog/pasport', ['title' => 'Pasport domu', 'values' => pasport_get(), 'progress' => pasport_progress(),
+        'units' => (int) val('SELECT COUNT(*) FROM units')]);
+};
+$route('GET', '/admin/revize/pasport-domu', $pasportPage);
+$route('POST', '/admin/revize/pasport-domu', $pasportPage);
