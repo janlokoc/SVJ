@@ -16,6 +16,13 @@
     <?php endforeach ?>
     <p><button class="btn" type="submit">Uložit profil domu</button></p>
   </form>
+  <form method="post" class="card form">
+    <?= csrf_field() ?><input type="hidden" name="do" value="public">
+    <h2>Ukázat revize vlastníkům</h2>
+    <p class="hint">Přihlášení obyvatelé uvidí stránku Revize domu: název revize, kdy proběhla naposledy a další termín. Dodavatele, poznámky, protokoly ani nálezy neuvidí.</p>
+    <label class="check"><input type="checkbox" name="revize_public" value="1"<?= revdom_on() ? ' checked' : '' ?>> <span>Obyvatelé vidí přehled revizí</span></label>
+    <p><button class="btn btn-ghost" type="submit">Uložit</button></p>
+  </form>
   <?php if ($missing): ?>
   <div class="card card-soft">
     <h2>V evidenci revizí chybí</h2>

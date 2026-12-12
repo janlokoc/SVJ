@@ -109,6 +109,15 @@ $apCalendar = function () {
     }
     render('ext/autopilot/calendar', ['title' => 'Roční kalendář výboru', 'year' => $year, 'rows' => ap_calendar_items($year), 'today' => date('Y-m-d')]);
 };
+$route('GET', '/admin/autopilot/rok', function () {
+    require_admin();
+    $thisYear = (int) date('Y');
+    $year = (int) ($_GET['rok'] ?? $thisYear);
+    if ($year < 2020 || $year > $thisYear + 5) {
+        $year = $thisYear;
+    }
+    render('ext/autopilot/rok', ['title' => 'Rok výboru ' . $year, 't' => rok_timeline($year), 'thisYear' => $thisYear]);
+});
 $route('GET', '/admin/autopilot/kalendar', $apCalendar);
 $route('POST', '/admin/autopilot/kalendar', $apCalendar);
 

@@ -3494,3 +3494,32 @@ a.kok-area:hover, a.kok-area:focus-visible { border-color: var(--primary); }
 .profil-q:first-of-type { border-top: 0; }
 .profil-q legend { font-weight: 600; padding: 0; }
 .profil-opts { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; }
+
+/* Rok výboru na časové ose */
+.rok-years, .rok-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: 0 0 1rem; padding: 0; list-style: none; }
+.rok-legend li { display: flex; align-items: center; gap: .4rem; color: var(--muted); }
+.rok-legend strong { color: var(--ink); }
+.rok-axis { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .35rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.rok-axis a { display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .6rem .2rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); color: var(--ink); text-decoration: none; }
+.rok-axis a:hover, .rok-axis a:focus-visible { border-color: var(--primary); }
+.rok-axis .is-now a { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.rok-axis-m { font-weight: 600; }
+.rok-axis-n { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rok-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.rok-month { margin: 0; scroll-margin-top: 5rem; }
+.rok-month.is-now { border-color: var(--primary); }
+.rok-month h2 { margin: 0 0 .6rem; font-size: 1.1rem; }
+.rok-items { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.rok-items li { display: flex; gap: .55rem; align-items: flex-start; }
+.rok-items .light { margin-top: .3rem; }
+.rok-items div { min-width: 0; }
+.rok-items small { display: block; }
+.kok-rok { margin: .25rem 0 0; }
+@media (max-width: 640px) { .rok-axis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Revize domu pro obyvatele */
+.revdom { display: grid; gap: .9rem; margin: 0; padding: 1.25rem; list-style: none; }
+.revdom li { display: flex; gap: .6rem; align-items: flex-start; }
+.revdom .light { margin-top: .3rem; }
+.revdom div { flex: 1; min-width: 0; }
+.revdom small { display: block; }

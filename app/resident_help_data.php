@@ -26,6 +26,7 @@ return [
     '/plan-oprav' => ['Plánované opravy domu a výhled fondu oprav – na co se šetří a kdy.', []],
     '/inzeraty' => ['Nabídky sousedů: prodej nebo pronájem bytu, garáže či sklepa. Vlastní inzerát přidáte tady.', []],
     '/uklid' => ['Kdy firmy naposledy uklízely nebo dělaly údržbu a kdy přijdou příště.', []],
+    '/revize-domu' => ['Přehled revizí a kontrol, které výbor pro dům hlídá: kdy proběhly naposledy a kdy je další termín.', []],
     '/muj-byt' => ['Přehled za Vaši jednotku: záloha a stav plateb, poslední odečty, vyúčtování a závady. Odtud se dostanete na podrobnosti.', []],
     '/byt' => ['Závady uvnitř Vašeho bytu (ne ve společných prostorách): nahlásíte je výboru a uvidíte, jak se řeší.', []],
     '/muj-ucet' => ['Jméno, e-mail, heslo, jazyk webu a upozornění. Tady si také zapnete přihlášení přes Google, Microsoft nebo Facebook a upozornění do telefonu.', ['upozorneni-do-telefonu', 'prihlaseni-sso']],

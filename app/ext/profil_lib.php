@@ -16,13 +16,14 @@ const PROFIL_QUESTIONS = [
     'vytah' => ['Je v domě výtah?', 'Osobní nebo nákladní výtah ve společných částech domu.'],
     'plyn' => ['Je v domě plyn?', 'Domovní plynovod nebo plynové spotřebiče ve společných částech.'],
     'komin' => ['Má dům komín nebo spalinové cesty?', 'Odvod spalin od kotlů nebo spotřebičů na plyn či pevná paliva.'],
+    'komin_tuha' => ['Jsou na komín napojené spotřebiče na pevná paliva?', 'Kotel, kamna nebo krb na dřevo, uhlí či pelety. Komín od plynových spotřebičů web pozná z otázky na plyn.'],
     'kotelna' => ['Má dům vlastní kotelnu?', 'Zdroj tepla, který patří domu. Dálkové teplo z teplárny sem nepatří.'],
     'kotelna70' => ['Má systém vytápění výkon nad 70 kW?', 'Součet výkonů zdrojů tepla domu. Výkon najdete na štítku kotle nebo v projektu.'],
     'hromosvod' => ['Má dům hromosvod?', ''],
     'odmeny' => ['Vyplácí společenství odměny členům výboru?', 'Pak se každý měsíc podává jednotné měsíční hlášení (JMHZ) a web ho připomene.'],
 ];
 /** Skupina nebo položka katalogu revizí => otázka profilu. Co tu není (elektřina, požární ochrana), týká se každého domu. */
-const PROFIL_CATALOG = ['Výtah' => 'vytah', 'Plyn' => 'plyn', 'Komín a spalinové cesty' => 'komin', 'Kotelna' => 'kotelna', 'Hromosvod' => 'hromosvod', 'vytapeni-70kw' => 'kotelna70'];
+const PROFIL_CATALOG = ['Výtah' => 'vytah', 'Plyn' => 'plyn', 'Komín a spalinové cesty' => 'komin', 'Kotelna' => 'kotelna', 'Hromosvod' => 'hromosvod', 'vytapeni-70kw' => 'kotelna70', 'komin-tuha' => 'komin_tuha'];
 
 /** Odpovědi profilu: klíč => 'ano' | 'ne' | '' (zatím neodpovězeno). */
 function profil_get(): array
@@ -55,6 +56,9 @@ function profil_save(array $in): void
         if ($k === 'kotelna70' && ($in['kotelna'] ?? '') === 'ne') {
             $v = 'ne';   // bez vlastní kotelny není co měřit
         }
+        if ($k === 'komin_tuha' && ($in['komin'] ?? '') === 'ne') {
+            $v = 'ne';   // bez komína není kam spotřebič napojit
+        }
         q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", ['prof_' . $k, $v]);
         if ($k === 'odmeny' && $v !== '') {
             q("INSERT INTO settings (`key`, value) VALUES ('ap_jmhz', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [$v === 'ano' ? '1' : '0']);
@@ -73,6 +77,12 @@ function profil_catalog_applies(string $key, array $item, ?array $profil = null)
     $group = PROFIL_CATALOG[$item[0]] ?? null;
     if ($group !== null && $group !== $q && ($profil[$group] ?? '') === 'ne') {
         return 'ne';   // položka s vlastní otázkou uvnitř skupiny, kterou dům nemá (vytápění nad 70 kW bez kotelny)
+    }
+    if ($key === 'komin-plyn' && ($profil['komin'] ?? '') !== 'ne' && ($profil['plyn'] ?? '') === 'ne') {
+        return 'ne';   // komín od plynových spotřebičů v domě bez plynu
+    }
+    if ($key === 'komin-plyn' && ($profil['komin'] ?? '') === 'ano' && ($profil['plyn'] ?? '') === '') {
+        return '';     // komín je, ale nevíme, jestli od plynu
     }
     return $profil[$q] ?? '';
 }

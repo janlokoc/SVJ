@@ -40,4 +40,5 @@ $light = ['late' => 'must', 'week' => 'wait', 'soon' => 'wait', 'ok' => 'done'];
     <p class="hint"><?= $k['weekly'] ? 'Jednou týdně pošle web správcům e-mail s tím, co je potřeba – jen když je co hlásit.' : 'Týdenní e-mail správcům je vypnutý.' ?>
       Web sám nic neodesílá vlastníkům ani dodavatelům, neplatí a nerozhoduje; vše potvrzuje výbor. <a href="<?= url('/admin/autopilot') ?>">Nastavení a roční kalendář povinností</a></p>
   </details>
+  <p class="kok-rok"><a class="btn btn-ghost btn-sm" href="<?= url('/admin/autopilot/rok') ?>">Rok výboru na časové ose</a></p>
 </section>

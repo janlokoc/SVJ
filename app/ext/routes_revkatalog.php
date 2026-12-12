@@ -19,6 +19,12 @@ $route('POST', '/admin/revize/katalog', function () {
 // Profil domu: co v domě je – podle toho se nabízí katalog revizí a hlídá úplnost (app/ext/profil_lib.php).
 $profilPage = function () {
     $admin = require_admin();
+    if ($GLOBALS['METHOD'] === 'POST' && post('do') === 'public') {
+        revdom_save(post('revize_public') === '1');
+        audit('Revize pro vlastníky', revdom_on() ? 'zapnuto' : 'vypnuto', (int) $admin['id']);
+        flash(revdom_on() ? 'Přihlášení obyvatelé teď vidí přehled revizí (Pro obyvatele → Revize domu).' : 'Přehled revizí obyvatelé nevidí.');
+        redirect('/admin/revize/profil-domu');
+    }
     if ($GLOBALS['METHOD'] === 'POST') {
         profil_save((array) ($_POST['p'] ?? []));
         audit('Profil domu', implode(', ', array_map(fn($k, $v) => $k . '=' . ($v === '' ? '?' : $v), array_keys(profil_get()), profil_get())), (int) $admin['id']);

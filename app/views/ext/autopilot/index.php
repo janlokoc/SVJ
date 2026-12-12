@@ -18,6 +18,7 @@ $act = $on && !$ro; ?>
     <?php endif ?>
   </section>
   <?php endif ?>
+  <p><a class="btn btn-ghost btn-sm" href="<?= url('/admin/autopilot/rok') ?>">Rok výboru na časové ose</a></p>
   <?php if ($calendarYear && !$ro): ?>
   <section class="card ap-offer" aria-labelledby="ap-cal-h">
     <h2 id="ap-cal-h">Roční kalendář výboru na rok <?= (int) $calendarYear ?></h2>

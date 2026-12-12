@@ -63,12 +63,17 @@ final class ProfilDomuTest extends TestCase
     {
         profil_save(['vytah' => 'ne', 'plyn' => 'ano', 'komin' => 'x', 'kotelna' => 'ne', 'kotelna70' => 'ano', 'hromosvod' => '', 'odmeny' => 'ano']);
         $p = profil_get();
-        $this->assertSame(['ne', 'ano', '', 'ne', 'ne', '', 'ano'], array_values($p), 'neplatná odpověď = nevím; bez kotelny není výkon nad 70 kW');
+        $this->assertSame(['ne', 'ano', '', '', 'ne', 'ne', '', 'ano'], array_values($p), 'neplatná odpověď = nevím; bez kotelny není výkon nad 70 kW');
         $this->assertSame('1', setting('ap_jmhz'), 'odměny výboru zapnou připomínání JMHZ');
         $cat = revize_catalog();
         $this->assertSame('ne', profil_catalog_applies('vytah-prohlidka', $cat['vytah-prohlidka']));
         $this->assertSame('ne', profil_catalog_applies('vytapeni-70kw', $cat['vytapeni-70kw']));
         $this->assertSame('', profil_catalog_applies('hromosvod-revize', $cat['hromosvod-revize']));
+        // Komín: plynový podle otázky na plyn, na pevná paliva podle vlastní otázky (nevím = web nic nevyčítá).
+        $this->assertSame('ano', profil_catalog_applies('komin-plyn', $cat['komin-plyn'], ['komin' => 'ano', 'plyn' => 'ano', 'komin_tuha' => '']));
+        $this->assertSame('ne', profil_catalog_applies('komin-plyn', $cat['komin-plyn'], ['komin' => 'ano', 'plyn' => 'ne', 'komin_tuha' => 'ano']));
+        $this->assertSame('', profil_catalog_applies('komin-tuha', $cat['komin-tuha'], ['komin' => 'ano', 'plyn' => 'ano', 'komin_tuha' => '']));
+        $this->assertSame('ne', profil_catalog_applies('komin-tuha', $cat['komin-tuha'], ['komin' => 'ne', 'plyn' => 'ano', 'komin_tuha' => 'ano']));
 
         $have = array_map('mb_strtolower', array_column(all('SELECT title FROM maintenance'), 'title'));
         $html = $this->view('ext/revkatalog/form', ['catalog' => $cat, 'have' => $have]);
