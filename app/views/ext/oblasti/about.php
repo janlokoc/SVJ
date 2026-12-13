@@ -15,7 +15,7 @@ $op = $s['operator']; ?>
         <p>Základ zdarma pro každé SVJ, ceny uvedené dopředu a bez poplatků z plateb vlastníků. Data každého domu odděleně a kdykoli ke stažení.</p>
         <p><a href="<?= url('/bezpecnost') ?>">Bezpečnost a ochrana dat</a> · <a href="<?= url('/stav') ?>">Stav služby</a> · <a href="<?= url('/novinky') ?>">Novinky</a></p></div>
       <div class="card"><h2 class="h3">Jak se služba vyvíjí</h2>
-        <p>Každou novou funkci a opravu zapisujeme do <a href="<?= url('/novinky') ?>">Novinek</a> s datem nasazení. Co chystáme, najdete v <a href="<?= url('/cenik') ?>#pripravujeme">Připravujeme</a> – podle zájmu výborů rozhodujeme, co bude dřív.</p></div>
+        <p>Každou novou funkci a opravu zapisujeme do <a href="<?= url('/novinky') ?>">Novinek</a> s datem nasazení. Co zvažujeme, najdete v ceníku v části <a href="<?= url('/cenik') ?>#pripravujeme">Zvažujeme</a> – podle zájmu výborů rozhodujeme, čemu se věnovat.</p></div>
     </div>
   </div>
 </section>

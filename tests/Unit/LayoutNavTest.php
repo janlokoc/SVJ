@@ -138,7 +138,7 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('data-admin-find', $layout);
         $this->assertStringContainsString("[data-admin-find]", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'));
         $this->assertStringNotContainsString('admin-planned', $layout, 'Připravujeme je jedna položka v Nastavení, ne celý seznam');
-        $this->assertStringContainsString("Připravujeme <span class=\"admin-count\">", $layout);
+        $this->assertStringContainsString("Zvažujeme <span class=\"admin-count\">", $layout);
     }
     /** Premium: napojení na Fio banku je vidět v úvodu i ve srovnání edic. */
     public function testFioMentionedForPremium(): void

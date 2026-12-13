@@ -26,11 +26,11 @@
   </div>
   <?php endif ?>
 
-  <h3 class="lp-sub" id="pripravujeme">Připravujeme</h3>
-  <p class="muted">Na těchto funkcích pracujeme. Klikněte na tu, která Vás zajímá – dozvíte se, co přesně bude dělat a jaký problém řeší. Podle zájmu rozhodujeme, co udělat dřív.</p>
+  <h3 class="lp-sub" id="pripravujeme">Zvažujeme</h3>
+  <p class="muted">Tyto funkce zvažujeme, hotové nejsou a termín neslibujeme. Klikněte na tu, která Vás zajímá – dozvíte se, co přesně by dělala a jaký problém řeší. Pokud by právě některá z nich rozhodla o tom, že si web založíte, ozvěte se nám<?= filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? ' na <a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>' : '' ?>. Podle zájmu rozhodujeme, čemu se věnovat.</p>
   <ul class="planned">
     <?php foreach (planned_features(true) as $key => [$name, $desc, $price]): ?>
-    <li><a href="<?= url('/pripravujeme/' . $key) ?>"><span class="planned-head"><strong><?= e($name) ?></strong> <span class="tag">již brzy</span></span>
+    <li><a href="<?= url('/pripravujeme/' . $key) ?>"><span class="planned-head"><strong><?= e($name) ?></strong> <span class="tag">zvažujeme</span></span>
       <span class="planned-desc"><?= e($desc) ?></span>
       <span class="planned-foot"><small class="muted"><?= e($price) ?></small><span class="planned-more">Více o funkci</span></span></a></li>
     <?php endforeach ?>

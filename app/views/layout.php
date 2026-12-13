@@ -228,7 +228,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     $plannedPrefix = '/admin/predplatne/funkce/';
     if (str_starts_with($path, $plannedPrefix)) {
         $areaCurrent = 'nastaveni';
-        $adminCurrent = 'Připravujeme';
+        $adminCurrent = 'Zvažujeme';
     }
     $areaFirst = function (string $ak) use ($adminAreas, $adminNav): string {   // první dostupná stránka oblasti (spodní lišta, drobečková navigace)
         foreach ($adminAreas[$ak][2] ?? [] as $h) {
@@ -251,7 +251,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
           if ($isHub && $adminHubs[$hubOf[$href]][1][0] !== $href) { continue; }   // část skupiny – v menu ji zastupuje první dostupná část ?>
           <?php $findWords = implode(' ', array_map(fn($m) => ($adminNav[$m] ?? '') . ' ' . (ADMIN_SEARCH_WORDS[$m] ?? ''), $isHub ? $adminHubs[$hubOf[$href]][1] : [$href])); $tag = $hubTag($href); ?>
           <li data-find="<?= e($findWords) ?>"><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?><?= str_contains($tag, 'plan-lock') ? ' class="is-locked"' : '' ?>><?= e($isHub ? $adminHubs[$hubOf[$href]][0] : $items[$href]) ?><?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $tag ?></a></li><?php endforeach ?>
-          <?php if ($ak === 'nastaveni' && $planned): $pFirst = array_key_first($planned); ?><li data-find="připravujeme brzy plán funkce"><a href="<?= url($plannedPrefix . $pFirst) ?>"<?= str_starts_with($path, $plannedPrefix) ? ' aria-current="page"' : '' ?>>Připravujeme <span class="admin-count"><?= count($planned) ?></span></a></li><?php endif ?></ul>
+          <?php if ($ak === 'nastaveni' && $planned): $pFirst = array_key_first($planned); ?><li data-find="zvažujeme připravujeme brzy plán funkce"><a href="<?= url($plannedPrefix . $pFirst) ?>"<?= str_starts_with($path, $plannedPrefix) ? ' aria-current="page"' : '' ?>>Zvažujeme <span class="admin-count"><?= count($planned) ?></span></a></li><?php endif ?></ul>
       </details>
     <?php endforeach ?>
   </div>
