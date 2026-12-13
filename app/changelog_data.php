@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.13.3', 'date' => '2026-12-13', 'pending' => true, 'title' => 'Kniha pohledávek, porovnání let a účty domu pro vlastníky', 'items' => [
+    ['version' => '2026.12.13.3', 'date' => '2026-12-13', 'title' => 'Kniha pohledávek, porovnání let a účty domu pro vlastníky', 'items' => [
         ['new', 'Kniha pohledávek domu: u každé jednotky vidíte, kolik zbývá uhradit, kolik je po splatnosti a jak dlouho (do 30 dnů, 31–90 dnů, přes 90 dnů). Najdete ji v Platby na jednotku; jde stáhnout jako tabulka nebo vytisknout pro schůzi výboru.'],
         ['new', 'Vlastník si u svého bytu otevře celou knihu pohledávek po letech: předpisy a vyúčtování se splatností, úhradou a tím, co zbývá, a přijaté platby.'],
         ['new', 'Konto bytu jde nahrát tabulkou z jakéhokoli účetnictví, nejen z POHODY. Správce nebo účetní uloží pohledávky a platby do tabulky CSV; web před uložením ukáže náhled a řádky s chybou.'],
