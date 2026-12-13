@@ -14,7 +14,7 @@ const PRUVODCE_LAW = [
     ['Občanský zákoník, § 1211–1214 (rozhodování mimo zasedání)', 'https://businesscenter.podnikatel.cz/pravo/zakony/obcansky-zakonik/f6774552/'],
 ];
 
-/** Další předpisy a stránky úřadů, ze kterých články vycházejí (znění otevřená při ověření 12. 12. 2026). */
+/** Další předpisy a stránky úřadů, ze kterých články vycházejí (znění otevřená při ověření 12. 12. 2026; zdroje článků s datem 2026-12-13 při ověření 13. 12. 2026). */
 const PRUVODCE_SRC = [
     'oz' => ['Občanský zákoník (zákon č. 89/2012 Sb.)', 'https://www.zakonyprolidi.cz/cs/2012-89'],
     'sluzby' => ['Zákon č. 67/2013 Sb., o službách spojených s užíváním bytů', 'https://www.zakonyprolidi.cz/cs/2013-67'],
@@ -29,6 +29,21 @@ const PRUVODCE_SRC = [
     'cssz' => ['Česká správa sociálního zabezpečení: Kdo podává JMH, způsob, lhůty a jeho obsah', 'https://www.cssz.gov.cz/kdo-podava-jmh-'],
     'dane' => ['Zákon č. 586/1992 Sb., o daních z příjmů (§ 6 a § 38c)', 'https://www.zakonyprolidi.cz/cs/1992-586'],
     'ucetnictvi' => ['Zákon č. 563/1991 Sb., o účetnictví (§ 21a)', 'https://www.zakonyprolidi.cz/cs/1991-563'],
+    'ucetnictvi2' => ['Zákon č. 563/1991 Sb., o účetnictví', 'https://www.zakonyprolidi.cz/cs/1991-563'],
+    'vyhl504' => ['Vyhláška č. 504/2002 Sb., účetnictví jednotek, u kterých hlavním předmětem činnosti není podnikání', 'https://www.zakonyprolidi.cz/cs/2002-504'],
+    'nvrejstriky' => ['Nařízení vlády č. 351/2013 Sb. (§ 18 – podoba listin zakládaných do sbírky listin)', 'https://www.zakonyprolidi.cz/cs/2013-351'],
+    'orjustice' => ['Ministerstvo spravedlnosti: Technická specifikace pro předávání listin do sbírky listin', 'https://or.justice.cz/ias/ui/specifikaceSL'],
+    'vtz' => ['Zákon č. 250/2021 Sb., o bezpečnosti práce v souvislosti s provozem vyhrazených technických zařízení', 'https://www.zakonyprolidi.cz/cs/2021-250'],
+    'nvelektro' => ['Nařízení vlády č. 190/2022 Sb., o vyhrazených technických elektrických zařízeních', 'https://www.zakonyprolidi.cz/cs/2022-190'],
+    'nvplyn' => ['Nařízení vlády č. 191/2022 Sb., o vyhrazených technických plynových zařízeních', 'https://www.zakonyprolidi.cz/cs/2022-191'],
+    'nvzdvih' => ['Nařízení vlády č. 193/2022 Sb., o vyhrazených technických zdvihacích zařízeních', 'https://www.zakonyprolidi.cz/cs/2022-193'],
+    'pozar' => ['Zákon č. 133/1985 Sb., o požární ochraně', 'https://www.zakonyprolidi.cz/cs/1985-133'],
+    'pozarvyhl' => ['Vyhláška č. 246/2001 Sb., o požární prevenci', 'https://www.zakonyprolidi.cz/cs/2001-246'],
+    'kominy' => ['Vyhláška č. 34/2016 Sb., o čištění, kontrole a revizi spalinové cesty', 'https://www.zakonyprolidi.cz/cs/2016-34'],
+    'gdpr' => ['Nařízení (EU) 2016/679, obecné nařízení o ochraně osobních údajů (GDPR)', 'https://eur-lex.europa.eu/legal-content/CS/TXT/HTML/?uri=CELEX:32016R0679'],
+    'uoousvj' => ['Úřad pro ochranu osobních údajů: kontrola zpřístupňování dokumentů společenstvím vlastníků', 'https://uoou.gov.cz/cinnost/ochrana-osobnich-udaju/ukoncene-kontroly/kontroly-za-rok-2019/kontrolni-cinnost-v-oblasti-ochrany-osobnich-udaju-2019/spolecenstvi-vlastniku-domu'],
+    'uooudluhy' => ['Úřad pro ochranu osobních údajů: otázky a odpovědi – Pohledávky a dluhy', 'https://uoou.gov.cz/profesional/qa-otazky-a-odpovedi/pohledavky-a-dluhy'],
+    'uooukamery' => ['Úřad pro ochranu osobních údajů: Metodika k návrhu a provozování kamerových systémů', 'https://uoou.gov.cz/media/clanky/dokumenty/metodika-kamerove-systemy-webpdf.pdf'],
 ];
 
 /** slug => [nadpis, popis (úvod a pro vyhledávače), ověřeno dne, zdroje [[název, adresa]], související funkce [[text, adresa]],
@@ -87,4 +102,24 @@ const PRUVODCE = [
         '2026-12-12', [PRUVODCE_SRC['energie'], PRUVODCE_SRC['energie2027'], PRUVODCE_SRC['vytapeni']],
         [['Technická správa domu', '/funkce/technicka-sprava']],
         'Paragrafy označené slovem „zákona“ jsou ze zákona č. 406/2000 Sb., o hospodaření energií, paragrafy označené slovem „vyhlášky“ z vyhlášky č. 38/2022 Sb.'],
+    'povinne-revize-a-kontroly' => ['Povinné revize a kontroly v bytovém domě: co, jak často a kdo je smí provést',
+        'Přehled pravidelných revizí a kontrol společných zařízení domu – výtah, plyn, elektroinstalace a hromosvod, komíny, požární ochrana a vytápění – s lhůtami, které jsou přímo v předpisech.',
+        '2026-12-13', [PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['oz'], PRUVODCE_SRC['vtz'], PRUVODCE_SRC['nvzdvih'], PRUVODCE_SRC['nvplyn'], PRUVODCE_SRC['nvelektro'],
+            PRUVODCE_SRC['pozar'], PRUVODCE_SRC['kominy'], PRUVODCE_SRC['pozarvyhl'], PRUVODCE_SRC['energie'], PRUVODCE_SRC['vytapeni']],
+        [['Technická správa domu', '/funkce/technicka-sprava']],
+        'U každého paragrafu je uvedeno, ze kterého předpisu je; u výčtů platí předpis jmenovaný v prvním bodě nebo v úvodu oddílu.'],
+    'pojisteni-bytoveho-domu' => ['Pojištění bytového domu: co pojistit, kdo rozhoduje a co hlídat před výročím',
+        'Co o pojištění domu říkají předpisy, co společenství obvykle pojišťuje, kdo o smlouvě rozhoduje, proč hlídat pojistnou částku a lhůtu pro výpověď a jak postupovat při škodě.',
+        '2026-12-13', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni']],
+        [['Technická správa domu', '/funkce/technicka-sprava']]],
+    'ucetni-zaverka-a-sbirka-listin' => ['Účetní závěrka společenství vlastníků a její uložení do sbírky listin',
+        'Kdo účetní závěrku společenství schvaluje, proč a do kdy se ukládá do sbírky listin veřejného rejstříku, jak ji rejstříkovému soudu podat a co hrozí, když tam chybí.',
+        '2026-12-13', [PRUVODCE_SRC['ucetnictvi2'], PRUVODCE_SRC['vyhl504'], PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['rejstriky'], PRUVODCE_SRC['nvrejstriky'], PRUVODCE_SRC['orjustice']],
+        [['Finance domu', '/funkce/finance']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 563/1991 Sb., o účetnictví; § 1179, § 1207 a § 1208 jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
+    'osobni-udaje-v-svj' => ['Osobní údaje ve společenství vlastníků: seznam členů, nástěnka a kamery',
+        'Které údaje o vlastnících společenství zpracovává a proč, co je v seznamu vlastníků, co smí sdělit ostatním vlastníkům, co nepatří na nástěnku a stručně o kamerách.',
+        '2026-12-13', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['gdpr'], PRUVODCE_SRC['uoousvj'], PRUVODCE_SRC['uooudluhy'], PRUVODCE_SRC['uooukamery'], PRUVODCE_SRC['ucetnictvi2']],
+        [['Lidé a jednotky', '/funkce/lide-a-jednotky']],
+        'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.), články z nařízení (EU) 2016/679 (GDPR).'],
 ];
