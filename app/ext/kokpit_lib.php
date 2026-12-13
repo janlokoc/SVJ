@@ -94,3 +94,30 @@ function kokpit(?string $today = null): ?array
     return ['today' => $today, 'counts' => ap_counts($items), 'waiting' => array_slice($urgent, 0, 6), 'waitingMore' => max(0, count($urgent) - 6),
         'areas' => $areas, 'watch' => kokpit_watch(), 'weekly' => setting_on('ap_weekly', true), 'weeklyWeek' => setting('ap_weekly_week')];
 }
+
+/** Jak dlouho (v sekundách) si relace pamatuje upozornění v horní liště, aby se nepočítala při každé stránce. */
+const KOKPIT_BELL_TTL = 180;
+
+/**
+ * Upozornění v horní liště administrace (návrh 41): co čeká na výbor po termínu a tento týden. Stejná data jako kokpit,
+ * jen zkrácená; null, když dům autopilot nemá. $fresh = přepočítat hned (úvod administrace a Co je potřeba).
+ * Vrací ['count', 'late', 'items' => [['title', 'why', 'href', 'level', 'due']], 'more', 'all'].
+ */
+function kokpit_bell(bool $fresh = false, ?string $today = null): ?array
+{
+    if (!function_exists('ap_items')) {
+        return null;
+    }
+    $c = $_SESSION['kokpit_bell'] ?? null;
+    if (!$fresh && $today === null && is_array($c) && time() - (int) ($c['at'] ?? 0) < KOKPIT_BELL_TTL && ($c['t'] ?? '') === TENANT && is_array($c['data'] ?? null)) {
+        return $c['data'];
+    }
+    $items = ap_items($today ?? date('Y-m-d'));
+    $urgent = array_values(array_filter($items, fn($it) => $it['level'] !== 'soon'));
+    $data = ['count' => count($urgent), 'late' => count(array_filter($urgent, fn($it) => $it['level'] === 'late')), 'more' => max(0, count($urgent) - 5), 'all' => count($items),
+        'items' => array_map(fn($it) => ['title' => (string) $it['title'], 'why' => (string) $it['why'], 'href' => (string) $it['href'], 'level' => (string) $it['level'], 'due' => (string) $it['due']], array_slice($urgent, 0, 5))];
+    if ($today === null) {
+        $_SESSION['kokpit_bell'] = ['at' => time(), 't' => TENANT, 'data' => $data];
+    }
+    return $data;
+}

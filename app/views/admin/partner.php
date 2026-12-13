@@ -1,7 +1,7 @@
 <?php /* Správce domu (správcovská firma): $t = řádek webu v databázi služby, $partner = firma nebo null */ $inPartner = !empty($_SESSION['partner']); ?>
 <div class="wrap page narrow">
-  <h1>Správce domu (firma)</h1>
-  <p class="lead">Správcovská firma může mít přístup do administrace webu a spravovat ho za výbor. Přístup schvaluje a kdykoli může ukončit jen výbor.</p>
+  <header class="page-head"><h1>Správce domu (firma)</h1>
+  <p class="lead">Správcovská firma může mít přístup do administrace webu a spravovat ho za výbor. Přístup schvaluje a kdykoli může ukončit jen výbor.</p></header>
   <?php if (!$partner): ?>
   <div class="card">
     <p>Web teď nespravuje žádná správcovská firma.</p>

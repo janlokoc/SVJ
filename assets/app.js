@@ -133,10 +133,22 @@ if (joinUnit && joinWhere) {
   sync();
 }
 
+// Upozornění v horní liště administrace: panel se zavře klepnutím mimo něj nebo klávesou Escape.
+document.querySelectorAll('[data-admin-bell]').forEach((bell) => {
+  document.addEventListener('click', (e) => { if (bell.open && !bell.contains(e.target)) bell.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bell.open) { bell.open = false; bell.querySelector('summary').focus(); } });
+});
+
 // Hledání v menu administrace: při psaní nechá jen položky, které odpovídají (název, části spojené položky i slova jako
 // „banka“ nebo „tisk“); Enter otevře úplné hledání na webu (/hledat), které najde i nápovědu a obsah.
 const adminFind = document.querySelector('[data-admin-find]');
 if (adminFind) {
+  // Klávesa „/“ skočí do hledání, když se zrovna nepíše do jiného pole a hledání je vidět (na telefonu je v menu).
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) || !adminFind.offsetParent) return;
+    e.preventDefault(); adminFind.focus();
+  });
   const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const menu = adminFind.closest('.admin-menu');
   adminFind.addEventListener('input', () => {

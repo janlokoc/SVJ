@@ -105,6 +105,22 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     </a>
     <nav class="admin-top-links" aria-label="Administrace – účet">
       <?php if (!empty($_SESSION['partner']) && empty($GLOBALS['DEMO'])): ?><a class="admin-top-partner" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?><span>Domy partnera</span></a><?php endif ?>
+      <?php /* Upozornění (návrh 41): co čeká na výbor po termínu a tento týden; na úvodu administrace a na Co je potřeba se přepočítá hned. */
+      $bell = is_admin() && function_exists('kokpit_bell') ? kokpit_bell(in_array(rtrim((string) ($GLOBALS['PATH'] ?? ''), '/'), ['/admin', '/admin/autopilot'], true)) : null;
+      if ($bell): ?>
+      <details class="admin-bell" data-admin-bell>
+        <summary title="Co čeká na výbor"><?= icon('bell') ?><span>Upozornění</span><?php if ($bell['count']): ?><b class="admin-bell-n<?= $bell['late'] ? ' is-late' : '' ?>" aria-hidden="true"><?= (int) $bell['count'] ?></b><?php endif ?><em class="sr-only"><?= $bell['count'] ? ': čeká ' . (int) $bell['count'] : ': nic nečeká' ?></em></summary>
+        <div class="admin-bell-panel">
+          <p class="admin-bell-title">Čeká na výbor</p>
+          <?php if (!$bell['items']): ?><p class="admin-bell-ok"><span class="light light-done" aria-hidden="true"></span> Tento týden nic nehoří.</p>
+          <?php else: ?><ul>
+            <?php foreach ($bell['items'] as $bi): ?><li><span class="light light-<?= $bi['level'] === 'late' ? 'must' : 'wait' ?>" aria-hidden="true"></span>
+              <a href="<?= url($bi['href']) ?>"><strong><?= e($bi['title']) ?></strong><small><?= $bi['level'] === 'late' ? 'Po termínu' : 'Tento týden' ?><?= $bi['due'] !== '' ? ' · ' . cz_date($bi['due']) : '' ?></small></a></li><?php endforeach ?>
+          </ul><?php endif ?>
+          <p class="admin-bell-all"><a href="<?= url('/admin/autopilot') ?>"><?= $bell['more'] ? 'A dalších ' . (int) $bell['more'] . ' – ' : '' ?>Vše, co je potřeba (<?= (int) $bell['all'] ?>)</a></p>
+        </div>
+      </details>
+      <?php endif ?>
       <?php if (is_admin() && function_exists('help_for_path')): ?><a href="<?= url('/admin/napoveda') ?>"><?= icon('chat') ?><span>Nápověda</span></a><?php endif ?>
       <a href="<?= url('/') ?>"><?= icon('home') ?><span>Zobrazit web</span></a>
       <?php if ($u): ?><a class="admin-top-user" href="<?= url('/muj-ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($u['name']) ?><small><?= e(user_badge($u)) ?></small></span></a>
@@ -228,7 +244,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <nav class="admin-nav" aria-label="Administrace">
   <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span><?= e($adminAreas[$areaCurrent][0]) ?><?= $adminCurrent !== $adminAreas[$areaCurrent][0] ? ' · ' . e($adminCurrent) : '' ?></span></button>
   <div class="admin-menu" id="admin-menu">
-    <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" autocomplete="off" data-admin-find></form>
+    <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci… (klávesa /)" autocomplete="off" data-admin-find></form>
     <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_intersect_key($adminNav, array_flip($hrefs)); if (!$items && !($ak === 'nastaveni' && $planned)) { continue; } ?>
       <details class="admin-group admin-area admin-area-<?= e($ak) ?>"<?= $ak === $areaCurrent ? ' open' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span></summary>
         <ul><?php foreach ($hrefs as $href): if (!isset($items[$href])) { continue; } $isHub = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1;

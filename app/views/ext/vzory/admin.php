@@ -2,8 +2,8 @@
 $val = fn(string $n) => '<span data-vz="' . e($n) . '" data-vz-empty="……………………"></span>'; ?>
 <div class="wrap page">
 <?php if ($slug === ''): ?>
-  <h1>Vzory dokumentů</h1>
-  <p class="lead">Dokumenty ke shromáždění k tisku, předvyplněné údaji Vašeho domu. Nic se neukládá ani neodesílá – vyplníte, vytisknete nebo uložíte jako PDF.</p>
+  <header class="page-head"><h1>Vzory dokumentů</h1>
+  <p class="lead">Dokumenty ke shromáždění k tisku, předvyplněné údaji Vašeho domu. Nic se neukládá ani neodesílá – vyplníte, vytisknete nebo uložíte jako PDF.</p></header>
   <div class="mgr-grid">
     <?php foreach (VZORY as $k => [$vName, $vLead]): ?>
     <a class="card card-link" href="<?= url('/admin/vzory/' . $k) ?>"><h2 class="h3"><?= e($vName) ?></h2><p><?= e($vLead) ?></p></a>
