@@ -277,4 +277,10 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('e.preventDefault();', $block);
         $this->assertStringNotContainsString('data-admin-brand-menu', (string) file_get_contents($root . '/app/views/layout.php'), 'web domu má vlastní logo, tam se nic nemění');
     }
+
+    public function testRightAlignedColumnHeaderIsRightAligned(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringContainsString('.table th.t-actions, .table th.t-num { text-align: right; }', $css);
+    }
 }

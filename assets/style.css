@@ -357,6 +357,8 @@ legend { font-weight: 700; padding-inline: .4rem; }
 .table a { text-decoration: none; }
 .table a:hover { text-decoration: underline; }
 .t-actions { white-space: nowrap; text-align: right; }
+/* Záhlaví sloupce zarovnaného vpravo musí být také vpravo (.table th by ho jinak přebilo). */
+.table th.t-actions, .table th.t-num { text-align: right; }
 .t-actions > * { display: inline-block; margin-left: .75rem; }
 .t-actions form { margin-block: 0; }
 .credentials dl { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; margin: 0; align-items: center; }
