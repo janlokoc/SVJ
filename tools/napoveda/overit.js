@@ -2329,6 +2329,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await Promise.all([s.waitForNavigation(), s.click('form[action$="/demo"] button')]);
     const prt = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
     await prt.goto(BASE + '/partner/ukazka');
+    await prt.goto(BASE + '/partner/');   // po vstupu se otevře kokpit; snímek pro web služby zůstává seznam domů
     await prt.evaluate(() => document.querySelector('.demo-bar')?.remove());
     await prt.screenshot({ path: path.join(ROOT, 'assets/landing/partner-prehled.jpg'), type: 'jpeg', quality: 74 });
   } catch (e) {
