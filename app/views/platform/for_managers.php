@@ -33,7 +33,7 @@ $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('cont
     <h2>Co Vám portál ušetří</h2>
     <div class="mgr-grid">
       <div class="card"><h3>Přehled správy</h3><p>Všechny domy v jedné tabulce: otevřená hlášení, co je po termínu, rychlost reakce, revize. Dům, který potřebuje pozornost, je nahoře.</p></div>
-      <div class="card"><h3>Výbor vidí Vaši práci</h3><p>Každý výbor má v administraci přehled správy domu s časovou osou toho, co jste udělali. Méně dotazů „co se vlastně děje“, spokojenější klient.</p></div>
+      <div class="card"><h3>Výbor vidí Vaši práci</h3><p>Každý výbor má v administraci stránku Statistiky správy s časovou osou toho, co jste udělali. Méně dotazů „co se vlastně děje“, spokojenější klient.</p></div>
       <div class="card"><h3>Hlášení z domů na jednom místě</h3><p>Závady a požadavky obyvatel ze všech domů, s řešitelem, termínem a zprávami s obyvatelem. Nová hlášení Vám chodí e-mailem.</p></div>
       <div class="card"><h3>Kalendář všech domů</h3><p>Shromáždění, revize, odečty a termíny hlášení napříč domy – i přímo ve Vašem Outlooku nebo Google kalendáři.</p></div>
       <div class="card"><h3>Hromadně a se šablonami</h3><p>Jedno oznámení do více domů najednou. Šablony pozvánek a oznámení použijete v každém domě.</p></div>
