@@ -35,6 +35,7 @@
     <p class="hint">Řešiteli přijde e-mail zvolený počet dní před termínem a v den termínu (0 = jen v den termínu). V seznamu jsou správci webu a lidé s funkcí ve společenství.</p>
     <label>Z čeho úkol vzešel <small class="muted">(usnesení, schůze, závada)</small> <input type="text" name="source" value="<?= e($task['source']) ?>" maxlength="250"<?= $dis ?>></label>
     <label>Popis <textarea name="note" rows="3" maxlength="5000"<?= $dis ?>><?= e((string) $task['note']) ?></textarea></label>
+    <?php if (!$ro): $aiTarget = 'textarea[name=note]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; endif ?>
     <?php if ($id): ?><label class="check"><input type="checkbox" name="done" value="1"<?= (int) $task['done'] ? ' checked' : '' ?><?= $dis ?>> Hotovo</label><?php endif ?>
     <?php if (!$ro): ?><div class="actions"><button class="btn btn-big" type="submit"><?= $id ? 'Uložit' : 'Založit úkol' ?></button><a class="btn btn-ghost" href="<?= url('/admin/ukoly') ?>">Zpět</a></div><?php endif ?>
   </form>

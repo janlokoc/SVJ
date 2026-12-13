@@ -19,6 +19,8 @@ $applies = ZADOST_TYPES[$z['type']][3]; ?>
     <?= csrf_field() ?>
     <h2>Vyřídit</h2>
     <label>Poznámka pro obyvatele <small class="muted">(u vrácení povinná)</small> <textarea name="note" rows="3" maxlength="1000"></textarea></label>
+    <?php /* Jen uhlazení: žádost obyvatele (osobní údaje) se AI neposílá a pole má nejvýše 1000 znaků. */
+    $aiTarget = 'textarea[name=note]'; $aiTasks = ['polish']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
     <div class="actions">
       <button class="btn" type="submit" name="action" value="approve"><?= $applies ? 'Schválit a zapsat do evidence' : 'Vyřízeno' ?></button>
       <button class="btn btn-ghost" type="submit" name="action" value="return">Vrátit obyvateli</button>

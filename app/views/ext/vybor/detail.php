@@ -128,6 +128,7 @@
     <form method="post" action="<?= $act ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="notes">
       <label class="sr-only" for="cm-notes">Průběh jednání</label>
       <textarea id="cm-notes" name="notes" rows="5" placeholder="Zahájení, zprávy členů, diskuse, různé…"><?= e($m['notes']) ?></textarea>
+      <?php $aiTarget = 'textarea[name=notes]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
       <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div></form>
     <?php endif ?>
   </section>
