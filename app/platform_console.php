@@ -23,7 +23,7 @@ $signIn = function (array $a): never {
     pq('UPDATE super_admins SET last_login_at = ? WHERE id = ?', [date('Y-m-d H:i:s'), $a['id']]);
     $GLOBALS['SUPER'] = $a;
     platform_log('Přihlášení');
-    redirect('/');
+    redirect('/prehled');   // po přihlášení kokpit: co čeká na provozovatele
 };
 $tenantInput = function (array $t = []): array {
     $look = isset(LOOKS[post('look')]) ? post('look') : 'les';
