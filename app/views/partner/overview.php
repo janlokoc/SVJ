@@ -1,7 +1,7 @@
 <?php $qs = fn(array $over) => url('/prehled?' . http_build_query(array_filter(array_merge(['obdobi' => $days !== 90 ? $days : '', 'razeni' => $sort !== 'pozornost' ? $sort : ''], $over)))); $per = DASH_PERIODS[$days]; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Přehled správy</h1>
-    <p class="lead">Jak se daří ve všech domech, které spravujete: hlášení, rychlost reakce, revize a komunikace s obyvateli. Dům, který potřebuje pozornost, je nahoře. Totéž vidí výbor každého domu ve své administraci (Přehled správy).</p></header>
+    <p class="lead">Jak se daří ve všech domech, které spravujete: hlášení, rychlost reakce, revize a komunikace s obyvateli. Dům, který potřebuje pozornost, je nahoře. Totéž vidí výbor každého domu ve své administraci (Statistiky správy).</p></header>
   <?php if (!empty($kokpit)): require __DIR__ . '/_kokpit.php'; ?><h2 class="kok-stats-h">Domy v číslech</h2><?php endif ?>
   <div class="filter-row">
     <nav class="chips" aria-label="Období"><?php foreach (DASH_PERIODS as $k => $label): ?><a href="<?= $qs(['obdobi' => $k !== 90 ? $k : '']) ?>"<?= $days === $k ? ' aria-current="page"' : '' ?>><?= $label ?></a><?php endforeach ?></nav>

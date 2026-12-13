@@ -114,6 +114,20 @@ final class AdminNamesTest extends TestCase
         $this->assertMatchesRegularExpression('~admin-crumbs.*>Finance</a>.*>Platby a účetnictví</span></nav>~', $html);
     }
 
+    /** Portál správce a stránka Pro správce odkazují na stránku domu jejím dnešním názvem (Statistiky správy). */
+    public function testPartnerTextsNameTheHousePageByItsCurrentName(): void
+    {
+        $views = dirname(__DIR__, 2) . '/app/views';
+        $label = self::navLabel('/admin/prehled-spravy');
+        $overview = (string) file_get_contents($views . '/partner/overview.php');
+        $this->assertStringContainsString('ve své administraci (' . $label . ').', $overview);
+        $this->assertStringNotContainsString('administraci (Přehled správy)', $overview);
+        $this->assertStringContainsString('<h1>Přehled správy</h1>', $overview, 'stránka portálu se dál jmenuje Přehled správy');
+        $managers = (string) file_get_contents($views . '/platform/for_managers.php');
+        $this->assertStringContainsString('v administraci stránku ' . $label . ' s časovou osou', $managers);
+        $this->assertStringNotContainsString('v administraci přehled správy', $managers);
+    }
+
     /** „Přehled správy“ v menu otevíral stránku „Co je potřeba“; záložka se statistikami se jmenuje Statistiky správy. */
     public function testOverviewHubIsNamedAfterThePageItOpens(): void
     {
