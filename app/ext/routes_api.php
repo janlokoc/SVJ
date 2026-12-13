@@ -87,6 +87,14 @@ $apiPlan = function (string $feature, string $msg) use ($apiDone): void {
         $apiDone(402, ['ok' => false, 'error' => $msg]);
     }
 };
+// Osobní přístup: jen připojení obyvatele přes OAuth (klíč rozsah me:read mít nemůže).
+$route('GET', '/api/v1/me', function () use ($apiAuth, $apiDone) {
+    $k = $apiAuth('me:read');
+    if (empty($k['user_id']) || !api_personal_on()) {
+        $apiDone(403, ['ok' => false, 'error' => 'Osobní přístup je v tomto domě vypnutý nebo připojení nepatří obyvateli.']);
+    }
+    $apiDone(200, ['ok' => true, 'house' => site('name'), 'units' => api_me((int) $k['user_id'])]);
+});
 $route('GET', '/api/v1/units', function () use ($apiAuth, $apiList) {
     $apiAuth('units:read');
     $apiList('units', api_units());
@@ -327,14 +335,55 @@ $adminApi = function () {
         } elseif (post('do') === 'revoke') {
             flash(api_key_revoke((int) post('id')) ? 'Klíč je zrušený, přestal platit okamžitě.' : 'Klíč už zrušený je.', 'info');
         }
+        // Webhooky (app/ext/webhook_lib.php)
+        if (str_starts_with(post('do'), 'hook_') && function_exists('hook_create')) {
+            if (!api_available()) {
+                flash('Webhooky jsou součástí edic Standard a Premium.', 'error');
+            } elseif (post('do') === 'hook_create') {
+                $r = hook_create(post('name'), post('url'), (array) ($_POST['events'] ?? []), (int) $me['id']);
+                if (is_string($r)) {
+                    flash($r, 'error');
+                } else {
+                    $_SESSION['api_new_hook'] = $r[1];
+                    flash('Webhook je založený. Zkopírujte si tajemství pro ověření podpisu – znovu ho už neuvidíte.');
+                }
+            } elseif (post('do') === 'hook_delete') {
+                flash(hook_delete((int) post('id')) ? 'Webhook je smazaný.' : 'Webhook už neexistuje.', 'info');
+            } elseif (post('do') === 'hook_toggle') {
+                $on = post('on') === '1';
+                flash(hook_toggle((int) post('id'), $on) ? ($on ? 'Webhook je zapnutý. Dostane jen to, co vznikne od teď.' : 'Webhook je vypnutý, nic se na něj neposílá.') : 'Webhook už neexistuje.', 'info');
+            } elseif (post('do') === 'hook_test') {
+                $n = hook_emit('ping', 'ping:' . bin2hex(random_bytes(6)), ['message' => 'Zkušební zpráva z webu ' . site('name')], (int) post('id'));
+                if (!$n) {
+                    flash('Zkušební zprávu nejde poslat – webhook je vypnutý nebo neexistuje.', 'error');
+                } else {
+                    hook_run(8.0);
+                    $h = one('SELECT * FROM api_hooks WHERE id = ?', [(int) post('id')]);
+                    $ok = $h && (int) $h['last_status'] >= 200 && (int) $h['last_status'] < 300;
+                    flash($ok ? 'Zkušební zpráva doručena, příjemce odpověděl ' . (int) $h['last_status'] . '.' : 'Zkušební zprávu se nepodařilo doručit: ' . ($h['last_error'] ?? 'neznámá chyba') . '. Web to zkusí znovu.', $ok ? 'success' : 'error');
+                }
+            }
+            redirect('/admin/api#webhooky');
+        }
+        if (post('do') === 'personal') {
+            q('DELETE FROM settings WHERE `key` = ?', ['api_personal']);
+            if (post('on') !== '1') {
+                q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['api_personal', '0']);
+            }
+            setting('__reset');
+            audit('api_personal', 'Osobní přístup obyvatel z AI asistenta ' . (post('on') === '1' ? 'zapnut' : 'vypnut'));
+            flash(post('on') === '1' ? 'Obyvatelé si mohou připojit vlastního AI asistenta ke svým údajům.' : 'Osobní přístup je vypnutý. Dosavadní připojení obyvatel přestala platit.', 'info');
+            redirect('/admin/api#osobni');
+        }
         if (post('do') === 'disconnect' && function_exists('oauth_grant_revoke')) {
             flash(oauth_grant_revoke((int) post('id'), 'zrušil správce v administraci') ? 'Aplikace je odpojená – k datům domu se už nedostane.' : 'Aplikace už odpojená je.', 'info');
         }
         redirect('/admin/api');
     }
     $new = $_SESSION['api_new_key'] ?? '';
-    unset($_SESSION['api_new_key']);
-    render('ext/api/admin', ['title' => 'API a napojení', 'keys' => all('SELECT * FROM api_keys ORDER BY revoked_at <> \'\', id DESC'), 'new' => $new,
+    $newHook = $_SESSION['api_new_hook'] ?? '';
+    unset($_SESSION['api_new_key'], $_SESSION['api_new_hook']);
+    render('ext/api/admin', ['hooks' => function_exists('hook_list') ? hook_list() : [], 'hookLog' => function_exists('hook_recent') ? hook_recent(15) : [], 'newHook' => $newHook,'title' => 'API a napojení', 'keys' => all('SELECT * FROM api_keys ORDER BY revoked_at <> \'\', id DESC'), 'new' => $new,
         'grants' => function_exists('oauth_grants') ? oauth_grants() : [],
         // key_id > 0 = klíč, < 0 = připojená aplikace (číslo připojení se záporným znaménkem)
         'log' => all('SELECT l.*, COALESCE(k.name, g.client_name) AS key_name FROM api_log l LEFT JOIN api_keys k ON k.id = l.key_id LEFT JOIN api_oauth_grants g ON g.id = -l.key_id ORDER BY l.id DESC LIMIT 30'),

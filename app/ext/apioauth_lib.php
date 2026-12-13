@@ -76,14 +76,14 @@ function oauth_metadata(string $base): array
         'token_endpoint_auth_methods_supported' => ['none'],
         'revocation_endpoint_auth_methods_supported' => ['none'],
         // offline_access: obnovovací token vydáváme vždy; někteří klienti (ChatGPT) ho bez ohlášení v metadatech nepoužijí a ptali by se na přihlášení každou hodinu.
-        'scopes_supported' => array_merge(array_keys(API_SCOPES), ['offline_access']),
+        'scopes_supported' => array_merge(array_keys(API_SCOPES), array_keys(API_PERSONAL_SCOPES), ['offline_access']),
         'service_documentation' => function_exists('platform_url') ? platform_url('/api') : $base,
     ];
 }
 /** Metadata chráněného zdroje (RFC 9728): MCP server domu a jeho autorizační server. */
 function oauth_resource_metadata(string $base): array
 {
-    return ['resource' => $base . '/mcp', 'authorization_servers' => [$base], 'scopes_supported' => array_keys(API_SCOPES), 'bearer_methods_supported' => ['header'],
+    return ['resource' => $base . '/mcp', 'authorization_servers' => [$base], 'scopes_supported' => array_merge(array_keys(API_SCOPES), array_keys(API_PERSONAL_SCOPES)), 'bearer_methods_supported' => ['header'],
         'resource_name' => 'Web domu – MCP', 'resource_documentation' => function_exists('platform_url') ? platform_url('/api') : $base];
 }
 
@@ -170,7 +170,7 @@ function oauth_client(string $clientId): ?array
 /** Oprávnění z parametru scope (mezery); neznámá se zahodí. Prázdné = aplikace o nic konkrétního nežádá. */
 function oauth_scopes(string $scope): array
 {
-    return array_values(array_intersect(array_keys(API_SCOPES), preg_split('/\s+/', trim($scope)) ?: []));
+    return array_values(array_intersect(array_merge(array_keys(API_SCOPES), array_keys(API_PERSONAL_SCOPES)), preg_split('/\s+/', trim($scope)) ?: []));
 }
 /** Oprávnění jen ke čtení (na obrazovce souhlasu předvybraná). */
 function oauth_read_scopes(): array
@@ -220,10 +220,25 @@ function oauth_code_issue(string $clientId, int $userId, array $scopes, string $
         [hash('sha256', $code), $clientId, $userId, implode(' ', $scopes), $redirectUri, $challenge, date('Y-m-d H:i:s', time() + OAUTH_CODE_TTL)]);
     return $code;
 }
-/** Je uživatel aktivním správcem webu? Připojení aplikace platí jen po tu dobu. */
-function oauth_user_ok(int $userId): bool
+/** Smí připojení tohoto uživatele platit? Správce webu vždy; obyvatel jen s osobním rozsahem (me:read). */
+function oauth_user_ok(int $userId, string $scopes = ''): bool
 {
-    return (bool) val("SELECT 1 FROM users WHERE id = ? AND role = 'admin' AND active = 1", [$userId]);
+    $u = one('SELECT role FROM users WHERE id = ? AND active = 1', [$userId]);
+    if (!$u) {
+        return false;
+    }
+    if ($u['role'] === 'admin') {
+        return true;
+    }
+    // Obyvatel: jen osobní přístup, dokud ho výbor nevypne (a dokud má účet).
+    $list = array_values(array_filter(explode(' ', $scopes)));
+    return $list && !array_diff($list, array_keys(API_PERSONAL_SCOPES)) && api_personal_on();
+}
+/** Připojení jednoho uživatele (stránka Můj byt): platná, nejnovější první. */
+function oauth_grants_of(int $userId): array
+{
+    oauth_ready();
+    return all("SELECT * FROM api_oauth_grants WHERE user_id = ? AND access_hash <> '' AND revoked_at = '' AND refresh_expires >= ? ORDER BY id DESC LIMIT 20", [$userId, date('Y-m-d H:i:s')]);
 }
 /** Vydá (nebo vymění) tokeny připojení; vrací odpověď token endpointu. */
 function oauth_tokens_issue(int $grantId, string $scopes): array
@@ -262,8 +277,8 @@ function oauth_code_redeem(string $code, string $clientId, string $redirectUri, 
     if (!preg_match('/^[A-Za-z0-9._~-]{43,128}$/', $verifier) || !hash_equals((string) $c['challenge'], rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='))) {
         return $bad('PKCE verification failed (code_verifier).');
     }
-    if (!oauth_user_ok((int) $c['user_id'])) {
-        return $bad('The user who approved the connection is no longer an administrator.');
+    if (!oauth_user_ok((int) $c['user_id'], (string) $c['scopes'])) {
+        return $bad('The user who approved the connection can no longer use it (not an administrator, or personal access was turned off).');
     }
     $client = oauth_client($clientId);
     q('INSERT INTO api_oauth_grants (client_id, client_name, user_id, scopes, created_at) VALUES (?,?,?,?,?)', [$clientId, (string) ($client['name'] ?? ''), (int) $c['user_id'], (string) $c['scopes'], date('Y-m-d H:i:s')]);
@@ -288,7 +303,7 @@ function oauth_refresh(string $refresh, string $clientId): array
         }
         return $bad('Unknown refresh token.');
     }
-    if ($g['revoked_at'] !== '' || $g['refresh_expires'] < date('Y-m-d H:i:s') || !hash_equals((string) $g['client_id'], $clientId) || !oauth_user_ok((int) $g['user_id'])) {
+    if ($g['revoked_at'] !== '' || $g['refresh_expires'] < date('Y-m-d H:i:s') || !hash_equals((string) $g['client_id'], $clientId) || !oauth_user_ok((int) $g['user_id'], (string) $g['scopes'])) {
         return $bad('The connection has been revoked or expired. Connect again.');
     }
     return oauth_tokens_issue((int) $g['id'], (string) $g['scopes']);
@@ -306,7 +321,7 @@ function oauth_token_auth(string $access, bool &$expired = false): ?array
     }
     $h = hash('sha256', $access);
     $g = one("SELECT * FROM api_oauth_grants WHERE access_hash = ? AND revoked_at = ''", [$h]);
-    if (!$g || !hash_equals((string) $g['access_hash'], $h) || !oauth_user_ok((int) $g['user_id'])) {
+    if (!$g || !hash_equals((string) $g['access_hash'], $h) || !oauth_user_ok((int) $g['user_id'], (string) $g['scopes'])) {
         return null;
     }
     if ($g['access_expires'] < date('Y-m-d H:i:s')) {

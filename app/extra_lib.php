@@ -367,6 +367,8 @@ $GLOBALS['EXT_BACKUP'][] = ['tables' => ['unit_requests']];
  * (Úplná záloha služby, app/backup_lib.php, kopíruje celé databáze včetně těchto tabulek.)
  */
 const EXPORT_SKIP = [
+    'api_hooks' => 'webhooky s tajemstvím pro podpis zpráv – tajné; po obnově je výbor založí znovu a příjemci předá nové tajemství',
+    'api_hook_queue' => 'fronta zpráv webhooků – dočasná, hotové zprávy se mažou po 30 dnech',
     'bankapi_tokens' => 'přístupy k API bank (souhlas výboru v bance) – tajné; po obnově výbor účet propojí znovu',
     'aifak_uploads' => 'soubory nahrané jen pro AI vytěžení faktury, ze kterých faktura ještě nevznikla; mažou se po 2 dnech',
     'login_attempts' => 'neúspěšná přihlášení z IP adres (ochrana proti hádání hesel), mažou se samy',

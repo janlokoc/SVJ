@@ -19,6 +19,7 @@ const AUDIT_LABELS = [
     // napojení (API), měřidla, konto, termíny – dřív se v přehledu ukazoval interní kód (12/2026)
     'api_key_new' => 'Nový klíč pro napojení (API)', 'api_key_update' => 'Úprava klíče pro napojení (API)', 'api_key_revoke' => 'Zrušení klíče pro napojení (API)',
     'api_block' => 'Napojení (API): zablokování adresy po neplatných pokusech', 'api_oauth_grant' => 'Připojení aplikace k webu', 'api_oauth_revoke' => 'Zrušení připojení aplikace',
+    'api_hook_create' => 'Webhook: založení', 'api_hook_delete' => 'Webhook: smazání', 'api_hook_off' => 'Webhook: vypnutí po neúspěšných doručeních', 'api_personal' => 'Osobní přístup obyvatel z AI asistenta: zapnutí nebo vypnutí',
     'api_post' => 'Aktualita zveřejněná přes napojení (API)', 'brigade_saved' => 'Uložení brigády', 'calendar_token' => 'Nová adresa odběru kalendáře',
     'event_repeated' => 'Založení opakovaných termínů', 'event_series_deleted' => 'Smazání opakovaných termínů', 'ledger_import' => 'Konto bytů: nahrání dat z účetnictví',
     'meter_api_block' => 'Odečty: zablokování adresy po neplatných pokusech', 'meter_map' => 'Odečty: přiřazení měřidla k jednotce', 'meter_missing' => 'Odečty: žádost o doplnění chybějících dat',

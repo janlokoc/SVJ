@@ -95,4 +95,16 @@ $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('cont
     <li><code>POST /oauth/token</code> vymění kód za přístupový token (platí <?= (int) (OAUTH_ACCESS_TTL / 60) ?> minut) a obnovovací token (<?= OAUTH_REFRESH_DAYS ?> dní; při každém použití se vymění). <code>POST /oauth/revoke</code> připojení zruší (RFC 7009).</li>
   </ol>
   <p>Přístupový token se posílá stejně jako klíč, v hlavičce <code>Authorization: Bearer</code>, a platí pro MCP i REST API tohoto domu. Připojení platí, dokud je člověk, který ho povolil, správcem webu; výbor ho vidí a může zrušit v Administrace → API a napojení.</p>
+  <h2 id="osobni">Osobní přístup obyvatele</h2>
+  <p>Obyvatel si může připojit vlastního AI asistenta ke svým údajům. Přihlásí se stejnou cestou (OAuth 2.1) jako výbor, ale dostane jen oprávnění <code>me:read</code>: nástroj MCP <code>my_home</code> a adresa <code>GET /api/v1/me</code> vracejí jeho jednotky se zálohou, stavem plateb, posledními odečty a posledním vyúčtováním – totéž, co vidí na stránce Můj byt. Údaje ostatních jednotek ani zápis nedostane. Klíč API toto oprávnění mít nemůže. Výbor může osobní přístup vypnout v Administrace → API a napojení; připojení obyvatel pak přestanou platit.</p>
+  <h2 id="webhooky">Webhooky</h2>
+  <p>Web domu umí sám zavolat Vaši adresu, když se něco stane. Správce webu ji přidá v Administrace → API a napojení → Webhooky a vybere události. Adresa musí být <code>https://</code> na veřejném serveru (výchozí port), přesměrování se nenásledují.</p>
+  <ul><?php foreach (HOOK_EVENTS as $ev => $label): ?><li><code><?= e($ev) ?></code> – <?= e($label) ?></li><?php endforeach ?><li><code>ping</code> – zkušební zpráva, kterou správce pošle tlačítkem</li></ul>
+  <p>Zpráva je <code>POST</code> s tělem JSON. Je záměrně stručná a bez osobních údajů; podrobnosti si přečtěte přes API se svým klíčem.</p>
+  <pre><code>{"id": "evt_3f9c…", "event": "ticket.created", "created_at": "2026-12-13T10:15:00+01:00",
+ "house": {"name": "SVJ Zahradní 12", "url": "https://zahradni12.spolecnyweb.cz/"},
+ "data": {"id": 41, "subject": "Nesvítí světlo ve 3. patře", "location": "vchod A", "status": "new", "due": "", "created_at": "2026-12-13 10:14:52"}}</code></pre>
+  <p><strong>Ověření podpisu.</strong> Každá zpráva má hlavičky <code>X-SpolecnyWeb-Event</code>, <code>X-SpolecnyWeb-Delivery</code> (číslo doručení), <code>X-SpolecnyWeb-Timestamp</code> (unixový čas) a <code>X-SpolecnyWeb-Signature</code>. Podpis je <code>sha256=</code> a HMAC-SHA256 z řetězce <code>&lt;čas&gt;.&lt;tělo&gt;</code> s tajemstvím <code>whsec_…</code>, které správce uvidí při založení webhooku. Zprávu s neplatným podpisem nebo časem starším než 5 minut odmítněte.</p>
+  <pre><code>expected = "sha256=" + hmac_sha256(secret, timestamp + "." + raw_body)</code></pre>
+  <p><strong>Doručení.</strong> Odpovězte stavem 2xx do <?= HOOK_TIMEOUT ?> sekund; delší práci si zařaďte do fronty. Jinou odpověď web bere jako neúspěch a zprávu pošle znovu za 1 minutu, 5 minut, 30 minut, 2 hodiny a 12 hodin. Stejná zpráva tak může přijít víckrát – rozlišujte podle <code>id</code>. Po <?= HOOK_DISABLE_AFTER ?> neúspěších v řadě se webhook vypne a správci domu přijde e-mail. Zprávy odcházejí do několika vteřin po změně v administraci, jinak při nejbližším běhu plánovače (obvykle do půl hodiny); pořadí není zaručené.</p>
 </section>

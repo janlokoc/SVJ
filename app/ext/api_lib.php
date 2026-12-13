@@ -39,6 +39,13 @@ const API_SCOPES = [
     'people:write' => 'Zakládat účty obyvatel a přiřazovat je k jednotkám (osobní údaje; pozvánky se neposílají)',
     'maintenance:write' => 'Zapisovat revize a kontroly (co, kdo, naposledy, interval, příští termín) do Hlídání revizí',
 ];
+/**
+ * Osobní přístup (návrh 45, 12/2026): obyvatel připojí svého AI asistenta přihlášením (OAuth) a asistent pak čte jen údaje
+ * o jeho jednotkách – totéž, co obyvatel vidí na stránce Můj byt. Klíč API tento rozsah mít nemůže (není čí údaje by četl).
+ */
+const API_PERSONAL_SCOPES = [
+    'me:read' => 'Číst údaje o mém bytě: záloha a stav plateb, poslední odečty a vyúčtování – jen moje jednotky',
+];
 const API_FAIL_LIMIT = 10;
 /** Nejvýš tolik zapsaných volání za minutu na jeden klíč nebo připojenou aplikaci; pak 429 a hlavička Retry-After. */
 const API_RATE_LIMIT = 120;
@@ -96,6 +103,43 @@ function api_ready(?PDO $pdo = null): void
     }
 }
 
+/** Popis oprávnění (klíče i osobní přístup). */
+function api_scope_label(string $scope): string
+{
+    return API_SCOPES[$scope] ?? API_PERSONAL_SCOPES[$scope] ?? $scope;
+}
+/** Smějí si obyvatelé připojit vlastního AI asistenta ke svým údajům? Výbor to může vypnout (Administrace → API a napojení). */
+function api_personal_on(): bool
+{
+    return api_available() && function_exists('mujbyt_data') && setting('api_personal') !== '0';
+}
+/**
+ * Údaje o jednotkách jednoho obyvatele (osobní přístup): stejná data a stejná pravidla viditelnosti jako stránka Můj byt.
+ * Bez jmen a kontaktů; čísla měřidel ani dokumenty nevrací.
+ */
+function api_me(int $userId): array
+{
+    $u = one('SELECT * FROM users WHERE id = ? AND active = 1', [$userId]);
+    if (!$u || !function_exists('mujbyt_data')) {
+        return [];
+    }
+    return array_map(function (array $r) {
+        $un = $r['unit'];
+        $out = ['unit' => unit_name($un), 'entrance' => (string) $un['entrance'], 'number' => (string) $un['number'], 'floor' => (string) ($un['floor'] ?? ''), 'share' => (string) ($un['share'] ?? ''),
+            'area_m2' => (float) ($un['area'] ?? 0)];
+        if ($r['payOn']) {
+            $out['payments'] = $r['account'] ? ['monthly_advance' => round((float) $r['account']['prescribed'], 2), 'balance' => round((float) $r['account']['balance'], 2),
+                'balance_note' => (float) $r['account']['balance'] < 0 ? 'nedoplatek' : ((float) $r['account']['balance'] > 0 ? 'přeplatek' : 'vyrovnáno'), 'as_of' => (string) $r['account']['as_of'],
+                'url' => absolute_url('/platby')] : null;
+        }
+        if ($r['readOn']) {
+            $out['last_readings'] = array_map(fn($x) => ['kind' => (string) $x['kind'], 'kind_label' => defined('READING_KINDS') ? (READING_KINDS[$x['kind']] ?? (string) $x['kind']) : (string) $x['kind'],
+                'amount' => (float) $x['amount'], 'date' => (string) $x['read_date']], $r['readings']);
+        }
+        $out['last_statement'] = $r['statement'] ? ['title' => (string) ($r['statement']['title'] ?? ''), 'url' => absolute_url('/vyuctovani')] : null;
+        return $out;
+    }, mujbyt_data($u));
+}
 /** Je API v edici domu? */
 function api_available(): bool
 {
@@ -982,6 +1026,8 @@ function api_mcp_tools(array $key): array
     $all = [
         ['name' => 'house_overview', 'scope' => 'units:read', 'title' => 'Přehled domu', 'description' => 'Souhrn domu: počet jednotek, otevřené a po termínu závady, nejbližší termíny, jednotky s nedoplatkem (je-li oprávnění).',
             'inputSchema' => $none, 'annotations' => $read],
+        ['name' => 'my_home', 'scope' => 'me:read', 'title' => 'Můj byt', 'description' => 'Údaje o jednotkách přihlášeného obyvatele: podíl, měsíční záloha a stav plateb (nedoplatek / přeplatek), poslední odečty měřidel a poslední doručené vyúčtování. Jen jeho vlastní jednotky.',
+            'inputSchema' => $none, 'annotations' => $read],
         ['name' => 'list_units', 'scope' => 'units:read', 'title' => 'Jednotky', 'description' => 'Jednotky domu: označení, vchod, patro, podíl, plocha, variabilní symbol (bez jmen vlastníků).',
             'inputSchema' => $none, 'annotations' => $read],
         ['name' => 'list_tickets', 'scope' => 'tickets:read', 'title' => 'Závady a požadavky', 'description' => 'Závady a požadavky domu (bez jmen obyvatel). status: open (výchozí), new, in_progress, done, all.',
@@ -1021,6 +1067,12 @@ function api_mcp_tools(array $key): array
         ['name' => 'upload_document', 'scope' => 'documents:write', 'title' => 'Převod: dokument', 'description' => 'Nahraje jeden dokument {filename, content_base64, title, category, date, visibility, unit, ext_id, core}. core = druh základního dokumentu (stanovy, domovni-rad…) – web ho zařadí do Základních dokumentů; obsazené místo nepřepíše (odpověď core: taken). Větší soubory raději přes REST /api/v1/documents.',
             'inputSchema' => ['type' => 'object', 'required' => ['filename', 'content_base64'], 'properties' => ['filename' => ['type' => 'string'], 'content_base64' => ['type' => 'string'], 'title' => ['type' => 'string'], 'category' => ['type' => 'string', 'enum' => array_keys(CATEGORIES)], 'core' => ['type' => 'string', 'enum' => array_keys(CORE_DOCS)],
                 'date' => ['type' => 'string'], 'visibility' => ['type' => 'string', 'enum' => ['public', 'residents']], 'unit' => ['type' => 'string'], 'ext_id' => ['type' => 'string']]], 'annotations' => $upsert],
+        ['name' => 'submit_meter_readings', 'scope' => 'meters:write', 'title' => 'Zapsat odečty měřidel', 'description' => 'Zapíše odečty {unit "A/12", meter_no, kind, amount, date RRRR-MM-DD}. Stejný odečet téhož dne se přepíše; neobvyklé hodnoty čekají na schválení výboru (held). Jen na pokyn uživatele.',
+            'inputSchema' => $rows('readings'), 'annotations' => $upsert],
+        ['name' => 'import_receivables', 'scope' => 'ledger:write', 'title' => 'Konto bytu: předpisy', 'description' => 'Zapíše pohledávky (předpisy záloh, vyúčtování) do konta bytu podle variabilního symbolu – stejná pole jako PUT /api/v1/ledger/receivables. Jen na výslovný pokyn uživatele.',
+            'inputSchema' => $rows('receivables'), 'annotations' => $upsert],
+        ['name' => 'import_payments', 'scope' => 'ledger:write', 'title' => 'Konto bytu: platby', 'description' => 'Zapíše přijaté platby do konta bytu podle variabilního symbolu – stejná pole jako PUT /api/v1/ledger/payments. Jen na výslovný pokyn uživatele.',
+            'inputSchema' => $rows('payments'), 'annotations' => $upsert],
         // Zveřejnění oslovuje lidi mimo systém (upozornění obyvatelům) a opakované volání založí další aktualitu.
         ['name' => 'create_post', 'scope' => 'posts:write', 'title' => 'Zveřejnit aktualitu', 'description' => 'Zveřejní aktualitu na webu domu a pošle upozornění obyvatelům. Jen na výslovný pokyn uživatele s potvrzeným textem.',
             'inputSchema' => ['type' => 'object', 'required' => ['title', 'body'], 'properties' => ['title' => ['type' => 'string', 'maxLength' => 200], 'body' => ['type' => 'string', 'maxLength' => 20000],
@@ -1048,6 +1100,32 @@ function api_mcp_call(array $key, string $name, array $a): array
         return $text('Tento nástroj klíč nesmí použít.', true);
     }
     switch ($name) {
+        case 'my_home':
+            if (empty($key['user_id']) || !api_personal_on()) {
+                return $text('Osobní přístup je v tomto domě vypnutý nebo připojení nepatří obyvateli.', true);
+            }
+            return $text(['dum' => site('name'), 'units' => api_me((int) $key['user_id'])]);
+        case 'submit_meter_readings':
+            if (!$plan('odecty')) {
+                return $text('Odečty měřidel nejsou součástí edice tohoto webu.', true);
+            }
+            $mr = array_map(fn($r) => is_array($r) ? ['unit' => $r['unit'] ?? '', 'meter_no' => $r['meter_no'] ?? '', 'kind' => $r['kind'] ?? '', 'amount' => (string) ($r['amount'] ?? ''), 'date' => $r['date'] ?? ''] : [],
+                array_slice((array) ($a['readings'] ?? []), 0, API_MAX_ROWS));
+            $checked = meter_rows_check($mr);
+            [$new, $upd, $held] = meter_rows_save($checked, 'api');
+            return $text(['saved' => $new, 'updated' => $upd, 'held' => $held,
+                'errors' => array_slice(array_map(fn($c) => ['row' => $c[0], 'error' => $c[2]], array_values(array_filter($checked, fn($c) => !$c[1]))), 0, 100)]);
+        case 'import_receivables':
+        case 'import_payments':
+            if (!$plan('platby') || !function_exists('ledger_import')) {
+                return $text('Konto bytu (Platby na jednotku) je součástí edice Premium.', true);
+            }
+            $rcv = $name === 'import_receivables';
+            [$lrows, $lerr] = api_ledger_rows(array_slice((array) ($a[$rcv ? 'receivables' : 'payments'] ?? []), 0, API_MAX_ROWS), $rcv);
+            $parsed = ['receivables' => $rcv ? $lrows : [], 'payments' => $rcv ? [] : $lrows, 'skipped' => 0];
+            $unmatched = ledger_preview($parsed)['unmatched'];
+            $lr = $lrows ? ledger_import($parsed, 'api', 'MCP: ' . $key['name'], 0) : ['saved' => 0, 'units' => 0];
+            return $text(['saved' => $lr['saved'], 'units' => $lr['units'], 'unmatched_vs' => $unmatched, 'errors' => array_slice($lerr, 0, 100)]);
         case 'house_overview':
             $t = api_can($key, 'tickets:read') ? api_tickets('open', 500) : [];
             $out = ['dum' => site('name'), 'jednotek' => count(all_units()),
@@ -1329,7 +1407,7 @@ function api_openapi(): array
 function api_mcp_info(string $mcpUrl, string $docs = ''): array
 {
     $tools = [];
-    foreach (api_mcp_tools(['scope_list' => array_keys(API_SCOPES), 'scopes' => implode(' ', array_keys(API_SCOPES))]) as $t) {
+    foreach (api_mcp_tools(['scope_list' => array_merge(array_keys(API_SCOPES), array_keys(API_PERSONAL_SCOPES)), 'scopes' => '']) as $t) {
         $tools[] = ['name' => (string) $t['name'], 'description' => (string) ($t['description'] ?? '')];
     }
     return [

@@ -16,10 +16,33 @@
   <li>Klikněte na <em>Povolit připojení</em>. Prohlížeč Vás vrátí do asistenta.</li>
 </ol>
 <?= help_fig('api-3-souhlas.jpg', 'Souhlas s připojením: název aplikace, kam se přístup předá a co smí. Zápis je nezaškrtnutý.') ?>
-<p>U aplikace, kterou web nezná, uvidíte varování s adresou, kam by se přístup předal – pokračujte jen tehdy, když jste připojení sami právě spustili. Připojit aplikaci může jen správce webu; připojení platí, dokud jím jste.</p>
+<p>U aplikace, kterou web nezná, uvidíte varování s adresou, kam by se přístup předal – pokračujte jen tehdy, když jste připojení sami právě spustili. Aplikaci k datům domu může připojit jen správce webu; připojení platí, dokud jím jste. Obyvatel si může připojit asistenta jen ke svým vlastním údajům – viz <a href="#osobni">Osobní přístup obyvatel</a> níže.</p>
 <p>Připojené aplikace vidíte v <strong>API a napojení</strong> v části <em>Připojené aplikace (MCP)</em>: kdo je povolil, co smějí a kdy byly naposledy použity. Tlačítkem <em>Odpojit</em> přístup okamžitě končí.</p>
 <?= help_fig('api-4-pripojene.jpg', 'Připojené aplikace v API a napojení; tlačítko Odpojit ukončí přístup okamžitě.') ?>
 <p>Asistent pak umí odpovídat nad daty domu – např. „co nás čeká v příštích týdnech“ nebo „co říkají stanovy o svolání shromáždění“. Hotová zadání najdete v API a napojení a asistent je nabízí i sám. Osobní údaje obyvatel a dokumenty jednotlivých jednotek asistent nedostane.</p>
+
+<h2 id="osobni">Osobní přístup obyvatel</h2>
+<p>Obyvatel se může svého AI asistenta ptát na údaje o svém bytě – například „kolik platím na zálohách a mám nedoplatek?“. Asistent vidí jen to, co obyvatel na stránce <strong>Můj byt</strong>: zálohu a stav plateb, poslední odečty a poslední vyúčtování jeho jednotek. Údaje domu ani sousedů nevidí a nic nemůže měnit.</p>
+<ol>
+  <li>Obyvatel otevře <strong>Můj byt</strong> a v části <em>Zeptejte se AI asistenta</em> zkopíruje adresu.</li>
+  <li>V asistentovi ji přidá jako vlastní konektor. Asistent ho pošle na web domu, kde se přihlásí.</li>
+  <li>Ukáže se stránka <em>Připojit aplikaci k údajům o Vašem bytě?</em> s jediným oprávněním. Po kliknutí na <em>Povolit připojení</em> se vrátí do asistenta.</li>
+</ol>
+<?= help_fig('api-5-osobni-souhlas.jpg', 'Souhlas obyvatele: aplikace dostane jen údaje o jeho jednotkách.') ?>
+<p>Připojené aplikace vidí obyvatel na stránce Můj byt a tlačítkem <em>Odpojit</em> přístup ukončí.</p>
+<?= help_fig('api-6-muj-byt.jpg', 'Můj byt: adresa pro AI asistenta a připojené aplikace obyvatele.') ?>
+<p>Osobní přístup je součástí edic Standard a Premium a je zapnutý. Výbor ho může vypnout v <strong>API a napojení</strong> v části <em>Osobní přístup obyvatel</em>; připojení obyvatel tím přestanou platit. Výbor vidí jen počet připojených aplikací obyvatel, ne kdo a jakou aplikaci používá. Co asistent s údaji udělá dál, se řídí podmínkami jeho provozovatele – na to obyvatele upozorňuje i stránka Můj byt.</p>
+
+<h2 id="webhooky">Webhooky: web dá vědět sám</h2>
+<p>Webhook je adresa, kterou web zavolá, když se v domě něco stane. Hodí se pro správcovskou firmu (nová závada rovnou do jejího systému) nebo pro automatizaci v nástrojích jako n8n či Make. Příjemce se nemusí opakovaně ptát přes API.</p>
+<ol>
+  <li>V <strong>API a napojení</strong> v části <em>Webhooky</em> rozbalte <em>Přidat webhook</em>.</li>
+  <li>Vložte adresu příjemce (začíná <code>https://</code>; dá Vám ji dodavatel nebo ji najdete v nástroji pro automatizaci) a zaškrtněte události: nová aktualita, dokument, termín, závada, změna stavu závady, zahájené a ukončené hlasování.</li>
+  <li>Klikněte na <em>Přidat webhook</em>. Ukáže se <strong>tajemství pro ověření podpisu</strong> (začíná <code>whsec_</code>) – jen jednou. Předejte ho příjemci; pozná podle něj, že zprávu poslal Váš web.</li>
+  <li>Tlačítkem <em>Poslat zkušební zprávu</em> ověřte, že příjemce odpovídá.</li>
+</ol>
+<?= help_fig('api-7-webhook.jpg', 'Webhook v API a napojení: stav doručování, zkušební zpráva, vypnutí a smazání.') ?>
+<p>Zpráva je stručná: druh události, název a odkaz. <strong>Jména ani kontakty obyvatel a text hlášení neobsahuje</strong> – podrobnosti si příjemce přečte přes API se svým klíčem. Odchází do několika vteřin po změně v administraci, jinak při nejbližším běhu plánovače (obvykle do půl hodiny). Když se doručení nepodaří, web to zkouší znovu pětkrát během zhruba 15 hodin; po 30 neúspěších v řadě webhook vypne a správcům pošle e-mail. Nový nebo znovu zapnutý webhook dostane jen to, co vznikne od té chvíle. Tvar zprávy a ověření podpisu popisuje dokumentace pro dodavatele (odkaz na stránce API a napojení).</p>
 
 <h2>API: klíč pro dodavatele</h2>
 <ol>

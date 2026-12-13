@@ -9,6 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.13.2', 'date' => '2026-12-13', 'pending' => true, 'title' => 'Webhooky a AI asistent pro obyvatele', 'items' => [
+        ['new', 'Webhooky: web sám dá vědět správcovské firmě nebo Vaší automatizaci, když přibude aktualita, dokument, termín nebo závada, změní se stav závady nebo začne či skončí hlasování. Nastavíte je v Administrace → API a napojení; zpráva nenese jména ani kontakty obyvatel.'],
+        ['new', 'Obyvatel si může připojit vlastního AI asistenta a ptát se ho na zálohy, stav plateb, odečty a vyúčtování svého bytu. Asistent vidí jen jeho jednotky a nic nemění; adresu najde obyvatel na stránce Můj byt. Výbor to může vypnout v API a napojení.'],
+        ['new', 'AI asistent výboru (MCP) umí nově na Váš pokyn zapsat odečty měřidel a předpisy a platby do konta bytu – když mu to při připojení výslovně povolíte.'],
+    ]],
     ['version' => '2026.12.13.1', 'date' => '2026-12-13', 'title' => 'Upozornění v horní liště administrace', 'items' => [
         ['new', 'V horní liště administrace je nově zvonek s počtem věcí, které čekají na výbor po termínu nebo tento týden. Po klepnutí ukáže prvních pět a odkaz na stránku Co je potřeba, takže je máte po ruce z každé stránky administrace.'],
         ['new', 'Do hledání v administraci skočíte klávesou „/“.'],

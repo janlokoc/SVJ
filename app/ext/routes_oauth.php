@@ -91,11 +91,18 @@ $oauthConsent = function (string $id) use ($oauthFail, $oauthReturn) {
         $oauthFail('Žádost o připojení vypršela nebo už byla vyřízena. Spusťte připojení v aplikaci znovu.', 410);
     }
     $u = require_login();
-    if ($u['role'] !== 'admin') {
+    $personal = $u['role'] !== 'admin';
+    if ($personal && !api_personal_on()) {
         $oauthFail('Připojit aplikaci k datům domu může jen správce webu (člen výboru). Jste přihlášen(a) jako ' . $u['name'] . '.', 403);
     }
+    if ($personal && !user_unit_ids((int) $u['id'])) {
+        $oauthFail('K Vašemu účtu není přiřazená žádná jednotka, aplikace by neměla co číst. Obraťte se na výbor.', 403);
+    }
     $client = oauth_client((string) $req['client_id']);
-    $offer = $req['scope_list'] ?: array_keys(API_SCOPES);
+    // Obyvatel: jen osobní přístup ke svým jednotkám, ať aplikace žádá o cokoli. Správce: oprávnění domu; osobní jen když má jednotku.
+    $house = $req['scope_list'] ? array_values(array_intersect($req['scope_list'], array_keys(API_SCOPES))) : array_keys(API_SCOPES);
+    $mine = api_personal_on() && user_unit_ids((int) $u['id']) && (!$req['scope_list'] || in_array('me:read', $req['scope_list'], true)) ? array_keys(API_PERSONAL_SCOPES) : [];
+    $offer = $personal ? array_keys(API_PERSONAL_SCOPES) : (array_merge($house, $mine) ?: array_keys(API_SCOPES));
     if ($GLOBALS['METHOD'] === 'POST') {
         $allow = post('do') === 'allow';
         $scopes = array_values(array_intersect($offer, array_map('strval', (array) ($_POST['scopes'] ?? []))));
@@ -110,12 +117,13 @@ $oauthConsent = function (string $id) use ($oauthFail, $oauthReturn) {
             $oauthReturn((string) $req['redirect_uri'], ['error' => 'access_denied', 'error_description' => 'The administrator denied the request.', 'state' => (string) $req['state']]);
         }
         $code = oauth_code_issue((string) $req['client_id'], (int) $u['id'], $scopes, (string) $req['redirect_uri'], (string) $req['challenge']);
-        audit('api_oauth_grant', 'Připojena aplikace „' . $client['name'] . '“ (' . oauth_redirect_label((string) $req['redirect_uri'])[0] . ') · ' . implode(', ', $scopes));
+        // Osobní připojení obyvatele se do záznamu činnosti výboru nezapisuje jménem aplikace (je to jeho soukromá věc).
+        audit('api_oauth_grant', $personal ? 'Obyvatel si připojil aplikaci ke svým údajům (osobní přístup)' : 'Připojena aplikace „' . $client['name'] . '“ (' . oauth_redirect_label((string) $req['redirect_uri'])[0] . ') · ' . implode(', ', $scopes));
         $oauthReturn((string) $req['redirect_uri'], ['code' => $code, 'state' => (string) $req['state']]);
     }
     [$where, $known] = oauth_redirect_label((string) $req['redirect_uri']);
     render('ext/api/oauth_consent', ['title' => 'Připojení aplikace', 'reqId' => $id, 'clientName' => (string) ($client['name'] ?? 'Aplikace'), 'offer' => $offer,
-        'checked' => array_values(array_intersect($offer, oauth_read_scopes())), 'where' => $where, 'known' => $known, 'me' => $u]);
+        'checked' => $personal ? $offer : array_values(array_intersect($offer, array_merge(oauth_read_scopes(), array_keys(API_PERSONAL_SCOPES)))), 'where' => $where, 'known' => $known, 'me' => $u, 'personal' => $personal]);
 };
 $route('GET', '/oauth/authorize/(swq_[a-f0-9]{40})', $oauthConsent);
 $route('POST', '/oauth/authorize/(swq_[a-f0-9]{40})', $oauthConsent);

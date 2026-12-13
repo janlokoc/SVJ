@@ -1,5 +1,7 @@
 <?php /* API a napojení: $keys, $new (právě vytvořený klíč, jen jednou), $log, $fails, $grants (aplikace připojené přihlášením). */
 $grants ??= [];
+$hooks ??= [];
+$hookLog ??= [];
 $base = absolute_url('/api/v1');
 $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
 <div class="wrap page">
@@ -29,15 +31,69 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
   <section class="card" id="asistent">
     <h2>Připojené aplikace (MCP)</h2>
     <p class="hint">AI asistenti připojení přihlášením správce. Společné pro všechny správce webu – kterýkoli může aplikaci odpojit.</p>
-    <?php if (!$grants): ?><p class="empty">Zatím žádná aplikace.</p><?php else: ?>
+    <?php if (!array_filter($grants, fn($g) => $g['scopes'] !== 'me:read')): ?><p class="empty">Zatím žádná aplikace.</p><?php else: ?>
     <table class="table"><thead><tr><th>Aplikace</th><th>Oprávnění</th><th>Naposledy použita</th><th></th></tr></thead><tbody>
-      <?php foreach ($grants as $g): $gOff = $g['revoked_at'] !== '' || $g['refresh_expires'] < date('Y-m-d H:i:s'); ?><tr<?= $gOff ? ' class="muted"' : '' ?>>
+      <?php foreach (array_filter($grants, fn($g) => $g['scopes'] !== 'me:read') as $g): $gOff = $g['revoked_at'] !== '' || $g['refresh_expires'] < date('Y-m-d H:i:s'); ?><tr<?= $gOff ? ' class="muted"' : '' ?>>
         <td data-label="Aplikace"><strong><?= e($g['client_name']) ?></strong><br><small class="muted">povolil(a) <?= e($g['user_name'] ?? '–') ?>, <?= e(cz_datetime($g['created_at'])) ?><?= $g['revoked_at'] !== '' ? ' · odpojena ' . e(cz_datetime($g['revoked_at'])) : ($gOff ? ' · připojení vypršelo' : '') ?></small></td>
         <td data-label="Oprávnění"><small><?= e(str_replace(' ', ', ', $g['scopes'])) ?></small></td>
         <td data-label="Naposledy použita"><?= $g['last_used_at'] !== '' ? e(cz_datetime($g['last_used_at'])) : '–' ?></td>
         <td data-label=""><?php if (!$gOff): ?><form method="post" action="<?= url('/admin/api') ?>" data-confirm="Odpojit aplikaci „<?= e($g['client_name']) ?>“? K datům domu se už nedostane."><?= csrf_field() ?><input type="hidden" name="do" value="disconnect"><input type="hidden" name="id" value="<?= (int) $g['id'] ?>"><button class="btn btn-small btn-ghost nowrap" type="submit">Odpojit</button></form><?php endif ?></td>
       </tr><?php endforeach ?>
     </tbody></table><?php endif ?>
+  </section>
+  <section class="card" id="osobni">
+    <h2>Osobní přístup obyvatel</h2>
+    <?php $persOn = setting('api_personal') !== '0'; $persN = count(array_filter($grants, fn($g) => $g['scopes'] === 'me:read' && $g['revoked_at'] === '' && $g['refresh_expires'] >= date('Y-m-d H:i:s'))); ?>
+    <p>Obyvatel si může připojit vlastního AI asistenta a ptát se ho na údaje o svém bytě (záloha a stav plateb, poslední odečty, vyúčtování). Asistent vidí jen jednotky toho, kdo ho připojil – stejně jako stránka Můj byt – a nic nemůže měnit. Adresu a postup najde obyvatel na stránce Můj byt.</p>
+    <p><strong><?= $persOn ? 'Zapnuto' : 'Vypnuto' ?></strong><?= $persOn ? ' · připojených aplikací obyvatel: ' . $persN : '' ?></p>
+    <form method="post" action="<?= url('/admin/api') ?>"<?= $persOn ? ' data-confirm="Vypnout osobní přístup? Aplikace, které si obyvatelé připojili, přestanou fungovat."' : '' ?>><?= csrf_field() ?><input type="hidden" name="do" value="personal"><input type="hidden" name="on" value="<?= $persOn ? '0' : '1' ?>">
+      <button class="btn btn-small btn-ghost" type="submit"><?= $persOn ? 'Vypnout osobní přístup' : 'Zapnout osobní přístup' ?></button></form>
+  </section>
+  <section class="card" id="webhooky">
+    <h2>Webhooky – web dá vědět sám</h2>
+    <p>Když se v domě něco stane (nová aktualita, dokument, termín, závada, hlasování), web zavolá adresu Vašeho dodavatele nebo automatizace (například n8n, Make, vlastní program správce). Příjemce se tak nemusí opakovaně ptát přes API. Zpráva obsahuje jen druh události, název a odkaz – žádná jména ani kontakty obyvatel.</p>
+    <?php if (!empty($newHook)): ?>
+    <div class="callout"><strong>Tajemství pro ověření podpisu – zkopírujte si ho teď:</strong>
+      <p><input type="text" class="join-url" value="<?= e($newHook) ?>" readonly data-select-all aria-label="Tajemství webhooku"></p>
+      <p class="hint">Předejte ho příjemci bezpečně. Každá zpráva nese hlavičku <code>X-SpolecnyWeb-Signature</code>; podle tajemství příjemce pozná, že ji poslal tento web. Znovu ho už neuvidíte.</p></div>
+    <?php endif ?>
+    <?php if ($hooks): ?>
+    <table class="table"><thead><tr><th>Webhook</th><th>Události</th><th>Stav</th><th></th></tr></thead><tbody>
+      <?php foreach ($hooks as $h): $hOn = (int) $h['active'] === 1; $hOk = (int) $h['last_status'] >= 200 && (int) $h['last_status'] < 300; ?><tr<?= $hOn ? '' : ' class="muted"' ?>>
+        <td data-label="Webhook"><strong><?= e($h['name']) ?></strong><br><small class="muted"><?= e((string) parse_url((string) $h['url'], PHP_URL_HOST)) ?></small></td>
+        <td data-label="Události"><small><?= e(implode(', ', array_map(fn($ev) => HOOK_EVENTS[$ev] ?? $ev, array_filter(explode(' ', (string) $h['events']))))) ?></small></td>
+        <td data-label="Stav"><?php if (!$hOn): ?><span class="status">vypnutý</span><?php elseif ($h['last_at'] === ''): ?><span class="status">zatím nic neodešlo</span><?php elseif ($hOk): ?><span class="status status-done">doručuje</span><?php else: ?><span class="status status-new">nedaří se doručit</span><?php endif ?>
+          <?php if ($h['last_at'] !== ''): ?><br><small class="muted">naposledy <?= e(cz_datetime($h['last_at'])) ?><?= !$hOk && $h['last_error'] !== '' ? ' · ' . e($h['last_error']) : '' ?><?= (int) $h['waiting'] ? ' · čeká zpráv: ' . (int) $h['waiting'] : '' ?></small><?php endif ?></td>
+        <td data-label=""><div class="actions">
+          <?php if ($hOn): ?><form method="post" action="<?= url('/admin/api') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="hook_test"><input type="hidden" name="id" value="<?= (int) $h['id'] ?>"><button class="btn btn-small btn-ghost nowrap" type="submit">Poslat zkušební zprávu</button></form><?php endif ?>
+          <form method="post" action="<?= url('/admin/api') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="hook_toggle"><input type="hidden" name="id" value="<?= (int) $h['id'] ?>"><input type="hidden" name="on" value="<?= $hOn ? '0' : '1' ?>"><button class="btn btn-small btn-ghost nowrap" type="submit"><?= $hOn ? 'Vypnout' : 'Zapnout' ?></button></form>
+          <form method="post" action="<?= url('/admin/api') ?>" data-confirm="Smazat webhook „<?= e($h['name']) ?>“? Čekající zprávy se zahodí."><?= csrf_field() ?><input type="hidden" name="do" value="hook_delete"><input type="hidden" name="id" value="<?= (int) $h['id'] ?>"><button class="btn btn-small btn-ghost nowrap" type="submit">Smazat</button></form>
+        </div></td>
+      </tr><?php endforeach ?>
+    </tbody></table>
+    <?php else: ?><p class="empty">Zatím žádný webhook.</p><?php endif ?>
+    <details class="api-edit"><summary class="btn btn-small btn-ghost">Přidat webhook</summary>
+      <form method="post" action="<?= url('/admin/api') ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="hook_create">
+        <label>Název (pro Vás) <input type="text" name="name" maxlength="100" placeholder="např. Správcovská firma – helpdesk"></label>
+        <label>Adresa příjemce <input type="url" name="url" maxlength="500" required placeholder="https://"></label>
+        <p class="hint">Jen adresa začínající https:// na veřejném serveru. Adresu Vám dá dodavatel nebo ji najdete v nástroji pro automatizaci (krok „Webhook“).</p>
+        <fieldset class="checks"><legend>O čem má web dát vědět</legend>
+          <?php foreach (HOOK_EVENTS as $ev => $evLabel): ?><label class="check"><input type="checkbox" name="events[]" value="<?= e($ev) ?>"> <span><?= e($evLabel) ?> <small class="muted"><code><?= e($ev) ?></code></small></span></label><?php endforeach ?>
+        </fieldset>
+        <button class="btn" type="submit">Přidat webhook</button>
+      </form>
+    </details>
+    <p class="hint">Zpráva odchází do několika vteřin po změně v administraci, jinak při nejbližším běhu plánovače (obvykle do půl hodiny). Nedoručenou zprávu web zkouší znovu 5× během zhruba 15 hodin; po <?= HOOK_DISABLE_AFTER ?> neúspěších v řadě webhook vypne a pošle správcům e-mail.<?php if ($docs !== ''): ?> Tvar zprávy a ověření podpisu: <a href="<?= e($docs) ?>#webhooky" target="_blank" rel="noopener">dokumentace pro dodavatele</a>.<?php endif ?></p>
+    <?php if ($hookLog): ?>
+    <details><summary>Poslední zprávy</summary>
+      <table class="table"><thead><tr><th>Kdy</th><th>Webhook</th><th>Událost</th><th>Výsledek</th></tr></thead><tbody>
+        <?php foreach ($hookLog as $m): ?><tr>
+          <td data-label="Kdy"><?= e(cz_datetime($m['created_at'])) ?></td><td data-label="Webhook"><?= e($m['hook_name'] ?? '–') ?></td><td data-label="Událost"><code><?= e($m['event']) ?></code></td>
+          <td data-label="Výsledek"><?= $m['status'] === 'done' ? 'doručeno (' . (int) $m['http'] . ')' : ($m['status'] === 'failed' ? 'nedoručeno: ' . e($m['error']) : 'čeká' . ((int) $m['attempts'] ? ', pokusů ' . (int) $m['attempts'] . ': ' . e($m['error']) : '')) ?></td>
+        </tr><?php endforeach ?>
+      </tbody></table>
+    </details>
+    <?php endif ?>
   </section>
   <section class="card" id="zadani">
     <h2>Vzorová zadání pro AI asistenta (MCP)</h2>
