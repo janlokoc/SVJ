@@ -24,7 +24,7 @@
 ?>
 <header class="admin-top">
   <div class="admin-top-row">
-    <a class="admin-brand" href="<?= url('/prehled') ?>" aria-label="Konzole platformy – přehled">
+    <a class="admin-brand" href="<?= url('/prehled') ?>" aria-label="Konzole platformy – přehled" data-admin-brand-menu>
       <svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>
       <span><strong><?= e(pset('service_name') !== '' ? pset('service_name') : 'Platforma SVJ') ?></strong><small>Konzole provozovatele</small></span>
     </a>

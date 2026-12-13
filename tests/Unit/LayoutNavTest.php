@@ -265,4 +265,16 @@ final class LayoutNavTest extends TestCase
         $this->assertSame('/agenti', console_dock_target('podpora', ['agents' => 1]));
         $this->assertStringContainsString('console_dock_target($ak, $counts)', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php'));
     }
+
+    /** Logo konzole (čtyři sloupce) vypadá jako ikona menu: na telefonu otevírá celé menu, na počítači vede na Přehled. */
+    public function testConsoleBrandOpensMenuOnPhone(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString('data-admin-brand-menu', (string) file_get_contents($root . '/app/views/platform/layout.php'));
+        $js = (string) file_get_contents($root . '/assets/app.js');
+        $block = substr($js, (int) strpos($js, "querySelector('[data-admin-brand-menu]')"), 400);
+        $this->assertStringContainsString("display === 'none') return;", $block, 'na počítači zůstává odkaz na Přehled');
+        $this->assertStringContainsString('e.preventDefault();', $block);
+        $this->assertStringNotContainsString('data-admin-brand-menu', (string) file_get_contents($root . '/app/views/layout.php'), 'web domu má vlastní logo, tam se nic nemění');
+    }
 }

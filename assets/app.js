@@ -338,6 +338,14 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     setOpen(open);
     if (open && !document.body.classList.contains('admin-menu-open')) btn.scrollIntoView({ block: 'start' });
   });
+  // Konzole na telefonu: logo služby (čtyři sloupce) vypadá jako ikona menu, proto tam otevírá celé menu (hlášení provozovatele
+  // 12/2026). Na počítači, kde je menu stále vidět, vede dál na Přehled.
+  const brand = document.querySelector('[data-admin-brand-menu]');
+  if (brand && dock) brand.addEventListener('click', (e) => {
+    if (getComputedStyle(dock.parentElement).display === 'none') return;
+    e.preventDefault();
+    setOpen(!nav.classList.contains('is-open'));
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) setOpen(false); });
   nav.addEventListener('click', (e) => { if (e.target.closest('.admin-menu a') && document.body.classList.contains('admin-menu-open')) setOpen(false); });
 })();
