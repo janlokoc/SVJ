@@ -76,6 +76,90 @@ final class RokVyboruTest extends TestCase
         $this->assertSame('JMHZ za prosinec', $t['months'][1]['items'][array_key_last($t['months'][1]['items'])]['title'] ?? $this->find($t, 1, 'JMHZ za prosinec')['title']);
     }
 
+    /** Položky JMHZ na ose (zdroj „Odměny výboru“) po měsících. */
+    private function jmhz(array $t): array
+    {
+        $out = [];
+        foreach ($t['months'] as $mth => $m) {
+            foreach ($m['items'] as $it) {
+                if ($it['kind'] === 'Odměny výboru') {
+                    $out[$mth][] = $it;
+                }
+            }
+        }
+        return $out;
+    }
+
+    /** Dům, který v profilu uvede, že vyplácí odměny výboru: dvanáct hlášení JMHZ s termínem 20. dne a stavem podle „dneška“. */
+    public function testJmhzTwelveMonthsWithStateByToday(): void
+    {
+        ap_ready();
+        $saved = [];
+        foreach (all("SELECT `key`, value FROM settings WHERE `key` LIKE 'prof\\_%' ESCAPE '\\' OR `key` = 'ap_jmhz'") as $r) {
+            $saved[$r['key']] = $r['value'];
+        }
+        $state = all("SELECT * FROM ap_state WHERE item_key LIKE 'jmhz:%'");
+        try {
+            q("DELETE FROM ap_state WHERE item_key LIKE 'jmhz:%'");
+            // Vypnuto (výbor odpověděl, že odměny nevyplácí): na ose není ani jedno hlášení.
+            profil_save(['odmeny' => 'ne'] + profil_get());
+            $this->assertSame('0', setting('ap_jmhz', '0'));
+            $this->assertSame([], $this->jmhz(rok_timeline(2027, '2027-06-25')));
+
+            // Zapnuto v profilu domu (stejná cesta jako formulář).
+            profil_save(['odmeny' => 'ano'] + profil_get());
+            $this->assertSame('1', setting('ap_jmhz', '0'));
+            $today = '2027-06-25';
+            $t = rok_timeline(2027, $today);
+            $j = $this->jmhz($t);
+            $this->assertSame(range(1, 12), array_keys($j), 'hlášení v každém měsíci');
+            foreach ($j as $mth => $items) {
+                $this->assertCount(1, $items, 'jedno hlášení za měsíc');
+                $it = $items[0];
+                $this->assertSame(sprintf('2027-%02d-20', $mth), $it['due'], 'termín je 20. den měsíce');
+                $this->assertSame('JMHZ za ' . AP_MONTHS[($mth + 10) % 12], $it['title'], 'hlášení je za předchozí měsíc');
+                $this->assertSame('/admin/autopilot', $it['href']);
+                // Minulé měsíce proběhly, aktuální po 20. dni bez „Vyřízeno“ je po termínu, budoucí jsou plánované.
+                $this->assertSame($mth < 6 ? 'past' : ($mth === 6 ? 'late' : 'plan'), $it['state'], $it['title']);
+            }
+            $this->assertSame('JMHZ za prosinec', $j[1][0]['title']);
+            $this->assertSame('late', $t['months'][6]['worst']);
+
+            // V den termínu a před ním je hlášení aktuálního měsíce ještě plánované.
+            foreach (['2027-06-20', '2027-06-01'] as $d) {
+                $this->assertSame('plan', $this->jmhz(rok_timeline(2027, $d))[6][0]['state'], $d);
+            }
+            // Výbor ho v „Co je potřeba“ označil jako vyřízené: už není po termínu.
+            $open = ap_src_jmhz($today)[0];
+            $this->assertSame(['jmhz:2027-05', '2027-06-20', 'late'], [$open['key'], $open['due'], $open['level']]);
+            $this->assertTrue(ap_set_state($open['key'], 'done', $open['sig'], 'Test', $today));
+            $this->assertSame('past', $this->jmhz(rok_timeline(2027, $today))[6][0]['state']);
+            // Další měsíc je nové hlášení – vyřízení minulého ho neskryje.
+            $july = $this->jmhz(rok_timeline(2027, '2027-07-21'));
+            $this->assertSame(['past', 'late', 'plan'], [$july[6][0]['state'], $july[7][0]['state'], $july[8][0]['state']]);
+
+            // Pohled na jiný rok, než je „dnes“: minulý rok celý proběhl, příští je celý plánovaný.
+            $this->assertSame(['past'], array_values(array_unique(array_map(fn($i) => $i[0]['state'], $this->jmhz(rok_timeline(2027, '2028-02-10'))))));
+            $this->assertSame(['plan'], array_values(array_unique(array_map(fn($i) => $i[0]['state'], $this->jmhz(rok_timeline(2028, $today))))));
+            // Povinnost platí od 1. 4. 2026: v roce 2026 jsou hlášení až od dubna.
+            $this->assertSame(range(4, 12), array_keys($this->jmhz(rok_timeline(2026, '2026-12-10'))));
+
+            profil_save(['odmeny' => 'ne'] + profil_get());
+            $this->assertSame([], $this->jmhz(rok_timeline(2027, $today)), 'po vypnutí hlášení z osy zmizí');
+        } finally {
+            q("DELETE FROM ap_state WHERE item_key LIKE 'jmhz:%'");
+            foreach ($state as $r) {
+                unset($r['id']);
+                q('INSERT INTO ap_state (' . implode(', ', array_keys($r)) . ') VALUES (' . implode(',', array_fill(0, count($r), '?')) . ')', array_values($r));
+            }
+            q("DELETE FROM settings WHERE `key` LIKE 'prof\\_%' ESCAPE '\\' OR `key` = 'ap_jmhz'");
+            foreach ($saved as $k => $v) {
+                q('INSERT INTO settings (`key`, value) VALUES (?, ?)', [$k, $v]);
+            }
+            setting('__reset');
+        }
+    }
+
     public function testPageIsAdminOnlyAndEscapes(): void
     {
         $r = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_autopilot.php');
