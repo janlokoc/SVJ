@@ -148,6 +148,9 @@ final class ModGSiteTest extends TestCase
         $this->setPset('free_max_units', '12');
         $this->setPset('vat_payer', '1');
         $this->setPset('vat_rate', '21');
+        $this->setPset('price_vote', '0');
+        $this->assertStringNotContainsString('Jednorázové hlasování', $this->view('ext/pricing/pricing_notes'), 'vypnutá nabídka se na ceníku neukazuje');
+        $this->setPset('price_vote', '500');
         $html = $this->view('ext/pricing/pricing_notes');
         $this->assertStringContainsString('do 50 jednotek paušál', $html);
         $this->assertStringContainsString('Edice Zdarma je pro domy do 12 jednotek', $html);

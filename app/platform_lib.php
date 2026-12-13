@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 47;
+const PLATFORM_DB_VERSION = 48;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -413,6 +413,12 @@ SQL);
         // Převod obsahu ze starého webu je od 12/2026 zdarma pro všechny: z podmínek pryč jako příklad placené jednorázové služby.
         $pdo->exec("UPDATE platform_settings SET value = replace(value, ' a jednorázové služby (například převod obsahu ze staršího webu). Rozsah a cenu každé z nich', ' a jednorázové služby. Rozsah a cenu každé z nich') WHERE key = 'terms';
             PRAGMA user_version = 47;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 48) {
+        // 12/2026 (rozhodnutí provozovatele): edice Zdarma už nenabízí hlasování navíc za poplatek. Cena 0 = nenabízet;
+        // už koupená a nevyčerpaná hlasování platí dál. Provozovatel může nabídku znovu zapnout v Nastavení → Ceník.
+        $pdo->exec("UPDATE platform_settings SET value = '0' WHERE key = 'price_vote';
+            PRAGMA user_version = 48;");
     }
     return $pdo;
 }
@@ -1346,7 +1352,7 @@ const PLATFORM_DEFAULTS = [
     'terms' => PLATFORM_TERMS, 'dpa' => PLATFORM_DPA,
     'partner_discounts' => "5:10\n20:15\n50:20",
     'google_verification' => '', 'seznam_verification' => '', 'bing_verification' => '', 'status_monitor_url' => '',
-    'price_flat_units' => '50', 'price_unit_standard' => '20', 'price_unit_premium' => '40', 'free_max_units' => '0', 'price_vote' => '500', 'compare_on' => '0',
+    'price_flat_units' => '50', 'price_unit_standard' => '20', 'price_unit_premium' => '40', 'free_max_units' => '0', 'price_vote' => '0', 'compare_on' => '0',
     'sales_goal' => '5', 'sales_deadline' => '2027-05-31', 'founding_on' => '0', 'founding_slots' => '10', 'about_name' => '', 'about_role' => '', 'about_story' => '', 'twa_package' => '', 'twa_sha256' => '',
     'pricelist' => "Provoz webu a zálohy | v ceně\nPodpora e-mailem | v ceně\nÚpravy webu na míru | 900 Kč / hod\nŠkolení výboru (online, 1 hodina) | 900 Kč",
 ];

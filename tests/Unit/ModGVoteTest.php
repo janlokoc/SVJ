@@ -13,6 +13,13 @@ final class ModGVoteTest extends TestCase
     /** @var array<string, ?string> */
     private array $saved = [];
 
+    /** Nabídka je od 12/2026 ve výchozím stavu vypnutá (cena 0); mechanismus se testuje se zapnutou cenou. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setPset('price_vote', '500');
+    }
+
     protected function tearDown(): void
     {
         foreach ($this->saved as $key => $old) {

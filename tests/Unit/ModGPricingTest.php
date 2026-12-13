@@ -56,7 +56,9 @@ final class ModGPricingTest extends TestCase
         $this->assertSame('20', PLATFORM_DEFAULTS['price_unit_standard']);
         $this->assertSame('40', PLATFORM_DEFAULTS['price_unit_premium']);
         $this->assertSame('0', PLATFORM_DEFAULTS['free_max_units'], 'edice Zdarma bez omezení velikosti je výchozí (dosavadní chování)');
-        $this->assertSame('500', PLATFORM_DEFAULTS['price_vote']);
+        $this->assertSame('0', PLATFORM_DEFAULTS['price_vote'], 'edice Zdarma hlasování navíc za poplatek nenabízí (rozhodnutí provozovatele 12/2026)');
+        $lib = (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_lib.php');
+        $this->assertStringContainsString("UPDATE platform_settings SET value = '0' WHERE key = 'price_vote'", $lib, 'i už nastavená cena se nasazením vypne');
         $this->assertSame('0', PLATFORM_DEFAULTS['compare_on'], 'srovnání je vypnuté, dokud ho provozovatel nezkontroluje');
     }
 

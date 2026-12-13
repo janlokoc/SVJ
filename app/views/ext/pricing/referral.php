@@ -24,7 +24,7 @@ $welcome = ($w = pset_int('referral_welcome', 0, 100000)) ? money_czk($w) : '';
   <h2>Podmínky</h2>
   <ul>
     <li>Odměna je za každé doporučené společenství jednou – ve chvíli, kdy poprvé zaplatí roční edici. Počet doporučení není omezený, kredity se sčítají.</li>
-    <li>Kredit se nevyplácí v penězích ani neodečítá od plateb za edici; platí se z něj služby podle spotřeby (AI, kontroly katastru, SMS, lustrace, jednorázové hlasování).</li>
+    <li>Kredit se nevyplácí v penězích ani neodečítá od plateb za edici; platí se z něj služby podle spotřeby (AI, kontroly katastru, SMS, lustrace<?= vote_price() > 0 ? ', jednorázové hlasování' : '' ?>).</li>
     <li>Doporučit lze jen jiné společenství – registrace se stejným kontaktním e-mailem jako Váš web se nepočítá.</li>
     <li>Správcovské firmy mají místo toho vlastní <a href="<?= url('/pro-spravce/program') ?>">partnerský program</a> s množstevní slevou.</li>
   </ul>
