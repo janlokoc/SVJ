@@ -3363,6 +3363,7 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 @media (max-width: 1000px) {
   .admin-top-row { padding: .35rem 1rem; gap: .5rem; }
   .admin-top-links span, .admin-top-links .admin-top-user small { display: none; }
+  .admin-top-links .admin-bell-panel .light { display: inline-block; }
   .admin-top-links a { padding: .45rem; }
   .in-admin .admin-menu { top: auto; }
   .admin-dock { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;

@@ -61,4 +61,11 @@ final class AdminBellTest extends TestCase
             $this->assertStringContainsString('<header class="page-head"><h1>', (string) file_get_contents($root . $f), $f);
         }
     }
+
+    public function testSemaforVPaneluZustavaVidetINaTelefonu(): void
+    {
+        // Na telefonu se popisky v horní liště skrývají (span); tečka stavu v panelu je také span a zmizet nesmí.
+        $css = file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringContainsString('.admin-top-links .admin-bell-panel .light { display: inline-block; }', $css);
+    }
 }
