@@ -1,6 +1,7 @@
 <?php /* Konto jednotky z účetnictví (Platby a zálohy): $acc = ledger_account(). */
 $m = fn($v) => ledger_money((float) $v);
-$p = $acc['prescription']; ?>
+$p = $acc['prescription'];
+$ledgerUnit = (int) ($r['id'] ?? 0);   // $r je tady ještě řádek jednotky; cykly níž ho přepíšou dokladem ?>
 <div class="ledger">
   <?php if ($p && $p['items']): ?>
   <h3>Předpis záloh <small class="muted"><?= e(cz_date($p['doc_date'])) ?></small></h3>
@@ -26,5 +27,6 @@ $p = $acc['prescription']; ?>
     <?php foreach ($acc['payments'] as $r): ?><tr><td data-label="Datum"><?= e(cz_date($r['doc_date'])) ?></td><td data-label="Částka" class="num"><?= $m($r['amount']) ?></td><td data-label="Poznámka" translate="no"><?= e($r['text']) ?></td></tr><?php endforeach ?>
   </tbody></table>
   <?php endif ?>
+  <?php if ($ledgerUnit && function_exists('kniha_unit')): ?><p><a href="<?= url('/platby/kniha/' . $ledgerUnit) ?>">Celá kniha pohledávek po letech</a></p><?php endif ?>
   <p class="hint">Podle účetnictví společenství k <?= e(cz_datetime($acc['as_of'])) ?>. Platby se v účetnictví objeví se zpožděním; reklamace řeší výbor nebo správce.</p>
 </div>

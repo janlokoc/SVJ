@@ -22,7 +22,7 @@ declare(strict_types=1);
  * unit_accounts, takže dál fungují upomínky, QR platba a upozornění na úvodní stránce.
  */
 
-const LEDGER_SOURCES = ['pohoda' => 'POHODA'];
+const LEDGER_SOURCES = ['pohoda' => 'POHODA', 'csv' => 'tabulka z účetnictví (CSV)', 'api' => 'API'];
 const LEDGER_MAX_BYTES = 20 * 1048576;
 /** Co má soubor z POHODY obsahovat – připojuje se k chybám importu. */
 const LEDGER_EXPECTED = ' Nahrajte XML export z POHODY (Datová komunikace → XML export) tak, jak ho program uložil: agendu Ostatní pohledávky a příjmy z agendy Banka. Kódování (Windows-1250 nebo UTF-8) pozná web z prvního řádku souboru.';

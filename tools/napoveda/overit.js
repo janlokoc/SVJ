@@ -1272,6 +1272,50 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       run('DELETE FROM ledger_docs'); run('DELETE FROM unit_accounts'); run('INSERT INTO unit_accounts SELECT * FROM ua_zaloha'); run('DROP TABLE ua_zaloha');
     }
 
+    // ---------- Konto bytu a kniha pohledávek z tabulky (návrh 35) ----------
+    begin('konto-z-tabulky', 'Vytvoření tabulky v účetním programu správce jsme neověřovali – cizí programy; ověřeno je nahrání vzorové tabulky podle popisu v návodu.');
+    {
+      const oUnit = sql(`SELECT un.entrance || '/' || un.number FROM units un JOIN user_units uu ON uu.unit_id = un.id JOIN users u ON u.id = uu.user_id WHERE u.email = '${who.owner}' ORDER BY un.id LIMIT 1`);
+      run('DROP TABLE IF EXISTS ua_zaloha'); run('CREATE TABLE ua_zaloha AS SELECT * FROM unit_accounts');
+      await admin.goto(T + '/admin/platby');
+      await admin.fill('textarea[name=text]', `${oUnit} ; 3200 ; 0 ; 004812`); await admin.click('form:has([name=text]) button[type=submit]');
+      const sample = await admin.evaluate(async (u) => (await fetch(u)).text(), T + '/admin/platby/tabulka-vzor.csv');
+      check(sample.includes('Typ;Doklad;VS;Datum;Splatnost;Text;Částka;Uhrazeno;Položky'), 'vzorová tabulka má popsané sloupce: ' + sample.slice(0, 120));
+      const y = new Date().getFullYear(); const old = new Date(Date.now() - 120 * 864e5); const mid = new Date(Date.now() - 45 * 864e5);
+      const cz = (d) => `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+      const csv = '﻿' + ['Typ;Doklad;VS;Datum;Splatnost;Text;Částka;Uhrazeno;Položky',
+        `pohledávka;PZ-A;4812;${cz(old)};${cz(old)};Předpis záloh A;3200;3200;Fond oprav=1200|Správa=400|Teplo=1000|Voda=600`,
+        `pohledávka;PZ-B;4812;${cz(mid)};${cz(mid)};Předpis záloh B;3200;1000;Fond oprav=1200|Správa=400|Teplo=1000|Voda=600`,
+        `platba;BV-1;4812;${cz(mid)};;Záloha;4200;;`,
+        `pohledávka;PZ-C;99999;${cz(mid)};;Cizí VS;500;0;`,
+        `pohledávka;PZ-D;4812;31.2.${y};;Špatné datum;100;0;`].join('\r\n') + '\r\n';
+      const cf = path.join(STORE, 'konto-tabulka.csv'); fs.writeFileSync(cf, csv);
+      await admin.setInputFiles('#tabulka input[type=file]', cf); await admin.click('#tabulka button[type=submit]');
+      const pv = await text(admin, '#tabulka');
+      check(/pohledávek 3, plateb 1\. Přiřadí se k 1 jednotkám/.test(pv) && pv.includes('99999') && pv.includes('Řádků s chybou (neuloží se): 1') && pv.includes('řádek 6'), 'náhled tabulky: počty, neznámý VS, řádek s chybou: ' + pv.slice(0, 400));
+      await shot(admin.locator('#tabulka'), 'tabulka-1-nahled.jpg', 800);
+      await admin.click('#tabulka button:has-text("Uložit doklady")');
+      check((await flash(admin)).includes('Uloženo dokladů: 4'), 'uloženo: ' + await flash(admin));
+      step('Správce stáhl vzorovou tabulku, nahrál CSV se 3 pohledávkami, 1 platbou, neznámým VS 99999 a řádkem se špatným datem; náhled ukázal počty, neznámý VS a chybu na řádku 6 a po „Uložit doklady“ se uložily 4 doklady.');
+      await admin.click('a:has-text("Kniha pohledávek domu")');
+      const hb = await text(admin, 'main');
+      check(hb.includes(oUnit) && /2\s?200\s?Kč/.test(hb) && hb.includes('31–90 dnů') && hb.includes('Bez jednotky: 1'), 'kniha domu: jednotka s dluhem 2 200 Kč ve sloupci 31–90 dnů a doklad bez jednotky: ' + hb.slice(0, 400));
+      await shot(admin.locator('main'), 'tabulka-2-dum.jpg', 1100);
+      const dl = await admin.evaluate(async (u) => { const r = await fetch(u); return [r.headers.get('content-type'), await r.text()]; }, T + '/admin/platby/kniha?csv=1');
+      check(/csv/.test(dl[0] || '') && dl[1].includes(oUnit) && dl[1].includes('2200'), 'kniha domu jde stáhnout jako CSV: ' + dl[1].slice(0, 200));
+      step('Kniha pohledávek domu ukázala u jednotky 2 200 Kč po splatnosti ve sloupci 31–90 dnů a upozornila na 1 doklad bez jednotky; přehled šel stáhnout jako CSV.');
+      await owner.goto(T + '/platby');
+      await owner.click('a:has-text("Celá kniha pohledávek po letech")');
+      const ob = await text(owner, 'main');
+      check(ob.includes('Kniha pohledávek') && ob.includes('Předpis záloh B') && ob.includes('dnů po splatnosti') && ob.includes('Přijaté platby'), 'vlastník vidí svou knihu pohledávek: ' + ob.slice(0, 300));
+      await shot(owner.locator('main'), 'tabulka-3-vlastnik.jpg', 1300);
+      const otherId = sql(`SELECT id FROM units WHERE id NOT IN (SELECT unit_id FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE u.email = '${who.owner}') ORDER BY id LIMIT 1`);
+      const foreign = await owner.goto(T + '/platby/kniha/' + otherId);
+      check(foreign.status() === 404, 'cizí jednotku vlastník neotevře: ' + foreign.status());
+      step('Vlastník z Platby a zálohy otevřel celou knihu pohledávek své jednotky (pohledávky se dny po splatnosti, přijaté platby); knihu cizí jednotky web neukázal (404).');
+      run('DELETE FROM ledger_docs'); run('DELETE FROM unit_accounts'); run('INSERT INTO unit_accounts SELECT * FROM ua_zaloha'); run('DROP TABLE ua_zaloha');
+    }
+
     // ---------- API a MCP: klíč a převod obsahu ----------
     begin('api-a-mcp', 'Připojení v konkrétních AI asistentech (Claude, ChatGPT, Copilot) jsme neověřovali – cizí aplikace a jejich nastavení se mění; běh se chová jako asistent: posílá stejné požadavky (MCP a OAuth 2.1 přes HTTP) a souhlas správce dává ve skutečném prohlížeči.');
     {

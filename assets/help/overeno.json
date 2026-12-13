@@ -214,6 +214,16 @@
     ],
     "note": "Postup v samotné POHODĚ (XML export) jsme neověřovali – cizí program; ověřen je import vzorového souboru podle dokumentace Stormware."
   },
+  "konto-z-tabulky": {
+    "date": "2026-12-13",
+    "checks": 7,
+    "steps": [
+      "Správce stáhl vzorovou tabulku, nahrál CSV se 3 pohledávkami, 1 platbou, neznámým VS 99999 a řádkem se špatným datem; náhled ukázal počty, neznámý VS a chybu na řádku 6 a po „Uložit doklady“ se uložily 4 doklady.",
+      "Kniha pohledávek domu ukázala u jednotky 2 200 Kč po splatnosti ve sloupci 31–90 dnů a upozornila na 1 doklad bez jednotky; přehled šel stáhnout jako CSV.",
+      "Vlastník z Platby a zálohy otevřel celou knihu pohledávek své jednotky (pohledávky se dny po splatnosti, přijaté platby); knihu cizí jednotky web neukázal (404)."
+    ],
+    "note": "Vytvoření tabulky v účetním programu správce jsme neověřovali – cizí programy; ověřeno je nahrání vzorové tabulky podle popisu v návodu."
+  },
   "api-a-mcp": {
     "date": "2026-12-13",
     "checks": 49,

@@ -37,6 +37,7 @@ $importForm = function () use ($example) { ?>
   </section>
   <?php $importForm(); ?>
   <?php else: ?>
+  <?php if (function_exists('kniha_house') && (ledger_ready() ?? true) && val('SELECT 1 FROM ledger_docs LIMIT 1')): ?><p><a class="btn btn-ghost" href="<?= url('/admin/platby/kniha') ?>">Kniha pohledávek domu</a></p><?php endif ?>
   <div class="stat-grid" id="stav">
     <div class="stat"><span class="stat-num"><?= count($with) ?></span> jednotek s údaji<?= count($with) < count($rows) ? ' z ' . count($rows) : '' ?></div>
     <div class="stat"><span class="stat-num"><?= account_money(array_sum(array_map(fn($r) => (float) $r['prescribed'], $with))) ?></span> měsíční předpis celkem</div>
@@ -103,6 +104,7 @@ $importForm = function () use ($example) { ?>
     <?php endif ?>
   </section>
   <?php require __DIR__ . '/../ext/ledger/_admin.php'; ?>
+  <?php require __DIR__ . '/../ext/ledger/_csv.php'; ?>
   <?php if ($with): ?>
   <form method="post" class="card form" id="upominky"><?= csrf_field() ?><input type="hidden" name="action" value="remind_auto">
     <h2>Automatické upomínky</h2>

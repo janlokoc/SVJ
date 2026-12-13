@@ -21,6 +21,7 @@ const HELP = [
     'vyuctovani-sluzeb' => ['Vyúčtování služeb přes web', 'Doručení vyúčtování vlastníkům, potvrzení převzetí, námitky a zákonné lhůty.', false, ['/admin/vyuctovani']],
     'plan-oprav' => ['Plán oprav a fond oprav', 'Jak zadat stav fondu a plánované opravy a z výpočtu poznat, zda je třeba zvýšit příspěvky.', false, ['/admin/plan-oprav']],
     'api-a-mcp' => ['API a MCP: AI asistent, napojení dodavatelů a převod obsahu', 'Připojení AI asistenta přihlášením (bez klíče), klíč pro odečtovou firmu nebo účetní; převod obsahu starého webu přes API nebo MCP.', true, ['/admin/api']],
+    'konto-z-tabulky' => ['Konto bytu a kniha pohledávek z tabulky', 'Jak nahrát pohledávky a platby z jakéhokoli účetnictví tabulkou CSV a kde je kniha pohledávek domu a jednotky.', true, ['/admin/platby', '/admin/platby/kniha']],
     'pohoda-konto' => ['Konto bytu z POHODY', 'Jak z POHODY nahrát předpisy záloh, pohledávky a platby, aby je vlastníci viděli u svého bytu.', true, ['/admin/platby']],
     'ucetnictvi' => ['Propojení s účetnictvím (POHODA, Money, ABRA Flexi)', 'Export adresáře, předpisů a plateb do účetnictví a import z programu správy domů.', false, ['/admin/ucetnictvi']],
     'sms-zpravy' => ['SMS zprávy vlastníkům', 'Kredit, výběr příjemců a odeslání SMS při havárii nebo odstávce.', false, ['/admin/sms'], ['sms']],
