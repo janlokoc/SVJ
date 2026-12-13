@@ -144,4 +144,16 @@ final class UvodNahledTest extends TestCase
         $this->assertSame(3, substr_count($index, 'demo_session_keep()'));
         $this->assertStringContainsString('smyšlené', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php'));
     }
+
+    /** Kroky u shromáždění a u dálkových odečtů mají na úvodu stejné číslo v kroužku (hlášení provozovatele 12/2026). */
+    public function testLandingStepsShareOneNumberStyle(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringNotContainsString('counter(krok) ". "', $css);
+        foreach (['.lpx-steps h3::before', '.lpx-auto li::before'] as $sel) {
+            $rule = substr($css, (int) strpos($css, $sel . ' {'), 400);
+            $this->assertStringContainsString('border-radius: 50%; border: 2px solid var(--primary); color: var(--primary)', $rule, $sel);
+            $this->assertStringContainsString('width: 2rem; height: 2rem', $rule, $sel);
+        }
+    }
 }
