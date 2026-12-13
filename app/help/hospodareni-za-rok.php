@@ -12,6 +12,17 @@
 </ol>
 <?= help_fig('hospodareni-2-vlastnik.jpg', 'Zveřejněná zpráva, jak ji vidí vlastník.') ?>
 <p>Zprávu jde vytisknout nebo uložit jako PDF tlačítkem <strong>Vytisknout / uložit jako PDF</strong>.</p>
+<p><strong>Porovnání let.</strong> Jakmile jsou zveřejněné aspoň dva roky, přibude pod zprávou tabulka <em>Porovnání let</em>: výdaje podle kategorií, příjmy a fond oprav za poslední nejvýš tři zveřejněné roky vedle sebe a změna proti předchozímu roku v procentech. Nic se nenastavuje.</p>
+<?= help_fig('hospodareni-3-porovnani.jpg', 'Porovnání zveřejněných let u vlastníka.') ?>
+
+<h2>Pohyby na účtech pro vlastníky</h2>
+<p>Dole na stránce <strong>Hospodaření za rok</strong> je část <em>Pohyby na účtech pro vlastníky</em>. Ve výchozím stavu je vypnutá. Po kliknutí na <strong>Zapnout pro vlastníky</strong> najdou přihlášení vlastníci v sekci Hospodaření stránku <strong>Účty domu</strong> s pohyby po měsících.</p>
+<ul>
+  <li>U příjmu vidí jen datum, částku a druh: <em>Platba vlastníka</em> nebo <em>Ostatní příjem</em>. Plátce, protiúčet, variabilní symbol ani zprávu web neukáže.</li>
+  <li>U výdaje vidí dodavatele a kategorii z faktury, se kterou je platba spárovaná. Nespárovaný výdaj je uveden jako <em>Výdaj bez přiřazené faktury</em>.</li>
+</ul>
+<?= help_fig('hospodareni-4-ucty.jpg', 'Účty domu, jak je vidí vlastník.') ?>
+<p class="hint">Jestli a v jakém rozsahu pohyby na účtech vlastníkům ukázat, je rozhodnutí výboru; právní posouzení (ochrana osobních údajů u dodavatelů – fyzických osob) jsme neověřovali.</p>
 
 <h2>3. Schválení na shromáždění</h2>
 <p>Tlačítkem <strong>Přidat do programu</strong> web vloží do nejbližšího shromáždění body Zpráva o hospodaření, Rozpočet a Příspěvek do fondu oprav s návrhem usnesení. Po schválení se rok označí jako schválený. Rozpočet na další rok připravíte tlačítkem <strong>Rozpočet na rok …</strong> – návrh jde předvyplnit podle skutečnosti.</p>

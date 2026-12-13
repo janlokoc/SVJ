@@ -49,6 +49,13 @@ $route('POST', '/admin/hospodareni', function () use ($hospYear) {
             $err = hosp_approve($y, post('date'), (int) post('event'));
             $ok = "Rok $y je schválený shromážděním a uzamčený.";
             break;
+        case 'bank_public':
+        case 'bank_private':
+            q("DELETE FROM settings WHERE `key` = 'hosp_bank_public'");
+            q("INSERT INTO settings (`key`, value) VALUES ('hosp_bank_public', ?)", [post('do') === 'bank_public' ? '1' : '0']);
+            setting('__reset');
+            $ok = post('do') === 'bank_public' ? 'Přihlášení vlastníci teď vidí pohyby na účtech domu – bez plátců, protiúčtů a zpráv z banky.' : 'Pohyby na účtech už vlastníci nevidí.';
+            break;
         case 'assembly':
             $ev = (int) post('event');
             $n = $ev ? hosp_add_to_assembly($y, $ev, absolute_url('/hospodareni/' . $y)) : 0;
@@ -103,6 +110,9 @@ $route('POST', '/admin/hospodareni/rozpocet', function () {
 $route('GET', '/hospodareni', function () {
     require_login();
     $years = hosp_published_years();
+    if (!$years && hosp_bank_public()) {
+        redirect('/hospodareni/ucty');
+    }
     if (!$years) {
         render('error', ['title' => 'Hospodaření', 'message' => 'Výbor zatím žádnou zprávu o hospodaření nezveřejnil.']);
         return;
@@ -117,5 +127,19 @@ $route('GET', '/hospodareni/(\d{4})', function ($year) {
         not_found();
     }
     [$rec, $report] = hosp_view($y);
-    render('ext/hospodareni/public', ['title' => 'Hospodaření za rok ' . $y, 'y' => $y, 'rec' => $rec, 'r' => hosp_public($report), 'years' => $years]);
+    render('ext/hospodareni/public', ['title' => 'Hospodaření za rok ' . $y, 'y' => $y, 'rec' => $rec, 'r' => hosp_public($report), 'years' => $years,
+        'compare' => hosp_compare($y, $years), 'bankPublic' => hosp_bank_public()]);
+});
+// Pohyby na účtech domu pro vlastníky (návrh 37): jen když je výbor zapnul; bez plátců a údajů z banky.
+$route('GET', '/hospodareni/ucty', function () {
+    require_login();
+    if (!hosp_bank_public()) {
+        not_found();
+    }
+    $months = hosp_bank_months();
+    $month = (string) ($_GET['mesic'] ?? '');
+    if (!in_array($month, $months, true)) {
+        $month = $months[0] ?? date('Y-m');
+    }
+    render('ext/hospodareni/ucty', ['title' => 'Účty domu', 'months' => $months, 'month' => $month, 'accounts' => hosp_bank_statement($month), 'years' => hosp_published_years()]);
 });

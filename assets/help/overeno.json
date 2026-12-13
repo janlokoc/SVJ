@@ -116,14 +116,16 @@
   },
   "hospodareni-za-rok": {
     "date": "2026-12-13",
-    "checks": 7,
+    "checks": 12,
     "steps": [
       "Hospodaření za rok ukazuje účty, příjmy, výdaje, fond oprav a nad tím Kontrolu, že to sedí.",
       "Bez vyřešení nebo vysvětlení všech bodů kontroly rok uzavřít nejde.",
       "Po vysvětlení bodů a doplnění komentáře výbor rok uzavřel.",
       "Uzavřenou zprávu výbor zveřejnil vlastníkům.",
       "Vlastník vidí zprávu v sekci Hospodaření – jen součty, bez stavu jednotlivých bytů.",
-      "Tlačítkem Přidat do programu vložil web body Zpráva o hospodaření, Rozpočet a Příspěvek do fondu oprav s návrhem usnesení."
+      "Tlačítkem Přidat do programu vložil web body Zpráva o hospodaření, Rozpočet a Příspěvek do fondu oprav s návrhem usnesení.",
+      "Se dvěma zveřejněnými roky vidí vlastník pod zprávou tabulku Porovnání let s výdaji podle kategorií, příjmy, fondem oprav a změnou proti předchozímu roku.",
+      "Stránka Účty domu byla vlastníkovi nedostupná (404), dokud ji výbor nezapnul; po zapnutí ukázala pohyby po měsících s druhem pohybu a bez jména plátce."
     ],
     "note": "Čísla pocházejí z plateb, faktur a účtů vytvořených v tomto běhu (smyšlená). Schválení na shromáždění běh simuluje přidáním bodů do programu; samotné hlasování ověřuje návod Shromáždění."
   },

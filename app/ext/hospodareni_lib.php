@@ -24,7 +24,7 @@ declare(strict_types=1);
 $GLOBALS['EXT_ADMIN_NAV']['/admin/hospodareni'] = ['Hospodaření za rok', 'Provoz domu', fn() => !function_exists('plan_has') || plan_has('platby')];
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'hosp_ready', 'tables' => ['hosp_years', 'hosp_budget']];
 // Vlastníkům odkaz v menu, jen když výbor nějakou zprávu zveřejnil.
-$GLOBALS['EXT_RESIDENT_NAV']['/hospodareni'] = ['Hospodaření', fn() => (!function_exists('plan_has') || plan_has('platby')) && (bool) hosp_published_years()];
+$GLOBALS['EXT_RESIDENT_NAV']['/hospodareni'] = ['Hospodaření', fn() => (!function_exists('plan_has') || plan_has('platby')) && ((bool) hosp_published_years() || (function_exists('hosp_bank_public') && hosp_bank_public()))];
 
 const HOSP_INCOME = ['zalohy' => 'Platby vlastníků (zálohy a předpisy)', 'fond' => 'Platby na účet fondu oprav', 'jine' => 'Ostatní příjmy'];
 const HOSP_EXPENSE_FALLBACK = ['sprava' => 'Správa', 'energie' => 'Energie', 'opravy' => 'Opravy', 'pojisteni' => 'Pojištění', 'uklid' => 'Úklid',

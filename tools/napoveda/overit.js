@@ -831,6 +831,28 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
         await admin.click('button[value=assembly]');
         check((await text(admin, 'main')).includes('Zpráva o hospodaření za rok ' + y), 'body do programu shromáždění'); step('Tlačítkem Přidat do programu vložil web body Zpráva o hospodaření, Rozpočet a Příspěvek do fondu oprav s návrhem usnesení.');
       } else check(false, 'tlačítko pro program shromáždění');
+      // Porovnání let a pohyby na účtech pro vlastníky (návrh 37). Loňský rok: kopie letošní zprávy s jinými částkami.
+      run(`INSERT INTO hosp_years (year, status, snapshot, published) SELECT ${y - 1}, status, snapshot, 1 FROM hosp_years WHERE year = ${y}`);
+      await owner.goto(T + '/hospodareni/' + y);
+      const cmp = await text(owner, '.hosp-compare');
+      check(cmp.includes('Porovnání let') && cmp.includes(String(y - 1)) && cmp.includes(String(y)) && cmp.includes('Výdaje celkem') && cmp.includes('Změna'), 'porovnání dvou zveřejněných let: ' + cmp.slice(0, 200));
+      await owner.locator('.hosp-compare').scrollIntoViewIfNeeded(); await shot(owner.locator('.hosp-compare'), 'hospodareni-3-porovnani.jpg', 1000);
+      step('Se dvěma zveřejněnými roky vidí vlastník pod zprávou tabulku Porovnání let s výdaji podle kategorií, příjmy, fondem oprav a změnou proti předchozímu roku.');
+      run(`DELETE FROM hosp_years WHERE year = ${y - 1}`);
+      const off = await owner.goto(T + '/hospodareni/ucty');
+      check(off.status() === 404, 'pohyby na účtech jsou ve výchozím stavu vypnuté: ' + off.status());
+      await admin.goto(T + '/admin/hospodareni?rok=' + y);
+      await admin.click('#ucty-vlastnikum button[value=bank_public]');
+      check((await text(admin, '#ucty-vlastnikum')).includes('Zapnuto'), 'výbor zapnul pohyby pro vlastníky');
+      const payer = sql("SELECT counter_name FROM bank_tx WHERE amount > 0 AND counter_name <> '' ORDER BY id DESC LIMIT 1");
+      await owner.goto(T + '/hospodareni/' + y);
+      await owner.click('a:has-text("Pohyby na účtech domu po měsících")');
+      const uc = await text(owner, 'main');
+      check(uc.includes('Účty domu') && /Platba vlastníka|Ostatní příjem|Výdaj bez přiřazené faktury/.test(uc) && (payer === '' || !uc.includes(payer)), 'vlastník vidí pohyby bez jména plátce: ' + uc.slice(0, 300));
+      await shot(owner.locator('main'), 'hospodareni-4-ucty.jpg', 1100);
+      step('Stránka Účty domu byla vlastníkovi nedostupná (404), dokud ji výbor nezapnul; po zapnutí ukázala pohyby po měsících s druhem pohybu a bez jména plátce.');
+      await admin.click('#ucty-vlastnikum button[value=bank_private]');
+      check((await owner.goto(T + '/hospodareni/ucty')).status() === 404, 'po vypnutí je stránka zase nedostupná');
       // Úklid: návod Plán oprav začíná domem bez nastaveného fondu.
       sql("DELETE FROM settings WHERE key IN ('modf_fund_balance', 'modf_fund_balance_date')");
     }

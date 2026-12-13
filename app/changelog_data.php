@@ -9,10 +9,12 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.13.3', 'date' => '2026-12-13', 'pending' => true, 'title' => 'Kniha pohledávek a konto bytu z jakéhokoli účetnictví', 'items' => [
+    ['version' => '2026.12.13.3', 'date' => '2026-12-13', 'pending' => true, 'title' => 'Kniha pohledávek, porovnání let a účty domu pro vlastníky', 'items' => [
         ['new', 'Kniha pohledávek domu: u každé jednotky vidíte, kolik zbývá uhradit, kolik je po splatnosti a jak dlouho (do 30 dnů, 31–90 dnů, přes 90 dnů). Najdete ji v Platby na jednotku; jde stáhnout jako tabulka nebo vytisknout pro schůzi výboru.'],
         ['new', 'Vlastník si u svého bytu otevře celou knihu pohledávek po letech: předpisy a vyúčtování se splatností, úhradou a tím, co zbývá, a přijaté platby.'],
         ['new', 'Konto bytu jde nahrát tabulkou z jakéhokoli účetnictví, nejen z POHODY. Správce nebo účetní uloží pohledávky a platby do tabulky CSV; web před uložením ukáže náhled a řádky s chybou.'],
+        ['new', 'Porovnání let ve zprávě o hospodaření: výdaje podle kategorií, příjmy a fond oprav za poslední zveřejněné roky vedle sebe se změnou proti loňsku. Vidí ho výbor i vlastníci.'],
+        ['new', 'Pohyby na účtech domu pro vlastníky: zapnete je v Hospodaření za rok. Vlastník vidí datum, částku a druh pohybu, u výdaje dodavatele z faktury; kdo platil zálohy, se neukazuje.'],
     ]],
     ['version' => '2026.12.13.2', 'date' => '2026-12-13', 'title' => 'Webhooky a AI asistent pro obyvatele', 'items' => [
         ['new', 'Webhooky: web sám dá vědět správcovské firmě nebo Vaší automatizaci, když přibude aktualita, dokument, termín nebo závada, změní se stav závady nebo začne či skončí hlasování. Nastavíte je v Administrace → API a napojení; zpráva nenese jména ani kontakty obyvatel.'],

@@ -55,5 +55,17 @@ $checks = $r['checks']; ?>
   </section>
   <?php endif ?>
 
+  <?php if (hosp_bank_ok() && hosp_accounts_ok()): $bankPublic = setting('hosp_bank_public') === '1'; ?>
+  <section class="card no-print" id="ucty-vlastnikum" aria-labelledby="hosp-bankpub-h">
+    <h2 id="hosp-bankpub-h">Pohyby na účtech pro vlastníky</h2>
+    <p>Přihlášení vlastníci mohou vidět pohyby na účtech domu po měsících: datum, částku a druh pohybu. U příjmu jen „Platba vlastníka“ nebo „Ostatní příjem“ – bez plátce, protiúčtu, variabilního symbolu a zprávy. U výdaje dodavatele a kategorii z faktury, se kterou je platba spárovaná; jinak jen „Výdaj bez přiřazené faktury“.</p>
+    <form method="post" action="<?= url('/admin/hospodareni') ?>"><?= csrf_field() ?><input type="hidden" name="rok" value="<?= $y ?>">
+      <?php if ($bankPublic): ?><p><span class="status status-ok">Zapnuto</span> <a href="<?= url('/hospodareni/ucty') ?>">Jak to vidí vlastník</a> · <button class="link-btn" name="do" value="bank_private">Vypnout</button></p>
+      <?php else: ?><p><span class="status">Vypnuto</span> <button class="btn btn-small" name="do" value="bank_public">Zapnout pro vlastníky</button></p><?php endif ?>
+    </form>
+  </section>
+  <?php endif ?>
+
   <?php $showUnits = true; require __DIR__ . '/_report.php'; ?>
+  <?php if ($cmp = hosp_compare($y, array_values(array_unique(array_merge(hosp_published_years(), [$y]))))): $compare = $cmp; require __DIR__ . '/_compare.php'; endif ?>
 </div>

@@ -3604,3 +3604,6 @@ a.kok-area:hover, a.kok-area:focus-visible { border-color: var(--primary); }
 .kniha-house td.num, .kniha-house th { white-space: nowrap; }
 td.is-debt small { display: block; font-weight: 400; }
 #tabulka ul.hint { margin: .6rem 0 1rem; }
+.hosp-compare tr.sum td { font-weight: 700; }
+@media (max-width: 640px) { .hosp-compare td.cmp-label { font-weight: 700; } }
+.hosp-ucet td.num { white-space: nowrap; }
