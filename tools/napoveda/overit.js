@@ -2430,6 +2430,138 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       run("DELETE FROM user_units WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@pozvani.example.cz'); DELETE FROM users WHERE email LIKE '%@pozvani.example.cz'; DELETE FROM unit_requests;");
     }
 
+    // ---------- Profil domu, pasport a revize pro vlastníky (návrh 36) ----------
+    begin('profil-a-pasport-domu', 'Předstih upozornění (180 dní u energetického průkazu a u ověření měřidel, 60 dní u výročí pojištění) je volba webu, ne zákonná lhůta. Právní údaje jsme neověřovali: dobu platnosti energetického průkazu, výpovědní lhůtu pojistné smlouvy, dobu platnosti ověření měřidel ani termín hlášení JMHZ – běh zkouší jen to, co s daty udělá web. Lhůty revizí v katalogu běh nezkouší (zdroj je uveden u katalogu). Co web udělá s rokem nebo počtem v jiném tvaru a přestupné výročí 29. 2. pokrývají unit testy. Údaje o domě, firma, pojišťovna a číslo měřidla jsou smyšlené.');
+    {
+      edition('premium', true);
+      const wipe = () => run("DELETE FROM settings WHERE substr(key, 1, 5) = 'prof_' OR substr(key, 1, 4) = 'pas_' OR key IN ('revize_public', 'ap_jmhz')");
+      const setv = (k) => sql(`SELECT value FROM settings WHERE key = '${k}'`);
+      const apText = async (sel = 'main') => { await admin.goto(T + '/admin/autopilot'); return (await admin.locator(sel).allTextContents()).join(' ').replace(/\s+/g, ' '); };   // chybějící část přehledu = prázdný text, ne přerušení běhu
+      const legends = () => admin.$$eval('main form fieldset legend', (x) => x.map((y) => y.textContent.trim()));
+      const profForm = 'main form:has(fieldset.profil-q)';
+      const pubForm = 'main form:has([name=revize_public])';
+      wipe();
+
+      // Před vyplněním profilu: nic se neskrývá a nic se nevyčítá.
+      const ap0 = await apText();
+      check(!ap0.includes('Nehlídá se:') && !ap0.includes('Podat jednotné měsíční hlášení') && !ap0.includes('Energetický průkaz domu') && !ap0.includes('Výročí pojištění domu'), 'před vyplněním: Co je potřeba bez položek z profilu a pasportu');
+      await admin.goto(T + '/admin/revize/katalog');
+      const leg0 = await legends();
+      check(['Výtah', 'Plyn', 'Komín a spalinové cesty', 'Kotelna', 'Hromosvod', 'Elektřina', 'Požární ochrana'].every((g) => leg0.includes(g)) && (await text(admin)).includes('Katalog ukazuje všechna zařízení'), 'před vyplněním: katalog ukazuje všechny skupiny: ' + leg0.join(', '));
+      step('Bez vyplněného profilu ukázal katalog revizí všechny skupiny zařízení a Co je potřeba na chybějící revize neupozorňovalo.');
+
+      // Profil: výtah ano, plyn, komín a kotelna ne, hromosvod nevím, odměny ano.
+      await admin.goto(T + '/admin/revize');
+      await admin.click('main a:visible[href$="/admin/revize/profil-domu"]');
+      check(admin.url().endsWith('/admin/revize/profil-domu') && await helpLink(admin, 'profil-a-pasport-domu'), 'Revize a údržba → Profil domu, odkaz na návod: ' + admin.url());
+      check(await admin.locator('fieldset.profil-q').count() === 8 && await admin.locator('fieldset.profil-q input[type=radio][value=""]:checked').count() === 8, 'osm otázek, výchozí odpověď Nevím');
+      check(!(await admin.isChecked('[name=revize_public]')), 'přehled revizí pro vlastníky je ve výchozím stavu vypnutý');
+      const pick = (k, v) => admin.check(`input[name="p[${k}]"][value="${v}"]`);
+      await pick('vytah', 'ano'); await pick('plyn', 'ne'); await pick('komin', 'ne'); await pick('kotelna', 'ne'); await pick('odmeny', 'ano');
+      await shot(admin.locator(profForm), 'profil-1-otazky.jpg', 1150);
+      await Promise.all([admin.waitForNavigation(), admin.click(profForm + ' button[type=submit]')]);
+      const pf = await flash(admin);
+      check(admin.url().endsWith('/admin/revize/katalog') && /Profil domu je uložený\. Podle něj v evidenci chybí revize: \d+/.test(pf), 'po uložení: katalog a počet chybějících revizí: ' + pf);
+      check(setv('prof_vytah') === 'ano' && setv('prof_plyn') === 'ne' && setv('prof_hromosvod') === '' && setv('prof_kotelna70') === 'ne' && setv('prof_komin_tuha') === 'ne', 'uložené odpovědi; podřízené otázky bez kotelny a komína jsou Ne');
+      step('Správce v profilu odpověděl: výtah Ano, plyn Ne, komín Ne, kotelna Ne, hromosvod Nevím, odměny výboru Ano. Po uložení web otevřel katalog a napsal, kolik revizí v evidenci chybí; u výkonu nad 70 kW a spotřebičů na pevná paliva uložil Ne.');
+      const leg1 = await legends(); const kat = await text(admin);
+      check(leg1.includes('Výtah') && leg1.includes('Hromosvod') && leg1.includes('Elektřina') && !leg1.includes('Plyn') && !leg1.includes('Komín a spalinové cesty') && !leg1.includes('Kotelna'), 'katalog: Ano a Nevím zůstaly, Ne se skrylo: ' + leg1.join(', '));
+      const hid = (/netýká a není tu vidět: ([^.]*)\./.exec(kat) || ['', ''])[1];
+      check(hid.includes('Plyn') && hid.includes('Komín a spalinové cesty') && hid.includes('Kotelna') && !hid.includes('Hromosvod'), 'katalog vypíše, co podle profilu skryl: ' + hid);
+      step('Katalog po uložení ukázal skupiny Výtah (Ano) a Hromosvod (Nevím), skryl Plyn, Komín a spalinové cesty a Kotelnu (Ne) a pod seznamem je vyjmenoval.');
+      const soon = await apText('#ap-soon');
+      check(/Nehlídá se: Výtah \(\d+×\)/.test(soon) && soon.includes('Odborná prohlídka výtahu') && /Nehlídá se: Elektřina \(\d+×\)/.test(soon), 'Co je potřeba, část Brzy: chybějící revize výtahu a elektřiny: ' + soon.slice(0, 500));
+      const ap1 = await text(admin);
+      check(!ap1.includes('Nehlídá se: Hromosvod') && !ap1.includes('Nehlídá se: Plyn') && !ap1.includes('Nehlídá se: Kotelna'), 'Nevím a Ne se v Co je potřeba nevyčítá');
+      check(setv('ap_jmhz') === '1' && ap1.includes('Podat jednotné měsíční hlášení (JMHZ) za'), 'odměny Ano zapnuly připomínku JMHZ');
+      await admin.goto(T + '/admin');
+      const kw = ((await admin.locator('details.kok-watch').allTextContents()).join(' ')).replace(/\s+/g, ' ');
+      check(kw.includes('Úplnost revizí podle profilu domu upozorní') && kw.includes('Hlášení o odměnách výboru (JMHZ) připomenutí do 20. dne'), 'kokpit, Co web hlídá za Vás: úplnost revizí a JMHZ zapnuté: ' + kw.slice(0, 300));
+      step('Co je potřeba ukázalo v části Brzy položky „Nehlídá se: Výtah“ a „Nehlídá se: Elektřina“ (elektřina se týká každého domu), hromosvod s odpovědí Nevím ani skryté skupiny nevyčítalo. Odpověď Ano u odměn zapnula připomínku JMHZ; v kokpitu jsou obě hlídání v seznamu Co web hlídá za Vás.');
+      await admin.goto(T + '/admin/revize/profil-domu');
+      check((await text(admin)).includes('V evidenci revizí chybí') && await admin.locator('main a:has-text("Přidat z katalogu")').count() === 1, 'profil: rámeček V evidenci revizí chybí');
+      await pick('odmeny', 'ne');
+      await Promise.all([admin.waitForNavigation(), admin.click(profForm + ' button[type=submit]')]);
+      check(setv('ap_jmhz') === '0' && !(await apText()).includes('Podat jednotné měsíční hlášení'), 'odměny Ne připomínku JMHZ vypnuly');
+      step('Na stránce profilu je rámeček „V evidenci revizí chybí“ s tlačítkem Přidat z katalogu. Odpověď Ne u odměn připomínku JMHZ vypnula.');
+
+      // Pasport: dvě data a jejich předstih.
+      await admin.goto(T + '/admin/revize');
+      await admin.click('main a:visible[href$="/admin/revize/pasport-domu"]');
+      check(admin.url().endsWith('/admin/revize/pasport-domu') && await helpLink(admin, 'profil-a-pasport-domu'), 'Revize a údržba → Pasport domu, odkaz na návod: ' + admin.url());
+      const secs = await admin.$$eval('main form.pasport fieldset legend', (x) => x.map((y) => y.textContent.trim()));
+      check(secs.join('|') === 'Stavba|Obálka domu|Technická zařízení|Energetický průkaz a pojištění|Poznámky' && (await text(admin)).includes('Vyplněno 0 z 23 údajů'), 'pasport: pět oddílů, 23 údajů: ' + secs.join('|'));
+      const savePas = async (vals) => {
+        await admin.goto(T + '/admin/revize/pasport-domu');
+        for (const [k, v] of Object.entries(vals)) await admin.fill('#pas-' + k, v);
+        await Promise.all([admin.waitForNavigation(), admin.click('main form.pasport button[type=submit]')]);
+        return flash(admin);
+      };
+      for (const [k, v] of Object.entries({ rok_vystavby: '1978', konstrukce: 'panelová', penb_trida: 'C', penb_do: addD(pToday, 100), pojistovna: 'Ukázková pojišťovna, smlouva 000000', pojisteni_vyroci: addD(pToday, 30) })) await admin.fill('#pas-' + k, v);
+      await shot(admin.locator('main form.pasport fieldset:has(#pas-penb_do)'), 'profil-2-pasport.jpg');
+      await Promise.all([admin.waitForNavigation(), admin.click('main form.pasport button[type=submit]')]);
+      check((await flash(admin)).includes('Pasport domu je uložený') && (await text(admin)).includes('Vyplněno 6 z 23 údajů'), 'pasport uložen, vyplněno 6 z 23');
+      let ap2 = await apText();
+      check(ap2.includes('Energetický průkaz domu') && ap2.includes('Výročí pojištění domu') && ap2.includes('Ukázková pojišťovna'), 'Co je potřeba: průkaz (za 100 dní) a výročí pojištění (za 30 dní)');
+      step('Správce v pasportu vyplnil 6 z 23 údajů, mezi nimi konec platnosti energetického průkazu za 100 dní a výročí pojistné smlouvy za 30 dní. Obě položky se objevily v Co je potřeba.');
+      await savePas({ penb_do: addD(pToday, 181), pojisteni_vyroci: addD(pToday, 61) });
+      ap2 = await apText();
+      check(!ap2.includes('Energetický průkaz domu') && !ap2.includes('Výročí pojištění domu'), 'za 181 a 61 dní se položky ještě neukážou');
+      await savePas({ penb_do: addD(pToday, 180), pojisteni_vyroci: addD(pToday, 60) });
+      ap2 = await apText();
+      check(ap2.includes('Energetický průkaz domu') && ap2.includes('Výročí pojištění domu'), 'přesně 180 a 60 dní předem se položky ukážou');
+      await savePas({ penb_do: addD(pToday, -3), pojisteni_vyroci: addD(pToday, -3) });
+      const late = await apText('#ap-late');
+      check(late.includes('Energetický průkaz domu') && late.includes('Platnost průkazu energetické náročnosti skončila') && !(await text(admin)).includes('Výročí pojištění domu'), 'průkaz po datu je Po termínu; výročí pojištění se po datu přesune na další rok');
+      step('S daty za 181 a 61 dní položky v Co je potřeba nebyly, s daty přesně za 180 a 60 dní ano. Průkaz s datem v minulosti byl v části Po termínu; výročí pojištění se po uplynutí přesunulo na další rok a z přehledu zmizelo.');
+
+      // Ověření (cejch) měřidel: datum v Připravenosti.
+      run(`INSERT INTO readings (unit_id, kind, meter_no, amount, read_date) VALUES (${unitId('A/1')}, 'tv', 'TV-88001', 12, '${pToday}')`);
+      await admin.goto(T + '/admin/odecty/pripravenost');
+      const vu = 'input[name="vu[TV-88001]"]';
+      check(await admin.locator(vu).count() === 1, 'Připravenost: řádek měřidla s polem Ověření platí do');
+      if (await admin.locator(vu).count() === 1) {
+        await admin.fill(vu, addD(pToday, 181));
+        await Promise.all([admin.waitForNavigation(), admin.click('main form:has(table) button[type=submit]')]);
+        const c0 = (/Končí ověření měřidel \((\d+)\)/.exec(await apText()) || [0, '0'])[1];
+        await admin.goto(T + '/admin/odecty/pripravenost'); await admin.fill(vu, addD(pToday, 180));
+        await Promise.all([admin.waitForNavigation(), admin.click('main form:has(table) button[type=submit]')]);
+        const c1 = (/Končí ověření měřidel \((\d+)\)/.exec(await apText()) || [0, '0'])[1];
+        check(+c1 === +c0 + 1 && (await text(admin)).includes('do půl roku'), `ověření měřidla: za 181 dní se nepočítá (${c0}), za 180 dní ano (${c1})`);
+      }
+      step('V Připravenosti na dálkové odečty správce zapsal u měřidla konec ověření: s datem za 181 dní se do položky „Končí ověření měřidel“ nezapočítalo, s datem za 180 dní ano.');
+
+      // Revize pro vlastníky: výchozí stav vypnuto, po zapnutí jen název a data.
+      const mTitle = 'Revize elektroinstalace (společné prostory)';
+      run(`INSERT INTO maintenance (title, contractor, last_date, interval_months, next_date, note) VALUES ('${mTitle}', 'Elektro Ukázka s.r.o.', '${addD(pToday, -1806)}', 60, '${addD(pToday, 20)}', 'Interní poznámka výboru')`);
+      const off = await owner.goto(T + '/revize-domu');
+      check(off.status() === 404 && await owner.locator('#hlavni-menu a[href$="/revize-domu"]').count() === 0, 'vypnuto: stránka Revize domu neexistuje a v nabídce není: ' + off.status());
+      await admin.goto(T + '/admin/revize/profil-domu');
+      await admin.check('[name=revize_public]');
+      await Promise.all([admin.waitForNavigation(), admin.click(pubForm + ' button[type=submit]')]);
+      check((await flash(admin)).includes('Přihlášení obyvatelé teď vidí přehled revizí') && await admin.isChecked('[name=revize_public]'), 'přehled pro vlastníky zapnut: ' + await flash(admin));
+      const on = await owner.goto(T + '/revize-domu');
+      const ot = await text(owner);
+      check(on.status() === 200 && ot.includes(mTitle) && ot.includes('Naposledy') && ot.includes('Další termín') && ot.includes('Blíží se') && await owner.locator('#hlavni-menu a[href$="/revize-domu"]').count() === 1, 'vlastník vidí název revize a data, stránka je v nabídce: ' + ot.slice(0, 300));
+      check(!ot.includes('Elektro Ukázka') && !ot.includes('Interní poznámka') && await owner.locator('main .revdom a').count() === 0, 'vlastník nevidí dodavatele ani poznámku a stránka nemá odkazy na protokoly');
+      await shot(owner.locator('main'), 'profil-3-vlastnik.jpg', 1100);
+      const anon = await (await b.newContext({ locale: 'cs-CZ' })).newPage();
+      await anon.goto(T + '/revize-domu');
+      check(anon.url().includes('/prihlaseni') && !(await text(anon, 'body')).includes(mTitle), 'nepřihlášený návštěvník skončí na přihlášení: ' + anon.url());
+      await anon.context().close();
+      step('Ve výchozím stavu vlastník stránku Revize domu neotevřel (404) a v nabídce ji neměl. Po zaškrtnutí „Obyvatelé vidí přehled revizí“ ji měl v nabídce Pro obyvatele a viděl název revize, datum poslední revize, další termín a stav (u revize s termínem za 20 dní „Blíží se“); dodavatele ani poznámku výboru stránka neobsahovala. Nepřihlášeného návštěvníka web poslal na přihlášení.');
+      await admin.uncheck('[name=revize_public]');
+      await Promise.all([admin.waitForNavigation(), admin.click(pubForm + ' button[type=submit]')]);
+      check((await flash(admin)).includes('Přehled revizí obyvatelé nevidí') && (await owner.goto(T + '/revize-domu')).status() === 404, 'po vypnutí stránka zase neexistuje');
+      step('Po vypnutí přepínače stránka Revize domu pro vlastníka znovu neexistovala.');
+      edition('free'); await admin.goto(T + '/admin/revize/profil-domu');
+      check((await admin.locator('fieldset.profil-q').count()) === 0, 'edice Zdarma: profil domu není dostupný');
+      edition('premium', true);
+      step('V edici Zdarma se formulář profilu domu neotevřel (Revize a údržba jsou v edicích Standard a Premium).');
+      run("DELETE FROM readings WHERE meter_no = 'TV-88001'; DELETE FROM meter_info WHERE meter_no = 'TV-88001'; DELETE FROM maintenance WHERE note = 'Interní poznámka výboru'");
+      wipe();
+    }
+
     begin('import-z-katastru', 'Kopírování ze stránky Nahlížení do KN nešlo ověřit automaticky – web katastru strojové procházení blokuje. Ověřeno je vložení textu ve stejné podobě, v jaké ho stránka katastru zkopíruje.');
     // Nové společenství zatím jednotky nemá – stejně jako při prvním importu.
     run('DELETE FROM user_units; DELETE FROM units;');

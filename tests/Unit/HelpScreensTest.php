@@ -6,7 +6,7 @@ namespace Tests\Unit;
 use Tests\TestCase;
 
 /**
- * Návody k úklidu s QR, neobvyklé spotřebě vody a štítkům na zvonky: článek je zapsaný v HELP, má soubor a snímky
+ * Návody k úklidu s QR, neobvyklé spotřebě vody, štítkům na zvonky a k profilu a pasportu domu: článek je zapsaný v HELP, má soubor a snímky
  * a odkaz „Jak na to?“ je přímo v záhlaví obrazovky, kde se věc dělá.
  */
 final class HelpScreensTest extends TestCase
@@ -29,6 +29,8 @@ final class HelpScreensTest extends TestCase
             'neobvyklá spotřeba' => ['neobvykla-spotreba-vody', '/admin/odecty/upozorneni', 'ext/spotreba/admin', fn() => ['cfg' => spot_settings(), 'recent' => []]],
             'štítky' => ['stitky-na-zvonky', '/admin/jednotky/stitky', 'ext/stitky/admin', fn() => ['t' => ['id' => 0] + STITKY_DEFAULT, 'templates' => [], 'labels' => [],
                 'warnings' => [], 'error' => '', 'canAdd' => true]],
+            'profil domu' => ['profil-a-pasport-domu', '/admin/revize/profil-domu', 'ext/revkatalog/profil', fn() => ['profil' => profil_get(), 'missing' => []]],
+            'pasport domu' => ['profil-a-pasport-domu', '/admin/revize/pasport-domu', 'ext/revkatalog/pasport', fn() => ['values' => pasport_get(), 'progress' => pasport_progress(), 'units' => 0]],
         ];
     }
 
@@ -58,6 +60,24 @@ final class HelpScreensTest extends TestCase
         $html = $this->render($view, $vars());
         $this->assertMatchesRegularExpression('~<header class="page-head[^"]*">(?:(?!</header>).)*href="' . preg_quote(url('/admin/napoveda/' . $slug), '~') . '"~s', $html,
             'odkaz na návod je v záhlaví obrazovky u nadpisu');
+    }
+
+    public function testProfilArticleStatesLeadTimesFromCode(): void
+    {
+        // Předstih v návodu odpovídá konstantám v kódu a návod říká, že jde o volbu webu, ne o zákonnou lhůtu.
+        $text = strip_tags((string) file_get_contents(dirname(__DIR__, 2) . '/app/help/profil-a-pasport-domu.php'));
+        $this->assertSame(1, preg_match_all('/energetického průkazu.*?' . PASPORT_PENB_DAYS . ' dní před datem/su', $text));
+        $this->assertStringContainsString(PASPORT_INSURANCE_DAYS . ' dní před nejbližším výročím', $text);
+        $this->assertMatchesRegularExpression('/měřidel.*?' . PASPORT_METER_DAYS . ' dní před datem a po něm/su', $text);
+        $this->assertStringContainsString('Blíží se (termín do ' . REVDOM_SOON_DAYS . ' dní)', $text);
+        $this->assertStringContainsString('s termínem ' . AP_JMHZ_DAY . '. dne', $text);
+        $this->assertCount(5, PASPORT_FIELDS);
+        $this->assertStringContainsString('formulář s ' . count(pasport_fields()) . ' údaji v pěti oddílech', $text);
+        $this->assertStringContainsString('volba webu, ne zákonná lhůta', $text);
+        $this->assertStringContainsString('neověřovali', $text);
+        foreach (PROFIL_QUESTIONS as [$question]) {
+            $this->assertStringContainsString($question, $text, 'návod uvádí každou otázku profilu');
+        }
     }
 
     public function testSpotrebaScreenStatesHowManyReadingsAreNeeded(): void
