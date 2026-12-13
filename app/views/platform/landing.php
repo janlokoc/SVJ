@@ -144,13 +144,10 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
         <ul class="lp-check lpx-check"><li><strong>Kokpit výboru:</strong> věci po termínu a na tento týden s odkazem tam, kde se řeší</li><li><strong>Rok výboru na časové ose:</strong> závěrka, vyúčtování, shromáždění a revize v jednom roce</li><li><strong>Profil domu:</strong> web hlídá jen revize a povinnosti, které se Vašeho domu týkají</li><li>Hromadné e-maily vlastníkům</li><li>Odečty, revize, úkoly a dodavatelé</li><li>Záznam o tom, kdo co změnil</li></ul></div>
       <div class="lpx-row-media lpx-stack"><?= $browser('administrace.jpg', 'Kokpit výboru v administraci: co čeká na výbor a čtyři oblasti se semaforem') ?><?= is_file(__DIR__ . '/../../../assets/landing/rok-vyboru.jpg') ? $browser('rok-vyboru.jpg', 'Rok výboru na časové ose: povinnosti a termíny po měsících') : '' ?></div>
     </div>
-    <p class="lp-more"><a href="<?= url('/funkce') ?>">Všechny funkce a šablony vzhledu</a></p>
+    <p class="lp-more"><a href="<?= url('/funkce') ?>">Všechny funkce a šablony vzhledu</a> · <a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru během roku</a></p>
   </div>
 </section>
 
-<section class="lpx-section lpx-more-duties">
-  <div class="wrap"><p class="lpx-partner-note"><strong>Co všechno výbor během roku hlídá?</strong> Šest lhůt s předpisy a jeden případ od závady po zaplacenou fakturu. <a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru</a></p></div>
-</section>
 
 
 <?php if (LANDING_SHOW_SAVINGS) { include __DIR__ . '/_savings.php'; } ?>

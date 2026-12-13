@@ -30,6 +30,9 @@ final class LandingOrderTest extends TestCase
         foreach (['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'partner-prehled.jpg'] as $img) {
             $this->assertFileExists($root . '/assets/landing/' . $img);
         }
+        // Odkaz na povinnosti výboru je součást části Pro výbor, ne samostatný pruh uprostřed stránky.
+        $this->assertStringNotContainsString('lpx-more-duties', $src);
+        $this->assertStringContainsString("url('/povinnosti-vyboru')", $src);
         $js = (string) file_get_contents($root . '/tools/napoveda/overit.js');
         $this->assertStringContainsString("lpShot(adm, 'rok-vyboru.jpg')", $js);
         $this->assertStringContainsString("lpShot(phone, 'muj-byt.jpg')", $js);
