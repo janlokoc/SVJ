@@ -477,9 +477,19 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const lpShot = async (page, file) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: path.join(LP, file), type: 'jpeg', quality: 74 }); };
     const desk = async (email) => { const p = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(p, email); return p; };
     const res = await desk(who.owner); await res.goto(T + '/'); await lpShot(res, 'web-obyvatel.jpg');
-    const adm = await desk(who.admin); await adm.goto(T + '/admin'); await lpShot(adm, 'administrace.jpg');
+    // Administrace na úvodu: kokpit výboru (Čeká na Vás a oblasti se semaforem) hned nahoře – jednorázová upozornění a proužek nápovědy snímek nezabírají.
+    const adm = await desk(who.admin); await adm.goto(T + '/admin');
+    check(await adm.locator('.kok .kok-list li').count() >= 2 && await adm.locator('.kok-areas .kok-area').count() === 4, 'kokpit pro snímek na úvodní stránce má položky a čtyři oblasti');
+    const lpClean = (page) => page.evaluate(() => document.querySelectorAll('main .flash, main .plan-line, main .dsh-actions, .page-help').forEach((x) => x.remove()));
+    await lpClean(adm);
+    await lpShot(adm, 'administrace.jpg');
+    // Rok výboru na časové ose (úvodní stránka, část Pro výbor).
+    await adm.goto(T + '/admin/autopilot/rok'); check(await adm.locator('.rok-osa-line').count() === 1, 'časová osa pro snímek na úvodní stránce');
+    await lpClean(adm); await lpShot(adm, 'rok-vyboru.jpg');
     await adm.goto(T + '/admin/data-domu'); check((await text(adm, 'main')).includes('Export všech dat domu'), 'Data a smlouva pro stránku Bezpečnost'); await lpShot(adm, 'data-domu.jpg');
     const phone = await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(phone, who.owner); await phone.goto(T + '/'); await lpShot(phone, 'telefon.jpg');
+    // Můj byt v telefonu (úvodní stránka, část Pro obyvatele).
+    await phone.goto(T + '/muj-byt'); check((await text(phone, 'main')).includes('Můj byt'), 'Můj byt pro snímek na úvodní stránce'); await lpShot(phone, 'muj-byt.jpg');
     // Tablet: výbor na shromáždění odklikává prezenci na iPadu.
     // iPad na ležato (1180 × 820): prezence se součtem podílů.
     const tabL = await (await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1.5, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(tabL, who.admin);
@@ -2596,7 +2606,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await Promise.all([s.waitForNavigation(), s.click('form[action$="/demo"] button')]);
     const prt = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
     await prt.goto(BASE + '/partner/ukazka');
-    await prt.goto(BASE + '/partner/');   // po vstupu se otevře kokpit; snímek pro web služby zůstává seznam domů
+    check(await prt.locator('.kok .kok-list li').count() >= 2, 'kokpit správce pro snímek na stránce Pro správcovské firmy má položky');   // po vstupu se otevře kokpit správce
     await prt.evaluate(() => document.querySelector('.demo-bar')?.remove());
     await prt.screenshot({ path: path.join(ROOT, 'assets/landing/partner-prehled.jpg'), type: 'jpeg', quality: 74 });
   } catch (e) {

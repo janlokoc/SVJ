@@ -18,4 +18,20 @@ final class LandingOrderTest extends TestCase
         $this->assertLessThan($ai, $meters, 'odečty před AI');
         $this->assertLessThan($meters, strpos($src, 'lpx-hero'), 'ale až za úvodem');
     }
+
+    /** Úvod ukazuje to, co web výboru a obyvatelům nově nabízí (12/2026): kokpit, Rok výboru, Můj byt a postup při neusnášeníschopném shromáždění. */
+    public function testLandingShowsCockpitTimelineAndMyUnit(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
+        foreach (['Kokpit výboru:', 'Rok výboru na časové ose:', 'Profil domu:', 'Můj byt:', 'náhradní shromáždění se stejným programem', "'rok-vyboru.jpg'", "'muj-byt.jpg'"] as $needle) {
+            $this->assertStringContainsString($needle, $src);
+        }
+        foreach (['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'partner-prehled.jpg'] as $img) {
+            $this->assertFileExists($root . '/assets/landing/' . $img);
+        }
+        $js = (string) file_get_contents($root . '/tools/napoveda/overit.js');
+        $this->assertStringContainsString("lpShot(adm, 'rok-vyboru.jpg')", $js);
+        $this->assertStringContainsString("lpShot(phone, 'muj-byt.jpg')", $js);
+    }
 }

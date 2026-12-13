@@ -62,7 +62,7 @@ $op = operator();
       <h3>Web pro každý Váš dům.<br>Portál pro Vás zdarma.</h3>
       <p class="lf-lead">Všechny spravované domy, hlášení závad, termíny a faktury na jednom místě – a každé SVJ s vlastním webem pod Vaší značkou.</p>
     </header>
-    <?php if ($lfShot): ?><figure class="lf-shot"><img src="<?= url('/assets/landing/partner-prehled.jpg') ?>" alt="Partnerský portál: přehled domů ve správě se závadami, termíny a revizemi" width="1280" height="800"></figure><?php endif ?>
+    <?php if ($lfShot): ?><figure class="lf-shot"><img src="<?= url('/assets/landing/partner-prehled.jpg') ?>" alt="Partnerský portál: kokpit správce se závadami, termíny a revizemi ze všech domů" width="1280" height="800"></figure><?php endif ?>
     <ul class="lf-benefits">
       <li><span class="lf-num">1</span><strong>Portál zdarma</strong><span>Bez poplatku za firmu, pracovníky i počet domů.</span></li>
       <li><span class="lf-num">2</span><strong>Sleva<?= $maxPct ? ' až ' . $maxPct . ' %' : '' ?></strong><span>Podle počtu domů. Jedna faktura za všechny.</span></li>

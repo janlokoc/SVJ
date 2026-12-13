@@ -42,7 +42,7 @@
   },
   "zavady-v-byte": {
     "date": "2026-12-13",
-    "checks": 11,
+    "checks": 14,
     "steps": [
       "Nájemník na stránce Závady v bytě napsal vlastníkovi závadu s fotkou; vlastník dostal e-mail jen s upozorněním a odkazem (bez obsahu zprávy).",
       "Vlastník závadu otevřel, nastavil „Řeší se“ a odpověděl; nájemník odpověď i stav vidí.",
@@ -422,7 +422,7 @@
   },
   "import-z-katastru": {
     "date": "2026-12-13",
-    "checks": 6,
+    "checks": 7,
     "steps": [
       "Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.",
       "Když vložený text výpis z katastru neobsahuje, web napíše proč, rámeček nápovědy se sám otevře a u chyby je odkaz na tento návod.",

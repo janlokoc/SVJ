@@ -13,7 +13,7 @@ $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('cont
     </div>
     <?php if ($mgrShot): ?>
     <div class="lpx-browser mgr-hero-shot"><div class="lpx-bar" aria-hidden="true"><i></i><i></i><i></i><span><?= e((string) parse_url(platform_url('/partner'), PHP_URL_HOST)) ?>/partner</span></div>
-      <img src="<?= asset('landing/partner-prehled.jpg') ?>" alt="Partnerský portál: přehled všech spravovaných domů – otevřená hlášení, termíny, platby a stav webů" width="1280" height="800" decoding="async"></div>
+      <img src="<?= asset('landing/partner-prehled.jpg') ?>" alt="Partnerský portál: kokpit správce – co čeká ve všech spravovaných domech, hlášení, revize a termíny, žádosti a fakturace" width="1280" height="800" decoding="async"></div>
     <?php endif ?>
   </div>
 </section>

@@ -125,6 +125,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <li><div class="lpx-shot"><?= $img('zapis.jpg', 'Výsledky hlasování v zápisu ze shromáždění') ?></div>
         <h3>Zápis se napíše sám</h3><p>Účast i výsledky všech návrhů se propíšou do zápisu. Doplníte průběh jednání a uložíte ho jako PDF.</p></li>
     </ol>
+    <p class="lpx-intro lpx-after-steps">Když se vlastníků nesejde dost, web nabídne další postup: náhradní shromáždění se stejným programem, nebo hlasování mimo zasedání (per rollam) s předvyplněnými návrhy a lhůtou.</p>
     <p class="lp-more"><a href="<?= url('/funkce/rozhodovani') ?>">Shromáždění a rozhodování podrobně<?= promo_video_ready() ? ', s krátkým videem' : '' ?></a></p>
   </div>
 </section>
@@ -134,14 +135,14 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
     <div class="lpx-row">
       <div class="lpx-row-text"><h2>Pro obyvatele</h2>
         <p>Každý vlastník a nájemník vidí to, co se týká jeho: aktuality, dokumenty, termíny, odečty své jednotky a svá hlášení závad.</p>
-        <ul class="lp-check lpx-check"><li>Návštěvníci vidí jen veřejnou část, zbytek je po přihlášení</li><li>Upozornění na displej telefonu, když přibude aktualita nebo se vyřeší závada</li><li>Web jde dát na plochu telefonu jako aplikace, bez obchodu s aplikacemi</li><li>Přihláška na shromáždění a plná moc online</li></ul></div>
-      <div class="lpx-row-media lpx-row-phone"><div class="lpx-phone lpx-phone-big"><?= $img('telefon.jpg', 'Web domu v telefonu obyvatele') ?></div></div>
+        <ul class="lp-check lpx-check"><li><strong>Můj byt:</strong> záloha, stav plateb, poslední odečty, vyúčtování a závady k vlastní jednotce na jedné stránce</li><li>Návštěvníci vidí jen veřejnou část, zbytek je po přihlášení</li><li>Upozornění na displej telefonu, když přibude aktualita nebo se vyřeší závada</li><li>Web jde dát na plochu telefonu jako aplikace, bez obchodu s aplikacemi</li><li>Přihláška na shromáždění a plná moc online</li></ul></div>
+      <div class="lpx-row-media lpx-row-phone"><div class="lpx-phone lpx-phone-big"><?= $img(is_file(__DIR__ . '/../../../assets/landing/muj-byt.jpg') ? 'muj-byt.jpg' : 'telefon.jpg', 'Stránka Můj byt v telefonu obyvatele: záloha, platby a odečty jeho jednotky') ?></div></div>
     </div>
     <div class="lpx-row lpx-flip">
       <div class="lpx-row-text"><h2>Pro výbor</h2>
-        <p>Jednotky, vlastníky a podíly načtete z katastru najednou. Průvodce Vás provede nastavením a u věcí, které nejsou zřejmé na první pohled, je návod se snímky.</p>
-        <ul class="lp-check lpx-check"><li>Hromadné e-maily vlastníkům</li><li>Odečty, revize, úkoly a dodavatelé</li><li>Záznam o tom, kdo co změnil</li></ul></div>
-      <div class="lpx-row-media"><?= $browser('administrace.jpg', 'Přehled administrace pro výbor') ?></div>
+        <p>Po přihlášení vidíte kokpit: co na Vás čeká tento týden, jak jsou na tom finance, technická správa, rozhodování a lidé, a co web hlídá sám. Jednotky, vlastníky a podíly načtete z katastru najednou a u věcí, které nejsou zřejmé na první pohled, je návod se snímky.</p>
+        <ul class="lp-check lpx-check"><li><strong>Kokpit výboru:</strong> věci po termínu a na tento týden s odkazem tam, kde se řeší</li><li><strong>Rok výboru na časové ose:</strong> závěrka, vyúčtování, shromáždění a revize v jednom roce</li><li><strong>Profil domu:</strong> web hlídá jen revize a povinnosti, které se Vašeho domu týkají</li><li>Hromadné e-maily vlastníkům</li><li>Odečty, revize, úkoly a dodavatelé</li><li>Záznam o tom, kdo co změnil</li></ul></div>
+      <div class="lpx-row-media lpx-stack"><?= $browser('administrace.jpg', 'Kokpit výboru v administraci: co čeká na výbor a čtyři oblasti se semaforem') ?><?= is_file(__DIR__ . '/../../../assets/landing/rok-vyboru.jpg') ? $browser('rok-vyboru.jpg', 'Rok výboru na časové ose: povinnosti a termíny po měsících') : '' ?></div>
     </div>
     <p class="lp-more"><a href="<?= url('/funkce') ?>">Všechny funkce a šablony vzhledu</a></p>
   </div>
