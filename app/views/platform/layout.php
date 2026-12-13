@@ -53,7 +53,7 @@
 </nav>
 <nav class="admin-dock" aria-label="Oblasti konzole">
   <?php foreach (CONSOLE_DOCK as $ak => $dLabel): $dn = $areaSum($ak); ?>
-    <a href="<?= url(CONSOLE_AREAS[$ak][2][0][0]) ?>"<?= $ak === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon(CONSOLE_AREAS[$ak][1]) ?><span><?= $dLabel ?><?= $dn ? ' ' . $dn : '' ?></span></a>
+    <a href="<?= url(console_dock_target($ak, $counts)) ?>"<?= $ak === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon(CONSOLE_AREAS[$ak][1]) ?><span><?= $dLabel ?><?= $dn ? ' ' . $dn : '' ?></span></a>
   <?php endforeach ?>
   <button type="button" data-admin-dock-menu aria-controls="admin-menu" aria-expanded="false"><?= icon('menu') ?><span>Vše</span></button>
 </nav>

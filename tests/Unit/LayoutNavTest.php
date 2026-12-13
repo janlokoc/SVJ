@@ -255,4 +255,14 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString("/nastaveni#ceny-sluzby", $v);
         $this->assertStringContainsString("if (!str_starts_with(\$key, 'rej_cost_')) {", (string) file_get_contents($root . '/app/ext/console_rejstriky.php'));
     }
+
+    /** Tlačítko oblasti ve spodní liště konzole vede tam, kde něco čeká – ne na prázdnou první stránku (hlášení provozovatele 12/2026). */
+    public function testConsoleDockLeadsToPageWithWaitingItems(): void
+    {
+        $this->assertSame('/hlaseni', console_dock_target('podpora', []));
+        $this->assertSame('/zarizeni', console_dock_target('podpora', ['reports' => 0, 'todo' => 9, 'proposals' => 2]));
+        $this->assertSame('/hlaseni', console_dock_target('podpora', ['reports' => 1, 'todo' => 9]));
+        $this->assertSame('/agenti', console_dock_target('podpora', ['agents' => 1]));
+        $this->assertStringContainsString('console_dock_target($ak, $counts)', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php'));
+    }
 }

@@ -63,6 +63,20 @@ const CONSOLE_AREAS = [
 const CONSOLE_DOCK = ['prehled' => 'Přehled', 'zakaznici' => 'Zákazníci', 'podpora' => 'Podpora', 'statistiky' => 'Statistiky'];
 
 /** Patří adresa stránky k položce menu? (část Nastavení se pozná až v prohlížeči podle #, na serveru je aktivní první) */
+/**
+ * Kam vede tlačítko oblasti ve spodní liště: na první stránku oblasti, kde něco čeká (číslo u tlačítka je součet
+ * celé oblasti, takže by nemělo vést na prázdnou stránku), jinak na první stránku oblasti.
+ */
+function console_dock_target(string $area, array $counts): string
+{
+    $items = CONSOLE_AREAS[$area][2];
+    foreach ($items as $it) {
+        if ($it[3] !== '' && ($counts[$it[3]] ?? 0) > 0) {
+            return $it[0];
+        }
+    }
+    return $items[0][0];
+}
 function console_item_active(array $item, string $path): bool
 {
     [$href, , $prefixes, , $part] = $item;
