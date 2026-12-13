@@ -761,6 +761,20 @@ final class PartnerTest extends TestCase
         $this->assertStringContainsString("partner_kokpit(\$partner, partner_tenants((int) \$partner['id'], ''), \$rows)", $src);
     }
 
+    /** Knihovna pojmenovaná partner_*_lib.php by se v portálu načetla dvakrát (app/lib.php i rozšíření portálu) a stránky rozšíření by skončily chybou 500. */
+    public function testPortalExtensionsNeverLoadLibrariesTwice(): void
+    {
+        $root = dirname(__DIR__, 2);
+        foreach (['partner_*.php', 'auth_partner_*.php', 'routes_*.php', 'console_*.php', 'site_*.php'] as $pattern) {
+            foreach (glob($root . '/app/ext/' . $pattern) ?: [] as $file) {
+                $this->assertStringEndsNotWith('_lib.php', $file, basename($file) . ' je knihovna i rozšíření zároveň');
+            }
+        }
+        $src = (string) file_get_contents($root . '/app/partner_portal.php');
+        $this->assertStringContainsString("str_ends_with(\$extPartner, '_lib.php')", $src);
+        $this->assertTrue(function_exists('partner_kokpit'));
+    }
+
     public function testCalendarIcsIsValidAndFolded(): void
     {
         [$a, $b] = $this->calendarHouses();
