@@ -13,6 +13,7 @@ const HELP = [
     'fio-banka' => ['Fio banka: účty, faktury a příkazy k podpisu', 'Token Fio API, víc účtů a zůstatky, párování příchozích i odchozích plateb, faktury k podpisu v bance a automatické upomínky.', false, ['/admin/banka', '/admin/vydaje', '/admin/platby']],
     'ucet-jine-banky' => ['Účet u jiné banky a starší pohyby z Fio', 'Výpis z jiné banky (CAMT.053, MT940, GPC, CSV) do Bankovních účtů a stažení pohybů starších než 90 dní z Fio – třeba pro zprávu o hospodaření za celý rok.', false, ['/admin/banka']],
     'kontrola-dodavatelu' => ['Kontrola dodavatelů', 'Co web ověřuje u faktury s DIČ: nespolehlivý plátce a zveřejněné účty v registru DPH, zánik, likvidace a insolvence v ARES.', false, ['/admin/vydaje']],
+    'kokpit-vyboru' => ['Kokpit výboru, zvonek a Rok výboru', 'Co ukazuje Čeká na Vás, čtyři oblasti se semaforem a Co web hlídá za Vás, jak číst zvonek v horní liště a časovou osu roku.', false, ['/admin', '/admin/autopilot/rok']],
     'hospodareni-za-rok' => ['Hospodaření za rok', 'Zpráva o hospodaření z údajů webu, kontrola před uzavřením roku, zveřejnění vlastníkům a body do programu shromáždění.', false, ['/admin/hospodareni']],
     'parovani-plateb' => ['Párování plateb s bankou', 'Jak nahrát výpis z banky (nebo zapojit Fio API), aby se zálohy jednotek aktualizovaly samy.', false, ['/admin/platby']],
     'odecty-api' => ['Dálkové odečty: příjem dat od odečtové firmy', 'Technický popis pro odečtovou firmu – formát dat, ukázky a odpovědi.', true, ['/admin/odecty']],
@@ -69,7 +70,8 @@ function help_link(string $slug, string $label = 'Jak na to?'): string
 function help_for_path(string $path): array
 {
     $path = '/' . trim(strtok($path, '?') ?: '/', '/');
-    $match = fn(string $p) => $p === $path || str_starts_with($path, rtrim($p, '/') . '/');
+    // Úvod administrace (/admin) platí jen přesně – jinak by se jeho návod nabízel na každé obrazovce.
+    $match = fn(string $p) => $p === $path || ($p !== '/admin' && str_starts_with($path, rtrim($p, '/') . '/'));
     $feature = null;
     $best = 0;
     if (function_exists('catalog_flat')) {

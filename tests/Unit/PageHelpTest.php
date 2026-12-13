@@ -29,7 +29,11 @@ final class PageHelpTest extends TestCase
         $this->assertContains('shromazdeni', $h['articles']);
 
         $this->assertNull(help_for_path('/admin/jednotkyx')['feature'], 'jen celé části adresy');
-        $this->assertSame(['feature' => null, 'articles' => []], help_for_path('/admin'));
+        // Úvod administrace má návod ke kokpitu; adresa /admin platí jen přesně, jinde se návod nenabízí.
+        $this->assertSame(['feature' => null, 'articles' => ['kokpit-vyboru']], help_for_path('/admin'));
+        $this->assertNotContains('kokpit-vyboru', help_for_path('/admin/jednotky')['articles']);
+        $this->assertNotContains('kokpit-vyboru', help_for_path('/admin/autopilot')['articles']);
+        $this->assertSame('kokpit-vyboru', help_for_path('/admin/autopilot/rok?rok=2027')['articles'][0]);
     }
 
     /** Každá obrazovka z katalogu má nápovědu aspoň v podobě „k čemu je“ – rámeček se ukáže všude. */
