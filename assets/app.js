@@ -427,6 +427,8 @@ document.querySelectorAll('.ai-box').forEach((box) => {
       if (d.text) {
         before = read(); write(d.text); undo.hidden = false;
         status.textContent = d.truncated ? 'Hotovo, ale text byl příliš dlouhý a je uříznutý. Zkontrolujte konec.' : 'Hotovo. Text si přečtěte a upravte, než ho uložíte.';
+        // Pole s omezenou délkou (např. poznámka k žádosti): delší text by server při uložení uřízl – říct to hned.
+        if (!out && field.maxLength > 0 && d.text.length > field.maxLength) { status.className = 'ai-status is-warn'; status.textContent = 'Text je delší, než pole dovolí (nejvýše ' + field.maxLength + ' znaků) – zkraťte ho, jinak se při uložení uřízne.'; }
         if (d.note) { status.className = 'ai-status is-warn'; status.textContent = 'Upozornění: ' + d.note + ' ' + status.textContent; }   // AI blok G
       } else {
         status.className = 'ai-status is-bad'; status.textContent = d.error || 'Nepodařilo se.';

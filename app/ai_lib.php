@@ -347,7 +347,7 @@ function ai_budget_note(string $what): string
     if (ai_demo() || !ai_available() || !ai_credits_mode() || ai_has_budget()) {
         return '';
     }
-    return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' AI se platí z kreditu služeb a ten je teď vyčerpaný. Jedno použití stojí podle zvoleného modelu haléře až koruny ('
+    return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' AI se platí z kreditu služeb a ten je teď vyčerpaný. Jedno použití stojí podle zvoleného modelu haléře až koruny bez DPH ('
         . e(ai_price_examples()) . '). <a href="' . e(url('/admin/kredit')) . '#dobit">Dobít kredit služeb</a></p>';
 }
 /** Odkaz na dokoupení AI kreditů pro správce (jen na platformě, kde se kredity prodávají). */

@@ -16,6 +16,9 @@
         <?php elseif ($type === 'num'): ?><input id="<?= e($id) ?>" type="text" inputmode="numeric" pattern="[0-9]{1,3}" maxlength="3" name="p[<?= e($k) ?>]" value="<?= e($v) ?>" class="input-short">
         <?php else: ?><input id="<?= e($id) ?>" type="text" maxlength="200" name="p[<?= e($k) ?>]" value="<?= e($v) ?>"><?php endif ?>
         <?php if ($hint !== ''): ?><small class="muted no-print"><?= e($hint) ?></small><?php endif ?></div>
+      <?php if ($type === 'area'): /* volný text – AI ho umí uhladit; do tisku pasportu nepatří */ ?><div class="no-print">
+        <?php $aiTarget = 'textarea[name="p[' . $k . ']"]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
+      </div><?php endif ?>
       <?php endforeach ?>
     </fieldset>
     <?php endforeach ?>

@@ -9,6 +9,7 @@ $money = fn($v) => (float) $v ? str_replace('.', ',', (string) round((float) $v,
     <?= csrf_field() ?>
     <label>Oprava <input type="text" name="title" value="<?= e($r['title']) ?>" required maxlength="191" placeholder="Např. Výměna stoupačky ve 3. patře"></label>
     <label>Popis <textarea name="description" rows="4" maxlength="5000"><?= e($r['description']) ?></textarea></label>
+    <?php $aiTarget = 'textarea[name=description]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
     <div class="form-row">
       <?php if ($suppliers): ?><label>Dodavatel z evidence <select name="supplier_id"><option value="0">– jiný (vyplňte vedle) –</option><?php foreach ($suppliers as $sid => $sname): ?><option value="<?= (int) $sid ?>"<?= (int) $r['supplier_id'] === (int) $sid ? ' selected' : '' ?>><?= e($sname) ?></option><?php endforeach ?></select></label><?php endif ?>
       <label><?= $suppliers ? 'nebo jiný dodavatel' : 'Dodavatel' ?> <input type="text" name="supplier_name" value="<?= e($r['supplier_name']) ?>" maxlength="191"></label>
