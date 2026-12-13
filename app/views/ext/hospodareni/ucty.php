@@ -13,7 +13,7 @@ $um = fn($v) => hosp_money((float) $v, 2); ?>
   <?php foreach ($accounts as $a): ?>
   <section class="card hosp-ucet">
     <h2><?= e($a['name']) ?></h2>
-    <p><?php if ($a['balance'] !== null): ?>Zůstatek k <?= e(cz_date($a['balance_at'])) ?>: <strong><?= $um($a['balance']) ?></strong> · <?php endif ?><?= e($ml($month)) ?>: příjmy <strong><?= $um($a['in']) ?></strong>, výdaje <strong><?= $um($a['out']) ?></strong></p>
+    <p><?php if ($a['balance'] !== null): ?>Zůstatek k <?= e(cz_date($a['balance_at'])) ?>: <strong><?= $um($a['balance']) ?></strong> · <?php endif ?><span><?= e($ml($month)) ?></span>: příjmy <strong><?= $um($a['in']) ?></strong>, výdaje <strong><?= $um($a['out']) ?></strong></p>
     <?php if (!$a['rows']): ?><p class="empty">V tomto měsíci žádný pohyb.</p><?php else: ?>
     <div class="table-wrap"><table class="table"><thead><tr><th>Datum</th><th>Pohyb</th><th class="num">Částka</th></tr></thead><tbody>
       <?php foreach ($a['rows'] as $t): ?><tr><td data-label="Datum"><?= e(cz_date($t['date'])) ?></td>

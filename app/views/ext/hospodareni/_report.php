@@ -32,7 +32,7 @@ $ut = $r['unit_totals']; ?>
     <?php foreach (HOSP_INCOME as $k => $label): ?><tr><th scope="row"><?= e($label) ?></th><td><?= $m($inc[$k]) ?></td></tr><?php endforeach ?>
     <tr><th scope="row">Celkem</th><td><strong><?= $m($inc['total']) ?></strong></td></tr>
   </tbody></table>
-  <?php if ($inc['prescribed'] > 0): ?><p class="hint">Předpis plateb vlastníků za rok podle současných měsíčních záloh: <?= $m($inc['prescribed']) ?>. Změnila-li se výše záloh během roku, je skutečný předpis jiný.</p><?php endif ?>
+  <?php if ($inc['prescribed'] > 0): ?><p class="hint">Předpis plateb vlastníků za rok podle současných měsíčních záloh: <span><?= $m($inc['prescribed']) ?></span>. Změnila-li se výše záloh během roku, je skutečný předpis jiný.</p><?php endif ?>
 </section>
 
 <section class="card" aria-labelledby="hosp-exp-h">
@@ -42,7 +42,7 @@ $ut = $r['unit_totals']; ?>
       <td data-label="Podíl"><?= $exp['total'] > 0 ? str_replace('.', ',', (string) round($c['sum'] / $exp['total'] * 100, 1)) . ' %' : '–' ?></td></tr><?php endforeach ?>
     <tr><th scope="row">Celkem</th><td><strong><?= $m($exp['total']) ?></strong></td><td></td></tr>
   </tbody></table>
-  <?php if ($exp['source'] === 'invoices' && $exp['unpaid'] > 0): ?><p class="hint">Z toho nezaplaceno k 31. 12.: <?= $m($exp['unpaid']) ?>.</p><?php endif ?>
+  <?php if ($exp['source'] === 'invoices' && $exp['unpaid'] > 0): ?><p class="hint">Z toho nezaplaceno k 31. 12.: <span><?= $m($exp['unpaid']) ?></span>.</p><?php endif ?>
 </section>
 
 <section class="card" aria-labelledby="hosp-fund-h">
@@ -54,7 +54,7 @@ $ut = $r['unit_totals']; ?>
     <tr><th scope="row">Čerpání</th><td><?= $m($fund['spent']) ?></td></tr>
     <tr><th scope="row">Stav k 31. 12.</th><td><strong><?= $m($fund['end']) ?></strong></td></tr>
   </tbody></table>
-  <?php if ($fund['repairs']): ?><h3>Dokončené opravy</h3><ul><?php foreach ($fund['repairs'] as $p): ?><li><?= e($p['title']) ?> – <?= $m($p['cost']) ?> (plán)</li><?php endforeach ?></ul><?php endif ?>
+  <?php if ($fund['repairs']): ?><h3>Dokončené opravy</h3><ul><?php foreach ($fund['repairs'] as $p): ?><li><?= e($p['title']) ?> – <span><?= $m($p['cost']) ?></span> (plán)</li><?php endforeach ?></ul><?php endif ?>
   <?php endif ?>
 </section>
 
@@ -72,7 +72,7 @@ $ut = $r['unit_totals']; ?>
 
 <section class="card" aria-labelledby="hosp-units-h">
   <h2 id="hosp-units-h">Nedoplatky a přeplatky k 31. 12.</h2>
-  <p>Nedoplatky celkem <strong><?= $m(-$ut['debt']) ?></strong> (<?= (int) $ut['debtors'] ?> <?= hosp_plural((int) $ut['debtors'], 'jednotka', 'jednotky', 'jednotek') ?>), přeplatky celkem <strong><?= $m($ut['over']) ?></strong>.</p>
+  <p>Nedoplatky celkem <strong><?= $m(-$ut['debt']) ?></strong> <span>(<?= (int) $ut['debtors'] ?> <?= hosp_plural((int) $ut['debtors'], 'jednotka', 'jednotky', 'jednotek') ?>)</span>, přeplatky celkem <strong><?= $m($ut['over']) ?></strong>.</p>
   <?php if (!empty($showUnits) && !empty($r['units'])): ?>
   <table class="table"><thead><tr><th>Jednotka</th><th>Měsíční záloha</th><th>Stav k 31. 12.</th></tr></thead><tbody>
     <?php foreach ($r['units'] as $u): ?><tr><td data-label="Jednotka"><?= e($u['name']) ?></td><td data-label="Měsíční záloha"><?= $m($u['prescribed']) ?></td>
