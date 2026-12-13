@@ -1,4 +1,4 @@
-<?php /* Kokpit správce: horní část Přehledu správy. $kokpit = partner_kokpit() (app/ext/partner_kokpit_lib.php) */
+<?php /* Kokpit správce: horní část Přehledu správy. $kokpit = partner_kokpit() (app/ext/kokpit_partner_lib.php) */
 $k = $kokpit; $light = ['late' => 'must', 'week' => 'wait', 'wait' => 'wait', 'ok' => 'done']; ?>
 <section class="kok" aria-label="Kokpit správce">
   <div class="card kok-wait">

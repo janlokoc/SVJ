@@ -734,7 +734,11 @@ if ($PATH === '/ucet') {
     exit;
 }
 // Rozšíření portálu: app/ext/partner_*.php (stránka, kterou modul obslouží, skončí exit).
+// Knihovny (*_lib.php) načítá app/lib.php; tady by se načetly podruhé a stránka by skončila chybou.
 foreach (glob(__DIR__ . '/ext/partner_*.php') ?: [] as $extPartner) {
+    if (str_ends_with($extPartner, '_lib.php')) {
+        continue;
+    }
     require $extPartner;
 }
 not_found();
