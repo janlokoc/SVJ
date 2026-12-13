@@ -270,7 +270,7 @@
     "checks": 5,
     "steps": [
       "Člen kontrolní komise (role „Kontrolní komise“) otevřel administraci, vidí upozornění „jen pro čtení“; pokus o uložení aktuality byl odmítnut a nic se nezměnilo.",
-      "Na stránce Pro správcovské firmy je přehled napojení (POHODA napojeno, DOMUS a INTEGRI „pracujeme na tom“); návštěvník poslal požadavek na jiný program a provozovatel ho vidí v konzoli v Zájmu o funkce."
+      "Na stránce Pro správcovské firmy je přehled napojení (POHODA napojeno, DOMUS a INTEGRI „zvažujeme“); návštěvník poslal požadavek na jiný program a provozovatel ho vidí v konzoli v Zájmu o funkce."
     ],
     "note": "Funkce bez návodu v nápovědě; běh ověřuje chování."
   },

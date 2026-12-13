@@ -1757,13 +1757,13 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const pub = await b.newPage(); pub.setDefaultTimeout(10000);
       await pub.goto(BASE + '/pro-spravce');
       const pt = await text(pub, '#napojeni');
-      check(pt.includes('POHODA') && pt.includes('napojeno') && pt.includes('DOMUS') && pt.includes('pracujeme na tom'), 'na stránce Pro správce je přehled napojení');
+      check(pt.includes('POHODA') && pt.includes('napojeno') && pt.includes('DOMUS') && pt.includes('zvažujeme'), 'na stránce Pro správce je přehled napojení');
       await pub.selectOption('#napojeni [name=program]', 'other'); await pub.fill('#napojeni [name=other]', 'Programko 3000'); await pub.fill('#napojeni [name=what]', 'saldo vlastníků');
       await pub.click('#napojeni button[type=submit]');
       check((await pub.locator('.flash').allTextContents()).join(' ').includes('požadavek na napojení jsme zapsali'), 'požadavek odeslán');
       await s.goto(BASE + '/sprava/zajem');
       check((await text(s, '#napojeni')).includes('Programko 3000'), 'provozovatel vidí požadavek v konzoli (Zájem o funkce)');
-      step('Na stránce Pro správcovské firmy je přehled napojení (POHODA napojeno, DOMUS a INTEGRI „pracujeme na tom“); návštěvník poslal požadavek na jiný program a provozovatel ho vidí v konzoli v Zájmu o funkce.');
+      step('Na stránce Pro správcovské firmy je přehled napojení (POHODA napojeno, DOMUS a INTEGRI „zvažujeme“); návštěvník poslal požadavek na jiný program a provozovatel ho vidí v konzoli v Zájmu o funkce.');
       await pub.close();
     }
 

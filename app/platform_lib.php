@@ -2842,15 +2842,15 @@ function feature_stats(int $days = 0): array
 /** Zapíše zájem; od jednoho společenství (nebo z jedné adresy) se každá funkce počítá jednou. Vrací, zda šlo o nový hlas. */
 /**
  * Napojení na programy správy domů a účetnictví (11/2026): stav pro veřejné stránky a sběr požadavků na další.
- * 'done' = hotové, 'work' = pracujeme na tom. Ostatní programy se jen sbírají (integration_requests).
+ * 'done' = hotové, 'consider' = zvažujeme (12/2026: nic neslibujeme, dokud o napojení není doložený zájem). Ostatní programy se jen sbírají (integration_requests).
  */
 const INTEGRATIONS = [
     'pohoda' => ['POHODA (Stormware)', 'done', 'Konto bytu z XML exportu: předpis záloh po položkách, pohledávky a platby; export předpisů a plateb do POHODY.'],
     'money' => ['Money S3', 'done', 'Export adresáře, předpisů a plateb (XML).'],
     'flexi' => ['ABRA Flexi', 'done', 'Export adresáře, předpisů a plateb (XML).'],
     'csv' => ['Excel / CSV', 'done', 'Import jednotek, předpisů a stavů účtů s přiřazením sloupců; export do CSV.'],
-    'domus' => ['DOMUS (ANASOFT)', 'work', 'Pracujeme na napojení.'],
-    'integri' => ['INTEGRI G5', 'work', 'Pracujeme na napojení.'],
+    'domus' => ['DOMUS (ANASOFT)', 'consider', 'Napojení zvažujeme. Pokud by právě ono rozhodlo o tom, že si web založíte, ozvěte se nám.'],
+    'integri' => ['INTEGRI G5', 'consider', 'Napojení zvažujeme. Pokud by právě ono rozhodlo o tom, že si web založíte, ozvěte se nám.'],
 ];
 const INTEGRATION_ASK = ['domus' => 'DOMUS', 'integri' => 'INTEGRI G5', 'domsys' => 'DOMSYS', 'ides' => 'IDES', 'mecom' => 'MECOM', 'money' => 'Money S3 (import)', 'flexi' => 'ABRA Flexi (import)', 'helios' => 'Helios', 'other' => 'Jiný program'];
 /** Uloží požadavek na napojení. Vrací chybu, nebo null. Omezení: 5 požadavků za den z jedné adresy. */

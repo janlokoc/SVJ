@@ -24,10 +24,14 @@ final class IntegrationsTest extends TestCase
     public function testStatusList(): void
     {
         $this->assertSame('done', INTEGRATIONS['pohoda'][1]);
-        $this->assertSame('work', INTEGRATIONS['domus'][1]);
-        $this->assertSame('work', INTEGRATIONS['integri'][1]);
+        $this->assertSame('consider', INTEGRATIONS['domus'][1]);
+        $this->assertSame('consider', INTEGRATIONS['integri'][1]);
         $view = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_integrations.php');
-        $this->assertStringContainsString("'pracujeme na tom'", $view);
+        $this->assertStringContainsString("'zvažujeme'", $view);
+        // U zvažovaných napojení je výzva ozvat se, kdyby právě ono rozhodlo o založení webu, s odkazem na formulář.
+        $this->assertStringContainsString('rozhodlo o tom, že si web založíte', INTEGRATIONS['domus'][2]);
+        $this->assertStringContainsString('href="#napojeni-pozadavek"', $view);
+        $this->assertStringContainsString('id="napojeni-pozadavek"', $view);
         foreach (['for_managers', 'features'] as $f) {
             $this->assertStringContainsString("_integrations.php", (string) file_get_contents(dirname(__DIR__, 2) . "/app/views/platform/$f.php"), $f);
         }
