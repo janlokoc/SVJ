@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.13.1', 'date' => '2026-12-13', 'pending' => true, 'title' => 'Upozornění v horní liště administrace', 'items' => [
+    ['version' => '2026.12.13.1', 'date' => '2026-12-13', 'title' => 'Upozornění v horní liště administrace', 'items' => [
         ['new', 'V horní liště administrace je nově zvonek s počtem věcí, které čekají na výbor po termínu nebo tento týden. Po klepnutí ukáže prvních pět a odkaz na stránku Co je potřeba, takže je máte po ruce z každé stránky administrace.'],
         ['new', 'Do hledání v administraci skočíte klávesou „/“.'],
     ]],
