@@ -702,6 +702,65 @@ final class PartnerTest extends TestCase
         $this->assertSame([], partner_calendar([], date('Y-m-d'), $day(30)));
     }
 
+    /** Kokpit správce: konkrétní věci z domů, nejdřív po termínu; oblasti se semaforem; výstup escapovaný. */
+    public function testCockpitListsLateFirstAcrossHouses(): void
+    {
+        [$a, $b, $tid, $day] = $this->calendarHouses();
+        $p = $this->partner();
+        $a = $this->attach($p, $a);
+        $b = $this->attach($p, $b);
+        $c = $this->attach($p, $this->house('SVJ <b>Gama</b>'), 'pending', 0);
+        tenant_pdo($a['slug'])->prepare('INSERT INTO maintenance (title, next_date) VALUES (?,?)')->execute(['Hromosvod <i>A</i>', $day(3)]);
+        $rows = [];
+        foreach ([$a, $b] as $h) {
+            $rows[] = ['h' => $h] + house_dashboard(tenant_pdo($h['slug']), 90, false);
+        }
+        $k = partner_kokpit($p, partner_tenants((int) $p['id'], ''), $rows);
+        $this->assertSame(2, $k['houses']);
+        $this->assertSame(array_keys(PARTNER_KOKPIT_AREAS), array_keys($k['areas']));
+        $items = partner_kokpit_items($p, partner_tenants((int) $p['id'], ''), $rows);
+        $titles = array_column($items, 'title');
+        foreach (['Výtah A', 'Výtah B', 'Zvonek A', 'Hromosvod <i>A</i>', 'Hlasování A'] as $t) {
+            $this->assertContains($t, $titles);
+        }
+        $this->assertNotContains('Schůze A, výbor', $titles, 'běžné termíny do kokpitu nepatří');
+        $ranks = array_map(fn($i) => PARTNER_KOKPIT_RANK[$i['level']], $items);
+        $sorted = $ranks;
+        sort($sorted);
+        $this->assertSame($sorted, $ranks, 'nejdřív po termínu, pak tento týden, pak ostatní');
+        $this->assertSame('late', $k['areas']['hlaseni']['level']);
+        $this->assertSame('late', $k['areas']['terminy']['level']);
+        $this->assertSame('wait', $k['areas']['domy']['level']);
+        $zvonek = array_values(array_filter($items, fn($i) => $i['title'] === 'Zvonek A'))[0];
+        $this->assertSame('/domy/' . $a['slug'] . '/vstoupit?zavada=' . $tid, $zvonek['href']);
+        $this->assertLessThanOrEqual(PARTNER_KOKPIT_MAX, count($k['waiting']));
+        $this->assertSame(count($items) - count($k['waiting']), $k['more']);
+
+        $kokpit = $k;
+        $kokpit['waiting'] = $items;   // do šablony všechny, ať je vidět i dům čekající na souhlas
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/partner/_kokpit.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('Kokpit správce', $html);
+        $this->assertStringContainsString('Hromosvod &lt;i&gt;A&lt;/i&gt;', $html);
+        $this->assertStringContainsString('SVJ &lt;b&gt;Gama&lt;/b&gt;', $html);
+        $this->assertStringNotContainsString('<b>Gama</b>', $html);
+    }
+
+    public function testCockpitIsCalmWithoutHousesAndLoginLandsOnIt(): void
+    {
+        $p = $this->partner();
+        $k = partner_kokpit($p, [], []);
+        $this->assertSame([], $k['waiting']);
+        $this->assertSame(0, $k['houses']);
+        foreach ($k['areas'] as $a) {
+            $this->assertSame('ok', $a['level']);
+        }
+        $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/partner_portal.php');
+        $this->assertStringContainsString("'Partner: přihlášení', '']);\n    redirect('/prehled');", $src);
+        $this->assertStringContainsString("partner_kokpit(\$partner, partner_tenants((int) \$partner['id'], ''), \$rows)", $src);
+    }
+
     public function testCalendarIcsIsValidAndFolded(): void
     {
         [$a, $b] = $this->calendarHouses();

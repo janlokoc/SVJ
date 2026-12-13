@@ -33,7 +33,7 @@ $signIn = function (array $u) use ($logout): never {
     $_SESSION['pseen'] = time();
     pq('UPDATE partner_users SET last_login_at = ? WHERE id = ?', [date('Y-m-d H:i:s'), $u['id']]);
     pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $u['email'], client_ip(), 'Partner: přihlášení', '']);
-    redirect('/');
+    redirect('/prehled');   // po přihlášení kokpit: co čeká ve všech domech
 };
 
 // ---------- Ukázka: vstup jedním kliknutím jako ukázková správcovská firma (jen pro čtení) ----------
@@ -49,7 +49,7 @@ if ($PATH === '/ukazka' && $METHOD === 'GET') {
     $_SESSION['ppv'] = pw_fingerprint($du['password_hash']);
     $_SESSION['pseen'] = time();
     $_SESSION['pdemo'] = 1;
-    redirect('/');
+    redirect('/prehled');
 }
 $GLOBALS['PARTNER_DEMO'] = $pu && !empty($_SESSION['pdemo']) && (int) $pu['partner_id'] === partner_demo_id();
 
@@ -358,7 +358,15 @@ if ($PATH === '/prehled') {
     });
     $sum = fn(string $k) => array_sum(array_column($rows, $k));
     $react = array_filter(array_column($rows, 'react_hours'), fn($v) => $v !== null);
-    render('partner/overview', ['title' => 'Přehled správy', 'rows' => $rows, 'days' => $days, 'sort' => $sort, 'sorts' => $sorts, 'score' => $score,
+    $kokpit = null;
+    if (function_exists('partner_kokpit')) {
+        try {
+            $kokpit = partner_kokpit($partner, partner_tenants((int) $partner['id'], ''), $rows);
+        } catch (Throwable $e) {
+            error_log('SVJ partner, kokpit: ' . $e->getMessage());
+        }
+    }
+    render('partner/overview', ['title' => 'Přehled správy', 'kokpit' => $kokpit, 'rows' => $rows, 'days' => $days, 'sort' => $sort, 'sorts' => $sorts, 'score' => $score,
         'tot' => ['open' => $sum('open'), 'late' => $sum('late'), 'resolved' => $sum('resolved'), 'created' => $sum('created'), 'revize_late' => $sum('revize_late'), 'unassigned' => $sum('unassigned'),
             'react' => $react ? round(array_sum($react) / count($react), 1) : null]]);
     exit;
