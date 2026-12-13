@@ -67,5 +67,7 @@ final class AdminBellTest extends TestCase
         // Na telefonu se popisky v horní liště skrývají (span); tečka stavu v panelu je také span a zmizet nesmí.
         $css = file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
         $this->assertStringContainsString('.admin-top-links .admin-bell-panel .light { display: inline-block; }', $css);
+        // Odkazy v panelu nesmí převzít centrování a nejmenší rozměr ikon z horní lišty.
+        $this->assertStringContainsString('.admin-top-links .admin-bell-panel a { justify-content: start; min-width: 0; min-height: 0; }', $css);
     }
 }
