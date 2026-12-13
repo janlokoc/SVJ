@@ -2,7 +2,8 @@
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/admin/revize') ?>">← Revize a údržba</a></p>
   <header class="page-head"><h1>Pasport domu</h1>
-    <p class="lead">Základní technické údaje o domě na jednom místě. Hodí se při předání agendy novému výboru, pro projektanta, pojišťovnu i banku. Vyplňte, co víte; nic není povinné.</p></header>
+    <p class="lead">Základní technické údaje o domě na jednom místě. Hodí se při předání agendy novému výboru, pro projektanta, pojišťovnu i banku. Vyplňte, co víte; nic není povinné.</p>
+    <p class="no-print"><?= function_exists('help_link') ? help_link('profil-a-pasport-domu') : '' ?></p></header>
   <p class="hint no-print">Vyplněno <?= (int) $progress[0] ?> z <?= (int) $progress[1] ?> údajů. Dům má <?= (int) $units ?> jednotek (z evidence jednotek). Pasport vytisknete nebo uložíte jako PDF přes tisk v prohlížeči.</p>
   <form method="post" class="card form pasport">
     <?= csrf_field() ?>

@@ -2,7 +2,8 @@
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/admin/revize') ?>">← Revize a údržba</a></p>
   <header class="page-head"><h1>Profil domu</h1>
-    <p class="lead">Řekněte webu, co v domě je. Podle toho nabídne jen revize, které se Vás týkají, a upozorní, když některá povinná chybí. Co nevíte, nechte na „Nevím“ – web se pak u té věci chová jako dosud.</p></header>
+    <p class="lead">Řekněte webu, co v domě je. Podle toho nabídne jen revize, které se Vás týkají, a upozorní, když některá povinná chybí. Co nevíte, nechte na „Nevím“ – web se pak u té věci chová jako dosud.</p>
+    <p><?= function_exists('help_link') ? help_link('profil-a-pasport-domu') : '' ?></p></header>
   <form method="post" action="<?= url('/admin/revize/profil-domu') ?>" class="card form"><?= csrf_field() ?>
     <?php foreach (PROFIL_QUESTIONS as $k => [$qText, $qHint]): $v = $profil[$k]; ?>
     <fieldset class="profil-q"><legend><?= e($qText) ?></legend>
