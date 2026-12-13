@@ -130,6 +130,13 @@ final class MujBytTest extends TestCase
     }
 
     /** Vlastník s doručeným vyúčtováním ho v přehledu má – s odkazem na stránku Moje vyúčtování; cizí ani nedoručené ne. */
+    /** Vyúčtování se v Mém bytě nabízí jen v edici, která ho má (stránka /vyuctovani je jinak zamčená). */
+    public function testStatementBlockIsGatedByEdition(): void
+    {
+        $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/mujbyt_lib.php');
+        $this->assertStringContainsString("function_exists('modf_items_for_user') && plan_has('vyuctovani')", $src);
+    }
+
     public function testOwnerWithDeliveredStatementSeesOnlyHisOwn(): void
     {
         $other = one("SELECT u.* FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE u.kind = 'owner' AND u.active = 1 AND u.id <> ?

@@ -465,9 +465,11 @@ function accounts_import_text(string $text, string $asOf): array
             $res['notes'][] = "Řádek $n: jednotka „" . $cells[0] . '“ je v seznamu podruhé (poprvé na řádku ' . $seen[$unitId] . ') – platí tento pozdější řádek';
         }
         $seen[$unitId] = $n;
+        // Datum poslední upomínky se nahráním nesmí ztratit – jinak by automatická upomínka odešla znovu hned další den.
+        $reminded = (string) (val('SELECT reminded_at FROM unit_accounts WHERE unit_id = ?', [$unitId]) ?: '');
         q('DELETE FROM unit_accounts WHERE unit_id = ?', [$unitId]);
-        q('INSERT INTO unit_accounts (unit_id, prescribed, balance, vs, as_of, note) VALUES (?,?,?,?,?,?)', [$unitId, $num($cells[1]), $num($cells[2]), mb_substr(preg_replace('/\D/', '', $cells[3] ?? ''), 0, 10),
-            $asOf, mb_substr($cells[4] ?? '', 0, 250)]);
+        q('INSERT INTO unit_accounts (unit_id, prescribed, balance, vs, as_of, note, reminded_at) VALUES (?,?,?,?,?,?,?)', [$unitId, $num($cells[1]), $num($cells[2]), mb_substr(preg_replace('/\D/', '', $cells[3] ?? ''), 0, 10),
+            $asOf, mb_substr($cells[4] ?? '', 0, 250), $reminded]);
         $res['rows']++;
     }
     $res['units'] = count($seen);

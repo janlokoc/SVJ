@@ -108,6 +108,18 @@ final class AccountsAdminTest extends TestCase
         $this->assertStringNotContainsString('value="clear"', $html);
     }
 
+    /** Nové nahrání z účetnictví nesmí smazat datum poslední upomínky (automatická upomínka by odešla znovu). */
+    public function testImportKeepsLastReminderDate(): void
+    {
+        accounts_import_text($this->unitLabel(0) . ' ; 4 250 ; -1 200 ; 4801', '2026-11-01');
+        $unit = (int) val('SELECT unit_id FROM unit_accounts ORDER BY unit_id LIMIT 1');
+        q('UPDATE unit_accounts SET reminded_at = ? WHERE unit_id = ?', ['2026-11-03 08:00:00', $unit]);
+        accounts_import_text($this->unitLabel(0) . ' ; 4 250 ; -1 500 ; 4801', '2026-11-10');
+        $row = one('SELECT * FROM unit_accounts WHERE unit_id = ?', [$unit]);
+        $this->assertSame('2026-11-03 08:00:00', (string) $row['reminded_at']);
+        $this->assertEqualsWithDelta(-1500.0, (float) $row['balance'], 0.001);
+    }
+
     public function testFormsFieldsAndSelectorsUsedByGuidesStay(): void
     {
         accounts_import_text($this->unitLabel(0) . ' ; 4 250 ; -1 200 ; 4801', '2026-11-01');

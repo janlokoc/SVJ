@@ -37,7 +37,8 @@ function mujbyt_data(array $u): array
         }
     }
     $statements = [];
-    foreach (function_exists('modf_items_for_user') ? modf_items_for_user($u) : [] as $it) {
+    // Vyúčtování jen v edici, která ho má – stránka /vyuctovani by jinak odkaz z Mého bytu odmítla.
+    foreach (function_exists('modf_items_for_user') && plan_has('vyuctovani') ? modf_items_for_user($u) : [] as $it) {
         $statements[(int) $it['unit_id']] ??= $it;   // nejnovější doručené vyúčtování jednotky
     }
     $cases = function_exists('unitcase_enabled') && unitcase_enabled() ? array_keys(unitcase_my_units($u)) : [];
