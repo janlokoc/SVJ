@@ -115,7 +115,8 @@ final class ServiceAreasTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $allowedHosts = ['www.zakonyprolidi.cz', 'businesscenter.podnikatel.cz', 'www.cssz.gov.cz', 'www.e-sbirka.cz', 'e-sbirka.gov.cz',
-            'mpsv.gov.cz', 'www.mpo.gov.cz', 'mmr.gov.cz', 'www.cuzk.cz', 'justice.cz', 'www.justice.cz', 'financnisprava.gov.cz', 'portal.gov.cz'];
+            'mpsv.gov.cz', 'www.mpo.gov.cz', 'mmr.gov.cz', 'www.cuzk.cz', 'justice.cz', 'www.justice.cz', 'or.justice.cz', 'financnisprava.gov.cz', 'portal.gov.cz',
+            'uoou.gov.cz', 'eur-lex.europa.eu'];
         $titles = [];
         foreach (PRUVODCE as $slug => $a) {
             [$title, $desc, $date, $sources, $related] = $a;
@@ -184,6 +185,63 @@ final class ServiceAreasTest extends TestCase
         foreach (PRUVODCE as $slug => $a) {
             $this->assertStringContainsString('/pruvodce/' . $slug . '"', $index, $slug . ': článek je v seznamu');
             $this->assertStringContainsString(e($a[0]), $index);
+        }
+        $GLOBALS['PLATFORM_JSONLD'] = [];
+    }
+
+    /**
+     * Čtyři články průvodce z 13. 12. 2026 (revize, pojištění, účetní závěrka, osobní údaje): průvodce má 16 článků,
+     * každý nový se vykreslí, má oddíl Zdroje s nejméně dvěma zdroji, datum ověření, klíčové lhůty z předpisů
+     * a na konci větu o tom, jak pomůže web – jen s funkcemi, které web opravdu má.
+     */
+    public function testGuideArticlesFromDecember13(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertCount(16, PRUVODCE);
+        $this->assertCount(16, array_filter(array_keys(PLATFORM_SEO_PAGES), fn($p) => str_starts_with($p, '/pruvodce/')), 'každý článek je v mapě webu');
+        // Klíčové lhůty a čísla z předpisů – při změně předpisu se článek i test upraví zároveň.
+        $facts = [
+            'povinne-revize-a-kontroly' => ['§ 7 písm. b)', 'výhradně revizní technik', '4 měsíce', '3 roky', 'po 9 letech', 'každých 6 let', 'nejméně jedenkrát ročně',
+                'jedenkrát za 3 roky', '4 roky', 'podle příslušné normy a provozní dokumentace', 'kominictví', 'jednou za rok', '/pruvodce/kontrola-systemu-vytapeni'],
+            'pojisteni-bytoveho-domu' => ['§ 10 odst. 1 písm. c)', '§ 16 odst. 1 písm. f)', '§ 159', '§ 163', '§ 2854', 'nejpozději šest týdnů', '§ 2807', 'dva měsíce',
+                'do jednoho měsíce', '§ 2796', 'do patnácti dnů', 'stanov'],
+            'ucetni-zaverka-a-sbirka-listin' => ['§ 1208 písm. c)', '§ 21a odst. 4', 'do 12 měsíců od rozvahového dne', 'PDF s textovou vrstvou', '10 MB', 'do 3 % hodnoty aktiv celkem',
+                'do 100 000 Kč', '10 let', 'ověřte s účetní', 'stanov'],
+            'osobni-udaje-v-svj' => ['§ 1177', '§ 1178 odst. 2', 'jméno a bydliště', 'čl. 6 odst. 1', 'čl. 5 odst. 1', 'není přípustné volně publikovat a vyvěšovat', 'do jednoho měsíce',
+                'čl. 30', 'do 72 hodin', 'balanční test', 'stanov'],
+        ];
+        // Funkce webu, o které se závěrečný oddíl opírá – soubor nebo text v kódu musí existovat.
+        $features = [
+            'povinne-revize-a-kontroly' => ['z katalogu zákonných revizí', 'app/revize_catalog_data.php', 'Katalog zákonných revizí'],
+            'pojisteni-bytoveho-domu' => ['60 dní předem', 'app/ext/pasport_lib.php', 'web ho připomene každý rok 60 dní předem'],
+            'ucetni-zaverka-a-sbirka-listin' => ['Hospodaření za rok', 'app/ext/autopilot_lib.php', 'Uložit schválenou účetní závěrku do sbírky listin'],
+            'osobni-udaje-v-svj' => ['vzor záznamů o činnostech zpracování', 'app/views/ext/gdpr/package.php', 'Záznamy o činnostech zpracování osobních údajů'],
+        ];
+        foreach ($facts as $slug => $needles) {
+            $this->assertArrayHasKey($slug, PRUVODCE);
+            $a = PRUVODCE[$slug];
+            $this->assertSame('2026-12-13', $a[2], $slug);
+            $this->assertGreaterThanOrEqual(2, count($a[3]), $slug . ': nejméně dva zdroje');
+            $GLOBALS['PLATFORM_JSONLD'] = [];
+            $html = $this->renderView('ext/pruvodce/article', ['title' => $a[0], 'slug' => $slug, 'a' => $a]);
+            $this->assertStringContainsString('<h1>' . e($a[0]) . '</h1>', $html, $slug);
+            $this->assertStringContainsString('Ověřeno k 13. 12. 2026', $html, $slug);
+            $this->assertStringContainsString('<h2 class="h3">Zdroje</h2>', $html, $slug);
+            $sourcesHtml = substr($html, (int) strpos($html, '<h2 class="h3">Zdroje</h2>'));
+            $this->assertGreaterThanOrEqual(2, substr_count($sourcesHtml, '<li><a href="https://'), $slug . ': v oddílu Zdroje jsou nejméně dva odkazy');
+            $this->assertSame('2026-12-13', $GLOBALS['PLATFORM_JSONLD'][0]['dateModified'], $slug);
+            $this->assertSame('BreadcrumbList', $GLOBALS['PLATFORM_JSONLD'][1]['@type'], $slug);
+            $body = (string) file_get_contents($root . '/app/views/ext/pruvodce/' . $slug . '.php');
+            foreach ($needles as $needle) {
+                $this->assertStringContainsString($needle, $body, $slug . ': ' . $needle);
+            }
+            $this->assertStringContainsString('<h2>Jak s tím pomůže web domu</h2>', $body, $slug);
+            $this->assertStringEndsWith("</p>\n", substr($body, (int) strrpos($body, '<h2>')), $slug . ': oddíl o webu je poslední');
+            $this->assertSame((int) strrpos($body, '<h2>'), (int) strpos($body, '<h2>Jak s tím pomůže web domu</h2>'), $slug . ': oddíl o webu je poslední');
+            [$claim, $file, $inCode] = $features[$slug];
+            $this->assertStringContainsString($claim, $body, $slug);
+            $this->assertStringContainsString($inCode, (string) file_get_contents($root . '/' . $file), $slug . ': funkce, o které článek mluví, ve webu je');
+            $this->assertDoesNotMatchRegularExpression('~nej[a-zěščřžýáíéúů]+ší|jedinečn|bezkonkurenčn~u', substr($body, (int) strrpos($body, '<h2>')), $slug . ': bez superlativů');
         }
         $GLOBALS['PLATFORM_JSONLD'] = [];
     }
