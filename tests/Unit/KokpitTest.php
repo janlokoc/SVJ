@@ -80,4 +80,94 @@ final class KokpitTest extends TestCase
         $dash = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/_dash.php');
         $this->assertStringContainsString('$todo && empty($kokpit)', $dash, 'karta Co je potřeba se s kokpitem neopakuje');
     }
+
+    /**
+     * Dům opravdu v edici Zdarma (ne podvržený stav 'plan'): kokpit se vykreslí bez varování PHP, u hlídání mimo edici
+     * je „není ve Vaší edici“, položky funkcí mimo edici nejsou v „Čeká na Vás“ a čtyři oblasti zůstávají.
+     */
+    #[\PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testFreeEditionHouseRendersWithoutPaidFeatures(): void
+    {
+        $today = '2026-12-10';
+        $old = pq("SELECT billing, plan, paid_until, trial_ends FROM tenants WHERE slug = 'dum'")->fetch(\PDO::FETCH_ASSOC);
+        $jmhz = val("SELECT value FROM settings WHERE `key` = 'ap_jmhz'");
+        pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
+        pq("DELETE FROM feature_trials WHERE tenant = 'dum'");
+        $m = $t = $z = 0;
+        $errors = [];
+        set_error_handler(function (int $no, string $msg, string $file, int $line) use (&$errors): bool {
+            $errors[] = $msg . ' (' . basename($file) . ':' . $line . ')';
+            return true;
+        });
+        try {
+            $this->assertSame('free', plan_edition());
+            foreach (['revize', 'ukoly', 'vydaje', 'smlouvy', 'platby', 'vyuctovani', 'odecty', 'schuze-vyboru'] as $f) {
+                $this->assertFalse(plan_has($f), $f . ' není v edici Zdarma');
+            }
+            q("DELETE FROM settings WHERE `key` = 'ap_jmhz'");
+            setting('__reset');
+            // Po termínu: revize a úkol (obojí mimo edici) a stará závada (závady jsou v každé edici).
+            q("INSERT INTO maintenance (title, contractor, interval_months, next_date) VALUES ('Kokpit Zdarma revize', '', 12, '2026-11-01')");
+            $m = (int) db()->lastInsertId();
+            task_ready();
+            q('INSERT INTO tasks (title, note, assignee, due_date, done, source, created_at) VALUES (?,?,?,?,?,?,?)', ['Kokpit Zdarma úkol', '', '', '2026-11-05', 0, 'test', '2026-10-01 00:00:00']);
+            $t = (int) db()->lastInsertId();
+            ticket_ready();
+            q("INSERT INTO tickets (subject, body, status, created_at, updated_at) VALUES ('Kokpit Zdarma závada', 'Nesvítí světlo.', 'new', '2026-11-01 10:00:00', '2026-11-01 10:00:00')");
+            $z = (int) db()->lastInsertId();
+
+            $k = kokpit($today);
+            $this->assertNotNull($k, 'přehled „Co je potřeba“ je i v edici Zdarma');
+            $html = $this->view($k);
+            $this->assertSame([], $errors, 'vykreslení kokpitu v edici Zdarma bez varování PHP');
+
+            // Co web hlídá: funkce mimo edici mají stav 'plan' a v obrazovce „není ve Vaší edici“.
+            $watch = array_column($k['watch'], 1, 0);
+            foreach (['Revize a kontroly', 'Nálezy z revizí', 'Faktury', 'Smlouvy', 'Nedoplatky', 'Vyúčtování služeb', 'Neobvyklá spotřeba vody', 'Úkoly výboru', 'Schůze výboru',
+                'Úplnost revizí podle profilu domu', 'Ověření (cejch) měřidel'] as $label) {
+                $this->assertSame('plan', $watch[$label] ?? null, $label);
+            }
+            $this->assertSame('on', $watch['Závady a možné havárie'], 'závady hlídá web v každé edici');
+            $this->assertContains($watch['Hlášení o odměnách výboru (JMHZ)'], ['off', 'na'], 'připomínka JMHZ na edici nezávisí');
+            $plan = count(array_filter($watch, fn($s) => $s === 'plan'));
+            $this->assertSame($plan, substr_count($html, 'není ve Vaší edici'));
+            foreach ($k['watch'] as [$label, $state, $what]) {
+                if ($state === 'plan') {
+                    $this->assertStringContainsString('<strong>' . e($label) . '</strong> <small class="muted">není ve Vaší edici</small>', $html);
+                    $this->assertStringNotContainsString(e($what), $html, 'u funkce mimo edici se netvrdí, co web hlídá');
+                }
+            }
+
+            // „Čeká na Vás“ i oblasti: jen to, co edice má.
+            $all = array_column(ap_items($today), 'key');
+            $this->assertNotContains('rev:' . $m, $all);
+            $this->assertNotContains('ukol:' . $t, $all);
+            $this->assertContains('tic:' . $z, array_column($k['waiting'], 'key'), 'závada po lhůtě na výbor čeká i v edici Zdarma');
+            foreach ($k['waiting'] as $it) {
+                $this->assertNotContains($it['source'], ['Revize', 'Nález z revize', 'Úkol', 'Faktura', 'Smlouva', 'Platby', 'Schůze výboru', 'Spotřeba'], $it['title']);
+            }
+            $this->assertStringNotContainsString('Kokpit Zdarma revize', $html);
+            $this->assertStringNotContainsString('Kokpit Zdarma úkol', $html);
+            $this->assertStringContainsString('Závada: Kokpit Zdarma závada', $html);
+
+            $this->assertSame(array_keys(KOKPIT_AREAS), array_keys($k['areas']));
+            $this->assertSame(4, substr_count($html, 'class="card kok-area"'), 'čtyři oblasti zůstávají');
+            foreach ($k['areas'] as $a) {
+                $this->assertStringContainsString('<strong>' . e($a['label']) . '</strong>', $html);
+            }
+            $this->assertSame($k['counts']['all'], array_sum(array_column($k['areas'], 'count')));
+            $this->assertGreaterThanOrEqual(1, $k['areas']['technika']['count']);
+        } finally {
+            restore_error_handler();
+            q('DELETE FROM maintenance WHERE id = ?', [$m]);
+            q('DELETE FROM tasks WHERE id = ?', [$t]);
+            q('DELETE FROM tickets WHERE id = ?', [$z]);
+            if ($jmhz !== null && $jmhz !== false) {
+                q("INSERT INTO settings (`key`, value) VALUES ('ap_jmhz', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [$jmhz]);
+            }
+            setting('__reset');
+            pq('UPDATE tenants SET billing = ?, plan = ?, paid_until = ?, trial_ends = ? WHERE slug = ?', [$old['billing'], $old['plan'], $old['paid_until'], $old['trial_ends'], 'dum']);
+        }
+    }
 }
