@@ -9,6 +9,13 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.13.4', 'date' => '2026-12-13', 'pending' => true, 'title' => 'Nápověda k novým obrazovkám, AI u dalších textů a překlady', 'items' => [
+        ['new', 'Nové návody se snímky: Kokpit výboru, upozornění a Rok výboru; Profil a pasport domu; postup, když shromáždění není usnášeníschopné. Odkaz na návod je přímo na obrazovce, které se týká.'],
+        ['new', 'Pomoc AI s textem je nově i u pasportu domu, zápisu ze schůze výboru, odpovědi na žádost, oprav a úkolů. Kde dům nemá kredit, web řekne, co AI udělá a kolik to stojí.'],
+        ['new', 'Hospodaření domu, účty domu a hlasování z telefonu jsou přeložené do angličtiny, slovenštiny, ukrajinštiny a vietnamštiny.'],
+        ['fix', 'Nahrání stavů účtů z účetnictví už nesmaže datum poslední upomínky.'],
+        ['fix', 'Stránka Můj byt nabízí vyúčtování jen v edici, která ho obsahuje.'],
+    ]],
     ['version' => '2026.12.13.3', 'date' => '2026-12-13', 'title' => 'Kniha pohledávek, porovnání let a účty domu pro vlastníky', 'items' => [
         ['new', 'Kniha pohledávek domu: u každé jednotky vidíte, kolik zbývá uhradit, kolik je po splatnosti a jak dlouho (do 30 dnů, 31–90 dnů, přes 90 dnů). Najdete ji v Platby na jednotku; jde stáhnout jako tabulka nebo vytisknout pro schůzi výboru.'],
         ['new', 'Vlastník si u svého bytu otevře celou knihu pohledávek po letech: předpisy a vyúčtování se splatností, úhradou a tím, co zbývá, a přijaté platby.'],

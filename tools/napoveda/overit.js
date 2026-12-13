@@ -1870,7 +1870,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Import jednotek z XLSX: jednotka B/7 se založila nově, podíl „1,5 %“ přijat; účty obyvatel import nezaložil.');
       // Partnerský portál: všechny domy najednou.
       const pp = await (await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'cs-CZ' })).newPage(); pp.setDefaultTimeout(10000);
-      await pp.goto(BASE + '/partner/prihlaseni'); await pp.fill('[name=email]', who.partner); await pp.fill('[name=password]', who.password); await pp.click('main form button[type=submit]');
+      await pp.goto(BASE + '/partner/prihlaseni'); await pp.fill('[name=email]', who.partner); await pp.fill('[name=password]', who.password); await pp.click('main form button[type=submit]'); await pp.waitForURL(/\/partner\/prehled/);   // po přihlášení se otevře kokpit; bez čekání by další krok přihlášení přerušil
       await pp.goto(BASE + '/partner/ucetnictvi');
       const pzip = zipFiles(await download(pp, () => pp.click('button:has-text("Stáhnout ZIP")')));
       check(Object.keys(pzip).some((n) => n.startsWith('dum') || n.includes('/')), 'partner: ZIP se složkou za každý dům: ' + Object.keys(pzip).join(', '));
@@ -2354,7 +2354,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
       run(`INSERT INTO zadosti (unit_id, user_id, type, data, status, created_at) VALUES (${zUnit}, ${ownerId}, 'obecny', '{"subject":"Kolo do kočárkárny","text":"Mohu?"}', 'new', '${new Date().toISOString().slice(0, 19).replace('T', ' ')}')`);
       const zp = await (await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'cs-CZ' })).newPage(); zp.setDefaultTimeout(10000);
-      await zp.goto(BASE + '/partner/prihlaseni'); await zp.fill('[name=email]', who.partner); await zp.fill('[name=password]', who.password); await zp.click('main form button[type=submit]');
+      await zp.goto(BASE + '/partner/prihlaseni'); await zp.fill('[name=email]', who.partner); await zp.fill('[name=password]', who.password); await zp.click('main form button[type=submit]'); await zp.waitForURL(/\/partner\/prehled/);
       await zp.goto(BASE + '/partner/zadosti');
       const pz = await text(zp);
       check(pz.includes('Obecný požadavek: Kolo do kočárkárny') && pz.includes('SVJ Zahradní 12') && pz.includes('Čekají (1)'), 'partner vidí čekající žádost domu: ' + pz.slice(0, 400));
