@@ -102,7 +102,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const text = async (page, sel = 'main') => (await page.textContent(sel)).replace(/\s+/g, ' ');
 
     // ---------- Shromáždění ----------
-    begin('shromazdeni', 'Zákonnou lhůtu pozvánky (15 dní, § 1207 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek.');
+    begin('shromazdeni', 'Zákonnou lhůtu pozvánky (15 dní, § 1207 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Stejně tak běh neověřuje právní část oddílu o neusnášeníschopném shromáždění (§ 1206, 1209, 1210, 1211 a 1214 OZ) ani to, co k náhradnímu shromáždění říkají stanovy – zkouší jen, co web nabídne a předvyplní (neověřeno). Že k náhradnímu shromáždění nejde založit další náhradní, hlídá unit test, běh v prohlížeči to nezkoušel; hlasování mimo zasedání běh jen předvyplnil, nespouštěl. Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek.');
     const date = new Date(Date.now() + 10 * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
     const shToday = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
     await admin.goto(T + '/admin/shromazdeni');
@@ -266,6 +266,69 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check(shText.includes('Výsledky') && shText.includes('Shromáždění schvaluje zvýšení příspěvku') && shText.includes('Zápis ze shromáždění'), 'vlastník vidí výsledky a zápis');
     await shot(owner.locator('.assembly-results'), 'shrom-8-vysledky.jpg');
     step('Výbor nahrál podepsaný zápis na stránce shromáždění; vlastník u shromáždění vidí výsledky usnesení a zápis.');
+    // Neusnášeníschopné shromáždění: rámeček „Co dál?“, hlasování mimo zasedání z programu a náhradní shromáždění.
+    await admin.goto(T + '/admin/terminy/novy?druh=shromazdeni');
+    await admin.fill('[name=title]', 'Shromáždění k účetní závěrce'); await admin.fill('[name=event_date]', date); await admin.fill('[name=event_time]', '18:30'); await admin.fill('[name=place]', 'Kočárkárna');
+    await admin.fill('[name=program]', '- Zahájení shromáždění\n- Schválení účetní závěrky za rok 2026\n- Volba člena výboru\n- Ukončení shromáždění');
+    await admin.click('main form button[type=submit]');
+    const ev2 = sql("SELECT id FROM events WHERE title = 'Shromáždění k účetní závěrce'");
+    check(!!ev2 && admin.url().endsWith('/admin/shromazdeni/' + ev2), 'druhé shromáždění založeno: ' + admin.url());
+    await admin.click('#program a:has-text("Upravit program")');
+    const zav = admin.locator('fieldset.assembly-point').nth(1);
+    check((await zav.locator('input[name^=title]').inputValue()).startsWith('Schválení účetní závěrky'), 'druhý bod je účetní závěrka');
+    await zav.locator('input[name^=motion]').fill('Shromáždění schvaluje účetní závěrku za rok 2026.');
+    await admin.click('main form.assembly-program button[type=submit]');
+    const votePts2 = Number(sql(`SELECT COUNT(*) FROM meeting_points WHERE event_id = ${ev2} AND vote = 1`));
+    check(votePts2 >= 1, 'program druhého shromáždění má body k hlasování: ' + votePts2);
+    run(`UPDATE events SET event_date = '${shToday}' WHERE id = ${ev2}`);
+    await admin.goto(T + `/admin/shromazdeni/${ev2}`);
+    check(await admin.locator('#co-dal').count() === 0, 'bez zapsané prezence web další postup nenabízí');
+    await admin.click('#na-miste a:has-text("Prezence a hlasování")');
+    const one2 = await admin.getAttribute('.presence-row', 'id');
+    await admin.click(`#${one2} input[name=mode][value=self] + span`);
+    await admin.waitForFunction((x) => document.querySelector('#' + x + ' .presence-state').textContent === 'uloženo', one2);
+    await admin.goto(T + `/admin/shromazdeni/${ev2}`);
+    const coDal = await text(admin, '#co-dal');
+    check(coDal.includes('Shromáždění nebylo usnášeníschopné. Co dál?') && coDal.includes('potřeba je víc než') && coDal.includes('Připravit hlasování z programu (' + votePts2) && coDal.includes('Založit náhradní shromáždění'), 'pod hranicí účasti se ukáže rámeček s dalším postupem: ' + coDal.slice(0, 500));
+    check((await admin.getAttribute('#co-dal a.help-link', 'href') || '').endsWith('/admin/napoveda/shromazdeni#neusnasenischopne'), 'odkaz z rámečku vede na oddíl návodu');
+    step('Druhé shromáždění s jedinou přítomnou jednotkou: stránka shromáždění ukázala rámeček „Shromáždění nebylo usnášeníschopné. Co dál?“ s oběma cestami.');
+    const subDate = new Date(Date.now() + 20 * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    check(await admin.inputValue('#co-dal [name=time]') === '18:30', 'začátek náhradního shromáždění je předvyplněný časem původního');
+    await admin.fill('#co-dal [name=date]', subDate);
+    await shot(admin.locator('#co-dal'), 'shromazdeni-nahradni.jpg', 1000);
+    await admin.click('#co-dal a:has-text("Připravit hlasování z programu")');
+    check(admin.url().includes('/admin/hlasovani/nove?ze-shromazdeni=' + ev2), 'tlačítko otevře nové hlasování: ' + admin.url());
+    const rItems = (await admin.inputValue('[name=items]')).split('\n').filter((x) => x.trim() !== '');
+    const plus15 = new Date(Date.now() + 15 * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    check(await admin.inputValue('[name=title]') === 'Rozhodnutí mimo zasedání: Shromáždění k účetní závěrce', 'název hlasování předvyplněn');
+    check(rItems.length === votePts2 && rItems.includes('Shromáždění schvaluje účetní závěrku za rok 2026.') && !rItems.some((x) => /Zahájení|Ukončení/.test(x)), 'body hlasování předvyplněny z programu (návrh usnesení, jinak název bodu): ' + rItems.join(' | '));
+    const rBody = await admin.inputValue('[name=body]');
+    check(rBody.includes('nebylo usnášeníschopné') && rBody.includes('o týchž záležitostech rozhodli mimo zasedání'), 'úvodní text předvyplněn: ' + rBody);
+    const rThreshold = await admin.inputValue('[name=threshold]');
+    check(await admin.inputValue('[name=opens_at]') === shToday && await admin.inputValue('[name=closes_at]') === plus15, 'lhůta: ode dneška, konec o 15 dní později');
+    check(await admin.inputValue('[name=event_id]') === String(ev2) && !(await admin.isChecked('[name=published]')), 'hlasování je navázané na shromáždění, zveřejnění výsledků vypnuté');
+    check(sql(`SELECT COUNT(*) FROM polls WHERE event_id = ${ev2}`) === '0', 'předvyplněním se nic neuložilo');
+    step(`Tlačítko „Připravit hlasování z programu“ otevřelo nové hlasování předvyplněné názvem, úvodním textem, ${rItems.length} body z programu a lhůtou 15 dní; nic se neuložilo (hlasování jsme nespouštěli).`);
+    await admin.goto(T + '/admin/hlasovani/nove');
+    check(rThreshold !== '' && await admin.inputValue('[name=threshold]') === rThreshold, 'hranice přijetí je stejná jako u běžného nového hlasování (podle Nastavení): ' + rThreshold);
+    await admin.goto(T + `/admin/shromazdeni/${ev2}`);
+    await admin.fill('#co-dal [name=date]', subDate); await admin.check('#co-dal [name=statutes]');
+    await admin.click('#co-dal button:has-text("Založit náhradní shromáždění")');
+    const sub2 = sql(`SELECT event_id FROM meeting_meta WHERE substitute_of = ${ev2}`);
+    check(!!sub2 && admin.url().endsWith('/admin/shromazdeni/' + sub2), 'po založení se otevře stránka náhradního shromáždění: ' + admin.url());
+    const ptsOf = (id) => sql(`SELECT group_concat(x, ' | ') FROM (SELECT title || '/' || vote || '/' || COALESCE(body, '') || '/' || COALESCE(motion, '') || '/' || COALESCE(majority, '') AS x FROM meeting_points WHERE event_id = ${id} ORDER BY sort, id)`);
+    check(ptsOf(sub2) !== '' && ptsOf(sub2) === ptsOf(ev2), 'náhradní shromáždění má stejný program včetně vysvětlení, návrhů usnesení a většiny: ' + ptsOf(sub2));
+    check(sql(`SELECT title || ' ' || event_date || ' ' || event_time || ' ' || place FROM events WHERE id = ${sub2}`) === `Náhradní shromáždění: Shromáždění k účetní závěrce ${subDate} 18:30 Kočárkárna`, 'název, datum, čas a místo náhradního shromáždění');
+    const subText = await text(admin);
+    check(subText.includes('Toto je náhradní shromáždění') && subText.includes('alespoň 40 % všech hlasů') && await admin.locator('#co-dal').count() === 0, 'stránka náhradního shromáždění uvádí hranici 40 %');
+    check(subText.includes('Rozešlete pozvánku podle stanov'), 'po založení web připomene rozeslání pozvánky');
+    check(sql(`SELECT COUNT(*) FROM event_presence WHERE event_id = ${ev2}`) === '1' && sql(`SELECT COUNT(*) FROM event_presence WHERE event_id = ${sub2}`) === '0', 'prezence se nepřenesla');
+    await admin.goto(T + `/admin/shromazdeni/${ev2}`);
+    check((await text(admin, '#co-dal')).includes('Založeno: Náhradní shromáždění: Shromáždění k účetní závěrce') && await admin.locator('#co-dal [name=statutes]').count() === 0, 'původní shromáždění odkazuje na založené náhradní a formulář už nenabízí');
+    step('Formulář „Svolat náhradní shromáždění“ (datum, začátek, potvrzení stanov) založil nový termín se stejným programem a návrhy usnesení; jeho stránka uvádí hranici alespoň 40 % všech hlasů.');
+    // Úklid: obě zkušební shromáždění nesmí ovlivnit další návody a snímky.
+    for (const t of ['meeting_points', 'meeting_meta', 'event_presence']) run(`DELETE FROM ${t} WHERE event_id IN (${ev2}, ${sub2})`);
+    run(`DELETE FROM events WHERE id IN (${ev2}, ${sub2})`);
     fs.mkdirSync(path.join(ROOT, 'assets/landing'), { recursive: true });
 
     // ---------- Dálkové odečty: příjem dat ----------

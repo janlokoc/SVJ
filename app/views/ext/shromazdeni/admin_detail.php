@@ -67,7 +67,7 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
         <p>Byla-li záležitost shromáždění řádně předložena a nerozhodlo o ní, protože nebylo usnášeníschopné, může kterýkoli vlastník z důležitého důvodu navrhnout, aby rozhodl soud (§ 1209 odst. 3). Web v tom nepomůže – poraďte se s právníkem.</p>
       </div>
     </div>
-    <p class="hint">Přehled není právní rada; rozhodující jsou Vaše stanovy a zákon. <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p>
+    <p class="hint">Přehled není právní rada; rozhodující jsou Vaše stanovy a zákon. <?= help_link('shromazdeni', 'Návod: co přesně web připraví', 'neusnasenischopne') ?></p>
   </section>
   <?php endif ?>
 

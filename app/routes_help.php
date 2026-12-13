@@ -54,12 +54,14 @@ function help_visible(string $slug): bool
 }
 
 /** Odkaz „Jak na to?“ na článek nápovědy. */
-function help_link(string $slug, string $label = 'Jak na to?'): string
+function help_link(string $slug, string $label = 'Jak na to?', string $anchor = ''): string
 {
     if (!help_visible($slug)) {
         return '';
     }
-    return '<a class="help-link" href="' . url('/admin/napoveda/' . $slug) . '">' . icon('doc') . ' ' . e($label) . '</a>';
+    // Kotva vede na oddíl článku (id nadpisu); jiné znaky než malá písmena, číslice a pomlčky se zahodí.
+    $anchor = preg_match('/^[a-z0-9-]+$/', $anchor) ? '#' . $anchor : '';
+    return '<a class="help-link" href="' . url('/admin/napoveda/' . $slug) . $anchor . '">' . icon('doc') . ' ' . e($label) . '</a>';
 }
 /**
  * Nápověda k obrazovce administrace (rámeček „Nápověda k této stránce“ a odkaz u chybového hlášení):

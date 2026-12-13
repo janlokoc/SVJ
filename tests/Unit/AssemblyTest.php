@@ -531,4 +531,43 @@ final class AssemblyTest extends TestCase
         $this->assertStringNotContainsString('id="co-dal"', $htmlNew);
         $this->assertStringContainsString('náhradní shromáždění</strong>', $htmlNew);
     }
+
+    public function testHelpArticleCoversFailedQuorumAndDetailLinksToIt(): void
+    {
+        if (!function_exists('help_visible')) {
+            $route = function (): void {};
+            require_once dirname(__DIR__, 2) . '/app/routes_help.php';
+        }
+        $root = dirname(__DIR__, 2);
+        $article = (string) file_get_contents($root . '/app/help/shromazdeni.php');
+        $this->assertStringContainsString('<h2 id="neusnasenischopne">', $article);
+        $this->assertStringContainsString('href="#neusnasenischopne"', $article, 'oddíl o prezenci na nový oddíl odkazuje');
+        $this->assertStringContainsString("help_fig('shromazdeni-nahradni.jpg'", $article);
+        $this->assertFileExists($root . '/assets/help/shromazdeni-nahradni.jpg');
+        $this->assertNotFalse(getimagesize($root . '/assets/help/shromazdeni-nahradni.jpg'), 'snímek je platný obrázek');
+        // Čísla v návodu odpovídají kódu: 40 % u náhradního shromáždění, lhůta 15 dní u hlasování mimo zasedání.
+        $this->assertStringContainsString('alespoň ' . ASSEMBLY_SUBSTITUTE_PERCENT . ' % všech hlasů', $article);
+        $this->assertStringContainsString('o 15 dní později', $article);
+        $this->assertSame('2026-12-27', assembly_rollam_prefill(['id' => 0, 'title' => 'x', 'event_date' => '2026-12-10'], '2026-12-12')['closes_at']);
+        $this->assertStringContainsString('<strong>Neověřeno</strong>', substr($article, (int) strpos($article, 'id="neusnasenischopne"')), 'právní část je označena jako neověřená');
+
+        // Odkaz s kotvou: jen bezpečná kotva, bez kotvy se nic nemění.
+        $this->assertStringContainsString('href="' . url('/admin/napoveda/shromazdeni') . '#neusnasenischopne"', help_link('shromazdeni', 'Návod', 'neusnasenischopne'));
+        $this->assertStringNotContainsString('#', help_link('shromazdeni', 'Návod'));
+        $this->assertStringNotContainsString('#', help_link('shromazdeni', 'Návod', '"><script>'));
+
+        // Rámeček „Co dál?“ u neusnášeníschopného shromáždění vede přímo na oddíl návodu.
+        $units = all_units();
+        $a = (int) $units[0]['id'];
+        $this->shares([$a => '41/100', (int) $units[1]['id'] => '59/100'] + array_fill_keys(array_map(fn($u) => (int) $u['id'], array_slice($units, 2)), '1/100000'));
+        $id = $this->assembly(-1, "- Zahájení\n- Schválení účetní závěrky");
+        $this->present($id, $a);
+        $ev = one('SELECT * FROM events WHERE id = ?', [$id]);
+        $o = assembly_overview($ev);
+        $qr = ''; $errors = [];
+        ob_start();
+        require $root . '/app/views/ext/shromazdeni/admin_detail.php';
+        $html = (string) ob_get_clean();
+        $this->assertMatchesRegularExpression('~<section class="card assembly-next" id="co-dal">(?:(?!</section>).)*href="' . preg_quote(url('/admin/napoveda/shromazdeni'), '~') . '#neusnasenischopne"~s', $html);
+    }
 }

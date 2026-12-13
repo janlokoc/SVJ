@@ -20,6 +20,7 @@
 
 <h2>4. Prezence na místě</h2>
 <p>V den shromáždění otevřete <strong>Prezence a hlasování</strong>. U každé jednotky klikněte <em>Osobně</em> nebo <em>Zmocněnec</em> – uloží se to hned a nahoře se sečtou podíly. U zmocněnce zaškrtněte <em>plná moc předložena</em>. Kdo je osobně a chce hlasovat telefonem, tomu zaškrtněte <strong>hlasuje mobilem</strong> – kartu pak nezvedá. Zmocněnec hlasuje vždy kartou.</p>
+<p>Když přítomní potřebný podíl hlasů nemají, pokračujte oddílem <a href="#neusnasenischopne">Když shromáždění není usnášeníschopné</a>.</p>
 <?= help_fig('shrom-3-prezence-soucet.jpg', 'Součet podílů přítomných a usnášeníschopnost.') ?>
 <?= help_fig('shrom-4-prezence-tabulka.jpg', 'Prezence: přítomnost jednotek, hlasování mobilem, zmocněnec s plnou mocí.') ?>
 
@@ -38,3 +39,21 @@
 <?= help_fig('shrom-7-zapis.jpg', 'Výsledky a způsob hlasování v zápisu.') ?>
 <p>Podepsaný zápis nahrajte v kroku <strong>Zveřejnění zápisu</strong>. Uloží se do Dokumentů (Zápisy ze shromáždění) a vlastníci ho uvidí u shromáždění spolu s výsledky usnesení.</p>
 <?= help_fig('shrom-8-vysledky.jpg', 'Výsledky a zápis na stránce shromáždění pro vlastníky.') ?>
+
+<h2 id="neusnasenischopne">7. Když shromáždění není usnášeníschopné</h2>
+<p>Web porovnává podíl hlasů zapsaných v prezenci s hranicí z <strong>Nastavení</strong> (výchozí je „více než 50 % všech hlasů“). Když je shromáždění dnes nebo už proběhlo, prezence se zapisovala a přítomní hranici nepřekročili, ukáže se nahoře na stránce shromáždění rámeček <strong>Shromáždění nebylo usnášeníschopné. Co dál?</strong> Uvádí, kolik hlasů bylo přítomno a kolik je potřeba. V den konání ho uvidíte už během zapisování prezence, dokud přítomní potřebný podíl nemají. Dokud prezenci nezapíšete, web nic netvrdí.</p>
+<?= help_fig('shromazdeni-nahradni.jpg', 'Rámeček „Co dál?“ na stránce shromáždění: hlasování mimo zasedání z programu a náhradní shromáždění.') ?>
+<h3>Rozhodnutí mimo zasedání (per rollam)</h3>
+<p>Tlačítko <strong>Připravit hlasování z programu</strong> je v rámečku, když má program aspoň jeden bod, o kterém se hlasuje. Otevře formulář nového hlasování a předvyplní:</p>
+<ul>
+  <li><strong>název</strong> „Rozhodnutí mimo zasedání: “ a název shromáždění,</li>
+  <li><strong>úvodní text</strong> – že shromáždění svolané na daný den nebylo usnášeníschopné a že se navrhuje rozhodnout o týchž záležitostech mimo zasedání,</li>
+  <li><strong>body, o kterých se hlasuje</strong> – za každý bod programu označený „hlasuje se“ jeden řádek se zněním návrhu usnesení; kde návrh usnesení chybí, použije se název bodu,</li>
+  <li><strong>lhůtu</strong> – hlasuje se ode dneška a konec je nastaven o 15 dní později,</li>
+  <li>vazbu na shromáždění (pole <em>Patří ke shromáždění</em>); zveřejnění výsledků po ukončení je vypnuté, dokud ho nezaškrtnete.</li>
+</ul>
+<p>Hranice přijetí zůstává podle Nastavení a platí pro celé hlasování – většina zvolená u jednotlivých bodů programu se nepřenáší. Předvyplněním se nic neuloží – hlasování vznikne a spustí se až tlačítkem <strong>Uložit a spustit hlasování</strong>; do té doby můžete vše upravit.</p>
+<h3>Náhradní shromáždění</h3>
+<p>U běžného shromáždění je v rámečku i formulář <strong>Svolat náhradní shromáždění</strong>: zadejte datum (nejdříve zítřek), začátek (předvyplněný je čas původního shromáždění) a zaškrtněte, že ho Vaše stanovy připouštějí – bez zaškrtnutí ho web nezaloží. Tlačítko <strong>Založit náhradní shromáždění</strong> vytvoří nový termín s názvem „Náhradní shromáždění: …“, se stejným místem a <strong>se stejným programem</strong> – body včetně vysvětlení, návrhů usnesení a zvolené většiny. Prezence se nepřenáší. Po založení web připomene, že pozvánku máte rozeslat podle stanov.</p>
+<p>Na stránce náhradního shromáždění je nahoře upozornění s odkazem na původní shromáždění a prezence ho počítá jako usnášeníschopné už při <strong>alespoň 40 % všech hlasů</strong>. U původního shromáždění se místo formuláře ukáže odkaz <em>Založeno</em>. K náhradnímu shromáždění už další náhradní založit nejde (hlídá to automatický test, ověřovací běh v prohlížeči to nezkoušel).</p>
+<p class="callout">Právní část uvádíme podle občanského zákoníku: shromáždění je usnášeníschopné za přítomnosti vlastníků s většinou všech hlasů (§ 1206 odst. 2); připouštějí-li to stanovy, je náhradní shromáždění usnášeníschopné při alespoň 40 % všech hlasů a kdo a v jaké lhůtě ho svolává, hledejte ve stanovách (§ 1210); o týchž záležitostech může ten, kdo shromáždění svolal, navrhnout rozhodnutí mimo zasedání, i když to stanovy výslovně neupravují (§ 1211 odst. 1), se lhůtou k vyjádření 15 dnů, neurčí-li stanovy delší, a většinou počítanou z hlasů všech vlastníků (§ 1214); krajní možností je návrh kteréhokoli vlastníka, aby rozhodl soud (§ 1209). <strong>Neověřeno</strong> – ověřovací běh zkouší jen to, co dělá web; právní výklad neověřuje a web nehlídá, co k náhradnímu shromáždění a k rozhodování mimo zasedání říkají Vaše stanovy. Rozhodující jsou stanovy a zákon, v pochybnostech se poraďte s právníkem.</p>
