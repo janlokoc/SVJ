@@ -283,4 +283,14 @@ final class LayoutNavTest extends TestCase
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
         $this->assertStringContainsString('.table th.t-actions, .table th.t-num { text-align: right; }', $css);
     }
+
+    /** Nové společenství v konzoli: formulář nenabízí naplnění obsahem cizího domu a web vzniká prázdný. */
+    public function testNewHouseFormDoesNotOfferAnotherHousesContent(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertStringNotContainsString('seed_tabor', (string) file_get_contents($root . '/app/views/platform/tenant_form.php'));
+        $console = (string) file_get_contents($root . '/app/platform_console.php');
+        $this->assertStringNotContainsString('seed_tabor', $console);
+        $this->assertStringNotContainsString("=== 'tabor'", $console);
+    }
 }

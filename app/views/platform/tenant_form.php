@@ -104,7 +104,6 @@
     <p class="hint">Doménu musí její majitel nasměrovat na tento server; web pak poběží na ní i na adrese platformy. Nové domény se nenabízejí.</p>
     <?php else: ?><input type="hidden" name="custom_domain" value=""><?php endif ?>
     <label>Interní poznámka <input type="text" name="note" value="<?= e($t['note']) ?>"></label>
-    <?php if ($new): ?><label class="check"><input type="checkbox" name="seed_tabor"> <span>Naplnit ukázkovým obsahem SVJ Tábor 48 <small>Dokumenty, kontakty a aktuality z původního webu svjtabor48.webnode.cz. Pro ostatní společenství nechte vypnuté.</small></span></label><?php endif ?>
     <?php if ($new): ?>
     <h2>Předplatné</h2>
     <label class="check"><input type="checkbox" name="billing"<?= $t['billing'] ? ' checked' : '' ?>> <span>Web je placený <small>Web se řídí edicemi: bez platby běží v edici Zdarma, po zaplacení ve Standardu nebo Premium. Vypnuté = web běží bez jakéhokoli omezení a nic neplatí (domluva s provozovatelem).</small></span></label>

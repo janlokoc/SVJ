@@ -264,7 +264,7 @@ if ($PATH === '/svj/nove') {
     if ($METHOD === 'POST') {
         $t = $tenantInput($t);
         $t['slug'] = slug_input(post('slug'));
-        $t['seed'] = isset($_POST['seed_tabor']) ? 'tabor' : '';
+        $t['seed'] = '';   // nový web začíná prázdný (volba naplnit obsahem prvního domu byla z formuláře odstraněna 12/2026)
         $errors = $tenantErrors($t);
         if ($problem = slug_problem($t['slug'])) {
             $errors[] = $problem;
@@ -273,10 +273,6 @@ if ($PATH === '/svj/nove') {
             tenant_create($t);
             if ($t['ico'] !== '') {
                 tenant_set($t['slug'], 'ico', (string) ares_ico($t['ico']));
-            }
-            if ($t['seed'] === 'tabor') {
-                @set_time_limit(150);
-                import_external_files_into(tenant_pdo($t['slug']), tenant_storage($t['slug']) . '/uploads', 500, 100);
             }
             platform_log('Založení společenství', $t['slug'] . ' · ' . $t['name']);
             flash('Web společenství je založen. Předejte jeho výboru adresu a instalační kód, nebo mu rovnou vytvořte účet správce.');
