@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.13.4', 'date' => '2026-12-13', 'pending' => true, 'title' => 'Nápověda k novým obrazovkám, AI u dalších textů a překlady', 'items' => [
+    ['version' => '2026.12.13.4', 'date' => '2026-12-13', 'title' => 'Nápověda k novým obrazovkám, AI u dalších textů a překlady', 'items' => [
         ['new', 'Nové návody se snímky: Kokpit výboru, upozornění a Rok výboru; Profil a pasport domu; postup, když shromáždění není usnášeníschopné. Odkaz na návod je přímo na obrazovce, které se týká.'],
         ['new', 'Pomoc AI s textem je nově i u pasportu domu, zápisu ze schůze výboru, odpovědi na žádost, oprav a úkolů. Kde dům nemá kredit, web řekne, co AI udělá a kolik to stojí.'],
         ['new', 'Hospodaření domu, účty domu a hlasování z telefonu jsou přeložené do angličtiny, slovenštiny, ukrajinštiny a vietnamštiny.'],
