@@ -110,6 +110,28 @@ final class NavstevnostTest extends TestCase
         $this->assertStringContainsString('Kde lidé odpadají', $html);
         $this->assertStringContainsString('tady ztrácíme nejvíc', $html);
         $this->assertStringContainsString('12 % z předchozího', $html);
+        // Marketingový trychtýř: šest fází, pruhy přes SVG (web zakazuje vložené styly) a věta, co čísla znamenají.
+        $this->assertStringContainsString('Cesta od návštěvy k platícímu zákazníkovi', $html);
+        $this->assertSame(6, substr_count($html, 'class="mfunnel-row'));
+        $this->assertStringNotContainsString('style="width', $html);
+        $this->assertStringContainsString('Ze 100 návštěv webu', $html);
+    }
+
+    /** Trychtýř: podíly se počítají jen mezi kroky za stejné období; zkouška a platící jsou stav dnes. */
+    public function testMarketingFunnelStages(): void
+    {
+        $m = marketing_funnel(7, ['trial' => 2, 'paid' => 0]);
+        $this->assertSame(['Návštěvníci', 'Zájem', 'Rozhodnutí', 'Nový web', 'Zkouška', 'Zákazníci'], array_column($m['stages'], 'name'));
+        $this->assertSame(2, $m['stages'][4]['n']);
+        $this->assertNull($m['stages'][4]['of_prev'], 'stav dnes se s obdobím nesrovnává');
+        $this->assertFalse($m['stages'][5]['period']);
+        $this->assertStringContainsString('Platícího zákazníka zatím nemáme; na zkoušku jsou 2 weby.', implode(' ', $m['verdict']));
+        foreach ($m['stages'] as $st) {
+            $this->assertGreaterThanOrEqual(6.0, $st['width']);
+            $this->assertLessThanOrEqual(100.0, $st['width']);
+        }
+        $paid = marketing_funnel(7, ['trial' => 1, 'paid' => 3]);
+        $this->assertStringContainsString('Právě teď platí 3 weby a 1 je na zkoušku.', implode(' ', $paid['verdict']));
     }
 
     /** Proklik z webu existujícího domu je zdroj „web domu“ (adresa /slug, subdoména i vlastní doména), ukázkový dům ne. */

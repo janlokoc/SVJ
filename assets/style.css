@@ -3182,6 +3182,25 @@ body.lp { position: relative; }
 .stats-lead { margin-bottom: 1.2rem; }
 .stats-kpi { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .8rem; }
 .stats-kpi li { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: .92rem; }
+/* Marketingový trychtýř ve Statistikách: fáze pod sebou, pruh vystředěný a široký podle podílu z první fáze (nejméně 6 %). */
+.mfunnel-verdict { font-size: 1.1rem; max-width: 70ch; margin: 0 0 1.1rem; }
+.mfunnel { list-style: none; padding: 0; margin: 0 0 .8rem; display: grid; gap: .45rem; }
+.mfunnel-row { display: grid; grid-template-columns: minmax(10rem, 14rem) 4.5rem minmax(0, 1fr) minmax(12rem, 18rem); gap: .3rem 1rem; align-items: center; padding: .55rem .9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.mfunnel-name strong { display: block; color: var(--ink); }
+.mfunnel-name small, .mfunnel-note { color: var(--muted); font-size: .9rem; }
+.mfunnel-note strong { color: var(--ink); }
+.mfunnel-bar { display: block; height: 2.2rem; min-width: 0; }
+.mfunnel-bar svg { display: block; width: 100%; height: 100%; }
+.mfunnel-fill { fill: var(--primary); }
+.mfunnel-s1 { opacity: .88; } .mfunnel-s2 { opacity: .76; } .mfunnel-s3 { opacity: .64; } .mfunnel-s4 { opacity: .5; } .mfunnel-s5 { opacity: .5; }
+.mfunnel-n { text-align: right; font-weight: 700; font-size: 1.5rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mfunnel-track { fill: var(--line); }
+.mfunnel-row.is-leak { border-color: var(--warn, #b45309); border-width: 2px; }
+.mfunnel-leak { color: var(--warn, #b45309); }
+.mfunnel-row.is-now { border-style: dashed; }
+.mfunnel-detail { margin: 0 0 .8rem; }
+.mfunnel-detail > summary { cursor: pointer; color: var(--muted); margin-bottom: .6rem; }
+@media (max-width: 760px) { .mfunnel-row { grid-template-columns: 3.5rem minmax(0, 1fr); } .mfunnel-name, .mfunnel-note { grid-column: 1 / -1; } .mfunnel-n { font-size: 1.25rem; text-align: left; } .mfunnel-bar { height: 1.6rem; } }
 .stats-funnel { list-style: none; padding: 0; margin: 0 0 .8rem; display: grid; gap: .5rem; }
 .stats-funnel li { display: grid; grid-template-columns: 5rem 1fr; gap: .1rem 1rem; align-items: baseline; padding: .7rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .stats-funnel-n { grid-row: span 2; font-size: 1.6rem; font-weight: 700; color: var(--ink); }

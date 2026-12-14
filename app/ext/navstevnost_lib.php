@@ -150,6 +150,62 @@ function visits_funnel(int $days = 30): array
     return ['steps' => $steps, 'leak' => $worst > 0 ? $leak : null, 'partial' => $from < VISIT_FUNNEL_SINCE];
 }
 
+/** Marketingový trychtýř (12/2026): fáze v řeči obchodu, co znamenají lidsky a kolik z nich zůstalo. */
+const MARKETING_STAGES = [
+    ['Návštěvníci', 'přišli na web služby'],
+    ['Zájem', 'otevřeli registraci'],
+    ['Rozhodnutí', 'vyplnili své společenství'],
+    ['Nový web', 'založili web domu'],
+    ['Zkouška', 'zkoušejí placenou edici'],
+    ['Zákazníci', 'platí předplatné'],
+];
+
+/**
+ * Statistiky jako marketingový trychtýř: čtyři kroky z návštěvnosti (visits_funnel) za období a dva stavy „právě teď“
+ * (weby na zkoušku a platící). U každé fáze: n, šířka pruhu (% první fáze, nejméně 6), kolik to je ze 100 návštěv
+ * a kolik procent předchozí fáze. $now = ['trial' => n, 'paid' => n]; bez něj se spočítá z předplatného webů.
+ */
+function marketing_funnel(int $days = 30, ?array $now = null): array
+{
+    $f = visits_funnel($days);
+    if ($now === null) {
+        $now = ['trial' => 0, 'paid' => 0];
+        foreach (pq('SELECT * FROM tenants WHERE demo = 0 AND active = 1')->fetchAll() as $t) {
+            $mode = function_exists('billing_state') ? billing_state($t)['mode'] : '';
+            if ($mode === 'trial' || $mode === 'paid') {
+                $now[$mode]++;
+            }
+        }
+    }
+    $ns = array_merge(array_map(fn($s) => (int) $s['n'], $f['steps']), [(int) $now['trial'], (int) $now['paid']]);
+    $first = max(1, $ns[0]);
+    $stages = [];
+    foreach (MARKETING_STAGES as $i => [$name, $what]) {
+        $prev = $i ? $ns[$i - 1] : 0;
+        $period = $i < 4;
+        $stages[] = [
+            'name' => $name, 'what' => $what, 'n' => $ns[$i], 'period' => $period,
+            'width' => $ns[0] > 0 ? max(6.0, min(100.0, round($ns[$i] / $first * 100, 1))) : 6.0,
+            // Ze 100 návštěv a podíl z předchozí fáze jen u kroků za stejné období; stavy „právě teď“ se s obdobím nesrovnávají.
+            'per100' => $period && $i && $ns[0] > 0 ? round(min($ns[$i], $ns[0]) / $ns[0] * 100, 1) : null,
+            'of_prev' => $period && $i && $prev > 0 ? round(min($ns[$i], $prev) / $prev * 100, 1) : null,
+            'lost' => $period && $i ? max(0, $prev - $ns[$i]) : 0,
+            'leak' => $period && $f['leak'] === $i,
+        ];
+    }
+    $verdict = [];
+    if ($ns[0] > 0) {
+        $num = fn(float $x) => str_replace('.', ',', (string) $x);
+        $verdict[] = 'Ze 100 návštěv webu jich registraci otevře ' . $num($stages[1]['per100']) . ' a web domu vznikne u ' . $num($stages[3]['per100']) . '.';
+        if ($f['leak'] !== null) {
+            $verdict[] = 'Nejvíc lidí ztrácíme mezi fázemi ' . $stages[$f['leak'] - 1]['name'] . ' a ' . $stages[$f['leak']]['name'] . ': z ' . $ns[$f['leak'] - 1] . ' jich pokračovalo ' . $ns[$f['leak']] . '.';
+        }
+    }
+    $verdict[] = $ns[5] > 0 ? 'Právě teď platí ' . $ns[5] . ' ' . ($ns[5] === 1 ? 'web' : ($ns[5] < 5 ? 'weby' : 'webů')) . ' a ' . $ns[4] . ' je na zkoušku.'
+        : 'Platícího zákazníka zatím nemáme' . ($ns[4] > 0 ? '; na zkoušku ' . ($ns[4] === 1 ? 'je 1 web' : ($ns[4] < 5 ? 'jsou ' . $ns[4] . ' weby' : 'je ' . $ns[4] . ' webů')) . '.' : '.');
+    return ['stages' => $stages, 'verdict' => $verdict, 'small' => $ns[0] < 100, 'partial' => $f['partial']];
+}
+
 
 /* ---------- Weby domů: odkud přišli na web služby a kolik se weby domů používají ---------- */
 

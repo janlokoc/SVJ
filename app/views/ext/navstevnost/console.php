@@ -7,7 +7,21 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
     <li><strong><?= number_format($v['total'], 0, ',', ' ') ?></strong> zobrazení stránek</li>
     <li><strong><?= number_format($v['entries'], 0, ',', ' ') ?></strong> příchodů na web (první stránka návštěvy)</li>
   </ul>
-  <h2>Kde lidé odpadají</h2>
+  <?php $mf = $mf ?? marketing_funnel($days); $mnum = fn($x) => str_replace('.', ',', (string) $x); ?>
+  <h2>Cesta od návštěvy k platícímu zákazníkovi</h2>
+  <p class="mfunnel-verdict"><?= e(implode(' ', $mf['verdict'])) ?></p>
+  <ol class="mfunnel" aria-label="Marketingový trychtýř">
+    <?php foreach ($mf['stages'] as $i => $st): ?>
+    <li class="mfunnel-row<?= $st['leak'] ? ' is-leak' : '' ?><?= $st['period'] ? '' : ' is-now' ?>">
+      <span class="mfunnel-name"><strong><?= e($st['name']) ?></strong><small><?= e($st['what']) ?> · <?= $st['period'] ? 'za ' . (int) $days . ' dní' : 'právě teď' ?></small></span>
+      <span class="mfunnel-n"><?= number_format($st['n'], 0, ',', ' ') ?></span>
+      <span class="mfunnel-bar"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="mfunnel-track" x="0" y="4.6" width="100" height="0.8"/><?php if ($st['n'] > 0): ?><rect class="mfunnel-fill mfunnel-s<?= $i ?>" x="<?= e((string) round((100 - $st['width']) / 2, 2)) ?>" y="0" width="<?= e((string) $st['width']) ?>" height="10" rx="1.2"/><?php endif ?></svg></span>
+      <span class="mfunnel-note"><?php if ($st['of_prev'] !== null): ?>pokračovalo <strong><?= e($mnum($st['of_prev'])) ?> %</strong> z předchozí fáze<?= $st['lost'] ? ', odpadlo ' . number_format($st['lost'], 0, ',', ' ') : '' ?><?= $st['leak'] ? ' · <strong class="mfunnel-leak">tady ztrácíme nejvíc</strong>' : '' ?><?php elseif (!$st['period']): ?>stav dnes, nesrovnává se s obdobím<?php elseif ($i === 0): ?>začátek cesty<?php else: ?>–<?php endif ?></span>
+    </li>
+    <?php endforeach ?>
+  </ol>
+  <?php if ($mf['small']): ?><p class="hint">Čísel je zatím málo (méně než 100 příchodů), procenta proto berte s rezervou.</p><?php endif ?>
+  <details class="mfunnel-detail"><summary>Kde lidé odpadají: stejná čísla v tabulce</summary>
   <ol class="stats-funnel">
     <?php foreach ($f['steps'] as $i => $s): ?>
     <li<?= $f['leak'] === $i ? ' class="is-leak"' : '' ?>>
@@ -17,6 +31,7 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
     </li>
     <?php endforeach ?>
   </ol>
+  </details>
   <p class="hint">Počítají se zobrazení stránek, ne jednotliví lidé: kdo stránku otevře dvakrát, započítá se dvakrát. Bez cookies je jednotlivé kroky nejde spojit s konkrétním člověkem.<?= $f['partial'] ? ' Krok „Vyplnili společenství“ se počítá teprve od ' . e(cz_date(VISIT_FUNNEL_SINCE)) . ', za dřívější dny je u něj méně, než bylo.' : '' ?></p>
   <?php $o ??= signup_stats_summary($days); $nf2 = fn(int $n) => number_format($n, 0, ',', ' '); ?>
   <h3>Co se kolem registrace děje</h3>
