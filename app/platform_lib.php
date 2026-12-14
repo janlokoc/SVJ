@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 49;
+const PLATFORM_DB_VERSION = 50;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -425,6 +425,12 @@ SQL);
         // jedno online nebo hybridní shromáždění v roce, další jen ve Standardu a Premium. Už nastavené termíny platí dál.
         $pdo->exec("UPDATE platform_settings SET value = '0' WHERE key = 'price_online_meeting_free';
             PRAGMA user_version = 49;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 50) {
+        // 12/2026: odkud přišel ten, kdo web založil (zdroj a první stránka dne z jednodenního návštěvníka, app/ext/navstevnost_lib.php).
+        $pdo->exec("ALTER TABLE tenants ADD COLUMN signup_source TEXT NOT NULL DEFAULT '';
+            ALTER TABLE tenants ADD COLUMN signup_landing TEXT NOT NULL DEFAULT '';
+            PRAGMA user_version = 50;");
     }
     return $pdo;
 }
@@ -821,6 +827,11 @@ function signup_extras(string $slug, string $name, string $email): void
         }
     }
     unset($_SESSION['spartner']);
+    try {
+        visitor_signup($slug);   // odkud zakladatel ten den přišel (bez cookies, app/ext/navstevnost_lib.php)
+    } catch (Throwable $e) {
+        error_log('SVJ web, zdroj registrace: ' . $e->getMessage());
+    }
 }
 /** Web, který už má dané IČO (jiný než $except), nebo ''. Prochází nastavení webů; chyby jednotlivých databází přeskočí. */
 function tenant_with_ico(string $ico, string $except = ''): string
@@ -1237,7 +1248,7 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Při platbě:** údaje na zálohové faktuře a faktuře, variabilní symbol a to, kdo platbu potvrdil.
 - **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, případný snímek obrazovky a kontakt, který uvedete.
 - **Když necháte kontakt v registraci („Ozvěte se mi“):** jméno, e-mail nebo telefon, dům a poznámku, které vyplníte – jen abychom se Vám ozvali. Důvod, proč v registraci nepokračujete, je anonymní.
-- **Návštěvnost:** jen součty zobrazení stránek za den, bez cookies a bez IP adres.
+- **Návštěvnost:** bez cookies. Ukládáme součty zobrazení stránek za den a anonymní záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže, takže z otisku nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
 - **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
 

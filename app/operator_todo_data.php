@@ -135,6 +135,12 @@ return [
         'Smlouva o zpracování osobních údajů ke stažení v administraci domu: ať ji právník zkontroluje a doplní příjemce (SMS brána, poskytovatelé přihlášení, ČÚZK, Exekutorská komora, Bank iD, odpovědi e-mailem).',
         'Připomínky mi pošlete, texty upravím. Tady klikněte na „Hotovo“. Nejde o právní posouzení z mé strany.',
     ], '', 'dle právníka', '', ''],
+    'mereni-navstevnosti' => ['Právník: měření návštěvnosti bez souhlasu', 'Web služby od 12/2026 počítá lidi, ne jen zobrazení stránek, a pozná, odkud přišel ten, kdo založil web. Nepoužívá cookies ani neukládá IP adresu, a proto nezobrazuje lištu se souhlasem. Zda to tak smí zůstat, by měl potvrdit právník.', [
+        'Pošlete právníkovi tento popis: návštěvu jednoho dne poznáme podle otisku (HMAC SHA-256) z IP adresy a prohlížeče s náhodným klíčem. Klíč se každý den vymění a starý se přepíše, IP adresa se neuloží. K otisku ukládáme zdroj návštěvy, první a poslední stránku, nejvýš 12 navštívených stránek a jak daleko člověk došel v registraci. Záznamy mažeme po 90 dnech. Když člověk týž den založí web, poznamenáme k webu zdroj a první stránku.',
+        'Přiložte znění Ochrany osobních údajů (spolecnyweb.cz/ochrana-udaju, odstavec Návštěvnost) a zeptejte se: stačí oprávněný zájem bez souhlasu, nebo je potřeba lišta se souhlasem? Je text v zásadách dostatečný?',
+        'Kdyby byl potřeba souhlas, napište mi: vrátím měření zpět jen na součty zobrazení, nebo doplním lištu se souhlasem.',
+        'Tady klikněte na „Hotovo“. Odtud to právně neposoudím; popis toho, jak měření funguje, je ověřený v kódu a testech.',
+    ], '', 'dle právníka', '', ''],
     'ukazky-exportu' => ['Ukázkové exporty z programů správců', 'Importy z účetních programů a z portálů správců jsou psané podle dokumentace, ale neprošly skutečným programem. Bez ukázkového souboru nelze doplnit ani import předpisu a salda po položkách (v plánu).', [
         'Požádejte správcovskou firmu, se kterou jednáte, o ukázkový export ze systému, který používá: Integri G5, DOMUS, POHODA, Money S3, ABRA Flexi, DOMSYS, MECOM nebo IDES.',
         'Soubor má obsahovat předpisy záloh po položkách, pohledávky a platby několika jednotek. Bez skutečných osobních údajů, nebo s anonymizovanými (jména a VS nahraďte).',

@@ -1,9 +1,12 @@
 <?php /* Návštěvnost webu služby: $days, $v (visits_summary) */
-$srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-mail, aplikace)', 'web domu' => 'z webu domu (odkaz z webu existujícího SVJ)', 'web' => 'z vlastních stránek'][$s] ?? $s; ?>
+$srcLabel = 'visit_source_label'; $p ??= visitors_summary($days); $links ??= campaign_list($days); $nfp = fn($n) => number_format((float) $n, 0, ',', ' '); $lidi = fn(int $n) => $n === 1 ? 'člověk' : ($n >= 2 && $n <= 4 ? 'lidé' : 'lidí'); ?>
 <div class="wrap page">
-  <?php $statsLead = 'Kolikrát si lidé zobrazili stránky webu služby a odkud přišli; níže zvlášť používání webů jednotlivých domů. Bez cookies a bez IP adres – ukládají se jen součty za den, stránku a zdroj, proto web nepotřebuje souhlasovou lištu. Roboti a Vaše vlastní návštěvy se nepočítají.'; $statsDays = $days; $statsPath = '/navstevnost'; require __DIR__ . '/../../platform/_stats_head.php'; ?>
+  <?php $statsLead = 'Kolik lidí přišlo na web služby, odkud, co si prohlédli a jak daleko došli v registraci; níže zvlášť používání webů jednotlivých domů. Bez cookies: návštěvu jednoho dne poznáme podle anonymního otisku, který se každý den mění, IP adresy se neukládají. Roboti a Vaše vlastní návštěvy se nepočítají.'; $statsDays = $days; $statsPath = '/navstevnost'; require __DIR__ . '/../../platform/_stats_head.php'; ?>
   <?php if (!$v['total']): ?><p class="empty">Za zvolené období zatím žádné návštěvy. Počítá se od nasazení počítadla (prosinec 2026).</p><?php else: ?>
   <ul class="stats-kpi">
+    <?php if ($p['n']): ?><li><strong><?= $nfp($p['n']) ?></strong> <?= $lidi($p['n']) ?> <small class="muted">(návštěvníci za den)</small></li>
+    <li><strong><?= e(str_replace('.', ',', (string) $p['pages'])) ?></strong> průměrně stránek na návštěvu</li>
+    <li><strong><?= $nfp(round($p['bounce'] / $p['n'] * 100)) ?> %</strong> odešlo po první stránce</li><?php endif ?>
     <li><strong><?= number_format($v['total'], 0, ',', ' ') ?></strong> zobrazení stránek</li>
     <li><strong><?= number_format($v['entries'], 0, ',', ' ') ?></strong> příchodů na web (první stránka návštěvy)</li>
   </ul>
@@ -32,7 +35,8 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
     <?php endforeach ?>
   </ol>
   </details>
-  <p class="hint">Počítají se zobrazení stránek, ne jednotliví lidé: kdo stránku otevře dvakrát, započítá se dvakrát. Bez cookies je jednotlivé kroky nejde spojit s konkrétním člověkem.<?= $f['partial'] ? ' Krok „Vyplnili společenství“ se počítá teprve od ' . e(cz_date(VISIT_FUNNEL_SINCE)) . ', za dřívější dny je u něj méně, než bylo.' : '' ?></p>
+  <?php if (!empty($mf['people'])): ?><p class="hint">Fáze Návštěvníci, Zájem a Rozhodnutí počítají lidi: kdo stránku otevře dvakrát týž den, započítá se jednou. Člověka, který přijde jiný den nebo z jiného zařízení, započítáme znovu.<?= !empty($mf['since']) ? ' Lidi počítáme od ' . e(cz_date($mf['since'])) . '; čísla v trychtýři jsou proto za dny od tohoto data.' : '' ?> Tabulka „Kde lidé odpadají“ ukazuje zobrazení stránek.</p>
+  <?php else: ?>  <p class="hint">Počítají se zobrazení stránek, ne jednotliví lidé: kdo stránku otevře dvakrát, započítá se dvakrát. Bez cookies je jednotlivé kroky nejde spojit s konkrétním člověkem.<?= $f['partial'] ? ' Krok „Vyplnili společenství“ se počítá teprve od ' . e(cz_date(VISIT_FUNNEL_SINCE)) . ', za dřívější dny je u něj méně, než bylo.' : '' ?></p><?php endif ?>
   <?php $o ??= signup_stats_summary($days); $nf2 = fn(int $n) => number_format($n, 0, ',', ' '); ?>
   <h3>Co se kolem registrace děje</h3>
   <ul class="stats-kpi">
@@ -48,7 +52,21 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
   <?php if ($o['errors']): ?><p><strong>Chyby ve formuláři registrace:</strong> <?= e(implode(' · ', array_map(fn($r) => $r['label'] . ' ' . $r['n'] . '×', $o['errors']))) ?></p><?php endif ?>
   <?php if (!$o['reasons'] && !$o['errors'] && !$o['demo_total'] && !$o['leads']): ?><p class="muted">Zatím nic – počítá se od prosince 2026.</p><?php endif ?>
   <p class="hint">Chyby počítá jen server; co hlídá prohlížeč sám (nevyplněné povinné pole), se nezapíše. Důvody odchodu jsou anonymní a nedají se spojit s konkrétním návštěvníkem.</p>
-  <h2>Odkud lidé přišli</h2>
+  <?php if ($p['n']): ?>
+  <h2>Odkud lidé chodí a jak daleko dojdou</h2>
+  <div class="table-scroll"><table class="table"><thead><tr><th>Zdroj</th><th class="t-num">Lidé</th><th class="t-num">Stránek na návštěvu</th><th class="t-num">Otevřeli registraci</th><th class="t-num">Vyplnili společenství</th><th class="t-num">Založili web</th></tr></thead><tbody>
+    <?php foreach ($p['sources'] as $r): ?><tr><td data-label="Zdroj"><?= e($srcLabel($r['source'])) ?></td><td class="t-num" data-label="Lidé"><?= (int) $r['n'] ?></td><td class="t-num" data-label="Stránek na návštěvu"><?= e(str_replace('.', ',', (string) $r['pages'])) ?></td><td class="t-num" data-label="Otevřeli registraci"><?= (int) $r['reg'] ?></td><td class="t-num" data-label="Vyplnili společenství"><?= (int) $r['form'] ?></td><td class="t-num" data-label="Založili web"><?= (int) $r['web'] ?></td></tr><?php endforeach ?>
+  </tbody></table></div>
+  <p class="hint">„Založili web“ započítáme, když člověk web založí týž den a ze stejného prohlížeče, ve kterém přišel; kdo se vrátí jindy, u zdroje chybí. Zdroj každého nového webu najdete i v jeho detailu v konzoli.</p>
+  <?php if ($p['exits']): ?><h3>Kde odcházejí ti, kdo registraci neotevřeli</h3>
+  <div class="table-scroll"><table class="table"><thead><tr><th>Poslední stránka</th><th class="t-num">Lidé</th></tr></thead><tbody>
+    <?php foreach ($p['exits'] as $r): ?><tr><td data-label="Poslední stránka"><a href="<?= e(platform_url($r['path'])) ?>"><?= e($r['path']) ?></a></td><td class="t-num" data-label="Lidé"><?= (int) $r['n'] ?></td></tr><?php endforeach ?>
+  </tbody></table></div><?php endif ?>
+  <?php if ($p['paths']): ?><h3>Cesty webem k registraci</h3>
+  <ul class="stats-paths"><?php foreach ($p['paths'] as $trail => $n): ?><li><strong><?= (int) $n ?>×</strong> <?= e($trail) ?></li><?php endforeach ?></ul>
+  <p class="hint">Stránky, které si lidé prohlédli, než otevřeli registraci (nejvýš <?= VISITOR_TRAIL_MAX ?> za den).</p><?php endif ?>
+  <?php endif ?>
+  <h2>Odkud lidé přišli <small class="muted">(zobrazení stránek)</small></h2>
   <div class="table-scroll"><table class="table"><thead><tr><th>Zdroj</th><th>Příchody</th><th>Naposledy</th></tr></thead><tbody>
     <?php foreach ($v['sources'] as $r): ?><tr><td data-label="Zdroj"><?= e($srcLabel($r['source'])) ?></td><td data-label="Příchody"><?= (int) $r['n'] ?></td><td data-label="Naposledy"><?= e(cz_date($r['last'])) ?></td></tr><?php endforeach ?>
   </tbody></table></div>
@@ -77,5 +95,25 @@ $srcLabel = fn(string $s) => ['přímo' => 'přímo (bez odkazu, záložka, e-ma
   <?php endif ?>
   <?php if ($h['quiet']): ?><p class="hint"><?= $nf($h['quiet']) ?> z <?= $nf($h['houses']) ?> aktivních webů domů za období nikdo neotevřel – mohou potřebovat pomoc s rozjezdem.</p><?php endif ?>
   <p class="hint">Weby domů se počítají zvlášť a do čísel webu služby výše se nepřičítají. Veřejnost = nepřihlášení návštěvníci, obyvatelé = přihlášení vlastníci a nájemníci, výbor = správci webu. Podpora provozovatele, ukázkové weby a roboti se nepočítají; zase jen součty za den, bez cookies a IP adres.</p>
-  <p class="hint">Odkaz s <code>?utm_source=nazev</code> (např. <code>spolecnyweb.cz/?utm_source=letak</code>) se v přehledu ukáže jako zdroj „letak“ – hodí se pro letáky, e-maily a příspěvky, kde prohlížeč odkazující stránku neposílá. Příspěvek bez odkazu se nepozná: kdo web dohledá, přijde „přímo“ nebo z vyhledávače.</p>
+  <h2 id="odkazy">Označené odkazy</h2>
+  <p>Odkaz na leták, do e-mailu, k partnerovi nebo do příspěvku. Kdo přes něj přijde, započítá se pod jeho názvem – i když prohlížeč nepošle, odkud přišel (QR kód, e-mail, aplikace).</p>
+  <form method="post" action="<?= url('/navstevnost/odkazy') ?>" class="form-row stats-link-form"><?= csrf_field() ?>
+    <label>Název <input name="label" required minlength="2" maxlength="80" placeholder="např. Leták Brno, prosinec"></label>
+    <label>Kam odkaz vede <select name="target"><?php foreach (CAMPAIGN_TARGETS as $tp => $tl): ?><option value="<?= e($tp) ?>"><?= e($tl) ?></option><?php endforeach ?></select></label>
+    <button class="btn" type="submit">Vytvořit odkaz</button>
+  </form>
+  <?php if (!$links): ?><p class="muted">Zatím žádný označený odkaz.</p><?php else: ?>
+  <ul class="stats-links">
+    <?php foreach ($links as $c): ?>
+    <li class="card stats-link">
+      <div class="stats-link-head"><strong><?= e($c['label']) ?></strong> <small class="muted">vede na <?= e(CAMPAIGN_TARGETS[$c['target']] ?? $c['target']) ?> · vytvořeno <?= e(cz_date(substr($c['created_at'], 0, 10))) ?></small></div>
+      <div class="stats-link-url"><input type="text" readonly value="<?= e($c['url']) ?>" data-select-all aria-label="Odkaz <?= e($c['label']) ?>"><button class="btn btn-small btn-ghost" type="button" data-copy="<?= e($c['url']) ?>">Zkopírovat</button></div>
+      <p class="stats-link-n"><strong><?= $nfp($c['people']) ?></strong> <?= $lidi($c['people']) ?> za období · <strong><?= $nfp($c['reg']) ?></strong> otevřelo registraci · <strong><?= $nfp($c['webs']) ?></strong> <?= $c['webs'] === 1 ? 'založený web' : 'založených webů' ?> <small class="muted">(od vytvoření)</small></p>
+      <details><summary>QR kód pro leták</summary><div class="stats-link-qr"><?= qr_svg($c['url'], 'QR kód: ' . $c['label']) ?></div></details>
+      <form method="post" action="<?= url('/navstevnost/odkazy') ?>"><?= csrf_field() ?><input type="hidden" name="akce" value="smazat"><input type="hidden" name="code" value="<?= e($c['code']) ?>"><button class="link-btn" type="submit" data-confirm="Smazat odkaz <?= e($c['label']) ?>? Lidé, kteří ho mají na letáku, se na web dostanou dál, jen se nezapočítají pod tímto názvem.">Smazat</button></form>
+    </li>
+    <?php endforeach ?>
+  </ul>
+  <?php endif ?>
+  <p class="hint">Odkaz vlastně jen přidá na konec adresy <code>?utm_source=kód</code>. Stejně funguje i ručně napsaný kód (např. <code>spolecnyweb.cz/?utm_source=letak</code>). Příspěvek bez odkazu se nepozná: kdo web dohledá, přijde „přímo“ nebo z vyhledávače.</p>
 </div>

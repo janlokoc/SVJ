@@ -145,6 +145,7 @@
       </div>
       <p class="hint">Nastavení nevytváří platbu ani fakturu – slouží pro dary, slevy, platby mimo systém a opravy. „Prodloužit“ počítá od konce dosavadního období stejné edice, jinak ode dneška. Běžné platby potvrzujte v části Platby.</p>
     </form>
+    <?php if (($t['signup_source'] ?? '') !== ''): ?><p class="hint">Odkud zakladatel přišel v den registrace: <strong><?= e(visit_source_label((string) $t['signup_source'])) ?></strong><?= ($t['signup_landing'] ?? '') !== '' ? ', první stránka ' . e($t['signup_landing']) : '' ?>.</p><?php endif ?>
     <?php if ((int) ($t['credit'] ?? 0) > 0 || !empty($referrals) || ($t['referred_by'] ?? '') !== ''): ?>
     <h3>Doporučení</h3>
     <p>Kredit na příští roční platbu: <strong><?= money_czk((int) ($t['credit'] ?? 0)) ?></strong><?= ($t['referred_by'] ?? '') !== '' ? ' · přišlo na doporučení webu <a href="' . url('/svj/' . $t['referred_by']) . '">' . e($t['referred_by']) . '</a>' : '' ?></p>

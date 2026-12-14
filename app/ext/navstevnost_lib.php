@@ -3,8 +3,14 @@ declare(strict_types=1);
 
 /*
  * Návštěvnost veřejného webu služby (úvodní stránka, ceník, kampaně…) pro konzoli provozovatele (/sprava/navstevnost).
- * Bez cookies a bez IP adres: ukládají se jen součty za den, stránku a zdroj (doména, odkud návštěvník přišel, nebo ?utm_source).
+ * Bez cookies a bez uložených IP adres: součty za den, stránku a zdroj (doména, odkud návštěvník přišel, nebo ?utm_source).
  * Roboti, náhledy odkazů, přednačítání a přihlášený provozovatel se nepočítají. Záznamy starší než 400 dní se mažou.
+ *
+ * Od 12/2026 navíc jednodenní anonymní návštěvník (site_visitors): otisk = HMAC z IP adresy a prohlížeče s náhodnou solí,
+ * která se každý den vymění a stará se přepíše (visit_salt). Otisk tedy nejde převést zpět na adresu ani spojit dva dny.
+ * Ukládá se zdroj, první a poslední stránka, krátká cesta webem a jak daleko člověk došel v registraci; po 90 dnech se maže.
+ * Když ten den založí web, poznamená se k němu zdroj (tenants.signup_source) – tak se pozná, odkud přicházejí noví zákazníci.
+ * Označené odkazy (campaign_links): provozovatel si v konzoli vytvoří odkaz ?utm_source=KÓD pro leták, e-mail nebo partnera.
  */
 
 const VISIT_KEEP_DAYS = 400;
@@ -69,6 +75,12 @@ function visit_track(string $method, string $path): void
         return;
     }
     $source = visit_source((string) ($_SERVER['HTTP_REFERER'] ?? ''), (string) ($_SERVER['HTTP_HOST'] ?? ''), $_GET);
+    $vid = '';
+    try {
+        $vid = visit_vid(client_ip(), (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+    } catch (Throwable $e) {
+        error_log('SVJ web, návštěvník: ' . $e->getMessage());
+    }
     if (in_array($source, ['web', 'přímo'], true) || str_contains($source, '.')) {
         try {
             if (visit_house_referer((string) ($_SERVER['HTTP_REFERER'] ?? ''), (string) ($_SERVER['HTTP_HOST'] ?? ''))) {
@@ -77,7 +89,7 @@ function visit_track(string $method, string $path): void
         } catch (Throwable $e) {
         }
     }
-    register_shutdown_function(function () use ($path, $source) {
+    register_shutdown_function(function () use ($path, $source, $vid) {
         if (http_response_code() !== 200) {
             return;
         }
@@ -88,6 +100,9 @@ function visit_track(string $method, string $path): void
         }
         try {
             visit_record($path, $source);
+            if ($vid !== '') {
+                visitor_record($vid, $path, $source);
+            }
         } catch (Throwable $e) {
             error_log('SVJ web, návštěvnost: ' . $e->getMessage());
         }
@@ -168,6 +183,22 @@ const MARKETING_STAGES = [
 function marketing_funnel(int $days = 30, ?array $now = null): array
 {
     $f = visits_funnel($days);
+    // Od nasazení jednodenního návštěvníka počítají první tři fáze lidi, ne zobrazení (a nový web za stejné dny).
+    $people = visitors_funnel_counts($days);
+    if ($people !== null) {
+        foreach ([0, 1, 2, 3] as $k) {
+            $f['steps'][$k]['n'] = $people[$k];
+        }
+        $f['leak'] = null;
+        $worst = 0;
+        foreach ([1, 2, 3] as $k) {
+            $lost = $people[$k - 1] - $people[$k];
+            if ($people[$k - 1] > 0 && $lost > $worst) {
+                $worst = $lost;
+                $f['leak'] = $k;
+            }
+        }
+    }
     if ($now === null) {
         $now = ['trial' => 0, 'paid' => 0];
         foreach (pq('SELECT * FROM tenants WHERE demo = 0 AND active = 1')->fetchAll() as $t) {
@@ -196,14 +227,236 @@ function marketing_funnel(int $days = 30, ?array $now = null): array
     $verdict = [];
     if ($ns[0] > 0) {
         $num = fn(float $x) => str_replace('.', ',', (string) $x);
-        $verdict[] = 'Ze 100 návštěv webu jich registraci otevře ' . $num($stages[1]['per100']) . ' a web domu vznikne u ' . $num($stages[3]['per100']) . '.';
+        $verdict[] = ($people !== null ? 'Ze 100 lidí, kteří přišli na web, jich registraci otevře ' : 'Ze 100 návštěv webu jich registraci otevře ') . $num($stages[1]['per100']) . ' a web domu vznikne u ' . $num($stages[3]['per100']) . '.';
         if ($f['leak'] !== null) {
             $verdict[] = 'Nejvíc lidí ztrácíme mezi fázemi ' . $stages[$f['leak'] - 1]['name'] . ' a ' . $stages[$f['leak']]['name'] . ': z ' . $ns[$f['leak'] - 1] . ' jich pokračovalo ' . $ns[$f['leak']] . '.';
         }
     }
     $verdict[] = $ns[5] > 0 ? 'Právě teď platí ' . $ns[5] . ' ' . ($ns[5] === 1 ? 'web' : ($ns[5] < 5 ? 'weby' : 'webů')) . ' a ' . $ns[4] . ' je na zkoušku.'
         : 'Platícího zákazníka zatím nemáme' . ($ns[4] > 0 ? '; na zkoušku ' . ($ns[4] === 1 ? 'je 1 web' : ($ns[4] < 5 ? 'jsou ' . $ns[4] . ' weby' : 'je ' . $ns[4] . ' webů')) . '.' : '.');
-    return ['stages' => $stages, 'verdict' => $verdict, 'small' => $ns[0] < 100, 'partial' => $f['partial']];
+    $firstDay = $people !== null ? visitors_first_day() : '';
+    $from = $days > 0 ? date('Y-m-d', strtotime('-' . ($days - 1) . ' day')) : '0000-00-00';
+    return ['stages' => $stages, 'verdict' => $verdict, 'small' => $ns[0] < 100, 'partial' => $f['partial'], 'people' => $people !== null,
+        'since' => $firstDay !== '' && $from < $firstDay ? $firstDay : ''];
+}
+
+/* ---------- Jednodenní anonymní návštěvník a označené odkazy ---------- */
+
+const VISITOR_KEEP_DAYS = 90;
+/** Kolik stránek cesty webem si u návštěvníka pamatujeme (dál se jen počítají). */
+const VISITOR_TRAIL_MAX = 12;
+/** Kroky registrace: 1 = otevřel registraci, 2 = vyplnil společenství, 3 = web vznikl. */
+const VISITOR_STEPS = ['/registrace' => 1, '/registrace/spravce' => 2];
+/** Kam může označený odkaz vést (stránka webu služby => popisek). */
+const CAMPAIGN_TARGETS = ['/' => 'Úvodní stránka', '/cenik' => 'Ceník', '/funkce' => 'Funkce', '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě',
+    '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/umela-inteligence' => 'Umělá inteligence', '/pro-spravce' => 'Pro správcovské firmy',
+    '/pruvodce' => 'Průvodce pro výbory', '/jak-zacit' => 'Jak začít', '/registrace' => 'Rovnou registrace'];
+
+function visitors_schema(): void
+{
+    static $done = false;
+    if (!$done) {
+        platform_db()->exec("CREATE TABLE IF NOT EXISTS site_visitors (day TEXT NOT NULL, vid TEXT NOT NULL, source TEXT NOT NULL, landing TEXT NOT NULL,
+            pages INTEGER NOT NULL DEFAULT 1, last_path TEXT NOT NULL DEFAULT '', trail TEXT NOT NULL DEFAULT '', step INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, vid));
+            CREATE TABLE IF NOT EXISTS campaign_links (code TEXT PRIMARY KEY, label TEXT NOT NULL, target TEXT NOT NULL, created_at TEXT NOT NULL)");
+        $done = true;
+    }
+}
+
+/**
+ * Náhodná sůl pro daný den. Při prvním požadavku nového dne se vygeneruje nová a přepíše starou – včerejší otisky
+ * se tím nedají znovu spočítat ani spojit s dnešními. Uchovává se jen v databázi platformy.
+ */
+function visit_salt(?string $day = null): string
+{
+    $day ??= date('Y-m-d');
+    [$d, $salt] = array_pad(explode(':', pset('visit_salt'), 2), 2, '');
+    if ($d === $day && strlen($salt) === 64) {
+        return $salt;
+    }
+    $salt = bin2hex(random_bytes(32));
+    pset_save('visit_salt', $day . ':' . $salt);
+    return $salt;
+}
+
+/** Otisk návštěvníka pro dnešek (16 znaků). IP adresa se nikam neukládá, jen vstoupí do výpočtu. */
+function visit_vid(string $ip, string $ua, ?string $day = null): string
+{
+    return substr(hash_hmac('sha256', $ip . '|' . $ua, visit_salt($day)), 0, 16);
+}
+
+/**
+ * Zapíše zobrazení stránky k dnešnímu návštěvníkovi: počet stránek, poslední stránka, krátká cesta webem a krok registrace.
+ * Zdroj a první stránka platí z prvního příchodu dne; přijde-li později z odkazu (cizí web nebo utm), zdroj se upřesní.
+ */
+function visitor_record(string $vid, string $path, string $source, ?string $day = null): void
+{
+    visitors_schema();
+    $day ??= date('Y-m-d');
+    $step = VISITOR_STEPS[$path] ?? 0;
+    $row = pq('SELECT * FROM site_visitors WHERE day = ? AND vid = ?', [$day, $vid])->fetch(PDO::FETCH_ASSOC);
+    if (!$row) {
+        pq('INSERT INTO site_visitors (day, vid, source, landing, pages, last_path, trail, step) VALUES (?,?,?,?,1,?,?,?)', [$day, $vid, $source, $path, $path, $path, $step]);
+    } else {
+        $trail = explode(' ', (string) $row['trail']);
+        if (end($trail) !== $path && count($trail) < VISITOR_TRAIL_MAX) {
+            $trail[] = $path;
+        }
+        $better = in_array($row['source'], ['web', 'přímo'], true) && !in_array($source, ['web', 'přímo'], true);
+        pq('UPDATE site_visitors SET pages = pages + 1, last_path = ?, trail = ?, step = ?, source = ?, landing = ? WHERE day = ? AND vid = ?',
+            [$path, implode(' ', $trail), max((int) $row['step'], $step), $better ? $source : $row['source'], $better ? $path : $row['landing'], $day, $vid]);
+    }
+    if (random_int(1, 500) === 1) {
+        pq('DELETE FROM site_visitors WHERE day < ?', [date('Y-m-d', strtotime('-' . VISITOR_KEEP_DAYS . ' day'))]);
+    }
+}
+
+/**
+ * Po založení webu (nebo žádosti „Připravíme web za Vás“): dnešní návštěvník z téhož prohlížeče došel na konec registrace
+ * a k webu se poznamená, odkud ten den přišel. Když ho nenajdeme (jiný den, jiné zařízení), zdroj zůstane prázdný.
+ */
+function visitor_signup(string $slug, ?string $vid = null, ?string $day = null): void
+{
+    visitors_schema();
+    $day ??= date('Y-m-d');
+    $vid ??= visit_vid(client_ip(), (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), $day);
+    $row = pq('SELECT source, landing FROM site_visitors WHERE day = ? AND vid = ?', [$day, $vid])->fetch(PDO::FETCH_ASSOC);
+    if (!$row) {
+        return;
+    }
+    pq('UPDATE site_visitors SET step = 3 WHERE day = ? AND vid = ?', [$day, $vid]);
+    pq('UPDATE tenants SET signup_source = ?, signup_landing = ? WHERE slug = ?', [$row['source'], $row['landing'], $slug]);
+}
+
+/** První den, za který máme lidi (nasazení 12/2026); dřívější dny mají jen součty zobrazení. '' = zatím žádný. */
+function visitors_first_day(): string
+{
+    visitors_schema();
+    return (string) pq('SELECT MIN(day) FROM site_visitors')->fetchColumn();
+}
+
+/** Od kterého dne období počítat lidi (období před nasazením jednodenního návštěvníka se zkrátí). */
+function visitors_from(int $days): string
+{
+    $from = $days > 0 ? date('Y-m-d', strtotime('-' . ($days - 1) . ' day')) : '0000-00-00';
+    return max($from, visitors_first_day());
+}
+
+/** Trychtýř v lidech: [přišli, otevřeli registraci, vyplnili společenství, web vznikl]; null = za období žádní lidé (starší data). */
+function visitors_funnel_counts(int $days): ?array
+{
+    visitors_schema();
+    $from = visitors_from($days);
+    $r = pq('SELECT COUNT(*) AS n, SUM(step >= 1) AS reg, SUM(step >= 2) AS form FROM site_visitors WHERE day >= ?', [$from])->fetch(PDO::FETCH_ASSOC);
+    if (!(int) $r['n']) {
+        return null;
+    }
+    try {
+        $created = (int) pq("SELECT COUNT(*) FROM tenants WHERE demo = 0 AND partner_id = 0 AND substr(created_at, 1, 10) >= ?", [$from])->fetchColumn();
+    } catch (Throwable $e) {
+        $created = (int) pq("SELECT COUNT(*) FROM tenants WHERE demo = 0 AND substr(created_at, 1, 10) >= ?", [$from])->fetchColumn();
+    }
+    return [(int) $r['n'], (int) $r['reg'], (int) $r['form'], $created];
+}
+
+/**
+ * Lidé za období: kolik jich přišlo, kolik stránek si prohlédli, kolik odešlo po první stránce; po zdrojích s tím,
+ * jak daleko došli; kde odcházejí ti, kdo registraci neotevřeli; a nejčastější cesty webem k registraci.
+ */
+function visitors_summary(int $days = 30): array
+{
+    visitors_schema();
+    $from = visitors_from($days);
+    $one = pq('SELECT COUNT(*) AS n, COALESCE(AVG(pages), 0) AS pages, SUM(pages = 1) AS bounce FROM site_visitors WHERE day >= ?', [$from])->fetch(PDO::FETCH_ASSOC);
+    $sources = pq("SELECT source, COUNT(*) AS n, ROUND(AVG(pages), 1) AS pages, SUM(step >= 1) AS reg, SUM(step >= 2) AS form, SUM(step >= 3) AS web
+        FROM site_visitors WHERE day >= ? AND source <> 'web' GROUP BY source ORDER BY n DESC, source LIMIT 30", [$from])->fetchAll(PDO::FETCH_ASSOC);
+    $exits = pq('SELECT last_path AS path, COUNT(*) AS n FROM site_visitors WHERE day >= ? AND step = 0 GROUP BY last_path ORDER BY n DESC, last_path LIMIT 12', [$from])->fetchAll(PDO::FETCH_ASSOC);
+    $paths = [];
+    foreach (pq('SELECT trail FROM site_visitors WHERE day >= ? AND step >= 1', [$from])->fetchAll(PDO::FETCH_COLUMN) as $trail) {
+        $steps = [];
+        foreach (explode(' ', (string) $trail) as $p) {
+            $steps[] = $p;
+            if ($p === '/registrace') {
+                break;
+            }
+        }
+        $key = implode(' → ', $steps);
+        $paths[$key] = ($paths[$key] ?? 0) + 1;
+    }
+    arsort($paths);
+    return ['from' => $from, 'n' => (int) $one['n'], 'pages' => round((float) $one['pages'], 1), 'bounce' => (int) $one['bounce'],
+        'sources' => $sources, 'exits' => $exits, 'paths' => array_slice($paths, 0, 10, true)];
+}
+
+/** Kód označeného odkazu z názvu: malá písmena bez diakritiky, číslice a pomlčky, nejvýš 40 znaků, jedinečný. */
+function campaign_code(string $label): string
+{
+    visitors_schema();
+    $base = trim(substr(trim(preg_replace('/[^a-z0-9]+/', '-', ascii_text($label)), '-'), 0, 36), '-');
+    if ($base === '' || in_array($base, ['web', 'primo', 'web-domu'], true)) {
+        $base = 'odkaz' . ($base !== '' ? '-' . $base : '');
+    }
+    $code = $base;
+    for ($i = 2; pq('SELECT 1 FROM campaign_links WHERE code = ?', [$code])->fetchColumn(); $i++) {
+        $code = $base . '-' . $i;
+    }
+    return $code;
+}
+
+/** Vytvoří označený odkaz; vrací [chyba|null, kód]. */
+function campaign_save(string $label, string $target): array
+{
+    visitors_schema();
+    $label = trim(preg_replace('/\s+/u', ' ', $label));
+    if (mb_strlen($label) < 2 || mb_strlen($label) > 80) {
+        return ['Pojmenujte odkaz tak, abyste ho poznal (2–80 znaků), například „Leták Brno, prosinec“.', ''];
+    }
+    if (!isset(CAMPAIGN_TARGETS[$target])) {
+        return ['Vyberte stránku, kam má odkaz vést.', ''];
+    }
+    $code = campaign_code($label);
+    pq('INSERT INTO campaign_links (code, label, target, created_at) VALUES (?,?,?,?)', [$code, $label, $target, date('Y-m-d H:i:s')]);
+    return [null, $code];
+}
+
+function campaign_delete(string $code): void
+{
+    visitors_schema();
+    pq('DELETE FROM campaign_links WHERE code = ?', [$code]);
+}
+
+/** Celá adresa označeného odkazu. */
+function campaign_url(array $c): string
+{
+    return platform_url($c['target']) . (str_contains($c['target'], '?') ? '&' : '?') . 'utm_source=' . rawurlencode($c['code']);
+}
+
+/** Označené odkazy s výsledky za období: lidé, kolik otevřelo registraci, kolik webů vzniklo (vždy od vytvoření odkazu). */
+function campaign_list(int $days = 30): array
+{
+    visitors_schema();
+    $from = visitors_from($days);
+    $out = [];
+    foreach (pq('SELECT * FROM campaign_links ORDER BY created_at DESC')->fetchAll(PDO::FETCH_ASSOC) as $c) {
+        $r = pq('SELECT COUNT(*) AS n, SUM(step >= 1) AS reg FROM site_visitors WHERE day >= ? AND source = ?', [$from, $c['code']])->fetch(PDO::FETCH_ASSOC);
+        $webs = (int) pq('SELECT COUNT(*) FROM tenants WHERE signup_source = ?', [$c['code']])->fetchColumn();
+        $out[] = $c + ['url' => campaign_url($c), 'people' => (int) $r['n'], 'reg' => (int) $r['reg'], 'webs' => $webs];
+    }
+    return $out;
+}
+
+/** Popisek zdroje pro tabulky: označený odkaz jeho názvem, ostatní srozumitelně. */
+function visit_source_label(string $source): string
+{
+    static $labels = null;
+    if ($labels === null) {
+        visitors_schema();
+        $labels = array_column(pq('SELECT code, label FROM campaign_links')->fetchAll(PDO::FETCH_ASSOC), 'label', 'code');
+    }
+    if (isset($labels[$source])) {
+        return $labels[$source] . ' (označený odkaz)';
+    }
+    return ['přímo' => 'přímo (bez odkazu, záložka, e-mail, aplikace)', VISIT_HOUSE_SOURCE => 'z webu domu (odkaz z webu existujícího SVJ)', 'web' => 'z vlastních stránek'][$source] ?? $source;
 }
 
 
