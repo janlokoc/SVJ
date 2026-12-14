@@ -1153,10 +1153,10 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(!std.includes('Kč') && std.includes('Vytvořit místnost Jitsi') && std.includes('přihlásit účtem Google, GitHub nebo Facebook'), 'edice Standard: online forma bez ceny, poznámka o přihlášení k Jitsi: ' + std.slice(0, 300));
       edition('free'); await admin.goto(T + '/admin/terminy/novy');
       const fr = await text(admin, 'fieldset.hybrid-fields');
-      check(fr.includes('V edici Zdarma je první online nebo hybridní shromáždění v roce zdarma') && /každé další stojí 500 Kč/.test(fr), 'edice Zdarma: první v roce zdarma, další 500 Kč: ' + fr.slice(0, 300));
+      check(fr.includes('V edici Zdarma je jedno online nebo hybridní shromáždění v kalendářním roce') && fr.includes('edici Standard a Premium') && !/každé další stojí/.test(fr), 'edice Zdarma: jedno v roce, další ve Standardu a Premium, bez ceny: ' + fr.slice(0, 300));
       edition('premium', true); await admin.goto(T + '/admin/terminy/novy');
       check(!(await text(admin, 'fieldset.hybrid-fields')).includes('Kč'), 'v edici Premium v ceně');
-      step('U termínu ve Standardu i Premium je online forma v ceně (žádná cena); v edici Zdarma web u formy napíše, že první online nebo hybridní shromáždění v roce je zdarma a každé další stojí 500 Kč z kreditu služeb. U tlačítka Vytvořit místnost Jitsi web upozorní, že předsedající se k Jitsi přihlásí účtem Google, GitHub nebo Facebook.');
+      step('U termínu ve Standardu i Premium je online forma v ceně (žádná cena); v edici Zdarma web u formy napíše, že jedno online nebo hybridní shromáždění v kalendářním roce je zdarma a další jsou v edici Standard a Premium. U tlačítka Vytvořit místnost Jitsi web upozorní, že předsedající se k Jitsi přihlásí účtem Google, GitHub nebo Facebook.');
       await admin.goto(T + '/admin/terminy/novy');
       await admin.fill('[name=title]', 'Mimořádné shromáždění vlastníků'); await admin.fill('[name=event_date]', today); await admin.fill('[name=event_time]', '18:00'); await admin.fill('[name=place]', 'Kočárkárna a online');
       await admin.fill('[name=program]', '- Zahájení shromáždění\n- Výměna vchodových dveří za nejvýše 180 000 Kč\n- Ukončení shromáždění');

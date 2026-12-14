@@ -16,8 +16,8 @@ declare(strict_types=1);
  * otevírá přihlášený uživatel – Google/GitHub/Facebook; podle podmínek z 2020 limit 25 připojení měsíčně),
  * přesto je funkce v BETA_FEATURES ('shromazdeni-online', výchozí stav vypnuto), aby ji provozovatel nejdřív vyzkoušel.
  * Zapnutí pro dům: všechny edice (od 2027) + přepínač správce v Administraci → Shromáždění online (nastavení 'hybrid_on').
- * Cena: v ceně edice Standard i Premium; v edici Zdarma první online/hybridní shromáždění v kalendářním roce zdarma, každé další
- * price_online_meeting_free (500 Kč) z kreditu služeb – provozovatele nic nestojí. Mechanismus platby z kreditu (price_online_meeting,
+ * Cena: v ceně edice Standard i Premium; v edici Zdarma jedno online/hybridní shromáždění v kalendářním roce zdarma. Další se
+ * od 12/2026 nenabízí (price_online_meeting_free = 0, viz hybrid_free_limit_reached()); nastaví-li provozovatel cenu, platí se z kreditu služeb. Mechanismus platby z kreditu (price_online_meeting,
  * strhne se při přepnutí termínu na online formu, vrací se při přepnutí zpět) zůstává jen pro případ, že by provozovatel cenu v pset nastavil.
  */
 
@@ -104,7 +104,7 @@ function hybrid_online_count_year(int $eventId, ?string $year = null): int
 }
 /**
  * Platí se online forma tohoto termínu z kreditu? Edice Zdarma: první online/hybridní shromáždění v roce zdarma, každé další
- * price_online_meeting_free (500 Kč). Standard a Premium: v ceně (price_online_meeting = 0, mechanismus zůstává pro provozovatele).
+ * za price_online_meeting_free, pokud ji provozovatel nastavil (výchozí 0 = další se nenabízí). Standard a Premium: v ceně (price_online_meeting = 0, mechanismus zůstává pro provozovatele).
  */
 function hybrid_paid(int $eventId = 0): bool
 {
@@ -112,6 +112,26 @@ function hybrid_paid(int $eventId = 0): bool
         return false;
     }
     return plan_edition() === 'free' ? hybrid_online_count_year($eventId) >= 1 : EDITION_RANK[plan_edition()] < EDITION_RANK['premium'];
+}
+/**
+ * Edice Zdarma bez placené nabídky (cena 0 = nenabízet): dům už v tomto roce jedno online nebo hybridní shromáždění má
+ * a další termín na ně přepnout nejde. Termín, který online formu už má, se upravovat smí.
+ */
+function hybrid_free_limit_reached(int $eventId = 0): bool
+{
+    if (!function_exists('credit_managed') || !credit_managed() || !plan_managed() || plan_edition() !== 'free'
+        || credit_setting('price_online_meeting_free') > 0) {
+        return false;
+    }
+    if ($eventId > 0 && hybrid_event($eventId)['form'] !== 'prezencni') {
+        return false;
+    }
+    return hybrid_online_count_year($eventId) >= 1;
+}
+/** Text pro výbor, když je limit edice Zdarma vyčerpaný. */
+function hybrid_free_limit_text(): string
+{
+    return 'V edici Zdarma je jedno online nebo hybridní shromáždění v kalendářním roce a to už máte. Další je v edici Standard a Premium; zvolte prezenční formu, nebo přejděte na Standard v části Předplatné.';
 }
 function hybrid_price_h(): int
 {
@@ -231,6 +251,9 @@ function hybrid_event_check(array $post, int $eventId = 0): array
         return [];
     }
     [$errors, $d] = hybrid_event_input($post);
+    if (!$errors && $d['form'] !== 'prezencni' && hybrid_free_limit_reached($eventId)) {
+        return [hybrid_free_limit_text()];
+    }
     if (!$errors && $d['form'] !== 'prezencni' && hybrid_credit_missing($eventId)) {
         $errors[] = (plan_edition() === 'free' ? 'V edici Zdarma je první online nebo hybridní shromáždění v roce zdarma, každé další stojí ' : 'Online nebo hybridní shromáždění stojí v edici ' . EDITIONS[plan_edition()] . ' ')
             . credit_money(hybrid_price_h()) . ' bez DPH a platí se z kreditu služeb (zůstatek ' . credit_money(credit_balance_h(TENANT)) . '). Dobijte kredit v části Kredit služeb, nebo zvolte prezenční formu.'
@@ -250,6 +273,10 @@ function hybrid_event_store(int $eventId, array $post, int $userId): void
     }
     $old = hybrid_event($eventId);
     $now = date('Y-m-d H:i:s');
+    if ($d['form'] !== 'prezencni' && hybrid_free_limit_reached($eventId)) {
+        flash('Forma shromáždění se nezměnila. ' . hybrid_free_limit_text(), 'error');
+        return;
+    }
     // Placení (edice Standard): poprvé online/hybridně → strhnout z kreditu; zpět na prezenční před začátkem, bez připojených → vrátit.
     if ($d['form'] !== 'prezencni' && hybrid_paid($eventId) && !hybrid_charged($eventId)) {
         $ev = one('SELECT * FROM events WHERE id = ?', [$eventId]) ?? ['title' => '', 'event_date' => ''];

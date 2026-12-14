@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 48;
+const PLATFORM_DB_VERSION = 49;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -419,6 +419,12 @@ SQL);
         // už koupená a nevyčerpaná hlasování platí dál. Provozovatel může nabídku znovu zapnout v Nastavení → Ceník.
         $pdo->exec("UPDATE platform_settings SET value = '0' WHERE key = 'price_vote';
             PRAGMA user_version = 48;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 49) {
+        // 12/2026 (rozhodnutí provozovatele): edice Zdarma už nenabízí ani další online shromáždění za poplatek. Cena 0 = nenabízet:
+        // jedno online nebo hybridní shromáždění v roce, další jen ve Standardu a Premium. Už nastavené termíny platí dál.
+        $pdo->exec("UPDATE platform_settings SET value = '0' WHERE key = 'price_online_meeting_free';
+            PRAGMA user_version = 49;");
     }
     return $pdo;
 }

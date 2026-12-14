@@ -95,7 +95,7 @@ final class CreditTest extends TestCase
             $this->assertContains($c, $cols);
         }
         $this->assertContains('addons', array_column(platform_db()->query('PRAGMA table_info(payments)')->fetchAll(), 'name'));
-        $this->assertSame(['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'price_online_meeting_free' => 500, 'sms_free_premium' => 100], CREDIT_DEFAULTS);
+        $this->assertSame(['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'price_online_meeting_free' => 0, 'sms_free_premium' => 100], CREDIT_DEFAULTS);
         foreach (array_keys(CREDIT_DEFAULTS) as $k) {
             $this->pset($k, null);
             $this->assertSame(CREDIT_DEFAULTS[$k], credit_setting($k));
