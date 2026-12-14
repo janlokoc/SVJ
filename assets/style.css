@@ -10,6 +10,8 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
+  /* Rytmus webu služby: --sec = odsazení oddílu nahoře i dole (mezi dvěma oddíly je tedy 2× --sec), --sec-in = mezera mezi bloky uvnitř oddílu. Oddíly si vlastní velké odsazení nenastavují. */
+  --sec: clamp(1.5rem, .95rem + 2.1vw, 2.5rem); --sec-in: clamp(1.25rem, .9rem + 1.4vw, 2rem);
   color-scheme: light dark;
   --bg: #f1f2ed;
   --surface: #fcfcf9;
@@ -617,7 +619,8 @@ div.stat:hover { border-color: var(--line); }
 .lp-stack { position: relative; padding: 0 0 2.5rem 2.5rem; }
 .lp-stack .mini:first-child { transform: rotate(-2deg); }
 .lp-stack .mini:last-child { position: absolute; width: 62%; right: -.5rem; bottom: 0; transform: rotate(3deg); }
-.lp-section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.lp-section { padding-block: calc(var(--sec) * .6); }
+.lp-section.lp-page-head { padding-top: var(--sec); }
 .lp-band { background: var(--surface); border-block: 1px solid var(--line); }
 .lp-features { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.5rem 2.25rem; }
 .lp-features li { border-top: 2px solid var(--primary); padding-top: .9rem; }
@@ -642,6 +645,10 @@ div.stat:hover { border-color: var(--line); }
 .lp-faq summary { font-weight: 600; font-size: 1.1rem; cursor: pointer; }
 .lp-faq p { color: var(--muted); margin: .6rem 0 0; }
 .lp-final { margin-top: 2rem; }
+/* Závěr stránky: krátké poznámky a tlačítka pohromadě v jednom oddílu, ne každá zvlášť. */
+.lp-outro { display: grid; gap: .9rem; }
+.lp-outro > * { margin: 0; }
+.lp-outro .lp-final { margin-top: .6rem; }
 .signup-steps { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0 0 1.5rem; }
 .signup-steps li { padding: .35rem .9rem; border-radius: 999px; border: 1.5px solid var(--line); color: var(--muted); font-weight: 600; font-size: .92rem; }
 .signup-steps li[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
@@ -1099,7 +1106,6 @@ fieldset.checks legend { font-weight: 600; padding: 0; margin-bottom: .3rem; }
 .editions-compact .edition .lp-check { margin: .4rem 0 .8rem; }
 .lp-page-head h1 { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.4rem); margin-bottom: .5rem; }
 .lp-small-head { font-size: 1.1rem; color: var(--muted); }
-body.lp .lp-section { padding-block: clamp(2rem, 1.2rem + 3vw, 3.5rem); }
 .lp-hero-simple .h1-sub { white-space: normal; }
 @media (max-width: 560px) { .lp-hero-simple h1 { font-size: 2.3rem; } }
 .console-back { margin-left: auto; }
@@ -1668,7 +1674,7 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 
 /* ---------- Úvodní stránka služby (varianta A „Produkt“) ---------- */
 .lpx-eyebrow { font-weight: 700; font-size: .85rem; letter-spacing: .07em; text-transform: uppercase; color: var(--primary); margin: 0 0 .8rem; }
-.lpx-hero { padding: clamp(2.5rem, 2rem + 3vw, 4.5rem) 0 clamp(3rem, 2rem + 4vw, 5.5rem); }
+.lpx-hero { padding: clamp(2rem, 1.4rem + 2.4vw, 3.25rem) 0 var(--sec); }
 .lpx-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
 [data-site="sluzba"] .lpx-hero h1 { font-size: clamp(2.4rem, 1.4rem + 3.4vw, 3.8rem); line-height: 1.02; letter-spacing: -.015em; margin: 0 0 1.1rem; max-width: 14ch; }
 .lpx-lead { font-size: 1.22rem; color: var(--muted); margin: 0; max-width: 36ch; }
@@ -1684,7 +1690,7 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .lpx-tablet img { border-radius: 8px; aspect-ratio: 1180 / 820; object-fit: cover; object-position: top; }
 .lpx-phone { right: -1rem; bottom: 1rem; width: 23%; padding: 6px; border-radius: 26px; }
 .lpx-phone img { border-radius: 20px; }
-.lpx-section { padding: clamp(3rem, 2rem + 4vw, 5.5rem) 0; border-top: 1px solid var(--line); }
+.lpx-section { padding: var(--sec) 0; border-top: 1px solid var(--line); }
 [data-site="sluzba"] .lpx-section h2 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.6rem); line-height: 1.08; margin: 0 0 .8rem; max-width: 24ch; }
 .lpx-intro { color: var(--muted); font-size: 1.15rem; max-width: 62ch; margin: 0; }
 .lpx-after-steps { margin-top: 28px; }
@@ -1711,7 +1717,7 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .lpx-steps h3::before { content: counter(krok); flex: none; width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--primary); color: var(--primary); font: 800 1rem/1 var(--font); display: grid; place-items: center; }
 .lpx-steps p { margin: 0; color: var(--muted); }
 .lpx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
-.lpx-row + .lpx-row { margin-top: clamp(3rem, 6vw, 5rem); }
+.lpx-row + .lpx-row { margin-top: var(--sec); }
 .lpx-flip .lpx-row-text { order: 2; }
 .lpx-row-text p { color: var(--muted); }
 .lpx-check { margin-top: 1.2rem; }
@@ -1728,7 +1734,7 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .lpx-price .btn { margin-top: auto; }
 .lpx-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(2rem, 5vw, 4rem); }
 .lpx-faq .lp-faq:first-child { border-top: 1px solid var(--line); }
-.lpx-cta { background: var(--primary); color: var(--on-primary); padding: clamp(2.5rem, 2rem + 3vw, 4rem) 0; }
+.lpx-cta { background: var(--primary); color: var(--on-primary); padding: var(--sec) 0; }
 .lpx-cta .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem 2rem; }
 [data-site="sluzba"] .lpx-cta h2 { color: inherit; margin: 0; font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.3rem); }
 .lpx-cta .lpx-cta-btn { background: var(--surface); border-color: var(--surface); color: var(--primary); }
@@ -2649,9 +2655,9 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
   .ap-dash { flex-wrap: wrap; }
 }
 /* Úvodní stránka: AI pro výbor a pro obyvatele ve dvou sloupcích */
-.lpx-ai-cols { display: grid; grid-template-columns: 1fr; gap: 2.5rem; margin-top: 1.5rem; }
-.lpx-ai-cols > div + div { padding-top: 2.5rem; border-top: 1px solid var(--line); }
-.lpx-ai-cols .lpx-ai-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.lpx-ai-cols { display: grid; grid-template-columns: 1fr; gap: var(--sec-in); margin-top: 1.5rem; }
+.lpx-ai-cols > div + div { padding-top: var(--sec-in); border-top: 1px solid var(--line); }
+.lpx-ai-cols .lpx-ai-grid { margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .lpx-ai-col { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); margin: 0 0 1rem; color: var(--primary); }
 /* Blok J: legislativní novinky (app/ext/legislativa_lib.php) – karta na Přehledu, stránka domu, konzole */
 .law-card { margin-bottom: 1.5rem; border-left: 4px solid var(--primary); }
@@ -3237,7 +3243,7 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 
 /* Úvod s videem: tři kroky shromáždění pod videem (navazují na to, co video ukázalo). */
 .lpx-video-label { font-weight: 700; margin-right: auto; }
-.lpx-hero-steps { margin-top: clamp(2.5rem, 2rem + 2.5vw, 4rem); }
+.lpx-hero-steps { margin-top: var(--sec); }
 [data-site="sluzba"] .lpx-hero-steps h2 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.6rem); line-height: 1.08; margin: 0 0 .8rem; max-width: 24ch; }
 
 /* Sekce AI na úvodní stránce: dva krátké seznamy (výbor, obyvatelé) místo mřížky karet se štítky. */
@@ -3454,7 +3460,7 @@ body.pro-shell .console-tabs { margin-top: 1.1rem; }
 .guide-article h2 { margin-top: 2rem; }
 .guide-article li { margin-bottom: .35rem; }
 .guide-sources { margin-top: 2.5rem; }
-.area-hero { padding: clamp(1.5rem, 1rem + 3vw, 4rem) 0 clamp(2rem, 1rem + 3vw, 4rem); }
+.area-hero { padding: var(--sec) 0; }
 .area-hero .lpx-lead { margin-bottom: 1rem; }
 .area-hero-grid { display: grid; gap: clamp(1.5rem, 1rem + 2vw, 3rem); align-items: center; }
 @media (min-width: 900px) { .area-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }

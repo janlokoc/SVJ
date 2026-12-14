@@ -46,6 +46,5 @@ $kc = fn(?int $n) => $n === null ? '–' : money_czk($n);
   </table></div>
   <p class="hint">Zdroje: <?php $links = []; foreach (COMPARE_VENDORS as [$vn, $src, $ver]) { $links[] = '<a href="' . e($src) . '" rel="nofollow noopener" target="_blank">' . e($vn) . '</a> (ověřeno ' . e(compare_month_label($ver)) . ')'; } echo implode(', ', $links); ?>.</p>
   <p class="hint">Co sami zatím neumíme, uvádíme stejně otevřeně: ověření hlasu SMS kódem nebo bankovní identitou, SMS zprávy a export do účetních programů.</p>
+  <div class="actions lp-final"><?php if (pset('signup_open') === '1'): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?><a class="btn btn-big btn-ghost" href="<?= url('/cenik') ?>">Ceník</a></div>
 </section>
-
-<section class="wrap lp-section narrow"><div class="actions lp-final"><?php if (pset('signup_open') === '1'): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?><a class="btn btn-big btn-ghost" href="<?= url('/cenik') ?>">Ceník</a></div></section>
