@@ -230,6 +230,7 @@ function ai_demo_text(string $task, string $input): string
         'shorten' => implode(' ', array_slice($sentences, 0, max(1, (int) ceil(count($sentences) / 2)))),
         'sms' => mb_substr($t, 0, 150),
         'supplier', 'monthly' => $t . "\n\n" . $note,
+        'tr_uk', 'tr_en', 'tr_vi' => '(Ukázka – ve vlastním webu sem AI napíše překlad textu výše.)',
         'program', 'resolution' => implode("\n", array_map(fn($l) => ($task === 'program' ? '- ' : 'Shromáždění vlastníků schvaluje ') . trim($l, " -•\t"), array_filter(preg_split('/\R|;/u', $t)))) . "\n\n" . $note,
         default => "Vážení sousedé,\n\n" . ($t !== '' ? $cap($t) : 'zde bude text oznámení.') . "\n\nDěkujeme za pochopení.\nVýbor společenství\n\n" . $note,
     };

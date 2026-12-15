@@ -78,6 +78,7 @@ final class EdiceRozdeleniTest extends TestCase
             $this->assertArrayHasKey($task, AI_TASKS);
             $this->assertStringContainsString('Vrať jen překlad', AI_TASKS[$task][1]);
         }
+        $this->assertStringContainsString('překlad', ai_demo_text('tr_uk', 'Text'), 'ukázka nepředstírá překlad českým textem');
         $root = dirname(__DIR__, 2);
         foreach (['app/views/admin/post_form.php', 'app/views/admin/mailing_form.php'] as $f) {
             $this->assertStringContainsString('ai_translate_tasks()', (string) file_get_contents($root . '/' . $f), $f);
