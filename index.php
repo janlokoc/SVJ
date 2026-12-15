@@ -401,7 +401,9 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && (in_array($PATH, ['/prihlaseni', '/
     render('demo_login', ['title' => 'Vstup do ukázky']);
     exit;
 }
-if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni') {
+// AI pomocník správce (/admin/ai) v ukázce nic neukládá ani neúčtuje – vrací ukázkový text (ai_demo_text), proto ho ukázka pustí.
+// Pomocník obyvatele (/ai-text) ne: počítá si denní použití do databáze domu.
+if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni' && $PATH !== '/admin/ai') {
     if ($PATH === '/demo-edice') {
         $_SESSION['demo_edition'] = isset(EDITIONS[post('edice')]) ? post('edice') : 'premium';
         $back = (string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);

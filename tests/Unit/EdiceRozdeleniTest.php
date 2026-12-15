@@ -91,6 +91,8 @@ final class EdiceRozdeleniTest extends TestCase
             $this->assertStringContainsString('Vrať jen překlad', AI_TASKS[$task][1]);
         }
         $this->assertStringContainsString('překlad', ai_demo_text('tr_uk', 'Text'), 'ukázka nepředstírá překlad českým textem');
+        // Ukázka blokuje každý POST kromě AI pomocníka správce (ten v ukázce jen vrátí ukázkový text, nic neuloží).
+        $this->assertStringContainsString("\$METHOD === 'POST' && \$PATH !== '/odhlaseni' && \$PATH !== '/admin/ai') {", (string) file_get_contents(dirname(__DIR__, 2) . '/index.php'));
         $root = dirname(__DIR__, 2);
         foreach (['app/views/admin/post_form.php', 'app/views/admin/mailing_form.php'] as $f) {
             $this->assertStringContainsString('ai_translate_tasks()', (string) file_get_contents($root . '/' . $f), $f);
