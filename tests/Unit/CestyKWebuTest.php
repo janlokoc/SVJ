@@ -91,4 +91,12 @@ final class CestyKWebuTest extends TestCase
         $this->assertStringContainsString('qr_svg($demoUrl', $v);
         $this->assertStringContainsString('id="letak"', $v);
     }
+
+    /** Panel Vzhled webu: každá skupina na vlastním řádku (popisek + volby), ne rozsypaná mřížka. */
+    public function testAppearancePanelRowsPerGroup(): void
+    {
+        $css = self::view('assets/style.css');
+        $this->assertStringContainsString('.theme-menu > .theme-switches > .theme-switch { display: flex;', $css);
+        $this->assertStringNotContainsString('.theme-menu > .theme-switches > .theme-switch { display: contents; }', $css);
+    }
 }
