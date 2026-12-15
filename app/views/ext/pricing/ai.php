@@ -39,7 +39,7 @@ $shot = is_file(__DIR__ . '/../../../../assets/landing/zapis.jpg');
       <div><h3 class="lpx-ai-col">Pro obyvatele</h3>
         <ul class="lpx-ai-grid">
           <li><h3>Asistent, který zná dům</h3><p>„Od kolika je noční klid?“ „Kolik jsem letos spotřeboval vody?“ „Jak je na tom moje hlášení?“ Odpoví podle dokumentů domu a údajů vlastního bytu – s odkazem na zdroj, nikdy z údajů sousedů.</p></li>
-          <li><h3>Aktuality v jejich jazyce</h3><p>Oznámení si soused přečte slovensky, anglicky, ukrajinsky nebo vietnamsky (edice Premium). Výbor může překlad opravit.</p></li>
+          <li><h3>Aktuality v jejich jazyce</h3><p>S jazykovými verzemi webu (edice Standard a Premium) si soused přečte každou aktualitu slovensky, anglicky, ukrajinsky nebo vietnamsky; výbor může překlad opravit. V každé edici, i ve Zdarma, přidá AI pomocník k jednotlivému oznámení překlad do ukrajinštiny, angličtiny nebo vietnamštiny.</p></li>
           <li><h3>Uhladit a zkrátit</h3><p>Hlášení závady nebo příspěvek do diskuse si obyvatel nechá jedním klepnutím uhladit.</p></li>
           <li><h3>Havárie poznáme hned</h3><p>Když obyvatel píše „teče voda“ nebo „cítím plyn“, ještě před odesláním uvidí, co udělat a kam volat. Rozpoznání havárie funguje i bez AI.</p></li>
         </ul></div>

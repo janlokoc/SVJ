@@ -100,9 +100,8 @@ final class KokpitHelpTest extends TestCase
         foreach (ROK_STATES as [$label]) {
             $this->assertStringContainsString($label, $text);
         }
-        $this->assertSame('standard', PLAN_FEATURES['autopilot'][0], 'návod uvádí, že Rok výboru je od edice Standard');
-        $this->assertSame('autopilot', plan_feature_for('/admin/autopilot/rok'));
-        $this->assertStringContainsString('od edice Standard', $text);
+        $this->assertNull(plan_feature_for('/admin/autopilot/rok'), 'návod uvádí, že Rok výboru je ve všech edicích');
+        $this->assertStringContainsString('Stránka je ve všech edicích, i ve Zdarma.', $text);
         // Snímky, na které návod odkazuje, pořizuje ověřovací běh pod stejnými jmény.
         preg_match_all("/help_fig\\('([^']+)'/", (string) file_get_contents($this->root() . '/app/help/' . self::SLUG . '.php'), $m);
         $this->assertSame(['kokpit-1-prehled.jpg', 'kokpit-2-zvonek.jpg', 'kokpit-3-rok.jpg'], $m[1]);

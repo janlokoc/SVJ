@@ -102,12 +102,13 @@ final class KokpitTest extends TestCase
         });
         try {
             $this->assertSame('free', plan_edition());
-            foreach (['revize', 'ukoly', 'vydaje', 'smlouvy', 'platby', 'vyuctovani', 'odecty', 'schuze-vyboru'] as $f) {
+            $this->assertTrue(plan_has('revize') && plan_has('ukoly'), 'revize a úkoly jsou od 12/2026 i v edici Zdarma');
+            foreach (['vydaje', 'smlouvy', 'platby', 'vyuctovani', 'odecty', 'schuze-vyboru'] as $f) {
                 $this->assertFalse(plan_has($f), $f . ' není v edici Zdarma');
             }
             q("DELETE FROM settings WHERE `key` = 'ap_jmhz'");
             setting('__reset');
-            // Po termínu: revize a úkol (obojí mimo edici) a stará závada (závady jsou v každé edici).
+            // Po termínu: revize a úkol (od 12/2026 v každé edici) a stará závada.
             q("INSERT INTO maintenance (title, contractor, interval_months, next_date) VALUES ('Kokpit Zdarma revize', '', 12, '2026-11-01')");
             $m = (int) db()->lastInsertId();
             task_ready();
@@ -124,9 +125,11 @@ final class KokpitTest extends TestCase
 
             // Co web hlídá: funkce mimo edici mají stav 'plan' a v obrazovce „není ve Vaší edici“.
             $watch = array_column($k['watch'], 1, 0);
-            foreach (['Revize a kontroly', 'Nálezy z revizí', 'Faktury', 'Smlouvy', 'Nedoplatky', 'Vyúčtování služeb', 'Neobvyklá spotřeba vody', 'Úkoly výboru', 'Schůze výboru',
-                'Úplnost revizí podle profilu domu', 'Ověření (cejch) měřidel'] as $label) {
+            foreach (['Faktury', 'Smlouvy', 'Nedoplatky', 'Vyúčtování služeb', 'Neobvyklá spotřeba vody', 'Schůze výboru', 'Ověření (cejch) měřidel'] as $label) {
                 $this->assertSame('plan', $watch[$label] ?? null, $label);
+            }
+            foreach (['Revize a kontroly', 'Nálezy z revizí', 'Úkoly výboru'] as $label) {
+                $this->assertSame('on', $watch[$label] ?? null, $label . ' hlídá web i v edici Zdarma');
             }
             $this->assertSame('on', $watch['Závady a možné havárie'], 'závady hlídá web v každé edici');
             $this->assertContains($watch['Hlášení o odměnách výboru (JMHZ)'], ['off', 'na'], 'připomínka JMHZ na edici nezávisí');
@@ -141,14 +144,13 @@ final class KokpitTest extends TestCase
 
             // „Čeká na Vás“ i oblasti: jen to, co edice má.
             $all = array_column(ap_items($today), 'key');
-            $this->assertNotContains('rev:' . $m, $all);
-            $this->assertNotContains('ukol:' . $t, $all);
+            $this->assertContains('rev:' . $m, $all, 'revize po termínu čeká na výbor i v edici Zdarma');
+            $this->assertContains('ukol:' . $t, $all);
             $this->assertContains('tic:' . $z, array_column($k['waiting'], 'key'), 'závada po lhůtě na výbor čeká i v edici Zdarma');
             foreach ($k['waiting'] as $it) {
-                $this->assertNotContains($it['source'], ['Revize', 'Nález z revize', 'Úkol', 'Faktura', 'Smlouva', 'Platby', 'Schůze výboru', 'Spotřeba'], $it['title']);
+                $this->assertNotContains($it['source'], ['Faktura', 'Smlouva', 'Platby', 'Schůze výboru', 'Spotřeba'], $it['title']);
             }
-            $this->assertStringNotContainsString('Kokpit Zdarma revize', $html);
-            $this->assertStringNotContainsString('Kokpit Zdarma úkol', $html);
+            $this->assertStringContainsString('Kokpit Zdarma revize', $html);
             $this->assertStringContainsString('Závada: Kokpit Zdarma závada', $html);
 
             $this->assertSame(array_keys(KOKPIT_AREAS), array_keys($k['areas']));

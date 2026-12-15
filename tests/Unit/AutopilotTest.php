@@ -271,7 +271,7 @@ final class AutopilotTest extends TestCase
             q("INSERT INTO maintenance (title, contractor, interval_months, next_date) VALUES ('Revize Zdarma AP', '', 12, '2026-11-01')");
             $m = (int) db()->lastInsertId();
             $keys = array_column(ap_items(self::TODAY), 'key');
-            $this->assertNotContains('rev:' . $m, $keys, 'revize nejsou v edici Zdarma – autopilot je nenabízí');
+            $this->assertContains('rev:' . $m, $keys, 'revize jsou od 12/2026 i v edici Zdarma – přehled je ukazuje');
             $this->assertSame(0, ap_daily(self::TODAY), 'týdenní e-mail jen ve Standardu');
             $this->assertFalse(ap_calendar_pending(self::TODAY));
             $this->assertNull(ap_summary_pending(self::TODAY));

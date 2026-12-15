@@ -236,7 +236,7 @@ final class OnboardingTipsTest extends TestCase
         $this->assertSame('free', plan_edition());
         $steps = onboarding_steps();
         $this->assertArrayNotHasKey('vzhled', $steps);
-        $this->assertArrayNotHasKey('zastup', $steps);
+        $this->assertArrayHasKey('zastup', $steps, 'edice Zdarma má od 12/2026 dva správce – průvodce nabídne zástupce');
         $this->assertArrayHasKey('udaje', $steps);
 
         q('DELETE FROM push_subs');
@@ -244,7 +244,8 @@ final class OnboardingTipsTest extends TestCase
         q('DELETE FROM maintenance');
         pset_save('beta_insolvence', 'beta');
         $tips = feature_tips();
-        foreach (['push', 'revize', 'platby', 'banka', 'beta-insolvence'] as $k) {
+        $this->assertArrayHasKey('revize', $tips, 'revize jsou od 12/2026 i v edici Zdarma');
+        foreach (['push', 'platby', 'banka', 'beta-insolvence'] as $k) {
             $this->assertArrayNotHasKey($k, $tips, "$k is not in the free edition");
         }
         $this->assertArrayHasKey('ankety', $tips, 'ankety jsou od 12/2026 i v edici Zdarma');

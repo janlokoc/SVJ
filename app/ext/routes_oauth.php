@@ -79,7 +79,7 @@ $route('GET', '/oauth/authorize', function () use ($oauthFail) {
         $back('invalid_target', 'The requested resource is not served by this site.');
     }
     if (!api_available()) {
-        $oauthFail('Připojení aplikací (API a MCP) je součástí edic Standard a Premium. Edici změníte v Administrace → Předplatné.', 403);
+        $oauthFail('Připojení aplikací (API a MCP) je součástí edice Premium. Edici změníte v Administrace → Předplatné.', 403);
     }
     redirect('/oauth/authorize/' . oauth_request_save($client['client_id'], oauth_scopes((string) ($_GET['scope'] ?? '')), $redirect, $challenge, $state));
 });

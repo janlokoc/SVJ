@@ -95,22 +95,13 @@ final class ModATrustTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testFreeEditionExportOncePer30Days(): void
+    public function testFreeEditionExportAnytime(): void
     {
         pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
-        $this->assertFalse(plan_has('zaloha'));
-        moda_setting('export_last', '');
-        $this->assertSame([true, ''], moda_export_allowed(), 'první export vždy');
+        $this->assertTrue(plan_has('zaloha'), 'úplná záloha je od 12/2026 ve všech edicích');
         moda_setting('export_last', date('Y-m-d H:i:s'));
-        [$ok, $next] = moda_export_allowed();
-        $this->assertFalse($ok);
-        $this->assertSame(date('Y-m-d', time() + 30 * 86400), $next);
-        moda_setting('export_last', date('Y-m-d H:i:s', time() - 31 * 86400));
-        $this->assertTrue(moda_export_allowed()[0]);
-        $html = $this->view('data', ['allowed' => false, 'next' => $next, 'error' => null, 'dpa' => true, 'backup' => false, 'last' => date('Y-m-d H:i:s'), 'files' => 0, 'size' => 0]);
-        $this->assertStringContainsString('Další export bude možný', $html);
-        $this->assertStringContainsString('jednou za 30 dní', $html);
-        $this->assertStringNotContainsString('name="current_password"', $html);
+        $this->assertSame([true, ''], moda_export_allowed(), 'i ve Zdarma kdykoli, bez čekání 30 dní');
+        moda_setting('export_last', '');
     }
 
     public function testDataPageOffersExportAndContract(): void

@@ -113,7 +113,7 @@ final class WordingConsistencyTest extends TestCase
         $this->assertStringContainsString('export z portálu správcovské firmy', self::src('views/ext/api/migration.php'));
         $this->assertStringContainsString('správcovská firma si čte závady', self::src('views/ext/pricing/ai.php'));
         foreach (['views/platform/landing.php', 'views/platform/pricing.php'] as $f) {
-            $this->assertStringContainsString('V placené edici si správce webu stáhne úplnou zálohu', self::src($f), $f);
+            $this->assertStringContainsString('V každé edici, i ve Zdarma, si správce webu kdykoli stáhne úplnou zálohu', self::src($f), $f);
         }
         // V administraci chodí upozornění „správcům webu“ – ne firmě, která dům spravuje.
         foreach (['views/admin/tickets.php', 'views/admin/meters.php', 'views/admin/insolvency.php', 'views/ext/rejstriky/katastr.php', 'views/ext/vydaje/list.php', 'views/ext/autopilot/index.php'] as $f) {

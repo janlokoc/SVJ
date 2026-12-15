@@ -338,7 +338,7 @@ $adminApi = function () {
         // Webhooky (app/ext/webhook_lib.php)
         if (str_starts_with(post('do'), 'hook_') && function_exists('hook_create')) {
             if (!api_available()) {
-                flash('Webhooky jsou součástí edic Standard a Premium.', 'error');
+                flash('Webhooky jsou součástí edice Premium.', 'error');
             } elseif (post('do') === 'hook_create') {
                 $r = hook_create(post('name'), post('url'), (array) ($_POST['events'] ?? []), (int) $me['id']);
                 if (is_string($r)) {

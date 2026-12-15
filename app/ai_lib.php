@@ -44,8 +44,29 @@ const AI_TASKS = [
     // Autopilot výboru (app/ext/autopilot_lib.php): jen po klepnutí výboru, text se nikam sám neodesílá.
     'supplier' => ['Připravit text pomocí AI', 'Uprav níže e-mail výboru dodavateli (objednávka revize nebo opravy, poptávka nabídky): zdvořile, věcně a stručně. Zachovej všechny údaje – adresu, názvy, popis závady či nálezu, termíny – a oslovení i podpis z textu; nic nepřidávej (žádné ceny, termíny ani jména, která v textu nejsou). Vrať jen text e-mailu.'],
     'monthly' => ['Uhladit pomocí AI', 'Text níže je strukturovaný přehled toho, co se v domě za měsíc udělalo, sestavený z evidence webu. Přepiš ho na krátkou, přívětivou aktualitu výboru pro obyvatele: úvodní věta, pak výčet hotových věcí (řádky začínající „- “), na konci poděkování. Zachovej všechna fakta, názvy, počty a data; nic nepřidávej a nic nevynechávej.'],
+    // Překlad jednoho oznámení (12/2026: služby z kreditu jsou ve všech edicích, i bez jazykových verzí webu). Model vrátí jen
+    // překlad; ai_run ho připojí pod nezměněný český text s nadpisem jazyka (AI_TR_HEADS).
+    'tr_uk' => ['Přidat překlad do ukrajinštiny', 'Přelož text níže do ukrajinštiny. U tohoto úkolu piš ukrajinsky, ne česky. Překládej věrně, nic nepřidávej ani nevynechávej. Data, časy, částky, čísla bytů, jména, adresy, e-maily, telefony a odkazy ponech přesně. Zachovej odstavce a formátování (**tučně**, odrážky „- “). Vrať jen překlad, bez českého originálu a bez nadpisu.'],
+    'tr_en' => ['Přidat překlad do angličtiny', 'Přelož text níže do angličtiny. U tohoto úkolu piš anglicky, ne česky. Překládej věrně, nic nepřidávej ani nevynechávej. Data, časy, částky, čísla bytů, jména, adresy, e-maily, telefony a odkazy ponech přesně. Zachovej odstavce a formátování (**tučně**, odrážky „- “). Vrať jen překlad, bez českého originálu a bez nadpisu.'],
+    'tr_vi' => ['Přidat překlad do vietnamštiny', 'Přelož text níže do vietnamštiny. U tohoto úkolu piš vietnamsky, ne česky. Překládej věrně, nic nepřidávej ani nevynechávej. Data, časy, částky, čísla bytů, jména, adresy, e-maily, telefony a odkazy ponech přesně. Zachovej odstavce a formátování (**tučně**, odrážky „- “). Vrať jen překlad, bez českého originálu a bez nadpisu.'],
     'reply' => ['Navrhnout odpověď', 'Napiš krátkou odpověď výboru obyvateli na jeho hlášení uvedené v kontextu. Poznámky níže říkají, co mu má výbor sdělit; když jsou prázdné, potvrď přijetí a napiš, že se výbor ozve.'],
 ];
+
+/** Nadpis nad připojeným překladem oznámení (úkoly tr_*). */
+const AI_TR_HEADS = ['tr_uk' => 'Українською', 'tr_en' => 'In English', 'tr_vi' => 'Tiếng Việt'];
+/** Úkoly překladu jednoho oznámení – v každé edici; kde web má automatické jazykové verze (aif_tr_on), nejsou potřeba. */
+function ai_translate_tasks(): array
+{
+    return function_exists('aif_tr_on') && aif_tr_on() ? [] : array_keys(AI_TR_HEADS);
+}
+/** Český text a pod ním překlad s nadpisem jazyka; starší překlad do téhož jazyka (od jeho nadpisu dál) se nahradí. */
+function ai_append_translation(string $original, string $task, string $translation): string
+{
+    $head = '**' . AI_TR_HEADS[$task] . ':**';
+    $pos = mb_strpos($original, $head);
+    $base = rtrim($pos === false ? $original : mb_substr($original, 0, $pos));
+    return $base . "\n\n" . $head . "\n" . trim($translation);
+}
 
 const AI_SYSTEM = <<<'TXT'
 Pomáháš výboru společenství vlastníků jednotek (SVJ) psát texty na web domu a do e-mailů vlastníkům. Čtou je sousedé různého věku, často na telefonu, a potřebují rychle pochopit, co se děje, kdy, kde a co mají udělat.
@@ -471,8 +492,18 @@ function ai_run(string $task, string $input, string $context = ''): array
         return ['error' => $quota] + ai_buy_link();
     }
     // Uhlazení a zkrácení pracují jen s textem v poli – údaje z formuláře (datum, místo…) by do něj model jinak doplnil.
-    if (in_array($task, ['polish', 'shorten'], true)) {
+    if (in_array($task, ['polish', 'shorten'], true) || isset(AI_TR_HEADS[$task])) {
         $context = '';
+    }
+    // Překlad: do modelu jde jen český text bez dřívějších překladů; výsledek se připojí pod originál.
+    $trOriginal = $input;
+    if (isset(AI_TR_HEADS[$task])) {
+        $cut = $input;
+        foreach (AI_TR_HEADS as $h) {
+            $p = mb_strpos($cut, '**' . $h . ':**');
+            $cut = $p === false ? $cut : mb_substr($cut, 0, $p);
+        }
+        $input = trim($cut);
     }
     // Kontext domu (app/ext/aictx_lib.php): statický blok do systémové zprávy (prompt caching), doplněk zadání podle úkolu.
     $house = function_exists('aictx_for_task') ? aictx_for_task($task) : ['house' => '', 'extra' => ''];
@@ -482,6 +513,9 @@ function ai_run(string $task, string $input, string $context = ''): array
         ai_count_use($result['message'], AI_TASKS[$task][0] . (!empty($GLOBALS['AI_RESIDENT']) ? ' (obyvatel)' : ''));
         ai_track_tokens($result['message']);
         unset($result['message']);
+    }
+    if (isset($result['text']) && isset(AI_TR_HEADS[$task])) {
+        $result['text'] = ai_append_translation($trOriginal, $task, $result['text']);
     }
     // Upozornění (např. „věc potřebuje kvalifikovanou většinu“) se do pole nevkládá, ukáže se zvlášť.
     if (isset($result['text']) && $house['extra'] !== '' && function_exists('aictx_split_note')) {

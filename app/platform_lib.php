@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 50;
+const PLATFORM_DB_VERSION = 51;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -431,6 +431,17 @@ SQL);
         $pdo->exec("ALTER TABLE tenants ADD COLUMN signup_source TEXT NOT NULL DEFAULT '';
             ALTER TABLE tenants ADD COLUMN signup_landing TEXT NOT NULL DEFAULT '';
             PRAGMA user_version = 50;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 51) {
+        // 12/2026 (rozhodnutí provozovatele): bohatší edice Zdarma – 2 správci, 100 účtů a 2 hlasování ročně. Mění jen původní
+        // hodnoty; limit, který provozovatel nastavil v konzoli jinak, zůstane.
+        $pdo->exec("UPDATE platform_settings SET value = '2' WHERE key = 'lim_free_admins' AND value = '1';
+            UPDATE platform_settings SET value = '100' WHERE key = 'lim_free_users' AND value = '50';
+            UPDATE platform_settings SET value = '2' WHERE key = 'lim_free_polls' AND value = '1';
+            PRAGMA user_version = 51;");
+        // Úplná záloha je nově v každé edici: věta obchodních podmínek (jen původní znění, úpravu provozovatele nechá).
+        $pdo->prepare("UPDATE platform_settings SET value = replace(value, ?, ?) WHERE key = 'terms'")
+            ->execute(['Zákazníkovi v placené edici poskytovatel umožňuje stáhnout si vlastní úplnou zálohu dat', 'Zákazníkovi v každé edici poskytovatel umožňuje stáhnout si vlastní úplnou zálohu dat']);
     }
     return $pdo;
 }
@@ -1297,7 +1308,7 @@ Obsah, který je zjevně protiprávní, může poskytovatel znepřístupnit; zá
 
 ## 5. Práva a povinnosti poskytovatele
 Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Cílová dostupnost služby je 99,5 % v kalendářním měsíci (nejvýše asi 3,6 hodiny výpadku); nezapočítávají se ohlášená servisní okna a výpadky mimo vliv poskytovatele (připojení k internetu, doručování e-mailů, služby třetích stran, vyšší moc). Jde o cíl, ne o smluvně zaručenou dostupnost s náhradou. Běžné úpravy se nasazují bez výpadku; větší změny se provádějí v servisním okně (úterý nebo čtvrtek 21–23 h), které poskytovatel oznámí v administraci nejméně 24 hodin předem. Přehled změn služby je na stránce Novinky.
-Zálohy slouží k obnově služby po havárii. Zákazníkovi v placené edici poskytovatel umožňuje stáhnout si vlastní úplnou zálohu dat a doporučuje to dělat pravidelně.
+Zálohy slouží k obnově služby po havárii. Zákazníkovi v každé edici poskytovatel umožňuje stáhnout si vlastní úplnou zálohu dat a doporučuje to dělat pravidelně.
 Poskytovatel do obsahu webu zákazníka nenahlíží, ledaže o to zákazník požádá při řešení podpory nebo to vyžaduje odstranění závady či plnění právní povinnosti. Dělá to v režimu podpory: do webu vstoupí za některého z jeho uživatelů **pouze pro čtení** – nemůže v něm nic změnit, odeslat ani smazat a soukromé zprávy mezi uživateli nevidí. Každý takový vstup se s důvodem a časem zapíše do záznamů webu, kde ho správce společenství vidí.
 Na žádost uživatele může poskytovatel poslat odkaz pro nastavení nového hesla nebo vypnout dvoufázové ověření; hesla uživatelů nezná a nemůže je zobrazit.
 Poskytovatel může službu měnit a rozšiřovat. Podstatné omezení funkcí zaplacené edice oznámí nejméně 30 dní předem.
@@ -1364,7 +1375,7 @@ TXT;
 const PLATFORM_DEFAULTS = [
     'service_name' => 'Web pro SVJ', 'signup_open' => '1', 'demo_auto' => '1', 'delete_days' => '365', 'price_domain' => '999', 'domain_dns' => '', 'ai_model' => '', 'hosting_note' => '', 'grace_days' => '14',
     'period' => 'year', 'referral_reward' => '300', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_price_in_sonnet' => '46', 'ai_price_out_sonnet' => '230', 'ai_price_in_haiku' => '2.3', 'ai_price_out_haiku' => '11.5', 'ai_markup' => '3', 'ai_min_charge' => '0.2', 'demo_refresh_days' => '7', 'price_migration' => '900', 'price_standard' => '990', 'price_premium' => '1990',
-    'lim_free_admins' => '1', 'lim_free_users' => '50', 'lim_free_mails' => '150', 'lim_free_storage' => '50', 'lim_free_ai' => '0', 'lim_free_polls' => '1',
+    'lim_free_admins' => '2', 'lim_free_users' => '100', 'lim_free_mails' => '150', 'lim_free_storage' => '50', 'lim_free_ai' => '0', 'lim_free_polls' => '2',
     'lim_standard_admins' => '3', 'lim_standard_users' => '150', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '5',
     'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '100', 'lim_premium_polls' => '0',
     'account' => '', 'recipient' => '', 'contact_email' => '', 'reports_mail' => 'stale', 'mail_from' => '',
@@ -2102,7 +2113,7 @@ function platform_cleanup(): void
         tenant_notify($t, $kind, ($kind === 'del3' ? 'Poslední upozornění: web' : 'Web') . ' bude smazán – ' . $t['name'],
             "Dobrý den,\n\nna web " . $t['name'] . " se od " . cz_date($since) . " nikdo nepřihlásil. Nepoužívané weby v edici Zdarma mažeme, tento nejdříve "
             . cz_date($when) . ".\n\nChcete web zachovat? Stačí se přihlásit: " . tenant_url($t, '/prihlaseni')
-            . "\nChcete si jen odnést data? Záloha ke stažení je součástí placených edic a lze ji jednou na 30 dní zdarma vyzkoušet: " . tenant_url($t, '/admin/zaloha') . "\n\nPokud web nepotřebujete, nemusíte dělat nic.");
+            . "\nChcete si jen odnést data? Úplnou zálohu ke stažení máte v každé edici, i ve Zdarma: " . tenant_url($t, '/admin/zaloha') . "\n\nPokud web nepotřebujete, nemusíte dělat nic.");
     }
 }
 const TENANT_DELETE_WAIT_DAYS = 7;
@@ -2780,7 +2791,7 @@ const PLANNED_DETAILS = [
         'lead' => 'Důležité zprávy dojdou i těm, kdo e-mail nečtou.',
         'problem' => 'Část vlastníků, hlavně starších, e-maily nečte nebo e-mail vůbec nemá. O odstávce vody, havárii nebo termínu shromáždění se tak dozvědí pozdě a výbor jim musí volat nebo obcházet byty.',
         'how' => ['U oznámení, pozvánky nebo havárie zaškrtnete „poslat i SMS“.', 'Zpráva odejde na telefonní čísla, která mají vlastníci a nájemníci na webu uvedená.', 'Vyberete příjemce: celý dům, jeden vchod, nebo jen ty, kdo nemají e-mail.', 'U každé zprávy uvidíte, komu byla doručena.'],
-        'note' => 'Doplněk od edice Standard. Platí se podle počtu odeslaných zpráv (asi 1,50 Kč za SMS), bez měsíčního paušálu.',
+        'note' => 'Ve všech edicích. Platí se z kreditu služeb podle počtu odeslaných zpráv (1,50 Kč bez DPH za SMS), bez měsíčního paušálu; edice Premium má 100 SMS ročně v ceně.',
     ],
     'katastr' => [
         'lead' => 'Web sám pozná, že byt změnil majitele.',

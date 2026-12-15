@@ -147,8 +147,10 @@ final class ModGVoteTest extends TestCase
     {
         pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
         q('DELETE FROM polls WHERE opens_at >= ?', [date('Y-01-01')]);
-        q("INSERT INTO polls (title, body, opens_at, closes_at, threshold) VALUES ('Limit', '', ?, ?, 50)", [date('Y-m-d'), date('Y-m-d', strtotime('+10 day'))]);
         $free = plan_limit_of('free', 'polls');
+        for ($i = 0; $i < $free; $i++) {
+            q("INSERT INTO polls (title, body, opens_at, closes_at, threshold) VALUES ('Limit', '', ?, ?, 50)", [date('Y-m-d'), date('Y-m-d', strtotime('+10 day'))]);
+        }
         $this->assertSame($free, plan_limit('polls'));
         $this->assertNotNull(plan_limit_error('polls'), 'limit edice Zdarma je vyčerpaný');
         $p = vote_order(plan_tenant());

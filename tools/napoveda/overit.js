@@ -1922,9 +1922,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.goto(sec); check((await text(admin)).includes('Bezpečnost'), 'stránka Bezpečnost a ochrana dat');
       edition('free'); await admin.goto(T + '/admin/data-domu');
       const fr = await text(admin, '#export');
-      check(fr.includes('jednou za 30 dní') && fr.includes('Další export bude možný'), 'edice Zdarma: export jednou za 30 dní');
+      check(!fr.includes('jednou za 30 dní') && !fr.includes('Další export bude možný') && !!(await admin.$('#export-password')), 'edice Zdarma: export kdykoli, bez čekání');
       edition('premium');
-      step('V edici Zdarma web po stažení napíše, kdy bude možný další export (jednou za 30 dní).');
+      step('Export i úplná záloha jsou ve všech edicích: v edici Zdarma web export nabídl hned, i po předchozím stažení.');
       await owner.goto(T + '/muj-ucet'); await owner.click('a:has-text("Moje údaje a soukromí")');
       check((await text(owner)).includes('Moje údaje a soukromí'), 'vlastní údaje v Můj účet');
     }
@@ -2565,9 +2565,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check((await flash(admin)).includes('Přehled revizí obyvatelé nevidí') && (await owner.goto(T + '/revize-domu')).status() === 404, 'po vypnutí stránka zase neexistuje');
       step('Po vypnutí přepínače stránka Revize domu pro vlastníka znovu neexistovala.');
       edition('free'); await admin.goto(T + '/admin/revize/profil-domu');
-      check((await admin.locator('fieldset.profil-q').count()) === 0, 'edice Zdarma: profil domu není dostupný');
+      check((await admin.locator('fieldset.profil-q').count()) > 0, 'edice Zdarma: profil domu je dostupný');
       edition('premium', true);
-      step('V edici Zdarma se formulář profilu domu neotevřel (Revize a údržba jsou v edicích Standard a Premium).');
+      step('Revize a údržba včetně profilu domu jsou ve všech edicích: formulář profilu domu se otevřel i v edici Zdarma.');
       run("DELETE FROM readings WHERE meter_no = 'TV-88001'; DELETE FROM meter_info WHERE meter_no = 'TV-88001'; DELETE FROM maintenance WHERE note = 'Interní poznámka výboru'");
       wipe();
     }

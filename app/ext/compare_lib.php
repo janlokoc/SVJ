@@ -64,9 +64,9 @@ const COMPARE_FEATURES = [
     'Předpisy plateb, párování a upomínky' => ['A:edice Premium', ['C:přes program DOMUS', 'N', 'N', 'C:tarif Plus', 'C:import z banky', 'N', 'N', 'A', 'A']],
     'Dálkové odečty a měsíční informace o spotřebě' => ['A:ve všech edicích (automatický příjem od Standardu)', ['N', 'N', 'N', 'C:odečty s exportem', 'A', 'N', 'A', 'A', 'A']],
     'Revize s připomínkami' => ['A', ['C:', 'N', 'A', 'A', 'A', 'N', 'N', 'A', 'A']],
-    'Rezervace společných prostor' => ['A:edice Premium', ['N', 'N', 'N', 'A', 'N', 'N', 'N', 'N', 'N']],
+    'Rezervace společných prostor' => ['A:od edice Standard', ['N', 'N', 'N', 'A', 'N', 'N', 'N', 'N', 'N']],
     'Hlášení závad s řešitelem' => ['A', ['A', 'N', 'A', 'A', 'A', 'C:', 'A', 'A', 'A']],
-    'AI pomocník a asistent' => ['A:od edice Standard, asistent v Premium', ['N', 'N', 'N', 'C:ohlášeno', 'N', 'N', 'N', 'N', 'N']],
+    'AI pomocník a asistent' => ['A:ve všech edicích, z kreditu', ['N', 'N', 'N', 'C:ohlášeno', 'N', 'N', 'N', 'N', 'N']],
     'Portál pro správce více domů' => ['A', ['C:na dotaz', 'C:', 'A', 'C:tarif Profi', 'N', 'N', 'N', 'A', 'A']],
     'Export do účetních programů' => ['N', ['C:přes DOMUS', 'N', 'N', 'C:odečty', 'N', 'C:Excel', 'N', 'A', 'A']],
 ];

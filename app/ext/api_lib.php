@@ -302,7 +302,7 @@ function api_authenticate(string $plain, string $ip): array
         api_log((int) $k['id'], $ip, $GLOBALS['METHOD'] ?? '', $GLOBALS['PATH'] ?? '', 403, false, 'adresa není povolená');
         return [403, 'Z této IP adresy klíč nelze použít.'];
     }
-    // Klíč pro převod ze starého webu (jen oprávnění k zápisu obsahu) funguje ve všech edicích; ostatní klíče od edice Standard.
+    // Klíč pro převod ze starého webu (jen oprávnění k zápisu obsahu) funguje ve všech edicích; ostatní klíče v edici Premium.
     $migration = (string) $k['name'] === API_MIGRATION_KEY && !array_diff(array_filter(explode(' ', (string) $k['scopes'])), API_MIGRATION_SCOPES);
     if (!api_available() && !$migration) {
         return [402, 'API je součástí placených edic (Standard, Premium). Převod obsahu ze starého webu funguje ve všech edicích.'];
@@ -1158,11 +1158,11 @@ function api_mcp_call(array $key, string $name, array $a): array
         case 'list_contacts':
             return $text(api_contacts());
         case 'list_maintenance':
-            return $plan('revize') ? $text(api_maintenance()) : $text('Hlídání revizí není v edici tohoto webu (od edice Standard).', true);
+            return $plan('revize') ? $text(api_maintenance()) : $text('Hlídání revizí není v edici tohoto webu.', true);
         case 'list_polls':
             return $text(api_polls((int) ($a['limit'] ?? 20)));
         case 'list_tasks':
-            return $plan('ukoly') ? $text(api_tasks((string) ($a['status'] ?? 'open'))) : $text('Úkoly a usnesení nejsou v edici tohoto webu (od edice Standard).', true);
+            return $plan('ukoly') ? $text(api_tasks((string) ($a['status'] ?? 'open'))) : $text('Úkoly a usnesení nejsou v edici tohoto webu.', true);
         case 'list_consumption':
             return $text(api_consumption((int) ($a['months'] ?? 12)));
         case 'import_units':
@@ -1183,7 +1183,7 @@ function api_mcp_call(array $key, string $name, array $a): array
             return $text(['created' => $n, 'linked' => $l, 'invites_sent' => 0, 'errors' => $e]);
         case 'import_maintenance':
             if (!$plan('revize')) {
-                return $text('Hlídání revizí není v edici tohoto webu (od edice Standard).', true);
+                return $text('Hlídání revizí není v edici tohoto webu.', true);
             }
             [$n, $u, $e] = api_maintenance_save((array) ($a['items'] ?? []));
             return $text(['created' => $n, 'updated' => $u, 'errors' => $e]);

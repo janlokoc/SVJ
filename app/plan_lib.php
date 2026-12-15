@@ -17,7 +17,7 @@ const PLAN_LIMITS = [
     'storage' => ['Úložiště dokumentů', 'MB'],   // poslední: v ceníku i přehledech se ukazuje na konci
 ];
 const PLAN_LIMIT_DEFAULTS = [
-    'free' => ['admins' => 1, 'users' => 50, 'mails' => 150, 'storage' => 50, 'polls' => 1],
+    'free' => ['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 2],
     'standard' => ['admins' => 3, 'users' => 150, 'mails' => 500, 'storage' => 100, 'polls' => 5],
     'premium' => ['admins' => 0, 'users' => 0, 'mails' => 0, 'storage' => 500, 'polls' => 0],
 ];
@@ -28,6 +28,9 @@ const PLAN_LIMIT_DEFAULTS = [
  */
 // AI funkce (pomocník, asistent, čtení dokumentů, zápis) jsou od 2027 ve všech edicích: edice se liší jen počtem použití v ceně,
 // zbytek se platí z AI kreditů (app/ai_lib.php, ai_quota_error).
+// Rozdělení edic od 12/2026 (rozhodnutí provozovatele): Zdarma = co výboru ukládá zákon (revize, úkoly, zápis ze shromáždění,
+// dodavatelé, úplná záloha dat), Standard = pohodlí a každodenní používání, Premium = napojení na jiné systémy a peníze
+// (API a MCP, účetnictví, platby, faktury). Služby placené z kreditu (AI, SMS, katastr, Bank iD…) jsou ve všech edicích.
 const PLAN_FEATURES = [
     // Ankety jsou od 12/2026 ve všech edicích (i Zdarma) – rychlý dotaz na sousedy patří k základu webu domu.
     'platby' => ['premium', 'Platby na jednotku', 'Každý vlastník vidí své zálohy a nedoplatky, výbor posílá upomínky.', '~^/(admin/)?(platby|hospodareni)(/|$)~'],
@@ -37,30 +40,25 @@ const PLAN_FEATURES = [
     'odecty' => ['standard', 'Odečty měřidel – automaticky a s hlídáním', 'Automatický příjem dat od odečtové firmy, upozornění na neobvyklou spotřebu (únik vody) a samoodečty: obyvatelé sami hlásí stav ostatních měřidel. Import souboru, měsíční spotřeba pro obyvatele a měsíční upozornění jsou ve všech edicích.', '~^/admin/odecty/upozorneni(/|$)~'],
     'rezervace' => ['standard', 'Rezervace', 'Rezervace společenské místnosti, sušárny nebo parkovacího místa.', '~^/(admin/)?(rezervace|prostory)(/|$)~'],
     // Převod ze starého webu (/admin/prevod: dočasný klíč jen pro zápis obsahu) je od 2027 ve všech edicích – doporučujeme ho místo placeného převodu.
-    'api' => ['standard', 'API a napojení', 'Trvalé napojení dodavatelů (odečtová firma, účetní program, správce) a AI asistentů přes API a MCP. Převod obsahu ze starého webu je ve všech edicích.', '~^/admin/api(/|$)~'],
-    'revize' => ['standard', 'Revize', 'Hlídání termínů revizí a kontrol s upozorněním předem, protokoly a nálezy s termínem odstranění.', '~^/admin/revize(/|$)~'],
+    'api' => ['premium', 'API a napojení', 'Trvalé napojení dodavatelů (odečtová firma, účetní program, správce) a AI asistentů přes API a MCP. Převod obsahu ze starého webu je ve všech edicích.', '~^/admin/api(/|$)~'],
     'cinnosti' => ['standard', 'Práce dodavatelů s potvrzením QR', 'Pracovník kterékoli firmy (úklid, údržba, kotelna…) potvrdí hotovou práci načtením QR kódu na místě; chybějící potvrzení web ohlásí.', '~^/(admin/cinnosti|uklid)(/|$)~'],
     'klice' => ['standard', 'Klíče a čipy', 'Evidence, kdo má který klíč a čip.', '~^/admin/klice(/|$)~'],
-    'ukoly' => ['standard', 'Úkoly a usnesení', 'Co kdo slíbil zařídit a do kdy – úkoly z jednání výboru a shromáždění.', '~^/admin/ukoly(/|$)~'],
     'schuze-vyboru' => ['standard', 'Schůze výboru', 'Program, pozvánka členům výboru e-mailem, účast, hlasování o usneseních a zápis k tisku.', '~^/admin/schuze-vyboru(/|$)~'],
-    'dodavatele' => ['standard', 'Dodavatelé', 'Kontakty a smlouvy s dodavateli, přiřazení k závadám.', '~^/admin/dodavatele(/|$)~'],
-    'zapis' => ['standard', 'Zápis ze shromáždění', 'Zápis sestavený z účasti, programu a výsledků hlasování, připravený k tisku.', '~^/admin/terminy/\d+/zapis$~'],
-    'zaloha' => ['standard', 'Záloha dat ke stažení', 'Úplná záloha webu včetně dokumentů ke stažení a obnovení.', '~^/admin/zaloha(/|$)~'],
     'sablony' => ['standard', 'Šablony, barvy a logo', 'Tři šablony a tři barvy webu a vlastní logo. Edice Zdarma má jeden pevný vzhled bez přizpůsobení.', null],
     'vzhledy-plus' => ['premium', 'Deset šablon a deset barev', 'Všech deset šablon (navíc Novinová, Vlídná, Cedule, Panelák, Činžák, Čitelná a Vývěska) a deset barevných variant.', null],
-    'jazyky' => ['premium', 'Jazykové verze', 'Web i ve slovenštině, angličtině, ukrajinštině a vietnamštině.', null],
+    'jazyky' => ['standard', 'Jazykové verze', 'Web i ve slovenštině, angličtině, ukrajinštině a vietnamštině.', null],
     'vyuctovani' => ['standard', 'Vyúčtování služeb', 'Vyúčtování jednotek na webu: vlastníci potvrdí převzetí, podávají námitky, výbor hlídá zákonné lhůty.', '~^/(admin/)?vyuctovani(/|$)~'],
     'smlouvy' => ['standard', 'Smlouvy a pojištění', 'Evidence smluv a pojištění s připomínkou výpovědní lhůty a konce smlouvy.', '~^/admin/smlouvy(/|$)~'],
     'opravy' => ['standard', 'Opravy a pojistné události', 'Oprava ze závady jedním tlačítkem: dodavatel, odhad a skutečná cena, stav, dotčené jednotky, nabídky a protokoly; pojistné události s plněním a spoluúčastí.', '~^/admin/opravy(/|$)~'],
     'plan-oprav' => ['standard', 'Plán oprav a fond oprav', 'Plánované opravy a výhled fondu oprav na 10–20 let s návrhem, o kolik zvýšit příspěvky.', '~^/(admin/)?plan-oprav(/|$)~'],
     'vydaje' => ['premium', 'Faktury a výdaje', 'Evidence přijatých faktur pro domy bez účetní: kategorie nákladů, schválení výborem, hlídání splatnosti, přehled za rok a export CSV pro účetní.', '~^/admin/vydaje(/|$)~'],
     'stitky' => ['standard', 'Více šablon štítků na zvonky a schránky', 'Jmenovky do zvonkového tabla i na poštovní schránky v několika rozměrech – každý formát štítků jako vlastní šablona. Edice Zdarma má jednu šablonu.', null],   // Blok B: app/ext/stitky_lib.php
-    'ucetnictvi-export' => ['standard', 'Export do účetnictví', 'Vlastníci, předpisy a platby jedním kliknutím do POHODY, Money S3, ABRA Flexi nebo CSV. Import jednotek z tabulky je ve všech edicích.', '~^/admin/ucetnictvi/export$~'],
+    'ucetnictvi-export' => ['premium', 'Export do účetnictví', 'Vlastníci, předpisy a platby jedním kliknutím do POHODY, Money S3, ABRA Flexi nebo CSV. Import jednotek z tabulky je ve všech edicích.', '~^/admin/ucetnictvi/export$~'],
     // Blok A – komunikace (app/ext/komunikace_lib.php, planovani_lib.php, textyemailu_lib.php)
     'skupiny' => ['standard', 'Skupiny příjemců', 'Zpráva jen jednomu vchodu, patru, výboru nebo vlastní skupině jednotek (např. garážím) – s počtem příjemců před odesláním.', '~^/admin/skupiny-prijemcu(/|$)~'],
     'planovani' => ['standard', 'Naplánované odeslání', 'Zpráva e-mailem nebo aktualita odejde v den a čas, který zvolíte; do té doby jde upravit nebo zrušit.', '~^/admin/naplanovano(/|$)~'],
     // Blok I – autopilot výboru (app/ext/autopilot_lib.php): přehled „Co je potřeba“ je ve všech edicích, akce pod /admin/autopilot/… ve Standardu.
-    'autopilot' => ['standard', 'Autopilot výboru', 'Akce na klepnutí u přehledu „Co je potřeba“ (upomínka, e-mail dodavateli, svolání shromáždění), týdenní e-mail výboru, roční kalendář povinností a měsíční shrnutí pro vlastníky.', '~^/admin/autopilot/.~'],
+    'autopilot' => ['standard', 'Autopilot výboru', 'Akce na klepnutí u přehledu „Co je potřeba“ (upomínka, e-mail dodavateli, svolání shromáždění), týdenní e-mail výboru, roční kalendář povinností a měsíční shrnutí pro vlastníky.', '~^/admin/autopilot/(?!rok$).~'],
     'sablony-emailu' => ['standard', 'Texty automatických e-mailů', 'Vlastní oslovení a závěr u pozvánky na web, upomínky, informace o spotřebě a pozvánky na shromáždění.', '~^/admin/texty-emailu(/|$)~'],
 ];
 
@@ -167,7 +165,7 @@ function plan_limit_error(string $key, int $add = 1): ?string
  * Funkce přesunuté ze Standardu do Premium: klíč => den přesunu. Web, který si Standard zaplatil před tímto dnem,
  * je má dál až do konce tehdy zaplaceného období.
  */
-const PLAN_MOVED = ['platby' => '2026-11-22', 'jazyky' => '2026-11-22'];   // rezervace jsou od 2027 zpět ve Standardu
+const PLAN_MOVED = ['platby' => '2026-11-22', 'api' => '2026-12-15', 'ucetnictvi-export' => '2026-12-15'];   // rezervace (2027) a jazyky (12/2026) jsou zpět ve Standardu
 function plan_kept(string $feature): bool
 {
     static $paid = null;

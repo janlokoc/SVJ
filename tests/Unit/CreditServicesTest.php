@@ -211,8 +211,8 @@ final class CreditServicesTest extends TestCase
 
     public function testIncludedFeaturesByEdition(): void
     {
-        // Export do účetnictví od edice Standard; import jednotek zůstává ve všech edicích.
-        $this->assertSame('standard', PLAN_FEATURES['ucetnictvi-export'][0]);
+        // Export do účetnictví je od 12/2026 v Premium (napojení na jiné systémy); import jednotek zůstává ve všech edicích.
+        $this->assertSame('premium', PLAN_FEATURES['ucetnictvi-export'][0]);
         $this->assertSame('ucetnictvi-export', plan_feature_for('/admin/ucetnictvi/export'));
         $this->assertNull(plan_feature_for('/admin/ucetnictvi'));
         $this->assertNull(plan_feature_for('/admin/ucetnictvi/import'));

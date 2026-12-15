@@ -136,8 +136,8 @@ final class RevizeNalezyTest extends TestCase
     public function testRoutesAndViewsWired(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertSame('revize', plan_feature_for('/admin/revize/nalezy'), 'nálezy patří k placené funkci Revize');
-        $this->assertSame('revize', plan_feature_for('/admin/revize/3/nalezy'));
+        $this->assertNull(plan_feature_for('/admin/revize/nalezy'), 'revize a nálezy jsou od 12/2026 ve všech edicích');
+        $this->assertNull(plan_feature_for('/admin/revize/3/nalezy'));
         $list = (string) file_get_contents($root . '/app/views/admin/crud_list.php');
         $this->assertStringContainsString("/nalezy') ?>\">Protokoly a nálezy", $list);
         $dash = (string) file_get_contents($root . '/app/views/admin/dashboard.php');

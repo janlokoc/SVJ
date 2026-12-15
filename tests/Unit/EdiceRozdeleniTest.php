@@ -1,0 +1,87 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use Tests\TestCase;
+
+/**
+ * Rozdělení edic od 12/2026 (rozhodnutí provozovatele): Zdarma = zákonné povinnosti výboru, Standard = pohodlí
+ * a každodenní používání, Premium = napojení na jiné systémy a peníze. Služby placené z kreditu jsou ve všech edicích.
+ */
+final class EdiceRozdeleniTest extends TestCase
+{
+    public function testFeaturesByEdition(): void
+    {
+        foreach (['revize', 'ukoly', 'zapis', 'zaloha', 'dodavatele'] as $f) {
+            $this->assertArrayNotHasKey($f, PLAN_FEATURES, "$f je ve všech edicích, i ve Zdarma");
+        }
+        $this->assertSame('standard', PLAN_FEATURES['jazyky'][0], 'jazykové verze jsou pohodlí pro obyvatele');
+        foreach (['api', 'ucetnictvi-export', 'platby', 'vydaje'] as $f) {
+            $this->assertSame('premium', PLAN_FEATURES[$f][0], "$f je napojení nebo peníze – Premium");
+        }
+        foreach (['push', 'autopilot', 'rezervace', 'schuze-vyboru', 'smlouvy', 'opravy', 'plan-oprav', 'vyuctovani', 'skupiny', 'planovani'] as $f) {
+            $this->assertSame('standard', PLAN_FEATURES[$f][0], "$f je pohodlí – Standard");
+        }
+        $this->assertNull(plan_feature_for('/admin/autopilot/rok'), 'Rok výboru na časové ose je i ve Zdarma');
+        $this->assertSame('autopilot', plan_feature_for('/admin/autopilot/kalendar'));
+        $this->assertSame(['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 2], PLAN_LIMIT_DEFAULTS['free']);
+        $this->assertSame('2', PLATFORM_DEFAULTS['lim_free_admins']);
+        $this->assertSame('100', PLATFORM_DEFAULTS['lim_free_users']);
+        $this->assertSame('2', PLATFORM_DEFAULTS['lim_free_polls']);
+        // Kdo měl API nebo export do účetnictví ve zaplaceném Standardu, má je do konce období (plan_kept).
+        $this->assertArrayHasKey('api', PLAN_MOVED);
+        $this->assertArrayHasKey('ucetnictvi-export', PLAN_MOVED);
+        $this->assertArrayNotHasKey('jazyky', PLAN_MOVED);
+    }
+
+    /** Služby z kreditu nesmí být zamčené edicí (pravidlo v CLAUDE.md). */
+    public function testCreditServicesAreInEveryEdition(): void
+    {
+        foreach (['ai', 'asistent', 'sms', 'katastr', 'exekuce', 'insolvence', 'bankid', 'preklad', 'kredit'] as $f) {
+            $this->assertArrayNotHasKey($f, PLAN_FEATURES, "$f se platí z kreditu – je ve všech edicích");
+        }
+        foreach (['/admin/kredit', '/admin/sms', '/admin/rejstriky/katastr', '/admin/ai-dokument', '/asistent'] as $path) {
+            $this->assertNull(plan_feature_for($path), "$path není zamčené edicí");
+        }
+        $claude = (string) file_get_contents(dirname(__DIR__, 2) . '/CLAUDE.md');
+        $this->assertStringContainsString('Služby placené z kreditu jsou ve všech edicích', $claude);
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testFreeEditionHasDutiesButNotIntegrations(): void
+    {
+        pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
+        pq("DELETE FROM feature_trials WHERE tenant = 'dum'");
+        $this->assertSame('free', plan_edition());
+        foreach (['revize', 'ukoly', 'zapis', 'zaloha', 'dodavatele'] as $f) {
+            $this->assertTrue(plan_has($f), $f);
+        }
+        foreach (['api', 'ucetnictvi-export', 'jazyky', 'push'] as $f) {
+            $this->assertFalse(plan_has($f), $f);
+        }
+        $this->assertSame([true, ''], moda_export_allowed());
+        $this->assertSame(array_keys(AI_TR_HEADS), ai_translate_tasks(), 'překlad oznámení z kreditu i ve Zdarma');
+    }
+
+    public function testTranslationIsAppendedBelowCzech(): void
+    {
+        $this->assertSame("Odstávka vody v úterý.\n\n**Українською:**\nПереклад", ai_append_translation("Odstávka vody v úterý.\n", 'tr_uk', " Переклад \n"));
+        // Opakovaný překlad do stejného jazyka nahradí ten starý, jiný jazyk zůstane.
+        $twice = ai_append_translation("Text\n\n**Українською:**\nstarý", 'tr_uk', 'nový');
+        $this->assertSame("Text\n\n**Українською:**\nnový", $twice);
+        $this->assertSame("Text\n\n**Українською:**\nnový\n\n**In English:**\nEN", ai_append_translation($twice, 'tr_en', 'EN'));
+        foreach (array_keys(AI_TR_HEADS) as $task) {
+            $this->assertArrayHasKey($task, AI_TASKS);
+            $this->assertStringContainsString('Vrať jen překlad', AI_TASKS[$task][1]);
+        }
+        $root = dirname(__DIR__, 2);
+        foreach (['app/views/admin/post_form.php', 'app/views/admin/mailing_form.php'] as $f) {
+            $this->assertStringContainsString('ai_translate_tasks()', (string) file_get_contents($root . '/' . $f), $f);
+        }
+        $this->assertStringContainsString('isset(AI_TR_HEADS[$task])', (string) file_get_contents($root . '/app/ai_lib.php'), 'do modelu jde jen český text, bez kontextu formuláře');
+    }
+}

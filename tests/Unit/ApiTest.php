@@ -181,7 +181,7 @@ final class ApiTest extends TestCase
             $this->assertDoesNotMatchRegularExpression(API_MACHINE_PATHS, $path, $path . ': souhlas správce a administrace formulářový token mají');
         }
         $this->assertArrayHasKey('api', PLAN_FEATURES);
-        $this->assertSame('standard', PLAN_FEATURES['api'][0], 'API od edice Standard');
+        $this->assertSame('premium', PLAN_FEATURES['api'][0], 'API, MCP a webhooky jsou od 12/2026 v Premium (napojení na jiné systémy)');
         $this->assertContains('api', PLATFORM_PATHS);
         $routes = (string) file_get_contents($root . '/app/ext/routes_api.php');
         $this->assertStringContainsString("\$route('GET', '/mcp'", $routes);

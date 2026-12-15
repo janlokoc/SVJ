@@ -103,7 +103,7 @@ final class PlanTest extends TestCase
         $this->assertNull(plan_feature_for('/admin/ankety/5'), 'ankety jsou ve všech edicích');
         $this->assertSame('platby', plan_feature_for('/admin/platby'));
         $this->assertSame('rezervace', plan_feature_for('/prostory'));
-        $this->assertSame('zapis', plan_feature_for('/admin/terminy/12/zapis'));
+        $this->assertNull(plan_feature_for('/admin/terminy/12/zapis'), 'zápis ze shromáždění je od 12/2026 ve všech edicích');
         $this->assertNull(plan_feature_for('/asistent'), 'AI asistent je od 2027 ve všech edicích (za kredity)');
         $this->assertNull(plan_feature_for('/admin/terminy/12'));
         $this->assertNull(plan_feature_for('/anketyx'));
@@ -250,9 +250,10 @@ final class PlanTest extends TestCase
         $this->assertSame('on', plan_state('plan-oprav'), 'plán oprav je od 2027 ve Standardu');
 
         // Zkouška končící dnes ještě běží.
-        trial_set('dum', 'jazyky', date('Y-m-d'));
+        $this->assertSame('on', plan_state('jazyky'), 'jazykové verze jsou od 12/2026 ve Standardu');
+        trial_set('dum', 'api', date('Y-m-d'));
         plan_trials(true);
-        $this->assertSame('trial', plan_state('jazyky'));
+        $this->assertSame('trial', plan_state('api'));
     }
 
     #[RunInSeparateProcess]

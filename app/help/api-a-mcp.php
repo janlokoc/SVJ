@@ -4,7 +4,7 @@
   <li><strong>API – pro dodavatele a programy.</strong> Pro odečtovou firmu, účetní program nebo vlastní skript. Každý dostane <strong>vlastní klíč</strong>, který smí jen to, co mu zaškrtnete.</li>
 </ul>
 <?= help_fig('api-0-prehled.jpg', 'Nahoře na stránce API a napojení: vlevo MCP s adresou pro AI asistenta, vpravo API s adresou pro dodavatele.') ?>
-<p>Obsah starého webu si přes ně můžete převést sami – skriptem nebo s pomocí AI asistenta, bez objednávky převodu. Převod ze starého webu funguje ve všech edicích (i ve Zdarma); trvalé napojení dodavatelů přes API a AI asistentů přes MCP je v edicích Standard a Premium. Kdo si převod netroufne, tomu ho uděláme za 900 Kč bez DPH (zálohovou fakturou předem).</p>
+<p>Obsah starého webu si přes ně můžete převést sami – skriptem nebo s pomocí AI asistenta, bez objednávky převodu. Převod ze starého webu funguje ve všech edicích (i ve Zdarma); trvalé napojení dodavatelů přes API, AI asistentů přes MCP a webhooky jsou v edici Premium. Kdo si převod netroufne, tomu ho uděláme za 900 Kč bez DPH (zálohovou fakturou předem).</p>
 
 <h2>MCP: připojení AI asistenta – bez klíče</h2>
 <p>Asistentovi stačí dát adresu MCP serveru domu. Klíč se nikam nekopíruje: asistent Vás pošle na web domu, tam se přihlásíte a sami zaškrtnete, co smí. Přihlášení běží přes moderní standard OAuth 2.1 (s ochranou PKCE) – stejný princip jako „Přihlásit se účtem Google“: asistent nikdy nevidí Vaše heslo, dostane jen časově omezený přístup, který jde kdykoli zrušit.</p>
@@ -31,7 +31,7 @@
 <?= help_fig('api-5-osobni-souhlas.jpg', 'Souhlas obyvatele: aplikace dostane jen údaje o jeho jednotkách.') ?>
 <p>Připojené aplikace vidí obyvatel na stránce Můj byt a tlačítkem <em>Odpojit</em> přístup ukončí.</p>
 <?= help_fig('api-6-muj-byt.jpg', 'Můj byt: adresa pro AI asistenta a připojené aplikace obyvatele.') ?>
-<p>Osobní přístup je součástí edic Standard a Premium a je zapnutý. Výbor ho může vypnout v <strong>API a napojení</strong> v části <em>Osobní přístup obyvatel</em>; připojení obyvatel tím přestanou platit. Výbor vidí jen počet připojených aplikací obyvatel, ne kdo a jakou aplikaci používá. Co asistent s údaji udělá dál, se řídí podmínkami jeho provozovatele – na to obyvatele upozorňuje i stránka Můj byt.</p>
+<p>Osobní přístup je součástí edice Premium a je zapnutý. Výbor ho může vypnout v <strong>API a napojení</strong> v části <em>Osobní přístup obyvatel</em>; připojení obyvatel tím přestanou platit. Výbor vidí jen počet připojených aplikací obyvatel, ne kdo a jakou aplikaci používá. Co asistent s údaji udělá dál, se řídí podmínkami jeho provozovatele – na to obyvatele upozorňuje i stránka Můj byt.</p>
 
 <h2 id="webhooky">Webhooky: web dá vědět sám</h2>
 <p>Webhook je adresa, kterou web zavolá, když se v domě něco stane. Hodí se pro správcovskou firmu (nová závada rovnou do jejího systému) nebo pro automatizaci v nástrojích jako n8n či Make. Příjemce se nemusí opakovaně ptát přes API.</p>

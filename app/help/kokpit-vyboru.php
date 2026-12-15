@@ -44,7 +44,7 @@
 <p class="hint">Na úvodní stránce administrace a na stránce Co je potřeba se číslo přepočítá hned. Na ostatních stránkách si ho web nejvýš 3 minuty pamatuje, takže se po vyřízení věci může změnit s malým zpožděním.</p>
 
 <h2>Rok výboru na časové ose</h2>
-<p>Tlačítkem <strong>Rok výboru na časové ose</strong> pod kokpitem (je i na stránce Co je potřeba) otevřete jeden pohled na celý rok. Web na něj skládá to, co už má: úkoly s termínem, povinnosti z ročního kalendáře, revize, shromáždění, měsíční hlášení o odměnách výboru (je-li zapnuté) a z pasportu domu konec platnosti energetického průkazu a výročí pojištění. Stránka patří k funkci Autopilot výboru (od edice Standard).</p>
+<p>Tlačítkem <strong>Rok výboru na časové ose</strong> pod kokpitem (je i na stránce Co je potřeba) otevřete jeden pohled na celý rok. Web na něj skládá to, co už má: úkoly s termínem, povinnosti z ročního kalendáře, revize, shromáždění, měsíční hlášení o odměnách výboru (je-li zapnuté) a z pasportu domu konec platnosti energetického průkazu a výročí pojištění. Stránka je ve všech edicích, i ve Zdarma.</p>
 <?= help_fig('kokpit-3-rok.jpg', 'Rok výboru: tečky na ose podle data a stavu, pod osou seznam po měsících.') ?>
 <ul>
   <li><strong>Osa</strong> – každá tečka je jedna položka, umístěná podle data. Položky se stejným nebo blízkým datem se skládají nad sebe. Svislá čárka s nápisem „dnes“ ukazuje dnešní den. Po najetí myší na tečku se zobrazí datum, název a stav.</li>

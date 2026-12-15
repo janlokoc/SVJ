@@ -12,7 +12,7 @@ $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('cont
     <li>Klíč (<code>swk_…</code>) Vám předá bezpečně a adresu webu domu zvlášť. Klíč jde kdykoli zrušit.</li>
     <li>Každý požadavek posílejte s hlavičkou <code>Authorization: Bearer swk_…</code> na <code>https://&lt;dům&gt;.spolecnyweb.cz/api/v1/…</code>.</li>
   </ol>
-  <p class="hint">API je součástí placených edic webu (Standard, Premium); konto bytu (předpisy a platby) edice Premium.</p>
+  <p class="hint">API, MCP a webhooky jsou součástí edice Premium. Převod obsahu ze starého webu dočasným klíčem funguje ve všech edicích.</p>
   <p>Aplikace, kterou používá přímo člen výboru (typicky AI asistent), klíč nepotřebuje: přihlásí se přes <a href="#oauth">OAuth</a> a správce webu jí na webu domu povolí, co smí.</p>
 
   <h2>Oprávnění klíče</h2>
