@@ -30,6 +30,7 @@
 - Služby placené z kreditu jsou ve všech edicích (rozhodnutí provozovatele 12/2026); edice se liší jen tím, kolik je v ceně.
   Rozdělení edic: Zdarma = zákonné povinnosti výboru, Standard = pohodlí a každodenní používání, Premium = napojení
   na jiné systémy a peníze (API a MCP, účetnictví, platby, faktury). Hlídá `EdiceRozdeleniTest`.
+  Edice Zdarma zůstává jen pro zákonné povinnosti výboru; novou hodnotu (pohodlí, napojení) přidávat do Standardu a Premium.
 - Měsíční doporučení AI na stránce Co je potřeba se připravuje vždy prvního dne v měsíci a je pro domy zdarma.
 
 ## Novinky, verze a provoz (od 11/2026 závazné)

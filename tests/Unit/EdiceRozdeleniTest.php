@@ -15,14 +15,14 @@ final class EdiceRozdeleniTest extends TestCase
 {
     public function testFeaturesByEdition(): void
     {
-        foreach (['revize', 'ukoly', 'zapis', 'zaloha', 'dodavatele'] as $f) {
+        foreach (['revize', 'ukoly', 'zapis', 'zaloha', 'dodavatele', 'vyuctovani'] as $f) {
             $this->assertArrayNotHasKey($f, PLAN_FEATURES, "$f je ve všech edicích, i ve Zdarma");
         }
         $this->assertSame('standard', PLAN_FEATURES['jazyky'][0], 'jazykové verze jsou pohodlí pro obyvatele');
         foreach (['api', 'ucetnictvi-export', 'platby', 'vydaje'] as $f) {
             $this->assertSame('premium', PLAN_FEATURES[$f][0], "$f je napojení nebo peníze – Premium");
         }
-        foreach (['push', 'autopilot', 'rezervace', 'schuze-vyboru', 'smlouvy', 'opravy', 'plan-oprav', 'vyuctovani', 'skupiny', 'planovani'] as $f) {
+        foreach (['push', 'autopilot', 'rezervace', 'schuze-vyboru', 'smlouvy', 'opravy', 'plan-oprav', 'skupiny', 'planovani'] as $f) {
             $this->assertSame('standard', PLAN_FEATURES[$f][0], "$f je pohodlí – Standard");
         }
         $this->assertNull(plan_feature_for('/admin/autopilot/rok'), 'Rok výboru na časové ose je i ve Zdarma');
@@ -57,7 +57,7 @@ final class EdiceRozdeleniTest extends TestCase
         pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
         pq("DELETE FROM feature_trials WHERE tenant = 'dum'");
         $this->assertSame('free', plan_edition());
-        foreach (['revize', 'ukoly', 'zapis', 'zaloha', 'dodavatele'] as $f) {
+        foreach (['revize', 'ukoly', 'zapis', 'zaloha', 'dodavatele', 'vyuctovani'] as $f) {
             $this->assertTrue(plan_has($f), $f);
         }
         foreach (['api', 'ucetnictvi-export', 'jazyky', 'push'] as $f) {
@@ -65,6 +65,18 @@ final class EdiceRozdeleniTest extends TestCase
         }
         $this->assertSame([true, ''], moda_export_allowed());
         $this->assertSame(array_keys(AI_TR_HEADS), ai_translate_tasks(), 'překlad oznámení z kreditu i ve Zdarma');
+    }
+
+    /** Úvod hned nahoře říká, co edice Zdarma umí – a jen to, co opravdu je ve všech edicích. */
+    public function testLandingSaysWhatFreeEditionDoes(): void
+    {
+        $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
+        $hero = substr($s, 0, (int) strpos($s, 'class="lpx-try"'));
+        $this->assertStringContainsString('<p class="lpx-free"><strong>Zákonné povinnosti výboru zdarma, bez časového omezení.</strong>', $hero);
+        foreach (['revize' => 'revize', 'ukoly' => 'úkoly', 'zapis' => 'zápis ze shromáždění', 'vyuctovani' => 'vyúčtování služeb', 'zaloha' => 'Úplnou zálohu'] as $f => $t) {
+            $this->assertStringContainsString($t, $hero);
+            $this->assertArrayNotHasKey($f, PLAN_FEATURES, "úvod slibuje $f zdarma");
+        }
     }
 
     public function testTranslationIsAppendedBelowCzech(): void

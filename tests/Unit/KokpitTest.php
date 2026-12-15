@@ -103,7 +103,7 @@ final class KokpitTest extends TestCase
         try {
             $this->assertSame('free', plan_edition());
             $this->assertTrue(plan_has('revize') && plan_has('ukoly'), 'revize a úkoly jsou od 12/2026 i v edici Zdarma');
-            foreach (['vydaje', 'smlouvy', 'platby', 'vyuctovani', 'odecty', 'schuze-vyboru'] as $f) {
+            foreach (['vydaje', 'smlouvy', 'platby', 'odecty', 'schuze-vyboru'] as $f) {
                 $this->assertFalse(plan_has($f), $f . ' není v edici Zdarma');
             }
             q("DELETE FROM settings WHERE `key` = 'ap_jmhz'");
@@ -125,10 +125,10 @@ final class KokpitTest extends TestCase
 
             // Co web hlídá: funkce mimo edici mají stav 'plan' a v obrazovce „není ve Vaší edici“.
             $watch = array_column($k['watch'], 1, 0);
-            foreach (['Faktury', 'Smlouvy', 'Nedoplatky', 'Vyúčtování služeb', 'Neobvyklá spotřeba vody', 'Schůze výboru', 'Ověření (cejch) měřidel'] as $label) {
+            foreach (['Faktury', 'Smlouvy', 'Nedoplatky', 'Neobvyklá spotřeba vody', 'Schůze výboru', 'Ověření (cejch) měřidel'] as $label) {
                 $this->assertSame('plan', $watch[$label] ?? null, $label);
             }
-            foreach (['Revize a kontroly', 'Nálezy z revizí', 'Úkoly výboru'] as $label) {
+            foreach (['Revize a kontroly', 'Nálezy z revizí', 'Úkoly výboru', 'Vyúčtování služeb'] as $label) {
                 $this->assertSame('on', $watch[$label] ?? null, $label . ' hlídá web i v edici Zdarma');
             }
             $this->assertSame('on', $watch['Závady a možné havárie'], 'závady hlídá web v každé edici');

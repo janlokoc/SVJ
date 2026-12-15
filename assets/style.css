@@ -614,6 +614,9 @@ div.stat:hover { border-color: var(--line); }
 .lpx-assure li { padding-left: 1.4rem; position: relative; }
 .lpx-assure li::before { content: "✓"; position: absolute; left: 0; color: var(--primary); font-weight: 700; }
 .lpx-hero-unit { color: var(--muted); }
+/* Úvod (12/2026): co umí edice Zdarma – hned pod podnadpisem */
+.lpx-free { margin: 1rem 0 0; max-width: 36rem; padding: .75rem 1rem; border-left: 3px solid var(--primary); background: var(--surface); border-radius: 0 8px 8px 0; font-size: .98rem; line-height: 1.5; }
+.lpx-free strong { display: block; margin-bottom: .2rem; }
 .lpx-ai-short { max-width: 46rem; }
 .demo-house { flex: 1 1 100%; font-size: .9rem; }
 .demo-house a { color: inherit; }

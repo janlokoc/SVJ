@@ -113,7 +113,7 @@ return [
         ['key' => 'platby', 'plan' => 'platby', 'help' => 'parovani-plateb', 'name' => 'Platby na jednotku', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/platby', '/admin/banka'],
             'problem' => 'Vlastník neví, kolik dluží, a výbor obvolává dlužníky.',
             'gain' => 'Každý vidí své zálohy a nedoplatek a zaplatí QR kódem; s Fio bankou se platby stahují a párují samy, upomínku pošlete jedním tlačítkem.'],
-        ['key' => 'vyuctovani', 'plan' => 'vyuctovani', 'help' => 'vyuctovani-sluzeb', 'name' => 'Vyúčtování služeb', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/vyuctovani'],
+        ['key' => 'vyuctovani', 'help' => 'vyuctovani-sluzeb', 'name' => 'Vyúčtování služeb', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/vyuctovani'],
             'problem' => 'Vyúčtování se roznáší do schránek a lhůty na námitky nikdo nehlídá.',
             'gain' => 'Vlastník vyúčtování převezme na webu a podá námitku; výbor vidí zákonné lhůty.'],
         ['key' => 'vydaje', 'plan' => 'vydaje', 'name' => 'Faktury a výdaje', 'for' => ['vybor'], 'admin' => ['/admin/vydaje'],

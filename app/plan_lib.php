@@ -29,7 +29,7 @@ const PLAN_LIMIT_DEFAULTS = [
 // AI funkce (pomocník, asistent, čtení dokumentů, zápis) jsou od 2027 ve všech edicích: edice se liší jen počtem použití v ceně,
 // zbytek se platí z AI kreditů (app/ai_lib.php, ai_quota_error).
 // Rozdělení edic od 12/2026 (rozhodnutí provozovatele): Zdarma = co výboru ukládá zákon (revize, úkoly, zápis ze shromáždění,
-// dodavatelé, úplná záloha dat), Standard = pohodlí a každodenní používání, Premium = napojení na jiné systémy a peníze
+// vyúčtování služeb, dodavatelé, úplná záloha dat), Standard = pohodlí a každodenní používání, Premium = napojení na jiné systémy a peníze
 // (API a MCP, účetnictví, platby, faktury). Služby placené z kreditu (AI, SMS, katastr, Bank iD…) jsou ve všech edicích.
 const PLAN_FEATURES = [
     // Ankety jsou od 12/2026 ve všech edicích (i Zdarma) – rychlý dotaz na sousedy patří k základu webu domu.
@@ -47,7 +47,6 @@ const PLAN_FEATURES = [
     'sablony' => ['standard', 'Šablony, barvy a logo', 'Tři šablony a tři barvy webu a vlastní logo. Edice Zdarma má jeden pevný vzhled bez přizpůsobení.', null],
     'vzhledy-plus' => ['premium', 'Deset šablon a deset barev', 'Všech deset šablon (navíc Novinová, Vlídná, Cedule, Panelák, Činžák, Čitelná a Vývěska) a deset barevných variant.', null],
     'jazyky' => ['standard', 'Jazykové verze', 'Web i ve slovenštině, angličtině, ukrajinštině a vietnamštině.', null],
-    'vyuctovani' => ['standard', 'Vyúčtování služeb', 'Vyúčtování jednotek na webu: vlastníci potvrdí převzetí, podávají námitky, výbor hlídá zákonné lhůty.', '~^/(admin/)?vyuctovani(/|$)~'],
     'smlouvy' => ['standard', 'Smlouvy a pojištění', 'Evidence smluv a pojištění s připomínkou výpovědní lhůty a konce smlouvy.', '~^/admin/smlouvy(/|$)~'],
     'opravy' => ['standard', 'Opravy a pojistné události', 'Oprava ze závady jedním tlačítkem: dodavatel, odhad a skutečná cena, stav, dotčené jednotky, nabídky a protokoly; pojistné události s plněním a spoluúčastí.', '~^/admin/opravy(/|$)~'],
     'plan-oprav' => ['standard', 'Plán oprav a fond oprav', 'Plánované opravy a výhled fondu oprav na 10–20 let s návrhem, o kolik zvýšit příspěvky.', '~^/(admin/)?plan-oprav(/|$)~'],

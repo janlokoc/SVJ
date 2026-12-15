@@ -37,11 +37,11 @@ final class ModFCommonTest extends TestCase
 
     public function testPlanFeaturesAndGating(): void
     {
-        $this->assertSame('standard', PLAN_FEATURES['vyuctovani'][0]);
+        $this->assertArrayNotHasKey('vyuctovani', PLAN_FEATURES, 'vyúčtování služeb je zákonná povinnost – od 12/2026 ve všech edicích');
         $this->assertSame('standard', PLAN_FEATURES['smlouvy'][0]);
         $this->assertSame('standard', PLAN_FEATURES['plan-oprav'][0], 'od 2027 ve Standardu');
-        $this->assertSame('vyuctovani', plan_feature_for('/admin/vyuctovani/5'));
-        $this->assertSame('vyuctovani', plan_feature_for('/vyuctovani'));
+        $this->assertNull(plan_feature_for('/admin/vyuctovani/5'));
+        $this->assertNull(plan_feature_for('/vyuctovani'));
         $this->assertSame('smlouvy', plan_feature_for('/admin/smlouvy/nova'));
         $this->assertSame('plan-oprav', plan_feature_for('/plan-oprav'));
         $this->assertSame('plan-oprav', plan_feature_for('/admin/plan-oprav/3/smazat'));
