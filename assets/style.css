@@ -2782,7 +2782,9 @@ html[data-ui="glass"] body {
 .dsh-kpi.is-warn { border-top-color: #c99a1c; }
 .dsh-kpi.is-bad { border-top-color: var(--bad); }
 .dsh-kpi-label { font-size: .88rem; font-weight: 600; color: var(--muted); }
-.dsh-kpi-num { font-size: clamp(1.3rem, 1rem + .9vw, 1.7rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; }
+.dsh-kpi { container-type: inline-size; }
+/* Číslo se vejde do dlaždice při každé šířce (Fond oprav 1,84 mil. Kč přetékal): velikost i podle šířky dlaždice, zbytek dorovná app.js. */
+.dsh-kpi-num { font-size: min(clamp(1.3rem, 1rem + .9vw, 1.7rem), 13cqi); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; white-space: nowrap; display: block; min-width: 0; max-width: 100%; overflow: hidden; }
 .dsh-kpi.is-bad .dsh-kpi-num { color: var(--bad); }
 .dsh-kpi-sub { font-size: .84rem; color: var(--muted); }
 .dsh-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
