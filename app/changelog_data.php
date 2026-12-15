@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.15.1', 'date' => '2026-12-15', 'pending' => true, 'title' => 'Dálkové odečty: definice měřidla od 1. 1. 2027', 'items' => [
+    ['version' => '2026.12.15.1', 'date' => '2026-12-15', 'title' => 'Dálkové odečty: definice měřidla od 1. 1. 2027', 'items' => [
         ['new', 'Kontrola připravenosti na dálkové odečty nově vysvětluje, jaké měřidlo se od 1. 1. 2027 počítá jako dálkově odečitatelné, a nabízí hotový text dotazu pro odečtovou firmu. Až firma shodu potvrdí, odškrtnete si to v kontrolním seznamu.'],
     ]],
     ['version' => '2026.12.13.4', 'date' => '2026-12-13', 'title' => 'Nápověda k novým obrazovkám, AI u dalších textů a překlady', 'items' => [
