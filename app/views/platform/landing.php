@@ -195,6 +195,6 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 
 <?php if ($open): ?>
 <section class="lpx-cta">
-  <div class="wrap"><h2>Web Vašeho domu připravíme do jednoho pracovního dne.</h2><?= $cta('btn btn-big lpx-cta-btn') ?></div>
+  <div class="wrap"><h2>Web Vašeho domu založíte za pár minut. Zdarma.</h2><?= $cta('btn btn-big lpx-cta-btn') ?></div>
 </section>
 <?php endif ?>

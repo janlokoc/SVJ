@@ -919,7 +919,9 @@ function theme_switch(): string
 {
     // Každá skupina má viditelný popisek (dřív jen řada tlačítek bez vysvětlení); čtečkám ji pojmenuje aria-label.
     $group = fn(string $label, string $aria = '') => '<span class="theme-switch" role="group" aria-label="' . ($aria ?: $label) . '" translate="no"><span class="switch-label" aria-hidden="true">' . $label . '</span>';
-    $out = '<span class="theme-switches">' . $group('Vzhled');
+    // 12/2026: volby jsou schované pod jedním tlačítkem „Vzhled“ (dřív dlouhá řada tlačítek pod menu patičky).
+    $out = '<details class="theme-menu" data-theme-menu><summary class="theme-menu-btn">' . (function_exists('icon') ? icon('gear') . ' ' : '') . '<span>Vzhled webu</span></summary>'
+        . '<span class="theme-switches">' . $group('Vzhled');
     foreach (['svetly' => ['light', 'Světlý'], 'tmavy' => ['dark', 'Tmavý'], 'system' => ['', 'Podle zařízení']] as $slug => [$val, $label]) {
         $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (theme() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
     }
@@ -943,7 +945,7 @@ function theme_switch(): string
             }
         }
     }
-    return $out . '</span></span>';
+    return $out . '</span></span></details>';
 }
 /** Zkušební prostředí (v storage/config.php: 'env' => 'staging'). */
 function is_staging(): bool

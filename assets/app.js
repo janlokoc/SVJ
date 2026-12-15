@@ -1559,12 +1559,13 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('click', (ev) => {
   const a = ev.target.closest('.theme-switch a');
   if (!a) return;
-  try { sessionStorage.setItem('vzhled-scroll', JSON.stringify({ p: location.pathname, b: document.documentElement.scrollHeight - window.scrollY, t: Date.now() })); } catch (e) { /* bez úložiště */ }
+  try { sessionStorage.setItem('vzhled-scroll', JSON.stringify({ p: location.pathname, b: document.documentElement.scrollHeight - window.scrollY, t: Date.now(), o: 1 })); } catch (e) { /* bez úložiště */ }
 });
 (() => {
   let s = null;
   try { s = JSON.parse(sessionStorage.getItem('vzhled-scroll') || 'null'); sessionStorage.removeItem('vzhled-scroll'); } catch (e) { return; }
   if (!s || s.p !== location.pathname || Date.now() - s.t > 20000) return;
+  if (s.o) document.querySelectorAll('[data-theme-menu]').forEach((d) => { d.open = true; });   // panel „Vzhled webu“ zůstane otevřený
   // Měří se od konce stránky: volby jsou v patičce a obrázky výš se mohou načíst později (stránka se prodlouží).
   const go = () => window.scrollTo({ top: document.documentElement.scrollHeight - s.b, behavior: 'instant' });   // bez plynulého posunu (web má scroll-behavior: smooth)
   go();
