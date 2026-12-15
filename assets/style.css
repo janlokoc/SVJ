@@ -1056,9 +1056,9 @@ html[data-style="vlidna"] .table { border-width: 2px; }
 .theme-menu-btn::-webkit-details-marker { display: none; }
 .theme-menu-btn:hover, .theme-menu[open] > .theme-menu-btn { color: var(--ink); border-color: var(--muted); }
 .theme-menu-btn svg { width: 1em; height: 1em; }
-.theme-menu > .theme-switches { position: absolute; bottom: calc(100% + .5rem); left: 0; z-index: 50; display: flex; flex-direction: column; gap: .6rem;
+.theme-menu > .theme-switches { position: absolute; bottom: calc(100% + .5rem); left: 0; z-index: 50; display: flex; flex-direction: column; align-items: stretch; gap: .6rem;
   width: max-content; max-width: min(26rem, calc(100vw - 32px)); padding: .9rem 1rem; background: var(--surface, var(--bg)); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-.theme-menu > .theme-switches > .theme-switch { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0; }
+.theme-menu > .theme-switches > .theme-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; align-self: stretch; gap: .35rem; margin: 0; }
 .theme-menu .switch-label { flex: 0 0 5.5rem; width: 5.5rem; margin: 0; padding: 0; text-align: left; }
 .console-foot .theme-menu > .theme-switches { left: auto; right: 0; }
 /* Popisek před skupinou přepínačů v patičce (Vzhled, Styl, Výzdoba, Sníh, Světýlka, Jazyk). */
