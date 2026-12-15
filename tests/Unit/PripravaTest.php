@@ -186,7 +186,8 @@ final class PripravaTest extends TestCase
         };
         $html = $render($vars);
         $this->assertStringContainsString('name="mode" value="priprava"', $html);
-        $this->assertStringContainsString('name="old_web"', $html);
+        $this->assertStringNotContainsString('name="old_web"', $html, 'převod starého webu za Vás je od 12/2026 jen v zaplacených edicích');
+        $this->assertStringContainsString('převedete sami s AI asistentem', $html);
         $this->assertLessThan(strpos($html, 'value="sam"'), strpos($html, 'value="priprava"'), 'příprava je první (i pro Enter)');
         $vars['s']['ico'] = '';
         $html = $render($vars);

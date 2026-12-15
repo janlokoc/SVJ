@@ -67,10 +67,26 @@ function migration_price(?array $t): int
     return 0;
 }
 
-/** Věta „Netroufáte si?“ na stránce Převod ze starého webu (HTML): převod za Vás je zdarma v každé edici. */
+/**
+ * Převod obsahu za Vás je od 12/2026 jen pro zaplacené edice Standard a Premium (rozhodnutí provozovatele: čas na převody
+ * patří platícím domům). Zkouška edice nestačí. Edice Zdarma si obsah převede sama s AI asistentem (Převod ze starého webu).
+ * Web bez placení (domluvený s provozovatelem) a ukázka převod mají.
+ */
+function migration_allowed(?array $t): bool
+{
+    if (!$t || empty($t['billing']) || !empty($t['demo'])) {
+        return true;
+    }
+    return tenant_edition(['trial_ends' => '', 'trial_plan' => ''] + $t) !== 'free';
+}
+/** Věta na stránce Převod ze starého webu (HTML): převod za Vás ve Standardu a Premium, v edici Zdarma sami s AI. */
 function migration_offer_note(?array $t): string
 {
-    return 'Netroufáte si? Převod za Vás uděláme zdarma, v kterékoli edici. <a href="' . e(url('/admin/predplatne#prevod')) . '">Požádat o převod</a>';
+    if (migration_allowed($t)) {
+        return 'Netroufáte si? Ve Vaší edici převod za Vás uděláme v ceně. <a href="' . e(url('/admin/predplatne#prevod')) . '">Požádat o převod</a>';
+    }
+    return 'Převod za Vás děláme v zaplacených edicích Standard a Premium. V edici Zdarma si obsah převedete sami s AI asistentem podle postupu výše; AI se platí z kreditu služeb. <a href="'
+        . e(url('/admin/predplatne')) . '">Edice a předplatné</a>';
 }
 /** Web je oznámený sousedům (první hromadný e-mail) – stejné pravidlo jako u týdenního přehledu. */
 function sales_tenant_launched(string $slug): bool

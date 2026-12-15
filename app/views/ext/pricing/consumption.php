@@ -55,7 +55,7 @@ $std = edition_price('standard');
     <h2>Zařídíme to za Vás</h2>
     <p>Nemusíte nic nastavovat. Pošlete nám IČO společenství a e-mail a do jednoho pracovního dne Vám připravíme web s výborem z rejstříku, jednotkami z katastru a stránkou spotřeby pro obyvatele. S napojením odečtové firmy Vám pomůžeme.</p>
     <ul class="lp-check">
-      <li><strong>Edice Standard na <?= PLAN_TRIAL_DAYS ?> dní zdarma.</strong> Potom <?= money_czk($std) ?> ročně bez DPH, nebo edice Zdarma bez poplatku. Nic se neprodlouží samo.</li>
+      <li><strong>V edici Zdarma bez poplatku.</strong> Měsíční informace ze souboru od odečtové firmy v ní je. Automatický příjem odečtů a hlídání úniku vody jsou ve Standardu za <?= money_czk($std) ?> ročně bez DPH; v administraci si ho <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby.</li>
       <li><strong>Stihnete to do ledna.</strong> Odkaz na první přihlášení pošleme do jednoho pracovního dne od žádosti.</li>
       <li><strong>Bez závazku.</strong> Když se web nehodí, zrušíte ho v administraci v části Předplatné a všechna data se smažou.</li>
     </ul>

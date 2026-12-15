@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 51;
+const PLATFORM_DB_VERSION = 52;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -442,6 +442,14 @@ SQL);
         // Úplná záloha je nově v každé edici: věta obchodních podmínek (jen původní znění, úpravu provozovatele nechá).
         $pdo->prepare("UPDATE platform_settings SET value = replace(value, ?, ?) WHERE key = 'terms'")
             ->execute(['Zákazníkovi v placené edici poskytovatel umožňuje stáhnout si vlastní úplnou zálohu dat', 'Zákazníkovi v každé edici poskytovatel umožňuje stáhnout si vlastní úplnou zálohu dat']);
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 52) {
+        // 12/2026 (rozhodnutí provozovatele): cílová dostupnost 99,5 % jen pro placené edice; Zdarma bez cíle i záruky.
+        // Jen původní znění věty – úpravu provozovatele v konzoli nechá.
+        foreach ([['Cílová dostupnost služby je 99,5 % v kalendářním měsíci', 'Cílová dostupnost placených edic (Standard a Premium) je 99,5 % v kalendářním měsíci'], ['Jde o cíl, ne o smluvně zaručenou dostupnost s náhradou.', 'Jde o cíl, ne o smluvně zaručenou dostupnost s náhradou. Edice Zdarma se poskytuje bez cíle i záruky dostupnosti.']] as [$from, $to]) {
+            $pdo->prepare("UPDATE platform_settings SET value = replace(value, ?, ?) WHERE key = 'terms' AND instr(value, 'Edice Zdarma se poskytuje bez cíle') = 0")->execute([$from, $to]);
+        }
+        $pdo->exec('PRAGMA user_version = 52;');
     }
     return $pdo;
 }
@@ -1307,7 +1315,7 @@ Službu není dovoleno používat k rozesílání nevyžádaných nebo obchodní
 Obsah, který je zjevně protiprávní, může poskytovatel znepřístupnit; zákazníka o tom bez odkladu informuje. Poskytovatel nemá povinnost obsah vkládaný zákazníkem sledovat.
 
 ## 5. Práva a povinnosti poskytovatele
-Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Cílová dostupnost služby je 99,5 % v kalendářním měsíci (nejvýše asi 3,6 hodiny výpadku); nezapočítávají se ohlášená servisní okna a výpadky mimo vliv poskytovatele (připojení k internetu, doručování e-mailů, služby třetích stran, vyšší moc). Jde o cíl, ne o smluvně zaručenou dostupnost s náhradou. Běžné úpravy se nasazují bez výpadku; větší změny se provádějí v servisním okně (úterý nebo čtvrtek 21–23 h), které poskytovatel oznámí v administraci nejméně 24 hodin předem. Přehled změn služby je na stránce Novinky.
+Poskytovatel zajišťuje provoz služby, její zabezpečení a pravidelné zálohování. Cílová dostupnost placených edic (Standard a Premium) je 99,5 % v kalendářním měsíci (nejvýše asi 3,6 hodiny výpadku); nezapočítávají se ohlášená servisní okna a výpadky mimo vliv poskytovatele (připojení k internetu, doručování e-mailů, služby třetích stran, vyšší moc). Jde o cíl, ne o smluvně zaručenou dostupnost s náhradou. Edice Zdarma se poskytuje bez cíle i záruky dostupnosti. Běžné úpravy se nasazují bez výpadku; větší změny se provádějí v servisním okně (úterý nebo čtvrtek 21–23 h), které poskytovatel oznámí v administraci nejméně 24 hodin předem. Přehled změn služby je na stránce Novinky.
 Zálohy slouží k obnově služby po havárii. Zákazníkovi v každé edici poskytovatel umožňuje stáhnout si vlastní úplnou zálohu dat a doporučuje to dělat pravidelně.
 Poskytovatel do obsahu webu zákazníka nenahlíží, ledaže o to zákazník požádá při řešení podpory nebo to vyžaduje odstranění závady či plnění právní povinnosti. Dělá to v režimu podpory: do webu vstoupí za některého z jeho uživatelů **pouze pro čtení** – nemůže v něm nic změnit, odeslat ani smazat a soukromé zprávy mezi uživateli nevidí. Každý takový vstup se s důvodem a časem zapíše do záznamů webu, kde ho správce společenství vidí.
 Na žádost uživatele může poskytovatel poslat odkaz pro nastavení nového hesla nebo vypnout dvoufázové ověření; hesla uživatelů nezná a nemůže je zobrazit.

@@ -51,8 +51,7 @@
       <p class="signup-path-tag">Doporučujeme</p>
       <h3>Připravíme web za Vás</h3>
       <p>Do 1 pracovního dne doplníme výbor, jednotky s vlastníky a podíly z katastru a stanovy. Pak Vám pošleme odkaz, kterým web převezmete. Nic nevyplňujete.</p>
-      <label>Adresa Vašeho dosavadního webu (nepovinné) <input type="text" name="old_web" value="<?= e($s['old_web'] ?? '') ?>" maxlength="300" inputmode="url" placeholder="např. www.svj-zahradni.cz" autocomplete="off">
-        <small class="muted">Chcete převést dokumenty? Stáhneme je a uložíme jako „jen pro přihlášené“, abyste je zkontrolovali (s převodem do 3 pracovních dnů).</small></label>
+      <p class="hint">Máte starý web? Obsah si po založení převedete sami s AI asistentem podle návodu v administraci. Převod za Vás děláme v zaplacených edicích Standard a Premium.</p>
       <div class="actions"><button class="btn btn-big" type="submit" name="mode" value="priprava"><?= $edition !== '' ? 'Připravte nám web s edicí ' . e(EDITIONS[$edition]) : 'Připravte nám web' ?></button></div>
     </div>
     <?php endif ?>

@@ -67,9 +67,8 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
         <?php if ($hPhone !== ''): ?> Zavolejte: <a href="tel:<?= e(str_replace(' ', '', $hPhone)) ?>"><?= e($hPhone) ?></a><?php endif ?>
         <?php if ($hBook !== ''): ?> <a href="<?= e($hBook) ?>" target="_blank" rel="noopener">Domluvit ukázku na 15 minut</a><?php endif ?></p>
       <?php endif ?>
-      <?php /* Cena hned v úvodu (12/2026): kdo hledá cenu, nemusí rolovat přes čtyři obrazovky. Částky z edition_price(), bez DPH. */ ?>
-      <p class="lpx-hero-price"><?= implode(' · ', array_map(fn($ek, $en) => edition_price($ek) > 0 ? e($en) . ' ' . money_czk(edition_price($ek)) . '/rok' : e($en) . ' navždy', array_keys(EDITIONS), EDITIONS)) ?>, ceny bez DPH. <a href="#cenik">Co která edice obsahuje</a></p>
-      <?php if (($perUnit = landing_price_per_unit('standard')) !== ''): ?><p class="lpx-hero-price lpx-hero-unit"><?= e(EDITIONS['standard']) ?> vyjde dům s <?= LANDING_SAMPLE_UNITS ?> byty na <strong><?= $perUnit ?> za byt měsíčně</strong>.</p><?php endif ?>
+      <?php /* Cena v úvodu (12/2026): úvod vede jen do edice Zdarma, placené edice jednou větou. Částka z edition_price(), bez DPH. */ ?>
+      <p class="lpx-hero-price"><?= e(EDITIONS['free']) ?> navždy. <?= e(EDITIONS['standard']) ?> a <?= e(EDITIONS['premium']) ?> od <?= money_czk(edition_price('standard')) ?> ročně bez DPH, až budete chtít pohodlí nebo napojení. <a href="#cenik">Co která edice obsahuje</a></p>
     </div>
     <div class="lpx-devices" aria-label="Ukázka webu na počítači, tabletu a telefonu">
       <?= $browser('web-obyvatel.jpg', 'Úvodní stránka webu domu po přihlášení obyvatele', $host) ?>
@@ -160,7 +159,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 <section class="lpx-section" id="cenik">
   <div class="wrap">
     <h2>Kolik to stojí</h2>
-    <p class="lpx-intro">Ceny jsou bez DPH a nezávisí na počtu bytů<?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>. Placené edice se platí ročně převodem a jejich funkce si můžete <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet.</p>
+    <p class="lpx-intro">Ceny jsou bez DPH a nezávisí na počtu bytů<?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>. Každý web začíná v edici Zdarma; placené edice se platí ročně převodem a v administraci si je <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby.</p>
     <div class="lpx-prices">
       <?php foreach (EDITIONS as $ek => $en): $price = edition_price($ek); [$who, $points] = $editions[$ek] ?? ['', []]; ?>
         <div class="lpx-price<?= $ek === 'standard' ? ' is-main' : '' ?>">
@@ -170,7 +169,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
           <?php [$wAmt, $wWho] = session_welcome($ek); echo welcome_price_html($price, $wAmt, $wWho); ?>
           <p class="muted"><?= e($who) ?></p>
           <ul class="lp-check"><?php foreach ($points as $pt): ?><li><?= e($pt) ?></li><?php endforeach ?></ul>
-          <?php if ($open): ?><a class="btn<?= $ek === 'standard' ? '' : ' btn-ghost' ?>" href="<?= url('/registrace' . ($ek !== 'free' ? '?edice=' . $ek : '?edice=free')) ?>"><?= $ek === 'free' ? 'Založit zdarma' : 'Vyzkoušet ' . PLAN_TRIAL_DAYS . ' dní' ?></a><?php endif ?>
+          <?php if ($open): ?><a class="btn<?= $ek === 'free' ? '' : ' btn-ghost' ?>" href="<?= url('/registrace') ?>"><?= $ek === 'free' ? 'Založit zdarma' : 'Začít zdarma' ?></a><?php endif ?>
         </div>
       <?php endforeach ?>
     </div>

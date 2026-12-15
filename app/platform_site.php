@@ -278,15 +278,13 @@ if (isset($steps[$PATH])) {
         render('platform/message', ['title' => 'Registrace je pozastavena', 'message' => 'Nová společenství teď zakládáme jen po domluvě.' . (pset('contact_email') !== '' ? ' Napište nám na ' . pset('contact_email') . '.' : '')]);
         exit;
     }
-    // Edice zvolená u ceníku (?edice=standard|premium): web vznikne rovnou se zkouškou této edice; ?edice=free volbu zruší.
-    if (isset($_GET['edice'])) {
-        $_SESSION['signup_edition'] = in_array($_GET['edice'], ['standard', 'premium'], true) ? (string) $_GET['edice'] : '';
-    }
+    // Od 12/2026 (rozhodnutí provozovatele) vzniká každý web v edici Zdarma; placené edice a jejich funkce si výbor vyzkouší
+    // až v administraci (Předplatné, „vyzkoušet“ u funkce). Starý odkaz ?edice=… se jen ignoruje.
+    unset($_SESSION['signup_edition']);
     // Úzká nabídka (12/2026): ?nabidka=spotreba ze stránky o měsíční informaci. Počítá se proklik a dokončená žádost,
-    // aby bylo vidět, kolik lidí nabídka přivede až k založení webu. Edice Standard běží na zkoušku jako z ceníku.
+    // aby bylo vidět, kolik lidí nabídka přivede až k založení webu. Web vznikne v edici Zdarma jako každý jiný.
     if (isset($_GET['nabidka']) && isset(SIGNUP_OFFERS[$_GET['nabidka']]) && ($_SESSION['signup_offer'] ?? '') !== $_GET['nabidka']) {
         $_SESSION['signup_offer'] = (string) $_GET['nabidka'];
-        $_SESSION['signup_edition'] = 'standard';
         signup_stat('nabidka:' . $_GET['nabidka'] . ':klik');
     }
     $signupEdition = (string) ($_SESSION['signup_edition'] ?? '');
@@ -336,7 +334,8 @@ if (isset($steps[$PATH])) {
         $person = mb_substr(post('person'), 0, 120);
         $prep = post('mode') !== 'sam' && ($signup['ico'] ?? '') !== '';   // „Připravte nám web“ je hlavní cesta (i odeslání Enterem); bez IČO jen vlastní založení
         $phone = mb_substr(post('phone'), 0, 30);
-        $oldWeb = prep_old_web_clean(post('old_web'));
+        // Převod starého webu za Vás je od 12/2026 jen v zaplacených edicích (migration_allowed); registrace vzniká ve Zdarma.
+        $oldWeb = '';
         $slugIn = slug_input(post('slug')) !== '' ? slug_input(post('slug')) : $signup['slug'];
         pq('DELETE FROM signups WHERE at < ?', [time() - 86400]);
         if (post('website') !== '') {
@@ -353,9 +352,6 @@ if (isset($steps[$PATH])) {
         if ($prep && ($signup['ico'] ?? '') === '') {
             $errors[] = 'Abychom web mohli připravit (výbor z rejstříku, jednotky z katastru), potřebujeme IČO společenství. Doplňte ho v prvním kroku, nebo založte web hned sami.';
             signup_stat('chyba:ico');
-        }
-        if ($prep && post('old_web') !== '' && $oldWeb === '') {
-            $errors[] = 'Adresa dosavadního webu není platná (např. www.svj-zahradni.cz). Pole můžete nechat prázdné.';
         }
         if (!$prep && ($problem = password_problem($pass, $email, $person))) {
             $errors[] = $problem;

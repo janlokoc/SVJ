@@ -22,11 +22,15 @@ final class SignupEditionTest extends TestCase
     public function testEditionButtonsCarryChoice(): void
     {
         $root = dirname(__DIR__, 2);
+        // Od 12/2026 vzniká každý web v edici Zdarma: tlačítka u edic vedou na registraci bez volby edice.
         foreach (['app/views/platform/_editions.php', 'app/views/platform/landing.php'] as $f) {
-            $this->assertStringContainsString("'/registrace' . (\$ek !== 'free' ? '?edice=' . \$ek : '?edice=free')", (string) file_get_contents("$root/$f"), $f);
+            $src = (string) file_get_contents("$root/$f");
+            $this->assertStringNotContainsString('?edice=', $src, $f);
+            $this->assertStringContainsString("url('/registrace')", $src, $f);
         }
         $site = (string) file_get_contents("$root/app/platform_site.php");
-        $this->assertStringContainsString("edition_trial_start(tenant_row(\$slug), \$signupEdition)", $site);
+        $this->assertStringContainsString("unset(\$_SESSION['signup_edition']);", $site);
+        $this->assertStringNotContainsString("\$_SESSION['signup_edition'] = ", $site, 'odkaz ?edice= ani úzká nabídka edici nezvolí');
     }
 
     public function testWizardShowsChosenEdition(): void

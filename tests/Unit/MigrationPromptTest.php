@@ -28,15 +28,24 @@ final class MigrationPromptTest extends TestCase
         $this->assertStringContainsString("querySelectorAll('[data-old-web]')", (string) file_get_contents($root . '/assets/app.js'));
     }
 
-    /** Od 12/2026 je převod za Vás zdarma v každé edici: věta „Netroufáte si?“ nenabízí cenu ani Premium. */
+    /** Od 12/2026 převod za Vás jen v zaplaceném Standardu a Premium; Zdarma (i se zkouškou edice) si převede sám s AI. */
     public function testOfferNoteByEdition(): void
     {
         $base = ['slug' => 'dum', 'billing' => 1, 'demo' => 0, 'founding' => '', 'paid_until' => '', 'plan' => '', 'trial_ends' => '', 'trial_plan' => '', 'trial_used' => ''];
-        foreach ([$base, ['plan' => 'premium', 'paid_until' => date('Y-m-d', strtotime('+200 day'))] + $base, ['trial_ends' => date('Y-m-d', strtotime('+30 day')), 'trial_plan' => 'premium'] + $base] as $t) {
+        $paid = ['plan' => 'premium', 'paid_until' => date('Y-m-d', strtotime('+200 day'))] + $base;
+        $trial = ['trial_ends' => date('Y-m-d', strtotime('+30 day')), 'trial_plan' => 'premium'] + $base;
+        $this->assertTrue(migration_allowed($paid));
+        $this->assertTrue(migration_allowed(['plan' => 'standard'] + $paid));
+        $this->assertTrue(migration_allowed(['billing' => 0] + $base), 'web bez placení domluvený s provozovatelem');
+        $this->assertFalse(migration_allowed($base), 'edice Zdarma');
+        $this->assertFalse(migration_allowed($trial), 'zkouška edice nestačí – převod jen zaplaceným domům');
+        $this->assertStringContainsString('Ve Vaší edici převod za Vás uděláme v ceně.', migration_offer_note($paid));
+        foreach ([$base, $trial] as $t) {
             $note = migration_offer_note($t);
-            $this->assertStringContainsString('Převod za Vás uděláme zdarma, v kterékoli edici.', $note);
-            $this->assertStringNotContainsString('Kč', $note);
-            $this->assertStringNotContainsString('Premium', $note);
+            $this->assertStringContainsString('převedete sami s AI asistentem', $note);
+            $this->assertStringNotContainsString('Požádat o převod', $note);
         }
+        $root = dirname(__DIR__, 2);
+        $this->assertStringContainsString('if (!migration_allowed($t)) {', (string) file_get_contents($root . '/app/routes_billing.php'), 'objednávku převodu ověřuje i server');
     }
 }

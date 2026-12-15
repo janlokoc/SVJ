@@ -40,8 +40,9 @@ final class LandingToneTest extends TestCase
         $this->assertNotFalse($pos);
         $this->assertLessThan(strpos($src, 'id="odecty"'), $pos, 'cena je v úvodu, ne až u ceníku');
         $line = substr($src, $pos, 500);
-        $this->assertStringContainsString('edition_price($ek)', $line, 'částky se neopisují ručně');
-        $this->assertStringContainsString('ceny bez DPH', $line);
+        $this->assertStringContainsString("edition_price('standard')", $line, 'částky se neopisují ručně');
+        $this->assertStringContainsString('ročně bez DPH', $line);
+        $this->assertStringContainsString(' navždy.', $line, 'úvod vede do edice Zdarma, placené edice jen jednou větou (12/2026)');
         $this->assertStringContainsString('href="#cenik"', $line);
         $this->assertStringContainsString('id="cenik"', $src);
     }

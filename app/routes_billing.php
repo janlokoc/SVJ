@@ -330,6 +330,10 @@ $route('POST', '/admin/predplatne/prevod', function () {
     if ($action !== 'order' || ($m && $m['status'] !== 'done')) {
         redirect('/admin/predplatne#prevod');
     }
+    if (!migration_allowed($t)) {
+        flash('Převod za Vás děláme v zaplacených edicích Standard a Premium. V edici Zdarma si obsah převedete sami s AI asistentem v části Převod ze starého webu.', 'error');
+        redirect('/admin/prevod');
+    }
     $url = trim(post('url'));
     if ($url !== '' && !preg_match('~^https?://~i', $url)) {
         $url = 'https://' . $url;

@@ -196,7 +196,10 @@
       <?php endif ?>
     <?php else: ?>
       <?php if ($migration): ?><div class="flash flash-ok">Převod z <?= e(migration_source($migration)) ?> byl dokončen <?= cz_date($migration['done_at']) ?>.<?= $migration['done_note'] !== '' ? ' ' . e($migration['done_note']) : '' ?></div><?php endif ?>
-      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás – <strong>zdarma</strong>, v kterékoli edici.</p>
+      <?php if (function_exists('migration_allowed') && !migration_allowed(tenant_row(TENANT))): ?>
+      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? V edici Zdarma si ho převedete sami s AI asistentem: na stránce <a href="<?= url('/admin/prevod') ?>">Převod ze starého webu</a> je postup krok za krokem a AI se platí z kreditu služeb. Převod za Vás děláme v zaplacených edicích Standard a Premium, v ceně.</p>
+      <?php else: ?>
+      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás – ve Vaší edici <strong>v ceně</strong>.</p>
       <div class="req-box">
         <strong>Co k převodu potřebujeme</strong>
         <ol>
@@ -229,8 +232,9 @@
           <label>Telefon (nepovinné) <input type="tel" name="contact_phone" value="<?= e($mf['contact_phone'] ?? '') ?>" maxlength="40"></label>
         </div>
         <label class="check"><input type="checkbox" name="rights" required> <span>Potvrzuji, že společenství má k obsahu starého webu práva a s jeho převodem souhlasí.</span></label>
-        <div class="actions"><button class="btn" type="submit"><?= $price > 0 ? 'Objednat převod za ' . money_czk($price) : 'Požádat o převod zdarma' ?></button></div>
+        <div class="actions"><button class="btn" type="submit"><?= $price > 0 ? 'Objednat převod za ' . money_czk($price) : 'Požádat o převod' ?></button></div>
       </form>
+      <?php endif ?>
     <?php endif ?>
   </div>
   <?php else: ?>

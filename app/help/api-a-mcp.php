@@ -4,7 +4,7 @@
   <li><strong>API – pro dodavatele a programy.</strong> Pro odečtovou firmu, účetní program nebo vlastní skript. Každý dostane <strong>vlastní klíč</strong>, který smí jen to, co mu zaškrtnete.</li>
 </ul>
 <?= help_fig('api-0-prehled.jpg', 'Nahoře na stránce API a napojení: vlevo MCP s adresou pro AI asistenta, vpravo API s adresou pro dodavatele.') ?>
-<p>Obsah starého webu si přes ně můžete převést sami – skriptem nebo s pomocí AI asistenta, bez objednávky převodu. Převod ze starého webu funguje ve všech edicích (i ve Zdarma); trvalé napojení dodavatelů přes API, AI asistentů přes MCP a webhooky jsou v edici Premium. Kdo si převod netroufne, tomu ho uděláme za 900 Kč bez DPH (zálohovou fakturou předem).</p>
+<p>Obsah starého webu si přes ně můžete převést sami – skriptem nebo s pomocí AI asistenta, bez objednávky převodu. Převod ze starého webu funguje ve všech edicích (i ve Zdarma); trvalé napojení dodavatelů přes API, AI asistentů přes MCP a webhooky jsou v edici Premium. V zaplacených edicích Standard a Premium převod na požádání uděláme za Vás, v ceně (Předplatné → Převod obsahu ze starého webu).</p>
 
 <h2>MCP: připojení AI asistenta – bez klíče</h2>
 <p>Asistentovi stačí dát adresu MCP serveru domu. Klíč se nikam nekopíruje: asistent Vás pošle na web domu, tam se přihlásíte a sami zaškrtnete, co smí. Přihlášení běží přes moderní standard OAuth 2.1 (s ochranou PKCE) – stejný princip jako „Přihlásit se účtem Google“: asistent nikdy nevidí Vaše heslo, dostane jen časově omezený přístup, který jde kdykoli zrušit.</p>

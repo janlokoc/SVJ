@@ -88,7 +88,7 @@ function service_why_reasons(): array
     $r = [
         ['Základ je zdarma navždy', 'Edice Zdarma nemá časový limit ani skryté poplatky. Placené edice si ' . PLAN_TRIAL_DAYS . ' dní vyzkoušíte bez platby.', url('/cenik'), 'Ceník a srovnání edic'],
         ['Ceny znáte předem', ucfirst(platform_price_line()) . '. Cena nezávisí na počtu plateb ani na tom, kolik vlastníků web používá, a z plateb vlastníků si nic nebereme.', url('/cenik'), 'Ceník'],
-        ['Web připravíme za Vás', 'Stačí IČO a e-mail. Název, adresu a členy výboru načteme z veřejného rejstříku a odkaz k prvnímu přihlášení pošleme obvykle do jednoho pracovního dne. Převod dokumentů ze starého webu je zdarma.', url('/jak-zacit'), 'Jak začít'],
+        ['Web připravíme za Vás', 'Stačí IČO a e-mail. Název, adresu a členy výboru načteme z veřejného rejstříku a odkaz k prvnímu přihlášení pošleme obvykle do jednoho pracovního dne. Obsah starého webu si převedete sami s AI asistentem; v zaplacených edicích ho převedeme za Vás.', url('/jak-zacit'), 'Jak začít'],
         ['Data jsou Vaše', 'Každý dům má data oddělená od ostatních. Výbor si je může kdykoli stáhnout a při odchodu si je odnese; nikomu je neprodáváme.', url('/bezpecnost'), 'Bezpečnost a ochrana dat'],
         ['Web pro sousedy i nástroj pro výbor', 'Veřejný web domu s aktualitami a dokumenty a k němu administrace: shromáždění s hlasováním podle podílů, platby, revize, závady a měsíční informace o spotřebě.', url('/funkce'), 'Přehled všech funkcí'],
         ['Vidíte, co se mění', 'Každou novou funkci a opravu zapisujeme s datem. Plánované odstávky ohlašujeme předem a cílíme na dostupnost 99,5 % měsíčně.', url('/novinky'), 'Novinky a stav služby'],
