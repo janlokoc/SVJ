@@ -19,10 +19,9 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 <section class="lpx-hero">
   <div class="wrap lpx-hero-grid">
     <div class="lpx-hero-text">
-      <?php /* Nadpis jmenuje starost výboru (povinnosti a lhůty) a podnadpis nejbližší termín. Je to odhad provozovatele z 12/2026,
+      <?php /* Nadpis jmenuje starost výboru (povinnosti a lhůty); pod ním rovnou odstavec o edici Zdarma (podnadpis s termínem 1. 1. 2027 zrušen 12/2026). Je to odhad provozovatele z 12/2026,
          dokud ho nepotvrdí nebo nevyvrátí rozhovory s výbory (konzole → Co je potřeba zařídit → Rozhovory s výbory). */ ?>
       <h1>Povinnosti výboru SVJ pohlídá web za Vás.</h1>
-      <p class="lpx-lead">Od 1. 1. 2027 k nim přibývá měsíční informace o spotřebě tepla a teplé vody. Web ji obyvatelům rozešle a zapíše, komu a kdy odešla. Zvládne i shromáždění s hlasováním podle podílů, revize a dokumenty.</p>
       <?php /* Edice Zdarma = zákonné povinnosti výboru (rozhodnutí provozovatele 12/2026); hlavní výhoda proti zavedeným firmám. */ ?>
       <p class="lpx-free"><strong>Zákonné povinnosti výboru zdarma, bez časového omezení.</strong> Edice Zdarma hlídá revize a kontroly, úkoly a usnesení,
         připraví zápis ze shromáždění, rozešle měsíční informaci o spotřebě i vyúčtování služeb s dokladem o doručení a lhůtou na námitky.

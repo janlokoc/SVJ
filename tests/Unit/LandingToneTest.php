@@ -52,8 +52,8 @@ final class LandingToneTest extends TestCase
     {
         $src = $this->src();
         $this->assertStringContainsString('<h1>Povinnosti výboru SVJ pohlídá web za Vás.</h1>', $src);
-        $lead = substr($src, strpos($src, 'class="lpx-lead"'), 400);
-        $this->assertStringContainsString('1. 1. 2027', $lead);
+        $this->assertStringNotContainsString('class="lpx-lead"', $src, 'podnadpis zrušen 12/2026 – pod nadpisem je rovnou odstavec o edici Zdarma');
+        $this->assertLessThan(strpos($src, 'class="lpx-free"'), strpos($src, '<h1>'));
         $this->assertStringContainsString('základ je zdarma', $src);
     }
 
