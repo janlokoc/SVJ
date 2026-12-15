@@ -15,7 +15,7 @@ function home_for_me(): array
     $units = my_unit_ids();
     $in = $units ? implode(',', array_map('intval', $units)) : '0';
     $now = date('Y-m-d H:i:s');
-    if (feature_on('hlasovani') && $units) {
+    if (feature_on('hlasovani') && $units && (user()['kind'] ?? 'owner') !== 'tenant') {   // nájemník hlasovat nemůže (hlasují vlastníci za své jednotky)
         foreach (all("SELECT p.id, p.title, p.closes_at FROM polls p WHERE p.published = 1 AND p.online = 1 AND p.opens_at <= ? AND p.closes_at >= ?
             AND NOT EXISTS (SELECT 1 FROM poll_items i JOIN poll_votes v ON v.item_id = i.id WHERE i.poll_id = p.id AND v.unit_id IN ($in)) ORDER BY p.closes_at LIMIT 3", [$now, $now]) as $p) {
             $out[] = ['Hlasování čeká na Váš hlas', $p['title'] . ' · do ' . cz_date($p['closes_at']), '/hlasovani/' . $p['id'], true];

@@ -111,4 +111,10 @@ final class CestyKWebuTest extends TestCase
     {
         $this->assertStringNotContainsString('signup-help-demo', self::view('app/views/platform/signup.php'));
     }
+
+    /** Nájemníkovi úvod nenabízí „Hlasování čeká na Váš hlas“ – hlasovat může jen vlastník (chyba nalezená v ukázce 12/2026). */
+    public function testTenantHomeDoesNotAskForVote(): void
+    {
+        $this->assertStringContainsString("feature_on('hlasovani') && \$units && (user()['kind'] ?? 'owner') !== 'tenant'", self::view('app/routes_public.php'));
+    }
 }
