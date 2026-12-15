@@ -952,6 +952,13 @@ document.querySelectorAll('[data-try]').forEach((form) => {
   });
 })();
 
+// Menu administrace: klepnutí na jinou oblast (např. Přehled) rovnou otevře její první stránku – dřív se oblast jen rozbalila
+// a bylo potřeba klepnout znovu. Oblast, ve které správce je, se dál rozbaluje a sbaluje.
+document.querySelectorAll('details.admin-area[data-area-href] > summary').forEach((s) => s.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) { window.open(s.parentElement.dataset.areaHref, '_blank'); e.preventDefault(); return; }
+  e.preventDefault(); location.href = s.parentElement.dataset.areaHref;
+}));
+
 // Tlačítko, které vyplní pole (např. jméno ze seznamu členů výboru)
 document.querySelectorAll('[data-fill-target]').forEach((b) => b.addEventListener('click', () => {
   const f = document.querySelector(b.dataset.fillTarget); if (!f) return;

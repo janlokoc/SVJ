@@ -118,4 +118,11 @@ final class CestyKWebuTest extends TestCase
     {
         $this->assertStringContainsString("feature_on('hlasovani') && \$units && (user()['kind'] ?? 'owner') !== 'tenant'", self::view('app/routes_public.php'));
     }
+
+    /** Menu administrace: klepnutí na jinou oblast (Přehled…) rovnou otevře její první stránku, ne jen rozbalí menu (12/2026). */
+    public function testAdminAreaClickOpensFirstPage(): void
+    {
+        $this->assertStringContainsString("' data-area-href=\"' . e(url(\$areaFirst(\$ak))) . '\"'", self::view('app/views/layout.php'));
+        $this->assertStringContainsString("details.admin-area[data-area-href] > summary", self::view('assets/app.js'));
+    }
 }
