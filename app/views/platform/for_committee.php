@@ -28,6 +28,12 @@ $copyId = 'vyboru-text'; ?>
       <h3><?= e($house !== '' ? $house : 'Náš dům') ?> může mít vlastní web</h3>
       <p class="lf-lead">Oznámení, dokumenty, hlášení závad, hlasování a revize na jednom místě. Výboru web hlídá zákonné povinnosti. Základ je zdarma bez časového omezení.</p>
     </div>
+    <ul class="lf-benefits">
+      <li><span class="lf-num">1</span><strong>Oznámení a dokumenty</strong><span>Na jednom místě, i v telefonu. Nic se neztratí na nástěnce.</span></li>
+      <li><span class="lf-num">2</span><strong>Hlášení závad</strong><span>Obyvatelé nahlásí závadu z telefonu, výbor vidí, co je vyřízené.</span></li>
+      <li><span class="lf-num">3</span><strong>Hlasování a shromáždění</strong><span>Pozvánky, hlasování podle podílů a zápis bez papírování.</span></li>
+      <li><span class="lf-num">4</span><strong>Hlídání povinností</strong><span>Revize, lhůty a roční povinnosti výboru web připomene sám.</span></li>
+    </ul>
     <div class="lf-bottom">
       <div class="lf-committee"><h4>Prohlédněte si ukázku<?= $house !== '' ? ' s názvem našeho domu' : '' ?></h4><p>Bez registrace, nic se neukládá. Naskenujte kód telefonem, nebo otevřete adresu:<br><strong><?= e($demoUrl) ?></strong></p></div>
       <div class="lf-qr"><?= qr_svg($demoUrl, 'QR kód s odkazem na ukázku') ?><span>Ukázka webu</span></div>

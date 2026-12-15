@@ -7,7 +7,7 @@
     <?php foreach ([
         'host' => ['Návštěvník bez účtu', 'Co uvidí kdokoli, kdo web otevře: úvodní stránka, veřejné aktuality a dokumenty, kontakty na výbor a havarijní čísla. Neveřejné věci zůstanou skryté.', 'Prohlédnout jako návštěvník'],
         'resident' => ['Vlastník bytu', 'Co vidí vlastník po přihlášení: hlasování, ankety, hlášení závad, platby a vyúčtování jednotky, termíny, zprávy a dokumenty pro obyvatele i jen pro vlastníky.', 'Vstoupit jako vlastník'],
-        'tenant' => ['Nájemník', 'Co vidí nájemník: hlášení závad, termíny, zprávy a dokumenty pro obyvatele. Hlasování a obsah jen pro vlastníky neuvidí.', 'Vstoupit jako nájemník'],
+        'tenant' => ['Nájemník', 'Co vidí nájemník: hlášení závad, termíny, zprávy a dokumenty pro obyvatele. Výsledky hlasování vidí, hlasovat nemůže; aktuality a dokumenty jen pro vlastníky neuvidí.', 'Vstoupit jako nájemník'],
         'admin' => ['Přihlášený správce (výbor)', 'Celá administrace: obsah webu, uživatelé a jednotky, hromadné e-maily, hlasování, revize, úkoly, nastavení vzhledu a průvodce nastavením.', 'Vstoupit jako správce'],
     ] as $role => [$title, $desc, $btn]): ?>
     <form method="post" action="<?= url('/demo-prihlaseni') ?>" class="card<?= $now === $role ? ' is-current' : '' ?>"><?= csrf_field() ?><input type="hidden" name="jako" value="<?= $role ?>">
