@@ -89,7 +89,8 @@ const CATEGORIES = [
 ];
 const CONTACT_GROUPS = ['vybor' => 'Výbor SVJ', 'sprava' => 'Správa a účetnictví', 'havarie' => 'Havarijní servis'];
 const TICKET_STATUS = ['new' => 'Nová', 'in_progress' => 'Řeší se', 'done' => 'Vyřešeno'];
-const VISIBILITY = ['public' => 'Veřejné', 'residents' => 'Jen pro přihlášené'];
+// „Jen vlastníci“ (12/2026): uloženo jako visibility = 'residents' + owners_only = 1 (sloupec doplní owners_only_ready()).
+const VISIBILITY = ['public' => 'Veřejné', 'residents' => 'Jen pro přihlášené', 'owners' => 'Jen vlastníci'];
 /** Druh jednotky (z katastru, nebo odhad podle podílu při importu; správce ho může změnit). */
 const UNIT_KINDS = ['byt' => 'Byt', 'garaz' => 'Garáž', 'nebyt' => 'Nebytový prostor (obchod, kancelář, sklep…)'];
 /** Podíl „141/2500“ v procentech (5.64), nebo null. */
@@ -1321,10 +1322,59 @@ function require_admin(): array
     }
     return $u;
 }
-/** SQL podmínka viditelnosti pro aktuálního návštěvníka. */
+/** SQL podmínka viditelnosti aktualit pro aktuálního návštěvníka (nájemník nevidí obsah „Jen vlastníci“). */
 function vis_sql(string $alias = ''): string
 {
-    return user() ? '1=1' : ($alias ? "$alias." : '') . "visibility = 'public'";
+    $a = $alias ? "$alias." : '';
+    if (!user()) {
+        return "{$a}visibility = 'public'";
+    }
+    owners_only_ready();
+    return viewer_is_tenant() ? "{$a}owners_only = 0" : '1=1';
+}
+/** Přihlášený je nájemník (ne správce): nevidí aktuality a dokumenty „Jen vlastníci“ a nedostává k nim upozornění. */
+function viewer_is_tenant(?array $u = null): bool
+{
+    $u ??= user();
+    return $u !== null && ($u['role'] ?? '') !== 'admin' && ($u['kind'] ?? '') === 'tenant';
+}
+/** Sloupec owners_only u aktualit a dokumentů (12/2026), doplní se při prvním použití. */
+function owners_only_ready(?PDO $pdo = null): void
+{
+    static $done = [];
+    $pdo ??= db();
+    if (isset($done[spl_object_id($pdo)])) {
+        return;
+    }
+    $done[spl_object_id($pdo)] = true;
+    $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+    foreach (['posts', 'documents'] as $t) {
+        $cols = $mysql ? array_column($pdo->query("SHOW COLUMNS FROM $t")->fetchAll(PDO::FETCH_ASSOC), 'Field')
+            : array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if ($cols && !in_array('owners_only', $cols, true)) {
+            $pdo->exec("ALTER TABLE $t ADD COLUMN owners_only " . ($mysql ? 'TINYINT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0'));
+        }
+    }
+}
+/** Volba ve formuláři (klíč VISIBILITY) → [visibility, owners_only] k uložení. */
+function vis_store(string $key): array
+{
+    return match ($key) { 'owners' => ['residents', 1], 'residents' => ['residents', 0], default => ['public', 0] };
+}
+/** Uložený řádek (nebo rozpracovaný formulář) → klíč VISIBILITY. */
+function vis_key(array $row): string
+{
+    $v = (string) ($row['visibility'] ?? 'public');
+    return $v === 'owners' || !empty($row['owners_only']) ? 'owners' : ($v === 'residents' ? 'residents' : 'public');
+}
+/** Z uživatelů vybere ty, kterým obsah s danou viditelností smí přijít (u „Jen vlastníci“ bez nájemníků). */
+function vis_recipient_ids(array $ids, string $key): array
+{
+    $ids = array_values(array_filter(array_map('intval', $ids)));
+    if ($key !== 'owners' || !$ids) {
+        return $ids;
+    }
+    return array_map('intval', array_column(all("SELECT id FROM users WHERE id IN (" . implode(',', $ids) . ") AND (role = 'admin' OR kind <> 'tenant')"), 'id'));
 }
 function csrf_token(): string
 {

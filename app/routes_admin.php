@@ -55,6 +55,8 @@ $postForm = function (int $id = 0) {
     $admin = require_admin();
     $post = $id ? (one('SELECT * FROM posts WHERE id = ?', [$id]) ?? not_found())
         : ['id' => 0, 'title' => '', 'body' => '', 'visibility' => 'public', 'pinned' => 0, 'published_at' => date('Y-m-d')];
+    $post['visibility'] = vis_key($post);   // klíč volby (public / residents / owners), ukládá se přes vis_store()
+    owners_only_ready();
     $selected = $id ? array_map('intval', array_column(all('SELECT document_id FROM post_documents WHERE post_id = ?', [$id]), 'document_id')) : [];
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
@@ -99,20 +101,21 @@ $postForm = function (int $id = 0) {
             }
         }
         if (!$errors) {
-            $args = [$post['title'], $post['body'], $post['visibility'], $post['pinned'], $post['published_at']];
+            [$vis, $own] = vis_store($post['visibility']);
+            $args = [$post['title'], $post['body'], $vis, $post['pinned'], $post['published_at'], $own];
             if ($id) {
                 post_mark_edited(one('SELECT * FROM posts WHERE id = ?', [$id]), $post['title'], $post['body']);
-                q('UPDATE posts SET title = ?, body = ?, visibility = ?, pinned = ?, published_at = ? WHERE id = ?', [...$args, $id]);
+                q('UPDATE posts SET title = ?, body = ?, visibility = ?, pinned = ?, published_at = ?, owners_only = ? WHERE id = ?', [...$args, $id]);
             } else {
-                q('INSERT INTO posts (title, body, visibility, pinned, published_at, author_id) VALUES (?,?,?,?,?,?)', [...$args, $admin['id']]);
+                q('INSERT INTO posts (title, body, visibility, pinned, published_at, owners_only, author_id) VALUES (?,?,?,?,?,?,?)', [...$args, $admin['id']]);
                 $id = (int) db()->lastInsertId();
                 if ($post['published_at'] <= date('Y-m-d')) {
-                    push_notify(array_diff(push_all_user_ids(), [(int) $admin['id']]), site('name'), 'Nová aktualita: ' . $post['title'], '/aktuality/' . $id);
+                    push_notify(vis_recipient_ids(array_diff(push_all_user_ids(), [(int) $admin['id']]), $post['visibility']), site('name'), 'Nová aktualita: ' . $post['title'], '/aktuality/' . $id);
                 }
             }
             foreach ($new as [$filename, $orig, $size]) {
-                q('INSERT INTO documents (title, category, visibility, filename, original_name, size, doc_date) VALUES (?,?,?,?,?,?,?)',
-                    [pathinfo($orig, PATHINFO_FILENAME), 'oznameni', $post['visibility'], $filename, $orig, $size, $post['published_at']]);
+                q('INSERT INTO documents (title, category, visibility, owners_only, filename, original_name, size, doc_date) VALUES (?,?,?,?,?,?,?,?)',
+                    [pathinfo($orig, PATHINFO_FILENAME), 'oznameni', $vis, $own, $filename, $orig, $size, $post['published_at']]);
                 $selected[] = (int) db()->lastInsertId();
             }
             q('DELETE FROM post_documents WHERE post_id = ?', [$id]);
@@ -164,6 +167,8 @@ $docForm = function (int $id = 0) {
     require_admin();
     $doc = $id ? (one('SELECT * FROM documents WHERE id = ?', [$id]) ?? not_found())
         : ['id' => 0, 'title' => '', 'category' => 'oznameni', 'visibility' => 'public', 'doc_date' => date('Y-m-d'), 'filename' => null, 'original_name' => '', 'external_url' => null, 'unit_id' => null];
+    $doc['visibility'] = vis_key($doc);
+    owners_only_ready();
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
         $doc = array_merge($doc, [
@@ -174,7 +179,7 @@ $docForm = function (int $id = 0) {
             'unit_id' => val('SELECT id FROM units WHERE id = ?', [(int) post('unit_id')]) ?: null,
         ]);
         if ($doc['unit_id']) {
-            $doc['visibility'] = 'residents';   // dokument jednotky není nikdy veřejný
+            $doc['visibility'] = $doc['visibility'] === 'owners' ? 'owners' : 'residents';   // dokument jednotky není nikdy veřejný
         }
         if ($doc['doc_date'] !== null && !valid_date($doc['doc_date'])) {
             $errors[] = 'Zadejte platné datum, nebo pole nechte prázdné.';
@@ -194,14 +199,15 @@ $docForm = function (int $id = 0) {
             if ($doc['title'] === '') {
                 $doc['title'] = $up ? pathinfo($up[1], PATHINFO_FILENAME) : ($doc['original_name'] ?: 'Dokument');
             }
+            [$vis, $own] = vis_store($doc['visibility']);
             if ($id) {
-                q('UPDATE documents SET title = ?, category = ?, visibility = ?, doc_date = ?, unit_id = ? WHERE id = ?', [$doc['title'], $doc['category'], $doc['visibility'], $doc['doc_date'], $doc['unit_id'], $id]);
+                q('UPDATE documents SET title = ?, category = ?, visibility = ?, owners_only = ?, doc_date = ?, unit_id = ? WHERE id = ?', [$doc['title'], $doc['category'], $vis, $own, $doc['doc_date'], $doc['unit_id'], $id]);
                 if ($up) {
                     docver_add($id, $up);   // předchozí soubor zůstane v historii verzí (app/ext/docver_lib.php)
                 }
             } else {
-                q('INSERT INTO documents (title, category, visibility, doc_date, filename, original_name, size, unit_id) VALUES (?,?,?,?,?,?,?,?)',
-                    [$doc['title'], $doc['category'], $doc['visibility'], $doc['doc_date'], $up[0], $up[1], $up[2], $doc['unit_id']]);
+                q('INSERT INTO documents (title, category, visibility, owners_only, doc_date, filename, original_name, size, unit_id) VALUES (?,?,?,?,?,?,?,?,?)',
+                    [$doc['title'], $doc['category'], $vis, $own, $doc['doc_date'], $up[0], $up[1], $up[2], $doc['unit_id']]);
                 flash('Dokument byl uložen.');
                 redirect(aidoc_after_upload((int) db()->lastInsertId()));   // AI blok F: nabídne údaje z dokumentu
             }
@@ -222,7 +228,8 @@ $route('POST', '/admin/dokumenty/(\d+)/viditelnost', function (int $id) {
     $d = one('SELECT * FROM documents WHERE id = ?', [$id]) ?? not_found();
     $vis = post('visibility') === 'residents' ? 'residents' : 'public';
     if (!$d['unit_id']) {
-        q('UPDATE documents SET visibility = ? WHERE id = ?', [$vis, $id]);
+        owners_only_ready();
+        q('UPDATE documents SET visibility = ?, owners_only = 0 WHERE id = ?', [$vis, $id]);
         flash('„' . $d['title'] . '“ je teď ' . ($vis === 'public' ? 'veřejný – uvidí ho každý návštěvník webu.' : 'jen pro přihlášené obyvatele.'));
     }
     redirect('/admin/dokumenty' . (isset($_GET['kategorie']) ? '?kategorie=' . rawurlencode((string) $_GET['kategorie']) : ''));
@@ -233,8 +240,9 @@ $route('POST', '/admin/dokumenty/viditelnost-hromadne', function () {
     $vis = post('visibility') === 'residents' ? 'residents' : 'public';
     $ids = array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['ids'] ?? [])))));
     $n = 0;
+    owners_only_ready();
     foreach (array_slice($ids, 0, 1000) as $id) {
-        $n += q('UPDATE documents SET visibility = ? WHERE id = ? AND unit_id IS NULL', [$vis, $id])->rowCount();
+        $n += q('UPDATE documents SET visibility = ?, owners_only = 0 WHERE id = ? AND unit_id IS NULL', [$vis, $id])->rowCount();
     }
     if ($n) {
         audit('Dokumenty: hromadná změna viditelnosti', $n . ' × ' . VISIBILITY[$vis]);

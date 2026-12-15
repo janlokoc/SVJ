@@ -37,14 +37,16 @@ function doc_scope_sql(string $alias = '', bool $openable = false): string
         return "{$a}visibility = 'public' AND {$a}unit_id IS NULL";
     }
     $mine = my_unit_ids();
-    return "({$a}unit_id IS NULL" . ($mine ? " OR {$a}unit_id IN (" . implode(',', array_map('intval', $mine)) . ')' : '') . ')';
+    owners_only_ready();
+    $own = viewer_is_tenant() ? " AND {$a}owners_only = 0" : '';
+    return "(({$a}unit_id IS NULL$own)" . ($mine ? " OR {$a}unit_id IN (" . implode(',', array_map('intval', $mine)) . ')' : '') . ')';
 }
 function can_open_document(array $d): bool
 {
     if ($d['unit_id']) {
         return user() && (is_admin() || in_array((int) $d['unit_id'], my_unit_ids(), true));
     }
-    return $d['visibility'] === 'public' || user() !== null;
+    return $d['visibility'] === 'public' || (user() !== null && !(!empty($d['owners_only']) && viewer_is_tenant()));
 }
 
 // ---------- Hlasování ----------

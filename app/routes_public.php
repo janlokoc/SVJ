@@ -73,6 +73,9 @@ $route('GET', '/aktuality/(\d+)', function (int $id) {
     }
     if ($post['visibility'] === 'residents') {
         require_login();
+        if (!empty($post['owners_only']) && viewer_is_tenant()) {
+            not_found();   // „Jen vlastníci“: nájemník aktualitu nevidí
+        }
     }
     $post = aif_tr_one('post', $post);   // AI blok F: strojový překlad do jazyka stránky (uložený, bez volání AI)
     render('post', ['title' => $post['title'], 'post' => $post, 'docs' => post_documents($id)]);

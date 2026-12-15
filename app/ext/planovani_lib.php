@@ -177,18 +177,20 @@ function sched_exec(array $item): array
         return [$res['id'], $res['failed'] && !$res['sent'] ? 'Zprávu se nepodařilo odeslat nikomu.' : null];
     }
     if ($item['kind'] === 'post') {
-        $vis = isset(VISIBILITY[$d['visibility'] ?? '']) ? $d['visibility'] : 'public';
+        $visKey = isset(VISIBILITY[$d['visibility'] ?? '']) ? $d['visibility'] : 'public';
+        [$vis, $own] = vis_store($visKey);
+        owners_only_ready();
         $today = date('Y-m-d');
-        q('INSERT INTO posts (title, body, visibility, pinned, published_at, author_id) VALUES (?,?,?,?,?,?)',
-            [(string) $d['title'], (string) ($d['body'] ?? ''), $vis, empty($d['pinned']) ? 0 : 1, $today, $by ?: null]);
+        q('INSERT INTO posts (title, body, visibility, owners_only, pinned, published_at, author_id) VALUES (?,?,?,?,?,?,?)',
+            [(string) $d['title'], (string) ($d['body'] ?? ''), $vis, $own, empty($d['pinned']) ? 0 : 1, $today, $by ?: null]);
         $postId = (int) db()->lastInsertId();
         $docs = array_map('intval', (array) ($d['documents'] ?? []));
         foreach ((array) ($d['uploads'] ?? []) as [$filename, $orig, $size]) {
             if (!is_file(UPLOAD_DIR . '/' . basename((string) $filename))) {
                 continue;
             }
-            q('INSERT INTO documents (title, category, visibility, filename, original_name, size, doc_date) VALUES (?,?,?,?,?,?,?)',
-                [pathinfo((string) $orig, PATHINFO_FILENAME), 'oznameni', $vis, basename((string) $filename), (string) $orig, (int) $size, $today]);
+            q('INSERT INTO documents (title, category, visibility, owners_only, filename, original_name, size, doc_date) VALUES (?,?,?,?,?,?,?,?)',
+                [pathinfo((string) $orig, PATHINFO_FILENAME), 'oznameni', $vis, $own, basename((string) $filename), (string) $orig, (int) $size, $today]);
             $docs[] = (int) db()->lastInsertId();
         }
         foreach (array_unique($docs) as $docId) {
@@ -196,7 +198,7 @@ function sched_exec(array $item): array
                 q('INSERT INTO post_documents (post_id, document_id) VALUES (?,?)', [$postId, $docId]);
             }
         }
-        push_notify(array_diff(push_all_user_ids(), [$by]), site('name'), 'Nová aktualita: ' . $d['title'], '/aktuality/' . $postId);
+        push_notify(vis_recipient_ids(array_diff(push_all_user_ids(), [$by]), $visKey), site('name'), 'Nová aktualita: ' . $d['title'], '/aktuality/' . $postId);
         function_exists('aif_tr_queue') && aif_tr_queue('post', $postId);   // AI blok F: překlad při zveřejnění
         audit('Naplánovaná aktualita zveřejněna', (string) $d['title'], $by ?: null);
         return [$postId, null];

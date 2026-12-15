@@ -219,10 +219,12 @@ function digest_for(array $u, string $since): array
     $today = date('Y-m-d');
     $d = ['posts' => [], 'docs' => [], 'events' => [], 'polls' => [], 'surveys' => [], 'tickets' => [], 'ticket_news' => false];
     if (feature_on('aktuality')) {
-        $d['posts'] = all('SELECT id, title, published_at FROM posts WHERE published_at > ? AND published_at <= ? ORDER BY published_at DESC, id DESC LIMIT 10', [$since, date('Y-m-d H:i:s')]);
+        owners_only_ready();
+        $d['posts'] = all('SELECT id, title, published_at FROM posts WHERE published_at > ? AND published_at <= ?' . (viewer_is_tenant($u) ? ' AND owners_only = 0' : '') . ' ORDER BY published_at DESC, id DESC LIMIT 10', [$since, date('Y-m-d H:i:s')]);
     }
     if (feature_on('dokumenty')) {
-        $scope = 'unit_id IS NULL' . ($units ? ' OR unit_id IN (' . implode(',', $units) . ')' : '');
+        owners_only_ready();
+        $scope = '(unit_id IS NULL' . (viewer_is_tenant($u) ? ' AND owners_only = 0' : '') . ')' . ($units ? ' OR unit_id IN (' . implode(',', $units) . ')' : '');
         $d['docs'] = all("SELECT id, title, unit_id FROM documents WHERE created_at > ? AND ($scope) ORDER BY created_at DESC, id DESC LIMIT 10", [$since]);
     }
     if (feature_on('terminy')) {

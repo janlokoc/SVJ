@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.15.3', 'date' => '2026-12-15', 'pending' => true, 'title' => 'Aktuality a dokumenty jen pro vlastníky', 'items' => [
+        ['new', 'U aktuality i dokumentu můžete zvolit „Jen vlastníci“. Nájemníci je na webu neuvidí a nepřijde jim k nim upozornění do telefonu ani zmínka v týdenním souhrnu.'],
+    ]],
     ['version' => '2026.12.15.2', 'date' => '2026-12-15', 'title' => 'Překlad oznámení do ukrajinštiny, angličtiny a vietnamštiny', 'items' => [
         ['new', 'U aktuality a hromadného e-mailu přidá AI pomocník pod český text překlad do ukrajinštiny, angličtiny nebo vietnamštiny. Funguje ve všech edicích a platí se z kreditu služeb; český text zůstane, jak jste ho napsali.'],
     ]],
