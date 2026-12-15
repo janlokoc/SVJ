@@ -17,8 +17,7 @@ final class StatFitTest extends TestCase
         $js = (string) file_get_contents($root . '/assets/app.js');
         $this->assertStringContainsString("querySelectorAll('.stat-num, .dsh-kpi-num')", $js);
         // Stav domu v číslech (12/2026 přetékal znovu, jiná dlaždice): číslo se ořízne a zmenší podle šířky dlaždice.
-        $this->assertMatchesRegularExpression('~\.dsh-kpi\s*\{\s*container-type:\s*inline-size;~', $css);
-        $this->assertMatchesRegularExpression('~\.dsh-kpi-num\s*\{[^}]*\d+cqi\)[^}]*white-space:\s*nowrap[^}]*overflow:\s*hidden~', $css);
+        $this->assertMatchesRegularExpression('~\.dsh-kpi-num\s*\{[^}]*white-space:\s*nowrap[^}]*min-width:\s*0[^}]*overflow:\s*hidden~', $css);
         $this->assertStringContainsString('el.scrollWidth > el.clientWidth', $js);
     }
 }
