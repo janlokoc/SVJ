@@ -180,7 +180,7 @@
     "checks": 37,
     "steps": [
       "Administrace → Shromáždění online: povoleno pro dům i ověření kódem z e-mailu; stránka nabízí vzorové ustanovení stanov.",
-      "U termínu ve Standardu i Premium je online forma v ceně (žádná cena); v edici Zdarma web u formy napíše, že jedno online nebo hybridní shromáždění v kalendářním roce je zdarma a další jsou v edici Standard a Premium. U tlačítka Vytvořit místnost Jitsi web upozorní, že předsedající se k Jitsi přihlásí účtem Google, GitHub nebo Facebook.",
+      "U termínu ve Standardu i Premium je online forma v ceně (žádná cena); v edici Zdarma také bez ceny a bez zvláštního limitu pro online formu (edice omezuje jen počet shromáždění a hlasování za rok dohromady). U tlačítka Vytvořit místnost Jitsi web upozorní, že předsedající se k Jitsi přihlásí účtem Google, GitHub nebo Facebook.",
       "U termínu: forma Hybridní, „Vytvořit místnost Jitsi“ doplnilo adresu meet.jit.si s náhodným názvem; bez potvrzení stanov a bez článku stanov termín uložit nešel, s nimi ano.",
       "Vlastník v den konání klikl na „Připojit se online“, zadal kód z e-mailu; web ho zapsal do prezence za jednotku 12A/2 a videohovor otevřel v nové kartě.",
       "V Prezenci na místě se online přítomnost a součet podílů obnovily samy (bez načtení stránky); seznam připojení ukazuje kdo, kdy, ověření a IP adresu.",
