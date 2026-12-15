@@ -59,6 +59,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
         <li>Web běží hned po založení, nic se neinstaluje</li>
         <li>Data si kdykoli stáhnete a web můžete zrušit</li>
       </ul>
+      <p class="hint">Nejste ve výboru? <a href="<?= url('/registrace/pro-vybor') ?>">Pošlete výboru odkaz na ukázku</a></p>
       <?php else: ?><p class="lp-note">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
       <?php /* Kdo za službou stojí a jak se domluvit osobně (konzole → Obchod → Kdo za tím stojí); bez vyplněných údajů se nic neukáže. */
       $hName = trim(pset('about_story')) !== '' ? pset('about_name') : ''; $hPhone = pset('about_phone'); $hBook = pset('about_booking');
@@ -169,7 +170,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
           <?php [$wAmt, $wWho] = session_welcome($ek); echo welcome_price_html($price, $wAmt, $wWho); ?>
           <p class="muted"><?= e($who) ?></p>
           <ul class="lp-check"><?php foreach ($points as $pt): ?><li><?= e($pt) ?></li><?php endforeach ?></ul>
-          <?php if ($open): ?><a class="btn<?= $ek === 'free' ? '' : ' btn-ghost' ?>" href="<?= url('/registrace') ?>"><?= $ek === 'free' ? 'Založit zdarma' : 'Začít zdarma' ?></a><?php endif ?>
+          <?php if ($open): ?><a class="btn<?= $ek === 'free' ? '' : ' btn-ghost' ?>" href="<?= url('/registrace') ?>"><?= $ek === 'free' ? 'Založit web zdarma' : 'Začít zdarma' ?></a><?php if ($ek !== 'free'): ?><p class="hint">Web začne v edici Zdarma; edici <?= e($en) ?> si pak v administraci <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby.</p><?php endif ?><?php endif ?>
         </div>
       <?php endforeach ?>
     </div>

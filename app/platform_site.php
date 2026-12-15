@@ -103,6 +103,53 @@ if ($METHOD === 'GET' && $PATH === '/video' && promo_video_ready()) {
     render('platform/video', ['title' => 'Jak probíhá shromáždění – video', 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
     exit;
 }
+// Obyvatel, který není ve výboru (12/2026): připravená zpráva výboru a leták s odkazem na ukázku (s názvem domu, je-li známé IČO).
+if ($METHOD === 'GET' && $PATH === '/registrace/pro-vybor') {
+    $ico = (string) preg_replace('/\D/', '', (string) ($_GET['ico'] ?? ($_SESSION['signup']['ico'] ?? '')));
+    $ico = ares_ico($ico) ?? '';
+    $house = '';
+    if ($ico !== '' && ares_rate_ok() && ($a = ares_by_ico($ico)) && $a['ok'] && $a['subject']['svj']) {
+        $house = $a['subject']['site_name'];
+    } else {
+        $ico = '';
+    }
+    $demoT = demo_tenant();
+    $demoUrl = $demoT ? rtrim(tenant_url($demoT, '/vstup'), '/') . ($ico !== '' ? '?dum=' . $ico : '') : platform_url('/');
+    $subject = 'Web pro ' . ($house !== '' ? $house : 'náš dům');
+    $text = "Dobrý den,\n\nposílám tip na službu, se kterou by náš dům mohl mít vlastní web: oznámení, dokumenty, hlášení závad, hlasování"
+        . " a hlídání revizí a dalších povinností výboru na jednom místě. Základ je zdarma bez časového omezení.\n\n"
+        . 'Ukázku' . ($house !== '' ? ' s názvem našeho domu' : '') . " si můžete prohlédnout bez registrace:\n" . $demoUrl
+        . "\n\nWeb zakládá výbor zde: " . platform_url('/registrace' . ($ico !== '' ? '?ico=' . $ico : '')) . "\n\nDěkuji.";
+    signup_stat(isset($_GET['letak']) ? 'vybor:letak' : 'vybor:zprava');
+    render('platform/for_committee', ['title' => 'Nejste ve výboru?', 'ico' => $ico, 'house' => $house, 'demoUrl' => $demoUrl,
+        'subject' => $subject, 'text' => $text, 'leaflet' => isset($_GET['letak'])]);
+    exit;
+}
+// Žádost správcovské firmy o partnerský účet (12/2026): uloží se a provozovatel ji schválí v konzoli → Partneři.
+if ($PATH === '/pro-spravce/ucet') {
+    $in = ['company' => '', 'ico' => '', 'contact' => '', 'email' => '', 'phone' => '', 'houses' => 0, 'note' => ''];
+    $errors = [];
+    if ($METHOD === 'POST') {
+        foreach ($in as $k => $_) {
+            $in[$k] = $k === 'houses' ? (int) post($k) : trim(post($k));
+        }
+        if (post('website') !== '') {   // past na roboty: tváříme se, že je hotovo
+            $_SESSION['partner_req_done'] = $in['email'];
+            redirect('/pro-spravce/ucet');
+        }
+        $errors = partner_request_add($in);
+        if (!$errors) {
+            signup_stat('partner:zadost');
+            $_SESSION['partner_req_done'] = $in['email'];
+            redirect('/pro-spravce/ucet');
+        }
+        http_response_code(422);
+    }
+    $done = $METHOD === 'GET' ? ($_SESSION['partner_req_done'] ?? '') : '';
+    unset($_SESSION['partner_req_done']);
+    render('platform/partner_request', ['title' => 'Žádost o partnerský účet', 'in' => $in, 'errors' => $errors, 'done' => $done, 'demo' => demo_tenant()]);
+    exit;
+}
 if ($METHOD === 'GET' && $PATH === '/pro-spravce') {
     render('platform/for_managers', ['title' => 'Pro správcovské firmy', 'demo' => demo_tenant()]);
     exit;
@@ -186,7 +233,7 @@ if ($PATH === '/registrace/ares' && $METHOD === 'GET') {
         echo json_encode(['ok' => false, 'error' => 'Hledali jste v ARES už mnohokrát. Údaje prosím vyplňte ručně, nebo to zkuste za hodinu.'], JSON_UNESCAPED_UNICODE);
         exit;
     }
-    ares_lookup_json(mb_substr((string) ($_GET['q'] ?? ''), 0, 120));
+    ares_lookup_json(mb_substr((string) ($_GET['q'] ?? ''), 0, 120), !empty($_GET['firma']));
     exit;
 }
 // Náhled webu domu na úvodní stránce (12/2026): název, sídlo a výbor z ARES podle IČO. Nic se nezakládá ani neukládá;
@@ -227,6 +274,9 @@ if ($PATH === '/registrace/proc' && $METHOD === 'POST') {
         if (signup_feedback_save(post('proc'), post('proc_text'))) {
             $_SESSION['stop_told'] = 1;   // jeden názor za návštěvu
         }
+    }
+    if (post('proc') === 'vybor') {   // „Musím se domluvit s výborem“: rovnou připravená zpráva pro výbor
+        redirect('/registrace/pro-vybor');
     }
     flash('Děkujeme, pomůže nám to web zlepšit.');
     redirect('/registrace');

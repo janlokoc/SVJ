@@ -937,6 +937,21 @@ document.querySelectorAll('[data-try]').forEach((form) => {
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
 });
 
+// Dům nalezený v náhledu na úvodu se nemusí hledat znovu: odkazy na založení webu ho předají registraci (?ico=…).
+(() => {
+  let ico = '';
+  try {
+    const m = JSON.parse(localStorage.getItem('svj-nahled-domu') || 'null');
+    if (m && m.d && m.d.ok && !m.d.exists && Date.now() - m.at <= 86400000 && /^\d{8}$/.test(m.d.ico || '')) ico = m.d.ico;
+  } catch (e) { /* bez úložiště se dům jen nepředá */ }
+  if (!ico) return;
+  document.querySelectorAll('a[href]').forEach((a) => {
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
+    if (u.origin !== location.origin || !['/registrace', '/registrace/pro-vybor'].includes(u.pathname) || u.search) return;
+    u.searchParams.set('ico', ico); a.setAttribute('href', u.pathname + u.search + u.hash);
+  });
+})();
+
 // Tlačítko, které vyplní pole (např. jméno ze seznamu členů výboru)
 document.querySelectorAll('[data-fill-target]').forEach((b) => b.addEventListener('click', () => {
   const f = document.querySelector(b.dataset.fillTarget); if (!f) return;

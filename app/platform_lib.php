@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 53;
+const PLATFORM_DB_VERSION = 54;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -457,6 +457,14 @@ SQL);
         $pdo->exec("UPDATE platform_settings SET value = '3' WHERE key = 'lim_free_polls' AND value = '2';
             UPDATE platform_settings SET value = '6' WHERE key = 'lim_standard_polls' AND value = '5';
             PRAGMA user_version = 53;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 54) {
+        // 12/2026: žádosti správcovských firem o partnerský účet (formulář na stránce Pro správcovské firmy, schvaluje provozovatel).
+        $pdo->exec("CREATE TABLE IF NOT EXISTS partner_requests (id INTEGER PRIMARY KEY AUTOINCREMENT, company TEXT NOT NULL, ico TEXT NOT NULL DEFAULT '',
+            address TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', houses INTEGER NOT NULL DEFAULT 0,
+            note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', partner_id INTEGER NOT NULL DEFAULT 0, ip TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL, decided_at TEXT NOT NULL DEFAULT '');
+            PRAGMA user_version = 54;");
     }
     return $pdo;
 }

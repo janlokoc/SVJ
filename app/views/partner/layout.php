@@ -15,8 +15,8 @@
 <?= staging_bar() ?>
 <?php if (!empty($GLOBALS['PARTNER_DEMO'])): ?>
 <div class="demo-bar" translate="no"><div class="wrap">
-  <span class="demo-intro"><a class="demo-back" href="<?= e(($dt = demo_tenant()) ? tenant_url($dt, '/vstup') : platform_url('/')) ?>"><?= icon('arrow') ?> Zpět na rozcestník ukázky</a> <span><strong>Ukázka partnerského portálu.</strong> Smyšlená správcovská firma se třemi domy – vše si proklikejte, změny se neukládají.</span></span>
-  <?php if (filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL)): ?><span class="demo-actions"><a class="btn btn-small btn-accent" href="mailto:<?= e(pset('contact_email')) ?>?subject=<?= rawurlencode('Partnerský účet pro správcovskou firmu') ?>">Chci partnerský účet</a></span><?php endif ?>
+  <span class="demo-intro"><a class="demo-back" href="<?= e(platform_url('/pro-spravce')) ?>"><?= icon('arrow') ?> Zpět na stránku Pro správcovské firmy</a> <span><strong>Ukázka partnerského portálu.</strong> Smyšlená správcovská firma se třemi domy – vše si proklikejte, změny se neukládají.</span></span>
+  <span class="demo-actions"><a class="btn btn-small btn-accent" href="<?= e(platform_url('/pro-spravce/ucet')) ?>">Chci partnerský účet</a></span>
 </div></div>
 <?php endif ?>
 <?php if ($pu):

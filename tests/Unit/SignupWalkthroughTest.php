@@ -285,8 +285,9 @@ final class SignupWalkthroughTest extends TestCase
         try {
             pset_save('contact_email', 'partneri@example.org');
             $html = $this->view('platform/for_managers.php', ['demo' => null]);
-            $this->assertStringContainsString('href="mailto:partneri@example.org?subject=', $html);
-            $this->assertStringContainsString('Napište nám na <strong>partneri@example.org</strong>', $html);
+            // Od 12/2026 žádost o účet formulářem (schvaluje provozovatel), ne odkazem na e-mail.
+            $this->assertStringContainsString('/pro-spravce/ucet', $html);
+            $this->assertStringNotContainsString('mailto:', $html);
         } finally {
             pset_save('contact_email', $old);
         }

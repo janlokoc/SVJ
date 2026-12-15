@@ -998,6 +998,23 @@ if ($PATH === '/vyuziti') {
 if ($PATH === '/partneri') {
     $errors = [];
     $in = ['name' => '', 'ico' => '', 'dic' => '', 'address' => '', 'email' => '', 'phone' => '', 'user_name' => '', 'user_email' => ''];
+    // Žádost firmy z webu (/pro-spravce/ucet): schválit = založit firmu a pozvat kontaktní osobu, nebo zamítnout.
+    if ($METHOD === 'POST' && in_array(post('action'), ['req_approve', 'req_reject'], true)) {
+        $rid = (int) post('request');
+        if (post('action') === 'req_approve') {
+            if ($made = partner_request_approve($rid)) {
+                platform_log('Schválení žádosti partnera', (string) $rid);
+                $pu = pq('SELECT name, email FROM partner_users WHERE partner_id = ? ORDER BY id LIMIT 1', [$made[0]])->fetch();
+                $_SESSION['partner_invite'] = ['name' => $pu['name'] ?? '', 'email' => $pu['email'] ?? '', 'link' => $made[1]];
+                redirect('/partneri/' . $made[0]);
+            }
+            flash('Žádost už je vyřízená, nebo kontaktní e-mail mezitím účet dostal.', 'error');
+        } elseif (partner_request_reject($rid)) {
+            platform_log('Zamítnutí žádosti partnera', (string) $rid);
+            flash('Žádost je zamítnutá. Firmě se nic neposílá; chcete-li, napište jí sami.', 'info');
+        }
+        redirect('/partneri#zadosti');
+    }
     if ($METHOD === 'POST') {
         foreach ($in as $k => $_) {
             $in[$k] = trim(post($k));
@@ -1027,7 +1044,7 @@ if ($PATH === '/partneri') {
         }
         http_response_code(422);
     }
-    render('platform/partners', ['title' => 'Partneři', 'errors' => $errors, 'in' => $in,
+    render('platform/partners', ['title' => 'Partneři', 'errors' => $errors, 'in' => $in, 'requests' => partner_requests_open(),
         'rows' => pq("SELECT p.*, (SELECT COUNT(*) FROM tenants t WHERE t.partner_id = p.id AND t.partner_status = 'active') AS houses,
             (SELECT COUNT(*) FROM tenants t WHERE t.partner_id = p.id AND t.partner_status = 'pending') AS pending,
             (SELECT COUNT(*) FROM partner_users u WHERE u.partner_id = p.id AND u.active = 1) AS people FROM partners p ORDER BY p.active DESC, p.name")->fetchAll()]);

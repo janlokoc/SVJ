@@ -841,3 +841,87 @@ function partner_svj_notify(array $p, array $t, int $invId): void
         }
     }
 }
+
+/*
+ * Žádost o partnerský účet (12/2026, rozhodnutí provozovatele): správcovská firma vyplní formulář na stránce
+ * Pro správcovské firmy (/pro-spravce/ucet), provozovatel žádost v konzoli (Partneři) schválí jedním tlačítkem –
+ * vznikne firma a pozvánka pro kontaktní osobu – nebo zamítne. Firma se za nikoho nevydává bez kontroly provozovatele.
+ */
+const PARTNER_REQUESTS_PER_DAY = 3;   // žádostí z jedné adresy za 24 hodin
+
+/** Uloží žádost; vrací chyby (prázdné pole = uloženo). Firmu dohledá v ARES podle IČO, je-li zadané. */
+function partner_request_add(array $in): array
+{
+    $company = trim((string) ($in['company'] ?? ''));
+    $ico = (string) preg_replace('/\s+/', '', (string) ($in['ico'] ?? ''));
+    $contact = trim((string) ($in['contact'] ?? ''));
+    $email = trim((string) ($in['email'] ?? ''));
+    $phone = trim((string) ($in['phone'] ?? ''));
+    $houses = max(0, min(10000, (int) ($in['houses'] ?? 0)));
+    $note = trim((string) ($in['note'] ?? ''));
+    $errors = [];
+    if ($company === '') {
+        $errors[] = 'Vyplňte název firmy.';
+    }
+    if ($ico !== '' && ares_ico($ico) === null) {
+        $errors[] = 'IČO nemá správný tvar (8 číslic), nebo ho nechte prázdné.';
+    }
+    if ($contact === '') {
+        $errors[] = 'Vyplňte jméno kontaktní osoby.';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'Vyplňte e-mail kontaktní osoby.';
+    } elseif (pq('SELECT 1 FROM partner_users WHERE email = ?', [$email])->fetchColumn()) {
+        $errors[] = 'Tento e-mail už v partnerském portálu účet má. Přihlaste se na stránce Přihlášení → Jsem ze správcovské firmy.';
+    }
+    if (!$errors && (int) pq('SELECT COUNT(*) FROM partner_requests WHERE ip = ? AND created_at >= ?', [client_ip(), date('Y-m-d H:i:s', time() - 86400)])->fetchColumn() >= PARTNER_REQUESTS_PER_DAY) {
+        $errors[] = 'Z Vaší adresy jsme dnes už několik žádostí přijali. Ozveme se.';
+    }
+    if ($errors) {
+        return $errors;
+    }
+    pq('INSERT INTO partner_requests (company, ico, contact, email, phone, houses, note, ip, created_at) VALUES (?,?,?,?,?,?,?,?,?)',
+        [mb_substr($company, 0, 160), $ico, mb_substr($contact, 0, 120), mb_substr($email, 0, 190), mb_substr($phone, 0, 40), $houses, mb_substr($note, 0, 1000), client_ip(), date('Y-m-d H:i:s')]);
+    if (filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL)) {
+        platform_mail(pset('contact_email'), 'Žádost o partnerský účet: ' . $company,
+            "Správcovská firma žádá o partnerský účet.\n\nFirma: " . $company . ($ico !== '' ? ' (IČO ' . $ico . ')' : '') . "\nKontakt: " . $contact . ', ' . $email . ($phone !== '' ? ', ' . $phone : '')
+            . "\nPočet domů ve správě: " . ($houses ?: 'neuvedeno') . ($note !== '' ? "\nPoznámka: " . $note : '')
+            . "\n\nSchválit nebo zamítnout: " . platform_url('/sprava/partneri#zadosti'), $email);
+    }
+    return [];
+}
+
+/** @return list<array> čekající žádosti o partnerský účet (nejstarší první) */
+function partner_requests_open(): array
+{
+    return pq("SELECT * FROM partner_requests WHERE status = 'new' ORDER BY id")->fetchAll();
+}
+
+/**
+ * Schválení žádosti: založí firmu (název a adresa z ARES, je-li IČO) a pozve kontaktní osobu jako správce účtu firmy.
+ * Vrací [partner_id, odkaz pozvánky] nebo null, když žádost už vyřízená je, nebo e-mail mezitím účet dostal.
+ */
+function partner_request_approve(int $id): ?array
+{
+    $r = pq("SELECT * FROM partner_requests WHERE id = ? AND status = 'new'", [$id])->fetch();
+    if (!$r || pq('SELECT 1 FROM partner_users WHERE email = ?', [$r['email']])->fetchColumn()) {
+        return null;
+    }
+    $name = $r['company'];
+    $address = '';
+    if ($r['ico'] !== '' && function_exists('ares_by_ico') && ($a = ares_by_ico($r['ico'], true)) && $a['ok']) {
+        $name = $a['subject']['name'] ?: $name;
+        $address = $a['subject']['address'];
+    }
+    pq('INSERT INTO partners (name, ico, address, email, phone, note, created_at) VALUES (?,?,?,?,?,?,?)',
+        [$name, $r['ico'], $address, $r['email'], $r['phone'], 'Ze žádosti na webu ' . cz_date(substr($r['created_at'], 0, 10)) . ($r['houses'] ? ', domů ve správě: ' . $r['houses'] : ''), date('Y-m-d H:i:s')]);
+    $pid = (int) platform_db()->lastInsertId();
+    $link = partner_invite(partner_row($pid), $r['contact'], $r['email'], 'owner');
+    pq("UPDATE partner_requests SET status = 'approved', partner_id = ?, decided_at = ? WHERE id = ?", [$pid, date('Y-m-d H:i:s'), $id]);
+    return [$pid, $link];
+}
+
+function partner_request_reject(int $id): bool
+{
+    return pq("UPDATE partner_requests SET status = 'rejected', decided_at = ? WHERE id = ? AND status = 'new'", [date('Y-m-d H:i:s'), $id])->rowCount() > 0;
+}

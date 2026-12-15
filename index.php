@@ -403,16 +403,14 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && (in_array($PATH, ['/prihlaseni', '/
 }
 // AI pomocník správce (/admin/ai) v ukázce nic neukládá ani neúčtuje – vrací ukázkový text (ai_demo_text), proto ho ukázka pustí.
 // Pomocník obyvatele (/ai-text) ne: počítá si denní použití do databáze domu.
+// Ukázka běží vždy v edici Premium, aby byly vidět všechny funkce (rozhodnutí provozovatele 12/2026); přepínač edic v ukázce není.
+if ($GLOBALS['DEMO']) {
+    unset($_SESSION['demo_edition']);
+}
 if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni' && $PATH !== '/admin/ai') {
-    if ($PATH === '/demo-edice') {
-        $_SESSION['demo_edition'] = isset(EDITIONS[post('edice')]) ? post('edice') : 'premium';
-        $back = (string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);
-        $back = $BASE !== '' && str_starts_with($back, $BASE) ? (string) substr($back, strlen($BASE)) : $back;
-        redirect(preg_match('~^/(?![/\\\\])~', $back) ? $back : '/');
-    }
     if ($PATH === '/demo-prihlaseni') {
         if (function_exists('signup_stat') && !support_mode()) {
-            signup_stat('ukazka:' . (in_array(post('jako'), ['host', 'admin'], true) ? post('jako') : 'resident'));   // vstupy do ukázky pro Statistiky
+            signup_stat('ukazka:' . (in_array(post('jako'), ['host', 'admin', 'tenant'], true) ? post('jako') : 'resident'));   // vstupy do ukázky pro Statistiky
         }
         if (post('jako') === 'host') {
             // Návštěvník bez účtu: odhlásit a ukázat veřejnou část webu.
@@ -421,7 +419,10 @@ if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni' && $PATH !=
             redirect('/');
         }
         $role = post('jako') === 'admin' ? 'admin' : 'resident';
-        if ($demoUser = one('SELECT * FROM users WHERE role = ? AND active = 1 ORDER BY id LIMIT 1', [$role])) {
+        $kind = post('jako') === 'tenant' ? 'tenant' : 'owner';   // vlastník, nebo nájemník (ten nevidí hlasování ani obsah jen pro vlastníky)
+        $demoUser = $role === 'admin' ? one('SELECT * FROM users WHERE role = ? AND active = 1 ORDER BY id LIMIT 1', [$role])
+            : (one("SELECT * FROM users WHERE role = 'resident' AND kind = ? AND active = 1 ORDER BY id LIMIT 1", [$kind]) ?: one("SELECT * FROM users WHERE role = 'resident' AND active = 1 ORDER BY id LIMIT 1"));
+        if ($demoUser) {
             $keep = demo_session_keep();
             login_user($demoUser);
             $_SESSION += $keep;

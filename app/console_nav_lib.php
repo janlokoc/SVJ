@@ -130,6 +130,7 @@ function console_counts(): array
         'proposals' => function_exists('proposals_waiting') ? proposals_waiting() : 0,
         'agents' => function_exists('agents_waiting') ? agents_waiting() : 0,
         'law' => $law,
+        'partner_req' => (int) pq("SELECT COUNT(*) FROM partner_requests WHERE status = 'new'")->fetchColumn(),
     ];
 }
 

@@ -47,6 +47,10 @@ function konzole_kokpit_items(array $o): array
         $it[] = konzole_kokpit_item('zakaznici', 'must', $n($c['prep'], 'web čeká', 'weby čekají', 'webů čeká') . ' na přípravu za výbor',
             'Na webu slibujeme přípravu do jednoho pracovního dne.', '/priprava');
     }
+    if (($c['partner_req'] ?? 0) > 0) {
+        $it[] = konzole_kokpit_item('zakaznici', 'must', $n($c['partner_req'], 'správcovská firma čeká', 'správcovské firmy čekají', 'správcovských firem čeká') . ' na partnerský účet',
+            'Na webu slibujeme ozvat se do jednoho pracovního dne. Účet založíte jedním tlačítkem.', '/partneri#zadosti');
+    }
     if ($c['reports'] > 0) {
         $it[] = konzole_kokpit_item('podpora', 'must', $n($c['reports'], 'nové hlášení', 'nová hlášení', 'nových hlášení'),
             'Agent Hlášení je třídí čtyřikrát denně; co nevyřeší sám, čeká na Vás.', '/hlaseni');
