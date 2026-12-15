@@ -33,11 +33,17 @@ final class SignupEditionTest extends TestCase
         $this->assertStringNotContainsString("\$_SESSION['signup_edition'] = ", $site, 'odkaz ?edice= ani úzká nabídka edici nezvolí');
     }
 
-    public function testWizardShowsChosenEdition(): void
+    /** Registrace edici vůbec nenabízí (rozhodnutí provozovatele 12/2026): každý web začíná ve Zdarma, zkouška edic je v administraci. */
+    public function testWizardOffersNoEditionChoice(): void
     {
-        $this->assertStringContainsString('Zakládáte web s edicí <strong>Premium</strong>', $this->renderStep(1, 'premium'));
-        $this->assertStringContainsString('v edici <strong>Zdarma</strong>', $this->renderStep(1, ''));
-        $this->assertStringContainsString('Založit web a zkoušet Standard', $this->renderStep(2, 'standard'));
+        foreach ([1, 2] as $step) {
+            $html = $this->renderStep($step, 'premium');
+            $this->assertStringNotContainsString('?edice=', $html);
+            $this->assertStringNotContainsString('signup-edition', $html);
+            $this->assertStringNotContainsString('Vyzkoušet Standard', $html);
+            $this->assertStringNotContainsString('zkoušet Premium', $html);
+        }
+        $this->assertStringContainsString('Založit web zdarma', $this->renderStep(2, ''));
     }
 
     public function testNewTenantGetsEditionTrial(): void

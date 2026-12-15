@@ -7,7 +7,6 @@
   </ol>
   <?php if (!empty($_SESSION['spartner']['name'])): ?><div class="flash flash-ok">Web zakládáte přes odkaz správcovské firmy <strong><?= e($_SESSION['spartner']['name']) ?></strong>. V posledním kroku můžete potvrdit, že bude Váš dům na webu spravovat.</div><?php endif ?>
   <?php if ($refNote = referral_note()): ?><div class="flash flash-ok"><?= $refNote ?> Sleva se připíše k webu hned při založení, základní web je i tak zdarma.</div><?php endif ?>
-  <div class="flash flash-info signup-edition" role="status"><?php if ($edition !== ''): ?>Zakládáte web s edicí <strong><?= e(EDITIONS[$edition]) ?></strong> – prvních <?= PLAN_TRIAL_DAYS ?> dní na zkoušku zdarma. Potom se web sám vrátí do edice Zdarma, pokud edici neobjednáte; nic se neplatí automaticky. <a href="?edice=free">Založit jen zdarma</a><?php else: ?>Zakládáte web v edici <strong>Zdarma</strong>. <a href="?edice=standard">Vyzkoušet Standard</a> nebo <a href="?edice=premium">Premium</a> na <?= PLAN_TRIAL_DAYS ?> dní zdarma.<?php endif ?></div>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if ($step === 1): ?>
   <form method="post" class="card form">
@@ -52,7 +51,7 @@
       <h3>Připravíme web za Vás</h3>
       <p>Do 1 pracovního dne doplníme výbor, jednotky s vlastníky a podíly z katastru a stanovy. Pak Vám pošleme odkaz, kterým web převezmete. Nic nevyplňujete.</p>
       <p class="hint">Máte starý web? Obsah si po založení převedete sami s AI asistentem podle návodu v administraci. Převod za Vás děláme v zaplacených edicích Standard a Premium.</p>
-      <div class="actions"><button class="btn btn-big" type="submit" name="mode" value="priprava"><?= $edition !== '' ? 'Připravte nám web s edicí ' . e(EDITIONS[$edition]) : 'Připravte nám web' ?></button></div>
+      <div class="actions"><button class="btn btn-big" type="submit" name="mode" value="priprava">Připravte nám web</button></div>
     </div>
     <?php endif ?>
     <div class="signup-path">
@@ -60,7 +59,7 @@
       <h3><?= $canPrep ? 'Založím web sám' : 'Založit web' ?></h3>
       <p>Zvolíte heslo a web vznikne za minutu. Jednotky z katastru a dokumenty doplníte v administraci, provede Vás kontrolní seznam.</p>
       <label>Heslo (alespoň 10 znaků) <input type="password" name="password" minlength="10" autocomplete="new-password"<?= $canPrep ? '' : ' required' ?>></label>
-      <div class="actions"><button class="btn<?= $canPrep ? '' : ' btn-big' ?>" type="submit" name="mode" value="sam"><?= $edition !== '' ? 'Založit web a zkoušet ' . e(EDITIONS[$edition]) : 'Založit web zdarma' ?></button></div>
+      <div class="actions"><button class="btn<?= $canPrep ? '' : ' btn-big' ?>" type="submit" name="mode" value="sam">Založit web zdarma</button></div>
     </div>
     </div>
     <p class="signup-back"><a href="<?= url('/registrace') ?>">← Zpět na výběr SVJ</a></p>
