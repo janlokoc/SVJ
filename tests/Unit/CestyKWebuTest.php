@@ -102,4 +102,10 @@ final class CestyKWebuTest extends TestCase
         $this->assertStringContainsString('.theme-menu > .theme-switches > .theme-switch { display: flex;', $css);
         $this->assertStringNotContainsString('.theme-menu > .theme-switches > .theme-switch { display: contents; }', $css);
     }
+
+    /** Na konci registrace už není dlaždice „Vyzkoušet ukázku“ – do ukázky se chodí z úvodu a z menu (rozhodnutí provozovatele 12/2026). */
+    public function testSignupHasNoDemoTile(): void
+    {
+        $this->assertStringNotContainsString('signup-help-demo', self::view('app/views/platform/signup.php'));
+    }
 }
