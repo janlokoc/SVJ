@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.15.5', 'date' => '2026-12-15', 'title' => 'Menu administrace na jedno klepnutí', 'items' => [
+        ['fix', 'Klepnutí na oblast v menu administrace (Přehled, Finance…) rovnou otevře její první stránku. Dřív se oblast jen rozbalila a bylo potřeba klepnout znovu.'],
+    ]],
     ['version' => '2026.12.15.4', 'date' => '2026-12-15', 'title' => 'Opravy přehledu a úvodu pro nájemníky', 'items' => [
         ['fix', 'Velké částky v přehledu administrace (například fond oprav v milionech) se vejdou do dlaždice a nepřetékají.'],
         ['fix', 'Nájemníkům se na úvodní stránce už neukazuje „Hlasování čeká na Váš hlas“ – hlasují vlastníci za své jednotky.'],
