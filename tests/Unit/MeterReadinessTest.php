@@ -32,4 +32,43 @@ final class MeterReadinessTest extends TestCase
             meter_verified_save('RT-1', '');
         }
     }
+
+    /** Návrh #47: definice dálkově odečitatelného měřidla od 1. 1. 2027 – web ji nepozná, výbor potvrdí podle odečtové firmy. */
+    public function testDefinition2027Confirmation(): void
+    {
+        meter_setting('meter_def2027_ok', '');
+        try {
+            $this->assertSame('', meter_readiness('2026-12-15')['definition_confirmed'], 'bez potvrzení');
+            $html = $this->renderReadiness(meter_readiness('2026-12-15'));
+            $this->assertStringContainsString('není nutný přístup do bytů', $html);
+            $this->assertStringContainsString('před 1. 1. 2022', $html);
+            $this->assertStringContainsString('67/2013', $html);
+            $this->assertStringContainsString('name="def2027" value="1"', $html, 'nabízí potvrzení');
+            $this->assertStringContainsString('Text dotazu pro odečtovou firmu', $html);
+
+            meter_definition_confirm(true, '2026-12-15');
+            $r = meter_readiness('2026-12-20');
+            $this->assertSame('2026-12-15', $r['definition_confirmed']);
+            $html = $this->renderReadiness($r);
+            $this->assertStringContainsString('potvrzeno 15. 12. 2026', $html);
+            $this->assertStringContainsString('name="def2027" value="0"', $html, 'potvrzení jde vzít zpět');
+
+            meter_definition_confirm(true, '2026-12-20');
+            $this->assertSame('2026-12-15', meter_readiness('2026-12-20')['definition_confirmed'], 'opakované potvrzení nemění datum');
+            meter_definition_confirm(false);
+            $this->assertSame('', meter_readiness('2026-12-20')['definition_confirmed']);
+
+            meter_setting('meter_def2027_ok', '<script>');
+            $this->assertSame('', meter_readiness('2026-12-20')['definition_confirmed'], 'neplatná hodnota se nebere jako potvrzení');
+        } finally {
+            meter_setting('meter_def2027_ok', '');
+        }
+    }
+
+    private function renderReadiness(array $r): string
+    {
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/pripravenost/page.php';
+        return (string) ob_get_clean();
+    }
 }

@@ -6,6 +6,8 @@ declare(strict_types=1);
  * nákladů odečitatelné na dálku (zákon č. 406/2000 Sb., § 7 odst. 11–12) a obyvatelé musí dostávat měsíční informaci
  * o spotřebě. Přehled po jednotkách: jaká měřidla mají a zda z nich data chodí dálkově; evidence data konce
  * metrologického ověření (vodoměry a měřiče tepla mají omezenou platnost ověření).
+ * Návrh #47: od 1. 1. 2027 platí v zákoně č. 67/2013 Sb. (§ 2) nová definice dálkově odečitatelného měřidla. Z dat ji web
+ * nepozná (záleží na přístroji a jeho nastavení), proto ji výbor potvrzuje sám podle vyjádření odečtové firmy.
  */
 const METER_REMOTE_DEADLINE = '2027-01-01';
 
@@ -28,7 +30,8 @@ function meter_info_ready(?PDO $pdo = null): void
 
 /**
  * Přehled připravenosti: ['units' => [[unit, meters => [[kind, meter_no, remote(bool), last_date, verified_until]]], status: ok|manual|none]],
- * 'counts' => [ok, manual, none], 'notice_auto' => bool, 'expiring' => měřidla s koncem ověření do 6 měsíců].
+ * 'counts' => [ok, manual, none], 'notice_auto' => bool, 'expiring' => měřidla s koncem ověření do 6 měsíců,
+ * 'definition_confirmed' => den potvrzení definice 2027 nebo ''].
  */
 function meter_readiness(?string $today = null): array
 {
@@ -56,7 +59,22 @@ function meter_readiness(?string $today = null): array
         $counts[$status]++;
         $rows[] = ['unit' => $un, 'meters' => $meters, 'status' => $status];
     }
-    return ['units' => $rows, 'counts' => $counts, 'notice_auto' => setting('meter_notice_auto') === '1', 'expiring' => $expiring, 'deadline' => METER_REMOTE_DEADLINE];
+    return ['units' => $rows, 'counts' => $counts, 'notice_auto' => setting('meter_notice_auto') === '1', 'expiring' => $expiring, 'deadline' => METER_REMOTE_DEADLINE,
+        'definition_confirmed' => meter_definition_confirmed()];
+}
+/** Den, kdy výbor potvrdil, že měřidla odpovídají definici platné od 1. 1. 2027 (RRRR-MM-DD), jinak ''. */
+function meter_definition_confirmed(): string
+{
+    $v = setting('meter_def2027_ok');
+    return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : '';
+}
+/** Potvrzení (nebo jeho zrušení). Opakované potvrzení nechává původní datum. */
+function meter_definition_confirm(bool $on, ?string $today = null): void
+{
+    if ($on && meter_definition_confirmed() !== '') {
+        return;
+    }
+    meter_setting('meter_def2027_ok', $on ? ($today ?? date('Y-m-d')) : '');
 }
 function meter_verified_save(string $meterNo, string $until): void
 {
