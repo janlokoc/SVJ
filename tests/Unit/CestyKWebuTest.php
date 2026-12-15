@@ -33,8 +33,11 @@ final class CestyKWebuTest extends TestCase
         $this->assertSame('Správa <b>domů</b> s.r.o.', partner_row($pid)['name']);
         $this->assertSame('owner', pq('SELECT role FROM partner_users WHERE email = ?', [$email])->fetchColumn());
         $this->assertNull(partner_request_approve((int) $open[0]['id']), 'vyřízenou žádost nejde schválit podruhé');
-        // E-mail, který už účet má, žádost znovu nepodá.
-        $this->assertNotEmpty(partner_request_add(['company' => 'Jiná s.r.o.', 'contact' => 'X Y', 'email' => $email]));
+        // E-mail, který už účet má: formulář to neprozradí, ale schválit takovou žádost nejde.
+        $this->assertSame([], partner_request_add(['company' => 'Jiná s.r.o.', 'contact' => 'X Y', 'email' => $email]));
+        $dup = (int) pq("SELECT id FROM partner_requests WHERE email = ? AND status = 'new'", [$email])->fetchColumn();
+        $this->assertNull(partner_request_approve($dup));
+        partner_request_reject($dup);
 
         $email2 = 'firma2-' . bin2hex(random_bytes(3)) . '@example.invalid';
         $this->assertSame([], partner_request_add(['company' => 'Druhá s.r.o.', 'contact' => 'Petr Malý', 'email' => $email2]));

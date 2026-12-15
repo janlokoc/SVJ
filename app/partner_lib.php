@@ -871,9 +871,7 @@ function partner_request_add(array $in): array
     }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Vyplňte e-mail kontaktní osoby.';
-    } elseif (pq('SELECT 1 FROM partner_users WHERE email = ?', [$email])->fetchColumn()) {
-        $errors[] = 'Tento e-mail už v partnerském portálu účet má. Přihlaste se na stránce Přihlášení → Jsem ze správcovské firmy.';
-    }
+    }   // existující účet se tu neprozrazuje (nešlo by zjišťovat, kdo je partnerem); schválení takovou žádost odmítne
     if (!$errors && (int) pq('SELECT COUNT(*) FROM partner_requests WHERE ip = ? AND created_at >= ?', [client_ip(), date('Y-m-d H:i:s', time() - 86400)])->fetchColumn() >= PARTNER_REQUESTS_PER_DAY) {
         $errors[] = 'Z Vaší adresy jsme dnes už několik žádostí přijali. Ozveme se.';
     }
