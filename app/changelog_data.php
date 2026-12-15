@@ -9,8 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.15.1', 'date' => '2026-12-15', 'pending' => true, 'title' => 'Překlad oznámení do ukrajinštiny, angličtiny a vietnamštiny', 'items' => [
+    ['version' => '2026.12.15.2', 'date' => '2026-12-15', 'pending' => true, 'title' => 'Překlad oznámení do ukrajinštiny, angličtiny a vietnamštiny', 'items' => [
         ['new', 'U aktuality a hromadného e-mailu přidá AI pomocník pod český text překlad do ukrajinštiny, angličtiny nebo vietnamštiny. Funguje ve všech edicích a platí se z kreditu služeb; český text zůstane, jak jste ho napsali.'],
+    ]],
+    ['version' => '2026.12.15.1', 'date' => '2026-12-15', 'pending' => true, 'title' => 'Dálkové odečty: definice měřidla od 1. 1. 2027', 'items' => [
+        ['new', 'Kontrola připravenosti na dálkové odečty nově vysvětluje, jaké měřidlo se od 1. 1. 2027 počítá jako dálkově odečitatelné, a nabízí hotový text dotazu pro odečtovou firmu. Až firma shodu potvrdí, odškrtnete si to v kontrolním seznamu.'],
     ]],
     ['version' => '2026.12.13.4', 'date' => '2026-12-13', 'title' => 'Nápověda k novým obrazovkám, AI u dalších textů a překlady', 'items' => [
         ['new', 'Nové návody se snímky: Kokpit výboru, upozornění a Rok výboru; Profil a pasport domu; postup, když shromáždění není usnášeníschopné. Odkaz na návod je přímo na obrazovce, které se týká.'],
