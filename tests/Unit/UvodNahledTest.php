@@ -86,8 +86,12 @@ final class UvodNahledTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
-        $this->assertStringContainsString('>Připravíme web za Vás</a>', $src);
-        $this->assertStringNotContainsString('>Založit web zdarma</a>', $src, 'hlavní tlačítko je jen jedno');
+        // Nejdřív ukázka, „Připravíme web za Vás“ až v registraci (rozhodnutí provozovatele 12/2026).
+        $this->assertStringNotContainsString('Připravte nám tento web', $src);
+        $this->assertStringNotContainsString('>Připravíme web za Vás</a>', $src);
+        $this->assertStringContainsString('data-try-demo', $src);
+        $this->assertLessThan(strpos($src, "\$cta('btn btn-big btn-ghost')"), strpos($src, '>Prohlédnout ukázku</a>'), 'ukázka je první tlačítko');
+        $this->assertStringContainsString('Připravíme web za Vás', (string) file_get_contents($root . '/app/views/platform/signup.php'));
         $this->assertStringContainsString("data-try=\"<?= url('/registrace/nahled') ?>\"", $src);
         $this->assertSame(3, substr_count(substr($src, strpos($src, 'class="lpx-assure"'), 400), '<li>'));
         $this->assertStringContainsString("landing_price_per_unit('standard')", $src);

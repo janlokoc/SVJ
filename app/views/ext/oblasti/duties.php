@@ -7,7 +7,7 @@
 <section class="lpx-section">
   <div class="wrap">
     <div class="actions lp-final">
-      <?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Připravíme web za Vás</a><?php endif ?>
+      <?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?>
       <?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?>
     </div>
     <p class="muted">Podrobný výklad jednotlivých povinností je v <a href="<?= url('/pruvodce') ?>">průvodci pro výbory</a>.</p>

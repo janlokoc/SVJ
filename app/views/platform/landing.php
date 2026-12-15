@@ -2,8 +2,8 @@
 /* Úvodní stránka služby. Psát obyčejnou češtinou (krátké věty, bez odborných termínů a malých nadpisů nad sekcemi),
    aby nepůsobila jako vygenerovaná šablona (rozhodnutí provozovatele 12/2026). Video o shromáždění je od 12/2026
    na stránce Shromáždění a rozhodování (/funkce/rozhodovani), na úvodu jsou snímky. */
-/* Jedno hlavní tlačítko na celé stránce (12/2026): „Připravíme web za Vás“ vede do registrace, kde je příprava doporučená cesta. */
-$cta = fn(string $class = 'btn btn-big') => $open ? '<a class="' . $class . '" href="' . url('/registrace') . '">Připravíme web za Vás</a>' : '';
+/* Úvod (12/2026): hlavní je ukázka; „Založit web zdarma“ vede do registrace a teprve tam se nabízí „Připravíme web za Vás“. */
+$cta = fn(string $class = 'btn btn-big') => $open ? '<a class="' . $class . '" href="' . url('/registrace') . '">Založit web zdarma</a>' : '';
 $img = fn(string $f, string $alt, string $cls = '') => is_file(__DIR__ . '/../../../assets/landing/' . $f)
     ? '<img class="' . $cls . '" src="' . asset('landing/' . $f) . '" alt="' . e($alt) . '" loading="lazy" decoding="async">' : '';
 $browser = fn(string $f, string $alt, string $addr = '') => '<div class="lpx-browser"><div class="lpx-bar" aria-hidden="true"><i></i><i></i><i></i>' . ($addr !== '' ? '<span>' . e($addr) . '</span>' : '') . '</div>' . $img($f, $alt) . '</div>';
@@ -29,10 +29,10 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
         Premium pro napojení banky a účetnictví, platby a faktury. <a href="<?= url('/cenik') ?>">Srovnání edic</a></p>
       <?php if ($open): /* Náhled podle IČO: návštěvník uvidí svůj dům dřív, než cokoli vyplní (app/ext/nahled_lib.php, assets/app.js). Bez skriptu formulář vede do registrace. */ ?>
       <form class="lpx-try" method="get" action="<?= url('/registrace') ?>" data-try="<?= url('/registrace/nahled') ?>" data-try-search="<?= url('/registrace/ares') ?>">
-        <label for="try-q">Zkuste to na svém domě</label>
+        <label for="try-q">Najděte své SVJ a podívejte se, jak by mohl vypadat Váš web</label>
         <div class="lpx-try-row">
           <input type="search" id="try-q" name="ico" maxlength="120" placeholder="IČO, nebo ulice z názvu SVJ" autocomplete="off" enterkeyhint="search" data-try-q>
-          <button class="btn" type="submit" data-try-go>Ukázat náš web</button>
+          <button class="btn" type="submit" data-try-go>Najít v rejstříku</button>
         </div>
         <p class="hint" data-try-status role="status" aria-live="polite">Název, sídlo a výbor načteme z veřejného rejstříku. Nic se tím nezakládá.</p>
         <ul class="ares-results" data-try-results hidden></ul>
@@ -47,15 +47,16 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
             <div data-try-officers-box hidden><p class="lpx-try-label">Výbor podle veřejného rejstříku</p><ul class="lpx-try-officers" data-try-officers></ul></div>
           </div>
         </div>
-        <p class="lpx-try-next"><a class="btn btn-big" data-try-link href="<?= url('/registrace') ?>">Připravte nám tento web</a> <span>Jednotky, vlastníky a podíly doplníme z katastru do jednoho pracovního dne.</span></p>
+        <?php /* Nejdřív ukázka s názvem domu; „připravíme za Vás“ nabízí až stránka Založení webu (rozhodnutí provozovatele 12/2026). */ ?>
+        <?php if ($demo): ?><p class="lpx-try-next"><a class="btn btn-big" data-try-demo data-href="<?= e(tenant_url($demo, '/vstup')) ?>" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku s názvem Vašeho domu</a></p><?php endif ?>
       </div>
       <?php endif ?>
-      <div class="actions"><?= $cta() ?><?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div>
+      <div class="actions" data-try-hide><?php if ($demo): ?><a class="btn btn-big" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?><?= $cta('btn btn-big btn-ghost') ?></div>
       <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
       <?php if ($open): /* Tři nejčastější obavy hned pod tlačítkem (12/2026). */ ?>
       <ul class="lpx-assure">
         <li>Bez platební karty, základ je zdarma bez časového omezení</li>
-        <li>Web připravíme za Vás do jednoho pracovního dne</li>
+        <li>Web běží hned po založení, nic se neinstaluje</li>
         <li>Data si kdykoli stáhnete a web můžete zrušit</li>
       </ul>
       <?php else: ?><p class="lp-note">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>

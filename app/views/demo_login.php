@@ -1,13 +1,12 @@
 <?php $u = user(); $now = !$u ? 'host' : ($u['role'] === 'admin' ? 'admin' : 'resident'); ?>
 <div class="wrap page">
-  <header class="page-head"><h1>Vstup do ukázky</h1><p class="lead">Vše je smyšlené a nic se neukládá – není potřeba účet ani heslo. Kdo jste?</p></header>
-  <div class="demo-paths">
-    <a class="card demo-path" href="#svj"><span class="demo-path-kicker">Jsem z výboru nebo bydlím v domě</span><strong>Web společenství</strong>
-      <span class="muted">Jak web vidí obyvatel, návštěvník a výbor, který ho spravuje: aktuality, dokumenty, hlasování, závady, platby.</span><span class="btn">Ukázka pro SVJ</span></a>
-    <a class="card demo-path" href="<?= e(platform_url('/partner/ukazka')) ?>"><span class="demo-path-kicker">Spravuji domy jako správcovská firma</span><strong>Partnerský portál</strong>
-      <span class="muted">Všechny spravované domy na jednom místě: hlášení závad ze všech domů, vstup do administrace každého domu a jedna faktura s množstevní slevou.</span><span class="btn btn-ghost">Ukázka pro správcovskou firmu</span></a>
+  <header class="page-head"><h1>Ukázka webu společenství</h1><p class="lead">Vše je smyšlené a nic se neukládá – není potřeba účet ani heslo. Vyberte edici a za koho se chcete podívat.</p></header>
+  <div class="demo-edition-pick">
+    <h2>1. V jaké edici?</h2>
+    <p class="muted">Ukázka běží v edici <?= e(EDITIONS[plan_edition()]) ?>. Přepněte si, jak web vypadá a co umí ve které edici – i později v liště nahoře.</p>
+    <div class="actions"><?php $de = plan_edition(); foreach (EDITIONS as $ek => $en): ?><form method="post" action="<?= url('/demo-edice') ?>"><?= csrf_field() ?><input type="hidden" name="edice" value="<?= $ek ?>"><button class="btn<?= $de === $ek ? '' : ' btn-ghost' ?>" type="submit"<?= $de === $ek ? ' aria-pressed="true"' : '' ?>><?= e($en) ?></button></form><?php endforeach ?></div>
   </div>
-  <h2 id="svj" class="demo-svj-h">Ukázka pro SVJ: jakýma očima se chcete podívat?</h2>
+  <h2 id="svj" class="demo-svj-h">2. Za koho se chcete podívat?</h2>
   <p class="muted">Mezi pohledy můžete kdykoli přepnout v liště nahoře.</p>
   <div class="demo-roles">
     <?php foreach ([
@@ -19,11 +18,6 @@
       <h2><?= e($title) ?><?= $now === $role ? ' <span class="tag">teď</span>' : '' ?></h2><p class="muted"><?= e($desc) ?></p>
       <button class="btn btn-big<?= $role === 'resident' ? '' : ' btn-ghost' ?>" type="submit"><?= e($btn) ?></button></form>
     <?php endforeach ?>
-  </div>
-  <div class="demo-edition-pick">
-    <h2>V jaké edici?</h2>
-    <p class="muted">Ukázka běží v edici <?= e(EDITIONS[plan_edition()]) ?>. Přepněte si, jak web vypadá a co umí ve které edici – i později v liště nahoře.</p>
-    <div class="actions"><?php $de = plan_edition(); foreach (EDITIONS as $ek => $en): ?><form method="post" action="<?= url('/demo-edice') ?>"><?= csrf_field() ?><input type="hidden" name="edice" value="<?= $ek ?>"><button class="btn<?= $de === $ek ? '' : ' btn-ghost' ?>" type="submit"<?= $de === $ek ? ' aria-pressed="true"' : '' ?>><?= e($en) ?></button></form><?php endforeach ?></div>
   </div>
   <p class="hint">V ukázce se změny neukládají. Vlastní web si založíte zdarma: <a href="<?= e(platform_url('/registrace')) ?>">Založit web</a>. <a href="<?= e(platform_url('/')) ?>">← Zpět na úvodní stránku <?= e(pset('service_name')) ?></a></p>
 </div>
