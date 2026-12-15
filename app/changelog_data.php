@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.15.4', 'date' => '2026-12-15', 'title' => 'Opravy přehledu a úvodu pro nájemníky', 'items' => [
+        ['fix', 'Velké částky v přehledu administrace (například fond oprav v milionech) se vejdou do dlaždice a nepřetékají.'],
+        ['fix', 'Nájemníkům se na úvodní stránce už neukazuje „Hlasování čeká na Váš hlas“ – hlasují vlastníci za své jednotky.'],
+    ]],
     ['version' => '2026.12.15.3', 'date' => '2026-12-15', 'title' => 'Aktuality a dokumenty jen pro vlastníky', 'items' => [
         ['new', 'U aktuality i dokumentu můžete zvolit „Jen vlastníci“. Nájemníci je na webu neuvidí a nepřijde jim k nim upozornění do telefonu ani zmínka v týdenním souhrnu.'],
     ]],
