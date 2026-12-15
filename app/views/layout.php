@@ -169,11 +169,11 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <div class="demo-bar" translate="no"><div class="wrap">
   <span class="demo-intro"><?php if (!empty($_SESSION['partner'])): ?><a class="demo-back" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?> Zpět do partnerského portálu</a><?php else: ?><a class="demo-back" href="<?= e(platform_url('/')) ?>"><?= icon('arrow') ?> Zpět na <?= e(pset('service_name')) ?></a><?php endif ?> <span><strong>Ukázkový web.</strong> Vše si proklikejte, změny se neukládají.</span></span>
   <?php if (!empty($_SESSION['demo_house'])): ?><span class="demo-house">Ukázka nese název Vašeho domu. Lidé, dokumenty a čísla jsou smyšlené. <a href="<?= url('/vstup') ?>?dum=0">Vrátit ukázkový název</a></span><?php endif ?>
-  <span class="demo-actions">Dívat se jako
-    <form method="post" action="<?= url('/demo-prihlaseni') ?>"><?= csrf_field() ?><input type="hidden" name="jako" value="host"><button class="btn btn-small<?= !$u ? '' : ' btn-ghost' ?>" type="submit">návštěvník</button></form>
-    <form method="post" action="<?= url('/demo-prihlaseni') ?>"><?= csrf_field() ?><input type="hidden" name="jako" value="resident"><button class="btn btn-small<?= $u && $u['role'] !== 'admin' && ($u['kind'] ?? '') !== 'tenant' ? '' : ' btn-ghost' ?>" type="submit">vlastník</button></form>
-    <form method="post" action="<?= url('/demo-prihlaseni') ?>"><?= csrf_field() ?><input type="hidden" name="jako" value="tenant"><button class="btn btn-small<?= $u && $u['role'] !== 'admin' && ($u['kind'] ?? '') === 'tenant' ? '' : ' btn-ghost' ?>" type="submit">nájemník</button></form>
-    <form method="post" action="<?= url('/demo-prihlaseni') ?>"><?= csrf_field() ?><input type="hidden" name="jako" value="admin"><button class="btn btn-small<?= $u && $u['role'] === 'admin' ? '' : ' btn-ghost' ?>" type="submit">správce (výbor)</button></form>
+  <span class="demo-actions">
+    <?php $demoAs = !$u ? 'host' : ($u['role'] === 'admin' ? 'admin' : (($u['kind'] ?? '') === 'tenant' ? 'tenant' : 'resident')); ?>
+    <form method="post" action="<?= url('/demo-prihlaseni') ?>" class="demo-as"><?= csrf_field() ?><label for="demo-as">Dívat se jako</label>
+      <select id="demo-as" name="jako" data-autosubmit><?php foreach (['host' => 'návštěvník', 'resident' => 'vlastník', 'tenant' => 'nájemník', 'admin' => 'správce (výbor)'] as $k => $l): ?><option value="<?= $k ?>"<?= $demoAs === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach ?></select>
+      <noscript><button class="btn btn-small btn-ghost" type="submit">Přepnout</button></noscript></form>
     <a class="btn btn-small btn-accent" href="<?= e(platform_url('/registrace' . (preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''))) ?>">Založit vlastní web</a></span>
 </div></div>
 <?php endif ?>

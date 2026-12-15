@@ -109,7 +109,7 @@ final class OdchodyTest extends TestCase
         $this->assertStringContainsString("signup_stat('ukazka:'", (string) file_get_contents($root . '/index.php'));
         $view = (string) file_get_contents($root . '/app/views/platform/signup.php');
         $this->assertStringContainsString('id="ozveme-se"', $view);
-        $this->assertStringContainsString("tenant_url(\$demoT, '/vstup')", $view);
+        $this->assertStringNotContainsString('signup-help-demo', $view);   // dlaždice ukázky v registraci zrušena 12/2026
         // Rozcestník místo rozbalovacích šipek (přání provozovatele 12/2026): žádné <details>, dlaždice vedou na panely.
         $this->assertStringNotContainsString('<details', $view);
         $this->assertStringContainsString('href="#ozveme-se"', $view);

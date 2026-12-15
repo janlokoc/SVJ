@@ -65,7 +65,10 @@ final class CestyKWebuTest extends TestCase
         $this->assertStringNotContainsString("'/demo-edice'", self::view('index.php'));
         $this->assertStringContainsString("unset(\$_SESSION['demo_edition'])", self::view('index.php'));
         $this->assertStringContainsString("'tenant' => ['Nájemník'", self::view('app/views/demo_login.php'));
-        $this->assertStringContainsString('value="tenant"', self::view('app/views/layout.php'));
+        // Lišta ukázky: „Dívat se jako“ je rozbalovací seznam (12/2026), mezi volbami je nájemník.
+        $layout = self::view('app/views/layout.php');
+        $this->assertStringContainsString('<select id="demo-as" name="jako" data-autosubmit>', $layout);
+        $this->assertStringContainsString("'tenant' => 'nájemník'", $layout);
         // Ukázka neukazuje upozornění skutečného účtu (dvoufázové ověření, Co je nového).
         $dash = self::view('app/views/admin/dashboard.php');
         $this->assertStringContainsString("!empty(\$_SESSION['partner']) || !empty(\$GLOBALS['DEMO'])", $dash);

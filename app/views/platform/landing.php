@@ -22,11 +22,6 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <?php /* Nadpis jmenuje starost výboru (povinnosti a lhůty); pod ním rovnou odstavec o edici Zdarma (podnadpis s termínem 1. 1. 2027 zrušen 12/2026). Je to odhad provozovatele z 12/2026,
          dokud ho nepotvrdí nebo nevyvrátí rozhovory s výbory (konzole → Co je potřeba zařídit → Rozhovory s výbory). */ ?>
       <h1>Povinnosti výboru SVJ pohlídá web za Vás.</h1>
-      <?php /* Edice Zdarma = zákonné povinnosti výboru (rozhodnutí provozovatele 12/2026); hlavní výhoda proti zavedeným firmám. */ ?>
-      <p class="lpx-free"><strong>Zákonné povinnosti výboru zdarma, bez časového omezení.</strong> Edice Zdarma hlídá revize a kontroly, úkoly a usnesení,
-        připraví zápis ze shromáždění, rozešle měsíční informaci o spotřebě i vyúčtování služeb s dokladem o doručení a lhůtou na námitky.
-        Úplnou zálohu dat si stáhnete kdykoli. Standard zvolíte, až budete chtít pohodlí (upozornění do telefonu, autopilot, rezervace),
-        Premium pro napojení banky a účetnictví, platby a faktury. <a href="<?= url('/cenik') ?>">Srovnání edic</a></p>
       <?php if ($open): /* Náhled podle IČO: návštěvník uvidí svůj dům dřív, než cokoli vyplní (app/ext/nahled_lib.php, assets/app.js). Bez skriptu formulář vede do registrace. */ ?>
       <form class="lpx-try" method="get" action="<?= url('/registrace') ?>" data-try="<?= url('/registrace/nahled') ?>" data-try-search="<?= url('/registrace/ares') ?>">
         <label for="try-q">Najděte své SVJ a podívejte se, jak by mohl vypadat Váš web</label>
@@ -76,6 +71,13 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <div class="lpx-tablet"><?= $img('tablet.jpg', 'Prezence na shromáždění na tabletu: součet podílů a usnášeníschopnost') ?></div>
       <div class="lpx-phone"><?= $img('telefon.jpg', 'Web domu v telefonu') ?></div>
     </div>
+  </div>
+  <div class="wrap">
+    <?php /* Edice Zdarma = zákonné povinnosti výboru (rozhodnutí provozovatele 12/2026); hlavní výhoda proti zavedeným firmám. */ ?>
+    <p class="lpx-free lpx-free-wide"><strong>Zákonné povinnosti výboru zdarma, bez časového omezení.</strong> Edice Zdarma hlídá revize a kontroly, úkoly a usnesení,
+        připraví zápis ze shromáždění, rozešle měsíční informaci o spotřebě i vyúčtování služeb s dokladem o doručení a lhůtou na námitky.
+        Úplnou zálohu dat si stáhnete kdykoli. Standard zvolíte, až budete chtít pohodlí (upozornění do telefonu, autopilot, rezervace),
+        Premium pro napojení banky a účetnictví, platby a faktury. <a href="<?= url('/cenik') ?>">Srovnání edic</a></p>
   </div>
 </section>
 
