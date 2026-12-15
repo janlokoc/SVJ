@@ -91,11 +91,12 @@ final class CestyKWebuTest extends TestCase
         $this->assertStringContainsString("url('/registrace/pro-vybor')", self::view('app/views/platform/landing.php'));
         $site = self::view('app/platform_site.php');
         $this->assertStringContainsString("if (post('proc') === 'vybor')", $site);
-        $this->assertStringContainsString("signup_stat(isset(\$_GET['letak']) ? 'vybor:letak' : 'vybor:zprava')", $site);
+        $this->assertStringContainsString("signup_stat('vybor:zprava')", $site);
         $v = self::view('app/views/platform/for_committee.php');
         $this->assertStringContainsString('data-copy="<?= e($text) ?>"', $v);
-        $this->assertStringContainsString('qr_svg($demoUrl', $v);
-        $this->assertStringContainsString('id="letak"', $v);
+        // Leták pro výbor zrušen 12/2026 (výboru se posílá odkaz e-mailem).
+        $this->assertStringNotContainsString('leaflet', $v);
+        $this->assertStringNotContainsString('letak', $site);
     }
 
     /** Panel Vzhled webu: každá skupina na vlastním řádku (popisek + volby), ne rozsypaná mřížka. */

@@ -103,7 +103,7 @@ if ($METHOD === 'GET' && $PATH === '/video' && promo_video_ready()) {
     render('platform/video', ['title' => 'Jak probíhá shromáždění – video', 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
     exit;
 }
-// Obyvatel, který není ve výboru (12/2026): připravená zpráva výboru a leták s odkazem na ukázku (s názvem domu, je-li známé IČO).
+// Obyvatel, který není ve výboru (12/2026): připravená zpráva výboru s odkazem na ukázku (s názvem domu, je-li známé IČO).
 if ($METHOD === 'GET' && $PATH === '/registrace/pro-vybor') {
     $ico = (string) preg_replace('/\D/', '', (string) ($_GET['ico'] ?? ($_SESSION['signup']['ico'] ?? '')));
     $ico = ares_ico($ico) ?? '';
@@ -120,9 +120,9 @@ if ($METHOD === 'GET' && $PATH === '/registrace/pro-vybor') {
         . " a hlídání revizí a dalších povinností výboru na jednom místě. Základ je zdarma bez časového omezení.\n\n"
         . 'Ukázku' . ($house !== '' ? ' s názvem našeho domu' : '') . " si můžete prohlédnout bez registrace:\n" . $demoUrl
         . "\n\nWeb zakládá výbor zde: " . platform_url('/registrace' . ($ico !== '' ? '?ico=' . $ico : '')) . "\n\nDěkuji.";
-    signup_stat(isset($_GET['letak']) ? 'vybor:letak' : 'vybor:zprava');
+    signup_stat('vybor:zprava');
     render('platform/for_committee', ['title' => 'Nejste ve výboru?', 'ico' => $ico, 'house' => $house, 'demoUrl' => $demoUrl,
-        'subject' => $subject, 'text' => $text, 'leaflet' => isset($_GET['letak'])]);
+        'subject' => $subject, 'text' => $text]);
     exit;
 }
 // Žádost správcovské firmy o partnerský účet (12/2026): uloží se a provozovatel ji schválí v konzoli → Partneři.

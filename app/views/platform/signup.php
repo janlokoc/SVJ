@@ -69,7 +69,7 @@
   <div class="signup-help">
     <h2 class="signup-fork-title">Ještě si nejste jistí?</h2>
     <nav class="signup-tiles" aria-label="Další možnosti">
-      <a class="signup-tile" href="<?= url('/registrace/pro-vybor') ?>"><strong>Nejsem ve výboru</strong><span>Připravíme zprávu a leták, kterými výboru web ukážete.</span></a>
+      <a class="signup-tile" href="<?= url('/registrace/pro-vybor') ?>"><strong>Nejsem ve výboru</strong><span>Připravíme zprávu s odkazem, kterou výboru web ukážete.</span></a>
       <a class="signup-tile" href="#ozveme-se"><strong>Ozveme se Vám</strong><span>Nechte nám kontakt, projdeme web spolu a založíme ho s Vámi.</span></a>
       <?php if (empty($_SESSION['stop_told'])): ?><a class="signup-tile" href="#proc"><strong>Teď ne</strong><span>Řekněte nám jedním klepnutím proč – pomůže nám to.</span></a><?php endif ?>
     </nav>
