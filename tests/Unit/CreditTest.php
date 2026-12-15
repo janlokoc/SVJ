@@ -95,7 +95,7 @@ final class CreditTest extends TestCase
             $this->assertContains($c, $cols);
         }
         $this->assertContains('addons', array_column(platform_db()->query('PRAGMA table_info(payments)')->fetchAll(), 'name'));
-        $this->assertSame(['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'price_online_meeting_free' => 0, 'sms_free_premium' => 100], CREDIT_DEFAULTS);
+        $this->assertSame(['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'sms_free_premium' => 100], CREDIT_DEFAULTS);
         foreach (array_keys(CREDIT_DEFAULTS) as $k) {
             $this->pset($k, null);
             $this->assertSame(CREDIT_DEFAULTS[$k], credit_setting($k));
@@ -411,7 +411,7 @@ final class CreditTest extends TestCase
         $this->assertStringContainsString('Hlídání insolvencí vlastníků', $html);
         $this->assertStringNotContainsString('PSD2', $html);
         $this->assertMatchesRegularExpression('~Hlídání insolvencí vlastníků.*?v ceně – Standard i Premium~s', $html);
-        $this->assertMatchesRegularExpression('~Shromáždění online<.*?v ceně – Standard i Premium \(plně online i hybridně\)~s', $html);
+        $this->assertMatchesRegularExpression('~Shromáždění online<.*?v ceně – všechny edice \(plně online i hybridně\), v rámci limitu shromáždění a hlasování za rok~s', $html);
         $this->assertStringContainsString('v ceně – všechny edice', $html);
         $this->assertStringContainsString('od 100 Kč', $html, 'nejmenší dobití');
     }

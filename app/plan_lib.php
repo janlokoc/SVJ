@@ -11,14 +11,14 @@ const PLAN_TRIAL_DAYS = 60;   // od 12/2026 (dřív 30): výbor se za měsíc ne
 /** Limity edic: klíč => [název, jednotka]. Hodnoty jsou v Nastavení služby (lim_<edice>_<klíč>), 0 = bez omezení. */
 const PLAN_LIMITS = [
     'admins' => ['Správci webu', ''],
-    'polls' => ['Hlasování ročně', ''],
+    'polls' => ['Shromáždění a hlasování ročně', ''],   // shromáždění (jakákoli forma) a hlasování mimo zasedání dohromady, plan_used()
     'users' => ['Účty obyvatel', ''],
     'mails' => ['Hromadné e-maily měsíčně', ''],
     'storage' => ['Úložiště dokumentů', 'MB'],   // poslední: v ceníku i přehledech se ukazuje na konci
 ];
 const PLAN_LIMIT_DEFAULTS = [
-    'free' => ['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 2],
-    'standard' => ['admins' => 3, 'users' => 150, 'mails' => 500, 'storage' => 100, 'polls' => 5],
+    'free' => ['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 3],
+    'standard' => ['admins' => 3, 'users' => 150, 'mails' => 500, 'storage' => 100, 'polls' => 6],
     'premium' => ['admins' => 0, 'users' => 0, 'mails' => 0, 'storage' => 500, 'polls' => 0],
 ];
 
@@ -133,9 +133,28 @@ function plan_used(string $key): int
         'mails' => (int) one('SELECT COALESCE(SUM(sent_count), 0) AS n FROM mailings WHERE sent_at >= ?', [date('Y-m-01 00:00:00')])['n'],
         'storage' => (int) ceil(plan_storage_mb()),
         'ai' => function_exists('ai_used') ? ai_used() : 0,
-        'polls' => (int) one('SELECT COUNT(*) AS n FROM polls WHERE opens_at >= ?', [date('Y-01-01')])['n'],
+        'polls' => plan_used_meetings(),
         default => 0,
     };
+}
+/**
+ * Limit „Shromáždění a hlasování ročně“ (rozhodnutí provozovatele 12/2026): shromáždění v kalendářním roce v jakékoli formě
+ * (prezenční, online, hybridní) a hlasování mimo zasedání se sčítají. Hlasování navázané na shromáždění je jeho součástí
+ * a samostatně se nepočítá; náhradní shromáždění (§ 1207 odst. 2) také ne – patří k původnímu.
+ */
+function plan_used_meetings(): int
+{
+    $year = date('Y');
+    $assemblies = 0;
+    if (function_exists('assembly_ready')) {
+        assembly_ready();
+        $assemblies = (int) val("SELECT COUNT(*) FROM events WHERE kind = 'shromazdeni' AND substr(event_date, 1, 4) = ?"
+            . ' AND id NOT IN (SELECT event_id FROM meeting_meta WHERE substitute_of > 0)', [$year]);
+    }
+    $polls = (int) val(function_exists('assembly_ready')
+        ? "SELECT COUNT(*) FROM polls WHERE opens_at >= ? AND (event_id IS NULL OR event_id NOT IN (SELECT id FROM events WHERE kind = 'shromazdeni'))"
+        : 'SELECT COUNT(*) FROM polls WHERE opens_at >= ?', [$year . '-01-01']);
+    return $assemblies + $polls;
 }
 /** Hláška, pokud by přidání $add kusů překročilo limit; jinak null. */
 function plan_limit_error(string $key, int $add = 1): ?string
@@ -149,7 +168,7 @@ function plan_limit_error(string $key, int $add = 1): ?string
         'users' => 'účtů',
         'mails' => 'hromadných e-mailů za měsíc',
         'storage' => 'MB dokumentů',
-        'polls' => 'hlasování za rok',
+        'polls' => 'shromáždění a hlasování za rok',
         default => 'použití',
     };
     $next = plan_edition() === 'free' ? 'Standard' : 'Premium';

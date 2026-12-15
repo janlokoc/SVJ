@@ -28,7 +28,7 @@ const CREDIT_KINDS = ['topup' => 'Dobití', 'sms' => 'SMS zprávy', 'exekuce' =>
 /** Služby, které čerpají kredit (souhrn spotřeby). */
 const CREDIT_SERVICES = ['sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote'];
 /** Výchozí nastavení provozovatele (pset): měsíce platnosti, hranice upozornění (haléře), ceny v Kč bez DPH, SMS v Premium. */
-const CREDIT_DEFAULTS = ['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'price_online_meeting_free' => 0, 'sms_free_premium' => 100];
+const CREDIT_DEFAULTS = ['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'sms_free_premium' => 100];
 /** Nabízené částky dobití (Kč bez DPH) a nejmenší vlastní částka. */
 const CREDIT_TOPUPS = [100, 300, 1000, 2000];
 const CREDIT_TOPUP_MIN = 100;
@@ -508,7 +508,6 @@ function credit_console_fields(): array
         'sms_free_premium' => ['SMS v ceně edice Premium (kusů za kalendářní rok)', '', fn() => credit_setting('sms_free_premium')],
         'rej_price_exekuce' => ['Lustrace exekucí – cena za dotaz (Kč)', 'Kč', fn() => rej_price('rej_price_exekuce')],
         'bankid_price' => ['Bank iD – cena za ověřený hlas (Kč)', 'Kč', fn() => credit_setting('bankid_price')],
-        'price_online_meeting_free' => ['Shromáždění online v edici Zdarma – druhé a další v roce (Kč, 0 = nenabízet)', 'Kč', fn() => credit_setting('price_online_meeting_free')],
         'rej_price_katastr_check' => ['Kontrola katastru – za 1 list vlastnictví a kontrolu (Kč)', 'Kč', fn() => rej_price('rej_price_katastr_check')],
     ];
 }

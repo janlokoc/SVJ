@@ -80,7 +80,7 @@ final class WordingConsistencyTest extends TestCase
         $this->assertSame('Shromáždění online', $names['shromazdeni-online']);
         $this->assertSame('Shromáždění online', BETA_FEATURES['shromazdeni-online'][0] ?? null);
         $rows = self::src('views/ext/credit/pricing_rows.php');
-        $this->assertStringContainsString("['shromazdeni-online', 'Shromáždění online', 'Standard i Premium (plně online i hybridně);", $rows);
+        $this->assertStringContainsString("['shromazdeni-online', 'Shromáždění online', 'všechny edice (plně online i hybridně), v rámci limitu shromáždění a hlasování za rok'", $rows);
         foreach (['views/ext/credit/pricing_rows.php', 'views/platform/pricing.php', 'views/platform/_editions.php', 'views/ext/pricing/pricing_notes.php', 'catalog_data.php'] as $f) {
             $s = self::src($f);
             $this->assertDoesNotMatchRegularExpression('~[Oo]nline shromáždění~u', $s, $f);

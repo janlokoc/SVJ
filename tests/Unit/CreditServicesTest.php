@@ -109,54 +109,50 @@ final class CreditServicesTest extends TestCase
         $this->assertSame(2000, credit_balance_h(TENANT));
     }
 
-    /** Edice Zdarma: jedno online/hybridní shromáždění v kalendářním roce zdarma, další se nenabízí (cena 0 = nenabízet). */
+    /**
+     * Edice Zdarma (12/2026): forma shromáždění nehraje roli. Online i hybridní forma jde u každého shromáždění bez placení;
+     * edice omezuje jen počet shromáždění a hlasování za rok dohromady (plan_used_meetings).
+     */
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testOnlineMeetingInFreeEditionOncePerYear(): void
+    public function testFreeEditionCountsMeetingsAndPollsTogether(): void
     {
         $this->prepare('free');
         pq("UPDATE tenants SET billing = 1, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'");
         $this->assertSame('free', plan_edition());
-        $this->assertSame(0, CREDIT_DEFAULTS['price_online_meeting_free']);
         $this->assertTrue(hybrid_available(), 'online shromáždění je ve všech edicích');
         $first = $this->event(12);
         $second = $this->event(14);
         q('UPDATE events SET event_date = ? WHERE id IN (?, ?)', [date('Y') . '-12-31', $first, $second]);
-        $this->assertFalse(hybrid_free_limit_reached($first));
-        $this->assertSame([], hybrid_event_check(self::online(), $first));
-        hybrid_event_store($first, self::online(), 1);
-        $this->assertSame('online', hybrid_event($first)['form']);
-        $this->assertSame(0, credit_balance_h(TENANT));
-        $this->assertFalse(hybrid_free_limit_reached($first), 'úprava téhož termínu zůstává možná');
-        $this->assertSame([], hybrid_event_check(self::online('hybridni'), $first));
+        foreach ([$first, $second] as $id) {
+            $this->assertFalse(hybrid_paid($id));
+            $this->assertSame([], hybrid_event_check(self::online(), $id));
+            hybrid_event_store($id, self::online(), 1);
+            $this->assertSame('online', hybrid_event($id)['form'], 'i druhé shromáždění v roce může být online');
+        }
+        $this->assertSame(0, credit_balance_h(TENANT), 'nic se nestrhává');
+        $this->assertStringNotContainsString('to už máte', $this->fields($second));
 
-        $this->assertTrue(hybrid_free_limit_reached($second), 'druhé v roce se v edici Zdarma nenabízí');
-        $this->assertFalse(hybrid_paid($second), 'a neplatí se – nic se nestrhává');
-        $err = hybrid_event_check(self::online(), $second);
-        $this->assertStringContainsString('jedno online nebo hybridní shromáždění v kalendářním roce', $err[0] ?? '');
-        $this->assertStringNotContainsString('Kč', $err[0] ?? '');
-        $this->assertSame([], hybrid_event_check(self::online('prezencni'), $second), 'prezenční forma jde vždy');
-        credit_add(TENANT, 60000, 'topup', 'test');
-        hybrid_event_store($second, self::online('hybridni'), 1);
-        $this->assertSame('prezencni', hybrid_event($second)['form'], 'ani s kreditem se druhé nezapne');
-        $this->assertSame(60000, credit_balance_h(TENANT), 'kredit zůstal');
-        $html = $this->fields($second);
-        $this->assertStringContainsString('to už máte', $html);
-        $this->assertStringNotContainsString('každé další stojí', $html);
-
-        // Jiný rok se počítá zvlášť.
-        q('UPDATE events SET event_date = ? WHERE id = ?', [(date('Y') + 1) . '-01-15', $second]);
-        $this->assertFalse(hybrid_free_limit_reached($second));
-
-        // Provozovatel může placenou nabídku vrátit cenou v nastavení.
-        q('UPDATE events SET event_date = ? WHERE id = ?', [date('Y') . '-12-31', $second]);
-        pset_save('price_online_meeting_free', '290');
-        $this->assertFalse(hybrid_free_limit_reached($second));
-        $this->assertTrue(hybrid_paid($second));
-        $this->assertSame(29000, hybrid_price_h());
-        hybrid_event_store($second, self::online('hybridni'), 1);
-        $this->assertSame('hybridni', hybrid_event($second)['form']);
-        $this->assertSame(31000, credit_balance_h(TENANT), '600 − 290 Kč');
+        // Společný limit: shromáždění (jakákoli forma) + hlasování mimo zasedání; hlasování u shromáždění ani náhradní shromáždění se nepočítá.
+        assembly_ready();
+        q("DELETE FROM polls WHERE opens_at >= ?", [date('Y-01-01')]);
+        q("UPDATE events SET kind = '' WHERE substr(event_date, 1, 4) = ?", [date('Y')]);
+        $this->assertSame(0, plan_used('polls'));
+        assembly_set_kind($first, true);
+        assembly_set_kind($second, true);
+        $this->assertSame(2, plan_used('polls'), 'dvě shromáždění, prezenční i online');
+        q("INSERT INTO polls (title, body, opens_at, closes_at, threshold, event_id) VALUES ('U shromáždění', '', ?, ?, 50, ?)", [date('Y-m-d'), date('Y-m-d', strtotime('+10 day')), $first]);
+        $this->assertSame(2, plan_used('polls'), 'hlasování navázané na shromáždění je jeho součástí');
+        $sub = $this->event(16);
+        q('UPDATE events SET event_date = ? WHERE id = ?', [date('Y') . '-12-31', $sub]);
+        assembly_set_kind($sub, true);
+        q('INSERT INTO meeting_meta (event_id, notice_date, notice_how, updated_at, substitute_of) VALUES (?,?,?,?,?)', [$sub, '', '', date('Y-m-d H:i:s'), $first]);
+        $this->assertSame(2, plan_used('polls'), 'náhradní shromáždění se nepočítá');
+        $this->assertNull(plan_limit_error('polls'), 'třetí ještě jde');
+        q("INSERT INTO polls (title, body, opens_at, closes_at, threshold) VALUES ('Per rollam', '', ?, ?, 50)", [date('Y-m-d'), date('Y-m-d', strtotime('+10 day'))]);
+        $this->assertSame(3, plan_used('polls'));
+        $err = (string) plan_limit_error('polls');
+        $this->assertStringContainsString('3 shromáždění a hlasování za rok', $err);
     }
 
     /** Formulář termínu (část o formě shromáždění) pro daný termín. */
@@ -177,8 +173,8 @@ final class CreditServicesTest extends TestCase
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/credit/pricing_rows.php';
         $html = (string) ob_get_clean();
-        $this->assertStringContainsString('v edici Zdarma jedno v roce', $html);
-        $this->assertStringNotContainsString('každé další', $html);
+        $this->assertStringContainsString('všechny edice (plně online i hybridně), v rámci limitu shromáždění a hlasování za rok', $html);
+        $this->assertStringNotContainsString('jedno v roce', $html);
     }
 
     public function testPremiumMeetingIsIncluded(): void

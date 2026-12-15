@@ -3,7 +3,7 @@
 
 <h2>1. Zapnutí pro dům</h2>
 <p><strong>Administrace → Shromáždění online.</strong> Zaškrtněte <em>Povolit shromáždění online a hybridní</em>. Pokud stanovy vyžadují silnější ověření totožnosti, zaškrtněte i <em>ověřit vlastníka kódem z e-mailu</em> – vlastník pak při připojení dostane šestimístný kód (platí 10 minut).</p>
-<p>Shromáždění online je ve všech edicích. V edici Standard a Premium je v ceně; v edici Zdarma je jedno online nebo hybridní shromáždění v kalendářním roce zdarma a další jsou v edici Standard a Premium (web to napíše přímo ve formuláři termínu).</p>
+<p>Shromáždění online je ve všech edicích a v ceně. Na formě nezáleží: edice omezuje jen počet shromáždění a hlasování mimo zasedání za rok dohromady (Zdarma 3, Standard 6, Premium bez omezení); náhradní shromáždění se nepočítá.</p>
 <?= help_fig('shrom-online-1-nastaveni.jpg', 'Shromáždění online: zapnutí pro dům a vzorové ustanovení stanov.') ?>
 
 <h2>2. Forma u termínu a odkaz na videohovor</h2>

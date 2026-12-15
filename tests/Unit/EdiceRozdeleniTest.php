@@ -27,10 +27,12 @@ final class EdiceRozdeleniTest extends TestCase
         }
         $this->assertNull(plan_feature_for('/admin/autopilot/rok'), 'Rok výboru na časové ose je i ve Zdarma');
         $this->assertSame('autopilot', plan_feature_for('/admin/autopilot/kalendar'));
-        $this->assertSame(['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 2], PLAN_LIMIT_DEFAULTS['free']);
+        $this->assertSame(['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 3], PLAN_LIMIT_DEFAULTS['free']);
+        $this->assertSame(6, PLAN_LIMIT_DEFAULTS['standard']['polls'], 'Standard nesmí mít méně shromáždění a hlasování než Zdarma');
+        $this->assertSame('6', PLATFORM_DEFAULTS['lim_standard_polls']);
         $this->assertSame('2', PLATFORM_DEFAULTS['lim_free_admins']);
         $this->assertSame('100', PLATFORM_DEFAULTS['lim_free_users']);
-        $this->assertSame('2', PLATFORM_DEFAULTS['lim_free_polls']);
+        $this->assertSame('3', PLATFORM_DEFAULTS['lim_free_polls']);
         // Kdo měl API nebo export do účetnictví ve zaplaceném Standardu, má je do konce období (plan_kept).
         $this->assertArrayHasKey('api', PLAN_MOVED);
         $this->assertArrayHasKey('ucetnictvi-export', PLAN_MOVED);

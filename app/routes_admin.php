@@ -324,6 +324,7 @@ $eventForm = function (int $id = 0) {
     }
     $evDocs = $id ? array_map('intval', array_column(all('SELECT document_id FROM event_documents WHERE event_id = ?', [$id]), 'document_id')) : [];
     $errors = [];
+    $wasKind = (string) ($ev['kind'] ?? '');
     if ($GLOBALS['METHOD'] === 'POST') {
         // Program shromáždění se upravuje po bodech (/admin/shromazdeni/{id}/program) – bez pole ve formuláři zůstává.
         $ev = array_merge($ev, ['title' => post('title'), 'event_date' => post('event_date'), 'event_time' => post('event_time'), 'place' => post('place'), 'note' => post('note'), 'rsvp' => isset($_POST['rsvp']) ? 1 : 0,
@@ -337,6 +338,10 @@ $eventForm = function (int $id = 0) {
         }
         if ($ev['event_time'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $ev['event_time'])) {
             $errors[] = 'Čas zadejte ve tvaru HH:MM, nebo pole nechte prázdné.';
+        }
+        // Limit edice „Shromáždění a hlasování ročně“ (app/plan_lib.php, plan_used_meetings): hlídá se u nového shromáždění.
+        if ($ev['kind'] === 'shromazdeni' && (!$id || ($wasKind ?? '') !== 'shromazdeni') && ($limitError = plan_limit_error('polls'))) {
+            $errors[] = $limitError;
         }
         $errors = [...$errors, ...(function_exists('hybrid_event_check') ? hybrid_event_check($_POST, (int) $id) : [])];   // modul H: forma shromáždění (a kredit na ni)
         if (!$errors) {
