@@ -154,12 +154,26 @@ function release_list(int $limit = 10): array
     return pq('SELECT * FROM agent_releases ORDER BY id DESC LIMIT ' . max(1, min(50, $limit)))->fetchAll();
 }
 
-/** Počet věcí, které čekají na provozovatele v Agentech (štítek v menu): vydání ke schválení + běhy „čeká na Vás“ za 7 dní. */
+/**
+ * Počet věcí, které čekají na provozovatele v Agentech (štítek v menu): vydání ke schválení + agenti, jejichž POSLEDNÍ běh
+ * za 7 dní skončil „čeká na Vás“. Starší běh, po kterém agent doběhl znovu, už neplatí. Běhy agenta Vydání se nepočítají –
+ * čekající vydání pozná release_pending() a nasazené vydání už nečeká.
+ */
 function agents_waiting(): int
 {
     agenti_ready();
-    return (release_pending() ? 1 : 0)
-        + (int) pq("SELECT COUNT(*) FROM agent_runs WHERE status = 'needs_you' AND created_at >= ?", [date('Y-m-d H:i:s', time() - 7 * 86400)])->fetchColumn();
+    $n = release_pending() ? 1 : 0;
+    $since = date('Y-m-d H:i:s', time() - 7 * 86400);
+    foreach (array_keys(AGENTS) as $slug) {
+        if ($slug === 'vydani') {
+            continue;
+        }
+        $last = pq('SELECT status, created_at FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT 1', [$slug])->fetch();
+        if ($last && $last['status'] === 'needs_you' && $last['created_at'] >= $since) {
+            $n++;
+        }
+    }
+    return $n;
 }
 
 /** Nastavení pro GitHub (storage/config.php → 'release'). */

@@ -204,4 +204,21 @@ final class AgentiTest extends TestCase
         $this->assertStringNotContainsString('--force', $y);
         $this->assertStringNotContainsString('-f ', $y);
     }
+
+    /** „Čeká na Vás“ počítá jen poslední běh každého agenta; starší běhy a běhy agenta Vydání ne. */
+    public function testWaitingCountsOnlyLatestRunPerAgent(): void
+    {
+        pq("DELETE FROM agent_releases");
+        $old = date('Y-m-d H:i:s', time() - 3600);
+        $new = date('Y-m-d H:i:s');
+        pq("INSERT INTO agent_runs (agent, status, summary, created_at) VALUES ('stavitel','needs_you','starý',?)", [$old]);
+        pq("INSERT INTO agent_runs (agent, status, summary, created_at) VALUES ('stavitel','needs_you','nový',?)", [$new]);
+        pq("INSERT INTO agent_runs (agent, status, summary, created_at) VALUES ('pruzkum','needs_you','čeká',?)", [$old]);
+        pq("INSERT INTO agent_runs (agent, status, summary, created_at) VALUES ('hlaseni','needs_you','vyřešeno',?)", [$old]);
+        pq("INSERT INTO agent_runs (agent, status, summary, created_at) VALUES ('hlaseni','ok','hotovo',?)", [$new]);
+        pq("INSERT INTO agent_runs (agent, status, summary, created_at) VALUES ('vydani','needs_you','vydání',?)", [$new]);
+        $this->assertSame(2, agents_waiting(), 'stavitel + průzkum; hlášení vyřešeno pozdějším během, vydání se počítá jen přes čekající vydání');
+        pq("INSERT INTO agent_runs (agent, status, summary, created_at) VALUES ('hlidaci','needs_you','starší než týden',?)", [date('Y-m-d H:i:s', time() - 8 * 86400)]);
+        $this->assertSame(2, agents_waiting(), 'běh starší než 7 dní se nepočítá');
+    }
 }
