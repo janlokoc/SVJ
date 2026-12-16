@@ -2153,7 +2153,7 @@ const ADMIN_HUBS = [
     ['Hlasování a ankety', ['/admin/hlasovani', '/admin/ankety']],
     ['Platby a účetnictví', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi']],
     ['Katastr a rejstříky', ['/admin/rejstriky', '/admin/insolvence']],
-    ['Agenda výboru', ['/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stanovy-rozbor']],
+    ['Agenda výboru', ['/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
     ['Revize a údržba', ['/admin/revize', '/admin/cinnosti']],
     ['Výdaje a fond oprav', ['/admin/vydaje', '/admin/plan-oprav']],
     ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni']],
@@ -2176,7 +2176,7 @@ const ADMIN_AREAS = [
     'lide' => ['Lidé a jednotky', 'user', ['/admin/jednotky', '/admin/uzivatele', '/admin/rejstriky', '/admin/insolvence', '/admin/inzeraty']],
     'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/plan-oprav', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
     'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/rezervace', '/admin/klice']],
-    'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stanovy-rozbor', '/admin/vzory']],
+    'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor', '/admin/vzory']],
     'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/kontakty', '/admin/preklady']],
     'nastaveni' => ['Nastavení', 'gear', ['/admin/nastaveni', '/admin/predplatne', '/admin/kredit', '/admin/data-domu', '/admin/zaloha', '/admin/zaznamy', '/admin/prevod', '/admin/api', '/admin/ai-pravidla', '/admin/spravce-domu', '/admin/hlaseni', '/admin/pruvodce', '/admin/napoveda', '/admin/novinky']],
 ];

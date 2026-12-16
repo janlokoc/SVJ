@@ -26,7 +26,7 @@ final class AdminNamesTest extends TestCase
         '/admin/predani' => 'ext/predani/page', '/admin/prevod' => 'ext/api/migration', '/admin/api' => 'ext/api/admin', '/admin/zadosti' => 'ext/zadosti/admin',
         '/admin/skupiny-prijemcu' => 'ext/komunikace/groups', '/admin/texty-emailu' => 'ext/komunikace/texts', '/admin/naplanovano' => 'ext/komunikace/scheduled',
         '/admin/odeslane' => 'ext/odeslane/list', '/admin/sms' => 'ext/sms/admin', '/admin/brigady' => 'ext/brigady/admin', '/admin/galerie' => 'ext/galerie/admin',
-        '/admin/kredit' => 'ext/credit/admin', '/admin/rejstriky' => 'ext/rejstriky/summary', '/admin/zapis-v-rejstriku' => 'ext/orwatch/page',
+        '/admin/kredit' => 'ext/credit/admin', '/admin/rejstriky' => 'ext/rejstriky/summary', '/admin/zapis-v-rejstriku' => 'ext/orwatch/page', '/admin/stavebni-rizeni' => 'ext/stavrizeni/page',
         '/admin/stanovy-rozbor' => 'ext/stanovy/page', '/admin/ucetnictvi' => 'ext/ucetnictvi/admin', '/admin/preklady' => 'ext/aipreklad/list',
         '/admin/inzeraty' => 'ext/listing/admin', '/admin/dodavatele/doporuceni' => 'ext/doporuceni/page', '/admin/novinky-legislativa' => 'ext/legislativa/admin',
         '/admin/shromazdeni' => 'ext/shromazdeni/admin_list', '/admin/shromazdeni-online' => 'ext/hybrid/settings', '/admin/rezervace' => 'admin/spaces',
