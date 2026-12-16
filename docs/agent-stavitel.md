@@ -17,7 +17,7 @@ Běží každou noc ve 01:13. Společná pravidla jsou v `docs/agenti.md` a plat
 
 1. `list_agent_runs` a `git log` (co se dělo od včerejška), `git pull` na vývojové větvi. Zkontrolovat, že staging je zelený
    (Actions). Je-li červený z cizí chyby, běh jen opraví/ohlásí ho (`problem`) a nové nestaví.
-2. Přečíst návrh celý včetně poznámek. Projít, co už v kódu existuje (neduplikovat), a související moduly, aby změna
+2. Přečíst návrh celý včetně poznámek (`get_proposal`). Projít, co už v kódu existuje (neduplikovat), a související moduly, aby změna
    zapadla do stávajícího rámce (menu `ADMIN_AREAS`, `CONSOLE_AREAS`, názvy, texty, `help_link()`).
 3. Napsat unit testy **nejdřív** (aspoň jeden selhává), pak kód. Dodržet pravidla v `CLAUDE.md`: testy, nápověda
    (se snímky a ověřeným postupem, kde obrazovka není intuitivní), Novinky (`'pending' => true`, verze `RRRR.MM.DD.N`),

@@ -80,6 +80,10 @@ $tools = [
         'description' => 'Vypíše návrhy zlepšení služby a jejich stav (new = čeká na rozhodnutí provozovatele, accepted = přijato – udělat, in_progress, done, postponed, rejected). Použijte před add_proposal, ať se návrhy neopakují.',
         'inputSchema' => ['type' => 'object', 'properties' => ['status' => ['type' => 'string', 'enum' => array_keys(PROPOSAL_STATUS)]]],
         'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
+    ['name' => 'get_proposal', 'title' => 'Detail návrhu',
+        'description' => 'Celý návrh zlepšení: přínos, co přesně udělat, zdroj, jistota a poznámky provozovatele. Před stavbou návrhu ho vždy přečtěte.',
+        'inputSchema' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer']], 'required' => ['id']],
+        'annotations' => ['readOnlyHint' => true, 'openWorldHint' => false]],
     ['name' => 'add_proposal', 'title' => 'Přidat návrh zlepšení',
         'description' => 'Přidá návrh zlepšení do konzole (stav new). Česky, pro provozovatele: co dům získá, co přesně udělat, zdroj a jistota. Stejný název se nepřidá dvakrát.',
         'inputSchema' => ['type' => 'object', 'properties' => [
@@ -213,6 +217,15 @@ $call = function (string $name, array $a) use ($text, $find): array {
             $rows = proposals_list((string) ($a['status'] ?? ''));
             return $text($rows ? implode("\n", array_map(fn($p) => '#' . $p['id'] . ' [' . $p['status'] . ', ' . $p['area'] . ', ' . $p['effort'] . '] ' . $p['title']
                 . ($p['note'] !== '' ? "\n  poznámka: " . mb_strimwidth(preg_replace('/\s+/', ' ', $p['note']), 0, 300, '…') : ''), $rows)) : 'Žádné návrhy.');
+        case 'get_proposal':
+            proposals_ready();
+            $p = pq('SELECT * FROM proposals WHERE id = ?', [(int) ($a['id'] ?? 0)])->fetch();
+            if (!$p) {
+                return $text('Návrh nenalezen.', true);
+            }
+            return $text('#' . $p['id'] . ' [' . $p['status'] . ', ' . $p['area'] . ', ' . $p['effort'] . '] ' . $p['title']
+                . "\nPřínos: " . $p['benefit'] . "\nCo udělat: " . $p['detail'] . "\nZdroj: " . ($p['source'] !== '' ? $p['source'] : '–')
+                . "\nJistota: " . $p['confidence'] . ($p['note'] !== '' ? "\nPoznámky: " . $p['note'] : ''));
         case 'add_proposal':
             $r = proposal_add($a);
             if (is_string($r)) {

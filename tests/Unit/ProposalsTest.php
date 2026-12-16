@@ -41,9 +41,10 @@ final class ProposalsTest extends TestCase
         $this->assertStringContainsString('Návrhy zlepšení', $html);
         $this->assertSame('podpora', console_current('/navrhy')[0]);
         $mcp = (string) file_get_contents($root . '/app/platform_mcp.php');
-        foreach (["'list_proposals'", "'add_proposal'", "'set_proposal_status'", 'PROPOSAL_AGENT_STATUS'] as $s) {
+        foreach (["'list_proposals'", "case 'get_proposal':", "'add_proposal'", "'set_proposal_status'", 'PROPOSAL_AGENT_STATUS'] as $s) {
             $this->assertStringContainsString($s, $mcp);
         }
+        $this->assertStringContainsString('`get_proposal`', (string) file_get_contents($root . '/docs/agent-stavitel.md'), 'Stavitel čte celý návrh, ne jen název');
         $rules = (string) file_get_contents($root . '/docs/agent-zlepsovani.md');
         $this->assertStringContainsString('nejvýš 5 nových návrhů', $rules);
         $this->assertStringContainsString('Nic nepushuje do `main`', $rules);
