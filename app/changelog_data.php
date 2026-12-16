@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.16.1', 'date' => '2026-12-16', 'pending' => true, 'title' => 'Stavební řízení: lhůta pro námitky', 'items' => [
+    ['version' => '2026.12.16.1', 'date' => '2026-12-16', 'title' => 'Stavební řízení: lhůta pro námitky', 'items' => [
         ['new', 'Nová stránka Stavební řízení (Rozhodování): když stavební úřad pošle společenství vyrozumění o zahájení řízení, výbor si ho zapíše a web lhůtu pro námitky připomene v Co je potřeba. Společenství ve stavebním řízení zastupuje vlastníky jednotek a na námitky je obvykle jen 10 dnů; stránka stručně vysvětluje, co platí.'],
     ]],
     ['version' => '2026.12.15.5', 'date' => '2026-12-15', 'title' => 'Menu administrace na jedno klepnutí', 'items' => [
