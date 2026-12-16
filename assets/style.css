@@ -3674,3 +3674,8 @@ td.is-debt small { display: block; font-weight: 400; }
 .hosp-compare tr.sum td { font-weight: 700; }
 @media (max-width: 640px) { .hosp-compare td.cmp-label { font-weight: 700; } }
 .hosp-ucet td.num { white-space: nowrap; }
+/* Stavební řízení (app/views/ext/stavrizeni/page.php): jednotlivá řízení oddělená čarou */
+.stav-item { padding: 1rem 0; border-top: 1px solid var(--line); }
+.stav-item:first-of-type { border-top: 0; padding-top: 0; }
+.stav-item h3 { margin: 0 0 .4rem; }
+.stav-item .inline-form { margin: .3rem .4rem 0 0; }

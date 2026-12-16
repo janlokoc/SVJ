@@ -100,7 +100,7 @@ function ap_collect(?string $today = null): array
     $today ??= date('Y-m-d');
     $items = [];
     $sources = ['ap_src_revize', 'ap_src_findings', 'ap_src_tickets', 'ap_src_invoices', 'ap_src_contracts', 'ap_src_cleaning', 'ap_src_requests', 'ap_src_water', 'ap_src_debts',
-        'ap_src_settlement', 'ap_src_meeting', 'ap_src_tasks', 'ap_src_committee', 'ap_src_jmhz', 'ap_src_profil', 'ap_src_pasport', 'ap_src_cejch'];
+        'ap_src_settlement', 'ap_src_meeting', 'ap_src_tasks', 'ap_src_committee', 'ap_src_jmhz', 'ap_src_profil', 'ap_src_pasport', 'ap_src_cejch', 'ap_src_stav'];
     foreach ($sources as $src) {
         try {
             $items = [...$items, ...$src($today)];
