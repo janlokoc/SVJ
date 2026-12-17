@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.17.1', 'date' => '2026-12-17', 'pending' => true, 'title' => 'Odměny výboru a JMHZ v roce 2027', 'items' => [
+        ['new', 'Průvodce Odměny výboru a JMHZ nově shrnuje, co se mění od ledna 2027: vyšší rozhodný příjem podle České správy sociálního zabezpečení a termín prvního hlášení roku. Připomínka hlášení v Co je potřeba na změny v lednu a únoru upozorní.'],
+    ]],
     ['version' => '2026.12.16.1', 'date' => '2026-12-16', 'title' => 'Stavební řízení: lhůta pro námitky', 'items' => [
         ['new', 'Nová stránka Stavební řízení (Rozhodování): když stavební úřad pošle společenství vyrozumění o zahájení řízení, výbor si ho zapíše a web lhůtu pro námitky připomene v Co je potřeba. Společenství ve stavebním řízení zastupuje vlastníky jednotek a na námitky je obvykle jen 10 dnů; stránka stručně vysvětluje, co platí.'],
     ]],

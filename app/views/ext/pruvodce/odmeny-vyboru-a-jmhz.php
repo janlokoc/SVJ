@@ -33,5 +33,12 @@
   <li>Písemnosti od ČSSZ chodí do datové schránky zaměstnavatele (§ 37 odst. 1) – určete, kdo ji pravidelně vybírá.</li>
 </ol>
 
+<h2>Co se mění od ledna 2027</h2>
+<ul>
+  <li><strong>Rozhodný příjem.</strong> Podle přehledu České správy sociálního zabezpečení pro rok 2027 se rozhodný příjem, od kterého vzniká zaměstnancům účast na nemocenském i důchodovém pojištění, zvyšuje na <strong>5 000 Kč</strong>; u dohody o provedení práce na <strong>12 500 Kč</strong>. Zda a od jaké výše odměny se to týká konkrétního člena výboru, ověřte se mzdovou účetní.</li>
+  <li><strong>První hlášení roku.</strong> Hlášení za leden 2027 se podává od 1. do 20. února 2027 (§ 7 odst. 1).</li>
+  <li><strong>Rozsah hlášených údajů.</strong> Odborný tisk uvádí, že se od hlášení za leden 2027 mění i to, které údaje se v hlášení vyplňují, a zdanění nízkých příjmů ze závislé činnosti. V primárních zdrojích (Sbírka zákonů, ČSSZ) se nám to k 17. 12. 2026 ověřit nepodařilo. Před prvním lednovým hlášením se proto zeptejte účetní nebo mzdové kanceláře, s jakým rozsahem údajů počítá.</li>
+</ul>
+
 <h2>Co tento článek neřeší</h2>
 <p>Článek nepopisuje výpočet daně a pojistného z odměny ani situaci, kdy členové výboru žádnou odměnu nedostávají. Obojí si ověřte u mzdové účetní, České správy sociálního zabezpečení nebo Finanční správy.</p>

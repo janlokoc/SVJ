@@ -168,7 +168,7 @@ final class ServiceAreasTest extends TestCase
         ];
         foreach ($facts as $slug => $needles) {
             $this->assertArrayHasKey($slug, PRUVODCE);
-            $this->assertSame('2026-12-12', PRUVODCE[$slug][2], $slug);
+            $this->assertSame($slug === 'odmeny-vyboru-a-jmhz' ? '2026-12-17' : '2026-12-12', PRUVODCE[$slug][2], $slug);   // JMHZ doplněno o rok 2027 (návrh #48)
             $body = (string) file_get_contents($root . '/app/views/ext/pruvodce/' . $slug . '.php');
             foreach ($needles as $needle) {
                 $this->assertStringContainsString($needle, $body, $slug . ': ' . $needle);
