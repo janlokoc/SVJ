@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.17.2', 'date' => '2026-12-17', 'pending' => true, 'title' => 'Stažení dokumentu na iPhonu', 'items' => [
+        ['fix', 'Šipka u dokumentu (a tlačítko Stáhnout v náhledu) soubor v telefonu stáhne. Dřív se PDF na iPhonu jen otevřelo v nové kartě. Klepnutí na název dokumentu ho dál otevře k prohlížení.'],
+    ]],
     ['version' => '2026.12.17.1', 'date' => '2026-12-17', 'title' => 'Odměny výboru a JMHZ v roce 2027', 'items' => [
         ['new', 'Průvodce Odměny výboru a JMHZ nově shrnuje, co se mění od ledna 2027: vyšší rozhodný příjem podle České správy sociálního zabezpečení a termín prvního hlášení roku. Připomínka hlášení v Co je potřeba na změny v lednu a únoru upozorní.'],
     ]],

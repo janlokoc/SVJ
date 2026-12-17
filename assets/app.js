@@ -98,6 +98,10 @@ document.querySelectorAll('[data-print]').forEach((b) => {
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href*="/soubor/"]');
   if (!a || a.target || /[?&]nahled\b/.test(a.getAttribute('href') || '')) return;
+  // Stažení (šipka, tlačítko Stáhnout) v prohlížeči zůstává ve stejném okně: Safari na iPhonu by soubor v nové kartě
+  // jen zobrazil místo stažení. Jen u webu otevřeného z plochy jde do samostatného okna, aby zůstala cesta zpět.
+  const fromHome = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  if ((a.hasAttribute('download') || /[?&]stahnout\b/.test(a.getAttribute('href') || '')) && !fromHome) return;
   a.target = '_blank';
   a.rel = 'noopener';
 }, true);
