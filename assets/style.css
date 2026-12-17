@@ -1192,6 +1192,7 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .renew-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .8rem 1rem; border-radius: 10px; background: var(--soft); margin: .6rem 0; }
 .renew-box p { margin: 0; flex: 1 1 280px; }
 .renew-box form { margin: 0; }
+.renew-off { color: var(--accent); font-weight: 600; }
 .renew-box.is-off { background: var(--warn-soft); }
 
 /* Úvodní stránka: pohyb */

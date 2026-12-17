@@ -1563,6 +1563,42 @@ function trial_set(string $slug, string $feature, string $ends): void
     }
 }
 /** Otevřená výzva k platbě za edici (nejvýše jedna na společenství), nebo null. */
+/** Platí dům předplatné přes správcovskou firmu (společná faktura partnera)? Pak mu web vlastní fakturu nevystavuje. */
+function billing_by_partner(array $t): bool
+{
+    return (int) ($t['partner_billing'] ?? 0) === 1 && ($t['partner_status'] ?? '') === 'active';
+}
+/**
+ * Prodlužuje se předplatné samo (faktura na další rok 14 dní před koncem)? Vrací ['on' => bool, 'text' => proč]
+ * pro konzoli – stejné podmínky jako denní úloha v daily_billing().
+ */
+function billing_renewal(array $t): array
+{
+    $s = billing_state($t);
+    $off = fn(string $why) => ['on' => false, 'text' => $why];
+    if (empty($t['billing'])) {
+        return $off('neprodlužuje se: není zaškrtnuto „Web je placený“');
+    }
+    if (!empty($t['demo'])) {
+        return $off('ukázka');
+    }
+    if (billing_by_partner($t)) {
+        return $off('platí správcovská firma společnou fakturou');
+    }
+    if (($t['paid_until'] ?? '') === '' || !in_array($s['mode'], ['paid', 'grace'], true)) {
+        return $off('nic k prodloužení: není zaplacená edice');
+    }
+    if (empty($t['active'])) {
+        return $off('neprodlužuje se: web je pozastavený');
+    }
+    if (trim((string) ($t['owner_email'] ?? '')) === '') {
+        return $off('neprodlužuje se: chybí e-mail pro platby');
+    }
+    if (empty($t['auto_renew'])) {
+        return $off('neprodlužuje se: výbor prodlužování vypnul');
+    }
+    return ['on' => true, 'text' => billing_open($t) ? 'prodlužuje se: faktura na další rok je připravená' : 'prodlužuje se: faktura vznikne 14 dní před ' . cz_date($s['until'])];
+}
 function billing_open(array $t): ?array
 {
     $p = pq("SELECT * FROM payments WHERE tenant = ? AND kind = 'service' AND status IN ('pending','claimed') ORDER BY id DESC LIMIT 1", [$t['slug']])->fetch();
@@ -1863,7 +1899,25 @@ function platform_daily(): void
         } catch (Throwable $e) {
         }
     }
+    billing_renewals_run();
+    trial_reminders();
+    tenant_requested_deletions();
+    demo_auto_refresh();
+    platform_cleanup();
+    domain_renewals();
+    cert_reminders();
+    if (function_exists('credit_daily')) {
+        credit_daily();   // propadnutí kreditu po době platnosti (app/ext/credit_lib.php)
+    }
+}
+
+/** Denně: upozornění na konec předplatného a 14 dní předem faktura na další rok, když se předplatné prodlužuje (billing_renewal()). */
+function billing_renewals_run(): void
+{
     foreach (pq("SELECT * FROM tenants WHERE billing = 1 AND active = 1 AND demo = 0 AND owner_email <> ''")->fetchAll() as $t) {
+        if (billing_by_partner($t)) {
+            continue;   // platí správcovská firma společnou fakturou (partner_lib) – vlastní fakturu ani upozornění dům nedostává
+        }
         $s = billing_state($t);
         if ($s['until'] === '') {
             continue;   // edice Zdarma od začátku – není co připomínat
@@ -1893,15 +1947,6 @@ function platform_daily(): void
         };
         tenant_notify($t, explode(':', $key)[0], $subject, "Dobrý den,\n\n" . $body . "\n\nEdice a platební údaje včetně QR kódu najdete po přihlášení v administraci: " . $link);
         pq('UPDATE tenants SET reminded = ? WHERE slug = ?', [$key, $t['slug']]);
-    }
-    trial_reminders();
-    tenant_requested_deletions();
-    demo_auto_refresh();
-    platform_cleanup();
-    domain_renewals();
-    cert_reminders();
-    if (function_exists('credit_daily')) {
-        credit_daily();   // propadnutí kreditu po době platnosti (app/ext/credit_lib.php)
     }
 }
 

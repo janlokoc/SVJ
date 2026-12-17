@@ -575,4 +575,35 @@ final class PlatformBillingTest extends TestCase
         billing_confirm($p2, 'x');
         $this->assertSame($reward * 100, credit_balance_h($ref['slug']), 'odměna jen jednou');
     }
+
+    /** Prodlužování: konzole říká proč ano/ne a dům placený přes správcovskou firmu nedostane vlastní fakturu. */
+    public function testRenewalStatusAndPartnerHousesGetNoOwnInvoice(): void
+    {
+        $soon = self::day('+10 day');
+        $own = $this->newTenant(['paid_until' => $soon, 'plan' => 'standard']);
+        pq("UPDATE tenants SET paid_until = ?, plan = 'standard' WHERE slug = ?", [$soon, $own['slug']]);
+        $own = tenant_row($own['slug']);
+        $this->assertTrue(billing_renewal($own)['on']);
+
+        $byPartner = $this->newTenant();
+        pq("UPDATE tenants SET paid_until = ?, plan = 'standard', partner_billing = 1, partner_status = 'active' WHERE slug = ?", [$soon, $byPartner['slug']]);
+        $byPartner = tenant_row($byPartner['slug']);
+        $this->assertFalse(billing_renewal($byPartner)['on']);
+        $this->assertStringContainsString('správcovská firma', billing_renewal($byPartner)['text']);
+
+        $offByCommittee = $this->newTenant();
+        pq("UPDATE tenants SET paid_until = ?, plan = 'standard', auto_renew = 0 WHERE slug = ?", [$soon, $offByCommittee['slug']]);
+        $this->assertStringContainsString('výbor prodlužování vypnul', billing_renewal(tenant_row($offByCommittee['slug']))['text']);
+
+        $unpaid = $this->newTenant(['billing' => 0]);
+        $this->assertStringContainsString('Web je placený', billing_renewal(tenant_row($unpaid['slug']))['text']);
+
+        billing_renewals_run();
+        $count = fn(string $slug) => (int) pq("SELECT COUNT(*) FROM payments WHERE tenant = ? AND kind = 'service' AND status = 'pending'", [$slug])->fetchColumn();
+        $this->assertSame(1, $count($own['slug']), 'vlastní dům dostane fakturu na další rok');
+        $this->assertSame(0, $count($byPartner['slug']), 'dům placený přes partnera vlastní fakturu nedostane');
+        $this->assertSame(0, $count($offByCommittee['slug']), 'vypnuté prodlužování = bez faktury');
+        $this->assertSame('', (string) tenant_row($byPartner['slug'])['reminded'], 'ani upozornění');
+        $this->assertStringContainsString('faktura na další rok je připravená', billing_renewal(tenant_row($own['slug']))['text']);
+    }
 }
