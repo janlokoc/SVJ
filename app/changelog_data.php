@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.17.3', 'date' => '2026-12-17', 'pending' => true, 'title' => 'Stažení dokumentu v telefonu bez slepé uličky', 'items' => [
+        ['fix', 'Šipka u dokumentu už v telefonu neotevře PDF tak, že se z něj nedá vrátit. Na Androidu se soubor rovnou stáhne a stránka zůstane, kde byla. Na iPhonu se otevře náhled ve webu s tlačítkem Zpět a tlačítko Stáhnout nabídne uložení do Souborů.'],
+    ]],
     ['version' => '2026.12.17.2', 'date' => '2026-12-17', 'title' => 'Stažení dokumentu na iPhonu', 'items' => [
         ['fix', 'Šipka u dokumentu (a tlačítko Stáhnout v náhledu) soubor v telefonu stáhne. Dřív se PDF na iPhonu jen otevřelo v nové kartě. Klepnutí na název dokumentu ho dál otevře k prohlížení.'],
     ]],

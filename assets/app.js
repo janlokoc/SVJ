@@ -97,14 +97,51 @@ document.querySelectorAll('[data-print]').forEach((b) => {
 // Proto se přímé odkazy na soubory (ne náhled uvnitř webu) otevírají v samostatném okně, které má tlačítko Hotovo / Zavřít.
 document.addEventListener('click', (e) => {
   const a = e.target.closest && e.target.closest('a[href*="/soubor/"]');
-  if (!a || a.target || /[?&]nahled\b/.test(a.getAttribute('href') || '')) return;
-  // Stažení (šipka, tlačítko Stáhnout) v prohlížeči zůstává ve stejném okně: Safari na iPhonu by soubor v nové kartě
-  // jen zobrazil místo stažení. Jen u webu otevřeného z plochy jde do samostatného okna, aby zůstala cesta zpět.
-  const fromHome = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
-  if ((a.hasAttribute('download') || /[?&]stahnout\b/.test(a.getAttribute('href') || '')) && !fromHome) return;
+  // Stažení (šipka, tlačítko Stáhnout) obsluhuje fileDownload níže – stránka na samotný soubor nikdy nepřejde.
+  if (!a || a.target || a.hasAttribute('download') || /[?&]nahled\b/.test(a.getAttribute('href') || '')) return;
   a.target = '_blank';
   a.rel = 'noopener';
 }, true);
+
+// Stažení souboru bez opuštění webu. Přechod stránky přímo na PDF v telefonu soubor jen zobrazí a u webu z plochy
+// z něj nevede cesta zpět. Proto: Android a počítač – soubor se stáhne na pozadí a stránka zůstane; iPhone – šipka
+// otevře náhled uvnitř webu (s tlačítkem Zpět) a „Stáhnout“ tam nabídne sdílení (Uložit do Souborů), soubor je
+// načtený předem, aby sdílení proběhlo přímo z klepnutí.
+const fileDownload = (() => {
+  const nameOf = (r, a) => {
+    const m = (r.headers.get('Content-Disposition') || '').match(/filename\*=UTF-8''([^;]+)/i);
+    try { return m ? decodeURIComponent(m[1]) : (a.getAttribute('download') || 'soubor'); } catch (e) { return a.getAttribute('download') || 'soubor'; }
+  };
+  const get = async (a) => {
+    const r = await fetch(a.href, { credentials: 'same-origin' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const b = await r.blob();
+    return new File([b], nameOf(r, a), { type: b.type || 'application/octet-stream' });
+  };
+  const save = (file) => {
+    const u = URL.createObjectURL(file); const t = document.createElement('a');
+    t.href = u; t.download = file.name; t.hidden = true; document.body.appendChild(t); t.click(); t.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+  };
+  const preview = (a) => a.href.replace(/\?.*$/, '') + '?nahled';
+  // Tlačítko Stáhnout v náhledu: na iPhonu soubor načíst hned, ať je při klepnutí připravený ke sdílení.
+  document.querySelectorAll('a[data-file-dl]').forEach((a) => { if (appleTouch) get(a).then((f) => { a._file = f; }).catch(() => {}); });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[download][href*="/soubor/"]');
+    if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (appleTouch) {
+      if (!a.hasAttribute('data-file-dl')) { e.preventDefault(); location.href = preview(a); return; }   // šipka v seznamu → náhled
+      const f = a._file;
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) { e.preventDefault(); navigator.share({ files: [f], title: f.name }).catch(() => {}); return; }
+      if (f) { e.preventDefault(); save(f); return; }
+      a.target = '_blank'; a.rel = 'noopener';   // soubor se nenačetl: samostatné okno s tlačítkem Hotovo
+      return;
+    }
+    e.preventDefault();
+    get(a).then(save).catch(() => { location.href = preview(a); });
+  });
+  return { get, save };
+})();
 
 // Uvítání: „Přidat na plochu“ – Android/Chrome nabídne instalaci tlačítkem, iPhone dostane obrázkový postup (Safari
 // instalaci tlačítkem neumí), web otevřený z plochy napíše, že je hotovo.
