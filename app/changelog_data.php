@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.17.2', 'date' => '2026-12-17', 'pending' => true, 'title' => 'Stažení dokumentu na iPhonu', 'items' => [
+    ['version' => '2026.12.17.2', 'date' => '2026-12-17', 'title' => 'Stažení dokumentu na iPhonu', 'items' => [
         ['fix', 'Šipka u dokumentu (a tlačítko Stáhnout v náhledu) soubor v telefonu stáhne. Dřív se PDF na iPhonu jen otevřelo v nové kartě. Klepnutí na název dokumentu ho dál otevře k prohlížení.'],
     ]],
     ['version' => '2026.12.17.1', 'date' => '2026-12-17', 'title' => 'Odměny výboru a JMHZ v roce 2027', 'items' => [
