@@ -119,10 +119,17 @@ final class CestyKWebuTest extends TestCase
         $this->assertStringContainsString("feature_on('hlasovani') && \$units && (user()['kind'] ?? 'owner') !== 'tenant'", self::view('app/routes_public.php'));
     }
 
-    /** Menu administrace: klepnutí na jinou oblast (Přehled…) rovnou otevře její první stránku, ne jen rozbalí menu (12/2026). */
-    public function testAdminAreaClickOpensFirstPage(): void
+    /**
+     * Menu administrace (17. 12. 2026): všechny oblasti rozbalené; klepnutí na rozbalenou ji sbalí, na sbalenou ji rozbalí
+     * a otevře její první stránku. Sbalené si prohlížeč pamatuje, oblast, ve které správce je, zůstává rozbalená.
+     */
+    public function testAdminAreasOpenAndToggle(): void
     {
-        $this->assertStringContainsString("' data-area-href=\"' . e(url(\$areaFirst(\$ak))) . '\"'", self::view('app/views/layout.php'));
-        $this->assertStringContainsString("details.admin-area[data-area-href] > summary", self::view('assets/app.js'));
+        $layout = self::view('app/views/layout.php');
+        $this->assertStringContainsString('admin-area-<?= e($ak) ?>" open data-area="<?= e($ak) ?>" data-area-href="<?= e(url($areaFirst($ak))) ?>"', $layout);
+        $js = self::view('assets/app.js');
+        $this->assertStringContainsString("if (d.open) { closed = [...closed.filter((x) => x !== k), k]; store(); return; }", $js, 'rozbalená oblast se klepnutím sbalí');
+        $this->assertStringContainsString("e.preventDefault(); d.open = true; closed = closed.filter((x) => x !== k); store();\n    location.href = d.dataset.areaHref;", $js, 'sbalená se rozbalí a otevře první stránku');
+        $this->assertStringContainsString("if (d.hasAttribute('data-area-current')) { closed = closed.filter((x) => x !== k); return; }", $js, 'aktuální oblast zůstává rozbalená');
     }
 }

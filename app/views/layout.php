@@ -245,7 +245,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <div class="admin-menu" id="admin-menu">
     <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" title="Klávesa / skočí do hledání" autocomplete="off" data-admin-find></form>
     <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_intersect_key($adminNav, array_flip($hrefs)); if (!$items && !($ak === 'nastaveni' && $planned)) { continue; } ?>
-      <details class="admin-group admin-area admin-area-<?= e($ak) ?>"<?= $ak === $areaCurrent ? ' open' : ' data-area-href="' . e(url($areaFirst($ak))) . '"' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span></summary>
+      <details class="admin-group admin-area admin-area-<?= e($ak) ?>" open data-area="<?= e($ak) ?>" data-area-href="<?= e(url($areaFirst($ak))) ?>"<?= $ak === $areaCurrent ? ' data-area-current' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span></summary>
         <ul><?php foreach ($hrefs as $href): if (!isset($items[$href])) { continue; } $isHub = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1;
           if ($isHub && $adminHubs[$hubOf[$href]][1][0] !== $href) { continue; }   // část skupiny – v menu ji zastupuje první dostupná část ?>
           <?php $findWords = implode(' ', array_map(fn($m) => ($adminNav[$m] ?? '') . ' ' . (ADMIN_SEARCH_WORDS[$m] ?? ''), $isHub ? $adminHubs[$hubOf[$href]][1] : [$href])); $tag = $hubTag($href); ?>

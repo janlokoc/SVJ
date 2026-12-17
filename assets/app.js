@@ -995,10 +995,28 @@ document.querySelectorAll('[data-try]').forEach((form) => {
 
 // Menu administrace: klepnutí na jinou oblast (např. Přehled) rovnou otevře její první stránku – dřív se oblast jen rozbalila
 // a bylo potřeba klepnout znovu. Oblast, ve které správce je, se dál rozbaluje a sbaluje.
-document.querySelectorAll('details.admin-area[data-area-href] > summary').forEach((s) => s.addEventListener('click', (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey) { window.open(s.parentElement.dataset.areaHref, '_blank'); e.preventDefault(); return; }
-  e.preventDefault(); location.href = s.parentElement.dataset.areaHref;
-}));
+// Menu administrace: všechny oblasti rozbalené. Klepnutí na rozbalenou oblast ji sbalí; klepnutí na sbalenou ji rozbalí
+// a otevře její první stránku. Které oblasti si správce sbalil, si prohlížeč pamatuje (oblast, ve které právě je, zůstává rozbalená).
+(() => {
+  const KEY = 'svj-menu-sbalene';
+  let closed = [];
+  try { closed = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { closed = []; }
+  if (!Array.isArray(closed)) closed = [];
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(closed)); } catch (e) { /* bez paměti */ } };
+  document.querySelectorAll('details.admin-area[data-area]').forEach((d) => {
+    const k = d.dataset.area;
+    if (d.hasAttribute('data-area-current')) { closed = closed.filter((x) => x !== k); return; }
+    if (closed.includes(k)) d.open = false;
+  });
+  store();
+  document.querySelectorAll('details.admin-area[data-area] > summary').forEach((s) => s.addEventListener('click', (e) => {
+    const d = s.parentElement; const k = d.dataset.area;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) { window.open(d.dataset.areaHref, '_blank'); e.preventDefault(); return; }
+    if (d.open) { closed = [...closed.filter((x) => x !== k), k]; store(); return; }   // sbalit (výchozí chování prvku)
+    e.preventDefault(); d.open = true; closed = closed.filter((x) => x !== k); store();
+    location.href = d.dataset.areaHref;
+  }));
+})();
 
 // Tlačítko, které vyplní pole (např. jméno ze seznamu členů výboru)
 document.querySelectorAll('[data-fill-target]').forEach((b) => b.addEventListener('click', () => {
