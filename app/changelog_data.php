@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.17.3', 'date' => '2026-12-17', 'pending' => true, 'title' => 'Stažení dokumentu v telefonu a rozbalené menu administrace', 'items' => [
+    ['version' => '2026.12.17.3', 'date' => '2026-12-17', 'title' => 'Stažení dokumentu v telefonu a rozbalené menu administrace', 'items' => [
         ['fix', 'Šipka u dokumentu už v telefonu neotevře PDF tak, že se z něj nedá vrátit. Na Androidu se soubor rovnou stáhne a stránka zůstane, kde byla. Na iPhonu se otevře náhled ve webu s tlačítkem Zpět a tlačítko Stáhnout nabídne uložení do Souborů.'],
         ['fix', 'Menu administrace má všechny oblasti zase rozbalené, takže stránku najdete, i když si nepamatujete, kam patří. Klepnutí na název oblasti ji sbalí; klepnutí na sbalenou oblast ji rozbalí a otevře její první stránku.'],
     ]],
