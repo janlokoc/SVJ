@@ -9,6 +9,10 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.18.1', 'date' => '2026-12-18', 'pending' => true, 'title' => 'Vymáhání dluhů krok za krokem', 'items' => [
+        ['new', 'U dlužníka v Knize pohledávek je nově tlačítko Vymáhání: přehled dluhu, doporučený další krok a průběh případu (výzva, dohoda o splátkách, návrh soudu, exekuce, insolvence). Web připraví výzvu před podáním návrhu k tisku – text jde upravit a uhladit pomocí AI.'],
+        ['new', 'Co je potřeba hlídá promlčení: půl roku předem upozorní, že se nejstarší neuhrazená záloha dlužníka promlčí, dokud výbor nezapíše podání návrhu soudu.'],
+    ]],
     ['version' => '2026.12.17.3', 'date' => '2026-12-17', 'title' => 'Stažení dokumentu v telefonu a rozbalené menu administrace', 'items' => [
         ['fix', 'Šipka u dokumentu už v telefonu neotevře PDF tak, že se z něj nedá vrátit. Na Androidu se soubor rovnou stáhne a stránka zůstane, kde byla. Na iPhonu se otevře náhled ve webu s tlačítkem Zpět a tlačítko Stáhnout nabídne uložení do Souborů.'],
         ['fix', 'Menu administrace má všechny oblasti zase rozbalené, takže stránku najdete, i když si nepamatujete, kam patří. Klepnutí na název oblasti ji sbalí; klepnutí na sbalenou oblast ji rozbalí a otevře její první stránku.'],

@@ -3680,3 +3680,10 @@ td.is-debt small { display: block; font-weight: 400; }
 .stav-item:first-of-type { border-top: 0; padding-top: 0; }
 .stav-item h3 { margin: 0 0 .4rem; }
 .stav-item .inline-form { margin: .3rem .4rem 0 0; }
+/* Vymáhání dluhu (app/views/ext/vymahani): průběh případu a výzva k tisku */
+.vym-timeline { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .6rem; }
+.vym-timeline li { padding-left: 1rem; border-left: 3px solid var(--line); }
+.vym-timeline .inline-form { margin-left: .4rem; }
+.vym-addressee { margin: 2rem 0 2rem 55%; }
+.vym-sign { margin-top: 3rem; }
+@media (max-width: 600px) { .vym-addressee { margin-left: 0; } }

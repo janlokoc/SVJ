@@ -19,7 +19,7 @@ $t = $book['total']; ?>
       <td data-label="Měsíční předpis" class="num"><?= $m($r['prescribed']) ?></td><td data-label="Zbývá uhradit" class="num"><?= $m($r['open']) ?></td>
       <td data-label="Po splatnosti" class="num<?= $r['overdue'] > 0 ? ' is-debt' : '' ?>"><?= $m($r['overdue']) ?></td>
       <td data-label="Do 30 dnů" class="num"><?= $m($r['b30']) ?></td><td data-label="31–90 dnů" class="num"><?= $m($r['b90']) ?></td><td data-label="Přes 90 dnů" class="num<?= $r['b90p'] > 0 ? ' is-debt' : '' ?>"><?= $m($r['b90p']) ?></td>
-      <td data-label="Nejstarší splatnost"><?= $r['oldest'] !== '' ? e(cz_date($r['oldest'])) . ' <small class="muted">(' . (int) $r['days'] . ' dnů)</small>' : '–' ?></td>
+      <td data-label="Nejstarší splatnost"><?= $r['oldest'] !== '' ? e(cz_date($r['oldest'])) . ' <small class="muted">(' . (int) $r['days'] . ' dnů)</small>' : '–' ?><?= $r['overdue'] > 0 && function_exists('vym_case') ? ' <a class="btn btn-small btn-ghost" href="' . e(url('/admin/platby/vymahani/' . (int) $r['unit_id'])) . '">Vymáhání</a>' : '' ?></td>
     </tr><?php endforeach ?>
     <tr class="sum"><td colspan="2">Celkem</td><td class="num"><?= $m($t['open']) ?></td><td class="num"><?= $m($t['overdue']) ?></td><td class="num"><?= $m($t['b30']) ?></td><td class="num"><?= $m($t['b90']) ?></td><td class="num"><?= $m($t['b90p']) ?></td><td></td></tr>
   </tbody></table></div>
