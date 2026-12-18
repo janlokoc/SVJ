@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.18.1', 'date' => '2026-12-18', 'pending' => true, 'title' => 'Vymáhání dluhů krok za krokem', 'items' => [
+    ['version' => '2026.12.18.1', 'date' => '2026-12-18', 'title' => 'Vymáhání dluhů krok za krokem', 'items' => [
         ['new', 'U dlužníka v Knize pohledávek je nově tlačítko Vymáhání: přehled dluhu, doporučený další krok a průběh případu (výzva, dohoda o splátkách, návrh soudu, exekuce, insolvence). Web připraví výzvu před podáním návrhu k tisku – text jde upravit a uhladit pomocí AI.'],
         ['new', 'Co je potřeba hlídá promlčení: půl roku předem upozorní, že se nejstarší neuhrazená záloha dlužníka promlčí, dokud výbor nezapíše podání návrhu soudu.'],
     ]],
