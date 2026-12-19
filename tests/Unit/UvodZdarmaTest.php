@@ -33,14 +33,15 @@ final class UvodZdarmaTest extends TestCase
         $root = dirname(__DIR__, 2);
         $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
         $hero = substr($src, strpos($src, '<section class="lpx-hero">'), strpos($src, 'id="povinnosti"') - strpos($src, '<section class="lpx-hero">'));
-        $this->assertStringContainsString('<h1>Web pro výbor SVJ zdarma.', $hero);
-        $this->assertStringContainsString('Proč je to zdarma?', $hero);
-        $this->assertStringContainsString('Provoz platí domy', $hero);
+        $this->assertStringContainsString('<h1>Web pro výbor SVJ. Zdarma.</h1>', $hero);
+        $this->assertStringContainsString('Pohlídá zákonné povinnosti výboru', $hero);
+        $this->assertStringContainsString('Proč je to zdarma?', $src);
+        $this->assertStringContainsString('Provoz platí domy', $src);
         $this->assertStringNotContainsString('hobby', $src, 'slovo „hobby“ na úvodu není (rozhodnutí provozovatele 12/2026)');
         $this->assertStringNotContainsString("EDITIONS['standard']", $hero, 'placené edice až pod výčtem povinností');
         $this->assertStringNotContainsString('edition_price(', $hero);
         $this->assertLessThan(strpos($src, 'id="cenik"'), strpos($src, 'id="povinnosti"'));
-        $this->assertLessThan(strpos($src, 'id="odecty"'), strpos($src, 'id="povinnosti"'), 'výčet je hned pod úvodem');
+        $this->assertLessThan(strpos($src, 'id="zacatek"'), strpos($src, 'id="povinnosti"'), 'výčet je hned pod úvodem, před kroky založení');
         $this->assertStringContainsString('landing_free_duties()', $src);
         $this->assertStringContainsString('Účetnictví a daně za Vás nevede', $src, 'úvod neslibuje víc, než web dělá');
     }

@@ -3700,11 +3700,40 @@ td.is-debt small { display: block; font-weight: 400; }
 .agent-fine { color: var(--muted); margin: .25rem 0 .5rem; }
 .agent-runs li { overflow-wrap: anywhere; }
 
-/* Úvod: zákonné povinnosti výboru v edici Zdarma, vyjmenované výslovně */
-.lpx-freeduty-list { list-style: none; counter-reset: fd; margin: 1.5rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
-.lpx-freeduty-list li { counter-increment: fd; min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
-.lpx-freeduty-list h3 { margin: 0 0 .3rem; font-size: 1.08rem; }
-.lpx-freeduty-list h3::before { content: counter(fd) ". "; color: var(--primary); }
-.lpx-freeduty-list p { margin: .3rem 0 0; }
-.lpx-freeduty-list .lpx-duty-when { color: var(--muted); font-size: .95rem; }
-.lpx-freeduties .actions { margin-top: 1.25rem; }
+/* Úvod 12/2026: jedno sdělení a jedna akce, povinnosti jako seznam, tři kroky, čtyři dlaždice, krátký ceník */
+.lpx-hero-text .lpx-lead { max-width: 44ch; margin: .9rem 0 0; color: var(--ink); }
+.lpx-assure.lpx-assure-row { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.lpx-hero-links { margin: .8rem 0 0; color: var(--muted); font-size: .95rem; }
+.lpx-try-next .btn { flex: 0 1 auto; }
+.lpx-dutylist { list-style: none; margin: 1.5rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 0 2.5rem; }
+.lpx-dutylist li { position: relative; padding: .75rem 0 .75rem 1.9rem; border-top: 1px solid var(--line); display: grid; gap: .1rem; min-width: 0; overflow-wrap: anywhere; }
+.lpx-dutylist li::before { content: "✓"; position: absolute; left: 0; top: .7rem; color: var(--primary); font-weight: 800; font-size: 1.1rem; }
+.lpx-dutylist strong { font-size: 1.08rem; }
+.lpx-dutylist small { color: var(--muted); font-size: .85rem; }
+.lpx-start .actions { margin-top: 1.75rem; }
+.lpx-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; margin-top: 2rem; }
+.lpx-tile { min-width: 0; display: flex; flex-direction: column; gap: .45rem; scroll-margin-top: 5rem; }
+.lpx-tile-shot { aspect-ratio: 4 / 3; max-width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.lpx-tile-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.lpx-tile-shot.is-phone img { object-fit: contain; object-position: top center; }
+.lpx-tile h3 { margin: .35rem 0 0; font-size: 1.15rem; }
+.lpx-tile p { margin: 0; color: var(--muted); }
+.lpx-tile .lpx-eyebrow { margin: .35rem 0 -.2rem; }
+.lpx-tile .lp-more { margin-top: auto; padding-top: .3rem; }
+.lpx-ai-line { margin: 2rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line); max-width: 75ch; color: var(--muted); scroll-margin-top: 5rem; }
+.lpx-ai-line strong { color: var(--ink); }
+.lpx-pricing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2rem 3rem; margin-top: 1.5rem; align-items: start; }
+.lpx-paid { min-width: 0; }
+.lpx-paid h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.lpx-paid h3 + p { margin: 0 0 1.25rem; }
+.lpx-paid-list { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .7rem; color: var(--muted); }
+.lpx-paid-list strong { display: block; color: var(--ink); }
+.lpx-cta-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.lpx-cta-form input { flex: 1 1 13rem; min-width: 0; max-width: 18rem; }
+.lpx-sticky { display: none; }
+@media (max-width: 800px) {
+  .lpx-pricing { grid-template-columns: minmax(0, 1fr); }
+  .lpx-sticky:not([hidden]) { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: .6rem max(16px, env(safe-area-inset-right, 0px)) calc(.6rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0, 0, 0, .08); }
+  .lpx-sticky .btn { display: block; width: 100%; text-align: center; }
+  body.has-sticky-cta { padding-bottom: 4.5rem; }
+}

@@ -90,10 +90,12 @@ final class UvodNahledTest extends TestCase
         $this->assertStringNotContainsString('Připravte nám tento web', $src);
         $this->assertStringNotContainsString('>Připravíme web za Vás</a>', $src);
         $this->assertStringContainsString('data-try-demo', $src);
-        $this->assertLessThan(strpos($src, "\$cta('btn btn-big btn-ghost')"), strpos($src, '>Prohlédnout ukázku</a>'), 'ukázka je první tlačítko');
+        // Od 12/2026 je hlavní akcí založení webu (hledání domu je první krok registrace), ukázka je vedlejší odkaz.
+        $this->assertStringContainsString('data-try-signup', $src);
+        $this->assertLessThan(strpos($src, 'data-hero-form') + 3000, strpos($src, '>Prohlédnout ukázku webu</a>'), 'ukázka je vedlejší odkaz pod formulářem');
         $this->assertStringContainsString('Připravíme web za Vás', (string) file_get_contents($root . '/app/views/platform/signup.php'));
         $this->assertStringContainsString("data-try=\"<?= url('/registrace/nahled') ?>\"", $src);
-        $this->assertSame(3, substr_count(substr($src, strpos($src, 'class="lpx-assure"'), 400), '<li>'));
+        $this->assertSame(3, substr_count(substr($src, strpos($src, 'class="lpx-assure'), 400), '<li>'));
         $this->assertStringContainsString("landing_price_per_unit('standard')", $src);
         $this->assertStringNotContainsString("_duties.php", $src, 'lhůty a případ mají vlastní stránku');
         $js = (string) file_get_contents($root . '/assets/app.js');

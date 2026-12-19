@@ -11,11 +11,13 @@ final class LandingOrderTest extends TestCase
     public function testMetersBeforeAi(): void
     {
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
-        $meters = strpos($src, 'id="odecty"');
+        // Od 12/2026 jsou odečty první dlaždice oddílu „Co web umí“, AI je jedna věta pod dlaždicemi.
+        $meters = strpos($src, "['odecty', 'Povinné od 1. 1. 2027'");
         $ai = strpos($src, 'id="ai"');
         $this->assertNotFalse($meters);
         $this->assertNotFalse($ai);
         $this->assertLessThan($ai, $meters, 'odečty před AI');
+        $this->assertLessThan(strpos($src, "['shromazdeni'"), $meters, 'odečty jsou první dlaždice');
         $this->assertLessThan($meters, strpos($src, 'lpx-hero'), 'ale až za úvodem');
     }
 
@@ -24,7 +26,7 @@ final class LandingOrderTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
-        foreach (['Kokpit výboru:', 'Rok výboru na časové ose:', 'Profil domu:', 'Můj byt:', 'náhradní shromáždění se stejným programem', "'rok-vyboru.jpg'", "'muj-byt.jpg'"] as $needle) {
+        foreach (['Po přihlášení vidíte kokpit', 'Rok výboru ukáže závěrku', 'Pro obyvatele', 'aktuality, dokumenty, odečty své jednotky', 'nabídne náhradní shromáždění nebo hlasování per rollam', "'administrace.jpg'", "'muj-byt.jpg'"] as $needle) {
             $this->assertStringContainsString($needle, $src);
         }
         foreach (['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'partner-prehled.jpg'] as $img) {

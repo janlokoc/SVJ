@@ -920,6 +920,9 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     });
     box.querySelector('[data-try-officers-box]').hidden = !(d.officers || []).length;
     // ukázka ponese název a sídlo nalezeného domu (předává se jen IČO, název si ukázka načte z rejstříku sama)
+    // hlavní akce náhledu: založit web pro nalezený dům (adresa z odpovědi serveru, jen na tomto webu)
+    const signup = box.querySelector('[data-try-signup]');
+    if (signup && typeof d.go === 'string') { try { const u = new URL(d.go, location.href); if (u.origin === location.origin) signup.setAttribute('href', u.pathname + u.search); } catch (e) { /* zůstane obecná registrace */ } }
     const demo = box.querySelector('[data-try-demo]');
     if (demo) demo.setAttribute('href', demo.dataset.href + (/^\d{8}$/.test(d.ico || '') ? (demo.dataset.href.includes('?') ? '&' : '?') + 'dum=' + d.ico : ''));
     box.hidden = false;
@@ -1894,4 +1897,17 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
   let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(run, 150); });
+})();
+
+// Úvod na telefonu: tlačítko „Založit web zdarma“ přichycené dole, když úvodní formulář ani závěrečná výzva nejsou vidět.
+(() => {
+  const bar = document.querySelector('[data-sticky-cta]'), hero = document.querySelector('[data-hero-form]');
+  if (!bar || !hero || !('IntersectionObserver' in window)) return;
+  const seen = new Set(), ends = [hero, document.querySelector('[data-final-cta]')].filter(Boolean);
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+    bar.hidden = seen.size > 0;
+    document.body.classList.toggle('has-sticky-cta', !bar.hidden);
+  });
+  ends.forEach((el) => io.observe(el));
 })();
