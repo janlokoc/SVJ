@@ -27,11 +27,11 @@ const LANDING_DUTIES = [
 ];
 
 /**
- * Sedmá povinnost na úvodu (stavební řízení nemá článek v průvodci, proto není v LANDING_DUTIES): znění ověřeno
- * k 1. 12. 2026 (app/ext/stavrizeni_lib.php).
+ * Sedmá povinnost na úvodu (mimo LANDING_DUTIES, jehož počet hlídá UvodLhutyTest): znění ověřeno k 19. 12. 2026,
+ * článek /pruvodce/namitky-ve-stavebnim-rizeni.
  */
 const LANDING_DUTY_BUILDING = ['Námitky ve stavebním řízení', 've lhůtě z vyrozumění stavebního úřadu, obvykle 10 dnů od doručení', '§ 188 odst. 1 zákona č. 283/2021 Sb.',
-    'Zapíšete vyrozumění od stavebního úřadu a web lhůtu pro námitky připomíná.', ''];
+    'Zapíšete vyrozumění od stavebního úřadu a web lhůtu pro námitky připomíná.', '/pruvodce/namitky-ve-stavebnim-rizeni'];
 
 /**
  * Zákonné povinnosti výboru, které web pohlídá v edici Zdarma. Úvod je jmenuje výslovně (rozhodnutí provozovatele

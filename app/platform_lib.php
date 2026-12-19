@@ -638,6 +638,7 @@ const PLATFORM_SEO_PAGES = [
     '/pruvodce/odmeny-vyboru-a-jmhz' => ['0.6', 'Odměny členů výboru SVJ a jednotné měsíční hlášení zaměstnavatele (JMHZ): kdo hlášení podává, lhůta do 20. dne následujícího měsíce a evidence u ČSSZ.'],
     '/pruvodce/predani-agendy-novemu-vyboru' => ['0.6', 'Předání agendy novému výboru SVJ: konec funkce člena výboru, odstoupení a dvouměsíční lhůta, zápis změny do rejstříku a doporučený seznam podkladů.'],
     '/pruvodce/zapis-zmen-do-rejstriku' => ['0.6', 'Zápis změn do rejstříku společenství vlastníků: změna členů výboru bez zbytečného odkladu, formulář, souhlas zapisovaných osob, sbírka listin a změna stanov.'],
+    '/pruvodce/namitky-ve-stavebnim-rizeni' => ['0.6', 'Námitky ve stavebním řízení pro SVJ: společenství zastupuje vlastníky jednotek (§ 183 stavebního zákona), lhůta 10 dnů od doručení výzvy, námitky s důvody nejpozději při ústním jednání.'],
     '/pruvodce/kontrola-systemu-vytapeni' => ['0.6', 'Kontrola systému vytápění nad 70 kW v bytovém domě: povinnost SVJ podle § 6a zákona č. 406/2000 Sb., nejméně jednou za 5 let, energetický specialista a výjimky.'],
     '/pruvodce/povinne-revize-a-kontroly' => ['0.6', 'Povinné revize a kontroly v bytovém domě: výtah, plyn, elektroinstalace a hromosvod, komíny, hasicí přístroje a vytápění – lhůty z předpisů a kdo je smí provést.'],
     '/pruvodce/pojisteni-bytoveho-domu' => ['0.6', 'Pojištění bytového domu v SVJ: pojištění budovy a odpovědnosti, kdo o smlouvě rozhoduje, podpojištění, výpověď šest týdnů před výročím a postup při škodě.'],

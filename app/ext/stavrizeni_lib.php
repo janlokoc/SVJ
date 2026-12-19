@@ -6,7 +6,7 @@ declare(strict_types=1);
  * společenství vlastníků jednotek (zákon č. 283/2021 Sb., stavební zákon, § 183). Stavební úřad vyrozumí účastníky
  * o zahájení řízení a vyzve je k podání námitek ve lhůtě 10 dnů od doručení výzvy (§ 188 odst. 1); námitky musí být
  * uplatněny nejpozději při ústním jednání, a nebylo-li nařízeno, ve lhůtě z vyrozumění – k později uplatněným úřad
- * přihlédne jen výjimečně (§ 190 odst. 1). Ověřeno na znění verze 15 (1. 12. 2026) na zakonyprolidi.cz.
+ * přihlédne, jen týkají-li se později doplněných podkladů (§ 190 odst. 1). Ověřeno na znění verze 15 (1. 12. 2026) na zakonyprolidi.cz, znovu 19. 12. 2026.
  *
  * Výbor si zapíše každé vyrozumění, které společenství dostane (obvykle do datové schránky), a web hlídá lhůtu
  * pro námitky v „Co je potřeba“. Lhůta se předvyplní na 10 dnů od doručení; rozhodující je den z vyrozumění.
@@ -116,7 +116,7 @@ function ap_src_stav(string $today): array
     foreach (all("SELECT * FROM stav_rizeni WHERE status = 'open' AND deadline <> '' AND deadline <= ? ORDER BY deadline", [ap_add_days($today, STAV_WATCH_DAYS)]) as $r) {
         $late = $r['deadline'] < $today;
         $why = $late
-            ? 'Lhůta pro námitky skončila ' . cz_date($r['deadline']) . '. K později podaným námitkám stavební úřad přihlédne jen výjimečně (§ 190 stavebního zákona). Pokud námitky nepodáváte, označte řízení jako vyřízené.'
+            ? 'Lhůta pro námitky skončila ' . cz_date($r['deadline']) . '. K později podaným námitkám stavební úřad přihlédne, jen týkají-li se později doplněných podkladů (§ 190 stavebního zákona). Pokud námitky nepodáváte, označte řízení jako vyřízené.'
             : 'Společenství zastupuje vlastníky jednotek. Námitky je třeba podat do ' . cz_date($r['deadline']) . ($r['authority'] !== '' ? ' (' . $r['authority'] . ')' : '') . '; zvažte, zda vlastníky informovat.';
         $out[] = ap_item('stav:' . $r['id'], 'Stavební řízení', 'Námitky ve stavebním řízení: ' . mb_strimwidth($r['subject'], 0, 90, '…'), $why,
             $r['deadline'], '/admin/stavebni-rizeni#r' . $r['id'], $r['status'] . '|' . $r['deadline'], $today);

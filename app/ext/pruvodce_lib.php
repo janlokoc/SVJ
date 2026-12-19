@@ -44,6 +44,7 @@ const PRUVODCE_SRC = [
     'gdpr' => ['Nařízení (EU) 2016/679, obecné nařízení o ochraně osobních údajů (GDPR)', 'https://eur-lex.europa.eu/legal-content/CS/TXT/HTML/?uri=CELEX:32016R0679'],
     'uoousvj' => ['Úřad pro ochranu osobních údajů: kontrola zpřístupňování dokumentů společenstvím vlastníků', 'https://uoou.gov.cz/cinnost/ochrana-osobnich-udaju/ukoncene-kontroly/kontroly-za-rok-2019/kontrolni-cinnost-v-oblasti-ochrany-osobnich-udaju-2019/spolecenstvi-vlastniku-domu'],
     'uooudluhy' => ['Úřad pro ochranu osobních údajů: otázky a odpovědi – Pohledávky a dluhy', 'https://uoou.gov.cz/profesional/qa-otazky-a-odpovedi/pohledavky-a-dluhy'],
+    'stavebni' => ['Zákon č. 283/2021 Sb., stavební zákon (znění od 1. 12. 2026)', 'https://www.zakonyprolidi.cz/cs/2021-283'],
     'uooukamery' => ['Úřad pro ochranu osobních údajů: Metodika k návrhu a provozování kamerových systémů', 'https://uoou.gov.cz/media/clanky/dokumenty/metodika-kamerove-systemy-webpdf.pdf'],
 ];
 
@@ -123,4 +124,9 @@ const PRUVODCE = [
         '2026-12-13', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['gdpr'], PRUVODCE_SRC['uoousvj'], PRUVODCE_SRC['uooudluhy'], PRUVODCE_SRC['uooukamery'], PRUVODCE_SRC['ucetnictvi2']],
         [['Lidé a jednotky', '/funkce/lide-a-jednotky']],
         'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.), články z nařízení (EU) 2016/679 (GDPR).'],
+    'namitky-ve-stavebnim-rizeni' => ['Námitky ve stavebním řízení: kdy společenství zastupuje vlastníky a do kdy podat námitky',
+        'Kdy je společenství vlastníků účastníkem stavebního řízení za vlastníky jednotek, kdy dává souhlas se stavbou na domě, jak dlouhá je lhůta pro námitky a co v námitce musí být.',
+        '2026-12-19', [PRUVODCE_SRC['stavebni']],
+        [['Rozhodování a shromáždění', '/funkce/rozhodovani']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 283/2021 Sb., stavební zákon.'],
 ];
