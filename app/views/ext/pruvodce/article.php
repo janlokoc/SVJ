@@ -2,7 +2,8 @@
 [$aTitle, $aDesc, $aDate, $aSources, $aRelated] = $a;
 $aLaw = $a[5] ?? 'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).';
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $aTitle, 'description' => $aDesc, 'inLanguage' => 'cs',
-    'dateModified' => $aDate, 'mainEntityOfPage' => platform_url('/pruvodce/' . $slug), 'publisher' => ['@type' => 'Organization', 'name' => pset('service_name')],
+    'datePublished' => $aDate, 'dateModified' => $aDate, 'url' => platform_url('/pruvodce/' . $slug), 'author' => ['@type' => 'Organization', 'name' => pset('service_name'), 'url' => platform_url('/')],
+    'mainEntityOfPage' => platform_url('/pruvodce/' . $slug), 'publisher' => ['@type' => 'Organization', 'name' => pset('service_name')],
     'citation' => array_map(fn($s) => $s[1], $aSources)];
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
     ['@type' => 'ListItem', 'position' => 1, 'name' => 'Průvodce pro výbory', 'item' => platform_url('/pruvodce')],

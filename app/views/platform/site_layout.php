@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $service : 'Web pro SVJ zdarma: zákonné povinnosti výboru na jednom místě · ' . $service; ?>
 <title><?= e($pageTitle) ?></title>
+<?php if (($faqLd = platform_faq_ld((string) ($content ?? ''))) !== null) { $GLOBALS['PLATFORM_JSONLD'][] = $faqLd; } ?>
 <?= platform_seo_head((string) ($GLOBALS['PATH'] ?? '/'), $pageTitle) ?>
 <?= $GLOBALS['HEAD_EXTRA'] ?? '' ?>
 <?= favicon_links() ?>

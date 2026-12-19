@@ -776,6 +776,24 @@ function platform_offers_ld(): array
     }
     return $offers;
 }
+/**
+ * Časté otázky na stránce jako strukturovaná data FAQPage (SEO 12/2026): bere je přímo z vykreslených
+ * <details class="lp-faq"><summary>otázka</summary>odpověď</details>, takže text na stránce a v datech je vždy stejný.
+ */
+function platform_faq_ld(string $html): ?array
+{
+    if (!preg_match_all('~<details class="lp-faq"[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>~s', $html, $m, PREG_SET_ORDER)) {
+        return null;
+    }
+    $plain = fn(string $h): string => trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($h), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    $items = [];
+    foreach ($m as [, $q, $a]) {
+        if ($plain($q) !== '' && $plain($a) !== '') {
+            $items[] = ['@type' => 'Question', 'name' => $plain($q), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $plain($a)]];
+        }
+    }
+    return $items ? ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $items] : null;
+}
 function platform_seo_head(string $path, string $title): string
 {
     $desc = str_replace('{ceny}', platform_price_line(), PLATFORM_SEO_PAGES[$path][1] ?? PLATFORM_SEO_PAGES['/'][1]);
@@ -818,6 +836,16 @@ function platform_seo_head(string $path, string $title): string
             $data['provider'] = ['@type' => 'Organization', 'name' => $op['name']] + ($op['ico'] !== '' ? ['identifier' => $op['ico']] : []);
         }
         $out .= '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>' . "\n";
+    }
+    if ($path === '/') {   // kdo web provozuje a jak se jmenuje (SEO 12/2026)
+        $org = ['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => pset('service_name'), 'url' => platform_url('/'),
+            'logo' => platform_url('/assets/icon-512.png')];
+        if (pset('contact_email') !== '') {
+            $org['email'] = pset('contact_email');
+        }
+        $out .= '<script type="application/ld+json">' . json_encode($org, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>' . "\n"
+            . '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => pset('service_name'),
+                'url' => platform_url('/'), 'inLanguage' => 'cs'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>' . "\n";
     }
     foreach ((array) ($GLOBALS['PLATFORM_JSONLD'] ?? []) as $ld) {   // strukturovaná data, která přidá stránka (drobečková navigace, postup)
         $out .= '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>' . "\n";
