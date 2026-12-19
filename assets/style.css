@@ -3737,3 +3737,13 @@ td.is-debt small { display: block; font-weight: 400; }
   .lpx-sticky .btn { display: block; width: 100%; text-align: center; }
   body.has-sticky-cta { padding-bottom: 4.5rem; }
 }
+@media (max-width: 600px) {
+  /* Čtyři dlaždice na telefonu: malý snímek vlevo, text vpravo, aby oddíl nebyl dlouhý */
+  .lpx-tiles { gap: 1.25rem; }
+  .lpx-tile { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: .9rem; row-gap: .25rem; align-items: start; }
+  .lpx-tile .lpx-tile-shot { grid-row: 1 / span 5; aspect-ratio: 3 / 4; }
+  .lpx-tile > :not(.lpx-tile-shot) { grid-column: 2; }
+  .lpx-tile .lp-more { margin-top: 0; }
+  .lpx-ai-line, .lpx-dutylist small { font-size: .88rem; }
+  .lpx-dutylist { margin-top: 1rem; }
+}
