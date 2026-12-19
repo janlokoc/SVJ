@@ -15,7 +15,7 @@ final class ZnackaJednotneTest extends TestCase
             [$root . '/app/ext/oblasti_lib.php']);
         foreach ($files as $f) {
             $t = (string) file_get_contents($f);
-            foreach (['navždy', 'pět minut', 'Začít zdarma', 'Vyzkoušet ukázku', 'Prohlédnout si hotový web'] as $bad) {
+            foreach (['navždy', 'napořád', 'pět minut', 'Začít zdarma', 'Vyzkoušet ukázku', 'Prohlédnout si hotový web'] as $bad) {
                 $this->assertStringNotContainsString($bad, $t, basename($f) . ': ' . $bad);
             }
         }

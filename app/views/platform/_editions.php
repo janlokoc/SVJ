@@ -26,7 +26,7 @@ if ($edCompact) {
   <?php foreach (EDITIONS as $ek => $en): $price = edition_price($ek, $edView === 'admin' && !empty($t) ? $t : null); ?>
   <section class="edition<?= $ek === 'standard' ? ' is-main' : '' ?><?= $edNow === $ek ? ' is-current' : '' ?>">
     <h3><?= e($en) ?><?= $edNow === $ek ? ' <span class="tag">Vaše edice</span>' : '' ?></h3>
-    <p class="edition-price"><?= $price ? '<strong>' . money_czk($price) . '</strong> <small>/ rok' . ' <b class="vat-tag">bez DPH</b>' . '</small>' : '<strong>0 Kč</strong> <small>napořád</small>' ?></p>
+    <p class="edition-price"><?= $price ? '<strong>' . money_czk($price) . '</strong> <small>/ rok' . ' <b class="vat-tag">bez DPH</b>' . '</small>' : '<strong>0 Kč</strong> <small>bez časového omezení</small>' ?></p>
     <?php if (function_exists('price_vat_html')) { require __DIR__ . '/../ext/pricing/edition_note.php'; } /* modul G: cena s DPH, přirážka za velikost */ ?>
     <?php // Sleva na první rok z doporučení: v administraci podle webu (jen dokud nezaplatil), jinde podle odkazu v této návštěvě.
     [$wAmt, $wWho] = $edView === 'admin' && !empty($t) ? [welcome_for($t, $ek), (string) ($t['welcome_from'] ?? '')] : session_welcome($ek);
