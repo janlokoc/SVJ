@@ -612,7 +612,7 @@ return [
     'Nepřečtené zprávy' => 'Unread messages',
     'IČ {} · účet {}' => 'Company ID {} · account {}',
     'Dům spravuje' => 'The building is managed by',
-    'Web běží zdarma na' => 'This website runs free of charge on',
+    'Web pro SVJ zdarma:' => 'Free website for owners associations:',
     'Společenství vlastníků jednotek' => 'Owners’ association',
     'Diskuze není oficiální komunikační kanál s výborem. Vulgární a urážlivé příspěvky správce maže.' => 'The discussion is not an official channel for communicating with the committee. Vulgar and offensive posts are deleted by the administrator.',
     'Dobrý den, {}.' => 'Hello, {}.',

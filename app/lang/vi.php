@@ -612,7 +612,7 @@ return [
     'Nepřečtené zprávy' => 'Tin nhắn chưa đọc',
     'IČ {} · účet {}' => 'Mã số {} · tài khoản {}',
     'Dům spravuje' => 'Tòa nhà được quản lý bởi',
-    'Web běží zdarma na' => 'Trang web chạy miễn phí trên',
+    'Web pro SVJ zdarma:' => 'Trang web miễn phí cho hiệp hội chủ căn hộ:',
     'Společenství vlastníků jednotek' => 'Hội chủ sở hữu căn hộ',
     'Diskuze není oficiální komunikační kanál s výborem. Vulgární a urážlivé příspěvky správce maže.' => 'Mục thảo luận không phải là kênh liên lạc chính thức với ban quản trị. Quản trị viên sẽ xóa các bài viết thô tục hoặc xúc phạm.',
     'Dobrý den, {}.' => 'Xin chào {}.',

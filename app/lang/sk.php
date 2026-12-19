@@ -612,7 +612,7 @@ return [
     'Nepřečtené zprávy' => 'Neprečítané správy',
     'IČ {} · účet {}' => 'IČO {} · účet {}',
     'Dům spravuje' => 'Dom spravuje',
-    'Web běží zdarma na' => 'Web beží zadarmo na',
+    'Web pro SVJ zdarma:' => 'Web pre SVB zadarmo:',
     'Společenství vlastníků jednotek' => 'Spoločenstvo vlastníkov bytov',
     'Diskuze není oficiální komunikační kanál s výborem. Vulgární a urážlivé příspěvky správce maže.' => 'Diskusia nie je oficiálny komunikačný kanál s výborom. Vulgárne a urážlivé príspevky správca maže.',
     'Dobrý den, {}.' => 'Dobrý deň, {}.',

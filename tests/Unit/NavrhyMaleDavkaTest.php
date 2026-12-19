@@ -59,7 +59,7 @@ final class NavrhyMaleDavkaTest extends TestCase
         $this->assertMatchesRegularExpression("~const BOOL_SETTINGS = \\['powered_hide'~", $routes);
         $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
         $this->assertStringContainsString("setting('powered_hide') !== '1'", $layout);
-        $this->assertStringContainsString('Web běží zdarma na', $layout, 'edice Zdarma má odkaz vždy');
+        $this->assertStringContainsString('Web pro SVJ zdarma: <a href', $layout, 'edice Zdarma má odkaz vždy');
         $page = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/listing/page.php');
         $this->assertStringContainsString("\$vis === 'public' && !user() && plan_managed()", $page, 'výzva jen u veřejného inzerátu a nepřihlášeného');
         $this->assertStringContainsString('utm_source=inzerat', $page);

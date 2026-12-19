@@ -612,7 +612,7 @@ return [
     'Nepřečtené zprávy' => 'Непрочитані повідомлення',
     'IČ {} · účet {}' => 'ІПН {} · рахунок {}',
     'Dům spravuje' => 'Будинком управляє',
-    'Web běží zdarma na' => 'Сайт безкоштовно працює на',
+    'Web pro SVJ zdarma:' => 'Безкоштовний сайт для ТВЖ:',
     'Společenství vlastníků jednotek' => 'Об’єднання власників квартир',
     'Diskuze není oficiální komunikační kanál s výborem. Vulgární a urážlivé příspěvky správce maže.' => 'Обговорення не є офіційним каналом зв’язку з комітетом. Вульгарні та образливі дописи адміністратор видаляє.',
     'Dobrý den, {}.' => 'Добрий день, {}.',
