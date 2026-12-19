@@ -13,7 +13,7 @@ $val = fn(string $k) => e((string) ($in[$k] ?? ''));
       <li>Námitky je třeba uplatnit nejpozději při ústním jednání, a nebylo-li nařízeno, ve lhůtě z vyrozumění; k později podaným úřad přihlédne, jen týkají-li se později doplněných podkladů (§ 190 odst. 1). V námitce uveďte důvody (§ 190 odst. 3).</li>
       <li>Vlastník jednotky, který nechce být zastupován společenstvím, to může oznámit stavebnímu úřadu; zastoupení pak končí (§ 183).</li>
     </ul>
-    <p class="hint">Zapište sem každé vyrozumění – web lhůtu připomene v Co je potřeba. O záměru je vhodné vlastníky informovat aktualitou, aby mohli výboru včas říct své připomínky. Nejde o právní radu; znění zákona ověřeno k 1. 12. 2026.</p>
+    <p class="hint">Zapište sem každé vyrozumění – web lhůtu připomene v Co je potřeba. O záměru je vhodné vlastníky informovat aktualitou, aby mohli výboru včas říct své připomínky. Nejde o právní radu; znění zákona ověřeno k 19. 12. 2026.<?php if (function_exists('platform_url')): ?> Podrobně v článku <a href="<?= e(platform_url('/pruvodce/namitky-ve-stavebnim-rizeni')) ?>" target="_blank" rel="noopener">Námitky ve stavebním řízení</a>.<?php endif ?></p>
   </section>
 
   <?php if (!$ro): ?>

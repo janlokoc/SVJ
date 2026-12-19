@@ -21,6 +21,7 @@ final class PruvodceStavebniRizeniTest extends TestCase
         $this->assertSame('/pruvodce/' . $slug, LANDING_DUTY_BUILDING[4], 'úvod odkazuje na článek');
         // Funkce, o kterou se závěr článku opírá, opravdu počítá 10 dnů.
         $this->assertSame(10, STAV_DEFAULT_DAYS);
+        $this->assertStringContainsString("platform_url('/pruvodce/namitky-ve-stavebnim-rizeni')", (string) file_get_contents($root . '/app/views/ext/stavrizeni/page.php'), 'stránka v administraci odkazuje na článek');
         foreach (['app/views/ext/stavrizeni/page.php', 'app/ext/stavrizeni_lib.php'] as $f) {
             $this->assertStringNotContainsString('jen výjimečně', (string) file_get_contents($root . '/' . $f), $f . ': pozdní námitky jen k později doplněným podkladům (§ 190 odst. 1)');
         }
