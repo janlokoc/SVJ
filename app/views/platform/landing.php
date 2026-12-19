@@ -144,7 +144,7 @@ $tiles = [
     <div class="lpx-pricing">
       <div class="lpx-price is-main">
         <h3><?= e(EDITIONS['free']) ?></h3>
-        <p class="lpx-amount">0 Kč <small>navždy</small></p>
+        <p class="lpx-amount">0 Kč <small>bez časového omezení</small></p>
         <p class="muted"><?= e($freeWho) ?></p>
         <ul class="lp-check"><?php foreach ($freePoints as $pt): ?><li><?= e($pt) ?></li><?php endforeach ?></ul>
         <?php if ($open): ?><a class="btn" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?>

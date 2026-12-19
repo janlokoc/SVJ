@@ -71,7 +71,7 @@ function service_start_steps(): array
 {
     return [
         ['Najděte své SVJ', 'Zadáte IČO nebo název společenství. Název a adresu doplníme z veřejného rejstříku a navrhneme adresu webu, kterou můžete změnit.'],
-        ['Vyberte si cestu', 'Buď si web založíte hned sami a za pět minut se přihlásíte, nebo nám necháte e-mail a web připravíme za Vás – obvykle do jednoho pracovního dne.'],
+        ['Vyberte si cestu', 'Buď si web založíte hned sami a za pár minut se přihlásíte, nebo nám necháte e-mail a web připravíme za Vás – obvykle do jednoho pracovního dne.'],
         ['Načtěte jednotky', 'Jednotky, vlastníky a podíly vložíte z výpisu katastru jedním zkopírováním. Z nich pak vychází hlasování, platby i rozesílání.'],
         ['Pozvěte sousedy', 'Web připraví pozvánky e-mailem i plakát s QR kódem do vchodu. Kdo se přihlásí, uvidí dokumenty, aktuality a svou jednotku.'],
         ['Předejte výboru agendu', 'Revize, smlouvy, shromáždění a platby si web pohlídá sám. Na přehledu administrace výbor vždy uvidí, co je potřeba udělat.'],
@@ -86,7 +86,7 @@ function service_why_reasons(): array
 {
     $demo = demo_tenant();
     $r = [
-        ['Základ je zdarma navždy', 'Edice Zdarma nemá časový limit ani skryté poplatky. Placené edice si ' . PLAN_TRIAL_DAYS . ' dní vyzkoušíte bez platby.', url('/cenik'), 'Ceník a srovnání edic'],
+        ['Základ je zdarma bez časového omezení', 'Edice Zdarma nemá časový limit ani skryté poplatky. Placené edice si ' . PLAN_TRIAL_DAYS . ' dní vyzkoušíte bez platby.', url('/cenik'), 'Ceník a srovnání edic'],
         ['Ceny znáte předem', ucfirst(platform_price_line()) . '. Cena nezávisí na počtu plateb ani na tom, kolik vlastníků web používá, a z plateb vlastníků si nic nebereme.', url('/cenik'), 'Ceník'],
         ['Web připravíme za Vás', 'Stačí IČO a e-mail. Název, adresu a členy výboru načteme z veřejného rejstříku a odkaz k prvnímu přihlášení pošleme obvykle do jednoho pracovního dne. Obsah starého webu si převedete sami s AI asistentem; v zaplacených edicích ho převedeme za Vás.', url('/jak-zacit'), 'Jak začít'],
         ['Data jsou Vaše', 'Každý dům má data oddělená od ostatních. Výbor si je může kdykoli stáhnout a při odchodu si je odnese; nikomu je neprodáváme.', url('/bezpecnost'), 'Bezpečnost a ochrana dat'],

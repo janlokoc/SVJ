@@ -624,7 +624,10 @@ const PLATFORM_SEO_PAGES = [
     '/jak-zacit' => ['0.6', 'Jak založit web pro SVJ: najít společenství podle IČO, založit web sami nebo nechat připravit, načíst jednotky z katastru a pozvat sousedy.'],
     '/o-nas' => ['0.4', 'Kdo stojí za službou Společný WEB, proč vznikla a kdo ji provozuje.'],
     '/povinnosti-vyboru' => ['0.6', 'Povinnosti a lhůty výboru SVJ: vyúčtování služeb, měsíční informace o spotřebě, shromáždění, revize a další. U každé lhůty předpis a to, co za výbor udělá web domu.'],
-    '/proc-my' => ['0.5', 'Proč web SVJ právě u nás: základ zdarma navždy, ceny předem a bez poplatků z plateb, data domu kdykoli ke stažení, web připravíme za Vás. Každý důvod si ověříte sami.'],
+    '/registrace' => ['0.7', 'Založení webu pro výbor SVJ zdarma: najdete dům podle IČO nebo adresy, údaje se načtou z rejstříku a web je hotový za pár minut. Bez platební karty a bez časového omezení.'],
+    '/novinky' => ['0.4', 'Novinky webu pro SVJ: co nového web umí a co jsme opravili, s datem a verzí každé změny.'],
+    '/doporuceni' => ['0.4', 'Doporučte web pro SVJ jinému výboru: odkaz k přeposlání a co za doporučení získáte. Web pro výbory je zdarma a bez časového omezení.'],
+    '/proc-my' => ['0.5', 'Proč web SVJ právě u nás: základ zdarma bez časového omezení, ceny předem a bez poplatků z plateb, data domu kdykoli ke stažení, web připravíme za Vás. Každý důvod si ověříte sami.'],
     '/bezpecnost' => ['0.5', 'Bezpečnost a ochrana dat webů SVJ: kde jsou data uložena, zálohy, oddělení domů, přihlášení, záznamy o práci správců a export dat.'],
     '/pruvodce' => ['0.7', 'Průvodce pro výbory SVJ: shromáždění, usnášeníschopnost, hlasování per rollam a další povinnosti výboru srozumitelně a s odkazy na zákon.'],
     '/pruvodce/usnasenischopnost-a-nahradni-shromazdeni' => ['0.6', 'Usnášeníschopnost shromáždění SVJ: většina všech hlasů podle podílů, náhradní shromáždění se 40 % hlasů a rozhodnutí per rollam, když se vlastníci nesejdou.'],
@@ -689,7 +692,7 @@ function indexnow_key(): string
 function platform_llms_txt(): string
 {
     $name = pset('service_name');
-    $out = "# $name\n\n> Web pro společenství vlastníků jednotek (SVJ) a bytová družstva s umělou inteligencí. Hotový za pět minut, česky, data v EU.\n\n"
+    $out = "# $name\n\n> Web pro výbor SVJ zdarma a bez časového omezení. Pohlídá zákonné povinnosti výboru (vyúčtování služeb, měsíční informace o spotřebě, shromáždění, JMHZ, změny v rejstříku). Založení zabere pár minut, česky, data v EU. Placené edice Standard a Premium přidávají pohodlí a napojení na banku a účetnictví.\n\n"
         . "## Ceny (za rok, bez DPH)\n\n";
     foreach (EDITIONS as $k => $ed) {
         $price = edition_price($k);
@@ -753,13 +756,13 @@ function demo_sitemap_xml(): string
     return $x . "</urlset>\n";
 }
 /** Hlavička stránky pro vyhledávače a sdílení: popis, kanonická adresa, Open Graph, strukturovaná data, ověření Google. */
-/** Ceny edic jednou větou (bez DPH): „Zdarma navždy, Standard 990 Kč/rok, Premium 1 990 Kč/rok bez DPH“ – z aktuálního ceníku. */
+/** Ceny edic jednou větou (bez DPH): „Zdarma bez časového omezení, Standard 990 Kč/rok, Premium 1 990 Kč/rok bez DPH“ – z aktuálního ceníku. */
 function platform_price_line(): string
 {
     $parts = [];
     foreach (EDITIONS as $k => $name) {
         $price = edition_price($k);
-        $parts[] = $price > 0 ? $name . ' ' . number_format($price, 0, ',', ' ') . ' Kč/rok' : $name . ' navždy';
+        $parts[] = $price > 0 ? $name . ' ' . number_format($price, 0, ',', ' ') . ' Kč/rok' : $name . ' bez časového omezení';
     }
     return implode(', ', $parts) . ' bez DPH';
 }

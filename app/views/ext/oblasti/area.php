@@ -16,7 +16,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
       <p class="lpx-lead"><?= e($aLead) ?></p>
       <p class="muted"><?= count($items) ?> funkcí · <?= $byEd['free'] ?> ve všech edicích včetně Zdarma<?= $byEd['standard'] ? ', ' . $byEd['standard'] . ' od edice Standard' : '' ?><?= $byEd['premium'] ? ', ' . $byEd['premium'] . ' v edici Premium' : '' ?></p>
       <div class="actions"><?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?>
-        <?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Vyzkoušet ukázku</a><?php endif ?></div>
+        <?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div>
     </div>
     <?php if ($slug === 'rozhodovani' && promo_video_ready()): /* video o shromáždění patří sem, ne na úvodní stránku (12/2026) */ ?>
     <?php include __DIR__ . '/../../platform/_video.php'; ?>

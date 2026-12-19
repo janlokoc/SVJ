@@ -13,7 +13,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
     </ol>
     <div class="actions lp-final">
       <?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?>
-      <?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Nejdřív si prohlédnout ukázku</a><?php endif ?>
+      <?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?>
     </div>
     <p class="muted">Spravuje Váš dům správcovská firma? <a href="<?= url('/pro-spravce') ?>">Pro správcovské firmy</a> je partnerský portál se všemi domy na jednom místě.</p>
   </div>

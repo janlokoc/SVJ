@@ -76,8 +76,8 @@ final class SeoTest extends TestCase
         $this->assertSame('Product', json_decode($m[1], true)['@type']);
         $h = platform_seo_head('/funkce', 'Funkce');
         $this->assertStringNotContainsString('ld+json', $h);
-        // Stránka mimo seznam (např. registrace): výchozí popis, žádná kanonická adresa.
-        $h = platform_seo_head('/registrace', 'Registrace');
+        // Stránka mimo seznam (např. druhý krok registrace): výchozí popis, žádná kanonická adresa.
+        $h = platform_seo_head('/registrace/spravce', 'Registrace');
         $this->assertStringNotContainsString('canonical', $h);
         $this->assertStringContainsString('name="description"', $h);
     }
