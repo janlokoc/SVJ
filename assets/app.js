@@ -1904,15 +1904,33 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
   let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(run, 150); });
 })();
 
-// Úvod na telefonu: tlačítko „Založit web zdarma“ přichycené dole, když úvodní formulář ani závěrečná výzva nejsou vidět.
+// Úvod na telefonu: tlačítko „Založit web zdarma“ přichycené dole – nenápadně (12/2026): jen pod úvodem, jen když
+// na obrazovce není jiné tlačítko pro založení a jen při posunu nahoru (při čtení dolů nepřekáží).
 (() => {
   const bar = document.querySelector('[data-sticky-cta]'), hero = document.querySelector('[data-hero-form]');
   if (!bar || !hero || !('IntersectionObserver' in window)) return;
-  const seen = new Set(), ends = [hero, document.querySelector('[data-final-cta]')].filter(Boolean);
+  const watch = [hero, ...document.querySelectorAll('a[href*="/registrace"], [data-final-cta]')].filter((el) => !bar.contains(el));
+  const seen = new Set();
+  let lastY = window.scrollY, up = false, pastHero = false;
+  const update = () => {
+    const show = pastHero && up && seen.size === 0;
+    bar.classList.toggle('is-shown', show);
+    bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+    bar.querySelectorAll('a').forEach((a) => { a.tabIndex = show ? 0 : -1; });
+  };
   const io = new IntersectionObserver((es) => {
-    es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
-    bar.hidden = seen.size > 0;
-    document.body.classList.toggle('has-sticky-cta', !bar.hidden);
+    es.forEach((e) => {
+      if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
+      if (e.target === hero) pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
+    });
+    update();
   });
-  ends.forEach((el) => io.observe(el));
+  watch.forEach((el) => io.observe(el));
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < 8) return;
+    up = y < lastY; lastY = y; update();
+  }, { passive: true });
+  bar.hidden = false;
+  update();
 })();

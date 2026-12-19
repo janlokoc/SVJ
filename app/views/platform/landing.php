@@ -96,7 +96,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <li><strong>Web hned běží</strong> Nic se neinstaluje. Jednotky, vlastníky a podíly načtete z katastru najednou.</li>
       <li><strong>Pozvete sousedy</strong> Pozvánku pošlete e-mailem, každý si nastaví vlastní heslo.</li>
     </ol>
-    <?php if ($open): ?><div class="actions"><?= $cta() ?><?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div><?php endif ?>
+    <?php if ($demo): ?><div class="actions"><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a></div><?php endif ?>
   </div>
 </section>
 

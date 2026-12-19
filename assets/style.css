@@ -3733,9 +3733,9 @@ td.is-debt small { display: block; font-weight: 400; }
 .lpx-sticky { display: none; }
 @media (max-width: 800px) {
   .lpx-pricing { grid-template-columns: minmax(0, 1fr); }
-  .lpx-sticky:not([hidden]) { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: .6rem max(16px, env(safe-area-inset-right, 0px)) calc(.6rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0, 0, 0, .08); }
+  .lpx-sticky:not([hidden]) { display: block; transform: translateY(110%); transition: transform .25s ease; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: .6rem max(16px, env(safe-area-inset-right, 0px)) calc(.6rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0, 0, 0, .08); }
+  .lpx-sticky.is-shown { transform: none; }
   .lpx-sticky .btn { display: block; width: 100%; text-align: center; }
-  body.has-sticky-cta { padding-bottom: 4.5rem; }
 }
 @media (max-width: 600px) {
   /* Čtyři dlaždice na telefonu: malý snímek vlevo, text vpravo, aby oddíl nebyl dlouhý */
