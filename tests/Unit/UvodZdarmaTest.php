@@ -34,8 +34,9 @@ final class UvodZdarmaTest extends TestCase
         $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
         $hero = substr($src, strpos($src, '<section class="lpx-hero">'), strpos($src, 'id="povinnosti"') - strpos($src, '<section class="lpx-hero">'));
         $this->assertStringContainsString('<h1>Web pro výbor SVJ zdarma.', $hero);
-        $this->assertStringContainsString('Web dělám jako hobby', $hero);
-        $this->assertStringContainsString('přispěje na hosting', $hero);
+        $this->assertStringContainsString('Proč je to zdarma?', $hero);
+        $this->assertStringContainsString('Provoz platí domy', $hero);
+        $this->assertStringNotContainsString('hobby', $src, 'slovo „hobby“ na úvodu není (rozhodnutí provozovatele 12/2026)');
         $this->assertStringNotContainsString("EDITIONS['standard']", $hero, 'placené edice až pod výčtem povinností');
         $this->assertStringNotContainsString('edition_price(', $hero);
         $this->assertLessThan(strpos($src, 'id="cenik"'), strpos($src, 'id="povinnosti"'));

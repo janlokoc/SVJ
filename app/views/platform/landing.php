@@ -63,8 +63,8 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
         <?php if ($hPhone !== ''): ?> Zavolejte: <a href="tel:<?= e(str_replace(' ', '', $hPhone)) ?>"><?= e($hPhone) ?></a><?php endif ?>
         <?php if ($hBook !== ''): ?> <a href="<?= e($hBook) ?>" target="_blank" rel="noopener">Domluvit ukázku na 15 minut</a><?php endif ?></p>
       <?php endif ?>
-      <?php /* Proč je web zdarma (rozhodnutí provozovatele 12/2026): hobby projekt, placené edice přispívají na hosting. O cenách placených edic až v ceníku níže. */ ?>
-      <p class="lpx-hero-price"><strong>Proč je to zdarma?</strong> Web dělám jako hobby. Edice <?= e(EDITIONS['free']) ?> zůstane zdarma; kdo si později koupí vyšší edici, přispěje na hosting. <a href="#cenik">Co je v ceně</a></p>
+      <?php /* Proč je web zdarma (rozhodnutí provozovatele 12/2026): základ zůstává zdarma, provoz platí domy s vyšší edicí. O zálibě provozovatele se nepíše (nepůsobí věrohodně). O cenách placených edic až v ceníku níže. */ ?>
+      <p class="lpx-hero-price"><strong>Proč je to zdarma?</strong> Zákonné povinnosti výboru jsou základ a zůstanou zdarma. Provoz platí domy, které si časem koupí vyšší edici kvůli pohodlí nebo napojení na banku a účetnictví. <a href="#cenik">Co je v ceně</a></p>
     </div>
     <div class="lpx-devices" aria-label="Ukázka webu na počítači, tabletu a telefonu">
       <?= $browser('web-obyvatel.jpg', 'Úvodní stránka webu domu po přihlášení obyvatele', $host) ?>
@@ -199,7 +199,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   <div class="wrap lpx-faq">
     <div><h2>Časté otázky</h2><p class="lpx-intro">Další odpovědi najdete <a href="<?= url('/cenik') ?>">u ceníku</a>.<?= pset('contact_email') !== '' ? ' Nebo napište na <a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>.' : '' ?></p></div>
     <div>
-      <details class="lp-faq"><summary>Je web opravdu zdarma?</summary><p>Ano. Web dělám jako hobby a zákonné povinnosti výboru v něm zůstanou zdarma. Edice Zdarma nemá časové omezení a nechceme po Vás platební kartu. Kdo si koupí Standard nebo Premium, přispěje na hosting a další vývoj. Má limity (počet účtů, hromadných e-mailů a místa na dokumenty) a jeden pevný vzhled. Když limit vyčerpáte, web běží dál.</p></details>
+      <details class="lp-faq"><summary>Je web opravdu zdarma?</summary><p>Ano. Zákonné povinnosti výboru jsou základ a zůstanou zdarma. Edice Zdarma nemá časové omezení a nechceme po Vás platební kartu. Provoz platí domy, které si koupí Standard nebo Premium. Má limity (počet účtů, hromadných e-mailů a místa na dokumenty) a jeden pevný vzhled. Když limit vyčerpáte, web běží dál.</p></details>
       <details class="lp-faq"><summary>Kdo uvidí data našeho společenství?</summary><p>Každé společenství má vlastní oddělenou databázi, soubory i přihlašování. Co je veřejné a co jen pro přihlášené obyvatele, určuje Váš výbor.</p></details>
       <details class="lp-faq"><summary>Můžeme web přestat používat a data si odnést?</summary><p>Ano. V každé edici, i ve Zdarma, si správce webu kdykoli stáhne úplnou zálohu webu včetně dokumentů. Každý uživatel si své údaje stáhne kdykoli a web lze v administraci zrušit.</p></details>
       <details class="lp-faq"><summary>Máme starý web. Půjde obsah převést?</summary><p>Ano, zdarma. Při registraci zadejte adresu starého webu a dokumenty převedeme za Vás; aktuality přenesete sami s AI asistentem, nebo o převod požádáte v administraci. Soubory se stáhnou na nový web, nezůstanou jen odkazy na ten starý.</p></details>
