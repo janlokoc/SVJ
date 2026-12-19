@@ -159,7 +159,7 @@ form + .hint, .form + .hint, .actions + .hint, .btn + .hint, button + .hint, tab
 .site-nav li a[aria-current] { background: var(--primary); color: var(--on-primary); }
 .nav-user { display: flex; align-items: center; gap: .6rem; }
 .nav-user form { margin: 0; }
-.user-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--ink); font-weight: 600; text-decoration: none; max-width: 14rem; }
+.user-link { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; color: var(--ink); font-weight: 600; text-decoration: none; max-width: 14rem; min-width: 2.75rem; min-height: 2.75rem; }   /* cíl dotyku aspoň 44 px (kontrola přístupnosti 12/2026) */
 .user-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-toggle { display: none; margin-left: auto; align-items: center; gap: .4rem; min-height: 44px; padding: .4rem .9rem; border: 2px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: 600 1rem var(--font); cursor: pointer; }
 

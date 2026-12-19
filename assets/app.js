@@ -19,6 +19,11 @@ if (toggle && nav) {
     toggle.setAttribute('aria-expanded', String(open));
     lock();
   });
+  // Přístupnost (kontrola 12/2026): Escape menu zavře a zaměření vrátí na tlačítko Menu.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !nav.classList.contains('is-open')) return;
+    nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); lock(); toggle.focus();
+  });
   // Rozbalená podnabídka (Pro obyvatele) se v menu hned ukáže celá.
   nav.querySelectorAll('.nav-more details').forEach((d) => d.addEventListener('toggle', () => {
     if (!d.open || !narrow.matches) return;
