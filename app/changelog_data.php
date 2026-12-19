@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.19.1', 'date' => '2026-12-19', 'pending' => true, 'title' => 'Podklady pro platební rozkaz', 'items' => [
+    ['version' => '2026.12.19.1', 'date' => '2026-12-19', 'title' => 'Podklady pro platební rozkaz', 'items' => [
         ['new', 'Na stránce Vymáhání dluhu jsou nově Podklady pro platební rozkaz: na jednom místě k tisku věřitel a dlužník, jistina po splatnosti, usnesení shromáždění o zálohách, neuhrazené pohledávky, přijaté platby a odeslané upomínky a výzvy. Usnadní práci advokátovi i podání návrhu soudu.'],
     ]],
     ['version' => '2026.12.18.1', 'date' => '2026-12-18', 'title' => 'Vymáhání dluhů krok za krokem', 'items' => [
