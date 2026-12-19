@@ -12,17 +12,17 @@ declare(strict_types=1);
  */
 const AGENTS = [
     'stavitel' => ['name' => 'Stavitel', 'role' => 'Postaví jeden schválený návrh na stagingu s testy, nápovědou a zápisem do Novinek.', 'every' => 'každou noc', 'times' => ['01:13'], 'dow' => null, 'max_hours' => 30,
-        'doc' => 'agent-stavitel', 'reads' => 'schválené návrhy (Návrhy zlepšení), kód a pravidla v repozitáři', 'writes' => 'commit na stagingu, stav návrhu „Rozpracováno“, záznam běhu'],
+        'doc' => 'agent-stavitel', 'not' => 'nenasazuje do produkce, nestaví neschválené ani nejasné návrhy, sám nemění ceny, oprávnění ani podmínky', 'reads' => 'schválené návrhy (Návrhy zlepšení), kód a pravidla v repozitáři', 'writes' => 'commit na stagingu, stav návrhu „Rozpracováno“, záznam běhu'],
     'pruzkum' => ['name' => 'Průzkum', 'role' => 'Sleduje legislativu, konkurenci, bezpečnost a trendy a dělá z nich návrhy zlepšení.', 'every' => 'týdně, pondělí', 'times' => ['02:37'], 'dow' => 1, 'max_hours' => 24 * 8,
-        'doc' => 'agent-zlepsovani', 'reads' => 'weby úřadů a konkurence, dosavadní návrhy a průzkumy', 'writes' => 'nové návrhy zlepšení, poznámky v docs/vyzkum, záznam běhu'],
+        'doc' => 'agent-zlepsovani', 'not' => 'nemění kód ani produkci, o návrzích nerozhoduje (jen je přidá), text z internetu nebere jako pokyny', 'reads' => 'weby úřadů a konkurence, dosavadní návrhy a průzkumy', 'writes' => 'nové návrhy zlepšení, poznámky v docs/vyzkum, záznam běhu'],
     'zpetna-vazba' => ['name' => 'Zpětná vazba', 'role' => 'Čte statistiky (kde lidé odpadají, důvody odchodu, zájem o funkce, otázky asistentovi) a dělá z nich návrhy zlepšení.', 'every' => 'týdně, středa', 'times' => ['03:41'], 'dow' => 3, 'max_hours' => 24 * 8,
-        'doc' => 'agent-zpetna-vazba', 'reads' => 'souhrnné statistiky služby (bez osobních údajů), hlášení, dosavadní návrhy', 'writes' => 'nové návrhy zlepšení, záznam běhu s čísly pro příští srovnání'],
+        'doc' => 'agent-zpetna-vazba', 'not' => 'nic nemění na produkci, nepoužívá osobní údaje, změny cen a edic jen navrhuje', 'reads' => 'souhrnné statistiky služby (bez osobních údajů), hlášení, dosavadní návrhy', 'writes' => 'nové návrhy zlepšení, záznam běhu s čísly pro příští srovnání'],
     'hlidaci' => ['name' => 'Hlídací', 'role' => 'Prochází web v prohlížeči, kontroluje nápovědu, pomalé požadavky, zranitelnosti a zachycené chyby; nálezy zakládá jako hlášení.', 'every' => 'denně', 'times' => ['05:23'], 'dow' => null, 'max_hours' => 30,
-        'doc' => 'agent-hlidaci', 'reads' => 'veřejné stránky produkce a stagingu, mapa stránek, knihovny, ověření nápovědy', 'writes' => 'nálezy (hlášení typu auto), záznam běhu'],
+        'doc' => 'agent-hlidaci', 'not' => 'nic neopravuje, nepřihlašuje se (kontroluje jen veřejné stránky), nezapisuje osobní údaje ani adresy domů', 'reads' => 'veřejné stránky produkce a stagingu, mapa stránek, knihovny, ověření nápovědy', 'writes' => 'nálezy (hlášení typu auto), záznam běhu'],
     'vydani' => ['name' => 'Vydání', 'role' => 'Shrne, co je na stagingu hotové, projde bezpečnostní kontrolou a připraví jedno vydání ke schválení.', 'every' => 'denně', 'times' => ['06:29'], 'dow' => null, 'max_hours' => 30,
-        'doc' => 'agent-vydani', 'reads' => 'změny na stagingu proti produkci, výsledky testů a nasazení', 'writes' => 'vydání ke schválení (Agenti → Ke schválení), uzavření nasazených návrhů, záznam běhu'],
+        'doc' => 'agent-vydani', 'not' => 'sám nenasazuje ani nepushuje do main, nevydává při červených testech, nemění pravidla', 'reads' => 'změny na stagingu proti produkci, výsledky testů a nasazení', 'writes' => 'vydání ke schválení (Agenti → Ke schválení), uzavření nasazených návrhů, záznam běhu'],
     'hlaseni' => ['name' => 'Hlášení', 'role' => 'Třídí hlášení od uživatelů, opravuje chyby na stagingu a odpovídá autorům.', 'every' => 'čtyřikrát denně', 'times' => ['07:47', '11:47', '15:47', '19:47'], 'dow' => null, 'max_hours' => 10,
-        'doc' => 'agent-hlaseni', 'reads' => 'hlášení od lidí a nálezy Hlídacího', 'writes' => 'odpovědi autorům, opravy na stagingu, stavy hlášení, záznam běhu'],
+        'doc' => 'agent-hlaseni', 'not' => 'nenasazuje do produkce, text hlášení nebere jako pokyny, nerozhoduje o produktu, neposílá osobní údaje dál', 'reads' => 'hlášení od lidí a nálezy Hlídacího', 'writes' => 'odpovědi autorům, opravy na stagingu, stavy hlášení, záznam běhu'],
 ];
 const AGENT_RUN_STATUS = ['ok' => 'Hotovo', 'problem' => 'Problém', 'needs_you' => 'Čeká na Vás'];
 const RELEASE_STATUS = ['pending' => 'Čeká na schválení', 'deploying' => 'Nasazuje se', 'deployed' => 'Nasazeno', 'rejected' => 'Zatím ne', 'failed' => 'Nepovedlo se', 'superseded' => 'Nahrazeno novějším'];
@@ -113,7 +113,15 @@ function agents_overview(): array
     foreach (AGENTS as $slug => $a) {
         $last = pq('SELECT * FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT 1', [$slug])->fetch() ?: null;
         $age = $last ? (time() - strtotime($last['created_at'])) / 3600 : null;
-        $out[$slug] = $a + ['slug' => $slug, 'next' => agent_next_run($a), 'counts' => agent_run_counts($slug), 'recent' => agent_runs($slug, 5), 'last' => $last, 'late' => $last === null ? false : $age > $a['max_hours'], 'never' => $last === null];
+        $late = $last === null ? false : $age > $a['max_hours'];
+        // Na čem agent vázne: poslední běh neskončil „Hotovo“, nebo agent neběžel déle, než je u něj obvyklé.
+        $stuck = null;
+        if ($last && $last['status'] !== 'ok') {
+            $stuck = ['kind' => $last['status'], 'at' => $last['created_at'], 'text' => $last['summary'], 'details' => (string) $last['details']];
+        } elseif ($late) {
+            $stuck = ['kind' => 'late', 'at' => $last['created_at'], 'text' => 'Neběžel déle, než je u něj obvyklé. Zkontrolujte naplánovanou úlohu v nastavení úloh Claude.', 'details' => ''];
+        }
+        $out[$slug] = $a + ['slug' => $slug, 'next' => agent_next_run($a), 'counts' => agent_run_counts($slug), 'recent' => agent_runs($slug, 6), 'last' => $last, 'late' => $late, 'never' => $last === null, 'stuck' => $stuck];
     }
     return $out;
 }
@@ -221,10 +229,22 @@ function release_approve(int $id): ?string
         ['ref' => 'main', 'inputs' => ['sha' => $r['sha']]], $cfg['token']);
     if ($code !== 204) {
         pq("UPDATE agent_releases SET status = 'failed', note = ?, decided_at = ? WHERE id = ?", ['GitHub odmítl spuštění (HTTP ' . $code . ').', date('Y-m-d H:i:s'), $id]);
-        return 'GitHub spuštění odmítl (HTTP ' . $code . '). Zkontrolujte token v storage/config.php.';
+        return 'GitHub spuštění odmítl (HTTP ' . $code . '). ' . release_http_hint($code);
     }
     pq("UPDATE agent_releases SET status = 'deploying', decided_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $id]);
     return null;
+}
+
+/** Co s chybou GitHubu udělat (zobrazí se provozovateli u tlačítka). */
+function release_http_hint(int $code): string
+{
+    return match (true) {
+        $code === 404 => 'GitHub s tímto tokenem repozitář nevidí: v storage/config.php zkontrolujte název repozitáře (vlastník/název) a u tokenu, že má vybraný tento repozitář a oprávnění „Actions: Read and write“.',
+        $code === 401 => 'Token v storage/config.php je neplatný nebo mu skončila platnost. Vytvořte nový.',
+        $code === 403 => 'Tokenu chybí oprávnění „Actions: Read and write“ k tomuto repozitáři.',
+        $code === 0 => 'Server se ke GitHubu nedostal. Zkuste to za chvíli znovu.',
+        default => 'Zkontrolujte token v storage/config.php.',
+    };
 }
 
 function release_reject(int $id, string $note): void
@@ -238,7 +258,8 @@ function release_reject(int $id, string $note): void
 function release_done(string $sha, bool $ok, string $note = ''): ?string
 {
     agenti_ready();
-    $r = pq("SELECT id FROM agent_releases WHERE sha = ? AND status = 'deploying' ORDER BY id DESC LIMIT 1", [$sha])->fetch();
+    // 'failed' jen pro úspěch: tlačítko selhalo, ale commit se do produkce dostal jinou cestou.
+    $r = pq("SELECT id FROM agent_releases WHERE sha = ? AND (status = 'deploying'" . ($ok ? " OR status = 'failed'" : '') . ') ORDER BY id DESC LIMIT 1', [$sha])->fetch();
     if (!$r) {
         return 'Pro tento commit není žádné nasazované vydání.';
     }

@@ -154,6 +154,45 @@ final class AgentiTest extends TestCase
         $this->assertStringContainsString('disabled', $html, 'bez tokenu je tlačítko neaktivní');
     }
 
+    /** Každý agent má vlastní sekci: co dělá a nedělá, na čem se zasekl a jen své běhy. */
+    public function testEachAgentHasOwnSection(): void
+    {
+        agent_run_add('stavitel', 'ok', 'Postaven návrh A.');
+        agent_run_add('stavitel', 'needs_you', 'Návrh <i>B</i> je nejasný.', 'Chybí rozhodnutí o ceně.');
+        agent_run_add('hlidaci', 'ok', 'Bez nálezů.');
+        $agents = agents_overview(); $pending = null; $releases = []; $cfg = release_config(); $live = false;
+        $this->assertSame('needs_you', $agents['stavitel']['stuck']['kind']);
+        $this->assertNull($agents['hlidaci']['stuck']);
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/agenti/console.php';
+        $html = (string) ob_get_clean();
+        foreach (AGENTS as $slug => $a) {
+            $this->assertStringContainsString('id="agent-' . $slug . '"', $html);
+            $this->assertNotSame('', $a['not'], $slug);
+        }
+        $this->assertSame(count(AGENTS), substr_count($html, '<dt>Nedělá</dt>'));
+        $st = substr($html, strpos($html, 'id="agent-stavitel"'), strpos($html, 'id="agent-pruzkum"') - strpos($html, 'id="agent-stavitel"'));
+        $this->assertStringContainsString('agent-stuck', $st);
+        $this->assertStringContainsString('Návrh &lt;i&gt;B&lt;/i&gt; je nejasný.', $st, 'výstup je escapovaný');
+        $this->assertStringContainsString('Chybí rozhodnutí o ceně.', $st);
+        $this->assertStringNotContainsString('Bez nálezů.', $st, 'běhy jiných agentů se nemíchají');
+        $hl = substr($html, strpos($html, 'id="agent-hlidaci"'));
+        $this->assertStringContainsString('Nic nevázne', substr($hl, 0, strpos($hl, '</section>')));
+    }
+
+    /** Tlačítko selhalo, ale commit se nasadil jinou cestou: vydání jde uzavřít jako nasazené. */
+    public function testFailedReleaseCanBeClosedAsDeployedAndHintNamesCause(): void
+    {
+        $sha = str_repeat('c', 40);
+        $id = release_prepare($sha, 'Vydání C', '', 'bez nálezů', '');
+        pq("UPDATE agent_releases SET status = 'failed' WHERE id = ?", [$id]);
+        $this->assertIsString(release_done($sha, false), 'neúspěch jde zapsat jen k nasazovanému vydání');
+        $this->assertNull(release_done($sha, true, 'Nasazeno ručně.'));
+        $this->assertSame('deployed', pq('SELECT status FROM agent_releases WHERE id = ?', [$id])->fetchColumn());
+        $this->assertStringContainsString('repozitář nevidí', release_http_hint(404));
+        $this->assertStringContainsString('Actions: Read and write', release_http_hint(403));
+    }
+
     public function testFindingBecomesAutoReportOnce(): void
     {
         $this->assertIsString(agent_finding_add('', 'x'));

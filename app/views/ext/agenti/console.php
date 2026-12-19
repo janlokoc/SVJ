@@ -1,4 +1,4 @@
-<?php /* Konzole → Agenti. $agents, $runs, $pending, $releases, $cfg, $live */
+<?php /* Konzole → Agenti. $agents, $pending, $releases, $cfg, $live. Každý agent má vlastní sekci. */
 $dt = fn($s) => $s ? e(substr((string) $s, 8, 2) . '. ' . substr((string) $s, 5, 2) . '. ' . substr((string) $s, 11, 5)) : '–'; ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Agenti</h1>
@@ -32,43 +32,44 @@ $dt = fn($s) => $s ? e(substr((string) $s, 8, 2) . '. ' . substr((string) $s, 5,
     <?php endif ?>
   </section>
 
-  <section class="card" id="agenti">
-    <h2>Kdo co dělá</h2>
-    <p class="hint">Čas je pražský. Agenti se střídají, aby si nepřepisovali práci; pořadí odpovídá noci a ránu (Stavitel → Průzkum → Zpětná vazba → Hlídací → Vydání → Hlášení). Pravidla každého agenta jsou v repozitáři a platí z větve <code>main</code>.</p>
-    <?php foreach ($agents as $a): ?>
-    <details class="zar-item"<?= $a['late'] || ($a['last'] && $a['last']['status'] !== 'ok') ? ' open' : '' ?>>
-      <summary><strong><?= e($a['name']) ?></strong> <small class="muted"><?= e($a['every']) ?> v <?= e(implode(', ', $a['times'])) ?></small>
-        <?php if ($a['never']): ?><span class="status status-wait">ještě neběžel</span>
-        <?php else: ?><span class="status <?= $a['late'] ? 'status-new' : ($a['last']['status'] === 'ok' ? 'status-done' : 'status-wait') ?>"><?= $a['late'] ? 'zpožděný' : e(AGENT_RUN_STATUS[$a['last']['status']] ?? $a['last']['status']) ?></span><?php endif ?>
-      </summary>
-      <p><?= e($a['role']) ?></p>
-      <dl class="facts">
-        <dt>Čte</dt><dd><?= e($a['reads']) ?></dd>
-        <dt>Zapisuje</dt><dd><?= e($a['writes']) ?></dd>
-        <dt>Příští běh</dt><dd><?= e($a['next']) ?></dd>
-        <dt>Naposledy</dt><dd><?= $a['last'] ? $dt($a['last']['created_at']) . ' – ' . e($a['last']['summary']) : 'zatím neběžel' ?></dd>
-        <dt>Za 30 dní</dt><dd><?= (int) $a['counts']['ok'] ?>× hotovo · <?= (int) $a['counts']['problem'] ?>× problém · <?= (int) $a['counts']['needs_you'] ?>× čekalo na Vás</dd>
-        <dt>Pravidla</dt><dd><a href="https://github.com/janlokoc/svj/blob/main/docs/<?= e($a['doc']) ?>.md" rel="noopener noreferrer" target="_blank">docs/<?= e($a['doc']) ?>.md</a></dd>
-      </dl>
-      <?php if ($a['recent']): ?>
-      <p class="hint"><strong>Poslední běhy</strong></p>
-      <ul class="plain">
-        <?php foreach ($a['recent'] as $r): ?><li><?= $dt($r['created_at']) ?> · <span class="status <?= $r['status'] === 'ok' ? 'status-done' : 'status-wait' ?>"><?= e(AGENT_RUN_STATUS[$r['status']] ?? $r['status']) ?></span> <?= e($r['summary']) ?></li><?php endforeach ?>
-      </ul>
-      <?php endif ?>
-    </details>
-    <?php endforeach ?>
-    <p class="hint">Souhrnná pravidla všech agentů: <a href="https://github.com/janlokoc/svj/blob/main/docs/agenti.md" rel="noopener noreferrer" target="_blank">docs/agenti.md</a>. Naplánované úlohy lze pozastavit v nastavení úloh Claude; ostatní agenti dál fungují.</p>
-  </section>
+  <?php $badge = function (array $a): string {
+      if ($a['never']) { return '<span class="status status-wait">ještě neběžel</span>'; }
+      if ($a['late']) { return '<span class="status status-new">zpožděný</span>'; }
+      return '<span class="status ' . ($a['last']['status'] === 'ok' ? 'status-done' : 'status-wait') . '">' . e(AGENT_RUN_STATUS[$a['last']['status']] ?? $a['last']['status']) . '</span>';
+  }; ?>
+  <nav class="agent-nav" id="agenti" aria-label="Agenti">
+    <?php foreach ($agents as $a): ?><a href="#agent-<?= e($a['slug']) ?>"<?= $a['stuck'] ? ' class="is-stuck"' : '' ?>><?= e($a['name']) ?> <?= $badge($a) ?></a><?php endforeach ?>
+  </nav>
+  <p class="hint">Každý agent má níže vlastní sekci. Čas je pražský. Agenti se střídají, aby si nepřepisovali práci (Stavitel → Průzkum → Zpětná vazba → Hlídací → Vydání → Hlášení). Pravidla platí z větve <code>main</code>; souhrn je v <a href="https://github.com/janlokoc/svj/blob/main/docs/agenti.md" rel="noopener noreferrer" target="_blank">docs/agenti.md</a>. Naplánované úlohy lze pozastavit v nastavení úloh Claude.</p>
 
-  <section class="card">
-    <h2>Poslední běhy</h2>
-    <?php if (!$runs): ?><p class="empty">Zatím žádný běh. Agenti se tu objeví po prvním spuštění.</p><?php endif ?>
-    <ul class="plain">
-    <?php foreach ($runs as $r): $a = AGENTS[$r['agent']] ?? ['name' => $r['agent']]; ?>
-      <li><?= $dt($r['created_at']) ?> · <strong><?= e($a['name']) ?></strong> · <span class="status <?= $r['status'] === 'ok' ? 'status-done' : 'status-wait' ?>"><?= e(AGENT_RUN_STATUS[$r['status']] ?? $r['status']) ?></span> <?= e($r['summary']) ?>
+  <?php foreach ($agents as $a): ?>
+  <section class="card agent-card<?= $a['stuck'] ? ' is-stuck' : '' ?>" id="agent-<?= e($a['slug']) ?>">
+    <h2><?= e($a['name']) ?> <?= $badge($a) ?></h2>
+    <p class="hint"><?= e($a['every']) ?> v <?= e(implode(', ', $a['times'])) ?> · příští běh <?= e($a['next']) ?></p>
+    <?php if ($a['stuck']): ?>
+      <div class="agent-stuck"><strong><?= $a['stuck']['kind'] === 'needs_you' ? 'Čeká na Vás' : ($a['stuck']['kind'] === 'late' ? 'Zpožděný' : 'Na čem se zasekl') ?></strong> <small class="muted"><?= $dt($a['stuck']['at']) ?></small>
+        <p><?= e($a['stuck']['text']) ?></p>
+        <?php if ($a['stuck']['details'] !== ''): ?><details><summary class="hint">podrobnosti</summary><p class="hint"><?= nl2br(e($a['stuck']['details'])) ?></p></details><?php endif ?>
+      </div>
+    <?php elseif (!$a['never']): ?>
+      <p class="agent-fine">Nic nevázne. Poslední běh <?= $dt($a['last']['created_at']) ?> skončil v pořádku.</p>
+    <?php endif ?>
+    <dl class="facts">
+      <dt>Dělá</dt><dd><?= e($a['role']) ?></dd>
+      <dt>Nedělá</dt><dd><?= e($a['not']) ?></dd>
+      <dt>Čte</dt><dd><?= e($a['reads']) ?></dd>
+      <dt>Zapisuje</dt><dd><?= e($a['writes']) ?></dd>
+      <dt>Za 30 dní</dt><dd><?= (int) $a['counts']['ok'] ?>× hotovo · <?= (int) $a['counts']['problem'] ?>× problém · <?= (int) $a['counts']['needs_you'] ?>× čekalo na Vás</dd>
+      <dt>Pravidla</dt><dd><a href="https://github.com/janlokoc/svj/blob/main/docs/<?= e($a['doc']) ?>.md" rel="noopener noreferrer" target="_blank">docs/<?= e($a['doc']) ?>.md</a></dd>
+    </dl>
+    <h3>Poslední běhy</h3>
+    <?php if (!$a['recent']): ?><p class="empty">Zatím žádný běh.</p><?php endif ?>
+    <ul class="plain agent-runs">
+      <?php foreach ($a['recent'] as $r): ?>
+      <li><?= $dt($r['created_at']) ?> · <span class="status <?= $r['status'] === 'ok' ? 'status-done' : 'status-wait' ?>"><?= e(AGENT_RUN_STATUS[$r['status']] ?? $r['status']) ?></span> <?= e($r['summary']) ?>
         <?php if ($r['details'] !== ''): ?><details><summary class="hint">podrobnosti</summary><p class="hint"><?= nl2br(e($r['details'])) ?></p></details><?php endif ?></li>
-    <?php endforeach ?>
+      <?php endforeach ?>
     </ul>
   </section>
+  <?php endforeach ?>
 </div>

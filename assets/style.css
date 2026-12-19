@@ -3687,3 +3687,15 @@ td.is-debt small { display: block; font-weight: 400; }
 .vym-addressee { margin: 2rem 0 2rem 55%; }
 .vym-sign { margin-top: 3rem; }
 @media (max-width: 600px) { .vym-addressee { margin-left: 0; } }
+
+/* Konzole → Agenti: každý agent má vlastní sekci */
+.agent-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 .75rem; }
+.agent-nav a { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: inherit; font-weight: 600; }
+.agent-nav a.is-stuck, .agent-card.is-stuck { border-color: var(--accent); }
+.agent-card { scroll-margin-top: 5rem; min-width: 0; }
+.agent-card h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; }
+.agent-card h3 { font-size: 1rem; margin: .75rem 0 .35rem; }
+.agent-stuck { border-left: 4px solid var(--accent); padding: .5rem .8rem; margin: .5rem 0 .75rem; overflow-wrap: anywhere; }
+.agent-stuck p { margin: .3rem 0 0; }
+.agent-fine { color: var(--muted); margin: .25rem 0 .5rem; }
+.agent-runs li { overflow-wrap: anywhere; }

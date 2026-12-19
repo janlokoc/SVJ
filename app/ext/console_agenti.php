@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Konzole provozovatele: Agenti (app/ext/agenti_lib.php) – přehled běhů a vydání ke schválení tlačítkem.
 
 if ($PATH === '/agenti' && $METHOD === 'GET') {
-    render('ext/agenti/console', ['title' => 'Agenti', 'agents' => agents_overview(), 'runs' => agent_runs('', 25),
+    render('ext/agenti/console', ['title' => 'Agenti', 'agents' => agents_overview(),
         'pending' => release_pending(), 'releases' => release_list(8), 'cfg' => release_config(), 'live' => function_exists('meeting_live_anywhere') && meeting_live_anywhere()]);
     exit;
 }
