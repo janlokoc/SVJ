@@ -19,9 +19,9 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 <section class="lpx-hero">
   <div class="wrap lpx-hero-grid">
     <div class="lpx-hero-text">
-      <?php /* Nadpis jmenuje starost výboru (povinnosti a lhůty); pod ním rovnou odstavec o edici Zdarma (podnadpis s termínem 1. 1. 2027 zrušen 12/2026). Je to odhad provozovatele z 12/2026,
-         dokud ho nepotvrdí nebo nevyvrátí rozhovory s výbory (konzole → Co je potřeba zařídit → Rozhovory s výbory). */ ?>
-      <h1>Povinnosti výboru SVJ pohlídá web za Vás.</h1>
+      <?php /* Hlavní sdělení (rozhodnutí provozovatele 12/2026): web je pro výbory zdarma a pohlídá zákonné povinnosti výboru.
+         Povinnosti jsou vyjmenované hned pod úvodem (landing_free_duties()), placené edice až v ceníku níže. */ ?>
+      <h1>Web pro výbor SVJ zdarma. Pohlídá zákonné povinnosti výboru.</h1>
       <?php if ($open): /* Náhled podle IČO: návštěvník uvidí svůj dům dřív, než cokoli vyplní (app/ext/nahled_lib.php, assets/app.js). Bez skriptu formulář vede do registrace. */ ?>
       <form class="lpx-try" method="get" action="<?= url('/registrace') ?>" data-try="<?= url('/registrace/nahled') ?>" data-try-search="<?= url('/registrace/ares') ?>">
         <label for="try-q">Najděte své SVJ a podívejte se, jak by mohl vypadat Váš web</label>
@@ -63,8 +63,8 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
         <?php if ($hPhone !== ''): ?> Zavolejte: <a href="tel:<?= e(str_replace(' ', '', $hPhone)) ?>"><?= e($hPhone) ?></a><?php endif ?>
         <?php if ($hBook !== ''): ?> <a href="<?= e($hBook) ?>" target="_blank" rel="noopener">Domluvit ukázku na 15 minut</a><?php endif ?></p>
       <?php endif ?>
-      <?php /* Cena v úvodu (12/2026): úvod vede jen do edice Zdarma, placené edice jednou větou. Částka z edition_price(), bez DPH. */ ?>
-      <p class="lpx-hero-price"><?= e(EDITIONS['free']) ?> navždy. <?= e(EDITIONS['standard']) ?> a <?= e(EDITIONS['premium']) ?> od <?= money_czk(edition_price('standard')) ?> ročně bez DPH, až budete chtít pohodlí nebo napojení. <a href="#cenik">Co která edice obsahuje</a></p>
+      <?php /* Proč je web zdarma (rozhodnutí provozovatele 12/2026): hobby projekt, placené edice přispívají na hosting. O cenách placených edic až v ceníku níže. */ ?>
+      <p class="lpx-hero-price"><strong>Proč je to zdarma?</strong> Web dělám jako hobby. Edice <?= e(EDITIONS['free']) ?> zůstane zdarma; kdo si později koupí vyšší edici, přispěje na hosting. <a href="#cenik">Co je v ceně</a></p>
     </div>
     <div class="lpx-devices" aria-label="Ukázka webu na počítači, tabletu a telefonu">
       <?= $browser('web-obyvatel.jpg', 'Úvodní stránka webu domu po přihlášení obyvatele', $host) ?>
@@ -72,12 +72,23 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <div class="lpx-phone"><?= $img('telefon.jpg', 'Web domu v telefonu') ?></div>
     </div>
   </div>
+</section>
+
+<?php /* Zákonné povinnosti výboru v edici Zdarma, vyjmenované výslovně (12/2026). Znění předpisů: LANDING_DUTIES_VERIFIED. */ ?>
+<section class="lpx-section lpx-freeduties" id="povinnosti">
   <div class="wrap">
-    <?php /* Edice Zdarma = zákonné povinnosti výboru (rozhodnutí provozovatele 12/2026); hlavní výhoda proti zavedeným firmám. */ ?>
-    <p class="lpx-free lpx-free-wide"><strong>Zákonné povinnosti výboru zdarma, bez časového omezení.</strong> Edice Zdarma hlídá revize a kontroly, úkoly a usnesení,
-        připraví zápis ze shromáždění, rozešle měsíční informaci o spotřebě i vyúčtování služeb s dokladem o doručení a lhůtou na námitky.
-        Úplnou zálohu dat si stáhnete kdykoli. Standard zvolíte, až budete chtít pohodlí (upozornění do telefonu, autopilot, rezervace),
-        Premium pro napojení banky a účetnictví, platby a faktury. <a href="<?= url('/cenik') ?>">Srovnání edic</a></p>
+    <h2>Zákonné povinnosti výboru, které web pohlídá. Zdarma.</h2>
+    <p class="lpx-intro">Všechno níže je v edici <?= e(EDITIONS['free']) ?>, bez časového omezení. U každé povinnosti je předpis a to, co za Vás udělá web.</p>
+    <ol class="lpx-freeduty-list">
+      <?php foreach (landing_free_duties() as [$dWhat, $dWhen, $dLaw, $dWeb, $dLink]): ?>
+      <li><h3><?= e($dWhat) ?></h3>
+        <p class="lpx-duty-when"><?= e($dWhen) ?> <span class="lpx-duty-law">(<?= e($dLaw) ?>)</span></p>
+        <p><?= e($dWeb) ?><?php if ($dLink !== ''): ?> <a href="<?= url($dLink) ?>">Co říká zákon</a><?php endif ?></p></li>
+      <?php endforeach ?>
+    </ol>
+    <p>K tomu web domu s aktualitami a dokumenty pro vlastníky, hlášení závad, úkoly a usnesení výboru a úplná záloha dat ke stažení. I to je zdarma.</p>
+    <p class="lpx-duty-note">Web povinnosti hlídá a připravuje, odpovědnost zůstává na výboru. Účetnictví a daně za Vás nevede. Znění předpisů jsme ověřili k <?= cz_date(LANDING_DUTIES_VERIFIED) ?>; přehled není právní rada, platí i stanovy Vašeho společenství. <a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru během roku</a></p>
+    <?php if ($open): ?><div class="actions"><?= $cta() ?><?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div><?php endif ?>
   </div>
 </section>
 
@@ -188,7 +199,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   <div class="wrap lpx-faq">
     <div><h2>Časté otázky</h2><p class="lpx-intro">Další odpovědi najdete <a href="<?= url('/cenik') ?>">u ceníku</a>.<?= pset('contact_email') !== '' ? ' Nebo napište na <a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>.' : '' ?></p></div>
     <div>
-      <details class="lp-faq"><summary>Je web opravdu zdarma?</summary><p>Ano. Edice Zdarma nemá časové omezení a nechceme po Vás platební kartu. Má limity (počet účtů, hromadných e-mailů a místa na dokumenty) a jeden pevný vzhled. Když limit vyčerpáte, web běží dál.</p></details>
+      <details class="lp-faq"><summary>Je web opravdu zdarma?</summary><p>Ano. Web dělám jako hobby a zákonné povinnosti výboru v něm zůstanou zdarma. Edice Zdarma nemá časové omezení a nechceme po Vás platební kartu. Kdo si koupí Standard nebo Premium, přispěje na hosting a další vývoj. Má limity (počet účtů, hromadných e-mailů a místa na dokumenty) a jeden pevný vzhled. Když limit vyčerpáte, web běží dál.</p></details>
       <details class="lp-faq"><summary>Kdo uvidí data našeho společenství?</summary><p>Každé společenství má vlastní oddělenou databázi, soubory i přihlašování. Co je veřejné a co jen pro přihlášené obyvatele, určuje Váš výbor.</p></details>
       <details class="lp-faq"><summary>Můžeme web přestat používat a data si odnést?</summary><p>Ano. V každé edici, i ve Zdarma, si správce webu kdykoli stáhne úplnou zálohu webu včetně dokumentů. Každý uživatel si své údaje stáhne kdykoli a web lze v administraci zrušit.</p></details>
       <details class="lp-faq"><summary>Máme starý web. Půjde obsah převést?</summary><p>Ano, zdarma. Při registraci zadejte adresu starého webu a dokumenty převedeme za Vás; aktuality přenesete sami s AI asistentem, nebo o převod požádáte v administraci. Soubory se stáhnou na nový web, nezůstanou jen odkazy na ten starý.</p></details>

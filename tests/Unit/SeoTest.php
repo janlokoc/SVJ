@@ -52,7 +52,7 @@ final class SeoTest extends TestCase
         $h = platform_seo_head('/', 'Web pro SVJ zdarma');
         $this->assertStringContainsString('<link rel="canonical" href="' . platform_url('/') . '">', $h);
         $this->assertStringContainsString('<meta property="og:title" content="Web pro SVJ zdarma">', $h);
-        $this->assertStringContainsString('name="description" content="Web pro SVJ zdarma', $h);
+        $this->assertStringContainsString('name="description" content="Web pro výbor SVJ zdarma', $h);
         $this->assertStringNotContainsString('noindex', $h);
         $this->assertMatchesRegularExpression('~<script type="application/ld\+json">(.+)</script>~', $h);
         preg_match('~<script type="application/ld\+json">(.+)</script>~', $h, $m);
@@ -60,8 +60,8 @@ final class SeoTest extends TestCase
         $this->assertSame('SoftwareApplication', $data['@type']);
         $this->assertSame(['0', (string) edition_price('standard'), (string) edition_price('premium')], array_column($data['offers'], 'price'), 'všechny edice s cenou');
         $this->assertFalse($data['offers'][1]['priceSpecification']['valueAddedTaxIncluded'], 'ceny bez DPH');
-        $this->assertStringContainsString('umělou inteligencí', $h);
-        $this->assertStringContainsString(number_format(edition_price('standard'), 0, ',', ' ') . ' Kč/rok', $h, 'cena přímo v popisu pro výsledky hledání');
+        $this->assertStringContainsString('zákonné povinnosti výboru', $h);
+        $this->assertStringContainsString('zdarma a bez časového omezení', $h, 'popis pro výsledky hledání vede sdělením „zdarma“ (12/2026); ceny placených edic jsou v ceníku');
         $this->assertStringNotContainsString('{ceny}', $h);
     }
 

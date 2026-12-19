@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<?php $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $service : 'Web pro SVJ zdarma – ' . $service . ': web společenství vlastníků za pět minut'; ?>
+<?php $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $service : 'Web pro SVJ zdarma: zákonné povinnosti výboru na jednom místě · ' . $service; ?>
 <title><?= e($pageTitle) ?></title>
 <?= platform_seo_head((string) ($GLOBALS['PATH'] ?? '/'), $pageTitle) ?>
 <?= $GLOBALS['HEAD_EXTRA'] ?? '' ?>

@@ -3699,3 +3699,12 @@ td.is-debt small { display: block; font-weight: 400; }
 .agent-stuck p { margin: .3rem 0 0; }
 .agent-fine { color: var(--muted); margin: .25rem 0 .5rem; }
 .agent-runs li { overflow-wrap: anywhere; }
+
+/* Úvod: zákonné povinnosti výboru v edici Zdarma, vyjmenované výslovně */
+.lpx-freeduty-list { list-style: none; counter-reset: fd; margin: 1.5rem 0 1.25rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+.lpx-freeduty-list li { counter-increment: fd; min-width: 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-wrap: anywhere; }
+.lpx-freeduty-list h3 { margin: 0 0 .3rem; font-size: 1.08rem; }
+.lpx-freeduty-list h3::before { content: counter(fd) ". "; color: var(--primary); }
+.lpx-freeduty-list p { margin: .3rem 0 0; }
+.lpx-freeduty-list .lpx-duty-when { color: var(--muted); font-size: .95rem; }
+.lpx-freeduties .actions { margin-top: 1.25rem; }

@@ -32,28 +32,26 @@ final class LandingToneTest extends TestCase
         $this->assertSame(1, substr_count((string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pricing/ai.php'), 'OAuth'), 'jen v jednom odstavci pro ty, kdo je hledají');
     }
 
-    /** Cena hned v úvodu (12/2026): všechny edice z edition_price(), bez DPH, odkaz na srovnání níž na stránce. */
-    public function testPricesAreInTheHero(): void
+    /** Úvod říká, proč je web zdarma; částky placených edic jsou až v ceníku níže (rozhodnutí provozovatele 12/2026). */
+    public function testHeroExplainsWhyFreeAndLeavesPricesToPricing(): void
     {
         $src = $this->src();
         $pos = strpos($src, 'class="lpx-hero-price"');
         $this->assertNotFalse($pos);
-        $this->assertLessThan(strpos($src, 'id="odecty"'), $pos, 'cena je v úvodu, ne až u ceníku');
-        $line = substr($src, $pos, 500);
-        $this->assertStringContainsString("edition_price('standard')", $line, 'částky se neopisují ručně');
-        $this->assertStringContainsString('ročně bez DPH', $line);
-        $this->assertStringContainsString(' navždy.', $line, 'úvod vede do edice Zdarma, placené edice jen jednou větou (12/2026)');
+        $this->assertLessThan(strpos($src, 'id="povinnosti"'), $pos);
+        $line = substr($src, $pos, 400);
+        $this->assertStringContainsString('hobby', $line);
         $this->assertStringContainsString('href="#cenik"', $line);
-        $this->assertStringContainsString('id="cenik"', $src);
+        $this->assertStringContainsString("edition_price(\$ek)", substr($src, strpos($src, 'id="cenik"')), 'částky se neopisují ručně');
     }
 
     /** Úvod říká přínos pro výbor a zmiňuje lhůtu 1. 1. 2027 (nadpis podle „co získám“, ne „co to je“). */
     public function testHeroSaysWhatTheCommitteeGets(): void
     {
         $src = $this->src();
-        $this->assertStringContainsString('<h1>Povinnosti výboru SVJ pohlídá web za Vás.</h1>', $src);
+        $this->assertStringContainsString('<h1>Web pro výbor SVJ zdarma. Pohlídá zákonné povinnosti výboru.</h1>', $src);
         $this->assertStringNotContainsString('class="lpx-lead"', $src, 'podnadpis zrušen 12/2026 – pod nadpisem je hledání SVJ, odstavec o edici Zdarma je pod úvodem');
-        $this->assertLessThan(strpos($src, 'class="lpx-free'), strpos($src, '<h1>'));
+        $this->assertLessThan(strpos($src, 'class="lpx-section lpx-freeduties'), strpos($src, '<h1>'));
         $this->assertStringContainsString('základ je zdarma', $src);
     }
 

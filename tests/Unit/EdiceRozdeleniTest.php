@@ -73,11 +73,11 @@ final class EdiceRozdeleniTest extends TestCase
     public function testLandingSaysWhatFreeEditionDoes(): void
     {
         $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
-        // Od 12/2026 odstavec na celou šířku pod úvodním blokem (nahoře začíná hledání SVJ), stále v první sekci.
-        $hero = substr($s, 0, (int) strpos($s, '</section>'));
-        $this->assertLessThan(strpos($s, 'class="lpx-free'), strpos($s, 'class="lpx-try"'), 'hledání v rejstříku je nad odstavcem');
-        $this->assertStringContainsString('<p class="lpx-free lpx-free-wide"><strong>Zákonné povinnosti výboru zdarma, bez časového omezení.</strong>', $hero);
-        foreach (['revize' => 'revize', 'ukoly' => 'úkoly', 'zapis' => 'zápis ze shromáždění', 'vyuctovani' => 'vyúčtování služeb', 'zaloha' => 'Úplnou zálohu'] as $f => $t) {
+        // Od 12/2026 jsou zákonné povinnosti vyjmenované ve vlastním oddílu hned pod úvodem (nahoře začíná hledání SVJ).
+        $hero = mb_strtolower(substr($s, 0, (int) strpos($s, 'id="odecty"')) . implode(' ', array_map(fn($d) => $d[0] . ' ' . $d[3], landing_free_duties())));
+        $this->assertLessThan(strpos($s, 'id="povinnosti"'), strpos($s, 'class="lpx-try"'), 'hledání v rejstříku je nad výčtem');
+        $this->assertStringContainsString('<h2>Zákonné povinnosti výboru, které web pohlídá. Zdarma.</h2>', $s);
+        foreach (['revize' => 'revize', 'ukoly' => 'úkoly', 'vyuctovani' => 'vyúčtování služeb', 'zaloha' => 'úplná záloha'] as $f => $t) {
             $this->assertStringContainsString($t, $hero);
             $this->assertArrayNotHasKey($f, PLAN_FEATURES, "úvod slibuje $f zdarma");
         }

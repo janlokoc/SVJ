@@ -26,6 +26,22 @@ const LANDING_DUTIES = [
         'Web porovnává výbor na webu se zápisem v rejstříku a na rozdíl upozorní.', '/pruvodce/zapis-zmen-do-rejstriku'],
 ];
 
+/**
+ * Sedmá povinnost na úvodu (stavební řízení nemá článek v průvodci, proto není v LANDING_DUTIES): znění ověřeno
+ * k 1. 12. 2026 (app/ext/stavrizeni_lib.php).
+ */
+const LANDING_DUTY_BUILDING = ['Námitky ve stavebním řízení', 've lhůtě z vyrozumění stavebního úřadu, obvykle 10 dnů od doručení', '§ 188 odst. 1 zákona č. 283/2021 Sb.',
+    'Zapíšete vyrozumění od stavebního úřadu a web lhůtu pro námitky připomíná.', ''];
+
+/**
+ * Zákonné povinnosti výboru, které web pohlídá v edici Zdarma. Úvod je jmenuje výslovně (rozhodnutí provozovatele
+ * 12/2026: hlavní sdělení webu je „zdarma pro výbory“). Každá položka musí být v edici Zdarma – hlídá UvodZdarmaTest.
+ */
+function landing_free_duties(): array
+{
+    return array_merge(LANDING_DUTIES, [LANDING_DUTY_BUILDING]);
+}
+
 /** Případ od závady po fakturu: [krok, popis]. Poslední dva kroky jsou v edici Premium (faktury, párování plateb). */
 const LANDING_CASE = [
     ['Soused nahlásí závadu', 'Z telefonu, s fotkou a místem v domě. Výbor dostane upozornění hned.'],
