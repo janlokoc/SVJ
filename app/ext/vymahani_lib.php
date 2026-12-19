@@ -6,7 +6,8 @@ declare(strict_types=1);
  * (z Platby na jednotku) → písemná výzva před podáním návrhu soudu (k tisku, odeslat doporučeně) → záznam o podání
  * návrhu, platebním rozkazu, exekuci, přihlášce do insolvence nebo dohodě o splátkách. Web hlídá blížící se promlčení
  * nejstarší neuhrazené platby v „Co je potřeba“. Jen podklady a evidence – žádné právní zastoupení ani právní rada.
- * Další krok návrhu (zatím ne): balíček podkladů pro návrh na platební rozkaz (usnesení, předpis, přehled úhrad, upomínky).
+ * Krok 2: balíček podkladů pro návrh na platební rozkaz (usnesení o zálohách, neuhrazené pohledávky, platby, upomínky,
+ * kroky případu) k tisku pro advokáta nebo soud – vym_package().
  *
  * Zákony (ověřeno 18. 12. 2026 na zakonyprolidi.cz; OZ verze 18, o. s. ř. verze 137): promlčecí lhůta tři roky (§ 629 odst. 1
  * občanského zákoníku), u dílčích plnění běží u každého ode dne jeho dospělosti (§ 623); uplatní-li věřitel právo u soudu
@@ -184,4 +185,46 @@ function ap_src_vymahani(string $today): array
             $pres, '/admin/platby/vymahani/' . $id, $due, $today, [], $late ? 'late' : 'soon');
     }
     return $out;
+}
+
+/** Přijatá usnesení shromáždění, která se týkají výše příspěvků a záloh (podle textu návrhu). */
+const VYM_RESOLUTION_RE = '/záloh|příspěv|fond[a-z]* oprav|předpis|správ[a-zě]* dom/iu';
+
+/**
+ * Podklady pro návrh na vydání platebního rozkazu: ['resolutions' => [title, date, event], 'receivables' => neuhrazené
+ * pohledávky od nejstarší (s 'open'), 'principal' => jistina po splatnosti, 'payments' => platby od nejstarší neuhrazené
+ * splatnosti, 'reminders' => odeslané upomínky (záznam e-mailů), 'events' => kroky případu od nejstaršího].
+ */
+function vym_package(int $unitId, ?string $today = null): array
+{
+    $today ??= date('Y-m-d');
+    ledger_ready();
+    vym_ready();
+    $unit = one('SELECT * FROM units WHERE id = ?', [$unitId]);
+    $res = [];
+    foreach (all("SELECT m.title, m.result, m.closed_at, e.title AS event, e.event_date FROM meeting_motions m LEFT JOIN events e ON e.id = m.event_id WHERE m.status = 'closed' ORDER BY m.closed_at") as $m) {
+        if (!empty(json_decode((string) $m['result'], true)['passed']) && preg_match(VYM_RESOLUTION_RE, (string) $m['title'])) {
+            $res[] = ['title' => (string) $m['title'], 'date' => (string) ($m['event_date'] ?: substr((string) $m['closed_at'], 0, 10)), 'event' => (string) ($m['event'] ?? '')];
+        }
+    }
+    $rec = [];
+    $principal = 0.0;
+    foreach (all("SELECT * FROM ledger_docs WHERE unit_id = ? AND kind = 'receivable' AND paid + 0.005 < amount ORDER BY CASE WHEN due_date <> '' THEN due_date ELSE doc_date END, id", [$unitId]) as $r) {
+        $r['open'] = round((float) $r['amount'] - (float) $r['paid'], 2);
+        $due = $r['due_date'] !== '' ? $r['due_date'] : $r['doc_date'];
+        if ($due < $today) {
+            $principal += $r['open'];
+        }
+        $rec[] = $r;
+    }
+    $oldest = vym_oldest_due($unitId);
+    $reminders = [];
+    if ($unit && function_exists('sentlog_ready')) {
+        sentlog_ready();
+        $like = 'Nedoplatek – ' . str_replace(['%', '_'], ['\\%', '\\_'], unit_name($unit)) . ' – %';
+        $reminders = all("SELECT at, to_addr, ok FROM mail_log WHERE subject LIKE ? ESCAPE '\\' ORDER BY at", [$like]);
+    }
+    return ['resolutions' => $res, 'receivables' => $rec, 'principal' => round($principal, 2),
+        'payments' => all("SELECT * FROM ledger_docs WHERE unit_id = ? AND kind = 'payment' AND doc_date >= ? ORDER BY doc_date, id", [$unitId, $oldest !== '' ? $oldest : '0000-00-00']),
+        'reminders' => $reminders, 'events' => array_reverse(vym_events($unitId))];
 }

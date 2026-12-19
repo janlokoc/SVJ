@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.19.1', 'date' => '2026-12-19', 'pending' => true, 'title' => 'Podklady pro platební rozkaz', 'items' => [
+        ['new', 'Na stránce Vymáhání dluhu jsou nově Podklady pro platební rozkaz: na jednom místě k tisku věřitel a dlužník, jistina po splatnosti, usnesení shromáždění o zálohách, neuhrazené pohledávky, přijaté platby a odeslané upomínky a výzvy. Usnadní práci advokátovi i podání návrhu soudu.'],
+    ]],
     ['version' => '2026.12.18.1', 'date' => '2026-12-18', 'title' => 'Vymáhání dluhů krok za krokem', 'items' => [
         ['new', 'U dlužníka v Knize pohledávek je nově tlačítko Vymáhání: přehled dluhu, doporučený další krok a průběh případu (výzva, dohoda o splátkách, návrh soudu, exekuce, insolvence). Web připraví výzvu před podáním návrhu k tisku – text jde upravit a uhladit pomocí AI.'],
         ['new', 'Co je potřeba hlídá promlčení: půl roku předem upozorní, že se nejstarší neuhrazená záloha dlužníka promlčí, dokud výbor nezapíše podání návrhu soudu.'],

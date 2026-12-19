@@ -46,3 +46,9 @@ $route('POST', '/admin/platby/vymahani/(\d+)/vyzva', function (int $unitId) use 
     render('ext/vymahani/notice_print', ['title' => 'Výzva k úhradě dluhu', 'c' => $c, 'text' => $text !== '' ? $text : vym_notice_text($c, VYM_NOTICE_DEFAULT_DAYS),
         'addressee' => mb_substr(trim(str_replace(["\r\n", "\r"], "\n", (string) ($_POST['addressee'] ?? ''))), 0, 500)]);
 });
+// Podklady pro návrh na vydání platebního rozkazu (krok 2) – jen čtení, k tisku.
+$route('GET', '/admin/platby/vymahani/(\d+)/podklady', function (int $unitId) use ($vymCase) {
+    require_admin();
+    $c = $vymCase($unitId);
+    render('ext/vymahani/package', ['title' => 'Podklady pro platební rozkaz – ' . unit_name($c['unit']), 'c' => $c, 'p' => vym_package($unitId)]);
+});

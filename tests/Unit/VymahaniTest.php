@@ -112,6 +112,46 @@ final class VymahaniTest extends TestCase
         $this->assertSame('platby', plan_feature_for('/admin/platby/vymahani/' . $this->unit), 'vymáhání je součást Plateb na jednotku');
     }
 
+    /** Krok 2: balíček podkladů pro návrh na platební rozkaz (usnesení, pohledávky, platby, upomínky, kroky). */
+    public function testPackageForPaymentOrder(): void
+    {
+        sentlog_ready();
+        $unit = one('SELECT * FROM units WHERE id = ?', [$this->unit]);
+        q("INSERT INTO ledger_docs (unit_id, vs, kind, source, ext_id, number, doc_date, due_date, text, amount, paid, items, imported_at) VALUES (?, '', 'payment', 'test-vym', 'p1', '', '2024-01-20', '', 'Platba', 800, 0, '[]', ?)", [$this->unit, date('Y-m-d H:i:s')]);
+        q("INSERT INTO events (title, event_date) VALUES ('Shromáždění vlastníků 2023', '2023-05-10')");
+        $eventId = (int) db()->lastInsertId();
+        q("INSERT INTO meeting_motions (event_id, title, majority, sort, status, result, closed_at) VALUES (?, 'Shromáždění schvaluje výši záloh na správu domu a fond oprav', 'simple', 1, 'closed', '{\"passed\":true}', '2023-05-10 19:00:00')", [$eventId]);
+        q("INSERT INTO meeting_motions (event_id, title, majority, sort, status, result, closed_at) VALUES (?, 'Shromáždění schvaluje výši záloh – neprošlo', 'simple', 2, 'closed', '{\"passed\":false}', '2023-05-10 19:05:00')", [$eventId]);
+        q("INSERT INTO meeting_motions (event_id, title, majority, sort, status, result, closed_at) VALUES (?, 'Volba výboru', 'simple', 3, 'closed', '{\"passed\":true}', '2023-05-10 19:10:00')", [$eventId]);
+        q("INSERT INTO mail_log (at, to_addr, subject, ok) VALUES ('2026-11-02 08:00:00', 'dluznik@example.cz', ?, 1)", ['Nedoplatek – ' . unit_name($unit) . ' – Test']);
+        q("INSERT INTO mail_log (at, to_addr, subject, ok) VALUES ('2026-11-03 08:00:00', 'jiny@example.cz', 'Nedoplatek – 99/99 – Test', 1)");
+        vym_add_event($this->unit, 'vyzva', '2026-12-01', 'doporučeně');
+        try {
+            $p = vym_package($this->unit, '2026-12-18');
+            $this->assertSame(['Shromáždění schvaluje výši záloh na správu domu a fond oprav'], array_column($p['resolutions'], 'title'), 'jen přijatá usnesení o zálohách');
+            $this->assertSame('2023-05-10', $p['resolutions'][0]['date']);
+            $this->assertSame(['2024-01-15', '2024-02-15'], array_column($p['receivables'], 'due_date'), 'jen neuhrazené, od nejstarší');
+            $this->assertEquals(3000.0, $p['principal'], 'jistina = součet neuhrazených částek po splatnosti');
+            $this->assertCount(1, $p['payments']);
+            $this->assertSame(['2026-11-02 08:00:00'], array_column($p['reminders'], 'at'), 'jen upomínky této jednotky');
+            $this->assertSame(['vyzva'], array_column($p['events'], 'kind'));
+
+            $this->loginAs('admin');
+            $c = vym_case($this->unit, '2026-12-18');
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/vymahani/package.php';
+            $html = (string) ob_get_clean();
+            foreach (['Podklady pro návrh na vydání platebního rozkazu', account_money(3000), '15. 1. 2024', 'fond oprav', '2. 11. 2026', '1. 12. 2026', 'Úroky z prodlení', 'Nejde o právní radu'] as $needle) {
+                $this->assertStringContainsString($needle, $html);
+            }
+            $this->assertStringNotContainsString('jiny@example.cz', $html);
+        } finally {
+            q("DELETE FROM meeting_motions WHERE event_id = ?", [$eventId]);
+            q('DELETE FROM events WHERE id = ?', [$eventId]);
+            q("DELETE FROM mail_log WHERE subject LIKE 'Nedoplatek – %Test'");
+        }
+    }
+
     private function enablePayments(): void
     {
         if (!ap_has('platby') || !feature_on('platby')) {

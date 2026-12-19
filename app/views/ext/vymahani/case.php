@@ -15,6 +15,7 @@ $ro = is_audit(); ?>
     <?php if ($c['next'] !== ''): ?><p class="callout"><strong>Další krok:</strong> <?= e($c['next']) ?></p><?php endif ?>
     <p class="actions">
       <a class="btn" href="<?= url('/admin/platby/vymahani/' . (int) $c['unit']['id'] . '/vyzva') ?>">Připravit výzvu před podáním návrhu</a>
+      <a class="btn btn-ghost" href="<?= url('/admin/platby/vymahani/' . (int) $c['unit']['id'] . '/podklady') ?>">Podklady pro platební rozkaz</a>
       <a class="btn btn-ghost" href="<?= url('/platby/kniha/' . (int) $c['unit']['id']) ?>">Pohledávky a platby jednotky</a>
       <a class="btn btn-ghost" href="<?= url('/admin/platby#upominky') ?>">Upomínky</a>
     </p>
