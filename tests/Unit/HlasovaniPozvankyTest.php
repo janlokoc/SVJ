@@ -110,7 +110,7 @@ final class HlasovaniPozvankyTest extends TestCase
         $this->assertSame('/admin/hlasovani/7/vysledky?spusteno=1', poll_saved_path(7, true));
         $this->assertSame('/admin/hlasovani', poll_saved_path(7, false));
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_extra.php');
-        $this->assertStringContainsString('redirect(poll_saved_path($id, $created))', $src, 'formulář hlasování po uložení použije poll_saved_path');
+        $this->assertStringContainsString('redirect(poll_saved_path($id, $created, $announced))', $src, 'formulář hlasování po uložení použije poll_saved_path');
     }
 
     public function testNextStepsLinkOnlyExistingScreens(): void
@@ -174,7 +174,7 @@ final class HlasovaniPozvankyTest extends TestCase
         $html = $this->view('admin/poll_form', $data + ['poll' => $new], '/admin/hlasovani/nove');
         $this->assertStringContainsString('>Uložit a spustit hlasování</button>', $html);
         $this->assertStringContainsString('Uložením se hlasování spustí', $html);
-        $this->assertStringContainsString('Web jim sám nic nepošle', $html);
+        $this->assertStringContainsString('Bez zaškrtnutí jim web nic nepošle', $html);
         $this->assertStringNotContainsString('Uložit jako koncept', $html, 'hlasování nemá stav konceptu – tlačítko by nic neznamenalo');
 
         $poll = $this->poll();

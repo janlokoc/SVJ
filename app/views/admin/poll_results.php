@@ -7,8 +7,8 @@
     <h2><?= ['open' => 'Hlasování je uložené a právě probíhá', 'planned' => 'Hlasování je uložené, spustí se ' . cz_date($poll['opens_at'], true), 'closed' => 'Hlasování je uložené jako ukončené'][$state] ?></h2>
     <p><?= ['open' => 'Vlastníci ho po přihlášení na webu už vidí' . ($poll['online'] ? ' a mohou hlasovat.' : '; hlasy zapisuje jen výbor.'),
         'planned' => 'Do té doby ho vlastníci na webu nevidí.', 'closed' => 'Lhůta už uplynula – hlasy můžete zapsat níže.'][$state] ?>
-      <strong>Vlastníkům zatím nic neodešlo</strong> – web hlasování sám neoznamuje. Dejte jim o něm vědět:</p>
-    <p class="actions"><?php foreach (poll_next_steps($poll) as $i => [$label, $href]): ?><a class="btn<?= $i ? ' btn-ghost' : '' ?>" href="<?= e(url($href)) ?>"><?= e($label) ?></a> <?php endforeach ?></p>
+      <?php if (!empty($announced)): ?><strong>Oznámení e-mailem odešlo vlastníkům.</strong> Dál můžete:<?php else: ?><strong>Vlastníkům zatím nic neodešlo</strong> – web hlasování sám neoznamuje. Dejte jim o něm vědět:<?php endif ?></p>
+    <p class="actions"><?php foreach (poll_next_steps($poll, !empty($announced)) as $i => [$label, $href]): ?><a class="btn<?= $i ? ' btn-ghost' : '' ?>" href="<?= e(url($href)) ?>"><?= e($label) ?></a> <?php endforeach ?></p>
     <?php if ($noMail): ?><p class="hint"><?= e(rcpt_no_email_text($noMail)) ?> – těmto vlastníkům oznámení e-mailem nedojde, doručte jim ho na papíře.</p><?php endif ?>
   </section>
   <?php endif ?>

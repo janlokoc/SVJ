@@ -130,6 +130,11 @@ function vyd_validate(array $in, ?string $today = null): array
         $err[] = 'Variabilní symbol může mít jen číslice (nejvýš 10).';
     }
 
+    // Jedno pole Dodavatel s našeptávačem: název z evidence dodavatelů se uloží jako odkaz na dodavatele, jiný název jako „jiný dodavatel“.
+    if (!$d['supplier_id'] && $d['supplier_name'] !== '' && ($sid = vyd_supplier_match($d['supplier_name']))) {
+        $d['supplier_id'] = $sid;
+        $d['supplier_name'] = '';
+    }
     if ($d['supplier_id'] && !isset(modf_suppliers()[$d['supplier_id']])) {
         $d['supplier_id'] = 0;
         $err[] = 'Vybraný dodavatel už neexistuje.';
@@ -189,7 +194,8 @@ function vyd_save(array $d, int $id = 0, ?array $by = null, ?array $file = null)
     $old = $id ? vyd_get($id) : null;
     $approval = $old ? (string) $old['approval'] : '';
     $reset = false;
-    if ($old && $approval === 'approved' && (abs((float) $old['amount'] - $d['amount']) > 0.004 || (int) $old['supplier_id'] !== $d['supplier_id'] || $old['supplier_name'] !== $d['supplier_name'])) {
+    if ($old && $approval === 'approved' && (abs((float) $old['amount'] - $d['amount']) > 0.004 || (int) $old['supplier_id'] !== $d['supplier_id']
+        || ((int) $d['supplier_id'] ? false : $old['supplier_name'] !== $d['supplier_name']))) {   // u dodavatele z evidence rozhoduje jen on (starší faktury mívají i text)
         $approval = 'pending';
         $reset = true;
     }
@@ -239,6 +245,20 @@ function vyd_get(int $id): ?array
 {
     vyd_ready();
     return one('SELECT * FROM vyd_invoices WHERE id = ?', [$id]);
+}
+/** Dodavatel z evidence se stejným názvem (bez ohledu na velikost písmen a mezery navíc), nebo 0. */
+function vyd_supplier_match(string $name, ?array $suppliers = null): int
+{
+    $want = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $name)));
+    if ($want === '') {
+        return 0;
+    }
+    foreach ($suppliers ?? modf_suppliers() as $sid => $sname) {
+        if (mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', (string) $sname))) === $want) {
+            return (int) $sid;
+        }
+    }
+    return 0;
 }
 /** Dodavatel faktury do seznamů. */
 function vyd_supplier_label(array $v, ?array $suppliers = null): string
@@ -407,16 +427,6 @@ function vyd_summary(int $year): array
         $out[$k] = round($out[$k], 2);
     }
     return $out;
-}
-/** Sloupce grafu: výška v procentech nejvyšší kategorie (záporný součet – samé dobropisy – jako nula). */
-function vyd_chart(array $summary): array
-{
-    $max = max(1.0, ...array_map(fn($c) => $c['sum'], array_values($summary['cats'])));
-    $cols = [];
-    foreach ($summary['cats'] as $k => $c) {
-        $cols[] = ['key' => $k, 'label' => $c['label'], 'sum' => $c['sum'], 'h' => round(max(0.0, $c['sum']) / $max * 100, 1)];
-    }
-    return ['max' => $max, 'cols' => $cols];
 }
 /** Faktury navázané na opravu. */
 function vyd_for_repair(int $repairId): array

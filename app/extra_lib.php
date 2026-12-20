@@ -270,11 +270,34 @@ function poll_event_choices(?int $currentId = null): array
     assembly_ready();
     return all('SELECT id, title, event_date FROM events WHERE kind = ? OR id = ? ORDER BY event_date DESC', [ASSEMBLY_KIND, (int) $currentId]);
 }
-/** Další kroky po založení hlasování: [[popis, adresa], …] – jen obrazovky, které na webu opravdu jsou. Web sám nic nerozesílá. */
-function poll_next_steps(array $poll): array
+/**
+ * Výchozí hodnoty nového hlasování podle zákona (č. 89/2012 Sb., ověřeno na zakonyprolidi.cz 12/2026):
+ * – lhůta: § 1211 odst. 3 – „Neurčí-li stanovy delší lhůtu, platí, že lhůta činí patnáct dní“ (POLL_LEGAL_DAYS),
+ * – většina: § 1214 – většina se počítá z hlasů všech vlastníků jednotek, tj. přijato při více než 50 % všech hlasů.
+ * Delší lhůtu ani vyšší většinu ze stanov web neeviduje (hranice usnášeníschopnosti v Nastavení je jiná věc), proto se
+ * berou hodnoty ze zákona a výbor je ve formuláři upraví, když stanovy určují jinak.
+ */
+const POLL_LEGAL_DAYS = 15;
+const POLL_LEGAL_MAJORITY = 50;
+function poll_defaults(?string $today = null): array
+{
+    $today ??= date('Y-m-d');
+    return ['id' => 0, 'title' => '', 'body' => '', 'opens_at' => $today, 'closes_at' => date('Y-m-d', strtotime($today . ' +' . POLL_LEGAL_DAYS . ' days')),
+        'threshold' => POLL_LEGAL_MAJORITY, 'online' => 1, 'published' => 1, 'event_id' => null, 'announce' => 1];
+}
+/** Body hlasování z textového pole: řádek = bod; odrážky, číslování a hvězdičky (z textu od AI nebo z Wordu) se odstraní. */
+function poll_questions(string $text): array
+{
+    return array_values(array_filter(array_map(fn($x) => trim(str_replace('**', '', (string) preg_replace('/^\s*(?:[-–•*]|\d+[.)])\s+/u', '', $x))), preg_split('/\R/u', $text) ?: []), fn($x) => $x !== ''));
+}
+/**
+ * Další kroky po založení hlasování: [[popis, adresa], …] – jen obrazovky, které na webu opravdu jsou.
+ * $announced = oznámení už odešlo e-mailem (zaškrtávátko ve formuláři), krok „Oznámit e-mailem“ se pak nenabízí.
+ */
+function poll_next_steps(array $poll, bool $announced = false): array
 {
     $base = '/admin/hlasovani/' . (int) $poll['id'];
-    $steps = [['Oznámit vlastníkům e-mailem', '/admin/zpravy/nova?hlasovani=' . (int) $poll['id']]];
+    $steps = $announced ? [] : [['Oznámit vlastníkům e-mailem', '/admin/zpravy/nova?hlasovani=' . (int) $poll['id']]];
     if (function_exists('rollam_method')) {
         $steps[] = ['Vytisknout hlasovací lístky', $base . '/listky'];
         $steps[] = ['Zapsat listinný hlas', $base . '/listina'];
@@ -283,10 +306,10 @@ function poll_next_steps(array $poll): array
     }
     return $steps;
 }
-/** Kam po uložení hlasování: nové na stránku „hlasování běží, vlastníkům nic neodešlo“ s dalšími kroky, upravené zpět na seznam. */
-function poll_saved_path(int $id, bool $created): string
+/** Kam po uložení hlasování: nové na stránku „hlasování běží“ s dalšími kroky (a zda oznámení odešlo), upravené zpět na seznam. */
+function poll_saved_path(int $id, bool $created, bool $announced = false): string
 {
-    return $created ? '/admin/hlasovani/' . $id . '/vysledky?spusteno=1' : '/admin/hlasovani';
+    return $created ? '/admin/hlasovani/' . $id . '/vysledky?spusteno=1' . ($announced ? '&oznameno=1' : '') : '/admin/hlasovani';
 }
 /** Předvyplněný e-mail s oznámením hlasování: [předmět, text]. */
 function poll_announce_mail(array $poll): array

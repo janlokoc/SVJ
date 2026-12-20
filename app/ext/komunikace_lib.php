@@ -382,5 +382,36 @@ function post_mail_out(int $postId, int $authorId): array
     return ['sent' => $sent, 'error' => null, 'note' => $note . ($failed ? ' Nepodařilo se: ' . count($failed) . ' – viz E-maily.' : '')];
 }
 
+// ---------- Oznámení hlasování e-mailem ----------
+
+/**
+ * Oznámí nové hlasování vlastníkům e-mailem (zaškrtávátko „Oznámit e-mailem vlastníkům“ ve formuláři hlasování).
+ * Stejná cesta a kontroly jako rozeslání aktuality (post_mail_out): adresa odesílatele, limit e-mailů edice, mailing_deliver.
+ * Text je poll_announce_mail(). Ukončenému hlasování se nic neposílá.
+ * Vrací ['sent' => počet, 'error' => důvod, proč nic neodešlo | null, 'note' => věta pro správce].
+ */
+function poll_mail_out(int $pollId, int $authorId): array
+{
+    $poll = one('SELECT * FROM polls WHERE id = ?', [$pollId]);
+    if (!$poll) {
+        return ['sent' => 0, 'error' => 'Hlasování neexistuje.', 'note' => ''];
+    }
+    if ((string) $poll['closes_at'] < date('Y-m-d')) {
+        return ['sent' => 0, 'error' => 'Oznámení se nerozeslalo: hlasování už skončilo.', 'note' => ''];
+    }
+    if (!filter_var(setting('mail_from'), FILTER_VALIDATE_EMAIL)) {
+        return ['sent' => 0, 'error' => 'Oznámení se nerozeslalo: nejdřív v Nastavení vyplňte adresu odesílatele e-mailů.', 'note' => ''];
+    }
+    if ($limitError = plan_limit_error('mails', count(rcpt_users('owners', '')))) {
+        return ['sent' => 0, 'error' => 'Oznámení se nerozeslalo: ' . $limitError, 'note' => ''];
+    }
+    [$subject, $body] = poll_announce_mail($poll);
+    ['sent' => $sent, 'failed' => $failed] = mailing_deliver(['subject' => $subject, 'body' => $body, 'audience' => 'owners', 'scope' => ''], $authorId);
+    $fake = in_array(mail_route(), ['staging-off', 'local'], true);
+    $note = $fake ? "Oznámení se skutečně nikomu nedoručilo ($sent vlastníků). " . mail_route_note()
+        : "Oznámení bylo předáno k odeslání $sent vlastníkům." . mailq_note();
+    return ['sent' => $sent, 'error' => null, 'note' => $note . ($failed ? ' Nepodařilo se: ' . count($failed) . ' – viz E-maily.' : '')];
+}
+
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'rcpt_ready', 'tables' => ['rcpt_groups', 'mailing_scope']];

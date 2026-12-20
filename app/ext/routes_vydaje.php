@@ -9,7 +9,7 @@ $route('GET', '/admin/vydaje', function () {
     $year = $f['rok'] ?: (int) date('Y');
     $summary = vyd_summary($year);
     render('ext/vydaje/list', ['title' => 'Faktury a výdaje', 'rows' => vyd_list($f), 'f' => $f, 'years' => vyd_years(), 'year' => $year, 'summary' => $summary,
-        'chart' => vyd_chart($summary), 'pending' => count(vyd_list(['stav' => 'pending'])), 'late' => count(vyd_list(['stav' => 'late'])), 'canApprove' => vyd_can_approve($me)]);
+        'pending' => count(vyd_list(['stav' => 'pending'])), 'late' => count(vyd_list(['stav' => 'late'])), 'canApprove' => vyd_can_approve($me)]);
 });
 $route('GET', '/admin/vydaje/export', function () {
     require_admin();
