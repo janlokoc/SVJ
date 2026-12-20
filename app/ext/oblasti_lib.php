@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Web služby: stránky oblastí (/funkce/{oblast}), O nás a Jak začít (12/2026).
+ * Web služby: stránky oblastí (/funkce/{oblast}), O nás (12/2026).
  * Oblasti jsou stejné jako v administraci domu (ADMIN_AREAS): kdo si na webu přečte „Finance“, najde v aplikaci totéž.
  * Funkce na stránce oblasti se berou z katalogu (app/catalog_data.php) podle stránky administrace, kde se funkce používá –
  * nová funkce v katalogu se tak sama objeví na správné stránce. Texty jsou vlastní; nic z cizích webů.
@@ -64,17 +64,6 @@ function service_area_for_item(array $it): string
 function service_area_items(string $slug): array
 {
     return array_values(array_filter(catalog_flat(), fn($it) => service_area_for_item($it) === $slug));
-}
-
-/** Kroky „Jak začít“: [nadpis, text]. Platí pro obě cesty registrace (sám / připravíme za Vás). */
-function service_start_steps(): array
-{
-    // Stejné tři kroky jako na úvodní stránce (12/2026, sjednoceno: dřív tady bylo pět kroků).
-    return [
-        ['Najdete své SVJ', 'Zadáte IČO nebo ulici a obec. Název, sídlo a výbor načteme z veřejného rejstříku a navrhneme adresu webu.'],
-        ['Web hned běží', 'Zvolíte heslo a web vznikne za minutu, nebo ho necháte připravit za sebe – obvykle do jednoho pracovního dne. Jednotky, vlastníky a podíly načtete z katastru najednou.'],
-        ['Pozvete sousedy', 'Pozvánku pošlete e-mailem nebo vyvěsíte plakát s QR kódem. Každý si nastaví vlastní heslo a uvidí dokumenty, aktuality a svou jednotku.'],
-    ];
 }
 
 /**

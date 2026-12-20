@@ -37,7 +37,7 @@ final class ServiceAreasTest extends TestCase
         foreach (array_keys(SERVICE_AREAS) as $slug) {
             $this->assertArrayHasKey('/funkce/' . $slug, PLATFORM_SEO_PAGES);
         }
-        foreach (['/jak-zacit', '/o-nas', '/bezpecnost'] as $p) {
+        foreach (['/o-nas', '/bezpecnost'] as $p) {
             $this->assertArrayHasKey($p, PLATFORM_SEO_PAGES);
         }
         $this->assertStringContainsString(platform_url('/funkce/finance'), platform_sitemap_xml());
@@ -54,17 +54,16 @@ final class ServiceAreasTest extends TestCase
         $this->assertSame('BreadcrumbList', $GLOBALS['PLATFORM_JSONLD'][0]['@type']);
         $this->assertStringContainsString('"@type":"BreadcrumbList"', platform_seo_head('/funkce/finance', 'Finance domu'));
         $GLOBALS['PLATFORM_JSONLD'] = [];
-        $html = $this->renderView('ext/oblasti/start', ['title' => 'Jak začít', 'steps' => service_start_steps(), 'open' => true, 'demo' => null]);
-        $this->assertSame(3, substr_count($html, '<li><h2 class="h3">'), 'stejné tři kroky jako na úvodu');
-        $this->assertSame('HowTo', $GLOBALS['PLATFORM_JSONLD'][0]['@type']);
-        $GLOBALS['PLATFORM_JSONLD'] = [];
     }
 
     public function testServiceMenuListsAreas(): void
     {
         $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php');
         $this->assertStringContainsString("foreach (SERVICE_AREAS as \$navArea => \$navA)", $layout);
-        $this->assertStringContainsString("url('/jak-zacit')", $layout);
+        $this->assertStringNotContainsString('jak-zacit', $layout, 'stránka Jak začít je zrušená (opakovala úvod)');
+        $this->assertArrayNotHasKey('/jak-zacit', PLATFORM_SEO_PAGES);
+        $this->assertContains('jak-zacit', PLATFORM_PATHS, 'adresa zůstává rezervovaná kvůli přesměrování');
+        $this->assertStringContainsString("header('Location: ' . url('/') . '#zacatek', true, 301)", (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/site_oblasti.php'));
         $this->assertStringContainsString("url('/o-nas')", $layout);
     }
 

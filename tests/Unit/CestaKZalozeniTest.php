@@ -9,7 +9,7 @@ use Tests\TestCase;
  * Cesta k založení webu na webu služby (12/2026, „web bez nápovědy“): krok 1 = najít SVJ a klepnout (formulář se odešle sám),
  * ruční pole jen za odkazem „Moje SVJ v rejstříku není“; krok 2 = jedna hlavní akce „Založit web hned“ a vedlejší
  * „Raději ho připravte za mě“; hledání podle ulice a obce; zpráva pro výbor s hledáním přímo na stránce; „Poslat výboru“
- * v liště ukázky; Jak začít má stejné tři kroky jako úvod. ARES se nevolá – odpovědi dává $GLOBALS['ARES_FAKE'].
+ * v liště ukázky. ARES se nevolá – odpovědi dává $GLOBALS['ARES_FAKE'].
  */
 final class CestaKZalozeniTest extends TestCase
 {
@@ -181,12 +181,4 @@ final class CestaKZalozeniTest extends TestCase
         $this->assertLessThan(strpos($layout, 'Poslat výboru'), strpos($layout, '$demoAs = '), 'role je známá před odkazem');
     }
 
-    public function testHowToStartHasSameThreeStepsAsLanding(): void
-    {
-        $steps = service_start_steps();
-        $this->assertCount(3, $steps);
-        $landing = $this->file('app/views/platform/landing.php');
-        preg_match_all('~<li><strong>([^<]+)</strong>~', substr($landing, (int) strpos($landing, 'id="zacatek"'), 1200), $m);
-        $this->assertSame($m[1], array_column($steps, 0), 'stejné nadpisy kroků jako na úvodu');
-    }
 }

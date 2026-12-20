@@ -32,9 +32,8 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
           <ul><li><a href="<?= url('/funkce') ?>"<?= $navPath === '/funkce' ? ' aria-current="page"' : '' ?>>Přehled všech funkcí</a></li>
             <?php foreach (SERVICE_AREAS as $navArea => $navA): ?><li><a href="<?= url('/funkce/' . $navArea) ?>"<?= $navPath === '/funkce/' . $navArea ? ' aria-current="page"' : '' ?>><?= e($navA[2]) ?></a></li><?php endforeach ?></ul></details></li>
         <li><a href="<?= url('/cenik') ?>"<?= str_starts_with($navPath, '/cenik') ? ' aria-current="page"' : '' ?>>Ceník</a></li>
-        <li><a href="<?= url('/jak-zacit') ?>"<?= str_starts_with($navPath, '/jak-zacit') ? ' aria-current="page"' : '' ?>>Jak začít</a></li>
         <li><a href="<?= url('/pro-spravce') ?>"<?= str_starts_with($navPath, '/pro-spravce') ? ' aria-current="page"' : '' ?>>Pro správcovské firmy</a></li>
-        <?php /* Právní články pro výbory (12/2026) odděleně od založení webu („Jak začít“ je samostatná položka výše). */
+        <?php /* Právní články pro výbory (12/2026) pod jednou položkou. */
         $navLaw = ['/pruvodce' => 'Průvodce pro výbory', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru']; $navLawOn = (bool) array_filter(array_keys($navLaw), fn($h) => str_starts_with($navPath, $h)); ?>
         <li class="nav-more"><details<?= $navLawOn ? ' class="is-active"' : '' ?>><summary>Zákon a povinnosti</summary>
           <ul><?php foreach ($navLaw as $gh => $gl): ?><li><a href="<?= url($gh) ?>"<?= str_starts_with($navPath, $gh) ? ' aria-current="page"' : '' ?>><?= $gl ?></a></li><?php endforeach ?></ul></details></li>
@@ -61,7 +60,6 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
       <div><h2 class="footer-head">Služba</h2><ul>
         <li><a href="<?= url('/cenik') ?>">Ceník</a></li>
         <li><a href="<?= url('/pro-spravce') ?>">Pro správcovské firmy</a></li>
-        <li><a href="<?= url('/jak-zacit') ?>">Jak začít</a></li>
         <li><a href="<?= url('/o-nas') ?>">O nás</a></li>
         <li><a href="<?= url('/proc-my') ?>">Proč my</a></li>
         <li><a href="<?= url('/cenik') ?>#pripravujeme">Zvažujeme</a></li>

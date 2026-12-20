@@ -47,6 +47,6 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
         <li><a href="<?= url('/funkce/' . $os) ?>"><?= icon(ADMIN_AREAS[$oa[0]][1]) ?><span><strong><?= e($oa[1]) ?></strong><small><?= e(mb_strimwidth($oa[3], 0, 110, '…')) ?></small></span></a></li>
       <?php endforeach ?>
     </ul>
-    <p class="actions"><a class="btn btn-ghost" href="<?= url('/cenik') ?>">Ceník a srovnání edic</a> <a class="btn btn-ghost" href="<?= url('/jak-zacit') ?>">Jak začít</a></p>
+    <p class="actions"><a class="btn btn-ghost" href="<?= url('/cenik') ?>">Ceník a srovnání edic</a></p>
   </div>
 </section>

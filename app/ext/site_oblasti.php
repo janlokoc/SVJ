@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Web služby: stránky oblastí, O nás a Jak začít (app/ext/oblasti_lib.php).
+// Web služby: stránky oblastí a O nás (app/ext/oblasti_lib.php).
 
 if ($METHOD === 'GET' && preg_match('~^/funkce/([a-z-]+)$~', $PATH, $m) && isset(SERVICE_AREAS[$m[1]])) {
     $a = SERVICE_AREAS[$m[1]];
@@ -12,8 +12,9 @@ if ($METHOD === 'GET' && $PATH === '/o-nas') {
     render('ext/oblasti/about', ['title' => 'O nás', 's' => moda_security_facts()]);
     exit;
 }
-if ($METHOD === 'GET' && $PATH === '/jak-zacit') {
-    render('ext/oblasti/start', ['title' => 'Jak začít', 'steps' => service_start_steps(), 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
+// Stránka „Jak začít“ zrušena (12/2026): opakovala kroky z úvodu. Stará adresa trvale vede na kroky na úvodní stránce.
+if ($PATH === '/jak-zacit') {
+    header('Location: ' . url('/') . '#zacatek', true, 301);
     exit;
 }
 if ($METHOD === 'GET' && $PATH === '/proc-my') {

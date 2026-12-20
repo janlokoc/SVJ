@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'jak-zacit', 'o-nas', 'pruvodce', 'vzory'];
+const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -621,7 +621,6 @@ const PLATFORM_SEO_PAGES = [
     '/funkce/technicka-sprava' => ['0.7', 'Technická správa bytového domu: hlášení závad a žádosti obyvatel, revize a jejich lhůty, opravy a pojistné události, dodavatelé, smlouvy, prostory a klíče.'],
     '/funkce/lide-a-jednotky' => ['0.7', 'Evidence SVJ: jednotky a spoluvlastnické podíly z katastru nemovitostí, vlastníci a nájemníci, pozvánky na web, žádosti obyvatel, hlídání insolvencí a změn v katastru.'],
     '/funkce/ai-a-napojeni' => ['0.7', 'Umělá inteligence, API a bezpečnost webu SVJ: AI pomocník výboru, napojení na účetnictví a vlastního AI asistenta, převod ze starého webu, zálohy a záznamy.'],
-    '/jak-zacit' => ['0.6', 'Jak založit web pro SVJ: najít společenství podle IČO, založit web sami nebo nechat připravit, načíst jednotky z katastru a pozvat sousedy.'],
     '/o-nas' => ['0.4', 'Kdo stojí za službou Společný WEB, proč vznikla a kdo ji provozuje.'],
     '/povinnosti-vyboru' => ['0.6', 'Povinnosti a lhůty výboru SVJ: vyúčtování služeb, měsíční informace o spotřebě, shromáždění, revize a další. U každé lhůty předpis a to, co za výbor udělá web domu.'],
     '/registrace' => ['0.7', 'Založení webu pro výbor SVJ zdarma: najdete dům podle IČO nebo adresy, údaje se načtou z rejstříku a web je hotový za pár minut. Bez platební karty a bez časového omezení.'],

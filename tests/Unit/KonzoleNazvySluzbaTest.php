@@ -64,7 +64,7 @@ final class KonzoleNazvySluzbaTest extends TestCase
         $this->assertStringContainsString("render('platform/payments', ['title' => 'Platby a faktury'", $this->file('app/platform_console.php'));
     }
 
-    /** Web služby: „Jak začít“ je samostatná položka, právní články pod „Zákon a povinnosti“. */
+    /** Web služby: právní články pod „Zákon a povinnosti“, za Ceníkem rovnou Pro správcovské firmy. */
     public function testServiceMenuSeparatesStartFromLaw(): void
     {
         $GLOBALS['PATH'] = '/pruvodce';
@@ -77,19 +77,16 @@ final class KonzoleNazvySluzbaTest extends TestCase
         preg_match('~<nav class="site-nav".*?</ul>\s*<div class="nav-user">~s', $html, $m);
         $nav = $m[0] ?? '';
         $this->assertNotSame('', $nav);
-        $this->assertMatchesRegularExpression('~<ul>\s*<li class="nav-more">.*?</details></li>\s*<li><a [^>]*>Ceník</a></li>\s*<li><a href="[^"]*/jak-zacit">Jak začít</a></li>~s', $nav, 'Jak začít hned za Ceníkem, mimo rozbalovací nabídku');
+        $this->assertMatchesRegularExpression('~<ul>\s*<li class="nav-more">.*?</details></li>\s*<li><a [^>]*>Ceník</a></li>\s*<li><a href="[^"]*/pro-spravce">Pro správcovské firmy</a></li>~s', $nav, 'za Ceníkem Pro správcovské firmy');
         $this->assertStringNotContainsString('<summary>Průvodce</summary>', $nav);
         preg_match('~<summary>Zákon a povinnosti</summary>\s*<ul>(.*?)</ul>~s', $nav, $law);
         $this->assertNotEmpty($law, 'nabídka Zákon a povinnosti');
         $this->assertStringContainsString('/pruvodce" aria-current="page">Průvodce pro výbory</a>', $law[1]);
         $this->assertStringContainsString('/povinnosti-vyboru">Povinnosti a lhůty výboru</a>', $law[1]);
-        $this->assertStringNotContainsString('jak-zacit', $law[1], 'Jak začít není mezi právními články');
         $this->assertStringContainsString('<details class="is-active"><summary>Zákon a povinnosti</summary>', $nav);
         // Adresy, mapa webu a SEO zůstávají.
-        $this->assertArrayHasKey('/jak-zacit', PLATFORM_SEO_PAGES);
         $this->assertArrayHasKey('/pruvodce', PLATFORM_SEO_PAGES);
         $this->assertArrayHasKey('/povinnosti-vyboru', PLATFORM_SEO_PAGES);
-        $this->assertContains('jak-zacit', PLATFORM_PATHS);
         $this->assertContains('pruvodce', PLATFORM_PATHS);
         // Na užším počítači se menu i tlačítka vejdou do řádku.
         $css = $this->file('assets/style.css');
