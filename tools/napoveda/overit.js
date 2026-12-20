@@ -1058,7 +1058,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Při lhůtě 9 dní web upozornil na 15 dní podle § 1211, při hranici 40 % na většinu všech hlasů podle § 1214; lhůta pak vrácena na 15 dní.');
 
       // Vlastník: hlas se uloží až po kódu z e-mailu.
-      await owner.goto(T + '/hlasovani/' + pollId);
+      // Z úvodní stránky rovnou na hlasovací formulář (12/2026): odkaz „Hlasování čeká na Váš hlas“ vede na #hlasovat.
+      await owner.goto(T + '/');
+      await owner.click(`.for-me-list a[href$="/hlasovani/${pollId}#hlasovat"]`);
+      check(owner.url().endsWith(`/hlasovani/${pollId}#hlasovat`) && await owner.locator('#hlasovat.poll-form').count() === 1, 'úvod vede rovnou na hlasovací formulář: ' + owner.url());
+      step('Vlastník na úvodní stránce klepl na „Hlasování čeká na Váš hlas“ a otevřel se rovnou hlasovací formulář.');
       check((await text(owner)).includes('Po odeslání Vám přijde e-mailem kód'), 'vlastník vidí, že přijde kód');
       const m0 = mailLen();
       await myVote(owner, 'yes', 'yes');

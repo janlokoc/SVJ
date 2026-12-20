@@ -28,10 +28,17 @@
             <div><dt>Částka</dt><dd><?= account_money($payAmount) ?></dd><button class="btn btn-small btn-ghost" type="button" data-copy="<?= e($payPlain) ?>">Zkopírovat</button></div>
           </dl>
         </div>
+        <?php /* Na telefonu: QR kód jako obrázek do galerie (aplikace bank ho umí načíst z obrázku) a všechny údaje naráz.
+          Přímé otevření aplikace banky z webu v ČR spolehlivě nefunguje (pro QR platbu není společný odkaz) – proto ne „Otevřít v bance“. */ ?>
+        <div class="pay-phone">
+          <button class="btn" type="button" data-pay-qr-save="qr-platba-<?= e(($payVs !== '' ? $payVs . '-' : '') . (int) round($payAmount)) ?>-kc.png">Uložit QR kód do telefonu</button>
+          <button class="btn btn-ghost" type="button" data-copy="<?= e(pay_copy_all_text(setting('account'), $payAmount, $payVs)) ?>">Zkopírovat vše</button>
+          <p class="hint">V aplikaci banky zvolte QR platbu a uložený obrázek načtěte z galerie.</p>
+        </div>
       </div>
       <?php endforeach ?>
     </div>
-    <p class="hint">QR kód načtete v aplikaci banky z jiného zařízení. Platíte-li z tohoto telefonu, zkopírujte údaje vedle kódu.</p><?php endif ?>
+    <p class="hint pay-hint-desk">QR kód načtěte aplikací banky v telefonu. Platíte-li z tohoto zařízení, zkopírujte údaje vedle kódu.</p><?php endif ?>
     <?php if (function_exists('ledger_account') && ($acc = ledger_account((int) $r['id'])) && ($acc['receivables'] || $acc['payments'])): require __DIR__ . '/ext/ledger/_unit.php'; endif ?>
   </section>
   <?php endforeach ?>

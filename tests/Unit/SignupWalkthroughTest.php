@@ -194,7 +194,10 @@ final class SignupWalkthroughTest extends TestCase
     public function testLoginPageExplainsAndHasProtectedForm(): void
     {
         $html = $this->view('platform/login_sites.php', ['errors' => [], 'email' => '', 'open' => true]);
-        $this->assertStringContainsString('na adrese webu svého domu', $html);
+        // Formulář e-mail + heslo je nahoře, vysvětlení až pod ním (audit 12/2026: stránka Přihlášení neměla formulář).
+        $this->assertStringContainsString('webu svého domu', $html);
+        $this->assertLessThan(strpos($html, 'Jak přihlášení funguje'), strpos($html, 'name="password"'), 'heslo je nad vysvětlením');
+        $this->assertLessThan(strpos($html, 'name="password"'), strpos($html, 'type="email" name="email"'));
         $this->assertStringContainsString('name="_csrf"', $html);
         $this->assertStringContainsString('type="email" name="email"', $html);
         $this->assertContains('prihlaseni', PLATFORM_PATHS, 'adresu nejde zabrat jako název webu');

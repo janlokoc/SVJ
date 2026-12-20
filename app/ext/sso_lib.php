@@ -196,7 +196,7 @@ function sso_store_take(string $name): ?array
 /** Úklid nepoužitých toků a předání starších než hodina. */
 function sso_store_gc(): void
 {
-    foreach ([...(glob(sso_dir() . '/flow-*') ?: []), ...(glob(sso_dir() . '/hand-*') ?: [])] as $f) {
+    foreach ([...(glob(sso_dir() . '/flow-*') ?: []), ...(glob(sso_dir() . '/hand-*') ?: []), ...(glob(sso_dir() . '/pass-*') ?: [])] as $f) {   // pass-: předání přihlášení z webu služby
         if (@filemtime($f) < time() - 3600) {
             @unlink($f);
         }

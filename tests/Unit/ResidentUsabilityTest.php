@@ -274,7 +274,7 @@ final class ResidentUsabilityTest extends TestCase
         // Před hlasováním se věta o odeslaném hlasu neukazuje (platí upozornění u tlačítka).
         $before = self::view('poll', $data + ['myVotes' => []]);
         $this->assertStringNotContainsString('Hlas už na webu změnit nejde', $before);
-        $this->assertStringContainsString('Opravu po odeslání může provést jen výbor.', $before);
+        $this->assertStringContainsString('Po odeslání už hlas na webu nezměníte – opravu může provést jen výbor.', $before);
         // Hlasování na shromáždění není „per rollam“.
         $meeting = self::view('poll', ['poll' => ['online' => 0] + $poll] + $data + ['myVotes' => []]);
         $this->assertStringNotContainsString('per rollam', $meeting);

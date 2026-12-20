@@ -3353,7 +3353,7 @@ function audit_chain_check(): array
 function verify_pending_path_ok(string $path): bool
 {
     return in_array($path, ['/prihlaseni', '/prihlaseni/overeni', '/odhlaseni', '/zapomenute-heslo', '/sw.js', '/manifest.webmanifest', '/apple-touch-icon.png', '/robots.txt', '/favicon.ico'], true)
-        || (bool) preg_match('~^/(vitejte|overit-email|obnova-hesla|pozvanka|podpora-vstup|spravce-vstup|priprava-vstup)/~', $path) || str_starts_with($path, '/sso/');
+        || (bool) preg_match('~^/(vitejte|overit-email|obnova-hesla|pozvanka|podpora-vstup|spravce-vstup|priprava-vstup|prihlaseni/predani)/~', $path) || str_starts_with($path, '/sso/');
 }
 function setting_consume(string $key, callable $check): ?string
 {

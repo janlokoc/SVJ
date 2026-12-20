@@ -630,6 +630,30 @@ document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('
   window.setTimeout(() => { btn.textContent = old; }, 2500);
 }));
 document.querySelectorAll('[data-select-all]').forEach((f) => f.addEventListener('focus', () => f.select()));
+// Platby a zálohy na telefonu: QR kód jako obrázek PNG. Na iPhonu nabídka Sdílet (Uložit obrázek do Fotek), jinde stažení –
+// aplikace bank pak QR platbu načtou z galerie. Obrázek vzniká v prohlížeči z QR kódu na stránce, nic se neposílá.
+// Připraví se hned po načtení: Safari dovolí nabídku Sdílet jen přímo při klepnutí, ne až po dalším čekání.
+document.querySelectorAll('[data-pay-qr-save]').forEach((btn) => {
+  const svg = btn.closest('.pay-how').querySelector('svg.qr');
+  if (!svg) { btn.hidden = true; return; }
+  const name = btn.dataset.payQrSave || 'qr-platba.png';
+  const n = svg.viewBox.baseVal.width || 41;
+  const scale = Math.max(8, Math.ceil(600 / n));
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = c.height = n * scale;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    btn.dataset.png = c.toDataURL('image/png');
+    c.toBlob((blob) => { if (blob) btn.payFile = new File([blob], name, { type: 'image/png' }); }, 'image/png');
+  };
+  img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(new XMLSerializer().serializeToString(svg))));
+  btn.addEventListener('click', () => {
+    if (!btn.dataset.png) return;
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios && btn.payFile && navigator.canShare && navigator.canShare({ files: [btn.payFile] })) { navigator.share({ files: [btn.payFile] }).catch(() => {}); return; }
+    const a = document.createElement('a'); a.href = btn.dataset.png; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  });
+});
 
 // Inzerát: poplatky jen u pronájmu; fotky se před odesláním zmenší (z telefonu mají 3–8 MB), server je pak znovu zpracuje
 document.querySelectorAll('[data-lst-type]').forEach((sel) => {

@@ -574,3 +574,8 @@ function bank_statement_expected(): string
 {
     return ' Nahrajte výpis ve formátu GPC/ABO (v bankovnictví bývá jako export pro účetnictví), nebo CSV: řádek záhlaví se sloupci Datum, Částka (nebo Objem) a VS, oddělovač středník, čárka nebo tabulátor, kódování UTF-8 nebo Windows-1250. Z výpisu se berou jen příchozí platby.';
 }
+/** Text pro „Zkopírovat vše“ na stránce Platby a zálohy: účet, částka a variabilní symbol najednou (jako v QR kódu). */
+function pay_copy_all_text(string $account, float $amount, string $vs): string
+{
+    return implode("\n", array_filter(['Číslo účtu: ' . $account, 'Částka: ' . number_format($amount, 2, ',', '') . ' Kč', $vs !== '' ? 'Variabilní symbol: ' . $vs : '']));
+}
