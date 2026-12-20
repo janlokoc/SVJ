@@ -149,7 +149,7 @@ $route('GET', '/platby', function () {
         $r['bank'] = $bank[(int) $r['id']] ?? 0.0;
         $r['balance'] = (float) $r['balance'] + $r['bank'];   // platby z banky po dni stavu z účetnictví
         $debt = -(float) $r['balance'];
-        $r['qr_debt'] = $debt > 0 ? account_qr($debt, (string) $r['vs'], 'Doplatek ' . unit_name($r)) : '';
+        $r['qr_debt'] = $debt > 0 && pay_debt_visible($u) ? account_qr($debt, (string) $r['vs'], 'Doplatek ' . unit_name($r)) : '';
         $r['qr_month'] = (float) $r['prescribed'] > 0 ? account_qr((float) $r['prescribed'], (string) $r['vs'], 'Zaloha ' . unit_name($r)) : '';
     }
     unset($r);

@@ -16,7 +16,7 @@ final class ReportLinkFooterTest extends TestCase
         $this->assertStringNotContainsString('data-report-open', substr($s, 0, $footer), 'v hlavičce odkaz není');
         $this->assertStringNotContainsString('report-link', $s);
         $foot = substr($s, $footer);
-        $this->assertStringContainsString('data-report-open>Nahlásit problém nebo nápad</a>', $foot);
+        $this->assertStringContainsString('data-report-open>Chyba nebo nápad k webu</a>', $foot);
         $this->assertStringContainsString("reports/_widget.php", $foot, 'okno hlášení se dál otevírá na stránce');
     }
 }

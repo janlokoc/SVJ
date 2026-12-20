@@ -12,6 +12,6 @@
       <li>Grafy (spotřeba, fond oprav) čtečka obrazovky jako obrázek nepřečte; u fondu oprav jsou čísla i v tabulce pod grafem.</li>
     </ul>
     <h2>Narazili jste na problém?</h2>
-    <p>Napište nám přes <a href="<?= url('/hlaseni') ?>">Nahlásit problém</a><?= pset('contact_email') !== '' ? ' nebo na <a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>' : '' ?> – opravíme to, nebo Vám obsah pošleme v jiné podobě.</p>
+    <p>Napište nám přes odkaz <a href="<?= url('/hlaseni') ?>">Chyba nebo nápad k webu</a><?= pset('contact_email') !== '' ? ' nebo na <a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>' : '' ?> – opravíme to, nebo Vám obsah pošleme v jiné podobě.</p>
   </div>
 </div>

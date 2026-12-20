@@ -8,7 +8,7 @@ $reportForm = function (array $errors = []) {
     if ($errors) {
         http_response_code(422);
     }
-    render('reports/page', ['title' => 'Nahlásit problém nebo nápad', 'errors' => $errors, 'mine' => $mine, 'msgs' => report_messages_for(array_column($mine, 'id')),
+    render('reports/page', ['title' => 'Chyba nebo nápad k webu', 'errors' => $errors, 'mine' => $mine, 'msgs' => report_messages_for(array_column($mine, 'id')),
         'back' => report_back((string) ($_GET['z'] ?? post('z', '/')))]);
 };
 $route('GET', '/hlaseni', fn() => $reportForm());

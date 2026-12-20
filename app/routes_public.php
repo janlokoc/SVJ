@@ -25,7 +25,7 @@ function home_for_me(): array
         && !val("SELECT 1 FROM event_rsvp WHERE event_id = ? AND unit_id IN ($in)", [$ev['id']])) {
         $out[] = ['Dejte vědět, zda přijdete', $ev['title'] . ' · ' . cz_date($ev['event_date']), '/terminy/' . $ev['id'], true];
     }
-    if (feature_on('platby') && plan_has('platby') && $units) {
+    if (feature_on('platby') && plan_has('platby') && $units && pay_debt_visible($u)) {   // nájemník výzvu k doplacení nedostává
         // Stav z účetnictví + platby z banky po dni stavu (jako na stránce Platby a zálohy).
         $bank = bank_paid_since();
         $debt = 0.0;
@@ -156,9 +156,10 @@ $route('GET', '/kontakty', function () {
     foreach (all('SELECT * FROM contacts ORDER BY sort, id') as $c) {
         $groups[$c['grp']][] = $c;
     }
-    $bodies = all("SELECT u.id, u.name, u.position, " . units_sql('u') . " units FROM users u WHERE u.active = 1 AND u.position <> '' ORDER BY u.name");
+    $bodies = all("SELECT u.id, u.name, u.email, u.position, " . units_sql('u') . " units FROM users u WHERE u.active = 1 AND u.position <> '' ORDER BY u.name");
     usort($bodies, fn($a, $b) => array_search($a['position'], array_keys(POSITIONS), true) <=> array_search($b['position'], array_keys(POSITIONS), true));
-    render('contacts', ['title' => 'Kontakty', 'groups' => $groups, 'bodies' => $bodies]);
+    // Výbor jednou: lidé s funkcí spojení s ručními kontakty výboru (e-mail z účtu se jen porovná, neukazuje se).
+    render('contacts', ['title' => 'Kontakty', 'groups' => $groups, 'board' => contacts_board($bodies, $groups['vybor'] ?? [])]);
 });
 
 $route('GET', '/prihlaseni', function () {
@@ -377,8 +378,8 @@ $resetPassword = function (string $token) {
             q('DELETE FROM login_attempts WHERE email = ?', [mb_strtolower($u['email'])]);
             audit('password_reset_done', $u['email'], (int) $u['id']);
             send_mail($u['email'], 'Heslo na webu ' . site('name') . ' bylo změněno', "Dobrý den,\n\nheslo k Vašemu účtu na webu " . site('name') . " bylo právě změněno přes odkaz ze zapomenutého hesla.\n\nPokud jste to nebyli Vy, obraťte se hned na výbor SVJ.\n");
-            flash('Heslo je změněno. Přihlaste se novým heslem.');
-            redirect('/prihlaseni');
+            // Rovnou přihlásit jako po pozvánce; se zapnutým dvoufázovým ověřením až po kódu z aplikace.
+            redirect(password_reset_login(one('SELECT * FROM users WHERE id = ?', [$u['id']])));
         }
         http_response_code(422);
     }

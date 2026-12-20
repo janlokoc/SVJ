@@ -1340,6 +1340,14 @@ function viewer_is_tenant(?array $u = null): bool
     $u ??= user();
     return $u !== null && ($u['role'] ?? '') !== 'admin' && ($u['kind'] ?? '') === 'tenant';
 }
+/**
+ * Smí obyvatel vidět výzvu k doplacení nedoplatku jednotky (upozornění na úvodu, blok „Doplatit nedoplatek“ s QR)?
+ * Nájemník ne – nedoplatek jednotky platí vlastník (rozhodnutí provozovatele 12/2026); zálohu a předpis vidí dál.
+ */
+function pay_debt_visible(?array $u = null): bool
+{
+    return !viewer_is_tenant($u);
+}
 /** Sloupec owners_only u aktualit a dokumentů (12/2026), doplní se při prvním použití. */
 function owners_only_ready(?PDO $pdo = null): void
 {
@@ -2479,6 +2487,26 @@ function finish_login(array $u, mixed $after, string $method = 'password'): neve
     q('DELETE FROM login_attempts WHERE ip = ? OR email = ?', [client_ip(), mb_strtolower($u['email'])]);
     audit('login', $u['email']);
     redirect(is_string($after) && preg_match('~^/(?![/\\\\])~', $after) ? $after : ($u['role'] === 'admin' ? '/admin' : '/'));
+}
+/**
+ * Po nastavení nového hesla z odkazu „Zapomenuté heslo“ (odkaz je jednorázový, už je zneplatněný): přihlásí uživatele
+ * a vrátí adresu, kam pokračovat. Má-li zapnuté dvoufázové ověření, nepřihlásí ho – připraví jen ověření kódem z aplikace
+ * (stejně jako po zadání hesla na stránce Přihlášení) a pošle ho tam.
+ */
+function password_reset_login(array $u): string
+{
+    if (!empty($u['totp_enabled'])) {
+        session_regenerate_id(true);
+        $_SESSION = ['t' => TENANT, 'pending' => ['uid' => (int) $u['id'], 'at' => time(), 'after' => null]];
+        flash('Heslo je změněno. Pro přihlášení ještě zadejte kód z ověřovací aplikace.');
+        return '/prihlaseni/overeni';
+    }
+    login_user($u);
+    $_SESSION['pk_offer'] = 1;
+    q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$u['id']]);
+    audit('login', $u['email'] . ' (po obnově hesla)');
+    flash('Heslo je změněno a jste přihlášeni.');
+    return $u['role'] === 'admin' ? '/admin' : '/';
 }
 /** Vrátí důvod, proč heslo nelze použít, nebo null, když je v pořádku. */
 function password_problem(string $pass, string $email = '', string $name = ''): ?string

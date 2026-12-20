@@ -80,7 +80,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/pristupnost') ?>">Přístupnost</a></li></ul></div>
       <div><h2 class="footer-head">Kontakt a podpora</h2><ul>
         <?php if (pset('contact_email') !== ''): ?><li><a href="mailto:<?= e(pset('contact_email')) ?>"><?= e(pset('contact_email')) ?></a></li><?php endif ?>
-        <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Nahlásit problém nebo nápad</a></li>
+        <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Chyba nebo nápad k webu</a></li>
         <li><a href="<?= url('/prihlaseni') ?>">Přihlásit se na web domu</a></li>
         <li><a href="<?= url('/partner/prihlaseni') ?>">Vstup pro partnery</a></li>
         <li><a href="<?= url('/sprava') ?>" rel="nofollow">Pro provozovatele</a></li></ul></div>
