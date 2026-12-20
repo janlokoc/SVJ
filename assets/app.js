@@ -184,6 +184,11 @@ document.querySelectorAll('[data-admin-bell]').forEach((bell) => {
   document.addEventListener('click', (e) => { if (bell.open && !bell.contains(e.target)) bell.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bell.open) { bell.open = false; bell.querySelector('summary').focus(); } });
 });
+// Stejně se zavírá nápověda k této stránce (malé „?“ u nadpisu, app/views/_page_help.php a _resident_help.php).
+document.querySelectorAll('details.page-help').forEach((help) => {
+  document.addEventListener('click', (e) => { if (help.open && !help.contains(e.target)) help.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && help.open) { help.open = false; help.querySelector('summary').focus(); } });
+});
 
 // Hledání v menu administrace: při psaní nechá jen položky, které odpovídají (název, části spojené položky i slova jako
 // „banka“ nebo „tisk“); Enter otevře úplné hledání na webu (/hledat), které najde i nápovědu a obsah.

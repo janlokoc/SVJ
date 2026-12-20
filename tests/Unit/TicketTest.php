@@ -262,4 +262,50 @@ final class TicketTest extends TestCase
             $this->assertSame($label, ticket_log_label(['kind' => $kind]));
         }
     }
+    /** Tlačítko „Vyřešeno“ na kartě závady: stav, záznam do historie a upozornění autorovi jako při ručním přepnutí stavu. */
+    public function testResolveOneClickLogsAndNotifiesAuthor(): void
+    {
+        $this->loginAs('admin');
+        $t = $this->newTicket(['status' => 'in_progress']);
+        // Odběr s adresou mimo povolené push služby: push_notify() doručení zkusí a započte neúspěch (žádná síť).
+        q("INSERT INTO push_subs (user_id, endpoint, p256dh, auth, device, created_at, last_ok, fails) VALUES (?, ?, 'x', 'x', 'test', ?, '', 0)",
+            [$t['user_id'], 'https://push.example.invalid/sub/' . $this->uid(), date('Y-m-d H:i:s')]);
+        $sub = (int) db()->lastInsertId();
+        try {
+            $this->assertTrue(ticket_resolve((int) $t['id']));
+            $this->assertSame('done', val('SELECT status FROM tickets WHERE id = ?', [$t['id']]));
+            $log = ticket_log([(int) $t['id']])[(int) $t['id']];
+            $this->assertSame(['status', 'Vyřešeno'], [$log[0]['kind'], $log[0]['text']]);
+            $this->assertSame((int) user()['id'], (int) $log[0]['user_id'], 'v historii je, kdo závadu vyřešil');
+            if (plan_has('push')) {
+                $this->assertSame(1, (int) val('SELECT fails FROM push_subs WHERE id = ?', [$sub]), 'autor dostal upozornění do telefonu');
+            }
+            // Podruhé (nebo u neexistující závady) se nic nezmění ani nezapíše.
+            $this->assertFalse(ticket_resolve((int) $t['id']));
+            $this->assertFalse(ticket_resolve(999999));
+            $this->assertCount(1, ticket_log([(int) $t['id']])[(int) $t['id']]);
+        } finally {
+            q('DELETE FROM push_subs WHERE id = ?', [$sub]);
+        }
+    }
+
+    /** Formulář i tlačítko používají stejnou funkci; tlačítko je jen u nevyřešené závady, odesílá se s formulářovým tokenem. */
+    public function testResolveButtonAndRoute(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $routes = (string) file_get_contents($root . '/app/routes_admin.php');
+        $this->assertStringContainsString("\$route('POST', '/admin/zavady/(\\d+)/vyreseno', function (int \$id) {\n    require_admin();", $routes);
+        $this->assertStringContainsString("redirect(ticket_saved_redirect('done', post('f'), \$id));", $routes);
+        $this->assertStringContainsString('ticket_status_changed($t, $old, $message === \'\');', $routes, 'formulář: historie a upozornění stejnou funkcí');
+        $view = (string) file_get_contents($root . '/app/views/admin/tickets.php');
+        $this->assertMatchesRegularExpression("~if \\(\\\$t\\['status'\\] !== 'done'\\).*?/vyreseno'\\) \\?>\" class=\"ticket-done\"><\\?= csrf_field\\(\\) \\?>.*?Vyřešeno</button>~s", $view);
+
+        // Ruční přepnutí stavu bez zprávy obyvateli: zápis do historie; se zprávou se upozornění do telefonu neposílá dvakrát.
+        $this->loginAs('admin');
+        $t = $this->newTicket();
+        ticket_status_changed(['status' => 'in_progress'] + $t, 'new', false);
+        ticket_status_changed($t, 'new');   // beze změny stavu nic
+        $log = ticket_log([(int) $t['id']])[(int) $t['id']];
+        $this->assertSame([['status', 'Řeší se']], array_map(fn($r) => [$r['kind'], $r['text']], $log));
+    }
 }

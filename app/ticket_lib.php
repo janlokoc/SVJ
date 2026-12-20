@@ -160,6 +160,32 @@ function ticket_admin_reply(array $t, ?array $by, string $message): void
     ticket_log_add((int) $t['id'], 'msg_admin', mb_substr($message, 0, 5000), $by);
     ticket_notify_author($t, $message);
 }
+/**
+ * Stav hlášení se změnil (formulář závady i tlačítko „Vyřešeno“): zápis do historie a upozornění autorovi do telefonu.
+ * Upozornění se vynechá, když obyvatel dostává od výboru zprávu (ta ho upozorní sama).
+ */
+function ticket_status_changed(array $t, string $old, bool $notify = true): void
+{
+    if ($t['status'] === $old || !isset(TICKET_STATUS[$t['status']])) {
+        return;
+    }
+    ticket_log_add((int) $t['id'], 'status', TICKET_STATUS[$t['status']]);
+    if ($notify && !empty($t['user_id'])) {
+        push_notify([(int) $t['user_id']], site('name'), 'Vaše hlášení „' . $t['subject'] . '“: ' . mb_strtolower(TICKET_STATUS[$t['status']]), '/zavady#z' . $t['id']);
+    }
+}
+/** Tlačítko „Vyřešeno“ na kartě závady: jedním klikem stav Vyřešeno, se záznamem do historie. Vrací, zda se stav změnil. */
+function ticket_resolve(int $id): bool
+{
+    ticket_ready();
+    $t = one('SELECT * FROM tickets WHERE id = ?', [$id]);
+    if (!$t || $t['status'] === 'done') {
+        return false;
+    }
+    q("UPDATE tickets SET status = 'done', updated_at = datetime('now','localtime') WHERE id = ?", [$id]);
+    ticket_status_changed(['status' => 'done'] + $t, (string) $t['status']);
+    return true;
+}
 /** Denně: připomínka hlášení po termínu (řešiteli, jinak správcům) – jednou denně. */
 function ticket_daily(): void
 {

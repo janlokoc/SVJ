@@ -98,17 +98,20 @@ final class AdminNamesTest extends TestCase
         $this->assertStringContainsString("render('admin/join_requests', ['title' => 'Odkaz pro obyvatele a žádosti o přiřazení'", $routes('routes_join.php'));
     }
 
-    /** Skupina z menu („E-maily“, „Platby a účetnictví“) je vidět nad záložkami – položka menu otevře stránku s jiným nadpisem. */
-    public function testHubNameIsShownAboveTabs(): void
+    /**
+     * Název skupiny z menu („E-maily“, „Platby a účetnictví“) nese popisek záložek pro čtečky. Zvláštní štítek nad záložkami
+     * už není (12/2026): opakoval drobečkovou navigaci, záložku i nadpis stránky.
+     */
+    public function testHubNameIsOnTabsNotRepeatedAboveThem(): void
     {
         $html = $this->adminLayout('/admin/naplanovano');
-        $this->assertMatchesRegularExpression('~<p class="admin-hub-name sr-only">E-maily</p><nav class="admin-tabs" aria-label="E-maily">~', $html);
+        $this->assertStringContainsString('<div class="wrap"><nav class="admin-tabs" aria-label="E-maily">', $html);
         $html = $this->adminLayout('/admin/platby');
-        $this->assertStringContainsString('<p class="admin-hub-name sr-only">Platby a účetnictví</p>', $html);
-        $this->assertStringNotContainsString('admin-hub-name', $this->adminLayout('/admin/aktuality'), 'stránka bez záložek název skupiny nemá');
+        $this->assertStringContainsString('<nav class="admin-tabs" aria-label="Platby a účetnictví">', $html);
+        $this->assertStringNotContainsString('admin-hub-name', $html);
         $css = (string) file_get_contents(self::ROOT . '/assets/style.css');
-        $this->assertStringContainsString('.admin-hub-name {', $css);
-        $this->assertStringContainsString('.admin-nav, .admin-hub-name, .admin-tabs,', $css, 'netiskne se');
+        $this->assertStringNotContainsString('.admin-hub-name', $css);
+        $this->assertStringContainsString('.admin-nav, .admin-tabs,', $css, 'záložky se netisknou');
         // Drobečková navigace: oblast › položka menu (12/2026).
         $this->assertStringContainsString('<nav class="admin-crumbs" aria-label="Kde jste">', $html);
         $this->assertMatchesRegularExpression('~admin-crumbs.*>Finance</a>.*>Platby a účetnictví</span></nav>~', $html);
@@ -136,7 +139,7 @@ final class AdminNamesTest extends TestCase
         $this->assertSame(['/admin/autopilot', '/admin/prehled-spravy'], $hubs['Co je potřeba']);
         $this->assertSame(self::navLabel('/admin/autopilot'), 'Co je potřeba');
         $html = $this->adminLayout('/admin/prehled-spravy');
-        $this->assertStringContainsString('<p class="admin-hub-name sr-only">Co je potřeba</p>', $html);
+        $this->assertStringContainsString('<nav class="admin-tabs" aria-label="Co je potřeba">', $html);
         $this->assertMatchesRegularExpression('~/admin/prehled-spravy" aria-current="page">Statistiky správy~', $html);
         $this->assertStringNotContainsString('>Přehled správy<', $html);
         // Hledání v administraci bere názvy z menu a skupinu přidává jako hledané slovo.

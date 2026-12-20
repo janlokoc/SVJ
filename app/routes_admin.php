@@ -66,6 +66,7 @@ $postForm = function (int $id = 0) {
             'visibility' => isset(VISIBILITY[post('visibility')]) ? post('visibility') : 'public',
             'pinned' => isset($_POST['pinned']) ? 1 : 0,
             'published_at' => post('published_at'),
+            'mail' => !$id && isset($_POST['mail']) ? 1 : 0,   // „Rozeslat e-mailem obyvatelům“ – jen u nové aktuality
         ]);
         $selected = array_map('intval', (array) ($_POST['documents'] ?? []));
         if ($post['title'] === '') {
@@ -94,9 +95,9 @@ $postForm = function (int $id = 0) {
                 $errors[] = $err;
             } else {
                 $sid = sched_add('post', $at, ['title' => $post['title'], 'body' => $post['body'], 'visibility' => $post['visibility'], 'pinned' => $post['pinned'],
-                    'documents' => array_values(array_unique($selected)), 'uploads' => $new], $post['title'], (int) $admin['id']);
+                    'documents' => array_values(array_unique($selected)), 'uploads' => $new, 'mail' => $post['mail']], $post['title'], (int) $admin['id']);
                 audit('Naplánovaná aktualita', $post['title'] . ' · ' . cz_datetime($at));
-                flash('Aktualita se zveřejní ' . cz_datetime($at) . '. Do té doby ji můžete upravit nebo zrušit.');
+                flash('Aktualita se zveřejní ' . cz_datetime($at) . ($post['mail'] ? ' a zároveň se rozešle e-mailem' : '') . '. Do té doby ji můžete upravit nebo zrušit.');
                 redirect('/admin/naplanovano#p' . $sid);
             }
         }
@@ -125,7 +126,15 @@ $postForm = function (int $id = 0) {
                 }
             }
             aif_tr_queue('post', $id);   // AI blok F: strojový překlad po odeslání odpovědi, jen při změně textu
-            flash('Aktualita byla uložena.');
+            if (!empty($post['mail']) && $post['published_at'] > date('Y-m-d')) {
+                flash('Aktualita byla uložena. E-mail se nerozeslal, protože se aktualita zveřejní až ' . cz_date($post['published_at'])
+                    . ' – v ten den ji rozešlete odkazem „Poslat e-mailem“ v seznamu aktualit.', 'info');
+            } elseif (!empty($post['mail'])) {
+                $out = post_mail_out($id, (int) $admin['id']);
+                $out['error'] ? flash('Aktualita byla uložena. ' . $out['error'], 'error') : flash('Aktualita byla uložena. ' . $out['note']);
+            } else {
+                flash('Aktualita byla uložena.');
+            }
             redirect('/admin/aktuality');
         }
         foreach ($new as [$filename]) {
@@ -557,17 +566,21 @@ $route('POST', '/admin/zavady/(\d+)', function (int $id) {
     if ((int) $t['supplier_id'] !== (int) $supplier) {
         ticket_log_add($id, 'supplier', $supplier ? (string) val('SELECT name FROM suppliers WHERE id = ?', [$supplier]) : 'bez dodavatele');
     }
-    if ($status !== $t['status']) {
-        ticket_log_add($id, 'status', TICKET_STATUS[$status]);
-    }
     $old = $t['status'];
     $t = one('SELECT * FROM tickets WHERE id = ?', [$id]);
+    ticket_status_changed($t, $old, $message === '');   // se zprávou obyvatele upozorní zpráva
     if ($message !== '') {
         ticket_admin_reply($t, null, $message);
-    } elseif ($status !== $old && !empty($t['user_id'])) {
-        push_notify([(int) $t['user_id']], site('name'), 'Vaše hlášení „' . $subject . '“: ' . mb_strtolower(TICKET_STATUS[$status]), '/zavady#z' . $id);
     }
     redirect(ticket_saved_redirect($status, post('f'), $id));
+});
+// Tlačítko „Vyřešeno“ na kartě závady: jedním klikem, bez vyplňování formuláře.
+$route('POST', '/admin/zavady/(\d+)/vyreseno', function (int $id) {
+    require_admin();
+    ticket_ready();
+    one('SELECT id FROM tickets WHERE id = ?', [$id]) ?? not_found();
+    ticket_resolve($id);
+    redirect(ticket_saved_redirect('done', post('f'), $id));
 });
 $route('POST', '/admin/zavady/(\d+)/smazat', function (int $id) {
     require_admin();
@@ -854,10 +867,7 @@ $mailForm = function () {
         [$m['subject'], $m['body']] = poll_announce_mail($vp);
         $pollMissing = ['id' => $vid, 'missing' => rcpt_units_without_email('owners', '')];
     } elseif (($pid = (int) ($_GET['aktualita'] ?? 0)) && ($p = one('SELECT * FROM posts WHERE id = ?', [$pid]))) {
-        $docs = post_documents($pid);
-        $m['subject'] = $p['title'];
-        $m['body'] = trim($p['body']) . "\n\nCelé oznámení" . ($docs ? ' včetně příloh' : '') . ' najdete na webu: ' . absolute_url('/aktuality/' . $pid)
-            . ($p['visibility'] === 'residents' || array_filter($docs, fn($d) => $d['visibility'] === 'residents') ? "\n(Pro zobrazení se přihlaste.)" : '');
+        [$m['subject'], $m['body']] = post_mail_text($p);   // stejný text jako zaškrtávátko ve formuláři aktuality
     }
     render('admin/mailing_form', [
         'title' => 'Nová zpráva e-mailem', 'm' => $m, 'errors' => $errors, 'notice' => $notice, 'aiInvite' => $aiInvite ?? '', 'invite' => $invite, 'pollMissing' => $pollMissing ?? null,

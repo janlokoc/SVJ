@@ -6,7 +6,7 @@ $what = function (array $s): string {
         [$who, $where] = rcpt_normalize((string) ($d['audience'] ?? 'owners'), (string) ($d['scope'] ?? ''));
         return 'E-mail · ' . rcpt_label($who, $where) . ' (nyní ' . count(rcpt_users($who, $where)) . ')';
     }
-    return 'Aktualita · ' . (VISIBILITY[$d['visibility'] ?? 'public'] ?? '');
+    return 'Aktualita · ' . (VISIBILITY[$d['visibility'] ?? 'public'] ?? '') . (!empty($d['mail']) ? ' · rozešle se e-mailem' : '');
 };
 ?>
 <div class="wrap page">

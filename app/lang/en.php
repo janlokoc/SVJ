@@ -1448,6 +1448,7 @@ return [
     '– tam se uloží hned. Touto žádostí se stejné číslo u Vašeho účtu změní až po schválení výborem, který se tak o změně výslovně dozví.' => '– there it is saved immediately. With this request the same number on your account changes only after the committee approves it, so the committee is explicitly told about the change.',
     'Nápověda k této stránce' => 'Help for this page',
     'Nepovedlo se? Nápověda k této stránce' => 'Something went wrong? Help for this page',
+    'Nepovedlo se?' => 'Something went wrong?',
     'Něco nefunguje?' => 'Something not working?',
     'Napište podpoře webu' => 'Write to website support',
     '. Na dům, platby nebo opravy se ptejte výboru.' => '. For questions about the building, payments or repairs, ask the committee.',

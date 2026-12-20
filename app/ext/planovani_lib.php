@@ -201,6 +201,10 @@ function sched_exec(array $item): array
         push_notify(vis_recipient_ids(array_diff(push_all_user_ids(), [$by]), $visKey), site('name'), 'Nová aktualita: ' . $d['title'], '/aktuality/' . $postId);
         function_exists('aif_tr_queue') && aif_tr_queue('post', $postId);   // AI blok F: překlad při zveřejnění
         audit('Naplánovaná aktualita zveřejněna', (string) $d['title'], $by ?: null);
+        // „Rozeslat e-mailem obyvatelům“: e-mail odejde až se zveřejněním. Aktualita je venku i tehdy, když e-mail neodejde.
+        if (!empty($d['mail']) && ($out = post_mail_out($postId, $by)) && $out['error']) {
+            return [$postId, 'Aktualita je zveřejněná. ' . $out['error']];
+        }
         return [$postId, null];
     }
     return [0, 'Neznámý druh položky.'];
