@@ -9,14 +9,14 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.20.6', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Hlasování a platby na pár klepnutí', 'items' => [
+    ['version' => '2026.12.20.6', 'date' => '2026-12-20', 'title' => 'Hlasování a platby na pár klepnutí', 'items' => [
         ['new', 'Hlasování per rollam se spouští a oznamuje vlastníkům e-mailem jedním tlačítkem. Lhůta 15 dní a většina všech hlasů jsou předvyplněné podle zákona, náhled ukáže hlasování tak, jak ho uvidí vlastník.'],
         ['new', 'Vlastník hlasuje z úvodní stránky na dvě klepnutí, bez dalšího potvrzovacího okna.'],
         ['new', 'Platba z telefonu: QR kód jde uložit do telefonu a v aplikaci banky načíst z galerie, údaje k platbě se zkopírují jedním tlačítkem.'],
         ['new', 'Faktura začíná souborem a vyplněním pomocí AI, dodavatel je jedno pole s nabídkou z evidence. Seznam výdajů má jeden filtr.'],
         ['new', 'Na telefonu má administrace dole lištu Přehled, Napsat, Lidé, Finance a Vše. Při nahrání dokumentu se předvyplní název a navrhne kategorie, Smazat je v nabídce „…“.'],
     ]],
-    ['version' => '2026.12.20.5', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Stav plateb bytu vidí jen vlastník', 'items' => [
+    ['version' => '2026.12.20.5', 'date' => '2026-12-20', 'title' => 'Stav plateb bytu vidí jen vlastník', 'items' => [
         ['fix', 'Nájemník už na webu nevidí nedoplatek ani přeplatek bytu, platby z účetnictví ani knihu pohledávek. Je to informace pro vlastníka, který si ji s nájemníkem vyřídí sám. Měsíční zálohu a QR kód k její platbě nájemník vidí dál.'],
     ]],
     ['version' => '2026.12.20.4', 'date' => '2026-12-20', 'title' => 'Jedna stránka pro závady a jednodušší správa lidí', 'items' => [
