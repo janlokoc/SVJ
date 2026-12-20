@@ -42,9 +42,9 @@
   },
   "zavady-v-byte": {
     "date": "2026-12-20",
-    "checks": 14,
+    "checks": 16,
     "steps": [
-      "Nájemník na stránce Závady v bytě napsal vlastníkovi závadu s fotkou; vlastník dostal e-mail jen s upozorněním a odkazem (bez obsahu zprávy).",
+      "Nájemník na stránce Závady zvolil „V mém bytě“ a poslal vlastníkovi závadu s fotkou; vlastník dostal e-mail jen s upozorněním a odkazem (bez obsahu zprávy).",
       "Vlastník závadu otevřel, nastavil „Řeší se“ a odpověděl; nájemník odpověď i stav vidí.",
       "Správce webu (výbor) vlákno ani přílohu neotevře."
     ],
@@ -393,7 +393,7 @@
   },
   "pozvani-obyvatel": {
     "date": "2026-12-20",
-    "checks": 28,
+    "checks": 26,
     "steps": [
       "Seznam z tabulky (jméno, příjmení, telefon, e-mail, vlastník/nájemník, jednotka) vložený do Importu ze seznamu: náhled ukázal 3 řádky, 2 účty se založí a řádek s chybným e-mailem se přeskočí s vysvětlením. Řádek se záhlavím web sám vynechal.",
       "Po „Založit 2 účtů“ s rozesláním pozvánek web založil oba účty, přiřadil je k jednotkám a každému poslal e-mail s odkazem na nastavení hesla.",
