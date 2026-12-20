@@ -174,6 +174,9 @@ final class ZavadaJednaTest extends TestCase
         $this->assertLessThan(strpos($html, 'id="moje"'), strpos($html, 'id="nova"'), 'celý seznam pod formulářem');
 
         $this->assertStringNotContainsString('Kde je závada?', $this->page($this->admin), 'bez Závad v bytě se otázka neukáže');
+        $this->assertStringContainsString('href="' . url('/byt/novy?druh=zprava') . '">Napsat zprávu vlastníkovi</a>', $html, 'zprávu (ne závadu) jde dál napsat');
+        $this->assertStringContainsString('>Napsat zprávu nájemníkovi</a>', $this->page($this->owner));
+        $this->assertStringNotContainsString('Napsat zprávu', $this->page($this->admin), 'odkaz jen tomu, kdo Závady v bytě má');
     }
 
     public function testMenuOldAddressesAndAiOffer(): void
@@ -182,6 +185,16 @@ final class ZavadaJednaTest extends TestCase
         $routes = (string) file_get_contents(self::ROOT . '/app/ext/routes_unitcase.php');
         $this->assertStringContainsString("redirect('/zavady#moje');", $routes, 'stará adresa /byt vede na Závady');
         $this->assertStringContainsString("redirect('/zavady?kde=byt#nova');", $routes, 'stará adresa /byt/novy vede na formulář s volbou bytu');
+        $this->assertStringContainsString("feature_on('zavady') && (\$_GET['druh'] ?? '') !== 'zprava'", $routes, 'formulář zprávy se nepřesměruje');
+        $form = (string) file_get_contents(self::ROOT . '/app/views/ext/unitcase/form.php');
+        $this->assertStringContainsString("(post('kind') ?: (\$_GET['druh'] ?? '') ?: 'zavada') === \$k", $form, 'druh Zpráva předvybraný z odkazu');
+        $this->needOwner();
+        $id = unitcase_create($this->tenant, $this->unit, 'zprava', 'Odečet vodoměru ZJ', 'Pošlete mi prosím stav vodoměru.');
+        if ($this->owner && is_int($id)) {
+            $this->assertSame('zprava', (string) val('SELECT kind FROM unit_cases WHERE id = ?', [$id]));
+            $this->assertStringContainsString('Odečet vodoměru ZJ', $this->page($this->owner), 'vlastník zprávu vidí v seznamu');
+            $this->assertStringNotContainsString('Odečet vodoměru ZJ', $this->page($this->admin), 'výbor ne');
+        }
         $member = (string) file_get_contents(self::ROOT . '/app/routes_member.php');
         $this->assertLessThan(strpos($member, "q('INSERT INTO tickets"), strpos($member, 'fault_send_in_flat($u, $kde'), 'závada v bytě odejde dřív, než se cokoli zapíše výboru');
         $view = (string) file_get_contents(self::ROOT . '/app/views/tickets.php');

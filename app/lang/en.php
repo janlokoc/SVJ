@@ -1711,4 +1711,7 @@ return [
     'Nahlaste závadu (s fotkou). Ve společných prostorách ji řeší výbor; máte-li na webu i druhou stranu svého bytu, můžete ji poslat vlastníkovi nebo nájemníkovi – tu výbor neuvidí. Pod formulářem vidíte stav svých hlášení a dostanete zprávu, když se něco změní.' => 'Report a fault (with a photo). Faults in the common areas are handled by the committee; if the other party of your flat is also on the website, you can send it to the owner or tenant – the committee will not see that one. Below the form you see the status of your reports, and you will get a message when something changes.',
     'Závady uvnitř Vašeho bytu (ne ve společných prostorách): píšete si o nich s vlastníkem nebo nájemníkem bytu. Výbor je nevidí.' => 'Faults inside your flat (not in the common areas): you discuss them with the owner or tenant of the flat. The committee does not see them.',
     'Zprávu najdete na webu v části Závady.' => 'You will find the message on the website under Faults.',
+    'Nejde o závadu?' => 'Not a fault?',
+    'Napsat zprávu vlastníkovi' => 'Write a message to the owner',
+    'Napsat zprávu nájemníkovi' => 'Write a message to the tenant',
 ];

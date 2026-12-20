@@ -1711,4 +1711,7 @@ return [
     'Nahlaste závadu (s fotkou). Ve společných prostorách ji řeší výbor; máte-li na webu i druhou stranu svého bytu, můžete ji poslat vlastníkovi nebo nájemníkovi – tu výbor neuvidí. Pod formulářem vidíte stav svých hlášení a dostanete zprávu, když se něco změní.' => 'Повідомте про несправність (з фото). У спільних приміщеннях її вирішує комітет; якщо на сайті є й друга сторона вашої квартири, можете надіслати її власнику чи орендарю – комітет її не побачить. Під формою бачите стан своїх повідомлень і отримаєте сповіщення, коли щось зміниться.',
     'Závady uvnitř Vašeho bytu (ne ve společných prostorách): píšete si o nich s vlastníkem nebo nájemníkem bytu. Výbor je nevidí.' => 'Несправності всередині вашої квартири (не у спільних приміщеннях): листуєтеся про них із власником чи орендарем квартири. Комітет їх не бачить.',
     'Zprávu najdete na webu v části Závady.' => 'Повідомлення знайдете на сайті в розділі «Несправності».',
+    'Nejde o závadu?' => 'Не несправність?',
+    'Napsat zprávu vlastníkovi' => 'Написати повідомлення власнику',
+    'Napsat zprávu nájemníkovi' => 'Написати повідомлення орендарю',
 ];

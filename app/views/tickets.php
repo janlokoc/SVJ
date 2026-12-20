@@ -46,6 +46,7 @@ $faultHref = fn(array $r) => $r['type'] === 'dum' ? '#z' . $r['id'] : url('/byt/
     <div class="actions"><button class="btn" type="submit">Odeslat</button></div>
     <p class="hint">Přílohy vidí jen ten, komu hlášení posíláte. Velké fotografie se před odesláním samy zmenší.</p>
   </form>
+  <?php if ($inFlat): ?><p class="hint">Nejde o závadu? <a href="<?= url('/byt/novy?druh=zprava') ?>"><?= $side === 'tenant' ? 'Napsat zprávu vlastníkovi' : 'Napsat zprávu nájemníkovi' ?></a></p><?php endif ?>
   <?php foreach ($noTarget as $x): ?>
     <p class="hint"><?php if ($side === 'tenant'): ?>Vlastník bytu <?= e($x['name']) ?> zatím nemá na webu účet, proto mu tady závadu v bytě poslat nejde.<?php else: ?>U bytu <?= e($x['name']) ?> teď není přihlášený žádný nájemník.<?php endif ?></p>
   <?php endforeach ?>

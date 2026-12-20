@@ -1711,4 +1711,7 @@ return [
     'Nahlaste závadu (s fotkou). Ve společných prostorách ji řeší výbor; máte-li na webu i druhou stranu svého bytu, můžete ji poslat vlastníkovi nebo nájemníkovi – tu výbor neuvidí. Pod formulářem vidíte stav svých hlášení a dostanete zprávu, když se něco změní.' => 'Nahláste poruchu (s fotkou). V spoločných priestoroch ju rieši výbor; ak máte na webe aj druhú stranu svojho bytu, môžete ju poslať vlastníkovi alebo nájomníkovi – tú výbor neuvidí. Pod formulárom vidíte stav svojich hlásení a dostanete správu, keď sa niečo zmení.',
     'Závady uvnitř Vašeho bytu (ne ve společných prostorách): píšete si o nich s vlastníkem nebo nájemníkem bytu. Výbor je nevidí.' => 'Poruchy vo vnútri Vášho bytu (nie v spoločných priestoroch): píšete si o nich s vlastníkom alebo nájomníkom bytu. Výbor ich nevidí.',
     'Zprávu najdete na webu v části Závady.' => 'Správu nájdete na webe v časti Poruchy.',
+    'Nejde o závadu?' => 'Nejde o poruchu?',
+    'Napsat zprávu vlastníkovi' => 'Napísať správu vlastníkovi',
+    'Napsat zprávu nájemníkovi' => 'Napísať správu nájomníkovi',
 ];

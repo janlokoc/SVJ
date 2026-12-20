@@ -1711,4 +1711,7 @@ return [
     'Nahlaste závadu (s fotkou). Ve společných prostorách ji řeší výbor; máte-li na webu i druhou stranu svého bytu, můžete ji poslat vlastníkovi nebo nájemníkovi – tu výbor neuvidí. Pod formulářem vidíte stav svých hlášení a dostanete zprávu, když se něco změní.' => 'Báo sự cố (kèm ảnh). Sự cố ở khu vực chung do ban quản trị xử lý; nếu bên còn lại của căn hộ cũng có trên trang web, bạn có thể gửi cho chủ nhà hoặc người thuê – ban quản trị sẽ không thấy. Bên dưới biểu mẫu là tình trạng báo cáo của bạn và bạn sẽ nhận tin khi có thay đổi.',
     'Závady uvnitř Vašeho bytu (ne ve společných prostorách): píšete si o nich s vlastníkem nebo nájemníkem bytu. Výbor je nevidí.' => 'Sự cố bên trong căn hộ của bạn (không phải khu vực chung): bạn trao đổi với chủ nhà hoặc người thuê. Ban quản trị không thấy.',
     'Zprávu najdete na webu v části Závady.' => 'Bạn sẽ thấy tin nhắn trên trang web trong mục Sự cố.',
+    'Nejde o závadu?' => 'Không phải sự cố?',
+    'Napsat zprávu vlastníkovi' => 'Viết tin nhắn cho chủ nhà',
+    'Napsat zprávu nájemníkovi' => 'Viết tin nhắn cho người thuê',
 ];

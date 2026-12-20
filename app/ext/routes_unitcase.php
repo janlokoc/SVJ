@@ -23,8 +23,9 @@ $route('GET', '/byt', function () use ($unitcaseGuard) {
 
 $unitcaseForm = function () use ($unitcaseGuard) {
     $u = $unitcaseGuard();
-    if ($GLOBALS['METHOD'] === 'GET' && feature_on('zavady')) {
-        redirect('/zavady?kde=byt#nova');   // nové hlášení se píše na stránce Závady; odeslání starého formuláře (POST) funguje dál
+    // Závada v bytě se píše na stránce Závady; formulář tady zůstává pro zprávu (ne závadu) – odkaz „Napsat zprávu …“ na /zavady.
+    if ($GLOBALS['METHOD'] === 'GET' && feature_on('zavady') && ($_GET['druh'] ?? '') !== 'zprava') {
+        redirect('/zavady?kde=byt#nova');
     }
     $units = unitcase_my_units($u);
     $error = '';
