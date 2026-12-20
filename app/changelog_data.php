@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.20.2', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Méně klikání pro výbor i obyvatele', 'items' => [
+    ['version' => '2026.12.20.2', 'date' => '2026-12-20', 'title' => 'Méně klikání pro výbor i obyvatele', 'items' => [
         ['new', 'U nevyřešené závady je tlačítko Vyřešeno: jedním klepnutím ji výbor uzavře, zapíše se do historie a autor dostane upozornění.'],
         ['new', 'U nové aktuality stačí zaškrtnout Rozeslat e-mailem obyvatelům. Aktualita jen pro vlastníky odejde jen vlastníkům, naplánovaná aktualita se rozešle až při zveřejnění.'],
         ['new', 'Nápověda ke stránce je malé tlačítko „?“ vedle nadpisu a otevře se přes stránku, takže už neodsouvá obsah.'],
