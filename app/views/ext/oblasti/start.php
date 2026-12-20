@@ -4,7 +4,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
 ?>
 <section class="wrap lp-section lp-page-head">
   <h1>Jak začít</h1>
-  <p class="lead">Pět kroků od prvního kliknutí po web, který za výbor hlídá lhůty. Základ je zdarma a placené edice si můžete 60 dní vyzkoušet bez platby.</p>
+  <p class="lead">Tři kroky od prvního kliknutí po web, který za výbor hlídá lhůty. Základ je zdarma a placené edice si můžete 60 dní vyzkoušet bez platby.</p>
 </section>
 <section class="lpx-section">
   <div class="wrap narrow">

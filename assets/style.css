@@ -672,21 +672,12 @@ div.stat:hover { border-color: var(--line); }
 .savings details ul { margin: .5rem 0; }
 .lpx-hero-person { margin: .6rem 0 0; color: var(--muted); }
 .lpx-hero-person a { white-space: nowrap; }
-.signup-fork-title { font-size: 1.15rem; margin: 1.5rem 0 .25rem; }
-.signup-fork { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; align-items: stretch; }
-.signup-path { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; display: flex; flex-direction: column; gap: .6rem; }
-.signup-path-main { border-color: var(--primary); border-width: 2px; }
-.signup-path h3 { margin: 0; font-size: 1.1rem; }
-.signup-path p { margin: 0; }
-.signup-path .actions { margin-top: auto; }
-.signup-path-tag { font-size: .8rem; font-weight: 600; color: var(--primary); }
-.signup-path-tag-alt { color: var(--muted); }
-.signup-back { margin: .5rem 0 0; }
-.signup-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
-.signup-tile { display: flex; flex-direction: column; gap: .25rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: inherit; }
-.signup-tile strong { color: var(--primary); }
-.signup-tile span { color: var(--muted); font-size: .95rem; }
-.signup-tile:hover, .signup-tile:focus-visible { border-color: var(--primary); }
+.signup-manual-link { margin: .25rem 0 0; font-size: .95rem; }
+.signup-manual { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); }
+.signup-go, .signup-alt { display: grid; gap: .4rem; justify-items: start; margin-top: 1rem; }
+.signup-go p, .signup-alt p { margin: 0; }
+.signup-alt { padding-top: 1rem; border-top: 1px solid var(--line); }
+.signup-later { margin: 0; }
 .signup-panel { display: none; }
 .signup-panel:target, .signup-panel.is-open { display: block; }
 .signup-panel h3 { margin: 0 0 .5rem; }

@@ -382,7 +382,8 @@ if (isset($steps[$PATH])) {
         $pass = (string) ($_POST['password'] ?? '');
         $email = post('email');
         $person = mb_substr(post('person'), 0, 120);
-        $prep = post('mode') !== 'sam' && ($signup['ico'] ?? '') !== '';   // „Připravte nám web“ je hlavní cesta (i odeslání Enterem); bez IČO jen vlastní založení
+        // Od 12/2026 je hlavní cestou „Založit web hned“ (i odeslání Enterem); „Raději ho připravte za mě“ (mode=priprava) jen s IČO.
+        $prep = post('mode') === 'priprava' && ($signup['ico'] ?? '') !== '';
         $phone = mb_substr(post('phone'), 0, 30);
         // Převod starého webu za Vás je od 12/2026 jen v zaplacených edicích (migration_allowed); registrace vzniká ve Zdarma.
         $oldWeb = '';
@@ -503,7 +504,7 @@ if (isset($steps[$PATH])) {
     }
     // Poslední krok: členové výboru z veřejného rejstříku (jen jméno a funkce), načtené jednou za registraci.
     $officers = $step === 2 ? signup_officers() : [];
-    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'priprava']]);
+    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'sam']]);
     exit;
 }
 // Rozšíření veřejného webu služby: app/ext/site_*.php (stránka, kterou modul obslouží, skončí exit).

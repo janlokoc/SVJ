@@ -119,7 +119,16 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
     if (mb_strlen($needle) < 3) {
         return ['ok' => false, 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu' . ($firm ? '.' : ' či ulice.')];
     }
-    $data = ares_request('/ekonomicke-subjekty/vyhledat', ['obchodniJmeno' => $needle, 'start' => 0, 'pocet' => $limit] + ($firm ? [] : ['pravniForma' => [ARES_SVJ_FORM]]));
+    $base = ['start' => 0, 'pocet' => $limit] + ($firm ? [] : ['pravniForma' => [ARES_SVJ_FORM]]);
+    $data = [];
+    // „Zahradní Brno“ (12/2026): obec v názvu SVJ často není, ale je v sídle. Poslední slovo se proto nejdřív hledá v adrese
+    // sídla (filtr ARES sidlo.textovaAdresa) a zbytek v názvu; když to nic nenajde, hledá se celý text v názvu jako dřív.
+    if (!$firm && preg_match('/^(.{3,}?)\s+(\p{L}[\p{L}-]+)$/u', $needle, $split)) {
+        $data = ares_request('/ekonomicke-subjekty/vyhledat', ['obchodniJmeno' => $split[1], 'sidlo' => ['textovaAdresa' => $split[2]]] + $base);
+    }
+    if ($data !== null && empty($data['ekonomickeSubjekty'])) {   // null = ARES neodpovídá, druhý dotaz by jen čekal
+        $data = ares_request('/ekonomicke-subjekty/vyhledat', ['obchodniJmeno' => $needle] + $base);
+    }
     if ($data === null) {
         return ['ok' => false, 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
     }

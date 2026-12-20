@@ -25,9 +25,9 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <p class="lpx-lead">Pohlídá zákonné povinnosti výboru: shromáždění, vyúčtování služeb, měsíční informaci o spotřebě, revize a další. Bez platební karty a bez časového omezení.</p>
       <?php if ($open): /* Náhled podle IČO: návštěvník uvidí svůj dům dřív, než cokoli vyplní (app/ext/nahled_lib.php, assets/app.js). Bez skriptu formulář vede do registrace. */ ?>
       <form class="lpx-try" method="get" action="<?= url('/registrace') ?>" data-try="<?= url('/registrace/nahled') ?>" data-try-search="<?= url('/registrace/ares') ?>" data-hero-form>
-        <label for="try-q">Začněte svým domem: zadejte IČO nebo ulici z názvu SVJ</label>
+        <label for="try-q">Začněte svým domem: zadejte IČO, nebo ulici a obec</label>
         <div class="lpx-try-row">
-          <input type="search" id="try-q" name="ico" maxlength="120" placeholder="IČO, nebo ulice z názvu SVJ" autocomplete="off" enterkeyhint="search" data-try-q>
+          <input type="search" id="try-q" name="ico" maxlength="120" placeholder="IČO, nebo ulice a obec, např. Zahradní Brno" autocomplete="off" enterkeyhint="search" data-try-q>
           <button class="btn" type="submit" data-try-go>Založit web zdarma</button>
         </div>
         <p class="hint" data-try-status role="status" aria-live="polite">Název, sídlo a výbor načteme z veřejného rejstříku. Nejdřív uvidíte náhled, nic se tím nezakládá.</p>
@@ -105,7 +105,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   <div class="wrap">
     <h2>Založení zabere pár minut</h2>
     <ol class="lpx-auto lpx-auto-row">
-      <li><strong>Najdete své SVJ</strong> Zadáte IČO nebo ulici. Název, sídlo a výbor načteme z veřejného rejstříku.</li>
+      <li><strong>Najdete své SVJ</strong> Zadáte IČO nebo ulici a obec. Název, sídlo a výbor načteme z veřejného rejstříku.</li>
       <li><strong>Web hned běží</strong> Nic se neinstaluje. Jednotky, vlastníky a podíly načtete z katastru najednou.</li>
       <li><strong>Pozvete sousedy</strong> Pozvánku pošlete e-mailem, každý si nastaví vlastní heslo.</li>
     </ol>

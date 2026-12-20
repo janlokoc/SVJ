@@ -156,7 +156,7 @@ final class SignupWalkthroughTest extends TestCase
         $html = $this->signupStep(2, '');
         $field = 'name="slug" data-slug-fixed';
         $this->assertStringContainsString('value="testovaci-1"', $html);
-        $this->assertLessThan(strpos($html, 'Založit web zdarma'), strpos($html, $field), 'adresa je před tlačítkem');
+        $this->assertLessThan(strpos($html, 'Založit web hned'), strpos($html, $field), 'adresa je před tlačítkem');
         $this->assertStringNotContainsString('name="slug"', $this->signupStep(1, ''), 'krok 1 adresu webu nechce');
         $this->assertSame('testovaci-1', slug_input('Testovací 1'));
     }

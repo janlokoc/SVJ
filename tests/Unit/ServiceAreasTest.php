@@ -55,7 +55,7 @@ final class ServiceAreasTest extends TestCase
         $this->assertStringContainsString('"@type":"BreadcrumbList"', platform_seo_head('/funkce/finance', 'Finance domu'));
         $GLOBALS['PLATFORM_JSONLD'] = [];
         $html = $this->renderView('ext/oblasti/start', ['title' => 'Jak začít', 'steps' => service_start_steps(), 'open' => true, 'demo' => null]);
-        $this->assertSame(5, substr_count($html, '<li><h2 class="h3">'));
+        $this->assertSame(3, substr_count($html, '<li><h2 class="h3">'), 'stejné tři kroky jako na úvodu');
         $this->assertSame('HowTo', $GLOBALS['PLATFORM_JSONLD'][0]['@type']);
         $GLOBALS['PLATFORM_JSONLD'] = [];
     }

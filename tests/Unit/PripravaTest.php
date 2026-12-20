@@ -167,7 +167,7 @@ final class PripravaTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $site = (string) file_get_contents($root . '/app/platform_site.php');
-        $this->assertStringContainsString("\$prep = post('mode') !== 'sam' && (\$signup['ico'] ?? '') !== '';", $site, 'bez IČO jen vlastní založení');
+        $this->assertStringContainsString("\$prep = post('mode') === 'priprava' && (\$signup['ico'] ?? '') !== '';", $site, 'bez IČO jen vlastní založení');
         $this->assertStringContainsString('prep_request($signup', $site);
         $this->assertStringContainsString("strcasecmp(\$vp[1], (string) \$inv['email']) === 0", (string) file_get_contents($root . '/app/routes_public.php'), 'pozvánka zakladatele zveřejní web');
         $this->assertStringContainsString("!empty(\$_SESSION['prep']) && (!function_exists('prep_open') || !prep_open(TENANT))", (string) file_get_contents($root . '/app/lib.php'), 'vstup přípravy končí odesláním odkazu');
@@ -188,11 +188,11 @@ final class PripravaTest extends TestCase
         $this->assertStringContainsString('name="mode" value="priprava"', $html);
         $this->assertStringNotContainsString('name="old_web"', $html, 'převod starého webu za Vás je od 12/2026 jen v zaplacených edicích');
         $this->assertStringContainsString('převedete sami s AI asistentem', $html);
-        $this->assertLessThan(strpos($html, 'value="sam"'), strpos($html, 'value="priprava"'), 'příprava je první (i pro Enter)');
+        $this->assertLessThan(strpos($html, 'value="priprava"'), strpos($html, 'value="sam"'), 'od 12/2026 je první „Založit web hned“ (i pro Enter)');
         $vars['s']['ico'] = '';
         $html = $render($vars);
         $this->assertStringNotContainsString('value="priprava"', $html, 'bez IČO se příprava nenabízí');
-        $this->assertStringContainsString('name="password" minlength="10" autocomplete="new-password" required', $html);
+        $this->assertStringContainsString('name="password" minlength="10" required autocomplete="new-password"', $html);
         $done = (function () {
             $done = ['name' => 'SVJ Test', 'site' => 'https://test.example', 'email' => 'a@example.org', 'due' => '2026-12-14', 'old_web' => 'https://stary.cz'];
             ob_start();
