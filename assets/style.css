@@ -3797,3 +3797,17 @@ td.is-debt small { display: block; font-weight: 400; }
   .site-nav .nav-group + li:not(.nav-group) { margin-top: .5rem; }
 }
 @media (min-width: 1101px) and (max-width: 1300px) { .site-nav > ul > li > a, .site-nav .nav-group > details > summary { padding-inline: .55rem; } .site-nav .nav-group > details > summary { gap: .25rem; } }
+
+/* Formulář uživatele – „Kdo to je“ a Další možnosti (12/2026) */
+.who-pick { gap: .55rem; }
+.who-pick legend { font-weight: 600; }
+.who-pick .check small { display: block; color: var(--muted); font-weight: 400; }
+.who-pick .who-summary { margin: .3rem 0 0; }
+details.form-more { border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1.1rem; }
+details.form-more > summary { cursor: pointer; font-weight: 600; }
+details.form-more[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+details.form-more[open] > summary { margin-bottom: .2rem; }
+/* Kontakty v administraci: výbor z uživatelů s funkcí */
+.board-table input[type=text], .board-table input[type=tel], .board-table input[type=email] { min-height: 38px; padding: .35rem .55rem; }
+.board-table .check { display: flex; gap: .4rem; align-items: center; font-weight: 500; }
+.contact-review { border-left: 4px solid var(--warn); }

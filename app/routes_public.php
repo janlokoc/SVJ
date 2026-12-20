@@ -152,14 +152,13 @@ $route('GET', '/soubor/(\d+)', function (int $id) {
 });
 
 $route('GET', '/kontakty', function () {
+    // Výbor z účtů s funkcí (board_people převede i ruční kontakty výboru); telefon a e-mail jen ty, které výbor zveřejnil.
+    $people = board_people();
     $groups = [];
     foreach (all('SELECT * FROM contacts ORDER BY sort, id') as $c) {
         $groups[$c['grp']][] = $c;
     }
-    $bodies = all("SELECT u.id, u.name, u.email, u.position, " . units_sql('u') . " units FROM users u WHERE u.active = 1 AND u.position <> '' ORDER BY u.name");
-    usort($bodies, fn($a, $b) => array_search($a['position'], array_keys(POSITIONS), true) <=> array_search($b['position'], array_keys(POSITIONS), true));
-    // Výbor jednou: lidé s funkcí spojení s ručními kontakty výboru (e-mail z účtu se jen porovná, neukazuje se).
-    render('contacts', ['title' => 'Kontakty', 'groups' => $groups, 'board' => contacts_board($bodies, $groups['vybor'] ?? [])]);
+    render('contacts', ['title' => 'Kontakty', 'groups' => $groups, 'board' => contacts_board($people, $groups['vybor'] ?? [])]);
 });
 
 $route('GET', '/prihlaseni', function () {

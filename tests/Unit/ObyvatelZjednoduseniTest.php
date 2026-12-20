@@ -283,29 +283,30 @@ final class ObyvatelZjednoduseniTest extends TestCase
 
     public function testBoardIsListedOncePerPerson(): void
     {
-        $bodies = [['id' => 5, 'name' => 'Jana Výborová', 'email' => 'jana@example.cz', 'position' => 'predseda', 'units' => 'A/1'],
-            ['id' => 6, 'name' => 'Ing. Petr Novák', 'email' => 'petr@example.cz', 'position' => 'clen_kk', 'units' => ''],
-            ['id' => 7, 'name' => 'Eva Svobodová', 'email' => 'eva@example.cz', 'position' => 'clen_vyboru', 'units' => '']];
-        $manual = [['role' => 'Předsedkyně', 'name' => 'Výborová Jana', 'phone' => '602 111 222', 'email' => 'vybor@example.cz', 'note' => 'Vchod A'],
-            ['role' => 'Člen výboru', 'name' => 'P. Novák', 'phone' => '603 000 000', 'email' => 'PETR@example.cz', 'note' => ''],
-            ['role' => 'Správce budovy', 'name' => 'Karel Ruční', 'phone' => '', 'email' => 'karel@example.cz', 'note' => '']];
-        $b = contacts_board($bodies, $manual);
+        // Od 12/2026 se výbor sestavuje z účtů s funkcí; telefon a e-mail jen zveřejněné (board_contacts, KontaktyVyborTest).
+        $people = [['id' => 5, 'name' => 'Jana Výborová', 'email' => 'jana@example.cz', 'phone' => '602 111 222', 'position' => 'predseda', 'units' => 'A/1',
+                'show_phone' => 1, 'show_email' => 1, 'pub_phone' => '', 'pub_email' => 'vybor@example.cz', 'note' => 'Vchod A'],
+            ['id' => 6, 'name' => 'Ing. Petr Novák', 'email' => 'petr@example.cz', 'phone' => '603 000 000', 'position' => 'clen_kk', 'units' => '',
+                'show_phone' => 1, 'show_email' => 0, 'pub_phone' => '', 'pub_email' => '', 'note' => ''],
+            ['id' => 7, 'name' => 'Eva Svobodová', 'email' => 'eva@example.cz', 'phone' => '604 000 000', 'position' => 'clen_vyboru', 'units' => '']];
+        $manual = [['role' => 'Správce budovy', 'name' => 'Karel Ruční', 'phone' => '', 'email' => 'karel@example.cz', 'note' => '']];
+        $b = contacts_board($people, $manual);
         $this->assertSame(['Jana Výborová', 'Eva Svobodová', 'Karel Ruční'], array_column($b['board'], 'name'));
         $this->assertSame(['Ing. Petr Novák'], array_column($b['kk'], 'name'));
-        $this->assertSame(['Předseda výboru', '602 111 222', 'vybor@example.cz', 'Vchod A', 5], [$b['board'][0]['role'], $b['board'][0]['phone'], $b['board'][0]['email'], $b['board'][0]['note'], $b['board'][0]['user_id']], 'podle jména (jiné pořadí slov)');
-        $this->assertSame(['603 000 000', 'PETR@example.cz'], [$b['kk'][0]['phone'], $b['kk'][0]['email']], 'podle e-mailu');
-        $this->assertSame(['', ''], [$b['board'][1]['phone'], $b['board'][1]['email']], 'e-mail z účtu se nezveřejní');
+        $this->assertSame(['Předseda výboru', '602 111 222', 'vybor@example.cz', 'Vchod A', 5], [$b['board'][0]['role'], $b['board'][0]['phone'], $b['board'][0]['email'], $b['board'][0]['note'], $b['board'][0]['user_id']], 'zveřejněno, jiný e-mail pro web');
+        $this->assertSame(['603 000 000', ''], [$b['kk'][0]['phone'], $b['kk'][0]['email']], 'telefon z účtu ano, e-mail nezveřejněn');
+        $this->assertSame(['', ''], [$b['board'][1]['phone'], $b['board'][1]['email']], 'bez nastavení se nic nezveřejní');
         $this->assertSame(0, $b['board'][2]['user_id'], 'ruční kontakt bez účtu zůstává');
 
-        // Stránka: každé jméno jednou, „Napsat zprávu“ jen přihlášenému, e-mail účtu nikde.
+        // Stránka: každé jméno jednou, „Napsat zprávu“ jen přihlášenému, nezveřejněný e-mail účtu nikde.
         $groups = ['vybor' => $manual, 'havarie' => [['role' => '', 'name' => 'Havárie s.r.o.', 'phone' => '800 100 200', 'email' => '', 'note' => '']]];
         $html = $this->view('contacts', ['groups' => $groups, 'board' => $b]);
         $this->assertSame(1, substr_count($html, 'Výborová'));
         $this->assertSame(1, substr_count($html, 'Novák'));
         $this->assertSame(1, substr_count($html, '<h2>Výbor SVJ</h2>'));
-        $this->assertStringNotContainsString('Kdo je kdo', $html);
         $this->assertStringNotContainsString('jana@example.cz', $html);
         $this->assertStringNotContainsString('eva@example.cz', $html);
+        $this->assertStringNotContainsString('604 000 000', $html);
         $this->assertStringNotContainsString('Napsat zprávu', $html, 'nepřihlášený');
         $this->assertStringNotContainsString('jednotka A/1', $html, 'jednotku vidí jen přihlášení');
         $this->assertStringContainsString('Havárie s.r.o.', $html);
@@ -321,12 +322,9 @@ final class ObyvatelZjednoduseniTest extends TestCase
 
     public function testDemoHouseContactsHaveNoDuplicateBoardMember(): void
     {
-        $groups = [];
-        foreach (all('SELECT * FROM contacts ORDER BY sort, id') as $c) {
-            $groups[$c['grp']][] = $c;
-        }
-        $bodies = all("SELECT u.id, u.name, u.email, u.position, '' units FROM users u WHERE u.active = 1 AND u.position <> ''");
-        $b = contacts_board($bodies, $groups['vybor'] ?? []);
+        $people = board_people();   // převede i ruční kontakty výboru ukázkového domu
+        $loose = all("SELECT * FROM contacts WHERE grp = 'vybor'");
+        $b = contacts_board($people, $loose);
         $names = array_map('contact_name_key', array_column(array_merge($b['board'], $b['kk']), 'name'));
         $this->assertSame(count($names), count(array_unique($names)), 'každý člověk jednou');
         $this->assertSame('jana vyborova', contact_name_key('Ing. Výborová  Jana'));

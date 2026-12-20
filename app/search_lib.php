@@ -656,7 +656,7 @@ function site_search_pass(array $terms, array $mark, array &$seen): array
     }
     if (feature_on('kontakty')) {
         $rows = [];
-        foreach (all('SELECT * FROM contacts') as $r) {
+        foreach (array_merge(board_public_contacts(), all("SELECT * FROM contacts WHERE grp <> 'vybor'")) as $r) {   // výbor z účtů s funkcí, jen zveřejněné údaje
             if (($s = $hit([$r['name'], $r['role'] . ' ' . $r['note'] . ' ' . $r['phone'] . ' ' . $r['email']])) !== null) {
                 $rows[] = [$r['name'], '/kontakty', search_snippet(trim($r['role'] . ' · ' . $r['phone'] . ' · ' . $r['note'], ' ·'), $terms), CONTACT_GROUPS[$r['grp']] ?? '', $s];
             }

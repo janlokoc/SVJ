@@ -218,7 +218,7 @@ function assistant_sources(string $q, int $max = 6): array
         }
     }
     if (feature_on('kontakty')) {
-        $lines = array_map(fn($c) => (CONTACT_GROUPS[$c['grp']] ?? '') . ': ' . $c['name'] . ($c['role'] ? ' (' . $c['role'] . ')' : '') . ($c['phone'] ? ', tel. ' . $c['phone'] : '') . ($c['note'] ? ' – ' . $c['note'] : ''), all('SELECT * FROM contacts ORDER BY sort, id'));
+        $lines = array_map(fn($c) => (CONTACT_GROUPS[$c['grp']] ?? '') . ': ' . $c['name'] . ($c['role'] ? ' (' . $c['role'] . ')' : '') . ($c['phone'] ? ', tel. ' . $c['phone'] : '') . ($c['note'] ? ' – ' . $c['note'] : ''), array_merge(board_public_contacts(), all("SELECT * FROM contacts WHERE grp <> 'vybor' ORDER BY sort, id")));
         if ($lines) {
             $chunk('Kontakty', '/kontakty', "Kontakty na výbor, správu a havarijní služby:\n" . implode("\n", $lines), 1);
         }

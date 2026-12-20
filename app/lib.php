@@ -121,6 +121,66 @@ function can_view_admin(): bool
 const POSITIONS = ['' => '– bez funkce –', 'predseda_svj' => 'Předseda společenství', 'predseda' => 'Předseda výboru', 'mistopredseda' => 'Místopředseda výboru', 'clen_vyboru' => 'Člen výboru',
     'predseda_kk' => 'Předseda kontrolní komise', 'clen_kk' => 'Člen kontrolní komise', 'spravce_domu' => 'Správce domu'];
 
+// ---------- „Kdo to je“: jeden výběr místo role, vztahu k domu a funkce (12/2026) ----------
+// Formulář uživatele nabízí jednu volbu; role (users.role), vztah k domu (users.kind) a funkce (users.position) se z ní
+// dopočítají a ukládají do stávajících sloupců. Stávající účty se zobrazí podle uložených hodnot (user_who).
+
+const WHO = ['owner' => 'Vlastník', 'tenant' => 'Nájemník', 'board' => 'Člen výboru', 'chair' => 'Předseda výboru', 'kk' => 'Člen kontrolní komise', 'admin' => 'Správce webu (bez bytu)'];
+const WHO_HINTS = ['owner' => 'má byt v domě (bydlí v něm, nebo ho pronajímá)', 'tenant' => 'bydlí v bytě v nájmu; zprávy jen pro vlastníky nedostává',
+    'board' => 'spravuje dům; může zároveň vlastnit byt', 'chair' => 'vede výbor; může zároveň vlastnit byt', 'kk' => 'kontroluje výbor; administraci vidí jen pro čtení',
+    'admin' => 'např. správcovská firma nebo pomocník s webem'];
+/** Funkce, které k volbě patří (users.position); první je výchozí, ostatní jsou v „Další možnosti“. */
+const WHO_POSITIONS = ['owner' => ['', 'spravce_domu'], 'tenant' => ['', 'spravce_domu'], 'board' => ['clen_vyboru', 'mistopredseda'], 'chair' => ['predseda', 'predseda_svj'],
+    'kk' => ['clen_kk', 'predseda_kk'], 'admin' => ['', 'spravce_domu']];
+/** Přístup do administrace (users.role) – v „Další možnosti“; u nového účtu se dopočítá z volby (WHO_ACCESS). */
+const ACCESS = ['resident' => 'Bez administrace (obyvatel)', 'kontrola' => 'Administrace jen pro čtení', 'admin' => 'Spravuje web (upravuje obsah a účty)'];
+const WHO_ACCESS = ['owner' => 'resident', 'tenant' => 'resident', 'board' => 'admin', 'chair' => 'admin', 'kk' => 'kontrola', 'admin' => 'admin'];
+
+/** „Kdo to je“ podle uložených hodnot účtu. $hasUnits: má účet přiřazenou jednotku. */
+function user_who(array $u, bool $hasUnits): string
+{
+    $pos = (string) ($u['position'] ?? '');
+    foreach (['chair', 'board', 'kk'] as $who) {
+        if ($pos !== '' && in_array($pos, WHO_POSITIONS[$who], true)) {
+            return $who;
+        }
+    }
+    if (($u['role'] ?? '') === 'admin' && !$hasUnits) {
+        return 'admin';
+    }
+    return ($u['kind'] ?? '') === 'tenant' ? 'tenant' : 'owner';
+}
+/**
+ * Volba „Kdo to je“ → hodnoty k uložení ['role', 'kind', 'position']. $access je klíč z ACCESS, nebo '' (podle volby –
+ * u nového účtu). $position je přesná funkce z „Další možnosti“ (platí, jen když k volbě patří). $current jsou uložené
+ * hodnoty upravovaného účtu ([] u nového): funkce a vztah k domu se bez důvodu nemění.
+ * Správce webu (role admin) vznikne jen volbou „Správce webu“, výslovným přístupem „Spravuje web“, nebo u nového účtu
+ * s volbou výbor/předseda – formulář smí odeslat jen správce webu (require_admin).
+ */
+function user_who_fields(string $who, string $access, string $position, array $current = []): array
+{
+    $who = isset(WHO[$who]) ? $who : 'owner';
+    $allowed = WHO_POSITIONS[$who];
+    $pos = in_array($position, $allowed, true) ? $position : (in_array((string) ($current['position'] ?? '-'), $allowed, true) ? (string) $current['position'] : $allowed[0]);
+    $role = $who === 'admin' ? 'admin' : (isset(ACCESS[$access]) ? $access : WHO_ACCESS[$who]);
+    $kind = match ($who) {
+        'owner', 'tenant' => $who,
+        default => isset(KINDS[$current['kind'] ?? '']) ? (string) $current['kind'] : 'owner',
+    };
+    return ['role' => $role, 'kind' => $kind, 'position' => $pos];
+}
+/** Text do seznamu uživatelů: funkce (nebo volba Kdo to je) a přístup do administrace, když není běžný. */
+function user_who_label(array $u, bool $hasUnits): string
+{
+    $who = user_who($u, $hasUnits);
+    $label = ($u['position'] ?? '') !== '' ? (POSITIONS[$u['position']] ?? WHO[$who]) : WHO[$who];
+    $role = (string) ($u['role'] ?? 'resident');
+    if ($who === 'admin' || $role === WHO_ACCESS[$who]) {
+        return $label;
+    }
+    return $label . ' · ' . ['resident' => 'bez administrace', 'kontrola' => 'administrace jen pro čtení', 'admin' => 'spravuje web'][$role];
+}
+
 // ---------- Databáze ----------
 
 /** Nastavení ze souboru storage/config.php (viz config.example.php); bez něj se použije SQLite. */
@@ -2960,6 +3020,44 @@ function user_create_new(array $args): array
     audit('user_created', $args[1] . ' · ' . $args[2] . ' · pozvánka e-mailem');
     [$sent, $link] = send_account_invite(one('SELECT * FROM users WHERE id = ?', [$id]));
     return $sent ? [$id, 'invite', ''] : [$id, 'link', $link];
+}
+/**
+ * Vlastník z formuláře jednotky (12/2026): e-mail vyplněný u jednotky rovnou založí účet vlastníka a pošle pozvánku –
+ * přidání vlastníka s jednotkou je jeden formulář. Kontrola před uložením jednotky: chyba (text), nebo null.
+ * Účet se zakládá vždy jako obyvatel (role resident, vlastník) – oprávnění správce tudy vzniknout nemůže.
+ */
+function unit_owner_invite_error(string $name, string $email): ?string
+{
+    if ($email === '') {
+        return null;
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return 'E-mail vlastníka nemá správný tvar.';
+    }
+    $existing = one('SELECT kind, active FROM users WHERE email = ?', [$email]);
+    if ($existing) {
+        return $existing['kind'] === 'tenant' ? 'Účet s e-mailem ' . $email . ' už existuje a je veden jako nájemník. Vlastníka s tímto e-mailem tudy přidat nejde – upravte účet v Uživatelích.' : null;
+    }
+    if ($name === '') {
+        return 'Vyplňte jméno vlastníka – web mu s ním založí účet.';
+    }
+    return plan_limit_error('users');
+}
+/**
+ * Založí (nebo najde) účet vlastníka s e-mailem a přiřadí ho k jednotce; nový účet dostane pozvánku e-mailem.
+ * Vrací [id účtu, 'invite' | 'link' | 'existing', odkaz při neodeslaném e-mailu]. Volat až po unit_owner_invite_error().
+ */
+function unit_owner_invite(int $unitId, string $name, string $email): array
+{
+    $id = (int) val('SELECT id FROM users WHERE email = ?', [$email]);
+    $how = 'existing';
+    $link = '';
+    if (!$id) {
+        [$id, $how, $link] = user_create_new([$name, $email, 'resident', '', 1, 'owner', 1, '']);
+        q('UPDATE users SET invited_by = ? WHERE id = ?', [user()['id'] ?? null, $id]);
+    }
+    q('INSERT OR IGNORE INTO user_units (user_id, unit_id) VALUES (?,?)', [$id, $unitId]);
+    return [$id, $how, $link];
 }
 function parse_user_import(string $text): array
 {
