@@ -6,17 +6,16 @@ declare(strict_types=1);
  * udělat jako první. Skládá jen to, co konzole už ví (console_overview(), operator_todo(), agents_overview(),
  * visits_funnel(), uptime_data()) – nic nového neukládá a nikam nevolá. Vzhled sdílí s kokpitem výboru (.kok-*).
  *
- *  - Čeká na Vás: nejvýš KONZOLE_KOKPIT_MAX konkrétních věcí, nejdřív ty, na které čeká zákazník nebo nasazení.
- *  - Čtyři oblasti se semaforem (Zákazníci, Obchod a peníze, Podpora a vývoj, Provoz).
+ *  - Čeká na Vás: jediný seznam úkolů. Prvních KONZOLE_KOKPIT_MAX je vidět hned, zbytek pod „Další položky“; počet
+ *    v nadpisu je počet všech položek. Čísla v položkách jsou tatáž jako odznaky v menu (console_counts()).
  *  - Cesta k platícímu zákazníkovi: návštěvy → registrace → weby → zkoušejí → platí.
- *  - Co běží samo: agenti, denní úlohy, měření dostupnosti.
+ *  - Co běží samo: agenti, denní úlohy, měření dostupnosti, nasazování a servisní okno.
+ * Karty oblastí se semaforem (12/2026 zrušeny): opakovaly položky z Čeká na Vás, nebo jen říkaly „V pořádku“.
  */
 const KONZOLE_KOKPIT_MAX = 6;
-const KONZOLE_KOKPIT_AREAS = ['zakaznici' => ['Zákazníci', '/'], 'obchod' => ['Obchod a peníze', '/platby'],
-    'podpora' => ['Podpora a vývoj', '/hlaseni'], 'provoz' => ['Provoz', '/provoz']];
 const KONZOLE_KOKPIT_LEVEL = ['must' => 'Hned', 'wait' => 'Čeká', 'ok' => 'V pořádku'];
 
-/** Jedna věc k řešení: [oblast, úroveň must|wait, nadpis, proč, odkaz]. */
+/** Jedna věc k řešení: [oblast menu (klíč CONSOLE_AREAS), úroveň must|wait, nadpis, proč, odkaz]. */
 function konzole_kokpit_item(string $area, string $level, string $title, string $why, string $href): array
 {
     return compact('area', 'level', 'title', 'why', 'href');
@@ -89,8 +88,7 @@ function konzole_kokpit_items(array $o): array
         $it[] = konzole_kokpit_item('podpora', 'wait', $n($c['proposals'], 'návrh zlepšení čeká', 'návrhy zlepšení čekají', 'návrhů zlepšení čeká') . ' na rozhodnutí',
             'Stavitel staví jen to, co schválíte.', '/navrhy');
     }
-    // Dlouhodobé úkoly z „Co je potřeba zařídit“ sem nepatří – nečekají na akci teď; karta Podpora a vývoj je ukáže šedě
-    // jako „N ve frontě“ (stejně jako menu).
+    // Dlouhodobé úkoly z „Co je potřeba zařídit“ sem nepatří – nečekají na akci teď; menu je ukazuje šedě jako „N ve frontě“.
     if ($c['law'] > 0) {
         $it[] = konzole_kokpit_item('podpora', 'wait', $n($c['law'], 'kandidát', 'kandidáti', 'kandidátů') . ' na legislativní novinku',
             'Po schválení se novinka ukáže výborům.', '/legislativa');
@@ -122,8 +120,8 @@ function konzole_kokpit_path(array $o): array
     return $steps;
 }
 
-/** Co běží samo: [název, stav on|bad|off, věta]. */
-function konzole_kokpit_auto(): array
+/** Co běží samo: [název, stav on|bad|off, věta]. $o = console_overview() (live, maint – nepovinné). */
+function konzole_kokpit_auto(array $o = []): array
 {
     $out = [];
     foreach (function_exists('agents_overview') ? agents_overview() : [] as $a) {
@@ -145,28 +143,26 @@ function konzole_kokpit_auto(): array
     } else {
         $out[] = ['Měření dostupnosti', 'off', 'čísla nejsou k dispozici'];
     }
+    // Dříve samostatná karta Provoz na Přehledu: nasazení čeká na konec online shromáždění, ohlášené servisní okno.
+    $out[] = ['Nasazování', !empty($o['live']) ? 'off' : 'on',
+        !empty($o['live']) ? 'probíhá online shromáždění – nasazení počká, až skončí' : 'žádné online shromáždění neprobíhá, nasazení nic nebrzdí'];
+    $maint = $o['maint'] ?? null;
+    $out[] = ['Servisní okno', $maint ? 'on' : 'off',
+        $maint ? 'ohlášené ' . cz_datetime((string) $maint['from']) . ' – ' . cz_datetime((string) $maint['to']) : 'žádné není ohlášené'];
     return $out;
 }
 
-/** Data kokpitu pro app/views/platform/_kokpit.php. $o = console_overview(). */
+/** Data kokpitu pro app/views/platform/_kokpit.php. $o = console_overview() (stačí 'numbers'). */
 function konzole_kokpit(array $o): array
 {
     $items = konzole_kokpit_items($o);
-    $c = console_counts();
-    $areas = [];
-    foreach (KONZOLE_KOKPIT_AREAS as $key => [$label, $href]) {
-        $mine = array_values(array_filter($items, fn($i) => $i['area'] === $key));
-        // 'due' = totéž číslo jako odznak oblasti v menu (console_area_due), 'queue' = dlouhodobé úkoly ve frontě.
-        $areas[$key] = ['label' => $label, 'href' => $href, 'count' => count($mine), 'top' => $mine[0] ?? null,
-            'due' => console_area_due($key, $c), 'queue' => $key === 'podpora' ? (int) ($c['todo_queue'] ?? 0) : 0,
-            'level' => !$mine ? 'ok' : (in_array('must', array_column($mine, 'level'), true) ? 'must' : 'wait')];
-    }
     return [
         'waiting' => array_slice($items, 0, KONZOLE_KOKPIT_MAX),
+        'rest' => array_slice($items, KONZOLE_KOKPIT_MAX),
         'more' => max(0, count($items) - KONZOLE_KOKPIT_MAX),
         'all' => count($items),
-        'areas' => $areas,
         'path' => konzole_kokpit_path($o),
-        'auto' => konzole_kokpit_auto(),
+        'auto' => konzole_kokpit_auto($o),
+        'version' => (string) ($o['version'] ?? ''),
     ];
 }

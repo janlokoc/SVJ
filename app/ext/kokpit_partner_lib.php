@@ -7,13 +7,14 @@ declare(strict_types=1);
  * billing_state(), partner_open_payment(), žádosti obyvatel) – nic neukládá a nikam nevolá. Vzhled sdílí s kokpitem
  * výboru a provozovatele (.kok-*).
  *
- *  - Čeká na Vás: nejvýš PARTNER_KOKPIT_MAX konkrétních věcí s domem, nejdřív po termínu, pak tento týden.
- *  - Čtyři oblasti se semaforem (Hlášení, Revize a termíny, Žádosti a domy, Fakturace).
+ *  - Čeká na Vás: jediný seznam úkolů – konkrétní věci s domem, nejdřív po termínu, pak tento týden. Prvních
+ *    PARTNER_KOKPIT_MAX je vidět hned, zbytek pod „Další položky“; počet v nadpisu je počet všech položek.
+ * Pod kokpitem zůstávají jen čísla a tabulka domů (app/views/partner/overview.php). Karty oblastí se semaforem
+ * (12/2026 zrušeny) opakovaly položky z Čeká na Vás, nebo jen říkaly „V pořádku“.
  */
 const PARTNER_KOKPIT_MAX = 6;
-const PARTNER_KOKPIT_AREAS = ['hlaseni' => ['Hlášení z domů', '/hlaseni'], 'terminy' => ['Revize a termíny', '/kalendar'],
-    'domy' => ['Žádosti a domy', '/zadosti'], 'fakturace' => ['Fakturace', '/fakturace']];
-const PARTNER_KOKPIT_LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'wait' => 'Čeká', 'ok' => 'V pořádku'];
+const PARTNER_KOKPIT_AREAS = ['hlaseni', 'terminy', 'domy', 'fakturace'];   // druh položky (oblast portálu); karty oblastí už nejsou
+const PARTNER_KOKPIT_LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'wait' => 'Čeká'];
 const PARTNER_KOKPIT_RANK = ['late' => 0, 'week' => 1, 'wait' => 2];
 
 /** Kolik žádostí obyvatel čeká na vyřízení ve všech domech (stejný zdroj jako stránka Žádosti obyvatel). */
@@ -93,16 +94,11 @@ function partner_kokpit_items(array $partner, array $houses, array $rows, ?strin
 function partner_kokpit(array $partner, array $houses, array $rows, ?string $today = null): array
 {
     $items = partner_kokpit_items($partner, $houses, $rows, $today);
-    $areas = [];
-    foreach (PARTNER_KOKPIT_AREAS as $key => [$label, $href]) {
-        $mine = array_values(array_filter($items, fn($i) => $i['area'] === $key));
-        $areas[$key] = ['label' => $label, 'href' => $href, 'count' => count($mine), 'top' => $mine[0] ?? null, 'level' => $mine ? $mine[0]['level'] : 'ok'];
-    }
     return [
         'waiting' => array_slice($items, 0, PARTNER_KOKPIT_MAX),
+        'rest' => array_slice($items, PARTNER_KOKPIT_MAX),
         'more' => max(0, count($items) - PARTNER_KOKPIT_MAX),
         'all' => count($items),
-        'areas' => $areas,
         'houses' => count(array_filter($houses, fn($h) => ($h['partner_status'] ?? '') === 'active')),
     ];
 }
