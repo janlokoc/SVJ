@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.20.3', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Přehlednější menu a přehled', 'items' => [
+    ['version' => '2026.12.20.3', 'date' => '2026-12-20', 'title' => 'Přehlednější menu a přehled', 'items' => [
         ['new', 'Přehled administrace začíná rychlými akcemi a ukazuje pět nejnaléhavějších věcí z Co je potřeba. Stejná věc se na něm už neopakuje několikrát.'],
         ['new', 'Rok výboru a průvodce nastavením webu jsou na stránce Co je potřeba. Předplatné je v Nastavení vedle Kreditu služeb a Plán oprav v Technické správě vedle Revizí.'],
         ['new', 'Na stránce Platby je jedno tlačítko Aktualizovat stav plateb: z účetnictví, nahraným výpisem, nebo automaticky z banky. Nastavení banky je jen v Bankovních účtech a stránka Plateb je o polovinu kratší.'],
