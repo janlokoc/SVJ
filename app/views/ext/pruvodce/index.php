@@ -9,7 +9,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
 <section class="lpx-section">
   <div class="wrap">
     <ul class="area-links">
-      <?php foreach (PRUVODCE as $ps => $pa): ?><li><a href="<?= url('/pruvodce/' . $ps) ?>"><?= icon('doc') ?><span><strong><?= e($pa[0]) ?></strong><small><?= e($pa[1]) ?></small></span></a></li><?php endforeach ?>
+      <?php foreach (PRUVODCE as $ps => $pa): ?><li><a href="<?= url('/pruvodce/' . $ps) ?>"><?php $fotoSeznam = pruvodce_foto($ps); ?><?php if ($fotoSeznam): ?><img class="guide-thumb" src="<?= e(asset($fotoSeznam['src'])) ?>" alt="" loading="lazy" decoding="async"><?php else: ?><?= icon('doc') ?><?php endif ?><span><strong><?= e($pa[0]) ?></strong><small><?= e($pa[1]) ?></small></span></a></li><?php endforeach ?>
     </ul>
     <p class="muted">Články jsou obecné vysvětlení, ne právní rada. Vždy platí i stanovy Vašeho společenství. Vzory dokumentů (pozvánka, plná moc, prezenční listina, lístek per rollam, zápis) máte v administraci webu domu, i v edici Zdarma. <a href="<?= url('/registrace') ?>">Založit web zdarma</a></p>
   </div>
