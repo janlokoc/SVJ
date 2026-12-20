@@ -163,3 +163,37 @@ const PRUVODCE = [
         [['Lidé a jednotky na webu domu', '/funkce/lide-a-jednotky']],
         'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.); § 11 a § 25 jsou ze zákona č. 304/2013 Sb., o veřejných rejstřících.'],
 ];
+
+/** Fotky k článkům průvodce (assets/pruvodce/{slug}.jpg) s popisem pro čtečky obrazovky. */
+const PRUVODCE_FOTO = [
+    'usnasenischopnost-a-nahradni-shromazdeni' => 'Dokumenty s tabulkou na kulatém stolku',
+    'hlasovani-per-rollam' => 'Ruka vhazuje hlasovací lístek do urny',
+    'svolani-shromazdeni' => 'Ruka vkládá papír do obálky, jako při rozesílání pozvánky',
+    'online-a-hybridni-shromazdeni' => 'Žena sleduje videohovor na notebooku u stolu',
+    'informace-o-spotrebe-tepla-a-vody' => 'Měřidla na potrubí v technické místnosti',
+    'odectova-firma-neposila-data' => 'Vodoměr s odečtem stavu v metrech krychlových',
+    'vzor-oznameni-o-informaci-o-spotrebe' => 'Dopisy, obálky a razítko na psacím stole',
+    'dalkove-odecty-kontrola-a-pokuty' => 'Řady serverových racků v datovém centru',
+    'vyuctovani-sluzeb' => 'Kalkulačka a pero na tabulce s čísly',
+    'prispevky-na-spravu-domu' => 'Mince ve skleněné nádobě',
+    'dluhy-pri-prodeji-bytu' => 'Dřevěný model domu, klíče a smlouva na stole',
+    'odmeny-vyboru-a-jmhz' => 'Bankovka vyčnívající z červené obálky',
+    'predani-agendy-novemu-vyboru' => 'Ruce předávají dokumenty přes stůl',
+    'zapis-zmen-do-rejstriku' => 'Razítko a vosk na papíře',
+    'kontrola-systemu-vytapeni' => 'Technik kontroluje kotel v dílně',
+    'povinne-revize-a-kontroly' => 'Elektrikář kontroluje rozvaděč ve zdi domu',
+    'pojisteni-bytoveho-domu' => 'Žena drží složku s pojistnou smlouvou a klíče',
+    'ucetni-zaverka-a-sbirka-listin' => 'Kalkulačka a graf na finanční zprávě',
+    'osobni-udaje-v-svj' => 'Černobílý záběr bezpečnostní kamery na budově',
+    'namitky-ve-stavebnim-rizeni' => 'Zedník staví zeď na stavbě',
+    'zmena-stanov-svj' => 'Ruka podepisuje dokument perem',
+    'oznamovaci-povinnosti-vlastnika' => 'Pár sedí mezi krabicemi při stěhování',
+    'vybor-a-kontrolni-komise' => 'Zápisník, pera a hrnek na psacím stole',
+];
+
+/** Fotka článku průvodce, nebo null, když ji článek nemá. */
+function pruvodce_foto(string $slug): ?array
+{
+    if (!isset(PRUVODCE_FOTO[$slug])) return null;
+    return ['src' => 'pruvodce/' . $slug . '.jpg', 'alt' => PRUVODCE_FOTO[$slug]];
+}

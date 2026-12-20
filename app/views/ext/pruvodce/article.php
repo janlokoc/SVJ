@@ -13,6 +13,9 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
 <article class="wrap lp-section narrow guide-article">
   <h1><?= e($aTitle) ?></h1>
   <p class="lead"><?= e($aDesc) ?></p>
+  <?php $foto = pruvodce_foto($slug); if ($foto): ?>
+  <figure class="guide-foto"><img src="<?= e(asset($foto['src'])) ?>" alt="<?= e($foto['alt']) ?>" loading="lazy" decoding="async"></figure>
+  <?php endif ?>
   <p class="muted">Ověřeno k <?= cz_date($aDate) ?> podle znění zákona uvedeného dole. <?= e($aLaw) ?></p>
   <?php require __DIR__ . '/' . $slug . '.php'; ?>
   <aside class="card card-soft guide-sources">

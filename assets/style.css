@@ -3925,3 +3925,7 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .board-table .check { display: flex; gap: .4rem; align-items: center; font-weight: 500; }
 .contact-review { border-left: 4px solid var(--warn); }
 @media print { .row-more { display: none !important; } }
+
+/* Fotka v článku průvodce */
+.guide-foto { margin: 1rem 0 1.5rem; }
+.guide-foto img { display: block; width: auto; max-width: 100%; height: auto; max-height: 420px; margin: 0 auto; border-radius: 12px; }
