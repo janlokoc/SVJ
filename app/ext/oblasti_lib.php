@@ -69,12 +69,11 @@ function service_area_items(string $slug): array
 /** Kroky „Jak začít“: [nadpis, text]. Platí pro obě cesty registrace (sám / připravíme za Vás). */
 function service_start_steps(): array
 {
+    // Stejné tři kroky jako na úvodní stránce (12/2026, sjednoceno: dřív tady bylo pět kroků).
     return [
-        ['Najděte své SVJ', 'Zadáte IČO nebo název společenství. Název a adresu doplníme z veřejného rejstříku a navrhneme adresu webu, kterou můžete změnit.'],
-        ['Vyberte si cestu', 'Buď si web založíte hned sami a za pár minut se přihlásíte, nebo nám necháte e-mail a web připravíme za Vás – obvykle do jednoho pracovního dne.'],
-        ['Načtěte jednotky', 'Jednotky, vlastníky a podíly vložíte z výpisu katastru jedním zkopírováním. Z nich pak vychází hlasování, platby i rozesílání.'],
-        ['Pozvěte sousedy', 'Web připraví pozvánky e-mailem i plakát s QR kódem do vchodu. Kdo se přihlásí, uvidí dokumenty, aktuality a svou jednotku.'],
-        ['Předejte výboru agendu', 'Revize, smlouvy, shromáždění a platby si web pohlídá sám. Na přehledu administrace výbor vždy uvidí, co je potřeba udělat.'],
+        ['Najdete své SVJ', 'Zadáte IČO nebo ulici a obec. Název, sídlo a výbor načteme z veřejného rejstříku a navrhneme adresu webu.'],
+        ['Web hned běží', 'Zvolíte heslo a web vznikne za minutu, nebo ho necháte připravit za sebe – obvykle do jednoho pracovního dne. Jednotky, vlastníky a podíly načtete z katastru najednou.'],
+        ['Pozvete sousedy', 'Pozvánku pošlete e-mailem nebo vyvěsíte plakát s QR kódem. Každý si nastaví vlastní heslo a uvidí dokumenty, aktuality a svou jednotku.'],
     ];
 }
 

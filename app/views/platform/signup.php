@@ -8,24 +8,31 @@
   <?php if (!empty($_SESSION['spartner']['name'])): ?><div class="flash flash-ok">Web zakládáte přes odkaz správcovské firmy <strong><?= e($_SESSION['spartner']['name']) ?></strong>. V posledním kroku můžete potvrdit, že bude Váš dům na webu spravovat.</div><?php endif ?>
   <?php if ($refNote = referral_note()): ?><div class="flash flash-ok"><?= $refNote ?> Sleva se připíše k webu hned při založení, základní web je i tak zdarma.</div><?php endif ?>
   <?php require __DIR__ . '/../_errors.php'; ?>
-  <?php if ($step === 1): ?>
+  <?php if ($step === 1): $manualOpen = !empty($errors); ?>
+  <?php /* Krok 1 (12/2026): najít SVJ a klepnout na něj – formulář se odešle sám (assets/app.js, data-ares-submit).
+     Ruční vyplnění jen pro SVJ, které v rejstříku není (panel #rucne). */ ?>
   <form method="post" class="card form">
     <?= csrf_field() ?>
     <h2 class="h-small">Najděte své SVJ</h2>
-    <?php $aresUrl = url('/registrace/ares'); $aresMain = true; require __DIR__ . '/_ares.php'; ?>
-    <label>Název společenství <input type="text" name="name" id="signup-name" data-ares-field="site_name" value="<?= e($s['name']) ?>" required minlength="3" maxlength="120" placeholder="SVJ Zahradní 12"></label>
-    <div class="form-row">
-      <label>Adresa domu (nepovinné) <input type="text" name="address" data-ares-field="address" value="<?= e($s['address']) ?>" maxlength="200" placeholder="Zahradní 12, Brno"></label>
-      <label>IČO <input type="text" name="ico" data-ares-field="ico" value="<?= e($s['ico'] ?? '') ?>" inputmode="numeric" pattern="\d{8}" maxlength="8" placeholder="12345678"></label>
+    <?php $aresUrl = url('/registrace/ares'); $aresMain = true; $aresSubmit = true; require __DIR__ . '/_ares.php'; ?>
+    <p class="signup-manual-link"><a href="#rucne">Moje SVJ v rejstříku není</a></p>
+    <div class="signup-panel signup-manual<?= $manualOpen ? ' is-open' : '' ?>" id="rucne" data-ares-manual>
+      <label>Název společenství <input type="text" name="name" id="signup-name" data-ares-field="site_name" value="<?= e($s['name']) ?>" required minlength="3" maxlength="120" placeholder="SVJ Zahradní 12"></label>
+      <div class="form-row">
+        <label>Adresa domu (nepovinné) <input type="text" name="address" data-ares-field="address" value="<?= e($s['address']) ?>" maxlength="200" placeholder="Zahradní 12, Brno"></label>
+        <label>IČO (nepovinné) <input type="text" name="ico" data-ares-field="ico" value="<?= e($s['ico'] ?? '') ?>" inputmode="numeric" pattern="\d{8}" maxlength="8" placeholder="12345678"></label>
+      </div>
+      <p class="hint">Bez IČO si web založíte sami; připravit ho za Vás umíme jen s IČO (výbor z rejstříku, jednotky z katastru).</p>
+      <input type="hidden" name="full" data-ares-field="name" value="<?= e($s['full'] ?? '') ?>">
+      <div class="actions"><button class="btn btn-big" type="submit">Pokračovat na účet správce</button></div>
     </div>
-    <p class="hint">S IČO Vám web připravíme celý – výbor z rejstříku, jednotky a podíly z katastru. Bez IČO si web založíte sami.</p>
-    <input type="hidden" name="full" data-ares-field="name" value="<?= e($s['full'] ?? '') ?>">
-    <div class="actions"><button class="btn btn-big" type="submit">Pokračovat na účet správce</button></div>
   </form>
-  <?php else: $canPrep = ($s['ico'] ?? '') !== ''; $isSam = !$canPrep || ($s['mode'] ?? '') === 'sam'; ?>
+  <?php else: $canPrep = ($s['ico'] ?? '') !== ''; ?>
+  <?php /* Krok 2 (12/2026): jedna hlavní akce „Založit web hned“ (rychlejší, doporučená); „Raději ho připravte za mě“ je vedlejší.
+     S IČO odešle žádost o přípravu (mode=priprava), bez IČO otevře kontaktní formulář (#ozveme-se) – obojí znamená „uděláme to za Vás“. */ ?>
   <form method="post" class="card form">
     <?= csrf_field() ?>
-    <p>Web <strong><?= e($s['name']) ?></strong><?= ($s['ico'] ?? '') !== '' ? ' (IČO ' . e($s['ico']) . ')' : '' ?>. Kdo ho bude spravovat?</p>
+    <p>Web <strong><?= e($s['name']) ?></strong><?= ($s['ico'] ?? '') !== '' ? ' (IČO ' . e($s['ico']) . ')' : '' ?>. <a href="<?= url('/registrace') ?>">Jiné SVJ</a></p>
     <?php if (!empty($officers)): ?>
       <div class="ares-officers"><p class="h-small">Jste ve výboru? Podle veřejného rejstříku:</p>
         <?php foreach ($officers as $o): ?><button type="button" class="asst-chip" data-fill-target="#signup-person" data-fill-value="<?= e($o['name']) ?>"><?= e($o['name']) ?> <small>· <?= e($o['function'] ?: $o['body']) ?></small></button><?php endforeach ?>
@@ -43,38 +50,28 @@
     <p class="hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
     <?php if (!empty($_SESSION['spartner']['name'])): ?><label class="check"><input type="checkbox" name="partner_ok" value="1"> <span>Souhlasíme, aby web domu spravovala firma <strong><?= e($_SESSION['spartner']['name']) ?></strong> <small>Její pracovníci budou mít přístup do administrace webu (včetně údajů o vlastnících) a budou se starat o hlášení, oznámení a termíny. Přístup jí výbor může kdykoli odebrat v administraci (Správce domu).</small></span></label><?php endif ?>
     <label class="check"><input type="checkbox" name="agree" required> <span>Souhlasím s <a href="<?= url('/podminky') ?>" target="_blank" rel="noopener">obchodními podmínkami</a> a se <a href="<?= url('/zpracovani-udaju') ?>" target="_blank" rel="noopener">smlouvou o zpracování osobních údajů</a> a beru na vědomí <a href="<?= url('/ochrana-udaju') ?>" target="_blank" rel="noopener">zásady ochrany osobních údajů</a> <small>Web běží v edici Zdarma bez časového omezení a nic neplatíte. Placenou edici si můžete objednat později v administraci.</small></span></label>
-    <?php if ($canPrep): ?><h2 class="signup-fork-title">Jak chcete začít?</h2><?php endif ?>
-    <div class="signup-fork<?= $canPrep ? '' : ' signup-fork-one' ?>">
-    <?php if ($canPrep): ?>
-    <div class="signup-path signup-path-main">
-      <p class="signup-path-tag">Doporučujeme</p>
-      <h3>Připravíme web za Vás</h3>
-      <p>Do 1 pracovního dne doplníme výbor, jednotky s vlastníky a podíly z katastru a stanovy. Pak Vám pošleme odkaz, kterým web převezmete. Nic nevyplňujete.</p>
-      <p class="hint">Máte starý web? Obsah si po založení převedete sami s AI asistentem podle návodu v administraci. Převod za Vás děláme v zaplacených edicích Standard a Premium.</p>
-      <div class="actions"><button class="btn btn-big" type="submit" name="mode" value="priprava">Připravte nám web</button></div>
+    <label>Heslo (alespoň 10 znaků) <input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
+    <div class="signup-go">
+      <button class="btn btn-big" type="submit" name="mode" value="sam">Založit web hned</button>
+      <p class="hint">Doporučujeme, je to rychlejší: web vznikne za minutu a hned se přihlásíte. Jednotky z katastru a dokumenty doplníte v administraci, provede Vás kontrolní seznam.</p>
     </div>
-    <?php endif ?>
-    <div class="signup-path">
-      <?php if ($canPrep): ?><p class="signup-path-tag signup-path-tag-alt">Hned teď</p><?php endif ?>
-      <h3><?= $canPrep ? 'Založím web sám' : 'Založit web' ?></h3>
-      <p>Zvolíte heslo a web vznikne za minutu. Jednotky z katastru a dokumenty doplníte v administraci, provede Vás kontrolní seznam.</p>
-      <label>Heslo (alespoň 10 znaků) <input type="password" name="password" minlength="10" autocomplete="new-password"<?= $canPrep ? '' : ' required' ?>></label>
-      <div class="actions"><button class="btn<?= $canPrep ? '' : ' btn-big' ?>" type="submit" name="mode" value="sam">Založit web zdarma</button></div>
+    <div class="signup-alt">
+      <?php if ($canPrep): ?>
+        <button class="btn btn-ghost" type="submit" name="mode" value="priprava" formnovalidate>Raději ho připravte za mě</button>
+        <p class="hint">Heslo nevyplňujte. Do 1 pracovního dne doplníme výbor, jednotky s vlastníky a podíly z katastru a stanovy a pošleme Vám odkaz, kterým web převezmete. Obsah starého webu si pak převedete sami s AI asistentem; za Vás ho převádíme v edicích Standard a Premium.</p>
+      <?php else: ?>
+        <a class="btn btn-ghost" href="#ozveme-se">Raději ho připravte za mě</a>
+        <p class="hint">Bez IČO web automaticky nepřipravíme – nechte nám kontakt a založíme ho s Vámi.</p>
+      <?php endif ?>
     </div>
-    </div>
-    <p class="signup-back"><a href="<?= url('/registrace') ?>">← Zpět na výběr SVJ</a></p>
   </form>
   <?php endif ?>
   <?php $lf = $_SESSION['lead_form'] ?? []; ?>
   <div class="signup-help">
-    <h2 class="signup-fork-title">Ještě si nejste jistí?</h2>
-    <nav class="signup-tiles" aria-label="Další možnosti">
-      <a class="signup-tile" href="<?= url('/registrace/pro-vybor') ?>"><strong>Nejsem ve výboru</strong><span>Připravíme zprávu s odkazem, kterou výboru web ukážete.</span></a>
-      <a class="signup-tile" href="#ozveme-se"><strong>Ozveme se Vám</strong><span>Nechte nám kontakt, projdeme web spolu a založíme ho s Vámi.</span></a>
-      <?php if (empty($_SESSION['stop_told'])): ?><a class="signup-tile" href="#proc"><strong>Teď ne</strong><span>Řekněte nám jedním klepnutím proč – pomůže nám to.</span></a><?php endif ?>
-    </nav>
-    <section class="card signup-help-box signup-panel<?= $lf ? ' is-open' : '' ?>" id="ozveme-se" aria-label="Ozveme se Vám">
-      <h3>Ozveme se Vám</h3>
+    <p class="signup-later muted">Nejste ve výboru? <a href="<?= url('/registrace/pro-vybor') ?>">Pošlete mu odkaz na ukázku</a><?php if (empty($_SESSION['stop_told'])): ?> · <a href="#proc">Teď ne</a><?php endif ?></p>
+    <?php if ($lf || ($step === 2 && ($s['ico'] ?? '') === '')): /* „Raději ho připravte za mě“ bez IČO: kontakt do Obchodu */ ?>
+    <section class="card signup-help-box signup-panel<?= $lf ? ' is-open' : '' ?>" id="ozveme-se" aria-label="Připravíme web s Vámi">
+      <h3>Připravíme web s Vámi</h3>
       <form method="post" action="<?= url('/registrace/kontakt') ?>" class="form">
         <?= csrf_field() ?>
         <p class="muted">Projdeme s Vámi, co web domu umí, a založíme ho spolu. Stačí e-mail nebo telefon.</p>
@@ -89,6 +86,7 @@
         <div class="actions"><button class="btn" type="submit">Ozvěte se mi</button></div>
       </form>
     </section>
+    <?php endif ?>
     <?php if (empty($_SESSION['stop_told'])): ?>
     <section class="card signup-help-box signup-stop signup-panel" id="proc" aria-label="Proč teď nepokračujete">
       <h3>Proč teď nepokračujete?</h3>

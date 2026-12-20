@@ -93,7 +93,7 @@ final class UvodNahledTest extends TestCase
         // Od 12/2026 je hlavní akcí založení webu (hledání domu je první krok registrace), ukázka je vedlejší odkaz.
         $this->assertStringContainsString('data-try-signup', $src);
         $this->assertLessThan(strpos($src, 'data-hero-form') + 3000, strpos($src, '>Prohlédnout ukázku webu</a>'), 'ukázka je vedlejší odkaz pod formulářem');
-        $this->assertStringContainsString('Připravíme web za Vás', (string) file_get_contents($root . '/app/views/platform/signup.php'));
+        $this->assertStringContainsString('Raději ho připravte za mě', (string) file_get_contents($root . '/app/views/platform/signup.php'));
         $this->assertStringContainsString("data-try=\"<?= url('/registrace/nahled') ?>\"", $src);
         $this->assertSame(4, substr_count(substr($src, strpos($src, 'class="lpx-assure'), 520), '<li>'));
         $this->assertStringContainsString("landing_price_per_unit('standard')", $src);

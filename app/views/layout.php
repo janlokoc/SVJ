@@ -174,7 +174,9 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     <form method="post" action="<?= url('/demo-prihlaseni') ?>" class="demo-as"><?= csrf_field() ?><label for="demo-as">Dívat se jako</label>
       <select id="demo-as" name="jako" data-autosubmit><?php foreach (['host' => 'návštěvník', 'resident' => 'vlastník', 'tenant' => 'nájemník', 'admin' => 'správce (výbor)'] as $k => $l): ?><option value="<?= $k ?>"<?= $demoAs === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach ?></select>
       <noscript><button class="btn btn-small btn-ghost" type="submit">Přepnout</button></noscript></form>
-    <a class="btn btn-small btn-accent" href="<?= e(platform_url('/registrace' . (preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''))) ?>">Založit vlastní web</a></span>
+    <?php $demoIco = preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''; ?>
+    <?php if ($demoAs !== 'admin'): /* Obyvatel nebo návštěvník web nezakládá – pošle výboru připravenou zprávu s odkazem (12/2026). */ ?><a class="btn btn-small btn-ghost" href="<?= e(platform_url('/registrace/pro-vybor' . $demoIco)) ?>">Poslat výboru</a><?php endif ?>
+    <a class="btn btn-small btn-accent" href="<?= e(platform_url('/registrace' . $demoIco)) ?>">Založit vlastní web</a></span>
 </div></div>
 <?php endif ?>
 <?php if ($inAdmin):

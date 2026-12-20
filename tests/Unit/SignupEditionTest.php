@@ -43,7 +43,7 @@ final class SignupEditionTest extends TestCase
             $this->assertStringNotContainsString('Vyzkoušet Standard', $html);
             $this->assertStringNotContainsString('zkoušet Premium', $html);
         }
-        $this->assertStringContainsString('Založit web zdarma', $this->renderStep(2, ''));
+        $this->assertStringContainsString('Založit web hned', $this->renderStep(2, ''));
     }
 
     public function testNewTenantGetsEditionTrial(): void

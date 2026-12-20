@@ -1,11 +1,20 @@
-<?php /* Obyvatel, který není ve výboru (12/2026): připravená zpráva výboru s odkazem na ukázku jeho domu. */
+<?php /* Obyvatel, který není ve výboru (12/2026): najde své SVJ přímo tady (stejné hledání jako v registraci) a pošle výboru
+   připravenou zprávu s odkazem na ukázku jeho domu. Po výběru SVJ se stránka načte s ?ico= a zpráva nese název domu. */
 $copyId = 'vyboru-text'; ?>
 <div class="wrap page narrow">
   <h1>Nejste ve výboru? Pošlete mu odkaz</h1>
-  <p class="lead">Web domu zakládá výbor. Pošlete mu tuhle zprávu s odkazem na ukázku. <?= $house !== '' ? 'Odkaz otevře ukázku s názvem <strong>' . e($house) . '</strong>.' : 'Odkaz otevře ukázku webu.' ?></p>
-  <?php if ($house === ''): ?><p class="hint">Chcete, aby ukázka nesla název Vašeho domu? <a href="<?= url('/') ?>">Najděte své SVJ na úvodní stránce</a> a vraťte se sem.</p><?php endif ?>
-  <section class="card form">
-    <h2 class="h-small">Zpráva pro výbor</h2>
+  <p class="lead">Web domu zakládá výbor. Najděte své SVJ a pošlete výboru zprávu s odkazem na ukázku webu s názvem Vašeho domu.</p>
+  <form method="get" action="<?= url('/registrace/pro-vybor') ?>" class="card form">
+    <h2 class="h-small">1. Najděte své SVJ</h2>
+    <?php if ($house !== ''): ?><p>Zpráva i ukázka nesou název <strong><?= e($house) ?></strong>.</p><?php endif ?>
+    <?php $aresUrl = url('/registrace/ares'); $aresMain = true; $aresSubmit = true;
+    $aresLabel = $house !== '' ? 'Jiné SVJ? IČO, nebo ulice a obec' : 'IČO, nebo ulice a obec Vašeho SVJ';
+    $aresHint = 'Klepněte na své SVJ a zpráva níže se doplní o ukázku s jeho názvem. Údaje bereme z veřejného rejstříku ARES.';
+    require __DIR__ . '/_ares.php'; ?>
+    <input type="hidden" name="ico" data-ares-field="ico" value="<?= e($ico) ?>">
+  </form>
+  <section class="card form" id="zprava">
+    <h2 class="h-small">2. Pošlete výboru zprávu</h2>
     <label for="<?= $copyId ?>">Text zprávy</label>
     <textarea id="<?= $copyId ?>" rows="11" readonly><?= e($text) ?></textarea>
     <p class="actions"><button class="btn" type="button" data-copy="<?= e($text) ?>">Zkopírovat text</button>

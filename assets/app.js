@@ -867,26 +867,42 @@ document.querySelectorAll('[data-asst]').forEach((box) => {
 });
 
 // Vyhledání společenství v ARES při zakládání webu: IČO načte rovnou, část názvu nabídne seznam SVJ.
+// S data-ares-submit (registrace, zpráva pro výbor – 12/2026) výběr SVJ formulář rovnou odešle: Enter a klepnutí stačí.
+const aresFoundText = (total, shown, firm) => total > shown
+  ? `Nalezeno ${total} ${firm ? 'firem' : 'SVJ'}. Zobrazeno prvních ${shown} z ${total} – ${firm ? 'upřesněte název' : 'přidejte obec, např. Zahradní Brno'}.`
+  : (firm ? `Nalezeno ${total}. Vyberte firmu:` : `Nalezeno ${total} SVJ. Klepněte na své:`);
 document.querySelectorAll('[data-ares]').forEach((box) => {
   const form = box.closest('form'), q = box.querySelector('[data-ares-q]'), go = box.querySelector('[data-ares-go]');
   const status = box.querySelector('[data-ares-status]'), list = box.querySelector('[data-ares-results]');
+  const submit = 'aresSubmit' in box.dataset;
   const say = (text, bad) => { status.textContent = text; status.classList.toggle('is-error', !!bad); };
   const fill = (s, warning) => {
     form.querySelectorAll('[data-ares-field]').forEach((f) => {
-      const v = s[f.dataset.aresField]; if (v === undefined || v === '') return;
+      const v = s[f.dataset.aresField];
+      if (v === undefined || v === '') { if (submit) f.value = ''; return; }   // při odeslání nezůstanou údaje dřív vybraného SVJ
       f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); f.dispatchEvent(new Event('change', { bubbles: true }));
     });
     list.hidden = true; list.innerHTML = '';
+    if (submit && !warning) {
+      say('Vybráno: ' + s.name + '. Pokračujeme…');
+      go.disabled = true;
+      if (form.requestSubmit) form.requestSubmit(); else form.submit();
+      return;
+    }
+    // s varováním (např. není to SVJ) se nic neodesílá: ruční pole se ukážou ke kontrole
+    const manual = form.querySelector('[data-ares-manual]'); if (manual) manual.classList.add('is-open');
+    if (submit && !manual) { say(warning, true); return; }
     say('Doplněno z ARES: ' + s.name + ', IČO ' + s.ico + (s.address ? ', sídlo ' + s.address : '') + '. Zkontrolujte prosím název a adresu.' + (warning ? ' ' + warning : ''), !!warning);
   };
   const run = async () => {
     const text = q.value.trim(); if (!text) { q.focus(); return; }
     go.disabled = true; say('Hledám v ARES…');
+    let sent = false;
     try {
       const r = await fetch(box.dataset.ares + (box.dataset.ares.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(text), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
       const d = await r.json();
       if (!d.ok) { list.hidden = true; say(d.error || 'Nepodařilo se načíst údaje z ARES.', true); return; }
-      if (d.subject) { fill(d.subject, d.warning); return; }
+      if (d.subject) { fill(d.subject, d.warning); sent = submit && !d.warning; return; }
       list.innerHTML = ''; list.hidden = false;
       d.results.forEach((s) => {
         const li = document.createElement('li'), b = document.createElement('button');
@@ -895,10 +911,9 @@ document.querySelectorAll('[data-ares]').forEach((box) => {
         const m = document.createElement('small'); m.textContent = 'IČO ' + s.ico + (s.address ? ' · ' + s.address : '');
         b.append(n, m); b.addEventListener('click', () => fill(s)); li.append(b); list.append(li);
       });
-      const firm = 'aresFirm' in box.dataset;
-      say(d.total > d.results.length ? (firm ? `Nalezeno ${d.total} firem, ukazujeme prvních ${d.results.length}. Vyberte, nebo hledání upřesněte.` : `Nalezeno ${d.total} SVJ, ukazujeme prvních ${d.results.length}. Vyberte své, nebo hledání upřesněte (třeba i číslem domu či obcí).`) : (firm ? 'Vyberte firmu:' : 'Vyberte své společenství:'));
-    } catch (e) { say('ARES se teď nepodařilo zastihnout. Údaje můžete vyplnit ručně.', true); }
-    finally { go.disabled = false; }
+      say(aresFoundText(d.total || d.results.length, d.results.length, 'aresFirm' in box.dataset));
+    } catch (e) { say('ARES se teď nepodařilo zastihnout. ' + (form.querySelector('[data-ares-manual]') ? 'Údaje můžete vyplnit ručně – „Moje SVJ v rejstříku není“.' : 'Zkuste to prosím za chvíli.'), true); }
+    finally { if (!sent) go.disabled = false; }
   };
   go.addEventListener('click', run);
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
@@ -979,7 +994,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
         b.addEventListener('click', async () => { try { await preview(s.ico); } catch (e) { say('Rejstřík se teď nepodařilo zastihnout. Zkuste to za chvíli.', true); } });
         li.append(b); list.append(li);
       });
-      say(d.total > d.results.length ? `Nalezeno ${d.total} SVJ, ukazujeme prvních ${d.results.length}. Vyberte své, nebo zadejte IČO.` : 'Vyberte své společenství.');
+      say(aresFoundText(d.total || d.results.length, d.results.length, false));
     } catch (e) { say('Rejstřík se teď nepodařilo zastihnout. Zkuste to za chvíli.', true); }
     finally { go.disabled = false; }
   };
