@@ -2626,6 +2626,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const prt = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
     await prt.goto(BASE + '/partner/ukazka');
     check(await prt.locator('.kok .kok-list li').count() >= 2, 'kokpit správce pro snímek na stránce Pro správcovské firmy má položky');   // po vstupu se otevře kokpit správce
+    // Čeká na Vás je jediný seznam úkolů (12/2026): bez karet oblastí, počet v nadpisu = počet položek.
+    check(await prt.locator('.kok-area').count() === 0 && await prt.locator('.kok-wait h2 .admin-count').textContent() === String(await prt.locator('.kok .kok-list li').count()), 'kokpit správce: bez karet oblastí, počet v nadpisu sedí s počtem položek');
     await prt.evaluate(() => document.querySelector('.demo-bar')?.remove());
     await prt.screenshot({ path: path.join(ROOT, 'assets/landing/partner-prehled.jpg'), type: 'jpeg', quality: 74 });
   } catch (e) {

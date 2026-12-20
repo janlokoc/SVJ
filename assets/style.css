@@ -3600,6 +3600,9 @@ a.card-link h2 { color: var(--primary); }
 .kok-list p { margin: .15rem 0 0; color: var(--muted); font-size: .92rem; }
 .kok-due { color: var(--muted); font-size: .88rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .kok-ok { margin: 0; }
+.kok-more { margin-top: .2rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.kok-more > summary { cursor: pointer; font-weight: 600; }
+.kok-wait h2 .admin-count { vertical-align: middle; font-family: inherit; }
 .kok-areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 a.kok-area { display: flex; flex-direction: column; gap: .25rem; min-width: 0; text-decoration: none; color: inherit; margin: 0; }
 a.kok-area:hover, a.kok-area:focus-visible { border-color: var(--primary); }

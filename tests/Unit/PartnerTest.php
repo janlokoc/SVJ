@@ -702,7 +702,7 @@ final class PartnerTest extends TestCase
         $this->assertSame([], partner_calendar([], date('Y-m-d'), $day(30)));
     }
 
-    /** Kokpit správce: konkrétní věci z domů, nejdřív po termínu; oblasti se semaforem; výstup escapovaný. */
+    /** Kokpit správce: konkrétní věci z domů, nejdřív po termínu; jediný seznam bez karet oblastí; výstup escapovaný. */
     public function testCockpitListsLateFirstAcrossHouses(): void
     {
         [$a, $b, $tid, $day] = $this->calendarHouses();
@@ -717,7 +717,7 @@ final class PartnerTest extends TestCase
         }
         $k = partner_kokpit($p, partner_tenants((int) $p['id'], ''), $rows);
         $this->assertSame(2, $k['houses']);
-        $this->assertSame(array_keys(PARTNER_KOKPIT_AREAS), array_keys($k['areas']));
+        $this->assertArrayNotHasKey('areas', $k, 'karty oblastí se semaforem jsou zrušené');
         $items = partner_kokpit_items($p, partner_tenants((int) $p['id'], ''), $rows);
         $titles = array_column($items, 'title');
         foreach (['Výtah A', 'Výtah B', 'Zvonek A', 'Hromosvod <i>A</i>', 'Hlasování A'] as $t) {
@@ -728,13 +728,17 @@ final class PartnerTest extends TestCase
         $sorted = $ranks;
         sort($sorted);
         $this->assertSame($sorted, $ranks, 'nejdřív po termínu, pak tento týden, pak ostatní');
-        $this->assertSame('late', $k['areas']['hlaseni']['level']);
-        $this->assertSame('late', $k['areas']['terminy']['level']);
-        $this->assertSame('wait', $k['areas']['domy']['level']);
+        foreach ($items as $i) {
+            $this->assertContains($i['area'], PARTNER_KOKPIT_AREAS);
+        }
+        $first = fn(string $area) => array_values(array_filter($items, fn($i) => $i['area'] === $area))[0]['level'];
+        $this->assertSame(['late', 'late', 'wait'], [$first('hlaseni'), $first('terminy'), $first('domy')]);
         $zvonek = array_values(array_filter($items, fn($i) => $i['title'] === 'Zvonek A'))[0];
         $this->assertSame('/domy/' . $a['slug'] . '/vstoupit?zavada=' . $tid, $zvonek['href']);
         $this->assertLessThanOrEqual(PARTNER_KOKPIT_MAX, count($k['waiting']));
         $this->assertSame(count($items) - count($k['waiting']), $k['more']);
+        $this->assertSame(array_slice($items, PARTNER_KOKPIT_MAX), $k['rest']);
+        $this->assertSame(count($items), $k['all']);
 
         $kokpit = $k;
         $kokpit['waiting'] = $items;   // do šablony všechny, ať je vidět i dům čekající na souhlas
@@ -742,6 +746,9 @@ final class PartnerTest extends TestCase
         require dirname(__DIR__, 2) . '/app/views/partner/_kokpit.php';
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('Kokpit správce', $html);
+        $this->assertStringNotContainsString('kok-area', $html);
+        $this->assertStringNotContainsString('V pořádku', $html);
+        $this->assertMatchesRegularExpression('~Čeká na Vás <span class="admin-count is-due"[^>]*>' . count($items) . '</span>~', $html, 'nadpis má počet všech položek');
         $this->assertStringContainsString('Hromosvod &lt;i&gt;A&lt;/i&gt;', $html);
         $this->assertStringContainsString('SVJ &lt;b&gt;Gama&lt;/b&gt;', $html);
         $this->assertStringNotContainsString('<b>Gama</b>', $html);
@@ -753,8 +760,14 @@ final class PartnerTest extends TestCase
         $k = partner_kokpit($p, [], []);
         $this->assertSame([], $k['waiting']);
         $this->assertSame(0, $k['houses']);
-        foreach ($k['areas'] as $a) {
-            $this->assertSame('ok', $a['level']);
+        $this->assertSame(0, $k['all']);
+        foreach ([0 => 'Zatím nespravujete žádný dům.', 2 => 'Vše v pořádku, nic nečeká.'] as $houses => $sentence) {
+            $kokpit = ['houses' => $houses] + $k;
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/partner/_kokpit.php';
+            $html = (string) ob_get_clean();
+            $this->assertStringContainsString($sentence, $html);
+            $this->assertStringNotContainsString('admin-count', $html, 'bez položek nadpis číslo nemá');
         }
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/partner_portal.php');
         $this->assertStringContainsString("'Partner: přihlášení', '']);\n    redirect('/prehled');", $src);
