@@ -142,7 +142,7 @@ final class AdminZjednoduseniTest extends TestCase
         $this->assertSame('Vyúčtování služeb 2025', doc_title_from_filename('Vyúčtování_služeb__2025.PDF'));
         $this->assertSame('Stanovy', doc_title_from_filename('C:\\fakepath\\stanovy.docx'));
         $this->assertSame('', doc_title_from_filename('.pdf'));
-        foreach (['Vyúčtování_služeb_2025.pdf' => 'uzaverky', 'revize-vytahu.pdf' => 'technicke', 'Zápis_shromáždění.pdf' => 'zapisy', 'stanovy-SVJ.pdf' => 'zakladni',
+        foreach (['Vyúčtování_služeb_2025.pdf' => 'oznameni', 'rozvaha-2025.pdf' => 'uzaverky', 'revize-vytahu.pdf' => 'technicke', 'Zápis_shromáždění.pdf' => 'zapisy', 'stanovy-SVJ.pdf' => 'zakladni',
             'smlouva_o_dilo.pdf' => 'zakladni', 'Pozvanka-revize-plynu.pdf' => 'pozvanky', 'PENB.pdf' => 'technicke', 'plna_moc.pdf' => 'formulare',
             'nabidka-okna.pdf' => 'nabidky', 'foto.jpg' => ''] as $file => $cat) {
             $this->assertSame($cat, doc_category_guess($file), $file);
