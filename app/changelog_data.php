@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.20.7', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Svolání shromáždění ve čtyřech krocích', 'items' => [
+    ['version' => '2026.12.20.7', 'date' => '2026-12-20', 'title' => 'Svolání shromáždění ve čtyřech krocích', 'items' => [
         ['new', 'Průvodce „Svolat shromáždění“: termín a forma, program s obvyklými body, podklady a pozvánka. Pozvánku složí z předchozích kroků, rozešle vlastníkům e-mailem a může ji zveřejnit i jako aktualitu. Hlídá lhůtu podle stanov a povinný obsah pozvánky.'],
         ['new', 'Nastavení webu je rozdělené do záložek (Dům, Vzhled, Obyvatelé a menu, E-maily, Shromáždění, AI, Ochrana údajů). Každá záložka ukládá jen svá pole.'],
         ['fix', 'Stránka přihlášek na shromáždění už na počítači nepřetéká do strany.'],
