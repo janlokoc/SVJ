@@ -286,8 +286,14 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   </div>
 </nav>
 <nav class="admin-dock" aria-label="Oblasti administrace">
-  <?php foreach (['prehled' => 'Přehled', 'finance' => 'Finance', 'technika' => 'Technika', 'rozhodovani' => 'Rozhodování'] as $ak => $dLabel): ?>
-    <a href="<?= url($areaFirst($ak)) ?>"<?= $ak === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon(ADMIN_AREAS[$ak][1]) ?><span><?= $dLabel ?></span></a>
+  <?php foreach (admin_dock($adminNav) as $dk => [$dLabel, $dIcon, $dArea, $dMenu]): /* Přehled / Napsat / Lidé / Finance / Vše (12/2026) */ ?>
+    <?php if (!$dMenu): ?>
+    <a href="<?= url($areaFirst($dArea)) ?>"<?= $dArea === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon($dIcon) ?><span><?= e($dLabel) ?></span></a>
+    <?php else: ?>
+    <details class="admin-dock-pop" data-admin-dock-pop><summary<?= $dArea !== '' && $dArea === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon($dIcon) ?><span><?= e($dLabel) ?></span></summary>
+      <ul class="admin-dock-menu" aria-label="<?= e($dLabel) ?>"><?php foreach ($dMenu as [$mHref, $mLabel, $mIcon]): ?><li><a href="<?= url($mHref) ?>"><?= icon($mIcon) ?><?= e($mLabel) ?></a></li><?php endforeach ?></ul>
+    </details>
+    <?php endif ?>
   <?php endforeach ?>
   <button type="button" data-admin-dock-menu aria-controls="admin-menu" aria-expanded="false"><?= icon('menu') ?><span>Vše</span></button>
 </nav>

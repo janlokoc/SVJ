@@ -30,9 +30,10 @@ $value = $draft ?? $rules['text']; ?>
     </form>
   </section>
 
-  <section class="card">
-    <h2>Co AI pomocník o domě dostane</h2>
-    <p class="hint">Kontakt na správu bere z <a href="<?= url('/admin/kontakty') ?>">Kontaktů</a> (skupina Správa a účetnictví), funkce z účtů v části <a href="<?= url('/admin/uzivatele') ?>">Uživatelé</a>.</p>
+  <?php /* Surový text pro AI (se značkami <dum>) výbor k práci nepotřebuje – je schovaný pod „Pro pokročilé“ (12/2026). */ ?>
+  <details class="card aictx-advanced">
+    <summary><strong>Pro pokročilé:</strong> přesný text, který AI pomocník o domě dostane</summary>
+    <p class="hint">Sestaví se sám z názvu a adresy domu, počtu jednotek, funkcí z účtů v části <a href="<?= url('/admin/uzivatele') ?>">Uživatelé</a> (bez jmen), kontaktu na správu z <a href="<?= url('/admin/kontakty') ?>">Kontaktů</a> (skupina Správa a účetnictví) a z pravidel výše. Měnit ho nemusíte.</p>
     <pre class="aictx-preview"><?= e($house) ?></pre>
-  </section>
+  </details>
 </div>

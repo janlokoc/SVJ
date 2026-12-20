@@ -102,7 +102,9 @@ final class ApiModernTest extends TestCase
             $this->assertSame('Stanovy a smlouvy', $docs[0]['category_label']);
             $this->assertStringEndsWith('/soubor/' . $docId, $docs[0]['url']);
             $this->assertArrayNotHasKey('text', $docs[0], 'seznam je bez textu');
-            $this->assertSame([$docId], array_column(api_documents('', 'svolává výbor'), 'id'), 'hledá i v textu');
+            $found = array_column(api_documents('', 'svolává výbor'), 'id');   // najde i ukázkové stanovy (od 12/2026 s diakritikou)
+            $this->assertContains($docId, $found, 'hledá i v textu');
+            $this->assertNotContains($unitDoc, $found, 'dokument jednotky ani v hledání textu');
             $this->assertSame([], api_documents('', $tag . '%_'), 'zástupné znaky se berou doslova');
             $d = api_mcp_call($key, 'get_document', ['id' => $docId, 'max_chars' => 1000])['structuredContent'];
             $this->assertStringStartsWith('Shromáždění svolává výbor', $d['text']);

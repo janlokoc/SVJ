@@ -87,6 +87,36 @@ const CATEGORIES = [
     'formulare' => 'Formuláře',
     'technicke' => 'Revize a technická dokumentace',   // revizní zprávy, PENB, návody k zařízením (11/2026)
 ];
+/**
+ * Návrh kategorie dokumentu podle názvu souboru (12/2026, bez AI): první shoda v tomto pořadí. Slova jsou bez diakritiky
+ * a malými písmeny (porovnává se se search_norm() názvu, v prohlížeči stejně). Pozvánka a zápis jsou před smlouvou a revizí,
+ * protože „Pozvánka – revize výtahu“ je pozvánka.
+ */
+const DOC_CATEGORY_WORDS = [
+    ['pozvank', 'pozvanky'], ['zapis', 'zapisy'], ['usneseni', 'zapisy'], ['stanov', 'zakladni'], ['smlouv', 'zakladni'], ['dodatek', 'zakladni'],
+    ['domovni rad', 'zakladni'], ['vyuctovani', 'uzaverky'], ['zaverk', 'uzaverky'], ['rozvah', 'uzaverky'], ['hospodareni', 'uzaverky'],
+    ['vykaz', 'uzaverky'], ['reviz', 'technicke'], ['penb', 'technicke'], ['prukaz energet', 'technicke'], ['navod', 'technicke'],
+    ['projektova dokumentace', 'technicke'], ['nabid', 'nabidky'], ['rozpoc', 'nabidky'], ['projekt', 'nabidky'], ['formular', 'formulare'],
+    ['prihlask', 'formulare'], ['plna moc', 'formulare'], ['zadost', 'formulare'], ['oznameni', 'oznameni'],
+];
+/** Název dokumentu z názvu souboru: bez přípony, podtržítka a pomlčky jako mezery, první písmeno velké („zapis_2025-06.pdf“ → „Zapis 2025 06“). */
+function doc_title_from_filename(string $name): string
+{
+    $base = preg_replace('/\.[A-Za-z0-9]{1,5}$/', '', basename(str_replace('\\', '/', $name)));
+    $t = trim(preg_replace('/\s+/u', ' ', str_replace(['_', '-'], ' ', (string) $base)));
+    return $t === '' ? '' : mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
+}
+/** Kategorie (klíč CATEGORIES) navržená podle názvu souboru, nebo '' když nic nesedí. */
+function doc_category_guess(string $name): string
+{
+    $n = ' ' . search_norm(doc_title_from_filename($name)) . ' ';
+    foreach (DOC_CATEGORY_WORDS as [$word, $cat]) {
+        if (str_contains($n, $word)) {
+            return $cat;
+        }
+    }
+    return '';
+}
 const CONTACT_GROUPS = ['vybor' => 'Výbor SVJ', 'sprava' => 'Správa a účetnictví', 'havarie' => 'Havarijní servis'];
 const TICKET_STATUS = ['new' => 'Nová', 'in_progress' => 'Řeší se', 'done' => 'Vyřešeno'];
 // „Jen vlastníci“ (12/2026): uloženo jako visibility = 'residents' + owners_only = 1 (sloupec doplní owners_only_ready()).
@@ -1304,6 +1334,7 @@ function icon(string $name): string
         'chat' => '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
         'wrench' => '<path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3l8.5-8.5a4 4 0 0 1-2-2z"/><path d="m14.5 6.5 3-3"/>',
         'edit' => '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+        'trash' => '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
         'download' => '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
         // 12/2026: ikony funkcí webu (plakát „Zkoušíme nový web“, přehledy)
         'megaphone' => '<path d="M3 10v4h3l7 4V6L6 10z"/><path d="M17 8.5a4 4 0 0 1 0 7M6 14l1.5 5h2.5L9 14"/>',
@@ -1453,6 +1484,18 @@ function csrf_token(): string
 function csrf_field(): string
 {
     return '<input type="hidden" name="_csrf" value="' . csrf_token() . '">';
+}
+/**
+ * Smazání v řádku seznamu (12/2026, jednotně pro kontakty, odečty a další evidence, hlášení, dokumenty a aktuality):
+ * nevypadá jako Upravit vedle něj – je schované v nabídce „…“ řádku a označené jako nebezpečná akce. Potvrzení zůstává
+ * ($confirm v data-confirm), odesílá se POST s CSRF. $name pojmenuje řádek pro čtečky obrazovky.
+ */
+function row_delete(string $action, string $confirm, string $name = '', string $label = 'Smazat'): string
+{
+    return '<details class="row-more" data-row-more><summary title="Další akce"><span aria-hidden="true">…</span><span class="sr-only">Další akce'
+        . ($name !== '' ? ': ' . e($name) : '') . '</span></summary><div class="row-more-menu">'
+        . '<form method="post" action="' . e(url($action)) . '" data-confirm="' . e($confirm) . '">' . csrf_field()
+        . '<button class="row-delete" type="submit">' . icon('trash') . e($label) . '</button></form></div></details>';
 }
 /** Byl požadavek větší, než PHP přijme (post_max_size)? PHP pak zahodí celý obsah formuláře včetně _csrf. */
 function post_too_large(): bool
@@ -2300,15 +2343,50 @@ const ADMIN_AREAS = [
     'lide' => ['Lidé a jednotky', 'user', ['/admin/jednotky', '/admin/uzivatele', '/admin/rejstriky', '/admin/insolvence', '/admin/inzeraty']],
     'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
     'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/plan-oprav', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/rezervace', '/admin/klice']],
-    'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor', '/admin/vzory']],
-    'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/kontakty', '/admin/preklady']],
+    'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
+    'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/vzory', '/admin/kontakty', '/admin/preklady']],
     'nastaveni' => ['Nastavení', 'gear', ['/admin/nastaveni', '/admin/predplatne', '/admin/kredit', '/admin/data-domu', '/admin/zaloha', '/admin/zaznamy', '/admin/prevod', '/admin/api', '/admin/ai-pravidla', '/admin/spravce-domu', '/admin/hlaseni', '/admin/napoveda', '/admin/novinky']],
 ];
 /**
+ * Spodní lišta administrace na telefonu (12/2026): nejčastější práce výboru na jedno klepnutí. Přehled a Finance vedou
+ * do oblasti, Napsat a Lidé otevřou malou nabídku (aktualita, e-mail a dokument; uživatelé a jednotky), ostatní oblasti
+ * jsou pod „Vše“. Položka nabídky se ukáže, jen když je její stránka v menu domu (vypnutá funkce, oprávnění).
+ */
+const ADMIN_DOCK = [
+    'prehled' => ['Přehled', 'home', 'prehled', []],
+    'napsat' => ['Napsat', 'edit', '', [['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita', 'megaphone'], ['/admin/zpravy/nova', '/admin/zpravy', 'Zpráva e-mailem', 'mail'],
+        ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'doc']]],
+    'lide' => ['Lidé', 'user', 'lide', [['/admin/uzivatele', '/admin/uzivatele', 'Uživatelé', 'user'], ['/admin/jednotky', '/admin/jednotky', 'Jednotky', 'home']]],
+    'finance' => ['Finance', 'wallet', 'finance', []],
+];
+/**
+ * Položky spodní lišty pro menu domu $adminNav (adresa => název): [klíč => [název, ikona, oblast, [[adresa, název, ikona], …]]].
+ * Nabídka bez dostupné položky zmizí; „Vše“ (celé menu) přidá šablona vždy.
+ */
+function admin_dock(array $adminNav): array
+{
+    $out = [];
+    foreach (ADMIN_DOCK as $key => [$label, $icon, $area, $items]) {
+        $menu = [];
+        foreach ($items as [$href, $page, $itemLabel, $itemIcon]) {
+            if (isset($adminNav[$page])) {
+                $menu[] = [$href, $itemLabel, $itemIcon];
+            }
+        }
+        if ($items && !$menu) {
+            continue;
+        }
+        $out[$key] = [$label, $icon, $area, $menu];
+    }
+    return $out;
+}
+/**
  * Stránky, které mají v administraci své místo (oblast, drobečková navigace), ale v menu nejsou samostatnou položkou
  * (12/2026 – jeden seznam „Co čeká“): Průvodce nastavením je jako sekce „Nastavení webu“ na stránce Co je potřeba.
+ * Vzory dokumentů jsou odkaz „Vzory pro papírovou agendu“ na stránce Tisk a nástěnka (pozvánku, prezenci, plné moci
+ * i zápis umí web sám ve Shromáždění); adresa /admin/vzory platí dál.
  */
-const ADMIN_MENU_HIDDEN = ['/admin/pruvodce'];
+const ADMIN_MENU_HIDDEN = ['/admin/pruvodce', '/admin/vzory'];
 const ADMIN_AREA_FALLBACK = ['Obsah webu' => 'komunikace', 'Komunikace' => 'komunikace', 'Dům a lidé' => 'lide', 'Provoz domu' => 'technika', 'Správa webu' => 'nastaveni'];
 
 /** Oblast administrace, do které stránka patří (podle položky menu, která je pro adresu aktivní); '' mimo administraci. */

@@ -328,6 +328,8 @@ final class AiBlockGTest extends TestCase
     public function testArticleReferenceSynonymsAndDedup(): void
     {
         $filler = implode("\n\n", array_map(fn($i) => "Čl. $i Ustanovení\nObecné ustanovení o správě domu číslo $i. " . str_repeat('Lorem ipsum dolor sit amet. ', 5), range(2, 11)));
+        // Ukázkové stanovy mají od 12/2026 diakritiku a vlastní čl. 12 – test pracuje jen s vlastními stanovami.
+        q("DELETE FROM documents WHERE title = 'Stanovy společenství'");
         self::stanovy('Stanovy', self::STANOVY . "\n\n" . $filler);
         $s = assistant_sources('Co říká čl. 12 stanov?');
         $this->assertSame('Stanovy', $s[0][1]);

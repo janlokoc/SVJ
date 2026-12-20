@@ -29,7 +29,7 @@
           <form method="post" action="<?= url('/admin/dokumenty/' . $d['id'] . '/viditelnost') ?>" class="vis-toggle"><?= csrf_field() ?><input type="hidden" name="visibility" value="<?= $vOther ?>">
             <button type="submit" class="vis-btn vis-<?= e($d['visibility']) ?>" title="Kliknutím změníte na: <?= e(mb_strtolower(VISIBILITY[$vOther])) ?>"><?= $vKey !== 'public' ? icon('lock') . ' ' : '' ?><?= e(VISIBILITY[$vKey]) ?> <span class="vis-swap" aria-hidden="true">⇄</span></button></form><?php endif ?></td>
         <td class="t-actions"><a href="<?= url('/admin/dokumenty/' . $d['id']) ?>">Upravit</a> <a href="<?= url('/soubor/' . $d['id']) ?>">Otevřít</a>
-          <form method="post" action="<?= url('/admin/dokumenty/' . $d['id'] . '/smazat') ?>" data-confirm="Opravdu smazat dokument „<?= e($d['title']) ?>“?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
+          <?= row_delete('/admin/dokumenty/' . $d['id'] . '/smazat', 'Opravdu smazat dokument „' . $d['title'] . '“?', $d['title']) ?></td>
       </tr>
     <?php endforeach ?>
     </tbody>

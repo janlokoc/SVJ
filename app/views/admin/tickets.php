@@ -12,7 +12,8 @@
   <?php foreach ($tickets as $t): $late = ticket_overdue($t); $history = $log[(int) $t['id']] ?? []; ?>
     <article class="ticket<?= $late ? ' is-late' : '' ?>" id="z<?= $t['id'] ?>">
       <header><h3><?= e($t['subject']) ?></h3><span class="status status-<?= e($t['status']) ?>"><?= TICKET_STATUS[$t['status']] ?></span>
-        <?php if ($t['status'] !== 'done'): /* Vyřešit jedním klikem – formulář níž není potřeba vyplňovat. */ ?><form method="post" action="<?= url('/admin/zavady/' . $t['id'] . '/vyreseno') ?>" class="ticket-done"><?= csrf_field() ?><input type="hidden" name="f" value="<?= e($filter) ?>"><button class="btn btn-small" type="submit"><?= icon('check') ?> Vyřešeno</button></form><?php endif ?></header>
+        <?php if ($t['status'] !== 'done'): /* Vyřešit jedním klikem – formulář níž není potřeba vyplňovat. */ ?><form method="post" action="<?= url('/admin/zavady/' . $t['id'] . '/vyreseno') ?>" class="ticket-done"><?= csrf_field() ?><input type="hidden" name="f" value="<?= e($filter) ?>"><button class="btn btn-small" type="submit"><?= icon('check') ?> Vyřešeno</button></form><?php endif ?>
+        <?= row_delete('/admin/zavady/' . $t['id'] . '/smazat', 'Opravdu smazat toto hlášení?', $t['subject'], 'Smazat hlášení') ?></header>
       <p class="post-meta"><?= cz_datetime($t['created_at']) ?><?= $t['location'] ? ' · ' . e($t['location']) : '' ?> · <?= e(author_label($t)) ?>
         <?php if (!empty($t['author_phone'])): ?> · <a href="<?= e(tel_href($t['author_phone'])) ?>"><?= e($t['author_phone']) ?></a><?php endif ?>
         <?php if (!empty($t['author_email'])): ?> · <a href="mailto:<?= e($t['author_email']) ?>"><?= e($t['author_email']) ?></a><?php endif ?></p>
@@ -51,7 +52,6 @@
         <?php endforeach ?></ol></details>
       <?php endif ?>
       <?php if (function_exists('task_ready') && !is_audit()): ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/ukoly/novy?zavada=' . (int) $t['id']) ?>">Založit úkol ze závady</a></p><?php endif ?>
-      <form method="post" action="<?= url('/admin/zavady/' . $t['id'] . '/smazat') ?>" data-confirm="Opravdu smazat toto hlášení?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat hlášení</button></form>
     </article>
   <?php endforeach ?>
   </div>

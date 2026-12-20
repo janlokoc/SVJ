@@ -521,6 +521,7 @@ function moda_contacts_print(): array
 /**
  * Tiskové sestavy (12/2026): všechno, co web umí vytisknout, na jednom místě – [skupina => [[název, adresa, popis], …]].
  * Sestavy k jednomu shromáždění, hlasování nebo měsíci vedou na nejbližší/poslední; ostatní na stránku, kde se vybírá.
+ * Plakát do vchodu tu není – je to záložka stejné stránky (Tisk a nástěnka) a varianty „Zkoušíme nový web“ nabízí sám.
  */
 function moda_print_catalog(?string $today = null): array
 {
@@ -529,8 +530,6 @@ function moda_print_catalog(?string $today = null): array
     $g['Nástěnka a schránky'] = [
         ['Vývěska na nástěnku', '/admin/vyveska/tisk', 'Oznámení, termíny, shromáždění a kontakty pro sousedy bez internetu – vyberete, co na ní bude.'],
         ['Pozvánky na web do schránek', '/admin/plakat/schranky', 'Pro každou jednotku zvlášť, s QR kódem k registraci.'],
-        ['Plakát do vchodu', '/admin/plakat', 'A4 s QR kódem a postupem registrace.'],
-        ['Zkoušíme nový web – plakát', '/admin/plakat?zkouska=1', 'Plakát, že výbor zkouší nový web: co umí, QR kód na registraci a prosba o názor.'],
         ['Zkoušíme nový web – pozvánky do schránek', '/admin/plakat/schranky?zkouska=1', 'Totéž do schránek, pro každou jednotku s QR kódem k registraci.'],
         ['Kontakty', '/admin/kontakty/tisk', 'Výbor, správa domu a havarijní telefony na jednu stránku.'],
         ['Cedulka s QR kódem vývěsky', '/admin/vyveska', 'Malá cedulka k vchodu nebo do výtahu.'],
