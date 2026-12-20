@@ -15,7 +15,7 @@
   <?= console_set_form_open('sluzba') ?>
     <label>Název služby <input type="text" name="service_name" value="<?= e($v['service_name']) ?>" required></label>
     <label class="check"><input type="checkbox" name="signup_open"<?= $v['signup_open'] === '1' ? ' checked' : '' ?>> <span>Registrace je otevřená <small>Kdokoli si může z úvodní stránky sám založit web společenství. Po vypnutí zakládáte weby jen Vy.</small></span></label>
-    <label class="check"><input type="checkbox" name="demo_auto"<?= $v['demo_auto'] === '1' ? ' checked' : '' ?>> <span>Ukázkový web <small>Na adrese <?= e(tenant_address('demo')) ?> běží smyšlené společenství jen pro čtení a úvodní stránka na něj odkazuje. Pokud neexistuje, založí se sám. Po vypnutí ho můžete smazat v seznamu společenství.</small></span></label>
+    <label class="check"><input type="checkbox" name="demo_auto"<?= $v['demo_auto'] === '1' ? ' checked' : '' ?>> <span>Ukázkový web <small>Na adrese <?= e(tenant_address('demo')) ?> běží smyšlené společenství jen pro čtení a úvodní stránka na něj odkazuje. Pokud neexistuje, založí se sám. Po vypnutí ho můžete smazat v seznamu Weby domů.</small></span></label>
     <label>Ukázkový web obnovit s čerstvými daty každých (dní; 0 = neobnovovat) <input type="number" name="demo_refresh_days" value="<?= e($v['demo_refresh_days']) ?>" min="0" max="365" required></label>
     <p class="hint">Při obnově se ukázka smaže a založí znovu; všechny termíny, ankety, zprávy a lhůty se počítají ode dne obnovy, takže vždy vypadá jako živý web.</p>
     <label>Placená edice běží po splatnosti ještě (dní) <input type="number" name="grace_days" value="<?= e($v['grace_days']) ?>" min="0" max="365" required></label>
@@ -47,7 +47,7 @@
       <label>Splatnost zálohové faktury (dní) <input type="number" name="invoice_due_days" value="<?= e($v['invoice_due_days']) ?>" min="0" max="90" required></label>
     </div>
     <label>Poznámka na faktuře <input type="text" name="invoice_note" value="<?= e($v['invoice_note']) ?>"></label>
-    <p class="hint">Faktura se vystaví sama, jakmile v části Platby potvrdíte přijetí platby; datem plnění je den přijetí platby. Zálohová faktura před platbou není daňovým dokladem. <?php $vs = vat_split(edition_price('standard'), (int) $v['vat_rate']) ?><?= $v['vat_payer'] === '1' ? 'Při ceně ' . money_czk(edition_price('standard')) . ' zákazník zaplatí ' . money_czk2($vs['total']) . ' (z toho DPH ' . money_czk2($vs['vat']) . ').' : 'Neplátce nechává poznámku „Dodavatel není plátcem DPH.“' ?> Podobu dokladů si nechte potvrdit účetní.</p>
+    <p class="hint">Faktura se vystaví sama, jakmile v části Platby a faktury potvrdíte přijetí platby; datem plnění je den přijetí platby. Zálohová faktura před platbou není daňovým dokladem. <?php $vs = vat_split(edition_price('standard'), (int) $v['vat_rate']) ?><?= $v['vat_payer'] === '1' ? 'Při ceně ' . money_czk(edition_price('standard')) . ' zákazník zaplatí ' . money_czk2($vs['total']) . ' (z toho DPH ' . money_czk2($vs['vat']) . ').' : 'Neplátce nechává poznámku „Dodavatel není plátcem DPH.“' ?> Podobu dokladů si nechte potvrdit účetní.</p>
   <?= console_set_form_close('faktury') ?>
   <?= console_set_form_open('kontakt') ?>
     <div class="form-row">
@@ -87,8 +87,8 @@
         <?php if ($priced && $ovUses && $creditUnit > 0): $avg = $ovCzk / $ovUses; ?>
           <p class="<?= $avg > $creditUnit ? 'is-debt' : 'is-ok' ?>"><strong><?= $avg > $creditUnit ? 'Pozor: jedno použití AI Vás stojí víc, než za kolik prodáváte kredity' : 'Kredity pokrývají náklady' ?></strong> – průměr <?= str_replace('.', ',', (string) round($avg, 2)) ?> Kč proti <?= str_replace('.', ',', (string) round($creditUnit, 2)) ?> Kč za použití v kreditech.</p>
         <?php elseif (!$priced): ?><p class="hint">Zadejte ceny tokenů v <a href="<?= url('/cenik-edice#ai-ceny') ?>">Ceník a edice → Ceny AI</a> a uvidíte náklady v korunách.</p><?php endif ?>
-        <table class="table"><thead><tr><th>Společenství</th><th>Použití</th><th>Tokeny (vstup / výstup)</th><th>Náklad</th></tr></thead><tbody>
-          <?php foreach (array_slice($ovRows, 0, 20, true) as [$name, $uses, $in, $out, $czk]): ?><tr><td data-label="Společenství"><?= e($name) ?></td><td data-label="Použití"><?= $uses ?></td><td data-label="Tokeny"><?= number_format($in, 0, ',', "\u{a0}") ?> / <?= number_format($out, 0, ',', "\u{a0}") ?></td><td data-label="Náklad"><?= $priced ? '≈ ' . ai_czk($czk) : '–' ?></td></tr><?php endforeach ?>
+        <table class="table"><thead><tr><th>Dům</th><th>Použití</th><th>Tokeny (vstup / výstup)</th><th>Náklad</th></tr></thead><tbody>
+          <?php foreach (array_slice($ovRows, 0, 20, true) as [$name, $uses, $in, $out, $czk]): ?><tr><td data-label="Dům"><?= e($name) ?></td><td data-label="Použití"><?= $uses ?></td><td data-label="Tokeny"><?= number_format($in, 0, ',', "\u{a0}") ?> / <?= number_format($out, 0, ',', "\u{a0}") ?></td><td data-label="Náklad"><?= $priced ? '≈ ' . ai_czk($czk) : '–' ?></td></tr><?php endforeach ?>
         </tbody></table>
       <?php endif ?>
     </div>

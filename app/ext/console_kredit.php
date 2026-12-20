@@ -22,7 +22,7 @@ if ($PATH === '/kredit') {
             if ($h > 0) {
                 platform_log('Kredit služeb: vrácení zůstatku', $slug . ' · ' . credit_money($h));
             }
-            flash($h > 0 ? 'Zůstatek ' . credit_money($h) . ' je odepsaný. Pošlete ho společenství převodem a vystavte opravný doklad k poslední faktuře za dobití (Platby → Storno).' : 'Společenství nemá žádný zůstatek.', $h > 0 ? 'ok' : 'info');
+            flash($h > 0 ? 'Zůstatek ' . credit_money($h) . ' je odepsaný. Pošlete ho společenství převodem a vystavte opravný doklad k poslední faktuře za dobití (Platby a faktury → Stornovat).' : 'Společenství nemá žádný zůstatek.', $h > 0 ? 'ok' : 'info');
             redirect('/kredit#domy');
         }
         redirect('/kredit');

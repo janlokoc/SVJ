@@ -7,22 +7,22 @@
     <li><strong><?= array_sum(array_map(fn($r) => (int) $r['running'], $trials)) ?></strong> právě běžících zkoušek placených funkcí</li>
   </ul>
   <h2>Připravované funkce</h2>
-  <div class="table-scroll">  <table class="table"><thead><tr><th>Funkce</th><th>Unikátní návštěvníci</th><th>Prokliky celkem</th><th>Společenství</th><th>Chtějí zprávu</th><th>Poslední proklik</th></tr></thead><tbody>
+  <div class="table-scroll">  <table class="table"><thead><tr><th>Funkce</th><th>Unikátní návštěvníci</th><th>Prokliky celkem</th><th>Domy</th><th>Chtějí zprávu</th><th>Poslední proklik</th></tr></thead><tbody>
     <?php foreach ($stats as $key => $c): ?><tr><td data-label="Funkce"><strong><?= e(PLANNED_FEATURES[$key][0] ?? (PLAN_FEATURES[$key][1] ?? $key)) ?></strong><br><small class="muted"><?= e((PLANNED_FEATURES[$key][2] ?? 'spuštěno')) ?></small><progress class="bar" value="<?= $c['visitors'] ?>" max="<?= $max ?>" aria-hidden="true"></progress></td>
       <td data-label="Unikátní návštěvníci"><strong><?= $c['visitors'] ?></strong></td><td data-label="Prokliky celkem"><?= $c['views'] ?></td>
-      <td data-label="Společenství"><?= $c['tenants'] ?></td><td data-label="Chtějí zprávu"><?= $c['notify'] ?></td>
+      <td data-label="Domy"><?= $c['tenants'] ?></td><td data-label="Chtějí zprávu"><?= $c['notify'] ?></td>
       <td data-label="Poslední proklik"><?= $c['last'] !== '' ? cz_datetime($c['last']) : '<span class="muted">–</span>' ?></td></tr><?php endforeach ?>
   </tbody></table></div>
-  <p class="hint">„Společenství“ = kolik webů má správce, který si detail otevřel z administrace – to jsou platící nebo zkoušející zákazníci, jejich zájem má největší váhu.</p>
+  <p class="hint">„Domy“ = kolik webů má správce, který si detail otevřel z administrace – to jsou platící nebo zkoušející zákazníci, jejich zájem má největší váhu.</p>
   <h2>Zkoušení placených funkcí</h2>
   <?php if (!$trials): ?><p class="muted">Zatím si žádné společenství nezapnulo zkoušku placené funkce.</p><?php else: ?>
-  <table class="table"><thead><tr><th>Funkce</th><th>Edice</th><th>Zkoušelo společenství</th><th>Z toho právě zkouší</th></tr></thead><tbody>
+  <table class="table"><thead><tr><th>Funkce</th><th>Edice</th><th>Zkoušelo domů</th><th>Z toho právě zkouší</th></tr></thead><tbody>
     <?php foreach ($trials as $r): ?><tr><td data-label="Funkce"><strong><?= e(PLAN_FEATURES[$r['feature']][1] ?? $r['feature']) ?></strong></td><td data-label="Edice"><?= e(EDITIONS[PLAN_FEATURES[$r['feature']][0] ?? 'standard']) ?></td>
-      <td data-label="Zkoušelo společenství"><strong><?= (int) $r['n'] ?></strong></td><td data-label="Z toho právě zkouší"><?= (int) $r['running'] ?></td></tr><?php endforeach ?>
+      <td data-label="Zkoušelo domů"><strong><?= (int) $r['n'] ?></strong></td><td data-label="Z toho právě zkouší"><?= (int) $r['running'] ?></td></tr><?php endforeach ?>
   </tbody></table><?php endif ?>
-  <?php if ($tenantViews): ?><h2>Která společenství se dívala</h2>
-  <table class="table"><thead><tr><th>Společenství</th><th>Funkce</th><th>Počet zobrazení</th><th>Naposledy</th></tr></thead><tbody>
-    <?php foreach ($tenantViews as $r): ?><tr><td data-label="Společenství"><?= e($r['tenant_name'] ?? $r['tenant']) ?></td><td data-label="Funkce"><?= e(PLANNED_FEATURES[$r['feature']][0] ?? $r['feature']) ?></td>
+  <?php if ($tenantViews): ?><h2>Které domy se dívaly</h2>
+  <table class="table"><thead><tr><th>Dům</th><th>Funkce</th><th>Počet zobrazení</th><th>Naposledy</th></tr></thead><tbody>
+    <?php foreach ($tenantViews as $r): ?><tr><td data-label="Dům"><?= e($r['tenant_name'] ?? $r['tenant']) ?></td><td data-label="Funkce"><?= e(PLANNED_FEATURES[$r['feature']][0] ?? $r['feature']) ?></td>
       <td data-label="Počet zobrazení"><?= (int) $r['n'] ?></td><td data-label="Naposledy"><?= cz_datetime($r['last']) ?></td></tr><?php endforeach ?>
   </tbody></table><?php endif ?>
   <?php if ($rows): ?><h2>Chtějí zprávu, až bude hotovo</h2>

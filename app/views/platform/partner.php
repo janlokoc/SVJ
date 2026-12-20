@@ -3,7 +3,7 @@
   <header class="page-head"><h1><?= e($pa['name']) ?><?= $pa['active'] ? '' : ' <span class="tag">vypnuto</span>' ?></h1>
     <p class="lead"><?= count(array_filter($houses, fn($h) => $h['partner_status'] === 'active')) ?> domů ve správě · množstevní sleva <?= partner_discount(count(array_filter($houses, fn($h) => $h['partner_status'] === 'active'))) ?> %</p></header>
   <?php if ($invite): ?><div class="card card-soft"><h2>Pozvánka odeslána</h2><p><?= e($invite['name']) ?> (<?= e($invite['email']) ?>) dostal e-mail s odkazem na nastavení hesla. Kdyby nedošel, pošlete mu tento odkaz (platí 7 dní):</p><p><code><?= e($invite['link']) ?></code></p></div><?php endif ?>
-  <h2>Domy</h2>
+  <h2>Weby domů</h2>
   <?php if ($houses): ?>
   <table class="table"><thead><tr><th>Dům</th><th>Přístup</th><th>Platí</th><th>Předplatné</th></tr></thead><tbody>
     <?php foreach ($houses as $h): $bs = billing_state($h); ?><tr>

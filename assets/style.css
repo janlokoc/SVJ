@@ -559,6 +559,19 @@ div.stat:hover { border-color: var(--line); }
 @media (max-width: 480px) { .slug-row > span { padding: 0 .5rem; font-size: .88rem; } }
 .nav-more summary { white-space: nowrap; }   /* název domu se smí zalomit (jinak přetekl přes menu) */
 @media (min-width: 1101px) and (max-width: 1400px) { .site-nav { gap: .5rem; } .header-row { gap: 1rem; } }
+/* Web služby (12/2026: „Jak začít“ samostatně a „Zákon a povinnosti“ místo „Průvodce“): na užším počítači menšími položkami,
+   aby se menu i tlačítka Přihlásit se / Založit web zdarma vešla do jednoho řádku bez posouvání stránky. */
+@media (min-width: 1101px) and (max-width: 1400px) {
+  [data-site="sluzba"] .site-header .site-nav :is(li a, .nav-more summary) { padding-inline: .5rem; font-size: 1rem; }
+  [data-site="sluzba"] .site-header .nav-user .btn { white-space: nowrap; }
+}
+@media (min-width: 1101px) and (max-width: 1300px) {
+  [data-site="sluzba"] .site-header .brand-text small { display: none; }
+  [data-site="sluzba"] .site-header .site-nav :is(li a, .nav-more summary) { padding-inline: .4rem; font-size: .95rem; }
+  [data-site="sluzba"] .site-header .nav-user .btn { padding-inline: .7rem; }
+  [data-site="sluzba"] .site-header .header-row { gap: .6rem; }
+  [data-site="sluzba"] .site-header .site-nav { gap: .4rem; }
+}
 /* Hlavička využívá celou šířku okna, aby se vedle menu vešlo i celé jméno přihlášeného. */
 .site-header .wrap { width: min(1500px, 100% - 2rem); }
 @media (min-width: 1301px) { .nav-user { flex: none; } .user-link { max-width: none; } .user-link .user-id { min-width: 0; max-width: clamp(8rem, 100vw - 1150px, 16rem); } }
@@ -1798,8 +1811,9 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 .search-results li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; }
 .search-results p { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; }
 .search-results mark, .search-results strong mark { background: var(--accent-soft); color: inherit; padding: 0 .1em; border-radius: 3px; }
-/* Barevná hlavička (styly věcná a cedule): odkaz Hledat na počítači musí mít barvu textu hlavičky, jinak splývá s pozadím. */
-@media (min-width: 1101px) { html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-link { color: var(--on-primary); } }
+/* Barevná hlavička (styly věcná a cedule): odkaz Hledat musí mít barvu textu hlavičky na počítači i v rozbaleném menu
+   telefonu (to má stejné barevné pozadí), jinak splývá s pozadím (12/2026: na telefonu byl tmavý na zelené). */
+html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-link { color: var(--on-primary); }
 html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-quick { color: var(--on-primary); border-color: color-mix(in srgb, var(--on-primary) 50%, transparent); background: transparent; }
 @media (min-width: 1101px) and (max-width: 1300px) { .search-link span { display: none; } }   /* na úzkém počítači jen lupa, ať se vejde menu; v menu telefonu i s popiskem */
 .search-page > .hint:last-child { margin-top: 1.5rem; }
@@ -1910,6 +1924,12 @@ details.storno form { margin-top: .5rem; min-width: 16rem; }
 .usage-bar progress { width: 100%; height: .7rem; accent-color: var(--primary); }
 .usage-bar strong { text-align: right; font-weight: 600; }
 .table-scroll { overflow-x: auto; }
+/* Přehled správy v partnerském portálu: název domu se láme jen mezi slovy (12/2026: „SVJ Lipov|á 8“ při 1280 px). Obecné
+   overflow-wrap: anywhere u .table td dovolí tabulce zúžit sloupec na jedno písmeno; break-word dlouhé slovo zalomí jen v nouzi. */
+.table td[data-label="Dům"] { overflow-wrap: break-word; }   /* stejně v konzoli (Weby domů, Platby a faktury…) */
+.table td[data-label="Var. symbol"] { overflow-wrap: normal; white-space: nowrap; }
+.dash-houses td[data-label="Dům"] { min-width: 8.5rem; }
+@media (min-width: 761px) { .dash-houses :is(th, td) { padding-inline: .55rem; } }   /* deset sloupců se tak vejde na 1280 px bez posouvání */
 .usage-table th .usage-th { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: .8rem; }
 .usage-cell { text-align: center; }
 /* Na telefonu: místo 15 sloupců s fajfkami seznam používaných a nepoužívaných funkcí */
