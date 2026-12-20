@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.20.8', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Spolehlivější provoz webů domů', 'items' => [
+    ['version' => '2026.12.20.8', 'date' => '2026-12-20', 'title' => 'Spolehlivější provoz webů domů', 'items' => [
         ['fix', 'Opravené chyby, kvůli kterým na webu domu mohly selhat AI asistent, překlady, přehled domu, stránky Předání a Ochrana údajů nebo obnova ze zálohy. Úplná záloha nově obsahuje všechna data domu.'],
         ['fix', 'Delší označení vchodu nebo podlaží jednotky (až 20 znaků) se už uloží.'],
     ]],
