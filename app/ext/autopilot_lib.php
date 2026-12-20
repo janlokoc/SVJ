@@ -385,7 +385,7 @@ function ap_src_meeting(string $today): array
     if ($next === '') {
         $due = $last !== '' ? date('Y-m-d', strtotime($last . ' +1 year')) : '';
         if ($due === '' || $due <= ap_add_days($today, 60)) {
-            $out[] = ap_item('shromazdeni', 'Zákonná lhůta', 'Shromáždění vlastníků', $last !== '' ? 'Poslední shromáždění bylo ' . cz_date($last) . '. Shromáždění se má sejít aspoň jednou ročně; pozvánku je třeba rozeslat aspoň 15 dní předem.'
+            $out[] = ap_item('shromazdeni', 'Zákonná lhůta', 'Shromáždění vlastníků', $last !== '' ? 'Poslední shromáždění bylo ' . cz_date($last) . '. Shromáždění se má sejít aspoň jednou ročně; pozvánku je třeba rozeslat v lhůtě podle stanov (nastaveno ' . (function_exists('assembly_notice_days') ? assembly_notice_days() : 15) . ' dní; když ji stanovy neurčují, 30 dní).'
                 : 'Na webu není zapsané žádné shromáždění. Shromáždění se má sejít aspoň jednou ročně.', $due, '/admin/shromazdeni', $last, $today, $act);
         }
     }
@@ -477,11 +477,11 @@ function ap_meeting_program(?string $today = null): string
     $lines[] = '- Závěr';
     return implode("\n", $lines);
 }
-/** Adresa formuláře nového termínu s předvyplněným shromážděním (výbor ho uloží a pak rozešle pozvánku). */
+/** Adresa průvodce svoláním (app/ext/routes_svolani.php) s předvyplněným datem a programem (výbor ho projde a rozešle pozvánku). */
 function ap_meeting_url(?string $today = null): string
 {
     $today ??= date('Y-m-d');
-    return '/admin/terminy/novy?' . http_build_query(['autopilot' => 1, 'datum' => ap_add_days($today, 30), 'program' => ap_meeting_program($today)]);
+    return '/admin/shromazdeni/svolat?' . http_build_query(['datum' => ap_add_days($today, 30), 'program' => ap_meeting_program($today)]);
 }
 /** Návrh e-mailu dodavateli k položce (šablona bez AI): ['to', 'supplier', 'subject', 'body', 'context'] nebo null. */
 function ap_supplier_mail(array $item, ?array $by = null): ?array

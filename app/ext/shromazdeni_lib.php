@@ -17,7 +17,11 @@ declare(strict_types=1);
  */
 
 const ASSEMBLY_KIND = 'shromazdeni';
-/** Lhůta pozvánky ve dnech přede dnem konání (§ 1207 odst. 1 OZ, stanovy ji mohou prodloužit – neověřeno, viz nápověda). */
+/**
+ * Výchozí lhůta pozvánky ve dnech přede dnem konání. Zákon pro společenství počet dní neurčuje: lhůtu určují stanovy, jinak se
+ * přiměřeně (§ 1221 odst. 1 OZ) použije § 249 odst. 1 – nejméně 30 dní (ověřeno na zakonyprolidi.cz 12/2026). Stanovy SVJ často
+ * určují 15 dní; dům si lhůtu nastaví v průvodci svoláním (nastavení meeting_notice_days, assembly_notice_days()).
+ */
 const ASSEMBLY_NOTICE_DAYS = 15;
 /** Barvy karet (dobře rozlišitelné i na barevném papíře). */
 const CARD_COLORS = ['#d62828' => 'červená', '#1d63c8' => 'modrá', '#2a9d3f' => 'zelená', '#e9c400' => 'žlutá', '#f07f13' => 'oranžová', '#7b3fb5' => 'fialová',
@@ -299,6 +303,11 @@ function assembly_publish_minutes(array $ev, array $up, string $visibility = 're
 
 // ---------- Svolání ----------
 
+/** Lhůta pozvánky podle stanov ve dnech (nastavení domu, nejméně a výchozí 15 dní). */
+function assembly_notice_days(): int
+{
+    return setting_int('meeting_notice_days', ASSEMBLY_NOTICE_DAYS, ASSEMBLY_NOTICE_DAYS, 90);
+}
 /** Údaje o svolání zapsané výborem (vyvěšení pozvánky v domě). */
 function assembly_meta(int $eventId): array
 {
@@ -333,9 +342,10 @@ function assembly_notice(array $ev, ?array $mailings = null, ?array $meta = null
     $meta ??= assembly_meta((int) $ev['id']);
     $dates = array_filter([...array_map(fn($m) => substr((string) $m['sent_at'], 0, 10), $mailings), (string) $meta['notice_date']]);
     $sent = $dates ? min($dates) : '';
-    $deadline = date('Y-m-d', strtotime($ev['event_date'] . ' -' . ASSEMBLY_NOTICE_DAYS . ' days'));
+    $need = assembly_notice_days();
+    $deadline = date('Y-m-d', strtotime($ev['event_date'] . ' -' . $need . ' days'));
     $days = $sent !== '' ? (int) round((strtotime($ev['event_date']) - strtotime($sent)) / 86400) : null;
-    return ['deadline' => $deadline, 'sent' => $sent, 'days' => $days, 'ok' => $days === null ? null : $days >= ASSEMBLY_NOTICE_DAYS];
+    return ['deadline' => $deadline, 'sent' => $sent, 'days' => $days, 'ok' => $days === null ? null : $days >= $need, 'need' => $need];
 }
 /**
  * Kolika jednotkám pozvánka e-mailem došla: ['total' => jednotek v domě, 'reached' => s e-mailem vlastníka, 'missing' => [jednotky bez e-mailu]].
@@ -453,7 +463,7 @@ function assembly_current_step(array $ev, ?string $today = null): string
     return match (true) {
         $ev['event_date'] < $today => 'po',
         $ev['event_date'] === $today => 'na-miste',
-        $ev['event_date'] <= date('Y-m-d', strtotime($today . ' +' . ASSEMBLY_NOTICE_DAYS . ' days')) => 'pred',
+        $ev['event_date'] <= date('Y-m-d', strtotime($today . ' +' . assembly_notice_days() . ' days')) => 'pred',
         default => 'svolani',
     };
 }

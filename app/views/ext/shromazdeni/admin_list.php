@@ -2,7 +2,7 @@
 <div class="wrap page">
   <header class="page-head"><h1>Shromáždění</h1>
     <p class="lead">Shromáždění vlastníků od pozvánky po zápis. Běžné akce (úklid, odečty, brigády) zůstávají v <a href="<?= url('/admin/terminy') ?>">Termínech</a>. <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p>
-    <p class="actions"><a class="btn" href="<?= url('/admin/shromazdeni/nove') ?>">+ Svolat shromáždění</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/skupiny') ?>">Hlasovací karty po skupinách</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/slouceni') ?>">Sloučení jednotek (byt + garáž)</a></p></header>
+    <p class="actions"><a class="btn" href="<?= url('/admin/shromazdeni/svolat') ?>">+ Svolat shromáždění</a> <a class="btn btn-ghost" href="<?= url('/admin/terminy/novy?druh=shromazdeni') ?>">Jen zapsat termín</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/skupiny') ?>">Hlasovací karty po skupinách</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/slouceni') ?>">Sloučení jednotek (byt + garáž)</a></p></header>
 
   <h2>Připravovaná</h2>
   <?php if (!$upcoming): ?><p class="empty">Žádné shromáždění není svolané. Shromáždění se má sejít alespoň jednou ročně.</p><?php endif ?>
@@ -11,11 +11,12 @@
       <h3><a href="<?= url('/admin/shromazdeni/' . $ev['id']) ?>"><?= e($ev['title']) ?></a></h3>
       <p class="muted"><?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?><?= $ev['place'] ? ' · ' . e($ev['place']) : '' ?> · <?= $days === 0 ? 'dnes' : 'za ' . $days . ' ' . ($days === 1 ? 'den' : ($days <= 4 ? 'dny' : 'dní')) ?></p>
       <p><?php if ($n['ok'] === true): ?><span class="tag tag-ok">pozvánka včas</span>
-        <?php elseif ($n['ok'] === false): ?><span class="tag tag-warn">pozvánka později než <?= ASSEMBLY_NOTICE_DAYS ?> dní předem</span>
+        <?php elseif ($n['ok'] === false): ?><span class="tag tag-warn">pozvánka později než <?= (int) $n['need'] ?> dní předem</span>
         <?php elseif ($n['deadline'] >= date('Y-m-d')): ?><span class="tag">pozvánku rozešlete do <?= cz_date($n['deadline']) ?></span>
         <?php else: ?><span class="tag tag-warn">pozvánka zatím nezapsaná</span><?php endif ?></p>
       <p class="actions"><a class="btn btn-small" href="<?= url('/admin/shromazdeni/' . $ev['id']) ?>">Otevřít</a>
-        <?php if ($days === 0): ?><a class="btn btn-small btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence-na-miste') ?>">Prezence a hlasování</a><?php endif ?></p>
+        <?php if ($days === 0): ?><a class="btn btn-small btn-ghost" href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence-na-miste') ?>">Prezence a hlasování</a><?php endif ?>
+        <?php if ($n['sent'] === '' && $days > 0): ?><a class="btn btn-small btn-ghost" href="<?= url('/admin/shromazdeni/' . $ev['id'] . '/svolat/' . (assembly_points((int) $ev['id']) ? 4 : 2)) ?>">Pokračovat ve svolání</a><?php endif ?></p>
     </article>
   <?php endforeach ?>
 

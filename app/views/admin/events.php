@@ -1,5 +1,5 @@
 <div class="wrap page">
-  <header class="page-head row"><h1>Termíny</h1><a class="btn" href="<?= url('/admin/terminy/novy') ?>">+ Nový termín</a></header>
+  <header class="page-head row"><h1>Termíny</h1><span class="actions"><a class="btn" href="<?= url('/admin/terminy/novy') ?>">+ Nový termín</a><?php if (function_exists('svolani_new')): ?> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/svolat') ?>">Svolat shromáždění</a><?php endif ?></span></header>
   <p class="hint">Úklid, odečty, brigády, schůze a další akce v domě. Nejbližší budoucí termín se zobrazuje na úvodní stránce.
     Shromáždění vlastníků mají vlastní sekci <a href="<?= url('/admin/shromazdeni') ?>">Shromáždění</a><?= !empty($assemblies) ? ' (' . (int) $assemblies . ')' : '' ?>.</p>
   <?php if (!$events): ?><p class="empty">Žádný termín.</p><?php else: ?>

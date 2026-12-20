@@ -26,7 +26,7 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
   <header class="page-head"><h1><?= e($ev['title']) ?></h1>
     <p class="lead"><?= weekday_name((int) date('w', strtotime($ev['event_date']))) ?> <?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?><?= $ev['place'] ? ' · ' . e($ev['place']) : '' ?>.
       <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p>
-    <p class="actions"><a class="btn btn-small btn-ghost" href="<?= url($t) ?>">Upravit datum, místo a podklady</a> <a class="btn btn-small btn-ghost" href="<?= url('/shromazdeni/' . $id) ?>">Jak to vidí vlastníci</a></p></header>
+    <p class="actions"><?php if ($ev['event_date'] > date('Y-m-d') && $n['sent'] === ''): ?><a class="btn btn-small" href="<?= url('/admin/shromazdeni/' . $id . '/svolat/' . ($o['points'] ? 4 : 2)) ?>">Pokračovat ve svolání</a> <?php endif ?><a class="btn btn-small btn-ghost" href="<?= url($t) ?>">Upravit datum, místo a podklady</a> <a class="btn btn-small btn-ghost" href="<?= url('/shromazdeni/' . $id) ?>">Jak to vidí vlastníci</a></p></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
 
   <?php if ($o['substituteOf']): ?>
@@ -103,8 +103,8 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
         $step($n['sent'] !== '' && !$gap, 'Pozvánka', e(trim($mailText)) ?: 'Pozvánku pošlete e-mailem všem vlastníkům a vyvěste v domě. E-mail se předvyplní z údajů shromáždění a obsahuje odkaz na přihlášku.',
             [['Poslat pozvánku e-mailem', '/admin/zpravy/nova?termin=' . $id], ['Program k vyvěšení (tisk)', $t . '/podklady?cast[]=program']],
             $gap ? e(rcpt_no_email_text($reach['missing'])) . ' – těmto vlastníkům pozvánku vytiskněte a doručte jinak a doručení zapište níže.' : '', 'pozvanka');
-        $step($n['ok'] === true && !$gap, 'Lhůta ' . ASSEMBLY_NOTICE_DAYS . ' dní',
-            'Pozvánku je třeba rozeslat nejméně ' . ASSEMBLY_NOTICE_DAYS . ' dní přede dnem konání – nejpozději <strong>' . cz_date($n['deadline'], true) . '</strong>. Stanovy mohou určit delší lhůtu.'
+        $step($n['ok'] === true && !$gap, 'Lhůta ' . $n['need'] . ' dní',
+            'Pozvánku je třeba rozeslat nejméně ' . $n['need'] . ' dní přede dnem konání (lhůta podle stanov nastavená v <a href="' . e(url('/admin/shromazdeni/' . $id . '/svolat/1')) . '">průvodci svoláním</a>) – nejpozději <strong>' . cz_date($n['deadline'], true) . '</strong>. Když stanovy lhůtu neurčují, platí ' . SVOLANI_LAW_DAYS . ' dní.'
             . ($n['ok'] === true ? ' Pozvánka odešla ' . $n['days'] . ' dní předem' . ($gap ? ', e-mailem ale jen ' . $toUnits : '') . '.' : ''),
             [], $n['ok'] === false ? 'Pozvánka odešla jen ' . $n['days'] . ' dní předem. Shromáždění svolané pozdě může být napadnutelné – zvažte nový termín.' : ($n['sent'] === '' && $n['deadline'] < date('Y-m-d') && $ev['event_date'] >= date('Y-m-d') ? 'Lhůta už uplynula a pozvánka není zapsaná. Pokud jste ji vyvěsili nebo doručili jinak, zapište to níže.' : ''));
       ?>
