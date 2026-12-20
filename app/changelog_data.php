@@ -9,6 +9,12 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.20.3', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Přehlednější menu a přehled', 'items' => [
+        ['new', 'Přehled administrace začíná rychlými akcemi a ukazuje pět nejnaléhavějších věcí z Co je potřeba. Stejná věc se na něm už neopakuje několikrát.'],
+        ['new', 'Rok výboru a průvodce nastavením webu jsou na stránce Co je potřeba. Předplatné je v Nastavení vedle Kreditu služeb a Plán oprav v Technické správě vedle Revizí.'],
+        ['new', 'Na stránce Platby je jedno tlačítko Aktualizovat stav plateb: z účetnictví, nahraným výpisem, nebo automaticky z banky. Nastavení banky je jen v Bankovních účtech a stránka Plateb je o polovinu kratší.'],
+        ['new', 'Menu obyvatele je ve čtyřech skupinách: Můj byt, Dům, Hlášení a žádosti a Hlasování. U závad je vysvětleno, co patří do společných prostor a co do bytu.'],
+    ]],
     ['version' => '2026.12.20.2', 'date' => '2026-12-20', 'title' => 'Méně klikání pro výbor i obyvatele', 'items' => [
         ['new', 'U nevyřešené závady je tlačítko Vyřešeno: jedním klepnutím ji výbor uzavře, zapíše se do historie a autor dostane upozornění.'],
         ['new', 'U nové aktuality stačí zaškrtnout Rozeslat e-mailem obyvatelům. Aktualita jen pro vlastníky odejde jen vlastníkům, naplánovaná aktualita se rozešle až při zveřejnění.'],

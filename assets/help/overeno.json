@@ -1,14 +1,14 @@
 {
   "shromazdeni": {
     "date": "2026-12-20",
-    "checks": 59,
+    "checks": 60,
     "steps": [
       "Shromáždění → Svolat shromáždění: shromáždění s programem a přihlašováním se uložilo a otevřela se jeho stránka po krocích.",
       "Program se rozdělil na 6 bodů; u 3 bodů, o kterých se rozhoduje, web předvyplnil „hlasuje se“.",
       "U bodu „Zvýšení příspěvku“ jsme doplnili vysvětlení pro vlastníky a znění návrhu usnesení.",
       "Tlačítko „Poslat pozvánku e-mailem“ předvyplnilo pozvánku s odkazem na stránku shromáždění.",
       "Zapsali jsme vyvěšení pozvánky 10 dní předem – web upozornil, že lhůta 15 dní nebyla dodržena.",
-      "Vlastník (menu Shromáždění) zvolil zastoupení a nahrál podepsanou plnou moc.",
+      "Vlastník (menu Hlasování → Shromáždění) zvolil zastoupení a nahrál podepsanou plnou moc.",
       "Správce v přihláškách vidí zastoupení i nahranou plnou moc.",
       "Podklady k tisku: 12 hlasovacích karet s písmenem a barvou skupiny a sčítací archy po skupinách.",
       "Prezence: přítomno 74,0 % hlasů, shromáždění je usnášeníschopné; vlastník přítomný osobně hlasuje mobilem, ostatní kartou.",
@@ -67,9 +67,9 @@
   },
   "parovani-plateb": {
     "date": "2026-12-20",
-    "checks": 5,
+    "checks": 8,
     "steps": [
-      "Stav dvou jednotek z účetnictví s variabilními symboly 4801 a 4803 nahrán k 1. 11.",
+      "Platby na jednotku → Aktualizovat stav plateb → Z účetnictví: stav dvou jednotek s variabilními symboly 4801 a 4803 nahrán k 1. 11., web se vrátil na Platby na jednotku.",
       "Výpis GPC: platba s VS 4801 se spárovala, platba s neznámým VS zůstala k ručnímu přiřazení.",
       "Jednotka s VS 4801 je po započtení platby vyrovnaná.",
       "Opakované nahrání stejného výpisu nic nepřidalo.",
@@ -147,7 +147,7 @@
   },
   "kredit-sluzeb": {
     "date": "2026-12-20",
-    "checks": 7,
+    "checks": 9,
     "steps": [
       "Nastavení → Předplatné a kredit → Kredit služeb ukazuje zůstatek, za co se kredit platí a ceny, platnost 24 měsíců od dobití a pohyby kreditu.",
       "Jinou částku pod 100 Kč formulář neodešle.",
@@ -231,14 +231,13 @@
   },
   "kokpit-vyboru": {
     "date": "2026-12-20",
-    "checks": 25,
+    "checks": 29,
     "steps": [
-      "Na úvodu administrace je kokpit; Čeká na Vás ukázalo šest nejnaléhavějších položek a pod nimi „A dalších …“ s odkazem na Co je potřeba.",
-      "Pod seznamem jsou čtyři karty oblastí (Finance, Technická správa, Rozhodování, Lidé a jednotky) se stavem; Technická správa s revizemi po termínu byla červená „Po termínu“ s názvem nejnaléhavější položky a počtem dalších.",
-      "Řádek Co web hlídá za Vás se klepnutím rozbalil: u každé věci je stav a u hlídaných popis, co přesně web sleduje.",
+      "Úvod administrace začíná rychlými akcemi; pod nimi je Co čeká s pěti nejnaléhavějšími položkami (nejdřív po termínu) a tlačítkem „Vše v Co je potřeba“ s počtem všech a „a dalších …“. Ukazatel Revize se v číslech neopakuje, protože revize jsou v Co čeká.",
+      "Tlačítko otevřelo Co je potřeba se záložkami Co je potřeba, Rok výboru a Statistiky správy. Řádek Co web hlídá za Vás se klepnutím rozbalil: u každé věci je stav a u hlídaných popis, co přesně web sleduje.",
       "Zvonek v horní liště ukázal 12 naléhavých věcí; po klepnutí vypsal pět položek a odkaz „A dalších 7 – Vše, co je potřeba“ na stránku Co je potřeba; klávesa Esc rámeček zavřela.",
-      "Tlačítko Rok výboru na časové ose otevřelo osu roku: tečka za každou položku, legenda stavů Po termínu, Plánováno, Hotovo a Nehlídá se a pod osou seznam po měsících. Klepnutí na tečku revize po termínu přeskočilo na tuto položku v seznamu.",
-      "Prohlížením kokpitu, zvonku a osy se revize ani stav položek v Co je potřeba nezměnily."
+      "Záložka Rok výboru na stránce Co je potřeba otevřela osu roku: tečka za každou položku, legenda stavů Po termínu, Plánováno, Hotovo a Nehlídá se a pod osou seznam po měsících. Klepnutí na tečku revize po termínu přeskočilo na tuto položku v seznamu.",
+      "Prohlížením přehledu, Co je potřeba, zvonku a osy se revize ani stav položek v Co je potřeba nezměnily."
     ],
     "note": "Revize na snímcích jsou smyšlené, vložené přímo do databáze (šest po termínu, dvě s termínem tento týden). Týdenní e-mail správcům a hlídání jednotlivých zdrojů tento běh nezkoušel – kokpit je jen zobrazuje. Že kokpit nic neodesílá, plyne z kódu a unit testů; běh ověřil, že se prohlížením nezměnily revize ani odložené a vyřízené položky v Co je potřeba."
   },
@@ -276,8 +275,9 @@
   },
   "plan-oprav": {
     "date": "2026-12-20",
-    "checks": 9,
+    "checks": 11,
     "steps": [
+      "Plán oprav a fond je v menu Technická správa, hned pod Revizemi a údržbou.",
       "Nastaven fond 650 000 Kč k 31. 10. 2026, příspěvek 15 000 Kč měsíčně za dům, výhled 15 let, růst cen 3 %; přidány 4 opravy. Hotová oprava se do výhledu nepočítá, nehotová z loňska je v prvním roce.",
       "Web zvýraznil roky v mínusu a nad grafem uvedl nejnižší potřebný příspěvek 35 709 Kč měsíčně (i průměrně na jednotku); Příspěvky jednotek ukazují rozpočet podle podílů.",
       "S navrženým příspěvkem web hlásí, že fond vystačí – žádný rok v mínusu.",
@@ -341,7 +341,7 @@
       "List s QR kódem (A5) obsahuje název domu a činnosti, místo, rozvrh a třikrokový návod; QR kód je shodný s kódem vytvořeným pro adresu stránky pro potvrzení.",
       "Pracovník na telefonu (390 px, bez přihlášení) vidí jen název domu, činnost a místo; se špatným PINem web napsal „PIN nesouhlasí“ a nic neuložil, se správným PINem, poznámkou a fotkou potvrdil „Hotovo“ k dnešnímu termínu. Uložila se zkrácená IP adresa (127.0.0.x).",
       "Po 8 chybných PINech z jednoho zařízení web další zadání (i se správným PINem) odmítl: „Příliš mnoho chybných pokusů. Zkuste to prosím za 15 minut.“",
-      "Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; úvodní stránka administrace hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny 6. 12. 2026 a 13. 12. 2026 (kontrola se dívá 14 dní zpět); podruhé už ne.",
+      "Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; Co je potřeba hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny 6. 12. 2026 a 13. 12. 2026 (kontrola se dívá 14 dní zpět); podruhé už ne.",
       "Přihlášený obyvatel vidí na stránce Práce v domě datum posledního potvrzení a příští termín, ne poznámky ani fotky."
     ],
     "note": "Načtení QR kódu skutečným telefonem (fotoaparát iPhonu nebo Androidu) jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je, že QR kód na listu obsahuje adresu stránky pro potvrzení (shodný s kódem vytvořeným pro tuto adresu), a stránka pro pracovníka v prohlížeči o šířce telefonu 390 px. Tisk listu na tiskárně jsme neověřovali. Běh zkoušel týdenní činnost; rozvrh každý druhý týden a měsíčně a lhůty pro započtení potvrzení (7 a 15 dní) pokrývají unit testy. Firma a pracovník jsou smyšlení."
@@ -378,7 +378,7 @@
     "date": "2026-12-20",
     "checks": 21,
     "steps": [
-      "Vlastník v menu otevřel Žádosti: formuláře ve skupinách Osobní, Byt nebo nebytový prostor a Dům a pod nimi Odeslané žádosti.",
+      "Vlastník v menu Hlášení a žádosti otevřel Žádosti: formuláře ve skupinách Osobní, Byt nebo nebytový prostor a Dům a pod nimi Odeslané žádosti.",
       "Formulář Počet osob v bytě: 3 osoby od 1. 1. 2027; po odeslání žádost čeká na vyřízení a výbor dostal e-mail s odkazem.",
       "Účet pro přeplatek: neplatné číslo účtu (chybný kontrolní součet) web odmítl, platné „19-2000145399/0800“ odeslal.",
       "Nahlášení pronájmu nebo podnájmu: vlastník zvolil krátkodobý pronájem; bez kontaktu pro výbor ho web neodeslal, s kontaktem a počtem hostů 4 ano.",
@@ -411,12 +411,12 @@
       "Bez vyplněného profilu ukázal katalog revizí všechny skupiny zařízení a Co je potřeba na chybějící revize neupozorňovalo.",
       "Správce v profilu odpověděl: výtah Ano, plyn Ne, komín Ne, kotelna Ne, hromosvod Nevím, odměny výboru Ano. Po uložení web otevřel katalog a napsal, kolik revizí v evidenci chybí; u výkonu nad 70 kW a spotřebičů na pevná paliva uložil Ne.",
       "Katalog po uložení ukázal skupiny Výtah (Ano) a Hromosvod (Nevím), skryl Plyn, Komín a spalinové cesty a Kotelnu (Ne) a pod seznamem je vyjmenoval.",
-      "Co je potřeba ukázalo v části Brzy položky „Nehlídá se: Výtah“ a „Nehlídá se: Elektřina“ (elektřina se týká každého domu), hromosvod s odpovědí Nevím ani skryté skupiny nevyčítalo. Odpověď Ano u odměn zapnula připomínku JMHZ; v kokpitu jsou obě hlídání v seznamu Co web hlídá za Vás.",
+      "Co je potřeba ukázalo v části Brzy položky „Nehlídá se: Výtah“ a „Nehlídá se: Elektřina“ (elektřina se týká každého domu), hromosvod s odpovědí Nevím ani skryté skupiny nevyčítalo. Odpověď Ano u odměn zapnula připomínku JMHZ; na stránce Co je potřeba jsou obě hlídání v seznamu Co web hlídá za Vás.",
       "Na stránce profilu je rámeček „V evidenci revizí chybí“ s tlačítkem Přidat z katalogu. Odpověď Ne u odměn připomínku JMHZ vypnula.",
       "Správce v pasportu vyplnil 6 z 23 údajů, mezi nimi konec platnosti energetického průkazu za 100 dní a výročí pojistné smlouvy za 30 dní. Obě položky se objevily v Co je potřeba.",
       "S daty za 181 a 61 dní položky v Co je potřeba nebyly, s daty přesně za 180 a 60 dní ano. Průkaz s datem v minulosti byl v části Po termínu; výročí pojištění se po uplynutí přesunulo na další rok a z přehledu zmizelo.",
       "V Připravenosti na dálkové odečty správce zapsal u měřidla konec ověření: s datem za 181 dní se do položky „Končí ověření měřidel“ nezapočítalo, s datem za 180 dní ano.",
-      "Ve výchozím stavu vlastník stránku Revize domu neotevřel (404) a v nabídce ji neměl. Po zaškrtnutí „Obyvatelé vidí přehled revizí“ ji měl v nabídce Pro obyvatele a viděl název revize, datum poslední revize, další termín a stav (u revize s termínem za 20 dní „Blíží se“); dodavatele ani poznámku výboru stránka neobsahovala. Nepřihlášeného návštěvníka web poslal na přihlášení.",
+      "Ve výchozím stavu vlastník stránku Revize domu neotevřel (404) a v nabídce ji neměl. Po zaškrtnutí „Obyvatelé vidí přehled revizí“ ji měl v menu ve skupině Dům a viděl název revize, datum poslední revize, další termín a stav (u revize s termínem za 20 dní „Blíží se“); dodavatele ani poznámku výboru stránka neobsahovala. Nepřihlášeného návštěvníka web poslal na přihlášení.",
       "Po vypnutí přepínače stránka Revize domu pro vlastníka znovu neexistovala.",
       "Revize a údržba včetně profilu domu jsou ve všech edicích: formulář profilu domu se otevřel i v edici Zdarma."
     ],
@@ -424,7 +424,7 @@
   },
   "import-z-katastru": {
     "date": "2026-12-20",
-    "checks": 7,
+    "checks": 8,
     "steps": [
       "Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.",
       "Když vložený text výpis z katastru neobsahuje, web napíše proč, nápověda „?“ u nadpisu se zvýrazní textem „Nepovedlo se?“ a u chyby je odkaz na tento návod.",

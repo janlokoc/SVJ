@@ -1323,7 +1323,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const lukas = await as('lukas.cerny@example.cz'); await lukas.goto(T + '/vyuctovani');
       check((await text(lukas)).includes('Vyúčtování služeb dostávají vlastníci jednotek'), 'nájemník vyúčtování nevidí'); await lukas.context().close();
       // Vlastník: Můj účet → Moje vyúčtování, převzetí a námitka.
-      await owner.goto(T + '/muj-ucet'); await owner.click('a:has-text("Moje vyúčtování")');
+      await owner.goto(T + '/muj-ucet'); await owner.click('#obsah a:has-text("Moje vyúčtování")');
       const card = owner.locator('.modf-my').first();
       check((await card.textContent()).includes('Otevřít vyúčtování (PDF)'), 'vlastník vidí vyúčtování své jednotky');
       const pdfHead = await owner.evaluate(async (u) => { const r = await fetch(u); return r.status + ' ' + (await r.text()).slice(0, 5); }, await card.locator('a:has-text("Otevřít vyúčtování")').getAttribute('href'));
