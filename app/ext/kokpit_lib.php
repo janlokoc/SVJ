@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 /*
- * Kokpit výboru (12/2026): horní část úvodu administrace. Nic nového nehlídá ani neukládá – skládá to, co už web ví:
- * položky „Co je potřeba“ (app/ext/autopilot_lib.php) rozdělí podle oblastí administrace (ADMIN_AREAS), ke každé oblasti
- * dá stav (v pořádku / brzy / tento týden / po termínu) a jednu větu, a vypíše, co web pro tento dům hlídá sám a co ne
- * (funkce mimo edici, vypnutá sekce). Zásada autopilota platí dál: web sám nic neodesílá, neplatí ani nerozhoduje.
+ * Přehled „Co čeká“ (12/2026, dříve kokpit výboru): horní část úvodu administrace. Nic nového nehlídá ani neukládá – ukáže
+ * nejnaléhavější položky „Co je potřeba“ (app/ext/autopilot_lib.php) a odkaz na celý seznam. Výbor má jeden seznam úkolů:
+ * přehled, zvonek v horní liště i Rok výboru berou položky odsud. Co web hlídá sám (kokpit_watch), je na stránce Co je potřeba.
+ * Zásada autopilota platí dál: web sám nic neodesílá, neplatí ani nerozhoduje.
  */
 
 /** Zdroj položky autopilota => oblast administrace. „Zákonná lhůta“ se dělí podle klíče položky (kokpit_area). */
@@ -16,10 +16,9 @@ const KOKPIT_SOURCE_AREA = [
     'Úkol' => 'rozhodovani', 'Schůze výboru' => 'rozhodovani',
     'Žádosti obyvatel' => 'lide',
 ];
-/** Oblasti v kokpitu (pořadí) a kam vede „Otevřít“. */
-const KOKPIT_AREAS = ['finance' => '/admin/platby', 'technika' => '/admin/zavady', 'rozhodovani' => '/admin/shromazdeni', 'lide' => '/admin/uzivatele'];
-const KOKPIT_LEVEL_RANK = ['late' => 3, 'week' => 2, 'soon' => 1, 'ok' => 0];
-const KOKPIT_LEVEL_LABEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy', 'ok' => 'V pořádku'];
+/** Kolik nejnaléhavějších položek „Co je potřeba“ ukáže přehled administrace (zbytek je na stránce Co je potřeba). */
+const KOKPIT_TOP = 5;
+const KOKPIT_LEVEL_LABEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
 
 /**
  * Co web hlídá: [co, funkce edice nebo '', sekce webu nebo '', co přesně].
@@ -69,30 +68,27 @@ function kokpit_watch(): array
     return $out;
 }
 
-/** Data kokpitu; null, když dům autopilot nemá (pak se kokpit nezobrazí a zůstává dosavadní přehled). */
+/**
+ * Data přehledu „Co čeká“; null, když dům autopilot nemá (pak zůstává dosavadní přehled). 'waiting' = nejvýš KOKPIT_TOP
+ * nejnaléhavějších položek (po termínu, tento týden, pak brzy), 'waitingMore' = kolik dalších je na stránce Co je potřeba.
+ */
 function kokpit(?string $today = null): ?array
 {
     if (!function_exists('ap_items')) {
         return null;
     }
     $today ??= date('Y-m-d');
-    $items = ap_items($today);
-    $areas = [];
-    foreach (KOKPIT_AREAS as $key => $href) {
-        $areas[$key] = ['label' => ADMIN_AREAS[$key][0], 'icon' => ADMIN_AREAS[$key][1], 'href' => $href, 'level' => 'ok', 'count' => 0, 'top' => null];
-    }
-    foreach ($items as $it) {   // položky jsou seřazené podle naléhavosti – první v oblasti je ta nejdůležitější
-        $a = &$areas[kokpit_area($it)];
-        $a['count']++;
-        $a['top'] ??= $it;
-        if (KOKPIT_LEVEL_RANK[$it['level']] > KOKPIT_LEVEL_RANK[$a['level']]) {
-            $a['level'] = $it['level'];
-        }
-        unset($a);
-    }
-    $urgent = array_values(array_filter($items, fn($it) => $it['level'] !== 'soon'));
-    return ['today' => $today, 'counts' => ap_counts($items), 'waiting' => array_slice($urgent, 0, 6), 'waitingMore' => max(0, count($urgent) - 6),
-        'areas' => $areas, 'watch' => kokpit_watch(), 'weekly' => setting_on('ap_weekly', true), 'weeklyWeek' => setting('ap_weekly_week')];
+    $items = ap_items($today);   // seřazené podle naléhavosti a termínu
+    return ['today' => $today, 'counts' => ap_counts($items), 'waiting' => array_slice($items, 0, KOKPIT_TOP), 'waitingMore' => max(0, count($items) - KOKPIT_TOP)];
+}
+
+/**
+ * Je v seznamu „Co čeká“ na přehledu položka některého z těchto zdrojů (např. 'Faktura')? Přehled pak tutéž věc neopakuje
+ * v dalším bloku (ukazatel Neuhrazené faktury, Nedoplatky, Revize…).
+ */
+function kokpit_shows(?array $kokpit, string ...$sources): bool
+{
+    return $kokpit !== null && array_intersect(array_column($kokpit['waiting'], 'source'), $sources) !== [];
 }
 
 /** Jak dlouho (v sekundách) si relace pamatuje upozornění v horní liště, aby se nepočítala při každé stránce. */

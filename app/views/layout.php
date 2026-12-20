@@ -36,7 +36,8 @@ if (!reports_central()) {
 }
 $adminNav = array_diff_key($adminNav, array_flip($hiddenPaths));
 $billing = $GLOBALS['BILLING'] ?? ['mode' => 'free', 'until' => '', 'days' => 0];
-if ($billing['mode'] !== 'free') {
+// Předplatné je v Nastavení vedle Kreditu služeb u každého webu na službě, i v edici Zdarma (12/2026 – drobečky ukazovaly „Přehled › Přehled“).
+if ($billing['mode'] !== 'free' || (function_exists('plan_managed') && plan_managed())) {
     $adminNav['/admin/predplatne'] = 'Předplatné';
 }
 if (function_exists('plan_managed') && plan_managed()) {
@@ -226,11 +227,6 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
             $areaCurrent = admin_area_of((string) $href) ?: 'prehled';
         }
     }
-    $plannedPrefix = '/admin/predplatne/funkce/';
-    if (str_starts_with($path, $plannedPrefix)) {
-        $areaCurrent = 'nastaveni';
-        $adminCurrent = 'Zvažujeme';
-    }
     $areaFirst = function (string $ak) use ($adminAreas, $adminNav): string {   // první dostupná stránka oblasti (spodní lišta, drobečková navigace)
         foreach ($adminAreas[$ak][2] ?? [] as $h) {
             if (isset($adminNav[$h])) {
@@ -239,20 +235,19 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
         }
         return '/admin';
     };
-    $planned = plan_managed() ? planned_features() : [];
 ?>
 <div class="admin-shell">
 <nav class="admin-nav" aria-label="Administrace">
   <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span><?= e($adminAreas[$areaCurrent][0]) ?><?= $adminCurrent !== $adminAreas[$areaCurrent][0] ? ' · ' . e($adminCurrent) : '' ?></span></button>
   <div class="admin-menu" id="admin-menu">
     <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" title="Klávesa / skočí do hledání" autocomplete="off" data-admin-find></form>
-    <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_intersect_key($adminNav, array_flip($hrefs)); if (!$items && !($ak === 'nastaveni' && $planned)) { continue; } ?>
+    <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_diff_key(array_intersect_key($adminNav, array_flip($hrefs)), array_flip(ADMIN_MENU_HIDDEN)); if (!$items) { continue; } ?>
       <details class="admin-group admin-area admin-area-<?= e($ak) ?>" open data-area="<?= e($ak) ?>" data-area-href="<?= e(url($areaFirst($ak))) ?>"<?= $ak === $areaCurrent ? ' data-area-current' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span></summary>
         <ul><?php foreach ($hrefs as $href): if (!isset($items[$href])) { continue; } $isHub = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1;
           if ($isHub && $adminHubs[$hubOf[$href]][1][0] !== $href) { continue; }   // část skupiny – v menu ji zastupuje první dostupná část ?>
           <?php $findWords = implode(' ', array_map(fn($m) => ($adminNav[$m] ?? '') . ' ' . (ADMIN_SEARCH_WORDS[$m] ?? ''), $isHub ? $adminHubs[$hubOf[$href]][1] : [$href])); $tag = $hubTag($href); ?>
           <li data-find="<?= e($findWords) ?>"><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?><?= str_contains($tag, 'plan-lock') ? ' class="is-locked"' : '' ?>><?= e($isHub ? $adminHubs[$hubOf[$href]][0] : $items[$href]) ?><?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $tag ?></a></li><?php endforeach ?>
-          <?php if ($ak === 'nastaveni' && $planned): $pFirst = array_key_first($planned); ?><li data-find="zvažujeme připravujeme brzy plán funkce"><a href="<?= url($plannedPrefix . $pFirst) ?>"<?= str_starts_with($path, $plannedPrefix) ? ' aria-current="page"' : '' ?>>Zvažujeme <span class="admin-count"><?= count($planned) ?></span></a></li><?php endif ?></ul>
+</ul>
       </details>
     <?php endforeach ?>
   </div>

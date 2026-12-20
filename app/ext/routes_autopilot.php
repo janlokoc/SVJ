@@ -14,7 +14,10 @@ $route('GET', '/admin/autopilot', function () {
     }
     render('ext/autopilot/index', ['title' => 'Co je potřeba', 'items' => $items, 'brief' => ap_brief(), 'briefOn' => ap_brief_on(), 'briefSet' => setting_on('ap_ai_brief', true), 'counts' => ap_counts($items), 'on' => $on, 'ro' => is_audit(),
         'calendarYear' => $on && ap_calendar_pending() ? ap_calendar_year() : 0, 'summary' => $on ? ap_summary_pending() : null,
-        'weekly' => setting_on('ap_weekly', true), 'ticketDays' => ap_ticket_days(), 'jmhz' => setting('ap_jmhz', '0') === '1']);
+        'weekly' => setting_on('ap_weekly', true), 'ticketDays' => ap_ticket_days(), 'jmhz' => setting('ap_jmhz', '0') === '1',
+        // Průvodce nastavením je tu jako sekce Nastavení webu, dokud není hotový; co web hlídá sám, je tu taky (12/2026, dříve na přehledu).
+        'onb' => function_exists('onboarding_summary') && start_launched() ? onboarding_summary() : null,
+        'watch' => function_exists('kokpit_watch') ? kokpit_watch() : []]);
 });
 
 // Měsíční doporučení od AI: připravit teď (když ho ještě nepřipravil denní běh), nebo znovu.

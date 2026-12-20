@@ -57,12 +57,15 @@ final class IntegrationsTest extends TestCase
     public function testUnfinishedFeaturesAreConsideredNotPromised(): void
     {
         $root = dirname(__DIR__, 2);
-        foreach (['/app/views/platform/pricing.php', '/app/views/admin/billing.php', '/app/views/admin/dashboard.php', '/app/views/platform/_feature.php', '/app/views/ext/credit/pricing_rows.php'] as $f) {
+        foreach (['/app/views/platform/pricing.php', '/app/views/admin/billing.php', '/app/views/platform/_feature.php', '/app/views/ext/credit/pricing_rows.php'] as $f) {
             $src = (string) file_get_contents($root . $f);
             $this->assertStringNotContainsString('již brzy', $src, $f);
             $this->assertStringNotContainsString('Na těchto funkcích pracujeme', $src, $f);
             $this->assertStringContainsString('zvažujeme', $src, $f);
         }
+        // Zvažované funkce jsou v administraci jen na stránce Předplatné, ne na Přehledu (12/2026).
+        $this->assertStringNotContainsString('planned_features()', (string) file_get_contents($root . '/app/views/admin/dashboard.php'));
+        $this->assertStringContainsString('planned_features()', (string) file_get_contents($root . '/app/views/admin/billing.php'));
         $this->assertStringContainsString('rozhodla o tom, že si web založíte', (string) file_get_contents($root . '/app/views/platform/pricing.php'));
         $this->assertStringContainsString('Rozhodla by právě tato funkce o tom, že si web založíte?', (string) file_get_contents($root . '/app/views/platform/_feature.php'));
     }

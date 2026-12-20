@@ -195,6 +195,9 @@ final class RokVyboruTest extends TestCase
             $seen[$d['x'] . '|' . $d['y']] = true;
         }
         $this->assertNull(rok_axis(rok_timeline(2030, '2031-05-10'))['today'], 'v jiném roce značka dnes není');
-        $this->assertStringContainsString('Rok výboru na časové ose', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/_kokpit.php'));
+        // Rok výboru otevírá záložka stránky Co je potřeba (12/2026), ne tlačítko na přehledu.
+        $this->assertContains('/admin/autopilot/rok', array_column(ADMIN_HUBS, 1, 0)['Co je potřeba']);
+        $this->assertSame('Rok výboru', $GLOBALS['EXT_ADMIN_NAV']['/admin/autopilot/rok'][0]);
+        $this->assertSame('prehled', admin_area_of('/admin/autopilot/rok'));
     }
 }

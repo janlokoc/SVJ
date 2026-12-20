@@ -2091,8 +2091,8 @@ function admin_search_pages(): array
 }
 /**
  * Je položka menu administrace aktivní na adrese $path? Podle začátku adresy, s výjimkami: stránky shromáždění
- * pod /admin/terminy/{id}/… patří k Shromáždění; stránky „Připravujeme“ (/admin/predplatne/funkce/…) mají v menu vlastní
- * položku, takže se nezvýrazní i Předplatné a kredit (oprava 12/2026).
+ * pod /admin/terminy/{id}/… patří k Shromáždění; Rok výboru (/admin/autopilot/rok) je vlastní záložka vedle Co je potřeba,
+ * takže se Co je potřeba na něm nezvýrazní. Stránky „Zvažujeme“ (/admin/predplatne/funkce/…) patří k Předplatnému (12/2026).
  */
 function admin_nav_active(string $href, string $path): bool
 {
@@ -2103,7 +2103,7 @@ function admin_nav_active(string $href, string $path): bool
     return match ($href) {
         '/admin/shromazdeni' => $path === $href || str_starts_with($path, $href . '/') || $assemblyPage,
         '/admin/terminy' => str_starts_with($path, $href) && !$assemblyPage,
-        '/admin/predplatne' => str_starts_with($path, $href) && !str_starts_with($path, '/admin/predplatne/funkce/'),
+        '/admin/autopilot' => str_starts_with($path, $href) && !str_starts_with($path, '/admin/autopilot/rok'),
         default => str_starts_with($path, $href) || ($href === '/admin/rezervace' && str_starts_with($path, '/admin/prostory'))
             || ($href === '/admin/rejstriky' && str_starts_with($path, '/admin/insolvence')),
     };
@@ -2175,14 +2175,13 @@ const ADMIN_HUBS = [
     ['Katastr a rejstříky', ['/admin/rejstriky', '/admin/insolvence']],
     ['Agenda výboru', ['/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
     ['Revize a údržba', ['/admin/revize', '/admin/cinnosti']],
-    ['Výdaje a fond oprav', ['/admin/vydaje', '/admin/plan-oprav']],
     ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni']],
     ['Odečty a vyúčtování', ['/admin/odecty', '/admin/vyuctovani']],
     ['Předplatné a kredit', ['/admin/predplatne', '/admin/kredit']],
     ['Data a záloha', ['/admin/data-domu', '/admin/zaloha', '/admin/zaznamy']],
     ['Převod a napojení', ['/admin/prevod', '/admin/api']],
-    ['Průvodce a nápověda', ['/admin/pruvodce', '/admin/napoveda', '/admin/novinky']],
-    ['Co je potřeba', ['/admin/autopilot', '/admin/prehled-spravy']],
+    ['Nápověda a novinky', ['/admin/napoveda', '/admin/novinky']],
+    ['Co je potřeba', ['/admin/autopilot', '/admin/autopilot/rok', '/admin/prehled-spravy']],
     ['Závady a žádosti obyvatel', ['/admin/zavady', '/admin/zadosti']],
     ['Prostory, klíče a rezervace', ['/admin/rezervace', '/admin/klice']],
 ];
@@ -2192,14 +2191,19 @@ const ADMIN_HUBS = [
  * Nastavení je samostatně dole. Položka z modulu, která tu není, spadne do oblasti podle své staré skupiny (ADMIN_AREA_FALLBACK).
  */
 const ADMIN_AREAS = [
-    'prehled' => ['Přehled', 'home', ['/admin', '/admin/autopilot', '/admin/prehled-spravy', '/admin/novinky-legislativa']],
+    'prehled' => ['Přehled', 'home', ['/admin', '/admin/autopilot', '/admin/autopilot/rok', '/admin/prehled-spravy', '/admin/pruvodce', '/admin/novinky-legislativa']],
     'lide' => ['Lidé a jednotky', 'user', ['/admin/jednotky', '/admin/uzivatele', '/admin/rejstriky', '/admin/insolvence', '/admin/inzeraty']],
-    'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/plan-oprav', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
-    'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/rezervace', '/admin/klice']],
+    'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
+    'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/plan-oprav', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/rezervace', '/admin/klice']],
     'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor', '/admin/vzory']],
     'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/kontakty', '/admin/preklady']],
-    'nastaveni' => ['Nastavení', 'gear', ['/admin/nastaveni', '/admin/predplatne', '/admin/kredit', '/admin/data-domu', '/admin/zaloha', '/admin/zaznamy', '/admin/prevod', '/admin/api', '/admin/ai-pravidla', '/admin/spravce-domu', '/admin/hlaseni', '/admin/pruvodce', '/admin/napoveda', '/admin/novinky']],
+    'nastaveni' => ['Nastavení', 'gear', ['/admin/nastaveni', '/admin/predplatne', '/admin/kredit', '/admin/data-domu', '/admin/zaloha', '/admin/zaznamy', '/admin/prevod', '/admin/api', '/admin/ai-pravidla', '/admin/spravce-domu', '/admin/hlaseni', '/admin/napoveda', '/admin/novinky']],
 ];
+/**
+ * Stránky, které mají v administraci své místo (oblast, drobečková navigace), ale v menu nejsou samostatnou položkou
+ * (12/2026 – jeden seznam „Co čeká“): Průvodce nastavením je jako sekce „Nastavení webu“ na stránce Co je potřeba.
+ */
+const ADMIN_MENU_HIDDEN = ['/admin/pruvodce'];
 const ADMIN_AREA_FALLBACK = ['Obsah webu' => 'komunikace', 'Komunikace' => 'komunikace', 'Dům a lidé' => 'lide', 'Provoz domu' => 'technika', 'Správa webu' => 'nastaveni'];
 
 /** Oblast administrace, do které stránka patří (podle položky menu, která je pro adresu aktivní); '' mimo administraci. */

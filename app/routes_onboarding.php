@@ -177,8 +177,8 @@ $route('GET', '/admin/pruvodce', function () {
 $route('POST', '/admin/pruvodce/skryt', function () {
     require_admin();
     onboarding_save('hidden', isset($_POST['show']) ? '' : '1');
-    flash(isset($_POST['show']) ? 'Průvodce se znovu ukazuje na přehledu.' : 'Průvodce je z přehledu skrytý. Najdete ho dál v Nastavení → Průvodce a nápověda.', 'info');
-    redirect(isset($_POST['show']) ? '/admin/pruvodce' : '/admin');
+    flash(isset($_POST['show']) ? 'Průvodce se znovu ukazuje na stránce Co je potřeba.' : 'Průvodce je ze stránky Co je potřeba skrytý. Otevřete ho dál odkazem dole na té stránce.', 'info');
+    redirect(isset($_POST['show']) ? '/admin/pruvodce' : '/admin/autopilot');
 });
 
 $route('POST', '/admin/pruvodce/([a-z-]+)', function (string $key) {

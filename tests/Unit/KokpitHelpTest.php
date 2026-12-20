@@ -5,7 +5,7 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 
-/** Návod ke kokpitu výboru, zvonku a Roku výboru: je zapsaný v HELP, má soubor a odkaz je na obou obrazovkách (12/2026). */
+/** Návod k Co čeká, Co je potřeba, zvonku a Roku výboru: je zapsaný v HELP, má soubor a odkaz je na přehledu i na ose (12/2026). */
 final class KokpitHelpTest extends TestCase
 {
     private const SLUG = 'kokpit-vyboru';
@@ -42,13 +42,14 @@ final class KokpitHelpTest extends TestCase
     {
         $this->assertArrayHasKey(self::SLUG, HELP);
         $this->assertFalse(HELP[self::SLUG][2], 'návod pro správce, ne veřejný');
-        $this->assertSame(['/admin', '/admin/autopilot/rok'], HELP[self::SLUG][3]);
+        $this->assertSame(['/admin', '/admin/autopilot', '/admin/autopilot/rok'], HELP[self::SLUG][3]);
         $this->assertTrue(help_visible(self::SLUG));
         $this->assertFileExists($this->root() . '/app/help/' . self::SLUG . '.php');
-        // Rámeček „Nápověda k této stránce“: na úvodu a na ose ano, na jiných obrazovkách administrace ne.
-        $this->assertContains(self::SLUG, help_for_path('/admin')['articles']);
-        $this->assertContains(self::SLUG, help_for_path('/admin/autopilot/rok')['articles']);
-        foreach (['/admin/platby', '/admin/autopilot', '/admin/napoveda'] as $p) {
+        // Rámeček „Nápověda k této stránce“: na úvodu, na Co je potřeba a na ose ano, na jiných obrazovkách administrace ne.
+        foreach (['/admin', '/admin/autopilot', '/admin/autopilot/rok'] as $p) {
+            $this->assertContains(self::SLUG, help_for_path($p)['articles'], $p);
+        }
+        foreach (['/admin/platby', '/admin/napoveda'] as $p) {
             $this->assertNotContains(self::SLUG, help_for_path($p)['articles'], $p);
         }
     }
@@ -61,8 +62,8 @@ final class KokpitHelpTest extends TestCase
         ob_start();
         require $this->root() . '/app/views/admin/_kokpit.php';
         $html = (string) ob_get_clean();
-        $this->assertStringContainsString($href, $html, 'odkaz na návod v kokpitu');
-        $this->assertMatchesRegularExpression('~<section class="kok"(?:(?!</section>).)*' . preg_quote($href, '~') . '~s', $html, 'odkaz je uvnitř kokpitu');
+        $this->assertStringContainsString($href, $html, 'odkaz na návod u Co čeká');
+        $this->assertMatchesRegularExpression('~<section class="kok"(?:(?!</section>).)*' . preg_quote($href, '~') . '~s', $html, 'odkaz je uvnitř rámečku Co čeká');
 
         $t = rok_timeline((int) date('Y'));
         $thisYear = (int) date('Y');
@@ -77,25 +78,30 @@ final class KokpitHelpTest extends TestCase
     {
         $html = $this->article();
         $text = html_entity_decode(strip_tags($html));
-        // Limity: šest položek v „Čeká na Vás“, pět ve zvonku, tři minuty paměti zvonku.
+        // Limity: pět položek v Co čeká i ve zvonku, tři minuty paměti zvonku.
         $src = (string) file_get_contents($this->root() . '/app/ext/kokpit_lib.php');
-        $this->assertStringContainsString("array_slice(\$urgent, 0, 6)", $src, 'kokpit: nejvýš šest položek');
+        $this->assertSame(5, KOKPIT_TOP, 'Co čeká: nejvýš pět položek');
         $this->assertStringContainsString("array_slice(\$urgent, 0, 5)", $src, 'zvonek: nejvýš pět položek');
-        $this->assertStringContainsString('šest položek', $text);
+        $this->assertStringContainsString('nejvýš <strong>pět položek</strong>', $html);
         $this->assertStringContainsString('pěti položkami', $text);
         $this->assertSame(180, KOKPIT_BELL_TTL);
         $this->assertStringContainsString('nejvýš 3 minuty', $text);
-        // Stavy oblastí, hlídání a osy pod stejnými názvy jako na obrazovce.
+        // Stavy, hlídání a osa pod stejnými názvy jako na obrazovce.
         foreach (KOKPIT_LEVEL_LABEL as $label) {
             $this->assertStringContainsString($label, $text);
         }
-        foreach (array_keys(KOKPIT_AREAS) as $area) {
-            $this->assertStringContainsString(ADMIN_AREAS[$area][0], $text);
-        }
         $view = (string) file_get_contents($this->root() . '/app/views/admin/_kokpit.php');
-        foreach (['není ve Vaší edici', 'vypnuto', 'netýká se Vašeho domu', 'Co web hlídá za Vás', 'Čeká na Vás'] as $s) {
+        foreach (['Co čeká', 'Vše v Co je potřeba', 'Nic nečeká – výbor má hotovo.'] as $s) {
             $this->assertStringContainsString($s, $view);
             $this->assertStringContainsString($s, $text);
+        }
+        $ap = (string) file_get_contents($this->root() . '/app/views/ext/autopilot/index.php');
+        foreach (['není ve Vaší edici', 'vypnuto', 'netýká se Vašeho domu', 'Co web hlídá za Vás', 'Nastavení webu', 'Celý průvodce nastavením', 'Nastavení upozornění'] as $s) {
+            $this->assertStringContainsString($s, $ap);
+            $this->assertStringContainsString($s, $text);
+        }
+        foreach (array_column(array_filter(ADMIN_HUBS, fn($h) => $h[0] === 'Co je potřeba'), 1)[0] as $tab) {
+            $this->assertStringContainsString(ADMIN_NAV_BASE[$tab] ?? $GLOBALS['EXT_ADMIN_NAV'][$tab][0], $text, 'záložka ' . $tab);
         }
         foreach (ROK_STATES as [$label]) {
             $this->assertStringContainsString($label, $text);

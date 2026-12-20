@@ -136,7 +136,7 @@ return [
             'gain' => 'Jeden kredit pro AI, katastr, SMS a další služby; ve výpisu je u každé položky kdo a na co.'],
     ],
     'Provoz domu' => [
-        ['key' => 'prehled', 'plan' => 'autopilot', 'name' => 'Co je potřeba (autopilot výboru)', 'for' => ['vybor', 'sprava'], 'admin' => ['/admin/autopilot', '/admin/prehled-spravy'],
+        ['key' => 'prehled', 'plan' => 'autopilot', 'name' => 'Co je potřeba (autopilot výboru)', 'for' => ['vybor', 'sprava'], 'admin' => ['/admin/autopilot', '/admin/autopilot/rok', '/admin/prehled-spravy'],
             'problem' => 'Termíny revizí, výpovědí a lhůt hlídá jen paměť předsedy.',
             'gain' => 'Přehled, co se blíží, s akcí na klepnutí a týdenní e-mail výboru.'],
         ['key' => 'zavady', 'name' => 'Závady a požadavky', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/zavady'],

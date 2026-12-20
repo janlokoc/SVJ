@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * Přehled administrace (/admin): kompletní stav domu na jedné obrazovce.
- * admin_dash() sbírá čísla ze všech částí, které dům má (edice + zapnuté funkce). Každá část je samostatná:
+ * admin_dash() sbírá čísla ze všech částí, které dům má (edice + zapnuté funkce). Úkoly, termíny a „Co je potřeba“ tu nejsou –
+ * na přehledu je jeden seznam Co čeká (app/ext/kokpit_lib.php), úkoly výboru jsou v Agendě výboru (12/2026). Každá část je samostatná:
  * chyba nebo chybějící tabulka v jedné neshodí ostatní (vrátí null a karta se nezobrazí). Žádná AI, jen data webu.
  * Grafy jsou SVG s atributy (žádné inline styly – CSP).
  * Upozornění na Přehledu jde skrýt („Příště nezobrazovat“): dash_hidden()/dash_hide(), pro každého správce zvlášť;
@@ -39,30 +40,17 @@ function admin_dash(?string $today = null): array
 {
     $today ??= date('Y-m-d');
     $d = ['today' => $today];
-    $d['todo'] = dash_try(fn() => dash_todo($today));
     $d['tickets'] = dash_try(fn() => feature_on('zavady') ? dash_tickets($today) : null);
     $d['money'] = dash_try(fn() => function_exists('plan_has') && plan_has('platby') && feature_on('platby') ? dash_money($today) : null);
     $d['fund'] = dash_try(fn() => plan_has('plan-oprav') && function_exists('modf_fund_settings') ? dash_fund() : null);
     $d['invoices'] = dash_try(fn() => plan_has('vydaje') && function_exists('vyd_ready') ? dash_invoices($today) : null);
     $d['revize'] = dash_try(fn() => dash_revize($today));
-    $d['upcoming'] = dash_try(fn() => house_dashboard(db(), 30, true)['upcoming'] ?? []);
     $d['people'] = dash_try(fn() => dash_people());
     $d['comms'] = dash_try(fn() => dash_comms($today));
     $d['polls'] = dash_try(fn() => feature_on('hlasovani') ? dash_polls() : null);
     $d['water'] = dash_try(fn() => feature_on('odecty') ? dash_water($today) : null);
-    $d['tasks'] = dash_try(fn() => plan_has('ukoly') && function_exists('task_list') ? dash_tasks() : null);
     $d['ai'] = dash_try(fn() => function_exists('ai_available') && ai_available() ? ['used' => ai_used(), 'limit' => (int) ai_settings()['limit'], 'credits' => ai_credits()] : null);
     return $d;
-}
-
-/** Co je potřeba (autopilot): počty a prvních 5 položek, doporučení od AI, je-li. */
-function dash_todo(string $today): ?array
-{
-    if (!function_exists('ap_items')) {
-        return null;
-    }
-    $items = ap_items($today);
-    return ['counts' => ap_counts($items), 'items' => array_slice($items, 0, 5), 'brief' => function_exists('ap_brief') ? ap_brief($today) : null];
 }
 
 /** Závady: podle stavu, stáří otevřených a 12 měsíců nové / vyřešené. */
@@ -241,15 +229,6 @@ function dash_water(string $today): ?array
     }
     $alerts = function_exists('spot_ready') ? (function () { spot_ready(); return (int) val("SELECT COUNT(*) FROM spot_alerts WHERE created_at >= datetime('now', 'localtime', '-30 days')"); })() : 0;
     return array_sum(array_column($series, 'a')) > 0 ? ['series' => $series, 'alerts' => $alerts] : null;
-}
-
-/** Úkoly výboru: otevřené, po termínu a nejbližší schůze výboru. */
-function dash_tasks(): array
-{
-    task_ready();
-    [, $counts] = task_list('otevrene', (int) (user()['id'] ?? 0));
-    return ['open' => (int) ($counts['otevrene'] ?? 0), 'late' => (int) ($counts['po-terminu'] ?? 0), 'mine' => (int) ($counts['moje'] ?? 0),
-        'meeting' => function_exists('cm_next') && plan_has('schuze-vyboru') ? cm_next() : null];
 }
 
 // ---------- Grafy (SVG, bez inline stylů) ----------
