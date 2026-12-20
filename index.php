@@ -389,6 +389,11 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/demo-vstup') {
         $keep = demo_session_keep();
         login_user($who);
         $_SESSION['partner'] = 'Ukázková správa domů s.r.o.';
+        // Účet správce v ukázkových domech partnera platí jen s pracovníkem partnera v relaci (partner_session_ok);
+        // bez něj vstup z ukázky portálu skončil na výběru role (hlášení 12/2026).
+        if (function_exists('partner_demo_id') && ($demoPu = (int) pq('SELECT id FROM partner_users WHERE partner_id = ? AND active = 1 ORDER BY id LIMIT 1', [partner_demo_id()])->fetchColumn()) > 0) {
+            $_SESSION['partner_pu'] = $demoPu;
+        }
         $_SESSION += $keep;
     }
     $next = (string) ($_GET['k'] ?? '');
