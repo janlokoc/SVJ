@@ -416,7 +416,7 @@ SQL);
     }
     if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 48) {
         // 12/2026 (rozhodnutí provozovatele): edice Zdarma už nenabízí hlasování navíc za poplatek. Cena 0 = nenabízet;
-        // už koupená a nevyčerpaná hlasování platí dál. Provozovatel může nabídku znovu zapnout v Nastavení → Ceník.
+        // už koupená a nevyčerpaná hlasování platí dál. Provozovatel může nabídku znovu zapnout v Ceník a edice.
         $pdo->exec("UPDATE platform_settings SET value = '0' WHERE key = 'price_vote';
             PRAGMA user_version = 48;");
     }

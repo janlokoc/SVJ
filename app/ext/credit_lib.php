@@ -478,7 +478,7 @@ function credit_totals(string $from, string $to): array
 
 // ---------- Ceny služeb pro ceník a obrazovky ----------
 
-/** Uloží ceny služeb z formuláře (Nastavení → Ceník); prázdné a neplatné hodnoty přeskočí. Vrací uložené „klíč=hodnota“. */
+/** Uloží ceny služeb z formuláře (Ceník a edice → Služby z kreditu); prázdné a neplatné hodnoty přeskočí. Vrací uložené „klíč=hodnota“. */
 function credit_prices_save(array $post): array
 {
     $saved = [];
@@ -498,7 +498,7 @@ function credit_prices_save(array $post): array
     }
     return $saved;
 }
-/** Ceny a parametry v konzoli (Nastavení → Ceník): klíč => [popis, jednotka ('Kč'; 'h' = zadává se v Kč, ukládá v haléřích; '' = číslo), aktuální hodnota]. */
+/** Ceny a parametry v konzoli (Ceník a edice → Služby z kreditu): klíč => [popis, jednotka ('Kč'; 'h' = zadává se v Kč, ukládá v haléřích; '' = číslo), aktuální hodnota]. */
 function credit_console_fields(): array
 {
     return [

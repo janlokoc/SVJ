@@ -6,7 +6,9 @@ declare(strict_types=1);
  * práce provozovatele, horní lišta, drobečková navigace a spodní lišta na telefonu. Každá stránka konzole má v menu
  * právě jedno místo; související věci jsou v jedné oblasti. Použití: app/views/platform/layout.php.
  *
- * Položka: [adresa, název, další předpony adres, které k ní patří, klíč pro počet čekajících, část Nastavení pro JS].
+ * Položka: [adresa, název, další předpony adres, které k ní patří, klíč pro počet čekajících, (nepoužito, '')].
+ * Nastavení služby je od 12/2026 v Provozu a Ceník a edice v Obchodu a penězích; části obou stránek jsou záložky
+ * přímo na stránce (app/console_settings_lib.php), ne položky menu.
  */
 const CONSOLE_AREAS = [
     'prehled' => ['Přehled', 'home', [
@@ -21,6 +23,7 @@ const CONSOLE_AREAS = [
         ['/obchod', 'Prodej a kontakty', [], '', ''],
         ['/platby', 'Platby a faktury', [], 'claimed', ''],
         ['/kredit', 'Kredit služeb', [], '', ''],
+        ['/cenik-edice', 'Ceník a edice', [], '', ''],
     ]],
     'podpora' => ['Podpora a vývoj', 'chat', [
         ['/hlaseni', 'Hlášení', [], 'reports', ''],
@@ -36,6 +39,8 @@ const CONSOLE_AREAS = [
     ]],
     'provoz' => ['Provoz', 'wrench', [
         ['/provoz', 'Servisní okno a verze', [], '', ''],
+        ['/nastaveni', 'Nastavení služby', [], '', ''],
+        ['/ucet', 'Můj účet a správci', [], '', ''],
         ['/pomale', 'Pomalé požadavky', [], '', ''],
         ['/zaznamy', 'Záznamy', [], '', ''],
     ]],
@@ -44,17 +49,6 @@ const CONSOLE_AREAS = [
         ['/zajem', 'Zájem o funkce', [], '', ''],
         ['/vyuziti', 'Využití funkcí', [], '', ''],
     ]],
-    'nastaveni' => ['Nastavení', 'gear', [
-        ['/nastaveni#sluzba', 'Služba a provozovatel', [], '', 'sluzba'],
-        ['/nastaveni#ceny', 'Ceník', [], '', 'ceny'],
-        ['/nastaveni#platby', 'Fakturační údaje', [], '', 'platby'],
-        ['/nastaveni#emaily', 'E-maily', [], '', 'emaily'],
-        ['/nastaveni#ai', 'AI', [], '', 'ai'],
-        ['/nastaveni#funkce', 'Funkce a napojení', [], '', 'funkce'],
-        ['/nastaveni#pravni', 'Právní texty', [], '', 'pravni'],
-        ['/nastaveni#zaloha', 'Záloha nastavení', [], '', 'zaloha'],
-        ['/ucet', 'Můj účet a správci', [], '', ''],
-    ]],
     'projekty' => ['Vedlejší projekty', 'sparkle', [
         ['/kompas-sprava', 'Kompas', [], '', ''],
     ]],
@@ -62,7 +56,6 @@ const CONSOLE_AREAS = [
 /** Oblasti ve spodní liště na telefonu (zbytek je pod „Vše“). */
 const CONSOLE_DOCK = ['prehled' => 'Přehled', 'zakaznici' => 'Zákazníci', 'podpora' => 'Podpora', 'statistiky' => 'Statistiky'];
 
-/** Patří adresa stránky k položce menu? (část Nastavení se pozná až v prohlížeči podle #, na serveru je aktivní první) */
 /**
  * Kam vede tlačítko oblasti ve spodní liště: na první stránku oblasti, kde něco čeká (číslo u tlačítka je součet
  * celé oblasti, takže by nemělo vést na prázdnou stránku), jinak na první stránku oblasti.
@@ -85,12 +78,10 @@ function console_area_due(string $area, array $counts): int
 {
     return array_sum(array_map(fn($it) => $it[3] !== '' ? (int) ($counts[$it[3]] ?? 0) : 0, CONSOLE_AREAS[$area][2] ?? []));
 }
+/** Patří adresa stránky k položce menu? (/nastaveni/export apod. patří k /nastaveni) */
 function console_item_active(array $item, string $path): bool
 {
-    [$href, , $prefixes, , $part] = $item;
-    if ($part !== '') {
-        return $path === '/nastaveni' && $part === 'sluzba';
-    }
+    [$href, , $prefixes] = $item;
     if ($href === '/') {
         $hit = $path === '/';
     } else {
@@ -111,9 +102,6 @@ function console_current(string $path): array
                 return [$ak, $it];
             }
         }
-    }
-    if (str_starts_with($path, '/nastaveni')) {
-        return ['nastaveni', CONSOLE_AREAS['nastaveni'][2][0]];
     }
     return ['prehled', CONSOLE_AREAS['prehled'][2][0]];
 }

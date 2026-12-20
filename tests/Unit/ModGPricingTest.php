@@ -180,12 +180,15 @@ final class ModGPricingTest extends TestCase
 
     public function testConsoleSettingsFormHasAllModuleFields(): void
     {
-        // Formulář Nastavení služby ukládá všechny klíče PLATFORM_DEFAULTS – chybějící pole by hodnotu vymazalo.
-        $html = file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pricing/settings.php');
+        // Pole modulu jsou na Ceník a edice (ceny) a v Nastavení služby (srovnání, aplikace) – každé ve své části.
+        $html = file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/pricing_settings.php') . file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/settings.php');
         foreach (['price_flat_units', 'price_unit_standard', 'price_unit_premium', 'free_max_units', 'price_vote', 'compare_on', 'twa_package', 'twa_sha256'] as $k) {
             $this->assertStringContainsString('name="' . $k . '"', $html, $k);
             $this->assertArrayHasKey($k, PLATFORM_DEFAULTS);
         }
-        $this->assertStringContainsString('ext/pricing/settings.php', file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/settings.php'));
+        $parts = array_merge(...array_values(array_map(fn($p) => $p[3], CONSOLE_SETTINGS_PARTS)));
+        foreach (['price_flat_units', 'price_unit_standard', 'price_unit_premium', 'free_max_units', 'price_vote', 'compare_on', 'twa_package', 'twa_sha256'] as $k) {
+            $this->assertContains($k, $parts, $k . ' patří do části s vlastním Uložit');
+        }
     }
 }

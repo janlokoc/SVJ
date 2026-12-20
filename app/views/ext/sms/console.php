@@ -13,7 +13,7 @@
       <?php foreach (['gosms', 'bulkgate'] as $p): $miss = sms_config_missing($p); ?>
         <p class="hint"><?= e(SMS_PROVIDERS[$p]) ?>: <?= $miss ? 'v storage/config.php chybí ' . implode(', ', array_map(fn($k) => '<code>' . e("sms.$k") . '</code>', $miss)) : '<span class="status status-done">klíče jsou v config.php</span>' ?></p>
       <?php endforeach ?>
-      <p class="hint">Cena 1 SMS pro společenství: <strong><?= e(str_replace('.', ',', rtrim(rtrim(number_format($price / 100, 2, '.', ''), '0'), '.'))) ?> Kč</strong> bez DPH – změníte ji v <a href="<?= url('/nastaveni#ceny') ?>">Nastavení → Ceník</a>.</p>
+      <p class="hint">Cena 1 SMS pro společenství: <strong><?= e(str_replace('.', ',', rtrim(rtrim(number_format($price / 100, 2, '.', ''), '0'), '.'))) ?> Kč</strong> bez DPH – změníte ji v <a href="<?= url('/cenik-edice#kredit') ?>">Ceník a edice → Služby z kreditu</a>.</p>
       <button class="btn" type="submit">Uložit</button>
     </form>
 

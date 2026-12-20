@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Modul G – ceny podle velikosti domu, edice Zdarma podle velikosti, jednorázové hlasování, ceny s DPH na veřejném webu
  * a ověření aplikace pro Android (Trusted Web Activity, /.well-known/assetlinks.json).
  *
- * Nastavení (Nastavení služby → Edice a ceny; klíče v PLATFORM_DEFAULTS):
+ * Nastavení (konzole → Ceník a edice; compare_on a twa_* v Nastavení služby → Web a vyhledávače; klíče v PLATFORM_DEFAULTS):
  *   price_flat_units    – do kolika jednotek platí paušál (výchozí 50)
  *   price_unit_standard – přirážka za každou další jednotku a rok v edici Standard (výchozí 20 Kč)
  *   price_unit_premium  – totéž v edici Premium (výchozí 40 Kč)
@@ -258,23 +258,23 @@ function platform_manifest(): array
 
 // ---------- Nastavení služby: kontrola hodnot modulu ----------
 
-/** Chyby v hodnotách modulu z formuláře Nastavení služby (volá app/platform_console.php). */
+/** Chyby v hodnotách modulu z Nastavení služby a Ceníku a edic (klíč => text; volá platform_settings_check()). */
 function pricing_settings_errors(array $in): array
 {
     $errors = [];
     foreach (['price_flat_units' => 'Paušál do počtu jednotek', 'price_unit_standard' => 'Přirážka za jednotku – Standard', 'price_unit_premium' => 'Přirážka za jednotku – Premium',
         'free_max_units' => 'Edice Zdarma do počtu jednotek', 'price_vote' => 'Cena jednorázového hlasování'] as $k => $label) {
         if (!ctype_digit((string) ($in[$k] ?? '')) || (int) $in[$k] > 100000) {
-            $errors[] = $label . ': zadejte celé číslo (0–100 000).';
+            $errors[$k] = $label . ': zadejte celé číslo (0–100 000).';
         }
     }
     $package = trim((string) ($in['twa_package'] ?? ''));
     if ($package !== '' && !twa_package_valid($package)) {
-        $errors[] = 'Aplikace pro Android: název balíčku má tvar např. cz.webprosvj.app.';
+        $errors['twa_package'] = 'Aplikace pro Android: název balíčku má tvar např. cz.webprosvj.app.';
     }
     $raw = trim((string) ($in['twa_sha256'] ?? ''));
     if ($raw !== '' && count(twa_fingerprints($raw)) !== count(array_filter(preg_split('/[\s,;]+/', $raw)))) {
-        $errors[] = 'Aplikace pro Android: otisk certifikátu má tvar 32 dvojic šestnáctkových číslic oddělených dvojtečkou (SHA-256).';
+        $errors['twa_sha256'] = 'Aplikace pro Android: otisk certifikátu má tvar 32 dvojic šestnáctkových číslic oddělených dvojtečkou (SHA-256).';
     }
     return $errors;
 }

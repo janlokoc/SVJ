@@ -12,7 +12,7 @@ if ($PATH === '/sms') {
                 flash('Zvolte bránu.', 'error');
                 redirect('/sms');
             }
-            pset_save('sms_provider', $provider);   // cena SMS je v Nastavení → Ceník (12/2026)
+            pset_save('sms_provider', $provider);   // cena SMS je v Ceník a edice → Služby z kreditu (12/2026)
             platform_log('SMS: nastavení', SMS_PROVIDERS[$provider]);
             flash('Uloženo.' . (sms_config_missing($provider) ? ' Pozor: v config.php chybí ' . implode(', ', sms_config_missing($provider)) . '.' : ''));
             redirect('/sms');

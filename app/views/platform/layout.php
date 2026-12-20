@@ -19,7 +19,7 @@
 <?php if ($super):
     $counts = console_counts();
     [$areaCurrent, $itemCurrent] = console_current($path);
-    $setPage = $path === '/nastaveni';
+    $setPage = in_array($path, ['/nastaveni', '/cenik-edice'], true);   // stránky se záložkami (app/console_settings_lib.php)
     $areaSum = fn(string $ak) => console_area_due($ak, $counts);
 ?>
 <header class="admin-top">
@@ -44,8 +44,8 @@
       <div class="admin-group admin-area admin-solo admin-area-<?= e($ak) ?>"><a class="admin-label" href="<?= url($it[0]) ?>"<?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= icon($aIcon) ?><span><?= e($it[1]) ?></span></a></div>
       <?php continue; endif ?>
       <details class="admin-group admin-area admin-area-<?= e($ak) ?>"<?= $ak === $areaCurrent ? ' open' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span><?php if ($sum): ?> <span class="admin-count is-due" title="Čeká na Vás"><?= $sum ?></span><?php endif ?></summary>
-        <ul<?= $ak === 'nastaveni' && $setPage ? ' data-set-tabs' : '' ?>><?php foreach ($items as $it): [$ih, $il, , $ic, $ip] = $it; $n = $ic !== '' ? ($counts[$ic] ?? 0) : 0; ?>
-          <li><a href="<?= url($ih) ?>"<?= $setPage && $ip !== '' ? ' data-set-tab="' . e($ip) . '"' : '' ?><?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= e($il) ?><?php if ($n): ?> <span class="admin-count is-due"><?= $n ?></span><?php endif ?><?php if ($ic === 'todo' && !empty($counts['todo_queue'])): ?> <small class="admin-queue"><?= (int) $counts['todo_queue'] ?> ve frontě</small><?php endif ?></a></li>
+        <ul><?php foreach ($items as $it): [$ih, $il, , $ic] = $it; $n = $ic !== '' ? ($counts[$ic] ?? 0) : 0; ?>
+          <li><a href="<?= url($ih) ?>"<?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= e($il) ?><?php if ($n): ?> <span class="admin-count is-due"><?= $n ?></span><?php endif ?><?php if ($ic === 'todo' && !empty($counts['todo_queue'])): ?> <small class="admin-queue"><?= (int) $counts['todo_queue'] ?> ve frontě</small><?php endif ?></a></li>
         <?php endforeach ?></ul>
       </details>
     <?php endforeach ?>
@@ -58,7 +58,7 @@
   <button type="button" data-admin-dock-menu aria-controls="admin-menu" aria-expanded="false"><?= icon('menu') ?><span>Vše</span></button>
 </nav>
 <main id="obsah">
-  <?php if (count(CONSOLE_AREAS[$areaCurrent][2]) > 1): ?><div class="wrap"><nav class="admin-crumbs" aria-label="Kde jste"><a href="<?= url(CONSOLE_AREAS[$areaCurrent][2][0][0]) ?>"><?= e(CONSOLE_AREAS[$areaCurrent][0]) ?></a><span aria-hidden="true">›</span><span aria-current="location"><?= e($itemCurrent[1]) ?></span></nav></div><?php endif ?>
+  <?php if (count(CONSOLE_AREAS[$areaCurrent][2]) > 1): ?><div class="wrap"><nav class="admin-crumbs" aria-label="Kde jste"><a href="<?= url(CONSOLE_AREAS[$areaCurrent][2][0][0]) ?>"><?= e(CONSOLE_AREAS[$areaCurrent][0]) ?></a><span aria-hidden="true">›</span><?php if ($setPage): /* třetí díl = otevřená záložka, doplní ho app.js */ ?><a href="<?= url($itemCurrent[0]) ?>" data-set-crumb-page><?= e($itemCurrent[1]) ?></a><span aria-hidden="true" data-set-crumb hidden>›</span><span aria-current="location" data-set-crumb hidden></span><?php else: ?><span aria-current="location"><?= e($itemCurrent[1]) ?></span><?php endif ?></nav></div><?php endif ?>
   <?php if ($flash): ?><div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?></div></div><?php endif ?>
   <?php if (empty($super['totp_enabled']) && $path !== '/ucet'): ?><div class="wrap"><div class="flash flash-info console-2fa">Konzole má přístup ke všem webům. <strong>Zapněte si ověření kódem z telefonu</strong> (dvoufázové ověření) – heslo samo nestačí. <a href="<?= url('/ucet') ?>">Zapnout v Účtu</a></div></div><?php endif ?>
   <?= $content ?>

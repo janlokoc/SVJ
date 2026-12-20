@@ -31,7 +31,7 @@ return [
         'V konzoli → Odpovědi e-mailem klikněte na kontrolu schránky, nebo počkejte na ranní plánovač. Obnovte tuto stránku – po úspěšné kontrole se položka změní na „nastaveno“.',
     ], "'inbound' => ['host' => 'imap.…', 'port' => 993, 'secure' => 'ssl', 'user' => 'odpovedi@…', 'password' => '…', 'address' => 'odpovedi@…'],", 'zdarma', '', ''],
     'priprava' => ['Příprava webů za výbor: kam chodí žádosti', 'Výbor může v registraci zvolit „Připravte nám web“. Web vznikne skrytý s údaji z ARES a Vy ho do 1 pracovního dne (se starým webem do 3) doplníte a pošlete výboru odkaz. Upozornění na novou žádost chodí na kontaktní e-mail služby; bez něj žádost uvidíte jen v konzoli.', [
-        'V konzoli → Nastavení → E-maily vyplňte Kontaktní e-mail (adresu, kterou čtete) a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
+        'V konzoli → Provoz → Nastavení služby → záložka E-maily vyplňte Kontaktní e-mail (adresu, kterou čtete) a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
         'Když přijde žádost, otevřete konzoli → Příprava webů. U domu je kontrolní seznam: výbor z ARES, jednotky z katastru, stanovy, dokumenty ze starého webu.',
         'Jednotky: odkaz „Nahlížení do katastru“ otevře výpis domu; tlačítkem „Vstoupit a upravit“ přejdete do administrace domu → Jednotky → Import z katastru a výpis vložíte.',
         'Stanovy: odkaz do Sbírky listin otevře dokumenty SVJ podle IČO; stáhněte poslední stanovy (PDF) a nahrajte je v administraci domu do Dokumentů.',
@@ -43,7 +43,7 @@ return [
         'Přidejte monitor typu HTTP(s) na https://spolecnyweb.cz/stav s kontrolou každých 5 minut a upozorněním na Váš e-mail.',
         'Přidejte druhý monitor na ukázkový web domu (https://demo.spolecnyweb.cz/), ať hlídáte i weby domů.',
         'V UptimeRobotu vytvořte veřejnou stránku stavu (Status page) s oběma monitory a zkopírujte její adresu.',
-        'V konzoli → Nastavení služby ji vložte do pole „Veřejné měření dostupnosti“ a uložte. Obnovte tuto stránku – položka se změní na „nastaveno“.',
+        'V konzoli → Provoz → Nastavení služby → záložka Web a vyhledávače ji vložte do pole „Veřejné měření dostupnosti“ a uložte část tlačítkem Uložit. Obnovte tuto stránku – položka se změní na „nastaveno“.',
         'Postup na webu UptimeRobotu odtud vyzkoušet nešlo; jejich obrazovky se mohou lišit.',
     ], '', 'zdarma', '', ''],
     'monitor-api' => ['Skutečná dostupnost na stránce Stav služby', 'Stránka Stav služby dnes na měření jen odkazuje. S klíčem pro čtení ukáže přímo čísla z UptimeRobotu: zda web právě běží a dostupnost za tento měsíc, minulý měsíc a 90 dní – doklad ke slibu 99,5 %.', [
@@ -72,14 +72,14 @@ return [
         'Otevřete search.google.com/search-console a přihlaste se účtem Google, který bude službu spravovat.',
         'Přidat službu → typ „Předpona adresy URL“ → https://spolecnyweb.cz/ → Pokračovat.',
         'Zvolte ověření „Značka HTML“ a zkopírujte jen hodnotu atributu content (řetězec znaků).',
-        'V konzoli → Nastavení služby → „Ověření v Google Search Console“ ji vložte a uložte. Pak v Search Console klikněte Ověřit.',
+        'V konzoli → Provoz → Nastavení služby → záložka Web a vyhledávače ji vložte do pole „Ověření v Google Search Console“ a uložte. Pak v Search Console klikněte Ověřit.',
         'V Search Console → Soubory Sitemap zadejte sitemap.xml a odešlete.',
         'V „Kontrola adresy URL“ zadejte https://spolecnyweb.cz/ a klikněte „Požádat o indexování“; totéž pro /funkce, /cenik a /mesicni-informace-o-spotrebe.',
         'Tady klikněte na „Hotovo“. Do výsledků se web dostane obvykle za dny až týdny (neověřeno – záleží na Googlu).',
     ], '', 'zdarma', '', ''],
     'seznam-webmaster' => ['Seznam Webmaster a Firmy.cz', 'V Česku hledá velká část lidí přes Seznam.cz – i starší členové výborů. Bez přihlášení stránky Seznam o webu neví.', [
         'Otevřete https://reporter.seznam.cz/wm (Seznam Webmaster; adresa ověřena 12/2026), přihlaste se Seznam účtem a přidejte web https://spolecnyweb.cz.',
-        'Zvolte ověření meta značkou, zkopírujte hodnotu content a vložte ji v konzoli → Nastavení služby → „Ověření v Seznam Webmaster“. Uložte a ověřte.',
+        'Zvolte ověření meta značkou, zkopírujte hodnotu content a vložte ji v konzoli → Provoz → Nastavení služby → záložka Web a vyhledávače → „Ověření v Seznam Webmaster“. Uložte a ověřte.',
         'Mapu stránek odesílat nemusíte: je uvedená v https://spolecnyweb.cz/robots.txt a vyhledávače si ji tam najdou (u Seznamu podle jeho dokumentace, neověřeno).',
         'Na firmy.cz zdarma založte firmu (provozovatel služby) s odkazem na spolecnyweb.cz a krátkým popisem „Webové stránky a aplikace pro SVJ“.',
         'Tady klikněte na „Hotovo“. Postup na stránkách Seznamu odtud vyzkoušet nešlo.',
@@ -92,7 +92,7 @@ return [
         'Hotovo: stav se změní sám. Agenti → Ke schválení pak bude mít aktivní tlačítko „Nasadit do produkce“.',
     ], "'release' => ['repo' => 'vlastnik/repozitar', 'github_token' => 'github_pat_…']", 'zdarma', '', ''],
     'konzole-2fa' => ['Zapnout ověření kódem z telefonu v konzoli', 'Konzole má přístup ke všem webům a k datům všech domů. Heslo samo nestačí: kdo ho získá, získá všechno. Dokud ověření kódem nezapnete, konzole Vám ukazuje upozornění.', [
-        'Otevřete konzoli → Nastavení → Můj účet a správci → Dvoufázové ověření.',
+        'Otevřete konzoli → Provoz → Můj účet a správci → Dvoufázové ověření.',
         'Naskenujte QR kód aplikací pro ověřování v telefonu (Microsoft Authenticator, Google Authenticator, Aegis…) a zadejte šestimístný kód.',
         'Uložte záložní kódy mimo telefon (správce hesel). Bez nich se po ztrátě telefonu do konzole nedostanete.',
         'Stav se změní sám, jakmile má kterýkoli správce ověření zapnuté. Pak zadejte vývoji, aby ověření bylo pro konzoli povinné (a doporučené i partnerům).',
@@ -100,7 +100,7 @@ return [
     'test-odpovedi-emailem' => ['Vyzkoušet odpověď e-mailem od začátku do konce', 'Schránku a nastavení máte hotové. Zbývá potvrdit, že odpověď na nový e-mail se značkou [#H…] v předmětu se opravdu připojí k hlášení.', [
         'V konzoli → Podpora a vývoj → Hlášení otevřete hlášení (např. vlastní zkušební) a odpovězte autorovi.',
         'V e-mailu, který přijde autorovi, klikněte na Odpovědět a odešlete krátkou zprávu (předmět se značkou [#H…] nechte).',
-        'V konzoli → Nastavení → E-maily → Odpovědi e-mailem klikněte na „Zkontrolovat schránku teď“.',
+        'V konzoli → Provoz → Nastavení služby → záložka E-maily → Odpovědi e-mailem klikněte na „Zkontrolovat schránku teď“.',
         'Otevřete hlášení: odpověď má být ve vlákně. Když ne, zapište si, co konzole u kontroly schránky vypsala, a předejte to vývoji jako hlášení chyby.',
         'Tady klikněte na „Hotovo“.',
     ], '', 'zdarma', '', ''],
@@ -130,7 +130,7 @@ return [
         'Tady klikněte na „Hotovo“. Výklad daňových předpisů web neposoudí, rozhodne účetní.',
     ], '', 'dle účetní', '', ''],
     'pravnik' => ['Právník: srovnání, stanovy a smlouva o zpracování', 'Tři texty by měl před širším používáním přečíst právník: srovnávací stránka s konkurencí (srovnávací reklama), vzorová ustanovení stanov pro online shromáždění a per rollam a smlouva o zpracování osobních údajů, kterou si domy stahují.', [
-        'Srovnávací stránka /srovnani je hotová a vypnutá (v konzoli compare_on). Před zapnutím nechte právníka posoudit srovnávací reklamu a znovu ověřte ceny konkurence, jsou z 11/2026.',
+        'Srovnávací stránka /srovnani je hotová a vypnutá (v konzoli → Provoz → Nastavení služby → Web a vyhledávače → Srovnání s konkurencí). Před zapnutím nechte právníka posoudit srovnávací reklamu a znovu ověřte ceny konkurence, jsou z 11/2026.',
         'Vzorová ustanovení stanov (shromáždění online, hlasování per rollam): ukáže je aplikace v administraci domu u shromáždění. Ať je právník zkontroluje.',
         'Smlouva o zpracování osobních údajů ke stažení v administraci domu: ať ji právník zkontroluje a doplní příjemce (SMS brána, poskytovatelé přihlášení, ČÚZK, Exekutorská komora, Bank iD, odpovědi e-mailem).',
         'Připomínky předejte vývoji, texty se podle nich upraví. Tady klikněte na „Hotovo“. Texty na webu nejsou právně posouzené – to udělá jen právník.',
@@ -162,7 +162,7 @@ return [
             'Otevřete https://www.bing.com/webmasters a přihlaste se účtem Microsoft, Google nebo Facebook. Přidejte web https://spolecnyweb.cz/.',
             'Máte-li hotový úkol Google Search Console, zvolte import z Google Search Console – Bing převezme web i mapu stránek bez dalšího ověřování. Jinak pokračujte dalším krokem.',
             'V nabídce „Choose one of the verification methods“ rozbalte „HTML Meta Tag“ a zkopírujte jen kód z atributu content (32 znaků, písmena a číslice).',
-            'V konzoli → Nastavení → Služba → Vyhledávače vložte kód do pole „Ověření v Bing Webmaster“ a uložte.',
+            'V konzoli → Provoz → Nastavení služby → záložka Web a vyhledávače vložte kód do pole „Ověření v Bing Webmaster“ a uložte.',
             'V Bingu klikněte na „Verify“. Pak v Sitemaps přidejte https://spolecnyweb.cz/sitemap.xml.',
             'Nové a změněné stránky webu služby se od 12/2026 hlásí Bingu i Seznamu samy při každém nasazení (IndexNow) – ručně nic odesílat nemusíte.',
             'Tady klikněte na „Hotovo“. Postup na stránkách Bingu odtud vyzkoušet nešlo (neověřeno); názvy voleb jsou podle snímku obrazovky z 12/2026.',
@@ -184,8 +184,8 @@ return [
     ], '', 'zdarma', '', ''],
     'provozovatel' => ['Změna provozovatele služby (až bude rozhodnuto)', 'Pokud bude provozovatelem jiná osoba (např. podnikatel – neplátce DPH), musí mít v živnosti obor pro webové služby a v konzoli její údaje. Do té doby nic neměňte.', [
         'Nový provozovatel si nechá na živnostenském úřadě (nebo přes Portál občana) doplnit obor „Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály“.',
-        'V konzoli → Nastavení služby vyplňte jméno, adresu, IČO, číslo účtu a kontakt nového provozovatele.',
-        'Není-li plátce DPH: zrušte zaškrtnutí „Provozovatel je plátce DPH“ a DIČ nechte prázdné. Ceník pak píše „konečná cena, nejsme plátci DPH“ a faktury jdou bez DPH.',
+        'V konzoli → Provoz → Nastavení služby vyplňte v záložce Služba a provozovatel jméno, adresu a IČO, v záložce Platby a faktury číslo účtu a v záložce E-maily kontakt nového provozovatele. Každou část uložte jejím tlačítkem Uložit.',
+        'Není-li plátce DPH: v záložce Platby a faktury zrušte zaškrtnutí „Provozovatel je plátce DPH“ a uložte, pak může DIČ zůstat prázdné. Ceník pak píše „konečná cena, nejsme plátci DPH“ a faktury jdou bez DPH.',
         'Smlouvy u služeb (GoSMS, Google, hosting, Facebook) převeďte na nového provozovatele; texty obchodních podmínek a ochrany údajů zkontroluje účetní nebo právník.',
         'Tady klikněte na „Hotovo“.',
     ], '', 'správní poplatek podle úřadu', '', ''],
@@ -197,7 +197,7 @@ return [
         'Do „Autorizované URI přesměrování“ vložte přesně návratovou adresu níže (pro staging i produkci zvlášť, pokud chcete zkoušet na stagingu).',
         'Po uložení zkopírujte „ID klienta“ a „Tajný klíč klienta“.',
         'Na serveru (správa hostingu → soubory) otevřete storage/config.php a vložte část sso podle ukázky níže. Všechny služby (Google, Microsoft, Facebook) patří do jedné části \'sso\' => [ … ] – je-li v souboru víckrát, platí jen poslední. Soubor uložte.',
-        'Obnovte tuto stránku – stav se změní na „nastaveno“. Pak v Nastavení služby → Beta program přepněte „Přihlášení přes Google, Microsoft a Facebook“ na beta (jen Premium) nebo spuštěno (všichni).',
+        'Obnovte tuto stránku – stav se změní na „nastaveno“. Pak v Provoz → Nastavení služby → záložka Funkce a napojení → Nové funkce (beta program) přepněte „Přihlášení přes Google, Microsoft a Facebook“ na beta (jen Premium) nebo spuštěno (všichni).',
     ], "'sso' => ['google' => ['client_id' => '…', 'client_secret' => '…']],", 'zdarma', 'sso', '/sso/callback/google'],
     'sso-microsoft' => ['Přihlášení přes Microsoft', 'Přihlášení osobním (Outlook.com, Hotmail) i pracovním účtem Microsoft.', [
         'Otevřete entra.microsoft.com (Microsoft Entra) a přihlaste se účtem, pod kterým bude aplikace registrovaná.',
@@ -226,7 +226,7 @@ return [
         'Dobijte u brány kredit (předplacený).',
         'GoSMS: v samoobsluze „API“ vytvořte klienta – zkopírujte Client ID, Client Secret a číslo kanálu. BulkGate: v „Moduly a API → Jednoduché API“ vytvořte aplikaci – zkopírujte Application ID a token.',
         'Do storage/config.php vložte část sms podle řádku níže (jen údaje zvolené brány).',
-        'V konzoli → Obsah a napojení → SMS brána vyberte bránu (místo „Jen záznam“) a v Kredit služeb zkontrolujte cenu SMS pro domy.',
+        'V konzoli → Obsah a napojení → SMS brána vyberte bránu (místo „Jen záznam“) a v Obchod a peníze → Ceník a edice → Služby z kreditu zkontrolujte cenu SMS pro domy.',
         'Obnovte tuto stránku a v Beta programu přepněte „SMS zprávy vlastníkům“ na beta.',
     ], "'sms' => ['gosms_client_id' => '…', 'gosms_client_secret' => '…', 'gosms_channel' => 123],", 'cca 1 Kč za SMS u brány', 'sms', ''],
     'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 120 Kč za list vlastnictví; ČÚZK účtuje 100 Kč).', [
@@ -259,7 +259,7 @@ return [
     'google-play' => ['Aplikace v Google Play', 'Web domu jako aplikace v obchodě Google Play (balíček TWA).', [
         'Na play.google.com/console založte vývojářský účet (25 USD jednorázově, ověření identity).',
         'Vygenerujte balíček TWA (např. nástrojem Bubblewrap) pro adresu služby a podepište ho; zapište si název balíčku a otisk SHA-256 podpisového klíče.',
-        'V konzoli → Nastavení služby vyplňte twa_package a twa_sha256 – web pak vystaví ověřovací soubor pro Google.',
+        'V konzoli → Provoz → Nastavení služby → záložka Web a vyhledávače → Aplikace pro Android vyplňte název balíčku a otisk certifikátu (twa_package a twa_sha256) – web pak vystaví ověřovací soubor pro Google.',
         'Nahrajte balíček do Google Play a projděte schválením.',
     ], '', '25 USD jednorázově', '', ''],
     'app-store' => ['Aplikace v App Store (iPhone) – vývojářský účet', 'Návrh #17: aby obyvatelé s iPhonem našli aplikaci domu v App Store. Bez vývojářského účtu Apple aplikaci zveřejnit nejde; vývoj začne, až bude účet hotový.', [

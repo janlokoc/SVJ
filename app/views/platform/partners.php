@@ -1,6 +1,6 @@
 <div class="wrap page">
   <header class="page-head"><h1>Partneři</h1>
-    <p class="lead">Správcovské firmy, které spravují více domů. Mají vlastní <a href="<?= e(platform_url('/partner')) ?>">partnerský portál</a>, zakládají weby pro klienty a platí za ně jednou fakturou s množstevní slevou (nastavíte ji v <a href="<?= url('/nastaveni') ?>#partneri">Nastavení služby</a>).</p></header>
+    <p class="lead">Správcovské firmy, které spravují více domů. Mají vlastní <a href="<?= e(platform_url('/partner')) ?>">partnerský portál</a>, zakládají weby pro klienty a platí za ně jednou fakturou s množstevní slevou (nastavíte ji v <a href="<?= url('/cenik-edice') ?>#partneri">Ceník a edice → Doporučení a slevy</a>).</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if (!empty($requests)): ?>
   <section class="card" id="zadosti"><h2>Žádosti o partnerský účet <span class="tag"><?= count($requests) ?></span></h2>

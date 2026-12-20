@@ -548,7 +548,7 @@ final class CreditTest extends TestCase
         $this->assertStringContainsString('Lustrace exekucí', $html);
         $this->assertStringContainsString('Sledování změn v katastru (2 LV)', $html);
         $this->assertStringContainsString('2 480 Kč', $html);
-        $this->assertStringContainsString("url('/nastaveni#ceny')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/credit/console.php'), 'ceny jsou v Nastavení → Ceník');
+        $this->assertStringContainsString("url('/cenik-edice#kredit')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/credit/console.php'), 'ceny jsou v Ceník a edice');
         $this->assertStringContainsString('Vrátit zůstatek', $html);
         $html = $render('ext/credit/addons_card', ['t' => $t, 'iban' => null]);
         $this->assertStringContainsString('Doplňky k předplatnému', $html);
@@ -571,11 +571,11 @@ final class CreditTest extends TestCase
             }
         }
         $root = dirname(__DIR__, 2);
-        $this->assertStringContainsString('credit_prices_save($_POST)', (string) file_get_contents($root . '/app/platform_console.php'));
-        $view = (string) file_get_contents($root . '/app/views/platform/settings.php');
-        $this->assertStringContainsString("['/nastaveni#ceny', 'Ceník', [], '', 'ceny']", (string) file_get_contents(dirname(__DIR__, 2) . '/app/console_nav_lib.php'), 'Ceník v menu Nastavení konzole');
-        $this->assertStringContainsString('data-group="ceny" id="ceny-sluzby"', $view);
-        $this->assertMatchesRegularExpression('~data-group="ceny" id="ceny-ai">.*?name="ai_price_in~s', $view, 'ceny AI modelů jsou v Ceníku');
+        $this->assertStringContainsString('credit_prices_save($post)', (string) file_get_contents($root . '/app/console_settings_lib.php'));
+        $view = (string) file_get_contents($root . '/app/views/platform/pricing_settings.php');
+        $this->assertStringContainsString("['/cenik-edice', 'Ceník a edice', [], '', '']", (string) file_get_contents($root . '/app/console_nav_lib.php'), 'Ceník a edice v menu Obchod a peníze');
+        $this->assertStringContainsString("console_set_form_open('kredit')", $view);
+        $this->assertMatchesRegularExpression("~console_set_form_open\('ai-ceny'\).*?name=\"ai_price_in~s", $view, 'ceny AI modelů jsou v Ceníku a edicích');
         $this->assertStringNotContainsString("'prices'", (string) file_get_contents($root . '/app/ext/console_kredit.php'));
     }
 

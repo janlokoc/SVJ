@@ -2366,6 +2366,9 @@ tr.is-neg td { color: var(--accent); }
 .ledger-items td { padding: .4rem .2rem; border-bottom: 1px solid var(--line); }
 .set-tabs { margin: 1rem 0 1.25rem; }
 .set-part[hidden] { display: none !important; }
+/* Konzole → Nastavení služby a Ceník a edice: každá část je vlastní formulář s tlačítkem Uložit (12/2026) */
+.set-where { margin: -.2rem 0 1rem; padding: .5rem .75rem; border-radius: 8px; background: var(--soft); font-size: .9rem; }
+.set-save { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .9rem; margin-top: 1rem; }
 
 /* Jednotky: upozornění z importu z katastru k ověření */
 .todo-list { list-style: none; padding: 0; margin: .5rem 0 1rem; display: grid; gap: .5rem; }

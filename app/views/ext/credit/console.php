@@ -54,7 +54,7 @@ $sum = ['h' => 0];
     <?php endif ?>
   </section>
 
-  <p class="card" id="ceny">Ceny služeb a doplňků (SMS, lustrace, Bank iD, kontrola katastru, platnost kreditu) nastavíte v <a href="<?= url('/nastaveni#ceny') ?>">Nastavení → Ceník</a>.</p>
+  <p class="card" id="ceny">Ceny služeb a doplňků (SMS, lustrace, Bank iD, kontrola katastru, platnost kreditu) nastavíte v <a href="<?= url('/cenik-edice#kredit') ?>">Ceník a edice → Služby z kreditu</a>.</p>
 
   <?php if ($ledger): ?>
   <section class="card">

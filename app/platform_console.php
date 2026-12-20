@@ -682,83 +682,37 @@ if ($PATH === '/platby' || preg_match('~^/platby/(\d+)/(potvrdit|zrusit)$~', $PA
         ORDER BY CASE p.status WHEN 'claimed' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, p.id DESC LIMIT 500")->fetchAll()]);
     exit;
 }
-if ($PATH === '/nastaveni') {
+// Nastavení služby (Provoz) a Ceník a edice (Obchod a peníze): každá část má vlastní formulář a ukládá jen svoje klíče
+// (app/console_settings_lib.php). Stejná nastavení a klíče jako dřív; POST bez části uloží vše (dřívější jeden formulář).
+if ($PATH === '/nastaveni' || $PATH === '/cenik-edice') {
+    $page = $PATH === '/nastaveni' ? 'nastaveni' : 'cenik';
     $errors = [];
+    $openPart = '';
+    $values = [];
     if ($METHOD === 'POST') {
-        $in = platform_settings_input($_POST);
-        $in['signup_open'] = isset($_POST['signup_open']) ? '1' : '0';
-        $in['demo_auto'] = isset($_POST['demo_auto']) ? '1' : '0';
-        $in['vat_payer'] = isset($_POST['vat_payer']) ? '1' : '0';
-        $in['legal_checked'] = isset($_POST['legal_checked']) ? '1' : '0';
-        if ($in['vat_payer'] === '1' && trim($in['op_dic']) === '') {
-            $errors[] = 'Plátce DPH musí mít vyplněné DIČ.';
+        $part = isset($_POST['part']) && is_string($_POST['part']) ? $_POST['part'] : null;
+        if ($part !== null && (CONSOLE_SETTINGS_PARTS[$part][0] ?? '') !== $page) {
+            flash('Neznámá část nastavení – nic se neuložilo.', 'error');
+            redirect($PATH);
         }
-        // Výchozí poznámka „není plátcem“ u plátce nedává smysl.
-        if ($in['vat_payer'] === '1' && $in['invoice_note'] === PLATFORM_DEFAULTS['invoice_note']) {
-            $in['invoice_note'] = '';
+        $r = console_settings_save($_POST, $part);
+        $label = $part !== null ? CONSOLE_SETTINGS_PARTS[$part][2] : 'Nastavení služby';
+        if (!$r['errors']) {
+            platform_log(($page === 'cenik' ? 'Změna ceníku: ' : 'Změna nastavení služby: ') . $label, $r['changed'] ? implode(', ', $r['changed']) : 'beze změny');
+            flash($r['changed'] ? 'Uloženo: ' . $label . '.' : 'Uloženo: ' . $label . ' (beze změny).');
+            redirect($PATH . ($part !== null ? '#' . $part : ''));
         }
-        $in['period'] = 'year';
-        foreach ((['price_domain' => 'Cena vlastní domény', 'grace_days' => 'Lhůta po splatnosti', 'delete_days' => 'Lhůta pro smazání', 'invoice_due_days' => 'Splatnost zálohové faktury', 'price_standard' => 'Cena edice Standard', 'vat_rate' => 'Sazba DPH', 'referral_reward' => 'Odměna za doporučení', 'referral_welcome' => 'Sleva pro doporučeného (Standard)', 'referral_welcome_premium' => 'Sleva pro doporučeného (Premium)', 'storage_pack_mb' => 'Velikost balíčku úložiště', 'price_storage' => 'Cena balíčku úložiště', 'demo_refresh_days' => 'Obnova ukázkového webu', 'price_migration' => 'Cena převodu obsahu', 'price_premium' => 'Cena edice Premium'] + array_combine(array_map(fn($k) => $k, array_filter(array_keys(PLATFORM_DEFAULTS), fn($k) => str_starts_with($k, 'lim_'))), array_map(fn($k) => 'Limit ' . $k, array_filter(array_keys(PLATFORM_DEFAULTS), fn($k) => str_starts_with($k, 'lim_'))))) as $k => $label) {
-            if (!ctype_digit($in[$k]) || (int) $in[$k] > 1000000) {
-                $errors[] = $label . ': zadejte celé číslo.';
-            }
-        }
-        $errors = array_merge($errors, function_exists('pricing_settings_errors') ? pricing_settings_errors($in) : []);   // ceny podle velikosti, hlasování, aplikace (app/ext)
-        $in['ai_markup'] = str_replace([' ', ','], ['', '.'], (string) ($in['ai_markup'] ?? '3'));
-        if (!preg_match('/^\d{1,2}(\.\d{1,2})?$/', $in['ai_markup']) || (float) $in['ai_markup'] < 1) {
-            $errors[] = 'Přirážka k ceně AI: zadejte číslo 1 až 99 (např. 3).';
-        }
-        $in['ai_min_charge'] = str_replace([' ', ','], ['', '.'], (string) ($in['ai_min_charge'] ?? '0.2'));
-        if (!preg_match('/^\d{1,2}(\.\d{1,2})?$/', $in['ai_min_charge'])) {
-            $errors[] = 'Nejnižší cena za použití AI: zadejte částku v Kč (např. 0,20; 0 = bez minima).';
-        }
-        foreach (['ai_price_in' => 'Nejpřesnější: cena vstupu', 'ai_price_out' => 'Nejpřesnější: cena výstupu', 'ai_price_in_sonnet' => 'Vyvážený: cena vstupu',
-            'ai_price_out_sonnet' => 'Vyvážený: cena výstupu', 'ai_price_in_haiku' => 'Úsporný: cena vstupu', 'ai_price_out_haiku' => 'Úsporný: cena výstupu'] as $k => $label) {
-            $in[$k] = str_replace([' ', ','], ['', '.'], (string) ($in[$k] ?? '0'));
-            if (!preg_match('/^\d{1,6}(\.\d{1,4})?$/', $in[$k])) {
-                $errors[] = $label . ': zadejte číslo (Kč za milion tokenů, např. 2,30).';
-            }
-        }
-        foreach (['contact_email' => 'Kontaktní e-mail', 'mail_from' => 'Odesílatel e-mailů'] as $k => $label) {
-            if ($in[$k] !== '' && !filter_var($in[$k], FILTER_VALIDATE_EMAIL)) {
-                $errors[] = $label . ' nemá správný tvar.';
-            }
-        }
-        if (!isset(REPORTS_MAIL[$in['reports_mail'] ?? ''])) {
-            $in['reports_mail'] = 'stale';
-        }
-        if ($in['account'] !== '' && !cz_iban($in['account'])) {
-            $errors[] = 'Číslo účtu není platné. Zadejte ho ve tvaru 123456789/0800 nebo jako IBAN (CZ…).';
-        }
-        if ($in['service_name'] === '') {
-            $errors[] = 'Vyplňte název služby.';
-        }
-        if (!$errors) {
-            $changed = [];
-            foreach ($in as $k => $v) {
-                if ($v !== pset($k)) {
-                    $changed[] = $k;
-                    pset_save($k, $v);
-                }
-            }
-            if (array_intersect($changed, ['vat_payer', 'vat_rate'])) {
-                // Platby, které ještě čekají na úhradu, se přepočtou podle nového stavu; zaplacené se nemění.
-                pq("UPDATE payments SET vat_rate = ? WHERE status IN ('pending', 'claimed')", [$in['vat_payer'] === '1' ? (int) $in['vat_rate'] : 0]);
-            }
-            if (function_exists('credit_prices_save')) {   // ceny služeb z kreditu jsou od 12/2026 také v Nastavení → Ceník
-                $changed = array_merge($changed, credit_prices_save($_POST));
-            }
-            platform_log('Změna nastavení služby', implode(', ', $changed));
-            flash('Nastavení služby je uloženo.');
-            redirect('/nastaveni');
-        }
+        $errors = $r['errors'];
+        $values = $r['values'];
+        $openPart = (string) $part;
         http_response_code(422);
     }
-    $values = [];
+    $v = [];
     foreach (array_keys(PLATFORM_DEFAULTS) as $k) {
-        $values[$k] = $METHOD === 'POST' ? ($in[$k] ?? '') : pset($k);
+        $v[$k] = $openPart !== '' && in_array($k, CONSOLE_SETTINGS_PARTS[$openPart][3], true) ? (string) ($values[$k] ?? '') : pset($k);
     }
-    render('platform/settings', ['title' => 'Nastavení služby', 'errors' => $errors, 'v' => $values]);
+    render($page === 'cenik' ? 'platform/pricing_settings' : 'platform/settings', ['title' => $page === 'cenik' ? 'Ceník a edice' : 'Nastavení služby',
+        'errors' => $errors, 'v' => $v, 'openPart' => $openPart, 'post' => $openPart === 'kredit' ? $_POST : []]);
     exit;
 }
 // Přenos nastavení služby mezi instalacemi (např. z produkce na zkušební web): jen hodnoty z formuláře Nastavení služby –

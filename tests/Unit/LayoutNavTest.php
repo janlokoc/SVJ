@@ -41,7 +41,7 @@ final class LayoutNavTest extends TestCase
             $this->assertStringContainsString($k, $s, $k);
         }
         $this->assertStringNotContainsString('console-tabs', $s, 'bez druhé řady záložek');
-        $this->assertSame(['prehled', 'zakaznici', 'obchod', 'podpora', 'obsah', 'provoz', 'statistiky', 'nastaveni', 'projekty'], array_keys(CONSOLE_AREAS));
+        $this->assertSame(['prehled', 'zakaznici', 'obchod', 'podpora', 'obsah', 'provoz', 'statistiky', 'projekty'], array_keys(CONSOLE_AREAS));
         $hrefs = [];
         foreach (CONSOLE_AREAS as [, $icon, $items]) {
             $this->assertNotSame('', icon($icon), $icon);
@@ -50,7 +50,7 @@ final class LayoutNavTest extends TestCase
             }
         }
         $this->assertSame(count($hrefs), count(array_unique($hrefs)), 'žádná stránka dvakrát');
-        foreach (['/prehled', '/', '/priprava', '/partneri', '/obchod', '/platby', '/kredit', '/hlaseni', '/zarizeni', '/navrhy', '/pristup-ai', '/legislativa', '/rejstriky', '/sms', '/provoz', '/pomale', '/zaznamy', '/navstevnost', '/zajem', '/vyuziti', '/ucet', '/kompas-sprava'] as $p) {
+        foreach (['/prehled', '/', '/priprava', '/partneri', '/obchod', '/platby', '/kredit', '/hlaseni', '/zarizeni', '/navrhy', '/pristup-ai', '/legislativa', '/rejstriky', '/sms', '/provoz', '/pomale', '/zaznamy', '/navstevnost', '/zajem', '/vyuziti', '/ucet', '/kompas-sprava', '/nastaveni', '/cenik-edice'] as $p) {
             $this->assertContains($p, $hrefs, $p . ' je v menu');
         }
         $cur = fn(string $p) => console_current($p)[0] . ' ' . console_current($p)[1][0];
@@ -58,7 +58,9 @@ final class LayoutNavTest extends TestCase
         $this->assertSame('zakaznici /', $cur('/'));
         $this->assertSame('obchod /platby', $cur('/platby/5/doklad'));
         $this->assertSame('podpora /hlaseni', $cur('/hlaseni/12'));
-        $this->assertSame('nastaveni /nastaveni#sluzba', $cur('/nastaveni'));
+        $this->assertSame('provoz /nastaveni', $cur('/nastaveni'));
+        $this->assertSame('provoz /nastaveni', $cur('/nastaveni/export'));
+        $this->assertSame('obchod /cenik-edice', $cur('/cenik-edice'));
         $this->assertSame('prehled /prehled', $cur('/neco-jineho'));
         $this->assertTrue(console_item_active(['/', 'Weby SVJ', ['/svj'], '', ''], '/svj/nove'));
         $this->assertFalse(console_item_active(['/', 'Weby SVJ', ['/svj'], '', ''], '/partneri'), '„/“ není předpona všeho');
@@ -278,7 +280,7 @@ final class LayoutNavTest extends TestCase
         $root = dirname(__DIR__, 2);
         $v = (string) file_get_contents($root . '/app/views/ext/rejstriky/console.php');
         $this->assertStringContainsString("if (!str_starts_with(\$key, 'rej_cost_')) { continue; }", $v);
-        $this->assertStringContainsString("/nastaveni#ceny-sluzby", $v);
+        $this->assertStringContainsString("/cenik-edice#kredit", $v);
         $this->assertStringContainsString("if (!str_starts_with(\$key, 'rej_cost_')) {", (string) file_get_contents($root . '/app/ext/console_rejstriky.php'));
     }
 

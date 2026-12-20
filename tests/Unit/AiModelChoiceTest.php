@@ -102,8 +102,8 @@ final class AiModelChoiceTest extends TestCase
         } finally {
             pset_save('ai_min_charge', $orig);
         }
-        $this->assertStringContainsString('name="ai_min_charge"', file_get_contents(__DIR__ . '/../../app/views/platform/settings.php'));
-        $this->assertStringContainsString("\$in['ai_min_charge']", file_get_contents(__DIR__ . '/../../app/platform_console.php'));
+        $this->assertStringContainsString('name="ai_min_charge"', file_get_contents(__DIR__ . '/../../app/views/platform/pricing_settings.php'));
+        $this->assertStringContainsString("\$in['ai_min_charge']", file_get_contents(__DIR__ . '/../../app/console_settings_lib.php'));
     }
 
     /** Haiku 5.5: zadání nad 100 000 tokenů účtuje výrobce 5× (vstup i výstup) – náklad se tak musí počítat, jinak by šel na úkor služby. */

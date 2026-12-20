@@ -1291,13 +1291,19 @@ document.querySelectorAll('.lst-gallery').forEach((gal) => {
   if (links.length < 2) dlg.querySelectorAll('.lst-v-prev, .lst-v-next').forEach((b) => { b.hidden = true; });
 });
 
-// Konzole → Nastavení služby: části v záložkách (bez JS se ukáže vše pod sebou). Jeden formulář – skryté části se odesílají také.
+// Konzole → Nastavení služby a Ceník a edice: části v záložkách na stránce (bez JS se ukáže vše pod sebou). Každá část
+// je vlastní formulář s tlačítkem Uložit (app/console_settings_lib.php). Staré odkazy na ceny (#ceny…) vedou na Ceník a edice.
 document.addEventListener('DOMContentLoaded', () => {
   const tabs = document.querySelector('[data-set-tabs]');
   if (!tabs) return;
+  let moved = {};
+  try { moved = JSON.parse(tabs.dataset.setMoved || '{}'); } catch (e) { moved = {}; }
+  const hashId = () => decodeURIComponent(location.hash.slice(1));
+  if (moved[hashId()]) { location.replace(moved[hashId()]); return; }
   const parts = [...document.querySelectorAll('.set-part')];
-  const form = document.getElementById('set-form');
   const groups = [...tabs.querySelectorAll('[data-set-tab]')].map((a) => a.dataset.setTab);
+  const crumbs = [...document.querySelectorAll('[data-set-crumb]')];
+  const store = 'set-tab:' + location.pathname;
   const groupOf = (id) => {
     if (groups.includes(id)) return id;
     const el = id && document.getElementById(id);
@@ -1306,22 +1312,24 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const show = (g, scrollTo) => {
     parts.forEach((p) => { p.hidden = p.dataset.group !== g; });
-    if (form) form.hidden = !form.querySelector('.set-part:not([hidden])');
-    tabs.querySelectorAll('[data-set-tab]').forEach((a) => { if (a.dataset.setTab === g) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    const crumb = document.querySelector('.admin-crumbs [aria-current]');
-    const cur = tabs.querySelector('[data-set-tab][aria-current]');
-    if (crumb && cur) crumb.textContent = cur.textContent.trim();
-    try { sessionStorage.setItem('set-tab', g); } catch (e) { /* bez úložiště */ }
+    let label = '';
+    tabs.querySelectorAll('[data-set-tab]').forEach((a) => {
+      if (a.dataset.setTab === g) { a.setAttribute('aria-current', 'page'); label = a.textContent.trim(); } else a.removeAttribute('aria-current');
+    });
+    crumbs.forEach((c) => { c.hidden = !label; if (c.hasAttribute('aria-current')) c.textContent = label; });
+    try { sessionStorage.setItem(store, g); } catch (e) { /* bez úložiště */ }
     const target = scrollTo && document.getElementById(scrollTo);
     if (target && !groups.includes(scrollTo)) target.scrollIntoView({ block: 'start' });
   };
   const fromHash = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = hashId();
+    if (moved[id]) { location.replace(moved[id]); return true; }
     const g = groupOf(id);
     if (g) { show(g, id); return true; }
+    const el = id && document.getElementById(id);   // např. #spusteni: seznam mimo záložky – rozbalit a ukázat
+    if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView({ block: 'start' }); }
     return false;
   };
-  tabs.hidden = false;
   tabs.addEventListener('click', (e) => {
     const a = e.target.closest('[data-set-tab]');
     if (!a) return;
@@ -1331,18 +1339,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   window.addEventListener('hashchange', fromHash);
   let saved = null;
-  try { saved = sessionStorage.getItem('set-tab'); } catch (e) { /* bez úložiště */ }
-  if (!fromHash()) show(groups.includes(saved) ? saved : groups[0]);
-  // Povinné pole v jiné záložce: otevřít ji, ať prohlížeč chybu ukáže (u skrytého pole by odeslání tiše selhalo).
-  let shown = false;
-  if (form) {
-    form.addEventListener('invalid', (e) => {
-      if (shown) return;
-      shown = true;
-      show(e.target.closest('.set-part').dataset.group);
-      setTimeout(() => { shown = false; }, 0);
-    }, true);
-  }
+  try { saved = sessionStorage.getItem(store); } catch (e) { /* bez úložiště */ }
+  const open = tabs.dataset.setOpen;   // po chybě při ukládání: část, kterou provozovatel ukládal
+  if (open && groupOf(open)) show(groupOf(open), open);
+  else if (!fromHash()) show(groups.includes(saved) ? saved : groups[0]);
 });
 
 // Hlášení po uložení s návratem na oddíl (#kotva) – úspěch i chyba – patří tam, kde uživatel klikal: přesune se
