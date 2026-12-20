@@ -1408,6 +1408,14 @@ function pay_debt_visible(?array $u = null): bool
 {
     return !viewer_is_tenant($u);
 }
+/**
+ * Smí obyvatel vidět stav plateb jednotky (nedoplatek / přeplatek, kniha pohledávek)? Nájemník ne – je to informace
+ * pro vlastníka, který si to s nájemníkem vyřídí sám (rozhodnutí provozovatele 12/2026). Měsíční zálohu vidí dál.
+ */
+function pay_state_visible(?array $u = null): bool
+{
+    return !viewer_is_tenant($u);
+}
 /** Sloupec owners_only u aktualit a dokumentů (12/2026), doplní se při prvním použití. */
 function owners_only_ready(?PDO $pdo = null): void
 {

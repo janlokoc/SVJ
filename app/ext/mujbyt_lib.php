@@ -50,7 +50,7 @@ function mujbyt_data(array $u): array
         $acc = $accounts[$id] ?? null;
         $out[] = [
             'unit' => $un,
-            'account' => $acc ? ['prescribed' => (float) $acc['prescribed'], 'balance' => (float) $acc['balance'] + (float) ($bank[$id] ?? 0), 'as_of' => (string) $acc['as_of']] : null,
+            'account' => $acc ? ['prescribed' => (float) $acc['prescribed'], 'balance' => pay_state_visible($u) ? (float) $acc['balance'] + (float) ($bank[$id] ?? 0) : null, 'as_of' => (string) $acc['as_of']] : null,
             'payOn' => $pay,
             'readings' => $readings[$id] ?? [],
             'readOn' => feature_on('odecty'),

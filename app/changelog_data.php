@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.20.5', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Stav plateb bytu vidí jen vlastník', 'items' => [
+        ['fix', 'Nájemník už na webu nevidí nedoplatek ani přeplatek bytu, platby z účetnictví ani knihu pohledávek. Je to informace pro vlastníka, který si ji s nájemníkem vyřídí sám. Měsíční zálohu a QR kód k její platbě nájemník vidí dál.'],
+    ]],
     ['version' => '2026.12.20.4', 'date' => '2026-12-20', 'title' => 'Jedna stránka pro závady a jednodušší správa lidí', 'items' => [
         ['new', 'Obyvatel hlásí závadu na jedné stránce. Nejdřív vybere, zda je ve společných prostorách (řeší výbor), nebo v jeho bytě (dostane ji vlastník, nebo nájemník). Všechna svoje hlášení vidí v jednom seznamu se stavem. Zprávu mezi vlastníkem a nájemníkem jde dál napsat zvlášť.'],
         ['new', 'U uživatele se místo role, vztahu k domu a funkce vybírá jen „Kdo to je“ (vlastník, nájemník, člen výboru, předseda, kontrolní komise, správce webu). Vlastníka jde založit a pozvat rovnou z formuláře jednotky.'],

@@ -12,8 +12,8 @@
         <h3>Platby a zálohy</h3>
         <?php if ($acc): $bal = $acc['balance']; ?>
         <dl class="pay-data"><dt>Měsíční záloha</dt><dd><?= account_money($acc['prescribed']) ?></dd>
-          <dt>Stav plateb</dt><dd><strong class="<?= $bal < 0 ? 'is-debt' : 'is-ok' ?>"><?= $bal < 0 ? 'nedoplatek ' . account_money(-$bal) : ($bal > 0 ? 'přeplatek ' . account_money($bal) : 'vyrovnáno') ?></strong></dd></dl>
-        <p><a href="<?= url('/platby') ?>"><?= $bal < 0 && pay_debt_visible() ? 'Zaplatit QR kódem' : 'Podrobnosti a QR platba' ?></a></p>
+          <?php if ($bal !== null): ?><dt>Stav plateb</dt><dd><strong class="<?= $bal < 0 ? 'is-debt' : 'is-ok' ?>"><?= $bal < 0 ? 'nedoplatek ' . account_money(-$bal) : ($bal > 0 ? 'přeplatek ' . account_money($bal) : 'vyrovnáno') ?></strong></dd><?php endif ?></dl>
+        <p><a href="<?= url('/platby') ?>"><?= $bal !== null && $bal < 0 && pay_debt_visible() ? 'Zaplatit QR kódem' : 'Podrobnosti a QR platba' ?></a></p>
         <?php else: ?><p class="empty">Výbor zatím přehled plateb k Vaší jednotce nezveřejnil.</p><?php endif ?>
       </div>
       <?php endif ?>

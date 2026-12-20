@@ -153,7 +153,7 @@ $route('GET', '/platby', function () {
         $r['qr_month'] = (float) $r['prescribed'] > 0 ? account_qr((float) $r['prescribed'], (string) $r['vs'], 'Zaloha ' . unit_name($r)) : '';
     }
     unset($r);
-    render('payments', ['title' => 'Platby a zálohy', 'rows' => $rows, 'hasUnits' => (bool) my_unit_ids()]);
+    render('payments', ['title' => 'Platby a zálohy', 'rows' => $rows, 'hasUnits' => (bool) my_unit_ids(), 'showState' => pay_state_visible($u)]);
 });
 $adminAccounts = function () {
     require_admin();

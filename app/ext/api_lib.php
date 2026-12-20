@@ -128,9 +128,11 @@ function api_me(int $userId): array
         $out = ['unit' => unit_name($un), 'entrance' => (string) $un['entrance'], 'number' => (string) $un['number'], 'floor' => (string) ($un['floor'] ?? ''), 'share' => (string) ($un['share'] ?? ''),
             'area_m2' => (float) ($un['area'] ?? 0)];
         if ($r['payOn']) {
-            $out['payments'] = $r['account'] ? ['monthly_advance' => round((float) $r['account']['prescribed'], 2), 'balance' => round((float) $r['account']['balance'], 2),
+            $out['payments'] = $r['account'] ? ($r['account']['balance'] === null   // nájemník: jen záloha, stav plateb patří vlastníkovi
+                ? ['monthly_advance' => round((float) $r['account']['prescribed'], 2), 'url' => absolute_url('/platby')]
+                : ['monthly_advance' => round((float) $r['account']['prescribed'], 2), 'balance' => round((float) $r['account']['balance'], 2),
                 'balance_note' => (float) $r['account']['balance'] < 0 ? 'nedoplatek' : ((float) $r['account']['balance'] > 0 ? 'přeplatek' : 'vyrovnáno'), 'as_of' => (string) $r['account']['as_of'],
-                'url' => absolute_url('/platby')] : null;
+                'url' => absolute_url('/platby')]) : null;
         }
         if ($r['readOn']) {
             $out['last_readings'] = array_map(fn($x) => ['kind' => (string) $x['kind'], 'kind_label' => defined('READING_KINDS') ? (READING_KINDS[$x['kind']] ?? (string) $x['kind']) : (string) $x['kind'],

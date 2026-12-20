@@ -8,7 +8,7 @@ declare(strict_types=1);
 $route('GET', '/platby/kniha/(\d+)', function (int $unitId) {
     $u = require_login();
     $unit = one('SELECT * FROM units WHERE id = ?', [$unitId]);
-    if (!$unit || !($u['role'] === 'admin' || in_array($unitId, array_map('intval', my_unit_ids()), true))) {
+    if (!$unit || !($u['role'] === 'admin' || (pay_state_visible($u) && in_array($unitId, array_map('intval', my_unit_ids()), true)))) {
         not_found();
     }
     $years = kniha_years($unitId);

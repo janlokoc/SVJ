@@ -223,6 +223,24 @@ final class ObyvatelZjednoduseniTest extends TestCase
         $this->assertStringContainsString('Měsíční záloha', $html);
         $mb = $this->view('ext/mujbyt/page', ['rows' => mujbyt_data($tenant), 'tickets' => null]);
         $this->assertStringNotContainsString('Zaplatit QR kódem', $mb);
+        // Stav plateb (nedoplatek/přeplatek) je informace pro vlastníka – nájemník ji nevidí nikde (rozhodnutí 12/2026).
+        $this->assertFalse(pay_state_visible());
+        $this->assertStringNotContainsString('nedoplatek', $html);
+        $this->assertStringNotContainsString('Stav plateb', $mb);
+        $this->assertStringNotContainsString('nedoplatek', $mb);
+        $this->assertNull(mujbyt_data($tenant)[0]['account']['balance']);
+        if (function_exists('api_me')) {
+            foreach (api_me((int) $tenant['id']) as $me) {
+                $this->assertArrayNotHasKey('balance', (array) ($me['payments'] ?? []), 'osobní přístup nájemníka bez stavu plateb');
+            }
+        }
+        // Kniha pohledávek jednotky: nájemníkovi 404 (not_found ukončí požadavek, proto kontrola podmínky v trase).
+        $this->assertStringContainsString("pay_state_visible(\$u) && in_array(\$unitId", (string) file_get_contents(self::ROOT . '/app/ext/routes_kniha.php'));
+        // Vlastník stav plateb vidí.
+        $this->signIn($owner);
+        $this->assertTrue(pay_state_visible());
+        $this->assertStringContainsString('Stav plateb', $this->view('ext/mujbyt/page', ['rows' => mujbyt_data($owner), 'tickets' => null]));
+        $this->signIn($tenant);
 
         // Správce (i kdyby byl v evidenci nájemník) výzvu vidí.
         $this->assertTrue(pay_debt_visible(['role' => 'admin', 'kind' => 'tenant']));
