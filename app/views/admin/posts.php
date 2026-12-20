@@ -12,7 +12,7 @@
         <td data-label="Viditelnost"><?= VISIBILITY[vis_key($p)] ?></td>
         <td data-label="Přílohy"><?= (int) $p['docs'] ?></td>
         <td class="t-actions"><a href="<?= url('/aktuality/' . $p['id']) ?>">Zobrazit</a> <a href="<?= url('/admin/zpravy/nova?aktualita=' . $p['id']) ?>">Poslat e-mailem</a>
-          <form method="post" action="<?= url('/admin/aktuality/' . $p['id'] . '/smazat') ?>" data-confirm="Opravdu smazat aktualitu „<?= e($p['title']) ?>“?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
+          <?= row_delete('/admin/aktuality/' . $p['id'] . '/smazat', 'Opravdu smazat aktualitu „' . $p['title'] . '“?', $p['title']) ?></td>
       </tr>
     <?php endforeach ?>
     </tbody>

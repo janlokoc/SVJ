@@ -206,7 +206,7 @@ $docForm = function (int $id = 0) {
         }
         if (!$errors) {
             if ($doc['title'] === '') {
-                $doc['title'] = $up ? pathinfo($up[1], PATHINFO_FILENAME) : ($doc['original_name'] ?: 'Dokument');
+                $doc['title'] = ($up ? doc_title_from_filename((string) $up[1]) : '') ?: ($doc['original_name'] ?: 'Dokument');
             }
             [$vis, $own] = vis_store($doc['visibility']);
             if ($id) {

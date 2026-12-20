@@ -65,7 +65,10 @@ final class TrialPosterTest extends TestCase
         $this->assertSame(2, substr_count($html, 'class="tposter is-letter"'), 'pozvánka pro každou jednotku');
         $this->assertStringContainsString('zkouska=1', $html, 'přepínání zachová variantu');
         $hub = array_merge(...array_values(moda_print_catalog()));
-        $this->assertContains('/admin/plakat?zkouska=1', array_column($hub, 1), 'v tiskových sestavách');
+        // 12/2026: plakát je jen jednou – záložka Plakát do vchodu na stránce Tisk a nástěnka; varianta „Zkoušíme“ se přepíná na něm.
+        $this->assertNotContains('/admin/plakat?zkouska=1', array_column($hub, 1), 'plakát není v tiskových sestavách podruhé');
+        $this->assertContains('/admin/plakat', ADMIN_HUBS[array_search('Tisk a nástěnka', array_column(ADMIN_HUBS, 0), true)][1]);
+        $this->assertStringContainsString("'/admin/plakat' . (\$trial ? '' : '?zkouska=1')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/moda/poster.php'));
         $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_moda.php');
         $this->assertStringNotContainsString("plan_has('plakat", $routes, 've všech edicích');
     }

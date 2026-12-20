@@ -4,15 +4,26 @@ declare(strict_types=1);
 /** Jednoduché jednostránkové PDF s nadpisem – ukázkové dokumenty, aby šly v ukázce opravdu otevřít. */
 function demo_pdf(string $title, array $lines = []): string
 {
-    $text = strtr($title, ['á' => 'a', 'č' => 'c', 'ď' => 'd', 'é' => 'e', 'ě' => 'e', 'í' => 'i', 'ň' => 'n', 'ó' => 'o', 'ř' => 'r', 'š' => 's', 'ť' => 't', 'ú' => 'u', 'ů' => 'u', 'ý' => 'y', 'ž' => 'z',
-        'Á' => 'A', 'Č' => 'C', 'É' => 'E', 'Í' => 'I', 'Ř' => 'R', 'Š' => 'S', 'Ú' => 'U', 'Ž' => 'Z', '–' => '-', '(' => '', ')' => '', '\\' => '']);
-    $stream = "BT /F1 20 Tf 60 760 Td ($text) Tj ET\nBT /F1 12 Tf 60 730 Td (Ukazkovy dokument - SVJ Zahradni 12) Tj ET";
-    foreach ($lines as $i => $line) {   // jen ASCII (standardní písmo bez češtiny)
-        $stream .= "\nBT /F1 10 Tf 60 " . (700 - $i * 16) . ' Td (' . str_replace(['(', ')', '\\'], '', $line) . ') Tj ET';
+    // Česká písmena přes /Differences standardního písma Helvetica (12/2026). Dřív byl text ukázkových PDF bez diakritiky
+    // („Shromazdeni je usnasenischopne“), a tak bez ní vyšel i výtah ze stanov pro AI a Rozbor stanov v ukázce.
+    static $glyphs = ['á' => 'aacute', 'č' => 'ccaron', 'ď' => 'dcaron', 'é' => 'eacute', 'ě' => 'ecaron', 'í' => 'iacute', 'ň' => 'ncaron', 'ó' => 'oacute', 'ř' => 'rcaron',
+        'š' => 'scaron', 'ť' => 'tcaron', 'ú' => 'uacute', 'ů' => 'uring', 'ý' => 'yacute', 'ž' => 'zcaron', 'Á' => 'Aacute', 'Č' => 'Ccaron', 'Ď' => 'Dcaron', 'É' => 'Eacute',
+        'Ě' => 'Ecaron', 'Í' => 'Iacute', 'Ň' => 'Ncaron', 'Ó' => 'Oacute', 'Ř' => 'Rcaron', 'Š' => 'Scaron', 'Ť' => 'Tcaron', 'Ú' => 'Uacute', 'Ů' => 'Uring', 'Ý' => 'Yacute',
+        'Ž' => 'Zcaron', '–' => 'endash', '„' => 'quotedblbase', '“' => 'quotedblleft'];
+    $codes = [];
+    foreach (array_keys($glyphs) as $i => $ch) {
+        $codes[$ch] = chr(128 + $i);
     }
+    $enc = fn(string $s) => strtr(str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $s), $codes);
+    $text = $enc($title);
+    $stream = "BT /F1 20 Tf 60 760 Td ($text) Tj ET\nBT /F1 12 Tf 60 730 Td (" . $enc('Ukázkový dokument – SVJ Zahradní 12') . ') Tj ET';
+    foreach ($lines as $i => $line) {
+        $stream .= "\nBT /F1 10 Tf 60 " . (700 - $i * 16) . ' Td (' . $enc($line) . ') Tj ET';
+    }
+    $diff = '128 /' . implode(' /', array_values($glyphs));
     $objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
         '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
-        '<< /Length ' . strlen($stream) . " >>\nstream\n$stream\nendstream", '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+        '<< /Length ' . strlen($stream) . " >>\nstream\n$stream\nendstream", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [$diff] >> >>"];
     $pdf = "%PDF-1.4\n";
     $offsets = [];
     foreach ($objects as $i => $o) {
@@ -68,9 +79,9 @@ function seed_demo(PDO $pdo, string $uploads): void
         ['zmena', 'Formulář – změna počtu osob v bytě', 'formulare', 'public', -300, null], ['vyuct', 'Vyúčtování služeb – jednotka 12A/2', 'oznameni', 'residents', -120, 1]] as [$key, $title, $cat, $vis, $days, $forUnit]) {
         $file = bin2hex(random_bytes(16)) . '.pdf';
         // Stanovy s textem pro ukázku Rozboru stanov (app/ext/stanovy_lib.php): per rollam a e-mail ano, účast na dálku a ověření totožnosti chybí.
-        file_put_contents($uploads . '/' . $file, demo_pdf($title, $key !== 'stanovy' ? [] : ['Clanek 8 Shromazdeni. Shromazdeni svolava vybor pozvankou vyvesenou v dome nejmene 15 dnu predem.',
-            'Shromazdeni je usnasenischopne, jsou-li pritomni vlastnici s vetsinou hlasu.', 'Clanek 9 Rozhodovani. Shromazdeni muze rozhodovat i per rollam; navrh rozhodnuti zasila vybor vlastnikum.',
-            'Clanek 10 Dorucovani. Pozvanky a oznameni lze vlastnikum zasilat take na e-mailovou adresu, kterou sdelili.', 'Clanek 12 Vybor. Vybor ma tri cleny, funkcni obdobi je pet let.']));
+        file_put_contents($uploads . '/' . $file, demo_pdf($title, $key !== 'stanovy' ? [] : ['Článek 8 Shromáždění. Shromáždění svolává výbor pozvánkou vyvěšenou v domě nejméně 15 dnů předem.',
+            'Shromáždění je usnášeníschopné, jsou-li přítomni vlastníci s většinou hlasů.', 'Článek 9 Rozhodování. Shromáždění může rozhodovat i per rollam; návrh rozhodnutí zasílá výbor vlastníkům.',
+            'Článek 10 Doručování. Pozvánky a oznámení lze vlastníkům zasílat také na e-mailovou adresu, kterou sdělili.', 'Článek 12 Výbor. Výbor má tři členy, funkční období je pět let.']));
         $doc[$key] = $ins('documents', ['title' => $title, 'category' => $cat, 'visibility' => $vis, 'filename' => $file, 'original_name' => $key . '.pdf', 'size' => filesize($uploads . '/' . $file),
             'doc_date' => $day($days), 'unit_id' => $forUnit === null ? null : $unit[$forUnit]]);
     }

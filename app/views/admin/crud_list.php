@@ -18,7 +18,7 @@
         <?php $first = false; endforeach ?>
         <td class="t-actions<?= $slug === 'revize' ? ' t-stack' : '' ?>">
           <?php if ($slug === 'revize'): ?><form method="post" action="<?= url('/admin/revize/' . $r['id'] . '/provedeno') ?>" class="done-form" data-confirm-done="<?= (int) $r['interval_months'] ?>" data-confirm-name="<?= e((string) ($r['title'] ?? $r['name'] ?? '')) ?>"><?= csrf_field() ?><label class="sr-only" for="done-<?= (int) $r['id'] ?>">Kdy proběhla</label><input type="date" id="done-<?= (int) $r['id'] ?>" name="done_date" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" required><button class="link" type="submit">Zapsat provedení</button></form><?php if (isset($revfOpen)): ?><a href="<?= url('/admin/revize/' . (int) $r['id'] . '/nalezy') ?>">Protokoly a nálezy<?= !empty($revfOpen[$r['id']]) ? ' (' . (int) $revfOpen[$r['id']] . ' otevř.)' : '' ?></a><?php endif ?><?php endif ?>
-          <form method="post" action="<?= url("/admin/$slug/" . $r['id'] . '/smazat') ?>" data-confirm="Opravdu smazat?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
+          <?php $fk = array_key_first($def['fields']); $rowName = trim((string) crud_display($def['fields'][$fk], $r[$fk] ?? '')); ?><?= row_delete("/admin/$slug/" . $r['id'] . '/smazat', 'Opravdu smazat' . ($rowName !== '' ? ' „' . $rowName . '“' : '') . '?', $rowName) ?></td>
       </tr>
     <?php endforeach ?>
     </tbody>

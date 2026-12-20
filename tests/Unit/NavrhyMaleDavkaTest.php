@@ -70,7 +70,7 @@ final class NavrhyMaleDavkaTest extends TestCase
         $pre = vzory_house_prefill();
         $this->assertSame(site('full'), $pre['svj']);
         $this->assertSame(date('Y-m-d'), $pre['odeslano']);
-        $this->assertSame('rozhodovani', admin_area_of('/admin/vzory'));
+        $this->assertSame('komunikace', admin_area_of('/admin/vzory'), 'vzory jsou odkazem na stránce Tisk a nástěnka');
         $list = $this->view('ext/vzory/admin', ['title' => 'Vzory dokumentů', 'slug' => '', 'v' => null, 'prefill' => []]);
         foreach (array_keys(VZORY) as $slug) {
             $this->assertStringContainsString('/admin/vzory/' . $slug, $list);

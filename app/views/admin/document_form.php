@@ -7,13 +7,13 @@
     <?= csrf_field() ?>
     <?php if (!$doc['id']): ?>
     <label>Soubor
-      <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>" required></label>
+      <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>" required data-doc-prefill="<?= e(json_encode(DOC_CATEGORY_WORDS)) ?>"></label>
     <p class="hint">Povolené typy: <?= implode(', ', ALLOWED_EXT) ?>. Limit serveru: <?= e(ini_get('upload_max_filesize')) ?>.</p>
     <?php endif ?>
-    <label>Název <input type="text" name="title" value="<?= e($doc['title']) ?>" maxlength="200" placeholder="Když nevyplníte, použije se název souboru"></label>
+    <label>Název <input type="text" name="title" value="<?= e($doc['title']) ?>" maxlength="200" placeholder="Když nevyplníte, použije se název souboru"<?= $doc['id'] ? '' : ' data-doc-title' ?>></label>
     <div class="form-row">
       <label>Kategorie
-        <select name="category"><?php foreach (CATEGORIES as $k => $label): ?><option value="<?= $k ?>"<?= $doc['category'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select>
+        <select name="category"<?= $doc['id'] ? '' : ' data-doc-category' ?>><?php foreach (CATEGORIES as $k => $label): ?><option value="<?= $k ?>"<?= $doc['category'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select>
       </label>
       <label>Datum dokumentu <input type="date" name="doc_date" value="<?= e($doc['doc_date']) ?>"></label>
     </div>

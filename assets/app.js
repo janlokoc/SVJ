@@ -409,6 +409,22 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     setOpen(!nav.classList.contains('is-open'));
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) setOpen(false); });
+  // Spodní lišta: Napsat a Lidé otevřou malou nabídku (12/2026). Otevřená je nejvýš jedna a celé menu se přitom zavře.
+  const pops = [...document.querySelectorAll('[data-admin-dock-pop]')];
+  const closePops = (except) => pops.forEach((p) => { if (p !== except && p.open) p.open = false; });
+  pops.forEach((p) => p.addEventListener('toggle', () => {
+    document.body.classList.toggle('admin-dock-pop-open', pops.some((x) => x.open));   // plovoucí AI asistent nabídku nepřekryje
+    if (!p.open) return;
+    closePops(p);
+    if (nav.classList.contains('is-open')) setOpen(false);
+    document.documentElement.style.setProperty('--admin-dock-h', p.closest('.admin-dock').getBoundingClientRect().height + 'px');
+  }));
+  if (dock) dock.addEventListener('click', () => closePops());
+  document.addEventListener('click', (e) => closePops(e.target.closest('[data-admin-dock-pop]')));
+  document.addEventListener('keydown', (e) => {
+    const open = pops.find((p) => p.open);
+    if (e.key === 'Escape' && open) { open.open = false; open.querySelector('summary').focus(); }
+  });
   nav.addEventListener('click', (e) => { if (e.target.closest('.admin-menu a') && document.body.classList.contains('admin-menu-open')) setOpen(false); });
 })();
 
@@ -2009,3 +2025,46 @@ document.querySelectorAll('[data-who]').forEach((box) => {
   form.addEventListener('change', (e) => { if (e.target.name === 'who' || e.target === owns || e.target === access) update(e.target); });
   update(null);
 });
+
+// Smazat v řádku seznamu (row_delete(), 12/2026): rozbalené „…“ je nejvýš jedno; kliknutí jinam nebo Escape ho zavře.
+(() => {
+  const open = () => [...document.querySelectorAll('[data-row-more][open]')];
+  document.addEventListener('toggle', (e) => {
+    if (e.target.matches && e.target.matches('[data-row-more]') && e.target.open) open().forEach((d) => { if (d !== e.target) d.open = false; });
+  }, true);
+  document.addEventListener('click', (e) => open().forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    open().forEach((d) => { d.open = false; if (d.contains(document.activeElement)) d.querySelector('summary').focus(); });
+  });
+})();
+
+// Nahrát dokument (12/2026): po výběru souboru předvyplní Název z názvu souboru (bez přípony, _ a - jako mezery)
+// a navrhne kategorii podle slov v názvu (DOC_CATEGORY_WORDS, stejně jako doc_title_from_filename() a doc_category_guess()).
+// Co správce sám přepsal, se už nemění.
+(() => {
+  const file = document.querySelector('[data-doc-prefill]');
+  if (!file) return;
+  const form = file.closest('form');
+  const title = form.querySelector('[data-doc-title]');
+  const cat = form.querySelector('[data-doc-category]');
+  let words = [];
+  try { words = JSON.parse(file.dataset.docPrefill) || []; } catch (e) { words = []; }
+  const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  let autoTitle = '';
+  let catTouched = false;
+  if (cat) cat.addEventListener('change', () => { catTouched = true; });
+  file.addEventListener('change', () => {
+    const f = file.files && file.files[0];
+    if (!f) return;
+    const base = f.name.replace(/^.*[\\/]/, '').replace(/\.[A-Za-z0-9]{1,5}$/, '');
+    const t = base.replace(/[_-]/g, ' ').replace(/\s+/g, ' ').trim();
+    const nice = t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+    if (title && (title.value.trim() === '' || title.value === autoTitle)) { title.value = nice; autoTitle = nice; }
+    if (cat && !catTouched) {
+      const n = ' ' + norm(nice) + ' ';
+      const hit = words.find(([w]) => n.includes(w));
+      if (hit && cat.querySelector('option[value="' + hit[1] + '"]')) cat.value = hit[1];
+    }
+  });
+})();

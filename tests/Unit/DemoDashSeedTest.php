@@ -43,6 +43,6 @@ final class DemoDashSeedTest extends TestCase
             $pdo = null;
             @unlink($copy);
         }
-        $this->assertSame(8, DEMO_CONTENT_VERSION, 'ukázka se po nasazení založí znovu');
+        $this->assertGreaterThanOrEqual(8, DEMO_CONTENT_VERSION, 'ukázka se po nasazení založí znovu');
     }
 }

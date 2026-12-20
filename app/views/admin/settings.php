@@ -1,5 +1,5 @@
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Nastavení webu</h1><p class="lead"><a href="<?= url('/admin/data-domu') ?>">Export všech dat domu a smlouva o zpracování osobních údajů</a> · <a href="<?= url('/admin/plakat') ?>">Plakát do vchodu</a></p></header>
+  <header class="page-head"><h1>Nastavení webu</h1><p class="lead"><a href="<?= url('/admin/data-domu') ?>">Export všech dat domu a smlouva o zpracování osobních údajů</a></p></header>
   <?php
   // Rozcestník: části nastavení v pořadí, v jakém jsou na stránce (kotva => [název, co v ní je]). Názvy odpovídají nadpisům částí.
   $settingsIndex = (plan_managed() ? ['uloziste' => ['Úložiště dokumentů', 'Kolik místa zabírají dokumenty a přílohy a jak ho uvolnit.']] : []) + [
