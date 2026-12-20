@@ -1776,6 +1776,18 @@ function post_documents(int $postId): array
 {
     return all('SELECT d.* FROM documents d JOIN post_documents pd ON pd.document_id = d.id WHERE pd.post_id = ? ORDER BY d.title', [$postId]);
 }
+/**
+ * Nápověda k této stránce (malé „?“, app/views/_page_help.php a _resident_help.php) se připojí vpravo vedle prvního
+ * nadpisu H1 stránky – obsah neodsouvá. Stránka bez H1 dostane „?“ v pravém horním rohu obsahu.
+ */
+function page_help_attach(string $content, string $help): string
+{
+    if ($help === '') {
+        return $content;
+    }
+    $out = preg_replace_callback('~<h1\b[^>]*>.*?</h1>~s', fn($m) => '<div class="page-title-row">' . $m[0] . $help . '</div>', $content, 1, $n);
+    return $n && is_string($out) ? $out : '<div class="wrap page-help-solo">' . $help . '</div>' . $content;
+}
 function author_label(?array $row): string
 {
     if (!$row || empty($row['author_name'])) {

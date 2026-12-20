@@ -103,7 +103,7 @@ $schedEdit = function (int $id) {
             }
             $title = $d['subject'];
         } else {
-            $d = array_merge($d, ['title' => post('title'), 'body' => post('body'), 'visibility' => isset(VISIBILITY[post('visibility')]) ? post('visibility') : 'public', 'pinned' => isset($_POST['pinned']) ? 1 : 0]);
+            $d = array_merge($d, ['title' => post('title'), 'body' => post('body'), 'visibility' => isset(VISIBILITY[post('visibility')]) ? post('visibility') : 'public', 'pinned' => isset($_POST['pinned']) ? 1 : 0, 'mail' => isset($_POST['mail']) ? 1 : 0]);
             if ($d['title'] === '') {
                 $errors[] = 'Vyplňte nadpis.';
             }

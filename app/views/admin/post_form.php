@@ -18,6 +18,10 @@
     </div>
     <p class="hint">Aktualita s budoucím datem se na webu objeví až v daný den.</p>
     <label class="check"><input type="checkbox" name="pinned"<?= $post['pinned'] ? ' checked' : '' ?>> Důležité – připnout nahoru</label>
+    <?php if (!$post['id']): /* Rozeslání e-mailem (post_mail_out, app/ext/komunikace_lib.php) – u úpravy slouží odkaz „Poslat e-mailem“ v seznamu. */ ?>
+    <label class="check"><input type="checkbox" name="mail"<?= !empty($post['mail']) ? ' checked' : '' ?>> Rozeslat e-mailem obyvatelům</label>
+    <p class="hint">E-mail odejde po uložení: u „Jen vlastníci“ vlastníkům, jinak všem obyvatelům s účtem. Naplánovaná aktualita se rozešle až při zveřejnění; s budoucím datem zveřejnění se e-mail nepošle.</p>
+    <?php endif ?>
     <fieldset>
       <legend>Přílohy</legend>
       <label>Nahrát nové soubory <input type="file" name="files[]" multiple accept=".<?= implode(',.', ALLOWED_EXT) ?>"></label>

@@ -306,8 +306,9 @@ function rcpt_mailing_label(array $m): string
 /**
  * Rozešle hromadnou zprávu a zapíše ji do historie. $m = ['subject', 'body', 'audience' (komu), 'scope' (kde)].
  * Volá ji formulář Zprávy e-mailem i naplánované odeslání. Vrací ['id', 'sent', 'failed' => [jména]].
+ * $push = false: bez upozornění do telefonu (aktualita rozeslaná e-mailem už upozornění „Nová aktualita“ má).
  */
-function mailing_deliver(array $m, int $authorId): array
+function mailing_deliver(array $m, int $authorId, bool $push = true): array
 {
     [$who, $where] = rcpt_normalize((string) ($m['audience'] ?? 'owners'), (string) ($m['scope'] ?? ''));
     $recipients = rcpt_users($who, $where);
@@ -328,7 +329,9 @@ function mailing_deliver(array $m, int $authorId): array
         }
     });
     q('UPDATE mailings SET sent_count = ?, failed_count = ?, failed_list = ? WHERE id = ?', [$sent, count($failed), implode("\n", $failed), $mailingId]);
-    push_notify(array_column($recipients, 'id'), site('name'), 'Zpráva od výboru: ' . $m['subject'], '/');
+    if ($push) {
+        push_notify(array_column($recipients, 'id'), site('name'), 'Zpráva od výboru: ' . $m['subject'], '/');
+    }
     audit('mailing_sent', $m['subject'] . ' · ' . $sent . ' příjemců', $authorId ?: null);
     return ['id' => $mailingId, 'sent' => $sent, 'failed' => $failed];
 }
@@ -337,6 +340,46 @@ function mailing_deliver(array $m, int $authorId): array
 function mailing_after_send_path(int $mailingId, ?array $invite): string
 {
     return $invite ? (string) $invite['back'] : '/admin/zpravy/' . $mailingId;
+}
+
+// ---------- Aktualita e-mailem ----------
+
+/** Předmět a text e-mailu z aktuality (odkaz „Poslat e-mailem“ v seznamu aktualit i zaškrtávátko ve formuláři). */
+function post_mail_text(array $p): array
+{
+    $docs = post_documents((int) $p['id']);
+    return [(string) $p['title'], trim((string) $p['body']) . "\n\nCelé oznámení" . ($docs ? ' včetně příloh' : '') . ' najdete na webu: ' . absolute_url('/aktuality/' . $p['id'])
+        . ($p['visibility'] === 'residents' || array_filter($docs, fn($d) => $d['visibility'] === 'residents') ? "\n(Pro zobrazení se přihlaste.)" : '')];
+}
+/** Komu aktualitu rozeslat podle její viditelnosti: „Jen vlastníci“ jen vlastníkům, jinak všem obyvatelům s účtem. */
+function post_mail_audience(array $p): string
+{
+    return vis_key($p) === 'owners' ? 'owners' : 'all';
+}
+/**
+ * Rozešle zveřejněnou aktualitu e-mailem (zaškrtávátko „Rozeslat e-mailem obyvatelům“ a naplánované zveřejnění).
+ * Stejná cesta jako hromadná zpráva (mailing_deliver), se stejnými kontrolami: adresa odesílatele a limit e-mailů edice.
+ * Vrací ['sent' => počet, 'error' => důvod, proč nic neodešlo | null, 'note' => věta pro správce].
+ */
+function post_mail_out(int $postId, int $authorId): array
+{
+    $p = one('SELECT * FROM posts WHERE id = ?', [$postId]);
+    if (!$p) {
+        return ['sent' => 0, 'error' => 'Aktualita neexistuje.', 'note' => ''];
+    }
+    if (!filter_var(setting('mail_from'), FILTER_VALIDATE_EMAIL)) {
+        return ['sent' => 0, 'error' => 'E-mail se nerozeslal: nejdřív v Nastavení vyplňte adresu odesílatele e-mailů.', 'note' => ''];
+    }
+    $who = post_mail_audience($p);
+    if ($limitError = plan_limit_error('mails', count(rcpt_users($who, '')))) {
+        return ['sent' => 0, 'error' => 'E-mail se nerozeslal: ' . $limitError, 'note' => ''];
+    }
+    [$subject, $body] = post_mail_text($p);
+    ['sent' => $sent, 'failed' => $failed] = mailing_deliver(['subject' => $subject, 'body' => $body, 'audience' => $who, 'scope' => ''], $authorId, false);
+    $fake = in_array(mail_route(), ['staging-off', 'local'], true);
+    $note = $fake ? "E-mail se skutečně nikomu nedoručil ($sent příjemců). " . mail_route_note()
+        : "E-mail byl předán k odeslání $sent příjemcům (" . mb_strtolower(rcpt_label($who, '')) . ').' . mailq_note();
+    return ['sent' => $sent, 'error' => null, 'note' => $note . ($failed ? ' Nepodařilo se: ' . count($failed) . ' – viz E-maily.' : '')];
 }
 
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).

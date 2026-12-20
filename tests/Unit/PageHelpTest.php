@@ -64,8 +64,10 @@ final class PageHelpTest extends TestCase
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/_page_help.php';
         $box = (string) ob_get_clean();
-        $this->assertStringContainsString('<details class="page-help page-help-err" open>', $box);
-        $this->assertStringContainsString('Nepovedlo se?', $box);
+        // Při chybě je „?“ zvýrazněné s textem „Nepovedlo se?“, ale samo se neotevře – překrylo by formulář s chybou (12/2026).
+        $this->assertStringContainsString('<details class="page-help page-help-err">', $box);
+        $this->assertStringNotContainsString(' open>', $box);
+        $this->assertStringContainsString('<span class="page-help-err-text">Nepovedlo se?</span>', $box);
         $this->assertStringContainsString('data-report-open', $box);
         unset($GLOBALS['PAGE_HAD_ERROR']);
     }
@@ -96,5 +98,54 @@ final class PageHelpTest extends TestCase
         $this->assertStringContainsString('Shromáždění', $h['text']);
         $this->assertNull(help_for_resident('/'));
         $this->assertSame(['upozorneni-do-telefonu'], array_slice(help_for_resident('/muj-ucet')['articles'], 0, 1));
+    }
+    /** Nápověda k této stránce je malé „?“ vedle nadpisu (ne pruh nad obsahem) s textem pro čtečky. */
+    public function testHelpIsSmallQuestionMarkNextToHeading(): void
+    {
+        $this->loginAs('admin');
+        unset($GLOBALS['PAGE_HAD_ERROR']);
+        $path = '/admin/jednotky';
+        $flash = null;
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/_page_help.php';
+        $box = trim((string) ob_get_clean());
+        $this->assertStringStartsWith('<details class="page-help">', $box, 'bez obalu přes celou šířku stránky');
+        $this->assertStringContainsString('<span class="page-help-q" aria-hidden="true">?</span>', $box);
+        $this->assertStringContainsString('<span class="sr-only">Nápověda k této stránce</span>', $box);
+        $this->assertStringContainsString('/admin/napoveda/import-z-katastru', $box, 'odkazy na návody zůstávají');
+
+        $page = '<div class="wrap page"><header class="page-head row"><h1 class="x">Jednotky</h1><a class="btn">+</a></header><h1>Druhý</h1></div>';
+        $out = page_help_attach($page, $box);
+        $this->assertStringContainsString('<header class="page-head row"><div class="page-title-row"><h1 class="x">Jednotky</h1><details class="page-help">', $out);
+        $this->assertSame(1, substr_count($out, 'page-help-q'), 'jen u prvního nadpisu');
+        $this->assertStringContainsString('</details></div><a class="btn">+</a>', $out);
+        // Stránka bez nadpisu H1: „?“ v rohu obsahu; bez nápovědy se obsah nemění.
+        $this->assertStringStartsWith('<div class="wrap page-help-solo"><details', page_help_attach('<div>bez nadpisu</div>', $box));
+        $this->assertSame($page, page_help_attach($page, ''));
+        // Nápověda s „$1“ v textu se při vkládání nepoškodí.
+        $this->assertStringContainsString('cena $1 a \\0', page_help_attach('<h1>A</h1>', 'cena $1 a \\0'));
+
+        $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
+        $this->assertStringContainsString('echo page_help_attach($content, trim((string) ob_get_clean()));', $layout);
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertMatchesRegularExpression('~\.page-help-body \{ position: absolute;~', $css, 'otevřená nápověda obsah neodsouvá');
+        $js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js');
+        $this->assertStringContainsString("querySelectorAll('details.page-help')", $js, 'zavře se klepnutím mimo nebo Escape');
+    }
+
+    /** Stejně na stránkách pro obyvatele. */
+    public function testResidentHelpIsSmallQuestionMark(): void
+    {
+        $this->loginAs('resident');
+        unset($GLOBALS['PAGE_HAD_ERROR']);
+        $path = '/zavady';
+        $flash = ['type' => 'error', 'msg' => 'x'];
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/_resident_help.php';
+        $box = trim((string) ob_get_clean());
+        $this->assertStringStartsWith('<details class="page-help page-help-err">', $box);
+        $this->assertStringContainsString('<span class="sr-only">Nápověda k této stránce</span>', $box);
+        $this->assertStringContainsString('Nepovedlo se?', $box);
+        $this->assertNotSame('Nepovedlo se?', t('Nepovedlo se?', 'en'));
     }
 }

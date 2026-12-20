@@ -66,7 +66,7 @@ function help_link(string $slug, string $label = 'Jak na to?', string $anchor = 
     return '<a class="help-link" href="' . url('/admin/napoveda/' . $slug) . $anchor . '">' . icon('doc') . ' ' . e($label) . '</a>';
 }
 /**
- * Nápověda k obrazovce administrace (rámeček „Nápověda k této stránce“ a odkaz u chybového hlášení):
+ * Nápověda k obrazovce administrace („?“ u nadpisu – Nápověda k této stránce – a odkaz u chybového hlášení):
  * funkce z katalogu (k čemu obrazovka je) a viditelné návody, které se k adrese vážou. Rozhoduje nejdelší shoda adresy.
  * @return array{feature: ?array, articles: list<string>}
  */

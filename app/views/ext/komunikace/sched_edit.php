@@ -13,6 +13,7 @@ $isPost = $item['kind'] === 'post';
       <label>Text <textarea name="body" rows="10"><?= e((string) ($d['body'] ?? '')) ?></textarea></label>
       <div class="form-row"><?php $current = (string) ($d['visibility'] ?? 'public'); require __DIR__ . '/../../admin/_vis.php'; ?></div>
       <label class="check"><input type="checkbox" name="pinned"<?= !empty($d['pinned']) ? ' checked' : '' ?>> Důležité – připnout nahoru</label>
+      <label class="check"><input type="checkbox" name="mail"<?= !empty($d['mail']) ? ' checked' : '' ?>> Při zveřejnění rozeslat e-mailem obyvatelům</label>
       <?php if ($docs): ?><p class="hint">Přílohy: <?= e(implode(', ', $docs)) ?>. Přílohy změníte až u zveřejněné aktuality.</p><?php endif ?>
     <?php else: ?>
       <?php $rcptWho = (string) ($d['audience'] ?? 'owners'); $rcptWhere = (string) ($d['scope'] ?? ''); $rcptWhoSelect = true; require __DIR__ . '/_recipients.php'; ?>

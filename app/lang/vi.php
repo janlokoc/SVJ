@@ -1448,6 +1448,7 @@ return [
     '– tam se uloží hned. Touto žádostí se stejné číslo u Vašeho účtu změní až po schválení výborem, který se tak o změně výslovně dozví.' => '– ở đó số được lưu ngay. Với yêu cầu này, cùng số đó trong tài khoản của bạn chỉ thay đổi sau khi ban quản trị phê duyệt, nhờ vậy ban quản trị được báo rõ về thay đổi.',
     'Nápověda k této stránce' => 'Trợ giúp cho trang này',
     'Nepovedlo se? Nápověda k této stránce' => 'Không thành công? Trợ giúp cho trang này',
+    'Nepovedlo se?' => 'Không thành công?',
     'Něco nefunguje?' => 'Có gì đó không hoạt động?',
     'Napište podpoře webu' => 'Viết cho bộ phận hỗ trợ trang web',
     '. Na dům, platby nebo opravy se ptejte výboru.' => '. Về tòa nhà, thanh toán hoặc sửa chữa, hãy hỏi ban quản trị.',

@@ -276,8 +276,8 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <div class="wrap"><nav class="admin-crumbs" aria-label="Kde jste"><a href="<?= url($areaFirst($areaCurrent)) ?>"><?= e($adminAreas[$areaCurrent][0]) ?></a><span aria-hidden="true">›</span><span aria-current="location"><?= e($adminCurrent) ?></span></nav></div>
   <?php endif ?>
   <?php if ($inAdmin && ($tabHub = array_values(array_filter($adminHubs ?? [], fn($hb) => count($hb[1]) > 1 && array_filter($hb[1], $adminActive)))[0] ?? null)): ?>
-  <?php /* Název skupiny z menu nad záložkami: položka menu „E-maily“ otevře stránku s jiným nadpisem – ať je vidět, kde správce je. */ ?>
-  <div class="wrap"><p class="admin-hub-name sr-only"><?= e($tabHub[0]) ?></p><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
+  <?php /* Záložky skupiny z menu. Název skupiny už nad nimi není (opakoval drobečkovou navigaci, záložku i nadpis) – nese ho jen popisek navigace pro čtečky. */ ?>
+  <div class="wrap"><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
   <?php endif ?>
   <?php if (!empty($GLOBALS['PLAN_READONLY']) && is_admin()): $ro = PLAN_FEATURES[$GLOBALS['PLAN_READONLY']]; ?><div class="wrap"><div class="flash flash-info" translate="no">Zkouška funkce „<?= e($ro[1]) ?>“ skončila. Vše, co v ní je, zůstává uložené a viditelné, ale nejde nic přidat ani změnit. <a href="<?= url('/admin/predplatne') ?>#edice">Přejít na edici <?= e(EDITIONS[$ro[0]]) ?></a></div></div><?php endif ?>
   <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce webu. <a href="<?= url('/admin/predplatne') ?>#zrusit">Zobrazit nebo vzít žádost zpět</a></div></div><?php endif ?>
@@ -291,9 +291,13 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <?php endif ?>
   <?= function_exists('passkey_offer_html') ? passkey_offer_html($path) : '' ?>
   <?php if ($oldInput = old_input_take()): ?><div hidden translate="no" data-old-input="<?= e(json_encode($oldInput, JSON_UNESCAPED_UNICODE)) ?>" data-msg="<?= e(trim(t('Vrátili jsme do formuláře, co jste napsali.', $jsLang))) ?>" data-msg-files="<?= e(trim(t('Přílohy je potřeba vybrat znovu.', $jsLang))) ?>"></div><?php endif ?>
-  <?php if ($inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; } ?>
-  <?php if (!$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; } ?>
-  <?= $content ?>
+  <?php
+  // Nápověda k této stránce: malé „?“ vpravo vedle nadpisu stránky (page_help_attach), ne pruh nad obsahem.
+  ob_start();
+  if ($inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; }
+  if (!$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; }
+  echo page_help_attach($content, trim((string) ob_get_clean()));
+  ?>
 </main>
 <?php if ($inAdmin): ?></div><?php endif ?>
 

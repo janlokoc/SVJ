@@ -1448,6 +1448,7 @@ return [
     '– tam se uloží hned. Touto žádostí se stejné číslo u Vašeho účtu změní až po schválení výborem, který se tak o změně výslovně dozví.' => '– tam sa uloží hneď. Touto žiadosťou sa rovnaké číslo pri Vašom účte zmení až po schválení výborom, ktorý sa tak o zmene výslovne dozvie.',
     'Nápověda k této stránce' => 'Pomocník k tejto stránke',
     'Nepovedlo se? Nápověda k této stránce' => 'Nepodarilo sa? Pomocník k tejto stránke',
+    'Nepovedlo se?' => 'Nepodarilo sa?',
     'Něco nefunguje?' => 'Niečo nefunguje?',
     'Napište podpoře webu' => 'Napíšte podpore webu',
     '. Na dům, platby nebo opravy se ptejte výboru.' => '. Na dom, platby alebo opravy sa pýtajte výboru.',

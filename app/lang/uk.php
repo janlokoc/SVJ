@@ -1448,6 +1448,7 @@ return [
     '– tam se uloží hned. Touto žádostí se stejné číslo u Vašeho účtu změní až po schválení výborem, který se tak o změně výslovně dozví.' => '– там він зберігається одразу. За цією заявою той самий номер у Вашому обліковому записі зміниться лише після схвалення комітетом, який таким чином прямо дізнається про зміну.',
     'Nápověda k této stránce' => 'Довідка до цієї сторінки',
     'Nepovedlo se? Nápověda k této stránce' => 'Не вдалося? Довідка до цієї сторінки',
+    'Nepovedlo se?' => 'Не вдалося?',
     'Něco nefunguje?' => 'Щось не працює?',
     'Napište podpoře webu' => 'Напишіть у підтримку сайту',
     '. Na dům, platby nebo opravy se ptejte výboru.' => '. Про будинок, платежі чи ремонти запитуйте в комітету.',
