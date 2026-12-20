@@ -7,7 +7,7 @@
       'vzhled' => ['Vzhled webu', 'Šablona, barvy, styl, logo a jazyk webu.'],
       'menu' => ['Menu – co se na webu zobrazuje', 'Které části webu obyvatelé a výbor uvidí.'],
       'jednotky' => ['Značení jednotek', 'Číslo před označením jednotky a vchody domu.'],
-      'udaje' => ['Údaje o domě a texty webu', 'Adresa webu a domu, IČ, číslo účtu, úvodní texty, havarijní servis a e-mail správce webu.'],
+      'udaje' => ['Údaje o domě a texty webu', 'Adresa webu a domu, IČ, číslo účtu, úvodní texty a e-mail správce webu.'],
       'emaily' => ['Rozesílání e-mailů', 'Odesílatel, adresa pro odpovědi a evidence otevření zpráv.'],
       'pozvanky' => ['Pozvánky členů domácnosti', 'Kdo smí zvát další členy domácnosti, kolik účtů na jednotku a platnost pozvánky.'],
       'shromazdeni' => ['Shromáždění', 'Usnášeníschopnost a negativní hlasování v sále.'],
@@ -121,8 +121,7 @@
         <label>IČ <input type="text" name="ico" value="<?= e(setting('ico')) ?>"></label>
         <label>Číslo účtu <input type="text" name="account" value="<?= e(setting('account')) ?>"></label>
       </div>
-      <label>Pravidla havarijního servisu (stránka Kontakty) <textarea name="emergency_note" rows="5"><?= e(setting('emergency_note')) ?></textarea></label>
-      <?php $aiTarget = 'textarea[name=emergency_note]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/_ai.php'; ?>
+      <p class="hint">Havarijní čísla a pravidla havarijního servisu upravíte v <a href="<?= url('/admin/kontakty#havarie') ?>">Kontaktech</a> – tam, kde je obyvatelé uvidí.</p>
       <label>Úvodní text diskuze <textarea name="forum_note" rows="3"><?= e(setting('forum_note')) ?></textarea></label>
       <?php $aiTarget = 'textarea[name=forum_note]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/_ai.php'; ?>
       <label>E-mail správce webu (zobrazí se v patičce, nepovinné) <input type="email" name="webmaster_email" value="<?= e(setting('webmaster_email')) ?>"></label>

@@ -270,16 +270,45 @@ $route('POST', '/admin/dokumenty/(\d+)/smazat', function (int $id) {
 
 $route('GET', '/admin/kontakty', function () {
     require_admin();
-    render('admin/contacts', ['title' => 'Kontakty', 'contacts' => all('SELECT * FROM contacts ORDER BY CASE grp WHEN \'vybor\' THEN 1 WHEN \'sprava\' THEN 2 ELSE 3 END, sort, id')]);
+    // Výbor a kontrolní komise z účtů s funkcí (board_people zároveň převede párující se ruční kontakty výboru).
+    render('admin/contacts', ['title' => 'Kontakty', 'people' => board_people(),
+        'contacts' => all('SELECT * FROM contacts ORDER BY CASE grp WHEN \'vybor\' THEN 1 WHEN \'sprava\' THEN 2 ELSE 3 END, sort, id')]);
+});
+// Zveřejnění telefonu a e-mailu členů výboru na stránce Kontakty.
+$route('POST', '/admin/kontakty/vybor', function () {
+    require_admin();
+    $n = board_contacts_save((array) ($_POST['b'] ?? []));
+    audit('contacts_board', 'zveřejnění kontaktů výboru · ' . $n . ' lidí');
+    flash('Kontakty výboru jsou uložené.');
+    redirect('/admin/kontakty#vybor');
+});
+// Poznámka k ověření (např. jiná funkce v dřívějším ručním kontaktu) – správce potvrdí, že funkce v účtu platí.
+$route('POST', '/admin/kontakty/overeno/(\d+)', function (int $uid) {
+    require_admin();
+    board_contacts_ready();
+    q("UPDATE board_contacts SET review = '' WHERE user_id = ?", [$uid]);
+    flash('Poznámka k ověření je odložená. Funkci můžete kdykoli změnit v Uživatelích.');
+    redirect('/admin/kontakty#vybor');
+});
+// Pravidla havarijního servisu se upravují u havarijních kontaktů (dřív v Nastavení – 12/2026).
+$route('POST', '/admin/kontakty/havarie', function () {
+    require_admin();
+    q('INSERT INTO settings (`key`, value) VALUES (?,?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value', ['emergency_note', mb_substr(post('emergency_note'), 0, 5000)]);
+    audit('settings_saved', 'Pravidla havarijního servisu (Kontakty)');
+    flash('Pravidla havarijního servisu jsou uložená.');
+    redirect('/admin/kontakty#havarie');
 });
 $contactForm = function (int $id = 0) {
     require_admin();
     $c = $id ? (one('SELECT * FROM contacts WHERE id = ?', [$id]) ?? not_found())
-        : ['id' => 0, 'grp' => 'vybor', 'role' => '', 'name' => '', 'phone' => '', 'email' => '', 'note' => '', 'sort' => 100];
+        : ['id' => 0, 'grp' => 'sprava', 'role' => '', 'name' => '', 'phone' => '', 'email' => '', 'note' => '', 'sort' => 100];
+    $wasVybor = $id && $c['grp'] === 'vybor';
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
+        // Výbor se sestavuje z účtů s funkcí – ruční kontakt výboru jde jen ponechat (dřívější nepárovaný), ne nově založit.
+        $grp = isset(CONTACT_GROUPS[post('grp')]) && (post('grp') !== 'vybor' || $wasVybor) ? post('grp') : 'sprava';
         $c = array_merge($c, [
-            'grp' => isset(CONTACT_GROUPS[post('grp')]) ? post('grp') : 'vybor',
+            'grp' => $grp,
             'role' => post('role'), 'name' => post('name'), 'phone' => post('phone'),
             'email' => post('email'), 'note' => post('note'), 'sort' => (int) post('sort', '100'),
         ]);
@@ -298,7 +327,7 @@ $contactForm = function (int $id = 0) {
         }
         http_response_code(422);
     }
-    render('admin/contact_form', ['title' => $c['id'] ? 'Upravit kontakt' : 'Nový kontakt', 'c' => $c, 'errors' => $errors]);
+    render('admin/contact_form', ['title' => $c['id'] ? 'Upravit kontakt' : 'Nový kontakt', 'c' => $c, 'errors' => $errors, 'wasVybor' => $wasVybor]);
 };
 $route('GET', '/admin/kontakty/novy', $contactForm);
 $route('POST', '/admin/kontakty/novy', $contactForm);
@@ -415,16 +444,22 @@ $userForm = function (int $id = 0) {
     $u = $id ? (one('SELECT * FROM users WHERE id = ?', [$id]) ?? not_found())
         : ['id' => 0, 'name' => '', 'email' => '', 'role' => 'resident', 'kind' => 'owner', 'email_notify' => 1, 'phone' => '', 'active' => 1, 'position' => ''];
     $unitIds = $id ? user_unit_ids($id) : [];
+    // „Kdo to je“ (12/2026): jedna volba místo role, vztahu k domu a funkce. Přístup do administrace se u stávajícího
+    // účtu předvyplní tak, jak je – změnou volby se tedy oprávnění samo nerozšíří; u nového účtu se dopočítá z volby.
+    $who = user_who($u, (bool) $unitIds);
+    $access = $id ? (string) $u['role'] : '';
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
-        $u = array_merge($u, [
+        $who = isset(WHO[post('who')]) ? post('who') : 'owner';
+        $access = isset(ACCESS[post('access')]) ? post('access') : '';
+        $fields = user_who_fields($who, $access, post('position'), $id ? $u : []);
+        $u = array_merge($u, $fields, [
             'name' => post('name'), 'email' => post('email'),
-            'role' => isset(ROLES[post('role')]) ? post('role') : 'resident',
             'phone' => post('phone'), 'active' => isset($_POST['active']) ? 1 : 0,
-            'kind' => isset(KINDS[post('kind')]) ? post('kind') : 'owner', 'email_notify' => isset($_POST['email_notify']) ? 1 : 0,
-            'position' => isset(POSITIONS[post('position')]) ? post('position') : '',
+            'email_notify' => isset($_POST['email_notify']) ? 1 : 0,
         ]);
-        $unitIds = array_map('intval', (array) ($_POST['units'] ?? []));
+        // Správce webu bez bytu nemá jednotku; ostatní volby jednotky z formuláře (výbor a komise zaškrtávátkem „Vlastní byt v domě“).
+        $unitIds = $who === 'admin' ? [] : array_map('intval', (array) ($_POST['units'] ?? []));
         if ($u['name'] === '') {
             $errors[] = 'Vyplňte jméno.';
         }
@@ -442,7 +477,7 @@ $userForm = function (int $id = 0) {
             $errors[] = $limitError;
         }
         if ($u['role'] === 'admin' && $u['active'] && !($id && val("SELECT 1 FROM users WHERE id = ? AND role = 'admin' AND active = 1", [$id])) && ($limitError = plan_limit_error('admins'))) {
-            $errors[] = $limitError;
+            $errors[] = $limitError . ($who !== 'admin' ? ' Člena výboru můžete uložit i bez správy webu: Další možnosti → Přístup do administrace.' : '');
         }
         if ($id === (int) $me['id'] && ($u['role'] !== 'admin' || !$u['active'])) {
             $errors[] = 'Sami sobě nemůžete odebrat práva správce ani účet vypnout.';
@@ -478,7 +513,8 @@ $userForm = function (int $id = 0) {
         }
         http_response_code(422);
     }
-    render('admin/user_form', ['title' => $u['id'] ? 'Upravit uživatele' : 'Nový uživatel', 'u' => $u, 'errors' => $errors, 'units' => all_units(), 'unitIds' => $unitIds]);
+    render('admin/user_form', ['title' => $u['id'] ? 'Upravit uživatele' : 'Nový uživatel', 'u' => $u, 'errors' => $errors, 'units' => all_units(), 'unitIds' => $unitIds,
+        'who' => $who, 'access' => $access]);
 };
 $route('GET', '/admin/uzivatele/novy', $userForm);
 $route('POST', '/admin/uzivatele/novy', $userForm);
@@ -594,7 +630,7 @@ $route('POST', '/admin/zavady/(\d+)/smazat', function (int $id) {
 
 // ---------- Nastavení ----------
 
-const SETTING_KEYS = ['site_name', 'site_title', 'site_accent', 'site_tagline', 'site_full', 'site_unit_prefix', 'site_entrances', 'site_look', 'site_style', 'site_lang', 'site_url', 'intro', 'address', 'ico', 'account', 'emergency_note', 'forum_note', 'webmaster_email', 'powered_hide', 'mail_from', 'mail_from_name', 'mail_reply_to',
+const SETTING_KEYS = ['site_name', 'site_title', 'site_accent', 'site_tagline', 'site_full', 'site_unit_prefix', 'site_entrances', 'site_look', 'site_style', 'site_lang', 'site_url', 'intro', 'address', 'ico', 'account', 'forum_note', 'webmaster_email', 'powered_hide', 'mail_from', 'mail_from_name', 'mail_reply_to',
     'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'invite_kind', 'invite_max', 'invite_days', 'quorum_percent', 'privacy_text', 'site_glass', 'site_festive', 'meeting_negative', 'meeting_negative_ref'];
 const BOOL_SETTINGS = ['powered_hide', 'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'site_glass', 'site_festive', 'meeting_negative'];
 // ---------- Uvolnění místa: promazání starých příloh závad, zpráv a rozeslaných e-mailů ----------
@@ -933,6 +969,11 @@ $unitForm = function (int $id = 0) {
         $area = unit_area_parse(post('area'));
         $unit['area'] = $area === false ? post('area') : $area;
         $userIds = array_map('intval', (array) ($_POST['users'] ?? []));
+        // Vlastník rovnou s účtem (12/2026): e-mail u jednotky založí účet, přiřadí ho a pošle pozvánku.
+        $invite = ['name' => mb_substr(post('invite_name'), 0, 191), 'email' => post('invite_email')];
+        if ($inviteError = unit_owner_invite_error($invite['name'], $invite['email'])) {
+            $errors[] = $inviteError;
+        }
         if ($unit['number'] === '' || mb_strlen($unit['number']) > 10) {
             $errors[] = 'Vyplňte číslo jednotky (nejvýše 10 znaků).';
         } elseif (val('SELECT 1 FROM units WHERE entrance = ? AND number = ? AND id <> ?', [$unit['entrance'], $unit['number'], $id])) {
@@ -944,7 +985,7 @@ $unitForm = function (int $id = 0) {
         // Nájemník bez vlastníka nevznikne: když jsou mezi účty jednotky aktivní nájemníci, musí tam být i aktivní vlastník.
         $picked = $userIds ? all('SELECT kind FROM users WHERE active = 1 AND id IN (' . implode(',', array_map('intval', array_unique($userIds))) . ')') : [];
         $kinds = array_column($picked, 'kind');
-        if (in_array('tenant', $kinds, true) && !in_array('owner', $kinds, true)) {
+        if (in_array('tenant', $kinds, true) && !in_array('owner', $kinds, true) && $invite['email'] === '') {
             $errors[] = 'K jednotce je přiřazený nájemník, ale žádný vlastník s účtem. Nájemník bez vlastníka být nemůže – přiřaďte i účet vlastníka.';
         }
         if (!$errors) {
@@ -965,13 +1006,27 @@ $unitForm = function (int $id = 0) {
                     q('INSERT INTO user_units (user_id, unit_id) VALUES (?,?)', [$userId, $id]);
                 }
             }
+            if ($invite['email'] !== '') {
+                if (trim((string) $unit['owner_note']) === '' && $invite['name'] !== '') {
+                    q('UPDATE units SET owner_note = ? WHERE id = ?', [$invite['name'], $id]);   // vlastník dle evidence = jméno z pozvánky
+                }
+                [, $how, $link] = unit_owner_invite($id, $invite['name'], $invite['email']);
+                if ($how === 'link') {
+                    $_SESSION['admin_invite_link'] = ['name' => $invite['name'], 'link' => $link];
+                    flash('Jednotka i účet vlastníka jsou uložené. Pozvánku se nepodařilo odeslat e-mailem – odkaz pro vlastníka je níže.', 'info');
+                    redirect('/admin/uzivatele');
+                }
+                flash($how === 'invite' ? 'Jednotka je uložená. Vlastníkovi jsme založili účet a na ' . $invite['email'] . ' poslali pozvánku s odkazem, kde si zvolí heslo.'
+                    : 'Jednotka je uložená. Účet s e-mailem ' . $invite['email'] . ' už na webu byl – přiřadili jsme ho k jednotce.');
+                redirect('/admin/jednotky');
+            }
             flash('Jednotka byla uložena.');
             redirect('/admin/jednotky');
         }
         http_response_code(422);
     }
     render('admin/unit_form', ['title' => $unit['id'] ? 'Upravit jednotku ' . unit_name($unit) : 'Nová jednotka', 'unit' => $unit, 'errors' => $errors,
-        'userIds' => $userIds, 'users' => all('SELECT id, name, email, kind, active FROM users ORDER BY name')]);
+        'userIds' => $userIds, 'users' => all('SELECT id, name, email, kind, active FROM users ORDER BY name'), 'invite' => $invite ?? ['name' => '', 'email' => '']]);
 };
 $route('GET', '/admin/jednotky/nova', $unitForm);
 $route('POST', '/admin/jednotky/nova', $unitForm);
@@ -1176,8 +1231,13 @@ $committee = function () {
             $pos = isset(POSITIONS[$_POST['position'][$i] ?? '']) ? (string) $_POST['position'][$i] : '';
             $existing = $byName[preg_replace('/\s+/', ' ', trim($key($m['name'])))] ?? null;
             if ($existing) {
-                q('UPDATE users SET position = ? WHERE id = ?', [$pos, $existing['id']]);
-                $done[] = $existing['name'] . ' – funkce nastavena';
+                // Rejstřík je jen návrh (12/2026): funkce v účtu se mění jen výslovným výběrem a správce se o změně dozví.
+                if ($pos !== (string) $existing['position']) {
+                    q('UPDATE users SET position = ? WHERE id = ?', [$pos, $existing['id']]);
+                    $done[] = $existing['name'] . ' – funkce ' . ($existing['position'] !== '' ? 'změněna z „' . (POSITIONS[$existing['position']] ?? '') . '“ na „' . (POSITIONS[$pos] ?? '') . '“' : 'nastavena');
+                } else {
+                    $done[] = $existing['name'] . ' – funkce beze změny';
+                }
                 continue;
             }
             $email = trim((string) ($_POST['email'][$i] ?? ''));

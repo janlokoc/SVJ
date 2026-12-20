@@ -190,7 +190,8 @@ function prep_checklist(string $slug): array
 {
     $pdo = tenant_pdo($slug);
     $n = fn(string $sql) => (int) $pdo->query($sql)->fetchColumn();
-    return ['c_vybor' => $n("SELECT COUNT(*) FROM contacts WHERE grp = 'vybor'"), 'c_units' => $n('SELECT COUNT(*) FROM units'),
+    // Výbor v Kontaktech: ruční kontakty z rejstříku, nebo účty s funkcí (ruční se po prvním otevření Kontaktů převedou k účtům).
+    return ['c_vybor' => max($n("SELECT COUNT(*) FROM contacts WHERE grp = 'vybor'"), $n("SELECT COUNT(*) FROM users WHERE active = 1 AND position <> ''")), 'c_units' => $n('SELECT COUNT(*) FROM units'),
         'c_stanovy' => $n("SELECT COUNT(*) FROM documents WHERE filename IS NOT NULL AND (category = 'zakladni' OR lower(title) LIKE '%stanov%')"),
         'c_imported' => count(prep_imported($slug))];
 }

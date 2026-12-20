@@ -1978,3 +1978,34 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
   openTarget();   // skript je „defer“: stránka je načtená a ostatní obsluhy (hlášení po uložení) poběží až po rozbalení
   window.addEventListener('hashchange', openTarget);
 })();
+
+// Formulář uživatele – „Kdo to je“ (12/2026): podle volby se ukáže výběr bytu, nabídnou se funkce, které k ní patří,
+// a shrnutí řekne, jaký přístup do administrace účet dostane. Bez skriptu formulář funguje také (rozhoduje server).
+document.querySelectorAll('[data-who]').forEach((box) => {
+  const form = box.closest('form');
+  const owns = form.querySelector('[data-owns]');
+  const units = form.querySelector('[data-who-units]');
+  const pos = form.querySelector('[data-who-position]');
+  const access = form.querySelector('[data-who-access]');
+  const summary = box.querySelector('[data-who-summary] strong');
+  const update = (changed) => {
+    const r = box.querySelector('input[name=who]:checked');
+    const who = r ? r.value : 'owner';
+    const body = ['board', 'chair', 'kk'].includes(who);
+    form.querySelectorAll('[data-who-only]').forEach((el) => { el.hidden = !el.dataset.whoOnly.split(' ').includes(who); });
+    if (owns && changed === owns && !owns.checked && units) units.querySelectorAll('input[name="units[]"]').forEach((c) => { c.checked = false; });
+    if (units) units.hidden = who === 'admin' || (body && owns && !owns.checked);
+    if (pos) {
+      pos.querySelectorAll('option').forEach((o) => { const ok = o.dataset.for.split(' ').includes(who); o.hidden = !ok; o.disabled = !ok; });
+      const def = [...pos.options].find((o) => o.dataset.default.split(' ').includes(who));
+      if (def && (changed && changed.name === 'who' || (pos.selectedOptions[0] && pos.selectedOptions[0].disabled))) pos.value = def.value;
+    }
+    if (summary && access) {
+      const role = who === 'admin' ? 'admin' : (access.value || (r ? r.dataset.access : 'resident'));
+      const opt = access.querySelector('option[value="' + role + '"]');
+      if (opt) summary.textContent = opt.textContent.toLowerCase();
+    }
+  };
+  form.addEventListener('change', (e) => { if (e.target.name === 'who' || e.target === owns || e.target === access) update(e.target); });
+  update(null);
+});

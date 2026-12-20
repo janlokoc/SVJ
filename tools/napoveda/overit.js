@@ -2484,6 +2484,47 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check((await text(guest)).includes('Odkaz neplatí'), 'po vytvoření nového odkazu starý neplatí');
       step('„Vytvořit nový odkaz“ zneplatnil ten dosavadní: na starém odkazu web napíše, že už neplatí.');
       await guest.context().close();
+
+      // Vlastník s jednotkou jedním formulářem (12/2026): e-mail u jednotky založí účet a pošle pozvánku.
+      await admin.goto(T + '/admin/jednotky/nova');
+      await admin.selectOption('[name=entrance]', 'A'); await admin.fill('[name=number]', '99');
+      await admin.fill('[name=invite_name]', 'Olga Nová'); await admin.fill('[name=invite_email]', 'olga.nova@pozvani.example.cz');
+      await shot(admin.locator('main form').first(), 'pozvani-5-jednotka.jpg', 1100);
+      const m2 = mailLen();
+      await admin.click('main form button[type=submit]');
+      check((await text(admin, '.flash')).includes('Vlastníkovi jsme založili účet'), 'jednotka uložena a vlastník pozván: ' + await text(admin, '.flash'));
+      const olga = sql("SELECT id FROM users WHERE email = 'olga.nova@pozvani.example.cz'");
+      check(sql(`SELECT role || '/' || kind || '/' || position FROM users WHERE id = ${olga}`) === 'resident/owner/', 'účet vlastníka bez administrace');
+      check(sql(`SELECT u.number FROM units u JOIN user_units uu ON uu.unit_id = u.id WHERE uu.user_id = ${olga}`) === '99', 'vlastník přiřazený k nové jednotce');
+      check(mailsSince(m2, 'olga.nova@pozvani.example.cz').some((m) => m.body.includes('nastavením hesla')), 'vlastník dostal pozvánku');
+      check(sql("SELECT owner_note FROM units WHERE number = '99'") === 'Olga Nová', 'vlastník dle evidence doplněný jménem');
+      step('V Jednotky → Nová jednotka vyplněné číslo jednotky a v části „Vlastník na webu“ jméno a e-mail: po „Uložit jednotku“ web založil účet vlastníka (bez administrace), přiřadil ho k jednotce, doplnil „Vlastník dle evidence“ a poslal pozvánku s odkazem na nastavení hesla.');
+
+      // Kdo to je: z vlastníka člen výboru, který dál vlastní byt; přístup do administrace se sám nezmění.
+      await admin.goto(T + '/admin/uzivatele/' + olga);
+      check(await admin.isChecked('[name=who][value=owner]'), 'stávající účet: Kdo to je = Vlastník');
+      await admin.check('[name=who][value=board]');
+      check(await admin.isVisible('[name=owns]') && await admin.isChecked('[name=owns]'), 'u člena výboru zaškrtnuté Vlastní byt v domě');
+      check((await text(admin, '[data-who-summary]')).includes('bez administrace'), 'shrnutí: přístup bez administrace');
+      await shot(admin.locator('main form').first(), 'pozvani-6-kdo-to-je.jpg', 1300);
+      await admin.click('main form button[type=submit]');
+      check(sql(`SELECT role || '/' || kind || '/' || position FROM users WHERE id = ${olga}`) === 'resident/owner/clen_vyboru', 'uložen člen výboru, role beze změny');
+      check(sql(`SELECT COUNT(*) FROM user_units WHERE user_id = ${olga}`) === '1', 'jednotka zůstala');
+      step('V Uživatelé → Olga Nová je „Kdo to je“ předvybrané „Vlastník“. Po volbě „Člen výboru“ zůstalo zaškrtnuté „Vlastní byt v domě“ s jednotkou a shrnutí ukázalo „Přístup do administrace: bez administrace“ – u stávajícího účtu se přístup mění jen v Další možnosti. Uložením vznikla funkce Člen výboru, role zůstala.');
+
+      // Kontakty: člen výboru se ukáže sám; e-mail až po zveřejnění.
+      await admin.goto(T + '/admin/kontakty');
+      const row = admin.locator('#vybor tr', { hasText: 'Olga Nová' });
+      check(await row.count() === 1 && !(await row.locator('[name$="[show_email]"]').isChecked()), 'v Kontaktech je jako člen výboru, e-mail neveřejný');
+      await row.locator('[name$="[show_email]"]').check();
+      await shot(admin.locator('#vybor'), 'pozvani-7-kontakty.jpg', 1000);
+      await admin.click('#vybor form.form button[type=submit]');
+      check((await text(admin, '.flash')).includes('Kontakty výboru jsou uložené'), 'zveřejnění uloženo');
+      await owner.goto(T + '/kontakty');
+      const kt = await text(owner, '#vybor');
+      check(kt.includes('Olga Nová') && kt.includes('olga.nova@pozvani.example.cz') && kt.includes('Člen výboru'), 'obyvatel vidí člena výboru s e-mailem');
+      step('Administrace Kontakty → Výbor a kontrolní komise: nový člen výboru se v seznamu objevil sám, s neveřejným telefonem i e-mailem. Po zaškrtnutí „zveřejnit“ u e-mailu a „Uložit kontakty výboru“ ho obyvatel vidí na stránce Kontakty ve Výboru SVJ.');
+      run(`DELETE FROM board_contacts WHERE user_id = ${olga}; DELETE FROM units WHERE number = '99';`);
       run("DELETE FROM user_units WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@pozvani.example.cz'); DELETE FROM users WHERE email LIKE '%@pozvani.example.cz'; DELETE FROM unit_requests;");
     }
 

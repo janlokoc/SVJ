@@ -6,15 +6,24 @@
     <?= csrf_field() ?>
     <label>Jméno a příjmení <input type="text" name="name" value="<?= e($u['name']) ?>" required></label>
     <label>E-mail (přihlašovací jméno) <input type="email" name="email" value="<?= e($u['email']) ?>" required></label>
-    <div class="form-row">
-      <label>Role
-        <select name="role"><?php foreach (ROLES as $k => $label): ?><option value="<?= $k ?>"<?= $u['role'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select>
-      </label>
-      <label>Telefon <input type="tel" name="phone" value="<?= e($u['phone']) ?>" placeholder="+420 777 123 456"></label>
-    </div>
-    <p class="hint">Obyvatel domu (vlastník i nájemník) vidí neveřejné dokumenty, diskuzi a hlášení závad a požadavků. Správce webu navíc upravuje obsah a účty.</p>
-    <fieldset>
-      <legend>Jednotky</legend>
+    <label>Telefon <input type="tel" name="phone" value="<?= e($u['phone']) ?>" placeholder="+420 777 123 456"></label>
+    <?php /* „Kdo to je“ (12/2026): jedna volba; role, vztah k domu a funkce se z ní dopočítají (user_who_fields). */
+      $inBody = in_array($who, ['board', 'chair', 'kk'], true);
+      $autoRole = $who === 'admin' ? 'admin' : ($access !== '' ? $access : WHO_ACCESS[$who]);
+      $posOptions = WHO_POSITIONS[$who];
+      $moreOpen = !$u['active'] || !$u['email_notify'] || ($u['position'] ?? '') !== $posOptions[0] && in_array($u['position'] ?? '', $posOptions, true)
+        || ($u['id'] && (string) $u['role'] !== ($who === 'admin' ? 'admin' : WHO_ACCESS[$who])); ?>
+    <fieldset class="who-pick" data-who>
+      <legend>Kdo to je</legend>
+      <?php foreach (WHO as $k => $label): ?>
+        <label class="check"><input type="radio" name="who" value="<?= $k ?>"<?= $who === $k ? ' checked' : '' ?> data-access="<?= WHO_ACCESS[$k] ?>">
+          <span><strong><?= e($label) ?></strong> <small><?= e(WHO_HINTS[$k]) ?></small></span></label>
+      <?php endforeach ?>
+      <p class="hint who-summary" data-who-summary>Přístup do administrace: <strong><?= e(mb_strtolower(ACCESS[$autoRole])) ?></strong><?= $u['id'] ? ' – změníte v Další možnosti.' : ' – podle volby; změníte v Další možnosti.' ?></p>
+    </fieldset>
+    <label class="check" data-who-only="board chair kk"<?= $inBody ? '' : ' hidden' ?>><input type="checkbox" name="owns" value="1" data-owns<?= $unitIds ? ' checked' : '' ?>> Vlastní byt v domě</label>
+    <fieldset data-who-units<?= $who === 'admin' || ($inBody && !$unitIds) ? ' hidden' : '' ?>>
+      <legend>Byt (jednotka)</legend>
       <?php if (!$units): ?><p class="hint">Zatím nejsou založené žádné jednotky. Přidáte je v sekci <a href="<?= url('/admin/jednotky') ?>">Jednotky</a>.</p><?php else: ?>
       <label>Hledat jednotku <input type="search" data-filter="#unit-pick" placeholder="Např. 48C/12"></label>
       <div class="pick" id="unit-pick">
@@ -25,18 +34,22 @@
       </div>
       <?php endif ?>
     </fieldset>
-    <div class="form-row">
-      <label>Vztah k domu
-        <select name="kind"><?php foreach (KINDS as $k => $label): ?><option value="<?= $k ?>"<?= $u['kind'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select>
+    <details class="form-more"<?= $moreOpen ? ' open' : '' ?>>
+      <summary>Další možnosti</summary>
+      <label>Přesný název funkce
+        <select name="position" data-who-position><?php foreach (POSITIONS as $k => $label): if (!in_array($k, array_merge(...array_values(WHO_POSITIONS)), true)) { continue; } ?>
+          <option value="<?= $k ?>" data-for="<?= e(implode(' ', array_keys(array_filter(WHO_POSITIONS, fn($ps) => in_array($k, $ps, true))))) ?>" data-default="<?= e(implode(' ', array_keys(array_filter(WHO_POSITIONS, fn($ps) => $ps[0] === $k)))) ?>"<?= ($u['position'] ?? '') === $k ? ' selected' : '' ?><?= in_array($k, $posOptions, true) ? '' : ' hidden disabled' ?>><?= $k === '' ? 'bez funkce' : e($label) ?></option><?php endforeach ?></select>
       </label>
-      <label>Funkce ve společenství
-        <select name="position"><?php foreach (POSITIONS as $k => $label): ?><option value="<?= $k ?>"<?= ($u['position'] ?? '') === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select>
+      <p class="hint">Funkce je vidět u jména na webu (Kontakty, zprávy, diskuze). Výbor a kontrolní komise se na stránce Kontakty sestaví z ní.</p>
+      <label>Přístup do administrace
+        <select name="access" data-who-access><?php if (!$u['id']): ?><option value=""<?= $access === '' ? ' selected' : '' ?>>Podle volby Kdo to je</option><?php endif ?>
+          <?php foreach (ACCESS as $k => $label): ?><option value="<?= $k ?>"<?= $access === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select>
       </label>
-    </div>
-    <p class="hint">Funkce je vidět u jména všude na webu (kontakty, zprávy, diskuze), aby obyvatelé věděli, kdo je ve výboru a kdo v kontrolní komisi. Na oprávnění nemá vliv – to určuje role.</p>
-    <p class="hint">Zprávy určené vlastníkům (například pozvánky na shromáždění) se nájemníkům neposílají.</p>
-    <label class="check"><input type="checkbox" name="email_notify"<?= $u['email_notify'] ? ' checked' : '' ?>> Posílat důležité zprávy výboru e-mailem</label>
-    <label class="check"><input type="checkbox" name="active"<?= $u['active'] ? ' checked' : '' ?>> Účet je aktivní (může se přihlásit)</label>
+      <p class="hint">Bez administrace: vidí neveřejné dokumenty, diskuzi a hlášení závad. Jen pro čtení: projde administraci, ale nic nezmění (kontrolní komise). Spravuje web: upravuje obsah a účty. Správce webu bez bytu spravuje web vždy.</p>
+      <label class="check"><input type="checkbox" name="email_notify"<?= $u['email_notify'] ? ' checked' : '' ?>> Posílat důležité zprávy výboru e-mailem</label>
+      <p class="hint">Zprávy určené vlastníkům (například pozvánky na shromáždění) se nájemníkům neposílají.</p>
+      <label class="check"><input type="checkbox" name="active"<?= $u['active'] ? ' checked' : '' ?>> Účet je aktivní (může se přihlásit)</label>
+    </details>
     <?php if (!$u['id']): ?><p class="hint">Po uložení dostane uživatel e-mail s odkazem, kde si sám zvolí heslo – tím zároveň potvrdí, že e-mail je jeho. Web hesla nevymýšlí a Vy nic nepředáváte.</p><?php endif ?>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit uživatele</button><a class="btn btn-ghost" href="<?= url('/admin/uzivatele') ?>">Zrušit</a></div>
   </form>

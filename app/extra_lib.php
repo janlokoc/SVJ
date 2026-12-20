@@ -22,6 +22,36 @@ function unit_options(): array
     }
     return $out;
 }
+// ---------- Výbor v Kontaktech z uživatelů s funkcí (12/2026) ----------
+// Skupina „Výbor SVJ“ na stránce Kontakty se sestaví z účtů s funkcí (users.position) – funkce platí ta z účtu.
+// Výbor u každého jen zapíná, zda je na webu vidět telefon a e-mail (tabulka board_contacts; bez řádku = neveřejné).
+// Ruční kontakty výboru (contacts, grp 'vybor') se při prvním použití převedou: kde se párují s účtem s funkcí
+// (stejný e-mail nebo jméno), údaje přejdou k účtu a ruční kontakt zmizí; původní řádek zůstane v board_contacts.source.
+// Nepárované zůstávají jako obecné kontakty a správce je v Kontaktech vidí s poznámkou.
+
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'board_contacts_ready', 'tables' => ['board_contacts']];
+
+/** Tabulka board_contacts (zveřejnění kontaktu člena výboru), založí se při prvním použití. */
+function board_contacts_ready(?PDO $pdo = null): void
+{
+    static $done = [];
+    $pdo ??= db();
+    if (isset($done[spl_object_id($pdo)])) {
+        return;
+    }
+    $done[spl_object_id($pdo)] = true;
+    $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'board_contacts'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'board_contacts'")->fetch();
+    if ($exists) {
+        return;
+    }
+    $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
+    $text = $mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''";
+    $int = $mysql ? 'INT' : 'INTEGER';
+    $pdo->exec("CREATE TABLE board_contacts (user_id $int NOT NULL PRIMARY KEY, show_phone $int NOT NULL DEFAULT 0, show_email $int NOT NULL DEFAULT 0,"
+        . " phone {$s(40)}, email {$s(191)}, note {$s(255)}, review $text, source $text, FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)"
+        . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));
+}
 /** Jméno pro porovnání: bez diakritiky, velikosti písmen, titulů a pořadí slov („Ing. Nováková Jana“ = „Jana Nováková“). */
 function contact_name_key(string $name): string
 {
@@ -30,35 +60,170 @@ function contact_name_key(string $name): string
     sort($words);
     return implode(' ', $words);
 }
-/**
- * Kontakty: jeden seznam výboru místo dvou („Kdo je kdo“ z lidí s funkcí a „Výbor SVJ“ z ručních kontaktů).
- * Člověk s funkcí, který je i v ručních kontaktech výboru (stejné jméno nebo e-mail), má jednu kartu: funkce z evidence,
- * telefon, e-mail a poznámka z ručního kontaktu (ty jsou zveřejněné už dnes); e-mail z účtu se nikdy neukazuje.
- * Ruční kontakty bez protějšku zůstanou jako samostatné karty. Vrací ['board' => [...], 'kk' => [...]].
- */
-function contacts_board(array $bodies, array $manual): array
+/** Do které skupiny patří funkce: 'chair' (předseda), 'board' (výbor), 'kk' (kontrolní komise), nebo '' (nepoznáno). */
+function contact_role_body(string $text): string
 {
-    $out = ['board' => [], 'kk' => []];
-    $left = $manual;
-    foreach ($bodies as $b) {
+    $t = ascii_text($text);
+    if (str_contains($t, 'komis') || preg_match('/\bkk\b/', $t)) {
+        return 'kk';
+    }
+    if (str_contains($t, 'predsed') && !str_contains($t, 'misto')) {
+        return 'chair';
+    }
+    return preg_match('/vybor|clen|mistopredsed|pokladn|jednatel/', $t) ? 'board' : '';
+}
+/** Skupina funkce z účtu (POSITIONS) – stejné značky jako contact_role_body(). */
+function position_body(string $position): string
+{
+    return match ($position) { 'predseda', 'predseda_svj' => 'chair', 'mistopredseda', 'clen_vyboru' => 'board', 'predseda_kk', 'clen_kk' => 'kk', default => '' };
+}
+/** Telefon jen z číslic (bez předvolby +420) – pro porovnání. */
+function phone_digits(string $phone): string
+{
+    $d = preg_replace('/\D+/', '', $phone);
+    return strlen($d) === 12 && str_starts_with($d, '420') ? substr($d, 3) : $d;
+}
+/**
+ * Převod ručních kontaktů výboru na účty s funkcí (idempotentní; volá se při každém sestavení výboru, takže zachytí
+ * i kontakty přidané později – např. přípravou webu z rejstříku). Vrací počet převedených kontaktů.
+ * Funkce u účtu se nikdy nemění: když ruční kontakt uváděl jinou funkci, zapíše se jen poznámka k ověření (review).
+ */
+function board_contacts_sync(): int
+{
+    board_contacts_ready();
+    $manual = all("SELECT * FROM contacts WHERE grp = 'vybor' ORDER BY sort, id");
+    if (!$manual) {
+        return 0;
+    }
+    $people = all("SELECT id, name, email, phone, position FROM users WHERE active = 1 AND position <> '' ORDER BY id");
+    $n = 0;
+    foreach ($manual as $c) {
         $match = null;
-        foreach ($left as $i => $c) {
-            $sameMail = (string) $c['email'] !== '' && (string) ($b['email'] ?? '') !== '' && strcasecmp(trim((string) $c['email']), trim((string) $b['email'])) === 0;
-            if ($sameMail || (contact_name_key((string) $c['name']) !== '' && contact_name_key((string) $c['name']) === contact_name_key((string) $b['name']))) {
-                $match = $c;
-                unset($left[$i]);
+        foreach ($people as $p) {
+            $sameMail = trim((string) $c['email']) !== '' && strcasecmp(trim((string) $c['email']), trim((string) $p['email'])) === 0;
+            $key = contact_name_key((string) $c['name']);
+            if ($sameMail || ($key !== '' && $key === contact_name_key((string) $p['name']))) {
+                $match = $p;
                 break;
             }
         }
-        $out[str_ends_with((string) $b['position'], '_kk') ? 'kk' : 'board'][] = ['role' => POSITIONS[$b['position']] ?? '', 'name' => (string) $b['name'],
-            'phone' => (string) ($match['phone'] ?? ''), 'email' => (string) ($match['email'] ?? ''), 'note' => (string) ($match['note'] ?? ''),
-            'units' => (string) ($b['units'] ?? ''), 'user_id' => (int) $b['id']];
+        if (!$match) {
+            continue;
+        }
+        $row = one('SELECT * FROM board_contacts WHERE user_id = ?', [$match['id']])
+            ?? ['show_phone' => 0, 'show_email' => 0, 'phone' => '', 'email' => '', 'note' => '', 'review' => '', 'source' => ''];
+        $phone = trim((string) $c['phone']);
+        $email = trim((string) $c['email']);
+        if ($phone !== '') {
+            $row['show_phone'] = 1;
+            if ($row['phone'] === '' && phone_digits($phone) !== phone_digits((string) $match['phone'])) {
+                $row['phone'] = $phone;   // zveřejněný telefon se liší od telefonu v účtu – na webu zůstane ten dosavadní
+            }
+        }
+        if ($email !== '') {
+            $row['show_email'] = 1;
+            if ($row['email'] === '' && strcasecmp($email, (string) $match['email']) !== 0) {
+                $row['email'] = $email;   // např. společná adresa výboru místo přihlašovacího e-mailu
+            }
+        }
+        $note = trim((string) $c['note']);
+        if ($note !== '' && !str_contains((string) $row['note'], $note)) {
+            $row['note'] = mb_substr(trim($row['note'] . ($row['note'] !== '' ? '; ' : '') . $note), 0, 255);
+        }
+        $was = contact_role_body((string) $c['role']);
+        $is = position_body((string) $match['position']);
+        if (trim((string) $c['role']) !== '' && $was !== '' && $was !== $is) {
+            $row['review'] = trim($row['review'] . "\n" . 'Ruční kontakt uváděl funkci „' . trim((string) $c['role']) . '“, v účtu je „' . (POSITIONS[$match['position']] ?? '') . '“. Na webu platí funkce z účtu – zkontrolujte ji.');
+        }
+        $source = json_decode((string) $row['source'], true) ?: [];
+        $source[] = array_intersect_key($c, array_flip(['id', 'role', 'name', 'phone', 'email', 'note', 'sort']));
+        $args = [(int) $row['show_phone'], (int) $row['show_email'], (string) $row['phone'], (string) $row['email'], (string) $row['note'], (string) $row['review'], json_encode($source, JSON_UNESCAPED_UNICODE)];
+        $tx = !db()->inTransaction() && db()->beginTransaction();
+        try {
+            if (val('SELECT 1 FROM board_contacts WHERE user_id = ?', [$match['id']])) {
+                q('UPDATE board_contacts SET show_phone = ?, show_email = ?, phone = ?, email = ?, note = ?, review = ?, source = ? WHERE user_id = ?', [...$args, $match['id']]);
+            } else {
+                q('INSERT INTO board_contacts (show_phone, show_email, phone, email, note, review, source, user_id) VALUES (?,?,?,?,?,?,?,?)', [...$args, $match['id']]);
+            }
+            q('DELETE FROM contacts WHERE id = ?', [$c['id']]);
+            $tx && db()->commit();
+        } catch (Throwable $e) {
+            $tx && db()->rollBack();
+            throw $e;
+        }
+        $n++;
     }
-    foreach ($left as $c) {
+    return $n;
+}
+/** Členové výboru a kontrolní komise z účtů s funkcí, včetně nastavení zveřejnění (pro administraci Kontaktů). */
+function board_people(): array
+{
+    try {
+        board_contacts_sync();
+        $join = 'LEFT JOIN board_contacts b ON b.user_id = u.id';
+        $cols = 'b.show_phone, b.show_email, b.phone pub_phone, b.email pub_email, b.note, b.review';
+    } catch (Throwable $e) {
+        // Databáze jen pro čtení (podpora, údržba) a tabulka ještě nevznikla: výbor bez zveřejněných údajů, ruční kontakty zůstanou.
+        $join = '';
+        $cols = "0 show_phone, 0 show_email, '' pub_phone, '' pub_email, '' note, '' review";
+    }
+    $rows = all('SELECT u.id, u.name, u.email, u.phone, u.position, ' . units_sql('u') . " units, $cols
+        FROM users u $join WHERE u.active = 1 AND u.position <> '' ORDER BY u.name");
+    $order = array_flip(array_keys(POSITIONS));
+    usort($rows, fn($a, $b) => ($order[$a['position']] ?? 99) <=> ($order[$b['position']] ?? 99));
+    return $rows;
+}
+/**
+ * Výbor na stránce Kontakty: ['board' => [...], 'kk' => [...]], každý člověk jednou, funkce z účtu. Telefon a e-mail
+ * jen zveřejněné (výchozí neveřejné); e-mail z účtu se ukáže, jen když ho výbor zveřejnil. $manual = nepárované ruční
+ * kontakty výboru, zůstávají jako samostatné karty.
+ */
+function contacts_board(array $people, array $manual = []): array
+{
+    $out = ['board' => [], 'kk' => []];
+    foreach ($people as $p) {
+        $phone = !empty($p['show_phone']) ? (trim((string) ($p['pub_phone'] ?? '')) !== '' ? (string) $p['pub_phone'] : (string) ($p['phone'] ?? '')) : '';
+        $email = !empty($p['show_email']) ? (trim((string) ($p['pub_email'] ?? '')) !== '' ? (string) $p['pub_email'] : (string) ($p['email'] ?? '')) : '';
+        $out[position_body((string) $p['position']) === 'kk' ? 'kk' : 'board'][] = ['role' => POSITIONS[$p['position']] ?? '', 'name' => (string) $p['name'],
+            'phone' => $phone, 'email' => $email, 'note' => (string) ($p['note'] ?? ''), 'units' => (string) ($p['units'] ?? ''), 'user_id' => (int) $p['id']];
+    }
+    foreach ($manual as $c) {
         $out['board'][] = ['role' => (string) $c['role'], 'name' => (string) $c['name'], 'phone' => (string) $c['phone'], 'email' => (string) $c['email'],
             'note' => (string) $c['note'], 'units' => '', 'user_id' => 0];
     }
     return $out;
+}
+/**
+ * Veřejné kontakty výboru jako řádky kontaktů (grp 'vybor', role, jméno, telefon, e-mail, poznámka) – pro vývěsku,
+ * tisk, hledání a AI asistenta. Jen zveřejněné údaje; nepárované ruční kontakty výboru na konci.
+ */
+function board_public_contacts(): array
+{
+    $b = contacts_board(board_people(), all("SELECT * FROM contacts WHERE grp = 'vybor' ORDER BY sort, id"));
+    return array_map(fn($c) => ['grp' => 'vybor'] + $c, array_merge($b['board'], $b['kk']));
+}
+/** Uloží zveřejnění kontaktů výboru z administrace: $in[user_id] = ['show_phone', 'show_email', 'phone', 'email', 'note']. */
+function board_contacts_save(array $in): int
+{
+    board_contacts_ready();
+    $ids = array_map('intval', array_column(all("SELECT id FROM users WHERE active = 1 AND position <> ''"), 'id'));
+    $n = 0;
+    foreach ($in as $uid => $v) {
+        $uid = (int) $uid;
+        if (!in_array($uid, $ids, true) || !is_array($v)) {
+            continue;
+        }
+        $phone = mb_substr(trim((string) ($v['phone'] ?? '')), 0, 40);
+        $email = mb_substr(trim((string) ($v['email'] ?? '')), 0, 191);
+        $args = [!empty($v['show_phone']) ? 1 : 0, !empty($v['show_email']) ? 1 : 0, $phone, filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '', mb_substr(trim((string) ($v['note'] ?? '')), 0, 255)];
+        if (val('SELECT 1 FROM board_contacts WHERE user_id = ?', [$uid])) {
+            q('UPDATE board_contacts SET show_phone = ?, show_email = ?, phone = ?, email = ?, note = ? WHERE user_id = ?', [...$args, $uid]);
+        } else {
+            q('INSERT INTO board_contacts (show_phone, show_email, phone, email, note, user_id) VALUES (?,?,?,?,?,?)', [...$args, $uid]);
+        }
+        $n++;
+    }
+    return $n;
 }
 /** SQL podmínka: které dokumenty smí aktuální návštěvník vidět v seznamech (dokument jednotky jen její lidé). */
 /**

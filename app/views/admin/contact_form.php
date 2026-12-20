@@ -2,13 +2,14 @@
   <p class="crumbs"><a href="<?= url('/admin/kontakty') ?>">← Kontakty</a></p>
   <h1><?= e($title) ?></h1>
   <?php require __DIR__ . '/../_errors.php'; ?>
+  <p class="hint">Členy výboru a kontrolní komise sem nepřidávejte – na stránce Kontakty se ukážou sami z uživatelů s funkcí (Uživatelé → Kdo to je). Zveřejnění jejich telefonu a e-mailu nastavíte v <a href="<?= url('/admin/kontakty#vybor') ?>">Kontaktech</a>.</p>
   <form method="post" class="card form">
     <?= csrf_field() ?>
     <div class="form-row">
       <label>Skupina
-        <select name="grp"><?php foreach (CONTACT_GROUPS as $k => $label): ?><option value="<?= $k ?>"<?= $c['grp'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select>
+        <select name="grp"><?php foreach (CONTACT_GROUPS as $k => $label): if ($k === 'vybor' && empty($wasVybor)) { continue; } ?><option value="<?= $k ?>"<?= $c['grp'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select>
       </label>
-      <label>Funkce / druh služby <input type="text" name="role" value="<?= e($c['role']) ?>" placeholder="Např. Předseda SVJ"></label>
+      <label>Funkce / druh služby <input type="text" name="role" value="<?= e($c['role']) ?>" placeholder="Např. Účetní, Voda a topení"></label>
     </div>
     <label>Jméno nebo název firmy <input type="text" name="name" value="<?= e($c['name']) ?>" required></label>
     <div class="form-row">

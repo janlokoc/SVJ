@@ -424,7 +424,7 @@ function moda_trial_features(int $max = 6): array
 /** Kontakt na výbor pro tištěné materiály: e-mail pro odpovědi, jinak první telefon a e-mail z kontaktů výboru. */
 function moda_print_contact(): string
 {
-    $c = one("SELECT * FROM contacts WHERE grp = 'vybor' AND (phone <> '' OR email <> '') ORDER BY sort, id LIMIT 1");
+    $c = array_values(array_filter(board_public_contacts(), fn($r) => $r['phone'] !== '' || $r['email'] !== ''))[0] ?? null;   // výbor z účtů s funkcí, jen zveřejněné údaje
     $parts = $c ? array_filter([trim(($c['role'] !== '' ? $c['role'] . ' ' : '') . $c['name']), $c['phone'], $c['email']]) : [];
     if (!$parts) {
         $mail = moda_poster(false)['contact'];
@@ -442,9 +442,11 @@ function moda_feedback(): array
     $fmt = function (?array $c): string {
         return $c ? implode(', ', array_filter([trim(($c['role'] !== '' ? $c['role'] . ' ' : '') . $c['name']), $c['phone'], $c['email']])) : '';
     };
-    $kkRole = "(LOWER(role) LIKE '%komis%')";
-    $vybor = $fmt(one("SELECT * FROM contacts WHERE grp = 'vybor' AND NOT $kkRole AND (phone <> '' OR email <> '') ORDER BY sort, id LIMIT 1"));
-    $kk = $fmt(one("SELECT * FROM contacts WHERE $kkRole AND (phone <> '' OR email <> '') ORDER BY sort, id LIMIT 1"));
+    // Výbor a komise z účtů s funkcí (board_public_contacts – jen zveřejněné údaje), komise i z ostatních ručních kontaktů.
+    $reach = array_values(array_filter(array_merge(board_public_contacts(), all("SELECT * FROM contacts WHERE grp <> 'vybor' ORDER BY sort, id")), fn($r) => $r['phone'] !== '' || $r['email'] !== ''));
+    $isKk = fn(array $r) => str_contains(mb_strtolower((string) $r['role']), 'komis');
+    $vybor = $fmt(array_values(array_filter($reach, fn($r) => $r['grp'] === 'vybor' && !$isKk($r)))[0] ?? null);
+    $kk = $fmt(array_values(array_filter($reach, $isKk))[0] ?? null);
     $hasVybor = $vybor !== '' || (bool) val("SELECT 1 FROM users WHERE active = 1 AND position IN ('predseda_svj','predseda','mistopredseda','clen_vyboru')");
     $hasKk = $kk !== '' || (bool) val("SELECT 1 FROM users WHERE active = 1 AND position IN ('predseda_kk','clen_kk')");
     $generic = moda_poster(false)['contact'];
@@ -490,7 +492,7 @@ function moda_board_print(?array $postIds = null, ?string $today = null): array
         'posts' => array_values(array_filter($candidates, fn($p) => in_array((int) $p['id'], $postIds, true))),
         'events' => all('SELECT * FROM events WHERE event_date >= ? AND event_date <= ? ORDER BY event_date, event_time LIMIT 8', [$today, date('Y-m-d', strtotime($today) + 60 * 86400)]),
         'emergency' => all("SELECT * FROM contacts WHERE grp = 'havarie' AND phone <> '' ORDER BY sort, id LIMIT 6"),
-        'committee' => all("SELECT * FROM contacts WHERE grp IN ('vybor', 'sprava') AND (phone <> '' OR email <> '') ORDER BY grp = 'vybor' DESC, sort, id LIMIT 6"),
+        'committee' => array_slice(array_values(array_filter(array_merge(board_public_contacts(), all("SELECT * FROM contacts WHERE grp = 'sprava' ORDER BY sort, id")), fn($r) => $r['phone'] !== '' || $r['email'] !== '')), 0, 6),
         'web' => preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/')), 'qr' => qr_svg(absolute_url('/'), 'QR kód webu'), 'today' => $today,
         'join' => moda_poster(moda_join_link() !== ''), 'contact' => moda_print_contact(), 'assembly' => moda_next_assembly($today)];
 }
@@ -509,7 +511,7 @@ function moda_contacts_print(): array
 {
     $out = [];
     foreach (CONTACT_GROUPS as $g => $label) {
-        $rows = all("SELECT * FROM contacts WHERE grp = ? ORDER BY sort, id", [$g]);
+        $rows = $g === 'vybor' ? board_public_contacts() : all("SELECT * FROM contacts WHERE grp = ? ORDER BY sort, id", [$g]);
         if ($rows) {
             $out[$g] = ['label' => $label, 'rows' => $rows];
         }

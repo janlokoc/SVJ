@@ -393,14 +393,17 @@
   },
   "pozvani-obyvatel": {
     "date": "2026-12-20",
-    "checks": 13,
+    "checks": 28,
     "steps": [
       "Seznam z tabulky (jméno, příjmení, telefon, e-mail, vlastník/nájemník, jednotka) vložený do Importu ze seznamu: náhled ukázal 3 řádky, 2 účty se založí a řádek s chybným e-mailem se přeskočí s vysvětlením. Řádek se záhlavím web sám vynechal.",
       "Po „Založit 2 účtů“ s rozesláním pozvánek web založil oba účty, přiřadil je k jednotkám a každému poslal e-mail s odkazem na nastavení hesla.",
       "V „Odkaz pro obyvatele a žádosti o přiřazení“ tlačítko „Zapnout odkaz pro přiřazení“ ukázalo odkaz a QR kód k vyvěšení ve vchodu.",
       "Obyvatel bez účtu otevřel odkaz na telefonu, vyplnil jméno, e-mail a jednotku a odeslal žádost; web mu napsal, že výbor žádost ověří.",
       "Správce v žádosti zaškrtl, že ověřil e-mail i příslušnost k jednotce (bez toho schválit nejde), a „Schválit a založit účet“ založil účet s jednotkou; žadateli přišel e-mail s odkazem na nastavení hesla.",
-      "„Vytvořit nový odkaz“ zneplatnil ten dosavadní: na starém odkazu web napíše, že už neplatí."
+      "„Vytvořit nový odkaz“ zneplatnil ten dosavadní: na starém odkazu web napíše, že už neplatí.",
+      "V Jednotky → Nová jednotka vyplněné číslo jednotky a v části „Vlastník na webu“ jméno a e-mail: po „Uložit jednotku“ web založil účet vlastníka (bez administrace), přiřadil ho k jednotce, doplnil „Vlastník dle evidence“ a poslal pozvánku s odkazem na nastavení hesla.",
+      "V Uživatelé → Olga Nová je „Kdo to je“ předvybrané „Vlastník“. Po volbě „Člen výboru“ zůstalo zaškrtnuté „Vlastní byt v domě“ s jednotkou a shrnutí ukázalo „Přístup do administrace: bez administrace“ – u stávajícího účtu se přístup mění jen v Další možnosti. Uložením vznikla funkce Člen výboru, role zůstala.",
+      "Administrace Kontakty → Výbor a kontrolní komise: nový člen výboru se v seznamu objevil sám, s neveřejným telefonem i e-mailem. Po zaškrtnutí „zveřejnit“ u e-mailu a „Uložit kontakty výboru“ ho obyvatel vidí na stránce Kontakty ve Výboru SVJ."
     ],
     "note": "Jména a e-maily jsou smyšlené. Kopírování z Excelu do pole běh nahrazuje vložením stejného textu (sloupce oddělené tabulátorem)."
   },
