@@ -2314,7 +2314,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(!!(await owner.$('a[href$="/zadosti"]')), 'obyvatel má v menu Žádosti');
       await owner.goto(T + '/zadosti');
       const tiles = await text(owner);
-      check(['Osobní', 'Změna telefonu', 'Počet osob v bytě', 'Nahlášení podnájmu', 'Změna zálohy', 'Účet pro přeplatek', 'Odeslání dokumentů', 'Obecný požadavek', 'Odeslané žádosti'].every((x) => tiles.includes(x)), 'přehled formulářů ve skupinách');
+      check(['Osobní', 'Změna telefonu', 'Počet osob v bytě', 'Nahlášení pronájmu nebo podnájmu', 'Změna zálohy', 'Účet pro přeplatek', 'Odeslání dokumentů', 'Obecný požadavek', 'Odeslané žádosti'].every((x) => tiles.includes(x)), 'přehled formulářů ve skupinách');
       await shot(owner.locator('main'), 'zadosti-1-prehled.jpg', 1400);
       step('Vlastník v menu otevřel Žádosti: formuláře ve skupinách Osobní, Byt nebo nebytový prostor a Dům a pod nimi Odeslané žádosti.');
       await owner.click('a.zad-tile:has-text("Počet osob v bytě")');
@@ -2332,9 +2332,18 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await owner.fill('[name=account]', '19-2000145399/0800'); await owner.click('main form button[type=submit]');
       check((await flash(owner)).includes('Žádost je odeslaná'), 'platný účet odeslán');
       step('Účet pro přeplatek: neplatné číslo účtu (chybný kontrolní součet) web odmítl, platné „19-2000145399/0800“ odeslal.');
+      // Krátkodobý pronájem (návrh #51): bez kontaktu nejde, s kontaktem se po schválení ukáže v přehledu výboru.
+      await owner.goto(T + '/zadosti/nova/podnajem');
+      await owner.selectOption('select[name=kind]', 'short'); await owner.click('main form button[type=submit]');
+      check((await text(owner)).includes('U krátkodobého pronájmu vyplňte kontakt pro výbor'), 'krátkodobý pronájem bez kontaktu odmítnut');
+      await owner.selectOption('select[name=kind]', 'short'); await owner.fill('[name=contact]', '+420 601 234 567 (správce pronájmu)'); await owner.fill('[name=persons]', '4');
+      await shot(owner.locator('main form'), 'zadosti-5-pronajem.jpg');
+      await owner.click('main form button[type=submit]');
+      check((await flash(owner)).includes('Žádost je odeslaná'), 'krátkodobý pronájem odeslán');
+      step('Nahlášení pronájmu nebo podnájmu: vlastník zvolil krátkodobý pronájem; bez kontaktu pro výbor ho web neodeslal, s kontaktem a počtem hostů 4 ano.');
 
       await admin.goto(T + '/admin/zadosti');
-      check(await helpLink(admin, 'zadosti') && (await text(admin)).includes('Čekají (2)'), 'výbor: 2 žádosti čekají, odkaz na návod');
+      check(await helpLink(admin, 'zadosti') && (await text(admin)).includes('Čekají (3)'), 'výbor: 3 žádosti čekají, odkaz na návod');
       await admin.click('main table a:has-text("Počet osob v bytě")');
       check(/Teď v evidenci\s*—/.test(await text(admin)), 'u žádosti je vidět, co je teď v evidenci');
       await shot(admin.locator('main'), 'zadosti-3-vyrizeni.jpg', 1100);
@@ -2342,10 +2351,19 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click('button[value=approve]');
       check((await flash(admin)).includes('Schváleno a zapsáno do evidence: počet osob') && sql(`SELECT persons FROM unit_facts WHERE unit_id = ${zUnit}`) === '3', 'schváleno a zapsáno: ' + await flash(admin));
       check(mailsSince(zm1, who.owner).some((m) => m.subject.startsWith('Žádost schválena')), 'obyvatel dostal e-mail o schválení');
-      step('Výbor v Žádostech obyvatel (2 čekají) otevřel žádost, viděl údaj „Teď v evidenci“ a klikl na Schválit a zapsat do evidence: počet osob 3 se zapsal k jednotce a vlastník dostal e-mail.');
+      step('Výbor v Žádostech obyvatel (3 čekají) otevřel žádost, viděl údaj „Teď v evidenci“ a klikl na Schválit a zapsat do evidence: počet osob 3 se zapsal k jednotce a vlastník dostal e-mail.');
       await admin.goto(T + '/admin/jednotky/' + zUnit);
       check((await text(admin)).includes('Ze žádostí obyvatel') && /Počet osob\s*3 \(od 1\. 1\. 2027\)/.test(await text(admin)), 'u jednotky panel Ze žádostí obyvatel');
       step('V detailu jednotky je nový panel Ze žádostí obyvatel s počtem osob 3 (od 1. 1. 2027).');
+      await admin.goto(T + '/admin/zadosti');
+      await admin.click('main table a:has-text("Nahlášení pronájmu")');
+      check((await text(admin)).includes('Krátkodobý pronájem (turisté, ubytování)'), 'v detailu žádosti je druh pronájmu česky');
+      await admin.click('button[value=approve]');
+      await admin.goto(T + '/admin/zadosti');
+      const kr = await text(admin, '#kratkodobe');
+      check(kr.includes('Krátkodobě pronajímané byty') && kr.includes('+420 601 234 567') && kr.includes('§ 1177'), 'přehled krátkodobě pronajímaných bytů s kontaktem: ' + kr.slice(0, 200));
+      await shot(admin.locator('#kratkodobe'), 'zadosti-6-kratkodobe.jpg');
+      step('Výbor schválil nahlášení krátkodobého pronájmu; pod seznamem žádostí se objevil přehled Krátkodobě pronajímané byty s jednotkou, datem od a kontaktem a s poznámkou, co říká občanský zákoník.');
       await admin.goto(T + '/admin/zadosti');
       await admin.click('main table a:has-text("Účet pro přeplatek")');
       await admin.click('button[value=return]');
