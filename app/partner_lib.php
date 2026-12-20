@@ -74,6 +74,54 @@ function partner_invite(array $partner, string $name, string $email, string $rol
     return $link;
 }
 
+// ---------- Zapomenuté heslo (12/2026) ----------
+/*
+ * Stejný vzor jako obnova hesla v konzoli a na webech domů: jednorázový odkaz e-mailem, platí PARTNER_RESET_TTL,
+ * v databázi jen otisk. Otisk má předponu „reset:“, aby odkaz nešel použít jako pozvánku (ta přihlásí bez kódu 2FA).
+ * Odpověď je vždy stejná – nejde zjistit, kdo má účet. Účtu ukázkové firmy ani účtu bez hesla (čekající pozvánka) se nic neposílá.
+ */
+const PARTNER_RESET_TTL = 3600;
+/** Nejvýše 3 e-maily s odkazem na jeden účet za 15 minut (aby nešlo zahltit cizí schránku). */
+const PARTNER_RESET_PER_ACCOUNT = 3;
+function partner_reset_hash(string $token): string
+{
+    return hash('sha256', 'reset:' . $token);
+}
+/** Pošle odkaz na nové heslo, pokud účet existuje. Vrací odkaz (pro testy), jinak ''. */
+function partner_reset_request(string $email): string
+{
+    $email = trim($email);
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return '';
+    }
+    $u = pq("SELECT u.* FROM partner_users u JOIN partners p ON p.id = u.partner_id WHERE u.email = ? AND u.active = 1 AND p.active = 1 AND u.password_hash <> '!'", [$email])->fetch();
+    if (!$u || (int) $u['partner_id'] === partner_demo_id()) {
+        return '';
+    }
+    $key = 'r:' . substr(hash('sha256', mb_strtolower($email)), 0, 40);
+    pq('DELETE FROM attempts WHERE at < ?', [time() - 900]);
+    if ((int) pq('SELECT COUNT(*) FROM attempts WHERE ip = ?', [$key])->fetchColumn() >= PARTNER_RESET_PER_ACCOUNT) {
+        return '';
+    }
+    pq('INSERT INTO attempts (ip, at) VALUES (?,?)', [$key, time()]);
+    $token = bin2hex(random_bytes(32));
+    pq('UPDATE partner_users SET invite_hash = ?, invite_expires = ? WHERE id = ?', [partner_reset_hash($token), date('Y-m-d H:i:s', time() + PARTNER_RESET_TTL), $u['id']]);
+    $link = platform_url('/partner/obnova-hesla/' . $token);
+    platform_mail($u['email'], 'Nové heslo do partnerského portálu', "Dobrý den,\n\nnové heslo do partnerského portálu služby " . pset('service_name') . " nastavíte na této adrese (platí 1 hodinu a jen jednou):\n$link"
+        . "\n\nPokud jste o nové heslo nežádali, zprávu ignorujte – dosavadní heslo platí dál.");
+    pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $u['email'], client_ip(), 'Partner: zapomenuté heslo – odeslán odkaz', '']);
+    return $link;
+}
+/** Pracovník podle platného odkazu na nové heslo, jinak null. */
+function partner_reset_user(string $token): ?array
+{
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+        return null;
+    }
+    $u = pq("SELECT u.* FROM partner_users u JOIN partners p ON p.id = u.partner_id WHERE u.invite_hash = ? AND u.invite_expires > ? AND u.active = 1 AND p.active = 1", [partner_reset_hash($token), date('Y-m-d H:i:s')])->fetch();
+    return $u ?: null;
+}
+
 // ---------- Domy a souhlas výboru ----------
 
 /** Partner založil web pro klienta: dům je jeho hned (výbor přístup později může odebrat). */

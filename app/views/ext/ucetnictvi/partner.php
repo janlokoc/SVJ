@@ -33,7 +33,7 @@
         <?php foreach (ACCT_TARGETS as $k => [$label]): ?><label class="check"><input type="radio" name="target" value="<?= e($k) ?>"<?= $k === 'accounts' ? ' checked' : '' ?>> <span><?= e($label) ?></span></label><?php endforeach ?>
       </fieldset>
       <label>Soubor (CSV nebo XLSX, do 5 MB) <input type="file" name="file" accept=".csv,.txt,.xlsx" required></label>
-      <label>Program, ze kterého soubor je <select name="preset"><option value="">jiný / nevím – poznat podle záhlaví</option><?php foreach (ACCT_PRESETS as $k => [$label]): ?><option value="<?= e($k) ?>"><?= e($label) ?> (odhad – ověřit na vzorovém exportu)</option><?php endforeach ?></select></label>
+      <p class="hint">Program, ze kterého soubor je, poznáme podle záhlaví sloupců – funguje pro jakýkoli program. Zkoušíme i obvyklé názvy sloupců z <?= e(implode(', ', array_column(ACCT_PRESETS, 0))) ?>; v náhledu před uložením uvidíte, co se poznalo, a přiřazení můžete opravit.</p>
       <p class="hint">Soubor musí mít sloupec <strong>Dům</strong> s názvem domu, jeho IČO nebo adresou webu (<?= e(implode(', ', array_slice(array_column($houses, 'slug'), 0, 3))) ?>…). Před uložením uvidíte náhled za každý dům; řádky nepoznaných domů a řádky s chybou se vynechají.</p>
       <div class="actions"><button class="btn" type="submit">Nahrát a zkontrolovat</button></div>
     </form>

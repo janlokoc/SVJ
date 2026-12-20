@@ -79,4 +79,43 @@ final class KonzoleKokpitTest extends TestCase
         $this->assertSame(1, substr_count($html, 'Čeká na Vás'), 'seznam čekajících věcí jen jednou');
         $this->assertStringContainsString("redirect('/prehled');", (string) file_get_contents($root . '/app/platform_console.php'));
     }
+
+    /** 12/2026: odznak Podpora a vývoj počítá jen to, co čeká na akci teď; dlouhodobé úkoly jsou „ve frontě“. */
+    public function testSupportBadgeCountsOnlyUrgentAndMatchesOverview(): void
+    {
+        $c = console_counts();
+        $this->assertSame(operator_todo_urgent(), $c['todo']);
+        $this->assertSame(operator_todo_queue(), $c['todo_queue']);
+        $this->assertSame(operator_todo_open(), $c['todo'] + $c['todo_queue']);
+        $this->assertGreaterThan(0, $c['todo_queue'], 'v testech nic nastavené není – dlouhodobé úkoly čekají');
+        $this->assertSame($c['reports'] + $c['todo'] + $c['proposals'] + $c['agents'], console_area_due('podpora', $c), 'fronta se nepočítá');
+        $k = konzole_kokpit(console_overview());
+        $this->assertSame(console_area_due('podpora', $c), $k['areas']['podpora']['due'], 'Přehled ukazuje stejné číslo jako menu');
+        $this->assertSame($c['todo_queue'], $k['areas']['podpora']['queue']);
+        $this->assertStringNotContainsString('je potřeba zařídit', implode('|', array_column(konzole_kokpit_items(console_overview()), 'title')),
+            'dlouhodobé úkoly nejsou mezi věcmi „Čeká na Vás“');
+        $kokpit = $k;
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/platform/_kokpit.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString($c['todo_queue'] . ' ve frontě', $html);
+        $this->assertStringNotContainsString('celkem', $html);
+        $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php');
+        $this->assertStringContainsString('console_area_due($ak, $counts)', $layout);
+        $this->assertStringContainsString('ve frontě', $layout);
+    }
+
+    public function testUrgentTodoIsCountedInBadge(): void
+    {
+        $key = OPERATOR_TODO_PRIORITY[0];
+        $was = pset('todo_done_' . $key);
+        try {
+            pset_save('todo_done_' . $key, '');
+            $this->assertSame(1, console_counts()['todo']);
+            pset_save('todo_done_' . $key, '1');
+            $this->assertSame(0, console_counts()['todo']);
+        } finally {
+            pset_save('todo_done_' . $key, $was);
+        }
+    }
 }

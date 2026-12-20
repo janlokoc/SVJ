@@ -49,7 +49,7 @@ return [
     'monitor-api' => ['Skutečná dostupnost na stránce Stav služby', 'Stránka Stav služby dnes na měření jen odkazuje. S klíčem pro čtení ukáže přímo čísla z UptimeRobotu: zda web právě běží a dostupnost za tento měsíc, minulý měsíc a 90 dní – doklad ke slibu 99,5 %.', [
         'Nejdřív mějte hotový úkol „Nezávislé hlídání dostupnosti“ (účet a monitory v UptimeRobotu).',
         'Přihlaste se na uptimerobot.com → Integrations & API → API. V části „Read-Only API Key“ klikněte na vytvoření klíče a zkopírujte ho. Berte jen klíč pro čtení (Read-Only), ne hlavní (Main) – ten umí monitory i mazat.',
-        'Klíč vložte do storage/config.php podle řádku níže a uložte. Klíč nikam jinam neposílejte ani nevkládejte do chatu.',
+        'Klíč vložte do storage/config.php podle řádku níže a uložte. Klíč nikam jinam neposílejte (e-mail, zprávy, dokumenty).',
         'Monitory si v UptimeRobotu pojmenujte tak, jak je mají vidět návštěvníci (např. „Web služby“, „Weby domů“) – název se ukáže na stránce. Adresy monitorů se nezobrazují.',
         'Máte-li v účtu i jiné monitory, které na stránku nepatří, doplňte do monitors čísla těch správných oddělená pomlčkou (číslo monitoru je v adrese jeho stránky v UptimeRobotu). Prázdné = všechny běžící.',
         'Otevřete https://spolecnyweb.cz/stav – v části „Nezávislé hlídání dostupnosti“ se objeví tabulka. Obnovte tuto stránku – položka se změní na „nastaveno“; když klíč nesedí, uvidíte zde odpověď měření.',
@@ -58,7 +58,7 @@ return [
     'katastr-cena' => ['Rozhodnout, jak se bude platit hlídání katastru', 'Ceník teď ukazuje dvě věci: web dnes strhne 120 Kč bez DPH za každou kontrolu listu vlastnictví, ale v části „Připravujeme“ je slíbené hlídání zdarma s platbou jen za výpis při řízení. Dokud to nerozhodnete, je plánovaný způsob na ceníku jen označený jako plánovaný.', [
         'Otevřete https://spolecnyweb.cz/cenik a přečtěte si řádek o katastru a položku v části „Připravujeme“.',
         'Rozhodněte jednu z možností: (a) platí 120 Kč za každou kontrolu a slib hlídání zdarma se z „Připravujeme“ stáhne, nebo (b) hlídání zdarma s platbou jen při řízení se doprogramuje.',
-        'Rozhodnutí napište do chatu s vývojem – podle něj se upraví ceník, nebo funkce. Sami na serveru nic nenastavujete.',
+        'Rozhodnutí předejte vývoji (zadání další úpravy) – podle něj se upraví ceník, nebo funkce. Sami na serveru nic nenastavujete.',
         'Po vyřízení klikněte na „Hotovo“.',
     ], '', 'zdarma', '', ''],
     'ocr' => ['Hledání v naskenovaných dokumentech (OCR)', 'Aby web našel text i v naskenovaných PDF a fotkách dokumentů, potřebuje server program tesseract s češtinou (a pdftoppm pro PDF). Bez něj se skeny při hledání a pro AI pomocníka nečtou.', [
@@ -84,24 +84,24 @@ return [
         'Na firmy.cz zdarma založte firmu (provozovatel služby) s odkazem na spolecnyweb.cz a krátkým popisem „Webové stránky a aplikace pro SVJ“.',
         'Tady klikněte na „Hotovo“. Postup na stránkách Seznamu odtud vyzkoušet nešlo.',
     ], '', 'zdarma', '', ''],
-    'nasazeni-tlacitkem' => ['Nasazení tlačítkem v konzoli', 'Agent Vydání připraví souhrn změn a Vy do produkce nasadíte jedním tlačítkem v Agenti → Ke schválení, bez chatu a bez počítače. Aby tlačítko mohlo spustit nasazení na GitHubu, potřebuje web na serveru jednorázově vytvořený přístupový token.', [
+    'nasazeni-tlacitkem' => ['Nasazení tlačítkem v konzoli', 'Agent Vydání připraví souhrn změn a Vy do produkce nasadíte jedním tlačítkem v Agenti → Ke schválení, bez dalších kroků na počítači. Aby tlačítko mohlo spustit nasazení na GitHubu, potřebuje web na serveru jednorázově vytvořený přístupový token.', [
         'Na GitHubu otevřete Settings (vlastní účet) → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.',
         'Název například „Konzole: vydání“, platnost zvolte nejdelší, kterou GitHub nabídne (typicky 1 rok; po vypršení se postup zopakuje). Repository access: Only select repositories → vyberte jen repozitář webu.',
         'Permissions → Repository permissions: nastavte jen „Actions: Read and write“ (nic jiného). Vytvořte token a zkopírujte ho hned, GitHub ho už podruhé neukáže.',
-        'Na serveru otevřete storage/config.php a přidejte řádek níže (vlastník a název repozitáře podle adresy repozitáře na GitHubu). Token nikam jinam nevkládejte ani ho neposílejte v chatu.',
+        'Na serveru otevřete storage/config.php a přidejte řádek níže (vlastník a název repozitáře podle adresy repozitáře na GitHubu). Token nikam jinam nevkládejte ani ho neposílejte (e-mail, zprávy).',
         'Hotovo: stav se změní sám. Agenti → Ke schválení pak bude mít aktivní tlačítko „Nasadit do produkce“.',
     ], "'release' => ['repo' => 'vlastnik/repozitar', 'github_token' => 'github_pat_…']", 'zdarma', '', ''],
     'konzole-2fa' => ['Zapnout ověření kódem z telefonu v konzoli', 'Konzole má přístup ke všem webům a k datům všech domů. Heslo samo nestačí: kdo ho získá, získá všechno. Dokud ověření kódem nezapnete, konzole Vám ukazuje upozornění.', [
         'Otevřete konzoli → Nastavení → Můj účet a správci → Dvoufázové ověření.',
         'Naskenujte QR kód aplikací pro ověřování v telefonu (Microsoft Authenticator, Google Authenticator, Aegis…) a zadejte šestimístný kód.',
         'Uložte záložní kódy mimo telefon (správce hesel). Bez nich se po ztrátě telefonu do konzole nedostanete.',
-        'Stav se změní sám, jakmile má kterýkoli správce ověření zapnuté. Pak napište, ať ho nastavím jako povinné pro konzoli (a doporučím ho i partnerům).',
+        'Stav se změní sám, jakmile má kterýkoli správce ověření zapnuté. Pak zadejte vývoji, aby ověření bylo pro konzoli povinné (a doporučené i partnerům).',
     ], '', 'zdarma', '', ''],
     'test-odpovedi-emailem' => ['Vyzkoušet odpověď e-mailem od začátku do konce', 'Schránku a nastavení máte hotové. Zbývá potvrdit, že odpověď na nový e-mail se značkou [#H…] v předmětu se opravdu připojí k hlášení.', [
         'V konzoli → Podpora a vývoj → Hlášení otevřete hlášení (např. vlastní zkušební) a odpovězte autorovi.',
         'V e-mailu, který přijde autorovi, klikněte na Odpovědět a odešlete krátkou zprávu (předmět se značkou [#H…] nechte).',
         'V konzoli → Nastavení → E-maily → Odpovědi e-mailem klikněte na „Zkontrolovat schránku teď“.',
-        'Otevřete hlášení: odpověď má být ve vlákně. Když ne, pošlete mi, co konzole u kontroly schránky vypsala.',
+        'Otevřete hlášení: odpověď má být ve vlákně. Když ne, zapište si, co konzole u kontroly schránky vypsala, a předejte to vývoji jako hlášení chyby.',
         'Tady klikněte na „Hotovo“.',
     ], '', 'zdarma', '', ''],
     'dmarc' => ['DMARC: přejít na přísnější pravidlo (po 18. 12. 2026)', 'Domény služby mají DMARC zatím jen v režimu sledování (p=none). Po měsíci sledování hlášení od Microsoftu a Googlu je bezpečné přejít na p=quarantine, aby cizí podvržené e-maily z naší domény končily ve spamu. Dřív to nedělejte: špatně nastavená pravidla by poslala do spamu i naše skutečné e-maily.', [
@@ -116,46 +116,46 @@ return [
         'Ptejte se na minulost, ne na názor, a o našem webu mluvte až na konci. Otázky: Co Vám ve výboru zabralo za poslední měsíc nejvíc času? Co je na tom nejhorší a kdy se to naposledy pokazilo? Jak to řešíte dnes? Co jste už zkusili změnit? Za co výbor loni zaplatil, aby si práci usnadnil, a kolik? Jak proběhlo poslední shromáždění? Jak budete od ledna 2027 řešit měsíční informaci o spotřebě? Kdo rozhoduje o službě za tisíc korun ročně?',
         'Na závěr požádejte o další krok: ukázku s daty jejich domu, nebo rovnou objednávku edice Standard. Pochvala se nepočítá, počítá se čas, peníze nebo krok, který nabídnou sami.',
         'Do pěti minut po hovoru zapište bez jmen a adres: velikost domu a kdo ho spravuje, největší bolest jejich slovy, jak to řeší dnes, za co platí a kolik, kdo rozhoduje, na jaký další krok kývli.',
-        'Záznamy mi pošlete do chatu. Po pěti rozhovorech z nich udělám přehled a návrh, co stavět, co změnit v nabídce a na koho ji mířit. Pak tady klikněte na „Hotovo“.',
+        'Záznamy předejte vývoji. Po pěti rozhovorech z nich vznikne přehled a návrh, co stavět, co změnit v nabídce a na koho ji mířit. Pak tady klikněte na „Hotovo“.',
     ], '', 'zdarma', '', ''],
-    'search-dotazy' => ['Search Console: na jaké dotazy se web zobrazuje', 'Po několika týdnech od odeslání mapy stránek uvidíte, na co se web zobrazuje a na co na něj lidé klikají. Podle toho doladím titulky, popisy a obsah stránek (například články průvodce).', [
+    'search-dotazy' => ['Search Console: na jaké dotazy se web zobrazuje', 'Po několika týdnech od odeslání mapy stránek uvidíte, na co se web zobrazuje a na co na něj lidé klikají. Podle toho se doladí titulky, popisy a obsah stránek (například články průvodce).', [
         'Otevřete Google Search Console → Výkon → Výsledky hledání → Dotazy (nastavte posledních 28 dní).',
-        'Pošlete mi snímek obrazovky (bez osobních údajů) s dotazy, zobrazeními, kliknutími a průměrnou pozicí. Totéž můžete udělat v Bing Webmaster (Search Performance).',
+        'Snímek obrazovky (bez osobních údajů) s dotazy, zobrazeními, kliknutími a průměrnou pozicí předejte vývoji jako podklad pro úpravy textů. Totéž můžete udělat v Bing Webmaster (Search Performance).',
         'Tady klikněte na „Hotovo“. Stejný postup se vyplatí opakovat jednou za měsíc.',
     ], '', 'zdarma', '', ''],
     'ucetni-kredit' => ['Účetní: kredit služeb a DPH', 'Kredit služeb je navržený jako jednoúčelový poukaz: DPH se platí při dobití, čerpání (SMS, AI, kontrola katastru) se znovu nefakturuje. Než kredit zapnete pro placené služby, ať to potvrdí účetní.', [
         'Pošlete účetní popis: zákazník dobije kredit (faktura s DPH), kredit se postupně čerpá a nevyčerpaný zůstatek lze vrátit.',
         'Zeptejte se: je to jednoúčelový poukaz (DPH při dobití)? Jak má vypadat text faktury za dobití? Jak se postupuje při vrácení zůstatku (opravný doklad)? Jak se kredit účtuje, jste-li plátce, a jak, nejste-li?',
-        'Výsledek mi pošlete: upravím texty faktur a podmínek podle stanoviska účetní.',
-        'Tady klikněte na „Hotovo“. Výklad daňových předpisů odtud neposoudím, rozhodne účetní.',
+        'Stanovisko účetní předejte vývoji: texty faktur a podmínek se podle něj upraví.',
+        'Tady klikněte na „Hotovo“. Výklad daňových předpisů web neposoudí, rozhodne účetní.',
     ], '', 'dle účetní', '', ''],
     'pravnik' => ['Právník: srovnání, stanovy a smlouva o zpracování', 'Tři texty by měl před širším používáním přečíst právník: srovnávací stránka s konkurencí (srovnávací reklama), vzorová ustanovení stanov pro online shromáždění a per rollam a smlouva o zpracování osobních údajů, kterou si domy stahují.', [
         'Srovnávací stránka /srovnani je hotová a vypnutá (v konzoli compare_on). Před zapnutím nechte právníka posoudit srovnávací reklamu a znovu ověřte ceny konkurence, jsou z 11/2026.',
         'Vzorová ustanovení stanov (shromáždění online, hlasování per rollam): ukáže je aplikace v administraci domu u shromáždění. Ať je právník zkontroluje.',
         'Smlouva o zpracování osobních údajů ke stažení v administraci domu: ať ji právník zkontroluje a doplní příjemce (SMS brána, poskytovatelé přihlášení, ČÚZK, Exekutorská komora, Bank iD, odpovědi e-mailem).',
-        'Připomínky mi pošlete, texty upravím. Tady klikněte na „Hotovo“. Nejde o právní posouzení z mé strany.',
+        'Připomínky předejte vývoji, texty se podle nich upraví. Tady klikněte na „Hotovo“. Texty na webu nejsou právně posouzené – to udělá jen právník.',
     ], '', 'dle právníka', '', ''],
     'mereni-navstevnosti' => ['Právník: měření návštěvnosti bez souhlasu', 'Web služby od 12/2026 počítá lidi, ne jen zobrazení stránek, a pozná, odkud přišel ten, kdo založil web. Nepoužívá cookies ani neukládá IP adresu, a proto nezobrazuje lištu se souhlasem. Zda to tak smí zůstat, by měl potvrdit právník.', [
         'Pošlete právníkovi tento popis: návštěvu jednoho dne poznáme podle otisku (HMAC SHA-256) z IP adresy a prohlížeče s náhodným klíčem. Klíč se každý den vymění a starý se přepíše, IP adresa se neuloží. K otisku ukládáme zdroj návštěvy, první a poslední stránku, nejvýš 12 navštívených stránek a jak daleko člověk došel v registraci. Záznamy mažeme po 90 dnech. Když člověk týž den založí web, poznamenáme k webu zdroj a první stránku.',
         'Přiložte znění Ochrany osobních údajů (spolecnyweb.cz/ochrana-udaju, odstavec Návštěvnost) a zeptejte se: stačí oprávněný zájem bez souhlasu, nebo je potřeba lišta se souhlasem? Je text v zásadách dostatečný?',
-        'Kdyby byl potřeba souhlas, napište mi: vrátím měření zpět jen na součty zobrazení, nebo doplním lištu se souhlasem.',
-        'Tady klikněte na „Hotovo“. Odtud to právně neposoudím; popis toho, jak měření funguje, je ověřený v kódu a testech.',
+        'Kdyby byl potřeba souhlas, zadejte vývoji jednu z možností: vrátit měření zpět jen na součty zobrazení, nebo doplnit lištu se souhlasem.',
+        'Tady klikněte na „Hotovo“. Právně to posoudí jen právník; popis toho, jak měření funguje, je ověřený v kódu a testech.',
     ], '', 'dle právníka', '', ''],
     'ukazky-exportu' => ['Ukázkové exporty z programů správců', 'Importy z účetních programů a z portálů správců jsou psané podle dokumentace, ale neprošly skutečným programem. Bez ukázkového souboru nelze doplnit ani import předpisu a salda po položkách (v plánu).', [
         'Požádejte správcovskou firmu, se kterou jednáte, o ukázkový export ze systému, který používá: Integri G5, DOMUS, POHODA, Money S3, ABRA Flexi, DOMSYS, MECOM nebo IDES.',
         'Soubor má obsahovat předpisy záloh po položkách, pohledávky a platby několika jednotek. Bez skutečných osobních údajů, nebo s anonymizovanými (jména a VS nahraďte).',
-        'Neposílejte ho do chatu: dejte ho na úložiště a řekněte mi, kde je, nebo ho vložte do relace jako přílohu bez osobních údajů.',
-        'Tady klikněte na „Hotovo“, až soubor pošlete.',
+        'Soubor neposílejte e-mailem: uložte ho na sdílené úložiště a předejte vývoji odkaz (jen soubor bez osobních údajů).',
+        'Tady klikněte na „Hotovo“, až soubor předáte.',
     ], '', 'zdarma', '', ''],
-    'pentest' => ['Nezávislý penetrační test (před růstem)', 'Bezpečnostní kontrola 11/2026 byla kontrola kódu, ne profesionální test. Než služba výrazně naroste (hlavně se správcovskými firmami a veřejným API), doporučuji nechat web otestovat specializovanou firmou.', [
+    'pentest' => ['Nezávislý penetrační test (před růstem)', 'Bezpečnostní kontrola 11/2026 byla kontrola kódu, ne profesionální test. Než služba výrazně naroste (hlavně se správcovskými firmami a veřejným API), je vhodné nechat web otestovat specializovanou firmou.', [
         'Oslovte 2–3 české firmy s nabídkou penetračních testů webových aplikací (rozsah: web služby, administrace domu, partnerský portál, REST API a MCP).',
         'Ať test běží proti stagingu (staging.spolecnyweb.cz), ne proti produkci, a ať je v zadání zmíněné API a hlasování.',
-        'Nálezy mi pošlete (bez zneužitelných podrobností v chatu): opravy půjdou na staging. Tady klikněte na „Hotovo“, až bude test hotový.',
+        'Zprávu s nálezy předejte vývoji bezpečnou cestou (zneužitelné podrobnosti ne e-mailem): opravy půjdou na staging. Tady klikněte na „Hotovo“, až bude test hotový.',
     ], '', 'dle nabídky (řádově desítky tisíc Kč)', '', ''],
     'roboti-hosting' => ['Hosting odmítá roboty Seznamu a Googlu', 'Když se na spolecnyweb.cz přihlásí robot Seznamu nebo Googlu, hosting místo stránky vrací chybu 403 (ochrana Českého hostingu, ne náš web). Ověřeno 9. 12. 2026: Seznam hlášení nových stránek (IndexNow) odmítl, protože si nemohl stáhnout ani ověřovací soubor. Je to nejspíš hlavní důvod, proč Seznam a jeho AI web nezná. Bing a ChatGPT se dostanou dál.', [
         'Pošlete podpoře Českého hostingu (zákaznická administrace → Podpora, nebo e-mail podpory): „Dobrý den, u domény spolecnyweb.cz vrací server chybu 403 požadavkům s identifikací SeznamBot a Googlebot (stránka files.cesky-hosting.cz/403.html). Prosím o povolení skutečných robotů Seznamu a Googlu, aby mohli web indexovat. Zkušební adresa: https://spolecnyweb.cz/521a12011fbb1811ce63b812e042882c.txt. Děkuji.“',
         'Možné vysvětlení (neověřeno): hosting propouští jen „pravé“ roboty z adres Seznamu a Googlu a náš test ze serveru GitHubu se jen vydával za robota. Proti tomu ale mluví, že Seznam sám ověřovací soubor stáhnout nedokázal. Odpověď hostingu to rozhodne.',
-        'Až hosting odpoví, že je povoleno: v Seznam Webmasteru (úkol Seznam Webmaster) zkontrolujte, že se web indexuje, a dejte mi vědět – zkusím hlášení stránek Seznamu znovu.',
+        'Až hosting odpoví, že je povoleno: v Seznam Webmasteru (úkol Seznam Webmaster) zkontrolujte, že se web indexuje, a zadejte vývoji, ať se hlášení stránek Seznamu (IndexNow) zkusí znovu.',
         'Tady klikněte na „Hotovo“ (web to sám nepozná).',
     ], '', 'zdarma', '', ''],
     'bing-webmaster' => ['Bing Webmaster (ChatGPT, Copilot)', 'AI asistenti jako ChatGPT a Microsoft Copilot hledají na webu přes vyhledávač Bing. Když spolecnyweb.cz v Bingu není, neumí ho doporučit ani porovnat jeho ceny. Zdarma.', [
@@ -179,7 +179,7 @@ return [
     'api-klic' => ['Nový klíč API u domu, kde se importovala nástěnka', 'Při importu nástěnky (kontakty a termín z fotky) se klíč API toho domu dostal do konverzace s AI. Klíč je třeba vyměnit – starý pak nikdo nepoužije.', [
         'Přihlaste se do administrace toho domu → Napojení (API a MCP), adresa /admin/api.',
         'U klíče použitého pro import zvolte „Zrušit“.',
-        'Pokud klíč ještě potřebujete (AI asistent, převod obsahu), vytvořte nový a vložte ho jen do svého asistenta – ne do chatu.',
+        'Pokud klíč ještě potřebujete (AI asistent, převod obsahu), vytvořte nový a vložte ho jen do svého asistenta – ne do e-mailu ani zpráv.',
         'Tady klikněte na „Hotovo“ (web to sám nepozná).',
     ], '', 'zdarma', '', ''],
     'provozovatel' => ['Změna provozovatele služby (až bude rozhodnuto)', 'Pokud bude provozovatelem jiná osoba (např. podnikatel – neplátce DPH), musí mít v živnosti obor pro webové služby a v konzoli její údaje. Do té doby nic neměňte.', [
@@ -241,7 +241,7 @@ return [
         'Přihlaste se: fyzická osoba přes Identitu občana, firma přes zákaznický účet dálkového přístupu (založení: https://zadosti.cuzk.gov.cz/zadostdp). Registrujte toho, kdo je provozovatelem služby – klíč se nesmí předávat jiné osobě.',
         'Přečtěte podmínky https://api-kn.cuzk.gov.cz/PodminkyUzivani (údaje jen k účelům podle katastrálního zákona, limit počtu dotazů, klíč nesmí být v prohlížeči ani aplikaci).',
         'V aplikaci vytvořte klíč (ApiKey) a vložte ho do storage/config.php podle řádku níže. Klíč nikam neposílejte.',
-        'Obnovte tuto stránku – položka se změní na „nastaveno“. Pak přijměte návrh „Bezplatné API katastru“ v Návrzích zlepšení a napojení udělám.',
+        'Obnovte tuto stránku – položka se změní na „nastaveno“. Pak přijměte návrh „Bezplatné API katastru“ v Návrzích zlepšení – napojení se pak dodělá.',
     ], "'katastr_api' => ['key' => '…'],", 'zdarma', '', ''],
     'exekuce' => ['Centrální evidence exekucí', 'Lustrace vlastníka v evidenci exekucí (domy ji platí z kreditu).', [
         'Kontaktujte Exekutorskou komoru ČR (ceecr.cz) a požádejte o smlouvu o přístupu do Centrální evidence exekucí přes API.',
@@ -265,20 +265,20 @@ return [
     'app-store' => ['Aplikace v App Store (iPhone) – vývojářský účet', 'Návrh #17: aby obyvatelé s iPhonem našli aplikaci domu v App Store. Bez vývojářského účtu Apple aplikaci zveřejnit nejde; vývoj začne, až bude účet hotový.', [
         'Rozhodněte, na koho účet poběží: na stávajícího, nebo až na nového provozovatele (úkol „Změna provozovatele služby“) – převod účtu je u Apple složitý.',
         'Na developer.apple.com/programs se zaregistrujte do Apple Developer Program (99 USD ročně). Za firmu je potřeba číslo D-U-N-S (zdarma, vyřízení trvá i několik dní); jako fyzická osoba stačí Apple ID s dvoufázovým ověřením.',
-        'Až bude účet aktivní, napište do chatu „App Store účet hotový“ – připravím aplikaci (obal webu s výběrem domu a upozorněními) a postup nahrání.',
+        'Až bude účet aktivní, zadejte vývoji „App Store účet hotový“ – připraví se aplikace (obal webu s výběrem domu a upozorněními) a postup nahrání.',
         'Upozornění (neověřeno): Apple může odmítnout aplikaci, která je jen obalem webu (pravidla App Store, bod 4.2). Proto bude mít aplikace vlastní funkce navíc (upozornění, výběr domu, QR kód z plakátu).',
         'Tady klikněte na „Hotovo“, až bude účet aktivní.',
     ], '', '99 USD ročně', '', ''],
     'bankid-sign' => ['Bank iD Sign – podepsaný hlas per rollam (zjistit nabídku)', 'Návrh #7: hlas per rollam podepsaný přes bankovní identitu, aby měl větší právní jistotu než prosté ověření. Než začne vývoj, je potřeba znát cenu a smluvní podmínky.', [
         'Na bankid.cz (sekce pro firmy) nebo u obchodního kontaktu Bankovní identity, a.s. si vyžádejte nabídku na produkt Bank iD Sign: cenu za podpis, měsíční poplatky a úroveň podpisu (zaručený, nebo kvalifikovaný).',
         'Zeptejte se, zda jde Bank iD Sign použít v rámci stávající smlouvy na Bank iD (úkol „Bank iD“), nebo je potřeba nová.',
-        'Ceny a podmínky napište do chatu – navrhnu, za kolik ho nabízet domům (z kreditu služeb, bez ztráty), a pak ho napojím.',
+        'Ceny a podmínky předejte vývoji – vznikne návrh, za kolik ho nabízet domům (z kreditu služeb, bez ztráty), a pak napojení.',
         'Tady klikněte na „Hotovo“, až budete mít nabídku.',
     ], '', 'podle nabídky Bankovní identity', '', ''],
     'hosting-vypadky' => ['Výpadky a pomalé odpovědi serveru 6.–9. 12. 2026 – zeptat se hostingu', 'UptimeRobot hlásil 4 výpadky, kdy se na server (IP 91.239.200.85, všechny weby domů i Kompas) nedalo připojit (Connection Timeout): 6. 12. v 17:52, 7. 12. ve 23:05, 8. 12. ve 23:32 a 9. 12. v 0:59, pokaždé nejvýš 5 minut a u obou hlídaných adres najednou. Od 8. 12. navíc některé odpovědi trvají 10–21 s, opět u obou adres ve stejnou chvíli. Samotná stránka se v PHP sestaví za 4–6 ms, výpadky nespadají do doby nasazení ani plánovaných úloh (ty běží ve 3–5 h ráno). Čas se tedy nejspíš ztrácí na hostingu ještě před naším kódem (čekání na volný proces PHP nebo přetížený server) – neověřeno, potvrdit to může jen hosting. Počítá se to do slibu dostupnosti 99,5 % (za 9. 12. je zatím 98,6 %).', [
         'Záznam pomalých požadavků už je zkontrolovaný (9. 12. v 9:22, běh Diagnostika rychlosti v GitHub Actions): za 48 hodin v něm není žádná stránka pro návštěvníky nad 3 s – ani 9. 12. v 8:43, kdy UptimeRobot naměřil 15–19 s. Zdržení tedy vzniká na serveru hostingu dřív, než se spustí náš kód. Konzoli kontrolovat nemusíte.',
         'Napište podpoře Českého hostingu (zákaznická administrace → Podpora, nebo e-mail podpory): „Doména spolecnyweb.cz (IP 91.239.200.85) byla nedostupná – spojení vypršelo (Connection Timeout) – 6. 12. 2026 v 17:52, 7. 12. ve 23:05, 8. 12. ve 23:32 a 9. 12. v 0:59, vždy do 5 minut, měřeno službou UptimeRobot z Evropy. Od 8. 12. také některé požadavky čekají 10–20 s, přestože PHP skript sám běží několik milisekund. Šlo o údržbu nebo přetížení serveru? Kolik souběžných procesů PHP má náš tarif a narážíme na limit? Hrozí to znovu?“',
-        'Jejich odpověď vložte do chatu. Podle ní navrhnu řešení (úprava na naší straně, vyšší tarif nebo jiný hosting) a dopad na slib 99,5 %.',
+        'Jejich odpověď předejte vývoji. Podle ní vznikne návrh řešení (úprava na naší straně, vyšší tarif nebo jiný hosting) a dopad na slib 99,5 %.',
         'Tady klikněte na „Hotovo“, až budete mít odpověď.',
     ], '', 'zdarma', '', ''],
     'hlas-videa' => ['Google Text-to-Speech – lidský hlas do videa', 'Video o shromáždění (úvodní stránka a /video) je teď bez komentáře, jen s hudbou; dřív mělo strojový hlas Piper. Přirozenější český hlas umí Google (hlasy Chirp 3 HD). Potřebuje účet Google Cloud a klíč – používá se jen při výrobě videa, web sám ho nevolá.', [
@@ -287,8 +287,8 @@ return [
         'Pojistka: Fakturace → Rozpočty a upozornění → vytvořte rozpočet např. 5 USD s upozorněním e-mailem.',
         'Rozhraní API a služby → Knihovna → vyhledejte „Cloud Text-to-Speech API“ → Povolit.',
         'Rozhraní API a služby → Přihlašovací údaje → Vytvořit přihlašovací údaje → Klíč API. U klíče nastavte Omezení API jen na „Cloud Text-to-Speech API“ a uložte.',
-        'Klíč NEVKLÁDEJTE do chatu ani do konzole webu. V claude.ai otevřete sezení s vývojem → nabídka prostředí v záhlaví („SVJ“) → Upravit → Network secrets (síťové tajné údaje) → přidat: host texttospeech.googleapis.com, hlavička X-Goog-Api-Key, hodnota = klíč. Uložte.',
-        'Pak napište do chatu „klíč je uložený“ (projeví se nejpozději v novém sezení) – vyberu 2–3 české hlasy na ukázku a po Vašem výběru video znovu sestavím (obraz zůstane).',
+        'Klíč NEVKLÁDEJTE do e-mailu, zpráv ani do konzole webu. V claude.ai otevřete prostředí vývoje („SVJ“) → Upravit → Network secrets (síťové tajné údaje) → přidat: host texttospeech.googleapis.com, hlavička X-Goog-Api-Key, hodnota = klíč. Uložte.',
+        'Pak zadejte vývoji „klíč je uložený“ (projeví se nejpozději v novém sezení) – připraví se 2–3 české hlasy na ukázku a po Vašem výběru se video znovu sestaví (obraz zůstane).',
         'Tady klikněte na „Hotovo“.',
     ], '', 'zdarma v měsíčním limitu Googlu (neověřeno), jinak haléře', '', ''],
     'kdo-za-tim' => ['Úvodní stránka: kdo za službou stojí', 'Výbor svěřuje webu údaje celého domu a chce vědět, kdo je na druhé straně. Jméno, pár vět a fotka udělají z úvodní stránky službu konkrétního člověka, ne anonymní šablonu. Sekce se zobrazí sama, jakmile ji vyplníte.', [
@@ -303,12 +303,12 @@ return [
         'Nic zařizovat nemusíte.',
         'Jen ověřte na produkci v jednom domě: Insolvence vlastníků → přidat fyzickou osobu → „Zkontrolovat teď“, že se vrátí výsledek (pole pro fyzické osoby nešlo ověřit proti živé službě).',
     ], '', 'zdarma', 'insolvence', ''],
-    'banky-api' => ['Přímé napojení dalších bank (bez poplatků za platbu)', 'Účty u jiných bank než Fio dnes fungují přes nahraný výpis (CAMT.053, MT940, GPC, CSV). Přímé API bank pro firemní klienty by pohyby stahovalo samo jako u Fio. PSD2 agregátory jsme zamítli kvůli poplatkům za platby. Podmínky jednotlivých bank jsem neověřoval – jsou jen z průzkumu konkurence.', [
+    'banky-api' => ['Přímé napojení dalších bank (bez poplatků za platbu)', 'Účty u jiných bank než Fio dnes fungují přes nahraný výpis (CAMT.053, MT940, GPC, CSV). Přímé API bank pro firemní klienty by pohyby stahovalo samo jako u Fio. PSD2 agregátory jsme zamítli kvůli poplatkům za platby. Podmínky jednotlivých bank nejsou ověřené – jsou jen z průzkumu konkurence.', [
         'Zjistěte, u kterých bank mají domy účty nejčastěji: v konzoli → Zákazníci → Weby SVJ otevřete pár webů, Bankovní účty → účty „z nahraného výpisu“ (kód banky je u čísla účtu).',
         'U vybrané banky (Česká spořitelna, Komerční banka, ČSOB, Raiffeisenbank, MONETA) si na jejím webu pro vývojáře nebo u bankéře pro firmy ověřte: má API pro čtení pohybů firemního účtu, kdo se registruje (banka, nebo každé SVJ zvlášť), cena (bez poplatku za jednotlivou platbu), jak dlouho platí přístup.',
-        'Web už má připravené napojení podle Standardu ČBA pro bankovní API (souhlas výboru v bance, denní stahování pohybů a zůstatku, párování) – zatím vypnuté a neověřené proti skutečné bance. Zapne se samo, jakmile u banky budou přístupy v souboru storage/config.php na serveru (klíč bank_api, pod kódem banky: auth_url, token_url, api_base, client_id, client_secret, případně api_key). Přístupy nikam jinam nevkládejte a neposílejte je do chatu.',
-        'Pozor na adresu návratu z banky: banky obvykle chtějí předem zapsat přesnou adresu, kam se výbor po souhlasu vrátí. Dnes je to adresa webu domu …/admin/banka/api-navrat, tedy pro každý dům jiná. Zeptejte se banky, jestli jde zapsat víc adres nebo celá doména; jinak mi napište a před spuštěním udělám jednu společnou adresu na spolecnyweb.cz.',
-        'Napište mi, která banka a jaké podmínky – před spuštěním napojení vyzkouším na jejím sandboxu (zkušebním prostředí).',
+        'Web už má připravené napojení podle Standardu ČBA pro bankovní API (souhlas výboru v bance, denní stahování pohybů a zůstatku, párování) – zatím vypnuté a neověřené proti skutečné bance. Zapne se samo, jakmile u banky budou přístupy v souboru storage/config.php na serveru (klíč bank_api, pod kódem banky: auth_url, token_url, api_base, client_id, client_secret, případně api_key). Přístupy nikam jinam nevkládejte a neposílejte je e-mailem ani ve zprávách.',
+        'Pozor na adresu návratu z banky: banky obvykle chtějí předem zapsat přesnou adresu, kam se výbor po souhlasu vrátí. Dnes je to adresa webu domu …/admin/banka/api-navrat, tedy pro každý dům jiná. Zeptejte se banky, jestli jde zapsat víc adres nebo celá doména; jinak zadejte vývoji, ať se před spuštěním udělá jedna společná adresa na spolecnyweb.cz.',
+        'Předejte vývoji, která banka a jaké podmínky – před spuštěním se napojení vyzkouší na jejím sandboxu (zkušebním prostředí).',
         'Klikněte na „Hotovo“, až budete mít podmínky aspoň jedné banky.',
     ], '', 'čas; cena API podle banky', '', ''],
 ];

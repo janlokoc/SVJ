@@ -20,7 +20,7 @@
     $counts = console_counts();
     [$areaCurrent, $itemCurrent] = console_current($path);
     $setPage = $path === '/nastaveni';
-    $areaSum = fn(string $ak) => array_sum(array_map(fn($it) => $it[3] !== '' ? ($counts[$it[3]] ?? 0) : 0, CONSOLE_AREAS[$ak][2]));
+    $areaSum = fn(string $ak) => console_area_due($ak, $counts);
 ?>
 <header class="admin-top">
   <div class="admin-top-row">
@@ -45,7 +45,7 @@
       <?php continue; endif ?>
       <details class="admin-group admin-area admin-area-<?= e($ak) ?>"<?= $ak === $areaCurrent ? ' open' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span><?php if ($sum): ?> <span class="admin-count is-due" title="Čeká na Vás"><?= $sum ?></span><?php endif ?></summary>
         <ul<?= $ak === 'nastaveni' && $setPage ? ' data-set-tabs' : '' ?>><?php foreach ($items as $it): [$ih, $il, , $ic, $ip] = $it; $n = $ic !== '' ? ($counts[$ic] ?? 0) : 0; ?>
-          <li><a href="<?= url($ih) ?>"<?= $setPage && $ip !== '' ? ' data-set-tab="' . e($ip) . '"' : '' ?><?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= e($il) ?><?php if ($n): ?> <span class="admin-count is-due"><?= $n ?></span><?php endif ?></a></li>
+          <li><a href="<?= url($ih) ?>"<?= $setPage && $ip !== '' ? ' data-set-tab="' . e($ip) . '"' : '' ?><?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= e($il) ?><?php if ($n): ?> <span class="admin-count is-due"><?= $n ?></span><?php endif ?><?php if ($ic === 'todo' && !empty($counts['todo_queue'])): ?> <small class="admin-queue"><?= (int) $counts['todo_queue'] ?> ve frontě</small><?php endif ?></a></li>
         <?php endforeach ?></ul>
       </details>
     <?php endforeach ?>

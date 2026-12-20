@@ -459,4 +459,18 @@ final class ModCSmsTest extends TestCase
         $this->assertStringNotContainsString('name="price"', $html);
         $this->assertStringContainsString('Zkušební prostředí', $html);
     }
+
+    /** Oprava 12/2026: chybějící klíče se ukazovaly se surovými značkami („sms.gosms_client_id&lt;/code&gt;, &lt;code&gt;…“). */
+    public function testConsoleMissingKeysAreRealCodeTagsNotEscaped(): void
+    {
+        $html = $this->view('ext/sms/console', ['provider' => 'gosms', 'effective' => 'log', 'price' => 150, 'free' => 100, 'stage' => 'beta']);
+        $this->assertStringNotContainsString('&lt;code&gt;', $html);
+        $this->assertStringNotContainsString('&lt;/code&gt;', $html);
+        foreach (['gosms', 'bulkgate'] as $p) {
+            foreach (sms_config_missing($p) as $k) {
+                $this->assertStringContainsString('<code>sms.' . $k . '</code>', $html, "$p: $k");
+            }
+        }
+        $this->assertStringContainsString('<code>sms.bulkgate_', $html, 'i BulkGate');
+    }
 }

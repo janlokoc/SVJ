@@ -390,22 +390,27 @@ final class CreditTest extends TestCase
         $this->pset('vat_payer', '1');
         $this->pset('vat_rate', '21');
         $this->pset('beta_exekuce', 'on');
+        $this->pset('beta_sms', 'on');
         $this->pset('beta_bankid', 'off');
         $this->pset('beta_katastr', 'beta');
-        ob_start();
-        require dirname(__DIR__, 2) . '/app/views/ext/credit/pricing_rows.php';
-        $html = str_replace("\u{a0}", ' ', (string) ob_get_clean());
+        $render = function (): string {
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/credit/pricing_rows.php';
+            return str_replace("\u{a0}", ' ', (string) ob_get_clean());
+        };
+        $html = $render();
         $this->assertStringContainsString('Služby z kreditu a doplňky', $html);
         $this->assertMatchesRegularExpression('~Lustrace v Centrální evidenci exekucí</strong><br>~', $html, 'spuštěná funkce bez štítku');
-        $this->assertMatchesRegularExpression('~Hlasování s ověřením přes Bank iD</strong> <span class="tag">zvažujeme</span>~', $html);
-        $this->assertMatchesRegularExpression('~Kontrola změn v katastru</strong> <span class="tag">zvažujeme</span>~', $html, 'beta se veřejně ukazuje jako připravujeme');
+        // 12/2026: co ještě neběží a je v oddílu „Zvažujeme“, se v tabulce služeb neopakuje (beta se veřejně nenabízí).
+        $this->assertStringNotContainsString('Hlasování s ověřením přes Bank iD', $html);
+        $this->assertStringNotContainsString('Kontrola změn v katastru', $html);
+        $this->assertArrayHasKey('katastr', planned_features(true));
+        $this->assertArrayHasKey('bankid', planned_features(true));
         $this->assertStringNotContainsString('tag-beta', $html);
         $this->assertStringContainsString('99 Kč', $html);
         $this->assertStringNotContainsString('119,79 Kč', $html, 'only prices without VAT');
         $this->assertStringNotContainsString('s DPH', $html);
         $this->assertStringContainsString('za každý dotaz, z kreditu', $html, 'unit says per use');
-        $this->assertStringContainsString('za každý list vlastnictví a kontrolu, z kreditu', $html, 'katastr: za kontrolu');
-        $this->assertStringContainsString('120 Kč', $html);
         $this->assertStringNotContainsString('490 Kč</strong><br><small class="muted">za shromáždění', $html, 'online meeting has no price');
         $this->assertStringContainsString('1,50 Kč', $html);
         $this->assertStringContainsString('Hlídání insolvencí vlastníků', $html);
@@ -414,6 +419,13 @@ final class CreditTest extends TestCase
         $this->assertMatchesRegularExpression('~Shromáždění online<.*?v ceně – všechny edice \(plně online i hybridně\), v rámci limitu shromáždění a hlasování za rok~s', $html);
         $this->assertStringContainsString('v ceně – všechny edice', $html);
         $this->assertStringContainsString('od 100 Kč', $html, 'nejmenší dobití');
+        // Spuštěná kontrola katastru se v tabulce ukáže s cenou za kontrolu.
+        $this->pset('beta_katastr', 'on');
+        $html = $render();
+        $this->assertMatchesRegularExpression('~Kontrola změn v katastru</strong><br>~', $html);
+        $this->assertStringContainsString('za každý list vlastnictví a kontrolu, z kreditu', $html, 'katastr: za kontrolu');
+        $this->assertStringContainsString('120 Kč', $html);
+        $this->assertArrayNotHasKey('katastr', planned_features(true));
     }
 
     // ---------- Doplňky k předplatnému ----------

@@ -900,7 +900,10 @@ function acct_guess_mapping(array $headers, array $fields, string $preset = ''):
     $syn = [];
     foreach (array_keys(ACCT_SYNONYMS) as $f) {
         if (in_array($f, $fields, true)) {
-            $syn[$f] = array_values(array_unique(array_merge(ACCT_PRESETS[$preset][1][$f] ?? [], ACCT_SYNONYMS[$f])));
+            // Bez předvolby (Jiný program / nevím) se názvy z předvoleb zkouší až po obecných názvech – předvolby jsou
+            // jen odhad, proto je obrazovka nenabízí jako samostatné volby (12/2026), ale jejich názvy se dál poznají.
+            $extra = $preset === '' ? array_merge(...array_values(array_map(fn($p) => $p[1][$f] ?? [], ACCT_PRESETS))) : [];
+            $syn[$f] = array_values(array_unique(array_merge(ACCT_PRESETS[$preset][1][$f] ?? [], ACCT_SYNONYMS[$f], $extra)));
         }
     }
     $map = array_fill_keys($fields, null);

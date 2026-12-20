@@ -328,6 +328,21 @@ function beta_ready(string $key): bool
         default => true,
     };
 }
+/**
+ * Služby z kreditu, které ceník smí slíbit (12/2026): AI a překlad vždy, SMS a kontrola katastru jen když je provozovatel
+ * spustil pro všechny (stav „spuštěno“) a mají přístupy ke službě – jinak jsou v ceníku jen v oddílu „Zvažujeme“.
+ * $short = krátké názvy pro souhrn edic.
+ */
+function credit_services_live(bool $short = false): array
+{
+    $out = [$short ? 'AI' : 'AI pomocník a asistent', 'překlad oznámení'];
+    foreach (['sms' => ['SMS', 'SMS'], 'katastr' => ['katastr', 'kontrola katastru']] as $key => [$s, $long]) {
+        if (beta_stage($key) === 'on' && beta_ready($key)) {
+            $out[] = $short ? $s : $long;
+        }
+    }
+    return $out;
+}
 /** Vidí toto společenství funkci? Spuštěnou ano (o edici rozhoduje funkce sama), v betě jen Premium – a jen když je funkce připravená. */
 function beta_visible(string $key): bool
 {

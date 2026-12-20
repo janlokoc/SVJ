@@ -5,11 +5,12 @@ $parked = array_filter($items, fn($t) => $t['parked']);
 $showDone = !empty($showDone);
 $showParked = !empty($showParked);
 $doneCount = count(array_filter($items, fn($t) => $t['ready']));
+$urgent = count(array_filter($open, fn($t) => $t['priority']));   // totéž číslo jako odznak v menu (operator_todo_urgent)
 $list = $showParked ? $parked : ($showDone ? array_filter($items, fn($t) => !$t['parked']) : $open); ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Co je potřeba zařídit</h1>
     <p class="lead">Všechno, co musíte zařídit Vy: účty a smlouvy u externích služeb a nastavení na serveru. Stav web zjistí sám (jakmile údaje vložíte do <code>storage/config.php</code>, položka se změní na „nastaveno“); co poznat nemůže, potvrdíte tlačítkem „Hotovo“. Přístupové údaje patří jen tam – ne do repozitáře, e-mailu ani chatu.</p></header>
-  <p><strong><?= count($open) ?></strong> z <?= count($items) ?> čeká na zařízení. Funkci pak zapnete v <a href="<?= url('/nastaveni') ?>#beta">Nastavení služby → Beta program</a> (beta = jen domy v edici Premium, spuštěno = všichni).</p>
+  <p><?php if ($urgent): ?><strong><?= $urgent ?> <?= $urgent === 1 ? 'naléhavý úkol' : ($urgent < 5 ? 'naléhavé úkoly' : 'naléhavých úkolů') ?></strong> · <?php endif ?><?= count($open) - $urgent ?> ve frontě (dlouhodobé, bez lhůty)<?= $doneCount ? ' · ' . $doneCount . ' hotovo' : '' ?>. V menu se počítají jen naléhavé. Po zařízení funkci zapnete v <a href="<?= url('/nastaveni') ?>#beta">Nastavení služby → Beta program</a> (beta = jen domy v edici Premium, spuštěno = všichni).</p>
   <p class="hint">Postupy na cizích webech (Google, Microsoft, Meta, banky, úřady) jsou podle jejich dokumentace – vyzkoušet je odtud nešlo a jejich obrazovky se mění; když se popis neshoduje, řiďte se jejich průvodcem.</p>
   <p class="zar-toggle">Řazeno od nejnovějšího.
     <?php if ($showDone || $showParked): ?><a href="<?= url('/zarizeni') ?>">Zpět na čekající</a><?php endif ?>

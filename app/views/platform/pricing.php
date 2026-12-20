@@ -21,7 +21,7 @@
   <?php if ($refRwd = pset_int('referral_reward', 0, 100000)): $refWel = welcome_text(pset_int('referral_welcome', 0, 100000), pset_int('referral_welcome_premium', 0, 100000)); ?>
   <div class="ref-promo" id="doporuceni">
     <div><h3>Doporučte nás a ušetřete <?= money_czk($refRwd) ?> za každé společenství</h3>
-      <p>Pošlete svůj odkaz z administrace jinému SVJ. Když si zaplatí edici, dostanete <?= money_czk($refRwd) ?> do kreditu služeb<?= ($rw = pset_int('referral_welcome', 0, 100000)) ? ' a nové společenství také ' . money_czk($rw) : '' ?> – na AI, kontroly katastru, SMS a další služby. Počet doporučení není omezený.</p></div>
+      <p>Pošlete svůj odkaz z administrace jinému SVJ. Když si zaplatí edici, dostanete <?= money_czk($refRwd) ?> do kreditu služeb<?= ($rw = pset_int('referral_welcome', 0, 100000)) ? ' a nové společenství také ' . money_czk($rw) : '' ?> – na <?= e(implode(', ', credit_services_live(true))) ?> a další služby. Počet doporučení není omezený.</p></div>
     <a class="btn" href="<?= url('/doporuceni') ?>">Jak doporučení funguje</a>
   </div>
   <?php endif ?>

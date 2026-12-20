@@ -11,7 +11,7 @@
       <label>Brána <select name="provider"><?php foreach (SMS_PROVIDERS as $k => $label): ?><option value="<?= e($k) ?>"<?= $k === $provider ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
       <?php if ($effective !== $provider): ?><p class="hint"><strong>Zkušební prostředí:</strong> zprávy se jen zapisují do storage/sms-log.jsonl, skutečná SMS neodejde.</p><?php endif ?>
       <?php foreach (['gosms', 'bulkgate'] as $p): $miss = sms_config_missing($p); ?>
-        <p class="hint"><?= e(SMS_PROVIDERS[$p]) ?>: <?= $miss ? 'v storage/config.php chybí <code>' . e(implode('</code>, <code>', array_map(fn($k) => "sms.$k", $miss))) . '</code>' : '<span class="status status-done">klíče jsou v config.php</span>' ?></p>
+        <p class="hint"><?= e(SMS_PROVIDERS[$p]) ?>: <?= $miss ? 'v storage/config.php chybí ' . implode(', ', array_map(fn($k) => '<code>' . e("sms.$k") . '</code>', $miss)) : '<span class="status status-done">klíče jsou v config.php</span>' ?></p>
       <?php endforeach ?>
       <p class="hint">Cena 1 SMS pro společenství: <strong><?= e(str_replace('.', ',', rtrim(rtrim(number_format($price / 100, 2, '.', ''), '0'), '.'))) ?> Kč</strong> bez DPH – změníte ji v <a href="<?= url('/nastaveni#ceny') ?>">Nastavení → Ceník</a>.</p>
       <button class="btn" type="submit">Uložit</button>

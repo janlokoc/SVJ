@@ -134,6 +134,47 @@ if (!$pu) {
         }
         http_response_code(422);
     }
+    // Zapomenuté heslo: odkaz e-mailem (partner_reset_request), stejná odpověď pro existující i neexistující účet.
+    if ($PATH === '/zapomenute-heslo') {
+        $sent = false;
+        if ($METHOD === 'POST') {
+            if ($blocked()) {
+                $error = 'Příliš mnoho pokusů. Zkuste to znovu za 15 minut.';
+                http_response_code(429);
+            } else {
+                $failed();   // omezí rozesílání z jedné adresy (nejvýš několik žádostí za 15 minut)
+                partner_reset_request(post('email'));
+                $sent = true;
+            }
+        }
+        render('partner/login', ['title' => 'Zapomenuté heslo', 'mode' => 'forgot', 'error' => $error, 'sent' => $sent]);
+        exit;
+    }
+    if (preg_match('~^/obnova-hesla/([a-f0-9]{64})$~', $PATH, $rm)) {
+        $u = partner_reset_user($rm[1]);
+        if ($u && $METHOD === 'POST') {
+            $pass = (string) ($_POST['password'] ?? '');
+            if ($problem = password_problem($pass, $u['email'], $u['name'])) {
+                $error = $problem;
+            } elseif ($pass !== (string) ($_POST['password2'] ?? '')) {
+                $error = 'Hesla se neshodují.';
+            } else {
+                // Nové heslo zneplatní dosavadní přihlášení (otisk hesla v relaci). Dvoufázové ověření zůstává zapnuté.
+                pq("UPDATE partner_users SET password_hash = ?, invite_hash = '', invite_expires = '' WHERE id = ?", [password_hash($pass, PASSWORD_DEFAULT), $u['id']]);
+                pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $u['email'], client_ip(), 'Partner: zapomenuté heslo – nastaveno nové heslo', '']);
+                platform_mail($u['email'], 'Heslo do partnerského portálu bylo změněno', "Dobrý den,\n\nheslo k Vašemu účtu v partnerském portálu bylo právě změněno přes odkaz ze zapomenutého hesla.\n\nPokud jste to nebyli Vy, obraťte se hned na provozovatele služby.");
+                if ($u['totp_enabled']) {
+                    session_regenerate_id(true);
+                    $_SESSION['ppending'] = ['id' => (int) $u['id'], 'at' => time()];
+                    redirect('/overeni');
+                }
+                $signIn(pq('SELECT * FROM partner_users WHERE id = ?', [$u['id']])->fetch());
+            }
+            http_response_code(422);
+        }
+        render('partner/login', ['title' => 'Nové heslo', 'mode' => $u ? 'reset' : 'reset-bad', 'error' => $error, 'invitee' => $u]);
+        exit;
+    }
     if ($PATH !== '/' && $PATH !== '/prihlaseni') {
         redirect('/');
     }

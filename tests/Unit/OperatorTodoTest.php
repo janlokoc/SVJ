@@ -210,8 +210,19 @@ final class OperatorTodoTest extends TestCase
         $this->assertTrue($t['manual']);
         $steps = implode(' ', $t['steps']);
         $this->assertStringContainsString('Cloud Text-to-Speech API', $steps);
-        $this->assertStringContainsString('NEVKLÁDEJTE do chatu', $steps);
+        $this->assertStringContainsString('NEVKLÁDEJTE do e-mailu', $steps);
         $this->assertStringContainsString('X-Goog-Api-Key', $steps);
+    }
+
+    /** 12/2026: úkoly jsou pokyny pro provozovatele, ne vzkazy asistenta („pošlete mi do chatu“, „upravím“). */
+    public function testTextsAddressOperatorNotAssistant(): void
+    {
+        foreach (operator_todo() as $k => $t) {
+            $text = $t['title'] . ' ' . $t['why'] . ' ' . implode(' ', $t['steps']);
+            foreach (['/\bchatu?\b/u', '/(^|[\s(„])(mi|mně|mé)([\s:,.–)]|$)/u', '/\b(udělám|upravím|navrhnu|napojím|připravím|vyberu|zkusím|doporučuji|neposoudím|nastavím|doplním|vrátím|sestavím|vyzkouším|doladím)\b/u'] as $re) {
+                $this->assertDoesNotMatchRegularExpression($re, $text, $k);
+            }
+        }
     }
 
     /** Plánovač: stav podle běhu /cron (cron_last) a klíče v config.php; Facebook až po ověření firmy a režimu Živé. */

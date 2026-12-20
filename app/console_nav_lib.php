@@ -15,7 +15,7 @@ const CONSOLE_AREAS = [
     'zakaznici' => ['Zákazníci', 'user', [
         ['/', 'Weby SVJ', ['/svj'], '', ''],
         ['/priprava', 'Příprava webů', [], 'prep', ''],
-        ['/partneri', 'Partneři', [], '', ''],
+        ['/partneri', 'Partneři', [], 'partner_req', ''],
     ]],
     'obchod' => ['Obchod a peníze', 'wallet', [
         ['/obchod', 'Prodej a kontakty', [], '', ''],
@@ -77,6 +77,14 @@ function console_dock_target(string $area, array $counts): string
     }
     return $items[0][0];
 }
+/**
+ * Součet čekajících věcí oblasti – číslo v odznaku menu, ve spodní liště i na kartě oblasti na Přehledu (všude stejné).
+ * Počítá jen klíče položek oblasti, tedy nic z „fronty“ (todo_queue).
+ */
+function console_area_due(string $area, array $counts): int
+{
+    return array_sum(array_map(fn($it) => $it[3] !== '' ? (int) ($counts[$it[3]] ?? 0) : 0, CONSOLE_AREAS[$area][2] ?? []));
+}
 function console_item_active(array $item, string $path): bool
 {
     [$href, , $prefixes, , $part] = $item;
@@ -126,7 +134,9 @@ function console_counts(): array
         'prep' => function_exists('prep_pending_count') ? prep_pending_count() : 0,
         'claimed' => (int) pq("SELECT COUNT(*) FROM payments WHERE status = 'claimed'")->fetchColumn(),
         'reports' => function_exists('reports_open_count') ? reports_open_count() : 0,
-        'todo' => function_exists('operator_todo_open') ? operator_todo_open() : 0,
+        // Do odznaku jen naléhavé úkoly; dlouhodobé (todo_queue) menu ukazuje šedě jako „N ve frontě“.
+        'todo' => function_exists('operator_todo_urgent') ? operator_todo_urgent() : 0,
+        'todo_queue' => function_exists('operator_todo_queue') ? operator_todo_queue() : 0,
         'proposals' => function_exists('proposals_waiting') ? proposals_waiting() : 0,
         'agents' => function_exists('agents_waiting') ? agents_waiting() : 0,
         'law' => $law,
@@ -161,7 +171,7 @@ function console_overview(): array
         [$c['claimed'], $plural($c['claimed'], 'platba čeká na potvrzení', 'platby čekají na potvrzení', 'plateb čeká na potvrzení'), '/platby'],
         [$c['proposals'], $plural($c['proposals'], 'návrh zlepšení čeká na rozhodnutí', 'návrhy zlepšení čekají na rozhodnutí', 'návrhů zlepšení čeká na rozhodnutí'), '/navrhy'],
         [$c['agents'], $plural($c['agents'], 'věc od agentů čeká na Vás (vydání ke schválení)', 'věci od agentů čekají na Vás (vydání ke schválení)', 'věcí od agentů čeká na Vás (vydání ke schválení)'), '/agenti'],
-        [$c['todo'], $plural($c['todo'], 'věc je potřeba zařídit', 'věci je potřeba zařídit', 'věcí je potřeba zařídit'), '/zarizeni'],
+        [$c['todo'], $plural($c['todo'], 'naléhavá věc je potřeba zařídit', 'naléhavé věci je potřeba zařídit', 'naléhavých věcí je potřeba zařídit'), '/zarizeni'],
         [$c['law'], $plural($c['law'], 'kandidát na legislativní novinku', 'kandidáti na legislativní novinku', 'kandidátů na legislativní novinku'), '/legislativa'],
         [$launch, $plural($launch, 'údaj chybí v nastavení před spuštěním', 'údaje chybí v nastavení před spuštěním', 'údajů chybí v nastavení před spuštěním'), '/nastaveni#spusteni'],
         [count($deleting), $plural(count($deleting), 'společenství žádá o smazání webu', 'společenství žádají o smazání webu', 'společenství žádá o smazání webu'), '/'],

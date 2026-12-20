@@ -89,18 +89,8 @@ function konzole_kokpit_items(array $o): array
         $it[] = konzole_kokpit_item('podpora', 'wait', $n($c['proposals'], 'návrh zlepšení čeká', 'návrhy zlepšení čekají', 'návrhů zlepšení čeká') . ' na rozhodnutí',
             'Stavitel staví jen to, co schválíte.', '/navrhy');
     }
-    $rest = 0;
-    $first = null;
-    foreach (function_exists('operator_todo') ? operator_todo() : [] as $t) {
-        if (!$t['ready'] && !$t['parked'] && !$t['priority']) {
-            $rest++;
-            $first ??= (string) $t['title'];
-        }
-    }
-    if ($rest > 0) {
-        $it[] = konzole_kokpit_item('podpora', 'wait', $n($rest, 'věc je', 'věci je', 'věcí je') . ' potřeba zařídit',
-            'Nejnovější: ' . $first . '.', '/zarizeni');
-    }
+    // Dlouhodobé úkoly z „Co je potřeba zařídit“ sem nepatří – nečekají na akci teď; karta Podpora a vývoj je ukáže šedě
+    // jako „N ve frontě“ (stejně jako menu).
     if ($c['law'] > 0) {
         $it[] = konzole_kokpit_item('podpora', 'wait', $n($c['law'], 'kandidát', 'kandidáti', 'kandidátů') . ' na legislativní novinku',
             'Po schválení se novinka ukáže výborům.', '/legislativa');
@@ -162,10 +152,13 @@ function konzole_kokpit_auto(): array
 function konzole_kokpit(array $o): array
 {
     $items = konzole_kokpit_items($o);
+    $c = console_counts();
     $areas = [];
     foreach (KONZOLE_KOKPIT_AREAS as $key => [$label, $href]) {
         $mine = array_values(array_filter($items, fn($i) => $i['area'] === $key));
+        // 'due' = totéž číslo jako odznak oblasti v menu (console_area_due), 'queue' = dlouhodobé úkoly ve frontě.
         $areas[$key] = ['label' => $label, 'href' => $href, 'count' => count($mine), 'top' => $mine[0] ?? null,
+            'due' => console_area_due($key, $c), 'queue' => $key === 'podpora' ? (int) ($c['todo_queue'] ?? 0) : 0,
             'level' => !$mine ? 'ok' : (in_array('must', array_column($mine, 'level'), true) ? 'must' : 'wait')];
     }
     return [

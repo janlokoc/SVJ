@@ -2,7 +2,7 @@
 $k = $kokpit; $light = ['must' => 'must', 'wait' => 'wait', 'ok' => 'done']; ?>
 <section class="kok" aria-label="Kokpit provozovatele">
   <div class="card kok-wait">
-    <div class="dsh-card-head"><h2>Čeká na Vás</h2><?php if ($k['all']): ?><span class="muted">celkem <?= (int) $k['all'] ?></span><?php endif ?></div>
+    <div class="dsh-card-head"><h2>Čeká na Vás</h2></div>
     <?php if (!$k['waiting']): ?>
     <p class="kok-ok"><span class="light light-done" aria-hidden="true"></span> Nic nečeká – hlášení, platby, příprava webů i návrhy jsou vyřízené.</p>
     <?php else: ?>
@@ -20,9 +20,10 @@ $k = $kokpit; $light = ['must' => 'must', 'wait' => 'wait', 'ok' => 'done']; ?>
   <div class="kok-areas">
     <?php foreach ($k['areas'] as $a): ?>
     <a class="card kok-area" href="<?= url($a['top'] ? $a['top']['href'] : $a['href']) ?>">
-      <span class="kok-area-head"><span class="light light-<?= $light[$a['level']] ?>" aria-hidden="true"></span> <strong><?= e($a['label']) ?></strong></span>
+      <span class="kok-area-head"><span class="light light-<?= $light[$a['level']] ?>" aria-hidden="true"></span> <strong><?= e($a['label']) ?></strong><?php if ($a['due']): ?> <span class="admin-count is-due" title="Počet věcí k vyřízení – stejný jako v menu"><?= (int) $a['due'] ?></span><?php endif ?></span>
       <span class="kok-area-state"><?= e(KONZOLE_KOKPIT_LEVEL[$a['level']]) ?></span>
       <span class="kok-area-text"><?= $a['top'] ? e($a['top']['title']) . ($a['count'] > 1 ? ' a další ' . ($a['count'] - 1) : '') : 'Nic k řešení.' ?></span>
+      <?php if ($a['queue']): ?><small class="admin-queue kok-area-queue"><?= (int) $a['queue'] ?> ve frontě</small><?php endif ?>
     </a>
     <?php endforeach ?>
   </div>

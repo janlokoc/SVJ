@@ -4,6 +4,16 @@ $crRows = credit_price_list();
 $crIncluded = [['insolvence', 'Hlídání insolvencí vlastníků', 'Standard i Premium'], ['shromazdeni-online', 'Shromáždění online', 'všechny edice (plně online i hybridně), v rámci limitu shromáždění a hlasování za rok'], ['sso', 'Přihlášení přes Google, Microsoft a Facebook', 'všechny edice']];
 // Veřejně jen „spuštěno“, nebo „připravujeme“: beta (zkouška u vybraných domů Premium) se navenek neprezentuje jako hotová funkce.
 $crTag = fn(string $key) => beta_stage($key) === 'on' && beta_ready($key) ? '' : ' <span class="tag">zvažujeme</span>';
+// Co ještě neběží a má vlastní položku v oddílu „Zvažujeme“ (planned_features), se v tabulce neopakuje (12/2026 – dřív
+// tu bylo např. přihlášení přes Google podruhé). V tabulce zůstává jen to, co lze opravdu objednat.
+$crPlanned = [];
+foreach (planned_features(true) as $pk => $pf) {
+    foreach (PLANNED_BETA[$pk] ?? [] as $b) {
+        $crPlanned[$b] = true;
+    }
+}
+$crRows = array_values(array_filter($crRows, fn($r) => !isset($crPlanned[$r['key']])));
+$crIncluded = array_values(array_filter($crIncluded, fn($r) => !isset($crPlanned[$r[0]])));
 ?>
   <h3 class="lp-sub" id="sluzby">Služby z kreditu a doplňky <small class="vat-tag">ceny bez DPH</small></h3>
   <p class="hint">Služby placené podle spotřeby se strhávají z předplaceného <strong>kreditu služeb</strong> – dobijete ho v administraci od <?= money_czk(CREDIT_TOPUP_MIN) ?> zálohovou fakturou s QR kódem a platí <?= credit_setting('credit_valid_months') ?> měsíců. Nevyčerpaný zůstatek při zrušení služby vrátíme.</p>

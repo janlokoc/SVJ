@@ -115,6 +115,22 @@ final class ModDImportTest extends TestCase
         }
     }
 
+    /** 12/2026: předvolby (odhad) nejsou samostatné volby; bez předvolby se jejich názvy sloupců poznají samy. */
+    public function testPresetNamesWorkWithoutChoosingProgram(): void
+    {
+        $this->assertNull((function () {
+            $syn = ACCT_SYNONYMS['owner'];
+            return in_array('nazev vlastnika', $syn, true) ? 0 : null;
+        })(), 'název je jen v předvolbě DOMSYS');
+        $this->assertSame(1, acct_guess_mapping(['Číslo jednotky', 'Název vlastníka'], ['unit', 'owner'])['owner']);
+        $this->assertSame(3, acct_guess_mapping(['Byt', 'Jméno', 'Zůstatek', 'Saldo'], ['unit', 'owner', 'balance'])['balance'], 'obecné názvy mají přednost');
+        foreach (['partner', 'admin'] as $v) {
+            $html = (string) file_get_contents(dirname(__DIR__, 2) . "/app/views/ext/ucetnictvi/$v.php");
+            $this->assertStringNotContainsString('name="preset"', $html, $v);
+            $this->assertStringNotContainsString('odhad – ověřit na vzorovém exportu', $html, $v);
+        }
+    }
+
     public function testMappingInputRestoreAndExport(): void
     {
         $headers = ['Jednotka', 'Saldo', 'VS'];

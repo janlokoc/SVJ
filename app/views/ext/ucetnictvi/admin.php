@@ -38,7 +38,7 @@
         <?php foreach (ACCT_TARGETS as $k => [$label]): $off = !$platby && $k === 'accounts'; ?><label class="check"><input type="radio" name="target" value="<?= e($k) ?>"<?= $k === ($platby ? 'accounts' : 'units') ? ' checked' : '' ?><?= $off ? ' disabled' : '' ?>> <span><?= e($label) ?><?= $off ? ' <small class="muted">(jen s funkcí Platby na jednotku)</small>' : '' ?></span></label><?php endforeach ?>
       </fieldset>
       <label>Soubor (CSV nebo XLSX, do 5 MB) <input type="file" name="file" accept=".csv,.txt,.xlsx" required></label>
-      <label>Program, ze kterého soubor je <select name="preset"><option value="">jiný / nevím – poznat podle záhlaví</option><?php foreach (ACCT_PRESETS as $k => [$label]): ?><option value="<?= e($k) ?>"><?= e($label) ?> (odhad – ověřit na vzorovém exportu)</option><?php endforeach ?></select></label>
+      <p class="hint">Program, ze kterého soubor je, poznáme podle záhlaví sloupců – funguje pro jakýkoli program. Zkoušíme i obvyklé názvy sloupců z <?= e(implode(', ', array_column(ACCT_PRESETS, 0))) ?>; v náhledu před uložením uvidíte, co se poznalo, a přiřazení můžete opravit.</p>
       <p class="hint">Oddělovač (středník, čárka, tabulátor) a kódování (UTF-8 nebo Windows-1250) poznáme sami. Sloupce odhadneme podle záhlaví (jednotka, vlastník, podíl, záloha/předpis, saldo/stav účtu, VS…) a před uložením je uvidíte v náhledu – nic se neuloží bez Vašeho potvrzení. Předvolby programů jsou jen odhad názvů sloupců.</p>
       <div class="actions"><button class="btn" type="submit">Nahrát a zkontrolovat</button></div>
     </form>

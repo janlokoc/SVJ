@@ -104,3 +104,16 @@ function operator_todo_open(): int
 {
     return count(array_filter(operator_todo(), fn($t) => !$t['ready'] && !$t['parked']));
 }
+/**
+ * Naléhavé úkoly – čekají na akci teď (nejvyšší priorita, OPERATOR_TODO_PRIORITY). Jen ty se počítají do odznaku
+ * v menu konzole a na Přehledu; ostatní čekající úkoly jsou dlouhodobé („ve frontě“, operator_todo_queue()).
+ */
+function operator_todo_urgent(): int
+{
+    return count(array_filter(operator_todo(), fn($t) => !$t['ready'] && !$t['parked'] && $t['priority']));
+}
+/** Dlouhodobé úkoly bez naléhavosti: v menu jen šedý text „N ve frontě“, ne odznak. */
+function operator_todo_queue(): int
+{
+    return count(array_filter(operator_todo(), fn($t) => !$t['ready'] && !$t['parked'] && !$t['priority']));
+}
