@@ -630,9 +630,7 @@ $route('POST', '/admin/zavady/(\d+)/smazat', function (int $id) {
 
 // ---------- Nastavení ----------
 
-const SETTING_KEYS = ['site_name', 'site_title', 'site_accent', 'site_tagline', 'site_full', 'site_unit_prefix', 'site_entrances', 'site_look', 'site_style', 'site_lang', 'site_url', 'intro', 'address', 'ico', 'account', 'forum_note', 'webmaster_email', 'powered_hide', 'mail_from', 'mail_from_name', 'mail_reply_to',
-    'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'invite_kind', 'invite_max', 'invite_days', 'quorum_percent', 'privacy_text', 'site_glass', 'site_festive', 'meeting_negative', 'meeting_negative_ref'];
-const BOOL_SETTINGS = ['powered_hide', 'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'site_glass', 'site_festive', 'meeting_negative'];
+// Klíče a části nastavení webu: app/house_settings_lib.php.
 // ---------- Uvolnění místa: promazání starých příloh závad, zpráv a rozeslaných e-mailů ----------
 
 /** Co jde promazat a kolik toho je: druh => [název, popis, počet, bajtů]. Starší než $months měsíců. */
@@ -702,99 +700,22 @@ $route('POST', '/admin/uvolnit-misto', function () {
 
 $route('GET', '/admin/nastaveni', function () {
     require_admin();
-    render('admin/settings', ['title' => 'Nastavení webu']);
+    // ?cast=vzhled otevře záložku (nebo část) i bez kotvy – app/house_settings_lib.php
+    render('admin/settings', ['title' => 'Nastavení webu', 'open' => house_settings_open(is_string($_GET['cast'] ?? null) ? $_GET['cast'] : '')]);
 });
+// Každá záložka má části s vlastním formulářem: uloží se jen ta část, jejíž Uložit správce stiskl (app/house_settings_lib.php).
 $route('POST', '/admin/nastaveni', function () {
     require_admin();
-    $back = settings_return_path(post('sekce'));   // zpět k části, jejíž tlačítko Uložit správce stiskl (i po chybě)
-    if (post('site_url') !== '' && !preg_match('~^https?://[A-Za-z0-9.\-]+(:\d+)?(/[^\s]*)?$~', post('site_url'))) {
-        flash('Adresa webu musí začínat https:// (např. https://www.vase-svj.cz). Nastavení nebylo uloženo.', 'error');
+    $part = house_settings_post_part($_POST);
+    $back = settings_return_path((string) $part);   // zpět k části, jejíž tlačítko Uložit správce stiskl (i po chybě)
+    $r = house_settings_save($_POST, $_FILES, $part);
+    if ($r['errors']) {
+        flash($r['errors'][0], 'error');
         redirect($back);
     }
-    if (post('mail_from') !== '' && !filter_var(post('mail_from'), FILTER_VALIDATE_EMAIL)) {
-        flash('Adresa odesílatele e-mailů nemá správný tvar. Nastavení nebylo uloženo.', 'error');
-        redirect($back);
-    }
-    if (post('mail_reply_to') !== '' && !filter_var(post('mail_reply_to'), FILTER_VALIDATE_EMAIL)) {
-        flash('Adresa pro odpovědi na e-maily nemá správný tvar. Nastavení nebylo uloženo.', 'error');
-        redirect($back);
-    }
-    if (post('site_name') === '' || post('site_title') === '') {
-        flash('Název společenství a krátký název na web nesmí být prázdné. Nastavení nebylo uloženo.', 'error');
-        redirect($back);
-    }
-    $save = fn(string $k, string $v) => q('INSERT INTO settings (`key`, value) VALUES (?,?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value', [$k, $v]);
-    // Logo: obrázek PNG nebo JPG; staré se při výměně smaže.
-    if (plan_managed() && !plan_has('sablony')) {
-        // Edice Zdarma: bez vlastního loga (případné dřívější logo zůstává uložené a vrátí se s edicí Standard).
-    } elseif (($_FILES['logo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-        $ext = strtolower(pathinfo((string) $_FILES['logo']['name'], PATHINFO_EXTENSION));
-        $up = in_array($ext, ['png', 'jpg', 'jpeg'], true) && (int) $_FILES['logo']['size'] <= 1048576 ? store_upload($_FILES['logo']) : 'Logo musí být obrázek PNG nebo JPG do 1 MB.';
-        if (is_string($up)) {
-            flash($up . ' Nastavení nebylo uloženo.', 'error');
-            redirect($back);
-        }
-        if (preg_match('/^[a-f0-9]{32}\.[a-z]+$/', setting('logo'))) {
-            @unlink(UPLOAD_DIR . '/' . setting('logo'));
-        }
-        $save('logo', $up[0]);
-    } elseif (isset($_POST['logo_remove']) && preg_match('/^[a-f0-9]{32}\.[a-z]+$/', setting('logo'))) {
-        @unlink(UPLOAD_DIR . '/' . setting('logo'));
-        $save('logo', '');
-    }
-    foreach (SETTING_KEYS as $k) {
-        $v = in_array($k, BOOL_SETTINGS, true) ? (isset($_POST[$k]) ? '1' : '0') : post($k);
-        if ($k === 'site_style' && !isset(STYLES[$v])) {
-            $v = 'klasik';
-        }
-        if ($k === 'site_look' && !isset(LOOKS[$v])) {
-            $v = 'les';
-        }
-        // Prémiovou šablonu a barvu jde uložit jen v Premium nebo při běžící zkoušce – dřív šla „vybrat do zásoby“
-        // a správce nevěděl, že web vypadá jinak, než zvolil (11/2026).
-        if (plan_managed() && !plan_has('vzhledy-plus') && (($k === 'site_style' && in_array($v, PREMIUM_STYLES, true)) || ($k === 'site_look' && in_array($v, PREMIUM_LOOKS, true)))) {
-            $v = $k === 'site_style' ? site_style_used() : site_look_used();
-        }
-        if ($k === 'quorum_percent') {
-            $v = (string) max(50, min(99, (int) $v));   // stanovy hranici smí zvýšit, ne snížit (§ 1206 odst. 2 OZ)
-        }
-        if ($k === 'meeting_negative_ref') {
-            $v = mb_substr(trim($v), 0, 200);
-        }
-        if ($k === 'meeting_negative' && $v === '1' && trim(post('meeting_negative_ref')) === '') {
-            $v = '0';   // negativní hlasování jen s odkazem na článek stanov
-            flash('Negativní hlasování („kdo se nepřihlásí, je pro“) jsme nezapnuli – doplňte článek stanov, který ho připouští.', 'error');
-        }
-        if ($k === 'site_lang' && !isset(LANGS[$v])) {
-            $v = 'cs';
-        }
-        $save($k, $v);
-    }
-    if (ai_configured()) {   // volba se ukládá jen tam, kde je pomocník na serveru k dispozici – jinak by se omylem vypnul
-        foreach (['ai_enabled', 'ai_residents', 'ai_house_context', 'ai_assistant_data', 'ai_docread'] as $aiKey) {
-            $save($aiKey, isset($_POST[$aiKey]) ? '1' : '0');
-        }
-        if (plan_has('jazyky')) {
-            $save('ai_translate', isset($_POST['ai_translate']) ? '1' : '0');
-        }
-        if (platform_enabled() && ctype_digit(post('ai_resident_cap'))) {
-            $save('ai_resident_cap', (string) min(100000, (int) post('ai_resident_cap')));
-        }
-        if (platform_enabled() && isset(AI_MODELS[post('ai_model')]) && post('ai_model') !== setting('ai_model')) {
-            $save('ai_model', post('ai_model'));   // model AI pro tento dům – podle něj se účtuje kredit
-            audit('settings_saved', 'Model AI: ' . AI_MODELS[post('ai_model')][0]);
-        }
-    }
-    // Menu: zaškrtnuté části se zobrazují, ostatní se schovají.
-    $shown = (array) ($_POST['features'] ?? []);
-    $save('hidden_features', implode(',', array_values(array_diff(array_keys(FEATURES), $shown))));
-    ext_menu_save(array_map('strval', (array) ($_POST['ext_menu'] ?? [])));   // části z modulů (např. Inzeráty)
-    setting('__reset');
-    aif_tr_queue('intro', 0);   // AI blok F: úvodní text se přeloží, jen když se změnil
-    flash('Nastavení bylo uloženo.');
-    // Tlačítko Uložit u sekce: stránka se po uložení vrátí k ní (viz settings.php).
-    if (preg_match('/^[a-z]{2,20}$/', post('sekce'))) {
-        $_SESSION['settings_saved'] = post('sekce');
+    flash($r['notes'] ? 'Uloženo: ' . $r['label'] . '. ' . implode(' ', $r['notes']) : ($part === null ? 'Nastavení bylo uloženo.' : 'Uloženo: ' . $r['label'] . '.'), $r['notes'] ? 'info' : 'ok');
+    if ($part !== null) {
+        $_SESSION['settings_saved'] = $part;   // poznámka „Uloženo“ u tlačítka části (viz settings.php)
     }
     redirect($back);
 });

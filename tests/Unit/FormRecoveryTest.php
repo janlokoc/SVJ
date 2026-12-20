@@ -197,7 +197,7 @@ final class FormRecoveryTest extends TestCase
         ob_start();
         try {
             // feature_off_page končí exit – vykreslí se jen pohled, jak ho dostane rozvržení
-            $action = ['/admin/nastaveni#menu', 'Zapnout v Nastavení → Menu'];
+            $action = ['/admin/nastaveni#menu', 'Zapnout v Nastavení → Obyvatelé a menu'];
             $title = 'Tato část webu není zapnutá';
             $message = 'Část „Diskuze“ výbor na webu domu nezapnul.';
             require dirname(__DIR__, 2) . '/app/views/error.php';

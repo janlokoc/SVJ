@@ -1153,7 +1153,7 @@ function feature_off_page(string $label, bool $edition = false): never
         : 'Část „' . $label . '“ výbor na webu domu nezapnul, nebo ji dočasně schoval.';
     $msg .= $admin ? '' : ' Pokud ji potřebujete, napište prosím výboru.';
     render('error', ['title' => 'Tato část webu není zapnutá', 'message' => $msg,
-        'action' => $admin ? ($edition ? ['/admin/predplatne#funkce', 'Zobrazit edice a funkce'] : ['/admin/nastaveni#menu', 'Zapnout v Nastavení → Menu']) : null]);
+        'action' => $admin ? ($edition ? ['/admin/predplatne#funkce', 'Zobrazit edice a funkce'] : ['/admin/nastaveni#menu', 'Zapnout v Nastavení → Obyvatelé a menu']) : null]);
     exit;
 }
 function render(string $view, array $data = []): void
@@ -3477,6 +3477,7 @@ require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/console_nav_lib.php';
 require_once __DIR__ . '/console_settings_lib.php';
+require_once __DIR__ . '/house_settings_lib.php';
 require_once __DIR__ . '/partner_nav_lib.php';
 require_once __DIR__ . '/partner_lib.php';
 require_once __DIR__ . '/sales_lib.php';

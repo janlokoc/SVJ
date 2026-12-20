@@ -37,6 +37,6 @@
 
 <h2>Dobré vědět</h2>
 <ul>
-  <li>Funkce je ve všech edicích. Vypnout ji můžete v <strong>Nastavení → Menu</strong> (položka Žádosti obyvatel); obyvatelům pak zmizí z menu.</li>
+  <li>Funkce je ve všech edicích. Vypnout ji můžete v <strong>Nastavení webu</strong>, záložka <strong>Obyvatelé a menu</strong> (položka Žádosti obyvatel); obyvatelům pak zmizí z menu.</li>
   <li>Obsah žádostí vidí jen autor a správci webu. E-mail výboru obsahuje jen druh žádosti, jednotku a jméno, ne vyplněné údaje.</li>
 </ul>

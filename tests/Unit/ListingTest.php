@@ -255,7 +255,7 @@ final class ListingTest extends TestCase
         $root = dirname(__DIR__, 2);
         $this->assertSame('Inzeráty', $GLOBALS['EXT_MENU']['inzeraty'][0]);
         $this->assertStringContainsString("\$GLOBALS['EXT_MENU']", (string) file_get_contents($root . '/app/views/admin/settings.php'));
-        $this->assertStringContainsString('ext_menu_save(', (string) file_get_contents($root . '/app/routes_admin.php'));
+        $this->assertStringContainsString('ext_menu_save(', (string) file_get_contents($root . '/app/house_settings_lib.php'));
         $this->assertTrue(($GLOBALS['EXT_MENU']['inzeraty'][1])(), 'výchozí stav: zapnuto');
         ext_menu_save([]);   // odškrtnuto
         $this->assertFalse(listing_enabled());

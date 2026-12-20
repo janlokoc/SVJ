@@ -12,14 +12,13 @@ final class AiSettingsTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $v = (string) file_get_contents($root . '/app/views/admin/settings.php');
-        $this->assertStringContainsString('<fieldset id="ai">', $v);
+        $this->assertStringContainsString("house_set_form_open('ai')", $v);
         foreach (['ai_enabled', 'ai_residents', 'ai_house_context', 'ai_assistant_data', 'ai_translate', 'ai_docread'] as $k) {
             $this->assertStringContainsString('name="' . $k . '"', $v, $k);
         }
         $this->assertSame(1, substr_count($v, 'name="ai_enabled"'), 'vypínač už není schovaný u pozvánek');
         $this->assertStringContainsString("url('/admin/predplatne#ai-kredity')", $v);
-        $r = (string) file_get_contents($root . '/app/routes_admin.php');
-        $this->assertStringContainsString("['ai_enabled', 'ai_residents', 'ai_house_context', 'ai_assistant_data', 'ai_docread']", $r);
+        $this->assertSame(['ai_enabled', 'ai_residents', 'ai_house_context', 'ai_assistant_data', 'ai_docread'], AI_SETTING_CHECKS);
     }
 
     public function testQuotaErrorOffersCredits(): void

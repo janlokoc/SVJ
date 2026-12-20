@@ -44,7 +44,7 @@ final class GlassyUiTest extends TestCase
         $root = dirname(__DIR__, 2);
         $this->assertMatchesRegularExpression('~\(svetly\|tmavy\|system\|klasicky\|glassy\|vanoce\|bez-ozdob\|snih-malo\|snih-stredne\|snih-hodne\|svetla-zapnout\|svetla-vypnout\)~', (string) file_get_contents($root . '/index.php'));
         $this->assertStringContainsString('name="site_glass"', (string) file_get_contents($root . '/app/views/admin/settings.php'));
-        $this->assertMatchesRegularExpression("~const BOOL_SETTINGS = \[[^]]*'site_glass'~", (string) file_get_contents($root . '/app/routes_admin.php'));
+        $this->assertMatchesRegularExpression("~const BOOL_SETTINGS = \[[^]]*'site_glass'~", (string) file_get_contents($root . '/app/house_settings_lib.php'));
     }
 
     public function testCssHasFallbacks(): void

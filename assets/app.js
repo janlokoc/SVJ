@@ -1113,30 +1113,36 @@ document.querySelectorAll('[data-fill-target]').forEach((b) => b.addEventListene
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(show);
 })();
 
-// Nastavení webu: „Najít v nastavení“ – nechá v rozcestníku i na stránce jen části, kde se hledaný text vyskytuje
-// (bez ohledu na velikost písmen a diakritiku). Bez JavaScriptu pole není vidět a stránka funguje jako dřív.
+// Nastavení webu: „Najít v nastavení“ – při hledání ukáže ze všech záložek jen části, kde se hledaný text vyskytuje
+// (bez ohledu na velikost písmen a diakritiku); po smazání pole se vrátí otevřená záložka. Bez JavaScriptu pole není
+// vidět a všechny části jsou pod sebou. Záložky: skript „data-set-tabs“ níže (stejný jako v konzoli).
 (() => {
   const box = document.querySelector('[data-settings-find]');
   if (!box) return;
   const input = box.querySelector('input');
   const none = document.querySelector('[data-settings-none]');
+  const tabs = document.querySelector('[data-set-tabs]');
   const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const rows = [...box.parentElement.querySelectorAll('li')].map((li) => ({ li, part: document.getElementById(li.querySelector('a').hash.slice(1)) })).filter((r) => r.part);
+  const parts = [...document.querySelectorAll('.set-part')];
+  const reopen = () => { const cur = tabs && tabs.querySelector('[data-set-tab][aria-current]'); if (cur) cur.click(); else parts.forEach((p) => { p.hidden = false; }); };
   const apply = () => {
     const q = norm(input.value.trim());
+    if (none) none.hidden = true;
+    if (q === '') { reopen(); return; }
     let shown = 0;
-    rows.forEach(({ li, part }) => {
-      const hit = q === '' || norm(li.textContent + ' ' + part.textContent).includes(q);
-      li.hidden = part.hidden = !hit;
+    parts.forEach((part) => {
+      const hit = norm(part.textContent + ' ' + (part.dataset.find || '')).includes(q);
+      part.hidden = !hit;
       if (hit) shown++;
     });
+    if (tabs) tabs.classList.add('is-searching');
     if (none) none.hidden = shown > 0;
   };
   box.hidden = false;
   input.addEventListener('input', apply);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
-  // Před uložením se ukáže vše: prohlížeč jinak neumí upozornit na chybně vyplněné pole ve schované části.
-  document.addEventListener('click', (e) => { if (e.target.closest('button[type=submit]') && input.value !== '') { input.value = ''; apply(); } }, true);
+  // Klepnutí na záložku hledání ukončí.
+  if (tabs) tabs.addEventListener('click', (e) => { if (e.target.closest('[data-set-tab]')) { tabs.classList.remove('is-searching'); input.value = ''; if (none) none.hidden = true; } }, true);
 })();
 
 // Zvětšení obrázku (např. snímek u hlášení) v okně nad stránkou. Odkaz na samotný obrázek by ve webu

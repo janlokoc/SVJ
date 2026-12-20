@@ -143,7 +143,7 @@ final class KontaktyVyborTest extends TestCase
         $routes = (string) file_get_contents(self::ROOT . '/app/routes_admin.php');
         $settings = (string) file_get_contents(self::ROOT . '/app/views/admin/settings.php');
         $admin = (string) file_get_contents(self::ROOT . '/app/views/admin/contacts.php');
-        preg_match("/const SETTING_KEYS = \\[[^\\]]*\\]/", $routes, $m);
+        preg_match("/const SETTING_KEYS = \\[[^\\]]*\\]/", (string) file_get_contents(self::ROOT . '/app/house_settings_lib.php'), $m);
         $this->assertStringNotContainsString("'emergency_note'", $m[0], 'uložení Nastavení pravidla nevymaže');
         $this->assertStringNotContainsString('name="emergency_note"', $settings);
         $this->assertStringContainsString("url('/admin/kontakty#havarie')", $settings, 'v Nastavení odkaz na Kontakty');

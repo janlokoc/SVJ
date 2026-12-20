@@ -52,8 +52,8 @@ final class AiModelChoiceTest extends TestCase
             foreach (['name="ai_model"', 'Na co se hodí', 'Čeština', 'Rychlost', 'Běžné použití', 'zvolte Vyvážený'] as $needle) {
                 $this->assertStringContainsString($needle, $view);
             }
-            $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_admin.php');
-            $this->assertStringContainsString("isset(AI_MODELS[post('ai_model')])", $routes, 'uloží se jen model z nabídky');
+            $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/house_settings_lib.php');
+            $this->assertStringContainsString('isset(AI_MODELS[$p(\'ai_model\')])', $routes, 'uloží se jen model z nabídky');
         } finally {
             q("DELETE FROM settings WHERE `key` = 'ai_model'");
             setting('__reset');

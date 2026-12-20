@@ -19,7 +19,7 @@ final class PremiumLookTest extends TestCase
         $this->assertStringContainsString("!\$plusOk && in_array(\$k, PREMIUM_LOOKS, true) ? ' disabled' : ''", $v);
         $this->assertStringContainsString("site_style_used() === \$style ? ' checked'", $v, 'zaškrtnuté je to, co web opravdu používá');
         $this->assertStringNotContainsString('Vybrat je můžete i teď', $v);
-        $r = (string) file_get_contents($root . '/app/routes_admin.php');
+        $r = (string) file_get_contents($root . '/app/house_settings_lib.php');
         $this->assertStringContainsString("plan_managed() && !plan_has('vzhledy-plus') && ((\$k === 'site_style' && in_array(\$v, PREMIUM_STYLES, true))", $r);
         $this->assertStringContainsString('.look-card:has(input:disabled)', (string) file_get_contents($root . '/assets/style.css'));
     }

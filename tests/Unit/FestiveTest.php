@@ -37,7 +37,7 @@ final class FestiveTest extends TestCase
     public function testWiring(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertStringContainsString("'site_glass', 'site_festive', 'meeting_negative'];", (string) file_get_contents($root . '/app/routes_admin.php'), 'ukládá se jako zaškrtávátko');
+        $this->assertStringContainsString("'site_glass', 'site_festive', 'meeting_negative'];", (string) file_get_contents($root . '/app/house_settings_lib.php'), 'ukládá se jako zaškrtávátko');
         $this->assertStringContainsString('vanoce|bez-ozdob', (string) file_get_contents($root . '/index.php'));
         $css = (string) file_get_contents($root . '/assets/style.css');
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce) { .festive-lights i, .festive-chain i, .festive-snow::before, .festive-snow::after { animation: none; }', $css);

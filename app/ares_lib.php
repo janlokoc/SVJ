@@ -179,7 +179,7 @@ function ares_officers(string $raw): array
 {
     $ico = ares_ico($raw);
     if ($ico === null) {
-        return ['ok' => false, 'error' => 'V nastavení webu není platné IČO společenství. Doplňte ho v Nastavení → Údaje o společenství.'];
+        return ['ok' => false, 'error' => 'V nastavení webu není platné IČO společenství. Doplňte ho v Nastavení webu, záložka Dům.'];
     }
     $data = ares_request('/ekonomicke-subjekty-vr/' . $ico);
     if ($data === null) {

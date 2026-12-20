@@ -54,7 +54,7 @@ final class NavrhyMaleDavkaTest extends TestCase
 
     public function testPaidEditionFooterLinkCanBeHidden(): void
     {
-        $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_admin.php');
+        $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/house_settings_lib.php');
         $this->assertMatchesRegularExpression("~const SETTING_KEYS = \\[[^\\]]*'powered_hide'~", $routes);
         $this->assertMatchesRegularExpression("~const BOOL_SETTINGS = \\['powered_hide'~", $routes);
         $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
