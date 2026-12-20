@@ -3,7 +3,7 @@
     "date": "2026-12-20",
     "checks": 60,
     "steps": [
-      "Shromáždění → Svolat shromáždění: shromáždění s programem a přihlašováním se uložilo a otevřela se jeho stránka po krocích.",
+      "Shromáždění → Jen zapsat termín: shromáždění s programem a přihlašováním se uložilo a otevřela se jeho stránka po krocích.",
       "Program se rozdělil na 6 bodů; u 3 bodů, o kterých se rozhoduje, web předvyplnil „hlasuje se“.",
       "U bodu „Zvýšení příspěvku“ jsme doplnili vysvětlení pro vlastníky a znění návrhu usnesení.",
       "Tlačítko „Poslat pozvánku e-mailem“ předvyplnilo pozvánku s odkazem na stránku shromáždění.",
@@ -21,7 +21,7 @@
       "Tlačítko „Připravit hlasování z programu“ otevřelo nové hlasování předvyplněné názvem, úvodním textem, 2 body z programu a lhůtou 15 dní; nic se neuložilo (hlasování jsme nespouštěli).",
       "Formulář „Svolat náhradní shromáždění“ (datum, začátek, potvrzení stanov) založil nový termín se stejným programem a návrhy usnesení; jeho stránka uvádí hranici alespoň 40 % všech hlasů."
     ],
-    "note": "Zákonnou lhůtu pozvánky (15 dní, § 1207 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Stejně tak běh neověřuje právní část oddílu o neusnášeníschopném shromáždění (§ 1206, 1209, 1210, 1211 a 1214 OZ) ani to, co k náhradnímu shromáždění říkají stanovy – zkouší jen, co web nabídne a předvyplní (neověřeno). Že k náhradnímu shromáždění nejde založit další náhradní, hlídá unit test, běh v prohlížeči to nezkoušel; hlasování mimo zasedání běh jen předvyplnil, nespouštěl. Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek."
+    "note": "Lhůtu pozvánky (podle stanov, jinak 30 dní – § 1221 odst. 1 a § 249 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Stejně tak běh neověřuje právní část oddílu o neusnášeníschopném shromáždění (§ 1206, 1209, 1210, 1211 a 1214 OZ) ani to, co k náhradnímu shromáždění říkají stanovy – zkouší jen, co web nabídne a předvyplní (neověřeno). Že k náhradnímu shromáždění nejde založit další náhradní, hlídá unit test, běh v prohlížeči to nezkoušel; hlasování mimo zasedání běh jen předvyplnil, nespouštěl. Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek."
   },
   "svolat-shromazdeni": {
     "date": "2026-12-20",
