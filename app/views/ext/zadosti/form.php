@@ -21,6 +21,7 @@ $needsUnit = zadost_needs_unit($type); ?>
         <?php elseif ($kind === 'number'): ?><input type="number" name="<?= $k ?>" min="0" max="50" value="<?= $val ?>"<?= $r ?>>
         <?php elseif ($kind === 'date'): ?><input type="date" name="<?= $k ?>" value="<?= $val !== '' ? $val : ($req ? date('Y-m-d') : '') ?>"<?= $r ?>>
         <?php elseif ($kind === 'money'): ?><input type="text" inputmode="decimal" name="<?= $k ?>" value="<?= $val ?>"<?= $r ?>>
+        <?php elseif ($kind === 'select' && $k === 'kind'): ?><select name="kind"><?php foreach (ZADOST_RENTAL_KINDS as $rk => $rt): ?><option value="<?= $rk ?>"<?= post('kind') === $rk ? ' selected' : '' ?>><?= e($rt) ?></option><?php endforeach ?></select>
         <?php elseif ($kind === 'tel'): ?><input type="tel" name="<?= $k ?>" value="<?= $val ?>" autocomplete="tel"<?= $r ?>>
         <?php else: ?><input type="text" name="<?= $k ?>" maxlength="200" value="<?= $val ?>"<?= $r ?>><?php endif ?>
         <?php if ($hint !== ''): ?><small class="muted"><?= e($hint) ?></small><?php endif ?></label>

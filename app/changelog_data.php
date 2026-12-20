@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.20.1', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Krátkodobé pronájmy bytů', 'items' => [
+        ['new', 'Vlastník v žádosti „Nahlášení pronájmu nebo podnájmu“ nově vybere, zda byt pronajímá dlouhodobě, nebo krátkodobě turistům, a uvede kontakt pro výbor. Výbor má krátkodobě pronajímané byty s kontakty pohromadě na stránce Žádosti obyvatel – ví, komu volat, když hosté ruší.'],
+    ]],
     ['version' => '2026.12.19.2', 'date' => '2026-12-19', 'title' => 'Stavební řízení: přesnější pravidlo pro pozdní námitky', 'items' => [
         ['fix', 'Stránka Stavební řízení a připomínka v Co je potřeba nově přesně říkají, kdy stavební úřad přihlédne k námitkám podaným po lhůtě: jen tehdy, týkají-li se podkladů doplněných do řízení později (§ 190 odst. 1 stavebního zákona). Dosud uváděly, že „jen výjimečně“.'],
         ['new', 'V Průvodci pro výbory je nový článek Námitky ve stavebním řízení: kdy společenství zastupuje vlastníky jednotek, kdy dává souhlas se stavbou na domě, jak dlouhá je lhůta a co musí námitka obsahovat.'],

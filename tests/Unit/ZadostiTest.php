@@ -161,4 +161,44 @@ final class ZadostiTest extends TestCase
         $this->assertFalse(zadost_enabled());
         $this->assertSame([], ap_src_requests(date('Y-m-d')), 'vypnutá funkce se v úkolech neukazuje');
     }
+
+    /** Návrh #51: krátkodobý pronájem (turisté) – druh pronájmu a kontakt pro výbor, přehled pronajímaných bytů. */
+    public function testShortTermRentalNotice(): void
+    {
+        rental_ready();
+        q('DELETE FROM unit_rental');
+        try {
+            $this->assertStringContainsString('kontakt', (string) zadost_create($this->owner, 'podnajem', $this->unit, ['kind' => 'short', 'from' => '2027-01-01', 'contact' => '']));
+            $this->assertStringContainsString('Kdo v bytě bydlí', (string) zadost_create($this->owner, 'podnajem', $this->unit, ['kind' => 'long', 'tenant' => '', 'from' => '2027-01-01', 'persons' => '2']));
+            $this->assertIsString(zadost_create($this->owner, 'podnajem', $this->unit, ['kind' => 'hack', 'tenant' => 'X', 'from' => '2027-01-01', 'persons' => '1']));
+
+            $z = $this->approve(zadost_create($this->owner, 'podnajem', $this->unit, ['kind' => 'short', 'from' => '2027-01-01', 'contact' => '+420 601 234 567 (správce pronájmu)']));
+            $this->assertSame('approved', $z['status']);
+            $this->assertContains(['Druh pronájmu', 'Krátkodobý pronájem (turisté, ubytování)'], zadost_rows($z), 'druh se ukazuje česky, ne jako interní hodnota');
+            $r = rental_get($this->unit);
+            $this->assertSame('short', $r['kind']);
+            $this->assertSame('+420 601 234 567 (správce pronájmu)', $r['contact']);
+            $this->assertStringContainsString('Krátkodobý pronájem', unit_facts($this->unit)['sublet']);
+            $this->assertSame([$this->unit], array_map('intval', array_column(rental_list('short'), 'unit_id')));
+            $this->loginAs('admin');
+            $rows = [];
+            $f = 'cekaji';
+            $pending = 0;
+            $enabled = true;
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/zadosti/admin.php';
+            $html = (string) ob_get_clean();
+            foreach (['Krátkodobě pronajímané byty', '+420 601 234 567', '§ 1177', '§ 1184', 'nejméně 30 dnů'] as $needle) {
+                $this->assertStringContainsString($needle, $html);
+            }
+
+            // Dlouhodobý nájem bez kontaktu (dosavadní formulář bez volby druhu) zůstává funkční a krátkodobý příznak zruší.
+            $this->approve(zadost_create($this->owner, 'podnajem', $this->unit, ['tenant' => 'Jana Ukázková', 'from' => '2027-02-01', 'to' => '', 'persons' => '2']));
+            $this->assertSame('long', rental_get($this->unit)['kind']);
+            $this->assertSame([], rental_list('short'));
+            $this->assertSame('Jana Ukázková, od 1. 2. 2027, osob 2', unit_facts($this->unit)['sublet']);
+        } finally {
+            q('DELETE FROM unit_rental');
+        }
+    }
 }

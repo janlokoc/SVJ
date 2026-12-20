@@ -24,7 +24,7 @@ const ZADOST_TYPES = [
     'telefon' => ['Změna telefonu', 'osobni', 'all', true, 'Nové telefonní číslo pro výbor a správu domu.'],
     'adresa' => ['Změna doručovací adresy', 'osobni', 'owner', true, 'Adresa, na kterou Vám společenství posílá písemnosti (pozvánky, vyúčtování).'],
     'osoby' => ['Počet osob v bytě', 'byt', 'all', true, 'Přihlášení nebo odhlášení osob – podle počtu osob se rozúčtovávají některé služby.'],
-    'podnajem' => ['Nahlášení podnájmu', 'byt', 'owner', true, 'Byt pronajímáte: kdo v něm bydlí, od kdy a kolik osob.'],
+    'podnajem' => ['Nahlášení pronájmu nebo podnájmu', 'byt', 'owner', true, 'Byt pronajímáte dlouhodobě, nebo krátkodobě (turistům, ubytování přes internet): od kdy, kolik osob a komu může výbor volat, když se v bytě něco děje.'],
     'zaloha' => ['Změna zálohy', 'byt', 'owner', true, 'Žádost o vyšší nebo nižší měsíční zálohu (např. po vyúčtování).'],
     'ucet' => ['Účet pro přeplatek', 'byt', 'owner', true, 'Číslo účtu, na který Vám společenství pošle přeplatek z vyúčtování.'],
     'dokumenty' => ['Odeslání dokumentů', 'byt', 'all', false, 'Smlouva, doklad, plná moc nebo jiný dokument pro výbor a správu domu.'],
@@ -33,6 +33,8 @@ const ZADOST_TYPES = [
     'obecny' => ['Obecný požadavek', 'dum', 'all', false, 'Cokoli dalšího – dotaz, návrh, žádost o souhlas (např. se stavební úpravou).'],
 ];
 const ZADOST_MAX = 3000;
+/** Druh pronájmu v žádosti „podnajem“ (návrh #51). Bez volby (dřívější formulář) = dlouhodobý. */
+const ZADOST_RENTAL_KINDS = ['long' => 'Dlouhodobý nájem nebo podnájem', 'short' => 'Krátkodobý pronájem (turisté, ubytování)'];
 
 $GLOBALS['EXT_RESIDENT_NAV']['/zadosti'] = ['Žádosti', fn() => zadost_enabled()];
 $GLOBALS['EXT_ADMIN_NAV']['/admin/zadosti'] = ['Žádosti obyvatel', 'Dům a lidé'];
@@ -139,8 +141,10 @@ function zadost_fields(string $type): array
         'telefon' => ['phone' => ['Nové telefonní číslo', 'tel', true, 'Např. +420 601 234 567.']],
         'adresa' => ['address' => ['Nová doručovací adresa', 'textarea', true, 'Ulice a číslo, PSČ a obec (případně stát).']],
         'osoby' => ['persons' => ['Počet osob v bytě', 'number', true, 'Včetně dětí. Bez jmen – stačí počet.'], 'from' => ['Platí od', 'date', true, '']],
-        'podnajem' => ['tenant' => ['Kdo v bytě bydlí', 'text', true, 'Jméno nájemce (nebo firmy).'], 'from' => ['Od', 'date', true, ''], 'to' => ['Do', 'date', false, 'Nechte prázdné, je-li nájem na dobu neurčitou.'],
-            'persons' => ['Počet osob', 'number', true, '']],
+        'podnajem' => ['kind' => ['Druh pronájmu', 'select', false, ''],
+            'tenant' => ['Kdo v bytě bydlí', 'text', false, 'Jméno nájemce (nebo firmy). U krátkodobého pronájmu nevyplňujte.'], 'from' => ['Od', 'date', true, ''], 'to' => ['Do', 'date', false, 'Nechte prázdné, je-li nájem na dobu neurčitou.'],
+            'persons' => ['Počet osob', 'number', false, 'U krátkodobého pronájmu nejvyšší počet hostů najednou.'],
+            'contact' => ['Kontakt pro výbor', 'text', false, 'Telefon na Vás nebo na správce pronájmu, který vyřeší problém s hosty. U krátkodobého pronájmu povinné. Vidí jen výbor.']],
         'zaloha' => ['amount' => ['Nová měsíční záloha (Kč)', 'money', true, ''], 'reason' => ['Důvod', 'textarea', false, 'Např. po vyúčtování, změna počtu osob.']],
         'ucet' => ['account' => ['Číslo účtu', 'text', true, 'Ve tvaru 123456789/0800 nebo IBAN.']],
         'dokumenty' => ['subject' => ['Co posíláte', 'text', true, 'Např. nájemní smlouva, plná moc.'], 'text' => ['Poznámka', 'textarea', false, '']],
@@ -201,6 +205,19 @@ function zadost_validate(string $type, array $in): array
     }
     if ($type === 'ucet' && isset($v['account']) && function_exists('cz_iban') && cz_iban($v['account']) === null) {
         $err[] = 'Číslo účtu není platné (zkontrolujte číslo i kód banky).';
+    }
+    if ($type === 'podnajem') {
+        $kind = ($v['kind'] ?? '') === '' ? 'long' : $v['kind'];
+        if (!isset(ZADOST_RENTAL_KINDS[$kind])) {
+            $err[] = 'Vyberte druh pronájmu.';
+        } elseif ($kind === 'short' && ($v['contact'] ?? '') === '') {
+            $err[] = 'U krátkodobého pronájmu vyplňte kontakt pro výbor.';
+        } elseif ($kind === 'long' && ($v['tenant'] ?? '') === '') {
+            $err[] = 'Vyplňte pole „Kdo v bytě bydlí“.';
+        } elseif ($kind === 'long' && ($v['persons'] ?? '') === '') {
+            $err[] = 'Vyplňte pole „Počet osob“.';
+        }
+        $v['kind'] = $kind;
     }
     if ($type === 'podnajem' && ($v['to'] ?? '') !== '' && ($v['from'] ?? '') !== '' && $v['to'] < $v['from']) {
         $err[] = 'Konec podnájmu je dřív než začátek.';
@@ -311,6 +328,7 @@ function zadost_rows(array $z): array
         }
         $out[] = [$label, match ($kind) {
             'date' => cz_date($x),
+            'select' => ZADOST_RENTAL_KINDS[$x] ?? $x,
             'money' => number_format((float) $x, (float) $x == floor((float) $x) ? 0 : 2, ',', "\u{a0}") . "\u{a0}Kč",
             default => $x,
         }];
@@ -369,8 +387,13 @@ function zadost_apply(array $z): string
             unit_facts_set($uid, ['persons' => (int) $v['persons'], 'persons_from' => $v['from']]);
             return 'počet osob u jednotky ' . $z['unit'] . ': ' . (int) $v['persons'];
         case 'podnajem':
-            unit_facts_set($uid, ['sublet' => mb_substr($v['tenant'] . ', od ' . cz_date($v['from']) . (($v['to'] ?? '') !== '' ? ' do ' . cz_date($v['to']) : '') . ', osob ' . (int) $v['persons'], 0, 300)]);
-            return 'podnájem u jednotky ' . $z['unit'];
+            $short = ($v['kind'] ?? 'long') === 'short';
+            $period = 'od ' . cz_date($v['from']) . (($v['to'] ?? '') !== '' ? ' do ' . cz_date($v['to']) : '');
+            unit_facts_set($uid, ['sublet' => mb_substr($short
+                ? 'Krátkodobý pronájem ' . $period . (($v['persons'] ?? '') !== '' ? ', nejvýše ' . (int) $v['persons'] . ' hostů' : '') . ', kontakt: ' . $v['contact']
+                : $v['tenant'] . ', ' . $period . ', osob ' . (int) $v['persons'] . (($v['contact'] ?? '') !== '' ? ', kontakt: ' . $v['contact'] : ''), 0, 300)]);
+            rental_set($uid, $short ? 'short' : 'long', (string) ($v['contact'] ?? ''), (string) $v['from'], (string) ($v['to'] ?? ''));
+            return ($short ? 'krátkodobý pronájem' : 'podnájem') . ' u jednotky ' . $z['unit'];
         case 'zaloha':
             if (val('SELECT 1 FROM unit_accounts WHERE unit_id = ?', [$uid])) {
                 q('UPDATE unit_accounts SET prescribed = ? WHERE unit_id = ?', [(float) $v['amount'], $uid]);
@@ -432,4 +455,44 @@ function zadost_notify_author(array $z): void
     if (function_exists('push_notify')) {
         push_notify([(int) $z['user_id']], site('name'), 'Žádost ' . $state . ': ' . ZADOST_TYPES[$z['type']][0], '/zadosti/' . $z['id']);
     }
+}
+
+// ---------- Pronajímané byty (návrh #51): druh pronájmu a kontakt pro výbor ze schválené žádosti ----------
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'rental_ready', 'tables' => ['unit_rental']];
+function rental_ready(?PDO $pdo = null): void
+{
+    static $done = [];
+    $pdo ??= db();
+    if (isset($done[spl_object_id($pdo)])) {
+        return;
+    }
+    $done[spl_object_id($pdo)] = true;
+    $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
+    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'unit_rental'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'unit_rental'")->fetch();
+    if (!$exists) {
+        $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
+        $pdo->exec('CREATE TABLE unit_rental (unit_id ' . ($mysql ? 'INT' : 'INTEGER') . " NOT NULL PRIMARY KEY, kind {$s(10)}, contact {$s(200)}, since {$s(10)}, until {$s(10)}, updated_at {$s(19)})"
+            . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));
+    }
+}
+function rental_set(int $unitId, string $kind, string $contact, string $since, string $until): void
+{
+    rental_ready();
+    q('DELETE FROM unit_rental WHERE unit_id = ?', [$unitId]);
+    q('INSERT INTO unit_rental (unit_id, kind, contact, since, until, updated_at) VALUES (?,?,?,?,?,?)',
+        [$unitId, isset(ZADOST_RENTAL_KINDS[$kind]) ? $kind : 'long', mb_substr($contact, 0, 200), $since, $until, date('Y-m-d H:i:s')]);
+}
+function rental_get(int $unitId): ?array
+{
+    rental_ready();
+    return one('SELECT * FROM unit_rental WHERE unit_id = ?', [$unitId]) ?: null;
+}
+/** Pronajímané jednotky (volitelně jen jeden druh), které pronájem ještě neukončily. */
+function rental_list(string $kind = '', ?string $today = null): array
+{
+    rental_ready();
+    $today ??= date('Y-m-d');
+    $rows = all("SELECT r.*, un.entrance, un.number FROM unit_rental r JOIN units un ON un.id = r.unit_id WHERE (r.until = '' OR r.until >= ?)" . ($kind !== '' ? ' AND r.kind = ?' : '') . ' ORDER BY un.entrance, un.number',
+        $kind !== '' ? [$today, $kind] : [$today]);
+    return $rows;
 }
