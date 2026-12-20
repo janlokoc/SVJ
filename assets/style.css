@@ -3759,3 +3759,15 @@ td.is-debt small { display: block; font-weight: 400; }
 .lpx-video-home { margin: 0 0 2rem; }
 .lpx-compare { margin: 1rem 0 .4rem; }
 .lpx-compare small { display: block; margin-top: .25rem; }
+
+/* Menu přihlášeného obyvatele ve skupinách (12/2026): na počítači rozbalovací nabídky, v telefonu nadpisy nad položkami. */
+.site-nav .nav-hint { display: block; font-size: .8rem; font-weight: 500; opacity: .8; }
+@media (max-width: 1100px) {
+  html .site-header .site-nav .nav-more.nav-group > details > summary { cursor: default; padding: 1rem .9rem .3rem; border-radius: 0; background: transparent; color: var(--ink); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; opacity: .75; }
+  html .site-header .site-nav .nav-more.nav-group > details > summary::after { display: none; }
+  html:is([data-style="vecna"], [data-style="cedule"]) .site-header .site-nav .nav-more.nav-group > details > summary { color: var(--on-primary); }   /* barevná hlavička */
+  html .site-header .site-nav .nav-more.nav-group > details > ul { padding-left: 0; }
+  .site-nav .nav-group summary .nav-count { display: none; }   /* počet je u položky (Zprávy) hned pod nadpisem */
+  .site-nav .nav-group + li:not(.nav-group) { margin-top: .5rem; }
+}
+@media (min-width: 1101px) and (max-width: 1300px) { .site-nav > ul > li > a, .site-nav .nav-group > details > summary { padding-inline: .55rem; } .site-nav .nav-group > details > summary { gap: .25rem; } }

@@ -140,13 +140,24 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu"><?= icon('menu') ?><span>Menu</span></button>
     <nav class="site-nav" id="hlavni-menu" aria-label="Hlavní menu">
       <ul>
-        <?php foreach ($nav as $href => $label): ?>
-          <li><a href="<?= url($href) ?>"<?= $active($href) ? ' aria-current="page"' : '' ?>><?= $label ?></a></li>
-        <?php endforeach ?>
-        <?php if ($more): $moreActive = (bool) array_filter(array_keys($more), $active) || str_starts_with($path, '/terminy'); ?>
-          <li class="nav-more"><details<?= $moreActive ? ' class="is-active"' : '' ?>><summary>Pro obyvatele<?= $chatUnread + $caseUnread ? ' <span class="nav-count" title="Nepřečtené zprávy">' . ($chatUnread + $caseUnread) . '</span>' : '' ?></summary>
-            <ul><?php foreach ($more as $href => $label): ?><li><a href="<?= url($href) ?>"<?= $active($href) ? ' aria-current="page"' : '' ?>><?= $label ?><?= $href === '/zpravy' && $chatUnread ? ' <span class="nav-count">' . $chatUnread . '</span>' : '' ?><?= $href === '/byt' && $caseUnread ? ' <span class="nav-count">' . $caseUnread . '</span>' : '' ?></a></li><?php endforeach ?></ul>
-          </details></li>
+        <?php if ($u): /* Přihlášený obyvatel: Úvod a čtyři skupiny (resident_nav_groups), „Můj byt“ první; na počítači rozbalovací nabídky, v telefonu nadpisy. */
+          $navCount = fn(string $href): int => ($href === '/zpravy' ? $chatUnread : 0) + ($href === '/byt' ? $caseUnread : 0); ?>
+          <?php if (isset($nav['/'])): ?><li><a href="<?= url('/') ?>"<?= $active('/') ? ' aria-current="page"' : '' ?>><?= $nav['/'] ?></a></li><?php endif ?>
+          <?php foreach (resident_nav_groups($nav + $more) as $group => $items):
+            $groupActive = (bool) array_filter(array_keys($items), $active) || ($group === 'Dům' && str_starts_with($path, '/terminy'));
+            $groupCount = array_sum(array_map($navCount, array_keys($items))); ?>
+            <?php if (count($items) === 1): $href = array_key_first($items); /* jediná položka: rovnou odkaz, ne nabídka s jedním řádkem */ ?>
+              <li><a href="<?= url($href) ?>"<?= $active($href) ? ' aria-current="page"' : '' ?>><?= $items[$href] ?><?= $navCount($href) ? ' <span class="nav-count">' . $navCount($href) . '</span>' : '' ?></a></li>
+            <?php else: ?>
+              <li class="nav-more nav-group"><details<?= $groupActive ? ' class="is-active"' : '' ?>><summary><?= $group ?><?= $groupCount ? ' <span class="nav-count" title="Nepřečtené zprávy">' . $groupCount . '</span>' : '' ?></summary>
+                <ul><?php foreach ($items as $href => $label): $hint = resident_nav_hint($href, $u); ?><li><a href="<?= url($href) ?>"<?= $active($href) ? ' aria-current="page"' : '' ?>><?= $hint !== '' ? '<span class="nav-label">' . $label . '</span><small class="nav-hint">' . $hint . '</small>' : $label ?><?= $navCount($href) ? ' <span class="nav-count">' . $navCount($href) . '</span>' : '' ?></a></li><?php endforeach ?></ul>
+              </details></li>
+            <?php endif ?>
+          <?php endforeach ?>
+        <?php else: ?>
+          <?php foreach ($nav as $href => $label): ?>
+            <li><a href="<?= url($href) ?>"<?= $active($href) ? ' aria-current="page"' : '' ?>><?= $label ?></a></li>
+          <?php endforeach ?>
         <?php endif ?>
       </ul>
       <div class="nav-user">

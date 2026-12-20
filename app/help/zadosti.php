@@ -1,7 +1,7 @@
 <p>Obyvatelé tu výboru oznamují změny a o něco žádají: nový telefon nebo doručovací adresu, počet osob v bytě, podnájem, změnu zálohy, účet pro přeplatek, dokumenty nebo cokoli dalšího. Žádost má stav, který obyvatel vidí. Po schválení výborem se změna <strong>sama zapíše do evidence</strong> – nemusíte ji přepisovat ručně.</p>
 
 <h2>1. Co obyvatel vyplní</h2>
-<p>Přihlášený obyvatel najde v menu <strong>Žádosti</strong>. Formuláře jsou ve skupinách <em>Osobní</em>, <em>Byt nebo nebytový prostor</em> a <em>Dům</em>; pod nimi je seznam <strong>Odeslaných žádostí</strong> se stavem (čeká na vyřízení, schváleno s datem, vráceno).</p>
+<p>Přihlášený obyvatel najde v menu <strong>Hlášení a žádosti → Žádosti</strong>. Formuláře jsou ve skupinách <em>Osobní</em>, <em>Byt nebo nebytový prostor</em> a <em>Dům</em>; pod nimi je seznam <strong>Odeslaných žádostí</strong> se stavem (čeká na vyřízení, schváleno s datem, vráceno).</p>
 <?= help_fig('zadosti-1-prehled.jpg', 'Žádosti v telefonu: formuláře ve skupinách.') ?>
 <ul>
   <li><strong>Vlastník</strong> může podat všechny žádosti. <strong>Nájemník</strong> jen ty, které se ho týkají: změnu telefonu, počet osob v bytě, odeslání dokumentů a obecný požadavek – změnu zálohy, podnájem, doručovací adresu ani účet pro přeplatek ne.</li>

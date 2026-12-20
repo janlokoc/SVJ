@@ -9,6 +9,8 @@ declare(strict_types=1);
  */
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/vyuctovani'] = ['Vyúčtování služeb', 'Provoz domu'];
+// Menu obyvatele (skupina Můj byt): jen vlastník, kterému bylo vyúčtování doručeno – stejná podmínka jako odkaz v Můj účet.
+$GLOBALS['EXT_RESIDENT_NAV']['/vyuctovani'] = ['Moje vyúčtování', fn() => plan_has('vyuctovani') && ($u = user()) && ($u['kind'] ?? '') === 'owner' && (bool) modf_items_for_user($u)];
 $GLOBALS['EXT_ADMIN_NAV']['/admin/plan-oprav'] = ['Plán oprav a fond', 'Provoz domu'];
 $GLOBALS['EXT_ADMIN_NAV']['/admin/smlouvy'] = ['Smlouvy a pojištění', 'Provoz domu'];
 

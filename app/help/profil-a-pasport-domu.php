@@ -59,7 +59,7 @@
 
 <h2>3. Revize domu pro vlastníky</h2>
 <p>Na stránce <strong>Profil domu</strong> je pod otázkami samostatný rámeček <em>Ukázat revize vlastníkům</em>. Zaškrtněte <em>Obyvatelé vidí přehled revizí</em> a klikněte na <em>Uložit</em> (tlačítko v tomto rámečku, ne Uložit profil domu). Ve výchozím stavu je přehled <strong>vypnutý</strong>.</p>
-<p>Po zapnutí přibude přihlášeným obyvatelům v nabídce <em>Pro obyvatele</em> stránka <strong>Revize domu</strong>. U každé revize z Vaší evidence na ní je:</p>
+<p>Po zapnutí přibude přihlášeným obyvatelům v menu ve skupině <em>Dům</em> stránka <strong>Revize domu</strong>. U každé revize z Vaší evidence na ní je:</p>
 <ul>
   <li><strong>název revize</strong> – přesně tak, jak ho máte v evidenci, proto do názvu nepište nic interního;</li>
   <li>datum, kdy proběhla <strong>naposledy</strong>, a <strong>další termín</strong>;</li>

@@ -1676,4 +1676,10 @@ return [
     'Mobilem v sále hlasuje vlastník, kterého výbor v prezenci zapsal jako přítomného osobně s hlasováním mobilem.' => 'Mobilom v sále hlasuje vlastník, ktorého výbor v prezencii zapísal ako prítomného osobne s hlasovaním mobilom.',
     '{} Stáhnout vyúčtování' => '{} Stiahnuť vyúčtovanie',
     'Zatím žádné.' => 'Zatiaľ žiadne.',
+    // Menu obyvatele ve skupinách (12/2026)
+    'Hlášení a žádosti' => 'Hlásenia a žiadosti',
+    'Závady v domě' => 'Poruchy v dome',
+    'společné prostory – řeší výbor' => 'spoločné priestory – rieši výbor',
+    'uvnitř bytu – píšete vlastníkovi' => 'vnútri bytu – píšete vlastníkovi',
+    'uvnitř bytu – píšete nájemníkovi' => 'vnútri bytu – píšete nájomníkovi',
 ];

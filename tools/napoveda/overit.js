@@ -141,6 +141,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     step('Zapsali jsme vyvěšení pozvánky 10 dní předem – web upozornil, že lhůta 15 dní nebyla dodržena.');
     await admin.evaluate(() => window.scrollTo(0, 0)); await shot(admin.locator('main'), 'shrom-0-prehled.jpg', 1100);
 
+    check(await owner.locator('#hlavni-menu .nav-group:has(summary:has-text("Hlasování")) a[href$="/shromazdeni"]').count() === 1, 'vlastník má v menu Hlasování → Shromáždění');
     await owner.goto(T + '/terminy/' + evId);
     check(owner.url().endsWith('/shromazdeni/' + evId), 'dosavadní adresa /terminy/{id} vede na stránku shromáždění');
     check(await owner.locator('details.page-help:not([open])').count() === 1 && (await owner.textContent('details.page-help .page-help-body')).includes('potvrďte účast nebo plnou moc'), 'nápověda k této stránce i pro obyvatele');
@@ -149,7 +150,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const pdf = path.join(STORE, 'plna-moc.pdf'); fs.writeFileSync(pdf, '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
     await owner.setInputFiles('.proxy-upload input[type=file]', pdf); await owner.click('.proxy-upload button[type=submit]');
     check((await text(owner)).includes('Nahráno: plna-moc.pdf'), 'vlastník nahrál plnou moc');
-    check(!!(await owner.$('a:has-text("Vytisknout plnou moc")')), 'odkaz na předvyplněnou plnou moc'); step('Vlastník (menu Shromáždění) zvolil zastoupení a nahrál podepsanou plnou moc.');
+    check(!!(await owner.$('a:has-text("Vytisknout plnou moc")')), 'odkaz na předvyplněnou plnou moc'); step('Vlastník (menu Hlasování → Shromáždění) zvolil zastoupení a nahrál podepsanou plnou moc.');
     await shot(owner.locator('.rsvp-card').first(), 'shrom-2-prihlaska.jpg');
     const ownerUnit = await owner.getAttribute('.rsvp-card input[name=unit_id]', 'value');
 
@@ -488,7 +489,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await lpClean(adm); await lpShot(adm, 'rok-vyboru.jpg');
     await adm.goto(T + '/admin/data-domu'); check((await text(adm, 'main')).includes('Export všech dat domu'), 'Data a smlouva pro stránku Bezpečnost'); await lpShot(adm, 'data-domu.jpg');
     const phone = await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(phone, who.owner); await phone.goto(T + '/'); await lpShot(phone, 'telefon.jpg');
-    // Můj byt v telefonu (úvodní stránka, část Pro obyvatele).
+    // Můj byt v telefonu (úvodní stránka služby, část Pro obyvatele).
     await phone.goto(T + '/muj-byt'); check((await text(phone, 'main')).includes('Můj byt'), 'Můj byt pro snímek na úvodní stránce'); await lpShot(phone, 'muj-byt.jpg');
     // Tablet: výbor na shromáždění odklikává prezenci na iPadu.
     // iPad na ležato (1180 × 820): prezence se součtem podílů.
@@ -2311,12 +2312,12 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const zUnit = sql(`SELECT unit_id FROM user_units WHERE user_id = ${ownerId} ORDER BY unit_id LIMIT 1`);
       run('DELETE FROM zadosti; DELETE FROM unit_facts;');
       await owner.goto(T + '/');
-      check(!!(await owner.$('a[href$="/zadosti"]')), 'obyvatel má v menu Žádosti');
+      check(await owner.locator('#hlavni-menu .nav-group:has(summary:has-text("Hlášení a žádosti")) a[href$="/zadosti"]').count() === 1, 'obyvatel má v menu Hlášení a žádosti → Žádosti');
       await owner.goto(T + '/zadosti');
       const tiles = await text(owner);
       check(['Osobní', 'Změna telefonu', 'Počet osob v bytě', 'Nahlášení pronájmu nebo podnájmu', 'Změna zálohy', 'Účet pro přeplatek', 'Odeslání dokumentů', 'Obecný požadavek', 'Odeslané žádosti'].every((x) => tiles.includes(x)), 'přehled formulářů ve skupinách');
       await shot(owner.locator('main'), 'zadosti-1-prehled.jpg', 1400);
-      step('Vlastník v menu otevřel Žádosti: formuláře ve skupinách Osobní, Byt nebo nebytový prostor a Dům a pod nimi Odeslané žádosti.');
+      step('Vlastník v menu Hlášení a žádosti otevřel Žádosti: formuláře ve skupinách Osobní, Byt nebo nebytový prostor a Dům a pod nimi Odeslané žádosti.');
       await owner.click('a.zad-tile:has-text("Počet osob v bytě")');
       await owner.fill('[name=persons]', '3'); await owner.fill('[name=from]', '2027-01-01');
       await shot(owner.locator('main form'), 'zadosti-2-formular.jpg');
@@ -2570,14 +2571,14 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check((await flash(admin)).includes('Přihlášení obyvatelé teď vidí přehled revizí') && await admin.isChecked('[name=revize_public]'), 'přehled pro vlastníky zapnut: ' + await flash(admin));
       const on = await owner.goto(T + '/revize-domu');
       const ot = await text(owner);
-      check(on.status() === 200 && ot.includes(mTitle) && ot.includes('Naposledy') && ot.includes('Další termín') && ot.includes('Blíží se') && await owner.locator('#hlavni-menu a[href$="/revize-domu"]').count() === 1, 'vlastník vidí název revize a data, stránka je v nabídce: ' + ot.slice(0, 300));
+      check(on.status() === 200 && ot.includes(mTitle) && ot.includes('Naposledy') && ot.includes('Další termín') && ot.includes('Blíží se') && await owner.locator('#hlavni-menu .nav-group:has(summary:has-text("Dům")) a[href$="/revize-domu"]').count() === 1, 'vlastník vidí název revize a data, stránka je v menu ve skupině Dům: ' + ot.slice(0, 300));
       check(!ot.includes('Elektro Ukázka') && !ot.includes('Interní poznámka') && await owner.locator('main .revdom a').count() === 0, 'vlastník nevidí dodavatele ani poznámku a stránka nemá odkazy na protokoly');
       await shot(owner.locator('main'), 'profil-3-vlastnik.jpg', 1100);
       const anon = await (await b.newContext({ locale: 'cs-CZ' })).newPage();
       await anon.goto(T + '/revize-domu');
       check(anon.url().includes('/prihlaseni') && !(await text(anon, 'body')).includes(mTitle), 'nepřihlášený návštěvník skončí na přihlášení: ' + anon.url());
       await anon.context().close();
-      step('Ve výchozím stavu vlastník stránku Revize domu neotevřel (404) a v nabídce ji neměl. Po zaškrtnutí „Obyvatelé vidí přehled revizí“ ji měl v nabídce Pro obyvatele a viděl název revize, datum poslední revize, další termín a stav (u revize s termínem za 20 dní „Blíží se“); dodavatele ani poznámku výboru stránka neobsahovala. Nepřihlášeného návštěvníka web poslal na přihlášení.');
+      step('Ve výchozím stavu vlastník stránku Revize domu neotevřel (404) a v nabídce ji neměl. Po zaškrtnutí „Obyvatelé vidí přehled revizí“ ji měl v menu ve skupině Dům a viděl název revize, datum poslední revize, další termín a stav (u revize s termínem za 20 dní „Blíží se“); dodavatele ani poznámku výboru stránka neobsahovala. Nepřihlášeného návštěvníka web poslal na přihlášení.');
       await admin.uncheck('[name=revize_public]');
       await Promise.all([admin.waitForNavigation(), admin.click(pubForm + ' button[type=submit]')]);
       check((await flash(admin)).includes('Přehled revizí obyvatelé nevidí') && (await owner.goto(T + '/revize-domu')).status() === 404, 'po vypnutí stránka zase neexistuje');

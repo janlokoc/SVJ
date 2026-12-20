@@ -10,7 +10,7 @@
 <p class="callout">Lhůtu 15 dní přede dnem konání uvádíme podle § 1207 odst. 1 občanského zákoníku; stanovy mohou určit delší. <strong>Neověřeno</strong> – právní výklad ověřovací běh neověřuje, ověřte ho ve stanovách.</p>
 
 <h2>2. Vlastníci se přihlásí a nahrají plnou moc</h2>
-<p>Vlastník najde shromáždění v menu <strong>Pro obyvatele → Shromáždění</strong> (starší odkazy na Termíny vedou tamtéž). Zvolí, zda přijde, nebo ho zastoupí zmocněnec. U zastoupení si vytiskne předvyplněnou plnou moc, podepíše ji a <strong>nahraje sken nebo fotografii</strong>. Na shromáždění zmocněnec stejně přinese papírový originál.</p>
+<p>Vlastník najde shromáždění v menu <strong>Hlasování → Shromáždění</strong> (starší odkazy na Termíny vedou tamtéž). Zvolí, zda přijde, nebo ho zastoupí zmocněnec. U zastoupení si vytiskne předvyplněnou plnou moc, podepíše ji a <strong>nahraje sken nebo fotografii</strong>. Na shromáždění zmocněnec stejně přinese papírový originál.</p>
 <?= help_fig('shrom-2-prihlaska.jpg', 'Pohled vlastníka na telefonu: zastoupení a nahraná plná moc.') ?>
 <p>Přehled přihlášek je v kroku <em>Před shromážděním</em> pod <strong>Přihlášky</strong>.</p>
 

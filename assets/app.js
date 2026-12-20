@@ -24,12 +24,17 @@ if (toggle && nav) {
     if (e.key !== 'Escape' || !nav.classList.contains('is-open')) return;
     nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); lock(); toggle.focus();
   });
-  // Rozbalená podnabídka (Pro obyvatele) se v menu hned ukáže celá.
-  nav.querySelectorAll('.nav-more details').forEach((d) => d.addEventListener('toggle', () => {
-    if (!d.open || !narrow.matches) return;
-    // posunout jen samotné menu, ne stránku: rozbalená část dole, nadpis podnabídky ale nesmí zmizet nahoře
-    requestAnimationFrame(() => { const n = nav.getBoundingClientRect(), r = d.getBoundingClientRect(); const by = Math.min(r.bottom - n.bottom, r.top - n.top); if (by > 0) nav.scrollBy({ top: by, behavior: 'smooth' }); });
-  }));
+  // Skupiny menu obyvatele (Můj byt, Dům…): v telefonu jsou to nadpisy, položky jsou vidět vždy; na počítači rozbalovací nabídky.
+  const groups = nav.querySelectorAll('.nav-group details');
+  const syncGroups = () => groups.forEach((d) => { d.open = narrow.matches; d.querySelector('summary').tabIndex = narrow.matches ? -1 : 0; });
+  syncGroups();
+  narrow.addEventListener('change', syncGroups);
+  groups.forEach((d) => d.querySelector('summary').addEventListener('click', (e) => { if (narrow.matches) e.preventDefault(); }));
+  // Na počítači Escape zavře otevřenou nabídku a vrátí zaměření na její název.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || narrow.matches) return;
+    nav.querySelectorAll('.nav-more details[open]').forEach((d) => { d.open = false; if (d.contains(document.activeElement)) d.querySelector('summary').focus(); });
+  });
 }
 
 // Potvrzení před nevratnými akcemi (mazání, reset hesla)
@@ -219,8 +224,8 @@ if (adminFind) {
     if (home) home.hidden = words.length > 0 && !norm(home.textContent).includes(words.join(' '));
   });
 }
-// Rozbalovací nabídka „Pro obyvatele“ se zavře kliknutím mimo ni
-document.addEventListener('click', (e) => { document.querySelectorAll('.nav-more details[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });
+// Rozbalovací nabídka menu obyvatele se na počítači zavře kliknutím mimo ni
+document.addEventListener('click', (e) => { if (window.matchMedia('(max-width: 1100px)').matches) return; document.querySelectorAll('.nav-more details[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });   // v telefonu jsou skupiny menu otevřené pořád
 
 // Registrace: adresa webu se navrhne z názvu společenství a průběžně se ověřuje, zda je volná
 document.querySelectorAll('input[data-slug-check]').forEach((slug) => {

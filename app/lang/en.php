@@ -1676,4 +1676,10 @@ return [
     'Mobilem v sále hlasuje vlastník, kterého výbor v prezenci zapsal jako přítomného osobně s hlasováním mobilem.' => 'Voting by mobile phone in the hall is for owners whom the committee registered at check-in as present in person and voting by mobile phone.',
     '{} Stáhnout vyúčtování' => '{} Download the statement',
     'Zatím žádné.' => 'None yet.',
+    // Menu obyvatele ve skupinách (12/2026)
+    'Hlášení a žádosti' => 'Reports and requests',
+    'Závady v domě' => 'Faults in the building',
+    'společné prostory – řeší výbor' => 'shared areas – handled by the committee',
+    'uvnitř bytu – píšete vlastníkovi' => 'inside the flat – you write to the owner',
+    'uvnitř bytu – píšete nájemníkovi' => 'inside the flat – you write to the tenant',
 ];

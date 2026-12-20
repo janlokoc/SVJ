@@ -1676,4 +1676,10 @@ return [
     'Mobilem v sále hlasuje vlastník, kterého výbor v prezenci zapsal jako přítomného osobně s hlasováním mobilem.' => 'Biểu quyết bằng điện thoại tại hội trường dành cho chủ sở hữu được ban quản trị ghi nhận tại bàn đăng ký là có mặt trực tiếp và biểu quyết bằng điện thoại.',
     '{} Stáhnout vyúčtování' => '{} Tải bản quyết toán',
     'Zatím žádné.' => 'Chưa có.',
+    // Menu obyvatele ve skupinách (12/2026)
+    'Hlášení a žádosti' => 'Báo cáo và yêu cầu',
+    'Závady v domě' => 'Hư hỏng trong tòa nhà',
+    'společné prostory – řeší výbor' => 'khu vực chung – ban quản trị xử lý',
+    'uvnitř bytu – píšete vlastníkovi' => 'bên trong căn hộ – bạn viết cho chủ căn hộ',
+    'uvnitř bytu – píšete nájemníkovi' => 'bên trong căn hộ – bạn viết cho người thuê',
 ];

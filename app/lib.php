@@ -2149,6 +2149,49 @@ function print_source_css(string $path, ?string $today = null): string
         . '  @bottom-right { content: url(' . $q('data:image/svg+xml;base64,' . base64_encode((string) $svg)) . "); vertical-align: middle; text-align: right; }\n"
         . '  @bottom-left { content: ' . $q($text) . "; font-size: 8pt; color: #444; vertical-align: middle; }\n}\n";
 }
+/**
+ * Menu přihlášeného obyvatele (12/2026): čtyři skupiny, „Můj byt“ první. Položka, která tu chybí (nový modul),
+ * spadne do skupiny Dům. Co obyvatel nevidí (vypnuté, mimo edici, nájemník…), rozhoduje layout.php ještě před seskupením.
+ */
+const RESIDENT_NAV_GROUPS = [
+    'Můj byt' => ['/muj-byt', '/platby', '/odecty', '/vyuctovani'],
+    'Dům' => ['/aktuality', '/terminy', '/dokumenty', '/galerie', '/kontakty', '/hospodareni', '/revize-domu', '/uklid', '/zpravy', '/diskuze', '/inzeraty', '/asistent'],
+    'Hlášení a žádosti' => ['/zavady', '/byt', '/zadosti', '/rezervace'],
+    'Hlasování' => ['/hlasovani', '/ankety', '/shromazdeni'],
+];
+/** Popisky v menu obyvatele, které se liší od názvu stránky – dvě „Závady“ musí být na první pohled k rozeznání. */
+const RESIDENT_NAV_LABELS = ['/zavady' => 'Závady v domě', '/byt' => 'Závady v bytě'];
+/**
+ * Položky menu obyvatele [adresa => název] rozdělené do skupin RESIDENT_NAV_GROUPS; prázdné skupiny vynechá.
+ * @return array<string, array<string, string>> [název skupiny => [adresa => název položky]]
+ */
+function resident_nav_groups(array $items): array
+{
+    $groups = array_fill_keys(array_keys(RESIDENT_NAV_GROUPS), []);
+    foreach (RESIDENT_NAV_GROUPS as $group => $hrefs) {
+        foreach ($hrefs as $href) {
+            if (isset($items[$href])) {
+                $groups[$group][$href] = RESIDENT_NAV_LABELS[$href] ?? $items[$href];
+                unset($items[$href]);
+            }
+        }
+    }
+    unset($items['/']);   // Úvod zůstává samostatně před skupinami
+    foreach ($items as $href => $label) {
+        $groups['Dům'][$href] = RESIDENT_NAV_LABELS[$href] ?? $label;
+    }
+    return array_filter($groups);
+}
+/** Krátké vysvětlení pod položkou menu obyvatele (kam hlášení půjde); '' = bez vysvětlení. */
+function resident_nav_hint(string $href, ?array $u = null): string
+{
+    $u ??= user();
+    return match ($href) {
+        '/zavady' => 'společné prostory – řeší výbor',
+        '/byt' => ($u['kind'] ?? 'owner') === 'tenant' ? 'uvnitř bytu – píšete vlastníkovi' : 'uvnitř bytu – píšete nájemníkovi',
+        default => '',
+    };
+}
 /** Základní položky menu administrace (moduly přidávají další přes $GLOBALS['EXT_ADMIN_NAV']). */
 const ADMIN_NAV_BASE = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Statistiky správy', '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/zpravy' => 'E-maily', '/admin/shromazdeni' => 'Shromáždění', '/admin/terminy' => 'Termíny',
     '/admin/hlasovani' => 'Hlasování', '/admin/ankety' => 'Ankety', '/admin/ukoly' => 'Úkoly a usnesení', '/admin/dodavatele' => 'Dodavatelé', '/admin/platby' => 'Platby na jednotku',

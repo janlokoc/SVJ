@@ -1676,4 +1676,10 @@ return [
     'Mobilem v sále hlasuje vlastník, kterého výbor v prezenci zapsal jako přítomného osobně s hlasováním mobilem.' => 'З мобільного в залі голосує власник, якого комітет під час реєстрації записав як присутнього особисто з голосуванням з мобільного.',
     '{} Stáhnout vyúčtování' => '{} Завантажити розрахунок',
     'Zatím žádné.' => 'Поки що немає.',
+    // Menu obyvatele ve skupinách (12/2026)
+    'Hlášení a žádosti' => 'Повідомлення та заявки',
+    'Závady v domě' => 'Несправності в будинку',
+    'společné prostory – řeší výbor' => 'спільні приміщення – вирішує правління',
+    'uvnitř bytu – píšete vlastníkovi' => 'усередині квартири – пишете власникові',
+    'uvnitř bytu – píšete nájemníkovi' => 'усередині квартири – пишете орендареві',
 ];
