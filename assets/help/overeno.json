@@ -158,10 +158,13 @@
   },
   "hlasovani-per-rollam": {
     "date": "2026-12-20",
-    "checks": 24,
+    "checks": 31,
     "steps": [
       "Pole Ověření hlasu nabízí žádné / kód z e-mailu (výchozí) / kód z SMS; Bank iD bez nastavení u provozovatele web nenabídne.",
+      "Lhůta 15 dní a většina všech hlasů jsou předvyplněné podle zákona. Tlačítko Náhled pro vlastníka otevřelo v nové záložce hlasování tak, jak ho uvidí vlastník; nic se neuložilo.",
+      "Uložit a spustit hlasování se zaškrtnutým Oznámit e-mailem vlastníkům hlasování spustilo a rovnou poslalo oznámení 8 vlastníkům s odkazem na hlasování.",
       "Při lhůtě 9 dní web upozornil na 15 dní podle § 1211, při hranici 40 % na většinu všech hlasů podle § 1214; lhůta pak vrácena na 15 dní.",
+      "Vlastník na úvodní stránce klepl na „Hlasování čeká na Váš hlas“ a otevřel se rovnou hlasovací formulář.",
       "Vlastník odeslal hlas, přišel mu e-mail s kódem; bez kódu se hlas neuložil, kód platí 10 minut, špatný kód ubral pokus (zbývají 4 z 5), správný hlas uložil.",
       "S ověřením „kód z SMS“ přišel druhému vlastníkovi kód v SMS a po jeho zadání se hlas uložil.",
       "S volbou „žádné“ se hlas uložil hned po odeslání, bez kódu.",
