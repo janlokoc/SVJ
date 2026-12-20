@@ -127,7 +127,7 @@ final class AutopilotTest extends TestCase
         $this->assertArrayNotHasKey('shromazdeni', $k, 'svolané shromáždění');
         $this->assertArrayNotHasKey('zaverka:2030', $k);
         $url = ap_meeting_url($today);
-        $this->assertStringStartsWith('/admin/terminy/novy?autopilot=1&datum=2031-06-09', $url);
+        $this->assertStringStartsWith('/admin/shromazdeni/svolat?datum=2031-06-09', $url);
         $this->assertStringContainsString('Schválení účetní závěrky za rok 2030', ap_meeting_program($today));
         $this->assertStringContainsString('Zahájení', ap_meeting_program($today));
     }

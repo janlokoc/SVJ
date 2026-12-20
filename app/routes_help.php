@@ -9,6 +9,7 @@
 const HELP = [
     'import-z-katastru' => ['Import jednotek z katastru', 'Jak z Nahlížení do katastru nemovitostí naráz založit jednotky s vlastníky a podíly.', false, ['/admin/jednotky']],
     'shromazdeni' => ['Shromáždění od pozvánky po zápis', 'Svolání a program po bodech, přihlášky a plné moci, prezence, hlasování kartami po skupinách i mobilem v sále, zápis a jeho zveřejnění.', false, ['/admin/shromazdeni', '/admin/terminy']],
+    'svolat-shromazdeni' => ['Svolat shromáždění ve čtyřech krocích', 'Průvodce od data po rozeslanou pozvánku: kdy a kde, program s obvyklými body, podklady a pozvánka e-mailem všem vlastníkům. Lhůta pozvánky a co musí pozvánka obsahovat.', false, ['/admin/shromazdeni/svolat']],
     'upozorneni-do-telefonu' => ['Web na ploše telefonu a upozornění', 'Jak si web přidat na plochu jako aplikaci a zapnout upozornění na displej (iPhone i Android).', true, ['/muj-ucet']],
     'fio-banka' => ['Fio banka: účty, faktury a příkazy k podpisu', 'Token Fio API, víc účtů a zůstatky, párování příchozích i odchozích plateb, faktury k podpisu v bance a automatické upomínky.', false, ['/admin/banka', '/admin/vydaje', '/admin/platby']],
     'ucet-jine-banky' => ['Účet u jiné banky a starší pohyby z Fio', 'Výpis z jiné banky (CAMT.053, MT940, GPC, CSV) do Bankovních účtů a stažení pohybů starších než 90 dní z Fio – třeba pro zprávu o hospodaření za celý rok.', false, ['/admin/banka']],

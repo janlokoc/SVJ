@@ -102,12 +102,12 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const text = async (page, sel = 'main') => (await page.textContent(sel)).replace(/\s+/g, ' ');
 
     // ---------- Shromáždění ----------
-    begin('shromazdeni', 'Zákonnou lhůtu pozvánky (15 dní, § 1207 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Stejně tak běh neověřuje právní část oddílu o neusnášeníschopném shromáždění (§ 1206, 1209, 1210, 1211 a 1214 OZ) ani to, co k náhradnímu shromáždění říkají stanovy – zkouší jen, co web nabídne a předvyplní (neověřeno). Že k náhradnímu shromáždění nejde založit další náhradní, hlídá unit test, běh v prohlížeči to nezkoušel; hlasování mimo zasedání běh jen předvyplnil, nespouštěl. Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek.');
+    begin('shromazdeni', 'Lhůtu pozvánky (podle stanov, jinak 30 dní – § 1221 odst. 1 a § 249 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Stejně tak běh neověřuje právní část oddílu o neusnášeníschopném shromáždění (§ 1206, 1209, 1210, 1211 a 1214 OZ) ani to, co k náhradnímu shromáždění říkají stanovy – zkouší jen, co web nabídne a předvyplní (neověřeno). Že k náhradnímu shromáždění nejde založit další náhradní, hlídá unit test, běh v prohlížeči to nezkoušel; hlasování mimo zasedání běh jen předvyplnil, nespouštěl. Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek.');
     const date = new Date(Date.now() + 10 * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
     const shToday = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
     await admin.goto(T + '/admin/shromazdeni');
-    await admin.click('a:has-text("Svolat shromáždění")');
-    check(admin.url().includes('/admin/terminy/novy?druh=shromazdeni') && await admin.isChecked('[name=assembly]'), 'Svolat shromáždění otevře formulář shromáždění');
+    await admin.click('header a:has-text("Jen zapsat termín")');   // celé svolání s pozvánkou ověřuje návod svolat-shromazdeni
+    check(admin.url().includes('/admin/terminy/novy?druh=shromazdeni') && await admin.isChecked('[name=assembly]'), 'Jen zapsat termín otevře formulář shromáždění');
     await admin.fill('[name=title]', 'Řádné shromáždění vlastníků'); await admin.fill('[name=event_date]', date); await admin.fill('[name=event_time]', '18:00'); await admin.fill('[name=place]', 'Kočárkárna');
     check(await admin.isChecked('[name=rsvp]'), 'sběr přihlášek je u shromáždění zapnutý');
     await admin.fill('[name=program]', '- Zahájení shromáždění\n- Volba zapisovatele\n- Schválení účetní závěrky za rok 2026\nPodklady jsou v Dokumentech.\n- Zvýšení příspěvku do fondu oprav na 50 Kč/m²\n- Diskuze\n- Ukončení shromáždění');
@@ -117,7 +117,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const evId = sql("SELECT id FROM events WHERE title = 'Řádné shromáždění vlastníků'");
     check(!!evId && admin.url().endsWith('/admin/shromazdeni/' + evId), 'po uložení se otevřela stránka shromáždění: ' + admin.url());
     check(sql(`SELECT kind FROM events WHERE id = ${evId}`) === 'shromazdeni', 'uloženo jako shromáždění');
-    step('Shromáždění → Svolat shromáždění: shromáždění s programem a přihlašováním se uložilo a otevřela se jeho stránka po krocích.');
+    step('Shromáždění → Jen zapsat termín: shromáždění s programem a přihlašováním se uložilo a otevřela se jeho stránka po krocích.');
     const pts = await admin.$$eval('#program .assembly-points li', (x) => x.map((y) => y.textContent.replace(/\s+/g, ' ').trim()));
     check(pts.length === 6 && pts.filter((t) => t.includes('hlasuje se')).length === 3 && !pts.some((t) => /^(Zahájení|Diskuze|Ukončení).*hlasuje se/.test(t)), 'program rozdělen na 6 bodů, 3 k hlasování: ' + pts.join(' | '));
     step('Program se rozdělil na 6 bodů; u 3 bodů, o kterých se rozhoduje, web předvyplnil „hlasuje se“.');
@@ -331,6 +331,115 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     for (const t of ['meeting_points', 'meeting_meta', 'event_presence']) run(`DELETE FROM ${t} WHERE event_id IN (${ev2}, ${sub2})`);
     run(`DELETE FROM events WHERE id IN (${ev2}, ${sub2})`);
     fs.mkdirSync(path.join(ROOT, 'assets/landing'), { recursive: true });
+
+    // ---------- Svolat shromáždění (průvodce ve čtyřech krocích) ----------
+    begin('svolat-shromazdeni', 'Lhůtu a povinný obsah pozvánky (§ 1221 odst. 1, § 249 odst. 1 a § 1207 odst. 2 občanského zákoníku) jsme ověřili v textu zákona na zakonyprolidi.cz (znění od 1. 1. 2026), ne tímto během; jak se pravidla pro spolek „přiměřeně“ použijí na konkrétní společenství a co vyžadují jeho stanovy, běh neověřuje (neověřeno). AI pomocníka (uspořádání programu, napsání pozvánky) běh nezkoušel – volá cizí službu a platí se z kreditu. Doručení e-mailů do schránek běh neověřuje: zprávy se zapisují do souboru a běh kontroluje adresáty, předmět a text. Nahraný podklad je smyšlený soubor PDF.');
+    const svDay = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    const svMail0 = mailLen();
+    // Horní část vysokého formuláře (celá stránka, výřez v souřadnicích stránky).
+    const svShotTop = async (loc, file, h) => {
+      await loc.page().evaluate(() => window.scrollTo(0, 0));
+      const bb = await loc.boundingBox();
+      await loc.page().screenshot({ path: path.join(OUT, file), type: 'jpeg', quality: 72, fullPage: true, clip: { x: bb.x, y: bb.y, width: bb.width, height: Math.min(bb.height, h) } });
+    };
+    await admin.goto(T + '/admin/shromazdeni');
+    await admin.click('header a:has-text("Svolat shromáždění")');
+    check(admin.url().endsWith('/admin/shromazdeni/svolat'), 'Shromáždění → Svolat shromáždění otevře průvodce: ' + admin.url());
+    check(await admin.inputValue('[name=event_date]') === svDay(30) && await admin.inputValue('[name=event_time]') === '18:00', 'datum předvyplněné 30 dní dopředu, začátek 18:00');
+    check(await admin.inputValue('[name=notice_days]') === '15', 'lhůta podle stanov předvyplněná 15 dní');
+    check((await text(admin, '.svolani-steps')).includes('1 Kdy a kde') && (await text(admin, '.svolani-steps')).includes('4 Pozvánka'), 'průvodce ukazuje čtyři kroky');
+    step('Shromáždění → Svolat shromáždění otevřelo průvodce se čtyřmi kroky; datum je předvyplněné 30 dní dopředu, začátek 18:00 a lhůta podle stanov 15 dní.');
+    await admin.fill('[name=title]', 'Shromáždění vlastníků – jaro'); await admin.fill('[name=place]', 'Společenská místnost, vchod A');
+    await shot(admin.locator('main form'), 'svolat-1-kdy.jpg', 1100);
+    await admin.fill('[name=event_date]', svDay(10));
+    await admin.click('main form button[type=submit]');
+    const svWarn = await text(admin, 'main');
+    check(svWarn.includes('Krátká lhůta') && svWarn.includes('jen 10 dní') && sql("SELECT COUNT(*) FROM events WHERE title = 'Shromáždění vlastníků – jaro'") === '0', 'datum 10 dní dopředu: upozornění a nic se neuložilo');
+    check(await admin.locator('[name=short_ok]').count() === 1, 'uložit jde jen s potvrzením „Rozumím“');
+    await shot(admin.locator('.svolani-warn'), 'svolat-1b-lhuta.jpg');
+    step('Datum 10 dní dopředu: web shromáždění neuložil a ukázal upozornění „Krátká lhůta“ s potvrzením „Rozumím, datum chci ponechat“.');
+    await admin.fill('[name=event_date]', svDay(30)); await admin.check('[name=short_ok]');   // potvrzení nevadí – lhůta je teď dodržená
+    await admin.click('main form button[type=submit]');
+    const svId = sql("SELECT id FROM events WHERE title = 'Shromáždění vlastníků – jaro'");
+    check(!!svId && admin.url().endsWith(`/admin/shromazdeni/${svId}/svolat/2`), 'po uložení pokračuje krok Program: ' + admin.url());
+    check(sql(`SELECT kind || '|' || event_date || '|' || event_time || '|' || place || '|' || rsvp FROM events WHERE id = ${svId}`) === `shromazdeni|${svDay(30)}|18:00|Společenská místnost, vchod A|1`, 'uloženo jako shromáždění (events) s datem, časem, místem a přihláškami');
+    step('Po opravě data na 30 dní dopředu se shromáždění uložilo (stejný záznam jako ze sekce Shromáždění) a průvodce pokračoval programem.');
+    // Krok 2: obvyklé body
+    const svPoint = (t) => admin.locator('fieldset.assembly-point', { has: admin.locator(`input[name^=title][value="${t}"]`) });
+    check(await admin.locator('fieldset.assembly-point input[name^=include]').count() >= 6, 'obvyklé body se zaškrtávátkem Zařadit');
+    check(await svPoint('Zahájení a kontrola usnášeníschopnosti').locator('input[name^=include]').isChecked() && await svPoint('Závěr').locator('input[name^=include]').isChecked() && !(await svPoint('Volba členů výboru').locator('input[name^=include]').isChecked()), 'zahájení a závěr zaškrtnuté, volba výboru ne');
+    const svChair = svPoint('Volba předsedajícího, zapisovatele a ověřovatele zápisu');
+    await svChair.locator('details').evaluate((d) => { d.open = true; });
+    check((await svChair.locator('input[name^=motion]').inputValue()).includes('[doplnit]'), 'u volby předsedajícího je předvyplněný návrh usnesení s místy [doplnit]');
+    await svChair.locator('input[name^=motion]').fill('Shromáždění volí předsedajícím Janu Novákovou, zapisovatelem Petra Malého a ověřovatelem zápisu Evu Horákovou.');
+    const svBoard = svPoint('Volba členů výboru');
+    await svBoard.locator('input[name^=include]').check();
+    await svBoard.locator('details').evaluate((d) => { d.open = true; }); await svBoard.locator('input[name^=motion]').fill('Shromáždění volí členy výboru Janu Novákovou a Petra Malého.');
+    for (const t of ['Schválení účetní závěrky za rok', 'Zpráva o hospodaření a správě domu za rok', 'Rozpočet a výše příspěvků']) {
+      const f = admin.locator('fieldset.assembly-point', { has: admin.locator(`input[name^=title][value^="${t}"]`) }).locator('input[name^=include]');
+      if (await f.isChecked()) await f.uncheck();
+    }
+    const svOwn = admin.locator('fieldset.assembly-point.is-empty').first();
+    await svOwn.locator('input[name^=title]').fill('Výměna oken ve společných prostorách'); await svOwn.locator('input[name^=vote]').check();
+    await svOwn.locator('details').evaluate((d) => { d.open = true; }); await svOwn.locator('input[name^=motion]').fill('Shromáždění schvaluje výměnu oken ve společných prostorách za nejvýše 240 000 Kč z fondu oprav.');
+    await svShotTop(admin.locator('main form'), 'svolat-2-program.jpg', 1250);
+    await admin.click('button:has-text("Uložit a pokračovat na podklady")');
+    check(admin.url().endsWith(`/admin/shromazdeni/${svId}/svolat/3`), 'krok Podklady: ' + admin.url());
+    const svPts = sql(`SELECT group_concat(title || '/' || vote, ' | ') FROM (SELECT title, vote FROM meeting_points WHERE event_id = ${svId} ORDER BY sort, id)`);
+    check(svPts === 'Zahájení a kontrola usnášeníschopnosti/0 | Volba předsedajícího, zapisovatele a ověřovatele zápisu/1 | Volba členů výboru/1 | Výměna oken ve společných prostorách/1 | Různé a diskuze/0 | Závěr/0', 'program po bodech v meeting_points: ' + svPts);
+    step('Program: obvyklé body (zahájení, volba předsedajícího, zapisovatele a ověřovatele, diskuze, závěr) byly předem zaškrtnuté; přidali jsme volbu výboru a vlastní bod, vynechali závěrku a rozpočet. Uložilo se 6 bodů, 3 k hlasování; vlastní bod se zařadil před diskuzi a závěr.');
+    // Krok 3: podklady
+    const svPdf = path.join(STORE, 'Nabidka_okna_2027.pdf'); fs.writeFileSync(svPdf, '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
+    const svDoc = await admin.locator('#svolani-docs input[name="documents[]"]').first().getAttribute('value');
+    await admin.locator('#svolani-docs input[name="documents[]"]').first().check();
+    await admin.setInputFiles('input[name="files[]"]', svPdf);
+    check(await admin.inputValue('select[name=visibility]') === 'owners', 'nové podklady jsou předvyplněné „Jen vlastníci“');
+    await shot(admin.locator('main form'), 'svolat-3-podklady.jpg', 1000);
+    await admin.click('button:has-text("Uložit a pokračovat na pozvánku")');
+    check(admin.url().endsWith(`/admin/shromazdeni/${svId}/svolat/4`), 'krok Pozvánka: ' + admin.url());
+    const svNew = sql(`SELECT d.id || '|' || d.title || '|' || d.category || '|' || d.owners_only FROM documents d JOIN event_documents ed ON ed.document_id = d.id WHERE ed.event_id = ${svId} AND d.original_name = 'Nabidka_okna_2027.pdf'`);
+    check(/\|Nabidka okna 2027\|nabidky\|1$/.test(svNew) && sql(`SELECT COUNT(*) FROM event_documents WHERE event_id = ${svId}`) === '2' && sql(`SELECT COUNT(*) FROM event_documents WHERE event_id = ${svId} AND document_id = ${svDoc}`) === '1', 'podklady připojené ke shromáždění (event_documents), nový dokument v Dokumentech: ' + svNew);
+    step('Podklady: vybraný dokument a nahraný soubor se připojily ke shromáždění; soubor je v Dokumentech jako „Nabidka okna 2027“, kategorie Nabídky a projekty, Jen vlastníci.');
+    // Krok 4: pozvánka
+    const svBody = await admin.inputValue('textarea[name=body]');
+    check(svBody.includes('Společenská místnost, vchod A') && svBody.includes('v 18:00') && svBody.includes('- Výměna oken ve společných prostorách') && svBody.includes('Návrh usnesení: Shromáždění schvaluje výměnu oken') && svBody.includes('- Nabidka okna 2027') && svBody.includes(`/shromazdeni/${svId}`), 'pozvánka složená z kroků 1–3: ' + svBody.slice(0, 400));
+    check(await admin.locator('.svolani-checklist li.is-ok').count() === 4 && await admin.locator('.svolani-checklist li.is-missing').count() === 0, 'kontrola: místo, datum a čas, program a nic k doplnění');
+    const svOwners = Number((/Pozvánka odejde e-mailem (\d+)/.exec(await text(admin, 'main form')) || [])[1] || 0);
+    check(svOwners > 0, 'průvodce ukazuje počet vlastníků, kterým pozvánka odejde: ' + svOwners);
+    check(await admin.locator('.svolani-warn').count() === 0, '30 dní předem: bez upozornění na lhůtu');
+    await admin.$eval('textarea[name=body]', (t) => { t.rows = 12; t.scrollTop = 0; });
+    await svShotTop(admin.locator('main form'), 'svolat-4-pozvanka.jpg', 1450);
+    await admin.check('[name=publish]');
+    await admin.click('main form button:has-text("Odeslat pozvánku")');
+    check(admin.url().includes(`/admin/shromazdeni/${svId}`) && !admin.url().includes('/svolat'), 'po odeslání stránka shromáždění: ' + admin.url());
+    const svMails = mailsSince(svMail0).filter((m) => m.subject.startsWith('Shromáždění vlastníků – jaro'));
+    check(svMails.length === svOwners && svMails.some((m) => m.to === who.owner) && svMails[0].body.includes('Výměna oken ve společných prostorách'), `e-mail s pozvánkou odešel ${svMails.length} vlastníkům`);
+    check(sql("SELECT COUNT(*) FROM mailings WHERE subject LIKE 'Shromáždění vlastníků – jaro%'") === '1' && sql("SELECT COUNT(*) FROM posts WHERE title LIKE 'Pozvánka: Shromáždění vlastníků – jaro%'") === '1', 'pozvánka v historii E-mailů a jako aktualita');
+    await admin.$eval('#svolani', (d) => { d.open = true; });
+    const svDone = await text(admin, '#svolani');
+    check(svDone.includes('E-mailem ') && svDone.includes('Pozvánka odešla 30 dní předem'), 'na stránce shromáždění je pozvánka zapsaná a lhůta dodržená: ' + svDone.slice(0, 600));
+    await shot(admin.locator('#svolani'), 'svolat-5-hotovo.jpg', 1000);
+    step(`Odeslat pozvánku: e-mail odešel ${svMails.length} vlastníkům (historie E-mailů) a pozvánka je i v Aktualitách; stránka shromáždění ukazuje pozvánku jako hotovou.`);
+    // Dosavadní stránky shromáždění fungují s tím, co průvodce vytvořil.
+    for (const [u, t] of [[`/admin/terminy/${svId}/ucast`, 'Shromáždění vlastníků – jaro'], [`/admin/terminy/${svId}/prezence-na-miste`, 'Prezence'], [`/admin/terminy/${svId}/podklady?cast[]=program`, 'Výměna oken']]) {
+      const r = await admin.goto(T + u);
+      check(r.status() === 200 && (await text(admin, 'body')).includes(t), `stránka ${u} se otevře`);
+    }
+    await admin.goto(T + `/admin/shromazdeni/${svId}/program`);
+    check(await admin.locator('input[name^=title][value="Výměna oken ve společných prostorách"]').count() === 1, 'úprava programu po bodech ukazuje body z průvodce');
+    await admin.goto(T + `/admin/terminy/${svId}`);
+    check(await admin.inputValue('[name=title]') === 'Shromáždění vlastníků – jaro' && await admin.isChecked('[name=assembly]'), 'dosavadní formulář shromáždění se otevře pro úpravu');
+    await owner.goto(T + `/shromazdeni/${svId}`);
+    const svOwnerText = await text(owner);
+    check(svOwnerText.includes('Výměna oken ve společných prostorách') && svOwnerText.includes('Nabidka okna 2027') && await owner.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'vlastník na telefonu vidí program a podklady, bez vodorovného posunu');
+    step('Přihlášky, prezence, podklady k tisku, program a úprava shromáždění se otevřely; vlastník na telefonu (390 px) vidí program i podklady.');
+    // Úklid: shromáždění z průvodce nesmí ovlivnit další návody.
+    const svPost = sql("SELECT id FROM posts WHERE title LIKE 'Pozvánka: Shromáždění vlastníků – jaro%'");
+    run(`DELETE FROM post_documents WHERE post_id = ${svPost}`); run(`DELETE FROM posts WHERE id = ${svPost}`);
+    run("DELETE FROM mailing_recipients WHERE mailing_id IN (SELECT id FROM mailings WHERE subject LIKE 'Shromáždění vlastníků – jaro%')"); run("DELETE FROM mailings WHERE subject LIKE 'Shromáždění vlastníků – jaro%'");
+    run(`DELETE FROM documents WHERE original_name = 'Nabidka_okna_2027.pdf'`);
+    for (const t of ['meeting_points', 'meeting_meta', 'event_documents', 'event_rsvp']) run(`DELETE FROM ${t} WHERE event_id = ${svId}`);
+    run(`DELETE FROM events WHERE id = ${svId}`);
 
     // ---------- Dálkové odečty: příjem dat ----------
     begin('odecty-api');

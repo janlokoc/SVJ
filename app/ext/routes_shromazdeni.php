@@ -31,7 +31,7 @@ $route('GET', '/admin/shromazdeni', function () {
 });
 $route('GET', '/admin/shromazdeni/nove', function () {
     require_admin();
-    redirect('/admin/terminy/novy?druh=shromazdeni');
+    redirect('/admin/shromazdeni/svolat');   // průvodce svoláním (app/ext/routes_svolani.php); samotný termín: /admin/terminy/novy?druh=shromazdeni
 });
 $assemblyGroups = function () {
     require_admin();
