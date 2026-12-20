@@ -28,7 +28,9 @@ foreach ($planPublic as $pf => $pp) {
 $nav = array_diff_key($nav, array_flip($hiddenPaths));
 $more = array_diff_key($more, array_flip($hiddenPaths), array_flip($planHidden));
 $chatUnread = $u && isset($more['/zpravy']) ? (int) val('SELECT COUNT(*) FROM messages WHERE to_id = ? AND read_at IS NULL', [$u['id']]) : 0;
-$caseUnread = $u && isset($more['/byt']) && function_exists('unitcase_unread') ? unitcase_unread($u) : 0;   // Závady v bytě (nájemník ↔ vlastník)
+// Závady v bytě (nájemník ↔ vlastník): nepřečtené zprávy u položky Nahlásit závadu, nebo u samostatné Závady v bytě (závady pro výbor vypnuté).
+$caseHref = isset($more['/byt']) ? '/byt' : '/zavady';
+$caseUnread = $u && isset($more[$caseHref]) && function_exists('unitcase_enabled') && unitcase_enabled() ? unitcase_unread($u) : 0;
 $active = fn(string $href) => $href === '/' ? $path === '/' : str_starts_with($path, $href);
 $adminNav = ADMIN_NAV_BASE;
 if (!reports_central()) {
@@ -142,7 +144,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     <nav class="site-nav" id="hlavni-menu" aria-label="Hlavní menu">
       <ul>
         <?php if ($u): /* Přihlášený obyvatel: Úvod a čtyři skupiny (resident_nav_groups), „Můj byt“ první; na počítači rozbalovací nabídky, v telefonu nadpisy. */
-          $navCount = fn(string $href): int => ($href === '/zpravy' ? $chatUnread : 0) + ($href === '/byt' ? $caseUnread : 0); ?>
+          $navCount = fn(string $href): int => ($href === '/zpravy' ? $chatUnread : 0) + ($href === $caseHref ? $caseUnread : 0); ?>
           <?php if (isset($nav['/'])): ?><li><a href="<?= url('/') ?>"<?= $active('/') ? ' aria-current="page"' : '' ?>><?= $nav['/'] ?></a></li><?php endif ?>
           <?php foreach (resident_nav_groups($nav + $more) as $group => $items):
             $groupActive = (bool) array_filter(array_keys($items), $active) || ($group === 'Dům' && str_starts_with($path, '/terminy'));

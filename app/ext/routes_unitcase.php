@@ -14,11 +14,18 @@ $unitcaseGuard = function (): array {
 
 $route('GET', '/byt', function () use ($unitcaseGuard) {
     $u = $unitcaseGuard();
+    // Od 12/2026 jedna stránka Závady (/zavady) pro obě funkce; samostatný přehled jen když má dům závady pro výbor vypnuté.
+    if (feature_on('zavady')) {
+        redirect('/zavady#moje');
+    }
     render('ext/unitcase/list', ['title' => 'Závady v bytě', 'units' => unitcase_my_units($u), 'cases' => unitcase_list($u), 'side' => unitcase_side($u)]);
 });
 
 $unitcaseForm = function () use ($unitcaseGuard) {
     $u = $unitcaseGuard();
+    if ($GLOBALS['METHOD'] === 'GET' && feature_on('zavady')) {
+        redirect('/zavady?kde=byt#nova');   // nové hlášení se píše na stránce Závady; odeslání starého formuláře (POST) funguje dál
+    }
     $units = unitcase_my_units($u);
     $error = '';
     if ($GLOBALS['METHOD'] === 'POST') {

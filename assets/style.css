@@ -2354,6 +2354,14 @@ tr.is-neg td { color: var(--accent); }
 .ucase-row.is-unread { border-left: 4px solid var(--primary); }
 .ucase-subj { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ucase-status { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: 1rem 0; }
+/* Jedna stránka Závady (12/2026): štítek, kam hlášení šlo, stav nahoře, AI jako drobná nabídka */
+.fault-open { margin-bottom: 1.4rem; }
+.fault-open h2 { font-size: 1.05rem; margin-bottom: .2rem; }
+.fault-to { display: inline-block; padding: .05rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: color-mix(in srgb, var(--ink) 8%, var(--surface)); color: var(--ink); }
+.fault-to-byt { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+.fault-where .check small { white-space: normal; }
+.ai-offer > summary { cursor: pointer; font-size: .9rem; color: var(--muted); width: fit-content; }
+.ai-offer[open] > summary { margin-bottom: .4rem; }
 /* Konto bytu z účetnictví (POHODA), 11/2026 */
 .ledger { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .8rem; }
 .ledger h3 { margin: .8rem 0 .4rem; font-size: 1rem; }

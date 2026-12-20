@@ -43,8 +43,8 @@
       <?php if ($r['cases'] || $tickets !== null): ?>
       <div class="mybyt-box">
         <h3>Závady</h3>
-        <?php if ($tickets !== null): ?><p><a href="<?= url('/zavady') ?>">Závady ve společných prostorách</a><?php if ($tickets): ?> <small>(<span>otevřená hlášení:</span> <?= (int) $tickets ?>)</small><?php endif ?></p><?php endif ?>
-        <?php if ($r['cases']): ?><p><a href="<?= url('/byt') ?>">Závady v bytě</a></p><?php endif ?>
+        <?php if ($tickets !== null): ?><p><a href="<?= url('/zavady') ?>">Nahlásit závadu</a><?php if ($tickets): ?> <small>(<span>otevřená hlášení:</span> <?= (int) $tickets ?>)</small><?php endif ?></p><?php endif ?>
+        <?php if ($r['cases'] && $tickets === null): ?><p><a href="<?= url('/byt') ?>">Závady v bytě</a></p><?php endif ?>
       </div>
       <?php endif ?>
     </div>
