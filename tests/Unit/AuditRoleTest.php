@@ -52,6 +52,9 @@ final class AuditRoleTest extends TestCase
     /** Migrace v18: starší databáze s omezením role (admin/resident) dostane i roli kontrola, data zůstanou. */
     public function testOlderDatabaseAllowsAuditRoleAfterUpgrade(): void
     {
+        if (self::isMysql()) {
+            $this->markTestSkipped('Jen SQLite: migrace v18 rozšiřuje omezení CHECK u users.role přepsáním sqlite_master; MySQL schéma toto omezení nemá a v18 pro něj nic nemění.');
+        }
         $dir = sys_get_temp_dir() . '/svj-kk-' . bin2hex(random_bytes(4));
         mkdir($dir, 0700, true);
         try {

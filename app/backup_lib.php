@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * Úplná záloha dat služby pro pravidelné stažení mimo hosting (GitHub Actions ji zašifruje a uloží).
- * Obsah: databáze (konzistentní kopie přes VACUUM INTO), nahrané soubory, hlášení, klíče pro upozornění,
+ * Obsah: databáze (konzistentní kopie přes VACUUM INTO; u MySQL výpis tabulek každého domu do data-mysql.json), nahrané soubory, hlášení, klíče pro upozornění,
  * certifikáty a storage/config.php. Bez přihlášení (sessions), fronty e-mailů a dočasných souborů (i příloh odpovědí e-mailem čekajících na web domu).
  * Adresa /zaloha/<klíč>, klíč v storage/config.php jako 'backup_key' (jiný než pro cron).
  */
@@ -91,6 +91,25 @@ function backup_build(): string
             $zip->addFile($path, 'storage/' . $rel);
         }
         $count++;
+    }
+    // MySQL/MariaDB: databáze domů nejsou soubory ve storage/ – bez tohoto výpisu by záloha data domů vůbec neobsahovala.
+    // Každý dům: všechny tabulky v jednom čtení (transakce = konzistentní snímek InnoDB), formát svj-backup-1 jako
+    // data.json v záloze domu; obnova: php tools/restore-backup.php storage/tenants/<dům>/data-mysql.json (s SVJ_TENANT=<dům>).
+    if (db_driver() === 'mysql' && function_exists('tenant_pdo')) {
+        foreach (pq('SELECT slug FROM tenants ORDER BY slug')->fetchAll(PDO::FETCH_COLUMN) as $slug) {
+            $pdo = tenant_pdo((string) $slug);
+            $data = ['format' => 'svj-backup-1', 'created' => date('c'), 'tables' => []];
+            $pdo->beginTransaction();
+            try {
+                foreach ($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $t) {
+                    $data['tables'][$t] = $pdo->query('SELECT * FROM `' . str_replace('`', '', (string) $t) . '`')->fetchAll(PDO::FETCH_ASSOC);
+                }
+            } finally {
+                $pdo->commit();
+            }
+            $zip->addFromString('storage/tenants/' . $slug . '/data-mysql.json', (string) json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+            $count++;
+        }
     }
     $zip->addFromString('ZALOHA.txt', "Záloha dat služby " . (function_exists('platform_main_domain') ? platform_main_domain() : '') . "\nVytvořeno: " . date('Y-m-d H:i:s')
         . "\nSouborů: $count\nObnovení: obsah složky storage/ nahrajte do storage/ na serveru (při zastaveném webu), viz README – Záloha.\n");

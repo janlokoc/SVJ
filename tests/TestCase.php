@@ -15,6 +15,39 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         }
         return array_map(fn($l) => json_decode($l, true), array_slice(file($f, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES), $this->mailStart));
     }
+    /**
+     * Přepíše storage/config.php testovací konfigurací doplněnou o $extra (např. klíč AI). Připojení k databázi
+     * z tests/bootstrap.php (SVJ_TEST_DB=mysql) zůstane, aby test běžel nad stejnou databází.
+     */
+    protected static function writeConfig(array $extra): void
+    {
+        file_put_contents(ROOT_STORAGE . '/config.php', "<?php\nreturn " . var_export(array_replace_recursive(SVJ_TEST_CONFIG, $extra), true) . ";\n");
+    }
+    /** Běží testy nad MySQL/MariaDB (SVJ_TEST_DB=mysql)? */
+    protected static function isMysql(): bool
+    {
+        return db_driver() === 'mysql';
+    }
+    /** Verze struktury databáze domu: SQLite v PRAGMA user_version, MySQL v settings.schema_version. */
+    protected static function dbVersion(\PDO $pdo): int
+    {
+        return (int) $pdo->query(self::isMysql() ? "SELECT value FROM settings WHERE `key` = 'schema_version'" : 'PRAGMA user_version')->fetchColumn();
+    }
+    protected static function setDbVersion(\PDO $pdo, int $version): void
+    {
+        $pdo->exec(self::isMysql() ? "UPDATE settings SET value = '$version' WHERE `key` = 'schema_version'" : "PRAGMA user_version = $version");
+    }
+    /** Názvy sloupců tabulky (SQLite i MySQL). */
+    protected static function dbColumns(\PDO $pdo, string $table): array
+    {
+        return self::isMysql() ? array_column($pdo->query("SHOW COLUMNS FROM `$table`")->fetchAll(\PDO::FETCH_ASSOC), 'Field')
+            : array_column($pdo->query("PRAGMA table_info($table)")->fetchAll(\PDO::FETCH_ASSOC), 'name');
+    }
+    /** Pro test s vlastní dočasnou databází: na MySQL je potřeba název domu (databáze svjtest_…_{dům}, smaže ji tests/bootstrap.php). */
+    protected static function scratchTenant(string $prefix): string
+    {
+        return self::isMysql() ? $prefix . bin2hex(random_bytes(3)) : '';
+    }
     private int $mailStart = 0;
     private ?int $aiLedgerFrom = null;
     private static ?int $aiProcessFrom = null;

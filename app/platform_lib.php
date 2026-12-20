@@ -587,7 +587,7 @@ function tenant_usage(string $slug): array
     $out = [];
     foreach (USAGE_FEATURES as $key => [, $sql]) {
         try {
-            $out[$key] = (int) $pdo->query($sql)->fetchColumn() > 0;
+            $out[$key] = (int) $pdo->query(sql($sql))->fetchColumn() > 0;   // sql(): zápisy SQLite i pro MySQL
         } catch (Throwable $e) {
             $out[$key] = false;
         }

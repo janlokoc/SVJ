@@ -29,7 +29,19 @@ env:
 jobs:
   vydani:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    # Unit testy běží i nad MariaDB (domy v produkci mají databázi v MySQL/MariaDB). Verze databáze na hostingu není
+    # ověřená – 10.11 je současná dlouhodobě podporovaná řada. Jen dočasná databáze tohoto běhu (prázdné heslo, žádná data).
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
     steps:
       - name: Kontrola vstupu
         env:
@@ -57,7 +69,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: pdo_sqlite, mbstring, gd, intl, sodium
+          extensions: pdo_sqlite, pdo_mysql, mbstring, gd, intl, sodium
           coverage: none
 
       - name: Knihovny včetně testovacích
@@ -68,6 +80,18 @@ jobs:
 
       - name: Unit testy
         run: vendor/bin/phpunit --colors=never
+
+      # Testy zakládají desítky ukázkových domů (každý má vlastní databázi a spojení) – výchozích 151 spojení nestačí.
+      - name: Unit testy nad MariaDB
+        env:
+          SVJ_TEST_DB: mysql
+          SVJ_TEST_MYSQL_HOST: 127.0.0.1
+          SVJ_TEST_MYSQL_PORT: '3306'
+          SVJ_TEST_MYSQL_USER: root
+          SVJ_TEST_MYSQL_PASSWORD: ''
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -e "SET GLOBAL max_connections = 1000; SELECT VERSION();"
+          vendor/bin/phpunit --colors=never
 
       - name: Posun main na schválený commit a nasazení
         env:

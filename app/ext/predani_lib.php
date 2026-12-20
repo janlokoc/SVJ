@@ -34,7 +34,7 @@ function handover_set(array $done): void
 /** Podklady pro protokol z webu. */
 function handover_facts(): array
 {
-    $has = fn(string $t) => (bool) (db_driver() === 'mysql' ? one('SHOW TABLES LIKE ?', [$t]) : one("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [$t]));
+    $has = fn(string $t) => (bool) (db_driver() === 'mysql' ? one('SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', [$t]) : one("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [$t]));
     return [
         'admins' => all("SELECT name, email, position FROM users WHERE role = 'admin' AND active = 1 ORDER BY name"),
         'keys' => $has('keys_log') ? all('SELECT * FROM keys_log WHERE returned_at IS NULL ORDER BY label') : [],

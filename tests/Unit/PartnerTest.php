@@ -693,7 +693,8 @@ final class PartnerTest extends TestCase
             [$day(-2), '', 'zavada', 'Zvonek A', 'SVJ Alfa', true, 'zavada=' . $tid],
             [$day(5), '09:00', 'termin', 'Schůze B', 'SVJ Beta', false, ''],
             [$day(5), '18:00', 'termin', 'Schůze A, výbor', 'SVJ Alfa', false, ''],
-            [$day(7) . ' 20:00', '', 'hlasovani', 'Hlasování A', 'SVJ Alfa', false, ''],
+            // MySQL má polls.closes_at jako DATE (web ukládá jen datum); čas z testovacích dat tam nezůstane.
+            [$day(7) . (self::isMysql() ? '' : ' 20:00'), '', 'hlasovani', 'Hlasování A', 'SVJ Alfa', false, ''],
         ], array_map(fn($i) => [$i['date'], $i['time'], $i['kind'], $i['title'], $i['house'], $i['late'], $i['k']], $items));
         $this->assertSame($a['slug'], $items[0]['slug']);
 

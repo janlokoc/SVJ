@@ -141,6 +141,10 @@ Nastavení:
 Obnovení: v Actions stáhnout artefakt, `age -d -i spolecnyweb-zaloha.key
 zaloha-RRRR-MM-DD.zip.age > zaloha.zip`, rozbalit a obsah složky `storage/`
 nahrát přes FTP do `storage/` na serveru.
+U databáze MySQL/MariaDB jsou data každého domu v záloze jako výpis tabulek
+`storage/tenants/<dům>/data-mysql.json`; do databáze domu se vrátí příkazem
+`SVJ_TENANT=<dům> php tools/restore-backup.php data-mysql.json` (nahrané
+soubory domu se nahrají přes FTP jako výše).
 
 ### Zkušební web na hostingu (staging.spolecnyweb.cz)
 
@@ -624,6 +628,17 @@ Unit testy (`tests/Unit/`) běží nad dočasnou kopií platformy s ukázkovým 
 nepoužijí (`tests/bootstrap.php`, proměnná `SVJ_STORAGE`). E-maily se místo odeslání zapisují do souboru
 (`SVJ_MAIL_CAPTURE`), testy nesmí volat síť. GitHub Actions je spouští před každým nasazením; když neprojdou,
 nic se nenasadí. Každá nová funkce má mít unit testy ve stejném commitu.
+
+Domy v produkci mají databázi v MySQL/MariaDB, proto GitHub Actions spouští tytéž testy i nad MariaDB 10.11
+(job `testy-mysql`). Místně (databáze domů se zakládají jako `svjtest_…` a na konci se smažou; platforma zůstává v SQLite):
+
+```
+SVJ_TEST_DB=mysql SVJ_TEST_MYSQL_HOST=127.0.0.1 SVJ_TEST_MYSQL_PORT=3306 SVJ_TEST_MYSQL_USER=root SVJ_TEST_MYSQL_PASSWORD= vendor/bin/phpunit
+```
+
+Testy zakládají desítky domů (každý vlastní databáze a spojení): serveru zvyšte `max_connections` (např. 1000).
+Ověřovací běh nápovědy jde pro rychlou kontrolu spustit jen pro samostatnou část:
+`OVERIT_ONLY=upozorneni-do-telefonu node tools/napoveda/overit.js` (snímky do `OVERIT_SNIMKY`, `overeno.json` se nemění).
 
 ## Hlášení problémů a nápadů
 

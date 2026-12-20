@@ -18,8 +18,7 @@ final class ModDExportTest extends TestCase
             tenant_set($slug, $k, $v);
         }
         $pdo = tenant_pdo($slug);
-        $pdo->exec('CREATE TABLE IF NOT EXISTS bank_tx (id INTEGER PRIMARY KEY AUTOINCREMENT, tx_id TEXT NOT NULL DEFAULT \'\', tx_date TEXT NOT NULL DEFAULT \'\', amount REAL NOT NULL DEFAULT 0, vs TEXT NOT NULL DEFAULT \'\','
-            . ' counter_account TEXT NOT NULL DEFAULT \'\', counter_name TEXT NOT NULL DEFAULT \'\', message TEXT NOT NULL DEFAULT \'\', unit_id INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL DEFAULT \'\', created_at TEXT NOT NULL DEFAULT \'\')');
+        bank_ready($pdo);   // tabulka plateb z banky tak, jak ji web zakládá (SQLite i MySQL)
         return [tenant_row($slug), $pdo];
     }
 

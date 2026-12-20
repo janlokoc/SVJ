@@ -12,14 +12,22 @@ final class DemoDashSeedTest extends TestCase
     public function testSeedFillsDashboardData(): void
     {
         require_once dirname(__DIR__, 2) . '/app/seed_demo.php';
-        $src = glob(STORAGE_DIR . '/svj-*.sqlite')[0] ?? '';
-        $this->assertFileExists($src);
-        $copy = sys_get_temp_dir() . '/svj-demo-dash-' . bin2hex(random_bytes(4)) . '.sqlite';
-        copy($src, $copy);
-        $pdo = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+        $copy = '';
+        if (self::isMysql()) {
+            // MySQL: databázi nejde zkopírovat jako soubor – ukázka se zkouší na novém domě založeném stejně jako testovací „dum“.
+            $slug = 'dd-' . bin2hex(random_bytes(3));
+            tenant_create(['slug' => $slug, 'name' => 'SVJ Ukázková 7', 'title' => 'Ukázková 7', 'unit_prefix' => '7', 'entrances' => 'A,B', 'seed' => 'demo']);
+            $pdo = tenant_pdo($slug);
+        } else {
+            $src = glob(STORAGE_DIR . '/svj-*.sqlite')[0] ?? '';
+            $this->assertFileExists($src);
+            $copy = sys_get_temp_dir() . '/svj-demo-dash-' . bin2hex(random_bytes(4)) . '.sqlite';
+            copy($src, $copy);
+            $pdo = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+        }
         $pdo->exec('DELETE FROM unit_accounts');
         foreach (['bank_tx', 'vyd_invoices', 'modf_repairs', 'modf_repair_funding'] as $t) {
-            if ($pdo->query("SELECT 1 FROM sqlite_master WHERE name = '$t'")->fetchColumn()) {
+            if ($pdo->query(self::isMysql() ? "SHOW TABLES LIKE '$t'" : "SELECT 1 FROM sqlite_master WHERE name = '$t'")->fetchColumn()) {
                 $pdo->exec("DELETE FROM $t");   // kopie testovací databáze: jen data této ukázky
             }
         }
@@ -41,7 +49,9 @@ final class DemoDashSeedTest extends TestCase
             $this->assertSame('nzu', $pdo->query('SELECT kind FROM modf_repair_funding')->fetchColumn(), 'ukázka financování z NZÚ');
         } finally {
             $pdo = null;
-            @unlink($copy);
+            if ($copy !== '') {
+                @unlink($copy);
+            }
         }
         $this->assertGreaterThanOrEqual(8, DEMO_CONTENT_VERSION, 'ukázka se po nasazení založí znovu');
     }

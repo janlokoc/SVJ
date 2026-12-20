@@ -68,7 +68,7 @@ final class AiTest extends TestCase
     private static function fakeSdk(): void
     {
         ini_set('error_log', ROOT_STORAGE . '/php-error.log');   // error_log() aplikace nesmí jít na výstup procesu
-        file_put_contents(ROOT_STORAGE . '/config.php', "<?php\nreturn ['platform' => ['domain' => 'test.invalid'], 'ai' => ['api_key' => ' sk-ant-test-123 ']];\n");
+        self::writeConfig(['ai' => ['api_key' => ' sk-ant-test-123 ']]);
         self::aiCreditForProcess();   // AI se platí z kreditu služeb
         spl_autoload_register(function (string $class): void {
             if ($class === 'Anthropic\\Client') {

@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 // Funkce pro hlasování, dokumenty jednotek, revize, odečty, rezervace, klíče, zálohu a podklady shromáždění.
 
-const SCHEMA_VERSION = 16;
 const CHOICES = ['yes' => 'Pro', 'no' => 'Proti', 'abstain' => 'Zdržuji se'];
 const READING_KINDS = ['sv' => 'Studená voda', 'tv' => 'Teplá voda', 'teplo' => 'Teplo (měřič tepla)', 'itn' => 'Indikátory topení', 'plyn' => 'Plyn', 'el' => 'Elektřina'];
 
@@ -655,6 +654,9 @@ function restore_data(array $data): array
     // Tabulky modulů obnovíme jen, když je záloha obsahuje (starší zálohy je nemají – jejich obsah pak zůstane).
     $tables = array_merge(BACKUP_TABLES, array_values(array_filter(backup_ext_tables($pdo), fn($t) => array_key_exists($t, $data['tables'] ?? []))));
     $mysql = db_driver() === 'mysql';
+    // MySQL má verzi struktury v settings (SQLite v PRAGMA user_version): po obnově musí zůstat ta, kterou databáze měla.
+    // Dřív se zapsala pevná 16 a další otevření databáze pak znovu spouštělo hotové migrace (chyba, web nešel otevřít).
+    $schemaVersion = $mysql ? (string) $pdo->query("SELECT value FROM settings WHERE `key` = 'schema_version'")->fetchColumn() : '';
     $pdo->exec($mysql ? 'SET FOREIGN_KEY_CHECKS = 0' : 'PRAGMA foreign_keys = OFF');
     $counts = [];
     $pdo->beginTransaction();
@@ -672,7 +674,7 @@ function restore_data(array $data): array
     // Číslo verze struktury patří k databázi, do které se obnovuje, ne k záloze (záloha může pocházet z jiného typu databáze).
     $pdo->exec("DELETE FROM settings WHERE `key` = 'schema_version'");
     if ($mysql) {
-        $pdo->exec("INSERT INTO settings (`key`, value) VALUES ('schema_version', '" . SCHEMA_VERSION . "')");
+        $pdo->prepare("INSERT INTO settings (`key`, value) VALUES ('schema_version', ?)")->execute([$schemaVersion]);
     }
     $pdo->commit();
     $pdo->exec($mysql ? 'SET FOREIGN_KEY_CHECKS = 1' : 'PRAGMA foreign_keys = ON');

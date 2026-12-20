@@ -278,7 +278,7 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
         $pdo->prepare("INSERT INTO $table (`" . implode('`,`', array_keys($row)) . '`) VALUES (' . implode(',', array_fill(0, count($row), '?')) . ')')->execute(array_values($row));
         return (int) $pdo->lastInsertId();
     };
-    $set = fn(string $k, string $v) => $pdo->prepare('INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value')->execute([$k, $v]);
+    $set = fn(string $k, string $v) => $pdo->prepare(sql('INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value'))->execute([$k, $v]);
     $year = (int) substr($today, 0, 4);
     $month = (int) substr($today, 5, 2);
 
