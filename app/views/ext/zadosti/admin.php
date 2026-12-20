@@ -20,4 +20,15 @@
     <?php endforeach ?></tbody>
   </table>
   <?php endif ?>
+  <?php $shortRent = function_exists('rental_list') ? rental_list('short') : []; if ($shortRent): ?>
+  <section class="card" id="kratkodobe">
+    <h2>Krátkodobě pronajímané byty <small class="muted">(<?= count($shortRent) ?>)</small></h2>
+    <p class="hint">Ze schválených žádostí „Nahlášení pronájmu nebo podnájmu“. Kontakt je pro výbor – když hosté ruší nebo je potřeba vstoupit do bytu. Vidí ho jen výbor.</p>
+    <table class="table"><thead><tr><th>Jednotka</th><th>Od</th><th>Kontakt</th></tr></thead><tbody>
+      <?php foreach ($shortRent as $r): ?><tr><td data-label="Jednotka"><a href="<?= url('/admin/jednotky/' . (int) $r['unit_id']) ?>"><?= e(unit_name($r)) ?></a></td>
+        <td data-label="Od"><?= e(cz_date($r['since'])) ?><?= $r['until'] !== '' ? ' – ' . e(cz_date($r['until'])) : '' ?></td><td data-label="Kontakt"><?= e($r['contact']) ?></td></tr><?php endforeach ?>
+    </tbody></table>
+    <p class="hint">Co říká občanský zákoník: vlastník oznámí bez zbytečného odkladu, komu přenechal byt k užívání na dobu nikoli přechodnou, a počet osob s domácností v bytě (§ 1177); činnost v bytě, která může narušit obvyklý klid a pořádek v domě na dobu nikoli přechodnou, oznámí předem (§ 1182 odst. 3); dodržování pravidel domu zajišťuje i u osob, kterým umožnil přístup do domu nebo bytu (§ 1176). Porušuje-li vlastník povinnosti i přes písemnou výstrahu tak, že podstatně omezuje práva ostatních, může soud na návrh nařídit prodej jednotky; výstraha musí dát lhůtu nejméně 30 dnů a s návrhem musí souhlasit většina všech vlastníků (§ 1184). Zda se oznámení týká i krátkodobého pronájmu, zákon výslovně neříká. Nejde o právní radu; znění ověřeno 20. 12. 2026.</p>
+  </section>
+  <?php endif ?>
 </div>
