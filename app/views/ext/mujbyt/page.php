@@ -54,7 +54,7 @@
   <?php if ($rows && !empty($aiOn)): ?>
   <section class="card" id="asistent">
     <h2>Zeptejte se AI asistenta</h2>
-    <p>Svému AI asistentovi (Claude, ChatGPT a dalším, kteří umějí vlastní konektor) můžete dát přístup k údajům na této stránce. Pak se ho zeptáte třeba „Kolik platím na zálohách a mám nedoplatek?“. Asistent uvidí jen Vaše jednotky a nic nemůže měnit.</p>
+    <p>Svému AI asistentovi (Claude, ChatGPT a dalším, kteří umějí vlastní konektor) můžete dát přístup k údajům na této stránce. Pak se ho zeptáte třeba „Kolik platím na zálohách?“. Asistent uvidí jen Vaše jednotky a nic nemůže měnit.</p>
     <p><input type="text" class="join-url" value="<?= e(absolute_url('/mcp')) ?>" readonly data-select-all aria-label="Adresa pro AI asistenta"> <button class="btn btn-small" type="button" data-copy="<?= e(absolute_url('/mcp')) ?>">Zkopírovat adresu</button></p>
     <p class="hint">Adresu vložte do nastavení asistenta jako vlastní konektor (ne do chatu). Asistent Vás pošle sem na web, přihlásíte se a připojení potvrdíte. Zda to asistent umí, záleží i na jeho tarifu; služba asistenta je mimo tento web a údaje zpracuje podle svých podmínek.</p>
     <?php if (!empty($aiGrants)): ?>
