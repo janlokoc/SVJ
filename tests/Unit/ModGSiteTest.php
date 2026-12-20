@@ -123,7 +123,8 @@ final class ModGSiteTest extends TestCase
         $this->assertStringContainsString('406/2000 Sb.', $html);
         $this->assertStringContainsString('269/2015 Sb.', $html);
         $this->assertStringContainsString('mmr.gov.cz', $html, 'zdroj právního shrnutí');
-        $this->assertStringContainsString('25 dnů', $html);
+        $this->assertStringContainsString('25 pracovních dnů', $html, 'zákonná horní mez lhůty (§ 8a odst. 1 a 2 zákona č. 67/2013 Sb.)');
+        $this->assertStringContainsString('Do konce následujícího měsíce', $html, 'výchozí lhůta bez rozhodnutí společenství');
         $this->assertStringContainsString(money_czk(edition_price('standard')), $html);
     }
 

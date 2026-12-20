@@ -39,3 +39,10 @@
   <li>Jakým způsobem informace vlastníkům zpřístupníte a jak doložíte, že o tom byli vyrozuměni.</li>
   <li>Zda společenství rozhodlo o jiném období nebo lhůtě – a zda rozhodnutí respektuje zákonné meze.</li>
 </ol>
+
+<h2>Související články</h2>
+<ul>
+  <li><a href="<?= url('/pruvodce/odectova-firma-neposila-data') ?>">Odečtová firma neposílá data o spotřebě: jak si je vyžádat a co dělat dál</a></li>
+  <li><a href="<?= url('/pruvodce/vzor-oznameni-o-informaci-o-spotrebe') ?>">Vzor oznámení vlastníkům: kde najdou měsíční informaci o spotřebě</a></li>
+  <li><a href="<?= url('/pruvodce/dalkove-odecty-kontrola-a-pokuty') ?>">Dálkové odečty a měsíční informace o spotřebě: kdo kontroluje a co hrozí</a></li>
+</ul>

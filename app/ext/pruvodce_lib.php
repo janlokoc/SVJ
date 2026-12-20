@@ -14,7 +14,9 @@ const PRUVODCE_LAW = [
     ['Občanský zákoník, § 1211–1214 (rozhodování mimo zasedání)', 'https://businesscenter.podnikatel.cz/pravo/zakony/obcansky-zakonik/f6774552/'],
 ];
 
-/** Další předpisy a stránky úřadů, ze kterých články vycházejí (znění otevřená při ověření 12. 12. 2026; zdroje článků s datem 2026-12-13 při ověření 13. 12. 2026). */
+/** Další předpisy a stránky úřadů, ze kterých články vycházejí (znění otevřená při ověření 12. 12. 2026; zdroje článků s datem 2026-12-13 při ověření 13. 12. 2026;
+ *  články o dálkových odečtech s datem 2026-12-20: znění zákonů č. 67/2013 Sb. a č. 406/2000 Sb. účinná od 1. 1. 2027, vyhláška č. 269/2015 Sb. ve znění od 1. 1. 2024
+ *  a výklad MMR otevřené 20. 12. 2026). */
 const PRUVODCE_SRC = [
     'oz' => ['Občanský zákoník (zákon č. 89/2012 Sb.)', 'https://www.zakonyprolidi.cz/cs/2012-89'],
     'sluzby' => ['Zákon č. 67/2013 Sb., o službách spojených s užíváním bytů', 'https://www.zakonyprolidi.cz/cs/2013-67'],
@@ -45,6 +47,7 @@ const PRUVODCE_SRC = [
     'uoousvj' => ['Úřad pro ochranu osobních údajů: kontrola zpřístupňování dokumentů společenstvím vlastníků', 'https://uoou.gov.cz/cinnost/ochrana-osobnich-udaju/ukoncene-kontroly/kontroly-za-rok-2019/kontrolni-cinnost-v-oblasti-ochrany-osobnich-udaju-2019/spolecenstvi-vlastniku-domu'],
     'uooudluhy' => ['Úřad pro ochranu osobních údajů: otázky a odpovědi – Pohledávky a dluhy', 'https://uoou.gov.cz/profesional/qa-otazky-a-odpovedi/pohledavky-a-dluhy'],
     'stavebni' => ['Zákon č. 283/2021 Sb., stavební zákon (znění od 1. 12. 2026)', 'https://www.zakonyprolidi.cz/cs/2021-283'],
+    'mmr' => ['Ministerstvo pro místní rozvoj: Výklad a typické dotazy k povinnosti zpřístupnit měsíčně data o spotřebě tepla či teplé vody', 'https://mmr.gov.cz/getmedia/224540f8-975f-4c66-a2fc-3c980b37ad29/Vyklad-a-typicke-dotazy-k-problematice-povinneho-poskytovani-informaci-o-mereni-tepla-a-informaci-poskytovatelum-energetickych-sluzeb-v-bytovych-objektech_1.pdf.aspx?ext=.pdf'],
     'uooukamery' => ['Úřad pro ochranu osobních údajů: Metodika k návrhu a provozování kamerových systémů', 'https://uoou.gov.cz/media/clanky/dokumenty/metodika-kamerove-systemy-webpdf.pdf'],
 ];
 
@@ -72,6 +75,21 @@ const PRUVODCE = [
         '2026-12-12', [PRUVODCE_SRC['sluzby'], PRUVODCE_SRC['sluzby2027'], PRUVODCE_SRC['energie'], PRUVODCE_SRC['energie2027'], PRUVODCE_SRC['rozuctovani']],
         [['Měsíční informace o spotřebě na webu domu', '/mesicni-informace-o-spotrebe'], ['Finance domu', '/funkce/finance']],
         'Paragrafy bez dalšího označení jsou ze zákona č. 67/2013 Sb. (zákon o službách).'],
+    'odectova-firma-neposila-data' => ['Odečtová firma neposílá data o spotřebě: jak si je vyžádat a co dělat dál',
+        'Za měsíční informaci o spotřebě tepla a teplé vody odpovídá vlastníkům společenství, ne odečtová firma. Co si od firmy vyžádat, v jaké podobě a do kdy, a jak postupovat, když data nepřicházejí.',
+        '2026-12-20', [PRUVODCE_SRC['sluzby2027'], PRUVODCE_SRC['rozuctovani'], PRUVODCE_SRC['energie2027'], PRUVODCE_SRC['mmr']],
+        [['Měsíční informace o spotřebě na webu domu', '/mesicni-informace-o-spotrebe']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 67/2013 Sb. (zákon o službách); u vyhlášky č. 269/2015 Sb. a zákona č. 406/2000 Sb. je předpis uveden výslovně.'],
+    'vzor-oznameni-o-informaci-o-spotrebe' => ['Vzor oznámení vlastníkům: kde najdou měsíční informaci o spotřebě tepla a teplé vody',
+        'Text ke zkopírování, kterým společenství vlastníkům oznámí, kde a kdy najdou měsíční informaci o spotřebě, a vzory pro souhlas s e-mailem a žádost o listinnou podobu. S vysvětlením, co musí oznámení splnit.',
+        '2026-12-20', [PRUVODCE_SRC['sluzby2027'], PRUVODCE_SRC['mmr']],
+        [['Měsíční informace o spotřebě na webu domu', '/mesicni-informace-o-spotrebe'], ['Komunikace s vlastníky', '/funkce/komunikace']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 67/2013 Sb. (zákon o službách).'],
+    'dalkove-odecty-kontrola-a-pokuty' => ['Dálkové odečty a měsíční informace o spotřebě: kdo kontroluje a co hrozí',
+        'Za chybějící dálkově odečitatelná měřidla po 1. 1. 2027 může Státní energetická inspekce uložit pokutu až 200 000 Kč. Za nedoručenou měsíční informaci hrozí jiná sankce – pokuta, kterou společenství platí vlastníkovi. Přehled podle znění zákonů od 1. 1. 2027.',
+        '2026-12-20', [PRUVODCE_SRC['energie2027'], PRUVODCE_SRC['sluzby2027'], PRUVODCE_SRC['mmr']],
+        [['Měsíční informace o spotřebě na webu domu', '/mesicni-informace-o-spotrebe'], ['Technická správa domu', '/funkce/technicka-sprava']],
+        'Paragrafy označené „zákona o hospodaření energií“ jsou ze zákona č. 406/2000 Sb., paragrafy označené „zákona o službách“ ze zákona č. 67/2013 Sb.'],
     'vyuctovani-sluzeb' => ['Vyúčtování služeb: lhůty, námitky a vypořádání přeplatků a nedoplatků',
         'Do kdy musí společenství doručit vyúčtování služeb, jak dlouho má vlastník na nahlédnutí do podkladů a na námitky, kdy se platí přeplatky a nedoplatky a jaká pokuta hrozí za prodlení.',
         '2026-12-12', [PRUVODCE_SRC['sluzby'], PRUVODCE_SRC['rozuctovani'], PRUVODCE_SRC['oz']],

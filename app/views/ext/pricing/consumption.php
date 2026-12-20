@@ -28,11 +28,12 @@ $std = edition_price('standard');
     <ul class="lp-check">
       <li><strong>Dálkově odečitatelná měřidla do konce roku 2026.</strong> Měřiče tepla a teplé vody a indikátory topných nákladů musí jít odečíst bez vstupu do bytu (zákon č. 406/2000 Sb., o hospodaření energií). Za nesplnění hrozí od Státní energetické inspekce pokuta až 200 000 Kč.</li>
       <li><strong>Informace o spotřebě každý měsíc.</strong> Jakmile se odečítá na dálku, musí poskytovatel služeb – u bytových domů společenství vlastníků – poskytovat obyvatelům informaci o zjištěné spotřebě tepla a teplé vody za každý kalendářní měsíc (zákon č. 67/2013 Sb., o službách, ve znění zákona č. 424/2022 Sb.). Kde už dálkové odečty jsou, platí to od ledna 2024; nejpozději od ledna 2027 všude.</li>
-      <li><strong>Do 25 dnů po skončení měsíce.</strong> Delší interval ani pozdější termín si dům odhlasovat nemůže; mimo topné období se nulové zprávy posílat nemusí.</li>
+      <li><strong>Do konce následujícího měsíce.</strong> Společenství může rozhodnout o jiné lhůtě, nejpozději však do 25 pracovních dnů od konce měsíce; delší období než měsíc si dům odhlasovat nemůže. Mimo topné období se nulové zprávy posílat nemusí.</li>
       <li><strong>Prokazatelně a chráněně.</strong> Nestačí vyvěsit tabulku na nástěnku ani poslat obyčejný e-mail bez dohody. Vyhovuje chráněný přístup na web nebo do aplikace s vlastním přihlášením každého obyvatele – a obyvatel musí být o nové informaci aktivně vyrozuměn. Údaje o spotřebě jsou podle Úřadu pro ochranu osobních údajů citlivé.</li>
       <li><strong>Sankce:</strong> za neposkytnutí informace pokuta podle zákona o službách (výklad MMR uvádí 50 Kč za každý den).</li>
     </ul>
     <p class="lpx-fineprint">Shrnutí podle <a href="<?= e($mmr) ?>" rel="noopener" target="_blank">výkladu Ministerstva pro místní rozvoj k povinnému poskytování informací o měření tepla</a> (načteno 26. 11. 2026). Rozúčtování nákladů upravuje vyhláška č. 269/2015 Sb., ve znění pozdějších předpisů. Nejde o právní radu; přesné znění a čísla ustanovení ověřte v e-Sbírce (<a href="https://www.e-sbirka.cz/" rel="noopener" target="_blank">e-sbirka.cz</a>) nebo u odečtové firmy. Studená voda pod tuto povinnost nespadá.</p>
+    <p>Podrobně a s odkazy na paragrafy v Průvodci pro výbory: <a href="<?= url('/pruvodce/informace-o-spotrebe-tepla-a-vody') ?>">co a do kdy musí SVJ poskytovat</a>, <a href="<?= url('/pruvodce/vzor-oznameni-o-informaci-o-spotrebe') ?>">vzor oznámení vlastníkům</a>, <a href="<?= url('/pruvodce/odectova-firma-neposila-data') ?>">když odečtová firma neposílá data</a> a <a href="<?= url('/pruvodce/dalkove-odecty-kontrola-a-pokuty') ?>">kdo kontroluje a co hrozí</a>.</p>
   </div>
 </section>
 

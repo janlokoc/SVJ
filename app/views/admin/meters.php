@@ -38,7 +38,7 @@ $prevName = month_label($prev); ?>
     <?php else: ?>
       <p>Za <?= e($prevName) ?> nechybí data z žádného měřidla, které posílalo data předchozí měsíc.</p>
     <?php endif ?>
-    <p class="hint">Web to hlídá sám: od <?= METER_MISSING_DAY ?>. dne v měsíci porovná, která měřidla posílala data minulý měsíc, a když některá mlčí, pošle správcům webu e-mail (jednou za měsíc). Až data přijdou, obyvatelé dostanou upozornění dodatečně.</p>
+    <p class="hint">Web to hlídá sám: od <?= METER_MISSING_DAY ?>. dne v měsíci porovná, která měřidla posílala data minulý měsíc, a když některá mlčí, pošle správcům webu e-mail (jednou za měsíc). Až data přijdou, obyvatelé dostanou upozornění dodatečně.<?php if (function_exists('platform_url')): ?> Co si od firmy vyžádat: článek <a href="<?= e(platform_url('/pruvodce/odectova-firma-neposila-data')) ?>" target="_blank" rel="noopener">Odečtová firma neposílá data o spotřebě</a>.<?php endif ?></p>
     <form method="post" action="<?= url('/admin/odecty/dalkove') ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="firm">
       <label>E-mail odečtové firmy <input type="email" name="firm_email" value="<?= e(setting('meter_firm_email')) ?>" placeholder="odecty@firma.cz"></label>
       <label class="check"><input type="checkbox" name="firm_auto"<?= setting('meter_firm_auto') === '1' ? ' checked' : '' ?>> <span>Když data chybí, požádat firmu o doplnění automaticky <small>E-mail se seznamem chybějících měřidel, jednou za měsíc; odpověď půjde správcům webu.</small></span></label>
