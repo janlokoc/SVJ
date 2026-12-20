@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<?php if (!empty($refreshTo)): /* pokračování do domu po přihlášení (přepínač domů) – obyčejná navigace, ne přesměrování formuláře */ ?><meta http-equiv="refresh" content="0;url=<?= e($refreshTo) ?>"><?php endif ?>
 <title><?= e(($title ?? '') . ' · Partnerský portál · ' . pset('service_name')) ?></title>
 <link rel="icon" href="<?= asset('favicon.svg') ?>" type="image/svg+xml">
 <link rel="stylesheet" href="<?= asset('style.css') ?>">

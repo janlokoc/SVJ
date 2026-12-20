@@ -54,7 +54,7 @@ final class AdminBellTest extends TestCase
         $css = (string) file_get_contents($root . '/assets/style.css');
         $this->assertStringContainsString('.admin-bell > summary::after { content: none; }', $css, 'bez textu „Zobrazit / Skrýt“');
         $js = (string) file_get_contents($root . '/assets/app.js');
-        $this->assertStringContainsString("querySelectorAll('[data-admin-bell]')", $js);
+        $this->assertStringContainsString("querySelectorAll('[data-admin-bell], [data-house-switch]')", $js);   // stejně se zavírá přepínač domů partnera
         $this->assertStringContainsString("e.key !== '/'", $js, 'klávesa / skočí do hledání');
         $this->assertStringContainsString('INPUT|TEXTAREA|SELECT', $js, 'ne když se píše do pole');
         foreach (['/app/views/admin/partner.php', '/app/views/ext/vzory/admin.php'] as $f) {

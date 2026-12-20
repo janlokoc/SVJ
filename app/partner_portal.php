@@ -33,7 +33,15 @@ $signIn = function (array $u) use ($logout): never {
     $_SESSION['pseen'] = time();
     pq('UPDATE partner_users SET last_login_at = ? WHERE id = ?', [date('Y-m-d H:i:s'), $u['id']]);
     pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), $u['email'], client_ip(), 'Partner: přihlášení', '']);
-    redirect('/prehled');   // po přihlášení kokpit: co čeká ve všech domech
+    // Přepínač domů v administraci domu: když přihlášení do portálu mezitím vypršelo, po novém přihlášení pokračuje do vybraného domu.
+    $after = (string) ($_SESSION['pafter'] ?? '');
+    unset($_SESSION['pafter']);
+    if (partner_after_login_ok($after)) {
+        // Přihlášení je formulář: přesměrování formuláře na web domu by prohlížeč zablokoval (form-action) – proto přes stránku /pokracovat.
+        $_SESSION['pgo'] = $after;
+        redirect('/pokracovat');
+    }
+    redirect('/prehled');   // kokpit: co čeká ve všech domech
 };
 
 // ---------- Ukázka: vstup jedním kliknutím jako ukázková správcovská firma (jen pro čtení) ----------
@@ -49,7 +57,9 @@ if ($PATH === '/ukazka' && $METHOD === 'GET') {
     $_SESSION['ppv'] = pw_fingerprint($du['password_hash']);
     $_SESSION['pseen'] = time();
     $_SESSION['pdemo'] = 1;
-    redirect('/prehled');
+    $after = (string) ($_SESSION['pafter'] ?? '');
+    unset($_SESSION['pafter']);
+    redirect(partner_after_login_ok($after) ? $after : '/prehled');
 }
 $GLOBALS['PARTNER_DEMO'] = $pu && !empty($_SESSION['pdemo']) && (int) $pu['partner_id'] === partner_demo_id();
 
@@ -175,6 +185,16 @@ if (!$pu) {
         render('partner/login', ['title' => 'Nové heslo', 'mode' => $u ? 'reset' : 'reset-bad', 'error' => $error, 'invitee' => $u]);
         exit;
     }
+    $after = $PATH . (isset($_GET['z']) && is_string($_GET['z']) ? '?z=' . rawurlencode($_GET['z']) : '');
+    if ($METHOD === 'GET' && partner_after_login_ok($after)) {
+        $_SESSION['pafter'] = $after;
+        $target = tenant_row(explode('/', $PATH)[2]);
+        if ($target && !empty($target['demo']) && partner_demo_id() > 0 && (int) $target['partner_id'] === partner_demo_id()) {
+            redirect('/ukazka');   // ukázka portálu: znovu vstoupit do ukázky a pokračovat do vybraného domu
+        }
+        flash('Přihlášení do partnerského portálu vypršelo. Po přihlášení Vás pustíme rovnou do vybraného domu.', 'info');
+        redirect('/prihlaseni');
+    }
     if ($PATH !== '/' && $PATH !== '/prihlaseni') {
         redirect('/');
     }
@@ -189,6 +209,17 @@ if ($METHOD === 'POST' && $GLOBALS['PARTNER_DEMO'] && $PATH !== '/odhlaseni') {
     $ref = (string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);
     $ref = str_starts_with($ref, $BASE) ? (string) substr($ref, strlen($BASE)) : '/';
     redirect(preg_match('~^/(?![/\\\\])~', $ref) ? $ref : '/');
+}
+// Po přihlášení z přepínače domů: krátká stránka, která pokračuje do vybraného domu (vstup /domy/…/vstoupit se všemi kontrolami).
+if ($PATH === '/pokracovat' && $METHOD === 'GET') {
+    $go = (string) ($_SESSION['pgo'] ?? '');
+    unset($_SESSION['pgo']);
+    if (!partner_after_login_ok($go)) {
+        redirect('/prehled');
+    }
+    $goHouse = tenant_row(explode('/', $go)[2]);
+    render('partner/continue', ['title' => 'Pokračujeme do domu', 'go' => url($go), 'house' => $goHouse ? (string) $goHouse['name'] : '', 'refreshTo' => url($go)]);
+    exit;
 }
 if ($METHOD === 'POST' && $PATH === '/odhlaseni') {
     $plog('odhlášení');
@@ -219,23 +250,20 @@ if ($PATH === '/') {
     exit;
 }
 // Vstup do administrace domu: jednorázový odkaz na web domu (běžný odkaz, ne formulář – prohlížeč by přesměrování formuláře na jinou adresu zablokoval).
+// Sem vede i přepínač domů v horní liště administrace domu (?z=stránka): stejné kontroly přihlášení do portálu, firmy a domu (partner_enter).
 if (preg_match('~^/domy/([a-z0-9][a-z0-9-]{1,38})/vstoupit$~', $PATH, $m) && $METHOD === 'GET') {
     $t = tenant_row($m[1]);
-    if ($GLOBALS['PARTNER_DEMO']) {
-        // Ukázka: domy jsou jen pro čtení – vstup jako ukázkový správce bez zápisu do databáze domu.
-        if (!$t || (int) $t['partner_id'] !== (int) $partner['id'] || empty($t['demo'])) {
-            redirect('/');
-        }
-        header('Location: ' . tenant_url($t, '/demo-vstup' . (partner_next() !== '' ? '?k=' . rawurlencode(partner_next()) : '')), true, 302);
-        exit;
-    }
-    $r = $t ? partner_enter_link($pu, $partner, $t, partner_next()) : ['error' => 'Dům nenalezen.'];
+    $r = partner_enter($pu, $partner, $t ?: null, partner_next(), (bool) $GLOBALS['PARTNER_DEMO']);
     if (isset($r['error'])) {
-        $_SESSION['partner_enter_error'] = $r['error'];
+        if (!$GLOBALS['PARTNER_DEMO']) {
+            $_SESSION['partner_enter_error'] = $r['error'];
+        }
         redirect('/');
     }
-    $plog('vstup do domu', $t['slug']);
-    header('Location: ' . $r['link'], true, 302);
+    if (!$GLOBALS['PARTNER_DEMO']) {
+        $plog(isset($_GET['z']) ? 'přepnutí domu' : 'vstup do domu', $t['slug']);
+    }
+    header('Location: ' . $r['location'], true, 302);
     exit;
 }
 if (preg_match('~^/domy/([a-z0-9][a-z0-9-]{1,38})/zrusit-zadost$~', $PATH, $m) && $METHOD === 'POST') {
