@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.20.1', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Krátkodobé pronájmy bytů', 'items' => [
+    ['version' => '2026.12.20.1', 'date' => '2026-12-20', 'title' => 'Krátkodobé pronájmy bytů', 'items' => [
         ['new', 'Vlastník v žádosti „Nahlášení pronájmu nebo podnájmu“ nově vybere, zda byt pronajímá dlouhodobě, nebo krátkodobě turistům, a uvede kontakt pro výbor. Výbor má krátkodobě pronajímané byty s kontakty pohromadě na stránce Žádosti obyvatel – ví, komu volat, když hosté ruší.'],
     ]],
     ['version' => '2026.12.19.2', 'date' => '2026-12-19', 'title' => 'Stavební řízení: přesnější pravidlo pro pozdní námitky', 'items' => [
