@@ -171,7 +171,8 @@ $adminAccounts = function () {
             if ($type !== 'ok') {
                 flash_link('/assets/' . ACCOUNTS_SAMPLE, 'Stáhnout vzorový soubor (CSV)');
             }
-            redirect('/admin/platby');
+            // Formulář je od 12/2026 na stránce Účetnictví – export a import: s chybou zpět k němu, jinak na přehled jednotek.
+            redirect($type === 'error' ? '/admin/ucetnictvi#nahrat' : '/admin/platby');
         }
         if ($action === 'bank_upload') {
             $f = $_FILES['statement'] ?? null;
@@ -181,6 +182,7 @@ $adminAccounts = function () {
             if (!$txs) {
                 flash(($problem !== '' ? $problem : bank_statement_problem($data)) . bank_statement_expected(), 'error');
                 flash_link('/assets/' . BANK_SAMPLE, 'Stáhnout vzorový výpis (CSV)');
+                redirect('/admin/banka#nahrat-vypis');   // formulář je od 12/2026 na Bankovních účtech
             } else {
                 [$new, $matched, $unmatched] = bank_store($txs, 'soubor');
                 audit('Platby na jednotku: výpis z banky', "plateb $new, spárováno $matched");

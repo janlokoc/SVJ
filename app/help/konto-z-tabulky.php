@@ -1,7 +1,7 @@
 <p>Vlastníci mohou u svého bytu vidět <strong>předpis záloh po položkách</strong>, <strong>knihu pohledávek</strong> (co bylo předepsáno, do kdy, kolik je uhrazeno a kolik zbývá) a přijaté platby. Výbor k tomu dostane <strong>knihu pohledávek domu</strong>: kdo dluží, kolik je po splatnosti a jak dlouho. Data jdou z účetnictví společenství – web sám nic nepočítá ani nepáruje. Tento návod je pro domy, jejichž správce <strong>nepoužívá POHODU</strong>; pro POHODU je jednodušší <?= help_link('pohoda-konto', 'export XML') ?>.</p>
 
 <h2>Co si vyžádat od správce nebo účetní</h2>
-<p>Tabulku (CSV) s pohledávkami za jednotkami a s přijatými platbami, každý doklad na jednom řádku. Většina účetních programů umí saldokonto nebo knihu pohledávek uložit do Excelu; z něj se tabulka uloží jako <em>CSV UTF-8 (s oddělovači)</em>. Vzorovou tabulku si stáhnete v administraci <strong>Platby na jednotku</strong> v části <em>Konto bytu z jiného účetnictví (tabulka)</em>.</p>
+<p>Tabulku (CSV) s pohledávkami za jednotkami a s přijatými platbami, každý doklad na jednom řádku. Většina účetních programů umí saldokonto nebo knihu pohledávek uložit do Excelu; z něj se tabulka uloží jako <em>CSV UTF-8 (s oddělovači)</em>. Vzorovou tabulku si stáhnete na stránce <strong>Účetnictví – export a import</strong> (z Plateb na jednotku: <strong>Aktualizovat stav plateb → Z účetnictví</strong>) v části <em>Konto bytu z jiného účetnictví (tabulka)</em>.</p>
 <div class="table-wrap"><table class="table"><thead><tr><th>Sloupec</th><th>Co obsahuje</th></tr></thead><tbody>
   <tr><td><strong>Typ</strong></td><td><code>pohledávka</code> (předpis záloh, vyúčtování) nebo <code>platba</code>. Řádky jiného typu web přeskočí.</td></tr>
   <tr><td><strong>VS</strong></td><td>Variabilní symbol jednotky – podle něj se doklad přiřadí. Úvodní nuly nevadí.</td></tr>
@@ -18,8 +18,8 @@
 
 <h2>Nahrání na webu</h2>
 <ol>
-  <li>V administraci <strong>Platby na jednotku</strong> nejdřív doplňte u jednotek <strong>variabilní symboly</strong> (část <em>Nahrát z účetnictví</em>, řádky <code>jednotka ; záloha ; stav ; VS</code>).</li>
-  <li>V části <em>Konto bytu z jiného účetnictví (tabulka)</em> vyberte soubor a klikněte na <em>Zkontrolovat tabulku</em>.</li>
+  <li>V administraci <strong>Platby na jednotku</strong> klepněte na <strong>Aktualizovat stav plateb → Z účetnictví</strong>. Na stránce <strong>Účetnictví – export a import</strong> nejdřív doplňte u jednotek <strong>variabilní symboly</strong> (část <em>Řádky z tabulky</em>, řádky <code>jednotka ; záloha ; stav ; VS</code>).</li>
+  <li>Na téže stránce v části <em>Konto bytu z jiného účetnictví (tabulka)</em> vyberte soubor a klikněte na <em>Zkontrolovat tabulku</em>.</li>
   <li>Web ukáže, kolik našel pohledávek a plateb, ke kolika jednotkám je přiřadí, které variabilní symboly nezná a které řádky mají chybu (s číslem řádku a důvodem). Řádky s chybou se neuloží, ostatní ano.</li>
   <li>Klikněte na <em>Uložit doklady</em>.</li>
 </ol>

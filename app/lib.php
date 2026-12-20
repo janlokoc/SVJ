@@ -2157,7 +2157,7 @@ const ADMIN_NAV_BASE = ['/admin' => 'Přehled', '/admin/prehled-spravy' => 'Stat
     '/admin/pruvodce' => 'Průvodce nastavením', '/admin/napoveda' => 'Nápověda', '/admin/nastaveni' => 'Nastavení webu', '/admin/zaznamy' => 'Záznamy', '/admin/zaloha' => 'Záloha dat'];
 /** Slova, podle kterých hledání (i pole v menu) najde stránku administrace, i když nejsou v jejím názvu. */
 const ADMIN_SEARCH_WORDS = [
-    '/admin/banka' => 'banka fio bankovní účet token zůstatek příkaz', '/admin/platby' => 'zálohy dluh nedoplatek upomínka předpis variabilní symbol banka výpis',
+    '/admin/banka' => 'banka fio bankovní účet token zůstatek příkaz výpis gpc camt párování', '/admin/ucetnictvi' => 'pohoda money abra konto bytu tabulka csv předpis stav účtů import export', '/admin/platby' => 'zálohy dluh nedoplatek upomínka předpis variabilní symbol banka výpis',
     '/admin/tisk' => 'tisk vytisknout pdf nástěnka sestava papír', '/admin/vyveska' => 'nástěnka qr obrazovka', '/admin/plakat' => 'qr registrace pozvánka vchod',
     '/admin/zpravy' => 'email e-mail rozeslat zpráva obyvatelům', '/admin/uzivatele' => 'účty registrace pozvat obyvatele heslo přístup', '/admin/jednotky' => 'byty podíly vlastníci katastr štítky zvonky',
     '/admin/nastaveni' => 'logo barvy vzhled adresa číslo účtu', '/admin/odecty' => 'vodoměry teplo měřidla spotřeba dálkové', '/admin/shromazdeni' => 'schůze vlastníků prezence zápis plná moc program karty',

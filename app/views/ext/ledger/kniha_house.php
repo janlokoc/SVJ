@@ -6,7 +6,7 @@ $t = $book['total']; ?>
     <p class="lead">Kolik která jednotka dluží podle účetnictví, kolik z toho je po splatnosti a jak dlouho. Řazeno od největšího dluhu po splatnosti.</p></header>
   <p class="no-print"><a href="<?= url('/admin/platby') ?>">← Platby na jednotku</a></p>
   <?php if (!$book['rows']): ?>
-  <p class="empty">Z účetnictví zatím nejsou žádné doklady. Nahrajte je na stránce <a href="<?= url('/admin/platby#tabulka') ?>">Platby na jednotku</a> – tabulkou z účetnictví správce nebo exportem z POHODY.</p>
+  <p class="empty">Z účetnictví zatím nejsou žádné doklady. Nahrajte je na stránce <a href="<?= url('/admin/ucetnictvi#tabulka') ?>">Účetnictví – export a import</a> – tabulkou z účetnictví správce nebo exportem z POHODY.</p>
   <?php else: ?>
   <div class="stat-grid kniha-sum">
     <div class="stat"><span class="stat-num"><?= ledger_money($t['open']) ?></span> Zbývá uhradit <small>jednotek s doklady: <?= (int) $t['units'] ?></small></div>
@@ -23,7 +23,7 @@ $t = $book['total']; ?>
     </tr><?php endforeach ?>
     <tr class="sum"><td colspan="2">Celkem</td><td class="num"><?= $m($t['open']) ?></td><td class="num"><?= $m($t['overdue']) ?></td><td class="num"><?= $m($t['b30']) ?></td><td class="num"><?= $m($t['b90']) ?></td><td class="num"><?= $m($t['b90p']) ?></td><td></td></tr>
   </tbody></table></div>
-  <?php if ($book['unassigned'][0]): ?><p class="callout">Bez jednotky: <strong><?= (int) $book['unassigned'][0] ?></strong> (neuhrazeno <?= ledger_money($book['unassigned'][1]) ?>). Variabilní symbol těchto pohledávek nemá žádná jednotka. Doplňte VS na stránce <a href="<?= url('/admin/platby') ?>">Platby na jednotku</a> a doklady nahrajte znovu.</p><?php endif ?>
+  <?php if ($book['unassigned'][0]): ?><p class="callout">Bez jednotky: <strong><?= (int) $book['unassigned'][0] ?></strong> (neuhrazeno <?= ledger_money($book['unassigned'][1]) ?>). Variabilní symbol těchto pohledávek nemá žádná jednotka. Doplňte VS jednotek na stránce <a href="<?= url('/admin/ucetnictvi#z-uctu') ?>">Účetnictví – export a import</a> a doklady nahrajte znovu.</p><?php endif ?>
   <p class="hint">Podle účetnictví společenství k <?= e(cz_datetime($book['as_of'])) ?>. Web nic nepřepočítává: „uhrazeno“ je stav z účetnictví. Platby z banky spárované po tomto dni vidíte na stránce Platby na jednotku. Upomínky dlužníkům pošlete tamtéž.</p>
   <p class="no-print actions"><a class="btn btn-ghost" href="<?= url('/admin/platby/kniha?csv=1') ?>">Stáhnout jako tabulku (CSV)</a> <button class="btn btn-ghost" type="button" data-print>Vytisknout</button></p>
   <?php endif ?>

@@ -1,7 +1,7 @@
 <?php $o = $house['opts']; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Účetnictví – export a import</h1>
-    <p class="lead">Předání údajů mezi webem a účetním programem: vlastníci a předpisy záloh do účetnictví, stavy účtů a jednotky z účetnictví zpět na web.</p></header>
+    <p class="lead">Předání údajů mezi webem a účetním programem: vlastníci a předpisy záloh do účetnictví, stavy účtů, konto bytu a jednotky z účetnictví zpět na web.</p></header>
   <p><?= function_exists('help_link') ? help_link('ucetnictvi') : '' ?></p>
   <?php if ($house['ico'] === ''): ?><div class="flash flash-info">V <a href="<?= url('/admin/nastaveni') ?>">Nastavení</a> chybí IČ společenství. POHODA i Money podle něj poznají, do které účetní jednotky soubor patří.</div><?php endif ?>
 
@@ -30,6 +30,12 @@
     </form>
     <p class="muted"><small>Na webu je <?= (int) $stats['units'] ?> jednotek, <?= (int) $stats['accounts'] ?> s předpisem a stavem účtu, <?= (int) $stats['bank'] ?> plateb z banky.</small></p>
   </section>
+
+  <?php if ($platby): ?>
+  <?php require __DIR__ . '/_z_uctu.php'; ?>
+  <?php require __DIR__ . '/../ledger/_admin.php'; ?>
+  <?php require __DIR__ . '/../ledger/_csv.php'; ?>
+  <?php endif ?>
 
   <section class="card" id="import">
     <h2>Import z účetnictví nebo programu správy domů</h2>

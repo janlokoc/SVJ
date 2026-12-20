@@ -1954,3 +1954,16 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
   bar.hidden = false;
   update();
 })();
+
+// Odkaz s kotvou do sbaleného oddílu (např. Platby na jednotku → #upominky): oddíl se rozbalí, ať je cíl i hlášení po uložení vidět.
+(() => {
+  const openTarget = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    if (!target || !target.closest('details:not([open])')) return;
+    for (let d = target.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    target.scrollIntoView({ block: 'start' });
+  };
+  openTarget();   // skript je „defer“: stránka je načtená a ostatní obsluhy (hlášení po uložení) poběží až po rozbalení
+  window.addEventListener('hashchange', openTarget);
+})();

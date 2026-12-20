@@ -3257,6 +3257,29 @@ body.lp { position: relative; }
 .acc-more summary { cursor: pointer; font-weight: 600; color: var(--primary); }
 .acc-more ul { margin: .6rem 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
 #jednotky { margin: 1.5rem 0; }
+/* Jedno tlačítko „Aktualizovat stav plateb“ se třemi cestami (12/2026). */
+.upd-menu { margin: 0 0 1.25rem; }
+.upd-menu > summary { list-style: none; display: inline-flex; }
+.upd-menu > summary::-webkit-details-marker { display: none; }
+.upd-menu > summary::after { content: ""; width: .45em; height: .45em; margin-left: .6em; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-25%); }
+.upd-menu[open] > summary::after { transform: rotate(-135deg); }
+.upd-paths { display: grid; gap: .6rem; margin-top: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.upd-path { display: grid; gap: .25rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-decoration: none; }
+.upd-path strong { color: var(--primary); }
+.upd-path span { color: var(--muted); font-size: .95rem; }
+.upd-path:hover, .upd-path:focus-visible { border-color: var(--primary); }
+.acc-bank { margin: -.5rem 0 1rem; }
+.acc-fold { margin: 1.5rem 0; }
+.acc-fold > summary { cursor: pointer; }
+.acc-fold > summary h2 { display: inline; font-size: 1.15rem; margin: 0; }
+.acc-fold[open] > summary { margin-bottom: .8rem; }
+#qr-ucet { margin: 1rem 0; }
+.acct-ways { display: grid; gap: .35rem; margin: .5rem 0 1.25rem; }
+/* Jednotky na úzké obrazovce: vedlejší údaje (VS, k datu, upomínka) po dvou vedle sebe – karta jednotky je nižší. */
+@container (max-width: 900px) {
+  .acc-units tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .acc-units td:nth-child(-n+4) { grid-column: 1 / -1; }
+}
 #jednotky h2 { font-size: 1.3rem; }
 @media (max-width: 760px) {
   .bank-tx .inline-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }

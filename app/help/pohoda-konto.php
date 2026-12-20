@@ -9,11 +9,11 @@
 <p class="hint">Postup a názvy položek v samotné POHODĚ jsme <strong>neověřovali</strong> – POHODA je cizí program a ověřovací běh ji nemá. Formát souboru odpovídá dokumentaci Stormware (<code>api.stormware.cz/pohoda</code>), ověřený je jen na vzorovém souboru podle ní, ne na skutečném exportu ostatních pohledávek. Kdyby web Váš soubor nepřečetl, pošlete nám ho (bez osobních údajů) a import doladíme.</p>
 
 <h2>Na webu: variabilní symboly jednotek</h2>
-<p>Doklady se k jednotkám přiřazují podle <strong>variabilního symbolu</strong>. V administraci <strong>Platby na jednotku</strong> proto nejdřív nahrajte (nebo doplňte) u každé jednotky její VS – v části <em>Nahrát z účetnictví</em> stačí řádky <code>jednotka ; záloha ; stav ; VS</code>. Úvodní nuly nevadí (<code>004812</code> = <code>4812</code>).</p>
+<p>Doklady se k jednotkám přiřazují podle <strong>variabilního symbolu</strong>. Proto nejdřív nahrajte (nebo doplňte) u každé jednotky její VS: v administraci <strong>Platby na jednotku</strong> klepněte na <strong>Aktualizovat stav plateb → Z účetnictví</strong>; v části <em>Řádky z tabulky</em> stačí řádky <code>jednotka ; záloha ; stav ; VS</code>. Úvodní nuly nevadí (<code>004812</code> = <code>4812</code>).</p>
 
 <h2>Na webu: nahrání exportu</h2>
 <ol>
-  <li>V administraci <strong>Platby na jednotku</strong> v části <em>Konto bytu z účetnictví POHODA</em> vyberte XML soubor a klikněte na <em>Zkontrolovat soubor</em>.</li>
+  <li>V administraci <strong>Platby na jednotku</strong> klepněte na <strong>Aktualizovat stav plateb → Z účetnictví</strong>. Otevře se stránka <strong>Účetnictví – export a import</strong>; v části <em>Konto bytu z účetnictví POHODA</em> vyberte XML soubor a klikněte na <em>Zkontrolovat soubor</em>.</li>
   <li>Web ukáže, kolik našel pohledávek a plateb, k kolika jednotkám je přiřadí a které variabilní symboly nezná (takové doklady se uloží bez jednotky – doplňte VS a nahrajte soubor znovu). Jiné doklady (vydané faktury, výdaje z banky) přeskočí.</li>
   <li>Klikněte na <em>Uložit doklady</em>. U přiřazených jednotek se zároveň přepočte měsíční záloha a stav účtu v tabulce, takže dál fungují upomínky a QR platby.</li>
 </ol>
