@@ -19,7 +19,8 @@ const UNITCASE_STATUS = ['new' => 'Nová', 'in_progress' => 'Řeší se', 'done'
 const UNITCASE_MAX = 5000;   // nejvýše znaků zprávy
 const UNITCASE_FILES = 4;    // nejvýše příloh k jedné zprávě
 
-$GLOBALS['EXT_RESIDENT_NAV']['/byt'] = ['Závady v bytě', fn() => unitcase_enabled() && (bool) unitcase_my_units()];
+// Samostatná položka menu jen když má dům vypnuté závady pro výbor; jinak se závada v bytě hlásí na stránce Závady (/zavady).
+$GLOBALS['EXT_RESIDENT_NAV']['/byt'] = ['Závady v bytě', fn() => unitcase_enabled() && !feature_on('zavady') && (bool) unitcase_my_units()];
 $GLOBALS['EXT_MENU']['zavady-bytu'] = ['Závady v bytě (nájemník ↔ vlastník)', fn() => unitcase_enabled(), fn(bool $on) => unitcase_setting('unitcase_enabled', $on ? '1' : '0')];
 
 function unitcase_enabled(): bool
@@ -243,7 +244,7 @@ function unitcase_notify(array $case, array $from, string $what, string $text = 
         $sent += send_mail($p['email'], $who . ' bytu ' . $unit . ' Vám píše – ' . site('name'), $mail) ? 1 : 0;
     }
     if ($to && function_exists('push_notify')) {
-        push_notify(array_keys($to), $who . ' bytu ' . $unit . ' Vám píše', 'Zprávu najdete na webu v části Závady v bytě.', '/byt/' . $case['id']);
+        push_notify(array_keys($to), $who . ' bytu ' . $unit . ' Vám píše', 'Zprávu najdete na webu v části Závady.', '/byt/' . $case['id']);
     }
     return $sent;
 }

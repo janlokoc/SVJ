@@ -12,7 +12,7 @@ return [
     '/dokumenty' => ['Stanovy, domovní řád, zápisy a další dokumenty domu. Některé vidí jen přihlášení, některé jen Vaše jednotka.', []],
     '/kontakty' => ['Kontakty na výbor a další důležitá čísla domu.', []],
     '/diskuze' => ['Diskuze sousedů – vidí ji jen přihlášení obyvatelé domu.', []],
-    '/zavady' => ['Nahlaste závadu ve společných prostorách (s fotkou). Uvidíte, kdo ji řeší a v jakém je stavu, a dostanete zprávu, když se něco změní.', ['upozorneni-do-telefonu']],
+    '/zavady' => ['Nahlaste závadu (s fotkou). Ve společných prostorách ji řeší výbor; máte-li na webu i druhou stranu svého bytu, můžete ji poslat vlastníkovi nebo nájemníkovi – tu výbor neuvidí. Pod formulářem vidíte stav svých hlášení a dostanete zprávu, když se něco změní.', ['upozorneni-do-telefonu']],
     '/hlasovani' => ['Hlasování vlastníků mimo shromáždění (per rollam). Hlasuje se za jednotku a po odeslání už hlas na webu nezměníte; výsledek se počítá podle spoluvlastnických podílů.', []],
     '/ankety' => ['Rychlé dotazy výboru na sousedy, třeba termín brigády. Nejde o hlasování s právní váhou.', []],
     '/platby' => ['Zálohy a stav plateb Vaší jednotky. Nedoplatek zaplatíte načtením QR kódu v aplikaci banky.', []],
@@ -28,7 +28,7 @@ return [
     '/uklid' => ['Kdy firmy naposledy uklízely nebo dělaly údržbu a kdy přijdou příště.', []],
     '/revize-domu' => ['Přehled revizí a kontrol, které výbor pro dům hlídá: kdy proběhly naposledy a kdy je další termín.', []],
     '/muj-byt' => ['Přehled za Vaši jednotku: záloha a stav plateb, poslední odečty, vyúčtování a závady. Odtud se dostanete na podrobnosti.', []],
-    '/byt' => ['Závady uvnitř Vašeho bytu (ne ve společných prostorách): nahlásíte je výboru a uvidíte, jak se řeší.', []],
+    '/byt' => ['Závady uvnitř Vašeho bytu (ne ve společných prostorách): píšete si o nich s vlastníkem nebo nájemníkem bytu. Výbor je nevidí.', []],
     '/muj-ucet' => ['Jméno, e-mail, heslo, jazyk webu a upozornění. Tady si také zapnete přihlášení přes Google, Microsoft nebo Facebook a upozornění do telefonu.', ['upozorneni-do-telefonu', 'prihlaseni-sso']],
     '/hlaseni' => ['Vaše hlášení podpoře webu (něco nefunguje nebo nápad). Odpověď uvidíte tady a přijde Vám e-mailem.', []],
 ];

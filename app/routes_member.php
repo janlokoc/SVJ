@@ -241,7 +241,12 @@ $route('GET', '/zavady', function () {
     $u = require_login();
     ticket_ready();
     $tickets = all('SELECT t.*, s.name AS supplier_name FROM tickets t LEFT JOIN suppliers s ON s.id = t.supplier_id WHERE t.user_id = ? ORDER BY t.id DESC', [$u['id']]);
-    render('tickets', ['title' => 'Závady a požadavky', 'tickets' => $tickets, 'files' => ticket_files(array_column($tickets, 'id')), 'log' => ticket_log(array_column($tickets, 'id'), true)]);
+    // Jedna „Závada“ (12/2026): i hlášení uvnitř bytu (Závady v bytě) – jen byty, ke kterým je účet přiřazený.
+    $unitcase = function_exists('unitcase_enabled') && unitcase_enabled();
+    $forAdmin = ($_GET['zpet'] ?? '') === 'admin' && is_admin();
+    render('tickets', ['title' => 'Závady', 'tickets' => $tickets, 'files' => ticket_files(array_column($tickets, 'id')), 'log' => ticket_log(array_column($tickets, 'id'), true),
+        'reports' => fault_reports($tickets, $unitcase ? unitcase_list($u) : []), 'dest' => fault_destinations($u, $forAdmin), 'forAdmin' => $forAdmin,
+        'side' => $unitcase ? unitcase_side($u) : 'owner', 'noTarget' => $unitcase && !$forAdmin ? array_filter(unitcase_my_units($u), fn($x) => $x['other'] === 0) : []]);
 });
 // Odpověď obyvatele ve vlákně hlášení (doplnění, upřesnění na dotaz správce).
 $route('POST', '/zavady/(\d+)/odpoved', function (int $id) {
@@ -263,11 +268,23 @@ $route('POST', '/zavady', function () {
     // Správce zapisuje závadu nahlášenou telefonem (tlačítko „+ Zapsat závadu“ v administraci): po uložení se vrátí do administrace.
     $forAdmin = post('zpet') === 'admin' && is_admin();
     $back = $forAdmin ? '/zavady?zpet=admin' : '/zavady';
-    $subject = post('subject');
+    // Jedno pole popisu (12/2026): název hlášení se vezme z první věty; starší formuláře posílají název zvlášť.
     $body = post('body');
+    $subject = post('subject') !== '' ? post('subject') : fault_subject($body);
     if ($subject === '' || $body === '' || mb_strlen($subject) > 150 || mb_strlen($body) > 5000) {
-        flash('Vyplňte prosím stručný název i popis.', 'error');
+        flash('Popište prosím závadu (nejvýše 5000 znaků).', 'error');
         redirect($back);
+    }
+    // Kde je závada: společné prostory → výbor (níže), uvnitř bytu → vlastník nebo nájemník (Závady v bytě, výbor nevidí).
+    $kde = $forAdmin ? 'dum' : (post('kde') ?: 'dum');
+    if ($kde !== 'dum') {
+        $r = fault_send_in_flat($u, $kde, $subject, $body, $_FILES['files'] ?? []);
+        if (!is_int($r)) {
+            flash($r, 'error');
+            redirect('/zavady?kde=byt#nova');   // volba „V mém bytě“ zůstane vybraná, text se vrátí do formuláře
+        }
+        flash(unitcase_side($u) === 'tenant' ? 'Odesláno vlastníkovi bytu. Dostal e-mail a upozornění; jeho odpověď uvidíte v seznamu Moje hlášení.' : 'Odesláno nájemníkovi. Dostal e-mail a upozornění; odpověď uvidíte v seznamu Moje hlášení.');
+        redirect('/zavady#c' . $r);
     }
     // Přílohy (nejvýše 4): fotografie nebo dokument. Nejdřív se ověří všechny, aby se závada neuložila napůl.
     $uploads = [];
@@ -317,7 +334,7 @@ $route('POST', '/zavady', function () {
         redirect('/admin/zavady#z' . $ticketId);
     }
     flash('Děkujeme, výbor Vaši závadu nebo požadavek dostal' . ($stored ? ' i s přílohami (' . count($stored) . ')' : '') . '. Stav řešení uvidíte na této stránce.');
-    redirect('/zavady');
+    redirect('/zavady#z' . $ticketId);
 });
 
 // Příloha závady: vidí ji jen ten, kdo závadu nahlásil, a správci.

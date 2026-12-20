@@ -1,7 +1,7 @@
 <?php /* Vlákno: $case, $msgs, $files, $u, $unit, $other (účty druhé strany). */
 $side = unitcase_side($u); ?>
 <div class="wrap page narrow">
-  <p class="crumbs"><a href="<?= url('/byt') ?>">← Závady v bytě</a></p>
+  <p class="crumbs"><?php if (feature_on('zavady')): ?><a href="<?= url('/zavady#moje') ?>">← Závady</a><?php else: ?><a href="<?= url('/byt') ?>">← Závady v bytě</a><?php endif ?></p>
   <header class="page-head"><h1 translate="no"><?= e($case['subject']) ?></h1>
     <p class="lead"><span><?= e(UNITCASE_KINDS[$case['kind']] ?? '') ?></span> · <span>byt</span> <span translate="no"><?= e($unit) ?></span>
       <?php if ($case['kind'] === 'zavada'): ?> <span class="status status-<?= e($case['status']) ?>"><?= e(UNITCASE_STATUS[$case['status']] ?? '') ?></span><?php endif ?></p></header>

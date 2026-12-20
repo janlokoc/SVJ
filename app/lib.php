@@ -2219,8 +2219,11 @@ const RESIDENT_NAV_GROUPS = [
     'Hlášení a žádosti' => ['/zavady', '/byt', '/zadosti', '/rezervace'],
     'Hlasování' => ['/hlasovani', '/ankety', '/shromazdeni'],
 ];
-/** Popisky v menu obyvatele, které se liší od názvu stránky – dvě „Závady“ musí být na první pohled k rozeznání. */
-const RESIDENT_NAV_LABELS = ['/zavady' => 'Závady v domě', '/byt' => 'Závady v bytě'];
+/**
+ * Popisky v menu obyvatele, které se liší od názvu stránky. Od 12/2026 jedna položka „Nahlásit závadu“ pro závady v domě
+ * i v bytě; „Závady v bytě“ jsou v menu samostatně, jen když má dům závady pro výbor vypnuté.
+ */
+const RESIDENT_NAV_LABELS = ['/zavady' => 'Nahlásit závadu', '/byt' => 'Závady v bytě'];
 /**
  * Položky menu obyvatele [adresa => název] rozdělené do skupin RESIDENT_NAV_GROUPS; prázdné skupiny vynechá.
  * @return array<string, array<string, string>> [název skupiny => [adresa => název položky]]
@@ -2247,7 +2250,6 @@ function resident_nav_hint(string $href, ?array $u = null): string
 {
     $u ??= user();
     return match ($href) {
-        '/zavady' => 'společné prostory – řeší výbor',
         '/byt' => ($u['kind'] ?? 'owner') === 'tenant' ? 'uvnitř bytu – píšete vlastníkovi' : 'uvnitř bytu – píšete nájemníkovi',
         default => '',
     };

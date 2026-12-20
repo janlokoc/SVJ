@@ -276,3 +276,85 @@ function ticket_home_items(int $userId, int $days = 7): array
     }
     return $out;
 }
+
+/*
+ * Jedna „Závada“ pro obyvatele (12/2026): stránka /zavady má jeden formulář pro závadu ve společných prostorách
+ * (tabulka tickets, řeší výbor) i uvnitř bytu (modul Závady v bytě, unit_cases – vidí jen vlastník a nájemník bytu,
+ * výbor ne). Data, oprávnění a upozornění obou funkcí zůstávají; mění se jen vstup a seznam pro obyvatele.
+ */
+
+/** Krátký název hlášení z popisu (formulář má jen jedno pole): první věta nebo řádek, nejvýše 80 znaků. */
+function fault_subject(string $body): string
+{
+    $first = trim((string) (preg_split('/\R/u', trim($body))[0] ?? ''));
+    if (preg_match('/^(.{8,}?[.!?])(?:\s|$)/u', $first, $m)) {
+        $first = $m[1];
+    }
+    $first = rtrim((string) preg_replace('/\s+/u', ' ', $first), ' .');
+    if (mb_strlen($first) > 80) {
+        $cut = mb_substr($first, 0, 80);
+        $space = mb_strrpos($cut, ' ');
+        $first = rtrim($space !== false && $space > 40 ? mb_substr($cut, 0, $space) : $cut, ' ,;:–-') . '…';
+    }
+    return $first;
+}
+
+/**
+ * Kam smí obyvatel závadu poslat: ['dum' => null] (výbor) a pro každý jeho byt, kde funguje Závady v bytě a druhá
+ * strana má účet, 'byt:{id}' => označení bytu. Správce, který zapisuje závadu za obyvatele, má jen 'dum'.
+ */
+function fault_destinations(?array $u = null, bool $forAdmin = false): array
+{
+    $u ??= user();
+    $out = ['dum' => null];
+    if (!$u || $forAdmin || !function_exists('unitcase_enabled') || !unitcase_enabled()) {
+        return $out;
+    }
+    foreach (unitcase_my_units($u) as $id => $x) {
+        if ($x['other'] > 0) {
+            $out['byt:' . $id] = $x['name'];
+        }
+    }
+    return $out;
+}
+
+/**
+ * Hlášení obyvatele obou druhů v jednom seznamu (nejnovější první): [['type' => 'dum'|'byt', 'id', 'subject', 'status',
+ * 'date', 'unread', 'row']]. $cases jsou z unitcase_list() – jen byty, ke kterým je účet přiřazený.
+ */
+function fault_reports(array $tickets, array $cases): array
+{
+    $out = [];
+    foreach ($tickets as $t) {
+        $out[] = ['type' => 'dum', 'id' => (int) $t['id'], 'subject' => (string) $t['subject'], 'status' => (string) $t['status'],
+            'date' => (string) (($t['updated_at'] ?? '') ?: $t['created_at']), 'unread' => 0, 'row' => $t];
+    }
+    foreach ($cases as $c) {
+        $out[] = ['type' => 'byt', 'id' => (int) $c['id'], 'subject' => (string) $c['subject'], 'status' => (string) $c['status'],
+            'date' => (string) $c['updated_at'], 'unread' => (int) ($c['unread'] ?? 0), 'row' => $c];
+    }
+    usort($out, fn($a, $b) => [$b['date'], $b['id']] <=> [$a['date'], $a['id']]);
+    return $out;
+}
+
+/**
+ * Závada uvnitř bytu z formuláře Závady ($kde = 'byt:{id}' z fault_destinations): založí vlákno Závady v bytě (vidí ho jen
+ * vlastník a nájemník bytu, výbor ne) – do tabulky tickets se nic nezapisuje. Vrací id vlákna, nebo text chyby.
+ */
+function fault_send_in_flat(array $u, string $kde, string $subject, string $body, array $upload = []): int|string
+{
+    if (!str_starts_with($kde, 'byt:') || !array_key_exists($kde, fault_destinations($u))) {
+        return 'Závadu v tomto bytě tu poslat nejde.';
+    }
+    $files = unitcase_store_files($upload);
+    if (is_string($files)) {
+        return $files . ' Nic nebylo odesláno – text zůstal ve formuláři.';
+    }
+    $r = unitcase_create($u, (int) substr($kde, 4), 'zavada', mb_substr($subject, 0, 150), $body, $files);
+    if (!is_int($r)) {
+        foreach ($files as $f) {
+            @unlink(UPLOAD_DIR . '/' . $f[0]);
+        }
+    }
+    return $r;
+}

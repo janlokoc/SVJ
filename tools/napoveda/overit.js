@@ -430,6 +430,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     }
 
     // ---------- Závady v bytě: nájemník ↔ vlastník (bez návodu – funkce je z obrazovky zřejmá; kontrola chování) ----------
+    // Od 12/2026 se závada v bytě hlásí na stránce Závady (/zavady) volbou „V mém bytě“; /byt přesměruje tamtéž.
     begin('zavady-v-byte', 'Funkce nemá návod v nápovědě (obrazovka je samovysvětlující); běh ověřuje chování a soukromí.');
     {
       const tenantEmail = sql("SELECT u.email FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE u.kind = 'tenant' AND u.active = 1 ORDER BY u.id LIMIT 1");
@@ -438,23 +439,25 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       run(`INSERT INTO user_units (user_id, unit_id) VALUES (${ownerId}, ${tUnit})`);
       const ten = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' })).newPage(); ten.setDefaultTimeout(10000);
       await login(ten, tenantEmail);
-      await ten.goto(T + '/zavady');
-      check((await text(ten)).includes('Tu řeší vlastník bytu'), 'na Závadách a požadavcích nájemník vidí odkaz na vlastníka');
       await ten.goto(T + '/byt');
-      check((await text(ten)).includes('výbor ani správa domu zprávy nevidí'), 'nájemník vidí vysvětlení');
-      await ten.click('a:has-text("Napsat vlastníkovi")');
-      await ten.fill('[name=subject]', 'Kape kohoutek v kuchyni'); await ten.fill('[name=body]', 'Od včerejška kape kohoutek v kuchyni. Doma jsem odpoledne po 16. hodině.');
+      check(new URL(ten.url()).pathname === '/zavady', 'stará adresa Závady v bytě vede na stránku Závady');
+      check((await text(ten)).includes('Kde je závada?') && (await text(ten)).includes('dostane ji vlastník, výbor ji neuvidí'), 'nájemník vidí volbu „V mém bytě“ s vysvětlením');
+      await ten.check('input[name=kde][value^="byt:"]');
+      await ten.fill('[name=body]', 'Kape kohoutek v kuchyni. Od včerejška, doma jsem odpoledne po 16. hodině.');
       const png = path.join(STORE, 'kohoutek.png'); fs.writeFileSync(png, Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
       await ten.setInputFiles('input[type=file]', png);
       const since = mailLen();
-      await ten.click('main form button[type=submit]');
+      await ten.click('#nova button[type=submit]');
       const caseId = sql("SELECT id FROM unit_cases ORDER BY id DESC LIMIT 1");
-      check(!!caseId && ten.url().endsWith('/byt/' + caseId) && (await text(ten)).includes('Kape kohoutek v kuchyni') && (await text(ten)).includes('kohoutek.png'), 'závada odeslaná i s fotkou');
-      const om = mailsSince(since).find((m) => m.to === who.owner); check(!!om && om.subject.startsWith('Nájemník bytu') && !om.body.includes('Od včerejška kape'), 'vlastník dostal jen upozornění bez obsahu zprávy');
-      step('Nájemník na stránce Závady v bytě napsal vlastníkovi závadu s fotkou; vlastník dostal e-mail jen s upozorněním a odkazem (bez obsahu zprávy).');
-      await owner.goto(T + '/byt');
-      check((await text(owner)).includes('Kape kohoutek v kuchyni') && !!(await owner.$('.ucase-row.is-unread')), 'vlastník vidí novou nepřečtenou závadu');
-      await owner.click('.ucase-row');
+      check(!!caseId && ten.url().endsWith('/zavady#c' + caseId) && (await ten.textContent('#c' + caseId)).includes('Vlastník bytu'), 'závada je v seznamu Moje hlášení se štítkem Vlastník bytu');
+      check(sql("SELECT COUNT(*) FROM tickets WHERE subject LIKE 'Kape kohoutek%'") === '0', 'závada v bytě nešla výboru');
+      await ten.goto(T + '/byt/' + caseId);
+      check((await text(ten)).includes('Kape kohoutek v kuchyni') && (await text(ten)).includes('kohoutek.png'), 'závada odeslaná i s fotkou');
+      const om = mailsSince(since).find((m) => m.to === who.owner); check(!!om && om.subject.startsWith('Nájemník bytu') && !om.body.includes('Od včerejška'), 'vlastník dostal jen upozornění bez obsahu zprávy');
+      step('Nájemník na stránce Závady zvolil „V mém bytě“ a poslal vlastníkovi závadu s fotkou; vlastník dostal e-mail jen s upozorněním a odkazem (bez obsahu zprávy).');
+      await owner.goto(T + '/zavady');
+      check((await text(owner)).includes('Kape kohoutek v kuchyni') && !!(await owner.$('.fault-open .ucase-row.is-unread')), 'vlastník vidí novou nepřečtenou závadu nahoře na stránce Závady');
+      await owner.click('.fault-open .ucase-row.is-unread');
       await owner.click('.ucase-status button[value=in_progress]');
       await owner.fill('#odpoved [name=body]', 'Děkuji, ve čtvrtek v 17 hodin přijde instalatér.'); await owner.click('#odpoved button[type=submit]');
       check(sql(`SELECT status FROM unit_cases WHERE id = ${caseId}`) === 'in_progress' && sql(`SELECT COUNT(*) FROM unit_case_messages WHERE case_id = ${caseId}`) === '3', 'vlastník změnil stav a odpověděl');
@@ -469,7 +472,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Správce webu (výbor) vlákno ani přílohu neotevře.');
       const shots = path.join(ROOT, 'tools/napoveda/.zavady-byt'); fs.mkdirSync(shots, { recursive: true });
       await ten.screenshot({ path: path.join(shots, 'najemnik.png'), fullPage: true });
-      await owner.goto(T + '/byt'); await owner.screenshot({ path: path.join(shots, 'vlastnik.png'), fullPage: true });
+      await owner.goto(T + '/zavady'); await owner.screenshot({ path: path.join(shots, 'vlastnik.png'), fullPage: true });
       run(`DELETE FROM user_units WHERE user_id = ${ownerId} AND unit_id = ${tUnit}`);   // vrátit ukázkový dům, další návody počítají s jedním bytem vlastníka
     }
 

@@ -14,11 +14,19 @@ $unitcaseGuard = function (): array {
 
 $route('GET', '/byt', function () use ($unitcaseGuard) {
     $u = $unitcaseGuard();
+    // Od 12/2026 jedna stránka Závady (/zavady) pro obě funkce; samostatný přehled jen když má dům závady pro výbor vypnuté.
+    if (feature_on('zavady')) {
+        redirect('/zavady#moje');
+    }
     render('ext/unitcase/list', ['title' => 'Závady v bytě', 'units' => unitcase_my_units($u), 'cases' => unitcase_list($u), 'side' => unitcase_side($u)]);
 });
 
 $unitcaseForm = function () use ($unitcaseGuard) {
     $u = $unitcaseGuard();
+    // Závada v bytě se píše na stránce Závady; formulář tady zůstává pro zprávu (ne závadu) – odkaz „Napsat zprávu …“ na /zavady.
+    if ($GLOBALS['METHOD'] === 'GET' && feature_on('zavady') && ($_GET['druh'] ?? '') !== 'zprava') {
+        redirect('/zavady?kde=byt#nova');
+    }
     $units = unitcase_my_units($u);
     $error = '';
     if ($GLOBALS['METHOD'] === 'POST') {

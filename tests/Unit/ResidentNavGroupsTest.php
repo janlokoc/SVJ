@@ -6,7 +6,7 @@ namespace Tests\Unit;
 use Tests\TestCase;
 
 /**
- * Menu přihlášeného obyvatele (12/2026): čtyři skupiny s „Můj byt“ první, dvě „Závady“ s rozlišeným názvem a vysvětlením,
+ * Menu přihlášeného obyvatele (12/2026): čtyři skupiny s „Můj byt“ první, jedna položka „Nahlásit závadu“ (závady v domě i v bytě),
  * nepřihlášený návštěvník má menu beze změny. Na telefonu jsou skupiny nadpisy, na počítači rozbalovací nabídky.
  */
 final class ResidentNavGroupsTest extends TestCase
@@ -46,7 +46,7 @@ final class ResidentNavGroupsTest extends TestCase
         $this->assertSame(['Můj byt', 'Dům', 'Hlášení a žádosti', 'Hlasování'], array_keys($g), 'Můj byt první');
         $this->assertSame(['/muj-byt' => 'Můj byt', '/platby' => 'Platby a zálohy'], $g['Můj byt'], 'Můj byt nahoře ve skupině');
         $this->assertSame(['/aktuality' => 'Aktuality', '/novy-modul' => 'Nový modul'], $g['Dům'], 'neznámá položka spadne do Dům, Úvod ve skupině není');
-        $this->assertSame(['/zavady' => 'Závady v domě', '/byt' => 'Závady v bytě'], $g['Hlášení a žádosti']);
+        $this->assertSame(['/zavady' => 'Nahlásit závadu', '/byt' => 'Závady v bytě'], $g['Hlášení a žádosti'], '/byt jen když má dům závady pro výbor vypnuté');
         $this->assertSame(['Dům' => ['/aktuality' => 'Aktuality']], resident_nav_groups(['/aktuality' => 'Aktuality']), 'prázdné skupiny se nezobrazí');
         // Každá adresa jen v jedné skupině.
         $all = array_merge(...array_values(RESIDENT_NAV_GROUPS));
@@ -55,12 +55,12 @@ final class ResidentNavGroupsTest extends TestCase
 
     public function testFaultHintsSayWhereReportGoes(): void
     {
-        $this->assertSame('společné prostory – řeší výbor', resident_nav_hint('/zavady', ['kind' => 'tenant']));
+        $this->assertSame('', resident_nav_hint('/zavady', ['kind' => 'tenant']), 'jedna položka závad – vysvětlení netřeba');
         $this->assertSame('uvnitř bytu – píšete vlastníkovi', resident_nav_hint('/byt', ['kind' => 'tenant']));
         $this->assertSame('uvnitř bytu – píšete nájemníkovi', resident_nav_hint('/byt', ['kind' => 'owner']));
         $this->assertSame('', resident_nav_hint('/aktuality', ['kind' => 'owner']));
         foreach (['en', 'sk', 'uk', 'vi'] as $lang) {
-            foreach (['Hlášení a žádosti', 'Závady v domě', 'Závady v bytě', 'společné prostory – řeší výbor', 'uvnitř bytu – píšete vlastníkovi', 'uvnitř bytu – píšete nájemníkovi'] as $s) {
+            foreach (['Hlášení a žádosti', 'Nahlásit závadu', 'Závady v bytě', 'uvnitř bytu – píšete vlastníkovi', 'uvnitř bytu – píšete nájemníkovi'] as $s) {
                 $this->assertNotSame($s, t($s, $lang), "$lang: $s");
             }
         }
@@ -86,16 +86,16 @@ final class ResidentNavGroupsTest extends TestCase
         foreach (['Aktuality', 'Termíny', 'Dokumenty', 'Kontakty'] as $item) {
             $this->assertContains($item, $menu['Dům']);
         }
-        $this->assertContains('Závady v domě', $menu['Hlášení a žádosti']);
+        $this->assertContains('Nahlásit závadu', $menu['Hlášení a žádosti']);
         $this->assertSame(['Hlasování', 'Ankety', 'Shromáždění'], $menu['Hlasování']);
         $this->assertNotContains('Závady a požadavky', array_merge(...array_values($menu)), 'název závad je v menu jen v jedné podobě');
         $html = $this->layout('/platby');
         $this->assertMatchesRegularExpression('~<details class="is-active"><summary>Můj byt~', $html, 'skupina aktuální stránky je zvýrazněná');
-        $this->assertStringContainsString('<small class="nav-hint">společné prostory – řeší výbor</small>', $html);
+        $this->assertStringNotContainsString('<small class="nav-hint">', $html, 'u závad už žádné vysvětlení');
         $this->assertStringNotContainsString('Pro obyvatele', $html);
     }
 
-    public function testTenantSeesFaultsInFlatWithHint(): void
+    public function testTenantHasOneFaultItem(): void
     {
         $u = one("SELECT u.* FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE u.role <> 'admin' AND u.kind = 'tenant' AND u.active = 1 ORDER BY u.id LIMIT 1");
         if (!$u) {
@@ -107,8 +107,26 @@ final class ResidentNavGroupsTest extends TestCase
         $html = $this->layout();
         $menu = $this->menu($html);
         if (function_exists('unitcase_enabled') && unitcase_enabled()) {
-            $this->assertSame(['Závady v domě', 'Závady v bytě'], array_slice($menu['Hlášení a žádosti'], 0, 2), 'obě závady vedle sebe');
-            $this->assertStringContainsString('<small class="nav-hint">uvnitř bytu – píšete vlastníkovi</small>', $html);
+            $this->assertSame('Nahlásit závadu', $menu['Hlášení a žádosti'][0]);
+            $this->assertNotContains('Závady v bytě', $menu['Hlášení a žádosti'], 'závada v bytě se hlásí na stránce Závady');
+            // Dům má závady pro výbor vypnuté: Závady v bytě zůstanou jako samostatná položka s vysvětlením.
+            $hidden = (string) setting('hidden_features');
+            q("DELETE FROM settings WHERE `key` = 'hidden_features'");
+            q("INSERT INTO settings (`key`, value) VALUES ('hidden_features', ?)", [trim($hidden . ',zavady', ',')]);
+            setting('__reset');
+            try {
+                $off = $this->layout();
+                $offMenu = $this->menu($off);
+                $this->assertNotContains('Nahlásit závadu', array_merge(...array_values($offMenu)));
+                $this->assertContains('Závady v bytě', array_merge(...array_values($offMenu)));
+                $this->assertStringContainsString('<small class="nav-hint">uvnitř bytu – píšete vlastníkovi</small>', $off);
+            } finally {
+                q("DELETE FROM settings WHERE `key` = 'hidden_features'");
+                if ($hidden !== '') {
+                    q("INSERT INTO settings (`key`, value) VALUES ('hidden_features', ?)", [$hidden]);
+                }
+                setting('__reset');
+            }
         }
         $this->assertNotContains('Moje vyúčtování', $menu['Můj byt'], 'vyúčtování jen vlastníkovi');
     }
