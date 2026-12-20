@@ -94,7 +94,7 @@ const CATEGORIES = [
  */
 const DOC_CATEGORY_WORDS = [
     ['pozvank', 'pozvanky'], ['zapis', 'zapisy'], ['usneseni', 'zapisy'], ['stanov', 'zakladni'], ['smlouv', 'zakladni'], ['dodatek', 'zakladni'],
-    ['domovni rad', 'zakladni'], ['vyuctovani', 'uzaverky'], ['zaverk', 'uzaverky'], ['rozvah', 'uzaverky'], ['hospodareni', 'uzaverky'],
+    ['domovni rad', 'zakladni'], ['vyuctovani', 'oznameni'], ['zaverk', 'uzaverky'], ['rozvah', 'uzaverky'], ['hospodareni', 'uzaverky'],
     ['vykaz', 'uzaverky'], ['reviz', 'technicke'], ['penb', 'technicke'], ['prukaz energet', 'technicke'], ['navod', 'technicke'],
     ['projektova dokumentace', 'technicke'], ['nabid', 'nabidky'], ['rozpoc', 'nabidky'], ['projekt', 'nabidky'], ['formular', 'formulare'],
     ['prihlask', 'formulare'], ['plna moc', 'formulare'], ['zadost', 'formulare'], ['oznameni', 'oznameni'],
