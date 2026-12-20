@@ -24,7 +24,7 @@ final class AssistantTest extends TestCase
     private static function fakeSdk(): void
     {
         ini_set('error_log', ROOT_STORAGE . '/php-error.log');
-        file_put_contents(ROOT_STORAGE . '/config.php', "<?php\nreturn ['platform' => ['domain' => 'test.invalid'], 'ai' => ['api_key' => 'sk-ant-secret-XYZ']];\n");
+        self::writeConfig(['ai' => ['api_key' => 'sk-ant-secret-XYZ']]);
         self::aiCreditForProcess();   // AI se platí z kreditu služeb
         spl_autoload_register(function (string $class): void {
             if ($class === 'Anthropic\\Client') {

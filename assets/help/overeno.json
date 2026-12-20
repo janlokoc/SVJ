@@ -66,7 +66,7 @@
   },
   "upozorneni-do-telefonu": {
     "date": "2026-12-20",
-    "checks": 10,
+    "checks": 11,
     "steps": [
       "V „Můj účet“ je část Upozornění do telefonu s tlačítkem „Zapnout upozornění na tomto zařízení“.",
       "Web přijme jen adresy skutečných push služeb (Google, Mozilla, Apple, Microsoft); jinou adresu odmítne.",

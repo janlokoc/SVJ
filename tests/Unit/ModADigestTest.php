@@ -70,6 +70,11 @@ final class ModADigestTest extends TestCase
     {
         $u = $this->user('tomas.dvorak@example.cz');   // vlastník jednotky A/3 (id 3)
         $since = date('Y-m-d H:i:s', time() - 60);
+        if (self::isMysql()) {
+            // MySQL má posts.published_at jako DATE (web ukládá jen datum) – čas z testovacích dat se nezachová, aktualita
+            // z dneška má čas 00:00. Novinky se proto hledají od konce včerejška.
+            $since = date('Y-m-d H:i:s', strtotime('today') - 60);
+        }
         $tag = bin2hex(random_bytes(3));
         q('INSERT INTO posts (title, body, visibility, published_at) VALUES (?,?,?,?)', ['Nová aktualita ' . $tag, 'Text', 'residents', date('Y-m-d H:i:s')]);
         q('INSERT INTO posts (title, body, visibility, published_at) VALUES (?,?,?,?)', ['Budoucí aktualita ' . $tag, 'Text', 'public', date('Y-m-d H:i:s', time() + 86400)]);

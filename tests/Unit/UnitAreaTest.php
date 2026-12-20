@@ -19,10 +19,9 @@ final class UnitAreaTest extends TestCase
         $dir = sys_get_temp_dir() . '/svj-area-' . bin2hex(random_bytes(4));
         mkdir($dir, 0700, true);
         try {
-            $pdo = open_database($dir, '');
-            $this->assertGreaterThanOrEqual(17, (int) $pdo->query('PRAGMA user_version')->fetchColumn());
-            $cols = array_column($pdo->query('PRAGMA table_info(units)')->fetchAll(PDO::FETCH_ASSOC), 'name');
-            $this->assertContains('area', $cols);
+            $pdo = open_database($dir, self::scratchTenant('area'));
+            $this->assertGreaterThanOrEqual(17, self::dbVersion($pdo));
+            $this->assertContains('area', self::dbColumns($pdo, 'units'));
         } finally {
             $this->rmdir($dir);
         }
@@ -33,14 +32,15 @@ final class UnitAreaTest extends TestCase
         $dir = sys_get_temp_dir() . '/svj-area-' . bin2hex(random_bytes(4));
         mkdir($dir, 0700, true);
         try {
-            $pdo = open_database($dir, '');
+            $tenant = self::scratchTenant('area');
+            $pdo = open_database($dir, $tenant);
             $pdo->exec("INSERT INTO units (entrance, number, floor, share) VALUES ('Z', '99', '4', '1/100')");
             // Databáze ve verzi 16 (před plochou jednotek).
             $pdo->exec('ALTER TABLE units DROP COLUMN area');
-            $pdo->exec('PRAGMA user_version = 16');
+            self::setDbVersion($pdo, 16);
             unset($pdo);
-            $pdo = open_database($dir, '');
-            $this->assertGreaterThanOrEqual(17, (int) $pdo->query('PRAGMA user_version')->fetchColumn());
+            $pdo = open_database($dir, $tenant);
+            $this->assertGreaterThanOrEqual(17, self::dbVersion($pdo));
             $row = $pdo->query("SELECT * FROM units WHERE entrance = 'Z' AND number = '99'")->fetch(PDO::FETCH_ASSOC);
             $this->assertSame(['4', '1/100'], [$row['floor'], $row['share']]);
             $this->assertArrayHasKey('area', $row);
@@ -69,7 +69,7 @@ final class UnitAreaTest extends TestCase
 
     public function testCurrentHouseHasColumn(): void
     {
-        $this->assertContains('area', array_column(all('PRAGMA table_info(units)'), 'name'));
+        $this->assertContains('area', self::dbColumns(db(), 'units'));
     }
 
     public function testAdminFormAndListShowArea(): void

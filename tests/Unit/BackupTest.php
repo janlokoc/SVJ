@@ -145,6 +145,15 @@ final class BackupTest extends TestCase
         // databáze jsou konzistentní kopie, které jdou otevřít
         $platform = array_values(array_filter($names, fn($n) => preg_match('~^storage/platform-[^/]+\.sqlite$~', $n)));
         $this->assertCount(1, $platform);
+        if (self::isMysql()) {
+            // MySQL: data domu jsou v záloze jako výpis tabulek (data-mysql.json), ne jako soubor databáze.
+            $dump = json_decode((string) $zip->getFromName('storage/tenants/dum/data-mysql.json'), true);
+            $this->assertSame('svj-backup-1', $dump['format'] ?? null, 'výpis databáze domu je v záloze');
+            $this->assertSame((int) val('SELECT COUNT(*) FROM units'), count($dump['tables']['units'] ?? []));
+            $this->assertSame((int) val('SELECT COUNT(*) FROM users'), count($dump['tables']['users'] ?? []));
+            $zip->close();
+            return;
+        }
         $tenantDbs = array_values(array_filter($names, fn($n) => str_starts_with($n, 'storage/tenants/dum/') && str_ends_with($n, '.sqlite')));
         $this->assertNotEmpty($tenantDbs);
         $units = 0;

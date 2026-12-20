@@ -25,7 +25,8 @@ permissions:
   contents: read
 
 jobs:
-  # Unit testy (PHPUnit): když neprojdou, nasazení se nespustí – na staging ani do produkce.
+  # Unit testy (PHPUnit) nad SQLite a nad MariaDB (testy-mysql): když kterékoli neprojdou, nasazení se nespustí –
+  # na staging ani do produkce.
   testy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -50,8 +51,51 @@ jobs:
       - name: Unit testy
         run: vendor/bin/phpunit --colors=never
 
+  # Stejné unit testy nad MariaDB: domy v produkci mají databázi v MySQL/MariaDB, ne v SQLite. Verze databáze
+  # na hostingu není ověřená – 10.11 je současná dlouhodobě podporovaná řada MariaDB. Databáze je jen dočasná
+  # v kontejneru tohoto běhu (prázdné heslo, žádná data); do výpisu se nic tajného nedostane.
+  testy-mysql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - name: Stažení zdrojového kódu
+        uses: actions/checkout@v4
+
+      - name: PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, pdo_mysql, mbstring, gd, intl, sodium
+          coverage: none
+
+      - name: Knihovny včetně testovacích
+        run: composer install --no-interaction --no-progress
+
+      # Testy zakládají desítky ukázkových domů (každý má vlastní databázi a spojení) – výchozích 151 spojení nestačí.
+      - name: Nastavení MariaDB pro testy
+        run: mysql -h 127.0.0.1 -P 3306 -u root -e "SET GLOBAL max_connections = 1000; SELECT VERSION();"
+
+      - name: Unit testy nad MariaDB
+        env:
+          SVJ_TEST_DB: mysql
+          SVJ_TEST_MYSQL_HOST: 127.0.0.1
+          SVJ_TEST_MYSQL_PORT: '3306'
+          SVJ_TEST_MYSQL_USER: root
+          SVJ_TEST_MYSQL_PASSWORD: ''
+        run: vendor/bin/phpunit --colors=never
+
   deploy:
-    needs: testy
+    needs: [testy, testy-mysql]
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:

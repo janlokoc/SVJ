@@ -230,19 +230,31 @@ function db_driver(): string
 /** Dotazy jsou psané pro SQLite; pro MySQL/MariaDB se těch několik odlišných zápisů převede zde. */
 function sql(string $sql): string
 {
-    // Aktuální čas dosazuje PHP (český čas), aby výsledek nezávisel na časovém pásmu serveru ani databáze.
-    $sql = strtr($sql, [
-        "datetime('now','localtime','-1 day')" => "'" . date('Y-m-d H:i:s', time() - 86400) . "'",
-        "datetime('now','localtime','-1 year')" => "'" . date('Y-m-d H:i:s', strtotime('-1 year')) . "'",
-        "datetime('now','localtime')" => "'" . date('Y-m-d H:i:s') . "'",
-        "date('now','localtime')" => "'" . date('Y-m-d') . "'",
-    ]);
-    if (db_driver() !== 'mysql') {
+    $mysql = db_driver() === 'mysql';
+    // Aktuální čas dosazuje PHP (český čas), aby výsledek nezávisel na časovém pásmu serveru ani databáze –
+    // i s posunem: date('now','localtime','-60 day'), datetime('now', 'localtime', '+24 months'), strftime('%Y-%m', 'now', '-1 month').
+    // Bez 'localtime' je to v SQLite čas UTC; v SQLite se takový zápis nechá, pro MySQL se dosadí stejný čas UTC.
+    $sql = preg_replace_callback(
+        "/\\b(date|datetime|strftime)\\(\\s*(?:'([^']*)'\\s*,\\s*)?'now'\\s*(,\\s*'localtime'\\s*)?(?:,\\s*'([+-]\\d+) (day|month|year|hour|minute)s?'\\s*)?\\)/i",
+        function (array $m) use ($mysql): string {
+            $fn = strtolower($m[1]);
+            $local = ($m[3] ?? '') !== '';
+            if ((!$local && !$mysql) || ($fn === 'strftime') !== (($m[2] ?? '') !== '')) {
+                return $m[0];
+            }
+            $t = ($m[4] ?? '') !== '' ? strtotime($m[4] . ' ' . $m[5]) : time();
+            $format = match ($fn) { 'date' => 'Y-m-d', 'datetime' => 'Y-m-d H:i:s', default => strtr($m[2], ['%Y' => 'Y', '%m' => 'm', '%d' => 'd', '%H' => 'H', '%M' => 'i', '%S' => 's', '%%' => '%']) };
+            return "'" . ($local ? date($format, $t) : gmdate($format, $t)) . "'";
+        },
+        $sql
+    );
+    if (!$mysql) {
         return $sql;
     }
-    $sql = str_replace('INSERT OR IGNORE', 'INSERT IGNORE', $sql);
-    $sql = preg_replace('/ON CONFLICT\s*\([^)]*\)\s*DO UPDATE SET/', 'ON DUPLICATE KEY UPDATE', $sql);
-    return preg_replace('/\bexcluded\.(\w+)/', 'VALUES($1)', $sql);
+    $sql = preg_replace('/\\bINSERT OR IGNORE\\b/', 'INSERT IGNORE', $sql);
+    $sql = preg_replace('/\\bINSERT OR REPLACE\\b/', 'REPLACE', $sql);
+    $sql = preg_replace('/ON CONFLICT\\s*\\([^)]*\\)\\s*DO UPDATE SET/', 'ON DUPLICATE KEY UPDATE', $sql);
+    return preg_replace('/\\bexcluded\\.(\\w+)/', 'VALUES($1)', $sql);
 }
 function db_mysql(string $tenant): PDO
 {
@@ -264,6 +276,9 @@ function db_mysql(string $tenant): PDO
     }
     $pdo = new PDO($dsn . ';dbname=' . $name, (string) ($c['user'] ?? ''), (string) ($c['password'] ?? ''), $options);
     $pdo->exec("SET time_zone = '" . date('P') . "'");
+    // Dotazy jsou psané pro SQLite: || spojuje texty (bez PIPES_AS_CONCAT by v MySQL znamenalo „nebo“ a tiše vrátilo 0/1)
+    // a zpětné lomítko v textu je obyčejný znak (např. LIKE 'ai\_%' ESCAPE '\').
+    $pdo->exec("SET SESSION sql_mode = CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'PIPES_AS_CONCAT', 'NO_BACKSLASH_ESCAPES')");
     if (!$pdo->query("SHOW TABLES LIKE 'users'")->fetch()) {
         foreach (array_filter(array_map('trim', explode(";\n", file_get_contents(__DIR__ . '/schema.mysql.sql')))) as $statement) {
             $pdo->exec($statement);
@@ -287,6 +302,7 @@ function db_mysql(string $tenant): PDO
         schema_v18($pdo, true);
         schema_v19($pdo, true);
         schema_v20($pdo, true);
+        schema_v21($pdo, true);
         seed_after($pdo, $tenant);
         return $pdo;
     }
@@ -349,7 +365,21 @@ function db_mysql(string $tenant): PDO
     if ($mysqlVersion < 20) {
         schema_v20($pdo, true);
     }
+    if ($mysqlVersion < 21) {
+        schema_v21($pdo, true);
+    }
     return $pdo;
+}
+/**
+ * Dvacátá první verze: v MySQL delší vchod, číslo a podlaží jednotky (VARCHAR 20 místo 5/10/10) – import přes API a z katastru
+ * přijímá až 20 znaků a v MySQL s přísným režimem by delší údaj skončil chybou. SQLite délku textu neomezuje (jen verze).
+ */
+function schema_v21(PDO $pdo, bool $mysql): void
+{
+    if ($mysql) {
+        $pdo->exec("ALTER TABLE units MODIFY entrance VARCHAR(20) NOT NULL DEFAULT '', MODIFY number VARCHAR(20) NOT NULL, MODIFY floor VARCHAR(20) NOT NULL DEFAULT ''");
+    }
+    $mysql ? $pdo->exec("UPDATE settings SET value = '21' WHERE `key` = 'schema_version'") : $pdo->exec('PRAGMA user_version = 21');
 }
 /** Dvacátá verze: druh jednotky zadaný ručně (1) – import z katastru ho pak nepřepíše; odhad z importu ano. */
 function schema_v20(PDO $pdo, bool $mysql): void
@@ -571,6 +601,7 @@ function open_database(string $storage, string $tenant): PDO
         schema_v18($pdo, false);
         schema_v19($pdo, false);
         schema_v20($pdo, false);
+        schema_v21($pdo, false);
         seed_after($pdo, $tenant);
         return $pdo;
     }
@@ -718,6 +749,9 @@ SQL);
     }
     if ($version < 20) {
         schema_v20($pdo, false);
+    }
+    if ($version < 21) {
+        schema_v21($pdo, false);
     }
     return $pdo;
 }

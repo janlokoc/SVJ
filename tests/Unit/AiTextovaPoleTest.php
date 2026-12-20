@@ -26,7 +26,7 @@ final class AiTextovaPoleTest extends TestCase
     private static function aiOn(): void
     {
         ini_set('error_log', ROOT_STORAGE . '/php-error.log');
-        file_put_contents(ROOT_STORAGE . '/config.php', "<?php\nreturn ['platform' => ['domain' => 'test.invalid'], 'ai' => ['api_key' => 'sk-ant-test-pole']];\n");
+        self::writeConfig(['ai' => ['api_key' => 'sk-ant-test-pole']]);
     }
 
     private function pasport(): string

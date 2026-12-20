@@ -11,7 +11,7 @@ declare(strict_types=1);
 function gdpr_activities(): array
 {
     $has = fn(string $sql) => (bool) one($sql);
-    $exists = fn(string $table) => (bool) (db_driver() === 'mysql' ? one('SHOW TABLES LIKE ?', [$table]) : one("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [$table]));
+    $exists = fn(string $table) => (bool) (db_driver() === 'mysql' ? one('SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', [$table]) : one("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", [$table]));
     $proc = 'provozovatel webu ' . (function_exists('pset') && pset('service_name') !== '' ? pset('service_name') : '') . ' (zpracovatel podle smlouvy o zpracování)';
     $out = [['Evidence vlastníků a členů', 'vedení seznamu členů společenství, svolávání shromáždění, doručování písemností',
         'jméno a příjmení, adresa pro doručování, e-mail, telefon, jednotka a spoluvlastnický podíl', 'vlastníci jednotek (členové)',
