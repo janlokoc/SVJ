@@ -1523,7 +1523,7 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
 });
 
 // Tabulky se záhlavím: hledání, filtr podle sloupců s několika hodnotami a řazení kliknutím na záhlaví (12/2026).
-// Platí pro table.table s aspoň 6 řádky; tabulka s atributem data-no-tools, tisková tabulka (.print-table, .print-doc), ceníková tabulka a web služby (data-site="sluzba") nástroje nedostanou.
+// Platí pro table.table s aspoň 6 řádky (data-no-filters = bez filtrů podle sloupců); tabulka s atributem data-no-tools, tisková tabulka (.print-table, .print-doc), ceníková tabulka a web služby (data-site="sluzba") nástroje nedostanou.
 (() => {
   const L = { cs: ['Hledat v tabulce', 'Vše', 'Nalezeno %n z %m', 'Seřadit', 'Zobrazit vše', 'Stránka'], sk: ['Hľadať v tabuľke', 'Všetko', 'Nájdené %n z %m', 'Zoradiť', 'Zobraziť všetko', 'Strana'],
     en: ['Search the table', 'All', 'Showing %n of %m', 'Sort', 'Show all', 'Page'], uk: ['Пошук у таблиці', 'Усе', 'Знайдено %n з %m', 'Сортувати', 'Показати все', 'Сторінка'], vi: ['Tìm trong bảng', 'Tất cả', 'Tìm thấy %n / %m', 'Sắp xếp', 'Hiện tất cả', 'Trang'] };
@@ -1556,7 +1556,8 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
     const filters = [];
     // Sloupec, který už filtrují odkazy nahoře na stránce (např. kategorie dokumentů), druhý filtr nedostane.
     const chipTexts = new Set([...document.querySelectorAll('nav.chips a, .chips a')].map((a) => a.textContent.replace(/\s+/g, ' ').trim()));
-    cols.forEach((c) => {
+    // data-no-filters: stránka má vlastní filtr nad tabulkou (např. Faktury a výdaje) – zůstane jen hledání, řazení a stránkování.
+    if (!table.hasAttribute('data-no-filters')) cols.forEach((c) => {
       if (!c.label || c.values.length < 2 || c.values.length > 12 || c.values.length >= rows.length || c.values.some((v) => v.length > 40)) return;
       if (c.values.filter((v) => chipTexts.has(v)).length >= 2) return;
       const sel = document.createElement('select');
@@ -1756,7 +1757,8 @@ document.addEventListener('click', (ev) => {
   };
   document.addEventListener('submit', (e) => {
     const f = e.target;
-    if (e.defaultPrevented || !(f instanceof HTMLFormElement) || (f.getAttribute('method') || '').toLowerCase() !== 'post' || f.target || f.hasAttribute('data-no-busy')) return;
+    if (e.defaultPrevented || !(f instanceof HTMLFormElement) || (f.getAttribute('method') || '').toLowerCase() !== 'post' || f.target || f.hasAttribute('data-no-busy')
+      || (e.submitter && e.submitter.getAttribute('formtarget'))) return;   // např. Náhled do nové záložky: stránka zůstává a formulář se musí dát odeslat dál
     if (navigator.onLine === false) { e.preventDefault(); say(f, b.dataset.offlineMsg); return; }
     if (f.dataset.busy) { e.preventDefault(); return; }
     f.dataset.busy = '1';

@@ -381,7 +381,7 @@ $route('GET', '/admin/hlasovani', function () {
 $pollForm = function (int $id = 0) {
     $admin = require_admin();
     $poll = $id ? (one('SELECT * FROM polls WHERE id = ?', [$id]) ?? not_found())
-        : ['id' => 0, 'title' => '', 'body' => '', 'opens_at' => date('Y-m-d'), 'closes_at' => date('Y-m-d', time() + 15 * 86400), 'threshold' => setting_int('quorum_percent', 50, 1, 99), 'online' => 1, 'published' => 1, 'event_id' => null];
+        : poll_defaults();   // lhůta 15 dní a většina všech hlasů podle zákona (§ 1211, § 1214)
     $itemsText = $id ? implode("\n", array_column(all('SELECT question FROM poll_items WHERE poll_id = ? ORDER BY sort, id', [$id]), 'question')) : '';
     $hasVotes = $id && (int) val('SELECT COUNT(*) FROM poll_votes v JOIN poll_items i ON i.id = v.item_id WHERE i.poll_id = ?', [$id]) > 0;
     // Po neusnášeníschopném shromáždění: hlasování mimo zasedání o týchž záležitostech, předvyplněné z programu (návrh 33).
@@ -402,9 +402,8 @@ $pollForm = function (int $id = 0) {
         }
         $poll = array_merge($poll, ['title' => post('title'), 'body' => post('body'), 'opens_at' => post('opens_at'), 'closes_at' => post('closes_at'),
             'threshold' => max(1, min(99, (int) post('threshold'))), 'online' => isset($_POST['online']) ? 1 : 0, 'published' => isset($_POST['published']) ? 1 : 0,
-            'event_id' => (int) post('event_id') ?: null]);
-        // Odrážky, číslování a hvězdičky (např. z textu od AI nebo z Wordu) do znění usnesení nepatří.
-        $questions = array_values(array_filter(array_map(fn($x) => trim(str_replace('**', '', preg_replace('/^\s*(?:[-–•*]|\d+[.)])\s+/u', '', $x))), preg_split('/\R/u', post('items'))), fn($x) => $x !== ''));
+            'event_id' => (int) post('event_id') ?: null, 'announce' => isset($_POST['announce']) ? 1 : 0]);
+        $questions = poll_questions(post('items'));   // odrážky a číslování do znění usnesení nepatří
         if (!$hasVotes) {
             $itemsText = post('items');
         }
@@ -437,14 +436,33 @@ $pollForm = function (int $id = 0) {
             $created = !$poll['id'];
             $created || flash('Hlasování bylo uloženo.');
             function_exists('rollam_poll_saved') && rollam_poll_saved($id);   // modul B: ověření hlasu
-            // Nové hlasování: správce uvidí, že běží, že vlastníkům nic neodešlo, a další kroky (admin/poll_results.php).
-            redirect(poll_saved_path($id, $created));
+            // Nové hlasování se zaškrtnutým „Oznámit e-mailem“: spuštění i oznámení jedním krokem, stejnou cestou jako aktualita.
+            $announced = false;
+            if ($created && $poll['announce'] && function_exists('poll_mail_out')) {
+                $out = poll_mail_out($id, (int) $admin['id']);
+                $announced = $out['error'] === null;
+                $announced ? flash('Hlasování je spuštěné. ' . $out['note']) : flash('Hlasování je spuštěné. ' . $out['error'], 'error');
+            }
+            // Nové hlasování: správce uvidí, že běží, zda vlastníkům odešlo oznámení, a další kroky (admin/poll_results.php).
+            redirect(poll_saved_path($id, $created, $announced));
         }
         http_response_code(422);
     }
     render('admin/poll_form', ['title' => $poll['id'] ? 'Upravit hlasování' : 'Nové hlasování', 'poll' => $poll, 'itemsText' => $itemsText, 'hasVotes' => $hasVotes, 'errors' => $errors, 'sharesBlock' => $sharesBlock,
         'events' => poll_event_choices((int) $poll['event_id'])]);
 };
+// Náhled hlasování, jak ho uvidí vlastník – z neuloženého formuláře (tlačítko „Náhled pro vlastníka“, otevře se v nové záložce).
+$route('POST', '/admin/hlasovani/nahled', function () {
+    require_admin();
+    $id = (int) ($_GET['id'] ?? 0);
+    $poll = ['id' => $id, 'title' => mb_substr(post('title'), 0, 200), 'body' => post('body'), 'opens_at' => valid_date(post('opens_at')) ? post('opens_at') : date('Y-m-d'),
+        'closes_at' => valid_date(post('closes_at')) ? post('closes_at') : date('Y-m-d'), 'online' => isset($_POST['online']) ? 1 : 0, 'event_id' => (int) post('event_id') ?: null];
+    $questions = poll_questions(post('items'));
+    if (!$questions && $id) {   // body už nejde měnit (odevzdané hlasy) – pole je zamčené a neodešle se
+        $questions = array_column(all('SELECT question FROM poll_items WHERE poll_id = ? ORDER BY sort, id', [$id]), 'question');
+    }
+    render('admin/poll_preview', ['title' => 'Náhled hlasování', 'poll' => $poll, 'state' => poll_state($poll), 'questions' => $questions]);
+});
 $route('GET', '/admin/hlasovani/nove', $pollForm);
 $route('POST', '/admin/hlasovani/nove', $pollForm);
 $route('GET', '/admin/hlasovani/(\d+)', $pollForm);
@@ -458,7 +476,8 @@ $route('POST', '/admin/hlasovani/(\d+)/smazat', function (int $id) {
 $route('GET', '/admin/hlasovani/(\d+)/vysledky', function (int $id) {
     require_admin();
     $poll = one('SELECT * FROM polls WHERE id = ?', [$id]) ?? not_found();
-    render('admin/poll_results', ['title' => 'Výsledky: ' . $poll['title'], 'poll' => $poll, 'state' => poll_state($poll), 'results' => poll_results($id), 'started' => isset($_GET['spusteno'])]);
+    render('admin/poll_results', ['title' => 'Výsledky: ' . $poll['title'], 'poll' => $poll, 'state' => poll_state($poll), 'results' => poll_results($id), 'started' => isset($_GET['spusteno']),
+        'announced' => isset($_GET['oznameno'])]);
 });
 $route('POST', '/admin/hlasovani/(\d+)/vysledky', function (int $id) {
     $admin = require_admin();

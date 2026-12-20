@@ -311,7 +311,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check(sql(`SELECT COUNT(*) FROM polls WHERE event_id = ${ev2}`) === '0', 'předvyplněním se nic neuložilo');
     step(`Tlačítko „Připravit hlasování z programu“ otevřelo nové hlasování předvyplněné názvem, úvodním textem, ${rItems.length} body z programu a lhůtou 15 dní; nic se neuložilo (hlasování jsme nespouštěli).`);
     await admin.goto(T + '/admin/hlasovani/nove');
-    check(rThreshold !== '' && await admin.inputValue('[name=threshold]') === rThreshold, 'hranice přijetí je stejná jako u běžného nového hlasování (podle Nastavení): ' + rThreshold);
+    check(rThreshold === '50' && await admin.inputValue('[name=threshold]') === rThreshold, 'hranice přijetí je stejná jako u běžného nového hlasování (většina všech hlasů podle § 1214): ' + rThreshold);
     await admin.goto(T + `/admin/shromazdeni/${ev2}`);
     await admin.fill('#co-dal [name=date]', subDate); await admin.check('#co-dal [name=statutes]');
     await admin.click('#co-dal button:has-text("Založit náhradní shromáždění")');
@@ -890,7 +890,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(await admin.$('main .page-head a.help-link[href$="/admin/napoveda/kontrola-dodavatelu"]') !== null, 'odkaz na nápovědu u Faktur a výdajů');
       const list = await text(admin, 'main');
       check(list.includes('Dodavatel: pozor') && list.includes('DPH: pozor'), 'v přehledu faktur je upozornění'); step('V přehledu faktur mají nezaplacené faktury takových dodavatelů štítek „Dodavatel: pozor“ nebo „DPH: pozor“.');
-      await shot(admin.locator('main table').first(), 'dodavatel-3-prehled.jpg', 600);
+      await shot(admin.locator('main table:not(.vyd-cats)').first(), 'dodavatel-3-prehled.jpg', 600);
     }
 
     // ---------- Hospodaření za rok ----------
@@ -1047,9 +1047,24 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.fill('[name=title]', 'Výměna vchodových dveří'); await admin.fill('[name=body]', 'Dveře ve vchodu A i B dosluhují. Nabídky tří firem jsou v Dokumentech.');
       await admin.fill('[name=items]', 'Shromáždění schvaluje výměnu vchodových dveří za nejvýše 180 000 Kč z fondu oprav.\nShromáždění pověřuje výbor uzavřením smlouvy s vybraným dodavatelem.');
       check(await admin.isChecked('[name=online]') && (await admin.inputValue('[name=closes_at]')) === plusDays(15), 'výchozí lhůta 15 dní a hlasování přes web');
+      check((await admin.inputValue('[name=threshold]')) === '50' && (await text(admin, 'main form')).includes('§ 1211 odst. 3'), 'výchozí většina všech hlasů (50 %) s odkazem na zákon');
+      check(await admin.isChecked('[name=announce]'), 'Oznámit e-mailem vlastníkům je předem zaškrtnuté');
+      const [preview] = await Promise.all([admin.context().waitForEvent('page'), admin.click('main form button:has-text("Náhled pro vlastníka")')]);
+      await preview.waitForLoadState();
+      const pv = await text(preview);
+      check(pv.includes('Náhled – takto hlasování uvidí vlastník') && pv.includes('Výměna vchodových dveří') && (await preview.$$('.poll-form fieldset')).length === 2, 'náhled ukáže název a oba body jako vlastník');
+      check(sql("SELECT COUNT(*) FROM polls WHERE title = 'Výměna vchodových dveří'") === '0', 'náhledem se nic neuložilo');
+      await preview.close();
+      step('Lhůta 15 dní a většina všech hlasů jsou předvyplněné podle zákona. Tlačítko Náhled pro vlastníka otevřelo v nové záložce hlasování tak, jak ho uvidí vlastník; nic se neuložilo.');
+      const pm0 = mailLen();
       await admin.fill('[name=threshold]', '40'); await admin.click('main form button[type=submit]');
       const pollId = sql("SELECT id FROM polls WHERE title = 'Výměna vchodových dveří'");
       check(!!pollId && sql(`SELECT verify FROM rollam_polls WHERE poll_id = ${pollId}`) === 'email', 'hlasování uloženo s ověřením kódem z e-mailu');
+      const annMails = mailsSince(pm0).filter((m) => m.subject === 'Hlasování: Výměna vchodových dveří');
+      const ownersWithMail = Number(sql("SELECT COUNT(*) FROM users WHERE kind = 'owner' AND active = 1 AND email_notify = 1 AND email <> '' AND (password_hash <> '!' OR invited_by IS NULL)"));
+      check(annMails.length > 0 && annMails.length === ownersWithMail && annMails.some((m) => m.to === who.owner && m.body.includes('/hlasovani/' + pollId)), `oznámení e-mailem odešlo vlastníkům (${annMails.length} z ${ownersWithMail})`);
+      check((await text(admin)).includes('Oznámení e-mailem odešlo vlastníkům') && !(await admin.$('main a[href*="/admin/zpravy/nova?hlasovani="]')), 'po uložení: oznámení odešlo, krok Oznámit e-mailem se už nenabízí');
+      step(`Uložit a spustit hlasování se zaškrtnutým Oznámit e-mailem vlastníkům hlasování spustilo a rovnou poslalo oznámení ${annMails.length} vlastníkům s odkazem na hlasování.`);
       await admin.goto(T + `/admin/hlasovani/${pollId}`); await admin.fill('[name=closes_at]', plusDays(8)); await admin.click('main form button[type=submit]');
       await admin.goto(T + `/admin/hlasovani/${pollId}`);
       const warn = await text(admin, 'main form');

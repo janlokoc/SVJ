@@ -51,7 +51,9 @@
 
 <h2>4. Jak na to ve webu</h2>
 <ol>
-  <li><strong>Hlasování → Nové hlasování.</strong> Napište odůvodnění a body jako návrhy usnesení, nastavte lhůtu (nejméně 15 dní) a zaškrtněte, že vlastníci hlasují přes web.</li>
+  <li><strong>Hlasování → Nové hlasování.</strong> Napište odůvodnění a body jako návrhy usnesení. Lhůta 15 dní a většina všech hlasů (více než 50 %) jsou předvyplněné podle zákona; určují-li Vaše stanovy delší lhůtu nebo vyšší většinu, upravte je. Nechte zaškrtnuté, že vlastníci hlasují přes web.</li>
+  <li>Tlačítkem <strong>Náhled pro vlastníka</strong> si v nové záložce prohlédnete, jak hlasování uvidí vlastník – nic se tím neuloží.</li>
+  <li>Se zaškrtnutým <strong>Oznámit e-mailem vlastníkům</strong> (výchozí) tlačítko <strong>Uložit a spustit hlasování</strong> hlasování spustí a vlastníkům s účtem rovnou pošle e-mail s názvem, lhůtou a odkazem. Zpráva je pak v historii <strong>E-mailů</strong>. Kterým jednotkám e-mail nedojde, web napíše už ve formuláři – těm doručte hlasovací lístek na papíře.</li>
   <li>V poli <strong>Ověření hlasu</strong> zvolte, jak vlastník hlas potvrdí: <em>kód z e-mailu</em> (výchozí), <em>kód z SMS</em> (jen když má dům zapnuté SMS zprávy) nebo <em>Bank iD</em> (beta, jen když ho provozovatel zapnul; každý ověřený hlas stojí 19 Kč bez DPH z kreditu služeb domu). Volba <em>žádné</em> uloží hlas hned po odeslání – pro hlasování per rollam ji nedoporučujeme.</li>
   <li>Vlastník na stránce hlasování zvolí u každého bodu pro / proti / zdržuji se a odešle. Hlas se <strong>uloží až po potvrzení</strong>: kód platí 10 minut a lze ho zadat nejvýše pětkrát. U Bank iD se vlastník přihlásí přes svou banku a web porovná jméno z banky s vlastníkem jednotky v evidenci.
     <?= help_fig('rollam-1-potvrzeni.jpg', 'Vlastník: volba k potvrzení a pole pro kód z e-mailu.') ?></li>

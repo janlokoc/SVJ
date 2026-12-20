@@ -147,11 +147,6 @@ final class VydajeTest extends TestCase
         $this->assertSame(2500.5, $s['cats']['opravy']['sum']);
         $this->assertSame(0.0, $s['cats']['uklid']['sum'], 'faktura z jiného roku se nepočítá');
         $this->assertSame([17500.5, 5000.0, 12500.5, 3], [$s['total'], $s['paid'], $s['unpaid'], $s['count']]);
-        $chart = vyd_chart($s);
-        $cols = array_column($chart['cols'], 'h', 'key');
-        $this->assertSame(100.0, $cols['energie']);
-        $this->assertSame(16.7, $cols['opravy']);
-        $this->assertSame(0.0, $cols['jine']);
         $this->assertCount(3, vyd_list(['rok' => 2025]));
         $this->assertCount(2, vyd_list(['rok' => 2025, 'kategorie' => 'energie']));
         $this->assertCount(1, vyd_list(['rok' => 2025, 'stav' => 'paid']));
