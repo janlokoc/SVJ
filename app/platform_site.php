@@ -309,6 +309,42 @@ if ($PATH === '/registrace/hotovo') {
     exit;
 }
 // Přihlášení: účty jsou na webech domů. Stránka to vysvětlí a na e-mail pošle seznam webů, kde má účet (login_sites_request).
+// Formulář nahoře přihlásí e-mailem a heslem (site_login_check) a předá přihlášení na web domu; pod ním zůstává vysvětlení.
+if ($PATH === '/prihlaseni' && $METHOD === 'POST' && isset($_POST['password'])) {
+    $r = site_login_check(post('email'), (string) $_POST['password']);
+    if (isset($r['sites']) && count($r['sites']) === 1) {
+        unset($_SESSION['site_pick']);
+        redirect_external(site_login_handoff($r['sites'][0]['t'], $r['sites'][0]['uid']), 'Pokračovat na web domu');
+    }
+    if (isset($r['sites'])) {
+        // Heslo sedí ve více domech: výběr (jen weby, kde heslo sedí, platí 5 minut v této relaci).
+        session_regenerate_id(true);
+        $_SESSION['site_pick'] = ['at' => time(), 'sites' => array_map(fn($x) => [(string) $x['t']['slug'], $x['uid']], $r['sites'])];
+        redirect('/prihlaseni/vyber');
+    }
+    http_response_code(422);
+    render('platform/login_sites', ['title' => 'Přihlášení', 'errors' => [], 'loginError' => $r['error'], 'email' => post('email'), 'open' => $open]);
+    exit;
+}
+if ($PATH === '/prihlaseni/vyber') {
+    $pick = $_SESSION['site_pick'] ?? null;
+    if (!is_array($pick) || time() - (int) $pick['at'] > SITE_LOGIN_PICK_TTL) {
+        unset($_SESSION['site_pick']);
+        redirect('/prihlaseni');
+    }
+    if ($METHOD === 'POST') {
+        foreach ($pick['sites'] as [$slug, $uid]) {
+            if ($slug === post('web') && ($t = tenant_row($slug))) {
+                unset($_SESSION['site_pick']);
+                redirect_external(site_login_handoff($t, (int) $uid), 'Pokračovat na web domu');
+            }
+        }
+        redirect('/prihlaseni/vyber');
+    }
+    $sites = array_values(array_filter(array_map(fn($x) => tenant_row($x[0]), $pick['sites'])));
+    render('platform/login_pick', ['title' => 'Vyberte web domu', 'sites' => $sites]);
+    exit;
+}
 if ($PATH === '/prihlaseni') {
     $errors = [];
     if ($METHOD === 'POST') {

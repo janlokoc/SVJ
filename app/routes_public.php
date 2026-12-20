@@ -18,7 +18,7 @@ function home_for_me(): array
     if (feature_on('hlasovani') && $units && (user()['kind'] ?? 'owner') !== 'tenant') {   // nájemník hlasovat nemůže (hlasují vlastníci za své jednotky)
         foreach (all("SELECT p.id, p.title, p.closes_at FROM polls p WHERE p.published = 1 AND p.online = 1 AND p.opens_at <= ? AND p.closes_at >= ?
             AND NOT EXISTS (SELECT 1 FROM poll_items i JOIN poll_votes v ON v.item_id = i.id WHERE i.poll_id = p.id AND v.unit_id IN ($in)) ORDER BY p.closes_at LIMIT 3", [$now, $now]) as $p) {
-            $out[] = ['Hlasování čeká na Váš hlas', $p['title'] . ' · do ' . cz_date($p['closes_at']), '/hlasovani/' . $p['id'], true];
+            $out[] = ['Hlasování čeká na Váš hlas', $p['title'] . ' · do ' . cz_date($p['closes_at']), '/hlasovani/' . $p['id'] . '#hlasovat', true];   // rovnou na formulář
         }
     }
     if ($units && ($ev = one("SELECT * FROM events WHERE rsvp = 1 AND event_date >= date('now','localtime') ORDER BY event_date LIMIT 1"))
@@ -196,6 +196,22 @@ $route('POST', '/prihlaseni', function () {
     finish_login($u, $after);
 });
 
+// Přihlášení z webu služby (spolecnyweb.cz/prihlaseni): heslo už ověřil web služby, sem přijde jednorázový odkaz (2 minuty).
+// Dvoufázové ověření platí dál – kdo ho má zapnuté, zadá tu ještě kód z aplikace (stejně jako po zadání hesla tady).
+$route('GET', '/prihlaseni/predani/([a-f0-9]{64})', function (string $token) {
+    $uid = function_exists('site_login_take') ? site_login_take($token, TENANT) : null;
+    $u = $uid ? one('SELECT * FROM users WHERE id = ? AND active = 1', [$uid]) : null;
+    if (!$u) {
+        flash('Odkaz pro přihlášení už neplatí. Přihlaste se prosím e-mailem a heslem.', 'info');
+        redirect('/prihlaseni');
+    }
+    if ($u['totp_enabled']) {
+        session_regenerate_id(true);
+        $_SESSION = ['t' => TENANT, 'pending' => ['uid' => (int) $u['id'], 'at' => time(), 'after' => null]];
+        redirect('/prihlaseni/overeni');
+    }
+    finish_login($u, null);
+});
 $verify = function () {
     $pending = $_SESSION['pending'] ?? null;
     $u = $pending && time() - $pending['at'] < 300 ? one('SELECT * FROM users WHERE id = ? AND active = 1 AND totp_enabled = 1', [$pending['uid']]) : null;

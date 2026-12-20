@@ -1194,6 +1194,105 @@ function login_sites_request(string $email): ?string
     }
     return null;
 }
+/*
+ * Přihlášení e-mailem a heslem přímo na webu služby (/prihlaseni, 12/2026 – audit: stránka Přihlášení neměla formulář).
+ * Účty jsou dál jen na webech domů: heslo se ověří ve webu každého domu, kde má e-mail aktivní účet, a přihlášení se
+ * do webu domu předá jednorázovým odkazem (platí 2 minuty, jen jednou, vzor: /spravce-vstup a předání SSO). Dvoufázové
+ * ověření zůstává – zadává se až na webu domu (/prihlaseni/overeni). Limity pokusů jsou stejné jako na webu domu
+ * (LOGIN_FAIL_*) a platí zvlášť na webu služby i v každém domě: neúspěšný pokus se zapíše i do webu domu, kde účet je,
+ * a dům se zablokovaným účtem se přeskočí – přes web služby tak nejde zkoušet hesla víckrát než přímo na webu domu.
+ * Odpověď na chybu je stejná, ať účet existuje, nebo ne. Ukázkové weby se vynechávají.
+ */
+const SITE_LOGIN_TTL = 120;
+const SITE_LOGIN_PICK_TTL = 300;   // jak dlouho platí výběr webu, když heslo sedí ve více domech
+/** Klíče počítadel neúspěšných pokusů v tabulce attempts (oddělené od konzole a partnerského portálu). */
+function site_login_keys(string $email): array
+{
+    $e = mb_strtolower(trim($email));
+    return ['ip' => 'hw:' . client_ip(), 'acc' => 'ha:' . substr(hash('sha256', $e), 0, 40), 'accip' => 'hx:' . substr(hash('sha256', $e . '|' . client_ip()), 0, 40)];
+}
+function site_login_blocked(string $email): bool
+{
+    pq('DELETE FROM attempts WHERE at < ? AND (ip LIKE ? OR ip LIKE ? OR ip LIKE ?)', [time() - 900, 'hw:%', 'ha:%', 'hx:%']);
+    $k = site_login_keys($email);
+    $n = fn(string $key) => (int) pq('SELECT COUNT(*) FROM attempts WHERE ip = ?', [$key])->fetchColumn();
+    return $n($k['ip']) >= LOGIN_FAIL_IP || (trim($email) !== '' && ($n($k['accip']) >= LOGIN_FAIL_ACCOUNT_IP || $n($k['acc']) >= LOGIN_FAIL_ACCOUNT));
+}
+/** Je účet v databázi webu domu zablokovaný po neúspěšných pokusech (stejná pravidla jako login_blocked())? */
+function site_login_tenant_blocked(PDO $pdo, string $email): bool
+{
+    $e = mb_strtolower($email);
+    $c = function (string $sql, array $args) use ($pdo): int { $st = $pdo->prepare($sql); $st->execute($args); return (int) $st->fetchColumn(); };
+    $since = time() - 900;
+    return $c('SELECT COUNT(*) FROM login_attempts WHERE ip = ? AND at >= ?', [client_ip(), $since]) >= LOGIN_FAIL_IP
+        || $c('SELECT COUNT(*) FROM login_attempts WHERE email = ? AND ip = ? AND at >= ?', [$e, client_ip(), $since]) >= LOGIN_FAIL_ACCOUNT_IP
+        || $c('SELECT COUNT(*) FROM login_attempts WHERE email = ? AND at >= ?', [$e, $since]) >= LOGIN_FAIL_ACCOUNT;
+}
+/**
+ * Ověří e-mail a heslo ve webech domů. Vrací ['error' => text] nebo ['sites' => [['t' => řádek domu, 'uid' => id účtu], …]]
+ * (domy, kde heslo sedí; obvykle jeden).
+ */
+function site_login_check(string $email, string $password): array
+{
+    $email = trim($email);
+    $wrong = 'Nesprávný e-mail nebo heslo.';
+    if (site_login_blocked($email)) {
+        return ['error' => 'Příliš mnoho neúspěšných pokusů. Zkuste to prosím znovu za 15 minut.'];
+    }
+    $ok = [];
+    $tried = $blocked = 0;
+    if (filter_var($email, FILTER_VALIDATE_EMAIL) && $password !== '') {
+        foreach (pq('SELECT * FROM tenants WHERE active = 1 AND demo = 0 ORDER BY name')->fetchAll() as $t) {
+            try {
+                $pdo = tenant_pdo((string) $t['slug']);
+                $st = $pdo->prepare('SELECT id, password_hash FROM users WHERE email = ? AND active = 1');
+                $st->execute([$email]);
+                if (!($u = $st->fetch())) {
+                    continue;
+                }
+                if (site_login_tenant_blocked($pdo, $email)) {
+                    $blocked++;
+                    continue;
+                }
+                $tried++;
+                if (password_verify($password, (string) $u['password_hash'])) {
+                    $ok[] = ['t' => $t, 'uid' => (int) $u['id']];
+                } else {
+                    $pdo->prepare('INSERT INTO login_attempts (ip, at, email) VALUES (?,?,?)')->execute([client_ip(), time(), mb_strtolower($email)]);
+                }
+            } catch (Throwable) {
+            }
+        }
+    }
+    if ($ok) {
+        $k = site_login_keys($email);
+        pq('DELETE FROM attempts WHERE ip IN (?,?)', [$k['acc'], $k['accip']]);
+        return ['sites' => $ok];
+    }
+    if (!$tried) {
+        password_verify($password, '$2y$10$5iGzRBULwQkdHVH7LcQeruy9PLnpzCeVdDqlNNyrbTAr6ZReT.NXy');   // stejná doba odpovědi i bez účtu
+    }
+    foreach (site_login_keys($email) as $key) {
+        pq('INSERT INTO attempts (ip, at) VALUES (?,?)', [$key, time()]);
+    }
+    return ['error' => $blocked && !$tried ? 'Příliš mnoho neúspěšných pokusů. Zkuste to prosím znovu za 15 minut.' : $wrong];
+}
+/** Jednorázový odkaz, který na webu domu dokončí přihlášení (route /prihlaseni/predani/<token> v app/routes_public.php). */
+function site_login_handoff(array $t, int $uid): string
+{
+    $token = bin2hex(random_bytes(32));
+    sso_store_put('pass-' . hash('sha256', $token), ['tenant' => (string) $t['slug'], 'uid' => $uid, 'expires' => time() + SITE_LOGIN_TTL]);
+    return tenant_url($t, '/prihlaseni/predani/' . $token);
+}
+/** Převezme předání na webu domu: jen jednou, do 2 minut a jen pro dům, pro který vzniklo. Vrací id účtu, nebo null. */
+function site_login_take(string $token, string $tenant): ?int
+{
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+        return null;
+    }
+    $h = sso_store_take('pass-' . hash('sha256', $token));
+    return $h && time() <= (int) ($h['expires'] ?? 0) && hash_equals((string) ($h['tenant'] ?? ''), $tenant) ? (int) $h['uid'] : null;
+}
 /**
  * Stránka „Web je založen“ (/registrace/hotovo): poprvé přihlásí správce jednorázovým odkazem ('auto' => true),
  * při obnovení stránky nebo návratu tlačítkem Zpět ukáže totéž s odkazem na přihlášení webu (dřív 404). Null = nic nevíme.

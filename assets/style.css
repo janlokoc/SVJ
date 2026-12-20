@@ -732,6 +732,16 @@ div.stat:hover { border-color: var(--line); }
 .pay-copy dt { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
 .pay-copy dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .pay-copy .btn { min-height: 44px; }
+/* Telefon: QR kód do galerie a všechny údaje naráz (QR na displeji telefonu nejde načíst týmž telefonem). */
+.pay-phone { display: none; gap: .5rem; }
+.pay-phone .btn { min-height: 44px; width: 100%; justify-content: center; }
+.pay-phone .hint { margin: 0; }
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
+  .pay-phone { display: grid; order: 1; }   /* hned pod nadpisem platby, QR a jednotlivé údaje až pod tím */
+  .pay-how h3 { order: 0; }
+  .pay-how-body { order: 2; }
+  .pay-hint-desk { display: none; }
+}
 .pay-reason { display: block; font-weight: 400; color: var(--muted); }
 .qr { width: 200px; height: 200px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 .pay-data { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1.25rem; margin: 0; flex: 1; min-width: min(100%, 260px); }

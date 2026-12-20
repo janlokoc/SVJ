@@ -8,8 +8,11 @@
 
   <?php if ($poll['online'] && $state === 'open'): ?>
     <?php if (!$mine): ?><p class="note">Hlasuje vlastník za svou jednotku. K Vašemu účtu není přiřazena jednotka, nebo nejste vedeni jako vlastník – obraťte se na výbor.</p><?php endif ?>
-    <?php foreach ($mine as $un): $voted = $myVotes[$un['id']] ?? null; ?>
-      <form method="post" action="<?= url('/hlasovani/' . $poll['id']) ?>" class="card form poll-form" <?= $voted ? '' : 'data-confirm="Odeslat hlas za jednotku ' . e(unit_name($un)) . '? Po odeslání už ho na webu nezměníte."' ?>>
+    <?php /* Úvodní stránka odkazuje rovnou sem (#hlasovat): kotva je u první jednotky, za kterou ještě nikdo nehlasoval.
+      Bez potvrzovacího okna: volby jsou vidět a upozornění, že hlas nejde změnit, je přímo u tlačítka (12/2026). */
+      $pollAnchor = false;
+      foreach ($mine as $un): $voted = $myVotes[$un['id']] ?? null; $anchorHere = !$voted && !$pollAnchor; $pollAnchor = $pollAnchor || $anchorHere; ?>
+      <form method="post" action="<?= url('/hlasovani/' . $poll['id']) ?>" class="card form poll-form"<?= $anchorHere ? ' id="hlasovat"' : '' ?>>
         <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $un['id'] ?>">
         <h2>Jednotka <?= e(unit_name($un)) ?></h2>
         <?php if ($voted): ?>
@@ -25,8 +28,8 @@
           <?php endforeach ?>
           </ol>
           <?php if (function_exists('rollam_method')) { require __DIR__ . '/ext/rollam/_poll_note.php'; } ?>
-          <button class="btn btn-big" type="submit">Odeslat hlas</button>
-          <p class="hint">Za jednotku se hlasuje jednou; hlas platí za všechny její spoluvlastníky. Opravu po odeslání může provést jen výbor.</p>
+          <p class="hint">Za jednotku se hlasuje jednou; hlas platí za všechny její spoluvlastníky. Po odeslání už hlas na webu nezměníte – opravu může provést jen výbor.</p>
+          <button class="btn btn-big" type="submit">Odeslat hlas za jednotku <?= e(unit_name($un)) ?></button>
         <?php endif ?>
       </form>
     <?php endforeach ?>

@@ -15,7 +15,7 @@ return [
     '/zavady' => ['Nahlaste závadu (s fotkou). Ve společných prostorách ji řeší výbor; máte-li na webu i druhou stranu svého bytu, můžete ji poslat vlastníkovi nebo nájemníkovi – tu výbor neuvidí. Pod formulářem vidíte stav svých hlášení a dostanete zprávu, když se něco změní.', ['upozorneni-do-telefonu']],
     '/hlasovani' => ['Hlasování vlastníků mimo shromáždění (per rollam). Hlasuje se za jednotku a po odeslání už hlas na webu nezměníte; výsledek se počítá podle spoluvlastnických podílů.', []],
     '/ankety' => ['Rychlé dotazy výboru na sousedy, třeba termín brigády. Nejde o hlasování s právní váhou.', []],
-    '/platby' => ['Měsíční zálohy Vaší jednotky a jejich platba QR kódem v aplikaci banky. Vlastník tu vidí i stav plateb a nedoplatek.', []],
+    '/platby' => ['Měsíční zálohy Vaší jednotky a jejich platba QR kódem v aplikaci banky. Platíte-li z telefonu, uložte si QR kód tlačítkem „Uložit QR kód do telefonu“ a v aplikaci banky ho načtěte z galerie. Vlastník tu vidí i stav plateb a nedoplatek.', []],
     '/shromazdeni' => ['Shromáždění vlastníků: program a podklady, potvrďte účast nebo plnou moc předem. Na shromáždění můžete hlasovat mobilem (řekněte to u prezence), po něm tu najdete výsledky a zápis.', []],
     '/terminy' => ['Brigády, odečty, odstávky a další akce v domě; termín si přidáte do kalendáře v telefonu. Shromáždění mají vlastní stránku Shromáždění.', []],
     '/zpravy' => ['Zprávy mezi sousedy a s výborem – vidí je jen účastníci konverzace.', []],
