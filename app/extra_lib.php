@@ -22,6 +22,44 @@ function unit_options(): array
     }
     return $out;
 }
+/** Jméno pro porovnání: bez diakritiky, velikosti písmen, titulů a pořadí slov („Ing. Nováková Jana“ = „Jana Nováková“). */
+function contact_name_key(string $name): string
+{
+    static $titles = ['ing', 'mgr', 'bc', 'mudr', 'judr', 'phdr', 'rndr', 'paeddr', 'mvdr', 'phd', 'csc', 'dis', 'doc', 'prof', 'arch', 'mba', 'ph', 'd'];
+    $words = array_values(array_diff(preg_split('/[^a-z]+/', ascii_text($name), -1, PREG_SPLIT_NO_EMPTY), $titles));
+    sort($words);
+    return implode(' ', $words);
+}
+/**
+ * Kontakty: jeden seznam výboru místo dvou („Kdo je kdo“ z lidí s funkcí a „Výbor SVJ“ z ručních kontaktů).
+ * Člověk s funkcí, který je i v ručních kontaktech výboru (stejné jméno nebo e-mail), má jednu kartu: funkce z evidence,
+ * telefon, e-mail a poznámka z ručního kontaktu (ty jsou zveřejněné už dnes); e-mail z účtu se nikdy neukazuje.
+ * Ruční kontakty bez protějšku zůstanou jako samostatné karty. Vrací ['board' => [...], 'kk' => [...]].
+ */
+function contacts_board(array $bodies, array $manual): array
+{
+    $out = ['board' => [], 'kk' => []];
+    $left = $manual;
+    foreach ($bodies as $b) {
+        $match = null;
+        foreach ($left as $i => $c) {
+            $sameMail = (string) $c['email'] !== '' && (string) ($b['email'] ?? '') !== '' && strcasecmp(trim((string) $c['email']), trim((string) $b['email'])) === 0;
+            if ($sameMail || (contact_name_key((string) $c['name']) !== '' && contact_name_key((string) $c['name']) === contact_name_key((string) $b['name']))) {
+                $match = $c;
+                unset($left[$i]);
+                break;
+            }
+        }
+        $out[str_ends_with((string) $b['position'], '_kk') ? 'kk' : 'board'][] = ['role' => POSITIONS[$b['position']] ?? '', 'name' => (string) $b['name'],
+            'phone' => (string) ($match['phone'] ?? ''), 'email' => (string) ($match['email'] ?? ''), 'note' => (string) ($match['note'] ?? ''),
+            'units' => (string) ($b['units'] ?? ''), 'user_id' => (int) $b['id']];
+    }
+    foreach ($left as $c) {
+        $out['board'][] = ['role' => (string) $c['role'], 'name' => (string) $c['name'], 'phone' => (string) $c['phone'], 'email' => (string) $c['email'],
+            'note' => (string) $c['note'], 'units' => '', 'user_id' => 0];
+    }
+    return $out;
+}
 /** SQL podmínka: které dokumenty smí aktuální návštěvník vidět v seznamech (dokument jednotky jen její lidé). */
 /**
  * Které dokumenty uživatel vidí. $openable = vše, co smí otevřít (hledání, AI asistent): správce i dokumenty

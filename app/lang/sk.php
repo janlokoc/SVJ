@@ -327,7 +327,7 @@ return [
     '{} · Vlastník' => '{} · Vlastník',
     '{} · Nájemník' => '{} · Nájomník',
     'Nahlásit' => 'Nahlásiť',
-    'Nahlásit problém nebo nápad' => 'Nahlásiť problém alebo nápad',
+    'Chyba nebo nápad k webu' => 'Chyba alebo nápad k webu',
     'Hlášení dostane provozovatel webu.' => 'Hlásenie dostane prevádzkovateľ webu.',
     'Problém nebo chyba' => 'Problém alebo chyba',
     'Nápad na zlepšení' => 'Nápad na zlepšenie',
@@ -1673,4 +1673,6 @@ return [
     'Hlasovat v sále jde jen v den shromáždění.' => 'Hlasovať v sále sa dá len v deň zhromaždenia.',
     'O tomto návrhu se teď mobilem nehlasuje – hlasování ještě nezačalo, nebo už skončilo.' => 'O tomto návrhu sa teraz mobilom nehlasuje – hlasovanie sa ešte nezačalo alebo sa už skončilo.',
     'Mobilem v sále hlasuje vlastník, kterého výbor v prezenci zapsal jako přítomného osobně s hlasováním mobilem.' => 'Mobilom v sále hlasuje vlastník, ktorého výbor v prezencii zapísal ako prítomného osobne s hlasovaním mobilom.',
+    '{} Stáhnout vyúčtování' => '{} Stiahnuť vyúčtovanie',
+    'Zatím žádné.' => 'Zatiaľ žiadne.',
 ];

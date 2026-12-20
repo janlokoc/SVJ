@@ -327,7 +327,7 @@ return [
     '{} · Vlastník' => '{} · Chủ sở hữu',
     '{} · Nájemník' => '{} · Người thuê',
     'Nahlásit' => 'Báo cáo',
-    'Nahlásit problém nebo nápad' => 'Báo cáo sự cố hoặc góp ý',
+    'Chyba nebo nápad k webu' => 'Lỗi hoặc góp ý về trang web',
     'Hlášení dostane provozovatel webu.' => 'Báo cáo sẽ được gửi đến đơn vị vận hành trang web.',
     'Problém nebo chyba' => 'Sự cố hoặc lỗi',
     'Nápad na zlepšení' => 'Ý tưởng cải thiện',
@@ -1673,4 +1673,6 @@ return [
     'Hlasovat v sále jde jen v den shromáždění.' => 'Chỉ có thể biểu quyết tại hội trường vào ngày diễn ra cuộc họp.',
     'O tomto návrhu se teď mobilem nehlasuje – hlasování ještě nezačalo, nebo už skončilo.' => 'Hiện không biểu quyết bằng điện thoại về đề xuất này – việc biểu quyết chưa bắt đầu hoặc đã kết thúc.',
     'Mobilem v sále hlasuje vlastník, kterého výbor v prezenci zapsal jako přítomného osobně s hlasováním mobilem.' => 'Biểu quyết bằng điện thoại tại hội trường dành cho chủ sở hữu được ban quản trị ghi nhận tại bàn đăng ký là có mặt trực tiếp và biểu quyết bằng điện thoại.',
+    '{} Stáhnout vyúčtování' => '{} Tải bản quyết toán',
+    'Zatím žádné.' => 'Chưa có.',
 ];

@@ -216,7 +216,7 @@ if ($PATH === '/hlaseni') {
     if ($errors) {
         http_response_code(422);
     }
-    render('reports/page', ['title' => 'Nahlásit problém nebo nápad', 'errors' => $errors, 'mine' => [], 'back' => report_back((string) ($_GET['z'] ?? post('z', '/')))]);
+    render('reports/page', ['title' => 'Chyba nebo nápad k webu', 'errors' => $errors, 'mine' => [], 'back' => report_back((string) ($_GET['z'] ?? post('z', '/')))]);
     exit;
 }
 if ($PATH === '/registrace/adresa' && $METHOD === 'GET') {

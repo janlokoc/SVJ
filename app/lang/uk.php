@@ -327,7 +327,7 @@ return [
     '{} · Vlastník' => '{} · Власник',
     '{} · Nájemník' => '{} · Орендар',
     'Nahlásit' => 'Повідомити',
-    'Nahlásit problém nebo nápad' => 'Повідомити про проблему або ідею',
+    'Chyba nebo nápad k webu' => 'Помилка або ідея щодо сайту',
     'Hlášení dostane provozovatel webu.' => 'Повідомлення отримає оператор сайту.',
     'Problém nebo chyba' => 'Проблема або помилка',
     'Nápad na zlepšení' => 'Ідея для покращення',
@@ -1673,4 +1673,6 @@ return [
     'Hlasovat v sále jde jen v den shromáždění.' => 'Голосувати в залі можна лише в день зборів.',
     'O tomto návrhu se teď mobilem nehlasuje – hlasování ještě nezačalo, nebo už skončilo.' => 'Щодо цієї пропозиції зараз не голосують з мобільного – голосування ще не почалося або вже закінчилося.',
     'Mobilem v sále hlasuje vlastník, kterého výbor v prezenci zapsal jako přítomného osobně s hlasováním mobilem.' => 'З мобільного в залі голосує власник, якого комітет під час реєстрації записав як присутнього особисто з голосуванням з мобільного.',
+    '{} Stáhnout vyúčtování' => '{} Завантажити розрахунок',
+    'Zatím žádné.' => 'Поки що немає.',
 ];

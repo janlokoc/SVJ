@@ -327,7 +327,7 @@ return [
     '{} · Vlastník' => '{} · Owner',
     '{} · Nájemník' => '{} · Tenant',
     'Nahlásit' => 'Report',
-    'Nahlásit problém nebo nápad' => 'Report a problem or an idea',
+    'Chyba nebo nápad k webu' => 'Website bug or idea',
     'Hlášení dostane provozovatel webu.' => 'The report goes to the website operator.',
     'Problém nebo chyba' => 'Problem or error',
     'Nápad na zlepšení' => 'Idea for improvement',
@@ -1673,4 +1673,6 @@ return [
     'Hlasovat v sále jde jen v den shromáždění.' => 'Voting in the hall is possible only on the day of the meeting.',
     'O tomto návrhu se teď mobilem nehlasuje – hlasování ještě nezačalo, nebo už skončilo.' => 'This proposal is not open for voting by mobile phone right now – voting has not started yet or has already ended.',
     'Mobilem v sále hlasuje vlastník, kterého výbor v prezenci zapsal jako přítomného osobně s hlasováním mobilem.' => 'Voting by mobile phone in the hall is for owners whom the committee registered at check-in as present in person and voting by mobile phone.',
+    '{} Stáhnout vyúčtování' => '{} Download the statement',
+    'Zatím žádné.' => 'None yet.',
 ];

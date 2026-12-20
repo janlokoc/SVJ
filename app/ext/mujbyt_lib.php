@@ -41,6 +41,8 @@ function mujbyt_data(array $u): array
     foreach (function_exists('modf_items_for_user') && plan_has('vyuctovani') ? modf_items_for_user($u) : [] as $it) {
         $statements[(int) $it['unit_id']] ??= $it;   // nejnovější doručené vyúčtování jednotky
     }
+    // Vyúčtování nahrané jako dokument jednotky (Dokumenty → jen pro jednotku): Dokumenty jsou ve všech edicích.
+    $docs = mujbyt_statement_docs($u, $ids);
     $cases = function_exists('unitcase_enabled') && unitcase_enabled() ? array_keys(unitcase_my_units($u)) : [];
     $out = [];
     foreach ($units as $un) {
@@ -53,8 +55,32 @@ function mujbyt_data(array $u): array
             'readings' => $readings[$id] ?? [],
             'readOn' => feature_on('odecty'),
             'statement' => $statements[$id] ?? null,
+            'statementDoc' => $docs[$id] ?? null,
+            // Řádek Vyúčtování (i „Zatím žádné“) jen vlastníkovi a jen když je kde vyúčtování dostat.
+            'statementOn' => ($u['kind'] ?? '') === 'owner' && (feature_on('dokumenty') || (function_exists('modf_items_for_user') && plan_has('vyuctovani'))),
             'cases' => in_array($id, array_map('intval', $cases), true),
         ];
+    }
+    return $out;
+}
+
+/**
+ * Poslední vyúčtování každé jednotky uživatele nahrané jako dokument jednotky („Vyúčtování služeb 2026“ z hromadného
+ * nahrání Dokumenty pro jednotky): [unit_id => dokument]. Jen pro vlastníka (vyúčtování je pro vlastníky jako na stránce
+ * Moje vyúčtování), jen jeho jednotky a jen se zapnutou sekcí Dokumenty. Vyúčtování se pozná podle názvu nebo souboru.
+ */
+function mujbyt_statement_docs(array $u, array $unitIds): array
+{
+    $unitIds = array_values(array_intersect(array_map('intval', $unitIds), user_unit_ids((int) ($u['id'] ?? 0))));
+    if (($u['kind'] ?? '') !== 'owner' || !$unitIds || !feature_on('dokumenty')) {
+        return [];
+    }
+    $out = [];
+    foreach (all('SELECT * FROM documents WHERE unit_id IN (' . implode(',', $unitIds) . ') ORDER BY doc_date IS NULL, doc_date DESC, id DESC') as $d) {
+        $name = mb_strtolower($d['title'] . ' ' . $d['original_name']);
+        if (str_contains($name, 'vyúčt') || str_contains($name, 'vyuct')) {
+            $out[(int) $d['unit_id']] ??= $d;
+        }
     }
     return $out;
 }

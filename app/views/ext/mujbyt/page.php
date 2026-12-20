@@ -13,7 +13,7 @@
         <?php if ($acc): $bal = $acc['balance']; ?>
         <dl class="pay-data"><dt>Měsíční záloha</dt><dd><?= account_money($acc['prescribed']) ?></dd>
           <dt>Stav plateb</dt><dd><strong class="<?= $bal < 0 ? 'is-debt' : 'is-ok' ?>"><?= $bal < 0 ? 'nedoplatek ' . account_money(-$bal) : ($bal > 0 ? 'přeplatek ' . account_money($bal) : 'vyrovnáno') ?></strong></dd></dl>
-        <p><a href="<?= url('/platby') ?>"><?= $bal < 0 ? 'Zaplatit QR kódem' : 'Podrobnosti a QR platba' ?></a></p>
+        <p><a href="<?= url('/platby') ?>"><?= $bal < 0 && pay_debt_visible() ? 'Zaplatit QR kódem' : 'Podrobnosti a QR platba' ?></a></p>
         <?php else: ?><p class="empty">Výbor zatím přehled plateb k Vaší jednotce nezveřejnil.</p><?php endif ?>
       </div>
       <?php endif ?>
@@ -26,11 +26,18 @@
         <p><a href="<?= url('/odecty') ?>">Spotřeba a odečty</a></p>
       </div>
       <?php endif ?>
-      <?php if ($r['statement']): $st = $r['statement']; ?>
+      <?php if ($r['statement'] || !empty($r['statementDoc']) || !empty($r['statementOn'])): $st = $r['statement']; $sd = $r['statementDoc'] ?? null; ?>
       <div class="mybyt-box">
         <h3>Vyúčtování</h3>
+        <?php if ($st): ?>
         <p><?= e($st['title']) ?></p>
         <p><a href="<?= url('/vyuctovani') ?>#v<?= (int) $st['id'] ?>">Otevřít vyúčtování</a></p>
+        <?php endif ?>
+        <?php if ($sd): ?>
+        <p><?= e($sd['title']) ?><?php if ($sd['doc_date']): ?> <small class="nowrap">(<?= cz_date($sd['doc_date']) ?>)</small><?php endif ?></p>
+        <p><a href="<?= url('/soubor/' . (int) $sd['id']) ?><?= $sd['filename'] ? '?stahnout' : '' ?>"<?= $sd['filename'] ? ' download' : '' ?>><?= icon('download') ?> Stáhnout vyúčtování</a></p>
+        <?php endif ?>
+        <?php if (!$st && !$sd): ?><p class="empty">Zatím žádné.</p><?php endif ?>
       </div>
       <?php endif ?>
       <?php if ($r['cases'] || $tickets !== null): ?>
