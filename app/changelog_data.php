@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.20.4', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Jedna stránka pro závady a jednodušší správa lidí', 'items' => [
+    ['version' => '2026.12.20.4', 'date' => '2026-12-20', 'title' => 'Jedna stránka pro závady a jednodušší správa lidí', 'items' => [
         ['new', 'Obyvatel hlásí závadu na jedné stránce. Nejdřív vybere, zda je ve společných prostorách (řeší výbor), nebo v jeho bytě (dostane ji vlastník, nebo nájemník). Všechna svoje hlášení vidí v jednom seznamu se stavem. Zprávu mezi vlastníkem a nájemníkem jde dál napsat zvlášť.'],
         ['new', 'U uživatele se místo role, vztahu k domu a funkce vybírá jen „Kdo to je“ (vlastník, nájemník, člen výboru, předseda, kontrolní komise, správce webu). Vlastníka jde založit a pozvat rovnou z formuláře jednotky.'],
         ['new', 'Výbor v Kontaktech se skládá z účtů s funkcí. U každého člena výbor jen zaškrtne, zda zveřejnit telefon a e-mail. Dřívější ruční kontakty výboru se převedly a nic se neztratilo.'],
