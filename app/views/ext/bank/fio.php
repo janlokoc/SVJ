@@ -2,13 +2,25 @@
 $f = $form ?? ($edit ? $edit + ['token' => ''] : ['id' => 0, 'name' => '', 'kind' => $accounts ? 'fond' : 'provozni', 'token' => '', 'can_pay' => 0, 'token_until' => date('Y-m-d', time() + FIO_TOKEN_DAYS * 86400)]);
 $today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['active']);
 $fioActive = array_filter($active, fn($a) => ($a['provider'] ?? '') !== 'vypis'); ?>
+<?php /* Nahrání výpisu jen pro párování záloh (POST /admin/platby, action=bank_upload) – cesta „Nahrát výpis z banky“ z Plateb na jednotku. */
+$uploadCard = function () use ($active) { ?>
+  <section class="card" id="nahrat-vypis">
+    <h2>Nahrát výpis z banky</h2>
+    <p>Stáhněte výpis z internetového bankovnictví účtu společenství a nahrajte ho sem. Příchozí platby se podle variabilního symbolu přiřadí k jednotkám a připočtou se ke stavu v <a href="<?= url('/admin/platby') ?>">Platbách na jednotku</a>. <?= help_link('parovani-plateb') ?></p>
+    <?php $stmtAcc = array_filter($active, fn($a) => ($a['provider'] ?? '') === 'vypis'); if ($stmtAcc): ?><p class="hint">Výpis k účtu <?= e(implode(', ', array_column($stmtAcc, 'name'))) ?> nahrajte přímo u účtu nahoře (Nahrát výpis) – web z něj vezme i zůstatek a odchozí platby.</p><?php endif ?>
+    <form method="post" action="<?= url('/admin/platby') ?>" enctype="multipart/form-data" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="bank_upload">
+      <label>Soubor výpisu <input type="file" name="statement" accept=".gpc,.abo,.csv,.txt" required></label>
+      <p class="hint">Formát GPC/ABO (umí ho většina bank: KB, ČSOB, Česká spořitelna, Raiffeisenbank, Fio…) nebo CSV se sloupci Datum, Částka/Objem a VS. Stejnou platbu můžete nahrát i víckrát – podruhé se přeskočí. <a href="<?= asset(BANK_SAMPLE) ?>" download>Vzorový výpis CSV</a></p>
+      <div class="actions"><button class="btn" type="submit">Načíst výpis</button></div></form>
+  </section>
+<?php }; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Bankovní účty</h1>
-    <p class="lead">Účty společenství ve Fio bance: web jednou denně stáhne pohyby, příchozí platby přiřadí k jednotkám, odchozí k fakturám, ukáže zůstatky a umí poslat fakturu do banky k podpisu. Účet u jiné banky přidáte níže – pohyby a zůstatek se načtou z výpisu, který nahrajete. <?= help_link('fio-banka') ?></p></header>
+    <p class="lead">Všechno o bance na jednom místě. Účet ve Fio web propojí: jednou denně stáhne pohyby, příchozí platby přiřadí k jednotkám, odchozí k fakturám, ukáže zůstatky a umí poslat fakturu do banky k podpisu. Výpis z jiné banky nahrajete níže. <?= help_link('fio-banka') ?></p></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
 
   <?php if ($active): ?>
-  <div class="dash-tiles fio-accounts">
+  <div class="dash-tiles fio-accounts" id="ucty">
     <?php foreach ($active as $a): $soon = valid_date((string) $a['token_until']) && $a['token_until'] <= date('Y-m-d', strtotime($today) + FIO_WARN_DAYS * 86400); $bad = $a['last_result'] !== '' && !str_starts_with((string) $a['last_result'], 'ok'); ?>
     <div class="dash-tile<?= $bad ? ' is-bad' : '' ?>">
       <span class="dash-label"><?= e($a['name']) ?> <small class="muted"><?= e(FIO_KINDS[$a['kind']] ?? '') ?></small></span>
@@ -34,6 +46,7 @@ $fioActive = array_filter($active, fn($a) => ($a['provider'] ?? '') !== 'vypis')
     </div>
     <?php endforeach ?>
   </div>
+  <?php $uploadCard(); ?>
   <?php if ($fioActive): ?>
   <section class="card fio-history" id="historie">
     <h2>Starší historie</h2>
@@ -54,6 +67,7 @@ $fioActive = array_filter($active, fn($a) => ($a['provider'] ?? '') !== 'vypis')
   <?php if (array_filter($active, fn($a) => $a['kind'] === 'fond')): ?><p class="hint">Zůstatek účtu „Fond oprav“ se po každém stažení sám zapíše do <a href="<?= url('/admin/plan-oprav') ?>">Plánu oprav</a> jako stav fondu.</p><?php endif ?>
   <?php else: ?>
   <p class="empty">Zatím není připojený žádný účet. Stačí token z internetového bankovnictví Fio – postup je v nápovědě.</p>
+  <?php $uploadCard(); ?>
   <?php endif ?>
 
   <form method="post" class="card form" id="jina-banka" action="<?= url('/admin/banka') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="stmt_add">

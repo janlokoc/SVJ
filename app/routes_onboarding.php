@@ -210,7 +210,7 @@ function feature_tips(): array
     $tips = [
         'zavady' => ['Závady s řešitelem a termínem', 'Hlášení přiřaďte řešiteli, dejte mu termín a pište si s obyvatelem přímo u hlášení. Po termínu web sám připomene.', '/admin/zavady',
             function () use ($n) { ticket_ready(); return $n("SELECT COUNT(*) FROM tickets WHERE assignee_id <> 0 OR due_date <> ''") > 0; }, '', '2026-11-26'],
-        'banka' => ['Párování plateb s bankou', 'Nahrajte výpis z banky (nebo zapojte Fio) a zálohy jednotek se odškrtnou samy.', '/admin/platby#banka',
+        'banka' => ['Párování plateb s bankou', 'Nahrajte výpis z banky (nebo zapojte Fio) a zálohy jednotek se odškrtnou samy.', '/admin/banka#nahrat-vypis',
             function () use ($n) { bank_ready(); return $n('SELECT COUNT(*) FROM bank_tx') > 0; }, 'platby', '2026-11-25'],
         'hlasovani' => ['Hlasování přes web', 'Usnesení mimo shromáždění bez obíhání bytů – web sečte hlasy podle podílů a ohlídá většinu.', '/admin/hlasovani/nove',
             fn() => $n('SELECT COUNT(*) FROM polls') > 0, '', ''],

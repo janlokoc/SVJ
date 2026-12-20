@@ -1,4 +1,4 @@
-<?php /* Karta nahrání konta bytu tabulkou z účetnictví (návrh 35) na stránce Platby na jednotku. */
+<?php /* Karta nahrání konta bytu tabulkou z účetnictví (návrh 35) na stránce Účetnictví – export a import; POST zůstává /admin/platby/tabulka. */
 $cp = $_SESSION['ledger_csv_preview'] ?? null;
 $cs = $cp['summary'] ?? null; ?>
 <section class="card" id="tabulka">

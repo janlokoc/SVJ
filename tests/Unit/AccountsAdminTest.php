@@ -55,6 +55,26 @@ final class AccountsAdminTest extends TestCase
         require self::ROOT . '/app/views/admin/accounts.php';
         return (string) ob_get_clean();
     }
+    /** Účetnictví – export a import: od 12/2026 tu je nahrání stavu z účetnictví, POHODA a tabulka. */
+    private function acctPage(): string
+    {
+        $this->page();
+        extract(['title' => 'Účetnictví – export a import', 'house' => acct_house_current(), 'platby' => true, 'params' => acct_export_params([]),
+            'stats' => ['units' => count($this->units), 'accounts' => 0, 'bank' => 0]]);
+        ob_start();
+        require self::ROOT . '/app/views/ext/ucetnictvi/admin.php';
+        return (string) ob_get_clean();
+    }
+    /** Bankovní účty: od 12/2026 jediné místo pro výpisy a napojení banky. */
+    private function bankPage(): string
+    {
+        $this->page();
+        fio_ready();
+        extract(['title' => 'Bankovní účty', 'accounts' => fio_accounts(), 'tx' => [], 'errors' => [], 'form' => null, 'edit' => null]);
+        ob_start();
+        require self::ROOT . '/app/views/ext/bank/fio.php';
+        return (string) ob_get_clean();
+    }
     private function unitLabel(int $i): string
     {
         return unit_name($this->units[$i]);
@@ -72,7 +92,7 @@ final class AccountsAdminTest extends TestCase
         asort($pos);
         return array_keys($pos);
     }
-    private const PARTS = ['zaciname', 'stav', 'akce', 'jednotky', 'nahrat', 'banka', 'pohoda', 'upominky', 'qr-ucet', 'smazat'];
+    private const PARTS = ['aktualizovat', 'banka-stav', 'zaciname', 'stav', 'akce', 'jednotky', 'banka', 'upominky', 'qr-ucet', 'smazat'];
 
     // ---------- Pořadí částí ----------
 
@@ -80,7 +100,7 @@ final class AccountsAdminTest extends TestCase
     {
         accounts_import_text($this->unitLabel(0) . " ; 4 250 ; -1 200 ; 4801\n" . $this->unitLabel(1) . ' ; 3 900 ; 0 ; 4802', '2026-11-01');
         $html = $this->page();
-        $this->assertSame(['stav', 'akce', 'jednotky', 'nahrat', 'banka', 'pohoda', 'upominky', 'qr-ucet', 'smazat'], self::order($html, self::PARTS));
+        $this->assertSame(['aktualizovat', 'stav', 'akce', 'jednotky', 'upominky', 'qr-ucet', 'smazat'], self::order($html, self::PARTS));
         // Souhrn: počet jednotek s údaji, měsíční předpis celkem, dlužníci, dlužná částka a den, ke kterému stav platí.
         $stav = substr($html, (int) strpos($html, 'id="stav"'), 1400);
         $this->assertMatchesRegularExpression('~<span class="stat-num">2</span> jednotek s údaji z ' . count($this->units) . '~', $stav);
@@ -88,22 +108,66 @@ final class AccountsAdminTest extends TestCase
         $this->assertStringContainsString('<span class="stat-num is-debt">1</span> s nedoplatkem', $stav);
         $this->assertStringContainsString(account_money(1200) . '</span> dlužná částka celkem', $stav);
         $this->assertStringContainsString('Stav z účetnictví ke dni <strong>' . cz_date('2026-11-01') . '</strong>', $html);
-        // Nejčastější akce hned pod souhrnem: upomínka dlužníkům a skoky na nahrání stavu a výpisu.
+        // Pod souhrnem jen upomínka dlužníkům; aktualizace stavu je jedno tlačítko nahoře (s údaji sbalené).
         $akce = substr($html, (int) strpos($html, 'id="akce"'), (int) strpos($html, 'id="jednotky"') - (int) strpos($html, 'id="akce"'));
         $this->assertStringContainsString('name="action" value="remind"', $akce);
-        $this->assertStringContainsString('href="#nahrat"', $akce);
-        $this->assertStringContainsString('href="#banka"', $akce);
-        // Mazání je sbalené a není mezi běžnými akcemi.
+        $this->assertStringContainsString('<details class="upd-menu" id="aktualizovat">', $html);
+        // Mazání i automatické upomínky jsou sbalené a nejsou mezi běžnými akcemi.
         $this->assertStringNotContainsString('value="clear"', $akce);
         $this->assertMatchesRegularExpression('~<details class="card danger-zone" id="smazat">.*name="action" value="clear".*</details>~s', $html);
+        $this->assertMatchesRegularExpression('~<details class="card acc-fold" id="upominky-box">.*<form method="post" class="form" id="upominky">.*name="action" value="remind_auto".*</details>~s', $html);
     }
 
-    public function testEmptyStateExplainsFirstStepWithFormRightBelow(): void
+    /** Jedno tlačítko „Aktualizovat stav plateb“: tři cesty, každá na jedno místo, kde se to dělá (úklid Financí 12/2026). */
+    public function testUpdateButtonOffersThreePathsEachToOnePlace(): void
     {
         $html = $this->page();
-        $this->assertSame(['zaciname', 'nahrat', 'jednotky', 'banka', 'pohoda', 'qr-ucet'], self::order($html, self::PARTS));
+        preg_match('~<details class="upd-menu" id="aktualizovat"[^>]*>(.*?)</details>~s', $html, $m);
+        $this->assertNotEmpty($m, 'tlačítko Aktualizovat stav plateb');
+        $this->assertStringContainsString('<summary class="btn">Aktualizovat stav plateb</summary>', $m[1]);
+        preg_match_all('~<a class="upd-path" href="([^"]+)"><strong>([^<]+)</strong>~', $m[1], $paths, PREG_SET_ORDER);
+        $this->assertSame([['/admin/ucetnictvi#z-uctu', 'Z účetnictví'], ['/admin/banka#nahrat-vypis', 'Nahrát výpis z banky'], ['/admin/banka#ucet', 'Automaticky z banky']],
+            array_map(fn($p) => [$p[1], $p[2]], $paths));
+        // Cíle cest opravdu existují: formulář z účetnictví, nahrání výpisu a připojení Fio.
+        $acct = $this->acctPage();
+        $this->assertMatchesRegularExpression('~id="z-uctu".*<form method="post" action="/admin/platby" class="form" id="nahrat">.*name="action" value="import"~s', $acct);
+        $bank = $this->bankPage();
+        $this->assertMatchesRegularExpression('~<section class="card" id="nahrat-vypis">.*<form method="post" action="/admin/platby" enctype="multipart/form-data" class="form">.*name="action" value="bank_upload".*name="statement"~s', $bank);
+        $this->assertStringContainsString('id="ucet"', $bank);
+        $this->assertStringContainsString('name="token"', $bank);
+    }
+
+    /** Na Platbách není žádné nastavení banky ani formulář nahrávání – jen stav napojení a odkaz na Bankovní účty. */
+    public function testPaymentsPageHasNoBankSetupOnlyLinkAndState(): void
+    {
+        accounts_import_text($this->unitLabel(0) . ' ; 4 250 ; -1 200 ; 4801', '2026-11-01');
+        $html = $this->page();
+        foreach (['name="token"', 'value="save"', 'value="sync"', 'value="stmt_upload"', 'value="bank_upload"', 'value="import"', 'name="statement"', '<textarea', 'id="pohoda"', 'id="tabulka"', 'type="file"'] as $needle) {
+            $this->assertStringNotContainsString($needle, $html, $needle);
+        }
+        $this->assertStringNotContainsString('id="banka-stav"', $html, 'bez připojeného účtu žádný stav napojení');
+        fio_ready();
+        q("INSERT INTO bank_accounts (name, kind, provider, number, bank_code, balance, balance_at, can_pay, token_until, active, last_at, last_result, created_at)
+            VALUES ('Test provozní', 'provozni', '', '2000145399', '2010', 1000, '2026-12-01', 0, '2027-05-01', 1, '2026-12-19 08:15:00', 'ok: test', '2026-12-01 00:00:00')");
+        $id = (int) db()->lastInsertId();
+        try {
+            $html = $this->page();
+            $this->assertStringContainsString('Napojeno na Fio (Test provozní), poslední načtení ' . cz_datetime('2026-12-19 08:15:00'), $html);
+            $this->assertMatchesRegularExpression('~id="banka-stav">.*<a href="/admin/banka">Bankovní účty</a>~s', $html);
+            $this->assertStringContainsString('href="/admin/banka#ucty"><strong>Automaticky z banky</strong>', $html);
+            $this->assertStringContainsString('id="ucty"', $this->bankPage());
+        } finally {
+            q('DELETE FROM bank_accounts WHERE id = ?', [$id]);
+        }
+    }
+
+    public function testEmptyStateExplainsFirstStepWithPathsOpen(): void
+    {
+        $html = $this->page();
+        $this->assertSame(['aktualizovat', 'zaciname', 'jednotky', 'qr-ucet'], self::order($html, self::PARTS));
+        $this->assertStringContainsString('<details class="upd-menu" id="aktualizovat" open>', $html, 'bez údajů jsou cesty rozbalené');
         $this->assertStringContainsString('Zatím tu nejsou žádné údaje', $html);
-        $this->assertStringContainsString('Začněte tím, že do formuláře níže vložíte řádky z účetnictví', $html);
+        $this->assertStringContainsString('Klepněte na <strong>Aktualizovat stav plateb</strong>', $html);
         $this->assertStringNotContainsString('stat-grid', $html, 'souhrn samých nul se bez údajů neukazuje');
         $this->assertStringNotContainsString('value="clear"', $html);
     }
@@ -123,28 +187,57 @@ final class AccountsAdminTest extends TestCase
     public function testFormsFieldsAndSelectorsUsedByGuidesStay(): void
     {
         accounts_import_text($this->unitLabel(0) . ' ; 4 250 ; -1 200 ; 4801', '2026-11-01');
-        bank_store([['id' => 'test:1', 'date' => '2026-11-05', 'amount' => 500.0, 'vs' => '', 'account' => '1000000013/0800', 'name' => 'Jana Vzorová', 'message' => '']], 'soubor');
+        bank_store([['id' => 'test:1', 'date' => '2026-11-05', 'amount' => 500.0, 'vs' => '', 'account' => '1000000013/0800', 'name' => 'Jana Vzorová', 'message' => ''],
+            ['id' => 'test:2', 'date' => '2026-11-06', 'amount' => 500.0, 'vs' => '4801', 'account' => '', 'name' => '', 'message' => '']], 'soubor');
         $html = $this->page();
-        foreach (['import', 'bank_upload', 'bank_assign', 'clear', 'remind', 'remind_auto'] as $action) {
+        // Každá akce, která na Platbách byla, je dál na Platbách, nebo na stránce, kam vede tlačítko Aktualizovat stav plateb (POST cíle stejné).
+        foreach (['bank_assign', 'clear', 'remind', 'remind_auto'] as $action) {
             $this->assertStringContainsString('name="action" value="' . $action . '"', $html);
         }
-        foreach (['<textarea name="text"', 'name="as_of"', 'name="statement"', 'name="unit_id"', 'name="remember"', 'name="auto"', 'name="min"', 'name="every"', 'name="file"',
-            'id="banka"', 'id="pohoda"', 'id="upominky"', '<h1>Platby na jednotku</h1>', 'class="table bank-tx"', 'class="is-unmatched"'] as $needle) {
+        $acct = $this->acctPage();
+        $bank = $this->bankPage();
+        $this->assertStringContainsString('name="action" value="import"', $acct);
+        $this->assertStringContainsString('name="action" value="bank_upload"', $bank);
+        foreach (['<textarea name="text"', 'name="as_of"', 'id="pohoda"', 'id="tabulka"', 'action="/admin/platby/pohoda"', 'action="/admin/platby/tabulka"', '/admin/platby/tabulka-vzor.csv', '/assets/' . ACCOUNTS_SAMPLE] as $needle) {
+            $this->assertStringContainsString($needle, $acct, $needle);
+        }
+        $this->assertStringContainsString('/assets/' . BANK_SAMPLE, $bank);
+        foreach (['name="unit_id"', 'name="remember"', 'name="auto"', 'name="min"', 'name="every"',
+            'id="banka"', 'id="upominky"', '<h1>Platby na jednotku</h1>', 'class="table bank-tx"', 'class="is-unmatched"'] as $needle) {
             $this->assertStringContainsString($needle, $html, $needle);
         }
         $this->assertStringContainsString('Nespárované platby z banky: 1', $html);
+        // Spárované platby jsou sbalené (přiřazení jde změnit po rozbalení), nespárované vidět hned.
+        $this->assertMatchesRegularExpression('~<details class="acc-more" id="sparovane"><summary>Spárované platby \(1\) – změnit přiřazení</summary>.*name="action" value="bank_assign"~s', $html);
         // Široké tabulky jsou v obalu, který se na úzké obrazovce posouvá, a buňky mají popisky pro zobrazení pod sebou.
-        $this->assertSame(2, substr_count($html, '<div class="table-wrap"><table class="table'));
+        $this->assertSame(3, substr_count($html, '<div class="table-wrap"><table class="table'));
         $this->assertStringContainsString('<td data-label="Stav účtu">', $html);
-        // Vzorové soubory ke stažení přímo u formulářů.
-        $this->assertStringContainsString('/assets/' . ACCOUNTS_SAMPLE, $html);
-        $this->assertStringContainsString('/assets/' . BANK_SAMPLE, $html);
         // Návod parovani-plateb čte stav jednotky z tabulky v části #jednotky (4. sloupec = Stav účtu).
         $js = (string) file_get_contents(self::ROOT . '/tools/napoveda/overit.js');
         $this->assertStringContainsString("admin.locator('#jednotky table.table').locator('tr', { hasText: u }).first().locator('td').nth(3)", $js);
         $this->assertMatchesRegularExpression('~<section id="jednotky">.*?<th>Jednotka</th><th>Vlastník dle evidence</th><th>Měsíční záloha</th><th>Stav účtu</th>~s', $html);
         $this->assertStringNotContainsString('<style', $html);
         $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('style="', $acct . $bank, 'CSP: žádné vložené styly');
+        // Odkaz s kotvou do sbaleného oddílu (#upominky po uložení) oddíl rozbalí.
+        $this->assertStringContainsString("target.closest('details:not([open])')", (string) file_get_contents(self::ROOT . '/assets/app.js'));
+    }
+
+    /** Po přesunu formulářů vedou výsledky (i chyby) zpět tam, kde správce klikal; adresy POST zůstaly. */
+    public function testRedirectsLeadBackToWhereTheFormIs(): void
+    {
+        $more = (string) file_get_contents(self::ROOT . '/app/routes_more.php');
+        $this->assertStringContainsString("redirect(\$type === 'error' ? '/admin/ucetnictvi#nahrat' : '/admin/platby');", $more);
+        $this->assertStringContainsString("redirect('/admin/banka#nahrat-vypis');", $more);
+        $this->assertStringContainsString("\$route('POST', '/admin/platby', \$adminAccounts);", $more);
+        $ledger = (string) file_get_contents(self::ROOT . '/app/ext/routes_ledger.php');
+        $this->assertStringContainsString("\$route('POST', '/admin/platby/pohoda'", $ledger);
+        $this->assertStringNotContainsString("'/admin/platby#pohoda'", $ledger);
+        $kniha = (string) file_get_contents(self::ROOT . '/app/ext/routes_kniha.php');
+        $this->assertStringContainsString("\$route('POST', '/admin/platby/tabulka'", $kniha);
+        $this->assertStringNotContainsString("'/admin/platby#tabulka'", $kniha);
+        // Nastavení a nahrání výpisu jen na Bankovních účtech; tlačítko na Platbách na ně vede.
+        $this->assertStringContainsString("'/admin/banka#nahrat-vypis'", (string) file_get_contents(self::ROOT . '/app/routes_onboarding.php'));
     }
 
     // ---------- Nahrát z účetnictví ----------
@@ -300,7 +393,7 @@ final class AccountsAdminTest extends TestCase
 
     public function testBankUploadMessageHasNumbersAndWhereToLook(): void
     {
-        $this->assertSame('Výpis načten: příchozích plateb v souboru 5, z toho nových plateb 3, spárováno s jednotkou 2, nespárováno 1 – přiřaďte je níže v tabulce Příchozí platby.'
+        $this->assertSame('Výpis načten: příchozích plateb v souboru 5, z toho nových plateb 3, spárováno s jednotkou 2, nespárováno 1 – přiřaďte je níže v části Příchozí platby z banky.'
             . ' Už dříve načtené platby se přeskočily (2). Spárované platby jsou započtené ve stavu jednotek v tabulce Jednotky.', bank_upload_message(5, 3, 2, 1));
         $this->assertSame('Výpis načten: příchozích plateb v souboru 2, z toho nových plateb 0, spárováno s jednotkou 0. Už dříve načtené platby se přeskočily (2).', bank_upload_message(2, 0, 0, 0));
     }

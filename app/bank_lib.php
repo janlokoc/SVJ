@@ -565,7 +565,7 @@ function bank_statement_problem(string $data): string
 function bank_upload_message(int $inFile, int $new, int $matched, int $unmatched): string
 {
     return "Výpis načten: příchozích plateb v souboru $inFile, z toho nových plateb $new, spárováno s jednotkou $matched"
-        . ($unmatched ? ", nespárováno $unmatched – přiřaďte je níže v tabulce Příchozí platby" : '') . '.'
+        . ($unmatched ? ", nespárováno $unmatched – přiřaďte je níže v části Příchozí platby z banky" : '') . '.'
         . ($inFile > $new ? ' Už dříve načtené platby se přeskočily (' . ($inFile - $new) . ').' : '')
         . ($matched ? ' Spárované platby jsou započtené ve stavu jednotek v tabulce Jednotky.' : '');
 }

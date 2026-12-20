@@ -47,7 +47,7 @@ $route('POST', '/admin/platby/tabulka', function () {
     ledger_ready();
     if (post('do') === 'cancel') {
         unset($_SESSION['ledger_csv_preview']);
-        redirect('/admin/platby#tabulka');
+        redirect('/admin/ucetnictvi#tabulka');
     }
     if (post('do') === 'save') {
         $p = $_SESSION['ledger_csv_preview'] ?? null;
@@ -55,14 +55,14 @@ $route('POST', '/admin/platby/tabulka', function () {
         $parsed = $p ? kniha_csv_parse((string) base64_decode((string) $p['data'], true)) : null;
         if (!is_array($parsed)) {
             flash('Náhled už neplatí (vypršelo přihlášení, nebo jste ho mezitím uložili v jiném okně) – tímto krokem se nic neuložilo. Vyberte tabulku znovu a klikněte na Zkontrolovat tabulku.', 'error');
-            redirect('/admin/platby#tabulka');
+            redirect('/admin/ucetnictvi#tabulka');
         }
         $r = ledger_import($parsed, 'csv', (string) $p['file'], (int) $me['id']);
         flash('Uloženo dokladů: ' . $r['saved'] . ' (pohledávek ' . count($parsed['receivables']) . ', plateb ' . count($parsed['payments']) . '), jednotek ' . $r['units'] . '.'
             . ($r['unmatched'] ? ' Bez jednotky zůstalo ' . $r['unmatched'] . ' dokladů – doplňte variabilní symboly u jednotek a tabulku nahrajte znovu.' : '')
             . ' Vlastníci je vidí v Platby a zálohy.', $r['unmatched'] ? 'info' : 'ok');
         flash_link('/admin/platby/kniha', 'Otevřít knihu pohledávek');
-        redirect('/admin/platby#tabulka');
+        redirect('/admin/ucetnictvi#tabulka');
     }
     $f = $_FILES['file'] ?? null;
     $problem = import_upload_problem($f, LEDGER_MAX_BYTES, '20 MB');
@@ -73,8 +73,8 @@ $route('POST', '/admin/platby/tabulka', function () {
         if (function_exists('help_visible') && help_visible('konto-z-tabulky')) {
             flash_link('/admin/napoveda/konto-z-tabulky', 'Jak tabulku připravit');
         }
-        redirect('/admin/platby#tabulka');
+        redirect('/admin/ucetnictvi#tabulka');
     }
     $_SESSION['ledger_csv_preview'] = ['data' => base64_encode($data), 'file' => basename((string) $f['name']), 'summary' => ledger_preview($parsed), 'errors' => array_slice($parsed['errors'], 0, 30), 'errorCount' => count($parsed['errors'])];
-    redirect('/admin/platby#tabulka');
+    redirect('/admin/ucetnictvi#tabulka');
 });

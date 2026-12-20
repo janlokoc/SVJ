@@ -159,7 +159,9 @@ final class KnihaTest extends TestCase
         foreach (['kniha_unit', 'kniha_house', '_csv'] as $v) {
             $this->assertFileExists($root . "/app/views/ext/ledger/$v.php");
         }
-        $this->assertStringContainsString("ledger/_csv.php", (string) file_get_contents($root . '/app/views/admin/accounts.php'));
+        // Karta tabulky je od 12/2026 na stránce Účetnictví – export a import (Platby → Aktualizovat stav plateb → Z účetnictví).
+        $this->assertStringContainsString("ledger/_csv.php", (string) file_get_contents($root . '/app/views/ext/ucetnictvi/admin.php'));
+        $this->assertStringNotContainsString("ledger/_csv.php", (string) file_get_contents($root . '/app/views/admin/accounts.php'));
         // Odkaz musí nést jednotku, ne poslední doklad: cykly v šabloně přepisují $r (chyba zachycená ověřovacím během nápovědy).
         $unitView = (string) file_get_contents($root . '/app/views/ext/ledger/_unit.php');
         $this->assertStringContainsString('/platby/kniha/\' . $ledgerUnit)', $unitView);

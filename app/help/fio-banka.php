@@ -10,7 +10,7 @@
 <p class="callout">Postup v bankovnictví Fio jsme nemohli ověřit – je na webu banky a potřebuje skutečný účet. Popis vychází z dokumentace Fio API (verze 16. 10. 2025).</p>
 
 <h2>2. Připojte účet na webu</h2>
-<p>V administraci otevřete <strong>Finance → Platby a účetnictví</strong> a záložku <strong>Bankovní účty</strong>. Zadejte název, k čemu účet slouží (provozní, fond oprav), vložte token, datum platnosti a oprávnění a klikněte na <strong>Připojit a stáhnout pohyby</strong>. Web hned stáhne pohyby za posledních 90 dní.</p>
+<p>V administraci otevřete <strong>Finance → Platby a účetnictví</strong> a záložku <strong>Bankovní účty</strong> (nebo na stránce Platby na jednotku klepněte na <strong>Aktualizovat stav plateb → Automaticky z banky</strong>). Zadejte název, k čemu účet slouží (provozní, fond oprav), vložte token, datum platnosti a oprávnění a klikněte na <strong>Připojit a stáhnout pohyby</strong>. Web hned stáhne pohyby za posledních 90 dní.</p>
 <?= help_fig('fio-1-pripojeni.jpg', 'Připojení účtu: token, platnost a oprávnění.') ?>
 <?= help_fig('fio-2-ucet.jpg', 'Připojený účet se zůstatkem a stavem posledního stažení.') ?>
 <p>Zůstatek účtu označeného jako <strong>Fond oprav</strong> se po každém stažení zapíše do Plánu oprav jako stav fondu.</p>
@@ -30,7 +30,7 @@
 <p>S tokenem jen pro sledování účtu web nabídne <strong>soubor příkazu (XML)</strong>, který v bankovnictví Fio naimportujete sami. <span class="muted">Import souboru v bankovnictví jsme neověřovali.</span></p>
 
 <h2>5. Automatické upomínky</h2>
-<p>V <strong>Platby na jednotku</strong> lze zapnout <strong>automatické upomínky</strong>: po denním stažení plateb web pošle upomínku vlastníkům jednotek, které dluží aspoň nastavenou částku, nejvýš jednou za zvolený počet dní.</p>
+<p>V <strong>Platby na jednotku</strong> dole v části <strong>Automatické upomínky</strong> (rozbalíte klepnutím) lze zapnout <strong>automatické upomínky</strong>: po denním stažení plateb web pošle upomínku vlastníkům jednotek, které dluží aspoň nastavenou částku, nejvýš jednou za zvolený počet dní.</p>
 <?= help_fig('fio-5-upominky.jpg', 'Automatické upomínky od 1 000 Kč, nejdřív po 30 dnech.') ?>
 
 <h2>Dobré vědět</h2>

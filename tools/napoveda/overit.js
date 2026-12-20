@@ -611,20 +611,32 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     {
       const u1 = sql("SELECT entrance || '/' || number FROM units ORDER BY id LIMIT 1"), u2 = sql("SELECT entrance || '/' || number FROM units ORDER BY id LIMIT 1 OFFSET 2");
       const pre = sql("SELECT value FROM settings WHERE key = 'site_unit_prefix'") || '';
-      await admin.goto(T + '/admin/platby');
-      await admin.fill('textarea[name=text]', pre + u1 + ' ; 4 250 ; -4 250 ; 4801\n' + pre + u2 + ' ; 3 000 ; -3 000 ; 4803');
-      await admin.fill('[name=as_of]', '2026-11-01');
-      await admin.click('form:has([value=import]) button');
-      check(sql("SELECT COUNT(*) FROM unit_accounts WHERE vs IN ('4801','4803')") === '2', 'stav z účetnictví nahrán'); step('Stav dvou jednotek z účetnictví s variabilními symboly 4801 a 4803 nahrán k 1. 11.');
-      await admin.setInputFiles('[name=statement]', path.join(__dirname, 'vypis-ukazka.gpc'));
-      await admin.click('form:has([value=bank_upload]) button');
+      // Platby na jednotku → Aktualizovat stav plateb → jedna ze tří cest (12/2026: jedno tlačítko místo čtyř vstupů).
+      const updPath = async (name) => {
+        await admin.goto(T + '/admin/platby');
+        if (!(await admin.$eval('#aktualizovat', (d) => d.open))) await admin.click('#aktualizovat summary');
+        await admin.click(`#aktualizovat a.upd-path:has-text("${name}")`);
+      };
+      await updPath('Z účetnictví');
+      check(admin.url().endsWith('/admin/ucetnictvi#z-uctu'), 'Aktualizovat stav plateb → Z účetnictví: ' + admin.url());
+      await admin.fill('#nahrat textarea[name=text]', pre + u1 + ' ; 4 250 ; -4 250 ; 4801\n' + pre + u2 + ' ; 3 000 ; -3 000 ; 4803');
+      await admin.fill('#nahrat [name=as_of]', '2026-11-01');
+      await admin.click('#nahrat button[type=submit]');
+      check(admin.url().endsWith('/admin/platby') && sql("SELECT COUNT(*) FROM unit_accounts WHERE vs IN ('4801','4803')") === '2', 'stav z účetnictví nahrán: ' + admin.url());
+      step('Platby na jednotku → Aktualizovat stav plateb → Z účetnictví: stav dvou jednotek s variabilními symboly 4801 a 4803 nahrán k 1. 11., web se vrátil na Platby na jednotku.');
+      await updPath('Nahrát výpis z banky');
+      check(admin.url().endsWith('/admin/banka#nahrat-vypis'), 'Aktualizovat stav plateb → Nahrát výpis z banky: ' + admin.url());
+      await admin.setInputFiles('#nahrat-vypis [name=statement]', path.join(__dirname, 'vypis-ukazka.gpc'));
+      await admin.click('#nahrat-vypis button[type=submit]');
+      check(admin.url().includes('/admin/platby'), 'po načtení výpisu zpět na Platbách: ' + admin.url());
       const fl = await text(admin, '.flash');
       check(fl.includes('spárováno s jednotkou 1') && fl.includes('nespárováno 1'), 'výpis GPC: ' + fl); step('Výpis GPC: platba s VS 4801 se spárovala, platba s neznámým VS zůstala k ručnímu přiřazení.');
       const st = async (u) => (await admin.locator('#jednotky table.table').locator('tr', { hasText: u }).first().locator('td').nth(3).textContent()).replace(/\s+/g, ' ');
       check((await st(u1)).includes('vyrovnáno'), 'jednotka s VS 4801 vyrovnána: ' + await st(u1)); step('Jednotka s VS 4801 je po započtení platby vyrovnaná.');
       await shot(admin.locator('#banka'), 'banka-1-nacteno.jpg', 1000);
-      await admin.setInputFiles('[name=statement]', path.join(__dirname, 'vypis-ukazka.gpc'));
-      await admin.click('form:has([value=bank_upload]) button');
+      await admin.goto(T + '/admin/banka#nahrat-vypis');
+      await admin.setInputFiles('#nahrat-vypis [name=statement]', path.join(__dirname, 'vypis-ukazka.gpc'));
+      await admin.click('#nahrat-vypis button[type=submit]');
       check((await text(admin, '.flash')).includes('nových plateb 0'), 'opakované nahrání nic nezdvojí'); step('Opakované nahrání stejného výpisu nic nepřidalo.');
       const um = admin.locator('.bank-tx tr.is-unmatched');
       await um.locator('select').selectOption({ label: pre + u2 });
@@ -1347,8 +1359,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     {
       const oUnit = sql(`SELECT un.entrance || '/' || un.number FROM units un JOIN user_units uu ON uu.unit_id = un.id JOIN users u ON u.id = uu.user_id WHERE u.email = '${who.owner}' ORDER BY un.id LIMIT 1`);
       run('DROP TABLE IF EXISTS ua_zaloha'); run('CREATE TABLE ua_zaloha AS SELECT * FROM unit_accounts');   // vrátit po kontrole (další návody s nimi počítají)
-      await admin.goto(T + '/admin/platby');
-      await admin.fill('textarea[name=text]', `${oUnit} ; 3450 ; 0 ; 004812`); await admin.click('form:has([name=text]) button[type=submit]');
+      await admin.goto(T + '/admin/ucetnictvi#z-uctu');   // od 12/2026 Platby → Aktualizovat stav plateb → Z účetnictví
+      await admin.fill('#nahrat textarea[name=text]', `${oUnit} ; 3450 ; 0 ; 004812`); await admin.click('#nahrat button[type=submit]');
+      await admin.goto(T + '/admin/ucetnictvi#pohoda');
       const m0 = new Date().toISOString().slice(0, 7); const d1 = new Date(); d1.setDate(1); d1.setMonth(d1.getMonth() - 1); const m1 = d1.toISOString().slice(0, 7);
       const xml = fs.readFileSync(path.join(ROOT, 'tests/fixtures/pohoda-pohledavky.xml.tpl'), 'utf8').replaceAll('{VS}', '4812').replaceAll('{M0}', m0).replaceAll('{M1}', m1);
       const xf = path.join(STORE, 'pohoda-export.xml'); fs.writeFileSync(xf, execFileSync('iconv', ['-f', 'UTF-8', '-t', 'WINDOWS-1250'], { input: xml }));
@@ -1373,8 +1386,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     {
       const oUnit = sql(`SELECT un.entrance || '/' || un.number FROM units un JOIN user_units uu ON uu.unit_id = un.id JOIN users u ON u.id = uu.user_id WHERE u.email = '${who.owner}' ORDER BY un.id LIMIT 1`);
       run('DROP TABLE IF EXISTS ua_zaloha'); run('CREATE TABLE ua_zaloha AS SELECT * FROM unit_accounts');
-      await admin.goto(T + '/admin/platby');
-      await admin.fill('textarea[name=text]', `${oUnit} ; 3200 ; 0 ; 004812`); await admin.click('form:has([name=text]) button[type=submit]');
+      await admin.goto(T + '/admin/ucetnictvi#z-uctu');   // od 12/2026 Platby → Aktualizovat stav plateb → Z účetnictví
+      await admin.fill('#nahrat textarea[name=text]', `${oUnit} ; 3200 ; 0 ; 004812`); await admin.click('#nahrat button[type=submit]');
+      await admin.goto(T + '/admin/ucetnictvi#tabulka');
       const sample = await admin.evaluate(async (u) => (await fetch(u)).text(), T + '/admin/platby/tabulka-vzor.csv');
       check(sample.includes('Typ;Doklad;VS;Datum;Splatnost;Text;Částka;Uhrazeno;Položky'), 'vzorová tabulka má popsané sloupce: ' + sample.slice(0, 120));
       const y = new Date().getFullYear(); const old = new Date(Date.now() - 120 * 864e5); const mid = new Date(Date.now() - 45 * 864e5);
@@ -1393,6 +1407,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click('#tabulka button:has-text("Uložit doklady")');
       check((await flash(admin)).includes('Uloženo dokladů: 4'), 'uloženo: ' + await flash(admin));
       step('Správce stáhl vzorovou tabulku, nahrál CSV se 3 pohledávkami, 1 platbou, neznámým VS 99999 a řádkem se špatným datem; náhled ukázal počty, neznámý VS a chybu na řádku 6 a po „Uložit doklady“ se uložily 4 doklady.');
+      await admin.goto(T + '/admin/platby');
       await admin.click('a:has-text("Kniha pohledávek domu")');
       const hb = await text(admin, 'main');
       check(hb.includes(oUnit) && /2\s?200\s?Kč/.test(hb) && hb.includes('31–90 dnů') && hb.includes('Bez jednotky: 1'), 'kniha domu: jednotka s dluhem 2 200 Kč ve sloupci 31–90 dnů a doklad bez jednotky: ' + hb.slice(0, 400));
