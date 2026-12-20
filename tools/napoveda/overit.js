@@ -16,9 +16,13 @@ const http = require('http');
 const https = require('https');
 
 const ROOT = path.resolve(__dirname, '../..');
-const OUT = path.join(ROOT, 'assets/help');
 const PORT = 8790 + Math.floor(Math.random() * 100);
 const STORE = fs.mkdtempSync(path.join(os.tmpdir(), 'svj-napoveda-'));
+// OVERIT_ONLY=slug[,slug]: jen vybrané části. Snímky jdou do OVERIT_SNIMKY (jinak do dočasné složky, která se na konci smaže)
+// a overeno.json se nepřepisuje – neověřily se všechny návody.
+const ONLY = (process.env.OVERIT_ONLY || '').split(',').map((x) => x.trim()).filter(Boolean);
+const OUT = ONLY.length ? (process.env.OVERIT_SNIMKY || path.join(STORE, 'snimky')) : path.join(ROOT, 'assets/help');
+if (ONLY.length) fs.mkdirSync(OUT, { recursive: true });
 // Snímky mají ukazovat skutečné adresy služby: prohlížeč chodí na https://spolecnyweb.cz a https://dum.spolecnyweb.cz,
 // které se přes pravidlo pro DNS a malý HTTPS prostředník (samopodepsaný certifikát) dostanou na místní PHP server.
 const DOMAIN = 'spolecnyweb.cz';
@@ -100,6 +104,133 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const owner = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' })).newPage(); owner.on('dialog', (d) => d.accept()); owner.setDefaultTimeout(10000);
     await login(owner, who.owner);
     const text = async (page, sel = 'main') => (await page.textContent(sel)).replace(/\s+/g, ' ');
+
+    // ---------- Upozornění do telefonu ----------
+    // Samostatná funkce, aby šla spustit i sama: OVERIT_ONLY=upozorneni-do-telefonu node tools/napoveda/overit.js
+    const overitUpozorneni = async () => {
+      begin('upozorneni-do-telefonu', 'Přidání webu na plochu na skutečném iPhonu a telefonu s Androidem jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je zapnutí na webu, šifrování a doručení zprávy přes zkušební push službu a zobrazení upozornění v prohlížeči.');
+      // Zkušební push služba: přijme zprávu, ověří podpis VAPID a rozšifruje ji tak jako skutečný prohlížeč.
+      const ua = crypto.createECDH('prime256v1'); ua.generateKeys(); const authSecret = crypto.randomBytes(16);
+      const got = [];
+      const pushSrv = http.createServer((req, res) => { const chunks = []; req.on('data', (c) => chunks.push(c)); req.on('end', () => {
+        try {
+          const body = Buffer.concat(chunks); const m = /vapid t=([^,]+), k=(.+)/.exec(req.headers.authorization || '');
+          const [h, p, sig] = m[1].split('.'); const pub = Buffer.from(m[2], 'base64url');
+          const vk = crypto.createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: pub.subarray(1, 33).toString('base64url'), y: pub.subarray(33).toString('base64url') }, format: 'jwk' });
+          const okSig = crypto.verify('sha256', Buffer.from(h + '.' + p), { key: vk, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url'));
+          const salt = body.subarray(0, 16), idlen = body[20], asPub = body.subarray(21, 21 + idlen), ct = body.subarray(21 + idlen);
+          const secret = ua.computeSecret(asPub);
+          const ikm = Buffer.from(crypto.hkdfSync('sha256', secret, authSecret, Buffer.concat([Buffer.from('WebPush: info\0'), ua.getPublicKey(), asPub]), 32));
+          const cek = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0'), 16));
+          const nonce = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\0'), 12));
+          const d = crypto.createDecipheriv('aes-128-gcm', cek, nonce); d.setAuthTag(ct.subarray(ct.length - 16));
+          const plain = Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]);
+          got.push({ okSig, enc: req.headers['content-encoding'], msg: JSON.parse(plain.subarray(0, plain.length - 1).toString('utf8')) });
+          res.writeHead(201); res.end();
+        } catch (e) { got.push({ error: e.message }); res.writeHead(400); res.end(); }
+      }); });
+      await new Promise((r) => pushSrv.listen(0, '127.0.0.1', r));
+      const endpoint = `http://127.0.0.1:${pushSrv.address().port}/push/${crypto.randomBytes(6).toString('hex')}`;
+      let b2Err = '';
+      const b2 = await chromium.launch({ channel: 'chromium', ...LAUNCH }).catch((e) => { b2Err = e.message.split('\n')[0]; return b; });   // starý režim bez okna oznámení nepovoluje
+      const mobCtx = await b2.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' }); await mobCtx.grantPermissions(['notifications'], { origin: new URL(T).origin });
+      const mob = await mobCtx.newPage(); mob.setDefaultTimeout(10000);
+      await login(mob, who.owner); await mob.goto(T + '/muj-ucet#upozorneni');
+      await mob.waitForFunction(() => document.querySelector('.push-state').textContent !== '');
+      check(await mob.isVisible('[data-push-on]'), 'tlačítko Zapnout upozornění'); step('V „Můj účet“ je část Upozornění do telefonu s tlačítkem „Zapnout upozornění na tomto zařízení“.');
+      await shot(mob.locator('#upozorneni'), 'push-1-zapnout.jpg');
+      // Headless prohlížeč nemá spojení na push službu Googlu – přihlášení zařízení proto pošleme sami, s klíči zkušební služby.
+      const subRes = await mob.evaluate(async ([url, ep, p256dh, auth]) => { const box = document.querySelector('[data-push]'); const f = new FormData(); f.append('_csrf', box.dataset.csrf); f.append('subscription', JSON.stringify({ endpoint: ep, keys: { p256dh, auth } })); const r = await fetch(url, { method: 'POST', body: f }); return r.json(); },
+        [T + '/push/prihlasit', endpoint, ua.getPublicKey().toString('base64url'), authSecret.toString('base64url')]);
+      check(subRes.ok === true, 'zařízení přihlášeno');
+      const bad = await mob.evaluate(async (url) => { const box = document.querySelector('[data-push]'); const f = new FormData(); f.append('_csrf', box.dataset.csrf); f.append('subscription', JSON.stringify({ endpoint: 'https://example.com/x', keys: { p256dh: 'x', auth: 'y' } })); return (await fetch(url, { method: 'POST', body: f })).status; }, T + '/push/prihlasit');
+      check(bad === 422, 'cizí adresa push služby odmítnuta'); step('Web přijme jen adresy skutečných push služeb (Google, Mozilla, Apple, Microsoft); jinou adresu odmítne.');
+      await mob.reload();
+      await mob.click('button:has-text("Poslat zkušební upozornění")');
+      check((await text(mob, '.flash')).includes('odešlo na 1 zařízení'), 'zkušební upozornění odešlo');
+      const g1 = got.shift() || {};
+      check(g1.okSig === true && g1.enc === 'aes128gcm' && /funguje/.test(g1.msg?.body || ''), 'zpráva podepsaná, zašifrovaná a rozšifrovaná: ' + JSON.stringify(g1));
+      step('Zkušební upozornění: push služba ověřila podpis webu a rozšifrovala zprávu „' + (g1.msg?.body || '') + '“.');
+      await mob.evaluate(() => { const h = [...document.querySelectorAll('#upozorneni .h-small')].pop(); const w = document.createElement('div'); w.id = 'push-zarizeni'; w.style.padding = '12px'; h.before(w); let n = h; const parts = []; while (n) { parts.push(n); n = n.nextElementSibling; } parts.forEach((x) => w.appendChild(x)); });
+      await shot(mob.locator('#push-zarizeni'), 'push-2-zapnuto.jpg');
+      // Nová aktualita od výboru → upozornění obyvateli
+      await admin.goto(T + '/admin/aktuality/nova'); await admin.fill('[name=title]', 'Odstávka vody ve čtvrtek'); await admin.fill('[name=body]', 'Ve čtvrtek od 8 do 12 hodin nepoteče voda.'); await admin.click('main form button[type=submit]');
+      const g2 = got.shift() || {};
+      check(/Nová aktualita: Odstávka vody/.test(g2.msg?.body || '') && /\/aktuality\/\d+$/.test(g2.msg?.url || ''), 'upozornění na novou aktualitu: ' + JSON.stringify(g2));
+      step('Po zveřejnění aktuality přišlo obyvateli upozornění „' + (g2.msg?.body || '') + '“ s odkazem na aktualitu.');
+      // Kdo si upozornění do telefonu v účtu vypne, tomu nechodí – zkušební ano.
+      run(`UPDATE users SET push_notify = 0 WHERE email = '${who.owner}'`);
+      await admin.goto(T + '/admin/aktuality/nova'); await admin.fill('[name=title]', 'Úklid sklepů'); await admin.fill('[name=body]', 'V sobotu.'); await admin.click('main form button[type=submit]');
+      check(got.length === 0, 'vypnutá upozornění se neposílají'); got.length = 0;
+      run(`UPDATE users SET push_notify = 1 WHERE email = '${who.owner}'`);
+      step('Když si obyvatel v účtu upozornění do telefonu vypne, nová aktualita mu nepřijde.');
+      // Přijetí pozvánky v telefonu → první obrazovka je uvítání s upozorněními a volbou, jak dávat vědět.
+      const token = crypto.randomBytes(32).toString('hex'); const tokHash = crypto.createHash('sha256').update(token).digest('hex');
+      run(`INSERT INTO users (name, email, role, kind, password_hash, invite_hash, invite_expires) VALUES ('Lucie Malá', 'lucie.mala@example.cz', 'resident', 'owner', '!', '${tokHash}', datetime('now', '+7 day'))`);
+      const nuCtx = await b2.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' }); await nuCtx.grantPermissions(['notifications'], { origin: new URL(T).origin });
+      const nu = await nuCtx.newPage(); nu.setDefaultTimeout(10000);
+      await nu.goto(T + '/pozvanka/' + token); await nu.fill('[name=password]', 'Navod-pozvanka-2027'); await nu.fill('[name=password2]', 'Navod-pozvanka-2027'); await nu.click('main form button[type=submit]');
+      await nu.waitForURL('**/vitejte'); await nu.waitForFunction(() => document.querySelector('.push-state') && document.querySelector('.push-state').textContent !== '');
+      check(await nu.isVisible('[data-push-on]') && (await text(nu)).includes('Jak Vám máme dávat vědět'), 'uvítání po pozvánce s upozorněními');
+      step('Po nastavení hesla z pozvánky se jako první otevře uvítání: zapnutí upozornění do telefonu a volba „e-mailem / do telefonu“.');
+      await shot(nu.locator('main'), 'push-0-uvitani.jpg', 1300);
+      await nu.uncheck('[name=email_notify]'); await nu.click('button:has-text("Hotovo, pokračovat na web")');
+      check(sql("SELECT email_notify || push_notify FROM users WHERE email = 'lucie.mala@example.cz'") === '01', 'volba způsobu upozorňování uložena'); step('Volba „jen do telefonu“ se uložila a web pokračoval na úvodní stránku.');
+      await nuCtx.close();
+      // Zobrazení upozornění službou v prohlížeči (service worker): doručíme push přímo přes nástroje prohlížeče.
+      const pcCtx = await b2.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ' }); await pcCtx.grantPermissions(['notifications'], { origin: new URL(T).origin }); const pc = await pcCtx.newPage(); await login(pc, who.owner); await pc.goto(T + '/muj-ucet#upozorneni');
+      // Zprávu z nástrojů prohlížeče dostane jen aktivovaný service worker. Web ho registruje při otevření stránky; zpráva
+      // doručená dřív (registrace teprve instaluje) se tiše zahodí a upozornění se neukáže – proto se čeká na stav
+      // „activated“ ve stránce (navigator.serviceWorker.ready) i v prohlížeči (CDP), a teprve pak se zpráva doručí.
+      const cdp = await pc.context().newCDPSession(pc);
+      const regs = new Map(), vers = new Map();
+      cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => e.registrations.forEach((r) => (r.isDeleted ? regs.delete(r.registrationId) : regs.set(r.registrationId, r.scopeURL))));
+      cdp.on('ServiceWorker.workerVersionUpdated', (e) => e.versions.forEach((v) => vers.set(v.versionId, v)));
+      await cdp.send('ServiceWorker.enable');
+      const scope = await pc.evaluate(async () => {
+        const later = (ms) => new Promise((r) => setTimeout(() => r(null), ms));
+        const reg = await Promise.race([navigator.serviceWorker.ready, later(15000)]);
+        if (!reg || !reg.active) return '';
+        const w = reg.active;
+        if (w.state !== 'activated') await Promise.race([new Promise((r) => w.addEventListener('statechange', () => { if (w.state === 'activated') r(); })), later(15000)]);
+        return w.state === 'activated' ? reg.scope : '';
+      });
+      let regId = null;
+      for (let i = 0; scope && !regId && i < 100; i++) {
+        regId = [...regs].find(([id, url]) => url === scope && [...vers.values()].some((v) => v.registrationId === id && v.status === 'activated'))?.[0] || null;
+        if (!regId) await new Promise((r) => setTimeout(r, 100));
+      }
+      if (regId) {
+        // Service worker webu: záznam volání showNotification (titulek, text, výsledek) – důkaz, že přijatou zprávu zobrazil.
+        const swk = pcCtx.serviceWorkers().find((w) => w.url().startsWith(T + '/')) || await pcCtx.waitForEvent('serviceworker', { timeout: 10000 });
+        await swk.evaluate(() => {
+          self.__shown = [];
+          const show = self.registration.showNotification.bind(self.registration);
+          self.registration.showNotification = (title, o = {}) => show(title, o).then(
+            (x) => { self.__shown.push({ title, body: o.body, ok: true }); return x; },
+            (e) => { self.__shown.push({ title, body: o.body, ok: false, error: e.message }); throw e; });
+        });
+        // Headless Chromium občas upozornění hned po zobrazení vyřadí ze seznamu zobrazených (getNotifications je prázdné,
+        // i když showNotification uspěl; v ověřovacím běhu asi 1× ze 7). Zpráva se proto doručí nejvýš třikrát.
+        let shown = '', calls = [];
+        for (let attempt = 1; attempt <= 3 && !shown; attempt++) {
+          await cdp.send('ServiceWorker.deliverPushMessage', { origin: new URL(T).origin, registrationId: regId, data: JSON.stringify({ title: 'Zahradní 12', body: 'Zkouška zobrazení', url: T + '/' }) });
+          calls = await swk.evaluate(async (n) => { for (let i = 0; i < 50 && self.__shown.length < n; i++) await new Promise((r) => setTimeout(r, 100)); return self.__shown; }, attempt);
+          shown = await pc.evaluate(async () => { for (let i = 0; i < 20; i++) { const n = await (await navigator.serviceWorker.ready).getNotifications(); if (n.length) return n[0].title + ' | ' + n[0].body; await new Promise((r) => setTimeout(r, 100)); } return ''; });
+        }
+        check(calls.length > 0 && calls.every((c) => c.ok && c.title === 'Zahradní 12' && c.body === 'Zkouška zobrazení'), 'service worker na přijatou zprávu zavolal showNotification se správným textem: ' + JSON.stringify(calls));
+        check(shown === 'Zahradní 12 | Zkouška zobrazení', 'service worker zobrazil upozornění: ' + shown + (b2Err ? ' (prohlížeč, který upozornění povoluje, se nespustil: ' + b2Err + ')' : '')); if (shown) step('Service worker webu přijatou zprávu zobrazil jako upozornění („' + shown + '“).');
+      } else { check(false, 'service worker se nezaregistroval nebo neaktivoval (stránka: ' + (scope || 'neaktivní') + ', prohlížeč: ' + JSON.stringify([...vers.values()].map((v) => v.status)) + ')'); }
+      pushSrv.close(); if (b2 !== b) await b2.close();
+    };
+
+    // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
+    celyBeh: {
+    if (ONLY.length) {
+      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni };
+      for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
+      break celyBeh;
+    }
 
     // ---------- Shromáždění ----------
     begin('shromazdeni', 'Lhůtu pozvánky (podle stanov, jinak 30 dní – § 1221 odst. 1 a § 249 odst. 1 OZ) a výklad, že vlastník osobně přítomný v sále smí hlasovat mobilem i bez ustanovení stanov o technických prostředcích, ověřovací běh neověřuje – je to právní výklad, ne funkce webu (neověřeno). Stejně tak běh neověřuje právní část oddílu o neusnášeníschopném shromáždění (§ 1206, 1209, 1210, 1211 a 1214 OZ) ani to, co k náhradnímu shromáždění říkají stanovy – zkouší jen, co web nabídne a předvyplní (neověřeno). Že k náhradnímu shromáždění nejde založit další náhradní, hlídá unit test, běh v prohlížeči to nezkoušel; hlasování mimo zasedání běh jen předvyplnil, nespouštěl. Tisk karet na barevný papír a skutečné telefony v sále jsme neověřovali; hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px. Den konání běh nasimuloval změnou data shromáždění na dnešek.');
@@ -637,87 +768,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await clipAt(tab, '.minutes h1', 'zapis.jpg');
     check(fs.existsSync(path.join(LP, 'telefon.jpg')), 'snímky pro úvodní stránku');
 
-    // ---------- Import z katastru ----------
     // ---------- Upozornění do telefonu ----------
-    begin('upozorneni-do-telefonu', 'Přidání webu na plochu na skutečném iPhonu a telefonu s Androidem jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je zapnutí na webu, šifrování a doručení zprávy přes zkušební push službu a zobrazení upozornění v prohlížeči.');
-    // Zkušební push služba: přijme zprávu, ověří podpis VAPID a rozšifruje ji tak jako skutečný prohlížeč.
-    const ua = crypto.createECDH('prime256v1'); ua.generateKeys(); const authSecret = crypto.randomBytes(16);
-    const got = [];
-    const pushSrv = http.createServer((req, res) => { const chunks = []; req.on('data', (c) => chunks.push(c)); req.on('end', () => {
-      try {
-        const body = Buffer.concat(chunks); const m = /vapid t=([^,]+), k=(.+)/.exec(req.headers.authorization || '');
-        const [h, p, sig] = m[1].split('.'); const pub = Buffer.from(m[2], 'base64url');
-        const vk = crypto.createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: pub.subarray(1, 33).toString('base64url'), y: pub.subarray(33).toString('base64url') }, format: 'jwk' });
-        const okSig = crypto.verify('sha256', Buffer.from(h + '.' + p), { key: vk, dsaEncoding: 'ieee-p1363' }, Buffer.from(sig, 'base64url'));
-        const salt = body.subarray(0, 16), idlen = body[20], asPub = body.subarray(21, 21 + idlen), ct = body.subarray(21 + idlen);
-        const secret = ua.computeSecret(asPub);
-        const ikm = Buffer.from(crypto.hkdfSync('sha256', secret, authSecret, Buffer.concat([Buffer.from('WebPush: info\0'), ua.getPublicKey(), asPub]), 32));
-        const cek = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0'), 16));
-        const nonce = Buffer.from(crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\0'), 12));
-        const d = crypto.createDecipheriv('aes-128-gcm', cek, nonce); d.setAuthTag(ct.subarray(ct.length - 16));
-        const plain = Buffer.concat([d.update(ct.subarray(0, ct.length - 16)), d.final()]);
-        got.push({ okSig, enc: req.headers['content-encoding'], msg: JSON.parse(plain.subarray(0, plain.length - 1).toString('utf8')) });
-        res.writeHead(201); res.end();
-      } catch (e) { got.push({ error: e.message }); res.writeHead(400); res.end(); }
-    }); });
-    await new Promise((r) => pushSrv.listen(0, '127.0.0.1', r));
-    const endpoint = `http://127.0.0.1:${pushSrv.address().port}/push/${crypto.randomBytes(6).toString('hex')}`;
-    const b2 = await chromium.launch({ channel: 'chromium', ...LAUNCH }).catch(() => b);   // starý režim bez okna oznámení nepovoluje
-    const mobCtx = await b2.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' }); await mobCtx.grantPermissions(['notifications'], { origin: new URL(T).origin });
-    const mob = await mobCtx.newPage(); mob.setDefaultTimeout(10000);
-    await login(mob, who.owner); await mob.goto(T + '/muj-ucet#upozorneni');
-    await mob.waitForFunction(() => document.querySelector('.push-state').textContent !== '');
-    check(await mob.isVisible('[data-push-on]'), 'tlačítko Zapnout upozornění'); step('V „Můj účet“ je část Upozornění do telefonu s tlačítkem „Zapnout upozornění na tomto zařízení“.');
-    await shot(mob.locator('#upozorneni'), 'push-1-zapnout.jpg');
-    // Headless prohlížeč nemá spojení na push službu Googlu – přihlášení zařízení proto pošleme sami, s klíči zkušební služby.
-    const subRes = await mob.evaluate(async ([url, ep, p256dh, auth]) => { const box = document.querySelector('[data-push]'); const f = new FormData(); f.append('_csrf', box.dataset.csrf); f.append('subscription', JSON.stringify({ endpoint: ep, keys: { p256dh, auth } })); const r = await fetch(url, { method: 'POST', body: f }); return r.json(); },
-      [T + '/push/prihlasit', endpoint, ua.getPublicKey().toString('base64url'), authSecret.toString('base64url')]);
-    check(subRes.ok === true, 'zařízení přihlášeno');
-    const bad = await mob.evaluate(async (url) => { const box = document.querySelector('[data-push]'); const f = new FormData(); f.append('_csrf', box.dataset.csrf); f.append('subscription', JSON.stringify({ endpoint: 'https://example.com/x', keys: { p256dh: 'x', auth: 'y' } })); return (await fetch(url, { method: 'POST', body: f })).status; }, T + '/push/prihlasit');
-    check(bad === 422, 'cizí adresa push služby odmítnuta'); step('Web přijme jen adresy skutečných push služeb (Google, Mozilla, Apple, Microsoft); jinou adresu odmítne.');
-    await mob.reload();
-    await mob.click('button:has-text("Poslat zkušební upozornění")');
-    check((await text(mob, '.flash')).includes('odešlo na 1 zařízení'), 'zkušební upozornění odešlo');
-    const g1 = got.shift() || {};
-    check(g1.okSig === true && g1.enc === 'aes128gcm' && /funguje/.test(g1.msg?.body || ''), 'zpráva podepsaná, zašifrovaná a rozšifrovaná: ' + JSON.stringify(g1));
-    step('Zkušební upozornění: push služba ověřila podpis webu a rozšifrovala zprávu „' + (g1.msg?.body || '') + '“.');
-    await mob.evaluate(() => { const h = [...document.querySelectorAll('#upozorneni .h-small')].pop(); const w = document.createElement('div'); w.id = 'push-zarizeni'; w.style.padding = '12px'; h.before(w); let n = h; const parts = []; while (n) { parts.push(n); n = n.nextElementSibling; } parts.forEach((x) => w.appendChild(x)); });
-    await shot(mob.locator('#push-zarizeni'), 'push-2-zapnuto.jpg');
-    // Nová aktualita od výboru → upozornění obyvateli
-    await admin.goto(T + '/admin/aktuality/nova'); await admin.fill('[name=title]', 'Odstávka vody ve čtvrtek'); await admin.fill('[name=body]', 'Ve čtvrtek od 8 do 12 hodin nepoteče voda.'); await admin.click('main form button[type=submit]');
-    const g2 = got.shift() || {};
-    check(/Nová aktualita: Odstávka vody/.test(g2.msg?.body || '') && /\/aktuality\/\d+$/.test(g2.msg?.url || ''), 'upozornění na novou aktualitu: ' + JSON.stringify(g2));
-    step('Po zveřejnění aktuality přišlo obyvateli upozornění „' + (g2.msg?.body || '') + '“ s odkazem na aktualitu.');
-    // Kdo si upozornění do telefonu v účtu vypne, tomu nechodí – zkušební ano.
-    run(`UPDATE users SET push_notify = 0 WHERE email = '${who.owner}'`);
-    await admin.goto(T + '/admin/aktuality/nova'); await admin.fill('[name=title]', 'Úklid sklepů'); await admin.fill('[name=body]', 'V sobotu.'); await admin.click('main form button[type=submit]');
-    check(got.length === 0, 'vypnutá upozornění se neposílají'); got.length = 0;
-    run(`UPDATE users SET push_notify = 1 WHERE email = '${who.owner}'`);
-    step('Když si obyvatel v účtu upozornění do telefonu vypne, nová aktualita mu nepřijde.');
-    // Přijetí pozvánky v telefonu → první obrazovka je uvítání s upozorněními a volbou, jak dávat vědět.
-    const token = crypto.randomBytes(32).toString('hex'); const tokHash = crypto.createHash('sha256').update(token).digest('hex');
-    run(`INSERT INTO users (name, email, role, kind, password_hash, invite_hash, invite_expires) VALUES ('Lucie Malá', 'lucie.mala@example.cz', 'resident', 'owner', '!', '${tokHash}', datetime('now', '+7 day'))`);
-    const nuCtx = await b2.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' }); await nuCtx.grantPermissions(['notifications'], { origin: new URL(T).origin });
-    const nu = await nuCtx.newPage(); nu.setDefaultTimeout(10000);
-    await nu.goto(T + '/pozvanka/' + token); await nu.fill('[name=password]', 'Navod-pozvanka-2027'); await nu.fill('[name=password2]', 'Navod-pozvanka-2027'); await nu.click('main form button[type=submit]');
-    await nu.waitForURL('**/vitejte'); await nu.waitForFunction(() => document.querySelector('.push-state') && document.querySelector('.push-state').textContent !== '');
-    check(await nu.isVisible('[data-push-on]') && (await text(nu)).includes('Jak Vám máme dávat vědět'), 'uvítání po pozvánce s upozorněními');
-    step('Po nastavení hesla z pozvánky se jako první otevře uvítání: zapnutí upozornění do telefonu a volba „e-mailem / do telefonu“.');
-    await shot(nu.locator('main'), 'push-0-uvitani.jpg', 1300);
-    await nu.uncheck('[name=email_notify]'); await nu.click('button:has-text("Hotovo, pokračovat na web")');
-    check(sql("SELECT email_notify || push_notify FROM users WHERE email = 'lucie.mala@example.cz'") === '01', 'volba způsobu upozorňování uložena'); step('Volba „jen do telefonu“ se uložila a web pokračoval na úvodní stránku.');
-    await nuCtx.close();
-    // Zobrazení upozornění službou v prohlížeči (service worker): doručíme push přímo přes nástroje prohlížeče.
-    const pcCtx = await b2.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ' }); await pcCtx.grantPermissions(['notifications'], { origin: new URL(T).origin }); const pc = await pcCtx.newPage(); await login(pc, who.owner); await pc.goto(T + '/muj-ucet#upozorneni');
-    await pc.waitForFunction(() => navigator.serviceWorker.controller !== null || document.querySelector('.push-state').textContent !== '');
-    const cdp = await pc.context().newCDPSession(pc); await cdp.send('ServiceWorker.enable');
-    const regId = await new Promise((resolve) => { cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => { const r = e.registrations.find((x) => x.scopeURL.includes(`dum.${DOMAIN}`)); if (r) resolve(r.registrationId); }); setTimeout(() => resolve(null), 4000); });
-    if (regId) {
-      await cdp.send('ServiceWorker.deliverPushMessage', { origin: new URL(T).origin, registrationId: regId, data: JSON.stringify({ title: 'Zahradní 12', body: 'Zkouška zobrazení', url: T + '/' }) });
-      const shown = await pc.evaluate(async () => { for (let i = 0; i < 20; i++) { const n = await (await navigator.serviceWorker.ready).getNotifications(); if (n.length) return n[0].title + ' | ' + n[0].body; await new Promise((r) => setTimeout(r, 150)); } return ''; });
-      check(shown === 'Zahradní 12 | Zkouška zobrazení', 'service worker zobrazil upozornění: ' + shown); if (shown) step('Service worker webu přijatou zprávu zobrazil jako upozornění („' + shown + '“).');
-    } else { check(false, 'service worker se nezaregistroval'); }
-    pushSrv.close(); if (b2 !== b) await b2.close();
+    await overitUpozorneni();
 
     begin('parovani-plateb', 'Postup v internetovém bankovnictví (stažení výpisu, vytvoření tokenu Fio) nešlo ověřit – je na webu banky. Ověřeno je načtení výpisu ve formátu GPC, spárování podle VS a ruční přiřazení.');
     {
@@ -2830,6 +2882,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check(await prt.locator('.kok-area').count() === 0 && await prt.locator('.kok-wait h2 .admin-count').textContent() === String(await prt.locator('.kok .kok-list li').count()), 'kokpit správce: bez karet oblastí, počet v nadpisu sedí s počtem položek');
     await prt.evaluate(() => document.querySelector('.demo-bar')?.remove());
     await prt.screenshot({ path: path.join(ROOT, 'assets/landing/partner-prehled.jpg'), type: 'jpeg', quality: 74 });
+    }   // celyBeh
   } catch (e) {
     failures.push('přerušeno (' + current + '): ' + e.message.split('\n')[0]);
     console.error(e.stack);
@@ -2838,6 +2891,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
   }
   for (const [slug, r] of Object.entries(results)) console.log(`${slug}: ${r.checks} kontrol\n  - ${r.steps.join('\n  - ')}`);
   if (failures.length) { console.log('\nSELHALO – návody neplatí:\n' + failures.join('\n')); process.exit(1); }
+  if (ONLY.length) { console.log('\nVybrané části ověřeny (' + ONLY.join(', ') + '); snímky v ' + OUT + ', overeno.json beze změny.'); return; }
   fs.writeFileSync(path.join(OUT, 'overeno.json'), JSON.stringify(results, null, 2) + '\n');
   console.log('\nVše ověřeno, snímky a overeno.json uloženy v assets/help/.');
 })();
