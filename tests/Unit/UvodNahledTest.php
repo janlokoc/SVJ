@@ -95,7 +95,7 @@ final class UvodNahledTest extends TestCase
         $this->assertLessThan(strpos($src, 'data-hero-form') + 3000, strpos($src, '>Prohlédnout ukázku webu</a>'), 'ukázka je vedlejší odkaz pod formulářem');
         $this->assertStringContainsString('Připravíme web za Vás', (string) file_get_contents($root . '/app/views/platform/signup.php'));
         $this->assertStringContainsString("data-try=\"<?= url('/registrace/nahled') ?>\"", $src);
-        $this->assertSame(3, substr_count(substr($src, strpos($src, 'class="lpx-assure'), 400), '<li>'));
+        $this->assertSame(4, substr_count(substr($src, strpos($src, 'class="lpx-assure'), 520), '<li>'));
         $this->assertStringContainsString("landing_price_per_unit('standard')", $src);
         $this->assertStringNotContainsString("_duties.php", $src, 'lhůty a případ mají vlastní stránku');
         $js = (string) file_get_contents($root . '/assets/app.js');

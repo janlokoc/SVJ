@@ -48,6 +48,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
           <?php if ($demo): ?><a class="btn btn-big btn-ghost" data-try-demo data-href="<?= e(tenant_url($demo, '/vstup')) ?>" href="<?= e(tenant_url($demo, '/vstup')) ?>">Ukázka s názvem Vašeho domu</a><?php endif ?></p>
       </div>
       <ul class="lpx-assure lpx-assure-row">
+        <li>Zdarma pro dům jakékoli velikosti</li>
         <li>Bez platební karty</li>
         <li>Hotovo za pár minut</li>
         <li>Data si kdykoli stáhnete</li>
@@ -88,6 +89,18 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 </section>
 
 <?php /* Jak málo práce založení dá (12/2026): nejvíc lidí odchází před otevřením registrace. Každý krok říká jen to, co web opravdu dělá. */ ?>
+<?php /* Důvěra hned za povinnostmi (srovnání s konkurencí 12/2026): kdo za službou stojí a jak jsou chráněná data. */ ?>
+<?php require __DIR__ . '/_about.php'; ?>
+<section class="lpx-section lpx-trust" id="duvera">
+  <div class="wrap">
+    <ul class="lpx-assure lpx-assure-row">
+      <li>Data uložená v EU</li>
+      <li>Každé SVJ má vlastní oddělenou databázi</li>
+      <li>Úplnou zálohu webu stáhnete v každé edici, i ve Zdarma</li>
+    </ul>
+  </div>
+</section>
+
 <section class="lpx-section lpx-start" id="zacatek">
   <div class="wrap">
     <h2>Založení zabere pár minut</h2>
@@ -100,8 +113,6 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
   </div>
 </section>
 
-<?php /* Kdo za službou stojí hned za povinnostmi a začátkem: nejvěrohodnější text stránky (12/2026). */ ?>
-<?php require __DIR__ . '/_about.php'; ?>
 
 <?php /* Jedna ukázka místo čtyř oddílů (12/2026): čtyři dlaždice se snímkem a odkazem na podrobnosti. Odečty první kvůli termínu 1. 1. 2027. */
 $tiles = [
@@ -117,6 +128,9 @@ $tiles = [
 <section class="lpx-section lpx-show" id="ukazka">
   <div class="wrap">
     <h2>Co web umí</h2>
+    <?php if (promo_video_ready()): /* video o shromáždění zpět na úvod (rozhodnutí provozovatele 20. 12. 2026), přehrává se bez zvuku */ ?>
+    <div class="lpx-video-wrap lpx-video-home"><?php include __DIR__ . '/_video.php'; ?></div>
+    <?php endif ?>
     <div class="lpx-tiles">
       <?php foreach ($tiles as [$tId, $tTag, $tTitle, $tImg, $tAlt, $tText, $tLink, $tMore]): ?>
       <article class="lpx-tile" id="<?= e($tId) ?>">
@@ -160,6 +174,8 @@ $tiles = [
           <?php endforeach ?>
         </ul>
         <p class="hint">Web začne v edici Zdarma; placenou edici si pak v administraci <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby. Cena nezávisí na počtu bytů<?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>.</p>
+        <p class="lpx-compare"><strong>Příklad: dům se 30 byty.</strong> U nás Zdarma 0 Kč, nebo Standard <?= money_czk(edition_price('standard')) ?> ročně. Služby pro SVJ s cenou za byt stojí pro stejný dům obvykle 290 až 870 Kč měsíčně.
+          <small class="muted">Podle veřejných ceníků poskytovatelů k 20. 12. 2026; bez DPH, kde ji uvádějí.</small></p>
         <p class="lp-more"><a href="<?= url('/cenik') ?>">Podrobné porovnání edic, limity a doplňky</a></p>
       </div>
     </div>

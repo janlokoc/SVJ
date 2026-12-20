@@ -3747,3 +3747,8 @@ td.is-debt small { display: block; font-weight: 400; }
   .lpx-ai-line, .lpx-dutylist small { font-size: .88rem; }
   .lpx-dutylist { margin-top: 1rem; }
 }
+/* Úvod 12/2026: řádek důvěry, video v oddílu Co web umí, příklad ceny */
+.lpx-trust { padding-block: 0 1rem; }
+.lpx-video-home { margin: 0 0 2rem; }
+.lpx-compare { margin: 1rem 0 .4rem; }
+.lpx-compare small { display: block; margin-top: .25rem; }

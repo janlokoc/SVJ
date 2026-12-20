@@ -26,4 +26,15 @@ final class UvodTlacitkaTest extends TestCase
         $this->assertStringContainsString('.lpx-sticky.is-shown { transform: none; }', $css);
         $this->assertStringNotContainsString('body.has-sticky-cta', $css, 'lišta neposouvá obsah stránky');
     }
+
+    /** Srovnání s konkurencí 12/2026: příklad ceny, řádek důvěry hned za povinnostmi, video zpět na úvodu, výzva v popisu. */
+    public function testLandingFromCompetitorComparison(): void
+    {
+        $l = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
+        $this->assertStringContainsString('Zdarma pro dům jakékoli velikosti', $l);
+        $this->assertStringContainsString('Příklad: dům se 30 byty', $l);
+        $this->assertLessThan(strpos($l, 'id="zacatek"'), strpos($l, 'id="duvera"'), 'důvěra je hned za povinnostmi');
+        $this->assertGreaterThan(strpos($l, 'id="ukazka"'), strpos($l, '_video.php'));
+        $this->assertStringContainsString('Založte web zdarma.', PLATFORM_SEO_PAGES['/'][1]);
+    }
 }
