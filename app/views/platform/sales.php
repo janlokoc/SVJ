@@ -19,7 +19,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
 <div class="wrap page">
   <header class="page-head"><h1>Prodej a kontakty</h1>
     <p class="lead">Cesta od prvního kontaktu k platbě. Do cíle se počítají jen <strong>cizí</strong> domy – ty, které Vás předtím neznaly. Ověřují, že se služba prodá i bez osobního vztahu.</p></header>
-  <p class="chips"><a href="#cil">Cíl</a> <a href="#kontakty">Kontakty</a> <a href="#domy">Domy</a> <a href="#doporucitele">Doporučitelé</a> <a href="#kdo">Kdo za tím stojí</a> <a href="#doporuceni">Doporučení</a></p>
+  <p class="chips"><a href="#cil">Cíl</a> <a href="#kontakty">Kontakty</a> <a href="#domy">Weby domů</a> <a href="#doporucitele">Doporučitelé</a> <a href="#kdo">Kdo za tím stojí</a> <a href="#doporuceni">Doporučení</a></p>
 
   <section id="cil">
     <div class="sales-goal">
@@ -29,7 +29,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
     </div>
     <h3>Cizí domy</h3>
     <div class="sales-funnel"><?php foreach ($steps as $key => [$label, $hint]): ?><div class="sales-step"><span class="stat-num"><?= (int) $c[$key] ?></span><?= e($label) ?><br><small><?= e($hint) ?></small></div><?php endforeach ?></div>
-    <p class="hint">Známé domy (pro srovnání): založeno <?= $k['registrace'] ?>, oznámeno <?= $k['oznameno'] ?>, zaplaceno <?= $k['zaplaceno'] ?>. Ukázkové weby se nepočítají. Zda je dům známý, nastavíte níže v části Domy.</p>
+    <p class="hint">Známé domy (pro srovnání): založeno <?= $k['registrace'] ?>, oznámeno <?= $k['oznameno'] ?>, zaplaceno <?= $k['zaplaceno'] ?>. Ukázkové weby se nepočítají. Zda je dům známý, nastavíte níže v části Weby domů.</p>
     <details class="card details-action"><summary>Změnit cíl a zakládající domy</summary>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="settings">
         <div class="form-row"><label>Cíl – cizích platících domů <input type="number" name="sales_goal" min="1" value="<?= $goal ?>" required></label>
@@ -73,7 +73,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
   </section>
 
   <section id="domy">
-    <h2>Domy</h2>
+    <h2>Weby domů</h2>
     <p class="muted">Všechny založené weby kromě ukázek. „Známý“ označte u domů, které Vás znají osobně – do cíle se nepočítají.</p>
     <?php if ($houses): ?>
     <table class="table"><thead><tr><th>Dům</th><th>Založeno</th><th>Edice</th><th>Oznámeno</th><th>Zaplaceno</th><th>Známý</th><th>Zakládající</th></tr></thead><tbody>

@@ -15,7 +15,7 @@ const CONSOLE_AREAS = [
         ['/prehled', 'Přehled', [], '', ''],
     ]],
     'zakaznici' => ['Zákazníci', 'user', [
-        ['/', 'Weby SVJ', ['/svj'], '', ''],
+        ['/', 'Weby domů', ['/svj'], '', ''],
         ['/priprava', 'Příprava webů', [], 'prep', ''],
         ['/partneri', 'Partneři', [], 'partner_req', ''],
     ]],

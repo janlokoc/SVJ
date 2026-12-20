@@ -51,7 +51,7 @@ final class CestaKZalozeniTest extends TestCase
     {
         $html = $this->step(1);
         $this->assertStringContainsString('data-ares-submit', $html, 'výběr SVJ formulář rovnou odešle');
-        $this->assertStringContainsString('placeholder="IČO, nebo ulice a obec, např. Zahradní Brno"', $html);
+        $this->assertStringContainsString('placeholder="např. Zahradní Brno"', $html);
         $this->assertStringContainsString('<a href="#rucne">Moje SVJ v rejstříku není</a>', $html);
         $this->assertStringContainsString('class="signup-panel signup-manual" id="rucne" data-ares-manual', $html, 'ruční pole jsou schovaná');
         $this->assertSame(1, substr_count($html, 'name="ico"'), 'IČO se zadává jen jednou (hledání pole name nemá)');
@@ -157,7 +157,7 @@ final class CestaKZalozeniTest extends TestCase
         $this->assertSame(2, substr_count($js, 'say(aresFoundText('), 'registrace i úvod ukazují počet nalezených');
         $this->assertStringContainsString("const submit = 'aresSubmit' in box.dataset;", $js);
         $this->assertStringContainsString('form.requestSubmit()', $js);
-        $this->assertStringContainsString('placeholder="IČO, nebo ulice a obec, např. Zahradní Brno"', $this->file('app/views/platform/landing.php'));
+        $this->assertStringContainsString('placeholder="např. Zahradní Brno"', $this->file('app/views/platform/landing.php'));
     }
 
     public function testCommitteeMessagePageHasSearch(): void

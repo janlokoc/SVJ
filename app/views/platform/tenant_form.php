@@ -1,5 +1,5 @@
 <div class="wrap page narrow">
-  <p class="crumbs"><a href="<?= url('/') ?>">← Společenství</a></p>
+  <p class="crumbs"><a href="<?= url('/') ?>">← Weby domů</a></p>
   <h1><?= e($title) ?></h1>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if (!$new): ?>
@@ -78,7 +78,7 @@
       <label>Adresa webu <span class="slug-row"><?php if (platform_main_paths()): ?><span><?= e(platform_main_domain()) ?>/</span><?php endif ?><input type="text" name="slug" data-slug-fixed="<?= e(platform_main_domain()) ?>" aria-describedby="slug-fixed-note" id="t-slug" value="<?= e($t['slug']) ?>" pattern="[a-z0-9][a-z0-9\-]{1,38}" required placeholder="zahradni"><?php if (!platform_main_paths()): ?><span>.<?= e(platform_main_domain()) ?></span><?php endif ?></span></label>
       <p class="hint">Jen malá písmena bez diakritiky, číslice a pomlčka. Adresu později nejde změnit.</p>
     <?php endif ?>
-    <label>Název společenství <input type="text" name="name" data-ares-field="site_name" value="<?= e($t['name']) ?>" required placeholder="SVJ Zahradní 12"></label>
+    <label>Název domu <input type="text" name="name" data-ares-field="site_name" value="<?= e($t['name']) ?>" required placeholder="SVJ Zahradní 12"></label>
     <div class="form-row">
       <label>Krátký název na web <input type="text" name="title" data-ares-field="short" value="<?= e($t['title']) ?>" required placeholder="Zahradní 12"></label>
       <label>Doplněk názvu (nepovinné) <input type="text" name="accent" value="<?= e($t['accent']) ?>" placeholder="a–d"></label>
@@ -175,7 +175,7 @@
       <?php if (($migration['export_file'] ?? '') !== ''): ?><dt>Export</dt><dd><a href="<?= url('/svj/' . $t['slug'] . '/prevod-export') ?>"><?= e($migration['export_name']) ?></a> <small class="muted">(smaže se po dokončení převodu)</small></dd><?php endif ?>
       <?php if (($migration['export_url'] ?? '') !== ''): ?><dt>Odkaz na export</dt><dd><a href="<?= e($migration['export_url']) ?>" rel="noopener noreferrer nofollow" target="_blank"><?= e($migration['export_url']) ?></a></dd><?php endif ?>
     </dl>
-    <?php if ($migration['status'] === 'ordered'): ?><p class="hint">Čeká na platbu – potvrdíte ji v části Platby. Do té doby na převodu nepracujte.</p>
+    <?php if ($migration['status'] === 'ordered'): ?><p class="hint">Čeká na platbu – potvrdíte ji v části Platby a faktury. Do té doby na převodu nepracujte.</p>
     <?php elseif ($migration['status'] === 'paid'): ?>
       <p class="hint">Obsah převeďte přes API nebo MCP webu (klíč v jeho administraci → API a napojení, nápověda „API a MCP“), případně ručně. Potom převod označte jako hotový – kontaktní osoba dostane e-mail.</p>
       <form method="post" action="<?= url('/svj/' . $t['slug'] . '/prevod') ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="done">
@@ -199,7 +199,7 @@
     <p class="muted">DNS: <?= $domainDns === null ? 'nepodařilo se zjistit, zda je doména registrovaná.' : ($domainDns ? 'doména je registrovaná – má ji společenství, nebo ji musíte nasměrovat na tento server.' : 'doména vypadá volná – je potřeba ji zaregistrovat.') ?></p>
     <p><strong>Certifikát nahraný společenstvím:</strong> <?= $certInfo ? 'vydal ' . e($certInfo['issuer'] !== '' ? $certInfo['issuer'] : 'neznámý vydavatel') . ', platí do ' . cz_date($certInfo['valid_to']) . ($certInfo['days'] <= 21 ? ' <span class="tag tag-pin">brzy končí</span>' : '') . ($certInfo['self_signed'] ? ' · podepsaný sám sebou' : '') . ' · uložen ve <code>storage/certs/' . e($raw['custom_domain'] !== '' ? $raw['custom_domain'] : $raw['domain_request']) . '/</code>' : 'žádný – certifikát zajišťujete Vy (například automaticky).' ?></p>
     <?php if ($raw['domain_status'] === 'requested'): ?>
-      <ol class="hint"><li>Počkejte na platbu a potvrďte ji v části Platby.</li><li>Doménu zaregistrujte (nebo nechte společenství nasměrovat tu jejich) na tento server.</li><li>Na serveru pro ni zapněte HTTPS.</li><li>Teprve potom ji zde zprovozněte.</li></ol>
+      <ol class="hint"><li>Počkejte na platbu a potvrďte ji v části Platby a faktury.</li><li>Doménu zaregistrujte (nebo nechte společenství nasměrovat tu jejich) na tento server.</li><li>Na serveru pro ni zapněte HTTPS.</li><li>Teprve potom ji zde zprovozněte.</li></ol>
       <div class="actions"><form method="post" action="<?= url('/svj/' . $t['slug'] . '/domena') ?>" data-confirm="Doména už směruje na tento server a má certifikát HTTPS?"><?= csrf_field() ?><input type="hidden" name="do" value="activate"><button class="btn" type="submit">Zprovoznit doménu</button></form>
     <?php else: ?><div class="actions"><?php endif ?>
       <form method="post" action="<?= url('/svj/' . $t['slug'] . '/domena') ?>" data-confirm="Odpojit vlastní doménu od tohoto webu?"><?= csrf_field() ?><input type="hidden" name="do" value="remove"><button class="btn btn-ghost" type="submit"><?= $raw['domain_status'] === 'active' ? 'Odpojit doménu' : 'Zamítnout žádost' ?></button></form></div>
@@ -207,7 +207,7 @@
   <?php endif ?>
   <?php if ($deleteOn || $notices): ?>
   <div class="card">
-    <h2>Upozornění odeslaná společenství</h2>
+    <h2>Upozornění odeslaná domu</h2>
     <?php if ($deleteOn && $deleteOn <= date('Y-m-d', strtotime('+30 day'))): ?><div class="flash flash-info">Na web se dlouho nikdo nepřihlásil. Automaticky se smaže <strong><?= cz_date($deleteOn) ?></strong>, nejdříve však 3 dny po odeslaném upozornění. Smazání zabrání přijatá nebo nahlášená platba, prodloužení zkušební doby nebo vypnutí „Web je placený“.</div>
     <?php elseif ($deleteOn): ?><p class="hint">Web v edici Zdarma: kdyby se na něj nikdo nepřihlásil <?= pset_int('delete_days', 0, 3650) ?> dní, smazal by se – nejdříve <?= cz_date($deleteOn) ?> (každé přihlášení lhůtu posune). Před smazáním odejdou dvě upozornění.</p><?php endif ?>
     <?php if (!$notices): ?><p class="muted">Zatím nebylo odesláno žádné upozornění.</p><?php else: ?>
@@ -220,7 +220,7 @@
   </div>
   <?php endif ?>
   <?php if ($payments): ?>
-  <div class="card" id="platby"><h2>Platby tohoto společenství</h2>
+  <div class="card" id="platby"><h2>Platby tohoto domu</h2>
     <table class="table"><thead><tr><th>Var. symbol</th><th>Částka</th><th>Období</th><th>Stav</th></tr></thead><tbody>
     <?php foreach ($payments as $p): ?><tr><td data-label="Var. symbol"><code><?= e($p['vs']) ?></code></td><td data-label="Částka"><?= pay_money($p) ?></td>
       <td data-label="Období"><?= $p['period_from'] ? cz_date($p['period_from']) . ' – ' . cz_date($p['period_to']) : '—' ?></td><td data-label="Stav"><?= e(PAYMENT_STATUS[$p['status']]) ?></td></tr><?php endforeach ?>
@@ -281,11 +281,11 @@
   </form>
   <?php else: ?>
   <form method="post" action="<?= url('/svj/' . $t['slug'] . '/smazat') ?>" class="card form" data-confirm="Opravdu nenávratně smazat web „<?= e($t['name']) ?>“ včetně všech dat?">
-    <h2>Smazat společenství</h2>
+    <h2>Smazat web domu</h2>
     <?= csrf_field() ?>
     <p>Smaže web, všechny účty, dokumenty i záznamy tohoto společenství. Nejde to vrátit – předtím si nechte od výboru stáhnout zálohu.</p>
     <label>Pro potvrzení opište adresu: <strong><?= e($t['slug']) ?></strong> <input type="text" name="confirm" id="t-confirm" autocomplete="off" required></label>
-    <button class="btn btn-accent" type="submit">Smazat společenství</button>
+    <button class="btn btn-accent" type="submit">Smazat web domu</button>
   </form>
   <?php endif ?>
   <?php endif ?>

@@ -33,9 +33,9 @@
     <form method="get" class="actions"><label>Měsíc <input type="month" name="mesic" value="<?= e($month) ?>"></label><button class="btn btn-small btn-ghost" type="submit">Zobrazit</button></form>
     <?php if (!$report): ?><p class="muted">V tomto měsíci žádné placené dotazy.</p><?php else: $sumPrice = $sumCost = 0; ?>
     <table class="table">
-      <thead><tr><th>Společenství</th><th>Služba</th><th>Počet</th><th>Fakturovat</th><th>Náklad</th></tr></thead>
+      <thead><tr><th>Dům</th><th>Služba</th><th>Počet</th><th>Fakturovat</th><th>Náklad</th></tr></thead>
       <tbody><?php foreach ($report as $slug => $kinds): foreach ($kinds as $kind => $r): $sumPrice += $r['price']; $sumCost += $r['cost']; ?>
-        <tr><td data-label="Společenství"><a href="<?= url('/svj/' . $slug) ?>"><?= e($names[$slug] ?? $slug) ?></a></td><td data-label="Služba"><?= e(REJ_USAGE_KINDS[$kind] ?? $kind) ?></td>
+        <tr><td data-label="Dům"><a href="<?= url('/svj/' . $slug) ?>"><?= e($names[$slug] ?? $slug) ?></a></td><td data-label="Služba"><?= e(REJ_USAGE_KINDS[$kind] ?? $kind) ?></td>
           <td data-label="Počet"><?= (int) $r['n'] ?><?= $kind === 'katastr_year' ? ' (' . (int) $r['qty'] . ' LV)' : '' ?></td><td data-label="Fakturovat"><?= e(money_czk($r['price'])) ?></td><td data-label="Náklad"><?= e(money_czk($r['cost'])) ?></td></tr>
       <?php endforeach; endforeach ?></tbody>
       <tfoot><tr><th colspan="3">Celkem</th><th><?= e(money_czk($sumPrice)) ?></th><th><?= e(money_czk($sumCost)) ?></th></tr></tfoot>

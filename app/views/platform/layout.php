@@ -69,7 +69,7 @@
 <header class="site-header">
   <div class="wrap header-row">
     <a class="brand" href="<?= url('/') ?>"><svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>
-      <span class="brand-text"><strong>Platforma SVJ</strong><small>správa všech společenství</small></span></a>
+      <span class="brand-text"><strong>Platforma SVJ</strong><small>správa webů všech domů</small></span></a>
     <a class="btn btn-small btn-ghost console-back" href="<?= e(platform_url('/')) ?>">← Zpět na úvodní stránku</a>
   </div>
 </header>

@@ -54,7 +54,7 @@ final class LayoutNavTest extends TestCase
             $this->assertContains($p, $hrefs, $p . ' je v menu');
         }
         $cur = fn(string $p) => console_current($p)[0] . ' ' . console_current($p)[1][0];
-        $this->assertSame('zakaznici /', $cur('/svj/tabor'), 'detail webu patří k Webům SVJ');
+        $this->assertSame('zakaznici /', $cur('/svj/tabor'), 'detail webu patří k Webům domů');
         $this->assertSame('zakaznici /', $cur('/'));
         $this->assertSame('obchod /platby', $cur('/platby/5/doklad'));
         $this->assertSame('podpora /hlaseni', $cur('/hlaseni/12'));
@@ -62,8 +62,8 @@ final class LayoutNavTest extends TestCase
         $this->assertSame('provoz /nastaveni', $cur('/nastaveni/export'));
         $this->assertSame('obchod /cenik-edice', $cur('/cenik-edice'));
         $this->assertSame('prehled /prehled', $cur('/neco-jineho'));
-        $this->assertTrue(console_item_active(['/', 'Weby SVJ', ['/svj'], '', ''], '/svj/nove'));
-        $this->assertFalse(console_item_active(['/', 'Weby SVJ', ['/svj'], '', ''], '/partneri'), '„/“ není předpona všeho');
+        $this->assertTrue(console_item_active(['/', 'Weby domů', ['/svj'], '', ''], '/svj/nove'));
+        $this->assertFalse(console_item_active(['/', 'Weby domů', ['/svj'], '', ''], '/partneri'), '„/“ není předpona všeho');
         $head = (string) file_get_contents($root . '/app/views/platform/_stats_head.php');
         $this->assertStringNotContainsString('admin-tabs', $head, 'Statistiky bez vlastní řady záložek');
         foreach (['app/views/ext/navstevnost/console.php', 'app/views/platform/interest.php', 'app/views/platform/usage.php', 'app/views/platform/log.php'] as $view) {
@@ -88,7 +88,7 @@ final class LayoutNavTest extends TestCase
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('<h1>Přehled</h1>', $html);
         $this->assertStringContainsString('Čeká na Vás', $html);
-        $this->assertStringContainsString('Weby SVJ', $html);
+        $this->assertStringContainsString('Weby domů', $html);
     }
 
     /** Související stránky administrace jsou v menu jedna položka a na stránce záložky (ADMIN_HUBS). */

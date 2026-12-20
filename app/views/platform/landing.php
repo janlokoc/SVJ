@@ -27,7 +27,7 @@ $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
       <form class="lpx-try" method="get" action="<?= url('/registrace') ?>" data-try="<?= url('/registrace/nahled') ?>" data-try-search="<?= url('/registrace/ares') ?>" data-hero-form>
         <label for="try-q">Začněte svým domem: zadejte IČO, nebo ulici a obec</label>
         <div class="lpx-try-row">
-          <input type="search" id="try-q" name="ico" maxlength="120" placeholder="IČO, nebo ulice a obec, např. Zahradní Brno" autocomplete="off" enterkeyhint="search" data-try-q>
+          <input type="search" id="try-q" name="ico" maxlength="120" placeholder="např. Zahradní Brno" autocomplete="off" enterkeyhint="search" data-try-q>
           <button class="btn" type="submit" data-try-go>Založit web zdarma</button>
         </div>
         <p class="hint" data-try-status role="status" aria-live="polite">Název, sídlo a výbor načteme z veřejného rejstříku. Nejdřív uvidíte náhled, nic se tím nezakládá.</p>

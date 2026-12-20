@@ -2,7 +2,7 @@
   <?php $statsLead = 'Které funkce společenství opravdu používají. Komu funkce chybí, tomu se hodí napsat nebo zavolat – a funkce, kterou nepoužívá skoro nikdo, je námět na lepší návod nebo úpravu obrazovky.'; $statsDays = null; $statsPath = '/vyuziti'; require __DIR__ . '/_stats_head.php'; ?>
   <?php if (!$rows): ?><p class="empty">Zatím tu není žádné aktivní společenství.</p><?php else: $n = count($rows); ?>
   <ul class="stats-kpi">
-    <li><strong><?= $n ?></strong> aktivních společenství</li>
+    <li><strong><?= $n ?></strong> aktivních webů domů</li>
     <li><strong><?= str_replace('.', ',', (string) round(array_sum(array_map(fn($r) => array_sum($r['use']), $rows)) / $n, 1)) ?></strong> funkcí v průměru z <?= count(USAGE_FEATURES) ?></li>
   </ul>
   <h2>Souhrn</h2>
@@ -11,8 +11,8 @@
       <div class="usage-bar"><span><?= e($label) ?></span><progress max="<?= $n ?>" value="<?= $c ?>"><?= $c ?></progress><strong><?= $c ?> z <?= $n ?></strong></div>
     <?php endforeach ?>
   </div>
-  <h2>Po společenstvích</h2>
-  <div class="table-scroll"><table class="table usage-table"><thead><tr><th>Společenství</th><th>Edice</th><th>Využito</th><th class="usage-mobile"></th>
+  <h2>Po domech</h2>
+  <div class="table-scroll"><table class="table usage-table"><thead><tr><th>Dům</th><th>Edice</th><th>Využito</th><th class="usage-mobile"></th>
     <?php foreach (USAGE_FEATURES as $k => [$label]): ?><th title="<?= e($label) ?>"><span class="usage-th"><?= e($label) ?></span></th><?php endforeach ?></tr></thead><tbody>
     <?php usort($rows, fn($a, $b) => array_sum($a['use']) <=> array_sum($b['use'])); foreach ($rows as $r): ?><tr>
       <td><a href="<?= url('/svj/' . $r['t']['slug']) ?>"><?= e($r['t']['name']) ?></a></td>

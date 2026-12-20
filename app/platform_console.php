@@ -40,7 +40,7 @@ $tenantErrors = function (array $t): array {
         $e[] = 'IČO není platné – zkontrolujte ho, nebo pole nechte prázdné.';
     }
     if ($t['name'] === '' || $t['title'] === '') {
-        $e[] = 'Vyplňte název společenství i krátký název na web.';
+        $e[] = 'Vyplňte název domu i krátký název na web.';
     }
     if ($t['owner_email'] !== '' && !filter_var($t['owner_email'], FILTER_VALIDATE_EMAIL)) {
         $e[] = 'Kontaktní e-mail pro předplatné nemá správný tvar.';
@@ -250,7 +250,7 @@ if ($PATH === '/') {
         $t['last_notice'] = pq('SELECT * FROM tenant_notices WHERE tenant = ? ORDER BY id DESC LIMIT 1', [$t['slug']])->fetch() ?: null;
     }
     unset($t);
-    render('platform/dashboard', ['title' => 'Společenství', 'tenants' => $tenants, 'hasDemo' => (bool) demo_tenant(), 'showDemo' => $showDemo, 'demoCount' => $demoCount]);
+    render('platform/dashboard', ['title' => 'Weby domů', 'tenants' => $tenants, 'hasDemo' => (bool) demo_tenant(), 'showDemo' => $showDemo, 'demoCount' => $demoCount]);
     exit;
 }
 if ($PATH === '/ares' && $METHOD === 'GET') {
@@ -275,12 +275,12 @@ if ($PATH === '/svj/nove') {
                 tenant_set($t['slug'], 'ico', (string) ares_ico($t['ico']));
             }
             platform_log('Založení společenství', $t['slug'] . ' · ' . $t['name']);
-            flash('Web společenství je založen. Předejte jeho výboru adresu a instalační kód, nebo mu rovnou vytvořte účet správce.');
+            flash('Web domu je založen. Předejte jeho výboru adresu a instalační kód, nebo mu rovnou vytvořte účet správce.');
             redirect('/svj/' . $t['slug']);
         }
         http_response_code(422);
     }
-    render('platform/tenant_form', ['title' => 'Nové společenství', 't' => $t, 'errors' => $errors, 'new' => true]);
+    render('platform/tenant_form', ['title' => 'Nový web domu', 't' => $t, 'errors' => $errors, 'new' => true]);
     exit;
 }
 if (preg_match('~^/svj/([a-z0-9][a-z0-9-]{1,38})(/soubory|/soubor-nahrat|/soubor-smazat|/spravce|/smazat|/domena|/certifikat|/prevod-export|/prevod|/predplatne|/zkouska|/vstoupit|/heslo|/overeni|/vybor)?$~', $PATH, $m) && ($t = tenant_row($m[1]))) {
@@ -292,14 +292,14 @@ if (preg_match('~^/svj/([a-z0-9][a-z0-9-]{1,38})(/soubory|/soubor-nahrat|/soubor
             redirect('/svj/' . $slug);
         }
         if (post('confirm') !== $slug) {
-            flash('Pro smazání opište přesně adresu společenství.', 'error');
+            flash('Pro smazání opište přesně adresu webu domu.', 'error');
             redirect('/svj/' . $slug);
         }
         tenant_delete_storage($slug);
         pq('DELETE FROM tenants WHERE slug = ?', [$slug]);
         pq("UPDATE payments SET status = 'cancelled', note = 'společenství smazáno' WHERE tenant = ? AND status IN ('pending','claimed')", [$slug]);
         platform_log('Smazání společenství', $slug . ' · ' . $t['name']);
-        flash('Společenství „' . $t['name'] . '“ bylo smazáno včetně všech dat.');
+        flash('Web domu „' . $t['name'] . '“ je smazaný včetně všech dat.');
         redirect('/');
     }
     if ($METHOD === 'POST' && $action === '/certifikat') {
@@ -667,9 +667,9 @@ if ($PATH === '/platby' || preg_match('~^/platby/(\d+)/(potvrdit|zrusit)$~', $PA
             $period = billing_confirm($p, $super['email']);
             if ($period) {
                 platform_log('Potvrzení platby', $p['tenant'] . ' · ' . $p['amount'] . ' Kč · VS ' . $p['vs'] . ' · zaplaceno do ' . $period['to']);
-                flash(($p['kind'] ?? '') === 'migration' ? 'Platba potvrzena. Převod obsahu teď čeká na provedení – najdete ho u společenství.' : 'Platba potvrzena, zaplaceno do ' . cz_date($period['to']) . '.');
+                flash(($p['kind'] ?? '') === 'migration' ? 'Platba potvrzena. Převod obsahu teď čeká na provedení – najdete ho u webu domu v části Weby domů.' : 'Platba potvrzena, zaplaceno do ' . cz_date($period['to']) . '.');
             } else {
-                flash('Společenství k této platbě už neexistuje.', 'error');
+                flash('Web domu k této platbě už neexistuje.', 'error');
             }
         } else {
             pq("UPDATE payments SET status = 'cancelled', confirmed_by = ? WHERE id = ?", [$super['email'], $p['id']]);
@@ -678,7 +678,7 @@ if ($PATH === '/platby' || preg_match('~^/platby/(\d+)/(potvrdit|zrusit)$~', $PA
         }
         redirect('/platby');
     }
-    render('platform/payments', ['title' => 'Platby', 'rows' => pq("SELECT p.*, t.name AS tenant_name, pa.name AS partner_name FROM payments p LEFT JOIN tenants t ON t.slug = p.tenant LEFT JOIN partners pa ON pa.id = p.partner_id AND p.partner_id > 0
+    render('platform/payments', ['title' => 'Platby a faktury', 'rows' => pq("SELECT p.*, t.name AS tenant_name, pa.name AS partner_name FROM payments p LEFT JOIN tenants t ON t.slug = p.tenant LEFT JOIN partners pa ON pa.id = p.partner_id AND p.partner_id > 0
         ORDER BY CASE p.status WHEN 'claimed' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, p.id DESC LIMIT 500")->fetchAll()]);
     exit;
 }
