@@ -9,6 +9,15 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.20.2', 'date' => '2026-12-20', 'pending' => true, 'title' => 'Méně klikání pro výbor i obyvatele', 'items' => [
+        ['new', 'U nevyřešené závady je tlačítko Vyřešeno: jedním klepnutím ji výbor uzavře, zapíše se do historie a autor dostane upozornění.'],
+        ['new', 'U nové aktuality stačí zaškrtnout Rozeslat e-mailem obyvatelům. Aktualita jen pro vlastníky odejde jen vlastníkům, naplánovaná aktualita se rozešle až při zveřejnění.'],
+        ['new', 'Nápověda ke stránce je malé tlačítko „?“ vedle nadpisu a otevře se přes stránku, takže už neodsouvá obsah.'],
+        ['new', 'Na stránce Můj byt je karta Vyúčtování s dokumenty vyúčtování služeb.'],
+        ['new', 'Kontakty na výbor jsou na webu domu pohromadě v jednom seznamu Výbor SVJ, bez opakování.'],
+        ['fix', 'Po nastavení nového hesla je obyvatel rovnou přihlášený (nebo pokračuje k ověření druhým krokem) a nemusí se přihlašovat znovu.'],
+        ['fix', 'Nájemník už nevidí výzvu k doplacení nedoplatku bytu ani platební údaje k němu; ty jsou pro vlastníka.'],
+    ]],
     ['version' => '2026.12.20.1', 'date' => '2026-12-20', 'title' => 'Krátkodobé pronájmy bytů', 'items' => [
         ['new', 'Vlastník v žádosti „Nahlášení pronájmu nebo podnájmu“ nově vybere, zda byt pronajímá dlouhodobě, nebo krátkodobě turistům, a uvede kontakt pro výbor. Výbor má krátkodobě pronajímané byty s kontakty pohromadě na stránce Žádosti obyvatel – ví, komu volat, když hosté ruší.'],
     ]],
