@@ -1,7 +1,6 @@
 <?php /* Rok výboru na časové ose. $t = rok_timeline(), $thisYear. */
 $y = (int) $t['year']; $c = $t['counts']; ?>
 <div class="wrap page">
-  <p class="crumbs"><a href="<?= url('/admin/autopilot') ?>">← Co je potřeba</a></p>
   <header class="page-head"><h1>Rok výboru <?= $y ?></h1>
     <p class="lead">Povinnosti, revize, shromáždění a úkoly s termínem na jedné ose. Co je „Nehlídá se“, web nepřipomene, dokud to nezaložíte jako úkol z ročního kalendáře. <?= function_exists('help_link') ? help_link('kokpit-vyboru', 'Jak osu číst?') : '' ?></p></header>
 

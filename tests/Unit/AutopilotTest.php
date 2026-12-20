@@ -253,7 +253,7 @@ final class AutopilotTest extends TestCase
             $this->assertSame(substr_count($v, '<form'), substr_count($v, 'csrf_field()'), basename($f));
             $this->assertStringNotContainsString('style=', $v, 'CSP: žádné vložené styly');
         }
-        $this->assertStringContainsString("'/admin/autopilot', '/admin/prehled-spravy'", (string) file_get_contents($root . '/app/lib.php'), 'v menu Přehled');
+        $this->assertStringContainsString("'/admin/autopilot', '/admin/autopilot/rok', '/admin/prehled-spravy'", (string) file_get_contents($root . '/app/lib.php'), 'v menu Přehled, Rok výboru jako záložka');
         $this->assertSame('prehled', admin_area_of('/admin/autopilot'));
         $this->assertStringContainsString("isset(\$_GET['autopilot'])", (string) file_get_contents($root . '/app/routes_admin.php'));
     }

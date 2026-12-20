@@ -1,4 +1,5 @@
-<?php /* Co je potřeba. $items = ap_items(), $counts, $on (akce v edici), $ro (kontrolní komise), $calendarYear (0 = nenabízet), $brief (ap_brief()), $briefOn, $briefSet, $summary (návrh shrnutí nebo null), $weekly, $ticketDays. */
+<?php /* Co je potřeba. $items = ap_items(), $counts, $on (akce v edici), $ro (kontrolní komise), $calendarYear (0 = nenabízet), $brief (ap_brief()), $briefOn, $briefSet, $summary (návrh shrnutí nebo null), $weekly, $ticketDays,
+   $onb (onboarding_summary() po spuštění webu, jinak null), $watch (kokpit_watch()). Rok výboru a Statistiky správy jsou záložky (ADMIN_HUBS). */
 $act = $on && !$ro; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Co je potřeba</h1>
@@ -18,7 +19,6 @@ $act = $on && !$ro; ?>
     <?php endif ?>
   </section>
   <?php endif ?>
-  <p><a class="btn btn-ghost btn-sm" href="<?= url('/admin/autopilot/rok') ?>">Rok výboru na časové ose</a></p>
   <?php if ($calendarYear && !$ro): ?>
   <section class="card ap-offer" aria-labelledby="ap-cal-h">
     <h2 id="ap-cal-h">Roční kalendář výboru na rok <?= (int) $calendarYear ?></h2>
@@ -70,9 +70,35 @@ $act = $on && !$ro; ?>
   </section>
   <?php endforeach ?>
 
+  <?php $onb ??= null; $onbOpen = $onb && $onb['waiting']; if ($onbOpen && !$onb['hidden']): $onbN = count($onb['waiting']); ?>
+  <section class="card onb-card" id="nastaveni-webu" aria-labelledby="ap-onb-h">
+    <h2 id="ap-onb-h">Nastavení webu</h2>
+    <p>Hotovo <?= (int) $onb['done'] ?> z <?= (int) $onb['total'] ?> kroků průvodce nastavením. Až budou všechny hotové nebo přeskočené, tato část zmizí.</p>
+    <ul class="onb-next">
+      <?php foreach (array_slice($onb['waiting'], 0, 5) as $s): ?><li><span class="light light-<?= $s['important'] ? 'must' : 'wait' ?>" aria-hidden="true"></span> <a href="<?= url($s['href']) ?>"><?= e($s['title']) ?></a> <small class="muted"><?= $s['important'] ? 'čeká – důležité' : 'čeká' ?></small></li><?php endforeach ?>
+    </ul>
+    <p><a class="btn btn-small" href="<?= url('/admin/pruvodce') ?>">Celý průvodce nastavením</a><?= $onbN > 5 ? ' <small class="muted">a dalších ' . ($onbN - 5) . '</small>' : '' ?></p>
+  </section>
+  <?php endif ?>
+
+  <?php if ($watch ?? []): ?>
+  <details class="card kok-watch" id="hlida">
+    <summary>Co web hlídá za Vás</summary>
+    <ul class="kok-watch-list">
+      <?php foreach ($watch as [$wLabel, $wState, $wWhat]): ?>
+      <li><span class="light light-<?= $wState === 'on' ? 'done' : 'skip' ?>" aria-hidden="true"></span>
+        <div><strong><?= e($wLabel) ?></strong> <small class="muted"><?= $wState === 'on' ? e($wWhat) : ($wState === 'plan' ? 'není ve Vaší edici' : ($wState === 'na' ? 'netýká se Vašeho domu' : 'vypnuto')) ?></small></div></li>
+      <?php endforeach ?>
+    </ul>
+    <?php if (function_exists('profil_filled')): ?><p><a href="<?= url('/admin/revize/profil-domu') ?>"><?= profil_filled() ? 'Profil domu: co v domě je' : 'Vyplňte profil domu (výtah, plyn, kotelna…), ať web ví, co se Vás týká' ?></a></p><?php endif ?>
+    <p class="hint"><?= $weekly ? 'Jednou týdně pošle web správcům webu e-mail s tím, co je potřeba – jen když je co hlásit.' : 'Týdenní e-mail správcům webu je vypnutý.' ?>
+      Web sám nic neodesílá vlastníkům ani dodavatelům, neplatí a nerozhoduje; vše potvrzuje výbor.</p>
+  </details>
+  <?php endif ?>
+
   <?php if ($act): ?>
   <section class="card" id="nastaveni" aria-labelledby="ap-set-h">
-    <h2 id="ap-set-h">Nastavení</h2>
+    <h2 id="ap-set-h">Nastavení upozornění</h2>
     <form method="post" action="<?= url('/admin/autopilot/nastaveni') ?>" class="form">
       <?= csrf_field() ?>
       <label class="check"><input type="checkbox" name="weekly" value="1"<?= $weekly ? ' checked' : '' ?>> Týdenní e-mail správcům webu „Co je tento týden potřeba“ (odejde jen, když je něco po termínu nebo na tento týden)</label>
@@ -81,7 +107,7 @@ $act = $on && !$ro; ?>
       <label>Upozornit na nevyřízenou závadu starší než (dní) <input type="number" name="ticket_days" min="1" max="90" value="<?= (int) $ticketDays ?>"></label>
       <button class="btn" type="submit">Uložit</button>
     </form>
-    <p class="hint">Roční kalendář si můžete kdykoli <a href="<?= url('/admin/autopilot/kalendar') ?>">nabídnout znovu</a>. Shrnutí měsíce se připraví vždy 1. den v měsíci za předchozí měsíc.</p>
+    <p class="hint">Roční kalendář si můžete kdykoli <a href="<?= url('/admin/autopilot/kalendar') ?>">nabídnout znovu</a>. Shrnutí měsíce se připraví vždy 1. den v měsíci za předchozí měsíc.<?php if ($onbOpen && $onb['hidden']): ?> Průvodce nastavením je tu skrytý – <a href="<?= url('/admin/pruvodce') ?>">otevřít průvodce</a>.<?php endif ?></p>
   </section>
   <?php endif ?>
 </div>

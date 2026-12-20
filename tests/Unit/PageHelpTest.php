@@ -32,7 +32,7 @@ final class PageHelpTest extends TestCase
         // Úvod administrace má návod ke kokpitu; adresa /admin platí jen přesně, jinde se návod nenabízí.
         $this->assertSame(['feature' => null, 'articles' => ['kokpit-vyboru']], help_for_path('/admin'));
         $this->assertNotContains('kokpit-vyboru', help_for_path('/admin/jednotky')['articles']);
-        $this->assertNotContains('kokpit-vyboru', help_for_path('/admin/autopilot')['articles']);
+        $this->assertContains('kokpit-vyboru', help_for_path('/admin/autopilot')['articles'], 'Co web hlídá za Vás je od 12/2026 na Co je potřeba');
         $this->assertSame('kokpit-vyboru', help_for_path('/admin/autopilot/rok?rok=2027')['articles'][0]);
     }
 

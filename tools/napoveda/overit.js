@@ -478,9 +478,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const lpShot = async (page, file) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: path.join(LP, file), type: 'jpeg', quality: 74 }); };
     const desk = async (email) => { const p = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(p, email); return p; };
     const res = await desk(who.owner); await res.goto(T + '/'); await lpShot(res, 'web-obyvatel.jpg');
-    // Administrace na úvodu: kokpit výboru (Čeká na Vás a oblasti se semaforem) hned nahoře – jednorázová upozornění a proužek nápovědy snímek nezabírají.
+    // Administrace na úvodu: Co čeká (pět nejnaléhavějších položek z Co je potřeba) hned nahoře – jednorázová upozornění a proužek nápovědy snímek nezabírají.
     const adm = await desk(who.admin); await adm.goto(T + '/admin');
-    check(await adm.locator('.kok .kok-list li').count() >= 2 && await adm.locator('.kok-areas .kok-area').count() === 4, 'kokpit pro snímek na úvodní stránce má položky a čtyři oblasti');
+    check(await adm.locator('.kok .kok-list li').count() >= 2 && await adm.locator('.kok-areas').count() === 0, 'Co čeká pro snímek na úvodní stránce má položky a karty oblastí už nejsou');
     const lpClean = (page) => page.evaluate(() => document.querySelectorAll('main .flash, main .plan-line, main .dsh-actions, .page-help').forEach((x) => x.remove()));
     await lpClean(adm);
     await lpShot(adm, 'administrace.jpg');
@@ -1004,7 +1004,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       // Účet provozovatele pro QR platbu (smyšlené číslo s platným kontrolním součtem); po návodu se vrátí původní stav.
       const accBefore = psql("SELECT COALESCE((SELECT value FROM platform_settings WHERE key = 'account'), '#')");
       prun("INSERT INTO platform_settings (key, value) VALUES ('account', '1234567899/2010') ON CONFLICT(key) DO UPDATE SET value = excluded.value");
-      await admin.goto(T + '/admin/kredit');
+      check(await navTab(admin, '/admin/kredit') === 'Nastavení / Předplatné a kredit', 'Kredit služeb: Nastavení → Předplatné a kredit, záložka: ' + await navTab(admin, '/admin/kredit'));
+      check((await admin.locator('.admin-tabs a').allTextContents()).map((x) => x.trim()).join('|') === 'Předplatné|Kredit služeb', 'záložky Předplatné | Kredit služeb');
       const kp = await text(admin);
       check(kp.includes('Zůstatek') && kp.includes('Kredit platí 24 měsíců od dobití') && kp.includes('Pohyby kreditu'), 'stránka Kredit služeb: zůstatek, platnost, pohyby');
       check(await admin.locator('details.page-help a[href$="/admin/napoveda/kredit-sluzeb"]').count() === 1, 'rámeček nápovědy nabízí tento návod');
@@ -1436,26 +1437,33 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       for (const [title, n] of revs) run(`INSERT INTO maintenance (title, contractor, last_date, interval_months, next_date, note) VALUES ('${title}', '', NULL, 12, '${day(n)}', 'overeni-kokpit')`);
       await admin.goto(T + '/admin');
       const state0 = sql('SELECT COUNT(*) FROM ap_state') + '|' + sql("SELECT group_concat(next_date) FROM maintenance WHERE note = 'overeni-kokpit'");
-      check(await admin.locator('section.kok').count() === 1 && (await text(admin, '.kok-wait')).includes('Čeká na Vás'), 'kokpit je na úvodu administrace');
-      check(await admin.$('section.kok a.help-link[href$="/admin/napoveda/kokpit-vyboru"]') !== null, 'odkaz na nápovědu u kokpitu');
+      const firstH2 = await admin.locator('main h2').first().textContent();
+      const actY = (await admin.locator('main .dsh-actions').boundingBox()).y; const kokY = (await admin.locator('main section.kok').boundingBox()).y;
+      check(await admin.locator('main .dsh-actions a:has-text("Nová aktualita")').count() === 1 && actY < kokY, 'rychlé akce jsou nahoře, nad Co čeká');
+      check(await admin.locator('section.kok').count() === 1 && firstH2.trim() === 'Co čeká', 'Co čeká je na úvodu administrace: ' + firstH2);
+      check(await admin.$('section.kok a.help-link[href$="/admin/napoveda/kokpit-vyboru"]') !== null, 'odkaz na nápovědu u Co čeká');
       const wait = await text(admin, '.kok-wait');
       const waitN = await admin.locator('.kok-wait .kok-list li').count();
-      check(waitN === 6 && /A dalších \d+ na stránce Co je potřeba/.test(wait) && /Vše, co je potřeba \(\d+\)/.test(wait), 'Čeká na Vás: nejvýš šest položek a odkaz na další: ' + waitN + ' · ' + wait.slice(0, 200));
-      check(wait.includes('Po termínu') && !(await admin.locator('.kok-wait .kok-due').allTextContents()).some((x) => x.includes('Brzy')), 'v Čeká na Vás jsou jen věci po termínu a tento týden');
-      step('Na úvodu administrace je kokpit; Čeká na Vás ukázalo šest nejnaléhavějších položek a pod nimi „A dalších …“ s odkazem na Co je potřeba.');
-      const areas = await admin.locator('.kok-areas .kok-area').allTextContents();
-      check(areas.length === 4 && ['Finance', 'Technická správa', 'Rozhodování', 'Lidé a jednotky'].every((l, i) => areas[i].includes(l)), 'čtyři oblasti: ' + areas.join(' | ').replace(/\s+/g, ' '));
-      check(areas.every((a) => /Po termínu|Tento týden|Brzy|V pořádku/.test(a)) && areas[1].includes('Po termínu') && await admin.locator('.kok-area').nth(1).locator('.light-must').count() === 1, 'každá oblast má stav; Technická správa je červená (revize po termínu)');
-      check(/a další \d+/.test(areas[1]) && (await admin.locator('.kok-area').nth(1).getAttribute('href')).includes('/admin/'), 'karta oblasti ukazuje nejnaléhavější položku, počet dalších a vede do administrace');
-      step('Pod seznamem jsou čtyři karty oblastí (Finance, Technická správa, Rozhodování, Lidé a jednotky) se stavem; Technická správa s revizemi po termínu byla červená „Po termínu“ s názvem nejnaléhavější položky a počtem dalších.');
-      await shot(admin.locator('section.kok'), 'kokpit-1-prehled.jpg', 1100);
+      const allN = Number((/Vše v Co je potřeba \((\d+)\)/.exec(wait) || [])[1]);
+      check(waitN === 5 && allN > 5 && wait.includes(`a dalších ${allN - 5}`), 'Co čeká: nejvýš pět položek, tlačítko Vše v Co je potřeba s počtem a „a dalších“: ' + waitN + ' · ' + wait.slice(0, 200));
+      check(wait.includes('Po termínu') && (await admin.getAttribute('.kok-all a', 'href')).endsWith('/admin/autopilot'), 'nejnaléhavější první, tlačítko vede na Co je potřeba');
+      check(await admin.locator('.kok-areas, details.kok-watch, .kok-rok, .onb-card, .dash-planned').count() === 0, 'na přehledu nejsou karty oblastí, Co web hlídá, Průvodce nastavením ani Zvažujeme');
+      check(await admin.locator('.dsh-kpi:has-text("Revize")').count() === 0, 'revize jsou v Co čeká, ukazatel Revize se neopakuje');
+      step('Úvod administrace začíná rychlými akcemi; pod nimi je Co čeká s pěti nejnaléhavějšími položkami (nejdřív po termínu) a tlačítkem „Vše v Co je potřeba“ s počtem všech a „a dalších …“. Ukazatel Revize se v číslech neopakuje, protože revize jsou v Co čeká.');
+      await shot(admin.locator('main'), 'kokpit-1-prehled.jpg', 1100);
+      // Co je potřeba: záložky, Co web hlídá za Vás
+      await admin.click('.kok-all a');
+      check(admin.url().endsWith('/admin/autopilot'), 'tlačítko otevřelo Co je potřeba: ' + admin.url());
+      const tabs = (await admin.locator('.admin-tabs a').allTextContents()).map((x) => x.trim());
+      check(tabs.join('|') === 'Co je potřeba|Rok výboru|Statistiky správy', 'záložky Co je potřeba, Rok výboru, Statistiky správy: ' + tabs.join('|'));
       check(await admin.locator('details.kok-watch[open]').count() === 0, 'Co web hlídá za Vás je zavřené');
       await admin.click('details.kok-watch > summary');
       const watch = await text(admin, 'details.kok-watch');
       const watchStates = await admin.locator('.kok-watch-list li small').allTextContents();
       check(await admin.locator('details.kok-watch[open]').count() === 1 && watchStates.length >= 12 && watch.includes('Revize a kontroly') && watch.includes('termíny do 30 dní a po termínu'), 'Co web hlídá za Vás se rozbalí a vypíše, co web hlídá: ' + watchStates.length);
       check(await admin.locator('.kok-watch-list .light-done').count() + await admin.locator('.kok-watch-list .light-skip').count() === watchStates.length && watch.includes('Web sám nic neodesílá vlastníkům ani dodavatelům, neplatí a nerozhoduje'), 'každý řádek má stav (hlídá / nehlídá) a pod seznamem je zásada, že web sám nic neodesílá');
-      step('Řádek Co web hlídá za Vás se klepnutím rozbalil: u každé věci je stav a u hlídaných popis, co přesně web sleduje.');
+      check((await text(admin)).includes('Nastavení upozornění'), 'pod seznamem je Nastavení upozornění');
+      step('Tlačítko otevřelo Co je potřeba se záložkami Co je potřeba, Rok výboru a Statistiky správy. Řádek Co web hlídá za Vás se klepnutím rozbalil: u každé věci je stav a u hlídaných popis, co přesně web sleduje.');
 
       // Zvonek v horní liště
       await admin.goto(T + '/admin');
@@ -1473,8 +1481,10 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step(`Zvonek v horní liště ukázal ${badge} naléhavých věcí; po klepnutí vypsal pět položek a odkaz „A dalších ${badge - 5} – Vše, co je potřeba“ na stránku Co je potřeba; klávesa Esc rámeček zavřela.`);
 
       // Rok výboru na časové ose
-      await admin.click('.kok-rok a.btn');
-      check(admin.url().endsWith('/admin/autopilot/rok'), 'tlačítko pod kokpitem otevře Rok výboru: ' + admin.url());
+      await admin.goto(T + '/admin/autopilot');
+      await admin.click('.admin-tabs a:has-text("Rok výboru")');
+      check(admin.url().endsWith('/admin/autopilot/rok'), 'záložka Rok výboru otevře osu: ' + admin.url());
+      check((await admin.locator('.admin-tabs a[aria-current]').innerText()).trim() === 'Rok výboru' && (await admin.locator('.admin-crumbs').innerText()).replace(/\s+/g, ' ').includes('Přehled › Co je potřeba'), 'aktivní záložka Rok výboru, drobečky Přehled › Co je potřeba');
       check(await admin.locator('details.admin-bell').count() === 1, 'zvonek je i na dalších stránkách administrace');
       const late = day(-12);   // rok, do kterého patří revize výtahu (začátkem ledna je to loňský rok)
       await admin.goto(T + '/admin/autopilot/rok?rok=' + late.slice(0, 4));
@@ -1493,9 +1503,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(dotTitle.includes('Výtah – odborná prohlídka') && dotTitle.includes('Po termínu'), 'tečka nese datum, název a stav: ' + dotTitle);
       await admin.click(`svg.rok-osa a[href="#${liftId}"]`);
       check(admin.url().endsWith('#' + liftId), 'klepnutí na tečku přeskočí na položku v seznamu: ' + admin.url());
-      step('Tlačítko Rok výboru na časové ose otevřelo osu roku: tečka za každou položku, legenda stavů Po termínu, Plánováno, Hotovo a Nehlídá se a pod osou seznam po měsících. Klepnutí na tečku revize po termínu přeskočilo na tuto položku v seznamu.');
-      check(sql('SELECT COUNT(*) FROM ap_state') + '|' + sql("SELECT group_concat(next_date) FROM maintenance WHERE note = 'overeni-kokpit'") === state0, 'prohlížení kokpitu, zvonku a osy nic nezměnilo');
-      step('Prohlížením kokpitu, zvonku a osy se revize ani stav položek v Co je potřeba nezměnily.');
+      step('Záložka Rok výboru na stránce Co je potřeba otevřela osu roku: tečka za každou položku, legenda stavů Po termínu, Plánováno, Hotovo a Nehlídá se a pod osou seznam po měsících. Klepnutí na tečku revize po termínu přeskočilo na tuto položku v seznamu.');
+      check(sql('SELECT COUNT(*) FROM ap_state') + '|' + sql("SELECT group_concat(next_date) FROM maintenance WHERE note = 'overeni-kokpit'") === state0, 'prohlížení přehledu, Co je potřeba, zvonku a osy nic nezměnilo');
+      step('Prohlížením přehledu, Co je potřeba, zvonku a osy se revize ani stav položek v Co je potřeba nezměnily.');
       run("DELETE FROM maintenance WHERE note = 'overeni-kokpit'");
     }
 
@@ -1787,7 +1797,10 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     begin('plan-oprav', 'Stav fondu oprav z účetnictví si správce přináší zvenku – běh použil smyšlenou částku.');
     {
       const Y = new Date().getFullYear();
-      await admin.goto(T + '/admin/plan-oprav');
+      check(await navGroup(admin, '/admin/plan-oprav') === 'Technická správa', 'Plán oprav a fond je v menu Technická správa');
+      await admin.click('.admin-menu a[href$="/admin/plan-oprav"]');
+      check(admin.url().endsWith('/admin/plan-oprav') && (await admin.locator('.admin-crumbs').innerText()).replace(/\s+/g, ' ').includes('Technická správa › Plán oprav a fond'), 'Technická správa → Plán oprav a fond, drobečky: ' + admin.url());
+      step('Plán oprav a fond je v menu Technická správa, hned pod Revizemi a údržbou.');
       check((await flash(admin)).includes('Začněte nastavením fondu'), 'výzva k nastavení fondu');
       const fund = async (monthly, mode = 'shares', publish = false) => {
         await admin.fill('#fond [name=balance]', '650000'); await admin.fill('#fond [name=balance_date]', `${Y}-10-31`); await admin.check(`#fond [name=mode][value=${mode}]`);
@@ -2168,8 +2181,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const pr = await admin.evaluate(async (u) => { const r = await fetch(u); return [r.status, r.headers.get('content-type') || '']; }, photoUrl);
       check(pr[0] === 200 && pr[1].startsWith('image/jpeg'), 'fotka k potvrzení se správci otevře: ' + pr.join(' '));
       await shot(admin.locator('section[aria-labelledby=cin-hist-h]'), 'uklid-7-historie.jpg', 700);
-      await admin.goto(T + '/admin');
-      check((await text(admin)).includes('Chybí potvrzení práce dodavatele (za 30 dní): 3'), 'úvodní stránka administrace: počet chybějících potvrzení');
+      await admin.goto(T + '/admin/autopilot');
+      check((await text(admin)).includes('Chybí potvrzení práce dodavatele: 3×'), 'Co je potřeba: počet chybějících potvrzení');
       const m0 = mailLen(); await daily();
       const am = mailsSince(m0).filter((m) => m.subject.includes('Chybí potvrzení práce dodavatele'));
       check(am.length >= 1 && am.every((m) => m.body.includes('Úklid schodiště') && m.body.includes(czDate(addD(pToday, -7))) && m.body.includes(czDate(addD(pToday, -14))) && !m.body.includes(czDate(addD(pToday, -21)))),
@@ -2177,7 +2190,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(am.some((m) => m.to.includes(who.admin)), 'e-mail dostal správce webu');
       const m1 = mailLen(); await daily();
       check(!mailsSince(m1).some((m) => m.subject.includes('Chybí potvrzení úklidu')), 'stejné chybějící potvrzení se neohlásí dvakrát');
-      step(`Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; úvodní stránka administrace hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny ${czDate(addD(pToday, -14))} a ${czDate(addD(pToday, -7))} (kontrola se dívá 14 dní zpět); podruhé už ne.`);
+      step(`Přehled ukazuje u posledních termínů 3× „chybí“ a 1× „hotovo“, detail činnosti čas potvrzení, poznámku, zkrácenou IP a fotku; Co je potřeba hlásí 3 chybějící potvrzení za 30 dní. Denní kontrola poslala správcům e-mail s termíny ${czDate(addD(pToday, -14))} a ${czDate(addD(pToday, -7))} (kontrola se dívá 14 dní zpět); podruhé už ne.`);
       await owner.goto(T + '/uklid');
       const ru = await text(owner);
       check(ru.includes('Úklid schodiště') && ru.includes('Naposledy:') && ru.includes(czDate(pToday)) && !ru.includes('žárovka'), 'obyvatel: kdy naposledy, bez poznámek');
@@ -2518,10 +2531,10 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const ap1 = await text(admin);
       check(!ap1.includes('Nehlídá se: Hromosvod') && !ap1.includes('Nehlídá se: Plyn') && !ap1.includes('Nehlídá se: Kotelna'), 'Nevím a Ne se v Co je potřeba nevyčítá');
       check(setv('ap_jmhz') === '1' && ap1.includes('Podat jednotné měsíční hlášení (JMHZ) za'), 'odměny Ano zapnuly připomínku JMHZ');
-      await admin.goto(T + '/admin');
+      await admin.goto(T + '/admin/autopilot');
       const kw = ((await admin.locator('details.kok-watch').allTextContents()).join(' ')).replace(/\s+/g, ' ');
-      check(kw.includes('Úplnost revizí podle profilu domu upozorní') && kw.includes('Hlášení o odměnách výboru (JMHZ) připomenutí do 20. dne'), 'kokpit, Co web hlídá za Vás: úplnost revizí a JMHZ zapnuté: ' + kw.slice(0, 300));
-      step('Co je potřeba ukázalo v části Brzy položky „Nehlídá se: Výtah“ a „Nehlídá se: Elektřina“ (elektřina se týká každého domu), hromosvod s odpovědí Nevím ani skryté skupiny nevyčítalo. Odpověď Ano u odměn zapnula připomínku JMHZ; v kokpitu jsou obě hlídání v seznamu Co web hlídá za Vás.');
+      check(kw.includes('Úplnost revizí podle profilu domu upozorní') && kw.includes('Hlášení o odměnách výboru (JMHZ) připomenutí do 20. dne'), 'Co je potřeba, Co web hlídá za Vás: úplnost revizí a JMHZ zapnuté: ' + kw.slice(0, 300));
+      step('Co je potřeba ukázalo v části Brzy položky „Nehlídá se: Výtah“ a „Nehlídá se: Elektřina“ (elektřina se týká každého domu), hromosvod s odpovědí Nevím ani skryté skupiny nevyčítalo. Odpověď Ano u odměn zapnula připomínku JMHZ; na stránce Co je potřeba jsou obě hlídání v seznamu Co web hlídá za Vás.');
       await admin.goto(T + '/admin/revize/profil-domu');
       check((await text(admin)).includes('V evidenci revizí chybí') && await admin.locator('main a:has-text("Přidat z katalogu")').count() === 1, 'profil: rámeček V evidenci revizí chybí');
       await pick('odmeny', 'ne');

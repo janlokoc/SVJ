@@ -37,7 +37,7 @@ $left = count($o['waiting']); $n = 0; ?>
   </ol>
   <?php endforeach ?>
   <form method="post" action="<?= url('/admin/pruvodce/skryt') ?>" class="onb-hide"><?= csrf_field() ?>
-    <?php if ($o['hidden']): ?><input type="hidden" name="show" value="1"><button class="btn btn-small btn-ghost" type="submit">Znovu ukazovat průvodce na přehledu</button>
-    <?php elseif ($left): ?><button class="btn btn-small btn-ghost" type="submit">Neukazovat průvodce na přehledu</button><?php endif ?>
+    <?php if ($o['hidden']): ?><input type="hidden" name="show" value="1"><button class="btn btn-small btn-ghost" type="submit">Znovu ukazovat průvodce v Co je potřeba</button>
+    <?php elseif ($left): ?><button class="btn btn-small btn-ghost" type="submit">Neukazovat průvodce v Co je potřeba</button><?php endif ?>
   </form>
 </div>

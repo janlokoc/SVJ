@@ -35,6 +35,7 @@ const AP_CALENDAR = [
 ];
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/autopilot'] = ['Co je potřeba', 'Provoz domu'];
+$GLOBALS['EXT_ADMIN_NAV']['/admin/autopilot/rok'] = ['Rok výboru', 'Provoz domu'];   // záložka stránky Co je potřeba (ADMIN_HUBS), ne samostatná položka menu
 $GLOBALS['EXT_DASHBOARD'][] = 'ap_dashboard_html';
 $GLOBALS['EXT_DAILY'][] = 'ap_daily';
 

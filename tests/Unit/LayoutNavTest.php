@@ -107,16 +107,42 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('.admin-tabs a[aria-current]', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
     }
 
-    /** Stránka „Připravujeme“ (např. Bankovní identita) nezvýrazní v menu i Předplatné a kredit (oprava 12/2026). */
+    /**
+     * Stránka „Zvažujeme“ (např. Bankovní identita) patří k Předplatnému – Zvažujeme už není samostatná položka menu (12/2026).
+     * Rok výboru je vlastní záložka, Co je potřeba se na něm nezvýrazní.
+     */
     public function testPlannedFeaturePageDoesNotHighlightSubscription(): void
     {
-        $this->assertFalse(admin_nav_active('/admin/predplatne', '/admin/predplatne/funkce/bankid'));
+        $this->assertTrue(admin_nav_active('/admin/predplatne', '/admin/predplatne/funkce/bankid'));
+        $this->assertFalse(admin_nav_active('/admin/autopilot', '/admin/autopilot/rok'));
+        $this->assertTrue(admin_nav_active('/admin/autopilot/rok', '/admin/autopilot/rok'));
+        $this->assertTrue(admin_nav_active('/admin/autopilot', '/admin/autopilot/email'));
         $this->assertTrue(admin_nav_active('/admin/predplatne', '/admin/predplatne'));
         $this->assertTrue(admin_nav_active('/admin/predplatne', '/admin/predplatne/objednavka'));
         $this->assertTrue(admin_nav_active('/admin/shromazdeni', '/admin/terminy/5/prezence-na-miste'));
         $this->assertFalse(admin_nav_active('/admin/terminy', '/admin/terminy/5/prezence-na-miste'));
         $this->assertTrue(admin_nav_active('/admin/rezervace', '/admin/prostory/3'));
         $this->assertFalse(admin_nav_active('/admin', '/admin/platby'));
+    }
+
+    /** Úklid menu (12/2026): Plán oprav v Technické správě vedle Revizí, Předplatné v Nastavení vedle Kreditu služeb. */
+    public function testRepairPlanAndSubscriptionPlacement(): void
+    {
+        $this->assertSame('technika', admin_area_of('/admin/plan-oprav'));
+        $this->assertNotContains('/admin/plan-oprav', ADMIN_AREAS['finance'][2]);
+        $t = ADMIN_AREAS['technika'][2];
+        $this->assertSame(array_search('/admin/cinnosti', $t, true) + 1, array_search('/admin/plan-oprav', $t, true), 'hned za Revizemi a údržbou');
+        $hubs = array_column(ADMIN_HUBS, 1, 0);
+        $this->assertArrayNotHasKey('Výdaje a fond oprav', $hubs);
+        foreach ($hubs as $members) {
+            $this->assertNotContains('/admin/plan-oprav', $members, 'Plán oprav je samostatná položka');
+        }
+        $this->assertSame(['/admin/predplatne', '/admin/kredit'], $hubs['Předplatné a kredit']);
+        $this->assertSame('nastaveni', admin_area_of('/admin/predplatne'));
+        $this->assertSame('nastaveni', admin_area_of('/admin/predplatne/funkce/katastr'));
+        $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
+        $this->assertStringContainsString("if (\$billing['mode'] !== 'free' || (function_exists('plan_managed') && plan_managed())) {\n    \$adminNav['/admin/predplatne'] = 'Předplatné';", $layout, 'Předplatné je v menu i v edici Zdarma');
+        $this->assertSame(['/admin/napoveda', '/admin/novinky'], $hubs['Nápověda a novinky']);
     }
 
     /** Hledání najde stránky administrace (i podle slov mimo název) a nápovědu; menu má pole pro hledání (12/2026). */
@@ -137,8 +163,8 @@ final class LayoutNavTest extends TestCase
         $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
         $this->assertStringContainsString('data-admin-find', $layout);
         $this->assertStringContainsString("[data-admin-find]", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'));
-        $this->assertStringNotContainsString('admin-planned', $layout, 'Připravujeme je jedna položka v Nastavení, ne celý seznam');
-        $this->assertStringContainsString("Zvažujeme <span class=\"admin-count\">", $layout);
+        $this->assertStringNotContainsString('admin-planned', $layout);
+        $this->assertStringNotContainsString('Zvažujeme', $layout, 'Zvažujeme je jen na stránce Předplatné, ne v menu (12/2026)');
     }
     /** Premium: napojení na Fio banku je vidět v úvodu i ve srovnání edic. */
     public function testFioMentionedForPremium(): void

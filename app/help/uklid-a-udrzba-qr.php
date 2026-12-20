@@ -32,7 +32,7 @@
   <li><strong>Přehled</strong> na stránce Práce dodavatelů (QR) ukazuje u každé činnosti posledních šest termínů: <strong>hotovo</strong>, <strong>hotovo pozdě</strong>, <strong>chybí</strong>, <strong>dnes</strong> nebo <strong>plán</strong>.</li>
   <li>V <strong>detailu činnosti</strong> je tabulka termínů s časem potvrzení, poznámkou a odkazem na fotku.</li>
   <li>Když k termínu potvrzení nepřijde, pošle web <strong>správcům webu e-mail</strong> při denní kontrole po dni termínu (každý termín jen jednou; kontrola se dívá 14 dní zpět).</li>
-  <li>Na <strong>úvodní stránce administrace</strong> je upozornění s počtem chybějících potvrzení za posledních 30 dní.</li>
+  <li>Na stránce <strong>Co je potřeba</strong> je položka „Chybí potvrzení práce dodavatele“ s počtem chybějících potvrzení za posledních 30 dní; patří-li mezi pět nejnaléhavějších, je i v rámečku Co čeká na úvodní stránce administrace.</li>
 </ul>
 <?= help_fig('uklid-6-prehled.jpg', 'Přehled: tři termíny bez potvrzení, dnešní potvrzený.') ?>
 <?= help_fig('uklid-7-historie.jpg', 'Detail činnosti: kdy pracovník potvrdil, poznámka a fotka.') ?>

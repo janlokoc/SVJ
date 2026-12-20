@@ -1,7 +1,8 @@
-<?php /* Přehled administrace – karty a grafy. $dash = admin_dash() (app/ext/prehled_lib.php); část bez dat je null a nezobrazí se. */
+<?php /* Přehled administrace – karty a grafy. $dash = admin_dash() (app/ext/prehled_lib.php); část bez dat je null a nezobrazí se.
+ * Co už je v seznamu Co čeká ($kokpit, app/views/admin/_kokpit.php), se tu neopakuje (12/2026): ukazatel dané oblasti zmizí. */
 $d = $dash;
+$shown = fn(string ...$src) => function_exists('kokpit_shows') && kokpit_shows($kokpit ?? null, ...$src);
 $num = fn($v) => number_format((float) $v, 0, ',', "\u{a0}");
-$todo = $d['todo'];
 $tk = $d['tickets'];
 $money = $d['money'];
 $fund = $d['fund'];
@@ -9,21 +10,15 @@ $inv = $d['invoices'];
 $rev = $d['revize'];
 $ppl = $d['people'];
 $year = substr($d['today'], 0, 4);
-$LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
 ?>
 <section class="dsh" aria-label="Stav domu">
   <div class="dsh-kpis">
-    <?php if ($todo): $c = $todo['counts']; ?>
-    <a class="dsh-kpi<?= $c['late'] ? ' is-bad' : ($c['week'] ? ' is-warn' : ' is-ok') ?>" href="<?= url('/admin/autopilot') ?>">
-      <span class="dsh-kpi-label">Co je potřeba</span><span class="dsh-kpi-num"><?= (int) $c['all'] ?></span>
-      <span class="dsh-kpi-sub"><?= $c['all'] ? 'po termínu ' . (int) $c['late'] . ' · tento týden ' . (int) $c['week'] : 'výbor má hotovo' ?></span></a>
-    <?php endif ?>
-    <?php if ($tk): ?>
+    <?php if ($tk && !$shown('Závada', 'Havárie')): ?>
     <a class="dsh-kpi<?= $tk['late'] ? ' is-bad' : ($tk['open'] ? ' is-warn' : ' is-ok') ?>" href="<?= url('/admin/zavady') ?>">
       <span class="dsh-kpi-label">Otevřené závady</span><span class="dsh-kpi-num"><?= (int) $tk['open'] ?></span>
       <span class="dsh-kpi-sub">nové <?= (int) $tk['by']['new'] ?> · řeší se <?= (int) $tk['by']['in_progress'] ?><?= $tk['late'] ? ' · po termínu ' . (int) $tk['late'] : '' ?></span></a>
     <?php endif ?>
-    <?php if ($money): ?>
+    <?php if ($money && !$shown('Platby')): ?>
     <a class="dsh-kpi<?= $money['debt_units'] ? ' is-bad' : ' is-ok' ?>" href="<?= url('/admin/platby') ?>">
       <span class="dsh-kpi-label">Nedoplatky</span><span class="dsh-kpi-num"><?= e(dash_czk($money['debt'])) ?></span>
       <span class="dsh-kpi-sub"><?= $money['debt_units'] ? $money['debt_units'] . ' ' . ($money['debt_units'] === 1 ? 'jednotka' : ($money['debt_units'] < 5 ? 'jednotky' : 'jednotek')) : 'všichni platí včas' ?></span></a>
@@ -33,12 +28,12 @@ $LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
       <span class="dsh-kpi-label">Fond oprav</span><span class="dsh-kpi-num"><?= e(dash_czk($fund['balance'])) ?></span>
       <span class="dsh-kpi-sub">+<?= e(dash_czk($fund['monthly'])) ?> měsíčně<?= $fund['negative'] ? ' · nestačí v ' . (int) $fund['negative'] : '' ?></span></a>
     <?php endif ?>
-    <?php if ($inv): ?>
+    <?php if ($inv && !$shown('Faktura')): ?>
     <a class="dsh-kpi<?= $inv['late'] ? ' is-bad' : ($inv['unpaid'] ? ' is-warn' : ' is-ok') ?>" href="<?= url('/admin/vydaje') ?>">
       <span class="dsh-kpi-label">Neuhrazené faktury</span><span class="dsh-kpi-num"><?= e(dash_czk($inv['unpaid_sum'])) ?></span>
       <span class="dsh-kpi-sub"><?= (int) $inv['unpaid'] ?> ks<?= $inv['late'] ? ' · po splatnosti ' . (int) $inv['late'] : '' ?><?= $inv['pending'] ? ' · ke schválení ' . (int) $inv['pending'] : '' ?></span></a>
     <?php endif ?>
-    <?php if ($rev && $rev['total']): ?>
+    <?php if ($rev && $rev['total'] && !$shown('Revize', 'Nález z revize')): ?>
     <a class="dsh-kpi<?= $rev['late'] ? ' is-bad' : (count($rev['soon']) ? ' is-warn' : ' is-ok') ?>" href="<?= url('/admin/revize') ?>">
       <span class="dsh-kpi-label">Revize</span><span class="dsh-kpi-num"><?= $rev['late'] ? (int) $rev['late'] : count($rev['soon']) ?></span>
       <span class="dsh-kpi-sub"><?= $rev['late'] ? 'po termínu' . (count($rev['soon']) ? ' · do 30 dní ' . count($rev['soon']) : '') : 'do 30 dní' ?><?= $rev['findings'] && $rev['findings']['open'] ? ' · nálezy ' . (int) $rev['findings']['open'] : '' ?></span></a>
@@ -66,18 +61,6 @@ $LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
     </section>
     <?php endif ?>
 
-    <?php if ($todo && empty($kokpit)): /* s kokpitem je „Co je potřeba“ nahoře jako „Čeká na Vás“ */ ?>
-    <section class="card dsh-card" aria-labelledby="dsh-todo-h">
-      <div class="dsh-card-head"><h2 id="dsh-todo-h">Co je potřeba</h2><a href="<?= url('/admin/autopilot') ?>">Vše (<?= (int) $todo['counts']['all'] ?>)</a></div>
-      <?php if ($todo['brief']): ?><p class="dsh-brief"><span class="ai-tag">AI</span> <?= e(mb_strimwidth(preg_replace('/\s+/u', ' ', (string) $todo['brief']['text']), 0, 170, '…')) ?></p><?php endif ?>
-      <?php if (!$todo['items']): ?><p class="empty">Nic naléhavého – výbor má hotovo.</p><?php else: ?>
-      <ul class="dsh-list">
-        <?php foreach ($todo['items'] as $it): ?><li class="is-<?= e($it['level']) ?>"><a href="<?= url($it['href']) ?>"><?= e($it['title']) ?></a><span><?= e($LEVEL[$it['level']] ?? '') ?><?= $it['due'] !== '' ? ' · ' . cz_date($it['due']) : '' ?></span></li><?php endforeach ?>
-      </ul>
-      <?php endif ?>
-    </section>
-    <?php endif ?>
-
     <?php if ($money && $money['series'] && $tk): ?>
     <section class="card dsh-card dsh-wide" aria-labelledby="dsh-tk-h">
       <div class="dsh-card-head"><h2 id="dsh-tk-h">Závady za 12 měsíců</h2><a href="<?= url('/admin/zavady') ?>">Závady</a></div>
@@ -95,15 +78,6 @@ $LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
       </ul>
       <?php endif ?>
       <p class="dsh-foot"><a href="<?= url('/admin/prehled-spravy') ?>">Rychlost reakce a vyřízení</a></p>
-    </section>
-    <?php endif ?>
-
-    <?php if ($d['upcoming']): ?>
-    <section class="card dsh-card" aria-labelledby="dsh-next-h">
-      <div class="dsh-card-head"><h2 id="dsh-next-h">Nejbližší termíny</h2><a href="<?= url('/admin/terminy') ?>">Termíny</a></div>
-      <ul class="dsh-dates">
-        <?php foreach ($d['upcoming'] as $u): ?><li<?= !empty($u['late']) ? ' class="is-late"' : '' ?>><time datetime="<?= e($u['date']) ?>"><b><?= (int) substr($u['date'], 8, 2) ?></b><?= e(DASH_MONTHS[(int) substr($u['date'], 5, 2) - 1]) ?></time><span><?= e($u['title']) ?></span></li><?php endforeach ?>
-      </ul>
     </section>
     <?php endif ?>
 
@@ -161,16 +135,6 @@ $LEVEL = ['late' => 'Po termínu', 'week' => 'Tento týden', 'soon' => 'Brzy'];
       <p class="dsh-row"><span>Rozeslané e-maily</span><strong><?= (int) $cm['mailings'] ?><?= $cm['sent'] ? ' (' . $num($cm['sent']) . ' adresátů)' : '' ?></strong></p>
       <?php if ($cm['open'] !== null): ?><p class="dsh-row"><span>Otevřeno</span><strong><?= (int) $cm['open'] ?> %</strong></p><?= dash_meter_svg((float) $cm['open'], 'Otevřeno ' . $cm['open'] . ' % e-mailů') ?><?php endif ?>
       <p class="dsh-foot"><?= $cm['last_post'] ? 'Poslední aktualita ' . cz_date(substr($cm['last_post'], 0, 10)) . '.' : 'Zatím žádná aktualita.' ?> <a href="<?= url('/admin/aktuality/nova') ?>">Napsat</a></p>
-    </section>
-    <?php endif ?>
-
-    <?php if ($d['tasks']): $ts = $d['tasks']; ?>
-    <section class="card dsh-card" aria-labelledby="dsh-task-h">
-      <div class="dsh-card-head"><h2 id="dsh-task-h">Výbor</h2><a href="<?= url('/admin/ukoly') ?>">Úkoly</a></div>
-      <p class="dsh-row"><span>Otevřené úkoly</span><strong><?= (int) $ts['open'] ?></strong></p>
-      <p class="dsh-row<?= $ts['late'] ? ' is-bad' : '' ?>"><span>Po termínu</span><strong><?= (int) $ts['late'] ?></strong></p>
-      <p class="dsh-row"><span>Moje</span><strong><?= (int) $ts['mine'] ?></strong></p>
-      <?php if ($ts['meeting']): ?><p class="dsh-foot">Příští schůze výboru <a href="<?= url('/admin/schuze-vyboru/' . (int) $ts['meeting']['id']) ?>"><?= e(cz_date((string) $ts['meeting']['meet_date'])) ?></a></p><?php endif ?>
     </section>
     <?php endif ?>
 

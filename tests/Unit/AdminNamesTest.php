@@ -136,7 +136,7 @@ final class AdminNamesTest extends TestCase
     {
         $hubs = array_column(ADMIN_HUBS, 1, 0);
         $this->assertArrayNotHasKey('Přehled správy', $hubs);
-        $this->assertSame(['/admin/autopilot', '/admin/prehled-spravy'], $hubs['Co je potřeba']);
+        $this->assertSame(['/admin/autopilot', '/admin/autopilot/rok', '/admin/prehled-spravy'], $hubs['Co je potřeba'], 'Rok výboru je záložka Co je potřeba (12/2026)');
         $this->assertSame(self::navLabel('/admin/autopilot'), 'Co je potřeba');
         $html = $this->adminLayout('/admin/prehled-spravy');
         $this->assertStringContainsString('<nav class="admin-tabs" aria-label="Co je potřeba">', $html);
