@@ -89,8 +89,13 @@ $route('GET', '/spravce-vstup/([a-f0-9]{64})', function (string $token) {
     $_SESSION['partner_pu'] = (int) ($d['pu'] ?? 0);   // účet pracovníka platí jen v takto otevřené relaci (partner_session_ok)
     q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$u['id']]);
     audit('partner_login', (string) ($d['by'] ?? $u['name']));
-    $next = (string) ($d['next'] ?? '');
-    redirect(partner_next_ok($next) ? $next : '/admin');
+    // Stejná stránka jako v předchozím domě (přepínač domů), pokud ji tento web má; jinak Přehled.
+    redirect(partner_landing((string) ($d['next'] ?? ''), (array) ($GLOBALS['routes'] ?? [])));
+});
+// Po vstupu z ukázky partnerského portálu (/demo-vstup běží dřív, než jsou adresy webu známé): stránka z přepínače domů, nebo Přehled.
+$route('GET', '/admin/prejit', function () {
+    require_admin();
+    redirect(partner_landing(is_string($_GET['k'] ?? null) ? $_GET['k'] : '', (array) ($GLOBALS['routes'] ?? [])));
 });
 // Faktura od správce domu (správcovská firma fakturuje společenství za web).
 $route('GET', '/admin/predplatne/spravce/(\d+)', function (int $id) {

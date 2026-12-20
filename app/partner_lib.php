@@ -510,6 +510,9 @@ function partner_next(): string
     if (ctype_digit((string) ($_GET['zadost'] ?? ''))) {
         return '/admin/zadosti/' . (int) $_GET['zadost'];
     }
+    if (is_string($_GET['z'] ?? null) && ($z = partner_switch_path($_GET['z'])) !== '' && $z !== '/admin') {
+        return $z;   // přepínač domů: stejná stránka administrace
+    }
     return match ((string) ($_GET['k'] ?? '')) {
         'prehled' => '/admin/prehled-spravy',
         'zavady' => '/admin/zavady',
@@ -518,10 +521,117 @@ function partner_next(): string
         default => '',
     };
 }
-/** Je adresa po vstupu povolená (jen vybrané stránky administrace)? */
+/** Je adresa po vstupu povolená (vybrané stránky z odkazů portálu, nebo stránka administrace z přepínače domů)? */
 function partner_next_ok(string $next): bool
 {
-    return (bool) preg_match('~^/admin(/zavady(\?f=vse)?(#z\d+)?|/zadosti(/\d+)?|/prehled-spravy|/revize)?$~D', $next);
+    return (bool) preg_match('~^/admin(/zavady(\?f=vse)?(#z\d+)?|/zadosti(/\d+)?|/prehled-spravy|/revize)?$~D', $next)
+        || ($next !== '' && partner_switch_path($next) === $next);
+}
+
+// ---------- Přepínač domů v horní liště administrace (12/2026) ----------
+
+/**
+ * Stránka administrace, na kterou se má pracovník po přepnutí domu vrátit: jen adresa /admin… z písmen, číslic a pomlček,
+ * bez parametrů. Od první části s číslem (konkrétní hlášení, žádost…) se adresa zkrátí na seznam – ta položka v jiném domě
+ * neexistuje. Jinak '' (vstup na Přehled).
+ */
+function partner_switch_path(string $path): string
+{
+    if (strlen($path) > 120 || !preg_match('~^/admin(/[a-z0-9-]+)*$~D', $path)) {
+        return '';
+    }
+    $keep = [];
+    foreach (explode('/', substr($path, 1)) as $seg) {
+        if (preg_match('/\d/', $seg)) {
+            break;
+        }
+        $keep[] = $seg;
+    }
+    return '/' . implode('/', $keep);
+}
+/**
+ * Kam pracovníka po vstupu do domu poslat: povolenou adresu, pokud ve webu tohoto domu existuje (stránka GET mezi adresami
+ * webu a není ve schované části), jinak na Přehled administrace. $routes = [[metoda, vzor, …], …] jako v index.php.
+ */
+function partner_landing(string $next, array $routes): string
+{
+    if (!partner_next_ok($next)) {
+        return '/admin';
+    }
+    $path = (string) parse_url($next, PHP_URL_PATH);
+    foreach (FEATURES as $key => [$label, $public, $adminPaths]) {
+        foreach ($adminPaths as $prefix) {
+            if (($path === $prefix || str_starts_with($path, $prefix . '/')) && !feature_on($key)) {
+                return '/admin';
+            }
+        }
+    }
+    foreach ($routes as $r) {
+        if ($r[0] === 'GET' && preg_match('#^' . $r[1] . '$#', $path)) {
+            return $next;
+        }
+    }
+    return '/admin';
+}
+/**
+ * Vstup pracovníka partnera do domu z portálu (odkaz v seznamu domů i přepínač v administraci domu). Vrací
+ * ['location' => adresa] nebo ['error' => text]. Kontroly zůstávají v partner_enter_link (dům patří firmě, správa aktivní);
+ * v ukázce jen domy ukázkové firmy.
+ */
+function partner_enter(array $pu, array $partner, ?array $t, string $next, bool $demo): array
+{
+    if (!$t || !(int) $partner['active'] || !(int) $pu['active'] || (int) $pu['partner_id'] !== (int) $partner['id']) {
+        return ['error' => 'Dům nenalezen.'];
+    }
+    if ($demo) {
+        if ((int) $t['partner_id'] !== (int) $partner['id'] || $t['partner_status'] !== 'active' || empty($t['demo'])) {
+            return ['error' => 'K tomuto domu nemáte přístup.'];
+        }
+        return ['location' => tenant_url($t, '/demo-vstup' . ($next !== '' ? '?k=' . rawurlencode($next) : ''))];
+    }
+    $r = partner_enter_link($pu, $partner, $t, $next);
+    return isset($r['link']) ? ['location' => $r['link']] : $r;
+}
+/** Smí portál po přihlášení pokračovat na tuto adresu (jen vstup do domu z přepínače, uložený před přihlášením)? */
+function partner_after_login_ok(string $after): bool
+{
+    return (bool) preg_match('~^/domy/[a-z0-9][a-z0-9-]{1,38}/vstoupit(\?z=%2Fadmin(%2F[a-z0-9-]{1,60}){0,6})?$~D', $after);
+}
+/**
+ * Přepínač domů pro horní lištu administrace domu: jen pracovníkovi partnera v relaci otevřené z portálu (partner_pu),
+ * a jen když aktuální dům patří jeho firmě se schválenou správou. Výbor ani obyvatelé ho nevidí. Odkazy vedou přes portál
+ * (/partner/domy/…/vstoupit), který přihlášení do druhého domu ověří stejně jako při vstupu ze seznamu domů.
+ * Vrací ['current' => slug, 'houses' => [[slug, name, address, href, current]], 'portal' => adresa], nebo null.
+ */
+function partner_switch_menu(string $path): ?array
+{
+    $puId = (int) ($_SESSION['partner_pu'] ?? 0);
+    $u = user();
+    if ($puId <= 0 || empty($_SESSION['partner']) || !$u || $u['role'] !== 'admin' || TENANT === '' || !function_exists('pq')) {
+        return null;
+    }
+    if (empty($GLOBALS['DEMO']) && !in_array((int) $u['id'], partner_tenant_user_ids(), true)) {
+        return null;
+    }
+    $pu = pq('SELECT u.partner_id FROM partner_users u JOIN partners p ON p.id = u.partner_id WHERE u.id = ? AND u.active = 1 AND p.active = 1', [$puId])->fetch();
+    $here = tenant_row(TENANT);
+    if (!$pu || !$here || (int) $here['partner_id'] !== (int) $pu['partner_id'] || $here['partner_status'] !== 'active') {
+        return null;
+    }
+    $back = partner_switch_path($path);
+    $houses = [];
+    foreach (partner_tenants((int) $pu['partner_id']) as $t) {
+        if (!empty($GLOBALS['DEMO']) && empty($t['demo'])) {
+            continue;   // ukázka: jen ukázkové domy
+        }
+        $houses[] = ['slug' => $t['slug'], 'name' => (string) $t['name'], 'address' => (string) ($t['address'] ?? ''), 'current' => $t['slug'] === TENANT,
+            'href' => platform_url('/partner/domy/' . $t['slug'] . '/vstoupit' . ($back !== '' && $back !== '/admin' ? '?z=' . rawurlencode($back) : ''))];
+    }
+    if (class_exists('Collator')) {
+        $coll = new Collator('cs_CZ');   // české řazení (Ř za R, ne na konec)
+        usort($houses, fn($a, $b) => $coll->compare($a['name'], $b['name']));
+    }
+    return ['current' => TENANT, 'name' => (string) $here['name'], 'houses' => $houses, 'portal' => platform_url('/partner/')];
 }
 
 // ---------- Ukázka partnerského portálu ----------

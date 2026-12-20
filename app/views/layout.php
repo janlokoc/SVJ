@@ -99,13 +99,33 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?php if ($inAdmin): ?>
 <header class="admin-top">
   <div class="admin-top-row">
-    <a class="admin-brand" href="<?= url('/admin') ?>" aria-label="<?= e(site('name')) ?> – přehled administrace">
-      <?php if (site_logo_used() !== ''): ?><img class="brand-logo" src="<?= url('/logo') ?>?v=<?= e(substr(site_logo_used(), 0, 8)) ?>" alt="">
-      <?php else: ?><svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg><?php endif ?>
+    <?php $brandMark = site_logo_used() !== '' ? '<img class="brand-logo" src="' . url('/logo') . '?v=' . e(substr(site_logo_used(), 0, 8)) . '" alt="">'
+        : '<svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>';
+    /* Pracovník správcovské firmy: název domu je přepínač mezi domy firmy (vstup do druhého domu jde přes partnerský portál). */
+    $houseSwitch = function_exists('partner_switch_menu') ? partner_switch_menu($path) : null; ?>
+    <?php if ($houseSwitch): ?>
+    <details class="house-switch" data-house-switch>
+      <summary aria-label="Dům <?= e($houseSwitch['name']) ?> – přepnout na jiný dům"><?= $brandMark ?>
+        <span><strong><?= e($houseSwitch['name']) ?></strong><small>Přepnout dům <?= icon('chevron') ?></small></span></summary>
+      <div class="house-switch-panel">
+        <p class="house-switch-title">Domy, které spravujete (<?= count($houseSwitch['houses']) ?>)</p>
+        <?php if (count($houseSwitch['houses']) > 8): ?><input class="house-switch-find" type="search" placeholder="Hledat dům nebo adresu" aria-label="Hledat dům" data-filter-list="#house-switch-list" autocomplete="off"><?php endif ?>
+        <ul id="house-switch-list">
+          <?php foreach ($houseSwitch['houses'] as $hs): ?><li>
+            <?php if ($hs['current']): ?><span class="house-switch-here" aria-current="true"><strong><?= e($hs['name']) ?></strong><small><?= $hs['address'] !== '' ? e($hs['address']) . ' · ' : '' ?>právě otevřený</small></span>
+            <?php else: ?><a href="<?= e($hs['href']) ?>"><strong><?= e($hs['name']) ?></strong><?php if ($hs['address'] !== ''): ?><small><?= e($hs['address']) ?></small><?php endif ?></a><?php endif ?>
+          </li><?php endforeach ?>
+        </ul>
+        <p class="house-switch-portal"><a href="<?= e($houseSwitch['portal']) ?>"><?= icon('arrow') ?> Partnerský portál</a></p>
+      </div>
+    </details>
+    <?php else: ?>
+    <a class="admin-brand" href="<?= url('/admin') ?>" aria-label="<?= e(site('name')) ?> – přehled administrace"><?= $brandMark ?>
       <span><strong><?= e(site('title')) ?></strong><small>Administrace</small></span>
     </a>
+    <?php endif ?>
     <nav class="admin-top-links" aria-label="Administrace – účet">
-      <?php if (!empty($_SESSION['partner']) && empty($GLOBALS['DEMO'])): ?><a class="admin-top-partner" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?><span>Domy partnera</span></a><?php endif ?>
+      <?php if (!$houseSwitch && !empty($_SESSION['partner']) && empty($GLOBALS['DEMO'])): ?><a class="admin-top-partner" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?><span>Domy partnera</span></a><?php endif ?>
       <?php /* Upozornění (návrh 41): co čeká na výbor po termínu a tento týden; na úvodu administrace a na Co je potřeba se přepočítá hned. */
       $bell = is_admin() && function_exists('kokpit_bell') ? kokpit_bell(in_array(rtrim((string) ($GLOBALS['PATH'] ?? ''), '/'), ['/admin', '/admin/autopilot'], true)) : null;
       if ($bell): ?>

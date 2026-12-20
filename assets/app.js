@@ -185,10 +185,16 @@ if (joinUnit && joinWhere) {
 }
 
 // Upozornění v horní liště administrace: panel se zavře klepnutím mimo něj nebo klávesou Escape.
-document.querySelectorAll('[data-admin-bell]').forEach((bell) => {
+// Stejně se zavírá přepínač domů pracovníka správcovské firmy (název domu v liště).
+document.querySelectorAll('[data-admin-bell], [data-house-switch]').forEach((bell) => {
   document.addEventListener('click', (e) => { if (bell.open && !bell.contains(e.target)) bell.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bell.open) { bell.open = false; bell.querySelector('summary').focus(); } });
 });
+// Přepínač domů s hledáním (víc než 8 domů): po otevření rovnou psát do hledání.
+document.querySelectorAll('[data-house-switch]').forEach((sw) => sw.addEventListener('toggle', () => {
+  const find = sw.querySelector('input[type=search]');
+  if (sw.open && find && window.matchMedia('(min-width: 761px)').matches) find.focus();
+}));
 // Stejně se zavírá nápověda k této stránce (malé „?“ u nadpisu, app/views/_page_help.php a _resident_help.php).
 document.querySelectorAll('details.page-help').forEach((help) => {
   document.addEventListener('click', (e) => { if (help.open && !help.contains(e.target)) help.open = false; });

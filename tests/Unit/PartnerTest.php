@@ -376,10 +376,11 @@ final class PartnerTest extends TestCase
         $_GET = ['k' => 'uzivatele'];
         $this->assertSame('', partner_next());
 
-        foreach (['/admin', '/admin/zavady', '/admin/zavady?f=vse', '/admin/zavady#z5', '/admin/zavady?f=vse#z12', '/admin/prehled-spravy', '/admin/revize'] as $ok) {
+        // Od 12/2026 i jiná stránka administrace (přepínač domů vrací na stejnou stránku) – jen adresa /admin/… bez parametrů.
+        foreach (['/admin', '/admin/zavady', '/admin/zavady?f=vse', '/admin/zavady#z5', '/admin/zavady?f=vse#z12', '/admin/prehled-spravy', '/admin/revize', '/admin/uzivatele'] as $ok) {
             $this->assertTrue(partner_next_ok($ok), $ok);
         }
-        foreach (['', '/', '/admin/', '/admin/uzivatele', '//evil.example/admin', 'https://evil.example/admin', '/admin/zavady#z5x', '/admin/revize/../uzivatele'] as $bad) {
+        foreach (['', '/', '/admin/', '/admin/uzivatele?x=1', '/adminx', '//evil.example/admin', 'https://evil.example/admin', '/admin/zavady#z5x', '/admin/revize/../uzivatele'] as $bad) {
             $this->assertFalse(partner_next_ok($bad), $bad);
         }
     }
@@ -770,7 +771,8 @@ final class PartnerTest extends TestCase
             $this->assertStringNotContainsString('admin-count', $html, 'bez položek nadpis číslo nemá');
         }
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/partner_portal.php');
-        $this->assertStringContainsString("'Partner: přihlášení', '']);\n    redirect('/prehled');", $src);
+        $this->assertStringContainsString("'Partner: přihlášení', '']);", $src);
+        $this->assertStringContainsString("redirect('/prehled');   // kokpit", $src, 'po přihlášení kokpit (pokud nejde o pokračování do domu z přepínače)');
         $this->assertStringContainsString("partner_kokpit(\$partner, partner_tenants((int) \$partner['id'], ''), \$rows)", $src);
     }
 

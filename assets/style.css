@@ -3427,6 +3427,41 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
   .admin-bell { position: static; }
   .admin-bell-panel { position: fixed; left: .75rem; right: .75rem; top: 3.9rem; width: auto; max-height: calc(100vh - 9rem); overflow-y: auto; }
 }
+/* Přepínač domů pro pracovníka správcovské firmy (12/2026): název domu v liště otevře seznam domů firmy. */
+.house-switch { position: relative; flex: 1 1 auto; min-width: 0; margin-right: auto; }
+.house-switch > summary { display: flex; align-items: center; gap: .65rem; min-width: 0; max-width: 100%; width: fit-content; overflow: hidden; box-sizing: border-box; padding: .3rem .5rem; margin-left: -.5rem; border-radius: 8px; list-style: none; cursor: pointer; color: var(--ink); }
+.house-switch > summary::-webkit-details-marker { display: none; }
+.house-switch > summary::after { content: none; }
+.house-switch > summary:hover, .house-switch[open] > summary { background: var(--surface-2); }
+.house-switch .brand-mark { width: 30px; height: 22px; fill: var(--primary); flex: none; }
+.house-switch .brand-logo { height: 30px; width: auto; flex: none; }
+.house-switch > summary > span { display: grid; grid-template-columns: minmax(0, 1fr); line-height: 1.15; min-width: 0; overflow: hidden; }
+.house-switch > summary strong { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.house-switch > summary small { display: inline-flex; align-items: center; gap: .2rem; color: var(--primary); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.house-switch > summary small svg { width: 14px; height: 14px; }
+.house-switch-panel { position: absolute; left: 0; top: calc(100% + .4rem); z-index: 60; width: min(24rem, calc(100vw - 1.5rem)); padding: .9rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px -18px rgba(16, 24, 34, .45); }
+.house-switch-panel p { margin: 0; }
+.house-switch-title { font-weight: 700; margin-bottom: .4rem !important; }
+.house-switch-find { width: 100%; margin: .2rem 0 .4rem; }
+.house-switch-panel ul { list-style: none; margin: 0; padding: 0; max-height: min(60vh, 26rem); overflow-y: auto; }
+.house-switch-panel li { border-top: 1px solid var(--line); }
+.house-switch-panel li a, .house-switch-here { display: grid; gap: .1rem; padding: .55rem .4rem; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.house-switch-panel li a:hover { background: var(--surface-2); }
+.house-switch-panel li a strong { color: var(--primary); }
+.house-switch-panel li strong { overflow-wrap: anywhere; }
+.house-switch-panel li small { color: var(--muted); }
+.house-switch-here { background: var(--soft); }
+.house-switch-portal { border-top: 1px solid var(--line); padding-top: .6rem; margin-top: .2rem !important; }
+.house-switch-portal a { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--primary); }
+.house-switch-portal svg { width: 16px; height: 16px; transform: rotate(180deg); }
+@media (max-width: 760px) {
+  .house-switch { position: static; overflow: hidden; }
+  .house-switch > summary { gap: .45rem; }
+  .house-switch > summary small { letter-spacing: 0; text-transform: none; font-size: .8rem; }
+  .house-switch .brand-mark, .house-switch .brand-logo { display: none; }
+  .house-switch-panel { position: fixed; left: .75rem; right: .75rem; top: 3.9rem; width: auto; max-height: calc(100vh - 9rem); overflow-y: auto; }
+  .house-switch-panel ul { max-height: none; }
+}
 .in-admin .admin-menu { top: 3.6rem; max-height: calc(100vh - 3.6rem); max-height: calc(100dvh - 3.6rem); gap: .15rem; padding-top: 1rem; }
 .admin-nav details.admin-area { border: 0; padding: 0; margin: 0; background: none; }
 .admin-nav details.admin-area > summary { display: flex; align-items: center; gap: .6rem; padding: .5rem .7rem; border-radius: 8px; list-style: none; cursor: pointer;
