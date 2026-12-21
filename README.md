@@ -930,8 +930,9 @@ administrace hostingu (phpMyAdmin).
   `[data-site="sluzba"]`, takže se nepletou do webů společenství.
 - **Písmo:** Inter pro celý web (služba i weby domů), Caveat jen pro podpis
   rukou. Obě jsou uložená ve `assets/fonts` a šíří se pod licencí SIL Open
-  Font License 1.1 (texty licencí jsou vedle souborů písma). Soubory Figtree
-  a Fraunces zůstávají jen kvůli scéně videa (`tools/video/scena.html`).
+  Font License 1.1 (texty licencí jsou vedle souborů písma). Inter používá
+  i scéna videa (`tools/video/scena.html`); soubory dřívějších písem Figtree
+  a Fraunces byly v 12/2026 odstraněny.
 
 ## Barvy webu podle edice
 

@@ -95,6 +95,42 @@ final class PromoVideoTest extends TestCase
         $this->assertStringContainsString("\$PATH === '/video' && promo_video_ready()", (string) file_get_contents($this->root . '/app/platform_site.php'));
     }
 
+    /** Scéna videa mluví jazykem nového vzhledu (12/2026): jen písmo Inter ze souborů, které v assets/fonts opravdu jsou. */
+    public function testSceneUsesOnlyExistingInterFontFiles(): void
+    {
+        $scene = (string) file_get_contents($this->root . '/tools/video/scena.html');
+        preg_match_all('/@font-face\s*\{[^}]*\}/', $scene, $faces);
+        $this->assertNotEmpty($faces[0], 'scéna si písmo načítá sama');
+        foreach ($faces[0] as $face) {
+            $this->assertStringContainsString('font-family: "Inter"', $face, 'jediné písmo scény je Inter');
+        }
+        preg_match_all('/url\("([^"]+\.woff2)"\)/', $scene, $m);
+        $this->assertNotEmpty($m[1]);
+        foreach ($m[1] as $rel) {
+            $this->assertMatchesRegularExpression('~^\.\./\.\./assets/fonts/inter-[a-z-]+\.woff2$~', $rel, 'scéna odkazuje jen na soubory písma Inter');
+            $this->assertFileExists($this->root . '/tools/video/' . $rel);
+        }
+        preg_match_all('/font-family:\s*([^;}]+)/', $scene, $fam);
+        foreach ($fam[1] as $f) {
+            $this->assertMatchesRegularExpression('/^"Inter"(, sans-serif)?$/', trim($f), 'žádné jiné (patkové) písmo');
+        }
+        $this->assertDoesNotMatchRegularExpression('/Figtree|Fraunces/i', $scene);
+        $this->assertStringNotContainsString('text-transform: uppercase', $scene, 'nadtitulky nejsou verzálkami');
+        $this->assertStringContainsString('--primary: #0f6b4f', $scene, 'zvýraznění v zelené služby');
+        foreach (['figtree', 'fraunces'] as $old) {
+            $this->assertSame([], glob($this->root . '/assets/fonts/' . $old . '-*') ?: [], 'staré písmo ' . $old . ' už nic nepoužívá');
+        }
+    }
+
+    /** Kroužek klepnutí na „Pro“ jde podle polohy změřené při snímkování, ne podle čísla psaného natvrdo. */
+    public function testTapPositionComesFromShots(): void
+    {
+        $this->assertStringContainsString('facts.tap = {', (string) file_get_contents($this->root . '/tools/video/snimky.js'));
+        $scene = (string) file_get_contents($this->root . '/tools/video/scena.html');
+        $this->assertStringContainsString('F.tap.x * 394', $scene);
+        $this->assertStringContainsString('F.tap.y * 394', $scene);
+    }
+
     public function testServerSendsRightTypesForCaptionsAndVideo(): void
     {
         $ht = (string) file_get_contents($this->root . '/.htaccess');
