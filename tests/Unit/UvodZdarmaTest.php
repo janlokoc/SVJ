@@ -32,8 +32,9 @@ final class UvodZdarmaTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
-        $hero = substr($src, strpos($src, '<section class="lpx-hero">'), strpos($src, 'id="povinnosti"') - strpos($src, '<section class="lpx-hero">'));
-        $this->assertStringContainsString('<h1>Web pro výbor SVJ. Zdarma.</h1>', $hero);
+        $this->assertStringContainsString('<section class="uv-hero">', $src);
+        $hero = substr($src, strpos($src, '<section class="uv-hero">'), strpos($src, 'id="povinnosti"') - strpos($src, '<section class="uv-hero">'));
+        $this->assertStringContainsString('<h1>Web pro výbor SVJ. <span>Zdarma.</span></h1>', $hero);
         $this->assertStringContainsString('Pohlídá zákonné povinnosti výboru', $hero);
         $this->assertStringContainsString('Proč je to zdarma?', $src);
         $this->assertStringContainsString('Provoz platí domy', $src);

@@ -1003,7 +1003,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     if (demo) demo.setAttribute('href', demo.dataset.href + (/^\d{8}$/.test(d.ico || '') ? (demo.dataset.href.includes('?') ? '&' : '?') + 'dum=' + d.ico : ''));
     box.hidden = false;
     // s náhledem je hlavním tlačítkem ukázka s názvem domu; obecná tlačítka pod ním by se opakovala
-    document.querySelectorAll('.lpx-hero [data-try-hide]').forEach((b) => { b.hidden = true; });
+    document.querySelectorAll('[data-try-hide]').forEach((b) => { b.hidden = true; });
     say('Takhle by web Vašeho domu začínal. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
     box.scrollIntoView({ block: 'nearest' });
   };

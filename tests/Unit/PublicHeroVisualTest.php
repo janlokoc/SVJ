@@ -32,4 +32,15 @@ final class PublicHeroVisualTest extends TestCase
         }
         $this->assertGreaterThanOrEqual(4, $checked);
     }
+
+    /** Úvodní stránka služby (nový vzhled 12/2026): hlavní obraz je snímek kokpitu v rámečku okna hned pod hledáním domu. */
+    public function testLandingHeroShowsCockpitScreenshot(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $s = (string) file_get_contents($root . '/app/views/platform/landing.php');
+        $hero = substr($s, (int) strpos($s, '<section class="uv-hero">'), (int) strpos($s, 'id="povinnosti"') - (int) strpos($s, '<section class="uv-hero">'));
+        $this->assertStringContainsString('class="uv-win uv-hero-shot"', $hero);
+        $this->assertStringContainsString("\$img('administrace.jpg'", $hero);
+        $this->assertFileExists($root . '/assets/landing/administrace.jpg');
+    }
 }
