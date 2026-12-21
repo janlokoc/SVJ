@@ -167,8 +167,7 @@ $tiles = [
       <div><h3>Proč je to zdarma?</h3>
         <p>Zákonné povinnosti výboru jsou základ a zůstanou zdarma. Provoz platí domy, které si časem koupí vyšší edici.</p></div>
       <div><h3>Cena nezávisí na počtu bytů</h3>
-        <p><strong>Příklad: dům se 30 byty.</strong> U nás Zdarma 0 Kč, nebo Standard <?= money_czk(edition_price('standard')) ?> ročně. Služby pro SVJ s cenou za byt stojí pro stejný dům obvykle 290 až 870 Kč měsíčně.
-          <small>Podle veřejných ceníků poskytovatelů k 20. 12. 2026; bez DPH, kde ji uvádějí.</small></p></div>
+        <p><strong>Příklad: dům se 30 byty.</strong> U nás Zdarma 0 Kč, nebo Standard <?= money_czk(edition_price('standard')) ?> ročně.</p></div>
     </div>
     <p class="uv-fine">Web začne v edici Zdarma; placenou edici si pak v administraci <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby. Cena nezávisí na počtu bytů<?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>.</p>
     <p class="uv-fine uv-partner-note"><strong>Spravujete víc domů?</strong> Partnerský portál pro správcovské firmy je zdarma – platíte jen za weby domů, a ty Vám platí jednotlivá SVJ. <a href="<?= url('/pro-spravce') ?>">Jak to funguje</a></p>

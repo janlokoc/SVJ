@@ -36,6 +36,9 @@ final class UvodTlacitkaTest extends TestCase
         $l = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
         $this->assertStringContainsString('Zdarma pro dům jakékoli velikosti', $l);
         $this->assertStringContainsString('Příklad: dům se 30 byty', $l);
+        // Ceny jiných služeb na úvodu nejsou (rozhodnutí provozovatele 12/2026).
+        $this->assertStringNotContainsString('s cenou za byt', $l);
+        $this->assertStringNotContainsString('ceníků poskytovatelů', $l);
         $this->assertGreaterThan(strpos($l, 'id="otazky"'), strpos($l, 'id="duvera"'), 'řádek důvěry uzavírá stránku');
         foreach (['Data uložená v EU', 'Každé SVJ má vlastní oddělenou databázi', 'Úplnou zálohu webu stáhnete v každé edici, i ve Zdarma'] as $t) {
             $this->assertStringContainsString($t, $l);
