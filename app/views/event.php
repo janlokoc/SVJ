@@ -1,10 +1,12 @@
 <?php $t = strtotime($ev['event_date']); $isAssembly = function_exists('assembly_is') && assembly_is($ev); $listUrl = $isAssembly ? '/shromazdeni' : '/terminy'; ?>
 <div class="wrap page narrow">
+  <header class="page-head">
   <p class="crumbs"><a href="<?= url($listUrl) ?>">← <?= $isAssembly ? 'Shromáždění' : 'Termíny' ?></a></p>
   <p class="eyebrow"><?= weekday_name((int) date('w', $t)) ?> <?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?></p>
   <h1><?= e($ev['title']) ?></h1>
   <?= aif_tr_note($ev) ?>
   <p class="lead"><?= e(implode(' · ', array_filter([$ev['place'], $ev['note']]))) ?></p>
+  </header>
   <p class="actions cal-actions"><a class="btn btn-small" href="<?= url('/terminy/' . $ev['id'] . '.ics') ?>"><?= icon('doc') ?> Přidat do kalendáře</a>
     <details class="cal-more"><summary>Jiný kalendář</summary>
       <a class="btn btn-small btn-ghost" href="<?= e(google_calendar_url($ev)) ?>" target="_blank" rel="noopener noreferrer">Google Kalendář</a>

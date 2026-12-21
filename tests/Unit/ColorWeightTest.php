@@ -48,13 +48,16 @@ final class ColorWeightTest extends TestCase
         $this->assertStringNotContainsString('btn-accent" href="<?= url(\'/admin\') ?>">Administrace', $layout);
     }
 
-    public function testSearchLinkInheritsHeaderColour(): void
+    public function testHouseHeaderIsCalmBarAndColourLivesInPageBand(): void
     {
-        // Chyba 12/2026: v šablonách s barevnou hlavičkou (Věcná, Cedule) měl odkaz Hledat kontrast 1,7–1,9. Šablony zanikly
-        // s novým vzhledem; hlavička je neutrální a odkaz bere barvu textu hlavičky, lupa v telefonu barvu --ink.
-        $this->assertStringNotContainsString('[data-style=', self::css(), 'pravidla šablon v style.css už nejsou');
-        $this->assertMatchesRegularExpression('~\n\.search-link \{[^}]*color: inherit;~', self::css());
-        $this->assertMatchesRegularExpression('~\.js \.search-quick \{[^}]*color: var\(--ink\);~', self::css(), 'lupa v telefonu');
+        // Nový vzhled (12/2026): šablony s barevnou hlavičkou zanikly (dřív v nich měl odkaz Hledat kontrast 1,7–1,9).
+        // Hlavička domu je světlá lišta, barvu varianty nese šikmý pruh se záhlavím stránky.
+        $this->assertStringNotContainsString('.site-header .search-link { color: var(--on-primary); }', self::css());
+        $dum = (string) file_get_contents(__DIR__ . '/../../assets/ds-dum.css');
+        $this->assertMatchesRegularExpression('~body:not\(\.in-admin\) \.site-header \{ background: color-mix\(in srgb, var\(--surface\)~', $dum);
+        $this->assertStringContainsString('body:not(.in-admin) .site-nav li a[aria-current], body:not(.in-admin) .nav-more details.is-active > summary { background: var(--soft); color: var(--primary);', $dum);
+        $this->assertStringContainsString('body:not(.in-admin) { --band: var(--primary); --band-2: var(--primary-hover); --band-ink: var(--on-primary);', $dum, 'pruh v barvě varianty');
+        $this->assertMatchesRegularExpression('~\.page > \.page-head::before \{[^}]*background: linear-gradient\([^)]*var\(--band\), var\(--band-2\)\)~', $dum);
     }
 
     public function testDashboardNoticesAreNeutralRowsWithStripe(): void

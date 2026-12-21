@@ -38,6 +38,7 @@ return [
     'Havárie' => 'Havária',
     'Pravidla pro objednání servisu' => 'Pravidlá objednania servisu',
     'Rychlé odkazy' => 'Rýchle odkazy',
+    'Co na Vás čeká' => 'Čo na Vás čaká',
     'Formuláře a plné moci' => 'Formuláre a plné moci',
     'Zápisy ze shromáždění' => 'Zápisnice zo zhromaždení',
     'Účetní závěrky' => 'Účtovné závierky',

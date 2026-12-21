@@ -5,7 +5,10 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 
-/** Styl Klasický / Glassy: výchozí z nastavení webu, volba návštěvníka (cookie) ho přebije, přepínač v patičce, CSS s pojistkami. */
+/**
+ * Styl Klasický / Glassy zanikl s novým vzhledem (12/2026): web má jeden styl, přepínač v patičce nabízí jen světlý / tmavý /
+ * podle zařízení (a v období vánoční výzdobu). Staré adresy /vzhled/klasicky a /vzhled/glassy jen vrátí návštěvníka zpět.
+ */
 final class GlassyUiTest extends TestCase
 {
     protected function tearDown(): void
@@ -16,41 +19,47 @@ final class GlassyUiTest extends TestCase
         parent::tearDown();
     }
 
-    public function testDefaultFromSettingAndVisitorOverride(): void
+    public function testStyleIsAlwaysDefault(): void
     {
         unset($_COOKIE['svj_ui']);
-        $this->assertSame('', ui_style(), 'výchozí je klasický');
-        $this->assertStringNotContainsString('data-ui', theme_attr());
+        $this->assertSame('', ui_style());
+        // Ani dřívější nastavení výboru, ani stará cookie návštěvníka styl nezmění.
         q("INSERT INTO settings (`key`, value) VALUES ('site_glass', '1') ON CONFLICT(`key`) DO UPDATE SET value = excluded.value");
         setting('__reset');
-        $this->assertSame('glass', ui_style(), 'výbor zapnul glassy');
-        $this->assertStringContainsString(' data-ui="glass"', theme_attr());
-        $_COOKIE['svj_ui'] = 'classic';
-        $this->assertSame('', ui_style(), 'návštěvník si vybral klasický');
+        $this->assertSame('', ui_style(), 'dřívější volba výboru už neplatí');
         $_COOKIE['svj_ui'] = 'glass';
-        q("UPDATE settings SET value = '0' WHERE `key` = 'site_glass'");
-        setting('__reset');
-        $this->assertSame('glass', ui_style(), 'návštěvník si vybral glassy');
-        $_COOKIE['svj_ui'] = 'nesmysl';
-        $this->assertSame('', ui_style());
+        $this->assertSame('', ui_style(), 'stará cookie návštěvníka už neplatí');
+        $this->assertStringNotContainsString('data-ui', theme_attr());
     }
 
-    public function testFooterSwitchAndSettings(): void
+    public function testFooterSwitchHasNoStyleGroup(): void
     {
         $_COOKIE['svj_ui'] = 'glass';
         $html = theme_switch();
-        $this->assertStringContainsString('/vzhled/klasicky', $html);
-        $this->assertMatchesRegularExpression('~/vzhled/glassy" rel="nofollow" aria-current="true">Glassy~', $html);
-        $root = dirname(__DIR__, 2);
-        $this->assertMatchesRegularExpression('~\(svetly\|tmavy\|system\|klasicky\|glassy\|vanoce\|bez-ozdob\|snih-malo\|snih-stredne\|snih-hodne\|svetla-zapnout\|svetla-vypnout\)~', (string) file_get_contents($root . '/index.php'));
-        $this->assertStringContainsString('name="site_glass"', (string) file_get_contents($root . '/app/views/admin/settings.php'));
-        $this->assertMatchesRegularExpression("~const BOOL_SETTINGS = \[[^]]*'site_glass'~", (string) file_get_contents($root . '/app/house_settings_lib.php'));
+        $this->assertStringNotContainsString('/vzhled/klasicky', $html);
+        $this->assertStringNotContainsString('/vzhled/glassy', $html);
+        $this->assertStringNotContainsString('Glassy', $html);
+        $this->assertStringNotContainsString('aria-label="Styl"', $html);
+        // Světlý / tmavý / podle zařízení zůstávají.
+        foreach (['svetly' => 'Světlý', 'tmavy' => 'Tmavý', 'system' => 'Podle zařízení'] as $slug => $label) {
+            $this->assertMatchesRegularExpression('~/vzhled/' . $slug . '" rel="nofollow"[^>]*>' . $label . '<~', $html);
+        }
+        $this->assertSame(1, substr_count($html, 'class="theme-switch"') - (festive_available() ? (festive_on() ? 3 : 1) : 0), 'mimo vánoční období jediná skupina voleb');
     }
 
-    public function testCssHasFallbacks(): void
+    public function testOldAddressesOnlyRedirectBack(): void
     {
-        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
-        $this->assertStringContainsString('@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))', $css);
-        $this->assertMatchesRegularExpression('/@media \(prefers-reduced-transparency: reduce\) \{\s*html\[data-ui="glass"\] body \{ background: var\(--bg\); \}/', $css);
+        $index = (string) file_get_contents(dirname(__DIR__, 2) . '/index.php');
+        // Staré adresy zůstávají mezi obslouženými (záložky, odkazy z e-mailů), ale nic už nenastavují.
+        $this->assertMatchesRegularExpression('~\(svetly\|tmavy\|system\|klasicky\|glassy\|vanoce\|bez-ozdob\|snih-malo\|snih-stredne\|snih-hodne\|svetla-zapnout\|svetla-vypnout\)~', $index);
+        $this->assertStringNotContainsString('ui_set(', $index, 'adresa /vzhled/glassy už styl nenastavuje');
+        $this->assertStringContainsString("in_array(\$tm[2], ['klasicky', 'glassy'], true)", $index);
+    }
+
+    public function testHouseStylesheetHasNoGlass(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/ds-dum.css');
+        $this->assertStringNotContainsString('data-ui', $css);
+        $this->assertStringNotContainsString('data-style', $css, 'šablony zanikly – vzhled se liší jen barvou (data-look)');
     }
 }

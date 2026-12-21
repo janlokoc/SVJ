@@ -117,11 +117,13 @@ final class KonzoleNazvySluzbaTest extends TestCase
         $this->assertGreaterThan(strpos($css, '.table td { padding'), strpos($css, '.table td[data-label="Dům"] { overflow-wrap: break-word; }'));
     }
 
-    /** Šablony s barevnou hlavičkou (Věcná, Cedule) zanikly 12/2026: odkaz Hledat bere barvu textu hlavičky všude, bez výjimek podle šablony. */
-    public function testSearchLinkHasNoTemplateSpecificColour(): void
+    /** Barevné hlavičky šablon (Věcná, Cedule) zanikly s novým vzhledem (12/2026): hlavička domu je světlá lišta, odkaz Hledat má barvu textu. */
+    public function testSearchLinkReadableInHouseHeader(): void
     {
         $css = $this->file('assets/style.css');
-        $this->assertStringNotContainsString('data-style', $css);
-        $this->assertMatchesRegularExpression('~\n\.search-link \{[^}]*color: inherit;~', $css);
+        $this->assertStringNotContainsString('.site-header .search-link { color: var(--on-primary); }', $css);
+        $dum = $this->file('assets/ds-dum.css');
+        $this->assertStringNotContainsString('.search-link', $dum, 'nový vzhled barvu odkazu Hledat nemění');
+        $this->assertMatchesRegularExpression('~body:not\(\.in-admin\) \.site-header \{ background: color-mix\(in srgb, var\(--surface\)~', $dum, 'hlavička je světlá plocha, ne barva varianty');
     }
 }

@@ -38,6 +38,7 @@ return [
     'Havárie' => 'Sự cố khẩn cấp',
     'Pravidla pro objednání servisu' => 'Quy định gọi dịch vụ khẩn cấp',
     'Rychlé odkazy' => 'Liên kết nhanh',
+    'Co na Vás čeká' => 'Việc đang chờ Quý vị',
     'Formuláře a plné moci' => 'Biểu mẫu và giấy ủy quyền',
     'Zápisy ze shromáždění' => 'Biên bản họp',
     'Účetní závěrky' => 'Báo cáo tài chính',

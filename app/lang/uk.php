@@ -38,6 +38,7 @@ return [
     'Havárie' => 'Аварія',
     'Pravidla pro objednání servisu' => 'Правила виклику аварійної служби',
     'Rychlé odkazy' => 'Швидкі посилання',
+    'Co na Vás čeká' => 'Що на Вас чекає',
     'Formuláře a plné moci' => 'Форми та довіреності',
     'Zápisy ze shromáždění' => 'Протоколи зборів',
     'Účetní závěrky' => 'Фінансова звітність',

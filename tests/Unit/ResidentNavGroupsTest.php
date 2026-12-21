@@ -140,6 +140,9 @@ final class ResidentNavGroupsTest extends TestCase
         $this->assertStringContainsString("if (e.key !== 'Escape' || !nav.classList.contains('is-open')) return;", $js, 'Escape zavře menu v telefonu');
         $css = (string) file_get_contents($root . '/assets/style.css');
         $this->assertStringContainsString('html .site-header .site-nav .nav-more.nav-group > details > summary::after { display: none; }', $css, 'v telefonu nadpis skupiny bez šipky');
-        $this->assertStringContainsString('html:is([data-style="vecna"], [data-style="cedule"]) .site-header .site-nav .nav-more.nav-group > details > summary { color: var(--on-primary); }', $css, 'nadpis čitelný na barevné hlavičce');
+        // Nový vzhled (12/2026): hlavička domu je klidná světlá lišta ve všech barevných variantách – barevné hlavičky šablon zanikly.
+        $this->assertStringNotContainsString('.site-header .site-nav .nav-more.nav-group > details > summary { color: var(--on-primary); }', $css);
+        $dum = (string) file_get_contents($root . '/assets/ds-dum.css');
+        $this->assertStringContainsString('body:not(.in-admin) .site-nav li a[aria-current], body:not(.in-admin) .nav-more details.is-active > summary { background: var(--soft); color: var(--primary);', $dum, 'aktivní položka i skupina světlá, ne plná barva');
     }
 }
