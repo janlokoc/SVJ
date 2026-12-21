@@ -1,2 +1,278 @@
 /* Nový vzhled (12/2026) – Web služby: vnitřní stránky (Funkce, oblasti, Ceník, Průvodce, registrace, přihlášení) se šikmým záhlavím.
-   Načítá se za style.css; barvy jen přes proměnné z :root (--bg, --surface, --surface-2, --ink, --muted, --line, --primary, --primary-hover, --on-primary, --soft, --accent, --radius, --radius-lg). */
+   Načítá se za style.css; barvy jen přes proměnné z :root (--bg, --surface, --surface-2, --ink, --muted, --line, --primary, --primary-hover, --on-primary, --soft, --accent, --radius, --radius-lg).
+   Úvodní stránky (/) se tento soubor netýká: záhlaví má třídu .ds-pruh jen na vnitřních stránkách a pravidla obsahu platí jen tam,
+   kde stránka takové záhlaví (nebo obal .page) má. */
+
+/* ── 1. Šikmý pruh: jedno společné záhlaví všech vnitřních stránek ─────────────────────────────────────────────
+   Šablona dá záhlaví třídu .ds-pruh; stránky se starším zápisem (nadpis rovnou v .page) ho dostanou stejným pravidlem. */
+/* --pruh-* = barevný pruh záhlaví, --dura-* = tmavá plocha pro důraz (karta Zdarma, první dlaždice, závěrečná výzva).
+   V tmavém režimu je --primary světlá, proto se pruh i důraz tónují do tmavé plochy a text zůstává světlý. */
+[data-site="sluzba"] { --pruh-bg: var(--primary); --pruh-ink: var(--on-primary); --pruh-skos: clamp(1.5rem, 4.6vw, 4.25rem); --dura-bg: var(--ink); --dura-ink: var(--surface); }
+@media (prefers-color-scheme: dark) {
+  [data-site="sluzba"]:not([data-theme="light"]) { --pruh-bg: color-mix(in srgb, var(--primary) 26%, var(--bg)); --pruh-ink: var(--ink); --dura-bg: color-mix(in srgb, var(--primary) 22%, var(--surface)); --dura-ink: var(--ink); }
+}
+[data-site="sluzba"][data-theme="dark"] { --pruh-bg: color-mix(in srgb, var(--primary) 26%, var(--bg)); --pruh-ink: var(--ink); --dura-bg: color-mix(in srgb, var(--primary) 22%, var(--surface)); --dura-ink: var(--ink); }
+
+[data-site="sluzba"] .ds-pruh,
+[data-site="sluzba"] main > .page > .page-head:first-child,
+[data-site="sluzba"] main > .page > h1:first-child {
+  position: relative; isolation: isolate; color: var(--pruh-ink); border: 0;
+  padding-block: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem) calc(clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem) + var(--pruh-skos));
+  margin-block: 0 clamp(.75rem, .4rem + 1.4vw, 1.75rem);
+}
+[data-site="sluzba"] .ds-pruh::before,
+[data-site="sluzba"] main > .page > .page-head:first-child::before,
+[data-site="sluzba"] main > .page > h1:first-child::before {
+  content: ""; position: absolute; z-index: -1; inset-block: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  background: var(--pruh-bg); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--pruh-skos)), 0 100%);
+}
+/* Pruh začíná hned pod hlavičkou: obal stránky nemá nad záhlavím vlastní odsazení. */
+[data-site="sluzba"] main > .page:has(> .page-head:first-child, > h1:first-child, > .ds-pruh:first-child) { padding-top: 0; }
+[data-site="sluzba"] main > .wrap:has(> .flash) + .ds-pruh, [data-site="sluzba"] main > .wrap:has(> .flash) + .page { margin-top: 1.25rem; }
+
+[data-site="sluzba"] .ds-pruh h1,
+[data-site="sluzba"] main > .page > .page-head:first-child h1,
+[data-site="sluzba"] main > .page > h1:first-child {
+  color: var(--pruh-ink); font-size: clamp(2.25rem, 1.35rem + 4vw, 4.25rem); font-weight: 600; line-height: 1.04; letter-spacing: -.035em;
+  max-width: 20ch; text-wrap: balance; overflow-wrap: break-word;
+}
+[data-site="sluzba"] .ds-pruh h1, [data-site="sluzba"] main > .page > .page-head:first-child h1 { margin: 0 0 .35em; }
+[data-site="sluzba"] .ds-pruh > :last-child, [data-site="sluzba"] .ds-pruh .lpx-hero-text > :last-child, [data-site="sluzba"] .ds-pruh .area-hero-text > :last-child,
+[data-site="sluzba"] main > .page > .page-head:first-child > :last-child { margin-bottom: 0; }
+[data-site="sluzba"] .ds-pruh :is(.lead, .lpx-lead, .hint, .muted, .lpx-eyebrow, .crumbs, p),
+[data-site="sluzba"] main > .page > .page-head:first-child :is(.lead, .hint, .muted, p) { color: color-mix(in srgb, var(--pruh-ink) 86%, transparent); }
+[data-site="sluzba"] .ds-pruh :is(.lead, .lpx-lead),
+[data-site="sluzba"] main > .page > .page-head:first-child .lead { font-size: clamp(1.1rem, 1rem + .55vw, 1.35rem); line-height: 1.4; letter-spacing: -.01em; max-width: 46ch; margin: 0 0 1em; text-wrap: pretty; }
+[data-site="sluzba"] .ds-pruh :is(strong, b) { color: var(--pruh-ink); }
+[data-site="sluzba"] .ds-pruh .lpx-eyebrow { font-size: .9rem; font-weight: 600; letter-spacing: 0; text-transform: none; margin: 0 0 .9rem; }
+[data-site="sluzba"] .ds-pruh .hint { margin: 1rem 0 0; max-width: 52ch; }
+[data-site="sluzba"] .ds-pruh a:not(.btn), [data-site="sluzba"] main > .page > .page-head:first-child a:not(.btn) { color: inherit; text-decoration: underline; }
+[data-site="sluzba"] .ds-pruh a:not(.btn):hover { color: var(--pruh-ink); }
+[data-site="sluzba"] .ds-pruh :focus-visible, [data-site="sluzba"] main > .area-crumbs :focus-visible { outline-color: var(--pruh-ink); }
+/* Tlačítka na barevném pruhu: hlavní je světlá pilulka, vedlejší obrys. */
+[data-site="sluzba"] .ds-pruh .btn { background: var(--pruh-ink); border-color: var(--pruh-ink); color: var(--pruh-bg); }
+[data-site="sluzba"] .ds-pruh .btn:hover { background: color-mix(in srgb, var(--pruh-ink) 88%, var(--pruh-bg)); border-color: transparent; color: var(--pruh-bg); }
+[data-site="sluzba"] .ds-pruh .btn-ghost { background: transparent; color: var(--pruh-ink); border-color: color-mix(in srgb, var(--pruh-ink) 55%, transparent); }
+[data-site="sluzba"] .ds-pruh .btn-ghost:hover { background: color-mix(in srgb, var(--pruh-ink) 14%, transparent); color: var(--pruh-ink); border-color: var(--pruh-ink); }
+[data-site="sluzba"] .ds-pruh .actions { margin: 1.6rem 0 0; gap: .6rem; }
+[data-site="sluzba"] .ds-pruh .tag, [data-site="sluzba"] .ds-pruh .vat-tag { background: color-mix(in srgb, var(--pruh-ink) 16%, transparent); color: var(--pruh-ink); }
+/* Vystředěné stránky (zpráva, stránka nenalezena, hotová registrace). */
+[data-site="sluzba"] .page.center > .ds-pruh h1, [data-site="sluzba"] .page.center > h1:first-child { margin-inline: auto; }
+[data-site="sluzba"] .page.center > .ds-pruh .lead { margin-inline: auto; }
+
+/* Záhlaví s obrázkem (oblasti funkcí, Pro správcovské firmy, Bezpečnost, AI, spotřeba): text vlevo, snímek vpravo přes hranu pruhu. */
+[data-site="sluzba"] .ds-pruh.lpx-hero, [data-site="sluzba"] .ds-pruh.area-hero { padding-bottom: calc(clamp(1.25rem, 1rem + 1.4vw, 2.25rem) + var(--pruh-skos)); }
+[data-site="sluzba"] .ds-pruh :is(.lpx-hero-grid, .area-hero-grid) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(1.75rem, 4vw, 4rem); align-items: center; }
+[data-site="sluzba"] .ds-pruh :is(.lpx-hero-grid, .area-hero-grid) h1 { font-size: clamp(2.25rem, 1.5rem + 2.9vw, 3.6rem); max-width: 16ch; }
+[data-site="sluzba"] .ds-pruh .lpx-hero-text .lpx-lead { color: color-mix(in srgb, var(--pruh-ink) 86%, transparent); margin: 0 0 1em; max-width: 44ch; }
+[data-site="sluzba"] .ds-pruh :is(.lpx-browser, .lpx-phone, .promo-video, video) { border: 0; border-radius: var(--radius); box-shadow: 0 28px 60px -28px rgba(0, 0, 0, .55); }
+[data-site="sluzba"] .ds-pruh .lpx-browser { background: var(--surface); color: var(--ink); overflow: hidden; }
+@media (max-width: 899px) {
+  [data-site="sluzba"] .ds-pruh :is(.lpx-hero-grid, .area-hero-grid) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Drobečková navigace nad záhlavím patří k pruhu. */
+[data-site="sluzba"] main > .area-crumbs { position: relative; isolation: isolate; padding-block: 1.1rem 0; margin-block: 0; color: color-mix(in srgb, var(--pruh-ink) 80%, transparent); font-size: .9rem; }
+[data-site="sluzba"] main > .area-crumbs::before { content: ""; position: absolute; z-index: -1; inset-block: 0 -1px; left: 50%; width: 100vw; transform: translateX(-50%); background: var(--pruh-bg); }
+[data-site="sluzba"] main > .area-crumbs a { color: inherit; font-weight: 500; }
+[data-site="sluzba"] main > .area-crumbs [aria-current] { color: var(--pruh-ink); font-weight: 600; }
+[data-site="sluzba"] main > .area-crumbs + .ds-pruh, [data-site="sluzba"] main > .area-crumbs + article > .ds-pruh { padding-top: clamp(1.25rem, .9rem + 1.6vw, 2.25rem); }
+@media print {
+  [data-site="sluzba"] .ds-pruh, [data-site="sluzba"] main > .page > .page-head:first-child, [data-site="sluzba"] main > .page > h1:first-child { color: inherit; padding-block: 0 1rem; }
+  [data-site="sluzba"] .ds-pruh::before, [data-site="sluzba"] main > .page > .page-head:first-child::before, [data-site="sluzba"] main > .page > h1:first-child::before { content: none; }
+}
+
+/* ── 2. Obsah vnitřních stránek: Velká typografie ─────────────────────────────────────────────────────────── */
+.lp main:has(.ds-pruh, .page) { --ds-gap: clamp(.85rem, .6rem + 1vw, 1.25rem); }
+.lp main:has(.ds-pruh, .page) .lp-section { padding-block: calc(var(--sec) * .55); }
+.lp main:has(.ds-pruh, .page) .lpx-section { padding-block: var(--sec); border-top: 0; }
+.lp main:has(.ds-pruh, .page) .lp-band { background: var(--surface); border: 0; }
+.lp main:has(.ds-pruh, .page) :is(.lp-section, .lpx-section) h2:not(.h3, .h-small), .lp main:has(.ds-pruh, .page) .page > h2:not(.h3, .h-small) { font-size: clamp(1.75rem, 1.25rem + 2.2vw, 2.75rem); line-height: 1.06; letter-spacing: -.035em; font-weight: 600; margin: 0 0 .5em; max-width: 22ch; }
+.lp main:has(.ds-pruh, .page) :is(.lp-section, .lpx-section) h2 + :is(.lead, .lpx-lead, .muted) { font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); color: var(--muted); max-width: 60ch; margin-bottom: 1.75rem; }
+.lp main:has(.ds-pruh, .page) .lp-sub { font-size: clamp(1.3rem, 1.1rem + .9vw, 1.75rem); letter-spacing: -.025em; margin: clamp(2.5rem, 5vw, 4rem) 0 1rem; }
+.lp main:has(.ds-pruh, .page) .h-small { font: 600 .9rem var(--font); letter-spacing: 0; text-transform: none; color: var(--muted); }
+
+/* Karty: velké zaoblení, bez stínu, bez rámečku na šedé ploše. */
+.lp main:has(.ds-pruh, .page) :is(.card, .cat-card, .lp-unique li, .planned li, .novinky-rel) { background: var(--surface); border: 0; border-radius: var(--radius-lg); box-shadow: none; padding: clamp(1.35rem, 1rem + 1.4vw, 2rem); }
+.lp main:has(.ds-pruh, .page) .lp-band :is(.card, .cat-card) { background: var(--bg); }
+.lp main:has(.ds-pruh, .page) .card-soft { background: var(--soft); }
+.lp main:has(.ds-pruh, .page) .card h2, .lp main:has(.ds-pruh, .page) .card .h3 { font-size: 1.3rem; letter-spacing: -.02em; }
+.lp main:has(.ds-pruh, .page) .mgr-grid, .lp main:has(.ds-pruh, .page) .cat-grid, .lp main:has(.ds-pruh, .page) .lp-unique, .lp main:has(.ds-pruh, .page) .planned { gap: var(--ds-gap); }
+.lp main:has(.ds-pruh, .page) .mgr-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.lp main:has(.ds-pruh, .page) .mgr-grid .card p { color: var(--muted); }
+
+/* Šest věcí pohromadě: dlaždice, první tmavá. */
+.lp main:has(.ds-pruh, .page) .lp-unique { margin-top: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.lp main:has(.ds-pruh, .page) .lp-unique h3 { font-size: clamp(1.3rem, 1.15rem + .6vw, 1.6rem); letter-spacing: -.025em; line-height: 1.12; margin-bottom: .5rem; }
+.lp main:has(.ds-pruh, .page) .lp-unique li:first-child { background: var(--dura-bg); color: var(--dura-ink); }
+.lp main:has(.ds-pruh, .page) .lp-unique li:first-child p { color: color-mix(in srgb, var(--dura-ink) 72%, transparent); }
+
+/* Rozcestník oblastí a seznam článků: klidné dlaždice. */
+.lp main:has(.ds-pruh, .page) .area-links { gap: var(--ds-gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); margin-bottom: 2rem; }
+.lp main:has(.ds-pruh, .page) .area-links a { border: 0; border-radius: var(--radius-lg); padding: 1.35rem 1.5rem; gap: 1rem; transition: background .15s; }
+.lp main:has(.ds-pruh, .page) .area-links a:hover { background: var(--soft); }
+.lp main:has(.ds-pruh, .page) .area-links strong { font-size: 1.1rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; }
+.lp main:has(.ds-pruh, .page) .area-links small { font-size: .93rem; }
+.lp main:has(.ds-pruh, .page) .area-links svg { width: 24px; height: 24px; }
+.lp main:has(.ds-pruh, .page) .area-links .guide-thumb { width: 104px; height: 78px; border-radius: 14px; }
+
+/* Katalog funkcí. */
+.lp main:has(.ds-pruh, .page) .cat-filter { margin: 1.25rem 0 0; }
+.lp main:has(.ds-pruh, .page) .cat-group { font-size: 1.3rem; letter-spacing: -.02em; border-bottom: 1px solid var(--line); padding-bottom: .6rem; margin: 2.75rem 0 1rem; }
+.lp main:has(.ds-pruh, .page) .cat-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); }
+.lp main:has(.ds-pruh, .page) .cat-card { gap: .65rem; padding: 1.5rem; }
+.lp main:has(.ds-pruh, .page) .cat-card :is(h3, h4) { font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0; }
+.lp main:has(.ds-pruh, .page) .cat-card header { gap: .5rem; }
+.lp main:has(.ds-pruh, .page) .cat-ed { font-size: .8rem; font-weight: 600; padding: .2rem .65rem; background: var(--soft); color: var(--primary); }
+.lp main:has(.ds-pruh, .page) .cat-ed-standard { background: var(--surface-2); color: var(--ink); }
+.lp main:has(.ds-pruh, .page) .cat-ed-premium { background: var(--dura-bg); color: var(--dura-ink); }
+.lp main:has(.ds-pruh, .page) .cat-card footer { padding-top: .65rem; border-top: 1px solid var(--line); }
+
+/* Seznamy s odškrtnutím a poznámky. */
+.lp main:has(.ds-pruh, .page) .lp-check li::before { border-color: var(--primary); border-width: 2px; }
+.lp main:has(.ds-pruh, .page) .lpx-partner-note { border-radius: var(--radius); padding: 1rem 1.25rem; }
+.lp main:has(.ds-pruh, .page) .lp-final { margin-top: 2.25rem; }
+
+/* Časté otázky: vlasové linky, znaménko místo šipky. */
+.lp main:has(.ds-pruh, .page) .lp-faq { border-bottom: 1px solid var(--line); padding: 1.25rem 0; }
+.lp main:has(.ds-pruh, .page) .lp-faq:first-of-type { border-top: 1px solid var(--line); }
+.lp main:has(.ds-pruh, .page) .lp-faq summary { display: flex; justify-content: space-between; gap: 1rem; list-style: none; font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); font-weight: 600; letter-spacing: -.015em; }
+.lp main:has(.ds-pruh, .page) .lp-faq summary::-webkit-details-marker { display: none; }
+.lp main:has(.ds-pruh, .page) .lp-faq summary::after { content: "+"; flex: none; color: var(--muted); font-weight: 400; font-size: 1.5rem; line-height: 1; }
+.lp main:has(.ds-pruh, .page) .lp-faq[open] summary::after { content: "–"; }
+.lp main:has(.ds-pruh, .page) .lp-faq p { max-width: 62ch; }
+
+/* Závěrečná výzva: tmavá plocha místo barevné (barvu nese záhlaví). */
+.lp main:has(.ds-pruh, .page) .lpx-cta { background: var(--dura-bg); color: var(--dura-ink); }
+.lp main:has(.ds-pruh, .page) .lpx-cta h2 { color: inherit; max-width: 20ch; }
+.lp main:has(.ds-pruh, .page) .lpx-cta p { color: color-mix(in srgb, var(--dura-ink) 72%, transparent); }
+.lp main:has(.ds-pruh, .page) .lpx-cta .btn, .lp main:has(.ds-pruh, .page) .lpx-cta .lpx-cta-btn { background: var(--dura-ink); border-color: var(--dura-ink); color: var(--dura-bg); }
+.lp main:has(.ds-pruh, .page) .lpx-cta .btn-ghost { background: transparent; color: var(--dura-ink); border-color: color-mix(in srgb, var(--dura-ink) 50%, transparent); }
+.lp main:has(.ds-pruh, .page) .lpx-cta a:not(.btn) { color: inherit; }
+
+/* Snímky obrazovek v obsahu. */
+.lp main:has(.ds-pruh, .page) .lpx-section :is(.lpx-browser, .lpx-shot) { border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; }
+
+/* ── 3. Ceník ─────────────────────────────────────────────────────────────────────────────────────────────── */
+.lp main:has(.ds-pruh, .page) .price-body { padding-top: 0; }
+.lp main:has(.ds-pruh, .page) .editions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-gap); }
+.lp main:has(.ds-pruh, .page) .edition, .lp main:has(.ds-pruh, .page) .edition.is-main { border: 0; border-radius: var(--radius-lg); background: var(--surface); box-shadow: none; padding: clamp(1.5rem, 1rem + 1.6vw, 2.25rem); gap: .75rem; }
+.lp main:has(.ds-pruh, .page) .edition h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; }
+.lp main:has(.ds-pruh, .page) .edition-price { color: var(--muted); font-size: .95rem; }
+.lp main:has(.ds-pruh, .page) .edition-price strong { display: block; color: var(--ink); font-family: var(--font); font-size: clamp(2.4rem, 1.8rem + 1.8vw, 3.25rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.lp main:has(.ds-pruh, .page) .edition > .muted { margin: 0; }
+.lp main:has(.ds-pruh, .page) .edition-limits { gap: 0; margin: .25rem 0; }
+.lp main:has(.ds-pruh, .page) .edition-limits li { padding: .5rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.lp main:has(.ds-pruh, .page) .edition-limits li strong { font-weight: 600; text-align: right; }
+.lp main:has(.ds-pruh, .page) .edition .lp-check { gap: .6rem; margin: .5rem 0 1rem; font-size: .97rem; }
+.lp main:has(.ds-pruh, .page) .edition .btn { margin-top: auto; }
+.lp main:has(.ds-pruh, .page) .edition .hint { margin: .25rem 0 0; }
+/* Karta Zdarma je tmavá jako na úvodu. */
+.lp main:has(.ds-pruh, .page) .editions > .edition:first-child { background: var(--dura-bg); color: var(--dura-ink); }
+.lp main:has(.ds-pruh, .page) .editions > .edition:first-child .edition-price strong, .lp main:has(.ds-pruh, .page) .editions > .edition:first-child .lp-check li, .lp main:has(.ds-pruh, .page) .editions > .edition:first-child .edition-limits strong { color: var(--dura-ink); }
+.lp main:has(.ds-pruh, .page) .editions > .edition:first-child :is(.muted, .hint, .edition-price, .edition-limits li span, small) { color: color-mix(in srgb, var(--dura-ink) 68%, transparent); }
+.lp main:has(.ds-pruh, .page) .editions > .edition:first-child .edition-limits li { border-color: color-mix(in srgb, var(--dura-ink) 22%, transparent); }
+.lp main:has(.ds-pruh, .page) .editions > .edition:first-child .lp-check li::before { border-color: color-mix(in srgb, var(--dura-ink) 80%, var(--primary)); }
+.lp main:has(.ds-pruh, .page) .editions > .edition:first-child .btn { background: var(--dura-ink); border-color: var(--dura-ink); color: var(--dura-bg); }
+.lp main:has(.ds-pruh, .page) .editions > .edition:first-child .btn:hover { background: color-mix(in srgb, var(--dura-ink) 86%, var(--dura-bg)); border-color: color-mix(in srgb, var(--dura-ink) 86%, var(--dura-bg)); color: var(--dura-bg); }
+.lp main:has(.ds-pruh, .page) .editions > .edition:first-child a:not(.btn), .lp main:has(.ds-pruh, .page) .editions > .edition:first-child .edition-toggle { color: inherit; }
+@media (max-width: 899px) { .lp main:has(.ds-pruh, .page) .editions { grid-template-columns: minmax(0, 1fr); } }
+.lp main:has(.ds-pruh, .page) .editions + .hint, .lp main:has(.ds-pruh, .page) .editions + .vat-note, .lp main:has(.ds-pruh, .page) .price-body > .hint { margin-top: 1.5rem; max-width: 70ch; }
+.lp main:has(.ds-pruh, .page) .vat-tag { background: var(--surface-2); color: var(--muted); font-weight: 600; }
+
+/* Tabulky ceníku a srovnání: bez rámečků, vlasové linky; na telefonu řádek ceníku pod sebe. */
+.lp main:has(.ds-pruh, .page) .table { border: 0; border-radius: var(--radius-lg); }
+.lp main:has(.ds-pruh, .page) .table th { background: transparent; letter-spacing: 0; text-transform: none; font-size: .85rem; font-weight: 600; padding: 1rem 1.25rem .6rem; }
+.lp main:has(.ds-pruh, .page) .table td { padding: 1rem 1.25rem; }
+.lp main:has(.ds-pruh, .page) .table tbody tr:first-child td { border-top: 0; }
+.lp main:has(.ds-pruh, .page) .table thead + tbody tr:first-child td { border-top: 1px solid var(--line); }
+.lp main:has(.ds-pruh, .page) .price-table td:first-child strong { font-size: 1.05rem; letter-spacing: -.01em; }
+.lp main:has(.ds-pruh, .page) .price-table td.t-actions { text-align: right; min-width: 11rem; }
+.lp main:has(.ds-pruh, .page) .price-table small { display: inline-block; margin-top: .2rem; line-height: 1.45; }
+@media (max-width: 640px) {
+  .lp main:has(.ds-pruh, .page) .price-table, .lp main:has(.ds-pruh, .page) .price-table tbody, .lp main:has(.ds-pruh, .page) .price-table tr, .lp main:has(.ds-pruh, .page) .price-table td { display: block; width: auto; }
+  .lp main:has(.ds-pruh, .page) .price-table tr { padding: 1rem 1.15rem; border-top: 1px solid var(--line); }
+  .lp main:has(.ds-pruh, .page) .price-table tr:first-child { border-top: 0; }
+  .lp main:has(.ds-pruh, .page) .price-table td, .lp main:has(.ds-pruh, .page) .price-table tbody tr:first-child td { padding: 0; border: 0; }
+  .lp main:has(.ds-pruh, .page) .price-table td.t-actions { text-align: left; min-width: 0; margin-top: .6rem; }
+  .lp main:has(.ds-pruh, .page) .table td, .lp main:has(.ds-pruh, .page) .table th { padding-inline: .9rem; }
+}
+.lp main:has(.ds-pruh, .page) .table-wrap { border-radius: var(--radius-lg); }
+.lp main:has(.ds-pruh, .page) .compare-table tr.is-ours td, .lp main:has(.ds-pruh, .page) .compare-features .is-ours { background: var(--soft); }
+
+.lp main:has(.ds-pruh, .page) .ref-promo { background: var(--soft); border: 0; border-radius: var(--radius-lg); padding: clamp(1.35rem, 1rem + 1.4vw, 2rem); margin: clamp(2rem, 4vw, 3rem) 0; }
+.lp main:has(.ds-pruh, .page) .ref-promo h3 { font-size: 1.3rem; letter-spacing: -.02em; }
+.lp main:has(.ds-pruh, .page) .planned { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.lp main:has(.ds-pruh, .page) .planned li { padding: 0; border: 0; }
+.lp main:has(.ds-pruh, .page) .planned li a { padding: 1.35rem 1.5rem; border-radius: var(--radius-lg); gap: .5rem; transition: background .15s; }
+.lp main:has(.ds-pruh, .page) .planned li a:hover { background: var(--soft); }
+.lp main:has(.ds-pruh, .page) .planned-more::after { content: " ›"; }
+
+/* ── 4. Průvodce: článek ──────────────────────────────────────────────────────────────────────────────────── */
+[data-site="sluzba"] .guide-head h1 { font-size: clamp(2rem, 1.4rem + 2.8vw, 3.4rem); max-width: 22ch; }
+.lp main:has(.ds-pruh, .page) .guide-body { max-width: calc(65ch + 2rem); padding-top: 0; font-size: 1.125rem; line-height: 1.6; }
+.lp main:has(.ds-pruh, .page) .guide-body > * { max-width: 65ch; }
+.lp main:has(.ds-pruh, .page) .guide-foto { max-width: none; margin: 0 0 1.75rem; }
+.lp main:has(.ds-pruh, .page) .guide-foto img { width: 100%; max-height: 460px; object-fit: cover; border-radius: var(--radius-lg); }
+.lp main:has(.ds-pruh, .page) .guide-body > .muted { font-size: .95rem; }
+.lp main:has(.ds-pruh, .page) .guide-body h2:not(.h3) { font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2rem); letter-spacing: -.03em; line-height: 1.12; margin: 2.25em 0 .5em; max-width: 24ch; }
+.lp main:has(.ds-pruh, .page) .guide-body h3 { font-size: 1.25rem; letter-spacing: -.02em; margin: 1.75em 0 .4em; }
+.lp main:has(.ds-pruh, .page) .guide-body :is(ul, ol) { padding-left: 1.25rem; }
+.lp main:has(.ds-pruh, .page) .guide-body li { margin-bottom: .5rem; }
+.lp main:has(.ds-pruh, .page) .guide-body .table { font-size: .97rem; }
+.lp main:has(.ds-pruh, .page) .guide-sources { margin-top: 3rem; font-size: 1rem; }
+.lp main:has(.ds-pruh, .page) .guide-body .actions { margin-top: 2rem; }
+
+/* ── 5. Stránky v jednom sloupci: registrace, přihlášení, texty, novinky ──────────────────────────────────── */
+.lp main:has(.ds-pruh, .page) .page { padding-bottom: clamp(3rem, 6vw, 5rem); }
+.lp main:has(.ds-pruh, .page) .page.narrow { max-width: 720px; }
+.lp main:has(.ds-pruh, .page) .page > .lead { font-size: clamp(1.1rem, 1rem + .45vw, 1.3rem); }
+.lp main:has(.ds-pruh, .page) .page > .card, .lp main:has(.ds-pruh, .page) .page > form.card { margin-bottom: var(--ds-gap); }
+.lp main:has(.ds-pruh, .page) .form label { font-weight: 500; font-size: .97rem; gap: .45rem; }
+.lp main:has(.ds-pruh, .page) .form :is(input:not([type=checkbox], [type=radio], [type=file], [type=hidden]), select) { min-height: 52px; padding: .7rem 1.15rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 1.0625rem; }
+.lp main:has(.ds-pruh, .page) .form textarea { padding: .85rem 1.15rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); font-size: 1.0625rem; }
+.lp main:has(.ds-pruh, .page) .form :is(input, select, textarea):focus { border-color: var(--primary); }
+.lp main:has(.ds-pruh, .page) .signup-steps { gap: .4rem 1.5rem; margin: 0 0 1.5rem; }
+.lp main:has(.ds-pruh, .page) .signup-steps li { border: 0; border-radius: 0; padding: .2rem 0; font-size: .95rem; font-weight: 500; background: none; color: var(--muted); border-bottom: 2px solid transparent; }
+.lp main:has(.ds-pruh, .page) .signup-steps li[aria-current] { background: none; color: var(--ink); font-weight: 600; border-bottom-color: var(--primary); }
+.lp main:has(.ds-pruh, .page) .signup-steps .is-done a { color: var(--primary); }
+.lp main:has(.ds-pruh, .page) .signup-manual { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1.25rem; }
+.lp main:has(.ds-pruh, .page) .flash { border: 0; border-radius: var(--radius); font-weight: 500; padding: 1rem 1.25rem; }
+.lp main:has(.ds-pruh, .page) .legal h2, .lp main:has(.ds-pruh, .page) .prose h2 { font-size: clamp(1.3rem, 1.15rem + .7vw, 1.6rem); letter-spacing: -.025em; margin: 2.25em 0 .5em; max-width: none; }
+.lp main:has(.ds-pruh, .page) .prose { font-size: 1.0625rem; line-height: 1.6; }
+.lp main:has(.ds-pruh, .page) .prose > :is(p, ul, ol) { max-width: 65ch; }
+.lp main:has(.ds-pruh, .page) .novinky-rel { margin-bottom: var(--ds-gap); }
+.lp main:has(.ds-pruh, .page) .novinky-rel h2 { font-size: 1.3rem; letter-spacing: -.02em; max-width: none; }
+.lp main:has(.ds-pruh, .page) .novinky-rel.is-new { box-shadow: inset 0 0 0 1px var(--line); }
+.lp main:has(.ds-pruh, .page) .page > h2:not(.h3, .h-small) { margin-top: clamp(2.25rem, 5vw, 3.5rem); }
+
+/* ── 6. Funkce: přepínač deseti barev s jedním náhledem ───────────────────────────────────────────────────── */
+.lp main:has(.ds-pruh, .page) .lp-style-form .look-picker { display: flex; flex-wrap: wrap; gap: .5rem; max-width: none; }
+.lp main:has(.ds-pruh, .page) .lp-style-form .look { border: 1px solid var(--line); border-radius: 999px; padding: .45rem 1rem .45rem .7rem; background: var(--bg); font-weight: 500; }
+.lp main:has(.ds-pruh, .page) .lp-style-form .look:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.lp main:has(.ds-pruh, .page) .lp-looks-one { grid-template-columns: minmax(0, 420px); margin-top: .5rem; }
+.lp main:has(.ds-pruh, .page) .lp-looks-one .mini { border-radius: var(--radius); }
+
+/* ── 7. Tematické stránky (povinnosti, AI, spotřeba, Pro správcovské firmy, Bezpečnost, detail funkce) ─────── */
+.lp main:has(.ds-pruh, .page) .lpx-intro { font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); }
+.lp main:has(.ds-pruh, .page) .lpx-duty { border-top: 1px solid var(--line); padding-top: 1.15rem; }
+.lp main:has(.ds-pruh, .page) .lpx-duty h3 { font-size: 1.25rem; letter-spacing: -.02em; }
+.lp main:has(.ds-pruh, .page) .lpx-case-steps h3::before, .lp main:has(.ds-pruh, .page) .lpx-steps h3::before { color: var(--muted); border-color: var(--line); }
+.lp main:has(.ds-pruh, .page) .lpx-ai-grid li, .lp main:has(.ds-pruh, .page) .about-ref, .lp main:has(.ds-pruh, .page) .area-list > div, .lp main:has(.ds-pruh, .page) .prompt-list li { background: var(--surface); border: 0; border-radius: var(--radius-lg); padding: 1.35rem 1.5rem; }
+.lp main:has(.ds-pruh, .page) .lpx-ai-col { color: var(--ink); letter-spacing: -.025em; }
+.lp main:has(.ds-pruh, .page) .lpx-ai-cols > div + div { border-top: 0; }
+.lp main:has(.ds-pruh, .page) .lpx-ai-own { border: 0; border-radius: var(--radius-lg); background: var(--soft); padding: 1.35rem 1.5rem; }
+.lp main:has(.ds-pruh, .page) .lpx-ai-tag, .lp main:has(.ds-pruh, .page) .lpx-ai-tag.is-all { background: var(--surface-2); color: var(--ink); letter-spacing: 0; text-transform: none; font-weight: 600; font-size: .8rem; padding: .2rem .65rem; }
+.lp main:has(.ds-pruh, .page) .mgr-flow { gap: 0; max-width: 760px; }
+.lp main:has(.ds-pruh, .page) .mgr-flow li { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 1.1rem 0 1.1rem 3rem; }
+.lp main:has(.ds-pruh, .page) .mgr-flow li:last-child { border-bottom: 1px solid var(--line); }
+.lp main:has(.ds-pruh, .page) .mgr-flow li::before { left: 0; top: 1.05rem; background: var(--soft); color: var(--primary); }
+.lp main:has(.ds-pruh, .page) .lpx-auto li::before { border: 0; background: var(--soft); color: var(--primary); font-weight: 600; }
+.lp main:has(.ds-pruh, .page) .lpx-facts dd { font-weight: 600; letter-spacing: -.035em; }
+.lp main:has(.ds-pruh, .page) .feature-detail h2 { font-size: 1.35rem; letter-spacing: -.02em; max-width: none; }
+.lp main:has(.ds-pruh, .page) .ref-steps li::marker { font-weight: 600; color: var(--muted); }
+.lp main:has(.ds-pruh, .page) .why-grid + .actions, .lp main:has(.ds-pruh, .page) .mgr-grid + .actions, .lp main:has(.ds-pruh, .page) .mgr-grid + p { margin-top: 2rem; }
+[data-site="sluzba"] .ds-pruh .lpx-law { background: color-mix(in srgb, var(--pruh-ink) 16%, transparent); color: var(--pruh-ink); border-radius: 999px; padding: .25rem .8rem; }
+[data-site="sluzba"] .ds-pruh .crumbs { margin: 0 0 1rem; font-weight: 500; font-size: .95rem; }
+[data-site="sluzba"] .ds-pruh .tag + h1 { margin-top: .5rem; }
+.lp main:has(.ds-pruh, .page) .api-docs code { white-space: normal; overflow-wrap: anywhere; }

@@ -1,7 +1,7 @@
 <?php /* Veřejná stránka pro správcovské firmy (partnery). */
 $demoPortal = $demo ? platform_url('/partner/ukazka') : ''; ?>
 <?php $mgrShot = is_file(__DIR__ . '/../../../assets/landing/partner-prehled.jpg'); ?>
-<section class="lpx-hero<?= $mgrShot ? '' : ' lpx-hero-plain' ?>">
+<section class="lpx-hero ds-pruh<?= $mgrShot ? '' : ' lpx-hero-plain' ?>">
   <div class="wrap<?= $mgrShot ? ' lpx-hero-grid' : '' ?>">
     <div class="lpx-hero-text">
     <p class="lpx-eyebrow">Pro správcovské firmy a bytová družstva</p>

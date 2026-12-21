@@ -10,9 +10,12 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
     ['@type' => 'ListItem', 'position' => 2, 'name' => $aTitle, 'item' => platform_url('/pruvodce/' . $slug)]]];
 ?>
 <nav class="wrap area-crumbs" aria-label="Kde jste"><a href="<?= url('/pruvodce') ?>">Průvodce pro výbory</a><span aria-hidden="true">›</span><span aria-current="page"><?= e($aTitle) ?></span></nav>
-<article class="wrap lp-section narrow guide-article">
+<article class="guide-article">
+<header class="wrap narrow guide-head ds-pruh">
   <h1><?= e($aTitle) ?></h1>
   <p class="lead"><?= e($aDesc) ?></p>
+</header>
+<div class="wrap lp-section narrow guide-body">
   <?php $foto = pruvodce_foto($slug); if ($foto): ?>
   <figure class="guide-foto"><img src="<?= e(asset($foto['src'])) ?>" alt="<?= e($foto['alt']) ?>" loading="lazy" decoding="async"></figure>
   <?php endif ?>
@@ -25,4 +28,5 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
   </aside>
   <?php if ($aRelated): ?><p class="actions"><?php foreach ($aRelated as [$rl, $ru]): ?><a class="btn btn-ghost" href="<?= url($ru) ?>"><?= e($rl) ?></a> <?php endforeach ?></p><?php endif ?>
   <p><a href="<?= url('/pruvodce') ?>">← Další články</a></p>
+</div>
 </article>

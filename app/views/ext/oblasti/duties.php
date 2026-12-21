@@ -1,5 +1,5 @@
 <?php /* Web služby: Povinnosti a lhůty výboru. Oddíly z úvodní stránky (návrh 40) na vlastní stránce (12/2026). $open, $demo */ ?>
-<section class="wrap lp-section lp-page-head">
+<section class="wrap lp-section lp-page-head ds-pruh">
   <h1>Povinnosti a lhůty výboru SVJ</h1>
   <p class="lead">Co musí výbor během roku stihnout, podle jakého předpisu a co z toho za něj udělá web domu.</p>
 </section>

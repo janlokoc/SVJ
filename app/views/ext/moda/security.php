@@ -1,7 +1,7 @@
 <?php /* Veřejná stránka služby: Bezpečnost a ochrana dat. $s (moda_security_facts()) */
 $op = $s['operator']; ?>
 <?php $shot = is_file(__DIR__ . '/../../../../assets/landing/data-domu.jpg'); ?>
-<section class="lpx-hero<?= $shot ? '' : ' lpx-hero-plain' ?>">
+<section class="lpx-hero ds-pruh<?= $shot ? '' : ' lpx-hero-plain' ?>">
   <div class="wrap<?= $shot ? ' lpx-hero-grid' : '' ?>">
     <div class="lpx-hero-text">
     <p class="lpx-eyebrow">Bezpečnost a ochrana dat</p>

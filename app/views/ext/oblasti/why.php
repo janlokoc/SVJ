@@ -1,5 +1,5 @@
 <?php /* Web služby: Proč my. Jen tvrzení, která jdou ověřit na webu služby; u každého odkaz, kde si je návštěvník ověří. $reasons, $open, $demo */ ?>
-<section class="wrap lp-section lp-page-head">
+<section class="wrap lp-section lp-page-head ds-pruh">
   <h1>Proč <?= e(pset('service_name')) ?></h1>
   <p class="lead">Žádné reference na objednávku ani velká slova. Jen důvody, které si můžete sami ověřit dřív, než cokoli zaplatíte.</p>
 </section>

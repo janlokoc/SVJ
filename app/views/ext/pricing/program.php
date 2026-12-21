@@ -9,7 +9,7 @@ $maxPct = $tiers ? max($tiers) : 0;
 $exampleSell = (int) (ceil($std * 1.5 / 100) * 100);   // příklad ceny pro SVJ; cenu určuje partner
 $op = operator();
 ?>
-<section class="wrap lp-section lp-page-head no-print">
+<section class="wrap lp-section lp-page-head ds-pruh no-print">
   <p class="crumbs"><a href="<?= url('/pro-spravce') ?>">← Pro správce domů</a></p>
   <h1>Partnerský program pro správcovské firmy</h1>
   <p class="lead">Spravujete domy? Nabídněte svým SVJ web domu pod svou správou. Portál pro Vás je zdarma, za weby platíte jednou fakturou s množstevní slevou a SVJ účtujete svou cenu.</p>

@@ -1,6 +1,6 @@
 <?php /* Veřejná dokumentace API pro dodavatele (web služby /api). */
 $contact = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : ''; ?>
-<section class="wrap lp-section lp-page-head">
+<section class="wrap lp-section lp-page-head ds-pruh">
   <h1>API pro dodavatele</h1>
   <p class="lead">Plňte web domu daty přímo ze svého programu: <strong>odečty měřidel</strong> (odečtové firmy), <strong>předpisy záloh, pohledávky a platby</strong> (účetní programy a správcovské firmy), <strong>aktuality</strong> a přehled <strong>závad</strong>. Vlastníci pak vše vidí na webu svého domu a v telefonu.</p>
   <p><a class="btn" href="<?= url('/api/openapi.json') ?>">Popis OpenAPI 3.1 (JSON)</a><?php if ($contact !== ''): ?> <span class="muted">Dotazy: <?= e($contact) ?></span><?php endif ?></p>

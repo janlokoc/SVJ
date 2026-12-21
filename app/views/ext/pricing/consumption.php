@@ -5,7 +5,7 @@ $open = pset('signup_open') === '1';
 $std = edition_price('standard');
 ?>
 <?php $shots = is_file(__DIR__ . '/../../../../assets/landing/odecty-sprava.jpg') && is_file(__DIR__ . '/../../../../assets/landing/odecty-telefon.jpg'); ?>
-<section class="lpx-hero<?= $shots ? '' : ' lpx-hero-plain' ?>">
+<section class="lpx-hero ds-pruh<?= $shots ? '' : ' lpx-hero-plain' ?>">
   <div class="wrap<?= $shots ? ' lpx-hero-grid' : '' ?>">
     <div class="lpx-hero-text">
     <p class="lpx-eyebrow lpx-law">Povinnost nejpozději od ledna 2027</p>

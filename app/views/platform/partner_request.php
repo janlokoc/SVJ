@@ -1,7 +1,7 @@
 <?php /* Žádost správcovské firmy o partnerský účet (/pro-spravce/ucet). Schvaluje provozovatel v konzoli → Partneři. */ ?>
 <div class="wrap page narrow">
-  <p class="lpx-eyebrow"><a href="<?= url('/pro-spravce') ?>">Pro správcovské firmy</a></p>
-  <h1>Žádost o partnerský účet</h1>
+  <header class="page-head ds-pruh"><p class="lpx-eyebrow"><a href="<?= url('/pro-spravce') ?>">Pro správcovské firmy</a></p>
+  <h1>Žádost o partnerský účet</h1></header>
   <?php if (!empty($done)): ?>
     <div class="card">
       <h2 class="h-small">Děkujeme, žádost máme</h2>

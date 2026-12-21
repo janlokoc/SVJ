@@ -4,7 +4,7 @@ $feat = compare_features();
 $vatLabel = ['incl' => 's DPH', 'excl' => 'bez DPH', 'final' => 'neplátce DPH – cena konečná', 'unknown' => 'DPH na webu neuvedeno'];
 $kc = fn(?int $n) => $n === null ? '–' : money_czk($n);
 ?>
-<section class="wrap lp-section lp-page-head">
+<section class="wrap lp-section lp-page-head ds-pruh">
   <h1>Srovnání s jinými službami pro SVJ</h1>
   <p class="lead">Kolik stojí web nebo portál pro dům s <?= COMPARE_UNITS ?> jednotkami a co kdo podle svého webu nabízí. U každé služby uvádíme zdroj a kdy jsme údaje ověřili.</p>
   <p class="hint">Údaje jsme převzali z veřejných webů dodavatelů (naposledy ověřeno <?= e(compare_month_label(compare_oldest_check())) ?>). Služby jsme nezkoušeli v ostrém provozu – srovnáváme to, co dodavatelé uvádějí. Ceny se mohou změnit; platí vždy ceník dodavatele. Najdete-li nepřesnost, napište nám<?= pset('contact_email') !== '' ? ' na <a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>' : '' ?> a opravíme ji.</p>

@@ -4,7 +4,7 @@ $open = pset('signup_open') === '1';
 $lim = fn(string $ed, string $k) => function_exists('pset_int') ? pset_int('lim_' . $ed . '_' . $k, 0, 10000000) : 0;
 $shot = is_file(__DIR__ . '/../../../../assets/landing/zapis.jpg');
 ?>
-<section class="lpx-hero<?= $shot ? '' : ' lpx-hero-plain' ?>">
+<section class="lpx-hero ds-pruh<?= $shot ? '' : ' lpx-hero-plain' ?>">
   <div class="wrap<?= $shot ? ' lpx-hero-grid' : '' ?>">
     <div class="lpx-hero-text">
       <p class="lpx-eyebrow">Umělá inteligence pro SVJ</p>
