@@ -332,3 +332,10 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .demo-bar :is(.demo-back, .demo-house a) { color: var(--db-ink); }
 .in-admin .demo-bar .btn-ghost { color: var(--db-ink); border-color: color-mix(in srgb, var(--db-ink) 45%, transparent); background: transparent; }
 .in-admin .demo-bar .demo-as select { background-color: color-mix(in srgb, var(--db-ink) 14%, var(--db-bg)); color: var(--db-ink); }
+
+/* Patička v administraci stejně klidná jako na webu domu: nadpisy sloupců běžným písmem, odkazy bez podtržení. */
+.in-admin .site-footer { background: transparent; border-top: 1px solid var(--line); font-size: .92rem; }
+.in-admin .footer-title { font: 600 1.05rem var(--font); letter-spacing: -.02em; }
+.in-admin .footer-head { text-transform: none; letter-spacing: 0; font-size: .92rem; color: var(--ink); }
+.in-admin .footer-cols a { font-weight: 500; color: var(--muted); text-decoration: none; }
+.in-admin .footer-cols a:hover { color: var(--ink); text-decoration: underline; }

@@ -141,6 +141,9 @@ body:not(.in-admin) .page > .page-head .page-help-q { background: transparent; c
 body:not(.in-admin) .page > .page-head .page-help > summary:hover .page-help-q, body:not(.in-admin) .page > .page-head .page-help[open] .page-help-q { border-color: var(--band-ink); background: color-mix(in srgb, var(--band-ink) 14%, transparent); }
 body:not(.in-admin) .page > .page-head .page-help > summary:focus-visible .page-help-q { outline-color: var(--band-ink); }
 body:not(.in-admin) .page > .page-head .page-help-body { color: var(--ink); }
+body:not(.in-admin) .page > .page-head .page-help-body :is(.muted, .hint, .eyebrow) { color: var(--muted); }   /* v bílé bublině ne světlý text ze záhlaví */
+/* Otevřená nápověda stránky musí ležet nad obsahem pod záhlavím (záhlaví je vlastní vrstva kvůli šikmému pruhu). */
+body:not(.in-admin) .page > .page-head:has(.page-help[open]) { z-index: 5; }
 body:not(.in-admin) .page > .page-head.row { gap: .9rem 1.25rem; }
 /* Stránky bez pruhu (přihlášení, chybová stránka): velký nadpis na klidné ploše */
 body:not(.in-admin) .page.auth { padding-top: clamp(2rem, 7vw, 4.5rem); }
