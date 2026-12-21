@@ -10,7 +10,7 @@
 <?= favicon_links() ?>
 <link rel="apple-touch-icon" href="<?= asset('icon-sluzba-180.png') ?>">
 <meta name="apple-mobile-web-app-title" content="<?= e(pset('service_name')) ?>">
-<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>">
+<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><link rel="stylesheet" href="<?= asset('ds-pro.css') ?>">
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <body class="in-admin pro-shell">

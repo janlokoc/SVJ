@@ -8,7 +8,7 @@
 <?php if (!empty($refreshTo)): /* pokračování do domu po přihlášení (přepínač domů) – obyčejná navigace, ne přesměrování formuláře */ ?><meta http-equiv="refresh" content="0;url=<?= e($refreshTo) ?>"><?php endif ?>
 <title><?= e(($title ?? '') . ' · Partnerský portál · ' . pset('service_name')) ?></title>
 <link rel="icon" href="<?= asset('favicon.svg') ?>" type="image/svg+xml">
-<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>">
+<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><link rel="stylesheet" href="<?= asset('ds-pro.css') ?>">
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <body class="in-admin pro-shell">
