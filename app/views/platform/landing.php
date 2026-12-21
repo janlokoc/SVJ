@@ -69,8 +69,8 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
 <?php /* Zákonné povinnosti výboru v edici Zdarma (12/2026), na černé ploše. Znění předpisů: LANDING_DUTIES_VERIFIED. */ ?>
 <section class="uv-sec uv-dark" id="povinnosti">
   <div class="uv-in">
-    <h2>Zákonné povinnosti výboru, které web pohlídá. Zdarma.</h2>
-    <p class="uv-sub">K tomu web domu s aktualitami a dokumenty pro vlastníky, hlášení závad, úkoly a usnesení výboru a úplná záloha dat ke stažení. I to je zdarma.</p>
+    <h2>Zákonné povinnosti výboru, které web pohlídá</h2>
+    <p class="uv-sub">K tomu web domu s aktualitami a dokumenty pro vlastníky, hlášení závad, úkoly a usnesení výboru a úplná záloha dat ke stažení.</p>
     <ul class="uv-duties">
       <?php foreach (landing_free_duties() as [$dWhat, $dWhen, $dLaw, $dWeb, $dLink]): ?>
       <li><p class="uv-when"><?= e($cap($dWhen)) ?></p>

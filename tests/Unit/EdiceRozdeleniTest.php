@@ -101,7 +101,8 @@ final class EdiceRozdeleniTest extends TestCase
         $hero = mb_strtolower(substr($s, 0, (int) strpos($s, 'id="zacatek"')) . implode(' ', array_map(fn($d) => $d[0] . ' ' . $d[3], landing_free_duties())));
         $this->assertStringContainsString('class="uv-try"', $s);
         $this->assertLessThan(strpos($s, 'id="povinnosti"'), (int) strpos($s, 'class="uv-try"'), 'hledání v rejstříku je nad výčtem');
-        $this->assertStringContainsString('<h2>Zákonné povinnosti výboru, které web pohlídá. Zdarma.</h2>', $s);
+        $this->assertStringContainsString('<h2>Zákonné povinnosti výboru, které web pohlídá</h2>', $s);
+        $this->assertStringNotContainsString('I to je zdarma', $s, 'že je to zdarma, říká nadpis úvodu; oddíl to neopakuje');
         foreach (['revize' => 'revize', 'ukoly' => 'úkoly', 'vyuctovani' => 'vyúčtování služeb', 'zaloha' => 'úplná záloha'] as $f => $t) {
             $this->assertStringContainsString($t, $hero);
             $this->assertArrayNotHasKey($f, PLAN_FEATURES, "úvod slibuje $f zdarma");
