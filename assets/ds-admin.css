@@ -328,3 +328,11 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .help-list li a:hover { text-decoration: underline; }
 .in-admin fieldset { border-color: var(--hair); border-radius: 14px; }
 .in-admin fieldset legend { font-weight: 600; letter-spacing: -.01em; }
+
+/* Pruh ukázky v administraci a portálu: v tmavém režimu nesmí být světlý (stejné jako na webu domu). */
+.in-admin .demo-bar { --db-bg: var(--ink); --db-ink: var(--bg); background: var(--db-bg); color: var(--db-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .in-admin .demo-bar { --db-bg: var(--surface-2); --db-ink: var(--ink); } }
+:root[data-theme="dark"] .in-admin .demo-bar { --db-bg: var(--surface-2); --db-ink: var(--ink); }
+.in-admin .demo-bar :is(.demo-back, .demo-house a) { color: var(--db-ink); }
+.in-admin .demo-bar .btn-ghost { color: var(--db-ink); border-color: color-mix(in srgb, var(--db-ink) 45%, transparent); background: transparent; }
+.in-admin .demo-bar .demo-as select { background-color: color-mix(in srgb, var(--db-ink) 14%, var(--db-bg)); color: var(--db-ink); }

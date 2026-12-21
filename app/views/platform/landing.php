@@ -93,7 +93,7 @@ $tiles = [
     ['pro-obyvatele', '', 'Pro obyvatele', 'muj-byt.jpg', 'Stránka Můj byt v telefonu obyvatele: záloha, platby a odečty jeho jednotky',
         'Každý vidí to, co se týká jeho: aktuality, dokumenty, odečty své jednotky a svá hlášení závad. Web jde dát na plochu telefonu jako aplikace.', '/funkce/komunikace', 'Komunikace se sousedy', 'phone'],
     ['pro-vybor', '', 'Pro výbor', 'rok-vyboru.jpg', 'Rok výboru: závěrka, vyúčtování, shromáždění a revize na časové ose',
-        'Po přihlášení vidíte kokpit: co na Vás čeká tento týden a co web hlídá sám. Rok výboru ukáže závěrku, vyúčtování, shromáždění a revize na časové ose.', '/funkce', 'Všechny funkce a šablony vzhledu', 'wide'],
+        'Po přihlášení vidíte kokpit: co na Vás čeká tento týden a co web hlídá sám. Rok výboru ukáže závěrku, vyúčtování, shromáždění a revize na časové ose.', '/funkce', 'Všechny funkce a barvy webu', 'wide'],
 ]; ?>
 <section class="uv-sec uv-grey" id="ukazka">
   <div class="uv-in">
