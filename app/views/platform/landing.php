@@ -22,7 +22,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
     <?php /* Úvod (12/2026, návrh schválený provozovatelem): jedno sdělení a jedna akce. Sdělení: web pro výbory je zdarma.
        Akce: najít své SVJ a založit web; hledání domu je první krok registrace. Ukázka je vedlejší odkaz. */ ?>
     <h1>Web pro výbor SVJ. <span>Zdarma.</span></h1>
-    <p class="uv-lead">Pohlídá zákonné povinnosti výboru: shromáždění, vyúčtování služeb, měsíční informaci o spotřebě, revize a další. Bez platební karty a bez časového omezení.</p>
+    <p class="uv-lead"><strong>Proč je to zdarma?</strong> Zákonné povinnosti výboru jsou základ a zůstanou zdarma. Provoz platí domy, které si časem koupí vyšší edici.</p>
     <?php if ($open): /* Náhled podle IČO: návštěvník uvidí svůj dům dřív, než cokoli vyplní (app/ext/nahled_lib.php, assets/app.js). Bez skriptu formulář vede do registrace. */ ?>
     <form class="uv-try" method="get" action="<?= url('/registrace') ?>" data-try="<?= url('/registrace/nahled') ?>" data-try-search="<?= url('/registrace/ares') ?>" data-hero-form>
       <label for="try-q">Začněte svým domem: zadejte IČO, nebo ulici a obec</label>
@@ -164,12 +164,14 @@ $tiles = [
       <?php endforeach ?>
     </div>
     <div class="uv-why">
-      <div><h3>Proč je to zdarma?</h3>
-        <p>Zákonné povinnosti výboru jsou základ a zůstanou zdarma. Provoz platí domy, které si časem koupí vyšší edici.</p></div>
-      <div><h3>Cena nezávisí na počtu bytů</h3>
-        <p><strong>Příklad: dům se 30 byty.</strong> U nás Zdarma 0 Kč, nebo Standard <?= money_czk(edition_price('standard')) ?> ročně.</p></div>
+      <?php /* Cena placených edic: do N jednotek paušál, nad to přirážka za jednotku (konzole → Ceník a edice). Úvod říká totéž co ceník. */
+      $sizeNote = function_exists('price_size_note') ? price_size_note('standard') : ''; ?>
+      <div><h3>Co je v edici Zdarma</h3>
+        <p>Pohlídá zákonné povinnosti výboru: shromáždění, vyúčtování služeb, měsíční informaci o spotřebě, revize a další. Bez platební karty a bez časového omezení.</p></div>
+      <div><h3><?= $sizeNote !== '' ? 'Cena podle velikosti domu' : 'Jedna cena pro celý dům' ?></h3>
+        <p><strong>Příklad: dům se 30 byty.</strong> U nás Zdarma 0 Kč, nebo Standard <?= money_czk(edition_price('standard', 30)) ?> ročně.<?= $sizeNote !== '' ? ' Standard: ' . e($sizeNote) . '.' : '' ?></p></div>
     </div>
-    <p class="uv-fine">Web začne v edici Zdarma; placenou edici si pak v administraci <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby. Cena nezávisí na počtu bytů<?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>.</p>
+    <p class="uv-fine">Web začne v edici Zdarma; placenou edici si pak v administraci <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby. <?= $sizeNote !== '' ? 'Do ' . price_flat_units() . ' jednotek je cena pro celý dům stejná' : 'Cena je pro celý dům stejná' ?><?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>.</p>
     <p class="uv-fine uv-partner-note"><strong>Spravujete víc domů?</strong> Partnerský portál pro správcovské firmy je zdarma – platíte jen za weby domů, a ty Vám platí jednotlivá SVJ. <a href="<?= url('/pro-spravce') ?>">Jak to funguje</a></p>
     <?php if (vat_payer()): ?><p class="vat-note"><?= e(vat_note()) ?></p><?php endif ?>
   </div>
@@ -199,7 +201,7 @@ $tiles = [
       <button class="uv-btn" type="submit">Založit web zdarma</button>
     </form>
     <ul class="uv-assure">
-      <li>Zdarma pro dům jakékoli velikosti</li>
+      <li><?php if (function_exists('free_max_units') && free_max_units() > 0): ?>Zdarma pro domy do <?= free_max_units() ?> jednotek<?php else: ?>Zdarma pro dům jakékoli velikosti<?php endif ?></li>
       <li>Bez platební karty</li>
       <li>Hotovo za pár minut</li>
       <li>Data si kdykoli stáhnete</li>

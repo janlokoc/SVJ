@@ -35,7 +35,8 @@ final class UvodZdarmaTest extends TestCase
         $this->assertStringContainsString('<section class="uv-hero">', $src);
         $hero = substr($src, strpos($src, '<section class="uv-hero">'), strpos($src, 'id="povinnosti"') - strpos($src, '<section class="uv-hero">'));
         $this->assertStringContainsString('<h1>Web pro výbor SVJ. <span>Zdarma.</span></h1>', $hero);
-        $this->assertStringContainsString('Pohlídá zákonné povinnosti výboru', $hero);
+        $this->assertStringContainsString('Proč je to zdarma?', $hero);
+        $this->assertStringContainsString('Pohlídá zákonné povinnosti výboru', $src);
         $this->assertStringContainsString('Proč je to zdarma?', $src);
         $this->assertStringContainsString('Provoz platí domy', $src);
         $this->assertStringNotContainsString('hobby', $src, 'slovo „hobby“ na úvodu není (rozhodnutí provozovatele 12/2026)');

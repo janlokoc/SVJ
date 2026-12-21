@@ -34,14 +34,18 @@ final class LandingToneTest extends TestCase
         $this->assertSame(1, substr_count((string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pricing/ai.php'), 'OAuth'), 'jen v jednom odstavci pro ty, kdo je hledají');
     }
 
-    /** Důvod, proč je web zdarma, je v ceníku na úvodu; částky placených edic jsou jen tam (rozhodnutí provozovatele 12/2026). */
+    /** Důvod, proč je web zdarma, je hned v úvodu; částky placených edic jsou jen v ceníku a úvod neslibuje cenu bez ohledu na velikost domu (rozhodnutí provozovatele 12/2026). */
     public function testWhyFreeIsInPricingAndPricesComeFromCode(): void
     {
         $src = $this->src();
         $price = substr($src, strpos($src, 'id="cenik"'));
-        $this->assertStringContainsString('<h3>Proč je to zdarma?</h3>', $price);
-        $this->assertStringContainsString('Provoz platí domy', $price);
         $hero = substr($src, 0, strpos($src, 'id="povinnosti"'));
+        $this->assertStringContainsString('<strong>Proč je to zdarma?</strong>', $hero);
+        $this->assertStringContainsString('Provoz platí domy', $hero);
+        $this->assertSame(1, substr_count($src, 'Proč je to zdarma?'));
+        $this->assertStringContainsString('Pohlídá zákonné povinnosti výboru', $price);
+        $this->assertStringNotContainsString('nezávisí na počtu bytů', $src, 'ceník má přirážku za jednotky nad paušál');
+        $this->assertStringContainsString("price_size_note('standard')", $price);
         $this->assertStringNotContainsString('edition_price(', $hero, 'úvod nemluví o cenách placených edic');
         $this->assertStringContainsString("edition_price(\$ek)", $price, 'částky se neopisují ručně');
         $this->assertStringContainsString('bez DPH', $price);
