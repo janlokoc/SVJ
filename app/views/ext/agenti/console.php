@@ -22,6 +22,10 @@ $dt = fn($s) => $s ? e(substr((string) $s, 8, 2) . '. ' . substr((string) $s, 5,
     <?php else: ?>
       <p class="empty">Nic ke schválení. Agent Vydání připraví souhrn, jakmile bude na stagingu něco hotového.</p>
     <?php endif ?>
+    <form method="post" action="<?= url('/agenti/spojeni') ?>" class="actions"><?= csrf_field() ?>
+      <button class="btn btn-ghost" type="submit">Otestovat spojení s GitHubem</button>
+      <span class="hint">Nic nespustí. Ověří název repozitáře a token, které tlačítko „Nasadit do produkce“ používá.</span>
+    </form>
     <?php if ($releases): ?>
       <details class="zar-item"><summary>Předchozí vydání</summary>
         <ul class="plain">

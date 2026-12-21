@@ -260,4 +260,42 @@ final class AgentiTest extends TestCase
         pq("INSERT INTO agent_runs (agent, status, summary, created_at) VALUES ('hlidaci','needs_you','starší než týden',?)", [date('Y-m-d H:i:s', time() - 8 * 86400)]);
         $this->assertSame(2, agents_waiting(), 'běh starší než 7 dní se nepočítá');
     }
+
+    /** Kontrola spojení řekne, co přesně je špatně, nic nespouští a token nevypíše. */
+    public function testReleaseCheckNamesTheCause(): void
+    {
+        $calls = [];
+        $codes = [];
+        $GLOBALS['RELEASE_HTTP'] = function (string $m, string $u, ?array $b) use (&$calls, &$codes) {
+            $calls[] = $m . ' ' . $u;
+            return [array_shift($codes), '{"full_name":"Vlastnik/Repo"}'];
+        };
+        try {
+            $GLOBALS['RELEASE_CONFIG'] = ['repo' => 'https://github.com/a/b', 'github_token' => 'tajny-token'];
+            [$ok, $msg] = release_check();
+            $this->assertFalse($ok);
+            $this->assertStringContainsString('nemá tvar vlastník/název', $msg);
+            $this->assertSame([], $calls, 'se špatným názvem se GitHub nevolá');
+
+            $GLOBALS['RELEASE_CONFIG'] = ['repo' => 'vlastnik/repo', 'github_token' => 'tajny-token'];
+            foreach ([[[404], 'špatně název'], [[401], 'neplatný'], [[200, 404], 'Actions: Read and write']] as [$seq, $needle]) {
+                $codes = $seq;
+                [$ok, $msg] = release_check();
+                $this->assertFalse($ok);
+                $this->assertStringContainsString($needle, $msg);
+                $this->assertStringNotContainsString('tajny-token', $msg);
+            }
+            $codes = [200, 200];
+            [$ok, $msg] = release_check();
+            $this->assertTrue($ok);
+            $this->assertStringContainsString('Vlastnik/Repo', $msg);
+            foreach ($calls as $c) {
+                $this->assertStringStartsWith('GET ', $c, 'kontrola jen čte');
+            }
+            $view = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/agenti/console.php');
+            $this->assertStringContainsString("url('/agenti/spojeni')", $view);
+        } finally {
+            unset($GLOBALS['RELEASE_HTTP'], $GLOBALS['RELEASE_CONFIG']);
+        }
+    }
 }

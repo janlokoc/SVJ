@@ -239,12 +239,48 @@ function release_approve(int $id): ?string
 function release_http_hint(int $code): string
 {
     return match (true) {
-        $code === 404 => 'GitHub s tímto tokenem repozitář nevidí: v storage/config.php zkontrolujte název repozitáře (vlastník/název) a u tokenu, že má vybraný tento repozitář a oprávnění „Actions: Read and write“.',
+        $code === 404 => 'Tlačítko „Otestovat spojení s GitHubem“ níže řekne přesnou příčinu. GitHub s tímto tokenem repozitář nevidí: v storage/config.php zkontrolujte název repozitáře (vlastník/název) a u tokenu, že má vybraný tento repozitář a oprávnění „Actions: Read and write“.',
         $code === 401 => 'Token v storage/config.php je neplatný nebo mu skončila platnost. Vytvořte nový.',
         $code === 403 => 'Tokenu chybí oprávnění „Actions: Read and write“ k tomuto repozitáři.',
         $code === 0 => 'Server se ke GitHubu nedostal. Zkuste to za chvíli znovu.',
         default => 'Zkontrolujte token v storage/config.php.',
     };
+}
+
+/**
+ * Kontrola spojení s GitHubem pro tlačítko vydání (konzole → Agenti): nic nespouští, jen čte. Řekne, jestli je špatně
+ * název repozitáře, token, nebo jeho přístup. Token se nikdy nevypisuje. Vrací [v pořádku?, text pro provozovatele].
+ */
+function release_check(): array
+{
+    $c = $GLOBALS['RELEASE_CONFIG'] ?? (app_config()['release'] ?? []);
+    $repo = (string) ($c['repo'] ?? '');
+    $token = (string) ($c['github_token'] ?? '');
+    if ($repo === '' && $token === '') {
+        return [false, 'V storage/config.php chybí řádek \'release\' s názvem repozitáře a tokenem (postup: Co je potřeba zařídit → Nasazení tlačítkem v konzoli).'];
+    }
+    if (preg_match('~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~', $repo) !== 1) {
+        return [false, 'Název repozitáře v storage/config.php nemá tvar vlastník/název (je tam „' . mb_substr($repo, 0, 80) . '“). Nepatří tam celá adresa ani .git.'];
+    }
+    if ($token === '') {
+        return [false, 'V storage/config.php chybí token (github_token).'];
+    }
+    $api = 'https://api.github.com/repos/' . $repo;
+    [$code, $body] = release_http('GET', $api, null, $token);
+    if ($code !== 200) {
+        return [false, match (true) {
+            $code === 0 => 'Server se ke GitHubu nedostal. Zkuste to za chvíli znovu.',
+            $code === 401 => 'GitHub token odmítl jako neplatný: je špatně zkopírovaný, smazaný, nebo mu skončila platnost. Vytvořte nový a uložte ho do storage/config.php.',
+            $code === 404 => 'GitHub repozitář „' . $repo . '“ s tímto tokenem nenašel. Buď je v storage/config.php špatně název (má být přesně vlastník/název z adresy repozitáře), nebo token tento repozitář nemá vybraný.',
+            default => 'GitHub odpověděl na dotaz na repozitář „' . $repo . '“ kódem ' . $code . '. Zkuste to za chvíli; pokud to trvá, vytvořte nový token.',
+        }];
+    }
+    $name = (string) (json_decode($body, true)['full_name'] ?? $repo);
+    [$wf] = release_http('GET', $api . '/actions/workflows/vydani.yml', null, $token);
+    if ($wf !== 200) {
+        return [false, 'Repozitář „' . $name . '“ GitHub s tokenem vidí, ale k workflow vydani.yml token nepustil (kód ' . $wf . '). U tokenu chybí tento repozitář v Repository access nebo oprávnění „Actions: Read and write“.'];
+    }
+    return [true, 'Název repozitáře („' . $name . '“) i token jsou v pořádku a workflow vydani.yml GitHub vidí. Právo spouštět se dá ověřit jen skutečným spuštěním: pokud tlačítko „Nasadit do produkce“ přesto selže, má token u Actions jen čtení – nastavte „Actions: Read and write“ a v Repository access vyberte tento repozitář.'];
 }
 
 function release_reject(int $id, string $note): void

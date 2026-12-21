@@ -8,6 +8,12 @@ if ($PATH === '/agenti' && $METHOD === 'GET') {
         'pending' => release_pending(), 'releases' => release_list(8), 'cfg' => release_config(), 'live' => function_exists('meeting_live_anywhere') && meeting_live_anywhere()]);
     exit;
 }
+if ($PATH === '/agenti/spojeni' && $METHOD === 'POST') {
+    [$ok, $msg] = release_check();
+    flash($msg, $ok ? 'ok' : 'error');
+    platform_log('Vydání', 'kontrola spojení s GitHubem – ' . ($ok ? 'v pořádku' : 'chyba'));
+    redirect('/agenti');
+}
 if ($PATH === '/agenti/vydani' && $METHOD === 'POST') {
     $id = (int) post('id');
     if (post('akce') === 'nasadit') {
