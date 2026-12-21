@@ -1,2 +1,178 @@
 /* Nový vzhled (12/2026) – Partnerský portál a konzole provozovatele (body.pro-shell): to, co je navíc proti administraci domu.
-   Načítá se za style.css; barvy jen přes proměnné z :root (--bg, --surface, --surface-2, --ink, --muted, --line, --primary, --primary-hover, --on-primary, --soft, --accent, --radius, --radius-lg). */
+   Načítá se za style.css a ds-admin.css; barvy jen přes proměnné z :root (--bg, --surface, --surface-2, --ink, --muted, --line,
+   --primary, --primary-hover, --on-primary, --soft, --accent, --radius, --radius-lg). Barvu rámu určuje data-look na <html>
+   (konzole grafit, portál petrolej). Obecné díly (menu, karty, formuláře, tabulky, štítky) jsou v ds-admin.css – tady nejsou. */
+
+/* ---------- Rám: horní lišta, drobečky, pruh ukázky ---------- */
+.pro-shell .admin-brand strong { letter-spacing: -.015em; }
+.pro-shell .admin-brand small { color: var(--primary); font-weight: 600; }
+.pro-shell .admin-queue { display: inline-block; margin-left: .35rem; padding: 0 .45em; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .74rem; line-height: 1.5; }
+.pro-shell .console-foot { padding-block: 1.25rem 1.5rem; margin-top: 1rem; border-top: 1px solid var(--line); font-size: .92rem; }
+.pro-shell .console-foot > a { color: var(--muted); text-decoration: none; }
+.pro-shell .console-foot > a:hover { color: var(--primary); text-decoration: underline; }
+.pro-shell .console-2fa { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); font-weight: 400; }
+.pro-shell .console-2fa a { font-weight: 600; white-space: nowrap; }
+.pro-shell .demo-bar { font-size: .9rem; }
+.pro-shell .demo-bar .wrap { width: min(1500px, 100% - 2rem); padding-block: .5rem; }
+.pro-shell .demo-bar .btn { border-radius: 999px; }
+
+/* ---------- Záhlaví stránky: velký nadpis, klidný text pod ním ---------- */
+.pro-shell .page { padding-block: clamp(1.25rem, 2.5vw, 2.25rem) 3rem; }
+.pro-shell .page-head { margin-bottom: 1.5rem; }
+.pro-shell .page-head h1 { font-size: clamp(2rem, 1.45rem + 2.2vw, 3.1rem); line-height: 1.04; letter-spacing: -.038em; }
+.pro-shell .page-head .lead { font-size: 1.05rem; line-height: 1.5; max-width: 68ch; margin-top: .6rem; }
+.pro-shell .page-head.row { align-items: flex-end; }
+.pro-shell .page > h2 { margin-top: 2.25rem; }
+.pro-shell .page > h3 { margin-top: 1.75rem; }
+.pro-shell .page > .hint + h2, .pro-shell .page > .hint + h3 { margin-top: 2rem; }
+
+/* ---------- Kokpit v dlaždicích (konzole i přehled partnera) ---------- */
+.pro-shell .kok { gap: .9rem; margin: .5rem 0 2.25rem; }
+.pro-shell .kok > .card { border: 0; box-shadow: none; border-radius: var(--radius-lg); padding: clamp(1.2rem, 2.4vw, 1.75rem); margin: 0; min-width: 0; }
+.pro-shell .kok .dsh-card-head h2 { font-size: 1.35rem; letter-spacing: -.025em; }
+.pro-shell .kok-wait .dsh-card-head { margin-bottom: .5rem; }
+.pro-shell .kok-list li { padding: .8rem 0; }
+.pro-shell .kok-list a { font-size: 1.02rem; text-decoration: none; color: var(--ink); }
+.pro-shell .kok-list a:hover { color: var(--primary); text-decoration: underline; }
+.pro-shell .kok-due { padding: .12rem .6rem; border-radius: 999px; background: var(--bg); font-size: .8rem; font-weight: 600; }
+.pro-shell .kok-ok { font-size: 1.1rem; font-weight: 600; }
+/* Cesta k zákazníkovi: šest dlaždic s jedním číslem; poslední (platí) nese barvu. */
+.pro-shell .kok > .kok-path { background: transparent; padding: 0; border-radius: 0; display: flex; flex-direction: column; }
+.pro-shell .kok-path .dsh-card-head { padding: .2rem .2rem 0; flex-wrap: wrap; }
+.pro-shell .kok-path .dsh-card-head h2 { font-size: 1.05rem; letter-spacing: -.015em; }
+.pro-shell .kok-path .dsh-card-head a { font-weight: 500; }
+.pro-shell .kok-path-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .9rem; margin: .7rem 0 .6rem; flex: 1; }
+.pro-shell .kok-path-steps li { align-content: start; gap: .2rem; padding: 1.1rem 1.15rem 1.2rem; border-radius: var(--radius-lg); background: var(--surface); }
+.pro-shell .kok-path-steps li:nth-child(4n+2), .pro-shell .kok-path-steps li:nth-child(4n+3) { background: var(--soft); }
+.pro-shell .kok-path-steps li:last-child { background: var(--primary); color: var(--on-primary); }
+.pro-shell .kok-path-steps li:last-child small { color: inherit; opacity: .8; }
+.pro-shell .kok-path-steps strong { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.9rem); font-weight: 600; line-height: 1; letter-spacing: -.04em; margin-bottom: .35rem; }
+.pro-shell .kok-path-steps span { font-size: .95rem; line-height: 1.25; }
+.pro-shell .kok-path .hint { margin: 0; padding-inline: .2rem; }
+.pro-shell .kok-watch > summary { font-size: 1.05rem; font-weight: 600; letter-spacing: -.015em; cursor: pointer; }
+@media (min-width: 1100px) {
+  .pro-shell .kok:has(.kok-path) { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: stretch; }
+  .pro-shell .kok:has(.kok-path) .kok-path-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pro-shell .kok:has(.kok-path) .kok-watch { grid-column: 1 / -1; }
+}
+@media (max-width: 1099px) { .pro-shell .kok-path-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .pro-shell .kok-path-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .pro-shell .kok-path-steps li { padding: .9rem 1rem 1rem; border-radius: var(--radius); }
+  .pro-shell .kok-due { justify-self: start; margin-top: .25rem; }
+}
+
+/* Čísla pod kokpitem: Služba v číslech (konzole), Domy v číslech a Domy ve správě (portál), čísla ve Statistikách. */
+.pro-shell .kok-stats-h { font-size: 1.35rem; letter-spacing: -.025em; margin: 0 0 .9rem; }
+.pro-shell .ov-numbers, .pro-shell .dash-tiles, .pro-shell .partner-stats, .pro-shell .stats-kpi { gap: .9rem; }
+.pro-shell .ov-numbers { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 1rem; }
+.pro-shell .ov-num, .pro-shell .dash-tile, .pro-shell .partner-stats .stat, .pro-shell .stats-kpi li {
+  border: 0; box-shadow: none; border-radius: var(--radius-lg); background: var(--surface); padding: 1.25rem 1.35rem 1.35rem; min-width: 0; }
+.pro-shell .ov-num { gap: .25rem; align-content: start; }
+.pro-shell .ov-num span, .pro-shell .partner-stats .stat span { color: var(--muted); font-size: .92rem; font-weight: 600; }
+.pro-shell .ov-num strong, .pro-shell .dash-num, .pro-shell .partner-stats .stat strong, .pro-shell .stats-kpi strong {
+  display: block; font: 600 clamp(2.1rem, 1.6rem + 1.6vw, 3rem)/1 var(--display); letter-spacing: -.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pro-shell .ov-num small { font-size: .88rem; }
+.pro-shell .ov-num:nth-child(2), .pro-shell .partner-stats .stat:nth-child(2) { background: var(--soft); }
+.pro-shell a.ov-num, .pro-shell a.dash-tile { transition: background-color .15s; }
+.pro-shell a.ov-num:hover, .pro-shell a.dash-tile:hover { background: var(--soft); }
+.pro-shell a.ov-num:nth-child(2):hover { background: var(--surface-2); }
+.pro-shell .dash-tile { gap: .2rem; }
+.pro-shell .dash-num { margin-bottom: .3rem; }
+.pro-shell .dash-label { font-weight: 600; line-height: 1.25; }
+.pro-shell .dash-sub { color: var(--muted); font-size: .88rem; }
+.pro-shell .dash-tile.is-bad { border: 0; background: var(--accent-soft); }
+.pro-shell .dash-tile.is-bad .dash-num { color: var(--accent); }
+.pro-shell a.dash-tile.is-bad:hover { background: color-mix(in srgb, var(--accent-soft) 80%, var(--accent)); }
+.pro-shell .partner-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pro-shell .partner-stats .stat { gap: .45rem; }
+.pro-shell .stats-kpi { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.pro-shell .stats-kpi li { font-size: .92rem; line-height: 1.35; }
+.pro-shell .stats-kpi strong { font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.4rem); margin-bottom: .45rem; }
+.pro-shell .stats-kpi li strong ~ strong { display: inline; font-size: 1.15rem; letter-spacing: -.02em; }
+@media (max-width: 899px) { .pro-shell .ov-numbers, .pro-shell .partner-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .pro-shell .ov-numbers, .pro-shell .dash-tiles, .pro-shell .partner-stats, .pro-shell .stats-kpi { gap: .6rem; }
+  .pro-shell .dash-tiles, .pro-shell .stats-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pro-shell .ov-num, .pro-shell .dash-tile, .pro-shell .partner-stats .stat, .pro-shell .stats-kpi li { padding: 1rem 1.05rem 1.1rem; border-radius: var(--radius); }
+}
+
+/* ---------- Marketingový trychtýř (Statistiky → Návštěvnost) ---------- */
+.pro-shell .mfunnel-verdict { font-size: 1.15rem; line-height: 1.45; color: var(--muted); max-width: 68ch; }
+.pro-shell .mfunnel { gap: .5rem; margin-bottom: 1rem; }
+.pro-shell .mfunnel-row { grid-template-columns: minmax(10rem, 15rem) 5.5rem minmax(0, 1fr) minmax(12rem, 17rem); gap: .3rem 1.25rem; padding: .95rem 1.25rem; border: 0; border-radius: var(--radius); background: var(--surface); }
+.pro-shell .mfunnel-name strong { font-size: 1.05rem; letter-spacing: -.015em; }
+.pro-shell .mfunnel-name small, .pro-shell .mfunnel-note { font-size: .88rem; line-height: 1.35; }
+.pro-shell .mfunnel-n { font: 600 2rem/1 var(--display); letter-spacing: -.04em; }
+.pro-shell .mfunnel-bar { height: 1.75rem; }
+.pro-shell .mfunnel-track { fill: var(--surface-2); }
+.pro-shell .mfunnel-fill { fill: var(--primary); rx: .5px; ry: 2.4px; }
+.pro-shell .mfunnel-row.is-leak { border: 0; background: var(--accent-soft); }
+.pro-shell .mfunnel-row.is-leak .mfunnel-fill { fill: var(--accent); opacity: 1; }
+.pro-shell .mfunnel-row.is-leak .mfunnel-n, .pro-shell .mfunnel-leak { color: var(--accent); }
+.pro-shell .mfunnel-row.is-now { border: 0; background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.pro-shell .mfunnel-detail > summary { font-weight: 600; color: var(--ink); }
+.pro-shell .stats-funnel li { border: 0; border-radius: var(--radius); padding: .8rem 1.25rem; }
+.pro-shell .stats-funnel-n { font: 600 1.6rem/1.1 var(--display); letter-spacing: -.03em; }
+.pro-shell .stats-funnel li.is-leak { border: 0; background: var(--accent-soft); }
+@media (max-width: 760px) {
+  .pro-shell .mfunnel-row { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .9rem; padding: .9rem 1rem; }
+  .pro-shell .mfunnel-name { grid-column: 1; }
+  .pro-shell .mfunnel-n { grid-column: 2; grid-row: 1; font-size: 1.8rem; text-align: right; align-self: start; }
+  .pro-shell .mfunnel-bar, .pro-shell .mfunnel-note { grid-column: 1 / -1; }
+  .pro-shell .mfunnel-bar { height: 1.1rem; }
+}
+
+/* ---------- Stránky portálu ---------- */
+.pro-shell .cal-month { font-size: 1.35rem; letter-spacing: -.025em; margin: 2rem 0 .7rem; }
+.pro-shell .cal-item { border: 0; border-radius: var(--radius); padding: .75rem 1.1rem; }
+.pro-shell .cal-item.is-late { border: 0; background: var(--accent-soft); }
+.pro-shell .cal-item.is-late .cal-date { color: var(--accent); }
+.pro-shell .cal-date { font-variant-numeric: tabular-nums; }
+.pro-shell .is-active-sort { font-weight: 700; color: var(--ink); text-decoration: none; }
+.pro-shell .dash-houses td:first-child { min-width: 9rem; }
+
+/* ---------- Stránky konzole ---------- */
+.pro-shell .set-tabs, .pro-shell .console-tabs { margin: 1.1rem 0 1.4rem; }
+.pro-shell .set-where { border-radius: 12px; padding: .6rem .9rem; color: var(--muted); }
+.pro-shell .set-where strong { color: var(--ink); }
+.pro-shell .todo-list li { border-radius: var(--radius); padding: .7rem 1rem; }
+/* Prodej a kontakty: cíl jako tmavá dlaždice, kroky cesty jako dlaždice s číslem */
+.pro-shell .sales-goal { border: 0; border-radius: var(--radius-lg); padding: clamp(1.2rem, 2.4vw, 1.75rem); background: var(--primary); color: var(--on-primary); }
+.pro-shell .sales-goal h2, .pro-shell .sales-goal h3, .pro-shell .sales-goal a, .pro-shell .sales-goal .muted, .pro-shell .sales-goal small { color: inherit; }
+.pro-shell .sales-goal .stat-num { color: inherit; font-size: clamp(2.2rem, 1.7rem + 1.8vw, 3.2rem); letter-spacing: -.04em; }
+.pro-shell .sales-goal progress { accent-color: var(--on-primary); height: .5rem; }
+.pro-shell .sales-funnel { gap: .9rem; }
+.pro-shell .sales-step { border: 0; border-radius: var(--radius-lg); padding: 1.15rem 1.25rem 1.25rem; font-weight: 600; line-height: 1.3; }
+.pro-shell .sales-step .stat-num { font: 600 clamp(2rem, 1.6rem + 1.4vw, 2.7rem)/1 var(--display); letter-spacing: -.04em; margin-bottom: .4rem; }
+.pro-shell .sales-step small { font-weight: 400; }
+@media (max-width: 600px) { .pro-shell .sales-funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .pro-shell .sales-step { border-radius: var(--radius); padding: 1rem 1.05rem 1.1rem; } }
+/* Agenti: rychlá navigace po agentech a sekce každého agenta */
+.pro-shell .agent-nav { gap: .45rem; margin: 1.25rem 0 .9rem; }
+.pro-shell .agent-nav a { padding: .4rem .9rem; background: var(--surface); border-color: transparent; font-size: .95rem; }
+.pro-shell .agent-nav a:hover { background: var(--soft); color: var(--primary); }
+.pro-shell .agent-nav a.is-stuck { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+.pro-shell .agent-card h2 { font-size: 1.5rem; letter-spacing: -.03em; }
+.pro-shell .agent-card.is-stuck { border-color: var(--line); }
+.pro-shell .agent-stuck { border: 0; border-radius: 12px; background: var(--accent-soft); padding: .7rem 1rem; }
+
+/* ---------- Přihlášení a obnova hesla: jeden klidný sloupec, velký nadpis ---------- */
+.pro-shell .site-header { position: static; background: transparent; border-bottom: 0; backdrop-filter: none; }
+.pro-shell .site-header .header-row { min-height: 64px; }
+.pro-shell .site-header .brand-mark { width: 30px; height: 22px; }
+.pro-shell .site-header .brand-text strong { font-size: 1.05rem; letter-spacing: -.015em; }
+.pro-shell .console-back { border: 0; background: transparent; box-shadow: none; color: var(--muted); font-weight: 500; padding-inline: .4rem; }
+.pro-shell .console-back:hover { background: transparent; color: var(--primary); }
+.pro-shell .page.auth { padding-block: clamp(1.5rem, 7vh, 5rem) 3rem; }
+.pro-shell .auth-card { width: min(100%, 420px); padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+.pro-shell .auth-card h1 { font-size: clamp(2.4rem, 1.8rem + 3vw, 3.5rem); line-height: 1.02; letter-spacing: -.04em; margin-bottom: .35em; }
+.pro-shell .auth-card > p { color: var(--muted); }
+.pro-shell .auth-card > p strong { color: var(--ink); }
+.pro-shell .auth-card .form { margin-top: 1.5rem; }
+.pro-shell .auth-card .form input:not([type="checkbox"]):not([type="radio"]) { background: var(--surface); min-height: 50px; }
+.pro-shell .auth-card .form .btn-big, .pro-shell .auth-card .form > .btn { width: 100%; justify-content: center; }
+.pro-shell .auth-card .hint { margin-top: 1.1rem; }
+.pro-shell .auth-card .card-soft { margin-top: 1.5rem; padding: 1.25rem; border-radius: var(--radius); background: var(--surface); border: 0; }
+.pro-shell .auth-card .card-soft h2 { font-size: 1.15rem; }
+.pro-shell .auth-card details { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.pro-shell .auth-card details > summary { cursor: pointer; font-weight: 600; }
