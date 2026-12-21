@@ -18,6 +18,7 @@ final class VatNoteFootnoteTest extends TestCase
         $this->assertStringNotContainsString('background', $m[1]);
         $this->assertStringNotContainsString('font-weight: 600', $m[1]);
         $l = (string) file_get_contents($root . '/app/views/platform/landing.php');
-        $this->assertGreaterThan(strpos($l, 'lpx-partner-note'), strpos($l, 'class="vat-note"'), 'na úvodní stránce až na konci ceníku');
+        $this->assertStringContainsString('uv-partner-note', $l);
+        $this->assertGreaterThan((int) strpos($l, 'uv-partner-note'), strpos($l, 'class="vat-note"'), 'na úvodní stránce až na konci ceníku');
     }
 }

@@ -22,18 +22,24 @@ final class UvodTlacitkaTest extends TestCase
         $js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js');
         $this->assertStringContainsString('a[href*="/registrace"], [data-final-cta]', $js);
         $this->assertStringContainsString('pastHero && up && seen.size === 0', $js);
-        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
-        $this->assertStringContainsString('.lpx-sticky.is-shown { transform: none; }', $css);
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/ds-sluzba.css');
+        $this->assertStringContainsString('.uv-sticky.is-shown { transform: none; }', $css);
+        $this->assertStringContainsString('.uv-sticky { display: none; }', $css, 'na počítači lišta není');
+        $this->assertStringContainsString('class="uv-sticky" data-sticky-cta hidden', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php'));
         $this->assertStringNotContainsString('body.has-sticky-cta', $css, 'lišta neposouvá obsah stránky');
     }
 
-    /** Srovnání s konkurencí 12/2026: příklad ceny, řádek důvěry hned za povinnostmi, video zpět na úvodu, výzva v popisu. */
+    /** Srovnání s konkurencí 12/2026: příklad ceny, řádek důvěry, video zpět na úvodu, výzva v popisu.
+     *  Od nového vzhledu (maketa schválená 12/2026) řádek důvěry uzavírá stránku v černém závěru. */
     public function testLandingFromCompetitorComparison(): void
     {
         $l = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
         $this->assertStringContainsString('Zdarma pro dům jakékoli velikosti', $l);
         $this->assertStringContainsString('Příklad: dům se 30 byty', $l);
-        $this->assertLessThan(strpos($l, 'id="zacatek"'), strpos($l, 'id="duvera"'), 'důvěra je hned za povinnostmi');
+        $this->assertGreaterThan(strpos($l, 'id="otazky"'), strpos($l, 'id="duvera"'), 'řádek důvěry uzavírá stránku');
+        foreach (['Data uložená v EU', 'Každé SVJ má vlastní oddělenou databázi', 'Úplnou zálohu webu stáhnete v každé edici, i ve Zdarma'] as $t) {
+            $this->assertStringContainsString($t, $l);
+        }
         $this->assertGreaterThan(strpos($l, 'id="ukazka"'), strpos($l, '_video.php'));
         $this->assertStringContainsString('Založte web zdarma.', PLATFORM_SEO_PAGES['/'][1]);
     }
