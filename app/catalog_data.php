@@ -185,9 +185,9 @@ return [
             'gain' => 'Obsah ze starého webu nebo ze zálohy převedete přes AI asistenta, nebo ho převedeme za Vás.'],
     ],
     'Vzhled, bezpečnost a data' => [
-        ['key' => 'vzhled', 'plan' => 'sablony', 'name' => 'Šablony, barvy a logo', 'for' => ['vybor'], 'admin' => [],
+        ['key' => 'vzhled', 'plan' => 'sablony', 'name' => 'Barvy webu a logo', 'for' => ['vybor'], 'admin' => [],
             'problem' => 'Web domu vypadá jako formulář úřadu.',
-            'gain' => 'Vlastní vzhled a logo domu; v Premium deset šablon a deset barev.'],
+            'gain' => 'Deset barev webu a vlastní logo domu; světlý i tmavý režim podle zařízení návštěvníka.'],
         ['key' => 'zaloha', 'name' => 'Záloha ke stažení', 'for' => ['vybor'], 'admin' => ['/admin/zaloha'],
             'problem' => 'Data domu jsou zavřená u dodavatele webu.',
             'gain' => 'Úplnou zálohu včetně dokumentů si stáhnete kdykoli – data patří domu.'],

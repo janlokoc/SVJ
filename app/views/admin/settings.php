@@ -43,27 +43,17 @@
   <?= house_set_form_close('jednotky', $saved) ?>
   <?php foreach ((array) ($GLOBALS['EXT_SETTINGS'] ?? []) as $extSettings): /* části modulů s vlastním formulářem (app/ext/*_lib.php: $GLOBALS['EXT_SETTINGS'][] = šablona), záložka Dům */ ?><div class="set-part" data-group="dum"><?php require $extSettings; ?></div><?php endforeach ?>
   <?= house_set_form_open('vzhled', true) ?>
-    <p class="h-small">Šablona</p>
-    <?php if (plan_managed() && !plan_has('sablony')): ?><p class="callout">V edici <?= e(EDITIONS[plan_edition()]) ?> má web jeden pevný vzhled: šablonu Klasická a barvy Les, bez vlastního loga. Další šablony, barvy a logo jsou součástí edice Standard – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('sablony') === 'available' ? 'vyzkoušejte je na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'zkouška už skončila, přejděte na Standard' ?></a>.</p><?php endif ?>
-    <?php $plusOk = !plan_managed() || plan_has('vzhledy-plus'); if (!$plusOk && plan_has('sablony')): ?><p class="callout">Šablony a barvy se štítkem Premium patří do edice Premium – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('vzhledy-plus') === 'available' ? 'vyzkoušejte je na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'přejděte na Premium' ?></a>. Bez zkoušky nebo Premium je vybrat nejde – nic se samo nezapne ani nezaplatí.</p><?php endif ?>
-    <?php if ($plusOk === false && (in_array(site('style'), PREMIUM_STYLES, true) || in_array(site('look'), PREMIUM_LOOKS, true))): ?><p class="hint">Web teď používá šablonu <?= e(explode(' – ', STYLES[site_style_used()])[0]) ?> a barvy <?= e(explode(' – ', LOOKS[site_look_used()])[0]) ?>.</p><?php endif ?>
-    <div class="look-cards" role="radiogroup" aria-label="Šablona webu">
-      <?php foreach (STYLES as $style => $label): $look = isset(LOOKS[site('look')]) ? site('look') : 'les'; $miniName = site('title'); ?>
-        <label class="look-card"><input type="radio" name="site_style" value="<?= $style ?>"<?= site_style_used() === $style ? ' checked' : '' ?><?= !$plusOk && in_array($style, PREMIUM_STYLES, true) ? ' disabled' : '' ?>><?php require __DIR__ . '/../platform/_mini.php'; ?><span><?= e($label) ?><?= !$plusOk && in_array($style, PREMIUM_STYLES, true) ? ' <span class="plan-tag">Premium</span>' : '' ?></span></label>
-      <?php endforeach ?>
-    </div>
-    <p class="h-small">Barvy</p>
-    <div class="look-picker" role="radiogroup" aria-label="Barvy webu">
+    <p class="h-small">Barva webu</p>
+    <?php $lookFree = plan_managed() && !plan_has('sablony'); if ($lookFree): ?><p class="callout">V edici <?= e(EDITIONS[plan_edition()]) ?> má web barvu Les. Dalších devět barev a vlastní logo jsou od edice Standard – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('sablony') === 'available' ? 'vyzkoušejte je na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'zkouška už skončila, přejděte na Standard' ?></a>.</p><?php endif ?>
+    <div class="look-picker" role="radiogroup" aria-label="Barva webu">
       <?php foreach (LOOKS as $k => $label): ?>
-        <label class="look look-<?= $k ?>"><input type="radio" name="site_look" value="<?= $k ?>"<?= site_look_used() === $k ? ' checked' : '' ?><?= !$plusOk && in_array($k, PREMIUM_LOOKS, true) ? ' disabled' : '' ?>><span class="look-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e($label) ?></span><?= plan_managed() && !plan_has('sablony') && $k !== 'les' ? '<span class="plan-tag look-tag">' . (in_array($k, PREMIUM_LOOKS, true) ? 'Premium' : 'Standard') . '</span>' : (!$plusOk && in_array($k, PREMIUM_LOOKS, true) ? '<span class="plan-tag look-tag">Premium</span>' : '') ?></label>
+        <label class="look look-<?= $k ?>" data-look="<?= $k ?>"><input type="radio" name="site_look" value="<?= $k ?>"<?= site_look_used() === $k ? ' checked' : '' ?><?= $lookFree && $k !== 'les' ? ' disabled' : '' ?>><span class="look-swatch" aria-hidden="true"><i></i><i></i></span><span><?= e($label) ?></span></label>
       <?php endforeach ?>
     </div>
-    <p class="h-small">Styl</p>
-    <label class="check"><input type="checkbox" name="site_glass" value="1"<?= setting('site_glass') === '1' ? ' checked' : '' ?>> Glassy – průsvitné karty nad jemně barevným pozadím</label>
-    <label class="check"><input type="checkbox" name="site_festive" value="1"<?= setting('site_festive') === '1' ? ' checked' : '' ?>> Vánoční vzhled – řetěz světýlek pod hlavičkou a jemný sníh, jen od 1. 12. do 6. 1.</label>
+    <p class="hint">Barva platí pro tlačítka, odkazy a záhlaví stránek. Světlý nebo tmavý režim si volí každý návštěvník sám (v patičce webu, jinak podle svého zařízení) – vzorník ukazuje barvu v režimu, který máte právě Vy.</p>
+    <label class="check"><input type="checkbox" name="site_festive" value="1"<?= setting('site_festive') === '1' ? ' checked' : '' ?>> Vánoční výzdoba – řetěz světýlek pod hlavičkou a jemný sníh, jen od 1. 12. do 6. 1.</label>
     <p class="hint">Mimo toto období se nic neukazuje. Každý návštěvník si ozdoby může vypnout v patičce webu (Vánoce / Bez ozdob); kdo má v zařízení omezené animace, sníh nepadá.</p>
-    <p class="hint">Výchozí styl pro všechny. Každý si ho může u sebe přepnout v patičce webu (Klasický / Glassy). Kdo má v zařízení zapnuté omezení průhlednosti, nebo jeho prohlížeč průsvitnost neumí, uvidí klasický styl.</p>
-    <?php if (plan_managed() && !plan_has('sablony')): ?><p class="hint">Vlastní logo je součástí edice Standard.</p><?php else: ?>
+    <?php if ($lookFree): ?><p class="hint">Vlastní logo je součástí edice Standard.</p><?php else: ?>
     <label>Logo (PNG nebo JPG do 1 MB, nepovinné) <input type="file" name="logo" accept=".png,.jpg,.jpeg"></label>
     <?php if (setting('logo') !== ''): ?><p class="logo-current"><img src="<?= url('/logo') ?>?v=<?= e(substr(setting('logo'), 0, 8)) ?>" alt="Současné logo"> <label class="check"><input type="checkbox" name="logo_remove"> Odebrat logo</label></p><?php endif ?>
     <p class="hint">Logo nahradí znak domečků vlevo nahoře. Nejlépe vypadá čtvercový nebo široký obrázek s průhledným pozadím.</p><?php endif ?>

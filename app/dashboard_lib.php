@@ -46,9 +46,8 @@ function audit_detail_text(string $action, string $detail): string
     // oprávnění klíče API: „meters:write, units:read“ → „oprávnění: 2“ (plný výčet je u klíče v API a napojení)
     $detail = (string) preg_replace_callback('/\b[a-z]+:(?:read|write)(?:, [a-z]+:(?:read|write))*/', fn($m) => 'oprávnění: ' . (substr_count($m[0], ',') + 1), $detail);
     // hodnoty vzhledu: „more“ → „Moře“
-    $detail = (string) preg_replace_callback('/\b(site_look|site_style): (.*?)(?=;|$)/u', function ($m) {
-        $names = $m[1] === 'site_look' ? LOOKS : STYLES;
-        return $m[1] . ': ' . preg_replace_callback('/„([a-z]+)“/u', fn($v) => isset($names[$v[1]]) ? '„' . explode(' – ', $names[$v[1]])[0] . '“' : $v[0], $m[2]);
+    $detail = (string) preg_replace_callback('/\bsite_look: (.*?)(?=;|$)/u', function ($m) {
+        return 'site_look: ' . preg_replace_callback('/„([a-z]+)“/u', fn($v) => isset(LOOKS[$v[1]]) ? '„' . explode(' – ', LOOKS[$v[1]])[0] . '“' : $v[0], $m[1]);
     }, $detail);
     // klíče nastavení a sloupců: „site_look:“ → „barvy webu:“
     return (string) preg_replace_callback('/\b([a-z0-9]+(?:_[a-z0-9]+)+)(?=: )/', fn($m) => AUDIT_FIELDS[$m[1]] ?? str_replace('_', ' ', $m[1]), $detail);

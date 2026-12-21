@@ -1439,8 +1439,8 @@ function api_mcp_info_html(array $i): string
         $tools .= '<li><code>' . $h($t['name']) . '</code> – ' . $h($t['description']) . '</li>';
     }
     // Styl ze stylopisu webu (asset – stejné verzování jako ostatní stránky): vložený <style> zásada CSP (style-src 'self') blokuje.
-    // Barvy a šablona domu ano, osobní volba světlý/tmavý ne – odpověď se smí ukládat do sdílené mezipaměti (Cache-Control: public).
-    return '<!doctype html><html lang="cs" data-look="' . $h(site_look_used()) . '" data-style="' . $h(site_style_used()) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
+    // Barva domu ano, osobní volba světlý/tmavý ne – odpověď se smí ukládat do sdílené mezipaměti (Cache-Control: public).
+    return '<!doctype html><html lang="cs" data-look="' . $h(site_look_used()) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
         . '<title>MCP server webu domu</title><link rel="stylesheet" href="' . $h(asset('style.css')) . '"></head><body>'
         . '<main class="wrap page narrow prose"><h1>MCP server webu domu</h1>'
         . '<p>Tato adresa není stránka ke čtení, ale <strong>MCP server</strong> – rozhraní, kterým se k webu domu připojuje AI asistent (Claude, ChatGPT a další).</p>'

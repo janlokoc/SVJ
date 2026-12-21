@@ -48,11 +48,13 @@ final class ColorWeightTest extends TestCase
         $this->assertStringNotContainsString('btn-accent" href="<?= url(\'/admin\') ?>">Administrace', $layout);
     }
 
-    public function testSearchLinkIsReadableInColouredHeader(): void
+    public function testSearchLinkInheritsHeaderColour(): void
     {
-        // Chyba 12/2026: ve stylech s barevnou hlavičkou měl odkaz Hledat kontrast 1,7–1,9.
-        $this->assertStringContainsString('html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-link { color: var(--on-primary); }', self::css());
-        $this->assertStringContainsString('html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-quick { color: var(--on-primary);', self::css(), 'lupa v telefonu');
+        // Chyba 12/2026: v šablonách s barevnou hlavičkou (Věcná, Cedule) měl odkaz Hledat kontrast 1,7–1,9. Šablony zanikly
+        // s novým vzhledem; hlavička je neutrální a odkaz bere barvu textu hlavičky, lupa v telefonu barvu --ink.
+        $this->assertStringNotContainsString('[data-style=', self::css(), 'pravidla šablon v style.css už nejsou');
+        $this->assertMatchesRegularExpression('~\n\.search-link \{[^}]*color: inherit;~', self::css());
+        $this->assertMatchesRegularExpression('~\.js \.search-quick \{[^}]*color: var\(--ink\);~', self::css(), 'lupa v telefonu');
     }
 
     public function testDashboardNoticesAreNeutralRowsWithStripe(): void

@@ -95,8 +95,7 @@
     </div>
     <p class="hint">Jednotka se pak zobrazuje například jako 372A/5.</p>
     <div class="form-row">
-      <label>Šablona <select name="style"><?php foreach (STYLES as $k => $label): ?><option value="<?= $k ?>"<?= ($t['style'] ?? 'klasik') === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
-      <label>Barvy <select name="look"><?php foreach (LOOKS as $k => $label): ?><option value="<?= $k ?>"<?= $t['look'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
+      <label>Barva webu <select name="look"><?php foreach (LOOKS as $k => $label): ?><option value="<?= $k ?>"<?= $t['look'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
       <label>Jazyk webu <select name="lang"><?php foreach (LANGS as $k => $label): ?><option value="<?= $k ?>"<?= $t['lang'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
     </div>
     <?php if (($t['custom_domain'] ?? '') !== ''): /* vlastní doménu už nenabízíme; pole jen u webů, které ji mají */ ?>

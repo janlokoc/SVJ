@@ -332,8 +332,8 @@ final class PlanTest extends TestCase
         $this->assertTrue(plan_kept('platby'));
         $this->assertSame('on', plan_state('platby'), 'Standard zaplacený před přesunem má funkci do konce období');
         $this->assertSame('on', plan_state('rezervace'));
-        $this->assertFalse(plan_kept('vzhledy-plus'), 'nepřesunutá funkce se neponechává');
-        $this->assertSame('available', plan_state('vzhledy-plus'));
+        $this->assertFalse(plan_kept('vydaje'), 'nepřesunutá funkce se neponechává');
+        $this->assertSame('available', plan_state('vydaje'));
     }
 
     /** AI v ceně snížená ceníkem 2027: kdo zaplatil před změnou, má staré použití do konce zaplaceného období. */

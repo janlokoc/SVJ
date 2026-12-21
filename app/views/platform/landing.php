@@ -12,7 +12,7 @@ $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n,
 $editions = [
     'free' => ['Web domu a zákonné povinnosti výboru.', ['Veřejný web a část pro obyvatele', 'Kokpit výboru, revize, úkoly a zápis ze shromáždění', 'Měsíční informace o spotřebě z odečtů', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'AI a další služby z kreditu (1 kredit = 1 Kč)']],
     'standard' => ['Pro výbor, který chce pohodlí.', ['Upozornění do telefonu, autopilot výboru', 'Schůze výboru, smlouvy, opravy a plán oprav', 'Automatické odečty s hlídáním úniku vody', 'Rezervace, skupiny příjemců, naplánované zprávy', 'Aktuality automaticky v 5 jazycích']],
-    'premium' => ['Napojení a peníze.', ['Neomezená hlasování', 'Platby na jednotku s upomínkami, napojení na Fio banku, faktury a výdaje', 'Účetnictví, API, MCP a webhooky', 'Všech 10 šablon a 10 barev']],
+    'premium' => ['Napojení a peníze.', ['Neomezená hlasování', 'Platby na jednotku s upomínkami, napojení na Fio banku, faktury a výdaje', 'Účetnictví, API, MCP a webhooky']],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 ?>
@@ -121,7 +121,7 @@ $tiles = [
     ['shromazdeni', '', 'Shromáždění bez počítání na papíře', 'prezence-soucet.jpg', 'Prezence: přítomno 74 % hlasů, shromáždění je usnášeníschopné',
         'Web sečte podíly, spočítá výsledky hlasování a připraví zápis. Když se vlastníků nesejde dost, nabídne náhradní shromáždění nebo hlasování per rollam.', '/funkce/rozhodovani', 'Shromáždění a rozhodování podrobně' . (promo_video_ready() ? ', s krátkým videem' : '')],
     ['pro-vybor', '', 'Pro výbor', 'administrace.jpg', 'Kokpit výboru v administraci: co čeká na výbor a čtyři oblasti se semaforem',
-        'Po přihlášení vidíte kokpit: co na Vás čeká tento týden a co web hlídá sám. Rok výboru ukáže závěrku, vyúčtování, shromáždění a revize na časové ose.', '/funkce', 'Všechny funkce a šablony vzhledu'],
+        'Po přihlášení vidíte kokpit: co na Vás čeká tento týden a co web hlídá sám. Rok výboru ukáže závěrku, vyúčtování, shromáždění a revize na časové ose.', '/funkce', 'Všechny funkce a barvy webu'],
     ['pro-obyvatele', '', 'Pro obyvatele', is_file(__DIR__ . '/../../../assets/landing/muj-byt.jpg') ? 'muj-byt.jpg' : 'telefon.jpg', 'Stránka Můj byt v telefonu obyvatele: záloha, platby a odečty jeho jednotky',
         'Každý vidí to, co se týká jeho: aktuality, dokumenty, odečty své jednotky a svá hlášení závad. Web jde dát na plochu telefonu jako aplikace.', '/funkce/komunikace', 'Komunikace se sousedy'],
 ]; ?>

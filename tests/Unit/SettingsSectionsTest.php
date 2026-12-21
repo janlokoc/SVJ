@@ -14,11 +14,11 @@ final class SettingsSectionsTest extends TestCase
 {
     private const ROOT = __DIR__ . '/../..';
 
-    /** Pole formuláře před rozdělením (12/2026) – každé právě jednou. „sekce“ je skryté pole, které vypisuje house_set_form_open(). */
+    /** Pole formuláře před rozdělením (12/2026) – každé právě jednou; site_style a site_glass zanikly s novým vzhledem. „sekce“ je skryté pole, které vypisuje house_set_form_open(). */
     private const FIELDS = ['account', 'address', 'ai_assistant_data', 'ai_docread', 'ai_enabled', 'ai_house_context', 'ai_model', 'ai_resident_cap', 'ai_residents',
         'ai_translate', 'forum_note', 'ico', 'intro', 'invite_by_tenants', 'invite_days', 'invite_enabled', 'invite_kind', 'invite_max', 'logo',
         'logo_remove', 'mail_from', 'mail_from_name', 'mail_reply_to', 'mail_tracking', 'meeting_negative', 'meeting_negative_ref', 'powered_hide', 'privacy_text', 'quorum_percent',
-        'site_accent', 'site_entrances', 'site_festive', 'site_full', 'site_glass', 'site_lang', 'site_look', 'site_name', 'site_style', 'site_tagline',
+        'site_accent', 'site_entrances', 'site_festive', 'site_full', 'site_lang', 'site_look', 'site_name', 'site_tagline',
         'site_title', 'site_unit_prefix', 'site_url', 'webmaster_email'];
 
     /** Části bez AI (testy běží bez AI) v pořadí na stránce. */
@@ -73,7 +73,7 @@ final class SettingsSectionsTest extends TestCase
     /** Všechny zaškrtávátka zapnutá a texty vyplněné – aby šlo poznat, že je uložení jiné části nevynulovalo. */
     private static function filled(): array
     {
-        $v = ['site_glass' => '1', 'site_festive' => '1', 'mail_tracking' => '1', 'invite_enabled' => '1', 'invite_by_tenants' => '1',
+        $v = ['site_festive' => '1', 'mail_tracking' => '1', 'invite_enabled' => '1', 'invite_by_tenants' => '1',
             'meeting_negative' => '1', 'meeting_negative_ref' => 'čl. VII odst. 5', 'powered_hide' => '1', 'quorum_percent' => '60',
             'site_name' => 'SVJ Zkouška', 'site_title' => 'Zkouška', 'mail_from' => 'vybor@zkouska.cz', 'mail_reply_to' => 'odpovedi@zkouska.cz',
             'address' => 'Zkušební 1, Brno', 'ico' => '12345678', 'privacy_text' => '## Zkušební text', 'invite_max' => '7', 'invite_days' => '21',
@@ -142,7 +142,8 @@ final class SettingsSectionsTest extends TestCase
         if (!(plan_managed() && !plan_has('sablony'))) {
             $this->assertStringContainsString('name="logo"', self::form($html, 'vzhled'));
         }
-        $this->assertSame(count(STYLES), substr_count($html, 'name="site_style"'));
+        $this->assertStringNotContainsString('name="site_style"', $html, 'šablony zanikly (12/2026)');
+        $this->assertStringNotContainsString('name="site_glass"', $html, 'styl Glassy zanikl (12/2026)');
         $this->assertSame(count(LOOKS), substr_count($html, 'name="site_look"'));
         $this->assertSame(count(FEATURES), substr_count($html, 'type="checkbox" name="features[]"'));
         // Modul Inzeráty (vlastní formulář) je v záložce Dům.
@@ -183,11 +184,11 @@ final class SettingsSectionsTest extends TestCase
     public function testCheckboxesAreSavedInTheirOwnPart(): void
     {
         $this->loginAs('admin');
-        self::set(['site_glass' => '0', 'mail_tracking' => '0', 'invite_enabled' => '0']);
-        house_settings_save(['sekce' => 'vzhled', 'site_style' => 'klasik', 'site_look' => 'les', 'site_glass' => '1', 'site_lang' => 'cs'], [], 'vzhled');
-        $this->assertSame(['site_glass' => '1', 'mail_tracking' => '0', 'invite_enabled' => '0'], self::current(['site_glass', 'mail_tracking', 'invite_enabled']));
+        self::set(['site_festive' => '0', 'mail_tracking' => '0', 'invite_enabled' => '0']);
+        house_settings_save(['sekce' => 'vzhled', 'site_look' => 'les', 'site_festive' => '1', 'site_lang' => 'cs'], [], 'vzhled');
+        $this->assertSame(['site_festive' => '1', 'mail_tracking' => '0', 'invite_enabled' => '0'], self::current(['site_festive', 'mail_tracking', 'invite_enabled']));
         house_settings_save(['sekce' => 'emaily', 'mail_from' => 'a@b.cz', 'mail_tracking' => 'on'], [], 'emaily');
-        $this->assertSame(['site_glass' => '1', 'mail_tracking' => '1', 'invite_enabled' => '0'], self::current(['site_glass', 'mail_tracking', 'invite_enabled']));
+        $this->assertSame(['site_festive' => '1', 'mail_tracking' => '1', 'invite_enabled' => '0'], self::current(['site_festive', 'mail_tracking', 'invite_enabled']));
         $this->assertSame('a@b.cz', setting('mail_from'));
     }
 
@@ -200,7 +201,7 @@ final class SettingsSectionsTest extends TestCase
             ['emaily', ['mail_from' => 'neni-email', 'mail_from_name' => 'Jiné'], 'Adresa odesílatele e-mailů nemá správný tvar.'],
             ['emaily', ['mail_from' => 'ok@ok.cz', 'mail_reply_to' => 'spatne@'], 'Adresa pro odpovědi na e-maily nemá správný tvar.'],
             ['nazev', ['site_name' => '', 'site_title' => 'Jiný'], 'Název společenství a krátký název na web nesmí být prázdné.'],
-            ['vzhled', ['site_style' => 'klasik', 'site_look' => 'les'], 'Logo musí být obrázek PNG nebo JPG do 1 MB.'],
+            ['vzhled', ['site_look' => 'les'], 'Logo musí být obrázek PNG nebo JPG do 1 MB.'],
         ];
         foreach ($cases as [$part, $post, $msg]) {
             $files = $part === 'vzhled' ? ['logo' => ['name' => 'logo.exe', 'size' => 10, 'error' => UPLOAD_ERR_OK, 'tmp_name' => '/nonexistent']] : [];
@@ -220,10 +221,10 @@ final class SettingsSectionsTest extends TestCase
         $this->assertSame('vybor@zkouska.cz', setting('mail_from'));
         // Neznámá část: nic se neuloží.
         foreach (['', 'xyz', 'ai'] as $bad) {
-            $r = house_settings_save(['sekce' => $bad, 'site_glass' => '0'], [], house_settings_post_part(['sekce' => $bad]));
+            $r = house_settings_save(['sekce' => $bad, 'site_festive' => '0'], [], house_settings_post_part(['sekce' => $bad]));
             $this->assertSame(['Neznámá část nastavení – nic se neuložilo.'], $r['errors'], $bad);
         }
-        $this->assertSame('1', setting('site_glass'));
+        $this->assertSame('1', setting('site_festive'));
     }
 
     public function testRulesKeptQuorumAndNegativeVoting(): void
@@ -235,20 +236,20 @@ final class SettingsSectionsTest extends TestCase
         $this->assertSame('50', setting('quorum_percent'), 'stanovy hranici snížit nesmí');
         $this->assertSame('0', setting('meeting_negative'), 'negativní hlasování jen s článkem stanov');
         $this->assertStringContainsString('jsme nezapnuli', $r['notes'][0]);
-        $this->assertSame('1', setting('site_glass'));
+        $this->assertSame('1', setting('site_festive'));
     }
 
     public function testFormerSingleFormStillSavesEverything(): void
     {
         $this->loginAs('admin');
         self::filled();
-        $post = ['sekce' => 'nazev', 'site_name' => 'SVJ Celé', 'site_title' => 'Celé', 'privacy_text' => '## Nový', 'mail_from' => 'novy@celé.cz', 'quorum_percent' => '55', 'site_glass' => '1'];
+        $post = ['sekce' => 'nazev', 'site_name' => 'SVJ Celé', 'site_title' => 'Celé', 'privacy_text' => '## Nový', 'mail_from' => 'novy@celé.cz', 'quorum_percent' => '55', 'site_festive' => '1'];
         $post['mail_from'] = 'novy@cele.cz';
         $this->assertNull(house_settings_post_part($post), 'stará otevřená stránka poslala celý formulář');
         $this->assertSame('nazev', house_settings_post_part(['sekce' => 'nazev', 'site_name' => 'x']));
         $r = house_settings_save($post, [], null);
         $this->assertSame([], $r['errors']);
-        $this->assertSame(['SVJ Celé', '## Nový', 'novy@cele.cz', '55', '1', '0'], array_values(self::current(['site_name', 'privacy_text', 'mail_from', 'quorum_percent', 'site_glass', 'mail_tracking'])));
+        $this->assertSame(['SVJ Celé', '## Nový', 'novy@cele.cz', '55', '1', '0'], array_values(self::current(['site_name', 'privacy_text', 'mail_from', 'quorum_percent', 'site_festive', 'mail_tracking'])));
     }
 
     public function testOpenTabFromAddressAndSaveReturnsToThePart(): void

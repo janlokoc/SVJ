@@ -10,7 +10,7 @@ if ((int) pq('SELECT COUNT(*) FROM super_admins')->fetchColumn() === 0) {
 visit_track($METHOD, $PATH);   // návštěvnost bez cookies a IP adres, jen součty (app/ext/navstevnost_lib.php, konzole → Návštěvnost webu)
 $open = pset('signup_open') === '1';
 $signup = $_SESSION['signup'] ?? [];
-// Registrace ve dvou krocích (12/2026): krok Vzhled vypadl – web začne se šablonou Klasická a barvami Les (v edici Zdarma
+// Registrace ve dvou krocích (12/2026): krok Vzhled vypadl – web začne s barvou Les (v edici Zdarma
 // jiné stejně nemá) a výbor si vzhled změní v Nastavení → Vzhled webu. Každý krok navíc část zájemců ztratí.
 $steps = ['/registrace' => 'Společenství', '/registrace/spravce' => 'Účet správce'];
 if ($PATH === '/registrace/vzhled') {
@@ -409,7 +409,7 @@ if (isset($steps[$PATH])) {
         $full = mb_substr(post('full'), 0, 200);
         $keepSlug = ($signup['name'] ?? '') === $name && !empty($signup['slug']) && slug_problem($signup['slug']) === null;
         $signup = ['name' => $name, 'slug' => $keepSlug ? $signup['slug'] : ($name !== '' ? prep_free_slug($name) : ''), 'address' => mb_substr(post('address'), 0, 200), 'ico' => $ico !== '' ? (string) ares_ico($ico) : '',
-            'full' => $full !== '' && $ico !== '' ? $full : '', 'look' => $signup['look'] ?? 'les', 'style' => $signup['style'] ?? 'klasik'];
+            'full' => $full !== '' && $ico !== '' ? $full : '', 'look' => $signup['look'] ?? 'les'];
         if (!$errors) {
             $_SESSION['signup'] = $signup;
             redirect('/registrace/spravce');
@@ -486,15 +486,13 @@ if (isset($steps[$PATH])) {
         if (!$errors) {
             $slug = $signup['slug'];
             $title = trim(preg_replace('/^(SVJ|Společenství vlastníků( jednotek)?)\s+/iu', '', $signup['name'])) ?: $signup['name'];
-            tenant_create(['slug' => $slug, 'name' => $signup['name'], 'title' => $title, 'full' => $signup['full'] ?? '', 'address' => $signup['address'], 'look' => isset(LOOKS[$signup['look'] ?? '']) ? $signup['look'] : 'les', 'style' => $signup['style'] ?? 'klasik',
+            tenant_create(['slug' => $slug, 'name' => $signup['name'], 'title' => $title, 'full' => $signup['full'] ?? '', 'address' => $signup['address'], 'look' => isset(LOOKS[$signup['look'] ?? '']) ? $signup['look'] : 'les',
                 'billing' => 1, 'terms_at' => date('Y-m-d H:i:s'), 'trial_ends' => '', 'owner_name' => $person, 'owner_email' => $email, 'note' => 'registrace z webu']);
             signup_extras($slug, $signup['name'], $email);
-            // Zvolená edice (Standard nebo Premium) běží rovnou na zkoušku; jinak jiná šablona než základní dostane zkoušku funkce.
+            // Zvolená edice (Standard nebo Premium) běží rovnou na zkoušku.
             if ($signupEdition !== '') {
                 edition_trial_start(tenant_row($slug), $signupEdition);
                 unset($_SESSION['signup_edition']);
-            } elseif (($signup['style'] ?? 'klasik') !== 'klasik') {
-                pq('INSERT INTO feature_trials (tenant, feature, started, ends) VALUES (?,?,?,?)', [$slug, 'sablony', date('Y-m-d'), date('Y-m-d', strtotime('+' . PLAN_TRIAL_DAYS . ' day'))]);
             }
             $pdo = tenant_pdo($slug);
             // Zakládající, který je zapsaný ve výboru, dostane i funkci (porovnává se jméno bez titulů).

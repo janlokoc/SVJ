@@ -275,9 +275,8 @@ oddělená data: vlastní databázi, soubory i přihlášení ve složce
    jazyk, značení jednotek), pozastavuje je a maže, vytváří jim první
    správce a vidí základní přehled. Do obsahu webů nevidí.
 
-Každé společenství si v Nastavení samo volí jednu z pěti šablon
-(Klasická, Moderní, Věcná, Novinová, Vlídná), k ní jednu z pěti
-barevných variant, logo,
+Každé společenství si v Nastavení samo volí jednu z deseti barevných
+variant webu (edice Zdarma má jen Les), logo,
 název, jazyk a to, které části menu se zobrazují. Web může běžet i na
 vlastní doméně společenství.
 
@@ -427,7 +426,6 @@ automatické vystavování (viz výše).
   Předplatné (nebo přímo kliknutím na ni v menu administrace) jednou na
   30 dní zdarma zapne. Sedm a dva dny před koncem přijde e-mail. Po
   skončení zůstanou data uložená a viditelná, funkce je jen pro čtení.
-  Web založený s jinou šablonou než Klasická ji dostane rovnou na zkoušku.
 - **Objednávka edice.** Správce v Předplatném klikne na „Objednat
   Standard/Premium“, dostane zálohovou fakturu s QR platbou (účet,
   částka, variabilní symbol) a po připsání platby ji hlavní správce
@@ -930,23 +928,25 @@ administrace hostingu (phpMyAdmin).
   postupně rozsvítí (při omezení pohybu v systému ne). Jinak se na stránce
   nic nehýbe. Barvy a písmo jsou v `assets/style.css` pod
   `[data-site="sluzba"]`, takže se nepletou do webů společenství.
-- **Písmo:** Archivo (nadpisy) a Atkinson Hyperlegible Next (text, navržené
-  pro dobrou čitelnost). Obě jsou uložená ve `assets/fonts` a šíří se pod
-  licencí SIL Open Font License 1.1 (texty licencí jsou vedle souborů písma).
-- **Šablony webů SVJ:** štítek nad nadpisem je obyčejná věta (jen Novinová
-  šablona si nechává verzálky), druhý řádek nadpisu (např. čísla popisná) je
-  klidný podnadpis, barva Les má místo krémové chladnější papír a hlubší
-  cihlovou. Tlačítka a odkazy jsou bez šipek.
+- **Písmo:** Inter pro celý web (služba i weby domů), Caveat jen pro podpis
+  rukou. Obě jsou uložená ve `assets/fonts` a šíří se pod licencí SIL Open
+  Font License 1.1 (texty licencí jsou vedle souborů písma). Soubory Figtree
+  a Fraunces zůstávají jen kvůli scéně videa (`tools/video/scena.html`).
 
-## Šablony a barvy podle edice
+## Barvy webu podle edice
 
-- **Zdarma:** šablona Klasická, pět barev.
-- **Standard:** pět šablon (Klasická, Moderní, Věcná, Novinová, Vlídná) a pět barev.
-- **Premium:** navíc pět šablon – Cedule, Panelák, Činžák, Čitelná (větší písmo a
-  kontrast pro starší sousedy), Vývěska – a pět barev (Nebe, Oliva, Petrolej,
-  Půlnoc, Malina). Funkce `vzhledy-plus` jde jako ostatní vyzkoušet na 30 dní.
-  Vybrat je jde i v nižší edici; web je začne používat, až budou dostupné
-  (`site_style_used()`, `site_look_used()`).
+Šablony vzhledu (Klasická, Moderní, Věcná…) a styl Glassy zanikly v 12/2026:
+web domu má jeden vzhled a deset barevných variant (`LOOKS`, `LOOK_COLORS`
+v `app/lib.php`, proměnné `--primary`, `--primary-hover`, `--on-primary`
+a `--soft` pod `[data-look]` v `assets/style.css`).
+
+- **Zdarma:** jedna barva (Les), bez vlastního loga.
+- **Standard a Premium:** všech deset barev a vlastní logo (funkce `sablony`
+  = „Barvy webu a logo“, jde vyzkoušet na 30 dní). Žádná barva není jen
+  v Premium; funkce `vzhledy-plus` je zrušená.
+- Barvu, kterou web opravdu použije, vrací `site_look_used()`. Ve Zdarma se
+  volba barvy neukládá; dřív zvolená barva zůstává v nastavení a vrátí se
+  s edicí Standard. Stará nastavení `site_style` a `site_glass` se nečtou.
 - **Ukázka:** v liště i na rozcestníku jde přepnout edici Zdarma / Standard /
   Premium (jen pro danou návštěvu), takže je vidět, co která edice umí.
 
@@ -985,7 +985,7 @@ app/schema.sql       struktura databáze (SQLite)
 app/schema.mysql.sql struktura databáze (MySQL / MariaDB)
 config.example.php   vzor nastavení databáze MySQL
 app/seed.json|php    výchozí obsah převzatý ze starého webu
-assets/              vzhled (CSS, JS, písma Fraunces a Figtree – licence OFL)
+assets/              vzhled (CSS, JS, písma Inter a Caveat – licence OFL)
 storage/             data (není v gitu)
 tools/               převod souborů ze starého webu
 ```

@@ -26,8 +26,8 @@ function onboarding_steps(): array
     $steps = [
         'udaje' => ['zaklad', 'Údaje společenství', 'Celý název, adresa a IČO se zobrazují v patičce, v kontaktech a na fakturách za web.',
             '/admin/nastaveni', 'Otevřít nastavení', setting('address') !== '' && setting('ico') !== '', true],
-        'vzhled' => ['zaklad', 'Vzhled a logo', 'Vyberte šablonu a barvu, případně nahrajte logo domu. Sousedé web poznají na první pohled.',
-            '/admin/nastaveni', 'Upravit vzhled', setting('logo') !== '', false],
+        'vzhled' => ['zaklad', 'Barva webu a logo', 'Vyberte barvu webu, případně nahrajte logo domu. Sousedé web poznají na první pohled.',
+            '/admin/nastaveni?cast=vzhled', 'Upravit vzhled', setting('logo') !== '', false],
         'overeni' => ['zaklad', 'Dvoufázové ověření správce', 'Účet správce vidí osobní údaje všech obyvatel. Druhý krok při přihlášení ho ochrání, i kdyby uniklo heslo.',
             '/muj-ucet#overeni', 'Zapnout ověření', (int) ($me['totp_enabled'] ?? 0) === 1, true],
         'prevod' => ['prevod', 'Obsah ze starého webu', 'Máte starší web nebo export z portálu správce? Převeďte ho sami s pomocí AI asistenta – zdarma, za pár minut. Pokud žádný starý web nemáte, krok přeskočte.',

@@ -448,11 +448,6 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   if (current && current.offsetTop > menu.clientHeight - 40) menu.scrollTop = current.offsetTop - menu.clientHeight / 2;
 })();
 
-// Výběr vzhledu: při změně barev se náhledy šablon přebarví hned
-document.querySelectorAll('.look-picker input[type=radio]').forEach((radio) => radio.addEventListener('change', () => {
-  radio.form.querySelectorAll('.look-cards .mini').forEach((m) => { m.dataset.look = radio.value; });
-}));
-
 // AI pomocník: pošle text z pole na server a výsledek do pole vloží; původní text jde vrátit
 document.querySelectorAll('.ai-box').forEach((box) => {
   const form = box.closest('form');

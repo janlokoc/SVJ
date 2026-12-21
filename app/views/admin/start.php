@@ -92,7 +92,7 @@ $stepCard = function (array $s) { ?>
     <ul class="st-later">
       <li><a href="<?= url('/muj-ucet#overeni') ?>">Dvoufázové ověření správce webu</a> – ochrana účtu, který vidí údaje všech obyvatel.</li>
       <li><a href="<?= url('/admin/uzivatele') ?>">Druhý správce webu</a> – zástup při dovolené nebo nemoci.</li>
-      <li><a href="<?= url('/admin/nastaveni') ?>">Vzhled a logo</a> – šablona, barvy, logo domu.</li>
+      <li><a href="<?= url('/admin/nastaveni') ?>">Vzhled a logo</a> – barva webu a logo domu.</li>
       <li><a href="<?= url('/admin/revize') ?>">Revize a kontroly</a> – web připomene termíny předem.</li>
     </ul>
     <p><a class="btn" href="<?= url('/admin') ?>">Přejít na přehled</a></p>

@@ -5,16 +5,15 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 
-/** Oprava: první dlaždice „Šest věcí…“ (bílý text) byla ve skleněném vzhledu na světlém podkladu nečitelná. */
+/** Kontrast a zalamování na úvodu a v hlavičce. Styl Glassy (data-ui="glass") zanikl 12/2026 – jeho pojistky už v CSS nejsou. */
 final class LandingContrastTest extends TestCase
 {
-    public function testHighlightedTileKeepsDarkBackgroundInGlassUi(): void
+    /** První dlaždice „Šest věcí…“ má bílý text na barvě webu; průsvitný styl, který ji dřív zesvětloval, už neexistuje. */
+    public function testHighlightedTileKeepsPrimaryBackground(): void
     {
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
-        $this->assertStringContainsString('.lp-unique li:first-child { background: var(--primary);', $css);
-        $this->assertSame(2, substr_count($css, 'html[data-ui="glass"] .lp-unique li:first-child { background:'), 'sklo i omezená průhlednost');
-        // Pravidlo pro dlaždici musí být až za obecným skleněným pravidlem (jinak ho přebije).
-        $this->assertGreaterThan(strpos($css, '.edition, .planned li, .lp-unique li, .chips a) {'), strpos($css, 'html[data-ui="glass"] .lp-unique li:first-child'));
+        $this->assertStringContainsString('.lp-unique li:first-child { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }', $css);
+        $this->assertStringNotContainsString('data-ui="glass"', $css, 'styl Glassy zanikl – žádné pravidlo ho nesmí vracet');
     }
 
     /** Oprava: ve formuláři jednotky bylo pole Plocha posunuté dolů vedle podílu s procenty pod polem. */
@@ -43,12 +42,11 @@ final class LandingContrastTest extends TestCase
         $this->assertStringContainsString('@media (min-width: 1101px) and (max-width: 1500px) { .user-link .user-id { display: none; } }', $css);
     }
 
-    /** Oprava: aktivní záložka v Nastavení služby (konzole) měla ve skleněném vzhledu bílý text na světlém podkladu a lepila se na kartu nad sebou. */
-    public function testActiveChipReadableInGlass(): void
+    /** Aktivní záložka má text v barvě --on-primary na --primary (kontrast variant hlídá LookVariantsTest) a nelepí se na kartu nad sebou. */
+    public function testActiveChipReadable(): void
     {
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
-        $this->assertSame(2, substr_count($css, 'html[data-ui="glass"] .chips a[aria-current] { background: var(--primary);'));
-        $this->assertGreaterThan(strpos($css, '.planned li, .lp-unique li, .chips a) {'), strpos($css, 'html[data-ui="glass"] .chips a[aria-current]'));
+        $this->assertStringContainsString('.chips a[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }', $css);
         $this->assertStringContainsString('.set-tabs { margin: 1rem 0 1.25rem; }', $css);
     }
 }

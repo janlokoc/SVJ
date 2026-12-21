@@ -409,7 +409,7 @@ $route('POST', '/obnova-hesla/([a-f0-9]{64})', $resetPassword);
 $route('GET', '/manifest.webmanifest', function () {
     header('Content-Type: application/manifest+json; charset=utf-8');
     header('Cache-Control: public, max-age=3600');
-    $color = LOOK_COLORS[site('look')] ?? LOOK_COLORS['les'];
+    $color = LOOK_COLORS[site_look_used()] ?? LOOK_COLORS['les'];   // barva, kterou web opravdu používá (Zdarma = Les)
     echo json_encode(['name' => site('name'), 'short_name' => mb_substr(site('title'), 0, 12), 'start_url' => url('/'), 'scope' => url('/'), 'display' => 'standalone', 'lang' => 'cs',
         'background_color' => '#ffffff', 'theme_color' => $color,
         'icons' => [['src' => asset('icon-192.png'), 'sizes' => '192x192', 'type' => 'image/png'], ['src' => asset('icon-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable']]],

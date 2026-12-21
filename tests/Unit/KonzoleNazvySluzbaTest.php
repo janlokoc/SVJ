@@ -117,12 +117,11 @@ final class KonzoleNazvySluzbaTest extends TestCase
         $this->assertGreaterThan(strpos($css, '.table td { padding'), strpos($css, '.table td[data-label="Dům"] { overflow-wrap: break-word; }'));
     }
 
-    /** Odkaz Hledat v barevné hlavičce (Věcná, Cedule) má barvu hlavičky na počítači i v rozbaleném menu telefonu. */
-    public function testSearchLinkReadableInColoredHeaderOnPhone(): void
+    /** Šablony s barevnou hlavičkou (Věcná, Cedule) zanikly 12/2026: odkaz Hledat bere barvu textu hlavičky všude, bez výjimek podle šablony. */
+    public function testSearchLinkHasNoTemplateSpecificColour(): void
     {
         $css = $this->file('assets/style.css');
-        $this->assertStringContainsString("\nhtml:is([data-style=\"vecna\"], [data-style=\"cedule\"]) .site-header .search-link { color: var(--on-primary); }", $css);
-        $this->assertStringNotContainsString('@media (min-width: 1101px) { html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-link', $css,
-            'dřív jen na počítači – na telefonu byl odkaz tmavý na zelené');
+        $this->assertStringNotContainsString('data-style', $css);
+        $this->assertMatchesRegularExpression('~\n\.search-link \{[^}]*color: inherit;~', $css);
     }
 }

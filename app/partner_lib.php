@@ -682,7 +682,7 @@ function partner_demo_ensure(): ?array
     }
     foreach (PARTNER_DEMO_HOUSES as $slug => [$name, $title, $address, $look]) {
         if (!tenant_row($slug)) {
-            tenant_create(['slug' => $slug, 'name' => $name, 'title' => $title, 'address' => $address, 'look' => $look, 'style' => 'modern', 'demo' => 2, 'note' => 'ukázka partnerského portálu, jen pro čtení']);
+            tenant_create(['slug' => $slug, 'name' => $name, 'title' => $title, 'address' => $address, 'look' => $look, 'demo' => 2, 'note' => 'ukázka partnerského portálu, jen pro čtení']);
             partner_demo_seed($slug);
         }
     }

@@ -39,6 +39,30 @@ final class EdiceRozdeleniTest extends TestCase
         $this->assertArrayNotHasKey('jazyky', PLAN_MOVED);
     }
 
+    /** Vzhled od 12/2026: šablony a styl Glassy zanikly, web má deset barev – Zdarma jednu (Les), dalších devět od Standardu. */
+    public function testLookIsOneColourInFreeAndTenFromStandard(): void
+    {
+        $this->assertSame(['standard', 'Barvy webu a logo'], array_slice(PLAN_FEATURES['sablony'], 0, 2));
+        $this->assertArrayNotHasKey('vzhledy-plus', PLAN_FEATURES, 'žádná barva není jen v Premium');
+        $this->assertSame([], PREMIUM_LOOKS);
+        $this->assertSame([], PREMIUM_STYLES);
+        $this->assertCount(10, LOOKS);
+        $root = dirname(__DIR__, 2);
+        $src = '';
+        foreach (['app/plan_lib.php', 'app/catalog_data.php', 'app/views/platform/_editions.php', 'app/views/platform/landing.php', 'app/views/platform/features.php',
+            'app/views/platform/pricing.php', 'app/views/admin/settings.php', 'app/views/admin/start.php', 'app/routes_onboarding.php', 'app/views/platform/tenant_form.php'] as $f) {
+            $src .= (string) file_get_contents($root . '/' . $f);
+        }
+        foreach (['vzhledy-plus', 'Glassy', '10 šablon', 'deset šablon', '3 šablony', 'Tři šablony', 'šablonu a barvu', 'šablona, barvy'] as $old) {
+            $this->assertStringNotContainsString($old, $src, $old);
+        }
+        $ed = (string) file_get_contents($root . '/app/views/platform/_editions.php');
+        $this->assertSame(2, substr_count($ed, 'Jedna barva webu (Les)') + substr_count($ed, '10 barev webu, vlastní logo'), 'Zdarma jedna barva, Standard deset');
+        $this->assertStringContainsString("'10 barev webu a logo, bez odkazu v patičce'", $ed, 'krátký výčet na úvodu');
+        $cat = array_column(catalog_flat(), null, 'key')['vzhled'];
+        $this->assertSame(['sablony', 'Barvy webu a logo'], [$cat['plan'], $cat['name']]);
+    }
+
     /** Služby z kreditu nesmí být zamčené edicí (pravidlo v CLAUDE.md). */
     public function testCreditServicesAreInEveryEdition(): void
     {

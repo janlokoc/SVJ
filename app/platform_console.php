@@ -28,7 +28,7 @@ $signIn = function (array $a): never {
 $tenantInput = function (array $t = []): array {
     $look = isset(LOOKS[post('look')]) ? post('look') : 'les';
     return array_merge($t, ['name' => post('name'), 'title' => post('title'), 'accent' => post('accent'), 'tagline' => post('tagline'), 'full' => post('full'), 'address' => post('address'),
-        'unit_prefix' => mb_substr(post('unit_prefix'), 0, 10), 'entrances' => post('entrances') !== '' ? post('entrances') : 'A', 'look' => $look, 'style' => isset(STYLES[post('style')]) ? post('style') : 'klasik',
+        'unit_prefix' => mb_substr(post('unit_prefix'), 0, 10), 'entrances' => post('entrances') !== '' ? post('entrances') : 'A', 'look' => $look,
         'lang' => isset(LANGS[post('lang')]) ? post('lang') : 'cs',
         'custom_domain' => strtolower(preg_replace('~^https?://|/.*$~', '', post('custom_domain'))), 'note' => post('note'), 'active' => isset($_POST['active']) ? 1 : 0,
         'billing' => isset($_POST['billing']) ? 1 : 0, 'trial_ends' => valid_date(post('trial_ends')) ? post('trial_ends') : '', 'paid_until' => valid_date(post('paid_until')) ? post('paid_until') : '', 'plan' => in_array(post('plan'), ['standard', 'premium'], true) ? post('plan') : '',
@@ -567,10 +567,10 @@ if (preg_match('~^/svj/([a-z0-9][a-z0-9-]{1,38})(/soubory|/soubor-nahrat|/soubor
         $new = $tenantInput($t);
         $errors = $tenantErrors($new);
         if (!$errors) {
-            pq('UPDATE tenants SET name = ?, title = ?, accent = ?, tagline = ?, "full" = ?, address = ?, unit_prefix = ?, entrances = ?, look = ?, style = ?, lang = ?, custom_domain = ?, note = ?, active = ?, billing = ?, trial_ends = ?, paid_until = ?, plan = ?, owner_name = ?, owner_email = ?, reminded = \'\' WHERE slug = ?',
-                [$new['name'], $new['title'], $new['accent'], $new['tagline'], $new['full'], $new['address'], $new['unit_prefix'], $new['entrances'], $new['look'], $new['style'], $new['lang'], $new['custom_domain'], $new['note'], $new['active'], $new['billing'], $new['trial_ends'], $new['paid_until'], $new['plan'] ?? '', $new['owner_name'], $new['owner_email'], $slug]);
+            pq('UPDATE tenants SET name = ?, title = ?, accent = ?, tagline = ?, "full" = ?, address = ?, unit_prefix = ?, entrances = ?, look = ?, lang = ?, custom_domain = ?, note = ?, active = ?, billing = ?, trial_ends = ?, paid_until = ?, plan = ?, owner_name = ?, owner_email = ?, reminded = \'\' WHERE slug = ?',
+                [$new['name'], $new['title'], $new['accent'], $new['tagline'], $new['full'], $new['address'], $new['unit_prefix'], $new['entrances'], $new['look'], $new['lang'], $new['custom_domain'], $new['note'], $new['active'], $new['billing'], $new['trial_ends'], $new['paid_until'], $new['plan'] ?? '', $new['owner_name'], $new['owner_email'], $slug]);
             // Název a vzhled se zapisují přímo do nastavení webu společenství (jeho správce je může dál měnit).
-            foreach (['name', 'title', 'accent', 'tagline', 'full', 'unit_prefix', 'entrances', 'look', 'style', 'lang'] as $k) {
+            foreach (['name', 'title', 'accent', 'tagline', 'full', 'unit_prefix', 'entrances', 'look', 'lang'] as $k) {
                 tenant_set($slug, 'site_' . $k, (string) $new[$k]);
             }
             tenant_set($slug, 'address', $new['address']);
@@ -585,7 +585,7 @@ if (preg_match('~^/svj/([a-z0-9][a-z0-9-]{1,38})(/soubory|/soubor-nahrat|/soubor
         http_response_code(422);
     } else {
         // Zobrazují se aktuální hodnoty z webu společenství (správce je mohl změnit).
-        foreach (['name', 'title', 'accent', 'tagline', 'full', 'unit_prefix', 'entrances', 'look', 'style', 'lang'] as $k) {
+        foreach (['name', 'title', 'accent', 'tagline', 'full', 'unit_prefix', 'entrances', 'look', 'lang'] as $k) {
             $t[$k] = $settings['site_' . $k] ?? $t[$k];
         }
         $t['address'] = $settings['address'] ?? $t['address'];

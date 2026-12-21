@@ -3,7 +3,7 @@ $cta = fn(string $class = 'btn btn-big') => $open ? '<a class="' . $class . '" h
 $ai = ai_configured();
 // Čím se web liší: věci, které výbor jinde skládá z několika nástrojů.
 $unique = [
-    ['Skutečný web domu, ne jen přihlašovací portál', 'Veřejná část s aktualitami, dokumenty a kontakty, kterou najde i vyhledávač. Až deset šablon a deset barevných variant a vlastní logo.'],
+    ['Skutečný web domu, ne jen přihlašovací portál', 'Veřejná část s aktualitami, dokumenty a kontakty, kterou najde i vyhledávač. Deset barevných variant a vlastní logo.'],
     ['Shromáždění bez počítání na papíře', 'Vlastníci potvrdí účast na webu a Vy předem vidíte, zda bude shromáždění usnášeníschopné. Plná moc a prezenční listina k tisku, po schůzi se zápis sestaví sám z účasti a hlasování.'],
     ['E-maily, u kterých víte, kdo je četl', 'Pozvánku rozešlete jedním kliknutím a u každého vlastníka vidíte, zda ji otevřel a zda se proklikl na web.'],
     ['Platby s QR kódem', 'Výbor nahraje z účetnictví zálohy a stav účtu. Každý vlastník vidí jen svou jednotku a nedoplatek uhradí načtením QR kódu; dlužníkům pošlete upomínku jedním tlačítkem.'],
@@ -11,8 +11,6 @@ $unique = [
     $ai ? ['AI pomocník ve všech edicích', 'Z pár poznámek napíše oznámení nebo e-mail vlastníkům, uhladí text a navrhne odpověď na nahlášenou závadu. Text vždy schvaluje výbor. Platí se podle spotřeby z kreditu služeb (1 kredit = 1 Kč bez DPH).']
         : ['Vývěska u vchodu', 'Veřejná stránka s oznámeními, termíny a havarijními čísly. Cedulku s QR kódem vytisknete ke vchodu, nebo stránku pustíte na obrazovce v hale.'],
 ];
-$templates = ['klasik' => 'les', 'modern' => 'more', 'vecna' => 'cihla'];
-$premiumTemplates = ['noviny' => 'grafit', 'vlidna' => 'svestka', 'cedule' => 'pulnoc', 'panelak' => 'petrolej', 'cinzak' => 'oliva', 'citelna' => 'nebe', 'vyveska' => 'malina'];
 ?>
 <section class="wrap lp-section lp-page-head">
   <h1>Co web umí</h1>
@@ -32,25 +30,13 @@ $premiumTemplates = ['noviny' => 'grafit', 'vlidna' => 'svestka', 'cedule' => 'p
 </section>
 
 <section class="lp-band" id="vzhledy"><div class="wrap lp-section">
-  <h2>Tři šablony a tři barvy, v Premium deset a deset</h2>
-  <p class="lead">Edice Standard má tři šablony a tři barvy, edice Premium nabízí všech deset šablon a deset barev. Zkuste si přepnout barvy; ve vlastním webu je změníte kdykoli jedním kliknutím, včetně loga. Edice Zdarma má jeden pevný vzhled.</p>
-  <form class="lp-style-form">
-    <?php $lookGroup = function (bool $premium) { ?>
-      <div class="look-picker" role="radiogroup" aria-label="<?= $premium ? 'Barvy navíc v edici Premium' : 'Barvy v edici Standard' ?>">
-        <?php foreach (LOOKS as $k => $label): if (in_array($k, PREMIUM_LOOKS, true) !== $premium) { continue; } ?><label class="look look-<?= $k ?>"><input type="radio" name="look" value="<?= $k ?>"><span class="look-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><?= e(explode(' – ', $label)[0]) ?></span></label><?php endforeach ?>
-      </div>
-    <?php }; ?>
-    <h3 class="lp-sub">Edice Standard: 3 barvy a 3 šablony</h3>
-    <?php $lookGroup(false); ?>
-    <div class="lp-looks look-cards">
-      <?php foreach ($templates as $style => $look): $miniName = null; ?><figure><?php require __DIR__ . '/_mini.php'; ?><figcaption><strong><?= e(explode(' – ', STYLES[$style])[0]) ?></strong><span><?= e(explode(' – ', STYLES[$style])[1] ?? '') ?></span></figcaption></figure><?php endforeach ?>
-    </div>
-    <h3 class="lp-sub lp-sub-premium">Navíc v edici Premium: dalších 7 barev a 7 šablon</h3>
-    <?php $lookGroup(true); ?>
-    <div class="lp-looks look-cards">
-      <?php foreach ($premiumTemplates as $style => $look): $miniName = null; ?><figure><?php require __DIR__ . '/_mini.php'; ?><figcaption><strong><?= e(explode(' – ', STYLES[$style])[0]) ?></strong><span><?= e(explode(' – ', STYLES[$style])[1] ?? '') ?></span></figcaption></figure><?php endforeach ?>
-    </div>
-  </form>
+  <h2>Jeden vzhled, deset barev</h2>
+  <p class="lead">Web domu má jeden vzhled a deset barevných variant. Edice Zdarma má barvu Les; dalších devět barev a vlastní logo jsou od edice Standard a barvu změníte kdykoli jedním kliknutím. Světlý nebo tmavý režim si volí každý návštěvník sám.</p>
+  <div class="lp-style-form">
+    <ul class="look-picker" aria-label="Barvy webu domu">
+      <?php foreach (LOOKS as $k => $label): ?><li class="look look-<?= $k ?>" data-look="<?= $k ?>"><span class="look-swatch" aria-hidden="true"><i></i><i></i></span><span><?= e(explode(' – ', $label)[0]) ?></span></li><?php endforeach ?>
+    </ul>
+  </div>
   <?php if ($demo): ?><div class="actions"><a class="btn btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a></div><?php endif ?>
 </div></section>
 

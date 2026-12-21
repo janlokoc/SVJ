@@ -23,14 +23,15 @@ if (PHP_SAPI === 'cli') {
 }
 
 const LANGS = ['cs' => 'Čeština', 'sk' => 'Slovenčina', 'en' => 'English', 'uk' => 'Українська', 'vi' => 'Tiếng Việt'];
+/** Šablony zanikly (12/2026): web má jeden vzhled a deset barevných variant; Zdarma má Les, dalších devět je od edice Standard.
+ *  Konstanty STYLES a PREMIUM_* zůstávají prázdné/jednoprvkové kvůli starším datům (sloupec tenants.style, nastavení site_style). */
 const STYLES = ['klasik' => 'Jednotný vzhled'];
-/** Šablony zanikly (12/2026): web má jeden vzhled a deset barevných variant. Konstanty zůstávají kvůli starším datům. */
 const PREMIUM_STYLES = [];
 const PREMIUM_LOOKS = [];
 const LOOK_COLORS = ['les' => '#1d5446', 'more' => '#1b4f72', 'cihla' => '#8c3b2a', 'grafit' => '#2f3a45', 'svestka' => '#5b2a6e',
     'nebe' => '#225f8a', 'oliva' => '#4a5a24', 'petrolej' => '#0e5a62', 'pulnoc' => '#1e2b5e', 'malina' => '#8b1d4d'];
-const LOOKS = ['les' => 'Les – zelená a cihlová', 'more' => 'Moře – modrá a tyrkysová', 'cihla' => 'Cihla – červenohnědá a písková', 'grafit' => 'Grafit – šedá a jantarová', 'svestka' => 'Švestka – fialová a zlatá',
-    'nebe' => 'Nebe – azurová a slunečná', 'oliva' => 'Oliva – olivová a levandulová', 'petrolej' => 'Petrolej – petrolejová a měděná', 'pulnoc' => 'Půlnoc – noční modrá a korálová', 'malina' => 'Malina – malinová a mořská'];
+const LOOKS = ['les' => 'Les – lesní zelená', 'more' => 'Moře – tmavě modrá', 'cihla' => 'Cihla – cihlově červená', 'grafit' => 'Grafit – tmavě šedá', 'svestka' => 'Švestka – fialová',
+    'nebe' => 'Nebe – modrá', 'oliva' => 'Oliva – olivově zelená', 'petrolej' => 'Petrolej – petrolejová', 'pulnoc' => 'Půlnoc – noční modrá', 'malina' => 'Malina – malinová'];
 /** Šablony zanikly (12/2026): web má jeden vzhled. */
 function site_style_used(): string
 {
@@ -2023,6 +2024,11 @@ function send_mail(string $to, string $subject, string $text, ?string $html = nu
     }
     return $ok;
 }
+/**
+ * Základ vzhledu e-mailů (12/2026, sladěno s novým vzhledem webu): bezpatkové systémové písmo a neutrální barvy textu
+ * (--ink #1d1d1f, --muted #6e6e73, --line #d2d2d7). E-maily jsou záměrně prostý text s odkazy, bez tlačítek a obrázků.
+ */
+const MAIL_BASE_STYLE = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#1d1d1f";
 /** Prostý text e-mailu jako jednoduché HTML (odstavce, řádky, odkazy) – zprávy s oběma verzemi méně padají do spamu. */
 function mail_text_html(string $text): string
 {
@@ -2032,7 +2038,7 @@ function mail_text_html(string $text): string
         $p = preg_replace('~(https?://[^\s<]+[^\s<.,;:!?)])~u', '<a href="$1">$1</a>', $p);
         $html .= '<p style="margin:0 0 14px">' . $p . "</p>\n";
     }
-    return '<!doctype html><html lang="cs"><head><meta charset="utf-8"></head><body style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b2622">'
+    return '<!doctype html><html lang="cs"><head><meta charset="utf-8"></head><body style="' . MAIL_BASE_STYLE . '">'
         . '<div style="max-width:600px">' . $html . '</div></body></html>';
 }
 /** Předá hotovou zprávu serveru (SMTP z config.php, jinak PHP mail()). */
@@ -2596,8 +2602,8 @@ function build_mail(string $body, ?string $token): array
     $text = preg_replace_callback($pattern, fn($m) => $track($m[0]), trim(str_replace('**', '', $body)))
         . "\n\n-- \n" . $footer . $notice . "\nZasílání zpráv si můžete vypnout ve svém účtu: " . absolute_url('/muj-ucet') . "\n";
     $html = preg_replace_callback('~href="(' . preg_quote(e($base), '~') . '[^"]*)"~u', fn($m) => 'href="' . e($track(html_entity_decode($m[1], ENT_QUOTES))) . '"', format_text($body));
-    $html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1b2622;max-width:600px">' . $html
-        . '<p style="font-size:13px;color:#586660;border-top:1px solid #ddd5c3;padding-top:12px;margin-top:24px">' . e($footer . $notice)
+    $html = '<div style="' . MAIL_BASE_STYLE . ';max-width:600px">' . $html
+        . '<p style="font-size:13px;color:#6e6e73;border-top:1px solid #d2d2d7;padding-top:12px;margin-top:24px">' . e($footer . $notice)
         . ' Zasílání zpráv si můžete vypnout ve <a href="' . e(absolute_url('/muj-ucet')) . '">svém účtu</a>.</p>'
         . ($token === null ? '' : '<img src="' . e($base . '/e/' . $token . '.gif') . '" width="1" height="1" alt="">') . '</div>';
     return [$text, $html];
@@ -3359,7 +3365,7 @@ function audit_value(mixed $v, string $col = ''): string
 {
     $v = trim(preg_replace('/\s+/u', ' ', (string) $v));
     $named = match ($col) {
-        'kind' => KINDS, 'role' => ROLES, 'status' => TICKET_STATUS, 'visibility' => VISIBILITY, 'category' => CATEGORIES, 'grp' => CONTACT_GROUPS, 'invite_kind' => KINDS, 'site_look' => LOOKS, 'site_style' => STYLES,
+        'kind' => KINDS, 'role' => ROLES, 'status' => TICKET_STATUS, 'visibility' => VISIBILITY, 'category' => CATEGORIES, 'grp' => CONTACT_GROUPS, 'invite_kind' => KINDS, 'site_look' => LOOKS,
         'pinned', 'active', 'email_notify', 'rsvp', 'must_change_password', 'totp_enabled', 'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'site_glass', 'site_festive' => ['0' => 'ne', '1' => 'ano'],
         default => [],
     };

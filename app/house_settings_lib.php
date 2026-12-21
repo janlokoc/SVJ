@@ -12,9 +12,9 @@ declare(strict_types=1);
  */
 
 /** Klíče tabulky settings, které stránka ukládá (bez AI, loga a menu – ty mají vlastní pravidla níže). */
-const SETTING_KEYS = ['site_name', 'site_title', 'site_accent', 'site_tagline', 'site_full', 'site_unit_prefix', 'site_entrances', 'site_look', 'site_style', 'site_lang', 'site_url', 'intro', 'address', 'ico', 'account', 'forum_note', 'webmaster_email', 'powered_hide', 'mail_from', 'mail_from_name', 'mail_reply_to',
-    'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'invite_kind', 'invite_max', 'invite_days', 'quorum_percent', 'privacy_text', 'site_glass', 'site_festive', 'meeting_negative', 'meeting_negative_ref'];
-const BOOL_SETTINGS = ['powered_hide', 'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'site_glass', 'site_festive', 'meeting_negative'];
+const SETTING_KEYS = ['site_name', 'site_title', 'site_accent', 'site_tagline', 'site_full', 'site_unit_prefix', 'site_entrances', 'site_look', 'site_lang', 'site_url', 'intro', 'address', 'ico', 'account', 'forum_note', 'webmaster_email', 'powered_hide', 'mail_from', 'mail_from_name', 'mail_reply_to',
+    'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'invite_kind', 'invite_max', 'invite_days', 'quorum_percent', 'privacy_text', 'site_festive', 'meeting_negative', 'meeting_negative_ref'];
+const BOOL_SETTINGS = ['powered_hide', 'mail_tracking', 'invite_enabled', 'invite_by_tenants', 'site_festive', 'meeting_negative'];
 /** Zaškrtávátka části Umělá inteligence (ukládají se jen tam, kde je AI na serveru k dispozici). */
 const AI_SETTING_CHECKS = ['ai_enabled', 'ai_residents', 'ai_house_context', 'ai_assistant_data', 'ai_docread'];
 
@@ -28,7 +28,7 @@ const HOUSE_SETTINGS_PARTS = [
     'udaje' => ['dum', 'Údaje o domě a texty webu', 'Adresa webu a domu, IČ, číslo účtu, úvodní texty a e-mail správce webu.',
         ['site_url', 'intro', 'address', 'ico', 'account', 'forum_note', 'webmaster_email', 'powered_hide']],
     'jednotky' => ['dum', 'Značení jednotek', 'Číslo před označením jednotky a vchody domu.', ['site_unit_prefix', 'site_entrances']],
-    'vzhled' => ['vzhled', 'Vzhled webu', 'Šablona, barvy, styl, logo a jazyk webu.', ['site_style', 'site_look', 'site_glass', 'site_festive', 'site_lang']],
+    'vzhled' => ['vzhled', 'Vzhled webu', 'Barva webu, logo, vánoční výzdoba a jazyk webu.', ['site_look', 'site_festive', 'site_lang']],
     'menu' => ['obyvatele', 'Menu – co se na webu zobrazuje', 'Které části webu obyvatelé a výbor uvidí.', []],
     'pozvanky' => ['obyvatele', 'Pozvánky členů domácnosti', 'Kdo smí zvát další členy domácnosti, kolik účtů na jednotku a platnost pozvánky.',
         ['invite_enabled', 'invite_by_tenants', 'invite_kind', 'invite_max', 'invite_days']],
@@ -160,16 +160,14 @@ function house_settings_save(array $post, array $files, ?string $part): array
     $notes = [];
     foreach ($keys as $k) {
         $v = in_array($k, BOOL_SETTINGS, true) ? (isset($post[$k]) ? '1' : '0') : $p($k);
-        if ($k === 'site_style' && !isset(STYLES[$v])) {
-            $v = 'klasik';
-        }
-        if ($k === 'site_look' && !isset(LOOKS[$v])) {
-            $v = 'les';
-        }
-        // Prémiovou šablonu a barvu jde uložit jen v Premium nebo při běžící zkoušce – dřív šla „vybrat do zásoby“
-        // a správce nevěděl, že web vypadá jinak, než zvolil (11/2026).
-        if (plan_managed() && !plan_has('vzhledy-plus') && (($k === 'site_style' && in_array($v, PREMIUM_STYLES, true)) || ($k === 'site_look' && in_array($v, PREMIUM_LOOKS, true)))) {
-            $v = $k === 'site_style' ? site_style_used() : site_look_used();
+        if ($k === 'site_look') {
+            // Deset barevných variant; edice Zdarma má jen Les (devět dalších je od edice Standard, i na zkoušku).
+            // Ve Zdarma se barva neukládá vůbec: web je Les (site_look_used) a dřív zvolená barva zůstává uložená
+            // a vrátí se s edicí Standard – stejně jako logo.
+            if (plan_managed() && !plan_has('sablony')) {
+                continue;
+            }
+            $v = isset(LOOKS[$v]) ? $v : 'les';
         }
         if ($k === 'quorum_percent') {
             $v = (string) max(50, min(99, (int) $v));   // stanovy hranici smí zvýšit, ne snížit (§ 1206 odst. 2 OZ)

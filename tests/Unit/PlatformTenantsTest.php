@@ -279,7 +279,7 @@ final class PlatformTenantsTest extends TestCase
         $this->assertNotNull($demo);
         $this->assertSame('demo', $demo['slug']);
         $this->assertSame(1, (int) $demo['demo']);
-        $this->assertSame('modern', $demo['style']);
+        $this->assertSame('klasik', $demo['style'], 'šablony zanikly (12/2026) – ukázka má výchozí hodnotu');
         $this->assertSame((string) DEMO_CONTENT_VERSION, pset('demo_content'));
         $this->assertNull(tenant_row($partnerDemo), 'obnova ukázky smaže i domy ukázky partnera (demo = 2)');
         $this->assertDirectoryDoesNotExist(tenant_storage($partnerDemo));

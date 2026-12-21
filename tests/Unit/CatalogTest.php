@@ -38,7 +38,7 @@ final class CatalogTest extends TestCase
     public function testEveryPlanFeatureIsInCatalog(): void
     {
         $plans = array_filter(array_column(catalog_flat(), 'plan'));
-        $missing = array_diff(array_keys(PLAN_FEATURES), $plans, ['vzhledy-plus']);   // vzhledy-plus je součást „Šablony, barvy a logo“
+        $missing = array_diff(array_keys(PLAN_FEATURES), $plans);
         $this->assertSame([], array_values($missing), 'funkce bez záznamu v katalogu');
     }
 
