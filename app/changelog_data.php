@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.21.1', 'date' => '2026-12-21', 'pending' => true, 'title' => 'Porušení pravidel domu a písemná výstraha', 'items' => [
+    ['version' => '2026.12.21.1', 'date' => '2026-12-21', 'title' => 'Porušení pravidel domu a písemná výstraha', 'items' => [
         ['new', 'Hlášení porušení domovního řádu teď výbor přiřadí k jednotce, které se týká. U jednotky má přehled hlášení a tlačítko Písemná výstraha: web připraví výstrahu podle občanského zákoníku k tisku (důvod, lhůta nejméně 30 dnů), zapíše den doručení a po uplynutí lhůty připomene v Co je potřeba, co dál.'],
     ]],
     ['version' => '2026.12.20.8', 'date' => '2026-12-20', 'title' => 'Spolehlivější provoz webů domů', 'items' => [
