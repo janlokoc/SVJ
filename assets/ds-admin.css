@@ -1,0 +1,2 @@
+/* Nový vzhled (12/2026) – Administrace domu, partnerský portál a konzole provozovatele: rám, menu, kokpit, formuláře, tabulky.
+   Načítá se za style.css; barvy jen přes proměnné z :root (--bg, --surface, --surface-2, --ink, --muted, --line, --primary, --primary-hover, --on-primary, --soft, --accent, --radius, --radius-lg). */
