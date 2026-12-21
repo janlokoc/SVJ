@@ -143,6 +143,10 @@ function konzole_kokpit_auto(array $o = []): array
     } else {
         $out[] = ['Měření dostupnosti', 'off', 'čísla nejsou k dispozici'];
     }
+    if (function_exists('hosting_watch_state')) {
+        [$hState, $hText] = hosting_watch_state();
+        $out[] = ['Odstávky a výpadky hostingu', $hState, $hText];
+    }
     // Dříve samostatná karta Provoz na Přehledu: nasazení čeká na konec online shromáždění, ohlášené servisní okno.
     $out[] = ['Nasazování', !empty($o['live']) ? 'off' : 'on',
         !empty($o['live']) ? 'probíhá online shromáždění – nasazení počká, až skončí' : 'žádné online shromáždění neprobíhá, nasazení nic nebrzdí'];

@@ -91,7 +91,7 @@ function maintenance_bar(): string
 {
     $w = maintenance_window();
     if (!$w) {
-        return '';
+        return function_exists('hosting_bar') ? hosting_bar() : '';
     }
     $from = strtotime($w['from']);
     $to = strtotime($w['to']);

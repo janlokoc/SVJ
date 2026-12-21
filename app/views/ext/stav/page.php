@@ -5,6 +5,9 @@ $planned = $from !== '' && $to !== '' && strtotime($to) > time() ? ['from' => st
 $monitor = preg_match('~^https://[^\s"<>]+$~', pset('status_monitor_url')) ? pset('status_monitor_url') : '';
 $uptime = function_exists('uptime_current') ? uptime_current() : null;
 $upLabel = ['up' => 'běží', 'down' => 'výpadek', 'unknown' => 'zatím neměřeno'];
+$host = function_exists('hosting_data') ? hosting_data() : null;
+$hostItems = $host ? array_slice(array_values(array_filter($host['items'], fn($it) => ($it['rel'] ?? '') === 'ours' && $it['date'] >= date('Y-m-d', time() - 60 * 86400))), 0, 5) : [];
+$hostPlan = function_exists('hosting_planned_now') ? hosting_planned_now() : null;
 $recent = function_exists('changelog') ? array_slice(changelog(), 0, 5) : []; ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Stav služby</h1>
@@ -32,6 +35,17 @@ $recent = function_exists('changelog') ? array_slice(changelog(), 0, 5) : []; ?>
     <?php elseif ($monitor !== ''): ?><p>Dostupnost hlídá nezávislá služba mimo náš server a historii výpadků zveřejňuje: <a href="<?= e($monitor) ?>" rel="noopener noreferrer" target="_blank">stránka s měřením dostupnosti</a>.</p>
     <?php else: ?><p class="muted">Veřejné měření dostupnosti připravujeme. Do té doby nám výpadek nahlaste na <?= pset('contact_email') !== '' ? '<a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>' : 'kontaktní e-mail' ?>.</p><?php endif ?>
   </section>
+  <?php if ($host): ?>
+  <section class="card" id="hosting">
+    <h2>Odstávky a výpadky serveru</h2>
+    <?php if ($hostPlan): ?><p><strong>Na dnešek je ohlášená odstávka serveru:</strong> web může být večer nebo v noci několik minut nedostupný.</p><?php endif ?>
+    <?php if ($hostItems): ?>
+    <p>Web běží na serveru hostingové společnosti. Co k němu za posledních 60 dní sama ohlásila:</p>
+    <ul><?php foreach ($hostItems as $it): ?><li><strong><?= e(cz_date((string) $it['date'])) ?></strong> – <?= e($it['kind'] === 'vypadek' ? 'výpadek' : 'odstávka') ?>: <?= e((string) $it['text']) ?> <a href="<?= e(hosting_item_url($it)) ?>" rel="noopener noreferrer" target="_blank">Zdroj</a></li><?php endforeach ?></ul>
+    <?php else: ?><p>Web běží na serveru hostingové společnosti. Za posledních 60 dní k němu neohlásila žádnou odstávku ani výpadek.</p><?php endif ?>
+    <p class="muted"><small>Odstávky serveru hosting ohlašuje obvykle až v den konání; ukazujeme je pruhem na všech stránkách, jakmile se o nich dozvíme. V měření dostupnosti výše se počítají jako výpadek.</small></p>
+  </section>
+  <?php endif ?>
   <?php if ($recent): ?>
   <section class="card">
     <h2>Verze <?= e((string) $recent[0]['version']) ?></h2>
