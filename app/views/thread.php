@@ -14,8 +14,10 @@ $item = function (array $p) use ($me) { ?>
   </article>
 <?php } ?>
 <div class="wrap page narrow">
+  <header class="page-head">
   <p class="crumbs"><a href="<?= url('/diskuze') ?>">← Diskuze</a></p>
   <h1><?= e($thread['title']) ?></h1>
+  </header>
   <div class="replies">
     <?php $item($thread); foreach ($replies as $r) { $item($r); } ?>
   </div>

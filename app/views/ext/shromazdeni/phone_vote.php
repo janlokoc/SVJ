@@ -1,9 +1,11 @@
 <?php /* Hlasování mobilem v sále. $ev, $units (jednotky vlastníka hlasující mobilem), $motions (puštěné k hlasování), $myVotes, $sig */
 $base = '/shromazdeni/' . $ev['id'] . '/hlasovat'; ?>
 <div class="wrap page narrow hybrid-owner"<?= $units ? ' data-hybrid-poll="' . e(url($base . '/stav')) . '" data-hybrid-sig="' . e($sig) . '"' : '' ?>>
+  <header class="page-head">
   <p class="crumbs"><a href="<?= url('/shromazdeni/' . $ev['id']) ?>">← <?= e($ev['title']) ?></a></p>
   <p class="eyebrow"><?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' <span>v</span> ' . e($ev['event_time']) : '' ?></p>
   <h1>Hlasování v sále</h1>
+  </header>
   <?php if (!$units): ?>
     <div class="flash flash-info">Mobilem hlasuje vlastník, kterého výbor u prezence zapsal jako přítomného osobně s hlasováním mobilem. Když jste přišli a chcete hlasovat mobilem, řekněte to u prezence – jinak hlasujete kartou.</div>
   <?php else: ?>

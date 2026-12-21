@@ -1,7 +1,9 @@
 <div class="wrap page narrow">
+  <header class="page-head">
   <p class="crumbs"><a href="<?= url('/hlasovani') ?>">← Hlasování</a></p>
   <p class="post-meta"><span class="status status-poll-<?= $state ?>"><?= POLL_STATES[$state] ?></span> <?= cz_date($poll['opens_at']) ?> – <?= cz_date($poll['closes_at']) ?><?php if (!$poll['online']): ?> <span>· hlasuje se na shromáždění</span><?php elseif (empty($poll['event_id'])): ?> <span>· hlasování mimo zasedání (per rollam)</span><?php endif ?></p>
   <h1><?= e($poll['title']) ?></h1>
+  </header>
   <div class="prose"><?= poll_body_html($poll) ?></div>
   <?php if (($pollDocs = poll_materials($poll)) && $pollDocs[0] !== '/dokumenty'): ?><p class="poll-docs">Podklady k hlasování: <a href="<?= url($pollDocs[0]) ?>"><?= $pollDocs[1] ?></a></p><?php endif ?>
   <?php require __DIR__ . '/_errors.php'; ?>

@@ -211,7 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(sve
         // Vánoční ozdoby: návštěvník si je může vypnout (platí do konce období, cookie na 60 dní).
         setcookie('svj_festive', $tm[2] === 'vanoce' ? 'on' : 'off', ['expires' => time() + 60 * 86400, 'path' => '/', 'secure' => ($_SERVER['HTTPS'] ?? '') !== '' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax']);
     } elseif (in_array($tm[2], ['klasicky', 'glassy'], true)) {
-        ui_set($tm[2] === 'glassy' ? 'glass' : 'classic');   // klasický i glassy = výslovná volba návštěvníka, přebije výchozí styl webu
+        // Styl Klasický / Glassy zanikl s novým vzhledem (12/2026): stará adresa nic nenastaví a jen vrátí návštěvníka zpět.
     } else {
         theme_set(['svetly' => 'light', 'tmavy' => 'dark', 'system' => ''][$tm[2]]);
     }

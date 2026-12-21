@@ -117,12 +117,13 @@ final class KonzoleNazvySluzbaTest extends TestCase
         $this->assertGreaterThan(strpos($css, '.table td { padding'), strpos($css, '.table td[data-label="Dům"] { overflow-wrap: break-word; }'));
     }
 
-    /** Odkaz Hledat v barevné hlavičce (Věcná, Cedule) má barvu hlavičky na počítači i v rozbaleném menu telefonu. */
-    public function testSearchLinkReadableInColoredHeaderOnPhone(): void
+    /** Barevné hlavičky šablon (Věcná, Cedule) zanikly s novým vzhledem (12/2026): hlavička domu je světlá lišta, odkaz Hledat má barvu textu. */
+    public function testSearchLinkReadableInHouseHeader(): void
     {
         $css = $this->file('assets/style.css');
-        $this->assertStringContainsString("\nhtml:is([data-style=\"vecna\"], [data-style=\"cedule\"]) .site-header .search-link { color: var(--on-primary); }", $css);
-        $this->assertStringNotContainsString('@media (min-width: 1101px) { html:is([data-style="vecna"], [data-style="cedule"]) .site-header .search-link', $css,
-            'dřív jen na počítači – na telefonu byl odkaz tmavý na zelené');
+        $this->assertStringNotContainsString('.site-header .search-link { color: var(--on-primary); }', $css);
+        $dum = $this->file('assets/ds-dum.css');
+        $this->assertStringNotContainsString('.search-link', $dum, 'nový vzhled barvu odkazu Hledat nemění');
+        $this->assertMatchesRegularExpression('~body:not\(\.in-admin\) \.site-header \{ background: color-mix\(in srgb, var\(--surface\)~', $dum, 'hlavička je světlá plocha, ne barva varianty');
     }
 }

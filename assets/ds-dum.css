@@ -1,2 +1,237 @@
 /* Nový vzhled (12/2026) – Web domu pro obyvatele a veřejnost: hlavička v barvě varianty, přehledy v dlaždicích.
    Načítá se za style.css; barvy jen přes proměnné z :root (--bg, --surface, --surface-2, --ink, --muted, --line, --primary, --primary-hover, --on-primary, --soft, --accent, --radius, --radius-lg). */
+
+/* ---------- Barevné záhlaví (motiv šikmého pruhu): barvu nese jen zvolená varianta; v tmavém režimu ztlumená, aby nesvítila ---------- */
+body:not(.in-admin) { --band: var(--primary); --band-2: var(--primary-hover); --band-ink: var(--on-primary); --band-muted: color-mix(in srgb, var(--on-primary) 80%, var(--primary)); --band-cut: clamp(1rem, 3vw, 2.75rem); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body:not(.in-admin) { --band: color-mix(in srgb, var(--primary) 36%, var(--bg)); --band-2: color-mix(in srgb, var(--primary) 20%, var(--bg)); --band-ink: var(--ink); --band-muted: color-mix(in srgb, var(--ink) 76%, var(--primary)); }
+}
+:root[data-theme="dark"] body:not(.in-admin) { --band: color-mix(in srgb, var(--primary) 36%, var(--bg)); --band-2: color-mix(in srgb, var(--primary) 20%, var(--bg)); --band-ink: var(--ink); --band-muted: color-mix(in srgb, var(--ink) 76%, var(--primary)); }
+
+/* ---------- Hlavička webu domu: klidná přichycená lišta ---------- */
+body:not(.in-admin) .site-header { background: color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+body:not(.in-admin) .header-row { min-height: 60px; gap: 1.25rem; }
+body:not(.in-admin) .brand { gap: .6rem; }
+body:not(.in-admin) .brand-mark { width: 30px; height: 22px; }
+body:not(.in-admin) .brand-mark rect:nth-child(2) { fill: var(--primary); opacity: .55; }
+body:not(.in-admin) .brand-text strong { font: 600 1.12rem/1.15 var(--font); letter-spacing: -.025em; }
+body:not(.in-admin) .brand-text small { font-size: .74rem; letter-spacing: 0; }
+body:not(.in-admin) .site-nav li a, body:not(.in-admin) .nav-more summary { font-weight: 500; font-size: .97rem; }
+body:not(.in-admin) .site-nav li a[aria-current], body:not(.in-admin) .nav-more details.is-active > summary { background: var(--soft); color: var(--primary); font-weight: 600; }
+body:not(.in-admin) .site-nav .nav-more ul { border: 0; border-radius: var(--radius); padding: .5rem; box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--ink) 35%, transparent); }
+body:not(.in-admin) .site-nav .nav-more ul a { border-radius: 10px; }
+@media (max-width: 1100px) {
+  body:not(.in-admin) .site-nav .nav-more ul { box-shadow: none; padding: 0 0 0 .9rem; border-radius: 0; }
+  body:not(.in-admin) .nav-toggle { border-width: 1px; font-weight: 500; }
+}
+
+/* ---------- Úvod domu: velký nadpis na šikmém pruhu a pod ním dlaždice ---------- */
+.dum-hero { position: relative; isolation: isolate; color: var(--band-ink); padding-block: clamp(2.25rem, 1.2rem + 5vw, 4.75rem) calc(clamp(3.25rem, 2.4rem + 4.5vw, 6rem) + var(--band-cut)); }
+.dum-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, var(--band), var(--band-2)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--band-cut) * 1.5), 0 100%); }
+.dum-hero-in { display: grid; gap: 1.5rem; align-items: end; }
+.dum-hero h1 { font-size: clamp(2.9rem, 1.3rem + 7.6vw, 6.5rem); font-weight: 600; letter-spacing: -.045em; line-height: .98; margin: 0; color: inherit; overflow-wrap: anywhere; }
+.dum-hero .h1-sub { display: block; font-size: .4em; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; color: var(--band-muted); margin-top: .3em; }
+.dum-hero .eyebrow { color: var(--band-muted); font-weight: 500; margin-bottom: .8rem; }
+.dum-hero .lead { color: var(--band-muted); font-size: clamp(1.1rem, 1rem + .5vw, 1.3rem); margin: 1.1rem 0 1.6rem; max-width: 46ch; }
+.dum-hero .for-me-hi { font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); color: var(--band-muted); margin: 1rem 0 0; }
+.dum-hero .actions { margin: 0; }
+.dum-hero .btn { background: var(--band-ink); border-color: var(--band-ink); color: var(--band); }
+.dum-hero .btn:hover { background: color-mix(in srgb, var(--band-ink) 88%, var(--band)); border-color: transparent; color: var(--band); }
+.dum-hero .btn-ghost, .dum-hero .btn-ghost:hover { background: transparent; color: var(--band-ink); border-color: color-mix(in srgb, var(--band-ink) 50%, transparent); }
+.dum-hero .btn-ghost:hover { border-color: var(--band-ink); }
+.dum-hero-art { display: none; }
+.dum-hero .house-body rect, .dum-hero .house.has-mine .house-body rect { fill: color-mix(in srgb, var(--band-ink) 16%, transparent); }
+.dum-hero .house-body rect:nth-child(even), .dum-hero .house.has-mine .house-body rect:nth-child(even) { fill: color-mix(in srgb, var(--band-ink) 26%, transparent); }
+.dum-hero .house.has-mine .house-body rect.is-mine { fill: color-mix(in srgb, var(--band-ink) 42%, transparent); stroke: var(--band-ink); stroke-width: 3; }
+.dum-hero .house-win rect { fill: color-mix(in srgb, var(--band-ink) 62%, transparent); opacity: 1; }
+.dum-hero .house-door rect { fill: var(--band-2); opacity: .7; }
+.dum-hero .house-door text { fill: var(--band-ink); font-family: var(--font); }
+.dum-hero .house-ground { fill: color-mix(in srgb, var(--band-ink) 35%, transparent); }
+.dum-hero .house-num text { fill: var(--band-muted); }
+.dum-hero .house-num text.is-mine { fill: var(--band-ink); }
+@media (min-width: 860px) {
+  .dum-hero-in { grid-template-columns: minmax(0, 1fr) minmax(0, 17rem); gap: 3rem; }
+  .dum-hero-art { display: block; }
+}
+
+.dum-tiles { position: relative; z-index: 1; display: grid; gap: clamp(.75rem, .4rem + 1.2vw, 1.25rem); margin-top: calc(-1 * clamp(2.25rem, 1.6rem + 3.2vw, 4.5rem)); padding-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+.dum-tile { min-width: 0; background: var(--surface); border-radius: var(--radius-lg, 28px); padding: clamp(1.25rem, .9rem + 1.6vw, 2rem); overflow-wrap: anywhere; }
+.dum-tile > h2, .dum-tile .section-head h2 { font-size: clamp(1.4rem, 1.15rem + 1vw, 1.8rem); letter-spacing: -.035em; margin: 0 0 .9rem; }
+.dum-tile .section-head { margin: 0 0 .25rem; align-items: baseline; }
+.dum-tile .section-head h2 { margin: 0; }
+.dum-tile .more { font-weight: 600; }
+.dum-tile .more::after, .mybyt-box p > a:only-child::after { content: "›"; margin-left: .15em; }
+.dum-tile > :last-child { margin-bottom: 0; }
+/* Co na Vás čeká: řádky s tečkou – naléhavé věci v barvě zvýraznění */
+.dum-tile-me .for-me-list { max-width: none; gap: 0; }
+.dum-tile-me .for-me-list a { position: relative; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; padding: .9rem 1.75rem .9rem 1.5rem; }
+.dum-tile-me .for-me-list li:first-child a { border-top: 0; }
+.dum-tile-me .for-me-list a::before { content: ""; position: absolute; left: .1rem; top: 1.45rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--primary); }
+.dum-tile-me .for-me-list .is-urgent a::before { background: var(--accent); }
+.dum-tile-me .for-me-list a::after { content: "›"; position: absolute; right: .25rem; top: 50%; transform: translateY(-55%); font-size: 1.5rem; color: var(--muted); }
+.dum-tile-me .for-me-list a:hover strong { color: var(--primary); }
+.dum-tile-me .for-me-list strong { font-size: 1.12rem; font-weight: 600; letter-spacing: -.015em; }
+.dum-tile-me .for-me-ok { color: var(--muted); font-size: 1.1rem; margin: 0; }
+/* Nejbližší termín: jedno velké datum */
+.dum-tile-event { background: var(--soft); display: flex; flex-direction: column; }
+.dum-tile-event > h2.eyebrow { font: 600 .95rem/1.3 var(--font); letter-spacing: 0; color: var(--muted); margin: 0 0 .6rem; }
+.dum-date { margin: 0 0 .7rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .6rem; }
+.dum-date .event-day { font: 600 clamp(3.4rem, 2.4rem + 4vw, 5rem)/.95 var(--font); letter-spacing: -.055em; color: var(--primary); }
+.dum-date .event-month { font-size: 1.05rem; font-weight: 600; text-transform: none; letter-spacing: -.01em; color: var(--ink); }
+.dum-tile-event .event-title { font: 600 1.3rem/1.2 var(--font); letter-spacing: -.025em; }
+.dum-tile-event p { margin: .3rem 0 0; }
+.dum-tile-event .event-meta { font-weight: 500; }
+.dum-tile-links { display: flex; flex-wrap: wrap; gap: .35rem 1.25rem; margin-top: auto !important; padding-top: 1rem; }
+/* Aktuality v dlaždici: řádky oddělené vlasovou linkou */
+.dum-tile-news .post-list { gap: 0; }
+body:not(.in-admin) main .dum-tile-news .post-card, body:not(.in-admin) main .dum-tile-news .post-card:hover { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 1.1rem 0; }
+.dum-tile-news .post-card:first-child { border-top: 0; }
+body:not(.in-admin) main .dum-tile-news .post-card:last-child { padding-bottom: 0; }
+body:not(.in-admin) main .dum-tile-news .post-card h3 { font-size: 1.25rem; letter-spacing: -.025em; }
+.dum-tile-news .post-card:hover h3 a { color: var(--primary); }
+.dum-tile-news .post-card h3 a::after { border-radius: 0; }
+/* Havárie: čísla velká, ať se dají přečíst a vytočit z telefonu */
+.dum-tile-alert { background: var(--accent-soft); }
+.dum-tile-alert > h2 { display: flex; align-items: center; gap: .5rem; color: var(--accent); }
+.dum-tile-alert .phone-list li { border-bottom: 0; border-top: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); padding: .8rem 0; flex-wrap: wrap; gap: .2rem 1rem; }
+.dum-tile-alert .phone-list li:first-child { border-top: 0; padding-top: 0; }
+.dum-tile-alert .phone-list a { font: 600 1.45rem/1.2 var(--font); letter-spacing: -.03em; color: var(--ink); }
+.dum-tile-alert .phone-list small { color: color-mix(in srgb, var(--ink) 70%, var(--accent-soft)); }
+.dum-tile-alert .more { color: var(--accent); }
+.dum-tile-quick .quick em { background: var(--soft); color: var(--primary); font-weight: 600; }
+.dum-tile-login { background: var(--soft); }
+.dum-tile-login p { color: var(--muted); max-width: 52ch; }
+@media (min-width: 900px) {
+  .dum-tiles { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .dum-tile-me { grid-column: span 7; }
+  .dum-tile-event { grid-column: span 5; }
+  .dum-tiles:not(.has-event) .dum-tile-me { grid-column: 1 / -1; }
+  .dum-tile-news { grid-column: span 8; grid-row: span 2; }
+  .dum-tile-alert, .dum-tile-quick { grid-column: span 4; }
+  .dum-tile-login { grid-column: 1 / -1; }
+  /* Návštěvník: vedle termínu je místo pro přihlášení */
+  .dum-tiles.has-event:not(.is-resident) .dum-tile-event { grid-column: span 7; order: -2; }
+  .dum-tiles.has-event:not(.is-resident) .dum-tile-login { grid-column: span 5; order: -1; }
+}
+
+/* ---------- Vnitřní stránky: menší pruh s nadpisem stránky ---------- */
+body:not(.in-admin) .page:has(> .page-head:first-child), body:not(.in-admin) .page:has(> .crumbs:first-child + .page-head) { padding-top: 0; }
+body:not(.in-admin) .page > .page-head { position: relative; isolation: isolate; color: var(--band-ink); padding-block: clamp(1.6rem, 1.1rem + 2.4vw, 3rem) calc(clamp(1.4rem, 1rem + 1.6vw, 2.25rem) + var(--band-cut)); margin-bottom: clamp(1.25rem, .8rem + 1.6vw, 2rem); }
+body:not(.in-admin) .page > .page-head::before { content: ""; position: absolute; z-index: -1; inset-block: 0; left: 50%; width: 100vw; margin-left: -50vw; background: linear-gradient(100deg, var(--band), var(--band-2)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--band-cut)), 0 100%); }
+body:not(.in-admin) .page > .page-head h1 { font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.5rem); letter-spacing: -.04em; line-height: 1.04; margin: 0; color: inherit; }
+body:not(.in-admin) .page > .page-head .lead { color: var(--band-muted); margin: .7rem 0 0; font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); }
+body:not(.in-admin) .page > .page-head :is(.eyebrow, .post-meta, .hint, .muted) { color: var(--band-muted); }
+body:not(.in-admin) .page > .page-head > :is(p, .post-meta):not(.lead, .crumbs) { margin: .7rem 0 0; }
+body:not(.in-admin) .page > .page-head > :is(.eyebrow, .post-meta):has(+ h1), body:not(.in-admin) .page > .page-head > :is(.eyebrow, .post-meta):has(+ .page-title-row) { margin: 0 0 .6rem; }
+body:not(.in-admin) .page > .page-head :is(.lead, .crumbs, .eyebrow, .post-meta, .hint) a { color: inherit; }
+body:not(.in-admin) .page > .page-head .crumbs { margin: 0 0 .9rem; font-size: .97rem; }
+body:not(.in-admin) .page > .page-head .crumbs a { color: var(--band-muted); }
+body:not(.in-admin) .page > .page-head .crumbs a:hover { color: var(--band-ink); }
+/* Drobečky nad záhlavím (starší šablony): pruh se protáhne i pod ně */
+body:not(.in-admin) .page > .crumbs:first-child:has(+ .page-head) { position: relative; z-index: 1; display: flex; align-items: flex-end; height: 3.25rem; margin: 0; font-size: .97rem; }
+body:not(.in-admin) .page > .crumbs:first-child:has(+ .page-head) a { color: var(--band-muted); }
+body:not(.in-admin) .page > .crumbs:first-child + .page-head { padding-top: .8rem; }
+body:not(.in-admin) .page > .crumbs:first-child + .page-head::before { top: -3.25rem; }
+/* Tlačítka a nápověda na pruhu */
+body:not(.in-admin) .page > .page-head .btn { background: var(--band-ink); border-color: var(--band-ink); color: var(--band); }
+body:not(.in-admin) .page > .page-head .btn:hover { background: color-mix(in srgb, var(--band-ink) 88%, var(--band)); border-color: transparent; }
+body:not(.in-admin) .page > .page-head .btn-ghost, body:not(.in-admin) .page > .page-head .btn-ghost:hover { background: transparent; color: var(--band-ink); border-color: color-mix(in srgb, var(--band-ink) 50%, transparent); }
+body:not(.in-admin) .page > .page-head .page-help > summary { color: var(--band-ink); }
+body:not(.in-admin) .page > .page-head .page-help-q { background: transparent; color: var(--band-ink); border-color: color-mix(in srgb, var(--band-ink) 55%, transparent); }
+body:not(.in-admin) .page > .page-head .page-help > summary:hover .page-help-q, body:not(.in-admin) .page > .page-head .page-help[open] .page-help-q { border-color: var(--band-ink); background: color-mix(in srgb, var(--band-ink) 14%, transparent); }
+body:not(.in-admin) .page > .page-head .page-help > summary:focus-visible .page-help-q { outline-color: var(--band-ink); }
+body:not(.in-admin) .page > .page-head .page-help-body { color: var(--ink); }
+body:not(.in-admin) .page > .page-head.row { gap: .9rem 1.25rem; }
+/* Stránky bez pruhu (přihlášení, chybová stránka): velký nadpis na klidné ploše */
+body:not(.in-admin) .page.auth { padding-top: clamp(2rem, 7vw, 4.5rem); }
+body:not(.in-admin) .auth-card { border: 0; box-shadow: none; border-radius: var(--radius-lg, 28px); }
+body:not(.in-admin) .auth-card h1 { font-size: clamp(2rem, 1.6rem + 1.6vw, 2.6rem); letter-spacing: -.04em; }
+body:not(.in-admin) .page.center > h1 { font-size: clamp(2.3rem, 1.5rem + 4vw, 4rem); letter-spacing: -.045em; line-height: 1.02; }
+
+/* ---------- Plochy a seznamy: bez rámečků a bez barevných proužků na okraji ---------- */
+body:not(.in-admin) main :is(.card, .post-card, .contact, .ticket, .doc, .reply, .table, .event-card) { border-color: transparent; box-shadow: none; }
+body:not(.in-admin) main .card { border-radius: var(--radius-lg, 28px); padding: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
+body:not(.in-admin) main .card .card { border-radius: var(--radius); background: var(--bg); }
+body:not(.in-admin) main .card-soft { background: var(--soft); }
+body:not(.in-admin) main .card-alert { background: var(--accent-soft); }
+body:not(.in-admin) main .post-card { padding: 1.35rem 1.6rem; transition: box-shadow .15s, transform .15s; }
+body:not(.in-admin) main .post-card:hover { box-shadow: var(--shadow); }
+body:not(.in-admin) main .post-card.is-pinned { border-left: 0; }
+body:not(.in-admin) main .post-card h3 { font-size: 1.4rem; letter-spacing: -.03em; }
+body:not(.in-admin) main .doc:hover { box-shadow: var(--shadow); }
+body:not(.in-admin) main .empty { border: 0; background: var(--surface); }
+body:not(.in-admin) main .card .empty { background: var(--bg); }
+body:not(.in-admin) main .callout { border-left: 0; border-radius: var(--radius); }
+body:not(.in-admin) main .reply.is-admin { border-left: 0; background: var(--soft); }
+body:not(.in-admin) main :is(.quorum, .hybrid-box, .hybrid-remote, .ucase-row.is-unread, .modf-answer, .ticket.is-late) { border-left: 0; }
+body:not(.in-admin) main .modf-answer, body:not(.in-admin) main .hybrid-remote { border-radius: var(--radius); }
+body:not(.in-admin) main .ucase-row.is-unread strong { font-weight: 700; }
+body:not(.in-admin) main .article > h1 { letter-spacing: -.04em; }
+body:not(.in-admin) main .prose { font-size: 1.08rem; line-height: 1.6; }
+body:not(.in-admin) main .qr { border: 0; border-radius: 14px; }
+
+/* ---------- Můj byt: dlaždice ---------- */
+body:not(.in-admin) .page.narrow:has(> .mybyt) { max-width: none; }
+body:not(.in-admin) main .card.mybyt { background: transparent; padding: 0; border-radius: 0; margin-bottom: 2rem; }
+body:not(.in-admin) .mybyt > h2 { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem); letter-spacing: -.04em; margin: 0; }
+body:not(.in-admin) .mybyt > h2 + .hint { margin: .2rem 0 0; font-size: 1rem; }
+body:not(.in-admin) .mybyt-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(.75rem, .4rem + 1.2vw, 1.25rem); margin-top: 1.1rem; }
+body:not(.in-admin) .mybyt-box { display: flex; flex-direction: column; border: 0; background: var(--surface); border-radius: var(--radius-lg, 28px); padding: clamp(1.25rem, .9rem + 1.4vw, 1.9rem); }
+body:not(.in-admin) .mybyt-box:first-child { background: var(--soft); }
+body:not(.in-admin) .mybyt-box h3 { font: 600 .98rem/1.3 var(--font); letter-spacing: 0; color: var(--muted); margin: 0 0 .9rem; }
+body:not(.in-admin) .mybyt-box .pay-data { flex: none; gap: .1rem 1.25rem; grid-template-columns: minmax(0, 1fr); margin-bottom: .9rem; }
+body:not(.in-admin) .mybyt-box .pay-data dt { font-size: .95rem; }
+body:not(.in-admin) .mybyt-box .pay-data dd { font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.15; margin-bottom: .55rem; }
+body:not(.in-admin) .mybyt-box .pay-data dd small { font-size: .9rem; font-weight: 500; letter-spacing: 0; color: var(--muted); white-space: nowrap; }
+body:not(.in-admin) .mybyt-box > p { font-size: 1.05rem; }
+body:not(.in-admin) .mybyt-box > p:last-child { margin: auto 0 0; padding-top: .4rem; }
+body:not(.in-admin) .mybyt-box p > a { font-weight: 600; text-decoration: none; }
+body:not(.in-admin) .mybyt-box p > a:hover { text-decoration: underline; }
+body:not(.in-admin) .mybyt-box .empty { background: transparent; padding: 0; text-align: left; }
+@media (min-width: 720px) {
+  body:not(.in-admin) .mybyt-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  body:not(.in-admin) .mybyt-box { grid-column: span 6; }
+  body:not(.in-admin) .mybyt-box .pay-data { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: auto auto; }
+}
+@media (min-width: 980px) {
+  body:not(.in-admin) .mybyt-box:nth-child(4n+1), body:not(.in-admin) .mybyt-box:nth-child(4n) { grid-column: span 7; }
+  body:not(.in-admin) .mybyt-box:nth-child(4n+2), body:not(.in-admin) .mybyt-box:nth-child(4n+3) { grid-column: span 5; }
+}
+@media (min-width: 720px) { body:not(.in-admin) .mybyt-box:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* ---------- Ukázka: pruh nahoře a vstup ---------- */
+body:not(.in-admin) .demo-bar { font-size: .92rem; }
+body:not(.in-admin) .demo-bar .wrap { padding-block: .45rem; }
+body:not(.in-admin) .demo-as select { border-radius: 999px; border-color: transparent; padding-left: .9rem; }
+body:not(.in-admin) main .demo-roles { gap: clamp(.75rem, .4rem + 1.2vw, 1.25rem); }
+body:not(.in-admin) main .demo-roles .card h2 { font-size: 1.4rem; letter-spacing: -.03em; }
+body:not(.in-admin) main .demo-roles .card.is-current { box-shadow: 0 0 0 2px var(--primary); }
+body:not(.in-admin) .demo-svj-h { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); letter-spacing: -.035em; }
+
+/* ---------- Patička ---------- */
+body:not(.in-admin) .site-footer { background: transparent; border-top: 1px solid var(--line); font-size: .92rem; }
+body:not(.in-admin) .footer-title { font: 600 1.05rem var(--font); letter-spacing: -.02em; }
+body:not(.in-admin) .footer-head { text-transform: none; letter-spacing: 0; font-size: .92rem; color: var(--ink); }
+body:not(.in-admin) .footer-cols a { font-weight: 500; color: var(--muted); text-decoration: none; }
+body:not(.in-admin) .footer-cols a:hover { color: var(--ink); text-decoration: underline; }
+body:not(.in-admin) .theme-menu-btn { border-radius: 999px; }
+body:not(.in-admin) .theme-switch a, body:not(.in-admin) .lang-switch a { border-radius: 999px; }
+
+/* ---------- Tisk: žádný barevný pruh, nadpisy černé ---------- */
+@media print {
+  body:not(.in-admin) .page > .page-head, .dum-hero { color: #000; padding-block: 0 .5rem; margin-bottom: 1rem; }
+  body:not(.in-admin) .page > .page-head::before, .dum-hero::before { display: none; }
+  body:not(.in-admin) .page > .page-head :is(.lead, .eyebrow, .post-meta, .hint, .muted), .dum-hero :is(.lead, .eyebrow, .h1-sub, .for-me-hi) { color: #333; }
+  body:not(.in-admin) .page > .crumbs:first-child:has(+ .page-head), body:not(.in-admin) .page > .page-head .crumbs { display: none; }
+  .dum-hero-art, .dum-hero .actions { display: none; }
+  .dum-tiles { margin-top: 0; display: block; }
+  .dum-tile, body:not(.in-admin) .mybyt-box { background: transparent; border: 1px solid #bbb; margin-bottom: .5rem; break-inside: avoid; }
+}
+
+/* Pruh ukázky: ve světlém režimu tmavá plocha, v tmavém režimu ztlumená (bílý pruh by svítil) */
+body:not(.in-admin) .demo-bar { --db-bg: var(--ink); --db-ink: var(--bg); background: var(--db-bg); color: var(--db-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:not(.in-admin) .demo-bar { --db-bg: var(--surface-2); --db-ink: var(--ink); } }
+:root[data-theme="dark"] body:not(.in-admin) .demo-bar { --db-bg: var(--surface-2); --db-ink: var(--ink); }
+body:not(.in-admin) .demo-bar :is(.demo-back, .demo-house a) { color: var(--db-ink); }
+body:not(.in-admin) .demo-bar .btn-ghost { color: var(--db-ink); border-color: color-mix(in srgb, var(--db-ink) 45%, transparent); background: transparent; }
+body:not(.in-admin) .demo-bar .demo-as select { background-color: color-mix(in srgb, var(--db-ink) 14%, var(--db-bg)); color: var(--db-ink); }

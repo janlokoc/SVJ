@@ -38,6 +38,7 @@ return [
     'Havárie' => 'Emergency',
     'Pravidla pro objednání servisu' => 'Rules for calling the emergency service',
     'Rychlé odkazy' => 'Quick links',
+    'Co na Vás čeká' => 'What needs your attention',
     'Formuláře a plné moci' => 'Forms and powers of attorney',
     'Zápisy ze shromáždění' => 'Meeting minutes',
     'Účetní závěrky' => 'Financial statements',

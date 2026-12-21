@@ -76,7 +76,8 @@ final class WalkthroughSmallFixesTest extends TestCase
     public function testFooterSwitchGroupsHaveLabels(): void
     {
         $html = theme_switch();
-        foreach (['Vzhled', 'Styl'] as $label) {
+        $this->assertStringNotContainsString('aria-label="Styl"', $html, 'styl Klasický / Glassy zanikl s novým vzhledem (12/2026)');
+        foreach (['Vzhled'] as $label) {
             $this->assertStringContainsString('role="group" aria-label="' . $label . '" translate="no"><span class="switch-label" aria-hidden="true">' . $label . '</span>', $html);
         }
         $this->assertSame(substr_count($html, 'role="group"'), substr_count($html, 'class="switch-label"'), 'každá skupina má viditelný popisek');

@@ -1,6 +1,8 @@
 <div class="wrap page narrow">
+  <header class="page-head">
   <p class="crumbs"><a href="<?= url('/hlasovani/' . $poll['id']) ?>">← <?= e($poll['title']) ?></a></p>
   <h1>Potvrzení hlasu</h1>
+  </header>
   <p class="lead">Jednotka <?= e(unit_name($unit)) ?>. Kód jsme poslali jako <?= e($target) ?>.</p>
   <?php require __DIR__ . '/../../_errors.php'; ?>
   <div class="card">

@@ -1,9 +1,11 @@
 <?php /* Modul H: shromáždění online pro vlastníka. $ev, $h, $error, $online, $units, $modes, $since, $motions, $myVotes, $codeStep, $sig */
 $base = '/terminy/' . $ev['id'] . '/online'; ?>
 <div class="wrap page narrow hybrid-owner"<?= $online ? ' data-hybrid-poll="' . e(url($base . '/stav')) . '" data-hybrid-sig="' . e($sig) . '"' : '' ?>>
+  <header class="page-head">
   <p class="crumbs"><a href="<?= url('/terminy/' . $ev['id']) ?>">← <?= e($ev['title']) ?></a></p>
   <p class="eyebrow"><?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?> · <?= e(HYBRID_FORMS[$h['form']]) ?></p>
   <h1>Shromáždění online</h1>
+  </header>
 
   <?php if ($online): ?>
     <div class="callout hybrid-status">

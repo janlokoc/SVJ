@@ -1032,10 +1032,6 @@ function theme_switch(): string
     foreach (['svetly' => ['light', 'Světlý'], 'tmavy' => ['dark', 'Tmavý'], 'system' => ['', 'Podle zařízení']] as $slug => [$val, $label]) {
         $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (theme() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
     }
-    $out .= '</span>' . $group('Styl');
-    foreach (['klasicky' => ['', 'Klasický'], 'glassy' => ['glass', 'Glassy']] as $slug => [$val, $label]) {
-        $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (ui_style() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
-    }
     if (festive_available()) {
         $out .= '</span>' . $group('Výzdoba', 'Vánoční ozdoby');
         foreach (['vanoce' => [true, 'Vánoce'], 'bez-ozdob' => [false, 'Bez ozdob']] as $slug => [$val, $label]) {
