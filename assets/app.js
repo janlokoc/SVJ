@@ -1721,6 +1721,18 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('click', (ev) => {
   const a = ev.target.closest('.theme-switch a');
   if (!a) return;
+  // Světlý / Tmavý / Podle zařízení se přepne hned na místě, bez načtení stránky (12/2026): na iPadu stránka po načtení
+  // odskočila k poli pro IČO a otevřela klávesnici. Volbu si server zapamatuje dotazem na pozadí; bez něj se odkaz otevře jako dřív.
+  const mode = /\/vzhled\/(svetly|tmavy|system)$/.exec(a.getAttribute('href') || '');
+  if (mode && window.fetch && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
+    ev.preventDefault();
+    const val = { svetly: 'light', tmavy: 'dark', system: '' }[mode[1]];
+    if (val) document.documentElement.setAttribute('data-theme', val); else document.documentElement.removeAttribute('data-theme');
+    a.parentNode.querySelectorAll('a').forEach((x) => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'true');
+    fetch(a.href, { credentials: 'same-origin' }).catch(() => { location.href = a.href; });
+    return;
+  }
   try { sessionStorage.setItem('vzhled-scroll', JSON.stringify({ p: location.pathname, b: document.documentElement.scrollHeight - window.scrollY, t: Date.now(), o: 1 })); } catch (e) { /* bez úložiště */ }
 });
 (() => {

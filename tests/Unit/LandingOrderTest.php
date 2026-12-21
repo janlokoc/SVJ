@@ -33,10 +33,10 @@ final class LandingOrderTest extends TestCase
             $this->assertStringContainsString($needle, $src);
         }
         // Snímky dlaždic podle makety: dva z počítače, dva z telefonu; kokpit je hlavní obraz úvodu.
-        foreach (["'prezence-soucet.jpg'", "'odecty-telefon.jpg'", "'rok-vyboru.jpg'", "\$img('administrace.jpg'"] as $needle) {
+        foreach (["'shromazdeni-postup.jpg'", "'odecty-telefon.jpg'", "'rok-vyboru.jpg'", "\$img('administrace.jpg'"] as $needle) {
             $this->assertStringContainsString($needle, $src);
         }
-        foreach (['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'partner-prehled.jpg', 'prezence-soucet.jpg', 'odecty-telefon.jpg'] as $img) {
+        foreach (['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'partner-prehled.jpg', 'shromazdeni-postup.jpg', 'odecty-telefon.jpg'] as $img) {
             $this->assertFileExists($root . '/assets/landing/' . $img);
         }
         // Odkaz na povinnosti výboru je součást části Pro výbor, ne samostatný pruh uprostřed stránky.

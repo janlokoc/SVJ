@@ -61,7 +61,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
     <?php /* Hlavní obraz úvodu: kokpit výboru v rámečku okna prohlížeče. Snímek pořizuje tools/napoveda/overit.js. */ ?>
     <div class="uv-win uv-hero-shot">
       <div class="uv-win-bar" aria-hidden="true"><i></i><i></i><i></i><?php if ($host !== ''): ?><span><?= e($host) ?></span><?php endif ?></div>
-      <?= $img('administrace.jpg', 'Kokpit výboru v administraci: co čeká na výbor a čtyři oblasti se semaforem') ?>
+      <?= $img('administrace.jpg', 'Přehled v administraci: stav domu v číslech – otevřené závady, fond oprav, platby a výdaje za rok') ?>
     </div>
   </div>
 </section>
@@ -86,7 +86,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
 <?php /* Co web umí v dlaždicích (maketa 12/2026): dvě široké se snímkem z počítače, dvě úzké se snímkem telefonu a tmavá dlaždice AI.
    Odečty jsou v první řadě kvůli termínu 1. 1. 2027. Pole: id, štítek, nadpis, snímek, popis snímku, text, odkaz, text odkazu, šířka. */
 $tiles = [
-    ['shromazdeni', '', 'Shromáždění bez počítání na papíře', 'prezence-soucet.jpg', 'Prezence: přítomno 74 % hlasů, shromáždění je usnášeníschopné',
+    ['shromazdeni', '', 'Shromáždění bez počítání na papíře', 'shromazdeni-postup.jpg', 'Přehled shromáždění ve čtyřech krocích: svolání, před shromážděním, na místě a po shromáždění',
         'Web sečte podíly, spočítá výsledky hlasování a připraví zápis. Když se vlastníků nesejde dost, nabídne náhradní shromáždění nebo hlasování per rollam.', '/funkce/rozhodovani', 'Shromáždění a rozhodování podrobně' . (promo_video_ready() ? ', s krátkým videem' : ''), 'wide'],
     ['odecty', 'Povinné od 1. 1. 2027', 'Odečty a měsíční informace o spotřebě', 'odecty-telefon.jpg', 'Odečty jednotky v telefonu obyvatele',
         'Soubor od odečtové firmy nahrajete jednou za měsíc. Obyvatelé dostanou e-mail se svou spotřebou a web si zapíše, komu a kdy odešel.', '/mesicni-informace-o-spotrebe', 'Co přesně musí SVJ splnit', 'phone'],

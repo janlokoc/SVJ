@@ -730,7 +730,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check(await adm.locator('.kok .kok-list li').count() >= 2 && await adm.locator('.kok-areas').count() === 0, 'Co čeká pro snímek na úvodní stránce má položky a karty oblastí už nejsou');
     const lpClean = (page) => page.evaluate(() => document.querySelectorAll('main .flash, main .plan-line, main .dsh-actions, .page-help').forEach((x) => x.remove()));
     await lpClean(adm);
-    await lpShot(adm, 'administrace.jpg');
+    // Hlavní snímek úvodu (administrace.jpg) se pořizuje až na konci běhu z ukázkového domu – má data za celý rok.
     // Rok výboru na časové ose (úvodní stránka, část Pro výbor).
     await adm.goto(T + '/admin/autopilot/rok'); check(await adm.locator('.rok-osa-line').count() === 1, 'časová osa pro snímek na úvodní stránce');
     await lpClean(adm); await lpShot(adm, 'rok-vyboru.jpg');
@@ -745,7 +745,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await tab.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if (p === 'sticky' || p === 'fixed') el.style.position = 'static'; }); });
     const bar = await tab.locator('.presence-bar').boundingBox(); await tab.evaluate((y) => window.scrollTo(0, y + window.scrollY - 16), bar.y);
     const bar2 = await tab.locator('.presence-bar').boundingBox();
-    await tab.screenshot({ path: path.join(LP, 'prezence-soucet.jpg'), type: 'jpeg', quality: 74, clip: { x: 0, y: Math.max(0, bar2.y - 16), width: 820, height: 560 } });
+    check(bar2.height > 0, 'součet podílů v prezenci na místě');
     // Zápis ve stejném výřezu 820 × 560 jako prezence.
     const clipAt = async (page, el, file, w = 820) => { await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelectorAll('body *').forEach((x) => { const p = getComputedStyle(x).position; if (p === 'sticky' || p === 'fixed') x.style.position = 'static'; }); });
       const bx = await page.locator(el).first().boundingBox(); await page.evaluate((y) => window.scrollTo(0, y + window.scrollY - 16), bx.y); const b2 = await page.locator(el).first().boundingBox();
@@ -761,7 +761,12 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       [...root.querySelectorAll('h2')].forEach((h, i) => { h.textContent = h.textContent.replace(/^\d+\./, (i + 1) + '.'); });
       let k = 0; [...root.querySelectorAll('p strong')].forEach((st) => { if (/^\d+\) /.test(st.textContent)) st.textContent = st.textContent.replace(/^\d+\)/, (++k) + ')'); }); });
     await clipAt(tab, '.minutes h1', 'zapis.jpg');
-    check(['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'prezence-soucet.jpg'].every((f) => fs.existsSync(path.join(LP, f))), 'snímky pro úvodní stránku');
+    // Dlaždice Shromáždění na úvodu: přehled shromáždění se čtyřmi kroky (svolání, před, na místě, po) – jiný pohled než video o prezenci nad ní.
+    await tab.goto(T + `/admin/shromazdeni/${evId}`);
+    check(await tab.locator('h1', { hasText: 'Řádné shromáždění vlastníků' }).count() === 1, 'přehled shromáždění pro snímek na úvodní stránce');
+    await tab.evaluate(() => document.querySelectorAll('main .flash, .page-help, .help-dot, [data-help-toggle]').forEach((x) => x.remove()));
+    await clipAt(tab, 'main h1', 'shromazdeni-postup.jpg');
+    check(['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'shromazdeni-postup.jpg'].every((f) => fs.existsSync(path.join(LP, f))), 'snímky pro úvodní stránku');
 
     // ---------- Upozornění do telefonu ----------
     await overitUpozorneni();
@@ -2877,6 +2882,14 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check(await prt.locator('.kok-area').count() === 0 && await prt.locator('.kok-wait h2 .admin-count').textContent() === String(await prt.locator('.kok .kok-list li').count()), 'kokpit správce: bez karet oblastí, počet v nadpisu sedí s počtem položek');
     await prt.evaluate(() => document.querySelector('.demo-bar')?.remove());
     await prt.screenshot({ path: path.join(ROOT, 'assets/landing/partner-prehled.jpg'), type: 'jpeg', quality: 74 });
+    // Hlavní snímek úvodu (rozhodnutí provozovatele 12/2026): Přehled ukázkového domu s oddílem Stav domu v číslech – dlaždice a grafy hned pod nadpisem.
+    const dm = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
+    await dm.goto(`https://demo.${DOMAIN}/vstup`);
+    await Promise.all([dm.waitForNavigation(), dm.locator('button', { hasText: /jako správce/ }).first().click()]);
+    await dm.goto(`https://demo.${DOMAIN}/admin`);
+    check((await text(dm, 'main')).includes('Stav domu v číslech') && (await text(dm, 'main')).includes('Fond oprav'), 'Stav domu v číslech ukázkového domu pro snímek na úvodní stránce');
+    await dm.evaluate(() => { document.querySelectorAll('.demo-bar, main .flash, main .plan-line, main .dsh-actions, .page-help, main .kok, main .page-head .lead, .asst, .asst-fab, [data-asst]').forEach((x) => x.remove()); window.scrollTo(0, 0); });
+    await dm.screenshot({ path: path.join(ROOT, 'assets/landing/administrace.jpg'), type: 'jpeg', quality: 74 });
     }   // celyBeh
   } catch (e) {
     failures.push('přerušeno (' + current + '): ' + e.message.split('\n')[0]);
