@@ -1,7 +1,9 @@
 <?php $cta = fn(string $class = 'btn btn-big') => $open ? '<a class="' . $class . '" href="' . url('/registrace') . '">Založit web zdarma</a>' : ''; ?>
-<section class="wrap lp-section lp-page-head" id="cenik">
+<section class="wrap lp-section lp-page-head ds-pruh" id="cenik">
   <h1>Ceník</h1>
   <p class="lead">Web společenství je zdarma pro každého a bez časového omezení. Platíte až ve chvíli, kdy Vám přestanou stačit limity nebo chcete funkce navíc – a každou placenou funkci si předtím na <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušíte.</p>
+</section>
+<section class="wrap lp-section price-body">
   <?php $edView = 'landing'; require __DIR__ . '/_editions.php'; ?>
   <?php if (vat_payer()): ?><p class="vat-note"><?= e(vat_note()) ?></p><?php endif ?>
   <?php if (function_exists('price_size_note')) { require __DIR__ . '/../ext/pricing/pricing_notes.php'; } /* modul G */ ?>

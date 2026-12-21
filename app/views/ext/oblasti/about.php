@@ -1,6 +1,6 @@
 <?php /* Web služby: O nás. Příběh a fotka z konzole (Obchod → Kdo za tím stojí), provozovatel z nastavení. $s = moda_security_facts() */
 $op = $s['operator']; ?>
-<section class="wrap lp-section lp-page-head">
+<section class="wrap lp-section lp-page-head ds-pruh">
   <h1>O nás</h1>
   <p class="lead"><?= e(pset('service_name')) ?> vznikl z práce ve společenství vlastníků: jako nástroj, který výboru ušetří večery a sousedům dá informace na jednom místě.</p>
 </section>

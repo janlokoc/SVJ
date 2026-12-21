@@ -1,4 +1,4 @@
-<div class="wrap page narrow center"><h1><?= e($title) ?></h1><p class="lead"><?= e($message) ?></p>
+<div class="wrap page narrow center"><header class="page-head ds-pruh"><h1><?= e($title) ?></h1><p class="lead"><?= e($message) ?></p></header>
 <?php if (!empty($hint)): /* co dělat dál (např. nepovedené přihlášení přes Google) */ ?><p><?= e($hint) ?></p><?php endif ?>
 <?php if (!empty($back)): /* [adresa, popisek] – cesta zpět, ať stránka není slepá ulička */ ?><p class="actions"><a class="btn" href="<?= e($back[0]) ?>"><?= e($back[1]) ?></a></p><?php endif ?>
 <?php if (!empty($links)): /* stránka nenalezena: kam dál (dřív slepá ulička) */ ?>

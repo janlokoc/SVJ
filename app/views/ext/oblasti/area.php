@@ -9,7 +9,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
     ['@type' => 'ListItem', 'position' => 2, 'name' => $aTitle, 'item' => platform_url('/funkce/' . $slug)]]];
 ?>
 <nav class="wrap area-crumbs" aria-label="Kde jste"><a href="<?= url('/funkce') ?>">Funkce</a><span aria-hidden="true">›</span><span aria-current="page"><?= e($aTitle) ?></span></nav>
-<section class="area-hero">
+<section class="area-hero ds-pruh">
   <div class="wrap<?= $shot || ($slug === 'rozhodovani' && promo_video_ready()) ? ' area-hero-grid' : '' ?>">
     <div class="area-hero-text">
       <h1><?= e($aTitle) ?></h1>

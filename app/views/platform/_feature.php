@@ -1,7 +1,7 @@
 <?php /** Detail připravované funkce. Vstup: $key, $back (adresa zpět), $notifyUrl, $notified (bool), $askEmail (bool) */
 [$name, $short, $price] = PLANNED_FEATURES[$key]; $d = PLANNED_DETAILS[$key]; ?>
-<p><a href="<?= e($back) ?>">← Zpět na přehled</a></p>
-<header class="page-head"><span class="tag">zvažujeme</span><h1><?= e($name) ?></h1><p class="lead"><?= e($d['lead']) ?></p></header>
+<header class="page-head ds-pruh"><p class="crumbs"><a href="<?= e($back) ?>">← Zpět na přehled</a></p>
+<span class="tag">zvažujeme</span><h1><?= e($name) ?></h1><p class="lead"><?= e($d['lead']) ?></p></header>
 <div class="feature-detail">
   <section><h2>Jaký problém to řeší</h2><p><?= e($d['problem']) ?></p></section>
   <section><h2>Co přesně to bude dělat</h2><ol><?php foreach ($d['how'] as $step): ?><li><?= e($step) ?></li><?php endforeach ?></ol></section>

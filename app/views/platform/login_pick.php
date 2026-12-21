@@ -1,7 +1,7 @@
 <?php /* Heslo sedí na více webech domů (site_login_check): výběr, kam se přihlásit. Jen weby, kde heslo sedí. */ ?>
 <div class="wrap page narrow">
-  <h1>Vyberte web domu</h1>
-  <p class="lead">S tímto e-mailem a heslem máte účet na více webech. Kam se chcete přihlásit?</p>
+  <header class="page-head ds-pruh"><h1>Vyberte web domu</h1>
+  <p class="lead">S tímto e-mailem a heslem máte účet na více webech. Kam se chcete přihlásit?</p></header>
   <?php foreach ($sites as $t): ?>
   <form method="post" action="<?= url('/prihlaseni/vyber') ?>" class="card form">
     <?= csrf_field() ?><input type="hidden" name="web" value="<?= e($t['slug']) ?>">

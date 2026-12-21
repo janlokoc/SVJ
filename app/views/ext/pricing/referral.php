@@ -2,7 +2,7 @@
 $rwd = pset_int('referral_reward', 0, 100000);
 $welcome = ($w = pset_int('referral_welcome', 0, 100000)) ? money_czk($w) : '';
 ?>
-<section class="wrap lp-section lp-page-head">
+<section class="wrap lp-section lp-page-head ds-pruh">
   <p class="crumbs"><a href="<?= url('/cenik') ?>">← Ceník</a></p>
   <h1>Doporučte nás jinému společenství</h1>
   <p class="lead">Za každé společenství, které si přes Váš odkaz založí web a zaplatí edici, dostanete <strong><?= money_czk($rwd) ?></strong> do kreditu služeb<?= $welcome !== '' ? ' – a oni také <strong>' . e($welcome) . '</strong>' : '' ?>. Kredit použijete na AI, kontroly katastru, SMS a další služby.</p>

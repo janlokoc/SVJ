@@ -2,7 +2,7 @@
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Průvodce pro výbory SVJ', 'itemListElement' => array_values(array_map(
     fn($ps, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => PRUVODCE[$ps][0], 'url' => platform_url('/pruvodce/' . $ps)], array_keys(PRUVODCE), range(0, count(PRUVODCE) - 1)))];
 ?>
-<section class="wrap lp-section lp-page-head">
+<section class="wrap lp-section lp-page-head ds-pruh">
   <h1>Průvodce pro výbory SVJ</h1>
   <p class="lead">Srozumitelně o tom, co výbor musí a jak na to: shromáždění, hlasování a další povinnosti. Každý článek odkazuje na znění zákona a říká, k jakému dni jsme ho ověřili.</p>
 </section>
