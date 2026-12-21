@@ -80,6 +80,42 @@ final class HelpScreensTest extends TestCase
         }
     }
 
+    /** Karty oblastí z přehledu administrace zmizely (12/2026) – návody na ně neodkazují; hlídání je v seznamu na stránce Co je potřeba. */
+    public function testArticlesDoNotMentionRemovedCockpitAreas(): void
+    {
+        $root = dirname(__DIR__, 2);
+        foreach (glob($root . '/app/help/*.php') as $file) {
+            $text = strip_tags((string) file_get_contents($file));
+            $this->assertDoesNotMatchRegularExpression('/v kokpitu[^.]*do oblasti/u', $text, basename($file));
+        }
+        $this->assertStringNotContainsString('kok-area', (string) file_get_contents($root . '/app/views/admin/_kokpit.php'));
+        $this->assertStringContainsString('netýká se Vašeho domu', (string) file_get_contents($root . '/app/views/ext/autopilot/index.php'), 'stav hlídání ukazuje stránka Co je potřeba');
+    }
+
+    /** Snímky pro web služby (assets/landing) pořizuje ověřovací běh: každý soubor se někde používá a běh ho pořizuje; nepoužívané se nesnímkují. */
+    public function testLandingScreenshotsAreUsedAndMadeByTheRun(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $run = (string) file_get_contents($root . '/tools/napoveda/overit.js');
+        $used = '';
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root . '/app', \FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $f) {
+            if ($f->getExtension() === 'php') {
+                $used .= file_get_contents($f->getPathname());
+            }
+        }
+        $files = array_map('basename', glob($root . '/assets/landing/*.jpg'));
+        $this->assertNotEmpty($files);
+        foreach ($files as $name) {
+            $this->assertMatchesRegularExpression('~[\'"/]' . preg_quote($name, '~') . '~', $used, $name . ' se na webu používá');
+            $this->assertMatchesRegularExpression('~[\'/]' . preg_quote($name, '~') . '\'~', $run, $name . ' pořizuje ověřovací běh');
+        }
+        foreach (['telefon.jpg', 'tablet.jpg', 'web-obyvatel.jpg', 'hlasovani.jpg'] as $gone) {
+            $this->assertNotContains($gone, $files);
+            $this->assertStringNotContainsString("'" . $gone . "'", $run);
+        }
+    }
+
     public function testSpotrebaScreenStatesHowManyReadingsAreNeeded(): void
     {
         // Pravidlo na obrazovce odpovídá kódu: nejnovější úsek a aspoň 3 předchozí = 5 odečtů.
