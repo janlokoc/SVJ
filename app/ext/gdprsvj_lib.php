@@ -32,6 +32,13 @@ function gdpr_activities(): array
     }
     $out[] = ['Hlášení závad a žádosti', 'údržba domu a vyřizování požadavků obyvatel', 'jméno, jednotka, popis, fotografie, kontakt', 'obyvatelé domu',
         'oprávněný zájem na správě domu', $proc . '; dodavatelé oprav v nezbytném rozsahu', 'po dobu vyřízení a následné kontroly'];
+    if (($exists('unit_rental') && $has('SELECT 1 FROM unit_rental LIMIT 1')) || ($exists('unit_warnings') && $has('SELECT 1 FROM unit_warnings LIMIT 1'))
+        || ($exists('breach_links') && $has('SELECT 1 FROM breach_links LIMIT 1'))) {
+        $out[] = ['Pronájem bytů a dodržování pravidel domu', 'seznam osob, kterým vlastník přenechal byt k užívání; kontakt pro řešení problémů s krátkodobým pronájmem; hlášení porušení domovního řádu a písemné výstrahy',
+            'jméno nájemce, počet osob, období pronájmu, kontakt pro výbor; popis porušení, jednotka, datum doručení výstrahy', 'vlastníci jednotek, nájemci, oznamovatelé porušení',
+            'plnění právní povinnosti (§ 1177 a § 1178 občanského zákoníku) a oprávněný zájem na dodržování pravidel domu (§ 1176 a § 1184)', $proc,
+            'po dobu pronájmu; hlášení a výstrahy po dobu, kdy mohou být potřeba jako důkaz (vzor – lhůtu stanoví výbor)'];
+    }
     if (function_exists('ai_available') && ai_available()) {
         $out[] = ['Pomocník s umělou inteligencí', 'příprava textů a odpovědi obyvatelům podle dokumentů domu', 'text dotazu a údaje potřebné k odpovědi',
             'uživatelé webu', 'oprávněný zájem na správě domu', $proc . '; podzpracovatel Anthropic (služba Claude, data se nepoužívají k trénování)', 'jen po dobu zpracování dotazu; přehled využití podle nastavení'];

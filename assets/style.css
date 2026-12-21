@@ -3932,3 +3932,6 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 
 /* Miniatura článku v seznamu průvodce (místo ikony) */
 .area-links .guide-thumb { width: 88px; height: 64px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+/* Písemné výstrahy u jednotky (app/ext/vystraha_lib.php) */
+.warn-list { display: grid; gap: .5rem; }
+.warn-list .inline-form { margin-top: .3rem; flex-wrap: wrap; }
