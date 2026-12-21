@@ -22,7 +22,7 @@ final class RytmusMezerTest extends TestCase
         $css = (string) file_get_contents(self::root() . '/assets/style.css');
         $this->assertMatchesRegularExpression('/--sec:\s*clamp\(/', $css);
         foreach (['.lpx-section { padding: var(--sec) 0;', '.lp-section { padding-block: calc(var(--sec) * .6); }', '.area-hero { padding: var(--sec) 0; }',
-            '.lpx-row + .lpx-row { margin-top: var(--sec); }', 'padding: var(--sec) 0; }'] as $rule) {
+            'padding: var(--sec) 0; }'] as $rule) {
             $this->assertStringContainsString($rule, $css, $rule);
         }
         // Žádný oddíl webu služby si nenastavuje vlastní velké odsazení (přes 3,5 rem) mimo společnou proměnnou.

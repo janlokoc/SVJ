@@ -959,10 +959,7 @@ function theme_set(string $theme): void
     }
     setcookie('svj_theme', $theme, $opt);
 }
-/**
- * Klasický nebo glassy vzhled (průsvitné karty nad barevným pozadím). Výchozí volí výbor v nastavení webu (site_glass),
- * každý návštěvník si ho přepne v patičce (cookie svj_ui, platí pro celou službu). Vrací 'glass' nebo ''.
- */
+/** Styl Glassy zanikl s novým vzhledem (12/2026); funkce zůstává kvůli volajícím a vrací vždy ''. */
 function ui_style(): string
 {
     return '';   // styl Glassy zanikl s novým vzhledem (12/2026)

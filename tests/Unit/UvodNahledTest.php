@@ -107,7 +107,8 @@ final class UvodNahledTest extends TestCase
         $this->assertStringContainsString("addEventListener('pageshow'", $try, 'i při návratu tlačítkem Zpět');
         $this->assertStringContainsString('origin !== location.origin', $try, 'zapamatovaný odkaz smí vést jen na tento web');
         $this->assertStringNotContainsString('innerHTML', $try, 'údaje z rejstříku se vkládají jen jako text');
-        $this->assertStringContainsString('.lpx-assure', (string) file_get_contents($root . '/assets/style.css'));
+        $this->assertStringContainsString('.uv-assure', (string) file_get_contents($root . '/assets/ds-sluzba.css'));
+        $this->assertStringNotContainsString('.lpx-assure', (string) file_get_contents($root . '/assets/style.css'), 'starý styl ujištění je po úklidu pryč');
     }
 
     public function testDutiesHaveTheirOwnPage(): void
@@ -158,7 +159,7 @@ final class UvodNahledTest extends TestCase
     {
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
         $this->assertStringNotContainsString('counter(krok) ". "', $css);
-        foreach (['.lpx-steps h3::before', '.lpx-auto li::before'] as $sel) {
+        foreach (['.lpx-auto li::before'] as $sel) {   // .lpx-steps zaniklo s novým úvodem (kroky tam mají uv-steps)
             $rule = substr($css, (int) strpos($css, $sel . ' {'), 400);
             $this->assertStringContainsString('border-radius: 50%; border: 2px solid var(--primary); color: var(--primary)', $rule, $sel);
             $this->assertStringContainsString('width: 2rem; height: 2rem', $rule, $sel);

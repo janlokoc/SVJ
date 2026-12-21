@@ -223,15 +223,11 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .dsh-svg .dsh-grid { stroke: var(--hair); stroke-dasharray: none; }
 .in-admin .dsh-svg .dsh-axis { stroke: var(--line); stroke-width: 1; }
 .in-admin .dsh-svg .dsh-bar:hover { fill: var(--primary-hover); }
-.in-admin .dsh-brief { border-radius: 14px; }
-.in-admin .dsh-list li { border-left: 0; border-radius: 12px; background: var(--bg); }
-.in-admin .dsh-list li.is-late { background: color-mix(in srgb, var(--bad) 9%, var(--surface)); }
-.in-admin .dsh-list li.is-week { background: var(--warn-soft); }
-.in-admin .dsh-list li a { font-weight: 600; }
+
 .in-admin .dsh-meters li, .in-admin .dsh-row { font-size: .9rem; font-variant-numeric: tabular-nums; }
 .in-admin .dsh-meters li strong, .in-admin .dsh-row strong { font-weight: 600; }
 .in-admin .dsh-meter { height: 6px; }
-.in-admin .dsh-dates time { border-radius: 12px; font-weight: 600; }
+
 /* Starší dlaždice s čísly (stat) – stejný tvar jako dlaždice přehledu. */
 .in-admin .stat-grid { gap: .9rem; }
 .in-admin .stat { border: 0; border-radius: var(--radius-lg); padding: 1.2rem 1.35rem; font-weight: 500; font-size: .88rem; }
