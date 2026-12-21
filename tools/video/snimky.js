@@ -61,7 +61,8 @@ const snap = (page, file, opts = {}) => page.screenshot({ path: path.join(OUT, f
     // Svolání: shromáždění s programem (dnes – hlasování mobilem jde jen v den konání).
     const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
     await admin.goto(T + '/admin/shromazdeni');
-    await admin.click('a:has-text("Svolat shromáždění")');
+    await admin.click('header a:has-text("Jen zapsat termín")');   // „Svolat shromáždění“ vede do průvodce po krocích; tady stačí termín s programem
+    check(admin.url().includes('/admin/terminy/novy?druh=shromazdeni'), 'Jen zapsat termín otevře formulář shromáždění: ' + admin.url());
     await admin.fill('[name=title]', 'Řádné shromáždění vlastníků'); await admin.fill('[name=event_date]', today); await admin.fill('[name=event_time]', '18:00'); await admin.fill('[name=place]', 'Kočárkárna');
     await admin.fill('[name=program]', '- Zahájení shromáždění\n- Schválení účetní závěrky za rok 2026\n- Výměna oken ve společných prostorách\n- Ukončení shromáždění');
     await admin.click('main form button[type=submit]');
@@ -126,6 +127,10 @@ const snap = (page, file, opts = {}) => page.screenshot({ path: path.join(OUT, f
     await owner.locator('.hybrid-motion').first().scrollIntoViewIfNeeded();
     await owner.evaluate(() => window.scrollBy(0, -80));
     await snap(owner, 'mobil-hlasovani.png');
+    // Kam ve videu klepne kroužek: střed tlačítka „Pro“ na právě pořízeném snímku, v násobcích šířky obrazovky telefonu.
+    const pro = await owner.locator('.hybrid-motion button[value=yes]').first().boundingBox();
+    facts.tap = { x: +((pro.x + pro.width / 2) / 390).toFixed(4), y: +((pro.y + pro.height / 2) / 390).toFixed(4) };
+    check(facts.tap.x > 0 && facts.tap.x < 1 && facts.tap.y > 0 && facts.tap.y < 844 / 390, 'tlačítko Pro je na snímku telefonu: ' + JSON.stringify(facts.tap));
     await owner.click('.hybrid-motion button[value=yes]');
     check((await text(owner)).includes('Váš hlas: Pro'), 'hlas mobilem zaznamenán');
     await unstick(owner);
@@ -151,6 +156,7 @@ const snap = (page, file, opts = {}) => page.screenshot({ path: path.join(OUT, f
     check(facts.verdict.includes('Návrh prošel'), 'návrh prošel: ' + facts.verdict);
     check((await card.textContent()).includes('mobilem v sále pro 1'), 'výsledek počítá hlas mobilem');
     await unstick(admin);
+    await admin.evaluate(() => document.querySelectorAll('[data-flash]').forEach((el) => { el.style.display = 'none'; }));   // hláška „Počty karet jsou uložené“ do videa nepatří
     await card.screenshot({ path: path.join(OUT, 'vysledek.png') });
     const stopPhones = card.locator('button:has-text("Ukončit hlasování na mobilech")');
     if (await stopPhones.count()) { await stopPhones.first().click(); await admin.waitForLoadState(); }
@@ -175,7 +181,10 @@ const snap = (page, file, opts = {}) => page.screenshot({ path: path.join(OUT, f
     const vt = await text(owner);
     check(vt.includes('Výsledky') && vt.includes('Přijato: Shromáždění schvaluje výměnu oken') && !vt.includes('Nepřijato'), 'vlastník vidí výsledky na webu domu');
     await unstick(owner);
-    await owner.locator('.assembly-results').screenshot({ path: path.join(OUT, 'mobil-vysledky.png') });
+    // Výřez o pixel níž: na horní hraně se jinak objeví proužek sousedního prvku (poloha není na celé pixely).
+    await owner.locator('.assembly-results').scrollIntoViewIfNeeded();
+    const rb = await owner.locator('.assembly-results').boundingBox();
+    await snap(owner, 'mobil-vysledky.png', { clip: { x: rb.x, y: Math.ceil(rb.y) + 1, width: rb.width, height: rb.y + rb.height - Math.ceil(rb.y) - 1 } });
 
     fs.writeFileSync(path.join(OUT, 'fakta.json'), JSON.stringify(facts, null, 2));
   } catch (e) {
