@@ -17,6 +17,10 @@ final class ThemeSwitchScrollTest extends TestCase
         $this->assertStringContainsString('(svetly|tmavy|system)$/.exec(', $js);
         $this->assertStringContainsString("document.documentElement.removeAttribute('data-theme')", $js);
         $this->assertStringContainsString("fetch(a.href, { credentials: 'same-origin' })", $js);
+        // I Vánoce, sníh a světýlka se přepínají bez načtení stránky: převezmou se jen ozdoby a nabídka voleb.
+        $this->assertStringContainsString("'.festive-lights, .festive-chain, .festive-snow'", $js);
+        $this->assertStringContainsString("new DOMParser().parseFromString(html, 'text/html')", $js);
+        $this->assertStringContainsString("m.innerHTML = menu.innerHTML", $js);
         $this->assertStringContainsString("document.documentElement.scrollHeight - s.b, behavior: 'instant'", $js, 'bez plynulého „letu“ shora');
         $this->assertStringContainsString('s.p !== location.pathname', $js, 'jen tatáž stránka');
     }

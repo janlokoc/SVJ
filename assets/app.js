@@ -1733,6 +1733,25 @@ document.addEventListener('click', (ev) => {
     fetch(a.href, { credentials: 'same-origin' }).catch(() => { location.href = a.href; });
     return;
   }
+  // Vánoce, sníh a světýlka: totéž bez načtení stránky. Server vrátí tuto stránku v novém stavu a z ní se převezmou jen
+  // ozdoby a nabídka voleb – stránka zůstane tam, kde je. Když to nejde, odkaz se otevře jako dřív.
+  if (window.fetch && window.DOMParser && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
+    ev.preventDefault();
+    a.parentNode.querySelectorAll('a').forEach((x) => x.removeAttribute('aria-current'));
+    a.setAttribute('aria-current', 'true');
+    const deco = '.festive-lights, .festive-chain, .festive-snow';
+    fetch(a.href, { credentials: 'same-origin' }).then((r) => (r.ok ? r.text() : Promise.reject(new Error('stav ' + r.status)))).then((html) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const menu = doc.querySelector('[data-theme-menu] .theme-switches');
+      if (!menu) throw new Error('bez nabídky vzhledu');
+      const root = document.documentElement;
+      if (doc.documentElement.hasAttribute('data-festive')) root.setAttribute('data-festive', '1'); else root.removeAttribute('data-festive');
+      document.querySelectorAll(deco).forEach((x) => x.remove());
+      [...doc.querySelectorAll(deco)].reverse().forEach((x) => document.body.insertBefore(document.importNode(x, true), document.body.firstChild));
+      document.querySelectorAll('[data-theme-menu] .theme-switches').forEach((m) => { m.innerHTML = menu.innerHTML; });
+    }).catch(() => { location.href = a.href; });
+    return;
+  }
   try { sessionStorage.setItem('vzhled-scroll', JSON.stringify({ p: location.pathname, b: document.documentElement.scrollHeight - window.scrollY, t: Date.now(), o: 1 })); } catch (e) { /* bez úložiště */ }
 });
 (() => {
