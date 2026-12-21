@@ -88,11 +88,10 @@ final class UvodVelkaTypografieTest extends TestCase
         $this->assertStringContainsString('id="duvera"', $html, 'řádek o datech zůstává');
     }
 
-    /** Oddíl Kdo za tím stojí: na úvodu velký text s podpisem, jinde původní podoba; bez vyplněných údajů nic. */
+    /** Oddíl Kdo za tím stojí: velký text s podpisem na úvodu i na stránce O nás (jedna podoba); bez vyplněných údajů nic. */
     public function testAboutSectionOnlyWithContentAndInLandingForm(): void
     {
-        $about = function (bool $landing): string {
-            $aboutLanding = $landing;
+        $about = function (): string {
             ob_start();
             try {
                 require dirname(__DIR__, 2) . '/app/views/platform/_about.php';
@@ -106,19 +105,20 @@ final class UvodVelkaTypografieTest extends TestCase
             pset_save('about_story', '');
             pset('__reset');
             if (!about_has_content()) {
-                $this->assertSame('', trim($about(true)));
+                $this->assertSame('', trim($about()));
                 $this->assertStringNotContainsString('id="kdo-za-tim-stoji"', self::landing());
             }
             pset_save('about_story', "První odstavec.\n\nDruhý odstavec.");
             pset_save('about_name', 'Jméno Ukázkové');
             pset('__reset');
-            $new = $about(true);
+            $new = $about();
             $this->assertStringContainsString('<section class="uv-sec uv-who" id="kdo-za-tim-stoji">', $new);
             $this->assertSame(2, substr_count($new, '<p>'), 'každý odstavec zvlášť');
             $this->assertStringContainsString('<strong>Jméno Ukázkové</strong>', $new);
-            $plain = $about(false);
-            $this->assertStringContainsString('class="about-founder"', $plain, 'stránka O nás má původní podobu');
-            $this->assertStringNotContainsString('uv-who', $plain);
+            $this->assertStringNotContainsString('about-founder', $new, 'stará podoba oddílu zanikla');
+            $page = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/oblasti/about.php');
+            $this->assertStringContainsString('<div class="uv uv-about">', $page, 'stránka O nás bere stejnou podobu jako úvod (styly uv-who)');
+            $this->assertStringNotContainsString('aboutLanding', $page . file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php'));
         } finally {
             pset_save('about_story', $old);
             pset_save('about_name', '');

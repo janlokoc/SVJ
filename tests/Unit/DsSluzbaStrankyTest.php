@@ -83,8 +83,12 @@ final class DsSluzbaStrankyTest extends TestCase
         $this->assertSame(0, preg_match('/#[0-9a-fA-F]{3,8}\b/', $css), 'žádná barva natvrdo – jen proměnné z :root');
         $this->assertSame(0, preg_match('/\b(?:rgb|hsl)a?\((?!0, 0, 0, )/', $css), 'kromě černého stínu žádná barva natvrdo');
         $this->assertStringNotContainsString('data-look', $css, 'barvu varianty nese jen --primary a spol.');
+        // Časté otázky mají „+ / –“ na všech stránkách webu služby (12/2026): pravidlo s nulovou předností obalu, úvod ho přebíjí přes .uv-faq.
+        $this->assertStringContainsString(':where(.lp main) .lp-faq summary::after { content: "+";', $css);
+        $this->assertStringContainsString(':where(.lp main) .lp-faq[open] summary::after { content: "–"; }', $css);
+        $this->assertStringNotContainsString('main:has(.ds-pruh, .page) .lp-faq', $css, 'jedno pravidlo pro všechny stránky, ne dvě podoby');
         // Obsahová pravidla platí jen na vnitřních stránkách (úvod má vlastní soubor).
-        foreach (['.editions', '.lp-faq', '.cat-card', '.lpx-cta'] as $sel) {
+        foreach (['.editions', '.cat-card', '.lpx-cta'] as $sel) {
             preg_match_all('/^([^{}@\n]*' . preg_quote($sel, '/') . '[^{}\n]*)\{/m', $css, $m);
             $this->assertNotEmpty($m[1], $sel);
             foreach ($m[1] as $rule) {

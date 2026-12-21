@@ -122,7 +122,7 @@ $tiles = [
 </section>
 
 <?php /* Kdo za službou stojí (konzole → Obchod); bez vyplněných údajů se oddíl nezobrazí. */ ?>
-<?php $aboutLanding = true; require __DIR__ . '/_about.php'; ?>
+<?php require __DIR__ . '/_about.php'; ?>
 
 <?php /* Jak málo práce založení dá (12/2026): nejvíc lidí odchází před otevřením registrace. Každý krok říká jen to, co web opravdu dělá. */ ?>
 <section class="uv-sec uv-grey" id="zacatek">
