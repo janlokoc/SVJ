@@ -22,7 +22,7 @@
       <li>hned po uložení profilu Vás přesměruje do katalogu a napíše, kolik revizí chybí;</li>
       <li>na stránce profilu přibude rámeček <em>V evidenci revizí chybí</em> s tlačítkem <em>Přidat z katalogu</em>;</li>
       <li>v přehledu <strong>Co je potřeba</strong> přibude za každé zařízení jedna položka, například <em>Nehlídá se: Výtah (3×)</em>. Nemá termín, proto je v části <em>Brzy</em>;</li>
-      <li>v kokpitu na úvodu administrace se položka započítá do oblasti <em>Technická správa</em> a v seznamu <em>Co web hlídá za Vás</em> je řádek <em>Úplnost revizí podle profilu domu</em>.</li>
+      <li>na stránce Co je potřeba je v seznamu <em>Co web hlídá za Vás</em> řádek <em>Úplnost revizí podle profilu domu</em>.</li>
     </ul></li>
   <li><strong>Ne</strong> – revize toho zařízení se v katalogu skryjí a web je nevyžaduje. Pod katalogem je věta, co se podle profilu skrylo. Revize, kterou už v evidenci máte, se neskryje.</li>
   <li><strong>Nevím</strong> – u té věci se nic nemění: revize jsou v katalogu vidět a web na jejich chybění neupozorňuje.</li>
@@ -32,7 +32,7 @@
 <p>Dvě otázky jsou podřízené jiným: když odpovíte, že dům <strong>nemá vlastní kotelnu</strong>, uloží se u výkonu nad 70 kW Ne; když <strong>nemá komín</strong>, uloží se Ne u spotřebičů na pevná paliva. Kontrola spalinové cesty od plynových spotřebičů se Vás týká, když odpovíte Ano na komín i na plyn; v domě bez plynu se skryje.</p>
 
 <h3>Odměny výboru a hlášení JMHZ</h3>
-<p>Odpověď <strong>Ano</strong> zapne připomínku: každý měsíc se v <strong>Co je potřeba</strong> objeví položka <em>Podat jednotné měsíční hlášení (JMHZ)</em> za předchozí měsíc s termínem 20. dne v měsíci. Odpověď <strong>Ne</strong> připomínku vypne a v kokpitu je u ní „netýká se Vašeho domu“. <strong>Nevím</strong> ponechá připomínku tak, jak je nastavená. Stejný přepínač je i v nastavení na stránce Co je potřeba. Web hlášení nepodává, jen připomíná termín.</p>
+<p>Odpověď <strong>Ano</strong> zapne připomínku: každý měsíc se v <strong>Co je potřeba</strong> objeví položka <em>Podat jednotné měsíční hlášení (JMHZ)</em> za předchozí měsíc s termínem 20. dne v měsíci. Odpověď <strong>Ne</strong> připomínku vypne a na stránce Co je potřeba je u ní v seznamu <em>Co web hlídá za Vás</em> „netýká se Vašeho domu“. <strong>Nevím</strong> ponechá připomínku tak, jak je nastavená. Stejný přepínač je i v nastavení na stránce Co je potřeba. Web hlášení nepodává, jen připomíná termín.</p>
 <p class="hint">Termín 20. dne web přebírá ze zákona č. 323/2025 Sb. Ověřovací běh zkouší jen to, že se připomínka zapne a ukáže – právní lhůtu samu <strong>neověřuje</strong>; potvrďte si ji u účetní nebo mzdové kanceláře.</p>
 
 <h2>2. Pasport domu</h2>
@@ -53,7 +53,7 @@
   <tr><td><strong>Výročí pojistné smlouvy</strong></td><td>Pasport domu → <em>Výročí pojistné smlouvy</em></td><td><strong>60 dní</strong> před nejbližším výročím, každý rok znovu. Stačí zadat jedno datum; web bere den a měsíc.</td></tr>
   <tr><td><strong>Konec ověření (cejchu) měřidel</strong></td><td>Odečty měřidel → <em>Dálkové odečty a import</em> → <em>Připravenost na rok 2027</em>, sloupec <em>Ověření platí do</em></td><td><strong>180 dní</strong> před datem a po něm. Jedna souhrnná položka <em>Končí ověření měřidel</em> s počtem měřidel; počítají se jen měřidla, ke kterým je na webu aspoň jeden odečet. Tabulka v Připravenosti obsahuje druhy měřidel, které máte zvolené v Dálkových odečtech.</td></tr>
 </tbody></table></div>
-<p>Položky jsou v Co je potřeba ve zdroji <em>Pasport domu</em> a <em>Měřidla</em> a v kokpitu se počítají do oblasti Technická správa. Položka s termínem do 7 dní je v části <em>Tento týden</em>, po termínu v části <em>Po termínu</em>, jinak v části <em>Brzy</em>. Hlídání ověření měřidel potřebuje zapnutou sekci Odečty.</p>
+<p>Položky jsou v Co je potřeba ve zdroji <em>Pasport domu</em> a <em>Měřidla</em>. Položka s termínem do 7 dní je v části <em>Tento týden</em>, po termínu v části <em>Po termínu</em>, jinak v části <em>Brzy</em>. Hlídání ověření měřidel potřebuje zapnutou sekci Odečty.</p>
 <p class="callout">Předstih 180 a 60 dní je <strong>volba webu, ne zákonná lhůta</strong> – má Vám dát čas objednat nový průkaz, projít pojistnou smlouvu nebo domluvit výměnu měřidel. Web za Vás nic neobjedná ani nevypoví.</p>
 <p class="hint">Na obrazovce pasportu a v textu upozornění web uvádí, že průkaz platí 10 let a že pojistnou smlouvu lze obvykle vypovědět nejpozději 6 týdnů před výročím. Tyto údaje jsme <strong>neověřovali</strong>, berte je jako orientační: rozhoduje datum na Vašem průkazu a znění Vaší pojistné smlouvy. Totéž platí pro dobu platnosti ověření měřidel – datum opište ze štítku měřidla nebo z podkladů odečtové firmy.</p>
 
