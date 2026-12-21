@@ -68,6 +68,10 @@ const post = (url, body, type, extra = {}) => new Promise((resolve, reject) => {
 // Snímek prvku; vysoké prvky (tabulky, celé stránky) se oříznou na horní část – víc v návodu není potřeba.
 const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
   // Plovoucí záhlaví webu by na snímku překrylo horní okraj – pro snímek se ukotví na místě.
+  // Po kliknutí, které otevřelo další stránku, se čeká na její styly – jinak by záhlaví ještě nebylo plovoucí, neukotvilo by se a překrylo horní okraj snímku.
+  await locator.page().waitForLoadState('load');
+  // Plynulé posouvání stránky (scroll-behavior: smooth) se pro snímek vypíná: výřez by se jinak změřil uprostřed posunu a uřízl horní okraj.
+  await locator.page().evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
   await locator.page().evaluate(() => document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if ((p === 'sticky' || p === 'fixed') && !el.closest('.presence-bar')) el.style.position = 'static'; }));
   await locator.scrollIntoViewIfNeeded();
   const box = await locator.boundingBox();
@@ -469,6 +473,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const svMail0 = mailLen();
     // Horní část vysokého formuláře (celá stránka, výřez v souřadnicích stránky).
     const svShotTop = async (loc, file, h) => {
+      // Pozor: tady se plynulé posouvání nevypíná – s okamžitým posunem na začátek stránky tento výřez celé stránky selhal („Clipped area is either empty“, ověřeno 12/2026).
       await loc.page().evaluate(() => window.scrollTo(0, 0));
       const bb = await loc.boundingBox();
       await loc.page().screenshot({ path: path.join(OUT, file), type: 'jpeg', quality: 72, fullPage: true, clip: { x: bb.x, y: bb.y, width: bb.width, height: Math.min(bb.height, h) } });
@@ -720,7 +725,6 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const LP = path.join(ROOT, 'assets/landing'); fs.mkdirSync(LP, { recursive: true });
     const lpShot = async (page, file) => { await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: path.join(LP, file), type: 'jpeg', quality: 74 }); };
     const desk = async (email) => { const p = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(p, email); return p; };
-    const res = await desk(who.owner); await res.goto(T + '/'); await lpShot(res, 'web-obyvatel.jpg');
     // Administrace na úvodu: Co čeká (pět nejnaléhavějších položek z Co je potřeba) hned nahoře – jednorázová upozornění a proužek nápovědy snímek nezabírají.
     const adm = await desk(who.admin); await adm.goto(T + '/admin');
     check(await adm.locator('.kok .kok-list li').count() >= 2 && await adm.locator('.kok-areas').count() === 0, 'Co čeká pro snímek na úvodní stránce má položky a karty oblastí už nejsou');
@@ -731,30 +735,21 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await adm.goto(T + '/admin/autopilot/rok'); check(await adm.locator('.rok-osa-line').count() === 1, 'časová osa pro snímek na úvodní stránce');
     await lpClean(adm); await lpShot(adm, 'rok-vyboru.jpg');
     await adm.goto(T + '/admin/data-domu'); check((await text(adm, 'main')).includes('Export všech dat domu'), 'Data a smlouva pro stránku Bezpečnost'); await lpShot(adm, 'data-domu.jpg');
-    const phone = await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(phone, who.owner); await phone.goto(T + '/'); await lpShot(phone, 'telefon.jpg');
+    const phone = await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(phone, who.owner);
     // Můj byt v telefonu (úvodní stránka služby, část Pro obyvatele).
     await phone.goto(T + '/muj-byt'); check((await text(phone, 'main')).includes('Můj byt'), 'Můj byt pro snímek na úvodní stránce'); await lpShot(phone, 'muj-byt.jpg');
-    // Tablet: výbor na shromáždění odklikává prezenci na iPadu.
-    // iPad na ležato (1180 × 820): prezence se součtem podílů.
-    const tabL = await (await b.newContext({ viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1.5, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(tabL, who.admin);
-    await tabL.goto(T + `/admin/terminy/${evId}/prezence-na-miste`); await tabL.evaluate(() => { const h = document.querySelector('.page-head h1'); window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 90); }); await tabL.screenshot({ path: path.join(LP, 'tablet.jpg'), type: 'jpeg', quality: 72 });
+    // Tablet na výšku: výbor na shromáždění odklikává prezenci.
     const tab = await (await b.newContext({ viewport: { width: 820, height: 1180 }, deviceScaleFactor: 1.5, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(tab, who.admin);
     await tab.goto(T + `/admin/terminy/${evId}/prezence-na-miste`);
     // Krok 1 na úvodní stránce: součet podílů a první jednotky v čitelné velikosti (výřez z tabletu).
-    await tab.evaluate(() => document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if (p === 'sticky' || p === 'fixed') el.style.position = 'static'; }));
+    await tab.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if (p === 'sticky' || p === 'fixed') el.style.position = 'static'; }); });
     const bar = await tab.locator('.presence-bar').boundingBox(); await tab.evaluate((y) => window.scrollTo(0, y + window.scrollY - 16), bar.y);
     const bar2 = await tab.locator('.presence-bar').boundingBox();
     await tab.screenshot({ path: path.join(LP, 'prezence-soucet.jpg'), type: 'jpeg', quality: 74, clip: { x: 0, y: Math.max(0, bar2.y - 16), width: 820, height: 560 } });
-    // Všechny tři kroky shromáždění ve stejném výřezu 820 × 560 (bez ořezu obsahu).
-    const clipAt = async (page, el, file, w = 820) => { await page.evaluate(() => document.querySelectorAll('body *').forEach((x) => { const p = getComputedStyle(x).position; if (p === 'sticky' || p === 'fixed') x.style.position = 'static'; }));
+    // Zápis ve stejném výřezu 820 × 560 jako prezence.
+    const clipAt = async (page, el, file, w = 820) => { await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelectorAll('body *').forEach((x) => { const p = getComputedStyle(x).position; if (p === 'sticky' || p === 'fixed') x.style.position = 'static'; }); });
       const bx = await page.locator(el).first().boundingBox(); await page.evaluate((y) => window.scrollTo(0, y + window.scrollY - 16), bx.y); const b2 = await page.locator(el).first().boundingBox();
       await page.screenshot({ path: path.join(LP, file), type: 'jpeg', quality: 74, clip: { x: 0, y: Math.max(0, b2.y - 16), width: w, height: Math.round(w * 560 / 820) } }); };
-    // Krok 2: hlasování o návrhu – karta s výsledkem (pro / proti / zdrželo se) celá.
-    await tab.setViewportSize({ width: 560, height: 1000 });
-    await tab.evaluate(() => { const m = [...document.querySelectorAll('.motion')].find((x) => x.textContent.includes('fondu oprav')); m.id = 'lp-motion'; m.querySelector('.actions')?.remove();
-      for (let el = m; el && el.tagName !== 'MAIN'; el = el.parentElement) { let n = el.nextElementSibling; while (n) { const next = n.nextElementSibling; n.remove(); n = next; } } });
-    await clipAt(tab, '#lp-motion', 'hlasovani.jpg', 560);
-    await tab.setViewportSize({ width: 820, height: 1180 });
     // Krok 3: zápis – nadpis, účast a výsledky hlasování (vynechá se hlavička, program a průběh jednání).
     await tab.goto(T + `/admin/terminy/${evId}/zapis`);
     await tab.evaluate(() => { const root = document.querySelector('.minutes'); root.querySelectorAll('.no-print, .pay-data, .minutes-ai, .fill-block, .callout').forEach((x) => x.remove());
@@ -766,7 +761,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       [...root.querySelectorAll('h2')].forEach((h, i) => { h.textContent = h.textContent.replace(/^\d+\./, (i + 1) + '.'); });
       let k = 0; [...root.querySelectorAll('p strong')].forEach((st) => { if (/^\d+\) /.test(st.textContent)) st.textContent = st.textContent.replace(/^\d+\)/, (++k) + ')'); }); });
     await clipAt(tab, '.minutes h1', 'zapis.jpg');
-    check(fs.existsSync(path.join(LP, 'telefon.jpg')), 'snímky pro úvodní stránku');
+    check(['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'prezence-soucet.jpg'].every((f) => fs.existsSync(path.join(LP, f))), 'snímky pro úvodní stránku');
 
     // ---------- Upozornění do telefonu ----------
     await overitUpozorneni();
@@ -1560,8 +1555,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const ov = await text(owner);
       check(ov.includes('Dlouhodobá záloha na opravy (fond oprav)') && ov.includes('Pohledávky a úhrady') && ov.includes('Přijaté platby') && /Zbývá uhradit 2\s?450\s?Kč/.test(ov), 'vlastník vidí předpis po položkách, pohledávky a platby: ' + ov.slice(0, 300));
       step('Vlastník v Platby a zálohy vidí předpis po položkách (fond oprav, teplo, studená voda), pohledávky se splatností a zbývající částkou 2 450 Kč a přijatou platbu.');
-      await owner.evaluate(() => { const l = document.querySelector('.ledger'); if (l) window.scrollTo(0, l.getBoundingClientRect().top + window.scrollY - 80); });
-      await shot(owner.locator('.pay-unit').first(), 'pohoda-2-vlastnik.jpg', 1600);
+      // Snímek je konto jednotky (předpis po položkách, pohledávky, platby) – ne celá karta jednotky, která začíná platbou QR kódem.
+      await shot(owner.locator('.pay-unit .ledger').first(), 'pohoda-2-vlastnik.jpg', 1600);
       run('DELETE FROM ledger_docs'); run('DELETE FROM unit_accounts'); run('INSERT INTO unit_accounts SELECT * FROM ua_zaloha'); run('DROP TABLE ua_zaloha');
     }
 
