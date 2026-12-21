@@ -9,7 +9,7 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.21.2', 'date' => '2026-12-21', 'pending' => true, 'title' => 'Nový vzhled webu domu i administrace', 'items' => [
+    ['version' => '2026.12.21.2', 'date' => '2026-12-21', 'title' => 'Nový vzhled webu domu i administrace', 'items' => [
         ['new', 'Web domu má nový, čitelnější vzhled: větší nadpisy, jedno dobře čitelné písmo, klidné plochy a přehledné dlaždice na úvodu a na stránce Můj byt. Stejně vypadá na počítači i v telefonu, ve světlém i tmavém režimu.'],
         ['new', 'Administrace, partnerský portál i web služby jsou ve stejném vzhledu – stejná tlačítka, formuláře a tabulky všude, takže se výbor nemusí učit nic nového.'],
         ['new', 'Web domu má jeden vzhled a deset barev. Barvu Les má každý dům, dalších devět barev je od edice Standard (Nastavení → Vzhled webu). Dřívější šablony vzhledu a styl Glassy skončily; obsah webu ani nastavení domu se tím nemění.'],
