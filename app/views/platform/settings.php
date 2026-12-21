@@ -15,6 +15,8 @@
   <?= console_set_form_open('sluzba') ?>
     <label>Název služby <input type="text" name="service_name" value="<?= e($v['service_name']) ?>" required></label>
     <label class="check"><input type="checkbox" name="signup_open"<?= $v['signup_open'] === '1' ? ' checked' : '' ?>> <span>Registrace je otevřená <small>Kdokoli si může z úvodní stránky sám založit web společenství. Po vypnutí zakládáte weby jen Vy.</small></span></label>
+    <label>Nejvýš nových webů za 24 hodin ze všech adres dohromady (0 = bez stropu) <input type="number" name="signup_daily_cap" value="<?= e($v['signup_daily_cap']) ?>" min="0" max="100000" required></label>
+    <p class="hint">Ochrana před hromadným zakládáním webů. Z jedné IP adresy vzniknou nejvýš tři weby denně vždy; tento strop zastaví i útok, který adresy střídá. Po dosažení web další registrace odmítá a pošle Vám e-mail.</p>
     <label class="check"><input type="checkbox" name="demo_auto"<?= $v['demo_auto'] === '1' ? ' checked' : '' ?>> <span>Ukázkový web <small>Na adrese <?= e(tenant_address('demo')) ?> běží smyšlené společenství jen pro čtení a úvodní stránka na něj odkazuje. Pokud neexistuje, založí se sám. Po vypnutí ho můžete smazat v seznamu Weby domů.</small></span></label>
     <label>Ukázkový web obnovit s čerstvými daty každých (dní; 0 = neobnovovat) <input type="number" name="demo_refresh_days" value="<?= e($v['demo_refresh_days']) ?>" min="0" max="365" required></label>
     <p class="hint">Při obnově se ukázka smaže a založí znovu; všechny termíny, ankety, zprávy a lhůty se počítají ode dne obnovy, takže vždy vypadá jako živý web.</p>

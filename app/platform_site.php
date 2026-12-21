@@ -424,13 +424,13 @@ if (isset($steps[$PATH])) {
         // Převod starého webu za Vás je od 12/2026 jen v zaplacených edicích (migration_allowed); registrace vzniká ve Zdarma.
         $oldWeb = '';
         $slugIn = slug_input(post('slug')) !== '' ? slug_input(post('slug')) : $signup['slug'];
-        pq('DELETE FROM signups WHERE at < ?', [time() - 86400]);
         if (post('website') !== '') {
             $errors[] = 'Registraci se nepodařilo dokončit.';   // pole skryté před lidmi vyplnil robot
             signup_stat('chyba:robot');
-        } elseif ((int) pq('SELECT COUNT(*) FROM signups WHERE ip = ?', [client_ip()])->fetchColumn() >= 3) {
-            $errors[] = 'Z Vaší adresy už dnes vznikly tři weby. Zkuste to prosím zítra, nebo nám napište.';
-            signup_stat('chyba:limit');
+        } elseif ($limit = signup_limit_problem()) {
+            // Nejvýš tři weby z jedné adresy a celkový denní strop (app/ext/registrace_limit_lib.php).
+            $errors[] = $limit[1];
+            signup_stat($limit[0]);
         }
         if (mb_strlen($person) < 3 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Vyplňte jméno a platný e-mail.';
@@ -467,7 +467,7 @@ if (isset($steps[$PATH])) {
                 signup_stat('nabidka:' . $signupOffer . ':web');
                 unset($_SESSION['signup_offer']);
             }
-            pq('INSERT INTO signups (ip, at) VALUES (?,?)', [client_ip(), time()]);
+            signup_record();
             platform_log('Registrace: připravíme web za Vás', $slug . ' · ' . $signup['name'] . ' · ' . $email . ($signupOffer !== '' ? ' · nabídka ' . $signupOffer : ''));
             $pr = pq('SELECT due_on FROM site_preps WHERE slug = ?', [$slug])->fetch();
             $t = tenant_row($slug);
@@ -513,7 +513,7 @@ if (isset($steps[$PATH])) {
             $token = bin2hex(random_bytes(32));
             tenant_set($slug, 'signup_login', hash('sha256', $token) . '|' . (time() + 600));
             $vtoken = signup_verify_token($slug, $email);
-            pq('INSERT INTO signups (ip, at) VALUES (?,?)', [client_ip(), time()]);
+            signup_record();
             if ($signupOffer !== '') {
                 signup_stat('nabidka:' . $signupOffer . ':web');
                 unset($_SESSION['signup_offer']);

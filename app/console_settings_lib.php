@@ -14,7 +14,7 @@ declare(strict_types=1);
 const CONSOLE_SETTINGS_PARTS = [
     // ---- Nastavení služby (Provoz) ----
     'sluzba' => ['nastaveni', 'sluzba', 'Služba a registrace',
-        ['service_name', 'signup_open', 'demo_auto', 'demo_refresh_days', 'grace_days', 'delete_days'], ['signup_open', 'demo_auto'], ''],
+        ['service_name', 'signup_open', 'signup_daily_cap', 'demo_auto', 'demo_refresh_days', 'grace_days', 'delete_days'], ['signup_open', 'demo_auto'], ''],
     'provozovatel' => ['nastaveni', 'sluzba', 'Provozovatel',
         ['op_name', 'op_address', 'op_ico', 'op_dic', 'op_phone', 'op_register', 'hosting_note'], [], ''],
     'platby' => ['nastaveni', 'platby', 'Číslo účtu pro platby', ['account', 'recipient'], [], ''],
@@ -101,7 +101,7 @@ function platform_settings_check(array $in): array
         'invoice_due_days' => 'Splatnost zálohové faktury', 'price_standard' => 'Cena edice Standard', 'price_premium' => 'Cena edice Premium',
         'vat_rate' => 'Sazba DPH', 'referral_reward' => 'Odměna za doporučení', 'referral_welcome' => 'Uvítací kredit pro doporučené společenství',
         'referral_welcome_premium' => 'Uvítací kredit (Premium)', 'storage_pack_mb' => 'Velikost balíčku úložiště', 'price_storage' => 'Cena balíčku úložiště',
-        'demo_refresh_days' => 'Obnova ukázkového webu', 'price_migration' => 'Cena převodu obsahu'];
+        'demo_refresh_days' => 'Obnova ukázkového webu', 'signup_daily_cap' => 'Denní strop nových webů', 'price_migration' => 'Cena převodu obsahu'];
     foreach (array_keys(PLATFORM_DEFAULTS) as $k) {
         if (str_starts_with($k, 'lim_')) {
             [, $ed, $lk] = explode('_', $k, 3);

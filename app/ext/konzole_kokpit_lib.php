@@ -38,6 +38,10 @@ function konzole_kokpit_items(array $o): array
         $it[] = konzole_kokpit_item('podpora', 'must', 'Vydání čeká na schválení',
             mb_strimwidth(trim((string) ($release['summary'] ?? '')), 0, 160, '…') ?: 'Agent Vydání připravil změny ze stagingu k nasazení.', '/agenti');
     }
+    if (function_exists('signup_cap_reached') && signup_cap_reached()) {
+        $it[] = konzole_kokpit_item('provoz', 'must', 'Registrace jsou pozastavené: dosažen denní strop',
+            'Za 24 hodin vzniklo ' . signup_daily_cap() . ' nových webů. Skutečný zájem: zvyšte strop v Nastavení služby. Zneužití: zkontrolujte nejnovější weby.', '/nastaveni');
+    }
     if ($c['claimed'] > 0) {
         $it[] = konzole_kokpit_item('obchod', 'must', $n($c['claimed'], 'platba čeká', 'platby čekají', 'plateb čeká') . ' na potvrzení',
             'Dům nahlásil, že zaplatil. Po potvrzení se mu prodlouží předplatné nebo připíše kredit.', '/platby');
