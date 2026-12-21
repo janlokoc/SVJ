@@ -277,6 +277,14 @@ final class AgentiTest extends TestCase
             $this->assertStringContainsString('nemá tvar vlastník/název', $msg);
             $this->assertSame([], $calls, 'se špatným názvem se GitHub nevolá');
 
+            // Vzor zkopírovaný z návodu: řekne to rovnou, GitHub se nevolá a tlačítko vydání zůstane vypnuté.
+            $GLOBALS['RELEASE_CONFIG'] = ['repo' => 'vlastnik/repozitar', 'github_token' => 'tajny-token'];
+            [$ok, $msg] = release_check();
+            $this->assertFalse($ok);
+            $this->assertStringContainsString('vzorový název', $msg);
+            $this->assertSame([], $calls);
+            $this->assertFalse(release_config()['ok']);
+
             $GLOBALS['RELEASE_CONFIG'] = ['repo' => 'vlastnik/repo', 'github_token' => 'tajny-token'];
             foreach ([[[404], 'špatně název'], [[401], 'neplatný'], [[200, 404], 'Actions: Read and write']] as [$seq, $needle]) {
                 $codes = $seq;

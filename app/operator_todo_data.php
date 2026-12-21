@@ -88,7 +88,7 @@ return [
         'Na GitHubu otevřete Settings (vlastní účet) → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.',
         'Název například „Konzole: vydání“, platnost zvolte nejdelší, kterou GitHub nabídne (typicky 1 rok; po vypršení se postup zopakuje). Repository access: Only select repositories → vyberte jen repozitář webu.',
         'Permissions → Repository permissions: nastavte jen „Actions: Read and write“ (nic jiného). Vytvořte token a zkopírujte ho hned, GitHub ho už podruhé neukáže.',
-        'Na serveru otevřete storage/config.php a přidejte řádek níže (vlastník a název repozitáře podle adresy repozitáře na GitHubu). Token nikam jinam nevkládejte ani ho neposílejte (e-mail, zprávy).',
+        'Na serveru otevřete storage/config.php a přidejte řádek níže („vlastnik/repozitar“ je jen vzor: přepište ho na vlastníka a název z adresy repozitáře na GitHubu, github.com/vlastník/název). Token nikam jinam nevkládejte ani ho neposílejte (e-mail, zprávy).',
         'Hotovo: stav se změní sám. Agenti → Ke schválení pak bude mít aktivní tlačítko „Nasadit do produkce“.',
     ], "'release' => ['repo' => 'vlastnik/repozitar', 'github_token' => 'github_pat_…']", 'zdarma', '', ''],
     'konzole-2fa' => ['Zapnout ověření kódem z telefonu v konzoli', 'Konzole má přístup ke všem webům a k datům všech domů. Heslo samo nestačí: kdo ho získá, získá všechno. Dokud ověření kódem nezapnete, konzole Vám ukazuje upozornění.', [

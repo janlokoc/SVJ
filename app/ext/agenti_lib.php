@@ -184,13 +184,17 @@ function agents_waiting(): int
     return $n;
 }
 
+/** Vzorový název repozitáře z návodu v Co je potřeba zařídit; zkopírovaný beze změny nefunguje. */
+const RELEASE_REPO_SAMPLE = 'vlastnik/repozitar';
+
 /** Nastavení pro GitHub (storage/config.php → 'release'). */
 function release_config(): array
 {
     $c = $GLOBALS['RELEASE_CONFIG'] ?? (app_config()['release'] ?? []);   // $GLOBALS jen v testech
     $repo = (string) ($c['repo'] ?? '');
     $token = (string) ($c['github_token'] ?? '');
-    return ['ok' => $token !== '' && preg_match('~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~', $repo) === 1, 'repo' => $repo, 'token' => $token];
+    // Vzor z návodu (vlastnik/repozitar) není nastavení: tlačítko zůstane vypnuté a úkol v konzoli nesplněný.
+    return ['ok' => $token !== '' && $repo !== RELEASE_REPO_SAMPLE && preg_match('~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~', $repo) === 1, 'repo' => $repo, 'token' => $token];
 }
 
 /** Zavolá GitHub API; vrací [HTTP kód, odpověď]. Funkce je oddělená kvůli testům (nic nevolá, když je $GLOBALS['RELEASE_HTTP']). */
@@ -261,6 +265,9 @@ function release_check(): array
     }
     if (preg_match('~^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$~', $repo) !== 1) {
         return [false, 'Název repozitáře v storage/config.php nemá tvar vlastník/název (je tam „' . mb_substr($repo, 0, 80) . '“). Nepatří tam celá adresa ani .git.'];
+    }
+    if ($repo === RELEASE_REPO_SAMPLE) {
+        return [false, 'V storage/config.php zůstal vzorový název repozitáře „' . RELEASE_REPO_SAMPLE . '“ z návodu. Přepište ho na skutečný název z adresy repozitáře na GitHubu (github.com/vlastník/název), token nechte, jak je.'];
     }
     if ($token === '') {
         return [false, 'V storage/config.php chybí token (github_token).'];
