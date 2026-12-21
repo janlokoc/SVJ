@@ -127,6 +127,7 @@ final class DsSluzbaStrankyTest extends TestCase
         $this->assertStringNotContainsString('šablon', $f);
         $this->assertStringNotContainsString('PREMIUM_LOOKS', $f);
         $this->assertStringContainsString('Jeden vzhled, deset barev', $f);
-        $this->assertSame(1, substr_count($f, "require __DIR__ . '/_mini.php'"), 'jeden náhled, barvu mění přepínač');
+        $this->assertStringNotContainsString('_mini.php', $f, 'náhledy šablon zanikly, zůstal jen vzorník barev');
+        $this->assertStringContainsString('class="look-picker"', $f);
     }
 }

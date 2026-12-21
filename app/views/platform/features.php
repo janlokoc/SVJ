@@ -12,7 +12,7 @@ $unique = [
         : ['Vývěska u vchodu', 'Veřejná stránka s oznámeními, termíny a havarijními čísly. Cedulku s QR kódem vytisknete ke vchodu, nebo stránku pustíte na obrazovce v hale.'],
 ];
 ?>
-<section class="wrap lp-section lp-page-head">
+<section class="wrap lp-section lp-page-head ds-pruh">
   <h1>Co web umí</h1>
   <p class="lead">Všechno, co výbor potřebuje ke komunikaci se sousedy a ke správě domu, na jednom místě.</p>
 </section>
