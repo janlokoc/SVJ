@@ -23,36 +23,27 @@ if (PHP_SAPI === 'cli') {
 }
 
 const LANGS = ['cs' => 'Čeština', 'sk' => 'Slovenčina', 'en' => 'English', 'uk' => 'Українська', 'vi' => 'Tiếng Việt'];
-const STYLES = ['klasik' => 'Klasická – patkové nadpisy, klidné karty', 'modern' => 'Moderní – bezpatkové písmo, vzdušné plochy', 'vecna' => 'Věcná – rovné hrany, barevná hlavička',
-    // Edice Premium
-    'noviny' => 'Novinová – linky místo karet, název uprostřed', 'vlidna' => 'Vlídná – velké oblé tvary, měkké plochy',
-    'cedule' => 'Cedule – zúžené nápisy, hlavička jako smaltovaná cedule', 'panelak' => 'Panelák – široké nápisy, mřížka a silné linky',
-    'cinzak' => 'Činžák – patkové nápisy uprostřed, dvojité rámečky', 'citelna' => 'Čitelná – větší písmo a kontrast pro starší sousedy',
-    'vyveska' => 'Vývěska – aktuality jako lístky na nástěnce'];
-/** Šablony a barvy, které patří jen do edice Premium (lze je na 30 dní vyzkoušet). */
-const PREMIUM_STYLES = ['noviny', 'vlidna', 'cedule', 'panelak', 'cinzak', 'citelna', 'vyveska'];
-const PREMIUM_LOOKS = ['grafit', 'svestka', 'nebe', 'oliva', 'petrolej', 'pulnoc', 'malina'];
+const STYLES = ['klasik' => 'Jednotný vzhled'];
+/** Šablony zanikly (12/2026): web má jeden vzhled a deset barevných variant. Konstanty zůstávají kvůli starším datům. */
+const PREMIUM_STYLES = [];
+const PREMIUM_LOOKS = [];
 const LOOK_COLORS = ['les' => '#1d5446', 'more' => '#1b4f72', 'cihla' => '#8c3b2a', 'grafit' => '#2f3a45', 'svestka' => '#5b2a6e',
     'nebe' => '#225f8a', 'oliva' => '#4a5a24', 'petrolej' => '#0e5a62', 'pulnoc' => '#1e2b5e', 'malina' => '#8b1d4d'];
 const LOOKS = ['les' => 'Les – zelená a cihlová', 'more' => 'Moře – modrá a tyrkysová', 'cihla' => 'Cihla – červenohnědá a písková', 'grafit' => 'Grafit – šedá a jantarová', 'svestka' => 'Švestka – fialová a zlatá',
     'nebe' => 'Nebe – azurová a slunečná', 'oliva' => 'Oliva – olivová a levandulová', 'petrolej' => 'Petrolej – petrolejová a měděná', 'pulnoc' => 'Půlnoc – noční modrá a korálová', 'malina' => 'Malina – malinová a mořská'];
-/** Šablona, kterou web skutečně použije: Klasická bez edice Standard, prémiové šablony jen v Premium (nebo na zkoušku). */
+/** Šablony zanikly (12/2026): web má jeden vzhled. */
 function site_style_used(): string
 {
-    $style = site('style');
-    if (!isset(STYLES[$style]) || !plan_has('sablony') || (in_array($style, PREMIUM_STYLES, true) && !plan_has('vzhledy-plus'))) {
-        return 'klasik';
-    }
-    return $style;
+    return 'klasik';
 }
-/** Barvy, které web skutečně použije: edice Zdarma má jen Les, prémiové barvy jen Premium (nebo zkouška). */
+/** Barevná varianta, kterou web skutečně použije: edice Zdarma má jen Les, ostatních devět je od edice Standard. */
 function site_look_used(): string
 {
     $look = site('look');
     if (plan_managed() && !plan_has('sablony')) {
         return 'les';
     }
-    return isset(LOOKS[$look]) && (!in_array($look, PREMIUM_LOOKS, true) || plan_has('vzhledy-plus')) ? $look : 'les';
+    return isset(LOOKS[$look]) ? $look : 'les';
 }
 /** Vlastní logo se ukazuje od edice Standard; v edici Zdarma web nemá žádné přizpůsobení vzhledu. */
 function site_logo_used(): string
@@ -973,15 +964,7 @@ function theme_set(string $theme): void
  */
 function ui_style(): string
 {
-    $c = (string) ($_COOKIE['svj_ui'] ?? '');
-    if ($c === 'glass' || $c === 'classic') {
-        return $c === 'glass' ? 'glass' : '';
-    }
-    try {
-        return defined('TENANT') && function_exists('setting') && setting('site_glass') === '1' ? 'glass' : '';
-    } catch (Throwable) {
-        return '';
-    }
+    return '';   // styl Glassy zanikl s novým vzhledem (12/2026)
 }
 function ui_set(string $ui): void
 {

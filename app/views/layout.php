@@ -76,7 +76,7 @@ $inAdmin = str_starts_with($path, '/admin') && can_view_admin();
 $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : flash();
 ?>
 <!doctype html>
-<html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(site_look_used()) ?>" data-style="<?= e(site_style_used()) ?>"<?= theme_attr() ?><?= festive_on() ? ' data-festive="1"' : '' ?>>
+<html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(site_look_used()) ?>"<?= theme_attr() ?><?= festive_on() ? ' data-festive="1"' : '' ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -90,7 +90,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="<?= e(mb_substr(site('title'), 0, 14)) ?>">
 <meta name="theme-color" content="<?= e(LOOK_COLORS[site_look_used()]) ?>">
-<link rel="stylesheet" href="<?= asset('style.css') ?>"><?= print_source_link($path) ?>
+<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-dum.css') ?>"><?php if ($inAdmin): ?><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><?php endif; ?><?= print_source_link($path) ?>
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <?php $jsLang = page_translatable() ? current_lang() : 'cs'; /* texty, které doplňuje až skript (assets/app.js), v jazyce stránky */ ?>
