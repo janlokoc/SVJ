@@ -4,7 +4,7 @@ $op = $s['operator']; ?>
   <h1>O nás</h1>
   <p class="lead"><?= e(pset('service_name')) ?> vznikl z práce ve společenství vlastníků: jako nástroj, který výboru ušetří večery a sousedům dá informace na jednom místě.</p>
 </section>
-<?php require __DIR__ . '/../../platform/_about.php'; ?>
+<div class="uv uv-about"><?php require __DIR__ . '/../../platform/_about.php'; ?></div>
 <section class="lpx-section">
   <div class="wrap">
     <div class="mgr-grid">

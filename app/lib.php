@@ -967,22 +967,10 @@ function ui_style(): string
 {
     return '';   // styl Glassy zanikl s novým vzhledem (12/2026)
 }
-function ui_set(string $ui): void
-{
-    $opt = ['expires' => $ui === '' ? time() - 3600 : time() + 365 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
-        'secure' => ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'];
-    $main = function_exists('platform_main_domain') ? platform_main_domain() : '';
-    $host = strtolower((string) preg_replace('~:\d+$~', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
-    if ($main !== '' && str_contains($main, '.') && !filter_var($main, FILTER_VALIDATE_IP) && ($host === $main || str_ends_with($host, '.' . $main))) {
-        $opt['domain'] = $main;
-    }
-    setcookie('svj_ui', $ui, $opt);
-    $_COOKIE['svj_ui'] = $ui;
-}
 /** Atribut pro <html>; bez volby se vzhled řídí nastavením zařízení. */
 function theme_attr(): string
 {
-    return (theme() !== '' ? ' data-theme="' . theme() . '"' : '') . (ui_style() === 'glass' ? ' data-ui="glass"' : '');
+    return theme() !== '' ? ' data-theme="' . theme() . '"' : '';
 }
 /** Vánoční období (1. 12. – 6. 1.), kdy může běžet vánoční vzhled. */
 function festive_period(?string $today = null): bool

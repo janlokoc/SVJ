@@ -133,14 +133,15 @@
 .lp main:has(.ds-pruh, .page) .lpx-partner-note { border-radius: var(--radius); padding: 1rem 1.25rem; }
 .lp main:has(.ds-pruh, .page) .lp-final { margin-top: 2.25rem; }
 
-/* Časté otázky: vlasové linky, znaménko místo šipky. */
-.lp main:has(.ds-pruh, .page) .lp-faq { border-bottom: 1px solid var(--line); padding: 1.25rem 0; }
-.lp main:has(.ds-pruh, .page) .lp-faq:first-of-type { border-top: 1px solid var(--line); }
-.lp main:has(.ds-pruh, .page) .lp-faq summary { display: flex; justify-content: space-between; gap: 1rem; list-style: none; font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); font-weight: 600; letter-spacing: -.015em; }
-.lp main:has(.ds-pruh, .page) .lp-faq summary::-webkit-details-marker { display: none; }
-.lp main:has(.ds-pruh, .page) .lp-faq summary::after { content: "+"; flex: none; color: var(--muted); font-weight: 400; font-size: 1.5rem; line-height: 1; }
-.lp main:has(.ds-pruh, .page) .lp-faq[open] summary::after { content: "–"; }
-.lp main:has(.ds-pruh, .page) .lp-faq p { max-width: 62ch; }
+/* Časté otázky: vlasové linky, znaménko „+ / –“ místo šipky i místo textu „Zobrazit / Skrýt“ – na všech stránkách webu služby
+   stejně jako na úvodu (tam má přednost .uv-faq v ds-sluzba.css). */
+:where(.lp main) .lp-faq { border-bottom: 1px solid var(--line); padding: 1.25rem 0; }
+:where(.lp main) .lp-faq:first-of-type { border-top: 1px solid var(--line); }
+:where(.lp main) .lp-faq summary { display: flex; justify-content: space-between; gap: 1rem; list-style: none; font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem); font-weight: 600; letter-spacing: -.015em; }
+:where(.lp main) .lp-faq summary::-webkit-details-marker { display: none; }
+:where(.lp main) .lp-faq summary::after { content: "+"; flex: none; margin-left: auto; text-decoration: none; color: var(--muted); font-weight: 400; font-size: 1.5rem; line-height: 1; }
+:where(.lp main) .lp-faq[open] summary::after { content: "–"; }
+:where(.lp main) .lp-faq p { max-width: 62ch; }
 
 /* Závěrečná výzva: tmavá plocha místo barevné (barvu nese záhlaví). */
 .lp main:has(.ds-pruh, .page) .lpx-cta { background: var(--dura-bg); color: var(--dura-ink); }
@@ -258,7 +259,7 @@
 .lp main:has(.ds-pruh, .page) .lpx-duty { border-top: 1px solid var(--line); padding-top: 1.15rem; }
 .lp main:has(.ds-pruh, .page) .lpx-duty h3 { font-size: 1.25rem; letter-spacing: -.02em; }
 .lp main:has(.ds-pruh, .page) .lpx-case-steps h3::before, .lp main:has(.ds-pruh, .page) .lpx-steps h3::before { color: var(--muted); border-color: var(--line); }
-.lp main:has(.ds-pruh, .page) .lpx-ai-grid li, .lp main:has(.ds-pruh, .page) .about-ref, .lp main:has(.ds-pruh, .page) .area-list > div, .lp main:has(.ds-pruh, .page) .prompt-list li { background: var(--surface); border: 0; border-radius: var(--radius-lg); padding: 1.35rem 1.5rem; }
+.lp main:has(.ds-pruh, .page) .lpx-ai-grid li, .lp main:has(.ds-pruh, .page) .area-list > div, .lp main:has(.ds-pruh, .page) .prompt-list li { background: var(--surface); border: 0; border-radius: var(--radius-lg); padding: 1.35rem 1.5rem; }
 .lp main:has(.ds-pruh, .page) .lpx-ai-col { color: var(--ink); letter-spacing: -.025em; }
 .lp main:has(.ds-pruh, .page) .lpx-ai-cols > div + div { border-top: 0; }
 .lp main:has(.ds-pruh, .page) .lpx-ai-own { border: 0; border-radius: var(--radius-lg); background: var(--soft); padding: 1.35rem 1.5rem; }
