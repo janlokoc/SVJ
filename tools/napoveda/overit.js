@@ -2923,18 +2923,28 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
         await fr.snap(6);
       };
 
-      // Rok výboru (rozhodnutí provozovatele 22. 12. 2026: posun stránkou s daty místo naskakujících teček): osa a pod ní měsíce.
+      // Rok výboru (rozhodnutí provozovatele 22. 12. 2026: ne posun stránkou – hned vedle je telefon, který se hýbe stejně): tečky naskáčou na osu od ledna, objeví se „dnes“ a první položky seznamu.
       const ar = await (await b.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1.25, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
       await ar.goto(`https://demo.${DOMAIN}/vstup`); await Promise.all([ar.waitForNavigation(), ar.locator('button', { hasText: /jako správce/ }).first().click()]);
       await ar.goto(`https://demo.${DOMAIN}/admin/autopilot/rok`); await still(ar);
       const ri = await ar.evaluate(() => {
-        document.querySelectorAll('.admin-crumbs, .admin-tabs').forEach((x) => x.remove()); window.scrollTo(0, 0);
-        const svg = document.querySelector('svg.rok-osa'); const r = document.querySelector('main').getBoundingClientRect(); const h1 = document.querySelector('main h1');
-        return { dots: svg.querySelectorAll('circle').length, items: document.querySelectorAll('main li').length, top: Math.max(0, Math.round(h1.getBoundingClientRect().top - 24)), left: Math.round(r.left), width: Math.round(r.width), max: document.documentElement.scrollHeight - window.innerHeight };
+        const svg = document.querySelector('svg.rok-osa'); const h1 = document.querySelector('main h1');
+        const dots = [...new Set([...svg.querySelectorAll('circle')].map((c) => (c.closest('a') && c.closest('a').querySelectorAll('circle').length === 1 ? c.closest('a') : c)))].sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left);
+        dots.forEach((d, i) => { d.setAttribute('data-anim-dot', i); d.style.opacity = 0; });
+        const today = [...svg.querySelectorAll('*')].filter((x) => /dnes/.test(x.textContent || '') && x.children.length === 0).map((x) => (x.parentElement === svg ? x : x.parentElement));
+        [...today, ...[...svg.querySelectorAll('line')].filter((l) => l.getAttribute('stroke-dasharray') || /dnes|today/.test(l.getAttribute('class') || ''))].forEach((x) => { x.setAttribute('data-anim-today', 1); x.style.opacity = 0; });
+        const items = [...document.querySelectorAll('main li')].filter((li) => li.getBoundingClientRect().top > svg.getBoundingClientRect().bottom && li.getBoundingClientRect().top < 900);
+        items.forEach((li, i) => { li.setAttribute('data-anim-li', i); li.style.opacity = 0; });
+        const r = document.querySelector('main').getBoundingClientRect();
+        return { dots: dots.length, items: items.length, top: Math.round(h1.getBoundingClientRect().top - 24), left: Math.round(r.left), width: Math.round(r.width) };
       });
-      check(ri.dots >= 8 && ri.items >= 6 && ri.max > 300, 'Rok výboru ukázkového domu má osu a položky pro animaci: ' + JSON.stringify(ri));
+      check(ri.dots >= 8 && ri.items >= 2, 'Rok výboru ukázkového domu má tečky a položky pro animaci: ' + JSON.stringify(ri));
       const fr = frames(ar, { x: ri.left, y: ri.top, width: ri.width, height: 600 });
-      await scrollLoop(ar, fr, Math.min(520, ri.max)); assemble('rok-vyboru', fr.dir, fr.count());
+      await fr.snap(6);
+      for (let i = 0; i < ri.dots; i++) { await ar.evaluate((i) => { document.querySelector(`[data-anim-dot="${i}"]`).style.opacity = 1; }, i); await fr.snap(3); }
+      await ar.evaluate(() => document.querySelectorAll('[data-anim-today]').forEach((x) => { x.style.opacity = 1; })); await fr.snap(8);
+      for (let i = 0; i < ri.items; i++) { await ar.evaluate((i) => { document.querySelector(`[data-anim-li="${i}"]`).style.opacity = 1; }, i); await fr.snap(4); }
+      await fr.snap(30); assemble('rok-vyboru', fr.dir, fr.count());
 
       // Odečty v telefonu obyvatele: sloupce spotřeby vyrostou měsíc po měsíci, nejdřív první graf, pak druhý.
       const ao = await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
