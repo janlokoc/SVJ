@@ -998,7 +998,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click(`#vypis-${accId} button`);
       const fl = await flash(admin);
       check(fl.includes('CAMT.053') && fl.includes('412 300'), 'výpis načten: ' + fl); step('Nahraný výpis CAMT.053 web načetl: pohyby, spárování podle VS a zůstatek 412 300 Kč.');
-      check(sql("SELECT unit_id FROM bank_tx WHERE tx_id = 'camt:CS1'") !== '' && sql("SELECT unit_id FROM bank_tx WHERE tx_id = 'camt:CS1'") !== '0', 'platba s VS spárována');
+      check(sql("SELECT unit_id FROM bank_tx WHERE tx_id LIKE 'camt:CS1:%'") !== '' && sql("SELECT unit_id FROM bank_tx WHERE tx_id LIKE 'camt:CS1:%'") !== '0', 'platba s VS spárována');
       check(sql(`SELECT number || '/' || bank_code FROM bank_accounts WHERE id = ${accId}`) === '19-2000145399/0800', 'číslo účtu z výpisu');
       check(sql("SELECT value FROM settings WHERE key = 'modf_fund_balance'") === '412300' || sql("SELECT value FROM settings WHERE key = 'modf_fund_balance'") === '412300.0', 'zůstatek fondu do plánu oprav'); step('Účet označený jako fond oprav zapsal zůstatek do Plánu oprav.');
       await admin.setInputFiles(`#vypis-${accId} input[type=file]`, camt);
