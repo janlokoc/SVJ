@@ -111,6 +111,16 @@ return [
         'Týden sledujte, zda e-maily (hlášení, upozornění, pozvánky) dál chodí do doručené pošty. Tady klikněte na „Hotovo“.',
         'Postup je podle obecné dokumentace DMARC; konkrétní záznamy domény odtud neověřím.',
     ], '', 'zdarma', '', ''],
+    'dns-caa' => ['DNS: záznam CAA (kdo smí vydat certifikát)', 'Doména služby zatím neříká, která certifikační autorita pro ni smí vydávat certifikáty HTTPS. Záznam CAA to omezí na tu, kterou opravdu používáme – jiná autorita pak certifikát pro naši doménu nevydá ani omylem, ani podvodníkovi. Špatně zvolený záznam by ale zastavil obnovu vlastního certifikátu, proto nejdřív zjistěte, kdo ho vydává.', [
+        'Zjistěte vydavatele dnešního certifikátu: v prohlížeči otevřete https://spolecnyweb.cz, klikněte na zámek vedle adresy → Zabezpečené připojení → Certifikát je platný a přečtěte pole „Vydal“ (např. Let’s Encrypt). Totéž udělejte na staging.spolecnyweb.cz, na ukázce (demo.spolecnyweb.cz) a na webu jednoho domu – vydavatelů může být víc.',
+        'Ke každému vydavateli najděte v jeho dokumentaci hodnotu pro CAA (Let’s Encrypt: letsencrypt.org, ZeroSSL a Sectigo: sectigo.com, Google Trust Services: pki.goog). Když si nejste jisti, zeptejte se podpory hostingu, kterou autoritu používá pro automatické certifikáty.',
+        'Otevřete DNS domény spolecnyweb.cz (správa hostingu → DNS) a přidejte záznam typu CAA pro samotnou doménu (název prázdný nebo @): příznak 0, značka issue, hodnota název autority, např. 0 issue "letsencrypt.org". Pro každou další autoritu další řádek.',
+        'Certifikáty s hvězdičkou (*.spolecnyweb.cz) se řídí značkou issuewild; když ji nepřidáte, platí pro ně řádky issue. Nepřidávejte ji, pokud k tomu nemáte důvod.',
+        'Volitelně přidejte 0 iodef "mailto:…" s Vaší adresou – některé autority na ni pošlou zprávu o odmítnuté žádosti.',
+        'Záznam platí i pro všechny subdomény (weby domů, ukázka, zkušební prostředí). Vlastních domén domů (např. svj-dum.cz) se netýká – ty mají DNS u sebe.',
+        'Ověřte: na webu dnschecker.org zvolte typ CAA a zadejte spolecnyweb.cz – má se ukázat Váš záznam. Při nejbližší obnově certifikátu (do 60 dnů) zkontrolujte, že web dál běží přes HTTPS bez varování; kdyby obnova selhala, záznam CAA smažte a napište podpoře hostingu.',
+        'Tady klikněte na „Hotovo“. Postup je podle obecné dokumentace CAA (RFC 8659); vydavatele certifikátu ani DNS domény odtud neověřím.',
+    ], '', 'zdarma', '', ''],
     'rozhovory' => ['Rozhovory s výbory: ověřit, za co domy zaplatí', 'Služba zatím nemá platícího zákazníka. Než přibudou další funkce, je potřeba zjistit od 5 až 10 lidí z cizích výborů, co je opravdu trápí a za co už platí. Rozhovor trvá 15 až 20 minut.', [
         'Oslovte předsedy nebo členy výborů domů s 12 až 80 byty, kteří od nás web nemají: aspoň dva z domů s jiným webem, dva bez webu a jednoho až dva lidi ze správcovských firem.',
         'Ptejte se na minulost, ne na názor, a o našem webu mluvte až na konci. Otázky: Co Vám ve výboru zabralo za poslední měsíc nejvíc času? Co je na tom nejhorší a kdy se to naposledy pokazilo? Jak to řešíte dnes? Co jste už zkusili změnit? Za co výbor loni zaplatil, aby si práci usnadnil, a kolik? Jak proběhlo poslední shromáždění? Jak budete od ledna 2027 řešit měsíční informaci o spotřebě? Kdo rozhoduje o službě za tisíc korun ročně?',

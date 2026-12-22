@@ -152,15 +152,19 @@ ini_set('session.gc_divisor', '100');
 // Ve variantě se složkami sdílejí všechny weby jednu doménu, proto má každý vlastní název i cestu přihlašovací cookie.
 session_name(!$IS_PLATFORM && !empty($GLOBALS['ASSET_BASE_SET']) ? 'svj_s_' . str_replace('-', '_', TENANT) : 'svj_session');
 session_set_cookie_params(['lifetime' => 0, 'path' => $BASE . '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
-session_start();
-$tmark('session');
-// Přihlášení platí jen pro web, na kterém vzniklo: relaci nejde přenést na web jiného společenství ani do konzole platformy.
-$sessionOwner = $IS_PLATFORM ? '#platform' : TENANT;
-if (($_SESSION['t'] ?? $sessionOwner) !== $sessionOwner) {
+// Relace až když je potřeba (12/2026): vybrané veřejné stránky webu služby ji nepřihlášenému bez cookie nezakládají
+// (session_lazy_ok, app/lib.php) – robot tak nezaloží soubor relace a stránka smí na pět minut do mezipaměti.
+// Všude jinde, a kdykoli prohlížeč cookie relace poslal, vzniká relace hned jako dřív.
+$GLOBALS['SESSION_OWNER'] = $IS_PLATFORM ? '#platform' : TENANT;
+if (session_lazy_ok($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH, isset($_COOKIE[session_name()]), (string) ($_SERVER['QUERY_STRING'] ?? ''))) {
     $_SESSION = [];
-    session_regenerate_id(false);   // původní relaci nemažeme, patří jinému webu
+    $GLOBALS['SESSION_LAZY'] = true;
+    ob_start();   // hlavičky (cookie relace, mezipaměť) se rozhodnou až po vykreslení stránky
+    register_shutdown_function('session_lazy_finish');
+} else {
+    session_boot();
 }
-$_SESSION['t'] = $sessionOwner;
+$tmark('session');
 
 // Automatické odhlášení po delší nečinnosti a nejdéle po 12 hodinách – ne však vlastníka připojeného ke shromáždění online
 // (do konce dne konání, hybrid_join): odhlášení uprostřed hlasování by ho vyřadilo z přítomných.
