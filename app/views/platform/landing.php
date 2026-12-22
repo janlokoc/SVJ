@@ -6,6 +6,21 @@
    střídání bílé, šedé a černé plochy. Styly: assets/ds-sluzba.css (třídy uv-*). Texty, ceny a limity se berou odsud a z funkcí. */
 $img = fn(string $f, string $alt, string $cls = '') => is_file(__DIR__ . '/../../../assets/landing/' . $f)
     ? '<img class="' . $cls . '" src="' . asset('landing/' . $f) . '" alt="' . e($alt) . '" loading="lazy" decoding="async">' : '';
+// Krátká animace dlaždice (tools/napoveda/overit.js ji natáčí z ukázkového domu): přehraje se jednou, když dlaždice vjede
+// na obrazovku (assets/app.js, data-tile-anim), a zůstane stát na posledním snímku. Ten je i plakátem, takže bez skriptu
+// a při omezeném pohybu je vidět hotová obrazovka. Když animace chybí, zůstane obrázek.
+$anim = function (string $name, string $fallback, string $alt) use ($img): string {
+    $dir = __DIR__ . '/../../../assets/landing/anim/';
+    $m = json_decode((string) @file_get_contents($dir . $name . '.json'), true);
+    if (!is_array($m) || !is_file($dir . $name . '.mp4') || !is_file($dir . $name . '.jpg')) {
+        return $img($fallback, $alt);
+    }
+    $src = fn(string $ext) => asset('landing/anim/' . $name . '.' . $ext);
+    return '<video data-tile-anim muted playsinline preload="none" poster="' . $src('jpg') . '" width="' . (int) ($m['w'] ?? 0) . '" height="' . (int) ($m['h'] ?? 0) . '" aria-label="' . e($alt) . '">'
+        . (is_file($dir . $name . '.webm') ? '<source src="' . $src('webm') . '" type="video/webm">' : '')
+        . '<source src="' . $src('mp4') . '" type="video/mp4"></video>';
+};
+$tileAnim = ['odecty' => 'odecty', 'pro-vybor' => 'rok-vyboru'];
 $lim = fn(string $ed, string $k) => function_exists('pset_int') ? pset_int('lim_' . $ed . '_' . $k, 0, 10000000) : 0;
 $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n, 0, ',', "\u{a0}") . "\u{a0}" . $unit;
 $editions = [
@@ -108,7 +123,7 @@ $tiles = [
         <h3><?= e($tTitle) ?></h3>
         <p><?= e($tText) ?></p>
         <p class="uv-more"><a class="uv-link" href="<?= url($tLink) ?>"><?= e($tMore) ?></a></p>
-        <div class="uv-tile-shot"><?= $img($tImg, $tAlt) ?></div>
+        <div class="uv-tile-shot"><?= isset($tileAnim[$tId]) ? $anim($tileAnim[$tId], $tImg, $tAlt) : $img($tImg, $tAlt) ?></div>
       </article>
       <?php endforeach ?>
       <?php if (function_exists('ai_configured') && ai_configured()): /* AI v jedné tmavé dlaždici: je z kreditu, hlavní sdělení úvodu je „zdarma“. */ ?>

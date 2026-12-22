@@ -1858,6 +1858,19 @@ document.addEventListener('click', (ev) => {
   window.addEventListener('online', upd); window.addEventListener('offline', upd); upd();
 })();
 
+// Animace v dlaždicích úvodu (data-tile-anim): přehraje se jednou, když je dlaždice z větší části vidět, a zůstane stát
+// na posledním snímku. Soubor se stahuje až tehdy. Kdo chce omezit pohyb, vidí jen plakát (poslední snímek).
+(() => {
+  const vids = document.querySelectorAll('video[data-tile-anim]');
+  if (!vids.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const p = e.target.play(); if (p && p.catch) p.catch(() => {});
+  }), { threshold: 0.5 });
+  vids.forEach((v) => io.observe(v));
+})();
+
 // Video na úvodní stránce služby: bez zvuku se přehrává samo (jen když návštěvník nechce omezit pohyb);
 // tlačítko ho pustí od začátku se zvukem a s ovládáním.
 (() => {

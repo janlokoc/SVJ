@@ -2890,6 +2890,75 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check((await text(dm, 'main')).includes('Stav domu v číslech') && (await text(dm, 'main')).includes('Fond oprav'), 'Stav domu v číslech ukázkového domu pro snímek na úvodní stránce');
     await dm.evaluate(() => { document.querySelectorAll('.demo-bar, main .flash, main .plan-line, main .dsh-actions, .page-help, main .kok, main .page-head .lead, .asst, .asst-fab, [data-asst]').forEach((x) => x.remove()); window.scrollTo(0, 0); });
     await dm.screenshot({ path: path.join(ROOT, 'assets/landing/administrace.jpg'), type: 'jpeg', quality: 74 });
+
+    // Animace dlaždic úvodu (rozhodnutí provozovatele 22. 12. 2026): Rok výboru a Odečty v telefonu, z ukázkového domu.
+    // Snímky se pořizují po krocích přímo ze stránky a skládá je ffmpeg; bez něj zůstanou dosavadní soubory.
+    const haveFfmpeg = (() => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch (e) { return false; } })();
+    if (!haveFfmpeg) console.log('pozor: ffmpeg není k dispozici, animace dlaždic úvodu se nepřetočily');
+    else {
+      const AN = path.join(ROOT, 'assets/landing/anim'); fs.mkdirSync(AN, { recursive: true });
+      const still = (p) => p.evaluate(() => { document.querySelectorAll('.demo-bar, .staging-bar, .asst, .asst-fab, [data-asst], .page-help, .help-link, main .flash').forEach((x) => x.remove()); const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important;scroll-behavior:auto!important}'; document.head.appendChild(st); });
+      const assemble = (name, dir, n) => {
+        const vf = "scale='if(gt(iw,1000),1000,iw)':-2:flags=lanczos";
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '15', '-i', path.join(dir, '%03d.png'), '-vf', vf + ',format=yuv420p', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-movflags', '+faststart', path.join(AN, name + '.mp4')]);
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '15', '-i', path.join(dir, '%03d.png'), '-vf', vf, '-c:v', 'libvpx-vp9', '-crf', '38', '-b:v', '0', path.join(AN, name + '.webm')]);
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, String(n - 1).padStart(3, '0') + '.png'), '-vf', vf, '-q:v', '4', path.join(AN, name + '.jpg')]);
+        const dim = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', path.join(AN, name + '.mp4')]).toString().trim().split(',').map(Number);
+        fs.writeFileSync(path.join(AN, name + '.json'), JSON.stringify({ w: dim[0], h: dim[1], snimku: n }) + '\n');
+        fs.rmSync(dir, { recursive: true, force: true });
+        check(fs.statSync(path.join(AN, name + '.mp4')).size < 400000, 'animace ' + name + ' je menší než 400 kB');
+      };
+      const frames = (page, clip) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'svj-anim-')); let n = 0; return { dir, count: () => n, snap: async (k = 1) => { for (let i = 0; i < k; i++) await page.screenshot({ path: path.join(dir, String(n++).padStart(3, '0') + '.png'), ...(clip ? { clip } : {}) }); } }; };
+
+      // Rok výboru: tečky naskáčou na osu od ledna, objeví se „dnes“ a první položky seznamu.
+      const ar = await (await b.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1.25, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
+      await ar.goto(`https://demo.${DOMAIN}/vstup`); await Promise.all([ar.waitForNavigation(), ar.locator('button', { hasText: /jako správce/ }).first().click()]);
+      await ar.goto(`https://demo.${DOMAIN}/admin/autopilot/rok`); await still(ar);
+      const ri = await ar.evaluate(() => {
+        const svg = document.querySelector('svg.rok-osa'); const h1 = document.querySelector('main h1');
+        const dots = [...new Set([...svg.querySelectorAll('circle')].map((c) => (c.closest('a') && c.closest('a').querySelectorAll('circle').length === 1 ? c.closest('a') : c)))].sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left);
+        dots.forEach((d, i) => { d.setAttribute('data-anim-dot', i); d.style.opacity = 0; });
+        const today = [...svg.querySelectorAll('*')].filter((x) => /dnes/.test(x.textContent || '') && x.children.length === 0).map((x) => (x.parentElement === svg ? x : x.parentElement));
+        [...today, ...[...svg.querySelectorAll('line')].filter((l) => l.getAttribute('stroke-dasharray') || /dnes|today/.test(l.getAttribute('class') || ''))].forEach((x) => { x.setAttribute('data-anim-today', 1); x.style.opacity = 0; });
+        const items = [...document.querySelectorAll('main li')].filter((li) => li.getBoundingClientRect().top > svg.getBoundingClientRect().bottom && li.getBoundingClientRect().top < 900);
+        items.forEach((li, i) => { li.setAttribute('data-anim-li', i); li.style.opacity = 0; });
+        const r = document.querySelector('main').getBoundingClientRect();
+        return { dots: dots.length, items: items.length, top: Math.round(h1.getBoundingClientRect().top - 24), left: Math.round(r.left), width: Math.round(r.width) };
+      });
+      check(ri.dots >= 8 && ri.items >= 2, 'Rok výboru ukázkového domu má tečky a položky pro animaci: ' + JSON.stringify(ri));
+      const fr = frames(ar, { x: ri.left, y: ri.top, width: ri.width, height: 600 });
+      await fr.snap(6);
+      for (let i = 0; i < ri.dots; i++) { await ar.evaluate((i) => { document.querySelector(`[data-anim-dot="${i}"]`).style.opacity = 1; }, i); await fr.snap(3); }
+      await ar.evaluate(() => document.querySelectorAll('[data-anim-today]').forEach((x) => { x.style.opacity = 1; })); await fr.snap(8);
+      for (let i = 0; i < ri.items; i++) { await ar.evaluate((i) => { document.querySelector(`[data-anim-li="${i}"]`).style.opacity = 1; }, i); await fr.snap(4); }
+      await fr.snap(30); assemble('rok-vyboru', fr.dir, fr.count());
+
+      // Odečty v telefonu obyvatele: sloupce spotřeby vyrostou měsíc po měsíci, nejdřív první graf, pak druhý.
+      const ao = await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
+      await ao.goto(`https://demo.${DOMAIN}/vzhled/bez-ozdob`); await ao.goto(`https://demo.${DOMAIN}/vstup`); await Promise.all([ao.waitForNavigation(), ao.locator('button', { hasText: /jako vlastník/ }).first().click()]);
+      await ao.goto(`https://demo.${DOMAIN}/odecty`); await still(ao);
+      const oi = await ao.evaluate(() => {
+        const charts = [...document.querySelectorAll('svg.meter-chart')].slice(0, 2); let n = 0;
+        charts.forEach((svg, c) => {
+          const bars = [...svg.querySelectorAll('rect')].filter((r) => parseFloat(r.getAttribute('height')) > 2 && parseFloat(r.getAttribute('width')) < 60).sort((x, y) => parseFloat(x.getAttribute('x')) - parseFloat(y.getAttribute('x')));
+          bars.forEach((r, i) => { r.setAttribute('data-bar', c + '-' + i); r.dataset.y = r.getAttribute('y'); r.dataset.h = r.getAttribute('height'); r.setAttribute('height', 0); r.setAttribute('y', parseFloat(r.dataset.y) + parseFloat(r.dataset.h)); });
+          n = Math.max(n, bars.length);
+          [...svg.querySelectorAll('text')].filter((t) => /^[\d,.]+$/.test(t.textContent.trim())).forEach((t) => { t.setAttribute('data-val', c); t.style.opacity = 0; });
+        });
+        window.scrollTo(0, Math.max(0, document.querySelector('main h1').getBoundingClientRect().top + window.scrollY - 150));
+        return { charts: charts.length, bars: n };
+      });
+      check(oi.charts === 2 && oi.bars >= 6, 'Odečty ukázkového domu mají dva grafy spotřeby pro animaci: ' + JSON.stringify(oi));
+      const fo = frames(ao, null);
+      const grow = async (c) => {
+        for (let i = 0; i < oi.bars; i++) for (const k of [0.5, 1]) { await ao.evaluate(([c, i, k]) => { const r = document.querySelector(`[data-bar="${c}-${i}"]`); if (!r) return; const h = parseFloat(r.dataset.h) * k; r.setAttribute('height', h); r.setAttribute('y', parseFloat(r.dataset.y) + parseFloat(r.dataset.h) - h); }, [c, i, k]); await fo.snap(1); }
+        await ao.evaluate((c) => document.querySelectorAll(`[data-val="${c}"]`).forEach((t) => { t.style.opacity = 1; }), c); await fo.snap(5);
+      };
+      await fo.snap(6); await grow(0);
+      const y0 = await ao.evaluate(() => window.scrollY); const y1 = await ao.evaluate(() => Math.round(document.querySelectorAll('svg.meter-chart')[1].getBoundingClientRect().top + window.scrollY - 330));
+      for (let i = 1; i <= 10; i++) { const t = i / 10; await ao.evaluate((y) => window.scrollTo(0, y), y0 + (y1 - y0) * t * t * (3 - 2 * t)); await fo.snap(1); }
+      await grow(1); await fo.snap(30); assemble('odecty', fo.dir, fo.count());
+    }
     }   // celyBeh
   } catch (e) {
     failures.push('přerušeno (' + current + '): ' + e.message.split('\n')[0]);
