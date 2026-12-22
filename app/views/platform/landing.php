@@ -6,9 +6,10 @@
    střídání bílé, šedé a černé plochy. Styly: assets/ds-sluzba.css (třídy uv-*). Texty, ceny a limity se berou odsud a z funkcí. */
 $img = fn(string $f, string $alt, string $cls = '') => is_file(__DIR__ . '/../../../assets/landing/' . $f)
     ? '<img class="' . $cls . '" src="' . asset('landing/' . $f) . '" alt="' . e($alt) . '" loading="lazy" decoding="async">' : '';
-// Krátká animace dlaždice (tools/napoveda/overit.js ji natáčí z ukázkového domu): přehraje se jednou, když dlaždice vjede
-// na obrazovku (assets/app.js, data-tile-anim), a zůstane stát na posledním snímku. Ten je i plakátem, takže bez skriptu
-// a při omezeném pohybu je vidět hotová obrazovka. Když animace chybí, zůstane obrázek.
+// Krátká animace dlaždice (tools/napoveda/overit.js ji natáčí z ukázkového domu): hraje ve smyčce, dokud je dlaždice vidět
+// (assets/app.js, data-tile-anim). Pod videem je vždy obrázek posledního snímku: video se přes něj ukáže až ve chvíli, kdy
+// opravdu hraje – na iPhonu byl jinak rámeček při načítání prázdný (12/2026). Jen MP4 (H.264), které přehraje každý prohlížeč.
+// Bez skriptu a při omezeném pohybu zůstane obrázek. Když animace chybí, zůstane dosavadní snímek.
 $anim = function (string $name, string $fallback, string $alt) use ($img): string {
     $dir = __DIR__ . '/../../../assets/landing/anim/';
     $m = json_decode((string) @file_get_contents($dir . $name . '.json'), true);
@@ -16,9 +17,9 @@ $anim = function (string $name, string $fallback, string $alt) use ($img): strin
         return $img($fallback, $alt);
     }
     $src = fn(string $ext) => asset('landing/anim/' . $name . '.' . $ext);
-    return '<video data-tile-anim muted playsinline preload="none" poster="' . $src('jpg') . '" width="' . (int) ($m['w'] ?? 0) . '" height="' . (int) ($m['h'] ?? 0) . '" aria-label="' . e($alt) . '">'
-        . (is_file($dir . $name . '.webm') ? '<source src="' . $src('webm') . '" type="video/webm">' : '')
-        . '<source src="' . $src('mp4') . '" type="video/mp4"></video>';
+    $size = ' width="' . (int) ($m['w'] ?? 0) . '" height="' . (int) ($m['h'] ?? 0) . '"';
+    return '<div class="uv-anim"><img src="' . $src('jpg') . '" alt="' . e($alt) . '"' . $size . ' loading="lazy" decoding="async">'
+        . '<video data-tile-anim muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"' . $size . '><source src="' . $src('mp4') . '" type="video/mp4"></video></div>';
 };
 $tileAnim = ['odecty' => 'odecty', 'pro-vybor' => 'rok-vyboru'];
 $lim = fn(string $ed, string $k) => function_exists('pset_int') ? pset_int('lim_' . $ed . '_' . $k, 0, 10000000) : 0;

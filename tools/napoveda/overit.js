@@ -323,6 +323,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await admin.evaluate((x) => { document.querySelector('#' + x + ' .presence-state').textContent = ''; }, lastId);   // čekáme na uložení plné moci, ne přepnutí na zmocněnce
     await admin.fill(`#${lastId} [name=proxy_name]`, 'Josef Svoboda'); await admin.check(`#${lastId} [name=proxy_ok]`);
     await admin.waitForFunction((x) => document.querySelector('#' + x + ' .presence-state').textContent === 'uloženo', lastId);
+    // Jméno i zaškrtnutí se ukládají zvlášť (dvě uložení za sebou): počkáme, až je v databázi i předložená plná moc.
+    for (let i = 0; i < 80 && sql(`SELECT proxy_ok FROM event_presence WHERE event_id = ${evId} AND proxy_name = 'Josef Svoboda'`) !== '1'; i++) await admin.waitForTimeout(100);
+    await admin.waitForFunction((x) => document.querySelector('#' + x + ' .presence-state').textContent === 'uloženo', lastId);
     check(!(await admin.isVisible(`#${lastId} .presence-phone`)), 'zmocněnec hlasuje kartou (bez volby mobil)');
     await admin.reload();
     check(sql(`SELECT COUNT(*) FROM meeting_inroom WHERE event_id = ${evId} AND unit_id = ${ownerUnit}`) === '1', 'hlasování mobilem uloženo');
@@ -2240,7 +2243,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(btns.join('|') === 'Přihlásit přes Google|Přihlásit přes Microsoft|Přihlásit přes Facebook', 'tlačítka pod formulářem: ' + btns);
       await shot(lp.locator('main form').first().locator('xpath=..'), 'sso-1-prihlaseni.jpg', 1600);
       // Přesměrování k poskytovateli: adresu zachytíme z požadavku prohlížeče (cizí web se neotevře – prohlížeč ho nenajde).
-      const leave = async (page, re, click) => { const [r] = await Promise.all([page.waitForRequest(re), click()]); await page.waitForLoadState().catch(() => {}); return new URL(r.url()); };
+      // Cizí web se nenajde a prohlížeč skončí na své chybové stránce: počkáme, až tam opravdu je – jinak ta navigace přeruší další goto.
+      const leave = async (page, re, click) => { const [r] = await Promise.all([page.waitForRequest(re), click()]); await page.waitForURL(/^chrome-error:/, { timeout: 8000 }).catch(() => {}); await page.waitForLoadState().catch(() => {}); return new URL(r.url()); };
       const au = await leave(lp, /^https:\/\/accounts\.google\.com\//, () => lp.click('.sso-google'));
       check(au.host === 'accounts.google.com' && au.searchParams.get('code_challenge_method') === 'S256' && !!au.searchParams.get('state') && au.searchParams.get('redirect_uri') === BASE + '/sso/callback/google', 'přesměrování na Google se state a PKCE: ' + au.href.slice(0, 120));
       step('Na stránce Přihlášení jsou pod formulářem tlačítka Google, Microsoft a Facebook; tlačítko vede na stránku poskytovatele s ochranou state a PKCE (S256).');
@@ -2901,7 +2905,6 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const assemble = (name, dir, n) => {
         const vf = "scale='if(gt(iw,1000),1000,iw)':-2:flags=lanczos";
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '15', '-i', path.join(dir, '%03d.png'), '-vf', vf + ',format=yuv420p', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-movflags', '+faststart', path.join(AN, name + '.mp4')]);
-        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '15', '-i', path.join(dir, '%03d.png'), '-vf', vf, '-c:v', 'libvpx-vp9', '-crf', '38', '-b:v', '0', path.join(AN, name + '.webm')]);
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, String(n - 1).padStart(3, '0') + '.png'), '-vf', vf, '-q:v', '4', path.join(AN, name + '.jpg')]);
         const dim = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', path.join(AN, name + '.mp4')]).toString().trim().split(',').map(Number);
         fs.writeFileSync(path.join(AN, name + '.json'), JSON.stringify({ w: dim[0], h: dim[1], snimku: n }) + '\n');

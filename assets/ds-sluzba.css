@@ -158,10 +158,16 @@
 .uv-tile > .uv-eyebrow { margin: 0 0 .5rem; font-size: .875rem; font-weight: 600; color: var(--accent, var(--primary)); }
 .uv-tile > .uv-more { font-size: .9375rem; }
 .uv-tile.is-wide .uv-tile-shot { margin-top: auto; padding-top: 1.9rem; }
-.uv-tile.is-wide .uv-tile-shot img, .uv-tile.is-wide .uv-tile-shot video { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
+.uv-tile.is-wide .uv-tile-shot > img, .uv-tile.is-wide .uv-anim { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; }
 .uv-tile.is-phone .uv-tile-shot { position: relative; flex: 1; min-height: 300px; margin-top: 1.9rem; }
-.uv-tile.is-phone .uv-tile-shot img, .uv-tile.is-phone .uv-tile-shot video { height: auto; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 76%; max-width: 250px;
+.uv-tile.is-phone .uv-tile-shot > img, .uv-tile.is-phone .uv-anim { height: auto; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 76%; max-width: 250px;
   border: 7px solid var(--uv-device); border-bottom: 0; border-radius: 30px 30px 0 0; }
+/* Animace dlaždice: obrázek posledního snímku drží místo, video se přes něj ukáže, až hraje (assets/app.js). */
+.uv-anim { overflow: hidden; background: var(--surface); }
+.uv-tile.is-wide .uv-anim { position: relative; }
+.uv-anim img { display: block; width: 100%; height: auto; }
+.uv-anim video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.uv-anim video.is-on { opacity: 1; }
 .uv-tile.is-ai { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.6fr; gap: .75rem 3rem; align-items: start; padding-bottom: 2.5rem;
   background: var(--uv-card); color: var(--uv-on-black); }
 .uv-tile.is-ai > p { margin: 0; color: var(--uv-on-black-muted); }

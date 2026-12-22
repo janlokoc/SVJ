@@ -570,4 +570,13 @@ final class AssemblyTest extends TestCase
         $html = (string) ob_get_clean();
         $this->assertMatchesRegularExpression('~<section class="card assembly-next" id="co-dal">(?:(?!</section>).)*href="' . preg_quote(url('/admin/napoveda/shromazdeni'), '~') . '#neusnasenischopne"~s', $html);
     }
+
+    /** Prezence: uložení jdou za sebou – jméno zmocněnce a plná moc hned po sobě nesmí poslat dva souběžné požadavky. */
+    public function testPresenceSavesAreQueued(): void
+    {
+        $js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js');
+        $this->assertStringContainsString('const queued = () => { chain = chain.then(save, save); };', $js);
+        $this->assertStringContainsString("proxy.querySelectorAll('input').forEach((i) => i.addEventListener('change', queued));", $js);
+        $this->assertStringNotContainsString("addEventListener('change', save));", $js);
+    }
 }

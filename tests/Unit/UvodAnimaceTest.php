@@ -20,7 +20,7 @@ final class UvodAnimaceTest extends TestCase
     {
         foreach (['rok-vyboru', 'odecty'] as $name) {
             $base = self::root() . '/assets/landing/anim/' . $name;
-            foreach (['mp4', 'webm', 'jpg', 'json'] as $ext) {
+            foreach (['mp4', 'jpg', 'json'] as $ext) {
                 $this->assertFileExists($base . '.' . $ext);
             }
             $this->assertLessThan(400000, filesize($base . '.mp4'), 'animace nesmí zatížit úvod');
@@ -30,24 +30,26 @@ final class UvodAnimaceTest extends TestCase
         }
     }
 
-    public function testLandingPlaysOnceAndFallsBackToImage(): void
+    public function testLandingLoopsOverAStillImage(): void
     {
         $tpl = (string) file_get_contents(self::root() . '/app/views/platform/landing.php');
-        // Bez smyčky a bez automatického spuštění: přehrání řídí skript; plakát je poslední snímek.
-        $this->assertStringContainsString('<video data-tile-anim muted playsinline preload="none" poster="', $tpl);
-        $this->assertStringNotContainsString('data-tile-anim muted playsinline preload="none" loop', $tpl);
+        // Pod videem je obrázek posledního snímku (na iPhonu byl rámeček při načítání prázdný); video ve smyčce, jen MP4.
+        $this->assertStringContainsString('<div class="uv-anim"><img src="', $tpl);
+        $this->assertStringContainsString('<video data-tile-anim muted loop playsinline preload="none" aria-hidden="true"', $tpl);
+        $this->assertStringNotContainsString('video/webm">\' : \'\')', $tpl);
         $this->assertStringContainsString("return \$img(\$fallback, \$alt);", $tpl, 'když animace chybí, zůstane obrázek');
         $this->assertStringContainsString("\$tileAnim = ['odecty' => 'odecty', 'pro-vybor' => 'rok-vyboru'];", $tpl);
-        $this->assertStringContainsString('aria-label="\' . e($alt)', $tpl);
 
         $js = (string) file_get_contents(self::root() . '/assets/app.js');
-        $block = substr($js, (int) strpos($js, "video[data-tile-anim]"), 700);
-        $this->assertStringContainsString("prefers-reduced-motion: reduce", $block, 'kdo chce omezit pohyb, vidí jen poslední snímek');
-        $this->assertStringContainsString('io.unobserve(e.target)', $block, 'přehraje se jen jednou');
+        $block = substr($js, (int) strpos($js, "video[data-tile-anim]"), 900);
+        $this->assertStringContainsString("prefers-reduced-motion: reduce", $block, 'kdo chce omezit pohyb, vidí jen obrázek');
+        $this->assertStringContainsString("v.addEventListener('playing', () => v.classList.add('is-on'))", $block, 'video se ukáže, až hraje');
+        $this->assertStringContainsString('v.pause()', $block, 'mimo obrazovku se zastaví');
 
         $css = (string) file_get_contents(self::root() . '/assets/ds-sluzba.css');
-        $this->assertStringContainsString('.uv-tile.is-phone .uv-tile-shot video', $css);
-        $this->assertStringContainsString('.uv-tile.is-wide .uv-tile-shot video', $css);
+        $this->assertStringContainsString('.uv-anim video { position: absolute; inset: 0;', $css);
+        $this->assertStringContainsString('opacity: 0; }', $css);
+        $this->assertStringContainsString('.uv-anim video.is-on { opacity: 1; }', $css);
 
         $run = (string) file_get_contents(self::root() . '/tools/napoveda/overit.js');
         $this->assertStringContainsString("assemble('rok-vyboru'", $run);

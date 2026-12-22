@@ -808,8 +808,12 @@ document.querySelectorAll('.presence-form').forEach((form) => {
       else state.textContent = 'nepodařilo se uložit – zkuste to znovu';
     }
   };
-  form.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', save));
-  proxy.querySelectorAll('input').forEach((i) => i.addEventListener('change', save));
+  // Uložení jdou za sebou, ne souběžně: jméno zmocněnce a zaškrtnutí plné moci hned po sobě dřív poslaly dva požadavky
+  // najednou a starší (bez zaškrtnutí) mohl dorazit jako poslední. Každé uložení bere stav formuláře až ve chvíli odeslání.
+  let chain = Promise.resolve();
+  const queued = () => { chain = chain.then(save, save); };
+  form.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', queued));
+  proxy.querySelectorAll('input').forEach((i) => i.addEventListener('change', queued));
   if (phone) phone.querySelector('input').addEventListener('change', save);
   form.addEventListener('submit', (e) => { e.preventDefault(); save(); });
 });
@@ -1858,16 +1862,20 @@ document.addEventListener('click', (ev) => {
   window.addEventListener('online', upd); window.addEventListener('offline', upd); upd();
 })();
 
-// Animace v dlaždicích úvodu (data-tile-anim): přehraje se jednou, když je dlaždice z větší části vidět, a zůstane stát
-// na posledním snímku. Soubor se stahuje až tehdy. Kdo chce omezit pohyb, vidí jen plakát (poslední snímek).
+// Animace v dlaždicích úvodu (data-tile-anim): hraje ve smyčce, dokud je dlaždice vidět, mimo obrazovku se zastaví.
+// Soubor se stahuje až při zobrazení. Video leží nad obrázkem posledního snímku a ukáže se (is-on) teprve když opravdu
+// hraje – dokud se načítá nebo když ho prohlížeč nepřehraje, zůstane vidět obrázek. Kdo chce omezit pohyb, vidí jen obrázek.
 (() => {
   const vids = document.querySelectorAll('video[data-tile-anim]');
   if (!vids.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  vids.forEach((v) => {
+    v.addEventListener('playing', () => v.classList.add('is-on'));
+    v.addEventListener('error', () => v.classList.remove('is-on'), true);
+  });
   const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    const p = e.target.play(); if (p && p.catch) p.catch(() => {});
-  }), { threshold: 0.5 });
+    const v = e.target;
+    if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else if (!v.paused) v.pause();
+  }), { threshold: 0.35 });
   vids.forEach((v) => io.observe(v));
 })();
 
