@@ -131,13 +131,14 @@ function bank_stmt_camt(string $xml): array|string
         $pIban = $one($L("RltdPties/{$party}Acct/Id/IBAN"), $tx);
         [$pNum, $pBank] = bank_iban_cz($pIban);
         $account = $pNum !== '' ? $pNum . '/' . $pBank : ($one($L("RltdPties/{$party}Acct/Id/Othr/Id"), $tx) ?: $pIban);
-        $ref = $one($L('AcctSvcrRef'), $e) ?: $one($L('Refs/AcctSvcrRef'), $tx) ?: $one($L('NtryRef'), $e);
+        $ref = $one($L('AcctSvcrRef'), $e) ?: $one($L('Refs/AcctSvcrRef'), $tx);
+        $ntry = $ref === '' ? $one($L('NtryRef'), $e) : '';   // jen pořadí ve výpisu: v dalším výpisu je znovu „1“
         $msg = $one($L('RmtInf/Ustrd'), $tx) ?: $one($L('AddtlNtryInf'), $e);
         $vs = bank_stmt_vs($one($L('RmtInf/Strd/CdtrRefInf/Ref'), $tx), $one($L('Refs/EndToEndId'), $tx), $msg);
         if ($date === '' || $amount == 0.0) {
             continue;
         }
-        $txs[] = ['id' => 'camt:' . ($ref !== '' ? $ref : md5($info['iban'] . $date . $amount . $i)), 'date' => $date, 'amount' => $amount, 'out' => $amount < 0, 'vs' => bank_vs($vs),
+        $txs[] = ['id' => 'camt:' . ($ref !== '' ? $ref : ($ntry !== '' ? $ntry . ':' . $date . ':' . $amount : md5($info['iban'] . $date . $amount . $i))), 'date' => $date, 'amount' => $amount, 'out' => $amount < 0, 'vs' => bank_vs($vs),
             'account' => $account, 'name' => $one($L("RltdPties/{$party}/Nm"), $tx) ?: $one($L("RltdPties/{$party}/Pty/Nm"), $tx), 'message' => mb_substr($msg, 0, 255),
             'ks' => '', 'ss' => ''];
     }

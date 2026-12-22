@@ -136,4 +136,16 @@ XML;
         $this->assertArrayHasKey('banky-api', operator_todo());
         $this->assertContains('banky-api', OPERATOR_TODO_MANUAL);
     }
+
+    /** Bez reference banky má položka jen pořadí ve výpisu (NtryRef): stejné pořadí v dalším výpisu nesmí být „už nahráno“. */
+    public function testEntryOrderAloneIsNotAnIdentifier(): void
+    {
+        $noRef = fn(string $date) => str_replace(['<AcctSvcrRef>A100</AcctSvcrRef>', '2025-01-10'], ['', $date], self::CAMT);
+        $a = bank_stmt_parse($noRef('2025-01-10'));
+        $b = bank_stmt_parse($noRef('2025-02-10'));
+        $find = fn(array $r) => array_values(array_filter(array_column($r['txs'] ?? $r[1] ?? [], 'id'), fn($id) => str_starts_with((string) $id, 'camt:R1')))[0] ?? null;
+        $this->assertNotNull($find($a));
+        $this->assertNotSame($find($a), $find($b));
+        $this->assertSame($find($a), $find(bank_stmt_parse($noRef('2025-01-10'))), 'stejný výpis dá stejný identifikátor');
+    }
 }
