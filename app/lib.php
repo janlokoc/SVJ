@@ -1210,6 +1210,9 @@ function flash(?string $msg = null, string $type = 'ok'): ?array
                 keep_input();   // obsluha se nejspíš vrátí na formulář: vyplněný text nesmí zmizet
             }
         }
+        if (!empty($GLOBALS['SESSION_LAZY'])) {
+            session_boot();
+        }
         $_SESSION['flash'] = ['msg' => $msg, 'type' => $type];
         return null;
     }
@@ -1495,11 +1498,118 @@ function vis_recipient_ids(array $ids, string $key): array
 }
 function csrf_token(): string
 {
+    if (!empty($GLOBALS['SESSION_LAZY'])) {
+        session_boot();   // stránka bez relace vykresluje formulář: relace (a její cookie) vznikne teď, hlavičky ještě neodešly
+    }
     return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }
 function csrf_field(): string
 {
     return '<input type="hidden" name="_csrf" value="' . csrf_token() . '">';
+}
+/**
+ * Pole s formulářovým tokenem pro okno hlášení vložené do každé stránky. Na stránce bez relace (session_lazy_ok) zůstane
+ * prázdné a skript si token vyžádá až při otevření okna (GET /hlaseni/token, assets/app.js) – jinak by okno v patičce
+ * založilo relaci každému návštěvníkovi i robotovi. Kontrola při odeslání (check_csrf) se nemění.
+ */
+function csrf_field_deferred(): string
+{
+    return empty($GLOBALS['SESSION_LAZY']) ? csrf_field() : '<input type="hidden" name="_csrf" value="" data-csrf-url="' . e(url('/hlaseni/token')) . '">';
+}
+
+// ---------- Relace až když je potřeba a krátká mezipaměť veřejných stránek webu služby (12/2026) ----------
+
+/** Veřejné stránky webu služby stejné pro každého nepřihlášeného: bez formuláře odesílaného POSTem a bez údajů návštěvníka. */
+const SESSION_FREE_PAGES = ['/', '/cenik', '/o-nas', '/proc-my', '/povinnosti-vyboru', '/pruvodce', '/stav', '/novinky', '/bezpecnost', '/pristupnost',
+    '/podminky', '/ochrana-udaju', '/smazani-udaju', '/zpracovani-udaju', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/srovnani',
+    '/doporuceni', '/pro-spravce/program', '/video'];
+/** Podstránky oblastí funkcí a články průvodce. */
+const SESSION_FREE_PATTERN = '~^/(?:funkce|pruvodce)/[a-z][a-z-]{0,60}$~';
+const PUBLIC_CACHE_SECONDS = 300;
+
+function session_free_page(string $path): bool
+{
+    return in_array($path, SESSION_FREE_PAGES, true) || preg_match(SESSION_FREE_PATTERN, $path) === 1;
+}
+/**
+ * Smí požadavek proběhnout bez relace? Jen veřejný web služby, čtení (GET/HEAD) stránky ze seznamu, bez parametrů
+ * v adrese (označené odkazy ?z=…, ?ref=…, ?od=… si relaci ukládají) a jen když prohlížeč cookie relace neposlal.
+ */
+function session_lazy_ok(bool $platform, string $method, string $path, bool $hasSessionCookie, string $query): bool
+{
+    return $platform && !$hasSessionCookie && $query === '' && in_array($method, ['GET', 'HEAD'], true) && session_free_page($path);
+}
+/**
+ * Smí odpověď na pět minut do mezipaměti (i sdílené)? Jen když relace nevznikla, odpověď je 200, požadavek nenesl žádnou
+ * cookie (svj_theme, svj_festive, svj_snow a svj_lights mění HTML) ani parametry a odpověď sama žádnou cookie nenastavuje.
+ * $headers = headers_list().
+ */
+function public_cache_ok(bool $sessionActive, int $status, array $cookies, string $query, array $headers): bool
+{
+    if ($sessionActive || $status !== 200 || $cookies !== [] || $query !== '') {
+        return false;
+    }
+    foreach ($headers as $h) {
+        if (stripos($h, 'Set-Cookie:') === 0 || (stripos($h, 'Content-Type:') === 0 && stripos($h, 'text/html') === false)) {
+            return false;
+        }
+    }
+    return true;
+}
+/**
+ * Založí relaci (název, cookie a složku nastavil index.php). Volá se hned na začátku požadavku, nebo později ze stránky
+ * bez relace, když ji něco opravdu potřebuje (csrf_token, flash). Po odeslání hlaviček už relaci založit nejde – vrátí false.
+ */
+function session_boot(): bool
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        unset($GLOBALS['SESSION_LAZY']);
+        return true;
+    }
+    if (headers_sent()) {
+        return false;
+    }
+    $pending = !empty($GLOBALS['SESSION_LAZY']) && isset($_SESSION) && is_array($_SESSION) ? $_SESSION : [];
+    unset($GLOBALS['SESSION_LAZY']);
+    session_start();
+    // Přihlášení platí jen pro web, na kterém vzniklo: relaci nejde přenést na web jiného společenství ani do konzole platformy.
+    $owner = (string) ($GLOBALS['SESSION_OWNER'] ?? (defined('TENANT') ? TENANT : ''));
+    if (($_SESSION['t'] ?? $owner) !== $owner) {
+        $_SESSION = [];
+        session_regenerate_id(false);   // původní relaci nemažeme, patří jinému webu
+    }
+    $_SESSION['t'] = $owner;
+    $_SESSION += $pending;   // co si stránka bez relace mezitím zapsala, se neztratí
+    return true;
+}
+/**
+ * Konec požadavku, který začal bez relace (index.php, výstup je v bufferu): zapsala-li si stránka něco do relace, založí
+ * ji dodatečně; jinak rozhodne o mezipaměti. Bez relace PHP hlavičky proti ukládání neposílá, proto je tu doplníme sami.
+ */
+function session_lazy_finish(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+    if (!empty($GLOBALS['SESSION_LAZY']) && !empty($_SESSION)) {
+        session_boot();
+    }
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;   // relace vznikla: hlavičky no-store poslalo PHP při jejím založení
+    }
+    $headers = headers_list();
+    foreach ($headers as $h) {
+        if (stripos($h, 'Cache-Control:') === 0) {
+            return;   // stránka si o ukládání rozhodla sama
+        }
+    }
+    if (public_cache_ok(false, (int) http_response_code(), $_COOKIE, (string) ($_SERVER['QUERY_STRING'] ?? ''), $headers)) {
+        header('Cache-Control: public, max-age=' . PUBLIC_CACHE_SECONDS);
+        header('Vary: Cookie', false);   // návštěvník s cookie (relace, vzhled) dostane vždy vlastní odpověď
+        return;
+    }
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    header('Pragma: no-cache');
 }
 /**
  * Smazání v řádku seznamu (12/2026, jednotně pro kontakty, odečty a další evidence, hlášení, dokumenty a aktuality):

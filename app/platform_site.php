@@ -204,6 +204,15 @@ if ($METHOD === 'GET' && ($PATH === '/podminky' || $PATH === '/zpracovani-udaju'
         'also' => $terms ? ['/zpracovani-udaju', 'Smlouva o zpracování osobních údajů'] : ['/podminky', 'Obchodní podmínky']]);
     exit;
 }
+// Formulářový token pro okno hlášení na stránkách bez relace (csrf_field_deferred): relace vznikne až tady, když návštěvník
+// okno otevře. Odpověď se neukládá a cizí web ji nepřečte (bez CORS; cookie relace je SameSite=Lax).
+if ($METHOD === 'GET' && $PATH === '/hlaseni/token') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex');
+    echo json_encode(['token' => csrf_token()]);
+    exit;
+}
 if ($PATH === '/hlaseni') {
     $errors = $METHOD === 'POST' ? report_submit(report_who()) : [];
     if ($METHOD === 'POST') {

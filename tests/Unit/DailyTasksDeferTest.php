@@ -73,7 +73,7 @@ final class DailyTasksDeferTest extends TestCase
         $idx = (string) file_get_contents(dirname(__DIR__, 2) . '/index.php');
         $robots = strpos($idx, "if (\$PATH === '/robots.txt') {");
         $this->assertNotFalse($robots);
-        $this->assertLessThan(strpos($idx, 'session_start();'), $robots, 'robots.txt před relací a databází');
+        $this->assertLessThan(strpos($idx, 'session_boot();'), $robots, 'robots.txt před relací a databází');
         $this->assertStringContainsString('daily_tasks_schedule();', $idx);
     }
 

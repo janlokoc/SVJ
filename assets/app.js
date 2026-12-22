@@ -305,6 +305,13 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     form.prepend(status);
     const say = (html, bad) => { status.hidden = false; status.className = 'report-status flash ' + (bad ? 'flash-error' : 'flash-ok'); status.innerHTML = html; };
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // Stránka bez relace (veřejný web služby) má token prázdný: vyžádá se až při otevření okna a před odesláním.
+    const csrf = form.querySelector('[name=_csrf][data-csrf-url]');
+    const needToken = async () => {
+      if (!csrf || csrf.value || !window.fetch) return;
+      try { const r = await fetch(csrf.dataset.csrfUrl, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } }); const d = await r.json(); if (d && d.token) csrf.value = d.token; } catch (e) { /* zkusí se znovu při odeslání */ }
+    };
+    form._token = needToken;
     form.addEventListener('submit', async (e) => {
       if (!dlg || !dlg.contains(form) || !window.fetch || !window.FormData) {
         if (btn) setTimeout(() => { btn.disabled = true; btn.textContent = 'Odesílám…'; }, 0);
@@ -314,7 +321,7 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
       const label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Odesílám…'; }
       status.hidden = true;
       try {
-        await shrinkDone;
+        await shrinkDone; await needToken();
         const fd = new FormData(form); fd.append('ajax', '1');
         const r = await fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin', headers: { Accept: 'application/json' } });
         let d;
@@ -370,7 +377,7 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   document.querySelectorAll('[data-report-open]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
     const form = dlg.querySelector('.report-form');
-    form._fill();
+    form._fill(); form._token();
     dlg.showModal();
     form.querySelector('textarea').focus();
   }));
