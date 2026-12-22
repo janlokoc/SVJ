@@ -2060,6 +2060,9 @@ body.in-admin .narrow:has(table.table) { max-width: 1240px; }
 @media print { .cm-minutes h3 { break-after: avoid; } }
 /* Blok D: opravy a pojistné události, faktury a výdaje */
 .opr-ticket-link { margin: .6rem 0; }
+/* Výběr dodavatele u opravy: tři kroky pod sebou, oddělené linkou */
+.opr-vyber h3 { margin: 1.5rem 0 .6rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.opr-vyber form + p, .opr-vyber .table-wrap + .hint + p { margin-top: 1rem; }
 .vyd-cats th[scope="row"] { text-align: left; }
 .vyd-alert a { font-weight: 600; }
 /* Blok C: technika – nálezy z revizí, úklid a údržba s potvrzením QR (app/ext/revize_lib.php, app/ext/cinnosti_lib.php) */

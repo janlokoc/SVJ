@@ -1,4 +1,4 @@
-<?php /* Oprava – formulář a detail. $r, $id, $errors, $suppliers, $units, $contracts, $planItems, $files, $invoices (null = bez modulu výdajů), $ticket. */
+<?php /* Oprava – formulář a detail. $r, $id, $errors, $suppliers, $units, $contracts, $planItems, $files, $invoices (null = bez modulu výdajů), $ticket, $offers a $choice (výběr dodavatele, _nabidky.php). */
 $money = fn($v) => (float) $v ? str_replace('.', ',', (string) round((float) $v, 2)) : ''; ?>
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/admin/opravy') ?>">← Opravy a pojistné události</a></p>
@@ -64,6 +64,7 @@ $money = fn($v) => (float) $v ? str_replace('.', ',', (string) round((float) $v,
   </form>
 
   <?php if ($id): ?>
+  <?php if (opr_offers_editable($r) || $offers || ($choice['inquiry'] ?? '') !== '') { require __DIR__ . '/_nabidky.php'; } ?>
   <section class="card" id="prilohy" aria-labelledby="opr-files-h">
     <h2 id="opr-files-h">Přílohy</h2>
     <?php if ($files): ?><ul class="plain-list">
@@ -90,6 +91,6 @@ $money = fn($v) => (float) $v ? str_replace('.', ',', (string) round((float) $v,
     <p><a class="btn btn-small btn-ghost" href="<?= url('/admin/vydaje/nova?oprava=' . $id) ?>">+ Zapsat fakturu k opravě</a></p>
   </section>
   <?php endif ?>
-  <form method="post" action="<?= url('/admin/opravy/' . $id . '/smazat') ?>" data-confirm="Smazat opravu i s přílohami?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat opravu</button></form>
+  <form method="post" action="<?= url('/admin/opravy/' . $id . '/smazat') ?>" data-confirm="Smazat opravu i s přílohami a nabídkami firem?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat opravu</button></form>
   <?php endif ?>
 </div>

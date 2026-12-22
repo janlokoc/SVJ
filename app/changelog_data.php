@@ -9,6 +9,11 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.22.2', 'date' => '2026-12-22', 'pending' => true, 'title' => 'Výběr dodavatele u opravy', 'items' => [
+        ['new', 'U opravy ve stavu Poptávka si výbor zapíše oslovené firmy a jejich nabídky: cenu bez DPH, termín, záruku, soubor s nabídkou a poznámku. Web nabídky porovná a slovem vyznačí nejnižší cenu a nejkratší termín.'],
+        ['new', 'Tlačítko Vybrat dodavatele převezme firmu a cenu do opravy a zapíše důvod výběru. K tomu je Záznam o výběru dodavatele k tisku – podklad pro shromáždění nebo kontrolní komisi, že výbor vybíral z více nabídek.'],
+        ['new', 'Text poptávky pro firmy umí z popisu opravy navrhnout AI pomocník (platí se z kreditu služeb).'],
+    ]],
     ['version' => '2026.12.22.1', 'date' => '2026-12-22', 'title' => 'Odměny výboru od ledna 2027', 'items' => [
         ['new', 'Průvodce Odměny výboru a JMHZ a lednová připomínka hlášení nově říkají, co se od ledna 2027 mění: z malých odměn se místo zvláštní sazby sráží záloha na daň, nové částky pro nemocenské pojištění podle Sbírky zákonů a nová struktura hlášení za rok 2027. Vše s odkazem na předpisy, aby to výbor mohl předat účetní.'],
     ]],
