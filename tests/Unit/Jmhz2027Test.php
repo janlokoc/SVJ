@@ -23,6 +23,7 @@ final class Jmhz2027Test extends TestCase
                 $it = ap_src_jmhz($day)[0];
                 $this->assertStringContainsString($label, $it['title']);
                 $this->assertStringContainsString('5 000 Kč', $it['why'], $day);
+                $this->assertStringContainsString('záloha', $it['why'], $day . ': místo srážkové daně záloha');
                 $this->assertStringContainsString('účetní', $it['why'], $day);
                 $this->assertStringContainsString('průvodci', $it['why'], $day);
             }
@@ -37,16 +38,20 @@ final class Jmhz2027Test extends TestCase
         }
     }
 
+    /** Návrh #52: fakta ověřená ve Sbírce a u MPSV (sdělení 184/2026 a 186/2026 Sb., § 6 odst. 4 ZDP od 1. 1. 2027, JMHZ 2027). */
     public function testGuideStatesOnlyVerifiedFacts(): void
     {
         $body = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pruvodce/odmeny-vyboru-a-jmhz.php');
-        $this->assertStringContainsString('Co se mění od ledna 2027', $body);
-        $this->assertStringContainsString('5 000 Kč', $body);
-        $this->assertStringContainsString('12 500 Kč', $body);
-        $this->assertStringContainsString('od 1. do 20. února 2027', $body);
-        $this->assertStringContainsString('ověřit nepodařilo', $body, 'neověřené změny údajů jsou výslovně označené');
-        $this->assertStringNotContainsString('15 údajů', $body, 'neověřená čísla z tisku web neuvádí jako fakt');
-        $this->assertSame('2026-12-17', PRUVODCE['odmeny-vyboru-a-jmhz'][2], 'datum ověření');
-        $this->assertContains(PRUVODCE_SRC['cssz2027'], PRUVODCE['odmeny-vyboru-a-jmhz'][3]);
+        foreach (['Co se mění od ledna 2027', '5 000 Kč', 'č. 186/2026 Sb.', '12 500 Kč', 'č. 184/2026 Sb.', 'od 1. do 20. února 2027',
+            'záloh', '§ 6 odst. 4', 'prohlášení k dani', '28', '15', 'vykazované období'] as $needle) {
+            $this->assertStringContainsString($needle, $body, $needle);
+        }
+        $this->assertStringNotContainsString('ověřit nepodařilo', $body, 'změny jsou už ověřené v primárních zdrojích');
+        $this->assertStringNotContainsString('15 %', $body, 'sazba zálohy ověřená není – web ji neuvádí');
+        $this->assertStringNotContainsString('minimální mzd', $body, 'minimální mzda 2027 ověřená není');
+        $this->assertSame('2026-12-22', PRUVODCE['odmeny-vyboru-a-jmhz'][2], 'datum ověření');
+        foreach (['sdeleni184', 'sdeleni186', 'dane2027', 'jmhz2027'] as $src) {
+            $this->assertContains(PRUVODCE_SRC[$src], PRUVODCE['odmeny-vyboru-a-jmhz'][3], $src);
+        }
     }
 }

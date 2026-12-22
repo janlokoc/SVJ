@@ -35,9 +35,10 @@
 
 <h2>Co se mění od ledna 2027</h2>
 <ul>
-  <li><strong>Rozhodný příjem.</strong> Podle přehledu České správy sociálního zabezpečení pro rok 2027 se rozhodný příjem, od kterého vzniká zaměstnancům účast na nemocenském i důchodovém pojištění, zvyšuje na <strong>5 000 Kč</strong>; u dohody o provedení práce na <strong>12 500 Kč</strong>. Zda a od jaké výše odměny se to týká konkrétního člena výboru, ověřte se mzdovou účetní.</li>
+  <li><strong>Částky pro účast na nemocenském pojištění.</strong> Od 1. 1. 2027 je částka rozhodná pro účast zaměstnanců na nemocenském pojištění <strong>5 000 Kč</strong> (sdělení č. 186/2026 Sb.), u dohody o provedení práce <strong>12 500 Kč</strong> (sdělení č. 184/2026 Sb.). Zda a od jaké výše odměny se to týká konkrétního člena výboru, ověřte se mzdovou účetní.</li>
+  <li><strong>Záloha na daň místo zvláštní sazby.</strong> Podle § 6 odst. 4 zákona o daních z příjmů ve znění od 1. 1. 2027 jsou malé příjmy ze závislé činnosti – z dohody o provedení práce pod 12 500 Kč a ostatní, například odměna člena výboru, pod 5 000 Kč u téhož plátce za kalendářní měsíc – <strong>samostatným základem pro výpočet zálohy na daň</strong>, pokud zaměstnanec u společenství nepodepsal prohlášení k dani. Odborný tisk to popisuje jako konec dosavadní srážkové daně u těchto příjmů. Sazbu zálohy a další postup (roční zúčtování, potvrzení o příjmech) proberte s účetní – web mzdy nepočítá.</li>
+  <li><strong>Nová struktura hlášení.</strong> Ministerstvo práce a sociálních věcí v technických podkladech k JMHZ pro období 2027 uvádí 28 přidaných a 15 odstraněných údajů; rozhoduje vykazované období, ne den odeslání. Hlášení za leden 2027 tedy už má novou strukturu – ověřte, že s ní počítá program účetní nebo mzdové kanceláře.</li>
   <li><strong>První hlášení roku.</strong> Hlášení za leden 2027 se podává od 1. do 20. února 2027 (§ 7 odst. 1).</li>
-  <li><strong>Rozsah hlášených údajů.</strong> Odborný tisk uvádí, že se od hlášení za leden 2027 mění i to, které údaje se v hlášení vyplňují, a zdanění nízkých příjmů ze závislé činnosti. V primárních zdrojích (Sbírka zákonů, ČSSZ) se nám to k 17. 12. 2026 ověřit nepodařilo. Před prvním lednovým hlášením se proto zeptejte účetní nebo mzdové kanceláře, s jakým rozsahem údajů počítá.</li>
 </ul>
 
 <h2>Co tento článek neřeší</h2>

@@ -113,7 +113,7 @@ final class ServiceAreasTest extends TestCase
     public function testGuideArticles(): void
     {
         $root = dirname(__DIR__, 2);
-        $allowedHosts = ['www.zakonyprolidi.cz', 'businesscenter.podnikatel.cz', 'www.cssz.gov.cz', 'www.e-sbirka.cz', 'e-sbirka.gov.cz',
+        $allowedHosts = ['www.zakonyprolidi.cz', 'developers.mpsv.cz', 'businesscenter.podnikatel.cz', 'www.cssz.gov.cz', 'www.e-sbirka.cz', 'e-sbirka.gov.cz',
             'mpsv.gov.cz', 'www.mpo.gov.cz', 'mmr.gov.cz', 'www.cuzk.cz', 'justice.cz', 'www.justice.cz', 'or.justice.cz', 'financnisprava.gov.cz', 'portal.gov.cz',
             'uoou.gov.cz', 'eur-lex.europa.eu'];
         $titles = [];
@@ -167,7 +167,7 @@ final class ServiceAreasTest extends TestCase
         ];
         foreach ($facts as $slug => $needles) {
             $this->assertArrayHasKey($slug, PRUVODCE);
-            $this->assertSame($slug === 'odmeny-vyboru-a-jmhz' ? '2026-12-17' : '2026-12-12', PRUVODCE[$slug][2], $slug);   // JMHZ doplněno o rok 2027 (návrh #48)
+            $this->assertSame($slug === 'odmeny-vyboru-a-jmhz' ? '2026-12-22' : '2026-12-12', PRUVODCE[$slug][2], $slug);   // JMHZ doplněno o rok 2027 (návrh #48)
             $body = (string) file_get_contents($root . '/app/views/ext/pruvodce/' . $slug . '.php');
             foreach ($needles as $needle) {
                 $this->assertStringContainsString($needle, $body, $slug . ': ' . $needle);
