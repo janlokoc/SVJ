@@ -445,9 +445,9 @@ function ap_src_jmhz(string $today): array
     $due = $month . '-' . AP_JMHZ_DAY;
     $label = ['01' => 'leden', '02' => 'únor', '03' => 'březen', '04' => 'duben', '05' => 'květen', '06' => 'červen', '07' => 'červenec',
         '08' => 'srpen', '09' => 'září', '10' => 'říjen', '11' => 'listopad', '12' => 'prosinec'][substr($prev, 5, 2)] . ' ' . substr($prev, 0, 4);
-    // Přechod na rok 2027 (návrh #48): v lednu a únoru 2027 připomínka upozorní na změny – jen ověřené (ČSSZ, 9. 12. 2026).
+    // Přechod na rok 2027 (návrhy #48 a #52): v lednu a únoru 2027 připomínka upozorní na změny – jen ověřené (sdělení 184 a 186/2026 Sb., § 6 odst. 4 ZDP od 1. 1. 2027, MPSV JMHZ 2027).
     $change = in_array($prev, ['2026-12', '2027-01'], true)
-        ? ' Od 1. 1. 2027 se rozhodný příjem zvyšuje na 5 000 Kč (u dohody o provedení práce 12 500 Kč); zeptejte se účetní, zda se od hlášení za leden 2027 mění i vyplňované údaje. Shrnutí je v průvodci Odměny výboru a JMHZ.'
+        ? ' Od 1. 1. 2027 je částka rozhodná pro nemocenské pojištění 5 000 Kč (u dohody o provedení práce 12 500 Kč), z malých odměn se místo zvláštní sazby sráží záloha na daň (bez podepsaného prohlášení) a hlášení za období 2027 má novou strukturu. Předejte to účetní; shrnutí je v průvodci Odměny výboru a JMHZ.'
         : '';
     return [ap_item('jmhz:' . $prev, 'Odměny výboru', 'Podat jednotné měsíční hlášení (JMHZ) za ' . $label,
         'SVJ vyplácí odměny členům orgánů: hlášení za předchozí měsíc se podává na ePortálu ČSSZ do ' . AP_JMHZ_DAY . '. dne (obvykle ho podává účetní nebo mzdová kancelář). Po podání klepněte na Vyřízeno.' . $change,
