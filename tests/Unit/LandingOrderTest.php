@@ -33,7 +33,7 @@ final class LandingOrderTest extends TestCase
             $this->assertStringContainsString($needle, $src);
         }
         // Snímky dlaždic podle makety: dva z počítače, dva z telefonu; kokpit je hlavní obraz úvodu.
-        foreach (["'shromazdeni-postup.jpg'", "'odecty-telefon.jpg'", "'rok-vyboru.jpg'", "\$img('administrace.jpg'"] as $needle) {
+        foreach (["'shromazdeni-postup.jpg'", "'odecty-telefon.jpg'", "'rok-vyboru.jpg'", "\$anim('prehled', 'administrace.jpg'"] as $needle) {
             $this->assertStringContainsString($needle, $src);
         }
         foreach (['administrace.jpg', 'rok-vyboru.jpg', 'muj-byt.jpg', 'partner-prehled.jpg', 'shromazdeni-postup.jpg', 'odecty-telefon.jpg'] as $img) {

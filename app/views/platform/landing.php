@@ -10,7 +10,7 @@ $img = fn(string $f, string $alt, string $cls = '') => is_file(__DIR__ . '/../..
 // (assets/app.js, data-tile-anim). Pod videem je vždy obrázek posledního snímku: video se přes něj ukáže až ve chvíli, kdy
 // opravdu hraje – na iPhonu byl jinak rámeček při načítání prázdný (12/2026). Jen MP4 (H.264), které přehraje každý prohlížeč.
 // Bez skriptu a při omezeném pohybu zůstane obrázek. Když animace chybí, zůstane dosavadní snímek.
-$anim = function (string $name, string $fallback, string $alt) use ($img): string {
+$anim = function (string $name, string $fallback, string $alt, bool $eager = false) use ($img): string {
     $dir = __DIR__ . '/../../../assets/landing/anim/';
     $m = json_decode((string) @file_get_contents($dir . $name . '.json'), true);
     if (!is_array($m) || !is_file($dir . $name . '.mp4') || !is_file($dir . $name . '.jpg')) {
@@ -18,10 +18,10 @@ $anim = function (string $name, string $fallback, string $alt) use ($img): strin
     }
     $src = fn(string $ext) => asset('landing/anim/' . $name . '.' . $ext);
     $size = ' width="' . (int) ($m['w'] ?? 0) . '" height="' . (int) ($m['h'] ?? 0) . '"';
-    return '<div class="uv-anim"><img src="' . $src('jpg') . '" alt="' . e($alt) . '"' . $size . ' loading="lazy" decoding="async">'
+    return '<div class="uv-anim"><img src="' . $src('jpg') . '" alt="' . e($alt) . '"' . $size . ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' decoding="async">'
         . '<video data-tile-anim muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"' . $size . '><source src="' . $src('mp4') . '" type="video/mp4"></video></div>';
 };
-$tileAnim = ['odecty' => 'odecty', 'pro-vybor' => 'rok-vyboru'];
+$tileAnim = ['shromazdeni' => 'shromazdeni', 'odecty' => 'odecty', 'pro-obyvatele' => 'muj-byt', 'pro-vybor' => 'rok-vyboru'];
 $lim = fn(string $ed, string $k) => function_exists('pset_int') ? pset_int('lim_' . $ed . '_' . $k, 0, 10000000) : 0;
 $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n, 0, ',', "\u{a0}") . "\u{a0}" . $unit;
 $editions = [
@@ -77,7 +77,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
     <?php /* Hlavní obraz úvodu: kokpit výboru v rámečku okna prohlížeče. Snímek pořizuje tools/napoveda/overit.js. */ ?>
     <div class="uv-win uv-hero-shot">
       <div class="uv-win-bar" aria-hidden="true"><i></i><i></i><i></i><?php if ($host !== ''): ?><span><?= e($host) ?></span><?php endif ?></div>
-      <?= $img('administrace.jpg', 'Přehled v administraci: stav domu v číslech – otevřené závady, fond oprav, platby a výdaje za rok') ?>
+      <?= $anim('prehled', 'administrace.jpg', 'Přehled v administraci: stav domu v číslech – otevřené závady, fond oprav, platby a výdaje za rok', true) ?>
     </div>
   </div>
 </section>

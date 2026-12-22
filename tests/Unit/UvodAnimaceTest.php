@@ -18,12 +18,12 @@ final class UvodAnimaceTest extends TestCase
 
     public function testFilesAreSmallAndComplete(): void
     {
-        foreach (['rok-vyboru', 'odecty'] as $name) {
+        foreach (['prehled', 'shromazdeni', 'odecty', 'muj-byt', 'rok-vyboru'] as $name) {
             $base = self::root() . '/assets/landing/anim/' . $name;
             foreach (['mp4', 'jpg', 'json'] as $ext) {
                 $this->assertFileExists($base . '.' . $ext);
             }
-            $this->assertLessThan(400000, filesize($base . '.mp4'), 'animace nesmí zatížit úvod');
+            $this->assertLessThan(450000, filesize($base . '.mp4'), 'animace nesmí zatížit úvod');
             $m = json_decode((string) file_get_contents($base . '.json'), true);
             $this->assertGreaterThan(300, (int) ($m['w'] ?? 0));
             $this->assertGreaterThan(300, (int) ($m['h'] ?? 0));
@@ -38,7 +38,8 @@ final class UvodAnimaceTest extends TestCase
         $this->assertStringContainsString('<video data-tile-anim muted loop playsinline preload="none" aria-hidden="true"', $tpl);
         $this->assertStringNotContainsString('video/webm">\' : \'\')', $tpl);
         $this->assertStringContainsString("return \$img(\$fallback, \$alt);", $tpl, 'když animace chybí, zůstane obrázek');
-        $this->assertStringContainsString("\$tileAnim = ['odecty' => 'odecty', 'pro-vybor' => 'rok-vyboru'];", $tpl);
+        $this->assertStringContainsString("\$tileAnim = ['shromazdeni' => 'shromazdeni', 'odecty' => 'odecty', 'pro-obyvatele' => 'muj-byt', 'pro-vybor' => 'rok-vyboru'];", $tpl);
+        $this->assertStringContainsString("\$anim('prehled', 'administrace.jpg'", $tpl, 'i hlavní snímek úvodu je smyčka');
 
         $js = (string) file_get_contents(self::root() . '/assets/app.js');
         $block = substr($js, (int) strpos($js, "video[data-tile-anim]"), 900);

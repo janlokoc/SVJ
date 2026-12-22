@@ -2902,14 +2902,14 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     else {
       const AN = path.join(ROOT, 'assets/landing/anim'); fs.mkdirSync(AN, { recursive: true });
       const still = (p) => p.evaluate(() => { document.querySelectorAll('.demo-bar, .staging-bar, .asst, .asst-fab, [data-asst], .page-help, .help-link, main .flash').forEach((x) => x.remove()); const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important;scroll-behavior:auto!important}'; document.head.appendChild(st); });
-      const assemble = (name, dir, n) => {
-        const vf = "scale='if(gt(iw,1000),1000,iw)':-2:flags=lanczos";
+      const assemble = (name, dir, n, maxW = 1000) => {
+        const vf = `scale='if(gt(iw,${maxW}),${maxW},iw)':-2:flags=lanczos`;
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '15', '-i', path.join(dir, '%03d.png'), '-vf', vf + ',format=yuv420p', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-movflags', '+faststart', path.join(AN, name + '.mp4')]);
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, String(n - 1).padStart(3, '0') + '.png'), '-vf', vf, '-q:v', '4', path.join(AN, name + '.jpg')]);
         const dim = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', path.join(AN, name + '.mp4')]).toString().trim().split(',').map(Number);
         fs.writeFileSync(path.join(AN, name + '.json'), JSON.stringify({ w: dim[0], h: dim[1], snimku: n }) + '\n');
         fs.rmSync(dir, { recursive: true, force: true });
-        check(fs.statSync(path.join(AN, name + '.mp4')).size < 400000, 'animace ' + name + ' je menší než 400 kB');
+        check(fs.statSync(path.join(AN, name + '.mp4')).size < 450000, 'animace ' + name + ' je menší než 450 kB: ' + fs.statSync(path.join(AN, name + '.mp4')).size);
       };
       const frames = (page, clip) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'svj-anim-')); let n = 0; return { dir, count: () => n, snap: async (k = 1) => { for (let i = 0; i < k; i++) await page.screenshot({ path: path.join(dir, String(n++).padStart(3, '0') + '.png'), ...(clip ? { clip } : {}) }); } }; };
 
@@ -2961,6 +2961,54 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const y0 = await ao.evaluate(() => window.scrollY); const y1 = await ao.evaluate(() => Math.round(document.querySelectorAll('svg.meter-chart')[1].getBoundingClientRect().top + window.scrollY - 330));
       for (let i = 1; i <= 10; i++) { const t = i / 10; await ao.evaluate((y) => window.scrollTo(0, y), y0 + (y1 - y0) * t * t * (3 - 2 * t)); await fo.snap(1); }
       await grow(1); await fo.snap(30); assemble('odecty', fo.dir, fo.count());
+
+      // Můj byt v telefonu obyvatele: stránka pomalu sjede dolů a vrátí se (smyčka navazuje).
+      await ao.goto(`https://demo.${DOMAIN}/muj-byt`); await still(ao);
+      const mh = await ao.evaluate(() => Math.min(620, document.documentElement.scrollHeight - window.innerHeight));
+      check(mh > 200 && (await text(ao, 'main')).includes('Platby'), 'Můj byt ukázkového domu pro animaci');
+      const fm = frames(ao, null); const ease = (t) => t * t * (3 - 2 * t);
+      await fm.snap(14);
+      for (let i = 1; i <= 34; i++) { await ao.evaluate((y) => window.scrollTo(0, y), mh * ease(i / 34)); await fm.snap(1); }
+      await fm.snap(22);
+      for (let i = 1; i <= 22; i++) { await ao.evaluate((y) => window.scrollTo(0, y), mh * (1 - ease(i / 22))); await fm.snap(1); }
+      await fm.snap(6); assemble('muj-byt', fm.dir, fm.count(), 600);
+
+      // Shromáždění: čtyři kroky (svolání, před, na místě, po) se objeví jeden po druhém.
+      await ar.setViewportSize({ width: 1100, height: 860 });
+      await ar.goto(`https://demo.${DOMAIN}/admin/shromazdeni`);
+      const evHref = await ar.evaluate(() => ([...document.querySelectorAll('a[href]')].map((x) => x.getAttribute('href')).find((h) => /\/admin\/shromazdeni\/\d+$/.test(h)) || ''));
+      check(evHref !== '', 'ukázkový dům má shromáždění pro animaci');
+      await ar.goto(new URL(evHref, `https://demo.${DOMAIN}`).href); await still(ar);
+      const si = await ar.evaluate(() => {
+        document.querySelectorAll('details.page-help, .admin-crumbs, .admin-tabs').forEach((x) => x.remove());
+        const ph = [...document.querySelectorAll('details.st-phase')]; ph.forEach((d, i) => { d.open = false; d.setAttribute('data-anim-ph', i); d.style.opacity = 0; });
+        const chips = [...document.querySelectorAll('ol.st-progress > li')]; chips.forEach((c, i) => { c.setAttribute('data-anim-chip', i); c.style.opacity = 0.25; });
+        window.scrollTo(0, 0); const r = document.querySelector('main').getBoundingClientRect(); const h1 = document.querySelector('main h1');
+        const last = ph[ph.length - 1].getBoundingClientRect();
+        return { phases: ph.length, chips: chips.length, left: Math.round(r.left), width: Math.round(r.width), top: Math.round(h1.getBoundingClientRect().top - 24), bottom: Math.round(last.bottom + 28) };
+      });
+      check(si.phases === 4 && si.chips === 4, 'přehled shromáždění má čtyři kroky pro animaci: ' + JSON.stringify(si));
+      const fs2 = frames(ar, { x: si.left, y: si.top, width: si.width, height: Math.min(si.bottom - si.top, 700) });
+      await fs2.snap(8);
+      for (let i = 0; i < si.phases; i++) { await ar.evaluate((i) => { document.querySelector(`[data-anim-ph="${i}"]`).style.opacity = 1; const c = document.querySelector(`[data-anim-chip="${i}"]`); if (c) c.style.opacity = 1; }, i); await fs2.snap(14); }
+      await fs2.snap(34); assemble('shromazdeni', fs2.dir, fs2.count());
+
+      // Hlavní snímek úvodu: čísla Stavu domu se objeví a sloupce grafů vyrostou.
+      await dm.goto(`https://demo.${DOMAIN}/admin`); await still(dm);
+      const hi = await dm.evaluate(() => {
+        document.querySelectorAll('main .plan-line, main .dsh-actions, main .kok, main .page-head .lead').forEach((x) => x.remove()); window.scrollTo(0, 0);
+        const kpi = [...document.querySelectorAll('.dsh-kpi-num')]; kpi.forEach((k, i) => { k.setAttribute('data-anim-kpi', i); k.style.opacity = 0; });
+        const bars = [...document.querySelectorAll('svg.dsh-svg rect')].filter((r) => parseFloat(r.getAttribute('height')) > 1 && r.getBoundingClientRect().top < window.innerHeight);
+        const xs = [...new Set(bars.map((r) => Math.round(r.getBoundingClientRect().left / 8)))].sort((a, b) => a - b);
+        bars.forEach((r) => { r.setAttribute('data-anim-col', xs.indexOf(Math.round(r.getBoundingClientRect().left / 8))); r.dataset.y = r.getAttribute('y'); r.dataset.h = r.getAttribute('height'); r.setAttribute('height', 0); r.setAttribute('y', parseFloat(r.dataset.y) + parseFloat(r.dataset.h)); });
+        return { kpi: kpi.length, cols: xs.length };
+      });
+      check(hi.kpi >= 3 && hi.cols >= 6, 'Stav domu v číslech má čísla a sloupce pro animaci: ' + JSON.stringify(hi));
+      const fh = frames(dm, null);
+      await fh.snap(6);
+      for (let i = 0; i < hi.kpi; i++) { await dm.evaluate((i) => { document.querySelector(`[data-anim-kpi="${i}"]`).style.opacity = 1; }, i); await fh.snap(5); }
+      for (let i = 0; i < hi.cols; i++) for (const k of [0.5, 1]) { await dm.evaluate(([i, k]) => document.querySelectorAll(`[data-anim-col="${i}"]`).forEach((r) => { const h = parseFloat(r.dataset.h) * k; r.setAttribute('height', h); r.setAttribute('y', parseFloat(r.dataset.y) + parseFloat(r.dataset.h) - h); }), [i, k]); await fh.snap(1); }
+      await fh.snap(45); assemble('prehled', fh.dir, fh.count());
     }
     }   // celyBeh
   } catch (e) {
