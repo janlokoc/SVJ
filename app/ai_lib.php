@@ -43,6 +43,11 @@ const AI_TASKS = [
         . 'První řádek: typ, dispozice, plocha a lokalita. Pak 2–4 krátké věty s tím nejdůležitějším z inzerátu. Cenu uveď přesně podle kontextu. Nic nepřidávej, co v textu ani kontextu není. Odkaz nepiš – připojí se sám.'],
     // Autopilot výboru (app/ext/autopilot_lib.php): jen po klepnutí výboru, text se nikam sám neodesílá.
     'supplier' => ['Připravit text pomocí AI', 'Uprav níže e-mail výboru dodavateli (objednávka revize nebo opravy, poptávka nabídky): zdvořile, věcně a stručně. Zachovej všechny údaje – adresu, názvy, popis závady či nálezu, termíny – a oslovení i podpis z textu; nic nepřidávej (žádné ceny, termíny ani jména, která v textu nejsou). Vrať jen text e-mailu.'],
+    // Výběr dodavatele opravy (app/ext/opravy_lib.php): text poptávky, kterou výbor pošle osloveným firmám. Oprava je v kontextu.
+    'inquiry' => ['Navrhnout text poptávky', 'Napiš e-mailovou poptávku, kterou výbor společenství vlastníků pošle několika firmám, aby podaly nabídku na opravu popsanou v kontextu. '
+        . 'Zdvořile, věcně a stručně: co je potřeba opravit, a požádej o cenu bez DPH s rozpisem prací a materiálu, termín provedení, délku záruky a platnost nabídky; nabídni prohlídku na místě po domluvě. '
+        . 'Vycházej jen z kontextu a z poznámek níže (je-li v poli rozepsaný text, dopracuj ho); nic nevymýšlej – žádné rozměry, ceny, termíny ani jména. Chybějící údaj, který firma potřebuje, označ [doplnit: …]. '
+        . 'Oslovení napiš obecné („Dobrý den,“), na konec podpis výboru s názvem společenství a místo pro kontakt [doplnit: kontakt]. Vrať jen text e-mailu.'],
     'monthly' => ['Uhladit pomocí AI', 'Text níže je strukturovaný přehled toho, co se v domě za měsíc udělalo, sestavený z evidence webu. Přepiš ho na krátkou, přívětivou aktualitu výboru pro obyvatele: úvodní věta, pak výčet hotových věcí (řádky začínající „- “), na konci poděkování. Zachovej všechna fakta, názvy, počty a data; nic nepřidávej a nic nevynechávej.'],
     // Překlad jednoho oznámení (12/2026: služby z kreditu jsou ve všech edicích, i bez jazykových verzí webu). Model vrátí jen
     // překlad; ai_run ho připojí pod nezměněný český text s nadpisem jazyka (AI_TR_HEADS).
@@ -230,6 +235,7 @@ function ai_demo_text(string $task, string $input): string
         'shorten' => implode(' ', array_slice($sentences, 0, max(1, (int) ceil(count($sentences) / 2)))),
         'sms' => mb_substr($t, 0, 150),
         'supplier', 'monthly' => $t . "\n\n" . $note,
+        'inquiry' => "Dobrý den,\n\nprosíme o nabídku na opravu v našem domě." . ($t !== '' ? ' ' . $cap($t) : '') . " Uveďte prosím cenu bez DPH, termín provedení a délku záruky.\n\nDěkujeme.\nVýbor společenství\n\n" . $note,
         'tr_uk', 'tr_en', 'tr_vi' => '(Ukázka – ve vlastním webu sem AI napíše překlad textu výše.)',
         'program', 'resolution' => implode("\n", array_map(fn($l) => ($task === 'program' ? '- ' : 'Shromáždění vlastníků schvaluje ') . trim($l, " -•\t"), array_filter(preg_split('/\R|;/u', $t)))) . "\n\n" . $note,
         default => "Vážení sousedé,\n\n" . ($t !== '' ? $cap($t) : 'zde bude text oznámení.') . "\n\nDěkujeme za pochopení.\nVýbor společenství\n\n" . $note,
@@ -483,7 +489,7 @@ function ai_run(string $task, string $input, string $context = ''): array
     }
     // Od 2027 je AI ve všech edicích; platí se z kreditu služeb (ai_quota_error).
     $input = trim($input);
-    if ($input === '' && !in_array($task, ['reply', 'invite', 'rationale', 'fb'], true)) {
+    if ($input === '' && !in_array($task, ['reply', 'invite', 'rationale', 'fb', 'inquiry'], true)) {
         return ['error' => 'Nejdřív napište text nebo aspoň pár poznámek.'];
     }
     if (mb_strlen($input) + mb_strlen($context) > ($task === 'minutes' ? 120000 : 20000)) {

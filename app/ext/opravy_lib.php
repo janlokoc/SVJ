@@ -10,6 +10,9 @@ declare(strict_types=1);
  * z modulu Smlouvy a pojištění), číslo škody, datum nahlášení, stav nahlášeno → likvidace → plnění / zamítnuto,
  * částka plnění a spoluúčast. Hotová oprava může ukončit položku Plánu oprav (app/ext/modf_fund_lib.php).
  * Přílohy se ukládají přes store_upload() a stahují jen v administraci (správci a kontrolní komise).
+ * Výběr dodavatele (12/2026): u opravy ve stavu Poptávka seznam oslovených firem s nabídkami (opr_offers), porovnání
+ * (nejnižší cena, nejkratší termín), tlačítko „Vybrat“ převede firmu a cenu do opravy (stav se nemění) a zapíše důvod,
+ * datum a kdo vybral (opr_choice); k tomu tisk „Záznam o výběru dodavatele“. Nabídka jako soubor je běžná příloha opravy.
  * Tabulky opr_* zakládá opr_ready() při prvním použití.
  */
 
@@ -49,6 +52,11 @@ function opr_ready(?PDO $pdo = null): void
         . " payout $money, deductible $money, created_at {$s(19)}, created_by $int, updated_at {$s(19)})$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS opr_repair_units (repair_id $int, unit_id $int, PRIMARY KEY (repair_id, unit_id))$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS opr_files ($id, repair_id $int, kind {$s(20)}, filename {$s(80)}, original_name {$s(255)}, size $int, uploaded_at {$s(19)})$end");
+    // Výběr dodavatele: oslovené firmy a jejich nabídky; jeden záznam o výběru na opravu (text poptávky, vybraná nabídka, důvod, kdo a kdy).
+    $pdo->exec("CREATE TABLE IF NOT EXISTS opr_offers ($id, repair_id $int, supplier_id $int, supplier_name {$s(191)}, asked_on {$s(10)}, price $money, deadline {$s(10)},"
+        . " warranty_months $int, file_id $int, note $text, created_at {$s(19)}, updated_at {$s(19)})$end");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS opr_choice (repair_id " . ($mysql ? 'INT NOT NULL' : 'INTEGER NOT NULL') . " PRIMARY KEY, inquiry $text, offer_id $int, supplier {$s(191)}, price $money,"
+        . " reason $text, chosen_at {$s(19)}, chosen_by $int, chosen_by_name {$s(191)})$end");
 }
 
 /** Prázdná oprava (výchozí hodnoty formuláře). */
@@ -375,6 +383,7 @@ function opr_file_delete(int $fileId): ?array
         @unlink(UPLOAD_DIR . '/' . $f['filename']);
     }
     q('DELETE FROM opr_files WHERE id = ?', [$fileId]);
+    q('UPDATE opr_offers SET file_id = 0 WHERE file_id = ?', [$fileId]);   // nabídka firmy zůstane, jen bez souboru
     return $f;
 }
 /** Pošle uložený soubor (PDF a obrázky k zobrazení, ostatní ke stažení). Oprávnění hlídá volající. */
@@ -395,7 +404,7 @@ function opr_send_file(string $filename, string $name): never
     readfile($path);
     exit;
 }
-/** Smaže opravu i s přílohami; faktury navázané na opravu zůstanou, jen bez vazby. */
+/** Smaže opravu i s přílohami, oslovenými firmami a záznamem o výběru; faktury navázané na opravu zůstanou, jen bez vazby. */
 function opr_delete(int $id): void
 {
     opr_ready();
@@ -403,11 +412,209 @@ function opr_delete(int $id): void
         opr_file_delete((int) $f['id']);
     }
     q('DELETE FROM opr_repair_units WHERE repair_id = ?', [$id]);
+    q('DELETE FROM opr_offers WHERE repair_id = ?', [$id]);
+    q('DELETE FROM opr_choice WHERE repair_id = ?', [$id]);
     q('DELETE FROM opr_repairs WHERE id = ?', [$id]);
     if (function_exists('vyd_ready')) {
         vyd_ready();
         q('UPDATE vyd_invoices SET repair_id = 0 WHERE repair_id = ?', [$id]);
     }
+}
+
+// ---------- Výběr dodavatele: oslovené firmy, porovnání nabídek, záznam o výběru ----------
+
+/** Prázdná nabídka (výchozí hodnoty formuláře). */
+function opr_offer_blank(): array
+{
+    return ['id' => 0, 'supplier_id' => 0, 'supplier_name' => '', 'asked_on' => '', 'price' => 0.0, 'deadline' => '', 'warranty_months' => 0, 'file_id' => 0, 'note' => ''];
+}
+/** Kontrola formuláře oslovené firmy: [data, chyby]. Cena a termín jsou nepovinné – firma může být oslovená a nabídka teprve přijde. */
+function opr_offer_validate(array $in): array
+{
+    $err = [];
+    $d = opr_offer_blank();
+    $d['supplier_id'] = (int) ($in['supplier_id'] ?? 0);
+    $d['supplier_name'] = mb_substr(trim((string) ($in['supplier_name'] ?? '')), 0, 191);
+    $d['asked_on'] = trim((string) ($in['asked_on'] ?? ''));
+    $d['deadline'] = trim((string) ($in['deadline'] ?? ''));
+    $d['note'] = mb_substr(trim((string) ($in['note'] ?? '')), 0, 2000);
+    if ($d['supplier_id'] && !isset(modf_suppliers()[$d['supplier_id']])) {
+        $d['supplier_id'] = 0;
+        $err[] = 'Vybraný dodavatel už neexistuje.';
+    }
+    if ($d['supplier_id']) {
+        $d['supplier_name'] = '';   // firma z evidence: název se bere z evidence
+    } elseif ($d['supplier_name'] === '' && !$err) {
+        $err[] = 'Vyberte firmu z evidence dodavatelů, nebo napište její název.';
+    }
+    foreach (['asked_on' => 'Datum oslovení', 'deadline' => 'Termín dokončení'] as $f => $label) {
+        if ($d[$f] !== '' && !valid_date($d[$f])) {
+            $err[] = $label . ' není platné datum.';
+            $d[$f] = '';
+        }
+    }
+    $raw = trim((string) ($in['price'] ?? ''));
+    $price = modf_number($raw);
+    if ($raw !== '' && ($price === null || $price < 0 || $price > 1e10)) {
+        $err[] = 'Cenu nabídky zadejte jako částku v korunách bez DPH.';
+        $price = 0.0;
+    }
+    $d['price'] = round((float) $price, 2);
+    $raw = trim((string) ($in['warranty_months'] ?? ''));
+    if ($raw !== '' && (!ctype_digit($raw) || (int) $raw > 600)) {
+        $err[] = 'Záruku zadejte jako počet měsíců (celé číslo).';
+    } else {
+        $d['warranty_months'] = (int) $raw;
+    }
+    return [$d, $err];
+}
+/** Uloží oslovenou firmu k opravě; vrací id. Soubor nabídky ($d['file_id']) se mění jen tehdy, když je v datech nový. */
+function opr_offer_save(int $repairId, array $d, int $id = 0): int
+{
+    opr_ready();
+    $cols = ['supplier_id', 'supplier_name', 'asked_on', 'price', 'deadline', 'warranty_months', 'note'];
+    $vals = array_map(fn($c) => $d[$c], $cols);
+    $now = date('Y-m-d H:i:s');
+    if ($id) {
+        q('UPDATE opr_offers SET ' . implode(', ', array_map(fn($c) => "$c = ?", $cols)) . ', updated_at = ? WHERE id = ? AND repair_id = ?', [...$vals, $now, $id, $repairId]);
+    } else {
+        q('INSERT INTO opr_offers (repair_id, ' . implode(', ', $cols) . ', file_id, created_at, updated_at) VALUES (?,' . str_repeat('?,', count($cols)) . '0,?,?)', [$repairId, ...$vals, $now, $now]);
+        $id = (int) db()->lastInsertId();
+    }
+    if ((int) ($d['file_id'] ?? 0)) {
+        $old = (int) (one('SELECT file_id FROM opr_offers WHERE id = ?', [$id])['file_id'] ?? 0);
+        q('UPDATE opr_offers SET file_id = ? WHERE id = ? AND repair_id = ?', [(int) $d['file_id'], $id, $repairId]);
+        if ($old && $old !== (int) $d['file_id']) {
+            opr_file_delete($old);   // nový soubor nabídky nahrazuje starý
+        }
+    }
+    return $id;
+}
+function opr_offer_get(int $repairId, int $id): ?array
+{
+    opr_ready();
+    $o = one('SELECT * FROM opr_offers WHERE id = ? AND repair_id = ?', [$id, $repairId]);
+    if ($o) {
+        $o['note'] = (string) $o['note'];
+    }
+    return $o ?: null;
+}
+/**
+ * Oslovené firmy opravy v pořadí, jak byly přidány. Každá má navíc 'supplier' (název z evidence, nebo zapsaný název),
+ * 'file' (řádek přílohy s nabídkou, nebo null), 'cheapest' a 'fastest' (viz opr_offers_compare) a 'chosen'.
+ */
+function opr_offers(int $repairId): array
+{
+    opr_ready();
+    $suppliers = modf_suppliers();
+    $files = [];
+    foreach (opr_files($repairId) as $f) {
+        $files[(int) $f['id']] = $f;
+    }
+    $rows = all('SELECT * FROM opr_offers WHERE repair_id = ? ORDER BY id', [$repairId]);
+    $best = opr_offers_compare($rows);
+    $chosen = (int) (opr_choice($repairId)['offer_id'] ?? 0);
+    foreach ($rows as &$o) {
+        $o['note'] = (string) $o['note'];
+        $o['supplier'] = opr_supplier_label($o, $suppliers);
+        $o['file'] = $files[(int) $o['file_id']] ?? null;
+        $o['cheapest'] = in_array((int) $o['id'], $best['cheapest'], true);
+        $o['fastest'] = in_array((int) $o['id'], $best['fastest'], true);
+        $o['chosen'] = (int) $o['id'] === $chosen;
+    }
+    unset($o);
+    return $rows;
+}
+/**
+ * Porovnání nabídek: id nabídek s nejnižší cenou a s nejkratším (nejdřívějším) termínem dokončení. Počítají se jen nabídky,
+ * které údaj mají (cena > 0, vyplněný termín); vyznačuje se až od dvou takových nabídek – jediná nabídka není „nejnižší“.
+ * Při shodě se vrátí všechny shodné.
+ */
+function opr_offers_compare(array $offers): array
+{
+    $out = ['cheapest' => [], 'fastest' => []];
+    $priced = array_filter($offers, fn($o) => (float) $o['price'] > 0);
+    if (count($priced) >= 2) {
+        $min = min(array_map(fn($o) => round((float) $o['price'], 2), $priced));
+        $out['cheapest'] = array_values(array_map(fn($o) => (int) $o['id'], array_filter($priced, fn($o) => round((float) $o['price'], 2) === $min)));
+    }
+    $dated = array_filter($offers, fn($o) => (string) $o['deadline'] !== '');
+    if (count($dated) >= 2) {
+        $min = min(array_column($dated, 'deadline'));
+        $out['fastest'] = array_values(array_map(fn($o) => (int) $o['id'], array_filter($dated, fn($o) => $o['deadline'] === $min)));
+    }
+    return $out;
+}
+/** Smaže oslovenou firmu i se souborem nabídky; byla-li vybraná, záznam o výběru se vyprázdní (dodavatel a cena v opravě zůstanou). */
+function opr_offer_delete(int $repairId, int $id): bool
+{
+    $o = opr_offer_get($repairId, $id);
+    if (!$o) {
+        return false;
+    }
+    if ((int) $o['file_id']) {
+        opr_file_delete((int) $o['file_id']);
+    }
+    q('DELETE FROM opr_offers WHERE id = ? AND repair_id = ?', [$id, $repairId]);
+    q("UPDATE opr_choice SET offer_id = 0, supplier = '', price = 0, reason = '', chosen_at = '', chosen_by = 0, chosen_by_name = '' WHERE repair_id = ? AND offer_id = ?", [$repairId, $id]);
+    return true;
+}
+/** Záznam o výběru dodavatele k opravě (vždy pole; bez záznamu prázdné hodnoty). */
+function opr_choice(int $repairId): array
+{
+    opr_ready();
+    $c = one('SELECT * FROM opr_choice WHERE repair_id = ?', [$repairId])
+        ?? ['repair_id' => $repairId, 'inquiry' => '', 'offer_id' => 0, 'supplier' => '', 'price' => 0.0, 'reason' => '', 'chosen_at' => '', 'chosen_by' => 0, 'chosen_by_name' => ''];
+    $c['inquiry'] = (string) $c['inquiry'];
+    $c['reason'] = (string) $c['reason'];
+    return $c;
+}
+/** Zapíše pole záznamu o výběru (založí ho, pokud ještě není). */
+function opr_choice_set(int $repairId, array $set): void
+{
+    opr_ready();
+    if (!one('SELECT repair_id FROM opr_choice WHERE repair_id = ?', [$repairId])) {
+        q("INSERT INTO opr_choice (repair_id, inquiry, reason) VALUES (?, '', '')", [$repairId]);
+    }
+    $cols = array_intersect(array_keys($set), ['inquiry', 'offer_id', 'supplier', 'price', 'reason', 'chosen_at', 'chosen_by', 'chosen_by_name']);
+    q('UPDATE opr_choice SET ' . implode(', ', array_map(fn($c) => "$c = ?", $cols)) . ' WHERE repair_id = ?', [...array_map(fn($c) => $set[$c], $cols), $repairId]);
+}
+/** Uloží text poptávky pro firmy (píše ho výbor, případně s pomocí AI). */
+function opr_inquiry_save(int $repairId, string $text): void
+{
+    opr_choice_set($repairId, ['inquiry' => mb_substr(trim($text), 0, 5000)]);
+}
+/** Podklad pro AI pomocníka u textu poptávky: o jakou opravu jde. Jen údaje opravy, žádná jména obyvatel. */
+function opr_inquiry_context(array $r): string
+{
+    return 'Poptávka nabídek od firem na opravu v bytovém domě. Oprava: ' . $r['title'] . ((string) $r['description'] !== '' ? "\nPopis: " . $r['description'] : '');
+}
+/**
+ * Vybere nabídku: firma a cena se převedou do opravy (dodavatel a odhad ceny; nabídka bez ceny odhad nemění), stav opravy
+ * se nemění. Zapíše se důvod výběru, kdy a kdo vybral. Vrací false, když nabídka k opravě nepatří.
+ */
+function opr_offer_choose(int $repairId, int $offerId, string $reason = '', ?array $by = null): bool
+{
+    $o = opr_offer_get($repairId, $offerId);
+    if (!$o) {
+        return false;
+    }
+    $suppliers = modf_suppliers();
+    $inEvidence = (int) $o['supplier_id'] && isset($suppliers[(int) $o['supplier_id']]);
+    $label = opr_supplier_label($o, $suppliers);
+    $now = date('Y-m-d H:i:s');
+    q('UPDATE opr_repairs SET supplier_id = ?, supplier_name = ?, updated_at = ? WHERE id = ?', [$inEvidence ? (int) $o['supplier_id'] : 0, $inEvidence ? '' : $label, $now, $repairId]);
+    if ((float) $o['price'] > 0) {
+        q('UPDATE opr_repairs SET estimate = ? WHERE id = ?', [round((float) $o['price'], 2), $repairId]);
+    }
+    opr_choice_set($repairId, ['offer_id' => $offerId, 'supplier' => $label, 'price' => round((float) $o['price'], 2), 'reason' => mb_substr(trim($reason), 0, 2000),
+        'chosen_at' => $now, 'chosen_by' => (int) ($by['id'] ?? 0), 'chosen_by_name' => mb_substr((string) ($by['name'] ?? ''), 0, 191)]);
+    return true;
+}
+/** Výběr dodavatele se upravuje jen u opravy ve stavu Poptávka; pak už jde jen číst a tisknout. */
+function opr_offers_editable(array $r): bool
+{
+    return $r['status'] === 'poptavka';
 }
 
 // ---------- Napojení na obrazovky jádra (závady, jednotka) ----------
@@ -438,4 +645,4 @@ function opr_unit_panel(int $unitId): string
 }
 
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
-$GLOBALS['EXT_BACKUP'][] = ['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files']];
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files', 'opr_offers', 'opr_choice']];
