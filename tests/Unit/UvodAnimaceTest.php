@@ -23,7 +23,7 @@ final class UvodAnimaceTest extends TestCase
             foreach (['mp4', 'jpg', 'json'] as $ext) {
                 $this->assertFileExists($base . '.' . $ext);
             }
-            $this->assertLessThan(450000, filesize($base . '.mp4'), 'animace nesmí zatížit úvod');
+            $this->assertLessThan(600000, filesize($base . '.mp4'), 'animace nesmí zatížit úvod');
             $m = json_decode((string) file_get_contents($base . '.json'), true);
             $this->assertGreaterThan(300, (int) ($m['w'] ?? 0));
             $this->assertGreaterThan(300, (int) ($m['h'] ?? 0));

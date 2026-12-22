@@ -2909,32 +2909,32 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
         const dim = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', path.join(AN, name + '.mp4')]).toString().trim().split(',').map(Number);
         fs.writeFileSync(path.join(AN, name + '.json'), JSON.stringify({ w: dim[0], h: dim[1], snimku: n }) + '\n');
         fs.rmSync(dir, { recursive: true, force: true });
-        check(fs.statSync(path.join(AN, name + '.mp4')).size < 450000, 'animace ' + name + ' je menší než 450 kB: ' + fs.statSync(path.join(AN, name + '.mp4')).size);
+        check(fs.statSync(path.join(AN, name + '.mp4')).size < 600000, 'animace ' + name + ' je menší než 600 kB: ' + fs.statSync(path.join(AN, name + '.mp4')).size);
       };
       const frames = (page, clip) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'svj-anim-')); let n = 0; return { dir, count: () => n, snap: async (k = 1) => { for (let i = 0; i < k; i++) await page.screenshot({ path: path.join(dir, String(n++).padStart(3, '0') + '.png'), ...(clip ? { clip } : {}) }); } }; };
 
-      // Rok výboru: tečky naskáčou na osu od ledna, objeví se „dnes“ a první položky seznamu.
+      // Posun stránkou dolů a zpět (smyčka navazuje): společné pro snímky z počítače i telefonu.
+      const ease = (t) => t * t * (3 - 2 * t);
+      const scrollLoop = async (page, fr, dist) => {
+        await fr.snap(14);
+        for (let i = 1; i <= 34; i++) { await page.evaluate((y) => window.scrollTo(0, y), dist * ease(i / 34)); await fr.snap(1); }
+        await fr.snap(22);
+        for (let i = 1; i <= 22; i++) { await page.evaluate((y) => window.scrollTo(0, y), dist * (1 - ease(i / 22))); await fr.snap(1); }
+        await fr.snap(6);
+      };
+
+      // Rok výboru (rozhodnutí provozovatele 22. 12. 2026: posun stránkou s daty místo naskakujících teček): osa a pod ní měsíce.
       const ar = await (await b.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1.25, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
       await ar.goto(`https://demo.${DOMAIN}/vstup`); await Promise.all([ar.waitForNavigation(), ar.locator('button', { hasText: /jako správce/ }).first().click()]);
       await ar.goto(`https://demo.${DOMAIN}/admin/autopilot/rok`); await still(ar);
       const ri = await ar.evaluate(() => {
-        const svg = document.querySelector('svg.rok-osa'); const h1 = document.querySelector('main h1');
-        const dots = [...new Set([...svg.querySelectorAll('circle')].map((c) => (c.closest('a') && c.closest('a').querySelectorAll('circle').length === 1 ? c.closest('a') : c)))].sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left);
-        dots.forEach((d, i) => { d.setAttribute('data-anim-dot', i); d.style.opacity = 0; });
-        const today = [...svg.querySelectorAll('*')].filter((x) => /dnes/.test(x.textContent || '') && x.children.length === 0).map((x) => (x.parentElement === svg ? x : x.parentElement));
-        [...today, ...[...svg.querySelectorAll('line')].filter((l) => l.getAttribute('stroke-dasharray') || /dnes|today/.test(l.getAttribute('class') || ''))].forEach((x) => { x.setAttribute('data-anim-today', 1); x.style.opacity = 0; });
-        const items = [...document.querySelectorAll('main li')].filter((li) => li.getBoundingClientRect().top > svg.getBoundingClientRect().bottom && li.getBoundingClientRect().top < 900);
-        items.forEach((li, i) => { li.setAttribute('data-anim-li', i); li.style.opacity = 0; });
-        const r = document.querySelector('main').getBoundingClientRect();
-        return { dots: dots.length, items: items.length, top: Math.round(h1.getBoundingClientRect().top - 24), left: Math.round(r.left), width: Math.round(r.width) };
+        document.querySelectorAll('.admin-crumbs, .admin-tabs').forEach((x) => x.remove()); window.scrollTo(0, 0);
+        const svg = document.querySelector('svg.rok-osa'); const r = document.querySelector('main').getBoundingClientRect(); const h1 = document.querySelector('main h1');
+        return { dots: svg.querySelectorAll('circle').length, items: document.querySelectorAll('main li').length, top: Math.max(0, Math.round(h1.getBoundingClientRect().top - 24)), left: Math.round(r.left), width: Math.round(r.width), max: document.documentElement.scrollHeight - window.innerHeight };
       });
-      check(ri.dots >= 8 && ri.items >= 2, 'Rok výboru ukázkového domu má tečky a položky pro animaci: ' + JSON.stringify(ri));
+      check(ri.dots >= 8 && ri.items >= 6 && ri.max > 300, 'Rok výboru ukázkového domu má osu a položky pro animaci: ' + JSON.stringify(ri));
       const fr = frames(ar, { x: ri.left, y: ri.top, width: ri.width, height: 600 });
-      await fr.snap(6);
-      for (let i = 0; i < ri.dots; i++) { await ar.evaluate((i) => { document.querySelector(`[data-anim-dot="${i}"]`).style.opacity = 1; }, i); await fr.snap(3); }
-      await ar.evaluate(() => document.querySelectorAll('[data-anim-today]').forEach((x) => { x.style.opacity = 1; })); await fr.snap(8);
-      for (let i = 0; i < ri.items; i++) { await ar.evaluate((i) => { document.querySelector(`[data-anim-li="${i}"]`).style.opacity = 1; }, i); await fr.snap(4); }
-      await fr.snap(30); assemble('rok-vyboru', fr.dir, fr.count());
+      await scrollLoop(ar, fr, Math.min(520, ri.max)); assemble('rok-vyboru', fr.dir, fr.count());
 
       // Odečty v telefonu obyvatele: sloupce spotřeby vyrostou měsíc po měsíci, nejdřív první graf, pak druhý.
       const ao = await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
@@ -2966,12 +2966,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await ao.goto(`https://demo.${DOMAIN}/muj-byt`); await still(ao);
       const mh = await ao.evaluate(() => Math.min(620, document.documentElement.scrollHeight - window.innerHeight));
       check(mh > 200 && (await text(ao, 'main')).includes('Platby'), 'Můj byt ukázkového domu pro animaci');
-      const fm = frames(ao, null); const ease = (t) => t * t * (3 - 2 * t);
-      await fm.snap(14);
-      for (let i = 1; i <= 34; i++) { await ao.evaluate((y) => window.scrollTo(0, y), mh * ease(i / 34)); await fm.snap(1); }
-      await fm.snap(22);
-      for (let i = 1; i <= 22; i++) { await ao.evaluate((y) => window.scrollTo(0, y), mh * (1 - ease(i / 22))); await fm.snap(1); }
-      await fm.snap(6); assemble('muj-byt', fm.dir, fm.count(), 600);
+      const fm = frames(ao, null);
+      await scrollLoop(ao, fm, mh); assemble('muj-byt', fm.dir, fm.count(), 600);
 
       // Shromáždění: čtyři kroky (svolání, před, na místě, po) se objeví jeden po druhém.
       await ar.setViewportSize({ width: 1100, height: 860 });
@@ -2993,22 +2989,12 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       for (let i = 0; i < si.phases; i++) { await ar.evaluate((i) => { document.querySelector(`[data-anim-ph="${i}"]`).style.opacity = 1; const c = document.querySelector(`[data-anim-chip="${i}"]`); if (c) c.style.opacity = 1; }, i); await fs2.snap(14); }
       await fs2.snap(34); assemble('shromazdeni', fs2.dir, fs2.count());
 
-      // Hlavní snímek úvodu: čísla Stavu domu se objeví a sloupce grafů vyrostou.
+      // Hlavní snímek úvodu (rozhodnutí provozovatele 22. 12. 2026: posun stránkou místo rostoucích grafů): Přehled sjede dolů a vrátí se.
       await dm.goto(`https://demo.${DOMAIN}/admin`); await still(dm);
-      const hi = await dm.evaluate(() => {
-        document.querySelectorAll('main .plan-line, main .dsh-actions, main .kok, main .page-head .lead').forEach((x) => x.remove()); window.scrollTo(0, 0);
-        const kpi = [...document.querySelectorAll('.dsh-kpi-num')]; kpi.forEach((k, i) => { k.setAttribute('data-anim-kpi', i); k.style.opacity = 0; });
-        const bars = [...document.querySelectorAll('svg.dsh-svg rect')].filter((r) => parseFloat(r.getAttribute('height')) > 1 && r.getBoundingClientRect().top < window.innerHeight);
-        const xs = [...new Set(bars.map((r) => Math.round(r.getBoundingClientRect().left / 8)))].sort((a, b) => a - b);
-        bars.forEach((r) => { r.setAttribute('data-anim-col', xs.indexOf(Math.round(r.getBoundingClientRect().left / 8))); r.dataset.y = r.getAttribute('y'); r.dataset.h = r.getAttribute('height'); r.setAttribute('height', 0); r.setAttribute('y', parseFloat(r.dataset.y) + parseFloat(r.dataset.h)); });
-        return { kpi: kpi.length, cols: xs.length };
-      });
-      check(hi.kpi >= 3 && hi.cols >= 6, 'Stav domu v číslech má čísla a sloupce pro animaci: ' + JSON.stringify(hi));
+      const hi = await dm.evaluate(() => { document.querySelectorAll('main .plan-line, main .dsh-actions, main .kok, main .page-head .lead').forEach((x) => x.remove()); window.scrollTo(0, 0); return { max: document.documentElement.scrollHeight - window.innerHeight, kpi: document.querySelectorAll('.dsh-kpi-num').length }; });
+      check(hi.kpi >= 3 && hi.max > 300, 'Přehled ukázkového domu má Stav domu v číslech a dost obsahu pro animaci: ' + JSON.stringify(hi));
       const fh = frames(dm, null);
-      await fh.snap(6);
-      for (let i = 0; i < hi.kpi; i++) { await dm.evaluate((i) => { document.querySelector(`[data-anim-kpi="${i}"]`).style.opacity = 1; }, i); await fh.snap(5); }
-      for (let i = 0; i < hi.cols; i++) for (const k of [0.5, 1]) { await dm.evaluate(([i, k]) => document.querySelectorAll(`[data-anim-col="${i}"]`).forEach((r) => { const h = parseFloat(r.dataset.h) * k; r.setAttribute('height', h); r.setAttribute('y', parseFloat(r.dataset.y) + parseFloat(r.dataset.h) - h); }), [i, k]); await fh.snap(1); }
-      await fh.snap(45); assemble('prehled', fh.dir, fh.count());
+      await scrollLoop(dm, fh, Math.min(620, hi.max)); assemble('prehled', fh.dir, fh.count());
     }
     }   // celyBeh
   } catch (e) {
