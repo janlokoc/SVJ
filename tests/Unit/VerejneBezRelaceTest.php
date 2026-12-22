@@ -249,4 +249,14 @@ echo json_encode($out);
         $this->assertStringContainsString('0 issue', implode(' ', $items['dns-caa']['steps']));
         $this->assertNotSame('', $items['dns-caa']['added']);
     }
+
+    /** Hosting přidává k odpovědi bez hlavičky Expires vlastní mezipaměť na 2 hodiny: web proto Expires posílá vždy sám. */
+    public function testOwnExpiresIsAlwaysSent(): void
+    {
+        $lib = (string) file_get_contents(dirname(__DIR__, 2) . '/app/lib.php');
+        $fn = substr($lib, (int) strpos($lib, 'function session_lazy_finish'), 2600);
+        $this->assertSame(2, substr_count($fn, "header('Expires: "), 'Expires u mezipaměti i u no-store');
+        $this->assertStringContainsString("'Cache-Control: private, max-age=' . PUBLIC_CACHE_SECONDS", $fn);
+        $this->assertStringContainsString('time() + PUBLIC_CACHE_SECONDS', $fn);
+    }
 }

@@ -1607,10 +1607,13 @@ function session_lazy_finish(): void
         // private: jen prohlížeč návštěvníka, ne sdílené mezipaměti po cestě (tam by se návštěvy přestaly počítat úplně).
         header('Cache-Control: private, max-age=' . PUBLIC_CACHE_SECONDS);
         header('Vary: Cookie', false);   // návštěvník s cookie (relace, vzhled) dostane vždy vlastní odpověď
+        // Vlastní Expires: bez něj hosting (mod_expires) přidá druhé Cache-Control s max-age=7200 a stránka by se držela 2 hodiny.
+        header('Expires: ' . gmdate('D, d M Y H:i:s', time() + PUBLIC_CACHE_SECONDS) . ' GMT');
         return;
     }
     header('Cache-Control: no-store, no-cache, must-revalidate');
     header('Pragma: no-cache');
+    header('Expires: Thu, 19 Nov 1981 08:52:00 GMT');   // stejně jako PHP u relace; jinak by hosting doplnil max-age=7200
 }
 /**
  * Smazání v řádku seznamu (12/2026, jednotně pro kontakty, odečty a další evidence, hlášení, dokumenty a aktuality):
