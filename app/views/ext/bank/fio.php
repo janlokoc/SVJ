@@ -9,8 +9,8 @@ $uploadCard = function () use ($active) { ?>
     <p>Stáhněte výpis z internetového bankovnictví účtu společenství a nahrajte ho sem. Příchozí platby se podle variabilního symbolu přiřadí k jednotkám a připočtou se ke stavu v <a href="<?= url('/admin/platby') ?>">Platbách na jednotku</a>. <?= help_link('parovani-plateb') ?></p>
     <?php $stmtAcc = array_filter($active, fn($a) => ($a['provider'] ?? '') === 'vypis'); if ($stmtAcc): ?><p class="hint">Výpis k účtu <?= e(implode(', ', array_column($stmtAcc, 'name'))) ?> nahrajte přímo u účtu nahoře (Nahrát výpis) – web z něj vezme i zůstatek a odchozí platby.</p><?php endif ?>
     <form method="post" action="<?= url('/admin/platby') ?>" enctype="multipart/form-data" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="bank_upload">
-      <label>Soubor výpisu <input type="file" name="statement" accept=".gpc,.abo,.csv,.txt" required></label>
-      <p class="hint">Formát GPC/ABO (umí ho většina bank: KB, ČSOB, Česká spořitelna, Raiffeisenbank, Fio…) nebo CSV se sloupci Datum, Částka/Objem a VS. Stejnou platbu můžete nahrát i víckrát – podruhé se přeskočí. <a href="<?= asset(BANK_SAMPLE) ?>" download>Vzorový výpis CSV</a></p>
+      <label>Soubor výpisu <input type="file" name="statement" accept=".xml,.gpc,.abo,.csv,.txt" required></label>
+      <p class="hint">Výpis ve formátu XML camt.053, GPC/ABO (umí ho většina bank: KB, ČSOB, Česká spořitelna, Raiffeisenbank, Fio…) nebo CSV se sloupci Datum, Částka/Objem a VS. Z výpisu se berou jen příchozí platby v korunách. Stejnou platbu můžete nahrát i víckrát – podruhé se přeskočí. <a href="<?= asset(BANK_SAMPLE) ?>" download>Vzorový výpis CSV</a></p>
       <div class="actions"><button class="btn" type="submit">Načíst výpis</button></div></form>
   </section>
 <?php }; ?>

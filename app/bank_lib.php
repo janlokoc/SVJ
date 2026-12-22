@@ -163,8 +163,186 @@ function bank_parse_csv(string $data, bool $all = false): array
     }
     return $out;
 }
+/** Největší výpis camt.053, který ještě čteme (celý dokument se drží v paměti). */
+const BANK_CAMT_MAX_BYTES = 5 * 1024 * 1024;
+/** Soubor vypadá jako XML nebo HTML (začíná značkou) – rozpoznání podle obsahu, ne podle přípony. */
+function bank_is_xml(string $data): bool
+{
+    return (bool) preg_match('/^(?:\xEF\xBB\xBF)?\s*</', $data);
+}
+/** Variabilní symbol z výpisu camt.053: značka VS v referenci nebo textu („VS:123“, „/VS123“, „/VS/0000123“), jinak reference jen z číslic. */
+function bank_camt_vs(array $refs, array $texts): string
+{
+    foreach ([...$refs, ...$texts] as $t) {
+        if (preg_match('~(?<![A-Za-z])VS\s*[:/]?\s*(\d{1,10})(?!\d)~i', $t, $m)) {
+            return bank_vs($m[1]);
+        }
+    }
+    foreach ($refs as $t) {
+        if (preg_match('/^\s*(\d{1,10})\s*$/', $t, $m)) {
+            return bank_vs($m[1]);
+        }
+    }
+    return '';
+}
+/** Protiúčet z camt.053 ve tvaru „předčíslí-číslo/banka“: z českého IBAN, jinak číslo (Othr/Id) s kódem banky plátce, jinak cizí IBAN. */
+function bank_camt_account(string $iban, string $other, string $bankCode): string
+{
+    $iban = strtoupper((string) preg_replace('/\s+/', '', $iban));
+    if (preg_match('/^CZ\d{2}(\d{4})(\d{6})(\d{10})$/', $iban, $m)) {
+        $prefix = ltrim($m[2], '0');
+        return ($prefix !== '' ? $prefix . '-' : '') . ltrim($m[3], '0') . '/' . $m[1];
+    }
+    $other = (string) preg_replace('/\s+/', '', $other);
+    if ($other !== '') {
+        return $other . (!str_contains($other, '/') && preg_match('/^\d{4}$/', $bankCode) ? '/' . $bankCode : '');
+    }
+    return $iban;
+}
+/**
+ * Přečte výpis camt.053 (ISO 20022, Document/BkToCstmrStmt/Stmt/Ntry; verze schématu nerozhoduje, prvky se hledají podle
+ * místního názvu). Vrací ['txs' => příchozí platby ve tvaru jako bank_parse_gpc(), 'entries' => zaúčtovaných položek celkem,
+ * 'foreign' => příchozích v jiné měně než Kč (ty se nenačítají)], nebo větu, proč soubor číst nejde.
+ * Bezpečnost: soubor s DOCTYPE nebo deklarací entit odmítneme dřív, než se dostane k parseru; libxml běží bez přístupu
+ * k síti (LIBXML_NONET) a bez nahrazování entit (bez LIBXML_NOENT), s vlastními limity hloubky a velikosti (bez LIBXML_PARSEHUGE).
+ */
+function bank_camt_read(string $data): array|string
+{
+    $data = ltrim((string) preg_replace('/^\xEF\xBB\xBF/', '', $data));   // mezery před deklarací <?xml by parser odmítl
+    if (preg_match('/^\s*(?:<!DOCTYPE\s+html|<html[\s>])/i', $data)) {
+        return 'Soubor je uložená webová stránka (HTML), ne výpis z účtu.';
+    }
+    if (strlen($data) > BANK_CAMT_MAX_BYTES) {
+        return 'Výpis XML je příliš velký – nejvýše 5 MB. Stáhněte ho za kratší období.';
+    }
+    if (preg_match('/<!(?:DOCTYPE|ENTITY)/i', $data)) {
+        return 'Soubor XML obsahuje deklaraci DOCTYPE, kterou výpis z banky mít nemá – z bezpečnostních důvodů ho nenačteme.';
+    }
+    if (!class_exists('DOMDocument')) {
+        return 'Výpis XML teď načíst nejde (na serveru chybí čtení XML).';
+    }
+    $doc = new DOMDocument();
+    $prev = libxml_use_internal_errors(true);
+    $ok = $doc->loadXML($data, LIBXML_NONET);
+    $err = libxml_get_last_error();
+    libxml_clear_errors();
+    libxml_use_internal_errors($prev);
+    if (!$ok || !$doc->documentElement) {
+        return 'Soubor není platné XML' . ($err && $err->line ? ' (chyba na řádku ' . $err->line . ')' : '') . ' – nejspíš je neúplný, nebo byl po stažení z banky upravený.';
+    }
+    if ($doc->doctype !== null) {
+        return 'Soubor XML obsahuje deklaraci DOCTYPE, kterou výpis z banky mít nemá – z bezpečnostních důvodů ho nenačteme.';
+    }
+    $x = new DOMXPath($doc);
+    $L = fn(string $p) => implode('/', array_map(fn($s) => "*[local-name()='$s']", explode('/', $p)));
+    $list = fn(string $p, DOMNode $ctx) => iterator_to_array($x->query($L($p), $ctx) ?: [], false);
+    $one = function (DOMNode $ctx, string ...$paths) use ($list): string {
+        foreach ($paths as $p) {
+            foreach ($list($p, $ctx) as $n) {
+                if (($v = trim((string) $n->textContent)) !== '') {
+                    return $v;
+                }
+            }
+        }
+        return '';
+    };
+    $all = fn(DOMNode $ctx, string $p) => array_values(array_filter(array_map(fn($n) => trim((string) $n->textContent), $list($p, $ctx)), fn($v) => $v !== ''));
+    $root = $doc->documentElement;
+    $body = $root->localName === 'Document' ? ($x->query('*', $root)->item(0)) : $root;
+    $kind = $body ? (string) $body->localName : (string) $root->localName;
+    if ($kind !== 'BkToCstmrStmt') {
+        return match ($kind) {
+            'BkToCstmrAcctRpt' => 'Soubor je průběžný přehled pohybů camt.052, ne výpis. V bankovnictví zvolte výpis z účtu ve formátu camt.053.',
+            'BkToCstmrDbtCdtNtfctn' => 'Soubor je oznámení o jednotlivé platbě camt.054, ne výpis. V bankovnictví zvolte výpis z účtu ve formátu camt.053.',
+            default => 'Soubor je XML, ale není to výpis z účtu camt.053: začíná prvkem <' . mb_strimwidth($kind, 0, 40, '…') . '>, čekáme Document s BkToCstmrStmt.',
+        };
+    }
+    $stmts = $list('Stmt', $body);
+    if (!$stmts) {
+        return 'Ve výpisu camt.053 není žádný výpis (prvek Stmt) – soubor je nejspíš neúplný.';
+    }
+    $txs = [];
+    $seen = [];
+    $entries = $foreign = 0;
+    foreach ($stmts as $stmt) {
+        $own = strtoupper($one($stmt, 'Acct/Id/IBAN', 'Acct/Id/Othr/Id'));
+        foreach ($list('Ntry', $stmt) as $e) {
+            $status = $one($e, 'Sts');   // do verze 001.02–.06 přímo kód, od .08 Sts/Cd
+            if ($status !== '' && $status !== 'BOOK') {
+                continue;   // jen zaúčtované položky, ne čekající (PDNG) a informativní (INFO)
+            }
+            $entries++;
+            $date = $one($e, 'BookgDt/Dt', 'BookgDt/DtTm', 'ValDt/Dt', 'ValDt/DtTm');
+            $date = preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? substr($date, 0, 10) : '';
+            $reversal = in_array(strtolower($one($e, 'RvslInd')), ['true', '1'], true);
+            $entryRef = $one($e, 'AcctSvcrRef');
+            $ntryRef = $one($e, 'NtryRef');
+            // Hromadná položka (víc TxDtls, každá se svou částkou) = víc plateb; jinak jedna platba s částkou položky.
+            $details = $list('NtryDtls/TxDtls', $e);
+            $amtPaths = ['Amt', 'AmtDtls/TxAmt/Amt'];
+            $split = count($details) > 1 && !array_filter($details, fn($d) => $one($d, ...$amtPaths) === '');
+            foreach ($split ? $details : [$details[0] ?? $e] as $k => $tx) {
+                $amtNode = null;
+                foreach ($split ? $amtPaths : [] as $p) {
+                    $amtNode ??= $list($p, $tx)[0] ?? null;
+                }
+                $amtNode ??= $list('Amt', $e)[0] ?? null;
+                $amount = $amtNode ? round((float) trim((string) $amtNode->textContent), 2) : 0.0;
+                $currency = $amtNode instanceof DOMElement ? strtoupper($amtNode->getAttribute('Ccy')) : '';
+                $credit = (($split ? $one($tx, 'CdtDbtInd') : '') ?: $one($e, 'CdtDbtInd')) === 'CRDT';
+                // Příchozí platba kladně; storno příchozí platby (DBIT s RvslInd) záporně – stejně jako kód 5 ve výpisu GPC.
+                if ($credit === $reversal || $date === '' || $amount <= 0) {
+                    continue;
+                }
+                if ($currency !== '' && $currency !== 'CZK') {
+                    $foreign++;
+                    continue;
+                }
+                $amount = $reversal ? -$amount : $amount;
+                $account = bank_camt_account($one($tx, 'RltdPties/DbtrAcct/Id/IBAN'), $one($tx, 'RltdPties/DbtrAcct/Id/Othr/Id'),
+                    $one($tx, 'RltdAgts/DbtrAgt/FinInstnId/ClrSysMmbId/MmbId', 'RltdAgts/DbtrAgt/FinInstnId/Othr/Id'));
+                $ustrd = $all($tx, 'RmtInf/Ustrd');
+                $message = implode(' ', $ustrd) ?: $one($tx, 'AddtlTxInf') ?: $one($e, 'AddtlNtryInf');
+                $vs = bank_camt_vs([...$all($tx, 'RmtInf/Strd/CdtrRefInf/Ref'), $one($tx, 'Refs/EndToEndId')], [...$ustrd, $one($tx, 'AddtlTxInf'), $one($e, 'AddtlNtryInf')]);
+                // Identifikátor proti dvojímu nahrání: reference banky (AcctSvcrRef) je jedinečná sama; NtryRef bývá jen pořadí
+                // ve výpisu, proto s datem a částkou; bez referencí otisk z účtu, data, částky, VS a protiúčtu (+ pořadí shodných).
+                $cents = (string) (int) round($amount * 100);
+                $txRef = $split ? $one($tx, 'Refs/AcctSvcrRef') : '';
+                $ref = $txRef !== '' && $txRef !== $entryRef ? $txRef : ($entryRef !== '' ? $entryRef . ($split ? ':' . ($k + 1) : '') : '');
+                if ($ref === '' && !$split) {
+                    $ref = $one($tx, 'Refs/AcctSvcrRef');
+                }
+                if ($ref === '' && $ntryRef !== '') {
+                    $ref = $ntryRef . ':' . $date . ':' . $cents . ($split ? ':' . ($k + 1) : '');
+                }
+                if ($ref === '') {
+                    $key = md5(implode('|', [$own, $date, $cents, $vs, $account]));
+                    $seen[$key] = ($seen[$key] ?? 0) + 1;
+                    $ref = $key . ':' . $seen[$key];
+                }
+                $txs[] = ['id' => 'camt:' . (strlen($ref) > 75 ? md5($ref) : $ref), 'date' => $date, 'amount' => $amount, 'vs' => $vs, 'account' => $account,
+                    'name' => $one($tx, 'RltdPties/Dbtr/Nm', 'RltdPties/Dbtr/Pty/Nm'), 'message' => mb_substr($message, 0, 255)];
+            }
+        }
+    }
+    return ['txs' => $txs, 'entries' => $entries, 'foreign' => $foreign];
+}
+/**
+ * Výpis ve formátu XML camt.053: jen příchozí zaúčtované platby v Kč (a storna příchozích, záporně), ve stejném tvaru jako
+ * bank_parse_gpc(). Soubor, který číst nejde (neplatné XML, DOCTYPE, jiná zpráva než camt.053), vrátí [] – důvod řekne
+ * bank_statement_problem().
+ */
+function bank_parse_camt(string $data): array
+{
+    $r = bank_camt_read($data);
+    return is_array($r) ? $r['txs'] : [];
+}
+/** Příchozí platby z nahraného výpisu; formát se pozná podle obsahu souboru (XML camt.053, GPC/ABO, jinak CSV). */
 function bank_parse(string $data): array
 {
+    if (bank_is_xml($data)) {
+        return bank_parse_camt($data);
+    }
     return preg_match('/^07[45]/m', $data) ? bank_parse_gpc($data) : bank_parse_csv($data);
 }
 /** Příchozí platby z Fio API za posledních 90 dní (jeden token) – pro starší volání; účty spravuje app/ext/fio_lib.php. */
@@ -508,8 +686,17 @@ function bank_statement_problem(string $data): string
     if (trim($data) === '') {
         return 'Soubor je prázdný.';
     }
-    if (preg_match('/^\s*</', $data)) {
-        return 'Soubor je XML nebo HTML (např. výpis camt.053 či uložená stránka bankovnictví), ten načíst neumíme.';
+    if (bank_is_xml($data)) {
+        $r = bank_camt_read($data);
+        if (is_string($r)) {
+            return $r;
+        }
+        return match (true) {
+            $r['txs'] !== [] => '',
+            $r['entries'] === 0 => 'Výpis camt.053 neobsahuje žádnou zaúčtovanou položku – za zvolené období nebyl na účtu žádný pohyb.',
+            $r['foreign'] > 0 => "Ve výpisu camt.053 je položek {$r['entries']}, ale žádná příchozí platba v korunách – příchozích plateb v jiné měně je {$r['foreign']} a ty web nenačítá.",
+            default => "Ve výpisu camt.053 je položek {$r['entries']}, ale žádná příchozí platba – jsou to jen odchozí platby.",
+        };
     }
     if (preg_match('/^07[45]/m', $data)) {
         $items = $in = 0;
@@ -572,7 +759,7 @@ function bank_upload_message(int $inFile, int $new, int $matched, int $unmatched
 /** Co má výpis obsahovat – připojuje se ke každé chybě nahrání výpisu. */
 function bank_statement_expected(): string
 {
-    return ' Nahrajte výpis ve formátu GPC/ABO (v bankovnictví bývá jako export pro účetnictví), nebo CSV: řádek záhlaví se sloupci Datum, Částka (nebo Objem) a VS, oddělovač středník, čárka nebo tabulátor, kódování UTF-8 nebo Windows-1250. Z výpisu se berou jen příchozí platby.';
+    return ' Nahrajte výpis ve formátu XML camt.053 nebo GPC/ABO (v bankovnictví bývají jako export pro účetnictví), nebo CSV: řádek záhlaví se sloupci Datum, Částka (nebo Objem) a VS, oddělovač středník, čárka nebo tabulátor, kódování UTF-8 nebo Windows-1250. Z výpisu se berou jen příchozí platby.';
 }
 /** Text pro „Zkopírovat vše“ na stránce Platby a zálohy: účet, částka a variabilní symbol najednou (jako v QR kódu). */
 function pay_copy_all_text(string $account, float $amount, string $vs): string

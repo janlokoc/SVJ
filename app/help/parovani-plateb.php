@@ -6,11 +6,11 @@
 
 <h2>2. Nahrajte výpis z banky</h2>
 <ol>
-  <li>V internetovém bankovnictví si stáhněte výpis nebo pohyby na účtu společenství ve formátu <strong>GPC (ABO)</strong>, případně <strong>CSV</strong>. GPC nabízí většina českých bank; CSV musí mít sloupce Datum, Částka (nebo Objem) a VS.</li>
+  <li>V internetovém bankovnictví si stáhněte výpis nebo pohyby na účtu společenství ve formátu <strong>GPC (ABO)</strong>, <strong>XML camt.053</strong>, případně <strong>CSV</strong>. GPC nabízí většina českých bank; CSV musí mít sloupce Datum, Částka (nebo Objem) a VS. Formát poznáme podle obsahu souboru, na příponě nezáleží.</li>
   <li>Na stránce Platby na jednotku klepněte na <strong>Aktualizovat stav plateb</strong> a zvolte <strong>Nahrát výpis z banky</strong>. Otevře se stránka <strong>Bankovní účty</strong>; v části <em>Nahrát výpis z banky</em> vyberte soubor a klikněte na <strong>Načíst výpis</strong>.</li>
   <li>Web Vás vrátí na Platby na jednotku: stav jednotek je přepočtený a pod tabulkou jednotek je část <strong>Příchozí platby z banky</strong>.</li>
 </ol>
-<p class="callout">Kde přesně se výpis v bankovnictví stahuje, se u každé banky liší a ověřit jsme to nemohli – hledejte volbu „Export“ nebo „Stáhnout výpis“ a formát GPC/ABO.</p>
+<p class="callout">Kde přesně se výpis v bankovnictví stahuje, se u každé banky liší a ověřit jsme to nemohli – hledejte volbu „Export“ nebo „Stáhnout výpis“ a formát GPC/ABO nebo XML camt.053. Načtení výpisu camt.053 jsme ověřili na vzorových souborech podle standardu ISO 20022, ne na výpisu konkrétní banky – kdyby web Váš výpis nenačetl, napište nám.</p>
 <?= help_fig('banka-1-nacteno.jpg', 'Po načtení: platba s VS jednotky se spárovala, platba s neznámým VS čeká na ruční přiřazení.') ?>
 <p>Výpis můžete nahrát i opakovaně nebo se překrývajícím obdobím – platby, které už web má, přeskočí.</p>
 
@@ -23,6 +23,7 @@
 
 <h2>Dobré vědět</h2>
 <ul>
+  <li>Z výpisu <strong>XML camt.053</strong> web bere zaúčtované příchozí platby v korunách. Variabilní symbol čte z reference platby („VS:4801“), jinak ze zprávy pro příjemce („VS:4801“ nebo „/VS4801“).</li>
   <li><strong>Odchozí platby</strong> z nahraného výpisu web nepáruje; z Fio API je spáruje s fakturami ve Výdajích.</li>
   <li>Platbu bez symbolu přiřazenou ručně si web zapamatuje podle <strong>účtu plátce</strong> a další platby z něj přiřadí sám.</li>
   <li><strong>Variabilní symbol s úvodními nulami</strong> („0004801“) se spáruje stejně jako „4801“.</li>

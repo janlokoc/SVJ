@@ -9,6 +9,9 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
+    ['version' => '2026.12.22.2', 'date' => '2026-12-22', 'pending' => true, 'title' => 'Výpis z banky ve formátu XML camt.053', 'items' => [
+        ['new', 'Párování plateb z výpisu (Bankovní účty → Nahrát výpis z banky) nově čte i výpis ve formátu XML camt.053, který banky nabízejí jako export pro účetnictví. Web z něj vezme příchozí platby, podle variabilního symbolu je přiřadí k jednotkám a už načtené platby při opakovaném nahrání přeskočí.'],
+    ]],
     ['version' => '2026.12.22.1', 'date' => '2026-12-22', 'title' => 'Odměny výboru od ledna 2027', 'items' => [
         ['new', 'Průvodce Odměny výboru a JMHZ a lednová připomínka hlášení nově říkají, co se od ledna 2027 mění: z malých odměn se místo zvláštní sazby sráží záloha na daň, nové částky pro nemocenské pojištění podle Sbírky zákonů a nová struktura hlášení za rok 2027. Vše s odkazem na předpisy, aby to výbor mohl předat účetní.'],
     ]],
