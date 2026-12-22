@@ -220,6 +220,16 @@ function db_driver(): string
     return (app_config()['db']['driver'] ?? 'sqlite') === 'mysql' ? 'mysql' : 'sqlite';
 }
 /** Dotazy jsou psané pro SQLite; pro MySQL/MariaDB se těch několik odlišných zápisů převede zde. */
+/**
+ * Čas pro sql(): teď (nebo $now) posunutý o $shift, v českém čase ($local), nebo v UTC. Posun se počítá v tom pásmu,
+ * ve kterém se výsledek vypisuje – stejně jako v SQLite. Dřív se UTC varianta posouvala v českém čase a přes změnu
+ * letního času vyšel mezi 0:00 a 1:00 UTC jiný den než v SQLite.
+ */
+function sql_time(string $format, string $shift, bool $local, ?int $now = null): string
+{
+    $t = (new DateTimeImmutable('@' . ($now ?? time())))->setTimezone(new DateTimeZone($local ? date_default_timezone_get() : 'UTC'));
+    return ($shift !== '' ? $t->modify($shift) : $t)->format($format);
+}
 function sql(string $sql): string
 {
     $mysql = db_driver() === 'mysql';
@@ -234,9 +244,8 @@ function sql(string $sql): string
             if ((!$local && !$mysql) || ($fn === 'strftime') !== (($m[2] ?? '') !== '')) {
                 return $m[0];
             }
-            $t = ($m[4] ?? '') !== '' ? strtotime($m[4] . ' ' . $m[5]) : time();
             $format = match ($fn) { 'date' => 'Y-m-d', 'datetime' => 'Y-m-d H:i:s', default => strtr($m[2], ['%Y' => 'Y', '%m' => 'm', '%d' => 'd', '%H' => 'H', '%M' => 'i', '%S' => 's', '%%' => '%']) };
-            return "'" . ($local ? date($format, $t) : gmdate($format, $t)) . "'";
+            return "'" . sql_time($format, ($m[4] ?? '') !== '' ? $m[4] . ' ' . $m[5] : '', $local) . "'";
         },
         $sql
     );

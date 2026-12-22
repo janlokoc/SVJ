@@ -28,9 +28,15 @@ final class MysqlKompatibilitaTest extends TestCase
         $this->assertSame(date('Y-m-d', strtotime('-60 day')), (string) val("SELECT date('now','localtime','-60 day')"));
         // Bez 'localtime' je to v SQLite čas UTC: SQLite zápis nechá, MySQL dostane stejný den v UTC.
         $utc = sql("SELECT date('now','-90 days')");
-        $this->assertSame(self::isMysql() ? "SELECT '" . gmdate('Y-m-d', strtotime('-90 days')) . "'" : "SELECT date('now','-90 days')", $utc);
-        $this->assertSame(gmdate('Y-m-d', strtotime('-90 days')), (string) val("SELECT date('now','-90 days')"));
-        $this->assertSame(gmdate('Y-m', strtotime('-1 month')), (string) val("SELECT strftime('%Y-%m', 'now', '-1 month')"));
+        $utcNow = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));   // posun se počítá v UTC, jako v SQLite
+        $this->assertSame(self::isMysql() ? "SELECT '" . $utcNow->modify('-90 days')->format('Y-m-d') . "'" : "SELECT date('now','-90 days')", $utc);
+        $this->assertSame($utcNow->modify('-90 days')->format('Y-m-d'), (string) val("SELECT date('now','-90 days')"));
+        $this->assertSame($utcNow->modify('-1 month')->format('Y-m'), (string) val("SELECT strftime('%Y-%m', 'now', '-1 month')"));
+        // Chyba z 12/2026: 22. 12. v 0:30 UTC minus 90 dní je v UTC 23. 9. (v českém čase to přes letní čas vyšlo na 22. 9.).
+        $at = gmmktime(0, 30, 0, 12, 22, 2026);
+        $this->assertSame('2026-09-23', sql_time('Y-m-d', '-90 days', false, $at));
+        $this->assertSame('2026-09-23', sql_time('Y-m-d', '-90 day', true, $at));
+        $this->assertSame('2026-12-22 01:30:00', sql_time('Y-m-d H:i:s', '', true, $at));
         // Sloupce a jiné časy se nepřepisují.
         $this->assertSame("SELECT date(created_at) FROM posts", sql("SELECT date(created_at) FROM posts"));
     }
