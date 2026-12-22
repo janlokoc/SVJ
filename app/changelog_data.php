@@ -9,12 +9,12 @@ declare(strict_types=1);
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
  */
 return [
-    ['version' => '2026.12.22.3', 'date' => '2026-12-22', 'pending' => true, 'title' => 'Výběr dodavatele u opravy', 'items' => [
+    ['version' => '2026.12.22.3', 'date' => '2026-12-22', 'title' => 'Výběr dodavatele u opravy', 'items' => [
         ['new', 'U opravy ve stavu Poptávka si výbor zapíše oslovené firmy a jejich nabídky: cenu bez DPH, termín, záruku, soubor s nabídkou a poznámku. Web nabídky porovná a slovem vyznačí nejnižší cenu a nejkratší termín.'],
         ['new', 'Tlačítko Vybrat dodavatele převezme firmu a cenu do opravy a zapíše důvod výběru. K tomu je Záznam o výběru dodavatele k tisku – podklad pro shromáždění nebo kontrolní komisi, že výbor vybíral z více nabídek.'],
         ['new', 'Text poptávky pro firmy umí z popisu opravy navrhnout AI pomocník (platí se z kreditu služeb).'],
     ]],
-    ['version' => '2026.12.22.2', 'date' => '2026-12-22', 'pending' => true, 'title' => 'Výpis z banky ve formátu XML camt.053', 'items' => [
+    ['version' => '2026.12.22.2', 'date' => '2026-12-22', 'title' => 'Výpis z banky ve formátu XML camt.053', 'items' => [
         ['new', 'Párování plateb z výpisu (Bankovní účty → Nahrát výpis z banky) nově čte i výpis ve formátu XML camt.053, který banky nabízejí jako export pro účetnictví. Web z něj vezme příchozí platby, podle variabilního symbolu je přiřadí k jednotkám a už načtené platby při opakovaném nahrání přeskočí.'],
     ]],
     ['version' => '2026.12.22.1', 'date' => '2026-12-22', 'title' => 'Odměny výboru od ledna 2027', 'items' => [
