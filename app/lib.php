@@ -1604,7 +1604,8 @@ function session_lazy_finish(): void
         }
     }
     if (public_cache_ok(false, (int) http_response_code(), $_COOKIE, (string) ($_SERVER['QUERY_STRING'] ?? ''), $headers)) {
-        header('Cache-Control: public, max-age=' . PUBLIC_CACHE_SECONDS);
+        // private: jen prohlížeč návštěvníka, ne sdílené mezipaměti po cestě (tam by se návštěvy přestaly počítat úplně).
+        header('Cache-Control: private, max-age=' . PUBLIC_CACHE_SECONDS);
         header('Vary: Cookie', false);   // návštěvník s cookie (relace, vzhled) dostane vždy vlastní odpověď
         return;
     }
