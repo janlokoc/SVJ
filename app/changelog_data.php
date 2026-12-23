@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.23.8', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Uvítání po přihlášení a plynulé přechody', 'image' => false, 'items' => [
+    ['version' => '2026.12.23.8', 'date' => '2026-12-23', 'title' => 'Uvítání po přihlášení a plynulé přechody', 'image' => false, 'items' => [
         ['new', 'Po přihlášení Vás web pozdraví jménem a barva domu plynule přejde v záhlaví úvodní stránky.'],
         ['new', 'Stránky na telefonu i počítači na sebe plynule navazují: název, na který klepnete, se promění v nadpis stránky a vybraná položka menu přejede na nové místo. Kdo má v zařízení omezený pohyb, uvidí stránky přepnout jako dřív.'],
     ]],
