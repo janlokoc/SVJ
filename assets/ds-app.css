@@ -40,8 +40,8 @@
   body:has(> .app-bar) > .festive-lights { background: linear-gradient(var(--band) 4px, color-mix(in srgb, var(--band-ink) 45%, var(--band)) 4px 5px, var(--band) 5px 23px, transparent 23px); }
   body:has(> .app-bar) > .festive-lights i::before { background: color-mix(in srgb, var(--band-ink) 60%, var(--band)); }
 
-  /* Rychlé akce Přehledu nahrazuje tlačítko + */
-  body:has(.app-plus) .dsh-actions { display: none; }
+  /* Rychlé akce Přehledu a tlačítka „+ …“ v záhlaví stránek nahrazuje tlačítko + (nabídne je první, page_create) */
+  body:has(.app-plus) :is(.dsh-actions, .btn-create, .page-head :is(p, .actions):has(> .btn-create):not(:has(> :not(.btn-create)))) { display: none; }
 
   /* Pruh s nadpisem i v administraci */
   .in-admin:has(> .app-bar) .admin-shell > main { overflow-x: clip; }

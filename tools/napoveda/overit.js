@@ -1658,6 +1658,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click('.app-plus'); await admin.waitForTimeout(350);
       check(await admin.isVisible('#app-novy a:has-text("Nová aktualita")') && await admin.isVisible('#app-novy a:has-text("Přidat obyvatele")'), 'tlačítko + nabízí Novou aktualitu i Přidat obyvatele');
       await admin.goto(T + '/admin/jednotky'); check(!(await admin.isVisible('main input[type=search]')), 'na telefonu není na stránce žádné pole pro hledání');
+      check(!(await admin.isVisible('.page-head a:has-text("Nová jednotka")')), 'na telefonu není v záhlaví druhé tlačítko pro přidání');
+      await admin.click('.app-plus'); await admin.waitForTimeout(350); check((await admin.innerText('.app-here')).includes('Nová jednotka'), 'tlačítko + nabídne na stránce Jednotky jako první Novou jednotku');
+      await admin.keyboard.press('Escape');
       await admin.click('.app-search'); check(await admin.evaluate(() => document.activeElement.matches('[data-app-find]')), 'lupa nahoře otevře hledání a kurzor je v poli');
       await admin.keyboard.type('revize'); await admin.waitForTimeout(150);
       check(await admin.locator('[data-app-hits] a[href$="/admin/revize"]').isVisible(), 'lupa při psaní nabídne stránku Revize');

@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.23.7', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Jedno hledání a méně tlačítek na telefonu', 'items' => [
+        ['fix', 'Tlačítko + ve spodní liště administrace nabídne na telefonu jako první to, co se přidává na otevřené stránce, třeba Nová jednotka nebo Nový kontakt. Stejné tlačítko v záhlaví stránky se už neopakuje.'],
         ['fix', 'Na telefonu je hledání na jednom místě: lupa nahoře na každé stránce prohledá celý web i text v dokumentech. Pole pro hledání na jednotlivých stránkách a u tabulek proto na telefonu zmizela, filtry podle sloupců zůstaly.'],
         ['fix', 'Kategorie dokumentů a další filtry s mnoha volbami zabírají na telefonu jediný řádek. Klepnutím se otevře výběr.'],
     ]],

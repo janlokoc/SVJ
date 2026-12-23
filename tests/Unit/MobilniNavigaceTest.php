@@ -111,7 +111,7 @@ final class MobilniNavigaceTest extends TestCase
     public function testQuickActionsReplacedByPlusAndNoticeOnBand(): void
     {
         $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
-        $this->assertStringContainsString('body:has(.app-plus) .dsh-actions { display: none; }', $css);
+        $this->assertStringContainsString('body:has(.app-plus) :is(.dsh-actions, .btn-create,', $css);
         $this->assertMatchesRegularExpression('~\.wrap:not\(\.page\):has\(> \.flash\) \{ background: var\(--band\)~', $css);
         $plus = array_column(app_create('vybor', ADMIN_NAV_BASE), 0);
         foreach (['/admin/aktuality/nova', '/admin/zpravy/nova', '/admin/dokumenty/novy', '/admin/uzivatele/novy'] as $h) {
@@ -166,6 +166,29 @@ final class MobilniNavigaceTest extends TestCase
         foreach (['en', 'sk', 'uk', 'vi'] as $l) {
             $this->assertNotSame('Prohledá stránky, aktuality, kontakty i text uvnitř dokumentů.', t('Prohledá stránky, aktuality, kontakty i text uvnitř dokumentů.', $l), $l);
         }
+    }
+
+    /** Hlášení provozovatele 23. 12. 2026: „+ Nová jednotka“ v záhlaví vedle tlačítka + ve spodní liště. */
+    public function testPageCreateButtonsMoveUnderPlus(): void
+    {
+        $page = '<header class="page-head row"><h1>Jednotky</h1><span class="actions"><a class="btn btn-ghost" href="/x">Štítky</a><a class="btn" href="/admin/jednotky/nova" title="t">+ Nová jednotka</a></span></header><a class="btn" href="/y">+ Přidat první</a>';
+        [$out, $items] = page_create($page);
+        $this->assertSame([['/admin/jednotky/nova', 'Nová jednotka']], $items, 'jen tlačítka v záhlaví');
+        $this->assertStringContainsString('<a class="btn btn-create" href="/admin/jednotky/nova" title="t">+ Nová jednotka</a>', $out);
+        $this->assertSame(1, substr_count($out, 'btn-create'));
+        $this->assertSame(['<h1>Bez záhlaví</h1>', []], page_create('<h1>Bez záhlaví</h1>'));
+        // Každé tlačítko „+ …“ v záhlaví má tvar, který page_create pozná – jinak by na telefonu zůstalo dvakrát.
+        $n = 0;
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root() . '/app/views', \FilesystemIterator::SKIP_DOTS)) as $f) {
+            if (!preg_match('~/views/(admin|ext)/~', (string) $f) || !preg_match('~<header class="page-head.*?</header>~s', (string) file_get_contents((string) $f), $h)) {
+                continue;
+            }
+            $head = preg_replace('~<\?.*?\?>~s', 'X', $h[0]);
+            $plus = preg_match_all('~>\+ ~', $head);
+            $n += $plus;
+            $this->assertCount($plus, page_create($head)[1], (string) $f);
+        }
+        $this->assertGreaterThan(12, $n);
     }
 
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */

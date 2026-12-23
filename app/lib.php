@@ -2075,6 +2075,21 @@ function chips_sheet(string $content): string
             . '<div class="app-sheet" id="' . $id . '" popover aria-label="' . $m[1] . '"><h2>' . $m[1] . '</h2><div class="app-list">' . $rows . '</div></div>';
     }, $content);
 }
+/**
+ * Tlačítka „+ …“ v záhlaví stránky administrace: [obsah s označenými tlačítky (btn-create), [[adresa, název], …]].
+ * Na telefonu je v záhlaví nahradí tlačítko + ve spodní liště, které je nabídne jako první (app/views/_app_nav.php).
+ */
+function page_create(string $content): array
+{
+    $items = [];
+    $out = preg_replace_callback('~<header class="page-head[^>]*>.*?</header>~s', function (array $head) use (&$items): string {
+        return (string) preg_replace_callback('~<a class="(btn[^"]*)" href="([^"]*)"([^>]*)>\+ (.*?)</a>~s', function (array $m) use (&$items): string {
+            $items[] = [$m[2], trim(strip_tags($m[4]))];
+            return '<a class="' . $m[1] . ' btn-create" href="' . $m[2] . '"' . $m[3] . '>+ ' . $m[4] . '</a>';
+        }, $head[0]);
+    }, $content, 1);
+    return [is_string($out) ? $out : $content, $items];
+}
 function page_help_attach(string $content, string $help): string
 {
     if ($help === '') {
