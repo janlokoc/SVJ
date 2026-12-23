@@ -177,4 +177,32 @@ final class NovinkyTest extends TestCase
         $this->assertStringContainsString('class="novinky-legend"', $view);
         $this->assertStringContainsString("d.matches('details.novinky-day, details.novinky-month')", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'), 'odkaz z obsahu rozbalí sbalený měsíc i den');
     }
+
+    /** Snímky u vydání: soubor existuje a má popis; od 24. 12. 2026 má každý zápis s novinkou snímek, nebo výslovně 'image' => false. */
+    public function testReleasesWithNewFeaturesCarryAScreenshot(): void
+    {
+        $all = (array) require dirname(__DIR__, 2) . '/app/changelog_data.php';
+        $withImage = 0;
+        foreach ($all as $r) {
+            $hasNew = (bool) array_filter((array) $r['items'], fn($it) => ($it[0] ?? '') === 'new');
+            if (($r['date'] ?? '') >= CHANGELOG_IMAGE_FROM && $hasNew) {
+                $this->assertArrayHasKey('image', $r, "Zápis {$r['version']} s novinkou potřebuje 'image' => [soubor, popis], nebo 'image' => false (novinka bez viditelné obrazovky).");
+            }
+            if (is_array($r['image'] ?? null)) {
+                $withImage++;
+                $this->assertFileExists(dirname(__DIR__, 2) . '/assets/' . $r['image'][0], "snímek u {$r['version']}");
+                $this->assertGreaterThan(20, mb_strlen((string) ($r['image'][1] ?? '')), "snímek u {$r['version']} potřebuje popis pro čtečky");
+                $img = changelog_image($r);
+                $this->assertNotNull($img, "snímek u {$r['version']} musí být v assets/help, assets/novinky nebo assets/landing");
+                $this->assertGreaterThan(0, $img['w']);
+            } else {
+                $this->assertNull(changelog_image($r));
+            }
+        }
+        $this->assertGreaterThanOrEqual(12, $withImage);
+        $this->assertNull(changelog_image(['image' => ['../storage/config.php', 'x']]), 'cesta mimo povolené složky se nepoužije');
+        $view = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/novinky/list.php');
+        $this->assertStringContainsString('loading="lazy"', $view);
+        $this->assertStringContainsString('alt="<?= e($img[\'alt\']) ?>"', $view);
+    }
 }

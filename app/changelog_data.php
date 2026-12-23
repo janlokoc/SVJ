@@ -7,6 +7,9 @@ declare(strict_types=1);
  * a co tím dům získá. Jen nové funkce (new) a opravy chyb (fix) – ne rozhodnutí o cenách, edicích a způsobu provozu služby
  * (ta patří do ceníku a obchodních podmínek). Nasazení bez nové funkce a bez opravy zápis nemá a verze se nemění. 'pending' => true = zatím jen na stagingu
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
+ * Snímek (od 24. 12. 2026 povinně u zápisu s novinkou): 'image' => ['help/soubor.jpg' nebo 'novinky/soubor.jpg', 'popis pro čtečky'] – cesta v assets/;
+ * snímek obrazovky, kterou novinka přináší (nejlépe ten z nápovědy, obnovuje ho tools/napoveda/overit.js). Novinka bez viditelné
+ * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
     ['version' => '2026.12.22.3', 'date' => '2026-12-22', 'title' => 'Výběr dodavatele u opravy', 'items' => [
@@ -14,7 +17,7 @@ return [
         ['new', 'Tlačítko Vybrat dodavatele převezme firmu a cenu do opravy a zapíše důvod výběru. K tomu je Záznam o výběru dodavatele k tisku – podklad pro shromáždění nebo kontrolní komisi, že výbor vybíral z více nabídek.'],
         ['new', 'Text poptávky pro firmy umí z popisu opravy navrhnout AI pomocník (platí se z kreditu služeb).'],
     ]],
-    ['version' => '2026.12.22.2', 'date' => '2026-12-22', 'title' => 'Výpis z banky ve formátu XML camt.053', 'items' => [
+    ['version' => '2026.12.22.2', 'date' => '2026-12-22', 'title' => 'Výpis z banky ve formátu XML camt.053', 'image' => ['help/jina-banka-1-ucet.jpg', 'Bankovní účty: založení účtu u jiné banky a nahrání výpisu, mezi formáty je CAMT.053 (XML)'], 'items' => [
         ['new', 'Párování plateb z výpisu (Bankovní účty → Nahrát výpis z banky) nově čte i výpis ve formátu XML camt.053, který banky nabízejí jako export pro účetnictví. Web z něj vezme příchozí platby, podle variabilního symbolu je přiřadí k jednotkám a už načtené platby při opakovaném nahrání přeskočí.'],
     ]],
     ['version' => '2026.12.22.1', 'date' => '2026-12-22', 'title' => 'Odměny výboru od ledna 2027', 'items' => [
@@ -32,7 +35,7 @@ return [
         ['fix', 'Opravené chyby, kvůli kterým na webu domu mohly selhat AI asistent, překlady, přehled domu, stránky Předání a Ochrana údajů nebo obnova ze zálohy. Úplná záloha nově obsahuje všechna data domu.'],
         ['fix', 'Delší označení vchodu nebo podlaží jednotky (až 20 znaků) se už uloží.'],
     ]],
-    ['version' => '2026.12.20.7', 'date' => '2026-12-20', 'title' => 'Svolání shromáždění ve čtyřech krocích', 'items' => [
+    ['version' => '2026.12.20.7', 'date' => '2026-12-20', 'title' => 'Svolání shromáždění ve čtyřech krocích', 'image' => ['help/svolat-2-program.jpg', 'Průvodce svoláním shromáždění, krok Program: obvyklé body s návrhem usnesení'], 'items' => [
         ['new', 'Průvodce „Svolat shromáždění“: termín a forma, program s obvyklými body, podklady a pozvánka. Pozvánku složí z předchozích kroků, rozešle vlastníkům e-mailem a může ji zveřejnit i jako aktualitu. Hlídá lhůtu podle stanov a povinný obsah pozvánky.'],
         ['new', 'Nastavení webu je rozdělené do záložek (Dům, Vzhled, Obyvatelé a menu, E-maily, Shromáždění, AI, Ochrana údajů). Každá záložka ukládá jen svá pole.'],
         ['fix', 'Stránka přihlášek na shromáždění už na počítači nepřetéká do strany.'],
@@ -47,13 +50,13 @@ return [
     ['version' => '2026.12.20.5', 'date' => '2026-12-20', 'title' => 'Stav plateb bytu vidí jen vlastník', 'items' => [
         ['fix', 'Nájemník už na webu nevidí nedoplatek ani přeplatek bytu, platby z účetnictví ani knihu pohledávek. Je to informace pro vlastníka, který si ji s nájemníkem vyřídí sám. Měsíční zálohu a QR kód k její platbě nájemník vidí dál.'],
     ]],
-    ['version' => '2026.12.20.4', 'date' => '2026-12-20', 'title' => 'Jedna stránka pro závady a jednodušší správa lidí', 'items' => [
+    ['version' => '2026.12.20.4', 'date' => '2026-12-20', 'title' => 'Jedna stránka pro závady a jednodušší správa lidí', 'image' => ['help/pozvani-6-kdo-to-je.jpg', 'Formulář uživatele s jedním výběrem „Kdo to je“: vlastník, nájemník, člen výboru, předseda, kontrolní komise, správcovská firma'], 'items' => [
         ['new', 'Obyvatel hlásí závadu na jedné stránce. Nejdřív vybere, zda je ve společných prostorách (řeší výbor), nebo v jeho bytě (dostane ji vlastník, nebo nájemník). Všechna svoje hlášení vidí v jednom seznamu se stavem. Zprávu mezi vlastníkem a nájemníkem jde dál napsat zvlášť.'],
         ['new', 'U uživatele se místo role, vztahu k domu a funkce vybírá jen „Kdo to je“ (vlastník, nájemník, člen výboru, předseda, kontrolní komise, správce webu). Vlastníka jde založit a pozvat rovnou z formuláře jednotky.'],
         ['new', 'Výbor v Kontaktech se skládá z účtů s funkcí. U každého člena výbor jen zaškrtne, zda zveřejnit telefon a e-mail. Dřívější ruční kontakty výboru se převedly a nic se neztratilo.'],
         ['new', 'Pracovník správcovské firmy přepne mezi spravovanými domy přímo v horní liště administrace a zůstane na stejné stránce.'],
     ]],
-    ['version' => '2026.12.20.3', 'date' => '2026-12-20', 'title' => 'Přehlednější menu a přehled', 'items' => [
+    ['version' => '2026.12.20.3', 'date' => '2026-12-20', 'title' => 'Přehlednější menu a přehled', 'image' => ['help/kokpit-1-prehled.jpg', 'Přehled administrace: rychlé akce nahoře, pod nimi Co čeká a Stav domu v číslech'], 'items' => [
         ['new', 'Přehled administrace začíná rychlými akcemi a ukazuje pět nejnaléhavějších věcí z Co je potřeba. Stejná věc se na něm už neopakuje několikrát.'],
         ['new', 'Rok výboru a průvodce nastavením webu jsou na stránce Co je potřeba. Předplatné je v Nastavení vedle Kreditu služeb a Plán oprav v Technické správě vedle Revizí.'],
         ['new', 'Na stránce Platby je jedno tlačítko Aktualizovat stav plateb: z účetnictví, nahraným výpisem, nebo automaticky z banky. Nastavení banky je jen v Bankovních účtech a stránka Plateb je o polovinu kratší.'],
@@ -68,7 +71,7 @@ return [
         ['fix', 'Po nastavení nového hesla je obyvatel rovnou přihlášený (nebo pokračuje k ověření druhým krokem) a nemusí se přihlašovat znovu.'],
         ['fix', 'Nájemník už nevidí výzvu k doplacení nedoplatku bytu ani platební údaje k němu; ty jsou pro vlastníka.'],
     ]],
-    ['version' => '2026.12.20.1', 'date' => '2026-12-20', 'title' => 'Krátkodobé pronájmy bytů', 'items' => [
+    ['version' => '2026.12.20.1', 'date' => '2026-12-20', 'title' => 'Krátkodobé pronájmy bytů', 'image' => ['help/zadosti-6-kratkodobe.jpg', 'Přehled krátkodobě pronajímaných bytů s kontaktem pro výbor a tím, co říká občanský zákoník'], 'items' => [
         ['new', 'Vlastník v žádosti „Nahlášení pronájmu nebo podnájmu“ nově vybere, zda byt pronajímá dlouhodobě, nebo krátkodobě turistům, a uvede kontakt pro výbor. Výbor má krátkodobě pronajímané byty s kontakty pohromadě na stránce Žádosti obyvatel – ví, komu volat, když hosté ruší.'],
     ]],
     ['version' => '2026.12.19.2', 'date' => '2026-12-19', 'title' => 'Stavební řízení: přesnější pravidlo pro pozdní námitky', 'items' => [
@@ -118,7 +121,7 @@ return [
         ['fix', 'Nahrání stavů účtů z účetnictví už nesmaže datum poslední upomínky.'],
         ['fix', 'Stránka Můj byt nabízí vyúčtování jen v edici, která ho obsahuje.'],
     ]],
-    ['version' => '2026.12.13.3', 'date' => '2026-12-13', 'title' => 'Kniha pohledávek, porovnání let a účty domu pro vlastníky', 'items' => [
+    ['version' => '2026.12.13.3', 'date' => '2026-12-13', 'title' => 'Kniha pohledávek, porovnání let a účty domu pro vlastníky', 'image' => ['help/hospodareni-3-porovnani.jpg', 'Porovnání let: opravy, úklid, výdaje a příjmy celkem a fond oprav za dva roky vedle sebe'], 'items' => [
         ['new', 'Kniha pohledávek domu: u každé jednotky vidíte, kolik zbývá uhradit, kolik je po splatnosti a jak dlouho (do 30 dnů, 31–90 dnů, přes 90 dnů). Najdete ji v Platby na jednotku; jde stáhnout jako tabulka nebo vytisknout pro schůzi výboru.'],
         ['new', 'Vlastník si u svého bytu otevře celou knihu pohledávek po letech: předpisy a vyúčtování se splatností, úhradou a tím, co zbývá, a přijaté platby.'],
         ['new', 'Konto bytu jde nahrát tabulkou z jakéhokoli účetnictví, nejen z POHODY. Správce nebo účetní uloží pohledávky a platby do tabulky CSV; web před uložením ukáže náhled a řádky s chybou.'],
@@ -130,16 +133,16 @@ return [
         ['new', 'Obyvatel si může připojit vlastního AI asistenta a ptát se ho na zálohy, stav plateb, odečty a vyúčtování svého bytu. Asistent vidí jen jeho jednotky a nic nemění; adresu najde obyvatel na stránce Můj byt. Výbor to může vypnout v API a napojení.'],
         ['new', 'AI asistent výboru (MCP) umí nově na Váš pokyn zapsat odečty měřidel a předpisy a platby do konta bytu – když mu to při připojení výslovně povolíte.'],
     ]],
-    ['version' => '2026.12.13.1', 'date' => '2026-12-13', 'title' => 'Upozornění v horní liště administrace', 'items' => [
+    ['version' => '2026.12.13.1', 'date' => '2026-12-13', 'title' => 'Upozornění v horní liště administrace', 'image' => ['help/kokpit-2-zvonek.jpg', 'Upozornění v horní liště: seznam Čeká na výbor s revizemi po termínu'], 'items' => [
         ['new', 'V horní liště administrace je nově zvonek s počtem věcí, které čekají na výbor po termínu nebo tento týden. Po klepnutí ukáže prvních pět a odkaz na stránku Co je potřeba, takže je máte po ruce z každé stránky administrace.'],
         ['new', 'Do hledání v administraci skočíte klávesou „/“.'],
     ]],
-    ['version' => '2026.12.12.7', 'date' => '2026-12-12', 'title' => 'Pasport domu a hlídání ověření měřidel', 'items' => [
+    ['version' => '2026.12.12.7', 'date' => '2026-12-12', 'title' => 'Pasport domu a hlídání ověření měřidel', 'image' => ['help/profil-2-pasport.jpg', 'Pasport domu: energetický průkaz, pojišťovna a výročí pojistné smlouvy'], 'items' => [
         ['new', 'V části Revize a údržba je nový Pasport domu: rok výstavby, konstrukce, střecha, fasáda, rozvody, vytápění, energetický průkaz a pojištění na jednom místě. Hodí se při předání agendy novému výboru i pro pojišťovnu a banku. Jde vytisknout nebo uložit jako PDF.'],
         ['new', 'Web nově hlídá tři další data: konec platnosti energetického průkazu (půl roku předem), výročí pojistné smlouvy (60 dní předem) a konec ověření měřidel (půl roku předem). Uvidíte je v kokpitu, na stránce Co je potřeba a na časové ose roku.'],
         ['new', 'Doporučení od AI na stránce Co je potřeba se nově připravuje jednou měsíčně, vždy prvního dne, a zůstává zdarma. U funkcí s AI web nově předem řekne, co AI udělá a kolik to stojí, když na ni v kreditu služeb nic nezbývá.'],
     ]],
-    ['version' => '2026.12.12.6', 'date' => '2026-12-12', 'title' => 'Rok výboru na časové ose', 'items' => [
+    ['version' => '2026.12.12.6', 'date' => '2026-12-12', 'title' => 'Rok výboru na časové ose', 'image' => ['help/kokpit-3-rok.jpg', 'Rok výboru: povinnosti, revize a shromáždění na jedné časové ose'], 'items' => [
         ['new', 'Nová stránka Rok výboru (z kokpitu nebo ze stránky Co je potřeba): dvanáct měsíců na jedné ose s úkoly, ročními povinnostmi, revizemi, shromážděními a hlášením JMHZ. U každé věci je vidět, jestli je hotová, plánovaná, po termínu, nebo se zatím nehlídá.'],
         ['new', 'Výbor může vlastníkům ukázat přehled revizí domu (Revize a údržba → Profil domu). Přihlášení obyvatelé pak vidí, kdy která revize proběhla a kdy je další termín. Dodavatele, poznámky ani nálezy nevidí.'],
         ['fix', 'Profil domu rozlišuje komín od plynových spotřebičů a od spotřebičů na pevná paliva, takže už neupozorňuje na kontrolu spalinové cesty, která se domu netýká.'],
@@ -152,10 +155,10 @@ return [
         ['new', 'Úvod administrace začíná kokpitem: nahoře „Čeká na Vás“ s tím, co je po termínu nebo na řadě tento týden, a pod tím čtyři oblasti (Finance, Technická správa, Rozhodování, Lidé a jednotky) se semaforem a jednou větou, co v nich hoří.'],
         ['new', 'V kokpitu je seznam „Co web hlídá za Vás“: revize, závady, faktury, smlouvy, nedoplatky, vyúčtování, shromáždění a další. U každé položky je vidět, jestli ji web pro Váš dům hlídá, nebo proč ne.'],
     ]],
-    ['version' => '2026.12.12.3', 'date' => '2026-12-12', 'title' => 'Můj byt: vše k jednotce na jedné stránce', 'items' => [
+    ['version' => '2026.12.12.3', 'date' => '2026-12-12', 'title' => 'Můj byt: vše k jednotce na jedné stránce', 'image' => ['landing/muj-byt.jpg', 'Stránka Můj byt v telefonu: platby a zálohy, stav plateb a odečty měřidel'], 'items' => [
         ['new', 'Obyvatelé mají v menu novou stránku Můj byt. U své jednotky na ní vidí zálohu a stav plateb, poslední odečty měřidel, poslední vyúčtování a závady, s odkazy na podrobnosti. Stránka ukazuje jen to, co obyvatel vidí i jinde na webu.'],
     ]],
-    ['version' => '2026.12.12.2', 'date' => '2026-12-12', 'title' => 'Když shromáždění není usnášeníschopné', 'items' => [
+    ['version' => '2026.12.12.2', 'date' => '2026-12-12', 'title' => 'Když shromáždění není usnášeníschopné', 'image' => ['help/shromazdeni-nahradni.jpg', 'Shromáždění nebylo usnášeníschopné: tři cesty podle zákona a založení náhradního shromáždění'], 'items' => [
         ['new', 'Když se na shromáždění nesejde potřebná většina hlasů, stránka shromáždění Vám hned ukáže, co dál: rozhodnutí mimo zasedání (per rollam) nebo náhradní shromáždění, s odkazem na příslušná ustanovení občanského zákoníku.'],
         ['new', 'Hlasování per rollam připravíte jedním tlačítkem: body programu, o kterých se mělo hlasovat, a lhůta 15 dnů se vyplní samy. Před zveřejněním je zkontrolujete a upravíte.'],
         ['new', 'Náhradní shromáždění založíte se stejným programem i návrhy usnesení, pokud ho připouštějí Vaše stanovy. Prezence u něj počítá s usnášeníschopností od 40 % všech hlasů.'],
@@ -187,7 +190,7 @@ return [
         ['new', 'Bankovní účty: účet u jiné banky než Fio – stačí nahrát výpis z internetového bankovnictví (CAMT.053, MT940, GPC/ABO nebo CSV). Web z něj vezme příchozí i odchozí platby a zůstatek, spáruje zálohy s jednotkami a zahrne účet do hospodaření za rok.'],
         ['new', 'Fio: tlačítko „Stáhnout starší historii“ – po odemčení v internetovém bankovnictví stáhne pohyby i starší než 90 dní, třeba za celý loňský rok.'],
     ]],
-    ['version' => '2026.12.09.3', 'date' => '2026-12-09', 'title' => 'Hospodaření za rok', 'items' => [
+    ['version' => '2026.12.09.3', 'date' => '2026-12-09', 'title' => 'Hospodaření za rok', 'image' => ['help/hospodareni-1-kontrola.jpg', 'Hospodaření za rok: kontrola, že čísla sedí, s vysvětlením ke každému bodu'], 'items' => [
         ['new', 'Zpráva o hospodaření za rok na jedno kliknutí (edice Premium): zůstatky na účtech, příjmy, výdaje podle kategorií, fond oprav a nedoplatky a přeplatky k 31. 12. – z údajů, které web už má. Jde vytisknout nebo uložit jako PDF.'],
         ['new', 'Před uzavřením roku web zkontroluje, že čísla sedí: nespárované platby, platby bez faktury, nezaplacené a neschválené faktury, neúplné pohyby v bance. Co nejde vyřešit, výbor vysvětlí poznámkou.'],
         ['new', 'Rozpočet na rok s průběžným plněním; návrh jde předvyplnit podle loňské skutečnosti.'],

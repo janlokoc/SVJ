@@ -74,6 +74,19 @@ function changelog_months(array $days): array
     unset($m);
     return $out;
 }
+/** Od tohoto dne musí mít zápis s novinkou snímek ('image' => [soubor, popis]), nebo výslovně 'image' => false (rozhodnutí provozovatele 23. 12. 2026). */
+const CHANGELOG_IMAGE_FROM = '2026-12-24';
+/** Snímek k vydání: ['src' => adresa, 'alt', 'w', 'h'], nebo null (bez snímku či soubor chybí). Cesta je uvnitř assets/. */
+function changelog_image(array $r): ?array
+{
+    $img = $r['image'] ?? null;
+    if (!is_array($img) || !preg_match('~^(help|novinky|landing)/[a-z0-9-]+\.(jpg|png)$~', (string) ($img[0] ?? ''))) {
+        return null;
+    }
+    $file = __DIR__ . '/../../assets/' . $img[0];
+    $size = is_file($file) ? @getimagesize($file) : false;
+    return $size ? ['src' => asset($img[0]), 'alt' => (string) ($img[1] ?? ''), 'w' => (int) $size[0], 'h' => (int) $size[1]] : null;
+}
 /** „3 novinky“, „1 oprava“ – počty do souhrnu dne. */
 function changelog_count_label(int $n, string $kind): string
 {

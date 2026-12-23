@@ -2412,6 +2412,11 @@ th[aria-sort=descending] .th-arrow::after { content: '↓'; opacity: 1; }
 .novinky-count { font-size: .9rem; margin: 0; }
 .novinky-day { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .novinky-day h3 { font-size: 1.15rem; margin: 0 0 .1rem; }
+.novinky-shot { margin: .9rem 0 .4rem; }
+.novinky-shot a { display: block; max-width: 34rem; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.novinky-shot img { display: block; width: 100%; height: auto; max-height: 22rem; object-fit: cover; object-position: top left; }
+.novinky-shot.is-tall a { max-width: 18rem; }
+.novinky-shot.is-tall img { max-height: 26rem; }
 .novinky-day h4 { font-size: 1rem; margin: 1.1rem 0 0; }
 .novinky-day h4 + .novinky-items { margin-top: .4rem; }
 .novinky-items { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .5rem; }

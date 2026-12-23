@@ -29,6 +29,9 @@ $counts = fn(array $x) => implode(' · ', array_filter([$x['new'] ? changelog_co
       <ul class="novinky-items">
         <?php foreach ($r['items'] as [$kind, $text]): ?><li><span class="novinky-kind novinky-<?= e($kind) ?>"><?= e(CHANGELOG_KINDS[$kind] ?? $kind) ?></span> <?= e($text) ?></li><?php endforeach ?>
       </ul>
+      <?php if ($img = changelog_image($r)): /* snímek obrazovky, kterou vydání přináší; stahuje se až při dojetí na něj */ ?>
+      <figure class="novinky-shot<?= $img['h'] > $img['w'] ? ' is-tall' : '' ?>"><a href="<?= e($img['src']) ?>" target="_blank" rel="noopener" title="Otevřít snímek v plné velikosti"><img src="<?= e($img['src']) ?>" alt="<?= e($img['alt']) ?>" width="<?= $img['w'] ?>" height="<?= $img['h'] ?>" loading="lazy" decoding="async"></a></figure>
+      <?php endif ?>
       <?php endforeach ?>
     </section>
     <?php endforeach ?>

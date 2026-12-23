@@ -41,6 +41,10 @@
   služby (doby odpovědí, dostupnost…) do Novinek nepatří – jsou v ceníku a obchodních podmínkách; nasazení jen s nimi
   zápis nemá a verze se nemění. Na stagingu má zápis `'pending' => true`; při nasazení do produkce se doplní verze
   a datum a `pending` se smaže (ve stejném commitu, který jde do `main`). Test `NovinkyTest` hlídá formát.
+- **Zápis s novinkou má snímek** (od 24. 12. 2026, rozhodnutí provozovatele): `'image' => ['help/soubor.jpg', 'popis pro čtečky']`
+  – obrazovka, kterou novinka přináší, aby se výbor rychle zorientoval. Nejlépe snímek z nápovědy (`assets/help/`, obnovuje ho
+  `tools/napoveda/overit.js`); jinak ho pořídit tamtéž do `assets/novinky/`. Bez osobních a skutečných údajů, jen ukázkový dům.
+  Novinka bez viditelné obrazovky (logika, e-mail, výpočet) má `'image' => false`. Opravy snímek mít nemusí. Hlídá `NovinkyTest`.
 - Cílová dostupnost 99,5 % měsíčně. Běžné změny se nasazují bez výpadku, nikdy během probíhajícího online shromáždění
   (GitHub Actions čeká). Větší změny (výpadek, migrace dat) jen v servisním okně úterý nebo čtvrtek 21–23 h, ohlášeném
   v konzoli (Provoz a novinky) nejméně 24 hodin předem.
