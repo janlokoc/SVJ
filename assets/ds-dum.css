@@ -190,7 +190,7 @@ body:not(.in-admin) .mybyt-box > p { font-size: 1.05rem; }
 body:not(.in-admin) .mybyt-box > p:last-child { margin: auto 0 0; padding-top: .4rem; }
 body:not(.in-admin) .mybyt-box p > a { font-weight: 600; text-decoration: none; }
 body:not(.in-admin) .mybyt-box p > a:hover { text-decoration: underline; }
-body:not(.in-admin) .mybyt-box .empty { background: transparent; padding: 0; text-align: left; }
+body:not(.in-admin) main .mybyt-box .empty { background: transparent; padding: 0; text-align: left; }   /* „main“ kvůli pravidlu .card .empty výše, jinak zůstane podklad bez odsazení */
 @media (min-width: 720px) {
   body:not(.in-admin) .mybyt-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   body:not(.in-admin) .mybyt-box { grid-column: span 6; }

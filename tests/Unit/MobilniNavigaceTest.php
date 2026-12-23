@@ -120,6 +120,17 @@ final class MobilniNavigaceTest extends TestCase
         }
     }
 
+    /** Hlášení z iPhonu (23. 12. 2026): text „Zatím žádné“ na Můj byt měl podklad karty bez odsazení a vypadal, že se nevejde. */
+    public function testEmptyTextInMyFlatHasNoTightBackground(): void
+    {
+        $css = (string) file_get_contents($this->root() . '/assets/ds-dum.css');
+        $card = strpos($css, 'body:not(.in-admin) main .card .empty {');
+        $flat = strpos($css, 'body:not(.in-admin) main .mybyt-box .empty { background: transparent; padding: 0;');
+        $this->assertNotFalse($card);
+        $this->assertNotFalse($flat, 'stejně silné pravidlo jako pro kartu');
+        $this->assertGreaterThan($card, $flat, 'a až za ním, aby platilo');
+    }
+
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
     public function testMenuPagesHavePageHead(): void
     {

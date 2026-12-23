@@ -12,6 +12,9 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.23.6', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Čitelnější Můj byt', 'items' => [
+        ['fix', 'Texty jako „Zatím žádné“ na stránce Můj byt už nemají těsný šedý podklad, který vypadal, že se do něj nevejdou.'],
+    ]],
     ['version' => '2026.12.23.5', 'date' => '2026-12-23', 'title' => 'Přehled na telefonu bez dvojích tlačítek', 'items' => [
         ['fix', 'Na telefonu už Přehled administrace neopakuje tlačítka, která nabízí + ve spodní liště. Pod + je nově i Přidat obyvatele.'],
         ['fix', 'Upozornění nad nadpisem, třeba na konec předplatného, už na telefonu neroztrhne barevné záhlaví stránky.'],
