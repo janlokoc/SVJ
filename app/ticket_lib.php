@@ -162,7 +162,8 @@ function ticket_admin_reply(array $t, ?array $by, string $message): void
 }
 /**
  * Stav hlášení se změnil (formulář závady i tlačítko „Vyřešeno“): zápis do historie a upozornění autorovi do telefonu.
- * Upozornění se vynechá, když obyvatel dostává od výboru zprávu (ta ho upozorní sama).
+ * Vyřešení se autorovi oznámí i e-mailem (12/2026) – upozornění do telefonu má zapnuté jen někdo a o výsledku má vědět každý.
+ * Upozornění se vynechá, když obyvatel dostává od výboru zprávu (ta ho upozorní sama, e-mailem i do telefonu).
  */
 function ticket_status_changed(array $t, string $old, bool $notify = true): void
 {
@@ -172,7 +173,24 @@ function ticket_status_changed(array $t, string $old, bool $notify = true): void
     ticket_log_add((int) $t['id'], 'status', TICKET_STATUS[$t['status']]);
     if ($notify && !empty($t['user_id'])) {
         push_notify([(int) $t['user_id']], site('name'), 'Vaše hlášení „' . $t['subject'] . '“: ' . mb_strtolower(TICKET_STATUS[$t['status']]), '/zavady#z' . $t['id']);
+        if ($t['status'] === 'done') {
+            ticket_mail_resolved($t);
+        }
     }
+}
+/** E-mail autorovi, že je jeho hlášení vyřešené. Odpovědí (e-mailem nebo na webu) ho obyvatel znovu otevře. */
+function ticket_mail_resolved(array $t): void
+{
+    $u = (int) ($t['user_id'] ?? 0) ? one('SELECT * FROM users WHERE id = ? AND active = 1', [(int) $t['user_id']]) : null;
+    if (!$u || !filter_var($u['email'], FILTER_VALIDATE_EMAIL)) {
+        return;
+    }
+    $in = function_exists('inbound_reply') ? inbound_reply('Z', TENANT, (int) $t['id'], (string) $u['email']) : null;
+    $link = absolute_url('/zavady#z' . $t['id']);
+    send_mail($u['email'], 'Vaše hlášení je vyřešené: ' . $t['subject'] . ' – ' . site('name') . ($in ? ' ' . $in['tag'] : ''),
+        "Dobrý den,\n\nVaše hlášení „" . $t['subject'] . "“ výbor označil jako vyřešené.\n\nPokud závada trvá, "
+        . ($in ? "odpovězte přímo na tento e-mail nebo na webu a hlášení se znovu otevře: " . $link . "\n\n" . $in['line'] : "odpovězte na webu a hlášení se znovu otevře: " . $link),
+        null, null, null, $in['reply_to'] ?? null);
 }
 /** Tlačítko „Vyřešeno“ na kartě závady: jedním klikem stav Vyřešeno, se záznamem do historie. Vrací, zda se stav změnil. */
 function ticket_resolve(int $id): bool

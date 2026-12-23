@@ -12,6 +12,9 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.23.1', 'date' => '2026-12-23', 'pending' => true, 'title' => 'E-mail o vyřešené závadě', 'image' => false, 'items' => [
+        ['new', 'Když výbor označí závadu jako vyřešenou, obyvatel, který ji nahlásil, dostane e-mail. Dosud se to dozvěděl jen z upozornění do telefonu, pokud ho měl zapnuté, nebo až na webu. Pokud závada trvá, stačí na e-mail odpovědět a hlášení se znovu otevře.'],
+    ]],
     ['version' => '2026.12.22.3', 'date' => '2026-12-22', 'title' => 'Výběr dodavatele u opravy', 'items' => [
         ['new', 'U opravy ve stavu Poptávka si výbor zapíše oslovené firmy a jejich nabídky: cenu bez DPH, termín, záruku, soubor s nabídkou a poznámku. Web nabídky porovná a slovem vyznačí nejnižší cenu a nejkratší termín.'],
         ['new', 'Tlačítko Vybrat dodavatele převezme firmu a cenu do opravy a zapíše důvod výběru. K tomu je Záznam o výběru dodavatele k tisku – podklad pro shromáždění nebo kontrolní komisi, že výbor vybíral z více nabídek.'],

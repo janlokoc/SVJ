@@ -272,8 +272,17 @@ final class TicketTest extends TestCase
             [$t['user_id'], 'https://push.example.invalid/sub/' . $this->uid(), date('Y-m-d H:i:s')]);
         $sub = (int) db()->lastInsertId();
         try {
+            $before = count($this->decodedMails());
             $this->assertTrue(ticket_resolve((int) $t['id']));
             $this->assertSame('done', val('SELECT status FROM tickets WHERE id = ?', [$t['id']]));
+            // Autor dostane e-mail o vyřešení (upozornění do telefonu má zapnuté jen někdo).
+            $new = array_slice($this->decodedMails(), $before);
+            $this->assertCount(1, $new, 'vyřešení pošle autorovi právě jeden e-mail');
+            $this->assertSame(val('SELECT email FROM users WHERE id = ?', [$t['user_id']]), $new[0]['to']);
+            $this->assertStringContainsString('Vaše hlášení je vyřešené: ' . $t['subject'], $new[0]['subject']);
+            $this->assertStringContainsString('označil jako vyřešené', $new[0]['body']);
+            $this->assertStringContainsString('/zavady#z' . $t['id'], $new[0]['body']);
+            $this->assertStringContainsString('znovu otevře', $new[0]['body']);
             $log = ticket_log([(int) $t['id']])[(int) $t['id']];
             $this->assertSame(['status', 'Vyřešeno'], [$log[0]['kind'], $log[0]['text']]);
             $this->assertSame((int) user()['id'], (int) $log[0]['user_id'], 'v historii je, kdo závadu vyřešil');
@@ -283,6 +292,7 @@ final class TicketTest extends TestCase
             // Podruhé (nebo u neexistující závady) se nic nezmění ani nezapíše.
             $this->assertFalse(ticket_resolve((int) $t['id']));
             $this->assertFalse(ticket_resolve(999999));
+            $this->assertCount($before + 1, $this->decodedMails(), 'opakované klepnutí další e-mail nepošle');
             $this->assertCount(1, ticket_log([(int) $t['id']])[(int) $t['id']]);
         } finally {
             q('DELETE FROM push_subs WHERE id = ?', [$sub]);
@@ -303,6 +313,11 @@ final class TicketTest extends TestCase
         // Ruční přepnutí stavu bez zprávy obyvateli: zápis do historie; se zprávou se upozornění do telefonu neposílá dvakrát.
         $this->loginAs('admin');
         $t = $this->newTicket();
+        $mails = count($this->decodedMails());
+        ticket_status_changed(['status' => 'done'] + $t, 'new', false);   // vyřešeno se zprávou obyvateli: e-mail pošle zpráva, ne změna stavu
+        ticket_status_changed(['status' => 'in_progress'] + $t, 'new');   // jiný stav než vyřešeno e-mail neposílá
+        $this->assertCount($mails, $this->decodedMails());
+        q('DELETE FROM ticket_log WHERE ticket_id = ?', [$t['id']]);
         ticket_status_changed(['status' => 'in_progress'] + $t, 'new', false);
         ticket_status_changed($t, 'new');   // beze změny stavu nic
         $log = ticket_log([(int) $t['id']])[(int) $t['id']];
