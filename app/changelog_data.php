@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.23.6', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Úhlednější Můj byt a vánoční výzdoba na telefonu', 'items' => [
+    ['version' => '2026.12.23.6', 'date' => '2026-12-23', 'title' => 'Úhlednější Můj byt a vánoční výzdoba na telefonu', 'items' => [
         ['fix', 'Texty jako „Zatím žádné“ na stránce Můj byt už nemají těsný šedý podklad, který vypadal, že se do něj nevejdou.'],
         ['fix', 'Vánoční světýlka na telefonu visí na barvě domu, už nedělají bílý pruh pod hlavičkou.'],
     ]],
