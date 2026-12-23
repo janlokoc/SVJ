@@ -1,5 +1,5 @@
 <div class="wrap page narrow">
-  <h1>Předplatné</h1>
+  <header class="page-head"><h1>Předplatné</h1></header>
   <?php if (empty($t['welcome_used']) && ((int) ($t['welcome_std'] ?? 0) || (int) ($t['welcome_prem'] ?? 0))): ?><div class="flash flash-ok">Máte slevu na první rok <?= e(welcome_text((int) $t['welcome_std'], (int) $t['welcome_prem'])) ?> (bez DPH)<?= trim((string) ($t['welcome_from'] ?? '')) !== '' ? ' – doporučení: ' . e($t['welcome_from']) : '' ?>. Odečte se sama od první roční platby za edici.</div><?php endif ?>
   <?php if (!empty($t['partner_billing']) && $t['partner_status'] === 'active' && ($bp = partner_row((int) $t['partner_id']))): ?>
   <div class="callout">Web Vám zajišťuje <strong>správcovská firma <?= e($bp['name']) ?></strong> – edici objednává a prodlužuje ona a za web Vám fakturuje podle Vaší dohody (například jako součást správy). Doplňky níže si můžete objednat sami. <a href="<?= url('/admin/spravce-domu') ?>">Správce domu (firma)</a></div>

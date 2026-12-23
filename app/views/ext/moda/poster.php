@@ -1,5 +1,6 @@
 <?php /* Plakát do vchodu (A4 k tisku): $p (moda_poster()), $hasJoin, $withJoin, $trial (varianta „Zkoušíme nový web“), $features */ $trial = !empty($trial); ?>
 <div class="wrap page poster-page">
+<header class="page-head no-print"><h1>Plakát do vchodu</h1></header>
 <div class="poster-tools no-print">
   <a class="btn btn-small btn-ghost" href="<?= url('/admin') ?>">← Administrace</a>
   <button class="btn btn-small" type="button" data-print>Vytisknout</button>

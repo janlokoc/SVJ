@@ -107,6 +107,14 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('Přihlásit se', $this->sheet($html, 'app-nastaveni'));
     }
 
+    /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
+    public function testMenuPagesHavePageHead(): void
+    {
+        foreach (['billing', 'board'] as $v) {
+            $this->assertMatchesRegularExpression('~<header class="page-head"><h1>~', (string) file_get_contents($this->root() . '/app/views/admin/' . $v . '.php'), $v);
+        }
+    }
+
     /** Přepínač upozornění je přímo v Nastavení; bez skriptu vede na postup v Můj účet. V ukázce a bez přihlášení není. */
     public function testNotificationSwitchInSettings(): void
     {
@@ -128,6 +136,7 @@ final class MobilniNavigaceTest extends TestCase
         $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
         $this->assertStringContainsString('.app-bar, .app-set, .app-pick { display: none; }', $css, 'na počítači skryté');
         $this->assertStringContainsString('@media print { .app-bar', $css);
+        $this->assertSame(0, preg_match('~@media \(max-width: 1000px\)~', $css), 'papír A4 je užší než 1000 px – barevné záhlaví telefonu se nesmí tisknout');
         $this->assertStringContainsString('prefers-reduced-motion: no-preference', $css);
         $js = (string) file_get_contents($this->root() . '/assets/app.js');
         $this->assertStringContainsString("!('popover' in HTMLElement.prototype)", $js, 'starší prohlížeč');

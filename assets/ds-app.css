@@ -8,7 +8,7 @@
   .page-title-row:has(> h1 + .app-pick:last-child) { display: block; }
   .app-sheet:popover-open, .app-sheet.is-open { display: none; }
 }
-@media (max-width: 1000px) {
+@media screen and (max-width: 1000px) {
   body:has(> .app-bar) { --app-bar: calc(5.4rem + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--app-bar); }
 
   /* Co lišta nahradila */
@@ -43,6 +43,12 @@
   .in-admin:has(> .app-bar) .page > .page-head .page-help-body { color: var(--ink); }
   .in-admin:has(> .app-bar) .page > .page-head .page-help-body :is(.muted, .hint, .eyebrow, .lead) { color: var(--muted); }
   .in-admin:has(> .app-bar) .page > .page-head:has(.page-help[open]) { z-index: 5; }
+  /* Odkaz zpět nad záhlavím: pruh se protáhne i pod něj */
+  .in-admin:has(> .app-bar) .page:has(> .crumbs:first-child + .page-head) { padding-top: 0; }
+  .in-admin:has(> .app-bar) .page > .crumbs:first-child:has(+ .page-head) { position: relative; z-index: 1; display: flex; align-items: flex-end; height: 2.75rem; margin: 0; }
+  .in-admin:has(> .app-bar) .page > .crumbs:first-child:has(+ .page-head) a { color: var(--band-muted); }
+  .in-admin:has(> .app-bar) .page > .crumbs:first-child + .page-head { padding-top: .5rem; }
+  .in-admin:has(> .app-bar) .page > .crumbs:first-child + .page-head::before { top: -2.75rem; }
   /* Šipka u nadpisu: ostatní stránky oblasti */
   .app-pick { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--ink); cursor: pointer; }
   .app-pick svg { width: 22px; height: 22px; }
@@ -115,11 +121,11 @@
   body:has(.auth-stage) { padding-bottom: 0; }
   body:has(.auth-stage) .app-bar { display: none; }
 }
-@media (max-width: 1000px) and (prefers-color-scheme: dark) {
+@media screen and (max-width: 1000px) and (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) body.in-admin:has(> .app-bar) { --band: color-mix(in srgb, var(--primary) 36%, var(--bg)); --band-2: color-mix(in srgb, var(--primary) 20%, var(--bg)); --band-ink: var(--ink); --band-muted: color-mix(in srgb, var(--ink) 76%, var(--primary)); }
   html:not([data-theme="light"]) .app-n { color: #000; }
 }
-@media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
+@media screen and (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
   .app-sheet:popover-open { animation: app-up .32s cubic-bezier(.2, .9, .3, 1); }
   .app-sheet:popover-open::backdrop { animation: app-dim .25s; }
   @keyframes app-up { from { transform: translateY(60%); opacity: .3; } }
