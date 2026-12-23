@@ -6,7 +6,7 @@
     <input type="search" id="q" name="q" value="<?= e($search) ?>" placeholder="Hledat v dokumentech…">
     <button class="btn" type="submit">Hledat</button>
   </form>
-  <nav class="chips" aria-label="Kategorie dokumentů">
+  <nav class="chips" aria-label="Kategorie">
     <a href="<?= url('/dokumenty') ?>"<?= $cat === '' ? ' aria-current="true"' : '' ?>>Vše</a>
     <?php foreach (CATEGORIES as $k => $label): ?>
       <a href="<?= url('/dokumenty?kategorie=' . $k) ?>"<?= $cat === $k ? ' aria-current="true"' : '' ?>><?= $label ?></a>

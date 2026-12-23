@@ -2049,6 +2049,32 @@ function post_documents(int $postId): array
  * Nápověda k této stránce (malé „?“, app/views/_page_help.php a _resident_help.php) se připojí vpravo vedle prvního
  * nadpisu H1 stránky – obsah neodsouvá. Stránka bez H1 dostane „?“ v pravém horním rohu obsahu.
  */
+/**
+ * Řady filtrů s pěti a více volbami: na telefonu je nahradí jeden řádek „Kategorie: Vše“ s nabídkou odspodu (styly v ds-app.css),
+ * na počítači zůstanou tlačítka. Řady bez vybrané volby (odkazy na části stránky) se nemění.
+ */
+function chips_sheet(string $content): string
+{
+    $i = 0;
+    return (string) preg_replace_callback('~<nav class="chips" aria-label="([^"]*)">(.*?)</nav>~s', function (array $m) use (&$i): string {
+        if (preg_match_all('~<a\b([^>]*)>(.*?)</a>~s', $m[2], $links, PREG_SET_ORDER) < 5 || str_contains($m[2], '<span')) {
+            return $m[0];
+        }
+        $rows = $now = '';
+        foreach ($links as $l) {
+            $on = str_contains($l[1], 'aria-current');
+            $now = $on ? $l[2] : $now;
+            $rows .= '<a class="app-row"' . (preg_match('~\shref="[^"]*"~', $l[1], $h) ? $h[0] : '') . ($on ? ' aria-current="true"' : '') . '><span class="app-text"><strong>' . $l[2] . '</strong></span></a>';
+        }
+        if ($now === '') {
+            return $m[0];
+        }
+        $id = 'app-filtr-' . ++$i;
+        return '<button class="chips-pick" type="button" popovertarget="' . $id . '"><span class="chips-pick-label">' . $m[1] . '</span><strong>' . $now . '</strong>' . icon('chevron') . '</button>'
+            . '<nav class="chips chips-many" aria-label="' . $m[1] . '">' . $m[2] . '</nav>'
+            . '<div class="app-sheet" id="' . $id . '" popover aria-label="' . $m[1] . '"><h2>' . $m[1] . '</h2><div class="app-list">' . $rows . '</div></div>';
+    }, $content);
+}
 function page_help_attach(string $content, string $help): string
 {
     if ($help === '') {

@@ -137,6 +137,22 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertMatchesRegularExpression('~body:has\(> \.app-bar\) > \.festive-lights \{ background: linear-gradient\(var\(--band\)~', (string) file_get_contents($this->root() . '/assets/ds-app.css'));
     }
 
+    /** Hlášení z iPhonu (23. 12. 2026): kategorie dokumentů zabraly celou obrazovku. */
+    public function testManyFiltersBecomeOneRow(): void
+    {
+        $nav = fn(int $n, bool $cur = true) => '<nav class="chips" aria-label="Kategorie">' . implode('', array_map(fn($i) => '<a href="/d?k=' . $i . '"' . ($cur && $i === 2 ? ' aria-current="true"' : '') . '>Volba ' . $i . '</a>', range(1, $n))) . '</nav>';
+        $this->assertSame($nav(4), chips_sheet($nav(4)), 'pár voleb zůstane tlačítky');
+        $this->assertSame($nav(6, false), chips_sheet($nav(6, false)), 'odkazy na části stránky nejsou filtr');
+        $out = chips_sheet($nav(6) . $nav(5));
+        $this->assertStringContainsString('<span class="chips-pick-label">Kategorie</span><strong>Volba 2</strong>', $out);
+        $this->assertSame(11, substr_count($out, 'class="app-row"'), 'nabídka má všechny volby');
+        $this->assertSame(2, substr_count($out, 'aria-current="true"><span class="app-text">'), 'vybraná volba je označená');
+        $this->assertStringContainsString('popovertarget="app-filtr-1"', $out);
+        $this->assertStringContainsString('id="app-filtr-2"', $out);
+        $this->assertSame(2, substr_count($out, 'chips-many'), 'na počítači zůstanou tlačítka');
+        $this->assertStringContainsString('chips_sheet($content)', (string) file_get_contents($this->root() . '/app/views/layout.php'));
+    }
+
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
     public function testMenuPagesHavePageHead(): void
     {
@@ -164,7 +180,7 @@ final class MobilniNavigaceTest extends TestCase
     public function testDesktopUnchangedAndScriptFallback(): void
     {
         $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
-        $this->assertStringContainsString('.app-bar, .app-set, .app-pick { display: none; }', $css, 'na počítači skryté');
+        $this->assertStringContainsString('.app-bar, .app-set, .app-pick, .chips-pick { display: none; }', $css, 'na počítači skryté');
         $this->assertStringContainsString('@media print { .app-bar', $css);
         $this->assertSame(0, preg_match('~@media \(max-width: 1000px\)~', $css), 'papír A4 je užší než 1000 px – barevné záhlaví telefonu se nesmí tisknout');
         $this->assertStringContainsString('prefers-reduced-motion: no-preference', $css);

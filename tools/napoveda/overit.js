@@ -1657,6 +1657,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(!(await admin.isVisible('.dsh-actions')) && await admin.isVisible('.app-plus'), 'na telefonu rychlé akce nahrazuje tlačítko +');
       await admin.click('.app-plus'); await admin.waitForTimeout(350);
       check(await admin.isVisible('#app-novy a:has-text("Nová aktualita")') && await admin.isVisible('#app-novy a:has-text("Přidat obyvatele")'), 'tlačítko + nabízí Novou aktualitu i Přidat obyvatele');
+      await admin.goto(T + '/admin/dokumenty'); await admin.click('.chips-pick'); await admin.waitForTimeout(350);
+      await Promise.all([admin.waitForNavigation(), admin.click('.app-sheet:popover-open a:has-text("Pozvánky")')]);
+      check(/kategorie=pozvanky/.test(admin.url()) && (await admin.innerText('.chips-pick strong')).includes('Pozvánky') && !(await admin.isVisible('.chips-many')), 'na telefonu se kategorie dokumentů vybírá v jednom řádku');
       for (const [from, to] of [['/admin/autopilot', '/admin/autopilot/rok'], ['/admin/predplatne', '/admin/kredit'], ['/admin/zavady', '/admin/zadosti'], ['/admin/revize', '/admin/cinnosti'], ['/admin/platby', '/admin/banka']]) {
         await admin.goto(T + from); await admin.click('.app-pick'); await admin.waitForTimeout(350);
         const link = admin.locator(`#app-oblast a[href$="${to}"]`);

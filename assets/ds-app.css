@@ -1,6 +1,6 @@
 /* Web domu a administrace na telefonu a tabletu do 1000 px (rozhodnutí provozovatele 23. 12. 2026): jediná navigace je spodní
    lišta, nabídky vyjíždějí odspodu, záhlaví nese barvu domu se šikmou hranou. Na počítači je vše z tohoto souboru skryté. */
-.app-bar, .app-set, .app-pick { display: none; }
+.app-bar, .app-set, .app-pick, .chips-pick { display: none; }
 .app-sheet { display: none; }
 .app-sheet:popover-open { display: block; }
 .app-sheet.is-open { display: block; }
@@ -65,6 +65,14 @@
   .in-admin .page > .page-head > .page-title-row:not(:last-child) { margin-bottom: .6rem; }
   .page-head .app-pick { background: color-mix(in srgb, var(--band-ink) 16%, transparent); color: var(--band-ink); }
   .app-pick:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+
+  /* Filtry s mnoha volbami: jeden řádek, výběr v nabídce odspodu */
+  body:has(> .app-bar) .chips-many { display: none; }
+  body:has(> .app-bar) .chips-pick { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 50px; margin: 0 0 1.5rem; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .chips-pick-label { flex: none; color: var(--muted); }
+  .chips-pick strong { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chips-pick svg { flex: none; width: 22px; height: 22px; color: var(--muted); }
+  .chips-pick:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
 
   /* Spodní lišta */
   .app-bar { position: fixed; z-index: 60; left: max(.75rem, env(safe-area-inset-left, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); max-width: 30rem; margin-inline: auto;
