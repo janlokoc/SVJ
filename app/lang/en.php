@@ -2,6 +2,15 @@
 // Slovník: angličtina. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Vzhled webu' => 'Website appearance',
+    'Tmavý režim' => 'Dark mode',
+    'Šetří oči večer' => 'Easier on the eyes at night',
+    'Střídá se s nastavením telefonu či počítače' => 'Follows your phone or computer setting',
+    'Vánoční výzdoba' => 'Christmas decorations',
+    'Sníh a světýlka na stránce' => 'Snow and lights on the page',
+    'Blikající řetěz' => 'A string of twinkling lights',
+    'Málo' => 'Light',
+    'Platí jen pro toto zařízení.' => 'Applies to this device only.',
     'Přeskočit na obsah' => 'Skip to content',
     'Hlavní menu' => 'Main menu',
     'Menu' => 'Menu',

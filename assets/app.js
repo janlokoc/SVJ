@@ -1727,29 +1727,52 @@ document.addEventListener('DOMContentLoaded', () => {
   target.classList.add('st-focus');
 });
 
-// Volby vzhledu v patičce (světlý/tmavý, Vánoce, sníh, světýlka): po přepnutí se stránka načte znovu – vrátí se na totéž
-// místo, ne nahoru. Pozice (vzdálenost od konce stránky) se uloží jen na chvíli (20 s) a jen pro tutéž adresu.
+// Vzhled webu v patičce (přepínače: tmavý režim, podle zařízení, Vánoce, světýlka, sníh). Přepíná se na místě, bez načtení
+// stránky; bez skriptu nebo při chybě fungují přepínače jako odkazy.
+const themeDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const themeSync = () => document.querySelectorAll('[data-tset]').forEach((r) => {
+  const k = r.dataset.tset;
+  if (k === 'dark') r.setAttribute('aria-checked', themeDark());
+  if (k === 'auto') r.setAttribute('aria-checked', !document.documentElement.hasAttribute('data-theme'));
+  r.href = r.getAttribute('aria-checked') !== 'true' ? r.dataset.on : (k === 'auto' ? r.dataset.off.replace(/svetly$/, themeDark() ? 'tmavy' : 'svetly') : r.dataset.off);
+});
+themeSync();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeSync);
+document.addEventListener('keydown', (ev) => {
+  const open = document.querySelector('[data-theme-menu][open]');
+  if (ev.key === ' ' && ev.target.matches && ev.target.matches('[data-tset]')) { ev.preventDefault(); ev.target.click(); }
+  if (ev.key === 'Escape' && open) { open.open = false; open.querySelector('summary').focus(); }
+});
+document.addEventListener('click', (ev) => document.querySelectorAll('[data-theme-menu][open]').forEach((d) => { if (ev.target.isConnected && !d.contains(ev.target)) d.open = false; }));
 document.addEventListener('click', (ev) => {
-  const a = ev.target.closest('.theme-switch a');
+  const a = ev.target.closest('[data-theme-menu] a');
   if (!a) return;
-  // Světlý / Tmavý / Podle zařízení se přepne hned na místě, bez načtení stránky (12/2026): na iPadu stránka po načtení
-  // odskočila k poli pro IČO a otevřela klávesnici. Volbu si server zapamatuje dotazem na pozadí; bez něj se odkaz otevře jako dřív.
+  // Volbu si server zapamatuje dotazem na pozadí; bez něj se odkaz otevře. Na iPadu stránka po načtení odskakovala k poli pro IČO.
   const mode = /\/vzhled\/(svetly|tmavy|system)$/.exec(a.getAttribute('href') || '');
   if (mode && window.fetch && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
     ev.preventDefault();
+    const root = document.documentElement;
     const val = { svetly: 'light', tmavy: 'dark', system: '' }[mode[1]];
-    if (val) document.documentElement.setAttribute('data-theme', val); else document.documentElement.removeAttribute('data-theme');
-    a.parentNode.querySelectorAll('a').forEach((x) => x.removeAttribute('aria-current'));
-    a.setAttribute('aria-current', 'true');
-    fetch(a.href, { credentials: 'same-origin' }).catch(() => { location.href = a.href; });
+    const was = themeDark(), href = a.href;   // adresa se bere před přepnutím: themeSync() ji pak otočí na opačnou volbu
+    const apply = () => { if (val) root.setAttribute('data-theme', val); else root.removeAttribute('data-theme'); themeSync(); };
+    const will = val ? val === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if (was !== will && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const b = (a.querySelector('.tset-sw') || a).getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+      root.classList.add('vzhled-kruh');
+      const vt = document.startViewTransition(apply);
+      vt.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+      vt.finished.finally(() => root.classList.remove('vzhled-kruh'));
+    } else apply();
+    fetch(href, { credentials: 'same-origin' }).catch(() => { location.href = href; });
     return;
   }
   // Vánoce, sníh a světýlka: totéž bez načtení stránky. Server vrátí tuto stránku v novém stavu a z ní se převezmou jen
   // ozdoby a nabídka voleb – stránka zůstane tam, kde je. Když to nejde, odkaz se otevře jako dřív.
   if (window.fetch && window.DOMParser && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
     ev.preventDefault();
-    a.parentNode.querySelectorAll('a').forEach((x) => x.removeAttribute('aria-current'));
-    a.setAttribute('aria-current', 'true');
+    if (a.dataset.tset) a.setAttribute('aria-checked', a.getAttribute('aria-checked') !== 'true');
+    else { a.parentNode.querySelectorAll('a').forEach((x) => x.removeAttribute('aria-current')); a.setAttribute('aria-current', 'true'); }
     const deco = '.festive-lights, .festive-chain, .festive-snow';
     fetch(a.href, { credentials: 'same-origin' }).then((r) => (r.ok ? r.text() : Promise.reject(new Error('stav ' + r.status)))).then((html) => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -1759,7 +1782,12 @@ document.addEventListener('click', (ev) => {
       if (doc.documentElement.hasAttribute('data-festive')) root.setAttribute('data-festive', '1'); else root.removeAttribute('data-festive');
       document.querySelectorAll(deco).forEach((x) => x.remove());
       [...doc.querySelectorAll(deco)].reverse().forEach((x) => document.body.insertBefore(document.importNode(x, true), document.body.firstChild));
-      document.querySelectorAll('[data-theme-menu] .theme-switches').forEach((m) => { m.innerHTML = menu.innerHTML; });
+      document.querySelectorAll('[data-theme-menu] .theme-switches').forEach((m) => {
+        const f = document.activeElement && m.contains(document.activeElement) ? document.activeElement.dataset.tset || document.activeElement.getAttribute('href') : '';
+        m.innerHTML = menu.innerHTML;
+        if (f) [...m.querySelectorAll('a')].find((x) => x.dataset.tset === f || x.getAttribute('href') === f)?.focus({ preventScroll: true });
+      });
+      themeSync();
     }).catch(() => { location.href = a.href; });
     return;
   }

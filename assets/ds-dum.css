@@ -218,7 +218,7 @@ body:not(.in-admin) .footer-head { text-transform: none; letter-spacing: 0; font
 body:not(.in-admin) .footer-cols a { font-weight: 500; color: var(--muted); text-decoration: none; }
 body:not(.in-admin) .footer-cols a:hover { color: var(--ink); text-decoration: underline; }
 body:not(.in-admin) .theme-menu-btn { border-radius: 999px; }
-body:not(.in-admin) .theme-switch a, body:not(.in-admin) .lang-switch a { border-radius: 999px; }
+body:not(.in-admin) .lang-switch a { border-radius: 999px; }
 
 /* ---------- Tisk: žádný barevný pruh, nadpisy černé ---------- */
 @media print {

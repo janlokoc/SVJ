@@ -77,15 +77,16 @@ final class WalkthroughSmallFixesTest extends TestCase
     {
         $html = theme_switch();
         $this->assertStringNotContainsString('aria-label="Styl"', $html, 'styl Klasický / Glassy zanikl s novým vzhledem (12/2026)');
-        foreach (['Vzhled'] as $label) {
-            $this->assertStringContainsString('role="group" aria-label="' . $label . '" translate="no"><span class="switch-label" aria-hidden="true">' . $label . '</span>', $html);
+        // Od 23. 12. 2026 přepínače: každý má viditelný název a stav pro čtečky (role switch).
+        foreach (['Tmavý režim', 'Podle zařízení'] as $label) {
+            $this->assertStringContainsString('<strong>' . $label . '</strong>', $html);
         }
-        $this->assertSame(substr_count($html, 'role="group"'), substr_count($html, 'class="switch-label"'), 'každá skupina má viditelný popisek');
+        $this->assertSame(substr_count($html, 'role="switch"'), substr_count($html, 'aria-checked='), 'každý přepínač hlásí stav');
         $GLOBALS['FESTIVE_PAGE'] = true;
         if (festive_available() && festive_on()) {
             $festive = theme_switch();
-            foreach (['Výzdoba', 'Sníh', 'Světýlka'] as $label) {
-                $this->assertStringContainsString('<span class="switch-label" aria-hidden="true">' . $label . '</span>', $festive);
+            foreach (['Vánoční výzdoba', 'Sníh', 'Světýlka'] as $label) {
+                $this->assertStringContainsString('<strong>' . $label . '</strong>', $festive);
             }
         }
         unset($GLOBALS['FESTIVE_PAGE']);
@@ -94,14 +95,16 @@ final class WalkthroughSmallFixesTest extends TestCase
         $css = (string) file_get_contents($this->root . '/assets/style.css');
         $this->assertStringContainsString('.switch-label {', $css);
         $this->assertMatchesRegularExpression('~\.lang-switch \{[^}]*flex-wrap: wrap~', $css, 'na úzkém displeji se jazyky zalomí');
-        foreach (['Vzhled', 'Styl', 'Výzdoba', 'Sníh', 'Světýlka', 'Jazyk', 'Vánoční ozdoby', 'Světlý', 'Tmavý', 'Podle zařízení'] as $label) {
+        foreach (['Vzhled webu', 'Tmavý režim', 'Podle zařízení', 'Šetří oči večer', 'Střídá se s nastavením telefonu či počítače', 'Vánoční výzdoba', 'Sníh a světýlka na stránce', 'Světýlka', 'Blikající řetěz', 'Sníh', 'Málo', 'Středně', 'Hodně', 'Platí jen pro toto zařízení.', 'Jazyk'] as $label) {
             foreach (self::LANGS as $lang) {
                 $this->assertArrayHasKey($label, lang_dictionary($lang), "$lang · $label");
             }
         }
         $this->assertSame('Language', t('Jazyk', 'en'));
-        $this->assertStringContainsString('>Appearance</span>', translate_html($html, 'en'));
-        $this->assertStringContainsString('aria-label="Appearance"', translate_html($html, 'en'));
+        $en = translate_html($html, 'en');
+        foreach (['Website appearance', 'Dark mode', 'Applies to this device only.'] as $txt) {
+            $this->assertStringContainsString('>' . $txt . '<', $en);
+        }
     }
 
     // ---------- 3a. „Zkopírováno“ v jazyce stránky ----------

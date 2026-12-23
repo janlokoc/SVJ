@@ -2,6 +2,15 @@
 // Slovník: vietnamština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Vzhled webu' => 'Giao diện trang web',
+    'Tmavý režim' => 'Chế độ tối',
+    'Šetří oči večer' => 'Dịu mắt vào buổi tối',
+    'Střídá se s nastavením telefonu či počítače' => 'Theo cài đặt của điện thoại hoặc máy tính',
+    'Vánoční výzdoba' => 'Trang trí Giáng sinh',
+    'Sníh a světýlka na stránce' => 'Tuyết và đèn trên trang',
+    'Blikající řetěz' => 'Dây đèn nhấp nháy',
+    'Málo' => 'Ít',
+    'Platí jen pro toto zařízení.' => 'Chỉ áp dụng cho thiết bị này.',
     'Přeskočit na obsah' => 'Chuyển đến nội dung',
     'Hlavní menu' => 'Menu chính',
     'Menu' => 'Menu',

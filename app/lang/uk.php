@@ -2,6 +2,15 @@
 // Slovník: ukrajinština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Vzhled webu' => 'Вигляд сайту',
+    'Tmavý režim' => 'Темний режим',
+    'Šetří oči večer' => 'Береже очі ввечері',
+    'Střídá se s nastavením telefonu či počítače' => 'Відповідає налаштуванням телефону чи комп’ютера',
+    'Vánoční výzdoba' => 'Різдвяні прикраси',
+    'Sníh a světýlka na stránce' => 'Сніг і вогники на сторінці',
+    'Blikající řetěz' => 'Миготлива гірлянда',
+    'Málo' => 'Мало',
+    'Platí jen pro toto zařízení.' => 'Діє лише на цьому пристрої.',
     'Přeskočit na obsah' => 'Перейти до вмісту',
     'Hlavní menu' => 'Головне меню',
     'Menu' => 'Меню',

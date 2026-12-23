@@ -866,25 +866,44 @@ div.stat:hover { border-color: var(--line); }
 
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-.theme-switch { display: inline-flex; gap: .25rem; flex-wrap: wrap; }
-.theme-switch a { padding: .15rem .5rem; border-radius: 6px; border: 1px solid var(--line); text-decoration: none; font-size: .82rem; font-weight: 600; color: var(--muted); }
-.theme-switch a[aria-current] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
-.theme-switches { display: inline-flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 /* Tlačítko „Vzhled webu“ v patičce: volby se otevřou nad ním jako malý panel (12/2026). */
 .theme-menu { position: relative; display: inline-block; }
 .theme-menu-btn { display: inline-flex; align-items: center; gap: .4rem; list-style: none; cursor: pointer; padding: .35rem .75rem; border: 1px solid var(--line); border-radius: 8px; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .theme-menu-btn::-webkit-details-marker { display: none; }
 .theme-menu-btn:hover, .theme-menu[open] > .theme-menu-btn { color: var(--ink); border-color: var(--muted); }
 .theme-menu-btn svg { width: 1em; height: 1em; }
-.theme-menu > .theme-switches { position: absolute; bottom: calc(100% + .5rem); left: 0; z-index: 50; display: flex; flex-direction: column; align-items: stretch; gap: .6rem;
-  width: max-content; max-width: min(26rem, calc(100vw - 32px)); padding: .9rem 1rem; background: var(--surface, var(--bg)); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
-.theme-menu > .theme-switches > .theme-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; align-self: stretch; gap: .35rem; margin: 0; }
-.theme-menu .switch-label { flex: 0 0 5.5rem; width: 5.5rem; margin: 0; padding: 0; text-align: left; }
+.theme-menu > .theme-switches { position: absolute; bottom: calc(100% + .6rem); left: 0; z-index: 60; display: grid; gap: .75rem; width: min(22.5rem, calc(100vw - 32px)); padding: 1rem;
+  background: var(--soft); color: var(--ink); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 18px 50px rgba(0,0,0,.22); text-align: left; }
+.tset-head { margin: 0 .25rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.tset-note { margin: 0 .25rem; font-size: .82rem; color: var(--muted); }
+.tset-card { background: var(--surface, var(--bg)); border-radius: 16px; overflow: hidden; }
+.theme-menu .tset-row { display: flex; align-items: center; gap: .8rem; min-height: 60px; padding: .6rem .85rem; color: var(--ink); text-decoration: none; }
+.tset-row + .tset-row { border-top: 1px solid var(--line); }
+.tset-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
+.tset-ico svg { width: 20px; height: 20px; }
+.tset-text { flex: 1; min-width: 0; display: grid; line-height: 1.3; }
+.tset-text strong { font-size: .98rem; font-weight: 600; }
+.tset-text small { font-size: .8rem; font-weight: 400; color: var(--muted); }
+.tset-sw { flex: none; position: relative; width: 51px; height: 31px; border-radius: 31px; background: color-mix(in srgb, var(--ink) 42%, var(--bg)); transition: background .25s; }
+.tset-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.3); transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
+.tset-row[aria-checked="true"] .tset-sw { background: var(--primary); }
+.tset-row[aria-checked="true"] .tset-sw::after { transform: translateX(20px); }
+.tset-row:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: 16px; }
+.tset-seg { flex: none; display: inline-flex; padding: 3px; border-radius: 12px; background: var(--soft); }
+.theme-menu .tset-seg a { display: grid; place-items: center; min-height: 38px; padding: 0 .6rem; border-radius: 9px; font-size: .85rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+.theme-menu .tset-seg a[aria-current] { background: var(--primary); color: var(--on-primary); }
+@media (forced-colors: active) { .tset-sw { border: 1px solid; } .tset-sw::after { background: ButtonText; } .tset-row[aria-checked="true"] .tset-sw { background: Highlight; forced-color-adjust: none; } }
+/* Telefon: nastavení vyjede odspodu přes celou šířku. */
+@media (max-width: 640px) { .theme-menu > .theme-switches, .console-foot .theme-menu > .theme-switches { position: fixed; inset: auto 8px calc(8px + env(safe-area-inset-bottom)) 8px; width: auto; max-height: calc(100dvh - 90px); overflow-y: auto; z-index: 1200; } }
+@media (prefers-reduced-motion: no-preference) { .theme-menu[open] > .theme-switches { animation: tset-in .32s cubic-bezier(.2,.9,.3,1); } }
+@keyframes tset-in { from { opacity: 0; transform: translateY(24px); } }
+/* Přepnutí světlý/tmavý: nový vzhled se odkryje v kruhu od přepínače (assets/app.js). */
+html.vzhled-kruh::view-transition-old(root), html.vzhled-kruh::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .console-foot .theme-menu > .theme-switches { left: auto; right: 0; }
-/* Popisek před skupinou přepínačů v patičce (Vzhled, Styl, Výzdoba, Sníh, Světýlka, Jazyk). */
-.theme-switch, .lang-switch { align-items: center; }
+/* Popisek před skupinou přepínačů v patičce (Jazyk). */
+.lang-switch { align-items: center; }
 .switch-label { font-size: .78rem; font-weight: 600; color: var(--muted); margin-right: .15rem; white-space: nowrap; }
-@media print { .theme-switch { display: none; } }
+@media print { .theme-menu { display: none; } }
 .console-foot { display: flex; justify-content: flex-end; padding-block: 1.5rem; }
 @media print { .console-foot { display: none; } }
 

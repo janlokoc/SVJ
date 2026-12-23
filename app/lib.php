@@ -1019,31 +1019,30 @@ function festive_snow_html(): string
 /** Přepínač vzhledu do patičky. */
 function theme_switch(): string
 {
-    // Každá skupina má viditelný popisek (dřív jen řada tlačítek bez vysvětlení); čtečkám ji pojmenuje aria-label.
-    $group = fn(string $label, string $aria = '') => '<span class="theme-switch" role="group" aria-label="' . ($aria ?: $label) . '" translate="no"><span class="switch-label" aria-hidden="true">' . $label . '</span>';
-    // 12/2026: volby jsou schované pod jedním tlačítkem „Vzhled“ (dřív dlouhá řada tlačítek pod menu patičky).
-    $out = '<details class="theme-menu" data-theme-menu><summary class="theme-menu-btn">' . (function_exists('icon') ? icon('gear') . ' ' : '') . '<span>Vzhled webu</span></summary>'
-        . '<span class="theme-switches">' . $group('Vzhled');
-    foreach (['svetly' => ['light', 'Světlý'], 'tmavy' => ['dark', 'Tmavý'], 'system' => ['', 'Podle zařízení']] as $slug => [$val, $label]) {
-        $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (theme() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
-    }
+    // 23. 12. 2026: přehledné nastavení s přepínači (dřív řady tlačítek). Přepínače jsou odkazy – fungují i bez skriptu.
+    $ico = fn(string $d) => '<span class="tset-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $d . '</svg></span>';
+    $row = fn(string $key, string $icon, string $label, string $sub, bool $on, string $slugOn, string $slugOff) =>
+        '<a class="tset-row" data-tset="' . $key . '" role="switch" aria-checked="' . ($on ? 'true' : 'false') . '" href="' . url('/vzhled/' . ($on ? $slugOff : $slugOn))
+        . '" data-on="' . url('/vzhled/' . $slugOn) . '" data-off="' . url('/vzhled/' . $slugOff) . '" rel="nofollow">' . $ico($icon)
+        . '<span class="tset-text"><strong>' . $label . '</strong><small>' . $sub . '</small></span><span class="tset-sw" aria-hidden="true"></span></a>';
+    $out = '<details class="theme-menu" data-theme-menu translate="no"><summary class="theme-menu-btn">' . (function_exists('icon') ? icon('gear') . ' ' : '') . '<span>Vzhled webu</span></summary>'
+        . '<div class="theme-switches"><p class="tset-head">Vzhled webu</p><div class="tset-card">'
+        . $row('dark', '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>', 'Tmavý režim', 'Šetří oči večer', theme() === 'dark', 'tmavy', 'svetly')
+        . $row('auto', '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', 'Podle zařízení', 'Střídá se s nastavením telefonu či počítače', theme() === '', 'system', 'svetly')
+        . '</div>';
     if (festive_available()) {
-        $out .= '</span>' . $group('Výzdoba', 'Vánoční ozdoby');
-        foreach (['vanoce' => [true, 'Vánoce'], 'bez-ozdob' => [false, 'Bez ozdob']] as $slug => [$val, $label]) {
-            $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_on() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
-        }
+        $out .= '<div class="tset-card">' . $row('festive', '<path d="M12 3 7.5 9H10l-4 5h4l-4 4.5h12L14 14h4l-4-5h2.5zM12 18.5V21"/>', 'Vánoční výzdoba', 'Sníh a světýlka na stránce', festive_on(), 'vanoce', 'bez-ozdob');
         if (festive_on()) {
-            $out .= '</span>' . $group('Sníh');
-            foreach (['snih-malo' => ['low', 'Málo sněhu'], 'snih-stredne' => ['mid', 'Středně'], 'snih-hodne' => ['high', 'Hodně']] as $slug => [$val, $label]) {
+            $out .= $row('lights', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>', 'Světýlka', 'Blikající řetěz', festive_lights_on(), 'svetla-zapnout', 'svetla-vypnout')
+                . '<div class="tset-row">' . $ico('<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>') . '<span class="tset-text"><strong>Sníh</strong></span><span class="tset-seg" role="group" aria-label="Sníh">';
+            foreach (['snih-malo' => ['low', 'Málo'], 'snih-stredne' => ['mid', 'Středně'], 'snih-hodne' => ['high', 'Hodně']] as $slug => [$val, $label]) {
                 $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_snow() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
             }
-            $out .= '</span>' . $group('Světýlka');
-            foreach (['svetla-zapnout' => [true, 'Světýlka'], 'svetla-vypnout' => [false, 'Bez světýlek']] as $slug => [$val, $label]) {
-                $out .= '<a href="' . url('/vzhled/' . $slug) . '" rel="nofollow"' . (festive_lights_on() === $val ? ' aria-current="true"' : '') . '>' . $label . '</a>';
-            }
+            $out .= '</span></div>';
         }
+        $out .= '</div>';
     }
-    return $out . '</span></span></details>';
+    return $out . '<p class="tset-note">Platí jen pro toto zařízení.</p></div></details>';
 }
 /** Zkušební prostředí (v storage/config.php: 'env' => 'staging'). */
 function is_staging(): bool

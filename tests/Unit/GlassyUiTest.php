@@ -40,11 +40,18 @@ final class GlassyUiTest extends TestCase
         $this->assertStringNotContainsString('/vzhled/glassy', $html);
         $this->assertStringNotContainsString('Glassy', $html);
         $this->assertStringNotContainsString('aria-label="Styl"', $html);
-        // Světlý / tmavý / podle zařízení zůstávají.
-        foreach (['svetly' => 'Světlý', 'tmavy' => 'Tmavý', 'system' => 'Podle zařízení'] as $slug => $label) {
-            $this->assertMatchesRegularExpression('~/vzhled/' . $slug . '" rel="nofollow"[^>]*>' . $label . '<~', $html);
-        }
-        $this->assertSame(1, substr_count($html, 'class="theme-switch"') - (festive_available() ? (festive_on() ? 3 : 1) : 0), 'mimo vánoční období jediná skupina voleb');
+        // Přepínače Tmavý režim a Podle zařízení (23. 12. 2026) umí všechny tři stavy; bez skriptu jsou to obyčejné odkazy.
+        unset($_COOKIE['svj_theme']);
+        $html = theme_switch();
+        $this->assertMatchesRegularExpression('~data-tset="dark" role="switch" aria-checked="false" href="[^"]*/vzhled/tmavy"~', $html);
+        $this->assertMatchesRegularExpression('~data-tset="auto" role="switch" aria-checked="true" href="[^"]*/vzhled/svetly"~', $html);
+        $_COOKIE['svj_theme'] = 'dark';
+        $html = theme_switch();
+        unset($_COOKIE['svj_theme']);
+        $this->assertMatchesRegularExpression('~data-tset="dark" role="switch" aria-checked="true" href="[^"]*/vzhled/svetly"~', $html);
+        $this->assertMatchesRegularExpression('~data-tset="auto" role="switch" aria-checked="false" href="[^"]*/vzhled/system"~', $html);
+        $this->assertSame(2 + (festive_available() ? (festive_on() ? 2 : 1) : 0), substr_count($html, 'role="switch"'), 'mimo vánoční období jen dva přepínače');
+        $this->assertStringNotContainsString(' style=', $html, 'CSP: žádné vložené styly');
     }
 
     public function testOldAddressesOnlyRedirectBack(): void
