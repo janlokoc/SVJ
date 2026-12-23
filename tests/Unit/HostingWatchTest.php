@@ -172,10 +172,13 @@ final class HostingWatchTest extends TestCase
 
     public function testConsoleCockpitShowsTheWatch(): void
     {
-        hosting_refresh(self::CFG, fn() => $this->sample(), strtotime('2026-12-21 21:40:00'));
+        // Kokpit počítá s dnešním datem, proto i dnešní záznam – s pevným datem test po dvou dnech přestal procházet (23. 12. 2026).
+        $today = $this->page([[921, 'Výpadek webserveru Gonzales', date('j. n. Y'), 'Dnes došlo k výpadku webserveru na serveru Gonzales.', 'výpadek']]);
+        hosting_refresh(self::CFG, fn() => $today, time());
         $rows = array_column(konzole_kokpit_auto([]), null, 0);
         $this->assertArrayHasKey('Odstávky a výpadky hostingu', $rows);
         $this->assertStringContainsString('Výpadek webserveru Gonzales', $rows['Odstávky a výpadky hostingu'][2]);
+        hosting_refresh(self::CFG, fn() => $this->sample(), strtotime('2026-12-21 21:40:00'));
         [$state] = hosting_watch_state(strtotime('2026-12-21 22:00:00'));
         $this->assertSame('bad', $state, 'Výpadek našeho serveru z posledního dne svítí červeně.');
         [$state] = hosting_watch_state(strtotime('2026-12-23 10:00:00'));
