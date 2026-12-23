@@ -201,6 +201,7 @@ final class MobilniNavigaceTest extends TestCase
         foreach (['app-head', 'app-lights', 'app-bar', 'app-tab', 'app-plus', 'app-sheet', 'app-title'] as $n) {
             $this->assertMatchesRegularExpression('~html:not\(\.vzhled-kruh[^{]*\{ view-transition-name: ' . $n . '; \}~', $css, $n . ' nesmí rušit kruhové odkrytí tmavého režimu');
         }
+        $this->assertMatchesRegularExpression('~::view-transition-old\(root\) \{[^}]*animation: app-zmiz ~', $css, 'výchozí prolnutí sčítá barvy a pruh při přechodu problikne');
         // Zapnutí je přímo v hlavičce stránky; CSP povoluje jen jeho otisk – změna řádku bez změny otisku by přechody tiše vypnula.
         $this->assertSame(1, preg_match_all('~<style>(.*?)</style>~s', (string) file_get_contents($this->root() . '/app/views/layout.php'), $m));
         $this->assertStringContainsString('@view-transition { navigation: auto; }', $m[1][0]);
@@ -214,6 +215,7 @@ final class MobilniNavigaceTest extends TestCase
         $layout = (string) file_get_contents($this->root() . '/app/views/layout.php');
         $this->assertStringContainsString('if ($u && !empty($_SESSION[\'uvitani\'])): unset($_SESSION[\'uvitani\']);', $layout);
         $this->assertStringContainsString('<div class="uvitani" aria-hidden="true">', $layout);
+        $this->assertStringContainsString("addEventListener('load', start", (string) file_get_contents($this->root() . '/assets/app.js'), 'uvítání čeká na načtení stránky, jinak v Safari jen problikne');
         $this->assertStringContainsString("'uvitani' => 1]", (string) file_get_contents($this->root() . '/app/lib.php'));
     }
 

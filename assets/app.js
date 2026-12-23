@@ -392,8 +392,20 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   if ('ResizeObserver' in window) new ResizeObserver(set).observe(head); else addEventListener('resize', set);
 })();
 
-// Uvítání po přihlášení (ds-app.css) po odjezdu zmizí ze stránky.
-document.querySelector('.uvitani')?.addEventListener('animationend', (e) => { if (e.animationName === 'uvitani-konec') e.currentTarget.remove(); });
+// Uvítání po přihlášení (ds-app.css): pohyb začne, až je stránka načtená – jinak ho pomalejší načítání spolkne a jen problikne.
+// Do té doby stojí plná barva domu, nejdéle 1,5 sekundy. Po odjezdu prvek zmizí ze stránky.
+(() => {
+  const w = document.querySelector('.uvitani');
+  if (!w) return;
+  w.addEventListener('animationend', (e) => { if (e.animationName === 'uvitani-konec') w.remove(); });
+  if (!document.getAnimations || document.readyState === 'complete') return;
+  const moves = document.getAnimations().filter((a) => /^(uvitani-|app-in)/.test(a.animationName || ''));
+  moves.forEach((a) => { a.pause(); a.currentTime = 0; });
+  let started = false;
+  const start = () => { if (started) return; started = true; requestAnimationFrame(() => requestAnimationFrame(() => moves.forEach((a) => a.play()))); };
+  addEventListener('load', start, { once: true });
+  setTimeout(start, 1500);
+})();
 
 // Přechod mezi obrazovkami (ds-app.css): název, na který člověk klepl, se promění v nadpis nové stránky.
 (() => {
