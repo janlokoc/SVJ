@@ -1026,8 +1026,14 @@ function festive_snow_html(): string
     return '<div class="festive-snow festive-snow-' . festive_snow() . '" aria-hidden="true"></div>';
 }
 /** Přepínač vzhledu do patičky. */
-/** Panel Vzhled webu; $colors = i vlastní barva návštěvníka (jen weby domů s edicí, která barvy má); $account = přihlášený, volba se ukládá k účtu. */
+/** Tlačítko „Vzhled webu“ v patičce s panelem voleb (theme_panel). */
 function theme_switch(bool $colors = false, bool $account = false): string
+{
+    return '<details class="theme-menu" data-theme-menu translate="no"><summary class="theme-menu-btn">' . (function_exists('icon') ? icon('gear') . ' ' : '') . '<span>Vzhled webu</span></summary>'
+        . theme_panel($colors, $account) . '</details>';
+}
+/** Volby vzhledu (v patičce a v Nastavení na telefonu); $colors = i vlastní barva návštěvníka (jen weby domů s edicí, která barvy má); $account = přihlášený, volba se ukládá k účtu. */
+function theme_panel(bool $colors = false, bool $account = false): string
 {
     // 23. 12. 2026: přehledné nastavení s přepínači (dřív řady tlačítek). Přepínače jsou odkazy – fungují i bez skriptu.
     $ico = fn(string $d) => '<span class="tset-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $d . '</svg></span>';
@@ -1035,8 +1041,7 @@ function theme_switch(bool $colors = false, bool $account = false): string
         '<a class="tset-row" data-tset="' . $key . '" role="switch" aria-checked="' . ($on ? 'true' : 'false') . '" href="' . url('/vzhled/' . ($on ? $slugOff : $slugOn))
         . '" data-on="' . url('/vzhled/' . $slugOn) . '" data-off="' . url('/vzhled/' . $slugOff) . '" rel="nofollow">' . $ico($icon)
         . '<span class="tset-text"><strong>' . $label . '</strong><small>' . $sub . '</small></span><span class="tset-sw" aria-hidden="true"></span></a>';
-    $out = '<details class="theme-menu" data-theme-menu translate="no"><summary class="theme-menu-btn">' . (function_exists('icon') ? icon('gear') . ' ' : '') . '<span>Vzhled webu</span></summary>'
-        . '<div class="theme-switches"><p class="tset-head">Vzhled webu</p><div class="tset-card">'
+    $out = '<div class="theme-switches"><p class="tset-head">Vzhled webu</p><div class="tset-card">'
         . $row('dark', '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>', 'Tmavý režim', 'Šetří oči večer', theme() === 'dark', 'tmavy', 'svetly')
         . $row('auto', '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', 'Podle zařízení', 'Střídá se s nastavením telefonu či počítače', theme() === '', 'system', 'svetly')
         . '</div>';
@@ -1061,7 +1066,7 @@ function theme_switch(bool $colors = false, bool $account = false): string
         }
         $out .= '</div>';
     }
-    return $out . '<p class="tset-note">' . ($account ? 'Uloží se k Vašemu účtu a platí na všech Vašich zařízeních.' : 'Platí jen pro toto zařízení.') . '</p></div></details>';
+    return $out . '<p class="tset-note">' . ($account ? 'Uloží se k Vašemu účtu a platí na všech Vašich zařízeních.' : 'Platí jen pro toto zařízení.') . '</p></div>';
 }
 /** Zkušební prostředí (v storage/config.php: 'env' => 'staging'). */
 function is_staging(): bool
@@ -1372,6 +1377,11 @@ function icon(string $name): string
         'wallet' => '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M7 3h10"/>',
         'key' => '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
         'bell' => '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+        'grid' => '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+        'plus' => '<path d="M12 5v14M5 12h14"/>',
+        'building' => '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>',
+        'drop' => '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+        'globe' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
         'logout' => '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/>',
         'home' => '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>',
         'sparkle' => '<path d="M12 3l2 5.5L19.5 10.5 14 12.5 12 18l-2-5.5L4.5 10.5 10 8.5z"/><path d="M19 17v4M17 19h4"/>',
@@ -2501,37 +2511,24 @@ const ADMIN_AREAS = [
     'nastaveni' => ['Nastavení', 'gear', ['/admin/nastaveni', '/admin/predplatne', '/admin/kredit', '/admin/data-domu', '/admin/zaloha', '/admin/zaznamy', '/admin/prevod', '/admin/api', '/admin/ai-pravidla', '/admin/spravce-domu', '/admin/hlaseni', '/admin/napoveda', '/admin/novinky']],
 ];
 /**
- * Spodní lišta administrace na telefonu (12/2026): nejčastější práce výboru na jedno klepnutí. Přehled a Finance vedou
- * do oblasti, Napsat a Lidé otevřou malou nabídku (aktualita, e-mail a dokument; uživatelé a jednotky), ostatní oblasti
- * jsou pod „Vše“. Položka nabídky se ukáže, jen když je její stránka v menu domu (vypnutá funkce, oprávnění).
+ * Tlačítko + ve spodní liště telefonu (23. 12. 2026): co lidé dělají nejčastěji [adresa, stránka v menu, název, vysvětlení, ikona].
+ * Položka se ukáže, jen když je její stránka v menu (vypnutá funkce, edice, oprávnění).
  */
-const ADMIN_DOCK = [
-    'prehled' => ['Přehled', 'home', 'prehled', []],
-    'napsat' => ['Napsat', 'edit', '', [['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita', 'megaphone'], ['/admin/zpravy/nova', '/admin/zpravy', 'Zpráva e-mailem', 'mail'],
-        ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'doc']]],
-    'lide' => ['Lidé', 'user', 'lide', [['/admin/uzivatele', '/admin/uzivatele', 'Uživatelé', 'user'], ['/admin/jednotky', '/admin/jednotky', 'Jednotky', 'home']]],
-    'finance' => ['Finance', 'wallet', 'finance', []],
+const APP_CREATE = [
+    'obyvatel' => [['/zavady', '/zavady', 'Nahlásit závadu', 'Světlo, výtah, voda nebo závada v bytě', 'wrench'], ['/odecty', '/odecty', 'Zapsat odečet', 'Stav vodoměrů a dalších měřidel', 'drop'],
+        ['/zpravy', '/zpravy', 'Napsat zprávu', 'Výboru nebo sousedovi', 'chat'], ['/rezervace', '/rezervace', 'Rezervovat prostor', 'Společné prostory domu', 'calendar']],
+    'vybor' => [['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita', 'Na web a volitelně i e-mailem', 'megaphone'], ['/admin/zpravy/nova', '/admin/zpravy', 'Zpráva e-mailem', 'Obyvatelům nebo vybrané skupině', 'mail'],
+        ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'Název a kategorie se předvyplní', 'doc'], ['/admin/vydaje/nova', '/admin/vydaje', 'Nahrát fakturu', 'Zapíše výdaj domu', 'wallet'],
+        ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění', 'Průvodce ve čtyřech krocích', 'calendar'], ['/admin/hlasovani/nove', '/admin/hlasovani', 'Nové hlasování', 'Mimo zasedání (per rollam)', 'vote']],
 ];
-/**
- * Položky spodní lišty pro menu domu $adminNav (adresa => název): [klíč => [název, ikona, oblast, [[adresa, název, ikona], …]]].
- * Nabídka bez dostupné položky zmizí; „Vše“ (celé menu) přidá šablona vždy.
- */
-function admin_dock(array $adminNav): array
+/** Ikony stránek obyvatele v nabídce Vše na telefonu; co tu chybí, má ikonu dokumentu. */
+const APP_ICONS = ['/' => 'home', '/muj-byt' => 'key', '/platby' => 'wallet', '/odecty' => 'drop', '/vyuctovani' => 'doc', '/aktuality' => 'megaphone', '/terminy' => 'calendar', '/dokumenty' => 'doc', '/galerie' => 'grid',
+    '/kontakty' => 'phone', '/hospodareni' => 'wallet', '/revize-domu' => 'wrench', '/uklid' => 'calendar', '/zpravy' => 'mail', '/diskuze' => 'chat', '/inzeraty' => 'pin', '/asistent' => 'chat',
+    '/zavady' => 'wrench', '/byt' => 'wrench', '/zadosti' => 'edit', '/rezervace' => 'calendar', '/hlasovani' => 'vote', '/ankety' => 'vote', '/shromazdeni' => 'user'];
+/** Položky tlačítka + pro daný pohled ('obyvatel' | 'vybor') podle stránek, které jsou v menu ($nav: adresa => název). */
+function app_create(string $view, array $nav): array
 {
-    $out = [];
-    foreach (ADMIN_DOCK as $key => [$label, $icon, $area, $items]) {
-        $menu = [];
-        foreach ($items as [$href, $page, $itemLabel, $itemIcon]) {
-            if (isset($adminNav[$page])) {
-                $menu[] = [$href, $itemLabel, $itemIcon];
-            }
-        }
-        if ($items && !$menu) {
-            continue;
-        }
-        $out[$key] = [$label, $icon, $area, $menu];
-    }
-    return $out;
+    return array_values(array_filter(APP_CREATE[$view] ?? [], fn(array $i) => isset($nav[$i[1]])));
 }
 /**
  * Stránky, které mají v administraci své místo (oblast, drobečková navigace), ale v menu nejsou samostatnou položkou

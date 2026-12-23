@@ -126,7 +126,7 @@ final class PageHelpTest extends TestCase
         $this->assertStringContainsString('cena $1 a \\0', page_help_attach('<h1>A</h1>', 'cena $1 a \\0'));
 
         $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php');
-        $this->assertStringContainsString('echo page_help_attach($content, trim((string) ob_get_clean()));', $layout);
+        $this->assertStringContainsString('echo page_help_attach($content, $pick . trim((string) ob_get_clean()));', $layout);
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
         $this->assertMatchesRegularExpression('~\.page-help-body \{ position: absolute;~', $css, 'otevřená nápověda obsah neodsouvá');
         $js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js');

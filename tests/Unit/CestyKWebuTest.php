@@ -103,7 +103,7 @@ final class CestyKWebuTest extends TestCase
     public function testAppearancePanelRowsPerGroup(): void
     {
         $css = self::view('assets/style.css');
-        $this->assertStringContainsString('.theme-menu .tset-row { display: flex;', $css);
+        $this->assertStringContainsString(':is(.theme-menu, .app-sheet) .tset-row { display: flex;', $css);
     }
 
     /** Na konci registrace už není dlaždice „Vyzkoušet ukázku“ – do ukázky se chodí z úvodu a z menu (rozhodnutí provozovatele 12/2026). */

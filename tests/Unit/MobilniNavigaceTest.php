@@ -1,0 +1,119 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Tests\TestCase;
+
+/** Telefon (23. 12. 2026): jediná spodní lišta pro obyvatele i výbor, nabídky + / Vše / Nastavení odspodu, nic neujíždí doprava. */
+final class MobilniNavigaceTest extends TestCase
+{
+    private function root(): string
+    {
+        return dirname(__DIR__, 2);
+    }
+
+    private function layout(string $path, string $content = '<section class="page"><header class="page-head"><h1>Test</h1></header></section>'): string
+    {
+        $GLOBALS['PATH'] = $path;
+        $title = 'Test';
+        ob_start();
+        require $this->root() . '/app/views/layout.php';
+        return (string) ob_get_clean();
+    }
+
+    /** Obsah prvku s daným id až po další nabídku. */
+    private function sheet(string $html, string $id): string
+    {
+        $i = strpos($html, '<div class="app-sheet" id="' . $id . '"');
+        $this->assertNotFalse($i, "nabídka $id");
+        $j = strpos($html, '<div class="app-sheet"', $i + 10);
+        return substr($html, $i, ($j ?: strlen($html)) - $i);
+    }
+
+    private function bar(string $html): string
+    {
+        $this->assertSame(1, preg_match('~<nav class="app-bar"[^>]*>(.*?)</nav>~s', $html, $m), 'právě jedna lišta');
+        return $m[1];
+    }
+
+    public function testCreateMenuFollowsHouseMenu(): void
+    {
+        $this->assertContains('/admin/shromazdeni/svolat', array_column(app_create('vybor', ADMIN_NAV_BASE + ['/admin/shromazdeni' => 'S']), 0));
+        $this->assertNotContains('/admin/dokumenty/novy', array_column(app_create('vybor', array_diff_key(ADMIN_NAV_BASE, ['/admin/dokumenty' => 1])), 0), 'vypnutá funkce chybí');
+        $this->assertSame(['/zavady'], array_column(app_create('obyvatel', ['/zavady' => 'Závady', '/aktuality' => 'Aktuality']), 0));
+        $this->assertSame([], app_create('obyvatel', []));
+        foreach (APP_CREATE as $items) {
+            foreach ($items as [, , , , $icon]) {
+                $this->assertNotSame('', icon($icon), $icon);
+            }
+        }
+        foreach (array_merge(APP_ICONS, ['plus', 'grid', 'globe', 'building']) as $icon) {
+            $this->assertNotSame('', icon($icon), $icon);
+        }
+    }
+
+    public function testBoardBarAndSheets(): void
+    {
+        $this->loginAs('admin');
+        $html = $this->layout('/admin/jednotky');
+        $bar = $this->bar($html);
+        foreach (['Přehled', 'Lidé', 'Finance', 'Vše'] as $label) {
+            $this->assertStringContainsString('<span>' . $label . '</span>', $bar, $label);
+        }
+        $this->assertMatchesRegularExpression('~<a href="[^"]*/admin/uzivatele" aria-current="page">~', $bar, 'na Jednotkách svítí Lidé');
+        $this->assertStringContainsString('popovertarget="app-novy"', $bar);
+        $this->assertStringContainsString('href="' . url('/admin/aktuality/nova') . '"', $this->sheet($html, 'app-novy'));
+        $all = $this->sheet($html, 'app-vse');
+        $this->assertStringContainsString('href="' . url('/') . '">Obyvatel</a>', $all, 'přepnutí na pohled obyvatele');
+        foreach (['/admin/platby', '/admin/revize', '/admin/nastaveni'] as $h) {
+            $this->assertStringContainsString('href="' . url($h) . '"', $all, $h);
+        }
+        // Ostatní stránky oblasti otevře šipka u nadpisu, ne řada ujíždějící doprava.
+        $this->assertStringContainsString('</h1><button class="app-pick" type="button" popovertarget="app-oblast"', $html);
+        $this->assertStringContainsString('href="' . url('/admin/uzivatele') . '"', $this->sheet($html, 'app-oblast'));
+        $this->assertStringNotContainsString('admin-dock', $html, 'stará lišta v domě není');
+        $set = $this->sheet($html, 'app-nastaveni');
+        foreach (['/muj-ucet', '/admin/nastaveni', '/odhlaseni'] as $h) {
+            $this->assertStringContainsString('"' . url($h) . '"', $set, $h);
+        }
+        $this->assertStringContainsString('name="_csrf"', $set, 'odhlášení je chráněný formulář');
+        $this->assertStringContainsString('data-tset="dark"', $set, 'vzhled je v Nastavení');
+    }
+
+    public function testResidentHasNoBoardLinks(): void
+    {
+        $this->loginAs('resident');
+        $html = $this->layout('/dokumenty');
+        $bar = $this->bar($html);
+        foreach (['Domů', 'Dům', 'Vše'] as $label) {
+            $this->assertStringContainsString('<span>' . $label . '</span>', $bar, $label);
+        }
+        $this->assertStringContainsString('aria-current="true"', $bar, 'Dokumenty patří pod Dům');
+        $this->assertStringContainsString('href="' . url('/zavady') . '"', $this->sheet($html, 'app-novy'));
+        foreach (['app-vse', 'app-nastaveni', 'app-novy', 'app-dum'] as $id) {
+            $this->assertStringNotContainsString('/admin', $this->sheet($html, $id), "$id bez administrace");
+        }
+        $this->assertStringNotContainsString('app-pick', $html);
+    }
+
+    public function testVisitorSeesOnlyPublicPages(): void
+    {
+        $html = $this->layout('/');
+        $this->assertStringContainsString('href="' . url('/prihlaseni') . '"', $this->bar($html));
+        foreach (['id="app-vse"', 'id="app-novy"', '/muj-ucet', '/odhlaseni'] as $k) {
+            $this->assertStringNotContainsString($k, $html, $k);
+        }
+        $this->assertStringContainsString('Přihlásit se', $this->sheet($html, 'app-nastaveni'));
+    }
+
+    public function testDesktopUnchangedAndScriptFallback(): void
+    {
+        $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
+        $this->assertStringContainsString('.app-bar, .app-set, .app-pick { display: none; }', $css, 'na počítači skryté');
+        $this->assertStringContainsString('@media print { .app-bar', $css);
+        $this->assertStringContainsString('prefers-reduced-motion: no-preference', $css);
+        $js = (string) file_get_contents($this->root() . '/assets/app.js');
+        $this->assertStringContainsString("!('popover' in HTMLElement.prototype)", $js, 'starší prohlížeč');
+    }
+}

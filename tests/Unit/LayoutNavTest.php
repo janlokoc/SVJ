@@ -211,7 +211,7 @@ final class LayoutNavTest extends TestCase
         $this->assertStringNotContainsString('id="hlavni-menu"', $html, 'v administraci není menu obyvatel');
         $this->assertSame(1, substr_count($html, 'admin-area" open') + substr_count($html, 'admin-area-technika" open'), 'rozbalená jen aktuální oblast');
         $this->assertStringContainsString('admin-area-technika" open', $html);
-        $this->assertStringContainsString('<nav class="admin-dock"', $html);
+        $this->assertStringContainsString('<nav class="app-bar"', $html);
         $this->assertStringContainsString('data-admin-dock-menu', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'));
     }
 
@@ -255,7 +255,7 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('body.in-admin .asst, body.in-admin .to-top', $css, 'asistent nesmí zakrývat spodní lištu');
         $this->assertStringContainsString('.admin-top-links svg { width: 20px; height: 20px; min-width: 20px;', $css, 'ikony v horní liště se na telefonu nesmí zmenšit');
         $layout = (string) file_get_contents($root . '/app/views/layout.php');
-        $this->assertStringContainsString("\$adminCurrent !== \$adminAreas[\$areaCurrent][0] ?", $layout, 'bez „Přehled · Přehled“');
+        $this->assertStringNotContainsString('class="admin-toggle"', $layout, 'pruh s menu nahradila spodní lišta (MobilniNavigaceTest)');
     }
 
     public function testPhoneAdminMenuIsPanel(): void

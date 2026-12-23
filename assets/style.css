@@ -318,7 +318,7 @@ legend { font-weight: 700; padding-inline: .4rem; }
 .row-more > summary { list-style: none; display: inline-grid; place-items: center; min-width: 2rem; height: 1.9rem; padding: 0 .45rem; border: 1px solid var(--line);
   border-radius: 8px; color: var(--muted); font-weight: 700; line-height: 1; cursor: pointer; user-select: none; }
 .row-more > summary::-webkit-details-marker { display: none; }
-details.row-more > summary::after, details.admin-dock-pop > summary::after { content: none; display: none; }   /* bez „Zobrazit / Skrýt“ – nadpis je sám akce */
+details.row-more > summary::after { content: none; display: none; }   /* bez „Zobrazit / Skrýt“ – nadpis je sám akce */
 .row-more > summary:hover, .row-more[open] > summary { color: var(--ink); border-color: var(--muted); }
 .row-more-menu form { margin: 0; }
 .row-delete { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .65rem; border: 1px solid var(--bad, #b3261e); border-radius: 8px; background: none;
@@ -877,7 +877,7 @@ div.stat:hover { border-color: var(--line); }
 .tset-head { margin: 0 .25rem; font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
 .tset-note { margin: 0 .25rem; font-size: .82rem; color: var(--muted); }
 .tset-card { background: var(--surface, var(--bg)); border-radius: 16px; overflow: hidden; }
-.theme-menu .tset-row { display: flex; align-items: center; gap: .8rem; min-height: 60px; padding: .6rem .85rem; color: var(--ink); text-decoration: none; }
+:is(.theme-menu, .app-sheet) .tset-row { display: flex; align-items: center; gap: .8rem; min-height: 60px; padding: .6rem .85rem; color: var(--ink); text-decoration: none; }
 .tset-row + .tset-row { border-top: 1px solid var(--line); }
 .tset-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
 .tset-ico svg { width: 20px; height: 20px; }
@@ -890,14 +890,14 @@ div.stat:hover { border-color: var(--line); }
 .tset-row[aria-checked="true"] .tset-sw::after { transform: translateX(20px); }
 .tset-row:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: 16px; }
 .tset-seg { flex: none; display: inline-flex; padding: 3px; border-radius: 12px; background: var(--soft); }
-.theme-menu .tset-seg a { display: grid; place-items: center; min-height: 38px; padding: 0 .6rem; border-radius: 9px; font-size: .85rem; font-weight: 600; color: var(--muted); text-decoration: none; }
-.theme-menu .tset-seg a[aria-current] { background: var(--primary); color: var(--on-primary); }
+:is(.theme-menu, .app-sheet) .tset-seg a { display: grid; place-items: center; min-height: 38px; padding: 0 .6rem; border-radius: 9px; font-size: .85rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+:is(.theme-menu, .app-sheet) .tset-seg a[aria-current] { background: var(--primary); color: var(--on-primary); }
 /* Vlastní barva návštěvníka: kolečko má barvu své varianty (data-look), vybrané má kroužek. */
 .tset-colors { padding: .75rem .85rem; }
 .tset-colors p { display: grid; margin: 0 0 .5rem; line-height: 1.3; }
 .tset-colors small { font-size: .8rem; color: var(--muted); }
 .tset-dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: .25rem; }
-.theme-menu .tset-dot { display: grid; place-items: center; min-height: 48px; border-radius: 12px; }
+:is(.theme-menu, .app-sheet) .tset-dot { display: grid; place-items: center; min-height: 48px; border-radius: 12px; }
 .tset-dot i { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px var(--surface, var(--bg)), 0 0 0 4px transparent; transition: box-shadow .2s; }
 .tset-dot[aria-current] i { box-shadow: 0 0 0 3px var(--surface, var(--bg)), 0 0 0 6px var(--primary); }
 .tset-dot:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; }
@@ -3072,19 +3072,6 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
   .admin-dock span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .admin-dock svg { width: 22px; height: 22px; }
   .admin-dock [aria-current] { color: var(--primary); }
-  /* Napsat a Lidé (12/2026): malá nabídka nad lištou přes celou šířku, ať se na úzkém telefonu nic neořízne. */
-  .admin-dock-pop { display: grid; min-width: 0; }
-  .admin-dock-pop > summary { list-style: none; display: grid; justify-items: center; gap: .15rem; padding: .35rem .1rem; border-radius: 8px;
-    color: var(--muted); font: 600 .72rem var(--font); cursor: pointer; min-width: 0; }
-  .admin-dock-pop > summary::-webkit-details-marker { display: none; }
-  .admin-dock-pop[open] > summary { color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
-  .admin-dock-menu { position: fixed; left: .5rem; right: .5rem; bottom: calc(var(--admin-dock-h, calc(4rem + env(safe-area-inset-bottom, 0px))) + .4rem); z-index: 31;
-    margin: 0; padding: .35rem; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 28px rgb(0 0 0 / .18); }
-  .admin-dock .admin-dock-menu a { display: flex; justify-items: start; align-items: center; gap: .7rem; padding: .75rem .8rem; border-radius: 8px;
-    color: var(--ink); font: 600 1rem var(--font); }
-  .admin-dock .admin-dock-menu a:hover, .admin-dock .admin-dock-menu a:focus-visible { background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--primary); }
-  .admin-dock .admin-dock-menu svg { width: 20px; height: 20px; flex: none; color: var(--primary); }
-  body.admin-dock-pop-open .asst { display: none; }
   body.in-admin { padding-bottom: 4.2rem; }
   body.in-admin .asst, body.in-admin .to-top { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
   .admin-top-links { flex: none; gap: .1rem; }

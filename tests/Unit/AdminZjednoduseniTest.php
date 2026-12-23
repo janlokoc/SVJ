@@ -6,7 +6,7 @@ namespace Tests\Unit;
 use Tests\TestCase;
 
 /**
- * Drobná zjednodušení administrace domu (12/2026): spodní lišta Přehled / Napsat / Lidé / Finance / Vše, plakát a vzory
+ * Drobná zjednodušení administrace domu (12/2026): plakát a vzory
  * jen na jednom místě, Smazat v řádcích jako nebezpečná akce v nabídce „…“, předvyplněný dokument při nahrání,
  * surový text pro AI pod „Pro pokročilé“ a ukázkové stanovy s diakritikou.
  */
@@ -35,46 +35,6 @@ final class AdminZjednoduseniTest extends TestCase
         return (string) ob_get_clean();
     }
 
-    public function testDockHasWriteAndPeopleMenus(): void
-    {
-        $all = ADMIN_NAV_BASE;
-        $dock = admin_dock($all);
-        $this->assertSame(['prehled', 'napsat', 'lide', 'finance'], array_keys($dock), 'Vše přidá šablona');
-        $this->assertSame(['/admin/aktuality/nova', '/admin/zpravy/nova', '/admin/dokumenty/novy'], array_column($dock['napsat'][3], 0));
-        $this->assertSame(['Nová aktualita', 'Zpráva e-mailem', 'Nahrát dokument'], array_column($dock['napsat'][3], 1));
-        $this->assertSame(['/admin/uzivatele', '/admin/jednotky'], array_column($dock['lide'][3], 0));
-        $this->assertSame('lide', $dock['lide'][2], 'Lidé svítí v oblasti Lidé a jednotky');
-        $this->assertSame([], $dock['prehled'][3]);
-        // Vypnutá funkce (stránka není v menu domu) v nabídce chybí; prázdná nabídka zmizí celá.
-        $noDocs = admin_dock(array_diff_key($all, ['/admin/dokumenty' => 1]));
-        $this->assertSame(['/admin/aktuality/nova', '/admin/zpravy/nova'], array_column($noDocs['napsat'][3], 0));
-        $none = admin_dock(array_diff_key($all, array_flip(['/admin/aktuality', '/admin/zpravy', '/admin/dokumenty'])));
-        $this->assertArrayNotHasKey('napsat', $none);
-    }
-
-    public function testDockInLayout(): void
-    {
-        $this->loginAs('admin');
-        $html = $this->layout('/admin/jednotky');
-        $this->assertSame(1, preg_match('~<nav class="admin-dock"[^>]*>(.*?)</nav>~s', $html, $m));
-        $dock = $m[1];
-        foreach (['Přehled', 'Napsat', 'Lidé', 'Finance', 'Vše'] as $label) {
-            $this->assertStringContainsString('<span>' . $label . '</span>', $dock, $label);
-        }
-        $this->assertStringNotContainsString('Rozhodování', $dock, 'ostatní oblasti jsou pod Vše');
-        $this->assertStringNotContainsString('<span>Technika</span>', $dock);
-        $this->assertSame(2, substr_count($dock, 'data-admin-dock-pop'), 'Napsat a Lidé jsou nabídky');
-        foreach (['/admin/aktuality/nova', '/admin/zpravy/nova', '/admin/dokumenty/novy', '/admin/uzivatele', '/admin/jednotky'] as $href) {
-            $this->assertStringContainsString('href="' . url($href) . '"', $dock, $href);
-        }
-        $this->assertMatchesRegularExpression('~<summary aria-current="true">[^<]*<svg[^>]*>.*?</svg><span>Lidé</span>~s', $dock, 'na Jednotkách svítí Lidé');
-        $this->assertStringContainsString('data-admin-dock-menu', $dock, 'Vše otevře celé menu');
-        $js = (string) file_get_contents($this->root() . '/assets/app.js');
-        $this->assertStringContainsString('[data-admin-dock-pop]', $js);
-        $css = (string) file_get_contents($this->root() . '/assets/style.css');
-        $this->assertStringContainsString('.admin-dock-menu { position: fixed; left: .5rem; right: .5rem;', $css, 'nabídka přes šířku obrazovky, nic se neořízne');
-    }
-
     public function testPosterOnlyOnceAndTemplatesUnderPrint(): void
     {
         $hrefs = array_column(array_merge(...array_values(moda_print_catalog('2026-12-02'))), 1);
@@ -91,7 +51,7 @@ final class AdminZjednoduseniTest extends TestCase
         $this->assertStringContainsString('href="' . url('/admin/vzory') . '">Vzory pro papírovou agendu</a>', $hub);
         $this->loginAs('admin');
         $html = $this->layout('/admin/tisk');
-        $menu = substr($html, (int) strpos($html, 'id="admin-menu"'), (int) strpos($html, '<nav class="admin-dock"') - (int) strpos($html, 'id="admin-menu"'));
+        $menu = substr($html, (int) strpos($html, 'id="admin-menu"'), (int) strpos($html, '<nav class="app-bar"') - (int) strpos($html, 'id="admin-menu"'));
         $this->assertStringNotContainsString('href="' . url('/admin/vzory') . '"', $menu, 'Vzory nejsou v menu');
         $this->assertStringContainsString('href="' . url('/admin/tisk') . '"', $menu);
     }
@@ -114,7 +74,7 @@ final class AdminZjednoduseniTest extends TestCase
         }
         $css = (string) file_get_contents($this->root() . '/assets/style.css');
         $this->assertStringContainsString('.row-delete { display: inline-flex;', $css);
-        $this->assertStringContainsString('details.row-more > summary::after, details.admin-dock-pop > summary::after { content: none;', $css, 'bez „Zobrazit / Skrýt“');
+        $this->assertStringContainsString('details.row-more > summary::after { content: none;', $css, 'bez „Zobrazit / Skrýt“');
         $this->assertStringContainsString('[data-row-more]', (string) file_get_contents($this->root() . '/assets/app.js'));
     }
 

@@ -12,8 +12,13 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.23.4', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Web v telefonu jako aplikace', 'image' => ['novinky/telefon.jpg', 'Web domu na telefonu: úvod se spodní lištou a otevřená nabídka Vše s dlaždicemi'], 'items' => [
+        ['new', 'Na telefonu a tabletu má web i administrace jedinou lištu dole. Obyvatel v ní má Domů, Můj byt, Dům a Vše, výbor Přehled, Lidé, Finance a Vše. Menu už není nahoře, dole a uvnitř stránky zároveň.'],
+        ['new', 'Tlačítko + uprostřed lišty otevře to, co se dělá nejčastěji: nahlásit závadu, zapsat odečet nebo napsat zprávu, ve výboru přidat aktualitu, nahrát fakturu nebo svolat shromáždění.'],
+        ['new', 'Pod ozubeným kolem nahoře je Nastavení: účet, jazyk, vzhled webu a odhlášení. Další stránky téže oblasti otevře v administraci šipka u nadpisu, záložky už neujíždějí mimo obrazovku.'],
+    ]],
     ['version' => '2026.12.23.3', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Vzhled webu s přepínači', 'image' => ['novinky/vzhled-webu.jpg', 'Panel Vzhled webu na telefonu s přepínači Tmavý režim a Podle zařízení a s výběrem barvy'], 'items' => [
-        ['new', 'Vzhled webu v patičce je nově přehledné nastavení s přepínači: Tmavý režim, Podle zařízení a v prosinci i Vánoční výzdoba. Na telefonu vyjede odspodu. Každý si ho nastaví sám pro sebe a přihlášenému se volba uloží k účtu, takže platí na telefonu i počítači.'],
+        ['new', 'Vzhled webu v patičce (na telefonu v Nastavení) je nově přehledné nastavení s přepínači: Tmavý režim, Podle zařízení a v prosinci i Vánoční výzdoba. Na telefonu vyjede odspodu. Každý si ho nastaví sám pro sebe a přihlášenému se volba uloží k účtu, takže platí na telefonu i počítači.'],
         ['new', 'Od edice Standard si v něm každý může zvolit i vlastní barvu webu z deseti. Změní se jen jemu, ostatní dál vidí barvu, kterou vybral výbor.'],
     ]],
     ['version' => '2026.12.23.2', 'date' => '2026-12-23', 'title' => 'Nové přihlášení', 'image' => ['novinky/prihlaseni.jpg', 'Přihlašovací obrazovka webu domu: vlevo barva domu s nápisem Vítejte doma, vpravo pole E-mail a Heslo'], 'items' => [

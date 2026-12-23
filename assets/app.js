@@ -383,6 +383,40 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   }));
 })();
 
+// Nabídky spodní lišty na telefonu (app/views/_app_nav.php) jsou prvky popover; starší prohlížeč je otevře třídou.
+(() => {
+  const sheets = [...document.querySelectorAll('.app-sheet')];
+  if (!sheets.length) return;
+  if (!('popover' in HTMLElement.prototype)) {
+    const show = (id) => sheets.forEach((s) => s.classList.toggle('is-open', s.id === id && !s.classList.contains('is-open')));
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[popovertarget]');
+      if (b) show(b.getAttribute('popovertarget')); else if (!e.target.closest('.app-sheet')) show('');
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') show(''); });
+  }
+  // Tažením dolů se nabídka zavře (jen když je posunutá nahoře).
+  sheets.forEach((s) => {
+    let y = null;
+    s.addEventListener('touchstart', (e) => { y = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+    s.addEventListener('touchend', (e) => {
+      if (y !== null && e.changedTouches[0].clientY - y > 90) { if (s.hidePopover) s.hidePopover(); else s.classList.remove('is-open'); }
+      y = null;
+    });
+  });
+  // Hledání ve Vše: při psaní zůstanou jen odpovídající stránky, odeslání prohledá celý web.
+  const find = document.querySelector('[data-app-find]');
+  if (!find) return;
+  const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const all = find.closest('.app-sheet');
+  find.addEventListener('input', () => {
+    const q = norm(find.value.trim());
+    all.querySelectorAll('.app-tile, .app-link').forEach((a) => { a.hidden = q !== '' && !norm(a.textContent + ' ' + (a.dataset.find || '')).includes(q); });
+    all.querySelectorAll('.app-group').forEach((g) => { g.hidden = !g.querySelector('.app-tile:not([hidden]), .app-link:not([hidden])'); });
+    all.querySelector('.app-none').hidden = !!all.querySelector('.app-group:not([hidden])');
+  });
+})();
+
 // Menu administrace na úzké obrazovce
 (() => {
   const btn = document.querySelector('.admin-toggle');
@@ -416,22 +450,6 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     setOpen(!nav.classList.contains('is-open'));
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) setOpen(false); });
-  // Spodní lišta: Napsat a Lidé otevřou malou nabídku (12/2026). Otevřená je nejvýš jedna a celé menu se přitom zavře.
-  const pops = [...document.querySelectorAll('[data-admin-dock-pop]')];
-  const closePops = (except) => pops.forEach((p) => { if (p !== except && p.open) p.open = false; });
-  pops.forEach((p) => p.addEventListener('toggle', () => {
-    document.body.classList.toggle('admin-dock-pop-open', pops.some((x) => x.open));   // plovoucí AI asistent nabídku nepřekryje
-    if (!p.open) return;
-    closePops(p);
-    if (nav.classList.contains('is-open')) setOpen(false);
-    document.documentElement.style.setProperty('--admin-dock-h', p.closest('.admin-dock').getBoundingClientRect().height + 'px');
-  }));
-  if (dock) dock.addEventListener('click', () => closePops());
-  document.addEventListener('click', (e) => closePops(e.target.closest('[data-admin-dock-pop]')));
-  document.addEventListener('keydown', (e) => {
-    const open = pops.find((p) => p.open);
-    if (e.key === 'Escape' && open) { open.open = false; open.querySelector('summary').focus(); }
-  });
   nav.addEventListener('click', (e) => { if (e.target.closest('.admin-menu a') && document.body.classList.contains('admin-menu-open')) setOpen(false); });
 })();
 

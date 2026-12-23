@@ -79,7 +79,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(look_visitor()) ?>"<?= theme_attr() ?><?= festive_on() ? ' data-festive="1"' : '' ?>>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <?php $demoSeo = !empty($GLOBALS['DEMO']) && function_exists('demo_seo') ? demo_seo($title ?? '') : null; ?>
 <title><?= e($demoSeo ? $demoSeo['title'] : (!empty($title) ? $title . ' · ' . site('name') : trim(site('name') . ' ' . site('accent')))) ?></title>
 <meta name="description" content="<?= e($GLOBALS['PAGE_META']['description'] ?? ($demoSeo ? $demoSeo['description'] : site('full') . ' – aktuality, dokumenty a kontakty.')) ?>">
@@ -90,7 +90,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="<?= e(mb_substr(site('title'), 0, 14)) ?>">
 <meta name="theme-color" content="<?= e(LOOK_COLORS[look_visitor()]) ?>">
-<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-dum.css') ?>"><?php if ($inAdmin): ?><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><?php endif; ?><?= print_source_link($path) ?>
+<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-dum.css') ?>"><?php if ($inAdmin): ?><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><?php endif; ?><link rel="stylesheet" href="<?= asset('ds-app.css') ?>"><?= print_source_link($path) ?>
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <?php $jsLang = page_translatable() ? current_lang() : 'cs'; /* texty, které doplňuje až skript (assets/app.js), v jazyce stránky */ ?>
@@ -149,6 +149,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
       <?php if ($u): ?><a class="admin-top-user" href="<?= url('/muj-ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($u['name']) ?><small><?= e(user_badge($u)) ?></small></span></a>
       <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost admin-logout" type="submit" title="Odhlásit"><?= icon('logout') ?><span>Odhlásit</span></button></form><?php endif ?>
     </nav>
+    <button class="app-set" type="button" popovertarget="app-nastaveni" aria-label="Nastavení" title="Nastavení"><?= icon('gear') ?></button>
   </div>
 </header>
 <?php else: ?>
@@ -160,6 +161,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
       <span class="brand-text"><strong><?= e(site('title')) ?></strong><small><?= e(trim('SVJ' . (site('accent') !== '' ? ' · ' . site('accent') : ''))) ?></small></span>
     </a>
     <a class="search-quick" href="<?= url('/hledat') ?>" aria-label="Hledat na webu" title="Hledat na webu"><?= icon('search') ?></a>
+    <button class="app-set" type="button" popovertarget="app-nastaveni" aria-label="Nastavení" title="Nastavení"><?= icon('gear') ?></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu"><?= icon('menu') ?><span>Menu</span></button>
     <nav class="site-nav" id="hlavni-menu" aria-label="Hlavní menu">
       <ul>
@@ -271,7 +273,6 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 ?>
 <div class="admin-shell">
 <nav class="admin-nav" aria-label="Administrace">
-  <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span><?= e($adminAreas[$areaCurrent][0]) ?><?= $adminCurrent !== $adminAreas[$areaCurrent][0] ? ' · ' . e($adminCurrent) : '' ?></span></button>
   <div class="admin-menu" id="admin-menu">
     <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" title="Klávesa / skočí do hledání" autocomplete="off" data-admin-find></form>
     <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_diff_key(array_intersect_key($adminNav, array_flip($hrefs)), array_flip(ADMIN_MENU_HIDDEN)); if (!$items) { continue; } ?>
@@ -284,18 +285,6 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
       </details>
     <?php endforeach ?>
   </div>
-</nav>
-<nav class="admin-dock" aria-label="Oblasti administrace">
-  <?php foreach (admin_dock($adminNav) as $dk => [$dLabel, $dIcon, $dArea, $dMenu]): /* Přehled / Napsat / Lidé / Finance / Vše (12/2026) */ ?>
-    <?php if (!$dMenu): ?>
-    <a href="<?= url($areaFirst($dArea)) ?>"<?= $dArea === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon($dIcon) ?><span><?= e($dLabel) ?></span></a>
-    <?php else: ?>
-    <details class="admin-dock-pop" data-admin-dock-pop><summary<?= $dArea !== '' && $dArea === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon($dIcon) ?><span><?= e($dLabel) ?></span></summary>
-      <ul class="admin-dock-menu" aria-label="<?= e($dLabel) ?>"><?php foreach ($dMenu as [$mHref, $mLabel, $mIcon]): ?><li><a href="<?= url($mHref) ?>"><?= icon($mIcon) ?><?= e($mLabel) ?></a></li><?php endforeach ?></ul>
-    </details>
-    <?php endif ?>
-  <?php endforeach ?>
-  <button type="button" data-admin-dock-menu aria-controls="admin-menu" aria-expanded="false"><?= icon('menu') ?><span>Vše</span></button>
 </nav>
 <?php endif ?>
 
@@ -332,7 +321,10 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   ob_start();
   if ($inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; }
   if (!$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; }
-  echo page_help_attach($content, trim((string) ob_get_clean()));
+  // Administrace na telefonu: šipka u nadpisu otevře ostatní stránky téže oblasti (místo záložek, které ujížděly doprava).
+  $areaPages = $inAdmin ? array_values(array_filter($adminAreas[$areaCurrent][2], fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true))) : [];
+  $pick = count($areaPages) > 1 && str_contains($content, 'page-head') ? '<button class="app-pick" type="button" popovertarget="app-oblast" aria-label="Další stránky: ' . e($adminAreas[$areaCurrent][0]) . '">' . icon('chevron') . '</button>' : '';
+  echo page_help_attach($content, $pick . trim((string) ob_get_clean()));
   ?>
 </main>
 <?php if ($inAdmin): ?></div><?php endif ?>
@@ -366,6 +358,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     <?php if (plan_has('jazyky') && page_translatable()): ?><span class="lang-switch" role="group" aria-label="Jazyk" translate="no"><span class="switch-label" aria-hidden="true">Jazyk</span><?php foreach (LANGS as $code => $langName): ?><a href="<?= url('/jazyk/' . $code) ?>" lang="<?= $code ?>" hreflang="<?= $code ?>"<?= current_lang() === $code ? ' aria-current="true"' : '' ?>><?= strtoupper($code) ?></a><?php endforeach ?></span><?php endif ?>
   </div>
 </footer>
+<?php require __DIR__ . '/_app_nav.php'; ?>
 <?php require __DIR__ . '/reports/_widget.php'; ?>
 <?php if (function_exists('assistant_widget_on') && assistant_widget_on()) { require __DIR__ . '/_assistant_widget.php'; } ?>
 </body>
