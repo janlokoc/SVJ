@@ -92,7 +92,9 @@ final class UvodNahledTest extends TestCase
         $this->assertStringContainsString('data-try-demo', $src);
         // Od 12/2026 je hlavní akcí založení webu (hledání domu je první krok registrace), ukázka je vedlejší odkaz.
         $this->assertStringContainsString('data-try-signup', $src);
-        $this->assertLessThan(strpos($src, 'data-hero-form') + 3000, strpos($src, '>Prohlédnout ukázku webu</a>'), 'ukázka je vedlejší odkaz pod formulářem');
+        // Odkaz na ukázku je vedlejší: pod formulářem a pod videem o založení, stále v úvodním oddílu (rozhodnutí provozovatele 23. 12. 2026).
+        $this->assertLessThan(strpos($src, '</section>'), strpos($src, '>Prohlédnout ukázku webu</a>'), 'ukázka je vedlejší odkaz v úvodním oddílu');
+        $this->assertGreaterThan(strpos($src, 'data-hero-form'), strpos($src, '>Prohlédnout ukázku webu</a>'));
         $this->assertStringContainsString('Raději ho připravte za mě', (string) file_get_contents($root . '/app/views/platform/signup.php'));
         $this->assertStringContainsString("data-try=\"<?= url('/registrace/nahled') ?>\"", $src);
         // Ujištění jsou od 12/2026 (nový vzhled) pod formulářem v černém závěru stránky.

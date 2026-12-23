@@ -72,6 +72,12 @@ final class VideaPostupuTest extends TestCase
         $this->assertStringContainsString("\$videoName = 'zalozeni'; \$videoLazy = true;", $hero, 'video o založení je hlavní obraz úvodu, hned pod polem pro hledání domu');
         $this->assertStringContainsString("\$anim('prehled', 'administrace.jpg'", $hero, 'bez videa zůstává okno s Přehledem');
         $this->assertSame(1, substr_count($land, "\$videoLazy = true"), 'video o založení je na úvodu jen jednou');
+        $this->assertGreaterThan(strpos($land, 'uv-video-hero'), strpos($land, 'class="uv-hero-links"'), 'odkazy na ukázku jsou až pod videem');
+        $this->assertGreaterThan(strpos($land, 'uv-video-hero'), strpos($land, 'class="uv-hero-person"'), 'kdo za službou stojí je až pod videem');
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/ds-sluzba.css');
+        $this->assertStringContainsString('.uv-video .lpx-video video { background: transparent; }', $css, 'video splývá se stránkou: žádný tmavý podklad v rozích, rámeček ani stín');
+        $this->assertStringNotContainsString('.uv-video-hero .lpx-video video { border', $css);
+        $this->assertStringContainsString("process.env.POZADI", (string) file_get_contents(dirname(__DIR__, 2) . '/tools/video/sestavit.js'));
         $area = (string) file_get_contents($this->root . '/app/views/ext/oblasti/area.php');
         $this->assertStringContainsString("'technicka-sprava' => 'zavada'", $area);
     }

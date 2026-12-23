@@ -6,6 +6,8 @@
 //   GOOGLE_TTS_VOICE=cs-CZ-Chirp3-HD-…  Google Cloud Text-to-Speech (klíč X-Goog-Api-Key doplní síťové nastavení
 //                                         prostředí – nikdy ho nepište sem ani do příkazu; GOOGLE_TTS_RATE = tempo, výchozí 1.1)
 //   PIPER_VOICE=…/cs_CZ-jirka-medium.onnx  Piper (pip install piper-tts), zdarma a offline, zní strojově
+//   POZADI=#ffffff                         barva plochy videa (výchozí světle šedá #f5f5f7). Video má splývat se stránkou, na které je:
+//                                          založení webu je na bílém úvodu (POZADI=#ffffff), ostatní na šedých oddílech.
 //   TICHE=1                                bez hlasu: komentář velkým písmem ve scéně, ve výchozím stavu úplně bez zvuku (od 12/2026; HUDBA=1 = s hudbou do rytmu, hudba.py)
 // Věty komentáře jsou v komentar.txt (jedna věta = jedna scéna).
 const { chromium } = require('playwright');
@@ -77,6 +79,7 @@ if (!SILENT) execFileSync('ffmpeg', ['-y', '-v', 'error', ...parts.flatMap((p) =
   const page = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
   await page.goto('file://' + FILE('scena', 'html'));
   await page.evaluate(([tl, facts, shots, silent]) => { window.TIMELINE = tl; window.FACTS = facts; window.SHOTS = 'file://' + shots; window.SILENT = silent; }, [timeline, JSON.parse(fs.readFileSync(path.join(SHOTS, 'fakta.json'), 'utf8')), SHOTS, SILENT]);
+  if (/^#[0-9a-f]{6}$/i.test(process.env.POZADI || '')) await page.addStyleTag({ content: `:root { --bg: ${process.env.POZADI}; }` });
   await page.evaluate(() => document.fonts.ready);
   const frames = Math.ceil(TOTAL * FPS);
   for (let f = 0; f < frames; f++) {

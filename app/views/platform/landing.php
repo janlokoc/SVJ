@@ -63,15 +63,6 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
       <p class="uv-try-next"><a class="uv-btn" data-try-signup href="<?= url('/registrace') ?>">Založit web pro tento dům zdarma</a>
         <?php if ($demo): ?><a class="uv-link" data-try-demo data-href="<?= e(tenant_url($demo, '/vstup')) ?>" href="<?= e(tenant_url($demo, '/vstup')) ?>">Ukázka s názvem Vašeho domu</a><?php endif ?></p>
     </div>
-    <p class="uv-hero-links" data-try-hide><?php if ($demo): ?><a class="uv-link" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku webu</a><?php endif ?>
-      <span>Nejste ve výboru? <a href="<?= url('/registrace/pro-vybor') ?>">Pošlete výboru odkaz na ukázku</a></span></p>
-    <?php /* Kdo za službou stojí a jak se domluvit osobně (konzole → Obchod → Kdo za tím stojí); bez vyplněných údajů se nic neukáže. */
-    $hName = trim(pset('about_story')) !== '' ? pset('about_name') : ''; $hPhone = pset('about_phone'); $hBook = pset('about_booking');
-    if ($hName !== '' || $hPhone !== '' || $hBook !== ''): ?>
-    <p class="uv-hero-person"><?php if ($hName !== ''): ?>Za službou stojí <a href="#kdo-za-tim-stoji"><?= e($hName) ?></a><?= pset('about_role') !== '' ? ', ' . e(pset('about_role')) : '' ?>.<?php endif ?>
-      <?php if ($hPhone !== ''): ?> Zavolejte: <a href="tel:<?= e(str_replace(' ', '', $hPhone)) ?>"><?= e($hPhone) ?></a><?php endif ?>
-      <?php if ($hBook !== ''): ?> <a href="<?= e($hBook) ?>" target="_blank" rel="noopener">Domluvit ukázku na 15 minut</a><?php endif ?></p>
-    <?php endif ?>
     <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
     <?php else: ?><p class="uv-tiny">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
     <?php if (promo_video_ready('zalozeni')): /* Hlavní obraz úvodu (rozhodnutí provozovatele 23. 12. 2026): video o založení webu místo okna s Přehledem. */ ?>
@@ -81,6 +72,17 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
       <div class="uv-win-bar" aria-hidden="true"><i></i><i></i><i></i><?php if ($host !== ''): ?><span><?= e($host) ?></span><?php endif ?></div>
       <?= $anim('prehled', 'administrace.jpg', 'Přehled v administraci: stav domu v číslech – otevřené závady, fond oprav, platby a výdaje za rok', true) ?>
     </div>
+    <?php endif ?>
+    <?php if ($open): /* odkazy na ukázku a kdo za službou stojí až pod videem (rozhodnutí provozovatele 23. 12. 2026) */ ?>
+    <p class="uv-hero-links" data-try-hide><?php if ($demo): ?><a class="uv-link" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku webu</a><?php endif ?>
+      <span>Nejste ve výboru? <a href="<?= url('/registrace/pro-vybor') ?>">Pošlete výboru odkaz na ukázku</a></span></p>
+    <?php /* Kdo za službou stojí a jak se domluvit osobně (konzole → Obchod → Kdo za tím stojí); bez vyplněných údajů se nic neukáže. */
+    $hName = trim(pset('about_story')) !== '' ? pset('about_name') : ''; $hPhone = pset('about_phone'); $hBook = pset('about_booking');
+    if ($hName !== '' || $hPhone !== '' || $hBook !== ''): ?>
+    <p class="uv-hero-person"><?php if ($hName !== ''): ?>Za službou stojí <a href="#kdo-za-tim-stoji"><?= e($hName) ?></a><?= pset('about_role') !== '' ? ', ' . e(pset('about_role')) : '' ?>.<?php endif ?>
+      <?php if ($hPhone !== ''): ?> Zavolejte: <a href="tel:<?= e(str_replace(' ', '', $hPhone)) ?>"><?= e($hPhone) ?></a><?php endif ?>
+      <?php if ($hBook !== ''): ?> <a href="<?= e($hBook) ?>" target="_blank" rel="noopener">Domluvit ukázku na 15 minut</a><?php endif ?></p>
+    <?php endif ?>
     <?php endif ?>
   </div>
 </section>
