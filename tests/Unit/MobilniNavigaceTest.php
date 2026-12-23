@@ -243,6 +243,17 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('body.in-admin main > .wrap.narrow { margin-inline: max(2rem, (100% - 1480px) / 2) auto; }', $css);
     }
 
+    /** Hlášení z iPhonu (23. 12. 2026): Safari po klepnutí do malého pole přiblížilo stránku a spodní lišta zmizela; asistent měl Odeslat pod lištou. */
+    public function testPhoneFieldsDoNotZoomAndAssistantIsAboveBar(): void
+    {
+        $css = (string) file_get_contents($this->root() . '/assets/style.css');
+        $this->assertStringContainsString('{ font-size: max(16px, 1em) !important; }', $css);
+        foreach (['layout', 'platform/site_layout', 'platform/layout', 'partner/layout', 'layout_bare'] as $l) {
+            $this->assertStringContainsString("asset('style.css')", (string) file_get_contents($this->root() . '/app/views/' . $l . '.php'), $l . ' pravidlo pro pole načítá');
+        }
+        $this->assertStringContainsString('body:has(.asst.is-open) > .app-bar { visibility: hidden; }', (string) file_get_contents($this->root() . '/assets/ds-app.css'));
+    }
+
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
     public function testMenuPagesHavePageHead(): void
     {

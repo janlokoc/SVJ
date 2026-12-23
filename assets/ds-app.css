@@ -141,6 +141,13 @@
 
   /* Plovoucí asistent a tlačítko nahoru stojí nad lištou */
   body:has(> .app-bar) :is(.asst:not(.is-open), .to-top) { bottom: calc(var(--app-bar) + .35rem); }
+  /* Otevřený asistent má spodek (pole a Odeslat) nad lištou; na telefonu je přes celou obrazovku a lišta se po tu dobu schová */
+  body:has(> .app-bar) .asst.is-open { bottom: calc(var(--app-bar) + .35rem); }
+  @media (max-width: 560px) {
+    body:has(.asst.is-open) > .app-bar { visibility: hidden; }
+    body:has(> .app-bar) .asst.is-open { bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); }
+    body:has(> .app-bar) .asst-panel { height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+  }
   /* Ukázka: proužek na jeden řádek, ať neodstrčí obsah */
   body:has(> .app-bar) .demo-bar { background: var(--band); color: var(--band-ink); }
   body:has(> .app-bar) .demo-bar .wrap { flex-wrap: nowrap; gap: .5rem; padding-block: .1rem .45rem; }

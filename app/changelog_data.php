@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.23.10', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Telefon: menu nemizí a asistent má tlačítko na očích', 'items' => [
+        ['fix', 'Na iPhonu se stránka po klepnutí do pole už sama nepřiblíží, takže spodní menu zůstane na místě.'],
+        ['fix', 'V AI asistentovi na telefonu už spodní menu nezakrývá pole pro otázku a tlačítko Odeslat.'],
+    ]],
     ['version' => '2026.12.23.9', 'date' => '2026-12-23', 'title' => 'Klidnější přechody mezi stránkami', 'items' => [
         ['fix', 'Uvítání po přihlášení a přechody mezi stránkami jsou pomalejší a na větší obrazovce už jen neprobliknou.'],
         ['fix', 'Vánoční světýlka na telefonu už při posunu stránky netáhnou přes obsah barevný pruh.'],

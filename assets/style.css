@@ -3390,3 +3390,10 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 /* Výstraha k tisku: nadpis dokumentu v míře dopisu, ne nadpisu stránky. */
 .print-doc h1.h3 { font-size: 1.35rem; line-height: 1.25; letter-spacing: -.02em; margin: 1.75rem 0 1rem; text-wrap: balance; }
 @media print { .print-doc h1.h3 { font-size: 15pt; } .print-doc .page-help { display: none !important; } }
+
+/* iPhone: do pole s písmem menším než 16 px Safari stránku samo přiblíží a spodní lišta zmizí mimo obrazovku (hlášení provozovatele 23. 12. 2026).
+   Přiblížení pak zůstane i na dalších stránkách. Větší pole (PIN, hledání) si svou velikost nechávají. Dvojí klepnutí (třeba na +) také nepřibližuje; prsty ano. */
+@media screen and (max-width: 1000px), screen and (pointer: coarse) {
+  :is(input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color]), select, textarea):not(.cin-confirm-form *, .search-form *) { font-size: max(16px, 1em) !important; }
+  html { touch-action: manipulation; }
+}
