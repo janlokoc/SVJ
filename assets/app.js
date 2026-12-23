@@ -2158,12 +2158,15 @@ document.querySelectorAll('[data-who]').forEach((box) => {
   });
 })();
 
-// Novinky po dnech: odkaz z obsahu (nebo adresa s kotvou) rozbalí sbalený den, na který míří.
+// Novinky po měsících: odkaz z obsahu (nebo adresa s kotvou) rozbalí sbalený měsíc či den, na který míří.
 (() => {
-  if (!document.querySelector('details.novinky-day')) return;
+  if (!document.querySelector('details.novinky-month')) return;
   const openTarget = () => {
     const d = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-    if (d && d.matches('details.novinky-day') && !d.open) { d.open = true; d.scrollIntoView(); }
+    if (!d || !d.matches('details.novinky-day, details.novinky-month')) return;
+    const month = d.closest('details.novinky-month');
+    if (month && !month.open) month.open = true;
+    d.scrollIntoView();
   };
   window.addEventListener('hashchange', openTarget);
   openTarget();

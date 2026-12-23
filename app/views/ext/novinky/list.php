@@ -1,34 +1,35 @@
 <?php /* Novinky / Co je nového: $rows (changelog), $admin (administrace domu), $unseen (kolik verzí bylo nových).
-   Po dnech (12/2026): vydání téhož dne je jeden blok, nahoře obsah po měsících, starší dny jsou sbalené na datum a názvy. */
-$days = changelog_days($rows, $admin ? (int) ($unseen ?? 0) : 0); ?>
+   Po měsících (12/2026): jeden blok na měsíc, v něm jeden blok na den (verze téhož dne jsou sloučené) – dny jsou vždy
+   rozepsané, nic se v nich nerozklikává (rozhodnutí provozovatele 23. 12. 2026). Sbalené jsou jen celé starší měsíce. */
+$months = changelog_months(changelog_days($rows, $admin ? (int) ($unseen ?? 0) : 0));
+$counts = fn(array $x) => implode(' · ', array_filter([$x['new'] ? changelog_count_label($x['new'], 'new') : '', $x['fix'] ? changelog_count_label($x['fix'], 'fix') : ''])); ?>
 <div class="wrap page narrow novinky">
   <?php if ($admin): ?><p class="crumbs"><a href="<?= url('/admin') ?>">← Přehled</a></p><?php endif ?>
   <header class="page-head"><h1><?= $admin ? 'Co je nového' : 'Novinky' ?></h1>
     <p class="lead">Nové funkce a opravy chyb. Aktuální verze <strong><?= e(app_version()) ?></strong>. Běžné úpravy nasazujeme bez výpadku; větší změny jen v ohlášeném servisním okně.</p></header>
   <p class="novinky-legend"><span><span class="novinky-kind novinky-new">Novinka</span> nová funkce</span> <span><span class="novinky-kind novinky-fix">Oprava</span> opravená chyba</span></p>
-  <?php if (count($days) > 1): ?>
+  <?php if (count($months) > 1): ?>
   <nav class="novinky-toc" aria-label="Na této stránce">
-    <h2 class="h-small">Na této stránce</h2>
-    <?php foreach (changelog_months($days) as $m): ?>
-    <div class="novinky-toc-month"><strong><?= e($m['label']) ?></strong>
-      <ul><?php foreach ($m['days'] as $d): ?><li><a href="#<?= e($d['id']) ?>"><?= (int) substr($d['date'], 8, 2) ?>. <?= (int) substr($d['date'], 5, 2) ?>.</a></li><?php endforeach ?></ul></div>
-    <?php endforeach ?>
+    <strong>Na této stránce</strong>
+    <ul><?php foreach ($months as $m): ?><li><a href="#<?= e($m['id']) ?>"><?= e($m['label']) ?></a></li><?php endforeach ?></ul>
   </nav>
   <?php endif ?>
-  <?php foreach ($days as $d): $titles = array_map(fn($r) => (string) $r['title'], $d['rows']); ?>
-  <details class="card novinky-rel novinky-day<?= $d['unseen'] ? ' is-new' : '' ?>" id="<?= e($d['id']) ?>"<?= $d['open'] ? ' open' : '' ?>>
+  <?php foreach ($months as $m): ?>
+  <details class="card novinky-rel novinky-month<?= $m['unseen'] ? ' is-new' : '' ?>" id="<?= e($m['id']) ?>"<?= $m['open'] ? ' open' : '' ?>>
     <summary>
-      <h2><?= e(cz_date($d['date'], true)) ?><?= $d['unseen'] ? ' <span class="tag">nové</span>' : '' ?></h2>
-      <span class="muted novinky-day-count"><?= e(implode(' · ', array_filter([$d['new'] ? changelog_count_label($d['new'], 'new') : '', $d['fix'] ? changelog_count_label($d['fix'], 'fix') : '']))) ?></span>
-      <span class="novinky-day-titles"><?= e(implode(' · ', $titles)) ?></span>
+      <h2><?= e($m['label']) ?><?= $m['unseen'] ? ' <span class="tag">nové</span>' : '' ?></h2>
+      <span class="muted novinky-count"><?= e($counts($m)) ?></span>
     </summary>
-    <?php foreach ($d['rows'] as $r): ?>
-    <section class="novinky-ver">
-      <h3><?= e($r['title']) ?><?= !empty($r['pending']) ? ' <span class="tag">jen na zkušebním webu</span>' : '' ?><?= !empty($r['is_new']) ? ' <span class="tag">nové</span>' : '' ?></h3>
-      <p class="muted">Verze <?= e($r['version']) ?></p>
+    <?php foreach ($m['days'] as $d): ?>
+    <section class="novinky-day" id="<?= e($d['id']) ?>">
+      <h3><?= e(cz_date($d['date'], true)) ?><?= $d['unseen'] ? ' <span class="tag">nové</span>' : '' ?></h3>
+      <p class="muted novinky-count"><?= e($d['versions']) ?> · <?= e($counts($d)) ?></p>
+      <?php foreach ($d['rows'] as $r): ?>
+      <h4><?= e($r['title']) ?><?= !empty($r['pending']) ? ' <span class="tag">jen na zkušebním webu</span>' : '' ?></h4>
       <ul class="novinky-items">
         <?php foreach ($r['items'] as [$kind, $text]): ?><li><span class="novinky-kind novinky-<?= e($kind) ?>"><?= e(CHANGELOG_KINDS[$kind] ?? $kind) ?></span> <?= e($text) ?></li><?php endforeach ?>
       </ul>
+      <?php endforeach ?>
     </section>
     <?php endforeach ?>
   </details>

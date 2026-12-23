@@ -134,32 +134,47 @@ final class NovinkyTest extends TestCase
         $this->assertIsBool(meeting_live_anywhere());
     }
 
-    /** Novinky po dnech: vydání téhož dne jsou jeden blok, jen poslední dny jsou rozbalené, nahoře je obsah po měsících. */
-    public function testChangelogIsGroupedByDayWithOlderDaysCollapsed(): void
+    /** Novinky po měsících: jeden blok na měsíc, verze téhož dne sloučené do jednoho bloku, dny rozepsané, sbalené jen celé starší měsíce. */
+    public function testChangelogIsGroupedByMonthWithSameDayVersionsMerged(): void
     {
         $rows = [
-            ['version' => '2026.12.22.2', 'date' => '2026-12-22', 'title' => 'B', 'items' => [['new', 'x'], ['fix', 'y']]],
+            ['version' => '2026.12.22.3', 'date' => '2026-12-22', 'title' => 'B', 'items' => [['new', 'x'], ['fix', 'y']]],
             ['version' => '2026.12.22.1', 'date' => '2026-12-22', 'title' => 'A', 'items' => [['new', 'x']]],
             ['version' => '2026.12.21.1', 'date' => '2026-12-21', 'title' => 'C', 'items' => [['fix', 'x']]],
-            ['version' => '2026.12.20.1', 'date' => '2026-12-20', 'title' => 'D', 'items' => [['new', 'x']]],
             ['version' => '2026.11.30.1', 'date' => '2026-11-30', 'title' => 'E', 'items' => [['new', 'x']]],
         ];
         $days = changelog_days($rows);
-        $this->assertSame(['2026-12-22', '2026-12-21', '2026-12-20', '2026-11-30'], array_column($days, 'date'));
-        $this->assertCount(2, $days[0]['rows']);
+        $this->assertSame(['2026-12-22', '2026-12-21', '2026-11-30'], array_column($days, 'date'));
+        $this->assertCount(2, $days[0]['rows'], 'verze téhož dne jsou jeden blok');
+        $this->assertSame('Verze 2026.12.22.1 až 2026.12.22.3', $days[0]['versions']);
+        $this->assertSame('Verze 2026.12.21.1', $days[1]['versions']);
         $this->assertSame([2, 1], [$days[0]['new'], $days[0]['fix']]);
-        $this->assertSame([true, false, false, false], array_column($days, 'open'), 'rozbalený je jen poslední den');
-        $this->assertTrue(changelog_days($rows, 5)[3]['open'], 'den s vydáním, které správce neviděl, je rozbalený');
-        $this->assertSame(['Prosinec 2026', 'Listopad 2026'], array_column(changelog_months($days), 'label'));
+
+        $months = changelog_months($days);
+        $this->assertSame(['Prosinec 2026', 'Listopad 2026'], array_column($months, 'label'));
+        $this->assertSame(['mesic-2026-12', 'mesic-2026-11'], array_column($months, 'id'));
+        $this->assertSame([true, false], array_column($months, 'open'), 'rozbalený je jen poslední měsíc');
+        $this->assertSame([2, 2], [$months[0]['new'], $months[0]['fix']]);
+        $seen = changelog_months(changelog_days($rows, 4));
+        $this->assertTrue($seen[1]['open'], 'měsíc s vydáním, které správce neviděl, je rozbalený');
         $this->assertSame(['1 novinka', '3 novinky', '5 novinek', '1 oprava', '2 opravy', '7 oprav'],
             [changelog_count_label(1, 'new'), changelog_count_label(3, 'new'), changelog_count_label(5, 'new'), changelog_count_label(1, 'fix'), changelog_count_label(2, 'fix'), changelog_count_label(7, 'fix')]);
-        $all = changelog_days(changelog());
-        $this->assertSame(count(changelog()), array_sum(array_map(fn($d) => count($d['rows']), $all)), 'žádné vydání se seskupením neztratí');
+        $all = changelog_months(changelog_days(changelog()));
+        $n = 0;
+        foreach ($all as $m) {
+            foreach ($m['days'] as $d) {
+                $n += count($d['rows']);
+            }
+        }
+        $this->assertSame(count(changelog()), $n, 'žádné vydání se seskupením neztratí');
 
         $view = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/novinky/list.php');
         $this->assertStringContainsString('aria-label="Na této stránce"', $view);
-        $this->assertStringContainsString('<details class="card novinky-rel novinky-day', $view);
+        $this->assertStringContainsString('<details class="card novinky-rel novinky-month', $view);
+        $this->assertStringContainsString('<section class="novinky-day"', $view, 'dny jsou rozepsané, nerozklikávají se');
+        $this->assertSame(1, substr_count($view, '<details'), 'sbalují se jen celé měsíce');
+        $this->assertStringNotContainsString("Verze <?= e(\$r['version'])", $view, 'jednotlivé verze dne nemají vlastní řádek');
         $this->assertStringContainsString('class="novinky-legend"', $view);
-        $this->assertStringContainsString("d.matches('details.novinky-day')", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'), 'odkaz z obsahu rozbalí sbalený den');
+        $this->assertStringContainsString("d.matches('details.novinky-day, details.novinky-month')", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'), 'odkaz z obsahu rozbalí sbalený měsíc i den');
     }
 }
