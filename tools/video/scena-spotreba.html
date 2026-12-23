@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Video Měsíční informace o spotřebě – scéna</title>
+<!--
+  Scéna videa 1920×1080 (stejný vzhled a postup jako scena.html). Nehraje se sama: sestavit.js volá window.render(t)
+  pro každý snímek. Obrázky jsou ze snimky-spotreba.js (window.SHOTS), čísla z fakta.json (window.FACTS).
+  Video je bez zvuku: co by říkal komentář, je velkým písmem ve scéně a naskakuje slovo po slově.
+-->
+<style>
+/* Nový vzhled služby (12/2026, „Velká typografie“): jedno písmo Inter, světle šedá plocha, černé písmo, barvu nese jen zelená služby. */
+@font-face { font-family: "Inter"; src: url("../../assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; src: url("../../assets/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { --bg: #f5f5f7; --surface: #fff; --ink: #1d1d1f; --muted: #6e6e73; --line: rgba(0, 0, 0, .1); --primary: #0f6b4f; --on-primary: #fff; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+body { font-family: "Inter", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+.scene { position: absolute; inset: 0; opacity: 0; background: var(--bg); }
+.abs { position: absolute; will-change: transform, opacity; }
+.kicker { font-weight: 600; font-size: 34px; letter-spacing: -.01em; color: var(--primary); }
+.head { font-weight: 600; font-size: 84px; line-height: 1.05; letter-spacing: -.04em; }
+.mark { color: var(--primary); }
+/* Zařízení */
+.tablet { width: 1180px; height: 820px; border-radius: 46px; background: #1d1d1f; padding: 26px; box-shadow: 0 50px 100px -30px rgba(0,0,0,.35); }
+.tablet .screen, .phone .screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 22px; background: var(--bg); }
+.phone { width: 430px; height: 900px; border-radius: 64px; background: #1d1d1f; padding: 18px; box-shadow: 0 50px 100px -30px rgba(0,0,0,.35); }
+.phone .screen { border-radius: 48px; }
+.screen img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+.card { background: var(--surface); border-radius: 28px; box-shadow: 0 0 0 1px var(--line), 0 40px 80px -30px rgba(0,0,0,.28); overflow: hidden; }
+.card img { display: block; width: 100%; }
+.tap { width: 120px; height: 120px; border-radius: 50%; border: 8px solid var(--primary); background: rgba(15, 107, 79, .14); }
+.pill { display: inline-flex; align-items: center; gap: 18px; padding: 22px 40px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: 44px; letter-spacing: -.02em; }
+.pill svg { width: 48px; height: 48px; }
+.counter { font-weight: 600; font-size: 220px; line-height: .9; letter-spacing: -.05em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.counter small { font-size: 90px; letter-spacing: -.03em; }
+.counter + .sub { margin-top: 26px; }
+.sub { font-size: 38px; font-weight: 500; letter-spacing: -.015em; color: var(--muted); }
+.say { font-size: 52px; font-weight: 500; line-height: 1.16; letter-spacing: -.025em; color: var(--muted); }
+.say .mark { font-weight: 600; }
+/* Závěr: plná zelená plocha, bílé písmo. */
+.cardfit { overflow: hidden; }
+#s5 { background: var(--primary); color: var(--on-primary); }
+.brand { display: flex; align-items: center; gap: 34px; }
+.brand svg { width: 140px; height: 102px; fill: var(--on-primary); }
+.brand b { font-size: 124px; font-weight: 600; letter-spacing: -.045em; }
+.url { display: inline-block; font-size: 60px; font-weight: 600; letter-spacing: -.03em; color: var(--primary); background: var(--on-primary); padding: 20px 52px; border-radius: 999px; }
+.w { display: inline-block; white-space: pre; will-change: transform, opacity; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- 1: Hák -->
+  <section class="scene" id="s1">
+    <div class="abs" id="s1a" style="left:150px;top:230px;width:1600px"><p class="kicker" style="font-size:44px">Informace o spotřebě tepla a teplé vody</p></div>
+    <h1 class="abs head" id="s1b" style="left:142px;top:320px;width:1700px;font-size:210px;line-height:1">Každý měsíc.</h1>
+    <h1 class="abs head" id="s1c" style="left:142px;top:540px;width:1700px;font-size:210px;line-height:1">Bez <span class="mark">práce navíc.</span></h1>
+  </section>
+  <!-- 2: Soubor od odečtové firmy -->
+  <section class="scene" id="s2">
+    <div class="abs card cardfit" id="s2card" style="left:780px;top:90px;width:1040px;height:860px"><img id="s2a" alt=""><img id="s2b" alt="" style="position:absolute;left:0;top:0;opacity:0"></div>
+    <div class="abs card" id="s2sum" style="left:840px;top:760px;width:1040px;opacity:0"><img id="s2sumimg" alt=""></div>
+    <div class="abs" id="s2k" style="left:110px;top:130px"><p class="kicker">Data od odečtové firmy</p></div>
+    <h1 class="abs head" id="s2h" style="left:110px;top:190px;width:640px;font-size:80px">Nahrajete jeden soubor.</h1>
+    <p class="abs say" id="s2say" style="left:110px;top:390px;width:620px">Web zkontroluje každý řádek.</p>
+    <div class="abs" id="s2c" style="left:110px;top:560px"><div class="counter" style="font-size:180px"><span id="s2num">0</span></div><p class="sub">odečtů v pořádku</p></div>
+    <div class="abs" id="s2ok" style="left:110px;top:840px"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Uloženo</span></div>
+  </section>
+  <!-- 3: Obyvatelé -->
+  <section class="scene" id="s3">
+    <div class="abs phone" id="s3ph" style="left:140px;top:90px"><div class="screen"><img id="s3a" alt=""></div></div>
+    <div class="abs" id="s3k" style="left:690px;top:120px"><p class="kicker">Obyvatelé</p></div>
+    <h1 class="abs head" id="s3h" style="left:690px;top:180px;width:1150px">Každý vidí svou spotřebu.</h1>
+    <p class="abs say" id="s3say" style="left:690px;top:395px;width:1150px">E-mail s&nbsp;odkazem odejde <span class="mark">všem najednou.</span></p>
+    <div class="abs card" id="s3card" style="left:690px;top:560px;width:1120px;padding:14px 10px"><img id="s3res" alt=""></div>
+    <div class="abs" id="s3ok" style="left:690px;top:760px"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="s3n"></span></span></div>
+  </section>
+  <!-- 4: Doklad -->
+  <section class="scene" id="s4">
+    <div class="abs card" id="s4zap" style="left:110px;top:150px;width:1040px;padding:26px 30px;background:var(--bg)"><img id="s4img" alt=""></div>
+    <div class="abs" id="s4k" style="left:1220px;top:150px"><p class="kicker">Doklad pro kontrolu</p></div>
+    <h1 class="abs head" id="s4h" style="left:1220px;top:210px;width:640px;font-size:76px">Komu a kdy informace odešla.</h1>
+    <p class="abs say" id="s4say" style="left:1220px;top:560px;width:640px">A kdo si ji <span class="mark">otevřel.</span></p>
+  </section>
+  <!-- 5: Výzva -->
+  <section class="scene" id="s5">
+    <div class="abs brand" id="s5b" style="left:0;width:1920px;top:260px;justify-content:center"><svg viewBox="0 0 44 32"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg><b>Společný WEB</b></div>
+    <p class="abs sub" id="s5t" style="left:0;width:1920px;top:480px;text-align:center;font-size:60px;color:rgba(255,255,255,.86)">Vyzkoušejte ukázku na</p>
+    <div class="abs" id="s5u" style="left:0;width:1920px;top:660px;text-align:center"><span class="url">spolecnyweb.cz</span></div>
+  </section>
+</div>
+<script>
+// ---------- Pomocné funkce animace ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = (id) => document.getElementById(id);
+const set = (id, { x = 0, y = 0, s = 1, o = 1, r = 0 } = {}) => { const el = $(id); el.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`; el.style.opacity = o; };
+// Vstup prvku: vyjede o kus zespodu / z boku a zprůhlední se.
+const enter = (id, t, at, { dx = 0, dy = 60, d = .5, s0 = 1 } = {}) => { const p = easeOut(prog(t, at, d)); set(id, { x: dx * (1 - p), y: dy * (1 - p), s: s0 + (1 - s0) * p, o: p }); };
+const pop = (id, t, at, d = .45) => { const p = prog(t, at, d); set(id, { s: p === 0 ? .6 : .6 + .4 * back(p), o: clamp(p * 3) }); };
+
+// Rozdělí text prvku na slova (zvýrazněný úsek zůstane celý), aby šla animovat jednotlivě.
+function wordify(id) {
+  const el = $(id); const parts = [];
+  [...el.childNodes].forEach((n) => {
+    if (n.nodeType === 3) n.textContent.split(/(?<= )/).filter((x) => x !== '').forEach((w) => { const s = document.createElement('span'); s.className = 'w'; s.textContent = w; parts.push(s); });
+    else { n.classList.add('w'); parts.push(n); }
+  });
+  el.replaceChildren(...parts);
+}
+// Okamžiky, kdy něco naskočí – sestavit.js je předá hudbě (hudba.py), aby zazněly do rytmu. Klíč = čas, hodnota = druh.
+window.CUES = {};
+const cue = (at, kind) => { window.CUES[at.toFixed(3)] = kind; };
+// Slova naskakují zespodu jedno po druhém (v tiché verzi po osminách taktu 120 BPM).
+function words(id, t, at, per = .25) {
+  $(id).querySelectorAll('.w').forEach((w, i) => { cue(at + i * per, 'w'); const p = easeOut(prog(t, at + i * per, .38)); w.style.opacity = p; w.style.transform = `translateY(${(1 - p) * 46}px)`; });
+}
+
+
+let READY = false;
+function prepare() {
+  READY = true;
+  ['s1b', 's1c', 's2h', 's2say', 's3h', 's3say', 's4h', 's4say', 's5t'].forEach(wordify);
+  const S = window.SHOTS, F = window.FACTS;
+  $('s2a').src = S + '/nahrat-1.png'; $('s2b').src = S + '/nahrat-2.png'; $('s2sumimg').src = S + '/stav.png';
+  $('s3a').src = S + '/mobil-spotreba.png'; $('s3res').src = S + '/odeslano.png'; $('s4img').src = S + '/doklad.png';
+  $('s3n').textContent = 'Odesláno ' + F.mails + ' e-mailů';
+}
+
+window.render = (t) => {
+  const T = window.TIMELINE;   // [{start, end}] pro 5 scén
+  const F = window.FACTS;
+  if (!READY) prepare();
+  T.forEach((sc, i) => {
+    const el = $('s' + (i + 1));
+    // Přechod: nová scéna se během 0,35 s vysune zprava přes předchozí.
+    const pin = i === 0 ? 1 : easeInOut(prog(t, sc.start, .35));
+    const pout = i === T.length - 1 ? 0 : easeInOut(prog(t, T[i + 1].start, .35));
+    const vis = t >= sc.start - .01 && t < (T[i + 1] ? T[i + 1].start + .36 : 1e9);
+    el.style.opacity = vis ? 1 : 0;
+    el.style.transform = `translateX(${(1 - pin) * 1920 - pout * 500}px) scale(${1 - pout * .06})`;
+    el.style.filter = pout > 0 ? `brightness(${1 - pout * .5})` : '';
+    el.style.zIndex = i;
+  });
+  // ----- 1: Hák -----
+  let a = T[0].start;
+  enter('s1a', t, a + .1, { dy: 30 });
+  words('s1b', t, a + .5); words('s1c', t, a + 1.5); cue(a + 2, 'pop');
+  // ----- 2: Soubor od odečtové firmy: formulář → kontrola řádků → uloženo -----
+  a = T[1].start;
+  const pc = easeOut(prog(t, a, .6));
+  set('s2card', { x: 300 * (1 - pc), s: 1 + Math.max(0, t - a) * .004, o: pc });
+  $('s2b').style.opacity = easeInOut(prog(t, a + 2, .35));   // po nahrání: náhled s kontrolou
+  enter('s2k', t, a + .15, { dy: 30 });
+  words('s2h', t, a + .5); words('s2say', t, a + 2);
+  enter('s2c', t, a + 2, { dy: 40 });
+  $('s2num').textContent = String(Math.round(F.rows * easeOut(prog(t, a + 2.1, 1.2))));
+  cue(a + 2, 'pop');
+  pop('s2sum', t, a + 4, .5); pop('s2ok', t, a + 4.5); cue(a + 4, 'pop'); cue(a + 4.5, 'big');
+  // ----- 3: Obyvatelé: spotřeba v telefonu a odeslané upozornění -----
+  a = T[2].start;
+  enter('s3ph', t, a + .1, { dy: 200, d: .6 });
+  enter('s3k', t, a + .2, { dy: 30 });
+  words('s3h', t, a + .5); words('s3say', t, a + 2.5);
+  enter('s3card', t, a + 3.5, { dx: 200, dy: 0, d: .55 }); cue(a + 3.5, 'pop');
+  pop('s3ok', t, a + 4.5); cue(a + 4.5, 'big');
+  // ----- 4: Doklad o doručení -----
+  a = T[3].start;
+  enter('s4zap', t, a + .1, { dy: 140, d: .55 });
+  if (t >= a + .7) set('s4zap', { s: 1 + easeInOut(prog(t, a + .9, 2.2)) * .04 });   // pomalé přiblížení celé karty
+  enter('s4k', t, a + .2, { dy: 30 });
+  words('s4h', t, a + .5); words('s4say', t, a + 3); cue(a + 3.5, 'big');
+  // ----- 5: Výzva -----
+  a = T[4].start;
+  pop('s5b', t, a, .55);
+  words('s5t', t, a + 1); cue(a + 2, 'big');
+  pop('s5u', t, a + 2, .5);
+};
+</script>
+</body>
+</html>

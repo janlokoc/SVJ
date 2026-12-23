@@ -1866,7 +1866,7 @@ document.addEventListener('click', (ev) => {
 // Soubor se stahuje až při zobrazení. Video leží nad obrázkem posledního snímku a ukáže se (is-on) teprve když opravdu
 // hraje – dokud se načítá nebo když ho prohlížeč nepřehraje, zůstane vidět obrázek. Kdo chce omezit pohyb, vidí jen obrázek.
 (() => {
-  const vids = document.querySelectorAll('video[data-tile-anim]');
+  const vids = document.querySelectorAll('video[data-tile-anim], video[data-lazy-video]');   // data-lazy-video = videa postupů níž na stránce (app/views/platform/_video.php)
   if (!vids.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   vids.forEach((v) => {
     v.addEventListener('playing', () => v.classList.add('is-on'));
@@ -1882,7 +1882,7 @@ document.addEventListener('click', (ev) => {
 // Video na úvodní stránce služby: bez zvuku se přehrává samo (jen když návštěvník nechce omezit pohyb);
 // tlačítko ho pustí od začátku se zvukem a s ovládáním.
 (() => {
-  const v = document.querySelector('video[data-promo-video][autoplay]');
+  const v = document.querySelector('video[data-promo-video][autoplay]');   // na stránce je nejvýš jedno samo se přehrávající video
   if (!v) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
   const btn = document.querySelector('[data-promo-sound]');

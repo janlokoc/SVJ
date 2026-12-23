@@ -54,7 +54,7 @@ final class PromoVideoTest extends TestCase
         $this->assertStringContainsString("promo_video_ready()", $land);
         $this->assertStringContainsString('_video.php', $land);
         $area = (string) file_get_contents($this->root . '/app/views/ext/oblasti/area.php');
-        $this->assertStringContainsString("\$slug === 'rozhodovani' && promo_video_ready()", $area);
+        $this->assertStringContainsString("\$areaVideo = ['rozhodovani' => 'shromazdeni', 'technicka-sprava' => 'zavada'][\$slug] ?? '';", $area);
         $this->assertStringContainsString("platform/_video.php'", $area);
         $js = (string) file_get_contents($this->root . '/assets/app.js');
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $js, 'kdo nechce pohyb, video se samo nespustí');

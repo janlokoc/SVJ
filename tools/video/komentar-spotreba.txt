@@ -1,0 +1,5 @@
+Informace o spotřebě tepla a teplé vody: každý měsíc a bez práce navíc.
+Nahrajete jeden soubor od odečtové firmy a web zkontroluje každý řádek.
+Každý obyvatel vidí svou spotřebu po měsících a e-mail s odkazem odejde všem najednou.
+Výbor má doklad, komu a kdy informace odešla a kdo si ji otevřel.
+Vyzkoušejte ukázku na spolecnyweb.cz.

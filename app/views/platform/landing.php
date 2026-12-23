@@ -149,6 +149,9 @@ $tiles = [
       <li><h3>Web hned běží</h3><p>Nic se neinstaluje. Jednotky, vlastníky a podíly načtete z katastru najednou.</p></li>
       <li><h3>Pozvete sousedy</h3><p>Pozvánku pošlete e-mailem, každý si nastaví vlastní heslo.</p></li>
     </ol>
+    <?php if (promo_video_ready('zalozeni')): /* celé založení ve 26 sekundách (tools/video/snimky-zalozeni.js); stáhne se, až na něj návštěvník dojede */ ?>
+    <div class="uv-video uv-video-flow"><?php $videoName = 'zalozeni'; $videoLazy = true; include __DIR__ . '/_video.php'; ?></div>
+    <?php endif ?>
     <?php if ($demo): ?><p class="uv-center"><a class="uv-link" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a></p><?php endif ?>
   </div>
 </section>

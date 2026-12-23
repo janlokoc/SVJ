@@ -16,16 +16,19 @@ const path = require('path');
 
 const SHOTS = path.resolve(process.argv[2] || '');
 const OUT = path.resolve(process.argv[3] || '');
+// Které video: bez 3. argumentu Shromáždění (scena.html, komentar.txt), jinak scena-<název>.html a komentar-<název>.txt.
+const NAME = /^[a-z-]+$/.test(process.argv[4] || '') ? process.argv[4] : 'shromazdeni';
+const FILE = (base, ext) => path.join(__dirname, NAME === 'shromazdeni' ? `${base}.${ext}` : `${base}-${NAME}.${ext}`);
 const VOICE = process.env.PIPER_VOICE;
 const GVOICE = process.env.GOOGLE_TTS_VOICE;
 const SILENT = !VOICE && !GVOICE && process.env.TICHE === '1';
 const FPS = 30;
 if (!fs.existsSync(path.join(SHOTS, 'fakta.json')) || !process.argv[3] || !(VOICE || GVOICE || SILENT)) {
-  console.error('Použití: GOOGLE_TTS_VOICE=cs-CZ-… | PIPER_VOICE=…/cs_CZ-jirka-medium.onnx | TICHE=1 node tools/video/sestavit.js <snímky> <výstup>'); process.exit(1);
+  console.error('Použití: GOOGLE_TTS_VOICE=cs-CZ-… | PIPER_VOICE=…/cs_CZ-jirka-medium.onnx | TICHE=1 node tools/video/sestavit.js <snímky> <výstup> [název]'); process.exit(1);
 }
 fs.mkdirSync(OUT, { recursive: true });
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'svj-video-sestava-'));
-const lines = fs.readFileSync(path.join(__dirname, 'komentar.txt'), 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+const lines = fs.readFileSync(FILE('komentar', 'txt'), 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
 const dur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim());
 
 // Google TTS přes curl (respektuje proxy prostředí, které doplní klíč); výsledek je WAV (LINEAR16).
@@ -72,7 +75,7 @@ if (!SILENT) execFileSync('ffmpeg', ['-y', '-v', 'error', ...parts.flatMap((p) =
 (async () => {
   const b = await chromium.launch();
   const page = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
-  await page.goto('file://' + path.join(__dirname, 'scena.html'));
+  await page.goto('file://' + FILE('scena', 'html'));
   await page.evaluate(([tl, facts, shots, silent]) => { window.TIMELINE = tl; window.FACTS = facts; window.SHOTS = 'file://' + shots; window.SILENT = silent; }, [timeline, JSON.parse(fs.readFileSync(path.join(SHOTS, 'fakta.json'), 'utf8')), SHOTS, SILENT]);
   await page.evaluate(() => document.fonts.ready);
   const frames = Math.ceil(TOTAL * FPS);
@@ -91,22 +94,22 @@ if (!SILENT) execFileSync('ffmpeg', ['-y', '-v', 'error', ...parts.flatMap((p) =
   const music = SILENT && process.env.HUDBA === '1';
   // Plakát (než se video načte): závěr scény s prezencí – je vidět, o čem video je.
   await page.evaluate((tt) => window.render(tt), timeline[1].end - .3);
-  await page.screenshot({ path: path.join(OUT, 'shromazdeni.jpg'), type: 'jpeg', quality: 82 });
+  await page.screenshot({ path: path.join(OUT, NAME + '.jpg'), type: 'jpeg', quality: 82 });
   await b.close();
 
   const inFrames = ['-framerate', String(FPS), '-i', path.join(WORK, 'f%05d.jpg')];
   const mute = SILENT && !music;
   const aIn = mute ? [] : ['-i', audio];
   execFileSync('ffmpeg', ['-y', '-v', 'error', ...inFrames, ...aIn, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
-    ...(mute ? ['-an'] : ['-c:a', 'aac', '-b:a', '128k', '-shortest']), path.join(OUT, 'shromazdeni.mp4')]);
+    ...(mute ? ['-an'] : ['-c:a', 'aac', '-b:a', '128k', '-shortest']), path.join(OUT, NAME + '.mp4')]);
   execFileSync('ffmpeg', ['-y', '-v', 'error', ...inFrames, ...aIn, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '4',
-    ...(mute ? ['-an'] : ['-c:a', 'libopus', '-b:a', '96k', '-shortest']), path.join(OUT, 'shromazdeni.webm')]);
+    ...(mute ? ['-an'] : ['-c:a', 'libopus', '-b:a', '96k', '-shortest']), path.join(OUT, NAME + '.webm')]);
   // Údaje pro web (app/views/platform/_video.php): má video zvuk a jak je dlouhé.
-  fs.writeFileSync(path.join(OUT, 'shromazdeni.json'), JSON.stringify({ zvuk: !mute, hlas: !SILENT, delka: Math.round(TOTAL) }) + '\n');
+  fs.writeFileSync(path.join(OUT, NAME + '.json'), JSON.stringify({ zvuk: !mute, hlas: !SILENT, delka: Math.round(TOTAL) }) + '\n');
   // Titulky (pro zvuk vypnutý i pro neslyšící).
   const ts = (s) => new Date(Math.max(0, s) * 1000).toISOString().slice(11, 23);
-  if (SILENT) fs.rmSync(path.join(OUT, 'shromazdeni.vtt'), { force: true });   // titulky jsou přímo v obraze
-  else fs.writeFileSync(path.join(OUT, 'shromazdeni.vtt'), 'WEBVTT\n\n' + timeline.map((x) => `${ts(x.voice)} --> ${ts(x.voice + x.d + .2)}\n${x.text}`).join('\n\n') + '\n');
+  if (SILENT) fs.rmSync(path.join(OUT, NAME + '.vtt'), { force: true });   // titulky jsou přímo v obraze
+  else fs.writeFileSync(path.join(OUT, NAME + '.vtt'), 'WEBVTT\n\n' + timeline.map((x) => `${ts(x.voice)} --> ${ts(x.voice + x.d + .2)}\n${x.text}`).join('\n\n') + '\n');
   fs.rmSync(WORK, { recursive: true, force: true });
   console.log(`Hotovo: ${OUT} (${TOTAL.toFixed(1)} s)`);
 })();

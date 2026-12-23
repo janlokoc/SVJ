@@ -711,15 +711,22 @@ function platform_llms_txt(): string
     return $out;
 }
 /** sitemap.xml s veřejnými stránkami služby. */
-/** Je video „Shromáždění“ zveřejněné? Řídí se jen tím, zda jsou jeho soubory v assets/landing/video (tools/video). */
-function promo_video_ready(): bool
+/** Videa služby (tools/video): název souboru => o čem video je (popis pro čtečky). Každé ukazuje jeden postup od začátku do konce. */
+const PROMO_VIDEOS = [
+    'shromazdeni' => 'shromáždění vlastníků se Společným WEBem – prezence, hlasování a zápis',
+    'spotreba' => 'měsíční informace o spotřebě tepla a teplé vody – soubor od odečtové firmy, upozornění obyvatelům a doklad o doručení',
+    'zalozeni' => 'založení webu – nalezení společenství v rejstříku, účet správce a hotový web domu',
+    'zavada' => 'závada v domě – obyvatel ji nahlásí z telefonu, výbor ji jedním klepnutím vyřeší a obyvatel vidí výsledek',
+];
+/** Je video zveřejněné? Řídí se jen tím, zda jsou jeho soubory v assets/landing/video (tools/video). Bez názvu video „Shromáždění“. */
+function promo_video_ready(string $name = 'shromazdeni'): bool
 {
-    return is_file(__DIR__ . '/../assets/landing/video/shromazdeni.mp4');
+    return isset(PROMO_VIDEOS[$name]) && is_file(__DIR__ . '/../assets/landing/video/' . $name . '.mp4');
 }
 /** Údaje o videu z tools/video (shromazdeni.json): má zvuk (hudbu či hlas), má namluvený komentář a jak je dlouhé (v sekundách). */
-function promo_video_meta(): array
+function promo_video_meta(string $name = 'shromazdeni'): array
 {
-    $m = json_decode((string) @file_get_contents(__DIR__ . '/../assets/landing/video/shromazdeni.json'), true);
+    $m = isset(PROMO_VIDEOS[$name]) ? json_decode((string) @file_get_contents(__DIR__ . '/../assets/landing/video/' . $name . '.json'), true) : null;
     return ['zvuk' => (bool) ($m['zvuk'] ?? false), 'hlas' => (bool) ($m['hlas'] ?? false), 'delka' => (int) ($m['delka'] ?? 30)];
 }
 function platform_sitemap_xml(): string

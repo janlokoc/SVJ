@@ -10,7 +10,10 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
 ?>
 <nav class="wrap area-crumbs" aria-label="Kde jste"><a href="<?= url('/funkce') ?>">Funkce</a><span aria-hidden="true">›</span><span aria-current="page"><?= e($aTitle) ?></span></nav>
 <section class="area-hero ds-pruh">
-  <div class="wrap<?= $shot || ($slug === 'rozhodovani' && promo_video_ready()) ? ' area-hero-grid' : '' ?>">
+  <?php /* Video postupu místo snímku: Rozhodování = shromáždění (12/2026), Technická správa = závada od nahlášení po vyřešení. */
+  $areaVideo = ['rozhodovani' => 'shromazdeni', 'technicka-sprava' => 'zavada'][$slug] ?? '';
+  $areaVideo = $areaVideo !== '' && promo_video_ready($areaVideo) ? $areaVideo : ''; ?>
+  <div class="wrap<?= $shot || $areaVideo !== '' ? ' area-hero-grid' : '' ?>">
     <div class="area-hero-text">
       <h1><?= e($aTitle) ?></h1>
       <p class="lpx-lead"><?= e($aLead) ?></p>
@@ -18,8 +21,8 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
       <div class="actions"><?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?>
         <?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div>
     </div>
-    <?php if ($slug === 'rozhodovani' && promo_video_ready()): /* video o shromáždění patří sem, ne na úvodní stránku (12/2026) */ ?>
-    <?php include __DIR__ . '/../../platform/_video.php'; ?>
+    <?php if ($areaVideo !== ''): ?>
+    <?php $videoName = $areaVideo; include __DIR__ . '/../../platform/_video.php'; ?>
     <?php elseif ($shot): ?>
     <figure class="lpx-browser"><div class="lpx-bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="<?= asset('help/' . $aShot) ?>" alt="<?= e($aShotAlt) ?>" loading="eager"><figcaption class="sr-only"><?= e($aShotAlt) ?> (snímek ze skutečné aplikace)</figcaption></figure>
     <?php endif ?>

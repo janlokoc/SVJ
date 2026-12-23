@@ -1,0 +1,5 @@
+Závady v domě: nahlášeno a vyřešeno.
+Obyvatel závadu nahlásí z telefonu a výbor o ní hned dostane e-mail.
+Výbor ji jedním klepnutím označí za vyřešenou, nebo ji přiřadí řešiteli a dá jí termín.
+Soused vidí, jak to dopadlo: stav každého hlášení má na webu domu.
+Vyzkoušejte ukázku na spolecnyweb.cz.

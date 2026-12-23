@@ -45,6 +45,9 @@ $std = edition_price('standard');
       <li><strong>Spotřeba se spočítá sama.</strong> Každý obyvatel po přihlášení vidí spotřebu své jednotky po měsících u každého měřidla – na počítači i v telefonu. Cizí jednotky nevidí.</li>
       <li><strong>Upozornění odejde samo.</strong> Když správce webu zapne automatické upozorňování, pátý den v měsíci dostanou obyvatelé e-mail (a kdo chce, upozornění do telefonu), že je informace za minulý měsíc na webu. Web si zaznamená, kdy a kolika lidem upozornění odešlo.</li>
     </ol>
+    <?php if (promo_video_ready('spotreba')): /* celý postup ve 26 sekundách (tools/video/snimky-spotreba.js) */ ?>
+    <div class="lpx-video-flow"><?php $videoName = 'spotreba'; $videoLazy = true; include __DIR__ . '/../../platform/_video.php'; ?></div>
+    <?php endif ?>
     <p>Nahrání souboru od odečtové firmy, spotřeba pro obyvatele a měsíční upozornění s dokladem o doručení jsou <strong>ve všech edicích, i ve Zdarma</strong>. Automatický příjem dat od odečtové firmy a upozornění na neobvyklou spotřebu (únik vody) přidává edice <strong>Standard</strong> za <?= money_czk($std) ?> ročně <small class="vat-tag">bez DPH</small><?= price_size_note('standard') !== '' ? ' (' . e(price_size_note('standard')) . ')' : '' ?>; můžete ji <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet.</p>
     <p class="lpx-fineprint">Co musíte zařídit Vy: dálkově odečitatelná měřidla a smlouvu s odečtovou firmou (data o spotřebě dodává ona), a s obyvateli dohodu, že informace dostávají na webu – nejlépe usnesením nebo souhlasem při registraci. Web data přijme, ukáže a obyvatele upozorní.</p>
   </div>

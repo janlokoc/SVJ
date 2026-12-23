@@ -2826,6 +2826,8 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .lpx-video-bar[hidden], .lpx-video-bar [hidden] { display: none; }
 .lpx-video-wrap { max-width: 64rem; }
 .lpx-video-page { margin: 1.5rem 0 1.8rem; }
+/* Video jednoho postupu uvnitř stránky (měsíční informace, založení webu, závada). */
+.lpx-video-flow { max-width: 56rem; margin: 2rem auto; }
 
 /* Úvod s videem: tři kroky shromáždění pod videem (navazují na to, co video ukázalo). */
 .lpx-video-label { font-weight: 700; margin-right: auto; }

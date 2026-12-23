@@ -150,6 +150,7 @@
 .uv-video .lpx-video video { border-radius: var(--radius-lg, 28px); box-shadow: none; }
 .uv-bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; margin-top: 4rem; }
 .uv-video + .uv-bento { margin-top: 1.25rem; }
+.uv-video-flow { margin-top: 2.5rem; }
 .uv-tile { display: flex; flex-direction: column; min-width: 0; padding: 2.5rem 2.5rem 0; overflow: hidden; border-radius: var(--radius-lg, 28px); background: var(--surface); scroll-margin-top: 5rem; }
 .uv-tile.is-wide { grid-column: span 4; }
 .uv-tile.is-phone { grid-column: span 2; }
