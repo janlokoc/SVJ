@@ -72,6 +72,8 @@ return [
     'Výbor SVJ' => 'Association committee',
     'Správa a účetnictví' => 'Management and accounting',
     'Havarijní servis' => 'Emergency service',
+    'Vítejte doma' => 'Welcome home',
+    'Přihlásit se bez hesla, odkazem' => 'Sign in without a password, by link',
     'Přihlášení' => 'Sign in',
     'Pro obyvatele domu a členy výboru.' => 'For residents and committee members.',
     'E-mail' => 'E-mail',

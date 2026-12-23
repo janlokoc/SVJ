@@ -2240,8 +2240,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const anon = async () => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' }); await offline(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); return p; };
       const lp = await anon(); await lp.goto(T + '/prihlaseni');
       const btns = await lp.$$eval('.sso-btn', (x) => x.map((y) => y.textContent.trim()));
-      check(btns.join('|') === 'Přihlásit přes Google|Přihlásit přes Microsoft|Přihlásit přes Facebook', 'tlačítka pod formulářem: ' + btns);
-      await shot(lp.locator('main form').first().locator('xpath=..'), 'sso-1-prihlaseni.jpg', 1600);
+      check(btns.join('|') === 'Přihlásit přes Google|Přihlásit přes Facebook|Přihlásit přes Microsoft', 'tlačítka pod formulářem: ' + btns);
+      await lp.waitForTimeout(2200);   // úvodní pohyb přihlašovací obrazovky
+      await shot(lp.locator('.auth-stage'), 'sso-1-prihlaseni.jpg', 1600);
       // Přesměrování k poskytovateli: adresu zachytíme z požadavku prohlížeče (cizí web se neotevře – prohlížeč ho nenajde).
       // Cizí web se nenajde a prohlížeč skončí na své chybové stránce: počkáme, až tam opravdu je – jinak ta navigace přeruší další goto.
       const leave = async (page, re, click) => { const [r] = await Promise.all([page.waitForRequest(re), click()]); await page.waitForURL(/^chrome-error:/, { timeout: 8000 }).catch(() => {}); await page.waitForLoadState().catch(() => {}); return new URL(r.url()); };

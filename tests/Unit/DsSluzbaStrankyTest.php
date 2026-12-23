@@ -16,7 +16,7 @@ final class DsSluzbaStrankyTest extends TestCase
     /** Šablony vnitřních stránek, které mají vlastní záhlaví (nadpis + úvod). */
     private const HEADS = [
         'platform/features', 'platform/pricing', 'platform/for_managers', 'platform/partner_request', 'platform/message',
-        'platform/login_pick', 'platform/signup_done', 'platform/signup_prep', 'platform/_feature',
+        'platform/signup_done', 'platform/signup_prep', 'platform/_feature',
         'ext/oblasti/area', 'ext/oblasti/about', 'ext/oblasti/why', 'ext/oblasti/duties',
         'ext/pruvodce/index', 'ext/pruvodce/article', 'ext/moda/security', 'ext/api/docs',
         'ext/pricing/ai', 'ext/pricing/consumption', 'ext/pricing/compare', 'ext/pricing/referral', 'ext/pricing/program',

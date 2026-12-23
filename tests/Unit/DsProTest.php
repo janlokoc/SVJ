@@ -94,14 +94,14 @@ final class DsProTest extends TestCase
         $this->assertStringContainsString('class="mfunnel-row', $this->file('app/views/ext/navstevnost/console.php'));
     }
 
-    /** Přihlášení portálu i konzole: jeden sloupec bez karty, velký nadpis. */
+    /** Přihlášení portálu i konzole: společná přihlašovací obrazovka (viz PrihlaseniVzhledTest). */
     public function testLoginIsOneCalmColumn(): void
     {
         $css = $this->file('assets/ds-pro.css');
         $this->assertStringContainsString('.pro-shell .auth-card { width: min(100%, 420px); padding: 0; background: transparent; border: 0; box-shadow: none;', $css);
         $this->assertMatchesRegularExpression('~\.pro-shell \.auth-card h1 \{ font-size: clamp\(2\.4rem~', $css);
         foreach (['app/views/partner/login.php', 'app/views/platform/login.php', 'app/views/platform/recover.php'] as $f) {
-            $this->assertStringContainsString('auth-card', $this->file($f), $f);
+            $this->assertStringContainsString('_auth_open.php', $this->file($f), $f);
         }
     }
 }

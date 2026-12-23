@@ -72,6 +72,8 @@ return [
     'Výbor SVJ' => 'Výbor spoločenstva',
     'Správa a účetnictví' => 'Správa a účtovníctvo',
     'Havarijní servis' => 'Havarijný servis',
+    'Vítejte doma' => 'Vitajte doma',
+    'Přihlásit se bez hesla, odkazem' => 'Prihlásiť sa bez hesla, odkazom',
     'Přihlášení' => 'Prihlásenie',
     'Pro obyvatele domu a členy výboru.' => 'Pre obyvateľov domu a členov výboru.',
     'E-mail' => 'E-mail',

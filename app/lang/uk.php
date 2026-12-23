@@ -72,6 +72,8 @@ return [
     'Výbor SVJ' => 'Комітет об’єднання',
     'Správa a účetnictví' => 'Управління та бухгалтерія',
     'Havarijní servis' => 'Аварійна служба',
+    'Vítejte doma' => 'Ласкаво просимо додому',
+    'Přihlásit se bez hesla, odkazem' => 'Увійти без пароля, за посиланням',
     'Přihlášení' => 'Вхід',
     'Pro obyvatele domu a členy výboru.' => 'Для мешканців будинку та членів комітету.',
     'E-mail' => 'Електронна пошта',

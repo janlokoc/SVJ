@@ -79,7 +79,7 @@ final class ModISsoFlowTest extends ModISsoCase
         $box = sso_account_box('site', (int) $u['id']);
         $this->assertStringContainsString('/muj-ucet/sso/google/odpojit', $box);
         $this->assertStringContainsString('abc@gmail.example', $box);
-        $this->assertStringNotContainsString('Apple', $box, 'Apple se nenabízí');
+        $this->assertStringContainsString('/muj-ucet/sso/apple/propojit', $box);
         $this->assertStringContainsString('/muj-ucet/sso/microsoft/propojit', $box);
         $this->assertStringContainsString('name="_csrf"', $box);
     }
@@ -139,9 +139,16 @@ final class ModISsoFlowTest extends ModISsoCase
         $this->assertSame(['query', 'S256'], [$q['response_mode'], $q['code_challenge_method']]);
         $this->assertArrayHasKey('nonce', $q);
 
-        // Apple se nepodporuje (12/2026): přihlášení přes něj nejde spustit, i když by byl v config.php.
-        $this->assertArrayNotHasKey('apple', SSO_PROVIDERS);
-        $this->assertArrayNotHasKey('apple', sso_configured());
+        [$q] = $this->begin('apple');
+        $this->assertStringStartsWith('https://appleid.apple.com/auth/authorize?', $q['_url']);
+        $this->assertSame(['cz.example.web', 'form_post'], [$q['client_id'], $q['response_mode']]);
+        // Bez údajů v config.php se Apple ani Facebook nenabízí a tlačítko není (rozhodnutí 23. 12. 2026: připravit dopředu).
+        $keep = $GLOBALS['SSO_CONFIG'];
+        unset($GLOBALS['SSO_CONFIG']['apple'], $GLOBALS['SSO_CONFIG']['facebook']);
+        $this->assertSame(['google', 'microsoft'], array_keys(sso_configured()));
+        $this->assertStringNotContainsString('Apple', sso_buttons('site'));
+        $this->assertStringNotContainsString('Facebook', sso_buttons('site'));
+        $GLOBALS['SSO_CONFIG'] = $keep;
 
         [$q] = $this->begin('facebook');
         $this->assertStringStartsWith('https://www.facebook.com/v23.0/dialog/oauth?', $q['_url']);

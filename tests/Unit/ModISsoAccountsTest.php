@@ -157,7 +157,7 @@ final class ModISsoAccountsTest extends ModISsoCase
         $html = sso_console_section();
         $this->assertStringContainsString('http://test.invalid/sso/callback/google', $html);
         $this->assertStringContainsString('http://test.invalid/sso/callback/facebook', $html);
-        $this->assertStringNotContainsString('callback/apple', $html, 'Apple se nenabízí');
+        $this->assertStringContainsString('http://test.invalid/sso/callback/apple', $html);
         $this->assertStringContainsString('Nastaveno', $html);
         $this->assertStringContainsString('chybí v config.php: app_id, app_secret', $html);
         foreach (['g-secret-XYZ', 'ms-secret-XYZ', 'PRIVATE KEY', 'TEAM123456'] as $secret) {

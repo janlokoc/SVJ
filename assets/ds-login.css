@@ -1,0 +1,96 @@
+/* Přihlašovací obrazovka (12/2026): barva domu se šikmou hranou, logo, nadpis a formulář. Telefon: barva nahoře, počítač: vlevo.
+   Barvy jen přes proměnné vzhledu; plocha = pruh daného webu (--band dům, --pruh-bg web služby, --primary portál a konzole). */
+.auth-stage {
+  --a-bg: var(--band, var(--pruh-bg, var(--primary))); --a-ink: var(--band-ink, var(--pruh-ink, var(--on-primary)));
+  --a-2: color-mix(in srgb, var(--a-bg) 72%, #000); --a-3: color-mix(in srgb, var(--a-bg) 62%, #fff);
+  --a-full: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  --a1: polygon(0 0, 100% 0, 100% 266px, 0 348px); --a2: polygon(0 0, 100% 0, 100% 292px, 0 322px); --a3: polygon(0 0, 100% 0, 100% 254px, 0 306px);
+  --b1: polygon(0 0, 100% 0, 100% 348px, 0 266px); --b2: polygon(0 0, 100% 0, 100% 322px, 0 292px); --b3: polygon(0 0, 100% 0, 100% 306px, 0 254px);
+  --a-ease: cubic-bezier(.76, 0, .18, 1); --a-pop: cubic-bezier(.2, .9, .25, 1);
+  position: relative; isolation: isolate; overflow: hidden; min-height: 100vh; min-height: 100dvh; background: var(--surface); color: var(--ink);
+}
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .pro-shell .auth-stage { --a-bg: color-mix(in srgb, var(--primary) 26%, var(--bg)); --a-ink: var(--ink); } }
+html[data-theme="dark"] .pro-shell .auth-stage { --a-bg: color-mix(in srgb, var(--primary) 26%, var(--bg)); --a-ink: var(--ink); }
+/* Hlavička webu tu není: logo na barevné ploše vede na úvod, zbytek odkazů je v patičce. */
+body:has(.auth-stage) :is(.site-header, .admin-top, .festive-lights, .festive-chain) { display: none; }
+body:has(.auth-stage) main { padding: 0; margin: 0; }
+
+.auth-l { position: absolute; inset: 0; z-index: -1; transition: clip-path .6s var(--a-ease); }
+.auth-l1 { background: var(--a-3); --s: var(--a1); --t: var(--b1); }
+.auth-l2 { background: var(--a-2); --s: var(--a2); --t: var(--b2); }
+.auth-l3 { background: var(--a-bg); --s: var(--a3); --t: var(--b3); }
+.auth-l { clip-path: var(--s); }
+.is-flip .auth-l { clip-path: var(--t); }
+
+.auth-brand { position: absolute; z-index: 1; left: 24px; top: 20px; display: flex; align-items: center; gap: 12px; min-height: 44px; max-width: calc(100% - 48px); color: var(--a-ink); text-decoration: none; font-size: 1.1rem; }
+.auth-brand:hover { color: var(--a-ink); text-decoration: underline; text-underline-offset: 4px; }
+.auth-brand svg { width: 38px; height: 28px; fill: currentColor; flex: none; }
+.auth-brand svg rect:nth-child(even) { opacity: .78; }
+.auth-brand img { width: auto; height: 40px; max-width: 120px; object-fit: contain; padding: 4px 6px; border-radius: 10px; background: #fff; }
+.auth-brand strong { letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.auth-head { position: absolute; left: 24px; right: 24px; top: 72px; height: 164px; display: flex; flex-direction: column; justify-content: center; color: var(--a-ink); }
+.auth-head h1 { margin: 0; color: inherit; font-size: clamp(2rem, 9.4vw, 2.9rem); line-height: 1.04; letter-spacing: -.04em; font-weight: 600; text-wrap: balance; overflow-wrap: anywhere; }
+.auth-head p { margin: .6rem 0 0; color: inherit; opacity: .88; font-size: 1.05rem; max-width: 34ch; }
+.auth-stage :is(.auth-brand):focus-visible { outline-color: var(--a-ink); }
+
+.auth-stage .auth-pane.auth-card { width: min(100%, 520px); margin: 0 auto; padding: 368px 24px 48px; background: none; border: 0; box-shadow: none; border-radius: 0; }
+.auth-pane > :first-child { margin-top: 0; }
+.auth-pane > .hint { margin-top: .9rem; }
+.auth-stage .auth-card .form { margin: 0; display: grid; gap: .9rem; }
+.auth-stage .auth-card p + .form, .auth-stage .auth-card .flash + .form { margin-top: 1.1rem; }
+.auth-stage .auth-card .form .btn-big { width: 100%; min-height: 56px; justify-content: center; margin: 0; }
+.auth-stage .auth-card .passkey-login:not([hidden]) { margin-bottom: 1rem; }
+.auth-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; justify-content: space-between; margin: .5rem 0 0; }
+.auth-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .95rem; }
+
+/* Google, Apple, Facebook, Microsoft: vedle sebe, vidět je logo a název; celý text „Přihlásit přes …“ zůstává pro čtečky. */
+.auth-pane .sso-box { margin-top: 1.1rem; }
+.auth-pane .sso-buttons { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: .5rem; }
+.auth-pane .sso-btn { min-height: 52px; margin: 0; padding: 0 .4rem; font-size: 0; gap: .25rem; justify-content: center; }
+.auth-pane .sso-btn::after { content: attr(data-name); font-size: .95rem; }
+@supports (content: "a" / "") { .auth-pane .sso-btn::after { content: attr(data-name) / ""; } }
+.auth-pane .sso-btn .sso-logo { width: 20px; height: 20px; }
+
+/* Popisek uvnitř pole; po vyplnění se zmenší nahoru. Bez :has() zůstane malý nahoře. */
+.auth-f { position: relative; display: block; margin: 0; }
+.auth-stage .auth-card .form .auth-f input:not([type="checkbox"]):not([type="radio"]) { width: 100%; height: 60px; margin: 0; padding: 23px 18px 7px; border-radius: 16px; }
+.auth-stage .auth-card .form .auth-f .pw-wrap input:not([type="checkbox"]):not([type="radio"]) { padding-right: 56px; }
+.auth-f > span:last-child { position: absolute; left: 20px; right: 56px; top: 18px; color: var(--muted); font-weight: 400; line-height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transform-origin: 0 0; transform: translateY(-11px) scale(.76); transition: transform .2s var(--a-pop); }
+.auth-f:has(input:placeholder-shown:not(:focus)) > span:last-child { transform: none; }
+.auth-f:has(input:autofill) > span:last-child { transform: translateY(-11px) scale(.76); }
+
+/* Pohyb: úvod (barva přes celou obrazovku se stáhne), překlopení hrany a rozlití po odeslání. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-intro .auth-l { animation: auth-open 1.75s var(--a-ease) backwards; }
+  .is-intro .auth-l1 { animation-duration: 1.65s; } .is-intro .auth-l3 { animation-duration: 1.85s; }
+  .is-intro .auth-brand { animation: auth-logo 1.75s var(--a-ease) backwards; }
+  .is-intro .auth-brand rect { transform-box: fill-box; transform-origin: 50% 100%; animation: auth-bar .5s var(--a-pop) backwards; }
+  .is-intro .auth-brand rect:nth-child(2) { animation-delay: .08s; } .is-intro .auth-brand rect:nth-child(3) { animation-delay: .16s; } .is-intro .auth-brand rect:nth-child(4) { animation-delay: .24s; }
+  .is-intro :is(.auth-head > *, .auth-pane > *) { animation: auth-up .7s var(--a-pop) 1.15s backwards; }
+  .is-intro .auth-pane > :nth-child(2) { animation-delay: 1.22s; } .is-intro .auth-pane > :nth-child(n+3) { animation-delay: 1.3s; }
+  .is-turn .auth-l { animation: auth-turn .8s var(--a-ease) backwards; }
+  .is-turn.is-flip .auth-l { animation-name: auth-turn-flip; }
+  .is-turn :is(.auth-head > *, .auth-pane > *) { animation: auth-up .55s var(--a-pop) .22s backwards; }
+  .auth-head, .auth-pane { transition: opacity .25s; }
+  .auth-stage.is-leaving .auth-l { clip-path: var(--a-full); }
+  .auth-stage.is-leaving :is(.auth-head, .auth-pane) { opacity: 0; }
+}
+@keyframes auth-open { 0%, 42% { clip-path: var(--a-full); } }
+@keyframes auth-turn { from { clip-path: var(--t); } }
+@keyframes auth-turn-flip { from { clip-path: var(--s); } }
+@keyframes auth-logo { 0%, 42% { left: 50%; top: 42vh; transform: translate(-50%, -50%) scale(1.55); } }
+@keyframes auth-bar { from { transform: scaleY(0); } }
+@keyframes auth-up { from { opacity: 0; transform: translateY(26px); } }
+
+@media (min-width: 860px) {
+  .auth-stage {
+    --a1: polygon(0 0, 57% 0, 45% 100%, 0 100%); --a2: polygon(0 0, 54% 0, 46% 100%, 0 100%); --a3: polygon(0 0, 52.5% 0, 42.5% 100%, 0 100%);
+    --b1: polygon(0 0, 45% 0, 57% 100%, 0 100%); --b2: polygon(0 0, 46% 0, 54% 100%, 0 100%); --b3: polygon(0 0, 42.5% 0, 52.5% 100%, 0 100%);
+    display: grid; grid-template-columns: 58% minmax(0, 1fr); align-items: center;
+  }
+  .auth-brand { left: clamp(32px, 4.4vw, 72px); top: 40px; max-width: 36%; }
+  .auth-head { position: static; grid-column: 1; height: auto; padding-left: clamp(32px, 4.4vw, 72px); width: 40vw; }
+  .auth-head h1 { font-size: clamp(2.6rem, 4.4vw, 4.6rem); }
+  .auth-head p { font-size: 1.15rem; }
+  .auth-stage .auth-pane.auth-card { grid-column: 2; margin: 0; width: min(100% - 40px, 440px); padding: 48px 0; }
+}

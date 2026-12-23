@@ -1,6 +1,4 @@
-<div class="wrap page auth">
-  <div class="card auth-card">
-    <h1>Zapomenuté heslo</h1>
+<?php $auth = ['title' => 'Zapomenuté heslo', 'flip' => true]; require __DIR__ . '/_auth_open.php'; ?>
     <?php if (!$mailReady): ?>
       <p>Web zatím neumí posílat e-maily, takže nové heslo Vám musí nastavit výbor SVJ. Kontakt najdete na stránce <a href="<?= url('/kontakty') ?>">Kontakty</a>.</p>
     <?php elseif ($done): ?>
@@ -10,10 +8,9 @@
       <p>Zadejte e-mail, kterým se přihlašujete. Pošleme Vám odkaz, přes který si nastavíte nové heslo.</p>
       <form method="post" action="<?= url('/zapomenute-heslo') ?>" class="form">
         <?= csrf_field() ?>
-        <label>E-mail <input type="email" name="email" id="forgot-email" autocomplete="username" required autofocus></label>
+        <label class="auth-f"><input placeholder=" " type="email" name="email" id="forgot-email" autocomplete="username" required autofocus><span>E-mail</span></label>
         <button class="btn btn-big" type="submit">Poslat odkaz</button>
       </form>
     <?php endif ?>
     <p class="hint"><a href="<?= url('/prihlaseni') ?>">← Zpět na přihlášení</a></p>
-  </div>
-</div>
+<?php require __DIR__ . '/_auth_close.php'; ?>

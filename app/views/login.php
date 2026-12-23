@@ -1,7 +1,4 @@
-<div class="wrap page auth">
-  <div class="card auth-card">
-    <h1>Přihlášení</h1>
-    <p>Pro obyvatele domu a členy výboru.</p>
+<?php $auth = ['title' => 'Vítejte doma', 'lead' => 'Pro obyvatele domu a členy výboru.', 'still' => !empty($error)]; require __DIR__ . '/_auth_open.php'; ?>
     <?php if (!empty($error)): ?><div class="flash flash-error" role="alert"><?= e($error) ?></div><?php endif ?>
     <?php
     $pkOn = function_exists('passkey_login_options') && empty($GLOBALS['DEMO']);
@@ -17,16 +14,14 @@
     <script src="<?= e(asset('passkey.js')) ?>" defer></script>
     <?php endif ?>
     <?php if ($pkFirst): ?><details class="auth-password"><summary>Přihlásit se heslem</summary><?php endif ?>
-    <form method="post" action="<?= url('/prihlaseni') ?>" class="form">
+    <form method="post" action="<?= url('/prihlaseni') ?>" class="form" data-auth-enter>
       <?= csrf_field() ?>
-      <label>E-mail <input type="email" name="email" value="<?= e($email) ?>" autocomplete="username<?= $pkOn ? ' webauthn' : '' ?>" required<?= $pkFirst ? '' : ' autofocus' ?>></label>
-      <label>Heslo <input type="password" name="password" autocomplete="current-password" required></label>
+      <label class="auth-f"><input placeholder=" " type="email" name="email" value="<?= e($email) ?>" autocomplete="username<?= $pkOn ? ' webauthn' : '' ?>" required<?= $pkFirst ? '' : ' autofocus' ?>><span>E-mail</span></label>
+      <label class="auth-f"><input placeholder=" " type="password" name="password" autocomplete="current-password" required><span>Heslo</span></label>
       <button class="btn btn-big" type="submit">Přihlásit se</button>
     </form>
     <?php if ($pkFirst): ?></details><?php endif ?>
     <?= function_exists('sso_buttons') ? sso_buttons('site') : '' ?>
-    <p class="hint"><a href="<?= url('/zapomenute-heslo') ?>">Zapomněli jste heslo?</a></p>
-    <?php if (function_exists('magic_link_request')): ?><p class="hint"><a href="<?= url('/prihlaseni/odkaz') ?>">Poslat odkaz pro přihlášení</a> – bez hesla, na e-mail</p><?php endif ?>
+    <p class="auth-links"><a href="<?= url('/zapomenute-heslo') ?>">Zapomněli jste heslo?</a><?php if (function_exists('magic_link_request')): ?><a href="<?= url('/prihlaseni/odkaz') ?>">Přihlásit se bez hesla, odkazem</a><?php endif ?></p>
     <p class="hint">Nemáte účet? Přístup Vám založí výbor SVJ – viz <a href="<?= url('/kontakty') ?>">Kontakty</a>.</p>
-  </div>
-</div>
+<?php require __DIR__ . '/_auth_close.php'; ?>

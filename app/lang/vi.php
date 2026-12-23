@@ -72,6 +72,8 @@ return [
     'Výbor SVJ' => 'Ban quản trị',
     'Správa a účetnictví' => 'Quản lý và kế toán',
     'Havarijní servis' => 'Dịch vụ khẩn cấp',
+    'Vítejte doma' => 'Chào mừng về nhà',
+    'Přihlásit se bez hesla, odkazem' => 'Đăng nhập không cần mật khẩu, bằng liên kết',
     'Přihlášení' => 'Đăng nhập',
     'Pro obyvatele domu a členy výboru.' => 'Dành cho cư dân và thành viên ban quản trị.',
     'E-mail' => 'E-mail',

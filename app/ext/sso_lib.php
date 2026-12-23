@@ -32,8 +32,9 @@ declare(strict_types=1);
  * mají vlastní přepínač v Nastavení služby → Přihlášení přes další účty (konzole výchozí vypnuto).
  */
 
-// Apple se nepodporuje (rozhodnutí provozovatele 12/2026); kód pro Apple zůstává, ale poskytovatel se nenabízí.
-const SSO_PROVIDERS = ['google' => 'Google', 'microsoft' => 'Microsoft', 'facebook' => 'Facebook'];
+// Pořadí = pořadí tlačítek. Tlačítko se ukáže, až když má služba v config.php všechny údaje (sso_configured) – Apple a Facebook
+// jsou připravené dopředu (rozhodnutí provozovatele 23. 12. 2026; dřív se Apple nenabízel).
+const SSO_PROVIDERS = ['google' => 'Google', 'apple' => 'Apple', 'facebook' => 'Facebook', 'microsoft' => 'Microsoft'];
 /** Tenant osobních účtů Microsoft (Outlook.com, Hotmail): e-mail těchto účtů Microsoft ověřuje. */
 const SSO_MS_CONSUMERS = '9188040d-6c67-4c5b-b112-36a304b66dad';
 const SSO_FLOW_TTL = 900;      // od kliknutí na tlačítko po návrat od poskytovatele
@@ -867,7 +868,7 @@ function sso_buttons(string $ctx): string
     $start = $ctx === 'site' ? '/prihlaseni/sso/' : '/sso/';
     $out = '<div class="sso-box"><p class="sso-or"><span>nebo</span></p><div class="sso-buttons">';
     foreach ($list as $p => $label) {
-        $out .= '<a class="btn btn-ghost sso-btn sso-' . $p . '" href="' . e(url($start . $p)) . '" rel="nofollow">' . sso_logo($p) . 'Přihlásit přes ' . e($label) . '</a>';
+        $out .= '<a class="btn btn-ghost sso-btn sso-' . $p . '" data-name="' . e($label) . '" href="' . e(url($start . $p)) . '" rel="nofollow">' . sso_logo($p) . 'Přihlásit přes ' . e($label) . '</a>';
     }
     $hint = $ctx === 'site' ? 'Funguje jen pro e-mail, se kterým už na webu máte účet, nebo pro účet, který jste si propojili v části Můj účet.'
         : 'Funguje jen pro e-mail, se kterým už máte účet, nebo pro účet propojený v části Můj účet.';

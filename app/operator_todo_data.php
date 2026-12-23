@@ -230,6 +230,15 @@ return [
         'Teprve teď do storage/config.php vložte (nebo odkomentujte) řádek \'facebook\' níže dovnitř existující části \'sso\' => [ … ]. Dřív ne: tlačítko „Přihlásit přes Facebook“ by se ukázalo všem, ale fungovalo jen Vám.',
         'Obnovte tuto stránku a v Beta programu zapněte přihlášení.',
     ], "'sso' => [\n    'google' => [ … ],   // co už tam máte\n    'facebook' => ['app_id' => '…', 'app_secret' => '…'],\n],", 'zdarma', 'sso', '/sso/callback/facebook'],
+    'sso-apple' => ['Přihlášení přes Apple', 'Přihlášení účtem Apple. Tlačítko je připravené a ukáže se samo, až budou v config.php všechny údaje. Není nutné: na iPhonu se dá přihlásit i obličejem nebo otiskem bez účtu Apple.', [
+        'Potřebujete placené členství Apple Developer Program (developer.apple.com/programs; roční poplatek, aktuální cenu ověřte tamtéž).',
+        'V „Certificates, Identifiers & Profiles → Identifiers“ založte App ID a u něj zapněte „Sign in with Apple“.',
+        'Tamtéž založte Services ID (např. cz.spolecnyweb.prihlaseni), zapněte „Sign in with Apple“ a v nastavení vyplňte doménu webu a do „Return URLs“ návratovou adresu níže.',
+        'V „Keys“ vytvořte klíč se zapnutým „Sign in with Apple“ a stáhněte soubor AuthKey_….p8. Stáhnout jde jen jednou.',
+        'Soubor klíče nahrajte na server do složky storage (ne do veřejné části webu) a zapište si Key ID a Team ID.',
+        'Do storage/config.php vložte řádek \'apple\' níže dovnitř existující části \'sso\' => [ … ]. Obnovte tuto stránku – stav se změní na „nastaveno“.',
+        'Kroky na stránkách Applu jsme neprošli, názvy se mohou lišit. Přihlášení po nastavení sami vyzkoušejte.',
+    ], "'sso' => [\n    'google' => [ … ],   // co už tam máte\n    'apple' => ['client_id' => 'cz.spolecnyweb.prihlaseni', 'team_id' => '…', 'key_id' => '…', 'private_key_path' => '/cesta/storage/AuthKey_XXXX.p8'],\n],", 'placené členství u Applu', 'sso', '/sso/callback/apple'],
     'sms' => ['SMS brána', 'SMS zprávy vlastníkům (havárie, odstávky). Domy je platí z kreditu služeb; cenu pro domy určujete Vy.', [
         'Vyberte bránu: GoSMS.cz (gosms.eu) nebo BulkGate (bulkgate.com). Obě mají české API; web umí obě.',
         'Založte firemní účet a v nastavení ověřte odesílatele (text, který uvidí příjemce, např. „SVJ“ nebo „SpolecnyWeb“) – schvaluje se ručně.',
