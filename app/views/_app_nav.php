@@ -51,13 +51,11 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 <div class="app-sheet" id="app-vse" popover aria-label="Vše">
   <h2>Vše</h2>
   <?php if ($appCanAdmin): ?><nav class="app-seg" aria-label="Pohled"><a href="<?= url('/') ?>"<?= $inAdmin ? '' : ' aria-current="true"' ?>>Obyvatel</a><a href="<?= url('/admin') ?>"<?= $inAdmin ? ' aria-current="true"' : '' ?>><?= $u['role'] === 'kontrola' ? 'Kontrola' : 'Výbor' ?></a></nav><?php endif ?>
-  <form class="app-find" method="get" action="<?= url('/hledat') ?>" role="search"><input type="search" name="q" placeholder="Najít na webu…" aria-label="Najít na webu" autocomplete="off" data-app-find></form>
   <?php if ($inAdmin): foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $aItems = array_filter($hrefs, fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true)); if (!$aItems) { continue; } ?>
   <section class="app-group"><h3><?= e($aLabel) ?></h3><div class="app-list app-list-2"><?php foreach ($aItems as $h): ?><a class="app-link" href="<?= url($h) ?>" data-find="<?= e(ADMIN_SEARCH_WORDS[$h] ?? '') ?>"<?= $adminActive($h) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$h]) ?><?= $navTag($h) ?></a><?php endforeach ?></div></section>
   <?php endforeach; else: foreach ($appGroups as $group => $items): ?>
   <section class="app-group"><h3><?= $group ?></h3><div class="app-tiles"><?php foreach ($items as $h => $aLabel): $aN = ($h === '/zpravy' ? $chatUnread : 0) + ($h === $caseHref ? $caseUnread : 0); ?><a class="app-tile" href="<?= url($h) ?>"<?= $active($h) ? ' aria-current="page"' : '' ?>><span class="app-ico"><?= icon(APP_ICONS[$h] ?? 'doc') ?></span><span><?= $aLabel ?></span><?= $aN ? '<b class="app-n">' . $aN . '</b>' : '' ?></a><?php endforeach ?></div></section>
   <?php endforeach; endif ?>
-  <p class="app-none" hidden>Nic takového v nabídce není. Stiskněte Hledat a web prohledá i obsah stránek.</p>
 </div>
 <?php endif ?>
 
@@ -69,6 +67,14 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 <?php endif ?>
 
 <?php $appLang = !$inAdmin && plan_has('jazyky') && page_translatable(); ?>
+<?php /* Jediné hledání na telefonu: lupa v záhlaví. Při psaní nabízí stránky z nabídky Vše, odeslání prohledá celý web. */ ?>
+<div class="app-sheet" id="app-hledat" popover aria-label="Hledat na webu">
+  <h2>Hledat</h2>
+  <form class="app-find" method="get" action="<?= url('/hledat') ?>" role="search"><input type="search" name="q" placeholder="Najít na webu…" aria-label="Najít na webu" autocomplete="off" enterkeyhint="search" data-app-find><button class="btn" type="submit">Hledat</button></form>
+  <div data-app-hits hidden><h3>Přejít na</h3><div class="app-list"></div></div>
+  <p class="app-none">Prohledá stránky, aktuality, kontakty i text uvnitř dokumentů.</p>
+</div>
+
 <div class="app-sheet" id="app-nastaveni" popover aria-label="Nastavení">
   <h2>Nastavení</h2>
   <div class="app-list">

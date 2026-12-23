@@ -153,6 +153,21 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('chips_sheet($content)', (string) file_get_contents($this->root() . '/app/views/layout.php'));
     }
 
+    /** Rozhodnutí provozovatele 23. 12. 2026: na telefonu jediné hledání – lupa v záhlaví, žádné pole na stránkách. */
+    public function testOneSearchInHeader(): void
+    {
+        $layout = (string) file_get_contents($this->root() . '/app/views/layout.php');
+        $nav = (string) file_get_contents($this->root() . '/app/views/_app_nav.php');
+        $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
+        $this->assertSame(2, substr_count($layout, 'popovertarget="app-hledat"'), 'lupa na webu i v administraci');
+        $this->assertSame(1, substr_count($nav, 'type="search"'), 'v nabídkách jediné pole');
+        $this->assertGreaterThan(strpos($nav, 'id="app-hledat"'), strpos($nav, 'type="search"'));
+        $this->assertStringContainsString(':is(.doc-filter:not(.is-used), .table-filter, .table-tools input[type=search]) { display: none; }', $css);
+        foreach (['en', 'sk', 'uk', 'vi'] as $l) {
+            $this->assertNotSame('Prohledá stránky, aktuality, kontakty i text uvnitř dokumentů.', t('Prohledá stránky, aktuality, kontakty i text uvnitř dokumentů.', $l), $l);
+        }
+    }
+
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
     public function testMenuPagesHavePageHead(): void
     {

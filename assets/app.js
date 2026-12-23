@@ -397,6 +397,7 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   }
   // Tažením dolů se nabídka zavře (jen když je posunutá nahoře).
   sheets.forEach((s) => {
+    if (s.id === 'app-hledat') return;   // vyjíždí shora, zavře se klepnutím vedle
     let y = null;
     s.addEventListener('touchstart', (e) => { y = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
     s.addEventListener('touchend', (e) => {
@@ -404,16 +405,29 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
       y = null;
     });
   });
-  // Hledání ve Vše: při psaní zůstanou jen odpovídající stránky, odeslání prohledá celý web.
+  // Lupa v záhlaví: pole dostane kurzor hned; při psaní nabídne stránky z nabídky Vše, odeslání prohledá celý web.
   const find = document.querySelector('[data-app-find]');
   if (!find) return;
+  const sheet = find.closest('.app-sheet');
+  document.querySelectorAll('[popovertarget="app-hledat"]').forEach((b) => b.addEventListener('click', (e) => {
+    if (!sheet.showPopover) { setTimeout(() => find.focus(), 0); return; }
+    e.preventDefault();   // otevře ji skript, aby kurzor (a klávesnice telefonu) přišel ještě při klepnutí
+    if (!sheet.matches(':popover-open')) sheet.showPopover();
+    find.focus();
+  }));
   const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const all = find.closest('.app-sheet');
+  const pages = [...document.querySelectorAll('#app-vse .app-tile, #app-vse .app-link')];
+  const hits = sheet.querySelector('[data-app-hits]');
   find.addEventListener('input', () => {
     const q = norm(find.value.trim());
-    all.querySelectorAll('.app-tile, .app-link').forEach((a) => { a.hidden = q !== '' && !norm(a.textContent + ' ' + (a.dataset.find || '')).includes(q); });
-    all.querySelectorAll('.app-group').forEach((g) => { g.hidden = !g.querySelector('.app-tile:not([hidden]), .app-link:not([hidden])'); });
-    all.querySelector('.app-none').hidden = !!all.querySelector('.app-group:not([hidden])');
+    const found = q.length < 2 ? [] : pages.filter((a) => norm(a.textContent + ' ' + (a.dataset.find || '')).includes(q)).slice(0, 6);
+    hits.hidden = !found.length;
+    hits.querySelector('.app-list').replaceChildren(...found.map((a) => {
+      const row = document.createElement('a'); row.className = 'app-row'; row.href = a.href;
+      const name = document.createElement('strong'); name.textContent = (a.querySelector('span:not(.app-ico):not(.plan-tag)') || a.firstChild).textContent.trim();
+      const text = document.createElement('span'); text.className = 'app-text'; text.append(name); row.append(text);
+      return row;
+    }));
   });
 })();
 

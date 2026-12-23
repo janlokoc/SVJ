@@ -1,6 +1,6 @@
 <div class="wrap page">
   <header class="page-head"><h1>Dokumenty</h1><p class="lead">Stanovy, pozvánky, zápisy, účetní závěrky a formuláře společenství.</p></header>
-  <form class="doc-filter" method="get" action="<?= url('/dokumenty') ?>">
+  <form class="doc-filter<?= $search !== '' ? ' is-used' : '' ?>" method="get" action="<?= url('/dokumenty') ?>">
     <?php if ($cat): ?><input type="hidden" name="kategorie" value="<?= e($cat) ?>"><?php endif ?>
     <label class="sr-only" for="q">Hledat v dokumentech</label>
     <input type="search" id="q" name="q" value="<?= e($search) ?>" placeholder="Hledat v dokumentech…">

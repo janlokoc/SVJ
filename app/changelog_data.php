@@ -12,7 +12,8 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.23.7', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Dokumenty na telefonu bez zdi tlačítek', 'items' => [
+    ['version' => '2026.12.23.7', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Jedno hledání a méně tlačítek na telefonu', 'items' => [
+        ['fix', 'Na telefonu je hledání na jednom místě: lupa nahoře na každé stránce prohledá celý web i text v dokumentech. Pole pro hledání na jednotlivých stránkách a u tabulek proto na telefonu zmizela, filtry podle sloupců zůstaly.'],
         ['fix', 'Kategorie dokumentů a další filtry s mnoha volbami zabírají na telefonu jediný řádek. Klepnutím se otevře výběr.'],
     ]],
     ['version' => '2026.12.23.6', 'date' => '2026-12-23', 'title' => 'Úhlednější Můj byt a vánoční výzdoba na telefonu', 'items' => [

@@ -149,6 +149,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
       <?php if ($u): ?><a class="admin-top-user" href="<?= url('/muj-ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($u['name']) ?><small><?= e(user_badge($u)) ?></small></span></a>
       <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost admin-logout" type="submit" title="Odhlásit"><?= icon('logout') ?><span>Odhlásit</span></button></form><?php endif ?>
     </nav>
+    <button class="app-set app-search" type="button" popovertarget="app-hledat" aria-label="Hledat na webu" title="Hledat na webu"><?= icon('search') ?></button>
     <button class="app-set" type="button" popovertarget="app-nastaveni" aria-label="Nastavení" title="Nastavení"><?= icon('gear') ?></button>
   </div>
 </header>
@@ -161,6 +162,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
       <span class="brand-text"><strong><?= e(site('title')) ?></strong><small><?= e(trim('SVJ' . (site('accent') !== '' ? ' · ' . site('accent') : ''))) ?></small></span>
     </a>
     <a class="search-quick" href="<?= url('/hledat') ?>" aria-label="Hledat na webu" title="Hledat na webu"><?= icon('search') ?></a>
+    <button class="app-set app-search" type="button" popovertarget="app-hledat" aria-label="Hledat na webu" title="Hledat na webu"><?= icon('search') ?></button>
     <button class="app-set" type="button" popovertarget="app-nastaveni" aria-label="Nastavení" title="Nastavení"><?= icon('gear') ?></button>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu"><?= icon('menu') ?><span>Menu</span></button>
     <nav class="site-nav" id="hlavni-menu" aria-label="Hlavní menu">

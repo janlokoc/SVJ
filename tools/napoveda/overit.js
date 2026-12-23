@@ -1657,6 +1657,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(!(await admin.isVisible('.dsh-actions')) && await admin.isVisible('.app-plus'), 'na telefonu rychlé akce nahrazuje tlačítko +');
       await admin.click('.app-plus'); await admin.waitForTimeout(350);
       check(await admin.isVisible('#app-novy a:has-text("Nová aktualita")') && await admin.isVisible('#app-novy a:has-text("Přidat obyvatele")'), 'tlačítko + nabízí Novou aktualitu i Přidat obyvatele');
+      await admin.goto(T + '/admin/jednotky'); check(!(await admin.isVisible('main input[type=search]')), 'na telefonu není na stránce žádné pole pro hledání');
+      await admin.click('.app-search'); check(await admin.evaluate(() => document.activeElement.matches('[data-app-find]')), 'lupa nahoře otevře hledání a kurzor je v poli');
+      await admin.keyboard.type('revize'); await admin.waitForTimeout(150);
+      check(await admin.locator('[data-app-hits] a[href$="/admin/revize"]').isVisible(), 'lupa při psaní nabídne stránku Revize');
+      await Promise.all([admin.waitForNavigation(), admin.keyboard.press('Enter')]); check(/hledat\?q=revize/.test(admin.url()) && await admin.isVisible('.search-count'), 'hledání lupou prohledá celý web');
       await admin.goto(T + '/admin/dokumenty'); await admin.click('.chips-pick'); await admin.waitForTimeout(350);
       await Promise.all([admin.waitForNavigation(), admin.click('.app-sheet:popover-open a:has-text("Pozvánky")')]);
       check(/kategorie=pozvanky/.test(admin.url()) && (await admin.innerText('.chips-pick strong')).includes('Pozvánky') && !(await admin.isVisible('.chips-many')), 'na telefonu se kategorie dokumentů vybírá v jednom řádku');
