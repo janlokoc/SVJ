@@ -134,7 +134,7 @@ final class MobilniNavigaceTest extends TestCase
     /** Hlášení z iPhonu (23. 12. 2026): řetěz světýlek držel mezi hlavičkou a záhlavím bílý pruh. */
     public function testFestiveLightsHangOnBand(): void
     {
-        $this->assertMatchesRegularExpression('~body:has\(> \.app-bar\) > \.festive-lights \{ background: linear-gradient\(var\(--band\)~', (string) file_get_contents($this->root() . '/assets/ds-app.css'));
+        $this->assertMatchesRegularExpression('~body:has\(> \.app-bar\) > \.festive-lights \{ position: sticky; top: calc\(var\(--app-head, 60px\)[^}]*background: linear-gradient\(var\(--band\)~', (string) file_get_contents($this->root() . '/assets/ds-app.css'));
     }
 
     /** Hlášení z iPhonu (23. 12. 2026): kategorie dokumentů zabraly celou obrazovku. */

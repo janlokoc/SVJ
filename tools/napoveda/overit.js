@@ -147,7 +147,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await mob.evaluate(([ep, p256dh, auth]) => { let s = null; PushManager.prototype.getSubscription = async () => s;
         PushManager.prototype.subscribe = async () => (s = { endpoint: ep, toJSON: () => ({ endpoint: ep, keys: { p256dh, auth } }), unsubscribe: async () => { s = null; return true; } }); },
         [endpoint, ua.getPublicKey().toString('base64url'), authSecret.toString('base64url')]);
-      await mob.click('.app-set'); await mob.waitForTimeout(500);
+      await mob.click('[popovertarget="app-nastaveni"]'); await mob.waitForTimeout(500);
       const subs = () => sql('SELECT COUNT(*) FROM push_subs'); const swOn = (v) => mob.waitForSelector(`[data-push-switch][aria-checked="${v}"]:not([aria-busy])`);
       check(await mob.getAttribute('[data-push-switch]', 'aria-checked') === 'false', 'přepínač v Nastavení je vypnutý');
       await mob.click('[data-push-switch]'); await swOn('true'); check(subs() === '1', 'přepínač zapnul upozornění na tomto telefonu');

@@ -383,6 +383,15 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   }));
 })();
 
+// Řetěz světýlek na telefonu zůstává při posunu pod hlavičkou (ds-app.css); výška hlavičky se liší podle délky názvu domu.
+(() => {
+  const head = document.querySelector('.site-header');
+  if (!head || !document.querySelector('.app-bar') || !document.querySelector('.festive-lights')) return;
+  const set = () => document.documentElement.style.setProperty('--app-head', head.getBoundingClientRect().height + 'px');
+  set();
+  if ('ResizeObserver' in window) new ResizeObserver(set).observe(head); else addEventListener('resize', set);
+})();
+
 // Nabídky spodní lišty na telefonu (app/views/_app_nav.php) jsou prvky popover; starší prohlížeč je otevře třídou.
 (() => {
   const sheets = [...document.querySelectorAll('.app-sheet')];
