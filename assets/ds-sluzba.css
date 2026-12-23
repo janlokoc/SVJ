@@ -293,7 +293,10 @@
   html:not(.vzhled-kruh)::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; animation: app-zmiz .3s ease-out both; }   /* vlastní pohyb: výchozí sčítá barvy obou stránek a problikne */
   ::view-transition-old(app-title), ::view-transition-new(app-title) { width: auto; height: 100%; }
   ::view-transition-old(app-title) { animation: app-zmiz .22s ease-out both; }
-  body.lp main > :not(:first-child, .auth-stage, .uv-sticky), body.lp .uv-hero > .uv-in > :not(h1, .uv-video) { animation: app-in .6s .2s cubic-bezier(.2, .8, .3, 1) backwards; }
+  /* Barevné záhlaví (.ds-pruh a drobečky nad ním) stojí; vyjede jen text v něm a obsah pod ním. Kdyby se zprůhlednila celá plocha, pruh by při přechodu zbělal. */
+  body.lp main > :not(.ds-pruh, .area-crumbs, .auth-stage, .uv-hero, .uv-sticky, :has(.ds-pruh)), body.lp main > :not(.ds-pruh) > .ds-pruh ~ *,
+  body.lp .ds-pruh > :not(h1, :has(h1)), body.lp .ds-pruh > .wrap > :not(:has(h1)), body.lp .ds-pruh .wrap > :has(> h1) > :not(h1),
+  body.lp .uv-hero > .uv-in > :not(h1, .uv-video) { animation: app-in .6s .2s cubic-bezier(.2, .8, .3, 1) backwards; }
   @keyframes app-zmiz { to { opacity: 0; } }
   @keyframes app-in { from { opacity: 0; translate: 0 40px; } }
 }

@@ -210,6 +210,7 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('@view-transition { navigation: auto; }', $m[1][0]);
         $this->assertStringContainsString("style-src 'self' 'sha256-" . base64_encode(hash('sha256', $m[1][0], true)) . "';", (string) file_get_contents($this->root() . '/index.php'));
         $this->assertStringContainsString($m[0][0], (string) file_get_contents($this->root() . '/app/views/platform/site_layout.php'), 'web služby má tentýž řádek, a tedy i povolený otisk');
+        $this->assertStringContainsString('body.lp main > :not(.ds-pruh, .area-crumbs, ', (string) file_get_contents($this->root() . '/assets/ds-sluzba.css'), 'barevné záhlaví se nesmí zprůhlednit, jinak při přechodu zbělá');
         $this->assertStringContainsString('animation: app-zmiz .3s', (string) file_get_contents($this->root() . '/assets/ds-sluzba.css'));
         $this->assertStringContainsString('threshold: 0 }', (string) file_get_contents($this->root() . '/assets/app.js'), 'vysoký prvek se musí odkrýt také');
         $this->assertStringContainsString("addEventListener('pageswap'", (string) file_get_contents($this->root() . '/assets/app.js'));

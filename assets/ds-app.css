@@ -192,7 +192,7 @@
   ::view-transition-old(app-sheet):only-child { animation: app-out .35s ease-in both; }
   @keyframes app-out { to { transform: translateY(100%); } }
   /* Obsah pod záhlavím při otevření stránky lehce vyjede */
-  main > .page > :not(.page-head, .app-sheet), main > .dum-hero ~ * { animation: app-in .6s .2s cubic-bezier(.2, .8, .3, 1) backwards; }
+  main > .page > :not(.page-head, .app-sheet), main > .dum-hero ~ *, main .page-head > :not(h1, :has(h1)), main > .dum-hero :has(> h1) > :not(h1) { animation: app-in .6s .2s cubic-bezier(.2, .8, .3, 1) backwards; }
   @keyframes app-in { from { opacity: 0; translate: 0 40px; } }
 
   /* Uvítání po přihlášení a vstupu do ukázky: naváže na barvu, kterou přihlašovací obrazovka rozlije přes celou plochu; pozdrav, a šikmá hrana
