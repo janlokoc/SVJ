@@ -84,6 +84,43 @@ final class LookVariantsTest extends TestCase
         $this->assertSame('les', site_look_used());
     }
 
+    /** Vlastní barva návštěvníka (23. 12. 2026): jen pro něj, jen od Standardu; barva domu, ikony a PDF se nemění. */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testVisitorCanPickOwnColourFromStandard(): void
+    {
+        self::edition('standard');
+        self::look('more');
+        unset($_COOKIE['svj_look']);
+        $this->assertSame('more', look_visitor(), 'bez volby barva domu');
+        foreach (['', 'neznama', '"><script>'] as $bad) {
+            $_COOKIE['svj_look'] = $bad;
+            $this->assertSame('more', look_visitor());
+        }
+        $_COOKIE['svj_look'] = 'malina';
+        $this->assertSame('malina', look_visitor());
+        $this->assertSame('more', site_look_used(), 'barva domu zůstává');
+        $html = theme_switch(true);
+        $this->assertSame(10, substr_count($html, 'class="tset-dot"'));
+        $this->assertMatchesRegularExpression('~data-look="malina"[^>]*/vzhled/barva-malina"[^>]*aria-current="true"~', $html);
+        $this->assertMatchesRegularExpression('~data-look="more"[^>]*/vzhled/barva-domu"~', $html, 'barva domu volbu ruší');
+    }
+
+    /** Zdarma: barvy se nenabízejí a neplatí ani volba uložená z dřívější placené edice. */
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testVisitorColourIsIgnoredInFreeEdition(): void
+    {
+        $_COOKIE['svj_look'] = 'malina';
+        self::edition('free');
+        $this->assertSame('les', look_visitor(), 'Zdarma: ani uložená volba neplatí');
+        unset($_COOKIE['svj_look']);
+        $this->assertStringNotContainsString('tset-dot', theme_switch(), 'web služby, konzole a portál barvy nenabízejí');
+        $layout = (string) file_get_contents(self::ROOT . '/app/views/layout.php');
+        $this->assertStringContainsString("theme_switch(plan_has('sablony'))", $layout);
+        $this->assertStringContainsString("isset(LOOKS[\$look]) ? \$look : ''", (string) file_get_contents(self::ROOT . '/index.php'), 'server uloží jen známou barvu');
+    }
+
     /** Server ve Zdarma barvu neuloží (ani podvrženou); dřív zvolená zůstává uložená a vrátí se s edicí Standard. */
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]

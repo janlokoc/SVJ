@@ -2,6 +2,18 @@
 // Slovník: vietnamština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Barva webu' => 'Màu trang web',
+    'Změní se jen Vám, ostatní uvidí barvu domu.' => 'Chỉ thay đổi với bạn, người khác vẫn thấy màu của tòa nhà.',
+    'Les' => 'Rừng',
+    'Moře' => 'Biển',
+    'Cihla' => 'Gạch',
+    'Grafit' => 'Than chì',
+    'Švestka' => 'Mận',
+    'Nebe' => 'Bầu trời',
+    'Oliva' => 'Ô liu',
+    'Petrolej' => 'Xanh dầu',
+    'Půlnoc' => 'Nửa đêm',
+    'Malina' => 'Mâm xôi',
     'Vzhled webu' => 'Giao diện trang web',
     'Tmavý režim' => 'Chế độ tối',
     'Šetří oči večer' => 'Dịu mắt vào buổi tối',

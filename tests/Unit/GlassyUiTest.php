@@ -58,7 +58,7 @@ final class GlassyUiTest extends TestCase
     {
         $index = (string) file_get_contents(dirname(__DIR__, 2) . '/index.php');
         // Staré adresy zůstávají mezi obslouženými (záložky, odkazy z e-mailů), ale nic už nenastavují.
-        $this->assertMatchesRegularExpression('~\(svetly\|tmavy\|system\|klasicky\|glassy\|vanoce\|bez-ozdob\|snih-malo\|snih-stredne\|snih-hodne\|svetla-zapnout\|svetla-vypnout\)~', $index);
+        $this->assertMatchesRegularExpression('~\(svetly\|tmavy\|system\|klasicky\|glassy\|vanoce\|bez-ozdob\|snih-malo\|snih-stredne\|snih-hodne\|svetla-zapnout\|svetla-vypnout\|barva-\[a-z\]\{3,10\}\)~', $index);
         $this->assertStringNotContainsString('ui_set(', $index, 'adresa /vzhled/glassy už styl nenastavuje');
         $this->assertStringContainsString("in_array(\$tm[2], ['klasicky', 'glassy'], true)", $index);
     }

@@ -1744,9 +1744,30 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && open) { open.open = false; open.querySelector('summary').focus(); }
 });
 document.addEventListener('click', (ev) => document.querySelectorAll('[data-theme-menu][open]').forEach((d) => { if (ev.target.isConnected && !d.contains(ev.target)) d.open = false; }));
+// Nový vzhled se odkryje v kruhu od místa klepnutí; kde to prohlížeč neumí nebo je omezený pohyb, přepne se hned.
+const themeReveal = (el, apply) => {
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(); return; }
+  const root = document.documentElement, b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  root.classList.add('vzhled-kruh');
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`] },
+    { duration: 550, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  vt.finished.finally(() => root.classList.remove('vzhled-kruh'));
+};
 document.addEventListener('click', (ev) => {
   const a = ev.target.closest('[data-theme-menu] a');
   if (!a) return;
+  if (a.dataset.look && window.fetch && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
+    ev.preventDefault();
+    themeReveal(a, () => {
+      document.documentElement.setAttribute('data-look', a.dataset.look);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', a.dataset.color);
+      a.parentNode.querySelectorAll('a').forEach((x) => x.removeAttribute('aria-current'));
+      a.setAttribute('aria-current', 'true');
+    });
+    fetch(a.href, { credentials: 'same-origin' }).catch(() => { location.href = a.href; });
+    return;
+  }
   // Volbu si server zapamatuje dotazem na pozadí; bez něj se odkaz otevře. Na iPadu stránka po načtení odskakovala k poli pro IČO.
   const mode = /\/vzhled\/(svetly|tmavy|system)$/.exec(a.getAttribute('href') || '');
   if (mode && window.fetch && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
@@ -1756,14 +1777,7 @@ document.addEventListener('click', (ev) => {
     const was = themeDark(), href = a.href;   // adresa se bere před přepnutím: themeSync() ji pak otočí na opačnou volbu
     const apply = () => { if (val) root.setAttribute('data-theme', val); else root.removeAttribute('data-theme'); themeSync(); };
     const will = val ? val === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    if (was !== will && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const b = (a.querySelector('.tset-sw') || a).getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
-      root.classList.add('vzhled-kruh');
-      const vt = document.startViewTransition(apply);
-      vt.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`] },
-        { duration: 550, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-      vt.finished.finally(() => root.classList.remove('vzhled-kruh'));
-    } else apply();
+    if (was !== will) themeReveal(a.querySelector('.tset-sw') || a, apply); else apply();
     fetch(href, { credentials: 'same-origin' }).catch(() => { location.href = href; });
     return;
   }

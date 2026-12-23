@@ -76,7 +76,7 @@ $inAdmin = str_starts_with($path, '/admin') && can_view_admin();
 $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : flash();
 ?>
 <!doctype html>
-<html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(site_look_used()) ?>"<?= theme_attr() ?><?= festive_on() ? ' data-festive="1"' : '' ?>>
+<html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(look_visitor()) ?>"<?= theme_attr() ?><?= festive_on() ? ' data-festive="1"' : '' ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -89,7 +89,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <link rel="apple-touch-icon" href="<?= url('/apple-touch-icon.png') ?>?v=<?= e(substr(md5(site_look_used() . site_logo_used()), 0, 8)) ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="<?= e(mb_substr(site('title'), 0, 14)) ?>">
-<meta name="theme-color" content="<?= e(LOOK_COLORS[site_look_used()]) ?>">
+<meta name="theme-color" content="<?= e(LOOK_COLORS[look_visitor()]) ?>">
 <link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-dum.css') ?>"><?php if ($inAdmin): ?><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><?php endif; ?><?= print_source_link($path) ?>
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
@@ -362,7 +362,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
         <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web domu běží na službě <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>
   </div>
-  <div class="wrap footer-bottom"><?= theme_switch() ?>
+  <div class="wrap footer-bottom"><?= theme_switch(plan_has('sablony')) ?>
     <?php if (plan_has('jazyky') && page_translatable()): ?><span class="lang-switch" role="group" aria-label="Jazyk" translate="no"><span class="switch-label" aria-hidden="true">Jazyk</span><?php foreach (LANGS as $code => $langName): ?><a href="<?= url('/jazyk/' . $code) ?>" lang="<?= $code ?>" hreflang="<?= $code ?>"<?= current_lang() === $code ? ' aria-current="true"' : '' ?>><?= strtoupper($code) ?></a><?php endforeach ?></span><?php endif ?>
   </div>
 </footer>

@@ -2,6 +2,18 @@
 // Slovník: slovenština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Barva webu' => 'Farba webu',
+    'Změní se jen Vám, ostatní uvidí barvu domu.' => 'Zmení sa len Vám, ostatní uvidia farbu domu.',
+    'Les' => 'Les',
+    'Moře' => 'More',
+    'Cihla' => 'Tehla',
+    'Grafit' => 'Grafit',
+    'Švestka' => 'Slivka',
+    'Nebe' => 'Nebo',
+    'Oliva' => 'Oliva',
+    'Petrolej' => 'Petrolej',
+    'Půlnoc' => 'Polnoc',
+    'Malina' => 'Malina',
     'Vzhled webu' => 'Vzhľad webu',
     'Tmavý režim' => 'Tmavý režim',
     'Šetří oči večer' => 'Šetrí oči večer',

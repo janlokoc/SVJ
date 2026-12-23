@@ -951,6 +951,15 @@ function asset(string $path): string
     return ($GLOBALS['ASSET_BASE'] ?? $GLOBALS['BASE'] ?? '') . '/assets/' . $path . (is_file($f) ? '?v=' . filemtime($f) : '');
 }
 /** Vzhled zvolený návštěvníkem: 'light', 'dark', nebo '' (podle nastavení zařízení). */
+/**
+ * Barva, kterou web vidí tento návštěvník (23. 12. 2026): vlastní volba z panelu Vzhled webu (cookie, jen toto zařízení a tento
+ * dům), jinak barva domu od výboru. Jen kde edice barvy má (Standard, Premium); ikona aplikace, PDF a e-maily drží barvu domu.
+ */
+function look_visitor(): string
+{
+    $v = (string) ($_COOKIE['svj_look'] ?? '');
+    return isset(LOOKS[$v]) && plan_has('sablony') ? $v : site_look_used();
+}
 function theme(): string
 {
     $t = (string) ($_COOKIE['svj_theme'] ?? '');
@@ -1017,7 +1026,8 @@ function festive_snow_html(): string
     return '<div class="festive-snow festive-snow-' . festive_snow() . '" aria-hidden="true"></div>';
 }
 /** Přepínač vzhledu do patičky. */
-function theme_switch(): string
+/** Panel Vzhled webu; $colors = i vlastní barva návštěvníka (jen weby domů s edicí, která barvy má). */
+function theme_switch(bool $colors = false): string
 {
     // 23. 12. 2026: přehledné nastavení s přepínači (dřív řady tlačítek). Přepínače jsou odkazy – fungují i bez skriptu.
     $ico = fn(string $d) => '<span class="tset-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $d . '</svg></span>';
@@ -1030,6 +1040,15 @@ function theme_switch(): string
         . $row('dark', '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>', 'Tmavý režim', 'Šetří oči večer', theme() === 'dark', 'tmavy', 'svetly')
         . $row('auto', '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>', 'Podle zařízení', 'Střídá se s nastavením telefonu či počítače', theme() === '', 'system', 'svetly')
         . '</div>';
+    if ($colors) {
+        $out .= '<div class="tset-card tset-colors"><p><strong>Barva webu</strong><small>Změní se jen Vám, ostatní uvidí barvu domu.</small></p><span class="tset-dots" role="group" aria-label="Barva webu">';
+        foreach (LOOKS as $k => $label) {
+            $name = explode(' – ', $label)[0];
+            $out .= '<a class="tset-dot" data-look="' . $k . '" data-color="' . LOOK_COLORS[$k] . '" href="' . url('/vzhled/barva-' . ($k === site_look_used() ? 'domu' : $k)) . '" rel="nofollow" title="' . $name . '" aria-label="' . $name . '"'
+                . (look_visitor() === $k ? ' aria-current="true"' : '') . '><i></i></a>';
+        }
+        $out .= '</span></div>';
+    }
     if (festive_available()) {
         $out .= '<div class="tset-card">' . $row('festive', '<path d="M12 3 7.5 9H10l-4 5h4l-4 4.5h12L14 14h4l-4-5h2.5zM12 18.5V21"/>', 'Vánoční výzdoba', 'Sníh a světýlka na stránce', festive_on(), 'vanoce', 'bez-ozdob');
         if (festive_on()) {

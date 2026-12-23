@@ -21,7 +21,7 @@ final class ThemeSwitchScrollTest extends TestCase
         $this->assertStringContainsString("href = a.href;", $js);
         $this->assertStringContainsString("fetch(href, { credentials: 'same-origin' })", $js);
         // Kruhové odkrytí jen tam, kde ho prohlížeč umí a návštěvník nemá omezený pohyb.
-        $this->assertMatchesRegularExpression("~document\.startViewTransition && !matchMedia\('\(prefers-reduced-motion: reduce\)'\)~", $js);
+        $this->assertMatchesRegularExpression("~!document\.startViewTransition \|\| matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches\) \{ apply\(\); return; \}~", $js);
         // I Vánoce, sníh a světýlka se přepínají bez načtení stránky: převezmou se jen ozdoby a nabídka voleb.
         $this->assertStringContainsString("'.festive-lights, .festive-chain, .festive-snow'", $js);
         $this->assertStringContainsString("new DOMParser().parseFromString(html, 'text/html')", $js);

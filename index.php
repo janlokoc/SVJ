@@ -205,9 +205,13 @@ if (platform_enabled() && ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
 }
 // Světlý / tmavý vzhled / podle zařízení – volba návštěvníka, platí pro celou službu.
 // Platí i v konzoli platformy (/sprava/vzhled/…), kde se předpona /sprava odstraňuje až později.
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(svetly|tmavy|system|klasicky|glassy|vanoce|bez-ozdob|snih-malo|snih-stredne|snih-hodne|svetla-zapnout|svetla-vypnout)$~', $PATH, $tm)) {
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(svetly|tmavy|system|klasicky|glassy|vanoce|bez-ozdob|snih-malo|snih-stredne|snih-hodne|svetla-zapnout|svetla-vypnout|barva-[a-z]{3,10})$~', $PATH, $tm)) {
     $festiveCookie = ['expires' => time() + 60 * 86400, 'path' => '/', 'secure' => ($_SERVER['HTTPS'] ?? '') !== '' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax'];
-    if (str_starts_with($tm[2], 'snih-')) {
+    if (str_starts_with($tm[2], 'barva-')) {
+        // Vlastní barva návštěvníka: jen jedna z LOOKS; „barva-domu“ (i neznámá) volbu smaže a web má zase barvu od výboru.
+        $look = substr($tm[2], 6);
+        setcookie('svj_look', isset(LOOKS[$look]) ? $look : '', ['expires' => isset(LOOKS[$look]) ? time() + 365 * 86400 : time() - 3600] + $festiveCookie);
+    } elseif (str_starts_with($tm[2], 'snih-')) {
         setcookie('svj_snow', ['snih-malo' => 'low', 'snih-stredne' => 'mid', 'snih-hodne' => 'high'][$tm[2]], $festiveCookie);   // hustota sněhu
     } elseif (str_starts_with($tm[2], 'svetla-')) {
         setcookie('svj_lights', $tm[2] === 'svetla-zapnout' ? 'on' : 'off', $festiveCookie);   // světýlka zvlášť, sníh zůstane

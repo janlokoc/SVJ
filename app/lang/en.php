@@ -2,6 +2,18 @@
 // Slovník: angličtina. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Barva webu' => 'Website color',
+    'Změní se jen Vám, ostatní uvidí barvu domu.' => 'Changes only for you; others see the building’s color.',
+    'Les' => 'Forest',
+    'Moře' => 'Sea',
+    'Cihla' => 'Brick',
+    'Grafit' => 'Graphite',
+    'Švestka' => 'Plum',
+    'Nebe' => 'Sky',
+    'Oliva' => 'Olive',
+    'Petrolej' => 'Petrol',
+    'Půlnoc' => 'Midnight',
+    'Malina' => 'Raspberry',
     'Vzhled webu' => 'Website appearance',
     'Tmavý režim' => 'Dark mode',
     'Šetří oči večer' => 'Easier on the eyes at night',

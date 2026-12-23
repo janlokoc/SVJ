@@ -95,7 +95,7 @@ final class WalkthroughSmallFixesTest extends TestCase
         $css = (string) file_get_contents($this->root . '/assets/style.css');
         $this->assertStringContainsString('.switch-label {', $css);
         $this->assertMatchesRegularExpression('~\.lang-switch \{[^}]*flex-wrap: wrap~', $css, 'na úzkém displeji se jazyky zalomí');
-        foreach (['Vzhled webu', 'Tmavý režim', 'Podle zařízení', 'Šetří oči večer', 'Střídá se s nastavením telefonu či počítače', 'Vánoční výzdoba', 'Sníh a světýlka na stránce', 'Světýlka', 'Blikající řetěz', 'Sníh', 'Málo', 'Středně', 'Hodně', 'Platí jen pro toto zařízení.', 'Jazyk'] as $label) {
+        foreach (['Vzhled webu', 'Tmavý režim', 'Podle zařízení', 'Šetří oči večer', 'Střídá se s nastavením telefonu či počítače', 'Vánoční výzdoba', 'Sníh a světýlka na stránce', 'Světýlka', 'Blikající řetěz', 'Sníh', 'Málo', 'Středně', 'Hodně', 'Platí jen pro toto zařízení.', 'Barva webu', 'Změní se jen Vám, ostatní uvidí barvu domu.', 'Les', 'Malina', 'Jazyk'] as $label) {
             foreach (self::LANGS as $lang) {
                 $this->assertArrayHasKey($label, lang_dictionary($lang), "$lang · $label");
             }

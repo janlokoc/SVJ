@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs" data-look="<?= e(site_look_used()) ?>"<?= theme_attr() ?>>
+<html lang="cs" data-look="<?= e(look_visitor()) ?>"<?= theme_attr() ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

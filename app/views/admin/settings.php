@@ -50,9 +50,9 @@
         <label class="look look-<?= $k ?>" data-look="<?= $k ?>"><input type="radio" name="site_look" value="<?= $k ?>"<?= site_look_used() === $k ? ' checked' : '' ?><?= $lookFree && $k !== 'les' ? ' disabled' : '' ?>><span class="look-swatch" aria-hidden="true"><i></i><i></i></span><span><?= e($label) ?></span></label>
       <?php endforeach ?>
     </div>
-    <p class="hint">Barva platí pro tlačítka, odkazy a záhlaví stránek. Světlý nebo tmavý režim si volí každý návštěvník sám (v patičce webu, jinak podle svého zařízení) – vzorník ukazuje barvu v režimu, který máte právě Vy.</p>
+    <p class="hint">Barva platí pro tlačítka, odkazy a záhlaví stránek. Světlý nebo tmavý režim si volí každý návštěvník sám (v patičce webu, jinak podle svého zařízení)<?= $lookFree ? '' : ' a tamtéž si může zvolit i jinou barvu, jen pro sebe' ?> – vzorník ukazuje barvu v režimu, který máte právě Vy.</p>
     <label class="check"><input type="checkbox" name="site_festive" value="1"<?= setting('site_festive') === '1' ? ' checked' : '' ?>> Vánoční výzdoba – řetěz světýlek pod hlavičkou a jemný sníh, jen od 1. 12. do 6. 1.</label>
-    <p class="hint">Mimo toto období se nic neukazuje. Každý návštěvník si ozdoby může vypnout v patičce webu (Vánoce / Bez ozdob); kdo má v zařízení omezené animace, sníh nepadá.</p>
+    <p class="hint">Mimo toto období se nic neukazuje. Každý návštěvník si ozdoby může vypnout v patičce webu (Vzhled webu → Vánoční výzdoba); kdo má v zařízení omezené animace, sníh nepadá.</p>
     <?php if ($lookFree): ?><p class="hint">Vlastní logo je součástí edice Standard.</p><?php else: ?>
     <label>Logo (PNG nebo JPG do 1 MB, nepovinné) <input type="file" name="logo" accept=".png,.jpg,.jpeg"></label>
     <?php if (setting('logo') !== ''): ?><p class="logo-current"><img src="<?= url('/logo') ?>?v=<?= e(substr(setting('logo'), 0, 8)) ?>" alt="Současné logo"> <label class="check"><input type="checkbox" name="logo_remove"> Odebrat logo</label></p><?php endif ?>
