@@ -32,6 +32,10 @@
   /* Upozornění nad nadpisem (předplatné, potvrzení uložení) leží na barvě domu, ať záhlaví neroztrhne bílý pás */
   body:has(> .app-bar) main:has(> .page > .page-head, > .dum-hero) > .wrap:not(.page):has(> .flash) { background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); padding-block: .4rem .5rem; margin-block: 0 -1px; position: relative; z-index: 1; }
   body:has(> .app-bar) main:has(> .page > .page-head, > .dum-hero) > .wrap:not(.page) > .flash { margin-block: 0; }
+  /* Řetěz světýlek pod hlavičkou visí na barvě domu, ne na bílém pruhu mezi hlavičkou a záhlavím */
+  body:has(> .app-bar) > .festive-lights { background: linear-gradient(var(--band) 4px, color-mix(in srgb, var(--band-ink) 45%, var(--band)) 4px 5px, var(--band) 5px 23px, transparent 23px); }
+  body:has(> .app-bar) > .festive-lights i::before { background: color-mix(in srgb, var(--band-ink) 60%, var(--band)); }
+
   /* Rychlé akce Přehledu nahrazuje tlačítko + */
   body:has(.app-plus) .dsh-actions { display: none; }
 

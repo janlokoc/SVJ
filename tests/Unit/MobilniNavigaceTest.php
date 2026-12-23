@@ -131,6 +131,12 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertGreaterThan($card, $flat, 'a až za ním, aby platilo');
     }
 
+    /** Hlášení z iPhonu (23. 12. 2026): řetěz světýlek držel mezi hlavičkou a záhlavím bílý pruh. */
+    public function testFestiveLightsHangOnBand(): void
+    {
+        $this->assertMatchesRegularExpression('~body:has\(> \.app-bar\) > \.festive-lights \{ background: linear-gradient\(var\(--band\)~', (string) file_get_contents($this->root() . '/assets/ds-app.css'));
+    }
+
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
     public function testMenuPagesHavePageHead(): void
     {
