@@ -191,6 +191,32 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertGreaterThan(12, $n);
     }
 
+    /** Přechody mezi obrazovkami (přání provozovatele 23. 12. 2026): jen s povoleným pohybem, bez skriptu fungují také. */
+    public function testScreenTransitions(): void
+    {
+        $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
+        $from = (int) strpos($css, '@media screen and (prefers-reduced-motion: no-preference) {');
+        $this->assertGreaterThan(0, $from);
+        $this->assertGreaterThan($from, strpos($css, '.uvitani { --u:'), 'při omezeném pohybu se uvítání neukáže');
+        foreach (['app-head', 'app-lights', 'app-bar', 'app-tab', 'app-plus', 'app-sheet', 'app-title'] as $n) {
+            $this->assertMatchesRegularExpression('~html:not\(\.vzhled-kruh[^{]*\{ view-transition-name: ' . $n . '; \}~', $css, $n . ' nesmí rušit kruhové odkrytí tmavého režimu');
+        }
+        // Zapnutí je přímo v hlavičce stránky; CSP povoluje jen jeho otisk – změna řádku bez změny otisku by přechody tiše vypnula.
+        $this->assertSame(1, preg_match_all('~<style>(.*?)</style>~s', (string) file_get_contents($this->root() . '/app/views/layout.php'), $m));
+        $this->assertStringContainsString('@view-transition { navigation: auto; }', $m[1][0]);
+        $this->assertStringContainsString("style-src 'self' 'sha256-" . base64_encode(hash('sha256', $m[1][0], true)) . "';", (string) file_get_contents($this->root() . '/index.php'));
+        $this->assertStringContainsString("addEventListener('pageswap'", (string) file_get_contents($this->root() . '/assets/app.js'));
+    }
+
+    /** Uvítání po přihlášení: jen na první stránce, s jménem přihlášeného, čtečka ho přeskočí. */
+    public function testWelcomeOnceAfterSignIn(): void
+    {
+        $layout = (string) file_get_contents($this->root() . '/app/views/layout.php');
+        $this->assertStringContainsString('if ($u && !empty($_SESSION[\'uvitani\'])): unset($_SESSION[\'uvitani\']);', $layout);
+        $this->assertStringContainsString('<div class="uvitani" aria-hidden="true">', $layout);
+        $this->assertStringContainsString("'uvitani' => 1]", (string) file_get_contents($this->root() . '/app/lib.php'));
+    }
+
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
     public function testMenuPagesHavePageHead(): void
     {

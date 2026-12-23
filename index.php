@@ -187,7 +187,7 @@ header('Referrer-Policy: same-origin');
 if (is_staging()) {
     header('X-Robots-Tag: noindex, nofollow');
 }
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'sha256-HZ4rB03Xrq48TXRrshZ0A/rzCbrI8O6Hcrjxi45i7Q8='; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
 header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
 header('Cross-Origin-Opener-Policy: same-origin');
 header('X-Permitted-Cross-Domain-Policies: none');

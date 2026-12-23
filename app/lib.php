@@ -2784,7 +2784,7 @@ function login_user(array $u): void
     session_regenerate_id(true);
     // 't' váže přihlášení ke konkrétnímu společenství: relaci nejde přenést na web jiného SVJ.
     $old = $_SESSION['old_input'] ?? null;
-    $_SESSION = ['t' => TENANT, 'uid' => (int) $u['id'], 'pv' => pw_fingerprint($u['password_hash']), 'start' => time(), 'seen' => time()];
+    $_SESSION = ['t' => TENANT, 'uid' => (int) $u['id'], 'pv' => pw_fingerprint($u['password_hash']), 'start' => time(), 'seen' => time(), 'uvitani' => 1];   // uvitani: první stránka po přihlášení se otevře pozdravem (layout)
     if ($old && (int) $old['owner'] === (int) $u['id']) {
         $_SESSION['old_input'] = ['owner' => (int) $u['id']] + $old;   // rozepsaný text z doby před odhlášením patří jen tomu, kdo ho psal
     }

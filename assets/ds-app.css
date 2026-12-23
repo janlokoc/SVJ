@@ -1,7 +1,7 @@
 /* Web domu a administrace na telefonu a tabletu do 1000 px (rozhodnutí provozovatele 23. 12. 2026): jediná navigace je spodní
    lišta, nabídky vyjíždějí odspodu, záhlaví nese barvu domu se šikmou hranou. Na počítači je vše z tohoto souboru skryté. */
 .app-bar, .app-set, .app-pick, .chips-pick { display: none; }
-.app-sheet { display: none; }
+.app-sheet, .uvitani { display: none; }
 .app-sheet:popover-open { display: block; }
 .app-sheet.is-open { display: block; }
 @media (min-width: 1001px) {
@@ -156,5 +156,51 @@
   .app-sheet:popover-open::backdrop { animation: app-dim .25s; }
   @keyframes app-up { from { transform: translateY(60%); opacity: .3; } }
   @keyframes app-dim { from { opacity: 0; } }
+  #app-hledat:popover-open { animation-name: app-down; }
+  @keyframes app-down { from { transform: translateY(-60%); opacity: .3; } }
+
+  .app-bar :is(a, button) { transition: transform .15s; }
+  .app-bar :is(a, button):active { transform: scale(.92); }
 }
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Přechod mezi obrazovkami (přání provozovatele 23. 12. 2026) dělá prohlížeč sám (View Transitions: Safari od iOS 18.2, Chrome):
+     hlavička, menu a lišta stojí, nadpis a vybraná záložka se přesunou, zbytek se prolne. Starší prohlížeč přepne stránku jako dřív.
+     Zapíná je @view-transition v hlavičce stránky (layout.php).
+     Mimo kruhové odkrytí tmavého režimu (vzhled-kruh), kde se překresluje celá stránka najednou. */
+  html:not(.vzhled-kruh) body:has(> .app-bar) > :is(.site-header, .admin-top) { view-transition-name: app-head; }
+  html:not(.vzhled-kruh) body > .festive-lights { view-transition-name: app-lights; }
+  html:not(.vzhled-kruh) .app-bar { view-transition-name: app-bar; }
+  html:not(.vzhled-kruh) .admin-nav { view-transition-name: app-nav; }
+  html:not(.vzhled-kruh) :is(.app-bar > [aria-current], .site-nav > ul > li > a[aria-current], .site-nav details.is-active > summary, .admin-nav a[aria-current]) { view-transition-name: app-tab; }
+  html:not(.vzhled-kruh) .app-bar .app-plus { view-transition-name: app-plus; }
+  html:not(.vzhled-kruh) .app-sheet:popover-open { view-transition-name: app-sheet; }
+  html:not(.vzhled-kruh, .vt-odkaz) main :is(.page-head, .dum-hero) h1 { view-transition-name: app-title; }
+  ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.3, .8, .25, 1); }
+  /* Nová stránka je hned vespod, stará nad ní rychle zmizí – texty se nepřekrývají */
+  html:not(.vzhled-kruh)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  html:not(.vzhled-kruh)::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; animation-duration: .16s; }
+  ::view-transition-group(app-plus) { z-index: 1; }
+  ::view-transition-group(app-sheet) { z-index: 2; }
+  ::view-transition-old(app-title), ::view-transition-new(app-title) { width: auto; height: 100%; }
+  ::view-transition-old(app-sheet):only-child { animation: app-out .28s ease-in both; }
+  @keyframes app-out { to { transform: translateY(100%); } }
+  /* Obsah pod záhlavím při otevření stránky lehce vyjede */
+  main > .page > :not(.page-head, .app-sheet), main > .dum-hero ~ * { animation: app-in .4s .08s cubic-bezier(.2, .8, .3, 1) backwards; }
+  @keyframes app-in { from { opacity: 0; translate: 0 22px; } }
+
+  /* Uvítání po přihlášení a vstupu do ukázky: naváže na barvu, kterou přihlašovací obrazovka rozlije přes celou plochu; pozdrav, a šikmá hrana
+     odjede nahoru. Nezdržuje – stránka je pod ním hotová a dá se na ni klepat. Prvek vypisuje layout jen na první stránce (login_user). */
+  .uvitani { --u: var(--band, var(--primary)); --u-ink: var(--band-ink, var(--on-primary)); display: grid; place-items: center; position: fixed; inset: 0; z-index: 300; overflow: hidden; pointer-events: none; color: var(--u-ink); animation: uvitani-konec 0s 1.75s forwards; }
+  .uvitani i { position: absolute; inset: 0; background: color-mix(in srgb, var(--u) 62%, #fff); animation: uvitani-hrana .95s .7s cubic-bezier(.76, 0, .18, 1) both; }
+  .uvitani i + i { background: color-mix(in srgb, var(--u) 72%, #000); animation-duration: .87s; }
+  .uvitani i + i + i { background: var(--u); animation-duration: .78s; }
+  .uvitani p { position: relative; margin: 0; padding: 0 1.5rem; font: 600 clamp(2.1rem, 1.4rem + 3.4vw, 4rem)/1.08 var(--font); letter-spacing: -.04em; text-align: center; text-wrap: balance; animation: uvitani-text 1.15s cubic-bezier(.2, .9, .25, 1) both; }
+  .uvitani ~ main > .page > *, .uvitani ~ main > .dum-hero > *, .uvitani ~ main > .dum-hero ~ *, .uvitani ~ .admin-shell main > .page > * { animation: app-in .6s 1.05s cubic-bezier(.2, .8, .3, 1) backwards; }
+  html:has(.uvitani) body * { view-transition-name: none !important; }   /* pod pozdravem nesmí hlavička a lišta prosvítat; prvek po pohybu odebere app.js */
+  @keyframes uvitani-hrana { from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 120%); } to { clip-path: polygon(0 0, 100% 0, 100% -20%, 0 0); } }
+  @keyframes uvitani-text { from { opacity: 0; transform: translateY(26px); } 38%, 62% { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-14vh); } }
+  @keyframes uvitani-konec { to { visibility: hidden; } }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark) { html:not([data-theme="light"]) .in-admin .uvitani { --u: color-mix(in srgb, var(--primary) 26%, var(--bg)); --u-ink: var(--ink); } }
+html[data-theme="dark"] .in-admin .uvitani { --u: color-mix(in srgb, var(--primary) 26%, var(--bg)); --u-ink: var(--ink); }
 @media print { .app-bar, .app-sheet, .app-set, .app-pick { display: none !important; } body:has(> .app-bar) { padding-bottom: 0; } }

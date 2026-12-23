@@ -392,6 +392,27 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   if ('ResizeObserver' in window) new ResizeObserver(set).observe(head); else addEventListener('resize', set);
 })();
 
+// Uvítání po přihlášení (ds-app.css) po odjezdu zmizí ze stránky.
+document.querySelector('.uvitani')?.addEventListener('animationend', (e) => { if (e.animationName === 'uvitani-konec') e.currentTarget.remove(); });
+
+// Přechod mezi obrazovkami (ds-app.css): název, na který člověk klepl, se promění v nadpis nové stránky.
+(() => {
+  if (!('onpageswap' in window)) return;
+  const root = document.documentElement;
+  let tapped = null;
+  document.addEventListener('click', (e) => { tapped = e.target.closest('main a[href], .app-sheet a[href]'); }, true);
+  addEventListener('pageswap', (e) => {
+    if (!e.viewTransition || !tapped || (e.activation?.entry?.url && e.activation.entry.url !== tapped.href)) return;
+    const el = tapped.querySelector('h2, h3, strong') || tapped;
+    const box = el.getBoundingClientRect();
+    if (!box.height || box.height > 72 || box.bottom < 0 || box.top > innerHeight) return;
+    root.classList.add('vt-odkaz');   // nadpis této stránky jméno pustí, jinak by ho měly dva prvky
+    el.style.viewTransitionName = 'app-title';
+    const back = () => { root.classList.remove('vt-odkaz'); el.style.viewTransitionName = ''; tapped = null; };
+    e.viewTransition.finished.then(back, back);
+  });
+})();
+
 // Nabídky spodní lišty na telefonu (app/views/_app_nav.php) jsou prvky popover; starší prohlížeč je otevře třídou.
 (() => {
   const sheets = [...document.querySelectorAll('.app-sheet')];

@@ -79,6 +79,8 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(look_visitor()) ?>"<?= theme_attr() ?><?= festive_on() ? ' data-festive="1"' : '' ?>>
 <head>
 <meta charset="utf-8">
+<?php /* Zapnutí přechodů mezi stránkami (ds-app.css). Musí být přímo tady: ze souboru se stylem ho prohlížeč asi u každé desáté stránky nestihl. V CSP (index.php) je povolený jen otisk tohoto řádku. */ ?>
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <?php $demoSeo = !empty($GLOBALS['DEMO']) && function_exists('demo_seo') ? demo_seo($title ?? '') : null; ?>
 <title><?= e($demoSeo ? $demoSeo['title'] : (!empty($title) ? $title . ' · ' . site('name') : trim(site('name') . ' ' . site('accent')))) ?></title>
@@ -98,6 +100,8 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?= staging_bar() ?>
 <?= support_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
+<?php if ($u && !empty($_SESSION['uvitani'])): unset($_SESSION['uvitani']); ?><div class="uvitani" aria-hidden="true"><i></i><i></i><i></i><p>Dobrý den, <?= e(greeting_name((string) $u['name'])) ?>.</p></div>
+<?php endif ?>
 <?php if ($inAdmin): ?>
 <header class="admin-top">
   <div class="admin-top-row">

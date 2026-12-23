@@ -94,6 +94,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     up.on('error', () => { res.writeHead(502); res.end(); }); req.pipe(up);
   }).listen(TLS_PORT, '127.0.0.1');
   const b = await chromium.launch(LAUNCH);
+  // Uvítání po přihlášení (.uvitani) by na snímcích zakrylo stránku; kontroluje se zvlášť níž.
+  { const nove = b.newContext.bind(b); b.newContext = async (o) => { const c = await nove(o); await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { if (!window.name.includes('s-uvitanim')) document.querySelector('.uvitani')?.remove(); })); return c; }; }
   let fake = null;
   try {
     for (let i = 0; i < 50; i++) { try { await new Promise((ok, ko) => http.get(`http://127.0.0.1:${PORT}/`, (r) => { r.resume(); ok(); }).on('error', ko)); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
@@ -2927,6 +2929,12 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await prt.screenshot({ path: path.join(ROOT, 'assets/landing/partner-prehled.jpg'), type: 'jpeg', quality: 74 });
     // Hlavní snímek úvodu (rozhodnutí provozovatele 12/2026): Přehled ukázkového domu s oddílem Stav domu v číslech – dlaždice a grafy hned pod nadpisem.
     const dm = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
+    { // Uvítání po přihlášení: ukáže se jednou, samo zmizí a po obnovení stránky se neopakuje.
+      const uc = await b.newContext({ locale: 'cs-CZ', ignoreHTTPSErrors: true, viewport: { width: 1200, height: 800 } }); const up1 = await uc.newPage(); await up1.goto(`https://demo.${DOMAIN}/vstup`); await up1.evaluate(() => { window.name = 's-uvitanim'; });
+      await Promise.all([up1.waitForNavigation({ waitUntil: 'domcontentloaded' }), up1.locator('button', { hasText: /jako vlastník/ }).first().click()]);
+      check(/^Dobrý den, .+\.$/.test((await up1.textContent('.uvitani p').catch(() => '')).trim()), 'po přihlášení web pozdraví jménem');
+      await up1.waitForSelector('.uvitani', { state: 'detached', timeout: 5000 }); check(await up1.isVisible('h1'), 'uvítání samo zmizí a je vidět stránka');
+      await up1.reload(); check(await up1.locator('.uvitani').count() === 0, 'po obnovení stránky se uvítání neopakuje'); await uc.close(); }
     await dm.goto(`https://demo.${DOMAIN}/vstup`);
     await Promise.all([dm.waitForNavigation(), dm.locator('button', { hasText: /jako správce/ }).first().click()]);
     await dm.goto(`https://demo.${DOMAIN}/admin`);

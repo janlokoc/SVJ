@@ -40,6 +40,8 @@ module.exports = async function withWeb(OUT, body) {
     up.on('error', () => { res.writeHead(502); res.end(); }); req.pipe(up);
   }).listen(TLS_PORT, '127.0.0.1');
   const b = await chromium.launch(LAUNCH);
+  // Uvítání po přihlášení (.uvitani) by na snímcích zakrylo stránku; ve videích se nepoužívá.
+  { const nove = b.newContext.bind(b); b.newContext = async (o) => { const c = await nove(o); await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { if (!window.name.includes('s-uvitanim')) document.querySelector('.uvitani')?.remove(); })); return c; }; }
   try {
     for (let i = 0; i < 50; i++) { try { await new Promise((ok, ko) => http.get(`http://127.0.0.1:${PORT}/`, (r) => { r.resume(); ok(); }).on('error', ko)); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
     const s = await b.newPage(); await s.goto(BASE + '/sprava');
