@@ -29,6 +29,12 @@
   body:has(> #app-vse) .search-quick { display: none !important; }   /* přihlášený hledá ve Vše */
   :is(.app-set, .search-quick):focus-visible { outline: 3px solid var(--band-ink); outline-offset: 2px; }
 
+  /* Upozornění nad nadpisem (předplatné, potvrzení uložení) leží na barvě domu, ať záhlaví neroztrhne bílý pás */
+  body:has(> .app-bar) main:has(> .page > .page-head, > .dum-hero) > .wrap:not(.page):has(> .flash) { background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); padding-block: .4rem .5rem; margin-block: 0 -1px; position: relative; z-index: 1; }
+  body:has(> .app-bar) main:has(> .page > .page-head, > .dum-hero) > .wrap:not(.page) > .flash { margin-block: 0; }
+  /* Rychlé akce Přehledu nahrazuje tlačítko + */
+  body:has(.app-plus) .dsh-actions { display: none; }
+
   /* Pruh s nadpisem i v administraci */
   .in-admin:has(> .app-bar) .admin-shell > main { overflow-x: clip; }
   .in-admin:has(> .app-bar) .page:has(> .page-head:first-child) { padding-top: 0; }

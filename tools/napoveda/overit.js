@@ -1654,6 +1654,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const pcSize = admin.viewportSize(); await admin.setViewportSize({ width: 390, height: 844 });
       const dockN = (await admin.locator('.app-bar a:has-text("Přehled") .app-n span').first().textContent()).trim();
       check(bellN !== '' && dockN === bellN.replace(/\D/g, ''), 'číslo u Přehledu na telefonu odpovídá zvonku: ' + dockN + ' / ' + bellN);
+      check(!(await admin.isVisible('.dsh-actions')) && await admin.isVisible('.app-plus'), 'na telefonu rychlé akce nahrazuje tlačítko +');
+      await admin.click('.app-plus'); await admin.waitForTimeout(350);
+      check(await admin.isVisible('#app-novy a:has-text("Nová aktualita")') && await admin.isVisible('#app-novy a:has-text("Přidat obyvatele")'), 'tlačítko + nabízí Novou aktualitu i Přidat obyvatele');
       for (const [from, to] of [['/admin/autopilot', '/admin/autopilot/rok'], ['/admin/predplatne', '/admin/kredit'], ['/admin/zavady', '/admin/zadosti'], ['/admin/revize', '/admin/cinnosti'], ['/admin/platby', '/admin/banka']]) {
         await admin.goto(T + from); await admin.click('.app-pick'); await admin.waitForTimeout(350);
         const link = admin.locator(`#app-oblast a[href$="${to}"]`);

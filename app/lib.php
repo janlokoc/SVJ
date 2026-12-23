@@ -2518,7 +2518,7 @@ const APP_CREATE = [
     'obyvatel' => [['/zavady', '/zavady', 'Nahlásit závadu', 'Světlo, výtah, voda nebo závada v bytě', 'wrench'], ['/odecty', '/odecty', 'Zapsat odečet', 'Stav vodoměrů a dalších měřidel', 'drop'],
         ['/zpravy', '/zpravy', 'Napsat zprávu', 'Výboru nebo sousedovi', 'chat'], ['/rezervace', '/rezervace', 'Rezervovat prostor', 'Společné prostory domu', 'calendar']],
     'vybor' => [['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita', 'Na web a volitelně i e-mailem', 'megaphone'], ['/admin/zpravy/nova', '/admin/zpravy', 'Zpráva e-mailem', 'Obyvatelům nebo vybrané skupině', 'mail'],
-        ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'Název a kategorie se předvyplní', 'doc'], ['/admin/vydaje/nova', '/admin/vydaje', 'Nahrát fakturu', 'Zapíše výdaj domu', 'wallet'],
+        ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'Název a kategorie se předvyplní', 'doc'], ['/admin/uzivatele/novy', '/admin/uzivatele', 'Přidat obyvatele', 'Založí účet pro přístup na web', 'user'], ['/admin/vydaje/nova', '/admin/vydaje', 'Nahrát fakturu', 'Zapíše výdaj domu', 'wallet'],
         ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění', 'Průvodce ve čtyřech krocích', 'calendar'], ['/admin/hlasovani/nove', '/admin/hlasovani', 'Nové hlasování', 'Mimo zasedání (per rollam)', 'vote']],
 ];
 /** Ikony stránek obyvatele v nabídce Vše na telefonu; co tu chybí, má ikonu dokumentu. */

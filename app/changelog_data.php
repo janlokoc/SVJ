@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.23.5', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Přehled na telefonu bez dvojích tlačítek', 'items' => [
+        ['fix', 'Na telefonu už Přehled administrace neopakuje tlačítka, která nabízí + ve spodní liště. Pod + je nově i Přidat obyvatele.'],
+        ['fix', 'Upozornění nad nadpisem, třeba na konec předplatného, už na telefonu neroztrhne barevné záhlaví stránky.'],
+    ]],
     ['version' => '2026.12.23.4', 'date' => '2026-12-23', 'title' => 'Web v telefonu jako aplikace', 'image' => ['novinky/telefon.jpg', 'Web domu na telefonu: úvod se spodní lištou a otevřená nabídka Vše s dlaždicemi'], 'items' => [
         ['new', 'Na telefonu a tabletu má web i administrace jedinou lištu dole. Obyvatel v ní má Domů, Můj byt, Dům a Vše, výbor Přehled, Lidé, Finance a Vše. Menu už není nahoře, dole a uvnitř stránky zároveň.'],
         ['new', 'Tlačítko + uprostřed lišty otevře to, co se dělá nejčastěji: nahlásit závadu, zapsat odečet nebo napsat zprávu, ve výboru přidat aktualitu, nahrát fakturu nebo svolat shromáždění.'],

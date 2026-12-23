@@ -1,7 +1,7 @@
 <p>Výbor má na webu <strong>jeden seznam toho, co čeká</strong>: stránku <a href="<?= url('/admin/autopilot') ?>">Co je potřeba</a>. Přehled administrace z ní ukáže pět nejnaléhavějších věcí, zvonek v horní liště (na telefonu číslo u položky <strong>Přehled</strong> ve spodní liště) ty po termínu a na tento týden a <strong>Rok výboru</strong> totéž na časové ose. Všechna tato místa údaje <strong>jen čtou</strong> – berou je z toho, co už na webu máte (revize, závady, faktury, úkoly, shromáždění…). Sama nic neodesílají, neukládají ani nemění.</p>
 
 <h2>Přehled: rychlé akce a Co čeká</h2>
-<p>Úvodní stránka administrace začíná <strong>rychlými akcemi</strong> (nová aktualita, zpráva e-mailem, nahrát dokument, přidat obyvatele, stáhnout zálohu). Pod nimi je rámeček <strong>Co čeká</strong>:</p>
+<p>Úvodní stránka administrace začíná <strong>rychlými akcemi</strong> (nová aktualita, zpráva e-mailem, nahrát dokument, přidat obyvatele, stáhnout zálohu); na telefonu je nahrazuje tlačítko <strong>+</strong> ve spodní liště. Pod nimi je rámeček <strong>Co čeká</strong>:</p>
 <ul>
   <li>Zobrazí se nejvýš <strong>pět položek</strong>, nejnaléhavější první: nejdřív věci <strong>po termínu</strong>, pak s termínem <strong>tento týden</strong> (do 7 dnů), a zbývá-li místo, i ty, které přijdou <strong>brzy</strong>.</li>
   <li>U každé položky je název (klepnutím otevřete místo, kde se věc řeší), krátké vysvětlení, stav a termín.</li>

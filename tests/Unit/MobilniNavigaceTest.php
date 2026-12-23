@@ -107,6 +107,19 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('Přihlásit se', $this->sheet($html, 'app-nastaveni'));
     }
 
+    /** Hlášení provozovatele z iPhonu (23. 12. 2026): rychlé akce Přehledu zůstaly vedle tlačítka + a upozornění roztrhlo barevné záhlaví. */
+    public function testQuickActionsReplacedByPlusAndNoticeOnBand(): void
+    {
+        $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
+        $this->assertStringContainsString('body:has(.app-plus) .dsh-actions { display: none; }', $css);
+        $this->assertMatchesRegularExpression('~\.wrap:not\(\.page\):has\(> \.flash\) \{ background: var\(--band\)~', $css);
+        $plus = array_column(app_create('vybor', ADMIN_NAV_BASE), 0);
+        foreach (['/admin/aktuality/nova', '/admin/zpravy/nova', '/admin/dokumenty/novy', '/admin/uzivatele/novy'] as $h) {
+            $this->assertStringContainsString("'" . $h . "'", (string) file_get_contents($this->root() . '/app/views/admin/dashboard.php'), $h);
+            $this->assertContains($h, $plus, 'co je na počítači v rychlých akcích, je na telefonu pod +');
+        }
+    }
+
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
     public function testMenuPagesHavePageHead(): void
     {
