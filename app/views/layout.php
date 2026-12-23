@@ -362,7 +362,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
         <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web domu běží na službě <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>
   </div>
-  <div class="wrap footer-bottom"><?= theme_switch(plan_has('sablony')) ?>
+  <div class="wrap footer-bottom"><?= theme_switch(plan_has('sablony'), $u && empty($GLOBALS['DEMO'])) ?>
     <?php if (plan_has('jazyky') && page_translatable()): ?><span class="lang-switch" role="group" aria-label="Jazyk" translate="no"><span class="switch-label" aria-hidden="true">Jazyk</span><?php foreach (LANGS as $code => $langName): ?><a href="<?= url('/jazyk/' . $code) ?>" lang="<?= $code ?>" hreflang="<?= $code ?>"<?= current_lang() === $code ? ' aria-current="true"' : '' ?>><?= strtoupper($code) ?></a><?php endforeach ?></span><?php endif ?>
   </div>
 </footer>

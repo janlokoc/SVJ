@@ -2,6 +2,7 @@
 // Slovník: ukrajinština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Uloží se k Vašemu účtu a platí na všech Vašich zařízeních.' => 'Зберігається у Вашому обліковому записі та діє на всіх Ваших пристроях.',
     'Barva webu' => 'Колір сайту',
     'Změní se jen Vám, ostatní uvidí barvu domu.' => 'Зміниться лише для Вас, інші бачитимуть колір будинку.',
     'Les' => 'Ліс',

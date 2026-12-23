@@ -2,6 +2,7 @@
 // Slovník: angličtina. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Uloží se k Vašemu účtu a platí na všech Vašich zařízeních.' => 'Saved to your account and used on all your devices.',
     'Barva webu' => 'Website color',
     'Změní se jen Vám, ostatní uvidí barvu domu.' => 'Changes only for you; others see the building’s color.',
     'Les' => 'Forest',

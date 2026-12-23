@@ -952,8 +952,8 @@ function asset(string $path): string
 }
 /** Vzhled zvolený návštěvníkem: 'light', 'dark', nebo '' (podle nastavení zařízení). */
 /**
- * Barva, kterou web vidí tento návštěvník (23. 12. 2026): vlastní volba z panelu Vzhled webu (cookie, jen toto zařízení a tento
- * dům), jinak barva domu od výboru. Jen kde edice barvy má (Standard, Premium); ikona aplikace, PDF a e-maily drží barvu domu.
+ * Barva, kterou web vidí tento návštěvník (23. 12. 2026): vlastní volba z panelu Vzhled webu (cookie, u přihlášeného i u jeho účtu;
+ * platí jen pro něj a tento dům), jinak barva domu od výboru. Jen kde edice barvy má (Standard, Premium); ikona aplikace, PDF a e-maily drží barvu domu.
  */
 function look_visitor(): string
 {
@@ -1026,8 +1026,8 @@ function festive_snow_html(): string
     return '<div class="festive-snow festive-snow-' . festive_snow() . '" aria-hidden="true"></div>';
 }
 /** Přepínač vzhledu do patičky. */
-/** Panel Vzhled webu; $colors = i vlastní barva návštěvníka (jen weby domů s edicí, která barvy má). */
-function theme_switch(bool $colors = false): string
+/** Panel Vzhled webu; $colors = i vlastní barva návštěvníka (jen weby domů s edicí, která barvy má); $account = přihlášený, volba se ukládá k účtu. */
+function theme_switch(bool $colors = false, bool $account = false): string
 {
     // 23. 12. 2026: přehledné nastavení s přepínači (dřív řady tlačítek). Přepínače jsou odkazy – fungují i bez skriptu.
     $ico = fn(string $d) => '<span class="tset-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $d . '</svg></span>';
@@ -1061,7 +1061,7 @@ function theme_switch(bool $colors = false): string
         }
         $out .= '</div>';
     }
-    return $out . '<p class="tset-note">Platí jen pro toto zařízení.</p></div></details>';
+    return $out . '<p class="tset-note">' . ($account ? 'Uloží se k Vašemu účtu a platí na všech Vašich zařízeních.' : 'Platí jen pro toto zařízení.') . '</p></div></details>';
 }
 /** Zkušební prostředí (v storage/config.php: 'env' => 'staging'). */
 function is_staging(): bool

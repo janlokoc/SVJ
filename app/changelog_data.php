@@ -13,7 +13,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2026.12.23.3', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Vzhled webu s přepínači', 'image' => ['novinky/vzhled-webu.jpg', 'Panel Vzhled webu na telefonu s přepínači Tmavý režim a Podle zařízení a s výběrem barvy'], 'items' => [
-        ['new', 'Vzhled webu v patičce je nově přehledné nastavení s přepínači: Tmavý režim, Podle zařízení a v prosinci i Vánoční výzdoba. Na telefonu vyjede odspodu. Každý si ho nastaví jen pro své zařízení.'],
+        ['new', 'Vzhled webu v patičce je nově přehledné nastavení s přepínači: Tmavý režim, Podle zařízení a v prosinci i Vánoční výzdoba. Na telefonu vyjede odspodu. Každý si ho nastaví sám pro sebe a přihlášenému se volba uloží k účtu, takže platí na telefonu i počítači.'],
         ['new', 'Od edice Standard si v něm každý může zvolit i vlastní barvu webu z deseti. Změní se jen jemu, ostatní dál vidí barvu, kterou vybral výbor.'],
     ]],
     ['version' => '2026.12.23.2', 'date' => '2026-12-23', 'title' => 'Nové přihlášení', 'image' => ['novinky/prihlaseni.jpg', 'Přihlašovací obrazovka webu domu: vlevo barva domu s nápisem Vítejte doma, vpravo pole E-mail a Heslo'], 'items' => [

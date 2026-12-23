@@ -2,6 +2,7 @@
 // Slovník: slovenština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Uloží se k Vašemu účtu a platí na všech Vašich zařízeních.' => 'Uloží sa k Vášmu účtu a platí na všetkých Vašich zariadeniach.',
     'Barva webu' => 'Farba webu',
     'Změní se jen Vám, ostatní uvidí barvu domu.' => 'Zmení sa len Vám, ostatní uvidia farbu domu.',
     'Les' => 'Les',

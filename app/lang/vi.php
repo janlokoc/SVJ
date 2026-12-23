@@ -2,6 +2,7 @@
 // Slovník: vietnamština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Uloží se k Vašemu účtu a platí na všech Vašich zařízeních.' => 'Được lưu vào tài khoản và áp dụng trên mọi thiết bị của bạn.',
     'Barva webu' => 'Màu trang web',
     'Změní se jen Vám, ostatní uvidí barvu domu.' => 'Chỉ thay đổi với bạn, người khác vẫn thấy màu của tòa nhà.',
     'Les' => 'Rừng',

@@ -223,6 +223,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('~^(/sprava)?/vzhled/(sve
     } else {
         theme_set(['svetly' => 'light', 'tmavy' => 'dark', 'system' => ''][$tm[2]]);
     }
+    setcookie('svj_vzhled_zmena', '1', ['expires' => time() + 86400] + $festiveCookie);   // přihlášenému se volba uloží k účtu (app/ext/vzhled_uctu_lib.php)
     $back = (string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_PATH);
     $back = $BASE !== '' && str_starts_with($back, $BASE) ? substr($back, strlen($BASE)) : $back;
     header('Location: ' . url(preg_match('~^/(?![/\\\\])[^\s\\\\]*$~', $back) && !str_contains($back, '/vzhled/') ? $back : ($tm[1] !== '' ? '/sprava' : '/')), true, 303);
@@ -376,6 +377,10 @@ if (TENANT !== '' && setting('verify_pending') !== '' && !is_admin() && !verify_
 
 // Ukázkový web je jen pro čtení: přihlašuje se tlačítkem a žádná změna se neuloží.
 $GLOBALS['DEMO'] = TENANT !== '' && !empty($tenantRow['demo']);
+// Volby vzhledu přihlášeného: uložit k účtu, nebo načíst z účtu do tohoto zařízení. Ne v ukázce a v režimu podpory (nic nemění).
+if ($METHOD === 'GET' && !$machinePath && !$GLOBALS['DEMO'] && user() && !support_mode()) {
+    look_sync((int) user()['id'], 'look_cookie_set');
+}
 // Ukázkový web nemá účty s heslem: místo přihlášení nabídne vstup jedním kliknutím jako obyvatel nebo jako správce.
 // Rozcestník /vstup se ukáže vždy (odkaz „Prohlédnout ukázku“ vede sem), přihlašovací stránky jen nepřihlášenému.
 if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/vstup') {

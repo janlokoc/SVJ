@@ -117,7 +117,7 @@ final class LookVariantsTest extends TestCase
         unset($_COOKIE['svj_look']);
         $this->assertStringNotContainsString('tset-dot', theme_switch(), 'web služby, konzole a portál barvy nenabízejí');
         $layout = (string) file_get_contents(self::ROOT . '/app/views/layout.php');
-        $this->assertStringContainsString("theme_switch(plan_has('sablony'))", $layout);
+        $this->assertStringContainsString("theme_switch(plan_has('sablony'), ", $layout);
         $this->assertStringContainsString("isset(LOOKS[\$look]) ? \$look : ''", (string) file_get_contents(self::ROOT . '/index.php'), 'server uloží jen známou barvu');
     }
 

@@ -20,6 +20,7 @@ function gdpr_export(int $userId): array
             'dvoufázové ověření' => (bool) $u['totp_enabled'], 'účet založen' => $u['created_at'] ?? null, 'poslední přihlášení' => $u['last_login_at'] ?? null],
         'jednotky' => array_map(fn($r) => ['jednotka' => unit_name($r), 'spoluvlastnický podíl' => $r['share'] ?? ''], all('SELECT un.* FROM units un JOIN user_units uu ON uu.unit_id = un.id WHERE uu.user_id = ?', [$userId])),
         'kontakt na stránce Kontakty' => (function () use ($userId) { board_contacts_ready(); return one('SELECT show_phone AS telefon_zverejnen, show_email AS email_zverejnen, phone AS jiny_telefon, email AS jiny_email, note AS poznamka FROM board_contacts WHERE user_id = ?', [$userId]); })(),
+        'vzhled webu' => array_filter(look_prefs($userId) ?? []),
         'příspěvky v diskuzi' => all('SELECT title, body, created_at FROM forum_posts WHERE author_id = ? ORDER BY id', [$userId]),
         'závady a požadavky' => all('SELECT subject, location, body, status, created_at FROM tickets WHERE user_id = ? ORDER BY id', [$userId]),
         'zprávy k hlášením' => (function () use ($userId) { ticket_ready(); return all("SELECT l.at, t.subject, l.text FROM ticket_log l JOIN tickets t ON t.id = l.ticket_id WHERE l.user_id = ? AND l.kind IN ('msg_author','msg_admin') ORDER BY l.id", [$userId]); })(),
