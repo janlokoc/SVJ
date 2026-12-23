@@ -437,15 +437,39 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') show(''); });
   }
-  // Tažením dolů se nabídka zavře (jen když je posunutá nahoře).
+  // Tažením dolů se nabídka zavře: jede za prstem, puštěná kousek níž (nebo rychlým švihem) odjede, jinak se vrátí. Posunutá nabídka se nejdřív posouvá.
+  // Posluchač pohybu není pasivní – jinak si gesto na iPhonu vezme posouvání stránky a nabídka zůstane stát.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
   sheets.forEach((s) => {
     if (s.id === 'app-hledat') return;   // vyjíždí shora, zavře se klepnutím vedle
-    let y = null;
-    s.addEventListener('touchstart', (e) => { y = s.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
-    s.addEventListener('touchend', (e) => {
-      if (y !== null && e.changedTouches[0].clientY - y > 90) { if (s.hidePopover) s.hidePopover(); else s.classList.remove('is-open'); }
-      y = null;
-    });
+    let start = null, drag = false, dy = 0, timer = 0;
+    const reset = () => { clearTimeout(timer); s.style.transition = s.style.transform = ''; };
+    const hide = () => { if (s.hidePopover) { if (s.matches(':popover-open')) s.hidePopover(); } else s.classList.remove('is-open'); reset(); };
+    s.addEventListener('toggle', (e) => { if (e.newState === 'open') reset(); });
+    s.addEventListener('touchstart', (e) => {
+      drag = false; dy = 0;
+      start = e.touches.length === 1 && s.scrollTop <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp } : null;
+    }, { passive: true });
+    s.addEventListener('touchmove', (e) => {
+      if (!start) return;
+      const x = e.touches[0].clientX - start.x, y = e.touches[0].clientY - start.y;
+      if (!drag) {
+        if (!x && !y) return;
+        if (e.touches.length > 1 || y <= 0 || Math.abs(x) > y || !e.cancelable) { start = null; return; }
+        drag = true; clearTimeout(timer); s.style.transition = 'none';
+      }
+      if (e.cancelable) e.preventDefault();
+      dy = Math.max(0, y); s.style.transform = `translateY(${dy}px)`;
+    }, { passive: false });
+    const end = (e) => {
+      if (!start || !drag) { start = null; return; }
+      const close = e.type === 'touchend' && (dy > Math.min(110, s.offsetHeight / 3) || (dy > 30 && dy / (e.timeStamp - start.t) > .5));
+      start = null; drag = false;
+      if (still.matches) { if (close) hide(); else reset(); return; }
+      s.style.transition = 'transform .22s ease-out'; s.style.transform = close ? 'translateY(100%)' : 'translateY(0)';
+      timer = setTimeout(close ? hide : reset, 230);
+    };
+    s.addEventListener('touchend', end); s.addEventListener('touchcancel', end);
   });
   // Lupa v záhlaví: pole dostane kurzor hned; při psaní nabídne stránky z nabídky Vše, odeslání prohledá celý web.
   const find = document.querySelector('[data-app-find]');

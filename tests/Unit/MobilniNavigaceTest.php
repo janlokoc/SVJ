@@ -243,6 +243,14 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('body.in-admin main > .wrap.narrow { margin-inline: max(2rem, (100% - 1480px) / 2) auto; }', $css);
     }
 
+    /** Nabídka s úchytem jede za prstem; pasivní posluchač by na iPhonu gesto přenechal posouvání stránky (hlášení 23. 12. 2026). */
+    public function testSheetFollowsFinger(): void
+    {
+        $js = (string) file_get_contents($this->root() . '/assets/app.js');
+        $this->assertMatchesRegularExpression("~addEventListener\\('touchmove'.{0,900}?preventDefault\\(\\).{0,200}?translateY.{0,60}?passive: false~s", $js);
+        $this->assertStringContainsString("s.addEventListener('touchcancel', end)", $js);
+    }
+
     /** Hlášení z iPhonu (23. 12. 2026): Safari po klepnutí do malého pole přiblížilo stránku a spodní lišta zmizela; asistent měl Odeslat pod lištou. */
     public function testPhoneFieldsDoNotZoomAndAssistantIsAboveBar(): void
     {
