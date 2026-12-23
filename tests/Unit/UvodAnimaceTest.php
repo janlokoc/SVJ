@@ -42,7 +42,7 @@ final class UvodAnimaceTest extends TestCase
         $this->assertStringContainsString("\$anim('prehled', 'administrace.jpg'", $tpl, 'i hlavní snímek úvodu je smyčka');
 
         $js = (string) file_get_contents(self::root() . '/assets/app.js');
-        $block = substr($js, (int) strpos($js, "video[data-tile-anim]"), 900);
+        $block = substr($js, (int) strpos($js, "video[data-tile-anim]"), 2400);
         $this->assertStringContainsString("prefers-reduced-motion: reduce", $block, 'kdo chce omezit pohyb, vidí jen obrázek');
         $this->assertStringContainsString("v.addEventListener('playing', () => v.classList.add('is-on'))", $block, 'video se ukáže, až hraje');
         $this->assertStringContainsString('v.pause()', $block, 'mimo obrazovku se zastaví');

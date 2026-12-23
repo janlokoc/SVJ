@@ -3,7 +3,8 @@
    ve smyčce bez zvuku (od 12/2026 bez hudby a bez popisku s odkazem, rozhodnutí provozovatele). Má-li soubor zvuk (<název>.json),
    má samostatná stránka ovládání.
    $videoPage = samostatná stránka /video (s ovládáním).
-   $videoLazy = video níž na stránce: stáhne se a rozběhne, až na něj návštěvník dojede (assets/app.js, data-lazy-video), a má ovládání.
+   $videoLazy = video níž na stránce: stáhne se a rozběhne, až na něj návštěvník dojede (assets/app.js, data-lazy-video). Ovládání
+   v HTML je záloha pro případ, že se samo nespustí; když ho skript pouští sám, lištu přehrávání skryje.
    Proměnné platí jen pro jedno vložení – na konci se zruší, aby další vložení na téže stránce začínalo od výchozích hodnot. */
 $videoPage ??= false;
 $videoLazy ??= false;

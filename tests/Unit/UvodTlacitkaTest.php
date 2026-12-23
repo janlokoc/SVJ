@@ -43,7 +43,7 @@ final class UvodTlacitkaTest extends TestCase
         foreach (['Data uložená v EU', 'Každé SVJ má vlastní oddělenou databázi', 'Úplnou zálohu webu stáhnete v každé edici, i ve Zdarma'] as $t) {
             $this->assertStringContainsString($t, $l);
         }
-        $this->assertGreaterThan(strpos($l, 'id="ukazka"'), strpos($l, '_video.php'));
+        $this->assertGreaterThan(strpos($l, 'id="ukazka"'), strrpos($l, '_video.php'), 'video o shromáždění je v oddílu Co web umí (video o založení je nahoře)');
         $this->assertStringContainsString('Založte web zdarma.', PLATFORM_SEO_PAGES['/'][1]);
     }
 }

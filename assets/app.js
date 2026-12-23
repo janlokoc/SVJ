@@ -1868,6 +1868,9 @@ document.addEventListener('click', (ev) => {
 (() => {
   const vids = document.querySelectorAll('video[data-tile-anim], video[data-lazy-video]');   // data-lazy-video = videa postupů níž na stránce (app/views/platform/_video.php)
   if (!vids.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Video postupu má v HTML ovládání pro případ, že se samo nespustí (bez skriptu, omezený pohyb). Když ho pouštíme sami,
+  // lišta přehrávání zmizí – stejně jako u videa o shromáždění (rozhodnutí provozovatele 23. 12. 2026).
+  vids.forEach((v) => { if (v.hasAttribute('data-lazy-video')) v.controls = false; });
   vids.forEach((v) => {
     v.addEventListener('playing', () => v.classList.add('is-on'));
     v.addEventListener('error', () => v.classList.remove('is-on'), true);

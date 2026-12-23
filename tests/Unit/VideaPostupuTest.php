@@ -68,9 +68,10 @@ final class VideaPostupuTest extends TestCase
         $cons = (string) file_get_contents($this->root . '/app/views/ext/pricing/consumption.php');
         $this->assertStringContainsString("\$videoName = 'spotreba'; \$videoLazy = true;", $cons);
         $land = (string) file_get_contents($this->root . '/app/views/platform/landing.php');
-        $steps = substr($land, (int) strpos($land, 'id="zacatek"'), 1600);
-        $this->assertStringContainsString("\$videoName = 'zalozeni'; \$videoLazy = true;", $steps, 'video o založení je u tří kroků založení');
-        $this->assertSame(1, substr_count($land, "\$videoLazy = true"), 'na úvodu nejvýš jedno další video');
+        $hero = substr($land, 0, (int) strpos($land, '</section>'));
+        $this->assertStringContainsString("\$videoName = 'zalozeni'; \$videoLazy = true;", $hero, 'video o založení je hlavní obraz úvodu, hned pod polem pro hledání domu');
+        $this->assertStringContainsString("\$anim('prehled', 'administrace.jpg'", $hero, 'bez videa zůstává okno s Přehledem');
+        $this->assertSame(1, substr_count($land, "\$videoLazy = true"), 'video o založení je na úvodu jen jednou');
         $area = (string) file_get_contents($this->root . '/app/views/ext/oblasti/area.php');
         $this->assertStringContainsString("'technicka-sprava' => 'zavada'", $area);
     }
@@ -98,5 +99,6 @@ final class VideaPostupuTest extends TestCase
         }
         $js = (string) file_get_contents($this->root . '/assets/app.js');
         $this->assertStringContainsString("document.querySelectorAll('video[data-tile-anim], video[data-lazy-video]')", $js);
+        $this->assertStringContainsString("if (v.hasAttribute('data-lazy-video')) v.controls = false;", $js, 'když se video pouští samo, nemá lištu přehrávání (jako video o shromáždění)');
     }
 }

@@ -74,11 +74,14 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
     <?php endif ?>
     <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
     <?php else: ?><p class="uv-tiny">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
-    <?php /* Hlavní obraz úvodu: kokpit výboru v rámečku okna prohlížeče. Snímek pořizuje tools/napoveda/overit.js. */ ?>
+    <?php if (promo_video_ready('zalozeni')): /* Hlavní obraz úvodu (rozhodnutí provozovatele 23. 12. 2026): video o založení webu místo okna s Přehledem. */ ?>
+    <div class="uv-video uv-video-hero"><?php $videoName = 'zalozeni'; $videoLazy = true; include __DIR__ . '/_video.php'; ?></div>
+    <?php else: /* Bez videa: kokpit výboru v rámečku okna prohlížeče. Snímek pořizuje tools/napoveda/overit.js. */ ?>
     <div class="uv-win uv-hero-shot">
       <div class="uv-win-bar" aria-hidden="true"><i></i><i></i><i></i><?php if ($host !== ''): ?><span><?= e($host) ?></span><?php endif ?></div>
       <?= $anim('prehled', 'administrace.jpg', 'Přehled v administraci: stav domu v číslech – otevřené závady, fond oprav, platby a výdaje za rok', true) ?>
     </div>
+    <?php endif ?>
   </div>
 </section>
 
@@ -149,9 +152,6 @@ $tiles = [
       <li><h3>Web hned běží</h3><p>Nic se neinstaluje. Jednotky, vlastníky a podíly načtete z katastru najednou.</p></li>
       <li><h3>Pozvete sousedy</h3><p>Pozvánku pošlete e-mailem, každý si nastaví vlastní heslo.</p></li>
     </ol>
-    <?php if (promo_video_ready('zalozeni')): /* celé založení ve 26 sekundách (tools/video/snimky-zalozeni.js); stáhne se, až na něj návštěvník dojede */ ?>
-    <div class="uv-video uv-video-flow"><?php $videoName = 'zalozeni'; $videoLazy = true; include __DIR__ . '/_video.php'; ?></div>
-    <?php endif ?>
     <?php if ($demo): ?><p class="uv-center"><a class="uv-link" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a></p><?php endif ?>
   </div>
 </section>
