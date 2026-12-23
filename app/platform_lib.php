@@ -2957,6 +2957,8 @@ const PLANNED_FEATURES = [
     'banky-api' => ['Přímé napojení dalších bank', 'Pohyby z účtu u České spořitelny, KB, ČSOB, Raiffeisenbank nebo MONETA se budou stahovat samy, jako dnes u Fio.', 'Premium · v ceně, bez poplatků za platbu', 'Napojení dalších bank'],
     'ocr' => ['Hledání i v naskenovaných dokumentech', 'Web přečte text i z naskenovaných PDF a fotek, takže je najde hledání i AI pomocník.', 'všechny edice · v ceně', 'Hledání ve skenech'],
     'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'všechny edice · zdarma', 'Mobilní aplikace'],
+    // Návrh #21: druhý způsob ověření vedle bankovní identity – až stát ověřování přes svou peněženku otevře i soukromým službám.
+    'eudi' => ['Ověření totožnosti občankou v mobilu', 'Hlasující se ověří občanským průkazem v telefonu (eDoklady, evropská peněženka digitální identity) – i bez bankovní identity.', 'edici a cenu upřesníme podle podmínek, za kterých stát ověřování zpřístupní', 'Občanka v mobilu'],
 ];
 /** Které funkce beta programu „připravovanou“ funkci nahrazují: jakmile je některá vidět, mezi připravovanými se už nenabízí. */
 const PLANNED_BETA = ['sms' => ['sms'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence', 'exekuce'], 'bankid' => ['bankid'], 'prihlaseni' => ['sso']];
@@ -3014,6 +3016,12 @@ const PLANNED_DETAILS = [
         'problem' => 'U hlasování mimo zasedání (per rollam) se dá namítnout, že hlasoval někdo jiný než vlastník. U běžných věcí to nevadí, u půjčky, velké rekonstrukce nebo změny stanov ale může spor o platnost stát roky.',
         'how' => ['U vybraného hlasování zapnete ověření bankovní identitou.', 'Vlastník před odesláním hlasu potvrdí totožnost ve svém bankovnictví.', 'K hlasu se uloží záznam o ověření, který obstojí jako důkaz.', 'Ostatní hlasování běží dál bez ověřování, jako dnes.', 'Pro rozhodnutí s velkými důsledky (úvěr, změna stanov) připravujeme i hlas podepsaný elektronickým podpisem přes banku – cenu upřesníme podle nabídky Bankovní identity.'],
         'note' => 'Platí ho společenství z kreditu služeb podle počtu ověření, 19 Kč bez DPH za jedno; vlastníci za ověření nic neplatí.',
+    ],
+    'eudi' => [
+        'lead' => 'Vlastník potvrdí, že hlasuje opravdu on, občanským průkazem ve svém telefonu.',
+        'problem' => 'Ověření přes bankovní identitu nemá každý – část vlastníků bankovnictví v telefonu nepoužívá nebo jejich banka službu nenabízí. U hlasování, kde záleží na průkaznosti, pak zbývá jen papírový lístek s podpisem.',
+        'how' => ['U vybraného hlasování zapnete ověření totožnosti.', 'Vlastník si vybere, zda se ověří přes banku, nebo státní peněženkou digitální identity v telefonu (eDoklady, evropská peněženka EUDI).', 'K hlasu se uloží záznam o ověření, stejně jako u bankovní identity.', 'Ostatní hlasování běží dál bez ověřování, jako dnes.'],
+        'note' => 'Zatím jen zvažujeme: záleží na tom, kdy a za jakých podmínek stát umožní ověřování přes svou peněženku i soukromým službám. Když Vás funkce zajímá, dejte nám vědět tlačítkem níže.',
     ],
     'prihlaseni' => [
         'lead' => 'Přihlášení jedním klepnutím účtem Google, Microsoft nebo Facebook.',
