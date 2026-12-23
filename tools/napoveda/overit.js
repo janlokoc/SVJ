@@ -669,7 +669,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     {
       const LPd = path.join(ROOT, 'assets/landing'); fs.mkdirSync(LPd, { recursive: true });
       const ph = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(ph, who.owner); await ph.goto(T + '/odecty');
-      await ph.evaluate(() => { document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if (p === 'sticky' || p === 'fixed') el.style.position = 'static'; }); const m = document.querySelector('.meter-monthly'); window.scrollTo(0, m.getBoundingClientRect().top + window.scrollY - 70); });
+      await ph.evaluate(() => window.scrollTo(0, 0));   // se záhlavím a spodní lištou, jak stránku vidí obyvatel
       await ph.screenshot({ path: path.join(LPd, 'odecty-telefon.jpg'), type: 'jpeg', quality: 74 });
       const ad = await (await b.newContext({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 1.5, locale: 'cs-CZ', colorScheme: 'light' })).newPage(); await login(ad, who.admin); await ad.goto(T + '/admin/odecty/dalkove');
       await ad.$eval('#prijem input', (x) => { x.value = x.value.replace(/[a-f0-9]{40}$/, '••••••••••••••••'); });
