@@ -41,6 +41,7 @@
   body:has(> .app-bar) > .festive-lights { position: sticky; top: calc(var(--app-head, 60px) - 2px); z-index: 19; margin-bottom: -54px; background: linear-gradient(transparent 4px, color-mix(in srgb, var(--band-ink) 45%, var(--band)) 4px 5px, transparent 5px); }
   /* barvu má pod řetězem jen začátek stránky; při posunu visí světýlka přímo nad obsahem, bez barevného pruhu */
   body:has(> .app-bar):has(> .festive-lights) > .demo-bar, body:has(> .app-bar):has(> .festive-lights):not(:has(> .demo-bar)) > main { border-top: 21px solid var(--band); }
+  body:has(> .app-bar) > main:has(> .page > .page-head, > .dum-hero) { background: linear-gradient(var(--band), var(--band)) 0 0 / 100% 6px no-repeat; }   /* podklad pod spojem dvou barevných ploch: na zlomku pixelu by prosvitla světlá linka */
   body:has(> .app-bar) > .festive-lights i::before { background: color-mix(in srgb, var(--band-ink) 60%, var(--band)); }
 
   /* Rychlé akce Přehledu a tlačítka „+ …“ v záhlaví stránek nahrazuje tlačítko + (nabídne je první, page_create) */
