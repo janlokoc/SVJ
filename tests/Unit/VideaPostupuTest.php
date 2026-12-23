@@ -77,6 +77,8 @@ final class VideaPostupuTest extends TestCase
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/ds-sluzba.css');
         $this->assertStringContainsString('.uv-video .lpx-video video { background: transparent; }', $css, 'video splývá se stránkou: žádný tmavý podklad v rozích, rámeček ani stín');
         $this->assertStringNotContainsString('.uv-video-hero .lpx-video video { border', $css);
+        $this->assertStringContainsString('.uv-video-hero .lpx-video video { mix-blend-mode: multiply; }', $css, 'bílá plocha videa se prolne s přechodem úvodu');
+        $this->assertStringContainsString(':root[data-theme="dark"] .uv-video-hero .lpx-video video { mix-blend-mode: normal; }', $css, 'v tmavém režimu se video neprolíná');
         $this->assertStringContainsString("process.env.POZADI", (string) file_get_contents(dirname(__DIR__, 2) . '/tools/video/sestavit.js'));
         $area = (string) file_get_contents($this->root . '/app/views/ext/oblasti/area.php');
         $this->assertStringContainsString("'technicka-sprava' => 'zavada'", $area);

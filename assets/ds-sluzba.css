@@ -153,6 +153,11 @@
 /* Video má splývat se stránkou (rozhodnutí provozovatele 23. 12. 2026): bez rámečku a stínu, a bez tmavého podkladu,
    který prosvítal v zaoblených rozích. Video o založení má proto bílou plochu jako úvod (tools/video/sestavit.js, POZADI). */
 .uv-video .lpx-video video { background: transparent; }
+/* Úvod dole přechází z bílé do šedé: bílá plocha videa se s ním prolne, takže okraj videa není vidět. V tmavém režimu ne
+   (tmavý text videa by na tmavé stránce zmizel) – tam je video světlá karta s tenkou linkou jako ostatní videa. */
+.uv-video-hero .lpx-video video { mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .uv-video-hero .lpx-video video { mix-blend-mode: normal; } }
+:root[data-theme="dark"] .uv-video-hero .lpx-video video { mix-blend-mode: normal; }
 .uv-tile { display: flex; flex-direction: column; min-width: 0; padding: 2.5rem 2.5rem 0; overflow: hidden; border-radius: var(--radius-lg, 28px); background: var(--surface); scroll-margin-top: 5rem; }
 .uv-tile.is-wide { grid-column: span 4; }
 .uv-tile.is-phone { grid-column: span 2; }
