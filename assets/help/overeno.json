@@ -66,9 +66,10 @@
   },
   "upozorneni-do-telefonu": {
     "date": "2026-12-23",
-    "checks": 11,
+    "checks": 14,
     "steps": [
       "V „Můj účet“ je část Upozornění do telefonu s tlačítkem „Zapnout upozornění na tomto zařízení“.",
+      "Na telefonu pod ozubeným kolem vpravo nahoře je přepínač Upozornění do telefonu: zapnul upozornění na tomto telefonu a druhým klepnutím je vypnul.",
       "Web přijme jen adresy skutečných push služeb (Google, Mozilla, Apple, Microsoft); jinou adresu odmítne.",
       "Zkušební upozornění: push služba ověřila podpis webu a rozšifrovala zprávu „Zkušební upozornění – funguje to.“.",
       "Po zveřejnění aktuality přišlo obyvateli upozornění „Nová aktualita: Odstávka vody ve čtvrtek“ s odkazem na aktualitu.",
@@ -248,9 +249,10 @@
   },
   "kokpit-vyboru": {
     "date": "2026-12-23",
-    "checks": 29,
+    "checks": 35,
     "steps": [
       "Úvod administrace začíná rychlými akcemi; pod nimi je Co čeká s pěti nejnaléhavějšími položkami (nejdřív po termínu) a tlačítkem „Vše v Co je potřeba“ s počtem všech a „a dalších …“. Ukazatel Revize se v číslech neopakuje, protože revize jsou v Co čeká.",
+      "Na telefonu je počet naléhavých věcí číslem u položky Přehled ve spodní liště a další stránky oblasti (Rok výboru, Kredit služeb, Žádosti obyvatel, Práce dodavatelů, Bankovní účty) otevře šipka u nadpisu.",
       "Tlačítko otevřelo Co je potřeba se záložkami Co je potřeba, Rok výboru a Statistiky správy. Řádek Co web hlídá za Vás se klepnutím rozbalil: u každé věci je stav a u hlídaných popis, co přesně web sleduje.",
       "Zvonek v horní liště ukázal 12 naléhavých věcí; po klepnutí vypsal pět položek a odkaz „A dalších 7 – Vše, co je potřeba“ na stránku Co je potřeba; klávesa Esc rámeček zavřela.",
       "Záložka Rok výboru na stránce Co je potřeba otevřela osu roku: tečka za každou položku, legenda stavů Po termínu, Plánováno, Hotovo a Nehlídá se a pod osou seznam po měsících. Klepnutí na tečku revize po termínu přeskočilo na tuto položku v seznamu.",
