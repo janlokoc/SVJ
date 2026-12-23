@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.23.9', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Klidnější přechody mezi stránkami', 'items' => [
+    ['version' => '2026.12.23.9', 'date' => '2026-12-23', 'title' => 'Klidnější přechody mezi stránkami', 'items' => [
         ['fix', 'Uvítání po přihlášení a přechody mezi stránkami jsou pomalejší a na větší obrazovce už jen neprobliknou.'],
         ['fix', 'Vánoční světýlka na telefonu už při posunu stránky netáhnou přes obsah barevný pruh.'],
         ['fix', 'Obsah všech stránek administrace začíná vlevo na stejném místě, při přepínání záložek už neskáče do středu.'],
