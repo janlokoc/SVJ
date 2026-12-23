@@ -184,6 +184,7 @@ const snap = (page, file, opts = {}) => page.screenshot({ path: path.join(OUT, f
     // Výřez o pixel níž: na horní hraně se jinak objeví proužek sousedního prvku (poloha není na celé pixely).
     await owner.locator('.assembly-results').scrollIntoViewIfNeeded();
     const rb = await owner.locator('.assembly-results').boundingBox();
+    await owner.evaluate(() => { document.querySelector('.app-bar').style.display = 'none'; });   // výřez karty, lišta by ji překryla
     await snap(owner, 'mobil-vysledky.png', { clip: { x: rb.x, y: Math.ceil(rb.y) + 1, width: rb.width, height: rb.y + rb.height - Math.ceil(rb.y) - 1 } });
 
     fs.writeFileSync(path.join(OUT, 'fakta.json'), JSON.stringify(facts, null, 2));
