@@ -2035,6 +2035,10 @@ tr.is-neg td { color: var(--accent); }
   body.in-admin .wrap { width: min(1480px, 100% - 4rem); }
 }
 body.in-admin .narrow:has(table.table) { max-width: 1240px; }
+/* Užší stránky administrace začínají vlevo na stejném místě jako široké – vycentrované při přepínání záložek uskakovaly (hlášení provozovatele 23. 12. 2026) */
+@media screen { body.in-admin main > .wrap.narrow { margin-inline: max(1rem, (100% - 1120px) / 2) auto; } }
+@media screen and (max-width: 640px) { body.in-admin main > .wrap.narrow { margin-inline: auto; } }
+@media screen and (min-width: 1440px) { body.in-admin main > .wrap.narrow { margin-inline: max(2rem, (100% - 1480px) / 2) auto; } }
 
 /* Kdo za tím stojí (úvodní stránka služby) a obchod v konzoli */
 .about-photo { width: 160px; height: 160px; object-fit: cover; border-radius: 50%; flex: none; }

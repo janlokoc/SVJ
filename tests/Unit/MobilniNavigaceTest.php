@@ -225,6 +225,14 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString("'uvitani' => 1]", (string) file_get_contents($this->root() . '/app/lib.php'));
     }
 
+    /** Hlášení provozovatele (23. 12. 2026): při přepínání záložek nadpis skákal zleva do středu a zpět. */
+    public function testNarrowAdminPagesStartLeft(): void
+    {
+        $css = (string) file_get_contents($this->root() . '/assets/style.css');
+        $this->assertStringContainsString('body.in-admin main > .wrap.narrow { margin-inline: max(1rem, (100% - 1120px) / 2) auto; }', $css);
+        $this->assertStringContainsString('body.in-admin main > .wrap.narrow { margin-inline: max(2rem, (100% - 1480px) / 2) auto; }', $css);
+    }
+
     /** Stránky z menu mají záhlaví .page-head, jinak na telefonu chybí barevný pruh a šipka na další stránky oblasti. */
     public function testMenuPagesHavePageHead(): void
     {
