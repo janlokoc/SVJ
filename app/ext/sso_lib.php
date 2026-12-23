@@ -868,7 +868,7 @@ function sso_buttons(string $ctx): string
     $start = $ctx === 'site' ? '/prihlaseni/sso/' : '/sso/';
     $out = '<div class="sso-box"><p class="sso-or"><span>nebo</span></p><div class="sso-buttons">';
     foreach ($list as $p => $label) {
-        $out .= '<a class="btn btn-ghost sso-btn sso-' . $p . '" data-name="' . e($label) . '" href="' . e(url($start . $p)) . '" rel="nofollow">' . sso_logo($p) . 'Přihlásit přes ' . e($label) . '</a>';
+        $out .= '<a class="btn btn-ghost sso-btn sso-' . $p . '" data-name="' . e($label) . '" title="Přihlásit přes ' . e($label) . '" href="' . e(url($start . $p)) . '" rel="nofollow">' . sso_logo($p) . 'Přihlásit přes ' . e($label) . '</a>';
     }
     $hint = $ctx === 'site' ? 'Funguje jen pro e-mail, se kterým už na webu máte účet, nebo pro účet, který jste si propojili v části Můj účet.'
         : 'Funguje jen pro e-mail, se kterým už máte účet, nebo pro účet propojený v části Můj účet.';

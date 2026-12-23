@@ -62,6 +62,15 @@ final class PrihlaseniVzhledTest extends TestCase
         $this->assertNull(flash(), 'layout ji už nevypíše podruhé');
     }
 
+    /** Na telefonu jen loga služeb; celý text zůstává v odkazu pro čtečky obrazovky. */
+    public function testProvidersAreIconsOnPhone(): void
+    {
+        $css = $this->src('assets/ds-login.css');
+        $phone = substr($css, (int) strpos($css, '@media (max-width: 859px)'), 500);
+        $this->assertStringContainsString('.auth-pane .sso-btn::after { content: none; }', $phone);
+        $this->assertStringContainsString("sso_logo(\$p) . 'Přihlásit přes ' . e(\$label)", $this->src('app/ext/sso_lib.php'));
+    }
+
     public function testMotionIsOptional(): void
     {
         $css = $this->src('assets/ds-login.css');

@@ -50,6 +50,13 @@ body:has(.auth-stage) main { padding: 0; margin: 0; }
 .auth-pane .sso-btn::after { content: attr(data-name); font-size: .95rem; }
 @supports (content: "a" / "") { .auth-pane .sso-btn::after { content: attr(data-name) / ""; } }
 .auth-pane .sso-btn .sso-logo { width: 20px; height: 20px; }
+/* Telefon: jen loga vedle sebe (rozhodnutí provozovatele 23. 12. 2026). */
+@media (max-width: 859px) {
+  .auth-pane .sso-buttons { display: flex; justify-content: center; gap: 1rem; }
+  .auth-pane .sso-btn { width: 60px; height: 60px; flex: none; padding: 0; border-radius: 50%; gap: 0; }
+  .auth-pane .sso-btn::after { content: none; }
+  .auth-pane .sso-btn .sso-logo { width: 26px; height: 26px; }
+}
 
 /* Popisek uvnitř pole; po vyplnění se zmenší nahoru. Bez :has() zůstane malý nahoře. */
 .auth-f { position: relative; display: block; margin: 0; }
