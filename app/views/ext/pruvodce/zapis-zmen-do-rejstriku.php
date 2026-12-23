@@ -1,3 +1,5 @@
+<p>Hledáte-li zápis změn do obchodního rejstříku: společenství vlastníků v něm zapsané není, má vlastní <strong>rejstřík společenství vlastníků jednotek</strong>. Oba patří mezi veřejné rejstříky podle stejného zákona a vede je rejstříkový soud.</p>
+
 <h2>Rejstřík a sbírka listin</h2>
 <p>Společenství vlastníků vzniká dnem zápisu do veřejného rejstříku (§ 1204) a zapisuje se do rejstříku společenství vlastníků jednotek (§ 39 zákona č. 304/2013 Sb., o veřejných rejstřících; dále jen „zákon“). Rejstřík vede rejstříkový soud a jeho součástí je <strong>sbírka listin</strong> (§ 1 odst. 4 a § 2 odst. 1 zákona). Zapsané údaje a listiny soud uveřejňuje způsobem umožňujícím dálkový přístup (§ 3 odst. 1 zákona).</p>
 <p>Je dobré rozlišovat dvě věci: <strong>zápis údaje</strong> do rejstříku (na návrh, o kterém soud rozhoduje) a <strong>založení listiny</strong> do sbírky listin.</p>

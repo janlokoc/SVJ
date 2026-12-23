@@ -14,6 +14,15 @@
   <li><strong>Odpovědnost členů výboru.</strong> Člen voleného orgánu, který společenství nenahradil škodu způsobenou porušením povinnosti při výkonu funkce, ručí za jeho dluh věřiteli v rozsahu, v jakém škodu nenahradil, pokud se věřitel plnění na společenství nemůže domoci (§ 159 odst. 3). Občanský zákoník pojištění této odpovědnosti neukládá; je na společenství, zda je sjedná.</li>
 </ul>
 
+<h2>Pojištění bytu v osobním vlastnictví: co si vlastník řeší sám</h2>
+<p>Pojištění, které sjednalo společenství, nenahrazuje pojištění vlastníka. Vlastník spravuje svůj byt sám (§ 1175 odst. 2), společenství odpovídá za správu domu (§ 1190). Vlastník si proto obvykle zvlášť zvažuje:</p>
+<ul>
+  <li><strong>domácnost</strong> – nábytek, spotřebiče a další vybavení bytu;</li>
+  <li><strong>odpovědnost</strong> – například když voda z jeho bytu poškodí byt pod ním;</li>
+  <li><strong>samotný byt</strong> – podlahy, kuchyňskou linku nebo koupelnu, pokud je nekryje smlouva společenství. Nejdřív se zeptejte výboru, co smlouva domu zahrnuje, ať stejnou věc neplatíte dvakrát.</li>
+</ul>
+<p>Je to obecné vodítko; co přesně která smlouva kryje, určují pojistné podmínky. Výboru se vyplatí vlastníkům jednou ročně napsat, co smlouva domu kryje a co ne.</p>
+
 <h2>Kdo rozhoduje</h2>
 <ul>
   <li>Výčet působnosti shromáždění (§ 1208) pojištění výslovně neuvádí. Co zákon ani stanovy nesvěřují jinému orgánu, náleží statutárnímu orgánu (§ 163) – pojistnou smlouvu tedy uzavírá a mění <strong>výbor</strong>, pokud si rozhodnutí nevyhradilo shromáždění nebo je shromáždění nesvěřují stanovy (§ 1208 písm. h).</li>

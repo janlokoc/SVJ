@@ -27,6 +27,15 @@
 <h2>Přeplatky a nedoplatky</h2>
 <p>Finanční vyrovnání se provede v dohodnuté lhůtě, <strong>nejpozději do 4 měsíců ode dne doručení vyúčtování</strong> (§ 7 odst. 3). Vady vyúčtování neovlivňují splatnost přeplatku. Splatnost nedoplatku neovlivňují takové vady, které nemají vliv na jeho vypočtenou výši.</p>
 
+<h2>Vyúčtování služeb po skončení nájmu</h2>
+<p>Je-li byt pronajatý, vyúčtování má dva stupně. Společenství vyúčtuje služby <strong>vlastníkovi</strong> jednotky a vlastník jako pronajímatel je vyúčtuje <strong>nájemci</strong> (§ 2 odst. 1 písm. a) a b)).</p>
+<ul>
+  <li>Vyúčtování se dělá vždy za celé zúčtovací období a doručuje se nejpozději do 4 měsíců od jeho skončení (§ 7 odst. 1). Zákon o službách nemá pro nájem, který skončí v průběhu období, kratší lhůtu. Skončí-li nájem třeba v květnu a zúčtovacím obdobím je kalendářní rok, má být vyúčtování doručeno do konce dubna dalšího roku.</li>
+  <li>Stejná lhůta 4 měsíců běží společenství vůči vlastníkovi i vlastníkovi vůči nájemci. Když výbor pošle vyúčtování až poslední den, pronajímatel svou lhůtu těžko stihne. Posílejte ho proto dřív.</li>
+  <li>Přeplatek nebo nedoplatek se vyrovná nejpozději do 4 měsíců od doručení vyúčtování nájemci (§ 7 odst. 3).</li>
+</ul>
+<p>Doporučujeme při předání bytu sepsat stavy měřidel k datu odevzdání a novou adresu nájemce. Vlastník by měl výboru oznámit i změnu počtu osob v bytě.</p>
+
 <h2>Pokuta za prodlení</h2>
 <p>Pokud společenství nedoručí vyúčtování včas nebo nesplní povinnosti spojené s nahlížením do podkladů a s vypořádáním námitek, je povinno zaplatit vlastníkovi pokutu – ledaže by splnění ve lhůtě nebylo spravedlivé požadovat nebo k nesplnění došlo zaviněním druhé strany (§ 13 odst. 1). Totéž platí obráceně pro vlastníka, který nesplní svou povinnost podle zákona, například neoznámí změnu počtu osob.</p>
 <p>O výši pokuty rozhoduje společenství; zákon uvádí horní hranici <strong>50 Kč za každý započatý den prodlení</strong>. Pokud společenství nerozhodlo, činí pokuta 50 Kč za každý započatý den prodlení (§ 13 odst. 2).</p>

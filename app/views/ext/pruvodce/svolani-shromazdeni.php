@@ -1,3 +1,5 @@
+<p>Schůzi SVJ říká zákon <strong>shromáždění vlastníků</strong>. Je to nejvyšší orgán společenství; schůze výboru je něco jiného a pravidla níže se na ni nevztahují.</p>
+
 <h2>Kdo shromáždění svolává</h2>
 <p>Shromáždění svolává statutární orgán společenství – obvykle výbor, v menších domech předseda společenství, pokud ho stanovy určují místo výboru (§ 1205). Svolat ho musí <strong>alespoň jednou za rok</strong> (§ 1207 odst. 1).</p>
 
