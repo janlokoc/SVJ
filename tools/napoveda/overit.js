@@ -143,6 +143,18 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await mob.waitForFunction(() => document.querySelector('.push-state').textContent !== '');
       check(await mob.isVisible('[data-push-on]'), 'tlačítko Zapnout upozornění'); step('V „Můj účet“ je část Upozornění do telefonu s tlačítkem „Zapnout upozornění na tomto zařízení“.');
       await shot(mob.locator('#upozorneni'), 'push-1-zapnout.jpg');
+      // Tentýž přepínač pod ozubeným kolem (telefon). Přihlášení k push službě Googlu nahrazují klíče zkušební služby, zbytek dělá web.
+      await mob.evaluate(([ep, p256dh, auth]) => { let s = null; PushManager.prototype.getSubscription = async () => s;
+        PushManager.prototype.subscribe = async () => (s = { endpoint: ep, toJSON: () => ({ endpoint: ep, keys: { p256dh, auth } }), unsubscribe: async () => { s = null; return true; } }); },
+        [endpoint, ua.getPublicKey().toString('base64url'), authSecret.toString('base64url')]);
+      await mob.click('.app-set'); await mob.waitForTimeout(500);
+      const subs = () => sql('SELECT COUNT(*) FROM push_subs'); const swOn = (v) => mob.waitForSelector(`[data-push-switch][aria-checked="${v}"]:not([aria-busy])`);
+      check(await mob.getAttribute('[data-push-switch]', 'aria-checked') === 'false', 'přepínač v Nastavení je vypnutý');
+      await mob.click('[data-push-switch]'); await swOn('true'); check(subs() === '1', 'přepínač zapnul upozornění na tomto telefonu');
+      await mob.waitForTimeout(400); await shot(mob.locator('#app-nastaveni'), 'push-3-nastaveni.jpg');
+      await mob.click('[data-push-switch]'); await swOn('false'); check(subs() === '0', 'přepínač upozornění zase vypnul');
+      step('Na telefonu pod ozubeným kolem vpravo nahoře je přepínač Upozornění do telefonu: zapnul upozornění na tomto telefonu a druhým klepnutím je vypnul.');
+      await mob.goto(T + '/muj-ucet#upozorneni');
       // Headless prohlížeč nemá spojení na push službu Googlu – přihlášení zařízení proto pošleme sami, s klíči zkušební služby.
       const subRes = await mob.evaluate(async ([url, ep, p256dh, auth]) => { const box = document.querySelector('[data-push]'); const f = new FormData(); f.append('_csrf', box.dataset.csrf); f.append('subscription', JSON.stringify({ endpoint: ep, keys: { p256dh, auth } })); const r = await fetch(url, { method: 'POST', body: f }); return r.json(); },
         [T + '/push/prihlasit', endpoint, ua.getPublicKey().toString('base64url'), authSecret.toString('base64url')]);
@@ -1637,6 +1649,18 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(await admin.locator('.dsh-kpi:has-text("Revize")').count() === 0, 'revize jsou v Co čeká, ukazatel Revize se neopakuje');
       step('Úvod administrace začíná rychlými akcemi; pod nimi je Co čeká s pěti nejnaléhavějšími položkami (nejdřív po termínu) a tlačítkem „Vše v Co je potřeba“ s počtem všech a „a dalších …“. Ukazatel Revize se v číslech neopakuje, protože revize jsou v Co čeká.');
       await shot(admin.locator('main'), 'kokpit-1-prehled.jpg', 1100);
+      // Telefon: číslo u Přehledu ve spodní liště a stránky oblasti pod šipkou u nadpisu (návody na ně odkazují).
+      const bellN = (await admin.locator('.admin-bell-n').first().textContent().catch(() => '')).trim();
+      const pcSize = admin.viewportSize(); await admin.setViewportSize({ width: 390, height: 844 });
+      const dockN = (await admin.locator('.app-bar a:has-text("Přehled") .app-n span').first().textContent()).trim();
+      check(bellN !== '' && dockN === bellN.replace(/\D/g, ''), 'číslo u Přehledu na telefonu odpovídá zvonku: ' + dockN + ' / ' + bellN);
+      for (const [from, to] of [['/admin/autopilot', '/admin/autopilot/rok'], ['/admin/predplatne', '/admin/kredit'], ['/admin/zavady', '/admin/zadosti'], ['/admin/revize', '/admin/cinnosti'], ['/admin/platby', '/admin/banka']]) {
+        await admin.goto(T + from); await admin.click('.app-pick'); await admin.waitForTimeout(350);
+        const link = admin.locator(`#app-oblast a[href$="${to}"]`);
+        check(await link.isVisible(), `na telefonu šipka u nadpisu ${from} nabídne ${to}`); await link.click(); await admin.waitForURL('**' + to);
+      }
+      await admin.setViewportSize(pcSize); await admin.goto(T + '/admin');
+      step('Na telefonu je počet naléhavých věcí číslem u položky Přehled ve spodní liště a další stránky oblasti (Rok výboru, Kredit služeb, Žádosti obyvatel, Práce dodavatelů, Bankovní účty) otevře šipka u nadpisu.');
       // Co je potřeba: záložky, Co web hlídá za Vás
       await admin.click('.kok-all a');
       check(admin.url().endsWith('/admin/autopilot'), 'tlačítko otevřelo Co je potřeba: ' + admin.url());

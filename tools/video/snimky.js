@@ -31,7 +31,7 @@ const failures = [];
 const check = (ok, what) => { if (!ok) failures.push(what); };
 const facts = {};
 // Snímek bez plovoucích prvků (záhlaví, pruh bez připojení), ať nepřekrývají obsah.
-const unstick = (page) => page.evaluate(() => document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if ((p === 'sticky' || p === 'fixed') && !el.closest('.presence-bar')) el.style.position = 'static'; }));
+const unstick = (page) => page.evaluate(() => document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if ((p === 'sticky' || p === 'fixed') && !el.closest(innerWidth <= 1000 ? '.presence-bar, .app-bar, .app-sheet, .site-header' : '.presence-bar, .app-sheet')) el.style.position = 'static'; }));
 const snap = (page, file, opts = {}) => page.screenshot({ path: path.join(OUT, file), ...opts });
 
 (async () => {

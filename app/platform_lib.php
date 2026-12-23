@@ -720,7 +720,7 @@ const PROMO_VIDEOS = [
     'shromazdeni' => 'shromáždění vlastníků se Společným WEBem – prezence, hlasování a zápis',
     'spotreba' => 'měsíční informace o spotřebě tepla a teplé vody – soubor od odečtové firmy, upozornění obyvatelům a doklad o doručení',
     'zalozeni' => 'založení webu – nalezení společenství v rejstříku, účet správce a hotový web domu',
-    'zavada' => 'závada v domě – obyvatel ji nahlásí z telefonu, výbor ji jedním klepnutím vyřeší a obyvatel vidí výsledek',
+    'zavada' => 'závada v domě – obyvatel ji nahlásí z telefonu, výbor ji jedním klepnutím vyřeší, obyvateli přijde e-mail a výsledek vidí na webu',
 ];
 /** Je video zveřejněné? Řídí se jen tím, zda jsou jeho soubory v assets/landing/video (tools/video). Bez názvu video „Shromáždění“. */
 function promo_video_ready(string $name = 'shromazdeni'): bool

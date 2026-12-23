@@ -46,8 +46,7 @@ withWeb(OUT, async ({ admin, owner, who, T, MAIL, sql, check, facts, snap, unsti
   const m1 = mailLen();
   await Promise.all([admin.waitForNavigation(), card.locator('form.ticket-done button').click()]);
   check(sql(`SELECT status FROM tickets WHERE id = ${id}`) === 'done', 'jedno klepnutí označilo závadu za vyřešenou');
-  // Vyřešení se obyvateli oznámí e-mailem (od 12/2026) a upozorněním do telefonu, má-li ho zapnuté. Video zatím tvrdí jen to,
-  // že výsledek vidí na webu; při příštím přetočení může říct i e-mail.
+  // Vyřešení se obyvateli oznámí e-mailem (od 12/2026) – video to říká.
   check(new RegExp('To: .*' + who.owner.replace(/[.]/g, '\\.')).test(mailsSince(m1)), 'tlačítko Vyřešeno pošle obyvateli e-mail o vyřešení');
   await admin.goto(T + '/admin/zavady?f=all').catch(() => {}); await unstick(admin);
   const done = admin.locator('#z' + id);

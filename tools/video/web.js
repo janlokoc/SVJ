@@ -26,7 +26,7 @@ module.exports = async function withWeb(OUT, body) {
   const failures = [], facts = {};
   const check = (ok, what) => { if (!ok) failures.push(what); };
   // Snímek bez plovoucích prvků (záhlaví, pruh bez připojení), ať nepřekrývají obsah.
-  const unstick = (page) => page.evaluate(() => document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if (p === 'sticky' || p === 'fixed') el.style.position = 'static'; }));
+  const unstick = (page) => page.evaluate(() => document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if ((p === 'sticky' || p === 'fixed') && !el.closest(innerWidth <= 1000 ? '.app-bar, .app-sheet, .site-header' : '.app-sheet')) el.style.position = 'static'; }));   // na telefonu zůstává záhlaví a spodní lišta, jak je vidí obyvatel
   const snap = (target, file, opts = {}) => target.screenshot({ path: path.join(OUT, file), ...opts });
   const text = async (page, sel = 'main') => (await page.textContent(sel)).replace(/\s+/g, ' ');
 

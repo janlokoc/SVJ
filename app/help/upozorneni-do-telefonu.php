@@ -20,7 +20,9 @@
 <p class="hint">Na Androidu fungují upozornění i bez přidání na plochu, přímo v Chrome.</p>
 
 <h2>2. Zapněte upozornění</h2>
-<p>Na webu otevřete <strong>Můj účet → Upozornění do telefonu</strong> a klepněte na <strong>Zapnout upozornění na tomto zařízení</strong>. Telefon se zeptá, zda upozornění povolit – zvolte <strong>Povolit</strong>.</p>
+<p>Na telefonu klepněte vpravo nahoře na <strong>ozubené kolo</strong> a zapněte přepínač <strong>Upozornění do telefonu</strong>. Telefon se zeptá, zda upozornění povolit – zvolte <strong>Povolit</strong>. Stejným přepínačem je na tomto telefonu zase vypnete.</p>
+<?= help_fig('push-3-nastaveni.jpg', 'Ozubené kolo → Nastavení: přepínač Upozornění do telefonu.') ?>
+<p>Na počítači, nebo když chcete vidět všechna svá zařízení, otevřete <strong>Můj účet → Upozornění do telefonu</strong> a klepněte na <strong>Zapnout upozornění na tomto zařízení</strong>.</p>
 <?= help_fig('push-1-zapnout.jpg', 'Můj účet → Upozornění do telefonu.') ?>
 <p>Pak klepněte na <strong>Poslat zkušební upozornění</strong>. Za chvíli by se mělo objevit na displeji.</p>
 <?= help_fig('push-2-zapnuto.jpg', 'Zapnuto: zařízení v seznamu a zkušební upozornění odeslané.') ?>

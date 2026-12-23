@@ -1,4 +1,4 @@
-<p>Výbor má na webu <strong>jeden seznam toho, co čeká</strong>: stránku <a href="<?= url('/admin/autopilot') ?>">Co je potřeba</a>. Přehled administrace z ní ukáže pět nejnaléhavějších věcí, zvonek v horní liště ty po termínu a na tento týden a <strong>Rok výboru</strong> totéž na časové ose. Všechna tato místa údaje <strong>jen čtou</strong> – berou je z toho, co už na webu máte (revize, závady, faktury, úkoly, shromáždění…). Sama nic neodesílají, neukládají ani nemění.</p>
+<p>Výbor má na webu <strong>jeden seznam toho, co čeká</strong>: stránku <a href="<?= url('/admin/autopilot') ?>">Co je potřeba</a>. Přehled administrace z ní ukáže pět nejnaléhavějších věcí, zvonek v horní liště (na telefonu číslo u položky <strong>Přehled</strong> ve spodní liště) ty po termínu a na tento týden a <strong>Rok výboru</strong> totéž na časové ose. Všechna tato místa údaje <strong>jen čtou</strong> – berou je z toho, co už na webu máte (revize, závady, faktury, úkoly, shromáždění…). Sama nic neodesílají, neukládají ani nemění.</p>
 
 <h2>Přehled: rychlé akce a Co čeká</h2>
 <p>Úvodní stránka administrace začíná <strong>rychlými akcemi</strong> (nová aktualita, zpráva e-mailem, nahrát dokument, přidat obyvatele, stáhnout zálohu). Pod nimi je rámeček <strong>Co čeká</strong>:</p>
@@ -13,7 +13,7 @@
 <p>Pod rámečkem je <strong>stav domu v číslech</strong> (závady, nedoplatky, faktury, revize, grafy plateb, výdajů a spotřeby). Co už je v rámečku Co čeká, se v číslech neopakuje – je-li například mezi pěti položkami faktura po splatnosti, ukazatel Neuhrazené faktury se nezobrazí.</p>
 
 <h2>Stránka Co je potřeba</h2>
-<p>Na stránce Co je potřeba jsou všechny položky, rozdělené na Po termínu, Tento týden a Brzy. Nahoře jsou záložky <strong>Co je potřeba</strong>, <strong>Rok výboru</strong> a <strong>Statistiky správy</strong>. Pod seznamem jsou ještě:</p>
+<p>Na stránce Co je potřeba jsou všechny položky, rozdělené na Po termínu, Tento týden a Brzy. Nahoře jsou záložky <strong>Co je potřeba</strong>, <strong>Rok výboru</strong> a <strong>Statistiky správy</strong>; na telefonu je otevře šipka u nadpisu. Pod seznamem jsou ještě:</p>
 <ul>
   <li><strong>Nastavení webu</strong> – dokud nemáte hotové nebo přeskočené všechny kroky průvodce nastavením, je tu přehled, kolik kroků je hotovo, nejvýš pět čekajících kroků a tlačítko <em>Celý průvodce nastavením</em>. Až budou všechny kroky hotové, tato část zmizí.</li>
   <li><strong>Co web hlídá za Vás</strong> – řádek rozbalíte klepnutím.</li>

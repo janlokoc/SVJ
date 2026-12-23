@@ -67,7 +67,7 @@ withWeb(OUT, async ({ admin, owner, who, T, STORE, MAIL, sql, rows, check, facts
   const ot = await text(owner, '.meter-monthly');
   check(ot.includes('Spotřeba po měsících') || /Za posledních 6 měsíců celkem/.test(ot), 'obyvatel vidí spotřebu po měsících: ' + ot.slice(0, 200));
   check(await owner.locator('.meter-monthly svg.meter-chart').count() >= 1, 'obyvatel vidí graf spotřeby');
-  await owner.locator('.meter-monthly').scrollIntoViewIfNeeded(); await owner.evaluate(() => window.scrollBy(0, -70));
+  await owner.evaluate(() => window.scrollTo(0, 0));   // celé záhlaví i graf
   await snap(owner, 'mobil-spotreba.png');
 
   // 4) Doklad o doručení: komu a kdy, a kdo si informaci otevřel.
