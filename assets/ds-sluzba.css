@@ -281,3 +281,20 @@
   .uv-steps li, .uv-price { padding: 1.75rem 1.5rem; border-radius: 22px; }
   .uv-why { margin-top: 3rem; }
 }
+
+/* ---------- Přechody mezi stránkami (12/2026), stejné jako na webech domů (ds-app.css): hlavička stojí, nadpis a vybraná položka menu se přesunou, obsah vyjede ---------- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:not(.vzhled-kruh) body.lp > .site-header { view-transition-name: app-head; }
+  html:not(.vzhled-kruh) body.lp :is(.site-nav > ul > li > a[aria-current], .site-nav details.is-active > summary) { view-transition-name: app-tab; }
+  html:not(.vzhled-kruh, .vt-odkaz) body.lp main > section:first-of-type h1 { view-transition-name: app-title; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(*) { animation-duration: .7s; animation-timing-function: cubic-bezier(.45, .05, .15, 1); }
+  html:not(.vzhled-kruh)::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  html:not(.vzhled-kruh)::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; animation: app-zmiz .3s ease-out both; }   /* vlastní pohyb: výchozí sčítá barvy obou stránek a problikne */
+  ::view-transition-old(app-title), ::view-transition-new(app-title) { width: auto; height: 100%; }
+  ::view-transition-old(app-title) { animation: app-zmiz .22s ease-out both; }
+  body.lp main > :not(:first-child, .auth-stage, .uv-sticky), body.lp .uv-hero > .uv-in > :not(h1, .uv-video) { animation: app-in .6s .2s cubic-bezier(.2, .8, .3, 1) backwards; }
+  @keyframes app-zmiz { to { opacity: 0; } }
+  @keyframes app-in { from { opacity: 0; translate: 0 40px; } }
+}
+@media print { .will-reveal { opacity: 1; transform: none; } }

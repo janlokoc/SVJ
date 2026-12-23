@@ -3,6 +3,8 @@
 <html lang="cs" data-look="les" data-site="sluzba"<?= theme_attr() ?>>
 <head>
 <meta charset="utf-8">
+<?php /* Přechody mezi stránkami (ds-sluzba.css); stejný řádek jako v layout.php, CSP povoluje jeho otisk. */ ?>
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $service : 'Web pro SVJ zdarma: zákonné povinnosti výboru na jednom místě · ' . $service; ?>
 <title><?= e($pageTitle) ?></title>

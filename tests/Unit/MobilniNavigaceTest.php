@@ -134,7 +134,10 @@ final class MobilniNavigaceTest extends TestCase
     /** Hlášení z iPhonu (23. 12. 2026): řetěz světýlek držel mezi hlavičkou a záhlavím bílý pruh. */
     public function testFestiveLightsHangOnBand(): void
     {
-        $this->assertMatchesRegularExpression('~body:has\(> \.app-bar\) > \.festive-lights \{ position: sticky; top: calc\(var\(--app-head, 60px\)[^}]*background: linear-gradient\(var\(--band\)~', (string) file_get_contents($this->root() . '/assets/ds-app.css'));
+        $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
+        // Barva je pod řetězem jen na začátku stránky; při posunu by zelený pruh ležel přes bílý obsah (druhé hlášení téhož dne).
+        $this->assertMatchesRegularExpression('~body:has\(> \.app-bar\) > \.festive-lights \{ position: sticky;[^}]*background: linear-gradient\(transparent 4px,[^}]*transparent 5px\)~', $css);
+        $this->assertMatchesRegularExpression('~> \.demo-bar, [^{]*> main \{ border-top: 21px solid var\(--band\); \}~', $css);
     }
 
     /** Hlášení z iPhonu (23. 12. 2026): kategorie dokumentů zabraly celou obrazovku. */
@@ -206,6 +209,9 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertSame(1, preg_match_all('~<style>(.*?)</style>~s', (string) file_get_contents($this->root() . '/app/views/layout.php'), $m));
         $this->assertStringContainsString('@view-transition { navigation: auto; }', $m[1][0]);
         $this->assertStringContainsString("style-src 'self' 'sha256-" . base64_encode(hash('sha256', $m[1][0], true)) . "';", (string) file_get_contents($this->root() . '/index.php'));
+        $this->assertStringContainsString($m[0][0], (string) file_get_contents($this->root() . '/app/views/platform/site_layout.php'), 'web služby má tentýž řádek, a tedy i povolený otisk');
+        $this->assertStringContainsString('animation: app-zmiz .3s', (string) file_get_contents($this->root() . '/assets/ds-sluzba.css'));
+        $this->assertStringContainsString('threshold: 0 }', (string) file_get_contents($this->root() . '/assets/app.js'), 'vysoký prvek se musí odkrýt také');
         $this->assertStringContainsString("addEventListener('pageswap'", (string) file_get_contents($this->root() . '/assets/app.js'));
     }
 

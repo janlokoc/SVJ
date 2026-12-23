@@ -696,8 +696,16 @@ document.querySelectorAll('input[type=file][data-shrink]').forEach((input) => in
     [...group.children].forEach((child, i) => { child.dataset.reveal = group.dataset.revealGroup || 'up'; child.dataset.revealDelay = Math.min(i, 6); items.push(child); });
   });
   document.querySelectorAll('[data-reveal]').forEach((el) => { if (!items.includes(el)) items.push(el); });
+  // Web služby: nadpisy, dlaždice, ceny a karty. Články průvodce (souvislý text) stojí.
+  if (document.documentElement.dataset.site === 'sluzba') {
+    const rows = '.uv-bento, .uv-prices, .uv-steps, .editions';
+    document.querySelectorAll('.uv-sec > .uv-in > *, .lpx-section > .wrap > *, .lp-section:not(.narrow, .lp-page-head) > *').forEach((el) => {
+      const parts = el.matches(rows) ? [...el.children] : [el];
+      parts.forEach((x, i) => { if (items.includes(x) || x.closest('.ds-pruh')) return; x.dataset.reveal = 'up'; x.dataset.revealDelay = parts.length > 1 ? i % 3 : 0; items.push(x); });
+    });
+  }
   if (!items.length || still || !('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { const el = en.target; el.classList.add('is-in'); io.unobserve(el); setTimeout(() => el.classList.remove('will-reveal', 'is-in'), 1600); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0 });   // 0: prvek vyšší než obrazovka by jinak zůstal schovaný
   items.forEach((el) => { if (el.getBoundingClientRect().top > window.innerHeight * 0.92) { el.classList.add('will-reveal'); io.observe(el); } });
 })();
 // Rozbalení podrobností (limity edice) s plynulým otevřením
