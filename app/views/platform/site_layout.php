@@ -17,7 +17,7 @@
 </head>
 <body class="lp">
 <?php $GLOBALS['FESTIVE_PAGE'] = true;   // vánoční ozdoby na všech stránkách webu služby; 90 světýlek po 81 px stačí na ~7 300 px (nejdelší stránka služby ~5 600 px); víc světýlek = pomalejší stránka, delší stránka je dál bez nich (1. 12.–6. 1.), návštěvník je vypne v patičce
-if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain festive-chain-left" aria-hidden="true"><?= str_repeat('<i></i>', 90) ?></div><div class="festive-chain festive-chain-right" aria-hidden="true"><?= str_repeat('<i></i>', 90) ?></div><?php endif ?><?= festive_snow_html() ?><?php endif ?>
+if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain festive-chain-left" aria-hidden="true"><?= str_repeat('<i></i>', 260) ?></div><div class="festive-chain festive-chain-right" aria-hidden="true"><?= str_repeat('<i></i>', 260) ?></div><?php endif ?><?= festive_snow_html() ?><?php endif ?>
 <?= staging_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header class="site-header">

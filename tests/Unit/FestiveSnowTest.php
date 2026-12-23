@@ -74,6 +74,6 @@ final class FestiveSnowTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('~background-position|box-shadow|filter~', $kf, $kf);
         }
         $this->assertDoesNotMatchRegularExpression('~\.festive-snow[^{]*\{[^}]*filter:~', $css, 'žádný stín přes celou obrazovku');
-        $this->assertStringContainsString("str_repeat('<i></i>', 90)", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php'));
+        $this->assertStringContainsString("str_repeat('<i></i>', 260)", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php'));
     }
 }
