@@ -4,7 +4,6 @@
 $months = changelog_months(changelog_days($rows, $admin ? (int) ($unseen ?? 0) : 0));
 $counts = fn(array $x) => implode(' · ', array_filter([$x['new'] ? changelog_count_label($x['new'], 'new') : '', $x['fix'] ? changelog_count_label($x['fix'], 'fix') : ''])); ?>
 <div class="wrap page narrow novinky">
-  <?php if ($admin): ?><p class="crumbs"><a href="<?= url('/admin') ?>">← Přehled</a></p><?php endif ?>
   <header class="page-head"><h1><?= $admin ? 'Co je nového' : 'Novinky' ?></h1>
     <p class="lead">Nové funkce a opravy chyb. Aktuální verze <strong><?= e(app_version()) ?></strong>. Běžné úpravy nasazujeme bez výpadku; větší změny jen v ohlášeném servisním okně.</p></header>
   <p class="novinky-legend"><span><span class="novinky-kind novinky-new">Novinka</span> nová funkce</span> <span><span class="novinky-kind novinky-fix">Oprava</span> opravená chyba</span></p>

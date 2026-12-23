@@ -1,6 +1,5 @@
 <?php /* Doporučení dodavatelů. $rows, $recs, $field */ ?>
 <div class="wrap page">
-  <p class="crumbs"><a href="<?= url('/admin/dodavatele') ?>">← Dodavatelé</a></p>
   <header class="page-head"><h1>Doporučení dodavatelů</h1>
     <p class="lead">Hledáte revizního technika, instalatéra nebo úklidovou firmu? Podívejte se, jak je hodnotí jiné domy na Společném webu – a ohodnoťte své dodavatele.</p></header>
 

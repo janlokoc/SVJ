@@ -16,6 +16,7 @@ return [
         ['fix', 'Uvítání po přihlášení a přechody mezi stránkami jsou pomalejší a na větší obrazovce už jen neprobliknou.'],
         ['fix', 'Vánoční světýlka na telefonu už při posunu stránky netáhnou přes obsah barevný pruh.'],
         ['fix', 'Obsah všech stránek administrace začíná vlevo na stejném místě, při přepínání záložek už neskáče do středu.'],
+        ['fix', 'Odkaz zpět mají jen podrobnosti a formuláře. Stránky, které otevíráte z menu nebo záložkou, ho už nemají.'],
     ]],
     ['version' => '2026.12.23.8', 'date' => '2026-12-23', 'title' => 'Uvítání po přihlášení a plynulé přechody', 'image' => false, 'items' => [
         ['new', 'Po přihlášení Vás web pozdraví jménem a barva domu plynule přejde v záhlaví úvodní stránky.'],

@@ -2,7 +2,6 @@
 <div class="wrap page poster-page">
 <header class="page-head no-print"><h1>Plakát do vchodu</h1></header>
 <div class="poster-tools no-print">
-  <a class="btn btn-small btn-ghost" href="<?= url('/admin') ?>">← Administrace</a>
   <button class="btn btn-small" type="button" data-print>Vytisknout</button>
   <a class="btn btn-small btn-ghost" href="<?= url('/admin/plakat/schranky' . ($trial ? '?zkouska=1' : '')) ?>">Pozvánky do schránek (pro každou jednotku)</a>
   <a class="btn btn-small btn-ghost" href="<?= url('/admin/plakat' . ($trial ? '' : '?zkouska=1')) ?>"><?= $trial ? 'Běžný plakát (bez „zkoušíme“)' : 'Varianta „Zkoušíme nový web“' ?></a>

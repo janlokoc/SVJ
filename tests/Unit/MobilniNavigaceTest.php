@@ -225,6 +225,15 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString("'uvitani' => 1]", (string) file_get_contents($this->root() . '/app/lib.php'));
     }
 
+    /** Šipku zpět má jen detail nebo formulář, ke kterému se přišlo z jiné stránky – stránka z menu či záložka ne (hlášení 23. 12. 2026). */
+    public function testMenuPagesHaveNoBackLink(): void
+    {
+        foreach (['admin/board', 'ext/doporuceni/page', 'ext/komunikace/groups', 'ext/moda/poster', 'ext/novinky/list'] as $view) {
+            $this->assertDoesNotMatchRegularExpression('~<a [^>]*>← ~', (string) file_get_contents($this->root() . '/app/views/' . $view . '.php'), $view);
+        }
+        $this->assertStringContainsString('← E-maily', (string) file_get_contents($this->root() . '/app/views/admin/mailing_form.php'), 'formulář šipku má');
+    }
+
     /** Hlášení provozovatele (23. 12. 2026): při přepínání záložek nadpis skákal zleva do středu a zpět. */
     public function testNarrowAdminPagesStartLeft(): void
     {
