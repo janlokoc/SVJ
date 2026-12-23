@@ -74,7 +74,8 @@ final class SecurityHardeningTest extends TestCase
 
     public function testIcoDuplicateFound(): void
     {
-        $slug = (string) pq('SELECT slug FROM tenants ORDER BY slug LIMIT 1')->fetchColumn();
+        // Vlastní testovací dům, ne první podle abecedy: tím může být po jiném testu ukázkový dům otevřený jen pro čtení.
+        $slug = (string) pq("SELECT slug FROM tenants WHERE slug = 'dum'")->fetchColumn();
         if ($slug === '') {
             $this->markTestSkipped('žádný web na platformě');
         }
