@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.23.2', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Nové přihlášení', 'image' => ['novinky/prihlaseni.jpg', 'Přihlašovací obrazovka webu domu: vlevo barva domu s nápisem Vítejte doma, vpravo pole E-mail a Heslo'], 'items' => [
+    ['version' => '2026.12.23.2', 'date' => '2026-12-23', 'title' => 'Nové přihlášení', 'image' => ['novinky/prihlaseni.jpg', 'Přihlašovací obrazovka webu domu: vlevo barva domu s nápisem Vítejte doma, vpravo pole E-mail a Heslo'], 'items' => [
         ['new', 'Přihlášení má nový vzhled v barvě Vašeho domu, na počítači i v telefonu. Při první návštěvě se krátce rozevře, příště je formulář hned. Kdo má v zařízení omezený pohyb, uvidí ho rovnou.'],
         ['new', 'Stejně vypadá i zapomenuté heslo, přihlášení odkazem z e-mailu, pozvánka a zadání kódu dvoufázového ověření. Způsob přihlášení ani hesla se nemění.'],
     ]],
