@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.23.1', 'date' => '2026-12-23', 'pending' => true, 'title' => 'E-mail o vyřešené závadě', 'image' => false, 'items' => [
+    ['version' => '2026.12.23.1', 'date' => '2026-12-23', 'title' => 'E-mail o vyřešené závadě', 'image' => false, 'items' => [
         ['new', 'Když výbor označí závadu jako vyřešenou, obyvatel, který ji nahlásil, dostane e-mail. Dosud se to dozvěděl jen z upozornění do telefonu, pokud ho měl zapnuté, nebo až na webu. Pokud závada trvá, stačí na e-mail odpovědět a hlášení se znovu otevře.'],
     ]],
     ['version' => '2026.12.22.3', 'date' => '2026-12-22', 'title' => 'Výběr dodavatele u opravy', 'items' => [
