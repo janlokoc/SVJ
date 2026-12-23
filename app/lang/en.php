@@ -2,6 +2,12 @@
 // Slovník: angličtina. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Tento prohlížeč upozornění neumí' => 'This browser does not support notifications',
+    'Můj účet a heslo' => 'My account and password',
+    'Zprávy z domu přijdou na displej' => 'Messages from the building appear on your screen',
+    'Nejdřív přidejte web na plochu telefonu' => 'Add the website to your home screen first',
+    'Zakázaná v nastavení prohlížeče' => 'Blocked in the browser settings',
+    'Nepodařilo se, klepnutím otevřete postup' => 'That did not work, tap for instructions',
     'Co potřebujete?' => 'What do you need?',
     'Světlo, výtah, voda nebo závada v bytě' => 'Lights, lift, water or a problem in your flat',
     'Zapsat odečet' => 'Enter a meter reading',
@@ -16,7 +22,6 @@ return [
     'Najít na webu' => 'Search the website',
     'Nic takového v nabídce není. Stiskněte Hledat a web prohledá i obsah stránek.' => 'Nothing like that in the menu. Press Search to look through the page content as well.',
     'Nastavení' => 'Settings',
-    'Můj účet, heslo a upozornění' => 'My account, password and notifications',
     'Vstoupit do ukázky' => 'Enter the demo',
     'Přihlásit' => 'Sign in',
     'Vstoupit' => 'Enter',

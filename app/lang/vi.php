@@ -2,6 +2,12 @@
 // Slovník: vietnamština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Tento prohlížeč upozornění neumí' => 'Trình duyệt này không hỗ trợ thông báo',
+    'Můj účet a heslo' => 'Tài khoản và mật khẩu',
+    'Zprávy z domu přijdou na displej' => 'Tin nhắn của tòa nhà sẽ hiện trên màn hình',
+    'Nejdřív přidejte web na plochu telefonu' => 'Trước tiên hãy thêm trang web vào màn hình chính',
+    'Zakázaná v nastavení prohlížeče' => 'Bị chặn trong cài đặt trình duyệt',
+    'Nepodařilo se, klepnutím otevřete postup' => 'Không thành công, chạm để xem hướng dẫn',
     'Co potřebujete?' => 'Bạn cần gì?',
     'Světlo, výtah, voda nebo závada v bytě' => 'Đèn, thang máy, nước hoặc hư hỏng trong căn hộ',
     'Zapsat odečet' => 'Ghi chỉ số đồng hồ',
@@ -16,7 +22,6 @@ return [
     'Najít na webu' => 'Tìm trên trang web',
     'Nic takového v nabídce není. Stiskněte Hledat a web prohledá i obsah stránek.' => 'Không có mục này trong danh mục. Nhấn Tìm kiếm để tìm cả trong nội dung trang.',
     'Nastavení' => 'Cài đặt',
-    'Můj účet, heslo a upozornění' => 'Tài khoản, mật khẩu và thông báo',
     'Vstoupit do ukázky' => 'Vào bản dùng thử',
     'Přihlásit' => 'Đăng nhập',
     'Vstoupit' => 'Vào',

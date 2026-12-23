@@ -907,6 +907,43 @@ document.querySelectorAll('[data-push]').forEach(async (box) => {
   refresh();
 });
 
+// Tentýž přepínač v Nastavení na telefonu (app/views/_app_nav.php). Kde prohlížeč nestačí, zůstane odkazem na postup v Můj účet.
+document.querySelectorAll('[data-push-switch]').forEach(async (sw) => {
+  const text = (k) => sw.querySelectorAll('[data-push-text]').forEach((t) => { t.hidden = t.dataset.pushText !== k; });
+  const set = (on) => sw.setAttribute('aria-checked', String(on));
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { text(appleTouch ? 'plocha' : 'nejde'); return; }
+  const send = async (url, fields) => {
+    const f = new FormData(); f.append('_csrf', sw.dataset.csrf); f.append('ajax', '1'); Object.entries(fields).forEach(([k, v]) => f.append(k, v));
+    const res = await fetch(url, { method: 'POST', body: f, credentials: 'same-origin' });
+    if (!res.ok || !(await res.json()).ok) throw new Error('push');
+  };
+  let blocked = Notification.permission === 'denied';
+  if (blocked) text('zakaz');
+  sw.addEventListener('click', async (e) => {
+    if (blocked) return;   // odkaz vede na postup v Můj účet
+    e.preventDefault();
+    if (sw.getAttribute('aria-busy') === 'true') return;
+    sw.setAttribute('aria-busy', 'true');
+    try {
+      const reg = await navigator.serviceWorker.register(sw.dataset.sw, { scope: sw.dataset.scope });
+      let sub = await reg.pushManager.getSubscription();
+      if (sw.getAttribute('aria-checked') === 'true') {
+        if (sub) { await send(sw.dataset.unsub, { endpoint: sub.endpoint }); await sub.unsubscribe(); }
+        set(false);
+      } else if ((await Notification.requestPermission()) === 'granted') {
+        const key = Uint8Array.from(atob(sw.dataset.key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+        await navigator.serviceWorker.ready;
+        sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+        try { await send(sw.dataset.sub, { subscription: JSON.stringify(sub) }); } catch (err) { await sub.unsubscribe(); throw err; }
+        set(true); text('ok');
+      } else if (Notification.permission === 'denied') { blocked = true; text('zakaz'); }
+    } catch (err) { blocked = true; text('chyba'); }
+    sw.removeAttribute('aria-busy');
+  });
+  const reg = await navigator.serviceWorker.getRegistration(sw.dataset.scope).catch(() => null);
+  if (reg && !blocked) set(!!(await reg.pushManager.getSubscription()));
+});
+
 // AI asistent: ukázková otázka se vloží do pole
 document.querySelectorAll('[data-fill]').forEach((b) => b.addEventListener('click', () => { const t = document.querySelector(b.dataset.fill); if (t) { t.value = b.textContent.trim(); t.focus(); } }));
 // Odeslání otázky: tlačítko ukáže, že asistent přemýšlí

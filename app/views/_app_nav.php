@@ -72,8 +72,13 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 <div class="app-sheet" id="app-nastaveni" popover aria-label="Nastavení">
   <h2>Nastavení</h2>
   <div class="app-list">
-    <?= $u ? $appRow('/muj-ucet', e($u['name']), 'Můj účet, heslo a upozornění', 'user') : $appRow(!empty($GLOBALS['DEMO']) ? '/vstup' : '/prihlaseni', !empty($GLOBALS['DEMO']) ? 'Vstoupit do ukázky' : 'Přihlásit se', 'Pro obyvatele domu a členy výboru', 'user') ?>
+    <?= $u ? $appRow('/muj-ucet', e($u['name']), 'Můj účet a heslo', 'user') : $appRow(!empty($GLOBALS['DEMO']) ? '/vstup' : '/prihlaseni', !empty($GLOBALS['DEMO']) ? 'Vstoupit do ukázky' : 'Přihlásit se', 'Pro obyvatele domu a členy výboru', 'user') ?>
     <?php if ($appLang): ?><button class="app-row" type="button" popovertarget="app-jazyk"><span class="app-ico"><?= icon('globe') ?></span><span class="app-text"><strong>Jazyk</strong></span><span class="app-val" translate="no"><?= e(LANGS[current_lang()] ?? '') ?></span></button><?php endif ?>
+    <?php if ($u && plan_has('push') && empty($GLOBALS['DEMO'])): /* Přepínač platí pro toto zařízení; bez skriptu a kde prohlížeč nestačí, vede na postup v Můj účet. */ ?>
+    <a class="app-row app-push" href="<?= url('/muj-ucet') ?>#upozorneni" role="switch" aria-checked="false" data-push-switch data-key="<?= e(push_public_key()) ?>" data-sw="<?= e(url('/sw.js')) ?>" data-scope="<?= e(url('/')) ?>" data-sub="<?= e(url('/push/prihlasit')) ?>" data-unsub="<?= e(url('/push/odhlasit')) ?>" data-csrf="<?= e(csrf_token()) ?>">
+      <span class="app-ico"><?= icon('bell') ?></span><span class="app-text"><strong>Upozornění do telefonu</strong><small data-push-text="ok">Zprávy z domu přijdou na displej</small><small data-push-text="plocha" hidden>Nejdřív přidejte web na plochu telefonu</small><small data-push-text="zakaz" hidden>Zakázaná v nastavení prohlížeče</small><small data-push-text="nejde" hidden>Tento prohlížeč upozornění neumí</small><small data-push-text="chyba" hidden>Nepodařilo se, klepnutím otevřete postup</small></span><span class="tset-sw" aria-hidden="true"></span>
+    </a>
+    <?php endif ?>
     <?php if ($inAdmin && is_admin()): ?><?= $appRow('/admin/nastaveni', 'Nastavení webu', 'Údaje domu a funkce pro všechny', 'building') ?><?= $appRow('/admin/napoveda', 'Nápověda', 'Návody krok za krokem', 'chat') ?><?php endif ?>
   </div>
   <div data-theme-menu><?= theme_panel(plan_has('sablony'), $u && empty($GLOBALS['DEMO'])) ?></div>

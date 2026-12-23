@@ -2,6 +2,12 @@
 // Slovník: ukrajinština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Tento prohlížeč upozornění neumí' => 'Цей браузер не підтримує сповіщень',
+    'Můj účet a heslo' => 'Мій обліковий запис і пароль',
+    'Zprávy z domu přijdou na displej' => 'Повідомлення з будинку з’являтимуться на екрані',
+    'Nejdřív přidejte web na plochu telefonu' => 'Спочатку додайте сайт на головний екран телефону',
+    'Zakázaná v nastavení prohlížeče' => 'Заборонено в налаштуваннях браузера',
+    'Nepodařilo se, klepnutím otevřete postup' => 'Не вдалося, торкніться, щоб відкрити інструкцію',
     'Co potřebujete?' => 'Що вам потрібно?',
     'Světlo, výtah, voda nebo závada v bytě' => 'Світло, ліфт, вода або несправність у квартирі',
     'Zapsat odečet' => 'Записати показники',
@@ -16,7 +22,6 @@ return [
     'Najít na webu' => 'Знайти на сайті',
     'Nic takového v nabídce není. Stiskněte Hledat a web prohledá i obsah stránek.' => 'У меню такого немає. Натисніть «Пошук», і сайт перевірить також вміст сторінок.',
     'Nastavení' => 'Налаштування',
-    'Můj účet, heslo a upozornění' => 'Мій обліковий запис, пароль і сповіщення',
     'Vstoupit do ukázky' => 'Увійти в демоверсію',
     'Přihlásit' => 'Увійти',
     'Vstoupit' => 'Увійти',

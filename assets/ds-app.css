@@ -81,6 +81,7 @@
   .app-text small { display: block; font-size: .86rem; color: var(--muted); }
   .app-row[aria-current] strong { color: var(--primary); }
   .app-row[aria-current]::after { content: "✓"; font-weight: 700; color: var(--primary); }
+  .app-push[aria-busy="true"] { opacity: .6; }
   .app-ico { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--soft); color: var(--primary); }
   .app-ico svg { width: 21px; height: 21px; }
   .app-val { color: var(--muted); font-size: .95rem; }

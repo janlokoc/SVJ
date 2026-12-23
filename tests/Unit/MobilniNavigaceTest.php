@@ -107,6 +107,22 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('Přihlásit se', $this->sheet($html, 'app-nastaveni'));
     }
 
+    /** Přepínač upozornění je přímo v Nastavení; bez skriptu vede na postup v Můj účet. V ukázce a bez přihlášení není. */
+    public function testNotificationSwitchInSettings(): void
+    {
+        $this->loginAs('resident');
+        $set = $this->sheet($this->layout('/'), 'app-nastaveni');
+        $this->assertStringContainsString('href="' . url('/muj-ucet') . '#upozorneni" role="switch" aria-checked="false" data-push-switch', $set);
+        $this->assertStringContainsString('data-sub="' . url('/push/prihlasit') . '"', $set);
+        $demo = $GLOBALS['DEMO'] ?? false;
+        $GLOBALS['DEMO'] = true;
+        $this->assertStringNotContainsString('data-push-switch', $this->layout('/'), 'ukázka nic neukládá');
+        $GLOBALS['DEMO'] = $demo;
+        $_SESSION = [];
+        user(true);
+        $this->assertStringNotContainsString('data-push-switch', $this->layout('/'));
+    }
+
     public function testDesktopUnchangedAndScriptFallback(): void
     {
         $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');

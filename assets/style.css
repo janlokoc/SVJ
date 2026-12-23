@@ -886,8 +886,8 @@ div.stat:hover { border-color: var(--line); }
 .tset-text small { font-size: .8rem; font-weight: 400; color: var(--muted); }
 .tset-sw { flex: none; position: relative; width: 51px; height: 31px; border-radius: 31px; background: color-mix(in srgb, var(--ink) 42%, var(--bg)); transition: background .25s; }
 .tset-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.3); transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
-.tset-row[aria-checked="true"] .tset-sw { background: var(--primary); }
-.tset-row[aria-checked="true"] .tset-sw::after { transform: translateX(20px); }
+:is(.tset-row, .app-push)[aria-checked="true"] .tset-sw { background: var(--primary); }
+:is(.tset-row, .app-push)[aria-checked="true"] .tset-sw::after { transform: translateX(20px); }
 .tset-row:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: 16px; }
 .tset-seg { flex: none; display: inline-flex; padding: 3px; border-radius: 12px; background: var(--soft); }
 :is(.theme-menu, .app-sheet) .tset-seg a { display: grid; place-items: center; min-height: 38px; padding: 0 .6rem; border-radius: 9px; font-size: .85rem; font-weight: 600; color: var(--muted); text-decoration: none; }
@@ -902,7 +902,7 @@ div.stat:hover { border-color: var(--line); }
 .tset-dot[aria-current] i { box-shadow: 0 0 0 3px var(--surface, var(--bg)), 0 0 0 6px var(--primary); }
 .tset-dot:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; }
 @media (forced-colors: active) { .tset-dot i { forced-color-adjust: none; } .tset-dot[aria-current] { outline: 3px solid Highlight; } }
-@media (forced-colors: active) { .tset-sw { border: 1px solid; } .tset-sw::after { background: ButtonText; } .tset-row[aria-checked="true"] .tset-sw { background: Highlight; forced-color-adjust: none; } }
+@media (forced-colors: active) { .tset-sw { border: 1px solid; } .tset-sw::after { background: ButtonText; } :is(.tset-row, .app-push)[aria-checked="true"] .tset-sw { background: Highlight; forced-color-adjust: none; } }
 /* Telefon: nastavení vyjede odspodu přes celou šířku. */
 @media (max-width: 640px) { .theme-menu > .theme-switches, .console-foot .theme-menu > .theme-switches { position: fixed; inset: auto 8px calc(8px + env(safe-area-inset-bottom)) 8px; width: auto; max-height: calc(100dvh - 90px); overflow-y: auto; z-index: 1200; } }
 @media (prefers-reduced-motion: no-preference) { .theme-menu[open] > .theme-switches { animation: tset-in .32s cubic-bezier(.2,.9,.3,1); } }

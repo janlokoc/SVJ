@@ -2,6 +2,12 @@
 // Slovník: slovenština. Klíčem je český text ze šablon; '#' zastupuje číslo, '{}' vložený údaj.
 // Překlady připravil stroj a před ostrým použitím je vhodné nechat je projít rodilým mluvčím.
 return [
+    'Tento prohlížeč upozornění neumí' => 'Tento prehliadač upozornenia nepodporuje',
+    'Můj účet a heslo' => 'Môj účet a heslo',
+    'Zprávy z domu přijdou na displej' => 'Správy z domu prídu na displej',
+    'Nejdřív přidejte web na plochu telefonu' => 'Najprv pridajte web na plochu telefónu',
+    'Zakázaná v nastavení prohlížeče' => 'Zakázané v nastavení prehliadača',
+    'Nepodařilo se, klepnutím otevřete postup' => 'Nepodarilo sa, ťuknutím otvoríte postup',
     'Co potřebujete?' => 'Čo potrebujete?',
     'Světlo, výtah, voda nebo závada v bytě' => 'Svetlo, výťah, voda alebo porucha v byte',
     'Zapsat odečet' => 'Zapísať odpočet',
@@ -16,7 +22,6 @@ return [
     'Najít na webu' => 'Nájsť na webe',
     'Nic takového v nabídce není. Stiskněte Hledat a web prohledá i obsah stránek.' => 'Nič také v ponuke nie je. Stlačte Hľadať a web prehľadá aj obsah stránok.',
     'Nastavení' => 'Nastavenia',
-    'Můj účet, heslo a upozornění' => 'Môj účet, heslo a upozornenia',
     'Vstoupit do ukázky' => 'Vstúpiť do ukážky',
     'Přihlásit' => 'Prihlásiť',
     'Vstoupit' => 'Vstúpiť',
