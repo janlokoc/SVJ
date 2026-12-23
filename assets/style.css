@@ -2395,6 +2395,29 @@ th[aria-sort=descending] .th-arrow::after { content: '↓'; opacity: 1; }
 /* Novinky (change log) a servisní okno */
 .novinky-rel h2 { font-size: 1.15rem; margin-bottom: .2rem; }
 .novinky-rel.is-new { border-color: var(--accent); }
+/* Novinky po dnech (12/2026): obsah po měsících, den = jeden blok, starší dny sbalené na datum a názvy vydání. */
+.novinky-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; font-size: .9rem; color: var(--muted); margin: 0 0 1.25rem; }
+.novinky-legend { gap: .4rem 1.25rem; }
+.novinky-legend > span { white-space: nowrap; }
+.novinky-toc { margin: 0 0 1.75rem; display: grid; gap: .6rem; }
+.novinky-toc h2 { margin: 0; }
+.novinky-toc-month { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .9rem; font-size: .95rem; }
+.novinky-toc-month strong { min-width: 8.5rem; }
+.novinky-toc-month ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .1rem .15rem; }
+.novinky-toc-month a { display: inline-block; padding: .3rem .55rem; border-radius: 999px; text-decoration: none; font-variant-numeric: tabular-nums; }
+.novinky-toc-month a:hover { background: var(--soft); }
+.novinky-day { scroll-margin-top: 5.5rem; }
+.novinky-day > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .15rem 1rem; }
+.novinky-day > summary::-webkit-details-marker { display: none; }
+.novinky-day > summary h2 { margin: 0; grid-column: 1; grid-row: 1; }
+.novinky-day > summary::after { grid-column: 2; grid-row: 1; margin: 0; }   /* „Zobrazit / Skrýt“ jako u ostatních rozbalovacích bloků */
+.novinky-day-count { grid-column: 1 / -1; font-size: .9rem; }
+.novinky-day-titles { grid-column: 1 / -1; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+.novinky-day[open] > summary .novinky-day-titles { display: none; }
+.novinky-ver { margin-top: 1.25rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.novinky-ver h3 { font-size: 1.05rem; margin: 0 0 .1rem; }
+.novinky-ver > .muted { font-size: .85rem; margin: 0; }
+@media (max-width: 560px) { .novinky-toc-month strong { min-width: 100%; } }
 .novinky-items { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .5rem; }
 .novinky-items li { line-height: 1.45; }
 .novinky-kind { display: inline-block; min-width: 5.2rem; font-size: .78rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; text-align: center; margin-right: .35rem; }

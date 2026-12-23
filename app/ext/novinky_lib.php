@@ -24,6 +24,52 @@ function changelog(?bool $withPending = null): array
     $withPending ??= function_exists('is_staging') && is_staging();
     return array_values(array_filter($all, fn($r) => $withPending || empty($r['pending'])));
 }
+/** Kolik posledních dnů je na stránce Novinky rozbalených (jen ten poslední); starší dny jsou sbalené na datum a názvy vydání. */
+const CHANGELOG_OPEN_DAYS = 1;
+const CHANGELOG_MONTHS = ['', 'Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
+
+/**
+ * Novinky po dnech (12/2026): vydání téhož dne tvoří jeden blok, stránka má obsah po měsících a starší dny jsou sbalené.
+ * Vrací [['date', 'id' (kotva), 'rows', 'new', 'fix', 'open', 'unseen'], …] ve stejném pořadí jako $rows (nejnovější první).
+ * $unseen = kolik prvních vydání správce ještě neviděl – den s nimi je vždy rozbalený.
+ */
+function changelog_days(array $rows, int $unseen = 0): array
+{
+    $days = [];
+    foreach (array_values($rows) as $i => $r) {
+        $d = (string) ($r['date'] ?? '');
+        $days[$d] ??= ['date' => $d, 'id' => 'den-' . $d, 'rows' => [], 'new' => 0, 'fix' => 0, 'open' => false, 'unseen' => 0];
+        $days[$d]['rows'][] = $r + ['is_new' => $i < $unseen];
+        $days[$d]['unseen'] += $i < $unseen ? 1 : 0;
+        foreach ((array) ($r['items'] ?? []) as $it) {
+            $k = ($it[0] ?? '') === 'fix' ? 'fix' : 'new';
+            $days[$d][$k]++;
+        }
+    }
+    $days = array_values($days);
+    foreach ($days as $i => &$day) {
+        $day['open'] = $i < CHANGELOG_OPEN_DAYS || $day['unseen'] > 0;
+    }
+    unset($day);
+    return $days;
+}
+/** Obsah stránky Novinky: měsíce (nejnovější první) a v nich dny. [['label' => 'Prosinec 2026', 'days' => [...]], …] */
+function changelog_months(array $days): array
+{
+    $out = [];
+    foreach ($days as $day) {
+        $ym = substr($day['date'], 0, 7);
+        $out[$ym] ??= ['label' => (CHANGELOG_MONTHS[(int) substr($ym, 5, 2)] ?? $ym) . ' ' . substr($ym, 0, 4), 'days' => []];
+        $out[$ym]['days'][] = $day;
+    }
+    return array_values($out);
+}
+/** „3 novinky“, „1 oprava“ – počty do souhrnu dne. */
+function changelog_count_label(int $n, string $kind): string
+{
+    $w = $kind === 'fix' ? ['oprava', 'opravy', 'oprav'] : ['novinka', 'novinky', 'novinek'];
+    return $n . ' ' . ($n === 1 ? $w[0] : ($n >= 2 && $n <= 4 ? $w[1] : $w[2]));
+}
 /** Verze běžící služby (nejnovější záznam change logu). */
 function app_version(): string
 {

@@ -2157,3 +2157,14 @@ document.querySelectorAll('[data-who]').forEach((box) => {
     }
   });
 })();
+
+// Novinky po dnech: odkaz z obsahu (nebo adresa s kotvou) rozbalí sbalený den, na který míří.
+(() => {
+  if (!document.querySelector('details.novinky-day')) return;
+  const openTarget = () => {
+    const d = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (d && d.matches('details.novinky-day') && !d.open) { d.open = true; d.scrollIntoView(); }
+  };
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
+})();
