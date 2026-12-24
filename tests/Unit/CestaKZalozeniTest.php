@@ -52,7 +52,7 @@ final class CestaKZalozeniTest extends TestCase
         $html = $this->step(1);
         $this->assertStringContainsString('data-ares-submit', $html, 'výběr SVJ formulář rovnou odešle');
         $this->assertStringContainsString('placeholder="např. Zahradní Brno"', $html);
-        $this->assertStringContainsString('<a href="#rucne">Moje SVJ v rejstříku není</a>', $html);
+        $this->assertStringContainsString('<a href="#rucne" data-k1="rucne">Moje SVJ v rejstříku není</a>', $html);
         $this->assertStringContainsString('class="signup-panel signup-manual" id="rucne" data-ares-manual', $html, 'ruční pole jsou schovaná');
         $this->assertSame(1, substr_count($html, 'name="ico"'), 'IČO se zadává jen jednou (hledání pole name nemá)');
         $this->assertStringNotContainsString('Ještě si nejste jistí', $html);

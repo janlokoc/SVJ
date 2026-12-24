@@ -14,8 +14,8 @@
   <form method="post" class="card form">
     <?= csrf_field() ?>
     <h2 class="h-small">Najděte své SVJ</h2>
-    <?php $aresUrl = url('/registrace/ares'); $aresMain = true; $aresSubmit = true; require __DIR__ . '/_ares.php'; ?>
-    <p class="signup-manual-link"><a href="#rucne">Moje SVJ v rejstříku není</a></p>
+    <?php $aresUrl = url('/registrace/ares') . '?z=k1'; $aresMain = true; $aresSubmit = true; require __DIR__ . '/_ares.php'; ?>
+    <p class="signup-manual-link"><a href="#rucne" data-k1="rucne">Moje SVJ v rejstříku není</a></p>
     <div class="signup-panel signup-manual<?= $manualOpen ? ' is-open' : '' ?>" id="rucne" data-ares-manual>
       <label>Název společenství <input type="text" name="name" id="signup-name" data-ares-field="site_name" value="<?= e($s['name']) ?>" required minlength="3" maxlength="120" placeholder="SVJ Zahradní 12"></label>
       <div class="form-row">
@@ -68,7 +68,7 @@
   <?php endif ?>
   <?php $lf = $_SESSION['lead_form'] ?? []; ?>
   <div class="signup-help">
-    <p class="signup-later muted">Nejste ve výboru? <a href="<?= url('/registrace/pro-vybor') ?>">Pošlete mu odkaz na ukázku</a><?php if (empty($_SESSION['stop_told'])): ?> · <a href="#proc">Teď ne</a><?php endif ?></p>
+    <p class="signup-later muted" data-k1-url="<?= url('/registrace/krok1') ?>">Nejste ve výboru? <a href="<?= url('/registrace/pro-vybor') . ($step === 1 ? '?z=k1' : '') ?>">Pošlete mu odkaz na ukázku</a><?php if (empty($_SESSION['stop_told'])): ?> · <a href="#proc"<?= $step === 1 ? ' data-k1="ted-ne"' : '' ?>>Teď ne</a><?php endif ?></p>
     <?php if ($lf || ($step === 2 && ($s['ico'] ?? '') === '')): /* „Raději ho připravte za mě“ bez IČO: kontakt do Obchodu */ ?>
     <section class="card signup-help-box signup-panel<?= $lf ? ' is-open' : '' ?>" id="ozveme-se" aria-label="Připravíme web s Vámi">
       <h3>Připravíme web s Vámi</h3>

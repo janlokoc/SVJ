@@ -104,7 +104,16 @@ if ($METHOD === 'GET' && $PATH === '/video' && promo_video_ready()) {
     exit;
 }
 // Obyvatel, který není ve výboru (12/2026): připravená zpráva výboru s odkazem na ukázku (s názvem domu, je-li známé IČO).
+// Krok 1 registrace: „Moje SVJ v rejstříku není“ a „Teď ne“ jen rozbalí část stránky – prohlížeč je ohlásí sem (CSRF hlídá index.php).
+if ($PATH === '/registrace/krok1' && $METHOD === 'POST') {
+    signup_step1_beacon(post('e'), (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+    http_response_code(204);
+    exit;
+}
 if ($METHOD === 'GET' && $PATH === '/registrace/pro-vybor') {
+    if (($_GET['z'] ?? '') === 'k1' && !preg_match(VISIT_BOTS, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) {
+        signup_stat('k1:pro-vybor');   // odkaz „Pošlete mu odkaz na ukázku“ z kroku 1 registrace
+    }
     $ico = (string) preg_replace('/\D/', '', (string) ($_GET['ico'] ?? ($_SESSION['signup']['ico'] ?? '')));
     $ico = ares_ico($ico) ?? '';
     $house = '';
@@ -237,12 +246,17 @@ if ($PATH === '/registrace/adresa' && $METHOD === 'GET') {
 }
 if ($PATH === '/registrace/ares' && $METHOD === 'GET') {
     // Veřejné, proto s omezením: nejvýš 30 dotazů za hodinu z jedné adresy (ares_rate_ok).
+    // ?z=k1 = hledání z kroku 1 registrace: počítá se jen součet a výsledek (signup_step1_ares), dotaz se neukládá (návrh #57).
+    $fromStep1 = ($_GET['z'] ?? '') === 'k1' && !preg_match(VISIT_BOTS, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
     if (!ares_rate_ok()) {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['ok' => false, 'error' => 'Hledali jste v ARES už mnohokrát. Údaje prosím vyplňte ručně, nebo to zkuste za hodinu.'], JSON_UNESCAPED_UNICODE);
-        exit;
+        $res = ['ok' => false, 'reason' => 'limit', 'error' => 'Hledali jste v ARES už mnohokrát. Údaje prosím vyplňte ručně, nebo to zkuste za hodinu.'];
+    } else {
+        $res = ares_lookup(mb_substr((string) ($_GET['q'] ?? ''), 0, 120), !empty($_GET['firma']));
     }
-    ares_lookup_json(mb_substr((string) ($_GET['q'] ?? ''), 0, 120), !empty($_GET['firma']));
+    if ($fromStep1) {
+        signup_step1_ares($res);
+    }
+    ares_lookup_json('', false, $res);
     exit;
 }
 // Náhled webu domu na úvodní stránce (12/2026): název, sídlo a výbor z ARES podle IČO. Nic se nezakládá ani neukládá;
@@ -397,6 +411,9 @@ if (isset($steps[$PATH])) {
     if ($step === 2 && empty($signup['slug'])) {
         redirect('/registrace');
     }
+    if ($METHOD === 'POST' && $step === 1 && post('full') !== '' && post('ico') !== '') {
+        signup_stat('k1:vyber');   // úřední název vyplní jen výběr z ARES (data-ares-field), ruční zápis ho nemá
+    }
     if ($METHOD === 'POST' && $step === 1) {
         // Krok 1 je jen o domě (ARES); adresu webu navrhne krok 2, kde ji jde ještě změnit.
         $name = mb_substr(post('name'), 0, 120);
@@ -544,6 +561,9 @@ if (isset($steps[$PATH])) {
     }
     if ($errors) {
         http_response_code(422);
+    }
+    if ($METHOD === 'GET' && $step === 1 && visit_countable($METHOD, $PATH, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), $_SERVER, $_SESSION)) {
+        signup_stat('k1:otevreni');   // krok 1 zobrazený člověkem (bez robotů, přednačtení a přihlášeného provozovatele)
     }
     // Poslední krok: členové výboru z veřejného rejstříku (jen jméno a funkce), načtené jednou za registraci.
     $officers = $step === 2 ? signup_officers() : [];

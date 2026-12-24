@@ -45,6 +45,13 @@ $srcLabel = 'visit_source_label'; $p ??= visitors_summary($days); $links ??= cam
     <?php if (!empty($o['previews'])): ?><li>Náhled webu podle IČO na úvodní stránce: <strong><?= $nf2($o['previews']) ?></strong> zobrazení, <strong><?= $nf2($o['preview_signups'] ?? 0) ?></strong> pokračovalo do registrace, <strong><?= $nf2($o['preview_demos'] ?? 0) ?></strong> do ukázky se svým názvem</li><?php endif ?>
     <?php foreach ($o['offers'] ?? [] as $of): ?><li>Nabídka „<?= e($of['label']) ?>“: <strong><?= $nf2($of['clicks']) ?></strong> prokliků do registrace, <strong><?= $nf2($of['sites']) ?></strong> založených webů</li><?php endforeach ?>
   </ul>
+  <?php $k1 = $o['step1'] ?? []; /* 'step1' – krok 1 registrace (návrh #57) */ if (array_sum(array_column($k1, 'n'))): ?>
+  <h3>Krok 1 registrace: Najděte své SVJ</h3>
+  <table class="table stats-step1"><thead><tr><th>Co se stalo</th><th class="num">Kolikrát</th></tr></thead><tbody>
+    <?php foreach ($k1 as $r): ?><tr><td data-label="Co se stalo"><?= e($r['label']) ?></td><td data-label="Kolikrát" class="num"><?= $nf2($r['n']) ?></td></tr><?php endforeach ?>
+  </tbody></table>
+  <p class="hint">Jen součty, bez hledaného textu a bez IČO. „Odeslali hledání“ zahrnuje i hledání bez výsledku a s chybou ARES; výběr nalezeného SVJ se počítá při odeslání kroku. Počítá se od 24. 12. 2026.</p>
+  <?php endif ?>
   <?php if ($o['reasons']): ?><p><strong>Co lidi zastavilo:</strong> <?= e(implode(' · ', array_map(fn($r) => $r['label'] . ' ' . $r['n'] . '×', $o['reasons']))) ?></p><?php endif ?>
   <?php if ($o['texts']): ?><details><summary>Co k tomu napsali (posledních <?= count($o['texts']) ?>)</summary><ul>
     <?php foreach ($o['texts'] as $t): ?><li><small class="muted"><?= e(cz_date($t['day'])) ?> · <?= e(SIGNUP_STOP_REASONS[$t['reason']] ?? $t['reason']) ?>:</small> <?= e($t['text']) ?></li><?php endforeach ?>

@@ -107,13 +107,13 @@ final class AresTest extends TestCase
     public function testSearchRejectsShortQueryWithoutNetwork(): void
     {
         $r = ares_search('ab');
-        $this->assertSame(['ok' => false, 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu či ulice.'], $r);
+        $this->assertSame(['ok' => false, 'reason' => 'kratky', 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu či ulice.'], $r);
         // obecná slova se odříznou – zbude příliš krátký text
         $r = ares_search('Společenství vlastníků jednotek   pro dům  Ab');
         $this->assertFalse($r['ok']);
         $this->assertStringContainsString('tři písmena', $r['error']);
         $r = ares_search(' x ', 8, true);
-        $this->assertSame(['ok' => false, 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu.'], $r);
+        $this->assertSame(['ok' => false, 'reason' => 'kratky', 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu.'], $r);
     }
 
     public function testOfficersRejectInvalidIcoWithoutNetwork(): void
@@ -135,7 +135,7 @@ final class AresTest extends TestCase
         ob_start();
         ares_lookup_json('ab', true);
         $search = json_decode((string) ob_get_clean(), true);
-        $this->assertSame(['ok' => false, 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu.'], $search);
+        $this->assertSame(['ok' => false, 'reason' => 'kratky', 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu.'], $search);
     }
 
     public function testPositionMapping(): void

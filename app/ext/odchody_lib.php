@@ -16,6 +16,15 @@ const SIGNUP_ERRORS = [
     'podminky' => 'Nesouhlas s podmínkami', 'limit' => 'Limit 3 weby za den z jedné adresy', 'robot' => 'Zachycený robot',
 ];
 const SIGNUP_DEMO_ROLES = ['host' => 'jako návštěvník', 'resident' => 'jako obyvatel', 'admin' => 'jako výbor'];
+/**
+ * Krok 1 registrace (návrh #57): kde lidé v „Najděte své SVJ“ končí. Jen součty za den (signup_stats „k1:…“),
+ * bez hledaného textu a bez IČO. Otevření, hledání a jeho výsledek, výběr SVJ a odkaz pro výbor počítá server;
+ * „Moje SVJ v rejstříku není“ a „Teď ne“ (jen rozbalí část stránky) pošle prohlížeč (POST /registrace/krok1 s CSRF).
+ */
+const SIGNUP_STEP1 = ['otevreni' => 'Otevřeli krok 1', 'hledani' => 'Odeslali hledání', 'nic' => 'Hledání bez výsledku', 'chyba' => 'Chyba nebo nedostupnost ARES',
+    'vyber' => 'Klepli na nalezené SVJ', 'rucne' => 'Moje SVJ v rejstříku není', 'ted-ne' => 'Teď ne', 'pro-vybor' => 'Pošlete mu odkaz na ukázku'];
+/** Události kroku 1, které hlásí prohlížeč (ostatní pozná server sám). */
+const SIGNUP_STEP1_BEACON = ['rucne', 'ted-ne'];
 /** Nejvýš tolik kontaktů z formuláře za den (ochrana proti zaplavení Obchodu a e-mailu). */
 const SIGNUP_LEADS_PER_DAY = 20;
 /** Úzké nabídky měřené od prokliku po založený web: klíč (?nabidka=) => název ve statistikách. */
@@ -54,6 +63,27 @@ function signup_feedback_save(string $reason, string $text = '', ?string $day = 
     if ($text !== '') {
         pq('INSERT INTO signup_feedback (day, reason, text) VALUES (?,?,?)', [$day ?? date('Y-m-d'), $reason, mb_substr($text, 0, 300)]);
     }
+    return true;
+}
+
+/** Hledání v ARES z kroku 1: vždy „hledání“, k tomu „bez výsledku“ nebo „chyba“ podle důvodu neúspěchu. Dotaz se neukládá. */
+function signup_step1_ares(array $res): void
+{
+    signup_stat('k1:hledani');
+    $reason = (string) ($res['reason'] ?? '');
+    if (empty($res['ok']) && $reason === 'nenalezeno') {
+        signup_stat('k1:nic');
+    } elseif (empty($res['ok']) && in_array($reason, ['neodpovida', 'limit'], true)) {
+        signup_stat('k1:chyba');
+    }
+}
+/** Událost z prohlížeče: jen známé a jen od člověka (roboti a prázdný prohlížeč se nepočítají). */
+function signup_step1_beacon(string $event, string $ua): bool
+{
+    if (!in_array($event, SIGNUP_STEP1_BEACON, true) || $ua === '' || preg_match(VISIT_BOTS, $ua)) {
+        return false;
+    }
+    signup_stat('k1:' . $event);
     return true;
 }
 
@@ -135,6 +165,7 @@ function signup_stats_summary(int $days = 30): array
         'leads' => $n['kontakt'] ?? 0,
         'previews' => $n['nahled'] ?? 0, 'preview_signups' => $n['nahled:registrace'] ?? 0, 'preview_demos' => $n['nahled:ukazka'] ?? 0,
         'offers' => array_map(fn($k, $label) => ['label' => $label, 'clicks' => $n['nabidka:' . $k . ':klik'] ?? 0, 'sites' => $n['nabidka:' . $k . ':web'] ?? 0], array_keys(SIGNUP_OFFERS), SIGNUP_OFFERS),
+        'step1' => array_map(fn($k, $label) => ['key' => $k, 'label' => $label, 'n' => $n['k1:' . $k] ?? 0], array_keys(SIGNUP_STEP1), SIGNUP_STEP1),
         'reasons' => $pick('proc:', SIGNUP_STOP_REASONS),
         'errors' => $pick('chyba:', SIGNUP_ERRORS),
         'texts' => pq('SELECT day, reason, text FROM signup_feedback WHERE day >= ? ORDER BY id DESC LIMIT 20', [$from])->fetchAll(PDO::FETCH_ASSOC),

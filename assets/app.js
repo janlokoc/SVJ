@@ -1124,6 +1124,18 @@ document.querySelectorAll('[data-ares]').forEach((box) => {
   q.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
 });
 
+// Krok 1 registrace (návrh #57): klepnutí na „Moje SVJ v rejstříku není“ a „Teď ne“ se jen sečte – bez textu, bez IČO.
+(() => {
+  const urlEl = document.querySelector('[data-k1-url]'), csrf = document.querySelector('form input[name=_csrf]');
+  if (!urlEl || !csrf || !navigator.sendBeacon) return;
+  const sent = new Set();
+  document.querySelectorAll('[data-k1]').forEach((a) => a.addEventListener('click', () => {
+    const e = a.dataset.k1; if (sent.has(e)) return; sent.add(e);
+    const fd = new FormData(); fd.append('_csrf', csrf.value); fd.append('e', e);
+    navigator.sendBeacon(urlEl.dataset.k1Url, fd);
+  }));
+})();
+
 // Úvodní stránka: náhled webu domu podle IČO nebo ulice (app/ext/nahled_lib.php). Nic se nezakládá; texty jen přes textContent.
 document.querySelectorAll('[data-try]').forEach((form) => {
   const q = form.querySelector('[data-try-q]'), go = form.querySelector('[data-try-go]');

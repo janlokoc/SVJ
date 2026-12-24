@@ -97,14 +97,14 @@ function ares_by_ico(string $raw, bool $firm = false): array
 {
     $ico = ares_ico($raw);
     if ($ico === null) {
-        return ['ok' => false, 'error' => 'IČO má 8 číslic a tohle není platné IČO. Zkontrolujte ho, nebo hledejte podle názvu.'];
+        return ['ok' => false, 'reason' => 'neplatne', 'error' => 'IČO má 8 číslic a tohle není platné IČO. Zkontrolujte ho, nebo hledejte podle názvu.'];
     }
     $data = ares_request('/ekonomicke-subjekty/' . $ico);
     if ($data === null) {
-        return ['ok' => false, 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
+        return ['ok' => false, 'reason' => 'neodpovida', 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
     }
     if (!$data || empty($data['ico'])) {
-        return ['ok' => false, 'error' => 'V ARES není žádný subjekt s IČO ' . $ico . '.'];
+        return ['ok' => false, 'reason' => 'nenalezeno', 'error' => 'V ARES není žádný subjekt s IČO ' . $ico . '.'];
     }
     $subject = ares_subject($data);
     return ['ok' => true, 'subject' => $subject, 'warning' => $subject['closed'] ? 'Podle ARES tento subjekt zanikl.' : (!$firm && !$subject['svj'] ? 'Podle ARES to není společenství vlastníků jednotek – zkontrolujte IČO.' : '')];
@@ -117,7 +117,7 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
     // obecná slova by našla tisíce SVJ – hledá se podle toho, co je za nimi
     $needle = $firm ? $query : trim(ares_short_name($query));
     if (mb_strlen($needle) < 3) {
-        return ['ok' => false, 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu' . ($firm ? '.' : ' či ulice.')];
+        return ['ok' => false, 'reason' => 'kratky', 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu' . ($firm ? '.' : ' či ulice.')];
     }
     $base = ['start' => 0, 'pocet' => $limit] + ($firm ? [] : ['pravniForma' => [ARES_SVJ_FORM]]);
     $data = [];
@@ -130,24 +130,28 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
         $data = ares_request('/ekonomicke-subjekty/vyhledat', ['obchodniJmeno' => $needle] + $base);
     }
     if ($data === null) {
-        return ['ok' => false, 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
+        return ['ok' => false, 'reason' => 'neodpovida', 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
     }
     $list = array_map('ares_subject', $data['ekonomickeSubjekty'] ?? []);
     $list = array_values(array_filter($list, fn($s) => !$s['closed']));
     if (!$list) {
-        return ['ok' => false, 'error' => 'V ARES jsme nenašli ' . ($firm ? 'žádnou firmu' : 'žádné SVJ') . ' s „' . $needle . '“ v názvu. Zkuste IČO nebo jinou část názvu.'];
+        return ['ok' => false, 'reason' => 'nenalezeno', 'error' => 'V ARES jsme nenašli ' . ($firm ? 'žádnou firmu' : 'žádné SVJ') . ' s „' . $needle . '“ v názvu. Zkuste IČO nebo jinou část názvu.'];
     }
     return ['ok' => true, 'results' => $list, 'total' => (int) ($data['pocetCelkem'] ?? count($list))];
 }
 
 /** Dotaz z formuláře: IČO, nebo text k hledání. Výsledek jako JSON pro skript ve formuláři. */
-function ares_lookup_json(string $q, bool $firm = false): void
+/** Hledání podle IČO, nebo podle názvu či ulice; neúspěch nese 'reason' (kratky|neplatne|nenalezeno|neodpovida). */
+function ares_lookup(string $q, bool $firm = false): array
+{
+    $digits = preg_replace('/\s+/', '', $q);
+    return preg_match('/^\d{6,8}$/', $digits) ? ares_by_ico($digits, $firm) : ares_search($q, 8, $firm);
+}
+function ares_lookup_json(string $q, bool $firm = false, ?array $res = null): void
 {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    $digits = preg_replace('/\s+/', '', $q);
-    $res = preg_match('/^\d{6,8}$/', $digits) ? ares_by_ico($digits, $firm) : ares_search($q, 8, $firm);
-    echo json_encode($res, JSON_UNESCAPED_UNICODE);
+    echo json_encode($res ?? ares_lookup($q, $firm), JSON_UNESCAPED_UNICODE);
 }
 
 /** Funkce z rejstříku → funkce na webu (POSITIONS). Neznámé (jednatel, pověřený vlastník…) zůstanou bez funkce. */
