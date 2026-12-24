@@ -1,7 +1,7 @@
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/svj/' . $t['slug']) ?>">← <?= e($t['name']) ?></a></p>
-  <h1>Výbor z rejstříku</h1>
-  <p class="lead">Současní členové orgánů společenství podle veřejného rejstříku (ARES, IČO <?= e($ico !== '' ? $ico : '—') ?>). Vyberte, komu založit účet s funkcí. E-maily rejstřík nevede – doplňte je; pozvánky pak předáte odkazem.</p>
+  <header class="page-head"><h1>Výbor z rejstříku</h1>
+  <p class="lead">Současní členové orgánů společenství podle veřejného rejstříku (ARES, IČO <?= e($ico !== '' ? $ico : '—') ?>). Vyberte, komu založit účet s funkcí. E-maily rejstřík nevede – doplňte je; pozvánky pak předáte odkazem.</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if ($created): ?>
   <div class="card card-soft credentials">

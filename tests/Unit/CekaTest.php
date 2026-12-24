@@ -121,7 +121,8 @@ final class CekaTest extends TestCase
         $v = dirname(__DIR__, 2) . '/app/views/';
         $this->assertGreaterThanOrEqual(3, substr_count((string) file_get_contents($v . 'layout.php'), 'ceka_badge('));
         $this->assertGreaterThanOrEqual(3, substr_count((string) file_get_contents($v . '_app_nav.php'), 'ceka_badge('));
-        $this->assertGreaterThanOrEqual(5, substr_count((string) file_get_contents($v . 'partner/layout.php'), 'ceka_badge('));
+        $this->assertGreaterThanOrEqual(3, substr_count((string) file_get_contents($v . 'partner/layout.php'), 'ceka_badge('));
+        $this->assertGreaterThanOrEqual(3, substr_count((string) file_get_contents($v . '_app_nav_pro.php'), 'ceka_badge('), 'telefon: lišta, Vše i nabídka oblasti');
     }
 
     public function testPartnerCountsUseTheCockpitItems(): void

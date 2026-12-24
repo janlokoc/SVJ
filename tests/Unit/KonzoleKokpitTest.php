@@ -171,14 +171,4 @@ final class KonzoleKokpitTest extends TestCase
         $this->assertStringContainsString('<summary>Další položky (2)</summary>', $html);
         $this->assertSame(KONZOLE_KOKPIT_MAX + 2, substr_count($html, 'class="kok-due"'));
     }
-
-    /** Tlačítko s názvem stránky nahoře na telefonu otevírá menu; dvě obsluhy klepnutí ho otevřely a hned zavřely (hlášení 24. 12. 2026). */
-    public function testMenuButtonHasExactlyOneClickHandler(): void
-    {
-        $js = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js');
-        $from = (int) strpos($js, "const btn = document.querySelector('.admin-toggle')");
-        $block = substr($js, $from, (int) strpos($js, '})();', $from) - $from);
-        $this->assertSame(1, substr_count($block, "btn.addEventListener('click'"));
-        $this->assertStringContainsString("setOpen(!nav.classList.contains('is-open'))", $block);
-    }
 }

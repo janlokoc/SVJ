@@ -2,8 +2,8 @@
  * formulář a tlačítko Uložit (app/console_settings_lib.php); klíče v platform_settings jsou stejné jako dřív. Ceny bez DPH. */
 $num = fn(string $s) => str_replace('.', ',', $s); ?>
 <div class="wrap page narrow">
-  <h1>Ceník a edice</h1>
-  <p class="lead">Ceny edic, limity, doplňky, služby z kreditu a doporučení. <strong>Všechny ceny zadávejte bez DPH</strong> – tak je ukazuje i <a href="<?= e(platform_url('/cenik')) ?>">veřejný ceník</a><?= vat_payer() ? '; DPH ' . pset_int('vat_rate', 0, 100) . ' % se připočte až na faktuře' : '' ?>. Změna platí pro další výzvy k platbě a další čerpání; zaplacené faktury se nemění.</p>
+  <header class="page-head"><h1>Ceník a edice</h1>
+  <p class="lead">Ceny edic, limity, doplňky, služby z kreditu a doporučení. <strong>Všechny ceny zadávejte bez DPH</strong> – tak je ukazuje i <a href="<?= e(platform_url('/cenik')) ?>">veřejný ceník</a><?= vat_payer() ? '; DPH ' . pset_int('vat_rate', 0, 100) . ' % se připočte až na faktuře' : '' ?>. Změna platí pro další výzvy k platbě a další čerpání; zaplacené faktury se nemění.</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?= console_set_tabs('cenik', $openPart ?? '') ?>
 

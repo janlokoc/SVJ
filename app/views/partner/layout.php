@@ -3,12 +3,13 @@
 <html lang="cs" data-look="petrolej"<?= theme_attr() ?>>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <meta name="robots" content="noindex">
 <?php if (!empty($refreshTo)): /* pokračování do domu po přihlášení (přepínač domů) – obyčejná navigace, ne přesměrování formuláře */ ?><meta http-equiv="refresh" content="0;url=<?= e($refreshTo) ?>"><?php endif ?>
 <title><?= e(($title ?? '') . ' · Partnerský portál · ' . pset('service_name')) ?></title>
 <link rel="icon" href="<?= asset('favicon.svg') ?>" type="image/svg+xml">
-<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><link rel="stylesheet" href="<?= asset('ds-pro.css') ?>">
+<link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><link rel="stylesheet" href="<?= asset('ds-pro.css') ?>"><link rel="stylesheet" href="<?= asset('ds-app.css') ?>">
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
 <body class="in-admin pro-shell">
@@ -25,10 +26,17 @@
     [$areaCurrent, $itemCurrent] = partner_current($path);
     $menuN = $partner ? partner_menu_counts($partner) : [];
     $areaN = fn(string $ak): int => array_sum(array_map(fn($i) => $menuN[$i[0]] ?? 0, $areas[$ak][2]));
-    $solo = fn(string $ak) => count($areas[$ak][2]) === 1;
+    [$content, $backUp] = page_back($content, $path);
+    $pro = ['current' => $areaCurrent, 'page' => $itemCurrent[0], 'account' => [$pu['name'], $pu['role'] === 'owner' ? 'Správce účtu firmy' : 'Pracovník'], 'links' => [[platform_url('/'), pset('service_name'), 'Úvodní stránka pro veřejnost', 'home']],
+        'dock' => array_combine(array_keys(PARTNER_DOCK), array_map(fn($ak) => [PARTNER_DOCK[$ak], $areas[$ak][2][0][0]], array_keys(PARTNER_DOCK))),
+        'areas' => array_combine(array_keys($areas), array_map(fn($ak) => [$areas[$ak][0], $areas[$ak][1], array_map(fn($i) => [$i[0], $i[1], (int) ($menuN[$i[0]] ?? 0)], $areas[$ak][2]), $areaN($ak)], array_keys($areas)))];
+    [$content, $pageCreate] = page_create($content);
+    $pro['create'] = PARTNER_CREATE;
+    $content = pro_area_pick($content, $pro);
 ?>
 <header class="admin-top">
   <div class="admin-top-row">
+    <?= page_back_button(url('/prehled'), $backUp) ?>
     <a class="admin-brand" href="<?= url('/prehled') ?>" aria-label="Partnerský portál – přehled">
       <svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>
       <span><strong><?= e($partner['name'] ?? 'Partnerský portál') ?></strong><small>Partnerský portál</small></span>
@@ -38,11 +46,12 @@
       <a class="admin-top-user" href="<?= url('/ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($pu['name']) ?><small><?= $pu['role'] === 'owner' ? 'správce účtu firmy' : 'pracovník' ?></small></span></a>
       <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost admin-logout" type="submit" title="Odhlásit"><?= icon('logout') ?><span>Odhlásit</span></button></form>
     </nav>
+    <button class="app-set app-search" type="button" popovertarget="app-hledat" aria-label="Najít stránku" title="Najít stránku"><?= icon('search') ?></button>
+    <button class="app-set" type="button" popovertarget="app-nastaveni" aria-label="Nastavení" title="Nastavení"><?= icon('gear') ?></button>
   </div>
 </header>
 <div class="admin-shell">
 <nav class="admin-nav" aria-label="Portál">
-  <button class="admin-toggle" type="button" aria-expanded="false" aria-controls="admin-menu"><?= icon('menu') ?><span><?= $solo($areaCurrent) ? e($itemCurrent[1]) : e($areas[$areaCurrent][0]) . ' · ' . e($itemCurrent[1]) ?></span></button>
   <div class="admin-menu" id="admin-menu">
     <?php foreach ($areas as $ak => [$aLabel, $aIcon, $items]):
       if (count($items) === 1): $it = $items[0]; ?>
@@ -55,12 +64,6 @@
       </details>
     <?php endforeach ?>
   </div>
-</nav>
-<nav class="admin-dock" aria-label="Oblasti portálu">
-  <?php foreach (PARTNER_DOCK as $ak => $dLabel): ?>
-    <a href="<?= url($areas[$ak][2][0][0]) ?>"<?= $ak === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon($areas[$ak][1]) ?><span><?= $dLabel ?></span><?= ceka_badge($areaN($ak)) ?></a>
-  <?php endforeach ?>
-  <button type="button" data-admin-dock-menu aria-controls="admin-menu" aria-expanded="false"><?= icon('menu') ?><span>Vše</span><?= ceka_badge(array_sum(array_map($areaN, array_diff(array_keys($areas), array_keys(PARTNER_DOCK))))) ?></button>
 </nav>
 <?php else: ?>
 <header class="site-header">
@@ -78,5 +81,6 @@
 </main>
 <?php if ($pu): ?></div><?php endif ?>
 <footer class="wrap console-foot"><a href="<?= e(platform_url('/')) ?>"><?= e(pset('service_name')) ?></a><?= theme_switch() ?></footer>
+<?php if ($pu) { require __DIR__ . '/../_app_nav_pro.php'; } ?>
 </body>
 </html>

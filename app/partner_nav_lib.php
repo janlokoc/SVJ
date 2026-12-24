@@ -31,8 +31,15 @@ const PARTNER_AREAS = [
         ['/ucet', 'Můj účet', [], '', ''],
     ]],
 ];
-/** Oblasti ve spodní liště na telefonu (zbytek pod „Vše“). */
-const PARTNER_DOCK = ['prehled' => 'Přehled', 'domy' => 'Domy', 'hromadne' => 'Akce', 'fakturace' => 'Fakturace'];
+/** Oblasti ve spodní liště na telefonu (zbytek pod „Vše“); uprostřed je tlačítko +. */
+const PARTNER_DOCK = ['prehled' => 'Přehled', 'domy' => 'Domy', 'fakturace' => 'Fakturace'];
+/** Tlačítko + na telefonu: [adresa, název, popis, ikona]. */
+const PARTNER_CREATE = [
+    ['/hromadne', 'Oznámení nebo dokument', 'Do více domů najednou', 'megaphone'],
+    ['/fakturace/svj', 'Faktura společenství', 'Vyúčtování Vaší práce', 'wallet'],
+    ['/domy/novy', 'Založit web domu', 'Nový dům ve Vaší správě', 'home'],
+    ['/domy/pripojit', 'Připojit existující web', 'Dům už web u nás má', 'home'],
+];
 
 /** Oblasti včetně položek z modulů (EXT_PARTNER_NAV, např. Účetnictví) – ty jdou do Fakturace. */
 function partner_areas(): array

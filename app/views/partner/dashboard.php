@@ -4,7 +4,7 @@ $pending = array_values(array_filter($houses, fn($h) => $h['partner_status'] ===
 $sum = fn(string $k) => array_sum(array_map(fn($h) => (int) ($h['stats'][$k] ?? 0), $active)); ?>
 <div class="wrap page">
   <header class="page-head row"><div><h1>Domy ve správě</h1><p class="lead"><?= count($active) ?> <?= count($active) === 1 ? 'dům' : (count($active) >= 2 && count($active) <= 4 ? 'domy' : 'domů') ?><?= $discount ? ' · množstevní sleva ' . $discount . ' %' : '' ?></p></div>
-    <div class="actions"><a class="btn" href="<?= url('/domy/novy') ?>">+ Založit web domu</a><a class="btn btn-ghost" href="<?= url('/domy/pripojit') ?>">Připojit existující web</a></div></header>
+    <div class="actions"><a class="btn" href="<?= url('/domy/novy') ?>">+ Založit web domu</a><a class="btn btn-ghost" href="<?= url('/domy/pripojit') ?>">+ Připojit existující web</a></div></header>
   <?php if (!empty($enterError)): ?><div class="flash flash-error" role="alert"><?= e($enterError) ?></div><?php endif ?>
   <?php if ($active): ?>
   <div class="stat-grid partner-stats">

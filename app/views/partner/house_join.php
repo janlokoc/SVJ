@@ -1,7 +1,7 @@
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/') ?>">← Domy</a></p>
-  <h1>Připojit existující web</h1>
-  <p class="lead">Dům už web u nás má? Požádejte o přístup – výbor ho schválí ve své administraci a může u toho rozhodnout, zda předplatné bude dál hradit sám, nebo na Vaší společné faktuře.</p>
+  <header class="page-head"><h1>Připojit existující web</h1>
+  <p class="lead">Dům už web u nás má? Požádejte o přístup – výbor ho schválí ve své administraci a může u toho rozhodnout, zda předplatné bude dál hradit sám, nebo na Vaší společné faktuře.</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <form method="post" class="card form">
     <?= csrf_field() ?>

@@ -1,8 +1,8 @@
 <?php /* Konzole → Provoz → Nastavení služby. Části v záložkách, každá s vlastním formulářem a tlačítkem Uložit
  * (app/console_settings_lib.php); ceny a edice jsou na samostatné stránce Ceník a edice (app/views/platform/pricing_settings.php). */ ?>
 <div class="wrap page narrow">
-  <h1>Nastavení služby</h1>
-  <p class="lead">Údaje provozovatele, platby a faktury, e-maily, AI, napojení a právní texty služby <a href="<?= e(platform_url()) ?>"><?= e(platform_domain()) ?></a>. Ceny, edice a jejich limity jsou v <a href="<?= url('/cenik-edice') ?>">Ceník a edice</a>.</p>
+  <header class="page-head"><h1>Nastavení služby</h1>
+  <p class="lead">Údaje provozovatele, platby a faktury, e-maily, AI, napojení a právní texty služby <a href="<?= e(platform_url()) ?>"><?= e(platform_domain()) ?></a>. Ceny, edice a jejich limity jsou v <a href="<?= url('/cenik-edice') ?>">Ceník a edice</a>.</p></header>
   <?= console_set_tabs('nastaveni', $openPart ?? '') ?>
   <?php $todo = launch_checklist(); if ($todo): ?>
   <details class="card launch-list" id="spusteni">

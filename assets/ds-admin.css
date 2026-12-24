@@ -58,10 +58,6 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 
 /* Spodní lišta na telefonu */
 @media (max-width: 1000px) {
-  .in-admin .admin-dock { background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid var(--hair); }
-  .in-admin .admin-dock a, .in-admin .admin-dock button { font-weight: 500; font-size: .7rem; border-radius: 12px; }
-  .in-admin .admin-dock [aria-current] { color: var(--primary); font-weight: 600; }
-  .in-admin .admin-toggle { font-weight: 600; font-size: .92rem; }
   .in-admin .admin-nav { padding: 0; border-right: 0; border-bottom: 1px solid var(--hair); }
   .in-admin .admin-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: auto; border-radius: 14px; }
   .in-admin .admin-tabs::-webkit-scrollbar { display: none; }
@@ -336,5 +332,3 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .footer-cols a { font-weight: 500; color: var(--muted); text-decoration: none; }
 .in-admin .footer-cols a:hover { color: var(--ink); text-decoration: underline; }
 /* Číslo „tady něco čeká“ ve spodní liště portálu (app/ext/ceka_lib.php) */
-.in-admin .admin-dock a, .in-admin .admin-dock button { position: relative; }
-.in-admin .admin-dock .nav-count { position: absolute; top: .1rem; left: calc(50% + .35rem); margin: 0; }

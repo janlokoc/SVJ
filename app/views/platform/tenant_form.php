@@ -1,6 +1,6 @@
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/') ?>">← Weby domů</a></p>
-  <h1><?= e($title) ?></h1>
+  <header class="page-head"><h1><?= e($title) ?></h1></header>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <?php if (!$new): ?>
     <p class="lead">Web: <a href="<?= e(tenant_url($t)) ?>"><?= e(rtrim(tenant_url($t), '/')) ?></a><?php if ($stats['ready']): ?> · účtů <?= $stats['users'] ?> · jednotek <?= $stats['units'] ?> · dokumentů <?= $stats['documents'] ?><?php endif ?></p>

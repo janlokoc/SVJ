@@ -1,6 +1,6 @@
 <div class="wrap page narrow">
-  <h1>Tým</h1>
-  <p class="lead">Pracovníci firmy <?= e($partner['name']) ?> s přístupem do portálu. Každý má vlastní přihlášení; ve webech domů je u změn vidět jeho jméno.</p>
+  <header class="page-head"><h1>Tým</h1>
+  <p class="lead">Pracovníci firmy <?= e($partner['name']) ?> s přístupem do portálu. Každý má vlastní přihlášení; ve webech domů je u změn vidět jeho jméno.</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <table class="table"><thead><tr><th>Jméno</th><th>E-mail</th><th>Role</th><th>Poslední přihlášení</th><th></th></tr></thead><tbody>
     <?php foreach ($people as $p): ?><tr<?= $p['active'] ? '' : ' class="is-off"' ?>>

@@ -37,7 +37,7 @@ final class LayoutNavTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $s = (string) file_get_contents($root . '/app/views/platform/layout.php');
-        foreach (['class="admin-top"', 'class="admin-shell"', 'class="admin-nav"', 'class="admin-dock"', 'class="admin-crumbs"', 'data-admin-dock-menu', 'class="admin-toggle"'] as $k) {
+        foreach (['class="admin-top"', 'class="admin-shell"', 'class="admin-nav"', 'class="admin-crumbs"', "_app_nav_pro.php'", "asset('ds-app.css')", 'page_back_button(', 'popovertarget="app-nastaveni"'] as $k) {
             $this->assertStringContainsString($k, $s, $k);
         }
         $this->assertStringNotContainsString('console-tabs', $s, 'bez druhé řady záložek');
@@ -212,7 +212,6 @@ final class LayoutNavTest extends TestCase
         $this->assertSame(1, substr_count($html, 'admin-area" open') + substr_count($html, 'admin-area-technika" open'), 'rozbalená jen aktuální oblast');
         $this->assertStringContainsString('admin-area-technika" open', $html);
         $this->assertStringContainsString('<nav class="app-bar"', $html);
-        $this->assertStringContainsString('data-admin-dock-menu', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'));
     }
 
     /** Partnerský portál: skupiny podle práce firmy se záložkami, stejný rám jako konzole; z domu vede cesta zpět do portálu (12/2026). */
@@ -220,7 +219,7 @@ final class LayoutNavTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $s = (string) file_get_contents($root . '/app/views/partner/layout.php');
-        foreach (['class="admin-top"', 'class="admin-shell"', 'class="admin-nav"', 'class="admin-dock"', 'class="admin-crumbs"', 'data-admin-dock-menu'] as $k) {
+        foreach (['class="admin-top"', 'class="admin-shell"', 'class="admin-nav"', 'class="admin-crumbs"', "_app_nav_pro.php'", "asset('ds-app.css')", 'page_back_button(', 'popovertarget="app-nastaveni"'] as $k) {
             $this->assertStringContainsString($k, $s, $k);
         }
         $this->assertStringNotContainsString('console-tabs', $s, 'bez druhé řady záložek');
@@ -258,16 +257,6 @@ final class LayoutNavTest extends TestCase
         $this->assertStringNotContainsString('class="admin-toggle"', $layout, 'pruh s menu nahradila spodní lišta (MobilniNavigaceTest)');
     }
 
-    public function testPhoneAdminMenuIsPanel(): void
-    {
-        $root = dirname(__DIR__, 2);
-        $css = (string) file_get_contents($root . '/assets/style.css');
-        $this->assertStringContainsString('body.admin-menu-open .admin-nav.is-open .admin-menu { position: fixed;', $css, 'menu na telefonu nesmí přetékat přes stránku');
-        $this->assertStringContainsString('body.admin-menu-open .admin-nav { -webkit-backdrop-filter: none;', $css, 'skleněný vzhled nesmí rozbít pevný panel');
-        $js = (string) file_get_contents($root . '/assets/app.js');
-        $this->assertStringContainsString("classList.toggle('admin-menu-open'", $js);
-    }
-
     public function testAssistantCloseVisibleOnPhoneAdmin(): void
     {
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
@@ -294,16 +283,40 @@ final class LayoutNavTest extends TestCase
         $this->assertStringContainsString('console_dock_target($ak, $counts)', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/layout.php'));
     }
 
-    /** Logo konzole (čtyři sloupce) vypadá jako ikona menu: na telefonu otevírá celé menu, na počítači vede na Přehled. */
-    public function testConsoleBrandOpensMenuOnPhone(): void
+    /** Konzole a portál mají na telefonu stejnou navigaci jako web domu; staré menu tam nezůstalo (rozhodnutí provozovatele 24. 12. 2026). */
+    public function testProShellSharesPhoneNavigation(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertStringContainsString('data-admin-brand-menu', (string) file_get_contents($root . '/app/views/platform/layout.php'));
-        $js = (string) file_get_contents($root . '/assets/app.js');
-        $block = substr($js, (int) strpos($js, "querySelector('[data-admin-brand-menu]')"), 400);
-        $this->assertStringContainsString("display === 'none') return;", $block, 'na počítači zůstává odkaz na Přehled');
-        $this->assertStringContainsString('e.preventDefault();', $block);
-        $this->assertStringNotContainsString('data-admin-brand-menu', (string) file_get_contents($root . '/app/views/layout.php'), 'web domu má vlastní logo, tam se nic nemění');
+        foreach (['assets/app.js', 'assets/style.css', 'assets/ds-admin.css', 'app/views/platform/layout.php', 'app/views/partner/layout.php'] as $f) {
+            $s = (string) file_get_contents($root . '/' . $f);
+            foreach (['admin-dock', 'admin-toggle', 'admin-menu-open', 'data-admin-brand-menu'] as $old) {
+                $this->assertStringNotContainsString($old, $s, $f . ': ' . $old);
+            }
+        }
+        $areas = array_map(fn($a) => [$a[0], $a[1], array_map(fn($i) => [$i[0], $i[1], $i[0] === '/zarizeni' ? 4 : 0], $a[2]), $a[0] === 'Podpora a vývoj' ? 4 : 0], CONSOLE_AREAS);
+        $pro = ['areas' => $areas, 'dock' => ['prehled' => ['Přehled', '/prehled'], 'podpora' => ['Podpora', '/zarizeni']], 'current' => 'podpora', 'page' => '/hlaseni', 'account' => ['Jan <b>', 'Můj účet'], 'links' => [], 'create' => CONSOLE_CREATE];
+        $content = pro_area_pick('<div class="page"><header class="page-head"><h1>Hlášení</h1></header></div>', $pro);
+        $this->assertStringContainsString('popovertarget="app-oblast"', $content);
+        $this->assertStringContainsString('app-n', $content, 'šipka řekne, že na jiné stránce oblasti něco čeká');
+        ob_start();
+        require $root . '/app/views/_app_nav_pro.php';
+        $html = (string) ob_get_clean();
+        foreach (['app-novy', 'app-vse', 'app-oblast', 'app-hledat', 'app-nastaveni'] as $id) {
+            $this->assertSame(1, substr_count($html, 'id="' . $id . '" popover'), $id);
+        }
+        $vse = substr($html, (int) strpos($html, 'id="app-vse"'), (int) strpos($html, 'id="app-oblast"') - (int) strpos($html, 'id="app-vse"'));
+        foreach (CONSOLE_AREAS as [, , $items]) {
+            foreach ($items as $it) {
+                $this->assertStringContainsString('href="' . url($it[0]) . '"', $vse, $it[1] . ' je pod Vše');
+            }
+        }
+        $this->assertSame(1, substr_count($vse, 'aria-current="page"'));
+        $this->assertStringContainsString('name="_csrf"', $html, 'odhlášení je chráněné');
+        $this->assertStringContainsString('Jan &lt;b&gt;', $html);
+        foreach ([[CONSOLE_DOCK, CONSOLE_AREAS], [PARTNER_DOCK, PARTNER_AREAS]] as [$dock, $all]) {
+            $this->assertCount(3, $dock, 'lišta má pět míst: tři oblasti, + a Vše');
+            $this->assertSame([], array_diff_key($dock, $all));
+        }
     }
 
     public function testRightAlignedColumnHeaderIsRightAligned(): void

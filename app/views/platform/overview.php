@@ -2,7 +2,7 @@
    Karty Provoz a Nejnovější weby (12/2026) zrušeny: provoz je v Co běží samo, nové weby v čísle „+N za 30 dní“ a v Zákaznících. */ ?>
 <div class="wrap page">
   <header class="page-head row"><h1>Přehled</h1>
-    <span class="actions"><a class="btn" href="<?= url('/svj/nove') ?>">+ Nový web domu</a><a class="btn btn-ghost" href="<?= url('/obchod#kontakty') ?>">Zapsat kontakt</a></span></header>
+    <span class="actions"><a class="btn" href="<?= url('/svj/nove') ?>">+ Nový web domu</a><a class="btn btn-ghost" href="<?= url('/obchod#kontakty') ?>">+ Zapsat kontakt</a></span></header>
   <?php $kokpit = function_exists('konzole_kokpit') ? konzole_kokpit(['numbers' => $numbers, 'version' => $version, 'live' => $live, 'maint' => $maint]) : null; if ($kokpit): require __DIR__ . '/_kokpit.php'; ?>
   <h2 class="kok-stats-h">Služba v číslech</h2>
   <?php else: ?>

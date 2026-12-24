@@ -1,7 +1,7 @@
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/') ?>">← Domy</a></p>
-  <h1>Založit web domu</h1>
-  <p class="lead">Web bude hned ve Vaší správě a jeho předplatné na Vaší společné faktuře. Do zaplacení běží jako edice Zdarma.</p>
+  <header class="page-head"><h1>Založit web domu</h1>
+  <p class="lead">Web bude hned ve Vaší správě a jeho předplatné na Vaší společné faktuře. Do zaplacení běží jako edice Zdarma.</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>
   <form method="post" class="card form">
     <?= csrf_field() ?>

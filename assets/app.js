@@ -738,6 +738,8 @@ document.querySelectorAll('[data-foto]').forEach((box) => {
   const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const pages = [...document.querySelectorAll('#app-vse .app-tile, #app-vse .app-link')];
   const hits = sheet.querySelector('[data-app-hits]');
+  // Konzole a portál nemají hledání v obsahu: Enter otevře první nalezenou stránku.
+  if (!find.form) find.addEventListener('keydown', (e) => { const first = hits.querySelector('a'); if (e.key === 'Enter' && first && !hits.hidden) { e.preventDefault(); location.href = first.href; } });
   find.addEventListener('input', () => {
     const q = norm(find.value.trim());
     const found = q.length < 2 ? [] : pages.filter((a) => norm(a.textContent + ' ' + (a.dataset.find || '')).includes(q)).slice(0, 6);
@@ -749,41 +751,6 @@ document.querySelectorAll('[data-foto]').forEach((box) => {
       return row;
     }));
   });
-})();
-
-// Menu administrace na úzké obrazovce
-(() => {
-  const btn = document.querySelector('.admin-toggle');
-  if (!btn) return;
-  // Spodní lišta na telefonu: „Vše“ otevře celé menu nahoře.
-  const nav = btn.parentElement;
-  const dock = document.querySelector('[data-admin-dock-menu]');
-  const top = document.querySelector('.admin-top');
-  // Na telefonu je menu panel přes celou obrazovku mezi horní a spodní lištou.
-  const setOpen = (open) => {
-    nav.classList.toggle('is-open', open);
-    btn.setAttribute('aria-expanded', String(open));
-    if (dock) dock.setAttribute('aria-expanded', String(open));
-    document.body.classList.toggle('admin-menu-open', open && !!dock && getComputedStyle(dock.parentElement).display !== 'none');
-    if (top) document.documentElement.style.setProperty('--admin-top-h', Math.max(top.getBoundingClientRect().bottom, btn.getBoundingClientRect().bottom) + 'px');   // tlačítko zůstane nad menu, aby ho šlo i zavřít
-    if (dock) document.documentElement.style.setProperty('--admin-dock-h', dock.parentElement.getBoundingClientRect().height + 'px');
-  };
-  btn.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
-  if (dock) dock.addEventListener('click', () => {
-    const open = !nav.classList.contains('is-open');
-    setOpen(open);
-    if (open && !document.body.classList.contains('admin-menu-open')) btn.scrollIntoView({ block: 'start' });
-  });
-  // Konzole na telefonu: logo služby (čtyři sloupce) vypadá jako ikona menu, proto tam otevírá celé menu (hlášení provozovatele
-  // 12/2026). Na počítači, kde je menu stále vidět, vede dál na Přehled.
-  const brand = document.querySelector('[data-admin-brand-menu]');
-  if (brand && dock) brand.addEventListener('click', (e) => {
-    if (getComputedStyle(dock.parentElement).display === 'none') return;
-    e.preventDefault();
-    setOpen(!nav.classList.contains('is-open'));
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) setOpen(false); });
-  nav.addEventListener('click', (e) => { if (e.target.closest('.admin-menu a') && document.body.classList.contains('admin-menu-open')) setOpen(false); });
 })();
 
 // Levé menu administrace: výška vždy jen do spodního okraje okna, aby šlo posunout samo až na konec,

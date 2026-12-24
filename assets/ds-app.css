@@ -31,12 +31,14 @@
   .app-set svg { width: 23px; height: 23px; }
   body:has(> .app-bar) .search-quick { display: none !important; }
   .app-set.app-search { margin-right: -.1rem; }
+  body.pro-shell:has(> .app-bar) .admin-brand small { color: inherit; }
+  body.pro-shell:has(> .app-bar) .console-foot { display: none; }   /* odkaz i vzhled jsou v Nastavení */
   /* Šipka zpět je na místě loga; název domu vedle ní dál vede na úvod */
   .app-zpet[hidden] { display: none; }
   .app-zpet svg { transform: rotate(90deg) translateY(1px); }
   .app-zpet:not([hidden]) + :is(.brand, .admin-brand, .house-switch) :is(.brand-mark, .brand-logo) { display: none; }
   /* Hledá se jen lupou nahoře; pole na stránce zůstává, jen když společné hledání totéž nenajde (výběry ve formulářích, archiv odeslaných) */
-  body:has(> .app-bar) :is(.doc-filter:not(.is-used), .table-filter, .table-tools input[type=search]) { display: none; }
+  body:has(> .app-bar):not(.pro-shell) :is(.doc-filter:not(.is-used), .table-filter, .table-tools input[type=search]) { display: none; }   /* konzole a portál společné hledání nemají, pole u seznamů tam zůstávají */
   body:has(> .app-bar) .brand-text strong { font-size: 1rem; }   /* vedle dvou ikon se delší název domu vejde na řádek */
   :is(.app-set, .search-quick):focus-visible { outline: 3px solid var(--band-ink); outline-offset: 2px; }
 
@@ -65,6 +67,7 @@
   .in-admin:has(> .app-bar) .page > .page-head h1 { color: inherit; font-size: clamp(1.9rem, 1.4rem + 2.6vw, 2.6rem); margin: 0; }
   .in-admin:has(> .app-bar) .page > .page-head :is(.lead, .hint, .muted, .eyebrow, .post-meta) { color: var(--band-muted); }
   .in-admin:has(> .app-bar) .page > .page-head a:not(.btn, .page-help-body a) { color: inherit; }   /* každý odkaz: barva odkazů je barva pásu, nebyl by vidět */
+  .in-admin:has(> .app-bar) .page > .page-head code { background: color-mix(in srgb, var(--band-ink) 16%, transparent); color: inherit; }
   .in-admin:has(> .app-bar) .page > .page-head .btn { background: var(--band-ink); border-color: var(--band-ink); color: var(--band); }
   .in-admin:has(> .app-bar) .page > .page-head .btn-ghost { background: transparent; color: var(--band-ink); border-color: color-mix(in srgb, var(--band-ink) 50%, transparent); }
   .in-admin:has(> .app-bar) .page > .page-head .page-help-q { background: color-mix(in srgb, var(--band-ink) 16%, transparent); color: var(--band-ink); }

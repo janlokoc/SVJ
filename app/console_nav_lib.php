@@ -53,8 +53,14 @@ const CONSOLE_AREAS = [
         ['/kompas-sprava', 'Kompas', [], '', ''],
     ]],
 ];
-/** Oblasti ve spodní liště na telefonu (zbytek je pod „Vše“). */
-const CONSOLE_DOCK = ['prehled' => 'Přehled', 'zakaznici' => 'Zákazníci', 'podpora' => 'Podpora', 'statistiky' => 'Statistiky'];
+/** Oblasti ve spodní liště na telefonu (zbytek je pod „Vše“); uprostřed je tlačítko +, stejně jako v administraci domu. */
+const CONSOLE_DOCK = ['prehled' => 'Přehled', 'podpora' => 'Podpora', 'statistiky' => 'Statistiky'];
+/** Tlačítko + na telefonu: [adresa, název, popis, ikona]. */
+const CONSOLE_CREATE = [
+    ['/svj/nove', 'Nový web domu', 'Založíte ho za zákazníka', 'home'],
+    ['/obchod#kontakty', 'Zapsat kontakt', 'Zájemce z telefonu nebo ze schůzky', 'user'],
+    ['/legislativa/nova', 'Nová legislativní novinka', 'Zpráva pro výbory domů', 'doc'],
+];
 
 /**
  * Kam vede tlačítko oblasti ve spodní liště: na první stránku oblasti, kde něco čeká (číslo u tlačítka je součet
@@ -174,4 +180,16 @@ function console_overview(): array
         'maint' => function_exists('maintenance_window') ? maintenance_window() : null,
         'live' => function_exists('meeting_live_anywhere') && meeting_live_anywhere(),
     ];
+}
+
+/** Konzole a portál na telefonu: šipka u nadpisu otevře ostatní stránky oblasti a dlouhé řady filtrů jeden řádek (jako v administraci domu). */
+function pro_area_pick(string $content, array $pro): string
+{
+    [$label, , $items, $sum] = $pro['areas'][$pro['current']];
+    if (count($items) > 1 && str_contains($content, 'page-head')) {
+        $here = array_sum(array_map(fn($i) => $i[0] === $pro['page'] ? $i[2] : 0, $items));
+        $pick = '<button class="app-pick" type="button" popovertarget="app-oblast" aria-label="Další stránky: ' . e($label) . '">' . icon('chevron') . ceka_badge(max(0, $sum - $here), 'app-n') . '</button>';
+        $content = page_help_attach($content, $pick);
+    }
+    return chips_sheet($content);
 }
