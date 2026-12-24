@@ -94,6 +94,9 @@
 .uv-btn:hover { background: var(--primary-hover); color: var(--on-primary); }
 .uv-btn.is-light { min-height: 44px; padding: .65rem 1.4rem; background: var(--uv-on-black); color: var(--uv-card); font-size: 1rem; }
 .uv-btn.is-light:hover { background: #fff; color: #000; }
+.uv-btn.is-line { background: transparent; color: var(--primary); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.uv-btn.is-line:hover { background: var(--primary); color: var(--on-primary); }
+.uv-try-demo { margin: 1.25rem 0 0; }
 .uv-link { color: var(--primary); text-decoration: none; }
 .uv-link::after { content: "\00a0›"; }
 .uv-link:hover { text-decoration: underline; }

@@ -49,6 +49,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
       <p class="uv-tiny" data-try-status role="status" aria-live="polite">Název, sídlo a výbor načteme z veřejného rejstříku. Nejdřív uvidíte náhled, nic se tím nezakládá.</p>
       <ul class="ares-results" data-try-results hidden></ul>
     </form>
+    <?php if ($demo): /* rozhodnutí provozovatele 24. 12. 2026: ukázka jedním klepnutím hned pod hledáním domu */ ?><p class="uv-try-demo" data-try-hide><a class="uv-btn is-line" href="<?= e(tenant_url($demo, '/vstup')) ?>?jako=vybor" rel="nofollow">Vyzkoušet bez registrace</a></p><?php endif ?>
     <div class="uv-try-preview" data-try-preview hidden aria-live="polite">
       <div class="uv-win">
         <div class="uv-win-bar" aria-hidden="true"><i></i><i></i><i></i><span data-try-web></span></div>
@@ -73,9 +74,8 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
       <?= $anim('prehled', 'administrace.jpg', 'Přehled v administraci: stav domu v číslech – otevřené závady, fond oprav, platby a výdaje za rok', true) ?>
     </div>
     <?php endif ?>
-    <?php if ($open): /* odkazy na ukázku a kdo za službou stojí až pod videem (rozhodnutí provozovatele 23. 12. 2026) */ ?>
-    <p class="uv-hero-links" data-try-hide><?php if ($demo): ?><a class="uv-link" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku webu</a><?php endif ?>
-      <span>Nejste ve výboru? <a href="<?= url('/registrace/pro-vybor') ?>">Pošlete výboru odkaz na ukázku</a></span></p>
+    <?php if ($open): /* odkaz pro výbor a kdo za službou stojí až pod videem (rozhodnutí provozovatele 23. 12. 2026) */ ?>
+    <p class="uv-hero-links" data-try-hide><span>Nejste ve výboru? <a href="<?= url('/registrace/pro-vybor') ?>">Pošlete výboru odkaz na ukázku</a></span></p>
     <?php /* Kdo za službou stojí a jak se domluvit osobně (konzole → Obchod → Kdo za tím stojí); bez vyplněných údajů se nic neukáže. */
     $hName = trim(pset('about_story')) !== '' ? pset('about_name') : ''; $hPhone = pset('about_phone'); $hBook = pset('about_booking');
     if ($hName !== '' || $hPhone !== '' || $hBook !== ''): ?>

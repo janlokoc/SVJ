@@ -392,6 +392,14 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/vstup') {
         }
         redirect('/vstup');
     }
+    // „Vyzkoušet bez registrace“ na úvodu služby: rovnou do administrace ukázkového domu, bez výběru role (ta se přepne v liště nahoře).
+    if (($_GET['jako'] ?? '') === 'vybor' && !support_mode() && ($who = one("SELECT * FROM users WHERE role = 'admin' AND active = 1 ORDER BY id LIMIT 1"))) {
+        function_exists('signup_stat') && signup_stat('ukazka:admin');
+        $keep = demo_session_keep();
+        login_user($who);
+        $_SESSION += $keep;
+        redirect('/admin');
+    }
     render('demo_login', ['title' => 'Vstup do ukázky']);
     exit;
 }

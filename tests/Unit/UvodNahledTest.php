@@ -92,9 +92,15 @@ final class UvodNahledTest extends TestCase
         $this->assertStringContainsString('data-try-demo', $src);
         // Od 12/2026 je hlavní akcí založení webu (hledání domu je první krok registrace), ukázka je vedlejší odkaz.
         $this->assertStringContainsString('data-try-signup', $src);
-        // Odkaz na ukázku je vedlejší: pod formulářem a pod videem o založení, stále v úvodním oddílu (rozhodnutí provozovatele 23. 12. 2026).
-        $this->assertLessThan(strpos($src, '</section>'), strpos($src, '>Prohlédnout ukázku webu</a>'), 'ukázka je vedlejší odkaz v úvodním oddílu');
-        $this->assertGreaterThan(strpos($src, 'data-hero-form'), strpos($src, '>Prohlédnout ukázku webu</a>'));
+        // Ukázka jedním klepnutím: druhé tlačítko mezi hledáním domu a videem, na úvodu jen jednou (rozhodnutí provozovatele 24. 12. 2026).
+        $this->assertSame(1, substr_count($src, '?jako=vybor" rel="nofollow">Vyzkoušet bez registrace</a>'));
+        $this->assertGreaterThan(strpos($src, 'data-hero-form'), strpos($src, 'Vyzkoušet bez registrace'));
+        $this->assertLessThan(strpos($src, 'uv-video-hero'), strpos($src, 'Vyzkoušet bez registrace'));
+        $this->assertStringNotContainsString('Prohlédnout ukázku webu', $src);
+        $index = (string) file_get_contents($root . '/index.php');
+        $entry = substr($index, (int) strpos($index, "=== '/vstup')"), 1500);
+        $this->assertStringContainsString("=== 'vybor' && !support_mode()", $entry);
+        $this->assertStringContainsString("if (\$GLOBALS['DEMO'] && \$METHOD === 'GET' && \$PATH === '/vstup')", $index, 'vstup bez hesla jen v ukázkovém domě');
         $this->assertStringContainsString('Raději ho připravte za mě', (string) file_get_contents($root . '/app/views/platform/signup.php'));
         $this->assertStringContainsString("data-try=\"<?= url('/registrace/nahled') ?>\"", $src);
         // Ujištění jsou od 12/2026 (nový vzhled) pod formulářem v černém závěru stránky.
@@ -152,7 +158,7 @@ final class UvodNahledTest extends TestCase
         $block = substr($index, strpos($index, "isset(\$_GET['dum'])"), 400);
         $this->assertStringContainsString('ares_rate_ok()', $block);
         $this->assertStringContainsString("redirect('/vstup')", $block, 'IČO nezůstane v adrese');
-        $this->assertSame(3, substr_count($index, 'demo_session_keep()'));
+        $this->assertSame(4, substr_count($index, 'demo_session_keep()'));
         $this->assertStringContainsString('smyšlené', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php'));
     }
 
