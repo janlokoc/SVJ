@@ -755,7 +755,6 @@ document.querySelectorAll('[data-foto]').forEach((box) => {
 (() => {
   const btn = document.querySelector('.admin-toggle');
   if (!btn) return;
-  btn.addEventListener('click', () => { btn.setAttribute('aria-expanded', String(btn.parentElement.classList.toggle('is-open'))); });
   // Spodní lišta na telefonu: „Vše“ otevře celé menu nahoře.
   const nav = btn.parentElement;
   const dock = document.querySelector('[data-admin-dock-menu]');
@@ -766,7 +765,7 @@ document.querySelectorAll('[data-foto]').forEach((box) => {
     btn.setAttribute('aria-expanded', String(open));
     if (dock) dock.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('admin-menu-open', open && !!dock && getComputedStyle(dock.parentElement).display !== 'none');
-    if (top) document.documentElement.style.setProperty('--admin-top-h', top.getBoundingClientRect().bottom + 'px');
+    if (top) document.documentElement.style.setProperty('--admin-top-h', Math.max(top.getBoundingClientRect().bottom, btn.getBoundingClientRect().bottom) + 'px');   // tlačítko zůstane nad menu, aby ho šlo i zavřít
     if (dock) document.documentElement.style.setProperty('--admin-dock-h', dock.parentElement.getBoundingClientRect().height + 'px');
   };
   btn.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
