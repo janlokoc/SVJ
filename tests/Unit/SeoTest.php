@@ -108,6 +108,7 @@ final class SeoTest extends TestCase
         $wf = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/nasazeni.yml');
         $this->assertStringContainsString("printf 'indexnow|spolecnyweb.cz' | sha256sum | cut -c1-32", $wf);
         $this->assertStringContainsString("if: github.ref_name == 'main'", $wf, 'staging se nehlásí');
+        $this->assertStringContainsString("grep '^https://spolecnyweb.cz/' | jq -R .", $wf, 'cizí adresa (ukázkový dům) shodí u Seznamu celé hlášení');
         $this->assertStringContainsString('continue-on-error: true', $wf, 'chyba hlášení neshodí nasazení');
     }
 }

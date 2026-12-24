@@ -113,16 +113,11 @@ final class KonzoleKokpitTest extends TestCase
 
     public function testUrgentTodoIsCountedInBadge(): void
     {
-        $key = OPERATOR_TODO_PRIORITY[0];
-        $was = pset('todo_done_' . $key);
-        try {
-            pset_save('todo_done_' . $key, '');
-            $this->assertSame(1, console_counts()['todo']);
-            pset_save('todo_done_' . $key, '1');
-            $this->assertSame(0, console_counts()['todo']);
-        } finally {
-            pset_save('todo_done_' . $key, $was);
-        }
+        $t = ['ready' => false, 'parked' => false, 'priority' => true];
+        $this->assertSame(1, operator_todo_urgent([$t, ['priority' => false] + $t]), 'dlouhodobý úkol do odznaku nepatří');
+        $this->assertSame(0, operator_todo_urgent([['ready' => true] + $t, ['parked' => true] + $t]), 'hotový ani zaparkovaný úkol nečeká');
+        $this->assertSame(operator_todo_urgent(), console_counts()['todo']);
+        $this->assertSame([], array_diff(OPERATOR_TODO_PRIORITY, array_keys(operator_todo())), 'prioritu má jen existující úkol');
     }
 
     /** Jedno číslo všude: nadpis Čeká na Vás = počet položek; čísla v položkách = odznaky v menu (console_counts()). */

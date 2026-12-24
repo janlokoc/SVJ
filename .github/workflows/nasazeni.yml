@@ -191,7 +191,7 @@ jobs:
           sleep 20   # hosting mezitím nasadí novou verzi
           key=$(printf 'indexnow|spolecnyweb.cz' | sha256sum | cut -c1-32)
           curl -fsS --max-time 20 "https://spolecnyweb.cz/$key.txt" | grep -qx "$key" || { echo "Klíč IndexNow na webu nenalezen – nic se nehlásí."; exit 0; }
-          urls=$(curl -fsS --max-time 20 https://spolecnyweb.cz/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's#</\?loc>##g' | jq -R . | jq -sc .)
+          urls=$(curl -fsS --max-time 20 https://spolecnyweb.cz/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's#</\?loc>##g' | grep '^https://spolecnyweb.cz/' | jq -R . | jq -sc .)   # jen vlastní doména: kvůli adrese ukázkového domu Seznam odmítal celé hlášení (HTTP 422)
           body=$(jq -nc --arg key "$key" --argjson urls "$urls" '{host: "spolecnyweb.cz", key: $key, keyLocation: ("https://spolecnyweb.cz/" + $key + ".txt"), urlList: $urls}')
           for api in https://search.seznam.cz/indexnow https://api.indexnow.org/indexnow; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H 'Content-Type: application/json; charset=utf-8' -d "$body" "$api")

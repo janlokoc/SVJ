@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
-const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'pravnik', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'roboti-hosting', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api'];
+const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'pravnik', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api'];
 /**
  * Kdy úkol vznikl (řazení od nejnovějšího). Každý nový úkol v operator_todo_data.php sem musí dostat datum
  * (hlídá OperatorTodoTest).
@@ -16,7 +16,7 @@ const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi
 const OPERATOR_TODO_ADDED = [
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
     'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13', 'ocr' => '2026-12-01 21:33',
-    'mereni-navstevnosti' => '2026-12-15 08:00', 'rozhovory' => '2026-12-12 23:30', 'nasazeni-tlacitkem' => '2026-12-12 20:00', 'konzole-2fa' => '2026-12-12 21:00', 'test-odpovedi-emailem' => '2026-12-12 21:01', 'dmarc' => '2026-12-12 21:02', 'dns-caa' => '2026-12-22 09:00', 'search-dotazy' => '2026-12-12 21:03', 'ucetni-kredit' => '2026-12-12 21:04', 'pravnik' => '2026-12-12 21:05', 'ukazky-exportu' => '2026-12-12 21:06', 'pentest' => '2026-12-12 21:07', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00', 'roboti-hosting' => '2026-12-09 08:36',
+    'mereni-navstevnosti' => '2026-12-15 08:00', 'rozhovory' => '2026-12-12 23:30', 'nasazeni-tlacitkem' => '2026-12-12 20:00', 'konzole-2fa' => '2026-12-12 21:00', 'test-odpovedi-emailem' => '2026-12-12 21:01', 'dmarc' => '2026-12-12 21:02', 'dns-caa' => '2026-12-22 09:00', 'search-dotazy' => '2026-12-12 21:03', 'ucetni-kredit' => '2026-12-12 21:04', 'pravnik' => '2026-12-12 21:05', 'ukazky-exportu' => '2026-12-12 21:06', 'pentest' => '2026-12-12 21:07', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00',
     'bing-webmaster' => '2026-12-09 08:24', 'propagace' => '2026-12-01 18:00', 'api-klic' => '2026-12-01 17:24',
     'provozovatel' => '2026-12-01 17:24', 'sso-google' => '2026-12-01 08:36', 'sso-microsoft' => '2026-12-01 08:36',
     'sso-facebook' => '2026-12-01 08:36', 'sso-apple' => '2026-12-23 18:00', 'sms' => '2026-12-01 08:36', 'katastr' => '2026-12-01 08:36', 'katastr-api' => '2026-12-01 19:20',
@@ -25,7 +25,7 @@ const OPERATOR_TODO_ADDED = [
     'kdo-za-tim' => '2026-12-08 08:50', 'isir' => '2026-12-01 08:36', 'banky-api' => '2026-12-09 23:50',
 ];
 /** Úkoly s nejvyšší prioritou (rozhodnutí provozovatele): v seznamu jsou vždy nahoře, se štítkem. */
-const OPERATOR_TODO_PRIORITY = ['roboti-hosting'];
+const OPERATOR_TODO_PRIORITY = [];
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
 function operator_todo(): array
 {
@@ -108,9 +108,9 @@ function operator_todo_open(): int
  * Naléhavé úkoly – čekají na akci teď (nejvyšší priorita, OPERATOR_TODO_PRIORITY). Jen ty se počítají do odznaku
  * v menu konzole a na Přehledu; ostatní čekající úkoly jsou dlouhodobé („ve frontě“, operator_todo_queue()).
  */
-function operator_todo_urgent(): int
+function operator_todo_urgent(?array $items = null): int
 {
-    return count(array_filter(operator_todo(), fn($t) => !$t['ready'] && !$t['parked'] && $t['priority']));
+    return count(array_filter($items ?? operator_todo(), fn($t) => !$t['ready'] && !$t['parked'] && $t['priority']));
 }
 /** Dlouhodobé úkoly bez naléhavosti: v menu jen šedý text „N ve frontě“, ne odznak. */
 function operator_todo_queue(): int

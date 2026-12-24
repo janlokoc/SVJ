@@ -116,17 +116,6 @@ final class OperatorTodoTest extends TestCase
         }
     }
 
-    /** Hosting vrací 403 robotům Seznamu a Googlu: úkol s hotovým dotazem pro podporu, potvrzuje se tlačítkem. */
-    public function testCrawlerBlockTask(): void
-    {
-        $t = operator_todo()['roboti-hosting'];
-        $this->assertTrue($t['manual']);
-        $text = $t['why'] . ' ' . implode(' ', $t['steps']);
-        foreach (['SeznamBot', 'Googlebot', '403', '521a12011fbb1811ce63b812e042882c'] as $needle) {
-            $this->assertStringContainsString($needle, $text);
-        }
-    }
-
     /** Splněné úkoly jsou schované, ukáže je až odkaz „Zobrazit splněné“ (?vse=1). */
     public function testDoneTasksHiddenByDefault(): void
     {
@@ -273,14 +262,5 @@ final class OperatorTodoTest extends TestCase
         } finally {
             inbound_state($old);
         }
-    }
-
-    public function testPriorityTaskIsFirst(): void
-    {
-        $items = operator_todo();
-        $this->assertSame('roboti-hosting', array_key_first($items), 'úkol s nejvyšší prioritou je nahoře');
-        $this->assertTrue($items['roboti-hosting']['priority']);
-        $this->assertFalse($items['banky-api']['priority']);
-        $this->assertStringContainsString('nejvyšší priorita', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/zarizeni/console.php'));
     }
 }

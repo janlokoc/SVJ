@@ -162,12 +162,6 @@ return [
         'Ať test běží proti stagingu (staging.spolecnyweb.cz), ne proti produkci, a ať je v zadání zmíněné API a hlasování.',
         'Zprávu s nálezy předejte vývoji bezpečnou cestou (zneužitelné podrobnosti ne e-mailem): opravy půjdou na staging. Tady klikněte na „Hotovo“, až bude test hotový.',
     ], '', 'dle nabídky (řádově desítky tisíc Kč)', '', ''],
-    'roboti-hosting' => ['Hosting odmítá roboty Seznamu a Googlu', 'Když se na spolecnyweb.cz přihlásí robot Seznamu nebo Googlu, hosting místo stránky vrací chybu 403 (ochrana Českého hostingu, ne náš web). Ověřeno 9. 12. 2026: Seznam hlášení nových stránek (IndexNow) odmítl, protože si nemohl stáhnout ani ověřovací soubor. Je to nejspíš hlavní důvod, proč Seznam a jeho AI web nezná. Znovu ověřeno 24. 12. 2026: odmítá i robota GPTBot (OpenAI) a robota společnosti Meta. Vyhledávací roboti Bingu, ChatGPT, Claude a Perplexity projdou.', [
-        'Pošlete podpoře Českého hostingu (zákaznická administrace → Podpora, nebo e-mail podpory): „Dobrý den, u domény spolecnyweb.cz vrací server chybu 403 požadavkům s identifikací SeznamBot, Googlebot, GPTBot a meta-externalagent (stránka files.cesky-hosting.cz/403.html). Prosím o povolení těchto skutečných robotů, aby mohli web indexovat. Zkušební adresa: https://spolecnyweb.cz/521a12011fbb1811ce63b812e042882c.txt. Děkuji.“',
-        'Možné vysvětlení (neověřeno): hosting propouští jen „pravé“ roboty z adres Seznamu a Googlu a náš test ze serveru GitHubu se jen vydával za robota. Proti tomu ale mluví, že Seznam sám ověřovací soubor stáhnout nedokázal. Odpověď hostingu to rozhodne.',
-        'Až hosting odpoví, že je povoleno: v Seznam Webmasteru (úkol Seznam Webmaster) zkontrolujte, že se web indexuje, a zadejte vývoji, ať se hlášení stránek Seznamu (IndexNow) zkusí znovu.',
-        'Tady klikněte na „Hotovo“ (web to sám nepozná).',
-    ], '', 'zdarma', '', ''],
     'bing-webmaster' => ['Bing Webmaster (ChatGPT, Copilot)', 'AI asistenti jako ChatGPT a Microsoft Copilot hledají na webu přes vyhledávač Bing. Když spolecnyweb.cz v Bingu není, neumí ho doporučit ani porovnat jeho ceny. Zdarma.', [
             'Otevřete https://www.bing.com/webmasters a přihlaste se účtem Microsoft, Google nebo Facebook. Přidejte web https://spolecnyweb.cz/.',
             'Máte-li hotový úkol Google Search Console, zvolte import z Google Search Console – Bing převezme web i mapu stránek bez dalšího ověřování. Jinak pokračujte dalším krokem.',
