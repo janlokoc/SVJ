@@ -96,6 +96,23 @@
   .chips-pick svg { flex: none; width: 22px; height: 22px; color: var(--muted); }
   .chips-pick:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
 
+  /* Odezva na klepnutí a obrys další stránky, když odpověď trvá (app.js) */
+  :is(.app-link, .app-tile, .app-row, .app-set):active { transform: scale(.97); background: var(--soft); }
+  .app-bar :is(a, button):active { transform: scale(.92); }
+  .kostra { position: fixed; inset: 0; z-index: 18; overflow: hidden; background: var(--bg); animation: kostra-in .18s ease-out both; }
+  .kostra-pruh { min-height: 7.5rem; padding: 1.6rem 1rem 2.6rem; margin-bottom: 1rem; background: var(--primary); color: var(--on-primary); clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%); }
+  .kostra-pruh strong { display: block; min-width: 9rem; min-height: 1.2em; font: 600 2.1rem/1.1 var(--font); letter-spacing: -.04em; }
+  .kostra i { display: block; height: 6.2rem; margin: 0 .75rem .8rem; border-radius: 20px; background: var(--surface); }
+  .nacita main h1 { view-transition-name: none !important; }
+  .nacita .kostra strong:not(:empty) { view-transition-name: app-title; }
+  @keyframes kostra-in { from { opacity: 0; } }
+  /* Stažení dolů obnoví stránku (iPhone, web z plochy) */
+  .obnova { position: fixed; z-index: 61; left: 50%; top: env(safe-area-inset-top, 0px); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--surface); box-shadow: 0 6px 20px rgb(0 0 0 / .22); pointer-events: none; }
+  .obnova i { width: 20px; height: 20px; border: 3px solid var(--line); border-top-color: var(--primary); border-radius: 50%; }
+  .obnova.is-ready i { border-color: var(--primary); border-top-color: transparent; }
+  .obnova.is-on i { animation: obnova-toc .7s linear infinite; }
+  @keyframes obnova-toc { to { rotate: 360deg; } }
+
   /* Spodní lišta */
   .app-bar { position: fixed; z-index: 60; left: max(.75rem, env(safe-area-inset-left, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); max-width: 30rem; margin-inline: auto;
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; padding: .35rem; border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 12px 34px rgb(0 0 0 / .2);
@@ -235,4 +252,6 @@
 }
 @media screen and (prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark) { html:not([data-theme="light"]) .in-admin .uvitani { --u: color-mix(in srgb, var(--primary) 26%, var(--bg)); --u-ink: var(--ink); } }
 html[data-theme="dark"] .in-admin .uvitani { --u: color-mix(in srgb, var(--primary) 26%, var(--bg)); --u-ink: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { .kostra i { animation: kostra-dech 1.1s ease-in-out infinite alternate; } @keyframes kostra-dech { to { opacity: .5; } } }
+@media print { .kostra, .obnova { display: none !important; } }
 @media print { .app-bar, .app-sheet, .app-set, .app-pick { display: none !important; } body:has(> .app-bar) { padding-bottom: 0; } }

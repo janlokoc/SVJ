@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.24.7', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Web na ploše se chová víc jako aplikace', 'image' => false, 'items' => [
+        ['new', 'Ikona webu na ploše telefonu ukazuje číslo: výboru, kolik věcí čeká na vyřízení, obyvateli, co čeká na něj. Na iPhonu je potřeba mít povolená upozornění.'],
+        ['new', 'Stažením stránky dolů se v aplikaci z plochy iPhonu načte čerstvý obsah. Po delší době se obnoví sám, rozepsaný formulář zůstane.'],
+        ['new', 'Na klepnutí web zareaguje hned. Když je připojení pomalé, ukáže obrys další stránky.'],
+    ]],
     ['version' => '2026.12.24.6', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Telefon: obrázky a přílohy jdou zavřít', 'items' => [
         ['fix', 'Obrázek nebo příloha se ve webu přidaném na plochu telefonu otevře v okně s tlačítky Zavřít a Sdílet. Dosud z ní nevedla cesta zpět.'],
         ['fix', 'Mezi fotkami jedné galerie nebo jedné závady přejdete na telefonu posunem prstu do strany.'],

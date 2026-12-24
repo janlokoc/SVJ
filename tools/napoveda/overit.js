@@ -114,7 +114,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // ---------- Upozornění do telefonu ----------
     // Samostatná funkce, aby šla spustit i sama: OVERIT_ONLY=upozorneni-do-telefonu node tools/napoveda/overit.js
     const overitUpozorneni = async () => {
-      begin('upozorneni-do-telefonu', 'Přidání webu na plochu na skutečném iPhonu a telefonu s Androidem jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je zapnutí na webu, šifrování a doručení zprávy přes zkušební push službu a zobrazení upozornění v prohlížeči.');
+      begin('upozorneni-do-telefonu', 'Přidání webu na plochu a číslo na ikoně na skutečném iPhonu a telefonu s Androidem jsme ověřit nemohli – ověřovací běh nemá skutečný telefon. Ověřeno je zapnutí na webu, šifrování a doručení zprávy přes zkušební push službu a zobrazení upozornění v prohlížeči.');
       // Zkušební push služba: přijme zprávu, ověří podpis VAPID a rozšifruje ji tak jako skutečný prohlížeč.
       const ua = crypto.createECDH('prime256v1'); ua.generateKeys(); const authSecret = crypto.randomBytes(16);
       const got = [];
@@ -1657,6 +1657,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const menuN = await admin.locator('.admin-menu li a .nav-count span:first-child').evaluateAll(l => l.map(e => [e.closest('a').getAttribute('href'), +e.textContent]));
       const ostatni = menuN.filter(([h]) => !h.endsWith('/admin/autopilot')).reduce((n, [, c]) => n + c, 0);
       check(ostatni > 0 && String(ostatni) === bellN && menuN.some(([h, c]) => h.endsWith('/admin/autopilot') && String(c) === bellN), 'čísla v menu dají dohromady číslo u Přehledu: ' + ostatni + ' / ' + bellN);
+      check(await admin.evaluate(() => document.body.dataset.ceka) === bellN, 'číslo pro ikonu na ploše je stejné jako u Přehledu');
       const pcSize = admin.viewportSize(); await admin.setViewportSize({ width: 390, height: 844 });
       const dockN = (await admin.locator('.app-bar a:has-text("Přehled") .app-n span').first().textContent()).trim();
       check(bellN !== '' && dockN === bellN.replace(/\D/g, ''), 'číslo u Přehledu na telefonu odpovídá zvonku: ' + dockN + ' / ' + bellN);

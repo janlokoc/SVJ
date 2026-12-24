@@ -15,8 +15,19 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Nové upozornění', { body: d.body || '', icon: d.icon, badge: d.icon, data: { url: d.url || self.registration.scope }, tag: d.tag }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'Nové upozornění', { body: d.body || '', icon: d.icon, badge: d.icon, data: { url: d.url || self.registration.scope }, tag: d.tag }),
+    pridejNaIkonu().catch(() => {}),
+  ]));
 });
+// Číslo na ikoně: poslední počet uložil web při otevření (assets/app.js), každé upozornění přičte jedničku; po otevření webu se srovná.
+async function pridejNaIkonu() {
+  if (!('setAppBadge' in self.navigator)) return;
+  const c = await caches.open('svj-ikona'), key = new URL('__ceka', self.registration.scope).href, was = await c.match(key);
+  const n = (was ? parseInt(await was.text(), 10) || 0 : 0) + 1;
+  await c.put(key, new Response(String(n)));
+  await self.navigator.setAppBadge(n);
+}
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || self.registration.scope;

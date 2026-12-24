@@ -415,7 +415,7 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   let tapped = null;
   document.addEventListener('click', (e) => { tapped = e.target.closest('main a[href], .app-sheet a[href]'); }, true);
   addEventListener('pageswap', (e) => {
-    if (!e.viewTransition || !tapped || (e.activation?.entry?.url && e.activation.entry.url !== tapped.href)) return;
+    if (!e.viewTransition || !tapped || root.classList.contains('nacita') || (e.activation?.entry?.url && e.activation.entry.url !== tapped.href)) return;
     const el = tapped.querySelector('h2, h3, strong') || tapped;
     const box = el.getBoundingClientRect();
     if (!box.height || box.height > 72 || box.bottom < 0 || box.top > innerHeight) return;
@@ -424,6 +424,95 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     const back = () => { root.classList.remove('vt-odkaz'); el.style.viewTransitionName = ''; tapped = null; };
     e.viewTransition.finished.then(back, back);
   });
+})();
+
+// Telefon jako aplikace (přání provozovatele 24. 12. 2026): číslo na ikoně, okamžitá odezva na klepnutí, stažením dolů se stránka obnoví.
+(() => {
+  const ceka = document.body.dataset.ceka, manifest = document.querySelector('link[rel="manifest"]');
+  if (ceka !== undefined && manifest && 'setAppBadge' in navigator) {
+    const n = Number(ceka) || 0;
+    (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});   // iPhone číslo ukáže, až když jsou povolená upozornění
+    if ('caches' in window) caches.open('svj-ikona').then((c) => c.put(new URL('__ceka', manifest.href).href, new Response(String(n)))).catch(() => {});   // čte /sw.js
+  }
+  const bar = document.querySelector('.app-bar');
+  if (!bar) return;
+  const root = document.documentElement, phone = matchMedia('(max-width: 1000px)');
+  const inApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let changed = false;   // rozepsaný formulář se obnovením nesmí ztratit
+  const mark = (e) => { const f = e.target.form; if (f && f.method === 'post') changed = true; };
+  document.addEventListener('input', mark, true); document.addEventListener('change', mark, true);
+
+  // Klepnutí: položka lišty se zvýrazní hned. Když odpověď trvá déle, ukáže se obrys další stránky místo zdánlivě zamrzlé.
+  let timer = 0, giveUp = 0, was = null, now = null;
+  const reset = () => {
+    clearTimeout(timer); clearTimeout(giveUp); root.classList.remove('nacita');
+    document.querySelectorAll('.kostra').forEach((k) => k.remove());
+    if (now) { now.removeAttribute('aria-current'); if (was) was.setAttribute('aria-current', 'page'); now = was = null; }
+  };
+  const outline = (a) => {
+    const head = document.querySelector('.site-header, .admin-top'), pruh = document.querySelector('main .page > .page-head, main > .dum-hero');
+    const k = document.createElement('div'); k.className = 'kostra'; k.setAttribute('aria-hidden', 'true');
+    const h = document.createElement('div'); h.className = 'kostra-pruh';
+    if (head) h.style.background = getComputedStyle(head).backgroundColor;   // pruh má barvu hlavičky, světlý i tmavý režim
+    if (pruh) h.style.color = getComputedStyle(pruh).color;
+    const t = document.createElement('strong');
+    if (a.matches('.app-sheet a, .app-bar a')) { const c = a.cloneNode(true); c.querySelectorAll('.app-n, svg, small, .plan-tag').forEach((x) => x.remove()); t.textContent = c.textContent.trim(); }
+    h.append(t); k.append(h);
+    for (let i = 0; i < 4; i += 1) k.append(document.createElement('i'));
+    k.style.top = Math.max(0, head ? head.getBoundingClientRect().bottom : 0) + 'px';
+    document.querySelectorAll('.app-sheet:popover-open').forEach((s) => s.hidePopover());
+    document.body.append(k); root.classList.add('nacita');
+  };
+  addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || !phone.matches || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download') || a.origin !== location.origin
+      || !/^https?:$/.test(a.protocol) || (a.hash && a.pathname + a.search === location.pathname + location.search) || /\/(soubor|priloha|foto|export)(\/|$)|\.[a-z0-9]{2,5}$/i.test(a.pathname)) return;
+    reset();
+    if (a.parentElement === bar) { was = bar.querySelector('a[aria-current]'); now = a; if (was) was.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); }
+    timer = setTimeout(() => outline(a), 250);
+    giveUp = setTimeout(reset, 12000);   // nic nepřišlo (stažený soubor, zrušené otevření): stránka zůstává
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) reset(); });
+  document.addEventListener('touchstart', () => {}, { passive: true });   // bez posluchače iPhone neukáže stisknutí (:active)
+
+  if (!inApp) return;
+  const busy = () => changed || !!document.querySelector('dialog[open], .kostra') || !!document.querySelector('.app-sheet:popover-open') || root.classList.contains('asst-lock');
+  // Návrat do aplikace po delší době: čerstvý obsah. Rozepsaný text ani otevřené okno se nezavře.
+  let left = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = Date.now(); return; }
+    if (left && Date.now() - left > 180000 && !busy() && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) location.reload();
+    left = 0;
+  });
+  // Stažení dolů: Android to v aplikaci z plochy umí sám, iPhone ne.
+  if (!appleTouch) return;
+  let y0 = null, x0 = 0, pull = 0, el = null;
+  const LIMIT = 80;
+  const drop = () => { if (el) { el.remove(); el = null; } pull = 0; y0 = null; };
+  document.addEventListener('touchstart', (e) => {
+    y0 = null;
+    if (e.touches.length !== 1 || scrollY > 0 || busy() || e.target.closest('.app-bar, .app-sheet, .asst-panel, dialog, input, textarea, select, canvas, video')) return;
+    for (let n = e.target; n && n !== document.body; n = n.parentElement) if (n.scrollTop > 0) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (y0 === null) return;
+    const d = e.touches[0].clientY - y0;
+    if (e.touches.length > 1 || (!el && Math.abs(e.touches[0].clientX - x0) > Math.abs(d))) { drop(); return; }
+    pull = Math.max(0, d / 2);
+    if (pull < 8) return;
+    if (!el) { el = document.createElement('div'); el.className = 'obnova'; el.setAttribute('role', 'status'); el.append(document.createElement('i')); document.body.append(el); }
+    const p = Math.min(1, pull / LIMIT);
+    el.style.transform = `translate(-50%, ${Math.min(pull, LIMIT + 14)}px)`; el.style.opacity = p; el.firstChild.style.transform = `rotate(${p * 300}deg)`;
+    el.classList.toggle('is-ready', p === 1);
+  }, { passive: true });
+  document.addEventListener('touchend', () => {
+    if (y0 === null) return;
+    if (!el || pull < LIMIT) { drop(); return; }
+    y0 = null; el.classList.add('is-on'); el.firstChild.style.transform = ''; el.setAttribute('aria-label', 'Obnovuji');
+    setTimeout(() => location.reload(), 120); setTimeout(drop, 12000);
+  });
+  document.addEventListener('touchcancel', drop);
 })();
 
 // Šipka zpět v hlavičce na telefonu: vrátí na stránku, ze které člověk přišel. Web na ploše telefonu nemá tlačítko prohlížeče.
