@@ -19,6 +19,9 @@ final class TelefonAplikaceTest extends TestCase
         $this->assertStringContainsString("\$iconN = !\$u || !empty(\$GLOBALS['DEMO']) ? 0 :", $l, 'po odhlášení číslo z ikony zmizí');
         $this->assertStringContainsString('array_sum($residentN)', $l);
         $this->assertStringContainsString('data-ceka="<?= $iconN ?>"', $l);
+        // Na Přehledu se obě čísla počítají ze stejného čerstvého stavu (ověření nápovědy 24. 12. 2026 našlo ikonu o tři minuty pozadu).
+        $this->assertStringContainsString('kokpit_bell($bellFresh)[\'count\']', $l);
+        $this->assertLessThan(strpos($l, '<body'), strpos($l, '$bellFresh ='));
         $this->assertStringContainsString('clearAppBadge()', $this->src('assets/app.js'));
     }
 

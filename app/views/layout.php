@@ -101,7 +101,8 @@ $flash = $nosigFetch || (http_response_code() >= 400 && http_response_code() !==
 </head>
 <?php $jsLang = page_translatable() ? current_lang() : 'cs'; /* texty, které doplňuje až skript (assets/app.js), v jazyce stránky */ ?>
 <?php /* Číslo na ikoně aplikace na ploše (app.js): výbor = Co čeká, obyvatel = co čeká na něj; po odhlášení nula. */
-$iconN = !$u || !empty($GLOBALS['DEMO']) ? 0 : (is_admin() && function_exists('kokpit_bell') ? (int) (kokpit_bell()['count'] ?? 0) : array_sum($residentN));
+$bellFresh = in_array(rtrim((string) ($GLOBALS['PATH'] ?? ''), '/'), ['/admin', '/admin/autopilot'], true);   // na Přehledu čerstvě: ikona i zvonek ukazují totéž
+$iconN = !$u || !empty($GLOBALS['DEMO']) ? 0 : (is_admin() && function_exists('kokpit_bell') ? (int) (kokpit_bell($bellFresh)['count'] ?? 0) : array_sum($residentN));
 /* Čtení bez signálu v aplikaci z plochy (app.js, /sw.js): které stránky si telefon uloží. Jen vlastní účet obyvatele nebo výboru, ne ukázka, podpora ani správcovská firma. */
 $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['partner']) ? array_values(array_filter(NOSIG_PAGES, fn($h) => $h === '/' || isset(($nav + $more)[$h]))) : []; ?>
 <body<?= $inAdmin ? ' class="in-admin"' : '' ?> data-ceka="<?= $iconN ?>" data-uid="<?= $u && empty($GLOBALS['DEMO']) ? (int) $u['id'] : 0 ?>" data-nosig="<?= e(json_encode(array_map('url', $nosig), JSON_UNESCAPED_SLASHES)) ?>" data-sw="<?= e(url('/sw.js')) ?>" data-stav="<?= e(trim(t('Uloženo v telefonu', $jsLang))) ?>" data-koncept-text="<?= e(trim(t('Vrátili jsme rozepsaný text.', $jsLang))) ?>" data-koncept-smazat="<?= e(trim(t('Smazat', $jsLang))) ?>" data-sending="<?= e(trim(t('Odesílám…', $jsLang))) ?>" data-offline-msg="<?= e(trim(t('Nejste připojeni k internetu. Co jste napsali, zůstává ve formuláři – odešlete to, až se připojení vrátí.', $jsLang))) ?>" data-offline-bar="<?= e(trim(t('Bez připojení k internetu – zobrazená stránka nemusí být aktuální.', $jsLang))) ?>" data-copied="<?= e(trim(t('Zkopírováno', $jsLang))) ?>" data-copy-select="<?= e(trim(t('Označeno – zkopírujte', $jsLang))) ?>" data-pw-show="<?= e(trim(t('Zobrazit heslo', $jsLang))) ?>" data-pw-hide="<?= e(trim(t('Skrýt heslo', $jsLang))) ?>" data-to-top="<?= e(trim(t('Nahoru', $jsLang))) ?>">
@@ -143,7 +144,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     <nav class="admin-top-links" aria-label="Administrace – účet">
       <?php if (!$houseSwitch && !empty($_SESSION['partner']) && empty($GLOBALS['DEMO'])): ?><a class="admin-top-partner" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?><span>Domy partnera</span></a><?php endif ?>
       <?php /* Upozornění (návrh 41): co čeká na výbor po termínu a tento týden; na úvodu administrace a na Co je potřeba se přepočítá hned. */
-      $bell = is_admin() && function_exists('kokpit_bell') ? kokpit_bell(in_array(rtrim((string) ($GLOBALS['PATH'] ?? ''), '/'), ['/admin', '/admin/autopilot'], true)) : null;
+      $bell = is_admin() && function_exists('kokpit_bell') ? kokpit_bell($bellFresh && !$iconN) : null;
       if ($bell): ?>
       <details class="admin-bell" data-admin-bell>
         <summary title="Co čeká na výbor"><?= icon('bell') ?><span>Upozornění</span><?php if ($bell['count']): ?><b class="admin-bell-n<?= $bell['late'] ? ' is-late' : '' ?>" aria-hidden="true"><?= (int) $bell['count'] ?></b><?php endif ?><em class="sr-only"><?= $bell['count'] ? ': čeká ' . (int) $bell['count'] : ': nic nečeká' ?></em></summary>

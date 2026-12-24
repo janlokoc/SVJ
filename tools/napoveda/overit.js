@@ -1657,7 +1657,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const menuN = await admin.locator('.admin-menu li a .nav-count span:first-child').evaluateAll(l => l.map(e => [e.closest('a').getAttribute('href'), +e.textContent]));
       const ostatni = menuN.filter(([h]) => !h.endsWith('/admin/autopilot')).reduce((n, [, c]) => n + c, 0);
       check(ostatni > 0 && String(ostatni) === bellN && menuN.some(([h, c]) => h.endsWith('/admin/autopilot') && String(c) === bellN), 'čísla v menu dají dohromady číslo u Přehledu: ' + ostatni + ' / ' + bellN);
-      check(await admin.evaluate(() => document.body.dataset.ceka) === (new URL(admin.url()).hostname.startsWith('demo.') ? '0' : bellN), 'číslo pro ikonu na ploše je stejné jako u Přehledu (v ukázce nula)');
+      check(await admin.evaluate(() => document.body.dataset.ceka) === bellN, 'číslo pro ikonu na ploše je stejné jako u Přehledu');
       const pcSize = admin.viewportSize(); await admin.setViewportSize({ width: 390, height: 844 });
       const dockN = (await admin.locator('.app-bar a:has-text("Přehled") .app-n span').first().textContent()).trim();
       check(bellN !== '' && dockN === bellN.replace(/\D/g, ''), 'číslo u Přehledu na telefonu odpovídá zvonku: ' + dockN + ' / ' + bellN);
