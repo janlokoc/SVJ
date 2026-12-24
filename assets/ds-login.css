@@ -7,6 +7,7 @@
   --a1: polygon(0 0, 100% 0, 100% 266px, 0 348px); --a2: polygon(0 0, 100% 0, 100% 292px, 0 322px); --a3: polygon(0 0, 100% 0, 100% 254px, 0 306px);
   --b1: polygon(0 0, 100% 0, 100% 348px, 0 266px); --b2: polygon(0 0, 100% 0, 100% 322px, 0 292px); --b3: polygon(0 0, 100% 0, 100% 306px, 0 254px);
   --a-ease: cubic-bezier(.76, 0, .18, 1); --a-pop: cubic-bezier(.2, .9, .25, 1);
+  border-top: env(safe-area-inset-top, 0px) solid var(--a-bg);   /* iPhone s webem na ploše: hodiny a baterie nad logem */
   position: relative; isolation: isolate; overflow: hidden; min-height: 100vh; min-height: 100dvh; background: var(--surface); color: var(--ink);
 }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .pro-shell .auth-stage { --a-bg: color-mix(in srgb, var(--primary) 26%, var(--bg)); --a-ink: var(--ink); } }

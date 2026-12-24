@@ -243,6 +243,14 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('body.in-admin main > .wrap.narrow { margin-inline: max(2rem, (100% - 1480px) / 2) auto; }', $css);
     }
 
+    /** Web na ploše iPhonu sahá až pod hodiny (viewport-fit=cover), hlavička i přihlášení proto musí mít odsazení (hlášení 24. 12. 2026). */
+    public function testHeaderClearsStatusBar(): void
+    {
+        $this->assertStringContainsString('viewport-fit=cover', (string) file_get_contents($this->root() . '/app/views/layout.php'));
+        $this->assertStringContainsString('body > :is(.site-header, .admin-top) { padding-top: env(safe-area-inset-top, 0px); }', (string) file_get_contents($this->root() . '/assets/ds-app.css'));
+        $this->assertStringContainsString('border-top: env(safe-area-inset-top, 0px) solid', (string) file_get_contents($this->root() . '/assets/ds-login.css'));
+    }
+
     /** Nabídka s úchytem jede za prstem; pasivní posluchač by na iPhonu gesto přenechal posouvání stránky (hlášení 23. 12. 2026). */
     public function testSheetFollowsFinger(): void
     {

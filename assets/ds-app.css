@@ -8,6 +8,9 @@
   .page-title-row:has(> h1 + .app-pick:last-child) { display: block; }
   .app-sheet:popover-open, .app-sheet.is-open { display: none; }
 }
+/* Web připnutý na ploše iPhonu: stránka začíná až pod hodinami a baterií, hlavička se jim vyhne (hlášení provozovatele 24. 12. 2026) */
+@media screen { body > :is(.site-header, .admin-top) { padding-top: env(safe-area-inset-top, 0px); } }
+
 @media screen and (max-width: 1000px) {
   body:has(> .app-bar) { --app-bar: calc(5.4rem + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--app-bar); }
 
