@@ -306,4 +306,37 @@ final class AgentiTest extends TestCase
             unset($GLOBALS['RELEASE_HTTP'], $GLOBALS['RELEASE_CONFIG']);
         }
     }
+
+    /** Co je v produkci, konzole ke schválení nenabízí (hlášení 24. 12. 2026: tlačítko selhalo na vydání schváleném v chatu). */
+    public function testReleaseAlreadyInProductionClosesItself(): void
+    {
+        pq('DELETE FROM agent_releases');
+        $sha = str_repeat('a1', 20);
+        $newer = str_repeat('b2', 20);
+        $f = (string) tempnam(sys_get_temp_dir(), 'commity');
+        $GLOBALS['RELEASE_DEPLOYED_FILE'] = $f;
+        try {
+            $id = release_prepare($sha, 'Vydání', 'změny', 'bez nálezů', 'ok');
+            $this->assertIsInt($id);
+            $this->assertSame($id, (int) (release_pending()['id'] ?? 0), 'dokud v produkci není, čeká');
+            file_put_contents($f, $newer . "\n" . $sha . "\n");
+            $this->assertNull(release_pending());
+            $row = release_list(1)[0];
+            $this->assertSame('deployed', $row['status']);
+            $this->assertStringContainsString('jinou cestou', $row['note']);
+            $GLOBALS['RELEASE_HTTP'] = function () { $this->fail('GitHub se nesmí volat'); };
+            $this->assertStringContainsString('už v produkci je', (string) release_approve($id));
+            $this->assertStringContainsString('už v produkci je', (string) release_prepare($newer, 'Vydání', '', 'bez nálezů', ''));
+            pq("UPDATE agent_releases SET status = 'failed', note = 'chyba' WHERE id = ?", [$id]);
+            $this->assertSame('deployed', release_list(1)[0]['status'], 'selhané tlačítko se opraví také');
+            pq("UPDATE agent_releases SET status = 'rejected' WHERE id = ?", [$id]);
+            $this->assertSame('rejected', release_list(1)[0]['status'], 'rozhodnutí provozovatele se nepřepisuje');
+        } finally {
+            unset($GLOBALS['RELEASE_DEPLOYED_FILE'], $GLOBALS['RELEASE_HTTP']);
+            @unlink($f);
+            pq('DELETE FROM agent_releases');
+        }
+        $wf = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/nasazeni.yml');
+        $this->assertStringContainsString('if [ "$GITHUB_REF_NAME" = main ]; then git log --format=%H -300 > ../nasazeni/app/nasazene_commity.txt; fi', $wf, 'seznam má jen produkce');
+    }
 }

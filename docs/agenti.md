@@ -18,6 +18,8 @@ Každý agent čte svůj soubor s pravidly **z větve `main`** (změna pravidel 
 | Vydání | `docs/agent-vydani.md` | denně 06:29 | vše, co je na stagingu a není v `main` | jedno vydání ke schválení |
 | Hlášení | `docs/agent-hlaseni.md` | 07:47, 11:47, 15:47, 19:47 | hlášení od lidí a od Hlídacího | opravy na stagingu, odpovědi autorům |
 
+Když se obsah vydání dostane do produkce jinak (schválení v chatu), konzole vydání sama označí za nasazené: nasazení z `main` přiloží seznam commitů (`release_reconcile`).
+
 Pořadí je záměrné: Stavitel a Hlášení nechají práci na stagingu, Hlídací ji zkontroluje a Vydání ji ráno sbalí do jednoho
 souhrnu. Žádné dva agenti nesmí pracovat na stejném souboru současně; než agent začne, přečte `list_agent_runs`
 a `git log origin/<vývojová větev>`, aby nenavazoval na rozdělanou práci jiného.

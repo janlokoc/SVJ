@@ -133,6 +133,9 @@ function release_prepare(string $sha, string $summary, string $changes, string $
     if (!preg_match('/^[0-9a-f]{40}$/', $sha)) {
         return 'sha musí být úplný 40znakový otisk commitu na stagingu.';
     }
+    if (isset(release_deployed_commits()[$sha])) {
+        return 'Tento commit už v produkci je, není co schvalovat.';
+    }
     $summary = trim(mb_substr($summary, 0, 1000));
     $security = trim(mb_substr($security, 0, 3000));
     if ($summary === '' || $security === '') {
@@ -150,15 +153,41 @@ function release_prepare(string $sha, string $summary, string $changes, string $
     return $id;
 }
 
-function release_pending(): ?array
+/** Commity obsažené v běžící produkci: soubor zapisuje jen nasazení z větve main (nasazeni.yml). Jinde (staging, vývoj) není = nic neznámo. */
+function release_deployed_commits(): array
+{
+    $f = $GLOBALS['RELEASE_DEPLOYED_FILE'] ?? dirname(__DIR__) . '/nasazene_commity.txt';   // $GLOBALS jen v testech
+    return is_file($f) ? array_flip(preg_split('/\s+/', (string) file_get_contents($f), -1, PREG_SPLIT_NO_EMPTY)) : [];
+}
+
+/**
+ * Vydání, jehož commit už v produkci je (třeba po schválení v chatu), se samo označí za nasazené: provozovatel neklikne
+ * na něco, co je hotové (rozhodnutí provozovatele 24. 12. 2026). Platí i pro vydání, u kterého tlačítko mezitím selhalo.
+ */
+function release_reconcile(): void
 {
     agenti_ready();
+    $open = pq("SELECT id, sha, status FROM agent_releases WHERE status IN ('pending', 'deploying', 'failed') ORDER BY id DESC LIMIT 20")->fetchAll();
+    if (!$open || !($done = release_deployed_commits())) {
+        return;
+    }
+    foreach ($open as $r) {
+        if (isset($done[$r['sha']])) {
+            pq("UPDATE agent_releases SET status = 'deployed', note = ?, decided_at = ? WHERE id = ? AND status = ?",
+                [$r['status'] === 'deploying' ? '' : 'Do produkce se dostalo jinou cestou než tímto tlačítkem.', date('Y-m-d H:i:s'), (int) $r['id'], $r['status']]);
+        }
+    }
+}
+
+function release_pending(): ?array
+{
+    release_reconcile();
     return pq("SELECT * FROM agent_releases WHERE status = 'pending' ORDER BY id DESC LIMIT 1")->fetch() ?: null;
 }
 
 function release_list(int $limit = 10): array
 {
-    agenti_ready();
+    release_reconcile();
     return pq('SELECT * FROM agent_releases ORDER BY id DESC LIMIT ' . max(1, min(50, $limit)))->fetchAll();
 }
 
@@ -220,8 +249,11 @@ function release_http(string $method, string $url, ?array $body, string $token):
 /** Schválení vydání: spustí workflow vydani.yml s commitem. Vrací chybu jako text, jinak null. */
 function release_approve(int $id): ?string
 {
-    agenti_ready();
+    release_reconcile();   // stránka mohla zůstat otevřená, zatímco se totéž nasadilo jinak
     $r = pq('SELECT * FROM agent_releases WHERE id = ?', [$id])->fetch();
+    if ($r && $r['status'] === 'deployed') {
+        return 'Toto vydání už v produkci je, není potřeba nic nasazovat.';
+    }
     if (!$r || $r['status'] !== 'pending') {
         return 'Toto vydání už není ke schválení.';
     }
