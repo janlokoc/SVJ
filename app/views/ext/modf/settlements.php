@@ -23,7 +23,7 @@ $today = date('Y-m-d'); ?>
   </table>
   <?php endif ?>
 
-  <section class="card form narrow" aria-labelledby="modf-new-h">
+  <section class="card form narrow" id="nove-vyuctovani" data-create="Nové vyúčtování" aria-labelledby="modf-new-h">
     <h2 id="modf-new-h">Nové vyúčtování</h2>
     <?php require __DIR__ . '/../../_errors.php'; ?>
     <form method="post" action="<?= url('/admin/vyuctovani') ?>">

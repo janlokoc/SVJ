@@ -132,7 +132,7 @@ final class AccountsAdminTest extends TestCase
         $acct = $this->acctPage();
         $this->assertMatchesRegularExpression('~id="z-uctu".*<form method="post" action="/admin/platby" class="form" id="nahrat">.*name="action" value="import"~s', $acct);
         $bank = $this->bankPage();
-        $this->assertMatchesRegularExpression('~<section class="card" id="nahrat-vypis">.*<form method="post" action="/admin/platby" enctype="multipart/form-data" class="form">.*name="action" value="bank_upload".*name="statement"~s', $bank);
+        $this->assertMatchesRegularExpression('~<section class="card" id="nahrat-vypis".*<form method="post" action="/admin/platby" enctype="multipart/form-data" class="form">.*name="action" value="bank_upload".*name="statement"~s', $bank);
         $this->assertStringContainsString('id="ucet"', $bank);
         $this->assertStringContainsString('name="token"', $bank);
     }

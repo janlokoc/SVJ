@@ -26,7 +26,7 @@ $selected = array_flip(array_map('intval', $group['units']));
   </table>
   <?php else: ?><p class="empty">Zatím nemáte žádnou vlastní skupinu.</p><?php endif ?>
 
-  <form method="post" action="<?= url('/admin/skupiny-prijemcu' . ($group['id'] ? '/' . $group['id'] : '')) ?>" class="card form" id="skupina">
+  <form method="post" action="<?= url('/admin/skupiny-prijemcu' . ($group['id'] ? '/' . $group['id'] : '')) ?>" class="card form" id="skupina"<?= $group['id'] ? '' : ' data-create="Nová skupina"' ?>>
     <?= csrf_field() ?>
     <h2><?= $group['id'] ? 'Upravit skupinu' : 'Nová skupina' ?></h2>
     <?php require __DIR__ . '/../../_errors.php'; ?>

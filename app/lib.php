@@ -2079,6 +2079,7 @@ function chips_sheet(string $content): string
  * Tlačítka „+ …“ v záhlaví stránky administrace: [obsah s označenými tlačítky (btn-create), [[adresa, název], …]].
  * Na telefonu je v záhlaví nahradí tlačítko + ve spodní liště, které je nabídne jako první (app/views/_app_nav.php).
  * Totéž platí pro sbalený formulář uvnitř stránky: <details class="… add-form" id="…"><summary>+ Název</summary>.
+ * Formulář, který je na stránce vidět pořád, zůstává a + na něj sjede: id="…" data-create="Název".
  */
 function page_create(string $content): array
 {
@@ -2094,7 +2095,12 @@ function page_create(string $content): array
         $items[] = ['#' . $m[2], trim($m[3])];
         return $m[1] . '<span><span class="add-plus">+ </span>' . $m[3] . '</span>';   // jeden obal: summary je flex a rozhodil by + od názvu
     }, $content);
-    return [is_string($out) ? $out : $content, $items];
+    $content = is_string($out) ? $out : $content;
+    preg_match_all('~ id="([a-z0-9-]+)" data-create="([^"]+)"~', $content, $m, PREG_SET_ORDER);
+    foreach ($m as [, $id, $label]) {
+        $items[] = ['#' . $id, $label];
+    }
+    return [$content, $items];
 }
 function page_help_attach(string $content, string $help): string
 {
@@ -2576,7 +2582,10 @@ const APP_CREATE_HERE = [
     '/ankety' => ['/admin/ankety/nova', '/admin/ankety', 'Nová anketa'], '/hlasovani' => ['/admin/hlasovani/nove', '/admin/hlasovani', 'Nové hlasování'],
     '/aktuality' => ['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita'], '/dokumenty' => ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument'],
     '/terminy' => ['/admin/terminy/novy', '/admin/terminy', 'Nový termín'], '/kontakty' => ['/admin/kontakty/novy', '/admin/kontakty', 'Nový kontakt'],
-    '/shromazdeni' => ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění'],
+    '/shromazdeni' => ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění'], '/rezervace' => ['/admin/prostory/novy', '/admin/rezervace', 'Přidat prostor k rezervaci'],
+    '/revize-domu' => ['/admin/revize/novy', '/admin/revize', 'Přidat revizi'], '/uklid' => ['/admin/cinnosti/nova', '/admin/cinnosti', 'Přidat činnost'],
+    '/hospodareni' => ['/admin/vydaje/nova', '/admin/vydaje', 'Zapsat fakturu'], '/vyuctovani' => ['/admin/vyuctovani#nove-vyuctovani', '/admin/vyuctovani', 'Nové vyúčtování'],
+    '/galerie' => ['/admin/galerie#nove-album', '/admin/galerie', 'Nové album'],
 ];
 /** Co může výbor vytvořit k otevřené stránce webu domu: [[adresa, název]], nebo []. */
 function app_create_here(string $path, array $adminNav): array

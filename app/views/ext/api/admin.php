@@ -72,7 +72,7 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
       </tr><?php endforeach ?>
     </tbody></table>
     <?php else: ?><p class="empty">Zatím žádný webhook.</p><?php endif ?>
-    <details class="api-edit"><summary class="btn btn-small btn-ghost">Přidat webhook</summary>
+    <details class="api-edit" id="novy-webhook" data-create="Přidat webhook"><summary class="btn btn-small btn-ghost">Přidat webhook</summary>
       <form method="post" action="<?= url('/admin/api') ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="hook_create">
         <label>Název (pro Vás) <input type="text" name="name" maxlength="100" placeholder="např. Správcovská firma – helpdesk"></label>
         <label>Adresa příjemce <input type="url" name="url" maxlength="500" required placeholder="https://"></label>
@@ -110,7 +110,7 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
     </details>
     <?php endforeach ?>
   </section>
-  <form method="post" action="<?= url('/admin/api') ?>" class="card form" id="novy">
+  <form method="post" action="<?= url('/admin/api') ?>" class="card form" id="novy" data-create="Vytvořit klíč (API)">
     <?= csrf_field() ?><input type="hidden" name="do" value="create">
     <h2>Vytvořit klíč (API)</h2>
     <label>Pro koho (název) <input type="text" name="name" maxlength="100" required placeholder="např. Techem – odečty, Účetní Nováková"></label>

@@ -17,7 +17,7 @@ $val = fn(string $k) => e((string) ($in[$k] ?? ''));
   </section>
 
   <?php if (!$ro): ?>
-  <form method="post" action="<?= url('/admin/stavebni-rizeni') ?>" class="card form" id="nove"><?= csrf_field() ?>
+  <form method="post" action="<?= url('/admin/stavebni-rizeni') ?>" class="card form" id="nove" data-create="Zapsat vyrozumění"><?= csrf_field() ?>
     <h2>Zapsat vyrozumění</h2>
     <?php require dirname(__DIR__, 2) . '/_errors.php'; ?>
     <label>Čeho se řízení týká <input type="text" name="subject" maxlength="250" required value="<?= $val('subject') ?>" placeholder="Např. Nástavba sousedního domu Lipová 5"></label>

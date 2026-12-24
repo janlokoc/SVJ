@@ -4,7 +4,7 @@ $today = date('Y-m-d'); $active = array_filter($accounts, fn($a) => (int) $a['ac
 $fioActive = array_filter($active, fn($a) => ($a['provider'] ?? '') !== 'vypis'); ?>
 <?php /* Nahrání výpisu jen pro párování záloh (POST /admin/platby, action=bank_upload) – cesta „Nahrát výpis z banky“ z Plateb na jednotku. */
 $uploadCard = function () use ($active) { ?>
-  <section class="card" id="nahrat-vypis">
+  <section class="card" id="nahrat-vypis" data-create="Nahrát výpis z banky">
     <h2>Nahrát výpis z banky</h2>
     <p>Stáhněte výpis z internetového bankovnictví účtu společenství a nahrajte ho sem. Příchozí platby se podle variabilního symbolu přiřadí k jednotkám a připočtou se ke stavu v <a href="<?= url('/admin/platby') ?>">Platbách na jednotku</a>. <?= help_link('parovani-plateb') ?></p>
     <?php $stmtAcc = array_filter($active, fn($a) => ($a['provider'] ?? '') === 'vypis'); if ($stmtAcc): ?><p class="hint">Výpis k účtu <?= e(implode(', ', array_column($stmtAcc, 'name'))) ?> nahrajte přímo u účtu nahoře (Nahrát výpis) – web z něj vezme i zůstatek a odchozí platby.</p><?php endif ?>

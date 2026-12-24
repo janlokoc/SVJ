@@ -187,7 +187,7 @@ final class MobilniNavigaceTest extends TestCase
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root() . '/app/views', \FilesystemIterator::SKIP_DOTS)) as $f) {
             if (preg_match('~/views/(admin|ext)/~', (string) $f)) {
                 $src = (string) preg_replace('~<\?.*?\?>~s', '', (string) file_get_contents((string) $f));
-                $this->assertCount(preg_match_all('~<summary[^>]*>\s*(?:<strong>)?\+ ~', $src), array_filter(page_create($src)[1], fn($i) => str_starts_with($i[0], '#')), $f . ': „+ …“ v rozbalovacím formuláři potřebuje class="… add-form" a id');
+                $this->assertCount(preg_match_all('~<summary[^>]*>\s*(?:<strong>)?\+ ~', $src), array_filter(page_create((string) preg_replace('~ data-create="[^"]*"~', '', $src))[1], fn($i) => str_starts_with($i[0], '#')), $f . ': „+ …“ v rozbalovacím formuláři potřebuje class="… add-form" a id');
             }
         }
         // Každé tlačítko „+ …“ v záhlaví má tvar, který page_create pozná – jinak by na telefonu zůstalo dvakrát.
@@ -264,7 +264,7 @@ final class MobilniNavigaceTest extends TestCase
     /** „Jak přidám novou anketu na mobilu?“ (24. 12. 2026): výbor to najde pod + i na stránce obyvatel, ne jen v administraci. */
     public function testBoardCreatesFromResidentPage(): void
     {
-        $nav = ADMIN_NAV_BASE + ['/admin/shromazdeni' => 'Shromáždění'];
+        $nav = ADMIN_NAV_BASE + array_map(fn($i) => $i[0], $GLOBALS['EXT_ADMIN_NAV']);
         $this->assertSame([[url('/admin/ankety/nova'), 'Nová anketa']], app_create_here('/ankety', $nav));
         $this->assertSame([], app_create_here('/ankety', []), 'vypnutá funkce');
         $this->assertSame([], app_create_here('/platby', $nav));
@@ -272,11 +272,38 @@ final class MobilniNavigaceTest extends TestCase
         foreach (array_merge(glob($this->root() . '/app/routes_*.php'), glob($this->root() . '/app/ext/*.php')) as $f) {
             $routes .= file_get_contents($f);
         }
-        foreach (APP_CREATE_HERE as $page => [$href, $menu]) {
-            $this->assertStringContainsString("\$route('GET', '" . $href . "'", $routes, $page);
+        foreach (APP_CREATE_HERE as $page => [$href, $menu, $label]) {
+            [$url, $id] = explode('#', $href) + [1 => ''];
+            $crud = in_array($url, ['/admin/prostory/novy', '/admin/revize/novy'], true);   // seznamy z app/routes_extra.php: "/admin/$slug/novy"
+            $this->assertTrue($crud || str_contains($routes, "\$route('GET', '" . $url . "'"), $page);
+            if ($id !== '') {
+                $this->assertStringContainsString('id="' . $id . '" data-create="' . $label . '"', $this->allViews(), $page . ': kotva formuláře');
+            }
             $this->assertArrayHasKey($menu, $nav, $page);
         }
         $this->assertStringContainsString('is_admin() ? app_create_here(', (string) file_get_contents($this->root() . '/app/views/layout.php'), 'jen správce webu');
+    }
+
+    /** Formulář, který je na stránce vidět pořád (Nové vyúčtování, Nová skupina…), nabídne + také a stránka na něj sjede. */
+    public function testVisibleFormsAreUnderPlus(): void
+    {
+        [$out, $items] = page_create($page = '<form method="post" id="nove-album" data-create="Nové album"><h2>Nové album</h2></form>');
+        $this->assertSame([['#nove-album', 'Nové album']], $items);
+        $this->assertSame($page, $out);
+        foreach (['Nové vyúčtování', 'Nové album', 'Nová skupina', 'Zapsat vyrozumění', 'Nahrát výpis z banky', 'Přidat webhook'] as $label) {
+            $this->assertStringContainsString('data-create="' . $label . '"', $this->allViews(), $label);
+        }
+    }
+
+    private function allViews(): string
+    {
+        static $all = '';
+        if ($all === '') {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root() . '/app/views', \FilesystemIterator::SKIP_DOTS)) as $f) {
+                $all .= file_get_contents((string) $f);
+            }
+        }
+        return $all;
     }
 
     /** Nabídka s úchytem jede za prstem; pasivní posluchač by na iPhonu gesto přenechal posouvání stránky (hlášení 23. 12. 2026). */
