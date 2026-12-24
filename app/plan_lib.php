@@ -18,7 +18,7 @@ const PLAN_LIMITS = [
 ];
 const PLAN_LIMIT_DEFAULTS = [
     'free' => ['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 3],
-    'standard' => ['admins' => 3, 'users' => 100, 'mails' => 500, 'storage' => 100, 'polls' => 6],
+    'standard' => ['admins' => 3, 'users' => 200, 'mails' => 500, 'storage' => 100, 'polls' => 6],
     'premium' => ['admins' => 0, 'users' => 0, 'mails' => 0, 'storage' => 500, 'polls' => 0],
 ];
 

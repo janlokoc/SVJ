@@ -32,6 +32,10 @@ final class EdiceRozdeleniTest extends TestCase
         $this->assertSame('6', PLATFORM_DEFAULTS['lim_standard_polls']);
         $this->assertSame('2', PLATFORM_DEFAULTS['lim_free_admins']);
         $this->assertSame('100', PLATFORM_DEFAULTS['lim_free_users']);
+        foreach (['admins', 'users', 'mails', 'storage', 'polls'] as $k) {
+            $this->assertGreaterThan(PLAN_LIMIT_DEFAULTS['free'][$k], PLAN_LIMIT_DEFAULTS['standard'][$k], 'Standard má víc než Zdarma: ' . $k);
+        }
+        $this->assertSame(200, PLAN_LIMIT_DEFAULTS['standard']['users']);
         $this->assertSame('3', PLATFORM_DEFAULTS['lim_free_polls']);
         // Kdo měl API nebo export do účetnictví ve zaplaceném Standardu, má je do konce období (plan_kept).
         $this->assertArrayHasKey('api', PLAN_MOVED);

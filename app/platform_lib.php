@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 54;
+const PLATFORM_DB_VERSION = 55;
 function platform_db(): PDO
 {
     static $pdo = null;
@@ -465,6 +465,11 @@ SQL);
             note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', partner_id INTEGER NOT NULL DEFAULT 0, ip TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL, decided_at TEXT NOT NULL DEFAULT '');
             PRAGMA user_version = 54;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 55) {
+        // 24. 12. 2026 (rozhodnutí provozovatele): Standard má 200 účtů obyvatel, víc než Zdarma (100). Mění jen dosavadní hodnoty; jinou, ručně nastavenou, nechá.
+        $pdo->exec("UPDATE platform_settings SET value = '200' WHERE key = 'lim_standard_users' AND value IN ('100', '150');
+            PRAGMA user_version = 55;");
     }
     return $pdo;
 }
@@ -1556,7 +1561,7 @@ const PLATFORM_DEFAULTS = [
     'service_name' => 'Web pro SVJ', 'signup_open' => '1', 'demo_auto' => '1', 'delete_days' => '365', 'price_domain' => '999', 'domain_dns' => '', 'ai_model' => '', 'hosting_note' => '', 'grace_days' => '14',
     'period' => 'year', 'referral_reward' => '300', 'referral_welcome' => '300', 'referral_welcome_premium' => '300', 'storage_pack_mb' => '500', 'price_storage' => '290', 'ai_price_in' => '92', 'ai_price_out' => '460', 'ai_price_in_sonnet' => '46', 'ai_price_out_sonnet' => '230', 'ai_price_in_haiku' => '2.3', 'ai_price_out_haiku' => '11.5', 'ai_markup' => '3', 'ai_min_charge' => '0.2', 'demo_refresh_days' => '7', 'price_migration' => '900', 'price_standard' => '990', 'price_premium' => '1990',
     'lim_free_admins' => '2', 'lim_free_users' => '100', 'lim_free_mails' => '150', 'lim_free_storage' => '50', 'lim_free_ai' => '0', 'lim_free_polls' => '3',
-    'lim_standard_admins' => '3', 'lim_standard_users' => '100', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '6',
+    'lim_standard_admins' => '3', 'lim_standard_users' => '200', 'lim_standard_mails' => '500', 'lim_standard_storage' => '100', 'lim_standard_ai' => '15', 'lim_standard_polls' => '6',
     'lim_premium_admins' => '0', 'lim_premium_users' => '0', 'lim_premium_mails' => '0', 'lim_premium_storage' => '500', 'lim_premium_ai' => '100', 'lim_premium_polls' => '0',
     'account' => '', 'recipient' => '', 'contact_email' => '', 'reports_mail' => 'stale', 'mail_from' => '',
     'op_name' => '', 'op_ico' => '', 'op_dic' => '', 'op_address' => '', 'op_register' => '', 'op_phone' => '',
