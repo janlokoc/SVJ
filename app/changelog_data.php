@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.24.6', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Telefon: obrázky a přílohy jdou zavřít', 'items' => [
+        ['fix', 'Obrázek nebo příloha se ve webu přidaném na plochu telefonu otevře v okně s tlačítky Zavřít a Sdílet. Dosud z ní nevedla cesta zpět.'],
+        ['fix', 'Mezi fotkami jedné galerie nebo jedné závady přejdete na telefonu posunem prstu do strany.'],
+    ]],
     ['version' => '2026.12.24.5', 'date' => '2026-12-24', 'title' => 'Čísla v menu ukážou, kde něco čeká', 'image' => ['novinky/cisla-v-menu.jpg', 'Nabídka Vše na telefonu: u položky Kontakty je číslo 1.'], 'items' => [
         ['new', 'U každé stránky, kde je něco k vyřízení, je v menu číslo, na telefonu i na počítači. Zmizí, jakmile věc vyřídíte.'],
         ['new', 'Do seznamu Co čeká přibyla nová hlášení závad, žádosti o přiřazení k jednotce, ověření funkce ve výboru, nespárované platby, odečty ke schválení, změny v katastru a další.'],

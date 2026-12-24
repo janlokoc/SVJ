@@ -249,6 +249,7 @@ $route('GET', '/inzerat/foto/(\d+)(-t)?\.jpg', function (int $photoId, string $t
         not_found();
     }
     header_remove('Content-Security-Policy');
+    header('X-Frame-Options: SAMEORIGIN');   // náhled v prohlížeči souborů (assets/app.js)
     header('Content-Type: image/jpeg');
     header('Content-Length: ' . filesize($path));
     header('Cache-Control: ' . (listing_visibility($l) === 'public' ? 'public, max-age=3600' : 'private, no-store'));
@@ -330,6 +331,7 @@ $route('GET', '/admin/nastaveni/penb', function () {
         not_found();
     }
     header_remove('Content-Security-Policy');
+    header('X-Frame-Options: SAMEORIGIN');   // náhled v prohlížeči souborů (assets/app.js)
     header('Content-Type: application/pdf');
     header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode(setting('penb_file_name') !== '' ? setting('penb_file_name') : 'prukaz.pdf'));
     header('Content-Length: ' . filesize(UPLOAD_DIR . '/' . $f));

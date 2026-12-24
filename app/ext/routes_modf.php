@@ -11,6 +11,7 @@ $modfSendFile = function (string $filename, string $name): never {
     $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
     $inline = ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'];
     header_remove('Content-Security-Policy');
+    header('X-Frame-Options: SAMEORIGIN');   // náhled v prohlížeči souborů (assets/app.js)
     header('X-Content-Type-Options: nosniff');
     header('Content-Type: ' . ($inline[$ext] ?? 'application/octet-stream'));
     header('Content-Disposition: ' . (isset($inline[$ext]) ? 'inline' : 'attachment') . "; filename*=UTF-8''" . rawurlencode($name !== '' ? $name : 'soubor.' . $ext));

@@ -166,8 +166,8 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .dsh-head ~ .flash-info { border: 0; border-left: 0; background: var(--surface); padding: .65rem 1rem; }
 
 /* Dialogy */
-.in-admin dialog:not(.zoom) { border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45); padding: 1.5rem; max-width: min(40rem, calc(100vw - 2rem)); }
-.in-admin dialog:not(.zoom)::backdrop { background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.in-admin dialog:not(.zoom, .fv) { border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45); padding: 1.5rem; max-width: min(40rem, calc(100vw - 2rem)); }
+.in-admin dialog:not(.zoom, .fv)::backdrop { background: rgba(0, 0, 0, .45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 
 /* Barevné proužky na okraji karet nahrazuje klidná plocha nebo vlasová linka. */
 .in-admin .quorum, .in-admin .ap-offer, .in-admin .law-card, .in-admin .hybrid-box, .in-admin .assembly-next, .in-admin .contact-review, .in-admin .opr-claim, .in-admin .vyd-approve, .in-admin .motion, .in-admin .cm-item, .in-admin .ticket.is-late, .in-admin .lst-inq-new, .in-admin .law-notice-duty, .in-admin .cal-item.is-late, .in-admin .dash-tile.is-bad { border-left: 0; }

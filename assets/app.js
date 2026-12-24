@@ -118,9 +118,10 @@ document.addEventListener('click', (e) => {
 // otevře náhled uvnitř webu (s tlačítkem Zpět) a „Stáhnout“ tam nabídne sdílení (Uložit do Souborů), soubor je
 // načtený předem, aby sdílení proběhlo přímo z klepnutí.
 const fileDownload = (() => {
+  const nameFromUrl = (a) => { const n = new URL(a.href).pathname.split('/').pop(); return /\.[a-z0-9]{2,5}$/i.test(n) ? n : 'soubor'; };
   const nameOf = (r, a) => {
-    const m = (r.headers.get('Content-Disposition') || '').match(/filename\*=UTF-8''([^;]+)/i);
-    try { return m ? decodeURIComponent(m[1]) : (a.getAttribute('download') || 'soubor'); } catch (e) { return a.getAttribute('download') || 'soubor'; }
+    const d = r.headers.get('Content-Disposition') || '', m = d.match(/filename\*=UTF-8''([^;]+)/i) || d.match(/filename="([^"]+)"/i);
+    try { return m ? decodeURIComponent(m[1]) : (a.getAttribute('download') || nameFromUrl(a)); } catch (e) { return a.getAttribute('download') || nameFromUrl(a); }
   };
   const get = async (a) => {
     const r = await fetch(a.href, { credentials: 'same-origin' });
@@ -1374,6 +1375,79 @@ document.addEventListener('click', (e) => {
   dlg.showModal();
   close.focus();
 });
+
+// Prohlížeč souborů uvnitř webu (hlášení provozovatele 24. 12. 2026): web z plochy telefonu nemá tlačítko Zpět ani druhé okno, takže
+// z obrázku nebo přílohy otevřené přes celou obrazovku nevedla cesta zpět. Obrázky s náhledem se tak otevírají na každém telefonu,
+// ostatní soubory jen v aplikaci z plochy – v prohlížeči je zobrazí nové okno celé.
+(() => {
+  if (typeof HTMLDialogElement !== 'function') return;
+  const phone = window.matchMedia('(max-width: 1000px) and (pointer: coarse)').matches;
+  if (!standalone && !phone) return;
+  const FILE = /\/(soubor|priloha|foto|snimek|scan|plna-moc|export|stahnout)(\/|$|\?)|[?&](stahnout|export|format|csv|pdf)\b|\.(pdf|jpe?g|png|webp|csv|xlsx?|docx?|zip|xml|json|txt)(\?|$)/i;
+  const isFile = (a) => a.origin === window.location.origin && /^https?:$/.test(a.protocol) && !a.matches('[data-zoom], .lst-photo, [data-file-dl], [href*=".ics"]')   // .ics otevře přidání do kalendáře, to se zavřít dá
+    && (standalone ? a.target === '_blank' || a.hasAttribute('download') || FILE.test(a.pathname + a.search) : a.target === '_blank' && !!a.querySelector('img'));
+  let dlg = null, no = 0;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+  const build = () => {
+    dlg = el('dialog', 'fv');
+    dlg.setAttribute('aria-label', 'Soubor');
+    const bar = el('div', 'fv-bar');
+    const close = el('button', 'btn fv-close', 'Zavřít'); close.type = 'button';
+    dlg.nameEl = el('strong', 'fv-name');
+    dlg.share = el('button', 'btn fv-share', 'Sdílet'); dlg.share.type = 'button';
+    dlg.body = el('div', 'fv-body');
+    bar.append(close, dlg.nameEl, dlg.share); dlg.append(bar, dlg.body); document.body.append(dlg);
+    close.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => { no += 1; dlg.body.replaceChildren(); dlg.file = null; });
+    dlg.share.addEventListener('click', () => {
+      const f = dlg.file; if (!f) return;
+      if (navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: f.name }).catch(() => {}); else fileDownload.save(f);
+    });
+    let x0 = null;
+    dlg.body.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    dlg.body.addEventListener('touchend', (e) => {
+      if (x0 === null || (window.visualViewport && window.visualViewport.scale > 1.05)) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 60 && dlg.links.length > 1) show(dlg.links[(dlg.links.indexOf(dlg.link) + (dx < 0 ? 1 : -1) + dlg.links.length) % dlg.links.length]);
+    });
+  };
+  // Další fotky téhož seznamu: posun prstem do strany.
+  const photos = (a) => { const box = a.closest('ul, ol, .cin-photos'); return a.querySelector('img') && box ? [...box.querySelectorAll('a')].filter((x) => isFile(x) && x.querySelector('img')) : [a]; };
+  const image = (src, alt) => { const i = el('img', 'fv-img'); i.src = src; i.alt = alt; dlg.body.replaceChildren(i); };
+  const show = async (a) => {
+    if (!dlg) build();
+    const my = no += 1, thumb = a.querySelector('img');
+    dlg.link = a; dlg.links = photos(a); dlg.file = null; dlg.share.hidden = true;
+    dlg.nameEl.textContent = thumb ? thumb.alt.replace(/^Příloha: /, '') : '';
+    dlg.body.replaceChildren(el('p', 'fv-msg', 'Načítám…'));
+    if (thumb) image(a.href, thumb.alt || 'Obrázek');
+    if (!dlg.open) dlg.showModal();
+    try {
+      const f = await fileDownload.get(a);
+      if (my !== no) return;
+      if (/^text\/html/.test(f.type)) { dlg.close(); window.location.href = a.href; return; }   // obyčejná stránka (třeba tisková sestava)
+      dlg.file = f; dlg.share.hidden = false; dlg.share.textContent = navigator.canShare && navigator.canShare({ files: [f] }) ? 'Sdílet' : 'Stáhnout';
+      if (!thumb) dlg.nameEl.textContent = f.name;
+      if (/^image\//.test(f.type)) { if (!thumb) image(a.href, f.name); return; }
+      if (f.type === 'application/pdf') {
+        const fr = el('iframe', 'fv-frame'); fr.src = a.href; fr.title = f.name;
+        dlg.body.replaceChildren(fr, el('p', 'fv-msg', 'Vidíte jen první stránku? Celý dokument otevře ' + dlg.share.textContent + '.'));
+        return;
+      }
+      dlg.body.replaceChildren(el('p', 'fv-msg', 'Tento soubor tu nejde zobrazit. Uložíte ho nebo otevřete tlačítkem ' + dlg.share.textContent + '.'));
+    } catch (err) {
+      if (my !== no || !dlg.open) return;
+      if (!thumb) dlg.body.replaceChildren(el('p', 'fv-msg', 'Soubor se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.'));
+    }
+  };
+  // Capture: dřív než ostatní obsluha odkazů, která by soubor pustila do okna bez cesty zpět.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.button > 0 || !isFile(a)) return;
+    e.preventDefault(); e.stopPropagation();
+    show(a);
+  }, true);
+})();
 
 // Živý náhled textu pod polem (stejná pravidla jako format_text() na serveru: odstavce, „- “ odrážky, ## nadpis, **tučně**, odkazy).
 (() => {

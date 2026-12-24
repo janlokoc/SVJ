@@ -436,6 +436,7 @@ $route('GET', '/logo', function () {
         not_found();
     }
     header_remove('Content-Security-Policy');
+    header('X-Frame-Options: SAMEORIGIN');   // náhled v prohlížeči souborů (assets/app.js)
     header('Content-Type: ' . (str_ends_with($file, 'png') ? 'image/png' : 'image/jpeg'));
     header('Cache-Control: public, max-age=86400');
     readfile(UPLOAD_DIR . '/' . $file);

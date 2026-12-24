@@ -1897,6 +1897,16 @@ tr.is-neg td { color: var(--accent); }
 .site-nav li a { white-space: nowrap; }
 .site-nav li a .count { vertical-align: baseline; }
 /* Inzerát: prohlížeč fotek přes celou obrazovku */
+/* Prohlížeč souborů na telefonu (app.js): lišta se Zavřít je vždy vidět a pod hodinami iPhonu */
+dialog.fv { box-sizing: border-box; border-radius: 0; box-shadow: none; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0c1110; color: #fff; overflow: hidden; }
+dialog.fv[open] { display: flex; flex-direction: column; }
+.fv-bar { flex: none; display: flex; align-items: center; gap: .6rem; padding: calc(.6rem + env(safe-area-inset-top, 0px)) max(.75rem, env(safe-area-inset-right, 0px)) .6rem max(.75rem, env(safe-area-inset-left, 0px)); }
+.fv .fv-bar .btn { flex: none; min-height: 44px; margin: 0; background: #fff; border-color: #fff; color: #14201d; }
+.fv-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; text-align: center; }
+.fv-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.fv-img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.fv-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+.fv-msg { margin: 0; padding: .9rem 1.25rem; text-align: center; color: #fff; }
 .lst-viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(8, 12, 11, .94); color: #fff; }
 .lst-viewer[open] { display: flex; align-items: center; justify-content: center; }
 .lst-viewer::backdrop { background: rgba(8, 12, 11, .94); }

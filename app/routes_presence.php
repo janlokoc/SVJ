@@ -462,6 +462,7 @@ $route('GET', '/terminy/(\d+)/plna-moc/soubor', function (int $id) {
     }
     $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
     header_remove('Content-Security-Policy');
+    header('X-Frame-Options: SAMEORIGIN');   // náhled v prohlížeči souborů (assets/app.js)
     header('X-Content-Type-Options: nosniff');
     header('Content-Type: ' . (['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'][$ext] ?? 'application/octet-stream'));
     header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($f['original_name'] ?: 'plna-moc.' . $ext));
