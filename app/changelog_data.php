@@ -12,6 +12,12 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.24.3', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Brigáda na jeden formulář', 'image' => ['novinky/brigada.jpg', 'Formulář Nová brigáda na telefonu: název, datum, místo a úkoly.'], 'items' => [
+        ['new', 'Brigádu založíte jedním formulářem: kdy, kde a co se bude dělat. Termín v kalendáři domu vznikne sám a obyvatelé se přihlásí na úkol.'],
+        ['fix', 'Stránka Brigády ukazuje jen brigády. Dosud se do ní pletly všechny termíny domu.'],
+        ['fix', 'Prázdné seznamy (Aktuality, Kontakty, Dodavatelé…) nemají na telefonu druhé tlačítko pro přidání, stačí +.'],
+        ['fix', 'Šipka zpět z podrobnosti vrátí na seznam i tehdy, když ji otevřete podruhé.'],
+    ]],
     ['version' => '2026.12.24.2', 'date' => '2026-12-24', 'title' => 'Telefon: šipka zpět a nový záznam vždy pod tlačítkem +', 'items' => [
         ['fix', 'Na telefonu je v hlavičce šipka zpět, která Vás vrátí na stránku, ze které jste přišli. Dosud byla jen na některých stránkách.'],
         ['fix', 'V Plánu oprav, Schůzích výboru, Vyúčtování, Fotogalerii, Skupinách příjemců a na dalších stránkách se na telefonu nový záznam přidává tlačítkem + ve spodní liště jako jinde.'],

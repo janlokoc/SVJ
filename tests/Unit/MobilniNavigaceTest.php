@@ -325,6 +325,7 @@ final class MobilniNavigaceTest extends TestCase
         $layout = (string) file_get_contents($this->root() . '/app/views/layout.php');
         $this->assertStringContainsString("page_back_button(url('/admin'), \$backUp)", $layout);
         $this->assertStringContainsString("page_back_button(url('/'), \$backUp)", $layout);
+        $this->assertStringContainsString("path(here).startsWith(last + '/')) s.splice(i, 1);", (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'), 'seznam → podrobnost podruhé: zpět na seznam');
     }
 
     /** Nabídka s úchytem jede za prstem; pasivní posluchač by na iPhonu gesto přenechal posouvání stránky (hlášení 23. 12. 2026). */

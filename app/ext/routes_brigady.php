@@ -5,29 +5,41 @@ declare(strict_types=1);
 
 $route('GET', '/admin/brigady', function () {
     require_admin();
-    brigade_ready();
-    $events = all("SELECT e.*, (SELECT COUNT(*) FROM brigade_signups s WHERE s.event_id = e.id) AS n, (SELECT 1 FROM brigades b WHERE b.event_id = e.id) AS is_brigade
-        FROM events e WHERE e.event_date >= ? ORDER BY e.event_date LIMIT 100", [date('Y-m-d', strtotime('-60 days'))]);
-    render('ext/brigady/admin', ['title' => 'Brigády', 'events' => $events]);
+    render('ext/brigady/admin', ['title' => 'Brigády'] + brigade_lists());
 });
-$route('GET', '/admin/brigady/(\d+)', function (int $id) {
+/** Založení (id 0) i úprava: datum, místo, úkoly a poučení v jednom formuláři; termín v kalendáři domu vznikne sám. */
+$brigadeForm = function (int $id = 0) {
     require_admin();
-    $ev = one('SELECT * FROM events WHERE id = ?', [$id]) ?? not_found();
-    render('ext/brigady/edit', ['title' => 'Brigáda – ' . $ev['title'], 'ev' => $ev, 'b' => brigade($id), 'signups' => brigade_signups($id), 'print' => isset($_GET['tisk'])]);
-});
-$route('POST', '/admin/brigady/(\d+)', function (int $id) {
-    require_admin();
-    one('SELECT id FROM events WHERE id = ?', [$id]) ?? not_found();
-    if (post('remove') === '1') {
-        brigade_remove($id);
-        flash('Brigáda u termínu zrušena.');
-        redirect('/admin/brigady');
+    $ev = $id ? (one('SELECT * FROM events WHERE id = ?', [$id]) ?? not_found()) : ['id' => 0, 'title' => 'Brigáda', 'event_date' => '', 'event_time' => '', 'place' => ''];
+    $b = $id ? brigade($id) : null;
+    $f = ['tasks' => implode("\n", $b['tasks'] ?? []), 'safety' => $b && (string) $b['safety'] !== '' ? (string) $b['safety'] : BRIGADE_SAFETY_DEFAULT];
+    $errors = [];
+    if ($GLOBALS['METHOD'] === 'POST') {
+        if ($id && post('remove') === '1') {
+            brigade_remove($id);
+            audit('brigade_removed', (string) $id);
+            flash('Brigáda je zrušená i s přihláškami. Termín v kalendáři zůstal.');
+            redirect('/admin/brigady');
+        }
+        $ev = array_merge($ev, ['title' => mb_substr(post('title'), 0, 200), 'event_date' => post('event_date'), 'event_time' => post('event_time'), 'place' => mb_substr(post('place'), 0, 200)]);
+        $f = ['tasks' => post('tasks'), 'safety' => post('safety')];
+        $errors = brigade_event_errors($ev);
+        if (!$errors) {
+            $id = brigade_event_save($ev);
+            brigade_save($id, $f['tasks'], $f['safety']);
+            audit('brigade_saved', (string) $id);
+            flash($b ? 'Uloženo.' : 'Brigáda je založená. Obyvatelé ji najdou v Termínech a mohou se přihlásit.');
+            redirect('/admin/brigady/' . $id);
+        }
+        http_response_code(422);
     }
-    brigade_save($id, post('tasks'), post('safety'));
-    audit('brigade_saved', (string) $id);
-    flash('Uloženo. Obyvatelé se mohou přihlásit na stránce termínu.');
-    redirect('/admin/brigady/' . $id);
-});
+    render('ext/brigady/edit', ['title' => $id ? 'Brigáda – ' . $ev['title'] : 'Nová brigáda', 'ev' => $ev, 'b' => $b, 'f' => $f, 'errors' => $errors,
+        'signups' => $id ? brigade_signups($id) : [], 'print' => $id && isset($_GET['tisk'])]);
+};
+$route('GET', '/admin/brigady/nova', $brigadeForm);
+$route('POST', '/admin/brigady/nova', $brigadeForm);
+$route('GET', '/admin/brigady/(\d+)', $brigadeForm);
+$route('POST', '/admin/brigady/(\d+)', $brigadeForm);
 $route('POST', '/terminy/(\d+)/brigada', function (int $id) {
     $u = require_login();
     if (post('cancel') === '1') {

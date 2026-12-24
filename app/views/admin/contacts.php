@@ -41,7 +41,7 @@
   </section>
 
   <h2>Ostatní kontakty</h2>
-  <?php if (!$contacts): ?><div class="empty"><p>Zatím tu není žádný další kontakt. Přidejte správce domu, účetní a havarijní služby – obyvatelé je najdou na stránce Kontakty.</p><p><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Přidat první kontakt</a></p></div><?php else: ?>
+  <?php if (!$contacts): ?><div class="empty"><p>Zatím tu není žádný další kontakt. Přidejte správce domu, účetní a havarijní služby – obyvatelé je najdou na stránce Kontakty.</p><p class="empty-new"><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Přidat první kontakt</a></p></div><?php else: ?>
   <?php if ($looseBoard): ?><p class="hint">Kontakty označené „ruční kontakt výboru“ se nepodařilo spárovat s žádným účtem s funkcí (jiné jméno i e-mail). Na stránce Kontakty jsou dál ve výboru. Má-li člověk účet, nastavte mu v Uživatelích funkci a upravte zde jméno nebo e-mail podle účtu – kontakt se pak převede sám. Pokud účet mít nebude, můžete kontakt ponechat.</p><?php endif ?>
   <table class="table">
     <thead><tr><th>Jméno</th><th>Skupina</th><th>Funkce</th><th>Telefon</th><th>E-mail</th><th></th></tr></thead>

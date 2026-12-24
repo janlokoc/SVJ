@@ -1,17 +1,26 @@
-<?php /* Brigáda u termínu – nastavení a přihlášení. $ev, $b, $signups, $print */ ?>
+<?php /* Nová brigáda i její úprava a přihlášení. $ev, $b (null = ještě není), $f = ['tasks','safety'], $errors, $signups, $print */ $id = (int) $ev['id']; ?>
 <div class="wrap page narrow<?= $print ? ' print-doc' : '' ?>">
   <p class="crumbs no-print"><a href="<?= url('/admin/brigady') ?>">← Brigády</a></p>
-  <h1><?= e($ev['title']) ?></h1>
-  <p class="lead"><?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?><?= $ev['place'] ? ' · ' . e($ev['place']) : '' ?></p>
+  <h1><?= $id ? e($ev['title']) : 'Nová brigáda' ?></h1>
+  <?php if ($id): ?><p class="lead"><?= cz_date($ev['event_date'], true) ?><?= $ev['event_time'] ? ' v ' . e($ev['event_time']) : '' ?><?= $ev['place'] ? ' · ' . e($ev['place']) : '' ?></p><?php endif ?>
   <?php if (!$print): ?>
-  <form method="post" action="<?= url('/admin/brigady/' . (int) $ev['id']) ?>" class="card form"><?= csrf_field() ?>
-    <label>Úkoly <small class="muted">(každý na řádek; obyvatel si vybere)</small><textarea name="tasks" rows="5" maxlength="3000" placeholder="Hrabání listí na zahradě&#10;Úklid sklepa&#10;Natírání zábradlí"><?= e(implode("\n", $b['tasks'] ?? [])) ?></textarea></label>
-    <label>Poučení o bezpečnosti <textarea name="safety" rows="7" maxlength="4000"><?= e($b ? ((string) $b['safety'] !== '' ? $b['safety'] : BRIGADE_SAFETY_DEFAULT) : BRIGADE_SAFETY_DEFAULT) ?></textarea>
-      <small class="muted">Vzor – upravte podle prací (žebříky, chemie, elektro…). Připomeňte si i pojištění odpovědnosti domu v části Smlouvy a pojištění.</small></label>
-    <div class="actions"><button class="btn" type="submit"><?= $b ? 'Uložit' : 'Zapnout brigádu' ?></button>
-      <?php if ($b): ?><a class="btn btn-ghost" href="<?= url('/admin/brigady/' . (int) $ev['id']) ?>?tisk">Listina k tisku</a><a class="btn btn-ghost" href="<?= url('/terminy/' . (int) $ev['id']) ?>#brigada">Jak to vidí obyvatelé</a><?php endif ?></div>
+  <?php require __DIR__ . '/../../_errors.php'; ?>
+  <form method="post" action="<?= url('/admin/brigady/' . ($id ?: 'nova')) ?>" class="card form"><?= csrf_field() ?>
+    <label>Název <input type="text" name="title" value="<?= e($ev['title']) ?>" required maxlength="200" placeholder="Např. Jarní brigáda"></label>
+    <div class="form-row">
+      <label>Datum <input type="date" name="event_date" value="<?= e($ev['event_date']) ?>" required></label>
+      <label>Čas (nepovinné) <input type="time" name="event_time" value="<?= e($ev['event_time']) ?>"></label>
+    </div>
+    <label>Místo <input type="text" name="place" value="<?= e($ev['place']) ?>" maxlength="200" placeholder="Např. sraz před vchodem A"></label>
+    <label>Co se bude dělat <small class="muted">(každý úkol na řádek; obyvatel si vybere)</small><textarea name="tasks" rows="5" maxlength="3000" placeholder="Hrabání listí na zahradě&#10;Úklid sklepa&#10;Natírání zábradlí"><?= e($f['tasks']) ?></textarea></label>
+    <?php $aiTarget = 'textarea[name=tasks]'; $aiTasks = ['polish']; $aiContext = 'Seznam úkolů na brigádu v domě, každý úkol na samostatný řádek bez odrážek.'; $aiFields = ['title' => 'Název']; require __DIR__ . '/../../admin/_ai.php'; unset($aiContext, $aiFields); ?>
+    <details<?= $b ? ' open' : '' ?>><summary>Poučení o bezpečnosti (předvyplněné)</summary>
+      <label><span class="sr-only">Poučení o bezpečnosti</span><textarea name="safety" rows="7" maxlength="4000"><?= e($f['safety']) ?></textarea>
+      <small class="muted">Obyvatel ho při přihlášení potvrdí. Vzor upravte podle prací (žebříky, chemie, elektro…). Připomeňte si i pojištění odpovědnosti domu v části Smlouvy a pojištění.</small></label></details>
+    <div class="actions"><button class="btn" type="submit"><?= $b ? 'Uložit' : 'Založit brigádu' ?></button>
+      <?php if ($b): ?><a class="btn btn-ghost" href="<?= url('/admin/brigady/' . $id) ?>?tisk">Listina k tisku</a><a class="btn btn-ghost" href="<?= url('/terminy/' . $id) ?>#brigada">Jak to vidí obyvatelé</a><a class="btn btn-ghost" href="<?= url('/admin/aktuality/nova') ?>">Napsat o ní aktualitu</a><?php endif ?></div>
   </form>
-  <?php if ($b): ?><form method="post" action="<?= url('/admin/brigady/' . (int) $ev['id']) ?>" data-confirm="Zrušit brigádu u termínu i s přihláškami?"><?= csrf_field() ?><input type="hidden" name="remove" value="1"><button class="link" type="submit">Zrušit brigádu</button></form><?php endif ?>
+  <?php if ($b): ?><form method="post" action="<?= url('/admin/brigady/' . $id) ?>" data-confirm="Zrušit brigádu i s přihláškami? Termín v kalendáři zůstane, smazat ho můžete v Termínech."><?= csrf_field() ?><input type="hidden" name="remove" value="1"><button class="link" type="submit">Zrušit brigádu</button></form><?php endif ?>
   <?php else: ?><p class="no-print"><button class="btn btn-small" type="button" data-print>Vytisknout</button></p><?php endif ?>
   <?php if ($b): ?>
   <h2>Přihlášení (<?= count($signups) ?>)</h2>

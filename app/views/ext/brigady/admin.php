@@ -1,10 +1,14 @@
-<?php /* Brigády: termíny a u kterých je brigáda. $events */ ?>
+<?php /* Brigády: nadcházející a proběhlé. $upcoming, $past, $others = nadcházející termíny, které brigáda nejsou */
+$row = fn(array $ev) => '<li><a href="' . url('/admin/brigady/' . (int) $ev['id']) . '"><span class="thread-title">' . e($ev['title']) . '</span><span class="thread-meta">'
+    . cz_date($ev['event_date'], true) . ($ev['place'] !== '' ? ' · ' . e($ev['place']) : '') . ' · přihlášeno ' . (int) $ev['n'] . '</span></a></li>'; ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Brigády</h1>
-    <p class="lead">U termínu zapnete brigádu: napíšete úkoly a poučení o bezpečnosti. Obyvatelé se na stránce termínu přihlásí na úkol a potvrdí poučení; vy vidíte, kdo přijde, a vytisknete listinu s potvrzením poučení.</p></header>
-  <?php if (!$events): ?><p class="empty">Žádný nadcházející termín. Nejdřív <a href="<?= url('/admin/terminy/novy') ?>">přidejte termín</a> brigády.</p><?php endif ?>
-  <ul class="thread-list"><?php foreach ($events as $ev): ?>
-    <li><a href="<?= url('/admin/brigady/' . (int) $ev['id']) ?>"><span class="thread-title"><?= e($ev['title']) ?></span>
-      <span class="thread-meta"><?= cz_date($ev['event_date'], true) ?> · <?= $ev['is_brigade'] ? 'brigáda, přihlášeno ' . (int) $ev['n'] : 'zapnout brigádu' ?></span></a></li>
-  <?php endforeach ?></ul>
+    <p class="lead">Napíšete, kdy a co se bude dělat. Obyvatelé se sami přihlásí na úkol a potvrdí poučení o bezpečnosti. Vy vidíte, kdo přijde, a vytisknete listinu k podpisu.</p>
+    <p class="actions"><a class="btn" href="<?= url('/admin/brigady/nova') ?>">+ Nová brigáda</a></p></header>
+  <?php if ($upcoming): ?><ul class="thread-list"><?= implode('', array_map($row, $upcoming)) ?></ul>
+  <?php else: ?><p class="empty">Žádná brigáda není naplánovaná.</p><?php endif ?>
+  <?php if ($others): ?><details class="card brigade-from"><summary>Brigáda už je v kalendáři jako termín</summary>
+    <p class="hint">Vyberte termín a doplňte k němu úkoly, ať ho nemáte v kalendáři dvakrát.</p>
+    <ul class="thread-list"><?php foreach ($others as $ev): ?><li><a href="<?= url('/admin/brigady/' . (int) $ev['id']) ?>"><span class="thread-title"><?= e($ev['title']) ?></span><span class="thread-meta"><?= cz_date($ev['event_date'], true) ?></span></a></li><?php endforeach ?></ul></details><?php endif ?>
+  <?php if ($past): ?><h2>Proběhlé</h2><ul class="thread-list"><?= implode('', array_map($row, $past)) ?></ul><?php endif ?>
 </div>

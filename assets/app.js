@@ -441,7 +441,9 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     const here = location.pathname + location.search;
     let s = read();
     const i = s.findIndex((u) => path(u) === path(here));
-    if (i >= 0) s = s.slice(0, i);
+    const last = s.length ? path(s[s.length - 1]) : '';
+    if (i >= 0 && i < s.length - 1 && path(here).startsWith(last + '/')) s.splice(i, 1);   // ze seznamu znovu na podrobnost: šipka vede na seznam, ne před první návštěvu
+    else if (i >= 0) s = s.slice(0, i);
     else if (s.length && /\/(nov[yae]|svolat)$/.test(path(s[s.length - 1])) && link.dataset.sent !== undefined) s.pop();
     if (path(here) === path(link.dataset.home)) s = [];
     prev = s[s.length - 1] || '';

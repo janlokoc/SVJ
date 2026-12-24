@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Brigády a dobrovolné práce (návrh #20): u termínu výbor zapne brigádu, napíše úkoly a poučení o bezpečnosti; obyvatel se
+ * Brigády a dobrovolné práce (návrh #20): výbor založí brigádu (termín v kalendáři vznikne sám), napíše úkoly a poučení o bezpečnosti; obyvatel se
  * přihlásí na úkol a potvrdí, že poučení četl. Listina přihlášených s časem potvrzení slouží jako doklad poučení.
  * Text poučení je vzor – co přesně musí obsahovat, závisí na pracích (právní požadavky BOZP u dobrovolníků neověřeny).
  */
@@ -49,6 +49,47 @@ function brigade_save(int $eventId, string $tasks, string $safety): void
     brigade_ready();
     q('DELETE FROM brigades WHERE event_id = ?', [$eventId]);
     q('INSERT INTO brigades (event_id, tasks, safety, created_at) VALUES (?,?,?,?)', [$eventId, mb_substr(trim($tasks), 0, 3000), mb_substr(trim($safety), 0, 4000), date('Y-m-d H:i:s')]);
+}
+/** Seznam pro administraci: jen brigády (nadcházející a za poslední rok) a zvlášť nadcházející termíny, u kterých jde brigáda doplnit. */
+function brigade_lists(): array
+{
+    brigade_ready();
+    $today = date('Y-m-d');
+    $n = '(SELECT COUNT(*) FROM brigade_signups s WHERE s.event_id = e.id) AS n';
+    return [
+        'upcoming' => all("SELECT e.*, $n FROM events e JOIN brigades b ON b.event_id = e.id WHERE e.event_date >= ? ORDER BY e.event_date", [$today]),
+        'past' => all("SELECT e.*, $n FROM events e JOIN brigades b ON b.event_id = e.id WHERE e.event_date < ? AND e.event_date >= ? ORDER BY e.event_date DESC LIMIT 20", [$today, date('Y-m-d', strtotime('-1 year'))]),
+        'others' => array_values(array_filter(all('SELECT e.* FROM events e WHERE e.event_date >= ? AND NOT EXISTS (SELECT 1 FROM brigades b WHERE b.event_id = e.id) ORDER BY e.event_date LIMIT 30', [$today]),
+            fn($e) => !function_exists('assembly_is') || !assembly_is($e))),
+    ];
+}
+/** Chyby v údajích termínu brigády. */
+function brigade_event_errors(array $ev): array
+{
+    $err = [];
+    if (trim((string) $ev['title']) === '') {
+        $err[] = 'Vyplňte název.';
+    }
+    if (!valid_date((string) $ev['event_date'])) {
+        $err[] = 'Zadejte platné datum.';
+    }
+    if ((string) $ev['event_time'] !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) $ev['event_time'])) {
+        $err[] = 'Čas zadejte ve tvaru HH:MM, nebo pole nechte prázdné.';
+    }
+    return $err;
+}
+/** Uloží termín brigády v kalendáři domu (nový, nebo stávající – poznámku a program nemění). Vrací id termínu. */
+function brigade_event_save(array $ev): int
+{
+    $args = [trim((string) $ev['title']), $ev['event_date'], $ev['event_time'], trim((string) $ev['place'])];
+    if ($id = (int) ($ev['id'] ?? 0)) {
+        q('UPDATE events SET title = ?, event_date = ?, event_time = ?, place = ? WHERE id = ?', [...$args, $id]);
+    } else {
+        q("INSERT INTO events (title, event_date, event_time, place, note, rsvp, program) VALUES (?,?,?,?,'',0,'')", $args);
+        $id = (int) db()->lastInsertId();
+    }
+    aif_tr_queue('event', $id);
+    return $id;
 }
 function brigade_remove(int $eventId): void
 {
