@@ -34,7 +34,7 @@ final class UvodVelkaTypografieTest extends TestCase
     public function testSectionsFollowTheApprovedOrder(): void
     {
         $src = self::file('app/views/platform/landing.php');
-        $order = ['class="uv-hero"', 'uv-hero-shot', 'id="povinnosti"', 'id="ukazka"', '_about.php', 'id="zacatek"', 'id="cenik"', 'id="otazky"', 'uv-end', 'data-sticky-cta'];
+        $order = ['class="uv-hero"', 'uv-hero-shot', 'id="ukazka"', 'id="povinnosti"', '_about.php', 'id="zacatek"', 'id="cenik"', 'id="otazky"', 'uv-end', 'data-sticky-cta'];
         $last = -1;
         foreach ($order as $mark) {
             $at = strpos($src, $mark);

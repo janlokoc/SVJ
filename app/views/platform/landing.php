@@ -88,24 +88,8 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
   </div>
 </section>
 
-<?php /* Zákonné povinnosti výboru v edici Zdarma (12/2026), na černé ploše. Znění předpisů: LANDING_DUTIES_VERIFIED. */ ?>
-<section class="uv-sec uv-dark" id="povinnosti">
-  <div class="uv-in">
-    <h2>Zákonné povinnosti výboru, které web pohlídá</h2>
-    <p class="uv-sub">Lhůty běží, i když nikdo z výboru nemá čas. Web je připomene předem. K tomu web domu s aktualitami a dokumenty pro vlastníky, hlášení závad, úkoly a usnesení výboru a úplná záloha dat ke stažení.</p>
-    <ul class="uv-duties">
-      <?php foreach (landing_free_duties() as [$dWhat, $dWhen, $dLaw, $dWeb, $dLink]): ?>
-      <li><p class="uv-when"><?= e($cap($dWhen)) ?></p>
-        <h3><?= e($dWhat) ?></h3>
-        <p><?= e($dWeb) ?></p>
-        <small><?php if ($dLink !== ''): ?><a href="<?= url($dLink) ?>"><?= e($dLaw) ?></a><?php else: ?><?= e($dLaw) ?><?php endif ?></small></li>
-      <?php endforeach ?>
-    </ul>
-    <p class="uv-fine">Web povinnosti hlídá a připravuje, odpovědnost zůstává na výboru. Účetnictví a daně za Vás nevede. Znění předpisů jsme ověřili k <?= cz_date(LANDING_DUTIES_VERIFIED) ?>; přehled není právní rada, platí i stanovy Vašeho společenství. <a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru během roku</a></p>
-  </div>
-</section>
-
-<?php /* Co web umí v dlaždicích (maketa 12/2026): dvě široké se snímkem z počítače, dvě úzké se snímkem telefonu a tmavá dlaždice AI.
+<?php /* Situace z domu jsou hned pod úvodem, povinnosti až za nimi (rozhodnutí provozovatele 24. 12. 2026).
+   Co web umí v dlaždicích (maketa 12/2026): dvě široké se snímkem z počítače, dvě úzké se snímkem telefonu a tmavá dlaždice AI.
    Odečty jsou v první řadě kvůli termínu 1. 1. 2027. Pole: id, štítek, nadpis, snímek, popis snímku, text, odkaz, text odkazu, šířka. */
 $tiles = [
     ['shromazdeni', '', 'Úterý večer, plná sušárna a podíly na kalkulačce', 'shromazdeni-postup.jpg', 'Přehled shromáždění ve čtyřech krocích: svolání, před shromážděním, na místě a po shromáždění',
@@ -140,6 +124,23 @@ $tiles = [
       </article>
       <?php endif ?>
     </div>
+  </div>
+</section>
+
+<?php /* Zákonné povinnosti výboru v edici Zdarma (12/2026), na černé ploše. Znění předpisů: LANDING_DUTIES_VERIFIED. */ ?>
+<section class="uv-sec uv-dark" id="povinnosti">
+  <div class="uv-in">
+    <h2>Zákonné povinnosti výboru, které web pohlídá</h2>
+    <p class="uv-sub">Lhůty běží, i když nikdo z výboru nemá čas. Web je připomene předem. K tomu web domu s aktualitami a dokumenty pro vlastníky, hlášení závad, úkoly a usnesení výboru a úplná záloha dat ke stažení.</p>
+    <ul class="uv-duties">
+      <?php foreach (landing_free_duties() as [$dWhat, $dWhen, $dLaw, $dWeb, $dLink]): ?>
+      <li><p class="uv-when"><?= e($cap($dWhen)) ?></p>
+        <h3><?= e($dWhat) ?></h3>
+        <p><?= e($dWeb) ?></p>
+        <small><?php if ($dLink !== ''): ?><a href="<?= url($dLink) ?>"><?= e($dLaw) ?></a><?php else: ?><?= e($dLaw) ?><?php endif ?></small></li>
+      <?php endforeach ?>
+    </ul>
+    <p class="uv-fine">Web povinnosti hlídá a připravuje, odpovědnost zůstává na výboru. Účetnictví a daně za Vás nevede. Znění předpisů jsme ověřili k <?= cz_date(LANDING_DUTIES_VERIFIED) ?>; přehled není právní rada, platí i stanovy Vašeho společenství. <a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru během roku</a></p>
   </div>
 </section>
 

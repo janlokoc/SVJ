@@ -83,6 +83,7 @@ final class LandingToneTest extends TestCase
         foreach (['web sečte podíly', 'Obyvatelé dostanou e-mail se svou spotřebou', 'Shromáždění a rozhodování podrobně', 'Co přesně musí SVJ splnit'] as $fact) {
             $this->assertStringContainsString($fact, $src, 'pod situací je vždy konkrétně, co web udělá');
         }
+        $this->assertLessThan(strpos($src, 'id="povinnosti"'), strpos($src, 'id="ukazka"'), 'nejdřív potíže z domu, pak zákonné povinnosti');
         $this->assertDoesNotMatchRegularExpression('~(příběh|zkušenost) (zákazníka|klienta)~ui', $src, 'vymyšlená doporučení nikdy');
     }
 }
