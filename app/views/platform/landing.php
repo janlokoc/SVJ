@@ -35,9 +35,10 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
 <div class="uv">
 <section class="uv-hero">
   <div class="uv-in">
-    <?php /* Úvod (12/2026, návrh schválený provozovatelem): jedno sdělení a jedna akce. Sdělení: web pro výbory je zdarma.
+    <?php /* Úvod (12/2026, návrh schválený provozovatelem): jedno sdělení a jedna akce. Sdělení: web pro výbory je zdarma. Od 24. 12. 2026 (zadání provozovatele) je první věta o člověku
+       ve výboru, ne o nás, a dlaždice níž začínají situací z domu, ne názvem funkce. Situace jsou typické, nikdy vymyšlený citát ani reference.
        Akce: najít své SVJ a založit web; hledání domu je první krok registrace. Ukázka je vedlejší odkaz. */ ?>
-    <h1>Web pro výbor SVJ. <span>Zdarma.</span></h1>
+    <h1>Výbor děláte po práci. <span>Web Vám pomůže zdarma.</span></h1>
     <p class="uv-lead"><strong>Proč je to zdarma?</strong> Zákonné povinnosti výboru jsou základ a zůstanou zdarma. Provoz platí domy, které si časem koupí vyšší edici.</p>
     <?php if ($open): /* Náhled podle IČO: návštěvník uvidí svůj dům dřív, než cokoli vyplní (app/ext/nahled_lib.php, assets/app.js). Bez skriptu formulář vede do registrace. */ ?>
     <form class="uv-try" method="get" action="<?= url('/registrace') ?>" data-try="<?= url('/registrace/nahled') ?>" data-try-search="<?= url('/registrace/ares') ?>" data-hero-form>
@@ -91,7 +92,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
 <section class="uv-sec uv-dark" id="povinnosti">
   <div class="uv-in">
     <h2>Zákonné povinnosti výboru, které web pohlídá</h2>
-    <p class="uv-sub">K tomu web domu s aktualitami a dokumenty pro vlastníky, hlášení závad, úkoly a usnesení výboru a úplná záloha dat ke stažení.</p>
+    <p class="uv-sub">Lhůty běží, i když nikdo z výboru nemá čas. Web je připomene předem. K tomu web domu s aktualitami a dokumenty pro vlastníky, hlášení závad, úkoly a usnesení výboru a úplná záloha dat ke stažení.</p>
     <ul class="uv-duties">
       <?php foreach (landing_free_duties() as [$dWhat, $dWhen, $dLaw, $dWeb, $dLink]): ?>
       <li><p class="uv-when"><?= e($cap($dWhen)) ?></p>
@@ -107,18 +108,18 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
 <?php /* Co web umí v dlaždicích (maketa 12/2026): dvě široké se snímkem z počítače, dvě úzké se snímkem telefonu a tmavá dlaždice AI.
    Odečty jsou v první řadě kvůli termínu 1. 1. 2027. Pole: id, štítek, nadpis, snímek, popis snímku, text, odkaz, text odkazu, šířka. */
 $tiles = [
-    ['shromazdeni', '', 'Shromáždění bez počítání na papíře', 'shromazdeni-postup.jpg', 'Přehled shromáždění ve čtyřech krocích: svolání, před shromážděním, na místě a po shromáždění',
-        'Web sečte podíly, spočítá výsledky hlasování a připraví zápis. Když se vlastníků nesejde dost, nabídne náhradní shromáždění nebo hlasování per rollam.', '/funkce/rozhodovani', 'Shromáždění a rozhodování podrobně' . (promo_video_ready() ? ', s krátkým videem' : ''), 'wide'],
-    ['odecty', 'Povinné od 1. 1. 2027', 'Odečty a měsíční informace o spotřebě', 'odecty-telefon.jpg', 'Odečty jednotky v telefonu obyvatele',
-        'Soubor od odečtové firmy nahrajete jednou za měsíc. Obyvatelé dostanou e-mail se svou spotřebou a web si zapíše, komu a kdy odešel.', '/mesicni-informace-o-spotrebe', 'Co přesně musí SVJ splnit', 'phone'],
-    ['pro-obyvatele', '', 'Pro obyvatele', 'muj-byt.jpg', 'Stránka Můj byt v telefonu obyvatele: záloha, platby a odečty jeho jednotky',
-        'Každý vidí to, co se týká jeho: aktuality, dokumenty, odečty své jednotky a svá hlášení závad. Web jde dát na plochu telefonu jako aplikace.', '/funkce/komunikace', 'Komunikace se sousedy', 'phone'],
-    ['pro-vybor', '', 'Pro výbor', 'rok-vyboru.jpg', 'Rok výboru: závěrka, vyúčtování, shromáždění a revize na časové ose',
-        'Po přihlášení vidíte kokpit: co na Vás čeká tento týden a co web hlídá sám. Rok výboru ukáže závěrku, vyúčtování, shromáždění a revize na časové ose.', '/funkce', 'Všechny funkce a barvy webu', 'wide'],
+    ['shromazdeni', '', 'Úterý večer, plná sušárna a podíly na kalkulačce', 'shromazdeni-postup.jpg', 'Přehled shromáždění ve čtyřech krocích: svolání, před shromážděním, na místě a po shromáždění',
+        'Tentokrát kalkulačku nepotřebujete. Odškrtnete, kdo přišel, web sečte podíly, spočítá výsledky hlasování a připraví zápis. Když se vlastníků nesejde dost, nabídne náhradní shromáždění nebo hlasování per rollam.', '/funkce/rozhodovani', 'Shromáždění a rozhodování podrobně' . (promo_video_ready() ? ', s krátkým videem' : ''), 'wide'],
+    ['odecty', 'Povinné od 1. 1. 2027', 'Soused se ptá, proč platí za teplou vodu tolik', 'odecty-telefon.jpg', 'Odečty jednotky v telefonu obyvatele',
+        'Svou spotřebu najde v telefonu, měsíc po měsíci. Vy jen jednou za měsíc nahrajete soubor od odečtové firmy. Obyvatelé dostanou e-mail se svou spotřebou a web si zapíše, komu a kdy odešel.', '/mesicni-informace-o-spotrebe', 'Co přesně musí SVJ splnit', 'phone'],
+    ['pro-obyvatele', '', '„Kde najdu ten zápis z loňska?“', 'muj-byt.jpg', 'Stránka Můj byt v telefonu obyvatele: záloha, platby a odečty jeho jednotky',
+        'Soused se podívá sám a Vám nikdo nevolá. Každý vidí to, co se týká jeho: aktuality, dokumenty, odečty své jednotky a svá hlášení závad. Web jde dát na plochu telefonu jako aplikace.', '/funkce/komunikace', 'Komunikace se sousedy', 'phone'],
+    ['pro-vybor', '', 'Předseda se odstěhoval a termíny revizí měl v hlavě', 'rok-vyboru.jpg', 'Rok výboru: závěrka, vyúčtování, shromáždění a revize na časové ose',
+        'Nový výbor naváže tam, kde minulý skončil. Po přihlášení vidíte kokpit: co na Vás čeká tento týden a co web hlídá sám. Rok výboru ukáže závěrku, vyúčtování, shromáždění a revize na časové ose.', '/funkce', 'Všechny funkce a barvy webu', 'wide'],
 ]; ?>
 <section class="uv-sec uv-grey" id="ukazka">
   <div class="uv-in">
-    <h2>Co web umí</h2>
+    <h2>Znáte to z výboru?</h2>
     <?php if (promo_video_ready()): /* video o shromáždění zpět na úvod (rozhodnutí provozovatele 20. 12. 2026), přehrává se bez zvuku */ ?>
     <div class="uv-video"><?php include __DIR__ . '/_video.php'; ?></div>
     <?php endif ?>
@@ -134,8 +135,8 @@ $tiles = [
       <?php endforeach ?>
       <?php if (function_exists('ai_configured') && ai_configured()): /* AI v jedné tmavé dlaždici: je z kreditu, hlavní sdělení úvodu je „zdarma“. */ ?>
       <article class="uv-tile is-ai" id="ai">
-        <h3>Umělá inteligence</h3>
-        <p>Z pár poznámek napíše oznámení, pozvánku nebo zápis a sousedům odpoví podle dokumentů domu. Nic sama neodešle, vždy to schvaluje výbor. AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč bez DPH), orientačně: <?= e(ai_price_examples()) ?>. Přehled autopilota se sestavuje bez AI a měsíční doporučení od AI je zdarma a kredit nečerpá. Text zpracuje služba Claude od společnosti Anthropic, nepoužívá se k trénování a AI jde v nastavení webu vypnout. <a href="<?= url('/umela-inteligence') ?>">Vše o AI ve webu domu</a></p>
+        <h3>Zítra nepoteče voda a oznámení ještě nikdo nenapsal</h3>
+        <p>Umělá inteligence z pár poznámek napíše oznámení, pozvánku nebo zápis a sousedům odpoví podle dokumentů domu. Nic sama neodešle, vždy to schvaluje výbor. AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč bez DPH), orientačně: <?= e(ai_price_examples()) ?>. Přehled autopilota se sestavuje bez AI a měsíční doporučení od AI je zdarma a kredit nečerpá. Text zpracuje služba Claude od společnosti Anthropic, nepoužívá se k trénování a AI jde v nastavení webu vypnout. <a href="<?= url('/umela-inteligence') ?>">Vše o AI ve webu domu</a></p>
       </article>
       <?php endif ?>
     </div>

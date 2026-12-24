@@ -54,7 +54,7 @@ final class UvodVelkaTypografieTest extends TestCase
     {
         $html = self::landing();
         $this->assertSame(1, substr_count($html, '<h1>'));
-        $this->assertStringContainsString('<h1>Web pro výbor SVJ. <span>Zdarma.</span></h1>', $html);
+        $this->assertStringContainsString('<h1>Výbor děláte po práci. <span>Web Vám pomůže zdarma.</span></h1>', $html);
         // Hledání domu: atributy, se kterými pracuje assets/app.js.
         foreach (['data-try="', 'data-try-search="', 'data-hero-form', 'data-try-q', 'data-try-go', 'data-try-status', 'data-try-results', 'data-try-preview',
             'data-try-web', 'data-try-name', 'data-try-address', 'data-try-officers-box', 'data-try-officers', 'data-try-signup', 'data-try-hide', 'data-final-cta', 'data-sticky-cta'] as $attr) {

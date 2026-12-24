@@ -78,6 +78,7 @@
 .uv-dark { background: var(--uv-black); color: var(--uv-on-black); }
 .uv h1 { font-size: clamp(2.875rem, 8.8vw, 6rem); line-height: 1.02; letter-spacing: -.04em; }
 .uv h1 span { display: block; color: var(--uv-quiet); }
+@media (max-width: 560px) { .uv-hero h1 { font-size: 2.5rem; } }   /* delší nadpis úvodu: čtyři řádky, pole pro dům zůstane na první obrazovce */
 .uv-sec h2 { max-width: 18ch; margin-inline: auto; text-align: center; font-size: clamp(2.125rem, 5.6vw, 4rem); line-height: 1.06; letter-spacing: -.035em; }
 .uv-sub { max-width: 40rem; margin: 1.25rem auto 0; text-align: center; text-wrap: balance; font-size: clamp(1.125rem, 2vw, 1.3125rem); color: var(--muted); }
 .uv-dark .uv-sub { color: var(--uv-on-black-muted); }

@@ -55,7 +55,7 @@ final class LandingToneTest extends TestCase
     public function testHeroSaysWhatTheCommitteeGets(): void
     {
         $src = $this->src();
-        $this->assertStringContainsString('<h1>Web pro výbor SVJ. <span>Zdarma.</span></h1>', $src);
+        $this->assertStringContainsString('<h1>Výbor děláte po práci. <span>Web Vám pomůže zdarma.</span></h1>', $src);
         // Od 12/2026 (nový úvod schválený provozovatelem) je pod nadpisem jedna věta s povinnostmi a pak hned hledání SVJ.
         $this->assertSame(1, substr_count($src, 'class="uv-lead"'));
         $this->assertLessThan(strpos($src, 'data-hero-form'), strpos($src, 'class="uv-lead"'));
@@ -69,5 +69,20 @@ final class LandingToneTest extends TestCase
         $this->assertStringContainsString('Prodej a kontakty → Kdo za tím stojí', implode(' ', $t['steps']));
         $this->assertStringContainsString('Vymyšlená doporučení nikdy', implode(' ', $t['steps']));
         $this->assertSame(about_has_content(), $t['ready'], 'stav pozná web sám');
+    }
+
+    /** Zadání provozovatele 24. 12. 2026: první věta je o člověku ve výboru a dlaždice začínají situací z domu; co web dělá, je hned pod ní. */
+    public function testPageStartsWithThePersonAndScenesNotWithFeatureNames(): void
+    {
+        $src = $this->src();
+        preg_match('~<h1>(.*?)</h1>~s', $src, $m);
+        $this->assertStringStartsWith('Výbor děláte', $m[1] ?? '');
+        foreach (["'Pro výbor', 'rok", "'Pro obyvatele', 'muj", '<h3>Umělá inteligence</h3>', '<h2>Co web umí</h2>'] as $name) {
+            $this->assertStringNotContainsString($name, $src);
+        }
+        foreach (['web sečte podíly', 'Obyvatelé dostanou e-mail se svou spotřebou', 'Shromáždění a rozhodování podrobně', 'Co přesně musí SVJ splnit'] as $fact) {
+            $this->assertStringContainsString($fact, $src, 'pod situací je vždy konkrétně, co web udělá');
+        }
+        $this->assertDoesNotMatchRegularExpression('~(příběh|zkušenost) (zákazníka|klienta)~ui', $src, 'vymyšlená doporučení nikdy');
     }
 }

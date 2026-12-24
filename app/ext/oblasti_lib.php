@@ -16,22 +16,22 @@ declare(strict_types=1);
  */
 const SERVICE_AREAS = [
     'komunikace' => ['komunikace', 'Komunikace s domem', 'Komunikace',
-        'Aktuality, e-maily, dokumenty a vývěska na jednom místě. Výbor napíše zprávu jednou a web ji doručí e-mailem, do telefonu i na nástěnku ve vchodu – a u každé zprávy ukáže, kdo ji četl.',
+        'Ve čtvrtek nepoteče voda a dozvědět se to má celý dům. Aktuality, e-maily, dokumenty a vývěska na jednom místě. Výbor napíše zprávu jednou a web ji doručí e-mailem, do telefonu i na nástěnku ve vchodu – a u každé zprávy ukáže, kdo ji četl.',
         'push-2-zapnuto.jpg', 'Upozornění do telefonu zapnuté na webu domu'],
     'rozhodovani' => ['rozhodovani', 'Shromáždění a rozhodování', 'Rozhodování',
-        'Pozvánka, prezence podle podílů, hlasování v sále i mobilem, per rollam a zápis. Web spočítá kvórum a výsledek každého bodu a rovnou ho propíše do zápisu a úkolů výboru.',
+        'Vlastníci sedí v sušárně a čekají, jestli se jich sešlo dost. Pozvánka, prezence podle podílů, hlasování v sále i mobilem, per rollam a zápis. Web spočítá kvórum a výsledek každého bodu a rovnou ho propíše do zápisu a úkolů výboru.',
         'shrom-3-prezence-soucet.jpg', 'Prezence na shromáždění se součtem podílů přítomných'],
     'finance' => ['finance', 'Finance domu', 'Finance',
-        'Předpisy záloh, platby na jednotku, faktury, fond oprav, odečty a vyúčtování a hospodaření za rok. Platby se párují z Fio banky nebo z výpisu jakékoli banky a každý vlastník vidí stav svého účtu s QR kódem pro platbu.',
+        'Někdo nezaplatil a výbor to zjistí až na konci roku? Předpisy záloh, platby na jednotku, faktury, fond oprav, odečty a vyúčtování a hospodaření za rok. Platby se párují z Fio banky nebo z výpisu jakékoli banky a každý vlastník vidí stav svého účtu s QR kódem pro platbu.',
         'hospodareni-1-kontrola.jpg', 'Kontrola hospodaření před uzavřením roku'],
     'technicka-sprava' => ['technika', 'Technická správa domu', 'Technická správa',
-        'Závady a žádosti obyvatel, revize se zákonnými lhůtami, opravy, dodavatelé, smlouvy, prostory a klíče. Co se blíží, web hlídá sám a výboru včas připomene.',
+        'Na chodbě nesvítí, výtahu končí revize a řemeslník se neozval. Závady a žádosti obyvatel, revize se zákonnými lhůtami, opravy, dodavatelé, smlouvy, prostory a klíče. Co se blíží, web hlídá sám a výboru včas připomene.',
         'uklid-6-prehled.jpg', 'Přehled prací dodavatelů potvrzených QR kódem'],
     'lide-a-jednotky' => ['lide', 'Lidé a jednotky', 'Lidé a jednotky',
-        'Jednotky a podíly načtené z katastru, účty obyvatel, žádosti a hlídání změn v katastru a rejstřících. Evidence, ze které vychází hlasování, platby i rozesílání.',
+        'Byt má nového majitele a výbor se to dozví ze schránky. Jednotky a podíly načtené z katastru, účty obyvatel, žádosti a hlídání změn v katastru a rejstřících. Evidence, ze které vychází hlasování, platby i rozesílání.',
         'katastr-2-nahled.jpg', 'Náhled jednotek a podílů před načtením z katastru'],
     'ai-a-napojeni' => ['nastaveni', 'AI, napojení a bezpečnost', 'AI a napojení',
-        'AI pomocník v celé agendě výboru, napojení na účetnictví a vlastní nástroje přes API, převod ze starého webu, zálohy a záznamy o tom, kdo co v administraci udělal.',
+        'Je deset večer a zápis ze schůze pořád není napsaný. AI pomocník v celé agendě výboru, napojení na účetnictví a vlastní nástroje přes API, převod ze starého webu, zálohy a záznamy o tom, kdo co v administraci udělal.',
         'api-4-pripojene.jpg', 'Napojení vlastního AI asistenta k webu domu'],
 ];
 

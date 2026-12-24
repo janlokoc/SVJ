@@ -14,7 +14,7 @@ $unique = [
 ?>
 <section class="wrap lp-section lp-page-head ds-pruh">
   <h1>Co web umí</h1>
-  <p class="lead">Všechno, co výbor potřebuje ke komunikaci se sousedy a ke správě domu, na jednom místě.</p>
+  <p class="lead">Dokumenty v e-mailu, revize v tabulce a seznam vlastníků u předsedy doma? Všechno, co výbor potřebuje ke komunikaci se sousedy a ke správě domu, na jednom místě.</p>
 </section>
 <section class="wrap lp-section" id="oblasti">
   <h2>Podle oblasti</h2>

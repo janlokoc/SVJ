@@ -29,7 +29,7 @@ final class LandingOrderTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
-        foreach (['Po přihlášení vidíte kokpit', 'Rok výboru ukáže závěrku', 'Pro obyvatele', 'aktuality, dokumenty, odečty své jednotky', 'nabídne náhradní shromáždění nebo hlasování per rollam', "'administrace.jpg'", "'muj-byt.jpg'"] as $needle) {
+        foreach (['Po přihlášení vidíte kokpit', 'Rok výboru ukáže závěrku', 'aktuality, dokumenty, odečty své jednotky', 'nabídne náhradní shromáždění nebo hlasování per rollam', "'administrace.jpg'", "'muj-byt.jpg'"] as $needle) {
             $this->assertStringContainsString($needle, $src);
         }
         // Snímky dlaždic podle makety: dva z počítače, dva z telefonu; kokpit je hlavní obraz úvodu.
