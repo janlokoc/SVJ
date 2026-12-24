@@ -897,9 +897,10 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await offline(admin.context()); await offline(owner.context());
     const as = async (email, mobile = true) => { const ctx = await b.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: 'cs-CZ' }); await offline(ctx); const p = await ctx.newPage(); p.on('dialog', (d) => d.accept()); p.setDefaultTimeout(10000); await login(p, email); return p; };
     const tomas = await as('tomas.dvorak@example.cz');
-    const navGroup = async (page, href) => (await page.locator(`.admin-group:has(a[href$="${href}"]) .admin-label`).first().textContent().catch(() => '')).trim();
+    const bezCisla = s => s.replace(/\s*\d+ čeká\s*$/, '').trim();   // číslo „tady něco čeká“ za názvem v menu
+    const navGroup = async (page, href) => bezCisla(await page.locator(`.admin-group:has(a[href$="${href}"]) .admin-label`).first().textContent().catch(() => ''));
     // Stránka spojená v menu s dalšími (ADMIN_HUBS): v menu je skupina zvýrazněná a stránka je mezi záložkami nahoře.
-    const navTab = async (page, href) => { await page.goto(T + href); return (await page.locator(`.admin-tabs a[href$="${href}"]`).count()) > 0 ? (await page.locator('.admin-group:has(a[aria-current]) .admin-label').first().textContent().catch(() => '')).trim() + ' / ' + (await page.locator('.admin-menu a[aria-current]').first().innerText()).trim() : ''; };
+    const navTab = async (page, href) => { await page.goto(T + href); return (await page.locator(`.admin-tabs a[href$="${href}"]`).count()) > 0 ? bezCisla(await page.locator('.admin-group:has(a[aria-current]) .admin-label').first().textContent().catch(() => '')) + ' / ' + bezCisla((await page.locator('.admin-menu a[aria-current]').first().innerText()).replace(/\s+/g, ' ')) : ''; };
     const flash = async (page) => (await page.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
     const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
     const plusDays = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });   // datum jako web (český čas), ne UTC – kolem půlnoci se liší
@@ -1653,6 +1654,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await shot(admin.locator('main'), 'kokpit-1-prehled.jpg', 1100);
       // Telefon: číslo u Přehledu ve spodní liště a stránky oblasti pod šipkou u nadpisu (návody na ně odkazují).
       const bellN = (await admin.locator('.admin-bell-n').first().textContent().catch(() => '')).trim();
+      const menuN = await admin.locator('.admin-menu li a .nav-count span:first-child').evaluateAll(l => l.map(e => [e.closest('a').getAttribute('href'), +e.textContent]));
+      const ostatni = menuN.filter(([h]) => !h.endsWith('/admin/autopilot')).reduce((n, [, c]) => n + c, 0);
+      check(ostatni > 0 && String(ostatni) === bellN && menuN.some(([h, c]) => h.endsWith('/admin/autopilot') && String(c) === bellN), 'čísla v menu dají dohromady číslo u Přehledu: ' + ostatni + ' / ' + bellN);
       const pcSize = admin.viewportSize(); await admin.setViewportSize({ width: 390, height: 844 });
       const dockN = (await admin.locator('.app-bar a:has-text("Přehled") .app-n span').first().textContent()).trim();
       check(bellN !== '' && dockN === bellN.replace(/\D/g, ''), 'číslo u Přehledu na telefonu odpovídá zvonku: ' + dockN + ' / ' + bellN);
@@ -2932,7 +2936,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     { // Uvítání po přihlášení: ukáže se jednou, samo zmizí a po obnovení stránky se neopakuje.
       const uc = await b.newContext({ locale: 'cs-CZ', ignoreHTTPSErrors: true, viewport: { width: 1200, height: 800 } }); const up1 = await uc.newPage(); await up1.goto(`https://demo.${DOMAIN}/vstup`); await up1.evaluate(() => { window.name = 's-uvitanim'; });
       await Promise.all([up1.waitForNavigation({ waitUntil: 'domcontentloaded' }), up1.locator('button', { hasText: /jako vlastník/ }).first().click()]);
-      check(/^Dobrý den, .+\.$/.test((await up1.textContent('.uvitani p').catch(() => '')).trim()), 'po přihlášení web pozdraví jménem');
+      const uvit = (await up1.textContent('.uvitani p').catch(() => '')).trim(); check(uvit !== '' && !uvit.includes('Dobrý den'), 'po vstupu do ukázky se ukáže název domu, ne pozdrav cizím jménem: ' + uvit);
       await up1.waitForSelector('.uvitani', { state: 'detached', timeout: 5000 }); check(await up1.isVisible('h1'), 'uvítání samo zmizí a je vidět stránka');
       await up1.reload(); check(await up1.locator('.uvitani').count() === 0, 'po obnovení stránky se uvítání neopakuje'); await uc.close(); }
     await dm.goto(`https://demo.${DOMAIN}/vstup`);
