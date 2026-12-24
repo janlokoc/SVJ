@@ -49,4 +49,49 @@ final class TelefonAplikaceTest extends TestCase
         $this->assertStringContainsString('@media (prefers-reduced-motion: no-preference) { .kostra i { animation', $css);
         $this->assertMatchesRegularExpression('/@media print \{ \.kostra, \.obnova \{ display: none/', $css);
     }
+
+    public function testSwipeOnlyRepeatsButtonsTheRowAlreadyHas(): void
+    {
+        $js = $this->src('assets/app.js');
+        $this->assertStringContainsString('close(); b.click();', $js, 'akce jde přes tlačítko v řádku: stejný formulář, CSRF i potvrzení');
+        foreach (['admin/tickets', 'ext/autopilot/index', 'ext/vydaje/list', 'ext/zadosti/admin'] as $v) {
+            $s = $this->src("app/views/$v.php");
+            $this->assertStringContainsString(' data-tah', $s, $v);
+            $this->assertSame(substr_count($s, 'data-tah-akce='), preg_match_all('/<button[^>]*type="submit"[^>]*data-tah-akce=/', (string) preg_replace('/<\?.*?\?>/s', '', $s)), $v);
+        }
+    }
+
+    public function testRequestCanBeApprovedFromTheListOnlyByTheBoard(): void
+    {
+        $s = $this->src('app/views/ext/zadosti/admin.php');
+        $this->assertStringContainsString("\$r['status'] === 'new' && is_admin()", $s);
+        $this->assertStringContainsString('zadost_rows($r)', $s, 'co se schvaluje, musí být vidět v řádku');
+    }
+
+    public function testOfflinePagesAreOnlyForOwnSignedInAccountAndAreErased(): void
+    {
+        $l = $this->src('app/views/layout.php');
+        $this->assertStringContainsString("\$nosig = \$u && empty(\$GLOBALS['DEMO']) && !support_mode() && empty(\$_SESSION['partner'])", $l);
+        foreach (NOSIG_PAGES as $p) {
+            $this->assertStringStartsNotWith('/admin', $p, 'evidence vlastníků do telefonu nepatří');
+        }
+        $js = $this->src('assets/app.js');
+        $this->assertStringContainsString("own !== d.uid || !pages.length)) await wipe()", $js, 'jiný účet nebo odhlášení');
+        $this->assertMatchesRegularExpression('/odhlaseni\$\/\.test\(.*wipe\(\)/', $js);
+        $this->assertStringContainsString('svj-nosig', $js);
+        $sw = $this->src('app/routes_push.php');
+        $this->assertStringContainsString("NOSIG = 'svj-nosig', NOSIG_DNI = 14", $sw);
+        $this->assertStringContainsString('fetch(r).catch(() => bezSignalu(u))', $sw, 'se signálem jde stránka vždy ze serveru');
+    }
+
+    public function testDraftIsBoundToTheAccountAndOneTimeMessagesSurviveBackgroundSaving(): void
+    {
+        $js = $this->src('assets/app.js');
+        $this->assertStringContainsString("!k.startsWith(PRE + d.uid + ':')", $js, 'koncept jiného účtu se smaže');
+        $this->assertStringContainsString("if (d.uid === '0') return;", $js);
+        $this->assertStringContainsString('$flash = $nosigFetch ||', $this->src('app/views/layout.php'));
+        foreach (['tickets', 'ext/unitcase/form'] as $v) {
+            $this->assertStringContainsString('data-koncept', $this->src("app/views/$v.php"));
+        }
+    }
 }

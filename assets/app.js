@@ -515,6 +515,124 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   document.addEventListener('touchcancel', drop);
 })();
 
+// Čtení bez signálu (aplikace z plochy): web si po otevření uloží vždy jednu ze základních stránek, nejstarší první. Vydá je /sw.js, když síť
+// neodpoví. Jsou v nich osobní údaje: po odhlášení a při změně účtu se smažou, po 14 dnech se už neukážou.
+(() => {
+  if (!('caches' in window) || !('serviceWorker' in navigator)) return;
+  const d = document.body.dataset, NAME = 'svj-nosig', OWN = 'nosig-uid';
+  if (d.uid === undefined) return;
+  let pages = []; try { pages = JSON.parse(d.nosig || '[]'); } catch (e) { /* nic se neuloží */ }
+  let own = null; try { own = localStorage.getItem(OWN); } catch (e) { return; }
+  const wipe = () => { try { localStorage.removeItem(OWN); } catch (e) { /* nic */ } return caches.delete(NAME).catch(() => {}); };
+  document.addEventListener('submit', (e) => { if (/\/odhlaseni$/.test(e.target.getAttribute('action') || '')) wipe(); }, true);
+  const saved = document.querySelector('meta[name="nosig"]');   // stránka vydaná z telefonu
+  if (saved) {
+    const p = document.createElement('p'); p.className = 'nosig-stav'; p.setAttribute('role', 'status');
+    p.textContent = d.stav + ': ' + new Date(Number(saved.content)).toLocaleString(document.documentElement.lang || 'cs', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    (document.querySelector('main') || document.body).prepend(p);
+    return;
+  }
+  const inApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  (async () => {
+    if (own !== null && (own !== d.uid || !pages.length)) await wipe();
+    if (!inApp || !pages.length) return;
+    localStorage.setItem(OWN, d.uid);
+    await navigator.serviceWorker.register(d.sw, { scope: new URL('./', new URL(d.sw, location.href)).pathname });
+    await new Promise((f) => setTimeout(f, 4000));   // nejdřív ať je hotová stránka, na kterou se člověk dívá
+    const c = await caches.open(NAME); let next = null, age = Date.now() - 1800000;
+    for (const p of pages) { const x = await c.match(new URL(p, location.href).href); const t = x ? Number(x.headers.get('X-Ulozeno')) : 0; if (t < age) { age = t; next = p; } }
+    if (!next || document.hidden) return;
+    const url = new URL(next, location.href).href, res = await fetch(url, { headers: { 'X-Nosig': '1' }, credentials: 'same-origin' });
+    if (!res.ok || res.redirected) return;
+    const html = await res.text(), doc = new DOMParser().parseFromString(html, 'text/html'), now = Date.now();
+    if (doc.body.dataset.uid !== d.uid || localStorage.getItem(OWN) !== d.uid) return;   // mezitím odhlášení nebo jiný účet
+    const heads = { 'Content-Type': 'text/html; charset=utf-8', 'X-Ulozeno': String(now), 'X-Nazev': encodeURIComponent(doc.querySelector('main h1')?.textContent.trim() || doc.title) };
+    const csp = res.headers.get('Content-Security-Policy'); if (csp) heads['Content-Security-Policy'] = csp;
+    await c.put(url, new Response(html.replace('</title>', '</title><meta name="nosig" content="' + now + '">'), { headers: heads }));
+    const files = [...doc.querySelectorAll('link[rel="stylesheet"][href], script[src]')].map((x) => new URL(x.getAttribute('href') || x.getAttribute('src'), url).href).filter((x) => x.startsWith(location.origin));
+    for (const f of files) if (!(await c.match(f))) { for (const k of await c.keys()) if (k.url.split('?')[0] === f.split('?')[0]) await c.delete(k); await c.add(f); }
+  })().catch(() => { /* bez uložení web funguje dál */ });
+})();
+
+// Posun řádku doleva (telefon): vysune akce, které řádek má i jako tlačítka. Nic se neprovede samo, až klepnutím na akci.
+(() => {
+  const rows = [...document.querySelectorAll('[data-tah]')].filter((r) => r.querySelector('[data-tah-akce]'));
+  if (!rows.length || !matchMedia('(max-width: 1000px) and (pointer: coarse)').matches) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let open = null;
+  const move = (r, x, quick) => { r.style.transition = quick || still ? 'none' : 'transform .25s cubic-bezier(.2,.8,.3,1)'; r.style.transform = x ? `translateX(${x}px)` : ''; };
+  const close = () => { if (open) { move(open, 0); open.classList.remove('is-tah'); open = null; } };
+  const build = (r) => {
+    if (r._tah) return r._tah;
+    if (getComputedStyle(r).display === 'table-row') return null;
+    const box = document.createElement('div'); box.className = 'tah-akce'; box.setAttribute('aria-hidden', 'true');   // tatáž tlačítka jsou v řádku
+    r.querySelectorAll('[data-tah-akce]').forEach((b) => { const k = document.createElement('button'); k.type = 'button'; k.tabIndex = -1; k.textContent = b.dataset.tahAkce; k.classList.toggle('is-hotovo', b.hasAttribute('data-tah-hotovo')); k.addEventListener('click', () => { close(); b.click(); }); box.append(k); });
+    r.classList.add('tah'); r.parentElement.classList.add('tah-okno'); r.append(box); r._tah = box; return box;
+  };
+  rows.forEach((r) => {
+    let s = null, lock = false, x = 0;
+    r.addEventListener('touchstart', (e) => { s = e.touches.length === 1 && !e.target.closest('input, textarea, select, .tah-akce, summary') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, o: open === r } : null; lock = false; if (open && open !== r) close(); }, { passive: true });
+    r.addEventListener('touchmove', (e) => {
+      if (!s) return;
+      const dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
+      if (!lock) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) < Math.abs(dy) * 1.4 || (dx > 0 && !s.o) || !e.cancelable || !build(r)) { s = null; return; }
+        lock = true;
+        const h = r.offsetHeight;   // u vysoké karty jsou akce u prstu, ne uprostřed mimo obrazovku
+        if (h > 260) { r._tah.style.bottom = 'auto'; r._tah.style.height = '120px'; r._tah.style.top = Math.max(0, Math.min(h - 120, s.y - r.getBoundingClientRect().top - 60)) + 'px'; }
+      }
+      e.preventDefault();
+      const w = r._tah.offsetWidth + 8; x = Math.max(-w - 20, Math.min(0, dx - (s.o ? w : 0))); move(r, x, true);
+    }, { passive: false });
+    const end = () => { if (!s || !lock) { s = null; return; } const w = r._tah.offsetWidth + 8, on = x < -w * (s.o ? .75 : .35); s = null; if (on) { open = r; r.classList.add('is-tah'); move(r, -w); } else { open = r; close(); } };
+    r.addEventListener('touchend', end); r.addEventListener('touchcancel', end);
+  });
+  document.addEventListener('click', (e) => { if (open && !e.target.closest('.tah-akce')) { e.preventDefault(); e.stopPropagation(); close(); } }, true);
+  // Poprvé řádek kousek uhne, aby bylo vidět, že se dá posunout.
+  try { if (!still && !localStorage.getItem('tah-ukazka') && build(rows[0])) { localStorage.setItem('tah-ukazka', '1'); setTimeout(() => { move(rows[0], -46); setTimeout(() => { if (!open) move(rows[0], 0); }, 650); }, 1400); } } catch (e) { /* bez ukázky */ }
+})();
+
+// Rozepsaný text (textarea[data-koncept]) přežije zavření aplikace: je jen v tomto telefonu, pro tento účet, nejdéle týden; odesláním nebo odhlášením zmizí.
+(() => {
+  const d = document.body.dataset, PRE = 'koncept:';
+  if (d.uid === undefined) return;
+  let ls; try { ls = window.localStorage; Object.keys(ls).filter((k) => k.startsWith(PRE) && !k.startsWith(PRE + d.uid + ':')).forEach((k) => ls.removeItem(k)); } catch (e) { return; }
+  if (d.uid === '0') return;
+  document.querySelectorAll('textarea[data-koncept]').forEach((t) => {
+    const key = PRE + d.uid + ':' + location.pathname + ':' + t.name;
+    const drop = () => ls.removeItem(key);
+    let was = null; try { was = JSON.parse(ls.getItem(key) || 'null'); } catch (e) { drop(); }
+    if (was && (was.sent || Date.now() - was.at > 6048e5)) { drop(); was = null; }
+    if (was && !t.value.trim()) {
+      t.value = was.text;
+      const p = document.createElement('p'); p.className = 'hint koncept'; p.setAttribute('role', 'status'); p.textContent = d.konceptText + ' ';
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.textContent = d.konceptSmazat; b.addEventListener('click', () => { t.value = ''; drop(); p.remove(); t.focus(); });
+      p.append(b); (t.closest('label') || t).after(p);
+    }
+    let timer = 0;
+    const save = (sent) => { clearTimeout(timer); try { if (t.value.trim()) ls.setItem(key, JSON.stringify({ at: Date.now(), text: t.value, sent })); else drop(); } catch (e) { /* plné úložiště */ } };
+    t.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(save, 400); });
+    addEventListener('pagehide', () => { if (timer && !t.form.dataset.busy) save(); });
+    if (t.form) addEventListener('submit', (e) => { if (e.target === t.form && !e.defaultPrevented) save(true); });
+  });
+})();
+
+// Náhledy přiložených fotek u závady (po zmenšení v data-shrink)
+document.querySelectorAll('[data-foto]').forEach((box) => {
+  const input = box.querySelector('input[type=file]'), list = document.createElement('span'); list.className = 'foto-nahledy'; box.append(list);
+  let no = 0;
+  input.addEventListener('change', async () => {
+    const my = no += 1, out = [];
+    for (const f of [...input.files].slice(0, 4)) {
+      const el = document.createElement('span'); el.className = 'foto-nahled'; el.textContent = f.name;
+      try { const i = await createImageBitmap(f), k = 160 / Math.max(i.width, i.height), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); const m = document.createElement('img'); m.src = c.toDataURL('image/jpeg', .8); m.alt = f.name; el.replaceChildren(m); } catch (e) { /* PDF: jen název */ }
+      out.push(el);
+    }
+    if (my === no) list.replaceChildren(...out);
+  });
+});
+
 // Šipka zpět v hlavičce na telefonu: vrátí na stránku, ze které člověk přišel. Web na ploše telefonu nemá tlačítko prohlížeče.
 // Cesta je v paměti karty (sessionStorage): stránka je v ní jednou, takže filtr, uložení ani návrat nevytvoří smyčku; úvod ji začne znovu.
 (() => {

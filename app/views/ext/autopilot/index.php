@@ -44,7 +44,7 @@ $act = $on && !$ro; ?>
     <h2 id="ap-h-<?= $lk ?>"><?= e($ll) ?></h2>
     <ul class="ap-list">
       <?php foreach ($rows as $it): ?>
-      <li class="ap-item ap-<?= $lk ?>">
+      <li class="ap-item ap-<?= $lk ?>" data-tah>
         <div class="ap-main">
           <span class="ap-src"><?= e($it['source']) ?></span>
           <a class="ap-title" href="<?= url($it['href']) ?>"><?= e($it['title']) ?></a>
@@ -60,8 +60,8 @@ $act = $on && !$ro; ?>
             <?php elseif ($kind === 'reply'): ?><a class="btn btn-small" href="<?= url($it['href']) ?>"><?= e($label) ?></a>
             <?php endif ?>
           <?php endforeach ?>
-          <form method="post" action="<?= url('/admin/autopilot/stav') ?>"><?= csrf_field() ?><input type="hidden" name="key" value="<?= e($it['key']) ?>"><input type="hidden" name="sig" value="<?= e($it['sig']) ?>"><input type="hidden" name="do" value="snooze"><button class="link" type="submit">Odložit o týden</button></form>
-          <form method="post" action="<?= url('/admin/autopilot/stav') ?>"><?= csrf_field() ?><input type="hidden" name="key" value="<?= e($it['key']) ?>"><input type="hidden" name="sig" value="<?= e($it['sig']) ?>"><input type="hidden" name="do" value="done"><button class="link" type="submit">Vyřízeno</button></form>
+          <form method="post" action="<?= url('/admin/autopilot/stav') ?>"><?= csrf_field() ?><input type="hidden" name="key" value="<?= e($it['key']) ?>"><input type="hidden" name="sig" value="<?= e($it['sig']) ?>"><input type="hidden" name="do" value="snooze"><button class="link" type="submit" data-tah-akce="Odložit">Odložit o týden</button></form>
+          <form method="post" action="<?= url('/admin/autopilot/stav') ?>"><?= csrf_field() ?><input type="hidden" name="key" value="<?= e($it['key']) ?>"><input type="hidden" name="sig" value="<?= e($it['sig']) ?>"><input type="hidden" name="do" value="done"><button class="link" type="submit" data-tah-akce="Vyřízeno" data-tah-hotovo>Vyřízeno</button></form>
         </div>
         <?php endif ?>
       </li>

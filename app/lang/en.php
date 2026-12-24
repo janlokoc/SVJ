@@ -1773,4 +1773,7 @@ return [
     'Nejde o závadu?' => 'Not a fault?',
     'Napsat zprávu vlastníkovi' => 'Write a message to the owner',
     'Napsat zprávu nájemníkovi' => 'Write a message to the tenant',
+    'Vyfotit nebo přiložit' => 'Take or attach a photo',
+    'Uloženo v telefonu' => 'Saved on this phone',
+    'Vrátili jsme rozepsaný text.' => 'We restored the text you were writing.',
 ];

@@ -1773,4 +1773,7 @@ return [
     'Nejde o závadu?' => 'Không phải sự cố?',
     'Napsat zprávu vlastníkovi' => 'Viết tin nhắn cho chủ nhà',
     'Napsat zprávu nájemníkovi' => 'Viết tin nhắn cho người thuê',
+    'Vyfotit nebo přiložit' => 'Chụp hoặc đính kèm ảnh',
+    'Uloženo v telefonu' => 'Đã lưu trên điện thoại',
+    'Vrátili jsme rozepsaný text.' => 'Chúng tôi đã khôi phục nội dung bạn đang viết.',
 ];

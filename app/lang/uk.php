@@ -1773,4 +1773,7 @@ return [
     'Nejde o závadu?' => 'Не несправність?',
     'Napsat zprávu vlastníkovi' => 'Написати повідомлення власнику',
     'Napsat zprávu nájemníkovi' => 'Написати повідомлення орендарю',
+    'Vyfotit nebo přiložit' => 'Сфотографувати або додати',
+    'Uloženo v telefonu' => 'Збережено в телефоні',
+    'Vrátili jsme rozepsaný text.' => 'Ми відновили текст, який ви писали.',
 ];

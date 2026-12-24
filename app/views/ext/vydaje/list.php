@@ -42,7 +42,7 @@ $filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
     <thead><tr><th>Dodavatel</th><th>Kategorie</th><th>Vystaveno</th><th>Splatnost</th><th>Částka</th><th>Stav</th><th></th></tr></thead>
     <tbody>
     <?php foreach ($rows as $k => $v): ?>
-      <tr id="f<?= (int) $v['id'] ?>"<?= $v['late'] ? ' class="is-neg"' : '' ?>>
+      <tr data-tah id="f<?= (int) $v['id'] ?>"<?= $v['late'] ? ' class="is-neg"' : '' ?>>
         <td data-label="Dodavatel"><?php if (isset($fioPayable[$k])): ?><input type="checkbox" name="ids[]" value="<?= (int) $v['id'] ?>" form="pay-bulk" aria-label="Zaplatit fakturu přes Fio"> <?php endif ?><a href="<?= url('/admin/vydaje/' . $v['id']) ?>"><strong><?= e($v['supplier']) ?></strong></a><?= $v['number'] !== '' ? '<br><small class="muted">č. ' . e($v['number']) . '</small>' : '' ?></td>
         <td data-label="Kategorie"><?= e(VYD_CATEGORIES[$v['category']] ?? '') ?></td>
         <td data-label="Vystaveno"><?= cz_date($v['issued_on']) ?></td>
@@ -52,8 +52,8 @@ $filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
           <?php if ($v['status'] !== 'paid' && function_exists('supw_for_dic') && ($sw = supw_for_dic((string) ($v['supplier_dic'] ?? ''))) && $sw['state'] === 'bad'): ?><br><span class="status status-bad" title="<?= e($sw['text']) ?>">Dodavatel: pozor</span><?php endif ?><?php if (in_array((string) ($v['dph_state'] ?? ''), ['warn', 'bad'], true) && $v['status'] !== 'paid'): ?><br><span class="status <?= $v['dph_state'] === 'bad' ? 'status-bad' : 'status-in_progress' ?>" title="<?= e($v['dph_text']) ?>">DPH: <?= e(DPH_STATES[$v['dph_state']]) ?></span><?php endif ?>
           <?php if ($v['approval'] === 'pending'): ?><br><span class="status status-in_progress">Ke schválení</span><?php elseif ($v['approval'] === 'approved'): ?><br><small class="muted">schválil(a) <?= e($v['approved_name']) ?></small><?php endif ?></td>
         <td class="t-actions">
-          <?php if ($v['approval'] === 'pending' && $canApprove): ?><form method="post" action="<?= url('/admin/vydaje/' . $v['id'] . '/schvalit') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="back" value="list"><button class="btn btn-small" type="submit">Schválit</button></form>
-          <?php elseif ($v['status'] !== 'paid' && $v['approval'] !== 'pending'): ?><form method="post" action="<?= url('/admin/vydaje/' . $v['id'] . '/zaplaceno') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="back" value="list"><button class="btn btn-small btn-ghost" type="submit">Zaplaceno dnes</button></form><?php endif ?>
+          <?php if ($v['approval'] === 'pending' && $canApprove): ?><form method="post" action="<?= url('/admin/vydaje/' . $v['id'] . '/schvalit') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="back" value="list"><button class="btn btn-small" type="submit" data-tah-akce="Schválit" data-tah-hotovo>Schválit</button></form>
+          <?php elseif ($v['status'] !== 'paid' && $v['approval'] !== 'pending'): ?><form method="post" action="<?= url('/admin/vydaje/' . $v['id'] . '/zaplaceno') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="back" value="list"><button class="btn btn-small btn-ghost" type="submit" data-tah-akce="Zaplaceno" data-tah-hotovo>Zaplaceno dnes</button></form><?php endif ?>
           <?php if (str_starts_with((string) ($v['pay_order'] ?? ''), 'sent')): ?><small class="muted">v bance k podpisu</small><?php endif ?>
           <?php if ($v['filename'] !== ''): ?><a href="<?= url('/admin/vydaje/' . $v['id'] . '/soubor') ?>" target="_blank" rel="noopener">Soubor</a><?php endif ?></td>
       </tr>

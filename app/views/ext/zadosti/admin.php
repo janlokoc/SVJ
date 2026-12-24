@@ -10,13 +10,14 @@
   </nav>
   <?php if (!$rows): ?><p class="empty"><?= $f === 'cekaji' ? 'Žádná žádost nečeká na vyřízení.' : 'Zatím tu nic není.' ?></p><?php else: ?>
   <table class="table">
-    <thead><tr><th>Žádost</th><th>Kdo</th><th>Jednotka</th><th>Odesláno</th><th>Stav</th></tr></thead>
-    <tbody><?php foreach ($rows as $r): ?>
-      <tr><td data-label="Žádost"><a href="<?= url('/admin/zadosti/' . $r['id']) ?>"><strong><?= e(zadost_title($r)) ?></strong></a></td>
+    <thead><tr><th>Žádost</th><th>Kdo</th><th>Jednotka</th><th>Odesláno</th><th>Stav</th><th></th></tr></thead>
+    <tbody><?php foreach ($rows as $r): /* Co člověk žádá, je vidět v řádku – teprve pak jde schválit odsud. */ ?>
+      <tr data-tah><td data-label="Žádost"><a href="<?= url('/admin/zadosti/' . $r['id']) ?>"><strong><?= e(zadost_title($r)) ?></strong></a><?php if ($r['status'] === 'new'): foreach (zadost_rows($r) as [$zl, $zt]): ?><br><small class="muted"><?= e($zl) ?>: <?= e(mb_strimwidth((string) $zt, 0, 120, '…')) ?></small><?php endforeach; endif ?></td>
         <td data-label="Kdo"><?= e((string) $r['user_name']) ?></td>
         <td data-label="Jednotka"><?= $r['unit'] !== '' ? e($r['unit']) : '—' ?></td>
         <td data-label="Odesláno"><?= e(cz_datetime($r['created_at'])) ?></td>
-        <td data-label="Stav"><span class="status status-zad-<?= e($r['status']) ?>"><?= e(zadost_status_label($r)) ?></span></td></tr>
+        <td data-label="Stav"><span class="status status-zad-<?= e($r['status']) ?>"><?= e(zadost_status_label($r)) ?></span></td>
+        <td class="t-actions"><?php if ($r['status'] === 'new' && is_admin()): ?><form method="post" action="<?= url('/admin/zadosti/' . $r['id']) ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="approve"><button class="btn btn-small" type="submit" data-tah-akce="<?= ZADOST_TYPES[$r['type']][3] ? 'Schválit' : 'Vyřízeno' ?>" data-tah-hotovo><?= ZADOST_TYPES[$r['type']][3] ? 'Schválit' : 'Vyřízeno' ?></button></form><?php endif ?></td></tr>
     <?php endforeach ?></tbody>
   </table>
   <?php endif ?>

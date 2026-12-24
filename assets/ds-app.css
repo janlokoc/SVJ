@@ -113,6 +113,14 @@
   .obnova.is-on i { animation: obnova-toc .7s linear infinite; }
   @keyframes obnova-toc { to { rotate: 360deg; } }
 
+  /* Posun řádku doleva vysune akce (app.js) */
+  .tah-okno { overflow-x: clip; }
+  .tah { position: relative; }
+  .tah-akce { position: absolute; top: 0; bottom: 0; left: calc(100% + 8px); display: flex; gap: 6px; }
+  .tah-akce button { min-width: 88px; padding: 0 .9rem; border: 0; border-radius: 18px; background: var(--muted); color: var(--surface); font: 600 .95rem var(--font); }
+  .tah-akce .is-hotovo { background: var(--primary); color: var(--on-primary); }
+  .nosig-stav { margin: 0; padding: .5rem 1rem; background: var(--band, var(--primary)); color: var(--band-ink, var(--on-primary)); font-size: .9rem; text-align: center; }
+
   /* Spodní lišta */
   .app-bar { position: fixed; z-index: 60; left: max(.75rem, env(safe-area-inset-left, 0px)); right: max(.75rem, env(safe-area-inset-right, 0px)); bottom: calc(.6rem + env(safe-area-inset-bottom, 0px)); max-width: 30rem; margin-inline: auto;
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; padding: .35rem; border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 12px 34px rgb(0 0 0 / .2);

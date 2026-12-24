@@ -28,6 +28,28 @@ async function pridejNaIkonu() {
   await c.put(key, new Response(String(n)));
   await self.navigator.setAppBadge(n);
 }
+// Čtení bez signálu: stránky a vzhled ukládá web otevřený z plochy (assets/app.js), tady se jen vydají, když síť neodpoví. Se signálem jde vše ze serveru.
+const NOSIG = 'svj-nosig', NOSIG_DNI = 14;
+self.addEventListener('fetch', (e) => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== self.location.origin) return;
+  if (r.mode === 'navigate' && r.destination === 'document') e.respondWith(fetch(r).catch(() => bezSignalu(u)));
+  else if (/\/assets\//.test(u.pathname)) e.respondWith(fetch(r).catch(async () => (await (await caches.open(NOSIG)).match(r.url)) || Response.error()));
+});
+async function bezSignalu(u) {
+  const c = await caches.open(NOSIG), hit = await c.match(u.origin + u.pathname);
+  const fresh = (x) => x && Date.now() - Number(x.headers.get('X-Ulozeno')) < NOSIG_DNI * 864e5;
+  if (fresh(hit)) return hit;
+  let seznam = '';
+  for (const k of await c.keys()) {
+    const x = await c.match(k);
+    if (x.headers.get('X-Nazev') && fresh(x)) seznam += '<li><a href="' + new URL(k.url).pathname + '">' + decodeURIComponent(x.headers.get('X-Nazev')).replace(/[&<>"]/g, (z) => '&#' + z.charCodeAt(0) + ';') + '</a></li>';
+  }
+  return new Response('<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Bez připojení</title>'
+    + '<style>:root{color-scheme:light dark}body{margin:0;padding:calc(3rem + env(safe-area-inset-top)) 1.5rem 3rem;font:1.05rem/1.5 -apple-system,system-ui,sans-serif}h1{font-size:2rem;letter-spacing:-.03em}ul{padding:0;list-style:none}li{margin:.6rem 0}a{display:block;padding:1rem 1.2rem;border-radius:16px;background:#8882;color:inherit;font-weight:600;text-decoration:none}</style>'
+    + '<h1>Jste bez připojení</h1><p>Tuto stránku telefon uloženou nemá.' + (seznam ? ' Otevřít můžete:</p><ul>' + seznam + '</ul>' : ' Otevřete ji, až budete mít signál.</p>') + '<p><a href="">Zkusit znovu</a></p></html>',
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || self.registration.scope;

@@ -18,6 +18,8 @@
   <li>Klepněte na nabídku <strong>⋮</strong> vpravo nahoře a zvolte <strong>Přidat na plochu</strong> nebo <strong>Instalovat aplikaci</strong>.</li>
 </ol>
 <p class="hint">Na Androidu fungují upozornění i bez přidání na plochu, přímo v Chrome.</p>
+<h2>Čtení bez signálu</h2>
+<p>Web otevřený z plochy si po přihlášení postupně uloží úvod, Můj byt, kontakty, termíny a aktuality. Když nemáte signál, ukáže je a nahoře napíše, z kdy jsou. Uložené stránky se ukazují nejdéle 14 dní a odhlášením se z telefonu smažou.</p>
 
 <h2>2. Zapněte upozornění</h2>
 <p>Na telefonu klepněte vpravo nahoře na <strong>ozubené kolo</strong> a zapněte přepínač <strong>Upozornění do telefonu</strong>. Telefon se zeptá, zda upozornění povolit – zvolte <strong>Povolit</strong>. Stejným přepínačem je na tomto telefonu zase vypnete.</p>

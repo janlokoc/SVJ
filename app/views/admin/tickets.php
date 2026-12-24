@@ -10,9 +10,9 @@
   <?php if (!$tickets): ?><p class="empty"><?= $counts['vse'] ? 'V tomto výběru nic není.' : 'Zatím nikdo nenahlásil žádnou závadu ani požadavek.' ?></p><?php endif ?>
   <div class="ticket-list">
   <?php foreach ($tickets as $t): $late = ticket_overdue($t); $history = $log[(int) $t['id']] ?? []; ?>
-    <article class="ticket<?= $late ? ' is-late' : '' ?>" id="z<?= $t['id'] ?>">
+    <article class="ticket<?= $late ? ' is-late' : '' ?>" id="z<?= $t['id'] ?>" data-tah>
       <header><h3><?= e($t['subject']) ?></h3><span class="status status-<?= e($t['status']) ?>"><?= TICKET_STATUS[$t['status']] ?></span>
-        <?php if ($t['status'] !== 'done'): /* Vyřešit jedním klikem – formulář níž není potřeba vyplňovat. */ ?><form method="post" action="<?= url('/admin/zavady/' . $t['id'] . '/vyreseno') ?>" class="ticket-done"><?= csrf_field() ?><input type="hidden" name="f" value="<?= e($filter) ?>"><button class="btn btn-small" type="submit"><?= icon('check') ?> Vyřešeno</button></form><?php endif ?>
+        <?php if ($t['status'] !== 'done'): /* Vyřešit jedním klikem – formulář níž není potřeba vyplňovat. */ ?><form method="post" action="<?= url('/admin/zavady/' . $t['id'] . '/vyreseno') ?>" class="ticket-done"><?= csrf_field() ?><input type="hidden" name="f" value="<?= e($filter) ?>"><button class="btn btn-small" type="submit" data-tah-akce="Vyřešeno" data-tah-hotovo><?= icon('check') ?> Vyřešeno</button></form><?php endif ?>
         <?= row_delete('/admin/zavady/' . $t['id'] . '/smazat', 'Opravdu smazat toto hlášení?', $t['subject'], 'Smazat hlášení') ?></header>
       <p class="post-meta"><?= cz_datetime($t['created_at']) ?><?= $t['location'] ? ' · ' . e($t['location']) : '' ?> · <?= e(author_label($t)) ?>
         <?php if (!empty($t['author_phone'])): ?> · <a href="<?= e(tel_href($t['author_phone'])) ?>"><?= e($t['author_phone']) ?></a><?php endif ?>

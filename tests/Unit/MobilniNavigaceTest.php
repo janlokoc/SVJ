@@ -230,7 +230,7 @@ final class MobilniNavigaceTest extends TestCase
     public function testWelcomeOnceAfterSignIn(): void
     {
         $layout = (string) file_get_contents($this->root() . '/app/views/layout.php');
-        $this->assertStringContainsString('if ($u && !empty($_SESSION[\'uvitani\'])): unset($_SESSION[\'uvitani\']);', $layout);
+        $this->assertStringContainsString('if ($u && !$nosigFetch && !empty($_SESSION[\'uvitani\'])): unset($_SESSION[\'uvitani\']);', $layout);
         $this->assertStringContainsString('<div class="uvitani" aria-hidden="true">', $layout);
         // Ukázka návštěvníka nezdraví jménem smyšleného účtu (hlášení 24. 12. 2026) – uvítání, úvod ani asistent.
         $this->assertMatchesRegularExpression('~\$GLOBALS\[\'DEMO\'\]\)\).{0,140}\?><\?= e\(site\(\'name\'\)\) \?><\?php else: \?>Dobrý den, ~su', $layout);

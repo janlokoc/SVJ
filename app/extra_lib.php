@@ -720,6 +720,7 @@ Výbor Vám může posílat důležité zprávy e-mailem. Zasílání si můžet
 
 ## Cookies
 Web používá jen nezbytné cookies: pro přihlášení, zvolený jazyk a světlý nebo tmavý vzhled. Nepoužívá reklamní ani sledovací cookies třetích stran, proto nezobrazuje cookie lištu.
+Když si web přidáte na plochu telefonu a přihlásíte se, uloží si telefon pár základních stránek (úvod, Můj byt, kontakty, termíny, aktuality), abyste si je přečetli i bez signálu, a rozepsaný text hlášení. Uložené je to jen ve Vašem telefonu a odhlášením se to smaže.
 
 ## Jak dlouho údaje uchováváme
 Po dobu, kdy jste vlastníkem nebo obyvatelem domu, a dále po dobu, kterou společenství ukládají právní předpisy (například zápisy ze shromáždění a výsledky hlasování). Provozní záznamy o přihlášení slouží bezpečnosti a uchovávají se nejdéle po dobu existence webu.

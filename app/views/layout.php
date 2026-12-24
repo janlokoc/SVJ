@@ -76,7 +76,8 @@ $billingNote = !is_admin() || $path === '/admin/predplatne' ? '' : match (true) 
 };
 $inAdmin = str_starts_with($path, '/admin') && can_view_admin();
 // Hláška se zobrazí jen na skutečné stránce; požadavek prohlížeče na neexistující soubor (např. /favicon.ico) ji nesmí spotřebovat.
-$flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : flash();
+$nosigFetch = ($_SERVER['HTTP_X_NOSIG'] ?? '') === '1';   // web si na pozadí ukládá stránku pro čtení bez signálu: jednorázové hlášky a nabídky nechat pro člověka
+$flash = $nosigFetch || (http_response_code() >= 400 && http_response_code() !== 422) ? null : flash();
 ?>
 <!doctype html>
 <html lang="<?= e(page_translatable() ? current_lang() : 'cs') ?>" data-look="<?= e(look_visitor()) ?>"<?= theme_attr() ?><?= festive_on() ? ' data-festive="1"' : '' ?>>
@@ -100,13 +101,15 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 </head>
 <?php $jsLang = page_translatable() ? current_lang() : 'cs'; /* texty, které doplňuje až skript (assets/app.js), v jazyce stránky */ ?>
 <?php /* Číslo na ikoně aplikace na ploše (app.js): výbor = Co čeká, obyvatel = co čeká na něj; po odhlášení nula. */
-$iconN = !$u || !empty($GLOBALS['DEMO']) ? 0 : (is_admin() && function_exists('kokpit_bell') ? (int) (kokpit_bell()['count'] ?? 0) : array_sum($residentN)); ?>
-<body<?= $inAdmin ? ' class="in-admin"' : '' ?> data-ceka="<?= $iconN ?>" data-sending="<?= e(trim(t('Odesílám…', $jsLang))) ?>" data-offline-msg="<?= e(trim(t('Nejste připojeni k internetu. Co jste napsali, zůstává ve formuláři – odešlete to, až se připojení vrátí.', $jsLang))) ?>" data-offline-bar="<?= e(trim(t('Bez připojení k internetu – zobrazená stránka nemusí být aktuální.', $jsLang))) ?>" data-copied="<?= e(trim(t('Zkopírováno', $jsLang))) ?>" data-copy-select="<?= e(trim(t('Označeno – zkopírujte', $jsLang))) ?>" data-pw-show="<?= e(trim(t('Zobrazit heslo', $jsLang))) ?>" data-pw-hide="<?= e(trim(t('Skrýt heslo', $jsLang))) ?>" data-to-top="<?= e(trim(t('Nahoru', $jsLang))) ?>">
+$iconN = !$u || !empty($GLOBALS['DEMO']) ? 0 : (is_admin() && function_exists('kokpit_bell') ? (int) (kokpit_bell()['count'] ?? 0) : array_sum($residentN));
+/* Čtení bez signálu v aplikaci z plochy (app.js, /sw.js): které stránky si telefon uloží. Jen vlastní účet obyvatele nebo výboru, ne ukázka, podpora ani správcovská firma. */
+$nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['partner']) ? array_values(array_filter(NOSIG_PAGES, fn($h) => $h === '/' || isset(($nav + $more)[$h]))) : []; ?>
+<body<?= $inAdmin ? ' class="in-admin"' : '' ?> data-ceka="<?= $iconN ?>" data-uid="<?= $u && empty($GLOBALS['DEMO']) ? (int) $u['id'] : 0 ?>" data-nosig="<?= e(json_encode(array_map('url', $nosig), JSON_UNESCAPED_SLASHES)) ?>" data-sw="<?= e(url('/sw.js')) ?>" data-stav="<?= e(trim(t('Uloženo v telefonu', $jsLang))) ?>" data-koncept-text="<?= e(trim(t('Vrátili jsme rozepsaný text.', $jsLang))) ?>" data-koncept-smazat="<?= e(trim(t('Smazat', $jsLang))) ?>" data-sending="<?= e(trim(t('Odesílám…', $jsLang))) ?>" data-offline-msg="<?= e(trim(t('Nejste připojeni k internetu. Co jste napsali, zůstává ve formuláři – odešlete to, až se připojení vrátí.', $jsLang))) ?>" data-offline-bar="<?= e(trim(t('Bez připojení k internetu – zobrazená stránka nemusí být aktuální.', $jsLang))) ?>" data-copied="<?= e(trim(t('Zkopírováno', $jsLang))) ?>" data-copy-select="<?= e(trim(t('Označeno – zkopírujte', $jsLang))) ?>" data-pw-show="<?= e(trim(t('Zobrazit heslo', $jsLang))) ?>" data-pw-hide="<?= e(trim(t('Skrýt heslo', $jsLang))) ?>" data-to-top="<?= e(trim(t('Nahoru', $jsLang))) ?>">
 <?php [$content, $backUp] = page_back($content, $path); ?>
 <?= staging_bar() ?>
 <?= support_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
-<?php if ($u && !empty($_SESSION['uvitani'])): unset($_SESSION['uvitani']); ?><div class="uvitani" aria-hidden="true"><i></i><i></i><i></i><p><?php if (!empty($GLOBALS['DEMO'])): /* v ukázce jméno smyšleného účtu neříkat (rozhodnutí provozovatele 24. 12. 2026) */ ?><?= e(site('name')) ?><?php else: ?>Dobrý den, <?= e(greeting_name((string) $u['name'])) ?>.<?php endif ?></p></div>
+<?php if ($u && !$nosigFetch && !empty($_SESSION['uvitani'])): unset($_SESSION['uvitani']); ?><div class="uvitani" aria-hidden="true"><i></i><i></i><i></i><p><?php if (!empty($GLOBALS['DEMO'])): /* v ukázce jméno smyšleného účtu neříkat (rozhodnutí provozovatele 24. 12. 2026) */ ?><?= e(site('name')) ?><?php else: ?>Dobrý den, <?= e(greeting_name((string) $u['name'])) ?>.<?php endif ?></p></div>
 <?php endif ?>
 <?php if ($inAdmin): ?>
 <header class="admin-top">
@@ -332,7 +335,7 @@ $iconN = !$u || !empty($GLOBALS['DEMO']) ? 0 : (is_admin() && function_exists('k
   <?php if ($flash): ?>
     <div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?><?php if (!empty($flash['link'])): ?> <a href="<?= url($flash['link'][0]) ?>"><?= e($flash['link'][1]) ?></a><?php endif ?></div></div>
   <?php endif ?>
-  <?= function_exists('passkey_offer_html') ? passkey_offer_html($path) : '' ?>
+  <?= !$nosigFetch && function_exists('passkey_offer_html') ? passkey_offer_html($path) : '' ?>
   <?php if ($oldInput = old_input_take()): ?><div hidden translate="no" data-old-input="<?= e(json_encode($oldInput, JSON_UNESCAPED_UNICODE)) ?>" data-msg="<?= e(trim(t('Vrátili jsme do formuláře, co jste napsali.', $jsLang))) ?>" data-msg-files="<?= e(trim(t('Přílohy je potřeba vybrat znovu.', $jsLang))) ?>"></div><?php endif ?>
   <?php
   // Nápověda k této stránce: malé „?“ vpravo vedle nadpisu stránky (page_help_attach), ne pruh nad obsahem.

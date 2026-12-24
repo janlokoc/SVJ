@@ -1897,6 +1897,16 @@ tr.is-neg td { color: var(--accent); }
 .site-nav li a { white-space: nowrap; }
 .site-nav li a .count { vertical-align: baseline; }
 /* Inzerát: prohlížeč fotek přes celou obrazovku */
+/* Fotka u závady: velké tlačítko, náhledy; samotné pole pro soubor je pod ním skryté, ale zůstává dostupné z klávesnice */
+.foto-pole { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.foto-input { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.foto-btn { cursor: pointer; }
+.foto-btn svg { width: 1.25rem; height: 1.25rem; }
+.foto-pole:focus-within .foto-btn { outline: 3px solid var(--primary); outline-offset: 2px; }
+.foto-nahledy { display: flex; flex-wrap: wrap; gap: .5rem; flex-basis: 100%; }
+.foto-nahledy:empty { display: none; }
+.foto-nahled { max-width: 100%; overflow-wrap: anywhere; font-weight: 400; }
+.foto-nahled img { display: block; width: 84px; height: 84px; object-fit: cover; border-radius: 14px; }
 /* Prohlížeč souborů na telefonu (app.js): lišta se Zavřít je vždy vidět a pod hodinami iPhonu */
 dialog.fv { box-sizing: border-box; border-radius: 0; box-shadow: none; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0c1110; color: #fff; overflow: hidden; }
 dialog.fv[open] { display: flex; flex-direction: column; }

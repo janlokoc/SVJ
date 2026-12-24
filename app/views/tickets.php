@@ -35,9 +35,9 @@ $faultHref = fn(array $r) => $r['type'] === 'dum' ? '#z' . $r['id'] : url('/byt/
       <?php endforeach ?>
     </fieldset>
     <?php endif ?>
-    <label>Popis <textarea name="body" rows="4" maxlength="5000" required placeholder="Např. Na chodbě ve 3. patře vchodu C nesvítí světlo."></textarea></label>
+    <label class="foto-pole" data-foto><span class="btn btn-ghost foto-btn"><?= icon('camera') ?> Vyfotit nebo přiložit</span> <small class="muted">(nepovinné, nejvýše 4 soubory)</small> <input class="foto-input" type="file" name="files[]" multiple accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" data-shrink></label>
+    <label>Popis <textarea name="body" rows="4" maxlength="5000" required data-koncept placeholder="Např. Na chodbě ve 3. patře vchodu C nesvítí světlo."></textarea></label>
     <?php if (function_exists('havarie_detect')) { $havKinds = []; require __DIR__ . '/ext/havarie/_box.php'; } ?>
-    <label>Fotografie <small class="muted">(nepovinné, nejvýše 4 soubory)</small> <input type="file" name="files[]" multiple accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" data-shrink></label>
     <?php if (user() && ai_resident_available()): ?>
     <details class="ai-offer"><summary>Pomoc AI s textem</summary>
       <?php $aiShow = true; $aiUrl = url('/ai-text'); $aiTarget = 'textarea[name=body]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; require __DIR__ . '/_ai_mini.php'; ?>
