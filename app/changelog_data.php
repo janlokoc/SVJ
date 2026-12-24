@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.23.11', 'date' => '2026-12-23', 'pending' => true, 'title' => 'Telefon: nabídky se zavřou stažením dolů', 'items' => [
+    ['version' => '2026.12.24.1', 'date' => '2026-12-24', 'title' => 'Telefon: nabídky se zavřou stažením dolů', 'items' => [
         ['fix', 'Nabídky, které na telefonu vyjíždějí odspodu, jdou zavřít stažením prstem dolů. Dosud reagovaly jen na klepnutí mimo.'],
     ]],
     ['version' => '2026.12.23.10', 'date' => '2026-12-23', 'title' => 'Telefon: menu nemizí a asistent má tlačítko na očích', 'items' => [
