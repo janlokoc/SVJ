@@ -1684,7 +1684,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       // Co je potřeba: záložky, Co web hlídá za Vás
       await admin.click('.kok-all a');
       check(admin.url().endsWith('/admin/autopilot'), 'tlačítko otevřelo Co je potřeba: ' + admin.url());
-      const tabs = (await admin.locator('.admin-tabs a').allTextContents()).map((x) => x.trim());
+      const tabs = (await admin.locator('.admin-tabs a').allTextContents()).map(bezCisla);
       check(tabs.join('|') === 'Co je potřeba|Rok výboru|Statistiky správy', 'záložky Co je potřeba, Rok výboru, Statistiky správy: ' + tabs.join('|'));
       check(await admin.locator('details.kok-watch[open]').count() === 0, 'Co web hlídá za Vás je zavřené');
       await admin.click('details.kok-watch > summary');
