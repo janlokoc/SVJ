@@ -27,6 +27,8 @@ final class DataDeletionPageTest extends TestCase
             $this->assertStringContainsString($label, $box, 'tlačítko/nadpis z návodu existuje');
         }
         $this->assertStringContainsString('Smazat účet', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/user_form.php'));
-        $this->assertStringNotContainsString('Apple', PLATFORM_DELETION);
+        foreach (['Apple', 'Facebook', 'Microsoft'] as $p) {
+            $this->assertStringNotContainsString($p, PLATFORM_DELETION, 'nabízí se jen Google');
+        }
     }
 }

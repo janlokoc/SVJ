@@ -33,7 +33,7 @@ final class OperatorTodoTest extends TestCase
         $this->assertFalse($items['sso-facebook']['ready']);
         $this->assertStringContainsString('app_id', $items['sso-facebook']['missing']);
         $this->assertTrue($items['isir']['ready']);
-        $this->assertSame(count(array_filter($items, fn($t) => !$t['ready'])), operator_todo_open());
+        $this->assertSame(count(array_filter($items, fn($t) => !$t['ready'] && !$t['parked'])), operator_todo_open());
     }
 
     public function testPageAndMenu(): void
@@ -46,7 +46,8 @@ final class OperatorTodoTest extends TestCase
         $html = (string) ob_get_clean();
         $this->assertStringContainsString('Co je potřeba zařídit', $html);
         $this->assertStringContainsString('Meta', $html);
-        $this->assertStringContainsString('/sso/callback/facebook', $html);
+        $this->assertStringContainsString('/sso/callback/google', $html);
+        $this->assertStringNotContainsString('/sso/callback/facebook', $html, 'zaparkované úkoly nejsou mezi čekajícími');
         $this->assertSame(['podpora', '/zarizeni'], [console_current('/zarizeni')[0], console_current('/zarizeni')[1][0]]);
         $this->assertSame('obsah', console_current('/sms')[0], 'SMS brána je v menu konzole');
     }
@@ -56,7 +57,18 @@ final class OperatorTodoTest extends TestCase
     {
         $this->assertStringContainsString("INSERT INTO platform_settings (key, value) VALUES ('beta_sso', 'on');", (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_lib.php'));
         $this->assertSame(['google', 'apple', 'facebook', 'microsoft'], array_keys(SSO_PROVIDERS));
-        $this->assertSame('Přihlášení přes Google, Microsoft a Facebook', BETA_FEATURES['sso'][0]);
+        $this->assertSame('Přihlášení přes Google', BETA_FEATURES['sso'][0]);
+        foreach (['sso-microsoft', 'sso-facebook', 'sso-apple'] as $k) {
+            $this->assertTrue(operator_todo()[$k]['parked'], $k . ': přidá se, až o to bude zájem (25. 12. 2026)');
+        }
+        $this->assertFalse(operator_todo()['sso-google']['parked']);
+        try {
+            pset_save('todo_parked_sso-apple', '0');
+            $this->assertFalse(operator_todo()['sso-apple']['parked'], 'tlačítko „Vrátit mezi čekající“ platí i pro ně');
+        } finally {
+            pq("DELETE FROM platform_settings WHERE key = 'todo_parked_sso-apple'");
+            pset('__reset');
+        }
     }
 
     /** SMS: „nastaveno“ až s vybranou bránou v konzoli a všemi jejími údaji; jinak stránka napíše, co přesně chybí. */
@@ -162,7 +174,7 @@ final class OperatorTodoTest extends TestCase
     /** Zaparkovaný úkol zmizí z čekajících i z počtu a je pod „Zobrazit zaparkované“; vrátit jde tlačítkem. */
     public function testParkingTask(): void
     {
-        $key = (string) array_key_first(array_filter(operator_todo(), fn($t) => !$t['ready']));
+        $key = (string) array_key_first(array_filter(operator_todo(), fn($t) => !$t['ready'] && !$t['parked']));
         $this->assertNotSame('', $key);
         $old = pset('todo_parked_' . $key);
         $root = dirname(__DIR__, 2);

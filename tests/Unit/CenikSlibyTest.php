@@ -64,6 +64,6 @@ final class CenikSlibyTest extends TestCase
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/credit/pricing_rows.php';
         $html = (string) ob_get_clean();
-        $this->assertMatchesRegularExpression('~Přihlášení přes Google, Microsoft a Facebook</strong></td>~', $html, 'spuštěné jen v tabulce, bez štítku');
+        $this->assertMatchesRegularExpression('~Přihlášení přes Google</strong></td>~', $html, 'spuštěné jen v tabulce, bez štítku');
     }
 }

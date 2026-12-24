@@ -2277,15 +2277,14 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Údaje vidí jen správci (obyvatel stránku neotevře); „Nehlídat a smazat“ osobu i její výsledky smazalo.');
     }
 
-    // ---------- Přihlášení přes Google, Microsoft a Facebook (Apple se nepodporuje) ----------
-    begin('prihlaseni-sso', 'Přihlášení na stránkách Googlu, Microsoftu a Facebooku jsme ověřit nemohli – jsou to cizí weby a ověřovací běh u nich nemá účty; místo nich se otevřela prázdná zkušební stránka. Ověřena je strana webu: tlačítka, přesměrování k poskytovateli se zabezpečením (state, PKCE), zrušené přihlášení, odmítnutí odkazu z cizího prohlížeče, zrušení propojení a Záznamy. Výměnu kódu za identitu, vyhledání účtu podle ověřeného e-mailu a dokončení propojení pokrývají unit testy se vzorovými odpověďmi poskytovatelů.');
+    // ---------- Přihlášení přes Google (další služby jsou připravené, ale nenabízejí se) ----------
+    begin('prihlaseni-sso', 'Přihlášení na stránce Googlu jsme ověřit nemohli – je to cizí web a ověřovací běh u něj nemá účet; místo ní se otevřela prázdná zkušební stránka. Ověřena je strana webu: tlačítka, přesměrování k poskytovateli se zabezpečením (state, PKCE), zrušené přihlášení, odmítnutí odkazu z cizího prohlížeče, zrušení propojení a Záznamy. Výměnu kódu za identitu, vyhledání účtu podle ověřeného e-mailu a dokončení propojení pokrývají unit testy se vzorovými odpověďmi poskytovatelů.');
     {
-      setCfg('sso', { google: { client_id: 'zkouska.apps.googleusercontent.com', client_secret: 'x' }, microsoft: { client_id: '00000000-0000-0000-0000-000000000001', client_secret: 'x' },
-        facebook: { app_id: '123', app_secret: 'x' } });
+      setCfg('sso', { google: { client_id: 'zkouska.apps.googleusercontent.com', client_secret: 'x' } });
       const anon = async () => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' }); await offline(ctx); const p = await ctx.newPage(); p.setDefaultTimeout(10000); return p; };
       const lp = await anon(); await lp.goto(T + '/prihlaseni');
       const btns = await lp.$$eval('.sso-btn', (x) => x.map((y) => y.textContent.trim()));
-      check(btns.join('|') === 'Přihlásit přes Google|Přihlásit přes Facebook|Přihlásit přes Microsoft', 'tlačítka pod formulářem: ' + btns);
+      check(btns.join('|') === 'Přihlásit přes Google', 'tlačítko pod formulářem: ' + btns);
       await lp.waitForTimeout(2200);   // úvodní pohyb přihlašovací obrazovky
       await shot(lp.locator('.auth-stage'), 'sso-1-prihlaseni.jpg', 1600);
       // Přesměrování k poskytovateli: adresu zachytíme z požadavku prohlížeče (cizí web se neotevře – prohlížeč ho nenajde).
@@ -2293,11 +2292,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const leave = async (page, re, click) => { const [r] = await Promise.all([page.waitForRequest(re), click()]); await page.waitForURL(/^chrome-error:/, { timeout: 8000 }).catch(() => {}); await page.waitForLoadState().catch(() => {}); return new URL(r.url()); };
       const au = await leave(lp, /^https:\/\/accounts\.google\.com\//, () => lp.click('.sso-google'));
       check(au.host === 'accounts.google.com' && au.searchParams.get('code_challenge_method') === 'S256' && !!au.searchParams.get('state') && au.searchParams.get('redirect_uri') === BASE + '/sso/callback/google', 'přesměrování na Google se state a PKCE: ' + au.href.slice(0, 120));
-      step('Na stránce Přihlášení jsou pod formulářem tlačítka Google, Microsoft a Facebook; tlačítko vede na stránku poskytovatele s ochranou state a PKCE (S256).');
+      step('Na stránce Přihlášení je pod formulářem tlačítko Google; vede na stránku poskytovatele s ochranou state a PKCE (S256).');
       await lp.goto(`${au.searchParams.get('redirect_uri')}?state=${encodeURIComponent(au.searchParams.get('state'))}&error=access_denied`);
       check((await flash(lp)).includes('Přihlášení přes Google jste zrušili') && lp.url().startsWith(T + '/prihlaseni'), 'zrušené přihlášení: zpráva na webu domu');
       // Cizí prohlížeč: odkaz pro dokončení přihlášení nikoho nepřihlásí.
-      const au2 = await leave(lp, /^https:\/\/login\.microsoftonline\.com\//, () => lp.click('.sso-microsoft'));
+      const au2 = await leave(lp, /^https:\/\/accounts\.google\.com\//, () => lp.click('.sso-google'));
       const other = await anon();
       await other.goto(`${au2.searchParams.get('redirect_uri')}?state=${encodeURIComponent(au2.searchParams.get('state'))}&code=x&error=access_denied`);
       check((await flash(other)).includes('platí 2 minuty a jen v prohlížeči, ve kterém jste přihlášení začali'), 'odkaz z cizího prohlížeče nikoho nepřihlásí: ' + await flash(other));
@@ -2306,9 +2305,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       // Můj účet: propojení.
       await owner.goto(T + '/muj-ucet#sso');
       const box = await text(owner, '#sso');
-      check(box.includes('Přihlášení přes další účty') && (await owner.locator('#sso button:has-text("Propojit účet")').count()) === 3, 'Můj účet: 3× Propojit účet');
-      const mu = await leave(owner, /^https:\/\/login\.microsoftonline\.com\//, () => owner.locator('#sso li', { hasText: 'Microsoft' }).locator('button:has-text("Propojit účet")').click());
-      check(mu.host === 'login.microsoftonline.com' && mu.pathname.startsWith('/common/') && !!mu.searchParams.get('code_challenge'), 'Propojit účet vede k přihlášení u Microsoftu');
+      check(box.includes('Přihlášení přes další účty') && (await owner.locator('#sso button:has-text("Propojit účet")').count()) === 1, 'Můj účet: Propojit účet');
+      const mu = await leave(owner, /^https:\/\/accounts\.google\.com\//, () => owner.locator('#sso li', { hasText: 'Google' }).locator('button:has-text("Propojit účet")').click());
+      check(mu.host === 'accounts.google.com' && !!mu.searchParams.get('code_challenge'), 'Propojit účet vede k přihlášení u Googlu');
       // Dokončené propojení (vzniká až po přihlášení u poskytovatele – to běh nemá) zapíšeme přímo, ať jde ověřit zobrazení a zrušení.
       run(`INSERT INTO user_sso (user_id, provider, subject, email, linked_at) VALUES ((SELECT id FROM users WHERE email = '${who.owner}'), 'google', '108234567890123456789', 'jana.vlastnikova@gmail.example', datetime('now'))`);
       await owner.goto(T + '/muj-ucet#sso');
@@ -2317,7 +2316,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await shot(owner.locator('#sso'), 'sso-2-ucet.jpg', 1400);
       await linked.locator('button:has-text("Zrušit propojení")').click();
       check((await flash(owner)).includes('Propojení s účtem Google je zrušené') && sql(`SELECT COUNT(*) FROM user_sso`) === '0', 'zrušení propojení');
-      step('Můj účet → Přihlášení přes další účty: u každého poskytovatele „Propojit účet“ (vede na jeho přihlášení); propojený účet má „Propojeno“ s e-mailem od poskytovatele a „Zrušit propojení“ ho zrušilo.');
+      step('Můj účet → Přihlášení přes další účty: u účtu Google „Propojit účet“ (vede na přihlášení u Googlu); propojený účet má „Propojeno“ s e-mailem od poskytovatele a „Zrušit propojení“ ho zrušilo.');
       await admin.goto(T + '/admin/zaznamy');
       const zz = await text(admin);
       check(zz.includes('Neúspěšné přihlášení přes další účet') && zz.includes('Zrušení propojení s dalším účtem'), 'Záznamy: přihlášení a propojení přes poskytovatele');

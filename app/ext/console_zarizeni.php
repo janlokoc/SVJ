@@ -16,7 +16,7 @@ if ($METHOD === 'POST' && preg_match('~^/zarizeni/hotovo/([a-z0-9-]+)$~', $PATH,
 // Zaparkovat (bez termínu) / vrátit mezi čekající; zaparkovaný úkol se nepočítá mezi čekající.
 if ($METHOD === 'POST' && preg_match('~^/zarizeni/parkovat/([a-z0-9-]+)$~', $PATH, $zm) && isset(OPERATOR_TODO_ADDED[$zm[1]])) {
     $back = post('undo') === '1';
-    pset_save('todo_parked_' . $zm[1], $back ? '' : '1');
+    pset_save('todo_parked_' . $zm[1], $back ? '0' : '1');
     flash($back ? 'Úkol je zpět mezi čekajícími.' : 'Úkol je zaparkovaný. Najdete ho pod „Zobrazit zaparkované“.', 'info');
     redirect($back ? '/zarizeni#' . $zm[1] : '/zarizeni');
 }

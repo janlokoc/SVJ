@@ -36,7 +36,7 @@ const HELP = [
     'neobvykla-spotreba-vody' => ['Neobvyklá spotřeba vody', 'Podle jakého pravidla web pozná únik vody z odečtů, kde se nastavuje práh a kdo dostane upozornění.', false, ['/admin/odecty/upozorneni', '/admin/odecty']],
     'profil-a-pasport-domu' => ['Profil domu, pasport a revize pro vlastníky', 'Co změní odpovědi Ano, Ne a Nevím v profilu domu, která data z pasportu web hlídá a s jakým předstihem a co uvidí vlastníci na stránce Revize domu.', false, ['/admin/revize/profil-domu', '/admin/revize/pasport-domu']],
     'stitky-na-zvonky' => ['Štítky na zvonky a schránky', 'Šablona v milimetrech, načatý arch, ruční přepsání jmen, souhlas obyvatel a kalibrace tiskárny.', false, ['/admin/jednotky/stitky', '/admin/jednotky']],
-    'prihlaseni-sso' => ['Přihlášení přes Google, Microsoft a Facebook', 'Přihlášení jedním kliknutím a propojení účtu na webu s účtem u Googlu, Microsoftu, Applu nebo Facebooku.', true, ['/muj-ucet'], ['sso']],
+    'prihlaseni-sso' => ['Přihlášení přes Google', 'Přihlášení jedním kliknutím a propojení účtu na webu s účtem Google.', true, ['/muj-ucet'], ['sso']],
 ];
 /** Je článek vidět? Články k funkcím beta programu jen tam, kde je funkce vidět. */
 function help_visible(string $slug): bool

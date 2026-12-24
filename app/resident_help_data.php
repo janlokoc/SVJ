@@ -29,6 +29,6 @@ return [
     '/revize-domu' => ['Přehled revizí a kontrol, které výbor pro dům hlídá: kdy proběhly naposledy a kdy je další termín.', []],
     '/muj-byt' => ['Přehled za Vaši jednotku: záloha a stav plateb, poslední odečty, vyúčtování a závady. Odtud se dostanete na podrobnosti.', []],
     '/byt' => ['Závady uvnitř Vašeho bytu (ne ve společných prostorách): píšete si o nich s vlastníkem nebo nájemníkem bytu. Výbor je nevidí.', []],
-    '/muj-ucet' => ['Jméno, e-mail, heslo, jazyk webu a upozornění. Tady si také zapnete přihlášení přes Google, Microsoft nebo Facebook a upozornění do telefonu.', ['upozorneni-do-telefonu', 'prihlaseni-sso']],
+    '/muj-ucet' => ['Jméno, e-mail, heslo, jazyk webu a upozornění. Tady si také zapnete přihlášení přes Google a upozornění do telefonu.', ['upozorneni-do-telefonu', 'prihlaseni-sso']],
     '/hlaseni' => ['Vaše hlášení podpoře webu (něco nefunguje nebo nápad). Odpověď uvidíte tady a přijde Vám e-mailem.', []],
 ];

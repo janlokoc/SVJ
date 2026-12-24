@@ -664,7 +664,7 @@ const PLATFORM_SEO_PAGES = [
     '/podminky' => ['0.2', 'Obchodní podmínky služby.'],
     '/ochrana-udaju' => ['0.2', 'Zásady ochrany osobních údajů.'],
     '/zpracovani-udaju' => ['0.2', 'Smlouva o zpracování osobních údajů pro weby společenství.'],
-    '/smazani-udaju' => ['0.2', 'Jak smazat své údaje: zrušení propojení s Facebookem, Googlem nebo Microsoftem a smazání účtu.'],
+    '/smazani-udaju' => ['0.2', 'Jak smazat své údaje: zrušení propojení s účtem Google a smazání účtu.'],
 ];
 /**
  * Hodnoty z formuláře Nastavení služby. Nastavení, které formulář neobsahuje (např. dřívější limity AI lim_*_ai –
@@ -1411,17 +1411,16 @@ function tenant_delete_storage(string $slug): void
 
 // ---------- Nastavení služby, registrace a předplatné ----------
 
-/* Veřejná stránka /smazani-udaju – návod ke smazání údajů (Facebook ji pro přihlášení vyžaduje jako „Data deletion instructions URL“). */
+/* Veřejná stránka /smazani-udaju – návod ke smazání údajů. Před zapnutím přihlášení přes Facebook sem doplnit i jeho postup (vyžaduje ho jako
+   „Data deletion instructions URL“; znění je v historii před 25. 12. 2026). */
 const PLATFORM_DELETION = <<<'TXT'
-## Přihlášení přes Facebook, Google nebo Microsoft
-Když se přihlašujete přes Facebook, Google nebo Microsoft, web si uloží jen identifikátor Vašeho účtu u dané služby a e-mail, který služba poslala. Nic dalšího (přátele, příspěvky, fotky) web nedostává.
+## Přihlášení přes Google
+Když se přihlašujete přes Google, web si uloží jen identifikátor Vašeho účtu u Googlu a e-mail, který Google poslal. Nic dalšího web nedostává.
 
 Propojení zrušíte sami:
 1. Přihlaste se na web svého domu (nebo do partnerského portálu).
 2. Otevřete **Můj účet** a sjeďte k části **Přihlášení přes další účty**.
-3. U dané služby klikněte na **Zrušit propojení**. Uložený identifikátor i e-mail se tím hned smažou.
-
-Propojení můžete zrušit i na straně služby: na Facebooku v **Nastavení a soukromí → Nastavení → Aplikace a weby** odeberte aplikaci Společný WEB. Na webu se pak už přes Facebook nepřihlásíte; uložený identifikátor smažete krokem 3 výše, nebo nám napište a smažeme ho my.
+3. U účtu Google klikněte na **Zrušit propojení**. Uložený identifikátor i e-mail se tím hned smažou.
 
 ## Smazání celého účtu na webu domu
 Údaje obyvatel webu domu spravuje společenství vlastníků (SVJ) – to je jejich správce, my jsme zpracovatel. O smazání účtu proto požádejte **výbor svého domu**: správce webu účet smaže v administraci (Uživatelé → účet → Smazat účet).
@@ -2979,7 +2978,7 @@ const PLANNED_FEATURES = [
     'katastr' => ['Hlídání změn v katastru', 'Web sám pozná, že se u jednotky změnil vlastník, a upozorní výbor.', 'všechny edice · plánovaný způsob: hlídání zdarma, 120 Kč za výpis jen když u jednotky probíhá řízení · do jeho spuštění 120 Kč za každou kontrolu listu vlastnictví', 'Hlídání katastru'],
     'insolvence' => ['Hlídání insolvencí a exekucí', 'Upozornění, když se vlastník ocitne v insolvenčním rejstříku, aby výbor stihl přihlásit pohledávku.', 'Standard i Premium · v ceně', 'Hlídání insolvencí'],
     'bankid' => ['Hlasování s bankovní identitou', 'Ověření hlasujícího přes banku pro rozhodnutí, kde záleží na průkaznosti.', 'z kreditu služeb · 19 Kč za ověřený hlas', 'Bankovní identita'],
-    'prihlaseni' => ['Přihlášení přes Google, Microsoft a Facebook', 'Obyvatelé se přihlásí účtem, který už mají, a nemusí si pamatovat další heslo.', 'všechny edice · v ceně', 'Přihlášení přes Google'],
+    'prihlaseni' => ['Přihlášení přes Google', 'Obyvatelé se přihlásí účtem, který už mají, a nemusí si pamatovat další heslo.', 'všechny edice · v ceně', 'Přihlášení přes Google'],
     'banky-api' => ['Přímé napojení dalších bank', 'Pohyby z účtu u České spořitelny, KB, ČSOB, Raiffeisenbank nebo MONETA se budou stahovat samy, jako dnes u Fio.', 'Premium · v ceně, bez poplatků za platbu', 'Napojení dalších bank'],
     'ocr' => ['Hledání i v naskenovaných dokumentech', 'Web přečte text i z naskenovaných PDF a fotek, takže je najde hledání i AI pomocník.', 'všechny edice · v ceně', 'Hledání ve skenech'],
     'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'všechny edice · zdarma', 'Mobilní aplikace'],
@@ -3050,10 +3049,10 @@ const PLANNED_DETAILS = [
         'note' => 'Zatím jen zvažujeme: záleží na tom, kdy a za jakých podmínek stát umožní ověřování přes svou peněženku i soukromým službám. Když Vás funkce zajímá, dejte nám vědět tlačítkem níže.',
     ],
     'prihlaseni' => [
-        'lead' => 'Přihlášení jedním klepnutím účtem Google, Microsoft nebo Facebook.',
+        'lead' => 'Přihlášení jedním klepnutím účtem Google.',
         'problem' => 'Obyvatelé web otevírají párkrát do roka a heslo si nepamatují. Pak volají výboru, posílají si nové heslo a část z nich to vzdá – a oznámení, dokumenty i hlasování jim unikají.',
-        'how' => ['Obyvatel si v Mém účtu jednou propojí svůj účet Google, Microsoft nebo Facebook.', 'Příště klepne na „Přihlásit přes Google“ (nebo Microsoft, Facebook) a je přihlášený, bez hesla.', 'Propojit jde jen účet, který na webu domu už existuje – nikdo cizí se tak do webu nedostane.', 'Propojení jde kdykoli zrušit a přihlašovat se zase heslem.'],
-        'note' => 'Ve všech edicích v ceně. Od Googlu, Microsoftu ani Facebooku web nepřebírá nic kromě jména a e-mailu.',
+        'how' => ['Obyvatel si v Mém účtu jednou propojí svůj účet Google.', 'Příště klepne na „Přihlásit přes Google“ a je přihlášený, bez hesla.', 'Propojit jde jen účet, který na webu domu už existuje – nikdo cizí se tak do webu nedostane.', 'Propojení jde kdykoli zrušit a přihlašovat se zase heslem.'],
+        'note' => 'Ve všech edicích v ceně. Od Googlu web nepřebírá nic kromě jména a e-mailu.',
     ],
     'banky-api' => [
         'lead' => 'Platby z účtu u jakékoli velké banky se spárují samy, bez nahrávání výpisů.',

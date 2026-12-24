@@ -26,6 +26,8 @@ const OPERATOR_TODO_ADDED = [
 ];
 /** Úkoly s nejvyšší prioritou (rozhodnutí provozovatele): v seznamu jsou vždy nahoře, se štítkem. */
 const OPERATOR_TODO_PRIORITY = [];
+/** Zaparkované od začátku: další přihlašovací služby se přidají, až o ně bude zájem (rozhodnutí provozovatele 25. 12. 2026). Vrátit jdou tlačítkem. */
+const OPERATOR_TODO_PARKED = ['sso-microsoft', 'sso-facebook', 'sso-apple'];
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
 function operator_todo(): array
 {
@@ -92,7 +94,8 @@ function operator_todo(): array
         $stage = $beta !== '' && function_exists('beta_stage') ? beta_stage($beta) : '';
         $manual = in_array($key, OPERATOR_TODO_MANUAL, true);
         $added = OPERATOR_TODO_ADDED[$key] ?? '';
-        $parked = !$ready && pset('todo_parked_' . $key, '') === '1';   // zaparkovaný úkol bez termínu, dokud ho provozovatel nevrátí
+        $park = pset('todo_parked_' . $key);
+        $parked = !$ready && ($park === '1' || ($park === '' && in_array($key, OPERATOR_TODO_PARKED, true)));   // zaparkovaný úkol bez termínu, dokud ho provozovatel nevrátí
         $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual', 'added', 'parked')
             + ['priority' => in_array($key, OPERATOR_TODO_PRIORITY, true)];
     }
