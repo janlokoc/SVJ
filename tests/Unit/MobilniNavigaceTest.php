@@ -311,6 +311,16 @@ final class MobilniNavigaceTest extends TestCase
     }
 
     /** „Nevím, jak se dostat zpět tam, kde jsem byl“ (24. 12. 2026): šipka zpět je v hlavičce webu i administrace, ne jen na některých stránkách. */
+    /** Hlášení 24. 12. 2026: ověření návodu a odkazy splývaly s barevným pásem záhlaví. */
+    public function testNothingUnreadableInColouredHeader(): void
+    {
+        $css = (string) file_get_contents($this->root() . '/assets/ds-app.css') . file_get_contents($this->root() . '/assets/ds-dum.css');
+        $this->assertSame(2, substr_count($css, '.page > .page-head a:not(.btn, .page-help-body a) { color: inherit; }'), 'každý odkaz v pásu, ne jen v úvodním odstavci');
+        $art = (string) file_get_contents($this->root() . '/app/views/help/article.php');
+        $this->assertGreaterThan(strpos($art, 'class="prose help-body"'), strpos($art, 'help-verified'), 'ověření je až za návodem');
+        $this->assertStringContainsString("e(\$verified['note'])", $art, 'co ověřené není, v návodu zůstává');
+    }
+
     public function testBackArrowInHeader(): void
     {
         [$out, $up] = page_back('<div class="page"><p class="crumbs no-print"><a href="/admin/ukoly">← Úkoly</a></p><h1>Úkol</h1></div>');

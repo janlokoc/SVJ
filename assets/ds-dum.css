@@ -123,7 +123,7 @@ body:not(.in-admin) .page > .page-head .lead { color: var(--band-muted); margin:
 body:not(.in-admin) .page > .page-head :is(.eyebrow, .post-meta, .hint, .muted) { color: var(--band-muted); }
 body:not(.in-admin) .page > .page-head > :is(p, .post-meta):not(.lead, .crumbs) { margin: .7rem 0 0; }
 body:not(.in-admin) .page > .page-head > :is(.eyebrow, .post-meta):has(+ h1), body:not(.in-admin) .page > .page-head > :is(.eyebrow, .post-meta):has(+ .page-title-row) { margin: 0 0 .6rem; }
-body:not(.in-admin) .page > .page-head :is(.lead, .crumbs, .eyebrow, .post-meta, .hint) a { color: inherit; }
+body:not(.in-admin) .page > .page-head a:not(.btn, .page-help-body a) { color: inherit; }   /* každý odkaz: barva odkazů je barva pásu, nebyl by vidět */
 body:not(.in-admin) .page > .page-head .crumbs { margin: 0 0 .9rem; font-size: .97rem; }
 body:not(.in-admin) .page > .page-head .crumbs a { color: var(--band-muted); }
 body:not(.in-admin) .page > .page-head .crumbs a:hover { color: var(--band-ink); }

@@ -64,7 +64,7 @@
   .in-admin:has(> .app-bar) .page > .page-head::before { content: ""; position: absolute; z-index: -1; inset-block: 0; left: 50%; width: 100vw; margin-left: -50vw; background: linear-gradient(100deg, var(--band), var(--band-2)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--band-cut)), 0 100%); }
   .in-admin:has(> .app-bar) .page > .page-head h1 { color: inherit; font-size: clamp(1.9rem, 1.4rem + 2.6vw, 2.6rem); margin: 0; }
   .in-admin:has(> .app-bar) .page > .page-head :is(.lead, .hint, .muted, .eyebrow, .post-meta) { color: var(--band-muted); }
-  .in-admin:has(> .app-bar) .page > .page-head :is(.lead, .hint, .eyebrow) a { color: inherit; }
+  .in-admin:has(> .app-bar) .page > .page-head a:not(.btn, .page-help-body a) { color: inherit; }   /* každý odkaz: barva odkazů je barva pásu, nebyl by vidět */
   .in-admin:has(> .app-bar) .page > .page-head .btn { background: var(--band-ink); border-color: var(--band-ink); color: var(--band); }
   .in-admin:has(> .app-bar) .page > .page-head .btn-ghost { background: transparent; color: var(--band-ink); border-color: color-mix(in srgb, var(--band-ink) 50%, transparent); }
   .in-admin:has(> .app-bar) .page > .page-head .page-help-q { background: color-mix(in srgb, var(--band-ink) 16%, transparent); color: var(--band-ink); }
