@@ -97,6 +97,8 @@ final class SeoTest extends TestCase
         $t = platform_llms_txt();
         $this->assertStringContainsString('## Co umí umělá inteligence (AI)', $t, 'AI asistent se dozví, co AI ve webu domu dělá');
         $this->assertStringContainsString('/umela-inteligence', $t);
+        $this->assertStringContainsString('zdarma, bez časového omezení (správci webu ' . plan_limit_of('free', 'admins') . ', shromáždění a hlasování ročně ' . plan_limit_of('free', 'polls') . ', účty obyvatel ' . plan_limit_of('free', 'users'), $t, 'limity z platného ceníku');
+        $this->assertStringContainsString('účty obyvatel bez omezení', $t);
         $this->assertStringStartsWith('# ', $t);
         $this->assertStringContainsString('Standard: ' . number_format(edition_price('standard'), 0, ',', ' ') . ' Kč za rok', $t);
         $this->assertStringContainsString('Zdarma: zdarma, bez časového omezení', $t);
