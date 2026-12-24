@@ -12,7 +12,8 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.24.2', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Telefon: nový záznam vždy pod tlačítkem +', 'items' => [
+    ['version' => '2026.12.24.2', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Telefon: šipka zpět a nový záznam vždy pod tlačítkem +', 'items' => [
+        ['fix', 'Na telefonu je v hlavičce šipka zpět, která Vás vrátí na stránku, ze které jste přišli. Dosud byla jen na některých stránkách.'],
         ['fix', 'V Plánu oprav, Schůzích výboru, Vyúčtování, Fotogalerii, Skupinách příjemců a na dalších stránkách se na telefonu nový záznam přidává tlačítkem + ve spodní liště jako jinde.'],
         ['fix', 'Výbor založí anketu, aktualitu, termín, fakturu a další záznamy tlačítkem + i ze stránek, které vidí obyvatelé.'],
     ]],

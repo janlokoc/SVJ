@@ -425,6 +425,42 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   });
 })();
 
+// Šipka zpět v hlavičce na telefonu: vrátí na stránku, ze které člověk přišel. Web na ploše telefonu nemá tlačítko prohlížeče.
+// Cesta je v paměti karty (sessionStorage): stránka je v ní jednou, takže filtr, uložení ani návrat nevytvoří smyčku; úvod ji začne znovu.
+(() => {
+  const link = document.querySelector('[data-zpet]');
+  const KEY = 'cesta';
+  if (!link) return;
+  const read = () => { try { const s = JSON.parse(sessionStorage.getItem(KEY) || '[]'); return Array.isArray(s) ? s.filter((u) => typeof u === 'string' && u[0] === '/' && u[1] !== '/') : []; } catch (e) { return []; } };
+  const save = (s) => { try { sessionStorage.setItem(KEY, JSON.stringify(s.slice(-30))); } catch (e) { /* bez paměti zůstane odkaz na nadřazenou stránku */ } };
+  const path = (u) => u.split('?')[0].replace(/(.)\/$/, '$1');
+  if (document.querySelector('.auth-stage')) { save([]); return; }   // po odhlášení nenabízet stránky, které už neotevře
+  const up = link.hidden ? '' : link.getAttribute('href');
+  let prev = '', jumped = false;
+  const set = () => {
+    const here = location.pathname + location.search;
+    let s = read();
+    const i = s.findIndex((u) => path(u) === path(here));
+    if (i >= 0) s = s.slice(0, i);
+    else if (s.length && /\/(nov[yae]|svolat)$/.test(path(s[s.length - 1])) && link.dataset.sent !== undefined) s.pop();
+    if (path(here) === path(link.dataset.home)) s = [];
+    prev = s[s.length - 1] || '';
+    s.push(here); save(s);
+    link.hidden = !prev && !up;
+    link.setAttribute('href', prev || up || link.dataset.home);
+  };
+  // Vyplněný formulář „Nový…“ se po uložení přeskočí – šipka vede tam, odkud ho člověk otevřel.
+  try { if (sessionStorage.getItem(KEY + '-odeslano')) { link.dataset.sent = ''; sessionStorage.removeItem(KEY + '-odeslano'); } } catch (e) { /* nic */ }
+  document.addEventListener('submit', (e) => { if (e.target.method === 'post') { try { sessionStorage.setItem(KEY + '-odeslano', '1'); } catch (x) { /* nic */ } } });
+  set();
+  addEventListener('pageshow', (e) => { if (e.persisted) { delete link.dataset.sent; set(); } });
+  addEventListener('hashchange', () => { jumped = true; });
+  link.addEventListener('click', (e) => {
+    if (!prev || jumped || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (document.referrer.split('#')[0] === location.origin + prev && history.length > 1) { e.preventDefault(); history.back(); }   // i s posunem stránky
+  });
+})();
+
 // Nabídky spodní lišty na telefonu (app/views/_app_nav.php) jsou prvky popover; starší prohlížeč je otevře třídou.
 (() => {
   const sheets = [...document.querySelectorAll('.app-sheet')];

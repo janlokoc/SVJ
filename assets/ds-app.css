@@ -31,6 +31,10 @@
   .app-set svg { width: 23px; height: 23px; }
   body:has(> .app-bar) .search-quick { display: none !important; }
   .app-set.app-search { margin-right: -.1rem; }
+  /* Šipka zpět je na místě loga; název domu vedle ní dál vede na úvod */
+  .app-zpet[hidden] { display: none; }
+  .app-zpet svg { transform: rotate(90deg) translateY(1px); }
+  .app-zpet:not([hidden]) + :is(.brand, .admin-brand, .house-switch) :is(.brand-mark, .brand-logo) { display: none; }
   /* Hledá se jen lupou nahoře; pole na stránce zůstává, jen když společné hledání totéž nenajde (výběry ve formulářích, archiv odeslaných) */
   body:has(> .app-bar) :is(.doc-filter:not(.is-used), .table-filter, .table-tools input[type=search]) { display: none; }
   body:has(> .app-bar) .brand-text strong { font-size: 1rem; }   /* vedle dvou ikon se delší název domu vejde na řádek */
@@ -73,6 +77,10 @@
   .in-admin:has(> .app-bar) .page > .crumbs:first-child:has(+ .page-head) a { color: var(--band-muted); }
   .in-admin:has(> .app-bar) .page > .crumbs:first-child + .page-head { padding-top: .5rem; }
   .in-admin:has(> .app-bar) .page > .crumbs:first-child + .page-head::before { top: -2.75rem; }
+  /* Odkaz „← …“ na stránce zastoupí šipka v hlavičce */
+  body:has(.app-zpet) :is(.zpet-up, .crumbs-up) { display: none; }
+  body:has(.app-zpet) .page > .crumbs-up:first-child:has(+ .page-head) { display: block; height: .75rem; overflow: hidden; visibility: hidden; }
+  body:has(.app-zpet) .page > .crumbs-up:first-child + .page-head::before { top: -.75rem; }
   /* Šipka u nadpisu: ostatní stránky oblasti */
   .app-pick { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--surface-2); color: var(--ink); cursor: pointer; }
   .app-pick svg { width: 22px; height: 22px; }

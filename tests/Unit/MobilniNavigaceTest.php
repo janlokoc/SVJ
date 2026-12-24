@@ -306,6 +306,27 @@ final class MobilniNavigaceTest extends TestCase
         return $all;
     }
 
+    /** „Nevím, jak se dostat zpět tam, kde jsem byl“ (24. 12. 2026): šipka zpět je v hlavičce webu i administrace, ne jen na některých stránkách. */
+    public function testBackArrowInHeader(): void
+    {
+        [$out, $up] = page_back('<div class="page"><p class="crumbs no-print"><a href="/admin/ukoly">← Úkoly</a></p><h1>Úkol</h1></div>');
+        $this->assertSame('/admin/ukoly', $up);
+        $this->assertStringContainsString('<p class="crumbs crumbs-up no-print"><a class="zpet-up" href="/admin/ukoly">← Úkoly</a></p>', $out);
+        [$out, $up] = page_back('<p class="crumbs"><a class="btn" href="/admin/revize">← Revize</a> · <a href="/admin/revize/nalezy">Nálezy</a></p>');
+        $this->assertSame('/admin/revize', $up);
+        $this->assertSame('<p class="crumbs"><a class="zpet-up btn" href="/admin/revize">← Revize</a><span class="zpet-up"> · </span><a href="/admin/revize/nalezy">Nálezy</a></p>', $out, 'další odkaz v řádku zůstává vidět');
+        foreach (['<a href="/admin/autopilot/rok?r=2025">← 2025</a>', '<a href="' . url('/admin/vzory') . '?vse=1">← Všechny vzory</a>'] as $same) {
+            $this->assertSame([$same, ''], page_back($same, '/admin/vzory'), 'listování a jiná část téže stránky zůstává');
+        }
+        $this->assertSame(['<h1>Přehled</h1>', ''], page_back('<h1>Přehled</h1>'));
+        $this->assertStringContainsString(' hidden>', page_back_button('/admin', ''));
+        $this->assertStringNotContainsString(' hidden>', page_back_button('/admin', '/admin/ukoly'));
+        $this->assertStringNotContainsString('data-back', page_back_button('/admin', ''), 'data-back obsluhuje jiný skript – couvalo by se dvakrát');
+        $layout = (string) file_get_contents($this->root() . '/app/views/layout.php');
+        $this->assertStringContainsString("page_back_button(url('/admin'), \$backUp)", $layout);
+        $this->assertStringContainsString("page_back_button(url('/'), \$backUp)", $layout);
+    }
+
     /** Nabídka s úchytem jede za prstem; pasivní posluchač by na iPhonu gesto přenechal posouvání stránky (hlášení 23. 12. 2026). */
     public function testSheetFollowsFinger(): void
     {

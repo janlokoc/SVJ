@@ -2102,6 +2102,32 @@ function page_create(string $content): array
     }
     return [$content, $items];
 }
+/**
+ * Šipka zpět v hlavičce na telefonu (hlášení 24. 12. 2026: „nevím, jak se dostat zpět tam, kde jsem byl“): vede na předchozí stránku,
+ * kterou si pamatuje prohlížeč (assets/app.js). Kdo přišel rovnou (z e-mailu), toho vrátí na nadřazenou stránku z odkazu „← …“ na stránce.
+ * Vrací [obsah, adresa nadřazené stránky nebo '']. Odkazy „← …“ dostanou třídu zpet-up a na telefonu je šipka zastoupí, ať nejsou dvě;
+ * výjimkou je listování po letech („← 2025“) a odkaz na jinou část téže stránky ($path).
+ */
+function page_back(string $content, string $path = ''): array
+{
+    $up = '';
+    $out = preg_replace_callback('~<a ([^>]*?)href="([^"]*)"([^>]*)>\s*←\s*([^<]*)</a>(\s*·\s*)?~u', function (array $m) use (&$up, $path): string {
+        if (preg_match('~^\d{4}\s*$~', $m[4]) || ($path !== '' && explode('#', explode('?', $m[2])[0])[0] === url($path))) {
+            return $m[0];
+        }
+        $up = $up !== '' ? $up : $m[2];
+        $attr = $m[1] . 'href="' . $m[2] . '"' . $m[3];
+        $attr = preg_match('~\bclass="~', $attr) ? preg_replace('~\bclass="~', 'class="zpet-up ', $attr, 1) : 'class="zpet-up" ' . $attr;
+        return '<a ' . $attr . '>← ' . $m[4] . '</a>' . (isset($m[5]) ? '<span class="zpet-up">' . $m[5] . '</span>' : '');
+    }, $content);
+    $out = is_string($out) ? $out : $content;
+    $one = preg_replace('~<p class="crumbs([^"]*)">(\s*<a class="zpet-up"[^>]*>[^<]*</a>\s*</p>)~u', '<p class="crumbs crumbs-up$1">$2', $out);
+    return [is_string($one) ? $one : $out, $up];
+}
+function page_back_button(string $home, string $up): string
+{
+    return '<a class="app-set app-zpet" href="' . ($up !== '' ? $up : $home) . '" data-zpet data-home="' . $home . '" aria-label="Zpět" title="Zpět"' . ($up === '' ? ' hidden' : '') . '>' . icon('chevron') . '</a>';
+}
 function page_help_attach(string $content, string $help): string
 {
     if ($help === '') {

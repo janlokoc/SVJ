@@ -97,6 +97,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 </head>
 <?php $jsLang = page_translatable() ? current_lang() : 'cs'; /* texty, které doplňuje až skript (assets/app.js), v jazyce stránky */ ?>
 <body<?= $inAdmin ? ' class="in-admin"' : '' ?> data-sending="<?= e(trim(t('Odesílám…', $jsLang))) ?>" data-offline-msg="<?= e(trim(t('Nejste připojeni k internetu. Co jste napsali, zůstává ve formuláři – odešlete to, až se připojení vrátí.', $jsLang))) ?>" data-offline-bar="<?= e(trim(t('Bez připojení k internetu – zobrazená stránka nemusí být aktuální.', $jsLang))) ?>" data-copied="<?= e(trim(t('Zkopírováno', $jsLang))) ?>" data-copy-select="<?= e(trim(t('Označeno – zkopírujte', $jsLang))) ?>" data-pw-show="<?= e(trim(t('Zobrazit heslo', $jsLang))) ?>" data-pw-hide="<?= e(trim(t('Skrýt heslo', $jsLang))) ?>" data-to-top="<?= e(trim(t('Nahoru', $jsLang))) ?>">
+<?php [$content, $backUp] = page_back($content, $path); ?>
 <?= staging_bar() ?>
 <?= support_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -105,6 +106,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?php if ($inAdmin): ?>
 <header class="admin-top">
   <div class="admin-top-row">
+    <?= page_back_button(url('/admin'), $backUp) ?>
     <?php $brandMark = site_logo_used() !== '' ? '<img class="brand-logo" src="' . url('/logo') . '?v=' . e(substr(site_logo_used(), 0, 8)) . '" alt="">'
         : '<svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>';
     /* Pracovník správcovské firmy: název domu je přepínač mezi domy firmy (vstup do druhého domu jde přes partnerský portál). */
@@ -160,6 +162,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?php else: ?>
 <header class="site-header">
   <div class="wrap header-row">
+    <?= page_back_button(url('/'), $backUp) ?>
     <a class="brand" href="<?= url('/') ?>" aria-label="<?= e(site('name')) ?> – úvodní stránka">
       <?php if (site_logo_used() !== ''): ?><img class="brand-logo" src="<?= url('/logo') ?>?v=<?= e(substr(site_logo_used(), 0, 8)) ?>" alt="">
       <?php else: ?>      <svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg><?php endif ?>
