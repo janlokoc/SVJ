@@ -231,7 +231,7 @@ return [
         'Obnovte tuto stránku a v Beta programu zapněte přihlášení.',
     ], "'sso' => [\n    'google' => [ … ],   // co už tam máte\n    'facebook' => ['app_id' => '…', 'app_secret' => '…'],\n],", 'zdarma', 'sso', '/sso/callback/facebook'],
     'sso-apple' => ['Přihlášení přes Apple', 'Přihlášení účtem Apple. Tlačítko je připravené a ukáže se samo, až budou v config.php všechny údaje. Není nutné: na iPhonu se dá přihlásit i obličejem nebo otiskem bez účtu Apple.', [
-        'Potřebujete placené členství Apple Developer Program (developer.apple.com/programs; roční poplatek, aktuální cenu ověřte tamtéž).',
+        'Potřebujete placené členství Apple Developer Program (developer.apple.com/programs; 99 USD ročně, ověřeno 24. 12. 2026). Vlastní aplikaci psát nemusíte. Bezplatný vývojářský účet nestačí a výjimka z poplatku je jen pro neziskové organizace, školy a úřady.',
         'V „Certificates, Identifiers & Profiles → Identifiers“ založte App ID a u něj zapněte „Sign in with Apple“.',
         'Tamtéž založte Services ID (např. cz.spolecnyweb.prihlaseni), zapněte „Sign in with Apple“ a v nastavení vyplňte doménu webu a do „Return URLs“ návratovou adresu níže.',
         'V „Keys“ vytvořte klíč se zapnutým „Sign in with Apple“ a stáhněte soubor AuthKey_….p8. Stáhnout jde jen jednou.',

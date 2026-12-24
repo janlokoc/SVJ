@@ -471,6 +471,14 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     };
     s.addEventListener('touchend', end); s.addEventListener('touchcancel', end);
   });
+  // „Na této stránce“ v nabídce +: formulář uvnitř stránky (details.add-form) se rozbalí a stránka na něj sjede.
+  document.querySelectorAll('#app-novy a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const d = document.getElementById(a.getAttribute('href').slice(1));
+    if (!d) return;
+    e.preventDefault(); d.open = true;
+    const s = a.closest('.app-sheet'); if (s.hidePopover) s.hidePopover(); else s.classList.remove('is-open');
+    d.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
+  }));
   // Lupa v záhlaví: pole dostane kurzor hned; při psaní nabídne stránky z nabídky Vše, odeslání prohledá celý web.
   const find = document.querySelector('[data-app-find]');
   if (!find) return;

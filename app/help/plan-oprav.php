@@ -9,7 +9,7 @@
 <p class="callout">Údaje z účetnictví si přinášíte zvenku – web je nekontroluje. Příspěvky za měsíc, ke kterému stav platí, považuje za už započtené.</p>
 
 <h2>2. Přidejte plánované opravy</h2>
-<p>V části <strong>Plánované opravy</strong> klikněte na <strong>+ Přidat opravu</strong> a zadejte název, rok, odhad nákladů, prioritu a stav. Hotové opravy se do výhledu nepočítají; nehotové opravy z minulých let se počítají do prvního roku výhledu.</p>
+<p>V části <strong>Plánované opravy</strong> klikněte na <strong>+ Přidat opravu</strong> (na telefonu tlačítko <strong>+</strong> ve spodní liště) a zadejte název, rok, odhad nákladů, prioritu a stav. Hotové opravy se do výhledu nepočítají; nehotové opravy z minulých let se počítají do prvního roku výhledu.</p>
 <?= help_fig('plan-oprav-1-vyhled.jpg', 'Výhled fondu: roky v mínusu jsou zvýrazněné a nad grafem je potřebné zvýšení příspěvků.') ?>
 
 <h2>3. Čtěte výhled</h2>

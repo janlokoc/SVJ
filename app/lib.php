@@ -2078,6 +2078,7 @@ function chips_sheet(string $content): string
 /**
  * Tlačítka „+ …“ v záhlaví stránky administrace: [obsah s označenými tlačítky (btn-create), [[adresa, název], …]].
  * Na telefonu je v záhlaví nahradí tlačítko + ve spodní liště, které je nabídne jako první (app/views/_app_nav.php).
+ * Totéž platí pro sbalený formulář uvnitř stránky: <details class="… add-form" id="…"><summary>+ Název</summary>.
  */
 function page_create(string $content): array
 {
@@ -2088,6 +2089,11 @@ function page_create(string $content): array
             return '<a class="' . $m[1] . ' btn-create" href="' . $m[2] . '"' . $m[3] . '>+ ' . $m[4] . '</a>';
         }, $head[0]);
     }, $content, 1);
+    $content = is_string($out) ? $out : $content;
+    $out = preg_replace_callback('~(<details class="[^"]*\badd-form\b[^"]*" id="([a-z0-9-]+)"[^>]*><summary>(?:<strong>)?)\+ ([^<]+)~', function (array $m) use (&$items): string {
+        $items[] = ['#' . $m[2], trim($m[3])];
+        return $m[1] . '<span><span class="add-plus">+ </span>' . $m[3] . '</span>';   // jeden obal: summary je flex a rozhodil by + od názvu
+    }, $content);
     return [is_string($out) ? $out : $content, $items];
 }
 function page_help_attach(string $content, string $help): string

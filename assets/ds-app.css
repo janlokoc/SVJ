@@ -48,6 +48,9 @@
   body:has(> .app-bar) > .festive-lights i::before { background: color-mix(in srgb, var(--band-ink) 60%, var(--band)); }
 
   /* Rychlé akce Přehledu a tlačítka „+ …“ v záhlaví stránek nahrazuje tlačítko + (nabídne je první, page_create) */
+  /* Sbalený formulář „+ Přidat…“ uvnitř stránky se na telefonu otevírá také tlačítkem +; otevřený zůstává vidět */
+  body:has(.app-plus) :is(.add-form:not([open]), .add-plus) { display: none; }
+  .add-form { scroll-margin-top: calc(76px + env(safe-area-inset-top, 0px)); }
   body:has(.app-plus) :is(.dsh-actions, .btn-create, .page-head :is(p, .actions):has(> .btn-create):not(:has(> :not(.btn-create)))) { display: none; }
 
   /* Pruh s nadpisem i v administraci */

@@ -50,7 +50,7 @@ $thisYear = (int) date('Y'); ?>
       <ul><?php foreach (MODF_NZU_CHECKLIST as $c): ?><li><?= e($c) ?></li><?php endforeach ?></ul>
       <p class="hint">Podle podkladů Státního fondu životního prostředí ke dni <?= e(cz_date(MODF_NZU_CHECKED)) ?>. Podmínky programu se mění – aktuální znění vždy ověřte na <a href="<?= e(MODF_NZU_URL) ?>" rel="noopener" target="_blank">novazelenausporam.cz</a>.</p>
     </details>
-    <details class="modf-add"<?= $repairForm['title'] !== '' ? ' open' : '' ?>><summary>+ Přidat opravu</summary>
+    <details class="modf-add add-form" id="pridat-opravu"<?= $repairForm['title'] !== '' ? ' open' : '' ?>><summary>+ Přidat opravu</summary>
       <form method="post" action="<?= url('/admin/plan-oprav') ?>" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="repair">
         <?php $r = $repairForm; require __DIR__ . '/_repair_fields.php'; ?>
         <div class="actions"><button class="btn" type="submit">Přidat do plánu</button></div></form></details>

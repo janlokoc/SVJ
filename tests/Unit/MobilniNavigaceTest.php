@@ -180,6 +180,16 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('<a class="btn btn-create" href="/admin/jednotky/nova" title="t">+ Nová jednotka</a>', $out);
         $this->assertSame(1, substr_count($out, 'btn-create'));
         $this->assertSame(['<h1>Bez záhlaví</h1>', []], page_create('<h1>Bez záhlaví</h1>'));
+        // Sbalený formulář uvnitř stránky (hlášení 24. 12. 2026: Plán oprav, „+ Přidat opravu“) patří pod + také.
+        [$out, $items] = page_create('<h1>Plán</h1><details class="card add-form" id="pridat" open><summary><strong>+ Přidat opravu</strong></summary></details>');
+        $this->assertSame([['#pridat', 'Přidat opravu']], $items);
+        $this->assertStringContainsString('<strong><span><span class="add-plus">+ </span>Přidat opravu</span></strong>', $out);
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root() . '/app/views', \FilesystemIterator::SKIP_DOTS)) as $f) {
+            if (preg_match('~/views/(admin|ext)/~', (string) $f)) {
+                $src = (string) preg_replace('~<\?.*?\?>~s', '', (string) file_get_contents((string) $f));
+                $this->assertCount(preg_match_all('~<summary[^>]*>\s*(?:<strong>)?\+ ~', $src), array_filter(page_create($src)[1], fn($i) => str_starts_with($i[0], '#')), $f . ': „+ …“ v rozbalovacím formuláři potřebuje class="… add-form" a id');
+            }
+        }
         // Každé tlačítko „+ …“ v záhlaví má tvar, který page_create pozná – jinak by na telefonu zůstalo dvakrát.
         $n = 0;
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root() . '/app/views', \FilesystemIterator::SKIP_DOTS)) as $f) {

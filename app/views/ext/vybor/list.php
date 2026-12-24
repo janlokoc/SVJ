@@ -17,7 +17,7 @@
   <?php endif ?>
 
   <?php if (!$ro): ?>
-  <details class="card cm-new"<?= $errors || !$upcoming ? ' open' : '' ?>><summary><strong>+ Nová schůze výboru</strong></summary>
+  <details class="card cm-new add-form" id="nova-schuze"<?= $errors || !$upcoming ? ' open' : '' ?>><summary><strong>+ Nová schůze výboru</strong></summary>
     <form method="post" action="<?= url('/admin/schuze-vyboru/nova') ?>" class="form">
       <?= csrf_field() ?>
       <label>Název <input type="text" name="title" value="<?= e($f['title']) ?>" maxlength="200"></label>
