@@ -987,6 +987,7 @@ return [
     'AI asistent' => 'Trợ lý AI',
     'odpovídá podle dokumentů domu' => 'trả lời dựa trên tài liệu của tòa nhà',
     'Dobrý den, {}. Zeptejte se na cokoli o domě – odpovím podle stanov, domovního řádu, dokumentů a oznámení na webu a ukážu, odkud odpověď mám.' => 'Xin chào {}. Hãy hỏi bất cứ điều gì về tòa nhà – tôi sẽ trả lời dựa trên điều lệ, nội quy, tài liệu và thông báo trên trang web và chỉ rõ nguồn câu trả lời.',
+    'Zeptejte se na cokoli o domě – odpovím podle stanov, domovního řádu, dokumentů a oznámení na webu a ukážu, odkud odpověď mám.' => 'Hãy hỏi bất cứ điều gì về tòa nhà – tôi sẽ trả lời dựa trên điều lệ, nội quy, tài liệu và thông báo trên trang web và chỉ rõ nguồn câu trả lời.',
     'Na co se můžete zeptat:' => 'Bạn có thể hỏi:',
     'Vaše otázka' => 'Câu hỏi của bạn',
     'Vaše otázka:' => 'Câu hỏi của bạn:',

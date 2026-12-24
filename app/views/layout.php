@@ -101,7 +101,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
 <?= staging_bar() ?>
 <?= support_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
-<?php if ($u && !empty($_SESSION['uvitani'])): unset($_SESSION['uvitani']); ?><div class="uvitani" aria-hidden="true"><i></i><i></i><i></i><p>Dobrý den, <?= e(greeting_name((string) $u['name'])) ?>.</p></div>
+<?php if ($u && !empty($_SESSION['uvitani'])): unset($_SESSION['uvitani']); ?><div class="uvitani" aria-hidden="true"><i></i><i></i><i></i><p><?php if (!empty($GLOBALS['DEMO'])): /* v ukázce jméno smyšleného účtu neříkat (rozhodnutí provozovatele 24. 12. 2026) */ ?><?= e(site('name')) ?><?php else: ?>Dobrý den, <?= e(greeting_name((string) $u['name'])) ?>.<?php endif ?></p></div>
 <?php endif ?>
 <?php if ($inAdmin): ?>
 <header class="admin-top">

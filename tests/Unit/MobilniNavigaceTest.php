@@ -232,6 +232,10 @@ final class MobilniNavigaceTest extends TestCase
         $layout = (string) file_get_contents($this->root() . '/app/views/layout.php');
         $this->assertStringContainsString('if ($u && !empty($_SESSION[\'uvitani\'])): unset($_SESSION[\'uvitani\']);', $layout);
         $this->assertStringContainsString('<div class="uvitani" aria-hidden="true">', $layout);
+        // Ukázka návštěvníka nezdraví jménem smyšleného účtu (hlášení 24. 12. 2026) – uvítání, úvod ani asistent.
+        $this->assertMatchesRegularExpression('~\$GLOBALS\[\'DEMO\'\]\)\).{0,140}\?><\?= e\(site\(\'name\'\)\) \?><\?php else: \?>Dobrý den, ~su', $layout);
+        $this->assertMatchesRegularExpression('~elseif \(empty\(\$GLOBALS\[\'DEMO\'\]\)\): \?>\s*<p class="for-me-hi">~', (string) file_get_contents($this->root() . '/app/views/home.php'));
+        $this->assertStringContainsString("<?php if (!empty(\$GLOBALS['DEMO'])): ?>Zeptejte se na cokoli", (string) file_get_contents($this->root() . '/app/views/_assistant_widget.php'));
         $this->assertStringContainsString("addEventListener('load', start", (string) file_get_contents($this->root() . '/assets/app.js'), 'uvítání čeká na načtení stránky, jinak v Safari jen problikne');
         $this->assertStringContainsString("'uvitani' => 1]", (string) file_get_contents($this->root() . '/app/lib.php'));
     }

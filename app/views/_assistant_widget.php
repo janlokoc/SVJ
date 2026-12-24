@@ -7,7 +7,7 @@
       <button class="asst-x" type="button" aria-label="Zavřít" data-asst-toggle>×</button></header>
     <div class="asst-body">
     <ol class="asst-log" aria-live="polite">
-      <li class="chat-a asst-hello">Dobrý den, <?= e(cz_vocative(explode(' ', trim(user()['name']))[0])) ?>. Zeptejte se na cokoli o domě – odpovím podle stanov, domovního řádu, dokumentů a oznámení na webu a ukážu, odkud odpověď mám.</li>
+      <li class="chat-a asst-hello"><?php if (!empty($GLOBALS['DEMO'])): ?>Zeptejte se na cokoli o domě – odpovím podle stanov, domovního řádu, dokumentů a oznámení na webu a ukážu, odkud odpověď mám.<?php else: ?>Dobrý den, <?= e(cz_vocative(explode(' ', trim(user()['name']))[0])) ?>. Zeptejte se na cokoli o domě – odpovím podle stanov, domovního řádu, dokumentů a oznámení na webu a ukážu, odkud odpověď mám.<?php endif ?></li>
       <?php foreach ($history as $h): ?><li class="chat-q"><?= nl2br(e($h['q'])) ?></li><li class="chat-a"><?= assistant_entry_html($h) ?></li><?php endforeach ?>
     </ol>
     <div class="asst-examples"<?= $history ? ' hidden' : '' ?>><p>Na co se můžete zeptat:</p>

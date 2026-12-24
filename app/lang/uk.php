@@ -987,6 +987,7 @@ return [
     'AI asistent' => 'AI-асистент',
     'odpovídá podle dokumentů domu' => 'відповідає на основі документів будинку',
     'Dobrý den, {}. Zeptejte se na cokoli o domě – odpovím podle stanov, domovního řádu, dokumentů a oznámení na webu a ukážu, odkud odpověď mám.' => 'Добрий день, {}. Запитайте будь-що про будинок – я відповім на основі статуту, правил будинку, документів та оголошень на сайті й покажу, звідки відповідь.',
+    'Zeptejte se na cokoli o domě – odpovím podle stanov, domovního řádu, dokumentů a oznámení na webu a ukážu, odkud odpověď mám.' => 'Запитайте будь-що про будинок – я відповім на основі статуту, правил будинку, документів та оголошень на сайті й покажу, звідки відповідь.',
     'Na co se můžete zeptat:' => 'Про що можна запитати:',
     'Vaše otázka' => 'Ваше запитання',
     'Vaše otázka:' => 'Ваше запитання:',

@@ -18,7 +18,7 @@ $myDoors = $me ? array_values(array_intersect($doors, array_map(fn($x) => mb_str
         <a class="btn btn-big" href="<?= url('/aktuality') ?>">Aktuální oznámení</a>
         <a class="btn btn-big btn-ghost" href="<?= url('/dokumenty') ?>">Dokumenty</a>
       </div>
-      <?php else: ?>
+      <?php elseif (empty($GLOBALS['DEMO'])): ?>
       <p class="for-me-hi">Dobrý den, <?= e(greeting_name((string) $me['name'])) ?>.</p>
       <?php endif ?>
     </div>
