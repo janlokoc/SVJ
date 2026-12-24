@@ -707,8 +707,17 @@ function platform_llms_txt(): string
         $price = edition_price($k);
         $out .= '- ' . $ed . ': ' . ($price > 0 ? number_format($price, 0, ',', ' ') . ' Kč za rok' : 'zdarma, bez časového omezení') . "\n";
     }
-    $out .= '- Placené edice ' . PLAN_TRIAL_DAYS . " dní na zkoušku zdarma. Pomocník s umělou inteligencí je ve všech edicích.\n\n## Stránky\n\n";
-    foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ',
+    $out .= '- Placené edice ' . PLAN_TRIAL_DAYS . " dní na zkoušku zdarma. Pomocník s umělou inteligencí je ve všech edicích.\n\n"
+        // Stejná tvrzení jako stránka /umela-inteligence; při změně funkcí upravit obojí.
+        . "## Co umí umělá inteligence (AI)\n\nAI připraví návrh, zveřejní nebo odešle ho vždy člověk. Platí se podle spotřeby z předplaceného kreditu (1 kredit = 1 Kč bez DPH) a výbor ji může vypnout celou nebo po částech.\n\n"
+        . "- Co je potřeba: jednou měsíčně napíše výboru, co řešit nejdřív a proč (revize, závady, faktury, smlouvy, lhůty). Toto doporučení kredit nečerpá.\n"
+        . "- Texty z pár poznámek: oznámení, pozvánky, program shromáždění a návrhy usnesení podle pravidel hlasování ze stanov domu.\n"
+        . "- Čtení dokumentů: z protokolu revize navrhne příští termín, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost; dlouhý dokument shrne.\n"
+        . "- Zápis ze schůze: z poznámek nebo přepisu napíše průběh jednání a navrhne úkoly s řešitelem a termínem.\n"
+        . "- Asistent pro obyvatele: odpovídá podle stanov, domovního řádu a údajů vlastního bytu, s odkazem na zdroj; údaje sousedů nedostane.\n"
+        . "- Překlad oznámení do ukrajinštiny, angličtiny nebo vietnamštiny a uhlazení textu hlášení.\n"
+        . "- Připojení vlastního asistenta (Claude, ChatGPT) přes MCP server.\n\n## Stránky\n\n";
+    foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ: podrobný popis', '/funkce/ai-a-napojeni' => 'AI a napojení na jiné systémy', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/pruvodce' => 'Průvodce pro výbory', '/bezpecnost' => 'Bezpečnost a data',
         '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
         $out .= "- [$label](" . platform_url($path) . ")\n";
     }

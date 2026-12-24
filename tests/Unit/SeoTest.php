@@ -95,6 +95,8 @@ final class SeoTest extends TestCase
     public function testLlmsTxtAndIndexNowKey(): void
     {
         $t = platform_llms_txt();
+        $this->assertStringContainsString('## Co umí umělá inteligence (AI)', $t, 'AI asistent se dozví, co AI ve webu domu dělá');
+        $this->assertStringContainsString('/umela-inteligence', $t);
         $this->assertStringStartsWith('# ', $t);
         $this->assertStringContainsString('Standard: ' . number_format(edition_price('standard'), 0, ',', ' ') . ' Kč za rok', $t);
         $this->assertStringContainsString('Zdarma: zdarma, bez časového omezení', $t);
