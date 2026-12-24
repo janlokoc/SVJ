@@ -11,10 +11,6 @@ function join_link(): string
 {
     return setting('join_on') === '1' && setting('join_token') !== '' ? absolute_url('/pripojit/' . setting('join_token')) : '';
 }
-function join_pending_count(): int
-{
-    return (int) val("SELECT COUNT(*) FROM unit_requests WHERE status = 'pending'");
-}
 function join_setting(string $key, string $value): void
 {
     q('DELETE FROM settings WHERE `key` = ?', [$key]);

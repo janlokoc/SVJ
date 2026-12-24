@@ -14,7 +14,7 @@ const KOKPIT_SOURCE_AREA = [
     'Smlouva' => 'technika', 'Spotřeba' => 'technika', 'Pasport domu' => 'technika', 'Měřidla' => 'technika',
     'Faktura' => 'finance', 'Platby' => 'finance', 'Odměny výboru' => 'finance',
     'Úkol' => 'rozhodovani', 'Schůze výboru' => 'rozhodovani',
-    'Žádosti obyvatel' => 'lide',
+    'Žádosti obyvatel' => 'lide', 'Kontakty' => 'lide', 'Jednotky' => 'lide', 'Katastr' => 'lide', 'Rejstříky' => 'lide',
 ];
 /** Kolik nejnaléhavějších položek „Co je potřeba“ ukáže přehled administrace (zbytek je na stránce Co je potřeba). */
 const KOKPIT_TOP = 5;
@@ -36,6 +36,8 @@ const KOKPIT_WATCH = [
     ['Neobvyklá spotřeba vody', 'odecty', 'odecty', 'skok ve spotřebě jednotky proti jejímu běžnému stavu'],
     ['Úkoly výboru', 'ukoly', '', 'úkoly po termínu a s blížícím se termínem'],
     ['Schůze výboru', 'schuze-vyboru', '', 'neodeslané pozvánky a návrhy do programu'],
+    ['Lidé a evidence', '', '', 'žádosti o přiřazení k jednotce, funkce ve výboru a údaje z katastru k ověření'],
+    ['Platby z banky', 'platby', 'platby', 'platby bez jednotky, výpadek spojení a konec platnosti přístupu'],
 ];
 
 /** Oblast administrace, do které položka „Co je potřeba“ patří. */
@@ -97,7 +99,7 @@ const KOKPIT_BELL_TTL = 180;
 /**
  * Upozornění v horní liště administrace (návrh 41): co čeká na výbor po termínu a tento týden. Stejná data jako kokpit,
  * jen zkrácená; null, když dům autopilot nemá. $fresh = přepočítat hned (úvod administrace a Co je potřeba).
- * Vrací ['count', 'late', 'items' => [['title', 'why', 'href', 'level', 'due']], 'more', 'all'].
+ * Vrací ['count', 'late', 'menu' => [adresa => počet] (čísla v menu), 'items' => [['title', 'why', 'href', 'level', 'due']], 'more', 'all'].
  */
 function kokpit_bell(bool $fresh = false, ?string $today = null): ?array
 {
@@ -110,7 +112,7 @@ function kokpit_bell(bool $fresh = false, ?string $today = null): ?array
     }
     $items = ap_items($today ?? date('Y-m-d'));
     $urgent = array_values(array_filter($items, fn($it) => $it['level'] !== 'soon'));
-    $data = ['count' => count($urgent), 'late' => count(array_filter($urgent, fn($it) => $it['level'] === 'late')), 'more' => max(0, count($urgent) - 5), 'all' => count($items),
+    $data = ['count' => count($urgent), 'late' => count(array_filter($urgent, fn($it) => $it['level'] === 'late')), 'more' => max(0, count($urgent) - 5), 'all' => count($items), 'menu' => ceka_by_path($urgent),
         'items' => array_map(fn($it) => ['title' => (string) $it['title'], 'why' => (string) $it['why'], 'href' => (string) $it['href'], 'level' => (string) $it['level'], 'due' => (string) $it['due']], array_slice($urgent, 0, 5))];
     if ($today === null) {
         $_SESSION['kokpit_bell'] = ['at' => time(), 't' => TENANT, 'data' => $data];

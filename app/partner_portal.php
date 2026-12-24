@@ -61,6 +61,9 @@ if ($PATH === '/ukazka' && $METHOD === 'GET') {
     unset($_SESSION['pafter']);
     redirect(partner_after_login_ok($after) ? $after : '/prehled');
 }
+if ($METHOD === 'POST') {
+    unset($_SESSION['partner_menu']);   // čísla v menu se po uložení spočítají znovu
+}
 $GLOBALS['PARTNER_DEMO'] = $pu && !empty($_SESSION['pdemo']) && (int) $pu['partner_id'] === partner_demo_id();
 
 // „Vstup pro partnery“ (/partner/prihlaseni) u přihlášeného: pracovník jde do portálu, návštěvník ukázky dostane přihlášení (dřív 404).
@@ -431,6 +434,7 @@ if ($PATH === '/prehled') {
     if (function_exists('partner_kokpit')) {
         try {
             $kokpit = partner_kokpit($partner, partner_tenants((int) $partner['id'], ''), $rows);
+            partner_menu_counts($partner, array_merge($kokpit['waiting'], $kokpit['rest']));
         } catch (Throwable $e) {
             error_log('SVJ partner, kokpit: ' . $e->getMessage());
         }

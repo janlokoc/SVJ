@@ -354,6 +354,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS' && $machinePath && function
 }
 if ($METHOD === 'POST' && !$machinePath && $PATH !== '/sso/callback/apple') {
     check_csrf();
+    unset($_SESSION['kokpit_bell']);   // po každém uložení se čísla v menu spočítají znovu, ne až za tři minuty
 }
 
 // První spuštění: dokud neexistuje žádný správce, nabídni jeho vytvoření.

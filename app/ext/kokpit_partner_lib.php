@@ -102,3 +102,32 @@ function partner_kokpit(array $partner, array $houses, array $rows, ?string $tod
         'houses' => count(array_filter($houses, fn($h) => ($h['partner_status'] ?? '') === 'active')),
     ];
 }
+
+/**
+ * Čísla v menu portálu: [adresa položky => kolik věcí čeká], u Přehledu součet. Stejné položky jako Čeká na Vás; počítá se nejvýš jednou
+ * za KOKPIT_BELL_TTL (prochází databáze všech domů), Přehled správy a každé uložení je přepočítá.
+ */
+function partner_menu_counts(array $partner, ?array $items = null): array
+{
+    $c = $_SESSION['partner_menu'] ?? null;
+    if ($items === null && is_array($c) && $c['p'] === (int) $partner['id'] && time() - (int) $c['at'] < KOKPIT_BELL_TTL) {
+        return $c['n'];
+    }
+    try {
+        if ($items === null) {
+            $rows = [];
+            foreach (partner_tenants((int) $partner['id']) as $h) {
+                $rows[] = ['unassigned' => (int) tenant_pdo($h['slug'])->query("SELECT COUNT(*) FROM tickets WHERE status <> 'done' AND assignee_id = 0")->fetchColumn()];
+            }
+            $items = partner_kokpit_items($partner, partner_tenants((int) $partner['id'], ''), $rows);
+        }
+        // Věc z konkrétního domu vede rovnou do domu; v menu patří k Hlášení z domů nebo ke Kalendáři.
+        $n = ceka_by_path(array_map(fn($i) => ['href' => ['hlaseni' => '/hlaseni', 'terminy' => '/kalendar'][$i['area']] ?? $i['href']], $items));
+        $n['/prehled'] = count($items);
+    } catch (\Throwable $e) {
+        error_log('SVJ partner, čísla v menu: ' . $e->getMessage());
+        $n = [];
+    }
+    $_SESSION['partner_menu'] = ['p' => (int) $partner['id'], 'at' => time(), 'n' => $n];
+    return $n;
+}

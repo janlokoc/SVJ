@@ -31,6 +31,9 @@ $chatUnread = $u && isset($more['/zpravy']) ? (int) val('SELECT COUNT(*) FROM me
 // Závady v bytě (nájemník ↔ vlastník): nepřečtené zprávy u položky Nahlásit závadu, nebo u samostatné Závady v bytě (závady pro výbor vypnuté).
 $caseHref = isset($more['/byt']) ? '/byt' : '/zavady';
 $caseUnread = $u && isset($more[$caseHref]) && function_exists('unitcase_enabled') && unitcase_enabled() ? unitcase_unread($u) : 0;
+$residentN = $u && !str_starts_with($path, '/admin') ? ceka_for_menu(ceka_resident(), array_keys($nav + $more)) : [];
+$residentN['/zpravy'] = $chatUnread;
+$residentN[$caseHref] = ($residentN[$caseHref] ?? 0) + $caseUnread;
 $active = fn(string $href) => $href === '/' ? $path === '/' : str_starts_with($path, $href);
 $adminNav = ADMIN_NAV_BASE;
 if (!reports_central()) {
@@ -175,7 +178,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
     <nav class="site-nav" id="hlavni-menu" aria-label="Hlavní menu">
       <ul>
         <?php if ($u): /* Přihlášený obyvatel: Úvod a čtyři skupiny (resident_nav_groups), „Můj byt“ první; na počítači rozbalovací nabídky, v telefonu nadpisy. */
-          $navCount = fn(string $href): int => ($href === '/zpravy' ? $chatUnread : 0) + ($href === $caseHref ? $caseUnread : 0); ?>
+          $navCount = fn(string $href): int => $residentN[$href] ?? 0; ?>
           <?php if (isset($nav['/'])): ?><li><a href="<?= url('/') ?>"<?= $active('/') ? ' aria-current="page"' : '' ?>><?= $nav['/'] ?></a></li><?php endif ?>
           <?php foreach (resident_nav_groups($nav + $more) as $group => $items):
             $groupActive = (bool) array_filter(array_keys($items), $active) || ($group === 'Dům' && str_starts_with($path, '/terminy'));
@@ -183,7 +186,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
             <?php if (count($items) === 1): $href = array_key_first($items); /* jediná položka: rovnou odkaz, ne nabídka s jedním řádkem */ ?>
               <li><a href="<?= url($href) ?>"<?= $active($href) ? ' aria-current="page"' : '' ?>><?= $items[$href] ?><?= $navCount($href) ? ' <span class="nav-count">' . $navCount($href) . '</span>' : '' ?></a></li>
             <?php else: ?>
-              <li class="nav-more nav-group"><details<?= $groupActive ? ' class="is-active"' : '' ?>><summary><?= $group ?><?= $groupCount ? ' <span class="nav-count" title="Nepřečtené zprávy">' . $groupCount . '</span>' : '' ?></summary>
+              <li class="nav-more nav-group"><details<?= $groupActive ? ' class="is-active"' : '' ?>><summary><?= $group ?><?= $groupCount ? ' <span class="nav-count" title="Čeká na Vás">' . $groupCount . '</span>' : '' ?></summary>
                 <ul><?php foreach ($items as $href => $label): $hint = resident_nav_hint($href, $u); ?><li><a href="<?= url($href) ?>"<?= $active($href) ? ' aria-current="page"' : '' ?>><?= $hint !== '' ? '<span class="nav-label">' . $label . '</span><small class="nav-hint">' . $hint . '</small>' : $label ?><?= $navCount($href) ? ' <span class="nav-count">' . $navCount($href) . '</span>' : '' ?></a></li><?php endforeach ?></ul>
               </details></li>
             <?php endif ?>
@@ -263,6 +266,10 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
         $tags = array_map($navTag, $members);
         return in_array('', $tags, true) ? '' : $tags[0];   // zámek jen když není dostupná žádná část
     };
+    // Čísla v menu: kolik věcí na stránce čeká (app/ext/ceka_lib.php). Co je potřeba má celý seznam, proto stejné číslo jako Přehled.
+    $adminN = ceka_for_menu((array) ($bell['menu'] ?? []), array_keys($adminNav)) + ['/admin/autopilot' => (int) ($bell['count'] ?? 0)];
+    $areaN = fn(string $ak): int => array_sum(array_map(fn($h) => $adminN[$h] ?? 0, $ak === 'prehled' ? ['/admin/autopilot'] : $adminAreas[$ak][2] ?? []));
+    $hubN = fn(string $href): int => array_sum(array_map(fn($h) => $adminN[$h] ?? 0, isset($hubOf[$href]) ? $adminHubs[$hubOf[$href]][1] : [$href]));
     $adminCurrent = 'Přehled';
     $areaCurrent = 'prehled';
     foreach ($adminNav as $href => $label) {
@@ -285,11 +292,11 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <div class="admin-menu" id="admin-menu">
     <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" title="Klávesa / skočí do hledání" autocomplete="off" data-admin-find></form>
     <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_diff_key(array_intersect_key($adminNav, array_flip($hrefs)), array_flip(ADMIN_MENU_HIDDEN)); if (!$items) { continue; } ?>
-      <details class="admin-group admin-area admin-area-<?= e($ak) ?>" open data-area="<?= e($ak) ?>" data-area-href="<?= e(url($areaFirst($ak))) ?>"<?= $ak === $areaCurrent ? ' data-area-current' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span></summary>
+      <details class="admin-group admin-area admin-area-<?= e($ak) ?>" open data-area="<?= e($ak) ?>" data-area-href="<?= e(url($areaFirst($ak))) ?>"<?= $ak === $areaCurrent ? ' data-area-current' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span><?= ceka_badge($areaN($ak)) ?></summary>
         <ul><?php foreach ($hrefs as $href): if (!isset($items[$href])) { continue; } $isHub = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1;
           if ($isHub && $adminHubs[$hubOf[$href]][1][0] !== $href) { continue; }   // část skupiny – v menu ji zastupuje první dostupná část ?>
           <?php $findWords = implode(' ', array_map(fn($m) => ($adminNav[$m] ?? '') . ' ' . (ADMIN_SEARCH_WORDS[$m] ?? ''), $isHub ? $adminHubs[$hubOf[$href]][1] : [$href])); $tag = $hubTag($href); ?>
-          <li data-find="<?= e($findWords) ?>"><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?><?= str_contains($tag, 'plan-lock') ? ' class="is-locked"' : '' ?>><?= e($isHub ? $adminHubs[$hubOf[$href]][0] : $items[$href]) ?><?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $tag ?></a></li><?php endforeach ?>
+          <li data-find="<?= e($findWords) ?>"><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?><?= str_contains($tag, 'plan-lock') ? ' class="is-locked"' : '' ?>><?= e($isHub ? $adminHubs[$hubOf[$href]][0] : $items[$href]) ?><?= ceka_badge($isHub ? $hubN($href) : ($adminN[$href] ?? 0)) ?><?php if (!$isHub && isset($adminBeta[$href])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $tag ?></a></li><?php endforeach ?>
 </ul>
       </details>
     <?php endforeach ?>
@@ -311,7 +318,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   <?php endif ?>
   <?php if ($inAdmin && ($tabHub = array_values(array_filter($adminHubs ?? [], fn($hb) => count($hb[1]) > 1 && array_filter($hb[1], $adminActive)))[0] ?? null)): ?>
   <?php /* Záložky skupiny z menu. Název skupiny už nad nimi není (opakoval drobečkovou navigaci, záložku i nadpis) – nese ho jen popisek navigace pro čtečky. */ ?>
-  <div class="wrap"><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
+  <div class="wrap"><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?= ceka_badge($adminN[$th] ?? 0) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
   <?php endif ?>
   <?php if (!empty($GLOBALS['PLAN_READONLY']) && is_admin()): $ro = PLAN_FEATURES[$GLOBALS['PLAN_READONLY']]; ?><div class="wrap"><div class="flash flash-info" translate="no">Zkouška funkce „<?= e($ro[1]) ?>“ skončila. Vše, co v ní je, zůstává uložené a viditelné, ale nejde nic přidat ani změnit. <a href="<?= url('/admin/predplatne') ?>#edice">Přejít na edici <?= e(EDITIONS[$ro[0]]) ?></a></div></div><?php endif ?>
   <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce webu. <a href="<?= url('/admin/predplatne') ?>#zrusit">Zobrazit nebo vzít žádost zpět</a></div></div><?php endif ?>
@@ -332,7 +339,8 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   if (!$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; }
   // Administrace na telefonu: šipka u nadpisu otevře ostatní stránky téže oblasti (místo záložek, které ujížděly doprava).
   $areaPages = $inAdmin ? array_values(array_filter($adminAreas[$areaCurrent][2], fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true))) : [];
-  $pick = count($areaPages) > 1 && str_contains($content, 'page-head') ? '<button class="app-pick" type="button" popovertarget="app-oblast" aria-label="Další stránky: ' . e($adminAreas[$areaCurrent][0]) . '">' . icon('chevron') . '</button>' : '';
+  $pick = count($areaPages) > 1 && str_contains($content, 'page-head') ? '<button class="app-pick" type="button" popovertarget="app-oblast" aria-label="Další stránky: ' . e($adminAreas[$areaCurrent][0]) . '">' . icon('chevron')
+      . ceka_badge($areaN($areaCurrent) - array_sum(array_map(fn($h) => $adminActive($h) ? ($adminN[$h] ?? 0) : 0, $areaPages)), 'app-n') . '</button>' : '';
   [$content, $pageCreate] = $inAdmin ? page_create($content) : [$content, is_admin() ? app_create_here($path, $adminNav) : []];
   echo page_help_attach(chips_sheet($content), $pick . trim((string) ob_get_clean()));
   ?>

@@ -23,6 +23,8 @@
 <?php if ($pu):
     $areas = partner_areas();
     [$areaCurrent, $itemCurrent] = partner_current($path);
+    $menuN = $partner ? partner_menu_counts($partner) : [];
+    $areaN = fn(string $ak): int => array_sum(array_map(fn($i) => $menuN[$i[0]] ?? 0, $areas[$ak][2]));
     $solo = fn(string $ak) => count($areas[$ak][2]) === 1;
 ?>
 <header class="admin-top">
@@ -44,11 +46,11 @@
   <div class="admin-menu" id="admin-menu">
     <?php foreach ($areas as $ak => [$aLabel, $aIcon, $items]):
       if (count($items) === 1): $it = $items[0]; ?>
-      <div class="admin-group admin-area admin-solo admin-area-<?= e($ak) ?>"><a class="admin-label" href="<?= url($it[0]) ?>"<?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= icon($aIcon) ?><span><?= e($it[1]) ?></span></a></div>
+      <div class="admin-group admin-area admin-solo admin-area-<?= e($ak) ?>"><a class="admin-label" href="<?= url($it[0]) ?>"<?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= icon($aIcon) ?><span><?= e($it[1]) ?></span><?= ceka_badge($menuN[$it[0]] ?? 0) ?></a></div>
       <?php continue; endif ?>
-      <details class="admin-group admin-area admin-area-<?= e($ak) ?>"<?= $ak === $areaCurrent ? ' open' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span></summary>
+      <details class="admin-group admin-area admin-area-<?= e($ak) ?>"<?= $ak === $areaCurrent ? ' open' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span><?= ceka_badge($areaN($ak)) ?></summary>
         <ul><?php foreach ($items as $it): ?>
-          <li><a href="<?= url($it[0]) ?>"<?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= e($it[1]) ?></a></li>
+          <li><a href="<?= url($it[0]) ?>"<?= ($it[0] === $itemCurrent[0]) ? ' aria-current="page"' : '' ?>><?= e($it[1]) ?><?= ceka_badge($menuN[$it[0]] ?? 0) ?></a></li>
         <?php endforeach ?></ul>
       </details>
     <?php endforeach ?>
@@ -56,9 +58,9 @@
 </nav>
 <nav class="admin-dock" aria-label="Oblasti portálu">
   <?php foreach (PARTNER_DOCK as $ak => $dLabel): ?>
-    <a href="<?= url($areas[$ak][2][0][0]) ?>"<?= $ak === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon($areas[$ak][1]) ?><span><?= $dLabel ?></span></a>
+    <a href="<?= url($areas[$ak][2][0][0]) ?>"<?= $ak === $areaCurrent ? ' aria-current="true"' : '' ?>><?= icon($areas[$ak][1]) ?><span><?= $dLabel ?></span><?= ceka_badge($areaN($ak)) ?></a>
   <?php endforeach ?>
-  <button type="button" data-admin-dock-menu aria-controls="admin-menu" aria-expanded="false"><?= icon('menu') ?><span>Vše</span></button>
+  <button type="button" data-admin-dock-menu aria-controls="admin-menu" aria-expanded="false"><?= icon('menu') ?><span>Vše</span><?= ceka_badge(array_sum(array_map($areaN, array_diff(array_keys($areas), array_keys(PARTNER_DOCK))))) ?></button>
 </nav>
 <?php else: ?>
 <header class="site-header">

@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.24.5', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Čísla v menu ukážou, kde něco čeká', 'image' => ['novinky/cisla-v-menu.jpg', 'Nabídka Vše na telefonu: u položky Kontakty je číslo 1.'], 'items' => [
+        ['new', 'U každé stránky, kde je něco k vyřízení, je v menu číslo, na telefonu i na počítači. Zmizí, jakmile věc vyřídíte.'],
+        ['new', 'Do seznamu Co čeká přibyla nová hlášení závad, žádosti o přiřazení k jednotce, ověření funkce ve výboru, nespárované platby, odečty ke schválení, změny v katastru a další.'],
+        ['new', 'Obyvatelé vidí v menu číslo u hlasování, ankety, termínu s potvrzením účasti, nedoplatku, vyúčtování k potvrzení a zpráv.'],
+    ]],
     ['version' => '2026.12.24.4', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Čitelná nápověda a odkazy v záhlaví', 'items' => [
         ['fix', 'V nápovědě zmizel nečitelný zelený text z barevného záhlaví. Co je na návodu ověřené, najdete pod ním.'],
         ['fix', 'Odkazy v barevném záhlaví jsou zase vidět, třeba „Jak na to?“ ve Vyúčtování a odkazy na stránce Můj účet.'],

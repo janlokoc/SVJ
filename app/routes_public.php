@@ -36,6 +36,20 @@ function home_for_me(): array
             $out[] = ['Nedoplatek na zálohách', number_format($debt, 0, ',', "\u{a0}") . "\u{a0}Kč – uhradíte načtením QR kódu", '/platby', true];
         }
     }
+    if (feature_on('ankety') && plan_state('ankety') !== 'available') {
+        foreach (all("SELECT s.id, s.title, s.closes_at FROM surveys s WHERE s.published = 1 AND (s.closes_at = '' OR s.closes_at >= ?)
+            AND NOT EXISTS (SELECT 1 FROM survey_answers a WHERE a.survey_id = s.id AND a.user_id = ?) ORDER BY s.id DESC LIMIT 3", [date('Y-m-d'), $u['id']]) as $s) {
+            $out[] = ['Anketa čeká na Vaši odpověď', $s['title'] . ($s['closes_at'] !== '' ? ' · do ' . cz_date($s['closes_at']) : ''), '/ankety', false];
+        }
+    }
+    if ($units && plan_has('vyuctovani') && function_exists('modf_items_for_user')
+        && ($n = count(array_filter(modf_items_for_user($u), fn($i) => $i['confirmed_at'] === '')))) {
+        $out[] = ['Potvrďte převzetí vyúčtování', $n === 1 ? 'Výbor Vám doručil vyúčtování služeb' : 'Nepotvrzená vyúčtování: ' . $n, '/vyuctovani', false];
+    }
+    if (function_exists('listing_enabled') && listing_enabled()
+        && ($n = array_sum(array_map(fn($l) => listing_inquiry_counts((int) $l['id'])['new'], listing_mine($u))))) {
+        $out[] = ['Zájemce o Váš inzerát', $n === 1 ? '1 nová zpráva' : 'Nové zprávy: ' . $n, '/inzeraty', false];
+    }
     if (feature_on('zpravy') && ($n = (int) val('SELECT COUNT(*) FROM messages WHERE to_id = ? AND read_at IS NULL', [$u['id']]))) {
         $out[] = ['Nové zprávy od sousedů', $n . ($n === 1 ? ' nepřečtená zpráva' : ($n < 5 ? ' nepřečtené zprávy' : ' nepřečtených zpráv')), '/zpravy', false];
     }
