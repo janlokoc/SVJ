@@ -37,7 +37,7 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 <div class="app-sheet" id="app-novy" popover aria-label="<?= $inAdmin ? 'Vytvořit' : 'Co potřebujete?' ?>">
   <h2><?= $inAdmin ? 'Vytvořit' : 'Co potřebujete?' ?></h2>
   <?php /* Co se přidává na otevřené stránce, je první; totéž se níž neopakuje. */ if ($pageCreate ?? []): ?>
-  <h3>Na této stránce</h3>
+  <h3><?= $inAdmin ? 'Na této stránce' : 'Pro výbor' ?></h3>
   <div class="app-list app-here"><?php foreach ($pageCreate as [$aHref, $aLabel]): ?><a class="app-row" href="<?= $aHref ?>"><span class="app-ico"><?= icon('plus') ?></span><span class="app-text"><strong><?= $aLabel ?></strong></span></a><?php endforeach ?></div>
   <h3>Další</h3>
   <?php endif ?>

@@ -2568,6 +2568,22 @@ const APP_CREATE = [
         ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'Název a kategorie se předvyplní', 'doc'], ['/admin/uzivatele/novy', '/admin/uzivatele', 'Přidat obyvatele', 'Založí účet pro přístup na web', 'user'], ['/admin/vydaje/nova', '/admin/vydaje', 'Nahrát fakturu', 'Zapíše výdaj domu', 'wallet'],
         ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění', 'Průvodce ve čtyřech krocích', 'calendar'], ['/admin/hlasovani/nove', '/admin/hlasovani', 'Nové hlasování', 'Mimo zasedání (per rollam)', 'vote']],
 ];
+/**
+ * Totéž pro výbor na webu domu (hlášení 24. 12. 2026: „Jak přidám novou anketu na mobilu?“): na stránce obyvatel nabídne
+ * tlačítko + jako první to, co se na ní vytváří v administraci: stránka => [adresa, stránka v menu administrace, název].
+ */
+const APP_CREATE_HERE = [
+    '/ankety' => ['/admin/ankety/nova', '/admin/ankety', 'Nová anketa'], '/hlasovani' => ['/admin/hlasovani/nove', '/admin/hlasovani', 'Nové hlasování'],
+    '/aktuality' => ['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita'], '/dokumenty' => ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument'],
+    '/terminy' => ['/admin/terminy/novy', '/admin/terminy', 'Nový termín'], '/kontakty' => ['/admin/kontakty/novy', '/admin/kontakty', 'Nový kontakt'],
+    '/shromazdeni' => ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění'],
+];
+/** Co může výbor vytvořit k otevřené stránce webu domu: [[adresa, název]], nebo []. */
+function app_create_here(string $path, array $adminNav): array
+{
+    $i = APP_CREATE_HERE[$path] ?? null;
+    return $i && isset($adminNav[$i[1]]) ? [[url($i[0]), $i[2]]] : [];
+}
 /** Ikony stránek obyvatele v nabídce Vše na telefonu; co tu chybí, má ikonu dokumentu. */
 const APP_ICONS = ['/' => 'home', '/muj-byt' => 'key', '/platby' => 'wallet', '/odecty' => 'drop', '/vyuctovani' => 'doc', '/aktuality' => 'megaphone', '/terminy' => 'calendar', '/dokumenty' => 'doc', '/galerie' => 'grid',
     '/kontakty' => 'phone', '/hospodareni' => 'wallet', '/revize-domu' => 'wrench', '/uklid' => 'calendar', '/zpravy' => 'mail', '/diskuze' => 'chat', '/inzeraty' => 'pin', '/asistent' => 'chat',

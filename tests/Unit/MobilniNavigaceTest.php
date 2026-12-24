@@ -261,6 +261,24 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertStringContainsString('border-top: env(safe-area-inset-top, 0px) solid', (string) file_get_contents($this->root() . '/assets/ds-login.css'));
     }
 
+    /** „Jak přidám novou anketu na mobilu?“ (24. 12. 2026): výbor to najde pod + i na stránce obyvatel, ne jen v administraci. */
+    public function testBoardCreatesFromResidentPage(): void
+    {
+        $nav = ADMIN_NAV_BASE + ['/admin/shromazdeni' => 'Shromáždění'];
+        $this->assertSame([[url('/admin/ankety/nova'), 'Nová anketa']], app_create_here('/ankety', $nav));
+        $this->assertSame([], app_create_here('/ankety', []), 'vypnutá funkce');
+        $this->assertSame([], app_create_here('/platby', $nav));
+        $routes = '';
+        foreach (array_merge(glob($this->root() . '/app/routes_*.php'), glob($this->root() . '/app/ext/*.php')) as $f) {
+            $routes .= file_get_contents($f);
+        }
+        foreach (APP_CREATE_HERE as $page => [$href, $menu]) {
+            $this->assertStringContainsString("\$route('GET', '" . $href . "'", $routes, $page);
+            $this->assertArrayHasKey($menu, $nav, $page);
+        }
+        $this->assertStringContainsString('is_admin() ? app_create_here(', (string) file_get_contents($this->root() . '/app/views/layout.php'), 'jen správce webu');
+    }
+
     /** Nabídka s úchytem jede za prstem; pasivní posluchač by na iPhonu gesto přenechal posouvání stránky (hlášení 23. 12. 2026). */
     public function testSheetFollowsFinger(): void
     {

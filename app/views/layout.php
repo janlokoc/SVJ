@@ -330,7 +330,7 @@ $flash = http_response_code() >= 400 && http_response_code() !== 422 ? null : fl
   // Administrace na telefonu: šipka u nadpisu otevře ostatní stránky téže oblasti (místo záložek, které ujížděly doprava).
   $areaPages = $inAdmin ? array_values(array_filter($adminAreas[$areaCurrent][2], fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true))) : [];
   $pick = count($areaPages) > 1 && str_contains($content, 'page-head') ? '<button class="app-pick" type="button" popovertarget="app-oblast" aria-label="Další stránky: ' . e($adminAreas[$areaCurrent][0]) . '">' . icon('chevron') . '</button>' : '';
-  [$content, $pageCreate] = $inAdmin ? page_create($content) : [$content, []];
+  [$content, $pageCreate] = $inAdmin ? page_create($content) : [$content, is_admin() ? app_create_here($path, $adminNav) : []];
   echo page_help_attach(chips_sheet($content), $pick . trim((string) ob_get_clean()));
   ?>
 </main>

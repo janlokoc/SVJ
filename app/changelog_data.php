@@ -12,8 +12,9 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.24.2', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Telefon: přidání opravy a schůze pod tlačítkem +', 'items' => [
+    ['version' => '2026.12.24.2', 'date' => '2026-12-24', 'pending' => true, 'title' => 'Telefon: nový záznam vždy pod tlačítkem +', 'items' => [
         ['fix', 'V Plánu oprav a Schůzích výboru se na telefonu nový záznam přidává tlačítkem + ve spodní liště jako na ostatních stránkách.'],
+        ['fix', 'Výbor založí anketu, hlasování, aktualitu, dokument, termín nebo kontakt tlačítkem + i ze stránky, kterou vidí obyvatelé.'],
     ]],
     ['version' => '2026.12.24.1', 'date' => '2026-12-24', 'title' => 'Telefon: hlavička pod hodinami a zavírání nabídek stažením', 'items' => [
         ['fix', 'Nabídky, které na telefonu vyjíždějí odspodu, jdou zavřít stažením prstem dolů. Dosud reagovaly jen na klepnutí mimo.'],
