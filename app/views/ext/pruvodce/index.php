@@ -1,6 +1,6 @@
 <?php /* Web služby: Průvodce pro výbory – seznam článků (PRUVODCE). */
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Průvodce pro výbory SVJ', 'itemListElement' => array_values(array_map(
-    fn($ps, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => PRUVODCE[$ps][0], 'url' => platform_url('/pruvodce/' . $ps)], array_keys(PRUVODCE), range(0, count(PRUVODCE) - 1)))];
+    fn($ps, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => PRUVODCE[$ps][0], 'url' => platform_url('/pruvodce/' . $ps)], pruvodce_poradi(), range(0, count(PRUVODCE) - 1)))];
 ?>
 <section class="wrap lp-section lp-page-head ds-pruh">
   <h1>Průvodce pro výbory SVJ</h1>
@@ -8,8 +8,10 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
 </section>
 <section class="lpx-section">
   <div class="wrap">
-    <ul class="area-links">
-      <?php foreach (PRUVODCE as $ps => $pa): ?><li><a href="<?= url('/pruvodce/' . $ps) ?>"><?php $fotoSeznam = pruvodce_foto($ps); ?><?php if ($fotoSeznam): ?><img class="guide-thumb" src="<?= e(asset($fotoSeznam['src'])) ?>" alt="" loading="lazy" decoding="async"><?php else: ?><?= icon('doc') ?><?php endif ?><span><strong><?= e($pa[0]) ?></strong><small><?= e($pa[1]) ?></small></span></a></li><?php endforeach ?>
+    <ul class="area-links guide-list">
+      <?php foreach (pruvodce_poradi() as $ps): $pa = PRUVODCE[$ps]; $hlavni = in_array($ps, PRUVODCE_HLAVNI, true); $fotoSeznam = pruvodce_foto($ps); ?>
+      <li<?= $hlavni ? ' class="guide-main"' : '' ?>><a href="<?= url('/pruvodce/' . $ps) ?>"><?php if ($fotoSeznam): ?><img class="<?= $hlavni ? 'guide-main-foto' : 'guide-thumb' ?>" src="<?= e(asset($fotoSeznam['src'])) ?>" alt="" loading="lazy" decoding="async"><?php else: ?><?= icon('doc') ?><?php endif ?><span><strong><?= e($pa[0]) ?></strong><small><?= e($pa[1]) ?></small></span></a></li>
+      <?php endforeach ?>
     </ul>
     <p class="muted">Články jsou obecné vysvětlení, ne právní rada. Vždy platí i stanovy Vašeho společenství. Vzory dokumentů (pozvánka, plná moc, prezenční listina, lístek per rollam, zápis) máte v administraci webu domu, i v edici Zdarma. <a href="<?= url('/registrace') ?>">Založit web zdarma</a></p>
   </div>

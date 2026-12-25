@@ -85,7 +85,7 @@ function migration_offer_note(?array $t): string
     if (migration_allowed($t)) {
         return 'Netroufáte si? Ve Vaší edici převod za Vás uděláme v ceně. <a href="' . e(url('/admin/predplatne#prevod')) . '">Požádat o převod</a>';
     }
-    return 'Převod za Vás děláme v zaplacených edicích Standard a Premium. V edici Zdarma si obsah převedete sami s AI asistentem podle postupu výše; AI se platí z kreditu služeb. <a href="'
+    return 'Převod za Vás děláme v zaplacených edicích Standard a Premium. V edici Zdarma si obsah převedete sami s AI asistentem, kterého už používáte (např. Claude nebo ChatGPT), podle postupu výše. U nás za to nic neplatíte. <a href="'
         . e(url('/admin/predplatne')) . '">Edice a předplatné</a>';
 }
 /** Web je oznámený sousedům (první hromadný e-mail) – stejné pravidlo jako u týdenního přehledu. */

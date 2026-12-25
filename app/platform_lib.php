@@ -634,6 +634,13 @@ const PLATFORM_SEO_PAGES = [
     '/proc-my' => ['0.5', 'Proč web SVJ právě u nás: základ zdarma bez časového omezení, ceny předem a bez poplatků z plateb, data domu kdykoli ke stažení, web připravíme za Vás. Každý důvod si ověříte sami.'],
     '/bezpecnost' => ['0.5', 'Bezpečnost a ochrana dat webů SVJ: kde jsou data uložena, zálohy, oddělení domů, přihlášení, záznamy o práci správců a export dat.'],
     '/pruvodce' => ['0.7', 'Průvodce pro výbory SVJ: shromáždění, usnášeníschopnost, hlasování per rollam a další povinnosti výboru srozumitelně a s odkazy na zákon.'],
+    '/pruvodce/zmena-webu-svj' => ['0.7', 'Jak změnit web SVJ: co zjistit o doméně a přístupech, které dokumenty převést, jak převod zvládnout zdarma s AI a kdy starý web vypnout.'],
+    '/pruvodce/vyber-dodavatele-na-opravu' => ['0.6', 'Výběr dodavatele na opravu bytového domu: limit 1 000 Kč na jednotku pro výbor, srovnatelné nabídky, záznam o výběru, smlouva a převzetí.'],
+    '/pruvodce/plan-oprav-a-fond-oprav' => ['0.6', 'Plán oprav a fond oprav SVJ: kolik šetřit na střechu nebo fasádu, výpočet příspěvku na jednotku i s růstem cen a jak ho vysvětlit vlastníkům.'],
+    '/pruvodce/havarie-v-dome' => ['0.6', 'Havárie v bytovém domě: co dělat při prasklé stoupačce nebo úniku plynu, co jsou společné části a kdo platí opravu a škodu u sousedů.'],
+    '/pruvodce/zmena-spravcovske-firmy' => ['0.6', 'Změna správce SVJ: rozhodnutí shromáždění, výpověď smlouvy, správné načasování, seznam podkladů k převzetí, banka a osobní údaje.'],
+    '/pruvodce/rekonstrukce-bytu' => ['0.6', 'Rekonstrukce bytu v SVJ: co vlastník předem oznamuje, bourání příček a zásahy do stoupaček, stavební povolení a práva výboru.'],
+    '/pruvodce/nikdo-nechce-do-vyboru' => ['0.6', 'Nikdo nechce do výboru SVJ: jak najít kandidáty, jaká je odpovědnost, předseda místo výboru, profesionální předseda a kdy jmenuje soud.'],
     '/pruvodce/usnasenischopnost-a-nahradni-shromazdeni' => ['0.6', 'Usnášeníschopnost shromáždění SVJ: většina všech hlasů podle podílů, náhradní shromáždění se 40 % hlasů a rozhodnutí per rollam, když se vlastníci nesejdou.'],
     '/pruvodce/hlasovani-per-rollam' => ['0.6', 'Hlasování per rollam v SVJ krok za krokem: obsah návrhu, lhůta 15 dnů, platnost hlasu, výpočet většiny a oznámení výsledku podle § 1211–1214 občanského zákoníku.'],
     '/pruvodce/svolani-shromazdeni' => ['0.6', 'Schůze SVJ, tedy shromáždění vlastníků jednotek: kdo ji svolává, kdy ji mohou vynutit vlastníci se čtvrtinou hlasů, program, podklady a lhůta podle stanov.'],
@@ -728,6 +735,11 @@ function platform_llms_txt(): string
         '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
         $out .= "- [$label](" . platform_url($path) . ")\n";
     }
+    // Všechny články průvodce ze seznamu PRUVODCE – nový článek se tu objeví sám.
+    $out .= "\n## Průvodce pro výbory SVJ (články s odkazy na předpisy)\n\n";
+    foreach (pruvodce_poradi() as $slug) {
+        $out .= '- [' . PRUVODCE[$slug][0] . '](' . platform_url('/pruvodce/' . $slug) . '): ' . PRUVODCE[$slug][1] . ' Ověřeno k ' . cz_date(PRUVODCE[$slug][2]) . ".\n";
+    }
     return $out;
 }
 /** sitemap.xml s veřejnými stránkami služby. */
@@ -757,7 +769,7 @@ function platform_sitemap_xml(): string
         if ($path === '/video' && !promo_video_ready()) {
             continue;
         }
-        $x .= '  <url><loc>' . htmlspecialchars(platform_url($path), ENT_XML1) . '</loc><lastmod>' . $lastmod . '</lastmod><priority>' . $prio . "</priority></url>\n";
+        $x .= '  <url><loc>' . htmlspecialchars(platform_url($path), ENT_XML1) . '</loc><lastmod>' . (PRUVODCE[substr($path, 10)][2] ?? $lastmod) . '</lastmod><priority>' . $prio . "</priority></url>\n";
     }
     // Ukázkový dům (návrh 43): vstupní stránka ukázky, aby ji vyhledávače a AI našly jako ukázku webu SVJ.
     if ($demo = demo_tenant()) {

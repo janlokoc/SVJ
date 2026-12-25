@@ -39,6 +39,7 @@ const PRUVODCE_SRC = [
     'ucetnictvi2' => ['Zákon č. 563/1991 Sb., o účetnictví', 'https://www.zakonyprolidi.cz/cs/1991-563'],
     'vyhl504' => ['Vyhláška č. 504/2002 Sb., účetnictví jednotek, u kterých hlavním předmětem činnosti není podnikání', 'https://www.zakonyprolidi.cz/cs/2002-504'],
     'nvrejstriky' => ['Nařízení vlády č. 351/2013 Sb. (§ 18 – podoba listin zakládaných do sbírky listin)', 'https://www.zakonyprolidi.cz/cs/2013-351'],
+    'nic' => ['CZ.NIC: vyhledávání v registru domén .cz (Whois)', 'https://www.nic.cz/whois/'],
     'orjustice' => ['Ministerstvo spravedlnosti: Technická specifikace pro předávání listin do sbírky listin', 'https://or.justice.cz/ias/ui/specifikaceSL'],
     'vtz' => ['Zákon č. 250/2021 Sb., o bezpečnosti práce v souvislosti s provozem vyhrazených technických zařízení', 'https://www.zakonyprolidi.cz/cs/2021-250'],
     'nvelektro' => ['Nařízení vlády č. 190/2022 Sb., o vyhrazených technických elektrických zařízeních', 'https://www.zakonyprolidi.cz/cs/2022-190'],
@@ -65,6 +66,36 @@ const PRUVODCE_SRC = [
 /** slug => [nadpis, popis (úvod a pro vyhledávače), ověřeno dne, zdroje [[název, adresa]], související funkce [[text, adresa]],
  *  nepovinně věta, ze kterého předpisu jsou paragrafy bez označení (výchozí: občanský zákoník)] */
 const PRUVODCE = [
+    'zmena-webu-svj' => ['Jak změnit web SVJ a nepřijít o dokumenty',
+        'Přechod ze starého webu společenství na nový krok za krokem: co zjistit předem, co převést, jak to říct sousedům a kdy starý web bezpečně vypnout.',
+        '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['gdpr'], PRUVODCE_SRC['nic']],
+        [['Založení webu', '/registrace'], ['AI a napojení na jiné systémy', '/funkce/ai-a-napojeni'], ['Ceník', '/cenik']]],
+    'vyber-dodavatele-na-opravu' => ['Jak vybrat dodavatele na opravu domu a výběr obhájit',
+        'Kdy o opravě rozhoduje výbor a kdy shromáždění, kolik nabídek chtít, jak je porovnat, co si zapsat a na co si dát pozor ve smlouvě a při převzetí.',
+        '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni']],
+        [['Technická správa domu', '/funkce/technicka-sprava'], ['Shromáždění a rozhodování', '/funkce/rozhodovani']]],
+    'plan-oprav-a-fond-oprav' => ['Plán oprav a fond oprav: kolik má dům šetřit',
+        'Jak sestavit plán oprav na deset let, spočítat potřebný příspěvek i s růstem cen a vysvětlit ho vlastníkům. S příkladem pro dům s 24 jednotkami.',
+        '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni']],
+        [['Finance domu', '/funkce/finance'], ['Technická správa domu', '/funkce/technicka-sprava']]],
+    'havarie-v-dome' => ['Havárie v domě: co udělat hned a kdo co platí',
+        'Prasklá stoupačka, únik plynu nebo uvízlý výtah: první kroky, důležitá čísla, kde končí společné části domu a kdo platí opravu a škodu u sousedů.',
+        '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni']],
+        [['Technická správa domu', '/funkce/technicka-sprava'], ['Komunikace s vlastníky', '/funkce/komunikace']],
+        'Paragrafy v tabulce s hranicí mezi domem a bytem jsou z nařízení vlády č. 366/2013 Sb., není-li uvedeno jinak; ostatní paragrafy bez označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
+    'zmena-spravcovske-firmy' => ['Změna správcovské firmy krok za krokem',
+        'Kdo o změně správce rozhoduje, jak ukončit smlouvu, kdy změnu načasovat, co si od staré firmy převzít a na co se při předání zapomíná.',
+        '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['sluzby'], PRUVODCE_SRC['gdpr']],
+        [['Lidé a jednotky', '/funkce/lide-a-jednotky'], ['Technická správa domu', '/funkce/technicka-sprava']]],
+    'rekonstrukce-bytu' => ['Rekonstrukce bytu: co musí vlastník oznámit a co smí výbor chtít',
+        'Kdy stačí úpravu bytu společenství oznámit, kdy zasahuje do společných částí domu, kdy je potřeba stavební úřad a co dělat, když vlastník nic neřekl.',
+        '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['stavebni']],
+        [['Lidé a jednotky', '/funkce/lide-a-jednotky'], ['Komunikace s vlastníky', '/funkce/komunikace']],
+        'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.), „nařízení“ je nařízení vlády č. 366/2013 Sb.'],
+    'nikdo-nechce-do-vyboru' => ['Nikdo nechce do výboru: co dělat, když chybí kandidáti',
+        'Co hrozí společenství bez výboru, proč lidé kandidovat nechtějí, co je přesvědčí a jaké jsou další možnosti: předseda místo výboru, někdo zvenku, soud.',
+        '2026-12-25', [PRUVODCE_SRC['oz']],
+        [['Lidé a jednotky', '/funkce/lide-a-jednotky'], ['Shromáždění a rozhodování', '/funkce/rozhodovani']]],
     'rok-vyboru' => ['Rok výboru SVJ: co udělat ve kterém měsíci',
         'Roční přehled povinností výboru od ledna do prosince: co má termín ze zákona, co je doporučení a kde najdete podrobný postup.',
         '2026-12-23', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['sluzby2027'], PRUVODCE_SRC['jmhz']],
@@ -195,6 +226,13 @@ const PRUVODCE = [
 
 /** Fotky k článkům průvodce (assets/pruvodce/{slug}.jpg) s popisem pro čtečky obrazovky. */
 const PRUVODCE_FOTO = [
+    'zmena-webu-svj' => 'Otevřený notebook na dřevěném pracovním stole',
+    'vyber-dodavatele-na-opravu' => 'Lešení podél fasády opravovaného domu',
+    'plan-oprav-a-fond-oprav' => 'Staré střešní tašky porostlé lišejníkem',
+    'havarie-v-dome' => 'Voda stříká z prasklého spoje potrubí',
+    'zmena-spravcovske-firmy' => 'Ruka předává svazek klíčů do druhé ruky',
+    'rekonstrukce-bytu' => 'Dřevěné štafle a zakrytá podlaha v malovaném pokoji',
+    'nikdo-nechce-do-vyboru' => 'Prázdné dřevěné židle v jednacím sále',
     'usnasenischopnost-a-nahradni-shromazdeni' => 'Dokumenty s tabulkou na kulatém stolku',
     'hlasovani-per-rollam' => 'Ruka vhazuje hlasovací lístek do urny',
     'svolani-shromazdeni' => 'Ruka vkládá papír do obálky, jako při rozesílání pozvánky',
@@ -229,4 +267,18 @@ function pruvodce_foto(string $slug): ?array
 {
     if (!isset(PRUVODCE_FOTO[$slug])) return null;
     return ['src' => 'pruvodce/' . $slug . '.jpg', 'alt' => PRUVODCE_FOTO[$slug]];
+}
+
+/** Hlavní články: v seznamu průvodce přes celou šířku stránky, proložené mezi ostatními (rozhodnutí provozovatele 25. 12. 2026). */
+const PRUVODCE_HLAVNI = ['zmena-webu-svj', 'informace-o-spotrebe-tepla-a-vody', 'vyuctovani-sluzeb', 'usnasenischopnost-a-nahradni-shromazdeni'];
+
+/** Pořadí článků v seznamu: hlavní článek a za ním šest ostatních (dvě celé řady po třech, na tabletu tři po dvou); zbytek na konec. */
+function pruvodce_poradi(): array
+{
+    $ostatni = array_values(array_diff(array_keys(PRUVODCE), PRUVODCE_HLAVNI));
+    $out = [];
+    foreach (PRUVODCE_HLAVNI as $hlavni) {
+        array_push($out, $hlavni, ...array_splice($ostatni, 0, 6));
+    }
+    return array_merge($out, $ostatni);
 }

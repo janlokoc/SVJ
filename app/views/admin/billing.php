@@ -197,7 +197,7 @@
     <?php else: ?>
       <?php if ($migration): ?><div class="flash flash-ok">Převod z <?= e(migration_source($migration)) ?> byl dokončen <?= cz_date($migration['done_at']) ?>.<?= $migration['done_note'] !== '' ? ' ' . e($migration['done_note']) : '' ?></div><?php endif ?>
       <?php if (function_exists('migration_allowed') && !migration_allowed(tenant_row(TENANT))): ?>
-      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? V edici Zdarma si ho převedete sami s AI asistentem: na stránce <a href="<?= url('/admin/prevod') ?>">Převod ze starého webu</a> je postup krok za krokem a AI se platí z kreditu služeb. Převod za Vás děláme v zaplacených edicích Standard a Premium, v ceně.</p>
+      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? V edici Zdarma si ho převedete sami s AI asistentem, kterého už používáte (např. Claude nebo ChatGPT): na stránce <a href="<?= url('/admin/prevod') ?>">Převod ze starého webu</a> je postup krok za krokem. U nás za to nic neplatíte ani se nečerpá kredit služeb. Převod za Vás děláme v zaplacených edicích Standard a Premium, v ceně.</p>
       <?php else: ?>
       <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás – ve Vaší edici <strong>v ceně</strong>.</p>
       <div class="req-box">
