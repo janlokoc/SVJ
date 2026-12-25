@@ -18,13 +18,13 @@
 
 <h2>Kdo platí opravu</h2>
 <p>Rozhoduje, zda se porouchala společná část domu. Hranice popisuje nařízení vlády č. 366/2013 Sb., prohlášení vlastníka Vašeho domu ji ale může upřesnit.</p>
-<div class="table-wrap"><table class="table"><thead><tr><th>Společné části: opravu zajišťuje společenství</th><th>Byt: opravu zajišťuje vlastník</th></tr></thead><tbody>
-  <tr><td>stoupačky a rozvody vody včetně odboček až k měřidlu nebo uzávěru pro byt (§ 6 písm. d)</td><td>rozvody vody za měřidlem nebo uzávěrem, baterie, spotřebiče</td></tr>
-  <tr><td>domovní odpadní potrubí až po napojení odpadu z bytu (§ 6 písm. a)</td><td>odpad uvnitř bytu až k napojení</td></tr>
-  <tr><td>elektřina až k bytovému jističi za elektroměrem (§ 6 písm. b)</td><td>elektroinstalace v bytě za jističem</td></tr>
-  <tr><td>plyn až k uzávěru pro byt (§ 6 písm. c)</td><td>rozvod plynu v bytě a spotřebiče</td></tr>
-  <tr><td>ústřední topení včetně rozvodů, radiátorů a ventilů v bytě (§ 6 písm. e)</td><td>jen údržba a drobné opravy těchto částí (§ 1175 odst. 2 občanského zákoníku)</td></tr>
-  <tr><td>střecha, obvodové a nosné zdi (§ 5)</td><td>vnitřní omítky, malby, podlahové krytiny</td></tr>
+<div class="table-wrap"><table class="table table-popis"><thead><tr><th>Společné části: opravu zajišťuje společenství</th><th>Byt: opravu zajišťuje vlastník</th></tr></thead><tbody>
+  <tr><td data-label="Společné části: opravu zajišťuje společenství">stoupačky a rozvody vody včetně odboček až k měřidlu nebo uzávěru pro byt (§ 6 písm. d)</td><td data-label="Byt: opravu zajišťuje vlastník">rozvody vody za měřidlem nebo uzávěrem, baterie, spotřebiče</td></tr>
+  <tr><td data-label="Společné části: opravu zajišťuje společenství">domovní odpadní potrubí až po napojení odpadu z bytu (§ 6 písm. a)</td><td data-label="Byt: opravu zajišťuje vlastník">odpad uvnitř bytu až k napojení</td></tr>
+  <tr><td data-label="Společné části: opravu zajišťuje společenství">elektřina až k bytovému jističi za elektroměrem (§ 6 písm. b)</td><td data-label="Byt: opravu zajišťuje vlastník">elektroinstalace v bytě za jističem</td></tr>
+  <tr><td data-label="Společné části: opravu zajišťuje společenství">plyn až k uzávěru pro byt (§ 6 písm. c)</td><td data-label="Byt: opravu zajišťuje vlastník">rozvod plynu v bytě a spotřebiče</td></tr>
+  <tr><td data-label="Společné části: opravu zajišťuje společenství">ústřední topení včetně rozvodů, radiátorů a ventilů v bytě (§ 6 písm. e)</td><td data-label="Byt: opravu zajišťuje vlastník">jen údržba a drobné opravy těchto částí (§ 1175 odst. 2 občanského zákoníku)</td></tr>
+  <tr><td data-label="Společné části: opravu zajišťuje společenství">střecha, obvodové a nosné zdi (§ 5)</td><td data-label="Byt: opravu zajišťuje vlastník">vnitřní omítky, malby, podlahové krytiny</td></tr>
 </tbody></table></div>
 <p>O opravě způsobené havárií na společných částech může rozhodnout <strong>výbor i nad běžný limit</strong> 1 000 Kč v průměru na jednotku (§ 13 odst. 2 nařízení), neurčují-li stanovy něco jiného. Nemusíte tedy čekat na shromáždění.</p>
 

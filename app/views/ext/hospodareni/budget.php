@@ -29,9 +29,9 @@ $m = fn($v) => hosp_money((float) $v); ?>
       <?php foreach ($cmp['rows'] as $b): if ($b['plan'] == 0.0 && $b['actual'] == 0.0) { continue; } ?><tr><td data-label=""><?= $b['kind'] === 'income' ? 'Příjem' : 'Výdaj' ?>: <?= e($b['label']) ?></td>
         <td data-label="Plán"><?= $m($b['plan']) ?></td><td data-label="Skutečnost"><?= $m($b['actual']) ?></td>
         <td data-label="Plnění"><?php if ($b['pct'] === null): ?>–<?php else: ?><span class="<?= $b['kind'] === 'expense' && $b['pct'] > 100 ? 'is-debt' : '' ?>"><?= $b['pct'] ?> %</span><?php endif ?></td></tr><?php endforeach ?>
-      <tr><th scope="row">Příjmy celkem</th><td><?= $m($bt['income']['plan']) ?></td><td><?= $m($bt['income']['actual']) ?></td><td></td></tr>
-      <tr><th scope="row">Výdaje celkem</th><td><?= $m($bt['expense']['plan']) ?></td><td><?= $m($bt['expense']['actual']) ?></td><td></td></tr>
-      <tr><th scope="row">Rozdíl (příjmy − výdaje)</th><td><?= $m($bt['income']['plan'] - $bt['expense']['plan']) ?></td><td><?= $m($bt['income']['actual'] - $bt['expense']['actual']) ?></td><td></td></tr>
+      <tr><th scope="row">Příjmy celkem</th><td data-label="Plán"><?= $m($bt['income']['plan']) ?></td><td data-label="Skutečnost"><?= $m($bt['income']['actual']) ?></td><td></td></tr>
+      <tr><th scope="row">Výdaje celkem</th><td data-label="Plán"><?= $m($bt['expense']['plan']) ?></td><td data-label="Skutečnost"><?= $m($bt['expense']['actual']) ?></td><td></td></tr>
+      <tr><th scope="row">Rozdíl (příjmy − výdaje)</th><td data-label="Plán"><?= $m($bt['income']['plan'] - $bt['expense']['plan']) ?></td><td data-label="Skutečnost"><?= $m($bt['income']['actual'] - $bt['expense']['actual']) ?></td><td></td></tr>
     </tbody></table>
   </section>
   <?php endif ?>

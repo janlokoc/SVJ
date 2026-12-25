@@ -8,11 +8,11 @@
 
 <h2>Proč lidé nechtějí</h2>
 <p>Z rozhovorů se sousedy obvykle vyjdou čtyři důvody. Na každý existuje odpověď:</p>
-<div class="table-wrap"><table class="table"><thead><tr><th>„Nechci, protože…“</th><th>Co pomůže</th></tr></thead><tbody>
-  <tr><td>nemám čas</td><td>rozdělit práci na malé díly a říct, kolik hodin měsíčně zabere</td></tr>
-  <tr><td>nerozumím tomu</td><td>předání s podklady a termíny, odborníci na účetnictví a techniku</td></tr>
-  <tr><td>bojím se odpovědnosti</td><td>vysvětlit, co zákon opravdu chce, a zvážit pojištění</td></tr>
-  <tr><td>budu za to jen poslouchat stížnosti</td><td>jasná pravidla, kam se závady hlásí, a slušná odměna</td></tr>
+<div class="table-wrap"><table class="table table-popis"><thead><tr><th>„Nechci, protože…“</th><th>Co pomůže</th></tr></thead><tbody>
+  <tr><td data-label="„Nechci, protože…“">nemám čas</td><td data-label="Co pomůže">rozdělit práci na malé díly a říct, kolik hodin měsíčně zabere</td></tr>
+  <tr><td data-label="„Nechci, protože…“">nerozumím tomu</td><td data-label="Co pomůže">předání s podklady a termíny, odborníci na účetnictví a techniku</td></tr>
+  <tr><td data-label="„Nechci, protože…“">bojím se odpovědnosti</td><td data-label="Co pomůže">vysvětlit, co zákon opravdu chce, a zvážit pojištění</td></tr>
+  <tr><td data-label="„Nechci, protože…“">budu za to jen poslouchat stížnosti</td><td data-label="Co pomůže">jasná pravidla, kam se závady hlásí, a slušná odměna</td></tr>
 </tbody></table></div>
 
 <h2>Jaká je skutečná odpovědnost</h2>

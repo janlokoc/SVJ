@@ -7,14 +7,14 @@
 
 <h2>Co v bytě patří domu</h2>
 <p>Řada věcí uvnitř bytu je společnou částí, i když ji používá jen jeho vlastník:</p>
-<div class="table-wrap"><table class="table"><thead><tr><th>Úprava</th><th>Dotýká se společných částí?</th></tr></thead><tbody>
-  <tr><td>Malování, výměna podlahové krytiny, kuchyňské linky</td><td>Obvykle ne</td></tr>
-  <tr><td>Zásah do nosné zdi, sloupu nebo stropu</td><td>Ano (§ 5 odst. 1 a 2 nařízení)</td></tr>
-  <tr><td>Bourání nenosné příčky uvnitř bytu</td><td>Obvykle ne; že je příčka nenosná, ať doloží odborník</td></tr>
-  <tr><td>Obvodová zeď, okna, balkon, lodžie</td><td>Ano (§ 5 odst. 1 a 2 nařízení)</td></tr>
-  <tr><td>Přesun radiátoru, výměna termostatického ventilu</td><td>U ústředního topení ano (§ 6 písm. e) nařízení)</td></tr>
-  <tr><td>Zásah do stoupačky nebo odbočky před měřidlem</td><td>Ano (§ 6 písm. d) nařízení)</td></tr>
-  <tr><td>Napojení digestoře do společné šachty</td><td>Ano, je-li vzduchotechnika společná (§ 6 písm. g) nařízení)</td></tr>
+<div class="table-wrap"><table class="table table-popis"><thead><tr><th>Úprava</th><th>Dotýká se společných částí?</th></tr></thead><tbody>
+  <tr><td data-label="Úprava">Malování, výměna podlahové krytiny, kuchyňské linky</td><td data-label="Dotýká se společných částí?">Obvykle ne</td></tr>
+  <tr><td data-label="Úprava">Zásah do nosné zdi, sloupu nebo stropu</td><td data-label="Dotýká se společných částí?">Ano (§ 5 odst. 1 a 2 nařízení)</td></tr>
+  <tr><td data-label="Úprava">Bourání nenosné příčky uvnitř bytu</td><td data-label="Dotýká se společných částí?">Obvykle ne; že je příčka nenosná, ať doloží odborník</td></tr>
+  <tr><td data-label="Úprava">Obvodová zeď, okna, balkon, lodžie</td><td data-label="Dotýká se společných částí?">Ano (§ 5 odst. 1 a 2 nařízení)</td></tr>
+  <tr><td data-label="Úprava">Přesun radiátoru, výměna termostatického ventilu</td><td data-label="Dotýká se společných částí?">U ústředního topení ano (§ 6 písm. e) nařízení)</td></tr>
+  <tr><td data-label="Úprava">Zásah do stoupačky nebo odbočky před měřidlem</td><td data-label="Dotýká se společných částí?">Ano (§ 6 písm. d) nařízení)</td></tr>
+  <tr><td data-label="Úprava">Napojení digestoře do společné šachty</td><td data-label="Dotýká se společných částí?">Ano, je-li vzduchotechnika společná (§ 6 písm. g) nařízení)</td></tr>
 </tbody></table></div>
 <p>Přesné vymezení hledejte v prohlášení vlastníka Vašeho domu.</p>
 

@@ -20,7 +20,7 @@
     <tbody>
     <?php foreach ($docs as $d): ?>
       <tr>
-        <td class="t-check"><?php if (!$d['unit_id']): ?><input type="checkbox" name="ids[]" value="<?= (int) $d['id'] ?>" form="hromadne" aria-label="Vybrat: <?= e($d['title']) ?>"><?php endif ?></td>
+        <td data-label="Vybrat" class="t-check"><?php if (!$d['unit_id']): ?><input type="checkbox" name="ids[]" value="<?= (int) $d['id'] ?>" form="hromadne" aria-label="Vybrat: <?= e($d['title']) ?>"><?php endif ?></td>
         <td data-label="Název"><a href="<?= url('/admin/dokumenty/' . $d['id']) ?>"><strong><?= e($d['title']) ?></strong></a>
           <?php if (!$d['filename']): ?><span class="tag">na starém webu</span><?php endif ?></td>
         <td data-label="Kategorie"><?= CATEGORIES[$d['category']] ?? e($d['category']) ?></td>

@@ -17,10 +17,10 @@
 <h2>Příklad výpočtu</h2>
 <p>Dům má 24 stejně velkých jednotek, na účtu 800 000 Kč a za 8 let ho čeká střecha za 2 400 000 Kč v dnešních cenách. Běžnou údržbu pro jednoduchost nepočítáme.</p>
 <div class="table-wrap"><table class="table"><thead><tr><th></th><th>Bez zdražení</th><th>Zdražení 4 % ročně</th></tr></thead><tbody>
-  <tr><td>Cena střechy za 8 let</td><td>2 400 000 Kč</td><td>asi 3 285 000 Kč</td></tr>
-  <tr><td>Chybí</td><td>1 600 000 Kč</td><td>asi 2 485 000 Kč</td></tr>
-  <tr><td>Měsíčně za dům (96 měsíců)</td><td>asi 16 700 Kč</td><td>asi 25 900 Kč</td></tr>
-  <tr><td>Měsíčně na jednotku</td><td>asi 690 Kč</td><td>asi 1 080 Kč</td></tr>
+  <tr><td>Cena střechy za 8 let</td><td data-label="Bez zdražení">2 400 000 Kč</td><td data-label="Zdražení 4 % ročně">asi 3 285 000 Kč</td></tr>
+  <tr><td>Chybí</td><td data-label="Bez zdražení">1 600 000 Kč</td><td data-label="Zdražení 4 % ročně">asi 2 485 000 Kč</td></tr>
+  <tr><td>Měsíčně za dům (96 měsíců)</td><td data-label="Bez zdražení">asi 16 700 Kč</td><td data-label="Zdražení 4 % ročně">asi 25 900 Kč</td></tr>
+  <tr><td>Měsíčně na jednotku</td><td data-label="Bez zdražení">asi 690 Kč</td><td data-label="Zdražení 4 % ročně">asi 1 080 Kč</td></tr>
 </tbody></table></div>
 <p>Zdražení 4 % je jen předpoklad pro ukázku, ne předpověď. Rozdíl ale ukazuje, proč s růstem cen počítat. K výsledku přičtěte běžné opravy a revize.</p>
 

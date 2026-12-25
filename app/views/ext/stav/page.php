@@ -24,11 +24,11 @@ $recent = function_exists('changelog') ? array_slice(changelog(), 0, 5) : []; ?>
     <div class="table-wrap"><table class="table">
       <thead><tr><th>Co se měří</th><th>Teď</th><th>Tento měsíc</th><th>Minulý měsíc</th><th>90 dní</th></tr></thead>
       <tbody><?php foreach ($uptime['monitors'] as $m): ?><tr>
-        <td><?= e((string) $m['name']) ?><?php if (!empty($m['since'])): ?><br><small class="muted">měří se od <?= e(date('j. n. Y', (int) $m['since'])) ?></small><?php endif ?></td>
-        <td><?= $m['state'] === 'down' ? '<strong>' . e($upLabel['down']) . '</strong>' : e($upLabel[$m['state']] ?? $upLabel['unknown']) ?></td>
-        <td><?= e(uptime_fmt($m['month'])) ?><?= $m['month'] !== null && $m['month'] < UPTIME_TARGET ? ' <small class="muted">(pod cílem)</small>' : '' ?></td>
-        <td><?= e(uptime_fmt($m['prev'])) ?><?= $m['prev'] !== null && $m['prev'] < UPTIME_TARGET ? ' <small class="muted">(pod cílem)</small>' : '' ?></td>
-        <td><?= e(uptime_fmt($m['d90'])) ?></td>
+        <td data-label="Co se měří"><?= e((string) $m['name']) ?><?php if (!empty($m['since'])): ?><br><small class="muted">měří se od <?= e(date('j. n. Y', (int) $m['since'])) ?></small><?php endif ?></td>
+        <td data-label="Teď"><?= $m['state'] === 'down' ? '<strong>' . e($upLabel['down']) . '</strong>' : e($upLabel[$m['state']] ?? $upLabel['unknown']) ?></td>
+        <td data-label="Tento měsíc"><?= e(uptime_fmt($m['month'])) ?><?= $m['month'] !== null && $m['month'] < UPTIME_TARGET ? ' <small class="muted">(pod cílem)</small>' : '' ?></td>
+        <td data-label="Minulý měsíc"><?= e(uptime_fmt($m['prev'])) ?><?= $m['prev'] !== null && $m['prev'] < UPTIME_TARGET ? ' <small class="muted">(pod cílem)</small>' : '' ?></td>
+        <td data-label="90 dní"><?= e(uptime_fmt($m['d90'])) ?></td>
       </tr><?php endforeach ?></tbody>
     </table></div>
     <p class="muted"><small>Cíl je 99,5 % v kalendářním měsíci. Načteno <?= e(cz_date(date('Y-m-d', $uptime['at']))) ?> v <?= date('G:i', $uptime['at']) ?>; čísla se obnovují přibližně po čtvrthodině.<?= uptime_has_gap($uptime['monitors']) ? ' Pomlčka znamená, že měření za celé to období ještě neběželo.' : '' ?><?php if ($monitor !== ''): ?> Historii výpadků najdete na <a href="<?= e($monitor) ?>" rel="noopener noreferrer" target="_blank">stránce měření</a>.<?php endif ?></small></p>

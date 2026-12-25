@@ -36,7 +36,7 @@
         <td data-label="Účtujete SVJ"><input type="text" name="house[<?= e($h['slug']) ?>]" value="<?= (int) ($h['partner_resale'] ?? 0) ?: '' ?>" inputmode="numeric" size="8" placeholder="<?= $def ?: '—' ?>" aria-label="Cena pro <?= e($h['name']) ?>"<?= $owner ? '' : ' disabled' ?>></td>
         <td data-label="Marže / rok"><?= $m === null ? '<span class="muted">—</span>' : '<strong' . ($m < 0 ? ' class="is-neg"' : '') . '>' . money_czk($m) . '</strong>' ?></td></tr>
       <?php endforeach ?>
-      <tr class="t-sum"><td colspan="4"><strong>Celkem za rok</strong></td><td><strong><?= money_czk($sumM) ?></strong></td></tr>
+      <tr class="t-sum"><td colspan="4"><strong>Celkem za rok</strong></td><td data-label="Marže / rok"><strong><?= money_czk($sumM) ?></strong></td></tr>
     </tbody></table></div>
     <p class="hint">Dům ve Zdarma počítáme jako Standard (tak ho nejspíš objednáte). Platíte nám = cena edice po množstevní slevě.</p>
     <?php endif ?>

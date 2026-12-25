@@ -29,14 +29,14 @@ $row = function (array $r) use ($m) { ?>
     <?php if (!$book['receivables']): ?><p class="empty">V tomto roce žádné.</p><?php else: ?>
     <div class="table-wrap"><table class="table"><thead><tr><th>Doklad</th><th>Vystaveno</th><th>Splatnost</th><th>Částka</th><th>Uhrazeno</th><th>Zbývá</th></tr></thead><tbody>
       <?php foreach ($book['receivables'] as $r) { $row($r); } ?>
-      <tr class="sum"><td colspan="3">Celkem</td><td class="num"><?= $m($book['charged']) ?></td><td class="num"><?= $m($book['paid']) ?></td><td class="num"><?= $m($book['open']) ?></td></tr>
+      <tr class="sum"><td colspan="3">Celkem</td><td data-label="Částka" class="num"><?= $m($book['charged']) ?></td><td data-label="Uhrazeno" class="num"><?= $m($book['paid']) ?></td><td data-label="Zbývá" class="num"><?= $m($book['open']) ?></td></tr>
     </tbody></table></div><?php endif ?>
   </section>
   <?php if ($book['payments']): ?>
   <section class="card"><h2>Přijaté platby <?= (int) $book['year'] ?></h2>
     <div class="table-wrap"><table class="table"><thead><tr><th>Datum</th><th>Částka</th><th>Poznámka</th></tr></thead><tbody>
       <?php foreach ($book['payments'] as $r): ?><tr><td data-label="Datum"><?= e(cz_date($r['doc_date'])) ?></td><td data-label="Částka" class="num"><?= $m($r['amount']) ?></td><td data-label="Poznámka" translate="no"><?= e($r['text']) ?></td></tr><?php endforeach ?>
-      <tr class="sum"><td>Celkem</td><td class="num"><?= $m($book['payments_sum']) ?></td><td></td></tr>
+      <tr class="sum"><td data-label="Datum">Celkem</td><td data-label="Částka" class="num"><?= $m($book['payments_sum']) ?></td><td></td></tr>
     </tbody></table></div>
   </section>
   <?php endif ?>

@@ -17,7 +17,7 @@ $filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
     <table class="table vyd-cats" data-no-tools><thead><tr><th>Kategorie</th><th>Faktur</th><th>Částka</th><th>Podíl</th></tr></thead><tbody>
       <?php foreach ($summary['cats'] as $k => $c): ?><tr><td data-label="Kategorie"><a href="<?= url('/admin/vydaje?rok=' . $year . '&kategorie=' . $k) ?>"><?= e($c['label']) ?></a></td><td data-label="Faktur"><?= $c['count'] ?></td>
         <td data-label="Částka"><?= modf_money($c['sum']) ?></td><td data-label="Podíl"><?= $summary['total'] > 0 ? str_replace('.', ',', (string) round($c['sum'] / $summary['total'] * 100, 1)) . ' %' : '–' ?></td></tr><?php endforeach ?>
-      <tr><th scope="row">Celkem</th><td><?= $summary['count'] ?></td><td><strong><?= modf_money($summary['total']) ?></strong></td><td></td></tr>
+      <tr><th scope="row">Celkem</th><td data-label="Faktur"><?= $summary['count'] ?></td><td data-label="Částka"><strong><?= modf_money($summary['total']) ?></strong></td><td></td></tr>
     </tbody></table>
   </section>
 

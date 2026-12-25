@@ -201,6 +201,13 @@
 .lp main:has(.ds-pruh, .page) .table td { padding: 1rem 1.25rem; }
 .lp main:has(.ds-pruh, .page) .table tbody tr:first-child td { border-top: 0; }
 .lp main:has(.ds-pruh, .page) .table thead + tbody tr:first-child td { border-top: 1px solid var(--line); }
+/* Telefon: řádek tabulky je jeden blok. Čára je jen mezi řádky, první údaj je jeho nadpis. */
+@media (max-width: 760px) {
+  .lp main:has(.ds-pruh, .page) .table:not(.price-table) tbody tr { padding: .8rem 0; }
+  .lp main:has(.ds-pruh, .page) .table:not(.price-table) thead + tbody tr td, .lp main:has(.ds-pruh, .page) .table:not(.price-table) thead + tbody tr:first-child td { border: 0; padding: .25rem .9rem; }
+  .lp main:has(.ds-pruh, .page) .table:not(.price-table):not(.table-popis) tbody td:first-child { font-weight: 600; }
+  .lp main:has(.ds-pruh, .page) .table:not(.price-table) td small { font-weight: 400; }
+}
 .lp main:has(.ds-pruh, .page) .price-table td:first-child strong { font-size: 1.05rem; letter-spacing: -.01em; }
 .lp main:has(.ds-pruh, .page) .price-table td.t-actions { text-align: right; min-width: 11rem; }
 .lp main:has(.ds-pruh, .page) .price-table small { display: inline-block; margin-top: .2rem; line-height: 1.45; }
@@ -210,7 +217,7 @@
   .lp main:has(.ds-pruh, .page) .price-table tr:first-child { border-top: 0; }
   .lp main:has(.ds-pruh, .page) .price-table td, .lp main:has(.ds-pruh, .page) .price-table tbody tr:first-child td { padding: 0; border: 0; }
   .lp main:has(.ds-pruh, .page) .price-table td.t-actions { text-align: left; min-width: 0; margin-top: .6rem; }
-  .lp main:has(.ds-pruh, .page) .table td, .lp main:has(.ds-pruh, .page) .table th { padding-inline: .9rem; }
+  .lp main:has(.ds-pruh, .page) .table:not(.price-table) td, .lp main:has(.ds-pruh, .page) .table th { padding-inline: .9rem; }
 }
 .lp main:has(.ds-pruh, .page) .table-wrap { border-radius: var(--radius-lg); }
 .lp main:has(.ds-pruh, .page) .compare-table tr.is-ours td, .lp main:has(.ds-pruh, .page) .compare-features .is-ours { background: var(--soft); }

@@ -21,8 +21,8 @@
   </dl>
   <table class="table print-table invoice-items">
     <thead><tr><th>Položka</th><th class="t-actions"><?= $vatOn ? 'Cena bez DPH' : 'Cena' ?></th></tr></thead>
-    <tbody><tr><td><?= e($i['item']) ?><?= $i['period_from'] !== '' ? ' v období ' . cz_date($i['period_from']) . ' – ' . cz_date($i['period_to']) : '' ?></td><td class="t-actions"><?= money_czk((int) $i['amount']) ?></td></tr></tbody>
-    <tfoot><?php if ($vatOn): ?><tr class="vat-row"><td>Základ daně</td><td class="t-actions"><?= money_czk((int) $i['amount']) ?></td></tr><tr class="vat-row"><td>DPH <?= (int) $i['vat_rate'] ?> %</td><td class="t-actions"><?= money_czk($d['vat']) ?></td></tr><?php endif ?>
+    <tbody><tr><td data-label="Položka"><?= e($i['item']) ?><?= $i['period_from'] !== '' ? ' v období ' . cz_date($i['period_from']) . ' – ' . cz_date($i['period_to']) : '' ?></td><td class="t-actions"><?= money_czk((int) $i['amount']) ?></td></tr></tbody>
+    <tfoot><?php if ($vatOn): ?><tr class="vat-row"><td data-label="Položka">Základ daně</td><td class="t-actions"><?= money_czk((int) $i['amount']) ?></td></tr><tr class="vat-row"><td data-label="Položka">DPH <?= (int) $i['vat_rate'] ?> %</td><td class="t-actions"><?= money_czk($d['vat']) ?></td></tr><?php endif ?>
       <tr><th><?= $i['status'] === 'paid' ? 'Celkem (uhrazeno)' : 'Celkem k úhradě' ?></th><th class="t-actions"><?= money_czk($d['total']) ?></th></tr></tfoot>
   </table>
   <?php if ($d['qr'] !== ''): ?><div class="pay-qr invoice-qr"><?= $d['qr'] ?><small><strong>QR platba</strong><br>Naskenujte kód v aplikaci své banky. Částka, účet a variabilní symbol se vyplní samy.</small></div><?php endif ?>

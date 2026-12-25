@@ -25,7 +25,7 @@
   <?php if ($b): ?>
   <h2>Přihlášení (<?= count($signups) ?>)</h2>
   <?php if ($signups): ?><table class="table print-table"><thead><tr><th>Jméno</th><th>Jednotka</th><th>Úkol</th><th>Poučení potvrzeno</th><?php if ($print): ?><th>Podpis</th><?php endif ?></tr></thead><tbody>
-    <?php foreach ($signups as $s): ?><tr><td><?= e($s['name']) ?></td><td><?= e((string) $s['units']) ?></td><td><?= e($s['task'] !== '' ? $s['task'] : 'cokoli') ?></td><td><?= e(cz_datetime(substr($s['safety_at'], 0, 16))) ?></td><?php if ($print): ?><td class="sign-cell"></td><?php endif ?></tr><?php endforeach ?>
+    <?php foreach ($signups as $s): ?><tr><td data-label="Jméno"><?= e($s['name']) ?></td><td data-label="Jednotka"><?= e((string) $s['units']) ?></td><td data-label="Úkol"><?= e($s['task'] !== '' ? $s['task'] : 'cokoli') ?></td><td data-label="Poučení potvrzeno"><?= e(cz_datetime(substr($s['safety_at'], 0, 16))) ?></td><?php if ($print): ?><td class="sign-cell"></td><?php endif ?></tr><?php endforeach ?>
   </tbody></table><?php else: ?><p class="empty">Zatím nikdo.</p><?php endif ?>
   <?php if ($print): ?><h2>Poučení o bezpečnosti</h2><p><?= nl2br(e((string) $b['safety'] !== '' ? $b['safety'] : BRIGADE_SAFETY_DEFAULT)) ?></p><?php endif ?>
   <?php endif ?>

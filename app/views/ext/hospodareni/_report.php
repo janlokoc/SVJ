@@ -40,7 +40,7 @@ $ut = $r['unit_totals']; ?>
   <table class="table"><thead><tr><th>Kategorie</th><th>Částka</th><th>Podíl</th></tr></thead><tbody>
     <?php foreach ($exp['cats'] as $c): if ((float) $c['sum'] == 0.0) { continue; } ?><tr><td data-label="Kategorie"><?= e($c['label']) ?></td><td data-label="Částka"><?= $m($c['sum']) ?></td>
       <td data-label="Podíl"><?= $exp['total'] > 0 ? str_replace('.', ',', (string) round($c['sum'] / $exp['total'] * 100, 1)) . ' %' : '–' ?></td></tr><?php endforeach ?>
-    <tr><th scope="row">Celkem</th><td><strong><?= $m($exp['total']) ?></strong></td><td></td></tr>
+    <tr><th scope="row">Celkem</th><td data-label="Částka"><strong><?= $m($exp['total']) ?></strong></td><td></td></tr>
   </tbody></table>
   <?php if ($exp['source'] === 'invoices' && $exp['unpaid'] > 0): ?><p class="hint">Z toho nezaplaceno k 31. 12.: <span><?= $m($exp['unpaid']) ?></span>.</p><?php endif ?>
 </section>
@@ -64,8 +64,8 @@ $ut = $r['unit_totals']; ?>
   <table class="table"><thead><tr><th></th><th>Plán</th><th>Skutečnost</th><th>Plnění</th></tr></thead><tbody>
     <?php foreach ($r['budget']['rows'] as $b): if ($b['plan'] == 0.0 && $b['actual'] == 0.0) { continue; } ?><tr><td data-label=""><?= $b['kind'] === 'income' ? 'Příjem' : 'Výdaj' ?>: <?= e($b['label']) ?></td>
       <td data-label="Plán"><?= $m($b['plan']) ?></td><td data-label="Skutečnost"><?= $m($b['actual']) ?></td><td data-label="Plnění"><?= $b['pct'] === null ? '–' : $b['pct'] . ' %' ?></td></tr><?php endforeach ?>
-    <tr><th scope="row">Příjmy celkem</th><td><?= $m($bt['income']['plan']) ?></td><td><?= $m($bt['income']['actual']) ?></td><td></td></tr>
-    <tr><th scope="row">Výdaje celkem</th><td><?= $m($bt['expense']['plan']) ?></td><td><?= $m($bt['expense']['actual']) ?></td><td></td></tr>
+    <tr><th scope="row">Příjmy celkem</th><td data-label="Plán"><?= $m($bt['income']['plan']) ?></td><td data-label="Skutečnost"><?= $m($bt['income']['actual']) ?></td><td></td></tr>
+    <tr><th scope="row">Výdaje celkem</th><td data-label="Plán"><?= $m($bt['expense']['plan']) ?></td><td data-label="Skutečnost"><?= $m($bt['expense']['actual']) ?></td><td></td></tr>
   </tbody></table>
 </section>
 <?php endif ?>

@@ -18,10 +18,10 @@
 </ol>
 
 <h2>Co převést a co nechat být</h2>
-<div class="table-wrap"><table class="table"><thead><tr><th>Převést</th><th>Projít a rozhodnout</th><th>Nepřevádět</th></tr></thead><tbody><tr>
-  <td>Stanovy, prohlášení vlastníka, zápisy a usnesení shromáždění, revizní zprávy, smlouvy, platné kontakty</td>
-  <td>Staré aktuality, fotografie, několik let stará vyúčtování</td>
-  <td>Účty a hesla, neplatné ceníky a kontakty, zdvojené soubory</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="table table-popis"><thead><tr><th>Převést</th><th>Projít a rozhodnout</th><th>Nepřevádět</th></tr></thead><tbody><tr>
+  <td data-label="Převést">Stanovy, prohlášení vlastníka, zápisy a usnesení shromáždění, revizní zprávy, smlouvy, platné kontakty</td>
+  <td data-label="Projít a rozhodnout">Staré aktuality, fotografie, několik let stará vyúčtování</td>
+  <td data-label="Nepřevádět">Účty a hesla, neplatné ceníky a kontakty, zdvojené soubory</td></tr></tbody></table></div>
 <p>U každého dokumentu určete, zda ho uvidí všichni, nebo jen přihlášení. Seznamy vlastníků, vyúčtování jednotek a údaje o dlužnících na veřejnou část nepatří – viz <a href="<?= url('/pruvodce/osobni-udaje-v-svj') ?>">Osobní údaje ve společenství vlastníků</a>. Osobní údaje se nemají uchovávat déle, než je nutné (čl. 5 odst. 1 písm. e) nařízení GDPR), převod je proto dobrá příležitost k úklidu.</p>
 <p>Zápisy ze shromáždění s přílohami naopak uchovává společenství po celou dobu své existence (§ 158a občanského zákoníku). Web není jejich jediné úložiště: originály mějte i jinde.</p>
 

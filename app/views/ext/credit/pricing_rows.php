@@ -21,11 +21,11 @@ $crIncluded = array_values(array_filter($crIncluded, fn($r) => !isset($crPlanned
     <thead><tr><th>Služba</th><th class="t-actions">Cena bez DPH</th></tr></thead>
     <tbody>
     <?php foreach ($crRows as $r): ?>
-      <tr><td><strong><?= e($r['name']) ?></strong><?= $crTag($r['key']) ?><br><small class="muted"><?= e($r['desc']) ?> </small></td>
+      <tr><td data-label="Služba"><strong><?= e($r['name']) ?></strong><?= $crTag($r['key']) ?><br><small class="muted"><?= e($r['desc']) ?> </small></td>
         <td class="t-actions" data-label="Cena bez DPH"><strong><?= e(credit_money((int) $r['h'])) ?></strong><br><small class="muted"><?= e($r['unit']) ?></small></td></tr>
     <?php endforeach ?>
     <?php foreach ($crIncluded as [$key, $name, $where]): ?>
-      <tr><td><strong><?= e($name) ?></strong><?= $crTag($key) ?></td><td class="t-actions" data-label="Cena">v ceně – <?= e($where) ?></td></tr>
+      <tr><td data-label="Služba"><strong><?= e($name) ?></strong><?= $crTag($key) ?></td><td class="t-actions" data-label="Cena">v ceně – <?= e($where) ?></td></tr>
     <?php endforeach ?>
     </tbody>
   </table>

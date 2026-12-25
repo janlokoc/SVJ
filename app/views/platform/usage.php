@@ -15,7 +15,7 @@
   <div class="table-scroll"><table class="table usage-table"><thead><tr><th>Dům</th><th>Edice</th><th>Využito</th><th class="usage-mobile"></th>
     <?php foreach (USAGE_FEATURES as $k => [$label]): ?><th title="<?= e($label) ?>"><span class="usage-th"><?= e($label) ?></span></th><?php endforeach ?></tr></thead><tbody>
     <?php usort($rows, fn($a, $b) => array_sum($a['use']) <=> array_sum($b['use'])); foreach ($rows as $r): ?><tr>
-      <td><a href="<?= url('/svj/' . $r['t']['slug']) ?>"><?= e($r['t']['name']) ?></a></td>
+      <td data-label="Dům"><a href="<?= url('/svj/' . $r['t']['slug']) ?>"><?= e($r['t']['name']) ?></a></td>
       <td data-label="Edice"><?= e(EDITIONS[$r['edition']] ?? $r['edition']) ?></td>
       <td data-label="Využito"><strong><?= array_sum($r['use']) ?></strong>/<?= count(USAGE_FEATURES) ?></td>
       <?php $usedL = $unusedL = []; foreach (USAGE_FEATURES as $k => [$label]) { if ($r['use'][$k]) { $usedL[] = $label; } else { $unusedL[] = $label; } } ?>

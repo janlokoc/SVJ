@@ -12,7 +12,7 @@ $money = fn(float $v) => number_format($v, 2, ',', "\u{a0}") . "\u{a0}Kč"; ?>
   <p class="center cert-amount"><strong><?= $c['amount'] !== null ? e($money($c['amount'])) : '.................................... Kč' ?></strong></p>
   <?php if ($c['items']): ?>
   <table class="table print-table"><thead><tr><th>Předpis</th><th>Splatnost</th><th>Zbývá uhradit</th></tr></thead><tbody>
-    <?php foreach ($c['items'] as $r): ?><tr><td><?= e($r['doc_date'] !== '' ? cz_date($r['doc_date']) : '') ?><?= ($r['number'] ?? '') !== '' ? ' · ' . e($r['number']) : '' ?></td><td><?= $r['due_date'] !== '' ? cz_date($r['due_date']) : '' ?></td><td><?= e($money((float) $r['open'])) ?></td></tr><?php endforeach ?>
+    <?php foreach ($c['items'] as $r): ?><tr><td data-label="Předpis"><?= e($r['doc_date'] !== '' ? cz_date($r['doc_date']) : '') ?><?= ($r['number'] ?? '') !== '' ? ' · ' . e($r['number']) : '' ?></td><td data-label="Splatnost"><?= $r['due_date'] !== '' ? cz_date($r['due_date']) : '' ?></td><td data-label="Zbývá uhradit"><?= e($money((float) $r['open'])) ?></td></tr><?php endforeach ?>
   </tbody></table>
   <?php endif ?>
   <p>Potvrzení se vydává pro účely převodu jednotky. Nezahrnuje vyúčtování služeb za období, které ještě nebylo vyúčtováno.</p>

@@ -53,8 +53,8 @@ $total = array_sum(array_intersect_key($pages, array_flip($parts)));
     <table class="table print-table">
       <thead><tr><th>Jednotka</th><th>Vlastník</th><th>Podíl / hlasy</th><th>Zmocněnec (plná moc)</th><th>Podpis</th></tr></thead>
       <tbody><?php foreach ($rows as $r): ?>
-        <tr><td><strong><?= e(voter_name($r)) ?></strong></td><td><?= e((string) $r['owner_note']) ?></td><td><?= e($weight($r)) ?></td>
-          <td><?= $r['mode'] === 'proxy' ? e((string) $r['p_proxy']) : ($r['rsvp'] === 'proxy' ? e((string) $r['rsvp_proxy']) : '') ?></td><td class="sign-cell"></td></tr>
+        <tr><td data-label="Jednotka"><strong><?= e(voter_name($r)) ?></strong></td><td data-label="Vlastník"><?= e((string) $r['owner_note']) ?></td><td data-label="Podíl / hlasy"><?= e($weight($r)) ?></td>
+          <td data-label="Zmocněnec (plná moc)"><?= $r['mode'] === 'proxy' ? e((string) $r['p_proxy']) : ($r['rsvp'] === 'proxy' ? e((string) $r['rsvp_proxy']) : '') ?></td><td class="sign-cell"></td></tr>
       <?php endforeach ?></tbody>
     </table>
     <p>Přítomno hlasů: .................... % · Shromáždění je / není usnášeníschopné (potřeba více než <?= (int) $p['threshold'] ?> % všech hlasů).</p>
@@ -87,7 +87,7 @@ $total = array_sum(array_intersect_key($pages, array_flip($parts)));
     <table class="table print-table pack-tally">
       <thead><tr><th>Jednotka</th><th>Vlastník</th><th>Hlasy</th><th>Pro</th><th>Proti</th><th>Zdržel se</th><th>Nepřítomen</th></tr></thead>
       <tbody><?php foreach ($rows as $r): ?>
-        <tr><td><strong><?= e(voter_name($r)) ?></strong></td><td><?= e((string) $r['owner_note']) ?></td><td><?= e(percent_cz((float) $r['pct'])) ?></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td data-label="Jednotka"><strong><?= e(voter_name($r)) ?></strong></td><td data-label="Vlastník"><?= e((string) $r['owner_note']) ?></td><td data-label="Hlasy"><?= e(percent_cz((float) $r['pct'])) ?></td><td></td><td></td><td></td><td></td></tr>
       <?php endforeach ?>
         <tr><td colspan="3"><strong>Součet hlasů (%)</strong></td><td></td><td></td><td></td><td></td></tr></tbody>
     </table>
@@ -103,7 +103,7 @@ $total = array_sum(array_intersect_key($pages, array_flip($parts)));
     <table class="table print-table pack-tally pack-groups">
       <thead><tr><th>Skupina</th><th>Podíl jedné karty</th><th>Karet v sále</th><th>Pro</th><th>Proti</th><th>Zdržel se</th><th>Nehlasoval</th></tr></thead>
       <tbody><?php foreach ($cardGroups as $g): ?>
-        <tr><td><span class="card-badge <?= card_color_class($g['color']) ?>"><?= e($g['label']) ?></span> <?= e(CARD_COLORS[$g['color']] ?? '') ?></td><td><?= e($g['share']) ?> (<?= e(percent_cz($g['pct'])) ?>)</td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td data-label="Skupina"><span class="card-badge <?= card_color_class($g['color']) ?>"><?= e($g['label']) ?></span> <?= e(CARD_COLORS[$g['color']] ?? '') ?></td><td data-label="Podíl jedné karty"><?= e($g['share']) ?> (<?= e(percent_cz($g['pct'])) ?>)</td><td></td><td></td><td></td><td></td><td></td></tr>
       <?php endforeach ?></tbody>
     </table>
     <p>Návrh byl <strong>přijat / nepřijat</strong>. Sečetl(a): ........................................ Podpis: ....................</p>
@@ -119,7 +119,7 @@ $total = array_sum(array_intersect_key($pages, array_flip($parts)));
       <table class="table print-table pack-ballot">
         <thead><tr><th>Návrh</th><th>Pro</th><th>Proti</th><th>Zdržel se</th></tr></thead>
         <tbody><?php foreach ($ballotMotions as $mi => [$mt]): ?>
-          <tr><td><?= $mi + 1 ?>. <?= $mt !== '' ? e($mt) : '' ?></td><td class="box">☐</td><td class="box">☐</td><td class="box">☐</td></tr>
+          <tr><td data-label="Návrh"><?= $mi + 1 ?>. <?= $mt !== '' ? e($mt) : '' ?></td><td data-label="Pro" class="box">☐</td><td data-label="Proti" class="box">☐</td><td data-label="Zdržel se" class="box">☐</td></tr>
         <?php endforeach ?></tbody>
       </table>
       <div class="sign-row"><div>.........................................<br>jméno hlasujícího (vlastník / zmocněnec)</div><div>.........................................<br>podpis</div></div>

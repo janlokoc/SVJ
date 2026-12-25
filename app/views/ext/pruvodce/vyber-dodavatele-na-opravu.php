@@ -22,13 +22,13 @@
 </ol>
 
 <h2>Jak nabídky porovnat</h2>
-<div class="table-wrap"><table class="table"><thead><tr><th>Kritérium</th><th>Na co se ptát</th></tr></thead><tbody>
-  <tr><td>Rozsah</td><td>Obsahují všechny nabídky totéž? Co je výslovně vyloučeno?</td></tr>
-  <tr><td>Cena</td><td>Je pevná, nebo jen odhad? Kdo schvaluje vícepráce?</td></tr>
-  <tr><td>Termín</td><td>Kdy firma začne a co se stane, když nestihne konec?</td></tr>
-  <tr><td>Záruka a servis</td><td>Jak dlouhá je a na co se vztahuje?</td></tr>
-  <tr><td>Zkušenost</td><td>Můžete zavolat do domu, kde firma dělala totéž?</td></tr>
-  <tr><td>Placení</td><td>Jak velkou zálohu chce a váže platby na hotové části?</td></tr>
+<div class="table-wrap"><table class="table table-popis"><thead><tr><th>Kritérium</th><th>Na co se ptát</th></tr></thead><tbody>
+  <tr><td data-label="Kritérium">Rozsah</td><td data-label="Na co se ptát">Obsahují všechny nabídky totéž? Co je výslovně vyloučeno?</td></tr>
+  <tr><td data-label="Kritérium">Cena</td><td data-label="Na co se ptát">Je pevná, nebo jen odhad? Kdo schvaluje vícepráce?</td></tr>
+  <tr><td data-label="Kritérium">Termín</td><td data-label="Na co se ptát">Kdy firma začne a co se stane, když nestihne konec?</td></tr>
+  <tr><td data-label="Kritérium">Záruka a servis</td><td data-label="Na co se ptát">Jak dlouhá je a na co se vztahuje?</td></tr>
+  <tr><td data-label="Kritérium">Zkušenost</td><td data-label="Na co se ptát">Můžete zavolat do domu, kde firma dělala totéž?</td></tr>
+  <tr><td data-label="Kritérium">Placení</td><td data-label="Na co se ptát">Jak velkou zálohu chce a váže platby na hotové části?</td></tr>
 </tbody></table></div>
 <p>Firmu si ověřte ve veřejném rejstříku a v insolvenčním rejstříku. Je-li s některým uchazečem člen výboru příbuzný nebo pro něj pracuje, má to říct předem a výběru se neúčastnit. To je naše doporučení, které předejde sporům.</p>
 

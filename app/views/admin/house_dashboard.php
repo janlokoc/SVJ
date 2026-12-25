@@ -26,7 +26,7 @@ $per = DASH_PERIODS[$d['days']]; ?>
       </div>
       <details class="dash-table"><summary>Zobrazit jako tabulku</summary>
         <table class="table"><thead><tr><th><?= $d['days'] >= 365 ? 'Měsíc' : 'Týden od' ?></th><th>Nová hlášení</th></tr></thead><tbody>
-          <?php foreach ($d['series'] as $b): ?><tr><td><?= e($b['label']) ?></td><td><?= $b['n'] ?></td></tr><?php endforeach ?></tbody></table></details>
+          <?php foreach ($d['series'] as $b): ?><tr><td><?= e($b['label']) ?></td><td data-label="Nová hlášení"><?= $b['n'] ?></td></tr><?php endforeach ?></tbody></table></details>
     </section>
     <section class="card" aria-labelledby="dash-next-h">
       <h2 id="dash-next-h">Co se blíží</h2>

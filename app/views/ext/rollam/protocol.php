@@ -22,10 +22,10 @@
   <table class="table print-table rollam-result">
     <thead><tr><th>Bod</th><th>Pro</th><th>Proti</th><th>Zdržel(a) se</th><th>Výsledek</th></tr></thead>
     <tbody><?php foreach ($res['items'] as $n => $it): ?>
-      <tr><td><?= $n + 1 ?>. <?= e(mb_strimwidth($it['question'], 0, 120, '…')) ?></td>
-        <td><?= percent_cz($it['percent']['yes']) ?> (<?= $it['count']['yes'] ?>)</td><td><?= percent_cz($it['percent']['no']) ?> (<?= $it['count']['no'] ?>)</td>
-        <td><?= percent_cz($it['percent']['abstain']) ?> (<?= $it['count']['abstain'] ?>)</td>
-        <td><strong><?= $it['adopted'] ? 'PŘIJATO' : 'NEPŘIJATO' ?></strong></td></tr>
+      <tr><td data-label="Bod"><?= $n + 1 ?>. <?= e(mb_strimwidth($it['question'], 0, 120, '…')) ?></td>
+        <td data-label="Pro"><?= percent_cz($it['percent']['yes']) ?> (<?= $it['count']['yes'] ?>)</td><td data-label="Proti"><?= percent_cz($it['percent']['no']) ?> (<?= $it['count']['no'] ?>)</td>
+        <td data-label="Zdržel(a) se"><?= percent_cz($it['percent']['abstain']) ?> (<?= $it['count']['abstain'] ?>)</td>
+        <td data-label="Výsledek"><strong><?= $it['adopted'] ? 'PŘIJATO' : 'NEPŘIJATO' ?></strong></td></tr>
     <?php endforeach ?></tbody>
   </table>
   <?php if ($state !== 'closed'): ?><p class="hint"><strong>Hlasování ještě neskončilo – výsledek je průběžný.</strong></p><?php endif ?>
@@ -35,15 +35,15 @@
   <table class="table print-table rollam-records">
     <thead><tr><th>#</th><th>Čas zápisu</th><th>Jednotka / podíl</th><th>Hlasující</th><th>Hlas</th><th>Způsob a ověření</th><th>Adresa / zařízení</th><th>Otisk</th></tr></thead>
     <tbody><?php foreach ($records as $n => $r): ?>
-      <tr><td><?= $n + 1 ?></td><td><?= e($r['at']) ?></td>
-        <td><?= $r['unit'] ? e(unit_name($r['unit'])) . ' · ' . e($r['unit']['share']) : 'jednotka #' . (int) $r['unit_id'] ?></td>
-        <td><?= e($r['voter_name']) ?></td>
-        <td><?php $parts = []; foreach ($r['choice_list'] as $itemId => $c) { $parts[] = (($itemNo[$itemId] ?? -1) + 1) . ':' . ['yes' => 'P', 'no' => 'N', 'abstain' => 'Z'][$c]; } echo e($parts ? implode(' ', $parts) : 'bez hlasu (smazáno)'); ?></td>
-        <td><?= e(ROLLAM_SOURCES[$r['method']] ?? $r['method']) ?><?= $r['verified'] !== '' ? '<br><small>' . e($r['verified']) . '</small>' : '' ?>
+      <tr><td data-label="#"><?= $n + 1 ?></td><td data-label="Čas zápisu"><?= e($r['at']) ?></td>
+        <td data-label="Jednotka / podíl"><?= $r['unit'] ? e(unit_name($r['unit'])) . ' · ' . e($r['unit']['share']) : 'jednotka #' . (int) $r['unit_id'] ?></td>
+        <td data-label="Hlasující"><?= e($r['voter_name']) ?></td>
+        <td data-label="Hlas"><?php $parts = []; foreach ($r['choice_list'] as $itemId => $c) { $parts[] = (($itemNo[$itemId] ?? -1) + 1) . ':' . ['yes' => 'P', 'no' => 'N', 'abstain' => 'Z'][$c]; } echo e($parts ? implode(' ', $parts) : 'bez hlasu (smazáno)'); ?></td>
+        <td data-label="Způsob a ověření"><?= e(ROLLAM_SOURCES[$r['method']] ?? $r['method']) ?><?= $r['verified'] !== '' ? '<br><small>' . e($r['verified']) . '</small>' : '' ?>
           <?php if ($r['method'] === 'listina'): ?><br><small>podepsáno <?= cz_date($r['signed_on']) ?>, doručeno <?= cz_date($r['received_on']) ?><?= $r['scan_file'] !== '' ? ', sken: <a href="' . url('/admin/hlasovani/listina/' . $r['id'] . '/sken') . '">' . e($r['scan_name']) . '</a>' : ', bez skenu' ?></small><?php endif ?>
           <?= $r['entered_name'] !== '' ? '<br><small>zapsal(a) ' . e($r['entered_name']) . '</small>' : '' ?><?= $r['note'] !== '' ? '<br><small>' . e($r['note']) . '</small>' : '' ?></td>
-        <td><small><?= e($r['ip']) ?><br><?= e(mb_strimwidth($r['ua'], 0, 60, '…')) ?></small></td>
-        <td><code><?= e(substr($r['hash'], 0, 12)) ?></code></td></tr>
+        <td data-label="Adresa / zařízení"><small><?= e($r['ip']) ?><br><?= e(mb_strimwidth($r['ua'], 0, 60, '…')) ?></small></td>
+        <td data-label="Otisk"><code><?= e(substr($r['hash'], 0, 12)) ?></code></td></tr>
     <?php endforeach ?>
     <?php if (!$records): ?><tr><td colspan="8">Zatím žádný zapsaný hlas.</td></tr><?php endif ?></tbody>
   </table>

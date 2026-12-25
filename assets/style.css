@@ -336,6 +336,7 @@ details.row-more > summary::after { content: none; display: none; }   /* bez „
   .table tr:first-child { border-top: 0; }
   .table td { border: 0; padding: .2rem .9rem; }
   .table td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-size: .85rem; }
+  .table.table-popis td[data-label]::before { content: attr(data-label); display: block; font-weight: 600; }
   .table td:empty { display: none; }
   .t-actions { text-align: left; white-space: normal; }
   .t-actions > * { margin: .3rem 1rem 0 0; }
@@ -756,6 +757,7 @@ div.stat:hover { border-color: var(--line); }
   .table tr:first-child { border-top: 0; }
   .table td { border: 0; padding: .2rem .9rem; }
   .table td[data-label]:not(:first-child)::before { content: attr(data-label) ": "; color: var(--muted); font-size: .85rem; }
+  .table.table-popis td[data-label]::before { content: attr(data-label); display: block; font-weight: 600; }
   .table td:empty { display: none; }
   .t-actions { text-align: left; white-space: normal; }
   .t-actions > * { margin: .3rem 1rem 0 0; }
