@@ -324,4 +324,12 @@ return [
         'Předejte vývoji, která banka a jaké podmínky – před spuštěním se napojení vyzkouší na jejím sandboxu (zkušebním prostředí).',
         'Klikněte na „Hotovo“, až budete mít podmínky aspoň jedné banky.',
     ], '', 'čas; cena API podle banky', '', ''],
+    'edc-podklady' => ['Sdílení elektřiny z FVE – ukázka exportu z EDC', 'Návrh #13: dům se střešní elektrárnou sdílí elektřinu mezi byty přes Elektroenergetické datové centrum (EDC). Než vývoj postaví přehled sdílení a rozúčtování, musí znát přesný tvar dat, která EDC domu dává ke stažení, a pravidla platná po změně energetického zákona od 1. 8. 2026. Veřejně se to ověřit nepodařilo (web EDC popis exportu neuvádí), proto je potřeba skutečná ukázka.', [
+        'Domluvte se s výborem domu, který už skupinu sdílení v EDC má (nebo ji máte sám), že poskytne ukázku dat.',
+        'Ve správě skupiny sdílení na portálu EDC (portal.edc-cr.cz) si nechte stáhnout export naměřených a sdílených hodnot aspoň za jeden měsíc, v podobě, jakou EDC nabízí (CSV, XLSX…). Postup na portálu je podle webu EDC a odtud ho ověřit nejde.',
+        'Před předáním v souboru nahraďte kódy EAN a jména smyšlenými hodnotami (např. 859182400000000001, Byt 1) – tvar sloupců a čísel ponechte beze změny. Osobní údaje do vývoje neposílejte.',
+        'Přiložte, pokud je máte: návod nebo popis formátu exportu od EDC a odkaz na znění pravidel sdílení platných od 1. 8. 2026 (energetický zákon a vyhláška o sdílení).',
+        'Soubor předejte vývoji (ne do veřejného repozitáře). Podle něj se ověří import a postaví přehled sdílení.',
+        'Klikněte na „Hotovo“, až vývoj ukázku dostane.',
+    ], '', 'zdarma (čas)', '', ''],
 ];

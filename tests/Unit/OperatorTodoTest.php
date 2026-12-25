@@ -216,6 +216,17 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('X-Goog-Api-Key', $steps);
     }
 
+    /** Návrh #13: ukázka exportu z EDC bez osobních údajů, potvrzuje se tlačítkem. */
+    public function testEdcExportSampleTask(): void
+    {
+        $t = operator_todo()['edc-podklady'];
+        $this->assertTrue($t['manual']);
+        $steps = implode(' ', $t['steps']);
+        $this->assertStringContainsString('EAN', $steps);
+        $this->assertStringContainsString('ne do veřejného repozitáře', $steps);
+        $this->assertStringContainsString('1. 8. 2026', $steps);
+    }
+
     /** 12/2026: úkoly jsou pokyny pro provozovatele, ne vzkazy asistenta („pošlete mi do chatu“, „upravím“). */
     public function testTextsAddressOperatorNotAssistant(): void
     {
