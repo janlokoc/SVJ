@@ -21,6 +21,7 @@ const CONSOLE_SETTINGS_PARTS = [
     'faktury' => ['nastaveni', 'platby', 'Faktury a DPH', ['vat_payer', 'vat_rate', 'invoice_due_days', 'invoice_note'], ['vat_payer'], ''],
     'kontakt' => ['nastaveni', 'emaily', 'Kontakt a e-maily', ['contact_email', 'mail_from', 'reports_mail'], [], ''],
     'ai-model' => ['nastaveni', 'ai', 'Výchozí model AI', ['ai_model'], [], ''],
+    'ai-pojistky' => ['nastaveni', 'ai', 'Pojistky útraty za AI', ['ai_off', 'ai_op_cap'], ['ai_off'], ''],
     'vyhledavace' => ['nastaveni', 'web', 'Vyhledávače a měření dostupnosti',
         ['google_verification', 'seznam_verification', 'bing_verification', 'status_monitor_url'], [], ''],
     'srovnani' => ['nastaveni', 'web', 'Srovnání s konkurencí', ['compare_on'], ['compare_on'], ''],
@@ -101,7 +102,7 @@ function platform_settings_check(array $in): array
         'invoice_due_days' => 'Splatnost zálohové faktury', 'price_standard' => 'Cena edice Standard', 'price_premium' => 'Cena edice Premium',
         'vat_rate' => 'Sazba DPH', 'referral_reward' => 'Odměna za doporučení', 'referral_welcome' => 'Uvítací kredit pro doporučené společenství',
         'referral_welcome_premium' => 'Uvítací kredit (Premium)', 'storage_pack_mb' => 'Velikost balíčku úložiště', 'price_storage' => 'Cena balíčku úložiště',
-        'demo_refresh_days' => 'Obnova ukázkového webu', 'signup_daily_cap' => 'Denní strop nových webů', 'price_migration' => 'Cena převodu obsahu'];
+        'demo_refresh_days' => 'Obnova ukázkového webu', 'signup_daily_cap' => 'Denní strop nových webů', 'ai_op_cap' => 'Měsíční strop AI', 'price_migration' => 'Cena převodu obsahu'];
     foreach (array_keys(PLATFORM_DEFAULTS) as $k) {
         if (str_starts_with($k, 'lim_')) {
             [, $ed, $lk] = explode('_', $k, 3);
@@ -113,7 +114,7 @@ function platform_settings_check(array $in): array
             $errors[$k] = $label . ': zadejte celé číslo.';
         }
     }
-    foreach (['signup_open', 'demo_auto', 'vat_payer', 'legal_checked', 'compare_on'] as $k) {
+    foreach (['signup_open', 'demo_auto', 'vat_payer', 'legal_checked', 'compare_on', 'ai_off'] as $k) {
         $in[$k] = ($in[$k] ?? '0') === '1' ? '1' : '0';
     }
     if ($in['vat_payer'] === '1' && trim((string) $in['op_dic']) === '') {

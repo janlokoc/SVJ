@@ -66,7 +66,7 @@ final class AiNoCreditTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $lib = (string) file_get_contents($root . '/app/assistant_lib.php');
-        $this->assertStringContainsString('return assistant_noai_answer($sources, ai_quota_error() === null', $lib);
+        $this->assertStringContainsString('return assistant_noai_answer($sources, ai_quota_error() !== null ? (ai_credits_mode() ? \'credit\'', $lib);
         $this->assertStringNotContainsString("ai_available() && ai_has_budget() && feature_on('asistent')", $lib, 'asistent se bez kreditu neschová');
         $ai = (string) file_get_contents($root . '/app/ai_lib.php');
         $this->assertStringContainsString("['ai_resh_' . date('Y-m')", $ai, 'útrata obyvatel se počítá');

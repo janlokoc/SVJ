@@ -12,7 +12,7 @@ $act = $on && !$ro; ?>
     <?php if ($brief): ?>
       <div class="ap-brief-text prose"><?= format_text($brief['text']) ?></div>
       <p class="hint">Napsala AI z přehledu níže (<?= e(cz_date(substr($brief['at'], 0, 10))) ?>). Je to jen návrh pořadí – nic samo nedělá a fakta ověřte v položkách.</p>
-      <?php if (!$ro && $act): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="again"><button class="btn btn-small btn-ghost" type="submit">Připravit znovu</button></form><?php endif ?>
+      <?php $redo = ap_brief_redo_left($brief); if (!$ro && $act && $redo): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="again"><button class="btn btn-small btn-ghost" type="submit">Připravit znovu</button> <small class="muted">tento měsíc ještě <?= $redo ?>×</small></form><?php endif ?>
     <?php else: ?>
       <p>AI z přehledu níže navrhne, co řešit tento měsíc a v jakém pořadí. Připravuje se samo vždy prvního dne v měsíci, poprvé ho můžete připravit hned. Je zdarma a kredit služeb nečerpá.</p>
       <?php if ($act): ?><form method="post" action="<?= url('/admin/autopilot/doporuceni') ?>"><?= csrf_field() ?><button class="btn" type="submit">Připravit doporučení</button></form><?php endif ?>

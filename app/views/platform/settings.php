@@ -101,6 +101,13 @@
       <?php if (!$aiLib || !$aiKey): ?><p class="hint" id="ai-test-why">Zkoušku spojení jde spustit, až budou oba body výše splněné (✓): <?= !$aiLib ? 'chybí knihovna' : '' ?><?= !$aiLib && !$aiKey ? ' a ' : '' ?><?= !$aiKey ? 'chybí klíč v storage/config.php' : '' ?>.</p><?php endif ?>
     </div>
   </section>
+  <?= console_set_form_open('ai-pojistky') ?>
+    <?php if (ai_paused()): ?><p class="flash flash-error">AI je teď vypnutá na všech webech.</p><?php endif ?>
+    <label class="check"><input type="checkbox" name="ai_off" value="1"<?= $v['ai_off'] === '1' ? ' checked' : '' ?>> <span>Vypnout AI všude <small>Hned po uložení se AI přestane volat na webech domů i v partnerském portálu. Texty jde psát dál ručně, kredit domů se nemění.</small></span></label>
+    <label>Nejvýš za měsíc za AI, kterou platíte Vy, v Kč (0 = bez stropu) <input type="number" name="ai_op_cap" value="<?= e($v['ai_op_cap']) ?>" min="0" max="1000000" required></label>
+    <p>Tento měsíc utraceno <strong><?= number_format(ai_op_spent(), 2, ',', "\u{a0}") ?> Kč</strong><?= ai_op_cap() ? ' z ' . ai_op_cap() . ' Kč' . (ai_op_blocked() ? ' – strop je vyčerpaný' : '') : '' ?>.</p>
+    <p class="hint">Počítá se měsíční doporučení, které mají domy zdarma, pomocník v partnerském portálu a návrhy legislativních novinek. V polovině a při dosažení stropu Vám přijde e-mail na kontaktní adresu. AI, kterou si domy platí z kreditu, strop neomezuje.</p>
+  <?= console_set_form_close('ai-pojistky') ?>
   <?= console_set_form_open('ai-model') ?>
     <label>Výchozí model pro domy, které si nevybraly (nevyplněno = podle config.php) <input type="text" name="ai_model" value="<?= e($v['ai_model']) ?>" placeholder="claude-opus-5-5" pattern="[a-z0-9.\-]*"></label>
     <p class="hint">Menší model (například claude-haiku-5-5) je řádově levnější a na krátké texty obvykle stačí; nejsilnější píše nejlépe. Ceny modelů, přirážku a nejnižší cenu za použití nastavíte v <a href="<?= url('/cenik-edice#ai-ceny') ?>">Ceník a edice → Ceny AI</a>.</p>

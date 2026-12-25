@@ -171,6 +171,13 @@ return [
             'Nové a změněné stránky webu služby se od 12/2026 hlásí Bingu i Seznamu samy při každém nasazení (IndexNow) – ručně nic odesílat nemusíte.',
             'Tady klikněte na „Hotovo“. Postup na stránkách Bingu odtud vyzkoušet nešlo (neověřeno); názvy voleb jsou podle snímku obrazovky z 12/2026.',
         ], '', 'zdarma', '', ''],
+    'ai-limit' => ['Měsíční limit útraty u AI', 'Pojistka nezávislá na našem webu: kdyby web nebo klíč někdo zneužil, účet za AI nepřeroste částku, kterou si zvolíte.', [
+        'Otevřete https://platform.claude.com a přihlaste se do účtu, ze kterého platíte AI.',
+        'V nastavení účtu najděte část s limity (Limits) a zvolte nejvyšší měsíční útratu. Musí pokrýt i AI, kterou si domy platí z kreditu, jinak by jim přestala fungovat.',
+        'Je-li tam i upozornění na útratu, nastavte ho na polovinu limitu.',
+        'V konzoli → Provoz → Nastavení služby → AI zkontrolujte i část „Pojistky útraty za AI“: strop pro AI, kterou platíte Vy, a vypínač pro všechny weby.',
+        'Tady klikněte na „Hotovo“. Web limit u služby nevidí. Názvy položek v Claude Console jsme odtud neověřili, mohou se lišit.',
+    ], '', 'zdarma', '', ''],
     'propagace' => ['První zákazníci: kde dát o službě vědět', 'Bez zmínek jinde web nikdo nenajde ani přes vyhledávače. Postup bez placené reklamy, pak malý test reklamy.', [
         'Facebookové skupiny výborů SVJ a bytových domů (hledejte „SVJ“, „výbor SVJ“, „společenství vlastníků“): pravidla skupiny přečíst, pak užitečný příspěvek – např. k povinným měsíčním informacím o spotřebě od 2027 s odkazem na náš návod. Ne reklama, ale pomoc.',
         'Poradny a fóra o bydlení a SVJ (diskuze pod články, odborné portály pro SVJ): odpovídat na dotazy, kde služba opravdu pomůže.',

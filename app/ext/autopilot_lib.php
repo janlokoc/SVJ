@@ -852,6 +852,13 @@ function ap_brief(?string $today = null): ?array
     return is_array($b) && ($b['month'] ?? '') === $month && trim((string) ($b['text'] ?? '')) !== '' ? $b : null;
 }
 
+/** Kolikrát za měsíc jde doporučení připravit znovu (AI platí provozovatel). */
+const AP_BRIEF_REDO = 2;
+function ap_brief_redo_left(array $brief): int
+{
+    return max(0, AP_BRIEF_REDO - (int) ($brief['redo'] ?? 0));
+}
+
 /** Podklad pro AI: řádky „[Po termínu] Revize · Hasicí přístroje – důvod (termín 12. 3. 2026)“. */
 function ap_brief_input(array $items): string
 {
@@ -886,6 +893,10 @@ function ap_brief_make(?string $today = null, bool $force = false): array
     if (!$force && ap_brief($today)) {
         return ['skip' => 'done'];
     }
+    $prev = ap_brief($today);
+    if ($prev && ap_brief_redo_left($prev) <= 0) {
+        return ['error' => 'Doporučení jde připravit znovu nejvýš ' . AP_BRIEF_REDO . '× za měsíc. Další připravíme prvního dne příštího měsíce.'];
+    }
     $items = ap_items($today);
     if (!$items) {
         return ['skip' => 'empty'];
@@ -895,19 +906,27 @@ function ap_brief_make(?string $today = null, bool $force = false): array
     } else {
         // Měsíční doporučení je automatické a krátké: nepočítá se do použití v ceně ani do kreditů (rozhodnutí 11/2026),
         // aby výboru tiše nevyčerpalo AI. Tokeny se zapíší kvůli přehledu nákladů.
-        $r = ai_text_call('Jsi pomocník výboru společenství vlastníků. Níže je přehled toho, co výbor čeká (z dat webu). Napiš krátké doporučení na tento měsíc: '
-            . 'nejvýš 5 očíslovaných bodů v pořadí, v jakém je řešit, u každého jednou větou proč a co konkrétně udělat. Věci po termínu a havárie dej první, '
-            . 'související položky spoj do jednoho bodu. Vycházej jen z přehledu, nic nedomýšlej (žádné částky, jména ani lhůty, které v něm nejsou). '
-            . 'Piš česky, věcně, vykej, bez úvodu a bez závěrečných frází.', 'polish', ap_brief_input($items));
-        if (isset($r['message'])) {
-            ai_log_use($r['message'], 'Měsíční doporučení autopilota', 0, 'free');
-            ai_track_tokens($r['message']);
+        if ($stop = ai_op_error()) {
+            return ['error' => $stop];
         }
+        // Platí provozovatel, proto vždy nejlevnější model (i pro výpočet ceny v záznamu spotřeby).
+        $r = ai_with_model(AI_FREE_MODEL, function () use ($items): array {
+            $r = ai_text_call('Jsi pomocník výboru společenství vlastníků. Níže je přehled toho, co výbor čeká (z dat webu). Napiš krátké doporučení na tento měsíc: '
+                . 'nejvýš 5 očíslovaných bodů v pořadí, v jakém je řešit, u každého jednou větou proč a co konkrétně udělat. Věci po termínu a havárie dej první, '
+                . 'související položky spoj do jednoho bodu. Vycházej jen z přehledu, nic nedomýšlej (žádné částky, jména ani lhůty, které v něm nejsou). '
+                . 'Piš česky, věcně, vykej, bez úvodu a bez závěrečných frází.', 'polish', ap_brief_input($items));
+            if (isset($r['message'])) {
+                ai_log_use($r['message'], 'Měsíční doporučení autopilota', 0, 'free');
+                ai_track_tokens($r['message']);
+                ai_op_track($r['message']);
+            }
+            return $r;
+        });
         if (!isset($r['text'])) {
             return ['error' => $r['error'] ?? 'AI doporučení teď nevzniklo.'];
         }
         $text = mb_substr(trim($r['text']), 0, 2000);
     }
-    ap_setting_save('ap_brief', json_encode(['month' => substr($today, 0, 7), 'text' => $text, 'at' => date('Y-m-d H:i'), 'n' => count($items)], JSON_UNESCAPED_UNICODE));
+    ap_setting_save('ap_brief', json_encode(['month' => substr($today, 0, 7), 'text' => $text, 'at' => date('Y-m-d H:i'), 'n' => count($items), 'redo' => $prev ? (int) ($prev['redo'] ?? 0) + 1 : 0], JSON_UNESCAPED_UNICODE));
     return ['text' => $text];
 }

@@ -273,8 +273,8 @@ function assistant_ask(string $question, array $history = []): array
         return ['text' => $demo, 'sources' => $sources];
     }
     // Bez kreditu (nebo po vyčerpání měsíčního limitu pro obyvatele) asistent odpoví bez AI – z nalezených podkladů, zdarma.
-    if (ai_quota_error() !== null || ai_resident_cap_reached()) {
-        return assistant_noai_answer($sources, ai_quota_error() === null ? 'cap' : (ai_credits_mode() ? 'credit' : 'limit'));
+    if (ai_quota_error() !== null || ai_resident_cap_reached() || assistant_day_reached()) {
+        return assistant_noai_answer($sources, ai_quota_error() !== null ? (ai_credits_mode() ? 'credit' : 'limit') : (ai_resident_cap_reached() ? 'cap' : 'day'));
     }
     $podklady = $sources ? implode("\n\n", array_map(fn($s) => '[' . $s[0] . '] ' . $s[1] . "\n" . $s[3], $sources)) : '(K otázce se v podkladech webu nic nenašlo.)';
     $messages = [];
@@ -288,6 +288,7 @@ function assistant_ask(string $question, array $history = []): array
         return $r;
     }
     ai_count_use(null, 'Otázka AI asistentovi');
+    assistant_day_count();
     return ['text' => $r['text'], 'sources' => $sources];
 }
 /** Obecné volání Claude pro asistenta: vrací ['text' => …] nebo ['error' => srozumitelná věta]. */
@@ -321,6 +322,9 @@ function ai_call(string|array $system, array $messages, int $maxTokens): array
         $hasSource = str_contains((is_array($system) ? (string) json_encode($system, JSON_UNESCAPED_UNICODE) : $system) . (json_encode($messages, JSON_UNESCAPED_UNICODE) ?: ''), '[1]');
         return ['text' => 'Ukázka odpovědi: ve vlastním webu asistent odpoví běžnou řečí podle stanov, domovního řádu a dalších dokumentů domu'
             . ($hasSource ? ' – k Vaší otázce se nejvíc hodí tento dokument [1].' : '.') . ' Na ukázce se nic neodesílá ke zpracování.'];
+    }
+    if (ai_paused()) {
+        return ['error' => 'AI je teď vypnutá provozovatelem služby.'];
     }
     $cfg = ai_settings();
     try {
@@ -398,13 +402,16 @@ function assistant_widget_on(): bool
 
 /**
  * Proč asistent odpovídá bez AI – věta pro tazatele. $reason: 'credit' = dům nemá kredit služeb (nebo vyčerpal měsíční limit),
- * 'limit' = web bez kreditů vyčerpal měsíční limit, 'cap' = obyvatelé vyčerpali měsíční částku, kterou jim na AI vyhradil výbor. Obyvatel se dozví důvod a na koho se obrátit,
+ * 'day' = obyvatel dnes položil nejvyšší počet otázek (ASSISTANT_RESIDENT_DAILY), 'limit' = web bez kreditů vyčerpal měsíční limit, 'cap' = obyvatelé vyčerpali měsíční částku, kterou jim na AI vyhradil výbor. Obyvatel se dozví důvod a na koho se obrátit,
  * správce i to, kde to změní.
  */
 function assistant_noai_reason(string $reason, bool $admin): string
 {
     if ($reason === 'cap') {
         return 'Obyvatelé tento měsíc vyčerpali částku, kterou výbor vyhradil na odpovědi pomocí AI; obnoví se prvního dne příštího měsíce.';
+    }
+    if ($reason === 'day') {
+        return 'Dnes jste položili ' . ASSISTANT_RESIDENT_DAILY . ' otázek, víc jich pomocí AI za den nezodpovíme. Zítra můžete pokračovat.';
     }
     if ($reason === 'limit') {
         return 'Dům tento měsíc vyčerpal svůj limit použití AI; obnoví se prvního dne příštího měsíce.';

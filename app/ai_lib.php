@@ -167,6 +167,8 @@ function ai_settings(): array
     if (platform_enabled() && ($own = ai_tenant_model()) !== '') {
         $model = $own;
     }
+    // AI, kterou platí provozovatel, má vlastní model bez ohledu na volbu domu (ai_with_model).
+    $model = $GLOBALS['AI_MODEL_FORCE'] ?? $model;
     // Klíč bez mezer a zalomení řádků kolem (častá chyba při vkládání do config.php).
     // workspace_id je potřeba jen u osobního klíče (sk-ant-usr…), který není vázaný na jeden workspace.
     return ['key' => trim((string) ($c['api_key'] ?? '')), 'model' => $model, 'base_url' => (string) ($c['base_url'] ?? ''), 'limit' => $limit, 'plus' => $plus,
@@ -215,13 +217,14 @@ function ai_off_reason(): string
 {
     return match (true) {
         ai_available() => '',
+        !ai_demo() && ai_paused() => 'AI teď dočasně vypnul provozovatel služby pro všechny weby.',
         !ai_configured() => 'AI na tomto webu není nastavená' . (function_exists('plan_managed') && plan_managed() ? ' – zapíná ji provozovatel služby.' : ' – na serveru chybí klíč k AI.'),
         default => 'AI je na tomto webu vypnutá. Zapnete ji v Nastavení webu v části Umělá inteligence.',
     };
 }
 function ai_available(): bool
 {
-    return ai_demo() ? setting_on('ai_enabled', true) : ai_settings()['key'] !== '' && setting_on('ai_enabled', true) && ai_sdk_ready();
+    return ai_demo() ? setting_on('ai_enabled', true) : !ai_paused() && ai_settings()['key'] !== '' && setting_on('ai_enabled', true) && ai_sdk_ready();
 }
 /** Ukázková odpověď pomocníka sestavená bez AI z textu, který uživatel zadal. */
 function ai_demo_text(string $task, string $input): string
@@ -555,6 +558,9 @@ function ai_text_call(string $instruction, string $task, string $input, string $
     if (ai_demo()) {
         return ['text' => ai_demo_text($task, $input), 'truncated' => false];   // bez 'message' – nic se nepočítá ani neúčtuje
     }
+    if (ai_paused()) {
+        return ['error' => 'AI je teď vypnutá provozovatelem služby.'];
+    }
     $cfg = ai_settings();
     $prompt = $instruction . ($context !== '' ? "\n\n<kontext>\n$context\n</kontext>" : '') . "\n\n<text>\n$input\n</text>";
     try {
@@ -653,7 +659,7 @@ function ai_run_resident(array $user, string $task, string $input, string $conte
 }
 function ai_partner_available(): bool
 {
-    return ai_settings()['key'] !== '' && ai_sdk_ready();
+    return ai_op_error() === null && ai_settings()['key'] !== '' && ai_sdk_ready();
 }
 /** Denní limit AI pomocníka v partnerském portálu (na firmu). */
 const AI_PARTNER_DAILY = 50;
@@ -664,7 +670,7 @@ function ai_run_partner(array $partner, string $task, string $input, string $con
         return ['error' => 'Neznámý úkol.'];
     }
     if (!ai_partner_available()) {
-        return ['error' => 'AI pomocník není zapnutý.'];
+        return ['error' => ai_op_error() ?? 'AI pomocník není zapnutý.'];
     }
     $input = trim($input);
     if ($input === '') {
@@ -681,6 +687,7 @@ function ai_run_partner(array $partner, string $task, string $input, string $con
     $r = ai_text_call($instruction, $task, $input, $task === 'draft' ? $context : '');
     if (isset($r['message'])) {
         pset_save($key, (string) ((int) pset($key) + 1));
+        ai_op_track($r['message']);
         unset($r['message']);
     }
     return $r;

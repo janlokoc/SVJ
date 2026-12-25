@@ -42,6 +42,12 @@ function konzole_kokpit_items(array $o): array
         $it[] = konzole_kokpit_item('provoz', 'must', 'Registrace jsou pozastavené: dosažen denní strop',
             'Za 24 hodin vzniklo ' . signup_daily_cap() . ' nových webů. Skutečný zájem: zvyšte strop v Nastavení služby. Zneužití: zkontrolujte nejnovější weby.', '/nastaveni');
     }
+    if (ai_paused()) {
+        $it[] = konzole_kokpit_item('provoz', 'must', 'AI je vypnutá na všech webech', 'Vypnuli jste ji v Nastavení služby. Domy ji do zapnutí nemohou použít.', '/nastaveni#ai-pojistky');
+    } elseif (ai_op_blocked()) {
+        $it[] = konzole_kokpit_item('provoz', 'must', 'AI, kterou platíte Vy, dosáhla měsíčního stropu',
+            'Do konce měsíce se nevolá. Strop ' . ai_op_cap() . ' Kč změníte v Nastavení služby.', '/nastaveni#ai-pojistky');
+    }
     if ($c['claimed'] > 0) {
         $it[] = konzole_kokpit_item('obchod', 'must', $n($c['claimed'], 'platba čeká', 'platby čekají', 'plateb čeká') . ' na potvrzení',
             'Dům nahlásil, že zaplatil. Po potvrzení se mu prodlouží předplatné nebo připíše kredit.', '/platby');

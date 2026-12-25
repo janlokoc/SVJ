@@ -111,7 +111,7 @@
     </div>
     <?php if (platform_enabled()): ?>
     <label>Kolik smí obyvatelé měsíčně použít z kreditu na AI (Kč) <input type="number" name="ai_resident_cap" min="0" max="100000" value="<?= ai_resident_cap_kc() ?>">
-      <small>Asistent pro obyvatele a úprava jejich textů. Tento měsíc <?= e(number_format(ai_resident_spent_h() / 100, 2, ',', "\u{a0}")) ?>&nbsp;Kč. Po vyčerpání (nebo při 0) asistent odpovídá bez AI – úryvky z dokumentů domu, zdarma.</small></label>
+      <small>Asistent pro obyvatele a úprava jejich textů. Tento měsíc <?= e(number_format(ai_resident_spent_h() / 100, 2, ',', "\u{a0}")) ?>&nbsp;Kč. Po vyčerpání (nebo při 0) asistent odpovídá bez AI – úryvky z dokumentů domu, zdarma. Jeden obyvatel může asistentovi položit nejvýš <?= ASSISTANT_RESIDENT_DAILY ?> otázek denně, potom také odpovídá bez AI.</small></label>
     <?php endif ?>
     <?php if (platform_enabled()): $aiCur = ai_settings()['model']; ?>
     <div class="ai-models" id="ai-model">

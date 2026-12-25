@@ -612,6 +612,9 @@ function law_ai_draft(int $noticeId, array $c): ?string
     if (!law_ai_available()) {
         return 'AI není na serveru nastavená (klíč v storage/config.php).';
     }
+    if ($stop = ai_op_error()) {
+        return $stop;
+    }
     $key = 'law_ai_' . date('Y-m-d');
     if ((int) pset($key) >= LAW_AI_DAILY) {
         return 'Dnešní limit návrhů pomocí AI (' . LAW_AI_DAILY . ') je vyčerpán.';
@@ -619,6 +622,9 @@ function law_ai_draft(int $noticeId, array $c): ?string
     $input = law_ai_input($c);
     $r = isset($GLOBALS['LAW_AI']) ? ($GLOBALS['LAW_AI'])(LAW_AI_INSTRUCTION, $input) : ai_text_call(LAW_AI_INSTRUCTION, 'law', $input);
     pset_save($key, (string) ((int) pset($key) + 1));
+    if (isset($r['message'])) {
+        ai_op_track($r['message']);
+    }
     if (!isset($r['text'])) {
         return (string) ($r['error'] ?? 'AI text nevrátila.');
     }
