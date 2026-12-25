@@ -99,6 +99,12 @@ final class SeoTest extends TestCase
         $this->assertStringContainsString('/umela-inteligence', $t);
         $this->assertStringContainsString('zdarma, bez časového omezení (správci webu ' . plan_limit_of('free', 'admins') . ', shromáždění a hlasování ročně ' . plan_limit_of('free', 'polls') . ', účty obyvatel ' . plan_limit_of('free', 'users'), $t, 'limity z platného ceníku');
         $this->assertStringContainsString('účty obyvatel bez omezení', $t);
+        // Na webu služby žádný dům není; limity tam přesto musí být z ceníku (25. 12. 2026 soubor tvrdil „bez omezení“ u všech edic).
+        // TENANT je konstanta a v testech vždy je, proto kontrola zdroje: funkce závislé na domu tu být nesmí.
+        $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_lib.php');
+        $body = substr($src, (int) strpos($src, 'function platform_llms_txt()'), 2500);
+        $this->assertStringContainsString('= pset_int(\'lim_\' . $k', $body);
+        $this->assertStringNotContainsString('plan_limit_of($', $body);
         $this->assertStringStartsWith('# ', $t);
         $this->assertStringContainsString('Standard: ' . number_format(edition_price('standard'), 0, ',', ' ') . ' Kč za rok', $t);
         $this->assertStringContainsString('Zdarma: zdarma, bez časového omezení', $t);

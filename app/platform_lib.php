@@ -710,7 +710,8 @@ function platform_llms_txt(): string
         . "## Ceny a limity edic (ceny za rok, bez DPH; platné k " . date('j. n. Y') . ")\n\n";
     foreach (EDITIONS as $k => $ed) {
         $price = edition_price($k);
-        $limits = array_map(fn($lk) => mb_strtolower(PLAN_LIMITS[$lk][0]) . ' ' . (($v = plan_limit_of($k, $lk)) > 0 ? rtrim($v . ' ' . PLAN_LIMITS[$lk][1]) : 'bez omezení'), array_keys(PLAN_LIMITS));
+        // Přímo z nastavení ceníku: plan_limit_of() mimo web domu (web služby) vrací „bez omezení“.
+        $limits = array_map(fn($lk) => mb_strtolower(PLAN_LIMITS[$lk][0]) . ' ' . (($v = pset_int('lim_' . $k . '_' . $lk, 0, 10000000)) > 0 ? rtrim($v . ' ' . PLAN_LIMITS[$lk][1]) : 'bez omezení'), array_keys(PLAN_LIMITS));
         $out .= '- ' . $ed . ': ' . ($price > 0 ? number_format($price, 0, ',', ' ') . ' Kč za rok' : 'zdarma, bez časového omezení') . ' (' . implode(', ', $limits) . ")\n";
     }
     $out .= '- Placené edice ' . PLAN_TRIAL_DAYS . " dní na zkoušku zdarma. Pomocník s umělou inteligencí je ve všech edicích.\n\n"
