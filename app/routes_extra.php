@@ -4,7 +4,7 @@ declare(strict_types=1);
 // ---------- Ochrana osobních údajů (veřejné) ----------
 
 $route('GET', '/ochrana-udaju', function () {
-    render('privacy', ['title' => 'Ochrana osobních údajů', 'text' => privacy_text()]);
+    render('privacy', ['title' => 'Ochrana osobních údajů', 'text' => apns_privacy_house(privacy_text())]);
 });
 
 // ---------- Hlasování ----------
