@@ -5,7 +5,7 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 
-/** Dům v telefonu (/telefon): QR kód, podle kterého aplikace najde správný dům. */
+/** Aplikace do telefonu (/telefon): QR kód, podle kterého aplikace najde správný dům. */
 final class DumVTelefonuTest extends TestCase
 {
     private function view(array $links): string
@@ -26,22 +26,18 @@ final class DumVTelefonuTest extends TestCase
         $this->assertStringContainsString("qr_svg(absolute_url('/')", $route, 'v kódu je jen adresa webu, žádný přihlašovací odkaz');
     }
 
-    /** Aplikace v návodu je, až když je v obchodě ke stažení. */
-    public function testAppIsMentionedOnlyWhenItIsInStore(): void
+    /** Bez aplikace v obchodě je kód k ničemu: stránka ani odkazy na ni nejsou. S odkazem do obchodu je kód hned vedle tlačítka. */
+    public function testCodeIsShownOnlyNextToStoreButtons(): void
     {
-        $without = $this->view([]);
-        $this->assertStringContainsString('<svg', $without);
-        $this->assertStringContainsString('fotoaparát telefonu', $without);
-        $this->assertStringNotContainsString('Nainstalujte', $without);
-        $with = $this->view(['app_store_url' => 'https://apps.apple.com/cz/app/x/id1']);
-        $this->assertStringContainsString('Naskenovat QR kód', $with);
-        $this->assertStringContainsString('>App Store</a>', $with);
-    }
-
-    public function testPageIsLinkedFromFooterAccountAndWelcome(): void
-    {
+        $root = dirname(__DIR__, 2);
+        $this->assertSame([], app_store_links());
+        $this->assertStringContainsString('app_store_links() ?: not_found();', (string) file_get_contents($root . '/app/ext/routes_telefon.php'));
         foreach (['layout', 'account', 'welcome'] as $v) {
-            $this->assertStringContainsString("url('/telefon')", (string) file_get_contents(dirname(__DIR__, 2) . "/app/views/$v.php"));
+            $this->assertMatchesRegularExpression("~<\\?php if \\(app_store_links\\(\\)\\): \\?>[^\\n]*url\\('/telefon'\\)~", (string) file_get_contents("$root/app/views/$v.php"));
         }
+        $html = $this->view(['app_store_url' => 'https://apps.apple.com/cz/app/x/id1']);
+        $this->assertStringContainsString('<svg', $html);
+        $this->assertStringContainsString('>App Store</a>', $html);
+        $this->assertStringContainsString('Naskenovat QR kód', $html);
     }
 }
