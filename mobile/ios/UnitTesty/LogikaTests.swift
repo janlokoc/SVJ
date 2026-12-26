@@ -1,0 +1,213 @@
+import WebKit
+import XCTest
+@testable import SpolecnyWeb
+
+final class LogikaTests: XCTestCase {
+    private let zkratka = Dum(nazev: "Ukázkový dům", adresa: "https://demo.spolecnyweb.cz/")!
+    private let vlastni = Dum(nazev: "Dům", adresa: "https://www.dum.example")!
+    private let vCeste = Dum(nazev: "Dům", adresa: "https://staging.spolecnyweb.cz/demo/")!
+    private let token = String(repeating: "ab12", count: 16)
+
+    private func u(_ s: String) -> URL { URL(string: s)! }
+
+    // MARK: Dům
+
+    func testDumPrijmeJenHttps() {
+        XCTAssertNil(Dum(nazev: "x", adresa: "http://demo.spolecnyweb.cz"))
+        XCTAssertNil(Dum(nazev: "x", adresa: "https://nekdo:heslo@demo.spolecnyweb.cz"))
+        XCTAssertNil(Dum(nazev: "x", adresa: "javascript:alert(1)"))
+        XCTAssertNil(Dum(nazev: "x", adresa: ""))
+        XCTAssertEqual(zkratka.url.absoluteString, "https://demo.spolecnyweb.cz")
+        XCTAssertEqual(Dum(nazev: " ", adresa: "https://Demo.spolecnyweb.cz/?a=1#b")?.nazev, "demo.spolecnyweb.cz")
+    }
+
+    func testCestaUvnitrDomu() {
+        XCTAssertEqual(zkratka.cesta(u("https://demo.spolecnyweb.cz")), "/")
+        XCTAssertEqual(zkratka.cesta(u("https://demo.spolecnyweb.cz/hlasovani?id=1")), "/hlasovani")
+        XCTAssertNil(zkratka.cesta(u("https://jiny.spolecnyweb.cz/")))
+        XCTAssertNil(zkratka.cesta(u("https://demo.spolecnyweb.cz:8443/")))
+        XCTAssertEqual(vCeste.cesta(u("https://staging.spolecnyweb.cz/demo")), "/")
+        XCTAssertEqual(vCeste.cesta(u("https://staging.spolecnyweb.cz/demo/prihlaseni")), "/prihlaseni")
+        XCTAssertNil(vCeste.cesta(u("https://staging.spolecnyweb.cz/demolice/")))
+        XCTAssertNil(vCeste.cesta(u("https://staging.spolecnyweb.cz/")))
+    }
+
+    func testUlozeni() {
+        let d = UserDefaults(suiteName: "testy")!
+        d.removePersistentDomain(forName: "testy")
+        let z = Ulozeno(d)
+        XCTAssertNil(z.dum)
+        z.dum = vlastni
+        XCTAssertEqual(z.dum, vlastni)
+        XCTAssertEqual(z.zarizeni, Ulozeno(d).zarizeni)
+        let ted = Date()
+        z.setZapsano(vlastni, ucet: 5, token: "aa", ted: ted)
+        XCTAssertTrue(z.jeZapsano(vlastni, ucet: 5, token: "aa", ted: ted))
+        XCTAssertFalse(z.jeZapsano(vlastni, ucet: 6, token: "aa", ted: ted), "jiný účet se musí zapsat znovu")
+        XCTAssertFalse(z.jeZapsano(zkratka, ucet: 5, token: "aa", ted: ted))
+        XCTAssertFalse(z.jeZapsano(vlastni, ucet: 5, token: "bb", ted: ted))
+        XCTAssertFalse(z.jeZapsano(vlastni, ucet: 5, token: "aa", ted: ted.addingTimeInterval(90_000)), "po dni se zápis obnoví")
+        z.smazZapis()
+        XCTAssertFalse(z.jeZapsano(vlastni, ucet: 5, token: "aa", ted: ted))
+        z.dum = nil
+        XCTAssertNil(z.dum)
+    }
+
+    // MARK: Důvěryhodné adresy
+
+    func testDuveryhodne() {
+        for a in ["https://spolecnyweb.cz/", "https://demo.spolecnyweb.cz/x", "https://WWW.DUM.example/"] {
+            XCTAssertTrue(Navigace.duveryhodna(u(a), dum: vlastni), a)
+        }
+        for a in ["http://demo.spolecnyweb.cz/", "https://spolecnyweb.cz.example/", "https://zlyspolecnyweb.cz/", "https://dum.example/", "https://demo.spolecnyweb.cz:444/",
+                  "https://demo.spolecnyweb.cz@example.com/", "https://x@demo.spolecnyweb.cz/", "spolecnyweb://prihlaseni"] {
+            XCTAssertFalse(Navigace.duveryhodna(u(a), dum: vlastni), a)
+        }
+        XCTAssertFalse(Navigace.duveryhodna(u("https://www.dum.example/"), dum: nil))
+    }
+
+    func testRozhodnuti() {
+        func r(_ a: String, _ ram: Bool = true, _ d: Dum? = nil) -> Navigace.Rozhodnuti { Navigace.rozhodni(u(a), hlavniRam: ram, dum: d ?? vlastni) }
+        XCTAssertEqual(r("https://www.dum.example/dokumenty"), .web)
+        XCTAssertEqual(r("https://spolecnyweb.cz/prihlaseni"), .web)
+        XCTAssertEqual(r("http://www.dum.example/a?b=1"), .opravit(u("https://www.dum.example/a?b=1")))
+        XCTAssertEqual(r("https://example.com/"), .prohlizec(u("https://example.com/")))
+        XCTAssertEqual(r("http://example.com/"), .prohlizec(u("http://example.com/")))
+        XCTAssertEqual(r("https://example.com/", false), .web)
+        XCTAssertEqual(r("tel:+420123456789"), .system(u("tel:+420123456789")))
+        XCTAssertEqual(r("mailto:vybor@example.com"), .system(u("mailto:vybor@example.com")))
+        for z in ["javascript:alert(1)", "file:///etc/passwd", "spolecnyweb://prihlaseni?token=x", "data:text/html,x", "itms-apps://x"] { XCTAssertEqual(r(z), .zakaz, z) }
+        XCTAssertEqual(r("about:blank"), .web)
+        XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/google"), .google(u("https://www.dum.example/prihlaseni/sso/google")))
+        XCTAssertEqual(r("https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google", true, vCeste), .google(u("https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google")))
+        XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/vstup/" + token), .web)
+        XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/microsoft"), .neniVAplikaci)
+        XCTAssertEqual(r("https://www.dum.example/muj-ucet/sso/google/propojit"), .neniVAplikaci)
+        XCTAssertEqual(r("https://www.dum.example/muj-ucet/sso/google/odpojit"), .web)
+    }
+
+    func testPredaniPrihlaseni() {
+        XCTAssertEqual(Navigace.domZPredani(u("https://www.dum.example/prihlaseni/predani/" + token))?.absoluteString, "https://www.dum.example")
+        XCTAssertEqual(Navigace.domZPredani(u("https://staging.spolecnyweb.cz/demo/prihlaseni/predani/" + token))?.absoluteString, "https://staging.spolecnyweb.cz/demo")
+        XCTAssertNil(Navigace.domZPredani(u("https://www.dum.example/prihlaseni/predani/kratky")))
+        XCTAssertNil(Navigace.domZPredani(u("http://www.dum.example/prihlaseni/predani/" + token)))
+    }
+
+    // MARK: QR a hledání
+
+    func testQR() {
+        XCTAssertEqual(Navigace.zQR(" https://demo.spolecnyweb.cz/pripojit/abc \n"), u("https://demo.spolecnyweb.cz/pripojit/abc"))
+        XCTAssertEqual(Navigace.zQR("http://demo.spolecnyweb.cz/")?.scheme, "https")
+        for t in ["SPD*1.0*ACC:CZ00", "WIFI:S:doma;;", "ahoj", "mailto:a@example.com", "https://x:y@example.com/", ""] { XCTAssertNil(Navigace.zQR(t), t) }
+    }
+
+    func testDotazNeposilaKodPozvanky() {
+        XCTAssertEqual(Navigace.dotaz(u("https://Demo.spolecnyweb.cz/pripojit/tajny-kod?x=1")), "https://demo.spolecnyweb.cz/pripojit")
+        XCTAssertEqual(Navigace.dotaz(u("https://staging.spolecnyweb.cz/demo/vyveska")), "https://staging.spolecnyweb.cz/demo")
+        XCTAssertEqual(Navigace.dotaz(u("https://www.dum.example")), "https://www.dum.example")
+    }
+
+    func testPozadavekNajit() {
+        let r = HledaniDomu(sluzba: u("https://spolecnyweb.cz")).pozadavek("demo & dům=1")
+        XCTAssertEqual(r.url?.absoluteString, "https://spolecnyweb.cz/aplikace/najit")
+        XCTAssertEqual(r.httpMethod, "POST")
+        XCTAssertEqual(r.httpBody.flatMap { String(data: $0, encoding: .utf8) }, "q=demo%20%26%20d%C5%AFm%3D1")
+        XCTAssertTrue(r.value(forHTTPHeaderField: "User-Agent")?.hasSuffix("SpolecnyWebApp/1.0 (ios)") ?? false)
+    }
+
+    func testOdpovedNajit() {
+        func v(_ stav: Int, _ t: String) -> Result<Dum, HledaniDomu.Chyba> { HledaniDomu.vyhodnot(stav, Data(t.utf8)) }
+        XCTAssertEqual(v(200, #"{"name":"Ukázkový dům","url":"https://demo.spolecnyweb.cz"}"#), .success(zkratka))
+        XCTAssertEqual(v(200, #"{"name":"Dům","url":"http://www.dum.example"}"#), .failure(.odpoved), "jen https")
+        XCTAssertEqual(v(200, "<html>"), .failure(.odpoved))
+        XCTAssertEqual(v(404, ""), .failure(.nenalezen))
+        XCTAssertEqual(v(429, ""), .failure(.mnohoPokusu))
+        XCTAssertEqual(v(302, ""), .failure(.odpoved))
+    }
+
+    func testNajitPresNahradniServer() async {
+        NahradniServer.odpoved = { r in
+            XCTAssertEqual(r.url?.path, "/aplikace/najit")
+            return (200, Data(#"{"name":"Dům","url":"https://www.dum.example/"}"#.utf8))
+        }
+        let c = URLSessionConfiguration.ephemeral
+        c.protocolClasses = [NahradniServer.self]
+        let r = await HledaniDomu(sluzba: u("https://spolecnyweb.cz"), session: URLSession(configuration: c)).najdi("dum")
+        XCTAssertEqual(r, .success(vlastni))
+    }
+
+    // MARK: Google
+
+    func testPKCE() throws {
+        // Vzor z RFC 7636, příloha B.
+        XCTAssertEqual(GooglePredani.challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        let v = try XCTUnwrap(GooglePredani.novyVerifier())
+        XCTAssertNotNil(v.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression))
+        XCTAssertNotEqual(v, GooglePredani.novyVerifier())
+    }
+
+    func testAdresyGoogle() {
+        let v = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+        XCTAssertEqual(GooglePredani.zacatek(vCeste, verifier: v).absoluteString,
+                       "https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google?aplikace=ios&challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        XCTAssertEqual(GooglePredani.vstup(vlastni, token: token, verifier: v).absoluteString, "https://www.dum.example/prihlaseni/sso/vstup/\(token)?verifier=\(v)")
+        XCTAssertEqual(GooglePredani.token(u("spolecnyweb://prihlaseni?dum=demo&token=" + token)), token)
+        for s in ["spolecnyweb://prihlaseni?dum=demo", "spolecnyweb://prihlaseni?token=../../x", "spolecnyweb://jinam?token=" + token, "https://prihlaseni?token=" + token] {
+            XCTAssertNil(GooglePredani.token(u(s)), s)
+        }
+    }
+
+    // MARK: Upozornění, soubory, přihlášení
+
+    func testUpozorneni() {
+        XCTAssertEqual(Upozorneni.hex(Data([0, 10, 255])), "000aff")
+        XCTAssertEqual(Upozorneni.adresa(["aps": [:], "url": "https://demo.spolecnyweb.cz/aktuality"]), u("https://demo.spolecnyweb.cz/aktuality"))
+        XCTAssertNil(Upozorneni.adresa(["aps": [:]]))
+    }
+
+    @MainActor func testNazevSouboru() {
+        XCTAssertEqual(WebViewController.nazevSouboru("../../Zápis ze schůze.pdf"), "-..-Zápis ze schůze.pdf")
+        XCTAssertEqual(WebViewController.nazevSouboru("..."), "soubor")
+        XCTAssertFalse(WebViewController.nazevSouboru("a/b\\c.pdf").contains("/"))
+    }
+
+    @MainActor func testPrihlaseniPrezijeUkonceniAplikace() throws {
+        func c(_ jmeno: String, _ domena: String, konec: Date? = nil) -> HTTPCookie {
+            var p: [HTTPCookiePropertyKey: Any] = [.name: jmeno, .value: "abc", .domain: domena, .path: "/", .secure: "TRUE", HTTPCookiePropertyKey("HttpOnly"): "TRUE"]
+            if let konec { p[.expires] = konec }
+            return HTTPCookie(properties: p)!
+        }
+        let ted = Date(timeIntervalSince1970: 1_800_000_000)
+        let n = try XCTUnwrap(Prihlaseni.trvala(c("svj_session", "demo.spolecnyweb.cz"), dum: nil, ted: ted))
+        XCTAssertEqual(n.expiresDate, ted.addingTimeInterval(43_200))
+        XCTAssertTrue(n.isHTTPOnly)
+        XCTAssertTrue(n.isSecure)
+        XCTAssertEqual(n.value, "abc")
+        XCTAssertNil(Prihlaseni.trvala(c("jina", "demo.spolecnyweb.cz"), dum: nil))
+        XCTAssertNil(Prihlaseni.trvala(c("svj_session", "example.com"), dum: nil))
+        XCTAssertNil(Prihlaseni.trvala(c("svj_session", "demo.spolecnyweb.cz", konec: .distantFuture), dum: nil))
+    }
+
+    func testBalicek() throws {
+        let b = Bundle.main
+        XCTAssertEqual(b.bundleIdentifier, "cz.spolecnyweb.app")
+        XCTAssertEqual(b.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "Společný WEB")
+        XCTAssertEqual(Nastaveni.sluzba.absoluteString, "https://spolecnyweb.cz")
+        XCTAssertNotNil(b.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        for k in ["NSCameraUsageDescription", "NSMicrophoneUsageDescription", "NSPhotoLibraryAddUsageDescription"] { XCTAssertNotNil(b.object(forInfoDictionaryKey: k), k) }
+        XCTAssertNotNil(UIColor(named: "Hlavni"))
+    }
+}
+
+final class NahradniServer: URLProtocol {
+    nonisolated(unsafe) static var odpoved: ((URLRequest) -> (Int, Data))?
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        let (stav, data) = Self.odpoved?(request) ?? (500, Data())
+        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: stav, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: data)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+    override func stopLoading() {}
+}

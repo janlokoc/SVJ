@@ -1,0 +1,122 @@
+import WebKit
+import XCTest
+@testable import SpolecnyWeb
+
+/// Skripty vložené do stránky zkoušené ve skutečném WKWebView nad stejnými prvky, jaké má web (app/views/_app_nav.php, _push_box.php). Síť se nevolá.
+@MainActor
+final class SkriptyTests: XCTestCase, WKScriptMessageHandler, WKNavigationDelegate {
+    private var zpravy: [[String: Any]] = []
+    private var web: WKWebView!
+    private var nacteno: XCTestExpectation?
+
+    private let stranka = """
+    <!doctype html><html lang="cs"><head><title>Dům</title></head><body data-ceka="3" data-uid="7">
+    <div id="app-nastaveni" class="app-sheet"><div class="app-list">
+      <a class="app-row" id="sw" href="/muj-ucet" role="switch" aria-checked="false" data-push-switch data-csrf="tok-1"><small data-push-text="ok">a</small><small data-push-text="plocha" hidden>b</small></a>
+    </div></div>
+    <div data-push data-csrf="tok-1"><p class="push-state"></p><button data-push-on hidden>Zapnout</button><button data-push-off hidden>Vypnout</button><p class="push-ios">Na plochu</p></div>
+    <form id="ven" method="post" action="/odhlaseni"><input type="hidden" name="_csrf" value="tok-2"><button type="submit">Odhlásit se</button></form>
+    <footer></footer></body></html>
+    """
+
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        if let o = message.body as? [String: Any] { zpravy.append(o) }
+    }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { nacteno?.fulfill() }
+
+    override func setUp() async throws {
+        zpravy = []
+        let k = Skripty.konfigurace(self)
+        k.websiteDataStore = .nonPersistent()
+        web = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 800), configuration: k)
+        web.navigationDelegate = self
+        let e = expectation(description: "načteno")
+        nacteno = e
+        web.loadHTMLString(stranka, baseURL: URL(string: "https://www.dum.example/"))
+        await fulfillment(of: [e], timeout: 30)
+        // Náhrada serveru: zapisuje si volání a odpovídá {"ok":true}.
+        _ = try await oddelene("""
+          window.volani = [];
+          window.fetch = async (u, o) => { window.volani.push([u, o.method, Object.fromEntries(o.body.entries())]); return { ok: !window.chyba, status: window.chyba || 200, json: async () => ({ ok: true }) }; };
+          HTMLFormElement.prototype.submit = function () { window.volani.push(['odeslano', this.id]); };
+          return true;
+        """)
+    }
+
+    private func oddelene(_ js: String, _ a: [String: Any] = [:]) async throws -> Any? {
+        try await web.callAsyncJavaScript(js, arguments: a, in: nil, contentWorld: Skripty.svet)
+    }
+    private func vStrance(_ js: String) async throws -> Any? {
+        try await web.callAsyncJavaScript(js, arguments: [:], in: nil, contentWorld: .page)
+    }
+    private func pockej(_ typ: String) async -> [String: Any]? {
+        for _ in 0..<100 {
+            if let z = zpravy.last(where: { $0["typ"] as? String == typ }) { return z }
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+        return nil
+    }
+
+    func testWebPoznaAplikaci() async throws {
+        let standalone = try await vStrance("return navigator.standalone === true;") as? Bool
+        XCTAssertEqual(standalone, true)
+        let ua = try await vStrance("return navigator.userAgent;") as? String
+        XCTAssertTrue(ua?.hasSuffix(" SpolecnyWebApp/1.0 (ios)") ?? false, ua ?? "")
+        // Totéž, podle čeho assets/passkey.js pozná, že otisk prstu nabídnout nejde – a nesmí přitom skončit chybou.
+        let passkey = try await vStrance("return !!(window.PublicKeyCredential && navigator.credentials) || !!(window.PublicKeyCredential && window.PublicKeyCredential.isConditionalMediationAvailable);") as? Bool
+        XCTAssertEqual(passkey, false)
+        let most = try await vStrance("return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.svj) || !!window.svjPosli;") as? Bool
+        XCTAssertEqual(most, false, "stránka nesmí volat aplikaci přímo")
+    }
+
+    func testZpravaOStrance() async throws {
+        let z = await pockej("stranka")
+        XCTAssertEqual((z?["ceka"] as? NSNumber)?.intValue, 3)
+        XCTAssertEqual((z?["ucet"] as? NSNumber)?.intValue, 7)
+        XCTAssertEqual((z?["upozorneni"] as? NSNumber)?.boolValue, true)
+    }
+
+    func testZapisTokenuPosleFormularSCsrf() async throws {
+        let stav = try await oddelene("return await window.svjPosli(adresa, pole);", ["adresa": "https://www.dum.example/push/aplikace", "pole": ["platform": "ios", "token": "aabb", "device": "zarizeni-1"]])
+        XCTAssertEqual((stav as? NSNumber)?.intValue, 200)
+        let v = try await oddelene("return window.volani[0];") as? [Any]
+        XCTAssertEqual(v?[0] as? String, "https://www.dum.example/push/aplikace")
+        XCTAssertEqual(v?[1] as? String, "POST")
+        XCTAssertEqual(v?[2] as? [String: String], ["_csrf": "tok-1", "ajax": "1", "platform": "ios", "token": "aabb", "device": "zarizeni-1"])
+        let chyba = try await oddelene("window.chyba = 402; return await window.svjPosli('x', {});")
+        XCTAssertEqual((chyba as? NSNumber)?.intValue, 402)
+    }
+
+    func testPrepinacOvladaAplikaci() async throws {
+        _ = try await vStrance("document.getElementById('sw').click(); return true;")
+        let z = await pockej("prepinac")
+        XCTAssertEqual((z?["zapnout"] as? NSNumber)?.boolValue, true)
+        XCTAssertEqual(web.url?.path, "/")
+        _ = try await oddelene("window.svjStav('zapnuto'); return true;")
+        let s = try await vStrance("return [document.getElementById('sw').getAttribute('aria-checked'), document.querySelector('.push-state').textContent, document.querySelector('[data-push-off]').hidden, document.querySelector('.push-ios').hidden];") as? [Any]
+        XCTAssertEqual(s?[0] as? String, "true")
+        XCTAssertEqual(s?[1] as? String, "Na tomto zařízení jsou upozornění zapnutá.")
+        XCTAssertEqual(s?[2] as? Bool, false)
+        XCTAssertEqual(s?[3] as? Bool, true)
+    }
+
+    func testOdhlaseniNejdrivOdebereTelefon() async throws {
+        _ = try await oddelene("window.svjZapsano = { adresa: 'https://www.dum.example/push/aplikace/odhlasit', pole: { platform: 'ios', token: 'aabb', device: 'z' } }; return true;")
+        _ = try await vStrance("document.querySelector('#ven button').click(); return true;")
+        let z = await pockej("odhlaseno")
+        XCTAssertNotNil(z)
+        let v = try await oddelene("return window.volani.map((x) => x[0]);") as? [String]
+        XCTAssertEqual(v, ["https://www.dum.example/push/aplikace/odhlasit", "odeslano"])
+    }
+
+    func testTiskAZmenaDomu() async throws {
+        _ = try await vStrance("window.print(); return true;")
+        let t = await pockej("tisk")
+        XCTAssertNotNil(t)
+        let pocet = try await vStrance("return document.querySelectorAll('#app-nastaveni [data-svj-dum]').length;")
+        XCTAssertEqual((pocet as? NSNumber)?.intValue, 1)
+        _ = try await vStrance("document.querySelector('[data-svj-dum]').click(); return true;")
+        let n = await pockej("nabidka")
+        XCTAssertNotNil(n)
+    }
+}
