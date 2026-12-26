@@ -44,6 +44,7 @@ final class AplikaceObalTest extends TestCase
             proc_terminate(self::$server);
             proc_close(self::$server);
             self::$server = null;
+            q("DELETE FROM settings WHERE `key` = 'last_daily'");
         }
         $f = ROOT_STORAGE . '/tenants/dum/sessions/sess_obaltest';
         is_file($f) && unlink($f);
