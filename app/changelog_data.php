@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['pending' => true, 'version' => '2026.12.25.1', 'date' => '2026-12-25', 'title' => 'Telefon: tabulky s popisky', 'items' => [
+    ['version' => '2026.12.26.1', 'date' => '2026-12-26', 'title' => 'Telefon: tabulky s popisky', 'items' => [
         ['fix', 'V knize pohledávek, zprávě o hospodaření a protokolech o hlasování je na telefonu u každého údaje napsáno, co znamená.'],
     ]],
     ['version' => '2026.12.24.8', 'date' => '2026-12-24', 'title' => 'Telefon: vyřízení posunem prstu a čtení bez signálu', 'image' => ['novinky/posun-prstem.jpg', 'Seznam Co čeká na telefonu: položka odsunutá doleva ukazuje tlačítka Odložit a Vyřízeno.'], 'items' => [
