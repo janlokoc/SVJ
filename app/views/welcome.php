@@ -2,6 +2,7 @@
 <div class="wrap page narrow welcome">
   <header class="page-head"><h1>Vítejte, <?= e(cz_vocative(explode(' ', trim($u['name']))[0])) ?>!</h1>
     <p class="lead">Účet je aktivní. Na webu najdete oznámení výboru, dokumenty, termíny a hlasování – a z mobilu nahlásíte závadu. Ještě minutka na nastavení:</p></header>
+  <?php if (app_shell() === ''): /* v aplikaci pro iPhone se přidání na plochu nenabízí */ ?>
   <section class="card install-card" id="na-plochu" data-install-card>
     <h2>Web na ploše telefonu</h2>
     <p>Přidejte si web na plochu – otevřete ho jedním klepnutím jako aplikaci.</p>
@@ -14,12 +15,13 @@
     <p class="hint" data-install-other>Návod pro iPhone i Android: <a href="<?= url('/napoveda/upozorneni-do-telefonu') ?>">web na ploše telefonu a upozornění</a>.</p>
     <p class="hint" data-install-done hidden>Web už máte na ploše.</p>
   </section>
+  <?php endif ?>
   <?php if (plan_has('push')): ?>
   <section class="card form push-card" id="upozorneni">
     <h2>Upozornění do telefonu</h2>
     <p>Nové oznámení výboru, odstávka, zpráva od souseda nebo vyřízená závada Vám přijde přímo na displej – jako zpráva z aplikace.</p>
     <?php require __DIR__ . '/_push_box.php'; ?>
-    <p class="hint"><a href="<?= url('/napoveda/upozorneni-do-telefonu') ?>">Návod: web na ploše telefonu a upozornění (iPhone i Android)</a></p>
+    <?php if (app_shell() === ''): ?><p class="hint"><a href="<?= url('/napoveda/upozorneni-do-telefonu') ?>">Návod: web na ploše telefonu a upozornění (iPhone i Android)</a></p><?php endif ?>
   </section>
   <?php endif ?>
   <?= function_exists('passkey_welcome_box') ? passkey_welcome_box() : '' ?>

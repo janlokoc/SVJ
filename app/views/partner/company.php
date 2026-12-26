@@ -26,7 +26,7 @@
     <div class="form-row"><label>Splatnost (dní) <input type="number" name="inv_due" value="<?= (int) ($partner['inv_due'] ?? 14) ?>" min="0" max="90"<?= $owner ? '' : ' disabled' ?>></label>
       <label class="check"><input type="checkbox" name="vat" value="1"<?= (int) ($partner['vat_rate'] ?? 0) ? ' checked' : '' ?><?= $owner ? '' : ' disabled' ?>> Jsme plátci DPH (21 %)</label></div>
     <?php if ($owner): ?><button class="btn" type="submit">Uložit</button><?php endif ?></form>
-  <form method="post" class="card form" id="cena"><h2>Cena pro SVJ a Vaše marže</h2><?= csrf_field() ?><input type="hidden" name="action" value="resale">
+  <?php if (shop_shown()): ?><form method="post" class="card form" id="cena"><h2>Cena pro SVJ a Vaše marže</h2><?= csrf_field() ?><input type="hidden" name="action" value="resale">
     <p class="muted">Edice platíte na společné faktuře s množstevní slevou (teď <?= $disc ?> %). Portál je pro Vás zdarma: platíte jen za weby domů a ty Vám platí jednotlivá SVJ – Vaší cenou, třeba jako součást správy. Tady si cenu zapište a uvidíte, kolik na každém domě vyděláte; faktury společenstvím pak vystavíte v části <a href="<?= url('/fakturace/svj') ?>">Faktury společenstvím</a>. Ceny jsou bez DPH.</p>
     <label>Vaše roční cena za web pro SVJ <small class="muted">(výchozí pro všechny domy)</small> <input type="text" name="resale" value="<?= $def ?: '' ?>" inputmode="numeric" placeholder="např. 4 500"<?= $owner ? '' : ' disabled' ?>></label>
     <?php if ($houses): ?>
@@ -41,5 +41,5 @@
     <p class="hint">Dům ve Zdarma počítáme jako Standard (tak ho nejspíš objednáte). Platíte nám = cena edice po množstevní slevě.</p>
     <?php endif ?>
     <?php if ($owner): ?><button class="btn" type="submit">Uložit ceny</button><?php endif ?>
-  </form>
+  </form><?php endif ?>
 </div>

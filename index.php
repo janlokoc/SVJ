@@ -158,7 +158,8 @@ session_set_cookie_params(['lifetime' => 0, 'path' => $BASE . '/', 'httponly' =>
 // (session_lazy_ok, app/lib.php) – robot tak nezaloží soubor relace a stránka smí na pět minut do mezipaměti.
 // Všude jinde, a kdykoli prohlížeč cookie relace poslal, vzniká relace hned jako dřív.
 $GLOBALS['SESSION_OWNER'] = $IS_PLATFORM ? '#platform' : TENANT;
-if (session_lazy_ok($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH, isset($_COOKIE[session_name()]), (string) ($_SERVER['QUERY_STRING'] ?? ''))) {
+if (app_find_request($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH)   // dotaz nativní aplikace: vždy bez relace a cookies
+    || session_lazy_ok($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH, isset($_COOKIE[session_name()]), (string) ($_SERVER['QUERY_STRING'] ?? ''))) {
     $_SESSION = [];
     $GLOBALS['SESSION_LAZY'] = true;
     ob_start();   // hlavičky (cookie relace, mezipaměť) se rozhodnou až po vykreslení stránky
@@ -307,6 +308,10 @@ if ($IS_PLATFORM && preg_match('~^/sprava(/mcp(?:/[A-Za-z0-9_\-]{20,})?)$~', $PA
     $PATH = $mcpPath[1];
     require __DIR__ . '/app/platform_mcp.php';
     exit;
+}
+if (app_find_request($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH)) {
+    // Nativní aplikace hledá web domu (app/ext/aplikace_lib.php): jen čte, bez relace a cookies, proto bez formulářového tokenu.
+    app_find_send();
 }
 if ($IS_PLATFORM) {
     $METHOD = $_SERVER['REQUEST_METHOD'] === 'POST' ? 'POST' : 'GET';
@@ -479,6 +484,10 @@ if (support_mode()) {
         flash('Soukromé zprávy mezi uživateli se v režimu podpory nezobrazují.', 'info');
         redirect('/');
     }
+}
+// Aplikace pro iPhone nenabízí nákup digitálních služeb: místo předplatného a kreditu neutrální stránka, platba se neprovede.
+if (TENANT !== '' && shop_blocked($PATH)) {
+    shop_page(action: can_view_admin() ? ['/admin', 'Zpět na přehled'] : null);
 }
 if (TENANT !== '' && !$needsSetup && ($planFeature = plan_feature_for($PATH)) !== null && !plan_has($planFeature)) {
     $planState = plan_state($planFeature);

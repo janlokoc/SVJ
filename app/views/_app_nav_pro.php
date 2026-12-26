@@ -53,6 +53,7 @@ $proRest = array_diff_key($pro['areas'], $pro['dock']); ?>
   <div class="app-list">
     <?= $proRow(url('/ucet'), $pro['account'][0], $pro['account'][1], 'user') ?>
     <?php foreach ($pro['links'] as [$h, $l, $s, $i]): ?><?= $proRow($h, $l, $s, $i) ?><?php endforeach ?>
+    <?= app_change_house_row() ?>
   </div>
   <div data-theme-menu><?= theme_panel() ?></div>
   <form class="app-list" method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="app-row" type="submit"><span class="app-ico"><?= icon('logout') ?></span><span class="app-text"><strong>Odhlásit se</strong></span></button></form>

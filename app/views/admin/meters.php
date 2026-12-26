@@ -100,7 +100,7 @@ $prevName = month_label($prev); ?>
       <form method="post" action="<?= url('/admin/odecty/dalkove') ?>" class="inline-form" data-confirm="Vytvořit nový klíč? Ten dosavadní přestane fungovat."><?= csrf_field() ?><button class="btn btn-small btn-ghost" name="do" value="token" type="submit">Vytvořit nový klíč</button></form>
       <form method="post" action="<?= url('/admin/odecty/dalkove') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-small btn-ghost" name="do" value="token-off" type="submit">Vypnout příjem</button></form>
     <?php elseif (!plan_has('odecty')): ?>
-      <p class="callout">Automatický příjem dat je součástí edice Standard – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('odecty') === 'available' ? 'vyzkoušejte ho na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'zkouška už skončila, přejděte na Standard' ?></a>. V edici Zdarma nahrajte soubor od odečtové firmy výše – obyvatelé spotřebu uvidí stejně.</p>
+      <p class="callout">Automatický příjem dat je součástí edice Standard<?php if (shop_shown()): ?> – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('odecty') === 'available' ? 'vyzkoušejte ho na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'zkouška už skončila, přejděte na Standard' ?></a><?php endif ?>. V edici Zdarma nahrajte soubor od odečtové firmy výše – obyvatelé spotřebu uvidí stejně.</p>
     <?php else: ?>
       <form method="post" action="<?= url('/admin/odecty/dalkove') ?>"><?= csrf_field() ?><button class="btn" name="do" value="token" type="submit">Zapnout automatický příjem</button></form>
     <?php endif ?>

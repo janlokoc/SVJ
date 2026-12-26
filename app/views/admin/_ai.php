@@ -2,8 +2,8 @@
 // Kontrolní komise má administraci jen pro čtení – pomocník (ani dobití kreditu) se jí nenabízí.
 $aiHelperOn = ai_available() && !is_audit();
 if ($aiHelperOn && function_exists('ai_credits_mode') && ai_credits_mode() && !ai_has_budget()): ?>
-<p class="ai-box ai-upsell"><span class="ai-label">AI pomocník</span> Tento text Vám může napsat nebo uhladit AI. AI se platí z kreditu služeb a ten je vyčerpaný. Krátký text stojí podle zvoleného modelu jen haléře až korunu bez DPH (<?= e(ai_price_examples()) ?>).
-  <a href="<?= url('/admin/kredit') ?>#dobit">Dobít kredit služeb</a></p>
+<p class="ai-box ai-upsell"><span class="ai-label">AI pomocník</span> Tento text Vám může napsat nebo uhladit AI. <?php if (!shop_shown()): /* aplikace pro iPhone: bez ceny a dobití */ ?>Teď ji použít nejde, kredit služeb je vyčerpaný.</p><?php else: ?>AI se platí z kreditu služeb a ten je vyčerpaný. Krátký text stojí podle zvoleného modelu jen haléře až korunu bez DPH (<?= e(ai_price_examples()) ?>).
+  <a href="<?= url('/admin/kredit') ?>#dobit">Dobít kredit služeb</a></p><?php endif ?>
 <?php elseif ($aiHelperOn): ?>
 <div class="ai-box" data-ai-target="<?= e($aiTarget) ?>" data-ai-url="<?= url('/admin/ai') ?>" data-ai-context="<?= e($aiContext ?? '') ?>"<?= !empty($aiFields) ? ' data-ai-fields="' . e(json_encode($aiFields, JSON_UNESCAPED_UNICODE)) . '"' : '' ?><?= !empty($aiOutput) ? ' data-ai-output="' . e($aiOutput) . '"' : '' ?>>
   <span class="ai-label">AI pomocník</span>

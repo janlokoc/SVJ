@@ -259,4 +259,20 @@ final class RozuctovaniTest extends TestCase
         $this->assertSame(0, (int) $pdo->query('SELECT COUNT(*) FROM rzu_calc')->fetchColumn());
         $this->assertSame(1, (int) $pdo->query('PRAGMA query_only')->fetchColumn(), 'zámek zůstal');
     }
+
+    /** Srovnání s minulým obdobím: jiná délka se přepočte, nedokončený výpočet se nesrovnává. */
+    public function testPreviousCostsAreScaledAndSkippedWhenIncomplete(): void
+    {
+        $units = array_column(all_units(), null, 'id');
+        $sv = ['name' => 'A', 'cost' => 1200.0 * count($units), 'method' => 'jednotka', 'scope' => 'vse', 'base' => 50, 'with' => 0];
+        $prev = ['settlement' => ['period_from' => '2025-07-01', 'period_to' => '2025-12-31'], 'calc' => ['services' => [1 => $sv]] + rzu_blank()];
+        $this->assertEqualsWithDelta(240000, rzu_prev_costs($prev, $units, 12)[array_key_first($units)], 1);
+        $prev['calc']['services'][2] = ['method' => 'osoby'] + $sv;
+        $this->assertNull(rzu_prev_costs($prev, $units, 12));
+    }
+
+    public function testForeignLettersInPdfAreNotQuestionMarks(): void
+    {
+        $this->assertSame(\PdfDoc::width('Nguyen', 10), \PdfDoc::width('Nguyễn', 10));
+    }
 }

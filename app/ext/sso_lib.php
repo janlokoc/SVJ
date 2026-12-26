@@ -305,7 +305,7 @@ function sso_app_verifier_ok(string $verifier, string $challenge): bool
 /** Přišel požadavek z webu uvnitř aplikace pro iPhone? Cizí stránka ani odkaz tuto hlavičku prohlížeči oběti nezmění. */
 function sso_app_client(): bool
 {
-    return (bool) preg_match('~ SpolecnyWebApp/\d+(\.\d+)* \(ios\)\z~', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+    return app_shell() === 'ios';
 }
 /**
  * Smí tento požadavek dokončit přihlášení z aplikace? Jen web v aplikaci, a to adresou, kterou aplikace otevřela sama: prohlížeč

@@ -1776,4 +1776,10 @@ return [
     'Vyfotit nebo přiložit' => 'Odfotiť alebo priložiť',
     'Uloženo v telefonu' => 'Uložené v telefóne',
     'Vrátili jsme rozepsaný text.' => 'Vrátili sme rozpísaný text.',
+    'Změnit dům' => 'Zmeniť dom',
+    'Vybrat v aplikaci jiný dům' => 'Vybrať v aplikácii iný dom',
+    'Změnit dům v aplikaci' => 'Zmeniť dom v aplikácii',
+    'Zakázaná v Nastavení iPhonu' => 'Zakázané v Nastaveniach iPhonu',
+    'Upozornění se povolují v aplikaci a v Nastavení iPhonu.' => 'Upozornenia sa povoľujú v aplikácii a v Nastaveniach iPhonu.',
+    'Oznámení výboru a zprávy z domu. Nové aktuality Vám přijdou e-mailem.' => 'Oznámenia výboru a správy z domu. Nové aktuality Vám prídu e-mailom.',
 ];

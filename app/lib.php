@@ -1195,7 +1195,7 @@ function feature_off_page(string $label, bool $edition = false): never
         : 'Část „' . $label . '“ výbor na webu domu nezapnul, nebo ji dočasně schoval.';
     $msg .= $admin ? '' : ' Pokud ji potřebujete, napište prosím výboru.';
     render('error', ['title' => 'Tato část webu není zapnutá', 'message' => $msg,
-        'action' => $admin ? ($edition ? ['/admin/predplatne#funkce', 'Zobrazit edice a funkce'] : ['/admin/nastaveni#menu', 'Zapnout v Nastavení → Obyvatelé a menu']) : null]);
+        'action' => $admin ? ($edition ? (shop_shown() ? ['/admin/predplatne#funkce', 'Zobrazit edice a funkce'] : ['/admin', 'Zpět na přehled']) : ['/admin/nastaveni#menu', 'Zapnout v Nastavení → Obyvatelé a menu']) : null]);
     exit;
 }
 function render(string $view, array $data = []): void
@@ -1249,7 +1249,7 @@ function flash(?string $msg = null, string $type = 'ok'): ?array
         if (!empty($GLOBALS['SESSION_LAZY'])) {
             session_boot();
         }
-        $_SESSION['flash'] = ['msg' => $msg, 'type' => $type];
+        $_SESSION['flash'] = ['msg' => shop_text($msg), 'type' => $type];
         return null;
     }
     $f = $_SESSION['flash'] ?? null;
@@ -1564,7 +1564,7 @@ function csrf_field_deferred(): string
 /** Veřejné stránky webu služby stejné pro každého nepřihlášeného: bez formuláře odesílaného POSTem a bez údajů návštěvníka. */
 const SESSION_FREE_PAGES = ['/', '/cenik', '/o-nas', '/proc-my', '/povinnosti-vyboru', '/pruvodce', '/stav', '/novinky', '/bezpecnost', '/pristupnost',
     '/podminky', '/ochrana-udaju', '/smazani-udaju', '/zpracovani-udaju', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/srovnani',
-    '/doporuceni', '/pro-spravce/program', '/video'];
+    '/doporuceni', '/pro-spravce/program', '/video', '/aplikace'];
 /** Podstránky oblastí funkcí a články průvodce. */
 const SESSION_FREE_PATTERN = '~^/(?:funkce|pruvodce)/[a-z][a-z-]{0,60}$~';
 const PUBLIC_CACHE_SECONDS = 300;
@@ -2442,6 +2442,7 @@ function admin_search_pages(): array
     foreach ($pages as $href => $label) {
         $out[$href] = [$label, ADMIN_SEARCH_WORDS[$href] ?? ''];
     }
+    $out = array_filter($out, fn($href) => !shop_blocked((string) $href), ARRAY_FILTER_USE_KEY);
     foreach (ADMIN_HUBS as [$hub, $members]) {
         foreach ($members as $m) {
             if (isset($out[$m])) {

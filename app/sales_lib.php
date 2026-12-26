@@ -82,6 +82,9 @@ function migration_allowed(?array $t): bool
 /** Věta na stránce Převod ze starého webu (HTML): převod za Vás ve Standardu a Premium, v edici Zdarma sami s AI. */
 function migration_offer_note(?array $t): string
 {
+    if (!shop_shown()) {
+        return '';   // aplikace pro iPhone: bez nabídky edic
+    }
     if (migration_allowed($t)) {
         return 'Netroufáte si? Ve Vaší edici převod za Vás uděláme v ceně. <a href="' . e(url('/admin/predplatne#prevod')) . '">Požádat o převod</a>';
     }

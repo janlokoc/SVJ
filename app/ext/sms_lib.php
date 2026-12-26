@@ -428,7 +428,7 @@ function sms_send_ex(string $phone, string $text, string $source = 'modul', int 
     $ref = $managed ? sms_charge(TENANT, $seg['segments'], $note) : '';
     if ($ref === null) {
         $log('refused', '', '', 'nedostatek kreditu');
-        return $fail('Došel kredit služeb. Dobijte ho v administraci v části Kredit služeb.');
+        return $fail(shop_text('Došel kredit služeb. Dobijte ho v administraci v části Kredit služeb.'));
     }
     $name = sms_provider_name();
     try {

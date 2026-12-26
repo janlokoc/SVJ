@@ -73,7 +73,7 @@ final class RozuctovaniDokumentyTest extends TestCase
     public function testPdfIsSentWholeAndPromptHasNoNames(): void
     {
         $this->fake(['kind' => 'jine']);
-        rzd_add((int) $this->s['id'], 'faktura.pdf', demo_pdf('Faktura', ['Úklid']));
+        rzd_add((int) $this->s['id'], 'faktura.pdf', "%PDF-1.4\n%%EOF");
         $r = rzd_read_waiting($this->s, $this->c, $this->units);
         $this->assertSame('document', $this->calls[0][1][0]['type']);
         foreach (all('SELECT name FROM users') as $u) {

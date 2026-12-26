@@ -16,7 +16,8 @@
   function init() {
     fit();
     // Aplikace z plochy na iPhonu tisknout neumí: místo tisku se připraví PDF (assets/pdf.js, jako v app.js).
-    var iosApp = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
+    // Totéž platí pro obal aplikace pro iPhone (data-aplikace na <body>); stránka k tisku nemá app.js, proto pravidlo i tady.
+    var iosApp = document.body.dataset.aplikace === 'ios' || (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
     var me = document.querySelector('script[src*="stitky.js"]');
     document.querySelectorAll('[data-print]').forEach(function (b) {
       if (iosApp) b.textContent = 'Vytvořit PDF';

@@ -31,12 +31,24 @@ final class PdfDoc
     {
         return rtrim(rtrim(number_format($v, 2, '.', ''), '0'), '.');
     }
-    /** @return int[] kódy znaků; co písmo neumí, nahradí otazník */
+    /** @return int[] kódy znaků; co písmo neumí, přepíše latinkou, jinak otazník */
     private static function chars(string $s, string $f): array
     {
         $map = self::font($f)['map'];
         $s = preg_replace('/[\r\n\t]+/u', ' ', mb_scrub($s));
-        return array_map(fn($c) => isset($map[$o = mb_ord($c)]) ? $o : ord('?'), $s === '' ? [] : mb_str_split($s));
+        $out = [];
+        foreach ($s === '' ? [] : mb_str_split($s) as $c) {
+            if (isset($map[$o = mb_ord($c)])) {
+                $out[] = $o;
+                continue;
+            }
+            // Ukrajinská a vietnamská jména: písmeno, které písmo nemá, se přepíše latinkou.
+            $l = function_exists('transliterator_transliterate') ? (string) transliterator_transliterate('Any-Latin; Latin-ASCII', $c) : (string) @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $c);
+            foreach ($l === '' ? ['?'] : str_split($l) as $x) {
+                $out[] = isset($map[ord($x)]) ? ord($x) : ord('?');
+            }
+        }
+        return $out;
     }
     public static function width(string $s, float $size, bool $bold = false): float
     {

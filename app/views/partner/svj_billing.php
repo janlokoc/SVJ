@@ -1,6 +1,6 @@
 <?php $def = (int) ($partner['resale'] ?? 0); ?>
 <div class="wrap page">
-  <p class="crumbs"><a href="<?= url('/fakturace') ?>">← Fakturace</a></p>
+  <p class="crumbs"><?= shop_shown() ? '<a href="' . url('/fakturace') . '">← Fakturace</a>' : 'Fakturace' ?></p>
   <header class="page-head"><h1>Faktury společenstvím</h1>
     <p class="lead">Portál je pro Vás zdarma – platíte jen za weby domů, a ty Vám platí jednotlivá SVJ. Tady jim vystavíte fakturu Vaší cenou, výbor ji dostane e-mailem a najde ji i v administraci svého webu. My Vám pak fakturujeme jen nákupní cenu s množstevní slevou (<a href="<?= url('/fakturace') ?>">Fakturace</a>).</p></header>
   <?php require __DIR__ . '/../_errors.php'; ?>

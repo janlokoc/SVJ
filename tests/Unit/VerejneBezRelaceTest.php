@@ -109,7 +109,7 @@ final class VerejneBezRelaceTest extends TestCase
         // Pohledy stránek ze seznamu neobsahují formulář s tokenem ani údaje z relace (jinak by relace vznikla stejně a mezipaměť by nebyla).
         foreach (['platform/landing', 'platform/pricing', 'platform/text', 'platform/video', 'ext/stav/page', 'ext/novinky/list', 'ext/oblasti/area', 'ext/oblasti/about',
             'ext/oblasti/why', 'ext/oblasti/duties', 'ext/pruvodce/index', 'ext/pruvodce/article', 'ext/moda/security', 'ext/pristupnost/page', 'ext/pricing/ai',
-            'ext/pricing/consumption', 'ext/pricing/compare', 'ext/pricing/referral', 'ext/pricing/program'] as $v) {
+            'ext/pricing/consumption', 'ext/pricing/compare', 'ext/pricing/referral', 'ext/pricing/program', 'platform/aplikace'] as $v) {
             $view = (string) file_get_contents($root . '/app/views/' . $v . '.php');
             $this->assertStringNotContainsString('csrf_', $view, $v);
             $this->assertStringNotContainsString('$_SESSION', $view, $v);

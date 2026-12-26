@@ -143,8 +143,8 @@ $year = substr($d['today'], 0, 4);
       <div class="dsh-card-head"><h2 id="dsh-ai-h"><span class="ai-tag">AI</span> Pomocník tento měsíc</h2><a href="<?= url('/admin/nastaveni#ai') ?>">Nastavení</a></div>
       <p class="dsh-row"><span>Použito</span><strong><?= (int) $ai['used'] ?><?= $ai['limit'] ? ' z ' . (int) $ai['limit'] : '' ?></strong></p>
       <?php if ($ai['limit']): ?><?= dash_meter_svg(100 * $ai['used'] / $ai['limit'], 'Použito ' . $ai['used'] . ' z ' . $ai['limit'], $ai['used'] >= $ai['limit'] ? 'bad' : '') ?><?php endif ?>
-      <?php if ($ai['credits']): ?><p class="dsh-row"><span>Dokoupené kredity</span><strong><?= (int) $ai['credits'] ?></strong></p><?php endif ?>
-      <p class="dsh-foot"><a href="<?= url('/admin/predplatne#ai-kredity') ?>">Dokoupit kredity</a></p>
+      <?php if ($ai['credits']): ?><p class="dsh-row"><span><?= shop_shown() ? 'Dokoupené kredity' : 'Kredit služeb' ?></span><strong><?= (int) $ai['credits'] ?></strong></p><?php endif ?>
+      <?= shop_link(url('/admin/predplatne#ai-kredity'), 'Dokoupit kredity', '<p class="dsh-foot">', '</p>') ?>
     </section>
     <?php endif ?>
   </div>
