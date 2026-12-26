@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 
 # Prohlížeč bez uvítacích obrazovek. Ukázka zatím nemá v assetlinks.json podpis této aplikace, proto se jen v emulátoru
 # ověření podpisu vypne; test pak hlídá, že je web opravdu na celou obrazovku.
-echo 'chrome --disable-fre --no-default-browser-check --no-first-run --disable-digital-asset-link-verification-for-url="https://demo.spolecnyweb.cz"' \
+echo 'chrome --disable-fre --no-default-browser-check --no-first-run --disable-features=Translate --disable-digital-asset-link-verification-for-url="https://demo.spolecnyweb.cz"' \
   > /tmp/chrome-command-line
 adb push /tmp/chrome-command-line /data/local/tmp/chrome-command-line
 # Systém po startu ještě chvíli dobíhá; bez správce balíčků by se aplikace nenainstalovala.
