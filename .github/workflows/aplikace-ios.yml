@@ -59,11 +59,14 @@ jobs:
       - name: Unit testy a obrazovky (iPhone)
         run: |
           set -o pipefail
+          xcrun simctl bootstatus "$IPHONE" -b > /dev/null   # testy až po úplném naběhnutí simulátoru
           xcodebuild test-without-building -project SpolecnyWeb.xcodeproj -scheme SpolecnyWeb -destination "id=$IPHONE" -derivedDataPath build \
             -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/iphone.xcresult" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|přístupnost:|\*\* "
       - name: Obrazovky (iPad)
         run: |
           set -o pipefail
+          xcrun simctl shutdown all   # dva zapnuté simulátory najednou běžec nestíhá a spuštění aplikace vyprší
+          xcrun simctl bootstatus "$IPAD" -b > /dev/null   # testy až po úplném naběhnutí simulátoru
           xcodebuild test-without-building -project SpolecnyWeb.xcodeproj -scheme SpolecnyWeb -destination "id=$IPAD" -derivedDataPath build \
             -parallel-testing-enabled NO -only-testing:UITesty -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|přístupnost:|\*\* "
       - name: Snímky
