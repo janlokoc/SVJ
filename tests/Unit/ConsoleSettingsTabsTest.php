@@ -135,7 +135,8 @@ final class ConsoleSettingsTabsTest extends TestCase
             'account' => '19-2000145399/0800', 'recipient' => 'Provozovatel', 'vat_payer' => 'toggle', 'invoice_note' => 'Poznámka', 'contact_email' => 'kontakt@example.cz',
             'mail_from' => 'web@example.cz', 'reports_mail' => 'all', 'ai_model' => 'claude-haiku-5-5', 'ai_off' => 'toggle', 'google_verification' => 'g123', 'seznam_verification' => 's123',
             'bing_verification' => 'b123', 'status_monitor_url' => 'https://stats.uptimerobot.com/abc', 'compare_on' => 'toggle', 'twa_package' => 'cz.zkouska.app',
-            'twa_sha256' => str_repeat('ab', 32), 'legal_checked' => 'toggle', 'terms' => "## Podmínky\nText", 'dpa' => "## Smlouva\nText",
+            'twa_sha256' => str_repeat('ab', 32), 'app_play_url' => 'https://play.google.com/store/apps/details?id=cz.zkouska.app',
+            'app_store_url' => 'https://apps.apple.com/cz/app/zkouska/id123', 'legal_checked' => 'toggle', 'terms' => "## Podmínky\nText", 'dpa' => "## Smlouva\nText",
             'pricelist' => "Úprava | 1 000 Kč", 'partner_discounts' => "3:7\n10:12", 'ai_markup' => '4,5', 'ai_min_charge' => '0,35'];
         $expect = [];
         try {

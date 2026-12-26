@@ -62,6 +62,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
       <div><h2 class="footer-head">Služba</h2><ul>
         <li><a href="<?= url('/cenik') ?>">Ceník</a></li>
         <li><a href="<?= url('/pro-spravce') ?>">Pro správcovské firmy</a></li>
+        <?php if (app_store_links()): ?><li><a href="<?= url('/aplikace') ?>">Aplikace do telefonu</a></li><?php endif ?>
         <li><a href="<?= url('/o-nas') ?>">O nás</a></li>
         <li><a href="<?= url('/proc-my') ?>">Proč my</a></li>
         <li><a href="<?= url('/cenik') ?>#pripravujeme">Zvažujeme</a></li>

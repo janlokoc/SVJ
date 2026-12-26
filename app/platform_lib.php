@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory'];
+const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory', 'aplikace'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -630,6 +630,7 @@ const PLATFORM_SEO_PAGES = [
     '/povinnosti-vyboru' => ['0.6', 'Povinnosti a lhůty výboru SVJ: vyúčtování služeb, měsíční informace o spotřebě, shromáždění, revize a další. U každé lhůty předpis a to, co za výbor udělá web domu.'],
     '/registrace' => ['0.7', 'Založení webu pro výbor SVJ zdarma: najdete dům podle IČO nebo adresy, údaje se načtou z rejstříku a web je hotový za pár minut. Bez platební karty a bez časového omezení.'],
     '/novinky' => ['0.4', 'Novinky webu pro SVJ: co nového web umí a co jsme opravili, s datem a verzí každé změny.'],
+    '/aplikace' => ['0.4', 'Aplikace do telefonu pro obyvatele a výbory: výběr domu adresou nebo QR kódem, upozornění na displej a celý web domu na jednom místě.'],
     '/doporuceni' => ['0.4', 'Doporučte web pro SVJ jinému výboru: odkaz k přeposlání a co za doporučení získáte. Web pro výbory je zdarma a bez časového omezení.'],
     '/proc-my' => ['0.5', 'Proč web SVJ právě u nás: základ zdarma bez časového omezení, ceny předem a bez poplatků z plateb, data domu kdykoli ke stažení, web připravíme za Vás. Každý důvod si ověříte sami.'],
     '/bezpecnost' => ['0.5', 'Bezpečnost a ochrana dat webů SVJ: kde jsou data uložena, zálohy, oddělení domů, přihlášení, záznamy o práci správců a export dat.'],
@@ -766,7 +767,7 @@ function platform_sitemap_xml(): string
     $x = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     $lastmod = date('Y-m-d', (int) @filemtime(__DIR__ . '/views/platform/landing.php') ?: time());
     foreach (PLATFORM_SEO_PAGES as $path => [$prio]) {
-        if ($path === '/video' && !promo_video_ready()) {
+        if (($path === '/video' && !promo_video_ready()) || ($path === '/aplikace' && !app_store_links())) {
             continue;
         }
         $x .= '  <url><loc>' . htmlspecialchars(platform_url($path), ENT_XML1) . '</loc><lastmod>' . (PRUVODCE[substr($path, 10)][2] ?? $lastmod) . '</lastmod><priority>' . $prio . "</priority></url>\n";
@@ -1582,7 +1583,7 @@ const PLATFORM_DEFAULTS = [
     'partner_discounts' => "5:10\n20:15\n50:20",
     'signup_daily_cap' => '30', 'google_verification' => '', 'seznam_verification' => '', 'bing_verification' => '', 'status_monitor_url' => '',
     'price_flat_units' => '50', 'price_unit_standard' => '20', 'price_unit_premium' => '40', 'free_max_units' => '0', 'price_vote' => '0', 'compare_on' => '0',
-    'sales_goal' => '5', 'sales_deadline' => '2027-05-31', 'founding_on' => '0', 'founding_slots' => '10', 'about_name' => '', 'about_role' => '', 'about_story' => '', 'twa_package' => '', 'twa_sha256' => '',
+    'sales_goal' => '5', 'sales_deadline' => '2027-05-31', 'founding_on' => '0', 'founding_slots' => '10', 'about_name' => '', 'about_role' => '', 'about_story' => '', 'twa_package' => '', 'twa_sha256' => '', 'app_play_url' => '', 'app_store_url' => '',
     'pricelist' => "Provoz webu a zálohy | v ceně\nPodpora e-mailem | v ceně\nÚpravy webu na míru | 900 Kč / hod\nŠkolení výboru (online, 1 hodina) | 900 Kč",
 ];
 const PAYMENT_STATUS = ['pending' => 'čeká na platbu', 'claimed' => 'nahlášeno jako zaplacené', 'paid' => 'zaplaceno', 'cancelled' => 'zrušeno', 'storno' => 'stornováno'];
