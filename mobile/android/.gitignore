@@ -1,0 +1,11 @@
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+local.properties
+captures/
+# Podpisové klíče do repozitáře nikdy (repozitář je veřejný).
+*.jks
+*.keystore
+*.p12
