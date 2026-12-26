@@ -1,7 +1,7 @@
 import AVFoundation
 import UIKit
 
-/// Čtečka QR kódu z plakátu, vývěsky nebo stránky Dům v telefonu na webu domu. Obraz se nikam neukládá ani neposílá.
+/// Čtečka QR kódu z plakátu, vývěsky nebo stránky Aplikace do telefonu na webu domu. Obraz se nikam neukládá ani neposílá.
 final class CteckaQRViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     private let nalezeno: (URL) -> Void
     private let session = AVCaptureSession()

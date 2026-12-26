@@ -54,7 +54,7 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
         let nebo = Prvky.text("nebo", .subheadline, barva: .tlumeny)
         nebo.textAlignment = .center
         let qr = Prvky.tlacitko("Naskenovat QR kód", ikona: "qrcode.viewfinder", hlavni: false) { [weak self] in self?.ctecka() }
-        let kde = Prvky.text("Kód je na plakátu ve vchodu nebo na webu domu v patičce, Dům v telefonu.", .footnote, barva: .tlumeny)
+        let kde = Prvky.text("QR kód je na plakátu ve vchodu a v patičce webu domu.", .footnote, barva: .tlumeny)
         let nevim = Prvky.tlacitko("Neznám adresu", ikona: "envelope", hlavni: false) { [weak self] in
             self?.navigationController?.pushViewController(WebViewController(dum: nil, zacatek: Nastaveni.sluzba("/prihlaseni")), animated: true)
         }

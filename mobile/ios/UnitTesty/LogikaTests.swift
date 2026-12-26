@@ -100,7 +100,7 @@ final class LogikaTests: XCTestCase {
         for t in ["SPD*1.0*ACC:CZ00", "WIFI:S:doma;;", "ahoj", "mailto:a@example.com", "https://x:y@example.com/", ""] { XCTAssertNil(Navigace.zQR(t), t) }
     }
 
-    /// Kód ze stránky Dům v telefonu obsahuje jen úvodní adresu webu domu. Celá cesta: kód → dotaz → odpověď služby → otevřená adresa.
+    /// Kód ze stránky Aplikace do telefonu obsahuje jen úvodní adresu webu domu. Celá cesta: kód → dotaz → odpověď služby → otevřená adresa.
     func testUvodniAdresaZQRVybereDum() async throws {
         let c = URLSessionConfiguration.ephemeral
         c.protocolClasses = [NahradniServer.self]
