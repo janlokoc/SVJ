@@ -26,6 +26,7 @@ const CONSOLE_SETTINGS_PARTS = [
         ['google_verification', 'seznam_verification', 'bing_verification', 'status_monitor_url'], [], ''],
     'srovnani' => ['nastaveni', 'web', 'Srovnání s konkurencí', ['compare_on'], ['compare_on'], ''],
     'aplikace' => ['nastaveni', 'web', 'Aplikace pro Android', ['twa_package', 'twa_sha256'], [], ''],
+    'aplikace-ios' => ['nastaveni', 'web', 'Aplikace pro iPhone', ['ios_app_id'], [], ''],
     'podminky' => ['nastaveni', 'pravni', 'Obchodní podmínky', ['legal_checked', 'terms', 'dpa'], ['legal_checked'], ''],
     // ---- Ceník a edice (Obchod a peníze) ----
     'cena-edice' => ['cenik', 'edice', 'Ceny edic',

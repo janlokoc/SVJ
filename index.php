@@ -135,6 +135,8 @@ if (platform_enabled()) {
 } else {
     boot_tenant('');
 }
+// Ověření aplikací pro Android a iPhone (/.well-known/…): před relací i všemi branami níže, na webu služby i na webech domů.
+app_association_send((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH);
 
 // Návštěva webu služby ohlášená prohlížečem: jen součty, bez relace, cookies a formulářového tokenu (stránku ověřuje podpis).
 if ($IS_PLATFORM && $PATH === '/navsteva' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -185,6 +187,7 @@ if (!$IS_PLATFORM && !empty($_SESSION['uid'])) {
     if (!$inMeeting && (time() - ($_SESSION['seen'] ?? 0) > IDLE_LIMIT || time() - ($_SESSION['start'] ?? 0) > SESSION_LIMIT)) {
         audit('session_expired');
         $GLOBALS['EXPIRED_UID'] = (int) $_SESSION['uid'];   // odeslaný formulář se po přihlášení vrátí právě jemu (check_csrf)
+        $GLOBALS['EXPIRED_APNS'] = (string) ($_SESSION['apns_token'] ?? '');   // klepnutí na Odhlásit až po vypršení (apns_logout)
         $_SESSION = [];
         session_regenerate_id(true);
         flash('Z bezpečnostních důvodů jsme Vás po delší nečinnosti odhlásili. Přihlaste se prosím znovu.', 'info');

@@ -43,7 +43,7 @@ function rzu_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $pdo->exec('CREATE TABLE IF NOT EXISTS rzu_calc (settlement_id ' . ($mysql ? 'INT NOT NULL' : 'INTEGER NOT NULL') . ' PRIMARY KEY, data ' . ($mysql ? 'MEDIUMTEXT NULL' : "TEXT NOT NULL DEFAULT ''")
+    schema_exec($pdo, 'CREATE TABLE IF NOT EXISTS rzu_calc (settlement_id ' . ($mysql ? 'INT NOT NULL' : 'INTEGER NOT NULL') . ' PRIMARY KEY, data ' . ($mysql ? 'MEDIUMTEXT NULL' : "TEXT NOT NULL DEFAULT ''")
         . ', updated_at ' . ($mysql ? "VARCHAR(19) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''") . ', generated_at ' . ($mysql ? "VARCHAR(19) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''") . ')'
         . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));
 }

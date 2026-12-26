@@ -1,17 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Modul G na webu společenství: edice Zdarma podle velikosti domu, jednorázové hlasování, ověření aplikace pro Android.
+// Modul G na webu společenství: edice Zdarma podle velikosti domu, jednorázové hlasování.
 
 // Velký dům nad hranicí edice Zdarma dostane jednou zkušební dobu Standardu (levná kontrola: jen dokud nic neplatil ani nezkoušel).
 if (TENANT !== '' && function_exists('plan_managed') && plan_managed()) {
     free_size_check(plan_tenant());
 }
-
-// Digital Asset Links pro aplikaci z Google Play (Trusted Web Activity).
-$route('GET', '/\.well-known/assetlinks\.json', function () {
-    twa_send();
-});
 
 /** Objednávka, nahlášení a zrušení jednorázového hlasování. */
 $route('GET', '/admin/hlasovani/jednorazove', function () {

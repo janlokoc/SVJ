@@ -48,7 +48,7 @@ $route('POST', '/admin/vyuctovani/(\d+)/vypocet', function (int $id) use ($rzuLo
                 render('ext/rozuct/calc', ['title' => 'Výpočet vyúčtování', 's' => $s, 'c' => $c, 'units' => $units, 'r' => rzu_compute($c, $units), 'prev' => rzu_previous($id), 'invoices' => rzu_invoices($s, $c), 'errors' => $errors]);
                 return;
             }
-            $c['services'] = $services;
+            $c = rzu_services_set($c, $services);
             rzu_update($id, $c);
             $say('Služby jsou uložené.', 'ok', '#podklady');
         case 'house':

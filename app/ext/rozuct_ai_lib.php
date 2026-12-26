@@ -36,7 +36,7 @@ function rzd_ready(?PDO $pdo = null): void
     $done[spl_object_id($pdo)] = true;
     $my = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     $s = $my ? "VARCHAR(191) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
-    $pdo->exec('CREATE TABLE IF NOT EXISTS rzu_docs (id ' . ($my ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT') . ', settlement_id ' . ($my ? 'INT' : 'INTEGER') . " NOT NULL, filename $s, original_name $s, hash $s, state $s, data "
+    schema_exec($pdo, 'CREATE TABLE IF NOT EXISTS rzu_docs (id ' . ($my ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT') . ', settlement_id ' . ($my ? 'INT' : 'INTEGER') . " NOT NULL, filename $s, original_name $s, hash $s, state $s, data "
         . ($my ? 'MEDIUMTEXT NULL' : "TEXT NOT NULL DEFAULT ''") . ", note $s, created_at $s)" . ($my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));
 }
 /** Smí se podklady číst pomocí AI? (vypínač AI domu a volba „Číst nahrané dokumenty“) */

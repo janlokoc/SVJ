@@ -128,6 +128,10 @@
     <label>Otisk podpisového certifikátu SHA-256 (víc otisků na samostatné řádky) <textarea name="twa_sha256" rows="2" placeholder="AB:CD:…"><?= e($v['twa_sha256']) ?></textarea></label>
     <p class="hint">Po vyplnění vrací adresa <code>/.well-known/assetlinks.json</code> na hlavní doméně i na všech webech domů potvrzení, že aplikace z Google Play smí web otevírat bez lišty prohlížeče. Otisk najdete v Google Play Console → Integrita aplikace → Podepisování aplikací. Prázdné = adresa neexistuje.</p>
   <?= console_set_form_close('aplikace') ?>
+  <?= console_set_form_open('aplikace-ios') ?>
+    <label>Identifikátor aplikace (Team ID, tečka, Bundle ID) <input type="text" name="ios_app_id" value="<?= e($v['ios_app_id']) ?>" placeholder="ABCDE12345.cz.spolecnyweb.app" maxlength="150" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <p class="hint">Team ID má 10 znaků a najdete ho na developer.apple.com → Account → Membership details. Bundle ID naší aplikace je <code>cz.spolecnyweb.app</code>. Po vyplnění vrací adresa <code>/.well-known/apple-app-site-association</code> na hlavní doméně i na všech webech domů potvrzení, že aplikace smí otevírat odkazy z e-mailů. Apple si změnu načte do 24 hodin. Prázdné = adresa neexistuje.</p>
+  <?= console_set_form_close('aplikace-ios') ?>
   <?= console_set_form_open('podminky') ?>
     <p class="hint">Výchozí text je návrh. Před otevřením registrace ho nechte projít právníkem. Formátování: řádek začínající ## je nadpis, **tučně**.</p>
     <label class="check"><input type="checkbox" name="legal_checked"<?= $v['legal_checked'] === '1' ? ' checked' : '' ?>> <span>Obchodní podmínky a smlouvu o zpracování údajů jsme zkontrolovali <small>Texty níže jsou vzor; před spuštěním je nechte projít právníkem a upravte podle své situace.</small></span></label>

@@ -2,11 +2,8 @@
 declare(strict_types=1);
 
 // Modul G na hlavním webu služby: srovnání s konkurencí, kampaň k měsíční informaci o spotřebě, partnerský program,
-// ověření aplikace pro Android a popis aplikace pro Bubblewrap.
+// popis aplikace pro Bubblewrap. Ověřovací soubory aplikací posílá index.php (app_association_send, pricing_lib.php).
 
-if ($METHOD === 'GET' && $PATH === '/.well-known/assetlinks.json') {
-    twa_send();
-}
 if ($METHOD === 'GET' && $PATH === '/manifest.webmanifest') {
     header('Content-Type: application/manifest+json; charset=utf-8');
     header('Cache-Control: public, max-age=3600');

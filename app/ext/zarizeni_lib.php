@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
-const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'pravnik', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit'];
+const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'pravnik', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'api-klic', 'provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit'];
 /**
  * Kdy úkol vznikl (řazení od nejnovějšího). Každý nový úkol v operator_todo_data.php sem musí dostat datum
  * (hlídá OperatorTodoTest).
@@ -77,10 +77,22 @@ function operator_todo(): array
         } elseif ($key === 'katastr-api') {
             $ready = trim((string) ((app_config()['katastr_api'] ?? [])['key'] ?? '')) !== '';
             $missing = $ready ? '' : 'V config.php chybí klíč katastr_api.';
+        } elseif ($key === 'google-play' || $key === 'app-store') {
+            // Nastavení web pozná sám, zveřejnění v obchodě ne: úkol zůstane čekat, dokud ho provozovatel nepotvrdí.
+            if ($key === 'google-play') {
+                $where = 'V Nastavení služby → Web a vyhledávače → Aplikace pro Android';
+                $miss = array_keys(array_filter(['název balíčku' => pset('twa_package'), 'otisk certifikátu SHA-256' => pset('twa_sha256')], fn($v) => trim($v) === ''));
+                $todo = $miss ? $where . ' chybí: ' . implode(', ', $miss) . '.' : '';
+            } else {
+                $apns = (array) (app_config()['apns'] ?? []);
+                $miss = array_filter(['key_id', 'team_id', 'key'], fn($k) => !is_scalar($apns[$k] ?? null) || trim((string) $apns[$k]) === '');
+                $todo = trim((trim(pset('ios_app_id')) === '' ? 'V Nastavení služby → Web a vyhledávače → Aplikace pro iPhone chybí identifikátor s Team ID. ' : '')
+                    . ($miss ? 'V config.php chybí v části apns: ' . implode(', ', $miss) . '.' : ''));
+            }
+            $ready = $todo === '' && pset('todo_done_' . $key) === '1';
+            $missing = $ready ? '' : ($todo !== '' ? $todo . ' Bez toho úkol nejde uzavřít.' : 'Nastavení na webu je hotové. Zbývá nahrání do obchodu a schválení, pak klikněte na „Hotovo“.');
         } elseif (in_array($key, OPERATOR_TODO_MANUAL, true)) {
             $ready = pset('todo_done_' . $key) === '1';   // web to sám nepozná – provozovatel potvrdí tlačítkem
-        } elseif ($key === 'google-play') {
-            $ready = pset('twa_package') !== '' && pset('twa_sha256') !== '';
         } elseif ($key === 'kompas') {
             $ready = kompas_enabled();
         } elseif ($key === 'kdo-za-tim') {

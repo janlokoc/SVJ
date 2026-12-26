@@ -21,7 +21,8 @@ Přístupové údaje patří **jen do `storage/config.php`** na serveru (vzor je
 | 7 | **Přihlášení Microsoft** | Microsoft Entra → Registrace aplikace (osobní i pracovní účty), návrat `…/sso/callback/microsoft` | `sso.microsoft` | zdarma | `beta_sso` |
 | 8 | **Přihlášení Apple** | Apple Developer Program (99 USD/rok), Services ID + klíč „Sign in with Apple“ (.p8 mimo web), návrat `…/sso/callback/apple` | `sso.apple` | 99 USD/rok | `beta_sso` |
 | 9 | **Přihlášení Facebook** | Meta for Developers → aplikace typu „Consumer“, Facebook Login, ověření firmy, návrat `…/sso/callback/facebook` | `sso.facebook` | zdarma | `beta_sso` |
-| 10 | **Google Play** (aplikace webu v obchodě) | Vývojářský účet Google Play (25 USD jednorázově), vygenerovat balíček TWA | v konzoli `twa_package`, `twa_sha256` | 25 USD | – |
+| 10 | **Google Play** (aplikace pro Android, `mobile/android`) | Vývojářský účet, nahrávací klíč do GitHub secrets, nahrání, testování a schválení. Podrobný postup je v konzoli → Co je potřeba zařídit, texty a údaje o datech v `mobile/obchody` | v konzoli `twa_package` = `cz.spolecnyweb.app`, `twa_sha256` | 25 USD jednorázově (ověřeno 26. 12. 2026) | – |
+| 10a | **App Store** (aplikace pro iPhone, `mobile/ios`) | Apple Developer Program, klíč APNs, TestFlight a schválení. Podrobný postup je tamtéž | v konzoli `ios_app_id` = Team ID, tečka, `cz.spolecnyweb.app`; `apns` v config.php | 99 USD ročně (ověřeno 26. 12. 2026) | – |
 | 11 | **Insolvenční rejstřík** (ISIR) | Nic – veřejná služba. Jen ověřit na produkci, že hlídání osob vrací výsledky (názvy polí pro fyzické osoby jsem nemohl ověřit proti živé službě). | – | zdarma | `beta_insolvence` |
 
 ## 2. Ověření s reálnými programy a daty

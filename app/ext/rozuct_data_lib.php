@@ -9,7 +9,8 @@ function rzu_columns(array $c): array
     $m = array_column($c['services'], 'method');
     $has = fn(string ...$x) => (bool) array_intersect($x, $m);
     $out = [];
-    if ($has('plocha', 'tv_ohrev', 'teplo')) {
+    $nr = in_array('tv_voda', $m, true) && array_filter($c['units'], fn($u) => !empty($u['nr']['tv']));   // byt bez odečtu se počítá přes plochu
+    if ($has('plocha', 'tv_ohrev', 'teplo') || $nr) {
         $out['plocha'] = ['Podlahová plocha', 'm²', true];
     }
     if ($has('teplo')) {
@@ -48,7 +49,7 @@ function rzu_column_units(array $c, string $key, array $units): array
         $k === 'castka' => array_intersect_key($c['services'], [(int) $sid => 1]),
         $k === 'zaloha' => array_filter($c['services'], fn($s, $id) => $id === (int) $sid || $s['with'] === (int) $sid, ARRAY_FILTER_USE_BOTH),
         $k === 'osoby' => array_filter($c['services'], fn($s) => $s['method'] === 'osoby'),
-        $k === 'plocha' => array_filter($c['services'], fn($s) => in_array($s['method'], ['plocha', 'tv_ohrev', 'teplo'], true)),
+        $k === 'plocha' => array_filter($c['services'], fn($s) => in_array($s['method'], ['plocha', 'tv_ohrev', 'tv_voda', 'teplo'], true)),
         $k === 'teplo' => array_filter($c['services'], fn($s) => $s['method'] === 'teplo'),
         default => array_filter($c['services'], fn($s) => (RZU_NEEDS[$s['method']] ?? '') === $sid),
     };
@@ -118,6 +119,20 @@ function rzu_services_validate(array $rows, array $old): array
     return [$out, $err];
 }
 
+/** Údaje smazaných a nových služeb: číslo služby se může použít znovu a nová nesmí zdědit cizí zálohy ani částky. */
+function rzu_services_set(array $c, array $services): array
+{
+    $keep = array_intersect_key($c['services'], $services);
+    foreach ($c['units'] as &$u) {
+        foreach (['adv', 'man'] as $k) {
+            $u[$k] = array_intersect_key($u[$k] ?? [], $keep);
+        }
+    }
+    unset($u);
+    $c['invoices'] = array_filter($c['invoices'] ?? [], fn($sid) => isset($keep[(int) $sid]));
+    $c['services'] = $services;
+    return $c;
+}
 /** Spotřeba vody za období z odečtů na webu: jednotka => m³. Jen když je u měřidla stav kolem začátku i konce období. */
 function rzu_water_from_readings(string $kind, string $from, string $to): array
 {
