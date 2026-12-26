@@ -99,6 +99,15 @@ function rzu_previous(int $sid): ?array
     $p = $s ? one('SELECT s.* FROM modf_settlements s JOIN rzu_calc r ON r.settlement_id = s.id WHERE s.id <> ? AND s.period_to < ? ORDER BY s.period_to DESC, s.id DESC LIMIT 1', [$sid, $s['period_to']]) : null;
     return $p ? ['settlement' => $p, 'calc' => rzu_get((int) $p['id'])] : null;
 }
+/**
+ * Náklady jednotek z minulého období přepočtené na délku tohoto (jednotka => haléře); null = nejde poctivě srovnat,
+ * protože loňský výpočet není dokončený.
+ */
+function rzu_prev_costs(array $prev, array $units, int $months): ?array
+{
+    $r = rzu_compute($prev['calc'], $units);
+    return $r['errors'] ? null : array_map(fn($x) => $x['cost'] * $months / max(1, rzu_months($prev['settlement'])), $r['rows']);
+}
 /** Založí výpočet: služby a plochy z loňska, jinak běžné služby a plochy a osoby z evidence jednotek. */
 function rzu_start(int $sid): array
 {

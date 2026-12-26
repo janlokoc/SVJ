@@ -127,10 +127,13 @@
     <label>Název balíčku aplikace <input type="text" name="twa_package" value="<?= e($v['twa_package']) ?>" placeholder="cz.webprosvj.app" maxlength="150"></label>
     <label>Otisk podpisového certifikátu SHA-256 (víc otisků na samostatné řádky) <textarea name="twa_sha256" rows="2" placeholder="AB:CD:…"><?= e($v['twa_sha256']) ?></textarea></label>
     <p class="hint">Po vyplnění vrací adresa <code>/.well-known/assetlinks.json</code> na hlavní doméně i na všech webech domů potvrzení, že aplikace z Google Play smí web otevírat bez lišty prohlížeče. Otisk najdete v Google Play Console → Integrita aplikace → Podepisování aplikací. Prázdné = adresa neexistuje.</p>
+    <label>Odkaz do Google Play <small class="muted">(nepovinné)</small> <input type="url" name="app_play_url" value="<?= e($v['app_play_url']) ?>" placeholder="<?= e(APP_STORES['app_play_url'][2]) ?>" maxlength="300"></label>
+    <p class="hint">Vyplňte, až bude aplikace v obchodě ke stažení. S prvním odkazem se na webu služby ukáže stránka <code>/aplikace</code> a odkaz na ni v patičce; bez odkazů stránka neexistuje.</p>
   <?= console_set_form_close('aplikace') ?>
   <?= console_set_form_open('aplikace-ios') ?>
     <label>Identifikátor aplikace (Team ID, tečka, Bundle ID) <input type="text" name="ios_app_id" value="<?= e($v['ios_app_id']) ?>" placeholder="ABCDE12345.cz.spolecnyweb.app" maxlength="150" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
     <p class="hint">Team ID má 10 znaků a najdete ho na developer.apple.com → Account → Membership details. Bundle ID naší aplikace je <code>cz.spolecnyweb.app</code>. Po vyplnění vrací adresa <code>/.well-known/apple-app-site-association</code> na hlavní doméně i na všech webech domů potvrzení, že aplikace smí otevírat odkazy z e-mailů. Apple si změnu načte do 24 hodin. Prázdné = adresa neexistuje.</p>
+    <label>Odkaz do App Storu <small class="muted">(nepovinné)</small> <input type="url" name="app_store_url" value="<?= e($v['app_store_url']) ?>" placeholder="<?= e(APP_STORES['app_store_url'][2]) ?>" maxlength="300"></label>
   <?= console_set_form_close('aplikace-ios') ?>
   <?= console_set_form_open('podminky') ?>
     <p class="hint">Výchozí text je návrh. Před otevřením registrace ho nechte projít právníkem. Formátování: řádek začínající ## je nadpis, **tučně**.</p>
