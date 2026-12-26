@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jen zkušební sestavení: test v emulátoru používá místní náhradu služby na http://localhost. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/network_security_debug" />
+</manifest>

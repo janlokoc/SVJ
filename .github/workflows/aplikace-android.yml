@@ -1,0 +1,145 @@
+# Aplikace pro Android (mobile/android): testy, lint, instalovatelné APK, balíček AAB a snímky z emulátoru.
+#
+# Nic se nikam nenahrává, výsledky jsou jen v artefaktech běhu. Podpis pro Google Play proběhne, jen když jsou v repozitáři
+# tajné údaje (postup v mobile/android/README.md); u pull requestů se klíč nikdy nepoužije:
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+name: Aplikace pro Android
+
+on:
+  pull_request:
+    paths: ['mobile/android/**', '.github/workflows/aplikace-android.yml']
+  push:
+    branches: [main, claude/svj-web-redesign-admin-1m52yt]
+    paths: ['mobile/android/**', '.github/workflows/aplikace-android.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: aplikace-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mobile/android
+
+jobs:
+  sestaveni:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21
+        run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+
+      - name: Unit testy a lint
+        run: ./gradlew --console=plain test lint
+
+      - name: APK k vyzkoušení
+        run: |
+          ./gradlew --console=plain assembleDebug
+          {
+            echo '### Podpis zkušebního APK (SHA-256)'
+            echo 'Každý běh má jiný zkušební klíč: před instalací novějšího APK se starší musí odinstalovat.'
+            echo '```'
+            "$(ls -d "$ANDROID_HOME"/build-tools/36.* | tail -1)/apksigner" verify --print-certs app/build/outputs/apk/produkce/debug/*.apk | grep SHA-256
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Podpisový klíč
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            (umask 077; printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/obchod.jks")
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/obchod.jks" >> "$GITHUB_ENV"
+          else
+            echo 'Podpisový klíč není nastavený, balíček pro obchod bude nepodepsaný.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Balíček pro Google Play (AAB)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+          ANDROID_KEY_ALIAS: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEY_ALIAS || '' }}
+          ANDROID_KEY_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEY_PASSWORD || '' }}
+        run: ./gradlew --console=plain bundleProdukceRelease
+
+      - name: Úklid klíče
+        if: always()
+        run: rm -f "$RUNNER_TEMP/obchod.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-k-vyzkouseni
+          path: mobile/android/app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aab-pro-google-play
+          path: mobile/android/app/build/outputs/bundle/produkceRelease/*.aab
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zpravy-testu-a-lintu
+          path: mobile/android/app/build/reports
+
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OBRAZ: system-images;android-36;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21
+        run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+
+      - name: Povolení KVM (rychlý emulátor)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Sestavení testů
+        run: ./gradlew --console=plain assembleProdukceDebug assembleProdukceDebugAndroidTest
+
+      - name: Spuštění emulátoru
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          # Bez toho hledá emulátor telefon jinde, než kam ho avdmanager uloží.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
+          (yes || true) | "$SDK/sdkmanager" --install "$OBRAZ" emulator platform-tools > /dev/null
+          echo no | "$SDK/avdmanager" create avd -n telefon -k "$OBRAZ" -d pixel_6
+          # lavapipe: se softwarovým vykreslováním swiftshader i swangle emulátor s Androidem 16 při otevření webu končil.
+          nohup bash -c '"$0" "$@"; echo "Emulátor skončil s kódem $?"' "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+            -gpu lavapipe -memory 3072 -cores 3 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 600 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          # Výpis se ukládá průběžně – když emulátor spadne, už by se z něj nic nepřečetlo.
+          nohup "$ANDROID_HOME/platform-tools/adb" logcat '*:W' > "$RUNNER_TEMP/logcat.txt" 2>&1 &
+
+      - name: Testy v emulátoru se snímky
+        run: ./emulator-test.sh
+
+      - name: Výpis emulátoru při chybě
+        if: failure()
+        run: |
+          tail -40 "$RUNNER_TEMP/emulator.log" || true
+          sudo dmesg | tail -5 || true
+          grep -iE 'spolecnyweb|chrom|ActivityTaskManager|AndroidRuntime|TestRunner|lowmemory' "$RUNNER_TEMP/logcat.txt" | tail -150 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snimky-z-emulatoru
+          path: |
+            mobile/android/app/build/outputs/connected_android_test_additional_output/**/*.png
+            mobile/android/app/build/reports/androidTests
+          if-no-files-found: warn
