@@ -54,6 +54,7 @@ class AppTest {
     fun vyberDomuAOtevreniWebu() {
         launch()
         waitFor(By.text("Vyberte web svého domu"))
+        Thread.sleep(1500)
         shot("1-vyber-domu")
 
         device.executeShellCommand("cmd uimode night yes")
@@ -94,8 +95,7 @@ class AppTest {
             assertNull("web je na celou obrazovku bez lišty prohlížeče", device.findObject(By.res(CHROME, "toolbar")))
         }
 
-        val shortcut = ShortcutManagerCompat.getDynamicShortcuts(context).single()
-        assertEquals(App.SHORTCUT_CHANGE, shortcut.id)
+        val shortcut = ShortcutManagerCompat.getDynamicShortcuts(context).first { it.id == App.SHORTCUT_CHANGE }
         context.startActivity(shortcut.intent)
         waitFor(By.text("Teď používáte: Ukázkový dům"))
         shot("6-zmena-domu")
