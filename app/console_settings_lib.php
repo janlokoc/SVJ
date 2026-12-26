@@ -25,8 +25,8 @@ const CONSOLE_SETTINGS_PARTS = [
     'vyhledavace' => ['nastaveni', 'web', 'Vyhledávače a měření dostupnosti',
         ['google_verification', 'seznam_verification', 'bing_verification', 'status_monitor_url'], [], ''],
     'srovnani' => ['nastaveni', 'web', 'Srovnání s konkurencí', ['compare_on'], ['compare_on'], ''],
-    'aplikace' => ['nastaveni', 'web', 'Aplikace pro Android', ['twa_package', 'twa_sha256'], [], ''],
-    'aplikace-ios' => ['nastaveni', 'web', 'Aplikace pro iPhone', ['ios_app_id'], [], ''],
+    'aplikace' => ['nastaveni', 'web', 'Aplikace pro Android', ['twa_package', 'twa_sha256', 'app_play_url'], [], ''],
+    'aplikace-ios' => ['nastaveni', 'web', 'Aplikace pro iPhone', ['ios_app_id', 'app_store_url'], [], ''],
     'podminky' => ['nastaveni', 'pravni', 'Obchodní podmínky', ['legal_checked', 'terms', 'dpa'], ['legal_checked'], ''],
     // ---- Ceník a edice (Obchod a peníze) ----
     'cena-edice' => ['cenik', 'edice', 'Ceny edic',
@@ -130,6 +130,7 @@ function platform_settings_check(array $in): array
     if (function_exists('pricing_settings_errors')) {   // ceny podle velikosti, hlasování, aplikace (app/ext/pricing_lib.php)
         $errors += pricing_settings_errors($in);
     }
+    $errors += app_store_settings_errors($in);   // odkazy do obchodů (app/ext/aplikace_lib.php)
     $in['ai_markup'] = str_replace([' ', ','], ['', '.'], (string) ($in['ai_markup'] ?? '3'));
     if (!preg_match('/^\d{1,2}(\.\d{1,2})?$/', $in['ai_markup']) || (float) $in['ai_markup'] < 1) {
         $errors['ai_markup'] = 'Přirážka k ceně AI: zadejte číslo 1 až 99 (např. 3).';
