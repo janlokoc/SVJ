@@ -59,10 +59,12 @@ final class AplikaceObalTest extends TestCase
     private function get(string $path, string $ua, string $role = '', ?array $post = null, string $host = 'dum.test.invalid'): array
     {
         if (!self::$server) {
+            // Server nesmí nic poslat ven: pošta do /bin/true a denní úlohy (rejstříky, e-maily) jsou pro dnešek hotové.
+            q("INSERT INTO settings (`key`, value) VALUES ('last_daily', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [date('Y-m-d')]);
             $s = stream_socket_server('tcp://127.0.0.1:0');
             self::$port = (int) substr(strrchr(stream_socket_get_name($s, false), ':'), 1);
             fclose($s);
-            self::$server = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . self::$port, 'index.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, self::root());
+            self::$server = proc_open([PHP_BINARY, '-d', 'sendmail_path=/bin/true', '-S', '127.0.0.1:' . self::$port, 'index.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, self::root());
             for ($i = 0; $i < 100 && !($c = @fsockopen('127.0.0.1', self::$port, $e1, $e2, 0.2)); $i++) {
                 usleep(50000);
             }
@@ -244,9 +246,9 @@ final class AplikaceObalTest extends TestCase
             pq('INSERT INTO super_admins (email, name, password_hash, created_at) VALUES (?,?,?,?)', ['obal@example.cz', 'Obal', 'x', date('Y-m-d H:i:s')]);
         }
         try {
-            foreach (['/cenik', '/prihlaseni'] as $p) {
+            foreach (['/cenik' => 200, '/prihlaseni' => 200, '/neexistuje' => 404] as $p => $want) {
                 [$code, $html] = $this->get($p, self::IOS, '', null, 'test.invalid');
-                $this->assertSame(200, $code, $p);
+                $this->assertSame($want, $code, $p);
                 $this->assertDoesNotMatchRegularExpression(self::SHOP_HREF, $html, $p);
                 $this->assertStringNotContainsString('Kč', $html, $p);
             }
@@ -280,7 +282,7 @@ final class AplikaceObalTest extends TestCase
     public function testMessagesWithoutUpsell(): void
     {
         $skip = '~^app/(views|help|lang)/|console|changelog_data|operator_todo_data|^app/ext/app_shell_lib~';   // šablony hlídá testAdminPagesOfferNothing
-        $re = '~[Dd]obijte (?:ho|kredit) v|přejděte na edici|Edici změníte|Dál ji můžete používat s edicí~u';
+        $re = '~[Dd]obije?te (?:ho|kredit) v|přejděte na edici|Edici změníte|Dál ji můžete používat s edicí~u';
         $n = 0;
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::root() . '/app', \FilesystemIterator::SKIP_DOTS)) as $f) {
             $rel = substr((string) $f, strlen(self::root()) + 1);
@@ -293,8 +295,11 @@ final class AplikaceObalTest extends TestCase
                     continue;
                 }
                 $n++;
-                $this->assertMatchesRegularExpression('~shop_text\(|flash\(~', implode('', array_slice($lines, max(0, $i - 2), 3)), "$rel:" . ($i + 1));
+                $this->assertMatchesRegularExpression('~shop_text\(|shop_shown\(|flash\(~', implode('', array_slice($lines, max(0, $i - 2), 3)), "$rel:" . ($i + 1));
                 // Text složený z více částí: vložená hodnota jako „X“.
+                if (preg_match('~shop_shown\(|shop_text\(\) až při~', $line)) {
+                    continue;   // výzva je v podmínce, nebo se ukládá celá a upraví ji šablona
+                }
                 preg_match_all("~'([^']*)'~", (string) preg_replace("~'\\s*\\.\\s*[^';]*(?:'[^']*'[^';]*)?\\.\\s*'~", 'X', $line), $m);
                 foreach ($m[1] as $text) {
                     $_SERVER['HTTP_USER_AGENT'] = self::IOS;
@@ -309,6 +314,58 @@ final class AplikaceObalTest extends TestCase
         $this->assertSame('Zůstatek 5 Kč). Zvolte prezenční formu.', shop_text('Zůstatek 5 Kč). Dobijte kredit v části Kredit služeb, nebo zvolte prezenční formu.'));
         $this->assertSame('Další použití se platí z kreditu služeb – počkejte na 1. den příštího měsíce.', shop_text('Další použití se platí z kreditu služeb – dobijte ho v části Kredit služeb, nebo počkejte na 1. den příštího měsíce.'));
         $this->assertSame('Edice Zdarma má jednu šablonu štítků. Upravte stávající.', shop_text('Edice Zdarma má jednu šablonu štítků. Upravte stávající, nebo pro další šablony přejděte na edici Standard.'));
+    }
+
+    /** Články nápovědy v aplikaci neradí, jak dobít kredit nebo změnit edici. */
+    public function testHelpArticlesWithoutPurchase(): void
+    {
+        $_SERVER['HTTP_USER_AGENT'] = self::IOS;
+        $n = 0;
+        foreach (glob(self::root() . '/app/help/*.php') as $f) {
+            $slug = basename($f, '.php');
+            [$code, $html] = $this->get('/admin/napoveda/' . $slug, self::IOS, 'admin');
+            if ($code !== 200) {
+                continue;
+            }
+            $n++;
+            $this->assertDoesNotMatchRegularExpression(self::SHOP_HREF, $html, $slug);
+            $this->assertDoesNotMatchRegularExpression('~Objednat dobití|Dobít kredit|[Kk]redit dobijete~u', $html, $slug);
+        }
+        $this->assertGreaterThan(20, $n);
+    }
+
+    /** Denní úlohy spuštěné návštěvou z aplikace: e-maily a uložené texty jsou jako odjinud. */
+    public function testBackgroundWorkIgnoresShell(): void
+    {
+        $_SERVER['HTTP_USER_AGENT'] = self::IOS;
+        $billing = $GLOBALS['BILLING'] ?? null;
+        $GLOBALS['BILLING'] = ['mode' => 'grace', 'days' => -1, 'until' => date('Y-m-d', time() - 86400)] + (array) $billing;
+        try {
+            $has = fn() => in_array('Předplatné skončilo', array_column(ap_src_web(date('Y-m-d')), 'title'), true);
+            $this->assertFalse($has(), 'v aplikaci se položka neukáže');
+            app_shell_off(function () use ($has) {
+                $this->assertTrue($has(), 'v týdenním e-mailu je');
+            });
+            $this->assertSame('ios', app_shell(), 'po úlohách platí zase aplikace');
+        } finally {
+            $GLOBALS['BILLING'] = $billing;
+        }
+        $this->assertSame(2, substr_count((string) file_get_contents(self::root() . '/app/extra_lib.php'), 'app_shell_off(fn() => daily_tasks('));
+    }
+
+    /** Žádost o smazání webu jde vzít zpět i v aplikaci (není to nákup). */
+    public function testDeleteRequestCanBeWithdrawn(): void
+    {
+        pq("UPDATE tenants SET delete_at = ?, delete_by = 'x@example.cz' WHERE slug = 'dum'", [date('Y-m-d', time() + 20 * 86400)]);
+        try {
+            [, $html] = $this->get('/admin', self::IOS, 'admin');
+            $this->assertStringContainsString('action="/admin/predplatne/zrusit-web"', $html);
+            [$code] = $this->get('/admin/predplatne/zrusit-web', self::IOS, 'admin', ['_csrf' => 'zkouska', 'action' => 'cancel']);
+            $this->assertSame(303, $code);
+            $this->assertSame('', (string) pq('SELECT delete_at FROM tenants WHERE slug = ?', ['dum'])->fetchColumn());
+        } finally {
+            pq("UPDATE tenants SET delete_at = '', delete_by = '' WHERE slug = 'dum'");
+        }
     }
 
     /** Skripty: aplikaci poznává jediná funkce, ostatní místa ji jen volají. */

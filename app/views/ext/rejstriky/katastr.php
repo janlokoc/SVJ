@@ -31,7 +31,7 @@
       </form>
       <?php else: ?>
       <p><span class="status status-done">zapnuto</span> od <?= e(cz_date($on)) ?> · kontrola <?= e(REJ_KATASTR_FREQ[$freq][0]) ?>.
-        <?= ($last[0] ?? '') !== '' ? '<br>Poslední kontrola ' . e($last[0]) . ': ' . e($last[2] ?? '') . '.' : '<br>Zatím bez kontroly.' ?></p>
+        <?= ($last[0] ?? '') !== '' ? '<br>Poslední kontrola ' . e($last[0]) . ': ' . e(shop_text($last[2] ?? '')) . '.' : '<br>Zatím bez kontroly.' ?></p>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="freq"><?= $freqSelect($freq) ?><button class="btn btn-ghost btn-small" type="submit">Uložit četnost</button></form>
       <form method="post" class="actions">
         <?= csrf_field() ?>

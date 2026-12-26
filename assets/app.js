@@ -1256,8 +1256,8 @@ document.querySelectorAll('[data-push-switch]').forEach(async (sw) => {
   if (reg && !blocked) set(!!(await reg.pushManager.getSubscription()));
 });
 
-// Upozornění v aplikaci pro iPhone zapíná a doručuje její obal. Web mu pošle „zapnout“ nebo „vypnout“; obal může výsledek vrátit událostí
-// window „upozorneni“ (detail: zapnuto, vypnuto, zakazano). Bez obalu, který zprávy umí, se přepínač neukáže.
+// Upozornění v aplikaci pro iPhone zapíná a doručuje její obal. Web mu pošle „zapnout“ nebo „vypnout“; skutečný stav hlásí obal událostí
+// window „upozorneni“ (detail: zapnuto, vypnuto, zakazano) po každé změně i po otevření stránky; přepínač se mění až podle ní. Bez obalu, který zprávy umí, se přepínač neukáže.
 (() => {
   const obal = appShell === 'ios' && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.upozorneni;
   if (!obal) return;
@@ -1274,8 +1274,11 @@ document.querySelectorAll('[data-push-switch]').forEach(async (sw) => {
     }
   };
   const set = (v, denied = false) => { on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { /* nic */ } draw(denied); };
-  const ask = (v) => { obal.postMessage(v ? 'zapnout' : 'vypnout'); set(v); };
-  window.addEventListener('upozorneni', (e) => { if (['zapnuto', 'vypnuto', 'zakazano'].includes(e.detail)) set(e.detail === 'zapnuto', e.detail === 'zakazano'); });
+  const btns = [sw].concat(box ? [...box.querySelectorAll('[data-obal-on], [data-obal-off]')] : []).filter(Boolean);
+  let timer = 0;
+  const busy = (v) => { clearTimeout(timer); btns.forEach((b) => (v ? b.setAttribute('aria-busy', 'true') : b.removeAttribute('aria-busy'))); if (v) timer = setTimeout(() => busy(false), 15000); };
+  const ask = (v) => { if (btns.some((b) => b.getAttribute('aria-busy') === 'true')) return; busy(true); obal.postMessage(v ? 'zapnout' : 'vypnout'); };
+  window.addEventListener('upozorneni', (e) => { if (['zapnuto', 'vypnuto', 'zakazano'].includes(e.detail)) { busy(false); set(e.detail === 'zapnuto', e.detail === 'zakazano'); } });
   if (sw) sw.addEventListener('click', () => ask(!on));
   if (box) { box.querySelector('[data-obal-on]').addEventListener('click', () => ask(true)); box.querySelector('[data-obal-off]').addEventListener('click', () => ask(false)); }
   draw(false);

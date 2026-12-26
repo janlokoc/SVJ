@@ -6,7 +6,7 @@
   <li>Edice Premium má <strong>100 SMS ročně v ceně</strong> – čerpají se jako první, teprve potom se platí z kreditu.</li>
   <li>V části <strong>Placení</strong> na stránce SMS zprávy vidíte, kolik SMS teď můžete poslat (SMS v ceně edice a zůstatek kreditu).</li>
 </ul>
-<p>Kredit dobijete na stránce <strong>Kredit služeb</strong>: zvolte částku a klikněte na <strong>Objednat dobití</strong>. Dostanete zálohovou fakturu s QR kódem; po zaplacení klikněte na <strong>Platbu jsem odeslal(a)</strong>. Kredit se připíše, jakmile provozovatel platbu potvrdí, a platí 24 měsíců od dobití.</p>
+<?php if (shop_shown()): ?><p>Kredit dobijete na stránce <strong>Kredit služeb</strong>: zvolte částku a klikněte na <strong>Objednat dobití</strong>. Dostanete zálohovou fakturu s QR kódem; po zaplacení klikněte na <strong>Platbu jsem odeslal(a)</strong>. Kredit se připíše, jakmile provozovatel platbu potvrdí, a platí 24 měsíců od dobití.</p><?php else: ?><p><?= e(SHOP_NOTE) ?></p><?php endif ?>
 
 <h2>2. Napište zprávu a podívejte se na náhled</h2>
 <ol>
@@ -17,7 +17,7 @@
 <?= help_fig('sms-1-nahled.jpg', 'Náhled: text bez diakritiky, 1 SMS na příjemce a cena pro 4 vlastníky.') ?>
 
 <h2>3. Odešlete</h2>
-<p>Tlačítkem <strong>Odeslat … vlastníkům</strong> zprávu pošlete. Pokud by kredit nestačil na všechny příjemce, web odeslání nenabídne a u náhledu nabídne <strong>Dobít kredit</strong>. Za zprávu, kterou brána odmítne, se peníze do kreditu vrátí. Přehled odeslaných zpráv je dole na stránce.</p>
+<p>Tlačítkem <strong>Odeslat … vlastníkům</strong> zprávu pošlete. Pokud by kredit nestačil na všechny příjemce, web odeslání nenabídne<?= shop_shown() ? ' a u náhledu nabídne <strong>Dobít kredit</strong>' : '' ?>. Za zprávu, kterou brána odmítne, se peníze do kreditu vrátí. Přehled odeslaných zpráv je dole na stránce.</p>
 
 <h2>Dobré vědět</h2>
 <ul>

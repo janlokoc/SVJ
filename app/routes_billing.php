@@ -498,7 +498,7 @@ $route('POST', '/admin/predplatne/zrusit-web', function () {
             audit('Zrušení webu: žádost vzata zpět');
             flash('Žádost o smazání webu je zrušena. Web běží dál beze změny.');
         }
-        redirect('/admin/predplatne#zrusit');
+        redirect(shop_shown() ? '/admin/predplatne#zrusit' : '/admin');
     }
     $errors = [];
     if (!password_verify((string) ($_POST['password'] ?? ''), $u['password_hash'])) {

@@ -11,7 +11,7 @@
       <?php if (!$k['configured']): ?><p class="muted">Propojení s katastrem zatím provozovatel nenastavil.</p>
       <?php elseif (!$k['on']): ?><p>Sledování je vypnuté. Cena: <?= e(money_czk(rej_price('rej_price_katastr_check'))) ?> za kontrolu jednoho listu vlastnictví z kreditu služeb (bez DPH), bez ročního poplatku; jak často kontrolovat, si zvolíte.</p>
       <?php else: ?><p><?= $k['open'] ? '<strong>Změn k vyřízení: ' . (int) $k['open'] . '</strong>' : 'Žádné nevyřízené změny.' ?>
-        <?= ($k['last'][0] ?? '') !== '' ? '<br><small class="muted">Poslední kontrola ' . e($k['last'][0]) . ': ' . e($k['last'][2] ?? '') . '</small>' : '' ?></p><?php endif ?>
+        <?= ($k['last'][0] ?? '') !== '' ? '<br><small class="muted">Poslední kontrola ' . e($k['last'][0]) . ': ' . e(shop_text($k['last'][2] ?? '')) . '</small>' : '' ?></p><?php endif ?>
       <p><a class="btn btn-small" href="<?= url('/admin/rejstriky/katastr') ?>">Otevřít</a></p>
     </section>
     <?php endif ?>

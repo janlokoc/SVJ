@@ -24,7 +24,20 @@ const APP_CHANGE_HOUSE = 'spolecnyweb://zmenit-dum';
 /** V jaké aplikaci je web otevřený: 'ios', nebo '' (prohlížeč, web z plochy, Android). */
 function app_shell(): string
 {
+    if (!empty($GLOBALS['APP_SHELL_OFF'])) {
+        return '';
+    }
     return preg_match('~(?:^|\s)SpolecnyWebApp/\d+(?:\.\d+)*\s+\(ios\)\s*$~', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) ? 'ios' : '';
+}
+/** Práce na pozadí spuštěná návštěvou (denní úlohy): e-maily a uložené údaje jsou pro všechny, na zařízení návštěvníka nezáleží. */
+function app_shell_off(callable $work): void
+{
+    $GLOBALS['APP_SHELL_OFF'] = true;
+    try {
+        $work();
+    } finally {
+        unset($GLOBALS['APP_SHELL_OFF']);
+    }
 }
 /** Značka na <body>, kterou čte assets/app.js; mimo aplikaci prázdný text. */
 function app_shell_attr(): string
@@ -68,10 +81,10 @@ function shop_path_in(string $path, array $prefixes): bool
     }
     return false;
 }
-/** Stránka webu domu, která se v této aplikaci neukáže. */
+/** Stránka webu domu, která se v této aplikaci neukáže. Žádost o smazání webu a její odvolání není nákup, projde. */
 function shop_blocked(string $path): bool
 {
-    return !shop_shown() && shop_path_in($path, SHOP_PATHS);
+    return !shop_shown() && $path !== '/admin/predplatne/zrusit-web' && shop_path_in($path, SHOP_PATHS);
 }
 /** Stránka hlavního webu služby, která se v této aplikaci neukáže. */
 function shop_site_blocked(string $path): bool
