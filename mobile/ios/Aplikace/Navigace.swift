@@ -6,9 +6,9 @@ enum Navigace {
         case web                 // zůstat v aplikaci
         case opravit(URL)        // http na důvěryhodném webu → https
         case prohlizec(URL)      // cizí web → okno Safari uvnitř aplikace
-        case system(URL)         // telefon, e-mail, SMS
+        case system(URL)         // telefon, e-mail, SMS, odběr kalendáře
         case google(URL)         // přihlášení Googlem mimo WebView
-        case neniVAplikaci       // jiní poskytovatelé a propojení účtu
+        case neniVAplikaci       // jiní poskytovatelé, propojení účtu, ověření u banky
         case zmenitDum           // odkaz „Změnit dům“ na webu (spolecnyweb://zmenit-dum)
         case zakaz
     }
@@ -23,7 +23,7 @@ enum Navigace {
 
     static func rozhodni(_ url: URL, hlavniRam: Bool, dum: Dum?) -> Rozhodnuti {
         let schema = url.scheme?.lowercased() ?? ""
-        if ["tel", "mailto", "sms"].contains(schema) { return .system(url) }
+        if ["tel", "mailto", "sms", "webcal"].contains(schema) { return .system(url) }
         if schema == Nastaveni.schema { return hlavniRam && url.host == "zmenit-dum" ? .zmenitDum : .zakaz }
         guard ["http", "https"].contains(schema) else {
             // blob: a data: jen v rámech stránky; stažení souboru z blob: řeší obrazovka dřív, než se zeptá sem.
@@ -40,7 +40,8 @@ enum Navigace {
         guard duveryhodna(url, dum: dum) else { return .prohlizec(url) }
         if let cesta = dum?.cesta(url) {
             if cesta == "/prihlaseni/sso/google" { return .google(url) }
-            if cesta.range(of: "^/(prihlaseni/sso/(microsoft|apple|facebook)|muj-ucet/sso/[a-z]+/propojit)$", options: .regularExpression) != nil {
+            // Návrat od banky nebo poskytovatele by přišel do okna Safari, kde člověk na webu domu přihlášený není.
+            if cesta.range(of: "^/(prihlaseni/sso/(microsoft|apple|facebook)|muj-ucet/sso/[a-z]+/propojit|hlasovani/bankid/[0-9]+)$", options: .regularExpression) != nil {
                 return .neniVAplikaci
             }
         }
@@ -62,6 +63,17 @@ enum Navigace {
     /// podstrčený odkaz by člověka přihlásil pod cizím účtem.
     static func smiZvenci(_ url: URL) -> Bool {
         url.path.range(of: "/prihlaseni/(sso/vstup|predani)(/|$)", options: .regularExpression) == nil
+    }
+
+    /// Tatáž stránka na adrese, kterou web domu má teď: plakát nebo zpráva mohly vzniknout, než dům dostal vlastní doménu.
+    static func prenes(_ url: URL, na dum: Dum) -> URL {
+        if dum.obsahuje(url) { return url }
+        var casti = url.path.split(separator: "/").map(String.init)
+        if url.host?.lowercased() == Nastaveni.sluzba.host, !casti.isEmpty { casti.removeFirst() }   // web jako složka na webu služby
+        var c = URLComponents(url: dum.url, resolvingAgainstBaseURL: false)
+        c?.path = dum.url.path + "/" + casti.joined(separator: "/")
+        c?.percentEncodedQuery = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedQuery
+        return c?.url ?? dum.adresa("/")
     }
 
     /// Obsah QR kódu z plakátu nebo vývěsky: jen webová adresa.

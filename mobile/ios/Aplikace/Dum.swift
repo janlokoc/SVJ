@@ -53,5 +53,9 @@ final class Ulozeno {
     func setBylDotaz(_ dum: Dum) { d.set(true, forKey: "upozorneni.dotaz." + dum.url.absoluteString) }
 
     func vypnuto(_ dum: Dum) -> Bool { d.bool(forKey: "upozorneni.vypnuto." + dum.url.absoluteString) }
+    /// Vypnuto dřív, než přišel token od Applu: na serveru zbývá telefon odebrat.
+    func zbyvaOdebrat(_ dum: Dum) -> Bool { d.bool(forKey: "upozorneni.odebrat." + dum.url.absoluteString) }
+    func setZbyvaOdebrat(_ dum: Dum, _ ano: Bool) { d.set(ano, forKey: "upozorneni.odebrat." + dum.url.absoluteString) }
+
     func setVypnuto(_ dum: Dum, _ ano: Bool) { d.set(ano, forKey: "upozorneni.vypnuto." + dum.url.absoluteString) }
 }

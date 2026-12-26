@@ -184,7 +184,8 @@ final class WebViewController: UIViewController {
     private func selhalo(_ error: Error) {
         cekani.stopAnimating()
         let e = error as NSError
-        guard e.domain == NSURLErrorDomain, e.code != NSURLErrorCancelled else { return }   // zrušené načtení a předání ke stažení nejsou chyba
+        // Zrušené načtení a předání stránky jinam (stažení, Safari) nejsou chyba.
+        if e.domain == NSURLErrorDomain ? e.code == NSURLErrorCancelled : e.domain == "WebKitErrorDomain" && [102, 204].contains(e.code) { return }
         ukazBezSignalu(e.userInfo[NSURLErrorFailingURLErrorKey] as? URL)
     }
 
@@ -276,30 +277,25 @@ extension WebViewController: WKNavigationDelegate {
             prevezmi(zaklad, decisionHandler)
             return
         }
-        switch Navigace.rozhodni(url, hlavniRam: hlavniRam, dum: dum) {
-        case .web:
-            if hlavniRam, a.targetFrame != nil { posledni = a.request }
-            decisionHandler(.allow)
-        case .opravit(let u):
-            decisionHandler(.cancel)
-            nacti(u)
-        case .prohlizec(let u):
-            decisionHandler(.cancel)
-            zavriPrazdneOkno { $0.ukaz(SFSafariViewController(url: u)) }
-        case .system(let u):
-            decisionHandler(.cancel)
-            UIApplication.shared.open(u)
-        case .google:
-            decisionHandler(.cancel)
-            prihlasGoogle()
+        var r = Navigace.rozhodni(url, hlavniRam: hlavniRam, dum: dum)
+        // Napojení banky: web po odeslání formuláře sám přechází do banky a ta se vrací na web, kde by v okně Safari chybělo přihlášení.
+        if case .prohlizec = r, a.navigationType == .other, let u = webView.url, dum?.cesta(u) == "/admin/banka" { r = .neniVAplikaci }
+        if r == .web, hlavniRam, a.targetFrame != nil { posledni = a.request }
+        decisionHandler(r == .web ? .allow : .cancel)
+        proved(r)
+    }
+
+    /// Adresa, která se neotevře přímo ve webu.
+    private func proved(_ r: Navigace.Rozhodnuti) {
+        switch r {
+        case .web, .zakaz: break
+        case .opravit(let u): nacti(u)
+        case .prohlizec(let u): zavriPrazdneOkno { $0.ukaz(SFSafariViewController(url: u)) }
+        case .system(let u): UIApplication.shared.open(u)
+        case .google: prihlasGoogle()
         case .neniVAplikaci:
-            decisionHandler(.cancel)
-            hlaska("V aplikaci to zatím nejde", "Tento krok udělejte v prohlížeči na webu domu. V aplikaci se přihlásíte e-mailem a heslem, odkazem z e-mailu nebo přes Google.")
-        case .zmenitDum:
-            decisionHandler(.cancel)
-            Rozcestnik.shared.zmenitDum()
-        case .zakaz:
-            decisionHandler(.cancel)
+            hlaska("V aplikaci to zatím nejde", "Tento krok udělejte na webu domu v prohlížeči. V aplikaci se přihlásíte e-mailem a heslem, odkazem z e-mailu nebo přes Google.")
+        case .zmenitDum: Rozcestnik.shared.zmenitDum()
         }
     }
 
@@ -356,8 +352,10 @@ extension WebViewController: WKNavigationDelegate {
 
 extension WebViewController: WKUIDelegate {
     func webView(_ webView: WKWebView, createWebViewWith k: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        // Cizí adresy už vyřídilo decidePolicyFor; prázdné okno bez adresy web nepoužívá.
-        guard let url = a.request.url, Navigace.rozhodni(url, hlavniRam: true, dum: dum) == .web, url.scheme?.lowercased() == "https" else { return nil }
+        // Odkaz s target=_blank už prošel přes decidePolicyFor (a cizí se sem nedostane), window.open jde rovnou sem.
+        guard let url = a.request.url else { return nil }
+        let r = Navigace.rozhodni(url, hlavniRam: true, dum: dum)
+        guard r == .web, url.scheme?.lowercased() == "https" else { proved(r); return nil }
         let v = WebViewController(okno: k, dum: dum)
         let n = UINavigationController(rootViewController: v)
         ukaz(n)
@@ -370,36 +368,58 @@ extension WebViewController: WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor @Sendable () -> Void) {
+        let o = OdpovedDialogu<Void>(jinak: ()) { completionHandler() }
         let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "Rozumím", style: .default) { _ in completionHandler() })
-        dialog(a) { completionHandler() }
+        a.addAction(UIAlertAction(title: "Rozumím", style: .default) { _ in o.odpovez(()) })
+        dialog(a)
     }
 
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor @Sendable (Bool) -> Void) {
+        let o = OdpovedDialogu<Bool>(jinak: false) { completionHandler($0) }
         let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "Zrušit", style: .cancel) { _ in completionHandler(false) })
-        a.addAction(UIAlertAction(title: "Pokračovat", style: .default) { _ in completionHandler(true) })
-        dialog(a) { completionHandler(false) }
+        a.addAction(UIAlertAction(title: "Zrušit", style: .cancel) { _ in o.odpovez(false) })
+        a.addAction(UIAlertAction(title: "Pokračovat", style: .default) { _ in o.odpovez(true) })
+        dialog(a)
     }
 
     func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo,
                  completionHandler: @escaping @MainActor @Sendable (String?) -> Void) {
+        let o = OdpovedDialogu<String?>(jinak: nil) { completionHandler($0) }
         let a = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
         a.addTextField { $0.text = defaultText }
-        a.addAction(UIAlertAction(title: "Zrušit", style: .cancel) { _ in completionHandler(nil) })
-        a.addAction(UIAlertAction(title: "Pokračovat", style: .default) { [weak a] _ in completionHandler(a?.textFields?.first?.text) })
-        dialog(a) { completionHandler(nil) }
+        a.addAction(UIAlertAction(title: "Zrušit", style: .cancel) { _ in o.odpovez(nil) })
+        a.addAction(UIAlertAction(title: "Pokračovat", style: .default) { [weak a] _ in o.odpovez(a?.textFields?.first?.text) })
+        dialog(a)
     }
 
-    /// Na každý dialog musí WebKit dostat odpověď, i když ho nejde ukázat – jinak aplikace spadne.
-    private func dialog(_ a: UIAlertController, jinak: () -> Void) {
-        guard viewIfLoaded?.window != nil, !(presentedViewController is UIAlertController) else { jinak(); return }
+    private func dialog(_ a: UIAlertController) {
+        guard viewIfLoaded?.window != nil, !(presentedViewController is UIAlertController) else { return }   // odpoví OdpovedDialogu
         ukaz(a)
     }
 
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
                  decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {
         decisionHandler(.deny)   // web živý obraz ani zvuk nepoužívá; fotky se nahrávají přes výběr souboru
+    }
+}
+
+/// Na každý dialog stránky musí WebKit dostat odpověď, jinak aplikaci ukončí. Když dialog zmizí bez klepnutí
+/// (změna domu, klepnutí na upozornění) nebo ho nejde ukázat, odpoví se při uvolnění výchozí hodnotou.
+final class OdpovedDialogu<T> {
+    private var hotovo: (@MainActor (T) -> Void)?
+    private let jinak: T
+    init(jinak: T, _ hotovo: @escaping @MainActor (T) -> Void) {
+        self.jinak = jinak
+        self.hotovo = hotovo
+    }
+    @MainActor func odpovez(_ v: T) {
+        hotovo?(v)
+        hotovo = nil
+    }
+    deinit {
+        guard let hotovo else { return }
+        let jinak = self.jinak
+        DispatchQueue.main.async { hotovo(jinak) }
     }
 }
 

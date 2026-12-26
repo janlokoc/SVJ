@@ -26,7 +26,7 @@ Zkouška proti stagingu: v `project.yml` změnit `SVJ_SLUZBA_HOST` na `staging.s
 
 ## Po založení účtu Apple
 
-Účet Apple Developer Program stojí 99 USD ročně. Kroky 1 až 5 se dělají jednou.
+Účet Apple Developer Program stojí 99 USD ročně. Kroky 1 až 6 se dělají jednou.
 
 1. **Identifikátor aplikace.** [developer.apple.com](https://developer.apple.com/account) → Certificates, Identifiers & Profiles → Identifiers → **+** → App IDs → App.
    Bundle ID (Explicit) `cz.spolecnyweb.app`, zapnout **Associated Domains** a **Push Notifications**.
@@ -44,6 +44,15 @@ Zkouška proti stagingu: v `project.yml` změnit `SVJ_SLUZBA_HOST` na `staging.s
    | `ASC_KEY_ID` | Key ID klíče z kroku 5 |
    | `ASC_ISSUER_ID` | Issuer ID ze stejné stránky |
    | `ASC_KEY_P8` | celý obsah staženého souboru `.p8` z kroku 5 (ne klíč pro upozornění z kroku 3) |
+
+6. **Registrace jednoho iPhonu.** Certificates, Identifiers & Profiles → Devices → **+**, zadat UDID (iPhone připojený k Macu, Finder, klepnout na údaje pod názvem;
+   nebo Xcode → Window → Devices and Simulators). Bez zaregistrovaného zařízení Apple nevytvoří vývojový profil a automatické podepisování skončí chybou.
+
+`aps-environment` je v `SpolecnyWeb.entitlements` záměrně `development`: při vývozu pro App Store ho Xcode přepíše na `production`.
+Po prvním sestavení to zkontrolujte (`codesign -d --entitlements - SpolecnyWeb.app`).
+
+Odkazy z e-mailů otevře aplikace jen u webů na `spolecnyweb.cz` a `*.spolecnyweb.cz` (rozhoduje soubor na hlavní doméně). Vlastní domény domů
+zástupný znak nepokryje: jejich odkazy se otevřou v prohlížeči, v aplikaci dům funguje normálně.
 
 ### Nahrání do TestFlightu
 
@@ -78,5 +87,5 @@ Nová verze: zvýšit `MARKETING_VERSION` v `project.yml`. Přípona User-Agentu
   při odhlášení, vypnutí a změně domu se odebere přes `/push/aplikace/odhlasit`. Když přihlášení mezitím vypršelo, odebrat ho aplikace nemůže;
   upozornění pak jde vypnout na webu domu v části Můj účet.
 - **Přihlášení** trvá stejně dlouho jako na webu (nejvýš 12 hodin, rozhoduje server), jen přežije ukončení aplikace na pozadí.
-- **V aplikaci zatím nejde:** přihlášení otiskem prstu nebo obličejem (passkey), propojení účtu s Googlem v části Můj účet a čtení uložených stránek bez signálu.
+- **V aplikaci zatím nejde:** přihlášení otiskem prstu nebo obličejem (passkey), propojení účtu s Googlem v části Můj účet, potvrzení hlasu přes Bank iD, napojení banky a čtení uložených stránek bez signálu.
   Místo toho je přihlášení heslem, odkazem z e-mailu nebo přes Google a obrazovka Zkusit znovu.

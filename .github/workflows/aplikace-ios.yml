@@ -79,6 +79,7 @@ jobs:
           for t in json.loads((z / "manifest.json").read_text()):
               for a in t["attachments"]:
                   n = a.get("suggestedHumanReadableName", a["exportedFileName"])
+                  if not n.endswith((".png", ".jpg", ".jpeg", ".heic")): continue
                   shutil.copy(z / a["exportedFileName"], do / re.sub(r"_\d+_[0-9A-F-]{36}", "", n))
           PY
           done

@@ -81,7 +81,10 @@ final class SkriptyTests: XCTestCase, WKScriptMessageHandler, WKNavigationDelega
         XCTAssertEqual(v?[0] as? String, "https://www.dum.example/push/aplikace")
         XCTAssertEqual(v?[1] as? String, "POST")
         XCTAssertEqual(v?[2] as? [String: String], ["_csrf": "tok-2", "ajax": "1", "platform": "ios", "token": "aabb", "device": "zarizeni-1"])
-        let chyba = try await oddelene("window.chyba = 402; return await window.svjPosli('x', {});")
+        // Bez přihlášení nebo s neplatným formulářem vrátí server po přesměrování HTML se stavem 200 – to není úspěch.
+        let html = try await oddelene("window.fetch = async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('html'); } }); return await window.svjPosli('x', {});")
+        XCTAssertEqual((html as? NSNumber)?.intValue, 0)
+        let chyba = try await oddelene("window.fetch = async () => ({ ok: false, status: 402 }); return await window.svjPosli('x', {});")
         XCTAssertEqual((chyba as? NSNumber)?.intValue, 402)
     }
 

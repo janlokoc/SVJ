@@ -73,6 +73,8 @@ final class LogikaTests: XCTestCase {
         XCTAssertEqual(r("mailto:vybor@example.com"), .system(u("mailto:vybor@example.com")))
         for z in ["javascript:alert(1)", "file:///etc/passwd", "spolecnyweb://prihlaseni?token=x", "data:text/html,x", "itms-apps://x"] { XCTAssertEqual(r(z), .zakaz, z) }
         XCTAssertEqual(r("about:blank"), .web)
+        XCTAssertEqual(r("webcal://www.dum.example/kalendar.ics"), .system(u("webcal://www.dum.example/kalendar.ics")))
+        XCTAssertEqual(r("https://www.dum.example/hlasovani/bankid/12"), .neniVAplikaci)
         XCTAssertEqual(r("spolecnyweb://zmenit-dum"), .zmenitDum)
         XCTAssertEqual(r("spolecnyweb://zmenit-dum", false), .zakaz)
         XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/google"), .google(u("https://www.dum.example/prihlaseni/sso/google")))
@@ -98,6 +100,21 @@ final class LogikaTests: XCTestCase {
         for t in ["SPD*1.0*ACC:CZ00", "WIFI:S:doma;;", "ahoj", "mailto:a@example.com", "https://x:y@example.com/", ""] { XCTAssertNil(Navigace.zQR(t), t) }
     }
 
+    func testStaryPlakatVedeNaNovouDomenu() {
+        XCTAssertEqual(Navigace.prenes(u("https://demo.spolecnyweb.cz/pripojit/kod?a=1"), na: vlastni), u("https://www.dum.example/pripojit/kod?a=1"))
+        XCTAssertEqual(Navigace.prenes(u("https://www.dum.example/pripojit/kod"), na: vlastni), u("https://www.dum.example/pripojit/kod"))
+        XCTAssertEqual(Navigace.prenes(u("https://spolecnyweb.cz/demo/pripojit/kod"), na: vlastni), u("https://www.dum.example/pripojit/kod"), "web jako složka na webu služby")
+        XCTAssertEqual(Navigace.prenes(u("https://demo.spolecnyweb.cz"), na: vlastni), u("https://www.dum.example/"))
+    }
+
+    func testDialogBezKlepnutiDostaneOdpoved() {
+        let e = expectation(description: "odpověď")
+        var o: OdpovedDialogu<Bool>? = OdpovedDialogu(jinak: false) { v in XCTAssertFalse(v); e.fulfill() }
+        XCTAssertNotNil(o)
+        o = nil
+        wait(for: [e], timeout: 5)
+    }
+
     func testDotazNeposilaKodPozvanky() {
         XCTAssertEqual(Navigace.dotaz(u("https://Demo.spolecnyweb.cz/pripojit/tajny-kod?x=1")), "https://demo.spolecnyweb.cz/pripojit")
         XCTAssertEqual(Navigace.dotaz(u("https://staging.spolecnyweb.cz/demo/vyveska")), "https://staging.spolecnyweb.cz/demo")
@@ -117,8 +134,11 @@ final class LogikaTests: XCTestCase {
         XCTAssertEqual(v(200, #"{"name":"Ukázkový dům","url":"https://demo.spolecnyweb.cz"}"#), .success(zkratka))
         XCTAssertEqual(v(200, #"{"name":"Dům","url":"http://www.dum.example"}"#), .failure(.odpoved), "jen https")
         XCTAssertEqual(v(200, "<html>"), .failure(.odpoved))
-        XCTAssertEqual(v(404, ""), .failure(.nenalezen))
-        XCTAssertEqual(v(429, ""), .failure(.mnohoPokusu))
+        XCTAssertEqual(v(404, #"{"error":"Nenašli jsme."}"#), .failure(.nenalezen("Nenašli jsme.")))
+        XCTAssertEqual(v(429, #"{"error":"Moc pokusů."}"#), .failure(.mnohoPokusu("Moc pokusů.")))
+        XCTAssertEqual(HledaniDomu.Chyba.mnohoPokusu("Moc pokusů.").text, "Moc pokusů.")
+        XCTAssertEqual(v(404, ""), .failure(.nenalezen(nil)))
+        XCTAssertFalse(HledaniDomu.Chyba.nenalezen(nil).text.isEmpty)
         XCTAssertEqual(v(302, ""), .failure(.odpoved))
     }
 

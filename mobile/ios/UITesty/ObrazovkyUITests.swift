@@ -28,6 +28,8 @@ final class ObrazovkyUITests: XCTestCase {
 
     private func pristupnost(_ app: XCUIApplication) throws {
         try app.performAccessibilityAudit(for: [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .trait, .textClipped]) { n in
+            // Dlouhá adresa se do pole nevejde celá, posouvá se v něm; u vstupního pole to není závada.
+            if n.auditType == .textClipped, n.element?.elementType == .textField { return true }
             print("přístupnost:", n.compactDescription, n.element?.debugDescription ?? "-")
             return false
         }
@@ -83,7 +85,7 @@ final class ObrazovkyUITests: XCTestCase {
     }
 
     func testBezSignalu() throws {
-        let app = spust(["-testDum", "https://127.0.0.1:9"])   // port, na kterém nic neběží
+        let app = spust(["-testDum", "https://127.0.0.1:59999"])   // port, na kterém nic neběží
         XCTAssertTrue(app.buttons["Zkusit znovu"].waitForExistence(timeout: 60))
         XCTAssertTrue(app.buttons["Změnit dům"].exists)
         snimek("08-bez-signalu")

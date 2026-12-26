@@ -3,12 +3,13 @@ import Foundation
 /// Ověření adresy webu u služby: POST {služba}/aplikace/najit, pole q → {name, url}, nebo 404.
 struct HledaniDomu {
     enum Chyba: Error, Equatable {
-        case nenalezen, mnohoPokusu, spojeni, odpoved
+        case nenalezen(String?), mnohoPokusu(String?), spojeni, odpoved
 
+        /// Text posílá web ({"error": …}); vlastní znění je jen pro případ, že chybí.
         var text: String {
             switch self {
-            case .nenalezen: return "Web s touto adresou jsme nenašli. Zkontrolujte ji na plakátu ve vchodu nebo v pozvánce od výboru."
-            case .mnohoPokusu: return "Příliš mnoho pokusů. Zkuste to prosím za několik minut."
+            case .nenalezen(let t): return t ?? "Web s touto adresou jsme nenašli. Zkontrolujte ji na plakátu ve vchodu nebo v pozvánce od výboru."
+            case .mnohoPokusu(let t): return t ?? "Příliš mnoho pokusů. Zkuste to prosím znovu za 15 minut."
             case .spojeni: return "Nepodařilo se připojit. Zkontrolujte připojení k internetu a zkuste to znovu."
             case .odpoved: return "Ověření adresy teď nefunguje. Zkuste to prosím později."
             }
@@ -37,7 +38,7 @@ struct HledaniDomu {
     func najdi(_ q: String) async -> Result<Dum, Chyba> {
         if let nahrada = Nastaveni.proTest("nahradaNajit") {   // testy obrazovky bez sítě: „nazev|adresa“, nebo „404“
             let p = nahrada.split(separator: "|").map(String.init)
-            guard p.count == 2, let d = Dum(nazev: p[0], adresa: p[1]) else { return .failure(.nenalezen) }
+            guard p.count == 2, let d = Dum(nazev: p[0], adresa: p[1]) else { return .failure(.nenalezen(nil)) }
             return .success(d)
         }
         do {
@@ -54,10 +55,16 @@ struct HledaniDomu {
         case 200:
             guard let o = try? JSONDecoder().decode(Odpoved.self, from: data), let d = Dum(nazev: o.name, adresa: o.url) else { return .failure(.odpoved) }
             return .success(d)
-        case 404, 422: return .failure(.nenalezen)
-        case 429: return .failure(.mnohoPokusu)
+        case 404: return .failure(.nenalezen(chyba(data)))
+        case 429: return .failure(.mnohoPokusu(chyba(data)))
         default: return .failure(.odpoved)
         }
+    }
+
+    private static func chyba(_ data: Data) -> String? {
+        struct Odpoved: Decodable { let error: String }
+        guard let t = try? JSONDecoder().decode(Odpoved.self, from: data).error, !t.isEmpty, t.count <= 300 else { return nil }
+        return t
     }
 
     static func zakoduj(_ s: String) -> String {

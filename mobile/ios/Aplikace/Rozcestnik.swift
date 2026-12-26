@@ -81,25 +81,34 @@ final class Rozcestnik {
 
     func otevri(_ url: URL, zUpozorneni: Bool) {
         guard okno != nil else { cekajici = (url, zUpozorneni); return }
+        guard url.scheme?.lowercased() == "https", Navigace.smiZvenci(url) else { return }
         let dum = Ulozeno.shared.dum
-        guard Navigace.duveryhodna(url, dum: dum), Navigace.smiZvenci(url) else { return }
-        if let dum, dum.obsahuje(url) {
-            if let web, web.dum?.url == dum.url { web.nacti(url) } else { ukaz(dum, url: url) }
-            return
-        }
+        if let dum, dum.obsahuje(url) { naStranku(dum, url); return }
         Task {
-            let vysledek = await HledaniDomu().najdi(Navigace.dotaz(url))
-            guard case .success(let novy) = vysledek else {
+            // Dům mohl mezitím dostat vlastní doménu: služba řekne, na jaké adrese je teď.
+            if let dum, case .success(let ted) = await HledaniDomu().najdi(dum.url.absoluteString), ted.url != dum.url, ted.obsahuje(url) {
+                self.naStranku(ted, url)
+                return
+            }
+            guard Navigace.duveryhodna(url, dum: dum) else { return }
+            guard case .success(let novy) = await HledaniDomu().najdi(Navigace.dotaz(url)) else {
                 if !zUpozorneni { self.nahore?.present(SFSafariViewController(url: url), animated: true) }
                 return
             }
-            let cil = novy.obsahuje(url) ? url : novy.adresa("/")
-            guard let dum, dum.url != novy.url else { self.vybrano(novy, url: cil); return }
+            let cil = Navigace.prenes(url, na: novy)
+            guard let dum, dum.url != novy.url else { self.naStranku(novy, cil); return }
             let a = UIAlertController(title: "Odkaz patří jinému domu", message: "Teď máte v aplikaci \(dum.nazev). Přejít na web \(novy.nazev)?", preferredStyle: .alert)
             a.addAction(UIAlertAction(title: "Přejít", style: .default) { _ in self.vybrano(novy, url: cil) })
             a.addAction(UIAlertAction(title: "Zůstat", style: .cancel))
             self.nahore?.present(a, animated: true)
         }
+    }
+
+    /// Otevře stránku a zavře, co je nad webem (náhled souboru, okno Safari, výběr domu), aby byla vidět.
+    private func naStranku(_ dum: Dum, _ url: URL) {
+        guard let web, web.dum?.url == dum.url else { ukaz(dum, url: url); return }
+        web.dismiss(animated: false)
+        web.nacti(url)
     }
 
     private var nahore: UIViewController? {

@@ -13,6 +13,7 @@ final class Upozorneni {
     private weak var web: WebViewController?
     private var ucet = 0
     private var zapisuji = false
+    private var znovu = false
     private var vyzadano = false
     /// Co je zapsané na serveru (dům, účet, token). Jen do ukončení aplikace a do odhlášení: server si zařízení drží u přihlášení.
     private var zapsanoJako: String?
@@ -43,7 +44,7 @@ final class Upozorneni {
             await web.stavUpozorneni(.vypnuto)
             if !ulozeno.bylDotaz(dum) { dotaz(web, dum) }
         default:
-            if ulozeno.vypnuto(dum) { await web.stavUpozorneni(.vypnuto) } else { await zapis() }
+            await zapis()
         }
     }
 
@@ -67,6 +68,7 @@ final class Upozorneni {
         if let token {
             guard await web.posli(dum.adresa("/push/aplikace/odhlasit"), pole(token)) == 200 else { await web.stavUpozorneni(.zapnuto); return }
         }
+        ulozeno.setZbyvaOdebrat(dum, token == nil)
         ulozeno.setVypnuto(dum, true)
         zapsanoJako = nil
         await web.zapsano(nil)
@@ -83,6 +85,7 @@ final class Upozorneni {
         }
         guard (try? await c.requestAuthorization(options: [.alert, .badge, .sound])) == true else { await web.stavUpozorneni(.zakazano); return }
         ulozeno.setVypnuto(dum, false)
+        ulozeno.setZbyvaOdebrat(dum, false)
         self.web = web
         vyzadano = true
         await zapis()
@@ -101,23 +104,29 @@ final class Upozorneni {
 
     /// Zapnutí selhalo. Hlásí se jen tomu, kdo si o ně právě řekl; tichý zápis při otevření aplikace se zkusí příště.
     private func neslo() async {
+        guard vyzadano else { return }
         await web?.stavUpozorneni(.vypnuto)
-        if vyzadano { web?.hlaska("Upozornění se nepodařilo zapnout", "Zkontrolujte připojení k internetu a zkuste to prosím znovu.") }
+        web?.hlaska("Upozornění se nepodařilo zapnout", "Zkontrolujte připojení k internetu a zkuste to prosím znovu.")
         vyzadano = false
     }
 
     private func zapis() async {
         guard let web, let dum = web.dum, ucet > 0 else { return }
+        let vypnuto = ulozeno.vypnuto(dum)
+        if vypnuto, !ulozeno.zbyvaOdebrat(dum) { await web.stavUpozorneni(.vypnuto); return }
         guard let token else { UIApplication.shared.registerForRemoteNotifications(); return }
+        guard !zapisuji else { znovu = true; return }
         let klic = "\(dum.url.absoluteString)|\(ucet)|\(token)"
-        if zapsanoJako != klic {
-            guard !zapisuji else { return }
+        if vypnuto || zapsanoJako != klic {
             zapisuji = true
-            let stav = await web.posli(dum.adresa("/push/aplikace"), pole(token))
+            let stav = await web.posli(dum.adresa(vypnuto ? "/push/aplikace/odhlasit" : "/push/aplikace"), pole(token))
             zapisuji = false
+            if stav == 200 { if vypnuto { ulozeno.setZbyvaOdebrat(dum, false) } else { zapsanoJako = klic } }
+            // Během zápisu se otevřela jiná stránka nebo se přepínač změnil: rozhoduje nový stav.
+            if znovu { znovu = false; await zapis(); return }
             guard stav == 200 else { await neslo(); return }
-            zapsanoJako = klic
         }
+        if vypnuto { await web.stavUpozorneni(.vypnuto); return }
         await web.zapsano((dum.adresa("/push/aplikace/odhlasit"), pole(token)))
         await web.stavUpozorneni(.zapnuto)
         vyzadano = false

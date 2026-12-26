@@ -16,11 +16,6 @@ settings:
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: NO
-  configs:
-    Debug:
-      SVJ_APNS: development
-    Release:
-      SVJ_APNS: production
 targets:
   SpolecnyWeb:
     type: application

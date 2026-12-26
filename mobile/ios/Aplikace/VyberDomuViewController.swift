@@ -6,7 +6,7 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
     private let pole = UITextField()
     private let chyba = Prvky.text("", .callout, barva: .systemRed)
     private lazy var pokracovat = Prvky.tlacitko("Pokračovat", hlavni: true) { [weak self] in self?.odesli() }
-    private var hledam = false
+    private var hledani: Task<Void, Never>?
 
     init(zpet: Bool) {
         self.zpet = zpet
@@ -69,6 +69,12 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
         pole.layer.borderColor = UIColor.systemGray.resolvedColor(with: traitCollection).cgColor
     }
 
+    /// Kdo výběr zavře nebo jde jinam, toho už pozdní odpověď nepřepne.
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        hledani?.cancel()
+    }
+
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         odesli()
         return false
@@ -87,17 +93,17 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
     }
 
     private func najdi(_ q: String, odkaz: URL?) {
-        guard !hledam else { return }
-        hledam = true
+        guard hledani == nil else { return }
         ukazChybu(nil)
         pole.resignFirstResponder()
         pokracovat.configuration?.showsActivityIndicator = true
-        Task {
+        hledani = Task {
             let r = await HledaniDomu().najdi(q)
-            hledam = false
+            hledani = nil
             pokracovat.configuration?.showsActivityIndicator = false
+            guard !Task.isCancelled else { return }
             switch r {
-            case .success(let dum): Rozcestnik.shared.vybrano(dum, url: odkaz.flatMap { dum.obsahuje($0) ? $0 : nil })
+            case .success(let dum): Rozcestnik.shared.vybrano(dum, url: odkaz.map { Navigace.prenes($0, na: dum) })
             case .failure(let e): ukazChybu(e.text)
             }
         }
