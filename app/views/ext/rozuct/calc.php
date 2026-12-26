@@ -104,7 +104,7 @@ $fix = fn(string $k) => in_array($k, ['sluzby'], true) ? '#sluzby' : ($k === 'je
     <?php if ($r['warnings']): ?><p><strong>Zkontrolujte:</strong></p><ul class="rzu-check"><?php foreach ($r['warnings'] as [$t, $k]): ?><li><?= e($t) ?> <a href="<?= $fix($k) ?>">Zobrazit</a></li><?php endforeach ?></ul><?php endif ?>
     <?php if (!$r['errors']):
         $limited = array_filter($r['rows'], fn($x) => array_filter($x['lines'], fn($l) => $l['limit'] !== ''));
-        $old = $prev ? rzu_compute($prev['calc'], $units) : null; ?>
+        $old = $prev ? rzu_prev_costs($prev, $units, $months) : null; ?>
       <div class="dash-tiles dash-tiles-3">
         <div class="dash-tile"><span class="dash-num"><?= rzu_kc($r['cost'], 0) ?></span><span class="dash-label">Kč nákladů rozděleno</span><span class="dash-sub">součet jednotek sedí s náklady domu</span></div>
         <div class="dash-tile"><span class="dash-num"><?= rzu_kc($r['adv'], 0) ?></span><span class="dash-label">Kč na zálohách</span><span class="dash-sub"><?= abs($r['adv'] - $r['cost']) < 1 ? 'stejně jako náklady' : ($r['adv'] >= $r['cost'] ? 'o ' . rzu_kc($r['adv'] - $r['cost'], 0) . ' Kč víc než náklady' : 'o ' . rzu_kc($r['cost'] - $r['adv'], 0) . ' Kč méně než náklady') ?></span></div>
@@ -112,7 +112,7 @@ $fix = fn(string $k) => in_array($k, ['sluzby'], true) ? '#sluzby' : ($k === 'je
       </div>
       <?php if ($limited): ?><p class="hint">Teplo je upravené na zákonnou hranici 70 nebo 200 % průměru u jednotek: <?= e(implode(', ', array_map(fn($id) => unit_name($units[$id]), array_keys($limited)))) ?>. Rozdíl nesou ostatní, tak to stanoví § 3 vyhlášky č. 269/2015 Sb.</p><?php endif ?>
       <table class="table table-popis"><thead><tr><th>Jednotka</th><th>Náklad</th><th>Zálohy</th><th>Výsledek</th><?php if ($old): ?><th>Proti minulému období</th><?php endif ?><th>Návrh měsíční zálohy</th><th></th></tr></thead><tbody>
-        <?php foreach ($r['rows'] as $id => $x): if (!$x['lines']) { continue; } $was = $old['rows'][$id]['cost'] ?? 0; $pct = $was > 0 ? (int) round(100 * ($x['cost'] - $was) / $was) : null; ?><tr>
+        <?php foreach ($r['rows'] as $id => $x): if (!$x['lines']) { continue; } $was = $old[$id] ?? 0; $pct = $was > 0 ? (int) round(100 * ($x['cost'] - $was) / $was) : null; ?><tr>
           <td data-label="Jednotka"><strong><?= e(unit_name($units[$id])) ?></strong></td>
           <td data-label="Náklad"><?= rzu_kc($x['cost'], 0) ?> Kč</td>
           <td data-label="Zálohy"><?= rzu_kc($x['adv'], 0) ?> Kč</td>
