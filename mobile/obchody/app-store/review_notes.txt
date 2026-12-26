@@ -1,0 +1,27 @@
+WHAT THE APP IS
+Společný WEB is a companion app for residents and committees of Czech homeowner associations (SVJ) and housing cooperatives. Every house has its own private site at spolecnyweb.cz. One app serves all houses. The interface is in Czech.
+
+HOW TO REVIEW (NO ACCOUNT OR PASSWORD NEEDED)
+1. Open the app. On the "choose your house" screen enter: demo.spolecnyweb.cz
+   (you can also scan any QR code that contains https://demo.spolecnyweb.cz)
+2. In the drop-down list in the bar at the top choose who you are: "vlastník" (flat owner), "nájemník" (tenant) or "správce (výbor)" (committee). No login is needed. The same choice, with explanations, is at https://demo.spolecnyweb.cz/prihlaseni.
+3. All data in the demo is fictional. The demo is read-only: forms open, but changes are not saved.
+
+WHAT THE APP ADDS TO THE WEBSITE
+- Native house picker: the app remembers the house and opens it directly; the house can be changed at any time.
+- Native QR code scanner for the code posted on the house notice board. The camera image is processed on the device and is not uploaded.
+- Push notifications (new announcements, messages, updates of a reported defect) with an icon badge. They are optional, never used for marketing, and available only if the house has them switched on.
+- Native camera and file attachments when reporting a defect, sharing and printing of documents, and a screen for when there is no connection.
+
+ACCOUNTS AND ACCOUNT DELETION
+Accounts are created for a specific house by its committee or by an invitation. A user deletes the account inside the app: "Můj účet" > "Moje údaje a soukromí" > "Zrušit můj účet". The deletion is immediate. The only administrator of a house must hand over the administration first. Public instructions: https://spolecnyweb.cz/smazani-udaju
+The read-only demo shows this screen but does not delete the demo account.
+
+PURCHASES
+The app is free. It contains no purchases and no links to purchases.
+
+CONTENT BY USERS
+Discussions and messages are only between registered residents of one house, never public. The house committee can edit and delete posts. A user can switch off messages from neighbours in "Můj účet". Committee contacts are on the page "Kontakty".
+
+CONTACT
+See the App Review contact in App Store Connect.

@@ -685,6 +685,18 @@ function restore_data(array $data): array
 
 /** Otisky dřívějších výchozích znění stránky Ochrana osobních údajů – uložená beze změny se zobrazí v aktuálním znění. */
 const PRIVACY_OLD = ['276690ad4ce6d9e01f8a965e33a7d432'];
+/**
+ * Osobní údaje mimo tabulku users, které se se smazaným účtem samy nesmažou (tabulky bez cizího klíče): propojení s Googlem,
+ * passkeys a zařízení pro upozornění. Volá se po smazání účtu – vlastním tlačítkem i výborem.
+ */
+function account_links_delete(int $userId): void
+{
+    sso_ready();
+    passkey_ready();
+    foreach (['user_sso', 'passkeys', 'push_subs'] as $table) {
+        q("DELETE FROM $table WHERE user_id = ?", [$userId]);
+    }
+}
 function privacy_text(): string
 {
     $t = setting('privacy_text');

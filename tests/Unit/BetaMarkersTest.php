@@ -135,6 +135,12 @@ final class BetaMarkersTest extends TestCase
                 $this->assertNotEmpty(PLANNED_DETAILS[$k][$part] ?? null, $k . ' ' . $part);
             }
         }
+        [, , $price] = PLANNED_FEATURES['mobilni-aplikace'];
+        $app = PLANNED_DETAILS['mobilni-aplikace'];
+        $this->assertStringContainsString('upozornění do telefonu od edice Standard', $price);
+        $this->assertSame('standard', PLAN_FEATURES['push'][0], 'upozornění jsou opravdu od edice Standard');
+        $this->assertStringContainsString('čeká se na vývojářské účty', $app['state'][1]);
+        $this->assertDoesNotMatchRegularExpression('/20\d\d|brzy|co nejdřív/u', implode(' ', [$app['lead'], $app['problem'], $app['note'], ...$app['how'], ...$app['state']]), 'žádný slib termínu');
         $this->assertSame(['sso'], PLANNED_BETA['prihlaseni'], 'spuštěné přihlášení z Připravujeme zmizí');
         $this->assertStringContainsString('bez poplatků za platbu', PLANNED_FEATURES['banky-api'][2]);
         $this->assertCount(1, array_filter(PLANNED_FEATURES, fn($f) => str_contains($f[0], 'bankov')), 'bankovní identita jen jednou');
