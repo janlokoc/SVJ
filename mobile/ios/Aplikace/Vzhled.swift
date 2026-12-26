@@ -4,6 +4,17 @@ extension UIColor {
     static let pozadi = UIColor(named: "Pozadi") ?? .systemBackground
     static let hlavni = UIColor(named: "Hlavni") ?? .tintColor
 
+    /// Vedlejší text a chyby: systémové odstíny mají na tomto pozadí malý kontrast (hlídá VzhledTests).
+    static let tlumeny = dvojice(0x4A5550, 0xB5C2BC)
+    static let chybova = dvojice(0xB3261E, 0xFF8A80)
+
+    private static func dvojice(_ svetla: Int, _ tmava: Int) -> UIColor {
+        UIColor { t in
+            let h = t.userInterfaceStyle == .dark ? tmava : svetla
+            return UIColor(red: CGFloat(h >> 16 & 255) / 255, green: CGFloat(h >> 8 & 255) / 255, blue: CGFloat(h & 255) / 255, alpha: 1)
+        }
+    }
+
     /// Je barva tmavá? (podle ní mají hodiny a baterie nahoře světlé, nebo tmavé písmo)
     var jeTmava: Bool {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0

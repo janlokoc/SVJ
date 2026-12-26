@@ -1,6 +1,6 @@
 # Společný WEB pro iPhone a iPad
 
-Jedna aplikace pro všechny domy. Člověk si vybere web svého domu (adresou, QR kódem z plakátu, nebo přihlášením e-mailem na webu služby)
+Jedna aplikace pro všechny domy. Člověk si vybere web svého domu (adresou, QR kódem z plakátu nebo ze stránky Dům v telefonu na webu domu, nebo přihlášením e-mailem na webu služby)
 a aplikace ho otevře. K webu přidává upozornění na displej, číslo na ikoně, náhled a sdílení souborů, tisk a přihlášení přes Google.
 
 - Bundle ID `cz.spolecnyweb.app`, iOS a iPadOS 17 a novější (web používá prvky, které starší Safari neumí).
@@ -64,7 +64,7 @@ Tato cesta zatím není ověřená, bez účtu ji nejde vyzkoušet.
 Po zpracování (minuty až desítky minut) je sestavení v App Store Connect → TestFlight. Interní testeři ho dostanou hned, externí po krátké kontrole Applem.
 Na skutečném iPhonu pak projděte, co simulátor neumí:
 
-- čtení QR kódu z plakátu a vyfocení závady v hlášení,
+- čtení QR kódu z plakátu i ze stránky Dům v telefonu a vyfocení závady v hlášení,
 - zapnutí upozornění, zkušební upozornění z webu (Můj účet) a klepnutí na ně, číslo na ikoně,
 - odkaz z e-mailu, který má otevřít aplikaci,
 - přihlášení přes Google,

@@ -1,10 +1,10 @@
 import UIKit
 
-/// Úvodní obrazovka: adresa webu domu, čtečka QR z plakátu, nebo přihlášení e-mailem na webu služby.
+/// Úvodní obrazovka: adresa webu domu, čtečka QR kódu, nebo přihlášení e-mailem na webu služby.
 final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
     private let zpet: Bool
     private let pole = UITextField()
-    private let chyba = Prvky.text("", .callout, barva: .systemRed)
+    private let chyba = Prvky.text("", .callout, barva: .chybova)
     private lazy var pokracovat = Prvky.tlacitko("Pokračovat", hlavni: true) { [weak self] in self?.odesli() }
     private var hledani: Task<Void, Never>?
 
@@ -25,7 +25,7 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
         let nadpis = Prvky.text(zpet ? "Změnit dům" : "Vítejte doma", .largeTitle, tucne: true)
         nadpis.accessibilityTraits = .header
         let popis = Prvky.text(zpet ? "Teď máte otevřený web \(Ulozeno.shared.dum?.nazev ?? "")." : "Otevřete si web svého domu. Adresu najdete na plakátu ve vchodu nebo v pozvánce od výboru.",
-                               .body, barva: .secondaryLabel)
+                               .body, barva: .tlumeny)
         let stitek = Prvky.text("Adresa webu domu", .subheadline, tucne: true)
 
         pole.placeholder = "vas-dum." + Nastaveni.domena
@@ -51,17 +51,21 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
 
         chyba.isHidden = true
         chyba.accessibilityIdentifier = "chyba"
-        let nebo = Prvky.text("nebo", .subheadline, barva: .secondaryLabel)
+        let nebo = Prvky.text("nebo", .subheadline, barva: .tlumeny)
         nebo.textAlignment = .center
-        let qr = Prvky.tlacitko("Naskenovat QR kód z plakátu", ikona: "qrcode.viewfinder", hlavni: false) { [weak self] in self?.ctecka() }
+        let qr = Prvky.tlacitko("Naskenovat QR kód", ikona: "qrcode.viewfinder", hlavni: false) { [weak self] in self?.ctecka() }
+        let kde = Prvky.text("Kód je na plakátu ve vchodu nebo na webu domu v patičce, Dům v telefonu.", .footnote, barva: .tlumeny)
         let nevim = Prvky.tlacitko("Neznám adresu", ikona: "envelope", hlavni: false) { [weak self] in
             self?.navigationController?.pushViewController(WebViewController(dum: nil, zacatek: Nastaveni.sluzba("/prihlaseni")), animated: true)
         }
-        let vysvetleni = Prvky.text("Bez adresy se přihlásíte e-mailem a heslem a web Vašeho domu se otevře sám.", .footnote, barva: .secondaryLabel)
+        let vysvetleni = Prvky.text("Bez adresy se přihlásíte e-mailem a heslem a web Vašeho domu se otevře sám.", .footnote, barva: .tlumeny)
 
-        let s = Prvky.rolovaci([nadpis, popis, stitek, pole, chyba, pokracovat, nebo, qr, nevim, vysvetleni], v: view, naStred: false)
+        let s = Prvky.rolovaci([nadpis, popis, stitek, pole, chyba, pokracovat, nebo, qr, kde, nevim, vysvetleni], v: view, naStred: false)
         s.setCustomSpacing(28, after: popis)
         s.setCustomSpacing(8, after: stitek)
+        s.setCustomSpacing(8, after: qr)
+        s.setCustomSpacing(20, after: kde)
+        s.setCustomSpacing(8, after: nevim)
         okraj()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (v: VyberDomuViewController, _: UITraitCollection) in v.okraj() }
     }

@@ -100,6 +100,25 @@ final class LogikaTests: XCTestCase {
         for t in ["SPD*1.0*ACC:CZ00", "WIFI:S:doma;;", "ahoj", "mailto:a@example.com", "https://x:y@example.com/", ""] { XCTAssertNil(Navigace.zQR(t), t) }
     }
 
+    /// Kód ze stránky Dům v telefonu obsahuje jen úvodní adresu webu domu. Celá cesta: kód → dotaz → odpověď služby → otevřená adresa.
+    func testUvodniAdresaZQRVybereDum() async throws {
+        let c = URLSessionConfiguration.ephemeral
+        c.protocolClasses = [NahradniServer.self]
+        let hledani = HledaniDomu(sluzba: u("https://spolecnyweb.cz"), session: URLSession(configuration: c))
+        for (kod, dum) in [("https://demo.spolecnyweb.cz/", zkratka), ("https://demo.spolecnyweb.cz", zkratka), ("https://www.dum.example/", vlastni)] {
+            let odkaz = try XCTUnwrap(Navigace.zQR(kod))
+            let q = Navigace.dotaz(odkaz)
+            XCTAssertEqual(q, dum.url.absoluteString, "posílá se adresa domu bez lomítka")
+            let telo = try JSONEncoder().encode(["name": dum.nazev, "url": dum.url.absoluteString + "/"])
+            NahradniServer.odpoved = { _ in (200, telo) }
+            let nalezeny = try await hledani.najdi(q).get()
+            XCTAssertEqual(nalezeny, dum)
+            XCTAssertEqual(nalezeny.cesta(Navigace.prenes(odkaz, na: nalezeny)), "/")
+        }
+        // Dům mezitím dostal vlastní doménu: kód se starou adresou otevře úvod na nové.
+        XCTAssertEqual(Navigace.prenes(u("https://demo.spolecnyweb.cz/"), na: vlastni), u("https://www.dum.example/"))
+    }
+
     func testStaryPlakatVedeNaNovouDomenu() {
         XCTAssertEqual(Navigace.prenes(u("https://demo.spolecnyweb.cz/pripojit/kod?a=1"), na: vlastni), u("https://www.dum.example/pripojit/kod?a=1"))
         XCTAssertEqual(Navigace.prenes(u("https://www.dum.example/pripojit/kod"), na: vlastni), u("https://www.dum.example/pripojit/kod"))

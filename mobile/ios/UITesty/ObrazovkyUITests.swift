@@ -24,8 +24,10 @@ final class ObrazovkyUITests: XCTestCase {
         add(s)
     }
 
-    private func pristupnost(_ app: XCUIApplication) throws {
-        try app.performAccessibilityAudit(for: [.contrast, .elementDetection, .hitRegion, .sufficientElementDescription, .trait, .textClipped]) { n in
+    /// Kontrast jen ve světlém režimu: tmavý se tu zapíná jen oknu aplikace a kontrola systému pak hlásí i bílý nadpis na skoro černé.
+    /// Kontrast obou režimů počítá VzhledTests.
+    private func pristupnost(_ app: XCUIApplication, kontrast: Bool = true) throws {
+        try app.performAccessibilityAudit(for: [kontrast ? .contrast : [], .elementDetection, .hitRegion, .sufficientElementDescription, .trait, .textClipped]) { n in
             // Dlouhá adresa se do pole nevejde celá, posouvá se v něm; u vstupního pole to není závada.
             if n.auditType == .textClipped, n.element?.elementType == .textField { return true }
             print("přístupnost:", n.compactDescription, n.element?.debugDescription ?? "-")
@@ -36,7 +38,7 @@ final class ObrazovkyUITests: XCTestCase {
     func testVyberDomu() throws {
         let app = spust(["-testSmazat", "1", "-nahradaNajit", "404"])
         XCTAssertTrue(app.staticTexts["Vítejte doma"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["Naskenovat QR kód z plakátu"].exists)
+        XCTAssertTrue(app.buttons["Naskenovat QR kód"].exists)
         XCTAssertTrue(app.buttons["Neznám adresu"].exists)
         snimek("01-vyber-domu")
         try pristupnost(app)
@@ -50,7 +52,7 @@ final class ObrazovkyUITests: XCTestCase {
         let tmavy = spust(["-testSmazat", "1", "-testTmavy", "1"])
         XCTAssertTrue(tmavy.staticTexts["Vítejte doma"].waitForExistence(timeout: 20))
         snimek("03-vyber-domu-tmavy")
-        try pristupnost(tmavy)
+        try pristupnost(tmavy, kontrast: false)
     }
 
     func testAdresaOtevreWebAZmenaDomu() throws {
@@ -95,7 +97,7 @@ final class ObrazovkyUITests: XCTestCase {
 
     func testCteckaBezFotoaparatu() throws {
         let app = spust(["-testSmazat", "1"])
-        app.buttons["Naskenovat QR kód z plakátu"].tap()
+        app.buttons["Naskenovat QR kód"].tap()
         let povolit = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
         if povolit.waitForExistence(timeout: 10) { povolit.tap() }
         XCTAssertTrue(app.buttons["Napsat adresu"].waitForExistence(timeout: 10), "simulátor nemá fotoaparát")

@@ -1,12 +1,12 @@
 import AVFoundation
 import UIKit
 
-/// Čtečka QR kódu z plakátu nebo vývěsky. Obraz se nikam neukládá ani neposílá.
+/// Čtečka QR kódu z plakátu, vývěsky nebo stránky Dům v telefonu na webu domu. Obraz se nikam neukládá ani neposílá.
 final class CteckaQRViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     private let nalezeno: (URL) -> Void
     private let session = AVCaptureSession()
     private let fronta = DispatchQueue(label: "cz.spolecnyweb.app.ctecka")
-    private let zprava = Prvky.text("Namiřte fotoaparát na QR kód z plakátu ve vchodu.", .body, barva: .white)
+    private let zprava = Prvky.text("Namiřte fotoaparát na QR kód z plakátu ve vchodu nebo z webu domu.", .body, barva: .white)
     private var nahled: AVCaptureVideoPreviewLayer?
     private var otoceni: AVCaptureDevice.RotationCoordinator?
     private var hotovo = false
@@ -114,7 +114,7 @@ final class CteckaQRViewController: UIViewController, AVCaptureMetadataOutputObj
     func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
         guard !hotovo, let t = metadataObjects.compactMap({ ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }).first else { return }
         guard let url = Navigace.zQR(t) else {
-            let co = "Tento kód nevede na web domu. Namiřte na QR kód z plakátu ve vchodu."
+            let co = "Tento kód nevede na web domu. Namiřte na QR kód z plakátu ve vchodu nebo z webu domu."
             if zprava.text != co {
                 zprava.text = co
                 UIAccessibility.post(notification: .announcement, argument: co)

@@ -14,7 +14,7 @@ final class BezSignaluView: UIView {
         nadpis.textAlignment = .center
         nadpis.accessibilityTraits = .header
         let popis = Prvky.text(znovu == nil ? "Formulář se neodeslal. Zkontrolujte připojení k internetu, vraťte se na stránku a odešlete ho znovu."
-                                            : "Zkontrolujte připojení k internetu. Jakmile bude zpátky, stránka se načte sama.", .body, barva: .secondaryLabel)
+                                            : "Zkontrolujte připojení k internetu. Jakmile bude zpátky, stránka se načte sama.", .body, barva: .tlumeny)
         popis.textAlignment = .center
         var prvky: [UIView] = [ikona, nadpis, popis]
         if let znovu { prvky.append(Prvky.tlacitko("Zkusit znovu", hlavni: true, akce: znovu)) }
