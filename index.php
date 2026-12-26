@@ -135,6 +135,8 @@ if (platform_enabled()) {
 } else {
     boot_tenant('');
 }
+// Ověření aplikací pro Android a iPhone (/.well-known/…): před relací i všemi branami níže, na webu služby i na webech domů.
+app_association_send((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH);
 
 $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 ini_set('session.use_strict_mode', '1');
