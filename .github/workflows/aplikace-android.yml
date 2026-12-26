@@ -92,8 +92,15 @@ jobs:
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 36, gpu: swangle_indirect }
+          - { api: 36, gpu: lavapipe }
+          - { api: 35, gpu: swiftshader_indirect }
     env:
-      OBRAZ: system-images;android-36;google_apis;x86_64
+      OBRAZ: system-images;android-${{ matrix.api }};google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
 
@@ -116,8 +123,8 @@ jobs:
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | "$SDK/sdkmanager" --install "$OBRAZ" emulator platform-tools > /dev/null
           echo no | "$SDK/avdmanager" create avd -n telefon -k "$OBRAZ" -d pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
-            -gpu swiftshader_indirect -feature -Vulkan -memory 3072 -cores 3 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          nohup bash -c '"$0" "$@"; echo "Emulátor skončil s kódem $?"' "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+            -gpu ${{ matrix.gpu }} -memory 3072 -cores 3 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
           timeout 600 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
@@ -137,7 +144,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: snimky-z-emulatoru
+          name: snimky-${{ matrix.api }}-${{ matrix.gpu }}
           path: |
             mobile/android/app/build/outputs/connected_android_test_additional_output/**/*.png
             mobile/android/app/build/reports/androidTests
