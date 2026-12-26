@@ -12,7 +12,9 @@ final class NavstevnostTest extends TestCase
     {
         parent::setUp();
         visits_schema();
+        visitors_schema();
         pq('DELETE FROM site_visits');
+        pq('DELETE FROM site_visitors');   // návštěvy z testů, které stahují skutečné stránky
     }
 
     public function testSourceFromRefererAndUtm(): void
