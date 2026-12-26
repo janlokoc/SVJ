@@ -11,7 +11,7 @@ declare(strict_types=1);
  */
 
 const APP_FIND_PATH = '/aplikace/najit';
-const APP_FIND_PER_IP = 30;       // dotazů za 15 minut z jedné adresy (mobilní operátoři mají víc lidí za jednou adresou)
+const APP_FIND_PER_IP = 30;       // neúspěšných dotazů za 15 minut z jedné adresy; úspěšné se nepočítají (celý dům na jedné Wi-Fi)
 const APP_FIND_MAX = 500;         // nejdelší vstup v bajtech (odkaz z plakátu má do 150)
 const APP_FIND_NOT_FOUND = 'Web domu na této adrese jsme nenašli. Zkontrolujte prosím adresu nebo naskenujte QR kód z plakátu.';
 const APP_FIND_LIMIT = 'Příliš mnoho pokusů. Zkuste to prosím znovu za 15 minut.';
@@ -64,16 +64,11 @@ function app_find_visible(array $t): bool
         return false;   // stav webu nejde zjistit: raději nic neprozradit
     }
 }
-/** Počítá dotazy z jedné adresy (tabulka attempts jako u ostatních veřejných rozhraní); false = příliš mnoho dotazů. */
+/** Smí adresa hledat dál? Počítají se neúspěšné dotazy (tabulka attempts jako u ostatních veřejných rozhraní); po vyčerpání se nenajde nic. */
 function app_find_rate_ok(): bool
 {
-    $key = 'najit:' . client_ip();
     pq('DELETE FROM attempts WHERE ip LIKE ? AND at < ?', ['najit:%', time() - 900]);
-    if ((int) pq('SELECT COUNT(*) FROM attempts WHERE ip = ?', [$key])->fetchColumn() >= APP_FIND_PER_IP) {
-        return false;
-    }
-    pq('INSERT INTO attempts (ip, at) VALUES (?,?)', [$key, time()]);
-    return true;
+    return (int) pq('SELECT COUNT(*) FROM attempts WHERE ip = ?', ['najit:' . client_ip()])->fetchColumn() < APP_FIND_PER_IP;
 }
 /** Odpověď na dotaz aplikace: [stav HTTP, tělo JSON]. */
 function app_find_reply(string $q): array
@@ -82,7 +77,13 @@ function app_find_reply(string $q): array
         return [429, ['error' => APP_FIND_LIMIT]];
     }
     $t = app_find_tenant($q);
-    return $t ? [200, ['name' => (string) $t['name'], 'url' => tenant_url($t)]] : [404, ['error' => APP_FIND_NOT_FOUND]];
+    if (!$t) {
+        pq('INSERT INTO attempts (ip, at) VALUES (?,?)', ['najit:' . client_ip(), time()]);
+        return [404, ['error' => APP_FIND_NOT_FOUND]];
+    }
+    // Název, který si výbor nastavil na webu domu; v evidenci služby může zůstat původní.
+    $name = trim((string) (tenant_settings((string) $t['slug'])['site_name'] ?? ''));
+    return [200, ['name' => $name !== '' ? $name : (string) $t['name'], 'url' => tenant_url($t)]];
 }
 function app_find_send(): never
 {

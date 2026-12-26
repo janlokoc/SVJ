@@ -119,9 +119,19 @@ final class AplikaceNajitTest extends TestCase
         $this->assertStringNotContainsString($token, (string) json_encode(pq('SELECT * FROM attempts')->fetchAll()));
     }
 
+    public function testNameIsTheOneSetByCommittee(): void
+    {
+        $this->house('najnazev');
+        tenant_set('najnazev', 'site_name', 'SVJ Přejmenované');
+        $this->assertSame('SVJ Přejmenované', app_find_reply('najnazev')[1]['name']);
+    }
+
     public function testRateLimitPerAddress(): void
     {
         $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+        for ($i = 0; $i < APP_FIND_PER_IP + 5; $i++) {
+            $this->assertSame(200, app_find_reply('dum')[0], 'sousedé na jedné Wi-Fi: úspěšné dotazy se nepočítají');
+        }
         for ($i = 0; $i < APP_FIND_PER_IP; $i++) {
             $this->assertSame(404, app_find_reply('najneexistuje')[0]);
         }
