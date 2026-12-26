@@ -35,6 +35,9 @@ class AppTest {
 
     @Before
     fun prepare() {
+        // Jen pro laděnou aplikaci čte Chrome přepínače z emulator-test.sh; spouštěč testů si tam předtím nastaví tuto aplikaci.
+        device.executeShellCommand("am set-debug-app --persistent $CHROME")
+        device.executeShellCommand("am force-stop $CHROME")
         context.app.serviceUrl = service.url
         context.app.house = null
     }
