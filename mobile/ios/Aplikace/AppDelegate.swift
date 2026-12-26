@@ -44,6 +44,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let s = scene as? UIWindowScene else { return }
         let w = UIWindow(windowScene: s)
         w.tintColor = .hlavni
+        #if DEBUG
+        if Nastaveni.proTest("testTmavy") != nil { w.overrideUserInterfaceStyle = .dark }
+        #endif
         window = w
         Rozcestnik.shared.pripoj(w)
         w.makeKeyAndVisible()

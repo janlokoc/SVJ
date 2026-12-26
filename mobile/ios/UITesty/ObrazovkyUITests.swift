@@ -6,10 +6,8 @@ final class ObrazovkyUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        XCUIDevice.shared.appearance = .light
         XCUIDevice.shared.orientation = .portrait
     }
-    override func tearDown() { XCUIDevice.shared.appearance = .light }
 
     private func spust(_ a: [String]) -> XCUIApplication {
         let app = XCUIApplication()
@@ -49,8 +47,10 @@ final class ObrazovkyUITests: XCTestCase {
         pole.typeText("neexistuje\n")
         XCTAssertTrue(app.staticTexts["Web s touto adresou jsme nenašli. Zkontrolujte ji na plakátu ve vchodu nebo v pozvánce od výboru."].waitForExistence(timeout: 5))
         snimek("02-adresa-nenalezena")
-        XCUIDevice.shared.appearance = .dark
+        let tmavy = spust(["-testSmazat", "1", "-testTmavy", "1"])
+        XCTAssertTrue(tmavy.staticTexts["Vítejte doma"].waitForExistence(timeout: 20))
         snimek("03-vyber-domu-tmavy")
+        try pristupnost(tmavy)
     }
 
     func testAdresaOtevreWebAZmenaDomu() throws {
@@ -62,10 +62,6 @@ final class ObrazovkyUITests: XCTestCase {
         XCTAssertTrue(app.webViews.links.firstMatch.waitForExistence(timeout: 60), "ukázkový web se neotevřel")
         Thread.sleep(forTimeInterval: 3)
         snimek("04-web-domu")
-        XCUIDevice.shared.appearance = .dark
-        snimek("05-web-domu-tmavy")
-        XCUIDevice.shared.appearance = .light
-
         // Zástupce na ikoně aplikace: Změnit dům.
         XCUIDevice.shared.press(.home)
         let plocha = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -75,11 +71,11 @@ final class ObrazovkyUITests: XCTestCase {
         ikona.press(forDuration: 1.5)
         let zastupce = plocha.buttons["Změnit dům"].firstMatch
         XCTAssertTrue(zastupce.waitForExistence(timeout: 10))
-        snimek("06-zastupce-na-ikone")
+        snimek("05-zastupce-na-ikone")
         zastupce.tap()
         XCTAssertTrue(app.staticTexts["Změnit dům"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Teď máte otevřený web Ukázkový dům."].exists)
-        snimek("07-zmena-domu")
+        snimek("06-zmena-domu")
         app.buttons["Zavřít"].tap()
         XCTAssertTrue(app.webViews.links.firstMatch.waitForExistence(timeout: 10))
     }
@@ -88,12 +84,13 @@ final class ObrazovkyUITests: XCTestCase {
         let app = spust(["-testDum", "https://127.0.0.1:59999"])   // port, na kterém nic neběží
         XCTAssertTrue(app.buttons["Zkusit znovu"].waitForExistence(timeout: 60))
         XCTAssertTrue(app.buttons["Změnit dům"].exists)
-        snimek("08-bez-signalu")
+        snimek("07-bez-signalu")
         try pristupnost(app)
         app.buttons["Zkusit znovu"].tap()
         XCTAssertTrue(app.buttons["Zkusit znovu"].waitForExistence(timeout: 60))
-        XCUIDevice.shared.appearance = .dark
-        snimek("09-bez-signalu-tmavy")
+        let tmavy = spust(["-testDum", "https://127.0.0.1:59999", "-testTmavy", "1"])
+        XCTAssertTrue(tmavy.buttons["Zkusit znovu"].waitForExistence(timeout: 60))
+        snimek("08-bez-signalu-tmavy")
     }
 
     func testCteckaBezFotoaparatu() throws {
@@ -102,7 +99,7 @@ final class ObrazovkyUITests: XCTestCase {
         let povolit = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
         if povolit.waitForExistence(timeout: 10) { povolit.tap() }
         XCTAssertTrue(app.buttons["Napsat adresu"].waitForExistence(timeout: 10), "simulátor nemá fotoaparát")
-        snimek("10-ctecka-bez-fotoaparatu")
+        snimek("09-ctecka-bez-fotoaparatu")
         app.buttons["Napsat adresu"].tap()
         XCTAssertTrue(app.textFields["adresa"].waitForExistence(timeout: 5))
     }
