@@ -117,10 +117,12 @@ jobs:
           (yes || true) | "$SDK/sdkmanager" --install "$OBRAZ" emulator platform-tools > /dev/null
           echo no | "$SDK/avdmanager" create avd -n telefon -k "$OBRAZ" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
-            -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+            -gpu swiftshader_indirect -feature -Vulkan -memory 3072 -cores 3 > "$RUNNER_TEMP/emulator.log" 2>&1 &
           timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
           timeout 600 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          # Výpis se ukládá průběžně – když emulátor spadne, už by se z něj nic nepřečetlo.
+          nohup "$ANDROID_HOME/platform-tools/adb" logcat '*:W' > "$RUNNER_TEMP/logcat.txt" 2>&1 &
 
       - name: Testy v emulátoru se snímky
         run: ./emulator-test.sh
@@ -129,7 +131,8 @@ jobs:
         if: failure()
         run: |
           tail -40 "$RUNNER_TEMP/emulator.log" || true
-          timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d -t 400 '*:W' | grep -iE 'spolecnyweb|chrom|ActivityTaskManager|AndroidRuntime' | tail -150 || true
+sudo dmesg | tail -5 || true
+          grep -iE 'spolecnyweb|chrom|ActivityTaskManager|AndroidRuntime|TestRunner|lowmemory' "$RUNNER_TEMP/logcat.txt" | tail -150 || true
 
       - uses: actions/upload-artifact@v4
         if: always()
