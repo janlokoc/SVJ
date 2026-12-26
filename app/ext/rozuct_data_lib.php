@@ -9,7 +9,8 @@ function rzu_columns(array $c): array
     $m = array_column($c['services'], 'method');
     $has = fn(string ...$x) => (bool) array_intersect($x, $m);
     $out = [];
-    if ($has('plocha', 'tv_ohrev', 'teplo')) {
+    $nr = in_array('tv_voda', $m, true) && array_filter($c['units'], fn($u) => !empty($u['nr']['tv']));   // byt bez odečtu se počítá přes plochu
+    if ($has('plocha', 'tv_ohrev', 'teplo') || $nr) {
         $out['plocha'] = ['Podlahová plocha', 'm²', true];
     }
     if ($has('teplo')) {
@@ -48,7 +49,7 @@ function rzu_column_units(array $c, string $key, array $units): array
         $k === 'castka' => array_intersect_key($c['services'], [(int) $sid => 1]),
         $k === 'zaloha' => array_filter($c['services'], fn($s, $id) => $id === (int) $sid || $s['with'] === (int) $sid, ARRAY_FILTER_USE_BOTH),
         $k === 'osoby' => array_filter($c['services'], fn($s) => $s['method'] === 'osoby'),
-        $k === 'plocha' => array_filter($c['services'], fn($s) => in_array($s['method'], ['plocha', 'tv_ohrev', 'teplo'], true)),
+        $k === 'plocha' => array_filter($c['services'], fn($s) => in_array($s['method'], ['plocha', 'tv_ohrev', 'tv_voda', 'teplo'], true)),
         $k === 'teplo' => array_filter($c['services'], fn($s) => $s['method'] === 'teplo'),
         default => array_filter($c['services'], fn($s) => (RZU_NEEDS[$s['method']] ?? '') === $sid),
     };
@@ -118,6 +119,20 @@ function rzu_services_validate(array $rows, array $old): array
     return [$out, $err];
 }
 
+/** Údaje smazaných a nových služeb: číslo služby se může použít znovu a nová nesmí zdědit cizí zálohy ani částky. */
+function rzu_services_set(array $c, array $services): array
+{
+    $keep = array_intersect_key($c['services'], $services);
+    foreach ($c['units'] as &$u) {
+        foreach (['adv', 'man'] as $k) {
+            $u[$k] = array_intersect_key($u[$k] ?? [], $keep);
+        }
+    }
+    unset($u);
+    $c['invoices'] = array_filter($c['invoices'] ?? [], fn($sid) => isset($keep[(int) $sid]));
+    $c['services'] = $services;
+    return $c;
+}
 /** Spotřeba vody za období z odečtů na webu: jednotka => m³. Jen když je u měřidla stav kolem začátku i konce období. */
 function rzu_water_from_readings(string $kind, string $from, string $to): array
 {
@@ -132,7 +147,7 @@ function rzu_water_from_readings(string $kind, string $from, string $to): array
         $a = $near($from);
         $b = $near($to);
         if ($a === null || $b === null || $b < $a) {
-            if ($a !== null || $b !== null) {
+            if ($a !== null || $b !== null || one('SELECT unit_id FROM readings WHERE unit_id = ? AND kind = ? AND meter_no = ? AND read_date BETWEEN ? AND ?', [$m['unit_id'], $kind, $m['meter_no'], $from, $to])) {
                 $bad[(int) $m['unit_id']] = true;   // výměna měřidla nebo chybějící stav: raději zadat ručně než tiše podhodnotit
             }
             continue;
@@ -148,7 +163,7 @@ function rzu_csv_rows(array $c, array $units): array
     $cols = rzu_columns($c);
     $rows = [];
     foreach ($units as $id => $un) {
-        $row = [unit_name($un)];
+        $row = [(preg_match('~^\d{1,4}/\d{1,4}$~', unit_name($un)) ? 'č. ' : '') . unit_name($un)];   // „1/12“ by Excel změnil na datum
         foreach (array_keys($cols) as $k) {
             $v = isset(rzu_column_units($c, $k, [$id => $un])[$id]) ? rzu_cell($c, $k, $id) : null;
             $row[] = $v === null ? '' : str_replace('.', ',', (string) $v);
@@ -172,15 +187,16 @@ function rzu_table_import(array $c, string $data, array $units): array
         $rows = array_map(fn($l) => str_getcsv($l, $sep, '"', ''), array_slice($lines, 0, 5000));
     }
     $rows = array_values($rows);
-    $norm = fn(string $s) => mb_strtolower(preg_replace('/\s*\([^()]*\)\s*$|\s+/u', '', trim($s)));
+    $norm = fn(string $s) => mb_strtolower(preg_replace('/\s+/u', '', $s));
+    $head = function (string $s) use (&$cols, $norm) { return $cols[$norm($s)] ?? $cols[$norm(preg_replace('/\s*\([^()]*\)\s*$/u', '', $s))] ?? null; };   // bez jednotky v závorce na konci
     $cols = [];
     foreach (rzu_columns($c) as $k => [$name]) {
         $cols[$norm($name)] = $k;
     }
     $map = [];
     foreach (array_slice((array) ($rows[0] ?? []), 1, null, true) as $i => $h) {
-        if (isset($cols[$norm((string) $h)])) {
-            $map[$i] = $cols[$norm((string) $h)];
+        if (($k = $head((string) $h)) !== null) {
+            $map[$i] = $k;
         }
     }
     if (!$map) {
@@ -194,7 +210,7 @@ function rzu_table_import(array $c, string $data, array $units): array
     $err = [];
     foreach (array_slice($rows, 1) as $line => $r) {
         $label = trim((string) ($r[0] ?? ''));
-        $id = $byName[$norm($label)] ?? null;
+        $id = $byName[$norm($label)] ?? rzd_unit($label, $units);
         if ($id === null) {
             if ($label !== '') {
                 $err[] = 'Řádek ' . ($line + 2) . ': jednotku „' . mb_substr($label, 0, 40) . '“ v domě neznáme.';
@@ -387,7 +403,7 @@ function rzu_unit_pdf(array $s, array $c, array $r, array $un, array $owners = [
         if ($i['base_sum']) {
             $t .= ' Základní složka domu ' . rzu_kc($i['base_sum']) . ' Kč, spotřební ' . rzu_kc($i['total'] - $i['base_sum']) . ' Kč. Vaše základní složka ' . rzu_kc($line['base']) . ' Kč, spotřební '
                 . rzu_kc($line['cost'] - $line['base']) . ' Kč.';
-        } elseif ($i['unit'] !== '' && $i['units_sum'] > 0 && $sv['method'] !== 'podil') {
+        } elseif ($i['unit'] !== '' && $i['units_sum'] > 0 && $sv['method'] !== 'podil' && !array_filter($r['rows'], fn($x) => !empty($x['lines'][$sid]['nr']))) {
             $t .= ' Vychází ' . rzu_kc((int) round($i['total'] / $i['units_sum'])) . ' Kč na 1 ' . ['m²' => 'm²', 'm³' => 'm³', 'osob' => 'osobu', 'jednotek' => 'jednotku'][$i['unit']] . '.';
         }
         if ($line['limit'] !== '') {

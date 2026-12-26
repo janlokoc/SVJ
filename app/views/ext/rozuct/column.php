@@ -17,14 +17,14 @@ $hints = ['plocha' => 'Plocha bytu z prohlášení vlastníka, bez balkonu a skl
     <?php if (!$ro): ?><div class="form-row">
       <label>Stejná hodnota do prázdných (<?= e($col[1]) ?>) <input type="text" name="same" inputmode="decimal" value="<?= e(post('same')) ?>"<?= in_array(0, $bad, true) ? ' aria-invalid="true"' : '' ?>></label>
     </div>
-    <?php if ($adv): ?><label class="check"><input type="checkbox" name="monthly" value="1"> Zapisuji měsíční zálohu (web ji vynásobí <?= $months ?> měsíci)</label><?php endif ?><?php endif ?>
+    <?php if ($adv): ?><label class="check"><input type="checkbox" name="monthly" value="1"<?= post('monthly') === '1' ? ' checked' : '' ?>> Zapisuji měsíční zálohu (web ji vynásobí <?= $months ?> měsíci)</label><?php endif ?><?php endif ?>
     <table class="table rzu-fill">
       <thead><tr><th>Jednotka</th><th><?= e($col[1]) ?></th><?php if ($kind !== '' && $kind !== 'sv'): ?><th>Bez odečtu</th><?php endif ?></tr></thead>
       <tbody>
       <?php foreach ($rows as $id => $un): ?><tr>
         <td data-label="Jednotka"><strong><?= e(unit_name($un)) ?></strong></td>
         <td data-label="<?= e($col[1]) ?>"><input type="text" inputmode="decimal" name="v[<?= $id ?>]" value="<?= e($value($id)) ?>" aria-label="<?= e($col[0] . ', jednotka ' . unit_name($un)) ?>"<?= in_array($id, $bad, true) ? ' aria-invalid="true"' : '' ?><?= $ro ? ' readonly' : '' ?>></td>
-        <?php if ($kind !== '' && $kind !== 'sv'): ?><td data-label="Bez odečtu"><input type="checkbox" name="nr[<?= $id ?>]" value="1" aria-label="Jednotka <?= e(unit_name($un)) ?> neumožnila odečet"<?= !empty($c['units'][$id]['nr'][$kind]) ? ' checked' : '' ?><?= $ro ? ' disabled' : '' ?>></td><?php endif ?>
+        <?php if ($kind !== '' && $kind !== 'sv'): ?><td data-label="Bez odečtu"><input type="checkbox" name="nr[<?= $id ?>]" value="1" aria-label="Jednotka <?= e(unit_name($un)) ?> neumožnila odečet"<?= ($in !== null ? !empty($_POST['nr'][$id]) : !empty($c['units'][$id]['nr'][$kind])) ? ' checked' : '' ?><?= $ro ? ' disabled' : '' ?>></td><?php endif ?>
       </tr><?php endforeach ?>
       </tbody>
     </table>

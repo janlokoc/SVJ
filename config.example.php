@@ -77,6 +77,10 @@ return [
     //     'facebook' => ['app_id' => '…', 'app_secret' => '…'],
     //     'apple' => ['client_id' => 'cz.spolecnyweb.login', 'team_id' => '…', 'key_id' => '…', 'private_key_path' => '/cesta/mimo/web/AuthKey.p8'],
     // ],
+    // Upozornění do aplikace pro iPhone přes Apple (APNs). Klíč .p8 s povolenou službou „Apple Push Notifications service (APNs)“
+    // z developer.apple.com → Keys; 'key' je cesta k souboru mimo web, nebo přímo jeho obsah. 'env' musí odpovídat aplikaci:
+    // production = App Store a TestFlight, sandbox = sestavení nahrané z Xcode. Bez této sekce se do aplikace nic neodesílá.
+    // 'apns' => ['key_id' => '…', 'team_id' => '…', 'key' => '/cesta/mimo/web/AuthKey.p8', 'topic' => 'cz.spolecnyweb.app', 'env' => 'production'],
 
     'db' => [
         'driver' => 'mysql',

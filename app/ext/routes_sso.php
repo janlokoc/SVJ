@@ -9,8 +9,23 @@ $ssoCheck = function (string $p): void {
     }
 };
 
-// Tlačítko na přihlašovací stránce: přesměrování k poskytovateli.
+// Tlačítko na přihlašovací stránce: přesměrování k poskytovateli. Aplikace pro iPhone přidá ?aplikace=ios&challenge=… (sso_lib.php).
 $route('GET', '/prihlaseni/sso/(google|microsoft|apple|facebook)', function (string $p) use ($ssoCheck) {
+    try {
+        $challenge = sso_app_challenge($_GET);
+    } catch (SsoError $e) {
+        http_response_code(400);
+        render('error', ['title' => 'Přihlášení se nepodařilo', 'message' => $e->getMessage()]);
+        exit;
+    }
+    if ($challenge !== null) {
+        // Systémové okno má relaci prohlížeče, ne aplikace: na přihlášení v něm nezáleží a kam po přihlášení pokračovat, ví až web v aplikaci.
+        if (!isset(sso_available('site')[$p])) {
+            sso_app_return(sso_app_return_url(sso_app_site(TENANT), ''));
+        }
+        header('Location: ' . sso_start($p, 'site', ['tenant' => TENANT, 'app_challenge' => $challenge]), true, 303);
+        exit;
+    }
     $ssoCheck($p);
     if (user()) {
         redirect(is_admin() ? '/admin' : '/');
@@ -27,6 +42,10 @@ $route('POST', '/muj-ucet/sso/(google|microsoft|apple|facebook)/propojit', funct
         flash('Tento účet se přihlašuje přes partnerský portál, propojení s dalším účtem tu není k dispozici.', 'error');
         redirect('/muj-ucet');
     }
+    if (sso_app_client()) {   // přihlašovací stránku poskytovatele aplikace uvnitř webu neotevře
+        flash(sso_message('app_link', $p), 'info');
+        redirect('/muj-ucet#sso');
+    }
     redirect_external(sso_start($p, 'site', ['tenant' => TENANT, 'mode' => 'link', 'uid' => (int) $u['id'], 'after' => '/muj-ucet#sso']), 'Pokračovat na ' . SSO_PROVIDERS[$p]);   // po odeslání formuláře (CSP form-action)
 });
 $route('POST', '/muj-ucet/sso/(google|microsoft|apple|facebook)/odpojit', function (string $p) {
@@ -40,9 +59,14 @@ $route('POST', '/muj-ucet/sso/(google|microsoft|apple|facebook)/odpojit', functi
 
 // Návrat z návratové adresy (/sso/callback/…) s jednorázovým tokenem: přihlášení nebo dokončení propojení.
 $route('GET', '/prihlaseni/sso/vstup/([a-f0-9]{64})', function (string $token) {
-    $h = sso_handoff_take($token, 'site', TENANT);
+    $verifier = array_key_exists('verifier', $_GET) ? (is_string($_GET['verifier']) ? $_GET['verifier'] : '') : null;   // jen aplikace pro iPhone
+    $h = sso_handoff_take($token, 'site', TENANT, $verifier);
+    if ($verifier !== null && user()) {
+        // Aplikace přihlášení nabízí jen odhlášenému: přihlášeného uživatele cizí odkaz nesmí přepnout na jiný účet (login CSRF).
+        redirect(is_admin() ? '/admin' : '/');
+    }
     if (!$h) {
-        flash(sso_message('expired', ''), 'error');
+        flash(sso_message($verifier !== null || sso_app_client() ? 'app' : 'expired', ''), 'error');
         redirect(user() ? '/muj-ucet' : '/prihlaseni');
     }
     $p = (string) $h['provider'];
@@ -80,7 +104,7 @@ $route('GET', '/prihlaseni/sso/vstup/([a-f0-9]{64})', function (string $token) {
     }
     $u = $r['user'];
     audit('sso_login', $label . ' · ' . $u['email'] . ($u['totp_enabled'] ? ' · následuje ověřovací kód' : ''), (int) $u['id']);
-    $after = $h['after'] !== '' ? $h['after'] : null;
+    $after = sso_safe_path($verifier !== null ? ($_SESSION['after_login'] ?? '') : $h['after']) ?: null;
     if ($u['totp_enabled']) {
         // Dvoufázové ověření platí i po přihlášení přes poskytovatele (stejně jako po zadání hesla).
         session_regenerate_id(true);

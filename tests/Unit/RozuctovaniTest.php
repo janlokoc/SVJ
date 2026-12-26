@@ -200,4 +200,63 @@ final class RozuctovaniTest extends TestCase
         $this->assertSame('premium', PLAN_FEATURES['vyuctovani-vypocet'][0]);
         $this->assertNull(plan_feature_for('/admin/vyuctovani/5'), 'doručení zůstává ve všech edicích');
     }
+
+    /** Záloha, kterou obrazovka neukazuje (služba dostala společnou zálohu), nesmí měnit výsledek. */
+    public function testHiddenAdvanceIsIgnored(): void
+    {
+        $units = array_filter(array_column(all_units(), null, 'id'), fn($u) => $u['kind'] !== 'garaz');
+        $sv = fn(string $n, int $with) => ['name' => $n, 'cost' => 1000.0, 'method' => 'jednotka', 'scope' => 'byty', 'base' => 50, 'with' => $with];
+        $c = array_merge(rzu_blank(), ['services' => [1 => $sv('A', 0), 2 => $sv('B', 1)]]);
+        foreach ($units as $id => $_) {
+            $c['units'][$id] = ['adv' => [1 => 200.0, 2 => 999.0]];
+        }
+        $this->assertSame(20000 * count($units), rzu_compute($c, $units)['adv']);
+    }
+
+    public function testNumbersFromExcelAreAccepted(): void
+    {
+        $this->assertSame([12.3, 0.012, false, false, 1234.5], [rzu_num('12.300000000000001'), rzu_num('1.2E-2'), rzu_num('-5'), rzu_num('5x'), rzu_num('1 234,50 Kč')]);
+    }
+
+    /** Služba se závorkou v názvu a jednotka, kterou by Excel změnil na datum. */
+    public function testTableKeepsServiceWithParenthesesAndDateLikeUnit(): void
+    {
+        $id = (int) array_key_first($all = array_column(all_units(), null, 'id'));
+        $u = [$id => array_merge($all[$id], ['kind' => 'byt'])];
+        $c = array_merge(rzu_blank(), ['services' => [1 => ['name' => 'Úklid (schodiště)', 'cost' => 1.0, 'method' => 'jednotka', 'scope' => 'byty', 'base' => 50, 'with' => 0]]]);
+        [$h, $rows] = rzu_csv_rows($c, $u);
+        $rows[0][1] = '500';
+        $this->assertSame(500.0, rzu_table_import($c, acct_csv($h, $rows), $u)[0]['units'][$id]['adv'][1] ?? null);
+        $this->assertSame($id, rzd_unit('č. ' . unit_name($u[$id]), $u));
+    }
+
+    public function testNewServiceDoesNotInheritDataOfDeletedOne(): void
+    {
+        $x = ['name' => 'A', 'cost' => 1.0, 'method' => 'jednotka', 'scope' => 'vse', 'base' => 50, 'with' => 0];
+        $c = ['services' => [1 => $x, 5 => $x], 'units' => [7 => ['adv' => [1 => 10.0, 5 => 99.0], 'man' => [5 => 3.0]]], 'invoices' => [3 => 5, 4 => 1]] + rzu_blank();
+        $c = rzu_services_set($c, [1 => $x]);
+        $c = rzu_services_set($c, [1 => $x, 5 => $x]);
+        $this->assertSame([[1 => 10.0], [], [4 => 1]], [$c['units'][7]['adv'], $c['units'][7]['man'], $c['invoices']]);
+    }
+
+    /** Byt bez odečtu teplé vody potřebuje plochu, i když ji žádná služba jinak nedělí. */
+    public function testAreaColumnExistsWhenHotWaterReadingIsMissing(): void
+    {
+        $id = (int) array_key_first($all = array_column(all_units(), null, 'id'));
+        $c = array_merge(rzu_blank(), ['services' => [1 => ['name' => 'Voda v teplé vodě', 'cost' => 1.0, 'method' => 'tv_voda', 'scope' => 'vse', 'base' => 50, 'with' => 0]]]);
+        $this->assertArrayNotHasKey('plocha', rzu_columns($c));
+        $c['units'][$id]['nr'] = ['tv' => true];
+        $this->assertArrayHasKey('plocha', rzu_columns($c));
+        $this->assertCount(count($all), rzu_column_units($c, 'plocha', $all));
+    }
+
+    public function testTableIsCreatedEvenWhenWritingIsLocked(): void
+    {
+        $pdo = new \PDO('sqlite::memory:', null, null, [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]);
+        $pdo->exec('PRAGMA query_only = ON');
+        rzu_ready($pdo);
+        rzd_ready($pdo);
+        $this->assertSame(0, (int) $pdo->query('SELECT COUNT(*) FROM rzu_calc')->fetchColumn());
+        $this->assertSame(1, (int) $pdo->query('PRAGMA query_only')->fetchColumn(), 'zámek zůstal');
+    }
 }

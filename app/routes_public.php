@@ -256,6 +256,7 @@ $route('POST', '/prihlaseni/overeni', $verify);
 
 $route('POST', '/odhlaseni', function () {
     audit(support_mode() ? 'support_logout' : 'logout');
+    apns_logout();   // aplikace v iPhonu: po odhlášení už na toto zařízení nic nechodí
     $_SESSION = [];
     session_regenerate_id(true);
     flash('Byli jste odhlášeni.');
