@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pick_title">Vyberte web svého domu</string>
+    <string name="pick_intro">Stačí jednou. Příště se aplikace otevře rovnou na webu Vašeho domu.</string>
+    <string name="pick_address">Adresa webu domu</string>
+    <string name="pick_address_help">Je na plakátu ve vchodu nebo v e-mailu od výboru, třeba demo.spolecnyweb.cz. QR kód je na plakátu a v patičce webu domu.</string>
+    <string name="pick_continue">Pokračovat</string>
+    <string name="pick_searching">Hledáme web domu…</string>
+    <string name="pick_or">nebo</string>
+    <string name="pick_scan">Naskenovat QR kód</string>
+    <string name="pick_unknown">Neznám adresu</string>
+    <string name="pick_unknown_help">Přihlaste se e-mailem a web domu se najde sám. Až se otevře, klepněte dole na „Uložit dům“.</string>
+    <string name="pick_current">Teď používáte: %1$s</string>
+    <string name="pick_back">Zpět na web domu</string>
+    <string name="pick_privacy">Ochrana osobních údajů</string>
+    <string name="error_empty">Napište adresu webu domu.</string>
+    <string name="error_not_found">Takový web domu neznáme. Zkontrolujte adresu, nebo klepněte na „Neznám adresu“.</string>
+    <string name="error_not_house">Tohle ještě není web domu. Nejdřív se přihlaste, a až se web domu otevře, klepněte na „Uložit dům“.</string>
+    <string name="error_too_many">Příliš mnoho pokusů. Zkuste to prosím za chvíli.</string>
+    <string name="error_offline">Služba teď neodpovídá. Zkontrolujte připojení k internetu a zkuste to znovu.</string>
+    <string name="error_scan">Čtečka QR kódů v tomto telefonu nefunguje. Napište adresu z plakátu do pole nahoře.</string>
+    <string name="error_browser">V telefonu chybí webový prohlížeč. Nainstalujte prosím Chrome nebo jiný prohlížeč.</string>
+    <string name="bar_hint">Už vidíte web svého domu?</string>
+    <string name="bar_save">Uložit dům</string>
+    <string name="shortcut_change">Změnit dům</string>
+    <!-- Aplikace patří k webu služby (Digital Asset Links); druhou stranu vystavuje web na /.well-known/assetlinks.json. -->
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://spolecnyweb.cz\"}}]</string>
+</resources>

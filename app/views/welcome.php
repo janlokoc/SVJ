@@ -12,6 +12,7 @@
       <li>Posuňte nabídku dolů a klepněte na <span class="install-ico" aria-label="Přidat na plochu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <strong>Přidat na plochu</strong>.</li>
       <li>Potvrďte tlačítkem <strong>Přidat</strong> a web pak otevírejte z nové ikony na ploše.</li>
     </ol>
+    <p data-install-other>Čtete to na počítači? Naskenujte telefonem <a href="<?= url('/telefon') ?>">QR kód tohoto domu</a>.</p>
     <p class="hint" data-install-other>Návod pro iPhone i Android: <a href="<?= url('/napoveda/upozorneni-do-telefonu') ?>">web na ploše telefonu a upozornění</a>.</p>
     <p class="hint" data-install-done hidden>Web už máte na ploše.</p>
   </section>

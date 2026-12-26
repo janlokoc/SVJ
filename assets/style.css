@@ -652,6 +652,10 @@ div.stat:hover { border-color: var(--line); }
   .pay-hint-desk { display: none; }
 }
 .pay-reason { display: block; font-weight: 400; color: var(--muted); }
+.phone-qr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.phone-qr-web { font-weight: 600; overflow-wrap: anywhere; }
+.phone-qr-code { background: #fff; border-radius: var(--radius); padding: .5rem; }
+@media (max-width: 640px) { .phone-qr { grid-template-columns: minmax(0, 1fr); } .phone-qr-code { justify-self: center; } }
 .qr { width: 200px; height: 200px; border-radius: 8px; border: 1px solid var(--line); background: #fff; }
 .pay-data { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1.25rem; margin: 0; flex: 1; min-width: min(100%, 260px); }
 .pay-data dt { color: var(--muted); }

@@ -29,6 +29,7 @@
   <section class="household" id="upozorneni">
     <h2>Upozornění do telefonu</h2>
     <div class="card form push-card">
+      <p>Web domu si otevřete i v telefonu: <a href="<?= url('/telefon') ?>">QR kód tohoto domu</a>.</p>
       <?php if (!plan_has('push')): ?>
         <p class="muted">Upozornění do telefonu tento web zatím nemá zapnutá (jsou součástí edice Standard).</p>
       <?php else: $devices = array_merge(all('SELECT * FROM push_subs WHERE user_id = ? ORDER BY id', [$u['id']]), apns_devices((int) $u['id'])); ?>

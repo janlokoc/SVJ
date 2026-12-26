@@ -12,6 +12,9 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.26.3', 'date' => '2026-12-26', 'pending' => true, 'title' => 'Dům v telefonu: QR kód na webu', 'image' => ['novinky/dum-v-telefonu.jpg', 'QR kód s adresou webu domu a postup, jak si web otevřít v telefonu'], 'items' => [
+        ['new', 'V patičce webu a v části Můj účet je QR kód Vašeho domu. Obyvatel ho naskenuje telefonem a web domu se mu rovnou otevře, adresu nemusí opisovat.'],
+    ]],
     ['version' => '2026.12.26.2', 'date' => '2026-12-26', 'pending' => true, 'title' => 'Roční vyúčtování služeb spočítá web', 'image' => ['help/vypocet-3-vysledek.jpg', 'Výsledek výpočtu: náklady, zálohy a přeplatek nebo nedoplatek každé jednotky.'], 'items' => [
         ['new', 'Zadáte náklady domu, zálohy a odečty a web je rozdělí mezi jednotky. Upozorní, co chybí, a každé jednotce vytvoří vyúčtování v PDF (edice Premium).'],
         ['new', 'Nahrajte faktury, rozúčtování tepla nebo přehled záloh. AI z nich opíše čísla, web je přiřadí ke službám a jednotkám a Vy je jen potvrdíte. Platí se z kreditu služeb.'],

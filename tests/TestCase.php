@@ -90,6 +90,7 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
     protected function tearDown(): void
     {
+        unset($GLOBALS['FESTIVE_PAGE'], $GLOBALS['LAYOUT']);   // nastaví je vykreslení stránky webu služby a změnily by další testy
         $from = $this->aiLedgerFrom ?? self::$aiProcessFrom;
         if ($from !== null) {
             pq('DELETE FROM credit_ledger WHERE id > ?', [$from]);

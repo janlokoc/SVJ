@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikona ve stavovém řádku. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.066"
+        android:scaleY="0.066"
+        android:translateX="-4.929"
+        android:translateY="-5.325">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M102,198H149A9,9 0 0 1 158,207V376A9,9 0 0 1 149,385H102A9,9 0 0 1 93,376V207A9,9 0 0 1 102,198Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M189,140H236A9,9 0 0 1 245,149V376A9,9 0 0 1 236,385H189A9,9 0 0 1 180,376V149A9,9 0 0 1 189,140Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M277,198H324A9,9 0 0 1 333,207V376A9,9 0 0 1 324,385H277A9,9 0 0 1 268,376V207A9,9 0 0 1 277,198Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M364,140H411A9,9 0 0 1 420,149V376A9,9 0 0 1 411,385H364A9,9 0 0 1 355,376V149A9,9 0 0 1 364,140Z" />
+    </group>
+</vector>

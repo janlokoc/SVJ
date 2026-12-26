@@ -22,7 +22,7 @@ final class I18nCoverageTest extends TestCase
         'ext/hospodareni/public', 'ext/hospodareni/ucty', 'ext/hospodareni/_compare', 'ext/hospodareni/_report', 'ext/shromazdeni/resident_list', 'ext/shromazdeni/phone_vote',
         '_ai_mini',
         // jádro
-        'account', 'gdpr', 'chat', 'chat_thread', 'contacts', 'event', 'events', 'file_view', 'home', 'invite', 'join', 'login',
+        'account', 'telefon', 'gdpr', 'chat', 'chat_thread', 'contacts', 'event', 'events', 'file_view', 'home', 'invite', 'join', 'login',
         'payments', 'readings', 'reservations', 'search', 'surveys', 'tickets', 'welcome', '_push_box', '_ticket_thread',
         'reports/_form', 'reports/page', 'assistant', '_assistant_widget', 'board', 'privacy', 'poll', 'post', 'documents',
         '_resident_help', '_doclist',
