@@ -485,6 +485,10 @@ if (support_mode()) {
         redirect('/');
     }
 }
+// Aplikace pro iPhone nenabízí nákup digitálních služeb: místo předplatného a kreditu neutrální stránka, platba se neprovede.
+if (TENANT !== '' && shop_blocked($PATH)) {
+    shop_page(action: can_view_admin() ? ['/admin', 'Zpět na přehled'] : null);
+}
 if (TENANT !== '' && !$needsSetup && ($planFeature = plan_feature_for($PATH)) !== null && !plan_has($planFeature)) {
     $planState = plan_state($planFeature);
     $inAdminPath = str_starts_with($PATH, '/admin');

@@ -25,5 +25,5 @@
     <div class="actions"><button class="btn btn-ghost" type="submit">Poslat adresy na e-mail</button></div>
     <p class="hint">Odpověď je stejná, ať účet máte, nebo ne – nikdo tak nezjistí, kdo kde bydlí.</p>
   </form>
-  <p>Váš dům web ještě nemá? <?php if ($open): ?><a href="<?= url('/registrace') ?>">Založte ho zdarma</a><?php else: ?><a href="<?= url('/cenik') ?>">Podívejte se na ceník</a><?php endif ?>.</p>
+  <?php if (shop_shown()): ?><p>Váš dům web ještě nemá? <?php if ($open): ?><a href="<?= url('/registrace') ?>">Založte ho zdarma</a><?php else: ?><a href="<?= url('/cenik') ?>">Podívejte se na ceník</a><?php endif ?>.</p><?php endif ?>
 </div>

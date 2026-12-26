@@ -530,7 +530,7 @@ function rej_katastr_run(bool $notify = true, string $by = ''): array
     $priceH = rej_price('rej_price_katastr_check') * 100;
     $newLv = array_values(array_filter($t['lv'], fn($lv) => ($pending[$lv] ?? '') === ''));
     if (rej_katastr_credit() && $newLv && !credit_enough(TENANT, $priceH * count($newLv))) {
-        $error = 'Kredit služeb nestačí na kontrolu (' . money_czk(rej_price('rej_price_katastr_check') * count($newLv)) . '). Dobijte ho v části Kredit služeb.';
+        $error = 'Kredit služeb nestačí na kontrolu (' . money_czk(rej_price('rej_price_katastr_check') * count($newLv)) . '). Dobijte ho v části Kredit služeb.';   // uloží se celé, shop_text() až při zobrazení
         rej_set('rej_katastr_last', date('Y-m-d H:i') . '|chyba|' . $error);
         if ($by === '') {
             foreach (rej_admin_emails() as $to) {

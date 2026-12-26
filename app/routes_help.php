@@ -46,6 +46,10 @@ function help_visible(string $slug): bool
     if (!$a) {
         return false;
     }
+    // Aplikace pro iPhone: bez návodu na dobití kreditu a na přidání webu na plochu (app/ext/app_shell_lib.php).
+    if (app_shell() !== '' && in_array($slug, ['kredit-sluzeb', 'upozorneni-do-telefonu'], true)) {
+        return false;
+    }
     if (empty($a[4]) || !function_exists('beta_visible')) {
         return true;
     }
@@ -121,6 +125,9 @@ function help_for_resident(string $path): ?array
         return null;
     }
     [$text, $slugs] = $data[$best];
+    if (app_shell() !== '') {   // v aplikaci se přidání na plochu nenabízí
+        $text = str_replace(', a když si web přidáte na plochu telefonu, i jako upozornění na displej.', '.', $text);
+    }
     return ['text' => $text, 'articles' => array_values(array_filter($slugs, fn($s) => !empty(HELP[$s][2]) && help_visible($s)))];
 }
 /** Kdy a čím byl postup naposledy ověřen (zapisuje tools/napoveda/overit.js). */

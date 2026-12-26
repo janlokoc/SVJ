@@ -158,7 +158,7 @@ function rej_exekuce_check(array $subject, string $by): array
 {
     rej_ready();
     if (!rej_exekuce_credit_ok()) {
-        return ['refused' => true, 'found' => 0, 'price' => 0, 'error' => 'Kredit služeb nestačí na lustraci (' . credit_money(rej_exekuce_price_h()) . ', zůstatek ' . credit_money(credit_balance_h(TENANT)) . '). Dobijte ho v části Kredit služeb.'];
+        return ['refused' => true, 'found' => 0, 'price' => 0, 'error' => shop_text('Kredit služeb nestačí na lustraci (' . credit_money(rej_exekuce_price_h()) . ', zůstatek ' . credit_money(credit_balance_h(TENANT)) . '). Dobijte ho v části Kredit služeb.')];
     }
     $r = rej_cee_search($subject['kind'], $subject['label'], $subject['id']);
     $price = $r['ok'] ? rej_price('rej_price_exekuce') : 0;

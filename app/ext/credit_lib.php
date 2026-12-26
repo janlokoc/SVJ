@@ -305,7 +305,7 @@ function credit_low_check(string $tenant, int $before, int $after): void
 /** Odkaz na dobití (HTML) – místo tlačítka placené služby, když kredit nestačí. */
 function credit_topup_link(string $label = 'Dobít kredit'): string
 {
-    return '<a class="btn btn-small" href="' . url('/admin/kredit') . '#dobit">' . e($label) . '</a>';
+    return shop_link(url('/admin/kredit') . '#dobit', $label, class: 'btn btn-small');
 }
 /** Věta o nedostatku kreditu s odkazem (HTML). */
 function credit_short_html(int $needH): string

@@ -4,7 +4,7 @@ $act = $on && !$ro; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Co je potřeba</h1>
     <p class="lead">Všechno, co výbor čeká, na jednom místě – sestavené z dat webu (revize, závady, platby, smlouvy, termíny a úkoly). Nic se neodešle, nezaplatí ani nerozhodne samo: každou akci potvrzujete Vy.</p></header>
-  <?php if (!$on): ?><div class="flash flash-info">Přehled máte v každé edici. Akce na klepnutí (upomínka, e-mail dodavateli, svolání shromáždění, odložení), týdenní e-mail, roční kalendář a měsíční shrnutí jsou v edici Standard. <a href="<?= url('/admin/autopilot/akce') ?>">Vyzkoušet</a></div><?php endif ?>
+  <?php if (!$on): ?><div class="flash flash-info">Přehled máte v každé edici. Akce na klepnutí (upomínka, e-mail dodavateli, svolání shromáždění, odložení), týdenní e-mail, roční kalendář a měsíční shrnutí jsou v edici Standard.<?= shop_link(url('/admin/autopilot/akce'), 'Vyzkoušet', ' ') ?></div><?php endif ?>
 
   <?php if ($briefOn && ($brief || ($items && !$ro))): ?>
   <section class="card ap-offer ap-brief" id="ap-brief" aria-labelledby="ap-brief-h">

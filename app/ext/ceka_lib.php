@@ -116,7 +116,7 @@ function ap_src_web(string $today): array
 {
     $out = [];
     $b = $GLOBALS['BILLING'] ?? null;
-    if ($b && ($b['mode'] === 'grace' || ($b['mode'] === 'trial' && $b['days'] <= 7) || ($b['mode'] === 'paid' && $b['days'] <= 14))) {   // stejné meze jako žlutý pruh (layout.php)
+    if ($b && shop_shown() && ($b['mode'] === 'grace' || ($b['mode'] === 'trial' && $b['days'] <= 7) || ($b['mode'] === 'paid' && $b['days'] <= 14))) {   // stejné meze jako žlutý pruh (layout.php)
         $out[] = ap_item('web:predplatne', 'Předplatné', $b['mode'] === 'grace' ? 'Předplatné skončilo' : ($b['mode'] === 'trial' ? 'Zkušební doba končí' : 'Předplatné končí'),
             'Bez platby web přejde do edice Zdarma.', (string) $b['until'], '/admin/predplatne', $b['mode'] . $b['until'], $today, [], 'week');
     }

@@ -11,6 +11,6 @@
 <?php /* Až za style.css: styl konkrétní stránky (např. @page arch štítků bez okrajů) musí mít přednost před obecným. */ ?>
 <?= $GLOBALS['HEAD_EXTRA'] ?? '' ?>
 </head>
-<body class="bare">
+<body class="bare"<?= app_shell_attr() ?>>
 <?= staging_bar() ?><?= $content ?></body>
 </html>

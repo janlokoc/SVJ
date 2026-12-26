@@ -48,6 +48,9 @@ function partner_areas(): array
     foreach ((array) ($GLOBALS['EXT_PARTNER_NAV'] ?? []) as $href => $label) {
         $areas['fakturace'][2][] = [(string) $href, (string) $label, [], '', ''];
     }
+    foreach ($areas as $ak => $a) {   // aplikace pro iPhone: bez placení služby
+        $areas[$ak][2] = array_values(array_filter($a[2], fn($i) => !shop_partner_blocked($i[0])));
+    }
     return $areas;
 }
 

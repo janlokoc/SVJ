@@ -15,6 +15,6 @@ $schedPost = $schedWhat === 'post';
   <p class="hint"><?= e(sched_delay_note()) ?> <?= $schedPost ? 'Obyvatelé aktualitu do té doby neuvidí; při zveřejnění dostanou upozornění do telefonu.' : 'Příjemci se spočítají až při odeslání, takže zpráva dojde i lidem, kteří mezitím přibudou.' ?>
     Do té doby jde položka upravit nebo zrušit v části <a href="<?= url('/admin/naplanovano') ?>">Naplánované odeslání</a>.</p>
 </fieldset>
-<?php else: ?>
+<?php elseif (shop_shown()): ?>
 <p class="hint"><?= $schedPost ? 'Zveřejnit aktualitu' : 'Odeslat zprávu' ?> v přesný den a čas umožňuje edice Standard – <a href="<?= url('/admin/naplanovano') ?>">vyzkoušet</a>.</p>
 <?php endif ?>

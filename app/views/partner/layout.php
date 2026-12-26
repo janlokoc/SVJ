@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-admin.css') ?>"><link rel="stylesheet" href="<?= asset('ds-pro.css') ?>"><link rel="stylesheet" href="<?= asset('ds-app.css') ?>">
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
-<body class="in-admin pro-shell">
+<body class="in-admin pro-shell"<?= app_shell_attr() ?>>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <?= staging_bar() ?>
 <?php if (!empty($GLOBALS['PARTNER_DEMO'])): ?>

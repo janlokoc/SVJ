@@ -44,7 +44,7 @@
   <?php foreach ((array) ($GLOBALS['EXT_SETTINGS'] ?? []) as $extSettings): /* části modulů s vlastním formulářem (app/ext/*_lib.php: $GLOBALS['EXT_SETTINGS'][] = šablona), záložka Dům */ ?><div class="set-part" data-group="dum"><?php require $extSettings; ?></div><?php endforeach ?>
   <?= house_set_form_open('vzhled', true) ?>
     <p class="h-small">Barva webu</p>
-    <?php $lookFree = plan_managed() && !plan_has('sablony'); if ($lookFree): ?><p class="callout">V edici <?= e(EDITIONS[plan_edition()]) ?> má web barvu Les. Dalších devět barev a vlastní logo jsou od edice Standard – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('sablony') === 'available' ? 'vyzkoušejte je na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'zkouška už skončila, přejděte na Standard' ?></a>.</p><?php endif ?>
+    <?php $lookFree = plan_managed() && !plan_has('sablony'); if ($lookFree): ?><p class="callout">V edici <?= e(EDITIONS[plan_edition()]) ?> má web barvu Les. <?php if (!shop_shown()): ?>Dalších devět barev a vlastní logo jsou od edice Standard.<?php else: ?>Dalších devět barev a vlastní logo jsou od edice Standard – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('sablony') === 'available' ? 'vyzkoušejte je na ' . PLAN_TRIAL_DAYS . ' dní zdarma' : 'zkouška už skončila, přejděte na Standard' ?></a>.<?php endif ?></p><?php endif ?>
     <div class="look-picker" role="radiogroup" aria-label="Barva webu">
       <?php foreach (LOOKS as $k => $label): ?>
         <label class="look look-<?= $k ?>" data-look="<?= $k ?>"><input type="radio" name="site_look" value="<?= $k ?>"<?= site_look_used() === $k ? ' checked' : '' ?><?= $lookFree && $k !== 'les' ? ' disabled' : '' ?>><span class="look-swatch" aria-hidden="true"><i></i><i></i></span><span><?= e($label) ?></span></label>
@@ -117,17 +117,17 @@
     <div class="ai-models" id="ai-model">
       <p><strong>Který model AI používat</strong> – liší se kvalitou textu a cenou. Každé použití AI se platí z kreditu služeb podle zvoleného modelu; platíte jen to, co opravdu použijete.</p>
       <div class="table-wrap"><table class="table ai-model-table" data-no-tools>
-        <thead><tr><th>Model</th><th>Na co se hodí</th><th>Čeština</th><th>Rychlost</th><th>Běžné použití*</th></tr></thead>
+        <thead><tr><th>Model</th><th>Na co se hodí</th><th>Čeština</th><th>Rychlost</th><?php if (shop_shown()): ?><th>Běžné použití*</th><?php endif ?></tr></thead>
         <tbody><?php foreach (AI_MODELS as $mid => [$mname, , , , $mcmp]): ?>
           <tr><td data-label="Model"><label class="check"><input type="radio" name="ai_model" value="<?= e($mid) ?>"<?= $aiCur === $mid ? ' checked' : '' ?>> <span><strong><?= e($mname) ?></strong></span></label></td>
-            <td data-label="Na co se hodí"><?= e($mcmp['use']) ?></td><td data-label="Čeština"><?= e($mcmp['czech']) ?></td><td data-label="Rychlost"><?= e($mcmp['speed']) ?></td>
-            <td data-label="Běžné použití">asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid), 2))) ?> Kč</td></tr>
+            <td data-label="Na co se hodí"><?= e($mcmp['use']) ?></td><td data-label="Čeština"><?= e($mcmp['czech']) ?></td><td data-label="Rychlost"><?= e($mcmp['speed']) ?></td><?php if (shop_shown()): ?>
+            <td data-label="Běžné použití">asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid), 2))) ?> Kč</td><?php endif ?></tr>
         <?php endforeach ?></tbody>
       </table></div>
-      <p class="hint">* Orientačně za jedno běžné použití (krátké oznámení nebo úprava textu) z kreditu služeb, bez DPH. Dlouhý zápis ze shromáždění stojí zhruba 5–10× víc.  Nevíte-li, zvolte Vyvážený – model můžete kdykoli změnit.</p>
+      <p class="hint"><?php if (shop_shown()): ?>* Orientačně za jedno běžné použití (krátké oznámení nebo úprava textu) z kreditu služeb, bez DPH. Dlouhý zápis ze shromáždění stojí zhruba 5–10× víc. <?php endif ?> Nevíte-li, zvolte Vyvážený – model můžete kdykoli změnit.</p>
     </div>
     <?php endif ?>
-    <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredit služeb: <strong>' . $aiCred . '&nbsp;Kč</strong>' : '' ?><?= platform_enabled() ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dobít kredit služeb</a>' : '' ?> · <a href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI</a></p>
+    <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredit služeb: <strong>' . $aiCred . '&nbsp;Kč</strong>' : '' ?><?= platform_enabled() && shop_shown() ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dobít kredit služeb</a>' : '' ?> · <a href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI</a></p>
   <?= house_set_form_close('ai', $saved) ?>
   <?php endif ?>
   <?= house_set_form_open('gdpr') ?>
@@ -140,9 +140,9 @@
     <h2>Úložiště dokumentů</h2>
     <p>Využito <strong><?= number_format($stUsed, 0, ',', "\u{a0}") ?> MB<?= $stLimit ? ' z ' . number_format($stLimit, 0, ',', "\u{a0}") . ' MB' : '' ?></strong><?= $stLimit ? ' (' . $stPct . ' %)' : ' – bez omezení' ?> · <?= $stFiles ?> <?= $stFiles === 1 ? 'soubor' : ($stFiles >= 2 && $stFiles <= 4 ? 'soubory' : 'souborů') ?> (dokumenty a přílohy závad).</p>
     <?php if ($stLimit): ?><progress class="bar bar-wide" value="<?= min($stUsed, $stLimit) ?>" max="<?= $stLimit ?>"></progress><?php endif ?>
-    <?php if ($stLimit && $stPct >= 100): ?><p><strong>Úložiště je plné.</strong> Další soubory nepůjdou nahrát, dokud neuvolníte místo nebo úložiště nezvětšíte. Web běží dál a nic se nemaže.</p>
+    <?php if ($stLimit && $stPct >= 100): ?><p><strong>Úložiště je plné.</strong> Další soubory nepůjdou nahrát, dokud neuvolníte místo<?= shop_shown() ? ' nebo úložiště nezvětšíte' : '' ?>. Web běží dál a nic se nemaže.</p>
     <?php elseif ($stLimit && $stPct >= 80): ?><p><strong>Místo dochází.</strong> Zbývá <?= max(0, $stLimit - $stUsed) ?> MB.</p><?php endif ?>
-    <?php if ($stLimit && $hasBilling): ?><p class="actions"><a class="btn<?= $stPct >= 80 ? '' : ' btn-small btn-ghost' ?>" href="<?= url('/admin/predplatne') ?>#uloziste">Přikoupit úložiště navíc</a>
+    <?php if ($stLimit && $hasBilling && shop_shown()): ?><p class="actions"><a class="btn<?= $stPct >= 80 ? '' : ' btn-small btn-ghost' ?>" href="<?= url('/admin/predplatne') ?>#uloziste">Přikoupit úložiště navíc</a>
       <?php if (plan_edition() !== 'premium'): ?><a class="btn btn-small btn-ghost" href="<?= url('/admin/predplatne') ?>#edice">Vyšší edice s větším úložištěm</a><?php endif ?></p><?php endif ?>
     <?php if ($stExternal = (int) val('SELECT COUNT(*) FROM documents WHERE filename IS NULL AND external_url IS NOT NULL')): ?><p class="callout"><strong>Starý web zatím nerušte.</strong> <?= $stExternal ?> dokumentů je pořád jen odkazem na soubory na starém webu (proto se do úložiště nepočítají). Stáhněte je sem na <a href="<?= url('/admin') ?>">přehledu administrace</a> (Převod souborů ze starého webu), nebo nám napište a stáhneme je za Vás.</p><?php endif ?>
     <p class="actions"><a class="btn btn-small btn-ghost" href="<?= url('/admin/uvolnit-misto') ?>">Uvolnit místo</a></p>

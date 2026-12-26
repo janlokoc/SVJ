@@ -122,7 +122,7 @@ function apns_user_ids(): array
  */
 function apns_badge_seen(int $n): void
 {
-    if (!preg_match('~SpolecnyWebApp/[\d.]+ \(ios\)~', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) || empty($_SESSION['uid']) || !empty($GLOBALS['DEMO'])) {
+    if (app_shell() !== 'ios' || empty($_SESSION['uid']) || !empty($GLOBALS['DEMO'])) {
         return;
     }
     $_SESSION['apns_badge'] = $n;   // aplikace se může přihlásit k upozorněním až po načtení stránky

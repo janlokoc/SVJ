@@ -221,8 +221,8 @@ function hybrid_event_check(array $post, int $eventId = 0): array
     }
     [$errors, $d] = hybrid_event_input($post);
     if (!$errors && $d['form'] !== 'prezencni' && hybrid_credit_missing($eventId)) {
-        $errors[] = 'Online nebo hybridní shromáždění stojí v edici ' . EDITIONS[plan_edition()] . ' '
-            . credit_money(hybrid_price_h()) . ' bez DPH a platí se z kreditu služeb (zůstatek ' . credit_money(credit_balance_h(TENANT)) . '). Dobijte kredit v části Kredit služeb, nebo zvolte prezenční formu.'
+        $errors[] = shop_text('Online nebo hybridní shromáždění stojí v edici ' . EDITIONS[plan_edition()] . ' '
+            . credit_money(hybrid_price_h()) . ' bez DPH a platí se z kreditu služeb (zůstatek ' . credit_money(credit_balance_h(TENANT)) . '). Dobijte kredit v části Kredit služeb, nebo zvolte prezenční formu.')
 ;
     }
     return $errors;

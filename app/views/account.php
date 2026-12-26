@@ -42,7 +42,7 @@
             <form method="post" action="<?= url('/push/odhlasit') ?>" class="inline-form" data-confirm="Vypnout upozornění na všech zařízeních?"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Vypnout všude</button></form>
           </div>
         <?php endif ?>
-        <p class="hint"><a href="<?= url('/napoveda/upozorneni-do-telefonu') ?>">Jak si web přidat na plochu a zapnout upozornění</a></p>
+        <?php if (app_shell() === ''): ?><p class="hint"><a href="<?= url('/napoveda/upozorneni-do-telefonu') ?>">Jak si web přidat na plochu a zapnout upozornění</a></p><?php endif ?>
       <?php endif ?>
     </div>
   </section>

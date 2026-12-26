@@ -481,7 +481,8 @@ function daily_tasks_schedule(?int $hour = null, ?bool $cronHealthy = null, ?boo
         return 'cron';
     }
     if (!function_exists('fastcgi_finish_request')) {   // hosting bez PHP-FPM (cgi-fcgi): odpověď nejde odeslat dřív
-        function_exists('slow_log_bg') ? slow_log_bg('denni-ulohy', fn() => daily_tasks($cronRequest ? 8.0 : 2.0)) : daily_tasks($cronRequest ? 8.0 : 2.0);
+        $run = fn() => app_shell_off(fn() => daily_tasks($cronRequest ? 8.0 : 2.0));
+        function_exists('slow_log_bg') ? slow_log_bg('denni-ulohy', $run) : $run();
         return 'now';
     }
     register_shutdown_function(function () {
@@ -492,7 +493,7 @@ function daily_tasks_schedule(?int $hour = null, ?bool $cronHealthy = null, ?boo
         ignore_user_abort(true);
         @set_time_limit(120);
         try {
-            daily_tasks(8.0);
+            app_shell_off(fn() => daily_tasks(8.0));
         } catch (Throwable $e) {
             error_log('SVJ web, denní úlohy: ' . $e->getMessage());
         }

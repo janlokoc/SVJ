@@ -224,6 +224,9 @@ if ($PATH === '/pokracovat' && $METHOD === 'GET') {
     render('partner/continue', ['title' => 'Pokračujeme do domu', 'go' => url($go), 'house' => $goHouse ? (string) $goHouse['name'] : '', 'refreshTo' => url($go)]);
     exit;
 }
+if (shop_partner_blocked($PATH)) {   // aplikace pro iPhone: platba služby jen v prohlížeči
+    shop_page('Fakturace za službu', 'Platby za službu spravujete v partnerském portálu v prohlížeči.', ['/prehled', 'Zpět na přehled']);
+}
 if ($METHOD === 'POST' && $PATH === '/odhlaseni') {
     $plog('odhlášení');
     $logout();

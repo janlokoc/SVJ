@@ -146,7 +146,7 @@ function stitky_save(int $id, array $in): int|string
         return $id;
     }
     if (!stitky_can_add()) {
-        return 'Edice ' . EDITIONS[plan_edition()] . ' má jednu šablonu štítků. Upravte stávající, nebo pro další šablony přejděte na edici Standard.';
+        return shop_text('Edice ' . EDITIONS[plan_edition()] . ' má jednu šablonu štítků. Upravte stávající, nebo pro další šablony přejděte na edici Standard.');
     }
     q('INSERT INTO label_templates (name, data, created_at) VALUES (?,?,?)', [$t['name'], $data, date('Y-m-d H:i:s')]);
     return (int) db()->lastInsertId();

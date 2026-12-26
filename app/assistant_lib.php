@@ -417,7 +417,7 @@ function assistant_noai_reason(string $reason, bool $admin): string
         return 'Dům tento měsíc vyčerpal svůj limit použití AI; obnoví se prvního dne příštího měsíce.';
     }
     return $admin
-        ? 'Dům nemá kredit služeb, ze kterého se odpovědi pomocí AI platí. Dobijete ho v Administraci → Kredit služeb.'
+        ? 'Dům nemá kredit služeb, ze kterého se odpovědi pomocí AI platí.' . (shop_shown() ? ' Dobijete ho v Administraci → Kredit služeb.' : '')
         : 'Dům teď nemá kredit, ze kterého se odpovědi pomocí AI platí – o dobití rozhoduje výbor.';
 }
 
