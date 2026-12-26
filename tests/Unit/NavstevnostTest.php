@@ -41,6 +41,55 @@ final class NavstevnostTest extends TestCase
         $this->assertFalse(visit_countable('GET', '/Neco?x', $ua));
     }
 
+    /** Započítá se jen podepsaná stránka ohlášená prohlížečem; roboti, provozovatel, chybové stránky a vymyšlené adresy ne. */
+    public function testBrowserReportsTheVisit(): void
+    {
+        $server = $_SERVER;
+        $keep = pset('visit_clean_from');
+        visitors_schema();
+        signup_stats_schema();
+        pq('DELETE FROM site_visitors');
+        pq("DELETE FROM signup_stats WHERE kind = 'k1:otevreni'");
+        try {
+            pset_save('visit_clean_from', '');
+            $_SERVER['HTTP_HOST'] = 'spolecnyweb.cz';
+            $_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1';
+            $attrs = visit_attrs('GET', '/cenik');
+            $this->assertStringContainsString('data-visit-page="/cenik" data-visit-sign="' . visit_sign('/cenik') . '"', $attrs);
+            $this->assertSame('', visit_attrs('GET', '/cenik', 404), 'neexistující stránka');
+            $this->assertSame('', visit_attrs('POST', '/registrace'), 'odeslaný formulář');
+            $this->assertSame(0, visits_summary(30)['total'], 'samotné vykreslení se nepočítá');
+
+            $post = ['p' => '/cenik', 's' => visit_sign('/cenik'), 'r' => 'https://www.lide.cz/', 'u' => ''];
+            $this->assertTrue(visit_beacon($post));
+            $this->assertFalse(visit_beacon(['s' => visit_sign('/')] + $post), 'podpis jiné stránky');
+            $this->assertFalse(visit_beacon(['p' => ['x']] + $post));
+            $this->assertFalse(visit_beacon([]));
+            $this->assertTrue(visit_beacon(['p' => '/registrace', 's' => visit_sign('/registrace'), 'r' => 'https://spolecnyweb.cz/cenik', 'u' => '']));
+            $_SERVER['HTTP_USER_AGENT'] = 'Googlebot/2.1';
+            $this->assertFalse(visit_beacon($post), 'robot');
+            $s = visits_summary(30);
+            $this->assertSame(2, $s['total']);
+            $this->assertSame(['lide.cz'], array_column($s['sources'], 'source'));
+            $this->assertSame([1, 1], [(int) pq('SELECT COUNT(*) FROM site_visitors')->fetchColumn(), (int) pq('SELECT MAX(step) FROM site_visitors')->fetchColumn()], 'jeden člověk, otevřel registraci');
+            $this->assertSame(1, (int) pq("SELECT SUM(n) FROM signup_stats WHERE kind = 'k1:otevreni'")->fetchColumn());
+
+            // Čistá čísla začínají zítřkem; pak trychtýř starší dny s roboty vynechá.
+            $this->assertSame(date('Y-m-d', strtotime('+1 day')), pset('visit_clean_from'));
+            $this->assertSame('', visit_clean_since());
+            visit_record('/', 'přímo', date('Y-m-d', strtotime('-5 day')));
+            $this->assertSame(2, visits_funnel(30)['steps'][0]['n']);
+            pset_save('visit_clean_from', date('Y-m-d', strtotime('-1 day')));
+            $this->assertSame(1, visits_funnel(30)['steps'][0]['n']);
+            $this->assertSame(date('Y-m-d', strtotime('-1 day')), visits_summary(30)['clean_since']);
+        } finally {
+            $_SERVER = $server;
+            pset_save('visit_clean_from', $keep);
+            pq('DELETE FROM site_visitors');
+            pq('DELETE FROM signup_stats');
+        }
+    }
+
     public function testSummaryAggregatesWithoutPersonalData(): void
     {
         $today = date('Y-m-d');
@@ -81,7 +130,12 @@ final class NavstevnostTest extends TestCase
     public function testHookedIntoPublicSiteAndConsoleMenu(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertStringContainsString('visit_track($METHOD, $PATH)', (string) file_get_contents($root . '/app/platform_site.php'));
+        $this->assertStringContainsString('<body class="lp"<?= visit_attrs(', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
+        $index = (string) file_get_contents($root . '/index.php');
+        $this->assertLessThan(strpos($index, 'session_save_path('), strpos($index, 'visit_beacon($_POST)'), 'hlášení návštěvy nezakládá relaci');
+        $js = (string) file_get_contents($root . '/assets/app.js');
+        $this->assertStringContainsString('navigator.webdriver', $js, 'prohlížeč ovládaný programem se nehlásí');
+        $this->assertStringContainsString("credentials: 'omit'", $js, 'bez cookies');
         $this->assertSame('statistiky', console_current('/navstevnost')[0]);
     }
 

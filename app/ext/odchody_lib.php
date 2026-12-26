@@ -18,11 +18,11 @@ const SIGNUP_ERRORS = [
 const SIGNUP_DEMO_ROLES = ['host' => 'jako návštěvník', 'resident' => 'jako obyvatel', 'admin' => 'jako výbor'];
 /**
  * Krok 1 registrace (návrh #57): kde lidé v „Najděte své SVJ“ končí. Jen součty za den (signup_stats „k1:…“),
- * bez hledaného textu a bez IČO. Otevření, hledání a jeho výsledek, výběr SVJ a odkaz pro výbor počítá server;
+ * bez hledaného textu a bez IČO. Otevření přijde s návštěvou (visit_beacon), hledání, náhled, výběr SVJ a odkaz pro výbor počítá server;
  * „Moje SVJ v rejstříku není“ a „Teď ne“ (jen rozbalí část stránky) pošle prohlížeč (POST /registrace/krok1 s CSRF).
  */
 const SIGNUP_STEP1 = ['otevreni' => 'Otevřeli krok 1', 'hledani' => 'Odeslali hledání', 'nic' => 'Hledání bez výsledku', 'chyba' => 'Chyba nebo nedostupnost ARES',
-    'vyber' => 'Klepli na nalezené SVJ', 'rucne' => 'Moje SVJ v rejstříku není', 'ted-ne' => 'Teď ne', 'pro-vybor' => 'Pošlete mu odkaz na ukázku'];
+    'nahled' => 'Viděli náhled svého domu', 'vyber' => 'Potvrdili svůj dům', 'rucne' => 'Moje SVJ v rejstříku není', 'ted-ne' => 'Teď ne', 'pro-vybor' => 'Pošlete mu odkaz na ukázku'];
 /** Události kroku 1, které hlásí prohlížeč (ostatní pozná server sám). */
 const SIGNUP_STEP1_BEACON = ['rucne', 'ted-ne'];
 /** Nejvýš tolik kontaktů z formuláře za den (ochrana proti zaplavení Obchodu a e-mailu). */
@@ -75,6 +75,22 @@ function signup_step1_ares(array $res): void
         signup_stat('k1:nic');
     } elseif (empty($res['ok']) && in_array($reason, ['neodpovida', 'limit'], true)) {
         signup_stat('k1:chyba');
+    }
+}
+/**
+ * Náhled domu v kroku 1. $direct = člověk zadal rovnou IČO, hledání v ARES tedy neproběhlo a počítá se tady.
+ * Dům, který už web má, náhled nemá (exists).
+ */
+function signup_step1_preview(array $preview, bool $direct, string $ua): void
+{
+    if ($ua === '' || preg_match(VISIT_BOTS, $ua)) {
+        return;
+    }
+    if ($direct) {
+        signup_step1_ares(['ok' => !empty($preview['ok']), 'reason' => !empty($preview['ok']) ? '' : 'nenalezeno']);
+    }
+    if (!empty($preview['ok']) && empty($preview['exists'])) {
+        signup_stat('k1:nahled');
     }
 }
 /** Událost z prohlížeče: jen známé a jen od člověka (roboti a prázdný prohlížeč se nepočítají). */

@@ -110,7 +110,24 @@ function ares_by_ico(string $raw, bool $firm = false): array
     return ['ok' => true, 'subject' => $subject, 'warning' => $subject['closed'] ? 'Podle ARES tento subjekt zanikl.' : (!$firm && !$subject['svj'] ? 'Podle ARES to není společenství vlastníků jednotek – zkontrolujte IČO.' : '')];
 }
 
-/** Podle části názvu nebo ulice, jen mezi SVJ ($firm = mezi všemi firmami, např. správcovskými). Vrací až $limit nalezených. */
+/**
+ * Rozdělí zadání „Husova 1022, Louny“ na ulici, číslo domu a obec; bez čísla domu vrací null.
+ * Číslo na začátku („28. října 12“, „17. listopadu“) patří k názvu ulice.
+ */
+function ares_split_address(string $q): ?array
+{
+    $q = trim((string) preg_replace('/[\s,;]+/u', ' ', preg_replace('/\b(č\.\s*p\.|čp\.|č\.\s*o\.)\s*/iu', '', $q)));
+    if (!preg_match('~^(.*?\p{L}{2,}\.?)\s+(\d{1,5}\p{L}?(?:\s?[/-]\s?\d{1,5}\p{L}?)?)(?:\s+(.+))?$~u', $q, $m)) {
+        return null;
+    }
+    return ['street' => $m[1], 'number' => (string) preg_replace('/\s+/', '', $m[2]), 'town' => trim($m[3] ?? '')];
+}
+
+/**
+ * Podle názvu nebo adresy, jen mezi SVJ ($firm = mezi všemi firmami podle názvu, např. správcovskými). Vrací až $limit nalezených.
+ * Název SVJ často číslo domu ani obec nenese, sídlo ano – hledá se proto v obojím a výsledky se spojí (12/2026: na vzorku
+ * 32 SVJ našlo hledání jen v názvu s číslem domu 19 z nich). 'loose' = přesné číslo se nenašlo, nabízí se SVJ v téže ulici.
+ */
 function ares_search(string $query, int $limit = 8, bool $firm = false): array
 {
     $query = trim(preg_replace('/\s+/u', ' ', $query));
@@ -120,24 +137,64 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
         return ['ok' => false, 'reason' => 'kratky', 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu' . ($firm ? '.' : ' či ulice.')];
     }
     $base = ['start' => 0, 'pocet' => $limit] + ($firm ? [] : ['pravniForma' => [ARES_SVJ_FORM]]);
-    $data = [];
-    // „Zahradní Brno“ (12/2026): obec v názvu SVJ často není, ale je v sídle. Poslední slovo se proto nejdřív hledá v adrese
-    // sídla (filtr ARES sidlo.textovaAdresa) a zbytek v názvu; když to nic nenajde, hledá se celý text v názvu jako dřív.
-    if (!$firm && preg_match('/^(.{3,}?)\s+(\p{L}[\p{L}-]+)$/u', $needle, $split)) {
-        $data = ares_request('/ekonomicke-subjekty/vyhledat', ['obchodniJmeno' => $split[1], 'sidlo' => ['textovaAdresa' => $split[2]]] + $base);
+    $found = [];   // IČO => subjekt, v pořadí nálezu
+    $total = 0;
+    $down = false;
+    // Jeden dotaz na ARES; nalezené přidá k předchozím. Neodpoví-li ARES, další dotazy se neposílají (jen by se čekalo).
+    $ask = function (array $filter) use ($base, &$found, &$total, &$down): void {
+        if ($down) {
+            return;
+        }
+        $data = ares_request('/ekonomicke-subjekty/vyhledat', $filter + $base);
+        if ($data === null) {
+            $down = true;
+            return;
+        }
+        foreach ($data['ekonomickeSubjekty'] ?? [] as $row) {
+            $s = ares_subject($row);
+            if (!$s['closed']) {
+                $found[$s['ico']] ??= $s;
+            }
+        }
+        $total = max($total, (int) ($data['pocetCelkem'] ?? 0));
+    };
+    $seat = fn(string $text) => ['sidlo' => ['textovaAdresa' => $text]];
+    $loose = false;
+    $addr = $firm ? null : ares_split_address($needle);
+    if ($addr !== null) {
+        $ask($seat(trim($addr['street'] . ' ' . $addr['number'] . ' ' . $addr['town'])));
+        if ($addr['town'] !== '') {
+            $ask(['obchodniJmeno' => $addr['street'] . ' ' . $addr['number']] + $seat($addr['town']));
+        }
+        if (!$found || $addr['town'] === '') {
+            $ask(['obchodniJmeno' => $needle]);
+        }
+        if (!$found && $addr['town'] !== '') {   // překlep v čísle nebo jiné číslo v rejstříku: aspoň táž ulice
+            $ask(['obchodniJmeno' => $addr['street']] + $seat($addr['town']));
+            $ask($seat($addr['street'] . ' ' . $addr['town']));
+            $loose = (bool) $found;
+        }
+    } elseif (!$firm && preg_match('/^(.{3,}?)[\s,]+(\p{L}[\p{L}-]+)$/u', $needle, $split)) {
+        // „Zahradní Brno“: ulice v názvu a obec v sídle, k tomu SVJ, která mají ulici i obec jen v sídle.
+        $ask(['obchodniJmeno' => $split[1]] + $seat($split[2]));
+        if (count($found) < $limit) {
+            $ask($seat($split[1] . ' ' . $split[2]));
+        }
+        if (!$found) {
+            $ask(['obchodniJmeno' => $needle]);
+        }
+    } else {
+        $ask(['obchodniJmeno' => $needle]);
     }
-    if ($data !== null && empty($data['ekonomickeSubjekty'])) {   // null = ARES neodpovídá, druhý dotaz by jen čekal
-        $data = ares_request('/ekonomicke-subjekty/vyhledat', ['obchodniJmeno' => $needle] + $base);
-    }
-    if ($data === null) {
+    if (!$found && $down) {
         return ['ok' => false, 'reason' => 'neodpovida', 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
     }
-    $list = array_map('ares_subject', $data['ekonomickeSubjekty'] ?? []);
-    $list = array_values(array_filter($list, fn($s) => !$s['closed']));
-    if (!$list) {
-        return ['ok' => false, 'reason' => 'nenalezeno', 'error' => 'V ARES jsme nenašli ' . ($firm ? 'žádnou firmu' : 'žádné SVJ') . ' s „' . $needle . '“ v názvu. Zkuste IČO nebo jinou část názvu.'];
+    if (!$found) {
+        return ['ok' => false, 'reason' => 'nenalezeno', 'error' => $firm ? 'V ARES jsme nenašli žádnou firmu s „' . $needle . '“ v názvu. Zkuste IČO nebo jinou část názvu.'
+            : 'V rejstříku jsme nenašli žádné SVJ podle „' . $needle . '“. Zkuste IČO, nebo jen ulici a obec.'];
     }
-    return ['ok' => true, 'results' => $list, 'total' => (int) ($data['pocetCelkem'] ?? count($list))];
+    $list = array_slice(array_values($found), 0, $limit);
+    return ['ok' => true, 'results' => $list, 'total' => max($total, count($found))] + ($loose ? ['loose' => true] : []);
 }
 
 /** Dotaz z formuláře: IČO, nebo text k hledání. Výsledek jako JSON pro skript ve formuláři. */
@@ -145,7 +202,7 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
 function ares_lookup(string $q, bool $firm = false): array
 {
     $digits = preg_replace('/\s+/', '', $q);
-    return preg_match('/^\d{6,8}$/', $digits) ? ares_by_ico($digits, $firm) : ares_search($q, 8, $firm);
+    return preg_match('/^\d{6,8}$/', $digits) ? ares_by_ico($digits, $firm) : ares_search($q, $firm ? 8 : 12, $firm);
 }
 function ares_lookup_json(string $q, bool $firm = false, ?array $res = null): void
 {

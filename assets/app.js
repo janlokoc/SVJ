@@ -1294,7 +1294,7 @@ document.querySelectorAll('[data-asst]').forEach((box) => {
 // Vyhledání společenství v ARES při zakládání webu: IČO načte rovnou, část názvu nabídne seznam SVJ.
 // S data-ares-submit (registrace, zpráva pro výbor – 12/2026) výběr SVJ formulář rovnou odešle: Enter a klepnutí stačí.
 const aresFoundText = (total, shown, firm) => total > shown
-  ? `Nalezeno ${total} ${firm ? 'firem' : 'SVJ'}. Zobrazeno prvních ${shown} z ${total} – ${firm ? 'upřesněte název' : 'přidejte obec, např. Zahradní Brno'}.`
+  ? `Nalezeno ${total} ${firm ? 'firem' : 'SVJ'}. Zobrazeno prvních ${shown} z ${total} – ${firm ? 'upřesněte název' : 'přidejte číslo domu a obec, např. Zahradní 12, Brno'}.`
   : (firm ? `Nalezeno ${total}. Vyberte firmu:` : `Nalezeno ${total} SVJ. Klepněte na své:`);
 document.querySelectorAll('[data-ares]').forEach((box) => {
   const form = box.closest('form'), q = box.querySelector('[data-ares-q]'), go = box.querySelector('[data-ares-go]');
@@ -1392,9 +1392,10 @@ document.querySelectorAll('[data-try]').forEach((form) => {
   const KEY = 'svj-nahled-domu', DAY = 86400000;
   const remember = (d) => { try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), q: q.value.trim(), d })); } catch (e) { /* bez úložiště se jen nepamatuje */ } };
   const forget = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nic */ } };
-  const preview = async (ico) => {
+  const add = (u, params) => u + (u.includes('?') ? '&' : '?') + new URLSearchParams(params);
+  const preview = async (ico, direct) => {
     say('Načítám údaje z rejstříku…');
-    const d = await get(form.dataset.try + '?ico=' + encodeURIComponent(ico));
+    const d = await get(add(form.dataset.try, direct ? { ico, primo: '1' } : { ico }));
     if (!d.ok) { box.hidden = true; forget(); say(d.error || 'Údaje se nepodařilo načíst.', true); return; }
     show(d);
     if (!d.exists) remember(d);
@@ -1409,16 +1410,19 @@ document.querySelectorAll('[data-try]').forEach((form) => {
       say('Naposledy jste si prohlíželi tento dům. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
     } catch (e) { forget(); }
   };
-  restore();
+  // Kurzor do pole jen s myší a bez posunu stránky: na telefonu by autofocus odsunul nadpis a vysvětlení mimo obrazovku.
+  const first = form.querySelector('[data-try-focus]');
+  if (first && matchMedia('(hover: hover) and (pointer: fine)').matches) first.focus({ preventScroll: true });
+  if ('tryNow' in form.dataset) setTimeout(() => run(), 0); else restore();   // text z formuláře dole na úvodu se rovnou hledá
   addEventListener('pageshow', (e) => { if (e.persisted) restore(); });
   const run = async () => {
     const text = q.value.trim(); if (!text) { q.focus(); return; }
     go.disabled = true;
     try {
       const digits = text.replace(/\s+/g, '');
-      if (/^\d{6,8}$/.test(digits)) { await preview(digits); return; }
+      if (/^\d{6,8}$/.test(digits)) { await preview(digits, true); return; }
       say('Hledám v ARES…');
-      const d = await get(form.dataset.trySearch + '?q=' + encodeURIComponent(text));
+      const d = await get(add(form.dataset.trySearch, { q: text }));
       if (!d.ok || !d.results) { list.hidden = true; box.hidden = true; say(d.error || 'Nic jsme nenašli. Zkuste IČO.', true); return; }
       if (d.results.length === 1) { await preview(d.results[0].ico); return; }
       list.replaceChildren(); list.hidden = false; box.hidden = true;
@@ -1431,7 +1435,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
         b.addEventListener('click', async () => { try { await preview(s.ico); } catch (e) { say('Rejstřík se teď nepodařilo zastihnout. Zkuste to za chvíli.', true); } });
         li.append(b); list.append(li);
       });
-      say(aresFoundText(d.total || d.results.length, d.results.length, false));
+      say((d.loose ? 'Přesné číslo domu jsme nenašli, tohle jsou SVJ ve stejné ulici. ' : '') + aresFoundText(d.total || d.results.length, d.results.length, false));
     } catch (e) { say('Rejstřík se teď nepodařilo zastihnout. Zkuste to za chvíli.', true); }
     finally { go.disabled = false; }
   };
@@ -1448,7 +1452,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
   if (!ico) return;
   document.querySelectorAll('a[href]').forEach((a) => {
     let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
-    if (u.origin !== location.origin || !['/registrace', '/registrace/pro-vybor'].includes(u.pathname) || u.search) return;
+    if (u.origin !== location.origin || !['/registrace', '/registrace/pro-vybor'].includes(u.pathname) || u.search || a.closest('[data-keep-link]')) return;   // „Jiný dům“ vede na nové hledání
     u.searchParams.set('ico', ico); a.setAttribute('href', u.pathname + u.search + u.hash);
   });
 })();
@@ -2660,4 +2664,26 @@ document.querySelectorAll('[data-who]').forEach((box) => {
   };
   window.addEventListener('hashchange', openTarget);
   openTarget();
+})();
+
+// Pole ve schovaném panelu registrace, které prohlížeč při odeslání odmítne (adresa webu): panel se ukáže, ať je chyba vidět.
+document.addEventListener('invalid', (e) => { const p = e.target.closest('.signup-panel'); if (p) p.classList.add('is-open'); }, true);
+
+// Návštěvnost webu služby: stránku započítá až prohlížeč člověka – po sekundě zobrazení nebo při prvním doteku. Prohlížeč
+// ovládaný programem (roboti, naši agenti) se nehlásí. Bez cookies, nic se neukládá (app/ext/navstevnost_lib.php).
+(() => {
+  const b = document.body.dataset;
+  if (!b.visit || navigator.webdriver || !window.fetch) return;
+  const events = ['pointerdown', 'keydown', 'touchstart'];
+  let timer = 0, done = false;
+  const send = () => {
+    if (done) return; done = true; clearTimeout(timer);
+    events.forEach((n) => removeEventListener(n, send, true));
+    fetch(b.visit, { method: 'POST', credentials: 'omit', keepalive: true, body: new URLSearchParams({ p: b.visitPage, s: b.visitSign,
+      r: document.referrer.split(/[?#]/)[0], u: new URLSearchParams(location.search).get('utm_source') || '' }) }).catch(() => {});
+  };
+  const wait = () => { clearTimeout(timer); if (!done && document.visibilityState === 'visible') timer = setTimeout(send, 1000); };
+  events.forEach((n) => addEventListener(n, send, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', wait);
+  wait();
 })();

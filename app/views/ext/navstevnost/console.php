@@ -1,7 +1,7 @@
 <?php /* Návštěvnost webu služby: $days, $v (visits_summary) */
 $srcLabel = 'visit_source_label'; $p ??= visitors_summary($days); $links ??= campaign_list($days); $nfp = fn($n) => number_format((float) $n, 0, ',', ' '); $lidi = fn(int $n) => $n === 1 ? 'člověk' : ($n >= 2 && $n <= 4 ? 'lidé' : 'lidí'); ?>
 <div class="wrap page">
-  <?php $statsLead = 'Kolik lidí přišlo na web služby, odkud, co si prohlédli a jak daleko došli v registraci; níže zvlášť používání webů jednotlivých domů. Bez cookies: návštěvu jednoho dne poznáme podle anonymního otisku, který se každý den mění, IP adresy se neukládají. Roboti a Vaše vlastní návštěvy se nepočítají.'; $statsDays = $days; $statsPath = '/navstevnost'; require __DIR__ . '/../../platform/_stats_head.php'; ?>
+  <?php $statsLead = 'Kolik lidí přišlo na web služby, odkud, co si prohlédli a jak daleko došli v registraci; níže zvlášť používání webů jednotlivých domů. Bez cookies: návštěvu jednoho dne poznáme podle anonymního otisku, který se každý den mění, IP adresy se neukládají. Roboti a Vaše vlastní návštěvy se nepočítají.' . (($v['clean_since'] ?? '') !== '' ? ' Od ' . cz_date($v['clean_since']) . ' stránku započítá až prohlížeč, ve kterém ji člověk opravdu vidí. Starší dny obsahují i část robotů a našich agentů, cesta k registraci je proto vynechává.' : ''); $statsDays = $days; $statsPath = '/navstevnost'; require __DIR__ . '/../../platform/_stats_head.php'; ?>
   <?php if (!$v['total']): ?><p class="empty">Za zvolené období zatím žádné návštěvy. Počítá se od nasazení počítadla (prosinec 2026).</p><?php else: ?>
   <ul class="stats-kpi">
     <?php if ($p['n']): ?><li><strong><?= $nfp($p['n']) ?></strong> <?= $lidi($p['n']) ?> <small class="muted">(návštěvníci za den)</small></li>
@@ -50,7 +50,7 @@ $srcLabel = 'visit_source_label'; $p ??= visitors_summary($days); $links ??= cam
   <table class="table stats-step1"><thead><tr><th>Co se stalo</th><th class="num">Kolikrát</th></tr></thead><tbody>
     <?php foreach ($k1 as $r): ?><tr><td data-label="Co se stalo"><?= e($r['label']) ?></td><td data-label="Kolikrát" class="num"><?= $nf2($r['n']) ?></td></tr><?php endforeach ?>
   </tbody></table>
-  <p class="hint">Jen součty, bez hledaného textu a bez IČO. „Odeslali hledání“ zahrnuje i hledání bez výsledku a s chybou ARES; výběr nalezeného SVJ se počítá při odeslání kroku. Počítá se od 24. 12. 2026.</p>
+  <p class="hint">Jen součty, bez hledaného textu a bez IČO. „Odeslali hledání“ zahrnuje i hledání bez výsledku a s chybou ARES; „Potvrdili svůj dům“ je klepnutí na tlačítko pod náhledem domu. Počítá se od 24. 12. 2026.</p>
   <?php endif ?>
   <?php if ($o['reasons']): ?><p><strong>Co lidi zastavilo:</strong> <?= e(implode(' · ', array_map(fn($r) => $r['label'] . ' ' . $r['n'] . '×', $o['reasons']))) ?></p><?php endif ?>
   <?php if ($o['texts']): ?><details><summary>Co k tomu napsali (posledních <?= count($o['texts']) ?>)</summary><ul>

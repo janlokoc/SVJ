@@ -14,7 +14,7 @@ if ($METHOD === 'GET' && $PATH === '/bankid/navrat') {
     header('Location: ' . (bankid_relay_url($_GET) ?? platform_url('/')), true, 302);
     exit;
 }
-visit_track($METHOD, $PATH);   // návštěvnost bez cookies a IP adres, jen součty (app/ext/navstevnost_lib.php, konzole → Návštěvnost webu)
+// Návštěvnost bez cookies a IP adres: stránku započítá až prohlížeč člověka (visit_attrs v site_layout.php, app/ext/navstevnost_lib.php).
 $open = pset('signup_open') === '1';
 $signup = $_SESSION['signup'] ?? [];
 // Registrace ve dvou krocích (12/2026): krok Vzhled vypadl – web začne s barvou Les (v edici Zdarma
@@ -277,7 +277,12 @@ if ($PATH === '/registrace/nahled' && $METHOD === 'GET') {
         exit;
     }
     $preview = landing_preview(mb_substr((string) ($_GET['ico'] ?? ''), 0, 20));
-    if (!empty($preview['ok'])) {
+    if (($_GET['z'] ?? '') === 'k1') {   // náhled v kroku 1 registrace: vlastní počítadlo a pokračování poznáme podle z=k1
+        signup_step1_preview($preview, isset($_GET['primo']), (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+        if (!empty($preview['go'])) {
+            $preview['go'] .= '&z=k1';
+        }
+    } elseif (!empty($preview['ok'])) {
         signup_stat('nahled');
     }
     echo json_encode($preview, JSON_UNESCAPED_UNICODE);
@@ -411,15 +416,12 @@ if (isset($steps[$PATH])) {
     if ($METHOD === 'GET' && $step === 1 && isset($_GET['ico']) && is_string($_GET['ico']) && ares_ico((string) preg_replace('/\s+/', '', $_GET['ico'])) !== null && ares_rate_ok()
         && ($fromPreview = landing_preview_signup(mb_substr($_GET['ico'], 0, 20)))) {
         $_SESSION['signup'] = $fromPreview;
-        signup_stat('nahled:registrace');
+        signup_stat(($_GET['z'] ?? '') === 'k1' ? 'k1:vyber' : 'nahled:registrace');
         redirect('/registrace/spravce');
     }
     // Na další krok se nejde dostat bez dokončení předchozího.
     if ($step === 2 && empty($signup['slug'])) {
         redirect('/registrace');
-    }
-    if ($METHOD === 'POST' && $step === 1 && post('full') !== '' && post('ico') !== '') {
-        signup_stat('k1:vyber');   // úřední název vyplní jen výběr z ARES (data-ares-field), ruční zápis ho nemá
     }
     if ($METHOD === 'POST' && $step === 1) {
         // Krok 1 je jen o domě (ARES); adresu webu navrhne krok 2, kde ji jde ještě změnit.
@@ -569,12 +571,12 @@ if (isset($steps[$PATH])) {
     if ($errors) {
         http_response_code(422);
     }
-    if ($METHOD === 'GET' && $step === 1 && visit_countable($METHOD, $PATH, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), $_SERVER, $_SESSION)) {
-        signup_stat('k1:otevreni');   // krok 1 zobrazený člověkem (bez robotů, přednačtení a přihlášeného provozovatele)
-    }
+    // Text z formuláře dole na úvodní stránce (?dum=…), nebo hledání bez skriptu (?ico=ulice): krok 1 ho převezme a rovnou hledá.
+    $find = $METHOD === 'GET' && $step === 1 ? $_GET['dum'] ?? $_GET['ico'] ?? '' : '';
+    $find = is_string($find) ? mb_substr(trim($find), 0, 120) : '';
     // Poslední krok: členové výboru z veřejného rejstříku (jen jméno a funkce), načtené jednou za registraci.
     $officers = $step === 2 ? signup_officers() : [];
-    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'sam']]);
+    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'find' => $find, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'sam']]);
     exit;
 }
 // Rozšíření veřejného webu služby: app/ext/site_*.php (stránka, kterou modul obslouží, skončí exit).

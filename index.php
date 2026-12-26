@@ -136,6 +136,18 @@ if (platform_enabled()) {
     boot_tenant('');
 }
 
+// Návštěva webu služby ohlášená prohlížečem: jen součty, bez relace, cookies a formulářového tokenu (stránku ověřuje podpis).
+if ($IS_PLATFORM && $PATH === '/navsteva' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    try {
+        visit_beacon($_POST);
+    } catch (Throwable $e) {
+        error_log('SVJ web, návštěvnost: ' . $e->getMessage());
+    }
+    http_response_code(204);
+    header('Cache-Control: no-store');
+    exit;
+}
+
 $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
