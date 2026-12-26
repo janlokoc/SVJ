@@ -99,11 +99,12 @@ final class SkriptyTests: XCTestCase, WKScriptMessageHandler, WKNavigationDelega
         v.web.navigationDelegate = self
         v.web.loadHTMLString(stranka, baseURL: URL(string: "https://www.dum.example/"))
         await fulfillment(of: [e], timeout: 30)
-        let posluchac = "window.addEventListener('upozorneni', (e) => { window.stav = e.detail; }); return true;"
+        // Aplikace po otevření stránky hlásí skutečný stav sama a může přijít kdykoli mezi tím, proto se sbírají všechny události.
+        let posluchac = "window.stavy = []; window.addEventListener('upozorneni', (e) => { window.stavy.push(e.detail); }); return true;"
         _ = try await v.web.callAsyncJavaScript(posluchac, arguments: [:], in: nil, contentWorld: .page)
         await v.stavUpozorneni(.zakazano)
-        let stav = try await v.web.callAsyncJavaScript("return window.stav;", arguments: [:], in: nil, contentWorld: .page) as? String
-        XCTAssertEqual(stav, "zakazano")
+        let stavy = try await v.web.callAsyncJavaScript("return window.stavy;", arguments: [:], in: nil, contentWorld: .page) as? [String]
+        XCTAssertTrue(stavy?.contains("zakazano") ?? false, "\(stavy ?? [])")
     }
 
     func testOdhlaseniNejdrivOdebereTelefon() async throws {
