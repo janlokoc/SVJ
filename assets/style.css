@@ -3410,7 +3410,7 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .rzu-more { grid-column: 1 / -1; }
 .rzu-more summary { color: var(--muted); font-size: .9rem; cursor: pointer; }
 .rzu-more-in { display: grid; gap: .6rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin-top: .6rem; }
-#podklady .table + .actions, #vysledek .table + .hint { margin-top: 1rem; }
+#podklady .table + .actions, #podklady .table-wrap + .actions, #vysledek .table + .hint, #vysledek .table-wrap + .hint, #vysledek div:has(> .table) + .hint { margin-top: 1rem; }
 #podklady .actions + .form { margin-top: 1rem; }
 .rzu-inv { margin-top: 1rem; }
 .rzu-check { display: grid; gap: .4rem; padding-left: 1.2rem; margin: .5rem 0 1rem; }

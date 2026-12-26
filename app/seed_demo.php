@@ -373,4 +373,28 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
     $set('modf_fund_mode', 'shares');
     $set('modf_fund_monthly', '38000');
     $set('modf_fund_years', '10');
+
+    // Rozpracovaný výpočet vyúčtování: období skončilo před dvěma měsíci, takže zákonná lhůta 4 měsíců ještě běží.
+    if (function_exists('rzu_ready')) {
+        rzu_ready($pdo);
+        $to = date('Y-m-t', strtotime(substr($today, 0, 7) . '-01 -2 months'));
+        $from = date('Y-m-d', strtotime($to . ' +1 day -12 months'));
+        $sid = $ins('modf_settlements', ['title' => 'Vyúčtování služeb ' . date('n/Y', strtotime($from)) . '–' . date('n/Y', strtotime($to)), 'period_from' => $from, 'period_to' => $to,
+            'delivery_date' => '', 'published_at' => '', 'note' => '', 'created_at' => $today . ' 09:00:00', 'created_by' => 0]);
+        $c = ['services' => rzu_default_services(), 'units' => [], 'invoices' => [], 'house' => ['gj_teplo' => null, 'gj_tv' => null], 'note' => ''];
+        $units = $pdo->query('SELECT id FROM units ORDER BY id')->fetchAll(PDO::FETCH_COLUMN);
+        $n = count($units);
+        foreach ([1 => 1450, 2 => 150, 3 => 520, 4 => 400, 5 => 250, 6 => 110, 7 => 60, 8 => 380] as $k => $monthly) {
+            $c['services'][$k]['cost'] = (float) ($monthly * 12 * $n);
+        }
+        foreach ($units as $i => $id) {
+            // Teplo od firmy: dvojice jednotek se vzájemně vyrovná, součet proto sedí s nákladem domu.
+            $diff = $i === $n - 1 && $n % 2 ? 0 : ($i % 2 ? -1 : 1) * (600 + 350 * intdiv($i, 2));
+            foreach (['plocha' => 48 + ($i % 4) * 9, 'osoby' => 1 + ($i * 2) % 4, 'odecet-sv' => 22 + ($i * 7) % 31, 'odecet-tv' => 11 + ($i * 5) % 17, 'castka-1' => 1450 * 12 + $diff,
+                'zaloha-1' => 17400, 'zaloha-2' => 8040, 'zaloha-4' => 4800, 'zaloha-5' => 3000, 'zaloha-6' => 1320, 'zaloha-7' => 720, 'zaloha-8' => 4560] as $col => $v) {
+                rzu_cell_set($c, $col, (int) $id, (float) $v);
+            }
+        }
+        $pdo->prepare('INSERT INTO rzu_calc (settlement_id, data, updated_at, generated_at) VALUES (?,?,?,?)')->execute([$sid, json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), $today . ' 09:00:00', '']);
+    }
 }

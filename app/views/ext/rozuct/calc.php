@@ -93,7 +93,7 @@ $fix = fn(string $k) => in_array($k, ['sluzby'], true) ? '#sluzby' : ($k === 'je
         $old = $prev ? rzu_compute($prev['calc'], $units) : null; ?>
       <div class="dash-tiles dash-tiles-3">
         <div class="dash-tile"><span class="dash-num"><?= rzu_kc($r['cost'], 0) ?></span><span class="dash-label">Kč nákladů rozděleno</span><span class="dash-sub">součet jednotek sedí s náklady domu</span></div>
-        <div class="dash-tile"><span class="dash-num"><?= rzu_kc($r['adv'], 0) ?></span><span class="dash-label">Kč na zálohách</span><span class="dash-sub"><?= $r['adv'] >= $r['cost'] ? 'o ' . rzu_kc($r['adv'] - $r['cost'], 0) . ' Kč víc než náklady' : 'o ' . rzu_kc($r['cost'] - $r['adv'], 0) . ' Kč méně než náklady' ?></span></div>
+        <div class="dash-tile"><span class="dash-num"><?= rzu_kc($r['adv'], 0) ?></span><span class="dash-label">Kč na zálohách</span><span class="dash-sub"><?= abs($r['adv'] - $r['cost']) < 1 ? 'stejně jako náklady' : ($r['adv'] >= $r['cost'] ? 'o ' . rzu_kc($r['adv'] - $r['cost'], 0) . ' Kč víc než náklady' : 'o ' . rzu_kc($r['cost'] - $r['adv'], 0) . ' Kč méně než náklady') ?></span></div>
         <div class="dash-tile"><span class="dash-num"><?= count(array_filter($r['rows'], fn($x) => $x['result'] < 0)) ?></span><span class="dash-label">jednotek s nedoplatkem</span><span class="dash-sub"><?= count(array_filter($r['rows'], fn($x) => $x['result'] > 0)) ?> s přeplatkem</span></div>
       </div>
       <?php if ($limited): ?><p class="hint">Teplo je upravené na zákonnou hranici 70 nebo 200 % průměru u jednotek: <?= e(implode(', ', array_map(fn($id) => unit_name($units[$id]), array_keys($limited)))) ?>. Rozdíl nesou ostatní, tak to stanoví § 3 vyhlášky č. 269/2015 Sb.</p><?php endif ?>

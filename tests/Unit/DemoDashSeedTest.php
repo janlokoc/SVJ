@@ -26,7 +26,7 @@ final class DemoDashSeedTest extends TestCase
             $pdo = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
         }
         $pdo->exec('DELETE FROM unit_accounts');
-        foreach (['bank_tx', 'vyd_invoices', 'modf_repairs', 'modf_repair_funding'] as $t) {
+        foreach (['bank_tx', 'vyd_invoices', 'modf_settlements', 'rzu_calc', 'modf_repairs', 'modf_repair_funding'] as $t) {
             if ($pdo->query(self::isMysql() ? "SHOW TABLES LIKE '$t'" : "SELECT 1 FROM sqlite_master WHERE name = '$t'")->fetchColumn()) {
                 $pdo->exec("DELETE FROM $t");   // kopie testovací databáze: jen data této ukázky
             }
@@ -47,6 +47,10 @@ final class DemoDashSeedTest extends TestCase
             $this->assertSame('1840000', $pdo->query("SELECT value FROM settings WHERE `key` = 'modf_fund_balance'")->fetchColumn());
             $this->assertSame(5, (int) $pdo->query("SELECT COUNT(*) FROM modf_repairs WHERE status = 'planned'")->fetchColumn());
             $this->assertSame('nzu', $pdo->query('SELECT kind FROM modf_repair_funding')->fetchColumn(), 'ukázka financování z NZÚ');
+            $s = $pdo->query('SELECT s.period_from, s.period_to, s.published_at, r.data FROM modf_settlements s JOIN rzu_calc r ON r.settlement_id = s.id')->fetch();
+            $this->assertSame(['2025-10-01', '2026-09-30', ''], [$s['period_from'], $s['period_to'], $s['published_at']], 'rozpracované vyúčtování, lhůta 4 měsíců ještě běží');
+            $res = rzu_compute(json_decode($s['data'], true), array_column($pdo->query('SELECT * FROM units')->fetchAll(), null, 'id'));
+            $this->assertSame([], $res['errors'], 'ukázka výpočtu je úplná');
         } finally {
             $pdo = null;
             if ($copy !== '') {
