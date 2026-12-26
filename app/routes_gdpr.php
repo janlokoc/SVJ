@@ -82,6 +82,7 @@ $route('POST', '/muj-ucet/smazat-ucet', function () {
     $id = (int) $u['id'];
     audit('gdpr_erasure', 'účet zrušen na vlastní žádost: ' . $u['name']);
     q('DELETE FROM users WHERE id = ?', [$id]);   // zprávy, přiřazení k jednotkám a rezervace se smažou s účtem; příspěvky a závady zůstanou bez jména
+    account_links_delete($id);
     if (function_exists('rq') && reports_central()) {
         rq("UPDATE reports SET user_name = '', user_email = '', user_id = 0 WHERE tenant = ? AND user_id = ?", [defined('TENANT') ? TENANT : '', $id]);
     }

@@ -538,6 +538,7 @@ $route('POST', '/admin/uzivatele/(\d+)/smazat', function (int $id) {
         flash($ownerError, 'error');
     } else {
         q('DELETE FROM users WHERE id = ?', [$id]);
+        account_links_delete($id);
         flash('Uživatel byl smazán.');
     }
     redirect('/admin/uzivatele');
