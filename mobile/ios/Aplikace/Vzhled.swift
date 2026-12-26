@@ -56,7 +56,7 @@ enum Prvky {
         r.addSubview(s)
         view.addSubview(r)
         let sirka = s.widthAnchor.constraint(equalTo: r.frameLayoutGuide.widthAnchor, constant: -48)
-        sirka.priority = .defaultHigh
+        sirka.priority = UILayoutPriority(999)   // víc než odpor popisků proti zúžení, jinak se dlouhý text uřízne
         var c = [
             r.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor), r.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
             r.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor), r.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
@@ -68,7 +68,7 @@ enum Prvky {
             r.contentLayoutGuide.heightAnchor.constraint(greaterThanOrEqualTo: r.frameLayoutGuide.heightAnchor)
         ]
         let vyska = r.contentLayoutGuide.heightAnchor.constraint(equalTo: s.heightAnchor, constant: 48)
-        vyska.priority = .defaultLow
+        vyska.priority = .fittingSizeLevel   // obsah se nesmí roztáhnout na výšku displeje
         c.append(vyska)
         c.append(naStred ? s.centerYAnchor.constraint(equalTo: r.contentLayoutGuide.centerYAnchor) : s.topAnchor.constraint(equalTo: r.contentLayoutGuide.topAnchor, constant: 24))
         NSLayoutConstraint.activate(c)

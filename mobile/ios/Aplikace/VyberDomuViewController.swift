@@ -46,6 +46,7 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
         pole.delegate = self
         pole.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 14, height: 1))
         pole.leftViewMode = .always
+        pole.setContentHuggingPriority(.required, for: .vertical)
         pole.heightAnchor.constraint(greaterThanOrEqualToConstant: 52).isActive = true
 
         chyba.isHidden = true
