@@ -41,10 +41,19 @@ class HouseFinderTest {
 
     @Test
     fun `odpovedi sluzby`() {
-        mapOf(404 to Found.NotFound, 429 to Found.TooMany, 400 to Found.Unavailable, 503 to Found.Unavailable, 302 to Found.Unavailable).forEach { (code, want) ->
+        mapOf(404 to Found.NotFound, 400 to Found.Unavailable, 503 to Found.Unavailable, 302 to Found.Unavailable).forEach { (code, want) ->
             status = code
             assertEquals("$code", want, finder.find("demo"))
         }
+    }
+
+    @Test
+    fun `u moc pokusu se ukaze text ze sluzby`() {
+        status = 429
+        answer = """{"error":"Zkuste to za 10 minut."}"""
+        assertEquals(Found.TooMany("Zkuste to za 10 minut."), finder.find("demo"))
+        answer = "<html></html>"
+        assertEquals(Found.TooMany(""), finder.find("demo"))
     }
 
     @Test

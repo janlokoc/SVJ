@@ -114,7 +114,7 @@ class PickHouseActivity : AppCompatActivity() {
                 openHouse(if (search.fromPage) found.house.url else found.house.inside(search.input, app.serviceUrl))
             }
             Found.NotFound -> ui.addressBox.error = getString(if (search.fromPage) R.string.error_not_house else R.string.error_not_found)
-            Found.TooMany -> ui.addressBox.error = getString(R.string.error_too_many)
+            is Found.TooMany -> ui.addressBox.error = found.message.ifEmpty { getString(R.string.error_too_many) }
             Found.Unavailable -> ui.addressBox.error = getString(R.string.error_offline)
         }
     }

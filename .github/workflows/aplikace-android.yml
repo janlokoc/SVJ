@@ -112,11 +112,13 @@ jobs:
       - name: Spuštění emulátoru
         run: |
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          # Bez toho hledá emulátor telefon jinde, než kam ho avdmanager uloží.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd" && mkdir -p "$ANDROID_AVD_HOME"
           (yes || true) | "$SDK/sdkmanager" --install "$OBRAZ" emulator platform-tools > /dev/null
           echo no | "$SDK/avdmanager" create avd -n telefon -k "$OBRAZ" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd telefon -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
             -gpu swiftshader_indirect -memory 4096 -cores 4 -change-locale cs-CZ > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device
           timeout 600 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
@@ -127,7 +129,7 @@ jobs:
         if: failure()
         run: |
           tail -40 "$RUNNER_TEMP/emulator.log" || true
-          "$ANDROID_HOME/platform-tools/adb" logcat -d -t 400 '*:W' | grep -iE 'spolecnyweb|chrom|ActivityTaskManager|AndroidRuntime' | tail -150 || true
+          timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d -t 400 '*:W' | grep -iE 'spolecnyweb|chrom|ActivityTaskManager|AndroidRuntime' | tail -150 || true
 
       - uses: actions/upload-artifact@v4
         if: always()

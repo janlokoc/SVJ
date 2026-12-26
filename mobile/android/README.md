@@ -53,6 +53,11 @@ Klíč nikdy nepatří do repozitáře ani do chatu.
    do Nastavení služby → Web a vyhledávače → Aplikace pro Android spolu s balíčkem `cz.spolecnyweb.app`.
 6. Před každým dalším nahráním zvyšte `versionCode` v `app/build.gradle.kts`.
 
+## Předplatné v aplikaci (rozhodne provozovatel)
+
+Google Play omezuje nákup digitálních služeb mimo vlastní platební systém. Aplikace pro Android zatím předplatné a kredit ukazuje
+stejně jako web; zda se mají skrýt jako v aplikaci pro iPhone, rozhodne provozovatel před zveřejněním.
+
 ## Pro formulář o datech v Google Play
 
 Aplikace sama ukládá jen název a adresu vybraného domu v telefonu a službě posílá zkratku nebo adresu domu. Nemá reklamu ani měření.
