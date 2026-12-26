@@ -3,7 +3,7 @@ $sumCred = array_sum(array_map(fn($r) => $r['paid'] === 'credits_h' ? (int) $r['
 $inc = count(array_filter($rows, fn($r) => $r['paid'] === 'included'));
 $mName = fn(string $ym) => month_name((int) substr($ym, 5, 2)) . ' ' . substr($ym, 0, 4); ?>
 <div class="wrap page">
-  <p class="crumbs"><a href="<?= url(function_exists('platform_enabled') && platform_enabled() ? '/admin/predplatne#ai-kredity' : '/admin/nastaveni#ai') ?>">← <?= function_exists('platform_enabled') && platform_enabled() ? 'Předplatné' : 'Nastavení' ?></a></p>
+  <p class="crumbs"><a href="<?= url(function_exists('platform_enabled') && platform_enabled() && shop_shown() ? '/admin/predplatne#ai-kredity' : '/admin/nastaveni#ai') ?>">← <?= function_exists('platform_enabled') && platform_enabled() && shop_shown() ? 'Předplatné' : 'Nastavení' ?></a></p>
   <header class="page-head"><h1>Spotřeba AI</h1>
     <p class="lead">Kdo, kdy a na co AI použil a kolik to stálo. Obsah textů ani otázek se tu neukládá.</p></header>
   <form method="get" class="filter-row"><label>Měsíc <select name="m" data-autosubmit><?php foreach ($months as $m): ?><option value="<?= $m ?>"<?= $m === $ym ? ' selected' : '' ?>><?= e($mName($m)) ?></option><?php endforeach ?></select></label>

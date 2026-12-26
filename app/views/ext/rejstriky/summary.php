@@ -2,7 +2,7 @@
   <header class="page-head"><h1>Katastr a rejstříky</h1>
     <p class="lead">Výbor se včas dozví o prodeji bytu, novém spoluvlastníkovi, insolvenci nebo exekuci vlastníka – a stihne přihlásit pohledávku nebo upravit evidenci.</p></header>
   <?php if (!$premium): ?>
-  <div class="card"><p>Hlídání insolvencí je součástí edice Standard a Premium. Kontroly katastru a lustrace exekucí jsou ve všech edicích a platí se z kreditu služeb. <a href="<?= url('/admin/predplatne') ?>#edice">Předplatné</a></p></div>
+  <div class="card"><p>Hlídání insolvencí je součástí edice Standard a Premium. Kontroly katastru a lustrace exekucí jsou ve všech edicích a platí se z kreditu služeb.<?= shop_link(url('/admin/predplatne') . '#edice', 'Předplatné', ' ') ?></p></div>
   <?php endif ?>
   <div class="two-col">
     <?php if (isset($sum['katastr'])): $k = $sum['katastr']; ?>
@@ -45,7 +45,7 @@
           <td data-label="Cena"><?= e(money_czk((int) $r['price'])) ?></td></tr>
       <?php endforeach ?></tbody>
     </table>
-    <p class="hint">Lustrace se platí z <a href="<?= url('/admin/kredit') ?>">kreditu služeb</a>, sledování katastru s ročním předplatným.</p>
+    <p class="hint">Lustrace se platí z <?= shop_link(url('/admin/kredit'), 'kreditu služeb') ?: 'kreditu služeb' ?>, sledování katastru s ročním předplatným.</p>
   </section>
   <?php endif ?>
   <p class="hint"><?= help_link('katastr-a-rejstriky') ?></p>

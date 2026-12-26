@@ -26,7 +26,8 @@ $rcptDative = fn(int $n) => $n . ($n === 1 ? ' příjemci' : ' příjemcům');
     <?php endif ?>
   </div>
   <p class="rcpt-count" aria-live="polite">Zpráva odejde <strong data-rcpt-count><?= e($rcptDative($rcptN)) ?></strong>.</p>
-  <?php if (!rcpt_on()): ?>
+  <?php if (!rcpt_on() && !shop_shown()): /* aplikace pro iPhone vyšší edici nenabízí */ ?>
+  <?php elseif (!rcpt_on()): ?>
     <p class="hint">Poslat zprávu jen jednomu vchodu, patru, výboru nebo vlastní skupině jednotek (např. garážím) umožňuje edice Standard – <a href="<?= url('/admin/skupiny-prijemcu') ?>">vyzkoušet</a>.</p>
   <?php elseif ($rcptWhoSelect): ?>
     <p class="hint">Výbor = správci webu a lidé s funkcí ve výboru. Vlastní skupiny jednotek (např. Garáže) nastavíte v části <a href="<?= url('/admin/skupiny-prijemcu') ?>">Skupiny příjemců</a>.</p>

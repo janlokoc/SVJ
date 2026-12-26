@@ -1,6 +1,6 @@
 <?php /* Modul G: nabídka jednorázového hlasování ve formuláři nového hlasování, když web vyčerpal limit edice Zdarma. */
 $voteT = plan_managed() ? plan_tenant() : null;
-if ($voteT && plan_limit_error('polls') !== null && vote_offerable($voteT)): $voteP = vote_payment($voteT); ?>
+if (shop_shown() && $voteT && plan_limit_error('polls') !== null && vote_offerable($voteT)): $voteP = vote_payment($voteT); ?>
   <div class="card card-soft vote-offer" id="jednorazove-hlasovani">
     <h2>Jednorázové hlasování</h2>
     <?php if ($voteP): ?>

@@ -19,4 +19,9 @@ if ($PATH === '/partner' || str_starts_with($PATH, '/partner/')) {
     require __DIR__ . '/partner_portal.php';
     exit;
 }
+// Aplikace pro iPhone: hlavní web služby (edice, ceny, založení webu) se v ní neukazuje, jen přihlášení a texty o údajích.
+if (shop_site_blocked($PATH)) {
+    $GLOBALS['LAYOUT'] = 'platform/site_layout';
+    shop_page($PATH === '/' ? pset('service_name') : 'Stránka je v prohlížeči', $PATH === '/' ? 'Přihlaste se a otevřete web svého domu.' : 'Tuto stránku najdete na webu služby v prohlížeči.', ['/prihlaseni', 'Přihlásit se']);
+}
 require __DIR__ . '/platform_site.php';

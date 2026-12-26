@@ -68,7 +68,8 @@ foreach ((array) ($GLOBALS['EXT_ADMIN_NAV'] ?? []) as $extHref => $extItem) {
 if (isset($adminNav['/admin/rejstriky'])) {
     unset($adminNav['/admin/insolvence'], $adminBeta['/admin/insolvence']);
 }
-$billingNote = !is_admin() || $path === '/admin/predplatne' ? '' : match (true) {
+$adminNav = array_filter($adminNav, fn($h) => !shop_blocked((string) $h), ARRAY_FILTER_USE_KEY);   // aplikace pro iPhone: bez Předplatného a Kreditu služeb
+$billingNote = !is_admin() || $path === '/admin/predplatne' || !shop_shown() ? '' : match (true) {
     $billing['mode'] === 'grace' => 'Předplatné edice ' . EDITIONS[$billing['edition']] . ' skončilo. Bez platby web brzy přejde na edici Zdarma.',
     $billing['mode'] === 'trial' && $billing['days'] <= 7 => 'Edice ' . (EDITIONS[$billing['edition']] ?? 'Standard') . ' na zkoušku končí ' . cz_date($billing['until']) . ', potom web poběží v edici Zdarma.',
     $billing['mode'] === 'paid' && $billing['days'] <= 14 => 'Předplatné edice ' . EDITIONS[$billing['edition']] . ' končí ' . cz_date($billing['until']) . '.',
@@ -105,7 +106,7 @@ $bellFresh = in_array(rtrim((string) ($GLOBALS['PATH'] ?? ''), '/'), ['/admin', 
 $iconN = !$u || !empty($GLOBALS['DEMO']) ? 0 : (is_admin() && function_exists('kokpit_bell') ? (int) (kokpit_bell($bellFresh)['count'] ?? 0) : array_sum($residentN));
 /* Čtení bez signálu v aplikaci z plochy (app.js, /sw.js): které stránky si telefon uloží. Jen vlastní účet obyvatele nebo výboru, ne ukázka, podpora ani správcovská firma. */
 $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['partner']) ? array_values(array_filter(NOSIG_PAGES, fn($h) => $h === '/' || isset(($nav + $more)[$h]))) : []; ?>
-<body<?= $inAdmin ? ' class="in-admin"' : '' ?> data-ceka="<?= $iconN ?>" data-uid="<?= $u && empty($GLOBALS['DEMO']) ? (int) $u['id'] : 0 ?>" data-nosig="<?= e(json_encode(array_map('url', $nosig), JSON_UNESCAPED_SLASHES)) ?>" data-sw="<?= e(url('/sw.js')) ?>" data-stav="<?= e(trim(t('Uloženo v telefonu', $jsLang))) ?>" data-koncept-text="<?= e(trim(t('Vrátili jsme rozepsaný text.', $jsLang))) ?>" data-koncept-smazat="<?= e(trim(t('Smazat', $jsLang))) ?>" data-sending="<?= e(trim(t('Odesílám…', $jsLang))) ?>" data-offline-msg="<?= e(trim(t('Nejste připojeni k internetu. Co jste napsali, zůstává ve formuláři – odešlete to, až se připojení vrátí.', $jsLang))) ?>" data-offline-bar="<?= e(trim(t('Bez připojení k internetu – zobrazená stránka nemusí být aktuální.', $jsLang))) ?>" data-copied="<?= e(trim(t('Zkopírováno', $jsLang))) ?>" data-copy-select="<?= e(trim(t('Označeno – zkopírujte', $jsLang))) ?>" data-pw-show="<?= e(trim(t('Zobrazit heslo', $jsLang))) ?>" data-pw-hide="<?= e(trim(t('Skrýt heslo', $jsLang))) ?>" data-to-top="<?= e(trim(t('Nahoru', $jsLang))) ?>">
+<body<?= $inAdmin ? ' class="in-admin"' : '' ?><?= app_shell_attr() ?> data-ceka="<?= $iconN ?>" data-uid="<?= $u && empty($GLOBALS['DEMO']) ? (int) $u['id'] : 0 ?>" data-nosig="<?= e(json_encode(array_map('url', $nosig), JSON_UNESCAPED_SLASHES)) ?>" data-sw="<?= e(url('/sw.js')) ?>" data-stav="<?= e(trim(t('Uloženo v telefonu', $jsLang))) ?>" data-koncept-text="<?= e(trim(t('Vrátili jsme rozepsaný text.', $jsLang))) ?>" data-koncept-smazat="<?= e(trim(t('Smazat', $jsLang))) ?>" data-sending="<?= e(trim(t('Odesílám…', $jsLang))) ?>" data-offline-msg="<?= e(trim(t('Nejste připojeni k internetu. Co jste napsali, zůstává ve formuláři – odešlete to, až se připojení vrátí.', $jsLang))) ?>" data-offline-bar="<?= e(trim(t('Bez připojení k internetu – zobrazená stránka nemusí být aktuální.', $jsLang))) ?>" data-copied="<?= e(trim(t('Zkopírováno', $jsLang))) ?>" data-copy-select="<?= e(trim(t('Označeno – zkopírujte', $jsLang))) ?>" data-pw-show="<?= e(trim(t('Zobrazit heslo', $jsLang))) ?>" data-pw-hide="<?= e(trim(t('Skrýt heslo', $jsLang))) ?>" data-to-top="<?= e(trim(t('Nahoru', $jsLang))) ?>">
 <?php [$content, $backUp] = page_back($content, $path); ?>
 <?= staging_bar() ?>
 <?= support_bar() ?>
@@ -229,8 +230,8 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
       <select id="demo-as" name="jako" data-autosubmit><?php foreach (['host' => 'návštěvník', 'resident' => 'vlastník', 'tenant' => 'nájemník', 'admin' => 'správce (výbor)'] as $k => $l): ?><option value="<?= $k ?>"<?= $demoAs === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach ?></select>
       <noscript><button class="btn btn-small btn-ghost" type="submit">Přepnout</button></noscript></form>
     <?php $demoIco = preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''; ?>
-    <?php if ($demoAs !== 'admin'): /* Obyvatel nebo návštěvník web nezakládá – pošle výboru připravenou zprávu s odkazem (12/2026). */ ?><a class="btn btn-small btn-ghost" href="<?= e(platform_url('/registrace/pro-vybor' . $demoIco)) ?>">Poslat výboru</a><?php endif ?>
-    <a class="btn btn-small btn-accent" href="<?= e(platform_url('/registrace' . $demoIco)) ?>">Založit vlastní web</a></span>
+    <?php if (shop_shown()): ?><?php if ($demoAs !== 'admin'): /* Obyvatel nebo návštěvník web nezakládá – pošle výboru připravenou zprávu s odkazem (12/2026). */ ?><a class="btn btn-small btn-ghost" href="<?= e(platform_url('/registrace/pro-vybor' . $demoIco)) ?>">Poslat výboru</a><?php endif ?>
+    <a class="btn btn-small btn-accent" href="<?= e(platform_url('/registrace' . $demoIco)) ?>">Založit vlastní web</a><?php endif ?></span>
 </div></div>
 <?php endif ?>
 <?php if ($inAdmin):
@@ -326,15 +327,15 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
   <?php /* Záložky skupiny z menu. Název skupiny už nad nimi není (opakoval drobečkovou navigaci, záložku i nadpis) – nese ho jen popisek navigace pro čtečky. */ ?>
   <div class="wrap"><nav class="admin-tabs" aria-label="<?= e($tabHub[0]) ?>"><?php foreach ($tabHub[1] as $th): ?><a href="<?= url($th) ?>"<?= $adminActive($th) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$th]) ?><?= ceka_badge($adminN[$th] ?? 0) ?><?php if (isset($adminBeta[$th])): ?> <span class="plan-tag tag-beta">Beta</span><?php endif ?><?= $navTag($th) ?></a><?php endforeach ?></nav></div>
   <?php endif ?>
-  <?php if (!empty($GLOBALS['PLAN_READONLY']) && is_admin()): $ro = PLAN_FEATURES[$GLOBALS['PLAN_READONLY']]; ?><div class="wrap"><div class="flash flash-info" translate="no">Zkouška funkce „<?= e($ro[1]) ?>“ skončila. Vše, co v ní je, zůstává uložené a viditelné, ale nejde nic přidat ani změnit. <a href="<?= url('/admin/predplatne') ?>#edice">Přejít na edici <?= e(EDITIONS[$ro[0]]) ?></a></div></div><?php endif ?>
-  <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce webu. <a href="<?= url('/admin/predplatne') ?>#zrusit">Zobrazit nebo vzít žádost zpět</a></div></div><?php endif ?>
+  <?php if (!empty($GLOBALS['PLAN_READONLY']) && is_admin()): $ro = PLAN_FEATURES[$GLOBALS['PLAN_READONLY']]; ?><div class="wrap"><div class="flash flash-info" translate="no">Zkouška funkce „<?= e($ro[1]) ?>“ skončila. Vše, co v ní je, zůstává uložené a viditelné, ale nejde nic přidat ani změnit.<?= shop_link(url('/admin/predplatne') . '#edice', 'Přejít na edici ' . EDITIONS[$ro[0]], ' ') ?></div></div><?php endif ?>
+  <?php if (is_admin() && plan_managed() && ($pt = plan_tenant()) && ($pt['delete_at'] ?? '') !== '' && $path !== '/admin/predplatne'): ?><div class="wrap"><div class="flash flash-error" translate="no">Tento web bude <strong>smazán <?= cz_date($pt['delete_at']) ?></strong> na žádost správce webu.<?= shop_link(url('/admin/predplatne') . '#zrusit', 'Zobrazit nebo vzít žádost zpět', ' ') ?></div></div><?php endif ?>
   <?php if ($inAdmin && is_audit()): ?><div class="wrap"><div class="flash flash-info audit-note">Jste v administraci jako <strong>kontrolní komise</strong> – vidíte vše, ale nic nezměníte. Tlačítka pro úpravy nefungují; změny dělá výbor.</div></div><?php endif ?>
   <?php if (is_admin() && !empty($_SESSION['prep'])): ?><div class="wrap"><div class="flash flash-info" translate="no"><strong>Připravujete web za výbor.</strong> Návštěvníci zatím vidí „Web se připravuje“. Až budete hotovi, pošlete výboru odkaz v konzoli → Příprava webů (Hotovo – poslat odkaz).</div></div>
   <?php elseif (is_admin() && setting('verify_pending') !== '' && $path !== '/admin/start'): ?><div class="wrap"><div class="flash flash-info" translate="no"><strong>Potvrďte e-mail.</strong> Dokud nekliknete na odkaz z e-mailu, který jsme poslali na <?= e(explode('|', setting('verify_pending') . '|')[1]) ?>, web vidíte jen Vy – návštěvníci uvidí „Web se připravuje“.
     <form method="post" action="<?= url('/overit-email/znovu') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Poslat odkaz znovu</button></form></div></div><?php endif ?>
   <?php if ($billingNote !== ''): ?><div class="wrap"><div class="flash flash-info bill-note" translate="no"><?= e($billingNote) ?> <a href="<?= url('/admin/predplatne') ?>">Zobrazit platební údaje</a></div></div><?php endif ?>
   <?php if ($flash): ?>
-    <div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?><?php if (!empty($flash['link'])): ?> <a href="<?= url($flash['link'][0]) ?>"><?= e($flash['link'][1]) ?></a><?php endif ?></div></div>
+    <div class="wrap"><div class="flash flash-<?= e($flash['type']) ?>" role="status" data-flash><?= e($flash['msg']) ?><?php if (!empty($flash['link']) && !shop_blocked(strtok((string) $flash['link'][0], '#?'))): ?> <a href="<?= url($flash['link'][0]) ?>"><?= e($flash['link'][1]) ?></a><?php endif ?></div></div>
   <?php endif ?>
   <?= !$nosigFetch && function_exists('passkey_offer_html') ? passkey_offer_html($path) : '' ?>
   <?php if ($oldInput = old_input_take()): ?><div hidden translate="no" data-old-input="<?= e(json_encode($oldInput, JSON_UNESCAPED_UNICODE)) ?>" data-msg="<?= e(trim(t('Vrátili jsme do formuláře, co jste napsali.', $jsLang))) ?>" data-msg-files="<?= e(trim(t('Přílohy je potřeba vybrat znovu.', $jsLang))) ?>"></div><?php endif ?>
@@ -374,7 +375,8 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Chyba nebo nápad k webu</a></li>
         <?php if (setting('webmaster_email')): ?><li><a href="mailto:<?= e(setting('webmaster_email')) ?>">Napsat správci webu</a></li><?php endif ?>
-        <?php if (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web pro SVJ zdarma: <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li>
+        <?php if (!shop_shown()): ?><li><a href="<?= APP_CHANGE_HOUSE ?>">Změnit dům v aplikaci</a></li>
+        <?php elseif (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web pro SVJ zdarma: <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li>
         <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web domu běží na službě <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>
   </div>

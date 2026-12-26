@@ -1776,4 +1776,10 @@ return [
     'Vyfotit nebo přiložit' => 'Сфотографувати або додати',
     'Uloženo v telefonu' => 'Збережено в телефоні',
     'Vrátili jsme rozepsaný text.' => 'Ми відновили текст, який ви писали.',
+    'Změnit dům' => 'Змінити будинок',
+    'Vybrat v aplikaci jiný dům' => 'Вибрати в застосунку інший будинок',
+    'Změnit dům v aplikaci' => 'Змінити будинок у застосунку',
+    'Zakázaná v Nastavení iPhonu' => 'Заборонено в Налаштуваннях iPhone',
+    'Upozornění v této verzi aplikace zatím nejde zapnout.' => 'У цій версії застосунку сповіщення поки не можна ввімкнути.',
+    'Oznámení výboru a zprávy z domu. Nové aktuality Vám přijdou e-mailem.' => 'Оголошення правління та новини будинку. Нові повідомлення надходитимуть Вам електронною поштою.',
 ];

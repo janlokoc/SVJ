@@ -4,7 +4,7 @@
     <p><a href="<?= url('/admin/rejstriky') ?>">← Katastr a rejstříky</a> <?= help_link('katastr-a-rejstriky') ?></p></header>
   <?php $betaKey = 'katastr'; require __DIR__ . '/../../admin/_beta.php'; ?>
   <?php if (!$premium): ?>
-  <div class="card"><p>Sledování katastru je součástí edice Premium. <a href="<?= url('/admin/predplatne') ?>#edice">Předplatné</a></p></div>
+  <div class="card"><p>Sledování katastru je součástí edice Premium.<?= shop_link(url('/admin/predplatne') . '#edice', 'Předplatné', ' ') ?></p></div>
   <?php else: ?>
   <?php if (!$configured): ?>
   <div class="callout"><p>Propojení s katastrem (dálkový přístup ČÚZK) zatím provozovatel nenastavil. Budovu si už můžete připravit, kontrola začne, až bude propojení hotové.</p></div>
@@ -21,7 +21,7 @@
     <div class="card">
       <h2>Sledování</h2>
       <?php $freqSelect = function (string $cur) { ob_start(); ?><label>Jak často kontrolovat <select name="freq"><?php foreach (REJ_KATASTR_FREQ as $k => [$l, $d]): ?><option value="<?= $k ?>"<?= $cur === $k ? ' selected' : '' ?>><?= e($l) ?><?= $d ? ' – asi ' . money_czk((int) round(365 / $d) * rej_katastr_check_price()) . ' ročně' : '' ?></option><?php endforeach ?></select></label><?php return ob_get_clean(); }; ?>
-      <p>Cena: <strong><?= e(money_czk(rej_price('rej_price_katastr_check'))) ?> za kontrolu jednoho listu vlastnictví</strong> bez DPH, z kreditu služeb<?= $lvCount > 1 ? ' – u Vašeho domu (' . (int) $lvCount . ' LV) <strong>' . e(money_czk($price)) . ' za kontrolu</strong>' : '' ?>. Žádný roční poplatek: platíte jen kontroly, které proběhnou.<?= $balance !== null ? ' Kredit služeb: <strong>' . e(credit_money($balance)) . '</strong> – <a href="' . url('/admin/kredit') . '#dobit">dobít</a>.' : '' ?></p>
+      <p>Cena: <strong><?= e(money_czk(rej_price('rej_price_katastr_check'))) ?> za kontrolu jednoho listu vlastnictví</strong> bez DPH, z kreditu služeb<?= $lvCount > 1 ? ' – u Vašeho domu (' . (int) $lvCount . ' LV) <strong>' . e(money_czk($price)) . ' za kontrolu</strong>' : '' ?>. Žádný roční poplatek: platíte jen kontroly, které proběhnou.<?= $balance !== null ? ' Kredit služeb: <strong>' . e(credit_money($balance)) . '</strong>' . shop_link(url('/admin/kredit') . '#dobit', 'dobít', ' – ') . '.' : '' ?></p>
       <?php if ($on === ''): ?>
       <form method="post" class="form">
         <?= csrf_field() ?><input type="hidden" name="action" value="activate">

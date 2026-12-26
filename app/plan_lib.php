@@ -174,10 +174,10 @@ function plan_limit_error(string $key, int $add = 1): ?string
     };
     $next = plan_edition() === 'free' ? 'Standard' : 'Premium';
     if ($key === 'storage') {
-        return 'Úložiště je plné: využito ' . number_format(plan_used($key), 0, ',', "\u{a0}") . ' z ' . number_format($limit, 0, ',', "\u{a0}") . ' MB. Nic se nemaže a web běží dál – místo uvolníte smazáním starých souborů, nebo si v části Předplatné přikoupíte úložiště navíc či přejdete na vyšší edici.';
+        return 'Úložiště je plné: využito ' . number_format(plan_used($key), 0, ',', "\u{a0}") . ' z ' . number_format($limit, 0, ',', "\u{a0}") . ' MB. Nic se nemaže a web běží dál – místo uvolníte smazáním starých souborů' . (shop_shown() ? ', nebo si v části Předplatné přikoupíte úložiště navíc či přejdete na vyšší edici.' : '.');
     }
     return 'Edice ' . EDITIONS[plan_edition()] . ' má limit ' . number_format($limit, 0, ',', "\u{a0}") . ' ' . $what . ' (využito ' . number_format(plan_used($key), 0, ',', "\u{a0}")
-        . '). Nic se nemaže a web běží dál – pro vyšší limit přejděte v části Předplatné na edici ' . $next . '.';
+        . '). Nic se nemaže a web běží dál' . (shop_shown() ? ' – pro vyšší limit přejděte v části Předplatné na edici ' . $next . '.' : '.');
 }
 
 /**

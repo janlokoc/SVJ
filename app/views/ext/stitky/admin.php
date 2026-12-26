@@ -14,7 +14,7 @@ $per = $t['cols'] * $t['rows'];
   <nav class="chips" aria-label="Šablony">
     <?php foreach ($templates as $tid => $tt): ?><a href="<?= url('/admin/jednotky/stitky/' . $tid) ?>"<?= $tid === $t['id'] ? ' aria-current="true"' : '' ?>><?= e($tt['name']) ?></a><?php endforeach ?>
     <?php if ($canAdd): ?><a href="<?= url('/admin/jednotky/stitky/nova') ?>"<?= !$t['id'] ? ' aria-current="true"' : '' ?>>+ Nová šablona</a>
-    <?php elseif (plan_managed()): ?><span class="chip-note">Další šablona (např. zvlášť pro schránky) je v edici Standard – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('stitky') === 'available' ? 'vyzkoušet zdarma' : 'přejít na Standard' ?></a>.</span><?php endif ?>
+    <?php elseif (plan_managed()): ?><span class="chip-note">Další šablona (např. zvlášť pro schránky) je v edici Standard<?php if (shop_shown()): ?> – <a href="<?= url('/admin/predplatne') ?>#funkce"><?= plan_state('stitky') === 'available' ? 'vyzkoušet zdarma' : 'přejít na Standard' ?></a><?php endif ?>.</span><?php endif ?>
   </nav>
 
   <?php if ($error !== ''): ?><div class="flash flash-error" role="alert"><?= e($error) ?></div><?php endif ?>

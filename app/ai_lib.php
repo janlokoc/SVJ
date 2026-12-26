@@ -378,13 +378,16 @@ function ai_budget_note(string $what): string
     if (ai_demo() || !ai_available() || !ai_credits_mode() || ai_has_budget()) {
         return '';
     }
+    if (!shop_shown()) {   // aplikace pro iPhone: bez ceny a bez výzvy k dobití
+        return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' Teď ji použít nejde, kredit služeb je vyčerpaný.</p>';
+    }
     return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' AI se platí z kreditu služeb a ten je teď vyčerpaný. Jedno použití stojí podle zvoleného modelu haléře až koruny bez DPH ('
         . e(ai_price_examples()) . '). <a href="' . e(url('/admin/kredit')) . '#dobit">Dobít kredit služeb</a></p>';
 }
 /** Odkaz na dokoupení AI kreditů pro správce (jen na platformě, kde se kredity prodávají). */
 function ai_buy_link(): array
 {
-    return function_exists('platform_enabled') && platform_enabled() && function_exists('is_admin') && is_admin()
+    return function_exists('platform_enabled') && platform_enabled() && function_exists('is_admin') && is_admin() && shop_shown()
         ? ['buy' => url('/admin/kredit') . '#dobit'] : [];
 }
 /**

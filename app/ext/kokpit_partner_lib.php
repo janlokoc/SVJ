@@ -72,11 +72,11 @@ function partner_kokpit_items(array $partner, array $houses, array $rows, ?strin
             'Správu musí potvrdit výbor domu: ' . implode(', ', array_slice(array_column($pending, 'name'), 0, 3)) . (count($pending) > 3 ? '…' : '') . '.', '/');
     }
     $open = partner_open_payment((int) $partner['id']);
-    if ($open && $open['status'] === 'pending') {
+    if ($open && $open['status'] === 'pending' && shop_shown()) {
         $add('fakturace', 'week', 'Zálohová faktura čeká na zaplacení', 'Po připsání platby se předplatné domů prodlouží o rok.', '/fakturace#platba');
     }
     foreach ($active as $h) {
-        if (!(int) ($h['partner_billing'] ?? 0)) {
+        if (!(int) ($h['partner_billing'] ?? 0) || !shop_shown()) {
             continue;
         }
         $b = billing_state($h);

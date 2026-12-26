@@ -30,7 +30,7 @@
     <p>Smaže se Váš účet, kontaktní údaje, zprávy se sousedy, rezervace a přiřazení k jednotce. <strong>Nejde to vrátit.</strong></p>
     <p class="muted">Co zůstane: příspěvky v diskuzi a nahlášené závady bez Vašeho jména, hlasy a potvrzení účasti Vaší jednotky (jsou součástí zápisů ze shromáždění, které společenství musí uchovávat), údaje o vlastníkovi jednotky z katastru nemovitostí a provozní záznamy o přihlášení (kvůli bezpečnosti).</p>
     <?php if ($lastAdmin): ?>
-      <p class="note">Jste jediný správce webu, proto svůj účet zrušit nemůžete – web by zůstal bez správy. Nejdřív předejte správu někomu dalšímu<?= plan_managed() && ($GLOBALS['BILLING']['mode'] ?? 'free') !== 'free' ? ', nebo zrušte celý web v části <a href="' . url('/admin/predplatne') . '#zrusit">Předplatné</a>' : '' ?>.</p>
+      <p class="note">Jste jediný správce webu, proto svůj účet zrušit nemůžete – web by zůstal bez správy. Nejdřív předejte správu někomu dalšímu<?= plan_managed() && ($GLOBALS['BILLING']['mode'] ?? 'free') !== 'free' && shop_shown() ? ', nebo zrušte celý web v části <a href="' . url('/admin/predplatne') . '#zrusit">Předplatné</a>' : '' ?>.</p>
     <?php else: ?>
     <form method="post" action="<?= url('/muj-ucet/smazat-ucet') ?>" class="form" data-confirm="Opravdu nenávratně zrušit Váš účet?">
       <?= csrf_field() ?>

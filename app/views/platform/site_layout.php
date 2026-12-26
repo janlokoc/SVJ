@@ -9,7 +9,8 @@
 <?php $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $service : 'Web pro SVJ zdarma: zákonné povinnosti výboru na jednom místě · ' . $service; ?>
 <title><?= e($pageTitle) ?></title>
 <?php if (($faqLd = platform_faq_ld((string) ($content ?? ''))) !== null) { $GLOBALS['PLATFORM_JSONLD'][] = $faqLd; } ?>
-<?= platform_seo_head((string) ($GLOBALS['PATH'] ?? '/'), $pageTitle) ?>
+<?php /* Neutrální stránka v aplikaci pro iPhone: bez popisu s cenami (app/ext/app_shell_lib.php). */ ?>
+<?= shop_site_blocked((string) ($GLOBALS['PATH'] ?? '/')) ? '<meta name="robots" content="noindex">' : platform_seo_head((string) ($GLOBALS['PATH'] ?? '/'), $pageTitle) ?>
 <?= $GLOBALS['HEAD_EXTRA'] ?? '' ?>
 <?= favicon_links() ?>
 <link rel="apple-touch-icon" href="<?= asset('icon-sluzba-180.png') ?>">
@@ -17,7 +18,7 @@
 <link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-sluzba.css') ?>"><link rel="stylesheet" href="<?= asset('ds-sluzba-stranky.css') ?>">
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
-<body class="lp">
+<body class="lp"<?= app_shell_attr() ?>>
 <?php $GLOBALS['FESTIVE_PAGE'] = true;   // vánoční ozdoby na všech stránkách webu služby; 90 světýlek po 81 px stačí na ~7 300 px (nejdelší stránka služby ~5 600 px); víc světýlek = pomalejší stránka, delší stránka je dál bez nich (1. 12.–6. 1.), návštěvník je vypne v patičce
 if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain festive-chain-left" aria-hidden="true"><?= str_repeat('<i></i>', 260) ?></div><div class="festive-chain festive-chain-right" aria-hidden="true"><?= str_repeat('<i></i>', 260) ?></div><?php endif ?><?= festive_snow_html() ?><?php endif ?>
 <?= staging_bar() ?>
@@ -26,6 +27,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
   <div class="wrap header-row">
     <a class="brand" href="<?= url('/') ?>"><svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>
       <span class="brand-text"><strong><?= e($service) ?></strong><small>weby společenství vlastníků</small></span></a>
+    <?php if (shop_shown()): /* aplikace pro iPhone: bez nabídky edic a založení webu */ ?>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu"><?= icon('menu') ?><span>Menu</span></button>
     <nav class="site-nav" id="hlavni-menu" aria-label="Hlavní menu">
       <ul>
@@ -43,6 +45,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
       </ul>
       <div class="nav-user"><a class="btn btn-small btn-ghost" href="<?= url('/prihlaseni') ?>"<?= $navPath === '/prihlaseni' ? ' aria-current="page"' : '' ?>>Přihlásit se</a><a class="btn btn-small" href="<?= url('/registrace') ?>">Založit web zdarma</a></div>
     </nav>
+    <?php endif ?>
   </div>
 </header>
 <main id="obsah">
@@ -56,6 +59,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
       <?php $op = operator(); if ($op['name'] !== ''): ?><p><?= e($op['name']) ?><?= $op['address'] !== '' ? ', ' . e($op['address']) : '' ?><?= $op['ico'] !== '' ? '<br>IČO ' . e($op['ico']) : '' ?><?= $op['phone'] !== '' ? ' · ' . e($op['phone']) : '' ?></p><?php endif ?>
     </div>
     <nav class="footer-cols" aria-label="Patička">
+      <?php if (shop_shown()): ?>
       <div><h2 class="footer-head">Funkce</h2><ul>
         <li><a href="<?= url('/funkce') ?>">Přehled všech funkcí</a></li>
         <?php foreach (SERVICE_AREAS as $fArea => $fA): ?><li><a href="<?= url('/funkce/' . $fArea) ?>"><?= e($fA[2]) ?></a></li><?php endforeach ?></ul></div>
@@ -72,6 +76,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru</a></li>
         <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
         <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li></ul></div>
+      <?php endif ?>
       <div><h2 class="footer-head">Smlouvy a bezpečnost</h2><ul>
         <li><a href="<?= url('/podminky') ?>">Obchodní podmínky</a></li>
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>

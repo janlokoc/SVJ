@@ -1776,4 +1776,10 @@ return [
     'Vyfotit nebo přiložit' => 'Chụp hoặc đính kèm ảnh',
     'Uloženo v telefonu' => 'Đã lưu trên điện thoại',
     'Vrátili jsme rozepsaný text.' => 'Chúng tôi đã khôi phục nội dung bạn đang viết.',
+    'Změnit dům' => 'Đổi tòa nhà',
+    'Vybrat v aplikaci jiný dům' => 'Chọn tòa nhà khác trong ứng dụng',
+    'Změnit dům v aplikaci' => 'Đổi tòa nhà trong ứng dụng',
+    'Zakázaná v Nastavení iPhonu' => 'Bị chặn trong Cài đặt iPhone',
+    'Upozornění v této verzi aplikace zatím nejde zapnout.' => 'Phiên bản ứng dụng này chưa thể bật thông báo.',
+    'Oznámení výboru a zprávy z domu. Nové aktuality Vám přijdou e-mailem.' => 'Thông báo của ban quản trị và tin tức của tòa nhà. Tin mới sẽ được gửi cho bạn qua e-mail.',
 ];

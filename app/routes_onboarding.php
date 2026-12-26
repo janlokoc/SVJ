@@ -65,7 +65,7 @@ function onboarding_steps(): array
         'Na stránce Převod ze starého webu (ve všech edicích) vytvořte jedním tlačítkem klíč pro asistenta.',
         'Zkopírujte vzorové zadání (přes MCP, nebo přes API, když máte MCP zakázané) a dejte ho AI asistentovi spolu s adresou starého webu nebo exportem. Obyvatelům se při převodu nic neposílá.',
         'Projděte si výsledek a klíč zrušte.',
-    ], 'help' => 'api-a-mcp', 'alt' => ['/admin/predplatne#prevod', 'Netroufáte si? Převod za Vás uděláme zdarma, v kterékoli edici.', 'Požádat o převod']]];
+    ], 'help' => 'api-a-mcp', 'alt' => shop_shown() ? ['/admin/predplatne#prevod', 'Netroufáte si? Převod za Vás uděláme zdarma, v kterékoli edici.', 'Požádat o převod'] : null]];
     $out = [];
     foreach ($steps as $key => [$group, $title, $why, $href, $label, $auto, $important]) {
         $manual = setting('onb_' . $key);

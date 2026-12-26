@@ -44,7 +44,7 @@ $priceCzk = $price / 100;
       <p class="sms-balance"><strong><?= (int) $balance ?></strong> SMS</p>
       <p>Tolik SMS teď můžete poslat: <?= $freeYear ? (int) $freeLeft . ' z ' . (int) $freeYear . ' SMS v ceně edice Premium na letošní rok a ' : '' ?>kredit služeb <?= e(credit_money($creditH)) ?>.</p>
       <p class="hint">Jedna SMS stojí <?= e(credit_money($price)) ?> bez DPH a platí se z kreditu služeb<?= $freeYear ? ' (nejdřív se čerpají SMS v ceně edice)' : '' ?>. Dlouhá zpráva se rozdělí na více SMS (s diakritikou po 70 znacích, bez ní po 160) a každá část se počítá zvlášť. Neodeslaná zpráva se do kreditu vrací.</p>
-      <p><?= credit_topup_link() ?> <a href="<?= url('/admin/kredit') ?>">Výpis pohybů kreditu</a></p>
+      <?php if (shop_shown()): ?><p><?= credit_topup_link() ?> <a href="<?= url('/admin/kredit') ?>">Výpis pohybů kreditu</a></p><?php endif ?>
       <?php else: ?>
       <p>Web neběží na předplatném služby – SMS se posílají přes bránu nastavenou v config.php bez kreditu.</p>
       <?php endif ?>

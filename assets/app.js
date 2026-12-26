@@ -89,8 +89,12 @@ if (probe) {
 // Tisk sestav. Web otevřený z plochy iPhonu/iPadu (aplikace z plochy) tisknout neumí – window.print() tam nic neudělá.
 // Místo tisku se proto v telefonu připraví PDF (assets/pdf.js), které jde přes Sdílet vytisknout nebo uložit (stejně ve stitky.js).
 // iPad (iPadOS 13+) se hlásí jako Mac – pozná se podle dotykové obrazovky.
-const appleTouch = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const printIosApp = appleTouch && (window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches);
+// Aplikace: web otevřený z plochy, nebo v obalu aplikace pro iPhone (značka data-aplikace na <body>, app/ext/app_shell_lib.php).
+// Jediné místo, kde se to pozná; aplikace pro Android (TWA) se hlásí jako web z plochy.
+const appShell = document.body.dataset.aplikace || '';
+const isApp = () => appShell !== '' || window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+const appleTouch = appShell === 'ios' || /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const printIosApp = appleTouch && isApp();
 const appScript = document.querySelector('script[src*="app.js"]');
 function svjPdf() {
   if (window.svjMakePdf) { window.svjMakePdf(); return; }
@@ -159,7 +163,7 @@ const fileDownload = (() => {
 const installCard = document.querySelector('[data-install-card]');
 if (installCard) {
   const isIos = appleTouch;
-  const inApp = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const inApp = isApp();
   const show = (sel, on) => { const el = installCard.querySelector(sel); if (el) el.hidden = !on; };
   if (inApp) { show('[data-install-done]', true); show('[data-install-other]', false); }
   else if (isIos) { show('[data-install-ios]', true); }
@@ -437,7 +441,7 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   const bar = document.querySelector('.app-bar');
   if (!bar) return;
   const root = document.documentElement, phone = matchMedia('(max-width: 1000px)');
-  const inApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const inApp = isApp();
   let changed = false;   // rozepsaný formulář se obnovením nesmí ztratit
   const mark = (e) => { const f = e.target.form; if (f && f.method === 'post') changed = true; };
   document.addEventListener('input', mark, true); document.addEventListener('change', mark, true);
@@ -532,7 +536,7 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     (document.querySelector('main') || document.body).prepend(p);
     return;
   }
-  const inApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const inApp = isApp();
   (async () => {
     if (own !== null && (own !== d.uid || !pages.length)) await wipe();
     if (!inApp || !pages.length) return;
@@ -862,7 +866,7 @@ document.querySelectorAll('[data-transcript-url]').forEach((input) => input.addE
 }));
 
 // Web otevřený z plochy jako aplikace nemá tlačítko Zpět: dokumenty se proto otevírají na stránce s náhledem uvnitř webu.
-const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+const standalone = isApp();
 if (standalone) {
   document.querySelectorAll('a[href*="/soubor/"]').forEach((a) => {
     if (a.hasAttribute('download') || a.href.includes('nahled=') || a.href.includes('stahnout=')) return;
@@ -1181,7 +1185,7 @@ document.querySelectorAll('form.vote-form').forEach((form) => {
 // Upozornění do telefonu: zapnutí a vypnutí na tomto zařízení
 document.querySelectorAll('[data-push]').forEach(async (box) => {
   const state = box.querySelector('.push-state'), on = box.querySelector('[data-push-on]'), off = box.querySelector('[data-push-off]');
-  const ios = appleTouch, standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = appleTouch;
   const say = (t) => { state.textContent = t; };
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
     say(ios && !standalone ? 'Nejdřív si web přidejte na plochu, pak ho otevřete z plochy.' : 'Tento prohlížeč upozornění neumí.');
@@ -1251,6 +1255,31 @@ document.querySelectorAll('[data-push-switch]').forEach(async (sw) => {
   const reg = await navigator.serviceWorker.getRegistration(sw.dataset.scope).catch(() => null);
   if (reg && !blocked) set(!!(await reg.pushManager.getSubscription()));
 });
+
+// Upozornění v aplikaci pro iPhone zapíná a doručuje její obal. Web mu pošle „zapnout“ nebo „vypnout“; obal může výsledek vrátit událostí
+// window „upozorneni“ (detail: zapnuto, vypnuto, zakazano). Bez obalu, který zprávy umí, se přepínač neukáže.
+(() => {
+  const obal = appShell === 'ios' && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.upozorneni;
+  if (!obal) return;
+  const KEY = 'aplikace-upozorneni', sw = document.querySelector('[data-push-obal]'), box = document.querySelector('[data-push-obal-box]');
+  let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) { /* stav se jen nezapamatuje */ }
+  const draw = (denied) => {
+    if (sw) {
+      sw.hidden = false; sw.setAttribute('aria-checked', String(on));
+      sw.querySelectorAll('[data-obal-text]').forEach((t) => { t.hidden = (t.dataset.obalText === 'zakaz') !== denied; });
+    }
+    if (box) {
+      box.querySelector('.push-state').textContent = denied ? 'Upozornění jsou zakázaná – povolte je v Nastavení iPhonu u této aplikace.' : (on ? 'Na tomto zařízení jsou upozornění zapnutá.' : 'Na tomto zařízení jsou upozornění vypnutá.');
+      box.querySelector('[data-obal-on]').hidden = on; box.querySelector('[data-obal-off]').hidden = !on;
+    }
+  };
+  const set = (v, denied = false) => { on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { /* nic */ } draw(denied); };
+  const ask = (v) => { obal.postMessage(v ? 'zapnout' : 'vypnout'); set(v); };
+  window.addEventListener('upozorneni', (e) => { if (['zapnuto', 'vypnuto', 'zakazano'].includes(e.detail)) set(e.detail === 'zapnuto', e.detail === 'zakazano'); });
+  if (sw) sw.addEventListener('click', () => ask(!on));
+  if (box) { box.querySelector('[data-obal-on]').addEventListener('click', () => ask(true)); box.querySelector('[data-obal-off]').addEventListener('click', () => ask(false)); }
+  draw(false);
+})();
 
 // AI asistent: ukázková otázka se vloží do pole
 document.querySelectorAll('[data-fill]').forEach((b) => b.addEventListener('click', () => { const t = document.querySelector(b.dataset.fill); if (t) { t.value = b.textContent.trim(); t.focus(); } }));
