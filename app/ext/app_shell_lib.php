@@ -41,10 +41,22 @@ function shop_link(string $href, string $label, string $before = '', string $aft
 {
     return shop_shown() ? $before . '<a' . ($class !== '' ? ' class="' . e($class) . '"' : '') . ' href="' . e($href) . '">' . e($label) . '</a>' . $after : '';
 }
-/** Zpráva pro obsluhu: v aplikaci pro iPhone bez výzvy k dobití nebo přechodu na vyšší edici. */
+/**
+ * Zpráva pro obsluhu: v aplikaci pro iPhone bez výzvy k dobití nebo přechodu na vyšší edici; zbytek věty zůstane.
+ * flash() ji volá sama, hlášky u formulářů ji mají přímo u svého textu. Nové znění výzvy patří i sem (hlídá AplikaceObalTest).
+ */
 function shop_text(string $text): string
 {
-    return shop_shown() ? $text : trim((string) preg_replace('~\s*(?:Dobijte ho v části Kredit služeb|Dál ji můžete používat s edicí \w+)\.~u', '', $text));
+    if (shop_shown()) {
+        return $text;
+    }
+    return trim((string) preg_replace([
+        '~Dobijte kredit v části Kredit služeb, nebo zvolte~u',
+        '~dobijte ho v části Kredit služeb, nebo ~u',
+        '~, nebo pro další šablony přejděte na edici \w+~u',
+        '~\s*Dobijte ho(?: v administraci)? v části Kredit služeb(?: \([^)]*\))?\.~u',
+        '~\s*(?:Dál ji můžete používat s edicí \w+|Edici změníte v Administrace → Předplatné)\.~u',
+    ], ['Zvolte', '', '', '', ''], $text));
 }
 /** Patří adresa v seznamu (začátek adresy, celé části)? */
 function shop_path_in(string $path, array $prefixes): bool

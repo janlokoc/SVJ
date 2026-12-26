@@ -176,7 +176,7 @@ function vote_buy(array $t, string $by = ''): ?string
     }
     $h = vote_price() * 100;
     if (!function_exists('credit_charge') || !credit_enough($t['slug'], $h)) {
-        return 'Na jednorázové hlasování (' . money_czk(vote_price()) . ') nestačí kredit služeb. Dobijte ho v části Kredit služeb.';
+        return shop_text('Na jednorázové hlasování (' . money_czk(vote_price()) . ') nestačí kredit služeb. Dobijte ho v části Kredit služeb.');
     }
     return credit_charge($t['slug'], $h, 'vote', 'Jednorázové hlasování – 1 hlasování nad limit edice Zdarma na ' . VOTE_PASS_DAYS . ' dní', 'vote:' . date('YmdHis'), 1, $by)
         ? null : 'Kredit služeb se nepodařilo použít. Zkuste to prosím znovu.';

@@ -276,6 +276,41 @@ final class AplikaceObalTest extends TestCase
         $this->assertGreaterThan(10, $n);
     }
 
+    /** Hlášky s výzvou k dobití nebo vyšší edici: každá prochází přes shop_text() (flash() ho volá sama) a výzva z ní zmizí. */
+    public function testMessagesWithoutUpsell(): void
+    {
+        $skip = '~^app/(views|help|lang)/|console|changelog_data|operator_todo_data|^app/ext/app_shell_lib~';   // šablony hlídá testAdminPagesOfferNothing
+        $re = '~[Dd]obijte (?:ho|kredit) v|přejděte na edici|Edici změníte|Dál ji můžete používat s edicí~u';
+        $n = 0;
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::root() . '/app', \FilesystemIterator::SKIP_DOTS)) as $f) {
+            $rel = substr((string) $f, strlen(self::root()) + 1);
+            if (preg_match($skip, $rel) || !str_ends_with($rel, '.php')) {
+                continue;
+            }
+            $lines = file((string) $f);
+            foreach ($lines as $i => $line) {
+                if (!preg_match($re, $line)) {
+                    continue;
+                }
+                $n++;
+                $this->assertMatchesRegularExpression('~shop_text\(|flash\(~', implode('', array_slice($lines, max(0, $i - 2), 3)), "$rel:" . ($i + 1));
+                // Text složený z více částí: vložená hodnota jako „X“.
+                preg_match_all("~'([^']*)'~", (string) preg_replace("~'\\s*\\.\\s*[^';]*(?:'[^']*'[^';]*)?\\.\\s*'~", 'X', $line), $m);
+                foreach ($m[1] as $text) {
+                    $_SERVER['HTTP_USER_AGENT'] = self::IOS;
+                    $this->assertDoesNotMatchRegularExpression($re, shop_text($text), "$rel:" . ($i + 1));
+                    $_SERVER['HTTP_USER_AGENT'] = self::SAFARI;
+                    $this->assertSame($text, shop_text($text));
+                }
+            }
+        }
+        $this->assertGreaterThan(8, $n);
+        $_SERVER['HTTP_USER_AGENT'] = self::IOS;
+        $this->assertSame('Zůstatek 5 Kč). Zvolte prezenční formu.', shop_text('Zůstatek 5 Kč). Dobijte kredit v části Kredit služeb, nebo zvolte prezenční formu.'));
+        $this->assertSame('Další použití se platí z kreditu služeb – počkejte na 1. den příštího měsíce.', shop_text('Další použití se platí z kreditu služeb – dobijte ho v části Kredit služeb, nebo počkejte na 1. den příštího měsíce.'));
+        $this->assertSame('Edice Zdarma má jednu šablonu štítků. Upravte stávající.', shop_text('Edice Zdarma má jednu šablonu štítků. Upravte stávající, nebo pro další šablony přejděte na edici Standard.'));
+    }
+
     /** Skripty: aplikaci poznává jediná funkce, ostatní místa ji jen volají. */
     public function testScriptsUseOneCheck(): void
     {

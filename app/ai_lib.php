@@ -359,9 +359,9 @@ function ai_quota_error(): ?string
     if (ai_used() < $limit || ai_credits() > 0) {
         return null;
     }
-    return $limit === 0
+    return shop_text($limit === 0
         ? 'Měsíční limit AI: v edici ' . (function_exists('plan_edition') && defined('EDITIONS') ? EDITIONS[plan_edition()] : 'Zdarma') . ' není AI v ceně, platí se z kreditu služeb. Dobijte ho v části Kredit služeb (1 kredit = 1 Kč).'
-        : 'Měsíční limit AI (' . $limit . ' použití v ceně edice) je vyčerpán. Další použití se platí z kreditu služeb – dobijte ho v části Kredit služeb, nebo počkejte na 1. den příštího měsíce.';
+        : 'Měsíční limit AI (' . $limit . ' použití v ceně edice) je vyčerpán. Další použití se platí z kreditu služeb – dobijte ho v části Kredit služeb, nebo počkejte na 1. den příštího měsíce.');
 }
 /** Použití AI v ceně ještě zbývají, nebo jsou kredity (pro skrytí AI funkcí obyvatelům, když by stejně nefungovaly). */
 function ai_has_budget(): bool
