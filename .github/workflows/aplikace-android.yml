@@ -131,7 +131,7 @@ jobs:
         if: failure()
         run: |
           tail -40 "$RUNNER_TEMP/emulator.log" || true
-sudo dmesg | tail -5 || true
+          sudo dmesg | tail -5 || true
           grep -iE 'spolecnyweb|chrom|ActivityTaskManager|AndroidRuntime|TestRunner|lowmemory' "$RUNNER_TEMP/logcat.txt" | tail -150 || true
 
       - uses: actions/upload-artifact@v4
