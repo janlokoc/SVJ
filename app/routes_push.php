@@ -90,6 +90,9 @@ $route('POST', '/push/odhlasit', function () use ($pushJson) {
     $u = require_login();
     $endpoint = post('endpoint');
     $endpoint !== '' ? q('DELETE FROM push_subs WHERE user_id = ? AND endpoint = ?', [$u['id'], $endpoint]) : q('DELETE FROM push_subs WHERE user_id = ?', [$u['id']]);
+    if ($endpoint === '') {
+        apns_unregister((int) $u['id']);   // „Vypnout všude“ platí i pro aplikaci v iPhonu
+    }
     if (post('ajax') === '1') {
         $pushJson(['ok' => true]);
     }

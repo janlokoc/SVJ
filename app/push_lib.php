@@ -118,7 +118,7 @@ function push_deliver(array $sub, array $msg): int
     return $code;
 }
 /**
- * Upozorní uživatele na všech jejich zařízeních. Zařízení, která push služba už nezná (404, 410), se smažou.
+ * Upozorní uživatele na všech jejich zařízeních, v prohlížeči i v aplikaci pro iPhone. Zařízení, která push služba už nezná (404, 410), se smažou.
  * Vrací počet doručených zpráv. Bez funkce „push“ v edici webu nic nedělá.
  */
 function push_notify(array $userIds, string $title, string $body, string $path = '/', bool $force = false): int
@@ -142,7 +142,7 @@ function push_notify(array $userIds, string $title, string $body, string $path =
             q('UPDATE push_subs SET fails = fails + 1 WHERE id = ?', [$sub['id']]);
         }
     }
-    return $ok;
+    return $ok + apns_notify($userIds, $msg, $force);   // aplikace pro iPhone (app/ext/apns_lib.php)
 }
 /** Správci webu (pro upozornění na revize, žádosti apod.). */
 function push_admin_ids(): array
@@ -152,7 +152,8 @@ function push_admin_ids(): array
 /** Všichni aktivní uživatelé s alespoň jedním zařízením pro upozornění. */
 function push_all_user_ids(): array
 {
-    return array_map('intval', array_column(all('SELECT DISTINCT s.user_id FROM push_subs s JOIN users u ON u.id = s.user_id WHERE u.active = 1'), 'user_id'));
+    $web = array_column(all('SELECT DISTINCT s.user_id FROM push_subs s JOIN users u ON u.id = s.user_id WHERE u.active = 1'), 'user_id');
+    return array_values(array_unique(array_map('intval', array_merge($web, apns_user_ids()))));
 }
 
 /**

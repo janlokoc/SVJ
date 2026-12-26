@@ -1812,6 +1812,9 @@ function csrf_expired_recover(): void
         exit;
     }
     if ($path === '/odhlaseni') {
+        if (form_from_own_site()) {
+            apns_logout();
+        }
         redirect('/');
     }
     $back = form_back_path();

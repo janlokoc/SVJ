@@ -173,6 +173,7 @@ if (!$IS_PLATFORM && !empty($_SESSION['uid'])) {
     if (!$inMeeting && (time() - ($_SESSION['seen'] ?? 0) > IDLE_LIMIT || time() - ($_SESSION['start'] ?? 0) > SESSION_LIMIT)) {
         audit('session_expired');
         $GLOBALS['EXPIRED_UID'] = (int) $_SESSION['uid'];   // odeslaný formulář se po přihlášení vrátí právě jemu (check_csrf)
+        $GLOBALS['EXPIRED_APNS'] = (string) ($_SESSION['apns_token'] ?? '');   // klepnutí na Odhlásit až po vypršení (apns_logout)
         $_SESSION = [];
         session_regenerate_id(true);
         flash('Z bezpečnostních důvodů jsme Vás po delší nečinnosti odhlásili. Přihlaste se prosím znovu.', 'info');
