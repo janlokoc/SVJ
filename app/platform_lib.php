@@ -26,10 +26,10 @@ function platform_domain(): string
     $domain = platform_main_domain();
     return $domain !== '' && platform_via_alias() ? strtolower(preg_replace('/:\d+$/', '', (string) $_SERVER['HTTP_HOST'])) : $domain;
 }
-/** Hlavní varianta adres: weby jako složky (svj.cz/tabor) místo subdomén (tabor.svj.cz). */
+/** Hlavní varianta adres: weby jako složky (svj.cz/zahradni) místo subdomén (zahradni.svj.cz). */
 function platform_main_paths(): bool
 {
-    // Weby společenství běží vždy na subdoménách (tabor.svj.cz). Dřívější volba 'mode' => 'path' se už nepoužívá;
+    // Weby společenství běží vždy na subdoménách (zahradni.svj.cz). Dřívější volba 'mode' => 'path' se už nepoužívá;
     // složky zůstávají jen pro přístup přes další adresu serveru (IP adresu při zkoušení z telefonu).
     return false;
 }

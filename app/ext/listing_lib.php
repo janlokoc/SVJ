@@ -336,7 +336,7 @@ function listing_locality_from(string $address): string
     if (!$parts) {
         return '';
     }
-    // Ulice: bez čísla popisného / orientačního a označení vchodů („Tábor 48 a–d“ → „Tábor“).
+    // Ulice: bez čísla popisného / orientačního a označení vchodů („Zahradní 12 a–d“ → „Zahradní“).
     $street = trim((string) preg_replace('~\s+\d.*$~u', '', $parts[0]));
     $city = count($parts) > 1 ? trim((string) preg_replace(['~\b\d{3}\s?\d{2}\b~u', '~\s+\d+\s*$~u'], '', end($parts))) : '';
     $city = trim((string) preg_replace('~\s+~u', ' ', $city));

@@ -98,9 +98,9 @@ if (platform_enabled()) {
         exit;
     }
     $tenantRow = null;
-    // Weby jako složky hlavní domény (svj.cz/tabor): první část adresy určí společenství a zbytek je adresa uvnitř jeho webu.
+    // Weby jako složky hlavní domény (svj.cz/zahradni): první část adresy určí společenství a zbytek je adresa uvnitř jeho webu.
     if ($onMain && platform_paths() && preg_match('~^/([a-z0-9][a-z0-9-]{1,38})(/.*)?$~', $PATH, $pm) && !in_array($pm[1], PLATFORM_PATHS, true) && ($tenantRow = tenant_row($pm[1]))) {
-        // Adresa bez lomítka na konci (svj.cz/tabor) se sjednotí na svj.cz/tabor/ – přihlašovací cookie platí pro cestu /tabor/.
+        // Adresa bez lomítka na konci (svj.cz/zahradni) se sjednotí na svj.cz/zahradni/ – přihlašovací cookie platí pro cestu /zahradni/.
         if (($pm[2] ?? '') === '' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && !str_ends_with((string) parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH), '/')) {
             header('Location: ' . $BASE . '/' . $pm[1] . '/' . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : ''), true, 301);
             exit;

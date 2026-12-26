@@ -124,8 +124,8 @@ final class PlatformBillingTest extends TestCase
 
     public function testSpaydFormat(): void
     {
-        $this->assertSame('SPD*1.0*ACC:CZ6508000000192000145399*AM:2990.00*CC:CZK*X-VS:26000012*MSG:WEB SVJ TABOR',
-            spayd('CZ6508000000192000145399', 2990, '26000012', 'Web SVJ tabor'));
+        $this->assertSame('SPD*1.0*ACC:CZ6508000000192000145399*AM:2990.00*CC:CZK*X-VS:26000012*MSG:WEB SVJ LIPOVA',
+            spayd('CZ6508000000192000145399', 2990, '26000012', 'Web SVJ lipova'));
         $this->assertSame('SPD*1.0*ACC:CZ1*AM:3617.90*CC:CZK*X-VS:1*PT:IP*MSG:ZPRAVA*RN:PAN NOVAK',
             spayd('CZ1', 3617.9, '1', 'zpráva', 'Pan Novák', true));
         // Bez variabilního symbolu a bez okamžité platby se pole vynechají.

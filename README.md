@@ -1,8 +1,18 @@
-# Web SVJ Tábor 48 a–d
+# Společný WEB
 
-Nový web Společenství vlastníků jednotek Tábor 48 a–d (Brno), náhrada za
-`svjtabor48.webnode.cz`. Veřejná část, neveřejná část pro obyvatele domu
-a administrace pro výbor.
+Weby pro společenství vlastníků jednotek (SVJ). Služba běží na
+<https://spolecnyweb.cz> a každý dům má web na vlastní adrese. Web má veřejnou
+část, neveřejnou část pro obyvatele domu a administraci pro výbor.
+
+Zákonné povinnosti výboru jsou zdarma (edice Zdarma), každodenní pohodlí je
+v edici Standard, napojení na jiné systémy a peníze v edici Premium. AI a další
+placené služby se platí z kreditu ve všech edicích.
+
+Technicky: PHP 8.3 bez frameworku, databáze SQLite nebo MySQL, jeden kód pro
+všechny domy. Závazná pravidla pro vývoj jsou v [CLAUDE.md](CLAUDE.md).
+
+Ukázky v kódu, testech i nápovědě používají jen smyšlené domy a osoby
+(například SVJ Zahradní 12). Skutečné údaje do repozitáře nepatří.
 
 ## Co web umí
 
@@ -186,9 +196,9 @@ do větve `staging` v Git archivu hostingu. Jednorázové nastavení:
    účtu správce.** Vyžaduje instalační kód ze souboru
    `storage/instalacni-kod-….txt`, který si přečtete přes FTP – cizí člověk
    se k němu nedostane. Po vytvoření správce se soubor sám smaže.
-6. V Administraci → Přehled stáhněte tlačítkem soubory ze starého webu
-   (nebo `php tools/import-webnode.php`). Do té doby dokumenty odkazují na
-   Webnode a po jeho zrušení by přestaly fungovat.
+6. Pokud jste převedli obsah ze starého webu, stáhněte v Administraci →
+   Přehled tlačítkem jeho soubory (nebo `php tools/import-webnode.php`). Do té
+   doby dokumenty odkazují na starý web a po jeho zrušení by přestaly fungovat.
 7. **E-maily přes SMTP hostingu.** Na hostingu založte schránku pro
    odesílání (např. `noreply@vase-domena.cz` nebo `vybor@…`) a její SMTP
    údaje zapište do `storage/config.php` (`'smtp' => [...]`, viz
@@ -256,7 +266,7 @@ a `post_max_size` v nastavení PHP).
 ## Provoz pro více SVJ (platforma)
 
 Jedna instalace umí obsluhovat stovky společenství. Každé má vlastní
-adresu (`tabor.svj.cz`, `zahradni.svj.cz`), vlastní správce a úplně
+adresu (`zahradni.svj.cz`, `lipova.svj.cz`), vlastní správce a úplně
 oddělená data: vlastní databázi, soubory i přihlášení ve složce
 `storage/tenants/<adresa>/`.
 
@@ -285,12 +295,12 @@ MySQL musí název databáze v `storage/config.php` obsahovat `{tenant}`,
 např. `svj_{tenant}`, a účet musí mít právo databáze zakládat.
 
 Nástroje z příkazové řádky pracují se společenstvím zvoleným proměnnou
-prostředí: `SVJ_TENANT=tabor php tools/reset-password.php e-mail`.
+prostředí: `SVJ_TENANT=zahradni php tools/reset-password.php e-mail`.
 
 ### Adresy webů
 
 Web každého společenství běží na subdoméně hlavní domény
-(`tabor.svj.cz`). Varianta se složkami (`svj.cz/tabor`, dříve volba
+(`zahradni.svj.cz`). Varianta se složkami (`svj.cz/zahradni`, dříve volba
 `'mode' => 'path'`) byla zrušena a nastavení se ignoruje. Jako složky se
 weby otevírají jen při přístupu přes další adresu serveru uvedenou
 v `aliases` (IP adresa při zkoušení z telefonu); v textech a e-mailech se
@@ -298,7 +308,7 @@ i tehdy uvádí adresa na subdoméně.
 
 ### Vlastní doména společenství
 
-Společenství může web provozovat na vlastní adrese (např. `tabor48.cz`)
+Společenství může web provozovat na vlastní adrese (např. `svj-zahradni.cz`)
 jako placený doplněk (výchozí 999 Kč ročně, mění se v Nastavení služby).
 
 1. Správce společenství o doménu požádá v **Předplatném**: zadá název a
@@ -330,11 +340,11 @@ Web spuštěný na vlastním počítači otevřete z telefonu na stejné Wi-Fi:
 3. Na platformě pro více SVJ přidejte IP adresu mezi další adresy
    v `storage/config.php`:
    `'platform' => ['domain' => 'localhost', 'aliases' => ['192.168.1.20']]`.
-   Na počítači zůstávají subdomény (`tabor.localhost`); přes IP adresu,
+   Na počítači zůstávají subdomény (`zahradni.localhost`); přes IP adresu,
    kde subdomény neexistují, se tentýž web otevírá jako složka. Texty na
    webu vždy ukazují adresy v podobě hlavní domény.
 4. V telefonu otevřete `http://192.168.1.20:8080/` (web jednoho SVJ), nebo
-   `http://192.168.1.20:8080/tabor/` (platforma).
+   `http://192.168.1.20:8080/zahradni/` (platforma).
 
 Vestavěný server PHP je jen na zkoušení; do ostrého provozu nepatří.
 
@@ -357,7 +367,7 @@ lidi.
 
 Na počítači dál platí `nazev.localhost:8000`. Přes tunel subdomény nejsou,
 proto se weby společenství otevírají jako složky:
-`https://…trycloudflare.com/krouzova/`, konzole na `…/sprava`, ukázka na
+`https://…trycloudflare.com/zahradni/`, konzole na `…/sprava`, ukázka na
 `…/demo/vstup`. Adresa se mění při každém spuštění a platí, jen dokud
 skript běží a počítač nespí; vyhledávače ji neindexují. Web bere skutečnou
 IP adresu návštěvníka a HTTPS z hlaviček Cloudflare, ale jen u požadavků
@@ -568,13 +578,13 @@ platformu, přesuňte jeho data pod vlastní adresu:
 1. Udělejte zálohu složky `storage`.
 2. Do `storage/config.php` doplňte `'platform' => ['domain' => '…']`
    (pro zkoušku na vlastním počítači `localhost`).
-3. Spusťte `php tools/move-to-platform.php tabor`.
+3. Spusťte `php tools/move-to-platform.php zahradni`.
 
-Web pak běží na `tabor.<doména>` se stejnými účty a hesly; hlavní doména
+Web pak běží na `zahradni.<doména>` se stejnými účty a hesly; hlavní doména
 zobrazuje úvodní stránku služby a `/sprava` konzoli hlavního správce.
-Na vlastním počítači fungují adresy `tabor.localhost:8080` v běžných
+Na vlastním počítači fungují adresy `zahradni.localhost:8080` v běžných
 prohlížečích bez dalšího nastavení; ve variantě se složkami je to
-`localhost:8080/tabor`.
+`localhost:8080/zahradni`.
 
 ### Převod obsahu ze starého webu
 
@@ -956,8 +966,8 @@ a `--soft` pod `[data-look]` v `assets/style.css`).
 Převzatý dokument nesmí zůstat jen odkazem na soubor na starém webu – ten
 může společenství kdykoli zrušit v domnění, že je převod hotový. Proto:
 
-- Import obsahu v konzoli (`/svj/<adresa>/import`) i založení společenství
-  s obsahem Táboru soubory **hned stáhnou** na náš server
+- Import obsahu v konzoli (`/svj/<adresa>/import`) soubory **hned stáhne**
+  na náš server
   (`import_external_files_into()`, nejvýše ~100 s na jedno kliknutí).
 - Pokud něco zbude, je na stránce společenství v konzoli karta
   **Převod souborů není dokončený** s tlačítkem *Stáhnout soubory ze starého

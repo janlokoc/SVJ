@@ -654,7 +654,7 @@ function accounts_import_text(string $text, string $asOf): array
     return $res + ['as_of' => $asOf];
 }
 /** Zpráva po „Nahrát z účetnictví“: [text, druh hlášky ok|info|error]. $example je označení jednotky, jak ho web zná. */
-function accounts_import_message(array $r, string $example = '48A/1'): array
+function accounts_import_message(array $r, string $example = '12A/1'): array
 {
     $list = function (array $items, int $max = 5): string {
         return $items ? ' ' . implode('. ', array_slice($items, 0, $max)) . (count($items) > $max ? ' … a další (' . (count($items) - $max) . ')' : '') . '.' : '';

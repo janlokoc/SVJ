@@ -405,7 +405,7 @@ final class AccountsAdminTest extends TestCase
     {
         $this->assertSame('Soubor je prázdný.' . LEDGER_EXPECTED, ledger_pohoda_parse(''));
         $this->assertSame('Soubor je sešit Excelu (XLSX) nebo archiv ZIP, ne XML.' . LEDGER_EXPECTED, ledger_pohoda_parse("PK\x03\x04abc"));
-        $this->assertSame('Soubor není XML – začíná „Jednotka;Záloha;Stav“.' . LEDGER_EXPECTED, ledger_pohoda_parse("Jednotka;Záloha;Stav\n48A/1;4250;0"));
+        $this->assertSame('Soubor není XML – začíná „Jednotka;Záloha;Stav“.' . LEDGER_EXPECTED, ledger_pohoda_parse("Jednotka;Záloha;Stav\n12A/1;4250;0"));
         $this->assertSame('Soubor není platné XML (chyba na řádku 3) – nejspíš je neúplný, nebo byl po exportu upravený či uložený v jiném kódování, než uvádí jeho první řádek.' . LEDGER_EXPECTED,
             ledger_pohoda_parse("<?xml version=\"1.0\"?>\n<a>\n<b></a>"));
         $this->assertSame('Soubor je XML, ale není to export dokladů z POHODY: začíná prvkem <faktury>, čekáme rsp:responsePack nebo dat:dataPack s doklady.' . LEDGER_EXPECTED,

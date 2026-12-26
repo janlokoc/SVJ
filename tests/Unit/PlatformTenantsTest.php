@@ -99,7 +99,7 @@ final class PlatformTenantsTest extends TestCase
 
     public function testTenantAddressAndUrl(): void
     {
-        $this->assertSame('tabor.test.invalid', tenant_address('tabor'));
+        $this->assertSame('lipova.test.invalid', tenant_address('lipova'));
         $t = $this->newTenant();
         $this->assertSame('http://' . $t['slug'] . '.test.invalid/', tenant_url($t));
         $this->assertSame('http://' . $t['slug'] . '.test.invalid/admin', tenant_url($t, '/admin'));

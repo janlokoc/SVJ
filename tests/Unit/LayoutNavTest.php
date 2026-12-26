@@ -54,7 +54,7 @@ final class LayoutNavTest extends TestCase
             $this->assertContains($p, $hrefs, $p . ' je v menu');
         }
         $cur = fn(string $p) => console_current($p)[0] . ' ' . console_current($p)[1][0];
-        $this->assertSame('zakaznici /', $cur('/svj/tabor'), 'detail webu patří k Webům domů');
+        $this->assertSame('zakaznici /', $cur('/svj/zahradni'), 'detail webu patří k Webům domů');
         $this->assertSame('zakaznici /', $cur('/'));
         $this->assertSame('obchod /platby', $cur('/platby/5/doklad'));
         $this->assertSame('podpora /hlaseni', $cur('/hlaseni/12'));
@@ -329,9 +329,8 @@ final class LayoutNavTest extends TestCase
     public function testNewHouseFormDoesNotOfferAnotherHousesContent(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertStringNotContainsString('seed_tabor', (string) file_get_contents($root . '/app/views/platform/tenant_form.php'));
+        $this->assertStringNotContainsString('name="seed', (string) file_get_contents($root . '/app/views/platform/tenant_form.php'));
         $console = (string) file_get_contents($root . '/app/platform_console.php');
-        $this->assertStringNotContainsString('seed_tabor', $console);
-        $this->assertStringNotContainsString("=== 'tabor'", $console);
+        $this->assertStringNotContainsString("\$_POST['seed", $console);
     }
 }

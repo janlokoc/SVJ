@@ -12,15 +12,15 @@ use Tests\TestCase;
  */
 final class AidocCoreGuessTest extends TestCase
 {
-    private const ZAPIS = "ZÁPIS\nZE SHROMÁŽDĚNÍ ČLENŮ SVJ Tábor 48 a-d, které se konalo v sále klubu, dne 10. prosince 2018 v 18 hodin.\n\n"
+    private const ZAPIS = "ZÁPIS\nZE SHROMÁŽDĚNÍ ČLENŮ SVJ Zahradní 12, které se konalo ve společenské místnosti, dne 5. března 2024 v 18 hodin.\n\n"
         . "Přítomni: členové SVJ dle prezenční listiny\nBody schůze:\n1. Zahájení schůze / odsouhlasení bodů schůze\n"
         . "2. Zvolení zapisovatele průběhu jednání shromáždění členů SVJ /za správnost zápisu zodpovídá předsedající, viz stanovy/\n3. Informace o dění v SVJ";
 
     public function testMentionInTextIsNotCoreDocument(): void
     {
         $this->assertSame('', aidoc_core_guess('Scan', 'scan001.pdf', self::ZAPIS), 'zmínka „viz stanovy“ v textu');
-        $this->assertSame('', aidoc_core_guess('Stanovy společenství', 'ZÁPIS_shromáždění_členů_SVJ_10._12._2018.pdf', self::ZAPIS), 'soubor zápisu s chybným názvem');
-        $this->assertSame('stanovy', aidoc_core_guess('Scan', 'scan002.pdf', "STANOVY\nspolečenství vlastníků jednotek Tábor 48\nČást první"), 'nadpis dokumentu');
+        $this->assertSame('', aidoc_core_guess('Stanovy společenství', 'ZÁPIS_shromáždění_členů_SVJ_5._3._2024.pdf', self::ZAPIS), 'soubor zápisu s chybným názvem');
+        $this->assertSame('stanovy', aidoc_core_guess('Scan', 'scan002.pdf', "STANOVY\nspolečenství vlastníků jednotek Zahradní 12\nČást první"), 'nadpis dokumentu');
         $this->assertSame('stanovy', aidoc_core_guess('Stanovy SVJ 2024', 'stanovy.pdf'));
         $this->assertSame('', aidoc_core_guess('Pozvánka', 'pozvanka.pdf', "POZVÁNKA na shromáždění – změna stanov\nProgram: 1. Schválení změny stanov"));
     }
@@ -31,7 +31,7 @@ final class AidocCoreGuessTest extends TestCase
         $orig = setting('core_doc_stanovy');
         $file = bin2hex(random_bytes(16)) . '.txt';
         q('INSERT INTO documents (title, category, visibility, filename, original_name, size, content) VALUES (?,?,?,?,?,?,?)',
-            ['Stanovy společenství', 'zakladni', 'residents', $file, 'ZÁPIS_shromáždění_členů_SVJ_10._12._2018.pdf', 100, self::ZAPIS]);
+            ['Stanovy společenství', 'zakladni', 'residents', $file, 'ZÁPIS_shromáždění_členů_SVJ_5._3._2024.pdf', 100, self::ZAPIS]);
         $id = (int) db()->lastInsertId();
         q('INSERT INTO documents (title, category, visibility, filename, original_name, size, content) VALUES (?,?,?,?,?,?,?)',
             ['Stanovy společenství', 'zakladni', 'residents', $file . 'x', 'stanovy-2016.pdf', 100, "STANOVY\nspolečenství"]);
@@ -49,7 +49,7 @@ final class AidocCoreGuessTest extends TestCase
             $this->assertSame('', setting('core_doc_stanovy'), 'místo Základního dokumentu je volné');
             $this->assertSame([$id], array_map(fn($d) => (int) $d['id'], aidoc_core_fix_open()));
             $this->assertSame([$id], aidoc_core_fix(), 'oprava proběhne jen jednou');
-            q("UPDATE documents SET title = 'Zápis ze shromáždění 10. 12. 2018' WHERE id = ?", [$id]);
+            q("UPDATE documents SET title = 'Zápis ze shromáždění 5. 3. 2024' WHERE id = ?", [$id]);
             $this->assertSame([], aidoc_core_fix_open(), 'po přejmenování upozornění zmizí');
         } finally {
             q('DELETE FROM docai_results WHERE document_id IN (?, ?)', [$id, $real]);

@@ -1,7 +1,7 @@
 <?php /* Stav plateb z účetnictví (12/2026 přesunuto z Plateb na jednotku): vložení řádků (POST /admin/platby, action=import),
    odkazy na POHODU, tabulku dokladů a import souboru s přiřazením sloupců níže na stránce. Jen s funkcí Platby na jednotku. */
 $firstUnit = one('SELECT * FROM units ORDER BY entrance, number + 0, number LIMIT 1');
-$example = $firstUnit ? unit_name($firstUnit) : '48A/1'; ?>
+$example = $firstUnit ? unit_name($firstUnit) : '12A/1'; ?>
 <section class="card" id="z-uctu">
   <h2>Stav plateb z účetnictví</h2>
   <p>Zvolte, v jaké podobě údaje máte. Po nahrání je uvidíte v <a href="<?= url('/admin/platby') ?>">Platbách na jednotku</a>.</p>
