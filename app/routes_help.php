@@ -21,6 +21,7 @@ const HELP = [
     'hlasovani-per-rollam' => ['Hlasování mimo zasedání (per rollam)', 'Co říká zákon, ověření hlasu, papírové lístky a protokol s kontrolou neporušenosti.', false, ['/admin/hlasovani']],
     'shromazdeni-online' => ['Shromáždění online a hybridně', 'Stanovy, zapnutí pro dům, připojení vlastníků přes videohovor, prezence a hlasování na dálku.', false, ['/admin/shromazdeni-online', '/admin/shromazdeni', '/admin/terminy'], ['shromazdeni-online']],
     'vyuctovani-sluzeb' => ['Vyúčtování služeb přes web', 'Doručení vyúčtování vlastníkům, potvrzení převzetí, námitky a zákonné lhůty.', false, ['/admin/vyuctovani']],
+    'vypocet-vyuctovani' => ['Výpočet vyúčtování služeb', 'Jak z nákladů domu, záloh a odečtů spočítat roční vyúčtování a vytvořit ho každé jednotce v PDF.', false, ['/admin/vyuctovani']],
     'plan-oprav' => ['Plán oprav a fond oprav', 'Jak zadat stav fondu a plánované opravy a z výpočtu poznat, zda je třeba zvýšit příspěvky.', false, ['/admin/plan-oprav']],
     'api-a-mcp' => ['API a MCP: AI asistent, napojení dodavatelů a převod obsahu', 'Připojení AI asistenta přihlášením (bez klíče), klíč pro odečtovou firmu nebo účetní; převod obsahu starého webu přes API nebo MCP.', true, ['/admin/api']],
     'konto-z-tabulky' => ['Konto bytu a kniha pohledávek z tabulky', 'Jak nahrát pohledávky a platby z jakéhokoli účetnictví tabulkou CSV a kde je kniha pohledávek domu a jednotky.', true, ['/admin/platby', '/admin/platby/kniha']],

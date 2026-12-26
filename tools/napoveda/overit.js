@@ -242,10 +242,48 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       pushSrv.close(); if (b2 !== b) await b2.close();
     };
 
+    // ---------- Výpočet vyúčtování ----------
+    // Samostatná funkce (OVERIT_ONLY=vypocet-vyuctovani); založené vyúčtování na konci smaže, aby nerušilo další části.
+    const overitVypocet = async () => {
+      begin('vypocet-vyuctovani', 'Běh počítá s vymyšlenými náklady a odečty. Skutečný dokument odečtové firmy a otevření tabulky v Excelu jsme ověřit nemohli; tabulka se vyplnila a nahrála jako CSV.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      await admin.goto(T + '/admin/vyuctovani'); await go('button:has-text("Založit vyúčtování")'); const S = admin.url().replace(/[?#].*/, '');
+      await go('a:has-text("Spočítat vyúčtování")'); await go('button:has-text("Začít výpočet")');
+      const service = (n) => admin.locator('.rzu-service', { has: admin.locator(`legend:text-is("${n}")`) });
+      const costs = { 'Teplo': '216 000', 'Voda v teplé vodě': '24 000', 'Ohřev teplé vody': '80 000', 'Studená voda': '60 000', 'Úklid společných prostor': '36 000', 'Odvoz odpadu': '18 000', 'Elektřina společných prostor': '7 200', 'Správa domu': '60 000' };
+      check((await admin.locator('.rzu-service:not(.is-new)').count()) === 8, 'web nabídne osm obvyklých služeb');
+      check(/^Opsat částky jednotek/.test(await service('Teplo').locator('select[name$="[method]"] option:checked').textContent()), 'u tepla je předvolené opsání částek od firmy');
+      for (const [n, c] of Object.entries(costs)) await service(n).locator('input[inputmode=decimal]').fill(c);
+      await shot(admin.locator('#sluzby'), 'vypocet-1-sluzby.jpg', 620); await go('button:has-text("Uložit služby")');
+      check((await text(admin, '#vysledek')).includes('Než web vytvoří vyúčtování, doplňte'), 'web vypíše, co chybí');
+      step('Vyúčtování založené, výpočet začatý, u osmi služeb zapsané náklady domu; web vypsal chybějící podklady.');
+      const units = +sql('SELECT COUNT(*) FROM units'); await go('#podklady tr:has-text("Podlahová plocha") a');
+      const fill = async (f) => { for (let j = 0; j < units; j++) await admin.locator('input[name^="v["]').nth(j).fill(String(f(j))); };
+      await fill((j) => 48 + (j % 4) * 9); await go('button:has-text("Uložit a pokračovat")'); check((await text(admin, 'h1')).includes('Počet osob'), 'po uložení se otevře další údaj');
+      await fill((j) => 1 + (j % 4)); await shot(admin.locator('main .page'), 'vypocet-2-sloupec.jpg', 760); await go('button:has-text("Uložit a pokračovat")');
+      // Zbytek tabulkou: stáhnout, doplnit, nahrát.
+      await admin.goto(S + '/vypocet'); const csv = await admin.evaluate(async (u) => (await fetch(u)).text(), await admin.locator('a:has-text("Stáhnout tabulku")').evaluate((a) => a.href));
+      const lines = csv.replace(/^\uFEFF/, '').trim().split(/\r?\n/).map((l) => l.split(';').map((x) => x.replace(/^"|"$/g, ''))); const H = lines[0];
+      check(lines.length === units + 1 && H.some((h) => h.startsWith('Odečet: teplá voda')), 'tabulka má řádek pro každou jednotku: ' + H.join(' | '));
+      const val = (h, j) => h.startsWith('Odečet: studená') ? 24 + j * 3 : h.startsWith('Odečet: teplá') ? 12 + j * 2 : h.startsWith('Náklad jednotky') ? 216000 / units : h.startsWith('Zálohy') ? [21600, 9600, 5400, 3000, 1500, 600, 5000][H.filter((x) => x.startsWith('Zálohy')).indexOf(h)] : '';
+      const out = [H, ...lines.slice(1).map((l, j) => l.map((c, i) => (c === '' ? String(val(H[i], j)) : c)))].map((l) => l.map((c) => '"' + c + '"').join(';')).join('\r\n');
+      await admin.setInputFiles('#podklady input[type=file]', { name: 'podklady.csv', mimeType: 'text/csv', buffer: Buffer.from('\uFEFF' + out) }); await go('button:has-text("Nahrát tabulku")');
+      const res = await text(admin, '#vysledek'); check(res.includes('součet jednotek sedí s náklady domu') && !res.includes('Než web vytvoří'), 'tabulka doplnila vše a součet sedí: ' + await fl() + ' ' + res.slice(0, 200));
+      check(res.includes('přeplatek') && res.includes('nedoplatek') && res.includes('Návrh měsíční zálohy'), 'výsledek má přeplatky, nedoplatky a návrh záloh');
+      await admin.waitForTimeout(900);   // doběhne prolnutí stránek, jinak je snímek vybledlý
+      await shot(admin.locator('#vysledek'), 'vypocet-3-vysledek.jpg', 720);
+      step('Plocha a osoby vyplněné na webu, zbytek přes staženou a nahranou tabulku; web ukázal přeplatky, nedoplatky a návrh záloh.');
+      const n0 = +sql("SELECT COUNT(*) FROM modf_settlement_items"); await go('button:has-text("Vytvořit vyúčtování jednotek")');
+      check(+sql("SELECT COUNT(*) FROM modf_settlement_items") === n0 + units, 'PDF pro každou jednotku: ' + await fl()); check((await admin.locator('button:has-text("Zveřejnit")').count()) === 1, 'vlastníci je dostanou až po zveřejnění');
+      step('Web vytvořil PDF pro každou jednotku; vlastníkům se doručí až tlačítkem Zveřejnit.');
+      await admin.locator('details:has(button:has-text("Smazat vyúčtování"))').evaluateAll((d) => d.forEach((x) => { x.open = true; })); await go('button:has-text("Smazat vyúčtování")');
+      check(+sql('SELECT COUNT(*) FROM modf_settlement_items') === n0, 'nezveřejněné vyúčtování jde smazat i s PDF');
+    };
+
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni };
+      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -1495,6 +1533,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Prezenční listina má u online jednotek „online“ a v příloze seznam připojení a hlasů odevzdaných online.');
     }
 
+    await overitVypocet();
     // ---------- Vyúčtování služeb ----------
     begin('vyuctovani-sluzeb', 'Jak soubory vyúčtování pojmenovává odečtová nebo správcovská firma, jsme ověřit nemohli – běh použil názvy podle návodu (A-1.pdf, vyuctovani_A_2.pdf …) a jeden soubor s názvem bez jednotky.');
     {

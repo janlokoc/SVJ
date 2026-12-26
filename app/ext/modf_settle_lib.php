@@ -213,6 +213,7 @@ function modf_settlement_delete(int $sid): ?string
         modf_item_delete((int) $it['id']);
     }
     q('DELETE FROM modf_settlements WHERE id = ?', [$sid]);
+    rzu_delete($sid);
     return null;
 }
 
@@ -221,14 +222,17 @@ function modf_unit_owners(int $unitId): array
 {
     return all("SELECT u.id, u.name, u.email FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE uu.unit_id = ? AND u.active = 1 AND u.kind = 'owner' ORDER BY u.id", [$unitId]);
 }
-/** Doručení položky: zapíše den doručení a dá vědět vlastníkům (e-mail a telefon). */
-function modf_item_deliver(int $itemId, string $on): void
+/** Doručení položky: zapíše den doručení a dá vědět vlastníkům (e-mail a telefon; $notify = false u dalšího souboru téže jednotky). */
+function modf_item_deliver(int $itemId, string $on, bool $notify = true): void
 {
     $it = modf_item($itemId);
     if (!$it || !(int) $it['unit_id'] || $it['delivered_on'] !== '') {
         return;
     }
     q('UPDATE modf_settlement_items SET delivered_on = ? WHERE id = ?', [$on, $itemId]);
+    if (!$notify) {
+        return;
+    }
     $s = modf_settlement((int) $it['settlement_id']);
     $un = one('SELECT * FROM units WHERE id = ?', [(int) $it['unit_id']]);
     $owners = modf_unit_owners((int) $it['unit_id']);
@@ -270,10 +274,12 @@ function modf_settlement_publish(int $sid, string $deliveryDate, ?string $today 
         return 'Nejdřív nahrajte soubory vyúčtování a přiřaďte je k jednotkám.';
     }
     q('UPDATE modf_settlements SET delivery_date = ?, published_at = ? WHERE id = ?', [$deliveryDate, date('Y-m-d H:i:s'), $sid]);
+    $told = [];
     foreach ($items as $it) {
-        modf_item_deliver((int) $it['id'], $deliveryDate);
+        modf_item_deliver((int) $it['id'], $deliveryDate, !isset($told[(int) $it['unit_id']]));
+        $told[(int) $it['unit_id']] = true;
     }
-    return count($items);
+    return count($told);
 }
 
 /** Položky zveřejněných vyúčtování pro jednotky, jejichž je uživatel vlastníkem. */

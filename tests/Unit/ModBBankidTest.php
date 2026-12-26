@@ -274,7 +274,7 @@ final class ModBBankidTest extends TestCase
         $this->assertStringStartsWith(self::ISS . 'auth?', $url);
         parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
         $this->assertSame(['client_id' => 'svj-test', 'redirect_uri' => 'https://dum.test.invalid/bankid/navrat', 'response_type' => 'code', 'scope' => 'openid profile.name profile.birthdate',
-            'state' => 'st', 'nonce' => 'nn', 'code_challenge' => 'chal', 'code_challenge_method' => 'S256', 'ui_locales' => 'cs'], $q);
+            'state' => 'st', 'nonce' => 'nn', 'code_challenge' => 'chal', 'code_challenge_method' => 'S256', 'ui_locales' => 'cs', 'acr_values' => 'loa3'], $q);
     }
 
     private function provider(string $nonce, array $user = []): void
@@ -493,5 +493,20 @@ final class ModBBankidTest extends TestCase
         $this->platformSetting('bankid_price', '0');
         $this->assertFalse(bankid_paid(), 'cena 0 = zdarma, nic se nehlídá');
         $this->assertTrue(bankid_credit_ok());
+    }
+
+    /** Společná návratová adresa pošle vlastníka jen na web domu z evidence a jen s parametry přihlášení. */
+    public function testCentralReturnAddressLeadsOnlyToKnownHouse(): void
+    {
+        $rnd = str_repeat('a', 32);
+        $this->assertNull(bankid_relay_url(['state' => $rnd . '.neexistujici-dum', 'code' => 'x']));
+        $this->assertNull(bankid_relay_url(['state' => $rnd . '.evil.example', 'code' => 'x']));
+        $this->assertNull(bankid_relay_url(['state' => ['x'], 'code' => 'x']));
+        $t = pq('SELECT * FROM tenants LIMIT 1')->fetch();
+        $this->assertNotFalse($t);
+        $u = (string) bankid_relay_url(['state' => $rnd . '.' . $t['slug'], 'code' => 'KOD&x=1', 'next' => 'https://evil.example']);
+        $this->assertStringStartsWith(tenant_url($t, '/bankid/navrat?'), $u);
+        parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
+        $this->assertSame(['state' => $rnd . '.' . $t['slug'], 'code' => 'KOD&x=1'], $q);
     }
 }

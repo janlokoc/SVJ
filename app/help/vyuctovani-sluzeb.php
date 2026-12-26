@@ -5,6 +5,8 @@
   <li>námitku je třeba vyřídit <strong>do 30 dnů od jejího podání</strong>.</li>
 </ul>
 
+<p>Nemáte firmu, která vyúčtování spočítá? V edici Premium ho z nákladů, záloh a odečtů spočítá web: <a href="<?= url('/admin/napoveda/vypocet-vyuctovani') ?>">Výpočet vyúčtování služeb</a>.</p>
+
 <h2>1. Připravte soubory od firmy, která vyúčtování zpracovala</h2>
 <p>Odečtová nebo správcovská firma obvykle dodá vyúčtování jako jeden PDF soubor za každou jednotku. Web jednotku pozná z názvu souboru – například <code>A-5.pdf</code>, <code>B10.pdf</code> nebo <code>vyuctovani_A_3.pdf</code> (písmeno vchodu a číslo jednotky).</p>
 <p class="callout">Jak soubory pojmenovává Vaše firma, jsme ověřit nemohli. Když dodá jeden velký PDF pro celý dům, požádejte ji o rozdělení po jednotkách.</p>

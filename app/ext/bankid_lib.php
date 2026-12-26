@@ -10,17 +10,21 @@ declare(strict_types=1);
  * Zjištěno z dokumentace (11/2026): issuer sandboxu https://oidc.sandbox.bankid.cz/, discovery /.well-known/openid-configuration,
  * JWKS /.well-known/jwks, autorizace /auth, token /token, userinfo /userinfo, profile /profile; ID token podepsaný PS512;
  * ověření klienta client_secret_post; scopes openid, profile.name, profile.birthdate.
- * Adresa produkce (https://oidc.bankid.cz/) v dokumentaci výslovně uvedena není – NEOVĚŘENO proti skutečné službě.
+ * Adresa produkce https://oidc.bankid.cz/ ověřena 26. 12. 2026 (discovery odpovídá, koncové body i acr_values_supported jako v sandboxu).
+ * Přihlášení proti skutečné službě s našimi údaji zatím NEOVĚŘENO (chybí aplikace na developer.bankid.cz a smlouva).
  *
  * Nastavení v storage/config.php:
  *   'bankid' => ['client_id' => '…', 'client_secret' => '…', 'issuer' => 'sandbox' | 'production' | 'https://…/',
- *                'redirect_uri' => 'https://…/bankid/navrat' (nepovinné; jinak adresa webu domu + /bankid/navrat)]
+ *                'redirect_uri' => 'https://…/bankid/navrat' (nepovinné; jinak na platformě jedna společná adresa webu služby, odkud se
+ *                vlastník vrátí na web svého domu – v Bank iD se tak nemusí registrovat každý dům zvlášť)]
  * Funkce se zapíná v konzoli: BETA_FEATURES['bankid'] (výchozí stav vypnuto).
  * HTTP přenos je vyměnitelný (bankid_transport()), testy používají podvrženou službu – nic nevolají do sítě.
  */
 
 const BANKID_ISSUERS = ['sandbox' => 'https://oidc.sandbox.bankid.cz/', 'production' => 'https://oidc.bankid.cz/'];
 const BANKID_SCOPES = 'openid profile.name profile.birthdate';
+/** Dvoufázové ověření v bance (LoA 3). Discovery Bank iD jinou úroveň nenabízí; u hlasu chceme jistotu i kdyby přibyla nižší. */
+const BANKID_ACR = 'loa3';
 /** Podpisové algoritmy ID tokenu, které přijímáme (Bank iD používá PS512; RS* jen pro úplnost OIDC). */
 const BANKID_ALGS = ['PS256' => 'sha256', 'PS384' => 'sha384', 'PS512' => 'sha512', 'RS256' => 'sha256', 'RS384' => 'sha384', 'RS512' => 'sha512'];
 
@@ -87,7 +91,35 @@ function bankid_config(): ?array
         return null;
     }
     return ['client_id' => (string) $c['client_id'], 'client_secret' => (string) $c['client_secret'], 'issuer' => rtrim($iss, '/') . '/',
-        'redirect_uri' => (string) ($c['redirect_uri'] ?? '') ?: absolute_url('/bankid/navrat'), 'sandbox' => str_contains($iss, 'sandbox')];
+        'redirect_uri' => (string) ($c['redirect_uri'] ?? '') ?: (bankid_central() ? platform_url('/bankid/navrat') : absolute_url('/bankid/navrat')), 'sandbox' => str_contains($iss, 'sandbox')];
+}
+/** Vrací se vlastník přes společnou adresu webu služby? (dům na platformě bez vlastní redirect_uri v nastavení) */
+function bankid_central(): bool
+{
+    return function_exists('plan_managed') && plan_managed();
+}
+/** Parametr state: náhodná část a na platformě i zkratka domu, aby společná adresa věděla, kam vlastníka vrátit. */
+function bankid_state(): string
+{
+    return bankid_b64url(random_bytes(24)) . (bankid_central() ? '.' . TENANT : '');
+}
+/**
+ * Společná návratová adresa: podle zkratky domu ve state vrátí adresu webu domu, nebo null. Cíl je vždy web z naší evidence
+ * a přenesou se jen parametry OIDC; samotný kód je bez code_verifier z relace vlastníka nepoužitelný.
+ */
+function bankid_relay_url(array $in): ?string
+{
+    $state = is_string($in['state'] ?? null) ? $in['state'] : '';
+    if (!preg_match('/^[A-Za-z0-9_-]{32}\.([a-z0-9-]{1,60})$/', $state, $m) || !($t = tenant_row($m[1]))) {
+        return null;
+    }
+    $q = ['state' => $state];
+    foreach (['code', 'error'] as $k) {
+        if (is_string($in[$k] ?? null) && $in[$k] !== '') {
+            $q[$k] = mb_substr($in[$k], 0, 2000);
+        }
+    }
+    return tenant_url($t, '/bankid/navrat?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986));
 }
 /** Lze Bank iD v tomto domě nabídnout? (zapnuto v konzoli + vyplněné údaje klienta) */
 function bankid_available(): bool
@@ -200,7 +232,7 @@ function bankid_auth_url(array $cfg, array $disc, string $state, string $nonce, 
 {
     return $disc['authorization_endpoint'] . (str_contains($disc['authorization_endpoint'], '?') ? '&' : '?') . http_build_query([
         'client_id' => $cfg['client_id'], 'redirect_uri' => $cfg['redirect_uri'], 'response_type' => 'code', 'scope' => BANKID_SCOPES,
-        'state' => $state, 'nonce' => $nonce, 'code_challenge' => $challenge, 'code_challenge_method' => 'S256', 'ui_locales' => 'cs',
+        'state' => $state, 'nonce' => $nonce, 'code_challenge' => $challenge, 'code_challenge_method' => 'S256', 'ui_locales' => 'cs', 'acr_values' => BANKID_ACR,
     ], '', '&', PHP_QUERY_RFC3986);
 }
 
@@ -368,6 +400,9 @@ function bankid_verify_id_token(string $jwt, array $cfg, array $disc, array $key
     }
     if (!hash_equals($nonce, (string) ($claims['nonce'] ?? ''))) {
         return 'Token nepatří k tomuto přihlášení (nonce).';
+    }
+    if (isset($claims['acr']) && strcasecmp((string) $claims['acr'], BANKID_ACR) !== 0) {
+        return 'Banka nepotvrdila dvoufázové ověření totožnosti.';
     }
     if (($claims['sub'] ?? '') === '') {
         return 'Token neobsahuje identifikátor osoby.';

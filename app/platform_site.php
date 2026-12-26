@@ -7,6 +7,13 @@ $GLOBALS['LAYOUT'] = 'platform/site_layout';
 if ((int) pq('SELECT COUNT(*) FROM super_admins')->fetchColumn() === 0) {
     redirect('/sprava');   // platforma ještě nemá hlavního správce
 }
+// Společný návrat z Bank iD: vlastník pokračuje na web svého domu (app/ext/bankid_lib.php).
+if ($METHOD === 'GET' && $PATH === '/bankid/navrat') {
+    header('Referrer-Policy: no-referrer');
+    header('Cache-Control: no-store');
+    header('Location: ' . (bankid_relay_url($_GET) ?? platform_url('/')), true, 302);
+    exit;
+}
 visit_track($METHOD, $PATH);   // návštěvnost bez cookies a IP adres, jen součty (app/ext/navstevnost_lib.php, konzole → Návštěvnost webu)
 $open = pset('signup_open') === '1';
 $signup = $_SESSION['signup'] ?? [];

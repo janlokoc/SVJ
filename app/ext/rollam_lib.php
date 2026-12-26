@@ -459,7 +459,7 @@ function rollam_bankid_start(int $pid, int $userId): string|array
         return [$disc];
     }
     [$verifier, $challenge] = bankid_pkce();
-    $state = bankid_b64url(random_bytes(24));
+    $state = bankid_state();
     $nonce = bankid_b64url(random_bytes(24));
     $_SESSION['bankid'] = ['state' => $state, 'nonce' => $nonce, 'verifier' => $verifier, 'pending' => $pid, 'at' => time()];
     return bankid_auth_url($cfg, $disc, $state, $nonce, $challenge);

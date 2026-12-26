@@ -27,6 +27,14 @@ $act = fn(string $a) => csrf_field() . '<input type="hidden" name="action" value
     <div class="dash-tile<?= $unmatched ? ' is-bad' : '' ?>"><span class="dash-num"><?= count($unmatched) ?></span><span class="dash-label">souborů bez jednotky</span><span class="dash-sub">přiřaďte je ručně níže</span></div>
   </div>
 
+  <?php $rzuOn = plan_has('vyuctovani-vypocet'); $rzuC = $rzuOn ? rzu_get((int) $s['id']) : null; if (!$published || $rzuC): ?>
+  <section class="card" aria-labelledby="modf-rzu-h">
+    <h2 id="modf-rzu-h">Spočítat vyúčtování na webu</h2>
+    <p><?= $rzuC ? ($rzuC['generated_at'] !== '' ? 'PDF jednotek vytvořil web ' . e(cz_datetime($rzuC['generated_at'])) . '.' : 'Výpočet je rozpracovaný.') : 'Nemáte hotové soubory od správce? Zadejte náklady, zálohy a odečty a web vytvoří vyúčtování každé jednotky v PDF.' ?><?= $rzuOn ? '' : ' Výpočet je v edici Premium.' ?></p>
+    <div class="actions"><a class="btn<?= $rzuC || !$matched ? '' : ' btn-ghost' ?>" href="<?= url('/admin/vyuctovani/' . $s['id'] . '/vypocet') ?>"><?= $rzuC ? 'Otevřít výpočet' : 'Spočítat vyúčtování' ?></a></div>
+  </section>
+  <?php endif ?>
+
   <div class="two-col">
     <form method="post" enctype="multipart/form-data" class="card form">
       <h2>Nahrát soubory jednotek</h2>

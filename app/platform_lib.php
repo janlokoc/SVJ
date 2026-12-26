@@ -3052,8 +3052,8 @@ const PLANNED_DETAILS = [
     'bankid' => [
         'lead' => 'Hlasující se ověří přes svou banku – stejně jako na úřadech.',
         'problem' => 'U hlasování mimo zasedání (per rollam) se dá namítnout, že hlasoval někdo jiný než vlastník. U běžných věcí to nevadí, u půjčky, velké rekonstrukce nebo změny stanov ale může spor o platnost stát roky.',
-        'how' => ['U vybraného hlasování zapnete ověření bankovní identitou.', 'Vlastník před odesláním hlasu potvrdí totožnost ve svém bankovnictví.', 'K hlasu se uloží záznam o ověření, který obstojí jako důkaz.', 'Ostatní hlasování běží dál bez ověřování, jako dnes.', 'Pro rozhodnutí s velkými důsledky (úvěr, změna stanov) připravujeme i hlas podepsaný elektronickým podpisem přes banku – cenu upřesníme podle nabídky Bankovní identity.'],
-        'note' => 'Platí ho společenství z kreditu služeb podle počtu ověření, 19 Kč bez DPH za jedno; vlastníci za ověření nic neplatí.',
+        'how' => ['U vybraného hlasování zapnete ověření bankovní identitou.', 'Vlastník před odesláním hlasu potvrdí totožnost ve svém bankovnictví.', 'K hlasu se uloží záznam, kdo a kdy se ověřil, a přiloží se k protokolu.', 'Ostatní hlasování běží dál bez ověřování, jako dnes.', 'Pro rozhodnutí s velkými důsledky (úvěr, změna stanov) připravujeme i hlas podepsaný elektronickým podpisem přes banku – cenu upřesníme podle nabídky Bankovní identity.'],
+        'note' => 'Platí ho společenství z kreditu služeb podle počtu ověření, 19 Kč bez DPH za jedno; vlastníci za ověření nic neplatí. Ověření totožnosti nenahrazuje podpis vlastní rukou, který u per rollam vyžaduje § 1212 občanského zákoníku. Jak hlasovat online podle stanov, popisuje nápověda.',
     ],
     'eudi' => [
         'lead' => 'Vlastník potvrdí, že hlasuje opravdu on, občanským průkazem ve svém telefonu.',

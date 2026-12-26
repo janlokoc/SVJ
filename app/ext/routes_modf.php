@@ -39,7 +39,7 @@ $route('POST', '/admin/vyuctovani', function () {
     }
     $id = modf_settlement_save($d, 0, (int) $admin['id']);
     audit('Nové vyúčtování služeb', $d['title']);
-    flash('Vyúčtování je založené. Nahrajte soubory jednotek.');
+    flash('Vyúčtování je založené. Spočítejte ho na webu, nebo nahrajte hotové soubory jednotek.');
     redirect('/admin/vyuctovani/' . $id);
 });
 $route('GET', '/admin/vyuctovani/(\d+)', function (int $id) {

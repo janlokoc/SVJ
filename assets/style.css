@@ -3398,3 +3398,20 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
   :is(input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color]), select, textarea):not(.cin-confirm-form *, .search-form *) { font-size: max(16px, 1em) !important; }
   html { touch-action: manipulation; }
 }
+
+/* Výpočet ročního vyúčtování (app/views/ext/rozuct/) */
+.rzu-services { display: grid; gap: .75rem; }
+.rzu-service { border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem 1rem; margin: 0; min-width: 0; display: grid; gap: .6rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); align-items: end; }
+.rzu-service legend { font-weight: 700; padding: 0 .35rem; }
+.rzu-service label { margin: 0; min-width: 0; }
+.rzu-service select, .rzu-service input { width: 100%; }
+@media (min-width: 60rem) { .rzu-service { grid-template-columns: 1.2fr .8fr 2fr; } }
+.rzu-service.is-new { border-style: dashed; }
+.rzu-more { grid-column: 1 / -1; }
+.rzu-more summary { color: var(--muted); font-size: .9rem; cursor: pointer; }
+.rzu-more-in { display: grid; gap: .6rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); margin-top: .6rem; }
+#podklady .table + .actions, #vysledek .table + .hint { margin-top: 1rem; }
+#podklady .actions + .form { margin-top: 1rem; }
+.rzu-inv { margin-top: 1rem; }
+.rzu-check { display: grid; gap: .4rem; padding-left: 1.2rem; margin: .5rem 0 1rem; }
+.rzu-fill input[type="text"] { max-width: 11rem; text-align: right; }
