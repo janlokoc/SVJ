@@ -122,8 +122,10 @@ final class WebViewController: UIViewController {
         return (v as? NSNumber)?.intValue ?? 0
     }
 
+    /// Přepínač na webu čeká na výsledek v události „upozorneni“ (assets/app.js).
     func stavUpozorneni(_ s: Upozorneni.Stav) async {
-        _ = try? await web.callAsyncJavaScript("if (window.svjStav) window.svjStav(stav); return true;", arguments: ["stav": s.rawValue], in: nil, contentWorld: Skripty.svet)
+        guard let dum, let u = web.url, dum.obsahuje(u) else { return }
+        _ = try? await web.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('upozorneni', { detail: stav })); return true;", arguments: ["stav": s.rawValue], in: nil, contentWorld: .page)
     }
 
     /// Stránka si pamatuje, co odeslat před odhlášením.
@@ -188,7 +190,7 @@ final class WebViewController: UIViewController {
 
     // MARK: Pomocné
 
-    private func hlaska(_ titulek: String, _ text: String?) {
+    func hlaska(_ titulek: String, _ text: String?) {
         let a = UIAlertController(title: titulek, message: text, preferredStyle: .alert)
         a.addAction(UIAlertAction(title: "Rozumím", style: .default))
         ukaz(a)
@@ -234,24 +236,25 @@ extension WebViewController: UIGestureRecognizerDelegate {
 
 extension WebViewController: WKScriptMessageHandler {
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, let o = message.body as? [String: Any], let typ = o["typ"] as? String,
-              let u = message.webView?.url, Navigace.duveryhodna(u, dum: dum) else { return }
+        guard message.frameInfo.isMainFrame, let u = message.webView?.url, Navigace.duveryhodna(u, dum: dum) else { return }
         let hlavni = message.webView === web
+        if message.name == Skripty.prepinac {
+            guard hlavni, let dum, dum.obsahuje(u), let co = message.body as? String, ["zapnout", "vypnout"].contains(co) else { return }
+            Task { await Upozorneni.shared.prepni(self, zapnout: co == "zapnout") }
+            return
+        }
+        guard let o = message.body as? [String: Any], let typ = o["typ"] as? String else { return }
         if typ == "tisk" {
             if hlavni { tisk() } else { ((presentedViewController as? UINavigationController)?.topViewController as? WebViewController)?.tisk() }
             return
         }
         guard hlavni else { return }
-        if typ == "nabidka" { nabidka(); return }
         guard let dum, dum.obsahuje(u) else { return }
         switch typ {
         case "stranka":
             if let n = o["ceka"] as? NSNumber { Upozorneni.shared.cislo(n.intValue) }
             let ucet = (o["ucet"] as? NSNumber)?.intValue ?? 0, umi = (o["upozorneni"] as? NSNumber)?.boolValue ?? false
             Task { await Upozorneni.shared.stranka(self, dum: dum, ucet: ucet, umi: umi) }
-        case "prepinac":
-            let zapnout = (o["zapnout"] as? NSNumber)?.boolValue ?? false
-            Task { await Upozorneni.shared.prepni(self, zapnout: zapnout) }
         case "odhlaseno": Upozorneni.shared.odhlaseno()
         default: break
         }
@@ -292,6 +295,9 @@ extension WebViewController: WKNavigationDelegate {
         case .neniVAplikaci:
             decisionHandler(.cancel)
             hlaska("V aplikaci to zatím nejde", "Tento krok udělejte v prohlížeči na webu domu. V aplikaci se přihlásíte e-mailem a heslem, odkazem z e-mailu nebo přes Google.")
+        case .zmenitDum:
+            decisionHandler(.cancel)
+            Rozcestnik.shared.zmenitDum()
         case .zakaz:
             decisionHandler(.cancel)
         }

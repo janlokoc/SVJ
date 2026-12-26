@@ -49,30 +49,9 @@ final class Ulozeno {
         set { d.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "dum") }
     }
 
-    /// Náhodné označení zařízení: podle něj server nahradí starší token téhož telefonu. Není to identifikátor od Applu.
-    var zarizeni: String {
-        if let z = d.string(forKey: "zarizeni") { return z }
-        let z = UUID().uuidString.lowercased()
-        d.set(z, forKey: "zarizeni")
-        return z
-    }
-
     func bylDotaz(_ dum: Dum) -> Bool { d.bool(forKey: "upozorneni.dotaz." + dum.url.absoluteString) }
     func setBylDotaz(_ dum: Dum) { d.set(true, forKey: "upozorneni.dotaz." + dum.url.absoluteString) }
 
     func vypnuto(_ dum: Dum) -> Bool { d.bool(forKey: "upozorneni.vypnuto." + dum.url.absoluteString) }
     func setVypnuto(_ dum: Dum, _ ano: Bool) { d.set(ano, forKey: "upozorneni.vypnuto." + dum.url.absoluteString) }
-
-    /// Co a kdy je zapsané na serveru (dům, účet, token), aby se totéž neposílalo při každé stránce.
-    private struct Zapis: Codable { let klic: String; let kdy: Date }
-    private static func klic(_ dum: Dum, _ ucet: Int, _ token: String) -> String { "\(dum.url.absoluteString)|\(ucet)|\(token)" }
-
-    func jeZapsano(_ dum: Dum, ucet: Int, token: String, ted: Date = Date()) -> Bool {
-        guard let data = d.data(forKey: "upozorneni.zapis"), let z = try? JSONDecoder().decode(Zapis.self, from: data) else { return false }
-        return z.klic == Self.klic(dum, ucet, token) && ted.timeIntervalSince(z.kdy) < 86_400
-    }
-    func setZapsano(_ dum: Dum, ucet: Int, token: String, ted: Date = Date()) {
-        d.set(try? JSONEncoder().encode(Zapis(klic: Self.klic(dum, ucet, token), kdy: ted)), forKey: "upozorneni.zapis")
-    }
-    func smazZapis() { d.removeObject(forKey: "upozorneni.zapis") }
 }

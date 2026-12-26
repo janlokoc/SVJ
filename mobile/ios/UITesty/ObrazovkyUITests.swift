@@ -64,24 +64,20 @@ final class ObrazovkyUITests: XCTestCase {
         snimek("05-web-domu-tmavy")
         XCUIDevice.shared.appearance = .light
 
-        app.webViews.firstMatch.press(forDuration: 0.1)
-        let nastaveni = app.webViews.buttons["Nastavení"].firstMatch
-        if nastaveni.exists, nastaveni.isHittable {
-            nastaveni.tap()
-            let zmenit = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Změnit dům'")).firstMatch
-            XCTAssertTrue(zmenit.waitForExistence(timeout: 10))
-            snimek("06-nastaveni-zmenit-dum")
-            zmenit.tap()
-        } else {
-            app.webViews.firstMatch.twoFingerPress()
-        }
-        let volba = app.buttons["Změnit dům"].firstMatch
-        XCTAssertTrue(app.buttons["Úvodní stránka domu"].waitForExistence(timeout: 10))
-        snimek("07-nabidka")
-        app.sheets.buttons["Změnit dům"].firstMatch.exists ? app.sheets.buttons["Změnit dům"].firstMatch.tap() : volba.tap()
-        XCTAssertTrue(app.staticTexts["Změnit dům"].waitForExistence(timeout: 10))
+        // Zástupce na ikoně aplikace: Změnit dům.
+        XCUIDevice.shared.press(.home)
+        let plocha = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let ikona = plocha.icons["Společný WEB"].firstMatch
+        XCTAssertTrue(ikona.waitForExistence(timeout: 10))
+        if !ikona.isHittable { plocha.swipeLeft() }
+        ikona.press(forDuration: 1.5)
+        let zastupce = plocha.buttons["Změnit dům"].firstMatch
+        XCTAssertTrue(zastupce.waitForExistence(timeout: 10))
+        snimek("06-zastupce-na-ikone")
+        zastupce.tap()
+        XCTAssertTrue(app.staticTexts["Změnit dům"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Teď máte otevřený web Ukázkový dům."].exists)
-        snimek("08-zmena-domu")
+        snimek("07-zmena-domu")
         app.buttons["Zavřít"].tap()
         XCTAssertTrue(app.webViews.links.firstMatch.waitForExistence(timeout: 10))
     }
@@ -90,12 +86,12 @@ final class ObrazovkyUITests: XCTestCase {
         let app = spust(["-testDum", "https://127.0.0.1:9"])   // port, na kterém nic neběží
         XCTAssertTrue(app.buttons["Zkusit znovu"].waitForExistence(timeout: 60))
         XCTAssertTrue(app.buttons["Změnit dům"].exists)
-        snimek("09-bez-signalu")
+        snimek("08-bez-signalu")
         try pristupnost(app)
         app.buttons["Zkusit znovu"].tap()
         XCTAssertTrue(app.buttons["Zkusit znovu"].waitForExistence(timeout: 60))
         XCUIDevice.shared.appearance = .dark
-        snimek("10-bez-signalu-tmavy")
+        snimek("09-bez-signalu-tmavy")
     }
 
     func testCteckaBezFotoaparatu() throws {
@@ -104,17 +100,8 @@ final class ObrazovkyUITests: XCTestCase {
         let povolit = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
         if povolit.waitForExistence(timeout: 10) { povolit.tap() }
         XCTAssertTrue(app.buttons["Napsat adresu"].waitForExistence(timeout: 10), "simulátor nemá fotoaparát")
-        snimek("11-ctecka-bez-fotoaparatu")
+        snimek("10-ctecka-bez-fotoaparatu")
         app.buttons["Napsat adresu"].tap()
         XCTAssertTrue(app.textFields["adresa"].waitForExistence(timeout: 5))
-    }
-}
-
-private extension XCUIElement {
-    /// Podržení dvěma prsty; XCTest ho přímo neumí, nejbližší je klepnutí dvěma prsty, proto se na iPadu použije tlačítko v patičce.
-    func twoFingerPress() {
-        let b = buttons["Změnit dům v aplikaci"].firstMatch
-        for _ in 0..<12 where !b.isHittable { swipeUp(velocity: .fast) }
-        b.tap()
     }
 }

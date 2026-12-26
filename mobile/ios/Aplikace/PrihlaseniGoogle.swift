@@ -23,11 +23,12 @@ enum GooglePredani {
         dum.adresa("/prihlaseni/sso/google?aplikace=ios&challenge=" + challenge(verifier))
     }
 
-    /// spolecnyweb://prihlaseni?dum=…&token=… → token. Údaj dum se nepoužívá: token se vždy předá domu, na kterém přihlášení začalo.
-    static func token(_ navrat: URL) -> String? {
+    /// spolecnyweb://prihlaseni?dum=…&token=… → token. Dům musí být ten, na kterém přihlášení začalo.
+    static func token(_ navrat: URL, dum: Dum) -> String? {
         guard navrat.scheme?.lowercased() == Nastaveni.schema, navrat.host == "prihlaseni",
-              let t = URLComponents(url: navrat, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "token" })?.value,
-              t.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil else { return nil }
+              let p = URLComponents(url: navrat, resolvingAgainstBaseURL: false)?.queryItems,
+              let d = p.first(where: { $0.name == "dum" })?.value, Dum(nazev: "", adresa: d)?.url == dum.url,
+              let t = p.first(where: { $0.name == "token" })?.value, t.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil else { return nil }
         return t
     }
 
@@ -53,7 +54,7 @@ final class PrihlaseniGoogle: NSObject, ASWebAuthenticationPresentationContextPr
         let s = ASWebAuthenticationSession(url: GooglePredani.zacatek(dum, verifier: verifier), callbackURLScheme: Nastaveni.schema) { [weak self] navrat, chyba in
             Task { @MainActor in
                 self?.session = nil
-                if let navrat, let token = GooglePredani.token(navrat) {
+                if let navrat, let token = GooglePredani.token(navrat, dum: dum) {
                     hotovo(.success(GooglePredani.vstup(dum, token: token, verifier: verifier)))
                 } else if (chyba as? ASWebAuthenticationSessionError)?.code == .canceledLogin {
                     hotovo(.success(nil))

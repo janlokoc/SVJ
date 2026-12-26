@@ -39,16 +39,11 @@ final class LogikaTests: XCTestCase {
         XCTAssertNil(z.dum)
         z.dum = vlastni
         XCTAssertEqual(z.dum, vlastni)
-        XCTAssertEqual(z.zarizeni, Ulozeno(d).zarizeni)
-        let ted = Date()
-        z.setZapsano(vlastni, ucet: 5, token: "aa", ted: ted)
-        XCTAssertTrue(z.jeZapsano(vlastni, ucet: 5, token: "aa", ted: ted))
-        XCTAssertFalse(z.jeZapsano(vlastni, ucet: 6, token: "aa", ted: ted), "jiný účet se musí zapsat znovu")
-        XCTAssertFalse(z.jeZapsano(zkratka, ucet: 5, token: "aa", ted: ted))
-        XCTAssertFalse(z.jeZapsano(vlastni, ucet: 5, token: "bb", ted: ted))
-        XCTAssertFalse(z.jeZapsano(vlastni, ucet: 5, token: "aa", ted: ted.addingTimeInterval(90_000)), "po dni se zápis obnoví")
-        z.smazZapis()
-        XCTAssertFalse(z.jeZapsano(vlastni, ucet: 5, token: "aa", ted: ted))
+        XCTAssertFalse(z.vypnuto(vlastni))
+        z.setVypnuto(vlastni, true)
+        z.setBylDotaz(vlastni)
+        XCTAssertTrue(z.vypnuto(vlastni) && z.bylDotaz(vlastni))
+        XCTAssertFalse(z.vypnuto(zkratka) || z.bylDotaz(zkratka), "každý dům zvlášť")
         z.dum = nil
         XCTAssertNil(z.dum)
     }
@@ -78,6 +73,8 @@ final class LogikaTests: XCTestCase {
         XCTAssertEqual(r("mailto:vybor@example.com"), .system(u("mailto:vybor@example.com")))
         for z in ["javascript:alert(1)", "file:///etc/passwd", "spolecnyweb://prihlaseni?token=x", "data:text/html,x", "itms-apps://x"] { XCTAssertEqual(r(z), .zakaz, z) }
         XCTAssertEqual(r("about:blank"), .web)
+        XCTAssertEqual(r("spolecnyweb://zmenit-dum"), .zmenitDum)
+        XCTAssertEqual(r("spolecnyweb://zmenit-dum", false), .zakaz)
         XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/google"), .google(u("https://www.dum.example/prihlaseni/sso/google")))
         XCTAssertEqual(r("https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google", true, vCeste), .google(u("https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google")))
         XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/vstup/" + token), .web)
@@ -151,10 +148,20 @@ final class LogikaTests: XCTestCase {
         XCTAssertEqual(GooglePredani.zacatek(vCeste, verifier: v).absoluteString,
                        "https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google?aplikace=ios&challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
         XCTAssertEqual(GooglePredani.vstup(vlastni, token: token, verifier: v).absoluteString, "https://www.dum.example/prihlaseni/sso/vstup/\(token)?verifier=\(v)")
-        XCTAssertEqual(GooglePredani.token(u("spolecnyweb://prihlaseni?dum=demo&token=" + token)), token)
-        for s in ["spolecnyweb://prihlaseni?dum=demo", "spolecnyweb://prihlaseni?token=../../x", "spolecnyweb://jinam?token=" + token, "https://prihlaseni?token=" + token] {
-            XCTAssertNil(GooglePredani.token(u(s)), s)
+        let ok = "spolecnyweb://prihlaseni?dum=https%3A%2F%2Fstaging.spolecnyweb.cz%2Fdemo&token="
+        XCTAssertEqual(GooglePredani.token(u(ok + token), dum: vCeste), token)
+        XCTAssertNil(GooglePredani.token(u(ok + token), dum: zkratka), "token pro jiný dům")
+        for s in [ok + "../../x", "spolecnyweb://prihlaseni?token=" + token, "spolecnyweb://prihlaseni?dum=https%3A%2F%2Fstaging.spolecnyweb.cz%2Fdemo&chyba=1",
+                  "spolecnyweb://jinam?dum=https%3A%2F%2Fstaging.spolecnyweb.cz%2Fdemo&token=" + token, "https://prihlaseni?dum=https%3A%2F%2Fstaging.spolecnyweb.cz%2Fdemo&token=" + token] {
+            XCTAssertNil(GooglePredani.token(u(s), dum: vCeste), s)
         }
+    }
+
+    func testPodstrceneVstupyZvenci() {
+        XCTAssertFalse(Navigace.smiZvenci(u("https://www.dum.example/prihlaseni/sso/vstup/\(token)?verifier=x")))
+        XCTAssertFalse(Navigace.smiZvenci(u("https://staging.spolecnyweb.cz/demo/prihlaseni/predani/" + token)))
+        XCTAssertTrue(Navigace.smiZvenci(u("https://www.dum.example/prihlaseni/odkaz/" + token)))
+        XCTAssertTrue(Navigace.smiZvenci(u("https://www.dum.example/pripojit/kod")))
     }
 
     // MARK: Upozornění, soubory, přihlášení

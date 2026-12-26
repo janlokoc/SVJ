@@ -12,7 +12,7 @@ final class Rozcestnik {
     func pripoj(_ w: UIWindow) {
         okno = w
         if let dum = Ulozeno.shared.dum {
-            let url = cekajici.map(\.0).flatMap { dum.obsahuje($0) ? $0 : nil }
+            let url = cekajici.map(\.0).flatMap { dum.obsahuje($0) && Navigace.smiZvenci($0) ? $0 : nil }
             if url != nil { cekajici = nil }
             ukaz(dum, url: url)
         } else {
@@ -68,6 +68,7 @@ final class Rozcestnik {
     }
 
     func vybrano(_ dum: Dum, url: URL?) {
+        let url = url.flatMap { Navigace.smiZvenci($0) ? $0 : nil }
         opust(novy: dum)
         ukaz(dum, url: url)
     }
@@ -81,7 +82,7 @@ final class Rozcestnik {
     func otevri(_ url: URL, zUpozorneni: Bool) {
         guard okno != nil else { cekajici = (url, zUpozorneni); return }
         let dum = Ulozeno.shared.dum
-        guard Navigace.duveryhodna(url, dum: dum) else { return }
+        guard Navigace.duveryhodna(url, dum: dum), Navigace.smiZvenci(url) else { return }
         if let dum, dum.obsahuje(url) {
             if let web, web.dum?.url == dum.url { web.nacti(url) } else { ukaz(dum, url: url) }
             return

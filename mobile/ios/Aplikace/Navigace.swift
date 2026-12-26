@@ -9,6 +9,7 @@ enum Navigace {
         case system(URL)         // telefon, e-mail, SMS
         case google(URL)         // přihlášení Googlem mimo WebView
         case neniVAplikaci       // jiní poskytovatelé a propojení účtu
+        case zmenitDum           // odkaz „Změnit dům“ na webu (spolecnyweb://zmenit-dum)
         case zakaz
     }
 
@@ -23,6 +24,7 @@ enum Navigace {
     static func rozhodni(_ url: URL, hlavniRam: Bool, dum: Dum?) -> Rozhodnuti {
         let schema = url.scheme?.lowercased() ?? ""
         if ["tel", "mailto", "sms"].contains(schema) { return .system(url) }
+        if schema == Nastaveni.schema { return hlavniRam && url.host == "zmenit-dum" ? .zmenitDum : .zakaz }
         guard ["http", "https"].contains(schema) else {
             // blob: a data: jen v rámech stránky; stažení souboru z blob: řeší obrazovka dřív, než se zeptá sem.
             return schema == "about" || (!hlavniRam && ["blob", "data"].contains(schema)) ? .web : .zakaz
@@ -54,6 +56,12 @@ enum Navigace {
         c.query = nil
         c.fragment = nil
         return c.url
+    }
+
+    /// Jednorázový vstup po přihlášení si aplikace sestavuje sama. Zvenčí (odkaz, QR kód, upozornění) ho neotevře nikdy:
+    /// podstrčený odkaz by člověka přihlásil pod cizím účtem.
+    static func smiZvenci(_ url: URL) -> Bool {
+        url.path.range(of: "/prihlaseni/(sso/vstup|predani)(/|$)", options: .regularExpression) == nil
     }
 
     /// Obsah QR kódu z plakátu nebo vývěsky: jen webová adresa.

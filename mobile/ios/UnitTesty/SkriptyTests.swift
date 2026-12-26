@@ -2,7 +2,7 @@ import WebKit
 import XCTest
 @testable import SpolecnyWeb
 
-/// Skripty vložené do stránky zkoušené ve skutečném WKWebView nad stejnými prvky, jaké má web (app/views/_app_nav.php, _push_box.php). Síť se nevolá.
+/// Skripty vložené do stránky zkoušené ve skutečném WKWebView nad stejnými prvky, jaké má web (app/views/_app_nav.php). Síť se nevolá.
 @MainActor
 final class SkriptyTests: XCTestCase, WKScriptMessageHandler, WKNavigationDelegate {
     private var zpravy: [[String: Any]] = []
@@ -11,16 +11,14 @@ final class SkriptyTests: XCTestCase, WKScriptMessageHandler, WKNavigationDelega
 
     private let stranka = """
     <!doctype html><html lang="cs"><head><title>Dům</title></head><body data-ceka="3" data-uid="7">
-    <div id="app-nastaveni" class="app-sheet"><div class="app-list">
-      <a class="app-row" id="sw" href="/muj-ucet" role="switch" aria-checked="false" data-push-switch data-csrf="tok-1"><small data-push-text="ok">a</small><small data-push-text="plocha" hidden>b</small></a>
-    </div></div>
-    <div data-push data-csrf="tok-1"><p class="push-state"></p><button data-push-on hidden>Zapnout</button><button data-push-off hidden>Vypnout</button><p class="push-ios">Na plochu</p></div>
+    <button id="sw" type="button" data-push-obal>Upozornění</button>
     <form id="ven" method="post" action="/odhlaseni"><input type="hidden" name="_csrf" value="tok-2"><button type="submit">Odhlásit se</button></form>
     <footer></footer></body></html>
     """
 
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
         if let o = message.body as? [String: Any] { zpravy.append(o) }
+        if let t = message.body as? String { zpravy.append(["typ": message.name, "text": t]) }
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { nacteno?.fulfill() }
 
@@ -82,22 +80,27 @@ final class SkriptyTests: XCTestCase, WKScriptMessageHandler, WKNavigationDelega
         let v = try await oddelene("return window.volani[0];") as? [Any]
         XCTAssertEqual(v?[0] as? String, "https://www.dum.example/push/aplikace")
         XCTAssertEqual(v?[1] as? String, "POST")
-        XCTAssertEqual(v?[2] as? [String: String], ["_csrf": "tok-1", "ajax": "1", "platform": "ios", "token": "aabb", "device": "zarizeni-1"])
+        XCTAssertEqual(v?[2] as? [String: String], ["_csrf": "tok-2", "ajax": "1", "platform": "ios", "token": "aabb", "device": "zarizeni-1"])
         let chyba = try await oddelene("window.chyba = 402; return await window.svjPosli('x', {});")
         XCTAssertEqual((chyba as? NSNumber)?.intValue, 402)
     }
 
+    /// Totéž, co dělá přepínač v assets/app.js: pošle „zapnout“ a výsledek dostane událostí window „upozorneni“.
     func testPrepinacOvladaAplikaci() async throws {
-        _ = try await vStrance("document.getElementById('sw').click(); return true;")
-        let z = await pockej("prepinac")
-        XCTAssertEqual((z?["zapnout"] as? NSNumber)?.boolValue, true)
-        XCTAssertEqual(web.url?.path, "/")
-        _ = try await oddelene("window.svjStav('zapnuto'); return true;")
-        let s = try await vStrance("return [document.getElementById('sw').getAttribute('aria-checked'), document.querySelector('.push-state').textContent, document.querySelector('[data-push-off]').hidden, document.querySelector('.push-ios').hidden];") as? [Any]
-        XCTAssertEqual(s?[0] as? String, "true")
-        XCTAssertEqual(s?[1] as? String, "Na tomto zařízení jsou upozornění zapnutá.")
-        XCTAssertEqual(s?[2] as? Bool, false)
-        XCTAssertEqual(s?[3] as? Bool, true)
+        _ = try await vStrance("window.addEventListener('upozorneni', (e) => { window.stav = e.detail; }); window.webkit.messageHandlers.upozorneni.postMessage('zapnout'); return true;")
+        let z = await pockej("upozorneni")
+        XCTAssertEqual(z?["text"] as? String, "zapnout")
+        let v = WebViewController(dum: Dum(nazev: "", adresa: "https://www.dum.example")!, zacatek: URL(string: "https://www.dum.example/")!)
+        let e = expectation(description: "načteno")
+        nacteno = e
+        v.web.navigationDelegate = self
+        v.web.loadHTMLString(stranka, baseURL: URL(string: "https://www.dum.example/"))
+        await fulfillment(of: [e], timeout: 30)
+        let posluchac = "window.addEventListener('upozorneni', (e) => { window.stav = e.detail; }); return true;"
+        _ = try await v.web.callAsyncJavaScript(posluchac, arguments: [:], in: nil, contentWorld: .page)
+        await v.stavUpozorneni(.zakazano)
+        let stav = try await v.web.callAsyncJavaScript("return window.stav;", arguments: [:], in: nil, contentWorld: .page) as? String
+        XCTAssertEqual(stav, "zakazano")
     }
 
     func testOdhlaseniNejdrivOdebereTelefon() async throws {
@@ -109,14 +112,9 @@ final class SkriptyTests: XCTestCase, WKScriptMessageHandler, WKNavigationDelega
         XCTAssertEqual(v, ["https://www.dum.example/push/aplikace/odhlasit", "odeslano"])
     }
 
-    func testTiskAZmenaDomu() async throws {
+    func testTisk() async throws {
         _ = try await vStrance("window.print(); return true;")
         let t = await pockej("tisk")
         XCTAssertNotNil(t)
-        let pocet = try await vStrance("return document.querySelectorAll('#app-nastaveni [data-svj-dum]').length;")
-        XCTAssertEqual((pocet as? NSNumber)?.intValue, 1)
-        _ = try await vStrance("document.querySelector('[data-svj-dum]').click(); return true;")
-        let n = await pockej("nabidka")
-        XCTAssertNotNil(n)
     }
 }
