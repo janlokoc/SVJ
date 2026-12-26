@@ -126,7 +126,7 @@ final class ModBBankidTest extends TestCase
 
     private function claims(array $over = []): array
     {
-        return $over + ['iss' => self::ISS, 'aud' => 'svj-test', 'sub' => 'person-123', 'exp' => time() + 300, 'iat' => time(), 'nonce' => 'n0nce'];
+        return $over + ['iss' => self::ISS, 'aud' => 'svj-test', 'sub' => 'person-123', 'exp' => time() + 300, 'iat' => time(), 'nonce' => 'n0nce', 'acr' => 'loa3'];
     }
 
     private function verify(string $jwt, string $nonce = 'n0nce'): array|string
@@ -253,6 +253,7 @@ final class ModBBankidTest extends TestCase
             'no exp' => self::token(array_diff_key($this->claims(), ['exp' => 1])),
             'future iat' => self::token($this->claims(['iat' => time() + 3600])),
             'nonce' => self::token($this->claims(['nonce' => 'other'])),
+            'bez potvrzení dvou faktorů' => self::token($this->claims(['acr' => null])),
             'no sub' => self::token($this->claims(['sub' => ''])),
             'garbage' => 'abc',
             'bad base64' => 'a*b.c.d',

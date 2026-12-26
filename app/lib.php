@@ -769,6 +769,17 @@ function support_lock(bool $on): void
         db()->exec('PRAGMA query_only = ' . ($on ? 'ON' : 'OFF'));
     }
 }
+/** Založí chybějící tabulku i při zámku zápisu (podpora, kontrolní komise): stránka by jinak v domě, kde funkci nikdo neotevřel, spadla. */
+function schema_exec(PDO $pdo, string $sql): void
+{
+    $lock = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite' && (int) $pdo->query('PRAGMA query_only')->fetchColumn() === 1;
+    $lock && $pdo->exec('PRAGMA query_only = OFF');
+    try {
+        $pdo->exec($sql);
+    } finally {
+        $lock && $pdo->exec('PRAGMA query_only = ON');
+    }
+}
 function q(string $sql, array $params = []): PDOStatement
 {
     // Režim podpory: nic se nezapisuje. Výjimkou je jen zápis do záznamů o vstupu a odchodu podpory.

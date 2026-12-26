@@ -410,7 +410,7 @@ function bankid_verify_id_token(string $jwt, array $cfg, array $disc, array $key
     if (!hash_equals($nonce, (string) ($claims['nonce'] ?? ''))) {
         return 'Token nepatří k tomuto přihlášení (nonce).';
     }
-    if (isset($claims['acr']) && strcasecmp((string) $claims['acr'], BANKID_ACR) !== 0) {
+    if (!is_string($claims['acr'] ?? null) || strcasecmp($claims['acr'], BANKID_ACR) !== 0) {   // chybějící údaj není potvrzení
         return 'Banka nepotvrdila dvoufázové ověření totožnosti.';
     }
     if (($claims['sub'] ?? '') === '') {
