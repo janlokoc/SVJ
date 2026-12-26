@@ -101,7 +101,13 @@ function bankid_central(): bool
 /** Parametr state: náhodná část a na platformě i zkratka domu, aby společná adresa věděla, kam vlastníka vrátit. */
 function bankid_state(): string
 {
-    return bankid_b64url(random_bytes(24)) . (bankid_central() ? '.' . TENANT : '');
+    return bankid_b64url(random_bytes(24)) . (bankid_central() ? '.' . TENANT . (bankid_on_own_domain() ? '' : '.s') : '');
+}
+/** Hlasuje vlastník na vlastní doméně domu? Relace platí jen na adrese, kde začal, proto se vrací na stejnou. */
+function bankid_on_own_domain(): bool
+{
+    $own = (string) (tenant_row(TENANT)['custom_domain'] ?? '');
+    return $own === '' || strcasecmp(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')), $own) === 0;
 }
 /**
  * Společná návratová adresa: podle zkratky domu ve state vrátí adresu webu domu, nebo null. Cíl je vždy web z naší evidence
@@ -110,7 +116,7 @@ function bankid_state(): string
 function bankid_relay_url(array $in): ?string
 {
     $state = is_string($in['state'] ?? null) ? $in['state'] : '';
-    if (!preg_match('/^[A-Za-z0-9_-]{32}\.([a-z0-9-]{1,60})$/', $state, $m) || !($t = tenant_row($m[1]))) {
+    if (!preg_match('/^[A-Za-z0-9_-]{32}\.([a-z0-9-]{1,60})(\.s)?$/', $state, $m) || !($t = tenant_row($m[1]))) {
         return null;
     }
     $q = ['state' => $state];
@@ -118,6 +124,9 @@ function bankid_relay_url(array $in): ?string
         if (is_string($in[$k] ?? null) && $in[$k] !== '') {
             $q[$k] = mb_substr($in[$k], 0, 2000);
         }
+    }
+    if (!empty($m[2])) {
+        $t['custom_domain'] = '';
     }
     return tenant_url($t, '/bankid/navrat?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986));
 }

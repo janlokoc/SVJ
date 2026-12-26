@@ -17,7 +17,7 @@ $hints = ['plocha' => 'Plocha bytu z prohlášení vlastníka, bez balkonu a skl
     <?php if (!$ro): ?><div class="form-row">
       <label>Stejná hodnota do prázdných (<?= e($col[1]) ?>) <input type="text" name="same" inputmode="decimal" value="<?= e(post('same')) ?>"<?= in_array(0, $bad, true) ? ' aria-invalid="true"' : '' ?>></label>
     </div>
-    <?php if ($adv): ?><label class="check"><input type="checkbox" name="monthly" value="1"> Zapisuji měsíční zálohu (web ji vynásobí <?= $months ?> měsíci)</label><?php endif ?><?php endif ?>
+    <?php if ($adv): ?><label class="check"><input type="checkbox" name="monthly" value="1"<?= post('monthly') === '1' ? ' checked' : '' ?>> Zapisuji měsíční zálohu (web ji vynásobí <?= $months ?> měsíci)</label><?php endif ?><?php endif ?>
     <table class="table rzu-fill">
       <thead><tr><th>Jednotka</th><th><?= e($col[1]) ?></th><?php if ($kind !== '' && $kind !== 'sv'): ?><th>Bez odečtu</th><?php endif ?></tr></thead>
       <tbody>

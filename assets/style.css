@@ -3413,5 +3413,14 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 #podklady .table + .actions, #podklady .table-wrap + .actions, #vysledek .table + .hint, #vysledek .table-wrap + .hint, #vysledek div:has(> .table) + .hint { margin-top: 1rem; }
 #podklady .actions + .form { margin-top: 1rem; }
 .rzu-inv { margin-top: 1rem; }
+.rzd-form { display: grid; gap: 1.25rem; margin-bottom: 1.25rem; } .rzd-form > * { margin: 0; min-width: 0; }
+.rzd-list { display: grid; gap: .75rem; }
+.rzd-item { border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem; min-width: 0; }
+.rzd-item p { margin: .25rem 0 0; overflow-wrap: anywhere; }
+.rzd-item .check small { display: block; }
+.rzd-item summary { color: var(--muted); font-size: .9rem; cursor: pointer; margin-top: .35rem; }
+.rzd-vals { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .25rem 1rem; margin: .5rem 0 0; }
+.rzd-vals div { display: flex; justify-content: space-between; gap: .5rem; }
+.rzd-vals dt { color: var(--muted); } .rzd-vals dd { margin: 0; }
 .rzu-check { display: grid; gap: .4rem; padding-left: 1.2rem; margin: .5rem 0 1rem; }
 .rzu-fill input[type="text"] { max-width: 11rem; text-align: right; }

@@ -200,4 +200,33 @@ final class RozuctovaniTest extends TestCase
         $this->assertSame('premium', PLAN_FEATURES['vyuctovani-vypocet'][0]);
         $this->assertNull(plan_feature_for('/admin/vyuctovani/5'), 'doručení zůstává ve všech edicích');
     }
+
+    /** Záloha, kterou obrazovka neukazuje (služba dostala společnou zálohu), nesmí měnit výsledek. */
+    public function testHiddenAdvanceIsIgnored(): void
+    {
+        $units = array_filter(array_column(all_units(), null, 'id'), fn($u) => $u['kind'] !== 'garaz');
+        $sv = fn(string $n, int $with) => ['name' => $n, 'cost' => 1000.0, 'method' => 'jednotka', 'scope' => 'byty', 'base' => 50, 'with' => $with];
+        $c = array_merge(rzu_blank(), ['services' => [1 => $sv('A', 0), 2 => $sv('B', 1)]]);
+        foreach ($units as $id => $_) {
+            $c['units'][$id] = ['adv' => [1 => 200.0, 2 => 999.0]];
+        }
+        $this->assertSame(20000 * count($units), rzu_compute($c, $units)['adv']);
+    }
+
+    public function testNumbersFromExcelAreAccepted(): void
+    {
+        $this->assertSame([12.3, 0.012, false, false, 1234.5], [rzu_num('12.300000000000001'), rzu_num('1.2E-2'), rzu_num('-5'), rzu_num('5x'), rzu_num('1 234,50 Kč')]);
+    }
+
+    /** Služba se závorkou v názvu a jednotka, kterou by Excel změnil na datum. */
+    public function testTableKeepsServiceWithParenthesesAndDateLikeUnit(): void
+    {
+        $id = (int) array_key_first($all = array_column(all_units(), null, 'id'));
+        $u = [$id => array_merge($all[$id], ['kind' => 'byt'])];
+        $c = array_merge(rzu_blank(), ['services' => [1 => ['name' => 'Úklid (schodiště)', 'cost' => 1.0, 'method' => 'jednotka', 'scope' => 'byty', 'base' => 50, 'with' => 0]]]);
+        [$h, $rows] = rzu_csv_rows($c, $u);
+        $rows[0][1] = '500';
+        $this->assertSame(500.0, rzu_table_import($c, acct_csv($h, $rows), $u)[0]['units'][$id]['adv'][1] ?? null);
+        $this->assertSame($id, rzd_unit('č. ' . unit_name($u[$id]), $u));
+    }
 }

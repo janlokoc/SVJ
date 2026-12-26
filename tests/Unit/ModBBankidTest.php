@@ -508,5 +508,12 @@ final class ModBBankidTest extends TestCase
         $this->assertStringStartsWith(tenant_url($t, '/bankid/navrat?'), $u);
         parse_str((string) parse_url($u, PHP_URL_QUERY), $q);
         $this->assertSame(['state' => $rnd . '.' . $t['slug'], 'code' => 'KOD&x=1'], $q);
+        // Kdo začal na adrese služby u domu s vlastní doménou, vrátí se tam, kde má relaci.
+        pq('UPDATE tenants SET custom_domain = ? WHERE slug = ?', ['dum.example', $t['slug']]);
+        $own = (string) bankid_relay_url(['state' => $rnd . '.' . $t['slug']]);
+        $sub = (string) bankid_relay_url(['state' => $rnd . '.' . $t['slug'] . '.s']);
+        pq('UPDATE tenants SET custom_domain = ? WHERE slug = ?', [$t['custom_domain'], $t['slug']]);
+        $this->assertStringContainsString('://dum.example/', $own);
+        $this->assertStringNotContainsString('dum.example', $sub);
     }
 }

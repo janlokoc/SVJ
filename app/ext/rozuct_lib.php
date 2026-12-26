@@ -89,6 +89,7 @@ function rzu_delete(int $sid): void
 {
     rzu_ready();
     q('DELETE FROM rzu_calc WHERE settlement_id = ?', [$sid]);
+    rzd_remove_all($sid);
 }
 /** Poslední dřívější vyúčtování s výpočtem (kvůli převzetí služeb a srovnání s loňskem). */
 function rzu_previous(int $sid): ?array
@@ -122,7 +123,7 @@ function rzu_num(mixed $s): float|false|null
     if ($s === '') {
         return null;
     }
-    return preg_match('/^\d{1,10}(\.\d{1,6})?$/', $s) ? (float) $s : false;
+    return preg_match('/^\d{1,10}(\.\d{1,20})?(E-?\d{1,2})?$/i', $s) && (float) $s < 1e10 ? round((float) $s, 6) : false;   // Excel ukládá i 12.300000000000001
 }
 function rzu_in_scope(string $scope, array $unit): bool
 {
@@ -403,9 +404,13 @@ function rzu_compute(array $c, array $units): array
         $warn[] = ['Bez nákladu ' . (count($zero) === 1 ? 'je služba ' : 'jsou služby ') . implode(', ', $zero) . '. Co dům nemá, smažte.', 'sluzby'];
     }
     $advTotal = 0;
+    $advIn = [];   // jen zálohy, které výbor vidí a může opravit (služba s vlastní zálohou, jednotka v jejím rozsahu)
+    foreach ($c['services'] as $sid => $s) {
+        $advIn[$sid] = $s['with'] ? [] : rzu_column_units($c, 'zaloha-' . $sid, $units);
+    }
     foreach ($rows as $id => &$r) {
         foreach ($c['services'] as $sid => $s) {
-            $a = (int) round(((float) ($c['units'][$id]['adv'][$sid] ?? 0)) * 100);
+            $a = isset($advIn[$sid][$id]) ? (int) round(((float) ($c['units'][$id]['adv'][$sid] ?? 0)) * 100) : 0;
             if ($a && !isset($r['lines'][$sid])) {
                 $r['lines'][$sid] = ['cost' => 0, 'use' => null, 'base' => 0, 'nr' => false, 'limit' => ''];
             }

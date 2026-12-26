@@ -245,10 +245,28 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // ---------- Výpočet vyúčtování ----------
     // Samostatná funkce (OVERIT_ONLY=vypocet-vyuctovani); založené vyúčtování na konci smaže, aby nerušilo další části.
     const overitVypocet = async () => {
-      begin('vypocet-vyuctovani', 'Běh počítá s vymyšlenými náklady a odečty. Skutečný dokument odečtové firmy a otevření tabulky v Excelu jsme ověřit nemohli; tabulka se vyplnila a nahrála jako CSV.');
+      begin('vypocet-vyuctovani', 'Běh počítá s vymyšlenými náklady a odečty. Čtení dokumentů se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše doklady, proto ověřené není. Skutečný dokument odečtové firmy a otevření tabulky v Excelu jsme ověřit nemohli; tabulka se vyplnila a nahrála jako CSV.');
       const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
       await admin.goto(T + '/admin/vyuctovani'); await go('button:has-text("Založit vyúčtování")'); const S = admin.url().replace(/[?#].*/, '');
       await go('a:has-text("Spočítat vyúčtování")'); await go('button:has-text("Začít výpočet")');
+      // Podklady z dokumentů: službu AI zastupuje místní server s připravenou odpovědí.
+      const units = +sql('SELECT COUNT(*) FROM units'); const names = sql("SELECT group_concat(entrance || '/' || number, ';') FROM (SELECT * FROM units ORDER BY id)").split(';'); const asked = [];
+      const aiSrv = http.createServer((req, res) => { let q = ''; req.on('data', (c) => { q += c; }); req.on('end', () => { asked.push(q);
+        const d = q.includes('application/pdf') ? { kind: 'faktura', number: 'U-118', costs: [{ service: 5, name: 'Úklid společných prostor', amount: 36000 }] }
+          : { kind: 'teplo', cols: ['castka-1'], rows: names.map((n) => [n, 18000]), totals: { 'castka-1': 18000 * units } };
+        res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify(d) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 900, output_tokens: 200 } })); }); });
+      await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
+      await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '20'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
+      await admin.goto(S + '/vypocet'); check((await text(admin, '#doklady')).includes('AI z nich opíše čísla'), 'web nabídne nahrání podkladů');
+      const doklad = path.join(STORE, 'uklid-faktura.pdf'); fs.writeFileSync(doklad, '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
+      await admin.setInputFiles('#doklady input[type=file]', [{ name: 'uklid-faktura.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(doklad) }, { name: 'rozuctovani-tepla.csv', mimeType: 'text/csv', buffer: Buffer.from('Byt;Kč\n' + names.map((n) => n + ';18000').join('\n')) }]);
+      await go('button:has-text("Nahrát a přečíst")'); const nav = await text(admin);
+      check(asked.length === 2 && nav.includes('Podklady z dokumentů') && nav.includes(`${units} z ${units} jednotek`), 'dva dokumenty přečtené, jednotky spárované: ' + await fl());
+      check((await admin.locator('select[name^="cost["] option:checked').textContent()) === 'Úklid společných prostor' && await admin.locator('input[name="col[]"]').isChecked(), 'faktura přiřazená ke službě a údaj jednotek předvybraný');
+      await admin.waitForTimeout(900); await shot(admin.locator('.rzd-form'), 'vypocet-4-doklady.jpg', 620); await go('button:has-text("Vložit vybrané do výpočtu")');
+      check((await fl()).includes(`náklady služeb 1, údaje jednotek ${units}`), 'vloženo do výpočtu: ' + await fl()); check((await admin.locator('.rzu-service', { has: admin.locator('legend:text-is("Úklid společných prostor")') }).locator('input[inputmode=decimal]').inputValue()).replace(/\s/g, ' ') === '36 000,00', 'náklad úklidu je ve výpočtu');
+      aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; writeConfig();
+      step('Dva nahrané dokumenty přečtené, faktura přiřazená ke službě, částky tepla spárované s jednotkami a po potvrzení vložené do výpočtu.');
       const service = (n) => admin.locator('.rzu-service', { has: admin.locator(`legend:text-is("${n}")`) });
       const costs = { 'Teplo': '216 000', 'Voda v teplé vodě': '24 000', 'Ohřev teplé vody': '80 000', 'Studená voda': '60 000', 'Úklid společných prostor': '36 000', 'Odvoz odpadu': '18 000', 'Elektřina společných prostor': '7 200', 'Správa domu': '60 000' };
       check((await admin.locator('.rzu-service:not(.is-new)').count()) === 8, 'web nabídne osm obvyklých služeb');
@@ -257,7 +275,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await shot(admin.locator('#sluzby'), 'vypocet-1-sluzby.jpg', 620); await go('button:has-text("Uložit služby")');
       check((await text(admin, '#vysledek')).includes('Než web vytvoří vyúčtování, doplňte'), 'web vypíše, co chybí');
       step('Vyúčtování založené, výpočet začatý, u osmi služeb zapsané náklady domu; web vypsal chybějící podklady.');
-      const units = +sql('SELECT COUNT(*) FROM units'); await go('#podklady tr:has-text("Podlahová plocha") a');
+      await go('#podklady tr:has-text("Podlahová plocha") a');
       const fill = async (f) => { for (let j = 0; j < units; j++) await admin.locator('input[name^="v["]').nth(j).fill(String(f(j))); };
       await fill((j) => 48 + (j % 4) * 9); await go('button:has-text("Uložit a pokračovat")'); check((await text(admin, 'h1')).includes('Počet osob'), 'po uložení se otevře další údaj');
       await fill((j) => 1 + (j % 4)); await shot(admin.locator('main .page'), 'vypocet-2-sloupec.jpg', 760); await go('button:has-text("Uložit a pokračovat")');

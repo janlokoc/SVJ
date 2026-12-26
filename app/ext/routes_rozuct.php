@@ -63,7 +63,12 @@ $route('POST', '/admin/vyuctovani/(\d+)/vypocet', function (int $id) use ($rzuLo
             rzu_update($id, $c);
             $say('Uloženo.', 'ok', '#sdeleni');
         case 'invoices':
-            $sum = [];
+            $sum = $old = [];
+            foreach (rzu_invoices($s, $c) as $inv) {
+                if ($was = (int) ($c['invoices'][(int) $inv['id']] ?? 0)) {
+                    $old[$was] = ($old[$was] ?? 0) + (float) $inv['amount'];
+                }
+            }
             $c['invoices'] = [];
             $pick = (array) ($_POST['inv'] ?? []);
             foreach (rzu_invoices($s, $c) as $inv) {
@@ -76,6 +81,11 @@ $route('POST', '/admin/vyuctovani/(\d+)/vypocet', function (int $id) use ($rzuLo
             }
             foreach ($sum as $sid => $v) {
                 $c['services'][$sid]['cost'] = round(max(0, $v), 2);
+            }
+            foreach (array_diff_key($old, $sum) as $sid => $v) {   // všechny faktury služby se přesunuly jinam: její dřívější součet už neplatí
+                if (isset($c['services'][$sid]) && abs($c['services'][$sid]['cost'] - $v) < 0.01) {
+                    $c['services'][$sid]['cost'] = 0.0;
+                }
             }
             rzu_update($id, $c);
             $say($sum ? 'Náklady jsou sečtené z faktur u služeb: ' . implode(', ', array_map(fn($x) => $c['services'][$x]['name'], array_keys($sum))) . '.' : 'Žádná faktura není přiřazená ke službě.', $sum ? 'ok' : 'error', '#sluzby');
@@ -150,8 +160,9 @@ $route('POST', '/admin/vyuctovani/(\d+)/vypocet/sloupec/([a-z0-9-]+)', function 
             $bad[] = $uid;
             continue;
         }
-        $v ??= $same ?: null;
-        rzu_cell_set($c, $key, $uid, $v === null ? null : round($v * $mult, 4));
+        $v ??= $same === false ? null : $same;
+        $now = rzu_cell($c, $key, $uid);   // beze změny = už uložená částka za celé období, znovu se nenásobí
+        rzu_cell_set($c, $key, $uid, $v === null ? null : ($now !== null && abs($now - $v) < 0.0001 ? $now : round($v * $mult, 4)));
         if ($kind !== '') {
             unset($c['units'][$uid]['nr'][$kind]);
             if (isset($nr[$uid]) && $kind !== 'sv') {
