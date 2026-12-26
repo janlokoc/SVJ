@@ -4,10 +4,10 @@ import XCTest
 
 final class VzhledTests: XCTestCase {
     private func jas(_ c: UIColor) -> CGFloat {
-        var s: [CGFloat] = [0, 0, 0, 0]
-        c.getRed(&s[0], green: &s[1], blue: &s[2], alpha: &s[3])
-        XCTAssertEqual(s[3], 1, accuracy: 0.001, "průhledná barva by kontrast zkreslila")
-        let l = s[0..<3].map { $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        var (r, g, b, a) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        XCTAssertEqual(a, 1, accuracy: 0.001, "průhledná barva by kontrast zkreslila")
+        let l = [r, g, b].map { $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
         return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
     }
 
