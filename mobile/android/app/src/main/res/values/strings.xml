@@ -3,11 +3,11 @@
     <string name="pick_title">Vyberte web svého domu</string>
     <string name="pick_intro">Stačí jednou. Příště se aplikace otevře rovnou na webu Vašeho domu.</string>
     <string name="pick_address">Adresa webu domu</string>
-    <string name="pick_address_help">Je na plakátu ve vchodu nebo v e-mailu od výboru, třeba demo.spolecnyweb.cz.</string>
+    <string name="pick_address_help">Je na plakátu ve vchodu nebo v e-mailu od výboru, třeba demo.spolecnyweb.cz. QR kód je na plakátu a v patičce webu domu.</string>
     <string name="pick_continue">Pokračovat</string>
     <string name="pick_searching">Hledáme web domu…</string>
     <string name="pick_or">nebo</string>
-    <string name="pick_scan">Načíst QR kód z plakátu</string>
+    <string name="pick_scan">Naskenovat QR kód</string>
     <string name="pick_unknown">Neznám adresu</string>
     <string name="pick_unknown_help">Přihlaste se e-mailem a web domu se najde sám. Až se otevře, klepněte dole na „Uložit dům“.</string>
     <string name="pick_current">Teď používáte: %1$s</string>

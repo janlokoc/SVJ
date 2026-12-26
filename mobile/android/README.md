@@ -5,7 +5,7 @@ na celou obrazovku přes Trusted Web Activity – stránky, přihlášení i upo
 
 ## Co aplikace umí
 
-- **Výběr domu:** adresa nebo zkratka, QR kód z plakátu, nebo „Neznám adresu“ (přihlášení e-mailem na webu služby a lišta „Uložit dům“).
+- **Výběr domu:** adresa nebo zkratka, QR kód z plakátu nebo z webu domu, nebo „Neznám adresu“ (přihlášení e-mailem na webu služby a lišta „Uložit dům“).
   Dům vždy potvrdí služba (`POST /aplikace/najit`). Posílá se jen zkratka nebo úvodní adresa, nikdy celý odkaz s přihlašovacím kódem.
 - **Změna domu:** dlouhý stisk ikony → Změnit dům.
 - **Odkazy z e-mailů** na `spolecnyweb.cz` a `*.spolecnyweb.cz` se otevírají v aplikaci. Weby na vlastní doméně se z e-mailu

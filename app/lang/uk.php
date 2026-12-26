@@ -74,7 +74,7 @@ return [
     'Web domu si otevřete i v telefonu:' => 'Сайт будинку можна відкрити й у телефоні:',
     'QR kód tohoto domu' => 'QR-код цього будинку',
     'V aplikaci klepněte na' => 'У застосунку натисніть',
-    'Načíst QR kód' => 'Načíst QR kód (сканувати QR-код)',
+    'Naskenovat QR kód' => 'Naskenovat QR kód (сканувати QR-код)',
     'a namiřte telefon na tento kód.' => 'і наведіть телефон на цей код.',
     'Aplikace si dům zapamatuje. Příště otevře rovnou jeho web.' => 'Застосунок запам’ятає будинок. Наступного разу одразу відкриє його сайт.',
     'Bez aplikace stačí na kód namířit fotoaparát telefonu a web se otevře v prohlížeči.' => 'Без застосунку достатньо навести на код камеру телефону, і сайт відкриється у браузері.',

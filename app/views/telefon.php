@@ -10,7 +10,7 @@
       <?php if ($links): ?>
       <ol>
         <li>Nainstalujte si do telefonu aplikaci Společný WEB<?php if (app_shell() === ''): ?>: <?php $i = 0; foreach ($links as $k => $href): ?><?= $i++ ? ', ' : '' ?><a href="<?= e($href) ?>" rel="noopener"><?= e(APP_STORES[$k][0]) ?></a><?php endforeach ?><?php endif ?>.</li>
-        <li>V aplikaci klepněte na <strong>Načíst QR kód</strong> a namiřte telefon na tento kód.</li>
+        <li>V aplikaci klepněte na <strong>Naskenovat QR kód</strong> a namiřte telefon na tento kód.</li>
         <li>Aplikace si dům zapamatuje. Příště otevře rovnou jeho web.</li>
       </ol>
       <p class="hint">Bez aplikace stačí na kód namířit fotoaparát telefonu a web se otevře v prohlížeči.</p>

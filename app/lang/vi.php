@@ -74,7 +74,7 @@ return [
     'Web domu si otevřete i v telefonu:' => 'Bạn cũng có thể mở trang web của tòa nhà trên điện thoại:',
     'QR kód tohoto domu' => 'Mã QR của tòa nhà này',
     'V aplikaci klepněte na' => 'Trong ứng dụng, chạm vào',
-    'Načíst QR kód' => 'Načíst QR kód (quét mã QR)',
+    'Naskenovat QR kód' => 'Naskenovat QR kód (quét mã QR)',
     'a namiřte telefon na tento kód.' => 'và hướng điện thoại vào mã này.',
     'Aplikace si dům zapamatuje. Příště otevře rovnou jeho web.' => 'Ứng dụng sẽ ghi nhớ tòa nhà. Lần sau sẽ mở thẳng trang web của tòa nhà.',
     'Bez aplikace stačí na kód namířit fotoaparát telefonu a web se otevře v prohlížeči.' => 'Nếu không có ứng dụng, chỉ cần hướng camera điện thoại vào mã và trang web sẽ mở trong trình duyệt.',

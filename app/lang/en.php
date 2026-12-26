@@ -74,7 +74,7 @@ return [
     'Web domu si otevřete i v telefonu:' => 'Open the house website on your phone too:',
     'QR kód tohoto domu' => 'QR code of this house',
     'V aplikaci klepněte na' => 'In the app, tap',
-    'Načíst QR kód' => 'Načíst QR kód (scan QR code)',
+    'Naskenovat QR kód' => 'Naskenovat QR kód (scan QR code)',
     'a namiřte telefon na tento kód.' => 'and point your phone at this code.',
     'Aplikace si dům zapamatuje. Příště otevře rovnou jeho web.' => 'The app remembers the house. Next time it opens its website straight away.',
     'Bez aplikace stačí na kód namířit fotoaparát telefonu a web se otevře v prohlížeči.' => 'Without the app, just point your phone camera at the code and the website opens in the browser.',

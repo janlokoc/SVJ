@@ -13,7 +13,7 @@ declare(strict_types=1);
 const APP_FIND_PATH = '/aplikace/najit';
 const APP_FIND_PER_IP = 30;       // neúspěšných dotazů za 15 minut z jedné adresy; úspěšné se nepočítají (celý dům na jedné Wi-Fi)
 const APP_FIND_MAX = 500;         // nejdelší vstup v bajtech (odkaz z plakátu má do 150)
-const APP_FIND_NOT_FOUND = 'Web domu na této adrese jsme nenašli. Zkontrolujte prosím adresu nebo naskenujte QR kód z plakátu.';
+const APP_FIND_NOT_FOUND = 'Web domu na této adrese jsme nenašli. Zkontrolujte prosím adresu nebo naskenujte QR kód z plakátu či z webu domu.';
 const APP_FIND_LIMIT = 'Příliš mnoho pokusů. Zkuste to prosím znovu za 15 minut.';
 
 /** Dotaz nativní aplikace: jen čte, je bez cookies, a proto bez relace i bez formulářového tokenu (index.php). */

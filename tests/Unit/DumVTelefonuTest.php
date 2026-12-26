@@ -34,7 +34,7 @@ final class DumVTelefonuTest extends TestCase
         $this->assertStringContainsString('fotoaparát telefonu', $without);
         $this->assertStringNotContainsString('Nainstalujte', $without);
         $with = $this->view(['app_store_url' => 'https://apps.apple.com/cz/app/x/id1']);
-        $this->assertStringContainsString('Načíst QR kód', $with);
+        $this->assertStringContainsString('Naskenovat QR kód', $with);
         $this->assertStringContainsString('>App Store</a>', $with);
     }
 
