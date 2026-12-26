@@ -54,7 +54,6 @@ class AppTest {
     fun vyberDomuAOtevreniWebu() {
         launch()
         waitFor(By.text("Vyberte web svého domu"))
-        Thread.sleep(1500)
         shot("1-vyber-domu")
 
         device.executeShellCommand("cmd uimode night yes")
@@ -132,6 +131,7 @@ class AppTest {
     private fun shot(name: String) {
         val dir = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")?.let(::File) ?: context.getExternalFilesDir(null)!!
         dir.mkdirs()
+        Thread.sleep(4000)   // emulátor bez grafické karty dokresluje pomalu
         device.takeScreenshot(File(dir, "$name.png"))
     }
 
