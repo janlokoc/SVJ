@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 /*
  * Modul G – ceny podle velikosti domu, edice Zdarma podle velikosti, jednorázové hlasování, ceny s DPH na veřejném webu
- * a ověření aplikace pro Android (Trusted Web Activity, /.well-known/assetlinks.json).
+ * a ověření aplikací pro Android a iPhone (/.well-known/assetlinks.json a /.well-known/apple-app-site-association).
  *
- * Nastavení (konzole → Ceník a edice; compare_on a twa_* v Nastavení služby → Web a vyhledávače; klíče v PLATFORM_DEFAULTS):
+ * Nastavení (konzole → Ceník a edice; compare_on, twa_* a ios_app_id v Nastavení služby → Web a vyhledávače; klíče v PLATFORM_DEFAULTS):
  *   price_flat_units    – do kolika jednotek platí paušál (výchozí 50)
  *   price_unit_standard – přirážka za každou další jednotku a rok v edici Standard (výchozí 20 Kč)
  *   price_unit_premium  – totéž v edici Premium (výchozí 40 Kč)
@@ -13,6 +13,7 @@ declare(strict_types=1);
  *   price_vote          – cena jednorázového hlasování (0 = nenabízet)
  *   compare_on          – veřejná stránka /srovnani (0 = vypnuto, dokud ji provozovatel nezkontroluje)
  *   twa_package, twa_sha256 – aplikace pro Android: název balíčku a otisk(y) podpisového certifikátu
+ *   ios_app_id          – aplikace pro iPhone: Team ID a identifikátor aplikace (TEAMID.cz.spolecnyweb.app)
  * Ceny jsou bez DPH. Už zaplacená období se nemění: nová cena platí pro nové výzvy k platbě.
  */
 
@@ -221,7 +222,10 @@ function twa_package_valid(string $package): bool
  * Obsah /.well-known/assetlinks.json (Digital Asset Links): aplikace z obchodu smí otevírat tento web na celou obrazovku.
  * Bez nastavené aplikace vrací null (adresa pak neexistuje). Dokumentace:
  * https://developer.android.com/training/app-links/verify-android-applinks a
- * https://developer.chrome.com/docs/android/trusted-web-activity/quick-start
+ * https://developer.chrome.com/docs/android/trusted-web-activity/integration-guide (ověřeno 26. 12. 2026).
+ * Vztah handle_all_urls stačí pro obojí: web bez lišty prohlížeče (TWA) i otevírání odkazů v aplikaci (App Links).
+ * get_login_creds slouží jen ke sdílení hesel uložených ve Správci hesel Google mezi webem a nativním přihlášením;
+ * aplikace se přihlašuje na webu v prohlížeči, takže ho nepotřebuje.
  */
 function twa_assetlinks(): ?array
 {
@@ -233,19 +237,92 @@ function twa_assetlinks(): ?array
     return [['relation' => ['delegate_permission/common.handle_all_urls'],
         'target' => ['namespace' => 'android_app', 'package_name' => $package, 'sha256_cert_fingerprints' => $prints]]];
 }
-function twa_send(): void
+// ---------- Aplikace pro iPhone (Universal Links, sdílená hesla) ----------
+
+/** Identifikátor aplikace u Applu: Team ID (10 znaků A–Z a 0–9), tečka a Bundle ID, např. ABCDE12345.cz.spolecnyweb.app. */
+function aasa_app_id_valid(string $id): bool
 {
-    $links = twa_assetlinks();
-    if ($links === null) {
-        http_response_code(404);
-        header('Content-Type: text/plain; charset=utf-8');
-        echo "Not found\n";
-        exit;
+    return strlen($id) <= 150 && preg_match('/^[A-Z0-9]{10}(\.[A-Za-z0-9-]+){2,}$/D', $id) === 1;
+}
+/**
+ * Adresy, které aplikace pro iPhone neotevírá (zůstanou v prohlížeči): vzor cesty => proč. Platí pro web služby i weby domů:
+ * soubor hlavní domény rozhoduje podle Applu o všech poddoménách zapsaných v aplikaci hvězdičkou (*.spolecnyweb.cz),
+ * proto je obsah všude stejný a stránky služby se vylučují i tady. Vzor nesmí zakrýt žádnou běžnou stránku domu.
+ */
+const AASA_EXCLUDE = [
+    '/sso/*' => 'Přihlášení přes Google, Microsoft a Apple se dokončuje tam, kde začalo.',
+    '/prihlaseni/sso/*' => 'Přihlášení přes Google, Microsoft a Apple se dokončuje tam, kde začalo.',
+    '/prihlaseni/predani/*' => 'Jednorázové předání přihlášení v prohlížeči.',
+    '/podpora-vstup/*' => 'Jednorázový vstup z konzole provozovatele.',
+    '/priprava-vstup/*' => 'Jednorázový vstup z konzole provozovatele.',
+    '/spravce-vstup/*' => 'Jednorázový vstup z partnerského portálu.',
+    '/bankid/*' => 'Návrat z Bank iD tam, kde ověření začalo.',
+    '/admin/banka/api-navrat' => 'Návrat z banky tam, kde připojení účtu začalo.',
+    '/oauth/*' => 'Připojení cizí aplikace.',
+    '/api*' => 'Rozhraní pro programy a jeho popis.',
+    '/mcp*' => 'Rozhraní pro programy.',
+    '/*.ics' => 'Termíny a odběr kalendáře patří do Kalendáře.',
+    '/assets/*' => 'Soubory vzhledu.',
+    '/.well-known/*' => 'Technické soubory.',
+    '/sprava*' => 'Konzole provozovatele.',
+    '/partner*' => 'Partnerský portál.',
+    '/kompas*' => 'Kompas je samostatná služba.',
+    '/registrace*' => 'Založení webu domu.',
+    '/cenik*' => 'Web služby.', '/podminky*' => 'Web služby.', '/pro-spravce*' => 'Web služby.', '/pruvodce*' => 'Web služby.',
+    '/vzory*' => 'Web služby.', '/funkce*' => 'Web služby.', '/pripravujeme*' => 'Web služby.', '/napojeni*' => 'Web služby.',
+    '/srovnani*' => 'Web služby.', '/doporuceni*' => 'Web služby.', '/novinky*' => 'Web služby.', '/jak-zacit*' => 'Web služby.',
+    '/proc-my*' => 'Web služby.', '/umela-inteligence*' => 'Web služby.', '/mesicni-informace-o-spotrebe*' => 'Web služby.',
+];
+/**
+ * Obsah /.well-known/apple-app-site-association: aplikace z App Store smí otevírat odkazy na web (z e-mailů i odjinud)
+ * a nabízet k němu uložená hesla. Bez nastavené aplikace vrací null. Vyhrává první shoda, proto jsou výjimky před „/*“.
+ * Dokumentace (ověřeno 26. 12. 2026): https://developer.apple.com/documentation/xcode/supporting-associated-domains,
+ * https://developer.apple.com/documentation/bundleresources/applinks a
+ * https://developer.apple.com/documentation/technotes/tn3155-debugging-universal-links (hvězdička a soubor hlavní domény).
+ */
+function aasa_content(): ?array
+{
+    $id = trim(pset('ios_app_id'));
+    if (!aasa_app_id_valid($id)) {
+        return null;
     }
-    header('Content-Type: application/json');
-    header('Cache-Control: public, max-age=3600');
-    header('Access-Control-Allow-Origin: *');
-    echo json_encode($links, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    $components = [];
+    foreach (array_keys(AASA_EXCLUDE) as $path) {
+        $components[] = ['/' => $path, 'exclude' => true];
+    }
+    $components[] = ['/' => '/*'];
+    return ['applinks' => ['details' => [['appIDs' => [$id], 'components' => $components]]], 'webcredentials' => ['apps' => [$id]]];
+}
+
+/** Ověřovací soubory aplikací: cesta => funkce s obsahem (null = nenastaveno, adresa neexistuje). */
+const APP_ASSOCIATION_FILES = ['/.well-known/assetlinks.json' => 'twa_assetlinks', '/.well-known/apple-app-site-association' => 'aasa_content'];
+/** Odpověď na ověřovací soubor: [stav, hlavičky, tělo], nebo null, když adresa ověřovacím souborem není. */
+function app_association_response(string $method, string $path): ?array
+{
+    if (!isset(APP_ASSOCIATION_FILES[$path]) || !in_array($method, ['GET', 'HEAD'], true)) {
+        return null;
+    }
+    $content = APP_ASSOCIATION_FILES[$path]();
+    if ($content === null) {   // krátká mezipaměť: po vyplnění v konzoli se soubor objeví do pěti minut
+        return [404, ['Content-Type: text/plain; charset=utf-8', 'Cache-Control: public, max-age=300', 'X-Content-Type-Options: nosniff'], "Not found\n"];
+    }
+    return [200, ['Content-Type: application/json', 'Cache-Control: public, max-age=3600', 'X-Content-Type-Options: nosniff', 'Access-Control-Allow-Origin: *'],
+        (string) json_encode($content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)];
+}
+/**
+ * Volá index.php hned po určení webu, před relací a všemi branami (první spuštění, povinná změna hesla, dům čekající na
+ * potvrzení e-mailu): soubory stahují servery Googlu a Applu, nesmí přesměrovat ani založit cookie. Pozastavený dům se
+ * sem nedostane – jeho web neběží.
+ */
+function app_association_send(string $method, string $path): void
+{
+    $r = app_association_response($method, $path);
+    if ($r === null) {
+        return;
+    }
+    http_response_code($r[0]);
+    array_map('header', $r[1]);
+    echo $r[2];
     exit;
 }
 /** Popis aplikace pro hlavní doménu služby (podklad pro Bubblewrap); weby domů mají vlastní /manifest.webmanifest. */
@@ -275,6 +352,10 @@ function pricing_settings_errors(array $in): array
     $raw = trim((string) ($in['twa_sha256'] ?? ''));
     if ($raw !== '' && count(twa_fingerprints($raw)) !== count(array_filter(preg_split('/[\s,;]+/', $raw)))) {
         $errors['twa_sha256'] = 'Aplikace pro Android: otisk certifikátu má tvar 32 dvojic šestnáctkových číslic oddělených dvojtečkou (SHA-256).';
+    }
+    $ios = trim((string) ($in['ios_app_id'] ?? ''));
+    if ($ios !== '' && !aasa_app_id_valid($ios)) {
+        $errors['ios_app_id'] = 'Aplikace pro iPhone: zadejte Team ID (10 velkých písmen a číslic), tečku a Bundle ID, např. ABCDE12345.cz.spolecnyweb.app.';
     }
     return $errors;
 }

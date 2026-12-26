@@ -1,7 +1,8 @@
 <?php /* Zapnutí upozornění do telefonu na tomto zařízení (Můj účet, uvítání po přijetí pozvánky). */ ?>
         <?php if (app_shell() !== ''): /* Aplikace pro iPhone: upozornění zapíná její obal (app.js), web push v ní nefunguje. */ ?>
         <div data-push-obal-box>
-          <p class="push-state" aria-live="polite">Upozornění v této verzi aplikace zatím nejde zapnout.</p>
+          <p>Upozornění se povolují v aplikaci a v Nastavení iPhonu.</p>
+          <p class="push-state" aria-live="polite"></p>
           <div class="actions"><button class="btn" type="button" data-obal-on hidden>Zapnout upozornění na tomto zařízení</button><button class="btn btn-ghost" type="button" data-obal-off hidden>Vypnout na tomto zařízení</button></div>
         </div>
         <?php else: ?>

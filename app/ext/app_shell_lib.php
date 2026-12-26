@@ -21,13 +21,16 @@ const SHOP_SITE_PATHS = ['/cenik', '/srovnani', '/funkce', '/umela-inteligence',
     '/o-nas', '/povinnosti-vyboru', '/pruvodce', '/vzory', '/video', '/pripravujeme', '/zajem', '/napojeni', '/registrace', '/llms.txt'];
 const APP_CHANGE_HOUSE = 'spolecnyweb://zmenit-dum';
 
-/** V jaké aplikaci je web otevřený: 'ios', nebo '' (prohlížeč, web z plochy, Android). */
+/**
+ * V jaké aplikaci je web otevřený: 'ios', nebo '' (prohlížeč, web z plochy, Android). Značka musí být úplně na konci User-Agentu:
+ * spoléhá na to i dokončení přihlášení z aplikace (sso_app_client()).
+ */
 function app_shell(): string
 {
     if (!empty($GLOBALS['APP_SHELL_OFF'])) {
         return '';
     }
-    return preg_match('~(?:^|\s)SpolecnyWebApp/\d+(?:\.\d+)*\s+\(ios\)\s*$~', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) ? 'ios' : '';
+    return preg_match('~ SpolecnyWebApp/\d+(\.\d+)* \(ios\)\z~', (string) ($_SERVER['HTTP_USER_AGENT'] ?? '')) ? 'ios' : '';
 }
 /** Práce na pozadí spuštěná návštěvou (denní úlohy): e-maily a uložené údaje jsou pro všechny, na zařízení návštěvníka nezáleží. */
 function app_shell_off(callable $work): void

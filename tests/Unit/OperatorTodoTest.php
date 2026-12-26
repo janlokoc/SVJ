@@ -257,6 +257,51 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('Teprve teď', $fb);
     }
 
+    /** Aplikace do obchodů: stav podle údajů v konzoli a config.php, postup odkazuje na připravené podklady. */
+    public function testMobileAppTasks(): void
+    {
+        $keys = ['twa_package', 'twa_sha256', 'ios_app_id', 'todo_done_google-play'];
+        $old = array_combine($keys, array_map('pset', $keys));
+        try {
+            array_map(fn($k) => pset_save($k, ''), $keys);
+            $t = operator_todo();
+            $this->assertFalse($t['google-play']['ready']);
+            $this->assertStringContainsString('název balíčku, otisk certifikátu', $t['google-play']['missing']);
+            $this->assertTrue($t['app-store']['manual'], 'zveřejnění v obchodě web nepozná');
+            $this->assertFalse($t['app-store']['ready']);
+            $this->assertStringContainsString('Team ID', $t['app-store']['missing']);
+            $this->assertStringContainsString('key_id, team_id, key', $t['app-store']['missing']);
+            pset_save('twa_package', 'cz.spolecnyweb.app');
+            $this->assertStringNotContainsString('název balíčku', operator_todo()['google-play']['missing']);
+            pset_save('twa_sha256', implode(':', array_fill(0, 32, 'AB')));
+            $t = operator_todo()['google-play'];
+            $this->assertFalse($t['ready'], 'vyplněné údaje ještě neznamenají aplikaci v obchodě');
+            $this->assertStringContainsString('Zbývá nahrání', $t['missing']);
+            pset_save('todo_done_google-play', '1');
+            $this->assertTrue(operator_todo()['google-play']['ready']);
+            pset_save('twa_package', '');
+            $this->assertFalse(operator_todo()['google-play']['ready'], 'bez údajů úkol uzavřít nejde');
+            pset_save('ios_app_id', 'ABCDE12345.cz.spolecnyweb.app');
+            $t = operator_todo()['app-store'];
+            $this->assertFalse($t['ready'], 'bez klíče APNs upozornění nefungují');
+            $this->assertStringNotContainsString('Team ID', $t['missing']);
+        } finally {
+            array_map(fn($k) => pset_save($k, $old[$k]), $keys);
+        }
+        $root = dirname(__DIR__, 2);
+        foreach (['google-play' => ['mobile/android/README.md', 'cz.spolecnyweb.app', '12 lidmi', 'SHA-256', 'smazani-udaju'], 'app-store' => ['mobile/ios/README.md', 'Team ID', '.p8', 'review_notes.txt', 'TestFlight']] as $k => $needles) {
+            $steps = implode(' ', operator_todo()[$k]['steps']);
+            foreach ([...$needles, 'mobile/obchody/README.md', 'NEVKLÁDEJTE'] as $n) {
+                $this->assertStringContainsString($n, $steps, $k);
+            }
+            preg_match_all('~mobile/obchody/[\w./-]+\.(?:md|txt)~', $steps, $m);
+            foreach ($m[0] as $f) {
+                $this->assertFileExists($root . '/' . $f, $k);
+            }
+        }
+        $this->assertStringContainsString("'env' => 'production'", operator_todo()['app-store']['config']);
+    }
+
     public function testKatastrApiStatusFromConfig(): void
     {
         $t = operator_todo()['katastr-api'];

@@ -219,7 +219,7 @@ function feature_tips(): array
         'platby' => ['Zálohy a platby na jednotku', 'Vlastník vidí svůj předpis, stav plateb a QR kód pro platbu; dlužníkům web připomene.', '/admin/platby',
             fn() => $n('SELECT COUNT(*) FROM unit_accounts') > 0, 'platby', ''],
         'push' => ['Upozornění do telefonu', 'Důležité zprávy (havárie, odstávka vody) dorazí na displej telefonu jako z aplikace.', '/muj-ucet',
-            fn() => $n('SELECT COUNT(*) FROM push_subs') > 0, 'push', ''],
+            fn() => $n('SELECT COUNT(*) FROM push_subs') + $n('SELECT COUNT(*) FROM apns_devices') > 0, 'push', ''],
         'ankety' => ['Ankety', 'Rychlý dotaz na sousedy – termín brigády, barva chodby. Bez právní váhy, výsledek hned.', '/admin/ankety/nova',
             fn() => $n('SELECT COUNT(*) FROM surveys') > 0, 'ankety', ''],
         'revize' => ['Hlídání revizí', 'Výtah, hasicí přístroje, plyn, hromosvod – web připomene termín měsíc předem.', '/admin/revize',

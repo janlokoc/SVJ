@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory'];
+const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'bankid', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -671,7 +671,7 @@ const PLATFORM_SEO_PAGES = [
     '/podminky' => ['0.2', 'Obchodní podmínky služby.'],
     '/ochrana-udaju' => ['0.2', 'Zásady ochrany osobních údajů.'],
     '/zpracovani-udaju' => ['0.2', 'Smlouva o zpracování osobních údajů pro weby společenství.'],
-    '/smazani-udaju' => ['0.2', 'Jak smazat své údaje: zrušení propojení s účtem Google a smazání účtu.'],
+    '/smazani-udaju' => ['0.2', 'Jak smazat účet a údaje na webu domu i v aplikaci Společný WEB: postup, co se smaže a co zůstane.'],
 ];
 /**
  * Hodnoty z formuláře Nastavení služby. Nastavení, které formulář neobsahuje (např. dřívější limity AI lim_*_ai –
@@ -1427,18 +1427,39 @@ function tenant_delete_storage(string $slug): void
 /* Veřejná stránka /smazani-udaju – návod ke smazání údajů. Před zapnutím přihlášení přes Facebook sem doplnit i jeho postup (vyžaduje ho jako
    „Data deletion instructions URL“; znění je v historii před 25. 12. 2026). */
 const PLATFORM_DELETION = <<<'TXT'
-## Přihlášení přes Google
+Postup platí pro weby domů i pro mobilní aplikaci **Společný WEB**: účet je stejný a v aplikaci najdete tatáž tlačítka.
+
+## Smazání celého účtu na webu domu
+Účet si smažete sami, hned a bez žádosti. Aplikaci k tomu nepotřebujete, stačí web Vašeho domu v prohlížeči:
+1. Přihlaste se na web svého domu. Když heslo neznáte, na přihlašovací stránce klikněte na **Zapomněli jste heslo?** a nastavte si nové.
+2. Otevřete **Můj účet** a odkaz **Moje údaje a soukromí**. Svoje údaje si tam můžete předem stáhnout.
+3. V části **Zrušit můj účet** zadejte heslo, potvrďte, že účet nepůjde obnovit, a klikněte na **Zrušit můj účet a smazat údaje**.
+
+Účet se smaže okamžitě a přijde Vám o tom potvrzení e-mailem. Vrátit to nejde. Účet platí vždy jen pro jeden dům; máte-li účty na webech více domů, smažte každý zvlášť.
+
+**Smaže se:** účet s heslem, jménem, e-mailem a telefonem, zprávy se sousedy, rezervace, přiřazení k jednotce, propojení s účtem Google, přihlášení otiskem nebo obličejem a zařízení pro upozornění.
+
+**Zůstane:**
+- příspěvky v diskuzi a nahlášené závady, ale bez propojení s Vaším účtem; příspěvky můžete předem sami smazat v diskuzi,
+- hlasy včetně záznamu o jejich ověření a potvrzení účasti za jednotku; jsou podkladem zápisů ze shromáždění, které společenství musí uchovávat,
+- údaje o vlastníkovi jednotky z katastru nemovitostí, podklady k jednotce (odečty, platby, vyúčtování), písemnosti a žádosti, které jste výboru poslali, a Vaše inzeráty bytu,
+- záznamy o odeslaných e-mailech a zprávách a provozní záznamy webu kvůli bezpečnosti a doložení, že společenství vlastníky informovalo.
+
+Ze záloh údaje zmizí s jejich pravidelnou obměnou. O výmaz toho, co zůstalo, můžete požádat výbor; vyhoví, pokud uchování neukládá zákon.
+
+## Kdy účet sami smazat nemůžete
+- **Jste jediný správce webu.** Web by zůstal bez správy. Nejdřív předejte správu někomu dalšímu, nebo zrušte celý web v části Předplatné.
+- **Nedostanete se do účtu** ani přes zapomenuté heslo. Požádejte **výbor svého domu**: správce webu účet smaže v administraci (Uživatelé → účet → Smazat účet).
+
+Údaje obyvatel webu domu spravuje společenství vlastníků (SVJ) – to je jejich správce, my jsme zpracovatel. Když výbor nereaguje, nebo nevíte, na koho se obrátit, napište nám na kontaktní e-mail uvedený nahoře. Uveďte dům a e-mail, kterým se přihlašujete. Žádost předáme společenství a dohlédneme na její vyřízení, nejpozději do 30 dnů.
+
+## Zrušení přihlášení přes Google bez smazání účtu
 Když se přihlašujete přes Google, web si uloží jen identifikátor Vašeho účtu u Googlu a e-mail, který Google poslal. Nic dalšího web nedostává.
 
 Propojení zrušíte sami:
 1. Přihlaste se na web svého domu (nebo do partnerského portálu).
 2. Otevřete **Můj účet** a sjeďte k části **Přihlášení přes další účty**.
 3. U účtu Google klikněte na **Zrušit propojení**. Uložený identifikátor i e-mail se tím hned smažou.
-
-## Smazání celého účtu na webu domu
-Údaje obyvatel webu domu spravuje společenství vlastníků (SVJ) – to je jejich správce, my jsme zpracovatel. O smazání účtu proto požádejte **výbor svého domu**: správce webu účet smaže v administraci (Uživatelé → účet → Smazat účet).
-
-Když výbor nereaguje, nebo nevíte, na koho se obrátit, napište nám na kontaktní e-mail uvedený nahoře. Žádost předáme společenství a dohlédneme na její vyřízení, nejpozději do 30 dnů.
 
 ## Účet partnera nebo správce služby
 O smazání účtu pracovníka správcovské firmy nebo celého webu domu požádejte e-mailem na kontakt nahoře. Odpovíme do 30 dnů.
@@ -1582,7 +1603,7 @@ const PLATFORM_DEFAULTS = [
     'partner_discounts' => "5:10\n20:15\n50:20",
     'signup_daily_cap' => '30', 'google_verification' => '', 'seznam_verification' => '', 'bing_verification' => '', 'status_monitor_url' => '',
     'price_flat_units' => '50', 'price_unit_standard' => '20', 'price_unit_premium' => '40', 'free_max_units' => '0', 'price_vote' => '0', 'compare_on' => '0',
-    'sales_goal' => '5', 'sales_deadline' => '2027-05-31', 'founding_on' => '0', 'founding_slots' => '10', 'about_name' => '', 'about_role' => '', 'about_story' => '', 'twa_package' => '', 'twa_sha256' => '',
+    'sales_goal' => '5', 'sales_deadline' => '2027-05-31', 'founding_on' => '0', 'founding_slots' => '10', 'about_name' => '', 'about_role' => '', 'about_story' => '', 'twa_package' => '', 'twa_sha256' => '', 'ios_app_id' => '',
     'pricelist' => "Provoz webu a zálohy | v ceně\nPodpora e-mailem | v ceně\nÚpravy webu na míru | 900 Kč / hod\nŠkolení výboru (online, 1 hodina) | 900 Kč",
 ];
 const PAYMENT_STATUS = ['pending' => 'čeká na platbu', 'claimed' => 'nahlášeno jako zaplacené', 'paid' => 'zaplaceno', 'cancelled' => 'zrušeno', 'storno' => 'stornováno'];
@@ -2253,7 +2274,7 @@ function demo_refresh(): void
  * Verze ukázkového obsahu. Zvyšte ji při každé změně toho, co ukázka obsahuje (nové části webu, nová ukázková data):
  * ukázka založená starší verzí se pak sama založí znovu, aby v ní nic nechybělo.
  */
-const DEMO_CONTENT_VERSION = 10;   // 10 = rozpracovaný výpočet ročního vyúčtování (12/2026)
+const DEMO_CONTENT_VERSION = 11;   // 11 = výpočet ročního vyúčtování i s podklady z dokumentů (12/2026)
 
 /** Ukázka vznikla ze staršího obsahu, než jaký web umí teď? Pak ji hned obnoví. */
 function demo_update_content(): void
@@ -2994,7 +3015,7 @@ const PLANNED_FEATURES = [
     'prihlaseni' => ['Přihlášení přes Google', 'Obyvatelé se přihlásí účtem, který už mají, a nemusí si pamatovat další heslo.', 'všechny edice · v ceně', 'Přihlášení přes Google'],
     'banky-api' => ['Přímé napojení dalších bank', 'Pohyby z účtu u České spořitelny, KB, ČSOB, Raiffeisenbank nebo MONETA se budou stahovat samy, jako dnes u Fio.', 'Premium · v ceně, bez poplatků za platbu', 'Napojení dalších bank'],
     'ocr' => ['Hledání i v naskenovaných dokumentech', 'Web přečte text i z naskenovaných PDF a fotek, takže je najde hledání i AI pomocník.', 'všechny edice · v ceně', 'Hledání ve skenech'],
-    'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'všechny edice · zdarma', 'Mobilní aplikace'],
+    'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'aplikace zdarma ve všech edicích · upozornění do telefonu od edice Standard', 'Mobilní aplikace'],
     // Návrh #21: druhý způsob ověření vedle bankovní identity – až stát ověřování přes svou peněženku otevře i soukromým službám.
     'eudi' => ['Ověření totožnosti občankou v mobilu', 'Hlasující se ověří občanským průkazem v telefonu (eDoklady, evropská peněženka digitální identity) – i bez bankovní identity.', 'edici a cenu upřesníme podle podmínek, za kterých stát ověřování zpřístupní', 'Občanka v mobilu'],
 ];
@@ -3082,8 +3103,9 @@ const PLANNED_DETAILS = [
     'mobilni-aplikace' => [
         'lead' => 'Web domu jako aplikace z App Store a Google Play.',
         'problem' => 'Web domu si dnes jde přidat na plochu telefonu a posílá upozornění. Řada lidí ale hledá aplikaci v obchodě a přidání na plochu nezná – a výbor pak vysvětluje postup každému zvlášť.',
-        'how' => ['Obyvatelé si aplikaci stáhnou z App Store nebo Google Play.', 'Při prvním spuštění vyberou svůj dům a přihlásí se.', 'Upozornění na oznámení, havárie a hlasování chodí jako u jiných aplikací.', 'Obsah je stejný jako na webu domu – nic se nevyplňuje dvakrát.'],
-        'note' => 'Ve všech edicích zdarma. Schválení aplikace je na Applu a Googlu; termín zveřejnění proto neslibujeme.',
+        'how' => ['Obyvatelé si aplikaci stáhnou z App Store nebo Google Play.', 'Při prvním spuštění vyberou svůj dům: zadají adresu webu, nebo naskenují QR kód. Pak se přihlásí stejně jako na webu.', 'Upozornění do telefonu chodí přímo z aplikace, pokud je má dům ve své edici (od Standardu).', 'Obsah je stejný jako na webu domu – nic se nevyplňuje dvakrát.'],
+        'note' => 'Stažení i používání aplikace je zdarma ve všech edicích; upozornění do telefonu mají domy od edice Standard, stejně jako dnes na webu.',
+        'state' => ['připravené, čeká na obchody', 'Aplikace pro Android i iPhone jsou připravené. V obchodech ještě nejsou: čeká se na vývojářské účty a na schválení Googlem a Applem. Termín proto neslibujeme.'],
     ],
 ];
 /** Otisk návštěvníka pro počítání unikátních prokliků; mění se každý den a nedá se z něj zjistit adresa. */

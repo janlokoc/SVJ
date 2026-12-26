@@ -1780,6 +1780,6 @@ return [
     'Vybrat v aplikaci jiný dům' => 'Вибрати в застосунку інший будинок',
     'Změnit dům v aplikaci' => 'Змінити будинок у застосунку',
     'Zakázaná v Nastavení iPhonu' => 'Заборонено в Налаштуваннях iPhone',
-    'Upozornění v této verzi aplikace zatím nejde zapnout.' => 'У цій версії застосунку сповіщення поки не можна ввімкнути.',
+    'Upozornění se povolují v aplikaci a v Nastavení iPhonu.' => 'Сповіщення дозволяються в застосунку та в Налаштуваннях iPhone.',
     'Oznámení výboru a zprávy z domu. Nové aktuality Vám přijdou e-mailem.' => 'Оголошення правління та новини будинку. Нові повідомлення надходитимуть Вам електронною поштою.',
 ];

@@ -66,6 +66,9 @@ $route('POST', '/admin/vyuctovani/(\d+)', function (int $id) {
                 return;
             }
             modf_settlement_save($d, $id);
+            if ($s['published_at'] === '' && array_intersect_key($d, array_flip(['title', 'period_from', 'period_to'])) != array_intersect_key($s, array_flip(['title', 'period_from', 'period_to'])) && ($calc = rzu_get($id))) {
+                rzu_update($id, $calc);   // hotová PDF nesou starý název nebo období
+            }
             audit('Úprava vyúčtování služeb', $d['title']);
             flash('Uloženo.');
             break;

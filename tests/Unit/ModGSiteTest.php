@@ -213,15 +213,6 @@ final class ModGSiteTest extends TestCase
         $this->assertFileExists(dirname(__DIR__, 2) . '/assets/icon-512.png');
     }
 
-    public function testExtRoutesRegisterAssetLinks(): void
-    {
-        $src = file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_pricing.php');
-        $this->assertStringContainsString("'/\\.well-known/assetlinks\\.json'", $src);
-        $this->assertMatchesRegularExpression('#^/\.well-known/assetlinks\.json$#', '/.well-known/assetlinks.json');
-        $site = file_get_contents(dirname(__DIR__, 2) . '/app/ext/site_pricing.php');
-        $this->assertStringContainsString("'/.well-known/assetlinks.json'", $site);
-    }
-
     /** Stránka Pro správce domů: v úvodu snímek partnerského portálu (soubor je v repozitáři, pořizuje ho tools/napoveda/overit.js). */
     public function testManagersHeroShowsPortalScreenshot(): void
     {

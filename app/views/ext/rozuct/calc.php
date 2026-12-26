@@ -24,6 +24,20 @@ $fix = fn(string $k) => in_array($k, ['sluzby'], true) ? '#sluzby' : ($k === 'je
     $months = rzu_months($s); ?>
   <?php if ($ro): ?><p class="callout">Vyúčtování je zveřejněné. Výpočet zůstává k nahlédnutí a nejde měnit.</p><?php endif ?>
 
+  <?php $docs = rzd_docs((int) $s['id']); if (!$ro && (rzd_on() || $docs)): ?>
+  <section class="card" id="doklady" aria-labelledby="rzu-d-h">
+    <h2 id="rzu-d-h">Máte podklady? Nahrajte je</h2>
+    <p>Faktury, rozúčtování tepla, odečty, přehled záloh nebo loňské vyúčtování. AI z nich opíše čísla, web je přiřadí ke službám a jednotkám a Vy je jen potvrdíte.</p>
+    <?php if (rzd_on() && (ai_demo() || ai_has_budget())): ?>
+    <form method="post" enctype="multipart/form-data" class="form" action="<?= url($base . '/doklady') ?>"><?= csrf_field() ?>
+      <label>Dokumenty <small class="muted">(PDF, fotka, XLSX nebo CSV, každý do 8 MB)</small> <input type="file" name="doc[]" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.csv" required></label>
+      <div class="actions"><button class="btn" type="submit">Nahrát a přečíst</button><?php if ($docs): ?> <a class="btn btn-ghost" href="<?= url($base . '/navrh') ?>">Zobrazit návrh z dokumentů (<?= count($docs) ?>)</a><?php endif ?></div>
+      <p class="hint">Čtení trvá podle délky dokumentu desítky sekund. Dokument se pošle ke zpracování službě AI (Anthropic) a platí se z kreditu služeb podle počtu stran.</p>
+    </form>
+    <?php else: ?><?= ai_budget_note('AI přečte Vaše doklady a vyplní z nich náklady, odečty a zálohy.') ?><?php if ($docs): ?><p><a href="<?= url($base . '/navrh') ?>">Zobrazit návrh z dokumentů (<?= count($docs) ?>)</a></p><?php endif ?><?php endif ?>
+  </section>
+  <?php endif ?>
+
   <section class="card" id="sluzby" aria-labelledby="rzu-s-h">
     <h2 id="rzu-s-h">1. Služby a náklady domu</h2>
     <p class="hint">Způsob dělení musí odpovídat tomu, co schválilo shromáždění nebo co je ve stanovách. Když nic schváleno není, dělí se úklid, osvětlení, výtah a odpad podle počtu osob (§ 5 zákona č. 67/2013 Sb.).</p>
@@ -126,7 +140,7 @@ $fix = fn(string $k) => in_array($k, ['sluzby'], true) ? '#sluzby' : ($k === 'je
       <?php if (!$ro): $aiTarget = 'textarea[name=note]'; $aiTasks = ['polish', 'shorten']; $aiContext = 'Sdělení výboru k ročnímu vyúčtování služeb'; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
       <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div><?php endif ?>
     </form>
-    <?php if (!$ro): ?><form method="post" data-confirm="Smazat celý výpočet včetně zadaných podkladů? Ručně nahrané soubory zůstanou."><?= $act('reset') ?><button class="link-danger" type="submit">Smazat výpočet</button></form><?php endif ?>
+    <?php if (!$ro): ?><form method="post" data-confirm="Smazat celý výpočet včetně zadaných podkladů a nahraných dokladů? Hotová vyúčtování, která jste nahráli sami, zůstanou."><?= $act('reset') ?><button class="link-danger" type="submit">Smazat výpočet</button></form><?php endif ?>
   </section>
   <?php endif ?>
 </div>

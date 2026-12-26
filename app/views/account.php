@@ -31,7 +31,7 @@
     <div class="card form push-card">
       <?php if (!plan_has('push')): ?>
         <p class="muted">Upozornění do telefonu tento web zatím nemá zapnutá (jsou součástí edice Standard).</p>
-      <?php else: $devices = all('SELECT * FROM push_subs WHERE user_id = ? ORDER BY id', [$u['id']]); ?>
+      <?php else: $devices = array_merge(all('SELECT * FROM push_subs WHERE user_id = ? ORDER BY id', [$u['id']]), apns_devices((int) $u['id'])); ?>
         <p>Nové aktuality, zprávy od výboru a sousedů, změny u Vašich závad a měsíční spotřeba Vám přijdou na displej jako zpráva z aplikace.</p>
         <?php require __DIR__ . '/_push_box.php'; ?>
         <?php if ($devices): ?>

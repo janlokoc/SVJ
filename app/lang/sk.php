@@ -1780,6 +1780,6 @@ return [
     'Vybrat v aplikaci jiný dům' => 'Vybrať v aplikácii iný dom',
     'Změnit dům v aplikaci' => 'Zmeniť dom v aplikácii',
     'Zakázaná v Nastavení iPhonu' => 'Zakázané v Nastaveniach iPhonu',
-    'Upozornění v této verzi aplikace zatím nejde zapnout.' => 'Upozornenia sa v tejto verzii aplikácie zatiaľ nedajú zapnúť.',
+    'Upozornění se povolují v aplikaci a v Nastavení iPhonu.' => 'Upozornenia sa povoľujú v aplikácii a v Nastaveniach iPhonu.',
     'Oznámení výboru a zprávy z domu. Nové aktuality Vám přijdou e-mailem.' => 'Oznámenia výboru a správy z domu. Nové aktuality Vám prídu e-mailom.',
 ];

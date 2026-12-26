@@ -1780,6 +1780,6 @@ return [
     'Vybrat v aplikaci jiný dům' => 'Choose another building in the app',
     'Změnit dům v aplikaci' => 'Change building in the app',
     'Zakázaná v Nastavení iPhonu' => 'Blocked in iPhone Settings',
-    'Upozornění v této verzi aplikace zatím nejde zapnout.' => 'Notifications cannot be turned on in this version of the app yet.',
+    'Upozornění se povolují v aplikaci a v Nastavení iPhonu.' => 'Notifications are allowed in the app and in iPhone Settings.',
     'Oznámení výboru a zprávy z domu. Nové aktuality Vám přijdou e-mailem.' => 'Announcements from the committee and news from the building. New items are sent to you by e-mail.',
 ];

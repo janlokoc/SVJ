@@ -1,0 +1,1 @@
+První verze aplikace: výběr domu podle adresy nebo QR kódu, přihlášení na web domu a upozornění, pokud je má Váš dům zapnutá.

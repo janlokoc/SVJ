@@ -18,6 +18,8 @@ declare(strict_types=1);
  *   prohlížeči, který přihlášení začal (identifikátor toku je v jeho relaci) – cizí odkaz nikoho nepřihlásí.
  * - Dvoufázové ověření platí dál: kdo má zapnutý kód z aplikace, zadá ho i po přihlášení přes poskytovatele.
  * - Samostatná instalace (bez platformy): návratová adresa je přímo na webu.
+ * - Aplikace pro iPhone: přihlášení běží v systémovém okně, které má jinou relaci než web v aplikaci. Místo relace proto
+ *   předání váže verifier z aplikace (oddíl „Aplikace pro iPhone“ níže).
  *
  * Nastavení v storage/config.php (žádné tajné údaje v databázi ani v gitu):
  *   'sso' => [
@@ -41,6 +43,8 @@ const SSO_FLOW_TTL = 900;      // od kliknutí na tlačítko po návrat od posky
 const SSO_HANDOFF_TTL = 120;   // jednorázový token pro předání na web domu
 const SSO_LEEWAY = 120;        // tolerance hodin serverů při kontrole exp/iat
 const SSO_CONTEXTS = ['site', 'partner', 'console'];
+
+const SSO_APP_SCHEME = 'spolecnyweb';   // vlastní schéma adres aplikace pro iPhone (návrat ze systémového okna do aplikace)
 
 final class SsoError extends RuntimeException
 {
@@ -224,14 +228,20 @@ function sso_safe_path(mixed $p): string
 
 /**
  * Začne přihlášení (nebo propojení) a vrátí adresu, na kterou se má prohlížeč přesměrovat k poskytovateli.
- * $opts: tenant (slug, u webu domu), mode ('login' | 'link'), uid (u propojení), after (kam po přihlášení).
- * Identifikátor toku se uloží do relace tohoto prohlížeče – předání po návratu jinde neprojde.
+ * $opts: tenant (slug, u webu domu), mode ('login' | 'link'), uid (u propojení), after (kam po přihlášení),
+ * app_challenge (jen přihlášení z aplikace pro iPhone na webu domu, viz sso_app_challenge).
+ * Identifikátor toku se uloží do relace tohoto prohlížeče – předání po návratu jinde neprojde. Tok z aplikace se do relace
+ * neukládá: dokončí ho jen verifier.
  */
 function sso_start(string $provider, string $ctx, array $opts = []): string
 {
     $cfg = sso_provider_config($provider);
     if (!$cfg || !in_array($ctx, SSO_CONTEXTS, true)) {
         throw new SsoError('Poskytovatel není nastaven.');
+    }
+    $app = (string) ($opts['app_challenge'] ?? '');
+    if ($app !== '' && ($ctx !== 'site' || ($opts['mode'] ?? 'login') !== 'login' || !sso_app_challenge_ok($app))) {
+        throw new SsoError('Neplatný požadavek aplikace.');
     }
     if (random_int(1, 20) === 1) {
         sso_store_gc();
@@ -242,11 +252,93 @@ function sso_start(string $provider, string $ctx, array $opts = []): string
         'mode' => ($opts['mode'] ?? 'login') === 'link' ? 'link' : 'login', 'uid' => (int) ($opts['uid'] ?? 0),
         'after' => sso_safe_path($opts['after'] ?? ''), 'verifier' => b64url(random_bytes(48)), 'nonce' => b64url(random_bytes(24)),
         'redirect_uri' => sso_redirect_uri($provider), 'created' => time(),
-    ];
+    ] + ($app !== '' ? ['app_challenge' => $app] : []);
     sso_store_put('flow-' . $id, $flow);
-    $_SESSION['sso_flows'] = array_slice([...array_filter((array) ($_SESSION['sso_flows'] ?? []), 'is_string'), $id], -5);
+    if ($app === '') {
+        $_SESSION['sso_flows'] = array_slice([...array_filter((array) ($_SESSION['sso_flows'] ?? []), 'is_string'), $id], -5);
+    }
     return sso_authorize_url($provider, $cfg, $id . '.' . sso_state_sig($provider, $id), $flow);
 }
+
+// ---------- Aplikace pro iPhone ----------
+/*
+ * Google nepovolí přihlášení uvnitř webu v aplikaci (WKWebView), aplikace ho proto otevře v systémovém okně
+ * (ASWebAuthenticationSession). To má jiné cookies než web v aplikaci, takže předání nejde ověřit relací jako jinde.
+ * Postup (obdoba PKCE, RFC 7636, a RFC 8252 – přihlášení v aplikacích):
+ *   1. Aplikace vymyslí náhodný verifier, nechá si ho a otevře {dům}/prihlaseni/sso/{poskytovatel}?aplikace=ios&challenge=S256(verifier).
+ *   2. Po přihlášení u poskytovatele se okno vrátí na spolecnyweb://prihlaseni?dum=…&token=… (při nezdaru …&chyba=1).
+ *   3. Aplikace ve svém webu otevře {dům}/prihlaseni/sso/vstup/{token}?verifier=… a tím se přihlásí její relace.
+ *
+ * Proti čemu to chrání:
+ * - Zachycený token: vlastní schéma si může zaregistrovat i cizí aplikace. Token bez verifieru nic neotevře a první pokus ho spotřebuje.
+ * - Podstrčené přihlášení (login CSRF): útočník se přihlásí svým účtem a pošle oběti svůj token, aby pracovala pod jeho účtem.
+ *   Aplikace oběti k němu přidá SVŮJ verifier (z přihlášení, které sama začala), a ten k útočníkově challenge nesedí. Pošle-li útočník
+ *   rovnou celý odkaz i se svým verifierem, neprojde v běžném prohlížeči ani po klepnutí uvnitř aplikace (sso_app_entry_ok) a přihlášeného
+ *   uživatele nepřepne na jiný účet. Zbývá odkaz zvenčí, který by aplikace sama otevřela ve webu – ten server nepozná. Aplikace proto
+ *   adresu /prihlaseni/sso/vstup/ z cizího odkazu NIKDY neotevírá: sestaví si ji sama z návratu okna, které otevřela, a jen když
+ *   `dum` je dům, kde přihlášení začalo.
+ * Proti čemu ne: cizí aplikace se stejným schématem, která by sama začala přihlášení se svým verifierem a přiměla uživatele projít přihlášením
+ *   u poskytovatele. To vyloučí až návrat přes ověřenou doménu (Associated Domains), což jde až s účtem u Applu.
+ */
+
+/** Tvar challenge: base64url z 32 bajtů SHA-256 = 43 znaků bez výplně; poslední znak nese jen 4 bity. */
+function sso_app_challenge_ok(string $c): bool
+{
+    return (bool) preg_match('/\A[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]\z/', $c);
+}
+/** Challenge z adresy, kterou otevřela aplikace pro iPhone. Null = běžné přihlášení v prohlížeči; neplatná hodnota = SsoError. */
+function sso_app_challenge(array $get): ?string
+{
+    if (($get['aplikace'] ?? '') !== 'ios' || !array_key_exists('challenge', $get)) {
+        return null;
+    }
+    if (!is_string($get['challenge']) || !sso_app_challenge_ok($get['challenge'])) {
+        throw new SsoError('Aplikace poslala neplatný požadavek na přihlášení. Zavřete prosím toto okno a zkuste to znovu, případně aplikaci aktualizujte.');
+    }
+    return $get['challenge'];
+}
+/** Sedí verifier (RFC 7636 §4.1: 43–128 znaků) k uložené challenge? */
+function sso_app_verifier_ok(string $verifier, string $challenge): bool
+{
+    return $challenge !== '' && preg_match('/\A[A-Za-z0-9._~-]{43,128}\z/', $verifier) && hash_equals($challenge, b64url(hash('sha256', $verifier, true)));
+}
+/** Přišel požadavek z webu uvnitř aplikace pro iPhone? Cizí stránka ani odkaz tuto hlavičku prohlížeči oběti nezmění. */
+function sso_app_client(): bool
+{
+    return app_shell() === 'ios';
+}
+/**
+ * Smí tento požadavek dokončit přihlášení z aplikace? Jen web v aplikaci, a to adresou, kterou aplikace otevřela sama: prohlížeč
+ * k ní hlásí Sec-Fetch-Site: none a neposílá Referer. Klepnutí na odkaz, skript i přesměrování ze stránky hlásí same-origin
+ * nebo cross-site (ověřeno ve WebKitu a Chromiu 12/2026; WebKit před iOS 16.4 hlavičku neposílá, tam zbývá Referer).
+ */
+function sso_app_entry_ok(): bool
+{
+    return sso_app_client() && in_array($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'none', ['none', ''], true) && (string) ($_SERVER['HTTP_REFERER'] ?? '') === '';
+}
+/** Adresa webu domu, jak ji zná aplikace (bez lomítka na konci). */
+function sso_app_site(string $tenant): string
+{
+    $t = platform_enabled() ? tenant_row($tenant) : null;
+    if (platform_enabled() && !$t) {
+        throw new SsoError('Web, ze kterého přihlášení začalo, už neexistuje.');
+    }
+    return rtrim($t ? tenant_url($t) : absolute_url('/'), '/');
+}
+/** Návrat ze systémového okna do aplikace: s jednorázovým tokenem, nebo ($token = '') s oznámením, že se přihlášení nepovedlo. */
+function sso_app_return_url(string $site, string $token): string
+{
+    return SSO_APP_SCHEME . '://prihlaseni?dum=' . rawurlencode($site) . ($token !== '' ? '&token=' . $token : '&chyba=1');
+}
+/** Přesměruje systémové okno zpět do aplikace (302 – na změnu adresy na své schéma ASWebAuthenticationSession čeká). */
+function sso_app_return(string $url): never
+{
+    header('Cache-Control: no-store');
+    header('Referrer-Policy: no-referrer');
+    header('Location: ' . $url, true, 302);
+    exit;
+}
+
 /** Adresa přihlašovací stránky poskytovatele. */
 function sso_authorize_url(string $p, array $cfg, string $state, array $flow): string
 {
@@ -290,11 +382,16 @@ function sso_authorize_url(string $p, array $cfg, string $state, array $flow): s
  * Zpracuje návrat od poskytovatele ($params = GET, u Apple POST). Vrátí ['flow' => záznam toku, 'token' => jednorázový token
  * pro předání]. Výjimku SsoError vyhodí jen tehdy, když nejde určit, kam uživatele vrátit (neplatný či prošlý state).
  * Chyba poskytovatele nebo neověřený token se předá jako 'error' – uživatel ji uvidí na webu, odkud přišel.
+ * U toku z aplikace pro iPhone se při chybě (i po vypršení toku) žádné předání nezaloží a 'token' je prázdný – aplikace dostane chyba=1.
  */
 function sso_callback(string $provider, array $params): array
 {
     $id = sso_state_id($provider, is_string($params['state'] ?? null) ? $params['state'] : '');
     $flow = $id !== null ? sso_store_take('flow-' . $id) : null;
+    $app = (string) ($flow['app_challenge'] ?? '');
+    if ($app !== '' && $flow['provider'] === $provider && time() - (int) $flow['created'] > SSO_FLOW_TTL) {
+        return ['flow' => $flow, 'token' => ''];
+    }
     if (!$flow || ($flow['provider'] ?? '') !== $provider || time() - (int) ($flow['created'] ?? 0) > SSO_FLOW_TTL) {
         throw new SsoError('Přihlášení vypršelo nebo už bylo použito. Vraťte se prosím na web a zkuste to znovu.');
     }
@@ -312,11 +409,17 @@ function sso_callback(string $provider, array $params): array
             $hand['error'] = 'failed';
         }
     }
+    if ($app !== '') {
+        if (isset($hand['error'])) {
+            return ['flow' => $flow, 'token' => ''];
+        }
+        $hand['app_challenge'] = $app;
+    }
     $token = bin2hex(random_bytes(32));
     sso_store_put('hand-' . hash('sha256', $token), $hand);
     return ['flow' => $flow, 'token' => $token];
 }
-/** Kam prohlížeč poslat s jednorázovým tokenem (web domu, partnerský portál, nebo konzole). */
+/** Kam prohlížeč poslat s jednorázovým tokenem (web domu, partnerský portál, konzole, nebo zpět do aplikace pro iPhone). */
 function sso_handoff_url(array $flow, string $token): string
 {
     if ($flow['ctx'] === 'partner') {
@@ -324,6 +427,9 @@ function sso_handoff_url(array $flow, string $token): string
     }
     if ($flow['ctx'] === 'console') {
         return platform_url('/sprava/sso/vstup/' . $token);
+    }
+    if (($flow['app_challenge'] ?? '') !== '') {
+        return sso_app_return_url(sso_app_site((string) $flow['tenant']), $token);
     }
     if (!platform_enabled()) {
         return absolute_url('/prihlaseni/sso/vstup/' . $token);
@@ -336,17 +442,25 @@ function sso_handoff_url(array $flow, string $token): string
 }
 /**
  * Převezme jednorázové předání. Platí jen jednou, nejdéle 2 minuty, jen pro dané místo (dům / portál / konzole)
- * a jen v prohlížeči, jehož relace přihlášení začala.
+ * a jen v prohlížeči, jehož relace přihlášení začala. Předání z aplikace pro iPhone naopak platí jen s verifierem
+ * ($verifier, null = v adrese nebyl) a jen v aplikaci; oba druhy se nedají zaměnit. Nepovedený pokus token spotřebuje.
  */
-function sso_handoff_take(string $token, string $ctx, string $tenant = ''): ?array
+function sso_handoff_take(string $token, string $ctx, string $tenant = '', ?string $verifier = null): ?array
 {
     if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
         return null;
     }
     $h = sso_store_take('hand-' . hash('sha256', $token));
+    if (!$h || time() > (int) ($h['expires'] ?? 0) || ($h['ctx'] ?? '') !== $ctx || ($ctx === 'site' && ($h['tenant'] ?? '') !== $tenant)) {
+        return null;
+    }
+    $challenge = (string) ($h['app_challenge'] ?? '');
+    if ($challenge !== '' || $verifier !== null) {
+        return $ctx === 'site' && $h['mode'] === 'login' && $verifier !== null && sso_app_verifier_ok($verifier, $challenge)
+            && sso_app_entry_ok() && !user() ? $h : null;   // přihlášeného nepřepínat na jiný účet (podstrčený odkaz)
+    }
     $flows = array_values(array_filter((array) ($_SESSION['sso_flows'] ?? []), 'is_string'));
-    if (!$h || time() > (int) ($h['expires'] ?? 0) || ($h['ctx'] ?? '') !== $ctx || ($ctx === 'site' && ($h['tenant'] ?? '') !== $tenant)
-        || !in_array((string) ($h['flow'] ?? ''), $flows, true)) {
+    if (!in_array((string) ($h['flow'] ?? ''), $flows, true)) {
         return null;
     }
     $_SESSION['sso_flows'] = array_values(array_diff($flows, [$h['flow']]));
@@ -841,6 +955,8 @@ function sso_message(string $code, string $provider, string $email = ''): string
         'invite' => 'Váš účet ještě není aktivní. Nejdřív prosím přijměte pozvánku z e-mailu a nastavte si heslo.',
         'blocked' => 'Příliš mnoho neúspěšných pokusů. Zkuste to prosím znovu za 15 minut.',
         'expired' => 'Odkaz pro dokončení přihlášení už neplatí (platí 2 minuty a jen v prohlížeči, ve kterém jste přihlášení začali). Zkuste to prosím znovu.',
+        'app' => 'Přihlášení v aplikaci se nepodařilo dokončit (na dokončení jsou 2 minuty). Zkuste to prosím znovu.',
+        'app_link' => 'Propojit účet ' . $n . ' v aplikaci nejde. Otevřete prosím web domu v prohlížeči (například Safari), přihlaste se a účet si propojte v části Můj účet. Přihlášení přes ' . $n . ' pak bude fungovat i v aplikaci.',
         'linked_other' => 'Tento účet ' . $n . ' už je propojený s jiným uživatelem.',
         'link_wrong_user' => 'Propojení nešlo dokončit – mezitím jste se odhlásili nebo přihlásili jako někdo jiný.',
         default => 'Přihlášení přes ' . $n . ' se nepodařilo. Zkuste to prosím znovu, nebo se přihlaste e-mailem a heslem.',
@@ -897,6 +1013,8 @@ function sso_account_box(string $ctx, int $uid): string
             $out .= '<span class="status status-done">Propojeno</span>' . ($l['email'] !== '' ? ' <small class="muted">' . e($l['email']) . '</small>' : '') . '</span>'
                 . '<form method="post" action="' . e(url($base . $p . '/odpojit')) . '" class="inline-form" data-confirm="Zrušit propojení s účtem ' . e($label) . '?">' . csrf_field()
                 . '<button class="btn btn-small btn-ghost" type="submit">Zrušit propojení</button></form>';
+        } elseif ($ctx === 'site' && sso_app_client()) {
+            $out .= '<small class="muted">nepropojeno – propojit jde na webu domu v prohlížeči (například Safari)</small></span>';   // v aplikaci poskytovatel přihlašovací stránku neukáže
         } else {
             $out .= '<small class="muted">nepropojeno</small></span><form method="post" action="' . e(url($base . $p . '/propojit')) . '" class="inline-form">' . csrf_field()
                 . '<button class="btn btn-small" type="submit">Propojit účet</button></form>';
@@ -930,6 +1048,9 @@ function sso_callback_respond(string $p): never
         http_response_code(400);
         render(platform_enabled() ? 'platform/message' : 'error', ['title' => 'Přihlášení se nepodařilo', 'message' => $e->getMessage(), 'hint' => SSO_RETRY_HINT]);
         exit;
+    }
+    if (($r['flow']['app_challenge'] ?? '') !== '') {
+        sso_app_return($to);
     }
     header('Location: ' . $to, true, 303);
     exit;

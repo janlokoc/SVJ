@@ -395,6 +395,13 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
                 rzu_cell_set($c, $col, (int) $id, (float) $v);
             }
         }
+        // Přečtené podklady (bez souborů): na ukázce se AI nevolá, je tu proto připravený návrh k prohlédnutí.
+        rzd_ready($pdo);
+        $names = array_map(fn($u) => $u['entrance'] . '/' . $u['number'], $pdo->query('SELECT * FROM units ORDER BY id')->fetchAll());
+        $doc = fn(string $name, array $d) => $ins('rzu_docs', ['settlement_id' => $sid, 'filename' => '', 'original_name' => $name, 'hash' => '', 'state' => 'navrh', 'note' => '', 'created_at' => $today . ' 09:00:00',
+            'data' => json_encode($d + ['number' => '', 'from' => $from, 'to' => $to, 'costs' => [], 'rows' => [], 'totals' => [], 'note' => ''], JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)]);
+        $doc('uklid-faktura.pdf', ['kind' => 'faktura', 'number' => 'U-118', 'costs' => [['service' => 5, 'name' => 'Úklid společných prostor', 'amount' => $c['services'][5]['cost']]]]);
+        $doc('odecty-vody.pdf', ['kind' => 'odecty', 'rows' => array_map(fn($n, $i) => [$n, ['odecet-sv' => (float) (22 + ($i * 7) % 31), 'odecet-tv' => (float) (11 + ($i * 5) % 17)]], $names, array_keys($names))]);
         $pdo->prepare('INSERT INTO rzu_calc (settlement_id, data, updated_at, generated_at) VALUES (?,?,?,?)')->execute([$sid, json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), $today . ' 09:00:00', '']);
     }
 }

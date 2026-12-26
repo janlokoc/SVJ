@@ -32,6 +32,8 @@ function gdpr_export(int $userId): array
         'zprávy' => array_map(fn($m) => ['od' => $who($m['from_id']), 'komu' => $who($m['to_id']), 'text' => $m['body'], 'odesláno' => $m['created_at'], 'přečteno' => $m['read_at']],
             all('SELECT * FROM messages WHERE from_id = ? OR to_id = ? ORDER BY id', [$userId, $userId])),
         'e-maily od výboru' => all('SELECT m.subject, m.sent_at, r.email, r.opened_at, r.clicked_at FROM mailing_recipients r JOIN mailings m ON m.id = r.mailing_id WHERE r.user_id = ? ORDER BY r.id', [$userId]),
+        'zařízení s upozorněním do telefonu' => array_map(fn($d) => ['zařízení' => $d['device'], 'zapnuto' => $d['created_at'], 'naposledy doručeno' => $d['last_ok']],
+            array_merge(all('SELECT device, created_at, last_ok FROM push_subs WHERE user_id = ? ORDER BY id', [$userId]), apns_devices($userId))),
         'provozní záznamy' => all('SELECT at, action, ip FROM audit_log WHERE user_id = ? ORDER BY id DESC LIMIT 500', [$userId]),
     ];
     return $data;
@@ -82,6 +84,7 @@ $route('POST', '/muj-ucet/smazat-ucet', function () {
     $id = (int) $u['id'];
     audit('gdpr_erasure', 'účet zrušen na vlastní žádost: ' . $u['name']);
     q('DELETE FROM users WHERE id = ?', [$id]);   // zprávy, přiřazení k jednotkám a rezervace se smažou s účtem; příspěvky a závady zůstanou bez jména
+    account_links_delete($id);
     if (function_exists('rq') && reports_central()) {
         rq("UPDATE reports SET user_name = '', user_email = '', user_id = 0 WHERE tenant = ? AND user_id = ?", [defined('TENANT') ? TENANT : '', $id]);
     }

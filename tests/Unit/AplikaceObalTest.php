@@ -94,10 +94,11 @@ final class AplikaceObalTest extends TestCase
 
     public function testUserAgent(): void
     {
-        foreach ([self::IOS => 'ios', 'SpolecnyWebApp/2.10 (ios)' => 'ios', self::SAFARI => '', self::IOS . ' jiny' => '', 'SpolecnyWebApp/1.0 (android)' => '',
+        foreach ([self::IOS => 'ios', self::SAFARI . ' SpolecnyWebApp/2.10 (ios)' => 'ios', 'SpolecnyWebApp/1.0 (ios)' => '', self::IOS . ' ' => '', self::SAFARI => '', self::IOS . ' jiny' => '', 'SpolecnyWebApp/1.0 (android)' => '',
             'XSpolecnyWebApp/1.0 (ios)' => '', '' => ''] as $ua => $want) {
             $_SERVER['HTTP_USER_AGENT'] = $ua;
             $this->assertSame($want, app_shell(), (string) $ua);
+            $this->assertSame($want === 'ios', sso_app_client(), 'přihlášení z aplikace poznává totéž');
             $this->assertSame($want === '', shop_shown());
             $this->assertSame($want === '' ? '' : ' data-aplikace="ios"', app_shell_attr());
             $this->assertSame($want === 'ios', str_contains(app_change_house_row(), 'spolecnyweb://zmenit-dum'));
@@ -218,6 +219,26 @@ final class AplikaceObalTest extends TestCase
         $this->assertStringNotContainsString('zmenit-dum', $web);
         $this->assertStringContainsString('data-push-switch', $web);
         $this->assertStringNotContainsString('data-push-obal', $web);
+    }
+
+    /** Můj účet: místo zapnutí v prohlížeči věta o povolení v aplikaci; seznam zařízení zůstává. */
+    public function testAccountPushBox(): void
+    {
+        $this->edition('premium', date('Y-m-d', time() + 200 * 86400));
+        $uid = (int) one("SELECT id FROM users WHERE role = 'resident' AND active = 1 ORDER BY id LIMIT 1")['id'];
+        apns_ready();
+        q('INSERT INTO apns_devices (user_id, token, device, created_at) VALUES (?,?,?,?)', [$uid, str_repeat('ab', 32), 'iPhone · aplikace', date('Y-m-d H:i:s')]);
+        try {
+            [, $app] = $this->get('/muj-ucet', self::IOS, 'resident');
+            $this->assertStringContainsString('Upozornění se povolují v aplikaci a v Nastavení iPhonu.', $app);
+            $this->assertDoesNotMatchRegularExpression('~data-push-on|data-push data-key|Přidat na plochu~', $app);
+            $this->assertStringContainsString('iPhone · aplikace', $app);
+            [, $web] = $this->get('/muj-ucet', self::SAFARI, 'resident');
+            $this->assertStringContainsString('data-push-on', $web);
+            $this->assertStringNotContainsString('Upozornění se povolují v aplikaci', $web);
+        } finally {
+            q('DELETE FROM apns_devices WHERE token = ?', [str_repeat('ab', 32)]);
+        }
     }
 
     public function testWelcomeWithoutInstall(): void

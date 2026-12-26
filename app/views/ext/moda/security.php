@@ -32,7 +32,7 @@ $op = $s['operator']; ?>
     <ul class="mgr-flow">
       <li><strong>Správcem</strong> osobních údajů je společenství vlastníků (výbor rozhoduje, co se na web vloží a kdo co vidí).</li>
       <li><strong>Zpracovatelem</strong> je provozovatel služby<?= $op['name'] !== '' ? ' – ' . e($op['name']) . ($op['ico'] !== '' ? ', IČO ' . e($op['ico']) : '') : '' ?>. Vztah upravuje <a href="<?= url('/zpracovani-udaju') ?>">smlouva o zpracování osobních údajů</a>; výbor si ji v administraci stáhne předvyplněnou údaji svého společenství (Nastavení → Data a záloha).</li>
-      <li><strong>Další zpracovatelé:</strong> poskytovatel serverů a služba pro odesílání e-mailů. Text vložený do funkcí s umělou inteligencí (jen pokud je výbor používá) zpracuje poskytovatel AI; upozornění do telefonu doručují push služby prohlížečů v zašifrované podobě.</li>
+      <li><strong>Další zpracovatelé:</strong> poskytovatel serverů a služba pro odesílání e-mailů. Text vložený do funkcí s umělou inteligencí (jen pokud je výbor používá) zpracuje poskytovatel AI; upozornění do telefonu doručují push služby prohlížečů v zašifrované podobě.<?= apns_config() ? ' ' . e(APNS_PRIVACY) : '' ?></li>
     </ul>
   </div>
 </section>
