@@ -12,10 +12,13 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.27.2', 'date' => '2026-12-27', 'pending' => true, 'title' => 'Založení webu začíná náhledem', 'image' => ['novinky/zalozeni-nahled.jpg', 'První krok založení webu na telefonu: nalezený dům a náhled jeho webu.'], 'items' => [
+    ['version' => '2026.12.27.3', 'date' => '2026-12-27', 'pending' => true, 'title' => 'Založení webu začíná náhledem', 'image' => ['novinky/zalozeni-nahled.jpg', 'První krok založení webu na telefonu: nalezený dům a náhled jeho webu.'], 'items' => [
         ['new', 'Před založením účtu uvidíte, jak by web Vašeho domu vypadal. Název, adresu a výbor převezme z veřejného rejstříku.'],
         ['fix', 'Dům najdete i podle ulice s číslem domu. Když přesné číslo v rejstříku není, web nabídne domy ve stejné ulici.'],
         ['fix', 'Formulář dole na úvodní stránce hledá i podle adresy, dosud přijal jen IČO.'],
+    ['version' => '2026.12.27.2', 'date' => '2026-12-27', 'pending' => true, 'title' => 'Vyúčtování: přesnější čtení dokladů', 'items' => [
+        ['fix', 'Částka nebytového prostoru nebo garáže z dokladu se už nepřičte bytu se stejným číslem. Web ji vypíše jako jednotku, kterou nezná.'],
+        ['fix', 'Faktura, která zasahuje i mimo zúčtovací období, má upozornění a do nákladů se sama nezapočte.'],
     ]],
     ['version' => '2026.12.27.1', 'date' => '2026-12-27', 'title' => 'Roční vyúčtování služeb spočítá web', 'image' => ['help/vypocet-3-vysledek.jpg', 'Výsledek výpočtu: náklady, zálohy a přeplatek nebo nedoplatek každé jednotky.'], 'items' => [
         ['new', 'Zadáte náklady domu, zálohy a odečty a web je rozdělí mezi jednotky. Upozorní, co chybí, a každé jednotce vytvoří vyúčtování v PDF (edice Premium).'],

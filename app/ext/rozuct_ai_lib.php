@@ -16,6 +16,8 @@ const RZD_MAX_BYTES = 8 * 1024 * 1024;
 const RZD_MAX_DOCS = 60;
 /** Jak dlouho smí jedno odeslání stránky číst další dokumenty; zbytek přečte tlačítko „Pokračovat“. */
 const RZD_TIME = 40;
+/** O kolik dnů smí doklad přesáhnout zúčtovací období bez výhrady (odečet se nedělá přesně na Nový rok). */
+const RZD_OVERLAP_DAYS = 15;
 const RZD_KINDS = ['faktura' => 'Faktura', 'teplo' => 'Rozúčtování tepla a vody', 'odecty' => 'Odečty měřidel', 'zalohy' => 'Přehled záloh', 'evidence' => 'Evidence jednotek', 'vyuctovani' => 'Vyúčtování', 'jine' => 'Jiný dokument'];
 
 const RZD_SYSTEM = <<<'TXT'
@@ -107,6 +109,16 @@ function rzd_remove_all(int $sid): void
 
 // ---------- Čtení ----------
 
+/** Druh jednotky, který je v označení napsaný slovem: garaz, nebyt, byt, nebo ''. */
+function rzd_unit_word(string $label): string
+{
+    return match (true) {
+        preg_match('/\b(garáž|garaz|garážov|parkovac)/iu', $label) === 1 => 'garaz',
+        preg_match('/\b(nebyt|neb\.)/iu', $label) === 1 => 'nebyt',
+        preg_match('/\bbyt/iu', $label) === 1 => 'byt',
+        default => '',
+    };
+}
 /** Jednotka podle toho, jak je napsaná v dokumentu („č. 12A/3“, „Byt 12A/03“). Vrací id, nebo null, když to není jednoznačné. */
 function rzd_unit(string $label, array $units): ?int
 {
@@ -123,6 +135,12 @@ function rzd_unit(string $label, array $units): ?int
         $cache[$key] = $map;
     }
     $hit = array_unique($cache[$key][$norm($label)] ?? []);
+    if (($word = rzd_unit_word($label)) !== '') {   // „Nebytový prostor 3“ není byt 3: jeho částka by se bytu tiše přičetla
+        $hit = array_values(array_filter($hit, function ($id) use ($units, $word) {
+            $is = rzd_unit_word(unit_name($units[$id])) ?: (string) ($units[$id]['kind'] ?? '');
+            return $word === 'byt' ? !in_array($is, ['garaz', 'nebyt'], true) : $is === $word;
+        }));
+    }
     return count($hit) === 1 ? $hit[0] : null;
 }
 /** Sloupce, které má AI v dokumentu hledat: klíč => popis. Odečty umí i jako stav na začátku a na konci, zálohy i měsíčně. */
@@ -156,7 +174,7 @@ function rzd_prompt(array $s, array $c, array $units): string
         . '"cols": ["klíč sloupce"], "rows": [["označení jednotky", hodnota pro každý sloupec z cols nebo null]], '
         . '"totals": {"klíč sloupce": součet uvedený v dokumentu}, "note": "krátce česky, co je nejasné nebo co se nepodařilo přečíst"}' . "\n"
         . '"costs" jsou náklady celého domu: u faktury jednotlivé služby, u vyúčtování dodavatele celkové částky, zálohové platby dodavateli ne. '
-        . 'Službu urči podle věcného obsahu; když žádná nesedí, dej 0. "rows" vyplň jen z tabulky po jednotkách. Jednotku napiš tak, jak je v seznamu jednotek domu; když v něm není, opiš ji z dokumentu. '
+        . 'Službu urči podle věcného obsahu; když žádná nesedí, dej 0. "rows" vyplň jen z tabulky po jednotkách. Jednotku napiš tak, jak je v seznamu jednotek domu; když v něm není, opiš ji z dokumentu. U garáže a nebytového prostoru opiš i toto slovo („Garáž 3“), ať se nesplete s bytem. '
         . 'Má-li jednotka víc měřidel, dej každé na vlastní řádek. Částky nákladů jednotky jsou před odečtením záloh. "totals" jen když je součet v dokumentu napsaný.';
 }
 /** Odpověď AI očištěná na známé služby, sloupce a čísla. Jednotky se zatím nepárují (na to je rzd_merge). */
@@ -271,6 +289,8 @@ function rzd_warnings(array $s, array $doc, array $docs): array
     $w = [];
     if (($d['from'] ?? '') !== '' && ($d['to'] ?? '') !== '' && ($d['to'] < $s['period_from'] || $d['from'] > $s['period_to'])) {
         $w[] = 'Týká se jiného období (' . cz_date($d['from']) . ' – ' . cz_date($d['to']) . ').';
+    } elseif (($d['from'] ?? '') !== '' && ($d['to'] ?? '') !== '' && (strtotime($s['period_from']) - strtotime($d['from']) > RZD_OVERLAP_DAYS * 86400 || strtotime($d['to']) - strtotime($s['period_to']) > RZD_OVERLAP_DAYS * 86400)) {
+        $w[] = 'Zasahuje i mimo zúčtovací období (' . cz_date($d['from']) . ' – ' . cz_date($d['to']) . '). Do vyúčtování patří jen část.';
     }
     if (($d['number'] ?? '') !== '') {
         foreach ($docs as $o) {
