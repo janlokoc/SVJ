@@ -6,6 +6,11 @@ declare(strict_types=1);
  * Bez cookies a bez uložených IP adres: součty za den, stránku a zdroj (doména, odkud návštěvník přišel, nebo ?utm_source).
  * Roboti, náhledy odkazů, přednačítání a přihlášený provozovatel se nepočítají. Záznamy starší než 400 dní se mažou.
  *
+ * Stránku nezapočítá server při vykreslení, ale až prohlížeč, když ji člověk opravdu vidí (visit_attrs → assets/app.js → POST
+ * /navsteva, visit_beacon). Dřív se počítali i roboti a naši agenti, kteří se hlásí jako běžný prohlížeč. Skript se nehlásí
+ * v prohlížeči ovládaném programem (navigator.webdriver) a čeká na sekundu zobrazení nebo první dotek. Nic neukládá a cookies
+ * neposílá. Od kterého dne jsou čísla bez robotů, říká visit_clean_since().
+ *
  * Od 12/2026 navíc jednodenní anonymní návštěvník (site_visitors): otisk = HMAC z IP adresy a prohlížeče s náhodnou solí,
  * která se každý den vymění a stará se přepíše (visit_salt). Otisk tedy nejde převést zpět na adresu ani spojit dva dny.
  * Ukládá se zdroj, první a poslední stránka, krátká cesta webem a jak daleko člověk došel v registraci; po 90 dnech se maže.
@@ -68,45 +73,66 @@ function visit_record(string $path, string $source, ?string $day = null): void
     }
 }
 
-/** Zavolá se na začátku veřejného webu služby: návštěva se zapíše až po vykreslení, a jen když stránka existuje (200, HTML). */
-function visit_track(string $method, string $path): void
+/** Podpis stránky pro hlášení návštěvy: započítat jde jen stránka, kterou web opravdu vykreslil (ne libovolný text). */
+function visit_sign(string $path): string
 {
-    if (!visit_countable($method, $path, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), $_SERVER, $_SESSION ?? [])) {
-        return;
+    $key = pset('visit_key');
+    if (strlen($key) !== 64) {
+        $key = bin2hex(random_bytes(32));
+        pset_save('visit_key', $key);
     }
-    $source = visit_source((string) ($_SERVER['HTTP_REFERER'] ?? ''), (string) ($_SERVER['HTTP_HOST'] ?? ''), $_GET);
-    $vid = '';
-    try {
-        $vid = visit_vid(client_ip(), (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
-    } catch (Throwable $e) {
-        error_log('SVJ web, návštěvník: ' . $e->getMessage());
+    return substr(hash_hmac('sha256', $path, $key), 0, 24);
+}
+
+/** Atributy <body> stránky webu služby, podle kterých prohlížeč návštěvu ohlásí; '' = stránka se nepočítá. */
+function visit_attrs(string $method, string $path, int $status = 200): string
+{
+    if ($status !== 200 || !visit_countable($method, $path, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), $_SERVER, $_SESSION ?? [])) {
+        return '';
     }
-    if (in_array($source, ['web', 'přímo'], true) || str_contains($source, '.')) {
-        try {
-            if (visit_house_referer((string) ($_SERVER['HTTP_REFERER'] ?? ''), (string) ($_SERVER['HTTP_HOST'] ?? ''))) {
-                $source = VISIT_HOUSE_SOURCE;
-            }
-        } catch (Throwable $e) {
-        }
+    return ' data-visit="' . e(url('/navsteva')) . '" data-visit-page="' . e($path) . '" data-visit-sign="' . visit_sign($path) . '"';
+}
+
+/**
+ * Hlášení z prohlížeče (POST /navsteva, index.php – bez relace a cookies): p = stránka, s = podpis, r = odkud člověk přišel,
+ * u = utm_source. Vrací, zda se návštěva započítala.
+ */
+function visit_beacon(array $post): bool
+{
+    $in = fn(string $k, int $max) => is_string($post[$k] ?? null) ? mb_substr($post[$k], 0, $max) : '';
+    $path = $in('p', 100);
+    $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+    if (!visit_countable('GET', $path, $ua) || !hash_equals(visit_sign($path), $in('s', 64))) {
+        return false;
     }
-    register_shutdown_function(function () use ($path, $source, $vid) {
-        if (http_response_code() !== 200) {
-            return;
-        }
-        foreach (headers_list() as $h) {
-            if (stripos($h, 'content-type:') === 0 && stripos($h, 'text/html') === false) {
-                return;
-            }
-        }
-        try {
-            visit_record($path, $source);
-            if ($vid !== '') {
-                visitor_record($vid, $path, $source);
-            }
-        } catch (Throwable $e) {
-            error_log('SVJ web, návštěvnost: ' . $e->getMessage());
-        }
-    });
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    $referer = $in('r', 500);
+    $source = visit_source($referer, $host, ['utm_source' => $in('u', 60)]);
+    if ((in_array($source, ['web', 'přímo'], true) || str_contains($source, '.')) && visit_house_referer($referer, $host)) {
+        $source = VISIT_HOUSE_SOURCE;
+    }
+    if (pset('visit_clean_from') === '') {
+        pset_save('visit_clean_from', date('Y-m-d', strtotime('+1 day')));   // dnešek ještě obsahuje i čísla počítaná po staru
+    }
+    visit_record($path, $source);
+    visitor_record(visit_vid(client_ip(), $ua), $path, $source);
+    if ($path === '/registrace') {
+        signup_stat('k1:otevreni');
+    }
+    return true;
+}
+
+/** První celý den, od kterého se počítají jen lidé (bez robotů a našich agentů); '' = takový den ještě nezačal. */
+function visit_clean_since(): string
+{
+    $d = pset('visit_clean_from');
+    return $d !== '' && $d <= date('Y-m-d') ? $d : '';
+}
+
+/** Začátek období statistik: starší dny s roboty se do trychtýře nepočítají, jakmile máme čistá čísla. */
+function visits_from(int $days): string
+{
+    return max($days > 0 ? date('Y-m-d', strtotime('-' . ($days - 1) . ' day')) : '0000-00-00', visit_clean_since());
 }
 
 /** Přehled za posledních $days dní: po dnech, stránkách a zdrojích (bez prokliků v rámci webu). */
@@ -117,6 +143,7 @@ function visits_summary(int $days = 30): array
     $q = fn(string $sql) => pq($sql, [$from])->fetchAll(PDO::FETCH_ASSOC);
     return [
         'from' => $from,
+        'clean_since' => visit_clean_since(),   // starší dny obsahují i roboty a naše agenty
         'total' => (int) pq('SELECT COALESCE(SUM(n), 0) FROM site_visits WHERE day >= ?', [$from])->fetchColumn(),
         'entries' => (int) pq("SELECT COALESCE(SUM(n), 0) FROM site_visits WHERE day >= ? AND source <> 'web'", [$from])->fetchColumn(),
         'days' => $q("SELECT day, SUM(n) AS n, SUM(CASE WHEN source <> 'web' THEN n ELSE 0 END) AS entries FROM site_visits WHERE day >= ? GROUP BY day ORDER BY day DESC"),
@@ -137,7 +164,7 @@ const VISIT_FUNNEL_SINCE = '2026-12-09';
 function visits_funnel(int $days = 30): array
 {
     visits_schema();
-    $from = $days > 0 ? date('Y-m-d', strtotime('-' . ($days - 1) . ' day')) : '0000-00-00';
+    $from = visits_from($days);
     $sum = fn(string $where, array $args) => (int) pq("SELECT COALESCE(SUM(n), 0) FROM site_visits WHERE day >= ? AND $where", array_merge([$from], $args))->fetchColumn();
     try {
         $created = (int) pq("SELECT COUNT(*) FROM tenants WHERE demo = 0 AND partner_id = 0 AND substr(created_at, 1, 10) >= ?", [$from])->fetchColumn();
@@ -338,7 +365,7 @@ function visitors_first_day(): string
 /** Od kterého dne období počítat lidi (období před nasazením jednodenního návštěvníka se zkrátí). */
 function visitors_from(int $days): string
 {
-    $from = $days > 0 ? date('Y-m-d', strtotime('-' . ($days - 1) . ' day')) : '0000-00-00';
+    $from = visits_from($days);
     return max($from, visitors_first_day());
 }
 

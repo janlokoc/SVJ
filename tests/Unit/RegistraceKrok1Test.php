@@ -39,6 +39,20 @@ final class RegistraceKrok1Test extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\d{8}/', $kinds, 'IČO se neukládá');
     }
 
+    public function testPreviewInStepOneIsCounted(): void
+    {
+        $ua = 'Mozilla/5.0 (Windows NT 10.0) Firefox/133.0';
+        signup_step1_preview(['ok' => true, 'name' => 'SVJ Zahradní 12'], false, $ua);
+        signup_step1_preview(['ok' => true, 'name' => 'SVJ Zahradní 12'], true, $ua);
+        signup_step1_preview(['ok' => false], true, $ua);
+        signup_step1_preview(['ok' => true, 'exists' => true], false, $ua);
+        signup_step1_preview(['ok' => true], true, 'Googlebot/2.1');
+        $c = $this->counts();
+        $this->assertSame(2, $c['nahled'], 'dům, který už web má, náhled nemá');
+        $this->assertSame(2, $c['hledani'], 'přímo zadané IČO je také hledání');
+        $this->assertSame(1, $c['nic']);
+    }
+
     public function testBeaconAcceptsOnlyKnownEventsFromPeople(): void
     {
         $ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
@@ -59,7 +73,7 @@ final class RegistraceKrok1Test extends TestCase
         signup_stat('k1:otevreni');
         signup_stat('k1:vyber');
         $s = signup_stats_summary(30)['step1'];
-        $this->assertSame(['otevreni', 'hledani', 'nic', 'chyba', 'vyber', 'rucne', 'ted-ne', 'pro-vybor'], array_column($s, 'key'), 'body (a)–(g) i s nulami');
+        $this->assertSame(['otevreni', 'hledani', 'nic', 'chyba', 'nahled', 'vyber', 'rucne', 'ted-ne', 'pro-vybor'], array_column($s, 'key'), 'všechny body i s nulami');
         $this->assertSame(2, $s[0]['n']);
         $this->assertSame(0, $s[1]['n']);
         $this->assertNotSame('', $s[0]['label']);
@@ -69,13 +83,14 @@ final class RegistraceKrok1Test extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $site = (string) file_get_contents($root . '/app/platform_site.php');
-        $this->assertStringContainsString("signup_stat('k1:otevreni')", $site);
-        $this->assertStringContainsString("signup_stat('k1:vyber')", $site);
+        $this->assertStringContainsString("signup_stat('k1:otevreni')", (string) file_get_contents($root . '/app/ext/navstevnost_lib.php'));
+        $this->assertStringContainsString("? 'k1:vyber' : 'nahled:registrace'", $site);
+        $this->assertStringContainsString('signup_step1_preview(', $site);
         $this->assertStringContainsString("signup_stat('k1:pro-vybor')", $site);
         $this->assertStringContainsString('signup_step1_ares(', $site);
         $this->assertStringContainsString("'/registrace/krok1'", $site);
         $view = (string) file_get_contents($root . '/app/views/platform/signup.php');
-        $this->assertStringContainsString("url('/registrace/ares') . '?z=k1'", $view);
+        $this->assertStringContainsString("url('/registrace/ares') ?>?z=k1", $view);
         $this->assertStringContainsString('data-k1="rucne"', $view);
         $this->assertStringContainsString('data-k1="ted-ne"', $view);
         $this->assertStringContainsString('[data-k1]', (string) file_get_contents($root . '/assets/app.js'));

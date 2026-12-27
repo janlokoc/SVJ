@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="<?= asset('style.css') ?>"><link rel="stylesheet" href="<?= asset('ds-sluzba.css') ?>"><link rel="stylesheet" href="<?= asset('ds-sluzba-stranky.css') ?>">
 <script src="<?= asset('app.js') ?>" defer></script>
 </head>
-<body class="lp"<?= app_shell_attr() ?>>
+<body class="lp"<?= app_shell_attr() ?><?= visit_attrs((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), (string) ($GLOBALS['PATH'] ?? '/'), (int) (http_response_code() ?: 200)) ?>>
 <?php $GLOBALS['FESTIVE_PAGE'] = true;   // vánoční ozdoby na všech stránkách webu služby; 90 světýlek po 81 px stačí na ~7 300 px (nejdelší stránka služby ~5 600 px); víc světýlek = pomalejší stránka, delší stránka je dál bez nich (1. 12.–6. 1.), návštěvník je vypne v patičce
 if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain festive-chain-left" aria-hidden="true"><?= str_repeat('<i></i>', 260) ?></div><div class="festive-chain festive-chain-right" aria-hidden="true"><?= str_repeat('<i></i>', 260) ?></div><?php endif ?><?= festive_snow_html() ?><?php endif ?>
 <?= staging_bar() ?>

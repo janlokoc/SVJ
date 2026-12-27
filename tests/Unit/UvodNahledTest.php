@@ -69,7 +69,8 @@ final class UvodNahledTest extends TestCase
         $this->assertNotSame('', $s['slug']);
         $site = (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_site.php');
         $this->assertStringContainsString("\$PATH === '/registrace/nahled' && \$METHOD === 'GET'", $site);
-        $this->assertSame(2, substr_count($site, "signup_stat('nahled"), 'počítá se náhled i pokračování do registrace');
+        $this->assertStringContainsString("signup_stat('nahled')", $site, 'počítá se náhled');
+        $this->assertStringContainsString("'nahled:registrace'", $site, 'i pokračování do registrace');
         $block = substr($site, strpos($site, "'/registrace/nahled'"), 900);
         $this->assertStringContainsString('ares_rate_ok()', $block, 'veřejný dotaz má omezení počtu');
         $this->assertStringContainsString("landing_preview_signup(", $site);
@@ -86,12 +87,14 @@ final class UvodNahledTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
+        $this->assertStringContainsString("require __DIR__ . '/_house_preview.php'", $src);
+        $preview = (string) file_get_contents($root . '/app/views/platform/_house_preview.php');
         // Nejdřív ukázka, „Připravíme web za Vás“ až v registraci (rozhodnutí provozovatele 12/2026).
         $this->assertStringNotContainsString('Připravte nám tento web', $src);
         $this->assertStringNotContainsString('>Připravíme web za Vás</a>', $src);
-        $this->assertStringContainsString('data-try-demo', $src);
+        $this->assertStringContainsString('data-try-demo', $preview);
         // Od 12/2026 je hlavní akcí založení webu (hledání domu je první krok registrace), ukázka je vedlejší odkaz.
-        $this->assertStringContainsString('data-try-signup', $src);
+        $this->assertStringContainsString('data-try-signup', $preview);
         // Ukázka jedním klepnutím: druhé tlačítko mezi hledáním domu a videem, na úvodu jen jednou (rozhodnutí provozovatele 24. 12. 2026).
         $this->assertSame(1, substr_count($src, '?jako=vybor" rel="nofollow">Vyzkoušet bez registrace</a>'));
         $this->assertGreaterThan(strpos($src, 'data-hero-form'), strpos($src, 'Vyzkoušet bez registrace'));

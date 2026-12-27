@@ -51,20 +51,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
       <ul class="ares-results" data-try-results hidden></ul>
     </form>
     <?php if ($demo): /* rozhodnutí provozovatele 24. 12. 2026: ukázka jedním klepnutím hned pod hledáním domu */ ?><p class="uv-try-demo" data-try-hide><a class="uv-btn is-line" href="<?= e(tenant_url($demo, '/vstup')) ?>?jako=vybor" rel="nofollow">Vyzkoušet bez registrace</a></p><?php endif ?>
-    <div class="uv-try-preview" data-try-preview hidden aria-live="polite">
-      <div class="uv-win">
-        <div class="uv-win-bar" aria-hidden="true"><i></i><i></i><i></i><span data-try-web></span></div>
-        <div class="uv-try-site">
-          <p class="uv-try-name" data-try-name></p>
-          <p class="uv-try-address" data-try-address></p>
-          <p class="uv-try-nav" aria-hidden="true"><span>Aktuality</span><span>Dokumenty</span><span>Odečty</span><span>Shromáždění</span><span>Kontakty</span></p>
-          <div data-try-officers-box hidden><p class="uv-try-label">Výbor podle veřejného rejstříku</p><ul class="uv-try-officers" data-try-officers></ul></div>
-        </div>
-      </div>
-      <?php /* Hlavní akce je založení webu pro nalezený dům (odkaz nastaví skript z odpovědi náhledu), ukázka s názvem domu je vedle (12/2026). */ ?>
-      <p class="uv-try-next"><a class="uv-btn" data-try-signup href="<?= url('/registrace') ?>">Založit web pro tento dům zdarma</a>
-        <?php if ($demo): ?><a class="uv-link" data-try-demo data-href="<?= e(tenant_url($demo, '/vstup')) ?>" href="<?= e(tenant_url($demo, '/vstup')) ?>">Ukázka s názvem Vašeho domu</a><?php endif ?></p>
-    </div>
+    <?php require __DIR__ . '/_house_preview.php'; ?>
     <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
     <?php else: ?><p class="uv-tiny">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
     <?php if (promo_video_ready('zalozeni')): /* Hlavní obraz úvodu (rozhodnutí provozovatele 23. 12. 2026): video o založení webu místo okna s Přehledem. */ ?>
@@ -218,9 +205,10 @@ $tiles = [
   <div class="uv-in">
     <?php if ($open): ?>
     <h2>Web Vašeho domu založíte za pár minut. Zdarma.</h2>
+    <?php /* Stejné hledání jako nahoře: text (ulice i s číslem, obec nebo IČO) převezme krok 1 registrace a rovnou hledá. */ ?>
     <form class="uv-try-row" method="get" action="<?= url('/registrace') ?>">
-      <label class="sr-only" for="cta-ico">IČO Vašeho SVJ</label>
-      <input type="text" id="cta-ico" name="ico" inputmode="numeric" maxlength="8" pattern="[0-9]{6,8}" placeholder="IČO Vašeho SVJ (nepovinné)" autocomplete="off">
+      <label class="sr-only" for="cta-dum">IČO, nebo ulice a obec Vašeho SVJ</label>
+      <input type="search" id="cta-dum" name="dum" maxlength="120" placeholder="Ulice a obec, nebo IČO" autocomplete="off" enterkeyhint="search">
       <button class="uv-btn" type="submit">Založit web zdarma</button>
     </form>
     <ul class="uv-assure">

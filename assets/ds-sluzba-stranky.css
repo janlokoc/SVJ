@@ -258,6 +258,17 @@
 .lp main:has(.ds-pruh, .page) .signup-steps li { border: 0; border-radius: 0; padding: .2rem 0; font-size: .95rem; font-weight: 500; background: none; color: var(--muted); border-bottom: 2px solid transparent; }
 .lp main:has(.ds-pruh, .page) .signup-steps li[aria-current] { background: none; color: var(--ink); font-weight: 600; border-bottom-color: var(--primary); }
 .lp main:has(.ds-pruh, .page) .signup-steps .is-done a { color: var(--primary); }
+/* krok 1: hledání domu a jeho náhled (stejné prvky jako na úvodní stránce, ve kartě) */
+.signup-find { --uv-quiet: color-mix(in srgb, var(--ink) 60%, var(--surface)); }
+.signup-find .signup-free { margin: 0 0 1.25rem; }
+.signup-find .uv-try, .signup-find .uv-try-preview { max-width: none; margin-inline: 0; }
+.signup-find .uv-try { margin-top: 0; }
+.signup-find .uv-try label { font-weight: 600; color: var(--ink); }
+.signup-find .uv-try-site p { margin: 0; }
+.signup-find .uv-try-officers { margin: .25rem 0 0; padding: 0; }
+.signup-find .uv-try-next { justify-content: flex-start; margin-bottom: 1rem; }
+/* krok 2: navržená adresa webu na jednom řádku, pole až po „Změnit“ */
+.signup-slug { margin: 0 0 1rem; overflow-wrap: anywhere; }
 .lp main:has(.ds-pruh, .page) .signup-manual { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1.25rem; }
 .lp main:has(.ds-pruh, .page) .flash { border: 0; border-radius: var(--radius); font-weight: 500; padding: 1rem 1.25rem; }
 .lp main:has(.ds-pruh, .page) .legal h2, .lp main:has(.ds-pruh, .page) .prose h2 { font-size: clamp(1.3rem, 1.15rem + .7vw, 1.6rem); letter-spacing: -.025em; margin: 2.25em 0 .5em; max-width: none; }
