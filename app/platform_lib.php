@@ -735,7 +735,7 @@ function platform_llms_txt(): string
         . "- Asistent pro obyvatele: odpovídá podle stanov, domovního řádu a údajů vlastního bytu, s odkazem na zdroj; údaje sousedů nedostane.\n"
         . "- Překlad oznámení do ukrajinštiny, angličtiny nebo vietnamštiny a uhlazení textu hlášení.\n"
         . "- Připojení vlastního asistenta (Claude, ChatGPT) přes MCP server.\n\n## Stránky\n\n";
-    foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ: podrobný popis', '/funkce/ai-a-napojeni' => 'AI a napojení na jiné systémy', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/pruvodce' => 'Průvodce pro výbory', '/bezpecnost' => 'Bezpečnost a data',
+    foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ: podrobný popis', '/funkce/ai-a-napojeni' => 'AI a napojení na jiné systémy', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/pruvodce' => 'Průvodce pro výbory SVJ', '/bezpecnost' => 'Bezpečnost a data',
         '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
         $out .= "- [$label](" . platform_url($path) . ")\n";
     }
@@ -747,6 +747,11 @@ function platform_llms_txt(): string
     $out .= "\n## Průvodce pro výbory SVJ (články s odkazy na předpisy)\n\n";
     foreach (pruvodce_poradi() as $slug) {
         $out .= '- [' . PRUVODCE[$slug][0] . '](' . platform_url('/pruvodce/' . $slug) . '): ' . PRUVODCE[$slug][1] . ' Ověřeno k ' . cz_date(PRUVODCE[$slug][2]) . ".\n";
+    }
+    foreach (OBORY as $oborKey => $o) {
+        foreach (pruvodce_poradi($oborKey) as $i => $slug) {
+            $out .= ($i === 0 ? "\n## Články pro " . $o['for'] . "\n\n" : '') . '- [' . PRUVODCE[$slug][0] . '](' . platform_url('/pruvodce/' . $slug) . '): ' . PRUVODCE[$slug][1] . "\n";
+        }
     }
     return $out;
 }

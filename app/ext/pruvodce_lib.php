@@ -272,10 +272,30 @@ function pruvodce_foto(string $slug): ?array
 /** Hlavní články: v seznamu průvodce přes celou šířku stránky, proložené mezi ostatními (rozhodnutí provozovatele 25. 12. 2026). */
 const PRUVODCE_HLAVNI = ['zmena-webu-svj', 'informace-o-spotrebe-tepla-a-vody', 'vyuctovani-sluzeb', 'usnasenischopnost-a-nahradni-shromazdeni'];
 
-/** Pořadí článků v seznamu: hlavní článek a za ním šest ostatních (dvě celé řady po třech, na tabletu tři po dvou); zbytek na konec. */
-function pruvodce_poradi(): array
+/**
+ * Články pro jiný obor než SVJ: slug => klíč z OBORY. Co tu není, je pro výbory SVJ. Seznam /pruvodce ukazuje jen články pro SVJ,
+ * články oboru jsou na stránce oboru; adresa článku je vždy /pruvodce/{slug} (rozhodnutí provozovatele 27. 12. 2026: obory nemíchat).
+ */
+const PRUVODCE_OBOR = [];
+
+/** Obor článku: klíč z OBORY, nebo '' (SVJ). */
+function pruvodce_obor(string $slug): string
 {
-    $ostatni = array_values(array_diff(array_keys(PRUVODCE), PRUVODCE_HLAVNI));
+    return PRUVODCE_OBOR[$slug] ?? '';
+}
+
+/** Rozcestník, na který článek patří: [adresa, název]. */
+function pruvodce_seznam(string $obor): array
+{
+    return $obor === '' ? ['/pruvodce', 'Průvodce pro výbory SVJ'] : [OBORY[$obor]['path'], OBORY[$obor]['nav']];
+}
+
+/** Články jednoho oboru ('' = SVJ) v pořadí pro seznam: hlavní článek a za ním šest ostatních (dvě celé řady po třech, na tabletu tři po dvou); zbytek na konec. */
+function pruvodce_poradi(string $obor = '', array $mapa = PRUVODCE_OBOR): array
+{
+    $clanky = array_values(array_filter(array_keys(PRUVODCE), fn($s) => ($mapa[$s] ?? '') === $obor));
+    if ($obor !== '') return $clanky;
+    $ostatni = array_values(array_diff($clanky, PRUVODCE_HLAVNI));
     $out = [];
     foreach (PRUVODCE_HLAVNI as $hlavni) {
         array_push($out, $hlavni, ...array_splice($ostatni, 0, 6));

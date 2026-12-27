@@ -27,6 +27,18 @@
     </div>
   </div>
 </section>
+<?php if ($articles = pruvodce_poradi($kind)): /* bez článků se nadpis neukáže */ ?>
+<section class="lpx-section" id="clanky">
+  <div class="wrap">
+    <h2>Články pro <?= e($o['for']) ?></h2>
+    <ul class="area-links guide-list">
+      <?php foreach ($articles as $ps): $foto = pruvodce_foto($ps); ?>
+      <li><a href="<?= url('/pruvodce/' . $ps) ?>"><?php if ($foto): ?><img class="guide-thumb" src="<?= e(asset($foto['src'])) ?>" alt="" loading="lazy" decoding="async"><?php else: ?><?= icon('doc') ?><?php endif ?><span><strong><?= e(PRUVODCE[$ps][0]) ?></strong><small><?= e(PRUVODCE[$ps][1]) ?></small></span></a></li>
+      <?php endforeach ?>
+    </ul>
+  </div>
+</section>
+<?php endif ?>
 <section class="lpx-section">
   <div class="wrap">
     <h2>Časté otázky</h2>
