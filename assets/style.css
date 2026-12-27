@@ -3428,3 +3428,7 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .rzd-vals dt { color: var(--muted); } .rzd-vals dd { margin: 0; }
 .rzu-check { display: grid; gap: .4rem; padding-left: 1.2rem; margin: .5rem 0 1rem; }
 .rzu-fill input[type="text"] { max-width: 11rem; text-align: right; }
+
+/* Obory mimo SVJ (app/ext/obory_lib.php): poznámka hned pod tabulkou nebo kartou */
+.obor-after { margin-top: 1rem; }
+.obor-page .note { margin-bottom: 2rem; }

@@ -1219,6 +1219,9 @@ function render(string $view, array $data = []): void
     $html = ob_get_clean();
     $t2 = microtime(true);
     $out = page_translatable() ? translate_html($html, current_lang()) : $html;
+    if (function_exists('obor') && obor() !== '') {
+        $out = obor_html($out, obor());   // ukázky oborů mimo SVJ mají vlastní názvy (app/ext/obory_lib.php)
+    }
     $GLOBALS['TIMING_RENDER'] = ['view' => $t1 - $t0, 'layout' => $t2 - $t1, 'translate' => microtime(true) - $t2];   // měření na stagingu (index.php)
     echo $out;
 }
@@ -2402,6 +2405,9 @@ function units_sql(string $alias): string
 }
 function unit_name(array $unit): string
 {
+    if (function_exists('obor') && ($obor = obor()) !== '') {   // ukázky oborů: člen, u zahrádek parcela
+        return $obor === 'zahradky' || ($unit['owner_note'] ?? '') === '' ? 'č. ' . $unit['number'] : (string) $unit['owner_note'];
+    }
     return unit_prefix() . $unit['entrance'] . '/' . $unit['number'];
 }
 function user_unit_ids(int $userId): array
@@ -2525,7 +2531,7 @@ function print_source_css(string $path, ?string $today = null): string
  * spadne do skupiny Dům. Co obyvatel nevidí (vypnuté, mimo edici, nájemník…), rozhoduje layout.php ještě před seskupením.
  */
 const RESIDENT_NAV_GROUPS = [
-    'Můj byt' => ['/muj-byt', '/platby', '/odecty', '/vyuctovani'],
+    'Můj byt' => ['/clenstvi', '/muj-byt', '/platby', '/odecty', '/vyuctovani'],
     'Dům' => ['/aktuality', '/terminy', '/dokumenty', '/galerie', '/kontakty', '/hospodareni', '/revize-domu', '/uklid', '/zpravy', '/diskuze', '/inzeraty', '/asistent'],
     'Hlášení a žádosti' => ['/zavady', '/byt', '/zadosti', '/rezervace'],
     'Hlasování' => ['/hlasovani', '/ankety', '/shromazdeni'],
@@ -2646,7 +2652,7 @@ function app_create_here(string $path, array $adminNav): array
     return $i && isset($adminNav[$i[1]]) ? [[url($i[0]), $i[2]]] : [];
 }
 /** Ikony stránek obyvatele v nabídce Vše na telefonu; co tu chybí, má ikonu dokumentu. */
-const APP_ICONS = ['/' => 'home', '/muj-byt' => 'key', '/platby' => 'wallet', '/odecty' => 'drop', '/vyuctovani' => 'doc', '/aktuality' => 'megaphone', '/terminy' => 'calendar', '/dokumenty' => 'doc', '/galerie' => 'grid',
+const APP_ICONS = ['/' => 'home', '/clenstvi' => 'user', '/muj-byt' => 'key', '/platby' => 'wallet', '/odecty' => 'drop', '/vyuctovani' => 'doc', '/aktuality' => 'megaphone', '/terminy' => 'calendar', '/dokumenty' => 'doc', '/galerie' => 'grid',
     '/kontakty' => 'phone', '/hospodareni' => 'wallet', '/revize-domu' => 'wrench', '/uklid' => 'calendar', '/zpravy' => 'mail', '/diskuze' => 'chat', '/inzeraty' => 'pin', '/asistent' => 'chat',
     '/zavady' => 'wrench', '/byt' => 'wrench', '/zadosti' => 'edit', '/rezervace' => 'calendar', '/hlasovani' => 'vote', '/ankety' => 'vote', '/shromazdeni' => 'user'];
 /** Položky tlačítka + pro daný pohled ('obyvatel' | 'vybor') podle stránek, které jsou v menu ($nav: adresa => název). */
@@ -3737,6 +3743,9 @@ function user_badge(array $u): string
 {
     $units = (string) val('SELECT ' . units_sql('u') . ' FROM users u WHERE u.id = ?', [$u['id']]);
     $position = position_label($u);
+    if (function_exists('obor') && obor() !== '') {
+        return $u['role'] === 'admin' ? OBORY[obor()]['head'] : 'člen';
+    }
     return ($position !== '' ? mb_strtolower($position) : mb_strtolower(KINDS[$u['kind']] ?? '')) . ($units !== '' ? ' · ' . $units : '');
 }
 

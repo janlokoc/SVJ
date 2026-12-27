@@ -43,6 +43,7 @@ body:not(.in-admin) .site-nav .nav-more ul a { border-radius: 10px; }
 .dum-hero .house-body rect, .dum-hero .house.has-mine .house-body rect { fill: color-mix(in srgb, var(--band-ink) 16%, transparent); }
 .dum-hero .house-body rect:nth-child(even), .dum-hero .house.has-mine .house-body rect:nth-child(even) { fill: color-mix(in srgb, var(--band-ink) 26%, transparent); }
 .dum-hero .house.has-mine .house-body rect.is-mine { fill: color-mix(in srgb, var(--band-ink) 42%, transparent); stroke: var(--band-ink); stroke-width: 3; }
+.dum-hero .house-body polygon, .dum-hero .house-body circle { fill: color-mix(in srgb, var(--band-ink) 24%, transparent); }
 .dum-hero .house-win rect { fill: color-mix(in srgb, var(--band-ink) 62%, transparent); opacity: 1; }
 .dum-hero .house-door rect { fill: var(--band-2); opacity: .7; }
 .dum-hero .house-door text { fill: var(--band-ink); font-family: var(--font); }

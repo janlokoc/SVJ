@@ -129,6 +129,9 @@ function translate_html(string $html, string $lang): string
 /** Má se tato stránka překládat? (jen veřejná část a část pro obyvatele) */
 function page_translatable(): bool
 {
+    if (function_exists('obor') && obor() !== '') {
+        return false;   // ukázky oborů jsou jen česky
+    }
     return empty($GLOBALS['IS_PLATFORM']) && !str_starts_with((string) ($GLOBALS['PATH'] ?? ''), '/admin');
 }
 

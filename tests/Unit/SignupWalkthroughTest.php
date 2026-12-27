@@ -275,7 +275,8 @@ final class SignupWalkthroughTest extends TestCase
     {
         $layout = (string) file_get_contents($this->root . '/app/views/platform/site_layout.php');
         $this->assertStringNotContainsString('Pro správce domů', $layout);
-        $this->assertSame(2, substr_count($layout, '>Pro správcovské firmy</a>'), 'menu i patička stejně');
+        $this->assertSame(1, substr_count($layout, '>Pro správcovské firmy</a>'), 'patička');
+        $this->assertStringContainsString("'/pro-spravce' => 'Správcovské firmy'", $layout, 'nabídka Pro koho');
         $this->assertStringNotContainsString('Správa platformy', $layout);
         $this->assertStringContainsString("url('/sprava') ?>\" rel=\"nofollow\">Pro provozovatele</a>", $layout);
     }

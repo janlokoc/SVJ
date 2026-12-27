@@ -35,8 +35,10 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li class="nav-more"><details<?= str_starts_with($navPath, '/funkce') ? ' class="is-active"' : '' ?>><summary>Funkce</summary>
           <ul><li><a href="<?= url('/funkce') ?>"<?= $navPath === '/funkce' ? ' aria-current="page"' : '' ?>>Přehled všech funkcí</a></li>
             <?php foreach (SERVICE_AREAS as $navArea => $navA): ?><li><a href="<?= url('/funkce/' . $navArea) ?>"<?= $navPath === '/funkce/' . $navArea ? ' aria-current="page"' : '' ?>><?= e($navA[2]) ?></a></li><?php endforeach ?></ul></details></li>
+        <?php $navWho = ['/' => 'Společenství vlastníků (SVJ)', '/pro-spravce' => 'Správcovské firmy'] + array_column(OBORY, 'nav', 'path'); $navWhoOn = $navPath !== '/' && (bool) array_filter(array_keys($navWho), fn($h) => $h !== '/' && str_starts_with($navPath, $h)); ?>
+        <li class="nav-more"><details<?= $navWhoOn ? ' class="is-active"' : '' ?>><summary>Pro koho</summary>
+          <ul><?php foreach ($navWho as $gh => $gl): ?><li><a href="<?= url($gh) ?>"<?= $navPath === $gh ? ' aria-current="page"' : '' ?>><?= e($gl) ?></a></li><?php endforeach ?></ul></details></li>
         <li><a href="<?= url('/cenik') ?>"<?= str_starts_with($navPath, '/cenik') ? ' aria-current="page"' : '' ?>>Ceník</a></li>
-        <li><a href="<?= url('/pro-spravce') ?>"<?= str_starts_with($navPath, '/pro-spravce') ? ' aria-current="page"' : '' ?>>Pro správcovské firmy</a></li>
         <?php /* Právní články pro výbory (12/2026) pod jednou položkou. */
         $navLaw = ['/pruvodce' => 'Průvodce pro výbory', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru']; $navLawOn = (bool) array_filter(array_keys($navLaw), fn($h) => str_starts_with($navPath, $h)); ?>
         <li class="nav-more"><details<?= $navLawOn ? ' class="is-active"' : '' ?>><summary>Zákon a povinnosti</summary>
@@ -77,6 +79,8 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru</a></li>
         <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
         <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li></ul></div>
+      <div><h2 class="footer-head">Nejste SVJ?</h2><ul>
+        <?php foreach (OBORY as $fO): ?><li><a href="<?= url($fO['path']) ?>"><?= e($fO['nav']) ?></a></li><?php endforeach ?></ul></div>
       <?php endif ?>
       <div><h2 class="footer-head">Smlouvy a bezpečnost</h2><ul>
         <li><a href="<?= url('/podminky') ?>">Obchodní podmínky</a></li>

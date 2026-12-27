@@ -18,10 +18,11 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 <nav class="app-bar" aria-label="Hlavní navigace">
 <?php if ($inAdmin): ?>
   <?= $appItem('/admin', 'Přehled', 'home', $areaCurrent === 'prehled', (int) ($bell['count'] ?? 0)) ?>
-  <?= $appItem(isset($adminNav['/admin/uzivatele']) ? '/admin/uzivatele' : $areaFirst('lide'), 'Lidé', 'user', $areaCurrent === 'lide', $areaN('lide')) ?>
+  <?= $appItem(isset($adminNav['/admin/uzivatele']) ? '/admin/uzivatele' : $areaFirst('lide'), $obor !== '' ? 'Členové' : 'Lidé', 'user', $areaCurrent === 'lide', $areaN('lide')) ?>
   <?= $appPlus ?>
-  <?= $appItem($areaFirst('finance'), 'Finance', 'wallet', $areaCurrent === 'finance', $areaN('finance')) ?>
-  <?= $appOpen('app-vse', 'Vše', 'grid', !in_array($areaCurrent, ['prehled', 'lide', 'finance'], true), array_sum(array_map($areaN, array_diff(array_keys($adminAreas), ['prehled', 'lide', 'finance'])))) ?>
+  <?php $appMid = isset($adminAreas['finance']) ? 'finance' : 'rozhodovani';   /* ukázky oborů nemusí mít finance */ ?>
+  <?= $appItem($areaFirst($appMid), $adminAreas[$appMid][0], $appMid === 'finance' ? 'wallet' : 'vote', $areaCurrent === $appMid, $areaN($appMid)) ?>
+  <?= $appOpen('app-vse', 'Vše', 'grid', !in_array($areaCurrent, ['prehled', 'lide', $appMid], true), array_sum(array_map($areaN, array_diff(array_keys($adminAreas), ['prehled', 'lide', $appMid])))) ?>
 <?php elseif ($u): $appHome = isset($appGroups['Můj byt']['/muj-byt']) ? '/muj-byt' : (string) array_key_first($appGroups['Můj byt'] ?? []); ?>
   <?= $appItem('/', 'Domů', 'home', $path === '/', array_sum($residentN)) ?>
   <?= $appHome !== '' ? $appItem($appHome, 'Můj byt', 'key', (bool) array_filter(array_keys($appGroups['Můj byt']), $active), $appSum(array_keys($appGroups['Můj byt']))) : '' ?>
@@ -72,7 +73,7 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 </div>
 <?php endif ?>
 
-<?php $appLang = !$inAdmin && plan_has('jazyky') && page_translatable(); ?>
+<?php $appLang = $obor === '' && !$inAdmin && plan_has('jazyky') && page_translatable(); ?>
 <?php /* Jediné hledání na telefonu: lupa v záhlaví. Při psaní nabízí stránky z nabídky Vše, odeslání prohledá celý web. */ ?>
 <div class="app-sheet" id="app-hledat" popover aria-label="Hledat na webu">
   <h2>Hledat</h2>
@@ -84,7 +85,7 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 <div class="app-sheet" id="app-nastaveni" popover aria-label="Nastavení">
   <h2>Nastavení</h2>
   <div class="app-list">
-    <?= $u ? $appRow('/muj-ucet', e($u['name']), 'Můj účet a heslo', 'user') : $appRow(!empty($GLOBALS['DEMO']) ? '/vstup' : '/prihlaseni', !empty($GLOBALS['DEMO']) ? 'Vstoupit do ukázky' : 'Přihlásit se', 'Pro obyvatele domu a členy výboru', 'user') ?>
+    <?= $u && $obor !== '' ? '' : ($u ? $appRow('/muj-ucet', e($u['name']), 'Můj účet a heslo', 'user') : $appRow(!empty($GLOBALS['DEMO']) ? '/vstup' : '/prihlaseni', !empty($GLOBALS['DEMO']) ? 'Vstoupit do ukázky' : 'Přihlásit se', 'Pro obyvatele domu a členy výboru', 'user')) ?>
     <?php if ($appLang): ?><button class="app-row" type="button" popovertarget="app-jazyk"><span class="app-ico"><?= icon('globe') ?></span><span class="app-text"><strong>Jazyk</strong></span><span class="app-val" translate="no"><?= e(LANGS[current_lang()] ?? '') ?></span></button><?php endif ?>
     <?= app_change_house_row() ?>
     <?php if (app_shell() !== '' && $u && plan_has('push') && empty($GLOBALS['DEMO'])): /* Aplikace pro iPhone: upozornění zapíná její obal (app.js); bez něj řádek zůstane skrytý. */ ?>
@@ -96,7 +97,7 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
       <span class="app-ico"><?= icon('bell') ?></span><span class="app-text"><strong>Upozornění do telefonu</strong><small data-push-text="ok">Zprávy z domu přijdou na displej</small><small data-push-text="plocha" hidden>Nejdřív přidejte web na plochu telefonu</small><small data-push-text="zakaz" hidden>Zakázaná v nastavení prohlížeče</small><small data-push-text="nejde" hidden>Tento prohlížeč upozornění neumí</small><small data-push-text="chyba" hidden>Nepodařilo se, klepnutím otevřete postup</small></span><span class="tset-sw" aria-hidden="true"></span>
     </a>
     <?php endif ?>
-    <?php if ($inAdmin && is_admin()): ?><?= $appRow('/admin/nastaveni', 'Nastavení webu', 'Údaje domu a funkce pro všechny', 'building') ?><?= $appRow('/admin/napoveda', 'Nápověda', 'Návody krok za krokem', 'chat') ?><?php endif ?>
+    <?php if ($obor === '' && $inAdmin && is_admin()): ?><?= $appRow('/admin/nastaveni', 'Nastavení webu', 'Údaje domu a funkce pro všechny', 'building') ?><?= $appRow('/admin/napoveda', 'Nápověda', 'Návody krok za krokem', 'chat') ?><?php endif ?>
   </div>
   <div data-theme-menu><?= theme_panel(plan_has('sablony'), $u && empty($GLOBALS['DEMO'])) ?></div>
   <?php if ($u): ?><form class="app-list" method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="app-row" type="submit"><span class="app-ico"><?= icon('logout') ?></span><span class="app-text"><strong>Odhlásit se</strong></span></button></form><?php endif ?>

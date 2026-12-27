@@ -23,6 +23,7 @@ $myDoors = $me ? array_values(array_intersect($doors, array_map(fn($x) => mb_str
       <?php endif ?>
     </div>
     <div class="dum-hero-art">
+      <?php if (function_exists('obor') && obor() !== ''): require __DIR__ . '/ext/obory/_obrazek.php'; else: ?>
       <svg class="house<?= $myDoors ? ' has-mine' : '' ?>" viewBox="0 0 <?= $hw ?> <?= $numbered ? 230 : 210 ?>" role="img" aria-label="<?= e(($numbered ? 'Ilustrace domu, vchody č. p. ' . implode(', ', $doors) : 'Ilustrace domu') . ($myDoors ? '; Váš vchod: ' . implode(', ', $myDoors) : '')) ?>">
         <g class="house-body">
           <?php foreach ($doors as $i => $l): $x = 10 + $i * 100; $top = $i % 2 ? 22 : 40; ?>
@@ -42,6 +43,7 @@ $myDoors = $me ? array_values(array_intersect($doors, array_map(fn($x) => mb_str
         <rect class="house-ground" x="0" y="190" width="<?= $hw ?>" height="4" rx="2"/>
         <?php if ($numbered): ?><g class="house-num"><?php foreach ($doors as $i => $l): ?><text x="<?= 10 + $i * 100 + 48 ?>" y="219" text-anchor="middle"<?= in_array($l, $myDoors, true) ? ' class="is-mine"' : '' ?>><?= e($l) ?></text><?php endforeach ?></g><?php endif ?>
       </svg>
+      <?php endif ?>
     </div>
   </div>
 </section>

@@ -77,7 +77,7 @@ final class KonzoleNazvySluzbaTest extends TestCase
         preg_match('~<nav class="site-nav".*?</ul>\s*<div class="nav-user">~s', $html, $m);
         $nav = $m[0] ?? '';
         $this->assertNotSame('', $nav);
-        $this->assertMatchesRegularExpression('~<ul>\s*<li class="nav-more">.*?</details></li>\s*<li><a [^>]*>Ceník</a></li>\s*<li><a href="[^"]*/pro-spravce">Pro správcovské firmy</a></li>~s', $nav, 'za Ceníkem Pro správcovské firmy');
+        $this->assertMatchesRegularExpression('~<ul>\s*<li class="nav-more">.*?</details></li>\s*<li class="nav-more"><details><summary>Pro koho</summary>.*?<a href="[^"]*/pro-spravce">Správcovské firmy</a>.*?</details></li>\s*<li><a [^>]*>Ceník</a></li>~s', $nav, 'správcovské firmy a obory mimo SVJ jsou v nabídce Pro koho');
         $this->assertStringNotContainsString('<summary>Průvodce</summary>', $nav);
         preg_match('~<summary>Zákon a povinnosti</summary>\s*<ul>(.*?)</ul>~s', $nav, $law);
         $this->assertNotEmpty($law, 'nabídka Zákon a povinnosti');

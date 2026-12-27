@@ -55,6 +55,9 @@ function seed_for(PDO $pdo, string $tenant): void
     if (($row['seed'] ?? '') === 'demo') {
         require_once __DIR__ . '/seed_demo.php';
         seed_demo($pdo, tenant_storage($tenant) . '/uploads');
+    } elseif (function_exists('obor_of_tenant') && obor_of_tenant($row) !== '') {
+        require_once __DIR__ . '/seed_obory.php';
+        seed_obor($pdo, tenant_storage($tenant) . '/uploads', obor_of_tenant($row));
     } else {
         $st = $pdo->prepare('INSERT INTO settings (`key`, value) VALUES (?,?)');
         foreach ([
@@ -90,5 +93,8 @@ function seed_after(PDO $pdo, string $tenant): void
         if (!empty($row['demo'])) {
             seed_demo_dash($pdo);   // grafy Přehledu jen na veřejné ukázce (ne v domech se stejným výchozím obsahem, např. testovacím)
         }
+    } elseif (function_exists('obor_of_tenant') && obor_of_tenant($row) !== '') {
+        require_once __DIR__ . '/seed_obory.php';
+        seed_obor_after($pdo, obor_of_tenant($row));
     }
 }

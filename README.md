@@ -567,6 +567,12 @@ automatické vystavování (viz výše).
   jako obyvatel i jako správce; je jen pro čtení, žádná změna se
   neuloží. Tlačítkem Obnovit ukázkový web se naplní čerstvými daty
   (termíny v ukázce jsou počítané ode dne založení).
+- **Obory mimo SVJ (zatím jen ukázky):** `/honebni-spolecenstva`,
+  `/zahradkarske-osady` a `/spolky`. Názvy, pravidla hlasování a seznam
+  povolených stránek jsou v `app/ext/obory_lib.php`, obsah ukázek
+  v `app/seed_obory.php`. Ukázky se založí samy při prvním otevření
+  stránky oboru (když je zapnuté `demo_auto`). Web jiného oboru se
+  zatím založit nedá.
 - Ochrana proti zneužití registrace: nejvýše tři weby z jedné adresy za
   den a skryté pole proti robotům. E-mail se při registraci neověřuje.
 

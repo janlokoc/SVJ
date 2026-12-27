@@ -39,7 +39,7 @@ function landing_preview(string $raw, bool $withOfficers = true): array
     }
     $s = $r['subject'];
     if (!empty($s['closed']) || empty($s['svj'])) {
-        return ['ok' => false, 'error' => !empty($s['closed']) ? 'Podle ARES toto společenství zaniklo.' : 'Podle ARES to není společenství vlastníků jednotek. Zkontrolujte IČO.'];
+        return ['ok' => false, 'error' => !empty($s['closed']) ? 'Podle ARES toto společenství zaniklo.' : (obor_register_hint((string) ($s['form'] ?? ''), (string) $s['name']) ?: 'Podle ARES to není společenství vlastníků jednotek. Zkontrolujte IČO.')];
     }
     if (tenant_with_ico($ico) !== '') {
         return ['ok' => true, 'exists' => true, 'name' => (string) $s['site_name']];
