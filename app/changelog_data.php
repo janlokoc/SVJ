@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.27.5', 'date' => '2026-12-27', 'pending' => true, 'title' => 'Průvodce rozdělený podle toho, pro koho je', 'image' => false, 'items' => [
+    ['version' => '2026.12.27.5', 'date' => '2026-12-27', 'title' => 'Průvodce rozdělený podle toho, pro koho je', 'image' => ['novinky/clanky-honebni.jpg', 'Stránka pro honební společenstva: seznam tří článků s fotkami.'], 'items' => [
         ['fix', 'Články v Průvodci jsou označené jako články pro výbory SVJ. Stránky pro honební společenstva, zahrádkáře a spolky je už nenabízejí.'],
         ['new', 'Honební společenstva mají první tři vlastní články: svolání valné hromady, hlasy podle hektarů a rozhodnutí mimo valnou hromadu.'],
     ]],
