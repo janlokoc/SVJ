@@ -190,7 +190,7 @@ $route('POST', '/admin/predplatne/domena', function () {
         }
         $domain = domain_clean(post('domain'));
         if ($domain === '' || str_ends_with($domain, '.' . platform_domain()) || $domain === platform_domain()) {
-            flash('Zadejte doménu ve tvaru tabor48.cz (bez https:// a bez www).', 'error');
+            flash('Zadejte doménu ve tvaru svj-zahradni.cz (bez https:// a bez www).', 'error');
             redirect('/admin/predplatne#domena');
         }
         if (pq('SELECT 1 FROM tenants WHERE slug <> ? AND (custom_domain = ? OR domain_request = ?)', [TENANT, $domain, $domain])->fetchColumn()) {

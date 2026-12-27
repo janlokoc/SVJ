@@ -537,7 +537,7 @@ $bulkDocs = function () {
         if (!$errors) {
             $report = ['ok' => [], 'skipped' => []];
             foreach ($files as $f) {
-                // Jednotka se pozná z názvu souboru: 48A-5.pdf, A5.pdf, vyuctovani_48B_10.pdf …
+                // Jednotka se pozná z názvu souboru: 12A-5.pdf, A5.pdf, vyuctovani_12B_10.pdf …
                 if (!preg_match('~(?<![\p{L}])(?:' . preg_quote(unit_prefix(), '~') . ')?([\p{L}])[ _.\-/]?(\d{1,3})(?!\d)~u', pathinfo((string) $f['name'], PATHINFO_FILENAME), $m) || !isset($index[mb_strtoupper($m[1]) . '/' . $m[2]])) {
                     $report['skipped'][] = $f['name'] . ' – v názvu není jednotka, kterou web zná';
                     continue;

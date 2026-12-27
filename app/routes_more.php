@@ -165,7 +165,7 @@ $adminAccounts = function () {
             // Řádky se ukládají jeden po druhém (dobré se uloží, špatné přeskočí) – zpráva říká, co se opravdu stalo.
             $r = accounts_import_text((string) ($_POST['text'] ?? ''), post('as_of'));
             $units = all_units();
-            [$msg, $type] = accounts_import_message($r, $units ? unit_name($units[0]) : '48A/1');
+            [$msg, $type] = accounts_import_message($r, $units ? unit_name($units[0]) : '12A/1');
             audit('Platby na jednotku: import', 'jednotek ' . $r['rows'] . ($r['unknown'] ? ', nerozpoznáno ' . count($r['unknown']) : ''));
             flash($msg, $type);
             if ($type !== 'ok') {

@@ -7,8 +7,8 @@
   <form method="post" action="<?= url('/admin/uzivatele/import') ?>" class="card form">
     <?= csrf_field() ?>
     <label>Seznam uživatelů
-      <textarea name="text" id="users-text" rows="<?= $okCount ? 4 : 10 ?>" required placeholder="Jan;Novák;777 123 456;jan.novak@example.cz;vlastník;48A/5"><?= e($text) ?></textarea></label>
-    <p class="hint">Jeden uživatel na řádek, sloupce v tomto pořadí: <strong>jméno, příjmení, telefon, e-mail, vlastník/nájemník</strong> a nepovinně <strong>jednotka</strong> (např. 48A/5). Nejjednodušší je označit buňky v Excelu a vložit je sem; funguje i text oddělený středníky nebo čárkami. Řádek se záhlavím se přeskočí. Prázdný typ znamená vlastník.</p>
+      <textarea name="text" id="users-text" rows="<?= $okCount ? 4 : 10 ?>" required placeholder="Jan;Novák;777 123 456;jan.novak@example.cz;vlastník;12A/5"><?= e($text) ?></textarea></label>
+    <p class="hint">Jeden uživatel na řádek, sloupce v tomto pořadí: <strong>jméno, příjmení, telefon, e-mail, vlastník/nájemník</strong> a nepovinně <strong>jednotka</strong> (např. 12A/5). Nejjednodušší je označit buňky v Excelu a vložit je sem; funguje i text oddělený středníky nebo čárkami. Řádek se záhlavím se přeskočí. Prázdný typ znamená vlastník.</p>
     <?php if ($okCount): ?>
       <label class="check"><input type="checkbox" name="invite" id="users-invite"<?= $mailReady ? ' checked' : ' disabled' ?>> <span>Rozeslat novým uživatelům e-mail s odkazem na nastavení hesla
         <small><?= $mailReady ? 'Odkaz platí ' . setting_int('invite_days', 14, 1, 90) . ' dní. Bez pozvánky se uživatel nepřihlásí, dokud mu ji nepošlete později.' : 'Nejdřív v Nastavení vyplňte adresu odesílatele e-mailů. Pozvánky pak pošlete u jednotlivých účtů.' ?></small></span></label>

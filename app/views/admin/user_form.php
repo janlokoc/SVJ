@@ -25,7 +25,7 @@
     <fieldset data-who-units<?= $who === 'admin' || ($inBody && !$unitIds) ? ' hidden' : '' ?>>
       <legend>Byt (jednotka)</legend>
       <?php if (!$units): ?><p class="hint">Zatím nejsou založené žádné jednotky. Přidáte je v sekci <a href="<?= url('/admin/jednotky') ?>">Jednotky</a>.</p><?php else: ?>
-      <label>Hledat jednotku <input type="search" data-filter="#unit-pick" placeholder="Např. 48C/12"></label>
+      <label>Hledat jednotku <input type="search" data-filter="#unit-pick" placeholder="Např. 12A/2"></label>
       <div class="pick" id="unit-pick">
         <?php foreach ($units as $un): ?>
           <label class="check"><input type="checkbox" name="units[]" value="<?= $un['id'] ?>"<?= in_array((int) $un['id'], $unitIds, true) ? ' checked' : '' ?>>

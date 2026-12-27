@@ -5,8 +5,8 @@ declare(strict_types=1);
 // do storage/tenants/<adresa>/ a společenství se zapíše do seznamu platformy.
 //
 // Postup: 1) do storage/config.php doplňte 'platform' => ['domain' => 'vase-domena.cz'],
-//         2) spusťte: php tools/move-to-platform.php tabor
-// Web pak poběží na adrese tabor.vase-domena.cz se všemi účty, dokumenty i nastavením. Před převodem si udělejte zálohu.
+//         2) spusťte: php tools/move-to-platform.php zahradni
+// Web pak poběží na adrese zahradni.vase-domena.cz se všemi účty, dokumenty i nastavením. Před převodem si udělejte zálohu.
 
 if (PHP_SAPI !== 'cli') {
     exit(1);
@@ -39,7 +39,7 @@ if (is_dir($target)) {
 $pdo = new PDO('sqlite:' . $dbs[0], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $s = array_column($pdo->query('SELECT `key`, value FROM settings')->fetchAll(PDO::FETCH_ASSOC), 'value', 'key');
 $pdo = null;
-$get = fn(string $k, string $default) => $s['site_' . $k] ?? $default;
+$get = fn(string $k) => $s['site_' . $k] ?? SITE_DEFAULTS[$k];
 
 mkdir($target, 0775, true);
 foreach (array_merge($dbs, glob(ROOT_STORAGE . '/svj-*.sqlite-*')) as $f) {
@@ -52,13 +52,12 @@ if (is_dir(ROOT_STORAGE . '/sessions')) {
     array_map('unlink', glob(ROOT_STORAGE . '/sessions/sess_*'));   // přihlášení ze staré adresy přestávají platit
 }
 pq('INSERT INTO tenants (slug, name, title, accent, tagline, "full", address, unit_prefix, entrances, look, lang, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-    [$slug, $get('name', 'SVJ Tábor 48'), $get('title', 'Tábor 48'), $get('accent', 'a–d'), $get('tagline', 'Společenství vlastníků jednotek · Brno'), $get('full', 'Společenství vlastníků jednotek Tábor 48'),
-        $s['address'] ?? '', $get('unit_prefix', '48'), $get('entrances', 'A,B,C,D'), $get('look', 'les'), $get('lang', 'cs'), date('Y-m-d H:i:s')]);
+    [$slug, $get('name'), $get('title'), $get('accent'), $get('tagline'), $get('full'),
+        $s['address'] ?? '', $get('unit_prefix'), $get('entrances'), $get('look'), $get('lang'), date('Y-m-d H:i:s')]);
 // Výchozí název a značení jednotek se dosud braly z programu; na platformě musí být uložené v nastavení webu.
 foreach (['name', 'title', 'accent', 'tagline', 'full', 'unit_prefix', 'entrances', 'look', 'lang'] as $k) {
     if (!isset($s['site_' . $k])) {
-        tenant_set($slug, 'site_' . $k, $get($k, ['name' => 'SVJ Tábor 48', 'title' => 'Tábor 48', 'accent' => 'a–d', 'tagline' => 'Společenství vlastníků jednotek · Brno',
-            'full' => 'Společenství vlastníků jednotek Tábor 48', 'unit_prefix' => '48', 'entrances' => 'A,B,C,D', 'look' => 'les', 'lang' => 'cs'][$k]));
+        tenant_set($slug, 'site_' . $k, $get($k));
     }
 }
 pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), '', 'příkazová řádka', 'Převod webu pod platformu', $slug]);

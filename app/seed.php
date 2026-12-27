@@ -1,34 +1,24 @@
 <?php
 declare(strict_types=1);
 
-/** Naplní novou databázi ukázkovým obsahem (dokumenty a aktuality převzaté z veřejného webu svjtabor48.webnode.cz; kontakty a údaje smyšlené). */
+/** Naplní novou databázi webu jednoho domu (bez platformy) krátkým výchozím obsahem. Vše je smyšlené, výbor si obsah přepíše. */
 function seed_database(PDO $pdo): void
 {
-    $seed = json_decode(file_get_contents(__DIR__ . '/seed.json'), true);
-
-    $ids = [];
-    $st = $pdo->prepare('INSERT INTO documents (title, category, visibility, original_name, external_url, doc_date) VALUES (?,?,?,?,?,?)');
-    foreach ($seed['documents'] as $d) {
-        $st->execute([$d['title'], $d['category'], $d['visibility'], $d['original_name'], $d['external_url'], $d['doc_date']]);
-        $ids[$d['key']] = (int) $pdo->lastInsertId();
-    }
-
     $st = $pdo->prepare('INSERT INTO posts (title, body, pinned, published_at) VALUES (?,?,?,?)');
-    $link = $pdo->prepare('INSERT INTO post_documents (post_id, document_id) VALUES (?,?)');
-    foreach ($seed['posts'] as $p) {
-        $st->execute([$p['title'], $p['body'], $p['pinned'], $p['published_at']]);
-        $pid = (int) $pdo->lastInsertId();
-        foreach ($p['docs'] as $key) {
-            $link->execute([$pid, $ids[$key]]);
-        }
+    foreach ([
+        ['Pozvánka na shromáždění vlastníků', "Výbor zve všechny vlastníky jednotek na shromáždění.\n\nPokud se nemůžete zúčastnit osobně, využijte prosím plnou moc.", 1, '-3 days'],
+        ['Výměna vodoměrů ve vchodech A a B', 'Technik bude procházet byty mezi 8. a 14. hodinou. Zpřístupněte mu prosím vodoměry.', 0, '-20 days'],
+        ['Nový web společenství', 'Spustili jsme nový web. Najdete tu oznámení výboru, dokumenty a kontakty.', 0, '-45 days'],
+    ] as [$title, $body, $pinned, $when]) {
+        $st->execute([$title, $body, $pinned, date('Y-m-d', strtotime($when))]);
     }
 
     $contacts = [
         ['vybor', 'Předseda SVJ', 'Ing. Pavel Novotný', '777 123 451', 'predseda@example.cz', ''],
-        ['vybor', 'Místopředseda SVJ', 'Martin Dvořák', '777 123 452', 'mistopredseda@example.cz', 'Zástupce vchodu 48 C'],
-        ['vybor', 'Člen výboru', 'Mgr. Lucie Malá', '777 123 453', 'vybor@example.cz', 'Zástupce vchodu 48 A'],
+        ['vybor', 'Místopředseda SVJ', 'Martin Dvořák', '777 123 452', 'mistopredseda@example.cz', 'Zástupce vchodu B'],
+        ['vybor', 'Člen výboru', 'Mgr. Lucie Malá', '777 123 453', 'vybor@example.cz', 'Zástupce vchodu A'],
         ['sprava', 'Účetní', 'Účetnictví Příklad s.r.o., Ing. Jana Veselá', '777 123 454', 'ucetni@example.cz', ''],
-        ['havarie', 'Voda, plyn, elektřina, topení', 'Teplárny Brno', '545 161 545', '', ''],
+        ['havarie', 'Voda, plyn, elektřina, topení', 'Instalatér nonstop (příklad)', '777 123 456', '', ''],
         ['havarie', 'Elektro', 'Elektro Servis (příklad)', '777 123 455', 'elektro@example.cz', ''],
     ];
     $st = $pdo->prepare('INSERT INTO contacts (grp, role, name, phone, email, note, sort) VALUES (?,?,?,?,?,?,?)');
@@ -37,11 +27,11 @@ function seed_database(PDO $pdo): void
     }
 
     $pdo->prepare('INSERT INTO events (title, event_date, note, rsvp) VALUES (?,?,?,1)')
-        ->execute(['Shromáždění vlastníků SVJ', '2026-12-02', 'Čas, místo a program najdete v pozvánce.']);
+        ->execute(['Shromáždění vlastníků SVJ', date('Y-m-d', strtotime('+30 days')), 'Čas, místo a program doplní výbor.']);
 
     $settings = [
-        'intro' => 'Web Společenství vlastníků jednotek Tábor 48 a–d. Najdete tu aktuální oznámení výboru, pozvánky a zápisy ze shromáždění, dokumenty společenství a kontakty na výbor i havarijní servis.',
-        'address' => 'Tábor 48 a–d, Brno',
+        'intro' => 'Web Společenství vlastníků jednotek Zahradní 12. Najdete tu aktuální oznámení výboru, pozvánky a zápisy ze shromáždění, dokumenty společenství a kontakty na výbor i havarijní servis.',
+        'address' => 'Zahradní 12, Brno',
         'ico' => '12345678',
         'account' => '123456789/0800',
         'emergency_note' => "V případě jakékoliv závady či problému v domě volejte uvedená čísla.\n\n**Objednání havarijního servisu musí odsouhlasit alespoň jeden člen výboru** – kromě stavů ohrožujících život nebo hrozící nenávratné škody na majetku. Neschválený výjezd servisní služby hradí objednatel.",
@@ -54,7 +44,7 @@ function seed_database(PDO $pdo): void
     }
 }
 
-/** Naplní novou databázi: jediný web dostane obsah SVJ Tábor 48, nové společenství na platformě začíná prázdné s vlastním názvem. */
+/** Naplní novou databázi: jediný web (bez platformy) dostane smyšlený výchozí obsah, nové společenství na platformě začíná prázdné s vlastním názvem. */
 function seed_for(PDO $pdo, string $tenant): void
 {
     if ($tenant === '') {
@@ -62,9 +52,7 @@ function seed_for(PDO $pdo, string $tenant): void
         return;
     }
     $row = function_exists('tenant_row') ? (tenant_row($tenant) ?? []) : [];
-    if (($row['seed'] ?? '') === 'tabor') {
-        seed_database($pdo);
-    } elseif (($row['seed'] ?? '') === 'demo') {
+    if (($row['seed'] ?? '') === 'demo') {
         require_once __DIR__ . '/seed_demo.php';
         seed_demo($pdo, tenant_storage($tenant) . '/uploads');
     } else {

@@ -16,7 +16,7 @@ function boot_tenant(string $slug): void
     define('STORAGE_DIR', $slug === '' ? ROOT_STORAGE : ROOT_STORAGE . '/tenants/' . $slug);
     define('UPLOAD_DIR', STORAGE_DIR . '/uploads');
 }
-// Nástroje z příkazové řádky: společenství se volí proměnnou prostředí, např. SVJ_TENANT=tabor php tools/…
+// Nástroje z příkazové řádky: společenství se volí proměnnou prostředí, např. SVJ_TENANT=zahradni php tools/…
 if (PHP_SAPI === 'cli') {
     $cliTenant = (string) getenv('SVJ_TENANT');
     boot_tenant(preg_match('/^[a-z0-9][a-z0-9-]{1,38}$/', $cliTenant) ? $cliTenant : '');
@@ -804,13 +804,21 @@ function val(string $sql, array $params = []): mixed
 {
     return q($sql, $params)->fetchColumn();
 }
+/** Výchozí pojmenování webu, dokud si ho správce nenastaví (smyšlený dům). */
+const SITE_DEFAULTS = ['name' => 'SVJ Zahradní 12', 'title' => 'Zahradní 12', 'accent' => '', 'tagline' => 'Společenství vlastníků jednotek',
+    'full' => 'Společenství vlastníků jednotek Zahradní 12', 'unit_prefix' => '12', 'entrances' => 'A,B', 'look' => 'les', 'style' => 'klasik', 'lang' => 'cs'];
 /** Pojmenování webu daného společenství (nastavuje se v Nastavení → Vzhled a název). */
 function site(string $key): string
 {
-    static $defaults = ['name' => 'SVJ Tábor 48', 'title' => 'Tábor 48', 'accent' => 'a–d', 'tagline' => 'Společenství vlastníků jednotek · Brno',
-        'full' => 'Společenství vlastníků jednotek Tábor 48', 'unit_prefix' => '48', 'entrances' => 'A,B,C,D', 'look' => 'les', 'style' => 'klasik', 'lang' => 'cs'];
     $v = setting('site_' . $key, "\0");
-    return $v === "\0" ? $defaults[$key] : $v;
+    if ($v !== "\0") {
+        return $v;
+    }
+    // Dům na platformě, kterému údaj v nastavení chybí, ho převezme ze seznamu společenství; smyšlené výchozí hodnoty jsou až poslední.
+    static $rows = [];
+    $tenant = defined('TENANT') ? TENANT : '';
+    $row = $tenant !== '' && function_exists('tenant_row') ? ($rows[$tenant] ??= tenant_row($tenant) ?? []) : [];
+    return (string) ($row[$key] ?? SITE_DEFAULTS[$key]);
 }
 /** Označení vchodů v domě; první prázdná položka znamená „bez vchodu“. */
 function entrances(): array
@@ -980,7 +988,7 @@ function theme_set(string $theme): void
 {
     $opt = ['expires' => $theme === '' ? time() - 3600 : time() + 365 * 86400, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
         'secure' => ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'];
-    // Na platformě platí volba pro hlavní adresu i weby všech společenství (tabor.svj.cz).
+    // Na platformě platí volba pro hlavní adresu i weby všech společenství (zahradni.svj.cz).
     $main = function_exists('platform_main_domain') ? platform_main_domain() : '';
     $host = strtolower((string) preg_replace('~:\d+$~', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
     if ($main !== '' && str_contains($main, '.') && !filter_var($main, FILTER_VALIDATE_IP) && ($host === $main || str_ends_with($host, '.' . $main))) {
@@ -2385,7 +2393,7 @@ function mail_route_note(): string
 
 // ---------- Jednotky ----------
 
-/** SQL výraz: označení jednotek uživatele (např. „48C/12“), pro tabulku s aliasem $alias. */
+/** SQL výraz: označení jednotek uživatele (např. „12A/2“), pro tabulku s aliasem $alias. */
 function units_sql(string $alias): string
 {
     $prefix = db()->quote(unit_prefix());
@@ -2977,7 +2985,7 @@ function password_reset_login(array $u): string
 function password_problem(string $pass, string $email = '', string $name = ''): ?string
 {
     static $common = ['1234567890', '0123456789', '12345678910', '0987654321', 'qwertyuiop', 'qwertzuiop', 'asdfghjkl1', 'password123', 'password1234',
-        'heslo12345', 'heslo123456', 'heslo1234567', 'hesloheslo', 'administrator', 'adminadmin', 'tabor48tabor48', 'svjtabor48', 'iloveyou123', 'qwerty12345', 'abcdefghij', 'aaaaaaaaaa', '1q2w3e4r5t', '1q2w3e4r5t6z', 'milujutebe', 'nevimheslo'];
+        'heslo12345', 'heslo123456', 'heslo1234567', 'hesloheslo', 'administrator', 'adminadmin', 'zahradni12zahradni12', 'svjzahradni12', 'iloveyou123', 'qwerty12345', 'abcdefghij', 'aaaaaaaaaa', '1q2w3e4r5t', '1q2w3e4r5t6z', 'milujutebe', 'nevimheslo'];
     $low = mb_strtolower($pass);
     if (mb_strlen($pass) < 10) {
         return 'Heslo musí mít alespoň 10 znaků.';
@@ -3445,7 +3453,7 @@ function parse_user_import(string $text): array
                 isset($unitIndex[$key]) ? $row['units'][] = $unitIndex[$key] : $row['message'] = trim($row['message'] . ' Jednotka ' . unit_prefix() . $key . ' v seznamu jednotek není.');
             }
             if (!$m) {
-                $row['message'] = trim($row['message'] . ' Jednotku „' . $c[5] . '“ se nepodařilo přečíst (pište např. 48A/9).');
+                $row['message'] = trim($row['message'] . ' Jednotku „' . $c[5] . '“ se nepodařilo přečíst (pište např. 12A/9).');
             }
         }
         $rows[] = $row;

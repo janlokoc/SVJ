@@ -13,10 +13,10 @@ return [
     // a hlavní správce je zakládá na adrese samotné domény. Bez tohoto řádku web běží pro jedno společenství.
     // 'platform' => ['domain' => 'svj.cz'],
     //
-    // Weby společenství běží vždy na subdoménách (tabor.svj.cz); potřebují zástupný DNS záznam a certifikát pro *.svj.cz.
+    // Weby společenství běží vždy na subdoménách (zahradni.svj.cz); potřebují zástupný DNS záznam a certifikát pro *.svj.cz.
     //
     // Zkoušení z telefonu v domácí síti: přidejte IP adresu počítače mezi další adresy. Na počítači pak weby běží
-    // na tabor.localhost, z telefonu se tentýž web otevře jako složka: http://192.168.1.20:8080/tabor/
+    // na zahradni.localhost, z telefonu se tentýž web otevře jako složka: http://192.168.1.20:8080/zahradni/
     // 'platform' => ['domain' => 'localhost', 'aliases' => ['192.168.1.20']],
     //
     // Zkoušení přes internet (iPad, telefon, další lidé) přes Cloudflare Tunnel – viz README a tools/tunel.sh.

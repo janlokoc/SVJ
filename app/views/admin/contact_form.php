@@ -16,7 +16,7 @@
       <label>Telefon <input type="tel" name="phone" value="<?= e($c['phone']) ?>"></label>
       <label>E-mail <input type="email" name="email" value="<?= e($c['email']) ?>"></label>
     </div>
-    <label>Poznámka <input type="text" name="note" value="<?= e($c['note']) ?>" placeholder="Např. Zástupce vchodu 48 C"></label>
+    <label>Poznámka <input type="text" name="note" value="<?= e($c['note']) ?>" placeholder="Např. Zástupce vchodu A"></label>
     <label>Pořadí (menší číslo = výše) <input type="number" name="sort" value="<?= (int) $c['sort'] ?>"></label>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit kontakt</button><a class="btn btn-ghost" href="<?= url('/admin/kontakty') ?>">Zrušit</a></div>
   </form>

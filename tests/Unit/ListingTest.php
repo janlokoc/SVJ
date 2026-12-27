@@ -459,7 +459,7 @@ final class ListingTest extends TestCase
     public function testLocalityNeverContainsUnitNumberOrEntrance(): void
     {
         $this->assertSame('Zahradní, Brno', listing_locality());
-        $this->assertSame('Tábor, Brno', listing_locality_from('Tábor 48 a–d, Brno'));
+        $this->assertSame('Květná, Brno', listing_locality_from('Květná 7 a–d, Brno'));
         $this->assertSame('Náměstí Míru, Praha', listing_locality_from('Náměstí Míru 1234/56, 120 00 Praha 2'));
         $this->assertSame('Lipová', listing_locality_from('Lipová 7'));
         $this->assertSame('', listing_locality_from(''));
