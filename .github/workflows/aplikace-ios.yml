@@ -1,0 +1,145 @@
+name: Aplikace pro iPhone
+
+# Sestaví aplikaci pro iPhone a iPad (mobile/ios), spustí testy v simulátoru a uloží snímky obrazovek jako artefakt „ios-snimky“.
+# Nic nepodepisuje a nepotřebuje žádný účet. Nahrání do TestFlightu je jen na vyžádání (volba „testflight“) a potřebuje
+# GitHub Secrets APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 – postup v mobile/ios/README.md.
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['mobile/ios/**', '.github/workflows/aplikace-ios.yml']
+  pull_request:
+    paths: ['mobile/ios/**', '.github/workflows/aplikace-ios.yml']
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: 'Podepsat a nahrát do TestFlightu (až s účtem Apple)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aplikace-ios-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mobile/ios
+
+jobs:
+  sestaveni:
+    runs-on: macos-26   # App Store přijímá jen sestavení z Xcode 26 a novějšího
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode a XcodeGen
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          [ "$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)" -ge 26 ] || { echo "::error::App Store vyžaduje SDK iOS 26 nebo novější."; exit 1; }
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet xcodegen
+          xcodegen generate
+      - name: Sestavení pro simulátor
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project SpolecnyWeb.xcodeproj -scheme SpolecnyWeb -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/sestaveni.log" | grep -E '(error|warning): |\*\* ' | sort -u
+      - name: Výběr simulátorů
+        run: |
+          xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          d = json.load(sys.stdin)["devices"]
+          v = sorted(((tuple(map(int, re.findall(r"\d+", k.split("iOS-")[1]))), x["name"], x["udid"]) for k, l in d.items() if "iOS-" in k for x in l))
+          for jmeno, vzor in (("IPHONE", r"iPhone \d+( Pro)?$"), ("IPAD", r"iPad")):
+              m = [x for x in v if re.match(vzor, x[1])]
+              print(f"{jmeno}={m[-1][2]}")
+              print(jmeno, m[-1][:2], file=sys.stderr)
+          ' >> "$GITHUB_ENV"
+      - name: Unit testy a obrazovky (iPhone)
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "$IPHONE" -b > /dev/null   # testy až po úplném naběhnutí simulátoru
+          xcodebuild test-without-building -project SpolecnyWeb.xcodeproj -scheme SpolecnyWeb -destination "id=$IPHONE" -derivedDataPath build \
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/iphone.xcresult" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|přístupnost:|\*\* "
+      - name: Obrazovky (iPad)
+        run: |
+          set -o pipefail
+          xcrun simctl shutdown all   # dva zapnuté simulátory najednou běžec nestíhá a spuštění aplikace vyprší
+          xcrun simctl bootstatus "$IPAD" -b > /dev/null   # testy až po úplném naběhnutí simulátoru
+          xcodebuild test-without-building -project SpolecnyWeb.xcodeproj -scheme SpolecnyWeb -destination "id=$IPAD" -derivedDataPath build \
+            -parallel-testing-enabled NO -only-testing:UITesty -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|přístupnost:|\*\* "
+      - name: Snímky
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/snimky"
+          for z in iphone ipad; do
+            [ -d "$RUNNER_TEMP/$z.xcresult" ] || continue
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$z.xcresult" --output-path "$RUNNER_TEMP/export-$z"
+            python3 - "$RUNNER_TEMP/export-$z" "$RUNNER_TEMP/snimky" <<'PY'
+          import json, pathlib, re, shutil, sys
+          z, do = map(pathlib.Path, sys.argv[1:])
+          for t in json.loads((z / "manifest.json").read_text()):
+              for a in t["attachments"]:
+                  n = a.get("suggestedHumanReadableName", a["exportedFileName"])
+                  if not n.endswith((".png", ".jpg", ".jpeg", ".heic")): continue
+                  shutil.copy(z / a["exportedFileName"], do / re.sub(r"_\d+_[0-9A-F-]{36}", "", n))
+          PY
+          done
+          ls "$RUNNER_TEMP/snimky"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-snimky
+          path: ${{ runner.temp }}/snimky
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-zaznam
+          path: |
+            ${{ runner.temp }}/sestaveni.log
+            ${{ runner.temp }}/*.xcresult
+          retention-days: 7
+      - name: Sestavení pro zařízení bez podpisu
+        run: |
+          set -o pipefail
+          xcodebuild build -project SpolecnyWeb.xcodeproj -scheme SpolecnyWeb -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E '(error|warning): |\*\* ' | sort -u
+          APP=build/Build/Products/Release-iphoneos/SpolecnyWeb.app
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :DTSDKName' -c 'Print :MinimumOSVersion' "$APP/Info.plist"
+          test -f "$APP/PrivacyInfo.xcprivacy"
+          ! strings "$APP/SpolecnyWeb" | grep -qE 'nahradaNajit|testSmazat' || { echo "::error::V ostrém sestavení zůstaly testovací volby."; exit 1; }
+
+  testflight:
+    if: github.event_name == 'workflow_dispatch' && inputs.testflight
+    needs: sestaveni
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Klíč App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for k in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do [ -n "${!k}" ] || { echo "::error::Chybí secret $k (postup v mobile/ios/README.md)."; exit 1; }; done
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/klic.p8")
+      - name: Podepsané sestavení a nahrání
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --quiet xcodegen
+          xcodegen generate
+          KLIC=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/klic.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild archive -quiet -project SpolecnyWeb.xcodeproj -scheme SpolecnyWeb -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" "${KLIC[@]}"
+          plutil -create xml1 "$RUNNER_TEMP/export.plist"
+          plutil -insert method -string app-store-connect "$RUNNER_TEMP/export.plist"
+          plutil -insert destination -string upload "$RUNNER_TEMP/export.plist"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$RUNNER_TEMP/export.plist"
+          xcodebuild -exportArchive -quiet -archivePath "$RUNNER_TEMP/app.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" "${KLIC[@]}"
+      - name: Úklid klíče
+        if: always()
+        run: rm -f "$RUNNER_TEMP/klic.p8"

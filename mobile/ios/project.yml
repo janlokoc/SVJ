@@ -1,0 +1,65 @@
+# Projekt pro Xcode se z tohoto souboru vytvoří příkazem „xcodegen generate“ (viz README.md). Soubor .xcodeproj se do repozitáře neukládá.
+name: SpolecnyWeb
+options:
+  bundleIdPrefix: cz.spolecnyweb
+  developmentLanguage: cs
+  deploymentTarget:
+    iOS: '17.0'          # web používá prvky popover, které umí až Safari 17
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    MARKETING_VERSION: '1.0.0'
+    CURRENT_PROJECT_VERSION: '1'
+    SVJ_SLUZBA_HOST: spolecnyweb.cz      # pro zkoušku proti stagingu: staging.spolecnyweb.cz
+    TARGETED_DEVICE_FAMILY: '1,2'
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: NO
+targets:
+  SpolecnyWeb:
+    type: application
+    platform: iOS
+    sources: [Aplikace]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.spolecnyweb.app
+        PRODUCT_NAME: SpolecnyWeb
+        INFOPLIST_FILE: Aplikace/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Aplikace/SpolecnyWeb.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: Hlavni
+  UnitTesty:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [UnitTesty]
+    dependencies:
+      - target: SpolecnyWeb
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.spolecnyweb.app.unittesty
+        GENERATE_INFOPLIST_FILE: YES
+  UITesty:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITesty]
+    dependencies:
+      - target: SpolecnyWeb
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.spolecnyweb.app.uitesty
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  SpolecnyWeb:
+    build:
+      targets:
+        SpolecnyWeb: all
+        UnitTesty: [test]
+        UITesty: [test]
+    test:
+      config: Debug
+      language: cs
+      region: CZ
+      targets: [UnitTesty, UITesty]
+    archive:
+      config: Release
