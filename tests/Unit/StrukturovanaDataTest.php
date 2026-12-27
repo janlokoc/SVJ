@@ -49,7 +49,7 @@ final class StrukturovanaDataTest extends TestCase
         require dirname(__DIR__, 2) . '/app/views/ext/pruvodce/index.php';
         ob_get_clean();
         $list = array_values(array_filter($GLOBALS['PLATFORM_JSONLD'], fn($l) => $l['@type'] === 'ItemList'))[0];
-        $this->assertCount(count(PRUVODCE), $list['itemListElement']);
+        $this->assertCount(count(pruvodce_poradi()), $list['itemListElement']);
         $this->assertSame(1, $list['itemListElement'][0]['position']);
         $this->assertStringContainsString('/pruvodce/', $list['itemListElement'][0]['url']);
     }

@@ -53,6 +53,7 @@ const PRUVODCE_SRC = [
     'uooudluhy' => ['Úřad pro ochranu osobních údajů: otázky a odpovědi – Pohledávky a dluhy', 'https://uoou.gov.cz/profesional/qa-otazky-a-odpovedi/pohledavky-a-dluhy'],
     'stavebni' => ['Zákon č. 283/2021 Sb., stavební zákon (znění od 1. 12. 2026)', 'https://www.zakonyprolidi.cz/cs/2021-283'],
     'mmr' => ['Ministerstvo pro místní rozvoj: Výklad a typické dotazy k povinnosti zpřístupnit měsíčně data o spotřebě tepla či teplé vody', 'https://mmr.gov.cz/getmedia/224540f8-975f-4c66-a2fc-3c980b37ad29/Vyklad-a-typicke-dotazy-k-problematice-povinneho-poskytovani-informaci-o-mereni-tepla-a-informaci-poskytovatelum-energetickych-sluzeb-v-bytovych-objektech_1.pdf.aspx?ext=.pdf'],
+    'myslivost' => ['Zákon č. 449/2001 Sb., o myslivosti', 'https://www.zakonyprolidi.cz/cs/2001-449'],
     'osr' => ['Zákon č. 99/1963 Sb., občanský soudní řád', 'https://www.zakonyprolidi.cz/cs/1963-99'],
     'soudpoplatky' => ['Zákon č. 549/1991 Sb., o soudních poplatcích (sazebník)', 'https://www.zakonyprolidi.cz/cs/1991-549'],
     'uroky' => ['Nařízení vlády č. 351/2013 Sb. (§ 2 – výše úroků z prodlení)', 'https://www.zakonyprolidi.cz/cs/2013-351'],
@@ -222,6 +223,19 @@ const PRUVODCE = [
         '2026-12-19', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['rejstriky']],
         [['Lidé a jednotky na webu domu', '/funkce/lide-a-jednotky']],
         'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.); § 11 a § 25 jsou ze zákona č. 304/2013 Sb., o veřejných rejstřících.'],
+    // Honební společenstva (PRUVODCE_OBOR)
+    'svolani-valne-hromady' => ['Jak svolat valnou hromadu honebního společenstva',
+        'Kdo valnou hromadu svolává, co musí být v pozvánce, co mít 15 dní předem k nahlédnutí, kdy se může usnášet a co patří do zápisu.',
+        '2026-12-27', [PRUVODCE_SRC['myslivost']], [['Web pro honební společenstvo', '/honebni-spolecenstva']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 449/2001 Sb., o myslivosti.'],
+    'hlasy-podle-hektaru' => ['Hlasy podle hektarů: kolik jich má člen honebního společenstva a kolik stačí',
+        'Jak z výměry spočítat hlasy člena, kdy stačí většina přítomných hlasů a kdy jsou potřeba tři čtvrtiny. S příkladem a přehledem rozhodnutí.',
+        '2026-12-27', [PRUVODCE_SRC['myslivost']], [['Web pro honební společenstvo', '/honebni-spolecenstva']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 449/2001 Sb., o myslivosti.'],
+    'rozhodnuti-mimo-valnou-hromadu' => ['Rozhodnutí honebního společenstva mimo valnou hromadu: mlčení je souhlas',
+        'Jak rozhodnout písemně bez setkání členů, co jim poslat, jak započítat ty, kdo neodpověděli, a jak oznámit výsledek.',
+        '2026-12-27', [PRUVODCE_SRC['myslivost']], [['Web pro honební společenstvo', '/honebni-spolecenstva']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 449/2001 Sb., o myslivosti.'],
 ];
 
 /** Fotky k článkům průvodce (assets/pruvodce/{slug}.jpg) s popisem pro čtečky obrazovky. */
@@ -259,6 +273,9 @@ const PRUVODCE_FOTO = [
     'namitky-ve-stavebnim-rizeni' => 'Zedník staví zeď na stavbě',
     'zmena-stanov-svj' => 'Ruka podepisuje dokument perem',
     'oznamovaci-povinnosti-vlastnika' => 'Pár sedí mezi krabicemi při stěhování',
+    'svolani-valne-hromady' => 'Daněk skvrnitý na kraji lesa',
+    'hlasy-podle-hektaru' => 'Louka na okraji lesa v ranním slunci',
+    'rozhodnuti-mimo-valnou-hromadu' => 'Žlutá poštovní schránka s nápisem Pošta',
     'vybor-a-kontrolni-komise' => 'Zápisník, pera a hrnek na psacím stole',
 ];
 
@@ -276,7 +293,7 @@ const PRUVODCE_HLAVNI = ['zmena-webu-svj', 'informace-o-spotrebe-tepla-a-vody', 
  * Články pro jiný obor než SVJ: slug => klíč z OBORY. Co tu není, je pro výbory SVJ. Seznam /pruvodce ukazuje jen články pro SVJ,
  * články oboru jsou na stránce oboru; adresa článku je vždy /pruvodce/{slug} (rozhodnutí provozovatele 27. 12. 2026: obory nemíchat).
  */
-const PRUVODCE_OBOR = [];
+const PRUVODCE_OBOR = ['svolani-valne-hromady' => 'honebni', 'hlasy-podle-hektaru' => 'honebni', 'rozhodnuti-mimo-valnou-hromadu' => 'honebni'];
 
 /** Obor článku: klíč z OBORY, nebo '' (SVJ). */
 function pruvodce_obor(string $slug): string

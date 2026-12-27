@@ -14,6 +14,7 @@ declare(strict_types=1);
 return [
     ['version' => '2026.12.27.5', 'date' => '2026-12-27', 'pending' => true, 'title' => 'Průvodce rozdělený podle toho, pro koho je', 'image' => false, 'items' => [
         ['fix', 'Články v Průvodci jsou označené jako články pro výbory SVJ. Stránky pro honební společenstva, zahrádkáře a spolky je už nenabízejí.'],
+        ['new', 'Honební společenstva mají první tři vlastní články: svolání valné hromady, hlasy podle hektarů a rozhodnutí mimo valnou hromadu.'],
     ]],
     ['version' => '2026.12.27.4', 'date' => '2026-12-27', 'title' => 'Ukázky webu i pro jiné než SVJ', 'image' => ['novinky/ukazky-oboru.jpg', 'Ukázkový web honebního společenstva: seznam členů s výměrou a počtem hlasů.'], 'items' => [
         ['new', 'Znáte honební společenstvo, zahrádkáře nebo spolek? V nabídce „Pro koho“ si mohou prohlédnout ukázku webu a nechat nám kontakt. Založit takový web zatím nejde.'],
