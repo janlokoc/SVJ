@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.27.2', 'date' => '2026-12-27', 'pending' => true, 'title' => 'Vyúčtování: přesnější čtení dokladů', 'items' => [
+        ['fix', 'Částka nebytového prostoru nebo garáže z dokladu se už nepřičte bytu se stejným číslem. Web ji vypíše jako jednotku, kterou nezná.'],
+        ['fix', 'Faktura, která zasahuje i mimo zúčtovací období, má upozornění a do nákladů se sama nezapočte.'],
+    ]],
     ['version' => '2026.12.27.1', 'date' => '2026-12-27', 'title' => 'Roční vyúčtování služeb spočítá web', 'image' => ['help/vypocet-3-vysledek.jpg', 'Výsledek výpočtu: náklady, zálohy a přeplatek nebo nedoplatek každé jednotky.'], 'items' => [
         ['new', 'Zadáte náklady domu, zálohy a odečty a web je rozdělí mezi jednotky. Upozorní, co chybí, a každé jednotce vytvoří vyúčtování v PDF (edice Premium).'],
         ['new', 'Nahrajte faktury, rozúčtování tepla nebo přehled záloh. AI z nich opíše čísla, web je přiřadí ke službám a jednotkám a Vy je jen potvrdíte. Platí se z kreditu služeb.'],

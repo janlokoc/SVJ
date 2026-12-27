@@ -106,6 +106,37 @@ final class RozuctovaniDokumentyTest extends TestCase
         $this->assertNull(rzd_unit('A/99', $u));
     }
 
+    /** Garáž nebo nebytový prostor se stejným číslem se nepřičte bytu. */
+    public function testGarageAndNonResidentialAreNotTakenForFlat(): void
+    {
+        $base = $this->units[array_key_first($this->units)];
+        $u = [1 => ['entrance' => 'A', 'number' => '3', 'kind' => 'byt'] + $base, 2 => ['entrance' => 'G', 'number' => '3', 'kind' => 'garaz'] + $base];
+        $flat = [1 => $u[1]];
+        $this->assertNull(rzd_unit('Nebytový prostor A/3', $flat));
+        $this->assertNull(rzd_unit('Garáž 3', $flat));
+        $this->assertSame(1, rzd_unit('Byt 3', $u));
+        $this->assertSame(2, rzd_unit('Garáž 3', $u));
+        $this->assertNull(rzd_unit('3', $u));
+        $id = (int) array_key_first($this->units);
+        $name = unit_name($this->units[$id]);
+        [$v, $unknown] = rzd_unit_values($this->s, $this->c, $this->units, $this->data(['cols' => ['castka-1'], 'rows' => [[$name, 1000], ['Nebytový prostor ' . $name, 200]]]));
+        $this->assertSame(1000.0, $v['castka-1']['values'][$id]);
+        $this->assertSame(['Nebytový prostor ' . $name], $unknown);
+    }
+
+    /** Faktura přesahující zúčtovací období dostane výhradu a sama se do výpočtu nenabídne. */
+    public function testInvoiceReachingOutsidePeriodIsNotPreselected(): void
+    {
+        $doc = fn(string $from, string $to) => ['id' => 1, 'state' => 'navrh', 'original_name' => 'f.pdf', 'data' => $this->data(['kind' => 'faktura', 'from' => $from, 'to' => $to, 'costs' => [['service' => 7, 'name' => 'Elektřina', 'amount' => 22391.9]]])];
+        $d = $doc('2024-07-01', '2025-06-30');
+        $this->assertStringContainsString('mimo zúčtovací období', implode(' ', rzd_warnings($this->s, $d, [$d])));
+        $this->assertSame(0, rzd_merge($this->s, $this->c, $this->units, [$d])['costs']['1-0']['service']);
+        $d = $doc('2025-01-01', '2026-01-03');
+        $this->assertSame([], rzd_warnings($this->s, $d, [$d]), 'pár dnů navíc nevadí');
+        $d = $doc('2025-03-01', '2025-03-31');
+        $this->assertSame([], rzd_warnings($this->s, $d, [$d]), 'měsíční faktura');
+    }
+
     /** Víc vodoměrů se sečte, měsíční záloha vynásobí, rozdílné plochy se nepřevezmou, součet se porovná s dokumentem. */
     public function testValuesAreCombinedAndChecked(): void
     {
