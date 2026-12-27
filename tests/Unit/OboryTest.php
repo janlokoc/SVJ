@@ -232,4 +232,24 @@ final class OboryTest extends TestCase
             $this->assertStringContainsString('/pruvodce/' . $slug . '"', $html);
         }
     }
+
+    /** Články pro honební společenstva: klíčové lhůty a většiny ze zákona o myslivosti a příklady počítané stejně jako web. */
+    public function testHuntingArticlesMatchLaw(): void
+    {
+        $facts = [
+            'svolani-valne-hromady' => ['zpravidla jednou ročně', 'alespoň 10 % všech hlasů', 'do 30 dnů', 'Nejpozději 15 dní', 'alespoň polovinu všech hlasů', 'do 15 dnů', 'do 3 měsíců'],
+            'hlasy-podle-hektaru' => ['i započatý hektar', 'tři čtvrtiny hlasů přítomných', 'do 7 dnů', '§ 22 odst. 5', '§ 19 odst. 8'],
+            'rozhodnuti-mimo-valnou-hromadu' => ['kdo se ve lhůtě nevyjádří, souhlasí', 'z hlasů všech členů', '§ 22 odst. 7', 'výslovně neřeší'],
+        ];
+        foreach ($facts as $slug => $needles) {
+            $this->assertSame('honebni', pruvodce_obor($slug));
+            $body = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pruvodce/' . $slug . '.php');
+            foreach ($needles as $needle) {
+                $this->assertStringContainsString($needle, $body, $slug);
+            }
+        }
+        $this->assertSame([1, 5, 19], [hunting_votes(0.4), hunting_votes(5.0), hunting_votes(18.35)]);
+        $this->assertSame(310, obor_quorum_votes('honebni', 620));
+        $this->assertSame([201, 300, 311, 465], [obor_votes_needed(400), obor_votes_needed(400, true), obor_votes_needed(620), obor_votes_needed(620, true)]);
+    }
 }

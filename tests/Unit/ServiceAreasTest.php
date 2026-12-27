@@ -182,6 +182,10 @@ final class ServiceAreasTest extends TestCase
         }
         $index = $this->renderView('ext/pruvodce/index', ['title' => 'Průvodce pro výbory SVJ']);
         foreach (PRUVODCE as $slug => $a) {
+            if (pruvodce_obor($slug) !== '') {   // článek jiného oboru je jen na stránce oboru
+                $this->assertStringNotContainsString('/pruvodce/' . $slug . '"', $index, $slug);
+                continue;
+            }
             $this->assertStringContainsString('/pruvodce/' . $slug . '"', $index, $slug . ': článek je v seznamu');
             $this->assertStringContainsString(e($a[0]), $index);
         }
@@ -196,8 +200,8 @@ final class ServiceAreasTest extends TestCase
     public function testGuideArticlesFromDecember13(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertCount(34, PRUVODCE);
-        $this->assertCount(34, array_filter(array_keys(PLATFORM_SEO_PAGES), fn($p) => str_starts_with($p, '/pruvodce/')), 'každý článek je v mapě webu');
+        $this->assertCount(34, pruvodce_poradi());
+        $this->assertCount(count(PRUVODCE), array_filter(array_keys(PLATFORM_SEO_PAGES), fn($p) => str_starts_with($p, '/pruvodce/')), 'každý článek je v mapě webu');
         // Klíčové lhůty a čísla z předpisů – při změně předpisu se článek i test upraví zároveň.
         $facts = [
             'povinne-revize-a-kontroly' => ['§ 7 písm. b)', 'výhradně revizní technik', '4 měsíce', '3 roky', 'po 9 letech', 'každých 6 let', 'nejméně jedenkrát ročně',

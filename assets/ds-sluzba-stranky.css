@@ -307,3 +307,4 @@
 [data-site="sluzba"] .ds-pruh .crumbs { margin: 0 0 1rem; font-weight: 500; font-size: .95rem; }
 [data-site="sluzba"] .ds-pruh .tag + h1 { margin-top: .5rem; }
 .lp main:has(.ds-pruh, .page) .api-docs code { white-space: normal; overflow-wrap: anywhere; }
+.guide-body .table + p { margin-top: 1rem; } /* odstup textu pod tabulkou v článku */

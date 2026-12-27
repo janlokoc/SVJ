@@ -51,7 +51,7 @@ final class PruvodceProvozDomuTest extends TestCase
     public function testMainArticlesAreInterleaved(): void
     {
         $poradi = pruvodce_poradi();
-        $this->assertEqualsCanonicalizing(array_keys(PRUVODCE), $poradi);
+        $this->assertEqualsCanonicalizing(array_diff(array_keys(PRUVODCE), array_keys(PRUVODCE_OBOR)), $poradi);
         foreach (PRUVODCE_HLAVNI as $i => $slug) {
             $this->assertSame($i * 7, array_search($slug, $poradi, true), $slug);
         }
