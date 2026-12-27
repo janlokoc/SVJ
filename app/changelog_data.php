@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.27.1', 'date' => '2026-12-27', 'pending' => true, 'title' => 'Roční vyúčtování služeb spočítá web', 'image' => ['help/vypocet-3-vysledek.jpg', 'Výsledek výpočtu: náklady, zálohy a přeplatek nebo nedoplatek každé jednotky.'], 'items' => [
+    ['version' => '2026.12.27.1', 'date' => '2026-12-27', 'title' => 'Roční vyúčtování služeb spočítá web', 'image' => ['help/vypocet-3-vysledek.jpg', 'Výsledek výpočtu: náklady, zálohy a přeplatek nebo nedoplatek každé jednotky.'], 'items' => [
         ['new', 'Zadáte náklady domu, zálohy a odečty a web je rozdělí mezi jednotky. Upozorní, co chybí, a každé jednotce vytvoří vyúčtování v PDF (edice Premium).'],
         ['new', 'Nahrajte faktury, rozúčtování tepla nebo přehled záloh. AI z nich opíše čísla, web je přiřadí ke službám a jednotkám a Vy je jen potvrdíte. Platí se z kreditu služeb.'],
         ['new', 'Podklady jde vyplnit i ručně nebo v tabulce pro Excel. Vodu web převezme z odečtů, které už má.'],
