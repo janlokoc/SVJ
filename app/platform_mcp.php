@@ -98,7 +98,7 @@ $tools = [
             'note' => ['type' => 'string', 'maxLength' => 2000]], 'required' => ['id', 'status']],
         'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'openWorldHint' => false]],
     ['name' => 'report_run', 'title' => 'Zapsat běh agenta',
-        'description' => 'Zapíše běh agenta do konzole (Agenti): co se udělalo. Volejte na konci KAŽDÉHO běhu, i když nebylo co dělat. status: ok = hotovo, problem = něco se nepovedlo, needs_you = čeká na rozhodnutí provozovatele (uveďte co). Bez osobních údajů.',
+        'description' => 'Zapíše běh agenta do konzole (Agenti): co se udělalo. Volejte na konci KAŽDÉHO běhu, i když nebylo co dělat. status: ok = hotovo, problem = něco se nepovedlo, needs_you = čeká na NOVÉ rozhodnutí provozovatele (uveďte co); čekání na věc, která už je v Co je potřeba zařídit, je ok. Bez osobních údajů.',
         'inputSchema' => ['type' => 'object', 'properties' => [
             'agent' => ['type' => 'string', 'enum' => array_keys(AGENTS)], 'status' => ['type' => 'string', 'enum' => array_keys(AGENT_RUN_STATUS)],
             'summary' => ['type' => 'string', 'maxLength' => 600, 'description' => 'Jedna až dvě věty česky.'], 'details' => ['type' => 'string', 'maxLength' => 4000]],

@@ -65,20 +65,19 @@ function konzole_kokpit_items(array $o): array
             'Agent Hlášení je třídí čtyřikrát denně; co nevyřeší sám, čeká na Vás.', '/hlaseni');
     }
     foreach (function_exists('agents_overview') ? agents_overview() : [] as $a) {
-        $bad = ($a['last']['status'] ?? '') === 'problem';
+        $bad = ($a['last']['status'] ?? '') === 'problem' && !empty($a['open']);
         if (!empty($a['late']) || $bad) {
             $it[] = konzole_kokpit_item('provoz', 'must', 'Agent ' . $a['name'] . ($bad ? ' hlásí problém' : ' se zpozdil'),
-                $bad ? mb_strimwidth(trim((string) $a['last']['summary']), 0, 160, '…') : 'Naposledy běžel ' . cz_datetime((string) $a['last']['created_at']) . '.', '/agenti');
+                $bad ? mb_strimwidth(trim((string) $a['last']['summary']), 0, 160, '…') : 'Naposledy běžel ' . cz_datetime((string) $a['last']['created_at']) . '.', '/agenti#agent-' . $a['slug']);
         }
     }
     if (function_exists('cron_healthy') && !cron_healthy()) {
         $it[] = konzole_kokpit_item('provoz', 'must', 'Denní úlohy webů neběží',
             'Plánovač za posledních 26 hodin neproběhl – připomínky, hlídání a týdenní e-maily domům stojí.', '/zarizeni');
     }
-    $needsYou = max(0, $c['agents'] - ($release ? 1 : 0));
-    if ($needsYou > 0) {
-        $it[] = konzole_kokpit_item('podpora', 'must', $n($needsYou, 'běh agenta čeká', 'běhy agentů čekají', 'běhů agentů čeká') . ' na Vás',
-            'Agent narazil na něco, co bez Vás nevyřeší.', '/agenti');
+    foreach (function_exists('agents_needing_you') ? agents_needing_you() : [] as $slug => $run) {
+        $it[] = konzole_kokpit_item('podpora', 'must', 'Agent ' . AGENTS[$slug]['name'] . ' čeká na Vás',
+            mb_strimwidth(trim((string) $run['summary']), 0, 160, '…'), '/agenti#agent-' . $slug);
     }
     foreach (function_exists('operator_todo') ? operator_todo() : [] as $t) {
         if (!$t['ready'] && !$t['parked'] && $t['priority']) {
@@ -136,7 +135,7 @@ function konzole_kokpit_auto(array $o = []): array
     $out = [];
     foreach (function_exists('agents_overview') ? agents_overview() : [] as $a) {
         $last = $a['last'] ?? null;
-        $state = !$last ? 'off' : ((!empty($a['late']) || $last['status'] === 'problem') ? 'bad' : 'on');
+        $state = !$last ? 'off' : ((!empty($a['late']) || ($last['status'] === 'problem' && !empty($a['open']))) ? 'bad' : 'on');
         $out[] = ['Agent ' . $a['name'], $state, ($last ? 'naposledy ' . cz_datetime((string) $last['created_at']) . ' (' . (AGENT_RUN_STATUS[$last['status']] ?? $last['status']) . ')' : 'zatím neběžel')
             . ' · příště ' . $a['next']];
     }

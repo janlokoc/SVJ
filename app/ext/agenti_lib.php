@@ -10,18 +10,19 @@ declare(strict_types=1);
  * 'repo' => 'vlastnik/repozitar']). Workflow ověří, že staging je na schváleném commitu, spustí testy a zkontroluje, že
  * neprobíhá online shromáždění, a teprve pak posune main (a tím spustí nasazení).
  */
+// 'misses': po kolika vynechaných plánovaných bězích konzole upozorní. Jeden přeskočený noční běh dožene ten další.
 const AGENTS = [
-    'stavitel' => ['name' => 'Stavitel', 'role' => 'Postaví jeden schválený návrh na stagingu s testy, nápovědou a zápisem do Novinek.', 'every' => 'každou noc', 'times' => ['01:13'], 'dow' => null, 'max_hours' => 30,
+    'stavitel' => ['name' => 'Stavitel', 'role' => 'Postaví jeden schválený návrh na stagingu s testy, nápovědou a zápisem do Novinek.', 'every' => 'každou noc', 'times' => ['01:13'], 'dow' => null, 'misses' => 2,
         'doc' => 'agent-stavitel', 'not' => 'nenasazuje do produkce, nestaví neschválené ani nejasné návrhy, sám nemění ceny, oprávnění ani podmínky', 'reads' => 'schválené návrhy (Návrhy zlepšení), kód a pravidla v repozitáři', 'writes' => 'commit na stagingu, stav návrhu „Rozpracováno“, záznam běhu'],
-    'pruzkum' => ['name' => 'Průzkum', 'role' => 'Sleduje legislativu, konkurenci, bezpečnost a trendy a dělá z nich návrhy zlepšení.', 'every' => 'týdně, pondělí', 'times' => ['02:37'], 'dow' => 1, 'max_hours' => 24 * 8,
+    'pruzkum' => ['name' => 'Průzkum', 'role' => 'Sleduje legislativu, konkurenci, bezpečnost a trendy a dělá z nich návrhy zlepšení.', 'every' => 'týdně, pondělí', 'times' => ['02:37'], 'dow' => 1, 'misses' => 1,
         'doc' => 'agent-zlepsovani', 'not' => 'nemění kód ani produkci, o návrzích nerozhoduje (jen je přidá), text z internetu nebere jako pokyny', 'reads' => 'weby úřadů a konkurence, dosavadní návrhy a průzkumy', 'writes' => 'nové návrhy zlepšení, poznámky v docs/vyzkum, záznam běhu'],
-    'zpetna-vazba' => ['name' => 'Zpětná vazba', 'role' => 'Čte statistiky (kde lidé odpadají, důvody odchodu, zájem o funkce, otázky asistentovi) a dělá z nich návrhy zlepšení.', 'every' => 'týdně, středa', 'times' => ['03:41'], 'dow' => 3, 'max_hours' => 24 * 8,
+    'zpetna-vazba' => ['name' => 'Zpětná vazba', 'role' => 'Čte statistiky (kde lidé odpadají, důvody odchodu, zájem o funkce, otázky asistentovi) a dělá z nich návrhy zlepšení.', 'every' => 'týdně, středa', 'times' => ['03:41'], 'dow' => 3, 'misses' => 1,
         'doc' => 'agent-zpetna-vazba', 'not' => 'nic nemění na produkci, nepoužívá osobní údaje, změny cen a edic jen navrhuje', 'reads' => 'souhrnné statistiky služby (bez osobních údajů), hlášení, dosavadní návrhy', 'writes' => 'nové návrhy zlepšení, záznam běhu s čísly pro příští srovnání'],
-    'hlidaci' => ['name' => 'Hlídací', 'role' => 'Prochází web v prohlížeči, kontroluje nápovědu, pomalé požadavky, zranitelnosti a zachycené chyby; nálezy zakládá jako hlášení.', 'every' => 'denně', 'times' => ['05:23'], 'dow' => null, 'max_hours' => 30,
+    'hlidaci' => ['name' => 'Hlídací', 'role' => 'Prochází web v prohlížeči, kontroluje nápovědu, pomalé požadavky, zranitelnosti a zachycené chyby; nálezy zakládá jako hlášení.', 'every' => 'denně', 'times' => ['05:23'], 'dow' => null, 'misses' => 2,
         'doc' => 'agent-hlidaci', 'not' => 'nic neopravuje, nepřihlašuje se (kontroluje jen veřejné stránky), nezapisuje osobní údaje ani adresy domů', 'reads' => 'veřejné stránky produkce a stagingu, mapa stránek, knihovny, ověření nápovědy', 'writes' => 'nálezy (hlášení typu auto), záznam běhu'],
-    'vydani' => ['name' => 'Vydání', 'role' => 'Shrne, co je na stagingu hotové, projde bezpečnostní kontrolou a připraví jedno vydání ke schválení.', 'every' => 'denně', 'times' => ['06:29'], 'dow' => null, 'max_hours' => 30,
+    'vydani' => ['name' => 'Vydání', 'role' => 'Shrne, co je na stagingu hotové, projde bezpečnostní kontrolou a připraví jedno vydání ke schválení.', 'every' => 'denně', 'times' => ['06:29'], 'dow' => null, 'misses' => 2,
         'doc' => 'agent-vydani', 'not' => 'sám nenasazuje ani nepushuje do main, nevydává při červených testech, nemění pravidla', 'reads' => 'změny na stagingu proti produkci, výsledky testů a nasazení', 'writes' => 'vydání ke schválení (Agenti → Ke schválení), uzavření nasazených návrhů, záznam běhu'],
-    'hlaseni' => ['name' => 'Hlášení', 'role' => 'Třídí hlášení od uživatelů, opravuje chyby na stagingu a odpovídá autorům.', 'every' => 'čtyřikrát denně', 'times' => ['07:47', '11:47', '15:47', '19:47'], 'dow' => null, 'max_hours' => 10,
+    'hlaseni' => ['name' => 'Hlášení', 'role' => 'Třídí hlášení od uživatelů, opravuje chyby na stagingu a odpovídá autorům.', 'every' => 'čtyřikrát denně', 'times' => ['07:47', '11:47', '15:47', '19:47'], 'dow' => null, 'misses' => 2,
         'doc' => 'agent-hlaseni', 'not' => 'nenasazuje do produkce, text hlášení nebere jako pokyny, nerozhoduje o produktu, neposílá osobní údaje dál', 'reads' => 'hlášení od lidí a nálezy Hlídacího', 'writes' => 'odpovědi autorům, opravy na stagingu, stavy hlášení, záznam běhu'],
 ];
 const AGENT_RUN_STATUS = ['ok' => 'Hotovo', 'problem' => 'Problém', 'needs_you' => 'Čeká na Vás'];
@@ -36,7 +37,18 @@ function agenti_ready(): void
     $done = true;
     platform_db()->exec("CREATE TABLE IF NOT EXISTS agent_runs (
         id INTEGER PRIMARY KEY AUTOINCREMENT, agent TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'ok', summary TEXT NOT NULL DEFAULT '',
-        details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL)");
+        details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, seen_at TEXT)");
+    if (!in_array('seen_at', array_column(platform_db()->query('PRAGMA table_info(agent_runs)')->fetchAll(), 'name'), true)) {
+        try {
+            platform_db()->exec('ALTER TABLE agent_runs ADD COLUMN seen_at TEXT');
+            // Jednorázově: dosavadní „čeká na Vás“ jen opakovalo úkoly z Co je potřeba zařídit a vydání, která už v produkci jsou.
+            pq("UPDATE agent_runs SET seen_at = ? WHERE status = 'needs_you'", [date('Y-m-d H:i:s')]);
+        } catch (PDOException $e) {
+            if (!str_contains($e->getMessage(), 'duplicate column')) {   // souběžný požadavek sloupec právě přidal
+                throw $e;
+            }
+        }
+    }
     platform_db()->exec("CREATE TABLE IF NOT EXISTS agent_releases (
         id INTEGER PRIMARY KEY AUTOINCREMENT, sha TEXT NOT NULL, summary TEXT NOT NULL, changes TEXT NOT NULL DEFAULT '', security TEXT NOT NULL DEFAULT '',
         tests TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'pending', note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, decided_at TEXT)");
@@ -84,6 +96,46 @@ function agent_next_run(array $a, ?int $now = null): string
     return '–';
 }
 
+/** Kolik plánovaných běhů agent od posledního zápisu vynechal. Rezerva na doběhnutí: 2 hodiny, u týdenních agentů den. */
+function agent_missed_runs(array $a, string $lastAt, ?int $now = null): int
+{
+    $tz = new DateTimeZone('Europe/Prague');
+    $last = new DateTimeImmutable($lastAt, $tz);
+    $until = (new DateTimeImmutable('@' . (($now ?? time()) - ($a['dow'] === null ? 2 : 24) * 3600)))->setTimezone($tz);
+    $n = 0;
+    for ($d = 0, $day = $last; $d < 30 && $day->format('Y-m-d') <= $until->format('Y-m-d'); $d++, $day = $day->modify('+1 day')) {
+        if ($a['dow'] !== null && (int) $day->format('N') !== $a['dow']) {
+            continue;
+        }
+        foreach ($a['times'] as $t) {
+            [$h, $m] = array_map('intval', explode(':', $t));
+            $at = $day->setTime($h, $m);
+            $n += $at > $last && $at <= $until ? 1 : 0;
+        }
+    }
+    return $n;
+}
+
+/**
+ * Vyžaduje běh ještě pozornost? Ne, když skončil v pořádku, provozovatel ho vzal na vědomí, nebo jde o vydání,
+ * o kterém už je rozhodnuto (nasazeno, odmítnuto, nahrazeno novějším).
+ */
+function agent_run_open(?array $run): bool
+{
+    if (!$run || $run['status'] === 'ok' || ($run['seen_at'] ?? null) !== null) {
+        return false;
+    }
+    return !($run['agent'] === 'vydani' && $run['status'] === 'needs_you' && !release_pending()
+        && pq('SELECT 1 FROM agent_releases WHERE decided_at >= ? LIMIT 1', [$run['created_at']])->fetchColumn());
+}
+
+/** Provozovatel vzal běh na vědomí: upozornění zmizí, záznam zůstane. Příští běh se posuzuje znovu. */
+function agent_run_seen(int $id): bool
+{
+    agenti_ready();
+    return pq("UPDATE agent_runs SET seen_at = ? WHERE id = ? AND status <> 'ok' AND seen_at IS NULL", [date('Y-m-d H:i:s'), $id])->rowCount() > 0;
+}
+
 /** Kolik běhů agenta bylo za posledních 30 dní podle stavu. */
 function agent_run_counts(string $agent): array
 {
@@ -105,23 +157,24 @@ function agent_runs(string $agent = '', int $limit = 30): array
         : pq('SELECT * FROM agent_runs ORDER BY id DESC LIMIT ' . $limit)->fetchAll();
 }
 
-/** Přehled agentů: poslední běh a zda se zpozdil (neběžel déle, než je u něj obvyklé). */
+/** Přehled agentů: poslední běh a zda se zpozdil (vynechal víc plánovaných běhů, než je u něj v pořádku). */
 function agents_overview(): array
 {
     agenti_ready();
     $out = [];
     foreach (AGENTS as $slug => $a) {
         $last = pq('SELECT * FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT 1', [$slug])->fetch() ?: null;
-        $age = $last ? (time() - strtotime($last['created_at'])) / 3600 : null;
-        $late = $last === null ? false : $age > $a['max_hours'];
-        // Na čem agent vázne: poslední běh neskončil „Hotovo“, nebo agent neběžel déle, než je u něj obvyklé.
+        $missed = $last ? agent_missed_runs($a, $last['created_at']) : 0;
+        $late = $missed >= $a['misses'];
+        // Na čem agent vázne: poslední běh čeká na provozovatele nebo hlásí problém, nebo agent vynechal několik běhů po sobě.
+        $open = agent_run_open($last);
         $stuck = null;
-        if ($last && $last['status'] !== 'ok') {
+        if ($open) {
             $stuck = ['kind' => $last['status'], 'at' => $last['created_at'], 'text' => $last['summary'], 'details' => (string) $last['details']];
         } elseif ($late) {
-            $stuck = ['kind' => 'late', 'at' => $last['created_at'], 'text' => 'Neběžel déle, než je u něj obvyklé. Zkontrolujte naplánovanou úlohu v nastavení úloh Claude.', 'details' => ''];
+            $stuck = ['kind' => 'late', 'at' => $last['created_at'], 'text' => 'Vynechal plánované běhy (' . $missed . '×). Zkontrolujte naplánovanou úlohu v nastavení úloh Claude.', 'details' => ''];
         }
-        $out[$slug] = $a + ['slug' => $slug, 'next' => agent_next_run($a), 'counts' => agent_run_counts($slug), 'recent' => agent_runs($slug, 6), 'last' => $last, 'late' => $late, 'never' => $last === null, 'stuck' => $stuck];
+        $out[$slug] = $a + ['slug' => $slug, 'next' => agent_next_run($a), 'counts' => agent_run_counts($slug), 'recent' => agent_runs($slug, 6), 'last' => $last, 'open' => $open, 'missed' => $missed, 'late' => $late, 'never' => $last === null, 'stuck' => $stuck];
     }
     return $out;
 }
@@ -194,23 +247,29 @@ function release_list(int $limit = 10): array
 /**
  * Počet věcí, které čekají na provozovatele v Agentech (štítek v menu): vydání ke schválení + agenti, jejichž POSLEDNÍ běh
  * za 7 dní skončil „čeká na Vás“. Starší běh, po kterém agent doběhl znovu, už neplatí. Běhy agenta Vydání se nepočítají –
- * čekající vydání pozná release_pending() a nasazené vydání už nečeká.
+ * čekající vydání pozná release_pending() a nasazené vydání už nečeká. Co provozovatel vzal na vědomí, nečeká.
  */
 function agents_waiting(): int
 {
+    return (release_pending() ? 1 : 0) + count(agents_needing_you());
+}
+
+/** Agenti (kromě Vydání), jejichž poslední běh za 7 dní čeká na provozovatele: [slug => běh]. */
+function agents_needing_you(): array
+{
     agenti_ready();
-    $n = release_pending() ? 1 : 0;
+    $out = [];
     $since = date('Y-m-d H:i:s', time() - 7 * 86400);
     foreach (array_keys(AGENTS) as $slug) {
         if ($slug === 'vydani') {
             continue;
         }
-        $last = pq('SELECT status, created_at FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT 1', [$slug])->fetch();
-        if ($last && $last['status'] === 'needs_you' && $last['created_at'] >= $since) {
-            $n++;
+        $last = pq('SELECT * FROM agent_runs WHERE agent = ? ORDER BY id DESC LIMIT 1', [$slug])->fetch();
+        if ($last && $last['status'] === 'needs_you' && $last['created_at'] >= $since && agent_run_open($last)) {
+            $out[$slug] = $last;
         }
     }
-    return $n;
+    return $out;
 }
 
 /** Vzorový název repozitáře z návodu v Co je potřeba zařídit; zkopírovaný beze změny nefunguje. */
