@@ -24,4 +24,16 @@ final class PruvodceDotazyTest extends TestCase
             $this->assertLessThanOrEqual(170, mb_strlen(PLATFORM_SEO_PAGES['/pruvodce/' . $slug][1]), $slug . ': popis');
         }
     }
+
+    /** Článek o vyúčtování říká, co web spočítá, a edici uvádí stejně jako rozdělení edic. */
+    public function testSettlementArticleMatchesEditions(): void
+    {
+        $html = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pruvodce/vyuctovani-sluzeb.php');
+        $part = explode('<h2>Jak s tím pomůže web domu</h2>', $html)[1] ?? '';
+        $this->assertStringContainsString('V edici Premium web roční vyúčtování spočítá', $part);
+        $this->assertSame('premium', PLAN_FEATURES['vyuctovani-vypocet'][0]);
+        $this->assertStringContainsString('námitky jsou ve všech edicích', $part);
+        $this->assertArrayNotHasKey('vyuctovani', PLAN_FEATURES);
+        $this->assertStringContainsString('z kreditu služeb', $part);
+    }
 }

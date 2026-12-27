@@ -48,3 +48,13 @@
   <li>Do 30 dnů od doručení vyúčtování nebo doložení podkladů: námitky; společenství je vyřídí do 30 dnů.</li>
   <li>Do 4 měsíců od doručení vyúčtování: vyrovnání přeplatků a nedoplatků, není-li dohodnuta kratší lhůta.</li>
 </ol>
+
+<h2>Jak s tím pomůže web domu</h2>
+<p>V edici Premium web roční vyúčtování spočítá:</p>
+<ol>
+  <li><strong>Nahrajete doklady.</strong> Z faktur, rozúčtování tepla, odečtů a přehledu záloh opíše čísla AI a Vy je potvrdíte. Čtení se platí z kreditu služeb. Bez AI údaje vyplníte ručně nebo nahrajete v tabulce.</li>
+  <li><strong>Web rozdělí náklady mezi jednotky.</strong> Způsob dělení nastavíte u každé služby podle toho, co schválilo shromáždění. Web odečte zálohy, upozorní, co chybí, a ohlídá, aby součet jednotek seděl s náklady domu.</li>
+  <li><strong>Výbor výsledek zkontroluje a zveřejní.</strong> Každá jednotka má vyúčtování v PDF. Dokud je nezveřejníte, vlastníci nic nevidí.</li>
+</ol>
+<p>Správnost podkladů a způsobu dělení web posoudit neumí a při změně vlastníka během roku vyúčtování nerozdělí. Před prvním zveřejněním proto nechte výsledek zkontrolovat účetní nebo ho porovnejte s minulým rokem.</p>
+<p>Doručení vyúčtování přes web, potvrzení převzetí a námitky jsou ve všech edicích, i ve Zdarma. Nahrajete k nim i vyúčtování, které Vám připravila správcovská firma nebo účetní.</p>
