@@ -89,6 +89,7 @@ function ares_subject(array $s): array
         'founded' => (string) ($s['datumVzniku'] ?? ''),
         'svj' => (string) ($s['pravniForma'] ?? '') === ARES_SVJ_FORM,
         'closed' => !empty($s['datumZaniku']),
+        'form' => (string) ($s['pravniForma'] ?? ''),
     ];
 }
 
@@ -107,7 +108,7 @@ function ares_by_ico(string $raw, bool $firm = false): array
         return ['ok' => false, 'reason' => 'nenalezeno', 'error' => 'V ARES není žádný subjekt s IČO ' . $ico . '.'];
     }
     $subject = ares_subject($data);
-    return ['ok' => true, 'subject' => $subject, 'warning' => $subject['closed'] ? 'Podle ARES tento subjekt zanikl.' : (!$firm && !$subject['svj'] ? 'Podle ARES to není společenství vlastníků jednotek – zkontrolujte IČO.' : '')];
+    return ['ok' => true, 'subject' => $subject, 'warning' => $subject['closed'] ? 'Podle ARES tento subjekt zanikl.' : (!$firm && !$subject['svj'] ? (obor_register_hint($subject['form'], $subject['name']) ?: 'Podle ARES to není společenství vlastníků jednotek – zkontrolujte IČO.') : '')];
 }
 
 /**

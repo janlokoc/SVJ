@@ -200,6 +200,15 @@ $tiles = [
   </div>
 </section>
 
+<?php if (shop_shown()): /* Ostatní obory mají vlastní stránky, úvod zůstává pro SVJ (app/ext/obory_lib.php). */ ?>
+<section class="uv-sec" id="nejste-svj">
+  <div class="uv-in">
+    <h2>Nejste SVJ?</h2>
+    <p class="uv-sub">Připravili jsme ukázky i pro <?php $oLinks = array_map(fn($o) => '<a href="' . url($o['path']) . '">' . e($o['for']) . '</a>', array_values(OBORY)); echo implode(', ', array_slice($oLinks, 0, -1)) . ' a ' . end($oLinks); ?>.</p>
+  </div>
+</section>
+<?php endif ?>
+
 <?php /* Černý závěr: jedna akce a pod ní ujištění; řádek o datech (důvěra) uzavírá stránku jako v maketě. */ ?>
 <section class="uv-sec uv-dark uv-end"<?= $open ? ' data-final-cta' : '' ?>>
   <div class="uv-in">

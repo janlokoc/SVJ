@@ -385,8 +385,9 @@ function poll_results(int $pollId): array
     foreach (array_keys($votedUnits) as $unitId) {
         $turnout += $weights[$unitId];
     }
-    return ['items' => $items, 'votes' => $votes, 'units' => $units, 'byShare' => $byShare, 'voted' => count($votedUnits),
+    $res = ['items' => $items, 'votes' => $votes, 'units' => $units, 'byShare' => $byShare, 'voted' => count($votedUnits),
         'turnout' => $total > 0 ? $turnout / $total * 100 : 0.0, 'threshold' => (int) $poll['threshold']];
+    return function_exists('obor') && obor() !== '' ? obor_poll_silence($res, $poll, obor()) : $res;
 }
 
 // ---------- Jednoduché evidence v administraci (revize, prostory, klíče, odečty, rezervace) ----------

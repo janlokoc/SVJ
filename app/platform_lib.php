@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Platforma pro více SVJ: seznam společenství a účty hlavních správců jsou v samostatné databázi,
 // data jednotlivých společenství leží odděleně ve storage/tenants/<adresa>/.
 
-const RESERVED_SLUGS = ['www', 'admin', 'api', 'mail', 'smtp', 'ftp', 'static', 'assets', 'platforma', 'svj'];
+const RESERVED_SLUGS = ['www', 'admin', 'api', 'mail', 'smtp', 'ftp', 'static', 'assets', 'platforma', 'svj', 'ukazka-honebni', 'ukazka-zahradky', 'ukazka-spolek'];
 
 /** Hlavní doména platformy podle nastavení (ta, kterou uvidí zákazníci). */
 function platform_main_domain(): string
@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'bankid', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory', 'aplikace'];
+const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'bankid', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory', 'aplikace', 'honebni-spolecenstva', 'zahradkarske-osady', 'spolky'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -628,6 +628,9 @@ const PLATFORM_SEO_PAGES = [
     '/funkce/ai-a-napojeni' => ['0.7', 'Umělá inteligence, API a bezpečnost webu SVJ: AI pomocník výboru, napojení na účetnictví a vlastního AI asistenta, převod ze starého webu, zálohy a záznamy.'],
     '/o-nas' => ['0.4', 'Kdo stojí za službou Společný WEB, proč vznikla a kdo ji provozuje.'],
     '/povinnosti-vyboru' => ['0.6', 'Povinnosti a lhůty výboru SVJ: vyúčtování služeb, měsíční informace o spotřebě, shromáždění, revize a další. U každé lhůty předpis a to, co za výbor udělá web domu.'],
+    '/honebni-spolecenstva' => ['0.6', 'Web pro honební společenstvo: seznam členů s hlasy podle výměry, valná hromada, hlasování mimo ni a zápisy podle zákona o myslivosti. Ukázka bez registrace.'],
+    '/zahradkarske-osady' => ['0.6', 'Web pro zahrádkářskou osadu: parcely, odečty vody a elektřiny, pachtovné, platby členů a členská schůze. Ukázka bez registrace.'],
+    '/spolky' => ['0.6', 'Web pro spolek: seznam členů, členské příspěvky s QR platbou, členská schůze, hlasování, akce a dokumenty. Ukázka bez registrace.'],
     '/registrace' => ['0.7', 'Založení webu pro výbor SVJ zdarma: najdete dům podle IČO nebo adresy, údaje se načtou z rejstříku a web je hotový za pár minut. Bez platební karty a bez časového omezení.'],
     '/novinky' => ['0.4', 'Novinky webu pro SVJ: co nového web umí a co jsme opravili, s datem a verzí každé změny.'],
     '/aplikace' => ['0.4', 'Aplikace do telefonu pro obyvatele a výbory: výběr domu adresou nebo QR kódem, upozornění na displej a celý web domu na jednom místě.'],
@@ -736,6 +739,10 @@ function platform_llms_txt(): string
         '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
         $out .= "- [$label](" . platform_url($path) . ")\n";
     }
+    $out .= "\n## Mimo SVJ (zatím ukázky, web se ještě nedá založit)\n\n";
+    foreach (OBORY as $o) {
+        $out .= '- [' . $o['nav'] . '](' . platform_url($o['path']) . '): ' . PLATFORM_SEO_PAGES[$o['path']][1] . "\n";
+    }
     // Všechny články průvodce ze seznamu PRUVODCE – nový článek se tu objeví sám.
     $out .= "\n## Průvodce pro výbory SVJ (články s odkazy na předpisy)\n\n";
     foreach (pruvodce_poradi() as $slug) {
@@ -785,6 +792,10 @@ function platform_sitemap_xml(): string
 function demo_seo(string $title): array
 {
     $service = pset('service_name');
+    if (function_exists('obor') && obor() !== '') {
+        return ['title' => ($title !== '' ? $title . ' · ' : '') . 'Ukázkový web: ' . OBORY[obor()]['one'] . ' · ' . $service,
+            'description' => 'Ukázkový web pro ' . OBORY[obor()]['for'] . ' na službě ' . $service . '. Lidé, dokumenty a čísla jsou smyšlené.'];
+    }
     return [
         'title' => ($title !== '' ? $title . ' · ' : '') . 'Ukázkový web ' . site('name') . ' · ' . $service,
         'description' => 'Ukázkový web společenství vlastníků na službě ' . $service . ': aktuality, dokumenty, hlasování, platby a revize smyšleného domu. Projděte si ho jako návštěvník, obyvatel i člen výboru.',
@@ -2264,12 +2275,16 @@ function demo_tenant(): ?array
 /** Znovu založí ukázkový web s čerstvými daty (termíny, zprávy a lhůty se počítají ode dneška). */
 function demo_refresh(): void
 {
-    // Ukázkový web i domy ukázky partnerského portálu (založí se znovu při dalším vstupu do ní).
-    foreach (pq('SELECT * FROM tenants WHERE demo IN (1, 2)')->fetchAll() as $old) {
+    // Ukázkový web, domy ukázky partnerského portálu (založí se znovu při dalším vstupu do ní) a ukázky oborů (app/ext/obory_lib.php).
+    $obory = (bool) pq('SELECT 1 FROM tenants WHERE demo = 3 LIMIT 1')->fetchColumn();
+    foreach (pq('SELECT * FROM tenants WHERE demo IN (1, 2, 3)')->fetchAll() as $old) {
         tenant_delete_storage($old['slug']);
         pq('DELETE FROM tenants WHERE slug = ?', [$old['slug']]);
     }
     demo_create();
+    if ($obory && function_exists('obor_demos_create')) {
+        obor_demos_create();
+    }
 }
 /**
  * Verze ukázkového obsahu. Zvyšte ji při každé změně toho, co ukázka obsahuje (nové části webu, nová ukázková data):

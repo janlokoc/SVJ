@@ -6,7 +6,8 @@
     <h2 translate="no"><?= e(unit_name($r)) ?></h2>
     <?php /* Co přesně QR kóduje (account_qr): účet, částka a variabilní symbol z číslic, nejvýš 10 – totéž textem ke zkopírování. */
       $payVs = mb_substr((string) preg_replace('/\D/', '', (string) $r['vs']), 0, 10);
-      $payWays = array_filter([['Doplatit nedoplatek', $r['qr_debt'], -$bal], ['Zaplatit měsíční zálohu', $r['qr_month'], (float) $r['prescribed']]], fn($w) => $w[1] !== ''); ?>
+      $payOnce = function_exists('obor') && obor() !== '';   // ukázky oborů: platí se jednou za rok, ne měsíčně
+      $payWays = array_filter([['Doplatit nedoplatek', $r['qr_debt'], -$bal], ['Zaplatit měsíční zálohu', $payOnce ? '' : $r['qr_month'], (float) $r['prescribed']]], fn($w) => $w[1] !== ''); ?>
     <dl class="pay-data">
       <dt>Měsíční záloha</dt><dd><?= account_money((float) $r['prescribed']) ?></dd>
       <?php if ($showState ?? true): ?><?php if ($r['bank']): ?><dt>Platby přijaté po <?= cz_date($r['as_of']) ?></dt><dd><?= account_money($r['bank']) ?></dd><?php endif ?>

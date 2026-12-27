@@ -27,6 +27,11 @@ foreach ($planPublic as $pf => $pp) {
 }
 $nav = array_diff_key($nav, array_flip($hiddenPaths));
 $more = array_diff_key($more, array_flip($hiddenPaths), array_flip($planHidden));
+$obor = function_exists('obor') ? obor() : '';   // ukázka jiného oboru než SVJ (app/ext/obory_lib.php): jen stránky, které pro něj dávají smysl
+if ($obor !== '') {
+    $nav = array_filter($nav, fn($h) => obor_page_ok($obor, (string) $h), ARRAY_FILTER_USE_KEY);
+    $more = array_filter($more, fn($h) => obor_page_ok($obor, (string) $h), ARRAY_FILTER_USE_KEY) + ($u ? ['/clenstvi' => 'Moje členství'] : []);
+}
 $chatUnread = $u && isset($more['/zpravy']) ? (int) val('SELECT COUNT(*) FROM messages WHERE to_id = ? AND read_at IS NULL', [$u['id']]) : 0;
 // Závady v bytě (nájemník ↔ vlastník): nepřečtené zprávy u položky Nahlásit závadu, nebo u samostatné Závady v bytě (závady pro výbor vypnuté).
 $caseHref = isset($more['/byt']) ? '/byt' : '/zavady';
@@ -68,6 +73,7 @@ foreach ((array) ($GLOBALS['EXT_ADMIN_NAV'] ?? []) as $extHref => $extItem) {
 if (isset($adminNav['/admin/rejstriky'])) {
     unset($adminNav['/admin/insolvence'], $adminBeta['/admin/insolvence']);
 }
+$adminNav = $obor !== '' ? obor_admin_nav($obor) : $adminNav;
 $adminNav = array_filter($adminNav, fn($h) => !shop_blocked((string) $h), ARRAY_FILTER_USE_KEY);   // aplikace pro iPhone: bez Předplatného a Kreditu služeb
 $billingNote = !is_admin() || $path === '/admin/predplatne' || !shop_shown() ? '' : match (true) {
     $billing['mode'] === 'grace' => 'Předplatné edice ' . EDITIONS[$billing['edition']] . ' skončilo. Bez platby web brzy přejde na edici Zdarma.',
@@ -103,7 +109,7 @@ $flash = $nosigFetch || (http_response_code() >= 400 && http_response_code() !==
 <?php $jsLang = page_translatable() ? current_lang() : 'cs'; /* texty, které doplňuje až skript (assets/app.js), v jazyce stránky */ ?>
 <?php /* Číslo na ikoně aplikace na ploše (app.js): výbor = Co čeká, obyvatel = co čeká na něj; po odhlášení nula. */
 $bellFresh = in_array(rtrim((string) ($GLOBALS['PATH'] ?? ''), '/'), ['/admin', '/admin/autopilot'], true);   // na Přehledu čerstvě: ikona i zvonek ukazují totéž
-$iconN = !$u || !empty($GLOBALS['DEMO']) ? 0 : (is_admin() && function_exists('kokpit_bell') ? (int) (kokpit_bell($bellFresh)['count'] ?? 0) : array_sum($residentN));
+$iconN = !$u || !empty($GLOBALS['DEMO']) ? 0 : ($obor === '' && is_admin() && function_exists('kokpit_bell') ? (int) (kokpit_bell($bellFresh)['count'] ?? 0) : array_sum($residentN));
 apns_badge_seen($iconN);   // aplikace v iPhonu: další upozornění přičte jedničku k tomuto číslu
 /* Čtení bez signálu v aplikaci z plochy (app.js, /sw.js): které stránky si telefon uloží. Jen vlastní účet obyvatele nebo výboru, ne ukázka, podpora ani správcovská firma. */
 $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['partner']) ? array_values(array_filter(NOSIG_PAGES, fn($h) => $h === '/' || isset(($nav + $more)[$h]))) : []; ?>
@@ -146,7 +152,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     <nav class="admin-top-links" aria-label="Administrace – účet">
       <?php if (!$houseSwitch && !empty($_SESSION['partner']) && empty($GLOBALS['DEMO'])): ?><a class="admin-top-partner" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?><span>Domy partnera</span></a><?php endif ?>
       <?php /* Upozornění (návrh 41): co čeká na výbor po termínu a tento týden; na úvodu administrace a na Co je potřeba se přepočítá hned. */
-      $bell = is_admin() && function_exists('kokpit_bell') ? kokpit_bell($bellFresh && !$iconN) : null;
+      $bell = $obor === '' && is_admin() && function_exists('kokpit_bell') ? kokpit_bell($bellFresh && !$iconN) : null;
       if ($bell): ?>
       <details class="admin-bell" data-admin-bell>
         <summary title="Co čeká na výbor"><?= icon('bell') ?><span>Upozornění</span><?php if ($bell['count']): ?><b class="admin-bell-n<?= $bell['late'] ? ' is-late' : '' ?>" aria-hidden="true"><?= (int) $bell['count'] ?></b><?php endif ?><em class="sr-only"><?= $bell['count'] ? ': čeká ' . (int) $bell['count'] : ': nic nečeká' ?></em></summary>
@@ -161,7 +167,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
         </div>
       </details>
       <?php endif ?>
-      <?php if (is_admin() && function_exists('help_for_path')): ?><a href="<?= url('/admin/napoveda') ?>"><?= icon('chat') ?><span>Nápověda</span></a><?php endif ?>
+      <?php if ($obor === '' && is_admin() && function_exists('help_for_path')): ?><a href="<?= url('/admin/napoveda') ?>"><?= icon('chat') ?><span>Nápověda</span></a><?php endif ?>
       <a href="<?= url('/') ?>"><?= icon('home') ?><span>Zobrazit web</span></a>
       <?php if ($u): ?><a class="admin-top-user" href="<?= url('/muj-ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($u['name']) ?><small><?= e(user_badge($u)) ?></small></span></a>
       <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost admin-logout" type="submit" title="Odhlásit"><?= icon('logout') ?><span>Odhlásit</span></button></form><?php endif ?>
@@ -177,7 +183,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     <a class="brand" href="<?= url('/') ?>" aria-label="<?= e(site('name')) ?> – úvodní stránka">
       <?php if (site_logo_used() !== ''): ?><img class="brand-logo" src="<?= url('/logo') ?>?v=<?= e(substr(site_logo_used(), 0, 8)) ?>" alt="">
       <?php else: ?>      <svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg><?php endif ?>
-      <span class="brand-text"><strong><?= e(site('title')) ?></strong><small><?= e(trim('SVJ' . (site('accent') !== '' ? ' · ' . site('accent') : ''))) ?></small></span>
+      <span class="brand-text"><strong><?= e(site('title')) ?></strong><small><?= e(trim(($obor !== '' ? mb_strtoupper(mb_substr(OBORY[$obor]['one'], 0, 1)) . mb_substr(OBORY[$obor]['one'], 1) : 'SVJ') . (site('accent') !== '' ? ' · ' . site('accent') : ''))) ?></small></span>
     </a>
     <a class="search-quick" href="<?= url('/hledat') ?>" aria-label="Hledat na webu" title="Hledat na webu"><?= icon('search') ?></a>
     <button class="app-set app-search" type="button" popovertarget="app-hledat" aria-label="Hledat na webu" title="Hledat na webu"><?= icon('search') ?></button>
@@ -223,15 +229,15 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
 
 <?php if (!empty($GLOBALS['DEMO'])): ?>
 <div class="demo-bar" translate="no"><div class="wrap">
-  <span class="demo-intro"><?php if (!empty($_SESSION['partner'])): ?><a class="demo-back" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?> Zpět do partnerského portálu</a><?php else: ?><a class="demo-back" href="<?= e(platform_url('/')) ?>"><?= icon('arrow') ?> Zpět na <?= e(pset('service_name')) ?></a><?php endif ?> <span><strong>Ukázkový web.</strong> Vše si proklikejte, změny se neukládají.</span></span>
+  <span class="demo-intro"><?php if (!empty($_SESSION['partner'])): ?><a class="demo-back" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?> Zpět do partnerského portálu</a><?php else: ?><a class="demo-back" href="<?= e(platform_url($obor !== '' ? OBORY[$obor]['path'] : '/')) ?>"><?= icon('arrow') ?> Zpět na <?= e(pset('service_name')) ?></a><?php endif ?> <span><strong>Ukázkový web.</strong> Vše si proklikejte, změny se neukládají.</span></span>
   <?php if (!empty($_SESSION['demo_house'])): ?><span class="demo-house">Ukázka nese název Vašeho domu. Lidé, dokumenty a čísla jsou smyšlené. <a href="<?= url('/vstup') ?>?dum=0">Vrátit ukázkový název</a></span><?php endif ?>
   <span class="demo-actions">
     <?php $demoAs = !$u ? 'host' : ($u['role'] === 'admin' ? 'admin' : (($u['kind'] ?? '') === 'tenant' ? 'tenant' : 'resident')); ?>
     <form method="post" action="<?= url('/demo-prihlaseni') ?>" class="demo-as"><?= csrf_field() ?><label for="demo-as">Dívat se jako</label>
-      <select id="demo-as" name="jako" data-autosubmit><?php foreach (['host' => 'návštěvník', 'resident' => 'vlastník', 'tenant' => 'nájemník', 'admin' => 'správce (výbor)'] as $k => $l): ?><option value="<?= $k ?>"<?= $demoAs === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach ?></select>
+      <select id="demo-as" name="jako" data-autosubmit><?php foreach ($obor !== '' ? ['host' => 'návštěvník', 'resident' => 'člen', 'admin' => OBORY[$obor]['head']] : ['host' => 'návštěvník', 'resident' => 'vlastník', 'tenant' => 'nájemník', 'admin' => 'správce (výbor)'] as $k => $l): ?><option value="<?= $k ?>"<?= $demoAs === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach ?></select>
       <noscript><button class="btn btn-small btn-ghost" type="submit">Přepnout</button></noscript></form>
     <?php $demoIco = preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''; ?>
-    <?php if (shop_shown()): ?><?php if ($demoAs !== 'admin'): /* Obyvatel nebo návštěvník web nezakládá – pošle výboru připravenou zprávu s odkazem (12/2026). */ ?><a class="btn btn-small btn-ghost" href="<?= e(platform_url('/registrace/pro-vybor' . $demoIco)) ?>">Poslat výboru</a><?php endif ?>
+    <?php if ($obor !== ''): ?><a class="btn btn-small btn-accent" href="<?= e(platform_url(OBORY[$obor]['path'])) ?>#ozveme-se">Mám zájem o web</a><?php elseif (shop_shown()): ?><?php if ($demoAs !== 'admin'): /* Obyvatel nebo návštěvník web nezakládá – pošle výboru připravenou zprávu s odkazem (12/2026). */ ?><a class="btn btn-small btn-ghost" href="<?= e(platform_url('/registrace/pro-vybor' . $demoIco)) ?>">Poslat výboru</a><?php endif ?>
     <a class="btn btn-small btn-accent" href="<?= e(platform_url('/registrace' . $demoIco)) ?>">Založit vlastní web</a><?php endif ?></span>
 </div></div>
 <?php endif ?>
@@ -241,8 +247,11 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     foreach (ADMIN_AREAS as $ak => [$aLabel, $aIcon, $aHrefs]) {
         $adminAreas[$ak] = [$aLabel, $aIcon, $aHrefs];
     }
+    if ($obor !== '') {
+        $adminAreas = obor_admin_areas($obor);
+    }
     foreach (array_keys($adminNav) as $navHref) {   // položka z modulu, která v oblastech chybí
-        $ak = admin_area_of((string) $navHref);
+        $ak = $obor !== '' ? '' : admin_area_of((string) $navHref);
         if ($ak !== '' && !in_array($navHref, $adminAreas[$ak][2], true)) {
             $adminAreas[$ak][2][] = $navHref;
         }
@@ -283,7 +292,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     foreach ($adminNav as $href => $label) {
         if ($href !== '/admin' && $adminActive($href)) {
             $adminCurrent = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1 ? $adminHubs[$hubOf[$href]][0] : $label;
-            $areaCurrent = admin_area_of((string) $href) ?: 'prehled';
+            $areaCurrent = ($obor !== '' ? (string) array_key_first(array_filter($adminAreas, fn($a) => in_array($href, $a[2], true))) : admin_area_of((string) $href)) ?: 'prehled';
         }
     }
     $areaFirst = function (string $ak) use ($adminAreas, $adminNav): string {   // první dostupná stránka oblasti (spodní lišta, drobečková navigace)
@@ -343,8 +352,8 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
   <?php
   // Nápověda k této stránce: malé „?“ vpravo vedle nadpisu stránky (page_help_attach), ne pruh nad obsahem.
   ob_start();
-  if ($inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; }
-  if (!$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; }
+  if ($obor === '' && $inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; }
+  if ($obor === '' && !$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; }
   // Administrace na telefonu: šipka u nadpisu otevře ostatní stránky téže oblasti (místo záložek, které ujížděly doprava).
   $areaPages = $inAdmin ? array_values(array_filter($adminAreas[$areaCurrent][2], fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true))) : [];
   $pick = count($areaPages) > 1 && str_contains($content, 'page-head') ? '<button class="app-pick" type="button" popovertarget="app-oblast" aria-label="Další stránky: ' . e($adminAreas[$areaCurrent][0]) . '">' . icon('chevron')
@@ -374,12 +383,12 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
         <?php if ($u): ?><li><a href="<?= url('/hlaseni') ?>#moje">Moje hlášení chyb webu</a></li><?php endif ?></ul></div>
       <div><h2 class="footer-head">Informace</h2><ul>
         <?php if (app_store_links()): ?><li><a href="<?= url('/telefon') ?>">Aplikace do telefonu</a></li><?php endif ?>
-        <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
+        <li><a href="<?= $obor !== '' ? e(platform_url('/ochrana-udaju')) : url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Chyba nebo nápad k webu</a></li>
         <?php if (setting('webmaster_email')): ?><li><a href="mailto:<?= e(setting('webmaster_email')) ?>">Napsat správci webu</a></li><?php endif ?>
         <?php if (!shop_shown()): ?><li><a href="<?= APP_CHANGE_HOUSE ?>">Změnit dům v aplikaci</a></li>
         <?php elseif (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web pro SVJ zdarma: <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li>
-        <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web domu běží na službě <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
+        <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web <?= $obor === '' ? 'domu ' : '' ?>běží na službě <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>
   </div>
   <div class="wrap footer-bottom"><?= theme_switch(plan_has('sablony'), $u && empty($GLOBALS['DEMO'])) ?>

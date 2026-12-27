@@ -16,7 +16,7 @@
       foreach ($mine as $un): $voted = $myVotes[$un['id']] ?? null; $anchorHere = !$voted && !$pollAnchor; $pollAnchor = $pollAnchor || $anchorHere; ?>
       <form method="post" action="<?= url('/hlasovani/' . $poll['id']) ?>" class="card form poll-form"<?= $anchorHere ? ' id="hlasovat"' : '' ?>>
         <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $un['id'] ?>">
-        <h2>Jednotka <?= e(unit_name($un)) ?></h2>
+        <h2><?= function_exists('obor') && obor() !== '' ? 'Člen' : 'Jednotka' ?> <?= e(unit_name($un)) ?></h2>
         <?php if ($voted): ?>
           <p><span class="status status-done">Odhlasováno</span> <?= cz_datetime(reset($voted)['voted_at']) ?><?= reset($voted)['voter'] ? ' · ' . e(reset($voted)['voter']) : '' ?></p>
           <ol class="poll-items"><?php foreach ($items as $it): ?><li><?= e($it['question']) ?> — <strong><?= CHOICES[$voted[$it['id']]['choice'] ?? ''] ?? 'bez hlasu' ?></strong></li><?php endforeach ?></ol>

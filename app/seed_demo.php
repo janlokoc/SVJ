@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Jednoduché jednostránkové PDF s nadpisem – ukázkové dokumenty, aby šly v ukázce opravdu otevřít. */
-function demo_pdf(string $title, array $lines = []): string
+function demo_pdf(string $title, array $lines = [], string $house = 'SVJ Zahradní 12'): string
 {
     // Česká písmena přes /Differences standardního písma Helvetica (12/2026). Dřív byl text ukázkových PDF bez diakritiky
     // („Shromazdeni je usnasenischopne“), a tak bez ní vyšel i výtah ze stanov pro AI a Rozbor stanov v ukázce.
@@ -16,7 +16,7 @@ function demo_pdf(string $title, array $lines = []): string
     }
     $enc = fn(string $s) => strtr(str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $s), $codes);
     $text = $enc($title);
-    $stream = "BT /F1 20 Tf 60 760 Td ($text) Tj ET\nBT /F1 12 Tf 60 730 Td (" . $enc('Ukázkový dokument – SVJ Zahradní 12') . ') Tj ET';
+    $stream = "BT /F1 20 Tf 60 760 Td ($text) Tj ET\nBT /F1 12 Tf 60 730 Td (" . $enc('Ukázkový dokument – ' . $house) . ') Tj ET';
     foreach ($lines as $i => $line) {
         $stream .= "\nBT /F1 10 Tf 60 " . (700 - $i * 16) . ' Td (' . $enc($line) . ') Tj ET';
     }
