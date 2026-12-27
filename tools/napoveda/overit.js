@@ -70,6 +70,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
   // Plovoucí záhlaví webu by na snímku překrylo horní okraj – pro snímek se ukotví na místě.
   // Po kliknutí, které otevřelo další stránku, se čeká na její styly – jinak by záhlaví ještě nebylo plovoucí, neukotvilo by se a překrylo horní okraj snímku.
   await locator.page().waitForLoadState('load');
+  await locator.page().waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().endTime === Infinity), null, { timeout: 5000 });
   // Plynulé posouvání stránky (scroll-behavior: smooth) se pro snímek vypíná: výřez by se jinak změřil uprostřed posunu a uřízl horní okraj.
   await locator.page().evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
   await locator.page().evaluate(() => document.querySelectorAll('body *').forEach((el) => { const p = getComputedStyle(el).position; if ((p === 'sticky' || p === 'fixed') && !el.closest('.presence-bar')) el.style.position = 'static'; }));
@@ -95,7 +96,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
   }).listen(TLS_PORT, '127.0.0.1');
   const b = await chromium.launch(LAUNCH);
   // Uvítání po přihlášení (.uvitani) by na snímcích zakrylo stránku; kontroluje se zvlášť níž.
-  { const nove = b.newContext.bind(b); b.newContext = async (o) => { const c = await nove(o); await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { if (!window.name.includes('s-uvitanim')) document.querySelector('.uvitani')?.remove(); })); return c; }; }
+  // Pohyb je vypnutý (reducedMotion): snímek pořízený uprostřed přechodu stránky by byl vybledlý nebo prázdný. Kde se zkouší pohyb, zapne se výslovně.
+  { const nove = b.newContext.bind(b); b.newContext = async (o) => { const c = await nove({ reducedMotion: 'reduce', ...o }); await c.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { if (!window.name.includes('s-uvitanim')) document.querySelector('.uvitani')?.remove(); })); return c; }; }
   let fake = null;
   try {
     for (let i = 0; i < 50; i++) { try { await new Promise((ok, ko) => http.get(`http://127.0.0.1:${PORT}/`, (r) => { r.resume(); ok(); }).on('error', ko)); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
@@ -139,6 +141,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const endpoint = `http://127.0.0.1:${pushSrv.address().port}/push/${crypto.randomBytes(6).toString('hex')}`;
       let b2Err = '';
       const b2 = await chromium.launch({ channel: 'chromium', ...LAUNCH }).catch((e) => { b2Err = e.message.split('\n')[0]; return b; });   // starý režim bez okna oznámení nepovoluje
+      { const nove2 = b2.newContext.bind(b2); b2.newContext = (o) => nove2({ reducedMotion: 'reduce', ...o }); }
       const mobCtx = await b2.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' }); await mobCtx.grantPermissions(['notifications'], { origin: new URL(T).origin });
       const mob = await mobCtx.newPage(); mob.setDefaultTimeout(10000);
       await login(mob, who.owner); await mob.goto(T + '/muj-ucet#upozorneni');
@@ -2991,7 +2994,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // Hlavní snímek úvodu (rozhodnutí provozovatele 12/2026): Přehled ukázkového domu s oddílem Stav domu v číslech – dlaždice a grafy hned pod nadpisem.
     const dm = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
     { // Uvítání po přihlášení: ukáže se jednou, samo zmizí a po obnovení stránky se neopakuje.
-      const uc = await b.newContext({ locale: 'cs-CZ', ignoreHTTPSErrors: true, viewport: { width: 1200, height: 800 } }); const up1 = await uc.newPage(); await up1.goto(`https://demo.${DOMAIN}/vstup`); await up1.evaluate(() => { window.name = 's-uvitanim'; });
+      const uc = await b.newContext({ reducedMotion: 'no-preference', locale: 'cs-CZ', ignoreHTTPSErrors: true, viewport: { width: 1200, height: 800 } }); const up1 = await uc.newPage(); await up1.goto(`https://demo.${DOMAIN}/vstup`); await up1.evaluate(() => { window.name = 's-uvitanim'; });
       await Promise.all([up1.waitForNavigation({ waitUntil: 'domcontentloaded' }), up1.locator('button', { hasText: /jako vlastník/ }).first().click()]);
       const uvit = (await up1.textContent('.uvitani p').catch(() => '')).trim(); check(uvit !== '' && !uvit.includes('Dobrý den'), 'po vstupu do ukázky se ukáže název domu, ne pozdrav cizím jménem: ' + uvit);
       await up1.waitForSelector('.uvitani', { state: 'detached', timeout: 5000 }); check(await up1.isVisible('h1'), 'uvítání samo zmizí a je vidět stránka');
