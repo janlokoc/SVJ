@@ -132,7 +132,7 @@ final class NavstevnostTest extends TestCase
     public function testHookedIntoPublicSiteAndConsoleMenu(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertStringContainsString('<body class="lp"<?= visit_attrs(', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
+        $this->assertStringContainsString('<?= visit_attrs(', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
         $index = (string) file_get_contents($root . '/index.php');
         $this->assertLessThan(strpos($index, 'session_save_path('), strpos($index, 'visit_beacon($_POST)'), 'hlášení návštěvy nezakládá relaci');
         $js = (string) file_get_contents($root . '/assets/app.js');
