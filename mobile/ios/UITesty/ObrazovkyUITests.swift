@@ -75,11 +75,37 @@ final class ObrazovkyUITests: XCTestCase {
         XCTAssertTrue(zastupce.waitForExistence(timeout: 10))
         snimek("05-zastupce-na-ikone")
         zastupce.tap()
-        XCTAssertTrue(app.staticTexts["Změnit dům"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["Teď máte otevřený web Ukázkový dům."].exists)
+        XCTAssertTrue(app.staticTexts["Vaše domy"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ukázkový dům' AND label CONTAINS 'Vybraný dům'")).firstMatch.exists)
         snimek("06-zmena-domu")
         app.buttons["Zavřít"].tap()
         XCTAssertTrue(app.webViews.links.firstMatch.waitForExistence(timeout: 10))
+    }
+
+    /// Dva uložené domy: seznam, odebrání a přepnutí jedním klepnutím. Vybraný je dům bez signálu, z něj vede tlačítko Změnit dům.
+    func testPrepnutiMeziDomy() throws {
+        let domy = "SVJ Zahradní 12|" + ukazka + ";SVJ Dlouhá 7|https://dlouha.spolecnyweb.cz;SVJ Lipová 3|https://127.0.0.1:59999"
+        func radek(_ app: XCUIApplication, _ t: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t)).firstMatch }
+        let app = spust(["-testDomy", domy])
+        XCTAssertTrue(app.buttons["Změnit dům"].waitForExistence(timeout: 60))
+        app.buttons["Změnit dům"].tap()
+        XCTAssertTrue(app.staticTexts["Vaše domy"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["Odebrat SVJ Zahradní 12"].exists)
+        XCTAssertFalse(app.buttons["Odebrat SVJ Lipová 3"].exists, "vybraný dům odebrat nejde")
+        snimek("10-vic-domu")
+        try pristupnost(app)
+        app.buttons["Odebrat SVJ Dlouhá 7"].tap()
+        XCTAssertTrue(app.alerts.buttons["Odebrat"].waitForExistence(timeout: 5))
+        snimek("11-odebrat-dum")
+        app.alerts.buttons["Odebrat"].tap()
+        XCTAssertTrue(app.buttons["Odebrat SVJ Dlouhá 7"].waitForNonExistence(timeout: 20))
+        radek(app, "SVJ Zahradní 12").tap()
+        XCTAssertTrue(app.webViews.links.firstMatch.waitForExistence(timeout: 60), "druhý dům se neotevřel")
+        let tmavy = spust(["-testDomy", domy, "-testTmavy", "1"])
+        XCTAssertTrue(tmavy.buttons["Změnit dům"].waitForExistence(timeout: 60))
+        tmavy.buttons["Změnit dům"].tap()
+        XCTAssertTrue(tmavy.staticTexts["Vaše domy"].waitForExistence(timeout: 20))
+        snimek("12-vic-domu-tmavy")
     }
 
     func testBezSignalu() throws {

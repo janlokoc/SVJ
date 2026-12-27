@@ -7,8 +7,8 @@ sealed interface Route {
     /** Dům ještě není vybraný. */
     data object Pick : Route
 
-    /** Otevřít web na celou obrazovku; [remember] = nový dům, který stojí za to si zapamatovat. */
-    data class Open(val url: String, val remember: Boolean = false) : Route
+    /** Otevřít web na celou obrazovku; [remember] = nový dům, který stojí za to si zapamatovat, [select] = uložený dům, na který se přepíná. */
+    data class Open(val url: String, val remember: Boolean = false, val select: House? = null) : Route
 
     /** Adresa pro prohlížeč, ne pro aplikaci (návrat z přihlášení Googlem, soubory vzhledu). */
     data class Browser(val url: String) : Route
@@ -16,17 +16,18 @@ sealed interface Route {
 
 /**
  * Rozhodnutí o příchozím odkazu. Odkaz může poslat kterákoli aplikace v telefonu, proto se otevřou jen adresy služby
- * a vybraného domu; na cokoli jiného se nedívá a otevře se vybraný dům.
+ * a uložených domů; na cokoli jiného se nedívá a otevře se vybraný dům.
  */
 class LinkRouter(serviceUrl: String) {
     private val serviceHost: String = URI(serviceUrl).host
 
-    fun route(link: String?, house: House?): Route {
+    fun route(link: String?, house: House?, houses: List<House> = listOfNotNull(house)): Route {
         val uri = Address.safe(link)
-        if (uri != null && (isService(uri) || house?.contains(uri) == true)) {
+        val owner = uri?.let { u -> house?.takeIf { it.contains(u) } ?: houses.firstOrNull { it.contains(u) } }
+        if (uri != null && (isService(uri) || owner != null)) {
             val url = uri.toString()
             return if (forBrowser(uri)) Route.Browser(url)
-            else Route.Open(url, remember = house == null)
+            else Route.Open(url, remember = house == null && owner == null, select = owner?.takeIf { it.url != house?.url })
         }
         return if (house != null) Route.Open(house.url) else Route.Pick
     }

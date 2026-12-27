@@ -60,12 +60,13 @@ final class AplikaceObalTest extends TestCase
     private function get(string $path, string $ua, string $role = '', ?array $post = null, string $host = 'dum.test.invalid'): array
     {
         if (!self::$server) {
+            // Bez revalidate_freq=0 by server ještě 2 s po writeConfig() četl starou konfiguraci z opcache.
             // Server nesmí nic poslat ven: pošta do /bin/true a denní úlohy (rejstříky, e-maily) jsou pro dnešek hotové.
             q("INSERT INTO settings (`key`, value) VALUES ('last_daily', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [date('Y-m-d')]);
             $s = stream_socket_server('tcp://127.0.0.1:0');
             self::$port = (int) substr(strrchr(stream_socket_get_name($s, false), ':'), 1);
             fclose($s);
-            self::$server = proc_open([PHP_BINARY, '-d', 'sendmail_path=/bin/true', '-S', '127.0.0.1:' . self::$port, 'index.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, self::root());
+            self::$server = proc_open([PHP_BINARY, '-d', 'sendmail_path=/bin/true', '-d', 'opcache.revalidate_freq=0', '-S', '127.0.0.1:' . self::$port, 'index.php'], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, self::root());
             for ($i = 0; $i < 100 && !($c = @fsockopen('127.0.0.1', self::$port, $e1, $e2, 0.2)); $i++) {
                 usleep(50000);
             }
@@ -90,6 +91,18 @@ final class AplikaceObalTest extends TestCase
     private function edition(string $plan, string $until): void
     {
         pq("UPDATE tenants SET billing = 1, plan = ?, paid_until = ?, trial_ends = '' WHERE slug = 'dum'", [$plan, $until]);
+    }
+
+    /** Dům odebraný v aplikaci: požadavek bez přihlášení a bez formulářového tokenu projde, ostatní cesty aplikace ne. */
+    public function testRemovedHouseForgetsPhoneWithoutLogin(): void
+    {
+        $token = str_repeat('ab', 32);
+        apns_register((int) val("SELECT id FROM users WHERE role = 'resident' AND active = 1 LIMIT 1"), $token, 'iPhone');
+        $this->assertSame(422, $this->get('/push/aplikace/odebrat', self::IOS, '', ['token' => 'nesmysl'])[0]);
+        $this->assertNotSame(200, $this->get('/push/aplikace/odhlasit', self::IOS, '', ['token' => $token, 'platform' => 'ios'])[0]);
+        $this->assertSame(1, (int) val('SELECT COUNT(*) FROM apns_devices WHERE token = ?', [$token]));
+        $this->assertSame(200, $this->get('/push/aplikace/odebrat', self::IOS, '', ['token' => $token])[0]);
+        $this->assertSame(0, (int) val('SELECT COUNT(*) FROM apns_devices WHERE token = ?', [$token]));
     }
 
     public function testUserAgent(): void

@@ -82,10 +82,12 @@ Nová verze: zvýšit `MARKETING_VERSION` v `project.yml`. Přípona User-Agentu
 ## Jak aplikace pracuje
 
 - **Důvěryhodné weby** jsou jen služba, `*.spolecnyweb.cz` a uložený dům, vždy přes https. Ostatní adresy se otevírají v okně Safari.
-- **Změna domu:** Nastavení na webu domu → Změnit dům (na iPadu odkaz v patičce), podržení dvěma prsty, nebo podržení ikony aplikace.
+- **Změna domu:** Nastavení na webu domu → Změnit dům (na iPadu odkaz v patičce), podržení dvěma prsty, nebo podržení ikony aplikace. Otevře se seznam
+  uložených domů, přepíná se klepnutím. Přihlášení v ostatních domech zůstává. Konzole provozovatele do aplikace nepatří, otevírá se v prohlížeči.
 - **Upozornění:** ptá se až po přihlášení a jen tam, kde je web nabízí. Token telefonu se posílá na `{dům}/push/aplikace`,
-  při odhlášení, vypnutí a změně domu se odebere přes `/push/aplikace/odhlasit`. Když přihlášení mezitím vypršelo, odebrat ho aplikace nemůže;
-  upozornění pak jde vypnout na webu domu v části Můj účet.
+  při odhlášení a vypnutí se odebere přes `/push/aplikace/odhlasit`. Chodí ze všech uložených domů (název domu je v každém) a klepnutí otevře ten správný.
+  Dům odebraný ze seznamu se odhlásí přes `/push/aplikace/odebrat`, kde místo přihlášení stačí token.
+  Číslo na ikoně je vždy jen z domu, který se ozval naposledy; součet za všechny domy aplikace nezná.
 - **Přihlášení** trvá stejně dlouho jako na webu (nejvýš 12 hodin, rozhoduje server), jen přežije ukončení aplikace na pozadí.
 - **V aplikaci zatím nejde:** přihlášení otiskem prstu nebo obličejem (passkey), propojení účtu s Googlem v části Můj účet, potvrzení hlasu přes Bank iD, napojení banky a čtení uložených stránek bez signálu.
   Místo toho je přihlášení heslem, odkazem z e-mailu nebo přes Google a obrazovka Zkusit znovu.

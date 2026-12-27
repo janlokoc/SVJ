@@ -25,6 +25,9 @@ data class House(val name: String, val url: String) {
         return url + path + (uri.rawQuery?.let { "?$it" } ?: "")
     }
 
+    /** Adresa bez https:// a lomítka na konci, jak ji čte člověk. */
+    val address: String get() = url.removePrefix("https://").trimEnd('/')
+
     companion object {
         /** Dům z odpovědi služby; null, když adresa není bezpečná (cizí schéma, přihlašovací údaje v adrese…). */
         fun of(name: String, url: String): House? {

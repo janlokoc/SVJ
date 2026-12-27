@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Aplikace pro iPhone: přihlášení a odhlášení zařízení k upozorněním (logika v app/ext/apns_lib.php). Formulářový token kontroluje index.php.
+// Aplikace pro iPhone: přihlášení a odhlášení zařízení k upozorněním (logika v app/ext/apns_lib.php). Formulářový token kontroluje index.php (kromě /push/aplikace/odebrat).
 
 $apnsJson = function (array $data, int $code = 200): never {
     http_response_code($code);
@@ -31,5 +31,15 @@ $route('POST', '/push/aplikace/odhlasit', function () use ($apnsJson) {
     if (($_SESSION['apns_token'] ?? '') === $token) {
         unset($_SESSION['apns_token']);
     }
+    $apnsJson(['ok' => true]);
+});
+// Dům odebraný ze seznamu v aplikaci. Přihlášení k němu už mohlo vypršet, proto stačí token telefonu: zná ho jen telefon,
+// Apple a tento web a jde s ním jen vypnout upozornění. Odpověď je vždy stejná, neprozradí, zda tu telefon byl.
+$route('POST', '/push/aplikace/odebrat', function () use ($apnsJson) {
+    $token = apns_token(post('token'));
+    if ($token === '') {
+        $apnsJson(['ok' => false, 'error' => 'Aplikace poslala neplatné údaje pro upozornění.'], 422);
+    }
+    apns_forget($token);
     $apnsJson(['ok' => true]);
 });

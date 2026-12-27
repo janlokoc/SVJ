@@ -23,6 +23,7 @@
             android:src="@mipmap/ic_launcher" />
 
         <TextView
+            android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -33,6 +34,7 @@
             android:textColor="@color/ink" />
 
         <TextView
+            android:id="@+id/intro"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -42,29 +44,27 @@
             android:textColor="@color/muted" />
 
         <LinearLayout
-            android:id="@+id/currentBox"
+            android:id="@+id/housesBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="16dp"
             android:orientation="vertical"
             android:visibility="gone">
 
-            <TextView
-                android:id="@+id/current"
+            <LinearLayout
+                android:id="@+id/houses"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="@color/ink" />
+                android:orientation="vertical" />
 
-            <Button
-                android:id="@+id/back"
-                style="@style/Widget.Material3.Button.TonalButton"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="56dp"
-                android:text="@string/pick_back" />
+                android:layout_marginTop="24dp"
+                android:accessibilityHeading="true"
+                android:text="@string/pick_add"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/ink" />
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout

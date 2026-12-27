@@ -55,6 +55,26 @@ enum Prvky {
         return b
     }
 
+    /// Řádek seznamu: název a pod ním menší popis, zarovnané vlevo. Popisky jsou přes celou šířku a zalamují se, čtečka přečte obojí najednou.
+    static func radek(_ nazev: String, _ popis: String, akce: @escaping () -> Void) -> UIButton {
+        var k = UIButton.Configuration.gray()
+        k.cornerStyle = .large
+        k.background.backgroundColor = .secondarySystemGroupedBackground
+        let b = UIButton(configuration: k, primaryAction: UIAction { _ in akce() })
+        b.accessibilityLabel = nazev + ", " + popis
+        let s = UIStackView(arrangedSubviews: [text(nazev, .headline), text(popis, .subheadline, barva: .tlumeny)])
+        s.axis = .vertical
+        s.spacing = 2
+        s.isUserInteractionEnabled = false
+        s.translatesAutoresizingMaskIntoConstraints = false
+        b.addSubview(s)
+        NSLayoutConstraint.activate([
+            s.topAnchor.constraint(equalTo: b.topAnchor, constant: 12), s.bottomAnchor.constraint(equalTo: b.bottomAnchor, constant: -12),
+            s.leadingAnchor.constraint(equalTo: b.leadingAnchor, constant: 16), s.trailingAnchor.constraint(equalTo: b.trailingAnchor, constant: -16)
+        ])
+        return b
+    }
+
     /// Obsah uprostřed, nejvýš 480 bodů široký, při velkém písmu nebo na šířku se posouvá.
     static func rolovaci(_ prvky: [UIView], v view: UIView, naStred: Bool) -> UIStackView {
         let s = UIStackView(arrangedSubviews: prvky)

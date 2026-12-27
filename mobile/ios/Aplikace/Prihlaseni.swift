@@ -17,18 +17,18 @@ enum Prihlaseni {
         }
         uloha = UIApplication.shared.beginBackgroundTask { konec() }
         let uloziste = WKWebsiteDataStore.default().httpCookieStore
-        let dum = Ulozeno.shared.dum
+        let domy = Ulozeno.shared.domy
         Task { @MainActor in
             for c in await uloziste.allCookies() {
-                if let nova = trvala(c, dum: dum) { await uloziste.setCookie(nova) }
+                if let nova = trvala(c, domy: domy) { await uloziste.setCookie(nova) }
             }
             konec()
         }
     }
 
-    static func trvala(_ c: HTTPCookie, dum: Dum?, ted: Date = Date()) -> HTTPCookie? {
+    static func trvala(_ c: HTTPCookie, domy: [Dum], ted: Date = Date()) -> HTTPCookie? {
         guard c.name == cookie, c.isSessionOnly, c.isSecure,
-              let u = URL(string: "https://" + (c.domain.hasPrefix(".") ? String(c.domain.dropFirst()) : c.domain)), Navigace.duveryhodna(u, dum: dum) else { return nil }
+              let u = URL(string: "https://" + (c.domain.hasPrefix(".") ? String(c.domain.dropFirst()) : c.domain)), Navigace.duveryhodna(u, dum: nil) || domy.contains(where: { Navigace.duveryhodna(u, dum: $0) }) else { return nil }
         var p: [HTTPCookiePropertyKey: Any] = [.name: c.name, .value: c.value, .domain: c.domain, .path: c.path, .secure: "TRUE",
                                               .expires: ted.addingTimeInterval(platnost)]
         if c.isHTTPOnly { p[HTTPCookiePropertyKey("HttpOnly")] = "TRUE" }

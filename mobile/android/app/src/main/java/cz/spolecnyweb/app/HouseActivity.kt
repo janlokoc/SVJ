@@ -20,7 +20,7 @@ class HouseActivity : LauncherActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val link = intent?.takeIf { it.action != Intent.ACTION_MAIN }?.dataString
-        route = LinkRouter(app.serviceUrl).route(link, app.house)
+        route = LinkRouter(app.serviceUrl).route(link, app.house, app.houses)
         // Dál jde jen ověřená adresa; cizí data ani přílohy z příchozího záměru knihovna nedostane.
         val flags = intent?.flags ?: 0
         val target = route
@@ -54,9 +54,10 @@ class HouseActivity : LauncherActivity() {
     override fun createTwaLauncher(): TwaLauncher {
         // Volá se těsně před otevřením webu – i tam, kde telefon celou obrazovku neumí a knihovna aktivitu hned ukončí.
         (route as? Route.Open)?.takeIf { it.remember }?.let { app.remember(it.url) }
+        (route as? Route.Open)?.select?.let { app.house = it }
         app.updateShortcut()
-        // Na celou obrazovku smí zůstat dům (i na vlastní doméně) a web služby, přes který jde přihlášení Googlem.
-        val origins = listOfNotNull(app.house?.url, app.serviceUrl)
+        // Na celou obrazovku smí zůstat každý uložený dům (i na vlastní doméně) a web služby, přes který jde přihlášení Googlem.
+        val origins = (app.houses.map { it.url } + app.serviceUrl)
             .map { it.toUri() }.map { "${it.scheme}://${it.authority}" }.distinct()
         return object : TwaLauncher(this, null as String?, taskId, tokenStore()) {
             override fun launch(

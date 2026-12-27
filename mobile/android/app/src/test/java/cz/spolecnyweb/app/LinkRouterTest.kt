@@ -31,6 +31,15 @@ class LinkRouterTest {
     }
 
     @Test
+    fun `odkaz na jiny ulozeny dum na nej prepne`() {
+        val domy = listOf(demo, vlastni)
+        val link = "https://www.nasdum.cz/dokumenty"
+        assertEquals(Route.Open(link, select = vlastni), router.route(link, demo, domy))
+        assertEquals("vybraný dům zůstává", Route.Open(link), router.route(link, vlastni, domy))
+        assertEquals(Route.Open(demo.url), router.route("https://cizi.example/", demo, domy))
+    }
+
+    @Test
     fun `cizi adresa se nikdy neotevre`() {
         listOf(
             "https://cizi.example/", "https://spolecnyweb.cz.cizi.example/", "https://xspolecnyweb.cz/", "https://demo.spolecnyweb.cz@cizi.example/",
