@@ -57,4 +57,4 @@
   <li><strong>Výbor výsledek zkontroluje a zveřejní.</strong> Každá jednotka má vyúčtování v PDF. Dokud je nezveřejníte, vlastníci nic nevidí.</li>
 </ol>
 <p>Správnost podkladů a způsobu dělení web posoudit neumí a při změně vlastníka během roku vyúčtování nerozdělí. Před prvním zveřejněním proto nechte výsledek zkontrolovat účetní nebo ho porovnejte s minulým rokem.</p>
-<p>Doručení vyúčtování přes web, potvrzení převzetí a námitky jsou ve všech edicích, i ve Zdarma. Nahrajete k nim i vyúčtování, které Vám připravila správcovská firma nebo účetní.</p>
+<p>Doručení vyúčtování přes web, potvrzení převzetí a námitky jsou ve všech edicích, i ve Zdarma. Nahrát můžete i vyúčtování, které Vám připravila správcovská firma nebo účetní.</p>
