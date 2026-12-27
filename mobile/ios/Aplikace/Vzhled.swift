@@ -55,32 +55,23 @@ enum Prvky {
         return b
     }
 
-    /// Řádek seznamu: název a pod ním menší popis, zarovnané vlevo.
+    /// Řádek seznamu: název a pod ním menší popis, zarovnané vlevo. Popisky jsou přes celou šířku a zalamují se, čtečka přečte obojí najednou.
     static func radek(_ nazev: String, _ popis: String, akce: @escaping () -> Void) -> UIButton {
         var k = UIButton.Configuration.gray()
-        k.title = nazev
-        k.subtitle = popis
-        k.titlePadding = 2
-        k.titleAlignment = .leading
         k.cornerStyle = .large
-        k.baseForegroundColor = .label
         k.background.backgroundColor = .secondarySystemGroupedBackground
-        k.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
-        k.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
-            var b = a
-            b.font = UIFont.preferredFont(forTextStyle: .headline)
-            return b
-        }
-        k.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
-            var b = a
-            b.font = UIFont.preferredFont(forTextStyle: .subheadline)
-            b.foregroundColor = .tlumeny
-            return b
-        }
         let b = UIButton(configuration: k, primaryAction: UIAction { _ in akce() })
-        b.contentHorizontalAlignment = .leading
-        b.titleLabel?.adjustsFontForContentSizeCategory = true
-        b.subtitleLabel?.adjustsFontForContentSizeCategory = true
+        b.accessibilityLabel = nazev + ", " + popis
+        let s = UIStackView(arrangedSubviews: [text(nazev, .headline), text(popis, .subheadline, barva: .tlumeny)])
+        s.axis = .vertical
+        s.spacing = 2
+        s.isUserInteractionEnabled = false
+        s.translatesAutoresizingMaskIntoConstraints = false
+        b.addSubview(s)
+        NSLayoutConstraint.activate([
+            s.topAnchor.constraint(equalTo: b.topAnchor, constant: 12), s.bottomAnchor.constraint(equalTo: b.bottomAnchor, constant: -12),
+            s.leadingAnchor.constraint(equalTo: b.leadingAnchor, constant: 16), s.trailingAnchor.constraint(equalTo: b.trailingAnchor, constant: -16)
+        ])
         return b
     }
 
