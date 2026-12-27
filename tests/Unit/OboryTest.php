@@ -197,4 +197,39 @@ final class OboryTest extends TestCase
         $this->assertStringContainsString('Zkušební Zájemce', $html, 'vyplněné údaje po chybě zůstanou');
         $this->assertSame('/spolky', $this->request('test.invalid', '/spolky', $form + ['lead_contact' => 'zajemce@example.cz'])[1]);
     }
+
+    /** Průvodce se nemíchá: seznam pro SVJ má jen články SVJ, stránka oboru jen svoje a bez článků žádný prázdný nadpis. */
+    public function testArticlesAreSplitByObor(): void
+    {
+        foreach (PRUVODCE_OBOR as $slug => $kind) {
+            $this->assertArrayHasKey($slug, PRUVODCE);
+            $this->assertArrayHasKey($kind, OBORY);
+        }
+        $all = pruvodce_poradi();
+        foreach (array_keys(OBORY) as $kind) {
+            $all = array_merge($all, pruvodce_poradi($kind));
+        }
+        $this->assertEqualsCanonicalizing(array_keys(PRUVODCE), $all, 'každý článek je právě v jednom seznamu');
+
+        $map = ['rok-vyboru' => 'honebni'];
+        $this->assertSame(['rok-vyboru'], pruvodce_poradi('honebni', $map));
+        $this->assertNotContains('rok-vyboru', pruvodce_poradi('', $map));
+        $this->assertSame([], pruvodce_poradi('spolek', $map));
+
+        $host = (string) parse_url(platform_url('/'), PHP_URL_HOST);
+        foreach (OBORY as $kind => $o) {
+            [$status, , $html] = $this->request($host, $o['path']);
+            $this->assertSame(200, $status);
+            preg_match_all('~href="[^"]*/pruvodce/([a-z-]+)"~', $html, $m);
+            $this->assertEqualsCanonicalizing(pruvodce_poradi($kind), $m[1], $o['path']);
+            $this->assertSame(pruvodce_poradi($kind) !== [], str_contains($html, 'id="clanky"'));
+            $this->assertStringNotContainsString('Průvodce pro výbory SVJ', $html);
+            $this->assertStringNotContainsString('Zákon a povinnosti', $html);
+        }
+        [$status, , $html] = $this->request($host, '/pruvodce');
+        $this->assertSame(200, $status);
+        foreach (pruvodce_poradi() as $slug) {
+            $this->assertStringContainsString('/pruvodce/' . $slug . '"', $html);
+        }
+    }
 }

@@ -1,15 +1,16 @@
 <?php /* Web služby: jeden článek průvodce. $slug, $a (PRUVODCE); $a[5] = věta, ze kterého předpisu jsou paragrafy bez označení (výchozí občanský zákoník). */
 [$aTitle, $aDesc, $aDate, $aSources, $aRelated] = $a;
+$aObor = pruvodce_obor($slug); [$listPath, $listName] = pruvodce_seznam($aObor);
 $aLaw = $a[5] ?? 'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).';
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $aTitle, 'description' => $aDesc, 'inLanguage' => 'cs',
     'datePublished' => $aDate, 'dateModified' => $aDate, 'url' => platform_url('/pruvodce/' . $slug), 'author' => ['@type' => 'Organization', 'name' => pset('service_name'), 'url' => platform_url('/')],
     'mainEntityOfPage' => platform_url('/pruvodce/' . $slug), 'publisher' => ['@type' => 'Organization', 'name' => pset('service_name')],
     'citation' => array_map(fn($s) => $s[1], $aSources)];
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
-    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Průvodce pro výbory', 'item' => platform_url('/pruvodce')],
+    ['@type' => 'ListItem', 'position' => 1, 'name' => $listName, 'item' => platform_url($listPath)],
     ['@type' => 'ListItem', 'position' => 2, 'name' => $aTitle, 'item' => platform_url('/pruvodce/' . $slug)]]];
 ?>
-<nav class="wrap area-crumbs" aria-label="Kde jste"><a href="<?= url('/pruvodce') ?>">Průvodce pro výbory</a><span aria-hidden="true">›</span><span aria-current="page"><?= e($aTitle) ?></span></nav>
+<nav class="wrap area-crumbs" aria-label="Kde jste"><a href="<?= url($listPath) ?>"><?= e($listName) ?></a><span aria-hidden="true">›</span><span aria-current="page"><?= e($aTitle) ?></span></nav>
 <article class="guide-article">
 <header class="wrap narrow guide-head ds-pruh">
   <h1><?= e($aTitle) ?></h1>
@@ -24,9 +25,9 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
   <aside class="card card-soft guide-sources">
     <h2 class="h3">Zdroje</h2>
     <ul><?php foreach ($aSources as [$sl, $su]): ?><li><a href="<?= e($su) ?>" rel="noopener" target="_blank"><?= e($sl) ?></a></li><?php endforeach ?></ul>
-    <p class="muted">Obecné vysvětlení, ne právní rada. Vždy platí i stanovy Vašeho společenství.</p>
+    <p class="muted">Obecné vysvětlení, ne právní rada. Vždy platí i stanovy <?= $aObor === '' ? 'Vašeho společenství' : 'Vaší organizace' ?>.</p>
   </aside>
   <?php if ($aRelated): ?><p class="actions"><?php foreach ($aRelated as [$rl, $ru]): ?><a class="btn btn-ghost" href="<?= url($ru) ?>"><?= e($rl) ?></a> <?php endforeach ?></p><?php endif ?>
-  <p><a href="<?= url('/pruvodce') ?>">← Další články</a></p>
+  <p><a href="<?= url($listPath) . ($aObor !== '' ? '#clanky' : '') ?>">← Další články</a></p>
 </div>
 </article>

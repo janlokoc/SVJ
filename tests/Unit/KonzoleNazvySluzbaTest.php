@@ -81,8 +81,8 @@ final class KonzoleNazvySluzbaTest extends TestCase
         $this->assertStringNotContainsString('<summary>Průvodce</summary>', $nav);
         preg_match('~<summary>Zákon a povinnosti</summary>\s*<ul>(.*?)</ul>~s', $nav, $law);
         $this->assertNotEmpty($law, 'nabídka Zákon a povinnosti');
-        $this->assertStringContainsString('/pruvodce" aria-current="page">Průvodce pro výbory</a>', $law[1]);
-        $this->assertStringContainsString('/povinnosti-vyboru">Povinnosti a lhůty výboru</a>', $law[1]);
+        $this->assertStringContainsString('/pruvodce" aria-current="page">Průvodce pro výbory SVJ</a>', $law[1]);
+        $this->assertStringContainsString('/povinnosti-vyboru">Povinnosti a lhůty výboru SVJ</a>', $law[1]);
         $this->assertStringContainsString('<details class="is-active"><summary>Zákon a povinnosti</summary>', $nav);
         // Adresy, mapa webu a SEO zůstávají.
         $this->assertArrayHasKey('/pruvodce', PLATFORM_SEO_PAGES);
