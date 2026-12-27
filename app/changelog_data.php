@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.27.4', 'date' => '2026-12-27', 'pending' => true, 'title' => 'Ukázky webu i pro jiné než SVJ', 'image' => ['novinky/ukazky-oboru.jpg', 'Ukázkový web honebního společenstva: seznam členů s výměrou a počtem hlasů.'], 'items' => [
+    ['version' => '2026.12.27.4', 'date' => '2026-12-27', 'title' => 'Ukázky webu i pro jiné než SVJ', 'image' => ['novinky/ukazky-oboru.jpg', 'Ukázkový web honebního společenstva: seznam členů s výměrou a počtem hlasů.'], 'items' => [
         ['new', 'Znáte honební společenstvo, zahrádkáře nebo spolek? V nabídce „Pro koho“ si mohou prohlédnout ukázku webu a nechat nám kontakt. Založit takový web zatím nejde.'],
         ['new', 'Kdo při založení webu zadá IČO honebního společenstva nebo spolku, dostane odkaz na jeho ukázku.'],
     ]],
