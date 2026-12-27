@@ -59,8 +59,64 @@ final class AgentiTest extends TestCase
     public function testLateAgentIsFlagged(): void
     {
         agent_run_add('vydani', 'ok', 'Nic k vydání.');
-        pq("UPDATE agent_runs SET created_at = ? WHERE agent = 'vydani'", [date('Y-m-d H:i:s', time() - 40 * 3600)]);
+        pq("UPDATE agent_runs SET created_at = ? WHERE agent = 'vydani'", [date('Y-m-d H:i:s', time() - 72 * 3600)]);
         $this->assertTrue(agents_overview()['vydani']['late']);
+    }
+
+    /** Hlášení 27. 12. 2026: jeden vynechaný noční běh svítil jako porucha, ráno i každá noční pauza agenta Hlášení. */
+    public function testOneSkippedRunIsNotAnOutage(): void
+    {
+        $missed = fn(string $a, string $last, string $now) => agent_missed_runs(AGENTS[$a], $last, strtotime($now . ' Europe/Prague'));
+        $this->assertSame(1, $missed('stavitel', '2026-12-26 01:14:00', '2026-12-27 16:09'));
+        $this->assertSame(1, $missed('vydani', '2026-12-26 06:37:17', '2026-12-27 16:09'));
+        $this->assertSame(2, $missed('stavitel', '2026-12-26 01:14:00', '2026-12-28 03:14'), 'druhý vynechaný běh už je výpadek');
+        $this->assertSame(1, $missed('stavitel', '2026-12-26 01:14:00', '2026-12-28 02:30'), 'běh může ještě dobíhat');
+        $this->assertSame(0, $missed('hlaseni', '2026-12-26 19:49:13', '2026-12-27 07:48'), 'noční pauza není zpoždění');
+        $this->assertSame(2, $missed('hlaseni', '2026-12-26 19:49:13', '2026-12-27 13:48'));
+        $this->assertSame(0, $missed('pruzkum', '2026-12-21 02:50:00', '2026-12-28 12:00'), 'týdenní agent má den rezervu');
+        $this->assertSame(1, $missed('pruzkum', '2026-12-21 02:50:00', '2026-12-29 03:00'));
+        foreach (AGENTS as $slug => $a) {
+            $this->assertSame($a['dow'] === null ? 2 : 1, $a['misses'], $slug);
+        }
+    }
+
+    /** „Beru na vědomí“ zhasne upozornění u daného běhu, další běh se posuzuje znovu. */
+    public function testAcknowledgedRunStopsAlerting(): void
+    {
+        $id = agent_run_add('stavitel', 'needs_you', 'Čekám na podklad.');
+        $this->assertSame(1, agents_waiting());
+        $this->assertSame(['Agent Stavitel čeká na Vás'], $this->kokpitTitles());
+        $this->assertTrue(agent_run_seen($id));
+        $this->assertFalse(agent_run_seen($id), 'podruhé už ne');
+        $this->assertSame(0, agents_waiting());
+        $this->assertSame([], $this->kokpitTitles());
+        $this->assertNull(agents_overview()['stavitel']['stuck']);
+        $this->assertSame('needs_you', agent_runs('stavitel')[0]['status'], 'záznam se nepřepisuje');
+        $bad = agent_run_add('stavitel', 'problem', 'Testy neprošly.');
+        $this->assertSame(['Agent Stavitel hlásí problém'], $this->kokpitTitles(), 'nový běh upozorní znovu');
+        agent_run_seen($bad);
+        $this->assertSame([], $this->kokpitTitles());
+        $this->assertFalse(agent_run_seen(agent_run_add('stavitel', 'ok', 'Hotovo.')));
+    }
+
+    /** Agent Vydání nečeká, jakmile je o vydání rozhodnuto; otázka bez vydání na stránce zůstane. */
+    public function testDecidedReleaseNoLongerWaits(): void
+    {
+        $id = release_prepare(self::SHA, 'Souhrn', '', 'bez nálezů', '');
+        agent_run_add('vydani', 'needs_you', 'Vydání ke schválení.');
+        $this->assertSame('needs_you', agents_overview()['vydani']['stuck']['kind']);
+        $this->assertSame(1, agents_waiting(), 'vydání se počítá jednou');
+        release_reject($id, '');
+        $this->assertNull(agents_overview()['vydani']['stuck']);
+        $this->assertSame(0, agents_waiting());
+        pq('DELETE FROM agent_releases');
+        $this->assertSame('needs_you', agents_overview()['vydani']['stuck']['kind']);
+    }
+
+    /** Názvy položek o agentech v „Čeká na Vás“ na Přehledu konzole. */
+    private function kokpitTitles(): array
+    {
+        return array_values(array_filter(array_column(konzole_kokpit_items(console_overview()), 'title'), fn($t) => str_starts_with($t, 'Agent ')));
     }
 
     public function testReleaseNeedsFullShaAndSecurityResult(): void
@@ -173,6 +229,7 @@ final class AgentiTest extends TestCase
         $this->assertSame(count(AGENTS), substr_count($html, '<dt>Nedělá</dt>'));
         $st = substr($html, strpos($html, 'id="agent-stavitel"'), strpos($html, 'id="agent-pruzkum"') - strpos($html, 'id="agent-stavitel"'));
         $this->assertStringContainsString('agent-stuck', $st);
+        $this->assertStringContainsString('Beru na vědomí', $st);
         $this->assertStringContainsString('Návrh &lt;i&gt;B&lt;/i&gt; je nejasný.', $st, 'výstup je escapovaný');
         $this->assertStringContainsString('Chybí rozhodnutí o ceně.', $st);
         $this->assertStringNotContainsString('Bez nálezů.', $st, 'běhy jiných agentů se nemíchají');

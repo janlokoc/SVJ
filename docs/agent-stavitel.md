@@ -30,7 +30,8 @@ Běží každou noc ve 01:13. Společná pravidla jsou v `docs/agenti.md` a plat
    přihlášení a lokálně se ověřilo, označit „neověřeno na stagingu“).
 7. `set_proposal_status` `in_progress` s poznámkou: co je hotové, `commit: <plný hash>`, co je ověřeno a co ne.
    Nikdy `done` (to nastaví agent Vydání až po nasazení do produkce).
-8. `report_run` (`ok` + název návrhu, nebo `problem` + co se nepovedlo).
+8. `report_run` (`ok` + název návrhu, nebo `problem` + co se nepovedlo). Není-li co stavět, protože zbylé návrhy čekají na úkoly,
+   které už v Co je potřeba zařídit jsou, je to `ok`, ne `needs_you`.
 
 ## 3. Kdy nestavět
 

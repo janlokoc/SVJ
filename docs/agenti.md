@@ -44,7 +44,8 @@ a `git log origin/<vývojová větev>`, aby nenavazoval na rozdělanou práci ji
    jen na věci z bodu 4, na nejasné priority a na věci, které se bez účtu nebo smlouvy udělat nedají (ty zapíše do
    `app/operator_todo_data.php` podle `CLAUDE.md`).
 8. **Každý běh končí `report_run`** (MCP) s jednou až dvěma větami, co se udělalo; `status`: `ok`, `problem` (něco se
-   nepovedlo) nebo `needs_you` (čeká na rozhodnutí; uvést co). I když nebylo co dělat, běh se zapíše: konzole podle
+   nepovedlo) nebo `needs_you` (čeká na nové rozhodnutí; uvést co). Čekání na věc, která už je
+   v Co je potřeba zařídit nebo na kterou se agent už ptal, je `ok` (do souhrnu jen „čeká na …“): konzole by jinak svítila každý den kvůli témuž. I když nebylo co dělat, běh se zapíše: konzole podle
    toho pozná, že agent žije. Poslední zpráva běhu je krátká: `Nic k rozhodnutí.`, nebo `Potřebuji Vaše rozhodnutí:` a položky.
 9. **Rozpočet:** jeden běh dělá jednu věc pořádně. Co se nestihne, zůstane na příští běh (zapsat do `report_run`).
 
@@ -58,6 +59,7 @@ a napíše jen: „Agent se k webu nedostal – zkontrolujte klíč pro spolecny
 
 ## Co když se něco zasekne
 
-Konzole (Agenti) označí agenta jako „zpožděný“, když neběžel déle, než je obvyklé. Chyba agenta nic nerozbije: agenti
+Konzole (Agenti) označí agenta jako „zpožděný“, když vynechá dva plánované běhy po sobě (týdenní agent jeden). Upozornění
+„čeká na Vás“ a „hlásí problém“ zmizí dalším dobrým během, nebo tlačítkem „Beru na vědomí“. Chyba agenta nic nerozbije: agenti
 pracují na stagingu a do produkce se nic nedostane bez tlačítka. Provozovatel může kdykoli pozastavit kteroukoli úlohu
 v nastavení naplánovaných úloh; ostatní agenti dál fungují.

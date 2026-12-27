@@ -39,6 +39,7 @@ $dt = fn($s) => $s ? e(substr((string) $s, 8, 2) . '. ' . substr((string) $s, 5,
   <?php $badge = function (array $a): string {
       if ($a['never']) { return '<span class="status status-wait">ještě neběžel</span>'; }
       if ($a['late']) { return '<span class="status status-new">zpožděný</span>'; }
+      if ($a['last']['status'] !== 'ok' && !$a['open']) { return '<span class="status status-done">vyřízeno</span>'; }
       return '<span class="status ' . ($a['last']['status'] === 'ok' ? 'status-done' : 'status-wait') . '">' . e(AGENT_RUN_STATUS[$a['last']['status']] ?? $a['last']['status']) . '</span>';
   }; ?>
   <nav class="agent-nav" id="agenti" aria-label="Agenti">
@@ -54,9 +55,15 @@ $dt = fn($s) => $s ? e(substr((string) $s, 8, 2) . '. ' . substr((string) $s, 5,
       <div class="agent-stuck"><strong><?= $a['stuck']['kind'] === 'needs_you' ? 'Čeká na Vás' : ($a['stuck']['kind'] === 'late' ? 'Zpožděný' : 'Na čem se zasekl') ?></strong> <small class="muted"><?= $dt($a['stuck']['at']) ?></small>
         <p><?= e($a['stuck']['text']) ?></p>
         <?php if ($a['stuck']['details'] !== ''): ?><details><summary class="hint">podrobnosti</summary><p class="hint"><?= nl2br(e($a['stuck']['details'])) ?></p></details><?php endif ?>
+        <?php if ($a['open']): ?>
+        <form method="post" action="<?= url('/agenti/videno') ?>" class="actions"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $a['last']['id'] ?>">
+          <button class="btn btn-ghost" type="submit">Beru na vědomí</button>
+          <span class="hint">Upozornění zmizí, záznam zůstane.</span>
+        </form>
+        <?php endif ?>
       </div>
     <?php elseif (!$a['never']): ?>
-      <p class="agent-fine">Nic nevázne. Poslední běh <?= $dt($a['last']['created_at']) ?> skončil v pořádku.</p>
+      <p class="agent-fine">Nic nevázne. Poslední běh <?= $dt($a['last']['created_at']) ?><?= $a['last']['status'] === 'ok' ? ' skončil v pořádku' : ' je vyřízený' ?>.<?= $a['missed'] ? ' Poslední plánovaný běh vynechal; upozorníme Vás, když vynechá i další.' : '' ?></p>
     <?php endif ?>
     <dl class="facts">
       <dt>Dělá</dt><dd><?= e($a['role']) ?></dd>
