@@ -10,8 +10,15 @@
     <string name="pick_scan">Naskenovat QR kód</string>
     <string name="pick_unknown">Neznám adresu</string>
     <string name="pick_unknown_help">Přihlaste se e-mailem a web domu se najde sám. Až se otevře, klepněte dole na „Uložit dům“.</string>
-    <string name="pick_current">Teď používáte: %1$s</string>
-    <string name="pick_back">Zpět na web domu</string>
+    <string name="pick_title_change">Vaše domy</string>
+    <string name="pick_intro_change">Klepnutím dům otevřete.</string>
+    <string name="pick_add">Přidat další dům</string>
+    <string name="house_current">Vybraný dům</string>
+    <string name="house_remove">Odebrat %1$s</string>
+    <string name="house_remove_title">Odebrat %1$s ze seznamu?</string>
+    <string name="house_remove_text">Váš účet na webu domu zůstane. Upozornění z tohoto domu vypnete na jeho webu v části Můj účet.</string>
+    <string name="house_remove_yes">Odebrat</string>
+    <string name="house_remove_no">Ponechat</string>
     <string name="pick_privacy">Ochrana osobních údajů</string>
     <string name="error_empty">Napište adresu webu domu.</string>
     <string name="error_not_found">Takový web domu neznáme. Zkontrolujte adresu, nebo klepněte na „Neznám adresu“.</string>

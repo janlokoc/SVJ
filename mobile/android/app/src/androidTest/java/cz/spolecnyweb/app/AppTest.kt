@@ -96,9 +96,40 @@ class AppTest {
 
         val shortcut = ShortcutManagerCompat.getDynamicShortcuts(context).first { it.id == App.SHORTCUT_CHANGE }
         context.startActivity(shortcut.intent)
-        waitFor(By.text("Teď používáte: Ukázkový dům"))
+        waitFor(By.text("Vaše domy"))
+        waitFor(By.text("Vybraný dům"))
         shot("6-zmena-domu")
     }
+
+    /** Dva uložené domy: přepnutí klepnutím a odebrání toho, který není vybraný. */
+    @Test
+    fun prepnutiMeziDomy() {
+        val prvni = House("SVJ Zahradní 12", "https://demo.spolecnyweb.cz/")
+        val druhy = House("SVJ Lipová 3", "https://lipova.spolecnyweb.cz/")
+        context.app.house = prvni
+        context.app.house = druhy
+        openPicker()
+        waitFor(By.text("SVJ Zahradní 12"))
+        assertNotNull(device.findObject(By.desc("Odebrat SVJ Zahradní 12")))
+        assertNull("vybraný dům odebrat nejde", device.findObject(By.desc("Odebrat SVJ Lipová 3")))
+        shot("7-vic-domu")
+        waitFor(By.text("SVJ Zahradní 12")).click()
+        val until = System.currentTimeMillis() + 10_000
+        while (context.app.house != prvni && System.currentTimeMillis() < until) Thread.sleep(200)
+        assertEquals(prvni, context.app.house)
+        assertEquals(listOf(prvni, druhy), context.app.houses)
+        assertNotNull("web domu se otevřel", device.wait(Until.hasObject(By.pkg(CHROME).depth(0)), 30_000))
+
+        openPicker()
+        waitFor(By.desc("Odebrat SVJ Lipová 3")).click()
+        waitFor(By.text("Odebrat SVJ Lipová 3 ze seznamu?"))
+        shot("8-odebrat-dum")
+        waitFor(By.text("Odebrat")).click()
+        assertTrue(device.wait(Until.gone(By.text("SVJ Lipová 3")), 10_000))
+        assertEquals(listOf(prvni), context.app.houses)
+    }
+
+    private fun openPicker() = context.startActivity(ShortcutManagerCompat.getDynamicShortcuts(context).first { it.id == App.SHORTCUT_CHANGE }.intent)
 
     @Test
     fun odkazyZEmailuPatriAplikaci() {

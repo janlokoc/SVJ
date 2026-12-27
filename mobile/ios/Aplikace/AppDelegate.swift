@@ -8,6 +8,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         #if DEBUG
         if Nastaveni.proTest("testSmazat") != nil { Ulozeno.shared.dum = nil }
         if let t = Nastaveni.proTest("testDum") { Ulozeno.shared.dum = Dum(nazev: "Ukázkový dům", adresa: t) }
+        if let t = Nastaveni.proTest("testDomy") {   // „název|adresa;název|adresa“, vybraný je poslední
+            Ulozeno.shared.dum = nil
+            for p in t.split(separator: ";").map({ $0.split(separator: "|").map(String.init) }) where p.count == 2 { Ulozeno.shared.dum = Dum(nazev: p[0], adresa: p[1]) }
+        }
         #endif
         return true
     }

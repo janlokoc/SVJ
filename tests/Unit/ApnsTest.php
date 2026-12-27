@@ -143,6 +143,30 @@ final class ApnsTest extends TestCase
         $this->assertSame([], apns_devices($a));
     }
 
+    /** Dům odebraný v aplikaci: stačí token telefonu, ostatní telefony zůstanou; bez tokenu ani tabulky se nic nestane. */
+    public function testForgetNeedsOnlyTheToken(): void
+    {
+        [$a] = self::residents();
+        apns_register($a, self::t('aa'), 'iPhone');
+        apns_register($a, self::t('bb'), 'iPad');
+        $_SESSION = [];
+        apns_forget('');
+        apns_forget(self::t('cc'));
+        $this->assertCount(2, apns_devices($a));
+        apns_forget(self::t('aa'));
+        $this->assertNull(self::row(self::t('aa')));
+        $this->assertNotNull(self::row(self::t('bb')));
+    }
+
+    /** Aplikace ukazuje zprávy z více domů, proto je v každé název domu. */
+    public function testPayloadNamesTheHouse(): void
+    {
+        $alert = json_decode(apns_payload(['title' => 'Odstávka vody', 'body' => 'Zítra', 'url' => 'https://x.invalid/'], 1), true)['aps']['alert'];
+        $this->assertSame(['Odstávka vody', site('name'), 'Zítra'], [$alert['title'], $alert['subtitle'], $alert['body']]);
+        $alert = json_decode(apns_payload(['title' => site('name'), 'body' => 'Zítra', 'url' => 'https://x.invalid/'], 1), true)['aps']['alert'];
+        $this->assertArrayNotHasKey('subtitle', $alert, 'název domu se neopakuje');
+    }
+
     public function testMessageHeadersSignatureAndBadge(): void
     {
         $this->apns();
@@ -154,7 +178,7 @@ final class ApnsTest extends TestCase
         $this->assertSame(2, push_notify([$a], 'Náš dům', 'Teče voda', '/zavady#z5') + push_notify([$a], 'Náš dům', 'Podruhé'));
         [$m, $second] = $this->sent;
         $this->assertSame('https://api.push.apple.com/3/device/' . self::t('aa'), $m['url']);
-        $this->assertSame(['aps' => ['alert' => ['title' => 'Náš dům', 'body' => 'Teče voda'], 'badge' => 5, 'sound' => 'default'], 'url' => absolute_url('/zavady#z5')], $m['body']);
+        $this->assertSame(['aps' => ['alert' => ['title' => 'Náš dům', 'subtitle' => site('name'), 'body' => 'Teče voda'], 'badge' => 5, 'sound' => 'default'], 'url' => absolute_url('/zavady#z5')], $m['body']);
         $this->assertSame(6, $second['body']['aps']['badge'], 'každé upozornění přičte jedničku');
         $h = $m['headers'];
         $this->assertSame(['cz.spolecnyweb.app', 'alert', '10'], [$h['apns-topic'], $h['apns-push-type'], $h['apns-priority']]);

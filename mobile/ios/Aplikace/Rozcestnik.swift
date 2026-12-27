@@ -73,10 +73,9 @@ final class Rozcestnik {
         ukaz(dum, url: url)
     }
 
-    /// Starý dům přestane posílat upozornění do tohoto telefonu.
+    /// Předchozí dům zůstává uložený, přihlášený a dál posílá upozornění; jen už není na obrazovce.
     private func opust(novy: Dum) {
-        guard let web, let stary = Ulozeno.shared.dum, stary.url != novy.url else { return }
-        Task { await Upozorneni.shared.odeberZ(web, dum: stary) }
+        if let stary = Ulozeno.shared.dum, stary.url != novy.url { Upozorneni.shared.zmenaDomu() }
     }
 
     func otevri(_ url: URL, zUpozorneni: Bool) {
@@ -84,10 +83,15 @@ final class Rozcestnik {
         guard url.scheme?.lowercased() == "https", Navigace.smiZvenci(url) else { return }
         let dum = Ulozeno.shared.dum
         if let dum, dum.obsahuje(url) { naStranku(dum, url); return }
+        // Upozornění a odkazy z ostatních uložených domů: rovnou se přepne, člověk na ně klepl sám.
+        if let jiny = Ulozeno.shared.domy.first(where: { $0.obsahuje(url) }) { vybrano(jiny, url: url); return }
         Task {
             // Dům mohl mezitím dostat vlastní doménu: služba řekne, na jaké adrese je teď.
-            if let dum, case .success(let ted) = await HledaniDomu().najdi(dum.url.absoluteString), ted.url != dum.url, ted.obsahuje(url) {
-                self.naStranku(ted, url)
+            for stary in Ulozeno.shared.domy {
+                guard case .success(let ted) = await HledaniDomu().najdi(stary.url.absoluteString), ted.url != stary.url, ted.obsahuje(url) else { continue }
+                let vybrany = stary.url == Ulozeno.shared.dum?.url
+                Ulozeno.shared.presun(stary, na: ted)
+                if vybrany { self.naStranku(ted, url) } else { self.vybrano(ted, url: url) }
                 return
             }
             guard Navigace.duveryhodna(url, dum: dum) else { return }
@@ -97,6 +101,7 @@ final class Rozcestnik {
             }
             let cil = Navigace.prenes(url, na: novy)
             guard let dum, dum.url != novy.url else { self.naStranku(novy, cil); return }
+            if Ulozeno.shared.domy.contains(where: { $0.url == novy.url }) { self.vybrano(novy, url: cil); return }
             let a = UIAlertController(title: "Odkaz patří jinému domu", message: "Teď máte v aplikaci \(dum.nazev). Přejít na web \(novy.nazev)?", preferredStyle: .alert)
             a.addAction(UIAlertAction(title: "Přejít", style: .default) { _ in self.vybrano(novy, url: cil) })
             a.addAction(UIAlertAction(title: "Zůstat", style: .cancel))

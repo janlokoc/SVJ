@@ -148,7 +148,7 @@ final class VerejneBezRelaceTest extends TestCase
         $root = dirname(__DIR__, 2);
         $index = (string) file_get_contents($root . '/index.php');
         $this->assertMatchesRegularExpression('~if \(\$METHOD === \'POST\' && \$PATH !== \'/sso/callback/apple\'\) \{[^}]*check_csrf\(\);\s*\}\s*\$GLOBALS\[\'IS_PLATFORM\'\] = true;\s*require __DIR__ \. \'/app/platform\.php\';~', $index);
-        $this->assertStringContainsString("if (\$METHOD === 'POST' && !\$machinePath && \$PATH !== '/sso/callback/apple') {\n    check_csrf();", $index);
+        $this->assertStringContainsString("if (\$METHOD === 'POST' && !\$machinePath && \$PATH !== '/sso/callback/apple' && \$PATH !== '/push/aplikace/odebrat') {   // odebrání telefonu ověřuje jeho token (routes_apns.php)\n    check_csrf();", $index);
         $this->assertLessThan(strpos($index, "require __DIR__ . '/app/platform.php'"), strpos($index, 'session_lazy_ok('), 'o relaci se rozhoduje před obsluhou');
         foreach (['platform/login_sites', 'platform/signup', 'platform/partner_request', 'platform/_integrations', 'platform/_feature', 'reports/_form'] as $v) {
             $this->assertStringContainsString('csrf_field', (string) file_get_contents($root . '/app/views/' . $v . '.php'), $v);

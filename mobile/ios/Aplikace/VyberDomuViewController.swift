@@ -1,12 +1,13 @@
 import UIKit
 
-/// Úvodní obrazovka: adresa webu domu, čtečka QR kódu, nebo přihlášení e-mailem na webu služby.
+/// Úvodní obrazovka: adresa webu domu, čtečka QR kódu, nebo přihlášení e-mailem na webu služby. Při změně domu je nahoře seznam uložených domů.
 final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
     private let zpet: Bool
     private let pole = UITextField()
     private let chyba = Prvky.text("", .callout, barva: .chybova)
     private lazy var pokracovat = Prvky.tlacitko("Pokračovat", hlavni: true) { [weak self] in self?.odesli() }
     private var hledani: Task<Void, Never>?
+    private let seznam = UIStackView()
 
     init(zpet: Bool) {
         self.zpet = zpet
@@ -22,11 +23,16 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
             navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Zavřít", primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
         }
 
-        let nadpis = Prvky.text(zpet ? "Změnit dům" : "Vítejte doma", .largeTitle, tucne: true)
+        let nadpis = Prvky.text(zpet ? "Vaše domy" : "Vítejte doma", .largeTitle, tucne: true)
         nadpis.accessibilityTraits = .header
-        let popis = Prvky.text(zpet ? "Teď máte otevřený web \(Ulozeno.shared.dum?.nazev ?? "")." : "Otevřete si web svého domu. Adresu najdete na plakátu ve vchodu nebo v pozvánce od výboru.",
+        let popis = Prvky.text(zpet ? "Klepnutím dům otevřete." : "Otevřete si web svého domu. Adresu najdete na plakátu ve vchodu nebo v pozvánce od výboru.",
                                .body, barva: .tlumeny)
         let stitek = Prvky.text("Adresa webu domu", .subheadline, tucne: true)
+        let dalsi = Prvky.text("Přidat další dům", .title2, tucne: true)
+        dalsi.accessibilityTraits = .header
+        seznam.axis = .vertical
+        seznam.spacing = 8
+        ukazDomy()
 
         pole.placeholder = "vas-dum." + Nastaveni.domena
         pole.accessibilityLabel = "Adresa webu domu"
@@ -60,14 +66,59 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
         }
         let vysvetleni = Prvky.text("Bez adresy se přihlásíte e-mailem a heslem a web Vašeho domu se otevře sám.", .footnote, barva: .tlumeny)
 
-        let s = Prvky.rolovaci([nadpis, popis, stitek, pole, chyba, pokracovat, nebo, qr, kde, nevim, vysvetleni], v: view, naStred: false)
-        s.setCustomSpacing(28, after: popis)
+        let s = Prvky.rolovaci([nadpis, popis] + (zpet ? [seznam, dalsi] : []) + [stitek, pole, chyba, pokracovat, nebo, qr, kde, nevim, vysvetleni], v: view, naStred: false)
+        s.setCustomSpacing(zpet ? 16 : 28, after: popis)
+        s.setCustomSpacing(32, after: seznam)
         s.setCustomSpacing(8, after: stitek)
         s.setCustomSpacing(8, after: qr)
         s.setCustomSpacing(20, after: kde)
         s.setCustomSpacing(8, after: nevim)
         okraj()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (v: VyberDomuViewController, _: UITraitCollection) in v.okraj() }
+    }
+
+    // MARK: Uložené domy
+
+    private func ukazDomy() {
+        seznam.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let vybrany = Ulozeno.shared.dum?.url
+        Ulozeno.shared.domy.forEach { seznam.addArrangedSubview(radek($0, vybrany: $0.url == vybrany)) }
+    }
+
+    private func radek(_ dum: Dum, vybrany: Bool) -> UIView {
+        let otevrit = Prvky.radek(dum.nazev, vybrany ? "Vybraný dům · " + dum.popis : dum.popis) { [weak self] in
+            if vybrany { self?.dismiss(animated: true) } else { Rozcestnik.shared.vybrano(dum, url: nil) }
+        }
+        if vybrany { otevrit.accessibilityTraits.insert(.selected) }
+        let r = UIStackView(arrangedSubviews: [otevrit])
+        r.spacing = 4
+        guard !vybrany else { return r }
+        let pryc = UIButton(configuration: .plain(), primaryAction: UIAction { [weak self] _ in self?.zeptejSe(dum) })
+        pryc.configuration?.image = UIImage(systemName: "xmark")
+        pryc.configuration?.baseForegroundColor = .tlumeny
+        pryc.accessibilityLabel = "Odebrat \(dum.nazev)"
+        pryc.widthAnchor.constraint(equalToConstant: 48).isActive = true
+        pryc.heightAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
+        r.addArrangedSubview(pryc)
+        return r
+    }
+
+    private func zeptejSe(_ dum: Dum) {
+        let a = UIAlertController(title: "Odebrat \(dum.nazev) ze seznamu?", message: "Váš účet na webu domu zůstane. Upozornění z něj do tohoto telefonu přestanou chodit.", preferredStyle: .alert)
+        a.addAction(UIAlertAction(title: "Ponechat", style: .cancel))
+        a.addAction(UIAlertAction(title: "Odebrat", style: .destructive) { [weak self] _ in
+            Task {
+                guard await Upozorneni.shared.odeberTelefon(dum) else {
+                    let e = UIAlertController(title: "Dům se nepodařilo odebrat", message: "Zkontrolujte připojení k internetu a zkuste to znovu.", preferredStyle: .alert)
+                    e.addAction(UIAlertAction(title: "Rozumím", style: .default))
+                    self?.present(e, animated: true)
+                    return
+                }
+                Ulozeno.shared.odeber(dum)
+                self?.ukazDomy()
+            }
+        })
+        present(a, animated: true)
     }
 
     private func okraj() {

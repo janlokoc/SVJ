@@ -372,7 +372,7 @@ $machinePath = (bool) preg_match('~^/api/odecty(/[a-f0-9]{40})?$~', $PATH) || (d
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS' && $machinePath && function_exists('api_preflight')) {
     api_preflight();
 }
-if ($METHOD === 'POST' && !$machinePath && $PATH !== '/sso/callback/apple') {
+if ($METHOD === 'POST' && !$machinePath && $PATH !== '/sso/callback/apple' && $PATH !== '/push/aplikace/odebrat') {   // odebrání telefonu ověřuje jeho token (routes_apns.php)
     check_csrf();
     unset($_SESSION['kokpit_bell']);   // po každém uložení se čísla v menu spočítají znovu, ne až za tři minuty
 }

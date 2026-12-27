@@ -2,6 +2,7 @@ import UIKit
 import UserNotifications
 
 /// Upozornění do telefonu: souhlas, token od Applu a jeho zápis na web domu (POST {dům}/push/aplikace, odhlášení /push/aplikace/odhlasit).
+/// Zapsaný může být telefon u více domů najednou; stav na obrazovce patří vždy tomu, který je otevřený.
 @MainActor
 final class Upozorneni {
     static let shared = Upozorneni()
@@ -95,6 +96,7 @@ final class Upozorneni {
 
     func prisel(token d: Data) {
         token = Self.hex(d)
+        ulozeno.token = token
         Task { await zapis() }
     }
 
@@ -139,12 +141,28 @@ final class Upozorneni {
         cislo(0)
     }
 
-    /// Změna domu: starý dům se odebere ještě v jeho stránce, pokud je tam člověk přihlášený.
-    func odeberZ(_ web: WebViewController, dum: Dum) async {
-        let prihlaseny = ucet > 0
-        odhlaseno()
-        guard let token, prihlaseny else { return }
-        _ = await web.posli(dum.adresa("/push/aplikace/odhlasit"), pole(token))
+    /// Přepnutí na jiný dům: zápis u předchozího zůstává, číslo na ikoně srovná nová stránka.
+    func zmenaDomu() {
+        zapsanoJako = nil
+        ucet = 0
+        web = nil
+    }
+
+    /// Dům odebraný ze seznamu přestane do telefonu posílat. Přihlášení k němu není potřeba, stačí token. Vrací false, když web neodpověděl.
+    func odeberTelefon(_ dum: Dum) async -> Bool {
+        guard let token = token ?? ulozeno.token else { return true }
+        let r = Self.odebrani(dum, token: token)
+        guard let (_, o) = try? await URLSession(configuration: .ephemeral).data(for: r), let stav = (o as? HTTPURLResponse)?.statusCode else { return false }
+        return stav == 200 || stav == 404 || stav == 410   // web domu už neexistuje
+    }
+
+    nonisolated static func odebrani(_ dum: Dum, token: String) -> URLRequest {
+        var r = URLRequest(url: dum.adresa("/push/aplikace/odebrat"), timeoutInterval: 15)
+        r.httpMethod = "POST"
+        r.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        r.setValue(Nastaveni.userAgent, forHTTPHeaderField: "User-Agent")
+        r.httpBody = Data("token=\(token)".utf8)
+        return r
     }
 
     func cislo(_ n: Int) {

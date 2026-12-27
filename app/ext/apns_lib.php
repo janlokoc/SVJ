@@ -94,6 +94,13 @@ function apns_unregister(int $userId, ?string $token = null): void
     }
     $token === null ? q('DELETE FROM apns_devices WHERE user_id = ?', [$userId]) : q('DELETE FROM apns_devices WHERE user_id = ? AND token = ?', [$userId, $token]);
 }
+/** Zapomene telefon podle tokenu, bez ohledu na účet (dům odebraný v aplikaci). */
+function apns_forget(string $token): void
+{
+    if ($token !== '' && apns_rows('SELECT 1 FROM apns_devices WHERE token = ?', [$token])) {
+        q('DELETE FROM apns_devices WHERE token = ?', [$token]);
+    }
+}
 /**
  * Odhlášení z webu v aplikaci: na telefon, kde se člověk odhlásil, zprávy z domu chodit nemají. Platí i pro klepnutí
  * na Odhlásit po automatickém odhlášení (index.php nechá token v EXPIRED_APNS); samotné automatické odhlášení nic nevypíná.
@@ -178,7 +185,10 @@ function apns_jwt(array $cfg, ?int $now = null): string
 /** Zpráva pro jedno zařízení, vždy do 4 096 bajtů: nejdřív se vypustí dlouhý odkaz, pak se zkrátí text. */
 function apns_payload(array $msg, int $badge): string
 {
-    $enc = fn(string $body, string $url) => (string) json_encode(['aps' => ['alert' => ['title' => (string) $msg['title'], 'body' => $body], 'badge' => $badge, 'sound' => 'default'], 'url' => $url],
+    // Aplikace dostává zprávy ze všech uložených domů, musí být vidět, z kterého; většina zpráv má název domu už v nadpisu.
+    $name = mb_substr((string) site('name'), 0, 80);
+    $house = $name === '' || str_contains((string) $msg['title'], $name) ? [] : ['subtitle' => $name];
+    $enc = fn(string $body, string $url) => (string) json_encode(['aps' => ['alert' => ['title' => (string) $msg['title'], ...$house, 'body' => $body], 'badge' => $badge, 'sound' => 'default'], 'url' => $url],
         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     $body = (string) $msg['body'];
     $url = (string) $msg['url'];

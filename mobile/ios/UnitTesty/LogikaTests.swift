@@ -48,6 +48,37 @@ final class LogikaTests: XCTestCase {
         XCTAssertNil(z.dum)
     }
 
+    func testVicDomu() throws {
+        let d = UserDefaults(suiteName: "testy-domy")!
+        d.removePersistentDomain(forName: "testy-domy")
+        let z = Ulozeno(d)
+        XCTAssertEqual(z.domy, [])
+        z.dum = zkratka
+        z.dum = vlastni
+        XCTAssertEqual(z.domy, [zkratka, vlastni])
+        let prejmenovany = try XCTUnwrap(Dum(nazev: "Nový název", adresa: "https://demo.spolecnyweb.cz"))
+        z.dum = prejmenovany
+        XCTAssertEqual(z.domy, [prejmenovany, vlastni], "tentýž web jen jednou, s novým názvem")
+        z.odeber(prejmenovany)
+        XCTAssertEqual(z.domy.count, 2, "vybraný dům odebrat nejde")
+        z.odeber(vlastni)
+        XCTAssertEqual(z.domy, [prejmenovany])
+        z.setVypnuto(prejmenovany, true)
+        z.presun(prejmenovany, na: vlastni)
+        XCTAssertEqual(z.domy, [vlastni])
+        XCTAssertEqual(z.dum, vlastni)
+        XCTAssertTrue(z.vypnuto(vlastni), "vypnutá upozornění zůstanou vypnutá i na nové adrese")
+        z.dum = nil
+        XCTAssertEqual(z.domy, [])
+    }
+
+    func testOdebraniTelefonuBezPrihlaseni() {
+        let r = Upozorneni.odebrani(vCeste, token: token)
+        XCTAssertEqual(r.url?.absoluteString, "https://staging.spolecnyweb.cz/demo/push/aplikace/odebrat")
+        XCTAssertEqual(r.httpMethod, "POST")
+        XCTAssertEqual(r.httpBody, Data("token=\(token)".utf8))
+    }
+
     // MARK: Důvěryhodné adresy
 
     func testDuveryhodne() {
@@ -224,14 +255,16 @@ final class LogikaTests: XCTestCase {
             return HTTPCookie(properties: p)!
         }
         let ted = Date(timeIntervalSince1970: 1_800_000_000)
-        let n = try XCTUnwrap(Prihlaseni.trvala(c("svj_session", "demo.spolecnyweb.cz"), dum: nil, ted: ted))
+        let n = try XCTUnwrap(Prihlaseni.trvala(c("svj_session", "demo.spolecnyweb.cz"), domy: [], ted: ted))
         XCTAssertEqual(n.expiresDate, ted.addingTimeInterval(43_200))
         XCTAssertTrue(n.isHTTPOnly)
         XCTAssertTrue(n.isSecure)
         XCTAssertEqual(n.value, "abc")
-        XCTAssertNil(Prihlaseni.trvala(c("jina", "demo.spolecnyweb.cz"), dum: nil))
-        XCTAssertNil(Prihlaseni.trvala(c("svj_session", "example.com"), dum: nil))
-        XCTAssertNil(Prihlaseni.trvala(c("svj_session", "demo.spolecnyweb.cz", konec: .distantFuture), dum: nil))
+        XCTAssertNil(Prihlaseni.trvala(c("jina", "demo.spolecnyweb.cz"), domy: []))
+        XCTAssertNil(Prihlaseni.trvala(c("svj_session", "example.com"), domy: []))
+        XCTAssertNil(Prihlaseni.trvala(c("svj_session", "demo.spolecnyweb.cz", konec: .distantFuture), domy: []))
+        XCTAssertNil(Prihlaseni.trvala(c("svj_session", "www.dum.example"), domy: [zkratka]))
+        XCTAssertNotNil(Prihlaseni.trvala(c("svj_session", "www.dum.example"), domy: [zkratka, vlastni]), "přihlášení drží ve všech uložených domech")
     }
 
     func testBalicek() throws {

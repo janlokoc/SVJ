@@ -14,10 +14,12 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import cz.spolecnyweb.app.databinding.ActivityPickHouseBinding
+import cz.spolecnyweb.app.databinding.ItemHouseBinding
 
 /** Probíhající hledání; přežije otočení telefonu i přepnutí tmavého režimu, takže se odpověď služby neztratí. */
 class PickHouseModel : ViewModel() {
@@ -32,7 +34,7 @@ class PickHouseModel : ViewModel() {
     }
 }
 
-/** Výběr domu: adresa, QR kód z plakátu, nebo přihlášení e-mailem na webu služby. Stejná obrazovka slouží ke změně domu. */
+/** Výběr domu: adresa, QR kód z plakátu, nebo přihlášení e-mailem na webu služby. S uloženými domy je nahoře jejich seznam. */
 class PickHouseActivity : AppCompatActivity() {
     private lateinit var ui: ActivityPickHouseBinding
     private val model: PickHouseModel by lazy { ViewModelProvider(this)[PickHouseModel::class.java] }
@@ -58,7 +60,6 @@ class PickHouseActivity : AppCompatActivity() {
         ui.scan.setOnClickListener { scan() }
         ui.unknown.setOnClickListener { Browser.openLogin(this, "${app.serviceUrl}/prihlaseni") }
         ui.privacy.setOnClickListener { Browser.open(this, "${app.serviceUrl}/ochrana-udaju") }
-        ui.back.setOnClickListener { app.house?.let { openHouse(it.url) } }
 
         model.search.observe(this) { search -> search?.let(::show) }
         if (savedInstanceState == null) save(intent)
@@ -66,9 +67,43 @@ class PickHouseActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        val house = app.house
-        ui.currentBox.visibility = if (house == null) View.GONE else View.VISIBLE
-        ui.current.text = house?.let { getString(R.string.pick_current, it.name) }
+        showHouses()
+    }
+
+    /** Seznam uložených domů: klepnutím se přepne, křížkem odebere. Otevřený dům má popisek a odebrat nejde. */
+    private fun showHouses() {
+        val houses = app.houses
+        val current = app.house?.url
+        val any = houses.isNotEmpty()
+        ui.housesBox.visibility = if (any) View.VISIBLE else View.GONE
+        ui.title.setText(if (any) R.string.pick_title_change else R.string.pick_title)
+        ui.intro.setText(if (any) R.string.pick_intro_change else R.string.pick_intro)
+        ui.houses.removeAllViews()
+        houses.forEach { house ->
+            val row = ItemHouseBinding.inflate(layoutInflater, ui.houses, true)
+            row.name.text = house.name
+            row.address.text = house.address
+            row.current.visibility = if (house.url == current) View.VISIBLE else View.GONE
+            row.open.setOnClickListener {
+                app.house = house
+                openHouse(house.url)
+            }
+            row.remove.visibility = if (house.url == current) View.GONE else View.VISIBLE
+            row.remove.contentDescription = getString(R.string.house_remove, house.name)
+            row.remove.setOnClickListener { askRemove(house) }
+        }
+    }
+
+    private fun askRemove(house: House) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.house_remove_title, house.name))
+            .setMessage(R.string.house_remove_text)
+            .setNegativeButton(R.string.house_remove_no, null)
+            .setPositiveButton(R.string.house_remove_yes) { _, _ ->
+                app.forget(house)
+                showHouses()
+            }
+            .show()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -122,7 +157,7 @@ class PickHouseActivity : AppCompatActivity() {
     private fun busy(on: Boolean) {
         ui.addressBox.error = null
         ui.progress.visibility = if (on) View.VISIBLE else View.INVISIBLE
-        listOf(ui.go, ui.scan, ui.unknown, ui.address, ui.back).forEach { it.isEnabled = !on }
+        listOf(ui.go, ui.scan, ui.unknown, ui.address).forEach { it.isEnabled = !on }
     }
 
     private fun openHouse(url: String) {

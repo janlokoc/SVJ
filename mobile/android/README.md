@@ -7,7 +7,8 @@ na celou obrazovku přes Trusted Web Activity – stránky, přihlášení i upo
 
 - **Výběr domu:** adresa nebo zkratka, QR kód z plakátu nebo z webu domu, nebo „Neznám adresu“ (přihlášení e-mailem na webu služby a lišta „Uložit dům“).
   Dům vždy potvrdí služba (`POST /aplikace/najit`). Posílá se jen zkratka nebo úvodní adresa, nikdy celý odkaz s přihlašovacím kódem.
-- **Změna domu:** dlouhý stisk ikony → Změnit dům.
+- **Víc domů:** dlouhý stisk ikony → Změnit dům otevře seznam uložených domů, přepíná se klepnutím. Upozornění povoluje člověk na webu
+  každého domu zvlášť a přepnutí je nemění. Konzole provozovatele do aplikace nepatří, její odkazy se otevřou v prohlížeči.
 - **Odkazy z e-mailů** na `spolecnyweb.cz` a `*.spolecnyweb.cz` se otevírají v aplikaci. Weby na vlastní doméně se z e-mailu
   otevřou v prohlížeči; v aplikaci fungují po výběru domu.
 - **Upozornění** webu zobrazuje aplikace pod svým jménem.
@@ -60,5 +61,5 @@ stejně jako web; zda se mají skrýt jako v aplikaci pro iPhone, rozhodne provo
 
 ## Pro formulář o datech v Google Play
 
-Aplikace sama ukládá jen název a adresu vybraného domu v telefonu a službě posílá zkratku nebo adresu domu. Nemá reklamu ani měření.
+Aplikace sama ukládá jen názvy a adresy uložených domů v telefonu a službě posílá zkratku nebo adresu domu. Nemá reklamu ani měření.
 Čtečka QR je ze Služeb Google Play (ML Kit); co sbírá ona, popisuje Google v dokumentaci ML Kit.

@@ -11,7 +11,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import java.util.concurrent.Executors
 
-/** Uložený dům a spojení se službou; jediný stav, který aplikace drží. */
+/** Uložené domy a spojení se službou; jediný stav, který aplikace drží. */
 class App : Application() {
     private val background = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -20,14 +20,26 @@ class App : Application() {
     /** Adresa služby (BuildConfig); test ji nahrazuje místním serverem. */
     var serviceUrl: String = BuildConfig.SERVICE_URL
 
+    /** Všechny domy, které člověk v aplikaci otevřel; mezi nimi přepíná bez zadávání adresy. */
+    val houses: List<House>
+        get() = Houses.fromJson(prefs.getString("houses", null)).let { list -> house?.let { Houses.with(list, it) } ?: list }
+
+    /** Dům, který se otevře po spuštění. Vybraný dům se vždy přidá i do [houses]; null smaže vše. */
     var house: House?
         get() = prefs.getString("url", null)?.let { House.of(prefs.getString("name", "").orEmpty(), it) }
         set(value) {
             prefs.edit(commit = true) {
-                if (value == null) clear() else putString("name", value.name).putString("url", value.url)
+                if (value == null) clear() else {
+                    putString("houses", Houses.toJson(Houses.with(houses, value))).putString("name", value.name).putString("url", value.url)
+                }
             }
             updateShortcut()
         }
+
+    /** Odebere dům ze seznamu; vybraný dům odebrat nejde. */
+    fun forget(value: House) {
+        if (value.url != house?.url) prefs.edit(commit = true) { putString("houses", Houses.toJson(Houses.without(houses, value))) }
+    }
 
     fun find(input: String, done: (Found) -> Unit) {
         val finder = HouseFinder(serviceUrl, "SpolecnyWebApp/${BuildConfig.VERSION_NAME} (android)")
