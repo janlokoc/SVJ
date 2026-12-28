@@ -365,10 +365,68 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(+sql(`SELECT COUNT(*) FROM opr_offer_docs WHERE repair_id = ${id}`) === 0, 'oprava smazaná i s nabídkami');
     };
 
+    // ---------- Dopisy poštou ----------
+    // Samostatná funkce (OVERIT_ONLY=dopisy-postou); shromáždění, vyúčtování i dopisy na konci smaže.
+    const overitDopisy = async () => {
+      begin('dopisy-postou', 'Místo České pošty odpovídá místní server ve tvaru odpovědí jejího zkušebního prostředí. Skutečný tisk, doručení a účet u pošty tím ověřené nejsou. Odkaz na sledování zásilky vede na web pošty, běh ho neotevírá.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }); const got = []; let reject = '';
+      const credit = () => Number(psql("SELECT COALESCE(SUM(delta_h), 0) FROM credit_ledger WHERE tenant = 'dum'")); const led = psql("SELECT COALESCE(MAX(id), 0) FROM credit_ledger");
+      const posta = http.createServer((req, res) => { const parts = []; req.on('data', (c) => parts.push(c)); req.on('end', () => { const body = Buffer.concat(parts).toString('utf8');
+        if (req.url.endsWith('/podlist.php')) { res.writeHead(200, { 'Content-Type': 'application/pdf' }); return res.end('%PDF-1.4\n% podaci listek'); }
+        const tag = (t) => (new RegExp(`<${t}>([^<]*)`).exec(body) || [])[1] || ''; got.push({ name: tag('adrosoba'), type: tag('typvyplatneho'), from: tag('odsulice') + ' ' + tag('odspsc'), body });
+        const bad = reject !== '' && tag('adrosoba') === reject; res.writeHead(bad ? 400 : 200, { 'Content-Type': 'text/xml; charset=utf-8' });
+        res.end(bad ? '<zakazka><chyby stav="1"><prenos stav="1"><chyba kod="-28"><popis>PSČ není validní</popis></chyba></prenos></chyby><kod_objednavky></kod_objednavky></zakazka>'
+          : `<zakazka><chyby stav="0"></chyby><kod_objednavky>zk_${got.length}</kod_objednavky><podaci_cislo>${tag('typvyplatneho') === '100195' ? '' : 'RR27005609' + (10 + got.length) + 'F'}</podaci_cislo><datum_podani>${day(0)}</datum_podani></zakazka>`); }); });
+      await new Promise((ok) => posta.listen(0, '127.0.0.1', ok));
+      const before = psql("SELECT COALESCE((SELECT value FROM platform_settings WHERE key = 'beta_dopisy'), 'off')"); const addr = sql("SELECT value FROM settings WHERE key = 'address'");
+      check((await admin.goto(T + '/admin/dopisy')).status() === 404, 'bez účtu u pošty stránka není');
+      setCfg('dopisonline', { user: 'zkouska', password: 'zkouska', url: `http://127.0.0.1:${posta.address().port}` }); pset('beta_dopisy', 'on');
+      await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '1000'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
+      // Dvě jednotky bez e-mailu vlastníka: jedna s úplnou adresou, druhá bez ní.
+      const free = sql("SELECT group_concat(id, ';') FROM (SELECT id FROM units WHERE id NOT IN (SELECT uu.unit_id FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE u.kind = 'owner' AND u.active = 1 AND u.email <> '') ORDER BY id)").split(';').filter(Boolean);
+      check(free.length >= 2, 'ukázkový dům má jednotky bez e-mailu: ' + free.length); const [u1, u2] = free; const old = [u1, u2].map((u) => [u, sql(`SELECT owner_contact FROM units WHERE id = ${u}`), sql(`SELECT owner_note FROM units WHERE id = ${u}`)]);
+      run(`UPDATE units SET owner_note = 'Marie Vzorová', owner_contact = 'Marie Vzorová: Zkušební 5, 602 00 Brno' WHERE id = ${u1}`); run(`UPDATE units SET owner_note = 'Josef Příklad', owner_contact = '' WHERE id = ${u2}`);
+      await admin.goto(T + '/admin/terminy/novy?druh=shromazdeni'); await admin.fill('[name=title]', 'Shromáždění vlastníků'); await admin.fill('[name=event_date]', day(45)); await admin.fill('[name=event_time]', '18:00'); await admin.fill('[name=place]', 'společenská místnost'); await go('main form button[type=submit]');
+      const ev = sql("SELECT MAX(id) FROM events"); run(`INSERT INTO meeting_points (event_id, sort, title, body, vote, motion) VALUES (${ev}, 1, 'Zpráva výboru za rok 2026', '', 0, ''), (${ev}, 2, 'Rozpočet na rok 2027', '', 1, 'Shromáždění schvaluje rozpočet na rok 2027.')`);
+      const S = T + '/admin/shromazdeni/' + ev; await admin.goto(S); check((await text(admin, '#pozvanka')).includes('pošlete dopisem'), 'shromáždění nabízí dopis: ' + (await text(admin, '#pozvanka')).slice(0, 300));
+      await go('#pozvanka a:has-text("Poslat dopisem")'); check((await text(admin)).includes('Doplňte jeho adresu'), 'bez PSČ v adrese domu web upozorní'); run("UPDATE settings SET value = 'Zahradní 12, 602 00 Brno' WHERE key = 'address'"); await admin.reload();
+      const row = (u) => admin.locator('.dopis-rows tbody tr', { has: admin.locator(`[name="r[${u}-0][name]"]`) });
+      check(await admin.inputValue(`[name="r[${u1}-0][street]"]`) === 'Zkušební 5' && await admin.inputValue(`[name="r[${u1}-0][city]"]`) === '602 00 Brno' && await row(u1).locator('[type=checkbox]').isChecked(), 'adresa předvyplněná a vybraná');
+      check(!(await row(u2).locator('[type=checkbox]').isChecked()) && (await row(u2).textContent()).includes('chybí ulice'), 'neúplná adresa není vybraná a web řekne, co chybí');
+      const txt = await admin.inputValue('[name=body]'); check(txt.includes('Rozpočet na rok 2027') && txt.includes('společenská místnost') && !txt.includes('kliknutí'), 'text pozvánky pro papír');
+      check((await admin.locator('.dopis-rows tbody tr').count()) === free.length, 'předvybrané jen jednotky bez e-mailu'); await go('a:has-text("Vybrat i z ostatních jednotek")'); check((await admin.locator('.dopis-rows tbody tr').count()) >= +sql('SELECT COUNT(*) FROM units'), 'jde vybrat i z ostatních'); await go('a:has-text("Zobrazit jen bez e-mailu")');
+      for (const u of free) { if (u !== u1 && u !== u2) await admin.uncheck(`[name="r[${u}-0][on]"]`); }
+      step('Od shromáždění vede tlačítko Poslat dopisem. Web vybral jednotky bez e-mailu, předvyplnil adresu z evidence a u neúplné řekl, co chybí. Text pozvánky je upravený pro papír.');
+      await admin.check(`[name="r[${u2}-0][on]"]`); await go('button:has-text("Pokračovat na souhrn")'); check((await text(admin, '.flash, .errors, main')).includes('chybí ulice a číslo'), 'neúplnou adresu web nepustí');
+      await admin.fill(`[name="r[${u2}-0][street]"]`, 'Vzorová 8'); await admin.fill(`[name="r[${u2}-0][city]"]`, '616 00 Brno'); await admin.check('[name=type][value=dop]'); await admin.waitForTimeout(400); await shot(admin.locator('main form.card'), 'dopisy-1-adresy.jpg', 1000);
+      await go('button:has-text("Pokračovat na souhrn")'); let sum = (await text(admin, '#souhrn')).replace(/\s/g, ' '); check(sum.includes('2 dopisy za 190 Kč') && sum.includes('616 00 Brno') && sum.includes('Doporučený'), 'souhrn: ' + sum);
+      check(got.length === 0 && +sql('SELECT COUNT(*) FROM letters') === 0, 'před potvrzením nic neodešlo'); await shot(admin.locator('#souhrn'), 'dopisy-2-souhrn.jpg');
+      await go('button:text-is("Upravit")'); check(await admin.inputValue(`[name="r[${u2}-0][street]"]`) === 'Vzorová 8', 'Upravit vrátí vyplněné údaje'); await go('button:has-text("Pokračovat na souhrn")');
+      step('Souhrn ukázal adresy na obálkách a cenu 2 × 95 Kč. Do potvrzení se nic neodeslalo ani nestrhlo, tlačítko Upravit vrátilo vyplněný formulář.');
+      const c0 = credit(); await go('#souhrn button:has-text("Odeslat 2 dopisy")'); check((await fl()).includes('Poště jsme předali 2 dopisy'), 'odesláno: ' + await fl());
+      check(got.length === 2 && got.every((g) => g.type === '100169' && g.from === 'Zahradní 12 60200' && g.body.includes('JVBERi')) && credit() === c0 - 19000, 'pošta dostala dva doporučené dopisy s PDF, strženo 190 Kč: ' + (c0 - credit()));
+      const list = await text(admin); check(list.includes('Marie Vzorová') && list.includes('RR27005609'), 'přehled s podacím číslem'); await shot(admin.locator('section.card', { hasText: 'Odeslané dopisy' }), 'dopisy-3-prehled.jpg');
+      const lid = sql('SELECT MAX(id) FROM letters'); const pdf = (p) => admin.evaluate(async (u) => (await (await fetch(u)).text()).startsWith('%PDF'), T + p);
+      check(await pdf(`/admin/dopisy/${lid}/podaci-listek`) && await pdf(`/admin/dopisy/${lid}/dopis/0`), 'podací lístek i dopis jdou otevřít'); check((await owner.goto(T + '/admin/dopisy')).status() !== 200 || !(await owner.content()).includes('Marie Vzorová'), 'vlastník dopisy nevidí');
+      await admin.goto(S); check((await text(admin, '#pozvanka')).includes('Dopisem předáno poště'), 'shromáždění ví o dopisech'); await admin.goto(T + '/admin/dopisy/pozvanka/' + ev); check(!(await row(u1).locator('[type=checkbox]').isChecked()) && (await row(u1).textContent()).includes('dopis už má'), 'podruhé se dopis sám nenabídne');
+      step('Pošta převzala dva doporučené dopisy, z kreditu se strhlo 190 Kč. Na webu je den předání, podací číslo, podací lístek i samotný dopis; shromáždění o dopisech ví a podruhé je samo nenabízí.');
+      // Vyúčtování: soubor jednotky, doporučený dopis předvybraný; druhý dopis pošta odmítne.
+      await admin.goto(T + '/admin/vyuctovani'); run(`INSERT INTO modf_settlements (title, period_from, period_to, published_at, delivery_date, note, created_at) VALUES ('Vyúčtování služeb 2026', '2026-01-01', '2026-12-31', '${day(0)} 10:00:00', '${day(0)}', '', '${day(0)}')`); const vy = sql('SELECT MAX(id) FROM modf_settlements'); const f0 = JSON.parse(sql(`SELECT files FROM letters WHERE id = ${lid}`))[0];
+      [u1, u2].forEach((u) => run(`INSERT INTO modf_settlement_items (settlement_id, unit_id, filename, original_name, size, uploaded_at, delivered_on) VALUES (${vy}, ${u}, '${f0}', 'vyuctovani.pdf', 1000, '${day(0)}', '${day(0)}')`));
+      await admin.goto(T + '/admin/vyuctovani/' + vy); await go('a:has-text("Poslat dopisem")'); check(await admin.isChecked('[name=type][value=dop]') && (await text(admin)).includes('§ 7 zákona č. 67/2013') && (await admin.locator('main [name=body]').count()) === 0, 'vyúčtování: předvybraný doporučený, bez textu: ' + await admin.isChecked('[name=type][value=dop]') + (await admin.locator('main [name=body]').count()) + await text(admin));
+      await admin.check(`[name="r[${u2}-0][on]"]`); await admin.fill(`[name="r[${u2}-0][street]"]`, 'Vzorová 8'); await admin.fill(`[name="r[${u2}-0][city]"]`, '616 00 Brno'); await admin.check('[name=type][value=obyc]'); await go('button:has-text("Pokračovat na souhrn")'); reject = 'Josef Příklad'; const c1 = credit(); await go('#souhrn button:has-text("Odeslat 2 dopisy")');
+      check((await fl()).includes('Neodesláno: 1') && (await fl()).includes('PSČ není validní') && credit() === c1 - 3900, 'odmítnutý dopis se vrátil do kreditu: ' + await fl());
+      step('U vyúčtování je předvybraný doporučený dopis. Dopis, který pošta odmítla, web nahlásil i s důvodem a jeho cenu vrátil do kreditu.');
+      // Úklid
+      run('DELETE FROM letters'); run(`DELETE FROM modf_settlement_items WHERE settlement_id = ${vy}`); run(`DELETE FROM modf_settlements WHERE id = ${vy}`); run(`DELETE FROM meeting_points WHERE event_id = ${ev}`); run(`DELETE FROM events WHERE id = ${ev}`); run("DELETE FROM settings WHERE key = 'dopisy_used'"); run(`UPDATE settings SET value = '${addr}' WHERE key = 'address'`);
+      old.forEach(([u, c, n]) => run(`UPDATE units SET owner_contact = '${c}', owner_note = '${n}' WHERE id = ${u}`)); prun(`DELETE FROM credit_ledger WHERE id > ${led}`); pset('beta_dopisy', before); posta.close(); delete cfg.dopisonline; writeConfig();
+    };
+
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu };
+      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -1620,6 +1678,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
     await overitVypocet();
     await overitOpravu();
+    await overitDopisy();
     // ---------- Vyúčtování služeb ----------
     begin('vyuctovani-sluzeb', 'Jak soubory vyúčtování pojmenovává odečtová nebo správcovská firma, jsme ověřit nemohli – běh použil názvy podle návodu (A-1.pdf, vyuctovani_A_2.pdf …) a jeden soubor s názvem bez jednotky.');
     {
@@ -3201,6 +3260,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
   }
   for (const [slug, r] of Object.entries(results)) console.log(`${slug}: ${r.checks} kontrol\n  - ${r.steps.join('\n  - ')}`);
   if (failures.length) { console.log('\nSELHALO – návody neplatí:\n' + failures.join('\n')); process.exit(1); }
+  // OVERIT_ZAPSAT=1 s OVERIT_ONLY: do overeno.json zapíše datum a kroky jen ověřených částí (nový návod bez celého běhu); snímky se kopírují ručně.
+  if (ONLY.length && process.env.OVERIT_ZAPSAT) { const f = path.join(ROOT, 'assets/help/overeno.json'); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, 'utf8')), ...results }, null, 2) + '\n'); console.log('\nOvěřeno a zapsáno: ' + ONLY.join(', ')); return; }
   if (ONLY.length) { console.log('\nVybrané části ověřeny (' + ONLY.join(', ') + '); snímky v ' + OUT + ', overeno.json beze změny.'); return; }
   fs.writeFileSync(path.join(OUT, 'overeno.json'), JSON.stringify(results, null, 2) + '\n');
   console.log('\nVše ověřeno, snímky a overeno.json uloženy v assets/help/.');

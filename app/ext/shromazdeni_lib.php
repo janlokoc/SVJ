@@ -341,6 +341,10 @@ function assembly_notice(array $ev, ?array $mailings = null, ?array $meta = null
     $mailings ??= assembly_invite_mailings($ev);
     $meta ??= assembly_meta((int) $ev['id']);
     $dates = array_filter([...array_map(fn($m) => substr((string) $m['sent_at'], 0, 10), $mailings), (string) $meta['notice_date']]);
+    if (!$dates && function_exists('dopisy_by_unit') && beta_visible('dopisy')) {
+        // Dům, který zve jen dopisem: rozhoduje den, kdy odešel poslední dopis.
+        $dates = array_filter([max(['', ...array_column(array_filter(dopisy_by_unit('pozvanka', (int) $ev['id']), fn($l) => $l['status'] === 'sent'), 'posted_on')])]);
+    }
     $sent = $dates ? min($dates) : '';
     $need = assembly_notice_days();
     $deadline = date('Y-m-d', strtotime($ev['event_date'] . ' -' . $need . ' days'));

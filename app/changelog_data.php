@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+        ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a předvyplní adresy, dopisy vytiskne a doručí Česká pošta.'],
+        ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
+    ]],
     ['version' => '2026.12.28.5', 'date' => '2026-12-28', 'title' => 'Průvodce propojuje související články', 'image' => ['novinky/souvisejici-clanky.jpg', 'Konec článku o havárii v domě: odkazy na články o pojištění, rekonstrukci bytu a výběru dodavatele.'], 'items' => [
         ['new', 'Pod každým článkem v Průvodci najdete další, které s ním souvisejí. Od havárie se tak hned dostanete k pojištění domu.'],
         ['fix', 'Když sousedům pošlete odkaz na článek, ukáže se u něj fotka článku. Dřív byl odkaz bez obrázku.'],
