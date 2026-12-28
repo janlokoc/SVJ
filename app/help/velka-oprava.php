@@ -22,14 +22,24 @@
 <?= help_fig('oprava-3-srovnani.jpg', 'Srovnání rozsahu nabídek a otázky pro firmy.') ?>
 <p>Pak zvolte firmu, napište důvod a klikněte na <strong>Vybrat dodavatele</strong>. Záznam o výběru si můžete vytisknout jako podklad pro shromáždění.</p>
 
-<h2>4. Nechte opravu schválit shromážděním</h2>
+<h2>4. Nechte opravu schválit vlastníky</h2>
 <p>Tento krok se ukáže, jen když rozhoduje shromáždění. V <strong>Zařadit do programu</strong> vyberte shromáždění, zkontrolujte návrh usnesení a klikněte na <strong>Přidat bod k hlasování</strong>. Výsledek hlasování web převezme sám. Jde to jen do odeslání pozvánky, potom už web program nemění.</p>
+<p>Nechcete kvůli opravě svolávat schůzi? Klikněte na <strong>Hlasovat mimo zasedání</strong>. Web předvyplní odůvodnění i návrh usnesení, Vy doplníte místa označená [doplnit], hlavně kde jsou podklady k nahlédnutí. Po konci hlasování si oprava výsledek prvního bodu převezme.</p>
+<p class="callout">Hlasování mimo zasedání jde použít, jen když ho připouštějí stanovy, nebo když svolané shromáždění nebylo usnášeníschopné (§ 1211 občanského zákoníku). Pravidla jsou v návodu <?= help_link('hlasovani-per-rollam', 'Hlasování mimo zasedání (per rollam)') ?>.</p>
 <p>Schválilo opravu shromáždění dřív nebo jinak? Zapište datum v <strong>Už je schválená? Zapište to</strong>.</p>
 
 <h2>5. Objednejte a dejte vědět domu</h2>
 <p>Po podpisu smlouvy klikněte na <strong>Označit jako objednané</strong>. Smlouvu nahrajte do příloh. Odkaz <strong>Dát vědět domu</strong> připraví aktualitu, kterou jen doplníte a zveřejníte.</p>
 
-<h2>6. Převezměte dílo a hlídejte záruku</h2>
+<h2>6. Zapojte sousedy</h2>
+<p>V části <strong>Sousedé</strong> pod postupem jsou dvě možnosti:</p>
+<ul>
+  <li><strong>Zeptat se sousedů anketou:</strong> web předvyplní otázku na termín prací, můžete ji přepsat třeba na barvu fasády. Hodí se před oslovením firem. Anketa o opravě nerozhoduje.</li>
+  <li><strong>Ukázat postup sousedům:</strong> přihlášení obyvatelé uvidí na stránce Opravy v domě, v jakém kroku oprava je. Ceny, nabídky, popis ani vady neuvidí. Dokud to nezapnete, nevidí nic.</li>
+</ul>
+<?= help_fig('oprava-5-sousede.jpg', 'Co vidí obyvatelé na stránce Opravy v domě: kroky opravy bez cen a nabídek.') ?>
+
+<h2>7. Převezměte dílo a hlídejte záruku</h2>
 <ol>
   <li>Klikněte na <strong>Zapsat převzetí</strong>. <strong>Protokol k tisku</strong> si vezměte s sebou na obhlídku.</li>
   <li>Zapište datum, délku záruky, skutečnou cenu a vady s termínem, dokdy je firma odstraní.</li>

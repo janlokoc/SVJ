@@ -228,12 +228,14 @@
   },
   "velka-oprava": {
     "date": "2026-12-28",
-    "checks": 17,
+    "checks": 25,
     "steps": [
       "Oprava s odhadem 300 000 Kč založená; web spočítal limit výboru 12 000 Kč a ukázal, že rozhoduje shromáždění.",
       "Tři nahrané nabídky přečtené, zkontrolované a uložené; do potvrzení se neuložilo nic.",
       "Srovnání ukázalo, že v nejlevnější nabídce chybí lešení; vybraná firma a cena se převzaly do opravy.",
       "Oprava se přidala do programu shromáždění jako bod k hlasování s návrhem usnesení; datum schválení šlo zapsat i ručně.",
+      "Anketa i hlasování mimo zasedání se založily z opravy předvyplněné; s nedoplněným návrhem se hlasování nespustilo a po jeho konci si oprava výsledek převzala.",
+      "Postup se sousedům ukázal až po zapnutí, bez cen, nabídek a popisu.",
       "Po objednání web připravil aktualitu pro dům, bez ceny; nic se samo nezveřejnilo.",
       "Převzetí s jednou vadou zapsané, oprava je hotová, vada je v protokolu k tisku a po opravě šla označit jako odstraněná.",
       "Tlačítko Začít opravu v Plánu oprav předvyplnilo název a odhad ceny."

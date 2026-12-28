@@ -436,4 +436,15 @@ function seed_demo_repair(PDO $pdo, int $planId, string $today, callable $ins): 
     $questions = [$a => ['Kolik bude stát výměna latí, pokud bude potřeba?'], $b => ['Kolik bude stát lešení a odvoz suti?', 'Za jakých podmínek se může cena zvýšit?'], $c => ['Jsou v ceně nové okapy?']];
     $sig = md5((string) opr_compare_prompt($r, ['inquiry' => ''], $offers, $reads));
     $ins('opr_steps', ['repair_id' => $id, 'motion' => '', 'compare' => json_encode(['rows' => $rows, 'questions' => $questions, 'sig' => $sig, 'at' => $today . ' 09:00:00'], JSON_UNESCAPED_UNICODE)]);
+    // Anketa k termínu prací a postup, který vidí i obyvatelé (stránka Opravy v domě).
+    $survey = $ins('surveys', ['title' => 'Oprava střechy: kdy by Vám práce vyhovovaly nejvíc?', 'body' => 'Chystáme opravu střechy a chceme znát Váš názor. Anketa je jen orientační, o opravě nerozhoduje.',
+        'closes_at' => $day('-12 days'), 'anonymous' => 1, 'published' => 1, 'created_at' => $day('-26 days') . ' 09:00:00']);
+    $opt = [];
+    foreach (['Na jaře', 'V létě', 'Je mi to jedno'] as $i => $label) {
+        $opt[] = $ins('survey_options', ['survey_id' => $survey, 'label' => $label, 'sort' => $i]);
+    }
+    foreach ($pdo->query('SELECT id FROM users WHERE active = 1 ORDER BY id LIMIT 6')->fetchAll(PDO::FETCH_COLUMN) as $n => $userId) {
+        $ins('survey_answers', ['survey_id' => $survey, 'user_id' => (int) $userId, 'option_id' => $opt[[1, 0, 1, 1, 2, 0][$n]], 'answered_at' => $day('-' . (20 - $n) . ' days') . ' 18:00:00']);
+    }
+    $ins('opr_links', ['repair_id' => $id, 'survey_id' => $survey, 'shown' => 1]);
 }
