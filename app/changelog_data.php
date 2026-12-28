@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.28.7', 'date' => '2026-12-28', 'title' => 'Ceny bez zbytečných dovětků o DPH', 'pending' => true, 'items' => [
+    ['version' => '2026.12.28.7', 'date' => '2026-12-28', 'title' => 'Ceny bez zbytečných dovětků o DPH', 'items' => [
         ['fix', 'U cen služby zůstávalo „bez DPH“, i když provozovatel není plátce DPH a cena je konečná. Teď je u ceny jen částka, kterou dům opravdu zaplatí: v ceníku, v Předplatném, u kreditu služeb i v nápovědě.'],
     ]],
     ['version' => '2026.12.28.6', 'date' => '2026-12-28', 'title' => 'Nastavení na telefonu ukazuje všechny části', 'items' => [
