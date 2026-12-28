@@ -10,6 +10,7 @@ declare(strict_types=1);
  *  - spotřeba a odečty JEHO jednotek (Odečty zapnuté) → /odecty,
  *  - stav JEHO hlášení závad (Závady zapnuté) a jeho hlášení o webu → /zavady, /hlaseni,
  *  - předpis a nedoplatek JEHO jednotek, jen u vlastníka a když dům má Platby → /platby.
+ *  - opravy, které výbor ukazuje obyvatelům (bez cen a nabídek) → /opravy.
  * Osobní data (spotřeba, závady, platby) jdou vypnout klíčem ai_assistant_data (výchozí zapnuto).
  * Údaje jiných jednotek se nikdy nepřidávají; jména se neposílají (místo jména správce „výbor“).
  */
@@ -21,6 +22,7 @@ const ASIST_INTENTS = [
     'spotreba' => ['/(?<![a-z])(odect|odecet|spotreb|vodomer|merid|meric|protop|natoc|kubik|m3)/', true],
     'zavady' => ['/(?<![a-z])(zavad|hlasen|pozadav|porouch|reklamac)/', true],
     'platby' => ['/(?<![a-z])(predpis|nedoplat|dluh|preplat|zaloh|platb|zaplat|uhrad|variabil|kolik platim|kolik platime)/', true],
+    'opravy' => ['/(?<![a-z])(oprav(a|y|u|e|ou)|rekonstrukc[a-z]*)(?![a-z])/', false],
 ];
 
 /** Záměry dotazu: ['terminy', 'spotreba', …]. Osobní záměry jen s osobním slovem („moje závada“, „kolik mám zaplatit“). */
@@ -179,6 +181,7 @@ function asist_data_sources(string $q, string $prev = ''): array
             'spotreba' => $personal && feature_on('odecty') ? [asist_consumption($units)] : [],
             'zavady' => $personal ? asist_tickets($u) : [],
             'platby' => $personal && ($u['kind'] ?? '') === 'owner' && feature_on('platby') && (!function_exists('plan_has') || plan_has('platby')) ? [asist_payments($units)] : [],
+            'opravy' => function_exists('opr_asist') ? [opr_asist()] : [],
             default => [],
         };
         foreach ($src as $s) {

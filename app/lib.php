@@ -2533,7 +2533,7 @@ function print_source_css(string $path, ?string $today = null): string
  */
 const RESIDENT_NAV_GROUPS = [
     'Můj byt' => ['/clenstvi', '/muj-byt', '/platby', '/odecty', '/vyuctovani'],
-    'Dům' => ['/aktuality', '/terminy', '/dokumenty', '/galerie', '/kontakty', '/hospodareni', '/revize-domu', '/uklid', '/zpravy', '/diskuze', '/inzeraty', '/asistent'],
+    'Dům' => ['/aktuality', '/terminy', '/dokumenty', '/galerie', '/kontakty', '/hospodareni', '/revize-domu', '/opravy', '/uklid', '/zpravy', '/diskuze', '/inzeraty', '/asistent'],
     'Hlášení a žádosti' => ['/zavady', '/byt', '/zadosti', '/rezervace'],
     'Hlasování' => ['/hlasovani', '/ankety', '/shromazdeni'],
 ];
@@ -2642,7 +2642,7 @@ const APP_CREATE_HERE = [
     '/aktuality' => ['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita'], '/dokumenty' => ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument'],
     '/terminy' => ['/admin/terminy/novy', '/admin/terminy', 'Nový termín'], '/kontakty' => ['/admin/kontakty/novy', '/admin/kontakty', 'Nový kontakt'],
     '/shromazdeni' => ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění'], '/rezervace' => ['/admin/prostory/novy', '/admin/rezervace', 'Přidat prostor k rezervaci'],
-    '/revize-domu' => ['/admin/revize/novy', '/admin/revize', 'Přidat revizi'], '/uklid' => ['/admin/cinnosti/nova', '/admin/cinnosti', 'Přidat činnost'],
+    '/revize-domu' => ['/admin/revize/novy', '/admin/revize', 'Přidat revizi'], '/opravy' => ['/admin/opravy/nova', '/admin/opravy', 'Nová oprava'], '/uklid' => ['/admin/cinnosti/nova', '/admin/cinnosti', 'Přidat činnost'],
     '/hospodareni' => ['/admin/vydaje/nova', '/admin/vydaje', 'Zapsat fakturu'], '/vyuctovani' => ['/admin/vyuctovani#nove-vyuctovani', '/admin/vyuctovani', 'Nové vyúčtování'],
     '/galerie' => ['/admin/galerie#nove-album', '/admin/galerie', 'Nové album'],
 ];
@@ -2654,7 +2654,7 @@ function app_create_here(string $path, array $adminNav): array
 }
 /** Ikony stránek obyvatele v nabídce Vše na telefonu; co tu chybí, má ikonu dokumentu. */
 const APP_ICONS = ['/' => 'home', '/clenstvi' => 'user', '/muj-byt' => 'key', '/platby' => 'wallet', '/odecty' => 'drop', '/vyuctovani' => 'doc', '/aktuality' => 'megaphone', '/terminy' => 'calendar', '/dokumenty' => 'doc', '/galerie' => 'grid',
-    '/kontakty' => 'phone', '/hospodareni' => 'wallet', '/revize-domu' => 'wrench', '/uklid' => 'calendar', '/zpravy' => 'mail', '/diskuze' => 'chat', '/inzeraty' => 'pin', '/asistent' => 'chat',
+    '/kontakty' => 'phone', '/hospodareni' => 'wallet', '/revize-domu' => 'wrench', '/opravy' => 'wrench', '/uklid' => 'calendar', '/zpravy' => 'mail', '/diskuze' => 'chat', '/inzeraty' => 'pin', '/asistent' => 'chat',
     '/zavady' => 'wrench', '/byt' => 'wrench', '/zadosti' => 'edit', '/rezervace' => 'calendar', '/hlasovani' => 'vote', '/ankety' => 'vote', '/shromazdeni' => 'user'];
 /** Položky tlačítka + pro daný pohled ('obyvatel' | 'vybor') podle stránek, které jsou v menu ($nav: adresa => název). */
 function app_create(string $view, array $nav): array

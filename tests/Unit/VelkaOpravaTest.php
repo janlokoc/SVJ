@@ -20,6 +20,10 @@ final class VelkaOpravaTest extends TestCase
                 require_once dirname(__DIR__, 2) . '/app/' . $file . '.php';
             }
         }
+        if (!function_exists('survey_load')) {
+            $route = function (): void {};
+            require_once dirname(__DIR__, 2) . '/app/routes_more.php';
+        }
     }
     protected function tearDown(): void
     {
@@ -343,5 +347,142 @@ final class VelkaOpravaTest extends TestCase
         $this->assertStringContainsString('Střechy Vzor', $n['body']);
         $this->assertStringNotContainsString('Kč', $n['body']);
         $this->assertSame([], opr_news(99999999));
+    }
+
+    // ---------- Hlasování mimo zasedání, anketa a stránka pro obyvatele (app/ext/oprdum_lib.php) ----------
+
+    /** Hlasování k opravě se zadaným podílem jednotek pro návrh. */
+    private function poll(string $opens, string $closes, float $yes, int $threshold = 50): int
+    {
+        q('INSERT INTO polls (title, body, opens_at, closes_at, threshold, online, published) VALUES (?,?,?,?,?,1,1)', ['Zkouška', '', $opens, $closes, $threshold]);
+        $id = (int) db()->lastInsertId();
+        q('INSERT INTO poll_items (poll_id, question, sort) VALUES (?,?,0)', [$id, 'Shromáždění schvaluje opravu.']);
+        $item = (int) db()->lastInsertId();
+        $units = all_units();
+        foreach (array_slice($units, 0, (int) round(count($units) * $yes)) as $u) {
+            q('INSERT INTO poll_votes (item_id, unit_id, choice) VALUES (?,?,?)', [$item, $u['id'], 'yes']);
+        }
+        return $id;
+    }
+    public function testVoteOutsideMeetingDecidesTheRepair(): void
+    {
+        $r = $this->repair(['estimate' => 900000.0]);
+        $rid = (int) $r['id'];
+        $day = fn(string $s) => date('Y-m-d', strtotime($s));
+        opr_steps_set($rid, ['event_id' => $this->assembly($day('+40 days')), 'motion' => 'x']);
+
+        $open = $this->poll($day('-1 day'), $day('+14 days'), 1.0);
+        opr_poll_link($rid, $open);
+        $app = opr_approval(opr_steps($rid));
+        $this->assertSame(['ceka', null], [$app['state'], $app['event']], 'běžící hlasování ještě nerozhodlo a nahradilo shromáždění');
+        $this->assertStringContainsString('Hlasuje se mimo zasedání do', $this->steps($r)['shromazdeni']['text']);
+
+        // Rozepsané (nespuštěné) hlasování: sousedům se nehlásí jako běžící a po termínu nemá výsledek.
+        $public = fn() => opr_public_steps($r, opr_postup_data($r, [], opr_choice($rid)))[1]['text'];
+        $this->assertStringContainsString('Hlasuje se mimo zasedání do', $public());
+        q('UPDATE polls SET published = 0 WHERE id = ?', [$open]);
+        $this->assertSame('O opravě rozhodnou vlastníci.', $public());
+        q('UPDATE polls SET opens_at = ?, closes_at = ? WHERE id = ?', [$day('-20 days'), $day('-1 day'), $open]);
+        $this->assertSame('ceka', opr_approval(opr_steps($rid))['state']);
+
+        $won = $this->poll($day('-20 days'), $day('-1 day'), 1.0);
+        opr_poll_link($rid, $won);
+        $this->assertSame('hotovo', $this->steps($r)['shromazdeni']['state']);
+        $this->assertSame($day('-1 day'), opr_approval(opr_steps($rid))['date']);
+
+        $lost = $this->poll($day('-20 days'), $day('-1 day'), 0.0, 1);
+        opr_poll_link($rid, $lost);
+        $this->assertSame('pozor', $this->steps($r)['shromazdeni']['state']);
+        $this->assertStringContainsString('neprošel', $this->steps($r)['shromazdeni']['text']);
+
+        // Po neúspěchu jde oprava na shromáždění: platí poslední zvolená cesta.
+        $ev = $this->assembly($day('+50 days'));
+        $this->assertNull(opr_to_assembly($r, $ev, 'Shromáždění schvaluje opravu za 900 000 Kč.'));
+        $this->assertSame(0, opr_links($rid)['poll_id']);
+        $this->assertSame($ev, (int) opr_approval(opr_steps($rid))['event']['id']);
+
+        // Smazané hlasování opravu nerozbije.
+        opr_poll_link($rid, $won);
+        q('DELETE FROM polls WHERE id IN (?,?,?)', [$open, $won, $lost]);
+        $this->assertSame('', opr_approval(opr_steps($rid))['state']);
+    }
+    /** § 1214 OZ: i s nižší hranicí nastavenou u hlasování je potřeba většina všech hlasů. */
+    public function testLowThresholdDoesNotApprove(): void
+    {
+        $id = $this->poll(date('Y-m-d', strtotime('-20 days')), date('Y-m-d', strtotime('-1 day')), 0.25, 10);
+        $this->assertTrue(poll_results($id)['items'][0]['passed'], 'nastavenou hranici 10 % návrh překročil');
+        $this->assertSame('ne', opr_poll_result($id)['state']);
+        q('DELETE FROM polls WHERE id = ?', [$id]);
+        $this->assertNull(opr_poll_result($id));
+    }
+    public function testVotePrefillAsksForMissingParts(): void
+    {
+        $r = $this->repair(['estimate' => 900000.0, 'description' => 'Zatéká.']);
+        $f = opr_poll_prefill($r);
+        $this->assertStringContainsString($r['title'], $f['items']);
+        $this->assertStringContainsString('Zatéká.', $f['body']);
+        $this->assertNotSame('', opr_poll_unfilled($f['title'], $f['body'], $f['items']));
+        $this->assertSame('', opr_poll_unfilled('Oprava', 'Podklady jsou v Dokumentech.', 'Schvaluje opravu.'));
+        opr_offer_choose((int) $r['id'], $this->offer((int) $r['id'], 'Střechy Vzor', 800000), 'Nejdelší záruka');
+        $f = opr_poll_prefill($r);
+        $this->assertStringContainsString('Střechy Vzor', $f['items']);
+        $this->assertStringContainsString('Nejdelší záruka', $f['body']);
+    }
+    public function testSurveyShowsTheLead(): void
+    {
+        $r = $this->repair();
+        $f = opr_survey_prefill($r);
+        $this->assertGreaterThanOrEqual(2, count(explode("\n", $f['options'])));
+        $this->assertLessThanOrEqual(250, mb_strlen(opr_survey_prefill(['title' => str_repeat('ž', 191)])['title']));
+        q("INSERT INTO surveys (title, body, closes_at, anonymous, published, created_at) VALUES ('Kdy?', '', '', 1, 1, '2026-12-28 09:00:00')");
+        $sid = (int) db()->lastInsertId();
+        $opt = [];
+        foreach (['Jaro', 'Léto'] as $i => $label) {
+            q('INSERT INTO survey_options (survey_id, label, sort) VALUES (?,?,?)', [$sid, $label, $i]);
+            $opt[] = (int) db()->lastInsertId();
+        }
+        $this->assertSame('', opr_survey($sid)['lead'], 'bez odpovědí');
+        $users = array_column(all('SELECT id FROM users ORDER BY id LIMIT 3'), 'id');
+        q('INSERT INTO survey_answers (survey_id, user_id, option_id, answered_at) VALUES (?,?,?,?)', [$sid, $users[0], $opt[1], '2026-12-28 10:00:00']);
+        $this->assertSame('Léto', opr_survey($sid)['lead']);
+        q('INSERT INTO survey_answers (survey_id, user_id, option_id, answered_at) VALUES (?,?,?,?)', [$sid, $users[1], $opt[0], '2026-12-28 10:00:00']);
+        $this->assertSame('', opr_survey($sid)['lead'], 'při shodě nic nevede');
+        q('DELETE FROM surveys WHERE id = ?', [$sid]);
+        $this->assertNull(opr_survey($sid));
+    }
+    /** Obyvatelé vidí jen zapnuté opravy, a nikdy ceny, nabídky, popis ani text vad. */
+    public function testResidentsSeeStepsWithoutPrices(): void
+    {
+        $this->loginAs('admin');
+        $r = $this->repair(['estimate' => 987654.0, 'description' => 'Tajný popis']);
+        $rid = (int) $r['id'];
+        $this->offer($rid, 'Neúspěšná firma', 876543);
+        $ids = fn() => array_map(fn($x) => (int) $x['r']['id'], opr_public_list());
+        $this->assertNotContains($rid, $ids(), 'výchozí stav je skryto');
+        opr_links_set($rid, ['shown' => 1]);
+        $this->assertContains($rid, $ids());
+        $html = $this->view('dum', ['list' => opr_public_list()]);
+        $this->assertStringContainsString(e($r['title']), $html);
+        q("UPDATE opr_repairs SET status = 'hotovo', supplier_name = 'Střechy Vzor', ordered_on = '2026-10-01', done_on = '2026-12-01', cost = 765432 WHERE id = ?", [$rid]);
+        q("INSERT INTO opr_defects (repair_id, text, due_on, done_on) VALUES (?, 'Tajná vada', '2027-01-10', '')", [$rid]);
+        $html .= $this->view('dum', ['list' => opr_public_list()]) . opr_asist()[2];
+        $this->assertStringContainsString('Střechy Vzor', $html);
+        foreach (['987', '876', '765', 'Kč', 'Tajný popis', 'Tajná vada', 'Neúspěšná firma'] as $secret) {
+            $this->assertStringNotContainsString($secret, $html);
+        }
+        $this->assertStringContainsString('/opravy', opr_news($rid)['body'], 'aktualita odkáže na postup');
+        foreach (['en', 'sk', 'uk', 'vi'] as $lang) {
+            $page = translate_html($this->view('dum', ['list' => opr_public_list()]), $lang);
+            foreach (['Firma je vybraná', 'provede firma', 'Firma ještě', 'Příprava</', 'Co se v domě'] as $cs) {
+                $lang === 'sk' && $cs === 'Firma je vybraná' || $this->assertStringNotContainsString($cs, $page, $lang);
+            }
+        }
+        opr_links_set($rid, ['shown' => 0]);
+        $this->assertNotContains($rid, $ids());
+    }
+    public function testAssistantKnowsRepairs(): void
+    {
+        $this->assertSame(['opravy'], asist_intents('Jak pokračuje oprava střechy?'));
+        $this->assertSame([], asist_intents('Jak opravit kapající kohoutek?'));
     }
 }

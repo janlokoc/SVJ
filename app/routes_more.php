@@ -54,6 +54,12 @@ $surveyForm = function (int $id = 0) {
     $s = $id ? (survey_load($id) ?? not_found()) : ['id' => 0, 'title' => '', 'body' => '', 'closes_at' => date('Y-m-d', time() + 14 * 86400), 'anonymous' => 1, 'published' => 1, 'options' => [], 'total' => 0];
     $errors = [];
     $optionsText = implode("\n", array_map(fn($o) => $o['label'], $s['options']));
+    $repair = !$id && function_exists('opr_from_query') ? opr_from_query() : null;   // „Zeptat se sousedů anketou“ ze stránky opravy
+    if ($repair && $GLOBALS['METHOD'] === 'GET') {
+        $pre = opr_survey_prefill($repair);
+        $s = array_merge($s, ['title' => $pre['title'], 'body' => $pre['body']]);
+        $optionsText = $pre['options'];
+    }
     if ($GLOBALS['METHOD'] === 'POST') {
         $s = array_merge($s, ['title' => mb_substr(post('title'), 0, 250), 'body' => mb_substr(post('body'), 0, 5000), 'closes_at' => valid_date(post('closes_at')) ? post('closes_at') : '',
             'anonymous' => isset($_POST['anonymous']) ? 1 : 0, 'published' => isset($_POST['published']) ? 1 : 0]);
@@ -79,6 +85,10 @@ $surveyForm = function (int $id = 0) {
                 }
             }
             flash('Anketa je uložená.');
+            if ($repair) {
+                opr_links_set((int) $repair['id'], ['survey_id' => $id]);
+                redirect('/admin/opravy/' . $repair['id'] . '#sousede');
+            }
             redirect('/admin/ankety');
         }
         http_response_code(422);

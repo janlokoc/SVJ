@@ -24,6 +24,7 @@ return [
     '/zadosti' => ['Žádost výboru: změna telefonu, doručovací adresy, počtu osob, podnájem nebo účet pro přeplatek. Uvidíte, v jakém je stavu; po schválení se změna zapíše sama.', []],
     '/vyuctovani' => ['Vyúčtování služeb Vaší jednotky. Potvrďte převzetí; námitku podáte přímo tady, ve lhůtě uvedené u vyúčtování.', []],
     '/plan-oprav' => ['Plánované opravy domu a výhled fondu oprav – na co se šetří a kdy.', []],
+    '/opravy' => ['Opravy, které výbor sousedům ukazuje: v jakém kroku oprava je, kdy se o ní hlasuje a která firma ji provede.', []],
     '/inzeraty' => ['Nabídky sousedů: prodej nebo pronájem bytu, garáže či sklepa. Vlastní inzerát přidáte tady.', []],
     '/uklid' => ['Kdy firmy naposledy uklízely nebo dělaly údržbu a kdy přijdou příště.', []],
     '/revize-domu' => ['Přehled revizí a kontrol, které výbor pro dům hlídá: kdy proběhly naposledy a kdy je další termín.', []],

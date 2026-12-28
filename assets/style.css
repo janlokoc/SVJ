@@ -1321,7 +1321,8 @@ pre.code-sample { background: var(--surface-2); padding: .7rem .9rem; border-rad
 
 /* Nápověda */
 .help-link { display: inline-flex; align-items: center; gap: .3rem; font-size: .92rem; font-weight: 600; white-space: nowrap; }
-.help-link svg { width: 1em; height: 1em; }
+.help-link svg { width: 1em; height: 1em; flex: none; }
+@media (max-width: 40rem) { .help-link { white-space: normal; } }
 .help-list { list-style: none; padding: 0; display: grid; gap: .8rem; }
 .help-list li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; }
 .help-list p { margin: .3rem 0; }
@@ -2135,6 +2136,10 @@ body.in-admin .narrow:has(table.table) { max-width: 1240px; }
 .opr-kroky p { margin: 0 0 .5rem; }
 .opr-kroky summary { cursor: pointer; color: var(--primary); font-size: .92rem; margin-bottom: .5rem; }
 .opr-kroky .form { margin: .25rem 0 .75rem; }
+.opr-dum { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }
+.opr-dum h3 { margin: 0 0 .5rem; }
+.opr-postup + .hint { margin-top: 1rem; }
+.opr-dum p, .opr-dum form { margin: 0 0 .75rem; }
 .opr-radek { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
 .opr-radek label { margin: 0; }
 .opr-navrhy { display: grid; gap: 1.25rem; margin-bottom: 1.25rem; } .opr-navrhy > * { margin: 0; min-width: 0; }
