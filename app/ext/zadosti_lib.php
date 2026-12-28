@@ -382,6 +382,10 @@ function zadost_apply(array $z): string
                 fn($l) => trim($l) !== '' && mb_stripos(trim($l), $name . ':') !== 0));
             $lines[] = $name . ': ' . $addr;
             q('UPDATE units SET owner_contact = ? WHERE id = ?', [mb_substr(implode("\n", $lines), 0, 2000), $uid]);
+            [$a, $bad] = adr_input(['street' => acct_split_address($addr)[0], 'city' => implode(' ', array_slice(acct_split_address($addr), 1))], $name);
+            if ($bad === '') {
+                adr_save($uid, 'vlastnik', $a, (int) $z['user_id']);
+            }
             return 'doručovací adresa u jednotky ' . $z['unit'];
         case 'osoby':
             unit_facts_set($uid, ['persons' => (int) $v['persons'], 'persons_from' => $v['from']]);

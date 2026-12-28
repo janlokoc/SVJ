@@ -894,7 +894,8 @@ function cadastre_snapshot_save(array $parsed): void
 {
     $units = [];
     foreach ($parsed['units'] as $key => $u) {
-        $units[$key] = ['owner' => (string) $u['owner_note'], 'share' => (string) $u['share']];
+        $units[$key] = ['owner' => (string) $u['owner_note'], 'share' => (string) $u['share'],
+            'lines' => array_values(array_unique(array_map(fn($a) => adr_line_hash($a['raw']), adr_evidence((string) ($u['owner_contact'] ?? '')))))];   // podle otisku se pozná adresa z katastru
     }
     q('DELETE FROM settings WHERE `key` = ?', ['cadastre_snapshot']);
     q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['cadastre_snapshot', json_encode(['at' => date('Y-m-d H:i:s'), 'meta' => $parsed['meta'] ?? [], 'units' => $units], JSON_UNESCAPED_UNICODE)]);
