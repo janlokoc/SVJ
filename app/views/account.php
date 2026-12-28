@@ -26,6 +26,17 @@
       <button class="btn" type="submit">Změnit heslo</button>
     </form>
   </div>
+  <?php if (adr_can($u)): $adr = adr_mine((int) $u['id']); $adrIn = $_SESSION['adr_in'] ?? null; unset($_SESSION['adr_in']); ?>
+  <section class="household" id="korespondencni-adresa">
+    <h2>Korespondenční adresa</h2>
+    <div class="card form"><p>Kam Vám má výbor posílat dopisy. Vyplňte ji, když nebydlíte na adrese, kterou máte v katastru. Uvidí ji jen výbor.</p>
+      <form method="post" action="<?= url('/muj-ucet/adresa') ?>" class="form"><?= csrf_field() ?>
+        <label>Ulice a číslo <input type="text" name="street" value="<?= e((string) ($adrIn['street'] ?? $adr['street'] ?? '')) ?>" maxlength="45" autocomplete="street-address" required></label>
+        <label>PSČ a obec <input type="text" name="city" value="<?= e((string) ($adrIn['city'] ?? ($adr ? substr($adr['zip'], 0, 3) . ' ' . substr($adr['zip'], 3) . ' ' . $adr['city'] : ''))) ?>" maxlength="60" required></label>
+        <button class="btn" type="submit">Uložit adresu</button></form>
+      <?php if ($adr): ?><form method="post" action="<?= url('/muj-ucet/adresa') ?>" data-confirm="Smazat korespondenční adresu?"><?= csrf_field() ?><input type="hidden" name="do" value="delete"><button class="link-danger" type="submit">Smazat adresu</button></form><?php endif ?></div>
+  </section>
+  <?php endif ?>
   <section class="household" id="upozorneni">
     <h2>Upozornění do telefonu</h2>
     <div class="card form push-card">

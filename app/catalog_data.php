@@ -93,6 +93,9 @@ return [
             'gain' => 'U každého úkolu je kdo a do kdy; web připomene, co se blíží.'],
     ],
     'Dům a lidé' => [
+        ['key' => 'adresy', 'name' => 'Korespondenční adresy', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/adresy'],
+            'problem' => 'V katastru bývá trvalá adresa. Kdo na ní nebydlí, tomu se dopis od výboru vrátí.',
+            'gain' => 'Vlastník na webu zadá, kam mu psát. Výbor vidí, komu adresa chybí, a jedním tlačítkem se zeptá.'],
         ['key' => 'jednotky', 'help' => 'import-z-katastru', 'name' => 'Jednotky, vlastníci a podíly', 'for' => ['vybor'], 'admin' => ['/admin/jednotky', '/admin/kontakty'],
             'problem' => 'Seznam vlastníků je tabulka u jednoho člena výboru a nikdo neví, zda je aktuální.',
             'gain' => 'Evidence s importem z katastru, kontakty a podíly na jednom místě pro celý výbor.'],
