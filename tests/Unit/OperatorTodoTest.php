@@ -34,6 +34,8 @@ final class OperatorTodoTest extends TestCase
         $this->assertFalse($t['ready']);
         $this->assertNotSame('', $t['added']);
         $this->assertStringContainsString('nic se neutratí', $t['why']);
+        // Reklama jde jen přes Sklik: Google účtuje ze zahraničí a neplátci DPH by tím vznikla registrace.
+        $this->assertStringNotContainsString('Google', json_encode($t, JSON_UNESCAPED_UNICODE));
     }
 
     /** Stav podle config.php: v testech není nic nastavené, kromě ISIR (nic se nezařizuje). */
