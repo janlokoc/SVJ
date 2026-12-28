@@ -81,11 +81,7 @@ function house_settings_open(string $cast): string
 /** Řada záložek (bez JavaScriptu odkazy na části pod sebou). Stejné prvky a skript jako konzole (data-set-tabs). */
 function house_set_tabs(string $open = ''): string
 {
-    $h = '<nav class="admin-tabs set-tabs" data-set-tabs aria-label="Části nastavení"' . ($open !== '' ? ' data-set-open="' . e($open) . '"' : '') . '>';
-    foreach (house_settings_tabs() as $k => $label) {
-        $h .= '<a href="#' . e($k) . '" data-set-tab="' . e($k) . '">' . e($label) . '</a>';
-    }
-    return $h . '</nav>';
+    return set_tabs_html(house_settings_tabs(), 'Části nastavení', $open);
 }
 
 /** Začátek formuláře části: karta s nadpisem a skrytou částí (sekce). */

@@ -50,7 +50,7 @@ final class LayoutNavTest extends TestCase
             }
         }
         $this->assertSame(count($hrefs), count(array_unique($hrefs)), 'žádná stránka dvakrát');
-        foreach (['/prehled', '/', '/priprava', '/partneri', '/obchod', '/platby', '/kredit', '/hlaseni', '/zarizeni', '/navrhy', '/pristup-ai', '/legislativa', '/rejstriky', '/sms', '/provoz', '/pomale', '/zaznamy', '/navstevnost', '/zajem', '/vyuziti', '/ucet', '/kompas-sprava', '/nastaveni', '/cenik-edice'] as $p) {
+        foreach (['/prehled', '/', '/priprava', '/partneri', '/obchod', '/odpovedi', '/platby', '/kredit', '/hlaseni', '/zarizeni', '/navrhy', '/pristup-ai', '/legislativa', '/rejstriky', '/sms', '/provoz', '/pomale', '/zaznamy', '/navstevnost', '/zajem', '/vyuziti', '/ucet', '/kompas-sprava', '/nastaveni', '/cenik-edice'] as $p) {
             $this->assertContains($p, $hrefs, $p . ' je v menu');
         }
         $cur = fn(string $p) => console_current($p)[0] . ' ' . console_current($p)[1][0];

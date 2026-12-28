@@ -2105,6 +2105,23 @@ function chips_sheet(string $content): string
     }, $content);
 }
 /**
+ * Záložky uvnitř stránky nastavení (konzole i web domu; přepíná je assets/app.js, „data-set-tabs“). Na telefonu je – stejně jako
+ * dlouhé řady filtrů výš – nahradí řádek „Část: E-maily“ s nabídkou odspodu, řadu záložek tam styly (ds-app.css) skrývají.
+ * $tabs = klíč => název, $open = část k otevření, $moved = dřívější kotva => nová adresa.
+ */
+function set_tabs_html(array $tabs, string $label, string $open = '', array $moved = []): string
+{
+    $nav = $rows = '';
+    foreach ($tabs as $k => $name) {
+        $nav .= '<a href="#' . e($k) . '" data-set-tab="' . e($k) . '">' . e($name) . '</a>';
+        $rows .= '<a class="app-row" href="#' . e($k) . '" data-set-go="' . e($k) . '"><span class="app-text"><strong>' . e($name) . '</strong></span></a>';
+    }
+    return '<button class="chips-pick" type="button" popovertarget="app-cast" data-set-pick><span class="chips-pick-label">Část</span><strong>' . e((string) reset($tabs)) . '</strong>' . icon('chevron') . '</button>'
+        . '<nav class="admin-tabs set-tabs" data-set-tabs aria-label="' . e($label) . '"' . ($open !== '' ? ' data-set-open="' . e($open) . '"' : '')
+        . ($moved ? ' data-set-moved="' . e((string) json_encode($moved, JSON_UNESCAPED_SLASHES)) . '"' : '') . '>' . $nav . '</nav>'
+        . '<div class="app-sheet" id="app-cast" popover aria-label="' . e($label) . '"><h2>' . e($label) . '</h2><div class="app-list">' . $rows . '</div></div>';
+}
+/**
  * Tlačítka „+ …“ v záhlaví stránky administrace: [obsah s označenými tlačítky (btn-create), [[adresa, název], …]].
  * Na telefonu je v záhlaví nahradí tlačítko + ve spodní liště, které je nabídne jako první (app/views/_app_nav.php).
  * Totéž platí pro sbalený formulář uvnitř stránky: <details class="… add-form" id="…"><summary>+ Název</summary>.

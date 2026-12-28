@@ -1,0 +1,17 @@
+<?php $withContact = count(array_filter($rows, fn($r) => $r['contact'] !== '')); ?>
+<div class="wrap page">
+  <header class="page-head"><h1>Odpovědi na dopisy</h1></header>
+  <p class="lead">Co výbory napsaly na stránce <a href="<?= e(platform_url('/nazor')) ?>" target="_blank" rel="noopener">Váš názor</a>, na kterou vede kód v dopise. Kolik lidí ji otevřelo, uvidíte v <a href="<?= url('/navstevnost') ?>">Návštěvnosti</a> u zdroje „dopis“.</p>
+  <?php if (!$rows): ?><p class="empty">Zatím nikdo neodpověděl. Každá nová odpověď Vám přijde i e-mailem.</p><?php else: ?>
+  <ul class="stats-kpi"><li><strong><?= count($rows) ?></strong> <?= count($rows) === 1 ? 'odpověď' : (count($rows) < 5 ? 'odpovědi' : 'odpovědí') ?></li><li><strong><?= $withContact ?></strong> s kontaktem</li></ul>
+  <?php foreach ($rows as $r): ?>
+  <article class="card">
+    <h2 class="h-small"><?= e($r['house'] !== '' ? $r['house'] : 'Dům neuvedený') ?></h2>
+    <p class="muted"><?= cz_datetime($r['created_at']) ?><?= $r['contact'] !== '' ? ' · ' . e($r['contact']) : ' · bez kontaktu' ?><?= $r['news'] ? ' · souhlasí s novinkami e-mailem' : '' ?></p>
+    <?php foreach (OPINION_QUESTIONS as $k => $q): if ($r[$k] === '') { continue; } ?><p><strong><?= e($q) ?></strong><br><?= nl2br(e($r[$k])) ?></p><?php endforeach ?>
+    <form method="post" action="<?= url('/odpovedi/' . (int) $r['id'] . '/smazat') ?>" data-confirm="Smazat tuto odpověď? Vrátit to nejde."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form>
+  </article>
+  <?php endforeach ?>
+  <p class="hint">Tři měsíce Standardu zapnete na webu domu v konzoli: Weby domů → dům → „Standard na zkoušku do“. Odpovědi se po 2 letech samy smažou.</p>
+  <?php endif ?>
+</div>
