@@ -61,6 +61,7 @@ function opr_ready(?PDO $pdo = null): void
     // Velká oprava od A do Z (oprpostup_lib.php) a nabídky přečtené pomocí AI (oprnabidky_lib.php).
     $pdo->exec("CREATE TABLE IF NOT EXISTS opr_steps (repair_id " . ($mysql ? 'INT NOT NULL' : 'INTEGER NOT NULL') . " PRIMARY KEY, decision {$s(20)}, event_id $int, motion $text, approved_on {$s(10)},"
         . " handover_on {$s(10)}, warranty_until {$s(10)}, compare " . ($mysql ? 'MEDIUMTEXT NULL' : $text) . ")$end");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS opr_links (repair_id " . ($mysql ? 'INT NOT NULL' : 'INTEGER NOT NULL') . " PRIMARY KEY, poll_id $int, survey_id $int, shown $int)$end");   // oprdum_lib.php
     $pdo->exec("CREATE TABLE IF NOT EXISTS opr_defects ($id, repair_id $int, text $text, due_on {$s(10)}, done_on {$s(10)})$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS opr_offer_docs ($id, repair_id $int, file_id $int, offer_id $int, hash {$s(64)}, state {$s(20)}, data " . ($mysql ? 'MEDIUMTEXT NULL' : $text) . ", note {$s(191)}, created_at {$s(19)})$end");
 }
@@ -422,7 +423,7 @@ function opr_delete(int $id): void
     }
     q('DELETE FROM opr_repair_units WHERE repair_id = ?', [$id]);
     q('DELETE FROM opr_offers WHERE repair_id = ?', [$id]);
-    foreach (['opr_choice', 'opr_steps', 'opr_defects', 'opr_offer_docs'] as $t) {
+    foreach (['opr_choice', 'opr_steps', 'opr_links', 'opr_defects', 'opr_offer_docs'] as $t) {
         q("DELETE FROM $t WHERE repair_id = ?", [$id]);
     }
     q('DELETE FROM opr_repairs WHERE id = ?', [$id]);
@@ -658,4 +659,4 @@ function opr_unit_panel(int $unitId): string
 }
 
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
-$GLOBALS['EXT_BACKUP'][] = ['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files', 'opr_offers', 'opr_choice', 'opr_steps', 'opr_defects', 'opr_offer_docs']];
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files', 'opr_offers', 'opr_choice', 'opr_steps', 'opr_links', 'opr_defects', 'opr_offer_docs']];

@@ -46,6 +46,22 @@ $route('POST', '/admin/opravy/(\d+)/schvaleno', function (int $id) use ($oprLoad
     }
     redirect('/admin/opravy/' . $id . '#postup');
 });
+// Postup pro obyvatele (oprdum_lib.php): výbor ho u každé opravy zapíná zvlášť, výchozí stav je vypnuto.
+$route('POST', '/admin/opravy/(\d+)/ukazat', function (int $id) use ($oprLoad) {
+    $r = $oprLoad($id);
+    $on = post('shown') === '1';
+    opr_links_set($id, ['shown' => $on ? 1 : 0]);
+    audit($on ? 'Oprava ukázaná obyvatelům' : 'Oprava skrytá obyvatelům', $r['title']);
+    flash($on ? 'Obyvatelé teď vidí postup na stránce Opravy v domě.' : 'Obyvatelé už postup nevidí.');
+    redirect('/admin/opravy/' . $id . '#sousede');
+});
+$route('GET', '/opravy', function () {
+    require_login();
+    if (!plan_has('opravy')) {
+        not_found();
+    }
+    render('ext/opravy/dum', ['title' => 'Opravy v domě', 'list' => opr_public_list()]);
+});
 $route('POST', '/admin/opravy/(\d+)/objednano', function (int $id) use ($oprLoad) {
     $r = $oprLoad($id);
     $on = post('ordered_on');

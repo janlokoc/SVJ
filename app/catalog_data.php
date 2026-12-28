@@ -147,7 +147,7 @@ return [
             'gain' => 'Závada se stavem, fotkou a dodavatelem; obyvatel vidí, co se s ní děje.'],
         ['key' => 'opravy', 'plan' => 'opravy', 'help' => 'velka-oprava', 'name' => 'Opravy a pojistné události', 'for' => ['vybor'], 'admin' => ['/admin/opravy'],
             'problem' => 'Velká oprava trvá měsíce: nabídky nejdou porovnat, termíny vad a záruka se zapomenou.',
-            'gain' => 'Web ukáže, kdo rozhoduje a co je na řadě, AI přečte a srovná nabídky, termíny vad a konec záruky připomene. Patří sem i pojistné události.'],
+            'gain' => 'Web ukáže, kdo rozhoduje a co je na řadě, AI přečte a srovná nabídky, vlastníci hlasují na shromáždění i mimo zasedání, termíny vad a konec záruky web připomene. Sousedé vidí, v jakém kroku oprava je. Patří sem i pojistné události.'],
         ['key' => 'dodavatele', 'name' => 'Dodavatelé', 'for' => ['vybor'], 'admin' => ['/admin/dodavatele'],
             'problem' => 'Telefon na instalatéra má jen jeden člověk.',
             'gain' => 'Kontakty a smlouvy dodavatelů pro celý výbor, přiřazení k závadám.'],

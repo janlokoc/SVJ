@@ -22,6 +22,7 @@ $oprOpen = $r['status'] !== 'hotovo' ? $p['dec']['large'] : $oprNow !== null; ?>
       <?php elseif (in_array($x['key'], ['nabidky', 'vyber'], true) && $cur): ?><p><a class="btn btn-small btn-ghost" href="#vyber"><?= $x['key'] === 'nabidky' ? 'Přidat nabídky' : 'Vybrat firmu' ?></a></p>
       <?php elseif ($x['key'] === 'shromazdeni' && !$oprRo): $ap = $p['app']; $free = array_filter(opr_assemblies(), fn($a) => $a['open']); ?>
         <?php if ($ap['event']): ?><p><a href="<?= url('/admin/shromazdeni/' . (int) $ap['event']['id']) ?>">Otevřít shromáždění</a></p><?php endif ?>
+        <?php if ($ap['poll']): ?><p><a href="<?= url('/admin/hlasovani/' . (int) $ap['poll']['id'] . '/vysledky') ?>">Otevřít hlasování</a></p><?php endif ?>
         <?php if (in_array($ap['state'], ['', 'ne'], true) && $r['status'] !== 'hotovo'): ?>
           <?php if ($free): ?><details<?= $cur ? ' open' : '' ?>><summary>Zařadit do programu</summary>
           <form method="post" class="form" action="<?= url($oprBase . '/shromazdeni') ?>"><?= csrf_field() ?>
@@ -30,6 +31,8 @@ $oprOpen = $r['status'] !== 'hotovo' ? $p['dec']['large'] : $oprNow !== null; ?>
             <p class="hint">Uvidí ho všichni, kdo vidí program. Cena je bez DPH jako v nabídkách; když Vám ji firma naúčtuje, napište cenu s DPH.</p>
             <div class="actions"><button class="btn btn-small" type="submit">Přidat bod k hlasování</button></div></form></details>
           <?php else: ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/shromazdeni/svolat') ?>">Svolat shromáždění</a></p><?php endif ?>
+          <?php if (feature_on('hlasovani')): ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/hlasovani/nove?oprava=' . $id) ?>">Hlasovat mimo zasedání</a></p>
+          <p class="hint">Hlasování mimo zasedání (per rollam) musí připouštět stanovy, nebo muselo být svolané shromáždění neusnášeníschopné (§ 1211 občanského zákoníku).</p><?php endif ?>
         <?php endif ?>
         <?php if ($ap['state'] !== 'ano' || $p['s']['approved_on'] !== ''): ?><details><summary><?= $p['s']['approved_on'] !== '' ? 'Opravit datum schválení' : 'Už je schválená? Zapište to' ?></summary>
           <form method="post" class="form" action="<?= url($oprBase . '/schvaleno') ?>"><?= csrf_field() ?>
@@ -47,4 +50,14 @@ $oprOpen = $r['status'] !== 'hotovo' ? $p['dec']['large'] : $oprNow !== null; ?>
   <?php endforeach ?>
   </ol>
   </details>
+  <?php $sv = $p['survey']; $svNew = !$sv && !$oprRo && $r['status'] === 'poptavka' && feature_on('ankety') && plan_has('ankety'); $shown = (bool) $p['links']['shown']; ?>
+  <div class="opr-dum" id="sousede">
+    <h3>Sousedé</h3>
+    <?php if ($sv): ?><p>Anketa: <a href="<?= url('/admin/ankety/' . (int) $sv['id']) ?>"><?= e($sv['title']) ?></a><br><?= $sv['open'] ? 'Běží' . ($sv['closes_at'] !== '' ? ' do ' . cz_date($sv['closes_at']) : '') : 'Skončila' ?>, odpovědí: <?= (int) $sv['total'] ?><?= $sv['lead'] !== '' ? ', nejčastěji „' . e($sv['lead']) . '“' : '' ?>.</p>
+    <?php elseif ($svNew): ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/ankety/nova?oprava=' . $id) ?>">Zeptat se sousedů anketou</a></p><?php endif ?>
+    <p><?= $shown ? 'Přihlášení obyvatelé vidí postup na stránce <a href="' . url('/opravy') . '">Opravy v domě</a>.' : 'Obyvatelé postup opravy nevidí.' ?></p>
+    <?php if (!$oprRo): ?><form method="post" action="<?= url($oprBase . '/ukazat') ?>"><?= csrf_field() ?><input type="hidden" name="shown" value="<?= $shown ? 0 : 1 ?>">
+      <button class="btn btn-small btn-ghost" type="submit"><?= $shown ? 'Přestat ukazovat' : 'Ukázat postup sousedům' ?></button></form>
+    <p class="hint">Uvidí název opravy, její kroky a po objednání i firmu. Ceny, nabídky, popis ani vady neuvidí.</p><?php endif ?>
+  </div>
 </section>

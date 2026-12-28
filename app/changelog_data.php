@@ -16,7 +16,8 @@ return [
         ['new', 'U každé opravy vidíte, co je hotové a co je na řadě. Web z ceny a počtu jednotek spočítá, jestli smí rozhodnout výbor, nebo musí shromáždění.'],
         ['new', 'Nahrajte nabídky firem najednou. AI z nich opíše cenu, termín, záruku a co v ceně není, Vy údaje zkontrolujete a uložíte. Platí se z kreditu služeb.'],
         ['new', 'AI srovná, jestli nabídky obsahují totéž, a navrhne, na co se firem zeptat. Firmu nedoporučuje.'],
-        ['new', 'Opravu přidáte jedním tlačítkem do programu shromáždění i s návrhem usnesení. Výsledek hlasování web převezme.'],
+        ['new', 'Opravu přidáte jedním tlačítkem do programu shromáždění, nebo o ní necháte hlasovat mimo zasedání. Návrh usnesení web připraví a výsledek převezme.'],
+        ['new', 'Sousedů se na opravu zeptáte anketou. Když chcete, uvidí na stránce Opravy v domě, v jakém kroku oprava je, bez cen a nabídek.'],
         ['new', 'Při převzetí zapíšete vady a záruku, předávací protokol si vytisknete. Termíny vad i konec záruky připomene Co čeká.'],
     ]],
     ['version' => '2026.12.28.1', 'date' => '2026-12-28', 'title' => 'Pojistná částka, klíč příspěvků a evidence tržeb', 'image' => ['novinky/pojistna-castka.jpg', 'Pasport domu: pojistná částka, přepočet podle růstu cen staveb a dotaz pojišťovně.'], 'items' => [
