@@ -26,6 +26,16 @@ final class OperatorTodoTest extends TestCase
         $this->assertFalse($items['sso-apple']['ready'], 'bez údajů v config.php čeká');
     }
 
+    /** Reklamu web nepozná: úkol čeká, dokud ho provozovatel nepotvrdí, a připomene, že nahraná kampaň sama neutrácí. */
+    public function testAdTrialIsConfirmedByOperator(): void
+    {
+        $t = operator_todo()['reklama'];
+        $this->assertTrue($t['manual']);
+        $this->assertFalse($t['ready']);
+        $this->assertNotSame('', $t['added']);
+        $this->assertStringContainsString('nic se neutratí', $t['why']);
+    }
+
     /** Stav podle config.php: v testech není nic nastavené, kromě ISIR (nic se nezařizuje). */
     public function testStatusFromConfig(): void
     {
