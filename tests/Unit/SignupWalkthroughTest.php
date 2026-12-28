@@ -44,6 +44,23 @@ final class SignupWalkthroughTest extends TestCase
             's' => ['name' => 'SVJ Testovací 1', 'slug' => 'testovaci-1', 'address' => '', 'look' => 'les', 'style' => 'klasik', 'person' => '', 'email' => '', 'ico' => '']]);
     }
 
+    /** Registrace otevřená z aplikace (app/ext/app_shell_lib.php): účet správce bez zmínky o edicích; v běžné registraci zůstává. */
+    public function testAccountStepFromAppHasNoEditions(): void
+    {
+        $path = $GLOBALS['PATH'] ?? null;
+        $GLOBALS['PATH'] = '/registrace/spravce';
+        try {
+            $this->assertStringContainsString('Placenou edici', $this->signupStep(2, ''));
+            $_SESSION['signup_app'] = 1;
+            $html = $this->signupStep(2, '');
+            $this->assertStringContainsString('Web je zdarma bez časového omezení', $html);
+            $this->assertDoesNotMatchRegularExpression('~\b[Ee]dic|Standard|Premium~u', $html);
+        } finally {
+            unset($_SESSION['signup_app']);
+            $GLOBALS['PATH'] = $path;
+        }
+    }
+
     // ---------- 1. Potvrzení e-mailu ----------
 
     public function testDonePageAsksToConfirmEmail(): void
