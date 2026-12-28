@@ -330,7 +330,8 @@ const PRUVODCE_FOTO = [
 function pruvodce_foto(string $slug): ?array
 {
     if (!isset(PRUVODCE_FOTO[$slug])) return null;
-    return ['src' => 'pruvodce/' . $slug . '.jpg', 'alt' => PRUVODCE_FOTO[$slug]];
+    [$width, $height] = @getimagesize(__DIR__ . '/../../assets/pruvodce/' . $slug . '.jpg') ?: [0, 0];
+    return ['src' => 'pruvodce/' . $slug . '.jpg', 'alt' => PRUVODCE_FOTO[$slug], 'width' => $width, 'height' => $height];
 }
 
 /** Hlavní články: v seznamu průvodce přes celou šířku stránky, proložené mezi ostatními (rozhodnutí provozovatele 25. 12. 2026). */
@@ -367,4 +368,96 @@ function pruvodce_poradi(string $obor = '', array $mapa = PRUVODCE_OBOR): array
         array_push($out, $hlavni, ...array_splice($ostatni, 0, 6));
     }
     return array_merge($out, $ostatni);
+}
+
+/** Kratší titulek do výsledků hledání (nejvýš 60 znaků), kde je nadpis článku delší: slug => titulek. Nadpis na stránce zůstává celý. */
+const PRUVODCE_TITULEK = [
+    'rekonstrukce-bytu' => 'Rekonstrukce bytu v SVJ: co oznámit a co smí výbor chtít',
+    'evidence-trzeb-eet-svj' => 'EET 2.0 a SVJ: musí společenství evidovat tržby?',
+    'usnasenischopnost-a-nahradni-shromazdeni' => 'Usnášeníschopnost a náhradní shromáždění SVJ',
+    'svolani-shromazdeni' => 'Schůze SVJ: jak svolat shromáždění vlastníků',
+    'online-a-hybridni-shromazdeni' => 'Online shromáždění SVJ: co říká zákon a co stanovy',
+    'informace-o-spotrebe-tepla-a-vody' => 'Měsíční informace o spotřebě tepla a teplé vody 2027',
+    'odectova-firma-neposila-data' => 'Odečtová firma neposílá data o spotřebě: co dělat',
+    'vzor-oznameni-o-informaci-o-spotrebe' => 'Vzor oznámení o měsíční informaci o spotřebě tepla',
+    'dalkove-odecty-kontrola-a-pokuty' => 'Dálkové odečty 2027: kdo kontroluje SVJ a jaká je pokuta',
+    'prispevky-na-spravu-domu' => 'Příspěvky na správu domu v SVJ: jak se určují',
+    'dluhy-pri-prodeji-bytu' => 'Dluhy vůči SVJ při prodeji bytu a potvrzení o dluzích',
+    'odmeny-vyboru-a-jmhz' => 'Odměny výboru SVJ a jednotné měsíční hlášení (JMHZ)',
+    'predani-agendy-novemu-vyboru' => 'Předání agendy novému výboru SVJ: co předat',
+    'zapis-zmen-do-rejstriku' => 'Zápis změn SVJ do rejstříku: jak podat návrh',
+    'kontrola-systemu-vytapeni' => 'Kontrola systému vytápění nad 70 kW v bytovém domě',
+    'povinne-revize-a-kontroly' => 'Povinné revize v bytovém domě: co a jak často',
+    'pojisteni-bytoveho-domu' => 'Pojištění bytového domu: co platí SVJ a co vlastník',
+    'ucetni-zaverka-a-sbirka-listin' => 'Účetní závěrka SVJ a její uložení do sbírky listin',
+    'osobni-udaje-v-svj' => 'Osobní údaje v SVJ: seznam členů, nástěnka a kamery',
+    'namitky-ve-stavebnim-rizeni' => 'Námitky SVJ ve stavebním řízení: kdy a do kdy',
+    'zmena-stanov-svj' => 'Změna stanov SVJ: jaká většina, forma a sbírka listin',
+    'oznamovaci-povinnosti-vlastnika' => 'Co musí vlastník bytu oznámit SVJ',
+    'vybor-a-kontrolni-komise' => 'Výbor, předseda a kontrolní komise SVJ: volba a odpovědnost',
+    'hlasy-podle-hektaru' => 'Hlasy v honebním společenstvu podle hektarů',
+    'rozhodnuti-mimo-valnou-hromadu' => 'Rozhodnutí honebního společenstva mimo valnou hromadu',
+    'voda-a-elektrina-v-osade' => 'Jak v zahrádkářské osadě rozdělit vodu a elektřinu',
+    'pacht-pozemku-od-obce' => 'Pacht pozemku od obce pro zahrádkáře: smlouva a výpověď',
+    'schuze-zahradkaru' => 'Členská schůze zahrádkářů: hlasy, pozvánka a účast',
+];
+
+/** Související články pod článkem: slug => další články téhož oboru (SVJ tři, ostatní obory dva). Na každý článek musí vést aspoň jeden odkaz. */
+const PRUVODCE_SOUVISI = [
+    'zmena-webu-svj' => ['predani-agendy-novemu-vyboru', 'osobni-udaje-v-svj', 'zmena-spravcovske-firmy'],
+    'vyber-dodavatele-na-opravu' => ['plan-oprav-a-fond-oprav', 'havarie-v-dome', 'prispevky-na-spravu-domu'],
+    'plan-oprav-a-fond-oprav' => ['prispevky-na-spravu-domu', 'vyber-dodavatele-na-opravu', 'povinne-revize-a-kontroly'],
+    'havarie-v-dome' => ['pojisteni-bytoveho-domu', 'rekonstrukce-bytu', 'vyber-dodavatele-na-opravu'],
+    'zmena-spravcovske-firmy' => ['predani-agendy-novemu-vyboru', 'vyuctovani-sluzeb', 'zmena-webu-svj'],
+    'rekonstrukce-bytu' => ['namitky-ve-stavebnim-rizeni', 'havarie-v-dome', 'oznamovaci-povinnosti-vlastnika'],
+    'nikdo-nechce-do-vyboru' => ['vybor-a-kontrolni-komise', 'odmeny-vyboru-a-jmhz', 'predani-agendy-novemu-vyboru'],
+    'evidence-trzeb-eet-svj' => ['prispevky-na-spravu-domu', 'ucetni-zaverka-a-sbirka-listin', 'odmeny-vyboru-a-jmhz'],
+    'rok-vyboru' => ['svolani-shromazdeni', 'vyuctovani-sluzeb', 'povinne-revize-a-kontroly'],
+    'vlastnik-neplati-prispevky' => ['dluhy-pri-prodeji-bytu', 'prispevky-na-spravu-domu', 'reklamace-vyuctovani-sluzeb'],
+    'reklamace-vyuctovani-sluzeb' => ['vyuctovani-sluzeb', 'vlastnik-neplati-prispevky', 'informace-o-spotrebe-tepla-a-vody'],
+    'kratkodobe-pronajmy-v-dome' => ['oznamovaci-povinnosti-vlastnika', 'zmena-stanov-svj', 'osobni-udaje-v-svj'],
+    'usnasenischopnost-a-nahradni-shromazdeni' => ['svolani-shromazdeni', 'hlasovani-per-rollam', 'online-a-hybridni-shromazdeni'],
+    'hlasovani-per-rollam' => ['usnasenischopnost-a-nahradni-shromazdeni', 'online-a-hybridni-shromazdeni', 'zmena-stanov-svj'],
+    'svolani-shromazdeni' => ['usnasenischopnost-a-nahradni-shromazdeni', 'hlasovani-per-rollam', 'rok-vyboru'],
+    'online-a-hybridni-shromazdeni' => ['hlasovani-per-rollam', 'svolani-shromazdeni', 'zmena-stanov-svj'],
+    'informace-o-spotrebe-tepla-a-vody' => ['dalkove-odecty-kontrola-a-pokuty', 'vzor-oznameni-o-informaci-o-spotrebe', 'odectova-firma-neposila-data'],
+    'odectova-firma-neposila-data' => ['informace-o-spotrebe-tepla-a-vody', 'dalkove-odecty-kontrola-a-pokuty', 'vyuctovani-sluzeb'],
+    'vzor-oznameni-o-informaci-o-spotrebe' => ['informace-o-spotrebe-tepla-a-vody', 'odectova-firma-neposila-data', 'osobni-udaje-v-svj'],
+    'dalkove-odecty-kontrola-a-pokuty' => ['informace-o-spotrebe-tepla-a-vody', 'odectova-firma-neposila-data', 'kontrola-systemu-vytapeni'],
+    'vyuctovani-sluzeb' => ['reklamace-vyuctovani-sluzeb', 'informace-o-spotrebe-tepla-a-vody', 'oznamovaci-povinnosti-vlastnika'],
+    'prispevky-na-spravu-domu' => ['plan-oprav-a-fond-oprav', 'vlastnik-neplati-prispevky', 'dluhy-pri-prodeji-bytu'],
+    'dluhy-pri-prodeji-bytu' => ['vlastnik-neplati-prispevky', 'oznamovaci-povinnosti-vlastnika', 'prispevky-na-spravu-domu'],
+    'odmeny-vyboru-a-jmhz' => ['vybor-a-kontrolni-komise', 'nikdo-nechce-do-vyboru', 'evidence-trzeb-eet-svj'],
+    'predani-agendy-novemu-vyboru' => ['zapis-zmen-do-rejstriku', 'vybor-a-kontrolni-komise', 'zmena-webu-svj'],
+    'zapis-zmen-do-rejstriku' => ['predani-agendy-novemu-vyboru', 'ucetni-zaverka-a-sbirka-listin', 'zmena-stanov-svj'],
+    'kontrola-systemu-vytapeni' => ['povinne-revize-a-kontroly', 'dalkove-odecty-kontrola-a-pokuty', 'rok-vyboru'],
+    'povinne-revize-a-kontroly' => ['kontrola-systemu-vytapeni', 'pojisteni-bytoveho-domu', 'rok-vyboru'],
+    'pojisteni-bytoveho-domu' => ['havarie-v-dome', 'povinne-revize-a-kontroly', 'kratkodobe-pronajmy-v-dome'],
+    'ucetni-zaverka-a-sbirka-listin' => ['zapis-zmen-do-rejstriku', 'rok-vyboru', 'evidence-trzeb-eet-svj'],
+    'osobni-udaje-v-svj' => ['oznamovaci-povinnosti-vlastnika', 'kratkodobe-pronajmy-v-dome', 'zmena-webu-svj'],
+    'namitky-ve-stavebnim-rizeni' => ['rekonstrukce-bytu', 'hlasovani-per-rollam', 'vybor-a-kontrolni-komise'],
+    'zmena-stanov-svj' => ['svolani-shromazdeni', 'zapis-zmen-do-rejstriku', 'usnasenischopnost-a-nahradni-shromazdeni'],
+    'oznamovaci-povinnosti-vlastnika' => ['osobni-udaje-v-svj', 'vyuctovani-sluzeb', 'dluhy-pri-prodeji-bytu'],
+    'vybor-a-kontrolni-komise' => ['nikdo-nechce-do-vyboru', 'predani-agendy-novemu-vyboru', 'zapis-zmen-do-rejstriku'],
+    'svolani-valne-hromady' => ['hlasy-podle-hektaru', 'rozhodnuti-mimo-valnou-hromadu'],
+    'hlasy-podle-hektaru' => ['svolani-valne-hromady', 'rozhodnuti-mimo-valnou-hromadu'],
+    'rozhodnuti-mimo-valnou-hromadu' => ['svolani-valne-hromady', 'hlasy-podle-hektaru'],
+    'voda-a-elektrina-v-osade' => ['pacht-pozemku-od-obce', 'schuze-zahradkaru'],
+    'pacht-pozemku-od-obce' => ['voda-a-elektrina-v-osade', 'schuze-zahradkaru'],
+    'schuze-zahradkaru' => ['voda-a-elektrina-v-osade', 'pacht-pozemku-od-obce'],
+    'svolani-clenske-schuze' => ['zapis-z-clenske-schuze', 'seznam-clenu-spolku'],
+    'zapis-z-clenske-schuze' => ['svolani-clenske-schuze', 'seznam-clenu-spolku'],
+    'seznam-clenu-spolku' => ['svolani-clenske-schuze', 'zapis-z-clenske-schuze'],
+];
+
+/** Titulek článku do hlavičky stránky (výsledky hledání, záložka prohlížeče). */
+function pruvodce_titulek(string $slug): string
+{
+    return PRUVODCE_TITULEK[$slug] ?? PRUVODCE[$slug][0];
+}
+
+/** Články, na které článek dole odkazuje. */
+function pruvodce_souvisi(string $slug): array
+{
+    return PRUVODCE_SOUVISI[$slug] ?? [];
 }

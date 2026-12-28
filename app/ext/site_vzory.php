@@ -14,6 +14,6 @@ if ($METHOD === 'GET' && $PATH === '/pruvodce') {
     exit;
 }
 if ($METHOD === 'GET' && preg_match('~^/pruvodce/([a-z-]+)$~', $PATH, $m) && isset(PRUVODCE[$m[1]])) {
-    render('ext/pruvodce/article', ['title' => PRUVODCE[$m[1]][0], 'slug' => $m[1], 'a' => PRUVODCE[$m[1]]]);
+    render('ext/pruvodce/article', ['title' => pruvodce_titulek($m[1]), 'slug' => $m[1], 'a' => PRUVODCE[$m[1]]]);
     exit;
 }

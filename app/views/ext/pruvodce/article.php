@@ -5,7 +5,7 @@ $aLaw = $a[5] ?? 'Paragrafy bez dalšího označení jsou z občanského zákon�
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $aTitle, 'description' => $aDesc, 'inLanguage' => 'cs',
     'datePublished' => $aDate, 'dateModified' => $aDate, 'url' => platform_url('/pruvodce/' . $slug), 'author' => ['@type' => 'Organization', 'name' => pset('service_name'), 'url' => platform_url('/')],
     'mainEntityOfPage' => platform_url('/pruvodce/' . $slug), 'publisher' => ['@type' => 'Organization', 'name' => pset('service_name')],
-    'citation' => array_map(fn($s) => $s[1], $aSources)];
+    'image' => platform_url('/assets/pruvodce/' . $slug . '.jpg'), 'citation' => array_map(fn($s) => $s[1], $aSources)];
 $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
     ['@type' => 'ListItem', 'position' => 1, 'name' => $listName, 'item' => platform_url($listPath)],
     ['@type' => 'ListItem', 'position' => 2, 'name' => $aTitle, 'item' => platform_url('/pruvodce/' . $slug)]]];
@@ -18,7 +18,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
 </header>
 <div class="wrap lp-section narrow guide-body">
   <?php $foto = pruvodce_foto($slug); if ($foto): ?>
-  <figure class="guide-foto"><img src="<?= e(asset($foto['src'])) ?>" alt="<?= e($foto['alt']) ?>" loading="lazy" decoding="async"></figure>
+  <figure class="guide-foto"><img src="<?= e(asset($foto['src'])) ?>" alt="<?= e($foto['alt']) ?>" width="<?= $foto['width'] ?>" height="<?= $foto['height'] ?>" fetchpriority="high"></figure>
   <?php endif ?>
   <p class="muted">Ověřeno k <?= cz_date($aDate) ?> podle znění zákona uvedeného dole. <?= e($aLaw) ?></p>
   <?php require __DIR__ . '/' . $slug . '.php'; ?>
@@ -27,6 +27,10 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
     <ul><?php foreach ($aSources as [$sl, $su]): ?><li><a href="<?= e($su) ?>" rel="noopener" target="_blank"><?= e($sl) ?></a></li><?php endforeach ?></ul>
     <p class="muted">Obecné vysvětlení, ne právní rada. Vždy platí i stanovy <?= $aObor === '' ? 'Vašeho společenství' : 'Vaší organizace' ?>.</p>
   </aside>
+  <?php if ($aSouvisi = pruvodce_souvisi($slug)): ?>
+  <h2 class="h3">Mohlo by se Vám hodit</h2>
+  <ul><?php foreach ($aSouvisi as $dalsi): ?><li><a href="<?= url('/pruvodce/' . $dalsi) ?>"><?= e(PRUVODCE[$dalsi][0]) ?></a></li><?php endforeach ?></ul>
+  <?php endif ?>
   <?php if ($aRelated): ?><p class="actions"><?php foreach ($aRelated as [$rl, $ru]): ?><a class="btn btn-ghost" href="<?= url($ru) ?>"><?= e($rl) ?></a> <?php endforeach ?></p><?php endif ?>
   <p><a href="<?= url($listPath) . ($aObor !== '' ? '#clanky' : '') ?>">← Další články</a></p>
 </div>
