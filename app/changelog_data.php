@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.28.6', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Nastavení na telefonu ukazuje všechny části', 'items' => [
+    ['version' => '2026.12.28.6', 'date' => '2026-12-28', 'title' => 'Nastavení na telefonu ukazuje všechny části', 'items' => [
         ['fix', 'Na telefonu byla v Nastavení webu vidět jen první část a k ostatním se nedalo dostat. Teď část vyberete v řádku nahoře, například E-maily nebo Vzhled.'],
     ]],
     ['version' => '2026.12.28.5', 'date' => '2026-12-28', 'title' => 'Průvodce propojuje související články', 'image' => ['novinky/souvisejici-clanky.jpg', 'Konec článku o havárii v domě: odkazy na články o pojištění, rekonstrukci bytu a výběru dodavatele.'], 'items' => [
