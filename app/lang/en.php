@@ -261,6 +261,8 @@ return [
     'z # (# % všech hlasů). Návrh je přijat, když je PRO více než # % všech hlasů v domě.' => 'of # (# % of all votes). A proposal is adopted when more than # % of all votes in the building are FOR.',
     '(#) · proti # % (#) · zdrželo se # % (#) —' => '(#) · against # % (#) · abstained # % (#) —',
     'přijato' => 'adopted',
+    'zatím nepřijato' => 'not yet adopted',
+    'Přiřadit svůj byt k účtu' => 'Assign my flat to my account',
     'nepřijato' => 'not adopted',
     'Pro # %' => 'For # %',
     'Zatím hlasovalo jednotek: # z #. Výsledky budou zveřejněny po ukončení hlasování.' => 'Units that have voted so far: # of #. Results will be published after voting closes.',

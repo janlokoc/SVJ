@@ -41,7 +41,7 @@
   </section>
 
   <h2>Ostatní kontakty</h2>
-  <?php if (!$contacts): ?><div class="empty"><p>Zatím tu není žádný další kontakt. Přidejte správce domu, účetní a havarijní služby – obyvatelé je najdou na stránce Kontakty.</p><p class="empty-new"><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Přidat první kontakt</a></p></div><?php else: ?>
+  <?php if (!$contacts): ?><div class="empty"><p>Zatím tu není žádný další kontakt. Přidejte správce domu, účetní a havarijní služby – obyvatelé je najdou na stránce Kontakty.</p><p class="empty-new"><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Přidat první kontakt</a></p><p class="empty-plus hint">Přidáte ho tlačítkem + dole.</p></div><?php else: ?>
   <?php if ($looseBoard): ?><p class="hint">Kontakty označené „ruční kontakt výboru“ se nepodařilo spárovat s žádným účtem s funkcí (jiné jméno i e-mail). Na stránce Kontakty jsou dál ve výboru. Má-li člověk účet, nastavte mu v Uživatelích funkci a upravte zde jméno nebo e-mail podle účtu – kontakt se pak převede sám. Pokud účet mít nebude, můžete kontakt ponechat.</p><?php endif ?>
   <table class="table">
     <thead><tr><th>Jméno</th><th>Skupina</th><th>Funkce</th><th>Telefon</th><th>E-mail</th><th></th></tr></thead>
@@ -64,7 +64,7 @@
       <?= csrf_field() ?>
       <label>Text pod havarijními čísly na stránce Kontakty <textarea name="emergency_note" rows="5"><?= e(setting('emergency_note')) ?></textarea></label>
       <?php $aiTarget = 'textarea[name=emergency_note]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/_ai.php'; ?>
-      <p class="hint">Například kdo smí havarijní servis objednat a kdo platí neschválený výjezd. Samotná havarijní čísla přidáte tlačítkem „Nový kontakt“ ve skupině Havarijní servis.</p>
+      <p class="hint">Například kdo smí havarijní servis objednat a kdo platí neschválený výjezd. Samotná havarijní čísla přidáte jako nový kontakt ve skupině Havarijní servis.</p>
       <div class="actions"><button class="btn" type="submit">Uložit pravidla</button></div>
     </form>
   </section>

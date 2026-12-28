@@ -48,19 +48,29 @@
   <div class="card" id="platba">
     <h2>Platba za edici <?= e(EDITIONS[$payment['item']] ?? 'Standard') ?> na 1 rok</h2>
     <?php if ($payment['status'] === 'claimed'): ?><div class="flash flash-info">Platbu jste nahlásili jako odeslanou <?= cz_datetime($payment['claimed_at']) ?>. Čeká na potvrzení provozovatelem – obvykle do dvou pracovních dnů.</div><?php endif ?>
-    <?php if ($iban): ?>
-    <div class="pay">
+    <?php if ($missing = invoice_missing($t)): ?><div class="callout">Na faktuře zatím chybí <strong><?= e(implode(' a ', $missing)) ?></strong> společenství. Doplňte údaje před zaplacením, ať Vám fakturu přijme účetní. <a href="<?= url('/admin/nastaveni') ?>">Doplnit údaje domu</a></div><?php endif ?>
+    <?php if ($iban): $payAcc = str_starts_with(strtoupper(trim(pset('account'))), 'CZ') ? $iban : pset('account'); ?>
+    <div class="pay-how">
+    <div class="pay pay-how-body">
       <div class="pay-qr"><?= $qr ?><small>Načtěte v bankovní aplikaci</small></div>
       <dl class="pay-data">
         <dt>Částka</dt><dd><strong><?= pay_money($payment) ?></strong><?= pay_vat_hint($payment) ?></dd>
-        <dt>Číslo účtu</dt><dd><?= e(str_starts_with(strtoupper(trim(pset('account'))), 'CZ') ? $iban : pset('account')) ?></dd>
+        <dt>Číslo účtu</dt><dd><?= e($payAcc) ?></dd>
         <dt>IBAN</dt><dd><?= e(trim(chunk_split($iban, 4, ' '))) ?></dd>
         <dt>Variabilní symbol</dt><dd><code><?= e($payment['vs']) ?></code></dd>
         <?php if (pset('recipient') !== ''): ?><dt>Příjemce</dt><dd><?= e(pset('recipient')) ?></dd><?php endif ?>
       </dl>
     </div>
+    <?php /* Na telefonu nejde QR kód načíst z téhož displeje: uloží se jako obrázek, nebo se údaje zkopírují (stejně jako u plateb vlastníků) */ ?>
+    <div class="pay-phone">
+      <button class="btn<?= $payment['status'] === 'claimed' ? ' btn-ghost' : '' ?>" type="button" data-pay-qr-save="qr-platba-<?= e($payment['vs']) ?>.png">Uložit QR kód do telefonu</button>
+      <button class="btn btn-ghost" type="button" data-copy="<?= e(pay_copy_all_text($payAcc, (float) pay_total($payment), $payment['vs'])) ?>">Zkopírovat vše</button>
+      <p class="hint">V aplikaci banky zvolte QR platbu a uložený obrázek načtěte z galerie.</p>
+    </div>
+    </div>
     <?php if ((int) ($payment['discount'] ?? 0) > 0): ?><p class="flash flash-ok">Od ceny je odečten kredit <?= money_czk((int) $payment['discount']) ?>.</p><?php endif ?>
-    <p class="hint">Platba se páruje podle variabilního symbolu. <?= (int) $payment['amount'] < edition_price((string) ($payment['item'] ?? 'standard'), $t) ? 'Částka je snížená o nevyčerpanou část dosavadní edice. ' : '' ?>Edici zapneme po připsání platby na účet<?= ($payment['item'] ?? '') === $edition && $state['mode'] === 'paid' ? ' a prodloužíme o rok od ' . cz_date(date('Y-m-d', strtotime($state['until'] . ' +1 day'))) : ', na rok ode dne připsání' ?>.</p>
+    <p class="hint">Platba se páruje podle variabilního symbolu. <?= (int) $payment['amount'] < edition_price((string) ($payment['item'] ?? 'standard'), $t) ? 'Částka je snížená o nevyčerpanou část dosavadní edice. ' : '' ?><?= ($payment['item'] ?? '') === $edition && $state['mode'] === 'paid' ? 'Po připsání platby edici prodloužíme o rok od ' . cz_date(date('Y-m-d', strtotime($state['until'] . ' +1 day'))) . '.'
+      : (billing_trial_until($t, (string) $payment['item']) !== '' ? e(billing_start_text($t, (string) $payment['item'])) : 'Edici zapneme po připsání platby na účet, na rok ode dne připsání.') ?></p>
     <?php else: ?>
       <p>Částka: <strong><?= pay_money($payment) ?></strong><?= pay_vat_hint($payment) ?>, variabilní symbol <code><?= e($payment['vs']) ?></code>.</p>
       <p>Platební údaje Vám provozovatel pošle e-mailem<?= pset('contact_email') !== '' ? ' – případně napište na <a href="mailto:' . e(pset('contact_email')) . '">' . e(pset('contact_email')) . '</a>' : '' ?>.</p>

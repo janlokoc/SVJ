@@ -38,7 +38,7 @@ $route('POST', '/admin/hlasovani/jednorazove', function () {
         flash('Hotovo: z kreditu služeb se strhlo ' . money_czk(vote_price()) . '. Teď můžete vypsat jedno hlasování navíc (do ' . VOTE_PASS_DAYS . ' dní).');
         redirect('/admin/hlasovani/nove');
     } elseif ($action === 'claim' && $p && $p['status'] === 'pending') {
-        pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+        payment_claim($p, plan_tenant()['name'] ?? TENANT);
         audit('Jednorázové hlasování: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
         flash('Děkujeme. Jakmile platbu uvidíme na účtu, hlasování navíc zapneme.');
     } elseif ($action === 'cancel' && $p && $p['status'] === 'pending') {

@@ -12,6 +12,14 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Snazší začátek a placení', 'items' => [
+        ['fix', 'Po objednání edice přijdou údaje k platbě a odkaz na zálohovou fakturu i e-mailem. Dřív byly jen na obrazovce.'],
+        ['fix', 'Kdo si edici zkouší a zaplatí dřív, o zbývající dny zdarma nepřijde. Zaplacený rok začne až po konci zkoušky.'],
+        ['fix', 'Na telefonu si QR kód pro platbu za web uložíte jedním tlačítkem a načtete ho v aplikaci banky.'],
+        ['fix', 'Krok Základní dokumenty při spuštění webu vedl na stránku, která stanovy odmítla. Teď vede tam, kde mají stanovy, domovní řád i zápis své místo.'],
+        ['fix', 'Když soused odpoví na e-mail z webu, odpověď dostane správce webu domu. Dřív skončila ve schránce služby.'],
+        ['fix', 'Správce webu, který v domě také bydlí, najde u hlasování tlačítko, kterým si k účtu přiřadí svůj byt a může hlasovat.'],
+    ]],
     ['version' => '2026.12.28.10', 'date' => '2026-12-28', 'title' => 'Odstávky hostingu vedle servisního okna', 'items' => [
         ['fix', 'Některé noční odstávky serveru web neukázal, protože je hosting ohlásil hromadně pro víc serverů. Teď je pozná a předem na ně upozorní pruhem na všech stránkách.'],
         ['fix', 'Stránka Stav služby uvádí ohlášenou odstávku hostingu hned v části Servisní okno, i s tím, kdy bude.'],
