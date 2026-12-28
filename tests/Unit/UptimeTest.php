@@ -59,9 +59,9 @@ final class UptimeTest extends TestCase
             ['friendly_name' => 'Týden starý', 'status' => 2, 'create_datetime' => (int) strtotime('2026-12-01 00:00:00') - 7 * 86400 + 86400 * 2, 'custom_uptime_ranges' => '99.9-0.000', 'custom_uptime_ratio' => '99.9'],
             ['friendly_name' => 'Starý', 'status' => 2, 'create_datetime' => $now - 400 * 86400, 'custom_uptime_ranges' => '100-100', 'custom_uptime_ratio' => '100'],
         ]), $now)['monitors'];
-        $this->assertSame([0.0, null, 0.0], [$new[0]['month'], $new[0]['prev'], $new[0]['d90']], 'minulý měsíc je celý před založením');
+        $this->assertSame([0.0, null, null], [$new[0]['month'], $new[0]['prev'], $new[0]['d90']], 'minulý měsíc je celý před založením');
         $this->assertSame($now - 600, $new[0]['since']);
-        $this->assertSame([99.9, 0.0, 99.9], [$new[1]['month'], $new[1]['prev'], $new[1]['d90']], 'zčásti měřené období ukáže číslo měření');
+        $this->assertSame([99.9, 0.0, null], [$new[1]['month'], $new[1]['prev'], $new[1]['d90']], 'měsíc zčásti měřený má číslo, 90 dní až po 90 dnech');
         $this->assertArrayNotHasKey('since', $new[2]);
         $this->assertSame(100.0, $new[2]['prev']);
 
@@ -69,6 +69,35 @@ final class UptimeTest extends TestCase
         $this->assertFalse($bad['ok']);
         $this->assertSame('api_key not found.', $bad['error']);
         $this->assertFalse(uptime_parse('<html>')['ok']);
+    }
+
+    /** 28. 12. 2026: měřilo se od 4. 12., ale výpadky se dělily celým měsícem a celými 90 dny, takže 90 dní ukazovalo 99,94 a 99,93 %. */
+    public function testPartlyMeasuredPeriodCountsOnlyMeasuredTime(): void
+    {
+        $now = (int) strtotime('2026-12-28 21:59:00');
+        $since = (int) strtotime('2026-12-04 18:53:32');
+        $monitor = fn(string $name, int $created, string $ranges, string $ratio) => ['friendly_name' => $name, 'status' => 2,
+            'create_datetime' => $created, 'custom_uptime_ranges' => $ranges, 'custom_uptime_ratio' => $ratio];
+        $m = uptime_parse($this->body([
+            $monitor('Web služby', $since, '99.823-0.000', '99.945'),
+            $monitor('Weby domů', $since, '99.781-0.000', '99.932'),
+            $monitor('Bez výpadku', $since, '100-0.000', '100'),
+            $monitor('Přesně 90 dní', $now - 90 * 86400, '99.9-99.8', '99.7'),
+        ]), $now)['monitors'];
+        // Veřejná stránka měření tehdy ukazovala 99,795 a 99,747 % od založení monitoru.
+        $this->assertEqualsWithDelta(99.795, $m[0]['month'], 0.002);
+        $this->assertEqualsWithDelta(99.747, $m[1]['month'], 0.002);
+        $this->assertSame([null, null], [$m[0]['prev'], $m[0]['d90']]);
+        $this->assertSame([100.0, null], [$m[2]['month'], $m[2]['d90']]);
+        $this->assertSame([99.9, 99.8, 99.7], [$m[3]['month'], $m[3]['prev'], $m[3]['d90']]);
+
+        // V lednu je zčásti měřený prosinec „minulý měsíc“ a leden už celý.
+        $jan = uptime_parse($this->body([$monitor('Web služby', $since, '99.95-99.841', '99.96')]), (int) strtotime('2027-01-10 12:00:00'))['monitors'][0];
+        $this->assertSame(99.95, $jan['month']);
+        $this->assertEqualsWithDelta(99.819, $jan['prev'], 0.002);
+        $this->assertNull($jan['d90']);
+        $this->assertNull(uptime_measured(null, 0, 100, 50));
+        $this->assertSame(0.0, uptime_measured(0.0, 0, 100, 50), 'nikdy pod nulu');
     }
 
     public function testRangesAndFormat(): void
