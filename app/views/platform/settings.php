@@ -27,7 +27,7 @@
   <?= console_set_form_close('sluzba') ?>
   <?= console_set_form_open('provozovatel') ?>
     <p class="hint">Zobrazuje se v patičce úvodní stránky, u obchodních podmínek a jako dodavatel na fakturách.</p>
-    <label>Název nebo jméno <input type="text" name="op_name" value="<?= e($v['op_name']) ?>" placeholder="Weby pro domy s.r.o."></label>
+    <label>Název nebo jméno <input type="text" name="op_name" value="<?= e($v['op_name']) ?>" placeholder="Weby pro domy s.r.o. / Jan Novák"></label>
     <label>Sídlo <input type="text" name="op_address" value="<?= e($v['op_address']) ?>" placeholder="Ulice 1, 602 00 Brno"></label>
     <div class="form-row">
       <label>IČO <input type="text" name="op_ico" value="<?= e($v['op_ico']) ?>"></label>
@@ -35,6 +35,7 @@
       <label>Telefon <input type="text" name="op_phone" value="<?= e($v['op_phone']) ?>"></label>
     </div>
     <label>Zápis v rejstříku <input type="text" name="op_register" value="<?= e($v['op_register']) ?>" placeholder="Zapsáno u Krajského soudu v Brně, oddíl C, vložka 12345"></label>
+    <p class="hint">Podnikatel bez zápisu v obchodním rejstříku uvede „Fyzická osoba zapsaná v živnostenském rejstříku“ (§ 435 občanského zákoníku). Neplátce DPH nechá DIČ prázdné; u fyzické osoby může obsahovat rodné číslo.</p>
     <label>Kde jsou data uložena (zobrazí se v častých otázkách) <input type="text" name="hosting_note" value="<?= e($v['hosting_note']) ?>" placeholder="Servery v České republice, denní zálohy na druhé místo v EU."></label>
   <?= console_set_form_close('provozovatel') ?>
   <?= console_set_form_open('platby') ?>

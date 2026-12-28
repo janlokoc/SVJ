@@ -201,13 +201,16 @@ return [
         'Pokud klíč ještě potřebujete (AI asistent, převod obsahu), vytvořte nový a vložte ho jen do svého asistenta – ne do e-mailu ani zpráv.',
         'Tady klikněte na „Hotovo“ (web to sám nepozná).',
     ], '', 'zdarma', '', ''],
-    'provozovatel' => ['Změna provozovatele služby (až bude rozhodnuto)', 'Pokud bude provozovatelem jiná osoba (např. podnikatel – neplátce DPH), musí mít v živnosti obor pro webové služby a v konzoli její údaje. Do té doby nic neměňte.', [
-        'Nový provozovatel si nechá na živnostenském úřadě (nebo přes Portál občana) doplnit obor „Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály“.',
-        'V konzoli → Provoz → Nastavení služby vyplňte v záložce Služba a provozovatel jméno, adresu a IČO, v záložce Platby a faktury číslo účtu a v záložce E-maily kontakt nového provozovatele. Každou část uložte jejím tlačítkem Uložit.',
-        'Není-li plátce DPH: v záložce Platby a faktury zrušte zaškrtnutí „Provozovatel je plátce DPH“ a uložte, pak může DIČ zůstat prázdné. Ceník pak píše „konečná cena, nejsme plátci DPH“ a faktury jdou bez DPH.',
-        'Smlouvy u služeb (GoSMS, Google, hosting, Facebook) převeďte na nového provozovatele; texty obchodních podmínek a ochrany údajů zkontroluje účetní nebo právník.',
+    'provozovatel' => ['Změna provozovatele služby', 'Údaje v konzoli změníte za pár minut. Smlouvy stávajících domů tím na nového provozovatele nepřejdou, k tomu je potřeba souhlas každého domu (§ 1895 a § 1897 občanského zákoníku).', [
+        'Konzole → Obchod a peníze → Platby a faktury: ověřte, že žádná platba nečeká na úhradu. Čekající výzva by se po změně ukázala s novým dodavatelem.',
+        'Není-li nový provozovatel plátce DPH: v Nastavení služby → Platby a faktury zrušte zaškrtnutí „Provozovatel je plátce DPH“ a uložte. Teprve potom jde smazat DIČ.',
+        'V Nastavení služby → Služba a provozovatel vyplňte jméno, sídlo, IČO a zápis v rejstříku, DIČ smažte a uložte. V Platby a faktury změňte číslo účtu a příjemce. Dokud číslo účtu nemáte, nechte ho prázdné, ať nikdo neplatí původnímu provozovateli.',
+        'Stávajícím domům pošlete oznámení a vyžádejte si souhlas s převodem smlouvy i smlouvy o zpracování osobních údajů. Do souhlasu zůstává smluvní stranou i zpracovatelem původní provozovatel.',
+        'Původní a nový provozovatel spolu potřebují písemnou dohodu: postoupení smluv, práva k programu, doména, zaplacené předplatné a kredit. Kdo web spravuje za nového provozovatele, potřebuje smlouvu s mlčenlivostí, nebo je dalším zpracovatelem (čl. 28 GDPR). Text dohody svěřte právníkovi.',
+        'S účetní ověřte, že nejde o převod obchodního závodu od plátce DPH (nabyvatel by se stal plátcem, § 6b zákona o DPH) a zda nákup služeb ze zahraničí (AI, reklama) nezakládá registraci identifikované osoby do 15 dnů (§ 6h a § 97).',
+        'Účty u služeb (hosting, doména, AI, SMS, Google) postupně převeďte na nového provozovatele. V živnosti doplňte obor „Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály“; volná živnost na něj opravňuje i bez toho (§ 28 živnostenského zákona).',
         'Tady klikněte na „Hotovo“.',
-    ], '', 'správní poplatek podle úřadu', '', ''],
+    ], '', 'změna oboru volné živnosti bez poplatku', '', ''],
     'sso-google' => ['Přihlášení přes Google', 'Obyvatelé, výbory a pracovníci partnerů se přihlásí účtem Google (jen ti, kdo účet na webu už mají a propojí si ho).', [
         'Otevřete console.cloud.google.com a přihlaste se firemním účtem Google (účet, který bude aplikaci spravovat i za rok).',
         'Nahoře vyberte „Vytvořit projekt“, pojmenujte ho např. „Společný WEB – přihlášení“ a vytvořte.',
