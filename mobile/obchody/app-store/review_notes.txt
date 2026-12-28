@@ -14,7 +14,7 @@ WHAT THE APP ADDS TO THE WEBSITE
 - Native camera and file attachments when reporting a defect, sharing and printing of documents, and a screen for when there is no connection.
 
 ACCOUNTS AND ACCOUNT DELETION
-Accounts are created for a specific house by its committee or by an invitation. A user deletes the account inside the app: "Můj účet" > "Moje údaje a soukromí" > "Zrušit můj účet". The deletion is immediate. The only administrator of a house must hand over the administration first. Public instructions: https://spolecnyweb.cz/smazani-udaju
+Accounts are created for a specific house by its committee or by an invitation. A committee whose house has no site yet can tap "Můj dům web nemá" on the house picker: the free registration opens in the default browser, outside the app. The registration pages opened this way show no prices, paid plans or payment. A user deletes the account inside the app: "Můj účet" > "Moje údaje a soukromí" > "Zrušit můj účet". The deletion is immediate. The only administrator of a house must hand over the administration first. Public instructions: https://spolecnyweb.cz/smazani-udaju
 The read-only demo shows this screen but does not delete the demo account.
 
 PURCHASES

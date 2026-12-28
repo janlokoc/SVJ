@@ -28,6 +28,9 @@ if ($PATH === '/registrace/vzhled') {
 if ($METHOD === 'GET' && isset($_GET['partner']) && ($sp = partner_by_code((string) $_GET['partner']))) {
     $_SESSION['spartner'] = ['id' => (int) $sp['id'], 'name' => $sp['name']];
 }
+if ($METHOD === 'GET') {
+    signup_app_note($PATH, $_GET);   // registrace z aplikace do telefonu: bez ceníku a edic
+}
 // Odkaz s doporučením (?ref=KÓD) si zapamatujeme do konce registrace.
 if ($METHOD === 'GET' && isset($_GET['ref']) && ($refOwner = referral_owner((string) $_GET['ref']))) {
     if (($_SESSION['ref']['code'] ?? '') !== $refOwner['ref_code'] && !preg_match('~bot|crawl|spider|preview~i', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) {

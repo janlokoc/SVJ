@@ -1,4 +1,4 @@
-<?php $flash = flash(); $service = pset('service_name'); ?>
+<?php $flash = flash(); $service = pset('service_name'); $sells = shop_shown() && !signup_from_app(); /* aplikace: bez nabídky edic a ceníku */ ?>
 <!doctype html>
 <html lang="cs" data-look="les" data-site="sluzba"<?= theme_attr() ?>>
 <head>
@@ -25,9 +25,9 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
 <header class="site-header">
   <div class="wrap header-row">
-    <a class="brand" href="<?= url('/') ?>"><svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>
+    <a class="brand" href="<?= url(signup_from_app() ? '/registrace' : '/') ?>"><svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>
       <span class="brand-text"><strong><?= e($service) ?></strong><small>weby společenství vlastníků</small></span></a>
-    <?php if (shop_shown()): /* aplikace pro iPhone: bez nabídky edic a založení webu */ ?>
+    <?php if ($sells): ?>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavni-menu"><?= icon('menu') ?><span>Menu</span></button>
     <nav class="site-nav" id="hlavni-menu" aria-label="Hlavní menu">
       <ul>
@@ -63,7 +63,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
       <?php $op = operator(); if ($op['name'] !== ''): ?><p><?= e($op['name']) ?><?= $op['address'] !== '' ? ', ' . e($op['address']) : '' ?><?= $op['ico'] !== '' ? '<br>IČO ' . e($op['ico']) : '' ?><?= $op['phone'] !== '' ? ' · ' . e($op['phone']) : '' ?></p><?php endif ?>
     </div>
     <nav class="footer-cols" aria-label="Patička">
-      <?php if (shop_shown()): ?>
+      <?php if ($sells): ?>
       <div><h2 class="footer-head">Funkce</h2><ul>
         <li><a href="<?= url('/funkce') ?>">Přehled všech funkcí</a></li>
         <?php foreach (SERVICE_AREAS as $fArea => $fA): ?><li><a href="<?= url('/funkce/' . $fArea) ?>"><?= e($fA[2]) ?></a></li><?php endforeach ?></ul></div>

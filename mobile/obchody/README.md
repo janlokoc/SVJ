@@ -1,6 +1,7 @@
 # Podklady pro Google Play a App Store
 
-Texty, údaje o datech a seznam snímků pro aplikaci **Společný WEB** (`cz.spolecnyweb.app`). Postup krok za krokem pro
+Texty, údaje o datech a seznam snímků pro aplikaci **Společný WEB** (`cz.spolecnyweb.app`). V obchodech
+se jmenuje „Společný WEB: web pro SVJ“, aby šla najít i podle slova SVJ; pod ikonou v telefonu zůstává „Společný WEB“. Postup krok za krokem pro
 provozovatele je v konzoli → Co je potřeba zařídit (úkoly „Aplikace v Google Play“ a „Aplikace v App Store“).
 Sestavení a podpis popisují `mobile/android/README.md` a `mobile/ios/README.md`.
 
@@ -73,7 +74,7 @@ v GitHub Actions obou aplikací.
 | Apple | iPad 13" | 2064 × 2752 nebo 2048 × 2732 | 1–10, povinné: aplikace je i pro iPad |
 
 Co na nich má být:
-1. Výběr domu (adresa a tlačítko pro QR kód).
+1. Výběr domu (adresa, QR kód a „Můj dům web nemá“).
 2. Úvodní stránka ukázkového domu s aktualitami.
 3. Nahlášení závady s fotografií.
 4. Hlasování nebo shromáždění.
@@ -98,6 +99,10 @@ Tato místa mohou vést k zamítnutí. Opravit je znamená změnu webu nebo apli
 6. **Zásady ochrany údajů.** Stránka `/ochrana-udaju` aplikaci zatím nepopisuje; návrh textu je v `udaje-o-datech.md`.
 7. **Kontrola v ukázce.** Ukázka je jen pro čtení, takže v ní nejde zapnout upozornění ani smazat účet. Když si schvalovatel
    řekne o účet, založte samostatný zkušební dům s vymyšlenými údaji a heslo vložte jen do formuláře obchodu.
+8. **Odkaz na založení webu.** Tlačítko „Můj dům web nemá“ otevře registraci v prohlížeči. Google zakazuje vést k jiné platbě i přes
+   založení účtu a Apple nedovoluje výzvy k nákupu mimo aplikaci. Registrace otevřená z aplikace (`/registrace?aplikace=1`) proto nemá
+   ceník ani zmínky o placených edicích. Edici si ale výbor může později objednat v administraci webu, takže zamítnutí vyloučit nejde;
+   pak stačí tlačítko z aplikace odebrat.
 
 ## Požadavky obchodů (ověřeno v oficiální dokumentaci 26. 12. 2026)
 

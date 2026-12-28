@@ -52,6 +52,23 @@ function shop_shown(): bool
 {
     return app_shell() !== 'ios';
 }
+/**
+ * Založení webu otevřené tlačítkem „Můj dům web nemá“ z aplikace (/registrace?aplikace=1, Android i iPhone). Otevírá se v prohlížeči,
+ * ale obchody nedovolují vést z aplikace ani na registraci, ze které se jde ke koupi: stránky registrace jsou pak bez ceníku a edic.
+ * Zapamatuje se do konce registrace, úvodní stránka a ceník to zruší (signup_app_note()).
+ */
+function signup_from_app(?string $path = null): bool
+{
+    return !empty($_SESSION['signup_app']) && shop_path_in($path ?? (string) ($GLOBALS['PATH'] ?? '/'), ['/registrace']);
+}
+function signup_app_note(string $path, array $get): void
+{
+    if ($path === '/registrace' && ($get['aplikace'] ?? '') === '1') {
+        $_SESSION['signup_app'] = 1;
+    } elseif (in_array($path, ['/', '/cenik'], true)) {
+        unset($_SESSION['signup_app']);
+    }
+}
 /** Odkaz na předplatné, kredit nebo ceník (HTML) i s okolním textem; v aplikaci pro iPhone prázdný text. */
 function shop_link(string $href, string $label, string $before = '', string $after = '', string $class = ''): string
 {

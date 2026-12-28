@@ -39,6 +39,28 @@ final class AplikaceObchodyTest extends TestCase
         }
     }
 
+    /** Název je v obou obchodech i v návodu pro provozovatele stejný a jde najít podle slova SVJ. */
+    public function testStoreNameIsTheSameEverywhere(): void
+    {
+        $name = self::text('google-play/cs-CZ/title.txt');
+        $this->assertSame('Společný WEB: web pro SVJ', $name);
+        $this->assertSame($name, self::text('app-store/cs/name.txt'));
+        $this->assertSame(2, substr_count((string) file_get_contents(dirname(__DIR__, 2) . '/app/operator_todo_data.php'), 'název „' . $name . '“'));
+    }
+
+    /** Tlačítko „Můj dům web nemá“ je v obou aplikacích, popisují ho texty obchodů a vede na registraci bez ceníku. */
+    public function testHouseWithoutSiteButton(): void
+    {
+        $mobile = dirname(self::DIR) . '/';
+        foreach (['android/app/src/main/res/values/strings.xml', 'ios/Aplikace/VyberDomuViewController.swift', 'obchody/google-play/cs-CZ/full_description.txt',
+            'obchody/app-store/cs/description.txt', 'obchody/app-store/review_notes.txt'] as $f) {
+            $this->assertStringContainsString('Můj dům web nemá', (string) file_get_contents($mobile . $f), $f);
+        }
+        foreach (['android/app/src/main/java/cz/spolecnyweb/app/PickHouseActivity.kt', 'ios/Aplikace/Nastaveni.swift'] as $f) {
+            $this->assertStringContainsString('/registrace?aplikace=1"', (string) file_get_contents($mobile . $f), $f);
+        }
+    }
+
     public function testTextsHaveNoPricesOrSecrets(): void
     {
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::DIR, \FilesystemIterator::SKIP_DOTS));
