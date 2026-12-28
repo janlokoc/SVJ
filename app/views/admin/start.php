@@ -90,6 +90,7 @@ $stepCard = function (array $s) { ?>
   <section class="card">
     <h2>Volitelně, až budete mít chvíli</h2>
     <ul class="st-later">
+      <?php if ($flatFor = start_own_flat()): ?><li><a href="<?= url('/admin/uzivatele/' . $flatFor) ?>?byt=1">Váš byt</a> – máte v domě byt? Přiřaďte si ho k účtu, jinak nemůžete na webu hlasovat jako vlastník.</li><?php endif ?>
       <li><a href="<?= url('/muj-ucet#overeni') ?>">Dvoufázové ověření správce webu</a> – ochrana účtu, který vidí údaje všech obyvatel.</li>
       <li><a href="<?= url('/admin/uzivatele') ?>">Druhý správce webu</a> – zástup při dovolené nebo nemoci.</li>
       <li><a href="<?= url('/admin/nastaveni') ?>">Vzhled a logo</a> – barva webu a logo domu.</li>

@@ -158,12 +158,10 @@ final class CestaKPlatbeTest extends TestCase
             $this->loginAs('admin');
             $id = (int) user()['id'];
             q('DELETE FROM user_units WHERE user_id = ?', [$id]);
-            $s = start_steps()['mujbyt'];
-            $this->assertFalse($s['done']);
-            $this->assertFalse($s['required'], 'kdo v domě byt nemá, krok přeskočí');
-            $this->assertSame('/admin/uzivatele/' . $id, $s['href']);
+            $this->assertSame($id, start_own_flat());
+            $this->assertArrayNotHasKey('mujbyt', start_steps(), 'nesmí zdržet oznámení webu');
             q('INSERT INTO user_units (user_id, unit_id) SELECT ?, id FROM units ORDER BY id LIMIT 1', [$id]);
-            $this->assertTrue(start_steps()['mujbyt']['done']);
+            $this->assertSame(0, start_own_flat(), 'byt už má');
         } finally {
             db()->rollBack();
             $_SESSION = [];

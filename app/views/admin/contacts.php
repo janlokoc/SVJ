@@ -64,7 +64,7 @@
       <?= csrf_field() ?>
       <label>Text pod havarijními čísly na stránce Kontakty <textarea name="emergency_note" rows="5"><?= e(setting('emergency_note')) ?></textarea></label>
       <?php $aiTarget = 'textarea[name=emergency_note]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/_ai.php'; ?>
-      <p class="hint">Například kdo smí havarijní servis objednat a kdo platí neschválený výjezd. Samotná havarijní čísla přidáte tlačítkem „Nový kontakt“ ve skupině Havarijní servis.</p>
+      <p class="hint">Například kdo smí havarijní servis objednat a kdo platí neschválený výjezd. Samotná havarijní čísla přidáte jako nový kontakt ve skupině Havarijní servis.</p>
       <div class="actions"><button class="btn" type="submit">Uložit pravidla</button></div>
     </form>
   </section>

@@ -41,6 +41,17 @@ function start_setting(string $key, string $value): void
 }
 
 /**
+ * Účet, kterému má správce přiřadit svůj byt: kdo web založil, bývá i vlastník, ale bez jednotky u účtu nehlasuje (12/2026).
+ * 0 = není co nabídnout (byt už má, v domě nejsou jednotky, web spravuje firma nebo provozovatel). Není to krok průvodce,
+ * nesmí zdržet oznámení webu; nabízí se po něm a na stránce hlasování.
+ */
+function start_own_flat(): int
+{
+    $me = user();
+    return $me && $me['role'] === 'admin' && empty($_SESSION['partner']) && empty($_SESSION['prep']) && val('SELECT COUNT(*) FROM units')
+        && !val('SELECT COUNT(*) FROM user_units WHERE user_id = ?', [$me['id']]) ? (int) $me['id'] : 0;
+}
+/**
  * Kroky cesty: klíč => [fáze, název, k čemu, odkaz, text tlačítka, hotovo?, co je hotové (konkrétně), co nesedí ('' = nic), povinné?].
  * Volitelné kroky (povinné = false) jdou přeskočit a spuštění nebrání.
  */
@@ -91,13 +102,6 @@ function start_steps(): array
         '/admin/uzivatele/zadosti', 'Odkaz a QR kód pro sousedy', $people > 0 || $pending > 0 || $joinOn,
         trim(($people ? $plural($people, 'pozvaný obyvatel', 'pozvaní obyvatelé', 'pozvaných obyvatel') . ', přihlášeno ' . $loggedIn : '')
             . ($joinOn ? ($people ? ' · ' : '') . 'odkaz pro registraci zapnutý' : '') . ($pending ? ' · čeká na schválení ' . $pending : '')), '', true];
-    // Kdo web založil, bývá i vlastník – bez jednotky u účtu ale nehlasuje ani nevidí věci ke svému bytu (12/2026).
-    $me = function_exists('user') ? user() : null;
-    if ($units && $me && ($me['role'] ?? '') === 'admin' && empty($_SESSION['partner']) && empty($_SESSION['prep'])) {   // správcovská firma ani provozovatel v domě nebydlí
-        $mine = all('SELECT n.* FROM user_units uu JOIN units n ON n.id = uu.unit_id WHERE uu.user_id = ?', [$me['id']]);
-        $steps['mujbyt'] = ['lide', 'Váš byt', 'Bydlíte v domě, nebo v něm máte byt? Přiřaďte si ho k účtu, jinak nemůžete na webu hlasovat jako vlastník.',
-            '/admin/uzivatele/' . (int) $me['id'], 'Přiřadit svůj byt', (bool) $mine, implode(', ', array_map(fn($n) => unit_name($n), $mine)), '', false];
-    }
     $steps['email'] = ['kontrola', 'Potvrzený e-mail', 'Dokud nepotvrdíte e-mail z registrace, web vidíte jen Vy – sousedé uvidí „Web se připravuje“.',
         '/admin', 'Poslat odkaz znovu', setting('verify_pending') === '', setting('verify_pending') === '' ? 'Potvrzeno – web je veřejný' : '', '', true];
     $steps['nahled'] = ['kontrola', 'Náhled očima souseda', 'Projděte si úvodní stránku tak, jak ji uvidí obyvatelé, než jim web oznámíte.',

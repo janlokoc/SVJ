@@ -2010,13 +2010,13 @@ function billing_order_mails(array $t, array $p, string $orderedBy = ''): void
     $missing = invoice_missing($t);
     $text = "Dobrý den,\n\nděkujeme za objednávku edice " . $edition . ' na 1 rok pro web ' . $t['name'] . ".\n\n";
     if (cz_iban(pset('account'))) {
-        $text .= 'K úhradě: ' . pay_money($p) . "\nČíslo účtu: " . pset('account') . "\nVariabilní symbol: " . $p['vs'] . (pset('recipient') !== '' ? "\nPříjemce: " . pset('recipient') : '')
+        $text .= 'K úhradě: ' . pay_money($p) . strip_tags(pay_vat_hint($p)) . "\nČíslo účtu: " . pset('account') . "\nVariabilní symbol: " . $p['vs'] . (pset('recipient') !== '' ? "\nPříjemce: " . pset('recipient') : '')
             . ($due !== '' ? "\nSplatnost: " . cz_date($due) : '') . "\n\n";
     } else {
         $text .= 'K úhradě: ' . pay_money($p) . ', variabilní symbol ' . $p['vs'] . ". Číslo účtu Vám pošleme.\n\n";
     }
     $text .= 'Zálohová faktura' . (cz_iban(pset('account')) ? ' s QR kódem' : '') . ' je po přihlášení zde: ' . tenant_url($t, '/admin/predplatne/doklad/' . $p['id'])
-        . "\nPlatí-li za dům účetní nebo správce, stačí jim tento e-mail přeposlat.\n\n" . billing_start_text($t, (string) $p['item']) . ' Po připsání platby Vám pošleme potvrzení a v administraci bude faktura.'
+        . "\nPlatí-li za dům účetní nebo správce, stačí jim tento e-mail přeposlat.\n\n" . billing_start_text($t, (string) $p['item']) . ' Platbu Vám potvrdíme e-mailem a fakturu pak najdete v administraci.'
         . ($missing ? "\n\nNa faktuře zatím chybí " . implode(' a ', $missing) . ' společenství. Doplňte je prosím před zaplacením: ' . tenant_url($t, '/admin/nastaveni') : '') . "\n\nDěkujeme.";
     foreach (array_unique(array_filter([$t['owner_email'], $orderedBy], fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))) as $to) {
         platform_mail((string) $to, 'Zálohová faktura č. ' . $p['vs'] . ' – edice ' . $edition . ', ' . $t['name'], $text);
