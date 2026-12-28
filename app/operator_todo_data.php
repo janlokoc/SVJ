@@ -259,6 +259,17 @@ return [
         'V konzoli → Obsah a napojení → SMS brána vyberte bránu (místo „Jen záznam“) a v Obchod a peníze → Ceník a edice → Služby z kreditu zkontrolujte cenu SMS pro domy.',
         'Obnovte tuto stránku a v Beta programu přepněte „SMS zprávy vlastníkům“ na beta.',
     ], "'sms' => ['gosms_client_id' => '…', 'gosms_client_secret' => '…', 'gosms_channel' => 123],", 'cca 1 Kč za SMS u brány', 'sms', ''],
+    'dopisy' => ['Dopisy přes Českou poštu', 'Papírové dopisy vlastníkům bez e-mailu (pozvánka, vyúčtování, vlastní PDF), domy je platí z kreditu služeb. Stejným účtem pošlete i dopisy výborům (Obchod a peníze → Dopisy výborům), ty platíte Vy. Funkce je vypnutá, dokud ji v Beta programu nezapnete.', [
+        'Zeptejte se podpory DopisOnline (online.postservis.cz), zda smíte z jednoho účtu posílat dopisy za více společenství. Na obálce je jako odesílatel vždy dané společenství. Bez kladné odpovědi účet nezakládejte.',
+        'Zároveň si vyžádejte ceny platné od 1. 1. 2027. Naše ceny pro domy (39, 95 a 135 Kč) jsou spočítané z ceníku pošty od 1. 4. 2026 bez DPH. Neplátce si DPH z faktury pošty neodečte, proto porovnejte ceny s DPH a případně je zvyšte.',
+        'Jen pokud jste plátce DPH: s účetní ověřte, jakou sazbu má dopis, který domu účtujete z kreditu (poštovné a tisk dohromady).',
+        'Na online.postservis.cz založte firemní účet na IČO provozovatele služby, s platbou na fakturu. Pošta ověřuje firmu, registraci jsme neprošli a kroky se mohou lišit.',
+        'Do storage/config.php vložte řádek níže. Obnovte tuto stránku, stav se změní na „nastaveno“.',
+        'V konzoli → Ceník a edice → Služby z kreditu zkontrolujte ceny dopisů.',
+        'Smlouva o zpracování osobních údajů uvádí Českou poštu jako dalšího zpracovatele. Oznamte to správcům domů a funkci zapněte nejdřív 30 dní potom (článek 4 smlouvy).',
+        'V Beta programu zapněte „Dopisy poštou“ na beta a na vlastním zkušebním domě pošlete jeden dopis na svou adresu. Pošlete ho doporučeně a zkontrolujte, že web u něj sám ukáže „doručeno“. Teprve když dojde v pořádku, přepněte na spuštěno.',
+        'Dopisy výborům: na stránce Dopisy výborům nahrajte dopis (PDF) a seznam adres (CSV). Nejdřív pošlete jeden na svou adresu, potom celý seznam.',
+    ], "'dopisonline' => ['user' => '…', 'password' => '…'],", 'bez paušálu, 28,70 až 114,83 Kč za dopis bez DPH', 'dopisy', ''],
     'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 120 Kč za list vlastnictví; ČÚZK účtuje 100 Kč).', [
         'Na nahlizenidokn.cuzk.gov.cz → „Dálkový přístup“ podejte žádost o účet dálkového přístupu pro firmu (smlouva s ČÚZK, placený přístup).',
         'Po schválení si v aplikaci DP vytvořte uživatele pro webové služby (WSDP) a zapište si přihlašovací jméno a heslo.',

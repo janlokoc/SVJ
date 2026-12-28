@@ -484,5 +484,19 @@
       "Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu."
     ],
     "note": "Kopírování ze stránky Nahlížení do KN nešlo ověřit automaticky – web katastru strojové procházení blokuje. Ověřeno je vložení textu ve stejné podobě, v jaké ho stránka katastru zkopíruje."
+  },
+  "dopisy-postou": {
+    "date": "2026-12-28",
+    "checks": 39,
+    "steps": [
+      "Vlastník zadal v části Můj účet korespondenční adresu, výbor ji viděl na stránce Korespondenční adresy a jinému vlastníkovi ji zapsal sám.",
+      "Od shromáždění vede tlačítko Poslat dopisem. Web vybral jednotky bez e-mailu, předvybral adresu z evidence a u neúplné řekl, co chybí. Text pozvánky je upravený pro papír.",
+      "Souhrn ukázal adresy na obálkách a obsah obálky (dopis, vlastní PDF, plná moc) a cenu 2 × 101 Kč. Do potvrzení se nic neodeslalo ani nestrhlo, tlačítko Upravit vrátilo vyplněný formulář.",
+      "Pošta převzala dva doporučené dopisy, z kreditu se strhlo 202 Kč. Na webu je den předání, podací číslo, podací lístek i samotný dopis; shromáždění o dopisech ví a podruhé je samo nenabízí.",
+      "Podle odpovědi pošty web u jednoho dopisu ukázal doručeno, u druhého vráceno s důvodem, a na vrácený upozornil.",
+      "U vyúčtování je předvybraný doporučený dopis. Dopis, který pošta odmítla, web nahlásil i s důvodem a jeho cenu vrátil do kreditu.",
+      "Předloha revize předvyplnila text a s nedoplněným místem ji web nepustil. Hotové PDF jde poslat i bez textu z webu."
+    ],
+    "note": "Místo České pošty odpovídá místní server ve tvaru odpovědí jejího zkušebního prostředí. Skutečný tisk, doručení a účet u pošty tím ověřené nejsou. Stav doručení vrací stejný místní server ve tvaru veřejné služby pošty, na skutečném dopise ověřený není. Odkaz na sledování zásilky vede na web pošty, běh ho neotevírá."
   }
 }

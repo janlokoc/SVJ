@@ -217,7 +217,7 @@ final class CreditServicesTest extends TestCase
         $this->assertArrayNotHasKey('bank-psd2', BETA_FEATURES);
         $this->assertFileDoesNotExist(dirname(__DIR__, 2) . '/app/ext/psd2_lib.php');
         $this->assertStringNotContainsString('PSD2', PLATFORM_DPA, 'zpracovatelská smlouva bez poskytovatele PSD2');
-        $this->assertCount(2, PLATFORM_DPA_OLD, 'uložená smlouva s PSD2 se sama nahradí novou');
+        $this->assertCount(3, PLATFORM_DPA_OLD, 'uložená smlouva s PSD2 i bez České pošty se sama nahradí novou');
         $this->assertArrayNotHasKey('rej_price_insolvence', REJ_PRICES);
         $this->assertArrayNotHasKey('sso', PLAN_FEATURES);
         foreach (['sms', 'exekuce', 'bankid', 'katastr', 'shromazdeni-online', 'insolvence', 'sso'] as $k) {
