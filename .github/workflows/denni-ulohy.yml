@@ -17,6 +17,7 @@ on:
     - cron: '13 3 * * *'
     - cron: '43 4 * * *'   # dobíhající weby
     - cron: '17 7-21/2 * * *'   # přes den každé 2 hodiny: fronta e-mailů a hlídání odstávek hostingu (app/ext/hosting_lib.php)
+    - cron: '47 13-21 * * *'   # odpoledne a večer každou hodinu: hosting ohlašuje noční odstávky až týž den
   workflow_dispatch:
 
 concurrency:

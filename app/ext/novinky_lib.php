@@ -159,13 +159,14 @@ function maintenance_window(?int $now = null): ?array
 function maintenance_bar(): string
 {
     $w = maintenance_window();
+    $host = function_exists('hosting_bar') ? hosting_bar() : '';   // odstávka hostingu se ukáže i vedle našeho okna
     if (!$w) {
-        return function_exists('hosting_bar') ? hosting_bar() : '';
+        return $host;
     }
     $from = strtotime($w['from']);
     $to = strtotime($w['to']);
     $when = cz_date(date('Y-m-d', $from)) . ' ' . date('G:i', $from) . '–' . (date('Y-m-d', $from) === date('Y-m-d', $to) ? date('G:i', $to) : cz_date(date('Y-m-d', $to)) . ' ' . date('G:i', $to));
-    return '<div class="maint-bar" role="status"><strong>Servisní okno ' . e($when) . ':</strong> web může být krátce nedostupný.' . ($w['note'] !== '' ? ' ' . e($w['note']) : '') . '</div>';
+    return '<div class="maint-bar" role="status"><strong>Servisní okno ' . e($when) . ':</strong> web může být krátce nedostupný.' . ($w['note'] !== '' ? ' ' . e($w['note']) : '') . '</div>' . $host;
 }
 
 // ---------- Probíhající online shromáždění (do produkce se nenasazuje) ----------

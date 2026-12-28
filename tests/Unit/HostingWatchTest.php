@@ -72,7 +72,9 @@ final class HostingWatchTest extends TestCase
         $items = hosting_parse($this->sample());
         $this->assertSame('ours', hosting_relevance($items[0], 'Gonzales'));
         $this->assertSame('', hosting_relevance($items[1], 'Gonzales'));
-        $this->assertSame('maybe', hosting_relevance($items[2], 'Gonzales'));
+        $this->assertSame('ours', hosting_relevance($items[2], 'Gonzales', '8.3.14'), 'Restart všech serverů s PHP 5.6 a vyšším se týká i nás.');
+        $this->assertSame('maybe', hosting_relevance($items[2], 'Gonzales', '5.4.0'));
+        $this->assertSame('', hosting_relevance(['title' => 'Odstávka webserverů', 'text' => 'Restart serverů s řadou PHP 5.6 a vyššími kromě serveru Gonzales.'], 'Gonzales', '8.3'));
         // Jméno serveru jako součást jiného slova se nepočítá.
         $this->assertSame('', hosting_relevance(['title' => 'Odstávka serveru Gonzalesova', 'text' => ''], 'Gonzales'));
     }
@@ -149,12 +151,85 @@ final class HostingWatchTest extends TestCase
         $this->assertNotNull(hosting_planned_now(strtotime('2026-12-07 15:00:00')));
         $this->assertNotNull(hosting_planned_now(strtotime('2026-12-08 02:00:00')));
         $this->assertNull(hosting_planned_now(strtotime('2026-12-08 09:00:00')));
-        // 17. 12. jde o obecnou odstávku („může se týkat“) – pruh se neukazuje; 21. 12. je výpadek, ne plán.
-        $this->assertNull(hosting_planned_now(strtotime('2026-12-17 22:00:00')));
+        // 17. 12. restart všech serverů s naší řadou PHP (web byl 23:33–23:39 opravdu nedostupný); 21. 12. je výpadek, ne plán.
+        $this->assertSame(918, hosting_planned_now(strtotime('2026-12-17 22:00:00'))['id']);
+        $this->assertNull(hosting_planned_now(strtotime('2026-12-18 07:00:00')));
         $this->assertNull(hosting_planned_now(strtotime('2026-12-21 22:00:00')));
         $bar = hosting_bar(strtotime('2026-12-07 15:00:00'));
         $this->assertStringContainsString('Odstávka serveru u hostingu', $bar);
         $this->assertSame('', hosting_bar(strtotime('2026-12-09 15:00:00')));
+    }
+
+    public function testPhpSeriesInAnnouncement(): void
+    {
+        $this->assertTrue(hosting_php_match('servery s řadou PHP 5.6 a vyššími', '8.3.6'));
+        $this->assertTrue(hosting_php_match('na serverech s řadami PHP 5.4 a novějšími', '8.4.1'));
+        $this->assertTrue(hosting_php_match('s řadami PHP 7.3, 8.2 a 8.4', '8.2.1'));
+        $this->assertFalse(hosting_php_match('s řadami PHP 8.2 a 8.4', '8.3.6'));
+        $this->assertFalse(hosting_php_match('Řada PHP 7.0 bude zachována', '8.3.6'));
+        $this->assertFalse(hosting_php_match('databáze MySQL 5.6 a novější', '8.3.6'));
+    }
+
+    public function testWhenFollowsTheWordsOfTheHosting(): void
+    {
+        $w = fn(string $t, string $d = '2026-12-07') => hosting_when(['date' => $d, 'text' => $t]);
+        $f = fn(array $x) => date('Y-m-d H:i', $x['from']) . '|' . date('Y-m-d H:i', $x['to']) . '|' . $x['label'];
+        $this->assertSame('2026-12-07 23:00|2026-12-08 06:00|7. 12. 2026 po 23. hodině', $f($w('Dnes po 23. hodině večer bude webserver nedostupný.')));
+        $this->assertSame('2026-12-07 21:00|2026-12-08 00:00|7. 12. 2026 před 23. hodinou', $f($w('Dnes před 23. hodinou večer bude webserver nedostupný.')));
+        $this->assertSame('2026-12-31 22:00|2027-01-01 06:00|v noci na 1. 1. 2027', $f($w('Dnes v noci restartujeme servery.', '2026-12-31')));
+        $this->assertSame('2026-12-08 01:00|2026-12-08 04:00|8. 12. 2026 mezi 1:00 a 3:00', $f($w('Dnes v noci. Odstávka proběhne mezi 1:00 a 3:00 ráno a potrvá cca 15 minut.')));
+        $this->assertSame('2027-01-14 22:00|2027-01-15 06:00|v noci na 15. 1. 2027', $f($w('Ve čtvrtek 14. 1. v noci restartujeme servery.', '2026-12-28')));
+        $this->assertStringContainsString('přesný čas hosting neuvedl', $w('Server bude odstaven.')['label']);
+        $this->assertStringContainsString('v nejbližších dnech', $w('Během následujících dnů budeme restartovat webserver.')['label']);
+    }
+
+    /** Odstávka ohlášená na dny dopředu: na stránce Stav hned, pruhem na webech až 24 hodin předem jako naše okno. */
+    public function testOutageAnnouncedAheadShowsOnStatusFirst(): void
+    {
+        $p = $this->page([[930, 'Odstávka webserveru Gonzales', '4. 1. 2027', 'Dne 14. 1. 2027 po 23. hodině bude webserver Gonzales nedostupný.', 'odstávka']]);
+        $now = strtotime('2027-01-05 10:00:00');
+        hosting_refresh(self::CFG, fn() => $p, $now);
+        $this->assertSame(930, hosting_planned($now)['id']);
+        $this->assertSame('', hosting_bar($now));
+        $this->assertStringContainsString('14. 1. 2027 po 23. hodině', hosting_bar(strtotime('2027-01-14 08:00:00')));
+        $this->assertNull(hosting_planned(strtotime('2027-01-15 07:00:00')));
+    }
+
+    /** Naše servisní okno a odstávka hostingu ve stejný den: ukážou se obě. */
+    public function testBarShowsBothOurWindowAndHostingOutage(): void
+    {
+        $p = $this->page([[931, 'Odstávka webserveru Gonzales', date('j. n. Y'), 'Webserver Gonzales bude nedostupný.', 'odstávka']]);
+        hosting_refresh(self::CFG, fn() => $p, time());
+        pset_save('maint_from', date('Y-m-d H:i', time() - 600));
+        pset_save('maint_to', date('Y-m-d H:i', time() + 3600));
+        pset('__reset');
+        $bar = maintenance_bar();
+        $this->assertStringContainsString('Servisní okno', $bar);
+        $this->assertStringContainsString('Odstávka serveru u hostingu', $bar);
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/stav/page.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('Odstávka serveru u hostingu ' . date('j. n. Y'), $html);
+        $this->assertStringNotContainsString('Žádné servisní okno', $html);
+    }
+
+    public function testFailedMailIsRetriedAtNextRead(): void
+    {
+        $now = strtotime('2026-12-21 21:40:00');
+        hosting_refresh(self::CFG, fn() => $this->sample(), $now);
+        $next = $this->page([[922, 'Odstávka webserveru Gonzales', '22. 12. 2026', 'Dnes po 23. hodině bude webserver Gonzales nedostupný.', 'odstávka']]);
+        pset_save('contact_email', '');
+        pset('__reset');
+        $before = count($this->mails());
+        hosting_refresh(self::CFG, fn() => $next, $now + 86400);
+        $this->assertSame('920', pset('hosting_seen'), 'Bez odeslaného e-mailu zůstává záznam nový.');
+        pset_save('contact_email', 'provoz@example.test');
+        pset('__reset');
+        hosting_refresh(self::CFG, fn() => $next, $now + 90000);
+        $this->assertCount($before + 1, $this->mails());
+        $this->assertSame('922', pset('hosting_seen'));
+        $m = $this->mails();
+        $this->assertStringContainsString('Kdy: 22. 12. 2026 po 23. hodině', quoted_printable_decode((string) end($m)['body']));
     }
 
     public function testThirdPartyTextIsEscapedOnPages(): void
@@ -190,6 +265,7 @@ final class HostingWatchTest extends TestCase
         $c = hosting_config();
         $this->assertSame(HOSTING_SERVER, $c['server']);
         $this->assertStringStartsWith('https://', $c['url']);
+        $this->assertStringContainsString("'47 13-21 * * *'", (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/denni-ulohy.yml'));
         $this->assertStringContainsString("'17 7-21/2 * * *'", (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/denni-ulohy.yml'));
     }
 }
