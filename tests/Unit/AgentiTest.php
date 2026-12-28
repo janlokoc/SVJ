@@ -266,12 +266,11 @@ final class AgentiTest extends TestCase
 
     public function testStatisticsToolHasNoHouseNames(): void
     {
-        $house = house_visits_summary(30);
-        unset($house['rows']);
-        $json = json_encode(['visits' => visits_summary(30), 'funnel' => visits_funnel(30), 'house' => $house, 'interest' => interest_counts()], JSON_UNESCAPED_UNICODE);
-        $this->assertJson((string) $json);
+        $stats = service_statistics(30);
+        $this->assertJson((string) json_encode($stats, JSON_UNESCAPED_UNICODE));
+        $this->assertArrayNotHasKey('rows', $stats['house_usage'], 'řádky po domech se ven nevracejí');
         $mcp = (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_mcp.php');
-        $this->assertStringContainsString("unset(\$house['rows'])", $mcp, 'řádky po domech se ven nevracejí');
+        $this->assertStringContainsString('service_statistics($d)', $mcp, 'nástroj vrací jen tento přehled');
     }
 
     /** Každý agent má soubor pravidel a ten odkazuje na společná pravidla; schvalování nasazení je v CLAUDE.md. */
