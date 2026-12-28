@@ -109,7 +109,7 @@ jobs:
           APP=build/Build/Products/Release-iphoneos/SpolecnyWeb.app
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :DTSDKName' -c 'Print :MinimumOSVersion' "$APP/Info.plist"
           test -f "$APP/PrivacyInfo.xcprivacy"
-          ! strings "$APP/SpolecnyWeb" | grep -qE 'nahradaNajit|testSmazat' || { echo "::error::V ostrém sestavení zůstaly testovací volby."; exit 1; }
+          ! strings "$APP/SpolecnyWeb" | grep -qE 'nahradaNajit|nahradaRegistrace|testSmazat' || { echo "::error::V ostrém sestavení zůstaly testovací volby."; exit 1; }
 
   testflight:
     if: github.event_name == 'workflow_dispatch' && inputs.testflight

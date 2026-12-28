@@ -34,7 +34,7 @@ Zkouška proti stagingu: v `project.yml` změnit `SVJ_SLUZBA_HOST` na `staging.s
    web pak zveřejní soubor `/.well-known/apple-app-site-association` a odkazy na weby domů se budou otevírat v aplikaci.
 3. **Klíč pro upozornění.** Keys → **+** → Apple Push Notifications service (APNs). Soubor `.p8` jde stáhnout jen jednou; patří jen
    do nastavení serveru (`storage/config.php`), nikdy do repozitáře. Pro TestFlight a App Store musí mít ostré prostředí (Production).
-4. **Záznam v App Store Connect.** [appstoreconnect.apple.com](https://appstoreconnect.apple.com) → Apps → **+** → New App: iOS, název Společný WEB, čeština, Bundle ID z kroku 1.
+4. **Záznam v App Store Connect.** [appstoreconnect.apple.com](https://appstoreconnect.apple.com) → Apps → **+** → New App: iOS, název „Společný WEB: web pro SVJ“, čeština, Bundle ID z kroku 1.
 5. **Klíč pro nahrávání z GitHubu.** App Store Connect → Users and Access → Integrations → App Store Connect API → **+**, role **Admin**
    (automatické podepisování potřebuje založit certifikát). Potom na GitHubu Settings → Secrets and variables → Actions založit:
 

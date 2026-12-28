@@ -1,6 +1,6 @@
 import UIKit
 
-/// Úvodní obrazovka: adresa webu domu, čtečka QR kódu, nebo přihlášení e-mailem na webu služby. Při změně domu je nahoře seznam uložených domů.
+/// Úvodní obrazovka: adresa webu domu, čtečka QR kódu, přihlášení e-mailem na webu služby, nebo založení webu v prohlížeči. Při změně domu je nahoře seznam uložených domů.
 final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
     private let zpet: Bool
     private let pole = UITextField()
@@ -66,13 +66,19 @@ final class VyberDomuViewController: UIViewController, UITextFieldDelegate {
         }
         let vysvetleni = Prvky.text("Bez adresy se přihlásíte e-mailem a heslem a web Vašeho domu se otevře sám.", .footnote, barva: .tlumeny)
 
-        let s = Prvky.rolovaci([nadpis, popis] + (zpet ? [seznam, dalsi] : []) + [stitek, pole, chyba, pokracovat, nebo, qr, kde, nevim, vysvetleni], v: view, naStred: false)
+        // V Safari, ne v aplikaci: založení webu patří do prohlížeče a z e-mailu po něm vede odkaz zpátky do aplikace.
+        let nema = Prvky.tlacitko("Můj dům web nemá", ikona: "house", hlavni: false) { UIApplication.shared.open(Nastaveni.registrace) }
+        let zalozeni = Prvky.text("Výbor ho může založit zdarma. Otevře se v prohlížeči.", .footnote, barva: .tlumeny)
+
+        let s = Prvky.rolovaci([nadpis, popis] + (zpet ? [seznam, dalsi] : []) + [stitek, pole, chyba, pokracovat, nebo, qr, kde, nevim, vysvetleni, nema, zalozeni], v: view, naStred: false)
         s.setCustomSpacing(zpet ? 16 : 28, after: popis)
         s.setCustomSpacing(32, after: seznam)
         s.setCustomSpacing(8, after: stitek)
         s.setCustomSpacing(8, after: qr)
         s.setCustomSpacing(20, after: kde)
         s.setCustomSpacing(8, after: nevim)
+        s.setCustomSpacing(20, after: vysvetleni)
+        s.setCustomSpacing(8, after: nema)
         okraj()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (v: VyberDomuViewController, _: UITraitCollection) in v.okraj() }
     }

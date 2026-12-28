@@ -24,4 +24,4 @@ SOUKROMÍ
 Aplikace neobsahuje reklamy ani sledování třetích stran. Účet na webu domu si můžete kdykoli smazat v části Můj účet. Údaje spravuje Vaše společenství.
 
 NEMÁ VÁŠ DŮM WEB?
-Bez webu domu ve službě Společný WEB aplikaci využijete jen k prohlédnutí ukázky na adrese demo.spolecnyweb.cz. Ukázka je bez registrace a hesla a všechny údaje v ní jsou smyšlené.
+Na výběru domu klepněte na „Můj dům web nemá“. V prohlížeči se otevře stránka, kde ho výbor založí. Než ho dům bude mít, můžete si v aplikaci prohlédnout ukázku na adrese demo.spolecnyweb.cz. Ukázka je bez registrace a hesla a všechny údaje v ní jsou smyšlené.

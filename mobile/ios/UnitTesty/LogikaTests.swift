@@ -272,6 +272,7 @@ final class LogikaTests: XCTestCase {
         XCTAssertEqual(b.bundleIdentifier, "cz.spolecnyweb.app")
         XCTAssertEqual(b.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "Společný WEB")
         XCTAssertEqual(Nastaveni.sluzba.absoluteString, "https://spolecnyweb.cz")
+        XCTAssertEqual(Nastaveni.registrace.absoluteString, "https://spolecnyweb.cz/registrace?aplikace=1")
         XCTAssertNotNil(b.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         for k in ["NSCameraUsageDescription", "NSMicrophoneUsageDescription", "NSPhotoLibraryAddUsageDescription"] { XCTAssertNotNil(b.object(forInfoDictionaryKey: k), k) }
         XCTAssertNotNil(UIColor(named: "Hlavni"))

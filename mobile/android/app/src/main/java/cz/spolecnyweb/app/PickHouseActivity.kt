@@ -34,7 +34,7 @@ class PickHouseModel : ViewModel() {
     }
 }
 
-/** Výběr domu: adresa, QR kód z plakátu, nebo přihlášení e-mailem na webu služby. S uloženými domy je nahoře jejich seznam. */
+/** Výběr domu: adresa, QR kód z plakátu, přihlášení e-mailem na webu služby, nebo založení webu v prohlížeči. S uloženými domy je nahoře jejich seznam. */
 class PickHouseActivity : AppCompatActivity() {
     private lateinit var ui: ActivityPickHouseBinding
     private val model: PickHouseModel by lazy { ViewModelProvider(this)[PickHouseModel::class.java] }
@@ -59,6 +59,8 @@ class PickHouseActivity : AppCompatActivity() {
         ui.address.doAfterTextChanged { ui.addressBox.error = null }
         ui.scan.setOnClickListener { scan() }
         ui.unknown.setOnClickListener { Browser.openLogin(this, "${app.serviceUrl}/prihlaseni") }
+        // aplikace=1: registrace bez ceníku a edic, obchody nedovolují vést z aplikace ke koupi (signup_from_app() na webu).
+        ui.none.setOnClickListener { Browser.open(this, "${app.serviceUrl}/registrace?aplikace=1") }
         ui.privacy.setOnClickListener { Browser.open(this, "${app.serviceUrl}/ochrana-udaju") }
 
         model.search.observe(this) { search -> search?.let(::show) }
@@ -157,7 +159,7 @@ class PickHouseActivity : AppCompatActivity() {
     private fun busy(on: Boolean) {
         ui.addressBox.error = null
         ui.progress.visibility = if (on) View.VISIBLE else View.INVISIBLE
-        listOf(ui.go, ui.scan, ui.unknown, ui.address).forEach { it.isEnabled = !on }
+        listOf(ui.go, ui.scan, ui.unknown, ui.none, ui.address).forEach { it.isEnabled = !on }
     }
 
     private fun openHouse(url: String) {

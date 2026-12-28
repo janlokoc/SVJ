@@ -40,6 +40,7 @@ final class ObrazovkyUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Vítejte doma"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["Naskenovat QR kód"].exists)
         XCTAssertTrue(app.buttons["Neznám adresu"].exists)
+        XCTAssertTrue(app.buttons["Můj dům web nemá"].exists)
         snimek("01-vyber-domu")
         try pristupnost(app)
         app.buttons["Pokračovat"].tap()
@@ -53,6 +54,17 @@ final class ObrazovkyUITests: XCTestCase {
         XCTAssertTrue(tmavy.staticTexts["Vítejte doma"].waitForExistence(timeout: 20))
         snimek("03-vyber-domu-tmavy")
         try pristupnost(tmavy, kontrast: false)
+    }
+
+    /// Založení webu se otevře v Safari. Místo registrace jen ukázka, aby testy nezkreslovaly návštěvnost.
+    func testDumBezWebuOtevreProhlizec() throws {
+        let app = spust(["-testSmazat", "1", "-nahradaRegistrace", ukazka])
+        let tlacitko = app.buttons["Můj dům web nemá"]
+        XCTAssertTrue(tlacitko.waitForExistence(timeout: 20))
+        tlacitko.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 30), "prohlížeč se neotevřel")
+        safari.terminate()
     }
 
     func testAdresaOtevreWebAZmenaDomu() throws {

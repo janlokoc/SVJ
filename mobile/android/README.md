@@ -5,7 +5,7 @@ na celou obrazovku přes Trusted Web Activity – stránky, přihlášení i upo
 
 ## Co aplikace umí
 
-- **Výběr domu:** adresa nebo zkratka, QR kód z plakátu nebo z webu domu, nebo „Neznám adresu“ (přihlášení e-mailem na webu služby a lišta „Uložit dům“).
+- **Výběr domu:** adresa nebo zkratka, QR kód z plakátu nebo z webu domu, nebo „Neznám adresu“ (přihlášení e-mailem na webu služby a lišta „Uložit dům“). „Můj dům web nemá“ otevře založení webu v prohlížeči (`/registrace?aplikace=1`, stránky bez ceníku a edic).
   Dům vždy potvrdí služba (`POST /aplikace/najit`). Posílá se jen zkratka nebo úvodní adresa, nikdy celý odkaz s přihlašovacím kódem.
 - **Víc domů:** dlouhý stisk ikony → Změnit dům otevře seznam uložených domů, přepíná se klepnutím. Upozornění povoluje člověk na webu
   každého domu zvlášť a přepnutí je nemění. Konzole provozovatele do aplikace nepatří, její odkazy se otevřou v prohlížeči.
