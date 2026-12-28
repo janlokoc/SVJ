@@ -185,7 +185,7 @@ jobs:
         continue-on-error: true
         run: |
           before="${{ github.event.before }}"
-          if [ -n "$before" ] && git cat-file -e "$before" 2>/dev/null && ! git diff --name-only "$before" HEAD | grep -qE '^app/(views/platform/|platform_|plan_lib|changelog_data)'; then
+          if [ -n "$before" ] && git cat-file -e "$before" 2>/dev/null && ! git diff --name-only "$before" HEAD | grep -qE '^app/(views/platform/|views/ext/pruvodce/|ext/pruvodce_lib|platform_|plan_lib|changelog_data)'; then
             echo "Stránky webu služby se nezměnily – nic se nehlásí."; exit 0
           fi
           sleep 20   # hosting mezitím nasadí novou verzi

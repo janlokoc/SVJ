@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.28.5', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Průvodce propojuje související články', 'image' => ['novinky/souvisejici-clanky.jpg', 'Konec článku o havárii v domě: odkazy na články o pojištění, rekonstrukci bytu a výběru dodavatele.'], 'items' => [
+        ['new', 'Pod každým článkem v Průvodci najdete další, které s ním souvisejí. Od havárie se tak hned dostanete k pojištění domu.'],
+        ['fix', 'Když sousedům pošlete odkaz na článek, ukáže se u něj fotka článku. Dřív byl odkaz bez obrázku.'],
+    ]],
     ['version' => '2026.12.28.4', 'date' => '2026-12-28', 'title' => 'Články pro zahrádkáře a spolky', 'image' => ['novinky/clanky-zahradkari.jpg', 'Stránka pro zahrádkářské osady: seznam tří článků s fotkami.'], 'items' => [
         ['new', 'Zahrádkářské osady mají tři vlastní články: rozdělení vody a elektřiny, pacht pozemku od obce a členská schůze.'],
         ['new', 'Spolky mají také tři: svolání členské schůze, zápis se vzorem a seznam členů.'],

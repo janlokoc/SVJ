@@ -871,10 +871,15 @@ function platform_seo_head(string $path, string $title): string
     $out = '<meta name="description" content="' . e($desc) . '">' . "\n";
     if (isset(PLATFORM_SEO_PAGES[$path])) {
         $url = platform_url($path);
+        $clanek = str_starts_with($path, '/pruvodce/') ? pruvodce_foto(substr($path, 10)) : null;
         $out .= '<link rel="canonical" href="' . e($url) . '">' . "\n"
-            . '<meta property="og:type" content="website"><meta property="og:locale" content="cs_CZ">'
+            . '<meta property="og:type" content="' . ($clanek !== null ? 'article' : 'website') . '"><meta property="og:locale" content="cs_CZ">'
             . '<meta property="og:site_name" content="' . e(pset('service_name')) . '"><meta property="og:title" content="' . e($title) . '">'
             . '<meta property="og:description" content="' . e($desc) . '"><meta property="og:url" content="' . e($url) . '">' . "\n";
+        if ($clanek !== null) {   // článek průvodce: při sdílení odkazu jeho úvodní fotka
+            $out .= '<meta property="og:image" content="' . e(platform_url('/assets/' . $clanek['src'])) . '"><meta property="og:image:width" content="' . $clanek['width'] . '"><meta property="og:image:height" content="' . $clanek['height'] . '">'
+                . '<meta property="og:image:alt" content="' . e($clanek['alt']) . '"><meta name="twitter:card" content="summary_large_image">' . "\n";
+        }
         if (($path === '/' || $path === '/video') && promo_video_ready()) {
             // Náhled při sdílení odkazu: plakát videa; u /video i samotné video (přehraje se přímo ve zprávě, kde to aplikace umí).
             $out .= '<meta property="og:image" content="' . e(platform_url('/assets/landing/video/shromazdeni.jpg')) . '"><meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">'
