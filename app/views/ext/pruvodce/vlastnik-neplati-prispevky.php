@@ -29,6 +29,8 @@
   <li><strong>Když podá odpor:</strong> platební rozkaz se tím ruší a soud nařídí jednání (§ 174 odst. 2).</li>
 </ul>
 <p>Platební rozkaz musí být doručen do vlastních rukou; náhradní doručení je možné jen do datové schránky (§ 173). Když se doručit nepodaří, soud ho zruší. Nelze ho vydat, není-li znám pobyt žalovaného nebo by se mu mělo doručovat do ciziny (§ 172 odst. 2).</p>
+<h3>Musí o žalobě rozhodnout shromáždění?</h3>
+<p>Zákon to u vymáhání dluhu nepožaduje, <strong>podívejte se ale do stanov</strong>. Chybí-li rozhodnutí, které stanovy chtějí, soud kvůli tomu žalobu neodmítne jako předčasnou, podá-li ji ten, kdo smí za společenství jednat. Vyplývá to z rozsudku Nejvyššího soudu ze dne 20. 10. 2026, sp. zn. 26 Cdo 2139/2026. Šlo v něm o kamery na lodžii, ne o dluh, odůvodnění je však obecné (§ 162). Porušení stanov může mít následky uvnitř společenství, například odpovědnost člena výboru. Jiná věc je návrh na nucený prodej jednotky, viz níže.</p>
 <h3>Kolik stojí soudní poplatek</h3>
 <ul>
   <li>Běžný návrh: 1 000 Kč při částce do 20 000 Kč, nad ni 5 % z částky (položka 1 sazebníku).</li>

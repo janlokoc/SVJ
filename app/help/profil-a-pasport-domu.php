@@ -36,16 +36,20 @@
 <p class="hint">Termín 20. dne web přebírá ze zákona č. 323/2025 Sb. Ověřovací běh zkouší jen to, že se připomínka zapne a ukáže – právní lhůtu samu <strong>neověřuje</strong>; potvrďte si ji u účetní nebo mzdové kanceláře.</p>
 
 <h2>2. Pasport domu</h2>
-<p>Pasport je jeden formulář s 23 údaji v pěti oddílech. Nic není povinné; vyplňte, co víte, a klikněte na <em>Uložit pasport</em>. Nahoře web píše, kolik údajů je vyplněno. Pasport vytisknete nebo uložíte jako PDF přes tisk v prohlížeči – hodí se při předání agendy novému výboru, pro projektanta, pojišťovnu nebo banku.</p>
+<p>Pasport je jeden formulář s 24 údaji v pěti oddílech. Nic není povinné; vyplňte, co víte, a klikněte na <em>Uložit pasport</em>. Nahoře web píše, kolik údajů je vyplněno. Pasport vytisknete nebo uložíte jako PDF přes tisk v prohlížeči – hodí se při předání agendy novému výboru, pro projektanta, pojišťovnu nebo banku.</p>
 <ul>
   <li><strong>Stavba</strong> – rok výstavby, konstrukce, počet nadzemních a podzemních podlaží, počet vchodů, parcela a katastrální území.</li>
   <li><strong>Obálka domu</strong> – střecha a rok její poslední opravy, fasáda a zateplení s rokem, rok výměny oken ve společných částech.</li>
   <li><strong>Technická zařízení</strong> – vytápění a ohřev vody, výtahy, roky výměny rozvodů vody, kanalizace, elektroinstalace společných částí a rozvodů plynu.</li>
-  <li><strong>Energetický průkaz a pojištění</strong> – třída průkazu, datum, do kdy průkaz platí, pojišťovna a číslo smlouvy, výročí pojistné smlouvy, pojistná částka.</li>
+  <li><strong>Energetický průkaz a pojištění</strong> – třída průkazu, datum, do kdy průkaz platí, pojišťovna a číslo smlouvy, výročí pojistné smlouvy, pojistná částka a rok, od kterého platí.</li>
   <li><strong>Poznámky</strong> – co se jinam nevešlo (uzávěry vody a plynu, kde jsou klíče od technických místností).</li>
 </ul>
 <p>Rok pište čtyřmi číslicemi (1500 až 2099), počty jako celé číslo do tří číslic. Údaj v jiném tvaru se uloží jako prázdný.</p>
 <?= help_fig('profil-2-pasport.jpg', 'Pasport domu: oddíl Energetický průkaz a pojištění se dvěma daty, která web hlídá.') ?>
+
+<h3>Odpovídá ještě pojistná částka?</h3>
+<p>V edici Standard a Premium web po uložení částky a roku spočítá, o kolik od té doby vzrostly ceny staveb podle Českého statistického úřadu, a jaká částka by dnes znamenala stejné krytí. Pod výsledkem je připravený <strong>Dotaz pojišťovně</strong>, který zkopírujete do e-mailu. Stejná věta je i v připomínce výročí. Částku pište číslem (231 000 000) nebo v milionech (231 mil. Kč). Srovnání začíná rokem 2012.</p>
+<p class="callout">Je to orientační přepočet, <strong>ne ocenění domu</strong>. Skutečnou hodnotu určí pojišťovna nebo znalec.</p>
 
 <h3>Tři data, která web hlídá</h3>
 <div class="table-wrap"><table class="table"><thead><tr><th>Co</th><th>Kde datum zadáte</th><th>Kdy se objeví v Co je potřeba</th></tr></thead><tbody>

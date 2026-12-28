@@ -32,4 +32,16 @@ final class AiLandingPageTest extends TestCase
         $this->assertStringContainsString('Vyvážený asi', str_replace("\u{a0}", ' ', $html), 'srovnání modelů s cenou');
         $this->assertStringNotContainsString('style="', $html);
     }
+
+    /** Rozhodnutí provozovatele 28. 12. 2026: nepopisovat, co AI umí, ale jaký problém řeší a s čím pomůže – u každé položky obojí. */
+    public function testEachItemStartsWithProblemThenHelp(): void
+    {
+        $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pricing/ai.php');
+        preg_match_all('~<li><h3>[^<]+</h3><p>[^<]+</p><p><strong>S čím pomůže:</strong> [^<]+</p></li>~u', $src, $m);
+        $this->assertCount(8, $m[0]);
+        $this->assertSame(8, substr_count($src, '<li><h3>'), 'žádná položka bez problému');
+        foreach (['/app/views/ext/pricing/ai.php', '/app/views/platform/features.php'] as $f) {
+            $this->assertDoesNotMatchRegularExpression('~Co AI (ve webu domu )?umí~u', (string) file_get_contents(dirname(__DIR__, 2) . $f), $f);
+        }
+    }
 }

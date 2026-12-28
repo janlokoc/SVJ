@@ -390,6 +390,7 @@ final class CreditTest extends TestCase
         $this->pset('vat_payer', '1');
         $this->pset('vat_rate', '21');
         $this->pset('beta_exekuce', 'on');
+        $this->pset('beta_insolvence', 'on');
         $this->pset('beta_sms', 'on');
         $this->pset('beta_bankid', 'off');
         $this->pset('beta_katastr', 'beta');

@@ -19,7 +19,7 @@ final class LandingAiTest extends TestCase
             $this->assertStringContainsString($t, $s);
         }
         $ai = (string) file_get_contents($root . '/app/views/ext/pricing/ai.php');
-        foreach (['Pro výbor', 'Pro obyvatele', 'Aktuality v jejich jazyce', 'Havárie poznáme hned', 'Jednou měsíčně AI napíše'] as $t) {
+        foreach (['Pro výbor', 'Pro obyvatele', 'Soused nerozumí česky', 'Teče voda a nikdo neví, kam volat', 'Jednou měsíčně AI napíše'] as $t) {
             $this->assertStringContainsString($t, $ai);
         }
         $this->assertStringNotContainsString('každý týden', $ai, 'doporučení AI je měsíční');

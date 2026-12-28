@@ -1753,6 +1753,8 @@ a.dash-tile:hover { border-color: var(--primary); }
 /* ---------- Modul F: provoz domu (vyúčtování služeb, plán oprav a fond oprav, smlouvy a pojištění) ---------- */
 .modf-links { margin-top: -.4rem; }
 .modf-alert p { margin: 0 0 .4rem; }
+.modf-klic .hint { margin: .3rem 0 0; }
+fieldset:has(input[name=mode][value=shares]:checked) + .modf-klic { display: none; }
 .modf-objection { border-top: 1px solid var(--line); padding: .8rem 0; }
 .modf-objection:first-of-type { border-top: 0; }
 .modf-answer { margin-top: .5rem; padding: .6rem .9rem; background: var(--soft); border-radius: 8px; }
@@ -2294,7 +2296,7 @@ body.bare .stitky-bar { position: sticky; top: 0; z-index: 2; display: flex; fle
 /* Úvodní stránka: AI pro výbor a pro obyvatele ve dvou sloupcích */
 .lpx-ai-cols { display: grid; grid-template-columns: 1fr; gap: var(--sec-in); margin-top: 1.5rem; }
 .lpx-ai-cols > div + div { padding-top: var(--sec-in); border-top: 1px solid var(--line); }
-.lpx-ai-cols .lpx-ai-grid { margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.lpx-ai-cols .lpx-ai-grid { margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
 .lpx-ai-col { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); margin: 0 0 1rem; color: var(--primary); }
 /* Blok J: legislativní novinky (app/ext/legislativa_lib.php) – karta na Přehledu, stránka domu, konzole */
 .law-card { margin-bottom: 1.5rem; }

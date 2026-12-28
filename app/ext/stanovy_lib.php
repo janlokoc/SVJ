@@ -67,6 +67,34 @@ function statutes_keyword_check(string $text): array
     return $out;
 }
 
+/**
+ * Klíč příspěvků ve stanovách (návrh #59): úryvek, kde stanovy určují, podle čeho se platí příspěvky na správu domu (fond oprav), nebo null.
+ * Klíč patří do prohlášení vlastníka (§ 1180 odst. 1 občanského zákoníku; Nejvyšší soud, 26 Cdo 2959/2025). Není v STATUTE_CHECKS: tam
+ * se hledá, co ve stanovách chybí, tady to, co v nich samo o sobě nestačí. Zálohy a rozúčtování služeb se nehlásí – o nich rozhoduje shromáždění.
+ * Pravidlo „podle podílu na společných částech“ opakuje zákon, proto se nehlásí také.
+ */
+function statutes_key_clause(string $text): ?string
+{
+    $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+    $what = '/příspěv\w*[^.;]{0,80}\bspráv\w*|(?:fond\w*\s+oprav|dlouhodob\w*\s+záloh\w*)/iu';
+    $key = '/stejn\w*\s+(?:částk|výš|díl|měr)\w*|(?:rovn|stejn)\w*\s+díl\w*|(?:na|za|pro)\s+každ\w*\s+(?:bytov\w*\s+)?(?:jednotk|byt)\w*|každ\w*\s+jednotk\w*\s+stejn\w*'
+        . '|podlahov\w*\s+ploch\w*|(?:za|na)\s+(?:1\s+)?m(?:2|²)|(?:podle|dle)\s+počt\w*\s+(?:osob|jednotek|bytů)/iu';
+    // Věta končí tečkou, za kterou je mezera a velké písmeno – tečka v „odst. 1“ nebo „čl. 5“ ji neukončí.
+    foreach (preg_split('/(?<=[.;])\s+(?=\p{Lu}|\(?\d+[.)]\s)/u', $text) ?: [] as $s) {
+        if (!preg_match($what, $s) || !preg_match($key, $s, $m, PREG_OFFSET_CAPTURE)) {
+            continue;
+        }
+        // Náklady vlastní správní činnosti se na každou jednotku stejně rozvrhují přímo ze zákona (§ 1180 odst. 2).
+        if (preg_match('/odměn|účetnictv|vlastní\s+správní/iu', $s) && !preg_match('/fond\w*\s+oprav|dlouhodob/iu', $s)) {
+            continue;
+        }
+        $pos = mb_strlen(substr($s, 0, $m[0][1]));
+        $start = max(0, $pos - 160);
+        return ($start ? '…' : '') . mb_substr($s, $start, 300) . (mb_strlen($s) > $start + 300 ? '…' : '');
+    }
+    return null;
+}
+
 /** Uložený rozbor k aktuálnímu souboru stanov, nebo null. */
 function statutes_result(?array $doc): ?array
 {

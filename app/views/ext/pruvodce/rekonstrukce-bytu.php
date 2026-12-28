@@ -46,6 +46,7 @@
   <li>Hrozí-li poškození domu, přizvěte statika a žádejte zastavení prací.</li>
   <li>Jde-li o stavbu, která měla mít povolení, obraťte se na stavební úřad.</li>
   <li>Poškozené společné části má uvést do pořádku ten, kdo je poškodil.</li>
+  <li>Nenapraví-li zásah do společných částí, může společenství žalovat o jeho odstranění. Týká se to i balkonu a lodžie, které užívá jen jeden vlastník: správa se vztahuje i na ně (§ 1189 odst. 2). Žaloba není předčasná jen proto, že o ní nerozhodlo shromáždění (rozsudek Nejvyššího soudu sp. zn. 26 Cdo 2139/2026 o kamerách na lodžii). Stanovy přesto zkontrolujte, jejich porušení může mít následky uvnitř společenství.</li>
   <li>Krajní možností je po písemné výstraze s lhůtou nejméně 30 dnů návrh, aby soud nařídil prodej jednotky. Vlastník by musel své povinnosti porušovat způsobem, který podstatně omezuje práva ostatních, a souhlasit musí většina všech vlastníků (§ 1184).</li>
 </ol>
 
