@@ -76,6 +76,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/cenik') ?>#pripravujeme">Zvažujeme</a></li>
         <li><a href="<?= url('/novinky') ?>">Novinky<?= function_exists('app_version') && app_version() !== '' ? ' <small>(verze ' . e(app_version()) . ')</small>' : '' ?></a></li>
         <?php if (pset_int('referral_reward', 0, 100000)): ?><li><a href="<?= url('/doporuceni') ?>">Doporučte nás</a></li><?php endif ?></ul></div>
+      <div class="footer-stack">
       <?php if ($navObor === ''): ?><div><h2 class="footer-head">Pro výbory SVJ</h2><ul>
         <li><a href="<?= url('/pruvodce') ?>">Průvodce</a></li>
         <li><a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru</a></li>
@@ -83,6 +84,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li></ul></div><?php endif ?>
       <div><h2 class="footer-head">Nejste SVJ?</h2><ul>
         <?php foreach (OBORY as $fO): ?><li><a href="<?= url($fO['path']) ?>"><?= e($fO['nav']) ?></a></li><?php endforeach ?></ul></div>
+      </div>
       <?php endif ?>
       <div><h2 class="footer-head">Smlouvy a bezpečnost</h2><ul>
         <li><a href="<?= url('/podminky') ?>">Obchodní podmínky</a></li>

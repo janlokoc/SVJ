@@ -5,7 +5,7 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 
-/** Patička webu služby: odkazy seskupené do tří sloupců (dřív jeden dlouhý řádek, špatně se v něm hledalo). */
+/** Patička webu služby: odkazy seskupené do sloupců (dřív jeden dlouhý řádek, špatně se v něm hledalo). */
 final class PlatformFooterTest extends TestCase
 {
     public function testFooterLinksAreGrouped(): void
@@ -20,5 +20,15 @@ final class PlatformFooterTest extends TestCase
         }
         $this->assertStringContainsString('<div class="wrap footer-bottom"><?= theme_switch() ?></div>', $s);
         $this->assertStringContainsString('.footer-cols {', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'));
+    }
+
+    /** Na počítači je pět sloupců v jedné řadě: šestá skupina by spadla pod Funkce, proto jsou dvě krátké pod sebou. */
+    public function testDesktopFooterFitsOneRow(): void
+    {
+        $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php');
+        $this->assertMatchesRegularExpression('~<div class="footer-stack">(?:(?!footer-stack|Smlouvy).)*Pro výbory SVJ(?:(?!Smlouvy).)*Nejste SVJ\?(?:(?!<h2).)*</ul></div>\s*</div>~su', $s);
+        $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css');
+        $this->assertStringContainsString('.footer-cols { display: grid; grid-template-columns: repeat(5,', $css);
+        $this->assertStringContainsString('.footer-stack { display: grid;', $css);
     }
 }
