@@ -1572,6 +1572,7 @@ document.querySelectorAll('[data-fill-target]').forEach((b) => b.addEventListene
       if (hit) shown++;
     });
     if (tabs) tabs.classList.add('is-searching');
+    const pick = document.querySelector('[data-set-pick] strong'); if (pick) pick.textContent = 'Všechny (hledání)';
     if (none) none.hidden = shown > 0;
   };
   box.hidden = false;
@@ -1864,6 +1865,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const parts = [...document.querySelectorAll('.set-part')];
   const groups = [...tabs.querySelectorAll('[data-set-tab]')].map((a) => a.dataset.setTab);
   const crumbs = [...document.querySelectorAll('[data-set-crumb]')];
+  const pick = document.querySelector('[data-set-pick] strong'), rows = [...document.querySelectorAll('[data-set-go]')];   // telefon: řádek s výběrem části
   const store = 'set-tab:' + location.pathname;
   const groupOf = (id) => {
     if (groups.includes(id)) return id;
@@ -1877,6 +1879,8 @@ document.addEventListener('DOMContentLoaded', () => {
     tabs.querySelectorAll('[data-set-tab]').forEach((a) => {
       if (a.dataset.setTab === g) { a.setAttribute('aria-current', 'page'); label = a.textContent.trim(); } else a.removeAttribute('aria-current');
     });
+    if (pick) pick.textContent = label;
+    rows.forEach((a) => { if (a.dataset.setGo === g) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     crumbs.forEach((c) => { c.hidden = !label; if (c.hasAttribute('aria-current')) c.textContent = label; });
     try { sessionStorage.setItem(store, g); } catch (e) { /* bez úložiště */ }
     const target = scrollTo && document.getElementById(scrollTo);
@@ -1898,6 +1902,12 @@ document.addEventListener('DOMContentLoaded', () => {
     show(a.dataset.setTab);
     history.replaceState(null, '', '#' + a.dataset.setTab);
   });
+  // Výběr v nabídce na telefonu dělá totéž co klepnutí na záložku (i ukončí hledání v nastavení).
+  rows.forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const s = a.closest('.app-sheet'); if (s.hidePopover) s.hidePopover(); else s.classList.remove('is-open');
+    tabs.querySelector(`[data-set-tab="${a.dataset.setGo}"]`).click();
+  }));
   window.addEventListener('hashchange', fromHash);
   let saved = null;
   try { saved = sessionStorage.getItem(store); } catch (e) { /* bez úložiště */ }
