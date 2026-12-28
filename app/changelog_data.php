@@ -19,6 +19,7 @@ return [
         ['fix', 'Krok Základní dokumenty při spuštění webu vedl na stránku, která stanovy odmítla. Teď vede tam, kde mají stanovy, domovní řád i zápis své místo.'],
         ['fix', 'Když soused odpoví na e-mail z webu, odpověď dostane správce webu domu. Dřív skončila ve schránce služby.'],
         ['fix', 'Správce webu, který v domě také bydlí, najde u hlasování tlačítko, kterým si k účtu přiřadí svůj byt a může hlasovat.'],
+    ]],
     ['version' => '2026.12.28.11', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Stažení údajů na žádost člověka', 'items' => [
         ['fix', 'Soubor s údaji člověka, který výbor stahuje na jeho žádost, má jen to, co výbor k vyřízení potřebuje. Úplný soubor si každý stáhne sám ve svém účtu.'],
         ['fix', 'Kontrolní komise údaje jednotlivých lidí nestahuje, vyřizuje je jen správce webu.'],
