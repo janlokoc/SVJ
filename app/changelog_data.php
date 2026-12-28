@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Korespondenční adresy vlastníků', 'image' => ['novinky/korespondencni-adresy.jpg', 'Přehled vlastníků: kolik jich nemá korespondenční adresu a kam komu psát.'], 'items' => [
+    ['version' => '2026.12.28.8', 'date' => '2026-12-28', 'title' => 'Korespondenční adresy vlastníků', 'image' => ['novinky/korespondencni-adresy.jpg', 'Přehled vlastníků: kolik jich nemá korespondenční adresu a kam komu psát.'], 'items' => [
         ['new', 'V katastru bývá trvalá adresa, na které vlastník nemusí bydlet. Vlastník teď na webu zadá, kam mu má výbor psát, a import z katastru ji nepřepíše.'],
         ['new', 'Výbor vidí, kolika vlastníkům korespondenční adresa chybí. Zeptá se jich e-mailem jedním tlačítkem, nebo adresu zapíše sám.'],
     ]],

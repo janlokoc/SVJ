@@ -693,6 +693,7 @@ const PRIVACY_OLD = ['276690ad4ce6d9e01f8a965e33a7d432', 'feaa6891e3f77807f4e8f1
  */
 function account_links_delete(int $userId): void
 {
+    adr_drop_account($userId);   // korespondenční adresa zadaná v účtu patří k jeho údajům
     sso_ready();
     passkey_ready();
     foreach (['user_sso', 'passkeys', 'push_subs'] as $table) {

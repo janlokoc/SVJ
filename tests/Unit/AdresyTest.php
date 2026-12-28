@@ -132,6 +132,15 @@ final class AdresyTest extends TestCase
         $this->assertSame(count(user_unit_ids((int) $owner['id'])), (int) val('SELECT COUNT(*) FROM owner_addresses'));
         $this->assertNotContains((int) $owner['id'], array_map('intval', array_column(adr_to_ask(), 'id')), 'kdo adresu zadal, toho se neptáme');
     }
+    public function testDeletedAccountTakesItsAddress(): void
+    {
+        $owner = one("SELECT u.* FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE u.kind = 'owner' LIMIT 1");
+        $a = ['street' => 'Lesní 7', 'zip' => '61600', 'city' => 'Brno'];
+        adr_save_mine($owner, $a);
+        adr_save((int) user_unit_ids((int) $owner['id'])[0], 'vybor', ['name' => 'Jiný Člověk'] + $a, (int) $owner['id']);
+        account_links_delete((int) $owner['id']);
+        $this->assertSame(['vybor'], array_column(all('SELECT source FROM owner_addresses'), 'source'));
+    }
     public function testAsksEachOwnerOnce(): void
     {
         $n = count(adr_to_ask());
