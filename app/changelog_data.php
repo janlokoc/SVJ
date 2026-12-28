@@ -12,6 +12,13 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['pending' => true, 'version' => '2026.12.28.1', 'date' => '2026-12-28', 'title' => 'Velká oprava od odhadu po záruku', 'image' => ['help/oprava-1-postup.jpg', 'Postup opravy: hotové kroky, krok na řadě a kdo o opravě rozhoduje.'], 'items' => [
+        ['new', 'U každé opravy vidíte, co je hotové a co je na řadě. Web z ceny a počtu jednotek spočítá, jestli smí rozhodnout výbor, nebo musí shromáždění.'],
+        ['new', 'Nahrajte nabídky firem najednou. AI z nich opíše cenu, termín, záruku a co v ceně není, Vy údaje zkontrolujete a uložíte. Platí se z kreditu služeb.'],
+        ['new', 'AI srovná, jestli nabídky obsahují totéž, a navrhne, na co se firem zeptat. Firmu nedoporučuje.'],
+        ['new', 'Opravu přidáte jedním tlačítkem do programu shromáždění i s návrhem usnesení. Výsledek hlasování web převezme.'],
+        ['new', 'Při převzetí zapíšete vady a záruku, předávací protokol si vytisknete. Termíny vad i konec záruky připomene Co čeká.'],
+    ]],
     ['version' => '2026.12.27.5', 'date' => '2026-12-27', 'title' => 'Průvodce rozdělený podle toho, pro koho je', 'image' => ['novinky/clanky-honebni.jpg', 'Stránka pro honební společenstva: seznam tří článků s fotkami.'], 'items' => [
         ['fix', 'Články v Průvodci jsou označené jako články pro výbory SVJ. Stránky pro honební společenstva, zahrádkáře a spolky je už nenabízejí.'],
         ['new', 'Honební společenstva mají první tři vlastní články: svolání valné hromady, hlasy podle hektarů a rozhodnutí mimo valnou hromadu.'],

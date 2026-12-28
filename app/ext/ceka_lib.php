@@ -140,7 +140,7 @@ function ap_src_web(string $today): array
     }
     return $out;
 }
-const CEKA_SOURCES = ['ap_src_new_tickets', 'ap_src_people', 'ap_src_readings', 'ap_src_bank', 'ap_src_registers', 'ap_src_web'];
+const CEKA_SOURCES = ['ap_src_new_tickets', 'ap_src_people', 'ap_src_readings', 'ap_src_bank', 'ap_src_registers', 'ap_src_web', 'ap_src_repairs'];
 
 /** Počet čekajících věcí podle adresy stránky (bez kotvy a parametrů): ['/admin/kontakty' => 1, …]. */
 function ceka_by_path(array $items): array

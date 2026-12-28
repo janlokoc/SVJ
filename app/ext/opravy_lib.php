@@ -13,6 +13,7 @@ declare(strict_types=1);
  * Výběr dodavatele (12/2026): u opravy ve stavu Poptávka seznam oslovených firem s nabídkami (opr_offers), porovnání
  * (nejnižší cena, nejkratší termín), tlačítko „Vybrat“ převede firmu a cenu do opravy (stav se nemění) a zapíše důvod,
  * datum a kdo vybral (opr_choice); k tomu tisk „Záznam o výběru dodavatele“. Nabídka jako soubor je běžná příloha opravy.
+ * Postup velké opravy (kdo rozhoduje, shromáždění, převzetí, záruka) je v oprpostup_lib.php, čtení nabídek pomocí AI v oprnabidky_lib.php.
  * Tabulky opr_* zakládá opr_ready() při prvním použití.
  */
 
@@ -22,7 +23,7 @@ $GLOBALS['EXT_UNIT_PANELS']['opravy'] = 'opr_unit_panel';
 
 const OPR_STATUS = ['poptavka' => 'Poptávka', 'objednano' => 'Objednáno', 'hotovo' => 'Hotovo'];
 const OPR_CLAIM_STATUS = ['nahlaseno' => 'Nahlášeno', 'likvidace' => 'Likvidace', 'plneni' => 'Plnění', 'zamitnuto' => 'Zamítnuto'];
-const OPR_FILE_KINDS = ['nabidka' => 'Nabídka', 'protokol' => 'Předávací protokol', 'foto' => 'Fotografie', 'jine' => 'Jiné'];
+const OPR_FILE_KINDS = ['nabidka' => 'Nabídka', 'smlouva' => 'Smlouva', 'protokol' => 'Předávací protokol', 'foto' => 'Fotografie', 'jine' => 'Jiné'];
 
 /** Třída štítku stavu (barvy jako u závad). */
 function opr_status_class(string $status): string
@@ -57,6 +58,11 @@ function opr_ready(?PDO $pdo = null): void
         . " warranty_months $int, file_id $int, note $text, created_at {$s(19)}, updated_at {$s(19)})$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS opr_choice (repair_id " . ($mysql ? 'INT NOT NULL' : 'INTEGER NOT NULL') . " PRIMARY KEY, inquiry $text, offer_id $int, supplier {$s(191)}, price $money,"
         . " reason $text, chosen_at {$s(19)}, chosen_by $int, chosen_by_name {$s(191)})$end");
+    // Velká oprava od A do Z (oprpostup_lib.php) a nabídky přečtené pomocí AI (oprnabidky_lib.php).
+    $pdo->exec("CREATE TABLE IF NOT EXISTS opr_steps (repair_id " . ($mysql ? 'INT NOT NULL' : 'INTEGER NOT NULL') . " PRIMARY KEY, decision {$s(20)}, event_id $int, motion $text, approved_on {$s(10)},"
+        . " handover_on {$s(10)}, warranty_until {$s(10)}, compare " . ($mysql ? 'MEDIUMTEXT NULL' : $text) . ")$end");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS opr_defects ($id, repair_id $int, text $text, due_on {$s(10)}, done_on {$s(10)})$end");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS opr_offer_docs ($id, repair_id $int, file_id $int, offer_id $int, hash {$s(64)}, state {$s(20)}, data " . ($mysql ? 'MEDIUMTEXT NULL' : $text) . ", note {$s(191)}, created_at {$s(19)})$end");
 }
 
 /** Prázdná oprava (výchozí hodnoty formuláře). */
@@ -383,6 +389,8 @@ function opr_file_delete(int $fileId): ?array
         @unlink(UPLOAD_DIR . '/' . $f['filename']);
     }
     q('DELETE FROM opr_files WHERE id = ?', [$fileId]);
+    q("DELETE FROM opr_offer_docs WHERE file_id = ? AND state <> 'hotovo'", [$fileId]);   // nepotvrzené čtení bez souboru nemá smysl
+    q('UPDATE opr_offer_docs SET file_id = 0 WHERE file_id = ?', [$fileId]);
     q('UPDATE opr_offers SET file_id = 0 WHERE file_id = ?', [$fileId]);   // nabídka firmy zůstane, jen bez souboru
     return $f;
 }
@@ -414,7 +422,9 @@ function opr_delete(int $id): void
     }
     q('DELETE FROM opr_repair_units WHERE repair_id = ?', [$id]);
     q('DELETE FROM opr_offers WHERE repair_id = ?', [$id]);
-    q('DELETE FROM opr_choice WHERE repair_id = ?', [$id]);
+    foreach (['opr_choice', 'opr_steps', 'opr_defects', 'opr_offer_docs'] as $t) {
+        q("DELETE FROM $t WHERE repair_id = ?", [$id]);
+    }
     q('DELETE FROM opr_repairs WHERE id = ?', [$id]);
     if (function_exists('vyd_ready')) {
         vyd_ready();
@@ -486,6 +496,7 @@ function opr_offer_save(int $repairId, array $d, int $id = 0): int
         $old = (int) (one('SELECT file_id FROM opr_offers WHERE id = ?', [$id])['file_id'] ?? 0);
         q('UPDATE opr_offers SET file_id = ? WHERE id = ? AND repair_id = ?', [(int) $d['file_id'], $id, $repairId]);
         if ($old && $old !== (int) $d['file_id']) {
+            q('DELETE FROM opr_offer_docs WHERE file_id = ?', [$old]);   // co AI přečetla ze starého souboru, pro nový neplatí
             opr_file_delete($old);   // nový soubor nabídky nahrazuje starý
         }
     }
@@ -557,6 +568,7 @@ function opr_offer_delete(int $repairId, int $id): bool
         opr_file_delete((int) $o['file_id']);
     }
     q('DELETE FROM opr_offers WHERE id = ? AND repair_id = ?', [$id, $repairId]);
+    q('DELETE FROM opr_offer_docs WHERE repair_id = ? AND offer_id = ?', [$repairId, $id]);
     q("UPDATE opr_choice SET offer_id = 0, supplier = '', price = 0, reason = '', chosen_at = '', chosen_by = 0, chosen_by_name = '' WHERE repair_id = ? AND offer_id = ?", [$repairId, $id]);
     return true;
 }
@@ -646,4 +658,4 @@ function opr_unit_panel(int $unitId): string
 }
 
 // Záloha dat ke stažení (app/extra_lib.php backup_ext_tables).
-$GLOBALS['EXT_BACKUP'][] = ['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files', 'opr_offers', 'opr_choice']];
+$GLOBALS['EXT_BACKUP'][] = ['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files', 'opr_offers', 'opr_choice', 'opr_steps', 'opr_defects', 'opr_offer_docs']];

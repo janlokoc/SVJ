@@ -225,7 +225,7 @@ final class OpravyVyberTest extends TestCase
         $this->assertSame([$k], array_map(fn($o) => (int) $o['id'], opr_offers((int) $keep['id'])), 'nabídky jiné opravy zůstaly');
         opr_delete((int) $keep['id']);
         // Záloha dat domu obsahuje i nové tabulky.
-        $this->assertContains(['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files', 'opr_offers', 'opr_choice']], $GLOBALS['EXT_BACKUP']);
+        $this->assertContains(['ready' => 'opr_ready', 'tables' => ['opr_repairs', 'opr_repair_units', 'opr_files', 'opr_offers', 'opr_choice', 'opr_steps', 'opr_defects', 'opr_offer_docs']], $GLOBALS['EXT_BACKUP']);
     }
 
     public function testSupplierNameAndTextsAreEscaped(): void

@@ -56,15 +56,53 @@ function rzd_doc(int $sid, int $id): ?array
 {
     return array_column(rzd_docs($sid), null, 'id')[$id] ?? null;
 }
+/** Umí AI soubor přečíst (typ a velikost)? Vrací null, nebo větu s chybou. Používá i čtení nabídek k opravě (oprnabidky_lib.php). */
+function rzd_file_error(string $orig, string $data): ?string
+{
+    if (!isset(RZD_TYPES[strtolower(pathinfo($orig, PATHINFO_EXTENSION))])) {
+        return 'Soubor „' . $orig . '“ web nepřečte. Nahrajte PDF, fotku (JPG, PNG, WEBP) nebo tabulku (XLSX, CSV).';
+    }
+    return strlen($data) > RZD_MAX_BYTES ? 'Soubor „' . $orig . '“ je větší než 8 MB.' : null;
+}
+/** Uloží dokument ke čtení: [soubor, původní název], nebo věta s chybou. */
+function rzd_file_store(string $orig, string $data): array|string
+{
+    $ext = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
+    if ($ext !== 'csv' && $ext !== 'webp') {
+        return store_file_data($orig, $data);
+    }
+    // Tyto typy jinde na webu nejdou nahrát; stahují se jen jako příloha.
+    if ($ext === 'csv' ? str_contains($data, "\0") : !str_starts_with(substr($data, 8), 'WEBP')) {
+        return 'Soubor „' . $orig . '“ je poškozený.';
+    }
+    $f = [bin2hex(random_bytes(16)) . '.' . $ext, basename(str_replace('\\', '/', $orig))];
+    return @file_put_contents(UPLOAD_DIR . '/' . $f[0], $data) === false ? 'Soubor se nepodařilo uložit.' : $f;
+}
+/** Uložený dokument pro AI: ['text' => obsah tabulky k zadání, 'attach' => bloky PDF nebo obrázku], nebo ['error' => věta]. */
+function rzd_file_input(string $filename): array
+{
+    $path = UPLOAD_DIR . '/' . basename($filename);
+    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    if (!is_file($path) || !isset(RZD_TYPES[$ext])) {
+        return ['error' => 'Soubor se nepodařilo otevřít.'];
+    }
+    $raw = (string) file_get_contents($path);
+    if ($ext !== 'xlsx' && $ext !== 'csv') {
+        // Celé PDF, ne jen jeho text: v textu se rozpadnou sloupce tabulek.
+        return ['text' => '', 'attach' => [['type' => $ext === 'pdf' ? 'document' : 'image', 'source' => ['type' => 'base64', 'mediaType' => RZD_TYPES[$ext], 'data' => base64_encode($raw)]]]];
+    }
+    $rows = $ext === 'xlsx' ? (acct_read_xlsx($raw) ?? []) : [];
+    $text = $ext === 'xlsx' ? implode("\n", array_map(fn($r) => implode("\t", array_map('strval', (array) $r)), $rows)) : (mb_check_encoding($raw, 'UTF-8') ? $raw : (string) @iconv('Windows-1250', 'UTF-8//IGNORE', $raw));
+    if (trim($text) === '') {
+        return ['error' => 'Tabulka je prázdná nebo ji nejde přečíst.'];
+    }
+    return mb_strlen($text) > 120000 ? ['error' => 'Tabulka je na jedno přečtení příliš velká. Rozdělte ji na menší části.'] : ['text' => "\n\n<dokument>\n" . $text . "\n</dokument>", 'attach' => []];
+}
 /** Uloží nahraný soubor k vyúčtování. Vrací null, nebo větu s chybou. */
 function rzd_add(int $sid, string $orig, string $data): ?string
 {
-    $ext = strtolower(pathinfo($orig, PATHINFO_EXTENSION));
-    if (!isset(RZD_TYPES[$ext])) {
-        return 'Soubor „' . $orig . '“ web nepřečte. Nahrajte PDF, fotku (JPG, PNG, WEBP) nebo tabulku (XLSX, CSV).';
-    }
-    if (strlen($data) > RZD_MAX_BYTES) {
-        return 'Soubor „' . $orig . '“ je větší než 8 MB.';
+    if ($e = rzd_file_error($orig, $data)) {
+        return $e;
     }
     $hash = hash('sha256', $data);
     foreach ($docs = rzd_docs($sid) as $d) {
@@ -75,19 +113,9 @@ function rzd_add(int $sid, string $orig, string $data): ?string
     if (count($docs) >= RZD_MAX_DOCS) {
         return 'K jednomu vyúčtování jde nahrát nejvýš ' . RZD_MAX_DOCS . ' dokumentů.';
     }
-    if ($ext === 'csv' || $ext === 'webp') {   // tyto typy jinde na webu nejdou nahrát; stahují se jen jako příloha
-        if ($ext === 'csv' ? str_contains($data, "\0") : !str_starts_with(substr($data, 8), 'WEBP')) {
-            return 'Soubor „' . $orig . '“ je poškozený.';
-        }
-        $f = [bin2hex(random_bytes(16)) . '.' . $ext, basename(str_replace('\\', '/', $orig))];
-        if (@file_put_contents(UPLOAD_DIR . '/' . $f[0], $data) === false) {
-            return 'Soubor se nepodařilo uložit.';
-        }
-    } else {
-        $f = store_file_data($orig, $data);
-        if (is_string($f)) {
-            return $f;
-        }
+    $f = rzd_file_store($orig, $data);
+    if (is_string($f)) {
+        return $f;
     }
     q('INSERT INTO rzu_docs (settlement_id, filename, original_name, hash, state, data, note, created_at) VALUES (?,?,?,?,?,?,?,?)',
         [$sid, $f[0], mb_substr($f[1], 0, 190), $hash, 'ceka', '', '', date('Y-m-d H:i:s')]);
@@ -213,33 +241,15 @@ function rzd_clean(array $d, array $c): array
 /** Přečte jeden dokument a uloží návrh. Vrací null, nebo větu s chybou. */
 function rzd_read(array $s, array $c, array $units, array $doc): ?string
 {
-    $path = UPLOAD_DIR . '/' . basename((string) $doc['filename']);
-    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
     $fail = function (string $m, bool $again) use ($doc): string {
         q('UPDATE rzu_docs SET state = ?, note = ? WHERE id = ?', [$again ? 'ceka' : 'chyba', mb_substr($m, 0, 190), $doc['id']]);
         return $m;
     };
-    if (!is_file($path) || !isset(RZD_TYPES[$ext])) {
-        return $fail('Soubor se nepodařilo otevřít.', false);
+    $in = rzd_file_input((string) $doc['filename']);
+    if (isset($in['error'])) {
+        return $fail($in['error'], false);
     }
-    $raw = (string) file_get_contents($path);
-    $prompt = rzd_prompt($s, $c, $units);
-    $attach = [];
-    if ($ext === 'xlsx' || $ext === 'csv') {
-        $rows = $ext === 'xlsx' ? (acct_read_xlsx($raw) ?? []) : [];
-        $text = $ext === 'xlsx' ? implode("\n", array_map(fn($r) => implode("\t", array_map('strval', (array) $r)), $rows)) : (mb_check_encoding($raw, 'UTF-8') ? $raw : (string) @iconv('Windows-1250', 'UTF-8//IGNORE', $raw));
-        if (trim($text) === '') {
-            return $fail('Tabulka je prázdná nebo ji nejde přečíst.', false);
-        }
-        if (mb_strlen($text) > 120000) {
-            return $fail('Tabulka je na jedno přečtení příliš velká. Rozdělte ji, nebo použijte naši tabulku v části Podklady jednotek.', false);
-        }
-        $prompt .= "\n\n<dokument>\n" . $text . "\n</dokument>";
-    } else {
-        // Celé PDF, ne jen jeho text: v textu se rozpadnou sloupce tabulek.
-        $attach[] = ['type' => $ext === 'pdf' ? 'document' : 'image', 'source' => ['type' => 'base64', 'mediaType' => RZD_TYPES[$ext], 'data' => base64_encode($raw)]];
-    }
-    $r = aif_call(RZD_SYSTEM, $prompt, 16000, 'Podklady k vyúčtování', $attach);
+    $r = aif_call(RZD_SYSTEM, rzd_prompt($s, $c, $units) . $in['text'], 16000, 'Podklady k vyúčtování', $in['attach']);
     if (!isset($r['text'])) {
         return $fail($r['error'] ?? 'Dokument se nepodařilo přečíst.', true);
     }

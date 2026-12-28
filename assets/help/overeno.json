@@ -226,6 +226,20 @@
     ],
     "note": "Běh počítá s vymyšlenými náklady a odečty. Čtení dokumentů se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše doklady, proto ověřené není. Skutečný dokument odečtové firmy a otevření tabulky v Excelu jsme ověřit nemohli; tabulka se vyplnila a nahrála jako CSV."
   },
+  "velka-oprava": {
+    "date": "2026-12-28",
+    "checks": 17,
+    "steps": [
+      "Oprava s odhadem 300 000 Kč založená; web spočítal limit výboru 12 000 Kč a ukázal, že rozhoduje shromáždění.",
+      "Tři nahrané nabídky přečtené, zkontrolované a uložené; do potvrzení se neuložilo nic.",
+      "Srovnání ukázalo, že v nejlevnější nabídce chybí lešení; vybraná firma a cena se převzaly do opravy.",
+      "Oprava se přidala do programu shromáždění jako bod k hlasování s návrhem usnesení; datum schválení šlo zapsat i ručně.",
+      "Po objednání web připravil aktualitu pro dům, bez ceny; nic se samo nezveřejnilo.",
+      "Převzetí s jednou vadou zapsané, oprava je hotová, vada je v protokolu k tisku a po opravě šla označit jako odstraněná.",
+      "Tlačítko Začít opravu v Plánu oprav předvyplnilo název a odhad ceny."
+    ],
+    "note": "Běh pracuje s vymyšlenou opravou a třemi smyšlenými nabídkami. Čtení a srovnání nabídek se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše nabídky, proto ověřené není. Limit výboru, působnost shromáždění a pravidla pro převzetí jsou výklad předpisů uvedených v článku, běh je neověřuje. Připomenutí konce záruky a termínů vad hlídá unit test."
+  },
   "vyuctovani-sluzeb": {
     "date": "2026-12-27",
     "checks": 18,

@@ -366,6 +366,9 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
                 modf_funding_ready($pdo);
                 $ins('modf_repair_funding', ['repair_id' => $rid, 'kind' => 'nzu', 'amount' => 2400000, 'years' => 15, 'rate' => '0']);
             }
+            if ($title === 'Oprava střechy a klempířských prvků' && function_exists('opr_ready')) {
+                seed_demo_repair($pdo, $rid, $today, $ins);
+            }
         }
     }
     $set('modf_fund_balance', '1840000');
@@ -404,4 +407,33 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
         $doc('odecty-vody.pdf', ['kind' => 'odecty', 'rows' => array_map(fn($n, $i) => [$n, ['odecet-sv' => (float) (22 + ($i * 7) % 31), 'odecet-tv' => (float) (11 + ($i * 5) % 17)]], $names, array_keys($names))]);
         $pdo->prepare('INSERT INTO rzu_calc (settlement_id, data, updated_at, generated_at) VALUES (?,?,?,?)')->execute([$sid, json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), $today . ' 09:00:00', '']);
     }
+}
+
+/** Velká oprava ve stavu poptávky: tři nabídky přečtené pomocí AI a jejich srovnání. Na ukázce se AI nevolá, výsledek je proto připravený. */
+function seed_demo_repair(PDO $pdo, int $planId, string $today, callable $ins): void
+{
+    opr_ready($pdo);
+    $day = fn(string $shift) => date('Y-m-d', strtotime($today . ' ' . $shift));
+    $r = ['title' => 'Oprava střechy a klempířských prvků', 'description' => 'Zatéká u komína a podél úžlabí. Výměna krytiny, oplechování a okapů nad vchody A a B.'];
+    $id = $ins('opr_repairs', $r + ['estimate' => 1250000, 'status' => 'poptavka', 'plan_repair_id' => $planId, 'created_at' => $day('-30 days') . ' 09:00:00', 'updated_at' => $day('-5 days') . ' 09:00:00']);
+    $offers = $reads = [];
+    foreach ([
+        ['Střechy Vzor s.r.o.', 1148000, '+150 days', 60, ['Lešení', 'Odvoz suti', 'Oplechování'], ['výměna latí'], 'pevna', 30],
+        ['Klempířství Ukázka', 1065000, '+120 days', 36, ['Oplechování', 'Nové okapy'], ['lešení', 'odvoz suti'], 'odhad', 50],
+        ['Tesařství Příklad a.s.', 1239000, '+165 days', 84, ['Lešení', 'Odvoz suti', 'Oplechování', 'Výměna latí do 20 %'], [], 'pevna', 20],
+    ] as [$firm, $price, $deadline, $warranty, $in, $out, $kind, $advance]) {
+        $d = opr_read_clean(['supplier' => $firm, 'price_net' => $price, 'price_gross' => round($price * 1.12), 'vat_rate' => 12, 'firm' => $kind, 'includes' => $in, 'excludes' => $out, 'deadline' => $day($deadline),
+            'warranty_months' => $warranty, 'valid_until' => $day('+45 days'), 'advance_percent' => $advance]);
+        $o = ['supplier_name' => $firm, 'asked_on' => $day('-28 days'), 'price' => $price, 'deadline' => $day($deadline), 'warranty_months' => $warranty, 'note' => opr_read_note($d)];
+        $oid = $ins('opr_offers', $o + ['repair_id' => $id, 'created_at' => $day('-28 days') . ' 09:00:00', 'updated_at' => $day('-10 days') . ' 09:00:00']);
+        $ins('opr_offer_docs', ['repair_id' => $id, 'offer_id' => $oid, 'state' => 'hotovo', 'data' => json_encode($d, JSON_UNESCAPED_UNICODE), 'note' => '', 'created_at' => $day('-10 days') . ' 09:00:00']);
+        $offers[] = $o + ['id' => $oid, 'supplier' => $firm];
+        $reads[$oid] = $d;
+    }
+    [$a, $b, $c] = array_keys($reads);
+    $rows = array_map(fn($x) => ['item' => $x[0], 'values' => [$a => $x[1], $b => $x[2], $c => $x[3]]], [['Lešení', 'ano', 'ne', 'ano'], ['Odvoz suti', 'ano', 'ne', 'ano'], ['Výměna latí', 'ne', 'neuvedeno', 'ano'],
+        ['Nové okapy', 'neuvedeno', 'ano', 'neuvedeno'], ['Oplechování', 'ano', 'ano', 'ano']]);
+    $questions = [$a => ['Kolik bude stát výměna latí, pokud bude potřeba?'], $b => ['Kolik bude stát lešení a odvoz suti?', 'Za jakých podmínek se může cena zvýšit?'], $c => ['Jsou v ceně nové okapy?']];
+    $sig = md5((string) opr_compare_prompt($r, ['inquiry' => ''], $offers, $reads));
+    $ins('opr_steps', ['repair_id' => $id, 'motion' => '', 'compare' => json_encode(['rows' => $rows, 'questions' => $questions, 'sig' => $sig, 'at' => $today . ' 09:00:00'], JSON_UNESCAPED_UNICODE)]);
 }

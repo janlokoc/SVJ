@@ -8,7 +8,7 @@ final class PruvodceProvozDomuTest extends TestCase
 {
     private const FACTS = [
         'zmena-webu-svj' => ['§ 158a', 'čl. 5 odst. 1 písm. e)', 'Nám za převod nic neplatíte', 'Klíč platí 24 hodin', 'provoz na vlastní doméně nenabízíme', 'Starý web zrušte až nakonec'],
-        'vyber-dodavatele-na-opravu' => ['1 000 Kč v průměru na každou jednotku', '§ 13 odst. 2', '24 000 Kč', '§ 1208 písm. e) bod 2', '§ 2605 odst. 2', 'do pěti let od převzetí'],
+        'vyber-dodavatele-na-opravu' => ['1 000 Kč v průměru na každou jednotku', '§ 13 odst. 2', '24 000 Kč', '§ 1208 písm. e) bod 2', '§ 2605 odst. 2', '§ 2628', 'do pěti let od převzetí', 'od odhadu ceny po konec záruky'],
         'plan-oprav-a-fond-oprav' => ['§ 1208 písm. c)', 'asi 3 285 000 Kč', 'asi 16 700 Kč', 'asi 25 900 Kč', 'asi 1 080 Kč', 'jen předpoklad'],
         'havarie-v-dome' => ['112', '1239', '§ 2903 odst. 1', '§ 6 písm. d)', '§ 13 odst. 2', '§ 2937 odst. 1', '§ 1183 odst. 1'],
         'zmena-spravcovske-firmy' => ['§ 1208 písm. g)', '§ 2443', '§ 1190', 'do 4 měsíců od konce zúčtovacího období', 'čl. 28 odst. 3 písm. g)'],

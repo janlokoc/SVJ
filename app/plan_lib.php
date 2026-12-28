@@ -47,7 +47,7 @@ const PLAN_FEATURES = [
     'sablony' => ['standard', 'Barvy webu a logo', 'Deset barevných variant webu a vlastní logo. Edice Zdarma má jednu barvu (Les) bez vlastního loga.', null],
     'jazyky' => ['standard', 'Jazykové verze', 'Web i ve slovenštině, angličtině, ukrajinštině a vietnamštině.', null],
     'smlouvy' => ['standard', 'Smlouvy a pojištění', 'Evidence smluv a pojištění s připomínkou výpovědní lhůty a konce smlouvy.', '~^/admin/smlouvy(/|$)~'],
-    'opravy' => ['standard', 'Opravy a pojistné události', 'Oprava ze závady jedním tlačítkem: dodavatel, odhad a skutečná cena, stav, dotčené jednotky, nabídky a protokoly; výběr dodavatele z více nabídek s porovnáním a záznamem k tisku; pojistné události s plněním a spoluúčastí.', '~^/admin/opravy(/|$)~'],
+    'opravy' => ['standard', 'Opravy a pojistné události', 'Oprava ze závady jedním tlačítkem: dodavatel, odhad a skutečná cena, stav, dotčené jednotky, nabídky a protokoly; postup velké opravy od odhadu po záruku: kdo rozhoduje, nabídky přečtené a srovnané pomocí AI, bod pro shromáždění, převzetí s vadami; pojistné události s plněním a spoluúčastí.', '~^/admin/opravy(/|$)~'],
     'plan-oprav' => ['standard', 'Plán oprav a fond oprav', 'Plánované opravy a výhled fondu oprav na 10–20 let s návrhem, o kolik zvýšit příspěvky.', '~^/(admin/)?plan-oprav(/|$)~'],
     // Doručení vyúčtování je ve všech edicích (zákonná povinnost), Premium je jen jeho výpočet (app/ext/rozuct_lib.php).
     'vyuctovani-vypocet' => ['premium', 'Výpočet ročního vyúčtování', 'Náklady domu web rozdělí mezi jednotky podle zákona, odečte zálohy, zkontroluje součty a každé jednotce vytvoří vyúčtování v PDF. Doručení a námitky jsou ve všech edicích.', '~^/admin/vyuctovani/\d+/vypocet(/|$)~'],

@@ -16,6 +16,9 @@ $route('GET', '/admin/opravy', function () {
 $oprForm = function (int $id = 0) {
     $me = require_admin();
     $r = $id ? (opr_get($id) ?? not_found()) : opr_blank();
+    if (!$id && $GLOBALS['METHOD'] === 'GET' && ctype_digit($_GET['plan'] ?? '')) {
+        $r = opr_from_plan((int) $_GET['plan']) + $r;   // „Založit opravu“ z Plánu oprav
+    }
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
         [$d, $errors] = opr_validate($_POST + ['ticket_id' => (int) $r['ticket_id']]);
@@ -34,9 +37,11 @@ $oprForm = function (int $id = 0) {
     }
     $vydaje = $id && function_exists('vyd_for_repair') && plan_has('vydaje') ? vyd_for_repair($id) : null;
     $ticket = (int) $r['ticket_id'] ? one('SELECT id, subject, status FROM tickets WHERE id = ?', [(int) $r['ticket_id']]) : null;
+    $offers = $id ? opr_offers($id) : [];
+    $choice = $id ? opr_choice($id) : [];
     render('ext/opravy/form', ['title' => $id ? $r['title'] : 'Nová oprava', 'r' => $r, 'id' => $id, 'errors' => $errors, 'suppliers' => modf_suppliers(), 'units' => all_units(),
         'contracts' => opr_insurance_contracts(), 'planItems' => opr_plan_items((int) $r['plan_repair_id']), 'files' => $id ? opr_files($id) : [], 'invoices' => $vydaje, 'ticket' => $ticket,
-        'offers' => $id ? opr_offers($id) : [], 'choice' => $id ? opr_choice($id) : []]);
+        'offers' => $offers, 'choice' => $choice, 'p' => $id ? opr_postup_data(opr_get($id), $offers, $choice) : null]);
 };
 $route('GET', '/admin/opravy/nova', $oprForm);
 $route('POST', '/admin/opravy/nova', $oprForm);

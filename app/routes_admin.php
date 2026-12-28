@@ -59,6 +59,9 @@ $postForm = function (int $id = 0) {
     owners_only_ready();
     $selected = $id ? array_map('intval', array_column(all('SELECT document_id FROM post_documents WHERE post_id = ?', [$id]), 'document_id')) : [];
     $errors = [];
+    if (!$id && $GLOBALS['METHOD'] === 'GET' && ctype_digit($_GET['oprava'] ?? '')) {
+        $post = array_merge($post, opr_news((int) $_GET['oprava']));   // „Dát vědět domu“ ze stránky opravy
+    }
     if ($GLOBALS['METHOD'] === 'POST') {
         $post = array_merge($post, [
             'title' => post('title'),
