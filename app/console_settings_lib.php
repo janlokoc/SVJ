@@ -126,6 +126,10 @@ function platform_settings_check(array $in): array
     if ($in['vat_payer'] === '1' && $in['invoice_note'] === PLATFORM_DEFAULTS['invoice_note']) {
         $in['invoice_note'] = '';
     }
+    // A naopak: po přechodu na neplátce by na faktuře chybělo, proč na ní DPH není.
+    if ($in['vat_payer'] === '0' && trim((string) $in['invoice_note']) === '') {
+        $in['invoice_note'] = PLATFORM_DEFAULTS['invoice_note'];
+    }
     $in['period'] = 'year';
     if (function_exists('pricing_settings_errors')) {   // ceny podle velikosti, hlasování, aplikace (app/ext/pricing_lib.php)
         $errors += pricing_settings_errors($in);
