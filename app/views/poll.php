@@ -9,7 +9,7 @@
   <?php require __DIR__ . '/_errors.php'; ?>
 
   <?php if ($poll['online'] && $state === 'open'): ?>
-    <?php if (!$mine): ?><p class="note">Hlasuje vlastník za svou jednotku. K Vašemu účtu není přiřazena jednotka, nebo nejste vedeni jako vlastník – obraťte se na výbor.</p><?php endif ?>
+    <?php if (!$mine): ?><p class="note">Hlasuje vlastník za svou jednotku. K Vašemu účtu není přiřazena jednotka, nebo nejste vedeni jako vlastník – obraťte se na výbor.</p><?php if (is_admin()): ?><p><a class="btn btn-small" href="<?= url('/admin/uzivatele/' . (int) user()['id']) ?>">Přiřadit svůj byt k účtu</a></p><?php endif ?><?php endif ?>
     <?php /* Úvodní stránka odkazuje rovnou sem (#hlasovat): kotva je u první jednotky, za kterou ještě nikdo nehlasoval.
       Bez potvrzovacího okna: volby jsou vidět a upozornění, že hlas nejde změnit, je přímo u tlačítka (12/2026). */
       $pollAnchor = false;

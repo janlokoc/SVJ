@@ -1,6 +1,6 @@
 <div class="wrap page">
   <header class="page-head"><h1>Platby a faktury</h1></header>
-  <p class="lead">Výzvy k platbě vznikají samy, když si správce webu domu otevře stránku Předplatné. Po připsání platby na účet ji tady podle variabilního symbolu potvrďte – předplatné se tím prodlouží a vystaví se faktura. Zálohovou fakturu, fakturu i opravný doklad otevřete ve sloupci Doklad.</p>
+  <p class="lead">Výzva k platbě vznikne, když si dům něco objedná, nebo sama před koncem zaplaceného roku. Objednávku i nahlášenou platbu Vám pošleme e-mailem. Po připsání platby na účet ji tady podle variabilního symbolu potvrďte – předplatné se tím prodlouží a vystaví se faktura. Zálohovou fakturu, fakturu i opravný doklad otevřete ve sloupci Doklad.</p>
   <?php if (!$rows): ?><p class="empty">Zatím tu nejsou žádné platby.</p><?php else: ?>
   <label class="table-filter">Hledat <input type="search" data-filter="#payments tbody" data-filter-rows="tr" placeholder="Variabilní symbol, číslo faktury nebo název…"></label>
   <table class="table" id="payments">

@@ -8,6 +8,7 @@
     <label>Text z Nahlížení do katastru nemovitostí
       <textarea name="text" id="cadastre-text" rows="<?= $parsed && $parsed['units'] ? 4 : 12 ?>" required><?= e($text) ?></textarea></label>
     <p class="hint">Na webu nahlizenidokn.cuzk.gov.cz otevřete stránku stavby (bytového domu), označte celý její obsah (Ctrl+A), zkopírujte (Ctrl+C) a vložte sem. Před uložením uvidíte náhled.</p>
+    <p class="hint only-phone">Na telefonu se celá stránka kopíruje těžko – pohodlnější je to na počítači. Jednotky můžete také <a href="<?= url('/admin/jednotky') ?>">založit ručně podle čísel bytů</a>.</p>
     <div class="actions">
       <button class="btn<?= $parsed && $parsed['units'] ? ' btn-ghost' : '' ?>" type="submit" name="action" value="preview">Zobrazit náhled</button>
       <?php if ($parsed && $parsed['units']): $extra = count(array_diff_key($existing, array_flip(array_map(fn($u) => $u['entrance'] . '/' . $u['number'], $parsed['units'])))); if ($extra): ?>

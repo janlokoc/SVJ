@@ -79,7 +79,7 @@ $stepCard = function (array $s) { ?>
     <summary><span class="st-num"><?= $ph['done'] ? '✓' : $i ?></span> <?= e($ph['label']) ?>
       <small class="muted"><?= $ph['done'] ? implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps']))) : ($open ? '' : 'čeká') ?></small></summary>
     <?php if ($ph['key'] === 'spustit' && !$st['launched'] && $st['blocking']): ?>
-      <p class="st-problem">Před oznámením ještě chybí: <?= e(implode(', ', array_map(fn($s) => $s['title'], $st['blocking']))) ?>. Oznámit web můžete i tak – ale sousedé uvidí neúplný web<?= in_array('email', array_column($st['blocking'], 'key'), true) ? ', a dokud nepotvrdíte e-mail, uvidí jen „Web se připravuje“' : '' ?>.</p>
+      <p class="st-problem">Před oznámením ještě chybí: <?= e(implode(', ', array_map(fn($s) => $s['title'], $st['blocking']))) ?>. Oznámit web můžete i tak – ale sousedům na webu bude tato část chybět<?= in_array('email', array_column($st['blocking'], 'key'), true) ? ', a dokud nepotvrdíte e-mail, uvidí jen „Web se připravuje“' : '' ?>.</p>
     <?php endif ?>
     <ul class="st-steps"><?php foreach ($ph['steps'] as $s) { $stepCard($s); } ?></ul>
     <?php if ($ph['key'] === 'spustit'): ?><p class="hint">Plakát s QR kódem do vchodu: <a href="<?= url('/admin/plakat') ?>">Vývěska a plakát</a>.</p><?php endif ?>
@@ -94,6 +94,7 @@ $stepCard = function (array $s) { ?>
       <li><a href="<?= url('/admin/uzivatele') ?>">Druhý správce webu</a> – zástup při dovolené nebo nemoci.</li>
       <li><a href="<?= url('/admin/nastaveni') ?>">Vzhled a logo</a> – barva webu a logo domu.</li>
       <li><a href="<?= url('/admin/revize') ?>">Revize a kontroly</a> – web připomene termíny předem.</li>
+      <?= edition_trial_link('<li>', ' – bez platby a bez závazku.</li>') ?>
     </ul>
     <p><a class="btn" href="<?= url('/admin') ?>">Přejít na přehled</a></p>
   </section>

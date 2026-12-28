@@ -261,6 +261,8 @@ return [
     'z # (# % všech hlasů). Návrh je přijat, když je PRO více než # % všech hlasů v domě.' => 'trên # (# % tổng số phiếu). Đề xuất được thông qua khi hơn # % tổng số phiếu trong tòa nhà TÁN THÀNH.',
     '(#) · proti # % (#) · zdrželo se # % (#) —' => '(#) · phản đối # % (#) · không ý kiến # % (#) —',
     'přijato' => 'được thông qua',
+    'zatím nepřijato' => 'chưa được thông qua',
+    'Přiřadit svůj byt k účtu' => 'Gán căn hộ của tôi vào tài khoản',
     'nepřijato' => 'không được thông qua',
     'Pro # %' => 'Tán thành # %',
     'Zatím hlasovalo jednotek: # z #. Výsledky budou zveřejněny po ukončení hlasování.' => 'Số căn hộ đã biểu quyết đến nay: # trên #. Kết quả sẽ được công bố sau khi kết thúc biểu quyết.',

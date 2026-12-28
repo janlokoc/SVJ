@@ -175,7 +175,7 @@ $route('POST', '/admin/predplatne/domena', function () {
         redirect('/admin/predplatne#domena');
     }
     if ($action === 'claim' && ($p = domain_payment($t)) && $p['status'] === 'pending') {
-        pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+        payment_claim($p, plan_tenant()['name'] ?? TENANT);
         audit('Vlastní doména: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
         flash('Děkujeme. Jakmile platbu uvidíme na účtu, doménu zprovozníme.');
         redirect('/admin/predplatne#domena');
@@ -258,7 +258,7 @@ $route('POST', '/admin/predplatne/ai', function () {
     $action = post('action');
     $p = ai_payment($t);
     if ($action === 'claim' && $p && $p['status'] === 'pending') {
-        pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+        payment_claim($p, plan_tenant()['name'] ?? TENANT);
         audit('AI Plus: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
         flash('Děkujeme. Jakmile platbu uvidíme na účtu, AI Plus zapneme.');
     } elseif ($action === 'cancel' && $p && $p['status'] === 'pending') {
@@ -276,7 +276,7 @@ $route('POST', '/admin/predplatne/uloziste', function () {
     $p = storage_payment($t);
     $action = post('action');
     if ($action === 'claim' && $p && $p['status'] === 'pending') {
-        pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+        payment_claim($p, plan_tenant()['name'] ?? TENANT);
         audit('Úložiště navíc: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
         flash('Děkujeme. Jakmile platbu uvidíme na účtu, úložiště zvětšíme.');
     } elseif ($action === 'cancel' && $p && $p['status'] === 'pending') {
@@ -302,7 +302,7 @@ $route('POST', '/admin/predplatne/ai-kredity', function () {
     $p = ai_credits_payment($t);
     $action = post('action');
     if ($action === 'claim' && $p && $p['status'] === 'pending') {
-        pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+        payment_claim($p, plan_tenant()['name'] ?? TENANT);
         audit('AI kredity: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
         flash('Děkujeme. Jakmile platbu uvidíme na účtu, kredity připíšeme.');
     } elseif ($action === 'cancel' && $p && $p['status'] === 'pending') {
@@ -320,7 +320,7 @@ $route('POST', '/admin/predplatne/prevod', function () {
     $p = migration_payment($m);
     $action = post('action');
     if ($action === 'claim' && $p && $p['status'] === 'pending') {
-        pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+        payment_claim($p, plan_tenant()['name'] ?? TENANT);
         audit('Převod obsahu: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
         flash('Děkujeme. Jakmile platbu uvidíme na účtu, pustíme se do převodu.');
         redirect('/admin/predplatne#prevod');
@@ -420,7 +420,7 @@ $route('POST', '/admin/predplatne/zkouska-edice', function () {
     redirect('/admin/predplatne#edice');
 });
 $route('POST', '/admin/predplatne/edice', function () {
-    require_admin();
+    $u = require_admin();
     $t = tenant_row(TENANT);
     if (empty($t['billing']) || (!empty($t['partner_billing']) && $t['partner_status'] === 'active')) {
         redirect('/admin/predplatne');
@@ -448,8 +448,12 @@ $route('POST', '/admin/predplatne/edice', function () {
     }
     $credit = billing_credit($t, $edition);
     $p = billing_order($t, $edition);
+    $again = $open && $open['item'] === $edition && (int) $open['amount'] === (int) $p['amount'];   // táž objednávka podruhé: další e-mail neposílat
     audit('Předplatné: objednávka edice', EDITIONS[$edition] . ' na rok · ' . $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
-    flash('Edice ' . EDITIONS[$edition] . ' je objednaná. Zapne se po připsání platby – údaje jsou níže.' . ($credit ? ' Od ceny jsme odečetli ' . money_czk($credit) . ' za nevyčerpanou část edice ' . EDITIONS[tenant_edition($t)] . '.' : ''));
+    if (!$again) {
+        billing_order_mails($t, $p, $u['email']);
+    }
+    flash('Edice ' . EDITIONS[$edition] . ' je objednaná. Údaje k platbě jsou níže, poslali jsme je i e-mailem na ' . ($t['owner_email'] !== '' ? $t['owner_email'] : $u['email']) . '.' . ($credit ? ' Od ceny jsme odečetli ' . money_czk($credit) . ' za nevyčerpanou část edice ' . EDITIONS[tenant_edition($t)] . '.' : ''));
     redirect('/admin/predplatne#platba');
 });
 $route('POST', '/admin/predplatne/zkusit', function () {
@@ -532,9 +536,9 @@ $route('POST', '/admin/predplatne/zaplaceno', function () {
     require_admin();
     $p = pq("SELECT * FROM payments WHERE tenant = ? AND kind = 'service' AND status = 'pending' ORDER BY id DESC LIMIT 1", [TENANT])->fetch();
     if ($p) {
-        pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+        payment_claim($p, plan_tenant()['name'] ?? TENANT);
         audit('Předplatné: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
-        flash('Děkujeme. Jakmile platbu uvidíme na účtu, předplatné prodloužíme a pošleme Vám potvrzení.');
+        flash('Děkujeme. Jakmile platbu uvidíme na účtu, edici potvrdíme a pošleme Vám e-mail s odkazem na fakturu.');
     }
     redirect('/admin/predplatne');
 });

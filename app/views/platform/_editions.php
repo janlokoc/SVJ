@@ -54,7 +54,7 @@ if ($edCompact) {
       <p class="hint">Bez platby a bez závazku. Po <?= PLAN_TRIAL_DAYS ?> dnech se web sám vrátí do edice <?= e(EDITIONS[$edNow]) ?>, nic se samo neobjedná. Zkoušku edice lze využít jednou.</p><?php endif ?>
       <form method="post" action="<?= url('/admin/predplatne/edice') ?>" class="edition-order" data-confirm="<?= e(billing_order_confirm($t, $ek, $edNow === $ek && !$edOnTrial)) ?>"><?= csrf_field() ?><input type="hidden" name="edition" value="<?= $ek ?>">
         <button class="btn<?= $ek === 'standard' ? '' : ' btn-ghost' ?>" type="submit"><?= $edNow === $ek && !$edOnTrial ? 'Prodloužit o rok' : 'Objednat ' . e($en) ?></button></form>
-      <?php if ($edNow === $ek && $edOnTrial): ?><p class="hint">Zkouška běží do <?= cz_date($t['trial_ends']) ?>. Když edici neobjednáte, web se pak sám vrátí do své edice.</p><?php endif ?>
+      <?php if ($edNow === $ek && $edOnTrial): ?><p class="hint">Zkouška běží do <?= cz_date($t['trial_ends']) ?>. Objednáte-li dřív, o zbývající dny nepřijdete: zaplacený rok začne až po zkoušce. Bez objednávky se web sám vrátí do edice Zdarma.</p><?php endif ?>
       <?php if ($edCredit): ?><p class="hint">Zaplatíte <?= money_czk(max(0, $price - $edCredit)) ?> – odečteme <?= money_czk($edCredit) ?> za nevyčerpanou část edice <?= e(EDITIONS[$edNow]) ?>.</p><?php endif ?>
     <?php endif ?>
   </section>

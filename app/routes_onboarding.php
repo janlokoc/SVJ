@@ -40,8 +40,8 @@ function onboarding_steps(): array
             '/admin/uzivatele', 'Otevřít uživatele', $n("SELECT COUNT(*) FROM users WHERE position <> ''") > 0, false],
         'kontakty' => ['dum', 'Kontakty a havarijní čísla', 'Výbor, správce domu, havarijní služba, výtahy. Nejčastější důvod, proč lidé web otevřou.',
             '/admin/kontakty', 'Přidat kontakty', $n('SELECT COUNT(*) FROM contacts') > 0, true],
-        'dokumenty' => ['obsah', 'Základní dokumenty', 'Stanovy, domovní řád, poslední zápis ze shromáždění a vyúčtování. Více souborů nahrajete najednou.',
-            '/admin/dokumenty/hromadne', 'Nahrát dokumenty', $n('SELECT COUNT(*) FROM documents') > 0, true],
+        'dokumenty' => ['obsah', 'Základní dokumenty', 'Stanovy, domovní řád a poslední zápis ze shromáždění. Každý má na stránce své místo, stačí vybrat soubor.',
+            '/admin/dokumenty/zakladni', 'Nahrát dokumenty', $n('SELECT COUNT(*) FROM documents') > 0, true],
         'aktualita' => ['obsah', 'První vlastní aktualita', 'Napište sousedům, k čemu web slouží a co na něm najdou. Uvítací text z registrace můžete přepsat.',
             '/admin/aktuality/nova', 'Napsat aktualitu', $n("SELECT COUNT(*) FROM posts WHERE title <> 'Vítejte na novém webu'") > 0, false],
         'termin' => ['obsah', 'Nejbližší termín', 'Shromáždění, odečty, revize nebo úklid. Termíny se ukazují na úvodní stránce a jdou přidat do kalendáře.',
@@ -65,7 +65,7 @@ function onboarding_steps(): array
         'Na stránce Převod ze starého webu (ve všech edicích) vytvořte jedním tlačítkem klíč pro asistenta.',
         'Zkopírujte vzorové zadání (přes MCP, nebo přes API, když máte MCP zakázané) a dejte ho AI asistentovi spolu s adresou starého webu nebo exportem. Obyvatelům se při převodu nic neposílá.',
         'Projděte si výsledek a klíč zrušte.',
-    ], 'help' => 'api-a-mcp', 'alt' => shop_shown() ? ['/admin/predplatne#prevod', 'Netroufáte si? Převod za Vás uděláme zdarma, v kterékoli edici.', 'Požádat o převod'] : null]];
+    ], 'help' => 'api-a-mcp', 'alt' => shop_shown() ? ['/admin/predplatne#prevod', 'Netroufáte si? Se zaplacenou edicí Standard nebo Premium převod uděláme za Vás, bez příplatku.', 'Požádat o převod'] : null]];
     $out = [];
     foreach ($steps as $key => [$group, $title, $why, $href, $label, $auto, $important]) {
         $manual = setting('onb_' . $key);
