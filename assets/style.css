@@ -3470,6 +3470,3 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .moder-link { margin-top: 1rem; }
 .moder-item header p { margin: .25rem 0 .75rem; }
 .moder-hidden > summary, .moder-done > summary { cursor: pointer; color: var(--muted); padding: .6rem 0; }
-/* Dopisy poštou: souhrn před odesláním */
-.dopis-souhrn > .table { margin-bottom: 1rem; }
-.dopis-rows .nowrap { white-space: nowrap; }

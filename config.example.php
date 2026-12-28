@@ -61,8 +61,6 @@ return [
     // SMS zprávy vlastníkům: brána GoSMS (gosms.eu) nebo BulkGate (bulkgate.com). Bránu zvolíte v konzoli → SMS.
     // 'sms' => ['gosms_client_id' => '…', 'gosms_client_secret' => '…', 'gosms_channel' => 123,
     //           'bulkgate_app_id' => '…', 'bulkgate_token' => '…', 'bulkgate_sender' => 'gText', 'bulkgate_sender_value' => 'SVJ'],
-    // Papírové dopisy vlastníkům přes DopisOnline České pošty (online.postservis.cz). Zkušební prostředí pošty: 'url' => 'https://online.test.postservis.cz'.
-    // 'dopisonline' => ['user' => '…', 'password' => '…'],
     // Propojení s účty u dalších bank (PSD2) přes GoCardless Bank Account Data – Secret ID a Secret Key z jejich portálu.
     // 'bank' => ['gocardless_id' => '…', 'gocardless_key' => '…'],
     // Sledování změn v katastru – účet do Webové služby dálkového přístupu ČÚZK (WSDP).

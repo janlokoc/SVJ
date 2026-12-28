@@ -66,12 +66,6 @@ function sentlog_list(string $q = '', int $days = 90, int $limit = 500): array
                 'ok' => !in_array($r['status'], ['failed', 'error'], true)];
         }
     }
-    if (function_exists('dopisy_ready') && setting('dopisy_used') === '1') {
-        dopisy_ready();
-        foreach (all("SELECT * FROM letters WHERE status = 'sent' AND created_at >= ? AND (name LIKE ? ESCAPE '\\' OR subject LIKE ? ESCAPE '\\') ORDER BY id DESC LIMIT " . $limit, [$since, $like, $like]) as $r) {
-            $rows[] = ['at' => $r['created_at'], 'channel' => 'dopis', 'to' => $r['name'] . ', ' . $r['city'], 'what' => $r['subject'] . ($r['tracking'] !== '' ? ' · ' . $r['tracking'] : ''), 'ok' => $r['provider'] !== 'log'];
-        }
-    }
     usort($rows, fn($a, $b) => strcmp($b['at'], $a['at']));
     return array_slice($rows, 0, $limit);
 }

@@ -29,7 +29,6 @@ const HELP = [
     'pohoda-konto' => ['Konto bytu z POHODY', 'Jak z POHODY nahrát předpisy záloh, pohledávky a platby, aby je vlastníci viděli u svého bytu.', true, ['/admin/platby']],
     'ucetnictvi' => ['Propojení s účetnictvím (POHODA, Money, ABRA Flexi)', 'Export adresáře, předpisů a plateb do účetnictví a import z programu správy domů.', false, ['/admin/ucetnictvi']],
     'sms-zpravy' => ['SMS zprávy vlastníkům', 'Kredit, výběr příjemců a odeslání SMS při havárii nebo odstávce.', false, ['/admin/sms'], ['sms']],
-    'dopisy-postou' => ['Dopisy poštou', 'Pozvánka na shromáždění nebo vyúčtování jako papírový dopis vlastníkům bez e-mailu: adresy, cena a odeslání.', false, ['/admin/dopisy'], ['dopisy']],
     'katastr-a-rejstriky' => ['Katastr, insolvence a exekuce', 'Hlídání změn v katastru, insolvencí vlastníků a ověření v Centrální evidenci exekucí.', false, ['/admin/rejstriky'], ['katastr', 'insolvence', 'exekuce']],
     'data-a-smlouva' => ['Data domu a smlouva o zpracování', 'Export všech dat webu a smlouva o zpracování osobních údajů pro dokumentaci GDPR.', false, ['/admin/data-domu']],
     'pozvani-obyvatel' => ['Pozvání obyvatel na web', 'Import seznamu z tabulky s rozesláním pozvánek, odkaz s QR kódem pro přihlášení k jednotce, vlastník rovnou u jednotky, volba Kdo to je a výbor v Kontaktech.', false, ['/admin/uzivatele', '/admin/kontakty']],
