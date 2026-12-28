@@ -7,7 +7,7 @@ $zip = fn(string $z) => substr($z, 0, 3) . ' ' . substr($z, 3); ?>
 <div class="wrap page">
   <header class="page-head"><p class="crumbs"><a href="<?= url('/posta') ?>">← Dopisy výborům</a></p><h1><?= e($batch['title']) ?></h1></header>
   <section class="card">
-    <p><a href="<?= url('/posta/' . (int) $batch['id'] . '/dopis') ?>" target="_blank" rel="noopener">Otevřít dopis</a> · <?= e(DOPIS_TYPES[$batch['type']][0]) ?> · <?= cz_plural((int) $batch['sheets'], 'list', 'listy', 'listů') ?></p>
+    <p><a href="<?= url('/posta/' . (int) $batch['id'] . '/dopis') ?>" target="_blank" rel="noopener">Otevřít dopis</a> · <?= e(DOPIS_TYPES[$batch['type']][0]) ?> · <?= cz_plural((int) $batch['sheets'], 'list', 'listy', 'listů') ?>, tisk oboustranný a barevný</p>
     <p>Odesílatel na obálce: <strong><?= e($sender['name']) ?></strong>, <?= e($sender['street'] . ', ' . $zip($sender['zip']) . ' ' . $sender['city']) ?></p>
     <?php if ($draft): ?>
       <?php if ($bad): ?><p class="callout"><strong><?= cz_plural($bad, 'adresa má', 'adresy mají', 'adres má') ?> chybu a dopis na ni neodejde.</strong> Opravte ji v souboru a zásilku nahrajte znovu, nebo pošlete jen ostatní.</p><?php endif ?>
