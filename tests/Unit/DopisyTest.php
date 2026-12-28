@@ -283,6 +283,25 @@ final class DopisyTest extends TestCase
         $this->assertSame('off', beta_stage('dopisy'), 'výchozí stav je vypnuto');
         $this->assertStringContainsString('Česká pošta', PLATFORM_DPA);
     }
+    /** Stránka Funkce neslíbí dopisy, dokud je provozovatel nespustil pro všechny. */
+    public function testCatalogPromisesLettersOnlyWhenLaunched(): void
+    {
+        $it = array_values(array_filter(array_merge(...array_values(require __DIR__ . '/../../app/catalog_data.php')), fn($i) => $i['key'] === 'dopisy'))[0];
+        foreach (['off' => false, 'beta' => false, 'on' => true] as $stage => $shown) {
+            pset_save('beta_dopisy', $stage);
+            pset('__reset');
+            $this->assertSame($shown, catalog_item_live($it), $stage);
+        }
+        $ready = $GLOBALS['BETA_READY_ALL'] ?? null;
+        $GLOBALS['BETA_READY_ALL'] = false;
+        try {
+            dopis_config([]);
+            $this->assertFalse(catalog_item_live($it), 'spuštěno, ale bez přístupů k poště');
+        } finally {
+            $GLOBALS['BETA_READY_ALL'] = $ready;
+        }
+        $this->assertTrue(catalog_item_live(['key' => 'sms']));
+    }
     public function testReceiptOnlyForRegisteredLetter(): void
     {
         $this->post(['status' => 200, 'body' => '%PDF-1.4 listek'], ['status' => 200, 'body' => '<chyba/>']);
