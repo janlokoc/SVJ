@@ -176,9 +176,9 @@ final class HostingWatchTest extends TestCase
         $f = fn(array $x) => date('Y-m-d H:i', $x['from']) . '|' . date('Y-m-d H:i', $x['to']) . '|' . $x['label'];
         $this->assertSame('2026-12-07 23:00|2026-12-08 06:00|7. 12. 2026 po 23. hodině', $f($w('Dnes po 23. hodině večer bude webserver nedostupný.')));
         $this->assertSame('2026-12-07 21:00|2026-12-08 00:00|7. 12. 2026 před 23. hodinou', $f($w('Dnes před 23. hodinou večer bude webserver nedostupný.')));
-        $this->assertSame('2026-12-31 22:00|2027-01-01 06:00|v noci z 31. 12. 2026 na 1. 1. 2027', $f($w('Dnes v noci restartujeme servery.', '2026-12-31')));
+        $this->assertSame('2026-12-31 22:00|2027-01-01 06:00|v noci na 1. 1. 2027', $f($w('Dnes v noci restartujeme servery.', '2026-12-31')));
         $this->assertSame('2026-12-08 01:00|2026-12-08 04:00|8. 12. 2026 mezi 1:00 a 3:00', $f($w('Dnes v noci. Odstávka proběhne mezi 1:00 a 3:00 ráno a potrvá cca 15 minut.')));
-        $this->assertSame('2027-01-14 22:00|2027-01-15 06:00|v noci z 14. 1. 2027 na 15. 1. 2027', $f($w('Ve čtvrtek 14. 1. v noci restartujeme servery.', '2026-12-28')));
+        $this->assertSame('2027-01-14 22:00|2027-01-15 06:00|v noci na 15. 1. 2027', $f($w('Ve čtvrtek 14. 1. v noci restartujeme servery.', '2026-12-28')));
         $this->assertStringContainsString('přesný čas hosting neuvedl', $w('Server bude odstaven.')['label']);
         $this->assertStringContainsString('v nejbližších dnech', $w('Během následujících dnů budeme restartovat webserver.')['label']);
     }

@@ -261,7 +261,7 @@ function hosting_when(array $item): array
             'label' => $date . ($before ? ' před ' . $h . '. hodinou' : ' po ' . $h . '. hodině')];
     }
     if (preg_match('~v\s+noci~iu', $text)) {
-        return ['from' => $t(22), 'to' => $t(6, 0, 1), 'label' => 'v noci z ' . $date . ' na ' . $next];
+        return ['from' => $t(22), 'to' => $t(6, 0, 1), 'label' => 'v noci na ' . $next];
     }
     return ['from' => $t(0), 'to' => $t(6, 0, 1), 'label' => $date . ', přesný čas hosting neuvedl'];
 }
