@@ -52,7 +52,8 @@ $ro = is_audit(); ?>
       <li>Když společenství uplatní dluh u soudu a v řízení řádně pokračuje, promlčecí lhůta neběží (§ 648).</li>
       <li>Výzvu k plnění je třeba poslat nejméně 7 dnů před podáním návrhu na adresu pro doručování, případně na poslední známou adresu; jinak soud zpravidla nepřizná náhradu nákladů řízení (§ 142a odst. 1 občanského soudního řádu). Pošlete ji doporučeně a doklad o odeslání si uschovejte.</li>
       <li>U dluhu v penězích může soud vydat platební rozkaz bez jednání (§ 172 občanského soudního řádu).</li>
+      <li>Soud žalobu neodmítne jako předčasnou jen proto, že o ní nerozhodlo shromáždění. Podá-li ji ten, kdo smí za společenství jednat, je chybějící rozhodnutí vnitřní věcí domu (Nejvyšší soud, 26 Cdo 2139/2026; šlo o kamery, odůvodnění je obecné). Stanovy přesto zkontrolujte: kdo je poruší, může se zodpovídat uvnitř společenství. Pro návrh na <strong>nucený prodej jednotky</strong> to neplatí, tam musí souhlasit většina všech vlastníků (§ 1184 odst. 3 občanského zákoníku).</li>
     </ul>
-    <p class="hint">Nejde o právní radu. Promlčení dílčích částek, úroky z prodlení a postup u soudu proberte s advokátem. Znění zákonů ověřeno 18. 12. 2026. Web promlčení počítá z nejstarší neuhrazené splatnosti v nahraném účetnictví a upozorní na něj v Co je potřeba půl roku předem.</p>
+    <p class="hint">Nejde o právní radu. Promlčení dílčích částek, úroky z prodlení a postup u soudu proberte s advokátem. Znění zákonů ověřeno 18. 12. 2026, rozhodnutí soudu 28. 12. 2026. Web promlčení počítá z nejstarší neuhrazené splatnosti v nahraném účetnictví a upozorní na něj v Co je potřeba půl roku předem.</p>
   </section>
 </div>

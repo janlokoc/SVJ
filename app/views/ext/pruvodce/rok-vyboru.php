@@ -6,6 +6,7 @@
 <ul>
   <li><strong>Zákon:</strong> vyplácíte-li odměny výboru, podejte do 20. dne následujícího měsíce jednotné měsíční hlášení zaměstnavatele – <a href="<?= url('/pruvodce/odmeny-vyboru-a-jmhz') ?>">Odměny výboru a JMHZ</a>.</li>
   <li><strong>Zákon od 1. 1. 2027:</strong> máte-li měřidla odečítaná na dálku, doručte informaci o spotřebě tepla a teplé vody do konce následujícího měsíce – <a href="<?= url('/pruvodce/informace-o-spotrebe-tepla-a-vody') ?>">Informace o spotřebě</a>.</li>
+  <li><strong>Zákon od 1. 1. 2027:</strong> nová evidence tržeb se příspěvků a záloh vlastníků netýká. Pozor jen na nájem společných částí v hotovosti – <a href="<?= url('/pruvodce/evidence-trzeb-eet-svj') ?>">EET 2.0 a SVJ</a>.</li>
   <li><strong>Doporučení:</strong> porovnejte platby vlastníků s předpisem a pošlete upomínky – <a href="<?= url('/pruvodce/vlastnik-neplati-prispevky') ?>">Vlastník neplatí příspěvky</a>.</li>
 </ul>
 

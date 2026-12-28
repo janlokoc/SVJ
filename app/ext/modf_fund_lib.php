@@ -23,7 +23,7 @@ const MODF_NZU_CHECKLIST = [
     'O přijetí úvěru a jeho zajištění rozhoduje shromáždění; potřebnou většinu určují stanovy.',
     'Projekt a odborné podklady k žádosti připraví projektant nebo energetický specialista.',
 ];
-const MODF_FUND_KEYS = ['balance', 'balance_date', 'mode', 'monthly', 'years', 'inflation', 'published'];
+const MODF_FUND_KEYS = ['balance', 'balance_date', 'mode', 'monthly', 'years', 'inflation', 'published', 'key_ok'];
 
 function modf_fund_settings(): array
 {
@@ -36,7 +36,16 @@ function modf_fund_settings(): array
         'years' => max(10, min(20, $years)),
         'inflation' => max(0.0, min(15.0, (float) setting('modf_fund_inflation', '0'))),
         'published' => setting('modf_fund_published') === '1',
+        'key_ok' => setting('modf_fund_key_ok') === '1',
     ];
+}
+/**
+ * Stejná částka za jednotku bez potvrzení, že ji určuje prohlášení vlastníka (návrh #59)? Klíč příspěvků je podle § 1180 odst. 1
+ * občanského zákoníku věcí prohlášení, ne stanov ani usnesení shromáždění (Nejvyšší soud, 26 Cdo 2959/2025). Jen upozornění, výpočet běží dál.
+ */
+function modf_fund_key_warning(array $s): bool
+{
+    return $s['mode'] === 'flat' && $s['monthly'] > 0 && empty($s['key_ok']);
 }
 /** Kontrola nastavení fondu z formuláře: [data, chyby]. */
 function modf_fund_validate(array $in): array
@@ -47,6 +56,7 @@ function modf_fund_validate(array $in): array
     $infl = modf_number((string) ($in['inflation'] ?? '0'));
     $d = ['balance' => $balance ?? 0.0, 'balance_date' => trim((string) ($in['balance_date'] ?? '')), 'mode' => (string) ($in['mode'] ?? ''), 'monthly' => $monthly ?? 0.0,
         'years' => (int) ($in['years'] ?? 15), 'inflation' => $infl ?? 0.0, 'published' => !empty($in['published'])];
+    $d['key_ok'] = $d['mode'] === 'flat' && !empty($in['key_ok']);
     if ($balance === null) {
         $err[] = 'Zadejte stav fondu oprav (číslo v korunách, může být i záporné).';
     }
@@ -70,7 +80,7 @@ function modf_fund_validate(array $in): array
 function modf_fund_save(array $d): void
 {
     foreach (MODF_FUND_KEYS as $k) {
-        $v = $d[$k];
+        $v = $d[$k] ?? false;
         $v = is_bool($v) ? ($v ? '1' : '0') : (string) $v;
         q('DELETE FROM settings WHERE `key` = ?', ['modf_fund_' . $k]);
         q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['modf_fund_' . $k, $v]);

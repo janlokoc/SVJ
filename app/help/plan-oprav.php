@@ -3,7 +3,7 @@
 <h2>1. Nastavte fond</h2>
 <ol>
   <li>V administraci otevřete <strong>Technická správa → Plán oprav a fond</strong> (v menu hned pod Revizemi a údržbou) a v části <strong>Nastavení fondu</strong> zadejte stav fondu a den, ke kterému platí. Stav zjistíte z účetnictví společenství (zůstatek účtu dlouhodobé zálohy / fondu oprav).</li>
-  <li>Zvolte, jak se příspěvky počítají: <strong>celková částka za dům</strong> (rozpočítá se podle spoluvlastnických podílů jednotek), nebo <strong>stejná částka za každou jednotku</strong>.</li>
+  <li>Zvolte, jak se příspěvky počítají: <strong>celková částka za dům</strong> (rozpočítá se podle spoluvlastnických podílů jednotek), nebo <strong>stejná částka za každou jednotku</strong>. Stejnou částku musí určovat prohlášení vlastníka, jinak se přispívá podle podílů (§ 1180 odst. 1 občanského zákoníku). Dokud to v nastavení nepotvrdíte, web na to upozorní; výpočet běží i tak.</li>
   <li>Volitelně zadejte délku výhledu a odhad růstu cen oprav v procentech ročně.</li>
 </ol>
 <p class="callout">Údaje z účetnictví si přinášíte zvenku – web je nekontroluje. Příspěvky za měsíc, ke kterému stav platí, považuje za už započtené.</p>

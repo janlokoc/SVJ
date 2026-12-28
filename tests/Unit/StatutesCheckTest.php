@@ -20,6 +20,36 @@ final class StatutesCheckTest extends TestCase
         $this->assertSame('ne', $r['totoznost']['status']);
     }
 
+    /** Návrh #59: klíč příspěvků patří do prohlášení vlastníka, ve stanovách na něj web upozorní. */
+    public function testContributionKeyInStatutes(): void
+    {
+        foreach ([
+            'Příspěvky na správu domu a pozemku platí vlastníci stejnou částkou za každou jednotku.',
+            'Čl. 7. Vlastník přispívá do fondu oprav podle podlahové plochy jednotky.',
+            'Příspěvek na správu domu dle čl. 5 odst. 1 se stanoví rovným dílem.',
+            'Dlouhodobá záloha na opravy činí 20 Kč za m2 měsíčně.',
+        ] as $t) {
+            $this->assertNotNull(statutes_key_clause('Společenství má sídlo v domě. ' . $t . ' Shromáždění volí výbor.'), $t);
+        }
+        foreach ([
+            'Příspěvky na správu domu a pozemku se platí podle velikosti podílu na společných částech.',
+            'Zálohy na služby se rozúčtují podle počtu osob a vodné rovným dílem.',
+            'Příspěvky na odměny členů výboru a vedení účetnictví v rámci správy domu se rozvrhnou na každou jednotku stejně.',
+            'Příspěvky na správu domu schvaluje shromáždění. Každá jednotka má jeden klíč od domu.',
+            '',
+        ] as $t) {
+            $this->assertNull(statutes_key_clause($t), $t);
+        }
+        $doc = ['id' => 1, 'filename' => 'k.pdf', 'original_name' => 'stanovy.pdf', 'text' => str_repeat('Hlasování per rollam. ', 20) . 'Příspěvky na správu domu jsou <b>stejné</b> pro všechny, stejnou částkou.'];
+        $res = statutes_analyze_basic($doc); $resolution = ''; $pick = [];
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/stanovy/page.php';
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('Klíč příspěvků ve stanovách', $html);
+        $this->assertStringContainsString('před 1. 7. 2020', $html);
+        $this->assertStringNotContainsString('<b>stejné', $html);
+    }
+
     public function testStoreIsBoundToFile(): void
     {
         $doc = ['filename' => 'abc.pdf', 'text' => 'Vlastník se může účastnit na dálku pomocí technických prostředků.'];

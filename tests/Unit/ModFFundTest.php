@@ -85,6 +85,36 @@ final class ModFFundTest extends TestCase
         $this->assertSame([], modf_unit_contributions($this->settings(), []));
     }
 
+    /** Návrh #59: stejná částka za jednotku jen s prohlášením vlastníka – bez potvrzení upozornění, výpočet se nemění. */
+    public function testFlatContributionNeedsDeclaration(): void
+    {
+        $flat = $this->settings(['mode' => 'flat', 'monthly' => 500.0]);
+        $this->assertTrue(modf_fund_key_warning($flat), 'starší nastavení bez klíče key_ok');
+        $this->assertFalse(modf_fund_key_warning(['key_ok' => true] + $flat));
+        $this->assertFalse(modf_fund_key_warning($this->settings()), 'podle podílů není co potvrzovat');
+        $this->assertFalse(modf_fund_key_warning(['monthly' => 0.0] + $flat), 'bez příspěvku není co hlásit');
+        $in = ['balance' => '1', 'balance_date' => '2026-10-31', 'monthly' => '850', 'years' => '15', 'inflation' => '2', 'key_ok' => '1'];
+        $this->assertTrue(modf_fund_validate($in + ['mode' => 'flat'])[0]['key_ok']);
+        $this->assertFalse(modf_fund_validate($in + ['mode' => 'shares'])[0]['key_ok'], 'potvrzení patří jen ke stejné částce');
+        [$d, $err] = modf_fund_validate(['key_ok' => ''] + $in + ['mode' => 'flat']);
+        $this->assertSame([], $err, 'nepotvrzený klíč uložení nebrání');
+        foreach ([[$d, true], [['key_ok' => true] + $d, false]] as [$save, $warn]) {
+            modf_fund_save($save);
+            $s = modf_fund_settings();
+            $this->assertSame($warn, modf_fund_key_warning($s));
+            $fundForm = $s; $repairs = []; $units = []; $errors = []; $contrib = [];
+            $proj = modf_fund_projection($s, [], 0); $chart = modf_fund_chart($proj);
+            $repairForm = ['title' => '', 'year' => 2027, 'cost' => '', 'priority' => 2, 'status' => 'planned', 'note' => ''];
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/modf/fund.php';
+            $html = (string) ob_get_clean();
+            $this->assertSame($warn, str_contains($html, 'id="klic-prispevku"'));
+            $this->assertStringContainsString('name="key_ok"', $html);
+        }
+        q("DELETE FROM settings WHERE `key` LIKE 'modf_fund_%'");
+        setting('__reset');
+    }
+
     public function testChartGeometry(): void
     {
         $proj = ['years' => [['year' => 2026, 'end' => 300.0, 'cost' => 0.0, 'negative' => false], ['year' => 2027, 'end' => -100.0, 'cost' => 200.0, 'negative' => true]]];

@@ -15,6 +15,7 @@
 
 <h2>Stanovy nejsou prohlášení vlastníka</h2>
 <p>Prohlášení vlastníka (podíly na společných částech, vymezení jednotek) se mění jiným postupem (§ 1169) a zakládá se do sbírky listin u katastru (§ 1220). Pravidla pro správu domu, jsou-li uvedena v prohlášení, se mění souhlasem většiny hlasů všech vlastníků (§ 1169 odst. 2 písm. c).</p>
+<p>Do prohlášení patří i <strong>klíč příspěvků na správu domu</strong>, tedy zda se platí podle podílů, nebo jinak (§ 1180 odst. 1). Změna stanov na něj nestačí, ani když ji schválí velká většina (usnesení Nejvyššího soudu sp. zn. 26 Cdo 2959/2025) – viz <a href="<?= url('/pruvodce/prispevky-na-spravu-domu') ?>">Příspěvky na správu domu</a>.</p>
 
 <h2>Sbírka listin a rejstřík</h2>
 <ul>

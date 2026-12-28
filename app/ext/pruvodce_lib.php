@@ -61,6 +61,12 @@ const PRUVODCE_SRC = [
     'mistnipoplatky' => ['Zákon č. 565/1990 Sb., o místních poplatcích', 'https://www.zakonyprolidi.cz/cs/1990-565'],
     'ns854' => ['Nejvyšší soud: usnesení ze dne 15. 3. 2023, sp. zn. 26 Cdo 854/2022', 'https://sbirka.nsoud.cz/sbirka/22327/'],
     'ns2128' => ['Nejvyšší soud: rozsudek ze dne 26. 9. 2023, sp. zn. 26 Cdo 2128/2023', 'https://sbirka.nsoud.cz/sbirka/23057/'],
+    'ns2959' => ['Nejvyšší soud: usnesení ze dne 8. 4. 2026, sp. zn. 26 Cdo 2959/2025', 'https://www.zakonyprolidi.cz/judikat/nscr/26-cdo-2959-2025'],
+    'ns2139' => ['Nejvyšší soud: rozsudek ze dne 20. 10. 2026, sp. zn. 26 Cdo 2139/2026', 'https://www.zakonyprolidi.cz/judikat/nscr/26-cdo-2139-2026'],
+    'novela163' => ['Zákon č. 163/2020 Sb. (přechodná ustanovení, čl. II)', 'https://www.zakonyprolidi.cz/cs/2020-163'],
+    'eet' => ['Zákon č. 180/2026 Sb., o evidenci tržeb', 'https://www.zakonyprolidi.cz/cs/2026-180'],
+    'eetpokyn' => ['Generální finanční ředitelství: Metodický pokyn k EET 2.0, verze 1.0', 'https://eet.gov.cz/assets/cs/cmsmedia/Metodicky_pokyn_EET_2-0_verze_1-0.pdf'],
+    'eetweb' => ['Finanční správa: Kdo musí evidovat tržby', 'https://eet.gov.cz/cs/koho-se-eet-tyka/kdo-musi-evidovat-trzby'],
     'uooukamery' => ['Úřad pro ochranu osobních údajů: Metodika k návrhu a provozování kamerových systémů', 'https://uoou.gov.cz/media/clanky/dokumenty/metodika-kamerove-systemy-webpdf.pdf'],
 ];
 
@@ -90,20 +96,25 @@ const PRUVODCE = [
         [['Lidé a jednotky', '/funkce/lide-a-jednotky'], ['Technická správa domu', '/funkce/technicka-sprava']]],
     'rekonstrukce-bytu' => ['Rekonstrukce bytu: co musí vlastník oznámit a co smí výbor chtít',
         'Kdy stačí úpravu bytu společenství oznámit, kdy zasahuje do společných částí domu, kdy je potřeba stavební úřad a co dělat, když vlastník nic neřekl.',
-        '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['stavebni']],
+        '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['stavebni'], PRUVODCE_SRC['ns2139']],
         [['Lidé a jednotky', '/funkce/lide-a-jednotky'], ['Komunikace s vlastníky', '/funkce/komunikace']],
         'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.), „nařízení“ je nařízení vlády č. 366/2013 Sb.'],
     'nikdo-nechce-do-vyboru' => ['Nikdo nechce do výboru: co dělat, když chybí kandidáti',
         'Co hrozí společenství bez výboru, proč lidé kandidovat nechtějí, co je přesvědčí a jaké jsou další možnosti: předseda místo výboru, někdo zvenku, soud.',
         '2026-12-25', [PRUVODCE_SRC['oz']],
         [['Lidé a jednotky', '/funkce/lide-a-jednotky'], ['Shromáždění a rozhodování', '/funkce/rozhodovani']]],
+    'evidence-trzeb-eet-svj' => ['EET 2.0 a SVJ: musí společenství od roku 2027 evidovat tržby?',
+        'Příspěvky vlastníků ani zálohy na služby společenství do EET nezadává, ani když je vybere v hotovosti. Kdy zpozornět u nájmu společných částí a co udělat do ledna 2027.',
+        '2026-12-28', [PRUVODCE_SRC['eet'], PRUVODCE_SRC['eetpokyn'], PRUVODCE_SRC['eetweb'], PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni']],
+        [['Finance domu', '/funkce/finance']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 180/2026 Sb., o evidenci tržeb.'],
     'rok-vyboru' => ['Rok výboru SVJ: co udělat ve kterém měsíci',
         'Roční přehled povinností výboru od ledna do prosince: co má termín ze zákona, co je doporučení a kde najdete podrobný postup.',
         '2026-12-23', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['sluzby2027'], PRUVODCE_SRC['jmhz']],
         [['Shromáždění a rozhodování na webu domu', '/funkce/rozhodovani'], ['Finance domu', '/funkce/finance'], ['Technická správa domu', '/funkce/technicka-sprava']]],
     'vlastnik-neplati-prispevky' => ['Vlastník neplatí příspěvky: postup od upomínky po soud',
         'Co má výbor udělat, když vlastník neplatí příspěvky nebo zálohy: upomínka, splátky, výzva před žalobou, platební rozkaz, exekuce a kdy se dluh promlčí.',
-        '2026-12-23', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['osr'], PRUVODCE_SRC['soudpoplatky'], PRUVODCE_SRC['uroky'], PRUVODCE_SRC['insolvence']],
+        '2026-12-23', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['osr'], PRUVODCE_SRC['soudpoplatky'], PRUVODCE_SRC['uroky'], PRUVODCE_SRC['insolvence'], PRUVODCE_SRC['ns2139']],
         [['Finance domu', '/funkce/finance'], ['Lidé a jednotky', '/funkce/lide-a-jednotky']],
         'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.); § 84, § 85, § 142a, § 172 až § 174 a § 337c jsou z občanského soudního řádu (zákon č. 99/1963 Sb.), § 109, § 136, § 173 o přihláškách a § 298 z insolvenčního zákona (zákon č. 182/2006 Sb.).'],
     'reklamace-vyuctovani-sluzeb' => ['Reklamace vyúčtování služeb: lhůty a jak má výbor odpovědět',
@@ -158,7 +169,7 @@ const PRUVODCE = [
         'Paragrafy bez dalšího označení jsou ze zákona č. 67/2013 Sb. (zákon o službách); § 1181 a § 1208 jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
     'prispevky-na-spravu-domu' => ['Příspěvky na správu domu a pozemku: jak se určují a kdo o nich rozhoduje',
         'Kdy se příspěvky počítají podle podílu na společných částech, které náklady se rozvrhnou na každou jednotku stejně a o čem rozhoduje shromáždění.',
-        '2026-12-12', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni']],
+        '2026-12-12', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['ns2959'], PRUVODCE_SRC['novela163']],
         [['Finance domu', '/funkce/finance']]],
     'dluhy-pri-prodeji-bytu' => ['Dluhy při prodeji bytu: potvrzení o dluzích a přechod dluhů na kupujícího',
         'Které dluhy vůči společenství přecházejí při převodu jednotky na nabyvatele, proč je důležité potvrzení o dluzích a co má výbor udělat, když o ně vlastník požádá.',
@@ -210,7 +221,7 @@ const PRUVODCE = [
         'Paragrafy bez dalšího označení jsou ze zákona č. 283/2021 Sb., stavební zákon.'],
     'zmena-stanov-svj' => ['Změna stanov společenství vlastníků: kdo rozhoduje, jaká většina, forma a sbírka listin',
         'O změně stanov rozhoduje shromáždění, notářský zápis zákon nevyžaduje a úplné znění stanov se po každé změně zakládá do sbírky listin. Přehled většin, formy a toho, kdy je potřeba také návrh na zápis do rejstříku.',
-        '2026-12-19', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['rejstriky'], ['Zákon č. 358/1992 Sb., notářský řád (§ 80a)', 'https://www.zakonyprolidi.cz/cs/1992-358']],
+        '2026-12-19', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['rejstriky'], ['Zákon č. 358/1992 Sb., notářský řád (§ 80a)', 'https://www.zakonyprolidi.cz/cs/1992-358'], PRUVODCE_SRC['ns2959']],
         [['Shromáždění a rozhodování na webu domu', '/funkce/rozhodovani']],
         'Paragrafy bez označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.); u zákona o veřejných rejstřících a notářského řádu je předpis uveden výslovně.'],
     'oznamovaci-povinnosti-vlastnika' => ['Co musí vlastník oznámit společenství: nový vlastník, nájemce, počet osob a adresa',
@@ -240,6 +251,7 @@ const PRUVODCE = [
 
 /** Fotky k článkům průvodce (assets/pruvodce/{slug}.jpg) s popisem pro čtečky obrazovky. */
 const PRUVODCE_FOTO = [
+    'evidence-trzeb-eet-svj' => 'Sloupky mincí a pera na vytištěném výkazu',
     'zmena-webu-svj' => 'Otevřený notebook na dřevěném pracovním stole',
     'vyber-dodavatele-na-opravu' => 'Lešení podél fasády opravovaného domu',
     'plan-oprav-a-fond-oprav' => 'Staré střešní tašky porostlé lišejníkem',
@@ -287,7 +299,7 @@ function pruvodce_foto(string $slug): ?array
 }
 
 /** Hlavní články: v seznamu průvodce přes celou šířku stránky, proložené mezi ostatními (rozhodnutí provozovatele 25. 12. 2026). */
-const PRUVODCE_HLAVNI = ['zmena-webu-svj', 'informace-o-spotrebe-tepla-a-vody', 'vyuctovani-sluzeb', 'usnasenischopnost-a-nahradni-shromazdeni'];
+const PRUVODCE_HLAVNI = ['zmena-webu-svj', 'informace-o-spotrebe-tepla-a-vody', 'evidence-trzeb-eet-svj', 'vyuctovani-sluzeb', 'usnasenischopnost-a-nahradni-shromazdeni'];
 
 /**
  * Články pro jiný obor než SVJ: slug => klíč z OBORY. Co tu není, je pro výbory SVJ. Seznam /pruvodce ukazuje jen články pro SVJ,

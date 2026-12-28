@@ -12,12 +12,18 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['pending' => true, 'version' => '2026.12.28.1', 'date' => '2026-12-28', 'title' => 'Velká oprava od odhadu po záruku', 'image' => ['help/oprava-1-postup.jpg', 'Postup opravy: hotové kroky, krok na řadě a kdo o opravě rozhoduje.'], 'items' => [
+    ['pending' => true, 'version' => '2026.12.28.2', 'date' => '2026-12-28', 'title' => 'Velká oprava od odhadu po záruku', 'image' => ['help/oprava-1-postup.jpg', 'Postup opravy: hotové kroky, krok na řadě a kdo o opravě rozhoduje.'], 'items' => [
         ['new', 'U každé opravy vidíte, co je hotové a co je na řadě. Web z ceny a počtu jednotek spočítá, jestli smí rozhodnout výbor, nebo musí shromáždění.'],
         ['new', 'Nahrajte nabídky firem najednou. AI z nich opíše cenu, termín, záruku a co v ceně není, Vy údaje zkontrolujete a uložíte. Platí se z kreditu služeb.'],
         ['new', 'AI srovná, jestli nabídky obsahují totéž, a navrhne, na co se firem zeptat. Firmu nedoporučuje.'],
         ['new', 'Opravu přidáte jedním tlačítkem do programu shromáždění i s návrhem usnesení. Výsledek hlasování web převezme.'],
         ['new', 'Při převzetí zapíšete vady a záruku, předávací protokol si vytisknete. Termíny vad i konec záruky připomene Co čeká.'],
+    ]],
+    ['version' => '2026.12.28.1', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Pojistná částka, klíč příspěvků a evidence tržeb', 'image' => ['novinky/pojistna-castka.jpg', 'Pasport domu: pojistná částka, přepočet podle růstu cen staveb a dotaz pojišťovně.'], 'items' => [
+        ['new', 'Pasport domu spočítá, o kolik pojistná částka zaostala za cenami staveb, a připraví dotaz pojišťovně. Připomene to i před výročím smlouvy (edice Standard).'],
+        ['new', 'Plán oprav a Rozbor stanov upozorní, když příspěvky dělí jiný klíč než podíly. Určit ho může jen prohlášení vlastníka.'],
+        ['new', 'Nový článek v Průvodci: evidence tržeb od 1. 1. 2027. Příspěvky a zálohy vlastníků se neevidují.'],
+        ['new', 'U vymáhání dluhů a písemné výstrahy najdete, kdy je k žalobě potřeba rozhodnutí shromáždění.'],
     ]],
     ['version' => '2026.12.27.5', 'date' => '2026-12-27', 'title' => 'Průvodce rozdělený podle toho, pro koho je', 'image' => ['novinky/clanky-honebni.jpg', 'Stránka pro honební společenstva: seznam tří článků s fotkami.'], 'items' => [
         ['fix', 'Články v Průvodci jsou označené jako články pro výbory SVJ. Stránky pro honební společenstva, zahrádkáře a spolky je už nenabízejí.'],

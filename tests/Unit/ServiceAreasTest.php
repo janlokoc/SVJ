@@ -113,7 +113,7 @@ final class ServiceAreasTest extends TestCase
     public function testGuideArticles(): void
     {
         $root = dirname(__DIR__, 2);
-        $allowedHosts = ['sbirka.nsoud.cz', 'www.zakonyprolidi.cz', 'www.nic.cz', 'developers.mpsv.cz', 'businesscenter.podnikatel.cz', 'www.cssz.gov.cz', 'www.e-sbirka.cz', 'e-sbirka.gov.cz',
+        $allowedHosts = ['eet.gov.cz', 'sbirka.nsoud.cz', 'www.zakonyprolidi.cz', 'www.nic.cz', 'developers.mpsv.cz', 'businesscenter.podnikatel.cz', 'www.cssz.gov.cz', 'www.e-sbirka.cz', 'e-sbirka.gov.cz',
             'mpsv.gov.cz', 'www.mpo.gov.cz', 'mmr.gov.cz', 'www.cuzk.cz', 'justice.cz', 'www.justice.cz', 'or.justice.cz', 'financnisprava.gov.cz', 'portal.gov.cz',
             'uoou.gov.cz', 'eur-lex.europa.eu'];
         $titles = [];
@@ -200,7 +200,7 @@ final class ServiceAreasTest extends TestCase
     public function testGuideArticlesFromDecember13(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertCount(34, pruvodce_poradi());
+        $this->assertCount(35, pruvodce_poradi());
         $this->assertCount(count(PRUVODCE), array_filter(array_keys(PLATFORM_SEO_PAGES), fn($p) => str_starts_with($p, '/pruvodce/')), 'každý článek je v mapě webu');
         // Klíčové lhůty a čísla z předpisů – při změně předpisu se článek i test upraví zároveň.
         $facts = [

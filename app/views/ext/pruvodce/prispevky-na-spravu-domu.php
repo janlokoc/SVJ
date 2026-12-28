@@ -11,6 +11,8 @@
 
 <h2>Základní pravidlo: podle podílu</h2>
 <p>Vlastník přispívá na správu domu a pozemku <strong>v poměru odpovídajícím jeho podílu na společných částech</strong>, nebylo-li v prohlášení určeno jinak (§ 1180 odst. 1). Odchylku zákon spojuje s <strong>prohlášením</strong> vlastníka; zmiňuje přitom zejména povahu, rozměry a umístění společné části, která slouží jen některému vlastníkovi k výlučnému užívání, a rozsah jeho povinnosti spravovat ji na vlastní náklad.</p>
+<p><strong>Klíč nelze změnit stanovami.</strong> Nejvyšší soud to potvrdil v usnesení ze dne 8. 4. 2026, sp. zn. 26 Cdo 2959/2025: jiný poměr než podle podílů může určit jen prohlášení vlastníka. Mění-li se poměr všem, je potřeba souhlas všech vlastníků jednotek (§ 1169). V posuzovaném domě pro změnu hlasovalo 75,3 % hlasů a nestačilo to. O <em>výši</em> příspěvků dál rozhoduje shromáždění.</p>
+<p><strong>Starší stanovy:</strong> určily-li odlišný klíč stanovy, na kterých se vlastníci dohodli před 1. 7. 2020, považuje se od tohoto dne za součást prohlášení (čl. II bod 1 zákona č. 163/2020 Sb.).</p>
 <p>Než tedy začnete příspěvky počítat, zkontrolujte prohlášení vlastníka a stanovy.</p>
 
 <h2>Co se rozvrhne na každou jednotku stejně</h2>
