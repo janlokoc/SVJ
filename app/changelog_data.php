@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.28.5', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Průvodce propojuje související články', 'image' => ['novinky/souvisejici-clanky.jpg', 'Konec článku o havárii v domě: odkazy na články o pojištění, rekonstrukci bytu a výběru dodavatele.'], 'items' => [
+    ['version' => '2026.12.28.5', 'date' => '2026-12-28', 'title' => 'Průvodce propojuje související články', 'image' => ['novinky/souvisejici-clanky.jpg', 'Konec článku o havárii v domě: odkazy na články o pojištění, rekonstrukci bytu a výběru dodavatele.'], 'items' => [
         ['new', 'Pod každým článkem v Průvodci najdete další, které s ním souvisejí. Od havárie se tak hned dostanete k pojištění domu.'],
         ['fix', 'Když sousedům pošlete odkaz na článek, ukáže se u něj fotka článku. Dřív byl odkaz bez obrázku.'],
     ]],
