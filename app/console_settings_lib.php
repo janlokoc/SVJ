@@ -240,10 +240,5 @@ function console_set_tabs(string $page, string $open = ''): string
             $moved[$from] = url('/cenik-edice') . '#' . $to;
         }
     }
-    $h = '<nav class="admin-tabs set-tabs" data-set-tabs aria-label="Části stránky"' . ($open !== '' ? ' data-set-open="' . e($open) . '"' : '')
-        . ($moved ? ' data-set-moved="' . e((string) json_encode($moved, JSON_UNESCAPED_SLASHES)) . '"' : '') . '>';
-    foreach (CONSOLE_SETTINGS_TABS[$page] as $k => $label) {
-        $h .= '<a href="#' . e($k) . '" data-set-tab="' . e($k) . '">' . e($label) . '</a>';
-    }
-    return $h . '</nav>';
+    return set_tabs_html(CONSOLE_SETTINGS_TABS[$page], 'Části stránky', $open, $moved);
 }
