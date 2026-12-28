@@ -28,7 +28,7 @@ final class AdminNamesTest extends TestCase
         '/admin/odeslane' => 'ext/odeslane/list', '/admin/sms' => 'ext/sms/admin', '/admin/brigady' => 'ext/brigady/admin', '/admin/galerie' => 'ext/galerie/admin',
         '/admin/kredit' => 'ext/credit/admin', '/admin/rejstriky' => 'ext/rejstriky/summary', '/admin/zapis-v-rejstriku' => 'ext/orwatch/page', '/admin/stavebni-rizeni' => 'ext/stavrizeni/page',
         '/admin/stanovy-rozbor' => 'ext/stanovy/page', '/admin/ucetnictvi' => 'ext/ucetnictvi/admin', '/admin/preklady' => 'ext/aipreklad/list',
-        '/admin/inzeraty' => 'ext/listing/admin', '/admin/dodavatele/doporuceni' => 'ext/doporuceni/page', '/admin/novinky-legislativa' => 'ext/legislativa/admin',
+        '/admin/inzeraty' => 'ext/listing/admin', '/admin/nahlaseni' => 'ext/moderace/admin', '/admin/dodavatele/doporuceni' => 'ext/doporuceni/page', '/admin/novinky-legislativa' => 'ext/legislativa/admin',
         '/admin/shromazdeni' => 'ext/shromazdeni/admin_list', '/admin/shromazdeni-online' => 'ext/hybrid/settings', '/admin/rezervace' => 'admin/spaces',
     ];
 

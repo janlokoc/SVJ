@@ -172,12 +172,12 @@ $route('POST', '/muj-ucet/overeni', function () use ($accountData) {
 // ---------- Diskuze ----------
 
 $route('GET', '/diskuze', function () {
-    require_login();
+    $u = require_login();
     $threads = all('SELECT f.*, u.name author_name, ' . units_sql('u') . ' author_units,
             (SELECT COUNT(*) FROM forum_posts r WHERE r.parent_id = f.id) replies
         FROM forum_posts f LEFT JOIN users u ON u.id = f.author_id
         WHERE f.parent_id IS NULL ORDER BY f.last_activity_at DESC');
-    render('forum', ['title' => 'Diskuze', 'threads' => $threads]);
+    render('forum', ['title' => 'Diskuze', 'threads' => $threads, 'blocked' => moder_blocked_ids($u), 'reported' => moder_reported_posts((int) $u['id'])]);
 });
 
 $route('POST', '/diskuze', function () {
@@ -186,6 +186,10 @@ $route('POST', '/diskuze', function () {
     $body = post('body');
     if ($title === '' || $body === '' || mb_strlen($title) > 150 || mb_strlen($body) > 5000) {
         flash('Vyplňte prosím název i text příspěvku (název max. 150 znaků, text max. 5000).', 'error');
+        redirect('/diskuze');
+    }
+    if ($error = moder_check((int) $u['id'], $title . "\n" . $body, $_POST)) {
+        flash($error, 'error');
         redirect('/diskuze');
     }
     // Dvojí odeslání (dvojklik, pomalé připojení): stejné téma od téhož autora v posledních 2 minutách se nepřidá znovu.
@@ -197,10 +201,11 @@ $route('POST', '/diskuze', function () {
 });
 
 $route('GET', '/diskuze/(\d+)', function (int $id) {
-    require_login();
+    $u = require_login();
     $sql = 'SELECT f.*, u.name author_name, ' . units_sql('u') . ' author_units, u.role author_role FROM forum_posts f LEFT JOIN users u ON u.id = f.author_id ';
     $thread = one($sql . 'WHERE f.id = ? AND f.parent_id IS NULL', [$id]) ?? not_found();
-    render('thread', ['title' => $thread['title'], 'thread' => $thread, 'replies' => all($sql . 'WHERE f.parent_id = ? ORDER BY f.id', [$id])]);
+    render('thread', ['title' => $thread['title'], 'thread' => $thread, 'replies' => all($sql . 'WHERE f.parent_id = ? ORDER BY f.id', [$id]),
+        'blocked' => moder_blocked_ids($u), 'reported' => moder_reported_posts((int) $u['id'])]);
 });
 
 $route('POST', '/diskuze/(\d+)', function (int $id) {
@@ -209,6 +214,8 @@ $route('POST', '/diskuze/(\d+)', function (int $id) {
     $body = post('body');
     if ($body === '' || mb_strlen($body) > 5000) {
         flash('Napište prosím text odpovědi (max. 5000 znaků).', 'error');
+    } elseif ($error = moder_check((int) $u['id'], $body, $_POST)) {
+        flash($error, 'error');
     } elseif ($dup = val('SELECT id FROM forum_posts WHERE parent_id = ? AND author_id = ? AND body = ? AND created_at >= ?', [$id, $u['id'], $body, date('Y-m-d H:i:s', time() - 120)])) {
         redirect('/diskuze/' . $id . '#p' . $dup);   // stejná odpověď odeslaná podruhé
     } else {

@@ -47,6 +47,14 @@
       <?php endif ?>
     </div>
   </section>
+  <?php if ($blockedPeople = moder_blocked_people((int) $u['id'])): ?>
+  <section class="household" id="zablokovani">
+    <h2>Zablokovaní lidé</h2>
+    <div class="card form"><p>Nemohou Vám psát a jejich příspěvky v diskuzi vidíte sbalené.</p>
+      <ul class="push-devices"><?php foreach ($blockedPeople as $p): ?><li><?= e($p['name']) ?> <small class="muted"><?= e((string) $p['units']) ?></small>
+        <form method="post" action="<?= url('/odblokovat/' . $p['id']) ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Zrušit zablokování</button></form></li><?php endforeach ?></ul></div>
+  </section>
+  <?php endif ?>
   <?php require __DIR__ . '/ext/moda/_digest_box.php'; ?>
   <section class="household" id="overeni">
     <h2>Dvoufázové ověření</h2>

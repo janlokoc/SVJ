@@ -21,7 +21,7 @@ Složka `mobile/` se na hosting nenahrává. Hesla, podpisové klíče ani soubo
 | `app-store/cs/promotional_text.txt` | Apple: Promotional Text | 170 znaků |
 | `app-store/cs/description.txt` | Apple: Description | 4 000 znaků |
 | `app-store/cs/release_notes.txt` | Apple: What's New, až od druhé verze | 4 000 znaků |
-| `app-store/review_notes.txt` | Apple: App Review → Notes, Google: Sign-in details → Any other instructions (část PURCHASES jen když je nákup skrytý i v aplikaci pro Android) | 4 000 bajtů |
+| `app-store/review_notes.txt` | Apple: App Review → Notes, Google: Sign-in details → Any other instructions | 4 000 bajtů |
 
 Limity hlídá `tests/Unit/AplikaceObchodyTest.php`. Texty neuvádějí ceny a neslibují funkce, které má jen část domů.
 
@@ -54,7 +54,7 @@ Výsledné číslo vydá až dotazník v obchodě. Odpovědi podle toho, co web 
 | Neomezený přístup na web | ne: aplikace otevírá jen weby služby, ostatní odkazy předá prohlížeči. **Neověřeno**, zkontrolujte proti hotovým aplikacím |
 | Reklama | ne |
 | Rodičovská kontrola, ověření věku | ne |
-| Digitální nákupy (Google) | podle rozhodnutí o nákupech níže |
+| Digitální nákupy (Google) | ne: v aplikaci se nenakupuje |
 
 U Applu tomu podle tabulky hodnocení odpovídá 4+.
 
@@ -86,17 +86,20 @@ U Applu nesmí být na snímcích ani v názvu ceny. Aplikaci pro iPhone foťte 
 
 Tato místa mohou vést k zamítnutí. Opravit je znamená změnu webu nebo aplikace, texty je nevyřeší.
 
-1. **Nákup edic a kreditu v aplikaci pro Android.** Google chce za digitální služby placené v aplikaci vlastní platební systém
-   a nedovoluje vést na jinou platbu. Plán skrývá nákup jen na iPhonu. Bezpečné řešení: skrýt ho i v aplikaci pro Android.
+1. **Nákup edic a kreditu v aplikaci pro Android.** Vyřešeno: web v aplikaci předplatné, kredit ani ceník neukazuje, stejně jako
+   na iPhonu. Google chce za digitální služby placené v aplikaci vlastní platební systém a nedovoluje vést na jinou platbu.
+   Na skutečném telefonu neověřeno.
 2. **Přihlášení Googlem na iPhonu.** Pravidlo 4.8 chce vedle přihlášení přes cizí službu i rovnocennou možnost, která
-   dovolí skrýt e-mail (typicky Přihlášení přes Apple, úkol je zaparkovaný). Zda stačí vlastní účet s e-mailem a heslem,
-   z pravidel jistě neplyne. Jistější je přidat Přihlášení přes Apple, nebo Google v aplikaci pro iPhone nenabízet.
+   dovolí skrýt e-mail. Aplikace proto Google nenabízí, dokud není nastavené Přihlášení přes Apple; pak se ukážou obě tlačítka.
+   Přihlášení přes Apple je připravené, bez účtu u Applu ale nevyzkoušené. Kdo při něm e-mail skryje, musí si účet Apple nejdřív
+   propojit v prohlížeči v části Můj účet, jinak ho web nepozná.
 3. **Obsah od uživatelů.** Oba obchody chtějí v aplikaci nahlášení nevhodného obsahu, zablokování člověka a Google i přijetí
-   pravidel předem. Web má nahlášení jen u inzerátů; v diskuzi a ve zprávách není. Zprávy od sousedů jde vypnout jen všechny najednou.
+   pravidel předem. Vyřešeno: příspěvek v diskuzi i soukromé zprávy jde nahlásit výboru, člověka zablokovat, pravidla slušného psaní
+   potvrdí každý před prvním příspěvkem a hrubá slova web odmítne. Člena výboru zablokovat nejde, jen nahlásit.
 4. **Smazání účtu.** Příspěvky v diskuzi zůstanou beze jména. Apple chce smazat i obsah uživatele, pokud ho neukládá uchovat zákon.
 5. **Obal webu.** Pravidlo 4.2 odmítá aplikace, které jen přebalují web. Co aplikace přidává, popisuje `app-store/review_notes.txt`;
    před odesláním zkontrolujte, že to odpovídá hotové aplikaci.
-6. **Zásady ochrany údajů.** Stránka `/ochrana-udaju` aplikaci zatím nepopisuje; návrh textu je v `udaje-o-datech.md`.
+6. **Zásady ochrany údajů.** Vyřešeno: stránka `/ochrana-udaju` má část o aplikaci. Znění může potvrdit právník.
 7. **Kontrola v ukázce.** Ukázka je jen pro čtení, takže v ní nejde zapnout upozornění ani smazat účet. Když si schvalovatel
    řekne o účet, založte samostatný zkušební dům s vymyšlenými údaji a heslo vložte jen do formuláře obchodu.
 8. **Odkaz na založení webu.** Tlačítko „Můj dům web nemá“ otevře registraci v prohlížeči. Google zakazuje vést k jiné platbě i přes

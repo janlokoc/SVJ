@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.28.3', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Nahlášení nevhodného obsahu a zablokování člověka', 'image' => ['novinky/nahlaseni-obsahu.jpg', 'Nahlášený obsah v administraci: důvod hlášení, text příspěvku a tlačítka Smazat příspěvek a Ponechat.'], 'items' => [
+        ['new', 'Lidé z domu mohou nahlásit nevhodný příspěvek v diskuzi nebo soukromé zprávy. Výbor dostane e-mail a hlášení vyřídí na jedné stránce.'],
+        ['new', 'Souseda, který obtěžuje, si každý může zablokovat. Zprávy od něj nepřijdou a jeho příspěvky uvidí sbalené.'],
+        ['new', 'Před prvním příspěvkem nebo zprávou každý potvrdí, že bude psát slušně. Hrubá slova web nepustí.'],
+    ]],
     ['version' => '2026.12.28.2', 'date' => '2026-12-28', 'title' => 'Velká oprava od odhadu po záruku', 'image' => ['help/oprava-1-postup.jpg', 'Postup opravy: hotové kroky, krok na řadě a kdo o opravě rozhoduje.'], 'items' => [
         ['new', 'U každé opravy vidíte, co je hotové a co je na řadě. Web z ceny a počtu jednotek spočítá, jestli smí rozhodnout výbor, nebo musí shromáždění.'],
         ['new', 'Nahrajte nabídky firem najednou. AI z nich opíše cenu, termín, záruku a co v ceně není, Vy údaje zkontrolujete a uložíte. Platí se z kreditu služeb.'],

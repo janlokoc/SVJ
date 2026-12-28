@@ -32,12 +32,12 @@ Před odesláním formuláře projděte řádky označené **OVĚŘIT**. Když s
 | Personal info: Other info | ano | ano | F | vztah k domu (vlastník, nájemník), počet osob v bytě. Datum narození jen při ověření hlasu přes Bank iD, které je zatím vypnuté |
 | Financial info: User payment info | ano | ne | F | číslo účtu pro přeplatek (Žádosti). Platební karty web nepřijímá |
 | Financial info: Other financial info | ano | ne | F | předpis plateb, úhrady a vyúčtování jednotky |
-| Financial info: Purchase history | **OVĚŘIT** | ne | F | objednávky edice a kreditu ukládá web u domu, ne u osoby. Záleží na rozhodnutí o nákupech v `README.md` |
+| Financial info: Purchase history | **OVĚŘIT** | ne | F | objednávky edice a kreditu ukládá web u domu, ne u osoby, a v aplikaci objednat nejdou |
 | Messages: Other in-app messages | ano | ne | F | zprávy sousedům a výboru |
 | Photos and videos: Photos | ano | ne | F | fotky u závad, inzerátů a v galerii |
 | Files and docs | ano | ne | F | přílohy žádostí a dokumenty |
 | App activity: App interactions | ano | ne | F, B | čas posledního přihlášení, záznam důležitých úkonů, otevření rozeslaného e-mailu. Návštěvnost webů domů se ukládá jen jako denní součty bez vazby na osobu |
-| App activity: Other user-generated content | ano | ne | F | diskuze, závady, hlasy, ankety, odečty, rezervace |
+| App activity: Other user-generated content | ano | ne | F | diskuze, závady, hlasy, ankety, odečty, rezervace, nahlášení nevhodného obsahu |
 | App info and performance: Diagnostics | ano | ne | F | hlášení chyby webu: adresa stránky, prohlížeč, velikost okna, IP adresa. Pád samotné aplikace se nikam neposílá – **OVĚŘIT** proti `mobile/android` |
 | Device or other IDs | ano | ne | F | adresa zařízení pro upozornění, jen když si je uživatel zapne |
 
@@ -77,14 +77,9 @@ telefon, fotky, ostatní obsah a označení zařízení; zbytek tabulky je potř
 
 - Upozornění do prohlížeče a do aplikace pro Android jsou zašifrovaná tak, že je doručovatel nepřečte. U upozornění
   přes Apple (APNs) to neplatí: Apple text technicky přečíst může. Zásady ochrany údajů to musí říkat stejně.
-- Zásady na `/ochrana-udaju` dnes aplikaci ani údaje z webů domů nepopisují. Google i Apple chtějí zásady, které odpovídají
-  formulářům. Před odesláním doplňte do `PLATFORM_PRIVACY` část níže (nejdřív ji ověřte proti hotovým aplikacím):
-
-> **Mobilní aplikace Společný WEB.** Aplikace otevírá web Vašeho domu. Údaje v něm (účet, jednotka, zprávy, závady a fotografie,
-> hlasy, odečty, platby) spravuje Vaše společenství a popisují je zásady na webu domu. Aplikace si v telefonu pamatuje jen názvy a adresy
-> domů, které v ní otevřete. Obraz ze čtečky QR kódu zpracuje telefon a nikam se neposílá. Když zapnete upozornění, web si uloží označení Vašeho zařízení
-> a upozornění doručí Google nebo Apple. Aplikace neobsahuje reklamy ani sledování. Účet si smažete podle návodu na stránce
-> Jak smazat své údaje.
+- Zásady na `/ochrana-udaju` mají část Mobilní aplikace Společný WEB (`PLATFORM_PRIVACY`). Google i Apple chtějí zásady, které odpovídají
+  formulářům; když se aplikace změní, opravte i tuto část.
+- Nahlášené zprávy a příspěvky vidí správci webu domu (`content_reports`), zablokované lidi jen ten, kdo je zablokoval (`user_blocks`).
 
 ## Zdroje (ověřeno 26. 12. 2026)
 

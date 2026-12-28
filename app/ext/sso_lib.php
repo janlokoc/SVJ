@@ -432,13 +432,13 @@ function sso_handoff_url(array $flow, string $token): string
         return sso_app_return_url(sso_app_site((string) $flow['tenant']), $token);
     }
     if (!platform_enabled()) {
-        return absolute_url('/prihlaseni/sso/vstup/' . $token);
+        return app_android_url(absolute_url('/prihlaseni/sso/vstup/' . $token));
     }
     $t = tenant_row((string) $flow['tenant']);
     if (!$t) {
         throw new SsoError('Web, ze kterého přihlášení začalo, už neexistuje.');
     }
-    return tenant_url($t, '/prihlaseni/sso/vstup/' . $token);
+    return app_android_url(tenant_url($t, '/prihlaseni/sso/vstup/' . $token));
 }
 /**
  * Převezme jednorázové předání. Platí jen jednou, nejdéle 2 minuty, jen pro dané místo (dům / portál / konzole)
@@ -978,6 +978,10 @@ function sso_logo(string $p): string
 function sso_buttons(string $ctx): string
 {
     $list = sso_available($ctx);
+    if ($ctx === 'site' && sso_app_client() && !isset($list['apple'])) {
+        // App Store (pravidlo 4.8): cizí účet smí aplikace nabídnout, jen když vedle něj nabízí i přihlášení, které umí skrýt e-mail.
+        $list = [];
+    }
     if (!$list) {
         return '';
     }

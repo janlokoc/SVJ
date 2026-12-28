@@ -48,7 +48,7 @@ function help_visible(string $slug): bool
         return false;
     }
     // Aplikace pro iPhone: bez návodu na dobití kreditu a na přidání webu na plochu (app/ext/app_shell_lib.php).
-    if (app_shell() !== '' && in_array($slug, ['kredit-sluzeb', 'upozorneni-do-telefonu'], true)) {
+    if (($slug === 'kredit-sluzeb' && !shop_shown()) || (app_shell() !== '' && $slug === 'upozorneni-do-telefonu')) {
         return false;
     }
     if (empty($a[4]) || !function_exists('beta_visible')) {

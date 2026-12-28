@@ -73,6 +73,7 @@ class AppTest {
 
         waitFor(By.text("Neznám adresu")).click()
         val login = waitFor(By.textContains("Přihlásit do ukázky"), 60_000)
+        assertTrue("${service.pages}", "/prihlaseni?aplikace=android" in service.pages)
         shot("4-prihlaseni-s-listou")
         login.click()
         Thread.sleep(3000)

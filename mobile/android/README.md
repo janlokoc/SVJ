@@ -54,10 +54,12 @@ Klíč nikdy nepatří do repozitáře ani do chatu.
    do Nastavení služby → Web a vyhledávače → Aplikace pro Android spolu s balíčkem `cz.spolecnyweb.app`.
 6. Před každým dalším nahráním zvyšte `versionCode` v `app/build.gradle.kts`.
 
-## Předplatné v aplikaci (rozhodne provozovatel)
+## Předplatné v aplikaci
 
-Google Play omezuje nákup digitálních služeb mimo vlastní platební systém. Aplikace pro Android zatím předplatné a kredit ukazuje
-stejně jako web; zda se mají skrýt jako v aplikaci pro iPhone, rozhodne provozovatel před zveřejněním.
+Google Play omezuje nákup digitálních služeb mimo vlastní platební systém, proto web v aplikaci neukazuje předplatné, kredit ani ceník
+(stejně jako na iPhonu). Aplikace otevírá web v Chromu, který má pro ni i pro běžné prohlížení stejnou hlavičku a cookies. Každou adresu
+proto otevře s `?aplikace=android` (`LinkRouter.inApp()`), web si to zapamatuje v cookie a skript `assets/app.js` ji v běžném okně Chromu
+zase zruší. Serverovou část popisuje `app/ext/app_shell_lib.php`.
 
 ## Pro formulář o datech v Google Play
 

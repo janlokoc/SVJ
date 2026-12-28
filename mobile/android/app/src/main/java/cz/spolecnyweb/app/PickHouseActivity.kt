@@ -58,10 +58,10 @@ class PickHouseActivity : AppCompatActivity() {
         }
         ui.address.doAfterTextChanged { ui.addressBox.error = null }
         ui.scan.setOnClickListener { scan() }
-        ui.unknown.setOnClickListener { Browser.openLogin(this, "${app.serviceUrl}/prihlaseni") }
+        ui.unknown.setOnClickListener { Browser.openLogin(this, LinkRouter.inApp("${app.serviceUrl}/prihlaseni")) }
         // aplikace=1: registrace bez ceníku a edic, obchody nedovolují vést z aplikace ke koupi (signup_from_app() na webu).
         ui.none.setOnClickListener { Browser.open(this, "${app.serviceUrl}/registrace?aplikace=1") }
-        ui.privacy.setOnClickListener { Browser.open(this, "${app.serviceUrl}/ochrana-udaju") }
+        ui.privacy.setOnClickListener { Browser.open(this, LinkRouter.inApp("${app.serviceUrl}/ochrana-udaju")) }
 
         model.search.observe(this) { search -> search?.let(::show) }
         if (savedInstanceState == null) save(intent)

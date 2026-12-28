@@ -42,7 +42,7 @@ class HouseActivity : LauncherActivity() {
 
     override fun shouldLaunchImmediately(): Boolean = route is Route.Open
 
-    override fun getLaunchingUrl(): Uri = (route as Route.Open).url.toUri()
+    override fun getLaunchingUrl(): Uri = LinkRouter.inApp((route as Route.Open).url).toUri()
 
     override fun getUrlForIntent(intent: Intent?): Uri? = null
 

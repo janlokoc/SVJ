@@ -7,7 +7,7 @@ enum Navigace {
         case opravit(URL)        // http na důvěryhodném webu → https
         case prohlizec(URL)      // cizí web → okno Safari uvnitř aplikace
         case system(URL)         // telefon, e-mail, SMS, odběr kalendáře
-        case google(URL)         // přihlášení Googlem mimo WebView
+        case prihlaseni(Poskytovatel)   // Google a Apple mimo WebView
         case neniVAplikaci       // jiní poskytovatelé, propojení účtu, ověření u banky
         case zmenitDum           // odkaz „Změnit dům“ na webu (spolecnyweb://zmenit-dum)
         case zakaz
@@ -39,9 +39,9 @@ enum Navigace {
         }
         guard duveryhodna(url, dum: dum) else { return .prohlizec(url) }
         if let cesta = dum?.cesta(url) {
-            if cesta == "/prihlaseni/sso/google" { return .google(url) }
+            if let p = Poskytovatel.allCases.first(where: { cesta == "/prihlaseni/sso/" + $0.rawValue }) { return .prihlaseni(p) }
             // Návrat od banky nebo poskytovatele by přišel do okna Safari, kde člověk na webu domu přihlášený není.
-            if cesta.range(of: "^/(prihlaseni/sso/(microsoft|apple|facebook)|muj-ucet/sso/[a-z]+/propojit|hlasovani/bankid/[0-9]+)$", options: .regularExpression) != nil {
+            if cesta.range(of: "^/(prihlaseni/sso/(microsoft|facebook)|muj-ucet/sso/[a-z]+/propojit|hlasovani/bankid/[0-9]+)$", options: .regularExpression) != nil {
                 return .neniVAplikaci
             }
         }

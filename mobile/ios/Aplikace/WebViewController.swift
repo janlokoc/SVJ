@@ -10,7 +10,7 @@ final class WebViewController: UIViewController {
     private(set) var web: WKWebView!
     private let jeOkno: Bool
     private let zacatek: URL?
-    private let google = PrihlaseniGoogle()
+    private let ucet = PrihlaseniUctem()
     private var stahovani: [ObjectIdentifier: URL] = [:]
     private var nahledy: [URL] = []
     private var bezSignalu: BezSignaluView?
@@ -203,13 +203,13 @@ final class WebViewController: UIViewController {
         n.present(v, animated: true)
     }
 
-    private func prihlasGoogle() {
+    private func prihlas(_ p: Poskytovatel) {
         guard let dum else { return }
-        google.spust(dum, okno: view.window) { [weak self] r in
+        ucet.spust(dum, p, okno: view.window) { [weak self] r in
             switch r {
             case .success(let url?): self?.nacti(url)
             case .success(nil): break
-            case .failure(let e): self?.hlaska("Přihlášení přes Google", e.text)
+            case .failure(let e): self?.hlaska("Přihlášení přes \(p.nazev)", e.text)
             }
         }
     }
@@ -292,9 +292,9 @@ extension WebViewController: WKNavigationDelegate {
         case .opravit(let u): nacti(u)
         case .prohlizec(let u): zavriPrazdneOkno { $0.ukaz(SFSafariViewController(url: u)) }
         case .system(let u): UIApplication.shared.open(u)
-        case .google: prihlasGoogle()
+        case .prihlaseni(let p): prihlas(p)
         case .neniVAplikaci:
-            hlaska("V aplikaci to zatím nejde", "Tento krok udělejte na webu domu v prohlížeči. V aplikaci se přihlásíte e-mailem a heslem, odkazem z e-mailu nebo přes Google.")
+            hlaska("V aplikaci to zatím nejde", "Tento krok udělejte na webu domu v prohlížeči. V aplikaci se přihlásíte e-mailem a heslem, odkazem z e-mailu nebo účtem, který nabízí přihlašovací stránka.")
         case .zmenitDum: Rozcestnik.shared.zmenitDum()
         }
     }
