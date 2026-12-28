@@ -34,6 +34,10 @@ function gdpr_export(int $userId): array
         'e-maily od výboru' => all('SELECT m.subject, m.sent_at, r.email, r.opened_at, r.clicked_at FROM mailing_recipients r JOIN mailings m ON m.id = r.mailing_id WHERE r.user_id = ? ORDER BY r.id', [$userId]),
         'zařízení s upozorněním do telefonu' => array_map(fn($d) => ['zařízení' => $d['device'], 'zapnuto' => $d['created_at'], 'naposledy doručeno' => $d['last_ok']],
             array_merge(all('SELECT device, created_at, last_ok FROM push_subs WHERE user_id = ? ORDER BY id', [$userId]), apns_devices($userId))),
+        'zablokovaní lidé' => array_map(fn($b) => ['jméno' => $b['name'], 'od' => $b['created_at']], moder_blocked_people($userId)),
+        'moje hlášení nevhodného obsahu' => array_map(fn($r) => ['co' => MODER_KINDS[$r['kind']] ?? $r['kind'], 'důvod' => MODER_REASONS[$r['reason']] ?? $r['reason'], 'poznámka' => $r['note'], 'text' => $r['excerpt'], 'odesláno' => $r['created_at']],
+            all('SELECT * FROM content_reports WHERE reporter_id = ? ORDER BY id', [$userId])),
+        'souhlas s pravidly slušného psaní' => val('SELECT accepted_at FROM content_rules WHERE user_id = ?', [$userId]) ?: null,
         'provozní záznamy' => all('SELECT at, action, ip FROM audit_log WHERE user_id = ? ORDER BY id DESC LIMIT 500', [$userId]),
     ];
     return $data;

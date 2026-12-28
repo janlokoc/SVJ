@@ -13,6 +13,9 @@ function chat_can_write(array $me, array $other): bool
     if ((int) $other['id'] === (int) $me['id'] || !$other['active'] || $other['password_hash'] === NO_PASSWORD) {
         return false;
     }
+    if (moder_between($me, $other)) {   // zablokování platí oběma směry a zablokovaný se ho nedozví
+        return false;
+    }
     if (empty($other['chat_off']) || $me['role'] === 'admin' || ($me['position'] ?? '') !== '') {
         return true;
     }
@@ -66,7 +69,8 @@ $route('GET', '/zpravy/(\d+)', function (int $id) {
     }
     q('UPDATE messages SET read_at = ? WHERE to_id = ? AND from_id = ? AND read_at IS NULL', [date('Y-m-d H:i:s'), $me, $id]);
     $rows = array_reverse(all('SELECT * FROM messages WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?) ORDER BY id DESC LIMIT 300', [$me, $id, $id, $me]));
-    render('chat_thread', ['title' => 'Zprávy · ' . $other['name'], 'other' => $other, 'messages' => array_map(fn($m) => chat_message_view($m, $me), $rows), 'canWrite' => chat_can_write($u, $other)]);
+    render('chat_thread', ['title' => 'Zprávy · ' . $other['name'], 'other' => $other, 'messages' => array_map(fn($m) => chat_message_view($m, $me), $rows), 'canWrite' => chat_can_write($u, $other),
+        'blocked' => in_array($id, moder_blocked_ids($u), true)]);
 });
 
 // Nové zprávy od posledního zobrazeného čísla (stránka se na ně sama ptá každých pár vteřin).
@@ -98,6 +102,8 @@ $route('POST', '/zpravy/(\d+)', function (int $id) {
         $error = 'Zpráva je příliš dlouhá (nejvýše ' . CHAT_MAX_LENGTH . ' znaků).';
     } elseif ((int) val('SELECT COUNT(*) FROM messages WHERE from_id = ? AND created_at >= ?', [$me, date('Y-m-d H:i:s', time() - 3600)]) >= CHAT_PER_HOUR) {
         $error = 'Za poslední hodinu jste poslali hodně zpráv. Zkuste to prosím za chvíli.';
+    } else {
+        $error = moder_check($me, $body, $_POST);
     }
     if ($error) {
         flash($error, 'error');

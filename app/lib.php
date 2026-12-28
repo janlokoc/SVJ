@@ -1114,7 +1114,8 @@ function redirect(string $path): never
     if (isset($_SESSION['old_input']) && $_SESSION['old_input']['back'] === null) {
         $_SESSION['old_input']['back'] = $path;   // uschovaný text se vrátí na stránce, kam obsluha přesměrovala
     }
-    header('Location: ' . url($path), true, 303);
+    // Aplikace pro Android otevřela adresu, která přesměrovává (přihlášení, předání): označení se nesmí cestou ztratit.
+    header('Location: ' . (($_GET['aplikace'] ?? '') === 'android' ? app_android_url(url($path)) : url($path)), true, 303);
     exit;
 }
 /** Nastavení webu: adresa pro návrat po uložení – k části (kotvě), jejíž tlačítko Uložit správce stiskl. */
@@ -2618,7 +2619,7 @@ const ADMIN_AREAS = [
     'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
     'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/plan-oprav', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/rezervace', '/admin/klice']],
     'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
-    'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/vzory', '/admin/kontakty', '/admin/preklady']],
+    'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/nahlaseni', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/vzory', '/admin/kontakty', '/admin/preklady']],
     'nastaveni' => ['Nastavení', 'gear', ['/admin/nastaveni', '/admin/predplatne', '/admin/kredit', '/admin/data-domu', '/admin/zaloha', '/admin/zaznamy', '/admin/prevod', '/admin/api', '/admin/ai-pravidla', '/admin/spravce-domu', '/admin/hlaseni', '/admin/napoveda', '/admin/novinky']],
 ];
 /**

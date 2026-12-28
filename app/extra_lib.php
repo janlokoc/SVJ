@@ -686,7 +686,7 @@ function restore_data(array $data): array
 // ---------- Ochrana osobních údajů ----------
 
 /** Otisky dřívějších výchozích znění stránky Ochrana osobních údajů – uložená beze změny se zobrazí v aktuálním znění. */
-const PRIVACY_OLD = ['276690ad4ce6d9e01f8a965e33a7d432'];
+const PRIVACY_OLD = ['276690ad4ce6d9e01f8a965e33a7d432', 'feaa6891e3f77807f4e8f1639369d688'];
 /**
  * Osobní údaje mimo tabulku users, které se se smazaným účtem samy nesmažou (tabulky bez cizího klíče): propojení s Googlem,
  * passkeys a zařízení pro upozornění. Volá se po smazání účtu – vlastním tlačítkem i výborem.
@@ -698,6 +698,7 @@ function account_links_delete(int $userId): void
     foreach (['user_sso', 'passkeys', 'push_subs'] as $table) {
         q("DELETE FROM $table WHERE user_id = ?", [$userId]);
     }
+    moder_forget($userId);
 }
 function privacy_text(): string
 {
@@ -712,6 +713,7 @@ Správcem osobních údajů je společenství vlastníků jednotek, kterému ten
 - U účtů obyvatel: jméno, e-mail, telefon (pokud ho uvedete), zda jste vlastník nebo nájemník a ke které jednotce patříte.
 - U jednotek: vlastníka podle katastru nemovitostí a spoluvlastnický podíl.
 - Co na webu sami napíšete: příspěvky v diskuzi, nahlášené závady a požadavky, odečty měřidel, rezervace, potvrzení účasti na shromáždění a hlasy v hlasování.
+- Koho jste si zablokovali a co jste nahlásili jako nevhodné, včetně nahlášeného textu.
 - Provozní záznamy: čas přihlášení, neúspěšné pokusy o přihlášení a IP adresu, ze které přišly.
 
 ## K čemu údaje slouží
@@ -720,7 +722,8 @@ Ke správě domu a plnění povinností společenství: vedení seznamu členů,
 ## Kdo údaje vidí
 - Výbor (správci webu) vidí všechny údaje kromě soukromých zpráv mezi obyvateli.
 - Ostatní přihlášení obyvatelé vidí Vaše jméno a jednotku u příspěvků v diskuzi, u rezervací a v seznamu lidí, kterým lze napsat zprávu.
-- Soukromé zprávy vidí jen odesílatel a příjemce.
+- Soukromé zprávy vidí jen odesílatel a příjemce. Když příjemce zprávy nahlásí jako nevhodné, uvidí správci webu posledních pět zpráv od nahlášeného a jméno toho, kdo je nahlásil.
+- Koho máte zablokovaného, vidíte jen Vy. Zablokovaný se to od webu nedozví.
 - Vaše hlasy v hlasování a nahlášené závady vidí jen výbor a lidé z Vaší jednotky.
 - Veřejnost vidí jen jména a funkce členů výboru a kontrolní komise.
 
@@ -737,7 +740,7 @@ Web používá jen nezbytné cookies: pro přihlášení, zvolený jazyk a svět
 Když si web přidáte na plochu telefonu a přihlásíte se, uloží si telefon pár základních stránek (úvod, Můj byt, kontakty, termíny, aktuality), abyste si je přečetli i bez signálu, a rozepsaný text hlášení. Uložené je to jen ve Vašem telefonu a odhlášením se to smaže.
 
 ## Jak dlouho údaje uchováváme
-Po dobu, kdy jste vlastníkem nebo obyvatelem domu, a dále po dobu, kterou společenství ukládají právní předpisy (například zápisy ze shromáždění a výsledky hlasování). Provozní záznamy o přihlášení slouží bezpečnosti a uchovávají se nejdéle po dobu existence webu.
+Po dobu, kdy jste vlastníkem nebo obyvatelem domu, a dále po dobu, kterou společenství ukládají právní předpisy (například zápisy ze shromáždění a výsledky hlasování). Provozní záznamy o přihlášení slouží bezpečnosti a uchovávají se nejdéle po dobu existence webu. Hlášení nevhodného obsahu se smaže 180 dnů po vyřízení.
 
 ## Vaše práva a jak je uplatnit
 - **Přístup a přenositelnost:** po přihlášení si v části Můj účet → Moje údaje a soukromí stáhnete vše, co o Vás web ukládá.

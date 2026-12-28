@@ -108,9 +108,11 @@ final class LogikaTests: XCTestCase {
         XCTAssertEqual(r("https://www.dum.example/hlasovani/bankid/12"), .neniVAplikaci)
         XCTAssertEqual(r("spolecnyweb://zmenit-dum"), .zmenitDum)
         XCTAssertEqual(r("spolecnyweb://zmenit-dum", false), .zakaz)
-        XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/google"), .google(u("https://www.dum.example/prihlaseni/sso/google")))
-        XCTAssertEqual(r("https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google", true, vCeste), .google(u("https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google")))
+        XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/google"), .prihlaseni(.google))
+        XCTAssertEqual(r("https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google", true, vCeste), .prihlaseni(.google))
         XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/vstup/" + token), .web)
+        XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/apple"), .prihlaseni(.apple))
+        XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/applex"), .web)
         XCTAssertEqual(r("https://www.dum.example/prihlaseni/sso/microsoft"), .neniVAplikaci)
         XCTAssertEqual(r("https://www.dum.example/muj-ucet/sso/google/propojit"), .neniVAplikaci)
         XCTAssertEqual(r("https://www.dum.example/muj-ucet/sso/google/odpojit"), .web)
@@ -203,27 +205,29 @@ final class LogikaTests: XCTestCase {
         XCTAssertEqual(r, .success(vlastni))
     }
 
-    // MARK: Google
+    // MARK: Google a Apple
 
     func testPKCE() throws {
         // Vzor z RFC 7636, příloha B.
-        XCTAssertEqual(GooglePredani.challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
-        let v = try XCTUnwrap(GooglePredani.novyVerifier())
+        XCTAssertEqual(PredaniPrihlaseni.challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        let v = try XCTUnwrap(PredaniPrihlaseni.novyVerifier())
         XCTAssertNotNil(v.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression))
-        XCTAssertNotEqual(v, GooglePredani.novyVerifier())
+        XCTAssertNotEqual(v, PredaniPrihlaseni.novyVerifier())
     }
 
-    func testAdresyGoogle() {
+    func testAdresyPrihlaseni() {
         let v = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
-        XCTAssertEqual(GooglePredani.zacatek(vCeste, verifier: v).absoluteString,
+        XCTAssertEqual(PredaniPrihlaseni.zacatek(vCeste, .google, verifier: v).absoluteString,
                        "https://staging.spolecnyweb.cz/demo/prihlaseni/sso/google?aplikace=ios&challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
-        XCTAssertEqual(GooglePredani.vstup(vlastni, token: token, verifier: v).absoluteString, "https://www.dum.example/prihlaseni/sso/vstup/\(token)?verifier=\(v)")
+        XCTAssertEqual(PredaniPrihlaseni.zacatek(vlastni, .apple, verifier: v).absoluteString,
+                       "https://www.dum.example/prihlaseni/sso/apple?aplikace=ios&challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+        XCTAssertEqual(PredaniPrihlaseni.vstup(vlastni, token: token, verifier: v).absoluteString, "https://www.dum.example/prihlaseni/sso/vstup/\(token)?verifier=\(v)")
         let ok = "spolecnyweb://prihlaseni?dum=https%3A%2F%2Fstaging.spolecnyweb.cz%2Fdemo&token="
-        XCTAssertEqual(GooglePredani.token(u(ok + token), dum: vCeste), token)
-        XCTAssertNil(GooglePredani.token(u(ok + token), dum: zkratka), "token pro jiný dům")
+        XCTAssertEqual(PredaniPrihlaseni.token(u(ok + token), dum: vCeste), token)
+        XCTAssertNil(PredaniPrihlaseni.token(u(ok + token), dum: zkratka), "token pro jiný dům")
         for s in [ok + "../../x", "spolecnyweb://prihlaseni?token=" + token, "spolecnyweb://prihlaseni?dum=https%3A%2F%2Fstaging.spolecnyweb.cz%2Fdemo&chyba=1",
                   "spolecnyweb://jinam?dum=https%3A%2F%2Fstaging.spolecnyweb.cz%2Fdemo&token=" + token, "https://prihlaseni?dum=https%3A%2F%2Fstaging.spolecnyweb.cz%2Fdemo&token=" + token] {
-            XCTAssertNil(GooglePredani.token(u(s), dum: vCeste), s)
+            XCTAssertNil(PredaniPrihlaseni.token(u(s), dum: vCeste), s)
         }
     }
 

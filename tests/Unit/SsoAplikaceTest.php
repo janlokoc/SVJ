@@ -64,6 +64,28 @@ final class SsoAplikaceTest extends ModISsoCase
         }
     }
 
+    /** App Store 4.8: v aplikaci se cizí účet nabídne, jen když je mezi nimi Apple. V prohlížeči se nic nemění. */
+    public function testAppOffersGoogleOnlyTogetherWithApple(): void
+    {
+        $this->assertArrayHasKey('apple', sso_available('site'));
+        $this->assertStringContainsString('/prihlaseni/sso/google"', sso_buttons('site'));
+        $this->assertStringContainsString('/prihlaseni/sso/apple"', sso_buttons('site'));
+        unset($GLOBALS['SSO_CONFIG']['apple']);
+        $this->assertArrayNotHasKey('apple', sso_available('site'));
+        $this->assertSame('', sso_buttons('site'));
+        $_SERVER['HTTP_USER_AGENT'] = self::SAFARI_UA;
+        $this->assertStringContainsString('/prihlaseni/sso/google"', sso_buttons('site'));
+    }
+    /** Apple se v aplikaci začíná stejně jako Google: challenge zůstane na serveru a relace prohlížeče se nepoužije. */
+    public function testAppleStartsFromAppToo(): void
+    {
+        $c = self::challenge(str_repeat('v', 50));
+        [$q, $flow] = $this->begin('apple', 'site', ['app_challenge' => $c]);
+        $this->assertSame('form_post', $q['response_mode']);
+        $this->assertSame($c, $flow['app_challenge']);
+        $this->assertArrayNotHasKey('sso_flows', $_SESSION);
+    }
+
     public function testVerifierRules(): void
     {
         // Příklad z RFC 7636, příloha B.

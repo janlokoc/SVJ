@@ -1344,7 +1344,7 @@ function site_login_handoff(array $t, int $uid): string
 {
     $token = bin2hex(random_bytes(32));
     sso_store_put('pass-' . hash('sha256', $token), ['tenant' => (string) $t['slug'], 'uid' => $uid, 'expires' => time() + SITE_LOGIN_TTL]);
-    return tenant_url($t, '/prihlaseni/predani/' . $token);
+    return app_android_url(tenant_url($t, '/prihlaseni/predani/' . $token));
 }
 /** Převezme předání na webu domu: jen jednou, do 2 minut a jen pro dům, pro který vzniklo. Vrací id účtu, nebo null. */
 function site_login_take(string $token, string $tenant): ?int
@@ -1502,6 +1502,13 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
 
+## Mobilní aplikace Společný WEB
+- Aplikace pro Android a iPhone otevírá web Vašeho domu. Údaje v něm (účet, jednotka, zprávy, závady a fotografie, hlasy, odečty, platby) spravuje Vaše společenství a popisují je zásady na webu domu.
+- V telefonu si aplikace pamatuje jen názvy a adresy domů, které v ní otevřete. Když dům hledáte, pošle nám zadanou adresu nebo zkratku.
+- Obraz ze čtečky QR kódu zpracuje telefon a nikam se neposílá. V aplikaci pro Android čtečku zajišťují Služby Google Play.
+- Když zapnete upozornění, web domu si uloží označení Vašeho zařízení a upozornění doručí Google nebo Apple. U iPhonu může text upozornění technicky přečíst Apple.
+- Aplikace neobsahuje reklamy ani sledování. Účet si smažete podle návodu na stránce Jak smazat své údaje.
+
 ## K čemu údaje slouží
 K poskytování služby (plnění smlouvy), k vystavení dokladů (právní povinnost) a k ochraně a zlepšování služby (oprávněný zájem). Údaje nepoužíváme k reklamě a neprodáváme je. Přístup k nim mají jen naši zpracovatelé: poskytovatel serverů a služba pro odesílání e-mailů. Text vložený do pomocníka s umělou inteligencí se odesílá poskytovateli této služby (jeho servery mohou být mimo EU); pomocníka lze v nastavení webu vypnout.
 
@@ -1512,7 +1519,7 @@ K poskytování služby (plnění smlouvy), k vystavení dokladů (právní povi
 - Kontakt z registrace („Ozvěte se mi“) po dobu domluvy o webu, nejdéle 2 roky, nebo dokud nepožádáte o výmaz.
 
 ## Cookies
-Používáme jen nezbytné cookies: přihlášení, průběh registrace a zvolený světlý nebo tmavý vzhled. Žádné reklamní ani sledovací cookies třetích stran, proto nezobrazujeme cookie lištu.
+Používáme jen nezbytné cookies: přihlášení, průběh registrace, zvolený světlý nebo tmavý vzhled a v telefonu s Androidem označení, že web otevřela naše aplikace. Žádné reklamní ani sledovací cookies třetích stran, proto nezobrazujeme cookie lištu.
 
 ## Vaše práva
 Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a právo vznést námitku. Napište nám na kontakt uvedený v záhlaví; odpovíme do jednoho měsíce. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (www.uoou.cz).

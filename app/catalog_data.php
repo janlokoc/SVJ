@@ -62,7 +62,7 @@ return [
         ['key' => 'jazyky', 'plan' => 'jazyky', 'name' => 'Jazykové verze', 'for' => ['vlastnici'], 'admin' => ['/admin/preklady'],
             'problem' => 'Sousedé, kteří nemluví česky, se k důležitým informacím nedostanou.',
             'gain' => 'Web i ve slovenštině, angličtině, ukrajinštině a vietnamštině; překlad obsahu navrhne AI.'],
-        ['key' => 'diskuze', 'name' => 'Diskuze sousedů', 'for' => ['vlastnici'], 'admin' => [],
+        ['key' => 'diskuze', 'name' => 'Diskuze sousedů', 'for' => ['vlastnici'], 'admin' => ['/admin/nahlaseni'],
             'problem' => 'Debata o domě se vede v cizí skupině na sociální síti, kde nejsou všichni a výbor o ní neví.',
             'gain' => 'Sousedé diskutují na webu domu, jen přihlášení a s pravidly, která nastaví výbor.'],
         ['key' => 'inzeraty', 'name' => 'Inzeráty vlastníků', 'for' => ['vlastnici'], 'admin' => ['/admin/inzeraty'],

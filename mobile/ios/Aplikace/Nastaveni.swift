@@ -6,7 +6,7 @@ enum Nastaveni {
     static let domena = "spolecnyweb.cz"
     /// Přípona User-Agentu: web podle ní pozná aplikaci (app_shell() v app/ext/app_shell_lib.php). Neměnit.
     static let userAgent = "SpolecnyWebApp/1.0 (ios)"
-    /// Schéma návratu z přihlášení Googlem.
+    /// Schéma návratu z přihlášení účtem Google nebo Apple.
     static let schema = "spolecnyweb"
 
     static let sluzba: URL = {

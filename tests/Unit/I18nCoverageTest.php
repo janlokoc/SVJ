@@ -18,7 +18,7 @@ final class I18nCoverageTest extends TestCase
         // moduly
         'ext/hybrid/_event_box', 'ext/hybrid/owner', 'ext/moda/_digest_box', 'ext/moda/digest_unsub', 'ext/moda/magic_confirm',
         'ext/moda/magic_request', 'ext/modf/fund_public', 'ext/modf/my', 'ext/modf/_chart', 'ext/rollam/_poll_note', 'ext/rollam/confirm',
-        'ext/ledger/_unit', 'ext/ledger/kniha_unit', 'ext/zadosti/list', 'ext/zadosti/form', 'ext/zadosti/show', 'ext/unitcase/list', 'ext/mujbyt/page', 'ext/revizedomu/page', 'ext/unitcase/form', 'ext/unitcase/case', 'ext/listing/page', 'ext/listing/list', 'ext/listing/mine', 'ext/listing/form', 'ext/listing/report', 'ext/listing/extend', 'ext/listing/inquiries', 'ext/listing/inquiry',
+        'ext/ledger/_unit', 'ext/ledger/kniha_unit', 'ext/zadosti/list', 'ext/zadosti/form', 'ext/zadosti/show', 'ext/unitcase/list', 'ext/mujbyt/page', 'ext/revizedomu/page', 'ext/unitcase/form', 'ext/unitcase/case', 'ext/listing/page', 'ext/listing/list', 'ext/listing/mine', 'ext/listing/form', 'ext/listing/report', 'ext/listing/extend', 'ext/listing/inquiries', 'ext/listing/inquiry', 'ext/moderace/nahlasit',
         'ext/hospodareni/public', 'ext/hospodareni/ucty', 'ext/hospodareni/_compare', 'ext/hospodareni/_report', 'ext/shromazdeni/resident_list', 'ext/shromazdeni/phone_vote',
         '_ai_mini',
         // jádro
@@ -214,6 +214,18 @@ final class I18nCoverageTest extends TestCase
         foreach (AI_RESIDENT_TASKS as $task) {
             foreach (self::LANGS as $lang) {
                 $this->assertNotSame(AI_TASKS[$task][0], t(AI_TASKS[$task][0], $lang), "$lang: AI_TASKS[$task]");
+            }
+        }
+    }
+
+    /** Nahlášení a zablokování: důvody, pravidla a hlášky skládané v PHP (app/ext/moderace_lib.php). */
+    public function testModerationRuntimeTexts(): void
+    {
+        foreach ([...array_values(MODER_REASONS), MODER_RULES, 'V textu je hrubé slovo „xyz“. Napište to prosím jinak.', 'Potvrďte prosím, že budete psát slušně.',
+            'Děkujeme, hlášení dostali správci webu.', 'Děkujeme, hlášení dostali správci webu. Člověk je zablokovaný a nedozví se to. Zrušíte to v části Můj účet.',
+            'Téma od člověka, kterého jste zablokovali', 'Příspěvek, který jste nahlásili', 'Skryté téma'] as $cs) {
+            foreach (self::LANGS as $lang) {
+                $this->assertNotSame($cs, t($cs, $lang), "$lang: $cs");
             }
         }
     }

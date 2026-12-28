@@ -42,6 +42,6 @@ final class DpaAiTest extends TestCase
             q("INSERT INTO settings (`key`, value) VALUES ('privacy_text', ?)", [$old]);
         }
         setting('__reset');
-        $this->assertSame(['276690ad4ce6d9e01f8a965e33a7d432'], PRIVACY_OLD);
+        $this->assertSame(['276690ad4ce6d9e01f8a965e33a7d432', 'feaa6891e3f77807f4e8f1639369d688'], PRIVACY_OLD);
     }
 }

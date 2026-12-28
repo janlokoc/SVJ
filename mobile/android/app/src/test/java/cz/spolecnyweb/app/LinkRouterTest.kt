@@ -15,6 +15,16 @@ class LinkRouterTest {
     }
 
     @Test
+    fun `web pozna ze ho otevrela aplikace`() {
+        mapOf(
+            "https://demo.spolecnyweb.cz/" to "https://demo.spolecnyweb.cz/?aplikace=android",
+            "https://demo.spolecnyweb.cz/hlasovani/5?x=%20a#b?c" to "https://demo.spolecnyweb.cz/hlasovani/5?x=%20a&aplikace=android#b?c",
+            "https://demo.spolecnyweb.cz/a#aplikace=1" to "https://demo.spolecnyweb.cz/a?aplikace=android#aplikace=1",
+            "https://spolecnyweb.cz/registrace?aplikace=1" to "https://spolecnyweb.cz/registrace?aplikace=1",
+        ).forEach { (url, want) -> assertEquals(want, LinkRouter.inApp(url)) }
+    }
+
+    @Test
     fun `odkaz z e-mailu se otevre a prvni dum se zapamatuje`() {
         val link = "https://demo.spolecnyweb.cz/hlasovani/5?x=1"
         assertEquals(Route.Open(link, remember = true), router.route(link, null))

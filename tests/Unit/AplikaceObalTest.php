@@ -7,7 +7,7 @@ use Tests\TestCase;
 
 /**
  * Web v aplikaci pro iPhone (app/ext/app_shell_lib.php): pozná se podle User-Agentu, chová se jako web z plochy
- * a nenabízí předplatné, kredit ani ceník (pravidla App Store). V prohlížeči a na Androidu se nic nemění.
+ * a nenabízí předplatné, kredit ani ceník (pravidla App Store). Aplikace pro Android se pozná podle ?aplikace=android a cookie; v prohlížeči se nic nemění.
  */
 final class AplikaceObalTest extends TestCase
 {
@@ -21,6 +21,10 @@ final class AplikaceObalTest extends TestCase
     /** @var resource|null */
     private static $server = null;
     private array $tenant = [];
+    /** Hodnota cookie svj_obal v dotazech get(). */
+    private string $obal = '';
+    /** Hlavičky poslední odpovědi. */
+    private array $headers = [];
 
     protected function setUp(): void
     {
@@ -30,7 +34,7 @@ final class AplikaceObalTest extends TestCase
 
     protected function tearDown(): void
     {
-        unset($_SERVER['HTTP_USER_AGENT']);
+        unset($_SERVER['HTTP_USER_AGENT'], $_COOKIE['svj_obal'], $_GET['aplikace']);
         pq('UPDATE tenants SET billing = ?, plan = ?, paid_until = ?, trial_ends = ? WHERE slug = ?', [$this->tenant['billing'], $this->tenant['plan'], $this->tenant['paid_until'], $this->tenant['trial_ends'], 'dum']);
         foreach (['sms', 'katastr', 'exekuce', 'insolvence'] as $k) {
             pset_save('beta_' . $k, 'off');
@@ -72,19 +76,20 @@ final class AplikaceObalTest extends TestCase
             }
             isset($c) && $c && fclose($c);
         }
-        $cookie = '';
+        $cookie = $this->obal === '' ? '' : 'Cookie: svj_obal=' . $this->obal . "\r\n";
         if ($role !== '') {
             $u = one('SELECT * FROM users WHERE role = ? AND active = 1 ORDER BY id LIMIT 1', [$role]);
             $dir = STORAGE_DIR . '/sessions';
             is_dir($dir) || mkdir($dir, 0700, true);
             $vals = ['t' => 'dum', 'uid' => (int) $u['id'], 'pv' => pw_fingerprint($u['password_hash']), 'start' => time(), 'seen' => time(), 'csrf' => 'zkouska'];
             file_put_contents($dir . '/sess_obaltest', implode('', array_map(fn($k, $v) => $k . '|' . serialize($v), array_keys($vals), $vals)));
-            $cookie = "Cookie: svj_session=obaltest\r\n";
+            $cookie = 'Cookie: svj_session=obaltest' . ($this->obal === '' ? '' : '; svj_obal=' . $this->obal) . "\r\n";
         }
         $ctx = stream_context_create(['http' => ['method' => $post === null ? 'GET' : 'POST', 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 60,
             'header' => "Host: $host\r\nUser-Agent: $ua\r\n$cookie" . ($post === null ? '' : "Content-Type: application/x-www-form-urlencoded\r\n"),
             'content' => $post === null ? '' : http_build_query($post)]]);
         $html = (string) file_get_contents('http://127.0.0.1:' . self::$port . $path, false, $ctx);
+        $this->headers = $http_response_header;
         return [(int) explode(' ', $http_response_header[0])[1], $html];
     }
 
@@ -113,7 +118,7 @@ final class AplikaceObalTest extends TestCase
             $this->assertSame($want, app_shell(), (string) $ua);
             $this->assertSame($want === 'ios', sso_app_client(), 'přihlášení z aplikace poznává totéž');
             $this->assertSame($want === '', shop_shown());
-            $this->assertSame($want === '' ? '' : ' data-aplikace="ios"', app_shell_attr());
+            $this->assertSame($want === '' ? ' data-obal=""' : ' data-aplikace="ios"', app_shell_attr());
             $this->assertSame($want === 'ios', str_contains(app_change_house_row(), 'spolecnyweb://zmenit-dum'));
         }
         unset($_SERVER['HTTP_USER_AGENT']);
@@ -326,6 +331,58 @@ final class AplikaceObalTest extends TestCase
         } finally {
             $_SESSION = $saved;
         }
+    }
+
+    /** Aplikace pro Android: adresa s ?aplikace=android nastaví cookie, web pak nic neprodává; ?aplikace=web to v běžném Chromu zruší. */
+    public function testAndroidMarkAndPurchases(): void
+    {
+        $this->assertFalse(app_android());
+        [$code, $html] = $this->get('/admin/kredit?aplikace=android', self::SAFARI, 'admin');
+        $this->assertSame(200, $code);
+        $this->assertStringContainsString(SHOP_NOTE, $html, 'platí hned pro první stránku');
+        $this->assertStringContainsString(' data-obal="android"', $html);
+        $set = implode("\n", preg_grep('~^Set-Cookie: svj_obal=~i', $this->headers));
+        $this->assertMatchesRegularExpression('~svj_obal=android;.*domain=test\.invalid.*HttpOnly.*SameSite=Lax~i', $set, 'platí i pro hlavní web, přes který jde přihlášení');
+        $this->obal = 'android';
+        foreach (['/admin/predplatne', '/admin/kredit', '/admin/hlasovani/jednorazove'] as $p) {
+            [, $html] = $this->get($p, self::SAFARI, 'admin');
+            $this->assertStringContainsString(SHOP_NOTE, $html, $p);
+            $this->assertDoesNotMatchRegularExpression(self::SHOP_HREF, $html, $p);
+        }
+        $this->assertSame(403, $this->get('/admin/kredit', self::SAFARI, 'admin', ['action' => 'order', 'amount' => '500', '_csrf' => 'zkouska'])[0]);
+        [, $html] = $this->get('/', self::SAFARI, 'resident');
+        $this->assertStringNotContainsString('data-aplikace', $html, 'nic jiného z aplikace pro iPhone se nezapne');
+        $this->assertStringContainsString('data-push-switch', $html);
+        $this->assertStringNotContainsString('zmenit-dum', $html);
+        [, $html] = $this->get('/admin/kredit?aplikace=web', self::SAFARI, 'admin');
+        $this->assertStringNotContainsString(SHOP_NOTE, $html);
+        $this->assertStringContainsString(' data-obal=""', $html);
+        $this->assertNotEmpty(preg_grep('~^Set-Cookie: svj_obal=deleted;|^Set-Cookie: svj_obal=;~i', $this->headers));
+    }
+    /** Označení přežije přesměrování (přihlášení, předání na web domu) a jinam se nepřidává. */
+    public function testAndroidMarkSurvivesRedirects(): void
+    {
+        $this->get('/muj-ucet?aplikace=android', self::SAFARI);
+        $this->assertNotEmpty(preg_grep('~^Location: /prihlaseni\?aplikace=android$~i', $this->headers), implode("\n", $this->headers));
+        $this->get('/muj-ucet', self::SAFARI);
+        $this->assertNotEmpty(preg_grep('~^Location: /prihlaseni$~i', $this->headers));
+        $this->assertSame('https://dum.example/a', app_android_url('https://dum.example/a'));
+        $_COOKIE['svj_obal'] = 'android';
+        $this->assertSame('https://dum.example/a?aplikace=android', app_android_url('https://dum.example/a'));
+        $this->assertSame('/a?b=1&aplikace=android#c', app_android_url('/a?b=1#c'));
+        $this->assertSame('/a?aplikace=web', app_android_url('/a?aplikace=web'));
+        $this->assertStringContainsString('aplikace=android', site_login_handoff(tenant_row('dum'), 1));
+        $_SERVER['HTTP_USER_AGENT'] = self::IOS;
+        $this->assertFalse(app_android(), 'iPhone má vlastní značku');
+    }
+    /** Registraci otevírá aplikace pro Android v tomtéž Chromu: musí projít, ale bez cen; ceník ne. */
+    public function testAndroidSignupStaysOpen(): void
+    {
+        $this->assertFalse(shop_site_blocked('/registrace') || signup_from_app('/registrace'));
+        $_COOKIE['svj_obal'] = 'android';
+        $this->assertFalse(shop_site_blocked('/registrace') || shop_site_blocked('/registrace/spravce'));
+        $this->assertTrue(shop_site_blocked('/cenik') && shop_site_blocked('/') && signup_from_app('/registrace'));
+        app_shell_off(fn() => $this->assertTrue(shop_shown(), 'denní úlohy na zařízení návštěvníka nezáleží'));
     }
 
     /** Nový odkaz na předplatné nebo kredit v šabloně musí projít přes shop_shown() / shop_link(). */

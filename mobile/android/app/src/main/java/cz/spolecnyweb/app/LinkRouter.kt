@@ -46,6 +46,16 @@ class LinkRouter(serviceUrl: String) {
 
     companion object {
         /**
+         * Adresa, kterou otevírá aplikace, s označením ?aplikace=android: web v ní pak nenabízí předplatné, kredit ani ceník
+         * (pravidla Google Play o platbách; app_android_note() na webu). Prohlížeč jinak aplikaci od běžného Chromu nerozezná.
+         */
+        fun inApp(url: String): String {
+            val page = url.substringBefore('#')
+            if (Regex("[?&]aplikace=").containsMatchIn(page)) return url
+            return page + (if ('?' in page) "&" else "?") + "aplikace=android" + url.removePrefix(page)
+        }
+
+        /**
          * Co se dokončuje v prohlížeči, kde to začalo (přihlášení, Bank iD, banka), a co není web domu. Stejné cesty vynechává
          * AndroidManifest.xml (Android 15 a novější; shodu hlídá LinkRouterTest) a web pro iPhone (AASA_EXCLUDE v app/ext/pricing_lib.php).
          */

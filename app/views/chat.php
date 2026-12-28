@@ -4,7 +4,7 @@
 }; ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Zprávy</h1>
-    <p class="lead">Soukromé zprávy mezi lidmi z domu. Vidíte je jen Vy a ten, komu píšete – výbor ani správce webu je nečtou.</p></header>
+    <p class="lead">Soukromé zprávy mezi lidmi z domu. Vidíte je jen Vy a ten, komu píšete – výbor ani správce webu je nečtou. Jen když nevhodné zprávy sami nahlásíte, uvidí správci ty nahlášené.</p></header>
 
   <?php if ($conversations): ?>
   <h2>Rozhovory</h2>
@@ -32,5 +32,5 @@
     <?php endif ?>
   </div>
   <?php else: ?><p class="empty">Zatím tu není nikdo další, komu by šlo napsat.</p><?php endif ?>
-  <p class="hint">Nechcete dostávat zprávy od sousedů? Vypnete je ve <a href="<?= url('/muj-ucet') ?>">svém účtu</a>; výbor a kontrolní komise Vám napsat mohou vždy. Nevhodnou zprávu nahlaste výboru.</p>
+  <p class="hint">Nechcete dostávat zprávy od sousedů? Vypnete je ve <a href="<?= url('/muj-ucet') ?>">svém účtu</a>; výbor a kontrolní komise Vám napsat mohou vždy. Nevhodnou zprávu nahlásíte přímo v rozhovoru, člověka tam můžete i zablokovat.</p>
 </div>

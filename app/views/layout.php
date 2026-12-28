@@ -386,7 +386,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
         <li><a href="<?= $obor !== '' ? e(platform_url('/ochrana-udaju')) : url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Chyba nebo nápad k webu</a></li>
         <?php if (setting('webmaster_email')): ?><li><a href="mailto:<?= e(setting('webmaster_email')) ?>">Napsat správci webu</a></li><?php endif ?>
-        <?php if (!shop_shown()): ?><li><a href="<?= APP_CHANGE_HOUSE ?>">Změnit dům v aplikaci</a></li>
+        <?php if (app_shell() !== ''): ?><li><a href="<?= APP_CHANGE_HOUSE ?>">Změnit dům v aplikaci</a></li>
         <?php elseif (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web pro SVJ zdarma: <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li>
         <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web <?= $obor === '' ? 'domu ' : '' ?>běží na službě <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>

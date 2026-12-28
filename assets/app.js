@@ -93,6 +93,25 @@ if (probe) {
 // Jediné místo, kde se to pozná; aplikace pro Android (TWA) se hlásí jako web z plochy.
 const appShell = document.body.dataset.aplikace || '';
 const isApp = () => appShell !== '' || window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+// Aplikace pro Android má s Chromem společné cookies, ale nákupy se skrývají jen v ní (app_android_note() v app/ext/app_shell_lib.php).
+// Každé okno si pamatuje, kde běží; když tomu stránka neodpovídá, načte se jednou znovu. Nejisté okno se nechá, jak ho poslal server.
+if ('obal' in document.body.dataset) {
+  try {
+    const here = new URL(window.location.href), q = here.searchParams.get('aplikace'), key = 'svj-obal';
+    const kin = (r) => { try { const h = new URL(r).hostname, l = window.location.hostname; return h === l || h.endsWith('.' + l) || l.endsWith('.' + h); } catch (e) { return false; } };
+    let where = window.sessionStorage.getItem(key);
+    if (q === 'android' || document.referrer.startsWith('android-app://cz.spolecnyweb.app')) where = 'android';
+    else if (!where && !isApp() && !kin(document.referrer)) where = 'web';
+    if (where) window.sessionStorage.setItem(key, where);
+    if (q === 'android' || q === 'web') {
+      here.searchParams.delete('aplikace');
+      window.history.replaceState(window.history.state, '', here);
+    } else if (where && where !== (document.body.dataset.obal || 'web')) {
+      const again = new URL(here); again.searchParams.set('aplikace', where);
+      if (q !== null) fetch(again, { credentials: 'same-origin' }); else window.location.replace(again);
+    }
+  } catch (e) { /* bez úložiště okna zůstane stránka, jak ji poslal server */ }
+}
 const appleTouch = appShell === 'ios' || /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const printIosApp = appleTouch && isApp();
 const appScript = document.querySelector('script[src*="app.js"]');

@@ -61,6 +61,9 @@ final class OperatorTodoTest extends TestCase
         foreach (['sso-microsoft', 'sso-facebook', 'sso-apple'] as $k) {
             $this->assertTrue(operator_todo()[$k]['parked'], $k . ': přidá se, až o to bude zájem (25. 12. 2026)');
         }
+        foreach (['google-play', 'app-store'] as $k) {
+            $this->assertTrue(operator_todo()[$k]['parked'], $k . ': aplikace počkají na zájem SVJ (28. 12. 2026)');
+        }
         $this->assertFalse(operator_todo()['sso-google']['parked']);
         try {
             pset_save('todo_parked_sso-apple', '0');

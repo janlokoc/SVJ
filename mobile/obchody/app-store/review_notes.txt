@@ -21,7 +21,7 @@ PURCHASES
 The app is free. It contains no purchases and no links to purchases.
 
 CONTENT BY USERS
-Discussions and messages are only between registered residents of one house, never public. The house committee can edit and delete posts. A user can switch off messages from neighbours in "Můj účet". Committee contacts are on the page "Kontakty".
+Discussions and messages are only between registered residents of one house, never public. Before the first post or message a user must accept the rules of conduct, and rude words are refused. Every post by someone else has "Nahlásit" (report) and every private conversation has "Nahlásit nebo zablokovat" (report or block). Reports go to the house committee, which is asked to act within 24 hours and can delete the post or disable the account. A blocked person cannot send messages and their posts are collapsed. Messages from neighbours can also be switched off in "Můj účet". Committee members can be reported but not blocked. Committee contacts are on the page "Kontakty".
 
 CONTACT
 See the App Review contact in App Store Connect.

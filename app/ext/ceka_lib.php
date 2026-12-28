@@ -126,6 +126,9 @@ function ap_src_web(string $today): array
     if (function_exists('law_open_for_house') && ($law = law_open_for_house())) {
         $out[] = ceka_item('web:legislativa', 'Legislativa', 'Nová povinnost nebo změna zákona', count($law), 'Přečtěte si, co se mění, a označte, zda se to domu týká.', '/admin/novinky-legislativa', (string) max(array_column($law, 'id')), $today);
     }
+    if ($n = moder_open_count()) {
+        $out[] = ceka_item('web:nahlaseni', 'Nahlášený obsah', 'Nahlášený nevhodný obsah', $n, 'Někdo z domu upozornil na příspěvek nebo zprávy. Podívejte se do 24 hodin.', '/admin/nahlaseni', (string) val("SELECT MAX(id) FROM content_reports WHERE resolved_at = ''"), $today);
+    }
     if (function_exists('listing_enabled') && listing_enabled()) {
         listing_ready();
         if ($n = (int) val('SELECT COUNT(DISTINCT listing_id) FROM listing_reports')) {

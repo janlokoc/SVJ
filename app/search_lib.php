@@ -646,7 +646,11 @@ function site_search_pass(array $terms, array $mark, array &$seen): array
     }
     if ($u && feature_on('diskuze')) {
         $rows = [];
-        foreach (all('SELECT f.id, f.parent_id, f.title, f.body, f.created_at, p.title AS thread FROM forum_posts f LEFT JOIN forum_posts p ON p.id = f.parent_id') as $r) {
+        $blocked = moder_blocked_ids($u);   // příspěvky zablokovaných lidí hledání nevrací
+        foreach (all('SELECT f.id, f.parent_id, f.author_id, f.title, f.body, f.created_at, p.title AS thread, p.author_id AS thread_author FROM forum_posts f LEFT JOIN forum_posts p ON p.id = f.parent_id') as $r) {
+            if (in_array((int) $r['author_id'], $blocked, true) || in_array((int) $r['thread_author'], $blocked, true)) {
+                continue;
+            }
             $title = $r['parent_id'] ? 'Odpověď v diskuzi „' . $r['thread'] . '“' : $r['title'];
             if (($s = $hit([$r['parent_id'] ? '' : $r['title'], $r['body']])) !== null) {
                 $rows[] = [$title, '/diskuze/' . ($r['parent_id'] ?: $r['id']), search_snippet($r['body'], $terms), cz_date($r['created_at']), $s];

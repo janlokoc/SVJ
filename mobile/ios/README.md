@@ -1,7 +1,7 @@
 # Společný WEB pro iPhone a iPad
 
 Jedna aplikace pro všechny domy. Člověk si vybere web svého domu (adresou, QR kódem z plakátu nebo ze stránky Aplikace do telefonu na webu domu, nebo přihlášením e-mailem na webu služby)
-a aplikace ho otevře. K webu přidává upozornění na displej, číslo na ikoně, náhled a sdílení souborů, tisk a přihlášení přes Google.
+a aplikace ho otevře. K webu přidává upozornění na displej, číslo na ikoně, náhled a sdílení souborů, tisk a přihlášení přes Google a Apple (Apple se nabídne, až bude nastavený na webu).
 
 - Bundle ID `cz.spolecnyweb.app`, iOS a iPadOS 17 a novější (web používá prvky, které starší Safari neumí).
 - App Store přijímá od 28. 4. 2026 jen sestavení z Xcode 26 s SDK iOS 26 nebo novějším
@@ -67,7 +67,7 @@ Na skutečném iPhonu pak projděte, co simulátor neumí:
 - čtení QR kódu z plakátu i ze stránky Aplikace do telefonu a vyfocení závady v hlášení,
 - zapnutí upozornění, zkušební upozornění z webu (Můj účet) a klepnutí na ně, číslo na ikoně,
 - odkaz z e-mailu, který má otevřít aplikaci,
-- přihlášení přes Google,
+- přihlášení přes Google (přes Apple nevyzkoušené, čeká na účet u Applu),
 - tisk.
 
 ### App Store
@@ -89,5 +89,5 @@ Nová verze: zvýšit `MARKETING_VERSION` v `project.yml`. Přípona User-Agentu
   Dům odebraný ze seznamu se odhlásí přes `/push/aplikace/odebrat`, kde místo přihlášení stačí token.
   Číslo na ikoně je vždy jen z domu, který se ozval naposledy; součet za všechny domy aplikace nezná.
 - **Přihlášení** trvá stejně dlouho jako na webu (nejvýš 12 hodin, rozhoduje server), jen přežije ukončení aplikace na pozadí.
-- **V aplikaci zatím nejde:** přihlášení otiskem prstu nebo obličejem (passkey), propojení účtu s Googlem v části Můj účet, potvrzení hlasu přes Bank iD, napojení banky a čtení uložených stránek bez signálu.
-  Místo toho je přihlášení heslem, odkazem z e-mailu nebo přes Google a obrazovka Zkusit znovu.
+- **V aplikaci zatím nejde:** přihlášení otiskem prstu nebo obličejem (passkey), propojení účtu s Googlem nebo Applem v části Můj účet, potvrzení hlasu přes Bank iD, napojení banky a čtení uložených stránek bez signálu.
+  Místo toho je přihlášení heslem, odkazem z e-mailu, přes Google nebo Apple a obrazovka Zkusit znovu.

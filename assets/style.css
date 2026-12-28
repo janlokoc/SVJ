@@ -3462,3 +3462,11 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 /* Obory mimo SVJ (app/ext/obory_lib.php): poznámka hned pod tabulkou nebo kartou */
 .obor-after { margin-top: 1rem; }
 .obor-page .note { margin-bottom: 2rem; }
+
+/* Nahlášení obsahu a zablokování (app/ext/moderace_lib.php) */
+.moder-quote { margin: 0 0 1rem; padding: .75rem 1rem; border-left: 3px solid var(--line); background: var(--soft); border-radius: var(--radius); overflow-wrap: anywhere; max-height: 20rem; overflow: auto; }
+.moder-quote p { margin: 0 0 .6rem; } .moder-quote p:last-child { margin: 0; }
+.moder-item { margin-bottom: 1rem; }
+.moder-link { margin-top: 1rem; }
+.moder-item header p { margin: .25rem 0 .75rem; }
+.moder-hidden > summary, .moder-done > summary { cursor: pointer; color: var(--muted); padding: .6rem 0; }

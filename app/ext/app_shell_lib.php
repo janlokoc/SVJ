@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 /**
  * Web otevřený v aplikaci pro iPhone (mobile/ios): obal pozná podle konce User-Agentu „SpolecnyWebApp/1.0 (ios)“.
- * Android (Trusted Web Activity) běží v Chromu, nijak se neomezuje a chová se jako web z plochy.
+ * Android (Trusted Web Activity) běží v Chromu se stejným User-Agentem a cookies jako prohlížeč. Aplikace proto ke každé adrese, kterou
+ * otevírá, přidá ?aplikace=android; server si to zapamatuje v cookie (app_android_note()) a assets/app.js hlídá, aby neplatila i
+ * v běžném Chromu. Jinak se aplikace pro Android neomezuje a chová se jako web z plochy (app_shell() je v ní prázdné).
  *
- * Pravidla App Store nedovolují nabízet v aplikaci digitální služby za peníze mimo nákup u Applu. V obalu pro iPhone
+ * Pravidla App Store ani Google Play nedovolují nabízet v aplikaci digitální služby za peníze mimo nákup u obchodu. V obou aplikacích
  * proto web neukazuje předplatné, dobití kreditu ani ceník, a to ani odkazem: stránky ukážou neutrální text a platební
  * formuláře se neprovedou. Cena u jednotlivého úkonu z už dobitého kreditu (SMS, kontrola katastru) zůstává,
  * výbor musí vědět, kolik se strhne.
@@ -19,6 +21,7 @@ const SHOP_PATHS = ['/admin/predplatne', '/admin/kredit', '/admin/hlasovani/jedn
 /** Stránky hlavního webu služby, které nabízejí edice a ceny (začátek adresy; úvodní stránka zvlášť). */
 const SHOP_SITE_PATHS = ['/cenik', '/srovnani', '/funkce', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/doporuceni', '/pro-spravce', '/proc-my',
     '/o-nas', '/povinnosti-vyboru', '/pruvodce', '/vzory', '/video', '/pripravujeme', '/zajem', '/napojeni', '/registrace', '/llms.txt', '/honebni-spolecenstva', '/zahradkarske-osady', '/spolky'];
+const APP_ANDROID_COOKIE = 'svj_obal';
 const APP_CHANGE_HOUSE = 'spolecnyweb://zmenit-dum';
 
 /**
@@ -42,15 +45,49 @@ function app_shell_off(callable $work): void
         unset($GLOBALS['APP_SHELL_OFF']);
     }
 }
-/** Značka na <body>, kterou čte assets/app.js; mimo aplikaci prázdný text. */
+/** Je stránka otevřená v aplikaci pro Android? */
+function app_android(): bool
+{
+    return empty($GLOBALS['APP_SHELL_OFF']) && app_shell() === '' && ($_COOKIE[APP_ANDROID_COOKIE] ?? '') === 'android';
+}
+/**
+ * ?aplikace=android v adrese: stránka se otevírá v aplikaci pro Android. ?aplikace=web: skript poznal, že je to běžný prohlížeč.
+ * Pod doménou služby platí pro všechny její weby, protože přihlášení vede přes hlavní web. Volá index.php na začátku požadavku.
+ */
+function app_android_note(array $get): void
+{
+    $v = $get['aplikace'] ?? '';
+    if (!in_array($v, ['android', 'web'], true) || app_shell() !== '') {
+        return;
+    }
+    $_COOKIE[APP_ANDROID_COOKIE] = $v === 'android' ? 'android' : '';
+    if (headers_sent()) {
+        return;
+    }
+    $host = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    $service = platform_enabled() ? platform_domain() : '';
+    setcookie(APP_ANDROID_COOKIE, $v === 'android' ? 'android' : '', ['expires' => $v === 'android' ? time() + 365 * 86400 : 1, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+        'secure' => ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https']
+        + ($service !== '' && ($host === $service || str_ends_with($host, '.' . $service)) ? ['domain' => $service] : []));
+}
+/** Adresa pro přechod na jiný web služby (vlastní doména domu): v aplikaci pro Android i s jejím označením. */
+function app_android_url(string $url): string
+{
+    if (!app_android() || preg_match('~[?&]aplikace=~', $url)) {
+        return $url;
+    }
+    [$page, $hash] = explode('#', $url, 2) + [1 => null];
+    return $page . (str_contains($page, '?') ? '&' : '?') . 'aplikace=android' . ($hash !== null ? '#' . $hash : '');
+}
+/** Značka na <body>, kterou čte assets/app.js: data-aplikace jen v aplikaci pro iPhone, data-obal všude jinde ("android", nebo prázdné). */
 function app_shell_attr(): string
 {
-    return app_shell() !== '' ? ' data-aplikace="' . app_shell() . '"' : '';
+    return app_shell() !== '' ? ' data-aplikace="' . app_shell() . '"' : ' data-obal="' . (app_android() ? 'android' : '') . '"';
 }
-/** Smí tato stránka nabízet předplatné, kredit a ceny? V aplikaci pro iPhone ne. */
+/** Smí tato stránka nabízet předplatné, kredit a ceny? V aplikacích pro iPhone a Android ne. */
 function shop_shown(): bool
 {
-    return app_shell() !== 'ios';
+    return app_shell() !== 'ios' && !app_android();
 }
 /**
  * Založení webu otevřené tlačítkem „Můj dům web nemá“ z aplikace (/registrace?aplikace=1, Android i iPhone). Otevírá se v prohlížeči,
@@ -59,7 +96,7 @@ function shop_shown(): bool
  */
 function signup_from_app(?string $path = null): bool
 {
-    return !empty($_SESSION['signup_app']) && shop_path_in($path ?? (string) ($GLOBALS['PATH'] ?? '/'), ['/registrace']);
+    return (!empty($_SESSION['signup_app']) || app_android()) && shop_path_in($path ?? (string) ($GLOBALS['PATH'] ?? '/'), ['/registrace']);
 }
 function signup_app_note(string $path, array $get): void
 {
@@ -69,13 +106,13 @@ function signup_app_note(string $path, array $get): void
         unset($_SESSION['signup_app']);
     }
 }
-/** Odkaz na předplatné, kredit nebo ceník (HTML) i s okolním textem; v aplikaci pro iPhone prázdný text. */
+/** Odkaz na předplatné, kredit nebo ceník (HTML) i s okolním textem; v aplikaci prázdný text. */
 function shop_link(string $href, string $label, string $before = '', string $after = '', string $class = ''): string
 {
     return shop_shown() ? $before . '<a' . ($class !== '' ? ' class="' . e($class) . '"' : '') . ' href="' . e($href) . '">' . e($label) . '</a>' . $after : '';
 }
 /**
- * Zpráva pro obsluhu: v aplikaci pro iPhone bez výzvy k dobití nebo přechodu na vyšší edici; zbytek věty zůstane.
+ * Zpráva pro obsluhu: v aplikaci bez výzvy k dobití nebo přechodu na vyšší edici; zbytek věty zůstane.
  * flash() ji volá sama, hlášky u formulářů ji mají přímo u svého textu. Nové znění výzvy patří i sem (hlídá AplikaceObalTest).
  */
 function shop_text(string $text): string
@@ -106,9 +143,12 @@ function shop_blocked(string $path): bool
 {
     return !shop_shown() && $path !== '/admin/predplatne/zrusit-web' && shop_path_in($path, SHOP_PATHS);
 }
-/** Stránka hlavního webu služby, která se v této aplikaci neukáže. */
+/** Stránka hlavního webu služby, která se v této aplikaci neukáže. Registraci otevírá aplikace pro Android v tomtéž prohlížeči: projde, bez cen. */
 function shop_site_blocked(string $path): bool
 {
+    if (app_android() && shop_path_in($path, ['/registrace'])) {
+        return false;
+    }
     return !shop_shown() && (in_array($path, ['/', '/aplikace'], true) || shop_path_in($path, SHOP_SITE_PATHS));
 }
 /** Stránka partnerského portálu, která se v této aplikaci neukáže (platba služby; faktury firmy pro SVJ zůstávají). */
