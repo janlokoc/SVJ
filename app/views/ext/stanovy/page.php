@@ -14,7 +14,7 @@
         <p>Stanovy zřejmě určují, jak se mezi jednotky dělí příspěvky na správu domu. Jiný klíč než podle podílů na společných částech ale může určit jen <strong>prohlášení vlastníka</strong> (§ 1180 odst. 1 občanského zákoníku; Nejvyšší soud, 26 Cdo 2959/2025).</p>
         <p>Pokud se na tom vlastníci dohodli ve stanovách před 1. 7. 2020, pravidlo platí dál jako součást prohlášení. Novější klíč nechte posoudit právníkem.</p>
         <p><small class="muted">Nalezeno: „<?= e($key) ?>“ – zkontrolujte, že jde opravdu o příspěvky na správu domu, ne o zálohy na služby.</small></p>
-        <p><a href="<?= url('/pruvodce/prispevky-na-spravu-domu') ?>">Jak se příspěvky určují</a></p>
+        <p><a href="<?= e(platform_url('/pruvodce/prispevky-na-spravu-domu')) ?>">Jak se příspěvky určují</a></p>
       </section>
     <?php endif ?>
     <form method="get" action="<?= url('/admin/stanovy-rozbor') ?>#usneseni">

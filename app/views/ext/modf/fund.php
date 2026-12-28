@@ -20,7 +20,7 @@ $thisYear = (int) date('Y'); ?>
 
   <?php if (modf_fund_key_warning($s)): ?>
     <div class="callout modf-alert" id="klic-prispevku"><p><strong>Ověřte, že stejnou částku za jednotku určuje prohlášení vlastníka.</strong> Bez toho se do fondu oprav přispívá podle podílů na společných částech (§ 1180 odst. 1 občanského zákoníku). Usnesení shromáždění ani stanovy přijaté po 1. 7. 2020 na to nestačí.</p>
-      <p><a href="#fond">Potvrdit v nastavení fondu</a> · <a href="<?= url('/pruvodce/prispevky-na-spravu-domu') ?>">Jak se příspěvky určují</a></p></div>
+      <p><a href="#fond">Potvrdit v nastavení fondu</a> · <a href="<?= e(platform_url('/pruvodce/prispevky-na-spravu-domu')) ?>">Jak se příspěvky určují</a></p></div>
   <?php endif ?>
 
   <div class="dash-tiles dash-tiles-4">
