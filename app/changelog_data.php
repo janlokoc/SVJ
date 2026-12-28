@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.28.1', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Pojistná částka, klíč příspěvků a evidence tržeb', 'image' => ['novinky/pojistna-castka.jpg', 'Pasport domu: pojistná částka, přepočet podle růstu cen staveb a dotaz pojišťovně.'], 'items' => [
+    ['version' => '2026.12.28.1', 'date' => '2026-12-28', 'title' => 'Pojistná částka, klíč příspěvků a evidence tržeb', 'image' => ['novinky/pojistna-castka.jpg', 'Pasport domu: pojistná částka, přepočet podle růstu cen staveb a dotaz pojišťovně.'], 'items' => [
         ['new', 'Pasport domu spočítá, o kolik pojistná částka zaostala za cenami staveb, a připraví dotaz pojišťovně. Připomene to i před výročím smlouvy (edice Standard).'],
         ['new', 'Plán oprav a Rozbor stanov upozorní, když příspěvky dělí jiný klíč než podíly. Určit ho může jen prohlášení vlastníka.'],
         ['new', 'Nový článek v Průvodci: evidence tržeb od 1. 1. 2027. Příspěvky a zálohy vlastníků se neevidují.'],
