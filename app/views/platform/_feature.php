@@ -5,6 +5,9 @@
 <div class="feature-detail">
   <section><h2>Jaký problém to řeší</h2><p><?= e($d['problem']) ?></p></section>
   <section><h2>Co přesně to bude dělat</h2><ol><?php foreach ($d['how'] as $step): ?><li><?= e($step) ?></li><?php endforeach ?></ol></section>
+  <?php if (!empty($d['links'])): ?>
+  <section><h2>Podívejte se</h2><ul><?php foreach ($d['links'] as $path => $label): ?><li><a href="<?= e(platform_url($path)) ?>"><?= e($label) ?></a></li><?php endforeach ?></ul></section>
+  <?php endif ?>
   <?php if (!empty($d['areas'])): ?>
   <section class="ai-areas"><h2>Kde všude může AI na webu pomoci</h2>
     <p>Umělá inteligence se hodí všude, kde se na webu píše, třídí, hledá nebo shrnuje. Rozhodnutí vždy zůstává na člověku.</p>

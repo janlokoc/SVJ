@@ -730,13 +730,13 @@ function platform_llms_txt(): string
     }
     $out .= '- Placené edice ' . PLAN_TRIAL_DAYS . " dní na zkoušku zdarma. Pomocník s umělou inteligencí je ve všech edicích.\n\n"
         // Stejná tvrzení jako stránka /umela-inteligence; při změně funkcí upravit obojí.
-        . "## Co umí umělá inteligence (AI)\n\nAI připraví návrh, zveřejní nebo odešle ho vždy člověk. Platí se podle spotřeby z předplaceného kreditu (1 kredit = 1 Kč bez DPH) a výbor ji může vypnout celou nebo po částech.\n\n"
-        . "- Co je potřeba: jednou měsíčně napíše výboru, co řešit nejdřív a proč (revize, závady, faktury, smlouvy, lhůty). Toto doporučení kredit nečerpá.\n"
-        . "- Texty z pár poznámek: oznámení, pozvánky, program shromáždění a návrhy usnesení podle pravidel hlasování ze stanov domu.\n"
-        . "- Čtení dokumentů: z protokolu revize navrhne příští termín, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost; dlouhý dokument shrne.\n"
-        . "- Zápis ze schůze: z poznámek nebo přepisu napíše průběh jednání a navrhne úkoly s řešitelem a termínem.\n"
-        . "- Asistent pro obyvatele: odpovídá podle stanov, domovního řádu a údajů vlastního bytu, s odkazem na zdroj; údaje sousedů nedostane.\n"
-        . "- Překlad oznámení do ukrajinštiny, angličtiny nebo vietnamštiny a uhlazení textu hlášení.\n"
+        . "## S čím výboru pomůže umělá inteligence (AI)\n\nAI připraví návrh, zveřejní nebo odešle ho vždy člověk. Platí se podle spotřeby z předplaceného kreditu (1 kredit = 1 Kč bez DPH) a výbor ji může vypnout celou nebo po částech.\n\n"
+        . "- Na něco se zapomene: jednou měsíčně napíše výboru, co řešit nejdřív a proč (revize, závady, faktury, smlouvy, lhůty). Toto doporučení kredit nečerpá.\n"
+        . "- Psaní zabere celý večer: z pár poznámek připraví oznámení, pozvánky, program shromáždění a návrhy usnesení podle pravidel hlasování ze stanov domu.\n"
+        . "- Údaje se opisují z papírů: z protokolu revize navrhne příští termín, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost; dlouhý dokument shrne.\n"
+        . "- Zápis ze schůze nikdo nechce psát: z poznámek nebo přepisu napíše průběh jednání a navrhne úkoly s řešitelem a termínem.\n"
+        . "- Sousedé se ptají pořád na totéž: asistent odpovídá podle stanov, domovního řádu a údajů vlastního bytu, s odkazem na zdroj; údaje sousedů nedostane.\n"
+        . "- Soused nerozumí česky: přeloží oznámení do ukrajinštiny, angličtiny nebo vietnamštiny. Text hlášení umí i uhladit.\n"
         . "- Připojení vlastního asistenta (Claude, ChatGPT) přes MCP server.\n\n## Stránky\n\n";
     foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ: podrobný popis', '/funkce/ai-a-napojeni' => 'AI a napojení na jiné systémy', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/pruvodce' => 'Průvodce pro výbory SVJ', '/bezpecnost' => 'Bezpečnost a data',
         '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
@@ -3031,6 +3031,9 @@ function cert_reminders(): void
  * Edice a ceny jsou předběžné – slouží k tomu, aby zájem odpovídal skutečné nabídce.
  */
 const PLANNED_FEATURES = [
+    // Nejdřív to, co je hotové a čeká jen na zájem (28. 12. 2026).
+    'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'aplikace zdarma ve všech edicích · upozornění do telefonu od edice Standard', 'Mobilní aplikace'],
+    'spolky' => ['Web i pro jiné spolky', 'Honební společenstva, zahrádkářské osady a spolky. Ukázky si můžete prohlédnout už teď.', 'zatím bez ceníku', 'Web pro spolky'],
     'ai-zapis-nahravka' => ['Zápis ze shromáždění z nahrávky', 'Nahrajete zvukový záznam schůze a AI z něj připraví zápis. (Zápis z poznámek a z nahraného přepisu už funguje.)', 'všechny edice · z kreditu služeb', 'Zápis z nahrávky'],
     'sms' => ['SMS upozornění', 'Důležitá oznámení a pozvánky i vlastníkům, kteří nečtou e-mail.', 'z kreditu služeb · 1,50 Kč za SMS, v Premium 100 SMS ročně v ceně', 'SMS upozornění'],
     'katastr' => ['Hlídání změn v katastru', 'Web sám pozná, že se u jednotky změnil vlastník, a upozorní výbor.', 'všechny edice · plánovaný způsob: hlídání zdarma, 120 Kč za výpis jen když u jednotky probíhá řízení · do jeho spuštění 120 Kč za každou kontrolu listu vlastnictví', 'Hlídání katastru'],
@@ -3039,12 +3042,18 @@ const PLANNED_FEATURES = [
     'prihlaseni' => ['Přihlášení přes Google', 'Obyvatelé se přihlásí účtem, který už mají, a nemusí si pamatovat další heslo.', 'všechny edice · v ceně', 'Přihlášení přes Google'],
     'banky-api' => ['Přímé napojení dalších bank', 'Pohyby z účtu u České spořitelny, KB, ČSOB, Raiffeisenbank nebo MONETA se budou stahovat samy, jako dnes u Fio.', 'Premium · v ceně, bez poplatků za platbu', 'Napojení dalších bank'],
     'ocr' => ['Hledání i v naskenovaných dokumentech', 'Web přečte text i z naskenovaných PDF a fotek, takže je najde hledání i AI pomocník.', 'všechny edice · v ceně', 'Hledání ve skenech'],
-    'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'aplikace zdarma ve všech edicích · upozornění do telefonu od edice Standard', 'Mobilní aplikace'],
     // Návrh #21: druhý způsob ověření vedle bankovní identity – až stát ověřování přes svou peněženku otevře i soukromým službám.
     'eudi' => ['Ověření totožnosti občankou v mobilu', 'Hlasující se ověří občanským průkazem v telefonu (eDoklady, evropská peněženka digitální identity) – i bez bankovní identity.', 'edici a cenu upřesníme podle podmínek, za kterých stát ověřování zpřístupní', 'Občanka v mobilu'],
+    // Doplněno 28. 12. 2026: co je rozmyšlené nebo hotové a v oddílu chybělo.
+    'exekuce' => ['Ověření vlastníka v evidenci exekucí', 'Než začnete vymáhat dluh, zjistíte, jestli vlastník nemá exekuce.', 'všechny edice · z kreditu služeb · 99 Kč za dotaz', 'Evidence exekucí'],
+    'datova-schranka' => ['Napojení datové schránky', 'Zprávy z datové schránky společenství na webu domu, s lhůtou, do kdy odpovědět.', 'předběžně Premium · cenu upřesníme', 'Datová schránka'],
+    'spravcovske-programy' => ['Napojení na další programy správců', 'Předpisy a platby z programů DOMUS nebo INTEGRI rovnou u bytu, jako dnes z POHODY.', 'předběžně Premium · cenu upřesníme', 'Programy správců'],
+    'odecty-firem' => ['Odečty stažené od odečtové firmy', 'Web si stavy vodoměrů a měřičů tepla stáhne sám. Dnes je firma musí poslat, nebo je nahrajete ze souboru.', 'edici a cenu upřesníme podle podmínek odečtových firem', 'Odečty od firem'],
+    'sdileni-elektriny' => ['Sdílení elektřiny ze střechy domu', 'Kolik elektřiny ze solárních panelů dostal který byt a kolik ušetřil.', 'edici a cenu upřesníme', 'Sdílení elektřiny'],
+    'prihlaseni-dalsi' => ['Přihlášení přes Apple, Microsoft a Facebook', 'Pro ty, kdo nemají účet Google a nechtějí si pamatovat další heslo.', 'předběžně všechny edice · v ceně', 'Další přihlášení'],
 ];
 /** Které funkce beta programu „připravovanou“ funkci nahrazují: jakmile je některá vidět, mezi připravovanými se už nenabízí. */
-const PLANNED_BETA = ['sms' => ['sms'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence', 'exekuce'], 'bankid' => ['bankid'], 'prihlaseni' => ['sso']];
+const PLANNED_BETA = ['sms' => ['sms'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence'], 'exekuce' => ['exekuce'], 'bankid' => ['bankid'], 'prihlaseni' => ['sso']];
 /**
  * Připravované funkce k zobrazení. Na webu domu bez těch, které dům už vidí v betě nebo spuštěné; na veřejném webu služby
  * ($public) bez těch, které už v betě nebo spuštěné jsou (pro kohokoli).
@@ -3068,6 +3077,7 @@ function planned_features(bool $public = false): array
 /**
  * Podrobný popis připravovaných funkcí pro stránku s detailem:
  * lead = jednou větou, problem = jaký problém řeší, how = co přesně bude dělat, note = cena a omezení.
+ * Nepovinně: state = [štítek místo „zvažujeme“, vysvětlení stavu], links = [cesta na webu služby => text odkazu].
  */
 const PLANNED_DETAILS = [
     'ai-zapis-nahravka' => [
@@ -3129,7 +3139,52 @@ const PLANNED_DETAILS = [
         'problem' => 'Web domu si dnes jde přidat na plochu telefonu a posílá upozornění. Řada lidí ale hledá aplikaci v obchodě a přidání na plochu nezná – a výbor pak vysvětluje postup každému zvlášť.',
         'how' => ['Obyvatelé si aplikaci stáhnou z App Store nebo Google Play.', 'Při prvním spuštění vyberou svůj dům: zadají adresu webu, nebo naskenují QR kód. Pak se přihlásí stejně jako na webu.', 'Upozornění do telefonu chodí přímo z aplikace, pokud je má dům ve své edici (od Standardu).', 'Obsah je stejný jako na webu domu – nic se nevyplňuje dvakrát.'],
         'note' => 'Stažení i používání aplikace je zdarma ve všech edicích; upozornění do telefonu mají domy od edice Standard, stejně jako dnes na webu.',
-        'state' => ['připravené, čeká na obchody', 'Aplikace pro Android i iPhone jsou připravené. V obchodech ještě nejsou: čeká se na vývojářské účty a na schválení Googlem a Applem. Termín proto neslibujeme.'],
+        'state' => ['hotové, čekáme na zájem SVJ', 'Aplikace pro Android i iPhone máme naprogramované. Do obchodů je dáme, až o ně společenství projeví zájem. Před spuštěním je ještě čeká zkouška na různých telefonech a schválení Googlem a Applem, proto termín neslibujeme.'],
+    ],
+    'spolky' => [
+        'lead' => 'Stejný web, jen podle pravidel honebního společenstva, zahrádkářské osady nebo spolku.',
+        'problem' => 'Výbor spolku řeší totéž co výbor SVJ: svolat schůzi, spočítat hlasy, napsat zápis a dát všem vědět. Hlasuje se ale podle jiných pravidel, třeba v honebním společenstvu podle hektarů, a web pro dům na to nestačí.',
+        'how' => ['Web používá názvy a pravidla podle toho, komu slouží: valná hromada, členská schůze, honební starosta.', 'Hlasy spočítá podle členů nebo podle výměry pozemků.', 'Pozvánka, prezence, hlasování a zápis fungují jako u SVJ.', 'Členové najdou na jednom místě oznámení, dokumenty a kontakty.'],
+        'note' => 'Ukázky jsou hotové, web pro spolek ale zatím nejde založit a nemá ceník.',
+        'state' => ['ukázky hotové, čekáme na zájem', 'Ukázky si můžete prohlédnout už teď. Jestli web pro spolky dokončíme, rozhodneme podle zájmu, termín neslibujeme.'],
+        'links' => ['/honebni-spolecenstva' => 'Honební společenstva', '/zahradkarske-osady' => 'Zahrádkářské osady', '/spolky' => 'Spolky'],
+    ],
+    'exekuce' => [
+        'lead' => 'Jedno kliknutí ukáže, jestli má dlužník exekuce a kdo je vede.',
+        'problem' => 'Když vlastník dlouho neplatí zálohy, výbor se rozhoduje, jestli dluh vymáhat. Bez údajů o exekucích neví, kolik dalších věřitelů už na peníze čeká, a může zbytečně platit soud i právníka.',
+        'how' => ['U jednotky s dluhem kliknete na ověření v Centrální evidenci exekucí.', 'Předem uvidíte cenu dotazu a potvrdíte ho.', 'Web ukáže, jestli má vlastník exekuce a u kterých exekutorů.', 'Výsledek vidí jen výbor.'],
+        'note' => 'Platí se z kreditu služeb, 99 Kč bez DPH za dotaz. Když se dotaz nepovede, nic se nestrhne. Výsledek nenahrazuje radu právníka.',
+    ],
+    'datova-schranka' => [
+        'lead' => 'Úřední zprávy uvidí celý výbor, ne jen ten, kdo má přístup do schránky.',
+        'problem' => 'Do datové schránky společenství chodí zprávy od úřadů a soudů, často s krátkou lhůtou. Přístup do ní mívá jeden člověk, a když je na dovolené nebo ve výboru skončí, zpráva zapadne.',
+        'how' => ['Výbor schránku jednou propojí s webem.', 'Nové zprávy se objeví v administraci a výbor dostane upozornění.', 'AI zprávu shrne a navrhne, do kdy a jak odpovědět. Termín potvrdí člověk.', 'Zpráva se uloží do Dokumentů, kde ji uvidí jen výbor.'],
+        'note' => 'Nejdřív musíme ověřit podmínky, za kterých se smí datová schránka propojit s jinou službou, a bezpečné uložení přístupu. Shrnutí od AI by se platilo z kreditu služeb.',
+    ],
+    'spravcovske-programy' => [
+        'lead' => 'Vlastník uvidí předpis záloh a platby, i když je správce vede v jiném programu.',
+        'problem' => 'Správcovská firma vede předpisy a platby ve svém programu a vlastníci k nim nemají přístup. Ptají se proto výboru, výbor se ptá správce a odpověď přijde za několik dní.',
+        'how' => ['Správce z programu předá data webu, u DOMUS (ANASOFT) a INTEGRI G5 bez ručního přepisování.', 'Každý vlastník uvidí jen svůj předpis, platby a nedoplatek.', 'Změny se promítnou při dalším předání dat.'],
+        'note' => 'Napojení na POHODU už funguje a data z ostatních programů jde nahrát v tabulce (CSV). Napište nám, který program používá Váš správce. Podle toho rozhodneme, čím začít.',
+        'links' => ['/funkce#napojeni' => 'S čím je web už napojený'],
+    ],
+    'odecty-firem' => [
+        'lead' => 'Stavy měřidel se na webu objeví samy, bez souborů a bez domlouvání s technikem.',
+        'problem' => 'Web dnes umí odečty přijmout, když je odečtová firma sama pošle, nebo když výbor nahraje soubor. Některé firmy ale data neposílají a výbor je každý měsíc stahuje z jejich portálu.',
+        'how' => ['Výbor na webu vybere odečtovou firmu a jednou povolí přístup k datům domu.', 'Web si každý měsíc stáhne nové stavy.', 'Obyvatelé dostanou informaci o spotřebě a web upozorní na podezřelý odečet, jako dnes.'],
+        'note' => 'Záleží na tom, která firma data takto zpřístupní. Napište nám, která firma odečítá u Vás. Odesílání dat odečtovou firmou a nahrání souboru fungují už dnes.',
+    ],
+    'sdileni-elektriny' => [
+        'lead' => 'Každý byt uvidí, kolik elektřiny ze střechy dostal a kolik tím ušetřil.',
+        'problem' => 'Dům se solárními panely může elektřinu rozdělovat mezi byty. Vlastníci pak chtějí vědět, jestli je rozdělení spravedlivé a jestli se investice vrací, a výbor to počítá v tabulce.',
+        'how' => ['Výbor zapíše zapojené byty a domluvené rozdělení.', 'Nahraje měsíční data o sdílení z Elektroenergetického datového centra.', 'Každý byt uvidí svůj podíl a odhad úspory, výbor přehled za celý dům.', 'O změně rozdělení může dům hlasovat přímo na webu.'],
+        'note' => 'Čekáme na ukázku dat z datového centra. Sdílíte už v domě elektřinu? Ozvěte se nám, pomůžete nám funkci postavit správně.',
+    ],
+    'prihlaseni-dalsi' => [
+        'lead' => 'Přihlášení účtem, který už máte v telefonu nebo v počítači.',
+        'problem' => 'Kdo nemá účet Google, přihlašuje se na web heslem nebo odkazem z e-mailu. Část lidí to odradí a přestanou web používat.',
+        'how' => ['Obyvatel si v Mém účtu jednou propojí svůj účet Apple, Microsoft nebo Facebook.', 'Příště na přihlašovací stránce klepne na jeho tlačítko a je přihlášený.', 'Propojit jde jen účet, který už na webu domu existuje, a propojení jde kdykoli zrušit.'],
+        'note' => 'Všechny edice, v ceně. Které přihlášení přidáme jako první, určí zájem.',
     ],
 ];
 /** Otisk návštěvníka pro počítání unikátních prokliků; mění se každý den a nedá se z něj zjistit adresa. */

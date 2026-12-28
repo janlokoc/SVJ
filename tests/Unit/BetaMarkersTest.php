@@ -116,7 +116,8 @@ final class BetaMarkersTest extends TestCase
         $this->pset('beta_sms', 'beta');
         $this->pset('beta_exekuce', 'beta');
         $this->assertArrayNotHasKey('sms', planned_features(), 'Premium house sees SMS in beta');
-        $this->assertArrayNotHasKey('insolvence', planned_features(), 'exekuce also covers this item');
+        $this->assertArrayNotHasKey('exekuce', planned_features(), 'dům v betě evidenci exekucí už vidí');
+        $this->assertArrayHasKey('insolvence', planned_features(), 'evidence exekucí je samostatná položka');
         $this->assertArrayHasKey('katastr', planned_features());
         $this->assertArrayHasKey('sms', planned_features(true), 'veřejně je beta pořád „připravujeme“');
         $this->pset('beta_sms', 'on');
@@ -128,7 +129,7 @@ final class BetaMarkersTest extends TestCase
 
     public function testPlannedFeaturesWaitingOnOperatorHaveDetails(): void
     {
-        foreach (['prihlaseni', 'banky-api', 'ocr', 'mobilni-aplikace'] as $k) {
+        foreach (['prihlaseni', 'banky-api', 'ocr', 'mobilni-aplikace', 'spolky', 'exekuce', 'datova-schranka', 'spravcovske-programy', 'odecty-firem', 'sdileni-elektriny', 'prihlaseni-dalsi'] as $k) {
             $this->assertArrayHasKey($k, PLANNED_FEATURES, $k);
             $this->assertCount(4, PLANNED_FEATURES[$k], $k);
             foreach (['lead', 'problem', 'how', 'note'] as $part) {
@@ -139,10 +140,35 @@ final class BetaMarkersTest extends TestCase
         $app = PLANNED_DETAILS['mobilni-aplikace'];
         $this->assertStringContainsString('upozornění do telefonu od edice Standard', $price);
         $this->assertSame('standard', PLAN_FEATURES['push'][0], 'upozornění jsou opravdu od edice Standard');
-        $this->assertStringContainsString('čeká se na vývojářské účty', $app['state'][1]);
+        $this->assertSame('hotové, čekáme na zájem SVJ', $app['state'][0], 'rozhodnutí provozovatele 28. 12. 2026');
+        $this->assertStringContainsString('schválení Googlem a Applem', $app['state'][1]);
         $this->assertDoesNotMatchRegularExpression('/20\d\d|brzy|co nejdřív/u', implode(' ', [$app['lead'], $app['problem'], $app['note'], ...$app['how'], ...$app['state']]), 'žádný slib termínu');
+        foreach (['spolky', 'exekuce', 'datova-schranka', 'spravcovske-programy', 'odecty-firem', 'sdileni-elektriny', 'prihlaseni-dalsi'] as $k) {
+            $d = PLANNED_DETAILS[$k];
+            $this->assertDoesNotMatchRegularExpression('/20\d\d|brzy|co nejdřív/u', implode(' ', [...PLANNED_FEATURES[$k], $d['lead'], $d['problem'], $d['note'], ...$d['how'], ...($d['state'] ?? [])]), $k . ': žádný slib termínu');
+        }
+        $this->assertStringContainsString(rej_price('rej_price_exekuce') . ' Kč', PLANNED_FEATURES['exekuce'][2], 'cena jako v ceníku');
         $this->assertSame(['sso'], PLANNED_BETA['prihlaseni'], 'spuštěné přihlášení z Připravujeme zmizí');
         $this->assertStringContainsString('bez poplatků za platbu', PLANNED_FEATURES['banky-api'][2]);
         $this->assertCount(1, array_filter(PLANNED_FEATURES, fn($f) => str_contains($f[0], 'bankov')), 'bankovní identita jen jednou');
+    }
+
+    /** Jiné spolky (28. 12. 2026): položka vede na všechny stránky oborů a neslibuje, že web jde založit. */
+    public function testOtherAssociationsLinkToTheirPages(): void
+    {
+        $this->assertEqualsCanonicalizing(array_column(OBORY, 'path'), array_keys(PLANNED_DETAILS['spolky']['links']));
+        $this->assertStringContainsString('zatím nejde založit', PLANNED_DETAILS['spolky']['note']);
+        $key = 'spolky';
+        $back = '/cenik';
+        $notifyUrl = '/zajem';
+        $notified = false;
+        $askEmail = false;
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/platform/_feature.php';
+        $html = (string) ob_get_clean();
+        foreach (OBORY as $o) {
+            $this->assertStringContainsString('href="' . e(platform_url($o['path'])) . '"', $html);
+        }
+        $this->assertStringContainsString('ukázky hotové, čekáme na zájem', $html);
     }
 }
