@@ -12,11 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.29.2', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Odstávky hostingu vedle servisního okna', 'items' => [
+    ['version' => '2026.12.28.10', 'date' => '2026-12-28', 'title' => 'Odstávky hostingu vedle servisního okna', 'items' => [
         ['fix', 'Některé noční odstávky serveru web neukázal, protože je hosting ohlásil hromadně pro víc serverů. Teď je pozná a předem na ně upozorní pruhem na všech stránkách.'],
         ['fix', 'Stránka Stav služby uvádí ohlášenou odstávku hostingu hned v části Servisní okno, i s tím, kdy bude.'],
     ]],
-    ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Přesnější čísla na stránce Stav služby', 'items' => [
+    ['version' => '2026.12.28.9', 'date' => '2026-12-28', 'title' => 'Přesnější čísla na stránce Stav služby', 'items' => [
         ['fix', 'Dostupnost měříme od 4. 12. 2026, ale stránka Stav služby počítala i dny předtím, a proto ukazovala o něco lepší čísla. Teď počítá jen dobu, kdy měření opravdu běželo. Údaj za 90 dní se objeví, až bude měření 90 dní běžet.'],
     ]],
     ['version' => '2026.12.28.8', 'date' => '2026-12-28', 'title' => 'Korespondenční adresy vlastníků', 'image' => ['novinky/korespondencni-adresy.jpg', 'Přehled vlastníků: kolik jich nemá korespondenční adresu a kam komu psát.'], 'items' => [
