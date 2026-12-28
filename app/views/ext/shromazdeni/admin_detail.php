@@ -100,16 +100,9 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
         if ($o['meta']['notice_date'] !== '') {
             $mailText .= 'Vyvěšeno / doručeno ' . cz_date($o['meta']['notice_date']) . ($o['meta']['notice_how'] !== '' ? ' (' . $o['meta']['notice_how'] . ')' : '') . '. ';
         }
-        // Dopisy poštou (app/ext/dopisy_lib.php): jednotka, které dopis odešel, už mezi chybějící nepatří.
-        $post = beta_visible('dopisy') && $ev['event_date'] > date('Y-m-d');
-        if ($post && ($byPost = dopisy_by_unit('pozvanka', $id))) {
-            $mailText .= dopisy_summary('pozvanka', $id);
-            $reach['missing'] = array_values(array_filter($reach['missing'], fn($u) => ($byPost[(int) $u['id']]['status'] ?? '') !== 'sent'));
-            $gap = $reach['missing'] && $o['meta']['notice_date'] === '';
-        }
         $step($n['sent'] !== '' && !$gap, 'Pozvánka', e(trim($mailText)) ?: 'Pozvánku pošlete e-mailem všem vlastníkům a vyvěste v domě. E-mail se předvyplní z údajů shromáždění a obsahuje odkaz na přihlášku.',
-            [['Poslat pozvánku e-mailem', '/admin/zpravy/nova?termin=' . $id], ['Program k vyvěšení (tisk)', $t . '/podklady?cast[]=program'], ...($post ? [['Poslat dopisem', '/admin/dopisy/pozvanka/' . $id]] : [])],
-            $gap ? e(rcpt_no_email_text($reach['missing'])) . ' – ' . ($post ? 'těmto vlastníkům pozvánku pošlete dopisem, nebo ji doručte jinak a doručení zapište níže.' : 'těmto vlastníkům pozvánku vytiskněte a doručte jinak a doručení zapište níže.') : '', 'pozvanka');
+            [['Poslat pozvánku e-mailem', '/admin/zpravy/nova?termin=' . $id], ['Program k vyvěšení (tisk)', $t . '/podklady?cast[]=program']],
+            $gap ? e(rcpt_no_email_text($reach['missing'])) . ' – těmto vlastníkům pozvánku vytiskněte a doručte jinak a doručení zapište níže.' : '', 'pozvanka');
         $step($n['ok'] === true && !$gap, 'Lhůta ' . $n['need'] . ' dní',
             'Pozvánku je třeba rozeslat nejméně ' . $n['need'] . ' dní přede dnem konání (lhůta podle stanov nastavená v <a href="' . e(url('/admin/shromazdeni/' . $id . '/svolat/1')) . '">průvodci svoláním</a>) – nejpozději <strong>' . cz_date($n['deadline'], true) . '</strong>. Když stanovy lhůtu neurčují, platí ' . SVOLANI_LAW_DAYS . ' dní.'
             . ($n['ok'] === true ? ' Pozvánka odešla ' . $n['days'] . ' dní předem' . ($gap ? ', e-mailem ale jen ' . $toUnits : '') . '.' : ''),

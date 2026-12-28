@@ -288,7 +288,6 @@ const BETA_FEATURES = [
     'exekuce' => ['Lustrace v Centrální evidenci exekucí (placené)', '/admin/rejstriky/exekuce', ''],
     'sso' => ['Přihlášení přes Google', '/muj-ucet#sso', ''],
     'bankid' => ['Hlasování s ověřením přes Bank iD (per rollam)', '/admin/hlasovani', ''],
-    'dopisy' => ['Dopisy poštou vlastníkům bez e-mailu', '/admin/dopisy', '', 'off'],   // DopisOnline České pošty, placené z kreditu
     // 4. položka = výchozí stav, dokud ho provozovatel v konzoli nezmění (jinak vypnuto).
     'ai-faktury' => ['AI vytěžování faktur (Výdaje)', '/admin/vydaje/nova', '', 'beta'],
 ];
@@ -327,7 +326,6 @@ function beta_ready(string $key): bool
         'exekuce' => function_exists('rej_cee_configured') && rej_cee_configured(),
         'sso' => function_exists('sso_configured') && sso_configured() !== [],
         'bankid' => function_exists('bankid_config') && bankid_config() !== null,
-        'dopisy' => function_exists('dopis_service_ready') && dopis_service_ready(),
         default => true,
     };
 }
@@ -339,7 +337,7 @@ function beta_ready(string $key): bool
 function credit_services_live(bool $short = false): array
 {
     $out = [$short ? 'AI' : 'AI pomocník a asistent', 'překlad oznámení'];
-    foreach (['sms' => ['SMS', 'SMS'], 'katastr' => ['katastr', 'kontrola katastru'], 'dopisy' => ['dopisy', 'dopisy poštou']] as $key => [$s, $long]) {
+    foreach (['sms' => ['SMS', 'SMS'], 'katastr' => ['katastr', 'kontrola katastru']] as $key => [$s, $long]) {
         if (beta_stage($key) === 'on' && beta_ready($key)) {
             $out[] = $short ? $s : $long;
         }
