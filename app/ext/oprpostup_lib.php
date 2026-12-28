@@ -155,24 +155,29 @@ function opr_to_assembly(array $r, int $eventId, string $motion): ?string
         return implode(' ', $err);
     }
     opr_steps_set((int) $r['id'], ['event_id' => $eventId, 'motion' => $motion, 'approved_on' => '']);
+    opr_links_set((int) $r['id'], ['poll_id' => 0]);   // platí poslední zvolená cesta, ne dřívější hlasování mimo zasedání
     return null;
 }
-/** Výsledek hlasování o opravě: ['state' => '' | 'ceka' | 'ano' | 'ne', 'date', 'event' => řádek termínu nebo null]. Zapsané datum schválení má přednost. */
+/** Výsledek hlasování o opravě: ['state' => '' | 'ceka' | 'ano' | 'ne', 'date', 'event' => řádek termínu nebo null, 'poll' => hlasování mimo zasedání nebo null]. Zapsané datum schválení má přednost. */
 function opr_approval(array $s): array
 {
     $ev = (int) $s['event_id'] ? one('SELECT * FROM events WHERE id = ?', [(int) $s['event_id']]) : null;
+    $vote = opr_poll_result((int) opr_links((int) $s['repair_id'])['poll_id']);
     if ($s['approved_on'] !== '') {
-        return ['state' => 'ano', 'date' => $s['approved_on'], 'event' => $ev];
+        return ['state' => 'ano', 'date' => $s['approved_on'], 'event' => $ev, 'poll' => $vote['poll'] ?? null];
+    }
+    if ($vote) {
+        return ['event' => null] + $vote;
     }
     if (!$ev) {
-        return ['state' => '', 'date' => '', 'event' => null];
+        return ['state' => '', 'date' => '', 'event' => null, 'poll' => null];
     }
     foreach (assembly_results((int) $ev['id'])['motions'] as $m) {
         if ($m['title'] === $s['motion']) {
-            return ['state' => $m['passed'] ? 'ano' : 'ne', 'date' => (string) $ev['event_date'], 'event' => $ev];
+            return ['state' => $m['passed'] ? 'ano' : 'ne', 'date' => (string) $ev['event_date'], 'event' => $ev, 'poll' => null];
         }
     }
-    return ['state' => 'ceka', 'date' => (string) $ev['event_date'], 'event' => $ev];
+    return ['state' => 'ceka', 'date' => (string) $ev['event_date'], 'event' => $ev, 'poll' => null];
 }
 
 // ---------- Převzetí a záruka ----------
@@ -281,12 +286,13 @@ function opr_postup(array $r, array $o, array $choice, array $s, array $dec, arr
 
     if ($dec['who'] === 'shromazdeni') {
         $ev = $app['event'] ? $app['event']['title'] . ' ' . cz_date((string) $app['event']['event_date']) : '';
+        $vote = $app['poll'] ?? null;
         $old = $done && $app['state'] === '';   // hotová oprava z doby před tímto postupem: nevyčítat, jen uvést
         $add('shromazdeni', 'Schválení shromážděním', $app['state'] === 'ano' || $old, $old ? 'Schválení není zapsané.' : match ($app['state']) {
             'ano' => 'Schváleno ' . cz_date($app['date']) . '.',
-            'ne' => 'Na shromáždění návrh neprošel (' . $ev . ').',
-            'ceka' => $app['date'] < $today ? 'Shromáždění už bylo (' . $ev . '). Zapište, jak hlasování dopadlo.' : 'Je v programu: ' . $ev . '.',
-            default => 'Zařaďte opravu do programu shromáždění.',
+            'ne' => $vote ? 'V hlasování mimo zasedání návrh neprošel (skončilo ' . cz_date($app['date']) . ').' : 'Na shromáždění návrh neprošel (' . $ev . ').',
+            'ceka' => $vote && !(int) $vote['published'] ? 'Hlasování mimo zasedání je připravené, ale ještě není spuštěné.' : ($vote ? 'Hlasuje se mimo zasedání do ' . cz_date($app['date']) . '. Výsledek web převezme sám.' : ($app['date'] < $today ? 'Shromáždění už bylo (' . $ev . '). Zapište, jak hlasování dopadlo.' : 'Je v programu: ' . $ev . '.')),
+            default => 'Zařaďte opravu do programu shromáždění, nebo nechte hlasovat mimo zasedání.',
         } . ($ordered && $app['state'] !== 'ano' ? ' Oprava už je objednaná, schválení ale není zapsané.' : ''), $app['state'] === 'ne' || ($ordered && !$old && $app['state'] !== 'ano'));
     }
     $add('objednani', 'Smlouva a objednání', $ordered, $r['ordered_on'] !== '' ? 'Objednáno ' . cz_date($r['ordered_on']) . '.' : ($ordered ? 'Objednáno.' : 'Uzavřete písemnou smlouvu a nahrajte ji do příloh.'));
@@ -320,7 +326,8 @@ function opr_postup_data(array $r, array $offers, array $choice): array
     $app = opr_approval($s);
     $defects = opr_defects($id);
     $reads = opr_read_by_offer($id);
-    return ['s' => $s, 'dec' => $dec, 'app' => $app, 'defects' => $defects, 'steps' => opr_postup($r, $offers, $choice, $s, $dec, $app, $defects, $amount), 'reads' => $reads,
+    $links = opr_links($id);
+    return ['links' => $links, 'survey' => opr_survey($links['survey_id']), 's' => $s, 'dec' => $dec, 'app' => $app, 'defects' => $defects, 'steps' => opr_postup($r, $offers, $choice, $s, $dec, $app, $defects, $amount), 'reads' => $reads,
         'compare' => opr_compare($r, $choice, $offers, $reads), 'docs' => opr_reads($id)];
 }
 /** Předvyplněná aktualita pro obyvatele k opravě (nadpis, text); bez cen, ty si výbor doplní sám. */
@@ -339,6 +346,9 @@ function opr_news(int $repairId): array
             $deadline = $o['chosen'] ? (string) $o['deadline'] : $deadline;
         }
         $body = 'V domě nás čeká oprava „' . $r['title'] . '“' . ($firm !== '' ? ', provede ji firma ' . $firm : '') . ".\n\nZačátek prací: [doplnit]\nPředpokládané dokončení: " . ($deadline !== '' ? cz_date($deadline) : '[doplnit]') . "\nCo to pro Vás znamená: [doplnit, třeba hluk, omezený vstup, odstávka vody]\n\nS dotazy se obraťte na výbor.";
+    }
+    if (opr_links($repairId)['shown']) {
+        $body .= "\n\nJak oprava postupuje, najdete po přihlášení na webu: " . absolute_url('/opravy');
     }
     return ['title' => mb_substr($r['title'], 0, 180), 'body' => $body, 'visibility' => 'residents'];
 }

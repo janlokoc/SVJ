@@ -392,6 +392,12 @@ $pollForm = function (int $id = 0) {
         unset($pre['items']);
         $poll = array_merge($poll, $pre);
     }
+    $repair = !$id && function_exists('opr_from_query') ? opr_from_query() : null;   // „Hlasovat mimo zasedání“ ze stránky opravy
+    if ($repair && $GLOBALS['METHOD'] === 'GET') {
+        $pre = opr_poll_prefill($repair);
+        $itemsText = $pre['items'];
+        $poll = array_merge($poll, ['title' => $pre['title'], 'body' => $pre['body']]);
+    }
     $errors = [];
     $sharesBlock = !$id && !shares_ready();
     if ($GLOBALS['METHOD'] === 'POST' && $sharesBlock) {
@@ -416,6 +422,9 @@ $pollForm = function (int $id = 0) {
         if (!$hasVotes && !$questions) {
             $errors[] = 'Napište alespoň jeden bod, o kterém se hlasuje.';
         }
+        if ($repair && ($unfilled = opr_poll_unfilled($poll['title'], $poll['body'], ...$questions)) !== '') {
+            $errors[] = $unfilled;
+        }
         if ($poll['event_id'] && !val('SELECT 1 FROM events WHERE id = ?', [$poll['event_id']])) {
             $poll['event_id'] = null;
         }
@@ -434,6 +443,7 @@ $pollForm = function (int $id = 0) {
                 }
             }
             $created = !$poll['id'];
+            $repair && opr_poll_link((int) $repair['id'], $id);
             $created || flash('Hlasování bylo uloženo.');
             function_exists('rollam_poll_saved') && rollam_poll_saved($id);   // modul B: ověření hlasu
             // Nové hlasování se zaškrtnutým „Oznámit e-mailem“: spuštění i oznámení jedním krokem, stejnou cestou jako aktualita.
