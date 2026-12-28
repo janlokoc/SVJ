@@ -1800,7 +1800,7 @@ return [
     'Autor' => 'Tác giả',
     'Píše Vám' => 'Người nhắn tin cho bạn',
     '. Hlášení dostanou správci webu Vašeho domu a uvidí u něj Vaše jméno. Nahlášenému ho web neukáže.' => '. Báo cáo được gửi tới quản trị viên trang web của tòa nhà và họ sẽ thấy tên bạn. Trang web không hiển thị tên bạn cho người bị báo cáo.',
-    'Jde o člena výboru, kontrolní komise nebo správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s nimi,' => 'Đây là thành viên ban quản trị, ban kiểm soát hoặc quản trị viên trang web nên người đó cũng có thể đọc báo cáo. Nếu bạn không muốn giải quyết với họ,',
+    'Jde o správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s ním,' => 'Đây là quản trị viên trang web nên người đó cũng có thể đọc báo cáo. Nếu bạn không muốn giải quyết với người đó,',
     'napište provozovateli služby' => 'hãy viết cho nhà cung cấp dịch vụ',
     'S hlášením uvidí správci webu {}:' => 'Cùng với báo cáo, quản trị viên sẽ thấy {}:',
     'S hlášením uvidí správci webu tuto zprávu:' => 'Cùng với báo cáo, quản trị viên sẽ thấy tin nhắn này:',

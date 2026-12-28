@@ -1800,7 +1800,7 @@ return [
     'Autor' => 'Autor príspevku',
     'Píše Vám' => 'Píše Vám človek',
     '. Hlášení dostanou správci webu Vašeho domu a uvidí u něj Vaše jméno. Nahlášenému ho web neukáže.' => '. Hlásenie dostanú správcovia webu Vášho domu a uvidia pri ňom Vaše meno. Nahlásenému ho web neukáže.',
-    'Jde o člena výboru, kontrolní komise nebo správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s nimi,' => 'Ide o člena výboru, kontrolnej komisie alebo správcu webu, hlásenie teda môže čítať aj on. Ak to nechcete riešiť s nimi,',
+    'Jde o správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s ním,' => 'Ide o správcu webu, hlásenie teda môže čítať aj on. Ak to nechcete riešiť s ním,',
     'napište provozovateli služby' => 'napíšte prevádzkovateľovi služby',
     'S hlášením uvidí správci webu {}:' => 'S hlásením uvidia správcovia webu {}:',
     'S hlášením uvidí správci webu tuto zprávu:' => 'S hlásením uvidia správcovia webu túto správu:',
