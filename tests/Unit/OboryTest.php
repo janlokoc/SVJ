@@ -252,4 +252,38 @@ final class OboryTest extends TestCase
         $this->assertSame(310, obor_quorum_votes('honebni', 620));
         $this->assertSame([201, 300, 311, 465], [obor_votes_needed(400), obor_votes_needed(400, true), obor_votes_needed(620), obor_votes_needed(620, true)]);
     }
+
+    /** Články pro zahrádkáře a spolky: lhůty a většiny ze zákona a příklady, které musí vyjít. */
+    public function testGardenAndClubArticlesMatchLaw(): void
+    {
+        $facts = [
+            'voda-a-elektrina-v-osade' => ['zahradky', ['§ 17 odst. 8', '30 m³ za rok', '§ 19 odst. 7', '§ 28 odst. 1 písm. g)', '28 016 Kč', '1 904 Kč', '183,60 Kč', '863,60 Kč', '145,92 Kč', '875,50 Kč']],
+            'pacht-pozemku-od-obce' => ['zahradky', ['10 let', '2 roky', 'nejméně 15 dnů', 'nejméně 3 měsíce předem', '6 měsíců', '§ 6 odst. 6', '§ 9 odst. 2']],
+            'schuze-zahradkaru' => ['zahradky', ['má jeden hlas', '30 dnů předem', 'nejméně třetina členů', '>25<', '>16<', 'do 4. dubna', '1. května']],
+            'svolani-clenske-schuze' => ['spolek', ['nejméně 30 dnů předem', 'třetina členů', 'alespoň 31 členů', 'rozhodne 16', '18. února 2027', '4. dubna 2027', '19. dubna 2027', '1. května 2027']],
+            'zapis-z-clenske-schuze' => ['spolek', ['do 30 dnů', '§ 254 odst. 2', '§ 158a odst. 1', '3 měsíce', '34 z 60 členů']],
+            'seznam-clenu-spolku' => ['spolek', ['§ 236 odst. 1', '§ 236 odst. 2', '§ 236 odst. 3', 'neúplný']],
+        ];
+        foreach ($facts as $slug => [$kind, $needles]) {
+            $this->assertSame($kind, pruvodce_obor($slug));
+            $body = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/pruvodce/' . $slug . '.php');
+            foreach ($needles as $needle) {
+                $this->assertStringContainsString($needle, $body, $slug);
+            }
+            preg_match_all("~url\\('/pruvodce/([a-z-]+)'\\)~", $body, $m);
+            foreach ($m[1] as $linked) {
+                $this->assertSame($kind, pruvodce_obor($linked), $slug . ' odkazuje na článek jiného oboru');
+            }
+        }
+        // Voda: 412 m³ po 68 Kč, na parcelách 384 m³, 40 parcel.
+        $this->assertSame([28016, 1904], [412 * 68, (412 - 384) * 68]);
+        $this->assertSame([183.6, 863.6], [round(2 * 68 + 1904 / 40, 2), round(12 * 68 + 1904 / 40, 2)]);
+        $this->assertSame([145.92, 875.5], [round(2 * 28016 / 384, 2), round(12 * 28016 / 384, 2)]);
+        // Účast a většina.
+        $this->assertSame([25, 16], [obor_quorum_votes('zahradky', 48), (int) ceil(48 / 3)]);
+        $this->assertSame([31, 16], [obor_quorum_votes('spolek', 60), obor_votes_needed(31)]);
+        // Lhůty kolem schůze 20. března 2027.
+        $this->assertSame(['2027-02-18', '2027-03-20', '2027-04-19'], array_column(obor_meeting_deadlines('spolek', '2027-03-20'), 0));
+        $this->assertSame(['2027-04-04', '2027-05-01'], [date('Y-m-d', strtotime('2027-03-20 +15 days')), date('Y-m-d', strtotime('2027-03-20 +6 weeks'))]);
+    }
 }

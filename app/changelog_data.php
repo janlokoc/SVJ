@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.28.3', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Články pro zahrádkáře a spolky', 'image' => ['novinky/clanky-zahradkari.jpg', 'Stránka pro zahrádkářské osady: seznam tří článků s fotkami.'], 'items' => [
+        ['new', 'Zahrádkářské osady mají tři vlastní články: rozdělení vody a elektřiny, pacht pozemku od obce a členská schůze.'],
+        ['new', 'Spolky mají také tři: svolání členské schůze, zápis se vzorem a seznam členů.'],
+    ]],
     ['version' => '2026.12.28.2', 'date' => '2026-12-28', 'title' => 'Velká oprava od odhadu po záruku', 'image' => ['help/oprava-1-postup.jpg', 'Postup opravy: hotové kroky, krok na řadě a kdo o opravě rozhoduje.'], 'items' => [
         ['new', 'U každé opravy vidíte, co je hotové a co je na řadě. Web z ceny a počtu jednotek spočítá, jestli smí rozhodnout výbor, nebo musí shromáždění.'],
         ['new', 'Nahrajte nabídky firem najednou. AI z nich opíše cenu, termín, záruku a co v ceně není, Vy údaje zkontrolujete a uložíte. Platí se z kreditu služeb.'],
