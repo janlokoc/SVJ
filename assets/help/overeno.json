@@ -487,12 +487,13 @@
   },
   "dopisy-postou": {
     "date": "2026-12-28",
-    "checks": 22,
+    "checks": 28,
     "steps": [
       "Od shromáždění vede tlačítko Poslat dopisem. Web vybral jednotky bez e-mailu, předvyplnil adresu z evidence a u neúplné řekl, co chybí. Text pozvánky je upravený pro papír.",
-      "Souhrn ukázal adresy na obálkách a cenu 2 × 95 Kč. Do potvrzení se nic neodeslalo ani nestrhlo, tlačítko Upravit vrátilo vyplněný formulář.",
-      "Pošta převzala dva doporučené dopisy, z kreditu se strhlo 190 Kč. Na webu je den předání, podací číslo, podací lístek i samotný dopis; shromáždění o dopisech ví a podruhé je samo nenabízí.",
-      "U vyúčtování je předvybraný doporučený dopis. Dopis, který pošta odmítla, web nahlásil i s důvodem a jeho cenu vrátil do kreditu."
+      "Souhrn ukázal adresy na obálkách a obsah obálky (dopis, vlastní PDF, plná moc) a cenu 2 × 101 Kč. Do potvrzení se nic neodeslalo ani nestrhlo, tlačítko Upravit vrátilo vyplněný formulář.",
+      "Pošta převzala dva doporučené dopisy, z kreditu se strhlo 202 Kč. Na webu je den předání, podací číslo, podací lístek i samotný dopis; shromáždění o dopisech ví a podruhé je samo nenabízí.",
+      "U vyúčtování je předvybraný doporučený dopis. Dopis, který pošta odmítla, web nahlásil i s důvodem a jeho cenu vrátil do kreditu.",
+      "Předloha revize předvyplnila text a s nedoplněným místem ji web nepustil. Hotové PDF jde poslat i bez textu z webu."
     ],
     "note": "Místo České pošty odpovídá místní server ve tvaru odpovědí jejího zkušebního prostředí. Skutečný tisk, doručení a účet u pošty tím ověřené nejsou. Odkaz na sledování zásilky vede na web pošty, běh ho neotevírá."
   }

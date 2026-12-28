@@ -36,11 +36,7 @@ final class DopisyTest extends TestCase
     protected function tearDown(): void
     {
         dopis_transport(null, true);
-        foreach (all("SELECT files FROM letters WHERE kind = 'pozvanka'") as $l) {
-            foreach (json_decode($l['files'], true) as $f) {
-                @unlink(UPLOAD_DIR . '/' . $f);
-            }
-        }
+        array_map('unlink', glob(UPLOAD_DIR . '/dopis-*.pdf') ?: []);
         q('DELETE FROM letters');
         q('DELETE FROM events WHERE id = ?', [$this->event]);
         q('UPDATE units SET owner_contact = ?, owner_note = ? WHERE id = ?', [...$this->contact, $this->unit]);
@@ -309,5 +305,103 @@ final class DopisyTest extends TestCase
         $this->assertFileDoesNotExist($file);
         q("DELETE FROM settings WHERE `key` = 'dopisy_used'");
         setting('__reset');
+    }
+    /** Vlastní PDF jako po nahrání: [soubor => ['name', 'sheets']]. */
+    private function upload(int $lines = 5, string $name = 'pozvanka-druzstva.pdf'): array
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'dop');
+        file_put_contents($tmp, dopis_letter_pdf('Příloha', str_repeat("řádek\n", $lines))->output());
+        $r = dopis_attachment_store($tmp, $name, 'rename');
+        $this->assertIsArray($r);
+        return [$r['file'] => ['name' => $r['name'], 'sheets' => $r['sheets']]];
+    }
+    public function testOwnPdfAndProxyGoInOneEnvelope(): void
+    {
+        $this->credit();
+        $up = $this->upload(120);
+        $file = array_key_first($up);
+        $src = dopisy_source('pozvanka', $this->event, true);
+        $in = ['konec' => '1', 'type' => 'obyc', 'body' => 'Zveme Vás.', 'proxy' => '1', 'att' => [$file, 'dopis-cizi.pdf', '../../config.php'],
+            'r' => [$this->unit . '-0' => ['on' => '1', 'name' => 'Jan Vzorový', 'street' => 'Zkušební 5', 'city' => '602 00 Brno']]];
+        [$errors, $d] = dopisy_draft($src, $in, $up);
+        $this->assertSame([[], 1, 4, 3900 + 3 * 300], [$errors, count($d['attach']), $d['letters'][0]['sheets'], $d['total_h']], 'dopis 1, příloha 2 listy, plná moc 1; cizí soubor se nepřiloží');
+        $this->assertNull(dopisy_queue($d, 1));
+        $files = json_decode($this->letter()['files'], true);
+        $this->assertSame([3, $file], [count($files), $files[1]]);
+        $this->post(self::ok());
+        dopisy_run();
+        $this->assertSame(3, substr_count($this->calls[0]['body'], '<dataSoubor>'));
+        [$errors, $d] = dopisy_draft($src, ['body' => '', 'proxy' => ''] + $in, $up);
+        $this->assertSame([[], null, 2], [$errors, $d['body'], $d['letters'][0]['sheets']], 'hotové PDF jde poslat bez textu z webu');
+        [$errors] = dopisy_draft($src, ['body' => '', 'att' => []] + $in, $up);
+        $this->assertStringContainsString('vlastní PDF', implode(' ', $errors));
+        $big = $this->upload(800);
+        $this->assertStringContainsString('nejvýš 8', implode(' ', dopisy_draft($src, ['att' => array_keys($big)] + $in, $big)[0]));
+        @unlink(UPLOAD_DIR . '/' . $file);
+        $before = credit_balance_h(TENANT);
+        $this->assertNotNull(dopisy_queue(dopisy_draft($src, $in, $up)[1], 1), 'chybějící příloha dopis zastaví');
+        $this->assertSame($before, credit_balance_h(TENANT));
+    }
+    public function testOwnLetterAndTemplates(): void
+    {
+        $src = dopisy_source('vlastni', 0, true);
+        $this->assertNull(dopisy_source('vlastni', 5));
+        $row = [$this->unit . '-0' => ['on' => '1', 'name' => 'Jan Vzorový', 'street' => 'Zkušební 5', 'city' => '602 00 Brno']];
+        [$errors, $d] = dopisy_draft($src, ['konec' => '1', 'subject' => 'Odečty', 'body' => 'Text', 'proxy' => '1', 'settlement' => '1', 'r' => $row]);
+        $this->assertSame([[], 'Odečty', false, null], [$errors, $d['subject'], $d['proxy'], $d['settlement']]);
+        $this->assertStringContainsString('předmět', implode(' ', dopisy_draft($src, ['konec' => '1', 'body' => 'Text', 'r' => $row])[0]));
+        foreach (DOPIS_TEMPLATES as [$name, $subject, $body]) {
+            $this->assertStringContainsString('[doplnit', implode(' ', dopisy_draft($src, ['konec' => '1', 'subject' => $subject, 'body' => $body, 'r' => $row])[0]), $name);
+        }
+    }
+    public function testInviteWithSettlementCountsForBoth(): void
+    {
+        modf_ready();
+        q("INSERT INTO modf_settlements (title, period_from, period_to, published_at, delivery_date, note, created_at) VALUES ('Vyúčtování s pozvánkou', '2025-01-01', '2025-12-31', '2099-01-02', '2099-01-02', '', '2099-01-01')");
+        $sid = (int) db()->lastInsertId();
+        $file = 'vyuctovani-test-' . bin2hex(random_bytes(4)) . '.pdf';
+        file_put_contents(UPLOAD_DIR . '/' . $file, dopis_letter_pdf('Vyúčtování', 'řádek')->output());
+        try {
+            q('INSERT INTO modf_settlement_items (settlement_id, unit_id, filename, original_name, size, uploaded_at) VALUES (?,?,?,?,?,?)', [$sid, $this->unit, $file, 'a.pdf', 1, '2026-01-01']);
+            $this->assertContains($sid, array_map('intval', array_column(dopis_settlement_choices(), 'id')));
+            $this->credit();
+            $other = (int) all_units()[1]['id'];
+            $row = ['on' => '1', 'name' => 'Jan Vzorový', 'street' => 'Zkušební 5', 'city' => '602 00 Brno'];
+            [$errors, $d] = dopisy_draft(dopisy_source('pozvanka', $this->event, true), ['konec' => '1', 'type' => 'dop', 'body' => 'Zveme Vás.', 'settlement' => (string) $sid, 'r' => [$this->unit . '-0' => $row, $other . '-0' => $row]]);
+            $this->assertSame([[], [2, 1], [false, true]], [$errors, array_column($d['letters'], 'sheets'), array_column($d['letters'], 'no_settlement')]);
+            $this->assertNull(dopisy_queue($d, 1));
+            $this->assertSame([$this->unit], array_keys(dopisy_by_unit('vyuctovani', $sid)), 'vyúčtování má jen jednotka, která ho v obálce dostala');
+            $this->assertCount(2, dopisy_by_unit('pozvanka', $this->event));
+            $l = one('SELECT files FROM letters WHERE unit_id = ?', [$other]);
+            $this->assertStringNotContainsString($file, $l['files'], 'cizí vyúčtování se do obálky nedostane');
+            q('UPDATE letters SET created_at = ?', [date('Y-m-d H:i:s', strtotime('-5 years'))]);
+            $this->set('dopisy_used', '1');
+            q("UPDATE letters SET status = 'sent'");
+            dopisy_daily();
+            $this->assertFileExists(UPLOAD_DIR . '/' . $file, 'soubor vyúčtování úklid dopisů nemaže');
+        } finally {
+            q("DELETE FROM settings WHERE `key` = 'dopisy_used'");
+            q('DELETE FROM modf_settlement_items WHERE settlement_id = ?', [$sid]);
+            q('DELETE FROM modf_settlements WHERE id = ?', [$sid]);
+            @unlink(UPLOAD_DIR . '/' . $file);
+        }
+    }
+    public function testAttachmentChecksAndCleanup(): void
+    {
+        $tmp = tempnam(sys_get_temp_dir(), 'dop');
+        file_put_contents($tmp, 'není pdf');
+        $this->assertIsString(dopis_attachment_store($tmp, 'dopis.docx', 'rename'));
+        $this->assertIsString(dopis_attachment_store($tmp, 'dopis.pdf', 'rename'));
+        @unlink($tmp);
+        $page = fn(string $box) => "%PDF-1.4\n1 0 obj << /Type /Page /MediaBox [$box] >> endobj";
+        $this->assertSame(['', ''], [dopis_pdf_error($page('0 0 595.28 841.89')), dopis_pdf_error($page('0 0 842 595'))]);
+        $this->assertStringContainsString('A4', dopis_pdf_error($page('0 0 612 1008')));
+        $this->assertSame(1, dopis_proxy_pdf(one('SELECT * FROM events WHERE id = ?', [$this->event]))->pageCount());
+        $file = UPLOAD_DIR . '/' . array_key_first($this->upload());
+        dopisy_files_cleanup();
+        $this->assertFileExists($file);
+        touch($file, time() - 3 * 86400);
+        dopisy_files_cleanup();
+        $this->assertFileDoesNotExist($file, 'soubor z nedokončeného formuláře');
     }
 }

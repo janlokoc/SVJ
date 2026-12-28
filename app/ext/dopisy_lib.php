@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * Papírové dopisy vlastníkům (funkce 'dopisy', výchozí stav vypnuto) přes DopisOnline České pošty: pošta dopis vytiskne,
- * vloží do obálky a doručí. Dům je posílá u pozvánky na shromáždění a u vyúčtování vlastníkům bez e-mailu.
+ * vloží do obálky a doručí. Dům je posílá u pozvánky na shromáždění, u vyúčtování nebo jako vlastní dopis vlastníkům bez e-mailu.
+ * V jedné obálce může být text z webu, vlastní PDF výboru, plná moc a u pozvánky i vyúčtování jednotky.
  *
  * - Postup: výběr adresátů → kontrola adres a cena (návrh v relaci) → potvrzení. Potvrzené dopisy jsou v tabulce letters
  *   se stavem queued a zaplacené; dopisy_run() je odešle, co nestihne, dokončí tlačítko „Dokončit odeslání“ nebo denní úloha.
@@ -25,8 +26,17 @@ const DOPIS_TYPES = [
 ];
 /** Výchozí ceny pro domy v haléřích bez DPH (první list; každý další list zvlášť). Mění se v konzoli → Ceník a edice. */
 const DOPIS_PRICES = ['dopis_price_obyc_h' => 3900, 'dopis_price_dop_h' => 9500, 'dopis_price_dod_h' => 13500, 'dopis_price_list_h' => 300];
-/** Nejvíc listů v dopise: víc se nevejde do běžné obálky ani do 50 g. Tiskne se oboustranně. */
-const DOPIS_MAX_SHEETS = 5;
+/** Nejvíc listů v dopise: víc se nevejde do běžné obálky (C5/6) ani do 50 g. Tiskne se oboustranně, každý soubor začíná na novém listu. */
+const DOPIS_MAX_SHEETS = 8;
+/** Nejvíc vlastních PDF v jednom dopise. */
+const DOPIS_MAX_FILES = 5;
+/** Předlohy vlastního dopisu: klíč => [název, předmět, text]. */
+const DOPIS_TEMPLATES = [
+    'odecty' => ['Odečty měřičů', 'Oznámení o odečtu měřičů', "Dobrý den,\n\ndne [doplnit datum a čas] proběhne odečet měřičů v bytech.\n\nZpřístupněte prosím v tuto dobu svůj byt. Když nemůžete být doma, domluvte si náhradní termín: [doplnit jméno a telefon]."],
+    'revize' => ['Revize v bytech', 'Oznámení o revizi', "Dobrý den,\n\ndne [doplnit datum a čas] proběhne v domě [doplnit, čeho se revize týká].\n\nTechnik potřebuje přístup do Vašeho bytu. Když nemůžete být doma, domluvte si náhradní termín: [doplnit jméno a telefon]."],
+    'odstavka' => ['Odstávka vody, tepla nebo elektřiny', 'Oznámení o odstávce', "Dobrý den,\n\ndne [doplnit datum a čas od do] nepoteče v domě [doplnit].\n\nDůvod: [doplnit].\n\nS dotazy se obraťte na výbor: [doplnit jméno a telefon]."],
+    'kontakt' => ['Žádost o e-mail', 'Žádost o kontakt', "Dobrý den,\n\nna webu našeho domu najdete dokumenty, termíny i vyúčtování. Přístup Vám zřídíme, když nám dáte svůj e-mail.\n\nNapište ho prosím výboru: [doplnit e-mail a telefon].\n\nPokud e-mail nepoužíváte, budeme Vám důležité zprávy dál posílat poštou."],
+];
 const DOPIS_STATUS = ['queued' => 'čeká na odeslání', 'sending' => 'odesílá se', 'unsure' => 'ověřujeme u pošty', 'sent' => 'předáno poště', 'failed' => 'neodesláno', 'cancelled' => 'zrušeno'];
 /** Záznamy se jmény a adresami se po této době mažou (promlčecí lhůta 3 roky a rezerva). */
 const DOPIS_KEEP_MONTHS = 48;
@@ -52,7 +62,7 @@ function dopisy_ready(?PDO $pdo = null): void
     $int = $mysql ? 'INT' : 'INTEGER';
     $pdo->exec('CREATE TABLE letters (id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT')
         . ", kind {$s(20)}, ref_id $int NOT NULL DEFAULT 0, unit_id $int NOT NULL DEFAULT 0, subject {$s(200)}, name {$s(50)}, street {$s(45)}, zip {$s(5)}, city {$s(50)},"
-        . " type {$s(8)}, sheets $int NOT NULL DEFAULT 1, price_h $int NOT NULL DEFAULT 0, files {$s(1000)}, status {$s(12)}, provider {$s(12)}, send_key {$s(40)}, credit_ref {$s(40)},"
+        . " type {$s(8)}, sheets $int NOT NULL DEFAULT 1, price_h $int NOT NULL DEFAULT 0, files {$s(2000)}, status {$s(12)}, provider {$s(12)}, send_key {$s(40)}, credit_ref {$s(40)}, settlement_id $int NOT NULL DEFAULT 0,"
         . " order_code {$s(40)}, tracking {$s(30)}, posted_on {$s(10)}, error {$s(255)}, claimed_at {$s(19)}, created_at {$s(19)}, created_by $int NOT NULL DEFAULT 0)"
         . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));
     $pdo->exec('CREATE INDEX letters_ref ON letters (kind, ref_id)');
@@ -115,7 +125,7 @@ function dopis_xml(array $l, array $sender, array $pdfs): string
     // Pořadí prvků podle vzoru pošty. typods/typadr = 1: adresy se tisknou na obálku z těchto údajů, ne výřezem z dopisu.
     foreach (['typvyplatneho' => DOPIS_TYPES[$l['type']][2], 'typtisku' => '1', 'obalkac4' => '0', 'tiskpoukazky' => '0', 'typods' => '1', 'typadr' => '1', 'odsid' => '', 'odsobrazek' => '',
         'odsfirma' => $sender['name'], 'odsosoba' => '', 'odsulice' => $sender['street'], 'odscp' => '', 'odsco' => '', 'odsobec' => $sender['city'], 'odspsc' => $sender['zip'],
-        'adrosloveni' => '', 'adrfirma' => '', 'adrosoba' => $l['name'], 'adrulice' => $l['street'], 'adrcp' => '', 'adrco' => '', 'adrobec' => $l['city'], 'adr_cast_obce' => '', 'adrpsc' => $l['zip'],
+        'adrosloveni' => '', 'adrfirma' => $l['company'] ?? '', 'adrosoba' => $l['name'], 'adrulice' => $l['street'], 'adrcp' => '', 'adrco' => '', 'adrobec' => $l['city'], 'adr_cast_obce' => '', 'adrpsc' => $l['zip'],
         'carovy_kod_adresata' => '', 'adriso' => '', 'sluzby' => DOPIS_TYPES[$l['type']][3], 'typ_vyhodnoceni' => '0'] as $k => $v) {
         $x->writeElement($k, $clean((string) $v));
     }
@@ -164,8 +174,8 @@ function dopis_parse_response(int $status, string $body): array
     }
     return $out;
 }
-/** Předá jeden dopis poště (nebo jen zapíše do záznamu). Vrací výsledek jako dopis_parse_response(). */
-function dopis_transmit(array $l): array
+/** Předá jeden dopis poště (nebo jen zapíše do záznamu). $sender: jiný odesílatel než dům (dopisy provozovatele). Vrací výsledek jako dopis_parse_response(). */
+function dopis_transmit(array $l, ?array $sender = null): array
 {
     $pdfs = [];
     foreach (json_decode((string) $l['files'], true) ?: [] as $f) {
@@ -185,7 +195,7 @@ function dopis_transmit(array $l): array
     foreach (['user' => $c['user'], 'password' => $c['password'], 'duplicita' => '1', 'http_status' => '1'] as $k => $v) {
         $body .= "--$b\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n";
     }
-    $body .= "--$b\r\nContent-Disposition: form-data; name=\"soubor\"; filename=\"dopis-{$l['send_key']}.xml\"\r\nContent-Type: text/xml\r\n\r\n" . dopis_xml($l, dopis_sender(), $pdfs) . "\r\n--$b--\r\n";
+    $body .= "--$b\r\nContent-Disposition: form-data; name=\"soubor\"; filename=\"dopis-{$l['send_key']}.xml\"\r\nContent-Type: text/xml\r\n\r\n" . dopis_xml($l, $sender ?? dopis_sender(), $pdfs) . "\r\n--$b--\r\n";
     $r = (dopis_transport())('POST', $c['url'] . '/dopisonline/donApi.php', ["Content-Type: multipart/form-data; boundary=$b", 'Content-Length: ' . strlen($body)], $body, 60);
     return dopis_parse_response((int) $r['status'], (string) $r['body']);
 }
@@ -291,6 +301,52 @@ function dopis_pdf_pages(string $pdf): int
     }
     return $n;
 }
+/** Proč PDF nejde poslat dopisem ('' = jde). */
+function dopis_pdf_error(string $pdf): string
+{
+    if (dopis_pdf_pages($pdf) === 0) {
+        return 'není PDF, které jde přečíst, nebo je zamčené heslem';
+    }
+    // Pošta tiskne jen A4. Rozměr ve zkomprimované části PDF nevidíme, takový soubor posoudí pošta a odmítnutý dopis se vrátí do kreditu.
+    preg_match_all('~/MediaBox\s*\[\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\]~', $pdf, $m, PREG_SET_ORDER);
+    foreach ($m as [, $x1, $y1, $x2, $y2]) {
+        $side = [abs((float) $x2 - (float) $x1), abs((float) $y2 - (float) $y1)];
+        sort($side);
+        if (abs($side[0] - 595) > 12 || abs($side[1] - 842) > 12) {
+            return 'nemá stránky velikosti A4';
+        }
+    }
+    return '';
+}
+/** Prázdná plná moc na dané shromáždění, jeden list. Znění jako app/views/proxy_print.php. */
+function dopis_proxy_pdf(array $ev): PdfDoc
+{
+    $pdf = new PdfDoc('Plná moc', (string) site('full'));
+    [$L, $R] = [62.0, PdfDoc::W - 62.0];
+    $dots = fn(int $n) => str_repeat('.', $n);
+    $pdf->text(PdfDoc::W / 2, 90, 'Plná moc', 18, true, 'c');
+    $y = 140.0;
+    foreach (['Já, níže podepsaný(á) ' . $dots(70) . ',', 'vlastník jednotky ' . $dots(30) . ' v domě ' . setting('address') . ',', '', 'zmocňuji', '',
+        'pana / paní ' . $dots(80) . ',', 'datum narození ' . $dots(30) . ', bytem ' . $dots(70) . ',', '',
+        'aby mě zastupoval(a) na shromáždění ' . site('full') . ', které se koná dne ' . cz_date((string) $ev['event_date'], true) . ($ev['event_time'] !== '' ? ' v ' . $ev['event_time'] : '') . ($ev['place'] !== '' ? ', ' . $ev['place'] : '')
+            . ', a aby za mě hlasoval(a) o všech bodech programu.', '', '', 'V ' . $dots(30) . ' dne ' . $dots(24)] as $par) {
+        foreach ($par === '' ? [''] : PdfDoc::wrap($par, $R - $L, 11) as $l) {
+            $par === 'zmocňuji' ? $pdf->text(PdfDoc::W / 2, $y, $l, 12, true, 'c') : $pdf->text($L, $y, $l, 11);
+            $y += 20;
+        }
+    }
+    $y += 60;
+    foreach ([[$L, 'podpis zmocnitele (vlastníka)'], [$L + 250, 'zmocnění přijímám, podpis zmocněnce']] as [$x, $what]) {
+        $pdf->text($x, $y, $dots(52), 11);
+        $pdf->text($x, $y + 16, $what, 9);
+    }
+    $y += 60;
+    foreach (PdfDoc::wrap('U jednotky ve spoluvlastnictví nebo ve společném jmění manželů podepisují všichni spoluvlastníci, případně jejich společný zástupce. Další požadavky mohou být ve stanovách.', $R - $L, 9) as $l) {
+        $pdf->text($L, $y, $l, 9, false, 'l', '#616e7c');
+        $y += 13;
+    }
+    return $pdf;
+}
 /** Text pozvánky pro papír: bez odkazů a tlačítek, které na papíře nefungují. */
 function dopis_invite_body(array $ev): string
 {
@@ -351,7 +407,7 @@ function dopis_letter_pdf(string $title, string $body, ?string $date = null): Pd
 // ---------- Komu a co ----------
 
 /**
- * Podklad pro výběr: co se posílá a komu. $kind = 'pozvanka' (termín) | 'vyuctovani' (vyúčtování). null = neexistuje.
+ * Podklad pro výběr: co se posílá a komu. $kind = 'pozvanka' (termín) | 'vyuctovani' (vyúčtování) | 'vlastni' (cokoli, $refId 0). null = neexistuje.
  * rows: [['key' => 'jednotka-pořadí', 'unit' => [...], 'noemail' => bool, 'sent' => poslední dopis|null, 'files' => [...], 'sheets', 'problem' => text] + adresa]
  */
 function dopisy_source(string $kind, int $refId, bool $all = false): ?array
@@ -372,57 +428,105 @@ function dopisy_source(string $kind, int $refId, bool $all = false): ?array
         if (!$s) {
             return null;
         }
-        foreach (modf_items($refId) as $it) {
-            if ((int) $it['unit_id'] > 0 && $it['filename'] !== '') {
-                $files[(int) $it['unit_id']][] = (string) $it['filename'];
-            }
-        }
+        $files = dopis_settlement_files($refId);
         $src = ['subject' => mb_substr((string) $s['title'], 0, 200), 'back' => '/admin/vyuctovani/' . $refId, 'body' => null, 'type' => 'dop', 'event' => null,
             'closed' => $s['published_at'] === '' ? 'Vyúčtování nejdřív zveřejněte. Potom ho pošlete dopisem vlastníkům bez e-mailu.' : ''];
         $units = array_values(array_filter(all_units(), fn($u) => isset($files[(int) $u['id']])));
         $missing = array_flip(array_map('intval', array_column(rcpt_units_without_email('owners', ''), 'id')));
+    } elseif ($kind === 'vlastni' && $refId === 0) {
+        $src = ['subject' => '', 'back' => '/admin/dopisy', 'body' => '', 'type' => 'obyc', 'event' => null, 'closed' => ''];
+        $units = all_units();
+        $missing = array_flip(array_map('intval', array_column(rcpt_units_without_email('owners', ''), 'id')));
     } else {
         return null;
     }
-    $sent = dopisy_by_unit($kind, $refId);
+    $sent = $kind === 'vlastni' ? [] : dopisy_by_unit($kind, $refId);
     $rows = [];
     foreach ($units as $u) {
         $uid = (int) $u['id'];
         if (!$all && !isset($missing[$uid])) {
             continue;
         }
-        $sheets = 1;
-        $problem = '';
-        if ($kind === 'vyuctovani') {
-            $sheets = 0;
-            foreach ($files[$uid] as $f) {
-                $n = dopis_pdf_pages((string) @file_get_contents(UPLOAD_DIR . '/' . basename($f)));
-                $problem = $n === 0 ? 'soubor PDF nejde přečíst nebo je zamčený, vytiskněte ho' : $problem;
-                $sheets += (int) ceil($n / 2);
-            }
-            $problem = $problem === '' && $sheets > DOPIS_MAX_SHEETS ? 'má ' . $sheets . ' listů, dopisem jde poslat nejvýš ' . DOPIS_MAX_SHEETS : $problem;
-        }
+        $f = $files[$uid] ?? ['files' => [], 'sheets' => 0, 'problem' => ''];
         foreach (dopis_unit_addresses($u) as $i => $a) {
-            $rows[$uid . '-' . $i] = ['key' => $uid . '-' . $i, 'unit' => $u, 'noemail' => isset($missing[$uid]), 'sent' => $sent[$uid] ?? null, 'files' => $files[$uid] ?? [], 'sheets' => $sheets, 'problem' => $problem] + $a;
+            $rows[$uid . '-' . $i] = ['key' => $uid . '-' . $i, 'unit' => $u, 'noemail' => isset($missing[$uid]), 'sent' => $sent[$uid] ?? null, 'files' => $f['files'], 'sheets' => $f['sheets'], 'problem' => $f['problem']] + $a;
         }
     }
     return $src + ['kind' => $kind, 'ref' => $refId, 'rows' => $rows, 'units' => count($units), 'missing' => count($missing)];
 }
-/** Poslední platný dopis každé jednotky k dané věci: [unit_id => dopis]. */
+/** Soubory vyúčtování podle jednotek: [unit_id => ['files' => [...], 'sheets' => n, 'problem' => text]]. */
+function dopis_settlement_files(int $id): array
+{
+    $out = [];
+    foreach (modf_items($id) as $it) {
+        $uid = (int) $it['unit_id'];
+        if ($uid <= 0 || $it['filename'] === '') {
+            continue;
+        }
+        $out[$uid] ??= ['files' => [], 'sheets' => 0, 'problem' => ''];
+        $n = dopis_pdf_pages((string) @file_get_contents(UPLOAD_DIR . '/' . basename((string) $it['filename'])));
+        $out[$uid]['files'][] = (string) $it['filename'];
+        $out[$uid]['sheets'] += (int) ceil($n / 2);
+        $out[$uid]['problem'] = $n === 0 ? 'soubor PDF nejde přečíst nebo je zamčený, vytiskněte ho' : $out[$uid]['problem'];
+    }
+    foreach ($out as $uid => $f) {
+        if ($f['problem'] === '' && $f['sheets'] > DOPIS_MAX_SHEETS) {
+            $out[$uid]['problem'] = 'vyúčtování má ' . $f['sheets'] . ' listů, dopisem jde poslat nejvýš ' . DOPIS_MAX_SHEETS;
+        }
+    }
+    return $out;
+}
+/** Zveřejněná vyúčtování, která jde přiložit k pozvánce (nejnovější tři). */
+function dopis_settlement_choices(): array
+{
+    return array_slice(array_values(array_filter(modf_settlements(), fn($s) => $s['published_at'] !== '' && (int) $s['units'] > 0)), 0, 3);
+}
+/** Uloží nahrané vlastní PDF. Vrací text chyby, nebo ['file', 'name', 'sheets']. */
+function dopis_attachment_store(string $tmp, string $orig, ?callable $move = null): string|array
+{
+    $orig = mb_substr(basename(mb_scrub($orig)), 0, 120);
+    if (strtolower(pathinfo($orig, PATHINFO_EXTENSION)) !== 'pdf') {
+        return $orig . ': přiložit jde jen PDF. Z Wordu ho uložíte přes „Uložit jako PDF“.';
+    }
+    if ($err = upload_check($orig, $tmp, (int) @filesize($tmp))) {
+        return $orig . ': ' . $err;
+    }
+    $pdf = (string) file_get_contents($tmp);
+    if (($err = dopis_pdf_error($pdf)) !== '') {
+        return $orig . ': soubor ' . $err . '.';
+    }
+    $file = 'dopis-' . bin2hex(random_bytes(16)) . '.pdf';
+    if (!($move ?? 'move_uploaded_file')($tmp, UPLOAD_DIR . '/' . $file)) {
+        return $orig . ': soubor se nepodařilo uložit.';
+    }
+    return ['file' => $file, 'name' => $orig, 'sheets' => (int) ceil(dopis_pdf_pages($pdf) / 2)];
+}
+/** Smaže soubory dopisů (dopis-*.pdf), které po dvou dnech nepatří k žádnému dopisu (nedokončené formuláře). */
+function dopisy_files_cleanup(): void
+{
+    clearstatcache();
+    foreach (glob(UPLOAD_DIR . '/dopis-*.pdf') ?: [] as $path) {
+        if (filemtime($path) < time() - 2 * 86400 && !(int) val('SELECT COUNT(*) FROM letters WHERE files LIKE ?', ['%' . basename($path) . '%'])) {
+            @unlink($path);
+        }
+    }
+}
+/** Poslední platný dopis každé jednotky k dané věci: [unit_id => dopis]. Vyúčtování přiložené k pozvánce se počítá k oběma. */
 function dopisy_by_unit(string $kind, int $refId): array
 {
     dopisy_ready();
     $out = [];
-    foreach (all("SELECT * FROM letters WHERE kind = ? AND ref_id = ? AND status NOT IN ('failed','cancelled') ORDER BY id", [$kind, $refId]) as $l) {
+    foreach (all("SELECT * FROM letters WHERE ((kind = ? AND ref_id = ?) OR settlement_id = ?) AND status NOT IN ('failed','cancelled') ORDER BY id", [$kind, $refId, $kind === 'vyuctovani' ? $refId : -1]) as $l) {
         $out[(int) $l['unit_id']] = $l;
     }
     return $out;
 }
 /**
  * Návrh z formuláře: vybraní adresáti s opravenou adresou, typ, text a cena. Nic neukládá.
- * Vrací [chyby, návrh]. Jednotky a soubory se berou z $src, z formuláře jen adresa.
+ * Vrací [chyby, návrh]. Jednotky a soubory se berou z $src, z formuláře jen adresa. $uploads = vlastní PDF nahraná v této relaci
+ * [soubor => ['name', 'sheets']]; jiný soubor formulář přiložit nemůže.
  */
-function dopisy_draft(array $src, array $in): array
+function dopisy_draft(array $src, array $in, array $uploads = []): array
 {
     $errors = [];
     $type = is_string($in['type'] ?? null) && isset(DOPIS_TYPES[$in['type']]) ? $in['type'] : $src['type'];
@@ -436,16 +540,43 @@ function dopisy_draft(array $src, array $in): array
     if (dopis_address_error($s) !== '') {
         $errors[] = 'V Nastavení doplňte adresu společenství ve tvaru „Zahradní 12, 602 00 Brno“. Vytiskne se na obálku jako odesílatel.';
     }
-    $body = $src['body'] === null ? null : trim(str_replace("\r\n", "\n", mb_substr(is_string($in['body'] ?? null) ? $in['body'] : '', 0, 12000)));
-    $bodySheets = 0;
-    if ($body !== null) {
+    $str = fn(string $k) => is_string($in[$k] ?? null) ? $in[$k] : '';
+    $subject = $src['kind'] === 'vlastni' ? mb_substr(trim((string) preg_replace('/\s+/u', ' ', $str('subject'))), 0, 200) : $src['subject'];
+    if ($subject === '') {
+        $errors[] = 'Doplňte předmět dopisu.';
+    }
+    $attach = [];
+    foreach (array_unique(array_filter((array) ($in['att'] ?? []), 'is_string')) as $f) {
+        if (isset($uploads[$f])) {
+            $attach[] = ['file' => $f] + $uploads[$f];
+        }
+    }
+    if (count($attach) > DOPIS_MAX_FILES) {
+        $errors[] = 'Přiložit jde nejvýš ' . DOPIS_MAX_FILES . ' souborů.';
+    }
+    $proxy = $src['event'] !== null && !empty($in['proxy']);
+    $settlement = null;
+    $unitFiles = [];
+    if ($src['kind'] === 'pozvanka' && (int) $str('settlement') > 0) {
+        foreach (dopis_settlement_choices() as $s2) {
+            if ((int) $s2['id'] === (int) $str('settlement')) {
+                $settlement = ['id' => (int) $s2['id'], 'title' => (string) $s2['title']];
+                $unitFiles = dopis_settlement_files((int) $s2['id']);
+            }
+        }
+    }
+    $body = $src['body'] === null ? null : trim(str_replace("\r\n", "\n", mb_substr($str('body'), 0, 12000)));
+    $shared = array_sum(array_column($attach, 'sheets')) + ($proxy ? 1 : 0);
+    if ($body === '' && $attach) {
+        $body = null;   // jen vlastní PDF, bez dopisu z webu
+    } elseif ($body !== null) {
         if ($body === '' || str_contains($body, '[doplnit')) {
-            $errors[] = $body === '' ? 'Text dopisu je prázdný.' : 'V textu dopisu zůstalo místo označené [doplnit …]. Doplňte ho.';
+            $errors[] = $body === '' ? 'Napište text dopisu, nebo přiložte vlastní PDF.' : 'V textu dopisu zůstalo místo označené [doplnit …]. Doplňte ho.';
         }
-        $bodySheets = (int) ceil(dopis_letter_pdf($src['subject'], $body)->pageCount() / 2);
-        if ($bodySheets > DOPIS_MAX_SHEETS) {
-            $errors[] = 'Dopis má ' . $bodySheets . ' listů, poslat jde nejvýš ' . DOPIS_MAX_SHEETS . '. Zkraťte text.';
-        }
+        $shared += (int) ceil(dopis_letter_pdf($subject, $body)->pageCount() / 2);
+    }
+    if ($shared > DOPIS_MAX_SHEETS) {
+        $errors[] = 'Dopis má ' . $shared . ' listů, poslat jde nejvýš ' . DOPIS_MAX_SHEETS . '. Zkraťte text nebo uberte přílohu.';
     }
     $letters = [];
     foreach ((array) ($in['r'] ?? []) as $key => $r) {
@@ -460,13 +591,21 @@ function dopisy_draft(array $src, array $in): array
         if ($err !== '') {
             $errors[] = unit_name($row['unit']) . ': ' . $err . '.';
         }
-        $sheets = $body === null ? $row['sheets'] : $bodySheets;
-        $letters[] = $a + ['unit_id' => (int) $row['unit']['id'], 'unit' => unit_name($row['unit']), 'files' => $row['files'], 'sheets' => $sheets, 'price_h' => dopis_price_h($type, $sheets)];
+        $own = $unitFiles[(int) $row['unit']['id']] ?? ['files' => [], 'sheets' => 0, 'problem' => ''];
+        if ($own['problem'] !== '') {
+            $errors[] = unit_name($row['unit']) . ': ' . $own['problem'] . '.';
+        }
+        $sheets = $shared + $row['sheets'] + $own['sheets'];
+        if ($shared <= DOPIS_MAX_SHEETS && $sheets > DOPIS_MAX_SHEETS && $row['problem'] . $own['problem'] === '') {
+            $errors[] = unit_name($row['unit']) . ': dopis má i s vyúčtováním ' . $sheets . ' listů, poslat jde nejvýš ' . DOPIS_MAX_SHEETS . '.';
+        }
+        $letters[] = $a + ['unit_id' => (int) $row['unit']['id'], 'unit' => unit_name($row['unit']), 'files' => [...$row['files'], ...$own['files']], 'sheets' => $sheets, 'price_h' => dopis_price_h($type, max(1, $sheets)),
+            'no_settlement' => $settlement !== null && !$own['files']];
     }
     if (!$letters) {
         $errors[] = 'Vyberte aspoň jednoho adresáta.';
     }
-    return [$errors, ['kind' => $src['kind'], 'ref' => $src['ref'], 'subject' => $src['subject'], 'type' => $type, 'body' => $body, 'letters' => $letters, 'total_h' => array_sum(array_column($letters, 'price_h'))]];
+    return [$errors, ['kind' => $src['kind'], 'ref' => $src['ref'], 'subject' => $subject, 'type' => $type, 'body' => $body, 'attach' => $attach, 'proxy' => $proxy, 'settlement' => $settlement, 'letters' => $letters, 'total_h' => array_sum(array_column($letters, 'price_h'))]];
 }
 
 // ---------- Odeslání ----------
@@ -490,26 +629,37 @@ function dopisy_queue(array $d, int $userId): ?string
     })) {
         return 'Kredit služeb na tyto dopisy nestačí. Nic se neodeslalo.';
     }
-    $file = null;
+    $made = [];
     try {
-        if ($d['body'] !== null) {
-            $file = bin2hex(random_bytes(16)) . '.pdf';
-            if (file_put_contents(UPLOAD_DIR . '/' . $file, dopis_letter_pdf($d['subject'], $d['body'])->output()) === false) {
+        $save = function (PdfDoc $pdf) use (&$made): string {
+            $made[] = $file = 'dopis-' . bin2hex(random_bytes(16)) . '.pdf';
+            if (file_put_contents(UPLOAD_DIR . '/' . $file, $pdf->output()) === false) {
                 throw new RuntimeException('Dopis se nepodařilo uložit.');
             }
+            return $file;
+        };
+        $shared = $d['body'] !== null ? [$save(dopis_letter_pdf($d['subject'], $d['body']))] : [];
+        foreach ($d['attach'] as $a) {
+            if (!is_file(UPLOAD_DIR . '/' . $a['file'])) {
+                throw new RuntimeException('Příloha dopisu chybí.');
+            }
+            $shared[] = $a['file'];
+        }
+        if ($d['proxy']) {
+            $shared[] = $save(dopis_proxy_pdf(one('SELECT * FROM events WHERE id = ?', [$d['ref']]) ?? throw new RuntimeException('Shromáždění neexistuje.')));
         }
         db()->beginTransaction();
         foreach ($d['letters'] as $i => $l) {
-            q('INSERT INTO letters (kind, ref_id, unit_id, subject, name, street, zip, city, type, sheets, price_h, files, status, provider, send_key, credit_ref, created_at, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+            q('INSERT INTO letters (kind, ref_id, unit_id, subject, name, street, zip, city, type, sheets, price_h, files, status, provider, send_key, credit_ref, settlement_id, created_at, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                 [$d['kind'], $d['ref'], $l['unit_id'], $d['subject'], $l['name'], $l['street'], $l['zip'], $l['city'], $d['type'], $l['sheets'], $l['price_h'],
-                    json_encode($file !== null ? [$file] : array_values($l['files'])), 'queued', dopis_provider(), bin2hex(random_bytes(16)), $managed ? $refs[$i] : '', date('Y-m-d H:i:s'), $userId]);
+                    json_encode($d['kind'] === 'vyuctovani' ? [...$l['files'], ...$shared] : [...$shared, ...$l['files']]), 'queued', dopis_provider(), bin2hex(random_bytes(16)), $managed ? $refs[$i] : '', $l['no_settlement'] ? 0 : (int) ($d['settlement']['id'] ?? 0), date('Y-m-d H:i:s'), $userId]);
         }
         db()->commit();
     } catch (Throwable $e) {
         if (db()->inTransaction()) {
             db()->rollBack();
         }
-        if ($file !== null) {
+        foreach ($made as $file) {
             @unlink(UPLOAD_DIR . '/' . $file);
         }
         foreach ($managed ? $refs : [] as $ref) {
@@ -593,18 +743,17 @@ function dopisy_daily(): void
     if (dopis_service_ready()) {
         dopisy_run(60.0);
     }
+    dopisy_files_cleanup();
     $before = date('Y-m-d H:i:s', strtotime('-' . DOPIS_KEEP_MONTHS . ' months'));
-    $old = all("SELECT kind, files FROM letters WHERE created_at < ?", [$before]);
+    $old = all("SELECT files FROM letters WHERE created_at < ?", [$before]);
     if (!$old) {
         return;
     }
     q('DELETE FROM letters WHERE created_at < ?', [$before]);
     foreach ($old as $l) {
-        if ($l['kind'] !== 'pozvanka') {
-            continue;   // soubory vyúčtování patří vyúčtování
-        }
         foreach (json_decode((string) $l['files'], true) ?: [] as $f) {
-            if (!(int) val('SELECT COUNT(*) FROM letters WHERE files LIKE ?', ['%' . $f . '%'])) {
+            // Soubory bez předpony patří vyúčtování.
+            if (str_starts_with((string) $f, 'dopis-') && !(int) val('SELECT COUNT(*) FROM letters WHERE files LIKE ?', ['%' . $f . '%'])) {
                 @unlink(UPLOAD_DIR . '/' . basename((string) $f));
             }
         }

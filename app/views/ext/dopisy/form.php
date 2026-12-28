@@ -1,14 +1,17 @@
 <?php
-/** Dopis vlastníkům: 1. výběr adresátů, adresy a typ, 2. souhrn s cenou a potvrzení. @var array $src @var bool $all @var string $path @var array $errors @var ?array $draft @var string $nonce @var array $in @var bool $managed @var int $balance @var bool $log */
+/** Dopis vlastníkům: 1. výběr adresátů, adresy a typ, 2. souhrn s cenou a potvrzení. @var array $src @var bool $all @var string $path @var array $errors @var ?array $draft @var string $nonce @var array $in @var bool $managed @var int $balance @var bool $log @var array $uploads @var array $settlements */
 $confirm = $nonce !== '';
 $type = is_string($in['type'] ?? null) && isset(DOPIS_TYPES[$in['type']]) ? $in['type'] : $src['type'];
 $body = is_string($in['body'] ?? null) ? $in['body'] : (string) $src['body'];
+$subject = is_string($in['subject'] ?? null) ? $in['subject'] : (string) $src['subject'];
+$own = $src['kind'] === 'vlastni';
+$tplQ = $own && is_string($_GET['predloha'] ?? null) && isset(DOPIS_TEMPLATES[$_GET['predloha']]) ? 'predloha=' . $_GET['predloha'] : '';
 $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
 ?>
 <div class="wrap page">
   <p class="crumbs"><a href="<?= url($src['back']) ?>">← Zpět</a></p>
   <header class="page-head"><h1>Poslat dopisem</h1>
-    <p class="lead"><?= e($src['subject']) ?>. Dopisy vytiskne, vloží do obálek a doručí Česká pošta.</p>
+    <p class="lead"><?= $own ? 'Vlastní dopis' : e($src['subject']) ?>. Dopisy vytiskne, vloží do obálek a doručí Česká pošta.</p>
     <p><?= help_link('dopisy-postou') ?></p></header>
   <?php $betaKey = 'dopisy'; require __DIR__ . '/../../admin/_beta.php'; ?>
   <?php require __DIR__ . '/../../_errors.php'; ?>
@@ -22,9 +25,16 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
       <?php foreach ($draft['letters'] as $l): ?><tr>
         <td data-label="Jednotka"><strong><?= e($l['unit']) ?></strong></td>
         <td data-label="Adresa"><?= e($l['name']) ?><br><?= e($l['street']) ?><br><?= e(substr($l['zip'], 0, 3) . ' ' . substr($l['zip'], 3) . ' ' . $l['city']) ?></td>
-        <td data-label="Listů"><?= (int) $l['sheets'] ?></td>
+        <td data-label="Listů"><?= (int) $l['sheets'] ?><?= $l['no_settlement'] ? '<br><small class="is-neg">bez vyúčtování</small>' : '' ?></td>
         <td data-label="Cena" class="num"><?= e(credit_money($l['price_h'])) ?></td></tr><?php endforeach ?>
     </tbody></table>
+    <h3>V každé obálce bude</h3>
+    <ul>
+      <?php if ($draft['body'] !== null): ?><li>dopis „<?= e($draft['subject']) ?>“</li><?php endif ?>
+      <?php foreach ($draft['attach'] as $a): ?><li><a href="<?= url('/admin/dopisy/priloha/' . $a['file']) ?>" target="_blank" rel="noopener"><?= e($a['name']) ?></a> (<?= cz_plural((int) $a['sheets'], 'list', 'listy', 'listů') ?>)</li><?php endforeach ?>
+      <?php if ($draft['proxy']): ?><li><a href="<?= url('/admin/dopisy/plna-moc/' . (int) $draft['ref']) ?>" target="_blank" rel="noopener">plná moc k vyplnění</a></li><?php endif ?>
+      <?php if ($draft['settlement'] || $draft['kind'] === 'vyuctovani'): ?><li>vyúčtování dané jednotky<?= $draft['settlement'] ? ' „' . e($draft['settlement']['title']) . '“' : '' ?></li><?php endif ?>
+    </ul>
     <p>Druh: <strong><?= e(DOPIS_TYPES[$draft['type']][0]) ?></strong>. Celkem <?= $ofLetters(count($draft['letters'])) ?> za <strong><?= e(credit_money($draft['total_h'])) ?></strong> bez DPH<?= $managed ? ' z kreditu služeb (zůstatek ' . e(credit_money($balance)) . ')' : '' ?>.</p>
     <?php if ($src['event']): $need = assembly_notice_days(); $days = (int) round((strtotime((string) $src['event']['event_date']) - strtotime(date('Y-m-d'))) / 86400); if ($days < $need): ?>
       <p class="st-problem">Do shromáždění zbývá <?= cz_plural($days, 'den', 'dny', 'dní') ?>, lhůta podle stanov je <?= $need ?> dní. Pozvánka by odešla pozdě.</p><?php endif; endif ?>
@@ -33,6 +43,10 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
       <?php if (!$short): ?><form method="post" action="<?= url($path) ?>"><?= csrf_field() ?><input type="hidden" name="do" value="send"><input type="hidden" name="nonce" value="<?= e($nonce) ?>">
         <button class="btn btn-big" type="submit">Odeslat <?= $ofLetters(count($draft['letters'])) ?></button></form><?php endif ?>
       <form method="post" action="<?= url($path . ($all ? '?komu=vsem' : '')) ?>"><?= csrf_field() ?><input type="hidden" name="do" value="edit"><input type="hidden" name="konec" value="1"><input type="hidden" name="type" value="<?= e($type) ?>">
+        <?php if ($own): ?><input type="hidden" name="subject" value="<?= e($subject) ?>"><?php endif ?>
+        <?php foreach ($draft['attach'] as $a): ?><input type="hidden" name="att[]" value="<?= e($a['file']) ?>"><?php endforeach ?>
+        <?php if ($draft['proxy']): ?><input type="hidden" name="proxy" value="1"><?php endif ?>
+        <?php if ($draft['settlement']): ?><input type="hidden" name="settlement" value="<?= (int) $draft['settlement']['id'] ?>"><?php endif ?>
         <?php if ($src['body'] !== null): ?><input type="hidden" name="body" value="<?= e($body) ?>"><?php endif ?>
         <?php foreach ((array) ($in['r'] ?? []) as $k => $r): if (!isset($src['rows'][$k]) || !is_array($r)) { continue; } foreach (['on', 'name', 'street', 'city'] as $f): if (is_string($r[$f] ?? null)): ?><input type="hidden" name="r[<?= e((string) $k) ?>][<?= $f ?>]" value="<?= e($r[$f]) ?>"><?php endif; endforeach; endforeach ?>
         <button class="btn btn-ghost" type="submit">Upravit</button></form>
@@ -41,10 +55,10 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
   </section>
   <?php else: ?>
   <?php if (dopis_address_error(dopis_sender()) !== ''): ?><p class="callout">Na obálce bude jako odesílatel společenství. Doplňte jeho adresu ve tvaru „Zahradní 12, 602 00 Brno“ v <a href="<?= url('/admin/nastaveni') ?>">Nastavení</a>, bez ní dopis poslat nejde.</p><?php endif ?>
-  <form method="post" action="<?= url($path . ($all ? '?komu=vsem' : '')) ?>" class="card form"><?= csrf_field() ?>
+  <form method="post" action="<?= url($path . ($all ? '?komu=vsem' : '')) ?>" class="card form" enctype="multipart/form-data"><?= csrf_field() ?>
     <h2>Komu</h2>
     <p><?= $all ? 'Všechny jednotky. Zaškrtnuté jsou jen ty bez e-mailu vlastníka.' : 'Jednotky, kde žádný vlastník nemá na webu účet s e-mailem.' ?>
-      <?php if ($src['missing'] < $src['units']): ?><a href="<?= url($path . ($all ? '' : '?komu=vsem')) ?>"><?= $all ? 'Zobrazit jen bez e-mailu' : 'Vybrat i z ostatních jednotek' ?></a><?php endif ?></p>
+      <?php if ($src['missing'] < $src['units']): ?><a href="<?= url($path . '?' . implode('&', array_filter([$all ? '' : 'komu=vsem', $tplQ]))) ?>"><?= $all ? 'Zobrazit jen bez e-mailu' : 'Vybrat i z ostatních jednotek' ?></a><?php endif ?></p>
     <?php if (!$src['rows']): ?><p class="empty">Všechny jednotky mají vlastníka s e-mailem.</p><?php else: ?>
     <table class="table dopis-rows"><thead><tr><th>Jednotka</th><th>Jméno na obálce</th><th>Ulice a číslo</th><th>PSČ a obec</th></tr></thead><tbody>
       <?php foreach ($src['rows'] as $k => $r): $p = $in ? (array) ($in['r'][$k] ?? []) : null; $v = fn(string $f, string $d) => $p !== null && is_string($p[$f] ?? null) ? $p[$f] : $d;
@@ -66,10 +80,19 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
 
     <?php if ($src['body'] !== null): ?>
     <h2>Text dopisu</h2>
-    <label>Text <textarea name="body" rows="16" maxlength="12000" required><?= e($body) ?></textarea></label>
+    <?php if ($own): ?><label>Předmět <input type="text" name="subject" value="<?= e($subject) ?>" maxlength="200" required></label><?php endif ?>
+    <label>Text <textarea name="body" rows="<?= $own ? 10 : 16 ?>" maxlength="12000"><?= e($body) ?></textarea></label>
     <?php $aiTarget = 'textarea[name=body]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
-    <p class="hint">Hlavičku společenství, nadpis, datum a podpis výboru web doplní sám.</p>
+    <p class="hint">Hlavičku společenství, nadpis, datum a podpis výboru web doplní sám. Když posíláte hotový dopis v PDF, text smažte.</p>
     <?php endif ?>
+
+    <div id="obalka" class="form"><h2>Co ještě vložit do obálky</h2>
+    <?php foreach ($uploads as $f => $a): ?><label class="check"><input type="checkbox" name="att[]" value="<?= e($f) ?>" checked> <span><a href="<?= url('/admin/dopisy/priloha/' . $f) ?>" target="_blank" rel="noopener"><?= e($a['name']) ?></a> <small><?= cz_plural((int) $a['sheets'], 'list', 'listy', 'listů') ?></small></span></label><?php endforeach ?>
+    <?php if ($src['event']): ?><label class="check"><input type="checkbox" name="proxy" value="1"<?= !$in || !empty($in['proxy']) ? ' checked' : '' ?>> <span>Plná moc k vyplnění <small><a href="<?= url('/admin/dopisy/plna-moc/' . (int) $src['ref']) ?>" target="_blank" rel="noopener">Zobrazit</a></small></span></label><?php endif ?>
+    <?php if ($settlements): ?><label>Vyúčtování jednotky <select name="settlement"><option value="0">nepřikládat</option><?php foreach ($settlements as $s): ?><option value="<?= (int) $s['id'] ?>"<?= (int) ($in['settlement'] ?? 0) === (int) $s['id'] ? ' selected' : '' ?>><?= e($s['title']) ?></option><?php endforeach ?></select></label>
+    <p class="hint">Každý dostane jen vyúčtování své jednotky. Zvolte raději doporučený dopis, obyčejný jeho doručení nedoloží.</p><?php endif ?>
+    <label>Vlastní PDF <input type="file" name="pdf[]" accept="application/pdf,.pdf" multiple></label>
+    <p class="hint">Třeba pozvánka, plná moc nebo informace od družstva či správce. Dostanou ho všichni vybraní, proto do něj nedávejte údaje jen jednoho vlastníka. Celý dopis může mít nejvýš <?= DOPIS_MAX_SHEETS ?> listů.</p></div>
     <input type="hidden" name="konec" value="1">
     <div class="actions"><button class="btn" type="submit">Pokračovat na souhrn a cenu</button></div>
     <?php endif ?>

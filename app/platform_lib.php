@@ -2145,6 +2145,9 @@ function platform_daily(): void
     if (function_exists('credit_daily')) {
         credit_daily();   // propadnutí kreditu po době platnosti (app/ext/credit_lib.php)
     }
+    if (function_exists('posta_daily')) {
+        posta_daily();   // dokončení potvrzených dopisů výborům (app/ext/posta_lib.php)
+    }
 }
 
 /** Denně: upozornění na konec předplatného a 14 dní předem faktura na další rok, když se předplatné prodlužuje (billing_renewal()). */
@@ -3057,7 +3060,7 @@ const PLANNED_FEATURES = [
     'spolky' => ['Web i pro jiné spolky', 'Honební společenstva, zahrádkářské osady a spolky. Ukázky si můžete prohlédnout už teď.', 'zatím bez ceníku', 'Web pro spolky'],
     'ai-zapis-nahravka' => ['Zápis ze shromáždění z nahrávky', 'Nahrajete zvukový záznam schůze a AI z něj připraví zápis. (Zápis z poznámek a z nahraného přepisu už funguje.)', 'všechny edice · z kreditu služeb', 'Zápis z nahrávky'],
     'sms' => ['SMS upozornění', 'Důležitá oznámení a pozvánky i vlastníkům, kteří nečtou e-mail.', 'z kreditu služeb · 1,50 Kč za SMS, v Premium 100 SMS ročně v ceně', 'SMS upozornění'],
-    'dopisy' => ['Dopisy poštou z webu', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis vlastníkům, kteří nemají e-mail.', 'všechny edice · z kreditu služeb · 39 Kč za obyčejný dopis, 95 Kč za doporučený', 'Dopisy poštou'],
+    'dopisy' => ['Dopisy poštou z webu', 'Pozvánku, hlasování nebo vyúčtování pošlete z webu jako papírový dopis tomu, kdo nechce e-mail.', 'všechny edice · z kreditu služeb · 39 Kč za obyčejný dopis, 95 Kč za doporučený', 'Dopisy poštou'],
     'katastr' => ['Hlídání změn v katastru', 'Web sám pozná, že se u jednotky změnil vlastník, a upozorní výbor.', 'všechny edice · plánovaný způsob: hlídání zdarma, 120 Kč za výpis jen když u jednotky probíhá řízení · do jeho spuštění 120 Kč za každou kontrolu listu vlastnictví', 'Hlídání katastru'],
     'insolvence' => ['Hlídání insolvencí a exekucí', 'Upozornění, když se vlastník ocitne v insolvenčním rejstříku, aby výbor stihl přihlásit pohledávku.', 'Standard i Premium · v ceně', 'Hlídání insolvencí'],
     'bankid' => ['Hlasování s bankovní identitou', 'Ověření hlasujícího přes banku pro rozhodnutí, kde záleží na průkaznosti.', 'z kreditu služeb · 19 Kč za ověřený hlas', 'Bankovní identita'],
@@ -3099,7 +3102,8 @@ function planned_features(bool $public = false): array
 /**
  * Podrobný popis připravovaných funkcí pro stránku s detailem:
  * lead = jednou větou, problem = jaký problém řeší, how = co přesně bude dělat, note = cena a omezení.
- * Nepovinně: state = [štítek místo „zvažujeme“, vysvětlení stavu], links = [cesta na webu služby => text odkazu].
+ * Nepovinně: areas = [skupina => [[kde, co, proč, 'hotovo' | 'první' | '']]] a areas_head = [nadpis, úvod] (bez něj platí nadpis o AI),
+ *   state = [štítek místo „zvažujeme“, vysvětlení stavu], links = [cesta na webu služby => text odkazu].
  */
 const PLANNED_DETAILS = [
     'ai-zapis-nahravka' => [
@@ -3115,9 +3119,29 @@ const PLANNED_DETAILS = [
         'note' => 'Ve všech edicích. Platí se z kreditu služeb podle počtu odeslaných zpráv (1,50 Kč bez DPH za SMS), bez měsíčního paušálu; edice Premium má 100 SMS ročně v ceně.',
     ],
     'dopisy' => [
-        'lead' => 'Kdo nemá e-mail, dostane pozvánku i vyúčtování v obálce.',
-        'problem' => 'Některým vlastníkům musí výbor psát poštou. Někdo dopisy vytiskne, nadepíše obálky, vystojí frontu na poště a schová podací lístky.',
-        'how' => ['Web vybere vlastníky bez e-mailu a předvyplní jejich adresy.', 'Výbor adresy zkontroluje, zvolí obyčejný nebo doporučený dopis a vidí cenu.', 'Po potvrzení dopisy vytiskne a doručí Česká pošta.', 'Na webu zůstane datum odeslání, podací číslo a samotný dopis.'],
+        'lead' => 'Kdo nechce e-mail ani web, dostane totéž v obálce.',
+        'problem' => 'Někteří vlastníci chtějí jen papír. Výbor kvůli nim dopisy tiskne, nadepisuje obálky, stojí frontu na poště a schovává podací lístky.',
+        'how' => ['Výbor u zprávy zvolí, komu půjde e-mailem a komu dopisem. Vlastníky bez e-mailu web vybere sám.', 'Web předvyplní adresy a ukáže cenu. Výbor obojí zkontroluje a potvrdí.', 'Do obálky přidáte vlastní PDF, třeba co posílá družstvo nebo správce: pozvánku, plnou moc a další informace.', 'Dopisy vytiskne, vloží do obálek a doručí Česká pošta. Výbor nic netiskne a nikam nechodí.', 'Na webu zůstane datum odeslání, samotný dopis a u doporučeného i podací číslo.'],
+        'areas_head' => ['Na co všechno se dopisy hodí', 'Začneme tím, co je označené. O dalším pořadí rozhodne zájem výborů.'],
+        'areas' => [
+            'Shromáždění' => [
+                ['Pozvánka na shromáždění', 'Program, místo a čas přijdou poštou každému, kdo nemá e-mail.', 'Ve stejné obálce může být plná moc i vyúčtování, takže platíte jeden dopis.', 'první'],
+                ['Zápis a přijatá usnesení', 'Kdo na shromáždění nebyl, dostane zápis do schránky.', 'Nemusí o něj výbor žádat.', ''],
+            ],
+            'Hlasování mimo zasedání' => [
+                ['Návrh rozhodnutí a hlasovací lístek', 'Vlastník dostane celé znění návrhu a lístek, který podepíše a vrátí výboru.', 'Zákon počítá s vlastnoručním podpisem na listině (§ 1212 občanského zákoníku). Podepsaný lístek výbor zapíše na webu k ostatním hlasům.', ''],
+                ['Oznámení výsledku', 'Výsledek i plné znění přijatého rozhodnutí přijde poštou.', 'Výsledek se vlastníkům oznamuje písemně (§ 1213 občanského zákoníku).', ''],
+            ],
+            'Peníze' => [
+                ['Roční vyúčtování', 'Každá jednotka dostane svoje vyúčtování doporučeně, na přání s dodejkou.', 'Výbor doloží, kdy ho odeslal, a s dodejkou i kdy ho vlastník převzal.', 'první'],
+                ['Nový předpis záloh', 'Vlastník se dozví, kolik má platit a od kdy.', 'Méně plateb ve staré výši.', ''],
+                ['Upomínka a výstraha', 'Dlužníkovi odejde doporučený dopis s podacím číslem.', 'Doklad se hodí, když dluh skončí u soudu.', ''],
+            ],
+            'Každodenní provoz' => [
+                ['Odečty, revize a odstávky', 'Oznámení dostane i ten, kdo v domě nebydlí a nástěnku nevidí.', 'Text předvyplní web, nebo vložíte PDF od technika.', 'první'],
+                ['Přivítání nového vlastníka', 'Dopis s kontakty na výbor a pozvánkou na web domu.', 'Část lidí si potom e-mail sama doplní.', ''],
+            ],
+        ],
         'note' => 'Ve všech edicích. Platí se z kreditu služeb za každý dopis: obyčejný 39 Kč, doporučený 95 Kč, s dodejkou 135 Kč bez DPH za jeden list. Dopis, který pošta nepřijme, se do kreditu vrátí.',
     ],
     'katastr' => [
