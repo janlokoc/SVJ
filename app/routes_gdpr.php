@@ -3,8 +3,14 @@ declare(strict_types=1);
 
 // Ochrana osobních údajů (GDPR): přehled a stažení vlastních údajů, zrušení vlastního účtu, export údajů uživatele pro výbor.
 
-/** Všechno, co web o člověku ukládá, v podobě vhodné ke stažení (bez hesla a tajných klíčů). */
-function gdpr_export(int $userId): array
+/** Co web slibuje, že výbor ani podpora nevidí: v exportu ho má jen sám člověk (soukromé zprávy, koho si zablokoval). */
+const GDPR_OWN_ONLY = ['zprávy', 'zablokovaní lidé'];
+
+/**
+ * Všechno, co web o člověku ukládá, v podobě vhodné ke stažení (bez hesla a tajných klíčů). $own = false: stahuje je za něj výbor (nebo podpora provozovatele) – bez soukromých
+ * zpráv, bez zablokovaných lidí a bez odpovědí v anonymních anketách; ty si člověk stáhne sám ve svém účtu.
+ */
+function gdpr_export(int $userId, bool $own = true): array
 {
     $u = one('SELECT * FROM users WHERE id = ?', [$userId]);
     if (!$u) {
@@ -31,7 +37,7 @@ function gdpr_export(int $userId): array
         'plné moci u hlasování' => (function () use ($userId) { grant_ready(); return all("SELECT CASE WHEN g.scope = 'event' THEN e.title ELSE p.title END AS hlasovani, g.proxy_name AS zmocnenec, g.requested_at AS zadano, g.confirmed_at AS potvrzeno
             FROM proxy_grants g LEFT JOIN events e ON g.scope = 'event' AND e.id = g.ref_id LEFT JOIN polls p ON g.scope = 'poll' AND p.id = g.ref_id WHERE g.user_id = ? OR (g.requested_by = ? AND g.unit_id IN (SELECT unit_id FROM user_units WHERE user_id = ?)) ORDER BY g.id", [$userId, $userId, $userId]); })(),
         'hlasy v hlasování' => all('SELECT p.title AS hlasovani, i.question AS otazka, v.choice, v.voted_at FROM poll_votes v JOIN poll_items i ON i.id = v.item_id JOIN polls p ON p.id = i.poll_id WHERE v.user_id = ?', [$userId]),
-        'odpovědi v anketách' => all('SELECT s.title AS anketa, o.label AS odpoved, a.answered_at FROM survey_answers a JOIN surveys s ON s.id = a.survey_id JOIN survey_options o ON o.id = a.option_id WHERE a.user_id = ?', [$userId]),
+        'odpovědi v anketách' => all('SELECT s.title AS anketa, o.label AS odpoved, a.answered_at FROM survey_answers a JOIN surveys s ON s.id = a.survey_id JOIN survey_options o ON o.id = a.option_id WHERE a.user_id = ?' . ($own ? '' : ' AND s.anonymous = 0'), [$userId]),
         'zprávy' => array_map(fn($m) => ['od' => $who($m['from_id']), 'komu' => $who($m['to_id']), 'text' => $m['body'], 'odesláno' => $m['created_at'], 'přečteno' => $m['read_at']],
             all('SELECT * FROM messages WHERE from_id = ? OR to_id = ? ORDER BY id', [$userId, $userId])),
         'e-maily od výboru' => all('SELECT m.subject, m.sent_at, r.email, r.opened_at, r.clicked_at FROM mailing_recipients r JOIN mailings m ON m.id = r.mailing_id WHERE r.user_id = ? ORDER BY r.id', [$userId]),
@@ -43,6 +49,10 @@ function gdpr_export(int $userId): array
         'souhlas s pravidly slušného psaní' => val('SELECT accepted_at FROM content_rules WHERE user_id = ?', [$userId]) ?: null,
         'provozní záznamy' => all('SELECT at, action, ip FROM audit_log WHERE user_id = ? ORDER BY id DESC LIMIT 500', [$userId]),
     ];
+    if (!$own) {
+        $data = array_diff_key($data, array_flip(GDPR_OWN_ONLY));
+        $data['poznámka'] = 'Soubor neobsahuje soukromé zprávy, zablokované lidi a odpovědi v anonymních anketách – výbor je nevidí. Tyto údaje si člověk stáhne sám po přihlášení v části Můj účet → Moje údaje a soukromí.';
+    }
     return $data;
 }
 function gdpr_download(array $data, string $name): never
@@ -56,7 +66,7 @@ function gdpr_download(array $data, string $name): never
 
 $route('GET', '/muj-ucet/moje-udaje', function () {
     $u = require_login();
-    $d = gdpr_export((int) $u['id']);
+    $d = gdpr_export((int) $u['id'], !support_mode());
     $counts = [];
     foreach ($d as $k => $v) {
         if (is_array($v) && array_is_list($v)) {
@@ -69,7 +79,7 @@ $route('GET', '/muj-ucet/moje-udaje', function () {
 $route('GET', '/muj-ucet/moje-udaje.json', function () {
     $u = require_login();
     audit('gdpr_export', 'stažení vlastních údajů');
-    gdpr_download(gdpr_export((int) $u['id']), 'moje-udaje-' . date('Y-m-d') . '.json');
+    gdpr_download(gdpr_export((int) $u['id'], !support_mode()), 'moje-udaje-' . date('Y-m-d') . '.json');
 });
 // Právo na výmaz: člověk si účet zruší sám. Poslední správce to udělat nemůže – web by zůstal bez správy.
 $route('POST', '/muj-ucet/smazat-ucet', function () {
@@ -109,7 +119,10 @@ $route('POST', '/muj-ucet/smazat-ucet', function () {
 // Výbor vyřizuje žádost o přístup k údajům za člověka, který se sám nepřihlásí.
 $route('GET', '/admin/uzivatele/(\d+)/udaje.json', function (int $id) {
     require_admin();
-    $d = gdpr_export($id);
+    if (is_audit()) {
+        not_found();   // žádosti o údaje vyřizuje správce webu; kontrolní komise osobní údaje jednotlivce nestahuje
+    }
+    $d = gdpr_export($id, false);
     if (!$d) {
         not_found();
     }
