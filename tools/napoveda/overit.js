@@ -365,10 +365,96 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(+sql(`SELECT COUNT(*) FROM opr_offer_docs WHERE repair_id = ${id}`) === 0, 'oprava smazaná i s nabídkami');
     };
 
+    // ---------- Hlasování v zastoupení (plná moc) ----------
+    // Samostatná funkce (OVERIT_ONLY=hlasovani-v-zastoupeni); založené hlasování i shromáždění na konci smaže.
+    const overitZastoupeni = async () => {
+      begin('hlasovani-v-zastoupeni', 'Právní část (§ 436, § 441 a § 1212 občanského zákoníku a stanovy) ověřovací běh neověřuje, je to výklad předpisů, ne funkce webu. Hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px, skutečný telefon ani videohovor ne. Den konání je dnešek na zkušebním domě se smyšlenými vlastníky.');
+      const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+      const fl = async (p) => (await p.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      const uid = (u) => sql(`SELECT id FROM units WHERE entrance || '/' || number = '${u}'`);
+      const go = (p, sel) => Promise.all([p.waitForNavigation(), p.click(sel)]);
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'cs-CZ' }); const t = await ctx.newPage(); t.on('dialog', (d) => d.accept()); t.setDefaultTimeout(10000);
+      await login(t, 'tomas.dvorak@example.cz');
+      const pm = { name: 'plna-moc.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n') };
+      const ownerId = sql(`SELECT id FROM users WHERE email = '${who.owner}'`); const a3 = uid('A/3'); const a2 = uid('A/2');
+
+      // Mimo zasedání: vlastník jednotky A/3 zmocní Petra Nováka (A/2).
+      await admin.goto(T + '/admin/hlasovani/nove'); await admin.fill('[name=title]', 'Nátěr zábradlí'); await admin.fill('[name=body]', 'Zábradlí na schodišti rezaví.');
+      await admin.fill('[name=items]', 'Shromáždění schvaluje nátěr zábradlí za nejvýše 40 000 Kč z fondu oprav.'); await admin.uncheck('[name=announce]'); await go(admin, 'main form button:has-text("Uložit a spustit hlasování")');
+      const poll = sql("SELECT id FROM polls WHERE title = 'Nátěr zábradlí'"); const P = T + '/hlasovani/' + poll;
+      await owner.goto(P); check(!(await text(owner)).includes('v zastoupení'), 'bez plné moci cizí formulář není');
+      await t.goto(P); await t.click(`#zmocneni-${a3} summary`); await t.fill(`#zmocneni-${a3} [name=proxy_name]`, 'Petr Novák'); await go(t, `#zmocneni-${a3} button[type=submit]`);
+      check((await fl(t)).includes('Zmocněnec je zapsaný'), 'zmocněnec zapsaný: ' + await fl(t));
+      await t.goto(P + '/plna-moc?jednotka=' + a3); const print = await text(t);
+      check(print.includes('Petr Novák') && print.includes('Nátěr zábradlí') && print.includes('per rollam') && print.includes('nejvýše 40 000 Kč'), 'plná moc k tisku je vyplněná: ' + print.slice(0, 300));
+      await t.goto(P); await t.setInputFiles(`#zmocneni-${a3} input[type=file]`, pm); await go(t, `#zmocneni-${a3} button:has-text("Nahrát plnou moc")`);
+      check((await text(t, '#zmocneni-' + a3)).includes('Čeká na potvrzení výborem'), 'čeká na výbor'); await shot(t.locator('#zmocneni-' + a3), 'zastoupeni-1-vlastnik.jpg');
+      await owner.goto(P); check(!(await text(owner)).includes('v zastoupení'), 'před potvrzením zmocněnec hlasovat nemůže');
+      step('Vlastník uvedl u hlasování zmocněnce, web vyplnil plnou moc s názvem, lhůtou a body a vlastník ji nahrál. Do potvrzení výborem zmocněnec hlasovat nemohl.');
+      await admin.goto(T + `/admin/hlasovani/${poll}/vysledky`); const row = admin.locator('#pm' + a3);
+      check(await row.locator('[name=user_id]').inputValue() === ownerId, 'účet zmocněnce předvybraný podle jména'); await shot(admin.locator('#plne-moci'), 'zastoupeni-2-vybor.jpg', 700);
+      const m0 = mailLen(); await row.locator('[name=checked]').check(); await Promise.all([admin.waitForNavigation(), row.locator('button[value=confirm]').click()]);
+      check((await fl(admin)).includes('může za jednotku hlasovat ze svého účtu') && mailsSince(m0, who.owner).length === 1, 'potvrzeno a zmocněnec dostal e-mail: ' + await fl(admin));
+      step('Výbor otevřel Plné moci u výsledků hlasování, web předvybral účet podle jména; po potvrzení přišel zmocněnci e-mail.');
+      await owner.goto(P); const form = owner.locator(`.poll-form:has(input[name=unit_id][value="${a3}"])`);
+      check((await form.textContent()).includes('Hlasujete v zastoupení') && await owner.locator('.poll-form').count() === 2, 'zmocněnec má vlastní i zastoupenou jednotku'); await shot(form, 'zastoupeni-3-per-rollam.jpg');
+      await form.locator('input[value=no]').check(); const m1 = mailLen(); await Promise.all([owner.waitForNavigation(), form.locator('button[type=submit]').click()]);
+      const code = (/^\s{4}(\d{6})\s*$/m.exec(mailsSince(m1, who.owner).find((m) => m.subject.startsWith('Kód pro potvrzení hlasu'))?.body || '') || [])[1]; check(!!code, 'kód přišel zmocněnci');
+      await owner.fill('[name=code]', code || ''); await go(owner, 'main form.form button[type=submit]');
+      check(sql(`SELECT group_concat(v.unit_id || v.choice) FROM poll_votes v JOIN poll_items i ON i.id = v.item_id WHERE i.poll_id = ${poll}`) === a3 + 'no', 'hlas jen za zastoupenou jednotku: ' + await fl(owner));
+      await t.goto(P); check(!(await t.$(`.poll-form:has(input[value="${a3}"]) button[type=submit]`)), 'vlastník už podruhé nehlasuje');
+      await admin.goto(T + `/admin/hlasovani/${poll}/protokol`); const pr = await text(admin); check(pr.includes('Petr Novák') && /plné moci/.test(pr), 'protokol uvádí zmocněnce: ' + pr.slice(600, 1800));
+      step('Zmocněnec hlasoval ze svého účtu za zastoupenou jednotku, kód přišel jemu. Vlastní jednotka zůstala bez hlasu, vlastník zastoupené jednotky už podruhé hlasovat nemohl a protokol uvádí zmocněnce.');
+
+      // Shromáždění: hybridní, dnes. A/3 zastupuje Petr Novák online, A/2 pak Tomáš Dvořák mobilem v sále.
+      await admin.goto(T + '/admin/shromazdeni-online'); await admin.check('[name=hybrid_on]'); await admin.uncheck('[name=hybrid_email_code]'); await admin.click('main form button[type=submit]');
+      await admin.goto(T + '/admin/terminy/novy?druh=shromazdeni'); await admin.fill('[name=title]', 'Shromáždění se zastoupením'); await admin.fill('[name=event_date]', day(0)); await admin.fill('[name=event_time]', '18:00'); await admin.fill('[name=place]', 'Kočárkárna');
+      await admin.fill('[name=program]', '- Zahájení shromáždění\n- Nátěr zábradlí\n- Oprava zvonků\n- Ukončení shromáždění'); await admin.check('input[name=hybrid_form][value=hybridni]'); await admin.fill('[name=hybrid_video_url]', 'https://meet.jit.si/Zkouska-zastoupeni');
+      await admin.check('[name=hybrid_statutes]'); await admin.fill('[name=hybrid_statutes_ref]', 'čl. VIII odst. 4'); await go(admin, 'main form button[type=submit]');
+      const ev = sql("SELECT id FROM events WHERE title = 'Shromáždění se zastoupením'"); const pres = T + `/admin/terminy/${ev}/prezence-na-miste`;
+      const confirmPaper = async (unit, name, email) => {
+        await admin.goto(T + `/admin/terminy/${ev}/ucast`); const d = admin.locator('#plne-moci details.card'); await d.locator('summary').click(); await d.locator('[name=unit_id]').selectOption(unit); await d.locator('[name=proxy_name]').fill(name);
+        await d.locator('[name=user_id]').selectOption(sql(`SELECT id FROM users WHERE email = '${email}'`)); await d.locator('[name=checked]').check(); await Promise.all([admin.waitForNavigation(), d.locator('button[value=confirm]').click()]); check((await fl(admin)).includes('Potvrzeno'), 'papírová plná moc potvrzená: ' + await fl(admin));
+      };
+      await confirmPaper(a3, 'Petr Novák', who.owner);
+      await owner.goto(T + '/shromazdeni/' + ev); check((await text(owner)).includes('Zastupujete na základě plné moci'), 'zmocněnec to vidí na stránce shromáždění');
+      const online = T + '/terminy/' + ev + '/online'; await owner.goto(online); const [pop] = await Promise.all([owner.context().waitForEvent('page'), owner.click('form:has(input[name=do][value=join]) button[type=submit]')]); await pop.close(); await owner.goto(online);
+      const st = await text(owner, '.hybrid-status'); check(st.includes('12A/2') && st.includes('12A/3'), 'online za vlastní i zastoupenou jednotku: ' + st);
+      await admin.goto(pres); await go(admin, '.motion-program button');
+      const mot = (name) => sql(`SELECT id FROM meeting_motions WHERE event_id = ${ev} AND title LIKE '%${name}%'`);
+      const m1id = mot('Nátěr'); await admin.goto(pres); await go(admin, `.hybrid-live-list form:has(input[value="${m1id}"]) button[value=live-on]`); await owner.goto(online);
+      check((await text(owner)).includes('V zastoupení, jednotka 12A/3'), 'hlas za zastoupenou jednotku zvlášť');
+      await go(owner, `.grant-vote:has(input[name=motion_id][value="${m1id}"]) button[value=no]`); await go(owner, '.hybrid-motion form:not(.grant-vote) button[value=yes]');
+      check(sql(`SELECT group_concat(unit_id || choice || method, ' ') FROM (SELECT * FROM meeting_votes WHERE motion_id = ${m1id} ORDER BY unit_id)`) === [[a2, 'yesonline'], [a3, 'nogrant']].sort((x, y) => x[0] - y[0]).map((x) => x.join('')).join(' '), 'vlastní hlas pro, zastoupený proti: ' + sql(`SELECT group_concat(unit_id || choice || method, ' ') FROM meeting_votes WHERE motion_id = ${m1id}`));
+      await shot(owner.locator('.hybrid-motion').first(), 'zastoupeni-4-shromazdeni.jpg', 1100);
+      step('Na shromáždění online se zmocněnec připojil za vlastní i zastoupenou jednotku a u jednoho návrhu hlasoval za každou jinak.');
+      await owner.goto(online); await go(owner, 'button[value=leave]'); check(+sql(`SELECT COUNT(*) FROM event_presence WHERE event_id = ${ev}`) === 0, 'odchodem se odhlásily obě jednotky');
+      await admin.goto(pres); await go(admin, `#m${m1id} button[value=motion-close]`);
+
+      // V sále: Tomáš Dvořák zastupuje A/2 mobilem.
+      await confirmPaper(a2, 'Tomáš Dvořák', 'tomas.dvorak@example.cz'); await admin.goto(pres);
+      const saved = () => admin.waitForFunction((x) => document.querySelector('#j' + x + ' .presence-state').textContent === 'uloženo', a2);
+      await admin.click(`#j${a2} input[name=mode][value=proxy] + span`); await saved(); await admin.evaluate((x) => { document.querySelector('#j' + x + ' .presence-state').textContent = ''; }, a2); await admin.check(`#j${a2} .presence-phone input`); await saved();
+      const m2id = mot('Oprava zvonků'); await admin.goto(pres); await go(admin, `.hybrid-live-list form:has(input[value="${m2id}"]) button[value=live-on]`);
+      await t.goto(T + `/shromazdeni/${ev}/hlasovat`); await go(t, `.grant-vote:has(input[name=motion_id][value="${m2id}"]) button[value=yes]`);
+      check(sql(`SELECT unit_id || choice || method FROM meeting_votes WHERE motion_id = ${m2id}`) === a2 + 'yesgrant', 'hlas mobilem v sále: ' + await fl(t));
+      check(await t.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'telefon bez vodorovného posunu');
+      step('V sále výbor u zastoupené jednotky zaškrtl „hlasuje mobilem“ a zmocněnec na telefonu hlasoval ze svého účtu.');
+      await admin.goto(pres); await go(admin, `#m${m2id} button[value=motion-close]`);
+      await admin.goto(T + `/admin/terminy/${ev}/protokol-hlasovani`); const vp = await text(admin); check(vp.includes('Tomáš Dvořák') && /zmocněn/i.test(vp), 'protokol hlasování uvádí jméno zmocněnce');
+      await admin.goto(T + `/admin/terminy/${ev}/zapis`); const z = await text(admin); check(z.includes('v zastoupení 1') && z.includes('zmocněnec Petr Novák') && !z.includes('Plná moc nebyla doložena'), 'zápis: počet zastoupených a zmocněnec online: ' + z.slice(1300, 2800));
+      await admin.goto(T + `/admin/terminy/${ev}/prezence`); check((await text(admin)).includes('Tomáš Dvořák'), 'prezenční listina uvádí zmocněnce');
+      // Vlastník přišel osobně: zmocněnec už nehlasuje.
+      await admin.goto(pres); await admin.click(`#j${a2} input[name=mode][value=self] + span`); await saved(); await t.goto(T + `/shromazdeni/${ev}/hlasovat`); check(!(await t.$('.grant-vote')), 'po příchodu vlastníka zmocněnec nehlasuje');
+      step('Protokol hlasování a prezenční listina uvedly jméno zmocněnce, zápis počet zastoupených jednotek a jméno zmocněnce připojeného online. Po přepnutí jednotky na „Osobně“ už zmocněnec hlasovat nemohl.');
+      await admin.goto(T + `/admin/hlasovani/${poll}`); run(`DELETE FROM events WHERE id = ${ev}`); run(`DELETE FROM polls WHERE id = ${poll}`); run('DELETE FROM proxy_grants');
+      await ctx.close();
+    };
+
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu };
+      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'hlasovani-v-zastoupeni': overitZastoupeni };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -1620,6 +1706,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
     await overitVypocet();
     await overitOpravu();
+    await overitZastoupeni();
     // ---------- Vyúčtování služeb ----------
     begin('vyuctovani-sluzeb', 'Jak soubory vyúčtování pojmenovává odečtová nebo správcovská firma, jsme ověřit nemohli – běh použil názvy podle návodu (A-1.pdf, vyuctovani_A_2.pdf …) a jeden soubor s názvem bez jednotky.');
     {
@@ -3201,7 +3288,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
   }
   for (const [slug, r] of Object.entries(results)) console.log(`${slug}: ${r.checks} kontrol\n  - ${r.steps.join('\n  - ')}`);
   if (failures.length) { console.log('\nSELHALO – návody neplatí:\n' + failures.join('\n')); process.exit(1); }
-  if (ONLY.length) { console.log('\nVybrané části ověřeny (' + ONLY.join(', ') + '); snímky v ' + OUT + ', overeno.json beze změny.'); return; }
+  if (ONLY.length) { if (process.env.OVERIT_SNIMKY) fs.writeFileSync(path.join(OUT, 'overeno-cast.json'), JSON.stringify(results, null, 2) + '\n'); console.log('\nVybrané části ověřeny (' + ONLY.join(', ') + '); snímky v ' + OUT + ', overeno.json beze změny.'); return; }
   fs.writeFileSync(path.join(OUT, 'overeno.json'), JSON.stringify(results, null, 2) + '\n');
   console.log('\nVše ověřeno, snímky a overeno.json uloženy v assets/help/.');
 })();

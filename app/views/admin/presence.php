@@ -1,6 +1,8 @@
 <?php /* Prezence na místě: $ev, $p (presence()), $errors */
 $s = presence_summary($p); $base = '/admin/terminy/' . $ev['id'] . '/prezence-na-miste';
-$phoneUnits = function_exists('inroom_phone_units') ? inroom_phone_units((int) $ev['id']) : [];   // osobně přítomní, kteří v sále hlasují mobilem ?>
+$phoneUnits = function_exists('inroom_phone_units') ? inroom_phone_units((int) $ev['id']) : [];   // osobně přítomní, kteří v sále hlasují mobilem
+$grants = array_filter(grant_list('event', (int) $ev['id']), fn($g) => $g['status'] === 'ok');   // zmocněnci s potvrzeným účtem
+$grantRemote = grant_remote_units((int) $ev['id']); ?>
 <div class="wrap page">
   <p class="crumbs"><a href="<?= url('/admin/shromazdeni/' . $ev['id']) ?>">← Shromáždění: <?= e($ev['title']) ?></a></p>
   <header class="page-head"><h1>Prezence na místě</h1>
@@ -29,13 +31,14 @@ $phoneUnits = function_exists('inroom_phone_units') ? inroom_phone_units((int) $
         <td data-label="Podíl"><?= e($r['share']) ?><?php if ($p['byShare']): ?><br><small class="muted"><?= e(str_replace('.', ',', (string) round($r['pct'], 2))) ?> %</small><?php endif ?></td>
         <td data-label="Přítomnost">
           <?php if ($mode === 'online'): ?><p class="presence-online"><span class="tag hybrid-online-tag">online</span> přihlášen(a) na webu – odchod jen tlačítkem „Odcházím“ u vlastníka</p><?php else: ?>
-          <form method="post" action="<?= url($base) ?>" class="presence-form">
+          <?php $grant = $grants[(int) $r['id']] ?? null; if (isset($grantRemote[(int) $r['id']])): ?><p class="presence-online"><span class="tag hybrid-online-tag">online</span> Zmocněnec <?= e((string) $r['p_proxy']) ?> je připojený na webu a hlasuje sám. Když ho přepnete na Nepřítomen nebo Osobně, odhlásí se.</p><?php endif ?>
+          <form method="post" action="<?= url($base) ?>" class="presence-form"<?= $grant ? ' data-grant' : '' ?>>
             <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $r['id'] ?>">
             <fieldset class="seg"><legend class="sr-only">Přítomnost jednotky <?= e(voter_name($r)) ?></legend>
               <label><input type="radio" name="mode" value=""<?= $mode === '' ? ' checked' : '' ?>><span>Nepřítomen</span></label>
               <?php foreach (PRESENCE as $k => $label): ?><label><input type="radio" name="mode" value="<?= $k ?>"<?= $mode === $k ? ' checked' : '' ?>><span><?= $label ?></span></label><?php endforeach ?>
             </fieldset>
-            <?php if (function_exists('inroom_set')): ?><label class="check presence-phone"<?= $mode === 'self' ? '' : ' hidden' ?>><input type="checkbox" name="phone" value="1"<?= isset($phoneUnits[(int) $r['id']]) ? ' checked' : '' ?>> hlasuje mobilem <small class="muted">(jinak kartou)</small></label><?php endif ?>
+            <?php if (function_exists('inroom_set')): ?><label class="check presence-phone"<?= $mode === 'self' || ($mode === 'proxy' && $grant) ? '' : ' hidden' ?>><input type="checkbox" name="phone" value="1"<?= isset($phoneUnits[(int) $r['id']]) ? ' checked' : '' ?>> hlasuje mobilem <small class="muted">(jinak kartou)</small></label><?php endif ?>
             <div class="presence-proxy"<?= $mode === 'proxy' ? '' : ' hidden' ?>>
               <label><span class="sr-only">Jméno zmocněnce</span><input type="text" name="proxy_name" value="<?= e($proxy) ?>" placeholder="jméno zmocněnce" maxlength="190"></label>
               <?php if (!$r['file_id']): ?><label class="check"><input type="checkbox" name="proxy_ok" value="1"<?= $r['proxy_ok'] ? ' checked' : '' ?>> plná moc předložena</label><?php endif ?>
@@ -47,7 +50,8 @@ $phoneUnits = function_exists('inroom_phone_units') ? inroom_phone_units((int) $
         <td data-label="Plná moc předem">
           <?php if ($r['file_id']): ?>
             <a href="<?= url('/terminy/' . $ev['id'] . '/plna-moc/soubor?jednotka=' . $r['id']) ?>" target="_blank" rel="noopener">✓ nahrána předem</a>
-          <?php elseif ($mode === 'proxy' && $r['proxy_ok']): ?>✓ předložena<?php else: ?><span class="muted">–</span>
+            <?php if ($grant): ?><br><small class="muted">potvrzena, hlasuje i z účtu</small><?php elseif ($mode === 'proxy' || $r['rsvp'] === 'proxy'): ?><br><small><a href="<?= url('/admin/terminy/' . $ev['id'] . '/ucast#plne-moci') ?>">povolit hlas z účtu</a></small><?php endif ?>
+          <?php elseif ($mode === 'proxy' && $r['proxy_ok']): ?>✓ předložena<?php elseif ($grant): ?>✓ potvrzena<?php else: ?><span class="muted">–</span>
           <?php endif ?>
         </td>
       </tr>
@@ -77,10 +81,10 @@ $phoneUnits = function_exists('inroom_phone_units') ? inroom_phone_units((int) $
           <?php if (!$negative): ?><form method="post" action="<?= url($base) ?>" class="inline-form vote-rest"><?= csrf_field() ?><input type="hidden" name="do" value="vote-rest"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>">
             <span class="muted">Všem v sále bez zapsaného hlasu:</span> <?php foreach (MOTION_CHOICES as $k => $label): ?><button class="btn btn-small btn-ghost" name="choice" value="<?= $k ?>" type="submit"><?= e($label) ?></button><?php endforeach ?></form><?php endif ?>
           <ul class="vote-list">
-          <?php foreach ($p['rows'] as $u): $isPhone = ($u['mode'] ?? '') === 'self' && isset($phoneUnits[(int) $u['id']]); $isOnline = ($u['mode'] ?? '') === 'online' || $isPhone; $c = $r['votes'][(int) $u['id']] ?? ($isOnline || !$negative ? null : 'yes'); ?>
+          <?php foreach ($p['rows'] as $u): $isPhone = ($u['mode'] ?? '') !== 'online' && isset($phoneUnits[(int) $u['id']]); $isOnline = ($u['mode'] ?? '') === 'online' || $isPhone; $c = $r['votes'][(int) $u['id']] ?? ($isOnline || !$negative ? null : 'yes'); ?>
             <li data-unit="<?= $u['id'] ?>"<?= $u['mode'] ? '' : ' hidden' ?> class="<?= $isOnline ? 'is-online' : 'is-site' ?>">
               <?php if ($isOnline): ?>
-              <p class="vote-form"><span class="vote-unit"><strong><?= e(voter_name($u)) ?></strong> <span class="tag hybrid-online-tag"><?= $isPhone ? 'mobilem v sále' : 'online' ?></span> <small class="muted"><?= e($u['owner_note']) ?></small></span>
+              <p class="vote-form"><span class="vote-unit"><strong><?= e(voter_name($u)) ?></strong> <span class="tag hybrid-online-tag"><?= $isPhone ? ($u['mode'] === 'proxy' ? 'zmocněnec ze svého účtu' : 'mobilem v sále') : 'online' ?></span> <small class="muted"><?= e($u['owner_note']) ?></small></span>
                 <span class="vote-online"><?= $c ? 'hlasoval(a) na webu: <strong>' . e(MOTION_CHOICES[$c]) . '</strong>' : '<span class="muted">nepotvrdil(a) – počítá se „zdržel se“</span>' ?></span></p>
               <?php else: ?>
               <form method="post" action="<?= url($base) ?>" class="vote-form"><?= csrf_field() ?><input type="hidden" name="do" value="vote"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>"><input type="hidden" name="unit_id" value="<?= $u['id'] ?>">

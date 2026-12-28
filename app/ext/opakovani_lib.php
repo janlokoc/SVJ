@@ -101,6 +101,7 @@ function event_series_delete_future(int $eventId): int
 {
     $rows = event_series_future($eventId);
     foreach ($rows as $r) {
+        grant_cleanup('event', (int) $r['id']);
         q('DELETE FROM events WHERE id = ?', [$r['id']]);
         q('DELETE FROM event_series WHERE event_id = ?', [$r['id']]);
     }

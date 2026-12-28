@@ -429,6 +429,7 @@ $route('POST', '/terminy/(\d+)/ucast', function (int $id) {
         $proxy = $status === 'proxy' ? mb_substr(post('proxy_name'), 0, 190) : '';
         q("INSERT INTO event_rsvp (event_id, unit_id, user_id, status, proxy_name) VALUES (?,?,?,?,?)
             ON CONFLICT(event_id, unit_id) DO UPDATE SET user_id = excluded.user_id, status = excluded.status, proxy_name = excluded.proxy_name, updated_at = datetime('now','localtime')", [$id, $unitId, $u['id'], $status, $proxy]);
+        grant_event_sync($id, $unitId);   // jiný zmocněnec nebo vlastní účast: potvrzení výboru přestává platit
         flash('Děkujeme, účast je zaznamenaná. Do dne konání ji můžete změnit.');
     }
     redirect(function_exists('assembly_event_path') ? assembly_event_path($id) : '/terminy/' . $id);

@@ -17,7 +17,7 @@ $hbase = '/admin/terminy/' . $ev['id'] . '/online'; ?>
     <table class="table">
       <thead><tr><th>Jednotka</th><th>Kdo se připojil</th><th>Připojen</th><th>Odešel</th><th>Ověření</th><th>IP adresa</th></tr></thead>
       <tbody><?php foreach ($log as $a): ?>
-        <tr><td data-label="Jednotka"><?= e(unit_name($a)) ?></td><td data-label="Kdo"><?= e($a['user_name'] ?? '') ?></td>
+        <tr><td data-label="Jednotka"><?= e(unit_name($a)) ?></td><td data-label="Kdo"><?= e($a['user_name'] ?? '') ?><?= !empty($a['proxy_name']) ? ' <small class="muted">zmocněnec</small>' : '' ?></td>
           <td data-label="Připojen"><?= e(substr($a['joined_at'], 11, 5)) ?></td><td data-label="Odešel"><?= $a['left_at'] !== '' ? e(substr($a['left_at'], 11, 5)) : '–' ?></td>
           <td data-label="Ověření"><?= $a['verified'] === 'email' ? 'přihlášení + kód z e-mailu' : 'přihlášení na web' ?></td><td data-label="IP"><small class="muted"><?= e($a['ip']) ?></small></td></tr>
       <?php endforeach ?></tbody>

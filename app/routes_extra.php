@@ -24,6 +24,7 @@ $pollPage = function (int $id) {
     }
     $items = all('SELECT * FROM poll_items WHERE poll_id = ? ORDER BY sort, id', [$id]);
     $mine = $u['kind'] === 'owner' ? all('SELECT un.* FROM units un JOIN user_units uu ON uu.unit_id = un.id WHERE uu.user_id = ? ORDER BY un.entrance, un.number', [$u['id']]) : [];
+    $represents = grant_poll_ok($poll) ? grant_units_rows(grant_unit_ids('poll', $id, (int) $u['id'])) : [];   // jednotky, které účet zastupuje (app/ext/zmocneni_lib.php)
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
         $unitId = (int) post('unit_id');
@@ -31,7 +32,7 @@ $pollPage = function (int $id) {
         $already = (int) val('SELECT COUNT(*) FROM poll_votes v JOIN poll_items i ON i.id = v.item_id WHERE i.poll_id = ? AND v.unit_id = ?', [$id, $unitId]);
         if (!$poll['online'] || $state !== 'open') {
             $errors[] = 'Toto hlasování teď přes web neprobíhá.';
-        } elseif (!in_array($unitId, array_map(fn($x) => (int) $x['id'], $mine), true)) {
+        } elseif (!in_array($unitId, array_map(fn($x) => (int) $x['id'], array_merge($mine, $represents)), true)) {
             $errors[] = 'Hlasovat může jen vlastník za svou jednotku.';
         } elseif ($already) {
             $errors[] = 'Za tuto jednotku už bylo odhlasováno. Opravu může provést jen výbor.';
@@ -56,13 +57,13 @@ $pollPage = function (int $id) {
         http_response_code(422);
     }
     $myVotes = [];
-    foreach ($mine as $un) {
+    foreach (array_merge($mine, $represents) as $un) {
         foreach (all('SELECT v.*, u.name voter FROM poll_votes v JOIN poll_items i ON i.id = v.item_id LEFT JOIN users u ON u.id = v.user_id WHERE i.poll_id = ? AND v.unit_id = ?', [$id, $un['id']]) as $v) {
             $myVotes[$un['id']][$v['item_id']] = $v;
         }
     }
     $showResults = is_admin() || ($state === 'closed' && $poll['published']);
-    render('poll', ['title' => $poll['title'], 'poll' => $poll, 'state' => $state, 'items' => $items, 'mine' => $mine, 'myVotes' => $myVotes, 'errors' => $errors,
+    render('poll', ['title' => $poll['title'], 'poll' => $poll, 'state' => $state, 'items' => $items, 'mine' => $mine, 'represents' => $represents, 'myVotes' => $myVotes, 'errors' => $errors,
         'results' => poll_results($id), 'showResults' => $showResults]);
 };
 $route('GET', '/hlasovani/(\d+)', $pollPage);
@@ -479,6 +480,7 @@ $route('GET', '/admin/hlasovani/(\d+)', $pollForm);
 $route('POST', '/admin/hlasovani/(\d+)', $pollForm);
 $route('POST', '/admin/hlasovani/(\d+)/smazat', function (int $id) {
     require_admin();
+    grant_cleanup('poll', $id);
     q('DELETE FROM polls WHERE id = ?', [$id]);
     flash('Hlasování bylo smazáno včetně odevzdaných hlasů.');
     redirect('/admin/hlasovani');

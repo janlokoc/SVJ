@@ -484,5 +484,18 @@
       "Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu."
     ],
     "note": "Kopírování ze stránky Nahlížení do KN nešlo ověřit automaticky – web katastru strojové procházení blokuje. Ověřeno je vložení textu ve stejné podobě, v jaké ho stránka katastru zkopíruje."
+  },
+  "hlasovani-v-zastoupeni": {
+    "date": "2026-12-28",
+    "checks": 25,
+    "steps": [
+      "Vlastník uvedl u hlasování zmocněnce, web vyplnil plnou moc s názvem, lhůtou a body a vlastník ji nahrál. Do potvrzení výborem zmocněnec hlasovat nemohl.",
+      "Výbor otevřel Plné moci u výsledků hlasování, web předvybral účet podle jména; po potvrzení přišel zmocněnci e-mail.",
+      "Zmocněnec hlasoval ze svého účtu za zastoupenou jednotku, kód přišel jemu. Vlastní jednotka zůstala bez hlasu, vlastník zastoupené jednotky už podruhé hlasovat nemohl a protokol uvádí zmocněnce.",
+      "Na shromáždění online se zmocněnec připojil za vlastní i zastoupenou jednotku a u jednoho návrhu hlasoval za každou jinak.",
+      "V sále výbor u zastoupené jednotky zaškrtl „hlasuje mobilem“ a zmocněnec na telefonu hlasoval ze svého účtu.",
+      "Protokol hlasování a prezenční listina uvedly jméno zmocněnce, zápis počet zastoupených jednotek a jméno zmocněnce připojeného online. Po přepnutí jednotky na „Osobně“ už zmocněnec hlasovat nemohl."
+    ],
+    "note": "Právní část (§ 436, § 441 a § 1212 občanského zákoníku a stanovy) ověřovací běh neověřuje, je to výklad předpisů, ne funkce webu. Hlasování mobilem běh zkoušel v prohlížeči o šířce telefonu 390 px, skutečný telefon ani videohovor ne. Den konání je dnešek na zkušebním domě se smyšlenými vlastníky."
   }
 }

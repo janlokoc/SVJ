@@ -28,8 +28,8 @@
     </ol>
     <p>Nevrácený nebo pozdě doručený lístek znamená, že vlastník nehlasoval. Rozhodnutí je přijato většinou hlasů všech vlastníků jednotek.</p>
     <p class="rollam-sign">Datum (den, měsíc, rok): ............................ &nbsp; Jméno: ................................................</p>
-    <p class="rollam-sign">Vlastnoruční podpis vlastníka: ..............................................................</p>
-    <p class="hint">Za jednotku se hlasuje jedním lístkem. Je-li ve spoluvlastnictví, podepisuje osoba oprávněná jednat za spoluvlastníky; za právnickou osobu její statutární orgán.</p>
+    <p class="rollam-sign">Vlastnoruční podpis vlastníka<?= grant_poll_ok($poll) ? ' nebo zmocněnce' : '' ?>: ..............................................................</p>
+    <p class="hint">Za jednotku se hlasuje jedním lístkem. Je-li ve spoluvlastnictví, podepisuje osoba oprávněná jednat za spoluvlastníky; za právnickou osobu její statutární orgán.<?= grant_poll_ok($poll) ? ' Podepisuje-li zmocněnec, přiloží písemnou plnou moc.' : '' ?></p>
   </section>
   <?php endforeach ?>
 </div>
