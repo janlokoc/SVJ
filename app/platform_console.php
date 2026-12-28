@@ -658,6 +658,16 @@ if ($METHOD === 'POST' && preg_match('~^/platby/(\d+)/storno$~', $PATH, $m)) {
     }
     redirect('/platby');
 }
+if ($METHOD === 'POST' && $PATH === '/platby/smazat-stare') {
+    if (post('confirm') !== '1') {
+        flash('Nejdřív zaškrtněte, že se platby mají smazat.', 'error');
+    } elseif (($n = payments_reset($super['email'])) === null) {
+        flash('Smazat nejde: některá platba je uhrazená nebo čeká na zaplacení.', 'error');
+    } else {
+        flash('Smazáno plateb: ' . $n . '. Další platba i faktura dostane číslo od 1.');
+    }
+    redirect('/platby');
+}
 if ($PATH === '/platby' || preg_match('~^/platby/(\d+)/(potvrdit|zrusit)$~', $PATH, $m)) {
     if ($METHOD === 'POST' && !empty($m)) {
         $p = pq('SELECT * FROM payments WHERE id = ?', [$m[1]])->fetch();
@@ -678,7 +688,7 @@ if ($PATH === '/platby' || preg_match('~^/platby/(\d+)/(potvrdit|zrusit)$~', $PA
         }
         redirect('/platby');
     }
-    render('platform/payments', ['title' => 'Platby a faktury', 'rows' => pq("SELECT p.*, t.name AS tenant_name, pa.name AS partner_name FROM payments p LEFT JOIN tenants t ON t.slug = p.tenant LEFT JOIN partners pa ON pa.id = p.partner_id AND p.partner_id > 0
+    render('platform/payments', ['title' => 'Platby a faktury', 'canReset' => payments_reset_allowed(), 'rows' => pq("SELECT p.*, t.name AS tenant_name, pa.name AS partner_name FROM payments p LEFT JOIN tenants t ON t.slug = p.tenant LEFT JOIN partners pa ON pa.id = p.partner_id AND p.partner_id > 0
         ORDER BY CASE p.status WHEN 'claimed' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, p.id DESC LIMIT 500")->fetchAll()]);
     exit;
 }

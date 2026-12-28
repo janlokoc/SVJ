@@ -26,5 +26,13 @@
       </tr>
     <?php endforeach ?></tbody>
   </table>
+  <?php if (!empty($canReset)): ?>
+  <details class="card" id="smazat-stare"><summary><strong>Smazat staré platby a číslovat od začátku</strong></summary>
+    <p>Všechny platby v seznamu jsou zrušené nebo stornované. Smažou se i s doklady (celkem <?= count($rows) ?>) a další platba i faktura dostane číslo od 1. Webů domů se to netýká.</p>
+    <p class="hint">Chcete-li si doklady nechat, otevřete je ve sloupci Doklad a uložte jako PDF. Jakmile bude některá platba uhrazená nebo bude čekat na zaplacení, tato možnost zmizí.</p>
+    <form method="post" action="<?= url('/platby/smazat-stare') ?>" class="form" data-confirm="Smazat všechny platby v seznamu i s doklady? Nejde to vzít zpět."><?= csrf_field() ?>
+      <label class="check"><input type="checkbox" name="confirm" value="1" required> <span>Smazat platby i doklady, nejde to vzít zpět</span></label>
+      <button class="btn btn-small" type="submit">Smazat a začít od 1</button></form></details>
+  <?php endif ?>
   <?php endif ?>
 </div>

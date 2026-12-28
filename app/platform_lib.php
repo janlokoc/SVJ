@@ -3440,6 +3440,44 @@ function credit_view(array $p): ?array
     return $d;
 }
 
+/**
+ * Čistý začátek plateb: jde jen tehdy, když jsou všechny platby zrušené nebo stornované (zkušební provoz, nový provozovatel).
+ * Uhrazená nebo čekající platba smazání vylučuje – faktury se podle zákona uchovávají a zákazník by přišel o výzvu.
+ */
+function payments_reset_allowed(): bool
+{
+    $r = pq("SELECT COUNT(*) AS n, SUM(CASE WHEN status IN ('cancelled', 'storno') THEN 0 ELSE 1 END) AS live FROM payments")->fetch();
+    return (int) $r['n'] > 0 && (int) $r['live'] === 0;
+}
+/**
+ * Smaže zrušené a stornované platby i s doklady; variabilní symboly, faktury a opravné doklady pak začínají od 1.
+ * Vrací počet smazaných plateb, nebo null, když to nejde (něco je uhrazené nebo čeká na platbu).
+ */
+function payments_reset(string $by): ?int
+{
+    $db = platform_db();
+    $own = !$db->inTransaction();
+    if ($own) {
+        $db->exec('BEGIN IMMEDIATE');   // výzva k platbě nesmí vzniknout mezi kontrolou a smazáním
+    }
+    try {
+        if (!payments_reset_allowed()) {
+            $own && $db->exec('ROLLBACK');
+            return null;
+        }
+        // Objednávky převodu obsahu by jinak ukazovaly na novou platbu se stejným číslem.
+        pq('UPDATE migrations SET payment_id = 0');
+        $n = pq('DELETE FROM payments')->rowCount();
+        pq("DELETE FROM sqlite_sequence WHERE name = 'payments'");   // z pořadí platby se skládá variabilní symbol
+        platform_log('Smazání starých plateb', $n . ' zrušených a stornovaných plateb, číslování od začátku · ' . $by);
+        $own && $db->exec('COMMIT');
+    } catch (Throwable $e) {
+        $own && $db->exec('ROLLBACK');
+        throw $e;
+    }
+    return $n;
+}
+
 // ---------- Doplňky k ročnímu předplatnému (opakované, např. sledování katastru) ----------
 
 /*
