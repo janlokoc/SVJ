@@ -26,7 +26,7 @@ final class WordingConsistencyTest extends TestCase
         $features = self::src('views/platform/features.php');
         $this->assertStringNotContainsString('AI pomocník v ceně', $features);
         $this->assertStringContainsString("'AI pomocník ve všech edicích'", $features);
-        $this->assertStringContainsString('Platí se podle spotřeby z kreditu služeb (1 kredit = 1 Kč bez DPH).', $features);
+        $this->assertStringContainsString('Platí se podle spotřeby z kreditu služeb (1 kredit = 1 Kč' . "' . bez_dph() . ').'", $features);
         foreach (['views/platform/landing.php', 'views/platform/pricing.php', 'views/platform/_editions.php', 'views/ext/pricing/ai.php'] as $f) {
             $s = self::src($f);
             $this->assertDoesNotMatchRegularExpression('~AI[^.<]{0,80}je v ceně~u', $s, $f);

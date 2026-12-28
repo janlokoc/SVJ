@@ -48,7 +48,7 @@ $std = edition_price('standard');
     <?php if (promo_video_ready('spotreba')): /* celý postup ve 26 sekundách (tools/video/snimky-spotreba.js) */ ?>
     <div class="lpx-video-flow"><?php $videoName = 'spotreba'; $videoLazy = true; include __DIR__ . '/../../platform/_video.php'; ?></div>
     <?php endif ?>
-    <p>Nahrání souboru od odečtové firmy, spotřeba pro obyvatele a měsíční upozornění s dokladem o doručení jsou <strong>ve všech edicích, i ve Zdarma</strong>. Automatický příjem dat od odečtové firmy a upozornění na neobvyklou spotřebu (únik vody) přidává edice <strong>Standard</strong> za <?= money_czk($std) ?> ročně <small class="vat-tag">bez DPH</small><?= price_size_note('standard') !== '' ? ' (' . e(price_size_note('standard')) . ')' : '' ?>; můžete ji <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet.</p>
+    <p>Nahrání souboru od odečtové firmy, spotřeba pro obyvatele a měsíční upozornění s dokladem o doručení jsou <strong>ve všech edicích, i ve Zdarma</strong>. Automatický příjem dat od odečtové firmy a upozornění na neobvyklou spotřebu (únik vody) přidává edice <strong>Standard</strong> za <?= money_czk($std) ?> ročně<?= bez_dph(' <small class="vat-tag">bez DPH</small>') ?><?= price_size_note('standard') !== '' ? ' (' . e(price_size_note('standard')) . ')' : '' ?>; můžete ji <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet.</p>
     <p class="lpx-fineprint">Co musíte zařídit Vy: dálkově odečitatelná měřidla a smlouvu s odečtovou firmou (data o spotřebě dodává ona), a s obyvateli dohodu, že informace dostávají na webu – nejlépe usnesením nebo souhlasem při registraci. Web data přijme, ukáže a obyvatele upozorní.</p>
   </div>
 </section>
@@ -59,7 +59,7 @@ $std = edition_price('standard');
     <h2>Zařídíme to za Vás</h2>
     <p>Nemusíte nic nastavovat. Pošlete nám IČO společenství a e-mail a do jednoho pracovního dne Vám připravíme web s výborem z rejstříku, jednotkami z katastru a stránkou spotřeby pro obyvatele. S napojením odečtové firmy Vám pomůžeme.</p>
     <ul class="lp-check">
-      <li><strong>V edici Zdarma bez poplatku.</strong> Měsíční informace ze souboru od odečtové firmy v ní je. Automatický příjem odečtů a hlídání úniku vody jsou ve Standardu za <?= money_czk($std) ?> ročně bez DPH; v administraci si ho <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby.</li>
+      <li><strong>V edici Zdarma bez poplatku.</strong> Měsíční informace ze souboru od odečtové firmy v ní je. Automatický příjem odečtů a hlídání úniku vody jsou ve Standardu za <?= money_czk($std) ?> ročně<?= bez_dph() ?>; v administraci si ho <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby.</li>
       <li><strong>Stihnete to do ledna.</strong> Odkaz na první přihlášení pošleme do jednoho pracovního dne od žádosti.</li>
       <li><strong>Bez závazku.</strong> Když se web nehodí, zrušíte ho v administraci v části Předplatné a všechna data se smažou.</li>
     </ul>
@@ -74,7 +74,7 @@ $std = edition_price('standard');
     <details class="lp-faq"><summary>Stačí, když výbor pošle tabulku všem e-mailem?</summary><p>Podle výkladu MMR obyčejný e-mail bez předchozí písemné dohody nestačí a údaje o spotřebě jsou citlivé – tabulka s cizími byty do hromadného e-mailu nepatří. Web dá každému přístup jen k jeho jednotce.</p></details>
     <details class="lp-faq"><summary>Co když někdo nemá internet?</summary><p>Obyvatel si může písemně vyžádat informace v listinné podobě; náklady na tisk a doručení pak podle výkladu MMR hradí on. Ostatní dostávají informaci na webu.</p></details>
     <details class="lp-faq"><summary>Umíte načíst data od naší odečtové firmy?</summary><p>Web přijímá stavy měřidel ve formátu JSON nebo CSV na tajnou adresu, nebo ze souboru, který nahraje správce webu. Formát je popsaný v nápovědě; odečtové firmy obvykle umějí export do CSV. Pošlete nám ukázku jejich souboru a ověříme to s Vámi.</p></details>
-    <details class="lp-faq"><summary>Kolik to stojí?</summary><p>Měsíční informace ze souboru od odečtové firmy je v edici Zdarma bez poplatku. Automatický příjem a hlídání úniku vody jsou v edici Standard za <?= money_czk($std) ?> ročně bez DPH; zkušební doba <?= PLAN_TRIAL_DAYS ?> dní je zdarma a nic se automaticky nestrhává. <a href="<?= url('/cenik') ?>">Celý ceník</a></p></details>
+    <details class="lp-faq"><summary>Kolik to stojí?</summary><p>Měsíční informace ze souboru od odečtové firmy je v edici Zdarma bez poplatku. Automatický příjem a hlídání úniku vody jsou v edici Standard za <?= money_czk($std) ?> ročně<?= bez_dph() ?>; zkušební doba <?= PLAN_TRIAL_DAYS ?> dní je zdarma a nic se automaticky nestrhává. <a href="<?= url('/cenik') ?>">Celý ceník</a></p></details>
   </div>
 </section>
 

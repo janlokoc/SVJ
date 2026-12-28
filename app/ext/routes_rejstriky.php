@@ -53,7 +53,7 @@ $route('POST', '/admin/rejstriky/katastr', function () use ($rejGate) {
             rej_set('rej_katastr_lv', $lv);
             audit('Katastr: budova', 'k.ú. ' . post('ku') . ', LV ' . $lv);
             if (rej_katastr_lv_count() !== $before) {
-                flash('Uloženo. Jedna kontrola teď stojí ' . money_czk(rej_katastr_check_price()) . ' bez DPH (' . rej_katastr_lv_count() . ' LV).');
+                flash('Uloženo. Jedna kontrola teď stojí ' . money_czk(rej_katastr_check_price()) . bez_dph() . ' (' . rej_katastr_lv_count() . ' LV).');
             } else {
                 flash('Uloženo.');
             }

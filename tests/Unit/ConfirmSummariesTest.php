@@ -178,8 +178,8 @@ final class ConfirmSummariesTest extends TestCase
 
         $this->vatPayer('0');
         $msg = billing_order_confirm($t, 'standard');
-        $this->assertStringStartsWith('Objednat edici Standard na 1 rok? Cena ' . money_czk($q['amount']) . ' (konečná cena, nejsme plátci DPH)', $msg);
-        $this->assertStringNotContainsString('připočte DPH', $msg, 'neplátce DPH nic nepřipočítává');
+        $this->assertStringStartsWith('Objednat edici Standard na 1 rok? Cena ' . money_czk($q['amount']) . '.', $msg);
+        $this->assertStringNotContainsString('DPH', $msg, 'neplátce DPH nic nepřipočítává');
         $this->assertStringContainsString('edice se zapne po připsání platby', $msg);
 
         $this->vatPayer('1');

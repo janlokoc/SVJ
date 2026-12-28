@@ -1617,7 +1617,6 @@ a.dash-tile:hover { border-color: var(--primary); }
 .lpx-hero-plain { padding-bottom: 2rem; }
 
 /* ---------- Modul G: ceny s DPH, srovnání s konkurencí, leták partnerského programu, jednorázové hlasování ---------- */
-.vat-incl { display: block; margin-top: .15rem; color: var(--muted); font-size: .85rem; font-weight: 600; }
 .edition-vat { margin: -.2rem 0 .6rem; }
 .pricing-notes { margin-top: 1.2rem; }
 .table-wrap { overflow-x: auto; }

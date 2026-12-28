@@ -51,7 +51,7 @@ final class ProvozovatelZmenaTest extends TestCase
         $this->assertSame('', operator()['dic']);
         $this->assertSame('Jana Vzorová', operator()['name']);
         $this->assertNotContains('Plátce DPH', array_column(launch_checklist(), 0), 'neplátci bez DIČ nic nechybí');
-        $this->assertSame('', vat_note());
+        $this->assertSame('Nejsme plátci DPH, ceny jsou konečné.', vat_note());
         $this->assertSame(0, vat_rate_now());
     }
 

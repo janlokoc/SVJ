@@ -98,17 +98,6 @@ function free_size_limited(?array $t): bool
 
 // ---------- Ceny s DPH na veřejném ceníku ----------
 
-/**
- * Dovětek k ceně na veřejném webu. Ceny se uvádějí jen bez DPH (rozhodnutí provozovatele 11/2026), proto u plátce nic;
- * neplátce DPH upozorní, že cena je konečná.
- */
-function price_vat_html(int $base): string
-{
-    if ($base <= 0 || vat_payer()) {
-        return '';
-    }
-    return '<small class="vat-incl">konečná cena, nejsme plátci DPH</small>';
-}
 /** Cena s DPH jako číslo (neplátce = stejná). */
 function price_gross(int $base): float
 {

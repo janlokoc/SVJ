@@ -62,9 +62,9 @@ final class UvodVelkaTypografieTest extends TestCase
         }
         $this->assertStringContainsString('<label for="try-q">', $html, 'pole pro hledání má viditelný popisek');
         $this->assertSame(7, substr_count($html, '<p class="uv-when">'), 'sedm zákonných povinností');
-        // Ceny se berou z funkcí a jsou bez DPH.
+        // Ceny se berou z funkcí; „bez DPH“ jen u plátce (CenyDphTest).
         foreach (['standard', 'premium'] as $ek) {
-            $this->assertStringContainsString(money_czk(edition_price($ek)) . ' <small>ročně bez DPH</small>', $html);
+            $this->assertStringContainsString(money_czk(edition_price($ek)) . ' <small>ročně' . bez_dph() . '</small>', $html);
         }
         $this->assertStringContainsString('0 Kč <small>bez časového omezení</small>', $html);
         $this->assertSame(2, substr_count($html, 'class="uv-price"'), 'vedle ní Standard a Premium');

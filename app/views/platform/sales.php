@@ -115,7 +115,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
     <details class="card details-action"><summary>Upravit: <?= e($p['name']) ?></summary>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="promoter_save"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
         <div class="form-row"><label>Jméno <input type="text" name="name" value="<?= e($p['name']) ?>" required maxlength="120"></label><label>Kód v odkazu <input type="text" name="code" value="<?= e($p['code']) ?>" pattern="[a-z0-9][a-z0-9\-]{2,29}"></label><label>Jméno na webu <input type="text" name="display" value="<?= e($p['display']) ?>" maxlength="80" placeholder="<?= e($p['name']) ?>"></label></div>
-        <div class="form-row"><label>Sleva na první rok – Standard (Kč bez DPH) <input type="number" name="discount" min="0" max="100000" value="<?= (int) $p['discount'] ?>"></label><label>Sleva na první rok – Premium (Kč bez DPH) <input type="number" name="discount_premium" min="0" max="100000" value="<?= (int) $p['discount_premium'] ?>"></label></div>
+        <div class="form-row"><label>Sleva na první rok – Standard (Kč<?= bez_dph() ?>) <input type="number" name="discount" min="0" max="100000" value="<?= (int) $p['discount'] ?>"></label><label>Sleva na první rok – Premium (Kč<?= bez_dph() ?>) <input type="number" name="discount_premium" min="0" max="100000" value="<?= (int) $p['discount_premium'] ?>"></label></div>
         <label>Poznámka <input type="text" name="note" value="<?= e($p['note']) ?>" maxlength="500"></label>
         <label class="check"><input type="checkbox" name="active" value="1"<?= $p['active'] ? ' checked' : '' ?>> Odkaz platí (vypnutý odkaz slevu nedá, dosavadní weby ji mají dál)</label>
         <p class="hint">Změna kódu znamená nový odkaz – starý přestane fungovat.</p>
@@ -127,8 +127,8 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <div class="form-row"><label>Jméno <input type="text" name="name" value="<?= e($pForm['name'] ?? '') ?>" required maxlength="120"></label>
         <label>Kód v odkazu (nepovinné) <input type="text" name="code" value="<?= e($pForm['code'] ?? '') ?>" pattern="[a-z0-9][a-z0-9\-]{2,29}" placeholder="vytvoří se z příjmení"></label>
         <label>Jméno na webu (nepovinné) <input type="text" name="display" value="<?= e($pForm['display'] ?? '') ?>" maxlength="80" placeholder="např. jen křestní jméno"></label></div>
-      <div class="form-row"><label>Sleva na první rok – Standard (Kč bez DPH) <input type="number" name="discount" min="0" max="100000" value="<?= (int) ($pForm['discount'] ?? PROMOTER_DISCOUNT) ?>"></label>
-        <label>Sleva na první rok – Premium (Kč bez DPH) <input type="number" name="discount_premium" min="0" max="100000" value="<?= (int) ($pForm['discount_premium'] ?? PROMOTER_DISCOUNT_PREMIUM) ?>"></label></div>
+      <div class="form-row"><label>Sleva na první rok – Standard (Kč<?= bez_dph() ?>) <input type="number" name="discount" min="0" max="100000" value="<?= (int) ($pForm['discount'] ?? PROMOTER_DISCOUNT) ?>"></label>
+        <label>Sleva na první rok – Premium (Kč<?= bez_dph() ?>) <input type="number" name="discount_premium" min="0" max="100000" value="<?= (int) ($pForm['discount_premium'] ?? PROMOTER_DISCOUNT_PREMIUM) ?>"></label></div>
       <label>Poznámka (nepovinné) <input type="text" name="note" value="<?= e($pForm['note'] ?? '') ?>" maxlength="500" placeholder="např. odkud ho známe, na čem jsme se domluvili"></label>
       <button class="btn" type="submit">Přidat</button></form>
   </section>

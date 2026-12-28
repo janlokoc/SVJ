@@ -46,7 +46,7 @@
         </tr>
       <?php endforeach ?></tbody>
     </table>
-    <p class="hint">Předvybrané jsou domy, kterým předplatné končí do 60 dnů nebo už skončilo. Ceny jsou za rok bez DPH. Při přechodu na vyšší edici se odečte nevyčerpaná část té dosavadní.
+    <p class="hint">Předvybrané jsou domy, kterým předplatné končí do 60 dnů nebo už skončilo. Ceny jsou za rok<?= bez_dph() ?>. Při přechodu na vyšší edici se odečte nevyčerpaná část té dosavadní.
       Množstevní sleva podle počtu domů ve správě: <?= e(implode(', ', array_map(fn($n, $p) => 'od ' . $n . ' domů ' . $p . ' %', array_keys($tiers), $tiers))) ?>.<?= $discount ? ' Vaše sleva teď: <strong>' . $discount . ' %</strong>.' : '' ?></p>
     <div class="actions"><button class="btn btn-big" type="submit">Vystavit zálohovou fakturu</button></div>
   </form>

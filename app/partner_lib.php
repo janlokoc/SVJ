@@ -350,7 +350,7 @@ function partner_extra_line(array $t, array $line): array|string
     platform_log('Partner: řádek od domu', $partner['name'] . ' · ' . $t['slug'] . ' · ' . partner_line_text($line) . ' · ' . (int) $line['price'] . ' Kč');
     if (filter_var($partner['email'], FILTER_VALIDATE_EMAIL)) {
         platform_mail($partner['email'], 'Nová položka na zálohové faktuře – ' . $t['name'], "Dobrý den,\n\nspolečenství " . $t['name'] . ' si objednalo: ' . partner_line_text($line)
-            . ' za ' . money_czk((int) $line['price']) . " bez DPH.\nPoložka je na Vaší zálohové faktuře (VS " . $p['vs'] . ', celkem ' . pay_money($p) . ").\n"
+            . ' za ' . money_czk((int) $line['price']) . ((int) ($p['vat_rate'] ?? 0) > 0 ? ' bez DPH' : '') . ".\nPoložka je na Vaší zálohové faktuře (VS " . $p['vs'] . ', celkem ' . pay_money($p) . ").\n"
             . 'Po připsání platby ji domu připíšeme. Fakturu najdete v partnerském portálu: ' . platform_url('/partner/fakturace'));
     }
     return $p;

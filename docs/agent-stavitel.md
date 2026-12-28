@@ -21,7 +21,7 @@ Běží každou noc ve 01:13. Společná pravidla jsou v `docs/agenti.md` a plat
    zapadla do stávajícího rámce (menu `ADMIN_AREAS`, `CONSOLE_AREAS`, názvy, texty, `help_link()`).
 3. Napsat unit testy **nejdřív** (aspoň jeden selhává), pak kód. Dodržet pravidla v `CLAUDE.md`: testy, nápověda
    (se snímky a ověřeným postupem, kde obrazovka není intuitivní), Novinky (`'pending' => true`, verze `RRRR.MM.DD.N`),
-   ceny bez DPH, úkoly pro provozovatele v konzoli.
+   ceny přes `bez_dph()`, úkoly pro provozovatele v konzoli.
 4. Ověřit v prohlížeči na šířce 1366 px a 390 px, ve světlém a tmavém režimu. Projít celou novou obrazovku klikáním
    (ne jen zobrazit). Plné `vendor/bin/phpunit` a `node tools/napoveda/overit.js`, kde se změna návodů týká.
 5. Bezpečnostní kontrola vlastního diffu (SQL, XSS, oprávnění, CSRF, nahrávání souborů, únik údajů); nálezy opravit.

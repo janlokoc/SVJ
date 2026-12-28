@@ -105,7 +105,7 @@ final class PlatformBillingTest extends TestCase
         $this->setPset('vat_payer', '0');
         $this->assertFalse(vat_payer());
         $this->assertSame(0, vat_rate_now());
-        $this->assertSame('', vat_note());
+        $this->assertSame('Nejsme plátci DPH, ceny jsou konečné.', vat_note());
         $this->setPset('vat_payer', '1');
         $this->setPset('vat_rate', '21');
         $this->assertTrue(vat_payer());

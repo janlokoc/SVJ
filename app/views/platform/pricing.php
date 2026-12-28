@@ -5,11 +5,11 @@
 </section>
 <section class="wrap lp-section price-body">
   <?php $edView = 'landing'; require __DIR__ . '/_editions.php'; ?>
-  <?php if (vat_payer()): ?><p class="vat-note"><?= e(vat_note()) ?></p><?php endif ?>
+  <p class="vat-note"><?= e(vat_note()) ?></p>
   <?php if (function_exists('price_size_note')) { require __DIR__ . '/../ext/pricing/pricing_notes.php'; } /* modul G */ ?>
   <p class="hint">Po dosažení limitu web běží dál a nic se nemaže – jen nejde přidat další účet nebo odeslat další hromadný e-mail. Platí se ročně převodem na zálohovou fakturu s QR kódem; po úhradě dostanete fakturu.</p>
 
-  <h3 class="lp-sub">Doplňky a služby <small class="vat-tag">ceny bez DPH</small></h3>
+  <h3 class="lp-sub">Doplňky a služby<?= bez_dph(' <small class="vat-tag">ceny bez DPH</small>') ?></h3>
   <table class="table price-table"><tbody>
     <?php if (pset_int('price_storage', 0, 1000000)): ?><tr><td><strong>Úložiště navíc</strong><br><small class="muted">Když dokumentům přestane stačit místo edice. V kterékoli edici, objednává se v administraci.</small></td><td class="t-actions"><strong><?= pset_int('storage_pack_mb', 1, 100000) ?> MB za <?= money_czk(pset_int('price_storage', 0, 1000000)) ?> / rok</strong></td></tr><?php endif ?>
     <tr><td><strong>AI podle spotřeby</strong><br><small class="muted">AI pomocník, asistent, čtení dokumentů a zápis se ve všech edicích platí z kreditu služeb podle toho, kolik ho dům opravdu použije. Výbor si zvolí model podle kvality a ceny – orientačně za běžné použití (krátký text): <?= e(ai_price_examples()) ?>. Delší texty stojí úměrně víc.</small></td><td class="t-actions"><strong>1 kredit = 1 Kč</strong><br><small class="muted">z kreditu služeb</small></td></tr>

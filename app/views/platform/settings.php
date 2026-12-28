@@ -44,7 +44,7 @@
     <label>Název příjemce (nepovinné) <input type="text" name="recipient" value="<?= e($v['recipient']) ?>" maxlength="35"></label>
   <?= console_set_form_close('platby') ?>
   <?= console_set_form_open('faktury') ?>
-    <label class="check"><input type="checkbox" name="vat_payer"<?= $v['vat_payer'] === '1' ? ' checked' : '' ?>> <span>Provozovatel je plátce DPH <small>Faktury pak budou daňové doklady s DIČ, základem daně a DPH. <strong>Ceny v Ceníku a edicích jsou bez DPH</strong> – daň se připočte k částce, kterou zákazník platí, a ceník to uvádí.</small></span></label>
+    <label class="check"><input type="checkbox" name="vat_payer"<?= $v['vat_payer'] === '1' ? ' checked' : '' ?>> <span>Provozovatel je plátce DPH <small>Zaškrtněte jen jako plátce: faktury pak budou daňové doklady s DIČ a k cenám z Ceníku a edic se daň připočte. Neplátce nechá prázdné, ceny jsou konečné.</small></span></label>
     <div class="form-row">
       <label>Sazba DPH (%) <input type="number" name="vat_rate" value="<?= e($v['vat_rate']) ?>" min="0" max="100" required></label>
       <label>Splatnost zálohové faktury (dní) <input type="number" name="invoice_due_days" value="<?= e($v['invoice_due_days']) ?>" min="0" max="90" required></label>

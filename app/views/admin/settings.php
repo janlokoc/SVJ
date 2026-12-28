@@ -124,7 +124,7 @@
             <td data-label="Běžné použití">asi <?= e(str_replace('.', ',', (string) round(ai_model_use_czk($mid), 2))) ?> Kč</td><?php endif ?></tr>
         <?php endforeach ?></tbody>
       </table></div>
-      <p class="hint"><?php if (shop_shown()): ?>* Orientačně za jedno běžné použití (krátké oznámení nebo úprava textu) z kreditu služeb, bez DPH. Dlouhý zápis ze shromáždění stojí zhruba 5–10× víc. <?php endif ?> Nevíte-li, zvolte Vyvážený – model můžete kdykoli změnit.</p>
+      <p class="hint"><?php if (shop_shown()): ?>* Orientačně za jedno běžné použití (krátké oznámení nebo úprava textu) z kreditu služeb<?= bez_dph(', bez DPH') ?>. Dlouhý zápis ze shromáždění stojí zhruba 5–10× víc. <?php endif ?> Nevíte-li, zvolte Vyvážený – model můžete kdykoli změnit.</p>
     </div>
     <?php endif ?>
     <p class="ai-usage">Tento měsíc: <strong><?= $aiUsedN ?><?= $aiLim ? ' z ' . $aiLim : '' ?></strong> použití<?= $aiCred ? ' · kredit služeb: <strong>' . $aiCred . '&nbsp;Kč</strong>' : '' ?><?= platform_enabled() && shop_shown() ? ' · <a href="' . url('/admin/predplatne#ai-kredity') . '">Dobít kredit služeb</a>' : '' ?> · <a href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI</a></p>

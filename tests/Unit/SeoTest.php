@@ -59,7 +59,6 @@ final class SeoTest extends TestCase
         $data = json_decode($m[1], true);
         $this->assertSame('SoftwareApplication', $data['@type']);
         $this->assertSame(['0', (string) edition_price('standard'), (string) edition_price('premium')], array_column($data['offers'], 'price'), 'všechny edice s cenou');
-        $this->assertFalse($data['offers'][1]['priceSpecification']['valueAddedTaxIncluded'], 'ceny bez DPH');
         $this->assertStringContainsString('zákonné povinnosti výboru', $h);
         $this->assertStringContainsString('zdarma a bez časového omezení', $h, 'popis pro výsledky hledání vede sdělením „zdarma“ (12/2026); ceny placených edic jsou v ceníku');
         $this->assertStringNotContainsString('{ceny}', $h);
@@ -70,7 +69,7 @@ final class SeoTest extends TestCase
         // Ceník: ceny edic v popisu i strojově čitelně (AI vyhledávače je jinak „nenajdou“).
         $h = platform_seo_head('/cenik', 'Ceník');
         $this->assertStringContainsString(e(str_replace('{ceny}', platform_price_line(), PLATFORM_SEO_PAGES['/cenik'][1])), $h);
-        $this->assertStringContainsString('Premium ' . number_format(edition_price('premium'), 0, ',', ' ') . ' Kč/rok bez DPH', $h);
+        $this->assertStringContainsString('Premium ' . number_format(edition_price('premium'), 0, ',', ' ') . ' Kč/rok' . bez_dph(), $h);
         $this->assertStringContainsString('href="' . platform_url('/cenik') . '"', $h);
         preg_match('~<script type="application/ld\+json">(.+)</script>~', $h, $m);
         $this->assertSame('Product', json_decode($m[1], true)['@type']);

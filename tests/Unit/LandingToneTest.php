@@ -48,7 +48,7 @@ final class LandingToneTest extends TestCase
         $this->assertStringContainsString("price_size_note('standard')", $price);
         $this->assertStringNotContainsString('edition_price(', $hero, 'úvod nemluví o cenách placených edic');
         $this->assertStringContainsString("edition_price(\$ek)", $price, 'částky se neopisují ručně');
-        $this->assertStringContainsString('bez DPH', $price);
+        $this->assertStringContainsString('ročně<?= bez_dph() ?>', $price, '„bez DPH“ jen u plátce');
     }
 
     /** Úvod říká přínos pro výbor a zmiňuje lhůtu 1. 1. 2027 (nadpis podle „co získám“, ne „co to je“). */

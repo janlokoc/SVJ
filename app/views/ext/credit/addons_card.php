@@ -6,7 +6,7 @@ if ($adList || $adPays): ?>
   <div class="card" id="doplnky">
     <h2>Doplňky k předplatnému</h2>
     <?php if ($adList): ?>
-    <ul class="plain-list"><?php foreach ($adList as $ad): ?><li><?= e(addon_label($ad['addon'], (int) $ad['qty'])) ?> – <?= money_czk(addon_price($ad['addon'], (int) $ad['qty'])) ?> ročně bez DPH<?= $ad['paid_until'] !== '' && $ad['paid_until'] >= date('Y-m-d') ? ', zaplaceno do ' . cz_date($ad['paid_until']) : '' ?></li><?php endforeach ?></ul>
+    <ul class="plain-list"><?php foreach ($adList as $ad): ?><li><?= e(addon_label($ad['addon'], (int) $ad['qty'])) ?> – <?= money_czk(addon_price($ad['addon'], (int) $ad['qty'])) ?> ročně<?= bez_dph() ?><?= $ad['paid_until'] !== '' && $ad['paid_until'] >= date('Y-m-d') ? ', zaplaceno do ' . cz_date($ad['paid_until']) : '' ?></li><?php endforeach ?></ul>
     <p class="hint">Doplňky se platí spolu s ročním předplatným edice. Zapnete-li doplněk v průběhu zaplaceného období, zaplatíte jen poměrnou část do jeho konce.</p>
     <?php endif ?>
     <?php foreach ($adPays as $ap): ?>

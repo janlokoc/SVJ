@@ -27,7 +27,7 @@ $priceCzk = $price / 100;
         <h3>Náhled</h3>
         <p class="sms-preview"><?= nl2br(e($preview['text'])) ?></p>
         <p><small class="muted"><?= (int) $i['units'] ?> znaků · <?= $i['encoding'] === 'GSM-7' ? 'bez diakritiky' : 's diakritikou nebo zvláštními znaky' ?> · <?= (int) $i['segments'] ?> <?= $i['segments'] === 1 ? 'SMS' : 'SMS (zpráva se rozdělí)' ?> na příjemce</small></p>
-        <p>Celkem <strong><?= (int) $preview['total'] ?> SMS</strong> pro <?= (int) $preview['recipients'] ?> vlastníků<?= $managed ? ', tj. ' . e(sms_money($preview['czk'])) . ' bez DPH' : '' ?>.
+        <p>Celkem <strong><?= (int) $preview['total'] ?> SMS</strong> pro <?= (int) $preview['recipients'] ?> vlastníků<?= $managed ? ', tj. ' . e(sms_money($preview['czk'])) . bez_dph() : '' ?>.
           <?= $managed && $balance !== null && $balance < $preview['total'] ? '<br><strong>Kredit služeb nestačí (vystačí na ' . (int) $balance . ' SMS).</strong> ' . credit_topup_link() : '' ?></p>
         <?php if ($preview['recipients'] > 0 && (!$managed || $balance >= $preview['total'])): ?>
         <form method="post" data-confirm="Odeslat SMS <?= (int) $preview['recipients'] ?> vlastníkům?"><?= csrf_field() ?>
@@ -43,7 +43,7 @@ $priceCzk = $price / 100;
       <?php if ($managed): ?>
       <p class="sms-balance"><strong><?= (int) $balance ?></strong> SMS</p>
       <p>Tolik SMS teď můžete poslat: <?= $freeYear ? (int) $freeLeft . ' z ' . (int) $freeYear . ' SMS v ceně edice Premium na letošní rok a ' : '' ?>kredit služeb <?= e(credit_money($creditH)) ?>.</p>
-      <p class="hint">Jedna SMS stojí <?= e(credit_money($price)) ?> bez DPH a platí se z kreditu služeb<?= $freeYear ? ' (nejdřív se čerpají SMS v ceně edice)' : '' ?>. Dlouhá zpráva se rozdělí na více SMS (s diakritikou po 70 znacích, bez ní po 160) a každá část se počítá zvlášť. Neodeslaná zpráva se do kreditu vrací.</p>
+      <p class="hint">Jedna SMS stojí <?= e(credit_money($price)) ?><?= bez_dph() ?> a platí se z kreditu služeb<?= $freeYear ? ' (nejdřív se čerpají SMS v ceně edice)' : '' ?>. Dlouhá zpráva se rozdělí na více SMS (s diakritikou po 70 znacích, bez ní po 160) a každá část se počítá zvlášť. Neodeslaná zpráva se do kreditu vrací.</p>
       <?php if (shop_shown()): ?><p><?= credit_topup_link() ?> <a href="<?= url('/admin/kredit') ?>">Výpis pohybů kreditu</a></p><?php endif ?>
       <?php else: ?>
       <p>Web neběží na předplatném služby – SMS se posílají přes bránu nastavenou v config.php bez kreditu.</p>

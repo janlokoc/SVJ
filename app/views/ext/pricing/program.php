@@ -24,7 +24,7 @@ $op = operator();
     <div class="card"><h3>Vaše marže</h3><p>SVJ platí Vám Vaši cenou – samostatně, nebo jako součást ceny správy. Rozdíl mezi Vaší cenou a naší cenou po slevě je Váš. Portál marži u každého domu spočítá.</p></div>
     <div class="card"><h3>Fakturace SVJ</h3><p>Faktury společenstvím vystavíte přímo z portálu; výbor je dostane e-mailem i do administrace svého webu. Nám platíte jednou společnou fakturou za všechny domy.</p></div>
   </div>
-  <h3 class="lp-sub">Množstevní sleva <small class="vat-tag">ceny bez DPH</small></h3>
+  <h3 class="lp-sub">Množstevní sleva<?= bez_dph(' <small class="vat-tag">ceny bez DPH</small>') ?></h3>
   <div class="table-wrap"><table class="table price-table">
     <thead><tr><th>Domů ve správě</th><th class="t-num">Sleva</th><th class="t-num">Standard za dům a rok</th><th class="t-num">Premium za dům a rok</th></tr></thead>
     <tbody>
@@ -75,7 +75,7 @@ $op = operator();
     </section>
     <div class="lf-bottom">
       <div class="lf-prices">
-        <h4>Web domu <small>ceny za rok bez DPH</small></h4>
+        <h4>Web domu <small>ceny za rok<?= bez_dph() ?></small></h4>
         <dl>
           <div><dt>Zdarma</dt><dd>0 Kč</dd></div>
           <div><dt>Standard</dt><dd><?= money_czk($std) ?></dd></div>
