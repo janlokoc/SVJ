@@ -36,6 +36,16 @@ final class PruvodceEetTest extends TestCase
         $this->assertStringContainsString('před 1. 7. 2020', $this->body('ext/pruvodce/prispevky-na-spravu-domu'));
     }
 
+    /** Průvodce je jen na webu služby; na webu domu by odkaz přes url() vedl na neexistující stránku. */
+    public function testHouseScreensLinkToGuideOnServiceWeb(): void
+    {
+        foreach (['ext/modf/fund', 'ext/stanovy/page'] as $p) {
+            $t = $this->body($p);
+            $this->assertStringContainsString("platform_url('/pruvodce/prispevky-na-spravu-domu')", $t, $p);
+            $this->assertStringNotContainsString(" url('/pruvodce/", $t, $p);
+        }
+    }
+
     /** Žaloba bez rozhodnutí shromáždění není předčasná; nucený prodej jednotky souhlas většiny všech vlastníků potřebuje dál. */
     public function testLawsuitWithoutAssemblyDecision(): void
     {
