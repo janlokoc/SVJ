@@ -24,7 +24,7 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
     <table class="table"><thead><tr><th>Jednotka</th><th>Adresa na obálce</th><th>Listů</th><th class="num">Cena</th></tr></thead><tbody>
       <?php foreach ($draft['letters'] as $l): ?><tr>
         <td data-label="Jednotka"><strong><?= e($l['unit']) ?></strong></td>
-        <td data-label="Adresa"><?= e($l['name']) ?><br><?= e($l['street']) ?><br><?= e(substr($l['zip'], 0, 3) . ' ' . substr($l['zip'], 3) . ' ' . $l['city']) ?><br><small class="muted"><?= e($l['from']) ?><?= $l['keep'] ? ', uložíme ji jako korespondenční' : '' ?></small></td>
+        <td data-label="Adresa"><?= e($l['name']) ?><br><?= e($l['street']) ?><br><?= e(substr($l['zip'], 0, 3) . ' ' . substr($l['zip'], 3) . ' ' . $l['city']) ?><br><small class="muted"><?= e($l['from']) ?><?= $l['keep'] ? ', uložíme ji jako korespondenční' : '' ?></small><?= $l['type'] !== $draft['type'] ? '<br><strong>' . e(DOPIS_TYPES[$l['type']][0]) . '</strong>' : '' ?></td>
         <td data-label="Listů"><?= (int) $l['sheets'] ?><?= $l['no_settlement'] ? '<br><small class="is-neg">bez vyúčtování</small>' : '' ?></td>
         <td data-label="Cena" class="num"><?= e(credit_money($l['price_h'])) ?></td></tr><?php endforeach ?>
     </tbody></table>
@@ -36,7 +36,7 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
       <?php if ($draft['question']): $nq = count(array_filter($draft['letters'], fn($l) => $l['question'])); ?><li><a href="<?= url('/admin/dopisy/dotaz-na-adresu') ?>" target="_blank" rel="noopener">dotaz na korespondenční adresu</a> (jen <?= $ofLetters($nq) ?>)</li><?php endif ?>
       <?php if ($draft['settlement'] || $draft['kind'] === 'vyuctovani'): ?><li>vyúčtování dané jednotky<?= $draft['settlement'] ? ' „' . e($draft['settlement']['title']) . '“' : '' ?></li><?php endif ?>
     </ul>
-    <p>Druh: <strong><?= e(DOPIS_TYPES[$draft['type']][0]) ?></strong>. Celkem <?= $ofLetters(count($draft['letters'])) ?> za <strong><?= e(credit_money($draft['total_h'])) ?></strong><?= bez_dph() ?><?= $managed ? ' z kreditu služeb (zůstatek ' . e(credit_money($balance)) . ')' : '' ?>.</p>
+    <p>Druh: <strong><?= e(dopis_types_text($draft['letters'])) ?></strong>. Celkem <?= $ofLetters(count($draft['letters'])) ?> za <strong><?= e(credit_money($draft['total_h'])) ?></strong><?= bez_dph() ?><?= $managed ? ' z kreditu služeb (zůstatek ' . e(credit_money($balance)) . ')' : '' ?>.</p>
     <?php if ($src['event']): $need = assembly_notice_days(); $days = (int) round((strtotime((string) $src['event']['event_date']) - strtotime(date('Y-m-d'))) / 86400); if ($days < $need): ?>
       <p class="st-problem">Do shromáždění zbývá <?= cz_plural($days, 'den', 'dny', 'dní') ?>, lhůta podle stanov je <?= $need ?> dní. Pozvánka by odešla pozdě.</p><?php endif; endif ?>
     <?php if ($short): ?><p class="st-problem"><?= credit_short_html($draft['total_h']) ?></p><?php endif ?>
@@ -50,7 +50,7 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
         <?php if (!empty($in['question'])): ?><input type="hidden" name="question" value="1"><?php endif ?>
         <?php if ($draft['settlement']): ?><input type="hidden" name="settlement" value="<?= (int) $draft['settlement']['id'] ?>"><?php endif ?>
         <?php if ($src['body'] !== null): ?><input type="hidden" name="body" value="<?= e($body) ?>"><?php endif ?>
-        <?php foreach ((array) ($in['r'] ?? []) as $k => $r): if (!isset($src['rows'][$k]) || !is_array($r)) { continue; } foreach (['on', 'name', 'adr', 'keep', 'street', 'city'] as $f): if (is_string($r[$f] ?? null)): ?><input type="hidden" name="r[<?= e((string) $k) ?>][<?= $f ?>]" value="<?= e($r[$f]) ?>"><?php endif; endforeach; endforeach ?>
+        <?php foreach ((array) ($in['r'] ?? []) as $k => $r): if (!isset($src['rows'][$k]) || !is_array($r)) { continue; } foreach (['on', 'name', 'type', 'adr', 'keep', 'street', 'city'] as $f): if (is_string($r[$f] ?? null)): ?><input type="hidden" name="r[<?= e((string) $k) ?>][<?= $f ?>]" value="<?= e($r[$f]) ?>"><?php endif; endforeach; endforeach ?>
         <button class="btn btn-ghost" type="submit">Upravit</button></form>
       <?php if ($draft['body'] !== null): ?><form method="post" action="<?= url('/admin/dopisy/nahled') ?>" target="_blank" ><?= csrf_field() ?><input type="hidden" name="subject" value="<?= e($draft['subject']) ?>"><input type="hidden" name="body" value="<?= e($draft['body']) ?>"><button class="btn btn-ghost" type="submit">Zobrazit dopis (PDF)</button></form><?php endif ?></div>
     <p class="hint">Dopisy podané v pracovní den do 13 hodin předá tiskárna poště ještě týž den. Odeslaný dopis už vzít zpět nejde.</p>
@@ -68,7 +68,8 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
       <tr>
         <td data-label="Jednotka"><label class="check"><input type="checkbox" name="<?= e($n) ?>[on]" value="1"<?= $on ? ' checked' : '' ?><?= $r['problem'] !== '' ? ' disabled' : '' ?>> <span class="nowrap"><strong><?= e($un) ?></strong></span></label>
           <?php if ($r['sent']): ?><small class="muted">dopis už má: <?= e(dopis_delivery_text($r['sent']) ?: DOPIS_STATUS[$r['sent']['status']] . ($r['sent']['posted_on'] !== '' ? ' ' . cz_date($r['sent']['posted_on']) : '')) ?></small><?php elseif ($r['problem'] !== ''): ?><small class="is-neg"><?= e($r['problem']) ?></small><?php elseif (adr_error($r) !== '' && $p === null): ?><small class="is-neg"><?= e(adr_error($r)) ?></small><?php endif ?></td>
-        <td data-label="Jméno"><input type="text" name="<?= e($n) ?>[name]" value="<?= e($v('name', $r['name'])) ?>" maxlength="120" aria-label="Jméno, <?= e($un) ?>"></td>
+        <td data-label="Jméno"><input type="text" name="<?= e($n) ?>[name]" value="<?= e($v('name', $r['name'])) ?>" maxlength="120" aria-label="Jméno, <?= e($un) ?>">
+          <select name="<?= e($n) ?>[type]" class="dopis-druh" aria-label="Druh dopisu, <?= e($un) ?>"><option value="">Druh dopisu jako ostatní</option><?php foreach (DOPIS_TYPES as $t => [$label]): ?><option value="<?= $t ?>"<?= $v('type', '') === $t ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></td>
         <td data-label="Kam poslat" class="dopis-adr">
           <?php foreach ($r['options'] as $ok => $o): ?><label class="check"><input type="radio" name="<?= e($n) ?>[adr]" value="<?= e((string) $ok) ?>"<?= $adr === (string) $ok ? ' checked' : '' ?>> <span><?= e(adr_text($o)) ?> <small><?= e($o['label']) ?><?php if ($o['returned'] !== ''): ?>, <span class="is-neg">dopis se odtud vrátil <?= cz_date($o['returned']) ?></span><?php endif ?></small></span></label><?php endforeach ?>
           <label class="check"><input type="radio" name="<?= e($n) ?>[adr]" value="jina"<?= $adr === 'jina' ? ' checked' : '' ?>> <span>Jiná adresa</span></label>
@@ -80,6 +81,7 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
     <p class="hint">Předvybraná je korespondenční adresa, a když ji nemáme, ta z katastru. V katastru bývá trvalá adresa a vlastník na ní nemusí bydlet. Všechny najdete v <a href="<?= url('/admin/adresy') ?>">Korespondenčních adresách</a>. Poslat jde jen na adresu v České republice.</p>
 
     <h2>Druh dopisu</h2>
+    <p>Platí pro všechny. Jinému vlastníkovi ho změníte v tabulce nahoře.</p>
     <?php foreach (DOPIS_TYPES as $t => [$label, $why]): ?><label class="check"><input type="radio" name="type" value="<?= $t ?>"<?= $t === $type ? ' checked' : '' ?>> <span><?= e($label) ?>, <?= e(credit_money(dopis_price_h($t))) ?> <small><?= e($why) ?></small></span></label><?php endforeach ?>
     <p class="hint">Cena je za jeden list<?= bez_dph() ?>, tiskne se oboustranně a barevně. Každý další list <?= e(credit_money(dopis_price_setting('dopis_price_list_h'))) ?>.<?= $managed ? ' Platí se z kreditu služeb, zůstatek ' . e(credit_money($balance)) . '.' : '' ?></p>
     <?php if ($src['kind'] === 'vyuctovani'): ?><p class="callout">U vyúčtování rozhoduje den, kdy ho vlastník dostal, ne den odeslání (§ 7 zákona č. 67/2013 Sb.). Obyčejný dopis doručení nedoloží, proto je předvybraný doporučený.</p><?php endif ?>

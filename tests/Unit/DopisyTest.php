@@ -426,6 +426,20 @@ final class DopisyTest extends TestCase
         [$errors] = $this->draft(['adr' => 'neznama']);
         $this->assertStringContainsString('vyberte ji znovu', implode(' ', $errors));
     }
+    public function testLetterTypeCanDifferForOneOwner(): void
+    {
+        $this->credit();
+        $this->post(self::ok('RR1F'), self::ok());
+        $src = dopisy_source('pozvanka', $this->event, true);
+        $other = array_values(array_filter(array_keys($src['rows']), fn($k) => $k !== $this->unit . '-0'))[0];
+        $row = ['on' => '1', 'name' => 'Jan Vzorový', 'street' => 'Zkušební 5', 'city' => '602 00 Brno'];
+        [$errors, $d] = dopisy_draft($src, ['konec' => '1', 'type' => 'obyc', 'body' => 'Zveme Vás.', 'r' => [$this->unit . '-0' => $row + ['type' => 'dod'], $other => $row + ['type' => 'nesmysl']]]);
+        $this->assertSame([[], ['dod', 'obyc'], 13500 + 3900], [$errors, array_column($d['letters'], 'type'), $d['total_h']]);
+        $this->assertSame('Obyčejný 1×, Doporučený s dodejkou 1×', dopis_types_text($d['letters']));
+        $this->assertSame('Obyčejný', dopis_types_text([['type' => 'obyc'], ['type' => 'obyc']]));
+        $this->assertNull(dopisy_queue($d, 1));
+        $this->assertSame(['dod', 'obyc'], array_column(all('SELECT type FROM letters ORDER BY id'), 'type'));
+    }
     public function testOtherAddressIsRememberedOnlyWhenAskedAndSent(): void
     {
         $this->credit();

@@ -14,6 +14,7 @@
 <table class="table"><thead><tr><th>Druh</th><th>Cena za 1 list<?= bez_dph() ?></th><th>Co doložíte</th></tr></thead><tbody>
 <?php foreach (DOPIS_TYPES as $t => [$label, $why]): ?><tr><td data-label="Druh"><?= e($label) ?></td><td data-label="Cena"><?= e(credit_money(dopis_price_h($t))) ?></td><td data-label="Co doložíte"><?= e($why) ?></td></tr><?php endforeach ?>
 </tbody></table>
+<p>Druh platí pro celou zásilku. Když ho má jen některý vlastník mít jiný, vyberte mu ho v tabulce adresátů pod jménem.</p>
 <ul>
   <li><strong>Pozvánka:</strong> způsob svolání určují stanovy. Podívejte se, jestli nevyžadují doporučený dopis.</li>
   <li><strong>Vyúčtování:</strong> vlastník ho musí dostat do čtyř měsíců od konce zúčtovacího období (§ 7 zákona č. 67/2013 Sb.). Počítá se den, kdy došlo, ne kdy odešlo. Pošlete ho raději doporučeně a s předstihem.</li>

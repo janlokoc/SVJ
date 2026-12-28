@@ -572,6 +572,7 @@ function dopisy_draft(array $src, array $in, array $uploads = []): array
         }
         $err = $row['problem'] !== '' ? $row['problem'] : ($opt && $opt['label'] === '' ? 'adresa se mezitím změnila, vyberte ji znovu' : adr_error($a));
         $ask = $question && $row['ask'];
+        $rowType = isset(DOPIS_TYPES[$f('type')]) ? $f('type') : $type;   // jiný druh jen pro tohoto vlastníka
         if ($err !== '') {
             $errors[] = unit_name($row['unit']) . ': ' . $err . '.';
         }
@@ -583,13 +584,21 @@ function dopisy_draft(array $src, array $in, array $uploads = []): array
         if ($shared <= DOPIS_MAX_SHEETS && $sheets > DOPIS_MAX_SHEETS && $row['problem'] . $own['problem'] === '') {
             $errors[] = unit_name($row['unit']) . ': dopis má i s vyúčtováním nebo dotazem na adresu ' . $sheets . ' listů, poslat jde nejvýš ' . DOPIS_MAX_SHEETS . '.';
         }
-        $letters[] = $a + ['unit_id' => (int) $row['unit']['id'], 'unit' => unit_name($row['unit']), 'files' => [...$row['files'], ...$own['files']], 'sheets' => $sheets, 'price_h' => dopis_price_h($type, max(1, $sheets)),
+        $letters[] = $a + ['unit_id' => (int) $row['unit']['id'], 'unit' => unit_name($row['unit']), 'files' => [...$row['files'], ...$own['files']], 'sheets' => $sheets, 'type' => $rowType, 'price_h' => dopis_price_h($rowType, max(1, $sheets)),
             'no_settlement' => $settlement !== null && !$own['files'], 'question' => $ask, 'from' => $opt['label'] ?? 'jiná adresa', 'keep' => !$opt && !empty($r['keep'])];
     }
     if (!$letters) {
         $errors[] = 'Vyberte aspoň jednoho adresáta.';
     }
     return [$errors, ['kind' => $src['kind'], 'ref' => $src['ref'], 'subject' => $subject, 'type' => $type, 'body' => $body, 'attach' => $attach, 'proxy' => $proxy, 'question' => (bool) array_filter($letters, fn($l) => $l['question']), 'settlement' => $settlement, 'letters' => $letters, 'total_h' => array_sum(array_column($letters, 'price_h'))]];
+}
+
+/** Druhy dopisů v zásilce: „Doporučený“, nebo „Obyčejný 3×, Doporučený 1×“. */
+function dopis_types_text(array $letters): string
+{
+    $n = array_count_values(array_column($letters, 'type'));
+    $n = array_intersect_key(array_replace(DOPIS_TYPES, $n), $n);
+    return count($n) === 1 ? DOPIS_TYPES[array_key_first($n)][0] : implode(', ', array_map(fn($t, $c) => DOPIS_TYPES[$t][0] . ' ' . $c . '×', array_keys($n), $n));
 }
 
 // ---------- Odeslání ----------
@@ -637,7 +646,7 @@ function dopisy_queue(array $d, int $userId): ?string
         foreach ($d['letters'] as $i => $l) {
             $files = [...($d['kind'] === 'vyuctovani' ? [...$l['files'], ...$shared] : [...$shared, ...$l['files']]), ...($l['question'] ? [$ask] : [])];
             q('INSERT INTO letters (kind, ref_id, unit_id, subject, name, street, zip, city, type, sheets, price_h, files, status, provider, send_key, credit_ref, settlement_id, question, created_at, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                [$d['kind'], $d['ref'], $l['unit_id'], $d['subject'], $l['name'], $l['street'], $l['zip'], $l['city'], $d['type'], $l['sheets'], $l['price_h'],
+                [$d['kind'], $d['ref'], $l['unit_id'], $d['subject'], $l['name'], $l['street'], $l['zip'], $l['city'], $l['type'], $l['sheets'], $l['price_h'],
                     json_encode($files), 'queued', dopis_provider(), bin2hex(random_bytes(16)), $managed ? $refs[$i] : '', $l['no_settlement'] ? 0 : (int) ($d['settlement']['id'] ?? 0), $l['question'] ? 1 : 0, date('Y-m-d H:i:s'), $userId]);
             if ($l['keep']) {
                 adr_save($l['unit_id'], 'vybor', $l, $userId);

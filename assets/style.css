@@ -3475,6 +3475,7 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 /* Dopisy poštou: souhrn před odesláním */
 .dopis-souhrn > .table { margin-bottom: 1rem; }
 .dopis-rows .nowrap { white-space: nowrap; }
+.dopis-druh { margin-top: .4rem; }
 .dopis-adr .check { margin: 0 0 .35rem; }
 .dopis-jina { display: grid; gap: .4rem; margin: .1rem 0 .4rem 1.7rem; }
 @supports selector(:has(*)) {

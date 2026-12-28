@@ -122,7 +122,7 @@ $dopisyForm = function (string $kind, int $refId) use ($dopisyAdmin, $dopisyFlas
                 q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['dopisy_used', '1']);
                 setting('__reset');
             }
-            audit('Dopisy poštou', $saved['draft']['subject'] . ' · ' . count($saved['draft']['letters']) . ' · ' . DOPIS_TYPES[$saved['draft']['type']][0]);
+            audit('Dopisy poštou', $saved['draft']['subject'] . ' · ' . dopis_types_text($saved['draft']['letters']));
             @set_time_limit(120);
             $dopisyFlash(dopisy_run());
             redirect('/admin/dopisy');
