@@ -54,6 +54,13 @@ const PRUVODCE_SRC = [
     'stavebni' => ['Zákon č. 283/2021 Sb., stavební zákon (znění od 1. 12. 2026)', 'https://www.zakonyprolidi.cz/cs/2021-283'],
     'mmr' => ['Ministerstvo pro místní rozvoj: Výklad a typické dotazy k povinnosti zpřístupnit měsíčně data o spotřebě tepla či teplé vody', 'https://mmr.gov.cz/getmedia/224540f8-975f-4c66-a2fc-3c980b37ad29/Vyklad-a-typicke-dotazy-k-problematice-povinneho-poskytovani-informaci-o-mereni-tepla-a-informaci-poskytovatelum-energetickych-sluzeb-v-bytovych-objektech_1.pdf.aspx?ext=.pdf'],
     'myslivost' => ['Zákon č. 449/2001 Sb., o myslivosti', 'https://www.zakonyprolidi.cz/cs/2001-449'],
+    'zahradkari' => ['Zákon č. 221/2021 Sb., zahrádkářský zákon', 'https://www.zakonyprolidi.cz/cs/2021-221'],
+    'vodovody' => ['Zákon č. 274/2001 Sb., o vodovodech a kanalizacích (§ 17 a 19)', 'https://www.zakonyprolidi.cz/cs/2001-274'],
+    'elektrina' => ['Zákon č. 458/2000 Sb., energetický zákon (§ 28)', 'https://www.zakonyprolidi.cz/cs/2000-458'],
+    'eruRozuct' => ['Energetický regulační úřad: výkladové stanovisko 1/2024 k rozúčtování odebrané energie', 'https://eru.gov.cz/sites/default/files/obsah/prilohy/vykladove-stanovisko-eru-1-2024.pdf'],
+    'obce' => ['Zákon č. 128/2000 Sb., o obcích (§ 39, 41 a 102)', 'https://www.zakonyprolidi.cz/cs/2000-128'],
+    'praha' => ['Zákon č. 131/2000 Sb., o hlavním městě Praze (§ 36)', 'https://www.zakonyprolidi.cz/cs/2000-131'],
+    'uoouSpolek' => ['Úřad pro ochranu osobních údajů: vyžadování souhlasu pro činnost spolku', 'https://uoou.gov.cz/media/poradna/vyzadovani-souhlasu-pro-cinnost-spolku.pdf'],
     'osr' => ['Zákon č. 99/1963 Sb., občanský soudní řád', 'https://www.zakonyprolidi.cz/cs/1963-99'],
     'soudpoplatky' => ['Zákon č. 549/1991 Sb., o soudních poplatcích (sazebník)', 'https://www.zakonyprolidi.cz/cs/1991-549'],
     'uroky' => ['Nařízení vlády č. 351/2013 Sb. (§ 2 – výše úroků z prodlení)', 'https://www.zakonyprolidi.cz/cs/2013-351'],
@@ -247,6 +254,28 @@ const PRUVODCE = [
         'Jak rozhodnout písemně bez setkání členů, co jim poslat, jak započítat ty, kdo neodpověděli, a jak oznámit výsledek.',
         '2026-12-27', [PRUVODCE_SRC['myslivost']], [['Web pro honební společenstvo', '/honebni-spolecenstva']],
         'Paragrafy bez dalšího označení jsou ze zákona č. 449/2001 Sb., o myslivosti.'],
+    // Zahrádkářské osady (PRUVODCE_OBOR)
+    'voda-a-elektrina-v-osade' => ['Jak v zahrádkářské osadě rozdělit vodu a elektřinu mezi parcely',
+        'Kdo určuje pravidla, jak naložit se ztrátou mezi hlavním a podružnými vodoměry, kdy neplatit stočné za zalévání a proč na elektřině nesmíte vydělávat. S příkladem.',
+        '2026-12-28', [PRUVODCE_SRC['zahradkari'], PRUVODCE_SRC['vodovody'], PRUVODCE_SRC['elektrina'], PRUVODCE_SRC['eruRozuct'], PRUVODCE_SRC['oz']], [['Web pro zahrádkářskou osadu', '/zahradkarske-osady']],
+        'U každého paragrafu je uvedeno, ze kterého zákona je.'],
+    'pacht-pozemku-od-obce' => ['Pacht pozemku od obce pro zahrádkářskou osadu: smlouva, doba a výpověď',
+        'Co musí být ve smlouvě, proč obec pachtuje nejméně na 10 let, jak se pacht prodlužuje, kdy jde vypovědět a co se stane s chatkami a stromy.',
+        '2026-12-28', [PRUVODCE_SRC['zahradkari'], PRUVODCE_SRC['obce'], PRUVODCE_SRC['praha'], PRUVODCE_SRC['oz']], [['Web pro zahrádkářskou osadu', '/zahradkarske-osady']],
+        'Paragrafy bez dalšího označení jsou ze zákona č. 221/2021 Sb., zahrádkářský zákon.'],
+    'schuze-zahradkaru' => ['Členská schůze zahrádkářů: hlasy, pozvánka a kolik lidí musí přijít',
+        'Proč má člen s více parcelami jeden hlas, co dát na pořad, kolik členů stačí podle zákona a podle stanov svazu a co dělat, když jich přijde málo.',
+        '2026-12-28', [PRUVODCE_SRC['oz']], [['Web pro zahrádkářskou osadu', '/zahradkarske-osady']]],
+    // Spolky (PRUVODCE_OBOR)
+    'svolani-clenske-schuze' => ['Jak svolat členskou schůzi spolku',
+        'Kdo schůzi svolává, co musí být v pozvánce, kolik dní předem ji poslat, kdy se schůze může usnášet a jak svolat náhradní. S příkladem lhůt.',
+        '2026-12-28', [PRUVODCE_SRC['oz']], [['Web pro spolek', '/spolky']]],
+    'zapis-z-clenske-schuze' => ['Zápis z členské schůze spolku: co v něm musí být a vzor',
+        'Povinné údaje zápisu, lhůta 30 dnů, kdo ho smí vidět, jak dlouho ho uchovat a kdy se změnou k rejstříku. Se vzorem k opsání.',
+        '2026-12-28', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['rejstriky']], [['Web pro spolek', '/spolky']]],
+    'seznam-clenu-spolku' => ['Seznam členů spolku: které údaje vést a kdo je smí vidět',
+        'Zda spolek musí seznam vést, co do něj patří, kdy je potřeba souhlas, komu ho ukázat a co vydat členovi, který o to požádá.',
+        '2026-12-28', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['gdpr'], PRUVODCE_SRC['uoouSpolek']], [['Web pro spolek', '/spolky']]],
 ];
 
 /** Fotky k článkům průvodce (assets/pruvodce/{slug}.jpg) s popisem pro čtečky obrazovky. */
@@ -288,6 +317,12 @@ const PRUVODCE_FOTO = [
     'svolani-valne-hromady' => 'Daněk skvrnitý na kraji lesa',
     'hlasy-podle-hektaru' => 'Louka na okraji lesa v ranním slunci',
     'rozhodnuti-mimo-valnou-hromadu' => 'Žlutá poštovní schránka s nápisem Pošta',
+    'voda-a-elektrina-v-osade' => 'Zahradní kohout s červenou pákou',
+    'pacht-pozemku-od-obce' => 'Mladý špenát na záhonu',
+    'schuze-zahradkaru' => 'Stůl a skládací židle na zahradě',
+    'svolani-clenske-schuze' => 'Řady prázdných židlí v sále',
+    'zapis-z-clenske-schuze' => 'Otevřený diář s propisovací tužkou',
+    'seznam-clenu-spolku' => 'Ruka odškrtává položky seznamu v sešitu',
     'vybor-a-kontrolni-komise' => 'Zápisník, pera a hrnek na psacím stole',
 ];
 
@@ -305,7 +340,9 @@ const PRUVODCE_HLAVNI = ['zmena-webu-svj', 'informace-o-spotrebe-tepla-a-vody', 
  * Články pro jiný obor než SVJ: slug => klíč z OBORY. Co tu není, je pro výbory SVJ. Seznam /pruvodce ukazuje jen články pro SVJ,
  * články oboru jsou na stránce oboru; adresa článku je vždy /pruvodce/{slug} (rozhodnutí provozovatele 27. 12. 2026: obory nemíchat).
  */
-const PRUVODCE_OBOR = ['svolani-valne-hromady' => 'honebni', 'hlasy-podle-hektaru' => 'honebni', 'rozhodnuti-mimo-valnou-hromadu' => 'honebni'];
+const PRUVODCE_OBOR = ['svolani-valne-hromady' => 'honebni', 'hlasy-podle-hektaru' => 'honebni', 'rozhodnuti-mimo-valnou-hromadu' => 'honebni',
+    'voda-a-elektrina-v-osade' => 'zahradky', 'pacht-pozemku-od-obce' => 'zahradky', 'schuze-zahradkaru' => 'zahradky',
+    'svolani-clenske-schuze' => 'spolek', 'zapis-z-clenske-schuze' => 'spolek', 'seznam-clenu-spolku' => 'spolek'];
 
 /** Obor článku: klíč z OBORY, nebo '' (SVJ). */
 function pruvodce_obor(string $slug): string

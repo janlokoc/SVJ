@@ -115,7 +115,7 @@ final class ServiceAreasTest extends TestCase
         $root = dirname(__DIR__, 2);
         $allowedHosts = ['eet.gov.cz', 'sbirka.nsoud.cz', 'www.zakonyprolidi.cz', 'www.nic.cz', 'developers.mpsv.cz', 'businesscenter.podnikatel.cz', 'www.cssz.gov.cz', 'www.e-sbirka.cz', 'e-sbirka.gov.cz',
             'mpsv.gov.cz', 'www.mpo.gov.cz', 'mmr.gov.cz', 'www.cuzk.cz', 'justice.cz', 'www.justice.cz', 'or.justice.cz', 'financnisprava.gov.cz', 'portal.gov.cz',
-            'uoou.gov.cz', 'eur-lex.europa.eu'];
+            'uoou.gov.cz', 'eru.gov.cz', 'eur-lex.europa.eu'];
         $titles = [];
         foreach (PRUVODCE as $slug => $a) {
             [$title, $desc, $date, $sources, $related] = $a;
