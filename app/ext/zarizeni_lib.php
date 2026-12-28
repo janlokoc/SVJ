@@ -27,7 +27,7 @@ const OPERATOR_TODO_ADDED = [
 /** Úkoly s nejvyšší prioritou (rozhodnutí provozovatele): v seznamu jsou vždy nahoře, se štítkem. */
 const OPERATOR_TODO_PRIORITY = [];
 /** Zaparkované od začátku: další přihlašovací služby se přidají, až o ně bude zájem (rozhodnutí provozovatele 25. 12. 2026). Vrátit jdou tlačítkem. */
-const OPERATOR_TODO_PARKED = ['sso-microsoft', 'sso-facebook', 'sso-apple'];
+const OPERATOR_TODO_PARKED = ['sso-microsoft', 'sso-facebook', 'sso-apple', 'google-play', 'app-store'];   // aplikace v obchodech: počkat na zájem SVJ (28. 12. 2026)
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
 function operator_todo(): array
 {
