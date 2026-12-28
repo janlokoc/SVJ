@@ -20,6 +20,7 @@
       <?php if ($type === 'area'): /* volný text – AI ho umí uhladit; do tisku pasportu nepatří */ ?><div class="no-print">
         <?php $aiTarget = 'textarea[name="p[' . $k . ']"]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
       </div><?php endif ?>
+      <?php if ($k === 'pojistna_rok') require __DIR__ . '/_pojistna_castka.php'; ?>
       <?php endforeach ?>
     </fieldset>
     <?php endforeach ?>

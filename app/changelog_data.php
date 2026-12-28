@@ -12,6 +12,12 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.28.1', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Pojistná částka, klíč příspěvků a evidence tržeb', 'image' => ['help/profil-2-pasport.jpg', 'Pasport domu: pojistná částka a přepočet podle růstu cen staveb.'], 'items' => [
+        ['new', 'Pasport domu spočítá, o kolik pojistná částka zaostala za cenami staveb, a připraví dotaz pojišťovně. Připomene to i před výročím smlouvy (edice Standard).'],
+        ['new', 'Plán oprav a Rozbor stanov upozorní, když příspěvky dělí jiný klíč než podíly. Určit ho může jen prohlášení vlastníka.'],
+        ['new', 'Nový článek v Průvodci: evidence tržeb od 1. 1. 2027. Příspěvky a zálohy vlastníků se neevidují.'],
+        ['new', 'U vymáhání dluhů a písemné výstrahy najdete, kdy je k žalobě potřeba rozhodnutí shromáždění.'],
+    ]],
     ['version' => '2026.12.27.5', 'date' => '2026-12-27', 'title' => 'Průvodce rozdělený podle toho, pro koho je', 'image' => ['novinky/clanky-honebni.jpg', 'Stránka pro honební společenstva: seznam tří článků s fotkami.'], 'items' => [
         ['fix', 'Články v Průvodci jsou označené jako články pro výbory SVJ. Stránky pro honební společenstva, zahrádkáře a spolky je už nenabízejí.'],
         ['new', 'Honební společenstva mají první tři vlastní články: svolání valné hromady, hlasy podle hektarů a rozhodnutí mimo valnou hromadu.'],

@@ -40,6 +40,52 @@ final class PasportDomuTest extends TestCase
         $this->assertSame([5, count(pasport_fields())], pasport_progress());
     }
 
+    public function testInsuredAmountIsParsedOrKept(): void
+    {
+        foreach (['231 000 000 Kč' => 231e6, '231.000.000,-' => 231e6, "231\u{a0}mil. Kč" => 231e6, '231,5 mil' => 231.5e6, '231000000' => 231e6, '1,2 mld. Kč' => 1.2e9, '95 milionů Kč' => 95e6,
+            '231' => null, 'podle smlouvy' => null, '231 mil. dům, 1 mil. odpovědnost' => null, '' => null, '1.2.3' => null, '-5 mil' => null] as $in => $out) {
+            $this->assertSame($out, pasport_money((string) $in), (string) $in);
+        }
+        pasport_save(['pojistna_castka' => '231 mil. Kč', 'pojistna_rok' => '2015']);
+        $this->assertSame("231\u{a0}000\u{a0}000\u{a0}Kč", pasport_get()['pojistna_castka']);
+        pasport_save(['pojistna_castka' => '  dle   přílohy č. 2 ']);
+        $this->assertSame('dle přílohy č. 2', pasport_get()['pojistna_castka'], 'co přečíst nejde, zůstane');
+    }
+
+    /** Návrh #61: přepočet podle indexu ČSÚ (158,8 ve 3. čtvrtletí 2026 proti 100,0 v roce 2015). */
+    public function testInsuredAmountAgainstBuildingPrices(): void
+    {
+        $g = pasport_insurance_gap(['pojistna_castka' => '100 mil. Kč', 'pojistna_rok' => '2015']);
+        $this->assertSame([100e6, 2015, 59, 159e6], [$g['amount'], $g['year'], $g['pct'], $g['now']]);
+        $this->assertSame(8, pasport_insurance_gap(['pojistna_castka' => '100 mil. Kč', 'pojistna_rok' => '2024'])['pct']);
+        foreach ([['100 mil. Kč', ''], ['100 mil. Kč', '1999'], ['100 mil. Kč', '2026'], ['neznámá', '2015'], ['', '2015']] as [$a, $y]) {
+            $this->assertNull(pasport_insurance_gap(['pojistna_castka' => $a, 'pojistna_rok' => $y]), $a . '/' . $y);
+        }
+        $this->assertSame(range(2012, 2025), array_keys(PASPORT_INDEX), 'řada bez mezer');
+        // Připomínka výročí i stránka pasportu mají stejnou větu a dotaz pojišťovně.
+        pasport_save(['pojisteni_vyroci' => '2025-06-20', 'pojistna_castka' => '100 mil. Kč', 'pojistna_rok' => '2015', 'pojistovna' => '<b>Test']);
+        $why = $this->keys(ap_src_pasport('2031-05-10'))['pas:poj:2031-06-20']['why'];
+        $this->assertStringContainsString("o 59\u{a0}%", $why);
+        $this->assertStringContainsString("159\u{a0}000\u{a0}000\u{a0}Kč", $why);
+        $html = $this->page();
+        $this->assertStringContainsString('id="pojistna-castka-dnes"', $html);
+        $this->assertStringContainsString('ne ocenění domu', $html);
+        $this->assertStringContainsString('§ 2854', $html);
+        $this->assertStringNotContainsString('<b>Test', $html);
+        pasport_save(['pojistna_castka' => '100 mil. Kč']);
+        $this->assertStringContainsString('Doplňte rok', $this->page());
+        pasport_save(['pojistna_castka' => '100 mil. Kč', 'pojistna_rok' => '2005']);
+        $this->assertStringContainsString('od roku 2012', $this->page());
+    }
+
+    private function page(): string
+    {
+        $values = pasport_get(); $progress = pasport_progress(); $units = 24;
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/revkatalog/pasport.php';
+        return (string) ob_get_clean();
+    }
+
     public function testEnergyCertificateAndInsuranceAreWatched(): void
     {
         $this->assertSame([], ap_src_pasport('2031-05-10'), 'prázdný pasport nic nehlásí');

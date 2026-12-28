@@ -8,6 +8,15 @@
   <?php else: ?>
     <p class="muted">Stanovy: <a href="<?= url('/soubor/' . $doc['id']) ?>?nahled"><?= e($doc['original_name']) ?></a> · posouzeno <?= e(cz_date(substr($res['at'], 0, 10))) ?> <?= $res['ai'] ? 'pomocí AI' : 'vyhledáním klíčových slov (bez AI)' ?></p>
     <?php if (mb_strlen(trim($doc['text'])) < 200): ?><p class="flash flash-error">Ze souboru stanov se nepodařilo přečíst text (sken?). Rozbor proto nemusí odpovídat – nahrajte stanovy jako PDF s textem nebo DOCX.</p><?php endif ?>
+    <?php $key = statutes_key_clause($doc['text']); if ($key !== null): ?>
+      <section class="card statute-check" id="klic-prispevku">
+        <p><span class="status status-in_progress">zkontrolujte</span> <strong>Klíč příspěvků ve stanovách</strong></p>
+        <p>Stanovy zřejmě určují, jak se mezi jednotky dělí příspěvky na správu domu. Jiný klíč než podle podílů na společných částech ale může určit jen <strong>prohlášení vlastníka</strong> (§ 1180 odst. 1 občanského zákoníku; Nejvyšší soud, 26 Cdo 2959/2025).</p>
+        <p>Pokud se na tom vlastníci dohodli ve stanovách před 1. 7. 2020, pravidlo platí dál jako součást prohlášení. Novější klíč nechte posoudit právníkem.</p>
+        <p><small class="muted">Nalezeno: „<?= e($key) ?>“ – zkontrolujte, že jde opravdu o příspěvky na správu domu, ne o zálohy na služby.</small></p>
+        <p><a href="<?= url('/pruvodce/prispevky-na-spravu-domu') ?>">Jak se příspěvky určují</a></p>
+      </section>
+    <?php endif ?>
     <form method="get" action="<?= url('/admin/stanovy-rozbor') ?>#usneseni">
     <?php foreach (STATUTE_CHECKS as $k => [$name, $why, , $tpl]): $c = $res['checks'][$k] ?? ['status' => 'ne', 'where' => '', 'note' => '', 'quote' => '']; ?>
       <section class="card statute-check" id="<?= e($k) ?>">

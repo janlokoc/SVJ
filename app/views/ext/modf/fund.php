@@ -18,6 +18,11 @@ $thisYear = (int) date('Y'); ?>
     <div class="flash">Při současných příspěvcích fond vystačí na všechny plánované opravy do roku <?= (int) end($proj['years'])['year'] ?>.</div>
   <?php endif ?>
 
+  <?php if (modf_fund_key_warning($s)): ?>
+    <div class="callout modf-alert" id="klic-prispevku"><p><strong>Ověřte, že stejnou částku za jednotku určuje prohlášení vlastníka.</strong> Bez toho se do fondu oprav přispívá podle podílů na společných částech (§ 1180 odst. 1 občanského zákoníku). Stanovy ani usnesení shromáždění na to nestačí.</p>
+      <p><a href="#fond">Potvrdit v nastavení fondu</a> · <a href="<?= url('/pruvodce/prispevky-na-spravu-domu') ?>">Jak se příspěvky určují</a></p></div>
+  <?php endif ?>
+
   <div class="dash-tiles dash-tiles-4">
     <div class="dash-tile"><span class="dash-num"><?= modf_money($s['balance']) ?></span><span class="dash-label">stav fondu</span><span class="dash-sub"><?= $s['balance_date'] !== '' ? 'k ' . cz_date($s['balance_date']) : 'zatím nezadáno' ?></span></div>
     <div class="dash-tile"><span class="dash-num"><?= modf_money($proj['monthly']) ?></span><span class="dash-label">příspěvky měsíčně</span><span class="dash-sub"><?= modf_money($proj['monthly'] * 12) ?> ročně</span></div>
@@ -66,6 +71,10 @@ $thisYear = (int) date('Y'); ?>
       </div>
       <fieldset class="check-list"><legend>Příspěvky do fondu</legend>
         <?php foreach (MODF_FUND_MODES as $k => $label): ?><label class="check"><input type="radio" name="mode" value="<?= $k ?>"<?= $f['mode'] === $k ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?></fieldset>
+      <div class="modf-klic">
+        <label class="check"><input type="checkbox" name="key_ok" value="1"<?= !empty($f['key_ok']) ? ' checked' : '' ?>> <span>Stejnou částku určuje naše prohlášení vlastníka <small>Platí i starší pravidlo ve stanovách, na kterém se vlastníci dohodli před 1. 7. 2020.</small></span></label>
+        <p class="hint">Bez toho se přispívá podle podílů na společných částech. Na každou jednotku stejně se vždy rozvrhují jen náklady vlastní správy: odměny výboru, účetnictví a podobně (§ 1180 občanského zákoníku).</p>
+      </div>
       <label>Měsíční příspěvek (Kč) – za dům, nebo na jednu jednotku <input type="text" name="monthly" inputmode="decimal" value="<?= e((float) $f['monthly'] ? str_replace('.', ',', (string) $f['monthly']) : '') ?>"></label>
       <div class="form-row">
         <label>Výhled na let <select name="years"><?php for ($i = 10; $i <= 20; $i++): ?><option<?= (int) $f['years'] === $i ? ' selected' : '' ?>><?= $i ?></option><?php endfor ?></select></label>

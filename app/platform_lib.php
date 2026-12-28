@@ -655,6 +655,7 @@ const PLATFORM_SEO_PAGES = [
     '/pruvodce/dalkove-odecty-kontrola-a-pokuty' => ['0.6', 'Dálkové odečty od 1. 1. 2027: měřidla kontroluje Státní energetická inspekce, pokuta SVJ až 200 000 Kč. Za nedoručenou měsíční informaci pokuta vlastníkovi až 50 Kč za každý započatý den (§ 13 zákona o službách).'],
     '/pruvodce/vyuctovani-sluzeb' => ['0.6', 'Vyúčtování služeb v SVJ i po skončení nájmu: doručení do 4 měsíců od konce zúčtovacího období, 30 dnů na námitky, vypořádání přeplatků a pokuta za prodlení.'],
     '/pruvodce/prispevky-na-spravu-domu' => ['0.6', 'Příspěvky na správu domu a pozemku v SVJ: výpočet podle podílu, náklady rozvržené na každou jednotku stejně a rozhodování shromáždění podle § 1180 a 1208 občanského zákoníku.'],
+    '/pruvodce/evidence-trzeb-eet-svj' => ['0.7', 'EET 2.0 a SVJ od 1. 1. 2027: příspěvky a zálohy vlastníků se neevidují ani v hotovosti. Kdy zpozornět u nájmu společných částí.'],
     '/pruvodce/rok-vyboru' => ['0.7', 'Rok výboru SVJ měsíc po měsíci: vyúčtování do 30. dubna, shromáždění, závěrka, revize, pojištění a rozpočet. Co je termín ze zákona a co doporučení.'],
     '/pruvodce/vlastnik-neplati-prispevky' => ['0.6', 'Vlastník neplatí příspěvky do SVJ: upomínka, výzva 7 dnů před žalobou, platební rozkaz, soudní poplatky, úroky z prodlení a tříleté promlčení.'],
     '/pruvodce/reklamace-vyuctovani-sluzeb' => ['0.6', 'Reklamace vyúčtování služeb v SVJ: námitky do 30 dnů, odpověď výboru do 30 dnů, splatnost nedoplatku a pokuta za prodlení podle zákona č. 67/2013 Sb.'],

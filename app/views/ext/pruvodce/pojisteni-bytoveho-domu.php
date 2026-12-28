@@ -59,3 +59,4 @@
 
 <h2>Jak s tím pomůže web domu</h2>
 <p>V administraci webu domu je Pasport domu, kam zapíšete pojišťovnu, číslo smlouvy, pojistnou částku a datum výročí. Web výročí připomene každý rok 60 dní předem na stránce Co je potřeba. Pojistné události evidujete spolu s opravami, včetně příloh.</p>
+<p>V edici Standard web navíc spočítá, o kolik od sjednání pojistné částky vzrostly ceny staveb podle Českého statistického úřadu, a připraví dotaz pojišťovně. Je to orientační přepočet, ne ocenění domu.</p>
