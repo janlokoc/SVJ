@@ -416,6 +416,20 @@ function visitors_summary(int $days = 30): array
         'sources' => $sources, 'exits' => $exits, 'paths' => array_slice($paths, 0, 10, true)];
 }
 
+/**
+ * Podklad nástroje get_statistics (app/platform_mcp.php): jen součty, žádné osobní údaje ani adresy domů.
+ * 'people' = lidé po zdrojích a jak daleko došli v registraci – podle něj se vyhodnotí reklama i letáky (?utm_source=KÓD).
+ */
+function service_statistics(int $days): array
+{
+    $house = house_visits_summary($days);
+    unset($house['rows']);
+    $signup = signup_stats_summary($days);
+    $signup['texts'] = array_slice(array_map(fn($t) => mb_substr(is_array($t) ? json_encode($t, JSON_UNESCAPED_UNICODE) : (string) $t, 0, 300), (array) ($signup['texts'] ?? [])), 0, 20);
+    return ['days' => $days, 'visits' => visits_summary($days), 'funnel' => visits_funnel($days), 'people' => visitors_summary($days),
+        'signup' => $signup, 'house_usage' => $house, 'interest' => interest_counts()];
+}
+
 /** Kód označeného odkazu z názvu: malá písmena bez diakritiky, číslice a pomlčky, nejvýš 40 znaků, jedinečný. */
 function campaign_code(string $label): string
 {

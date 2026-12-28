@@ -64,6 +64,18 @@ final class NavstevniciTest extends TestCase
         $this->assertSame(20, (int) pq('SELECT pages FROM site_visitors WHERE vid = ?', ['bbbb'])->fetchColumn());
     }
 
+    /** Reklama se vyhodnocuje podle zdroje: statistiky pro agenty říkají, kolik lidí z něj otevřelo registraci a založilo web. */
+    public function testStatisticsForAgentsShowResultsBySource(): void
+    {
+        $d = date('Y-m-d');
+        visitor_record('r1', '/', 'zkouska-reklamy', $d);
+        visitor_record('r1', '/registrace', 'web', $d);
+        visitor_record('r2', '/', 'zkouska-reklamy', $d);
+        $stats = service_statistics(7);
+        $row = array_column($stats['people']['sources'], null, 'source')['zkouska-reklamy'];
+        $this->assertSame([2, 1, 0], [(int) $row['n'], (int) $row['reg'], (int) $row['web']]);
+    }
+
     public function testSignupGetsSourceOfTheDay(): void
     {
         $d = date('Y-m-d');
