@@ -10,7 +10,7 @@ $shot = is_file(__DIR__ . '/../../../../assets/landing/zapis.jpg');
       <p class="lpx-eyebrow">Umělá inteligence pro SVJ</p>
       <h1>AI, která výboru ušetří večery – a nic nerozhodne za něj</h1>
       <p class="lpx-lead">Web domu sám hlídá termíny, z pár poznámek napíše oznámení a zápis, přečte nahraný dokument a sousedům odpoví na běžné otázky podle stanov a domovního řádu. <strong>AI navrhuje, výbor schvaluje.</strong> Ve všech edicích, i v té zdarma.</p>
-      <div class="actions"><?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?><a class="btn btn-big btn-ghost" href="#co-umi">Co AI umí</a></div>
+      <div class="actions"><?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?><a class="btn btn-big btn-ghost" href="#s-cim-pomuze">S čím AI pomůže</a></div>
     </div>
     <?php if ($shot): ?>
     <div class="lpx-row-media"><div class="lpx-browser"><div class="lpx-bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="<?= asset('landing/zapis.jpg') ?>" alt="Zápis ze shromáždění, který AI připravila z poznámek výboru" decoding="async"></div></div>
@@ -25,23 +25,23 @@ $shot = is_file(__DIR__ . '/../../../../assets/landing/zapis.jpg');
   </div>
 </section>
 
-<section class="lpx-section lpx-ai" id="co-umi">
+<section class="lpx-section lpx-ai" id="s-cim-pomuze">
   <div class="wrap">
-    <h2>Co AI ve webu domu umí</h2>
+    <h2>Jaké problémy AI řeší a s čím pomůže</h2>
     <div class="lpx-ai-cols">
       <div><h3 class="lpx-ai-col">Pro výbor</h3>
         <ul class="lpx-ai-grid">
-          <li><h3>Autopilot: co je potřeba</h3><p>Revize před termínem, nevyřízené závady, faktury ke splatnosti, končící smlouvy, nedoplatky a zákonné lhůty na jedné obrazovce. Jednou měsíčně AI napíše, co řešit nejdřív a proč – to doporučení kredit nečerpá.</p></li>
-          <li><h3>Texty z pár poznámek</h3><p>Oznámení, pozvánky, program shromáždění a návrhy usnesení s názvem domu a pravidly hlasování z Vašich stanov. Upozorní, když věc potřebuje kvalifikovanou většinu.</p></li>
-          <li><h3>Dokumenty se vyplní samy</h3><p>Z protokolu revize navrhne příští termín a nálezy, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost. Shrne dlouhý dokument do pár vět.</p></li>
-          <li><h3>Zápis a úkoly ze schůze</h3><p>Z poznámek nebo přepisu napíše průběh jednání a navrhne úkoly s řešitelem a termínem. Účast a výsledky hlasování doplní web sám.</p></li>
+          <li><h3>Na něco se zapomene</h3><p>Termín revize, výpověď smlouvy i splatnost faktury drží v hlavě jeden člověk.</p><p><strong>S čím pomůže:</strong> Web hlídá revize, závady, faktury, smlouvy, nedoplatky a zákonné lhůty na jedné obrazovce. Jednou měsíčně AI napíše, co řešit nejdřív a proč. Toto doporučení kredit nečerpá.</p></li>
+          <li><h3>Psaní zabere celý večer</h3><p>Oznámení, pozvánka i návrh usnesení musí být srozumitelné a podle stanov.</p><p><strong>S čím pomůže:</strong> Napíšete pár poznámek a AI připraví text s názvem domu a pravidly hlasování z Vašich stanov. Upozorní, když věc potřebuje kvalifikovanou většinu.</p></li>
+          <li><h3>Údaje se opisují z papírů</h3><p>Z revizních zpráv, smluv a faktur někdo ručně vypisuje termíny a částky.</p><p><strong>S čím pomůže:</strong> Z protokolu revize navrhne příští termín a nálezy, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost. Dlouhý dokument shrne do pár vět.</p></li>
+          <li><h3>Zápis ze schůze nikdo nechce psát</h3><p>Vzniká dlouho po schůzi a na domluvené úkoly se mezitím zapomene.</p><p><strong>S čím pomůže:</strong> Z poznámek nebo přepisu napíše průběh jednání a navrhne úkoly s řešitelem a termínem. Účast a výsledky hlasování doplní web sám.</p></li>
         </ul></div>
       <div><h3 class="lpx-ai-col">Pro obyvatele</h3>
         <ul class="lpx-ai-grid">
-          <li><h3>Asistent, který zná dům</h3><p>„Od kolika je noční klid?“ „Kolik jsem letos spotřeboval vody?“ „Jak je na tom moje hlášení?“ Odpoví podle dokumentů domu a údajů vlastního bytu – s odkazem na zdroj, nikdy z údajů sousedů.</p></li>
-          <li><h3>Aktuality v jejich jazyce</h3><p>S jazykovými verzemi webu (edice Standard a Premium) si soused přečte každou aktualitu slovensky, anglicky, ukrajinsky nebo vietnamsky; výbor může překlad opravit. V každé edici, i ve Zdarma, přidá AI pomocník k jednotlivému oznámení překlad do ukrajinštiny, angličtiny nebo vietnamštiny.</p></li>
-          <li><h3>Uhladit a zkrátit</h3><p>Hlášení závady nebo příspěvek do diskuse si obyvatel nechá jedním klepnutím uhladit.</p></li>
-          <li><h3>Havárie poznáme hned</h3><p>Když obyvatel píše „teče voda“ nebo „cítím plyn“, ještě před odesláním uvidí, co udělat a kam volat. Rozpoznání havárie funguje i bez AI.</p></li>
+          <li><h3>Sousedé se ptají pořád na totéž</h3><p>„Od kolika je noční klid?“ „Kolik jsem letos spotřeboval vody?“ „Jak je na tom moje hlášení?“</p><p><strong>S čím pomůže:</strong> Odpoví hned podle dokumentů domu a údajů vlastního bytu, s odkazem na zdroj. Údaje sousedů neprozradí.</p></li>
+          <li><h3>Soused nerozumí česky</h3><p>O odstávce vody nebo schůzi se pak dozví pozdě, nebo vůbec.</p><p><strong>S čím pomůže:</strong> V každé edici přidá k oznámení překlad do ukrajinštiny, angličtiny nebo vietnamštiny. S jazykovými verzemi webu (Standard a Premium) si soused přečte každou aktualitu i slovensky a výbor může překlad opravit.</p></li>
+          <li><h3>Z hlášení není jasné, co se stalo</h3><p>Zpráva psaná ve spěchu nebo v rozčilení se těžko čte a snadno vyvolá hádku.</p><p><strong>S čím pomůže:</strong> Hlášení závady nebo příspěvek do diskuse si obyvatel nechá jedním klepnutím uhladit nebo zkrátit.</p></li>
+          <li><h3>Teče voda a nikdo neví, kam volat</h3><p>Obyvatel píše hlášení, ale u havárie rozhodují minuty.</p><p><strong>S čím pomůže:</strong> Když napíše „teče voda“ nebo „cítím plyn“, ještě před odesláním uvidí, co udělat a kam volat. Rozpoznání havárie funguje i bez AI.</p></li>
         </ul></div>
     </div>
   </div>
