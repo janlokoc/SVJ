@@ -45,7 +45,7 @@ $thisYear = (int) date('Y'); ?>
         <td data-label="Rok"><?= (int) $r['year'] ?><?= $r['status'] !== 'done' && (int) $r['year'] < $thisYear ? ' <span class="tag tag-late">po plánu</span>' : '' ?></td>
         <td data-label="Odhad nákladů"><?= modf_money((int) $r['cost']) ?><?php if (($r['funding'] ?? 'fund') !== 'fund'): ?><br><small class="muted"><?= e(MODF_FUNDING[$r['funding']]) ?> <?= modf_money((int) $r['loan_amount']) ?> na <?= (int) $r['loan_years'] ?> let</small><?php endif ?></td>
         <td data-label="Priorita"><?= e(MODF_PRIORITY[(int) $r['priority']] ?? '') ?></td>
-        <td data-label="Stav"><?= e(MODF_REPAIR_STATUS[$r['status']] ?? $r['status']) ?></td>
+        <td data-label="Stav"><?= e(MODF_REPAIR_STATUS[$r['status']] ?? $r['status']) ?><?php if ($link = opr_plan_link($r)): ?><br><small><?= $link ?></small><?php endif ?></td>
         <td class="t-actions"><form method="post" action="<?= url('/admin/plan-oprav/' . $r['id'] . '/smazat') ?>" data-confirm="Odebrat „<?= e($r['title']) ?>“ z plánu?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
       </tr><?php endforeach ?>
     </tbody></table>

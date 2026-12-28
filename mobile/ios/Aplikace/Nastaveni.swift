@@ -18,6 +18,9 @@ enum Nastaveni {
         URL(string: sluzba.absoluteString + cesta) ?? sluzba
     }
 
+    /// Založení webu pro dům, který ho nemá. aplikace=1: stránky registrace bez ceníku a edic (signup_from_app() na webu).
+    static var registrace: URL { proTest("nahradaRegistrace").flatMap(URL.init(string:)) ?? sluzba("/registrace?aplikace=1") }
+
     /// Hodnota pro testy z příkazové řádky (-klic hodnota). V ostrém sestavení vždy nil.
     static func proTest(_ klic: String) -> String? {
         #if DEBUG

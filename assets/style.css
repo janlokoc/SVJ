@@ -2122,6 +2122,28 @@ body.in-admin .narrow:has(table.table) { max-width: 1240px; }
 /* Výběr dodavatele u opravy: tři kroky pod sebou, oddělené linkou */
 .opr-vyber h3 { margin: 1.5rem 0 .6rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
 .opr-vyber form + p, .opr-vyber .table-wrap + .hint + p { margin-top: 1rem; }
+/* Postup velké opravy: svislá osa kroků, stav říká značka i text pro čtečky */
+.opr-postup > details > summary { cursor: pointer; color: var(--muted); }
+.opr-kroky { list-style: none; margin: 1rem 0 0; padding: 0; }
+.opr-kroky > li { position: relative; padding: 0 0 1.1rem 2.25rem; overflow-wrap: anywhere; }
+.opr-kroky > li::before { content: ""; box-sizing: border-box; position: absolute; left: 0; top: .1rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-size: .85rem; font-weight: 700; line-height: calc(1.4rem - 4px); text-align: center; z-index: 1; }
+.opr-kroky > li:not(:last-child)::after { content: ""; position: absolute; left: calc(.7rem - 1px); top: 1.5rem; bottom: -.1rem; width: 2px; background: var(--line); }
+.opr-kroky > .is-hotovo::before { content: "✓"; border-color: var(--ok); color: var(--ok); }
+.opr-kroky > .is-ted::before { border-color: var(--primary); border-width: 6px; }
+.opr-kroky > .is-pozor::before { content: "!"; border-color: var(--accent); color: var(--accent); }
+.opr-kroky > .is-ceka > p:first-child { color: var(--muted); }
+.opr-kroky p { margin: 0 0 .5rem; }
+.opr-kroky summary { cursor: pointer; color: var(--primary); font-size: .92rem; margin-bottom: .5rem; }
+.opr-kroky .form { margin: .25rem 0 .75rem; }
+.opr-radek { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+.opr-radek label { margin: 0; }
+.opr-navrhy { display: grid; gap: 1.25rem; margin-bottom: 1.25rem; } .opr-navrhy > * { margin: 0; min-width: 0; }
+.opr-polozky { margin: .5rem 0 0; } .opr-polozky div { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; border-bottom: 1px solid var(--line); }
+.opr-polozky dt { min-width: 0; overflow-wrap: anywhere; } .opr-polozky dd { margin: 0; white-space: nowrap; }
+@media (min-width: 900px) { .opr-vyber .table:not(.opr-srovnani) td:first-child { min-width: 15rem; } }
+.opr-vyber form + .table-wrap { margin-top: 1.25rem; }
+.opr-otazky dt { font-weight: 600; font-size: 1rem; } .opr-otazky dd { margin: 0 0 .75rem; }
+.opr-prazdny td { height: 2.4rem; }
 .vyd-cats th[scope="row"] { text-align: left; }
 .vyd-alert a { font-weight: 600; }
 /* Blok C: technika – nálezy z revizí, úklid a údržba s potvrzením QR (app/ext/revize_lib.php, app/ext/cinnosti_lib.php) */

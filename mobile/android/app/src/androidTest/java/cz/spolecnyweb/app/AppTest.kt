@@ -101,6 +101,17 @@ class AppTest {
         shot("6-zmena-domu")
     }
 
+    /** „Můj dům web nemá“ otevře založení webu v prohlížeči; žádný dům se tím neuloží. */
+    @Test
+    fun domBezWebuOtevreRegistraci() {
+        launch()
+        waitFor(By.text("Můj dům web nemá")).click()
+        assertNotNull("otevřel se prohlížeč", device.wait(Until.hasObject(By.pkg(CHROME).depth(0)), 30_000))
+        waitFor(By.textContains("Zkušební přihlášení"), 60_000)
+        assertTrue("${service.pages}", "/registrace?aplikace=1" in service.pages)
+        assertNull(context.app.house)
+    }
+
     /** Dva uložené domy: přepnutí klepnutím a odebrání toho, který není vybraný. */
     @Test
     fun prepnutiMeziDomy() {

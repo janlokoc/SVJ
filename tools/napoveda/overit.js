@@ -301,10 +301,61 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(+sql('SELECT COUNT(*) FROM modf_settlement_items') === n0, 'nezveřejněné vyúčtování jde smazat i s PDF');
     };
 
+    // ---------- Velká oprava ----------
+    // Samostatná funkce (OVERIT_ONLY=velka-oprava); založenou opravu, shromáždění a aktualitu na konci smaže.
+    const overitOpravu = async () => {
+      begin('velka-oprava', 'Běh pracuje s vymyšlenou opravou a třemi smyšlenými nabídkami. Čtení a srovnání nabídek se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše nabídky, proto ověřené není. Limit výboru, působnost shromáždění a pravidla pro převzetí jsou výklad předpisů uvedených v článku, běh je neověřuje. Připomenutí konce záruky a termínů vad hlídá unit test.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+      const krok = async (t) => (await admin.locator('.opr-kroky > li', { has: admin.locator(`strong:text-is("${t}")`) }).getAttribute('class')); const naRade = async () => (await admin.locator('#postup > p strong').first().textContent()).trim();
+      await admin.goto(T + '/admin/opravy/nova'); await admin.fill('[name=title]', 'Oprava střechy nad vchodem A'); await admin.fill('main [name=description]', 'Zatéká u komína. Výměna krytiny a oplechování.'); await admin.fill('[name=estimate]', '300000'); await go('button:has-text("Uložit opravu")');
+      const id = sql("SELECT MAX(id) FROM opr_repairs"); const O = T + '/admin/opravy/' + id; await admin.goto(O);
+      const limit = +sql('SELECT COUNT(*) FROM units') * 1000; const postup = (await text(admin, '#postup')).replace(/\s/g, ' ');
+      check(postup.includes(`Výbor smí sám rozhodnout do ${limit.toLocaleString('cs-CZ').replace(/\s/g, ' ')} Kč`) && await krok('Schválení shromážděním') !== null, 'web spočítal limit výboru a přidal krok shromáždění: ' + postup.slice(0, 400));
+      await shot(admin.locator('#postup'), 'oprava-1-postup.jpg', 760);
+      step(`Oprava s odhadem 300 000 Kč založená; web spočítal limit výboru ${limit.toLocaleString('cs-CZ')} Kč a ukázal, že rozhoduje shromáždění.`);
+      // Službu AI zastupuje místní server: podle textu nabídky vrátí připravené údaje, na srovnání tabulku.
+      const N = { 'Střechy Vzor': [285000, ['lešení', 'odvoz suti'], [], 60], 'Klempířství Ukázka': [262000, ['oplechování'], ['lešení'], 36], 'Tesařství Příklad': [310000, ['lešení', 'výměna latí'], [], 84] }; const asked = [];
+      const aiSrv = http.createServer((req, res) => { let q = ''; req.on('data', (c) => { q += c; }); req.on('end', () => { asked.push(q); let d;
+        if (q.includes('id nabídky')) { const ids = sql(`SELECT group_concat(id, ';') FROM (SELECT id FROM opr_offers WHERE repair_id = ${id} ORDER BY id)`).split(';'); const row = (item, v) => ({ item, values: Object.fromEntries(ids.map((x, i) => [x, v[i]])) });
+          d = { rows: [row('Lešení', ['ano', 'ne', 'ano']), row('Odvoz suti', ['ano', 'neuvedeno', 'neuvedeno']), row('Výměna latí', ['neuvedeno', 'neuvedeno', 'ano'])], questions: [{ id: +ids[1], text: 'Kolik bude stát lešení a odvoz suti?' }] };
+        } else { const f = Object.keys(N).find((x) => q.includes('Nabídka firmy ' + x)); const [price, inc, exc, w] = N[f]; d = { supplier: f, price_net: price, price_gross: Math.round(price * 1.12), vat_rate: 12, firm: 'pevna', items: [{ name: 'Krytina', amount: price - 80000 }, { name: 'Práce', amount: 80000 }], includes: inc, excludes: exc, deadline: day(120), term: '', warranty_months: w, valid_until: day(60), advance_percent: 30, payment: '', note: '' }; }
+        res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify(d) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 900, output_tokens: 200 } })); }); });
+      await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
+      await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '20'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
+      await admin.goto(O); await admin.setInputFiles('#vyber input[name="doc[]"]', Object.keys(N).map((f, i) => ({ name: `nabidka-${i + 1}.csv`, mimeType: 'text/csv', buffer: Buffer.from(`Nabídka firmy ${f}\nPoložka;Kč\nKrytina;${N[f][0] - 80000}\nPráce;80000\n`) })));
+      await go('button:has-text("Nahrát a přečíst")'); check(asked.length === 3 && (await admin.locator('.opr-navrhy fieldset').count()) === 3, 'tři nabídky přečtené: ' + await fl());
+      check(+sql(`SELECT COUNT(*) FROM opr_offers WHERE repair_id = ${id}`) === 0, 'bez potvrzení se nic neuloží');
+      await admin.waitForTimeout(900); await shot(admin.locator('.opr-navrhy fieldset').nth(1), 'oprava-2-nabidky.jpg', 760); await go('button:has-text("Uložit vybrané nabídky")');
+      check((await admin.locator('#vyber table').first().locator('tbody tr').count()) === 3 && +sql(`SELECT price FROM opr_offers WHERE repair_id = ${id} AND supplier_name = 'Klempířství Ukázka'`) === 262000, 'nabídky uložené s cenou bez DPH: ' + await fl());
+      step('Tři nahrané nabídky přečtené, zkontrolované a uložené; do potvrzení se neuložilo nic.');
+      await go('button:has-text("Srovnat rozsah nabídek")'); const sr = await text(admin, '#srovnani'); check(sr.includes('Lešení') && sr.includes('Kolik bude stát lešení a odvoz suti?'), 'srovnání rozsahu a otázka pro firmu: ' + sr.slice(0, 200));
+      await admin.waitForTimeout(900); await shot(admin.locator('#srovnani'), 'oprava-3-srovnani.jpg', 760); aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; writeConfig();
+      const firma = await admin.locator('#vyber [name=offer_id] option', { hasText: 'Střechy Vzor' }).getAttribute('value'); await admin.selectOption('#vyber [name=offer_id]', firma); await admin.fill('#vyber [name=reason]', 'Pevná cena včetně lešení a odvozu suti.'); await go('button:has-text("Vybrat dodavatele")');
+      check((await text(admin, '#vyber')).includes('Vybraná firma: Střechy Vzor') && await naRade() === 'Schválení shromážděním', 'po výběru je na řadě shromáždění: ' + await naRade());
+      step('Srovnání ukázalo, že v nejlevnější nabídce chybí lešení; vybraná firma a cena se převzaly do opravy.');
+      await admin.goto(T + '/admin/terminy/novy?druh=shromazdeni'); await admin.fill('[name=title]', 'Shromáždění k opravě střechy'); await admin.fill('[name=event_date]', day(45)); await admin.fill('[name=event_time]', '18:00'); await admin.fill('[name=place]', 'Kočárkárna'); await admin.fill('[name=program]', '- Zahájení\n- Diskuze\n- Závěr'); await go('main form button[type=submit]');
+      const ev = sql("SELECT id FROM events WHERE title = 'Shromáždění k opravě střechy'"); await admin.goto(O); await admin.selectOption('#postup [name=event_id]', ev); const motion = await admin.inputValue('#postup [name=motion]'); await go('button:has-text("Přidat bod k hlasování")');
+      check(motion.includes('Střechy Vzor') && (await fl()).includes('Bod je v programu'), 'bod v programu s firmou a cenou: ' + motion); await admin.goto(T + '/admin/shromazdeni/' + ev); check((await text(admin, '#program')).includes('Oprava domu: Oprava střechy nad vchodem A'), 'bod je na stránce shromáždění');
+      await admin.goto(O); await admin.locator('#postup details:has([name=approved_on])').last().evaluate((d) => { d.open = true; }); await admin.fill('#postup [name=approved_on]', day(0)); await go('#postup form[action$="/schvaleno"] button'); check((await krok('Schválení shromážděním')).includes('is-hotovo'), 'schválení zapsané');
+      step('Oprava se přidala do programu shromáždění jako bod k hlasování s návrhem usnesení; datum schválení šlo zapsat i ručně.');
+      await go('button:has-text("Označit jako objednané")'); check(sql(`SELECT status FROM opr_repairs WHERE id = ${id}`) === 'objednano', 'objednáno'); await go('a:has-text("Dát vědět domu")'); check((await admin.inputValue('[name=title]')).length > 5 && !(await admin.inputValue('[name=body]')).includes('Kč'), 'předvyplněná aktualita bez ceny');
+      step('Po objednání web připravil aktualitu pro dům, bez ceny; nic se samo nezveřejnilo.');
+      await admin.goto(O + '/prevzeti'); check(await admin.inputValue('[name=warranty_months]') === '60', 'záruka předvyplněná z nabídky'); await admin.fill('[name=cost]', '285000'); await admin.fill('[name="defect[0]"]', 'Chybí mřížka v okapovém svodu'); await admin.fill('[name="due[0]"]', day(14)); await admin.locator('[name="due[0]"]').blur();
+      await admin.waitForTimeout(900); await shot(admin.locator('main form[action$="/prevzeti"]'), 'oprava-4-prevzeti.jpg', 760); await go('button:has-text("Zapsat převzetí")');
+      check(sql(`SELECT status FROM opr_repairs WHERE id = ${id}`) === 'hotovo' && (await text(admin, '#postup')).includes('Záruka'), 'převzato: ' + await fl()); await admin.goto(O + '/protokol'); check((await text(admin)).includes('Chybí mřížka v okapovém svodu'), 'vada je v protokolu');
+      await admin.goto(O + '/prevzeti'); await go('#vady button:text-is("odstraněno")'); check((await text(admin, '#vady')).includes('odstraněno '), 'vada odstraněná');
+      step('Převzetí s jednou vadou zapsané, oprava je hotová, vada je v protokolu k tisku a po opravě šla označit jako odstraněná.');
+      run(`DELETE FROM events WHERE id = ${ev}`); await admin.goto(O); await go('button:has-text("Smazat opravu")'); run("INSERT INTO modf_repairs (title, year, cost, priority, status, note) VALUES ('Výměna oken na schodišti', 2030, 640000, 2, 'planned', '')");
+      await admin.goto(T + '/admin/plan-oprav'); await go('#opravy a:has-text("Začít opravu")'); check(await admin.inputValue('main [name=title]') === 'Výměna oken na schodišti' && (await admin.inputValue('[name=estimate]')).replace(/\s/g, '') === '640000', 'oprava předvyplněná z Plánu oprav'); run("DELETE FROM modf_repairs WHERE title = 'Výměna oken na schodišti'");
+      step('Tlačítko Začít opravu v Plánu oprav předvyplnilo název a odhad ceny.');
+      check(+sql(`SELECT COUNT(*) FROM opr_offer_docs WHERE repair_id = ${id}`) === 0, 'oprava smazaná i s nabídkami');
+    };
+
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet };
+      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -1555,6 +1606,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     }
 
     await overitVypocet();
+    await overitOpravu();
     // ---------- Vyúčtování služeb ----------
     begin('vyuctovani-sluzeb', 'Jak soubory vyúčtování pojmenovává odečtová nebo správcovská firma, jsme ověřit nemohli – běh použil názvy podle návodu (A-1.pdf, vyuctovani_A_2.pdf …) a jeden soubor s názvem bez jednotky.');
     {

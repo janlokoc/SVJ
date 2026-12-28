@@ -294,6 +294,40 @@ final class AplikaceObalTest extends TestCase
         }
     }
 
+    /** Registrace otevřená tlačítkem „Můj dům web nemá“ z aplikace je v prohlížeči bez ceníku a edic; běžná registrace beze změny. */
+    public function testSignupOpenedFromApp(): void
+    {
+        $made = (int) pq('SELECT COUNT(*) FROM super_admins')->fetchColumn() === 0;
+        if ($made) {
+            pq('INSERT INTO super_admins (email, name, password_hash, created_at) VALUES (?,?,?,?)', ['obal@example.cz', 'Obal', 'x', date('Y-m-d H:i:s')]);
+        }
+        try {
+            [$code, $app] = $this->get('/registrace?aplikace=1', self::SAFARI, '', null, 'test.invalid');
+            $this->assertSame(200, $code);
+            $this->assertStringContainsString('Najděte svůj dům', $app);
+            $body = (string) preg_replace('~^.*<body~s', '', $app);
+            $this->assertDoesNotMatchRegularExpression('~/cenik|/funkce|/admin/predplatne|Kč|[Ee]dic[ei]~u', $body);
+            [, $web] = $this->get('/registrace', self::SAFARI, '', null, 'test.invalid');
+            $this->assertStringContainsString('/cenik"', $web);
+        } finally {
+            $made && pq("DELETE FROM super_admins WHERE email = 'obal@example.cz'");
+        }
+        $saved = $_SESSION ?? [];
+        try {
+            $_SESSION = [];
+            signup_app_note('/registrace', []);
+            $this->assertFalse(signup_from_app('/registrace'), 'bez značky z aplikace se nic nemění');
+            signup_app_note('/registrace', ['aplikace' => '1']);
+            signup_app_note('/registrace/spravce', []);
+            $this->assertTrue(signup_from_app('/registrace') && signup_from_app('/registrace/spravce') && signup_from_app('/registrace/hotovo'), 'platí pro celou registraci');
+            $this->assertFalse(signup_from_app('/cenik') || signup_from_app('/'), 'zbytek webu se nemění');
+            signup_app_note('/', []);
+            $this->assertFalse(signup_from_app('/registrace'), 'kdo přejde na úvodní stránku, má běžný web');
+        } finally {
+            $_SESSION = $saved;
+        }
+    }
+
     /** Nový odkaz na předplatné nebo kredit v šabloně musí projít přes shop_shown() / shop_link(). */
     public function testTemplatesUseGuard(): void
     {

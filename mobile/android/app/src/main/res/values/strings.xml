@@ -10,6 +10,8 @@
     <string name="pick_scan">Naskenovat QR kód</string>
     <string name="pick_unknown">Neznám adresu</string>
     <string name="pick_unknown_help">Přihlaste se e-mailem a web domu se najde sám. Až se otevře, klepněte dole na „Uložit dům“.</string>
+    <string name="pick_none">Můj dům web nemá</string>
+    <string name="pick_none_help">Výbor ho může založit zdarma. Otevře se v prohlížeči.</string>
     <string name="pick_title_change">Vaše domy</string>
     <string name="pick_intro_change">Klepnutím dům otevřete.</string>
     <string name="pick_add">Přidat další dům</string>

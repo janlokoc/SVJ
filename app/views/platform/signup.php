@@ -60,7 +60,7 @@
     <p class="hint">Další správce i obyvatele pak přidáte v administraci, vzhled webu změníte v Nastavení → Vzhled webu.</p>
     <p class="hp" aria-hidden="true"><label>Web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
     <?php if (!empty($_SESSION['spartner']['name'])): ?><label class="check"><input type="checkbox" name="partner_ok" value="1"> <span>Souhlasíme, aby web domu spravovala firma <strong><?= e($_SESSION['spartner']['name']) ?></strong> <small>Její pracovníci budou mít přístup do administrace webu (včetně údajů o vlastnících) a budou se starat o hlášení, oznámení a termíny. Přístup jí výbor může kdykoli odebrat v administraci (Správce domu).</small></span></label><?php endif ?>
-    <label class="check"><input type="checkbox" name="agree" required> <span>Souhlasím s <a href="<?= url('/podminky') ?>" target="_blank" rel="noopener">obchodními podmínkami</a> a se <a href="<?= url('/zpracovani-udaju') ?>" target="_blank" rel="noopener">smlouvou o zpracování osobních údajů</a> a beru na vědomí <a href="<?= url('/ochrana-udaju') ?>" target="_blank" rel="noopener">zásady ochrany osobních údajů</a> <small>Web běží v edici Zdarma bez časového omezení a nic neplatíte. Placenou edici si můžete objednat později v administraci.</small></span></label>
+    <label class="check"><input type="checkbox" name="agree" required> <span>Souhlasím s <a href="<?= url('/podminky') ?>" target="_blank" rel="noopener">obchodními podmínkami</a> a se <a href="<?= url('/zpracovani-udaju') ?>" target="_blank" rel="noopener">smlouvou o zpracování osobních údajů</a> a beru na vědomí <a href="<?= url('/ochrana-udaju') ?>" target="_blank" rel="noopener">zásady ochrany osobních údajů</a> <small><?= signup_from_app() ? 'Web je zdarma bez časového omezení a nic neplatíte.' : 'Web běží v edici Zdarma bez časového omezení a nic neplatíte. Placenou edici si můžete objednat později v administraci.' ?></small></span></label>
     <div class="signup-go">
       <button class="btn btn-big" type="submit" name="mode" value="sam">Založit web hned</button>
       <p class="hint">Doporučujeme, je to rychlejší: web vznikne za minutu a hned se přihlásíte. Jednotky z katastru a dokumenty doplníte v administraci, provede Vás kontrolní seznam.</p>
@@ -68,7 +68,7 @@
     <div class="signup-alt">
       <?php if ($canPrep): ?>
         <button class="btn btn-ghost" type="submit" name="mode" value="priprava" formnovalidate>Raději ho připravte za mě</button>
-        <p class="hint">Heslo nevyplňujte. Do 1 pracovního dne doplníme výbor, jednotky s vlastníky a podíly z katastru a stanovy a pošleme Vám odkaz, kterým web převezmete. Obsah starého webu si pak převedete sami s AI asistentem; za Vás ho převádíme v edicích Standard a Premium.</p>
+        <p class="hint">Heslo nevyplňujte. Do 1 pracovního dne doplníme výbor, jednotky s vlastníky a podíly z katastru a stanovy a pošleme Vám odkaz, kterým web převezmete. Obsah starého webu si pak převedete sami s AI asistentem<?php if (!signup_from_app()): ?>; za Vás ho převádíme v edicích Standard a Premium<?php endif ?>.</p>
       <?php else: ?>
         <a class="btn btn-ghost" href="#ozveme-se">Raději ho připravte za mě</a>
         <p class="hint">Bez IČO web automaticky nepřipravíme – nechte nám kontakt a založíme ho s Vámi.</p>

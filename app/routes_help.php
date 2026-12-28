@@ -23,6 +23,7 @@ const HELP = [
     'vyuctovani-sluzeb' => ['Vyúčtování služeb přes web', 'Doručení vyúčtování vlastníkům, potvrzení převzetí, námitky a zákonné lhůty.', false, ['/admin/vyuctovani']],
     'vypocet-vyuctovani' => ['Výpočet vyúčtování služeb', 'Jak z nákladů domu, záloh a odečtů spočítat roční vyúčtování a vytvořit ho každé jednotce v PDF.', false, ['/admin/vyuctovani']],
     'plan-oprav' => ['Plán oprav a fond oprav', 'Jak zadat stav fondu a plánované opravy a z výpočtu poznat, zda je třeba zvýšit příspěvky.', false, ['/admin/plan-oprav']],
+    'velka-oprava' => ['Velká oprava od odhadu po záruku', 'Kdo o opravě rozhoduje, nabídky přečtené pomocí AI a jejich srovnání, schválení shromážděním, převzetí s vadami a hlídání záruky.', false, ['/admin/opravy']],
     'api-a-mcp' => ['API a MCP: AI asistent, napojení dodavatelů a převod obsahu', 'Připojení AI asistenta přihlášením (bez klíče), klíč pro odečtovou firmu nebo účetní; převod obsahu starého webu přes API nebo MCP.', true, ['/admin/api']],
     'konto-z-tabulky' => ['Konto bytu a kniha pohledávek z tabulky', 'Jak nahrát pohledávky a platby z jakéhokoli účetnictví tabulkou CSV a kde je kniha pohledávek domu a jednotky.', true, ['/admin/platby', '/admin/platby/kniha']],
     'pohoda-konto' => ['Konto bytu z POHODY', 'Jak z POHODY nahrát předpisy záloh, pohledávky a platby, aby je vlastníci viděli u svého bytu.', true, ['/admin/platby']],

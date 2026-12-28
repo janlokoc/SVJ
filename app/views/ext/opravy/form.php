@@ -1,10 +1,11 @@
-<?php /* Oprava – formulář a detail. $r, $id, $errors, $suppliers, $units, $contracts, $planItems, $files, $invoices (null = bez modulu výdajů), $ticket, $offers a $choice (výběr dodavatele, _nabidky.php). */
+<?php /* Oprava – formulář a detail. $r, $id, $errors, $suppliers, $units, $contracts, $planItems, $files, $invoices (null = bez modulu výdajů), $ticket, $offers a $choice (výběr dodavatele, _nabidky.php), $p (postup opravy, opr_postup_data; null = nová). */
 $money = fn($v) => (float) $v ? str_replace('.', ',', (string) round((float) $v, 2)) : ''; ?>
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/admin/opravy') ?>">← Opravy a pojistné události</a></p>
-  <h1><?= e($title) ?></h1>
+  <header class="page-head"><h1><?= e($title) ?></h1><?= help_link('velka-oprava') ?></header>
   <?php if ($ticket): ?><p class="hint">Založeno ze závady <a href="<?= url('/admin/zavady?f=vse#z' . (int) $ticket['id']) ?>">„<?= e($ticket['subject']) ?>“</a> (<?= e(mb_strtolower(TICKET_STATUS[$ticket['status']] ?? '')) ?>).</p><?php endif ?>
   <?php require __DIR__ . '/../../_errors.php'; ?>
+  <?php if ($p) { require __DIR__ . '/_postup.php'; } ?>
   <form method="post" class="card form" action="<?= url($id ? '/admin/opravy/' . $id : '/admin/opravy/nova') ?>">
     <?= csrf_field() ?>
     <label>Oprava <input type="text" name="title" value="<?= e($r['title']) ?>" required maxlength="191" placeholder="Např. Výměna stoupačky ve 3. patře"></label>
@@ -20,7 +21,7 @@ $money = fn($v) => (float) $v ? str_replace('.', ',', (string) round((float) $v,
       <label>Hotovo dne <input type="date" name="done_on" value="<?= e($r['done_on']) ?>"></label>
     </div>
     <div class="form-row">
-      <label>Odhad ceny (Kč) <input type="text" name="estimate" inputmode="decimal" value="<?= e($money($r['estimate'])) ?>"></label>
+      <label>Odhad ceny (Kč) <input type="text" id="opr-odhad" name="estimate" inputmode="decimal" value="<?= e($money($r['estimate'])) ?>"></label>
       <label>Skutečná cena (Kč) <input type="text" name="cost" inputmode="decimal" value="<?= e($money($r['cost'])) ?>"></label>
     </div>
     <p class="hint">Částky, jak je fakturuje dodavatel. Stav „Hotovo“ bez data dokončení uloží dnešní datum.</p>
