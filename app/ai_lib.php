@@ -368,6 +368,18 @@ function ai_has_budget(): bool
 {
     return ai_quota_error() === null;
 }
+/** První nabídka AI bez kreditu na stránce je celá, další u téže stránky už jen krátké. */
+function ai_upsell_first(): bool
+{
+    $first = empty($GLOBALS['AI_UPSELL_SHOWN']);
+    $GLOBALS['AI_UPSELL_SHOWN'] = true;
+    return $first;
+}
+/** Jak je na tom kredit, na který AI čeká: dům, který nikdy nedobil, ho nemá „vyčerpaný“ (12/2026). */
+function ai_credit_empty_text(): string
+{
+    return function_exists('credit_lots') && defined('TENANT') && !pq('SELECT 1 FROM credit_ledger WHERE tenant = ? LIMIT 1', [TENANT])->fetchColumn() ? 'který zatím nemáte' : 'který je teď vyčerpaný';
+}
 /**
  * Nabídka AI u funkce, na kterou teď není kredit (zásada 12/2026: kde AI umí pomoci, web to řekne i domu bez kreditu).
  * $what = jedna věta, co AI na tomto místě udělá. S kreditem, na ukázce a tam, kde výbor AI vypnul, vrací '' –
@@ -381,7 +393,7 @@ function ai_budget_note(string $what): string
     if (!shop_shown()) {   // aplikace pro iPhone: bez ceny a bez výzvy k dobití
         return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' Teď ji použít nejde, kredit služeb je vyčerpaný.</p>';
     }
-    return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' AI se platí z kreditu služeb a ten je teď vyčerpaný. Jedno použití stojí podle zvoleného modelu haléře až koruny' . bez_dph() . ' ('
+    return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' AI se platí z kreditu služeb, ' . ai_credit_empty_text() . '. Jedno použití stojí podle zvoleného modelu haléře až koruny' . bez_dph() . ' ('
         . e(ai_price_examples()) . '). <a href="' . e(url('/admin/kredit')) . '#dobit">Dobít kredit služeb</a></p>';
 }
 /** Odkaz na dokoupení AI kreditů pro správce (jen na platformě, kde se kredity prodávají). */

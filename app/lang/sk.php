@@ -261,6 +261,8 @@ return [
     'z # (# % všech hlasů). Návrh je přijat, když je PRO více než # % všech hlasů v domě.' => 'z # (# % všetkých hlasov). Návrh je prijatý, keď je ZA viac než # % všetkých hlasov v dome.',
     '(#) · proti # % (#) · zdrželo se # % (#) —' => '(#) · proti # % (#) · zdržalo sa # % (#) —',
     'přijato' => 'prijaté',
+    'zatím nepřijato' => 'zatiaľ neprijaté',
+    'Přiřadit svůj byt k účtu' => 'Priradiť svoj byt k účtu',
     'nepřijato' => 'neprijaté',
     'Pro # %' => 'Za # %',
     'Zatím hlasovalo jednotek: # z #. Výsledky budou zveřejněny po ukončení hlasování.' => 'Zatiaľ hlasovalo jednotiek: # z #. Výsledky budú zverejnené po ukončení hlasovania.',

@@ -378,11 +378,8 @@ if ($PATH === '/fakturace') {
     } elseif ($METHOD === 'POST' && post('action') === 'claim') {
         $open = partner_open_payment((int) $partner['id']);
         if ($open && $open['status'] === 'pending') {
-            pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $open['id']]);
+            payment_claim($open, 'partner ' . $partner['name']);
             $plog('nahlášení platby', 'VS ' . $open['vs']);
-            if (pset('contact_email') !== '') {
-                platform_mail(pset('contact_email'), 'Partner nahlásil platbu – ' . $partner['name'], $partner['name'] . ' nahlásil odeslání platby ' . pay_money($open) . ', VS ' . $open['vs'] . ".\nPotvrdit: " . platform_url('/sprava/platby'));
-            }
             flash('Děkujeme. Jakmile platbu uvidíme na účtu, předplatné domů prodloužíme.');
         }
         redirect('/fakturace#platba');

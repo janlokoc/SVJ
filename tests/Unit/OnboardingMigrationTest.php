@@ -28,7 +28,7 @@ final class OnboardingMigrationTest extends TestCase
         $this->assertStringContainsString('Převod ze starého webu', $how);
         $this->assertStringContainsString('nic neposílá', $how);
         $this->assertSame('api-a-mcp', $s['how']['help']);
-        $this->assertStringContainsString('zdarma', $s['how']['alt'][1], 'převod za Vás je od 12/2026 zdarma');
+        $this->assertStringContainsString('bez příplatku', $s['how']['alt'][1], 'převod za Vás je v ceně placené edice, ne v edici Zdarma');
         $this->assertStringNotContainsString('Kč', $s['how']['alt'][1]);
         $this->assertSame('/admin/predplatne#prevod', $s['how']['alt'][0]);
         $o = onboarding_summary();

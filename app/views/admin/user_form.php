@@ -13,6 +13,7 @@
       $posOptions = WHO_POSITIONS[$who];
       $moreOpen = !$u['active'] || !$u['email_notify'] || ($u['position'] ?? '') !== $posOptions[0] && in_array($u['position'] ?? '', $posOptions, true)
         || ($u['id'] && (string) $u['role'] !== ($who === 'admin' ? 'admin' : WHO_ACCESS[$who])); ?>
+    <?php if (isset($_GET['byt'])): /* z hlasování nebo po spuštění webu: správce bez bytu u účtu */ ?><div class="callout">Přiřazení bytu: zvolte, kdo jste (například Člen výboru), zaškrtněte <strong>Vlastní byt v domě</strong>, vyberte jednotku a uložte.</div><?php endif ?>
     <fieldset class="who-pick" data-who>
       <legend>Kdo to je</legend>
       <?php foreach (WHO as $k => $label): ?>

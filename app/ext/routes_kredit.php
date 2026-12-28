@@ -28,11 +28,8 @@ $kreditPage = function () {
             redirect('/admin/kredit#platba');
         }
         if ($action === 'claim' && $p && $p['status'] === 'pending') {
-            pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+            payment_claim($p, plan_tenant()['name'] ?? TENANT);
             audit('Kredit služeb: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
-            if (pset('contact_email') !== '') {
-                platform_mail(pset('contact_email'), 'Nahlášená platba za kredit – ' . $t['name'], $t['name'] . ' (' . TENANT . ') nahlásil(a) platbu ' . pay_money($p) . ', VS ' . $p['vs'] . ".\nPotvrdit: " . platform_url('/sprava/platby'));
-            }
             flash('Děkujeme. Jakmile platbu uvidíme na účtu, kredit připíšeme.');
         } elseif ($action === 'cancel' && $p && $p['status'] === 'pending') {
             pq("UPDATE payments SET status = 'cancelled', note = 'objednávka zrušena správcem webu' WHERE id = ?", [$p['id']]);
@@ -57,7 +54,7 @@ $route('POST', '/admin/predplatne/doplnek', function () {
     require_admin();
     $p = pq("SELECT * FROM payments WHERE id = ? AND tenant = ? AND kind = 'addon' AND status = 'pending'", [(int) post('id'), TENANT])->fetch();
     if ($p) {
-        pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+        payment_claim($p, plan_tenant()['name'] ?? TENANT);
         audit('Doplněk: nahlášena odeslaná platba', $p['amount'] . ' Kč, variabilní symbol ' . $p['vs']);
         flash('Děkujeme. Jakmile platbu uvidíme na účtu, potvrdíme ji.');
     }

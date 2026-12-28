@@ -41,6 +41,17 @@ function start_setting(string $key, string $value): void
 }
 
 /**
+ * Účet, kterému má správce přiřadit svůj byt: kdo web založil, bývá i vlastník, ale bez jednotky u účtu nehlasuje (12/2026).
+ * 0 = není co nabídnout (byt už má, v domě nejsou jednotky, web spravuje firma nebo provozovatel). Není to krok průvodce,
+ * nesmí zdržet oznámení webu; nabízí se po něm a na stránce hlasování.
+ */
+function start_own_flat(): int
+{
+    $me = user();
+    return $me && $me['role'] === 'admin' && empty($_SESSION['partner']) && empty($_SESSION['prep']) && val('SELECT COUNT(*) FROM units')
+        && !val('SELECT COUNT(*) FROM user_units WHERE user_id = ?', [$me['id']]) ? (int) $me['id'] : 0;
+}
+/**
  * Kroky cesty: klíč => [fáze, název, k čemu, odkaz, text tlačítka, hotovo?, co je hotové (konkrétně), co nesedí ('' = nic), povinné?].
  * Volitelné kroky (povinné = false) jdou přeskočit a spuštění nebrání.
  */
@@ -81,10 +92,10 @@ function start_steps(): array
         $units ? $plural($units, 'jednotka', 'jednotky', 'jednotek') . ($sharesSum > 0 ? ', podíly dávají ' . str_replace('.', ',', (string) $sharesPct) . ' %' : '') : '',
         $units && abs($sharesPct - 100) > 0.5 ? 'Součet podílů není 100 % (' . str_replace('.', ',', (string) $sharesPct) . ' %) – zkontrolujte jednotky.' : '', true];
     $steps['kontakty'] = ['dum', 'Kontakty a havarijní čísla', 'Na koho se obrátit: výbor, správce, havarijní služba. Nejčastější důvod, proč sousedé web otevřou.',
-        '/admin/kontakty', 'Přidat kontakty', $contacts > 0, $contacts ? $plural($contacts, 'kontakt', 'kontakty', 'kontaktů') . ($havarie ? ', z toho havarijní ' . $havarie : '') : '',
+        $contacts ? '/admin/kontakty' : '/admin/kontakty/novy', 'Přidat kontakty', $contacts > 0, $contacts ? $plural($contacts, 'kontakt', 'kontakty', 'kontaktů') . ($havarie ? ', z toho havarijní ' . $havarie : '') : '',
         $contacts && !$havarie ? 'Chybí havarijní čísla (voda, plyn, výtah).' : '', true];
-    $steps['dokumenty'] = ['obsah', 'Základní dokumenty', 'Stanovy, domovní řád a poslední zápis ze shromáždění. Více souborů nahrajete najednou.',
-        '/admin/dokumenty/hromadne', 'Nahrát dokumenty', $docs > 0, $docs ? $plural($docs, 'dokument', 'dokumenty', 'dokumentů') : '', '', true];
+    $steps['dokumenty'] = ['obsah', 'Základní dokumenty', 'Stanovy, domovní řád a poslední zápis ze shromáždění. Každý má na stránce své místo, stačí vybrat soubor.',
+        '/admin/dokumenty/zakladni', 'Nahrát dokumenty', $docs > 0, $docs ? $plural($docs, 'dokument', 'dokumenty', 'dokumentů') : '', '', true];
     $steps['aktualita'] = ['obsah', 'Uvítací aktualita', 'Pár vět sousedům: k čemu web je a co na něm najdou. Uvítací text z registrace stačí upravit.',
         '/admin/aktuality', 'Upravit uvítání', $ownPost > 0 || setting('start_welcome_ok') === '1', $ownPost ? $plural($ownPost, 'aktualita', 'aktuality', 'aktualit') : (setting('start_welcome_ok') === '1' ? 'Uvítací text ponechán' : ''), '', false];
     $steps['lide'] = ['lide', 'Pozvat obyvatele', 'Dvě cesty, můžete i obě: seznam z tabulky (každý dostane e-mail a heslo si zvolí sám), nebo odkaz s QR kódem – sousedé se zaregistrují sami a Vy jen schválíte, že k domu patří. Odkaz pak přijde i do oznámení v kroku 5 a na plakát do vchodu.',
