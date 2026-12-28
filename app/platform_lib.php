@@ -1509,6 +1509,7 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Při platbě:** údaje na zálohové faktuře a faktuře, variabilní symbol a to, kdo platbu potvrdil.
 - **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, případný snímek obrazovky a kontakt, který uvedete.
 - **Když necháte kontakt v registraci („Ozvěte se mi“):** jméno, e-mail nebo telefon, dům a poznámku, které vyplníte – jen abychom se Vám ozvali. Důvod, proč v registraci nepokračujete, je anonymní.
+- **Když odpovíte na náš dopis (stránka Váš názor):** Vaše odpovědi a dům a kontakt, pokud je vyplníte. Kontakt použijeme jen kvůli poděkování; novinky e-mailem posíláme jen s Vaším souhlasem, který můžete kdykoli odvolat.
 - **Návštěvnost:** bez cookies. Ukládáme součty zobrazení stránek za den a anonymní záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže, takže z otisku nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
 - **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
@@ -1528,6 +1529,7 @@ K poskytování služby (plnění smlouvy), k vystavení dokladů (právní povi
 - Faktury po dobu, kterou ukládají účetní a daňové předpisy.
 - E-maily zájemců o připravované funkce do spuštění funkce, nebo dokud nepožádáte o výmaz.
 - Kontakt z registrace („Ozvěte se mi“) po dobu domluvy o webu, nejdéle 2 roky, nebo dokud nepožádáte o výmaz.
+- Odpovědi na náš dopis 2 roky, nebo dokud nepožádáte o výmaz.
 
 ## Cookies
 Používáme jen nezbytné cookies: přihlášení, průběh registrace, zvolený světlý nebo tmavý vzhled a v telefonu s Androidem označení, že web otevřela naše aplikace. Žádné reklamní ani sledovací cookies třetích stran, proto nezobrazujeme cookie lištu.

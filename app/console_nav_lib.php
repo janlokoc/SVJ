@@ -24,6 +24,7 @@ const CONSOLE_AREAS = [
         ['/platby', 'Platby a faktury', [], 'claimed', ''],
         ['/kredit', 'Kredit služeb', [], '', ''],
         ['/cenik-edice', 'Ceník a edice', [], '', ''],
+        ['/odpovedi', 'Odpovědi na dopisy', [], '', ''],
     ]],
     'podpora' => ['Podpora a vývoj', 'chat', [
         ['/hlaseni', 'Hlášení', [], 'reports', ''],

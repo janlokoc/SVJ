@@ -140,6 +140,25 @@ final class MobilniNavigaceTest extends TestCase
         $this->assertMatchesRegularExpression('~> \.demo-bar, [^{]*> main \{ border-top: 21px solid var\(--band\); \}~', $css);
     }
 
+    /** Hlášení provozovatele 28. 12. 2026: na telefonu byla v nastavení jen první část, řadu záložek styly skrývají a nic ji nenahradilo. */
+    public function testSettingsTabsHavePhonePicker(): void
+    {
+        require_once $this->root() . '/app/console_settings_lib.php';
+        require_once $this->root() . '/app/house_settings_lib.php';
+        $css = (string) file_get_contents($this->root() . '/assets/ds-app.css');
+        $this->assertMatchesRegularExpression('~body:has\(> \.app-bar\) :is\([^)]*\.admin-tabs[^)]*\) \{ display: none !important; \}~', $css);
+        foreach (['nastaveni' => console_set_tabs('nastaveni'), 'cenik' => console_set_tabs('cenik'), 'dum' => house_set_tabs()] as $page => $html) {
+            $this->assertStringContainsString('<button class="chips-pick" type="button" popovertarget="app-cast" data-set-pick>', $html, $page);
+            $this->assertStringContainsString('<div class="app-sheet" id="app-cast" popover', $html, $page);
+            preg_match_all('~data-set-tab="([^"]+)"~', $html, $tabs);
+            preg_match_all('~data-set-go="([^"]+)"~', $html, $rows);
+            $this->assertGreaterThan(4, count($tabs[1]), $page);
+            $this->assertSame($tabs[1], $rows[1], $page . ': nabídka na telefonu má všechny části');
+        }
+        $js = (string) file_get_contents($this->root() . '/assets/app.js');
+        $this->assertStringContainsString("document.querySelectorAll('[data-set-go]')", $js, 'výběr v nabídce přepne část');
+    }
+
     /** Hlášení z iPhonu (23. 12. 2026): kategorie dokumentů zabraly celou obrazovku. */
     public function testManyFiltersBecomeOneRow(): void
     {
