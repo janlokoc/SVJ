@@ -3477,3 +3477,26 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .adr-edit[open] { flex-direction: column; align-items: stretch; min-width: min(16rem, 100%); text-align: left; }
 .adr-edit[open] > summary { justify-self: start; align-self: flex-start; margin-bottom: .6rem; }
 .adr-stav { margin-bottom: 1.25rem; }
+
+/* Web očima souseda (12/2026): hlasovací lístek a potvrzení účasti na telefonu */
+.poll-form .poll-items:has(fieldset) { list-style: none; padding: 0; gap: 1.6rem; counter-reset: otazka; }
+.poll-form .poll-items fieldset { border: 0; padding: 0; gap: .5rem; counter-increment: otazka; }
+.poll-form .poll-items legend { padding: 0; margin-bottom: .6rem; line-height: 1.35; }
+.poll-form .poll-items > li:not(:only-child) legend::before { content: counter(otazka) ". "; }
+.poll-form .poll-items .check { align-items: center; min-height: 48px; padding: .55rem .9rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.poll-form .poll-items .check input { margin: 0; }
+.poll-form .poll-items .check:has(:checked) { border-color: var(--primary); background: var(--soft); font-weight: 600; }
+.rsvp-choice, .rsvp-proxy { display: grid; gap: .6rem; margin: 0; }
+.rsvp-choice { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+.rsvp-choice .btn, .rsvp-proxy .btn { min-height: 48px; justify-content: center; }
+.rsvp-proxy { border-top: 1px solid var(--line); padding-top: 1rem; }
+.rsvp-proxy label { display: grid; gap: .35rem; font-weight: 600; }
+.rsvp-proxy label small { font-weight: 400; }
+.proxy-upload .inline-form { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .6rem; }
+.proxy-upload input[type=file] { max-width: 100%; }
+.post-event { margin: 1.2rem 0; }
+.welcome-skip { margin: 0 0 1rem; }
+.mybyt-ai > summary { font-weight: 600; cursor: pointer; }
+.mybyt-ai { margin-top: 1rem; }
+.meter-monthly + .form { margin-top: 1rem; }
+.cal-actions, body:not(.in-admin) .cal-actions { display: flex; flex-wrap: wrap; gap: .7rem .8rem; align-items: center; }

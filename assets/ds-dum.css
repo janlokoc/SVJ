@@ -137,7 +137,7 @@ body:not(.in-admin) .page > .crumbs:first-child + .page-head::before { top: -3.2
 body:not(.in-admin) .page > .page-head .btn { background: var(--band-ink); border-color: var(--band-ink); color: var(--band); }
 body:not(.in-admin) .page > .page-head .btn:hover { background: color-mix(in srgb, var(--band-ink) 88%, var(--band)); border-color: transparent; }
 body:not(.in-admin) .page > .page-head .btn-ghost, body:not(.in-admin) .page > .page-head .btn-ghost:hover { background: transparent; color: var(--band-ink); border-color: color-mix(in srgb, var(--band-ink) 50%, transparent); }
-body:not(.in-admin) .page > .page-head .page-help > summary { color: var(--band-ink); }
+body:not(.in-admin) .page > .page-head .page-help > summary, body:not(.in-admin) .page > .page-head .page-help-err-text { color: var(--band-ink); }
 body:not(.in-admin) .page > .page-head .page-help-q { background: transparent; color: var(--band-ink); border-color: color-mix(in srgb, var(--band-ink) 55%, transparent); }
 body:not(.in-admin) .page > .page-head .page-help > summary:hover .page-help-q, body:not(.in-admin) .page > .page-head .page-help[open] .page-help-q { border-color: var(--band-ink); background: color-mix(in srgb, var(--band-ink) 14%, transparent); }
 body:not(.in-admin) .page > .page-head .page-help > summary:focus-visible .page-help-q { outline-color: var(--band-ink); }
