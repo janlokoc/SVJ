@@ -1800,7 +1800,7 @@ return [
     'Autor' => 'Автор',
     'Píše Vám' => 'Вам пише',
     '. Hlášení dostanou správci webu Vašeho domu a uvidí u něj Vaše jméno. Nahlášenému ho web neukáže.' => '. Скаргу отримають адміністратори сайту Вашого будинку і побачать Ваше ім’я. Людині, на яку Ви скаржитеся, сайт його не покаже.',
-    'Jde o člena výboru, kontrolní komise nebo správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s nimi,' => 'Це член правління, ревізійної комісії або адміністратор сайту, тож він теж може прочитати скаргу. Якщо не хочете вирішувати це з ними,',
+    'Jde o správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s ním,' => 'Це адміністратор сайту, тож він теж може прочитати скаргу. Якщо не хочете вирішувати це з ним,',
     'napište provozovateli služby' => 'напишіть оператору сервісу',
     'S hlášením uvidí správci webu {}:' => 'Разом зі скаргою адміністратори побачать {}:',
     'S hlášením uvidí správci webu tuto zprávu:' => 'Разом зі скаргою адміністратори побачать це повідомлення:',

@@ -50,6 +50,20 @@ final class ModeraceTest extends TestCase
         return one('SELECT * FROM forum_posts WHERE id = ?', [(int) db()->lastInsertId()]);
     }
 
+    /** Upozornění, že hlášení uvidí i nahlášený, jen u správce webu: kontrolní komise hlášení nečte. */
+    public function testReportPageWarnsOnlyAboutPeopleWhoReadReports(): void
+    {
+        $this->loginAs('resident');
+        $view = function (array $other): string {
+            [$post, $back, $error, $messages, $canBlock] = [['body' => 'x'], '/diskuze/1', null, [], false];
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/moderace/nahlasit.php';
+            return (string) ob_get_clean();
+        };
+        $this->assertStringContainsString('hlášení tedy může číst i on', $view($this->person('Správce', 'admin')));
+        $this->assertStringNotContainsString('hlášení tedy může číst i on', $view($this->person('Komise', 'kontrola', 'člen kontrolní komise')));
+    }
+
     public function testBlockStopsMessagesBothWaysAndCanBeUndone(): void
     {
         [$a, $b] = [$this->person('Alena'), $this->person('Bořek')];

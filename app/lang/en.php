@@ -1800,7 +1800,7 @@ return [
     'Autor' => 'Author',
     'Píše Vám' => 'Writing to you',
     '. Hlášení dostanou správci webu Vašeho domu a uvidí u něj Vaše jméno. Nahlášenému ho web neukáže.' => '. The report goes to the administrators of your building’s website, who will see your name. The website will not show it to the reported person.',
-    'Jde o člena výboru, kontrolní komise nebo správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s nimi,' => 'This is a member of the committee or audit committee or a website administrator, so they may read the report too. If you do not want to deal with them,',
+    'Jde o správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s ním,' => 'This person is a website administrator, so they may read the report too. If you do not want to deal with them,',
     'napište provozovateli služby' => 'write to the service operator',
     'S hlášením uvidí správci webu {}:' => 'With the report, the administrators will see {}:',
     'S hlášením uvidí správci webu tuto zprávu:' => 'With the report, the administrators will see this message:',

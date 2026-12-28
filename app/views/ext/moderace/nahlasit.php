@@ -3,7 +3,7 @@
   <header class="page-head"><h1><?= $post ? 'Nahlásit příspěvek' : 'Nahlásit nebo zablokovat' ?></h1>
     <p class="lead"><?= $post ? 'Autor' : 'Píše Vám' ?>: <strong><?= e($other['name']) ?></strong>. Hlášení dostanou správci webu Vašeho domu a uvidí u něj Vaše jméno. Nahlášenému ho web neukáže.</p></header>
   <?php if ($error): ?><div class="flash flash-error" role="alert"><?= e($error) ?></div><?php endif ?>
-  <?php if (moder_is_committee($other)): ?><p class="callout">Jde o člena výboru, kontrolní komise nebo správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s nimi, <a href="<?= url('/hlaseni') ?>">napište provozovateli služby</a>.</p><?php endif ?>
+  <?php if ($other['role'] === 'admin'): ?><p class="callout">Jde o správce webu, hlášení tedy může číst i on. Nechcete-li to řešit s ním, <a href="<?= url('/hlaseni') ?>">napište provozovateli služby</a>.</p><?php endif ?>
   <form method="post" class="card form">
     <?= csrf_field() ?>
     <?php if ($post): ?>
