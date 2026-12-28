@@ -7,7 +7,7 @@ uasort($rows, fn($a, $b) => $a['has'] <=> $b['has']);   // nejdřív ti, komu ad
     <p class="lead">V katastru bývá trvalá adresa a na té vlastník nemusí bydlet. Tady máte, kam mu opravdu psát.</p></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
   <?php if (!$rows): ?><p class="empty">Zatím tu není žádný vlastník. Načtěte je <a href="<?= url('/admin/jednotky/import') ?>">z katastru</a>, nebo je zapište u <a href="<?= url('/admin/jednotky') ?>">jednotek</a>.</p><?php else: ?>
-  <section class="card" id="stav">
+  <section class="card adr-stav" id="stav">
     <h2><?= $o['missing'] ? 'Korespondenční adresu nemá ' . $o['missing'] . ' z ' . cz_plural($o['people'], 'vlastníka', 'vlastníků', 'vlastníků') : 'Korespondenční adresu mají všichni' ?></h2>
     <p>Kdo ji nemá, tomu dopisy půjdou na adresu z katastru. Vlastník ji zadá sám v části Můj účet, nebo ji zapíšete níže.</p>
     <?php if ($ask): ?><form method="post" data-confirm="Poslat dotaz e-mailem? Příjemců: <?= $ask ?>."><?= csrf_field() ?><input type="hidden" name="do" value="ask">
