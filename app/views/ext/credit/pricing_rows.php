@@ -15,18 +15,17 @@ foreach (planned_features(true) as $pk => $pf) {
 $crRows = array_values(array_filter($crRows, fn($r) => !isset($crPlanned[$r['key']])));
 $crIncluded = array_values(array_filter($crIncluded, fn($r) => !isset($crPlanned[$r[0]])));
 ?>
-  <h3 class="lp-sub" id="sluzby">Služby z kreditu a doplňky <small class="vat-tag">ceny bez DPH</small></h3>
+  <h3 class="lp-sub" id="sluzby">Služby z kreditu a doplňky<?= bez_dph(' <small class="vat-tag">ceny bez DPH</small>') ?></h3>
   <p class="hint">Služby placené podle spotřeby se strhávají z předplaceného <strong>kreditu služeb</strong> – dobijete ho v administraci od <?= money_czk(CREDIT_TOPUP_MIN) ?> zálohovou fakturou s QR kódem a platí <?= credit_setting('credit_valid_months') ?> měsíců. Nevyčerpaný zůstatek při zrušení služby vrátíme.</p>
   <table class="table price-table">
-    <thead><tr><th>Služba</th><th class="t-actions">Cena bez DPH</th></tr></thead>
+    <thead><tr><th>Služba</th><th class="t-actions">Cena<?= bez_dph() ?></th></tr></thead>
     <tbody>
     <?php foreach ($crRows as $r): ?>
       <tr><td data-label="Služba"><strong><?= e($r['name']) ?></strong><?= $crTag($r['key']) ?><br><small class="muted"><?= e($r['desc']) ?> </small></td>
-        <td class="t-actions" data-label="Cena bez DPH"><strong><?= e(credit_money((int) $r['h'])) ?></strong><br><small class="muted"><?= e($r['unit']) ?></small></td></tr>
+        <td class="t-actions" data-label="Cena<?= bez_dph() ?>"><strong><?= e(credit_money((int) $r['h'])) ?></strong><br><small class="muted"><?= e($r['unit']) ?></small></td></tr>
     <?php endforeach ?>
     <?php foreach ($crIncluded as [$key, $name, $where]): ?>
       <tr><td data-label="Služba"><strong><?= e($name) ?></strong><?= $crTag($key) ?></td><td class="t-actions" data-label="Cena">v ceně – <?= e($where) ?></td></tr>
     <?php endforeach ?>
     </tbody>
   </table>
-  <?php if (!vat_payer()): ?><p class="hint">Nejsme plátci DPH – ceny jsou konečné.</p><?php endif ?>

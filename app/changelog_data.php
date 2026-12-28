@@ -12,6 +12,9 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.28.7', 'date' => '2026-12-28', 'title' => 'Ceny bez zbytečných dovětků o DPH', 'pending' => true, 'items' => [
+        ['fix', 'U cen služby zůstávalo „bez DPH“, i když provozovatel není plátce DPH a cena je konečná. Teď je u ceny jen částka, kterou dům opravdu zaplatí: v ceníku, v Předplatném, u kreditu služeb i v nápovědě.'],
+    ]],
     ['version' => '2026.12.28.6', 'date' => '2026-12-28', 'title' => 'Nastavení na telefonu ukazuje všechny části', 'items' => [
         ['fix', 'Na telefonu byla v Nastavení webu vidět jen první část a k ostatním se nedalo dostat. Teď část vyberete v řádku nahoře, například E-maily nebo Vzhled.'],
     ]],
@@ -499,7 +502,7 @@ return [
         ['fix', 'Upozornění „Nedoplatek na zálohách“ na úvodní stránce a potvrzení o dluzích při prodeji bytu počítají i platby, které už přišly do banky.'],
         ['fix', 'Dokumenty: čtení dokumentů pomocí AI omylem navrhovalo název „Stanovy společenství“ i zápisům a jiným dokumentům, které stanovy jen zmiňují („viz stanovy“). Už přejmenované dokumenty web ukáže v Dokumentech a nabídne jejich nové přečtení.'],
         ['fix', 'Štítky na zvonky a schránky se zase tisknou na arch A4 bez okrajů – po úpravě okrajů tisku 2. 12. dostaly okraje běžného tisku a arch se posunul.'],
-        ['fix', 'Nápověda ke katastru uváděla starou cenu kontroly 149 Kč; správně je 120 Kč bez DPH za list vlastnictví.'],
+        ['fix', 'Nápověda ke katastru uváděla starou cenu kontroly 149 Kč; správně je 120 Kč za list vlastnictví.'],
         ['fix', 'Program shromáždění: bod „Zahájení a volba zapisovatele“ web nabídne k hlasování (dřív ho kvůli slovu „Zahájení“ vynechal).'],
     ]],
     ['version' => '2026.12.02.2', 'date' => '2026-12-02', 'title' => 'Oprava tisku a úplný export dat domu', 'items' => [

@@ -21,12 +21,12 @@
     <div class="card">
       <h2>Sledování</h2>
       <?php $freqSelect = function (string $cur) { ob_start(); ?><label>Jak často kontrolovat <select name="freq"><?php foreach (REJ_KATASTR_FREQ as $k => [$l, $d]): ?><option value="<?= $k ?>"<?= $cur === $k ? ' selected' : '' ?>><?= e($l) ?><?= $d ? ' – asi ' . money_czk((int) round(365 / $d) * rej_katastr_check_price()) . ' ročně' : '' ?></option><?php endforeach ?></select></label><?php return ob_get_clean(); }; ?>
-      <p>Cena: <strong><?= e(money_czk(rej_price('rej_price_katastr_check'))) ?> za kontrolu jednoho listu vlastnictví</strong> bez DPH, z kreditu služeb<?= $lvCount > 1 ? ' – u Vašeho domu (' . (int) $lvCount . ' LV) <strong>' . e(money_czk($price)) . ' za kontrolu</strong>' : '' ?>. Žádný roční poplatek: platíte jen kontroly, které proběhnou.<?= $balance !== null ? ' Kredit služeb: <strong>' . e(credit_money($balance)) . '</strong>' . shop_link(url('/admin/kredit') . '#dobit', 'dobít', ' – ') . '.' : '' ?></p>
+      <p>Cena: <strong><?= e(money_czk(rej_price('rej_price_katastr_check'))) ?> za kontrolu jednoho listu vlastnictví</strong><?= bez_dph() ?>, z kreditu služeb<?= $lvCount > 1 ? ' – u Vašeho domu (' . (int) $lvCount . ' LV) <strong>' . e(money_czk($price)) . ' za kontrolu</strong>' : '' ?>. Žádný roční poplatek: platíte jen kontroly, které proběhnou.<?= $balance !== null ? ' Kredit služeb: <strong>' . e(credit_money($balance)) . '</strong>' . shop_link(url('/admin/kredit') . '#dobit', 'dobít', ' – ') . '.' : '' ?></p>
       <?php if ($on === ''): ?>
       <form method="post" class="form">
         <?= csrf_field() ?><input type="hidden" name="action" value="activate">
         <?= $freqSelect($freq) ?>
-        <label class="check"><input type="checkbox" name="confirm" value="1" required> <span>Souhlasím s cenou <?= e(money_czk($price)) ?> bez DPH za každou kontrolu, strženou z kreditu služeb.</span></label>
+        <label class="check"><input type="checkbox" name="confirm" value="1" required> <span>Souhlasím s cenou <?= e(money_czk($price)) ?><?= bez_dph() ?> za každou kontrolu, strženou z kreditu služeb.</span></label>
         <button class="btn" type="submit"<?= $target['ku'] === '' ? ' disabled' : '' ?>>Zapnout sledování</button>
       </form>
       <?php else: ?>

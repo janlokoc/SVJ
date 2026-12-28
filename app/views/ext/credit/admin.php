@@ -16,7 +16,7 @@ $iban = cz_iban(pset('account'));
       <?php if ($balance < credit_setting('credit_low_h')): ?><p class="hint">Když kredit nestačí, placené služby nejdou použít – tlačítka u nich nabídnou dobití.</p><?php endif ?>
       <?php if ($prices): ?>
       <h3>Ceny služeb</h3>
-      <ul class="plain-list"><?php foreach ($prices as $r): ?><li><?= e($r['name']) ?>: <strong><?= e(credit_money((int) $r['h'])) ?></strong> <?= e($r['unit']) ?> <small class="muted">bez DPH</small></li><?php endforeach ?></ul>
+      <ul class="plain-list"><?php foreach ($prices as $r): ?><li><?= e($r['name']) ?>: <strong><?= e(credit_money((int) $r['h'])) ?></strong> <?= e($r['unit']) ?><?= bez_dph(' <small class="muted">bez DPH</small>') ?></li><?php endforeach ?></ul>
       <?php endif ?>
     </section>
 
@@ -41,7 +41,7 @@ $iban = cz_iban(pset('account'));
       <?php endif ?>
       <?php if (!$payment || $payment['status'] === 'pending'): ?>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="order">
-        <fieldset><legend>Částka bez DPH</legend>
+        <fieldset><legend>Částka<?= bez_dph() ?></legend>
           <?php foreach (CREDIT_TOPUPS as $i => $a): ?><label class="check"><input type="radio" name="amount" value="<?= $a ?>"<?= $i === 1 ? ' checked' : '' ?>> <span><?= money_czk($a) ?></span></label><?php endforeach ?>
           <label class="check"><input type="radio" name="amount" value="jina"> <span>Jiná částka</span></label>
           <label>Jiná částka (Kč, nejméně <?= CREDIT_TOPUP_MIN ?>) <input type="number" name="custom" min="<?= CREDIT_TOPUP_MIN ?>" max="<?= CREDIT_TOPUP_MAX ?>" step="1" inputmode="numeric"></label>
@@ -64,7 +64,7 @@ $iban = cz_iban(pset('account'));
         <td data-label="Kdo"><?= $r['by_whom'] !== '' ? e($r['by_whom']) : '<span class="muted">—</span>' ?></td>
         <td data-label="Částka"><?= (int) $r['delta_h'] > 0 ? '+' : '' ?><?= e((int) $r['delta_h'] === 0 ? 'v ceně edice' : credit_money((int) $r['delta_h'])) ?></td></tr><?php endforeach ?>
     </tbody></table>
-    <p class="hint">Posledních 50 pohybů. Částky jsou bez DPH. Použití AI, která kredit nečerpala (měsíční doporučení autopilota, dříve zaplacená použití), najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.</p>
+    <p class="hint">Posledních 50 pohybů.<?= bez_dph(' Částky jsou bez DPH.') ?> Použití AI, která kredit nečerpala (měsíční doporučení autopilota, dříve zaplacená použití), najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.</p>
     <?php endif ?>
   </section>
 </div>

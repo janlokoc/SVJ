@@ -159,7 +159,7 @@ final class AiTextovaPoleTest extends TestCase
 
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
-    public function testHouseWithoutCreditSeesPriceWithoutVat(): void
+    public function testHouseWithoutCreditSeesPrice(): void
     {
         self::aiOn();
         self::aiNoCredit();
@@ -169,11 +169,10 @@ final class AiTextovaPoleTest extends TestCase
         }
         $html = $this->pasport();
         $this->assertSame(1, substr_count($html, 'ai-upsell'));
-        $this->assertStringContainsString('bez DPH', $html);
         $this->assertStringContainsString(e(ai_price_examples()), $html);
         $this->assertStringContainsString('#dobit">Dobít kredit služeb</a>', $html);
         $this->assertStringNotContainsString('data-ai-task', $html, 'bez kreditu se tlačítka nenabízejí');
-        $this->assertStringContainsString('bez DPH', ai_budget_note('Text.'), 'stejně u ostatních nabídek AI');
+        $this->assertStringContainsString(e(ai_price_examples()), ai_budget_note('Text.'), 'stejně u ostatních nabídek AI');
 
         // Výbor AI vypnul: nenabízí se nic, ani dobití.
         q("INSERT INTO settings (`key`, value) VALUES ('ai_enabled', '0') ON CONFLICT(`key`) DO UPDATE SET value = excluded.value");

@@ -728,7 +728,7 @@ function platform_llms_txt(): string
 {
     $name = pset('service_name');
     $out = "# $name\n\n> Web pro výbor SVJ zdarma a bez časového omezení. Pohlídá zákonné povinnosti výboru (vyúčtování služeb, měsíční informace o spotřebě, shromáždění, JMHZ, změny v rejstříku). Založení zabere pár minut, česky, data v EU. Placené edice Standard a Premium přidávají pohodlí a napojení na banku a účetnictví.\n\n"
-        . "## Ceny a limity edic (ceny za rok, bez DPH; platné k " . date('j. n. Y') . ")\n\n";
+        . "## Ceny a limity edic (ceny za rok, " . (bez_dph('bez DPH') ?: 'konečné, nejsme plátci DPH') . "; platné k " . date('j. n. Y') . ")\n\n";
     foreach (EDITIONS as $k => $ed) {
         $price = edition_price($k);
         // Přímo z nastavení ceníku: plan_limit_of() mimo web domu (web služby) vrací „bez omezení“.
@@ -737,7 +737,7 @@ function platform_llms_txt(): string
     }
     $out .= '- Placené edice ' . PLAN_TRIAL_DAYS . " dní na zkoušku zdarma. Pomocník s umělou inteligencí je ve všech edicích.\n\n"
         // Stejná tvrzení jako stránka /umela-inteligence; při změně funkcí upravit obojí.
-        . "## S čím výboru pomůže umělá inteligence (AI)\n\nAI připraví návrh, zveřejní nebo odešle ho vždy člověk. Platí se podle spotřeby z předplaceného kreditu (1 kredit = 1 Kč bez DPH) a výbor ji může vypnout celou nebo po částech.\n\n"
+        . "## S čím výboru pomůže umělá inteligence (AI)\n\nAI připraví návrh, zveřejní nebo odešle ho vždy člověk. Platí se podle spotřeby z předplaceného kreditu (1 kredit = 1 Kč" . bez_dph() . ") a výbor ji může vypnout celou nebo po částech.\n\n"
         . "- Na něco se zapomene: jednou měsíčně napíše výboru, co řešit nejdřív a proč (revize, závady, faktury, smlouvy, lhůty). Toto doporučení kredit nečerpá.\n"
         . "- Psaní zabere celý večer: z pár poznámek připraví oznámení, pozvánky, program shromáždění a návrhy usnesení podle pravidel hlasování ze stanov domu.\n"
         . "- Údaje se opisují z papírů: z protokolu revize navrhne příští termín, ze smlouvy výpovědní lhůtu, z faktury dodavatele a splatnost; dlouhý dokument shrne.\n"
@@ -835,7 +835,7 @@ function platform_price_line(): string
         $price = edition_price($k);
         $parts[] = $price > 0 ? $name . ' ' . number_format($price, 0, ',', ' ') . ' Kč/rok' : $name . ' bez časového omezení';
     }
-    return implode(', ', $parts) . ' bez DPH';
+    return implode(', ', $parts) . bez_dph();
 }
 /** Nabídky edic pro schema.org (UnitPriceSpecification za rok, ceny bez DPH). */
 function platform_offers_ld(): array
@@ -843,7 +843,7 @@ function platform_offers_ld(): array
     $offers = [];
     foreach (EDITIONS as $k => $name) {
         $offers[] = ['@type' => 'Offer', 'name' => 'Edice ' . $name, 'price' => (string) edition_price($k), 'priceCurrency' => 'CZK', 'url' => platform_url('/cenik'),
-            'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => (string) edition_price($k), 'priceCurrency' => 'CZK', 'unitText' => 'rok', 'valueAddedTaxIncluded' => false]];
+            'priceSpecification' => ['@type' => 'UnitPriceSpecification', 'price' => (string) edition_price($k), 'priceCurrency' => 'CZK', 'unitText' => 'rok'] + (vat_payer() ? ['valueAddedTaxIncluded' => false] : [])];
     }
     return $offers;
 }
@@ -1917,7 +1917,7 @@ function billing_order_quote(array $t, string $edition): array
 function billing_order_confirm(array $t, string $edition, bool $renew = false): string
 {
     $q = billing_order_quote($t, $edition);
-    $out = ($renew ? 'Prodloužit edici ' : 'Objednat edici ') . EDITIONS[$edition] . ' na 1 rok? Cena ' . money_czk($q['amount']) . (vat_payer() ? ' bez DPH' : ' (konečná cena, nejsme plátci DPH)');
+    $out = ($renew ? 'Prodloužit edici ' : 'Objednat edici ') . EDITIONS[$edition] . ' na 1 rok? Cena ' . money_czk($q['amount']) . bez_dph();
     $sur = function_exists('edition_surcharge') ? edition_surcharge($edition, tenant_unit_count($t)) : 0;
     if ($sur > 0) {
         $out .= ' (dům má ' . tenant_unit_count($t) . ' jednotek, v ceně je přirážka ' . money_czk($sur) . ' za jednotky nad ' . price_flat_units() . ')';
@@ -2225,10 +2225,23 @@ function pay_vat_hint(array $p): string
     $rate = (int) ($p['vat_rate'] ?? 0);
     return $rate > 0 ? ' <small class="muted">(' . money_czk((int) $p['amount']) . ' + DPH ' . $rate . "\u{a0}%)</small>" : '';
 }
-/** Věta k ceníkům: ceny jsou bez DPH. */
+/**
+ * Dovětek „bez DPH“ u ceny služby: jen když je provozovatel plátce. U neplátce je cena konečná a stojí sama;
+ * že není plátce, řekne jednou věta vat_note(). Nikdy nepsat „bez DPH“ u našich cen napevno (hlídá CenyDphTest).
+ */
+function bez_dph(string $text = ' bez DPH'): string
+{
+    return vat_payer() ? $text : '';
+}
+/** Totéž pro hotový text (popisy připravovaných funkcí v konstantách). */
+function price_text(string $s): string
+{
+    return vat_payer() ? $s : str_replace([' (bez DPH)', ' bez DPH'], '', $s);
+}
+/** Jediná věta o DPH na stránce s ceníkem. */
 function vat_note(): string
 {
-    return vat_payer() ? 'Všechny ceny jsou uvedeny bez DPH. K platbě se připočte DPH ' . pset_int('vat_rate', 0, 100) . "\u{a0}%; po zaplacení dostanete daňový doklad." : '';
+    return vat_payer() ? 'Všechny ceny jsou uvedeny bez DPH. K platbě se připočte DPH ' . pset_int('vat_rate', 0, 100) . "\u{a0}%; po zaplacení dostanete daňový doklad." : 'Nejsme plátci DPH, ceny jsou konečné.';
 }
 function money_czk2(float $amount): string
 {
@@ -2581,7 +2594,7 @@ function referral_note(): string
     if (!empty($_SESSION['promo']['name'])) {
         $who = (string) $_SESSION['promo']['name'];
         $w = welcome_text((int) ($_SESSION['promo']['discount'] ?? 0), (int) ($_SESSION['promo']['discount_premium'] ?? 0));
-        return 'Web Vám doporučuje <strong>' . e($who) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . ' (bez DPH), od druhého roku platí běžná cena.' : '.');
+        return 'Web Vám doporučuje <strong>' . e($who) . '</strong>' . ($w !== '' ? ' – na první rok máte slevu ' . e($w) . bez_dph(' (bez DPH)') . ', od druhého roku platí běžná cena.' : '.');
     }
     if (!empty($_SESSION['ref']['name'])) {
         $w = pset_int('referral_welcome', 0, 100000);
@@ -2611,7 +2624,7 @@ function welcome_price_html(int $price, int $welcome, string $who): string
         return '';
     }
     return '<p class="price-welcome"><span class="price-welcome-now"><s>' . e(money_czk($price)) . '</s> <strong>' . e(money_czk($price - $welcome)) . '</strong> za první rok</span>'
-        . '<span>Díky doporučení' . ($who !== '' ? ' (' . e($who) . ')' : '') . ' sleva ' . e(money_czk($welcome)) . ' bez DPH. Platí jen pro první roční platbu; od druhého roku se účtuje běžná cena edice platná v den prodloužení.</span></p>';
+        . '<span>Díky doporučení' . ($who !== '' ? ' (' . e($who) . ')' : '') . ' sleva ' . e(money_czk($welcome)) . bez_dph() . '. Platí jen pro první roční platbu; od druhého roku se účtuje běžná cena edice platná v den prodloužení.</span></p>';
 }
 /** Nové společenství dostane slevu na první roční platbu za edici; $from = kdo ho doporučil (zobrazí se v administraci a na faktuře). */
 function welcome_grant(string $slug, int $std, int $prem, string $from): void

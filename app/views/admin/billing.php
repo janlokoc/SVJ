@@ -1,6 +1,6 @@
 <div class="wrap page narrow">
   <header class="page-head"><h1>Předplatné</h1></header>
-  <?php if (empty($t['welcome_used']) && ((int) ($t['welcome_std'] ?? 0) || (int) ($t['welcome_prem'] ?? 0))): ?><div class="flash flash-ok">Máte slevu na první rok <?= e(welcome_text((int) $t['welcome_std'], (int) $t['welcome_prem'])) ?> (bez DPH)<?= trim((string) ($t['welcome_from'] ?? '')) !== '' ? ' – doporučení: ' . e($t['welcome_from']) : '' ?>. Odečte se sama od první roční platby za edici.</div><?php endif ?>
+  <?php if (empty($t['welcome_used']) && ((int) ($t['welcome_std'] ?? 0) || (int) ($t['welcome_prem'] ?? 0))): ?><div class="flash flash-ok">Máte slevu na první rok <?= e(welcome_text((int) $t['welcome_std'], (int) $t['welcome_prem'])) ?><?= bez_dph(' (bez DPH)') ?><?= trim((string) ($t['welcome_from'] ?? '')) !== '' ? ' – doporučení: ' . e($t['welcome_from']) : '' ?>. Odečte se sama od první roční platby za edici.</div><?php endif ?>
   <?php if (!empty($t['partner_billing']) && $t['partner_status'] === 'active' && ($bp = partner_row((int) $t['partner_id']))): ?>
   <div class="callout">Web Vám zajišťuje <strong>správcovská firma <?= e($bp['name']) ?></strong> – edici objednává a prodlužuje ona a za web Vám fakturuje podle Vaší dohody (například jako součást správy). Doplňky níže si můžete objednat sami. <a href="<?= url('/admin/spravce-domu') ?>">Správce domu (firma)</a></div>
   <?php $svjInv = pq("SELECT * FROM partner_svj_invoices WHERE tenant = ? AND status <> 'cancelled' ORDER BY id DESC LIMIT 20", [TENANT])->fetchAll(); if ($svjInv): ?>
@@ -68,7 +68,7 @@
     <div class="actions"><?php if ($payment['status'] === 'pending'): ?><form method="post" action="<?= url('/admin/predplatne/zaplaceno') ?>"><?= csrf_field() ?><button class="btn" type="submit">Platbu jsem odeslal(a)</button></form><?php endif ?>
       <a class="btn btn-ghost" href="<?= url('/admin/predplatne/doklad/' . $payment['id']) ?>">Zálohová faktura k tisku</a>
       <?php if ($payment['status'] === 'pending'): ?><form method="post" action="<?= url('/admin/predplatne/edice') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="cancel"><button class="btn btn-ghost" type="submit">Zrušit objednávku</button></form><?php endif ?></div>
-    <?php if ($payAddons = payment_addons($payment)): ?><p class="hint">Faktura obsahuje i doplňky k předplatnému: <?= e(implode(', ', array_map(fn($a) => $a['name'] . ' ' . money_czk((int) $a['price']), $payAddons))) ?> (ceny bez DPH).</p><?php endif ?>
+    <?php if ($payAddons = payment_addons($payment)): ?><p class="hint">Faktura obsahuje i doplňky k předplatnému: <?= e(implode(', ', array_map(fn($a) => $a['name'] . ' ' . money_czk((int) $a['price']), $payAddons))) ?><?= (int) ($payment['vat_rate'] ?? 0) > 0 ? ' (ceny bez DPH)' : '' ?>.</p><?php endif ?>
   </div>
   <?php endif ?>
   <?php require __DIR__ . '/../ext/credit/addons_card.php'; /* doplňky k předplatnému (sledování katastru…) */ ?>
@@ -76,7 +76,7 @@
   <div class="card" id="edice">
     <h2>Edice</h2>
     <?php $edView = 'admin'; require __DIR__ . '/../platform/_editions.php'; ?>
-    <?php if (vat_payer()): ?><p class="vat-note"><?= e(vat_note()) ?></p><?php endif ?>
+    <p class="vat-note"><?= e(vat_note()) ?></p>
   </div>
 
   <div class="card" id="funkce">
@@ -151,7 +151,7 @@
     <p><?php if ($aiLimit): ?>V ceně edice je <strong><?= $aiLimit ?></strong> použití AI měsíčně – tento měsíc využito <strong><?= min($aiUsed, $aiLimit) ?> z <?= $aiLimit ?></strong>.<?php else: ?>AI se platí z kreditu služeb podle modelu, který jste zvolili v <a href="<?= url('/admin/nastaveni') ?>#ai-model">Nastavení webu → Umělá inteligence</a> (teď <?= e(AI_MODELS[ai_settings()['model']][0] ?? ai_settings()['model']) ?>).<?php endif ?>
       Kredit služeb: <strong><?= number_format($credits, 0, ',', "\u{a0}") ?> Kč</strong><?= $spent > 0 ? ' · na AI tento měsíc ' . e(number_format($spent, 2, ',', "\u{a0}")) . "\u{a0}Kč" : '' ?>.</p>
     <?php if ($aiLimit): ?><progress class="bar bar-wide" value="<?= min($aiUsed, $aiLimit) ?>" max="<?= $aiLimit ?>"></progress><?php endif ?>
-    <p class="hint">Z kreditu služeb (1 kredit = 1 Kč bez DPH) se u každého použití odečte jeho cena podle zvoleného modelu a délky textu, na haléře<?= $aiLimit ? ' – až se vyčerpají dříve zaplacená použití (obnoví se 1. dne v měsíci)' : '' ?>. Orientačně za běžné použití: <?= e(ai_price_examples()) ?>. Měsíční doporučení autopilota je zdarma a kredit nečerpá.</p>
+    <p class="hint">Z kreditu služeb (1 kredit = 1 Kč<?= bez_dph() ?>) se u každého použití odečte jeho cena podle zvoleného modelu a délky textu, na haléře<?= $aiLimit ? ' – až se vyčerpají dříve zaplacená použití (obnoví se 1. dne v měsíci)' : '' ?>. Orientačně za běžné použití: <?= e(ai_price_examples()) ?>. Měsíční doporučení autopilota je zdarma a kredit nečerpá.</p>
     <p class="actions"><a class="btn" href="<?= url('/admin/kredit') ?>#dobit">Dobít kredit služeb</a> <a class="btn btn-ghost" href="<?= url('/admin/ai-spotreba') ?>">Spotřeba AI – kdo, kdy a na co</a></p>
     <details class="ai-advice"><summary>Kolik kreditu na AI počítat?</summary>
       <p>Orientační spotřeba:</p>

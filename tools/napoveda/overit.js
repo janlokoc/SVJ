@@ -1260,17 +1260,17 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.goto(T + '/admin/sms');
       check(await navTab(admin, '/admin/sms') === 'Komunikace a web / E-maily', 'SMS zprávy: Komunikace a web → E-maily, záložka SMS');
       let kr = await text(admin, '#kredit');
-      check(kr.includes('100 z 100 SMS v ceně edice Premium') && /Jedna SMS stojí 1,50 Kč bez DPH a platí se z kreditu služeb/.test(kr), 'Premium: 100 SMS v ceně, cena 1,50 Kč: ' + kr);
+      check(kr.includes('100 z 100 SMS v ceně edice Premium') && /Jedna SMS stojí 1,50 Kč a platí se z kreditu služeb/.test(kr), 'Premium: 100 SMS v ceně, cena 1,50 Kč: ' + kr);
       const rcpt = await text(admin, 'main .card');
       check(/Příjemci: 4 vlastníků/.test(rcpt) && rcpt.includes('Neplatné nebo pevné číslo má 1'), 'příjemci: 4 mobily, 1 pevná linka vynechána: ' + rcpt.slice(0, 160));
-      step('SMS zprávy (Komunikace): edice Premium má 100 SMS ročně v ceně, další SMS stojí 1,50 Kč bez DPH z kreditu služeb. Příjemci: 4 vlastníci s mobilem; pevnou linku web vynechal a napsal, kolik jich je.');
+      step('SMS zprávy (Komunikace): edice Premium má 100 SMS ročně v ceně, další SMS stojí 1,50 Kč z kreditu služeb. Příjemci: 4 vlastníci s mobilem; pevnou linku web vynechal a napsal, kolik jich je.');
       // Edice Standard: jen kredit služeb.
       edition('standard'); await creditFix(5, 'ověření návodu');
       await admin.goto(T + '/admin/sms');
       const smsText = 'Havárie vody ve sklepě: dnes od 14 do 18 hodin nepoteče voda. Děkujeme za pochopení. Výbor SVJ Zahradní 12';
       await admin.fill('[name=text]', smsText); await admin.uncheck('[name=plain]'); await admin.click('button[value=preview]');
       let pv = await text(admin, '#nahled');
-      check(pv.includes('s diakritikou') && /2 SMS \(zpráva se rozdělí\)/.test(pv) && pv.includes('Celkem 8 SMS') && pv.includes('12 Kč bez DPH') && pv.includes('Kredit služeb nestačí (vystačí na 3 SMS)') && !(await admin.$('#nahled button[value=send]')), 's diakritikou 2 SMS, kredit nestačí: ' + pv);
+      check(pv.includes('s diakritikou') && /2 SMS \(zpráva se rozdělí\)/.test(pv) && pv.includes('Celkem 8 SMS') && pv.includes('12 Kč') && pv.includes('Kredit služeb nestačí (vystačí na 3 SMS)') && !(await admin.$('#nahled button[value=send]')), 's diakritikou 2 SMS, kredit nestačí: ' + pv);
       step('S diakritikou má zpráva (' + smsText.length + ' znaků) 2 SMS na příjemce, celkem 8 SMS za 12 Kč – kredit 5 Kč nestačí (na 3 SMS), web odeslání nenabídne a nabídne dobití.');
       await admin.click('#nahled a:has-text("Dobít kredit")');
       const kp = await text(admin);
@@ -1284,8 +1284,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Tlačítko „Dobít kredit“ vede na Kredit služeb (kredit platí 24 měsíců): objednáno dobití 300 Kč (na výběr 100, 300, 1 000 a 2 000 Kč), zálohová faktura s variabilním symbolem; po potvrzení platby provozovatelem se kredit připsal.');
       await admin.goto(T + '/admin/sms'); await admin.fill('[name=text]', smsText); await admin.check('[name=plain]'); await admin.click('button[value=preview]');
       pv = await text(admin, '#nahled');
-      check(pv.includes('Havarie vody ve sklepe') && pv.includes('bez diakritiky') && /\b1 SMS na příjemce/.test(pv) && pv.includes('Celkem 4 SMS pro 4 vlastníků, tj. 6 Kč bez DPH'), 'bez diakritiky 1 SMS: ' + pv);
-      step('Bez diakritiky se zpráva vejde do 1 SMS; náhled ukázal text, počet SMS, příjemce a celkovou cenu 6 Kč bez DPH.');
+      check(pv.includes('Havarie vody ve sklepe') && pv.includes('bez diakritiky') && /\b1 SMS na příjemce/.test(pv) && pv.includes('Celkem 4 SMS pro 4 vlastníků, tj. 6 Kč'), 'bez diakritiky 1 SMS: ' + pv);
+      step('Bez diakritiky se zpráva vejde do 1 SMS; náhled ukázal text, počet SMS, příjemce a celkovou cenu 6 Kč.');
       await shot(admin.locator('#nahled'), 'sms-1-nahled.jpg');
       await admin.click('#nahled button[value=send]');
       const sf = await flash(admin);
@@ -2336,14 +2336,14 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check((await text(admin, '.card:has(h2:has-text("Sledování"))')).includes('u Vašeho domu (2 LV) 240 Kč za kontrolu'), 'dva LV: 2 × 120 Kč za kontrolu');
       await admin.fill('[name=lv]', '4321'); await admin.click('form:has([value=target]) button');
       const priceTxt = await text(admin, '.card:has(h2:has-text("Sledování"))');
-      check(priceTxt.includes('Cena: 120 Kč za kontrolu jednoho listu vlastnictví bez DPH, z kreditu služeb') && priceTxt.includes('Žádný roční poplatek'), 'cena za kontrolu u tlačítka: ' + priceTxt);
+      check(priceTxt.includes('Cena: 120 Kč za kontrolu jednoho listu vlastnictví, z kreditu služeb') && priceTxt.includes('Žádný roční poplatek'), 'cena za kontrolu u tlačítka: ' + priceTxt);
       const freqOpts = await admin.$$eval('.card:has(h2:has-text("Sledování")) select[name=freq] option', (o) => o.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
       check(freqOpts.length === 5 && freqOpts.includes('každé čtvrtletí – asi 480 Kč ročně') && freqOpts.includes('jen na vyžádání (tlačítkem)'), 'četnost: měsíčně, čtvrtletně, pololetně, ročně, na vyžádání: ' + freqOpts.join(' | '));
       await admin.selectOption('.card:has(h2:has-text("Sledování")) select[name=freq]', 'q');
       await shot(admin.locator('.card:has(h2:has-text("Sledování"))'), 'rejstriky-2-cetnost.jpg');
       await admin.check('[name=confirm]'); await admin.click('button:has-text("Zapnout sledování")');
       check((await flash(admin)).includes('Sledování je zapnuté (každé čtvrtletí)') && !psql("SELECT id FROM payments WHERE tenant = 'dum' AND kind = 'addon' AND status = 'pending'"), 'sledování zapnuto, žádná roční výzva k platbě: ' + await flash(admin));
-      step('Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 120 Kč bez DPH za kontrolu jednoho listu vlastnictví z kreditu služeb (se dvěma LV 240 Kč), bez ročního poplatku. Výbor volí četnost: každý měsíc, čtvrtletí (asi 480 Kč ročně), půl roku, jednou ročně, nebo jen na vyžádání. Po potvrzení ceny „Zapnout sledování“ se nevystavila žádná faktura. Bez nastavení u provozovatele web jen upozorní; funkce je ve všech edicích (i ve Zdarma), protože každá kontrola se platí z kreditu.');
+      step('Změny v katastru: kód k. ú. 610372 a LV uloženy; u tlačítka je cena 120 Kč za kontrolu jednoho listu vlastnictví z kreditu služeb (se dvěma LV 240 Kč), bez ročního poplatku. Výbor volí četnost: každý měsíc, čtvrtletí (asi 480 Kč ročně), půl roku, jednou ročně, nebo jen na vyžádání. Po potvrzení ceny „Zapnout sledování“ se nevystavila žádná faktura. Bez nastavení u provozovatele web jen upozorní; funkce je ve všech edicích (i ve Zdarma), protože každá kontrola se platí z kreditu.');
       // Insolvence osob (před kontrolou katastru – převzetí nového vlastníka pak údaje smaže).
       await admin.goto(T + '/admin/insolvence#osoby');
       check(!(await admin.$('#osoby input[name*=rodne], #osoby input[name*=rc]')), 'rodné číslo se nezadává');
@@ -2377,7 +2377,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(search && decodeURIComponent(search.query).includes('name=Tomáš Dvořák') && search.query.includes('birth=1980-05-12'), 'dotaz podle jména a data narození');
       check(!sql("SELECT result FROM rej_exekuce ORDER BY id DESC LIMIT 1").includes('1980'), 'ukládá se jen číslo a stav kauzy');
       check(creditH() === keep - 9900, 'lustrace stála 99 Kč z kreditu služeb: ' + (keep - creditH()));
-      step('Lustrace exekucí: na seznamu je osoba s datem narození i firma s IČO; cena 99 Kč bez DPH za dotaz se platí z kreditu služeb – když kredit nestačí, web lustraci vůbec nenabídne. Po zaškrtnutí ceny a „Lustrovat“ web uložil nalezenou exekuci 999EX120/23 s datem a z kreditu strhl 99 Kč. Sám se dotaz nespustil.');
+      step('Lustrace exekucí: na seznamu je osoba s datem narození i firma s IČO; cena 99 Kč za dotaz se platí z kreditu služeb – když kredit nestačí, web lustraci vůbec nenabídne. Po zaškrtnutí ceny a „Lustrovat“ web uložil nalezenou exekuci 999EX120/23 s datem a z kreditu strhl 99 Kč. Sám se dotaz nespustil.');
       // Katastr: kontrola a převzetí.
       await admin.goto(T + '/admin/rejstriky/katastr');
       const m1 = mailLen(); const beforeK = creditH();

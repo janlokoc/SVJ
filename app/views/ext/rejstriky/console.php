@@ -19,7 +19,7 @@
     </section>
     <form method="post" class="card form">
       <?= csrf_field() ?><input type="hidden" name="action" value="prices">
-      <h2>Náklady a ceny (bez DPH)</h2>
+      <h2>Náklady a ceny<?= bez_dph(' (bez DPH)') ?></h2>
       <?php /* Ceny pro zákazníky se mění jen v Ceník a edice → Služby z kreditu (12/2026: byly na dvou místech); tady jen náklady provozovatele. */ ?>
       <p>Cena pro zákazníky: kontrola katastru <strong><?= rej_price('rej_price_katastr_check') ?> Kč</strong> za list vlastnictví, lustrace exekucí <strong><?= rej_price('rej_price_exekuce') ?> Kč</strong> za dotaz. <a href="<?= url('/cenik-edice#kredit') ?>">Změnit v Ceník a edice → Služby z kreditu</a></p>
       <?php foreach (REJ_PRICES as $key => [$default, $label]): if (!str_starts_with($key, 'rej_cost_')) { continue; } ?>

@@ -107,7 +107,7 @@ $tiles = [
       <?php if (function_exists('ai_configured') && ai_configured()): /* AI v jedné tmavé dlaždici: je z kreditu, hlavní sdělení úvodu je „zdarma“. */ ?>
       <article class="uv-tile is-ai" id="ai">
         <h3>Zítra nepoteče voda a oznámení ještě nikdo nenapsal</h3>
-        <p>Umělá inteligence z pár poznámek napíše oznámení, pozvánku nebo zápis a sousedům odpoví podle dokumentů domu. Nic sama neodešle, vždy to schvaluje výbor. AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč bez DPH), orientačně: <?= e(ai_price_examples()) ?>. Přehled autopilota se sestavuje bez AI a měsíční doporučení od AI je zdarma a kredit nečerpá. Text zpracuje služba Claude od společnosti Anthropic, nepoužívá se k trénování a AI jde v nastavení webu vypnout. <a href="<?= url('/umela-inteligence') ?>">Vše o AI ve webu domu</a></p>
+        <p>Umělá inteligence z pár poznámek napíše oznámení, pozvánku nebo zápis a sousedům odpoví podle dokumentů domu. Nic sama neodešle, vždy to schvaluje výbor. AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč<?= bez_dph() ?>), orientačně: <?= e(ai_price_examples()) ?>. Přehled autopilota se sestavuje bez AI a měsíční doporučení od AI je zdarma a kredit nečerpá. Text zpracuje služba Claude od společnosti Anthropic, nepoužívá se k trénování a AI jde v nastavení webu vypnout. <a href="<?= url('/umela-inteligence') ?>">Vše o AI ve webu domu</a></p>
       </article>
       <?php endif ?>
     </div>
@@ -166,7 +166,7 @@ $tiles = [
       <?php foreach (['standard', 'premium'] as $ek): ?>
       <div class="uv-price">
         <h3><?= e(EDITIONS[$ek]) ?></h3>
-        <p class="uv-amount"><?= money_czk(edition_price($ek)) ?> <small>ročně bez DPH</small></p>
+        <p class="uv-amount"><?= money_czk(edition_price($ek)) ?> <small>ročně<?= bez_dph() ?></small></p>
         <p><?= e($editions[$ek][0]) ?> <?= e(implode(', ', array_slice($editions[$ek][1], 0, 2))) ?>.</p>
         <?php [$wAmt, $wWho] = session_welcome($ek); echo welcome_price_html(edition_price($ek), $wAmt, $wWho); ?>
         <p class="uv-go"><a class="uv-link" href="<?= url('/cenik') ?>">Podrobné porovnání edic, limity a doplňky</a></p>
@@ -183,7 +183,7 @@ $tiles = [
     </div>
     <p class="uv-fine">Web začne v edici Zdarma; placenou edici si pak v administraci <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby. <?= $sizeNote !== '' ? 'Do ' . price_flat_units() . ' jednotek je cena pro celý dům stejná' : 'Cena je pro celý dům stejná' ?><?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>.</p>
     <p class="uv-fine uv-partner-note"><strong>Spravujete víc domů?</strong> Partnerský portál pro správcovské firmy je zdarma – platíte jen za weby domů, a ty Vám platí jednotlivá SVJ. <a href="<?= url('/pro-spravce') ?>">Jak to funguje</a></p>
-    <?php if (vat_payer()): ?><p class="vat-note"><?= e(vat_note()) ?></p><?php endif ?>
+    <p class="vat-note"><?= e(vat_note()) ?></p>
   </div>
 </section>
 

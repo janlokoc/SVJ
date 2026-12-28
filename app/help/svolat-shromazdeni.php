@@ -10,7 +10,7 @@
 <h2>2. Program</h2>
 <p>Web nabídne <strong>obvyklé body</strong>: zahájení, volbu předsedajícího, zapisovatele a ověřovatele, v první polovině roku účetní závěrku a zprávu o hospodaření, dále rozpočet a příspěvky, volbu výboru, diskuzi a závěr. Zaškrtnutím <em>Zařadit do programu</em> bod přidáte, odškrtnutím vynecháte. U bodů, o kterých se hlasuje, je předvyplněný <strong>návrh usnesení</strong> (pod <em>Vysvětlení a návrh usnesení</em>) – místa označená [doplnit] přepište. Vlastní body napíšete do prázdných polí – zařadí se před diskuzi a závěr; jiné pořadí určíte čísly v poli <em>Pořadí</em>.</p>
 <?= help_fig('svolat-2-program.jpg', 'Krok 2: obvyklé body programu, které jde zařadit nebo vynechat.') ?>
-<p>Máte program napsaný jinde? Rozbalte <em>Máte program napsaný? Vložte ho jako text</em>, vložte ho (každý bod na řádek s pomlčkou) a klikněte <strong>Převést text na body</strong>. Text Vám může uspořádat i AI pomocník – platí se z kreditu služeb (jedno použití stojí haléře až koruny bez DPH).</p>
+<p>Máte program napsaný jinde? Rozbalte <em>Máte program napsaný? Vložte ho jako text</em>, vložte ho (každý bod na řádek s pomlčkou) a klikněte <strong>Převést text na body</strong>. Text Vám může uspořádat i AI pomocník – platí se z kreditu služeb (jedno použití stojí haléře až koruny<?= bez_dph() ?>).</p>
 
 <h2>3. Podklady</h2>
 <p>Zaškrtněte dokumenty, které ke shromáždění patří (účetní závěrka, nabídky, návrh stanov), nebo nahrajte nové soubory. Nové soubory se uloží i do Dokumentů – výchozí viditelnost je <strong>Jen vlastníci</strong>, název a kategorii web vezme z názvu souboru. Vlastníci podklady uvidí po přihlášení na stránce shromáždění.</p>

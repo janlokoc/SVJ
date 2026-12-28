@@ -1,10 +1,10 @@
 <?php /** Detail připravované funkce. Vstup: $key, $back (adresa zpět), $notifyUrl, $notified (bool), $askEmail (bool) */
-[$name, $short, $price] = PLANNED_FEATURES[$key]; $d = PLANNED_DETAILS[$key]; ?>
+[$name, $short, $price] = PLANNED_FEATURES[$key]; $d = PLANNED_DETAILS[$key]; $price = price_text($price); ?>
 <header class="page-head ds-pruh"><p class="crumbs"><a href="<?= e($back) ?>">← Zpět na přehled</a></p>
 <span class="tag"><?= e($d['state'][0] ?? 'zvažujeme') ?></span><h1><?= e($name) ?></h1><p class="lead"><?= e($d['lead']) ?></p></header>
 <div class="feature-detail">
   <section><h2>Jaký problém to řeší</h2><p><?= e($d['problem']) ?></p></section>
-  <section><h2>Co přesně to bude dělat</h2><ol><?php foreach ($d['how'] as $step): ?><li><?= e($step) ?></li><?php endforeach ?></ol></section>
+  <section><h2>Co přesně to bude dělat</h2><ol><?php foreach ($d['how'] as $step): ?><li><?= e(price_text($step)) ?></li><?php endforeach ?></ol></section>
   <?php if (!empty($d['links'])): ?>
   <section><h2>Podívejte se</h2><ul><?php foreach ($d['links'] as $path => $label): ?><li><a href="<?= e(platform_url($path)) ?>"><?= e($label) ?></a></li><?php endforeach ?></ul></section>
   <?php endif ?>
@@ -33,7 +33,7 @@
     <?php endforeach ?>
   </section>
   <?php endif ?>
-  <section><h2>Edice a cena</h2><p><strong><?= e($price) ?></strong></p><p><?= e($d['note']) ?></p><p class="hint">Edice i cena jsou předběžné a mohou se do spuštění změnit.</p></section>
+  <section><h2>Edice a cena</h2><p><strong><?= e($price) ?></strong></p><p><?= e(price_text($d['note'])) ?></p><p class="hint">Edice i cena jsou předběžné a mohou se do spuštění změnit.</p></section>
 </div>
 <div class="card card-soft feature-notify">
   <?php if (!empty($GLOBALS['DEMO'])): ?><p><?php if (empty($d['state'])): ?><strong>Tuto funkci zvažujeme.</strong> <?php endif ?>Ve vlastním webu si tady necháte poslat zprávu, pokud ji spustíme.</p>

@@ -37,7 +37,7 @@ final class NabidkaSpotrebaTest extends TestCase
         $page = (string) file_get_contents($root . 'views/ext/pricing/consumption.php');
         $this->assertStringContainsString("url('/registrace?nabidka=spotreba')", $page);
         $this->assertStringContainsString('id="zaridime"', $page);
-        $this->assertStringContainsString('ročně bez DPH', $page, 'cena jen bez DPH');
+        $this->assertStringContainsString('ročně<?= bez_dph() ?>', $page, '„bez DPH“ jen u plátce');
         $this->assertStringContainsString('PLAN_TRIAL_DAYS', $page, 'délka zkoušky z konstanty, ne napevno');
         $site = (string) file_get_contents($root . 'platform_site.php');
         $this->assertStringContainsString("isset(SIGNUP_OFFERS[\$_GET['nabidka']])", $site, 'neznámá nabídka z adresy se nezapočítá');

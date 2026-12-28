@@ -28,7 +28,7 @@ final class NavrhyMaleDavkaTest extends TestCase
         $html = $this->view('ext/oblasti/why', ['title' => 'Proč my', 'reasons' => $reasons, 'open' => true, 'demo' => null]);
         $this->assertSame(count($reasons), substr_count($html, 'class="why-proof"'));
         $this->assertStringContainsString((string) PLAN_TRIAL_DAYS . ' dní', $html);
-        $this->assertStringContainsString('bez DPH', $html, 'ceny jen bez DPH');
+        $this->assertStringNotContainsString('bez DPH', $html, 'zkušební provozovatel není plátce DPH');
         $this->assertArrayHasKey('/proc-my', PLATFORM_SEO_PAGES);
         $this->assertContains('proc-my', PLATFORM_PATHS, 'adresu si nesmí zabrat web domu');
         $this->assertStringContainsString("url('/proc-my')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php'));

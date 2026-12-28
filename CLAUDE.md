@@ -20,11 +20,14 @@
   tlačítko „Hotovo“ (`OPERATOR_TODO_MANUAL`). Instrukce v chatu nestačí – úkol nesmí zapadnout. Před koncem práce
   zkontrolovat, že každý požadavek na provozovatele tam je.
 - Ceny se uvádějí jen bez DPH (i na veřejném ceníku, rozhodnutí provozovatele 11/2026); DPH se dopočítá až na faktuře.
+  Platí jen, dokud je provozovatel plátce DPH (Nastavení služby → Faktury a DPH). **U neplátce stojí cena sama**, bez „bez DPH“, a že
+  není plátce, řekne nejvýš jedna věta na stránce (`vat_note()`). U našich cen proto nikdy nepsat „bez DPH“ napevno, vždy přes `bez_dph()`
+  nebo `price_text()`; hlídá `CenyDphTest`.
 
 ## AI na webu (od 12/2026 závazné, rozhodnutí provozovatele)
 
 - U každé nové stránky a funkce zvážit, kde může výboru pomoci AI (napsat nebo uhladit text, vytěžit dokument, shrnout,
-  navrhnout pořadí), a pomoc tam nabídnout. AI se platí z kreditu služeb; cenu uvést bez DPH.
+  navrhnout pořadí), a pomoc tam nabídnout. AI se platí z kreditu služeb; cenu uvést (u plátce „bez DPH“, `bez_dph()`).
 - Kde AI umí pomoci, web to řekne i domu bez kreditu: jedna věta, co AI udělá, orientační cena a odkaz na dobití
   (`ai_budget_note()` v `app/ai_lib.php`, u textových polí `app/views/admin/_ai.php`). Kde výbor AI vypnul, web ji nenabízí.
 - Služby placené z kreditu jsou ve všech edicích (rozhodnutí provozovatele 12/2026); edice se liší jen tím, kolik je v ceně.

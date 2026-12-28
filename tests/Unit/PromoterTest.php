@@ -76,7 +76,7 @@ final class PromoterTest extends TestCase
         promoter_click($p);
         $this->assertSame(1, (int) pq('SELECT clicks FROM promoters WHERE id = ?', [$p['id']])->fetchColumn(), 'jedno kliknutí za návštěvu');
         $this->assertSame('Karel', $_SESSION['promo']['name'], 'na webu jméno pro zobrazení');
-        $this->assertSame('Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500' . "\u{a0}" . 'Kč na Standard nebo 1' . "\u{a0}" . '000' . "\u{a0}" . 'Kč na Premium (bez DPH), od druhého roku platí běžná cena.',
+        $this->assertSame('Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500' . "\u{a0}" . 'Kč na Standard nebo 1' . "\u{a0}" . '000' . "\u{a0}" . 'Kč na Premium, od druhého roku platí běžná cena.',
             referral_note());
         $this->assertSame([1000, 'Karel'], session_welcome('premium'));
         $this->assertSame([500, 'Karel'], session_welcome('standard'));
@@ -132,8 +132,8 @@ final class PromoterTest extends TestCase
         ob_start();
         require $root . '/app/views/platform/landing.php';
         $html = str_replace("\u{a0}", ' ', (string) ob_get_clean());
-        $this->assertStringContainsString('class="lp-ref-banner" role="status">Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500 Kč na Standard nebo 1 000 Kč na Premium (bez DPH), od druhého roku platí běžná cena.', $html);
+        $this->assertStringContainsString('class="lp-ref-banner" role="status">Web Vám doporučuje <strong>Karel</strong> – na první rok máte slevu 500 Kč na Standard nebo 1 000 Kč na Premium, od druhého roku platí běžná cena.', $html);
         $this->assertStringContainsString('<s>4 490 Kč</s> <strong>3 490 Kč</strong> za první rok', $html, 'ceník na landing page: Premium po slevě');
-        $this->assertStringContainsString('Díky doporučení (Karel) sleva 1 000 Kč bez DPH. Platí jen pro první roční platbu; od druhého roku se účtuje běžná cena edice platná v den prodloužení.', $html);
+        $this->assertStringContainsString('Díky doporučení (Karel) sleva 1 000 Kč. Platí jen pro první roční platbu; od druhého roku se účtuje běžná cena edice platná v den prodloužení.', $html);
     }
 }
