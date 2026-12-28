@@ -62,5 +62,5 @@
   </form>
   <?php elseif ($u['id']): ?><p class="hint">Vlastní účet smazat nejde. Může to udělat jiný správce webu.</p>
   <?php endif ?>
-  <?php if (!empty($u['id'])): ?><p class="hint">Žádá tento člověk o přístup ke svým údajům (GDPR) a sám se nepřihlásí? <a href="<?= url('/admin/uzivatele/' . $u['id'] . '/udaje.json') ?>" download>Stáhnout všechny jeho údaje</a>. Může si je stáhnout i sám ve svém účtu, kde si účet může také zrušit.</p><?php endif ?>
+  <?php if (!empty($u['id']) && !is_audit()): ?><p class="hint">Žádá tento člověk o přístup ke svým údajům (GDPR) a sám se nepřihlásí? <a href="<?= url('/admin/uzivatele/' . $u['id'] . '/udaje.json') ?>" download>Stáhnout jeho údaje</a>. Soukromé zprávy a odpovědi v anonymních anketách v souboru nejsou, ty výbor nevidí. Všechno si stáhne sám ve svém účtu, kde si účet může také zrušit.</p><?php endif ?>
 </div>

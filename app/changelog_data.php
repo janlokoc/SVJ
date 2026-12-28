@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.28.11', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Stažení údajů na žádost člověka', 'items' => [
+        ['fix', 'Soubor s údaji člověka, který výbor stahuje na jeho žádost, má jen to, co výbor k vyřízení potřebuje. Úplný soubor si každý stáhne sám ve svém účtu.'],
+        ['fix', 'Kontrolní komise údaje jednotlivých lidí nestahuje, vyřizuje je jen správce webu.'],
+    ]],
     ['version' => '2026.12.28.10', 'date' => '2026-12-28', 'title' => 'Odstávky hostingu vedle servisního okna', 'items' => [
         ['fix', 'Některé noční odstávky serveru web neukázal, protože je hosting ohlásil hromadně pro víc serverů. Teď je pozná a předem na ně upozorní pruhem na všech stránkách.'],
         ['fix', 'Stránka Stav služby uvádí ohlášenou odstávku hostingu hned v části Servisní okno, i s tím, kdy bude.'],
