@@ -187,6 +187,14 @@ return [
         'Až budou první domy: krátký test reklamy Sklik (Seznam) a Google Ads jen na hledání „web pro SVJ“, „aplikace SVJ“, „měsíční informace o spotřebě“ – rozpočet třeba 1–3 tis. Kč měsíčně, po měsíci vyhodnotit registrace.',
         'Tady klikněte na „Hotovo“, až budou první kroky za Vámi (úkol slouží jako připomínka).',
     ], '', 'čas; reklama volitelně od 1 tis. Kč měsíčně', '', ''],
+    'reklama' => ['Zkouška reklamy: účty Google Ads a Sklik', 'Texty, výrazy a soubory k nahrání jsou připravené u Vás v projektu. Účet, platbu a spuštění může udělat jen provozovatel. Dokud kampaň sami nezapnete, nic se neutratí.', [
+        'Google Ads: na ads.google.com založte účet s fakturačními údaji a DIČ. Nabízenou automatickou kampaň přeskočte.',
+        'Do počítače nainstalujte bezplatný Google Ads Editor, přihlaste se a stáhněte účet. Nabídka Účet → Importovat → Ze souboru: vyberte připravený soubor pro Google a změny odešlete. Kampaň se nahraje pozastavená.',
+        'Sklik: na sklik.cz založte účet a vyplňte fakturační údaje, ověření trvá zpravidla do 2 pracovních dnů. Podpory se zeptejte na kredit pro nové inzerenty, pak teprve dobijte. Automatické dobíjení nezapínejte.',
+        'Sklik → Nástroje → Import kampaní: nahrajte připravený soubor pro Sklik (kódování UTF-16). Vylučující slova z plánu vložte ručně v nastavení účtu. Automatické tagování adres vypněte.',
+        'V obou účtech zkontrolujte denní rozpočet a nejvyšší cenu za proklik podle plánu. Na web nevkládejte žádný měřicí kód, výsledky ukáže konzole → Statistiky → Návštěvnost.',
+        'Zapněte kampaně a klikněte tady na „Hotovo“.',
+    ], '', 'podle schváleného rozpočtu, ceny reklamních systémů jsou bez DPH', '', ''],
     'api-klic' => ['Nový klíč API u domu, kde se importovala nástěnka', 'Při importu nástěnky (kontakty a termín z fotky) se klíč API toho domu dostal do konverzace s AI. Klíč je třeba vyměnit – starý pak nikdo nepoužije.', [
         'Přihlaste se do administrace toho domu → Napojení (API a MCP), adresa /admin/api.',
         'U klíče použitého pro import zvolte „Zrušit“.',
