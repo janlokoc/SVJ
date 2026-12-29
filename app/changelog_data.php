@@ -19,7 +19,7 @@ return [
         ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
         ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
     ]],
-    ['version' => '2026.12.29.5', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Rychlejší stránky ve větších domech', 'items' => [
+    ['version' => '2026.12.29.5', 'date' => '2026-12-29', 'title' => 'Rychlejší stránky ve větších domech', 'items' => [
         ['fix', 'V domech s desítkami bytů se dlouho načítaly Odečty, Závady, Přehled a nová zpráva sousedům. Teď se otevřou rychleji.'],
         ['fix', 'Stránka Odeslané e-maily a SMS po otevření neukázala skoro nic, dokud jste nezvolili období. Teď rovnou ukáže posledních 90 dní.'],
     ]],
