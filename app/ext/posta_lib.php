@@ -254,6 +254,7 @@ function posta_daily(): void
 {
     try {
         dopis_price_daily();   // ohlášená změna cen pro domy (dopisy_ceny_lib.php)
+        posta_ready();
         if ((int) pq("SELECT COUNT(*) FROM operator_letters WHERE status IN ('queued','sending','unsure')")->fetchColumn()) {
             posta_run(20.0);
         }

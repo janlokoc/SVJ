@@ -118,7 +118,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
 <?= staging_bar() ?>
 <?= support_bar() ?>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
-<?php if ($u && !$nosigFetch && !empty($_SESSION['uvitani'])): unset($_SESSION['uvitani']); ?><div class="uvitani" aria-hidden="true"><i></i><i></i><i></i><p><?php if (!empty($GLOBALS['DEMO']) || letter_unclaimed()): /* v ukázce jméno smyšleného účtu neříkat (rozhodnutí provozovatele 24. 12. 2026); web z dopisu jméno ještě nemá */ ?><?= e(site('name')) ?><?php else: ?>Dobrý den, <?= e(greeting_name((string) $u['name'])) ?>.<?php endif ?></p></div>
+<?php if ($u && !$nosigFetch && !empty($_SESSION['uvitani'])): unset($_SESSION['uvitani']); ?><div class="uvitani" aria-hidden="true"><i></i><i></i><i></i><p><?php if (letter_unclaimed() || !empty($GLOBALS['DEMO'])): /* v ukázce jméno smyšleného účtu neříkat (rozhodnutí provozovatele 24. 12. 2026), web z dopisu ho nemá */ ?><?= e(site('name')) ?><?php else: ?>Dobrý den, <?= e(greeting_name((string) $u['name'])) ?>.<?php endif ?></p></div>
 <?php endif ?>
 <?php if ($inAdmin): ?>
 <header class="admin-top">
