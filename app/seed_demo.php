@@ -88,7 +88,7 @@ function seed_demo(PDO $pdo, string $uploads): void
 
     // Aktuality
     $posts = [['Pozvánka na shromáždění vlastníků', "Výbor svolává shromáždění vlastníků. Na programu je schválení účetní závěrky, rozpočet na příští rok a **výměna vstupních dveří**.\n\nÚčast prosím potvrďte přímo na webu – výbor tak předem ví, zda bude shromáždění usnášeníschopné.", 'public', 1, -5, ['pozv', 'rozp']],
-        ['Odečty vodoměrů do konce měsíce', "Prosíme o zapsání stavu vodoměrů v části Pro obyvatele → Odečty měřidel. Kdo nemůže, vhodí lístek do schránky výboru.", 'residents', 0, -9, []],
+        ['Odečty vodoměrů do konce měsíce', "Prosíme o zapsání stavu vodoměrů na stránce Odečty měřidel. Kdo nemůže, vhodí lístek do schránky výboru.", 'residents', 0, -9, []],
         ['Revize plynu proběhne ve čtvrtek', "Revizní technik bude procházet byty mezi 8. a 14. hodinou. Zpřístupněte prosím plynoměr a spotřebiče.", 'public', 0, -20, []],
         ['Nový web společenství', "Spustili jsme nový web. Najdete tu dokumenty, kontakty na výbor, hlášení závad i hlasování.", 'public', 0, -45, ['dum']]];
     foreach ($posts as [$title, $body, $vis, $pin, $days, $docs]) {

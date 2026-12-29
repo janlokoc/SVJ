@@ -132,7 +132,7 @@
       <?php if ($u['kind'] === 'owner'): ?>
       <fieldset><legend>Koho zvete</legend>
         <label class="check"><input type="radio" name="kind" value="household" checked> <span>Manžela, manželku, spoluvlastníka nebo jiného člena domácnosti <small>Bude mít stejný přístup jako Vy.</small></span></label>
-        <label class="check"><input type="radio" name="kind" value="tenant"> <span>Nájemníka <small>Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí předpisy plateb.</small></span></label>
+        <label class="check"><input type="radio" name="kind" value="tenant"> <span>Nájemníka <small>Uvidí informace pro obyvatele a může hlásit závady; nehlasuje, nepřihlašuje se na shromáždění vlastníků a nevidí, zda byt něco dluží.</small></span></label>
       </fieldset>
       <?php endif ?>
       <div class="form-row">

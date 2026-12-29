@@ -110,6 +110,20 @@ function assembly_event_path(int $eventId): string
 {
     return (assembly_is($eventId) ? '/shromazdeni/' : '/terminy/') . $eventId;
 }
+/**
+ * Shromáždění, na které zve aktualita: nadpis mluví o shromáždění, žádné už mezitím neproběhlo a nejbližší je nejvýš 120 dní
+ * po zveřejnění. Pod textem pak je rovnou tlačítko na program a potvrzení účasti – dřív čtenář musel shromáždění hledat v menu (12/2026).
+ */
+function post_assembly(array $post): ?array
+{
+    $from = substr((string) ($post['published_at'] ?? ''), 0, 10);
+    if (!valid_date($from) || !preg_match('/pozvánk.*shromážděn|svolá.*shromážděn|shromážděn.*svolá/iu', (string) ($post['title'] ?? ''))) {
+        return null;
+    }
+    assembly_ready();
+    $ev = one('SELECT * FROM events WHERE kind = ? AND event_date >= ? ORDER BY event_date, id LIMIT 1', [ASSEMBLY_KIND, $from]);
+    return $ev && $ev['event_date'] >= date('Y-m-d') && $ev['event_date'] <= date('Y-m-d', strtotime($from . ' +120 days')) ? $ev : null;
+}
 /** Nastaví druh termínu (shromáždění / běžný termín). */
 function assembly_set_kind(int $eventId, bool $assembly): void
 {

@@ -10,12 +10,12 @@
         <h2 class="event-title"><a href="<?= url('/terminy/' . $ev['id']) ?>"><?= e($ev['title']) ?></a></h2>
         <p class="event-meta"><?= e(implode(' · ', array_filter([weekday_name((int) date('w', $t)), $ev['event_time'], $ev['place']]))) ?></p>
         <?php if ($ev['note']): ?><p class="event-note"><?= e($ev['note']) ?></p><?php endif ?>
-        <p class="actions cal-actions"><a class="btn btn-small" href="<?= url('/terminy/' . $ev['id'] . '.ics') ?>">Přidat do kalendáře</a>
+        <div class="actions cal-actions"><a class="btn btn-small" href="<?= url('/terminy/' . $ev['id'] . '.ics') ?>">Přidat do kalendáře</a>
           <details class="cal-more"><summary>Jiný kalendář</summary>
             <a class="btn btn-small btn-ghost" href="<?= e(google_calendar_url($ev)) ?>" target="_blank" rel="noopener noreferrer">Google Kalendář</a>
             <a class="btn btn-small btn-ghost" href="<?= e(outlook_calendar_url($ev)) ?>" target="_blank" rel="noopener noreferrer">Outlook – pracovní nebo školní účet</a>
             <a class="btn btn-small btn-ghost" href="<?= e(outlook_calendar_url($ev, 'outlook.live.com')) ?>" target="_blank" rel="noopener noreferrer">Outlook – osobní účet (outlook.com, hotmail)</a></details>
-          <?php if ($ev['rsvp']): ?><a class="more" href="<?= url('/terminy/' . $ev['id']) ?>">Dát vědět, zda přijdu <?= icon('arrow') ?></a><?php endif ?></p>
+          <?php if ($ev['rsvp']): ?><a class="more" href="<?= url('/terminy/' . $ev['id']) ?>">Dát vědět, zda přijdu <?= icon('arrow') ?></a><?php endif ?></div>
       </div>
     </article>
     <?php endforeach ?>

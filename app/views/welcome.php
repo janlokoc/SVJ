@@ -2,6 +2,7 @@
 <div class="wrap page narrow welcome">
   <header class="page-head"><h1>Vítejte, <?= e(cz_vocative(explode(' ', trim($u['name']))[0])) ?>!</h1>
     <p class="lead">Účet je aktivní. Na webu najdete oznámení výboru, dokumenty, termíny a hlasování – a z mobilu nahlásíte závadu. Ještě minutka na nastavení:</p></header>
+  <p class="welcome-skip"><button class="btn btn-ghost" type="submit" form="vitejte">Přeskočit a jít na web</button></p>
   <?php if (app_shell() === ''): /* v aplikaci pro iPhone se přidání na plochu nenabízí */ ?>
   <section class="card install-card" id="na-plochu" data-install-card>
     <h2>Web na ploše telefonu</h2>
@@ -26,7 +27,7 @@
   </section>
   <?php endif ?>
   <?= function_exists('passkey_welcome_box') ? passkey_welcome_box() : '' ?>
-  <form method="post" action="<?= url('/vitejte') ?>" class="card form">
+  <form method="post" action="<?= url('/vitejte') ?>" id="vitejte" class="card form">
     <?= csrf_field() ?>
     <h2>Jak Vám máme dávat vědět</h2>
     <label class="check"><input type="checkbox" name="email_notify"<?= $u['email_notify'] ? ' checked' : '' ?>> <span>E-mailem <small>Důležité zprávy výboru a upozornění z webu na <?= e($u['email']) ?>.</small></span></label>

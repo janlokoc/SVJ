@@ -12,6 +12,13 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.29.2', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Snazší web pro sousedy na telefonu', 'items' => [
+        ['fix', 'Kdo má v domě víc bytů a hlasoval jen za jeden, toho web na druhý neupozornil. Teď výzva zmizí, až odpoví za všechny. Platí to i pro účast na shromáždění.'],
+        ['fix', 'Po zapsání zmocněnce a potvrzení na klávesnici telefonu se mohlo uložit „Přijdu osobně“. Teď se uloží zastoupení.'],
+        ['fix', 'Kdo znovu otevře pozvánku z e-mailu, dostane tlačítko pro přihlášení a pro nový odkaz. Dřív ho web poslal za výborem.'],
+        ['fix', 'Nájemníkům web nepřipomíná účast na shromáždění, kterou potvrdit nemohou.'],
+        ['fix', 'Hlasovací lístek má na telefonu větší volby a z pozvánky v Aktualitách vede tlačítko rovnou na potvrzení účasti.'],
+    ]],
     ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Snazší začátek a placení', 'items' => [
         ['fix', 'Po objednání edice přijdou údaje k platbě a odkaz na zálohovou fakturu i e-mailem. Dřív byly jen na obrazovce.'],
         ['fix', 'Kdo si edici zkouší a zaplatí dřív, o zbývající dny zdarma nepřijde. Zaplacený rok začne až po konci zkoušky.'],
