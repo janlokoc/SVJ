@@ -140,6 +140,12 @@ final class DopisWebTest extends TestCase
         $this->assertStringContainsString('chybí jméno', $c['problem'], 'oslovení bez jména na obálce neodejde');
         $this->assertNotSame(letter_pdf($a, self::template()), letter_pdf(['name' => 'Jiný Člověk'] + $a, self::template()), 'jméno se do dopisu tiskne');
     }
+    public function testPrivacyPageExplainsLetters(): void
+    {
+        foreach (['z veřejného rejstříku', 'oprávněný zájem nabídnout službu', 'České poště', 'kdykoli podat námitku', 'Údaje z dopisů s nabídkou webu ' . POSTA_KEEP_MONTHS . ' měsíců'] as $s) {
+            $this->assertStringContainsString($s, PLATFORM_PRIVACY, 'informace podle čl. 14 GDPR');
+        }
+    }
     public function testSentLetterCarriesItsOwnPdf(): void
     {
         $l = $this->batch();
