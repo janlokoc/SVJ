@@ -5,10 +5,10 @@ declare(strict_types=1);
  * Hlídání odstávek a výpadků hostingu. Web si sám čte veřejnou stránku hostingu „Odstávky a výpadky“
  * (jejich RSS bývá týdny pozadu – 12/2026 končilo 27. 10.), vybere záznamy, které se týkají našeho serveru,
  * a provozovateli pošle e-mail o každém novém. Záznamy ukazuje konzole (Servisní okno a verze, kokpit)
- * a veřejná stránka Stav služby; ohlášená odstávka našeho serveru se ten den ukáže pruhem na všech webech.
+ * a veřejná stránka Stav služby (i v části Servisní okno); ohlášená odstávka našeho serveru se ukáže pruhem na všech webech.
  *
  * Hosting ohlašuje odstávky obvykle až v den konání („dnes v noci“, bez přesného času), proto se stránka
- * čte přes den několikrát (plánovač /cron, nejvýš jednou za HOSTING_TTL) a pruh se ukazuje jen ten den a noc.
+ * čte každou hodinu (hosting_on_monitor a plánovač /cron, nejvýš jednou za HOSTING_TTL) a pruh zmizí po konci odstávky (hosting_when).
  * Nastavení v storage/config.php (nepovinné): 'hosting' => ['server' => 'Gonzales', 'status_url' => 'https://…'].
  * Texty z cizí stránky se ukládají zkrácené a vždy se vypisují přes e().
  */
@@ -85,13 +85,37 @@ function hosting_parse(string $html): array
 }
 
 /**
- * Týká se záznam našeho serveru? 'ours' = jmenuje ho; 'maybe' = mluví obecně o serverech sdíleného hostingu
- * (náš mezi ně patřit může, hosting je nevyjmenovává); '' = jiný server nebo služba.
+ * Patří verze PHP, na které web běží, do řad vyjmenovaných v oznámení („s řadou PHP 5.6 a vyššími“, „PHP 8.2 a 8.4“)?
+ * Hromadné restarty hosting ohlašuje jen takto, bez jmen serverů; ty z 8. a 17. 12. 2026 web skutečně na pár minut vypnuly.
  */
-function hosting_relevance(array $item, string $server): string
+function hosting_php_match(string $text, ?string $php = null): bool
+{
+    $php = implode('.', array_slice(explode('.', $php ?? PHP_VERSION), 0, 2));
+    preg_match_all('~PHP\s+(\d+\.\d+(?:\s*(?:,|a|i)\s*\d+\.\d+)*)(\s+a\s+(?:vyšší|nověj)\p{L}*)?~iu', $text, $m, PREG_SET_ORDER);
+    foreach ($m as $hit) {
+        preg_match_all('~\d+\.\d+~', $hit[1], $v);
+        if (in_array($php, $v[0], true) || (!empty($hit[2]) && version_compare($php, (string) end($v[0]), '>='))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Týká se záznam našeho serveru? 'ours' = jmenuje ho, nebo jde o všechny servery s naší řadou PHP; 'maybe' = mluví obecně
+ * o serverech sdíleného hostingu (náš mezi ně patřit může); '' = jiný server nebo služba. $php je pro testy.
+ */
+function hosting_relevance(array $item, string $server, ?string $php = null): string
 {
     $hay = $item['title'] . ' ' . $item['text'];
-    if (preg_match('~(?<![\p{L}0-9])' . preg_quote($server, '~') . '(?![\p{L}0-9])~iu', $hay)) {
+    $name = '(?<![\p{L}0-9])' . preg_quote($server, '~') . '(?![\p{L}0-9])';
+    if (preg_match('~kromě\s[^.;)]{0,80}?' . $name . '~iu', $hay)) {
+        return '';
+    }
+    if (preg_match('~' . $name . '~iu', $hay)) {
+        return 'ours';
+    }
+    if (preg_match('~server~iu', $hay) && hosting_php_match($hay, $php)) {
         return 'ours';
     }
     return preg_match('~sdílen\p{L}*\s+(web)?hosting|hostingových\s+serverech|všech\s+(web)?serverech~iu', $hay) ? 'maybe' : '';
@@ -103,6 +127,7 @@ function hosting_refresh(?array $config = null, ?callable $http = null, ?int $no
     $config ??= hosting_config();
     $now ??= time();
     pset_save('hosting_tried', (string) $now);
+    $mailed = true;
     $body = $http ? $http($config['url']) : hosting_http($config['url']);
     $all = $body === null ? [] : hosting_parse((string) $body);
     if (!$all) {
@@ -124,10 +149,12 @@ function hosting_refresh(?array $config = null, ?callable $http = null, ?int $no
     if ($seenRaw !== '') {
         $new = array_values(array_filter($items, fn($it) => $it['id'] > (int) $seenRaw));
         if ($new) {
-            hosting_notify($new, $config);
+            $mailed = hosting_notify($new, $config);
         }
     }
-    pset_save('hosting_seen', (string) max($maxId, (int) $seenRaw));
+    if ($mailed) {   // e-mail se nepodařilo odeslat → záznamy zůstanou nové a zkusí se to při dalším čtení
+        pset_save('hosting_seen', (string) max($maxId, (int) $seenRaw));
+    }
     pset_save('hosting_data', (string) json_encode(['at' => $now, 'server' => $config['server'], 'items' => $items], JSON_UNESCAPED_UNICODE));
     pset_save('hosting_error', '');
     return true;
@@ -155,7 +182,8 @@ function hosting_notify(array $new, array $config): bool
     }
     $lines = [];
     foreach ($new as $it) {
-        $lines[] = cz_date($it['date']) . ' – ' . $it['title'] . ' [' . hosting_label($it) . "]\n" . $it['text'] . "\n" . hosting_item_url($it, $config);
+        $lines[] = cz_date($it['date']) . ' – ' . $it['title'] . ' [' . hosting_label($it) . "]\n"
+            . ($it['kind'] === 'odstavka' ? 'Kdy: ' . hosting_when($it)['label'] . "\n" : '') . $it['text'] . "\n" . hosting_item_url($it, $config);
     }
     $out = array_filter($new, fn($it) => $it['kind'] === 'vypadek');
     $subject = ($out ? 'Hosting hlásí výpadek' : 'Hosting ohlásil odstávku') . ': ' . $new[0]['title'] . (count($new) > 1 ? ' (+' . (count($new) - 1) . ')' : '');
@@ -187,6 +215,29 @@ function hosting_current(?array $config = null, ?callable $http = null, ?int $no
     return $d;
 }
 
+/**
+ * Nezávislé měření dostupnosti otevírá web služby každých pár minut. Když jsou záznamy starší než HOSTING_TTL, jeho návštěva je obnoví –
+ * plánovač GitHubu večerní běhy často vynechá (28. 12. 2026 mezi 18:43 a 3:23 žádný), a právě večer hosting ohlašuje noční odstávky.
+ * Nečeká na to žádný člověk. Podvržené jméno prohlížeče nic nezmůže: čte se nejvýš jednou za HOSTING_TTL. Vrací true, když se čtení naplánovalo.
+ */
+function hosting_on_monitor(string $userAgent, ?int $now = null, ?callable $later = null): bool
+{
+    if (!preg_match('~\bUptimeRobot/~', $userAgent) || !function_exists('platform_enabled') || !platform_enabled()) {
+        return false;
+    }
+    $now ??= time();
+    if ((int) (hosting_data()['at'] ?? 0) >= $now - HOSTING_TTL || (int) pset('hosting_tried') >= $now - HOSTING_RETRY) {
+        return false;
+    }
+    ($later ?? 'register_shutdown_function')(function (): void {   // až po vykreslení stránky
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        hosting_current();
+    });
+    return true;
+}
+
 /** Řádek do výpisu plánovače (/cron). */
 function hosting_cron(): string
 {
@@ -199,25 +250,71 @@ function hosting_cron(): string
 }
 
 /**
- * Odstávka našeho serveru ohlášená na dnešek (hosting píše „dnes v noci“ – platí do 6. hodiny ráno dalšího dne).
- * Jen záznamy, které náš server jmenují; výpadky (už proběhly) se sem nepočítají.
+ * Kdy ohlášená odstávka bude, podle slov hostingu: ['from', 'to' (časy), 'label' (věta pro lidi)]. Hosting čas většinou jen naznačí
+ * („dnes po 23. hodině“, „dnes v noci“); hranice jsou proto odhad s rezervou a na stránkách se ukazuje jen 'label'.
  */
-function hosting_planned_now(?int $now = null): ?array
+function hosting_when(array $item): array
 {
-    $d = hosting_data();
-    if (!$d) {
-        return null;
-    }
-    $now ??= time();
-    $today = date('Y-m-d', $now);
-    $yesterday = date('Y-m-d', $now - 86400);
-    foreach ($d['items'] as $it) {
-        if (($it['rel'] ?? '') === 'ours' && ($it['kind'] ?? '') === 'odstavka'
-            && ($it['date'] === $today || ($it['date'] === $yesterday && (int) date('G', $now) < 6))) {
-            return $it;
+    $text = (string) $item['text'];
+    $day = (string) $item['date'];
+    // Výslovné pozdější datum v textu („ve čtvrtek 14. 1. 2027“) má přednost před dnem oznámení.
+    if (preg_match('~(?<![\d.])(\d{1,2})\.\s?(\d{1,2})\.(?:\s?(\d{4}))?(?![\d:])~u', $text, $d)) {
+        $y = (int) ($d[3] ?? 0) ?: (int) substr($day, 0, 4) + ((int) $d[2] < (int) substr($day, 5, 2) - 6 ? 1 : 0);
+        if (checkdate((int) $d[2], (int) $d[1], $y)) {
+            $x = sprintf('%04d-%02d-%02d', $y, $d[2], $d[1]);
+            $day = $x > $day && strtotime($x) - strtotime($day) < 60 * 86400 ? $x : $day;
         }
     }
-    return null;
+    $t = fn(int $h, int $m = 0, int $plus = 0): int => (int) strtotime($day . ' +' . $plus . ' day ' . sprintf('%02d:%02d', $h, $m));
+    $date = cz_date($day);
+    $next = cz_date(date('Y-m-d', $t(12, 0, 1)));
+    if (preg_match('~následujících\s+dn|příštích\s+dn|nejbližších\s+dn~iu', $text)) {
+        return ['from' => $t(0), 'to' => $t(6, 0, 4), 'label' => 'v nejbližších dnech od ' . $date];
+    }
+    if (preg_match('~mezi\s+(\d{1,2})[:.,](\d{2})\s+a\s+(\d{1,2})[:.,](\d{2})~iu', $text, $m) && $m[1] < 24 && $m[3] < 24 && $m[2] < 60 && $m[4] < 60) {
+        $p = (int) $m[1] < 7 && preg_match('~v\s+noci~iu', $text) ? 1 : 0;   // „dnes v noci mezi 1:00 a 3:00“ je už zítra
+        $q = $p + ((int) $m[3] < (int) $m[1] ? 1 : 0);
+        return ['from' => $t((int) $m[1], (int) $m[2], $p), 'to' => $t((int) $m[3], (int) $m[4], $q) + 3600,
+            'label' => ($p ? $next : $date) . ' mezi ' . (int) $m[1] . ':' . $m[2] . ' a ' . (int) $m[3] . ':' . $m[4]];
+    }
+    if (preg_match('~(po|před)\s+(\d{1,2})\.\s*hodin(?:ě|ou)~iu', $text, $m) && $m[2] >= 1 && $m[2] < 24) {
+        $h = (int) $m[2];
+        $before = mb_strtolower($m[1]) === 'před';
+        return ['from' => $before ? $t($h) - 7200 : $t($h), 'to' => $before ? $t($h) + 3600 : max($t($h) + 10800, $h >= 20 ? $t(6, 0, 1) : 0),
+            'label' => $date . ($before ? ' před ' . $h . '. hodinou' : ' po ' . $h . '. hodině')];
+    }
+    if (preg_match('~v\s+noci~iu', $text)) {
+        return ['from' => $t(22), 'to' => $t(6, 0, 1), 'label' => 'v noci na ' . $next];
+    }
+    return ['from' => $t(0), 'to' => $t(6, 0, 1), 'label' => $date . ', přesný čas hosting neuvedl'];
+}
+
+/**
+ * Ohlášená odstávka našeho serveru, která ještě neskončila (nejbližší), s klíčem 'when' (hosting_when), nebo null.
+ * Výpadky (už proběhly) a záznamy, které se nás jen možná týkají, se nepočítají.
+ */
+function hosting_planned(?int $now = null): ?array
+{
+    $now ??= time();
+    $best = null;
+    foreach (hosting_data()['items'] ?? [] as $it) {
+        if (($it['rel'] ?? '') !== 'ours' || ($it['kind'] ?? '') !== 'odstavka' || $it['date'] > date('Y-m-d', $now)) {
+            continue;
+        }
+        $w = hosting_when($it);
+        if ($w['to'] > $now && (!$best || $w['from'] < $best['when']['from'])) {
+            $best = $it + ['when' => $w];
+        }
+    }
+    return $best;
+}
+
+/** Totéž jen od 24 hodin před začátkem – stejně jako naše servisní okno se tehdy ukazuje pruh na všech webech. */
+function hosting_planned_now(?int $now = null): ?array
+{
+    $now ??= time();
+    $it = hosting_planned($now);
+    return $it && $it['when']['from'] - 86400 <= $now ? $it : null;
 }
 
 /** Pruh na všech webech v den ohlášené odstávky našeho serveru (HTML), nebo ''. */
@@ -227,8 +324,8 @@ function hosting_bar(?int $now = null): string
         return '';
     }
     $it = hosting_planned_now($now);
-    return $it ? '<div class="maint-bar" role="status"><strong>Odstávka serveru u hostingu ' . e(cz_date($it['date']))
-        . ':</strong> web může být dnes večer nebo v noci několik minut nedostupný.</div>' : '';
+    return $it ? '<div class="maint-bar" role="status"><strong>Odstávka serveru u hostingu:</strong> web může být '
+        . e($it['when']['label']) . ' několik minut nedostupný.</div>' : '';
 }
 
 /** Stav hlídání pro kokpit konzole: [stav (on|bad|off), věta]. */
@@ -243,9 +340,9 @@ function hosting_watch_state(?int $now = null): array
     if ($d['at'] < $now - HOSTING_STALE) {
         return ['bad', 'stránku hostingu se nedaří přečíst od ' . cz_date(date('Y-m-d', $d['at'])) . ($err !== '' ? ' – ' . mb_strtolower(mb_substr($err, 0, 1)) . mb_substr($err, 1) : '')];
     }
-    $plan = hosting_planned_now($now);
+    $plan = hosting_planned($now);
     if ($plan) {
-        return ['bad', 'na dnešek ohlášená odstávka serveru: ' . $plan['title']];
+        return ['bad', 'ohlášená odstávka serveru: ' . $plan['when']['label']];
     }
     $last = $d['items'][0] ?? null;
     $recent = $last && $last['kind'] === 'vypadek' && ($last['rel'] ?? '') === 'ours' && $last['date'] >= date('Y-m-d', $now - 86400);

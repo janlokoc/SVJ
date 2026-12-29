@@ -55,10 +55,24 @@ function uptime_pct(mixed $v): ?float
 }
 
 /**
+ * Procenta za období, ve kterém měření teprve začalo. Rozhraní počítá dobu před založením monitoru jako dostupnou a číslo
+ * tím vylepší (28. 12. 2026: 99,82 % místo 99,79 %); stejný výpadek se proto vztáhne jen k době od založení.
+ */
+function uptime_measured(?float $pct, int $from, int $to, int $created): ?float
+{
+    if ($pct === null || $created <= $from || $created >= $to) {
+        return $pct;
+    }
+    return round(max(0.0, 100 - (100 - $pct) * ($to - $from) / ($to - $created)), 3);
+}
+
+/**
  * Odpověď měření → ['ok' => bool, 'error' => string, 'monitors' => [['name', 'state' => up|down|paused|unknown, 'month', 'prev', 'd90']]].
  * Pozastavené monitory se nevypisují. Pořadí období odpovídá dotazu: custom_uptime_ranges = měsíc–minulý měsíc, custom_uptime_ratios = 90 dní.
- * Monitor založený nedávno (create_datetime): období celé před založením se ukáže jako pomlčka (měření za ně vrací 0 %),
- * u monitoru je 'since' (od kdy měří).
+ * Monitor založený nedávno (create_datetime), u něj je 'since' (od kdy měří):
+ *  - období celé před založením se ukáže jako pomlčka (měření za ně vrací 0 %),
+ *  - měsíc, ve kterém měření začalo, se přepočte jen na měřenou dobu (uptime_measured),
+ *  - 90 dní se ukáže, až když měření celých 90 dní běží.
  */
 function uptime_parse(string $json, ?int $now = null): array
 {
@@ -94,6 +108,8 @@ function uptime_parse(string $json, ?int $now = null): array
             foreach ($periods as $k => [$from, $to]) {
                 if ($created >= $to) {   // celé období je před založením monitoru – měření za ně vrací 0 %
                     $row[$k] = null;
+                } elseif ($created > $from) {
+                    $row[$k] = $k === 'd90' ? null : uptime_measured($row[$k], $from, $to, $created);
                 }
             }
             $row['since'] = $created;

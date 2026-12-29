@@ -1137,7 +1137,7 @@ document.querySelectorAll('.presence-form').forEach((form) => {
     row.dataset.mode = mode;
     row.classList.toggle('is-present', mode !== '');
     proxy.hidden = mode !== 'proxy';
-    if (phone) phone.hidden = mode !== 'self';
+    if (phone) phone.hidden = !(mode === 'self' || (mode === 'proxy' && 'grant' in form.dataset));   // zmocněnec mobilem jen s potvrzenou plnou mocí
     const data = new FormData(form); data.append('ajax', '1');
     state.textContent = 'ukládám…';
     try {
@@ -2127,7 +2127,7 @@ document.querySelectorAll('[data-bulk]').forEach((form) => {
       if (c.values.filter((v) => chipTexts.has(v)).length >= 2) return;
       const sel = document.createElement('select');
       sel.setAttribute('aria-label', c.label);
-      sel.innerHTML = '<option value="">' + c.label + ': ' + t[1] + '</option>';
+      const all = document.createElement('option'); all.value = ''; all.textContent = c.label + ': ' + t[1]; sel.appendChild(all);
       c.values.sort((a, b) => a.localeCompare(b, 'cs')).forEach((v) => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
       bar.appendChild(sel);
       filters.push([c.i, sel]);

@@ -2,6 +2,7 @@
 $vat = ['rate' => (int) ($p['vat_rate'] ?? 0)]; $vatOn = $vat['rate'] > 0; $split = vat_split((int) $p['amount'], $vat['rate']); ?>
 <div class="wrap page narrow print-doc invoice">
   <p class="no-print"><a class="btn btn-small btn-ghost" href="<?= e($backUrl) ?>">← Zpět</a> <button class="btn btn-small" type="button" data-print>Vytisknout nebo uložit jako PDF</button></p>
+  <?php if (!$paid && !$credit && ($p['tenant'] ?? '') !== '' && defined('TENANT') && TENANT === $p['tenant'] && ($mt = tenant_row(TENANT)) && ($missing = invoice_missing($mt))): ?><div class="callout no-print">U odběratele chybí <?= e(implode(' a ', $missing)) ?>. <a href="<?= url('/admin/nastaveni') ?>">Doplňte údaje domu</a>, na doklad se propíšou samy.</div><?php endif ?>
   <header class="invoice-head">
     <h1><?= $credit ? ($vatOn ? 'Opravný daňový doklad č. ' : 'Opravný doklad č. ') . e($p['storno_no']) : ($paid ? ($vatOn ? 'Faktura – daňový doklad č. ' : 'Faktura č. ') . e($p['invoice_no']) : 'Zálohová faktura č. ' . e($p['vs'])) ?></h1>
     <p><?= $credit ? 'Opravný doklad k faktuře č. ' . e($p['invoice_no']) . ' ze dne ' . cz_date(substr((string) $p['paid_at'], 0, 10)) . '. ' . e($d['parties']['note'] ?? '') : ($paid ? e($d['parties']['note'] ?? '') : 'Výzva k platbě – není daňovým dokladem.') ?></p>

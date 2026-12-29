@@ -22,7 +22,8 @@ $dt = fn(string $v) => $v !== '' ? str_replace(' ', 'T', $v) : ''; ?>
   <?php $host = function_exists('hosting_current') ? hosting_current() : null; $hostErr = function_exists('hosting_data') ? pset('hosting_error') : ''; ?>
   <section class="card" id="hosting">
     <h2>Odstávky a výpadky hostingu</h2>
-    <p>Web si několikrát denně čte <a href="<?= e(hosting_config()['url']) ?>" rel="noopener noreferrer" target="_blank">stránku hostingu Odstávky a výpadky</a> a vybírá záznamy pro náš server <strong><?= e(hosting_config()['server']) ?></strong>. O každém novém Vám pošle e-mail na kontaktní adresu služby. Odstávku našeho serveru ukáže ten den pruhem na všech webech a na stránce Stav služby.</p>
+    <p>Web si přibližně každou hodinu čte <a href="<?= e(hosting_config()['url']) ?>" rel="noopener noreferrer" target="_blank">stránku hostingu Odstávky a výpadky</a> a vybírá záznamy pro náš server <strong><?= e(hosting_config()['server']) ?></strong>. O každém novém Vám pošle e-mail na kontaktní adresu služby. Odstávku našeho serveru ukáže pruhem na všech webech a na stránce Stav služby hned vedle servisního okna.</p>
+    <?php if ($hostPlan = hosting_planned()): ?><p class="callout"><strong>Ohlášená odstávka serveru <?= e($hostPlan['when']['label']) ?>.</strong> Na webech to návštěvníkům říká pruh, nic dělat nemusíte.</p><?php endif ?>
     <?php if ($hostErr !== ''): ?><p class="callout"><?= e($hostErr) ?></p><?php endif ?>
     <?php if ($host && $host['items']): ?>
     <ul><?php foreach (array_slice($host['items'], 0, 8) as $it): ?><li><strong><?= e(cz_date((string) $it['date'])) ?></strong> – <a href="<?= e(hosting_item_url($it)) ?>" rel="noopener noreferrer" target="_blank"><?= e((string) $it['title']) ?></a> <span class="tag"><?= e(hosting_label($it)) ?></span><br><small class="muted"><?= e((string) $it['text']) ?></small></li><?php endforeach ?></ul>

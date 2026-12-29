@@ -14,6 +14,7 @@
 <h2>3. Vlastník se připojí</h2>
 <p>V den konání vlastník na stránce termínu klikne <strong>Připojit se online</strong> a potvrdí. Web ho zapíše do prezence za všechny jeho jednotky (kromě těch, které už jsou na místě osobně nebo přes zmocněnce) a uloží čas, IP adresu a způsob ověření. Videohovor se otevře v nové kartě; stránka na webu zůstane otevřená kvůli hlasování.</p>
 <?= help_fig('shrom-online-3-pripojeni.jpg', 'Pohled vlastníka: přítomen online, odkaz na videohovor.') ?>
+<p>Zmocněnec se může připojit a hlasovat za zastoupenou jednotku, když jste jeho plnou moc předem potvrdili, viz <a href="<?= url('/admin/napoveda/hlasovani-v-zastoupeni') ?>">Hlasování v zastoupení</a>.</p>
 <p>Když vlastník odchází dřív, klikne <strong>Odcházím</strong> – jeho podíly se přestanou počítat do přítomných. Vrátit se může stejným tlačítkem.</p>
 
 <h2>4. Prezence: na místě i online dohromady</h2>

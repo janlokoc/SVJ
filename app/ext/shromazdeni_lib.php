@@ -110,6 +110,20 @@ function assembly_event_path(int $eventId): string
 {
     return (assembly_is($eventId) ? '/shromazdeni/' : '/terminy/') . $eventId;
 }
+/**
+ * Shromáždění, na které zve aktualita: nadpis mluví o shromáždění, žádné už mezitím neproběhlo a nejbližší je nejvýš 120 dní
+ * po zveřejnění. Pod textem pak je rovnou tlačítko na program a potvrzení účasti – dřív čtenář musel shromáždění hledat v menu (12/2026).
+ */
+function post_assembly(array $post): ?array
+{
+    $from = substr((string) ($post['published_at'] ?? ''), 0, 10);
+    if (!valid_date($from) || !preg_match('/pozvánk.*shromážděn|svolá.*shromážděn|shromážděn.*svolá/iu', (string) ($post['title'] ?? ''))) {
+        return null;
+    }
+    assembly_ready();
+    $ev = one('SELECT * FROM events WHERE kind = ? AND event_date >= ? ORDER BY event_date, id LIMIT 1', [ASSEMBLY_KIND, $from]);
+    return $ev && $ev['event_date'] >= date('Y-m-d') && $ev['event_date'] <= date('Y-m-d', strtotime($from . ' +120 days')) ? $ev : null;
+}
 /** Nastaví druh termínu (shromáždění / běžný termín). */
 function assembly_set_kind(int $eventId, bool $assembly): void
 {
@@ -643,7 +657,7 @@ function card_groups_reset(): ?string
 
 // ---------- V sále: kdo hlasuje mobilem ----------
 
-/** Jednotky přítomné osobně, které v sále hlasují mobilem: unit_id => true. */
+/** Jednotky v sále, které hlasují na webu: osobně přítomní mobilem a zmocněnci s potvrzenou plnou mocí (i připojení online): unit_id => true. */
 function inroom_phone_units(int $eventId): array
 {
     assembly_ready();
@@ -652,7 +666,7 @@ function inroom_phone_units(int $eventId): array
         WHERE i.event_id = ? AND i.via = 'phone'", [$eventId]) as $r) {
         $out[(int) $r['unit_id']] = true;
     }
-    return $out;
+    return $out + grant_phone_units($eventId);
 }
 /** Zapíše, zda osobně přítomná jednotka hlasuje mobilem (jinak kartou). */
 function inroom_set(int $eventId, int $unitId, bool $phone): void
@@ -664,13 +678,13 @@ function inroom_set(int $eventId, int $unitId, bool $phone): void
         q('DELETE FROM meeting_inroom WHERE event_id = ? AND unit_id = ?', [$eventId, $unitId]);
     }
 }
-/** Jednotky vlastníka, za které teď v sále hlasuje mobilem. */
+/** Jednotky vlastníka, za které teď v sále hlasuje mobilem (ne ty, které právě zastupuje zmocněnec). */
 function inroom_my_units(int $eventId, array $user): array
 {
     if (($user['kind'] ?? '') !== 'owner') {
         return [];
     }
-    $phone = inroom_phone_units($eventId);
+    $phone = array_diff_key(inroom_phone_units($eventId), grant_phone_units($eventId));
     return array_values(array_filter(unit_vote_ids(user_unit_ids((int) $user['id'])), fn($id) => isset($phone[$id])));
 }
 /** Hlas vlastníka, který v sále hlasuje mobilem (za všechny své jednotky hlasující mobilem). Vrací text chyby, nebo null. */
@@ -716,14 +730,14 @@ function inroom_my_votes(int $eventId, array $user): array
 function inroom_signature(int $eventId, array $user): string
 {
     $live = array_map(fn($m) => $m['id'] . ':' . $m['closes_at'], hybrid_live_motions($eventId));
-    return substr(hash('sha256', json_encode([$live, inroom_my_units($eventId, $user), inroom_my_votes($eventId, $user)])), 0, 16);
+    return substr(hash('sha256', json_encode([$live, inroom_my_units($eventId, $user), inroom_my_votes($eventId, $user), grant_present_units($eventId, (int) $user['id']), grant_my_votes($eventId, (int) $user['id'])])), 0, 16);
 }
 /** Průběh hlasování mobilem u návrhu: kolik jednotek hlasujících mobilem už hlasovalo. */
 function inroom_progress(int $eventId, int $motionId): array
 {
     hybrid_ready();
-    $phone = array_keys(inroom_phone_units($eventId));
-    $voted = $phone ? (int) val("SELECT COUNT(*) FROM meeting_votes WHERE motion_id = ? AND method = 'phone' AND unit_id IN (" . implode(',', array_map('intval', $phone)) . ')', [$motionId]) : 0;
+    $phone = array_keys(array_diff_key(inroom_phone_units($eventId), grant_remote_units($eventId)));   // zmocněnci online patří k online hlasování
+    $voted = $phone ? (int) val("SELECT COUNT(*) FROM meeting_votes WHERE motion_id = ? AND method IN ('phone', 'grant') AND unit_id IN (" . implode(',', array_map('intval', $phone)) . ')', [$motionId]) : 0;
     return ['phone' => count($phone), 'voted' => $voted];
 }
 
@@ -922,7 +936,7 @@ function assembly_voting_action(int $eventId, int $motionId, string $do, array $
 function assembly_method_split(array $res): string
 {
     $by = $res['byMode'] ?? null;
-    if (!$by || (!isset($by['cards']) && !isset($by['phone']))) {
+    if (!$by || (!isset($by['cards']) && !isset($by['phone']) && !isset($by['grant']))) {
         return '';
     }
     $part = fn(array $c) => 'pro ' . (int) ($c['yes'] ?? 0) . ', proti ' . (int) ($c['no'] ?? 0) . ', zdrželo se ' . (int) ($c['abstain'] ?? 0);
@@ -935,6 +949,9 @@ function assembly_method_split(array $res): string
     }
     if (isset($by['phone'])) {
         $out[] = 'mobilem v sále ' . $part($by['phone']);
+    }
+    if (isset($by['grant'])) {
+        $out[] = 'zmocněnci ze svého účtu ' . $part($by['grant']);
     }
     if (array_sum(array_map('intval', $by['online'] ?? [])) > 0) {
         $out[] = 'online ' . $part($by['online']);
@@ -978,7 +995,8 @@ function assembly_resident_box(array $ev): void
         return;
     }
     $eventId = (int) $ev['id'];
-    $phoneUnits = $ev['event_date'] === date('Y-m-d') ? inroom_my_units($eventId, $u) : [];
+    grant_event_note($ev, $u);
+    $phoneUnits = $ev['event_date'] === date('Y-m-d') ? array_merge(inroom_my_units($eventId, $u), array_values(array_diff(grant_present_units($eventId, (int) $u['id']), array_keys(grant_remote_units($eventId))))) : [];
     $results = assembly_results($eventId);
     $minutes = assembly_minutes_docs($eventId);
     require __DIR__ . '/../views/ext/shromazdeni/_resident_box.php';

@@ -1,3 +1,4 @@
+<?php $represents ??= []; ?>
 <div class="wrap page narrow">
   <header class="page-head">
   <p class="crumbs"><a href="<?= url('/hlasovani') ?>">← Hlasování</a></p>
@@ -9,14 +10,16 @@
   <?php require __DIR__ . '/_errors.php'; ?>
 
   <?php if ($poll['online'] && $state === 'open'): ?>
-    <?php if (!$mine): ?><p class="note">Hlasuje vlastník za svou jednotku. K Vašemu účtu není přiřazena jednotka, nebo nejste vedeni jako vlastník – obraťte se na výbor.</p><?php endif ?>
+    <?php if (viewer_is_tenant() && !$represents): ?><p class="note">Hlasují vlastníci bytů. Jako nájemník hlasovat nemůžete, výsledky tu ale po skončení uvidíte.</p>
+    <?php elseif (!$mine && !$represents): ?><p class="note">Hlasuje vlastník za svou jednotku. K Vašemu účtu není přiřazena jednotka, nebo nejste vedeni jako vlastník – obraťte se na výbor.</p><?php if ($flatFor = start_own_flat()): ?><p><a class="btn btn-small" href="<?= url('/admin/uzivatele/' . $flatFor) ?>?byt=1">Přiřadit svůj byt k účtu</a></p><?php endif ?><?php endif ?>
     <?php /* Úvodní stránka odkazuje rovnou sem (#hlasovat): kotva je u první jednotky, za kterou ještě nikdo nehlasoval.
       Bez potvrzovacího okna: volby jsou vidět a upozornění, že hlas nejde změnit, je přímo u tlačítka (12/2026). */
       $pollAnchor = false;
-      foreach ($mine as $un): $voted = $myVotes[$un['id']] ?? null; $anchorHere = !$voted && !$pollAnchor; $pollAnchor = $pollAnchor || $anchorHere; ?>
+      foreach (array_merge($mine, $represents) as $un): $voted = $myVotes[$un['id']] ?? null; $forOther = in_array($un, $represents, true); $anchorHere = !$voted && !$pollAnchor; $pollAnchor = $pollAnchor || $anchorHere; ?>
       <form method="post" action="<?= url('/hlasovani/' . $poll['id']) ?>" class="card form poll-form"<?= $anchorHere ? ' id="hlasovat"' : '' ?>>
         <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $un['id'] ?>">
         <h2><?= function_exists('obor') && obor() !== '' ? 'Člen' : 'Jednotka' ?> <?= e(unit_name($un)) ?></h2>
+        <?php if ($forOther): ?><p class="grant-tag">Hlasujete v zastoupení, na základě plné moci.</p><?php endif ?>
         <?php if ($voted): ?>
           <p><span class="status status-done">Odhlasováno</span> <?= cz_datetime(reset($voted)['voted_at']) ?><?= reset($voted)['voter'] ? ' · ' . e(reset($voted)['voter']) : '' ?></p>
           <ol class="poll-items"><?php foreach ($items as $it): ?><li><?= e($it['question']) ?> — <strong><?= CHOICES[$voted[$it['id']]['choice'] ?? ''] ?? 'bez hlasu' ?></strong></li><?php endforeach ?></ol>
@@ -34,6 +37,7 @@
           <button class="btn btn-big" type="submit">Odeslat hlas za jednotku <?= e(unit_name($un)) ?></button>
         <?php endif ?>
       </form>
+      <?php if (!$voted && !$forOther && grant_poll_ok($poll)) { $grant = grant_get('poll', (int) $poll['id'], (int) $un['id']); require __DIR__ . '/ext/zmocneni/_poll_owner.php'; } ?>
     <?php endforeach ?>
   <?php elseif ($mine && isset($myVotes)): ?>
     <?php foreach ($mine as $un): if (empty($myVotes[$un['id']])) continue; ?>

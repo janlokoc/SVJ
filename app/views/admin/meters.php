@@ -79,7 +79,7 @@ $prevName = month_label($prev); ?>
     <?php if ($apiUrl): ?>
       <p><strong>Adresa:</strong> <code><?= e($apiBase) ?></code></p>
       <p><strong>Klíč</strong> (předejte ho firmě bezpečně, ne ve stejném e-mailu jako adresu – třeba telefonicky nebo SMS):</p>
-      <p><input type="text" class="join-url" value="<?= e($apiToken) ?>" readonly data-select-all aria-label="Klíč pro příjem dat"></p>
+      <p><?php if (is_audit()): ?>Klíč vidí jen správce webu.<?php else: ?><input type="text" class="join-url" value="<?= e($apiToken) ?>" readonly data-select-all aria-label="Klíč pro příjem dat"><?php endif ?></p>
       <details><summary>Technický popis pro odečtovou firmu</summary>
         <p>Požadavek <code>POST</code> na adresu výše s hlavičkou <code>Authorization: Bearer &lt;klíč&gt;</code> (nebo <code>X-Api-Key: &lt;klíč&gt;</code>) a tělem CSV (<code>Content-Type: text/csv</code>) nebo JSON (<code>application/json</code>):</p>
         <pre class="code-sample">[{"unit": "A/2", "meter_no": "TV-123456", "kind": "tv", "amount": 41.27, "date": "2027-01-31"}]</pre>

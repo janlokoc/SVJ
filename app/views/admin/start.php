@@ -77,9 +77,9 @@ $stepCard = function (array $s) { ?>
   <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; $open = !$st['launched'] && ($ph['key'] === $st['current'] || $ph['key'] === ($focus ?? '')); ?>
   <details class="card st-phase<?= $ph['done'] ? ' is-done' : '' ?>"<?= $open ? ' open' : '' ?> id="faze-<?= e($ph['key']) ?>">
     <summary><span class="st-num"><?= $ph['done'] ? '✓' : $i ?></span> <?= e($ph['label']) ?>
-      <small class="muted"><?= $ph['done'] ? implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps']))) : ($open ? '' : 'čeká') ?></small></summary>
+      <small class="muted"><?= $ph['done'] ? e(implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps'])))) : ($open ? '' : 'čeká') ?></small></summary>
     <?php if ($ph['key'] === 'spustit' && !$st['launched'] && $st['blocking']): ?>
-      <p class="st-problem">Před oznámením ještě chybí: <?= e(implode(', ', array_map(fn($s) => $s['title'], $st['blocking']))) ?>. Oznámit web můžete i tak – ale sousedé uvidí neúplný web<?= in_array('email', array_column($st['blocking'], 'key'), true) ? ', a dokud nepotvrdíte e-mail, uvidí jen „Web se připravuje“' : '' ?>.</p>
+      <p class="st-problem">Před oznámením ještě chybí: <?= e(implode(', ', array_map(fn($s) => $s['title'], $st['blocking']))) ?>. Oznámit web můžete i tak – ale sousedům na webu bude tato část chybět<?= in_array('email', array_column($st['blocking'], 'key'), true) ? ', a dokud nepotvrdíte e-mail, uvidí jen „Web se připravuje“' : '' ?>.</p>
     <?php endif ?>
     <ul class="st-steps"><?php foreach ($ph['steps'] as $s) { $stepCard($s); } ?></ul>
     <?php if ($ph['key'] === 'spustit'): ?><p class="hint">Plakát s QR kódem do vchodu: <a href="<?= url('/admin/plakat') ?>">Vývěska a plakát</a>.</p><?php endif ?>
@@ -90,10 +90,12 @@ $stepCard = function (array $s) { ?>
   <section class="card">
     <h2>Volitelně, až budete mít chvíli</h2>
     <ul class="st-later">
+      <?php if ($flatFor = start_own_flat()): ?><li><a href="<?= url('/admin/uzivatele/' . $flatFor) ?>?byt=1">Váš byt</a> – máte v domě byt? Přiřaďte si ho k účtu, jinak nemůžete na webu hlasovat jako vlastník.</li><?php endif ?>
       <li><a href="<?= url('/muj-ucet#overeni') ?>">Dvoufázové ověření správce webu</a> – ochrana účtu, který vidí údaje všech obyvatel.</li>
       <li><a href="<?= url('/admin/uzivatele') ?>">Druhý správce webu</a> – zástup při dovolené nebo nemoci.</li>
       <li><a href="<?= url('/admin/nastaveni') ?>">Vzhled a logo</a> – barva webu a logo domu.</li>
       <li><a href="<?= url('/admin/revize') ?>">Revize a kontroly</a> – web připomene termíny předem.</li>
+      <?= edition_trial_link('<li>', ' – bez platby a bez závazku.</li>') ?>
     </ul>
     <p><a class="btn" href="<?= url('/admin') ?>">Přejít na přehled</a></p>
   </section>

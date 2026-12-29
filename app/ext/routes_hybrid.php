@@ -86,9 +86,10 @@ $route('GET', '/terminy/(\d+)/online', function (int $id) {
     $h = hybrid_remote($id) ?? not_found();
     $online = hybrid_is_online($id, $u);
     $myUnits = array_map(fn($un) => (int) $un['id'], hybrid_user_units($u));
-    $since = $online && $myUnits ? (string) val("SELECT MIN(joined_at) FROM hybrid_attendance WHERE event_id = ? AND left_at = '' AND unit_id IN (" . implode(',', $myUnits) . ')', [$id]) : '';
+    $grants = $online ? array_values(array_intersect(grant_present_units($id, (int) $u['id']), array_keys(grant_remote_units($id)))) : grant_joinable_units($id, (int) $u['id']);   // zastoupené jednotky
+    $since = $online ? (string) val("SELECT MIN(joined_at) FROM hybrid_attendance WHERE event_id = ? AND left_at = '' AND unit_id IN (" . (implode(',', array_merge($myUnits, $grants)) ?: '0') . ')', [$id]) : '';
     render('ext/hybrid/owner', ['title' => 'Shromáždění online', 'ev' => $ev, 'h' => $h, 'online' => $online, 'error' => $online ? null : hybrid_join_error($id, $u),
-        'units' => hybrid_user_units($u), 'modes' => hybrid_user_modes($id, $u), 'since' => $since, 'motions' => $online ? hybrid_live_motions($id) : [],
+        'units' => hybrid_user_units($u), 'grantUnits' => grant_units_rows($grants), 'grantVotes' => grant_my_votes($id, (int) $u['id']), 'modes' => hybrid_user_modes($id, $u), 'since' => $since, 'motions' => $online ? hybrid_live_motions($id) : [],
         'myVotes' => hybrid_my_votes($id, $u), 'codeStep' => hybrid_code_pending($id, $u), 'sig' => $online ? hybrid_owner_signature($id, $u) : '']);
 });
 $route('POST', '/terminy/(\d+)/online', function (int $id) {
@@ -129,6 +130,11 @@ $route('POST', '/terminy/(\d+)/online', function (int $id) {
     if ($do === 'more-time') {
         $err = hybrid_more_time($id, (int) post('motion_id'), $u);
         $err ? flash($err, 'error') : flash('Výbor uvidí, že potřebujete víc času. O prodloužení rozhoduje předsedající.');
+        redirect($back . '#m' . (int) post('motion_id'));
+    }
+    if ($do === 'grant-vote') {
+        $err = grant_vote($id, (int) post('motion_id'), $u, (int) post('grant_unit'), post('choice'));
+        $err ? flash($err, 'error') : flash('Hlas je zaznamenaný: ' . mb_strtolower(MOTION_CHOICES[post('choice')]) . '.');
         redirect($back . '#m' . (int) post('motion_id'));
     }
     if ($do === 'vote') {

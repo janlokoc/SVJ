@@ -203,7 +203,7 @@ $route('POST', '/admin/uzivatele/zadosti/(\d+)', function (int $id) {
         if (!$sent) {
             $_SESSION['admin_invite_link'] = ['name' => $r['name'], 'link' => $link];
         }
-        $msg = 'Účet pro ' . $r['email'] . ' je založený a přiřazený k jednotce ' . $unitName . '.' . ($sent ? ' Přišel mu e-mail s odkazem na nastavení hesla.' : '');
+        $msg = 'Účet pro ' . $r['email'] . ' je založený a přiřazený k jednotce ' . $unitName . '.' . ($sent ? ' Odeslali jsme e-mail s odkazem na nastavení hesla.' : '');
     }
     q("UPDATE unit_requests SET status = 'approved', decided_at = ?, decided_by = ?, user_id = ? WHERE id = ?", [date('Y-m-d H:i:s'), $me['id'], $userId, $id]);
     audit('join_approved', $r['email'] . ' · ' . $unitName . ' · ' . KINDS[$r['kind']]);

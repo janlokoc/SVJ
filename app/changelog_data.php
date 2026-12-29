@@ -12,14 +12,45 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.29.2', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+    ['version' => '2026.12.29.5', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
         ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
         ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
         ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
     ]],
-    ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Korespondenční adresy vlastníků', 'image' => ['novinky/korespondencni-adresy.jpg', 'Přehled vlastníků: kolik jich nemá korespondenční adresu a kam komu psát.'], 'items' => [
+    ['version' => '2026.12.29.4', 'date' => '2026-12-29', 'title' => 'Zmocněnec hlasuje ze svého účtu', 'image' => ['help/zastoupeni-4-shromazdeni.jpg', 'Zmocněnec na shromáždění online: vlastní hlas a zvlášť hlas za zastoupenou jednotku.'], 'items' => [
+        ['new', 'Koho vlastník zmocní, ten za něj hlasuje na webu ze svého účtu: mobilem v sále, na shromáždění online i mimo zasedání. Nejdřív výbor plnou moc zkontroluje a potvrdí. Za každou zastoupenou jednotku se hlasuje zvlášť.'],
+        ['new', 'U hlasování mimo zasedání web vlastníkovi plnou moc vyplní a podepsanou ji uloží k hlasování. Zapsat jde i papírový lístek, který podepsal zmocněnec.'],
+        ['fix', 'Protokol hlasování uvádí jméno zmocněnce. Zápis upozorní, když u zastoupené jednotky plná moc chybí.'],
+    ]],
+    ['version' => '2026.12.29.3', 'date' => '2026-12-29', 'title' => 'Snazší web pro sousedy na telefonu', 'items' => [
+        ['fix', 'Kdo má v domě víc bytů a hlasoval jen za jeden, toho web na druhý neupozornil. Teď výzva zmizí, až odpoví za všechny. Platí to i pro účast na shromáždění.'],
+        ['fix', 'Po zapsání zmocněnce a potvrzení na klávesnici telefonu se mohlo uložit „Přijdu osobně“. Teď se uloží zastoupení.'],
+        ['fix', 'Kdo znovu otevře pozvánku z e-mailu, dostane tlačítko pro přihlášení a pro nový odkaz. Dřív ho web poslal za výborem.'],
+        ['fix', 'Nájemníkům web nepřipomíná účast na shromáždění, kterou potvrdit nemohou.'],
+        ['fix', 'Hlasovací lístek má na telefonu větší volby a z pozvánky v Aktualitách vede tlačítko rovnou na potvrzení účasti.'],
+    ]],
+    ['version' => '2026.12.29.2', 'date' => '2026-12-29', 'title' => 'Snazší začátek a placení', 'items' => [
+        ['fix', 'Po objednání edice přijdou údaje k platbě a odkaz na zálohovou fakturu i e-mailem. Dřív byly jen na obrazovce.'],
+        ['fix', 'Kdo si edici zkouší a zaplatí dřív, o zbývající dny zdarma nepřijde. Zaplacený rok začne až po konci zkoušky.'],
+        ['fix', 'Na telefonu si QR kód pro platbu za web uložíte jedním tlačítkem a načtete ho v aplikaci banky.'],
+        ['fix', 'Krok Základní dokumenty při spuštění webu vedl na stránku, která stanovy odmítla. Teď vede tam, kde mají stanovy, domovní řád i zápis své místo.'],
+        ['fix', 'Když soused odpoví na e-mail z webu, odpověď dostane správce webu domu. Dřív skončila ve schránce služby.'],
+        ['fix', 'Správce webu, který v domě také bydlí, najde u hlasování tlačítko, kterým si k účtu přiřadí svůj byt a může hlasovat.'],
+    ]],
+    ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'title' => 'Stažení údajů na žádost člověka', 'items' => [
+        ['fix', 'Soubor s údaji člověka, který výbor stahuje na jeho žádost, má jen to, co výbor k vyřízení potřebuje. Úplný soubor si každý stáhne sám ve svém účtu.'],
+        ['fix', 'Kontrolní komise údaje jednotlivých lidí nestahuje, vyřizuje je jen správce webu.'],
+    ]],
+    ['version' => '2026.12.28.10', 'date' => '2026-12-28', 'title' => 'Odstávky hostingu vedle servisního okna', 'items' => [
+        ['fix', 'Některé noční odstávky serveru web neukázal, protože je hosting ohlásil hromadně pro víc serverů. Teď je pozná a předem na ně upozorní pruhem na všech stránkách.'],
+        ['fix', 'Stránka Stav služby uvádí ohlášenou odstávku hostingu hned v části Servisní okno, i s tím, kdy bude.'],
+    ]],
+    ['version' => '2026.12.28.9', 'date' => '2026-12-28', 'title' => 'Přesnější čísla na stránce Stav služby', 'items' => [
+        ['fix', 'Dostupnost měříme od 4. 12. 2026, ale stránka Stav služby počítala i dny předtím, a proto ukazovala o něco lepší čísla. Teď počítá jen dobu, kdy měření opravdu běželo. Údaj za 90 dní se objeví, až bude měření 90 dní běžet.'],
+    ]],
+    ['version' => '2026.12.28.8', 'date' => '2026-12-28', 'title' => 'Korespondenční adresy vlastníků', 'image' => ['novinky/korespondencni-adresy.jpg', 'Přehled vlastníků: kolik jich nemá korespondenční adresu a kam komu psát.'], 'items' => [
         ['new', 'V katastru bývá trvalá adresa, na které vlastník nemusí bydlet. Vlastník teď na webu zadá, kam mu má výbor psát, a import z katastru ji nepřepíše.'],
         ['new', 'Výbor vidí, kolika vlastníkům korespondenční adresa chybí. Zeptá se jich e-mailem jedním tlačítkem, nebo adresu zapíše sám.'],
     ]],

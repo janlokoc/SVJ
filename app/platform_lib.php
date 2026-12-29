@@ -1685,7 +1685,7 @@ function platform_mail(string $to, string $subject, string $text, ?string $reply
     // Odpovědi na e-maily služby chodí na kontaktní adresu provozovatele, ne do schránky odesílatele
     // (u odpovědí na hlášení na schránku pro odpovědi, je-li zapnutá – app/ext/inbound_lib.php).
     return send_mail($to, $subject, $text . "\n\n" . pset('service_name') . "\n" . platform_url() . "\n", null, pset('mail_from'), pset('service_name'),
-        $replyTo ?? (filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : null));
+        $replyTo ?? (filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : pset('mail_from')));
 }
 function ascii_text(string $s): string
 {
@@ -1858,6 +1858,13 @@ function billing_credit(array $t, string $edition): int
     $left = max(0, (int) round((strtotime($p['period_to']) - strtotime(date('Y-m-d'))) / 86400));
     return (int) floor((int) $p['amount'] * min($left, $total) / $total);
 }
+/** Odkaz „Vyzkoušet Standard 60 dní zdarma“ (Přehled a stránka po oznámení webu); '' když zkouška nejde spustit, platí ji správcovská firma, nebo v aplikaci. */
+function edition_trial_link(string $before = '', string $after = ''): string
+{
+    $t = plan_managed() ? plan_tenant() : null;
+    return $t && !billing_by_partner($t) && !edition_trial_problem($t, 'standard')
+        ? shop_link(url('/admin/predplatne') . '#edice', 'Vyzkoušet edici Standard na ' . PLAN_TRIAL_DAYS . ' dní zdarma', $before, $after) : '';
+}
 /**
  * Zkouška edice na PLAN_TRIAL_DAYS dní: jednou za web, jen vyšší edice, než web má. Nic se neplatí a po skončení se web
  * sám vrátí do své edice – nic se neprodlužuje ani neobjednává. Vrací chybu, nebo null.
@@ -1942,7 +1949,7 @@ function billing_order_confirm(array $t, string $edition, bool $renew = false): 
     if (vat_payer()) {
         $out .= ' Na faktuře se k ceně připočte DPH ' . vat_rate_now() . "\u{a0}%.";
     }
-    return $out . ' Vytvoří se objednávka s údaji k platbě; edice se zapne po připsání platby.';
+    return $out . ' Údaje k platbě uvidíte hned a pošleme je i e-mailem. ' . billing_start_text($t, $edition);
 }
 /** Výzva k platbě za edici na rok; variabilní symbol páruje platbu na účtu. Nahlášenou platbu už nemění. */
 function billing_order(array $t, string $edition): ?array
@@ -1968,6 +1975,65 @@ function billing_order(array $t, string $edition): ?array
     $id = (int) platform_db()->lastInsertId();
     pq('UPDATE payments SET vs = ? WHERE id = ?', [date('y') . sprintf('%06d', $id), $id]);
     return pq('SELECT * FROM payments WHERE id = ?', [$id])->fetch();
+}
+/**
+ * Zaplacený rok edice, kterou si dům právě zkouší, začne až po konci zkoušky – kdo zaplatí dřív, o dny zdarma nepřijde
+ * (12/2026). Vrací poslední den zkoušky, nebo '' (zkouška neběží, je jiné edice, nebo je edice už zaplacená).
+ */
+function billing_trial_until(array $t, string $edition): string
+{
+    $today = date('Y-m-d');
+    $trial = in_array($t['trial_plan'] ?? '', ['standard', 'premium'], true) ? $t['trial_plan'] : 'standard';
+    return ($t['trial_ends'] ?? '') >= $today && $trial === $edition && ($t['paid_until'] ?? '') < $today ? (string) $t['trial_ends'] : '';
+}
+/** Kdy se objednaná edice zapne a odkdy běží zaplacený rok (dialog, hláška po objednání, karta Platba i e-mail). */
+function billing_start_text(array $t, string $edition): string
+{
+    $trial = billing_trial_until($t, $edition);
+    return $trial !== '' ? 'Edici už máte zapnutou na zkoušku a poběží bez přerušení. Zaplacený rok začne až ' . cz_date(date('Y-m-d', strtotime($trial . ' +1 day'))) . ', po konci zkoušky.'
+        : 'Edice se zapne po připsání platby.';
+}
+/** Co na faktuře chybí o domě (sídlo, IČO); [] = nic. Účetní dokladu bez nich nemusí přijmout. */
+function invoice_missing(array $t): array
+{
+    $c = invoice_parties($t)['customer'];
+    return array_values(array_filter([trim((string) $c['address']) === '' ? 'sídlo' : '', trim((string) $c['ico']) === '' ? 'IČO' : '']));
+}
+/**
+ * E-maily po objednání edice (12/2026): domu platební údaje a odkaz na zálohovou fakturu – platí často někdo jiný, než kdo objednal,
+ * a dřív je web ukázal jen na obrazovce. Provozovateli zpráva, že má čekat platbu.
+ */
+function billing_order_mails(array $t, array $p, string $orderedBy = ''): void
+{
+    $edition = EDITIONS[$p['item']] ?? '';
+    $due = invoice_view($p)['due'] ?? '';
+    $missing = invoice_missing($t);
+    $text = "Dobrý den,\n\nděkujeme za objednávku edice " . $edition . ' na 1 rok pro web ' . $t['name'] . ".\n\n";
+    if (cz_iban(pset('account'))) {
+        $text .= 'K úhradě: ' . pay_money($p) . strip_tags(pay_vat_hint($p)) . "\nČíslo účtu: " . pset('account') . "\nVariabilní symbol: " . $p['vs'] . (pset('recipient') !== '' ? "\nPříjemce: " . pset('recipient') : '')
+            . ($due !== '' ? "\nSplatnost: " . cz_date($due) : '') . "\n\n";
+    } else {
+        $text .= 'K úhradě: ' . pay_money($p) . ', variabilní symbol ' . $p['vs'] . ". Číslo účtu Vám pošleme.\n\n";
+    }
+    $text .= 'Zálohová faktura' . (cz_iban(pset('account')) ? ' s QR kódem' : '') . ' je po přihlášení zde: ' . tenant_url($t, '/admin/predplatne/doklad/' . $p['id'])
+        . "\nPlatí-li za dům účetní nebo správce, stačí jim tento e-mail přeposlat.\n\n" . billing_start_text($t, (string) $p['item']) . ' Platbu Vám potvrdíme e-mailem a fakturu pak najdete v administraci.'
+        . ($missing ? "\n\nNa faktuře zatím chybí " . implode(' a ', $missing) . ' společenství. Doplňte je prosím před zaplacením: ' . tenant_url($t, '/admin/nastaveni') : '') . "\n\nDěkujeme.";
+    foreach (array_unique(array_filter([$t['owner_email'], $orderedBy], fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))) as $to) {
+        platform_mail((string) $to, 'Zálohová faktura č. ' . $p['vs'] . ' – edice ' . $edition . ', ' . $t['name'], $text);
+    }
+    if (pset('contact_email') !== '') {
+        platform_mail(pset('contact_email'), 'Nová objednávka: ' . $edition . ' – ' . $t['name'], 'Web ' . $t['name'] . ' (' . $t['slug'] . ') objednal edici ' . $edition . ' na 1 rok za ' . pay_money($p)
+            . ', variabilní symbol ' . $p['vs'] . ".\nAž platba dorazí na účet, potvrďte ji: " . platform_url('/sprava/platby'));
+    }
+}
+/** Dům nahlásil odeslanou platbu: stav a e-mail provozovateli, ať potvrzení nečeká, až se podívá do konzole. Volají všechny druhy plateb. */
+function payment_claim(array $p, string $who): void
+{
+    pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $p['id']]);
+    if (pset('contact_email') !== '') {
+        platform_mail(pset('contact_email'), 'Nahlášená platba – ' . $who, $who . ' nahlásil(a) odeslanou platbu ' . pay_money($p) . ', variabilní symbol ' . $p['vs']
+            . ".\nAž dorazí na účet, potvrďte ji: " . platform_url('/sprava/platby'));
+    }
 }
 /** Potvrzení přijaté platby: prodlouží předplatné o zaplacené období (od konce dosavadního, po splatnosti ode dneška). */
 function billing_confirm(array $p, string $by): ?array
@@ -2052,7 +2118,8 @@ function billing_confirm(array $p, string $by): ?array
     // Doména se platí na rok dopředu: od dneška, při obnově od konce dosavadního období.
     $from = $domain ? max(date('Y-m-d'), $t['domain_until'] !== '' ? date('Y-m-d', strtotime($t['domain_until'] . ' +1 day')) : '')
         : (($edition = isset(EDITIONS[$p['item'] ?? '']) && $p['item'] !== 'free' ? $p['item'] : 'standard') === tenant_edition($t) && $t['paid_until'] >= date('Y-m-d')
-            ? date('Y-m-d', strtotime($t['paid_until'] . ' +1 day')) : date('Y-m-d'));   // stejná edice se prodlužuje od konce období, jiná začíná dnes
+            ? date('Y-m-d', strtotime($t['paid_until'] . ' +1 day'))
+            : (($trialTo = billing_trial_until($t, $edition)) !== '' ? date('Y-m-d', strtotime($trialTo . ' +1 day')) : date('Y-m-d')));   // stejná edice se prodlužuje od konce období, zkoušená začíná po zkoušce, jiná dnes
     $to = date('Y-m-d', strtotime($from . ' +' . (int) $p['months'] . ' month -1 day'));
     // Faktura dostane pořadové číslo v roce a otisk údajů dodavatele a odběratele platných v den vystavení.
     $year = date('Y');
@@ -2171,20 +2238,25 @@ function billing_renewals_run(): void
             continue;
         }
         $renews = !empty($t['auto_renew']);
-        $what = $t['paid_until'] === '' ? 'zkušební doba' : 'předplatné edice ' . EDITIONS[$s['edition'] === 'free' ? ($t['plan'] ?: 'standard') : $s['edition']];
+        $trialEd = isset(EDITIONS[$t['trial_plan'] ?? '']) && $t['trial_plan'] !== 'free' ? $t['trial_plan'] : 'standard';
+        $trial = $t['paid_until'] === '';
+        $what = $trial ? 'Zkouška edice ' . EDITIONS[$trialEd] : 'Předplatné edice ' . EDITIONS[$s['edition'] === 'free' ? ($t['plan'] ?: 'standard') : $s['edition']];
         // Před koncem zaplaceného období rovnou připravíme výzvu k platbě na další rok.
         if ($renews && $s['mode'] !== 'basic' && $t['paid_until'] !== '' && !billing_open($t)) {
             billing_order($t, $s['edition'] === 'free' ? 'standard' : $s['edition']);
         }
         $link = tenant_url($t, '/admin/predplatne');
         [$subject, $body] = match ($s['mode']) {
-            'basic' => ['Web přešel na edici Zdarma – ' . $t['name'], "$what webu " . $t['name'] . " skončila " . cz_date($s['until']) . " a web teď běží v edici Zdarma.\nNic jsme nesmazali a web funguje dál; funkce vyšší edice jsou jen pro čtení a platí limity edice Zdarma."],
-            'grace' => ['Skončila ' . $what . ' – ' . $t['name'], "$what webu " . $t['name'] . " skončila " . cz_date($s['until']) . ". Web zatím běží beze změny; bez úhrady přejde za " . max(0, pset_int('grace_days', 0, 365) + $s['days']) . " dní na edici Zdarma (nic se nemaže)."],
+            'basic' => ['Web přešel na edici Zdarma – ' . $t['name'], $what . ' na webu ' . $t['name'] . ($trial ? ' skončila ' : ' skončilo ') . cz_date($s['until']) . " a web teď běží v edici Zdarma.\nNic jsme nesmazali a web funguje dál; funkce vyšší edice jsou jen pro čtení a platí limity edice Zdarma."],
+            'grace' => [$what . ' – po splatnosti, ' . $t['name'], $what . ' na webu ' . $t['name'] . ' skončilo ' . cz_date($s['until']) . ". Web zatím běží beze změny; bez úhrady přejde za " . max(0, pset_int('grace_days', 0, 365) + $s['days']) . " dní na edici Zdarma (nic se nemaže)."],
             default => $renews && $t['paid_until'] !== ''
-                ? ['Předplatné se prodlužuje – ' . $t['name'], "$what webu " . $t['name'] . " končí " . cz_date($s['until']) . " a prodlužuje se automaticky o další rok. Zálohovou fakturu na další období jsme Vám připravili v administraci.\nNechcete pokračovat? V části Předplatné vypněte automatické prodlužování – web pak po skončení období přejde na edici Zdarma a nic dalšího neplatíte."]
-                : ['Blíží se konec – ' . $what . ' webu ' . $t['name'], "$what webu " . $t['name'] . " končí " . cz_date($s['until']) . " a " . ($t['paid_until'] !== '' ? 'neprodlužuje se (automatické prodlužování je vypnuté)' : 'neprodlužuje se') . ". Potom web přejde na edici Zdarma – poběží dál, jen s jejími limity."],
+                ? ['Předplatné se prodlužuje – ' . $t['name'], $what . ' na webu ' . $t['name'] . " končí " . cz_date($s['until']) . " a prodlužuje se automaticky o další rok. Zálohovou fakturu na další období jsme Vám připravili v administraci.\nNechcete pokračovat? V části Předplatné vypněte automatické prodlužování – web pak po skončení období přejde na edici Zdarma a nic dalšího neplatíte."]
+                : [$what . ' končí ' . cz_date($s['until']) . ' – ' . $t['name'], $what . ' na webu ' . $t['name'] . " končí " . cz_date($s['until']) . " a " . ($t['paid_until'] !== '' ? 'neprodlužuje se (automatické prodlužování je vypnuté)' : 'neprodlužuje se') . ". Potom web přejde na edici Zdarma – poběží dál, jen s jejími limity."],
         };
-        tenant_notify($t, explode(':', $key)[0], $subject, "Dobrý den,\n\n" . $body . "\n\nEdice a platební údaje včetně QR kódu najdete po přihlášení v administraci: " . $link);
+        tenant_notify($t, explode(':', $key)[0], $subject, "Dobrý den,\n\n" . $body . "\n\n" . ($trial
+            ? 'Chcete v edici ' . EDITIONS[$trialEd] . ' pokračovat? Pro Váš dům stojí ' . money_czk(edition_price($trialEd, $t)) . bez_dph() . ' za rok. Objednáte ji zde, platí se převodem: ' . $link . '#edice'
+                . ($s['mode'] === 'trial' ? "\nObjednáte-li teď, o zbývající dny zkoušky nepřijdete: zaplacený rok začne až po ní." : '')
+            : 'Edice a platební údaje včetně QR kódu najdete po přihlášení v administraci: ' . $link));
         pq('UPDATE tenants SET reminded = ? WHERE slug = ?', [$key, $t['slug']]);
     }
 }

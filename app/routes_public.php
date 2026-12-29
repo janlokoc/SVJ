@@ -17,12 +17,16 @@ function home_for_me(): array
     $now = date('Y-m-d H:i:s');
     if (feature_on('hlasovani') && $units && (user()['kind'] ?? 'owner') !== 'tenant') {   // nájemník hlasovat nemůže (hlasují vlastníci za své jednotky)
         foreach (all("SELECT p.id, p.title, p.closes_at FROM polls p WHERE p.published = 1 AND p.online = 1 AND p.opens_at <= ? AND p.closes_at >= ?
-            AND NOT EXISTS (SELECT 1 FROM poll_items i JOIN poll_votes v ON v.item_id = i.id WHERE i.poll_id = p.id AND v.unit_id IN ($in)) ORDER BY p.closes_at LIMIT 3", [$now, $now]) as $p) {
+            AND (SELECT COUNT(DISTINCT v.unit_id) FROM poll_items i JOIN poll_votes v ON v.item_id = i.id WHERE i.poll_id = p.id AND v.unit_id IN ($in)) < ? ORDER BY p.closes_at LIMIT 3", [$now, $now, count($units)]) as $p) {
             $out[] = ['Hlasování čeká na Váš hlas', $p['title'] . ' · do ' . cz_date($p['closes_at']), '/hlasovani/' . $p['id'] . '#hlasovat', true];   // rovnou na formulář
         }
     }
-    if ($units && ($ev = one("SELECT * FROM events WHERE rsvp = 1 AND event_date >= date('now','localtime') ORDER BY event_date LIMIT 1"))
-        && !val("SELECT 1 FROM event_rsvp WHERE event_id = ? AND unit_id IN ($in)", [$ev['id']])) {
+    foreach (feature_on('hlasovani') ? array_slice(grant_polls_waiting((int) $u['id']), 0, 3) : [] as $p) {   // hlas v zastoupení (app/ext/zmocneni_lib.php)
+        $out[] = ['Hlasování čeká na Váš hlas v zastoupení', $p['title'] . ' · do ' . cz_date($p['closes_at']), '/hlasovani/' . $p['id'] . '#hlasovat', true];
+    }
+    // Účast potvrzuje jen vlastník; kdo má víc jednotek, odpovídá za každou zvlášť (12/2026).
+    if ($units && ($u['kind'] ?? 'owner') !== 'tenant' && ($ev = one("SELECT * FROM events WHERE rsvp = 1 AND event_date >= date('now','localtime') ORDER BY event_date LIMIT 1"))
+        && (int) val("SELECT COUNT(*) FROM event_rsvp WHERE event_id = ? AND unit_id IN ($in)", [$ev['id']]) < count($units)) {
         $out[] = ['Dejte vědět, zda přijdete', $ev['title'] . ' · ' . cz_date($ev['event_date']), '/terminy/' . $ev['id'], true];
     }
     if (feature_on('platby') && plan_has('platby') && $units && pay_debt_visible($u)) {   // nájemník výzvu k doplacení nedostává
@@ -309,7 +313,8 @@ $acceptInvite = function (string $token) {
     $inv = one("SELECT * FROM users WHERE invite_hash = ? AND password_hash = ? AND active = 1 AND invite_expires >= datetime('now','localtime')", [hash('sha256', $token), NO_PASSWORD]);
     if (!$inv) {
         http_response_code(404);
-        render('error', ['title' => 'Pozvánka neplatí', 'message' => 'Odkaz už byl použit, vypršel, nebo byla pozvánka zrušena. Požádejte o novou toho, kdo Vás pozval, nebo výbor SVJ.']);
+        render('error', ['title' => 'Pozvánka neplatí', 'message' => 'Odkaz už byl použit, nebo vypršel. Pokud jste si heslo už nastavili, stačí se přihlásit. Jinak si nechte poslat nový odkaz.',
+            'action' => ['/prihlaseni', 'Přihlásit se'], 'action2' => ['/zapomenute-heslo', 'Poslat nový odkaz']]);
         return;
     }
     $errors = [];
@@ -390,7 +395,8 @@ $resetPassword = function (string $token) {
     $u = one("SELECT * FROM users WHERE invite_hash = ? AND password_hash <> ? AND active = 1 AND invite_expires >= datetime('now','localtime')", [hash('sha256', $token), NO_PASSWORD]);
     if (!$u) {
         http_response_code(404);
-        render('error', ['title' => 'Odkaz neplatí', 'message' => 'Odkaz na nové heslo už byl použit nebo vypršel (platí jednu hodinu). Požádejte o nový na stránce Zapomenuté heslo.']);
+        render('error', ['title' => 'Odkaz neplatí', 'message' => 'Odkaz na nové heslo už byl použit nebo vypršel (platí jednu hodinu).',
+            'action' => ['/zapomenute-heslo', 'Poslat nový odkaz'], 'action2' => ['/prihlaseni', 'Přihlásit se']]);
         return;
     }
     $errors = [];

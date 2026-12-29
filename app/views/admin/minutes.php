@@ -14,6 +14,8 @@
   <h2>1. Účast a usnášeníschopnost</h2>
   <p>Přítomni jsou vlastníci <?= $present ?> z <?= (int) $att['units'] ?> jednotek (osobně <?= (int) $att['counts']['yes'] ?>, v zastoupení <?= (int) $att['counts']['proxy'] ?><?= !empty($att['counts']['online']) ? ', online ' . (int) $att['counts']['online'] : '' ?>), kteří mají <strong><?= percent_cz($att['percent']) ?></strong> <?= $att['byShare'] ? 'všech hlasů podle spoluvlastnických podílů' : 'všech hlasů (jeden hlas na jednotku)' ?>.
     Shromáždění <strong><?= $att['quorate'] ? 'je' : 'není' ?> usnášeníschopné</strong> (potřeba je více než <?= (int) $att['threshold'] ?> %). Prezenční listina je přílohou zápisu.</p>
+  <?php if ($missing = (int) ($att['missingDocs'] ?? 0)): ?><p>Plná moc nebyla doložena u <?= $missing ?> <?= $missing === 1 ? 'zastoupené jednotky' : 'zastoupených jednotek' ?>.</p>
+  <p class="hint no-print">Hlasy těchto jednotek jsou započítané. Plnou moc doplňte v <a href="<?= url('/admin/terminy/' . $ev['id'] . '/prezence-na-miste') ?>">prezenci</a>, nebo jednotku odhlaste a hlasování znovu uzavřete.</p><?php endif ?>
   <?php if (function_exists('hybrid_minutes_block')) { hybrid_minutes_block($ev); } ?>
   <?php if ($ev['program'] !== ''): ?><h2>2. Program</h2><div class="prose"><?= format_text($ev['program'], true) ?></div><?php endif ?>
   <h2><?= $ev['program'] !== '' ? '3' : '2' ?>. Průběh jednání</h2>
@@ -55,7 +57,7 @@
       <?php foreach (function_exists('assembly_cards_lines') ? assembly_cards_lines($r) : [] as $cl): ?><p class="minutes-cards"><?= e($cl) ?></p><?php endforeach ?>
     <?php endforeach ?>
     <?php if (!function_exists('hybrid_event') || hybrid_event((int) $ev['id'])['form'] === 'prezencni'): ?>
-      <p>Způsob hlasování: <?= meeting_negative() ? 'negativní podle stanov (' . e(setting('meeting_negative_ref')) . ') – kdo se nepřihlásil jako proti nebo zdržel se, hlasoval pro' : 'aktivní – u každé přítomné jednotky byl zapsán hlas pro, proti, nebo zdržel se; bez zapsaného hlasu zdržel se' ?>. <?= array_filter($motions, fn($mm) => !empty($mm['res']['cards']) || isset($mm['res']['byMode']['phone'])) ? ' Kde je to u návrhu uvedeno, hlasovalo se kartami po skupinách stejných podílů nebo mobilem v sále – způsob a počty jsou u návrhu.' : '' ?> Jmenovitý přehled hlasů je v příloze Protokol hlasování (uchovává se u společenství, nezveřejňuje se).</p>
+      <p>Způsob hlasování: <?= meeting_negative() ? 'negativní podle stanov (' . e(setting('meeting_negative_ref')) . ') – kdo se nepřihlásil jako proti nebo zdržel se, hlasoval pro' : 'aktivní – u každé přítomné jednotky byl zapsán hlas pro, proti, nebo zdržel se; bez zapsaného hlasu zdržel se' ?>. <?= array_filter($motions, fn($mm) => !empty($mm['res']['cards']) || isset($mm['res']['byMode']['phone']) || isset($mm['res']['byMode']['grant'])) ? ' Kde je to u návrhu uvedeno, hlasovalo se kartami po skupinách stejných podílů nebo na webu (vlastník mobilem v sále, zmocněnec ze svého účtu) – způsob a počty jsou u návrhu.' : '' ?> Jmenovitý přehled hlasů je v příloze Protokol hlasování (uchovává se u společenství, nezveřejňuje se).</p>
     <?php endif ?>
   <?php endif ?>
   <?php foreach ($polls as $p): ?>

@@ -12,6 +12,9 @@ $hidden = count(array_filter($docs, fn($d) => !$d['unit_id'])) - count(array_fil
   <article class="article">
     <?= aif_tr_note($post) ?>
     <div class="prose"><?= format_text($post['body']) ?></div>
+    <?php if ($evLink = post_assembly($post)): ?>
+      <p class="post-event"><a class="btn" href="<?= url(assembly_event_path((int) $evLink['id'])) ?>"><?= $evLink['rsvp'] && !viewer_is_tenant() ? 'Program a potvrzení účasti' : 'Program shromáždění' ?></a></p>
+    <?php endif ?>
     <?php if ($visible): ?>
       <h2 class="h-small">Přílohy</h2>
       <?php $docs = $visible; require __DIR__ . '/_doclist.php'; ?>

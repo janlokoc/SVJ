@@ -2252,8 +2252,12 @@ function send_mail(string $to, string $subject, string $text, ?string $html = nu
     }
     $name = trim(preg_replace('/[\r\n"<>]+/', ' ', $fromName ?? setting('mail_from_name', site('name'))));
     $subject = trim(preg_replace('/\s+/u', ' ', $subject));
-    // Odpovědi: na adresu, kterou výbor nastavil (odesílatel bývá schránka, kterou nikdo nečte).
-    $replyTo ??= defined('TENANT') && filter_var(setting('mail_reply_to'), FILTER_VALIDATE_EMAIL) ? setting('mail_reply_to') : $from;
+    // Odpovědi: na adresu, kterou výbor nastavil; bez ní správci webu domu, jehož adresa je i v patičce (12/2026).
+    // Odesílatel bývá schránka služby – odpověď souseda by tam výbor nikdy neviděl.
+    if ($replyTo === null && defined('TENANT')) {
+        $replyTo = array_values(array_filter([setting('mail_reply_to'), setting('webmaster_email')], fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL)))[0] ?? null;
+    }
+    $replyTo ??= $from;
     if (!filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
         $replyTo = $from;
     }

@@ -327,6 +327,7 @@ if (app_find_request($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'
     app_find_send();
 }
 if ($IS_PLATFORM) {
+    hosting_on_monitor((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
     $METHOD = $_SERVER['REQUEST_METHOD'] === 'POST' ? 'POST' : 'GET';
     $GLOBALS['LAYOUT'] = 'platform/layout';
     if ($METHOD === 'POST' && $PATH !== '/sso/callback/apple') {   // Apple vrací přihlášení POSTem (form_post), chrání ho podepsaný state

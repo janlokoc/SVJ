@@ -91,17 +91,20 @@ function votelog_protocol(int $eventId): array
             $last = $hist ? end($hist) : null;
             $explicit = isset($res['votes'][(int) $uid]);
             $phone = ($u['via'] ?? '') === 'phone';
+            $grant = ($u['via'] ?? '') === 'grant';   // zmocněnec ze svého účtu
             $card = ($u['choice'] ?? '') === 'card';
             $group = $card ? ($res['cards'][$u['group'] ?? 0]['label'] ?? '') : '';
             $lines[] = ['unit' => isset($rowsById[$uid]) ? voter_name($rowsById[$uid]) : '#' . $uid, 'owner' => (string) ($rowsById[$uid]['owner_note'] ?? ''),
-                'pct' => (float) ($u['pct'] ?? 0), 'mode' => $phone ? 'phone' : (string) $u['mode'], 'choice' => (string) $u['choice'],
+                'pct' => (float) ($u['pct'] ?? 0), 'mode' => $grant ? 'grant' : ($phone ? 'phone' : (string) $u['mode']),
+                'proxy' => $u['mode'] === 'proxy' ? (string) ($u['proxy'] ?? (($rowsById[$uid]['mode'] ?? '') === 'proxy' ? $rowsById[$uid]['p_proxy'] : '')) : '', 'choice' => (string) $u['choice'],
                 'how' => match (true) {
                     $card => 'kartou skupiny ' . $group . ' – hlasy sečteny po skupinách (počty u návrhu)',
+                    $grant => $explicit ? 'zmocněnec hlasoval ze svého účtu' : 'zmocněnec nehlasoval – zdržel se',
                     $phone => $explicit ? 'hlasoval(a) mobilem v sále' : 'mobilem nehlasoval(a) – zdržel se',
                     $u['mode'] === 'online' => $explicit ? 'hlasoval(a) online' : 'nepotvrdil(a) online – zdržel se',
                     default => $explicit ? 'zapsal výbor v sále' : (!empty($res['negative']) ? 'v sále se nepřihlásil(a) jako proti ani zdržel se – pro (negativní hlasování podle stanov)' : 'v sále hlas nezapsán – zdržel se'),
                 },
-                'by' => $card ? '' : ($last['user_name'] ?? ''), 'at' => $card ? '' : ($last['at'] ?? ''), 'ip' => $u['mode'] === 'online' || $phone ? ($last['ip'] ?? '') : '',
+                'by' => $card ? '' : ($last['user_name'] ?? ''), 'at' => $card ? '' : ($last['at'] ?? ''), 'ip' => $u['mode'] === 'online' || $phone || $grant ? ($last['ip'] ?? '') : '',
                 'changes' => $card ? 0 : max(0, count($hist) - 1), 'history' => $card ? [] : $hist];
         }
         usort($lines, fn($a, $b) => strnatcmp($a['unit'], $b['unit']));

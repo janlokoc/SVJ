@@ -19,7 +19,7 @@
 <?= help_fig('shrom-5b-karta.jpg', 'Hlasovací karta jednotky s písmenem a barvou skupiny.') ?>
 
 <h2>4. Prezence na místě</h2>
-<p>V den shromáždění otevřete <strong>Prezence a hlasování</strong>. U každé jednotky klikněte <em>Osobně</em> nebo <em>Zmocněnec</em> – uloží se to hned a nahoře se sečtou podíly. U zmocněnce zaškrtněte <em>plná moc předložena</em>. Kdo je osobně a chce hlasovat telefonem, tomu zaškrtněte <strong>hlasuje mobilem</strong> – kartu pak nezvedá. Zmocněnec hlasuje vždy kartou.</p>
+<p>V den shromáždění otevřete <strong>Prezence a hlasování</strong>. U každé jednotky klikněte <em>Osobně</em> nebo <em>Zmocněnec</em> – uloží se to hned a nahoře se sečtou podíly. U zmocněnce zaškrtněte <em>plná moc předložena</em>. Kdo je osobně a chce hlasovat telefonem, tomu zaškrtněte <strong>hlasuje mobilem</strong> – kartu pak nezvedá. Zmocněnec hlasuje kartou; mobilem jen tehdy, když jste jeho plnou moc potvrdili (viz <a href="<?= url('/admin/napoveda/hlasovani-v-zastoupeni') ?>">Hlasování v zastoupení</a>).</p>
 <p>Když přítomní potřebný podíl hlasů nemají, pokračujte oddílem <a href="#neusnasenischopne">Když shromáždění není usnášeníschopné</a>.</p>
 <?= help_fig('shrom-3-prezence-soucet.jpg', 'Součet podílů přítomných a usnášeníschopnost.') ?>
 <?= help_fig('shrom-4-prezence-tabulka.jpg', 'Prezence: přítomnost jednotek, hlasování mobilem, zmocněnec s plnou mocí.') ?>

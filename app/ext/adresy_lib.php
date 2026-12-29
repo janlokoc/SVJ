@@ -193,6 +193,12 @@ function adr_save_mine(array $u, array $a): void
         throw $e;
     }
 }
+/** Smazaný účet: s ním zmizí adresa, kterou si vlastník zadal. Co zapsal výbor, zůstává v evidenci. */
+function adr_drop_account(int $userId): void
+{
+    adr_ready();
+    q("DELETE FROM owner_addresses WHERE user_id = ? AND source IN ('vlastnik','dotaz')", [$userId]);
+}
 /** Vlastníci s e-mailem, kteří adresu nezadali a ještě jsme se jich neptali. */
 function adr_to_ask(): array
 {

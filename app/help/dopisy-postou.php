@@ -46,5 +46,5 @@
   <li>Dopis má nejvýš <?= DOPIS_MAX_SHEETS ?> listů, tedy <?= DOPIS_MAX_SHEETS * 2 ?> stran. Tiskne se oboustranně a barevně.</li>
   <li>Poslat jde jen na adresu v České republice.</li>
   <li>Zámek na PDF vyúčtování (heslo) tisk znemožní. Takový soubor web poslat nenabídne.</li>
-  <li>České poště se předá jméno a adresa adresáta a obsah dopisu.</li>
+  <li>České poště se předá jméno a adresa adresáta a obsah dopisu. Podle svých obchodních podmínek smí celou objednávku archivovat 10 let.</li>
 </ul>

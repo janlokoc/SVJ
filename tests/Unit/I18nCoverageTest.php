@@ -25,7 +25,7 @@ final class I18nCoverageTest extends TestCase
         'account', 'telefon', 'gdpr', 'chat', 'chat_thread', 'contacts', 'event', 'events', 'file_view', 'home', 'invite', 'join', 'login',
         'payments', 'readings', 'reservations', 'search', 'surveys', 'tickets', 'welcome', '_push_box', '_ticket_thread',
         'reports/_form', 'reports/page', 'assistant', '_assistant_widget', 'board', 'privacy', 'poll', 'post', 'documents',
-        '_resident_help', '_doclist',
+        '_resident_help', '_doclist', 'ext/zmocneni/_event_note', 'ext/zmocneni/_vote', 'ext/zmocneni/_poll_owner',
     ];
 
     /**
@@ -226,6 +226,21 @@ final class I18nCoverageTest extends TestCase
             'Téma od člověka, kterého jste zablokovali', 'Příspěvek, který jste nahlásili', 'Skryté téma'] as $cs) {
             foreach (self::LANGS as $lang) {
                 $this->assertNotSame($cs, t($cs, $lang), "$lang: $cs");
+            }
+        }
+    }
+
+    /** Plné moci u hlasování: hlášky a stavy skládané v PHP (app/ext/zmocneni_lib.php, routes_zmocneni.php, app/routes_public.php). */
+    public function testProxyRuntimeTexts(): void
+    {
+        $src = file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_zmocneni.php');
+        preg_match_all("~flash\\('([^']+)'~u", substr($src, 0, (int) strpos($src, '// ---------- Výbor')), $m);
+        $this->assertGreaterThan(5, count($m[1]));
+        foreach ([...$m[1], 'Hlasujete v zastoupení, na základě plné moci.', 'Hlasování čeká na Váš hlas v zastoupení', 'Zmocněnec může hlasovat ze svého účtu.', 'Zmocněnec hlasuje na papírovém lístku.',
+            'Hlas za jednotku je zaznamenaný. Do konce hlasování ho můžete změnit.', 'Když nic nezvolíte, jednotka se počítá jako „zdržel se“.', 'Napište jméno toho, kdo za Vás bude hlasovat.',
+            'O tomto návrhu se teď nehlasuje – hlasování ještě nezačalo, nebo už skončilo.', 'Za tuto jednotku teď hlasovat nemůžete. Obraťte se prosím na výbor u prezence.'] as $cs) {
+            foreach (self::LANGS as $lang) {
+                $this->assertTrue(self::inDictionary($cs, $lang), "$lang: $cs");
             }
         }
     }

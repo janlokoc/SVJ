@@ -378,11 +378,8 @@ if ($PATH === '/fakturace') {
     } elseif ($METHOD === 'POST' && post('action') === 'claim') {
         $open = partner_open_payment((int) $partner['id']);
         if ($open && $open['status'] === 'pending') {
-            pq("UPDATE payments SET status = 'claimed', claimed_at = ? WHERE id = ?", [date('Y-m-d H:i:s'), $open['id']]);
+            payment_claim($open, 'partner ' . $partner['name']);
             $plog('nahlášení platby', 'VS ' . $open['vs']);
-            if (pset('contact_email') !== '') {
-                platform_mail(pset('contact_email'), 'Partner nahlásil platbu – ' . $partner['name'], $partner['name'] . ' nahlásil odeslání platby ' . pay_money($open) . ', VS ' . $open['vs'] . ".\nPotvrdit: " . platform_url('/sprava/platby'));
-            }
             flash('Děkujeme. Jakmile platbu uvidíme na účtu, předplatné domů prodloužíme.');
         }
         redirect('/fakturace#platba');
@@ -581,8 +578,8 @@ if ($PATH === '/fakturace/svj') {
         fputcsv($out, ['Číslo', 'VS', 'Společenství', 'IČO', 'Vystaveno', 'Splatnost', 'Období od', 'Období do', 'Bez DPH', 'DPH %', 'Celkem', 'Stav', 'Zaplaceno'], ';');
         foreach ($invoices as $i) {
             $c = (array) (json_decode($i['data'], true)['customer'] ?? []);
-            fputcsv($out, [$i['number'], $i['vs'], $c['name'] ?? $i['tenant'], $c['ico'] ?? '', $i['issued'], $i['due'], $i['period_from'], $i['period_to'], $i['amount'], $i['vat_rate'],
-                $i['amount'] + (int) round($i['amount'] * $i['vat_rate'] / 100), PARTNER_SVJ_STATUS[$i['status']], $i['paid_at']], ';');
+            fputcsv($out, partner_csv_row([$i['number'], $i['vs'], $c['name'] ?? $i['tenant'], $c['ico'] ?? '', $i['issued'], $i['due'], $i['period_from'], $i['period_to'], $i['amount'], $i['vat_rate'],
+                $i['amount'] + (int) round($i['amount'] * $i['vat_rate'] / 100), PARTNER_SVJ_STATUS[$i['status']], $i['paid_at']]), ';');
         }
         exit;
     }
