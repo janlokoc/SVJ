@@ -1,4 +1,9 @@
-<?php /* Modul H: shromáždění online pro vlastníka. $ev, $h, $error, $online, $units, $modes, $since, $motions, $myVotes, $codeStep, $sig */
+<?php /* Modul H: shromáždění online pro vlastníka. $ev, $h, $error, $online, $units, $modes, $since, $motions, $myVotes, $codeStep, $sig,
+   $grantUnits (jednotky, které účet zastupuje), $grantVotes */
+$grantUnits ??= [];
+$grantVotes ??= [];
+$ownOnline = array_filter($units, fn($un) => ($modes[(int) $un['id']] ?? '') === 'online');
+$presentUnits = array_merge($ownOnline, $grantUnits);
 $base = '/terminy/' . $ev['id'] . '/online'; ?>
 <div class="wrap page narrow hybrid-owner"<?= $online ? ' data-hybrid-poll="' . e(url($base . '/stav')) . '" data-hybrid-sig="' . e($sig) . '"' : '' ?>>
   <header class="page-head">
@@ -9,8 +14,8 @@ $base = '/terminy/' . $ev['id'] . '/online'; ?>
 
   <?php if ($online): ?>
     <div class="callout hybrid-status">
-      <p><strong>Jste přítomen(a) online</strong> od <?= e(substr($since, 11, 5)) ?> za <?= count(array_filter($modes, fn($m) => $m === 'online')) === 1 ? 'jednotku' : 'jednotky' ?>
-        <?= e(implode(', ', array_map(fn($un) => unit_name($un), array_filter($units, fn($un) => ($modes[(int) $un['id']] ?? '') === 'online')))) ?>.
+      <p><strong>Jste přítomen(a) online</strong> od <?= e(substr($since, 11, 5)) ?> za <?= count($presentUnits) === 1 ? 'jednotku' : 'jednotky' ?>
+        <?= e(implode(', ', array_map('unit_name', $presentUnits))) ?>.
         Vaše podíly se počítají do usnášeníschopnosti.</p>
       <p class="actions"><a class="btn" href="<?= e($h['video_url']) ?>" target="_blank" rel="noopener noreferrer">Otevřít videohovor</a>
         <span class="hint"><?= e(hybrid_provider($h['video_url'])) ?> se otevře v nové kartě. Tuto stránku nechte otevřenou – objeví se na ní návrhy k hlasování.</span></p>
@@ -25,6 +30,7 @@ $base = '/terminy/' . $ev['id'] . '/online'; ?>
         <h3><?= e($m['title']) ?></h3>
         <p class="muted">Potřeba: <?= e((MAJORITY[$m['majority']] ?? MAJORITY['half'])[0]) ?></p>
         <?php if ($left !== null): ?><p class="hybrid-countdown" aria-live="polite">Na hlasování zbývá <strong data-countdown="<?= $left ?>"><?= $left ?> s</strong></p><?php endif ?>
+        <?php if ($ownOnline): ?>
         <form method="post" action="<?= url($base) ?>" class="actions hybrid-choices">
           <?= csrf_field() ?><input type="hidden" name="do" value="vote"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>">
           <?php foreach (['yes' => $mine === 'yes' ? 'Souhlasím ✓' : ($mine ? 'Souhlasím' : 'Potvrdit souhlas'), 'no' => 'Nesouhlasím' . ($mine === 'no' ? ' ✓' : ''), 'abstain' => 'Zdržuji se' . ($mine === 'abstain' ? ' ✓' : '')] as $k => $label): ?>
@@ -32,8 +38,10 @@ $base = '/terminy/' . $ev['id'] . '/online'; ?>
             <button class="btn btn-big<?= $primary ? '' : ' btn-ghost' ?>" type="submit" name="choice" value="<?= $k ?>"<?= $mine === $k ? ' aria-pressed="true"' : '' ?>><?= e($label) ?></button>
           <?php endforeach ?>
         </form>
+        <?php endif ?>
         <?php if ($left !== null): ?><form method="post" action="<?= url($base) ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="do" value="more-time"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>"><button class="link-btn" type="submit">Potřebuji víc času</button></form><?php endif ?>
-        <p class="hint"><?= $mine ? 'Váš hlas: <strong>' . e(MOTION_CHOICES[$mine]) . '</strong>. Do konce hlasování ho můžete změnit.' : 'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' ?></p>
+        <?php if ($ownOnline): ?><p class="hint"><?= $mine ? 'Váš hlas: <strong>' . e(MOTION_CHOICES[$mine]) . '</strong>. Do konce hlasování ho můžete změnit.' : 'Předvybraný je <strong>souhlas</strong> – platí, až ho potvrdíte. Když do konce hlasování nic nepotvrdíte, počítáte se jako „zdržel se“.' ?></p><?php endif ?>
+        <?php require __DIR__ . '/../zmocneni/_vote.php'; ?>
       </article>
     <?php endforeach ?>
 
@@ -57,7 +65,7 @@ $base = '/terminy/' . $ev['id'] . '/online'; ?>
     <form method="post" action="<?= url($base) ?>" class="card form"<?= hybrid_code_required() ? '' : ' data-hybrid-video="' . e($h['video_url']) . '"' ?>>
       <?= csrf_field() ?><input type="hidden" name="do" value="join">
       <p>Připojením se zapíšete do prezence jako přítomný vlastník za
-        <?= e(implode(', ', array_map(fn($un) => unit_name($un), array_filter($units, fn($un) => in_array($modes[(int) $un['id']] ?? '', ['', 'online'], true))))) ?>.
+        <?= e(implode(', ', array_map(fn($un) => unit_name($un), array_merge(array_filter($units, fn($un) => in_array($modes[(int) $un['id']] ?? '', ['', 'online'], true)), $grantUnits)))) ?>.
         Web zaznamená čas připojení a IP adresu; způsob Vaší účasti se uvede v zápisu.</p>
       <?php if (hybrid_code_required()): ?><p class="hint">Pro ověření Vám pošleme kód na e-mail.</p><?php endif ?>
       <button class="btn btn-big" type="submit">Připojit se online</button>

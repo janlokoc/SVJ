@@ -1137,7 +1137,7 @@ document.querySelectorAll('.presence-form').forEach((form) => {
     row.dataset.mode = mode;
     row.classList.toggle('is-present', mode !== '');
     proxy.hidden = mode !== 'proxy';
-    if (phone) phone.hidden = mode !== 'self';
+    if (phone) phone.hidden = !(mode === 'self' || (mode === 'proxy' && 'grant' in form.dataset));   // zmocněnec mobilem jen s potvrzenou plnou mocí
     const data = new FormData(form); data.append('ajax', '1');
     state.textContent = 'ukládám…';
     try {

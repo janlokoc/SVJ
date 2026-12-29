@@ -394,12 +394,13 @@ final class ResidentUsabilityTest extends TestCase
 
     public function testMeterNamesInsideSentenceAreTranslated(): void
     {
-        $tail = ' se odečítá na dálku. Spotřeba za měsíc je rozdíl stavů na konci měsíce a na konci předchozího měsíce.';
-        $this->assertSame('Hot water, Heating (heat meter) is read remotely. The monthly consumption is the difference between the readings at the end of the month and at the end of the previous month.',
-            t('Teplá voda, Teplo (měřič tepla)' . $tail, 'en'));
+        $head = 'Na dálku se odečítá: ';
+        $tail = '. Spotřeba za měsíc je rozdíl stavů na konci měsíce a na konci předchozího měsíce.';
+        $this->assertSame('Read remotely: Hot water, Heating (heat meter). The monthly consumption is the difference between the readings at the end of the month and at the end of the previous month.',
+            t($head . 'Teplá voda, Teplo (měřič tepla)' . $tail, 'en'));
         foreach (['en', 'uk', 'vi'] as $lang) {
             foreach (READING_KINDS as $name) {
-                $out = t($name . $tail, $lang);
+                $out = t($head . $name . $tail, $lang);
                 $this->assertStringNotContainsString($name, $out, "$lang: $name");
             }
         }

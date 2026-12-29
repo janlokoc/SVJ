@@ -8,7 +8,7 @@ declare(strict_types=1);
  * a veřejná stránka Stav služby (i v části Servisní okno); ohlášená odstávka našeho serveru se ukáže pruhem na všech webech.
  *
  * Hosting ohlašuje odstávky obvykle až v den konání („dnes v noci“, bez přesného času), proto se stránka
- * čte přes den několikrát (plánovač /cron, nejvýš jednou za HOSTING_TTL) a pruh zmizí po konci odstávky (hosting_when).
+ * čte každou hodinu (hosting_on_monitor a plánovač /cron, nejvýš jednou za HOSTING_TTL) a pruh zmizí po konci odstávky (hosting_when).
  * Nastavení v storage/config.php (nepovinné): 'hosting' => ['server' => 'Gonzales', 'status_url' => 'https://…'].
  * Texty z cizí stránky se ukládají zkrácené a vždy se vypisují přes e().
  */
@@ -213,6 +213,29 @@ function hosting_current(?array $config = null, ?callable $http = null, ?int $no
         $d = hosting_data();
     }
     return $d;
+}
+
+/**
+ * Nezávislé měření dostupnosti otevírá web služby každých pár minut. Když jsou záznamy starší než HOSTING_TTL, jeho návštěva je obnoví –
+ * plánovač GitHubu večerní běhy často vynechá (28. 12. 2026 mezi 18:43 a 3:23 žádný), a právě večer hosting ohlašuje noční odstávky.
+ * Nečeká na to žádný člověk. Podvržené jméno prohlížeče nic nezmůže: čte se nejvýš jednou za HOSTING_TTL. Vrací true, když se čtení naplánovalo.
+ */
+function hosting_on_monitor(string $userAgent, ?int $now = null, ?callable $later = null): bool
+{
+    if (!preg_match('~\bUptimeRobot/~', $userAgent) || !function_exists('platform_enabled') || !platform_enabled()) {
+        return false;
+    }
+    $now ??= time();
+    if ((int) (hosting_data()['at'] ?? 0) >= $now - HOSTING_TTL || (int) pset('hosting_tried') >= $now - HOSTING_RETRY) {
+        return false;
+    }
+    ($later ?? 'register_shutdown_function')(function (): void {   // až po vykreslení stránky
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        hosting_current();
+    });
+    return true;
 }
 
 /** Řádek do výpisu plánovače (/cron). */

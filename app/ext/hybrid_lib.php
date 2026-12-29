@@ -302,10 +302,10 @@ function hybrid_user_modes(int $eventId, array $user): array
     }
     return $out;
 }
-/** Je vlastník právě přítomen online (alespoň za jednu jednotku)? */
+/** Je člověk právě přítomen online (alespoň za jednu vlastní nebo zastoupenou jednotku)? */
 function hybrid_is_online(int $eventId, array $user): bool
 {
-    return in_array('online', hybrid_user_modes($eventId, $user), true);
+    return in_array('online', hybrid_user_modes($eventId, $user), true) || in_array((int) $user['id'], grant_remote_units($eventId), true);   // i jen jako zmocněnec
 }
 /** Proč se vlastník nemůže připojit (text), nebo null. */
 function hybrid_join_error(int $eventId, array $user): ?string
@@ -314,7 +314,8 @@ function hybrid_join_error(int $eventId, array $user): ?string
     if (!$ev || !hybrid_remote($eventId)) {
         return 'Tento termín se nekoná online.';
     }
-    if (($user['kind'] ?? '') !== 'owner' || !hybrid_user_units($user)) {
+    $grants = grant_event_units($eventId, (int) $user['id']);
+    if (!$grants && (($user['kind'] ?? '') !== 'owner' || !hybrid_user_units($user))) {
         return 'Online se připojuje vlastník jednotky. K Vašemu účtu není přiřazena žádná jednotka, nebo nejste vedeni jako vlastník – obraťte se prosím na výbor.';
     }
     if ($ev['event_date'] !== date('Y-m-d')) {
@@ -324,13 +325,14 @@ function hybrid_join_error(int $eventId, array $user): ?string
         return 'Výbor ještě nemá doplněné spoluvlastnické podíly všech jednotek, proto prezence zatím nejde zahájit. Obraťte se prosím na výbor.';
     }
     $modes = hybrid_user_modes($eventId, $user);
-    if ($modes && !array_filter($modes, fn($m) => $m === '' || $m === 'online')) {
+    if (!array_filter($modes, fn($m) => $m === '' || $m === 'online') && !grant_joinable_units($eventId, (int) $user['id']) && !in_array((int) $user['id'], grant_remote_units($eventId), true)) {
         return 'Všechny Vaše jednotky už jsou zapsané v prezenci na místě (osobně nebo přes zmocněnce).';
     }
     return null;
 }
 /**
- * Zapíše vlastníka do prezence jako přítomného online (za všechny jeho jednotky, které ještě nejsou přítomné na místě).
+ * Zapíše vlastníka do prezence jako přítomného online (za všechny jeho jednotky, které ještě nejsou přítomné na místě),
+ * zmocněnce za jednotky, u kterých výbor potvrdil plnou moc.
  * Vrací ID zapsaných jednotek. $verified: 'login' (přihlášení na web) nebo 'email' (navíc kód z e-mailu).
  */
 function hybrid_join(int $eventId, array $user, string $verified = 'login', ?string $ip = null): array
@@ -357,6 +359,7 @@ function hybrid_join(int $eventId, array $user, string $verified = 'login', ?str
         }
         $joined[] = $unitId;
     }
+    $joined = array_merge($joined, grant_join($eventId, $user, $verified, $ip));   // zastoupené jednotky
     if ($joined) {
         // Během shromáždění online web vlastníka neodhlásí pro nečinnost (do konce dne konání; index.php).
         $_SESSION['meeting_live'] = strtotime(date('Y-m-d 23:59:59'));
@@ -370,6 +373,9 @@ function hybrid_leave(int $eventId, array $user): int
     $now = date('Y-m-d H:i:s');
     $n = 0;
     foreach (hybrid_user_modes($eventId, $user) as $unitId => $mode) {
+        if ($mode === 'proxy') {
+            continue;   // jednotku zastupuje zmocněnec, ten odchází sám
+        }
         if ($mode === 'online') {
             q("DELETE FROM event_presence WHERE event_id = ? AND unit_id = ? AND mode = 'online'", [$eventId, $unitId]);
             $n++;
@@ -377,14 +383,16 @@ function hybrid_leave(int $eventId, array $user): int
         q("UPDATE hybrid_attendance SET left_at = ? WHERE event_id = ? AND unit_id = ? AND left_at = ''", [$now, $eventId, $unitId]);
     }
     unset($_SESSION['meeting_live']);
-    return $n;
+    return $n + grant_leave($eventId, (int) $user['id']);
 }
 /** Záznamy online účasti k termínu (s jednotkou a jménem), pro správce, zápis a prezenční listinu. */
 function hybrid_attendance_log(int $eventId): array
 {
     hybrid_ready();
-    return all('SELECT a.*, un.entrance, un.number, un.owner_note, us.name AS user_name FROM hybrid_attendance a
-        JOIN units un ON un.id = a.unit_id LEFT JOIN users us ON us.id = a.user_id WHERE a.event_id = ? ORDER BY a.joined_at, a.id', [$eventId]);
+    grant_ready();
+    return all("SELECT a.*, un.entrance, un.number, un.owner_note, us.name AS user_name, g.proxy_name FROM hybrid_attendance a
+        JOIN units un ON un.id = a.unit_id LEFT JOIN users us ON us.id = a.user_id
+        LEFT JOIN proxy_grants g ON g.scope = 'event' AND g.ref_id = a.event_id AND g.unit_id = a.unit_id AND g.user_id = a.user_id WHERE a.event_id = ? ORDER BY a.joined_at, a.id", [$eventId]);
 }
 
 // ---------- Ověření kódem z e-mailu (volitelné, nastavení 'hybrid_email_code') ----------
@@ -477,7 +485,7 @@ function hybrid_more_time(int $eventId, int $motionId, array $user): ?string
     if (!isset($live[$motionId])) {
         return 'O tomto návrhu se už online nehlasuje.';
     }
-    $units = array_keys(array_filter(hybrid_user_modes($eventId, $user), fn($m) => $m === 'online'));
+    $units = array_merge(array_keys(array_filter(hybrid_user_modes($eventId, $user), fn($m) => $m === 'online')), array_keys(grant_remote_units($eventId), (int) $user['id'], true));
     if (!$units) {
         return 'Žádat o víc času může jen vlastník připojený online.';
     }
@@ -496,12 +504,13 @@ function hybrid_live_progress(int $eventId, int $motionId): array
 {
     hybrid_ready();
     votelog_ready();
-    $online = all("SELECT un.* FROM event_presence p JOIN units un ON un.id = p.unit_id WHERE p.event_id = ? AND p.mode = 'online' ORDER BY un.entrance, un.number + 0, un.number", [$eventId]);
+    $remote = implode(',', array_keys(grant_remote_units($eventId))) ?: '0';   // zmocněnci připojení online
+    $online = all("SELECT un.* FROM event_presence p JOIN units un ON un.id = p.unit_id WHERE p.event_id = ? AND (p.mode = 'online' OR p.unit_id IN ($remote)) ORDER BY un.entrance, un.number + 0, un.number", [$eventId]);
     foreach ($online as &$o) {
         $o['who'] = implode(', ', array_unique(array_column(all("SELECT u.name FROM hybrid_attendance a JOIN users u ON u.id = a.user_id WHERE a.event_id = ? AND a.unit_id = ? AND a.left_at = ''", [$eventId, (int) $o['id']]), 'name')));
     }
     unset($o);
-    $voted = array_map('intval', array_column(all("SELECT unit_id FROM meeting_votes WHERE motion_id = ? AND method = 'online'", [$motionId]), 'unit_id'));
+    $voted = array_map('intval', array_column(all("SELECT unit_id FROM meeting_votes WHERE motion_id = ? AND method IN ('online', 'grant')", [$motionId]), 'unit_id'));
     $opened = (string) val('SELECT opened_at FROM hybrid_live WHERE motion_id = ?', [$motionId]);
     $req = all("SELECT l.*, u.name FROM meeting_log l LEFT JOIN users u ON u.id = l.user_id WHERE l.motion_id = ? AND l.action = 'more_time' AND l.at >= ? ORDER BY l.id", [$motionId, $opened]);
     $missing = array_values(array_filter($online, fn($u) => !in_array((int) $u['id'], $voted, true)));
@@ -630,7 +639,7 @@ function hybrid_live_html(int $eventId): string
 function hybrid_owner_signature(int $eventId, array $user): string
 {
     $live = array_map(fn($m) => $m['id'] . ':' . $m['status'], hybrid_live_motions($eventId));
-    return substr(hash('sha256', json_encode([$live, hybrid_user_modes($eventId, $user), hybrid_my_votes($eventId, $user)])), 0, 16);
+    return substr(hash('sha256', json_encode([$live, hybrid_user_modes($eventId, $user), hybrid_my_votes($eventId, $user), grant_present_units($eventId, (int) $user['id']), grant_my_votes($eventId, (int) $user['id'])])), 0, 16);
 }
 
 // ---------- Výstupy do obrazovek (háčky ve sdílených šablonách) ----------

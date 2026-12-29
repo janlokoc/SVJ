@@ -7,47 +7,44 @@
   <?= aif_tr_note($ev) ?>
   <p class="lead"><?= e(implode(' · ', array_filter([$ev['place'], $ev['note']]))) ?></p>
   </header>
-  <p class="actions cal-actions"><a class="btn btn-small" href="<?= url('/terminy/' . $ev['id'] . '.ics') ?>"><?= icon('doc') ?> Přidat do kalendáře</a>
+  <div class="actions cal-actions"><a class="btn btn-small" href="<?= url('/terminy/' . $ev['id'] . '.ics') ?>"><?= icon('doc') ?> Přidat do kalendáře</a>
     <details class="cal-more"><summary>Jiný kalendář</summary>
       <a class="btn btn-small btn-ghost" href="<?= e(google_calendar_url($ev)) ?>" target="_blank" rel="noopener noreferrer">Google Kalendář</a>
       <a class="btn btn-small btn-ghost" href="<?= e(outlook_calendar_url($ev)) ?>" target="_blank" rel="noopener noreferrer">Outlook – pracovní nebo školní účet</a>
       <a class="btn btn-small btn-ghost" href="<?= e(outlook_calendar_url($ev, 'outlook.live.com')) ?>" target="_blank" rel="noopener noreferrer">Outlook – osobní účet (outlook.com, hotmail)</a></details>
-    <a class="more" href="<?= url($listUrl) ?>"><?= $isAssembly ? 'Všechna shromáždění' : 'Všechny termíny' ?> <?= icon('arrow') ?></a></p>
+    <a class="more" href="<?= url($listUrl) ?>"><?= $isAssembly ? 'Všechna shromáždění' : 'Všechny termíny' ?> <?= icon('arrow') ?></a></div>
 
   <?php if ($isAssembly) { assembly_resident_box($ev); } ?>
   <?php if (function_exists('hybrid_event_box')) { hybrid_event_box($ev); } ?>
   <?php if (function_exists('brigade_event_box')) { brigade_event_box($ev); } ?>
   <?php if ($ev['rsvp']): ?>
     <section class="rsvp">
-      <?php if ($att['units']): ?>
-      <div class="quorum<?= $att['quorate'] ? ' is-ok' : '' ?>">
-        <p class="eyebrow">Zatím přihlášeno</p>
-        <p class="quorum-num"><?= percent_cz($att['percent']) ?> <small><?= $att['byShare'] ? 'všech hlasů' : 'jednotek' ?></small></p>
-        <div class="meter" role="img" aria-label="Přihlášeno <?= percent_cz($att['percent']) ?>, potřeba více než <?= $att['threshold'] ?> %"><span class="meter-fill" data-width="<?= round(min(100, $att['percent']), 1) ?>"></span><span class="meter-mark" data-left="<?= $att['threshold'] ?>"></span></div>
-        <p><?= $att['quorate'] ? 'Podle přihlášek bude shromáždění usnášeníschopné.' : 'Aby bylo shromáždění usnášeníschopné, je potřeba více než ' . $att['threshold'] . ' %.' ?></p>
-        <p class="quorum-counts">Z <?= $att['units'] ?> jednotek: přijde osobně <strong><?= $att['counts']['yes'] ?></strong>, v zastoupení <strong><?= $att['counts']['proxy'] ?></strong>, nepřijde <strong><?= $att['counts']['no'] ?></strong>, zatím bez odpovědi <strong><?= $att['counts']['none'] ?></strong>.</p>
-      </div>
-      <?php endif ?>
       <h2>Přijdete?</h2>
-      <?php if (!$mine): ?>
+      <?php if (viewer_is_tenant()): ?>
+        <p class="note">Účast potvrzují vlastníci bytů. Jako nájemník tu nic vyplňovat nemusíte.</p>
+      <?php elseif (!$mine): ?>
         <p class="note">Účast potvrzuje vlastník za svou jednotku. K Vašemu účtu zatím není přiřazena žádná jednotka, nebo nejste vedeni jako vlastník – obraťte se prosím na výbor.</p>
       <?php endif ?>
       <?php foreach ($mine as $un): ?>
         <div class="card rsvp-card" id="j<?= $un['id'] ?>">
-        <form method="post" action="<?= url('/terminy/' . $ev['id'] . '/ucast') ?>">
-          <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $un['id'] ?>">
           <h3>Jednotka <?= e(unit_name($un)) ?></h3>
-          <?php if ($un['status']): ?><p class="rsvp-current">Zaznamenáno: <strong><?= RSVP[$un['status']] ?></strong><?= $un['responder'] ? ' <small>(' . e($un['responder']) . ')</small>' : '' ?></p><?php endif ?>
+          <?php if ($un['status']): ?><p class="rsvp-current">Zaznamenáno: <strong><?= RSVP[$un['status']] ?></strong><?= $un['status'] === 'proxy' && (string) $un['proxy_name'] !== '' ? ' – <strong translate="no">' . e($un['proxy_name']) . '</strong>' : '' ?><?php if ($un['responder'] && $un['responder'] !== user()['name']): ?> <small><span>Odpověď zadal(a):</span> <span translate="no"><?= e($un['responder']) ?></span></small><?php endif ?></p><?php endif ?>
           <?php if ($open): ?>
-          <label>Jméno zmocněnce <small class="muted">(jen když Vás někdo zastoupí)</small> <input type="text" name="proxy_name" value="<?= e($un['proxy_name'] ?? '') ?>" maxlength="190"></label>
-          <div class="actions">
-            <?php foreach (RSVP as $k => $label): ?>
-              <button class="btn<?= $un['status'] === $k ? '' : ' btn-ghost' ?>" type="submit" name="status" value="<?= $k ?>"><?= $label ?></button>
+          <form method="post" action="<?= url('/terminy/' . $ev['id'] . '/ucast') ?>" class="rsvp-choice">
+            <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $un['id'] ?>">
+            <?php foreach (['yes', 'no'] as $k): ?>
+              <button class="btn<?= $un['status'] === $k ? '' : ' btn-ghost' ?>" type="submit" name="status" value="<?= $k ?>"><?= RSVP[$k] ?></button>
             <?php endforeach ?>
-          </div>
+          </form>
+          <?php /* Zvláštní formulář: klávesa Enter („Přejít“ na telefonu) v poli se jménem dřív odeslala první tlačítko, tedy „Přijdu osobně“. */ ?>
+          <form method="post" action="<?= url('/terminy/' . $ev['id'] . '/ucast') ?>" class="rsvp-proxy">
+            <?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $un['id'] ?>">
+            <label>Kdo Vás zastoupí <small class="muted">(když nemůžete přijít; jméno můžete doplnit i později)</small> <input type="text" name="proxy_name" value="<?= e($un['proxy_name'] ?? '') ?>" maxlength="190"></label>
+            <button class="btn<?= $un['status'] === 'proxy' ? '' : ' btn-ghost' ?>" type="submit" name="status" value="proxy"><?= RSVP['proxy'] ?></button>
+            <?php if ($un['status'] !== 'proxy'): ?><p class="hint">Plnou moc Vám web hned vyplní, stačí ji vytisknout a podepsat.</p><?php endif ?>
+          </form>
           <?php endif ?>
           <?php if ($un['status'] === 'proxy'): ?><p><a class="more" href="<?= url('/terminy/' . $ev['id'] . '/plna-moc?jednotka=' . $un['id']) ?>">Vytisknout plnou moc<?= !empty($un['proxy_name']) ? ' pro: ' . e($un['proxy_name']) : '' ?> <?= icon('arrow') ?></a></p><?php endif ?>
-        </form>
         <?php if ($un['status'] === 'proxy' || $un['file_name']): ?>
           <div class="proxy-upload">
             <h4>Podepsaná plná moc</h4>
@@ -68,7 +65,16 @@
         <?php endif ?>
         </div>
       <?php endforeach ?>
-      <?php if ($mine && $open): ?><p class="hint">Za jednotku stačí jedna odpověď, kterou může kdykoli změnit kterýkoli z jejích vlastníků. Pro zastoupení je potřeba plná moc – vzor najdete v <a href="<?= url('/dokumenty?kategorie=formulare') ?>">Dokumentech</a>.</p><?php endif ?>
+      <?php if ($mine && $open): ?><p class="hint">Za jednotku stačí jedna odpověď, kterou může kdykoli změnit kterýkoli z jejích vlastníků.</p><?php endif ?>
+      <?php if ($att['units']): ?>
+      <div class="quorum<?= $att['quorate'] ? ' is-ok' : '' ?>">
+        <p class="eyebrow">Zatím přihlášeno</p>
+        <p class="quorum-num"><?= percent_cz($att['percent']) ?> <small><?= $att['byShare'] ? 'všech hlasů' : 'jednotek' ?></small></p>
+        <div class="meter" role="img" aria-label="Přihlášeno <?= percent_cz($att['percent']) ?>, potřeba více než <?= $att['threshold'] ?> %"><span class="meter-fill" data-width="<?= round(min(100, $att['percent']), 1) ?>"></span><span class="meter-mark" data-left="<?= $att['threshold'] ?>"></span></div>
+        <p><?= $att['quorate'] ? 'Podle přihlášek bude shromáždění usnášeníschopné.' : 'Aby bylo shromáždění usnášeníschopné, je potřeba více než ' . $att['threshold'] . ' %.' ?></p>
+        <p class="quorum-counts">Z <?= $att['units'] ?> jednotek: přijde osobně <strong><?= $att['counts']['yes'] ?></strong>, v zastoupení <strong><?= $att['counts']['proxy'] ?></strong>, nepřijde <strong><?= $att['counts']['no'] ?></strong>, zatím bez odpovědi <strong><?= $att['counts']['none'] ?></strong>.</p>
+      </div>
+      <?php endif ?>
     </section>
   <?php endif ?>
 

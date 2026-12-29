@@ -84,11 +84,14 @@ $rollamPaper = function (int $id) {
     $admin = require_admin();
     $poll = one('SELECT * FROM polls WHERE id = ?', [$id]) ?? not_found();
     $errors = [];
-    $in = ['unit_id' => (int) ($_GET['jednotka'] ?? 0), 'choice' => [], 'signed_on' => '', 'received_on' => date('Y-m-d') <= $poll['closes_at'] ? date('Y-m-d') : $poll['closes_at'], 'note' => '', 'replace' => false];
+    $in = ['unit_id' => (int) ($_GET['jednotka'] ?? 0), 'choice' => [], 'signed_on' => '', 'received_on' => date('Y-m-d') <= $poll['closes_at'] ? date('Y-m-d') : $poll['closes_at'], 'note' => '', 'replace' => false, 'proxy_name' => '', 'proxy_ok' => false];
+    if ($in['unit_id'] && grant_poll_ok($poll) && ($g = grant_get('poll', $id, $in['unit_id'])) && $g['status'] === 'ok') {
+        $in['proxy_name'] = (string) $g['proxy_name'];   // potvrzený zmocněnec, který hlasuje na papíře
+    }
     if ($GLOBALS['METHOD'] === 'POST') {
         $in = ['unit_id' => (int) post('unit_id'), 'choice' => (array) ($_POST['choice'] ?? []), 'signed_on' => post('signed_on'), 'received_on' => post('received_on'),
-            'note' => mb_substr(post('note'), 0, 255), 'replace' => isset($_POST['replace'])];
-        $scan = null;
+            'note' => mb_substr(post('note'), 0, 255), 'replace' => isset($_POST['replace']), 'proxy_name' => mb_substr(post('proxy_name'), 0, 190), 'proxy_ok' => isset($_POST['proxy_ok'])];
+        $scan = $proxyScan = null;
         $errors = rollam_paper_errors($poll, $in);   // nejdřív kontrola, aby se sken bez platného zápisu vůbec neukládal
         if (!$errors && ($_FILES['scan']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
             $st = store_upload($_FILES['scan']);
@@ -98,16 +101,24 @@ $rollamPaper = function (int $id) {
                 $scan = $st;
             }
         }
+        if (!$errors && trim($in['proxy_name']) !== '' && ($_FILES['proxy_scan']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $st = store_upload($_FILES['proxy_scan']);
+            if (is_string($st)) {
+                $errors[] = 'Plná moc: ' . $st;
+            } else {
+                $proxyScan = $st;
+            }
+        }
         if (!$errors) {
-            $r = rollam_paper_vote($poll, $in, $admin, $scan);
+            $r = rollam_paper_vote($poll, $in, $admin, $scan, $proxyScan);
             if (is_int($r)) {
                 flash('Listinný hlas je zapsán.');
                 redirect('/admin/hlasovani/' . $id . '/listina');
             }
             $errors = $r;
-            if ($scan) {
-                @unlink(UPLOAD_DIR . '/' . basename($scan[0]));
-            }
+        }
+        foreach (array_filter([$scan, $proxyScan]) as $st) {   // zápis se nepovedl: nahrané soubory se neschovávají
+            @unlink(UPLOAD_DIR . '/' . basename($st[0]));
         }
         http_response_code(422);
     }
