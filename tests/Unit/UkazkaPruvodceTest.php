@@ -18,8 +18,6 @@ final class UkazkaPruvodceTest extends TestCase
     public static function setUpBeforeClass(): void
     {
         demo_refresh();
-        tenant_pdo('demo');   // otevřené připojení nesmí obnově ukázky vadit
-        demo_refresh();
         self::$admin = (int) pq('SELECT COUNT(*) FROM super_admins')->fetchColumn() === 0;
         if (self::$admin) {
             pq("INSERT INTO super_admins (email, name, password_hash, created_at) VALUES ('ukazka@example.cz', 'Zkouška', 'x', '2026-12-29 00:00:00')");
@@ -138,30 +136,28 @@ final class UkazkaPruvodceTest extends TestCase
 
     public function testStoredResultsMatchWhatWebCalculates(): void
     {
-        require_once dirname(__DIR__, 2) . '/app/seed_demo.php';
-        if (!function_exists('presence')) {
+        // V samostatném procesu nad čerstvou ukázkou: byty domu „dum“ jiné testy mění.
+        $code = <<<'PHP'
+            require 'app/lib.php';
             $route = function (): void {};
-            require_once dirname(__DIR__, 2) . '/app/routes_presence.php';
-        }
-        $ev = seed_demo_meeting(db());
-        try {
+            require_once 'app/routes_presence.php';
+            $ev = (int) val('SELECT MAX(event_id) FROM meeting_motions WHERE event_id IN (SELECT event_id FROM event_presence)');
             $p = presence($ev);
-            $this->assertTrue($p['quorate']);
-            $this->assertEqualsWithDelta(76.02, $p['percent'], 0.001);
-            $motions = all('SELECT * FROM meeting_motions WHERE event_id = ? ORDER BY sort', [$ev]);
-            $this->assertCount(3, $motions);
-            foreach ($motions as $m) {
-                $stored = json_decode($m['result'], true);
-                $live = json_decode((string) json_encode(motion_result(['status' => 'open'] + $m, $p)), true);
-                $this->assertSame(array_keys($live), array_keys($stored));
-                $this->assertEqualsWithDelta($live, $stored, 0.0001, $m['title']);
-            }
-        } finally {
-            q('DELETE FROM meeting_votes WHERE motion_id IN (SELECT id FROM meeting_motions WHERE event_id = ?)', [$ev]);
-            foreach (['meeting_motions', 'event_presence', 'event_documents'] as $t) {
-                q("DELETE FROM $t WHERE event_id = ?", [$ev]);
-            }
-            q('DELETE FROM events WHERE id = ?', [$ev]);
+            $m = all('SELECT * FROM meeting_motions WHERE event_id = ? ORDER BY sort', [$ev]);
+            echo "\n", json_encode(['quorate' => $p['quorate'], 'percent' => $p['percent'], 'stored' => array_map(fn($x) => json_decode($x['result'], true), $m),
+                'live' => array_map(fn($x) => motion_result(['status' => 'open'] + $x, $p), $m)]);
+            PHP;
+        $proc = proc_open([PHP_BINARY, '-r', $code], [1 => ['pipe', 'w']], $pipes, dirname(__DIR__, 2), ['SVJ_TENANT' => 'demo'] + getenv());
+        $out = (string) stream_get_contents($pipes[1]);
+        proc_close($proc);
+        $r = json_decode((string) strrchr($out, "\n"), true);
+        $this->assertIsArray($r, $out);
+        $this->assertTrue($r['quorate']);
+        $this->assertEqualsWithDelta(76.02, $r['percent'], 0.001);
+        $this->assertCount(3, $r['stored']);
+        foreach ($r['live'] as $i => $live) {
+            $this->assertSame(array_keys($live), array_keys($r['stored'][$i]));
+            $this->assertEqualsWithDelta($live, $r['stored'][$i], 0.0001);
         }
     }
 }

@@ -2448,8 +2448,6 @@ function demo_create(): void
     pset_save('demo_content', (string) DEMO_CONTENT_VERSION);
     tenant_create(['slug' => 'demo', 'name' => 'SVJ Zahradní 12', 'title' => 'Zahradní 12', 'tagline' => 'Společenství vlastníků jednotek · ukázkový web', 'full' => 'Společenství vlastníků jednotek Zahradní 12',
         'address' => 'Zahradní 12, Brno', 'unit_prefix' => '12', 'entrances' => 'A,B', 'look' => 'more', 'seed' => 'demo', 'demo' => 1, 'note' => 'ukázkový web, jen pro čtení']);
-    require_once __DIR__ . '/seed_demo.php';
-    seed_demo_meeting(open_database(tenant_storage('demo'), 'demo'));   // pro průvodce ukázkou (app/ext/ukazka_lib.php); tenant_pdo() by po obnově mohl držet smazanou databázi
 }
 
 // ---------- Upozornění společenstvím a automatické mazání nezaplacených zkušebních webů ----------
