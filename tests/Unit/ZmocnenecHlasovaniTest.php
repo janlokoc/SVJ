@@ -286,6 +286,32 @@ final class ZmocnenecHlasovaniTest extends TestCase
 
     // ---------- Hlasování mimo zasedání ----------
 
+    /** Nájemník sám nehlasuje, ale jako potvrzený zmocněnec ano: dostane lístek za zastoupenou jednotku, ne větu, že hlasovat nemůže. */
+    public function testTenantWhoRepresentsOwnerGetsBallot(): void
+    {
+        $tenant = $this->user('Nora Nájemnice', [], 'tenant');
+        q("UPDATE users SET password_hash = ? WHERE id = ?", [password_hash('Zkouska-2027', PASSWORD_DEFAULT), $tenant['id']]);
+        $_SESSION['uid'] = (int) $tenant['id'];
+        $_SESSION['pv'] = pw_fingerprint((string) val('SELECT password_hash FROM users WHERE id = ?', [$tenant['id']]));
+        user(true);
+        $page = function (): string {
+            $represents = grant_units_rows(grant_unit_ids('poll', $this->poll, (int) $_SESSION['uid']));
+            return $this->view('poll', ['poll' => $this->pollRow(), 'state' => 'open', 'items' => all('SELECT * FROM poll_items WHERE poll_id = ?', [$this->poll]), 'mine' => [],
+                'represents' => $represents, 'myVotes' => [], 'errors' => [], 'results' => poll_results($this->poll), 'showResults' => false]);
+        };
+        try {
+            $this->assertStringContainsString('Jako nájemník hlasovat nemůžete', $page());
+            $this->assertNull($this->confirm('poll', 2, $tenant));
+            $html = $page();
+            $this->assertStringNotContainsString('Jako nájemník hlasovat nemůžete', $html);
+            $this->assertStringContainsString('Hlasujete v zastoupení, na základě plné moci.', $html);
+            $this->assertStringContainsString('name="unit_id" value="2"', $html);
+        } finally {
+            unset($_SESSION['uid'], $_SESSION['pv']);
+            user(true);
+        }
+    }
+
     public function testPollProxyVotesOnlyAfterBoardConfirms(): void
     {
         $owner = $this->user('Alena Vlastníková', [2]);
