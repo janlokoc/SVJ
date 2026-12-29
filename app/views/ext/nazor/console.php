@@ -12,6 +12,6 @@
     <form method="post" action="<?= url('/odpovedi/' . (int) $r['id'] . '/smazat') ?>" data-confirm="Smazat tuto odpověď? Vrátit to nejde."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form>
   </article>
   <?php endforeach ?>
-  <p class="hint">Tři měsíce Standardu zapnete na webu domu v konzoli: Weby domů → dům → „Standard na zkoušku do“. Odpovědi se po 2 letech samy smažou.</p>
+  <p class="hint"><?= OPINION_GIFT_MONTHS ?> měsíců Premium zapnete v konzoli: Weby domů → dům → Předplatné → edice Premium, „Platí do“ <?= cz_date(date('Y-m-d', strtotime('+' . OPINION_GIFT_MONTHS . ' months'))) ?> (počítáno ode dneška) a „Nastavit do zvoleného data“. Platba ani faktura tím nevznikne. Odpovědi se po 2 letech samy smažou.</p>
   <?php endif ?>
 </div>
