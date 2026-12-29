@@ -78,6 +78,10 @@ function konzole_kokpit_items(array $o): array
         $it[] = konzole_kokpit_item('provoz', 'must', 'Denní úlohy webů neběží',
             'Plánovač za posledních 26 hodin neproběhl – připomínky, hlídání a týdenní e-maily domům stojí.', '/zarizeni');
     }
+    if (($space = misto_state()) && $space['pct'] >= MISTO_WARN) {
+        $it[] = konzole_kokpit_item('provoz', 'must', 'Na hostingu dochází místo: ' . $space['pct'] . ' %',
+            $space['files_pct'] >= $space['disk_pct'] ? 'Blíží se limit počtu souborů. Podívejte se, co je tvoří.' : 'Blíží se limit velikosti. Podívejte se, co místo zabírá, a objednejte navýšení.', '/misto');
+    }
     foreach (function_exists('agents_needing_you') ? agents_needing_you() : [] as $slug => $run) {
         $it[] = konzole_kokpit_item('podpora', 'must', 'Agent ' . AGENTS[$slug]['name'] . ' čeká na Vás',
             mb_strimwidth(trim((string) $run['summary']), 0, 160, '…'), '/agenti#agent-' . $slug);
@@ -90,11 +94,11 @@ function konzole_kokpit_items(array $o): array
     $deleting = count(array_filter(pq('SELECT * FROM tenants WHERE demo = 0 AND active = 1')->fetchAll(), fn($t) => ($t['delete_at'] ?? '') !== ''));
     if ($deleting > 0) {
         $it[] = konzole_kokpit_item('zakaznici', 'wait', $n($deleting, 'společenství žádá', 'společenství žádají', 'společenství žádá') . ' o smazání webu',
-            'Web se smaže sám po uplynutí lhůty; do té doby lze žádost vzít zpět.', '/');
+            'Web se smaže sám po uplynutí lhůty; do té doby lze žádost vzít zpět.', '/?vyber=mazani');
     }
     if (($o['numbers']['grace'] ?? 0) > 0) {
         $it[] = konzole_kokpit_item('obchod', 'wait', $n((int) $o['numbers']['grace'], 'dům je', 'domy jsou', 'domů je') . ' po splatnosti',
-            'Předplatné vypršelo a běží lhůta na zaplacení.', '/platby');
+            'Předplatné vypršelo a běží lhůta na zaplacení.', '/?vyber=dluzi');
     }
     if ($c['proposals'] > 0) {
         $it[] = konzole_kokpit_item('podpora', 'wait', $n($c['proposals'], 'návrh zlepšení čeká', 'návrhy zlepšení čekají', 'návrhů zlepšení čeká') . ' na rozhodnutí',

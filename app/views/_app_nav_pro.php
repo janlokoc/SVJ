@@ -42,9 +42,11 @@ $proRest = array_diff_key($pro['areas'], $pro['dock']); ?>
 </div>
 <?php endif ?>
 
-<div class="app-sheet" id="app-hledat" popover aria-label="Najít stránku">
-  <h2>Najít stránku</h2>
-  <div class="app-find" role="search"><input type="search" placeholder="Např. faktury" aria-label="Najít stránku" autocomplete="off" enterkeyhint="go" data-app-find></div>
+<?php $proFind = $pro['find'] ?? null; /* [adresa hledání v obsahu, název, příklad] – konzole hledá i domy */ ?>
+<div class="app-sheet" id="app-hledat" popover aria-label="<?= $proFind ? e($proFind[1]) : 'Najít stránku' ?>">
+  <h2><?= $proFind ? e($proFind[1]) : 'Najít stránku' ?></h2>
+  <?php if ($proFind): ?><form class="app-find" role="search" method="get" action="<?= url($proFind[0]) ?>"><input type="search" name="hledat" placeholder="<?= e($proFind[2]) ?>" aria-label="<?= e($proFind[1]) ?>" autocomplete="off" maxlength="100" enterkeyhint="search" data-app-find="stranky"></form>
+  <?php else: ?><div class="app-find" role="search"><input type="search" placeholder="Např. faktury" aria-label="Najít stránku" autocomplete="off" enterkeyhint="go" data-app-find></div><?php endif ?>
   <div data-app-hits hidden><h3>Přejít na</h3><div class="app-list"></div></div>
 </div>
 

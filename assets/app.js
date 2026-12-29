@@ -761,8 +761,8 @@ document.querySelectorAll('[data-foto]').forEach((box) => {
   const norm = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const pages = [...document.querySelectorAll('#app-vse .app-tile, #app-vse .app-link')];
   const hits = sheet.querySelector('[data-app-hits]');
-  // Konzole a portál nemají hledání v obsahu: Enter otevře první nalezenou stránku.
-  if (!find.form) find.addEventListener('keydown', (e) => { const first = hits.querySelector('a'); if (e.key === 'Enter' && first && !hits.hidden) { e.preventDefault(); location.href = first.href; } });
+  // Portál nemá hledání v obsahu a konzole hledá jen domy: Enter otevře první nalezenou stránku, v konzoli jinak hledá dům.
+  if (!find.form || find.dataset.appFind === 'stranky') find.addEventListener('keydown', (e) => { const first = hits.querySelector('a'); if (e.key === 'Enter' && first && !hits.hidden) { e.preventDefault(); location.href = first.href; } });
   find.addEventListener('input', () => {
     const q = norm(find.value.trim());
     const found = q.length < 2 ? [] : pages.filter((a) => norm(a.textContent + ' ' + (a.dataset.find || '')).includes(q)).slice(0, 6);

@@ -49,7 +49,10 @@ return [
     // Pravidelná záloha (GitHub Actions stahuje https://vase-domena.cz/zaloha s klíčem v hlavičce X-Backup-Key), klíč aspoň 32 znaků: `openssl rand -hex 32`.
     // 'backup_key' => '…',
 
-    // Limit odesílání e-mailů za hodinu pro celou službu (Český hosting: nejvýš 1 000 na doménu, doporučeno ~200).
+    // Limity hostingu pro stránku Místo na hostingu (konzole → Provoz); od 80 % konzole upozorní.
+    // 'hosting' => ['disk_gb' => 20, 'files' => 200000],
+
+    // Limit odesílání e-mailů za hodinu pro celou službu (Český hosting v prosinci 2026 uvádí 300 na uživatele; ověřte u svého tarifu).
     // Hromadné zprávy (rozeslání, upozornění na spotřebu, upomínky) nad limit čekají ve frontě a odcházejí postupně.
     // 'mail' => ['per_hour' => 800, 'bulk_per_hour' => 200],
 

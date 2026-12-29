@@ -11,10 +11,11 @@
       <div class="usage-bar"><span><?= e($label) ?></span><progress max="<?= $n ?>" value="<?= $c ?>"><?= $c ?></progress><strong><?= $c ?> z <?= $n ?></strong></div>
     <?php endforeach ?>
   </div>
-  <h2>Po domech</h2>
-  <div class="table-scroll"><table class="table usage-table"><thead><tr><th>Dům</th><th>Edice</th><th>Využito</th><th class="usage-mobile"></th>
+  <?php usort($rows, fn($a, $b) => array_sum($a['use']) <=> array_sum($b['use'])); $list = stranka($rows, (int) ($_GET['strana'] ?? 1)); ?>
+  <h2 id="domy">Po domech</h2>
+  <div class="table-scroll"><table class="table usage-table"<?= $list['pages'] > 1 ? ' data-no-tools' : '' ?>><thead><tr><th>Dům</th><th>Edice</th><th>Využito</th><th class="usage-mobile"></th>
     <?php foreach (USAGE_FEATURES as $k => [$label]): ?><th title="<?= e($label) ?>"><span class="usage-th"><?= e($label) ?></span></th><?php endforeach ?></tr></thead><tbody>
-    <?php usort($rows, fn($a, $b) => array_sum($a['use']) <=> array_sum($b['use'])); foreach ($rows as $r): ?><tr>
+    <?php foreach ($list['rows'] as $r): ?><tr>
       <td data-label="Dům"><a href="<?= url('/svj/' . $r['t']['slug']) ?>"><?= e($r['t']['name']) ?></a></td>
       <td data-label="Edice"><?= e(EDITIONS[$r['edition']] ?? $r['edition']) ?></td>
       <td data-label="Využito"><strong><?= array_sum($r['use']) ?></strong>/<?= count(USAGE_FEATURES) ?></td>
@@ -23,6 +24,7 @@
       <?php foreach (USAGE_FEATURES as $k => [$label]): ?><td class="usage-cell"><?= $r['use'][$k] ? '<span class="usage-yes" title="' . e($label) . ': ano">✓</span>' : '<span class="muted" title="' . e($label) . ': ne">·</span>' ?></td><?php endforeach ?>
     </tr><?php endforeach ?>
   </tbody></table></div>
-  <p class="hint">Seřazeno od společenství, která používají nejméně funkcí. Ukázkový web se nepočítá.</p>
+  <?= strankovani($list, '/vyuziti', [], '#domy') ?>
+  <p class="hint">Seřazeno od společenství, která používají nejméně funkcí. Ukázkový web se nepočítá. Údaje se obnovují jednou denně.</p>
   <?php endif ?>
 </div>

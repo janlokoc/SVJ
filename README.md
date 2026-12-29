@@ -376,14 +376,18 @@ adresu, přes kterou akce proběhla.
 
 ### Kolik společenství jedna instalace unese
 
-Měřeno na zkušebních 300 společenstvích (SQLite, varianta se složkami,
-jeden proces PHP): stránka webu 2–4 ms, přehled všech společenství
-v konzoli 0,4 s. Samotná aplikace tedy stovky webů zvládá; dřív narazíte
-na limity hostingu:
+Měřeno 29. 12. 2026 na 1 000 smyšlených společenstvích (SQLite, 12 procesů
+PHP jako na hostingu, místní počítač): stránka webu 14–20 ms, seznam webů
+v konzoli 0,06 s, přes 200 stránek za sekundu. Hosting bude pomalejší.
+Postup je v `tools/zatez/README.md`. Dřív než na výkon narazíte na limity
+hostingu:
 
 - **odesílání e-mailů** – sdílené hostingy povolují řádově stovky zpráv
   za hodinu; pozvánka pro jeden větší dům limit vyčerpá,
-- **místo na disku** – dokumenty jednoho domu mají desítky až stovky MB,
+- **místo na disku a počet souborů** – dokumenty jednoho domu mají desítky
+  až stovky MB; využití ukazuje konzole → Provoz → Místo na hostingu,
+- **záloha jedním požadavkem** – zabalí celou složku `storage` a musí se
+  vejít do časového limitu hostingu (300 s),
 - **počet databází** – s MySQL potřebuje každé společenství vlastní
   databázi, což běžný hosting nedovolí; pro více SVJ proto použijte SQLite.
 
