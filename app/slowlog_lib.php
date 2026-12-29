@@ -101,39 +101,13 @@ function slow_log_report(int $hours = 48, ?string $file = null, ?int $now = null
     return $head . $hist . ($out ? implode("\n", $out) . "\n" : "Žádné – zdržení, pokud bylo, vzniklo mimo PHP (server, síť).\n");
 }
 
-/*
- * Procesy PHP účtu na hostingu (12/2026). Hosting dovolí 12 procesů najednou a drží je i nečinné; když jsou všechny rozebrané
- * jinou adresou účtu, první návštěva další adresy čeká, až se některý uvolní (mod_fcgid zkouší 64 s, pak vrátí 503). PHP
- * o tom neví, proto to není v záznamu pomalých požadavků. Čte se z /proc; kde to hosting nedovolí, vrací se null.
+/**
+ * Který proces PHP stránku vyřídil a jak dlouho běží (hlavička zkušebního prostředí).
+ * Hosting dovolí 12 procesů najednou a drží i nečinné. Když volný proces není, čeká návštěvník ještě před PHP (mod_fcgid zkouší
+ * 64 s, pak vrátí 503), takže v záznamu pomalých požadavků nic není. Stáří je z OPcache, kterou má každý proces svou.
  */
-/** Jen vlastní procesy PHP: [['pid', 'age' => stáří v s], …], nebo null, když /proc nejde číst. */
-function php_processes(string $proc = '/proc', ?int $uid = null, float $hz = 100.0): ?array
+function php_process_note(int $pid, mixed $opcache, int $now): string
 {
-    $up = @file_get_contents($proc . '/uptime');
-    $uid ??= (int) @fileowner($proc . '/self/');
-    if ($up === false) {
-        return null;
-    }
-    $out = [];
-    foreach (@scandir($proc) ?: [] as $pid) {
-        if (!ctype_digit($pid) || @fileowner($proc . '/' . $pid) !== $uid) {
-            continue;
-        }
-        $stat = (string) @file_get_contents($proc . '/' . $pid . '/stat');
-        if (!preg_match('~^\d+ \((.*)\) (.+)$~s', $stat, $m) || !str_starts_with($m[1], 'php')) {
-            continue;
-        }
-        $f = explode(' ', $m[2]);   // od třetího pole (stav); čas spuštění je dvacáté druhé
-        $out[] = ['pid' => (int) $pid, 'age' => max(0, (int) round((float) $up - (float) ($f[19] ?? 0) / $hz))];
-    }
-    return $out;
-}
-/** Stručně do hlavičky: počet procesů účtu a stáří toho, který stránku vyřídil. */
-function php_processes_note(?array $list, int $pid): string
-{
-    if ($list === null) {
-        return 'nelze';
-    }
-    $own = array_values(array_filter($list, fn($p) => $p['pid'] === $pid));
-    return count($list) . '-stari-' . ($own ? $own[0]['age'] : 'x');
+    $start = is_array($opcache) ? (int) ($opcache['opcache_statistics']['start_time'] ?? 0) : 0;
+    return $pid . '-' . ($start > 0 ? max(0, $now - $start) . 's' : 'x');
 }

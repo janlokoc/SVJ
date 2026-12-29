@@ -30,7 +30,7 @@ if (is_staging()) {
         $op = function_exists('opcache_get_status') ? @opcache_get_status(false) : false;
         $parts[] = 'opcache;desc=' . (is_array($op) && !empty($op['opcache_enabled']) ? 'on' : 'off');
         $parts[] = 'sapi;desc=' . PHP_SAPI;
-        $parts[] = 'procesy;desc=' . php_processes_note(php_processes(), (int) getmypid());   // kolik z 12 procesů účtu běží (slowlog_lib.php)
+        $parts[] = 'proces;desc=' . php_process_note((int) getmypid(), $op, time());   // app/slowlog_lib.php
         header('Server-Timing: ' . implode(', ', $parts));
     });
     // Celkový čas až po vykreslení (hlavička odchází dřív): komentář na konec HTML stránky.
