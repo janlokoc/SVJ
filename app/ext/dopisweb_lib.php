@@ -173,6 +173,11 @@ function letter_unclaimed(): bool
 {
     return TENANT !== '' && setting('letter_claim') !== '';
 }
+/** Vstup kódem z dopisu končí převzetím webu; dál pokračuje jen ten, kdo ho převzal. */
+function letter_entry_ended(): bool
+{
+    return !empty($_SESSION['letter']) && !letter_unclaimed();
+}
 /** Smí požadavek na nepřevzatém webu proběhnout? Prohlížet jde vše kromě účtu a průvodce spuštěním, uložit jde jen převzetí. */
 function letter_request_ok(string $method, string $path): bool
 {
@@ -192,6 +197,8 @@ function letter_claim(string $person, string $email): string
     if (setting_consume('letter_claim', fn($v) => true) === null) {
         return 'Web už je převzatý. Přihlaste se e-mailem.';
     }
+    unset($_SESSION['letter']);
+    tenant_set(TENANT, 'signup_login', '');   // ani nepoužitý vstup z dopisu už neplatí
     setting('__reset');
     $u = one('SELECT id FROM users WHERE email = ?', [LETTER_NO_EMAIL]);
     $position = '';

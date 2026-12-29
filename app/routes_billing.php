@@ -15,7 +15,8 @@ $route('GET', '/vitejte/([a-f0-9]{64})', function (string $token) {
     login_user($admin);
     q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$admin['id']]);
     audit('login', $admin['email'] . ' (první přihlášení po registraci)');
-    if (letter_unclaimed()) {   // web z dopisu: nejdřív ho ukázat
+    if (letter_unclaimed()) {   // web z dopisu: nejdřív ho ukázat; po převzetí někým jiným toto přihlášení skončí
+        $_SESSION['letter'] = 1;
         redirect('/');
     }
     redirect('/admin/start');
