@@ -40,7 +40,7 @@ $srcLabel = 'visit_source_label'; $p ??= visitors_summary($days); $links ??= cam
   <?php $o ??= signup_stats_summary($days); $nf2 = fn(int $n) => number_format($n, 0, ',', ' '); ?>
   <h3>Co se kolem registrace děje</h3>
   <ul class="stats-kpi">
-    <li><strong><?= $nf2($o['demo_total']) ?></strong> vstupů do ukázky<?php if ($o['demo']): ?> <small class="muted">(<?= e(implode(', ', array_map(fn($d) => $d['n'] . ' ' . $d['label'], $o['demo']))) ?>)</small><?php endif ?></li>
+    <li><strong><?= $nf2($o['demo_total']) ?></strong> vstupů do ukázky<?php if ($o['demo']): ?> <small class="muted">(<?= e(implode(', ', array_map(fn($d) => $d['n'] . ' ' . $d['label'], $o['demo']))) ?>)</small><?php endif ?><?php if ($o['demo_tour']): ?> · <?= e(implode(', ', array_map(fn($d) => $d['n'] . ' ' . $d['label'], $o['demo_tour']))) ?><?php endif ?></li>
     <li><strong><?= $nf2($o['leads']) ?></strong> kontaktů „Ozvěte se mi“ <small class="muted">(v <a href="<?= url('/obchod') ?>">Obchodu</a>)</small></li>
     <?php if (!empty($o['previews'])): ?><li>Náhled webu podle IČO na úvodní stránce: <strong><?= $nf2($o['previews']) ?></strong> zobrazení, <strong><?= $nf2($o['preview_signups'] ?? 0) ?></strong> pokračovalo do registrace, <strong><?= $nf2($o['preview_demos'] ?? 0) ?></strong> do ukázky se svým názvem</li><?php endif ?>
     <?php foreach ($o['offers'] ?? [] as $of): ?><li>Nabídka „<?= e($of['label']) ?>“: <strong><?= $nf2($of['clicks']) ?></strong> prokliků do registrace, <strong><?= $nf2($of['sites']) ?></strong> založených webů</li><?php endforeach ?>

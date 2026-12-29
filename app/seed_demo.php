@@ -448,3 +448,61 @@ function seed_demo_repair(PDO $pdo, int $planId, string $today, callable $ins): 
     }
     $ins('opr_links', ['repair_id' => $id, 'survey_id' => $survey, 'shown' => 1]);
 }
+
+/**
+ * Proběhlé shromáždění s prezencí, hlasováním a zápisem – jen ukázka pro zájemce (demo_create), aby průvodce ukázal i schůzi
+ * a hotový zápis. Výsledek je uložený stejně jako po uzavření hlasování (motion_result); shodu hlídá UkazkaPruvodceTest.
+ */
+function seed_demo_meeting(PDO $pdo): int
+{
+    $ins = function (string $table, array $row) use ($pdo): int {
+        $pdo->prepare("INSERT INTO $table (`" . implode('`,`', array_keys($row)) . '`) VALUES (' . implode(',', array_fill(0, count($row), '?')) . ')')->execute(array_values($row));
+        return (int) $pdo->lastInsertId();
+    };
+    $date = date('Y-m-d', strtotime('-207 days'));   // zápis v Dokumentech ukázky je o týden mladší
+    $admin = (int) $pdo->query("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1")->fetchColumn();
+    $units = $pdo->query('SELECT id, entrance, number, share FROM units ORDER BY entrance, number + 0, number')->fetchAll(PDO::FETCH_ASSOC);
+    $ev = $ins('events', ['title' => 'Shromáždění vlastníků', 'event_date' => $date, 'event_time' => '18:00', 'place' => 'společenská místnost, vchod A', 'rsvp' => 1, 'note' => '',
+        'program' => "1. Zahájení a kontrola usnášeníschopnosti\n2. Účetní závěrka za loňský rok\n3. Rozpočet na letošní rok\n4. Smlouva na úklid společných prostor\n5. Různé"]);
+    $mode = $weight = [];
+    $total = $present = 0.0;
+    foreach ($units as $u) {
+        $key = $u['entrance'] . $u['number'];
+        $mode[$u['id']] = in_array($key, ['B3', 'B5', 'B6'], true) ? '' : ($key === 'A3' ? 'proxy' : 'self');
+        $weight[$u['id']] = (float) strtok((string) $u['share'], '/') / 10000;
+        $total += $weight[$u['id']];
+        if ($mode[$u['id']] !== '') {
+            $present += $weight[$u['id']];
+            $ins('event_presence', ['event_id' => $ev, 'unit_id' => $u['id'], 'mode' => $mode[$u['id']], 'proxy_name' => $key === 'A3' ? 'Jana Výborová' : '', 'proxy_ok' => $key === 'A3' ? 1 : 0,
+                'checked_by' => $admin, 'checked_at' => $date . ' 17:45:00']);
+        }
+    }
+    $against = array_column(array_filter($units, fn($u) => $u['entrance'] . $u['number'] === 'B4'), 'id');
+    foreach ([['Shromáždění schvaluje účetní závěrku za loňský rok.', []], ['Shromáždění schvaluje rozpočet na letošní rok.', []], ['Shromáždění schvaluje smlouvu na úklid společných prostor dvakrát týdně.', $against]] as $i => [$title, $no]) {
+        $sum = ['yes' => 0.0, 'no' => 0.0, 'abstain' => 0.0];
+        $count = ['yes' => 0, 'no' => 0, 'abstain' => 0];
+        $votes = $named = [];
+        foreach ($units as $u) {
+            $id = (int) $u['id'];
+            if ($mode[$id] === '') {
+                continue;
+            }
+            $votes[$id] = $c = in_array($id, array_map('intval', $no), true) ? 'no' : 'yes';
+            $sum[$c] += $weight[$id];
+            $count[$c]++;
+            $named[$id] = ['mode' => $mode[$id], 'choice' => $c, 'pct' => round($weight[$id] / $total * 100, 4)] + ($mode[$id] === 'proxy' ? ['proxy' => 'Jana Výborová'] : []);
+        }
+        $result = ['yes' => $sum['yes'] / $present * 100, 'no' => $sum['no'] / $present * 100, 'abstain' => 0.0, 'count' => $count, 'yesOfAll' => $sum['yes'] / $total * 100, 'basis' => 'present',
+            'label' => 'nadpoloviční většina přítomných', 'quorate' => true, 'passed' => true, 'presentPct' => $present / $total * 100, 'closed' => false, 'votes' => $votes,
+            'byMode' => ['site' => $count, 'online' => ['yes' => 0, 'no' => 0, 'abstain' => 0]], 'units' => $named, 'negative' => false];
+        $m = $ins('meeting_motions', ['event_id' => $ev, 'title' => $title, 'majority' => 'half', 'sort' => $i + 1, 'status' => 'closed', 'result' => json_encode($result, JSON_UNESCAPED_UNICODE), 'closed_at' => $date . ' 18:' . (20 + $i * 15) . ':00']);
+        foreach ($votes as $id => $c) {
+            $ins('meeting_votes', ['motion_id' => $m, 'unit_id' => $id, 'choice' => $c]);
+        }
+    }
+    $doc = $pdo->query("SELECT id FROM documents WHERE category = 'zapisy' ORDER BY id LIMIT 1")->fetchColumn();
+    if ($doc) {
+        $ins('event_documents', ['event_id' => $ev, 'document_id' => (int) $doc]);
+    }
+    return $ev;
+}

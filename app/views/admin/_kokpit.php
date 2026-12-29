@@ -1,5 +1,9 @@
 <?php /* Co čeká: horní část úvodu administrace – nejnaléhavější položky ze stránky Co je potřeba. $kokpit = kokpit() (app/ext/kokpit_lib.php) */
 $k = $kokpit; $c = $k['counts'];
+if (!empty($demoSimple) && count($k['waiting']) > 3) {   // stručná ukázka: tři nejnaléhavější
+    $k['waitingMore'] = (int) $k['waitingMore'] + count($k['waiting']) - 3;
+    $k['waiting'] = array_slice($k['waiting'], 0, 3);
+}
 $light = ['late' => 'must', 'week' => 'wait', 'soon' => 'wait', 'ok' => 'done']; ?>
 <section class="kok" aria-labelledby="kok-h">
   <div class="card kok-wait">

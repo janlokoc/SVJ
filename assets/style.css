@@ -3506,3 +3506,34 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .grant-owner form + form { margin-top: .9rem; }
 .grant-board .card + .card { margin-top: 1rem; }
 .grant-board > .hint { margin-bottom: 1rem; }
+
+/* ===== Ukázka pro zájemce: průvodce shromážděním a krátké menu (app/ext/ukazka_lib.php) ===== */
+.tour-bar { position: sticky; top: 0; z-index: 60; background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
+.tour-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: .65rem; }
+.tour-text { flex: 1 1 16rem; min-width: 0; }
+.tour-text strong { display: block; line-height: 1.35; }
+.tour-steps { display: flex; gap: .3rem; margin: 0 0 .4rem; }
+.tour-steps i { flex: 0 1 4rem; height: 5px; border-radius: 3px; background: var(--line); }
+.tour-steps i.is-done { background: var(--primary); }
+.tour-actions { display: flex; align-items: center; gap: 1rem; }
+.tour-actions .btn { white-space: nowrap; }
+.tour-end { color: var(--ink); padding: .5rem 0; white-space: nowrap; }
+.tour-start { max-width: 46rem; }
+.tour-start > p { margin: 0 0 1.25rem; }
+.tour-list { list-style: none; counter-reset: tour; display: grid; gap: .9rem; margin: 0; padding: 0; }
+.tour-list li { counter-increment: tour; position: relative; padding-left: 2.9rem; }
+.tour-list li::before { content: counter(tour); position: absolute; left: 0; top: .1rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--soft); color: var(--primary); font-weight: 700; }
+.tour-list strong { display: block; }
+.tour-self { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.5rem 0; }
+.tour-fold { margin-block: 1rem; }
+.tour-fold > summary { font-weight: 600; cursor: pointer; }
+.admin-menu .demo-menu { list-style: none; display: grid; gap: .25rem; margin: 0; padding: 0; }
+.in-admin .admin-nav .demo-menu a { padding: .5rem .7rem; font-size: .95rem; }
+.demo-menu-all { margin: .75rem .7rem; }
+.admin-nav .demo-menu-all a { padding: 0; text-decoration: underline; color: var(--primary); }
+.demo-tour-card { margin-top: 1rem; }
+.demo-tour-card h2, .demo-tour-card p:last-child { margin-bottom: 0; }
+/* V průvodci jen to, o čem krok mluví: bez návodů k zapisování a tlačítek pro úpravy; na stejné stránce mimo průvodce je vše. */
+.tour-bar[data-tour="3"] ~ .admin-shell :is(#navrhy > .hint, .motion .actions, .motion-program, .motion-new, .motions ~ *),
+.tour-bar[data-tour="4"] ~ .admin-shell :is(.minutes-ai, .zu-buttons, .minutes > .no-print) { display: none; }
+@media print { .tour-bar { display: none; } }

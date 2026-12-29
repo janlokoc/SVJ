@@ -3247,12 +3247,13 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const dm = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
     { // Uvítání po přihlášení: ukáže se jednou, samo zmizí a po obnovení stránky se neopakuje.
       const uc = await b.newContext({ reducedMotion: 'no-preference', locale: 'cs-CZ', ignoreHTTPSErrors: true, viewport: { width: 1200, height: 800 } }); const up1 = await uc.newPage(); await up1.goto(`https://demo.${DOMAIN}/vstup`); await up1.evaluate(() => { window.name = 's-uvitanim'; });
-      await Promise.all([up1.waitForNavigation({ waitUntil: 'domcontentloaded' }), up1.locator('button', { hasText: /jako vlastník/ }).first().click()]);
+      await Promise.all([up1.waitForNavigation({ waitUntil: 'domcontentloaded' }), up1.locator('button', { hasText: /Jako vlastník/ }).first().click()]);
       const uvit = (await up1.textContent('.uvitani p').catch(() => '')).trim(); check(uvit !== '' && !uvit.includes('Dobrý den'), 'po vstupu do ukázky se ukáže název domu, ne pozdrav cizím jménem: ' + uvit);
       await up1.waitForSelector('.uvitani', { state: 'detached', timeout: 5000 }); check(await up1.isVisible('h1'), 'uvítání samo zmizí a je vidět stránka');
       await up1.reload(); check(await up1.locator('.uvitani').count() === 0, 'po obnovení stránky se uvítání neopakuje'); await uc.close(); }
     await dm.goto(`https://demo.${DOMAIN}/vstup`);
-    await Promise.all([dm.waitForNavigation(), dm.locator('button', { hasText: /jako správce/ }).first().click()]);
+    await Promise.all([dm.waitForNavigation(), dm.locator('button', { hasText: /Jako výbor/ }).first().click()]);
+    await dm.goto(`https://demo.${DOMAIN}/ukazka/vse`);   // celé menu a čísla; výchozí ukázka je stručná
     await dm.goto(`https://demo.${DOMAIN}/admin`);
     check((await text(dm, 'main')).includes('Stav domu v číslech') && (await text(dm, 'main')).includes('Fond oprav'), 'Stav domu v číslech ukázkového domu pro snímek na úvodní stránce');
     await dm.evaluate(() => { document.querySelectorAll('.demo-bar, main .flash, main .plan-line, main .dsh-actions, .page-help, main .kok, main .page-head .lead, .asst, .asst-fab, [data-asst]').forEach((x) => x.remove()); window.scrollTo(0, 0); });
@@ -3288,7 +3289,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
       // Rok výboru (rozhodnutí provozovatele 22. 12. 2026: ne posun stránkou – hned vedle je telefon, který se hýbe stejně): tečky naskáčou na osu od ledna, objeví se „dnes“ a první položky seznamu.
       const ar = await (await b.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1.25, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
-      await ar.goto(`https://demo.${DOMAIN}/vstup`); await Promise.all([ar.waitForNavigation(), ar.locator('button', { hasText: /jako správce/ }).first().click()]);
+      await ar.goto(`https://demo.${DOMAIN}/vstup`); await Promise.all([ar.waitForNavigation(), ar.locator('button', { hasText: /Jako výbor/ }).first().click()]);
       await ar.goto(`https://demo.${DOMAIN}/admin/autopilot/rok`); await still(ar);
       const ri = await ar.evaluate(() => {
         const svg = document.querySelector('svg.rok-osa'); const h1 = document.querySelector('main h1');
@@ -3311,7 +3312,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
       // Odečty v telefonu obyvatele: sloupce spotřeby vyrostou měsíc po měsíci, nejdřív první graf, pak druhý.
       const ao = await (await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
-      await ao.goto(`https://demo.${DOMAIN}/vzhled/bez-ozdob`); await ao.goto(`https://demo.${DOMAIN}/vstup`); await Promise.all([ao.waitForNavigation(), ao.locator('button', { hasText: /jako vlastník/ }).first().click()]);
+      await ao.goto(`https://demo.${DOMAIN}/vzhled/bez-ozdob`); await ao.goto(`https://demo.${DOMAIN}/vstup`); await Promise.all([ao.waitForNavigation(), ao.locator('button', { hasText: /Jako vlastník/ }).first().click()]);
       await ao.goto(`https://demo.${DOMAIN}/odecty`); await still(ao);
       const oi = await ao.evaluate(() => {
         const charts = [...document.querySelectorAll('svg.meter-chart')].slice(0, 2); let n = 0;

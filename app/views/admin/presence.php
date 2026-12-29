@@ -21,6 +21,8 @@ $grantRemote = grant_remote_units((int) $ev['id']); ?>
   </div>
   <?php if (!$p['byShare']): ?><div class="flash flash-info">Některé jednotky nemají vyplněný spoluvlastnický podíl, proto se počítá každá jednotka jako jeden hlas. Podíly doplníte v sekci <a href="<?= url('/admin/jednotky') ?>">Jednotky</a>.</div><?php endif ?>
 
+  <?php $tourFold = function_exists('demo_tour_now') && demo_tour_now('/admin/terminy/' . $ev['id'] . '/prezence-na-miste') === [3, true];   /* průvodce ukázkou: jednotky po jedné až na klepnutí */ ?>
+  <?php if ($tourFold): ?><details class="card tour-fold"><summary>Prezence jednotku po jednotce</summary><?php endif ?>
   <table class="table presence-table">
     <thead><tr><th>Jednotka</th><th>Vlastník</th><th>Podíl</th><th>Přítomnost</th><th>Plná moc předem</th></tr></thead>
     <tbody>
@@ -58,6 +60,7 @@ $grantRemote = grant_remote_units((int) $ev['id']); ?>
     <?php endforeach ?>
     </tbody>
   </table>
+  <?php if ($tourFold): ?></details><?php endif ?>
   <?php if (function_exists('hybrid_presence_panel')) { hybrid_presence_panel($ev, $p, $motions); } ?>
   <section class="motions" id="navrhy">
     <h2>Hlasování o návrzích</h2>
