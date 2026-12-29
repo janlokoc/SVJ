@@ -75,10 +75,22 @@ final class SlowLogTest extends TestCase
         $this->assertStringContainsString("\$PATH === '/pomale'", (string) file_get_contents($root . '/app/ext/console_novinky.php'));
     }
 
-    /** Číslo a stáří procesu PHP: podle nich je na zkušebním prostředí vidět, kolik procesů hosting drží. */
-    public function testProcessNoteShowsPidAndAge(): void
+    /** Procesy PHP účtu: hosting jich dovolí 12, plný strop drží návštěvníka ještě před PHP (503 po 64 s). */
+    public function testPhpProcessesOfTheAccountAreCounted(): void
     {
-        $this->assertSame('123-50s', php_process_note(123, ['opcache_statistics' => ['start_time' => 1000]], 1050));
-        $this->assertSame('123-x', php_process_note(123, false, 1050), 'bez OPcache se stáří netvrdí');
+        $dir = sys_get_temp_dir() . '/svj-proc-' . bin2hex(random_bytes(4));
+        $stat = fn(int $pid, string $name, int $start) => "$pid ($name) S " . implode(' ', array_fill(0, 18, '0')) . " $start 0 0";
+        foreach ([11 => ['php-cgi', 90000], 12 => ['php-cgi8.4 (x)', 99000], 13 => ['bash', 100]] as $pid => [$name, $start]) {
+            mkdir("$dir/$pid", 0700, true);
+            file_put_contents("$dir/$pid/stat", $stat($pid, $name, $start));
+        }
+        file_put_contents($dir . '/uptime', '1000.50 5000.00');
+        $list = php_processes($dir, (int) fileowner($dir));
+        $this->assertSame([['pid' => 11, 'age' => 101], ['pid' => 12, 'age' => 11]], $list, 'jen procesy PHP, stáří od spuštění');
+        $this->assertSame([], php_processes($dir, (int) fileowner($dir) + 1), 'cizí účty se nepočítají');
+        $this->assertSame('2-stari-11', php_processes_note($list, 12));
+        $this->assertNull(php_processes($dir . '/neni'), 'kde /proc číst nejde, nic se netvrdí');
+        $this->assertSame('nelze', php_processes_note(null, 1));
+        exec('rm -rf ' . escapeshellarg($dir));
     }
 }
