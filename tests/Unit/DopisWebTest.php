@@ -142,7 +142,7 @@ final class DopisWebTest extends TestCase
     }
     public function testPrivacyPageExplainsLetters(): void
     {
-        foreach (['z veřejného rejstříku', 'oprávněný zájem nabídnout službu', 'České poště', 'kdykoli podat námitku', 'Údaje z dopisů s nabídkou webu ' . POSTA_KEEP_MONTHS . ' měsíců'] as $s) {
+        foreach (['z veřejného rejstříku', 'adresu bydliště si neukládáme', 'oprávněný zájem nabídnout službu', 'České poště', 'kdykoli podat námitku', 'Údaje z dopisů s nabídkou webu ' . POSTA_KEEP_MONTHS . ' měsíců'] as $s) {
             $this->assertStringContainsString($s, PLATFORM_PRIVACY, 'informace podle čl. 14 GDPR');
         }
     }
