@@ -123,7 +123,7 @@ $action = $id ? url($base . $step) : url('/admin/shromazdeni/svolat') . ($_GET ?
       <p class="hint">Kontrola platí pro text, jak ho web předvyplnil nebo jak jste ho naposledy uložili. Co dalšího má pozvánka obsahovat, mohou určit stanovy.</p>
     </div>
     <p>Pozvánka odejde e-mailem <strong><?= cz_plural($recipients, 'vlastníkovi', 'vlastníkům', 'vlastníkům') ?></strong> s účtem na webu (stejně jako Zprávy e-mailem – uvidíte ji v historii E-mailů).
-      <?php if ($missing): ?><br><span class="warn"><?= e(rcpt_no_email_text($missing)) ?></span> – těm pozvánku <a href="<?= url('/admin/terminy/' . $id . '/podklady?cast[]=program') ?>">vytiskněte</a> a doručte jinak; doručení zapíšete na stránce shromáždění.<?php endif ?></p>
+      <?php if ($missing): ?><br><span class="warn"><?= e(rcpt_no_email_text($missing)) ?></span> – těm pozvánku <a href="<?= url('/admin/terminy/' . $id . '/podklady?cast[]=program') ?>">vytiskněte</a> a doručte jinak; doručení zapíšete na stránce shromáždění.<?php if (beta_visible('dopisy')): ?> Nebo ji po odeslání e-mailů <a href="<?= url('/admin/dopisy/pozvanka/' . $id) ?>">pošlete dopisem</a>.<?php endif ?><?php endif ?></p>
     <p class="svolani-deadline<?= $d['short'] ? ' is-warn' : '' ?>">Pozvánka odejde <strong><?= cz_plural($d['days'], 'den', 'dny', 'dní') ?></strong> přede dnem konání (lhůta podle stanov <?= $d['need'] ?> dní<?= $d['law'] && $d['need'] < SVOLANI_LAW_DAYS ? '; když ji stanovy neurčují, platí ' . SVOLANI_LAW_DAYS . ' dní' : '' ?>).</p>
     <?php if ($warning !== '' || $d['short']): ?>
       <div class="flash flash-info svolani-warn" role="alert"><p><strong>Krátká lhůta.</strong> <?= e(svolani_deadline_warning($d)) ?></p>

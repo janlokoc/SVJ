@@ -1,5 +1,5 @@
 <?php /** Detail připravované funkce. Vstup: $key, $back (adresa zpět), $notifyUrl, $notified (bool), $askEmail (bool) */
-[$name, $short, $price] = PLANNED_FEATURES[$key]; $d = PLANNED_DETAILS[$key]; $price = price_text($price); ?>
+[[$name, $short, $price], $d] = dopis_price_fill([PLANNED_FEATURES[$key], PLANNED_DETAILS[$key]]); $price = price_text($price); ?>
 <header class="page-head ds-pruh"><p class="crumbs"><a href="<?= e($back) ?>">← Zpět na přehled</a></p>
 <span class="tag"><?= e($d['state'][0] ?? 'zvažujeme') ?></span><h1><?= e($name) ?></h1><p class="lead"><?= e($d['lead']) ?></p></header>
 <div class="feature-detail">
@@ -9,13 +9,13 @@
   <section><h2>Podívejte se</h2><ul><?php foreach ($d['links'] as $path => $label): ?><li><a href="<?= e(platform_url($path)) ?>"><?= e($label) ?></a></li><?php endforeach ?></ul></section>
   <?php endif ?>
   <?php if (!empty($d['areas'])): ?>
-  <section class="ai-areas"><h2>Kde všude může AI na webu pomoci</h2>
-    <p>Umělá inteligence se hodí všude, kde se na webu píše, třídí, hledá nebo shrnuje. Rozhodnutí vždy zůstává na člověku.</p>
+  <section class="ai-areas"><h2><?= e($d['areas_head'][0] ?? 'Kde všude může AI na webu pomoci') ?></h2>
+    <p><?= e($d['areas_head'][1] ?? 'Umělá inteligence se hodí všude, kde se na webu píše, třídí, hledá nebo shrnuje. Rozhodnutí vždy zůstává na člověku.') ?></p>
     <?php foreach ($d['areas'] as $group => $rows): ?>
     <h3><?= e($group) ?></h3>
     <dl class="area-list">
       <?php foreach ($rows as [$where, $what, $why, $state]): ?>
-      <div><dt><?= e($where) ?><?= $state === 'hotovo' ? ' <span class="tag tag-ok">už funguje</span>' : '' ?></dt>
+      <div><dt><?= e($where) ?><?= $state === 'hotovo' ? ' <span class="tag tag-ok">už funguje</span>' : ($state === 'první' ? ' <span class="tag">začneme tímto</span>' : '') ?></dt>
         <dd><?= e($what) ?> <span class="area-why"><?= e($why) ?></span></dd></div>
       <?php endforeach ?>
     </dl>

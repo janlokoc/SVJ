@@ -23,10 +23,10 @@ declare(strict_types=1);
  */
 
 const CREDIT_KINDS = ['topup' => 'Dobití', 'sms' => 'SMS zprávy', 'exekuce' => 'Lustrace exekucí', 'bankid' => 'Hlasování s ověřením přes Bank iD', 'online' => 'Shromáždění online',
-    'ai' => 'AI', 'katastr' => 'Kontrola katastru', 'vote' => 'Jednorázové hlasování', 'bonus' => 'Odměna za doporučení',
+    'ai' => 'AI', 'katastr' => 'Kontrola katastru', 'vote' => 'Jednorázové hlasování', 'dopis' => 'Dopisy poštou', 'bonus' => 'Odměna za doporučení',
     'refund' => 'Vrácení zůstatku', 'fix' => 'Oprava', 'expire' => 'Propadnutí po době platnosti', 'migrate' => 'Převod dosavadního SMS kreditu'];
 /** Služby, které čerpají kredit (souhrn spotřeby). */
-const CREDIT_SERVICES = ['sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote'];
+const CREDIT_SERVICES = ['sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote', 'dopis'];
 /** Výchozí nastavení provozovatele (pset): měsíce platnosti, hranice upozornění (haléře), ceny v Kč bez DPH, SMS v Premium. */
 const CREDIT_DEFAULTS = ['credit_valid_months' => 24, 'credit_low_h' => 10000, 'bankid_price' => 19, 'price_online_meeting' => 0, 'sms_free_premium' => 100];
 /** Nabízené částky dobití (Kč bez DPH) a nejmenší vlastní částka. */
@@ -318,7 +318,7 @@ function credit_nav_visible(): bool
     if (!credit_managed()) {
         return false;
     }
-    foreach (['sms', 'exekuce', 'bankid', 'shromazdeni-online', 'katastr'] as $k) {
+    foreach (['sms', 'exekuce', 'bankid', 'shromazdeni-online', 'katastr', 'dopisy'] as $k) {
         if (beta_visible($k)) {
             return true;
         }
@@ -509,6 +509,10 @@ function credit_console_fields(): array
         'rej_price_exekuce' => ['Lustrace exekucí – cena za dotaz (Kč)', 'Kč', fn() => rej_price('rej_price_exekuce')],
         'bankid_price' => ['Bank iD – cena za ověřený hlas (Kč)', 'Kč', fn() => credit_setting('bankid_price')],
         'rej_price_katastr_check' => ['Kontrola katastru – za 1 list vlastnictví a kontrolu (Kč)', 'Kč', fn() => rej_price('rej_price_katastr_check')],
+        'dopis_price_obyc_h' => ['Dopis obyčejný – cena za 1 list (Kč)', 'h', fn() => dopis_price_setting('dopis_price_obyc_h')],
+        'dopis_price_dop_h' => ['Dopis doporučený – cena za 1 list (Kč)', 'h', fn() => dopis_price_setting('dopis_price_dop_h')],
+        'dopis_price_dod_h' => ['Dopis doporučený s dodejkou – cena za 1 list (Kč)', 'h', fn() => dopis_price_setting('dopis_price_dod_h')],
+        'dopis_price_list_h' => ['Dopis – každý další list (Kč)', 'h', fn() => dopis_price_setting('dopis_price_list_h')],
     ];
 }
 
@@ -530,6 +534,8 @@ function credit_price_list(): array
         $rows[] = ['key' => 'katastr', 'name' => 'Kontrola změn v katastru', 'desc' => 'Ve všech edicích. Výbor si zvolí, jak často (měsíčně, čtvrtletně, pololetně, ročně), nebo kontroluje jen na vyžádání; bez ročního poplatku. Běžný dům má jeden list vlastnictví.',
             'h' => rej_price('rej_price_katastr_check') * 100, 'unit' => 'za každý list vlastnictví a kontrolu, z kreditu', 'credit' => true];
     }
+    $rows[] = ['key' => 'dopisy', 'name' => 'Dopis poštou', 'desc' => 'Pozvánka na shromáždění, vyúčtování nebo vlastní PDF vlastníkovi bez e-mailu. Vytiskne a doručí Česká pošta. Doporučený ' . credit_money(dopis_price_h('dop')) . ', s dodejkou ' . credit_money(dopis_price_h('dod')) . ', každý další list ' . credit_money(dopis_price_setting('dopis_price_list_h')) . '.' . (($nx = dopis_price_next_text()) !== '' ? ' ' . $nx : ''),
+        'h' => dopis_price_h('obyc'), 'unit' => 'za obyčejný dopis s jedním listem, z kreditu', 'credit' => true];
     return $rows;
 }
 /** Cena s DPH (haléře) – stejný výpočet jako u plateb (vat_split). Neplátce: stejná částka. */

@@ -259,6 +259,18 @@ return [
         'V konzoli → Obsah a napojení → SMS brána vyberte bránu (místo „Jen záznam“) a v Obchod a peníze → Ceník a edice → Služby z kreditu zkontrolujte cenu SMS pro domy.',
         'Obnovte tuto stránku a v Beta programu přepněte „SMS zprávy vlastníkům“ na beta.',
     ], "'sms' => ['gosms_client_id' => '…', 'gosms_client_secret' => '…', 'gosms_channel' => 123],", 'cca 1 Kč za SMS u brány', 'sms', ''],
+    'dopisy' => ['Dopisy přes Českou poštu', 'Papírové dopisy vlastníkům bez e-mailu (pozvánka, vyúčtování, vlastní PDF), domy je platí z kreditu služeb. Stejným účtem pošlete i dopisy výborům (Obchod a peníze → Dopisy výborům), ty platíte Vy. Funkce je vypnutá, dokud ji v Beta programu nezapnete.', [
+        'Na online.postservis.cz založte zákaznický účet na IČO provozovatele služby, s platbou na fakturu. Pošta 29. 12. 2026 potvrdila, že jeden účet stačí pro všechny domy a že na obálce smí být jako odesílatel vždy dané společenství. Podle podmínek pošty se registrace ověřuje dopisem do vlastních rukou nebo datovou schránkou a je potřeba číslo dokladu totožnosti. Registraci jsme neprošli.',
+        'Potvrzením registrace souhlasíte s obchodními podmínkami DopisOnline. Jejich článek 7.1 je zároveň smlouvou o zpracování osobních údajů, samostatnou pošta neuzavírá.',
+        'Ceny pro domy vycházejí i u neplátce: pošta 29. 12. 2026 uvedla poštovné 26, 79 a 111,30 Kč (osvobozené od DPH) a tisk asi 3 Kč + 21 % DPH. Zda tyto ceny platí i od 1. 1. 2027, výslovně nenapsala. Web to pozná z prvního odeslaného dopisu a případný návrh nové ceny najdete v konzoli → Ceny pošty.',
+        'Jen pokud jste plátce DPH: s účetní ověřte, jakou sazbu má dopis, který domu účtujete z kreditu (poštovné a tisk dohromady).',
+        'Do storage/config.php vložte řádek níže. Obnovte tuto stránku, stav se změní na „nastaveno“.',
+        'V konzoli → Ceník a edice → Služby z kreditu zkontrolujte ceny dopisů.',
+        'Smlouva o zpracování osobních údajů uvádí Českou poštu jako dalšího zpracovatele. Oznamte to správcům domů a funkci zapněte nejdřív 30 dní potom (článek 4 smlouvy). V oznámení uveďte i to, že pošta smí podle bodu 4.11 svých podmínek archivovat celou objednávku včetně dopisu 10 let. Dopisů výborům se tato lhůta netýká, ty posíláte Vy.',
+        'V Beta programu zapněte „Dopisy poštou“ na beta a na vlastním zkušebním domě pošlete jeden dopis na svou adresu. Pošlete ho doporučeně a zkontrolujte, že web u něj sám ukáže „doručeno“. Teprve když dojde v pořádku, přepněte na spuštěno.',
+        'Dopisy výborům: na stránce Dopisy výborům nahrajte dopis (PDF) a seznam adres (CSV). Nejdřív pošlete jeden na svou adresu, potom celý seznam.',
+        'Když u dopisu zůstane „ověřujeme u pošty“ déle než den, zkontrolujte objednávku po přihlášení na online.postservis.cz. Podmínky pošty to po chybě přenosu ukládají zákazníkovi (bod 6.3).',
+    ], "'dopisonline' => ['user' => '…', 'password' => '…'],", 'bez paušálu, asi 30 až 115 Kč za dopis i s DPH', 'dopisy', ''],
     'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 120 Kč za list vlastnictví; ČÚZK účtuje 100 Kč).', [
         'Na nahlizenidokn.cuzk.gov.cz → „Dálkový přístup“ podejte žádost o účet dálkového přístupu pro firmu (smlouva s ČÚZK, placený přístup).',
         'Po schválení si v aplikaci DP vytvořte uživatele pro webové služby (WSDP) a zapište si přihlašovací jméno a heslo.',

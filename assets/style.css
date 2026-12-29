@@ -3475,6 +3475,16 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .moder-link { margin-top: 1rem; }
 .moder-item header p { margin: .25rem 0 .75rem; }
 .moder-hidden > summary, .moder-done > summary { cursor: pointer; color: var(--muted); padding: .6rem 0; }
+/* Dopisy poštou: souhrn před odesláním */
+.dopis-souhrn > .table { margin-bottom: 1rem; }
+.dopis-rows .nowrap { white-space: nowrap; }
+.dopis-druh { margin-top: .4rem; }
+.dopis-adr .check { margin: 0 0 .35rem; }
+.dopis-jina { display: grid; gap: .4rem; margin: .1rem 0 .4rem 1.7rem; }
+@supports selector(:has(*)) {
+  .dopis-jina { display: none; }
+  .dopis-adr:has(input[value="jina"]:checked) .dopis-jina { display: grid; }
+}
 /* Korespondenční adresy */
 .adr-edit > summary { cursor: pointer; color: var(--primary); }
 .adr-edit[open] { flex-direction: column; align-items: stretch; min-width: min(16rem, 100%); text-align: left; }

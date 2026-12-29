@@ -14,7 +14,7 @@ final class CatalogTest extends TestCase
     public function testEveryEntryIsComplete(): void
     {
         $keys = [];
-        foreach (catalog_flat() as $it) {
+        foreach (catalog_flat(true) as $it) {
             $k = $it['key'];
             $keys[] = $k;
             $this->assertNotSame('', trim((string) ($it['name'] ?? '')), "$k: name");
@@ -50,7 +50,7 @@ final class CatalogTest extends TestCase
         preg_match_all("~'(/admin[a-z/-]*)' =>~", $m[1] ?? '', $mm);
         $screens = array_unique(array_merge($mm[1], array_keys($GLOBALS['EXT_ADMIN_NAV'] ?? [])));
         $this->assertGreaterThan(20, count($screens));
-        $covered = array_merge(...array_column(catalog_flat(), 'admin'));
+        $covered = array_merge(...array_column(catalog_flat(true), 'admin'));
         $missing = array_diff($screens, $covered, self::NOT_FEATURES);
         $this->assertSame([], array_values($missing), 'obrazovky bez záznamu v katalogu');
     }

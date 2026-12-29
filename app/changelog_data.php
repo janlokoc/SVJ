@@ -12,6 +12,13 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.29.5', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+        ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
+        ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
+        ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
+        ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
+        ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
+    ]],
     ['version' => '2026.12.29.4', 'date' => '2026-12-29', 'title' => 'Zmocněnec hlasuje ze svého účtu', 'image' => ['help/zastoupeni-4-shromazdeni.jpg', 'Zmocněnec na shromáždění online: vlastní hlas a zvlášť hlas za zastoupenou jednotku.'], 'items' => [
         ['new', 'Koho vlastník zmocní, ten za něj hlasuje na webu ze svého účtu: mobilem v sále, na shromáždění online i mimo zasedání. Nejdřív výbor plnou moc zkontroluje a potvrdí. Za každou zastoupenou jednotku se hlasuje zvlášť.'],
         ['new', 'U hlasování mimo zasedání web vlastníkovi plnou moc vyplní a podepsanou ji uloží k hlasování. Zapsat jde i papírový lístek, který podepsal zmocněnec.'],
