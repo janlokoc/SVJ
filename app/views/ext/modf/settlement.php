@@ -86,6 +86,10 @@ $act = fn(string $a) => csrf_field() . '<input type="hidden" name="action" value
       </tr><?php endforeach ?>
     </tbody></table>
     <?php endif ?>
+    <?php if ($matched && $published && beta_visible('dopisy')): $noAcc = count(array_filter($matched, fn($r) => !$r['owners'])); ?>
+    <p><?= e(dopisy_summary('vyuctovani', (int) $s['id'])) ?><?= $noAcc ? cz_plural($noAcc, 'jednotka nemá', 'jednotky nemají', 'jednotek nemá') . ' vlastníka s účtem. ' : '' ?>Vyúčtování jim může doručit pošta.</p>
+    <div class="actions"><a class="btn btn-ghost" href="<?= url('/admin/dopisy/vyuctovani/' . $s['id']) ?>">Poslat dopisem</a></div>
+    <?php endif ?>
     <?php if ($missing): ?><p class="hint">Bez souboru: <?= e(implode(', ', array_map('unit_name', $missing))) ?>.</p><?php endif ?>
   </section>
 

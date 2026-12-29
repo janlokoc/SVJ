@@ -1624,7 +1624,7 @@ Porušení zabezpečení osobních údajů oznámí správci bez zbytečného od
 Na žádost poskytne správci informace potřebné k doložení splnění povinností a umožní audit v přiměřeném rozsahu, nejvýše jednou ročně a po předchozí domluvě.
 
 ## 4. Další zpracovatelé
-Správce souhlasí se zapojením dalších zpracovatelů v rozsahu nezbytném pro provoz služby: poskytovatele serverů a služby pro odesílání e-mailů; u funkcí s umělou inteligencí také poskytovatele AI služby Anthropic (Claude). AI se předává jen obsah nezbytný pro funkci, kterou uživatel nebo správce spustí: text zadaný do AI pomocníka, poznámky nebo text zápisu, text nahraného dokumentu, z něhož má AI navrhnout údaje, text aktuality či oznámení k překladu do jazykových verzí webu, a u AI asistenta dotaz s vybranými úryvky podkladů domu a s údaji, které by tazatel na webu sám viděl (např. termíny, stav jeho hlášení, odečty a předpis jeho jednotky); údaje jiných jednotek se asistentovi nepředávají. Podle smluvních podmínek poskytovatele se obsah předaný přes jeho rozhraní nepoužívá k trénování modelů. Pokud správce zapne příslušnou funkci, zapojí se také brána pro odesílání SMS; dotazy do veřejných rejstříků (insolvenční rejstřík, katastr nemovitostí, Centrální evidence exekucí) a přihlášení přes Google, Microsoft, Apple nebo Facebook probíhají u jejich provozovatelů jako samostatných správců. Upozornění do telefonu doručují push služby prohlížečů (Apple, Google, Mozilla, Microsoft) v zašifrované podobě, kterou nemohou přečíst. Zpracovatel je zaváže ke stejné ochraně údajů. O zamýšlené změně informuje správce nejméně 30 dní předem; správce může vznést námitku a při nesouhlasu službu ukončit.
+Správce souhlasí se zapojením dalších zpracovatelů v rozsahu nezbytném pro provoz služby: poskytovatele serverů a služby pro odesílání e-mailů; u funkcí s umělou inteligencí také poskytovatele AI služby Anthropic (Claude). AI se předává jen obsah nezbytný pro funkci, kterou uživatel nebo správce spustí: text zadaný do AI pomocníka, poznámky nebo text zápisu, text nahraného dokumentu, z něhož má AI navrhnout údaje, text aktuality či oznámení k překladu do jazykových verzí webu, a u AI asistenta dotaz s vybranými úryvky podkladů domu a s údaji, které by tazatel na webu sám viděl (např. termíny, stav jeho hlášení, odečty a předpis jeho jednotky); údaje jiných jednotek se asistentovi nepředávají. Podle smluvních podmínek poskytovatele se obsah předaný přes jeho rozhraní nepoužívá k trénování modelů. Pokud správce zapne příslušnou funkci, zapojí se také brána pro odesílání SMS a při odeslání papírového dopisu Česká pošta, s. p. (služba DopisOnline), které se předá jméno a adresa adresáta a obsah dopisu; dotazy do veřejných rejstříků (insolvenční rejstřík, katastr nemovitostí, Centrální evidence exekucí) a přihlášení přes Google, Microsoft, Apple nebo Facebook probíhají u jejich provozovatelů jako samostatných správců. Upozornění do telefonu doručují push služby prohlížečů (Apple, Google, Mozilla, Microsoft) v zašifrované podobě, kterou nemohou přečíst. Zpracovatel je zaváže ke stejné ochraně údajů. O zamýšlené změně informuje správce nejméně 30 dní předem; správce může vznést námitku a při nesouhlasu službu ukončit.
 Údaje jsou uloženy na serverech v Evropské unii.
 Servery poskytovatele AI mohou být mimo Evropskou unii; předání se řídí standardními smluvními doložkami nebo jiným nástrojem podle kapitoly V GDPR. Správce může v nastavení webu vypnout AI celou i jednotlivé funkce a odpovídá za to, jaké údaje do AI jeho uživatelé vkládají.
 
@@ -1662,7 +1662,7 @@ function pset(string $key): string
     return $cache[$key] ?? (PLATFORM_DEFAULTS[$key] ?? '');
 }
 /** Otisky dřívějších výchozích znění smlouvy o zpracování (správce je neupravil – nahradí je aktuální znění). */
-const PLATFORM_DPA_OLD = ['3b96962c08305e373a0a3c5126857fdd', 'fb7df2d030f683a97bb9bd4158059f07'];   // druhá: s PSD2 (do 12/2026)
+const PLATFORM_DPA_OLD = ['3b96962c08305e373a0a3c5126857fdd', 'fb7df2d030f683a97bb9bd4158059f07', '89171e04c4b5e1c226b9812354eed3d4'];   // druhá: s PSD2, třetí: bez České pošty (obě do 12/2026)
 function pset_save(string $key, string $value): void
 {
     pq('INSERT INTO platform_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [$key, $value]);
@@ -2203,6 +2203,9 @@ function platform_daily(): void
     cert_reminders();
     if (function_exists('credit_daily')) {
         credit_daily();   // propadnutí kreditu po době platnosti (app/ext/credit_lib.php)
+    }
+    if (function_exists('posta_daily')) {
+        posta_daily();   // dokončení potvrzených dopisů výborům (app/ext/posta_lib.php)
     }
 }
 
@@ -3124,6 +3127,7 @@ const PLANNED_FEATURES = [
     'spolky' => ['Web i pro jiné spolky', 'Honební společenstva, zahrádkářské osady a spolky. Ukázky si můžete prohlédnout už teď.', 'zatím bez ceníku', 'Web pro spolky'],
     'ai-zapis-nahravka' => ['Zápis ze shromáždění z nahrávky', 'Nahrajete zvukový záznam schůze a AI z něj připraví zápis. (Zápis z poznámek a z nahraného přepisu už funguje.)', 'všechny edice · z kreditu služeb', 'Zápis z nahrávky'],
     'sms' => ['SMS upozornění', 'Důležitá oznámení a pozvánky i vlastníkům, kteří nečtou e-mail.', 'z kreditu služeb · 1,50 Kč za SMS, v Premium 100 SMS ročně v ceně', 'SMS upozornění'],
+    'dopisy' => ['Dopisy poštou z webu', 'Pozvánku, hlasování nebo vyúčtování pošlete z webu jako papírový dopis tomu, kdo nechce e-mail.', 'všechny edice · z kreditu služeb · {dopis_obyc} za obyčejný dopis, {dopis_dop} za doporučený', 'Dopisy poštou'],
     'katastr' => ['Hlídání změn v katastru', 'Web sám pozná, že se u jednotky změnil vlastník, a upozorní výbor.', 'všechny edice · plánovaný způsob: hlídání zdarma, 120 Kč za výpis jen když u jednotky probíhá řízení · do jeho spuštění 120 Kč za každou kontrolu listu vlastnictví', 'Hlídání katastru'],
     'insolvence' => ['Hlídání insolvencí a exekucí', 'Upozornění, když se vlastník ocitne v insolvenčním rejstříku, aby výbor stihl přihlásit pohledávku.', 'Standard i Premium · v ceně', 'Hlídání insolvencí'],
     'bankid' => ['Hlasování s bankovní identitou', 'Ověření hlasujícího přes banku pro rozhodnutí, kde záleží na průkaznosti.', 'z kreditu služeb · 19 Kč za ověřený hlas', 'Bankovní identita'],
@@ -3141,7 +3145,7 @@ const PLANNED_FEATURES = [
     'prihlaseni-dalsi' => ['Přihlášení přes Apple, Microsoft a Facebook', 'Pro ty, kdo nemají účet Google a nechtějí si pamatovat další heslo.', 'předběžně všechny edice · v ceně', 'Další přihlášení'],
 ];
 /** Které funkce beta programu „připravovanou“ funkci nahrazují: jakmile je některá vidět, mezi připravovanými se už nenabízí. */
-const PLANNED_BETA = ['sms' => ['sms'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence'], 'exekuce' => ['exekuce'], 'bankid' => ['bankid'], 'prihlaseni' => ['sso']];
+const PLANNED_BETA = ['sms' => ['sms'], 'dopisy' => ['dopisy'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence'], 'exekuce' => ['exekuce'], 'bankid' => ['bankid'], 'prihlaseni' => ['sso']];
 /**
  * Připravované funkce k zobrazení. Na webu domu bez těch, které dům už vidí v betě nebo spuštěné; na veřejném webu služby
  * ($public) bez těch, které už v betě nebo spuštěné jsou (pro kohokoli).
@@ -3160,12 +3164,13 @@ function planned_features(bool $public = false): array
             $out[$key] = $f;
         }
     }
-    return $out;
+    return function_exists('dopis_price_fill') ? dopis_price_fill($out) : $out;
 }
 /**
  * Podrobný popis připravovaných funkcí pro stránku s detailem:
  * lead = jednou větou, problem = jaký problém řeší, how = co přesně bude dělat, note = cena a omezení.
- * Nepovinně: state = [štítek místo „zvažujeme“, vysvětlení stavu], links = [cesta na webu služby => text odkazu].
+ * Nepovinně: areas = [skupina => [[kde, co, proč, 'hotovo' | 'první' | '']]] a areas_head = [nadpis, úvod] (bez něj platí nadpis o AI),
+ *   state = [štítek místo „zvažujeme“, vysvětlení stavu], links = [cesta na webu služby => text odkazu].
  */
 const PLANNED_DETAILS = [
     'ai-zapis-nahravka' => [
@@ -3179,6 +3184,32 @@ const PLANNED_DETAILS = [
         'problem' => 'Část vlastníků, hlavně starších, e-maily nečte nebo e-mail vůbec nemá. O odstávce vody, havárii nebo termínu shromáždění se tak dozvědí pozdě a výbor jim musí volat nebo obcházet byty.',
         'how' => ['U oznámení, pozvánky nebo havárie zaškrtnete „poslat i SMS“.', 'Zpráva odejde na telefonní čísla, která mají vlastníci a nájemníci na webu uvedená.', 'Vyberete příjemce: celý dům, jeden vchod, nebo jen ty, kdo nemají e-mail.', 'U každé zprávy uvidíte, komu byla doručena.'],
         'note' => 'Ve všech edicích. Platí se z kreditu služeb podle počtu odeslaných zpráv (1,50 Kč bez DPH za SMS), bez měsíčního paušálu; edice Premium má 100 SMS ročně v ceně.',
+    ],
+    'dopisy' => [
+        'lead' => 'Kdo nechce e-mail ani web, dostane totéž v obálce.',
+        'problem' => 'Někteří vlastníci chtějí jen papír. Výbor kvůli nim dopisy tiskne, nadepisuje obálky, stojí frontu na poště a schovává podací lístky.',
+        'how' => ['Výbor u zprávy zvolí, komu půjde e-mailem a komu dopisem. Vlastníky bez e-mailu web vybere sám.', 'Web předvyplní adresy a ukáže cenu. Výbor obojí zkontroluje a potvrdí.', 'Do obálky přidáte vlastní PDF, třeba co posílá družstvo nebo správce: pozvánku, plnou moc a další informace.', 'Dopisy vytiskne, vloží do obálek a doručí Česká pošta. Výbor nic netiskne a nikam nechodí.', 'Na webu zůstane datum odeslání, samotný dopis a u doporučeného i podací číslo.'],
+        'areas_head' => ['Na co všechno se dopisy hodí', 'Začneme tím, co je označené. O dalším pořadí rozhodne zájem výborů.'],
+        'areas' => [
+            'Shromáždění' => [
+                ['Pozvánka na shromáždění', 'Program, místo a čas přijdou poštou každému, kdo nemá e-mail.', 'Ve stejné obálce může být plná moc i vyúčtování, takže platíte jeden dopis.', 'první'],
+                ['Zápis a přijatá usnesení', 'Kdo na shromáždění nebyl, dostane zápis do schránky.', 'Nemusí o něj výbor žádat.', ''],
+            ],
+            'Hlasování mimo zasedání' => [
+                ['Návrh rozhodnutí a hlasovací lístek', 'Vlastník dostane celé znění návrhu a lístek, který podepíše a vrátí výboru.', 'Zákon počítá s vlastnoručním podpisem na listině (§ 1212 občanského zákoníku). Podepsaný lístek výbor zapíše na webu k ostatním hlasům.', ''],
+                ['Oznámení výsledku', 'Výsledek i plné znění přijatého rozhodnutí přijde poštou.', 'Výsledek se vlastníkům oznamuje písemně (§ 1213 občanského zákoníku).', ''],
+            ],
+            'Peníze' => [
+                ['Roční vyúčtování', 'Každá jednotka dostane svoje vyúčtování doporučeně, na přání s dodejkou.', 'Výbor doloží, kdy ho odeslal, a s dodejkou i kdy ho vlastník převzal.', 'první'],
+                ['Nový předpis záloh', 'Vlastník se dozví, kolik má platit a od kdy.', 'Méně plateb ve staré výši.', ''],
+                ['Upomínka a výstraha', 'Dlužníkovi odejde doporučený dopis s podacím číslem.', 'Doklad se hodí, když dluh skončí u soudu.', ''],
+            ],
+            'Každodenní provoz' => [
+                ['Odečty, revize a odstávky', 'Oznámení dostane i ten, kdo v domě nebydlí a nástěnku nevidí.', 'Text předvyplní web, nebo vložíte PDF od technika.', 'první'],
+                ['Přivítání nového vlastníka', 'Dopis s kontakty na výbor a pozvánkou na web domu.', 'Část lidí si potom e-mail sama doplní.', ''],
+            ],
+        ],
+        'note' => 'Ve všech edicích. Platí se z kreditu služeb za každý dopis: obyčejný {dopis_obyc}, doporučený {dopis_dop}, s dodejkou {dopis_dod} bez DPH za jeden list. Dopis, který pošta nepřijme, se do kreditu vrátí.',
     ],
     'katastr' => [
         'lead' => 'Web sám pozná, že byt změnil majitele.',

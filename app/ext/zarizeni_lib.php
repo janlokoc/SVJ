@@ -19,7 +19,7 @@ const OPERATOR_TODO_ADDED = [
     'mereni-navstevnosti' => '2026-12-15 08:00', 'rozhovory' => '2026-12-12 23:30', 'nasazeni-tlacitkem' => '2026-12-12 20:00', 'konzole-2fa' => '2026-12-12 21:00', 'test-odpovedi-emailem' => '2026-12-12 21:01', 'dmarc' => '2026-12-12 21:02', 'dns-caa' => '2026-12-22 09:00', 'search-dotazy' => '2026-12-12 21:03', 'ucetni-kredit' => '2026-12-12 21:04', 'pravnik' => '2026-12-12 21:05', 'ukazky-exportu' => '2026-12-12 21:06', 'pentest' => '2026-12-12 21:07', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00',
     'bing-webmaster' => '2026-12-09 08:24', 'propagace' => '2026-12-01 18:00', 'reklama' => '2026-12-28 18:20', 'ai-limit' => '2026-12-25 12:00', 'api-klic' => '2026-12-01 17:24',
     'provozovatel' => '2026-12-01 17:24', 'sso-google' => '2026-12-01 08:36', 'sso-microsoft' => '2026-12-01 08:36',
-    'sso-facebook' => '2026-12-01 08:36', 'sso-apple' => '2026-12-23 18:00', 'sms' => '2026-12-01 08:36', 'katastr' => '2026-12-01 08:36', 'katastr-api' => '2026-12-01 19:20',
+    'sso-facebook' => '2026-12-01 08:36', 'sso-apple' => '2026-12-23 18:00', 'sms' => '2026-12-01 08:36', 'dopisy' => '2026-12-28 19:00', 'katastr' => '2026-12-01 08:36', 'katastr-api' => '2026-12-01 19:20',
     'exekuce' => '2026-12-01 08:36', 'bankid' => '2026-12-01 08:36', 'google-play' => '2026-12-01 08:36', 'app-store' => '2026-12-01 22:34',
     'bankid-sign' => '2026-12-01 22:34', 'edc-podklady' => '2026-12-25 00:40', 'hosting-vypadky' => '2026-12-09 06:12', 'hlas-videa' => '2026-12-07 12:33',
     'kdo-za-tim' => '2026-12-08 08:50', 'isir' => '2026-12-01 08:36', 'banky-api' => '2026-12-09 23:50',
@@ -47,6 +47,9 @@ function operator_todo(): array
             $missing = !in_array($prov, ['gosms', 'bulkgate'], true)
                 ? 'V konzoli → SMS ještě není vybraná brána (teď „Jen záznam“ – nic se neodešle). Vyberte GoSMS nebo BulkGate.'
                 : ($miss ? 'V config.php chybí pro ' . (SMS_PROVIDERS[$prov] ?? $prov) . ': ' . implode(', ', $miss) : '');
+        } elseif ($key === 'dopisy') {
+            $ready = dopis_configured();
+            $missing = $ready ? '' : 'V config.php chybí část dopisonline (user, password).';
         } elseif ($key === 'cron') {
             $ready = function_exists('cron_healthy') && cron_healthy();
             $missing = $ready ? '' : ((string) (app_config()['cron_key'] ?? '') === ''
