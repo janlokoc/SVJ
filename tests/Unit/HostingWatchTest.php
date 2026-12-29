@@ -213,6 +213,25 @@ final class HostingWatchTest extends TestCase
         $this->assertStringNotContainsString('Žádné servisní okno', $html);
     }
 
+    /** Čtení nesmí záviset jen na plánovači GitHubu, večerní běhy vynechává (28. 12. 2026). */
+    public function testMonitorVisitRefreshesOldData(): void
+    {
+        $ua = 'Mozilla/5.0+(compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)';
+        $now = strtotime('2026-12-28 21:00:00');
+        $planned = 0;
+        $later = function (callable $f) use (&$planned): void {
+            $planned++;
+        };
+        hosting_refresh(self::CFG, fn() => $this->sample(), $now);
+        $this->assertFalse(hosting_on_monitor($ua, $now + 600, $later), 'Čerstvé záznamy se znovu nečtou.');
+        $this->assertFalse(hosting_on_monitor('Mozilla/5.0 (iPhone)', $now + 2 * HOSTING_TTL, $later), 'Člověk na čtení nečeká.');
+        $this->assertTrue(hosting_on_monitor($ua, $now + HOSTING_TTL + 1, $later));
+        pset_save('hosting_tried', (string) ($now + HOSTING_TTL + 1));
+        $this->assertFalse(hosting_on_monitor($ua, $now + HOSTING_TTL + 300, $later), 'Po neúspěchu se čeká HOSTING_RETRY.');
+        $this->assertSame(1, $planned);
+        $this->assertStringContainsString('hosting_on_monitor(', (string) file_get_contents(dirname(__DIR__, 2) . '/index.php'));
+    }
+
     public function testFailedMailIsRetriedAtNextRead(): void
     {
         $now = strtotime('2026-12-21 21:40:00');
