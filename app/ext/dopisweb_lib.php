@@ -155,6 +155,16 @@ function letter_site_entry(array $t): string
 
 // ---------- Převzetí ----------
 
+/** Vznikl web z dopisu výboru? Platí, dokud je dopis v evidenci (POSTA_KEEP_MONTHS). */
+function letter_origin(string $slug): bool
+{
+    if ($slug === '') {
+        return false;
+    }
+    posta_ready();
+    return (bool) pq('SELECT 1 FROM operator_letters WHERE site = ?', [$slug])->fetchColumn();
+}
+
 /** Čeká tento web na převzetí (založený z dopisu, zatím bez jména a e-mailu)? */
 function letter_unclaimed(): bool
 {

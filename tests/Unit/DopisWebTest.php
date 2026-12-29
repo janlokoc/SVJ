@@ -164,6 +164,14 @@ final class DopisWebTest extends TestCase
         $this->assertStringContainsString('/vitejte/', letter_site_entry($t));
         $this->assertSame('free', tenant_edition($t), 'poděkování až po převzetí');
     }
+    public function testContentMigrationPromisedInLetterIsFree(): void
+    {
+        [, $t] = $this->site();
+        $this->assertSame('free', tenant_edition($t));
+        $this->assertTrue(migration_allowed($t), 'dopis slibuje převod starého webu zdarma');
+        $this->assertSame(0, migration_price($t));
+        $this->assertFalse(migration_allowed(['slug' => 'jiny-dum'] + $t), 'dům bez dopisu v edici Zdarma ne');
+    }
     public function testExistingSiteIsNotCreatedAgain(): void
     {
         [, $t] = $this->site();

@@ -209,7 +209,7 @@
       <?php if (function_exists('migration_allowed') && !migration_allowed(tenant_row(TENANT))): ?>
       <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? V edici Zdarma si ho převedete sami s AI asistentem, kterého už používáte (např. Claude nebo ChatGPT): na stránce <a href="<?= url('/admin/prevod') ?>">Převod ze starého webu</a> je postup krok za krokem. U nás za to nic neplatíte ani se nečerpá kredit služeb. Převod za Vás děláme v zaplacených edicích Standard a Premium, v ceně.</p>
       <?php else: ?>
-      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás – ve Vaší edici <strong>v ceně</strong>.</p>
+      <p>Máte obsah na starém webu (Webnode, Wix, WordPress, vlastní stránky)? Přeneseme ho za Vás<?= letter_origin(TENANT) ? ' <strong>zdarma</strong>' : ' – ve Vaší edici <strong>v ceně</strong>' ?>.</p>
       <div class="req-box">
         <strong>Co k převodu potřebujeme</strong>
         <ol>
