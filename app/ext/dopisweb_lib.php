@@ -37,7 +37,7 @@ function letter_code_new(): string
     } while (pq('SELECT 1 FROM operator_letters WHERE code = ?', [$code])->fetchColumn());
     return $code;
 }
-/** „/pro/jasanova-30-k7m4pq“: název domu pro čtenáře, za poslední pomlčkou kód. */
+/** „/pro/zahradni-12-k7m4pq“: název domu pro čtenáře, za poslední pomlčkou kód. */
 function letter_path(array $l): string
 {
     $words = '';
