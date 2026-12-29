@@ -1,6 +1,8 @@
+<?php $demoSimple = function_exists('demo_simple') && demo_simple();   /* ukázka pro zájemce: jen co čeká, čísla a grafy až s celým menu (app/ext/ukazka_lib.php) */ ?>
 <div class="wrap page">
-  <header class="page-head dsh-head"><h1>Přehled</h1><p class="lead">Stav domu <?= e(site('title')) ?> k <?= cz_date($dash['today']) ?>: co čeká na výbor a stav domu v číslech. Klepnutím na kartu otevřete podrobnosti.</p></header>
+  <header class="page-head dsh-head"><h1>Přehled</h1><p class="lead"><?php if ($demoSimple): ?>Co teď čeká na výbor. Klepnutím otevřete podrobnosti.<?php else: ?>Stav domu <?= e(site('title')) ?> k <?= cz_date($dash['today']) ?>: co čeká na výbor a stav domu v číslech. Klepnutím na kartu otevřete podrobnosti.<?php endif ?></p></header>
   <?php /* Rychlé akce jsou nahoře (12/2026); seznam úkolů je jen jeden – Co čeká (z Co je potřeba), nic se tu neopakuje. */ ?>
+  <?php if (!$demoSimple): ?>
   <div class="actions dsh-actions">
     <a class="btn" href="<?= url('/admin/aktuality/nova') ?>">+ Nová aktualita</a>
     <a class="btn btn-ghost" href="<?= url('/admin/zpravy/nova') ?>">+ Zpráva e-mailem</a>
@@ -8,6 +10,7 @@
     <a class="btn btn-ghost" href="<?= url('/admin/uzivatele/novy') ?>">+ Přidat obyvatele</a>
     <a class="btn btn-ghost" href="<?= url('/admin/zaloha') ?>">Stáhnout zálohu</a>
   </div>
+  <?php endif ?>
   <?php $kokpit = function_exists('kokpit') ? dash_try(fn() => kokpit($dash['today'])) : null; ?>
   <div class="flash flash-error" id="storage-probe" data-probe="<?= e(json_encode([url('/storage/.gitkeep'), url('/app/schema.sql'), url('/tools/import-webnode.php')])) ?>" hidden>Pozor: server zpřístupňuje vnitřní soubory webu (složky app, storage nebo tools jsou čitelné zvenku). Soubor .htaccess na tomto hostingu nefunguje – obraťte se na poskytovatele hostingu, než web začnete používat.</div>
   <?php if (plan_managed() && ($pt = plan_tenant()) && (int) $pt['partner_id'] && $pt['partner_status'] === 'pending' && ($pp = partner_row((int) $pt['partner_id']))): ?><div class="flash flash-info">Správcovská firma <strong><?= e($pp['name']) ?></strong> žádá o přístup k administraci webu. <a href="<?= url('/admin/spravce-domu') ?>">Schválit nebo odmítnout</a></div><?php endif ?>
@@ -24,9 +27,12 @@
   <?php if (!$kokpit && ($ct = count(cadastre_todo()))): /* s Co čeká jsou tam */ ?><div class="flash flash-info">Po importu z katastru zbývá ověřit <?= $ct ?> <?= $ct === 1 ? 'věc' : ($ct < 5 ? 'věci' : 'věcí') ?> (společné podíly více jednotek). <a href="<?= url('/admin/jednotky') ?>#k-overeni">Zobrazit a ověřit</a></div><?php endif ?>
   <?php if (!$kokpit && ($jp = join_pending_count())): ?><div class="flash flash-info">Žádosti o přiřazení k jednotce čekají na schválení: <?= $jp ?>. <a href="<?= url('/admin/uzivatele/zadosti') ?>">Ověřit a schválit</a></div><?php endif ?>
   <?php if ($kokpit): require __DIR__ . '/_kokpit.php'; ?>
-  <h2 class="kok-stats-h">Stav domu v číslech</h2>
+  <?php if (!$demoSimple): ?><h2 class="kok-stats-h">Stav domu v číslech</h2><?php endif ?>
   <?php endif ?>
-  <?php require __DIR__ . '/_dash.php'; ?>
+  <?php if (!$demoSimple): require __DIR__ . '/_dash.php'; else: ?>
+  <?php if (demo_tour_events()): ?><div class="card demo-tour-card"><h2>Jak proběhne shromáždění</h2><p class="muted">Čtyři zastavení od pozvánky po hotový zápis.</p><p><a class="btn" href="<?= url('/ukazka/1') ?>">Ukázat</a></p></div><?php endif ?>
+  <p class="demo-menu-all"><a href="<?= url('/ukazka/vse') ?>">Zobrazit všechny funkce, čísla a grafy</a></p>
+  <?php endif ?>
   <?php /* Průvodce nastavením je od 12/2026 jako sekce Nastavení webu na stránce Co je potřeba. */ ?>
   <?php // Karta „Vyzkoušejte“ (tipy na funkce) je od 12/2026 pryč: působila jako odkazy na návod. Nové funkce ukazují Novinky (/admin/novinky). ?>
   <?php if ($external): ?>

@@ -100,8 +100,8 @@ function demo_house_settings(): array
         'site_tagline' => 'Společenství vlastníků jednotek', 'address' => (string) $h['address']];
 }
 
-/** Co z relace ukázky přežije přepnutí pohledu (návštěvník / obyvatel / správce): zvolená edice a dům návštěvníka. */
+/** Co z relace ukázky přežije přepnutí pohledu (návštěvník / obyvatel / správce): zvolená edice, dům návštěvníka a celé menu výboru. */
 function demo_session_keep(): array
 {
-    return array_intersect_key($_SESSION, ['demo_edition' => 1, 'demo_house' => 1]);
+    return array_intersect_key($_SESSION, ['demo_edition' => 1, 'demo_house' => 1, 'demo_full' => 1]);
 }

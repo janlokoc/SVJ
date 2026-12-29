@@ -227,7 +227,15 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
 <?php endif ?>
 <?php if (festive_on() && !$inAdmin): ?><?php if (festive_lights_on()): ?><div class="festive-lights" aria-hidden="true"><?php for ($fi = 0; $fi < 40; $fi++): ?><i></i><?php endfor ?></div><?php endif ?><?= festive_snow_html() ?><?php endif ?>
 
-<?php if (!empty($GLOBALS['DEMO'])): ?>
+<?php $tour = function_exists('demo_tour_now') ? demo_tour_now($path) : null; ?>
+<?php if ($tour): [$tourN, $tourHere] = $tour; $tourStep = DEMO_TOUR[$tourN]; /* průvodce shromážděním místo lišty ukázky */ ?>
+<div class="tour-bar" role="region" aria-label="Průvodce shromážděním" translate="no"<?= $tourHere ? ' data-tour="' . $tourN . '"' : '' ?><?= $tourHere && $tourStep[5] !== '' ? ' data-tour-target="' . e($tourStep[5]) . '"' : '' ?>><div class="wrap">
+  <div class="tour-text"><p class="tour-steps" role="img" aria-label="Krok <?= $tourN ?> ze <?= count(DEMO_TOUR) ?>"><?php foreach (array_keys(DEMO_TOUR) as $tn): ?><i<?= $tn <= $tourN ? ' class="is-done"' : '' ?>></i><?php endforeach ?></p>
+    <strong><?= $tourHere ? $tourN . '. ' . e($tourStep[3]) : 'Shromáždění jste si zatím odložili.' ?></strong></div>
+  <div class="tour-actions"><?php if (!$tourHere): ?><a class="btn btn-small" href="<?= url('/ukazka/' . $tourN) ?>">Zpět ke kroku <?= $tourN ?></a><?php elseif ($tourStep[4] !== ''): ?><a class="btn btn-small" href="<?= url('/ukazka/' . ($tourN + 1)) ?>"><?= e($tourStep[4]) ?></a><?php elseif (shop_shown()): ?><a class="btn btn-small" href="<?= e(platform_url('/registrace' . (preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''))) ?>">Založit vlastní web</a><?php endif ?>
+    <a class="tour-end" href="<?= url('/ukazka/konec') ?>"><?= $tourHere && $tourStep[4] === '' ? 'Rozhlédnout se' : 'Ukončit' ?></a></div>
+</div></div>
+<?php elseif (!empty($GLOBALS['DEMO'])): ?>
 <div class="demo-bar" translate="no"><div class="wrap">
   <span class="demo-intro"><?php if (!empty($_SESSION['partner'])): ?><a class="demo-back" href="<?= e(platform_url('/partner/')) ?>"><?= icon('arrow') ?> Zpět do partnerského portálu</a><?php else: ?><a class="demo-back" href="<?= e(platform_url($obor !== '' ? OBORY[$obor]['path'] : '/')) ?>"><?= icon('arrow') ?> Zpět na <?= e(pset('service_name')) ?></a><?php endif ?> <span><strong>Ukázkový web.</strong> Vše si proklikejte, změny se neukládají.</span></span>
   <?php if (!empty($_SESSION['demo_house'])): ?><span class="demo-house">Ukázka nese název Vašeho domu. Lidé, dokumenty a čísla jsou smyšlené. <a href="<?= url('/vstup') ?>?dum=0">Vrátit ukázkový název</a></span><?php endif ?>
@@ -304,9 +312,15 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
         return '/admin';
     };
 ?>
+<?php $demoSimple = function_exists('demo_simple') && demo_simple(); ?>
 <div class="admin-shell">
 <nav class="admin-nav" aria-label="Administrace">
   <div class="admin-menu" id="admin-menu">
+    <?php if ($demoSimple): ?>
+    <ul class="demo-menu"><?php foreach (array_intersect_key(DEMO_MENU, $adminNav) as $href => $label): ?><li><a href="<?= url($href) ?>"<?= $hubActive($href) ? ' aria-current="page"' : '' ?>><?= e($label) ?><?= ceka_badge($href === '/admin' ? (int) ($bell['count'] ?? 0) : $hubN($href)) ?></a></li><?php endforeach ?></ul>
+    <p class="demo-menu-all"><a href="<?= url('/ukazka/vse') ?>">Zobrazit všechny funkce</a></p>
+    <?php else: ?>
+    <?php if (function_exists('demo_visitor') && demo_visitor()): ?><p class="demo-menu-all"><a href="<?= url('/ukazka/zaklad') ?>">Zobrazit jen základ</a></p><?php endif ?>
     <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" title="Klávesa / skočí do hledání" autocomplete="off" data-admin-find></form>
     <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_diff_key(array_intersect_key($adminNav, array_flip($hrefs)), array_flip(ADMIN_MENU_HIDDEN)); if (!$items) { continue; } ?>
       <details class="admin-group admin-area admin-area-<?= e($ak) ?>" open data-area="<?= e($ak) ?>" data-area-href="<?= e(url($areaFirst($ak))) ?>"<?= $ak === $areaCurrent ? ' data-area-current' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span><?= ceka_badge($areaN($ak)) ?></summary>
@@ -317,6 +331,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
 </ul>
       </details>
     <?php endforeach ?>
+    <?php endif ?>
   </div>
 </nav>
 <?php endif ?>
@@ -356,7 +371,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
   if ($obor === '' && $inAdmin && is_admin() && function_exists('help_for_path') && !str_starts_with($path, '/admin/napoveda')) { require __DIR__ . '/_page_help.php'; }
   if ($obor === '' && !$inAdmin && user() && function_exists('help_for_resident')) { require __DIR__ . '/_resident_help.php'; }
   // Administrace na telefonu: šipka u nadpisu otevře ostatní stránky téže oblasti (místo záložek, které ujížděly doprava).
-  $areaPages = $inAdmin ? array_values(array_filter($adminAreas[$areaCurrent][2], fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true))) : [];
+  $areaPages = $inAdmin && !$demoSimple ? array_values(array_filter($adminAreas[$areaCurrent][2], fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true))) : [];
   $pick = count($areaPages) > 1 && str_contains($content, 'page-head') ? '<button class="app-pick" type="button" popovertarget="app-oblast" aria-label="Další stránky: ' . e($adminAreas[$areaCurrent][0]) . '">' . icon('chevron')
       . ceka_badge($areaN($areaCurrent) - array_sum(array_map(fn($h) => $adminActive($h) ? ($adminN[$h] ?? 0) : 0, $areaPages)), 'app-n') . '</button>' : '';
   [$content, $pageCreate] = $inAdmin ? page_create($content) : [$content, is_admin() ? app_create_here($path, $adminNav) : []];

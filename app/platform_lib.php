@@ -2414,7 +2414,7 @@ function demo_refresh(): void
  * Verze ukázkového obsahu. Zvyšte ji při každé změně toho, co ukázka obsahuje (nové části webu, nová ukázková data):
  * ukázka založená starší verzí se pak sama založí znovu, aby v ní nic nechybělo.
  */
-const DEMO_CONTENT_VERSION = 13;   // 13 = velká oprava s anketou a postupem pro obyvatele (12/2026)
+const DEMO_CONTENT_VERSION = 14;   // 14 = proběhlé shromáždění pro průvodce ukázkou, 13 = velká oprava s anketou a postupem pro obyvatele (12/2026)
 
 /** Ukázka vznikla ze staršího obsahu, než jaký web umí teď? Pak ji hned obnoví. */
 function demo_update_content(): void
@@ -2448,6 +2448,8 @@ function demo_create(): void
     pset_save('demo_content', (string) DEMO_CONTENT_VERSION);
     tenant_create(['slug' => 'demo', 'name' => 'SVJ Zahradní 12', 'title' => 'Zahradní 12', 'tagline' => 'Společenství vlastníků jednotek · ukázkový web', 'full' => 'Společenství vlastníků jednotek Zahradní 12',
         'address' => 'Zahradní 12, Brno', 'unit_prefix' => '12', 'entrances' => 'A,B', 'look' => 'more', 'seed' => 'demo', 'demo' => 1, 'note' => 'ukázkový web, jen pro čtení']);
+    require_once __DIR__ . '/seed_demo.php';
+    seed_demo_meeting(open_database(tenant_storage('demo'), 'demo'));   // pro průvodce ukázkou (app/ext/ukazka_lib.php); tenant_pdo() by po obnově mohl držet smazanou databázi
 }
 
 // ---------- Upozornění společenstvím a automatické mazání nezaplacených zkušebních webů ----------
