@@ -822,6 +822,11 @@ function partner_logo_data(array $p): string
     }
     return 'data:image/' . (str_ends_with($f, '.png') ? 'png' : 'jpeg') . ';base64,' . base64_encode((string) file_get_contents($f));
 }
+/** Řádek CSV pro Excel: text začínající =, +, -, @ dostane apostrof, ať ho tabulka nebere jako vzorec (číslo se nemění). */
+function partner_csv_row(array $row): array
+{
+    return array_map(fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) && !preg_match('/^-\d+(,\d+)?$/', (string) $v) ? "'" . $v : (string) $v, $row);
+}
 /** Uloží logo firmy (PNG nebo JPG do 200 kB). Vrací chybu nebo null. */
 function partner_logo_save(array $p, array $file): ?string
 {

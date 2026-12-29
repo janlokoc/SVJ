@@ -77,7 +77,7 @@ $stepCard = function (array $s) { ?>
   <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; $open = !$st['launched'] && ($ph['key'] === $st['current'] || $ph['key'] === ($focus ?? '')); ?>
   <details class="card st-phase<?= $ph['done'] ? ' is-done' : '' ?>"<?= $open ? ' open' : '' ?> id="faze-<?= e($ph['key']) ?>">
     <summary><span class="st-num"><?= $ph['done'] ? '✓' : $i ?></span> <?= e($ph['label']) ?>
-      <small class="muted"><?= $ph['done'] ? implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps']))) : ($open ? '' : 'čeká') ?></small></summary>
+      <small class="muted"><?= $ph['done'] ? e(implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps'])))) : ($open ? '' : 'čeká') ?></small></summary>
     <?php if ($ph['key'] === 'spustit' && !$st['launched'] && $st['blocking']): ?>
       <p class="st-problem">Před oznámením ještě chybí: <?= e(implode(', ', array_map(fn($s) => $s['title'], $st['blocking']))) ?>. Oznámit web můžete i tak – ale sousedům na webu bude tato část chybět<?= in_array('email', array_column($st['blocking'], 'key'), true) ? ', a dokud nepotvrdíte e-mail, uvidí jen „Web se připravuje“' : '' ?>.</p>
     <?php endif ?>

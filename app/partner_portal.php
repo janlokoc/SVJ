@@ -578,8 +578,8 @@ if ($PATH === '/fakturace/svj') {
         fputcsv($out, ['Číslo', 'VS', 'Společenství', 'IČO', 'Vystaveno', 'Splatnost', 'Období od', 'Období do', 'Bez DPH', 'DPH %', 'Celkem', 'Stav', 'Zaplaceno'], ';');
         foreach ($invoices as $i) {
             $c = (array) (json_decode($i['data'], true)['customer'] ?? []);
-            fputcsv($out, [$i['number'], $i['vs'], $c['name'] ?? $i['tenant'], $c['ico'] ?? '', $i['issued'], $i['due'], $i['period_from'], $i['period_to'], $i['amount'], $i['vat_rate'],
-                $i['amount'] + (int) round($i['amount'] * $i['vat_rate'] / 100), PARTNER_SVJ_STATUS[$i['status']], $i['paid_at']], ';');
+            fputcsv($out, partner_csv_row([$i['number'], $i['vs'], $c['name'] ?? $i['tenant'], $c['ico'] ?? '', $i['issued'], $i['due'], $i['period_from'], $i['period_to'], $i['amount'], $i['vat_rate'],
+                $i['amount'] + (int) round($i['amount'] * $i['vat_rate'] / 100), PARTNER_SVJ_STATUS[$i['status']], $i['paid_at']]), ';');
         }
         exit;
     }
