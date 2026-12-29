@@ -49,18 +49,15 @@ function hybrid_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'hybrid_events'")->fetch()
-        : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hybrid_events'")->fetch();
+    $exists = db_has_table($pdo, 'hybrid_events');
     if ($exists) {
         // 12/2026: odpočet hlasování online (hybrid_live.closes_at, '' = bez časového limitu).
-        $liveCols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM hybrid_live')->fetchAll(PDO::FETCH_ASSOC), 'Field')
-            : array_column($pdo->query('PRAGMA table_info(hybrid_live)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        $liveCols = db_columns($pdo, 'hybrid_live');
         if ($liveCols && !in_array('closes_at', $liveCols, true)) {
             $pdo->exec('ALTER TABLE hybrid_live ADD COLUMN closes_at ' . ($mysql ? "VARCHAR(19) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''"));
         }
         // 12/2026: článek stanov, který účast a hlasování technickými prostředky připouští (uvádí se v pozvánce a v zápisu).
-        $evCols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM hybrid_events')->fetchAll(PDO::FETCH_ASSOC), 'Field')
-            : array_column($pdo->query('PRAGMA table_info(hybrid_events)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        $evCols = db_columns($pdo, 'hybrid_events');
         if ($evCols && !in_array('statutes_ref', $evCols, true)) {
             $pdo->exec('ALTER TABLE hybrid_events ADD COLUMN statutes_ref ' . ($mysql ? "VARCHAR(200) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''"));
         }
@@ -77,8 +74,7 @@ function hybrid_ready(?PDO $pdo = null): void
     $pdo->exec('CREATE INDEX hybrid_attendance_event ON hybrid_attendance (event_id, unit_id)');
     $pdo->exec("CREATE TABLE hybrid_live (motion_id $int NOT NULL PRIMARY KEY, opened_at {$s(19)}, opened_by $int NOT NULL DEFAULT 0, closes_at {$s(19)})$end");
     // Hlasy na shromáždění: jak hlas přišel ('' = zapsal správce na místě, 'online' = vlastník přes web) a kdy.
-    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM meeting_votes')->fetchAll(PDO::FETCH_ASSOC), 'Field')
-        : array_column($pdo->query('PRAGMA table_info(meeting_votes)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    $cols = db_columns($pdo, 'meeting_votes');
     if ($cols && !in_array('method', $cols, true)) {
         $pdo->exec("ALTER TABLE meeting_votes ADD COLUMN method {$s(10)}");
     }

@@ -54,7 +54,7 @@ function platform_enabled(): bool
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
 const PLATFORM_DB_VERSION = 55;
-function platform_db(): PDO
+function platform_db(): SvjPdo
 {
     static $pdo = null;
     if ($pdo) {
@@ -62,7 +62,8 @@ function platform_db(): PDO
     }
     $found = glob(ROOT_STORAGE . '/platform-*.sqlite');
     $file = $found ? $found[0] : ROOT_STORAGE . '/platform-' . bin2hex(random_bytes(12)) . '.sqlite';
-    $pdo = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    $pdo = new SvjPdo('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_STATEMENT_CLASS => [SvjStatement::class]]);
     $pdo->exec('PRAGMA busy_timeout = 5000');
     if (!$found) {
         $pdo->exec(<<<'SQL'
@@ -534,8 +535,7 @@ function tenant_row(string $slug): ?array
     if (!platform_enabled()) {
         return null;
     }
-    $r = pq('SELECT * FROM tenants WHERE slug = ?', [$slug])->fetch();
-    return $r ?: null;
+    return db_once('tenant:' . $slug, fn() => pq('SELECT * FROM tenants WHERE slug = ?', [$slug])->fetch() ?: null);
 }
 /** Najde společenství podle adresy v prohlížeči: adresa.domena-platformy, nebo vlastní doména společenství. */
 function tenant_by_host(string $host): ?array
@@ -562,7 +562,7 @@ function tenant_storage(string $slug): string
     return ROOT_STORAGE . '/tenants/' . $slug;
 }
 /** Otevře databázi společenství z konzole platformy (založí ji, pokud ještě neexistuje). */
-function tenant_pdo(string $slug): PDO
+function tenant_pdo(string $slug): SvjPdo
 {
     static $open = [];
     return $open[$slug] ??= open_database(tenant_storage($slug), $slug);
@@ -1751,14 +1751,6 @@ function billing_state(?array $t): array
         return ['mode' => $paid !== '' && $paid >= $today ? 'paid' : 'trial', 'until' => $until, 'days' => $days, 'edition' => $edition];
     }
     return ['mode' => $edition !== 'free' ? 'grace' : 'basic', 'until' => $until, 'days' => $days, 'edition' => $edition];
-}
-function billing_months(): int
-{
-    return 12;
-}
-function period_label(): string
-{
-    return 'rok';
 }
 /**
  * Hlavní správce nastaví předplatné ručně (dar, sleva, platba mimo systém, oprava): edice a den, do kdy platí.
@@ -2980,16 +2972,6 @@ function ai_payment(array $t): ?array
 {
     $p = pq("SELECT * FROM payments WHERE tenant = ? AND kind = 'ai' AND status IN ('pending','claimed') ORDER BY id DESC LIMIT 1", [$t['slug']])->fetch();
     return $p ?: null;
-}
-function ai_payment_create(array $t): array
-{
-    if ($p = ai_payment($t)) {
-        return $p;
-    }
-    pq("INSERT INTO payments (vat_rate, tenant, amount, months, created_at, kind, item) VALUES (" . vat_rate_now() . ",?,?,12,?,'ai',?)", [$t['slug'], 990, date('Y-m-d H:i:s'), pset_int('lim_premium_ai', 0, 100000) . ' použití měsíčně']);
-    $id = (int) platform_db()->lastInsertId();
-    pq('UPDATE payments SET vs = ? WHERE id = ?', [date('y') . sprintf('%06d', $id), $id]);
-    return pq('SELECT * FROM payments WHERE id = ?', [$id])->fetch();
 }
 
 /** Z toho, co člověk napsal do pole adresy, nechá jen název: pevnou část (doménu) i protokol odstraní. */

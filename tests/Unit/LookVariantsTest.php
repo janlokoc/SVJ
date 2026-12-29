@@ -38,8 +38,6 @@ final class LookVariantsTest extends TestCase
         $this->assertSame(self::TEN, array_keys(LOOKS));
         $this->assertSame(self::TEN, array_keys(LOOK_COLORS));
         $this->assertSame(['klasik'], array_keys(STYLES), 'šablony zanikly – zůstává jeden vzhled');
-        $this->assertSame('klasik', site_style_used());
-        $this->assertSame('', ui_style(), 'styl Glassy zanikl');
         $this->assertStringNotContainsString('data-ui', theme_attr());
     }
 

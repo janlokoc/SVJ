@@ -61,12 +61,6 @@ function docver_list(int $docId): array
     docver_ready();
     return all('SELECT * FROM doc_versions WHERE document_id = ? ORDER BY id DESC', [$docId]);
 }
-/** Počet starších verzí u každého dokumentu: [document_id => n]. */
-function docver_counts(): array
-{
-    docver_ready();
-    return array_map('intval', array_column(all('SELECT document_id, COUNT(*) AS n FROM doc_versions GROUP BY document_id'), 'n', 'document_id'));
-}
 
 /**
  * Nová verze: $up = [uložený soubor, původní název, velikost] (výsledek store_upload / store_file_data).

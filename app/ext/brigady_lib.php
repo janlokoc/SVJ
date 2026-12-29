@@ -23,12 +23,10 @@ function brigade_ready(?PDO $pdo = null): void
     $text = $mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'brigade%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'brigade%'")->fetchAll(PDO::FETCH_COLUMN));
-    if (!in_array('brigades', $have, true)) {
+    if (!db_has_table($pdo, 'brigades')) {
         $pdo->exec("CREATE TABLE brigades (event_id $int PRIMARY KEY, tasks $text, safety $text, created_at {$s(19)})$end");
     }
-    if (!in_array('brigade_signups', $have, true)) {
+    if (!db_has_table($pdo, 'brigade_signups')) {
         $pdo->exec("CREATE TABLE brigade_signups (event_id $int, user_id $int, task {$s(200)}, safety_at {$s(19)}, at {$s(19)}, PRIMARY KEY (event_id, user_id))$end");
     }
 }

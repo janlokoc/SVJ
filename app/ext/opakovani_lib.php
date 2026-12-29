@@ -19,7 +19,7 @@ function event_series_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'event_series'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'event_series'")->fetch();
+    $exists = db_has_table($pdo, 'event_series');
     if (!$exists) {
         $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
         $pdo->exec("CREATE TABLE event_series (event_id $int PRIMARY KEY, series_id $int)" . ($mysql ? ' ENGINE=InnoDB' : ''));

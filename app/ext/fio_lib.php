@@ -52,7 +52,7 @@ function fio_ready(?PDO $pdo = null): void
         . " warned {$s(30)}, created_at {$s(19)})$end");
     $pdo->exec("CREATE TABLE IF NOT EXISTS bank_tokens (account_id $int, token {$s(100)}, PRIMARY KEY (account_id))$end");
     // provider: '' = Fio API (token), 'vypis' = účet u jiné banky, pohyby z nahraného výpisu (app/ext/bankstmt_lib.php, 12/2026).
-    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM bank_accounts')->fetchAll(), 'Field') : array_column($pdo->query('PRAGMA table_info(bank_accounts)')->fetchAll(), 'name');
+    $cols = db_columns($pdo, 'bank_accounts');
     if (!in_array('provider', $cols, true)) {
         $pdo->exec("ALTER TABLE bank_accounts ADD COLUMN provider {$s(10)}");
     }
@@ -356,11 +356,6 @@ function fio_mail_admins(string $subject, string $body): void
 
 // ---------- Faktury: párování odchozích plateb a platební příkazy ----------
 
-/** Faktury modulu Výdaje (tabulka existuje)? */
-function fio_vydaje_on(): bool
-{
-    return function_exists('vyd_ready') && (!function_exists('plan_has') || plan_has('vydaje'));
-}
 /**
  * Odchozí platbu spáruje s nezaplacenou fakturou: stejná částka a (VS faktury, nebo účet dodavatele). Jen když sedí právě
  * jedna faktura – faktura se označí jako zaplacená dnem platby. Vrací id faktury, nebo 0.

@@ -20,13 +20,11 @@ function mnotice_ready(?PDO $pdo = null): void
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $id = 'id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT');
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'meter_notice%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'meter_notice%'")->fetchAll(PDO::FETCH_COLUMN));
-    if (!in_array('meter_notice_log', $have, true)) {
+    if (!db_has_table($pdo, 'meter_notice_log')) {
         $pdo->exec("CREATE TABLE meter_notice_log ($id, ym {$s(7)}, unit_id $int, user_id $int, email {$s(190)}, sent_at {$s(19)}, ok $int)$end");
         $pdo->exec('CREATE INDEX meter_notice_log_ym ON meter_notice_log (ym, unit_id)');
     }
-    if (!in_array('meter_notice_view', $have, true)) {
+    if (!db_has_table($pdo, 'meter_notice_view')) {
         $pdo->exec("CREATE TABLE meter_notice_view (ym {$s(7)}, user_id $int, viewed_at {$s(19)}, PRIMARY KEY (ym, user_id))$end");
     }
 }
@@ -58,10 +56,13 @@ function mnotice_protocol(string $ym): array
     mnotice_ready();
     $start = $ym . '-01';
     $units = all('SELECT DISTINCT un.* FROM units un JOIN readings r ON r.unit_id = un.id WHERE r.read_date BETWEEN ? AND ? ORDER BY un.entrance, un.number', [$start, date('Y-m-t', strtotime($start))]);
-    $rows = [];
+    $rows = $log = [];
+    foreach (all('SELECT l.*, u.name, v.viewed_at FROM meter_notice_log l LEFT JOIN users u ON u.id = l.user_id LEFT JOIN meter_notice_view v ON v.ym = l.ym AND v.user_id = l.user_id
+        WHERE l.ym = ? ORDER BY l.sent_at, l.id', [$ym]) as $r) {
+        $log[(int) $r['unit_id']][] = $r;
+    }
     foreach ($units as $un) {
-        $rec = all('SELECT l.*, u.name, v.viewed_at FROM meter_notice_log l LEFT JOIN users u ON u.id = l.user_id LEFT JOIN meter_notice_view v ON v.ym = l.ym AND v.user_id = l.user_id
-            WHERE l.ym = ? AND l.unit_id = ? ORDER BY l.sent_at', [$ym, $un['id']]);
+        $rec = $log[(int) $un['id']] ?? [];
         $rows[] = ['unit' => $un, 'recipients' => $rec, 'delivered' => (bool) array_filter($rec, fn($r) => (int) $r['ok'] === 1)];
     }
     return $rows;

@@ -47,8 +47,6 @@ function unitcase_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'unit_case%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'unit_case%'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $text = $mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''";
@@ -63,7 +61,7 @@ function unitcase_ready(?PDO $pdo = null): void
         'unit_case_reads' => "CREATE TABLE unit_case_reads (case_id $int, user_id $int, last_id $int, PRIMARY KEY (case_id, user_id))$end",
     ];
     foreach ($tables as $name => $ddl) {
-        if (!in_array($name, $have, true)) {
+        if (!db_has_table($pdo, $name)) {
             $pdo->exec($ddl);
             if ($name === 'unit_cases') {
                 $pdo->exec('CREATE INDEX unit_cases_unit ON unit_cases (unit_id, updated_at)');

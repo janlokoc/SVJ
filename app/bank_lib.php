@@ -24,7 +24,7 @@ function bank_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'bank_tx'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'bank_tx'")->fetch();
+    $exists = db_has_table($pdo, 'bank_tx');
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     // 12/2026 (Fio): účet, ze kterého pohyb je (bank_accounts.id, 0 = nahraný výpis), KS a SS, faktura spárovaná s odchozí platbou.
@@ -33,8 +33,7 @@ function bank_ready(?PDO $pdo = null): void
     $pdo->exec("CREATE TABLE IF NOT EXISTS bank_payers (counter_account {$s(60)}, unit_id $int, created_at {$s(19)}, PRIMARY KEY (counter_account))"
         . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));
     if ($exists) {
-        $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM bank_tx')->fetchAll(PDO::FETCH_ASSOC), 'Field')
-            : array_column($pdo->query('PRAGMA table_info(bank_tx)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        $cols = db_columns($pdo, 'bank_tx');
         foreach ($extra as $c => $def) {
             if (!in_array($c, $cols, true)) {
                 $pdo->exec("ALTER TABLE bank_tx ADD COLUMN $c $def");
@@ -344,16 +343,6 @@ function bank_parse(string $data): array
         return bank_parse_camt($data);
     }
     return preg_match('/^07[45]/m', $data) ? bank_parse_gpc($data) : bank_parse_csv($data);
-}
-/** Příchozí platby z Fio API za posledních 90 dní (jeden token) – pro starší volání; účty spravuje app/ext/fio_lib.php. */
-function bank_fio_fetch(string $token): array|string
-{
-    if (!preg_match('/^[A-Za-z0-9]{20,100}$/', $token)) {
-        return 'Token Fio API nemá správný tvar.';
-    }
-    [$status, $body] = fio_http(fio_base() . '/periods/' . $token . '/' . date('Y-m-d', time() - 89 * 86400) . '/' . date('Y-m-d') . '/transactions.json');
-    $r = fio_http_error($status) ?? fio_parse($body);
-    return is_string($r) ? $r : array_values(array_filter($r['txs'], fn($t) => !$t['out']));
 }
 /** Částka v Kč pro zobrazení (celé koruny bez desetin). */
 function account_money(float $v): string

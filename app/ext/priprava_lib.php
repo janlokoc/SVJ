@@ -71,23 +71,6 @@ function prep_workdays_add(string $from, int $n): string
 
 // ---------- Žádost z registrace ----------
 
-/** Adresa starého webu z formuláře: doplní https://, jinak '' (neplatná). */
-function prep_old_web_clean(string $url): string
-{
-    $url = trim($url);
-    if ($url === '') {
-        return '';
-    }
-    if (!preg_match('~^https?://~i', $url)) {
-        $url = 'https://' . $url;
-    }
-    $p = parse_url($url);
-    $host = strtolower((string) ($p['host'] ?? ''));
-    if ($p === false || !preg_match('/^[a-z0-9.-]+\.[a-z]{2,}$/', $host) || isset($p['user']) || isset($p['pass']) || !in_array((int) ($p['port'] ?? 0), [0, 80, 443], true)) {
-        return '';
-    }
-    return mb_substr($url, 0, 300);
-}
 
 /** Volná adresa webu pro připravovaný dům: z názvu, při obsazení s číslem. */
 function prep_free_slug(string $name): string

@@ -22,6 +22,18 @@ final class SentLogTest extends TestCase
         $this->assertSame([], sentlog_list('neexistuje-' . uniqid()));
     }
 
+    /** Bez zvoleného období stránka ukazovala nula dní, tedy skoro nic. */
+    public function testPeriodDefaultsToNinetyDays(): void
+    {
+        $this->assertSame([90, 90, 90, 90, 30, 365], array_map('sentlog_days', [null, '', '0', ['30'], '30', '365']));
+        $this->assertStringContainsString("sentlog_days(\$_GET['dni'] ?? null)", (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_odeslane.php'));
+        sentlog_ready();
+        $tag = 'Před měsícem ' . uniqid();
+        q('INSERT INTO mail_log (at, to_addr, subject, ok) VALUES (?, ?, ?, 1)', [date('Y-m-d H:i:s', strtotime('-40 days')), 'soused@example.test', $tag]);
+        $this->assertCount(1, sentlog_list($tag, sentlog_days(null)));
+        $this->assertSame([], sentlog_list($tag, 30));
+    }
+
     public function testRetentionAndPage(): void
     {
         sentlog_ready();

@@ -144,7 +144,7 @@ final class AplikaceObalTest extends TestCase
     /** Kde AI nemá kredit: v aplikaci zůstane, co AI umí, ale bez ceny a odkazu na dobití. Nesmí být prázdné – volající by nabídl nefunkční tlačítko. */
     public function testTextsWithoutSale(): void
     {
-        foreach (['credit_topup_link' => fn() => credit_topup_link(), 'credit_short_html' => fn() => credit_short_html(100), 'limit' => fn() => (string) shop_text('Kredit služeb nestačí na lustraci (99 Kč). Dobijte ho v části Kredit služeb.')] as $name => $fn) {
+        foreach (['credit_topup_link' => fn() => credit_topup_link(), 'limit' => fn() => (string) shop_text('Kredit služeb nestačí na lustraci (99 Kč). Dobijte ho v části Kredit služeb.')] as $name => $fn) {
             $_SERVER['HTTP_USER_AGENT'] = self::SAFARI;
             $this->assertMatchesRegularExpression('~[Dd]ob[ií]~u', $fn(), $name);
             $_SERVER['HTTP_USER_AGENT'] = self::IOS;

@@ -181,8 +181,7 @@ function meeting_live_anywhere(): bool
     foreach (pq('SELECT slug FROM tenants')->fetchAll(PDO::FETCH_COLUMN) as $slug) {
         try {
             $pdo = tenant_pdo((string) $slug);
-            $has = db_driver() === 'mysql' ? $pdo->query("SHOW TABLES LIKE 'hybrid_attendance'")->fetchColumn() : $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hybrid_attendance'")->fetchColumn();
-            if (!$has) {
+            if (!db_has_table($pdo, 'hybrid_attendance')) {
                 continue;
             }
             $st = $pdo->prepare("SELECT 1 FROM hybrid_attendance WHERE joined_at >= ? AND left_at = '' LIMIT 1");

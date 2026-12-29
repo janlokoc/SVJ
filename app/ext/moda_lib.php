@@ -464,8 +464,9 @@ function moda_letters(bool $all = false): array
     $join = moda_join_link();
     $web = absolute_url('/');
     $out = [];
+    $counts = array_column(all('SELECT uu.unit_id, COUNT(*) n FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE u.active = 1 GROUP BY uu.unit_id'), 'n', 'unit_id');
     foreach (all_units() as $un) {
-        $accounts = (int) val('SELECT COUNT(*) FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE uu.unit_id = ? AND u.active = 1', [$un['id']]);
+        $accounts = (int) ($counts[$un['id']] ?? 0);
         if (!$all && $accounts > 0) {
             continue;
         }

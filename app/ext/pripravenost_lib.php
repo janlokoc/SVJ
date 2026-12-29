@@ -21,7 +21,7 @@ function meter_info_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'meter_info'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meter_info'")->fetch();
+    $exists = db_has_table($pdo, 'meter_info');
     if (!$exists) {
         $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
         $pdo->exec("CREATE TABLE meter_info (meter_no {$s(50)} PRIMARY KEY, verified_until {$s(10)}, updated_at {$s(19)})" . ($mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : ''));

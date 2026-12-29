@@ -47,16 +47,14 @@ function hook_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'api_hook%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'api_hook%'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $id = 'id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT');
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    if (!in_array('api_hooks', $have, true)) {
+    if (!db_has_table($pdo, 'api_hooks')) {
         $pdo->exec("CREATE TABLE api_hooks ($id, name {$s(100)}, url {$s(500)}, secret {$s(80)}, events {$s(300)}, active $int, fails $int, created_by $int, created_at {$s(19)}, last_at {$s(19)}, last_status $int, last_error {$s(200)})$end");
     }
-    if (!in_array('api_hook_queue', $have, true)) {
+    if (!db_has_table($pdo, 'api_hook_queue')) {
         // status: pending (čeká), sending (právě se doručuje), done, failed. ref = „post:12“ – stejná událost se webhooku nezařadí dvakrát.
         $pdo->exec("CREATE TABLE api_hook_queue ($id, hook_id $int, event {$s(40)}, ref {$s(60)}, payload " . ($mysql ? 'TEXT' : "TEXT NOT NULL DEFAULT ''") . ", status {$s(10)}, attempts $int, next_at {$s(19)}, created_at {$s(19)}, done_at {$s(19)}, http $int, error {$s(200)})$end");
         $pdo->exec('CREATE UNIQUE INDEX api_hook_queue_ref ON api_hook_queue (hook_id, event, ref)');

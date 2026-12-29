@@ -9,8 +9,6 @@ declare(strict_types=1);
  */
 const PROPOSAL_STATUS = ['new' => 'Čeká na rozhodnutí', 'accepted' => 'Schváleno – čeká na zpracování', 'in_progress' => 'Rozpracováno', 'done' => 'Hotovo',
     'postponed' => 'Odloženo', 'rejected' => 'Zamítnuto'];
-/** Stavy, které nastavuje jen provozovatel (agent je nezmění). */
-const PROPOSAL_OPERATOR_STATUS = ['new', 'accepted', 'postponed', 'rejected'];
 /** Stavy, které smí nastavit agent – jen u přijatých návrhů. */
 const PROPOSAL_AGENT_STATUS = ['in_progress', 'done'];
 const PROPOSAL_AREAS = ['legislativa' => 'Legislativa', 'agenda' => 'Agenda výboru', 'konkurence' => 'Konkurence', 'bezpecnost' => 'Bezpečnost',

@@ -5,7 +5,7 @@ Věci, které zazněly, ale zatím se nedělají. Před zahájením projít znov
 ## Registrační odkaz partnera (11/2026)
 
 Správcovská firma (partner) by v partnerském portálu dostala vlastní odkaz na registraci,
-např. `spolecnyweb.cz/registrace?partner=sbdepd`, a rozeslala ho svým SVJ.
+např. `spolecnyweb.cz/registrace?partner=sprava`, a rozeslala ho svým SVJ.
 
 - Registrace přes odkaz ukáže „Správcem domu bude … (partner)“ a zaškrtávací pole se souhlasem
   výboru – souhlas se tím udělí rovnou a odpadne pozdější schvalování v části „Správce domu“.

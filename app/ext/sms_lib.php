@@ -199,7 +199,7 @@ function sms_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'sms_log'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sms_log'")->fetch();
+    $exists = db_has_table($pdo, 'sms_log');
     if ($exists) {
         return;
     }

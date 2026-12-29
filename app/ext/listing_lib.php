@@ -62,8 +62,6 @@ function listing_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'listing%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'listing%'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $big = $mysql ? 'BIGINT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
@@ -87,8 +85,9 @@ function listing_ready(?PDO $pdo = null): void
         // Zprávy ve vlákně: author 'visitor' | 'owner', via 'web' | 'email'.
         'listing_inquiry_messages' => "CREATE TABLE listing_inquiry_messages ($id, inquiry_id $int, author {$s(10)}, body $text, via {$s(10)}, created_at {$s(19)})$end",
     ];
+    $new = !db_has_table($pdo, 'listings');
     foreach ($tables as $name => $ddl) {
-        if (!in_array($name, $have, true)) {
+        if (!db_has_table($pdo, $name)) {
             $pdo->exec($ddl);
             if ($name === 'listing_inquiries') {
                 $pdo->exec('CREATE INDEX listing_inquiries_listing ON listing_inquiries (listing_id, status)');
@@ -98,17 +97,15 @@ function listing_ready(?PDO $pdo = null): void
         }
     }
     // Popis fotky (přidán 11/2026) – starší tabulka sloupec nemá.
-    if (in_array('listing_photos', $have, true)) {
-        $cols = $mysql ? array_map('strval', $pdo->query('SHOW COLUMNS FROM listing_photos')->fetchAll(PDO::FETCH_COLUMN))
-            : array_column($pdo->query('PRAGMA table_info(listing_photos)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (db_has_table($pdo, 'listing_photos')) {
+        $cols = db_columns($pdo, 'listing_photos');
         if (!in_array('caption', $cols, true)) {
             $pdo->exec("ALTER TABLE listing_photos ADD COLUMN caption {$s(120)}");
         }
     }
     // Balkon / lodžie a vybavení (přidáno 11/2026) – starší tabulka sloupce nemá.
-    if (in_array('listings', $have, true)) {
-        $cols = $mysql ? array_map('strval', $pdo->query('SHOW COLUMNS FROM listings')->fetchAll(PDO::FETCH_COLUMN))
-            : array_column($pdo->query('PRAGMA table_info(listings)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (db_has_table($pdo, 'listings')) {
+        $cols = db_columns($pdo, 'listings');
         if (!in_array('outdoor_type', $cols, true)) {
             $pdo->exec("ALTER TABLE listings ADD COLUMN outdoor_type {$s(20)}");
         }
@@ -120,7 +117,7 @@ function listing_ready(?PDO $pdo = null): void
             $pdo->exec('ALTER TABLE listings ADD COLUMN features ' . ($mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT '{}'"));
         }
     }
-    if (!in_array('listings', $have, true)) {
+    if ($new) {
         $pdo->exec('CREATE INDEX listings_unit ON listings (unit_id, status)');
         $pdo->exec('CREATE INDEX listing_photos_listing ON listing_photos (listing_id, sort)');
         $pdo->exec('CREATE INDEX listing_hits_ip ON listing_hits (kind, ip, at)');

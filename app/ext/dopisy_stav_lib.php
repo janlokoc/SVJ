@@ -21,7 +21,7 @@ const DOPIS_TRACK_CODES = [
 function dopis_track_columns(PDO $pdo, bool $mysql): void
 {
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
-    $have = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM letters')->fetchAll(), 'Field') : array_column($pdo->query('PRAGMA table_info(letters)')->fetchAll(), 'name');
+    $have = db_columns($pdo, 'letters');
     foreach (['question' => $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0', 'delivery' => $s(12), 'delivery_on' => $s(10), 'delivery_text' => $s(160), 'tracked_at' => $s(19)] as $col => $def) {
         if (!in_array($col, $have, true)) {
             $pdo->exec("ALTER TABLE letters ADD COLUMN $col $def");

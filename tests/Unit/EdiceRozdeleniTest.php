@@ -48,8 +48,6 @@ final class EdiceRozdeleniTest extends TestCase
     {
         $this->assertSame(['standard', 'Barvy webu a logo'], array_slice(PLAN_FEATURES['sablony'], 0, 2));
         $this->assertArrayNotHasKey('vzhledy-plus', PLAN_FEATURES, 'žádná barva není jen v Premium');
-        $this->assertSame([], PREMIUM_LOOKS);
-        $this->assertSame([], PREMIUM_STYLES);
         $this->assertCount(10, LOOKS);
         $root = dirname(__DIR__, 2);
         $src = '';

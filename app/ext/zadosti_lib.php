@@ -84,8 +84,6 @@ function zadost_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $text = $mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''";
@@ -98,7 +96,7 @@ function zadost_ready(?PDO $pdo = null): void
         'unit_facts' => "CREATE TABLE unit_facts (unit_id $int PRIMARY KEY, persons $int, persons_from {$s(10)}, refund_account {$s(40)}, sublet {$s(300)}, updated_at {$s(19)})$end",
     ];
     foreach ($tables as $name => $ddl) {
-        if (!in_array($name, $have, true)) {
+        if (!db_has_table($pdo, $name)) {
             $pdo->exec($ddl);
             if ($name === 'zadosti') {
                 $pdo->exec('CREATE INDEX zadosti_status ON zadosti (status, created_at)');
@@ -472,7 +470,7 @@ function rental_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'unit_rental'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'unit_rental'")->fetch();
+    $exists = db_has_table($pdo, 'unit_rental');
     if (!$exists) {
         $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
         $pdo->exec('CREATE TABLE unit_rental (unit_id ' . ($mysql ? 'INT' : 'INTEGER') . " NOT NULL PRIMARY KEY, kind {$s(10)}, contact {$s(200)}, since {$s(10)}, until {$s(10)}, updated_at {$s(19)})"

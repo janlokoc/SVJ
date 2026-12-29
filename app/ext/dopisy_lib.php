@@ -58,7 +58,7 @@ function dopisy_ready(?PDO $pdo = null): void
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     adr_ready($pdo);
-    if ($mysql ? $pdo->query("SHOW TABLES LIKE 'letters'")->fetch() : $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'letters'")->fetch()) {
+    if (db_has_table($pdo, 'letters')) {
         dopis_track_columns($pdo, $mysql);
         return;
     }

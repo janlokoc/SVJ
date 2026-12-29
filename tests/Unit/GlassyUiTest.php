@@ -22,13 +22,10 @@ final class GlassyUiTest extends TestCase
     public function testStyleIsAlwaysDefault(): void
     {
         unset($_COOKIE['svj_ui']);
-        $this->assertSame('', ui_style());
         // Ani dřívější nastavení výboru, ani stará cookie návštěvníka styl nezmění.
         q("INSERT INTO settings (`key`, value) VALUES ('site_glass', '1') ON CONFLICT(`key`) DO UPDATE SET value = excluded.value");
         setting('__reset');
-        $this->assertSame('', ui_style(), 'dřívější volba výboru už neplatí');
         $_COOKIE['svj_ui'] = 'glass';
-        $this->assertSame('', ui_style(), 'stará cookie návštěvníka už neplatí');
         $this->assertStringNotContainsString('data-ui', theme_attr());
     }
 

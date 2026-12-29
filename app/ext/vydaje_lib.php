@@ -22,7 +22,6 @@ $GLOBALS['EXT_UPCOMING']['vydaje'] = 'vyd_upcoming';
 const VYD_CATEGORIES = ['sprava' => 'Správa', 'energie' => 'Energie', 'opravy' => 'Opravy', 'pojisteni' => 'Pojištění', 'uklid' => 'Úklid', 'revize' => 'Revize',
     'fond' => 'Fond oprav', 'jine' => 'Jiné'];
 const VYD_STATUS = ['unpaid' => 'Nezaplaceno', 'paid' => 'Zaplaceno'];
-const VYD_APPROVAL = ['' => 'Bez schvalování', 'pending' => 'Ke schválení', 'approved' => 'Schváleno'];
 /** Funkce ve společenství, které smějí schvalovat faktury (členové výboru). */
 const VYD_APPROVER_POSITIONS = ['predseda_svj', 'predseda', 'mistopredseda', 'clen_vyboru'];
 const VYD_REMIND_DAYS = 5;   // upozornění na splatnost tolik dní předem (a znovu po splatnosti)
@@ -50,8 +49,7 @@ function vyd_ready(?PDO $pdo = null): void
         . " approval {$s(10)}, requested_by $int, requested_name {$s(191)}, approved_by $int, approved_name {$s(191)}, approved_at {$s(19)},"
         . " reminded {$s(30)}, created_at {$s(19)}, created_by $int, updated_at {$s(19)})$end");
     // 12/2026 (Fio): účet dodavatele a VS pro platební příkaz, stav příkazu („sent:2026-12-03 10:00“), spárovaná odchozí platba.
-    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM vyd_invoices')->fetchAll(PDO::FETCH_ASSOC), 'Field')
-        : array_column($pdo->query('PRAGMA table_info(vyd_invoices)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    $cols = db_columns($pdo, 'vyd_invoices');
     // 12/2026: DIČ dodavatele a výsledek kontroly v registru plátců DPH (app/ext/dph_lib.php).
     foreach (['pay_account' => $s(40), 'pay_vs' => $s(10), 'pay_order' => $s(30), 'bank_tx_id' => $int, 'supplier_dic' => $s(12), 'dph_state' => $s(10), 'dph_text' => $s(255), 'dph_at' => $s(19)] as $c => $def) {
         if (!in_array($c, $cols, true)) {

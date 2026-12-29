@@ -48,12 +48,14 @@ function rcpt_on(): bool
 function rcpt_groups(): array
 {
     rcpt_ready();
-    $out = [];
-    foreach (all('SELECT * FROM rcpt_groups ORDER BY name') as $g) {
-        $g['units'] = array_values(array_filter(array_map('intval', explode(',', (string) $g['unit_ids']))));
-        $out[(int) $g['id']] = $g;
-    }
-    return $out;
+    return db_once('rcpt_groups', function () {
+        $out = [];
+        foreach (all('SELECT * FROM rcpt_groups ORDER BY name') as $g) {
+            $g['units'] = array_values(array_filter(array_map('intval', explode(',', (string) $g['unit_ids']))));
+            $out[(int) $g['id']] = $g;
+        }
+        return $out;
+    });
 }
 function rcpt_group(int $id): ?array
 {
@@ -107,11 +109,20 @@ function rcpt_floor_label(string $floor): string
     }
     return preg_match('/^\d+$/', $f) ? $f . '. patro' : $f;
 }
+/** Vchody a patra z evidence jednotek; formulář zprávy se na ně ptá u každé nabízené části domu. */
+function rcpt_entrances(): array
+{
+    return db_once('unit_entrances', fn() => array_column(all("SELECT DISTINCT entrance FROM units WHERE entrance <> '' ORDER BY entrance"), 'entrance'));
+}
+function rcpt_floors(): array
+{
+    return db_once('unit_floors', fn() => array_column(all("SELECT DISTINCT floor FROM units WHERE floor <> ''"), 'floor'));
+}
 /** Druhy jednotek, které dům má (byty, garáže, nebytové prostory) – podle evidence jednotek (units.kind). */
 function rcpt_kinds(): array
 {
     $labels = ['byt' => 'Byty', 'garaz' => 'Garáže', 'nebyt' => 'Nebytové prostory'];
-    $have = array_column(all("SELECT DISTINCT kind FROM units WHERE kind <> ''"), 'kind');
+    $have = db_once('unit_kinds', fn() => array_column(all("SELECT DISTINCT kind FROM units WHERE kind <> ''"), 'kind'));
     return array_intersect_key($labels, array_flip($have));
 }
 /**
@@ -131,13 +142,13 @@ function rcpt_places(): array
             $out['Druh jednotky']['druh:' . $k] = $label;
         }
     }
-    $entrances = array_values(array_filter(array_column(all("SELECT DISTINCT entrance FROM units WHERE entrance <> '' ORDER BY entrance"), 'entrance'), 'strlen'));
+    $entrances = array_values(array_filter(rcpt_entrances(), 'strlen'));
     if (count($entrances) > 1) {
         foreach ($entrances as $en) {
             $out['Vchod']['vchod:' . $en] = 'Vchod ' . $en;
         }
     }
-    $floors = array_values(array_filter(array_map('trim', array_column(all("SELECT DISTINCT floor FROM units WHERE floor <> ''"), 'floor')), 'strlen'));
+    $floors = array_values(array_filter(array_map('trim', rcpt_floors()), 'strlen'));
     $floors = array_values(array_unique($floors));
     usort($floors, fn($a, $b) => is_numeric($a) && is_numeric($b) ? (int) $a <=> (int) $b : strnatcasecmp($a, $b));
     if (count($floors) > 1) {
@@ -166,11 +177,11 @@ function rcpt_places_all(): array
     foreach (rcpt_kinds() as $k => $label) {
         $out['druh:' . $k] = mb_strtolower($label);
     }
-    foreach (all("SELECT DISTINCT entrance FROM units WHERE entrance <> ''") as $r) {
-        $out['vchod:' . $r['entrance']] = 'vchod ' . $r['entrance'];
+    foreach (rcpt_entrances() as $en) {
+        $out['vchod:' . $en] = 'vchod ' . $en;
     }
-    foreach (all("SELECT DISTINCT floor FROM units WHERE floor <> ''") as $r) {
-        $out['patro:' . trim((string) $r['floor'])] = rcpt_floor_label((string) $r['floor']);
+    foreach (rcpt_floors() as $f) {
+        $out['patro:' . trim((string) $f)] = rcpt_floor_label((string) $f);
     }
     foreach (rcpt_groups() as $g) {
         $out['skupina:' . $g['id']] = 'skupina „' . $g['name'] . '“';
@@ -297,7 +308,7 @@ function rcpt_mailing_save(int $mailingId, string $who, string $where): void
 function rcpt_mailing_label(array $m): string
 {
     rcpt_ready();
-    $label = val('SELECT label FROM mailing_scope WHERE mailing_id = ?', [(int) $m['id']]);
+    $label = db_once('mailing_scope', fn() => array_column(all('SELECT mailing_id, label FROM mailing_scope'), 'label', 'mailing_id'))[(int) $m['id']] ?? null;
     return is_string($label) && $label !== '' ? $label : ($m['audience'] === 'owners' ? 'Vlastníci' : 'Všichni obyvatelé');
 }
 

@@ -29,7 +29,6 @@ declare(strict_types=1);
  */
 
 const INBOUND_KINDS = ['H' => 'hlášení provozovateli', 'Z' => 'závada – odpověď obyvatele', 'V' => 'závada – odpověď správce', 'I' => 'inzerát – odpověď zájemce'];
-const INBOUND_STATUS = ['attached' => 'připojeno', 'queued' => 'čeká na web domu', 'rejected' => 'odmítnuto', 'ignored' => 'automatická zpráva', 'error' => 'chyba'];
 const INBOUND_DONE_FOLDER = 'Zpracovano';
 const INBOUND_FAILED_FOLDER = 'Nezpracovano';
 /** Nejdelší uložený text odpovědi (stejně jako na webu). */

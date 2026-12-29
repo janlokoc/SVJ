@@ -591,7 +591,6 @@ function acct_flexi_xml(array $house, array $units, array $prescriptions, array 
 
 // ---------- Export: CSV ----------
 
-const ACCT_CSV_KINDS = ['vlastnici' => 'Vlastníci a jednotky', 'predpisy' => 'Předpisy záloh', 'salda' => 'Stavy účtů jednotek', 'banka' => 'Platby z banky'];
 
 /** Bezpečná buňka CSV: text začínající =, +, @ nebo - (ne číslo) dostane apostrof, aby ho tabulka nespustila jako vzorec. */
 function acct_csv_cell(mixed $v): string

@@ -35,7 +35,7 @@ function rollam_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'rollam_records'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rollam_records'")->fetch();
+    $exists = db_has_table($pdo, 'rollam_records');
     if ($exists) {
         return;
     }
@@ -625,9 +625,12 @@ function rollam_protocol(int $pollId): ?array
 function rollam_ballot_units(?int $unitId = null): array
 {
     $rows = $unitId ? all('SELECT * FROM units WHERE id = ?', [$unitId]) : all_units();
+    $names = [];
+    foreach (all("SELECT uu.unit_id, u.name FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE u.kind = 'owner' AND u.active = 1 ORDER BY u.name") as $r) {
+        $names[(int) $r['unit_id']][] = $r['name'];
+    }
     foreach ($rows as &$un) {
-        $names = array_column(all("SELECT u.name FROM users u JOIN user_units uu ON uu.user_id = u.id WHERE uu.unit_id = ? AND u.kind = 'owner' AND u.active = 1 ORDER BY u.name", [$un['id']]), 'name');
-        $un['owner_label'] = trim((string) $un['owner_note']) !== '' ? (string) $un['owner_note'] : implode(', ', $names);
+        $un['owner_label'] = trim((string) $un['owner_note']) !== '' ? (string) $un['owner_note'] : implode(', ', $names[(int) $un['id']] ?? []);
     }
     return $rows;
 }

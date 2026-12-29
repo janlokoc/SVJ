@@ -23,17 +23,15 @@ function warn_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $text = $mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''";
     $id = $mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    if (!in_array('breach_links', $have, true)) {
+    if (!db_has_table($pdo, 'breach_links')) {
         $pdo->exec('CREATE TABLE breach_links (zadost_id ' . ($mysql ? 'INT' : 'INTEGER') . " NOT NULL PRIMARY KEY, unit_id $int, linked_at {$s(19)}, linked_by {$s(191)})$end");
     }
-    if (!in_array('unit_warnings', $have, true)) {
+    if (!db_has_table($pdo, 'unit_warnings')) {
         $pdo->exec("CREATE TABLE unit_warnings (id $id, unit_id $int, reason $text, days $int, delivered_on {$s(10)}, created_at {$s(19)}, created_by {$s(191)})$end");
     }
 }

@@ -20,7 +20,7 @@ function sentlog_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'mail_log'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'mail_log'")->fetch();
+    $exists = db_has_table($pdo, 'mail_log');
     if ($exists) {
         return;
     }
@@ -50,6 +50,11 @@ function sentlog_daily(): void
     q('DELETE FROM mail_log WHERE at < ?', [date('Y-m-d H:i:s', strtotime('-' . SENTLOG_KEEP_DAYS . ' days'))]);
 }
 
+/** Období z adresy stránky (?dni=); bez něj, nebo s neplatným, 90 dní. */
+function sentlog_days(mixed $dni): int
+{
+    return is_scalar($dni) && in_array((int) $dni, [30, 90, 365], true) ? (int) $dni : 90;
+}
 /** Odeslané zprávy za období (nejnovější první): [['at','channel' => email|sms,'to','what','ok']]. $q filtruje adresáta/předmět. */
 function sentlog_list(string $q = '', int $days = 90, int $limit = 500): array
 {

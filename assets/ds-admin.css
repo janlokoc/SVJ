@@ -112,8 +112,8 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin input::placeholder, .in-admin textarea::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }
 .in-admin input[type=checkbox], .in-admin input[type=radio] { accent-color: var(--primary); width: 1.05rem; height: 1.05rem; flex: none; }
 .in-admin .form .check { font-weight: 400; gap: .55rem; }
-.in-admin input[aria-invalid="true"], .in-admin select[aria-invalid="true"], .in-admin textarea[aria-invalid="true"], .in-admin .field-error input, .in-admin .is-invalid { border-color: var(--bad); }
-.in-admin .hint.is-bad, .in-admin .field-error, .in-admin .error-text { color: var(--bad); }
+.in-admin input[aria-invalid="true"], .in-admin select[aria-invalid="true"], .in-admin textarea[aria-invalid="true"], .in-admin .is-invalid { border-color: var(--bad); }
+.in-admin .hint.is-bad { color: var(--bad); }
 .in-admin .form-sub { border-top-color: var(--hair); }
 .in-admin .form .look, .in-admin .form .look-card { border-width: 1px; }
 .in-admin .table-tools input[type=search] { min-height: 36px; border-radius: 999px; padding: .3rem .95rem; font-size: .9rem; }
@@ -133,7 +133,7 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .table td { padding: .6rem .85rem; border-top: 1px solid var(--hair); }
 .in-admin .table tbody tr:first-child td { border-top: 0; }
 .in-admin .table tbody tr:hover td { background: color-mix(in srgb, var(--bg) 60%, transparent); }
-.in-admin .table tfoot td, .in-admin .table tr.t-total td { font-weight: 600; border-top: 1px solid var(--line); }
+.in-admin .table tfoot td { font-weight: 600; border-top: 1px solid var(--line); }
 .in-admin .card .table { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--hair); }
 .in-admin .table-wrap, .in-admin .table-scroll { overflow-x: auto; max-width: 100%; border-radius: var(--radius); -webkit-overflow-scrolling: touch; }
 .in-admin .table-pager { gap: .3rem; }
