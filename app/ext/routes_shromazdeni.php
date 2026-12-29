@@ -190,14 +190,17 @@ $route('GET', '/shromazdeni/(\d+)/hlasovat', function (int $id) {
     $ev = assembly_or_redirect($id, false);
     hybrid_ready();
     $mine = $ev['event_date'] === date('Y-m-d') ? inroom_my_units($id, $u) : [];
+    $grants = $ev['event_date'] === date('Y-m-d') ? grant_present_units($id, (int) $u['id']) : [];   // zastoupené jednotky (zmocněnec)
     render('ext/shromazdeni/phone_vote', ['title' => 'Hlasování v sále', 'ev' => $ev,
         'units' => $mine ? all('SELECT * FROM units WHERE id IN (' . implode(',', array_map('intval', $mine)) . ') ORDER BY entrance, number') : [],
-        'motions' => $mine ? hybrid_live_motions($id) : [], 'myVotes' => inroom_my_votes($id, $u), 'sig' => $mine ? inroom_signature($id, $u) : '']);
+        'grantUnits' => grant_units_rows($grants), 'grantVotes' => grant_my_votes($id, (int) $u['id']),
+        'motions' => $mine || $grants ? hybrid_live_motions($id) : [], 'myVotes' => inroom_my_votes($id, $u), 'sig' => $mine || $grants ? inroom_signature($id, $u) : '']);
 });
 $route('POST', '/shromazdeni/(\d+)/hlasovat', function (int $id) {
     $u = require_login();
     $ev = assembly_or_redirect($id, false);
-    $err = $ev['event_date'] !== date('Y-m-d') ? 'Hlasovat v sále jde jen v den shromáždění.' : inroom_vote($id, (int) post('motion_id'), $u, post('choice'));
+    $err = $ev['event_date'] !== date('Y-m-d') ? 'Hlasovat v sále jde jen v den shromáždění.'
+        : (post('do') === 'grant-vote' ? grant_vote($id, (int) post('motion_id'), $u, (int) post('grant_unit'), post('choice')) : inroom_vote($id, (int) post('motion_id'), $u, post('choice')));
     $err ? flash($err, 'error') : flash('Hlas je zaznamenaný: ' . mb_strtolower(MOTION_CHOICES[post('choice')]) . '.');
     redirect('/shromazdeni/' . $id . '/hlasovat#m' . (int) post('motion_id'));
 });

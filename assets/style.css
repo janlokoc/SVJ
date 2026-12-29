@@ -3503,3 +3503,18 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .mybyt-ai { margin-top: 1rem; }
 .meter-monthly + .form { margin-top: 1rem; }
 .cal-actions, body:not(.in-admin) .cal-actions { display: flex; flex-wrap: wrap; gap: .7rem .8rem; align-items: center; }
+
+/* Plné moci u hlasování (app/ext/zmocneni_lib.php) */
+.grant-board { margin: 1.5rem 0; }
+.grant-row p:first-child { margin-top: 0; }
+.grant-owner { margin: 0 0 1.5rem; padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; }
+.grant-owner > summary { cursor: pointer; font-weight: 600; }
+.grant-owner[open] > summary { margin-bottom: .8rem; }
+.grant-owner h3 { margin-top: 0; }
+.grant-tag { font-weight: 600; }
+.grant-vote { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.grant-vote p { margin: 0 0 .5rem; }
+.grant-vote .actions { flex-wrap: wrap; }
+.grant-owner form + form { margin-top: .9rem; }
+.grant-board .card + .card { margin-top: 1rem; }
+.grant-board > .hint { margin-bottom: 1rem; }

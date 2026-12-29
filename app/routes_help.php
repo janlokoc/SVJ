@@ -19,6 +19,7 @@ const HELP = [
     'parovani-plateb' => ['Párování plateb s bankou', 'Jak nahrát výpis z banky (nebo zapojit Fio API), aby se zálohy jednotek aktualizovaly samy.', false, ['/admin/platby']],
     'odecty-api' => ['Dálkové odečty: příjem dat od odečtové firmy', 'Technický popis pro odečtovou firmu – formát dat, ukázky a odpovědi.', true, ['/admin/odecty']],
     'hlasovani-per-rollam' => ['Hlasování mimo zasedání (per rollam)', 'Co říká zákon, ověření hlasu, papírové lístky a protokol s kontrolou neporušenosti.', false, ['/admin/hlasovani']],
+    'hlasovani-v-zastoupeni' => ['Hlasování v zastoupení (plná moc)', 'Jak vlastník někoho zmocní, jak výbor plnou moc potvrdí a jak zmocněnec hlasuje ze svého účtu v sále, online i mimo zasedání.', false, ['/admin/hlasovani', '/admin/terminy', '/admin/shromazdeni']],
     'shromazdeni-online' => ['Shromáždění online a hybridně', 'Stanovy, zapnutí pro dům, připojení vlastníků přes videohovor, prezence a hlasování na dálku.', false, ['/admin/shromazdeni-online', '/admin/shromazdeni', '/admin/terminy'], ['shromazdeni-online']],
     'vyuctovani-sluzeb' => ['Vyúčtování služeb přes web', 'Doručení vyúčtování vlastníkům, potvrzení převzetí, námitky a zákonné lhůty.', false, ['/admin/vyuctovani']],
     'vypocet-vyuctovani' => ['Výpočet vyúčtování služeb', 'Jak z nákladů domu, záloh a odečtů spočítat roční vyúčtování a vytvořit ho každé jednotce v PDF.', false, ['/admin/vyuctovani']],

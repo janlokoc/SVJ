@@ -17,6 +17,7 @@
   <?php require __DIR__ . '/../_poll_results.php'; ?>
   <?php require __DIR__ . '/../ext/moda/_poll_help.php'; ?>
   <?php if (function_exists('rollam_method')) { require __DIR__ . '/../ext/rollam/_results_box.php'; } ?>
+  <?php if (grant_poll_ok($poll)) { grant_board_panel('poll', $poll); } ?>
   <h2 id="hlasy">Hlasy po jednotkách</h2>
   <p class="hint">Zde zapíšete hlas vlastníka, který hlasoval na papíře nebo na shromáždění, případně hlas opravíte. Každý zápis se ukládá do záznamů.</p>
   <table class="table">

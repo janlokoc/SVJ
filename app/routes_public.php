@@ -21,6 +21,9 @@ function home_for_me(): array
             $out[] = ['Hlasování čeká na Váš hlas', $p['title'] . ' · do ' . cz_date($p['closes_at']), '/hlasovani/' . $p['id'] . '#hlasovat', true];   // rovnou na formulář
         }
     }
+    foreach (feature_on('hlasovani') ? array_slice(grant_polls_waiting((int) $u['id']), 0, 3) : [] as $p) {   // hlas v zastoupení (app/ext/zmocneni_lib.php)
+        $out[] = ['Hlasování čeká na Váš hlas v zastoupení', $p['title'] . ' · do ' . cz_date($p['closes_at']), '/hlasovani/' . $p['id'] . '#hlasovat', true];
+    }
     // Účast potvrzuje jen vlastník; kdo má víc jednotek, odpovídá za každou zvlášť (12/2026).
     if ($units && ($u['kind'] ?? 'owner') !== 'tenant' && ($ev = one("SELECT * FROM events WHERE rsvp = 1 AND event_date >= date('now','localtime') ORDER BY event_date LIMIT 1"))
         && (int) val("SELECT COUNT(*) FROM event_rsvp WHERE event_id = ? AND unit_id IN ($in)", [$ev['id']]) < count($units)) {

@@ -288,7 +288,8 @@ function rollam_begin(array $poll, array $user, int $unitId, array $choices): ar
     rollam_ready();
     $method = rollam_method((int) $poll['id']);
     $choices = array_map('strval', $choices);
-    $voter = ['user_id' => (int) $user['id'], 'voter_name' => (string) $user['name']];
+    $voter = ['user_id' => (int) $user['id'], 'voter_name' => (string) $user['name']]
+        + (in_array($unitId, user_unit_ids((int) $user['id']), true) ? [] : grant_vote_meta($poll, $unitId, (int) $user['id']));   // zmocněnec: komu hlas patří
     if ($method === 'none') {
         $r = rollam_commit((int) $poll['id'], $unitId, $choices, 'web', $voter + ['verified' => 'přihlášení k účtu ' . rollam_mask_email((string) $user['email'])]);
         return is_int($r) ? ['status' => 'stored', 'record' => $r] : ['status' => 'error', 'error' => $r];
@@ -396,18 +397,19 @@ function rollam_confirm(int $pid, int $userId, string $code): array
     return rollam_finish($p, $p['method'], rollam_code_target($p));
 }
 
-/** Dokončí rozpracovaný hlas (po ověření): kontrola hlasování a vlastnictví, uložení, záznam. */
+/** Dokončí rozpracovaný hlas (po ověření): kontrola hlasování a vlastnictví (nebo platné plné moci), uložení, záznam. */
 function rollam_finish(array $p, string $method, string $verified): array
 {
     $poll = one('SELECT * FROM polls WHERE id = ?', [$p['poll_id']]);
     $user = one('SELECT * FROM users WHERE id = ?', [$p['user_id']]);
     $owns = $user && $user['kind'] === 'owner' && $user['active'] && in_array((int) $p['unit_id'], user_unit_ids((int) $user['id']), true);
-    if (!$poll || !$poll['online'] || poll_state($poll) !== 'open' || !$owns) {
+    $grant = $poll && $user && $user['active'] && !$owns ? grant_vote_meta($poll, (int) $p['unit_id'], (int) $user['id']) : [];
+    if (!$poll || !$poll['online'] || poll_state($poll) !== 'open' || (!$owns && !$grant)) {
         q("UPDATE rollam_pending SET status = 'failed' WHERE id = ?", [$p['id']]);
         return ['ok' => false, 'error' => 'Hlasování přes web už neprobíhá, nebo za jednotku nemůžete hlasovat.', 'final' => true];
     }
     $r = rollam_commit((int) $p['poll_id'], (int) $p['unit_id'], (array) json_decode((string) $p['choices'], true), $method,
-        ['user_id' => (int) $user['id'], 'voter_name' => (string) $user['name'], 'verified' => $verified, 'ip' => client_ip(), 'ua' => (string) ($_SERVER['HTTP_USER_AGENT'] ?? $p['ua'])]);
+        ['user_id' => (int) $user['id'], 'voter_name' => (string) $user['name'], 'verified' => $verified, 'ip' => client_ip(), 'ua' => (string) ($_SERVER['HTTP_USER_AGENT'] ?? $p['ua'])] + $grant);
     q('UPDATE rollam_pending SET status = ?, code_hash = ? WHERE id = ?', [is_int($r) ? 'done' : 'failed', '', $p['id']]);
     if (!is_int($r)) {
         return ['ok' => false, 'error' => $r, 'final' => true];
@@ -465,7 +467,7 @@ function rollam_bankid_start(int $pid, int $userId): string|array
     return bankid_auth_url($cfg, $disc, $state, $nonce, $challenge);
 }
 
-/** Ověří, že osoba z Bank iD je vlastník: jméno sedí s účtem nebo evidencí jednotky a účet není svázán s jinou osobou. */
+/** Ověří, že osoba z Bank iD je vlastník: jméno sedí s účtem nebo evidencí jednotky a účet není svázán s jinou osobou. U zmocněnce rozhoduje jen jméno účtu. */
 function rollam_identity_check(array $user, array $unit, array $person): ?string
 {
     rollam_ready();
@@ -474,8 +476,9 @@ function rollam_identity_check(array $user, array $unit, array $person): ?string
     if ($bound && !hash_equals((string) $bound['sub_hash'], $subHash)) {
         return 'Bank iD patří jiné osobě, než která se k tomuto účtu ověřila dříve. Obraťte se prosím na výbor.';
     }
-    if (!$bound && !bankid_name_matches($person, [$user['name'], $unit['owner_note']])) {
-        return 'Jméno z Bank iD (' . $person['given_name'] . ' ' . $person['family_name'] . ') nesouhlasí s vlastníkem jednotky ' . unit_name($unit) . ' v evidenci. Obraťte se prosím na výbor.';
+    $owns = in_array((int) $unit['id'], user_unit_ids((int) $user['id']), true);
+    if (!$bound && !bankid_name_matches($person, $owns ? [$user['name'], $unit['owner_note']] : [$user['name']])) {
+        return !$owns ? 'Jméno z Bank iD (' . $person['given_name'] . ' ' . $person['family_name'] . ') nesouhlasí se jménem Vašeho účtu. Obraťte se prosím na výbor.' : 'Jméno z Bank iD (' . $person['given_name'] . ' ' . $person['family_name'] . ') nesouhlasí s vlastníkem jednotky ' . unit_name($unit) . ' v evidenci. Obraťte se prosím na výbor.';
     }
     q('INSERT INTO rollam_identities (user_id, sub_hash, name, birthdate, at) VALUES (?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET name = excluded.name, birthdate = excluded.birthdate, at = excluded.at',
         [$user['id'], $subHash, $person['given_name'] . ' ' . $person['family_name'], $person['birthdate'], date('Y-m-d H:i:s')]);
@@ -526,21 +529,30 @@ function rollam_bankid_finish(string $state, string $code, string $error, int $u
 // ---------- Listinné hlasy ----------
 
 /**
- * Zápis vráceného hlasovacího lístku. $in: unit_id, choice[item_id], signed_on, received_on, note, replace.
- * $scan: [filename, original_name] z store_upload() nebo null. Vrací id záznamu, nebo seznam chyb.
+ * Zápis vráceného hlasovacího lístku. $in: unit_id, choice[item_id], signed_on, received_on, note, replace, proxy_name, proxy_ok.
+ * $scan (lístek) a $proxyScan (plná moc): [filename, original_name] z store_upload() nebo null. Vrací id záznamu, nebo seznam chyb.
  */
-function rollam_paper_vote(array $poll, array $in, array $admin, ?array $scan = null): int|array
+function rollam_paper_vote(array $poll, array $in, array $admin, ?array $scan = null, ?array $proxyScan = null): int|array
 {
     if ($errors = rollam_paper_errors($poll, $in)) {
         return $errors;
     }
     $unit = one('SELECT * FROM units WHERE id = ?', [(int) $in['unit_id']]);
     $choices = array_filter(array_map('strval', (array) $in['choice']), fn($c) => isset(CHOICES[$c]));
-    $r = rollam_commit((int) $poll['id'], (int) $unit['id'], $choices, 'listina', ['voter_name' => (string) $unit['owner_note'], 'verified' => 'vlastnoruční podpis na lístku',
+    $proxy = mb_substr(trim((string) ($in['proxy_name'] ?? '')), 0, 190);   // lístek podepsal zmocněnec
+    $note = trim((string) ($in['note'] ?? ''));
+    if ($proxy !== '') {
+        $note = grant_note($unit, 'předložené plné moci') . ($note !== '' ? '; ' . $note : '');
+    }
+    $r = rollam_commit((int) $poll['id'], (int) $unit['id'], $choices, 'listina', ['voter_name' => $proxy !== '' ? $proxy : (string) $unit['owner_note'],
+        'verified' => $proxy !== '' ? 'vlastnoruční podpis zmocněnce na lístku' : 'vlastnoruční podpis na lístku',
         'entered_by' => (int) $admin['id'], 'entered_name' => (string) $admin['name'], 'signed_on' => (string) $in['signed_on'], 'received_on' => (string) $in['received_on'],
-        'scan_file' => (string) ($scan[0] ?? ''), 'scan_name' => (string) ($scan[1] ?? ''), 'note' => trim((string) ($in['note'] ?? ''))], true);
+        'scan_file' => (string) ($scan[0] ?? ''), 'scan_name' => (string) ($scan[1] ?? ''), 'note' => $note], true);
     if (!is_int($r)) {
         return [$r];
+    }
+    if ($proxy !== '') {
+        grant_paper((int) $poll['id'], (int) $unit['id'], $proxy, $admin, $proxyScan);
     }
     audit('Zápis listinného hlasu', $poll['title'] . ' · ' . unit_name($unit) . ($scan ? ' · se skenem' : ''));
     return $r;
@@ -570,6 +582,11 @@ function rollam_paper_errors(array $poll, array $in): array
         $errors[] = 'Lístek došel po skončení lhůty (' . cz_date($poll['closes_at']) . ') – k hlasu se nepřihlíží.';
     } elseif ($received < $poll['opens_at'] || (valid_date($signed) && $signed > $received)) {
         $errors[] = 'Data nesedí: lístek nemohl dojít před zahájením hlasování ani před podpisem.';
+    }
+    if (trim((string) ($in['proxy_name'] ?? '')) !== '' && !grant_poll_ok($poll)) {
+        $errors[] = 'U tohoto hlasování se zmocněnec nezapisuje.';
+    } elseif (trim((string) ($in['proxy_name'] ?? '')) !== '' && empty($in['proxy_ok'])) {
+        $errors[] = 'Lístek podepsal zmocněnec: potvrďte, že jste viděli jeho písemnou plnou moc.';
     }
     if ($unit && rollam_unit_votes((int) $poll['id'], (int) $unit['id']) && empty($in['replace'])) {
         $errors[] = 'Za jednotku ' . unit_name($unit) . ' už hlas je. Pokud lístek nahrazuje dřívější hlas, zaškrtněte „Nahradit dosavadní hlas“.';

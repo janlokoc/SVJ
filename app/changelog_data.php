@@ -12,14 +12,19 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.29.2', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Snazší web pro sousedy na telefonu', 'items' => [
+    ['version' => '2026.12.29.4', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Zmocněnec hlasuje ze svého účtu', 'image' => ['help/zastoupeni-4-shromazdeni.jpg', 'Zmocněnec na shromáždění online: vlastní hlas a zvlášť hlas za zastoupenou jednotku.'], 'items' => [
+        ['new', 'Koho vlastník zmocní, ten za něj hlasuje na webu ze svého účtu: mobilem v sále, na shromáždění online i mimo zasedání. Nejdřív výbor plnou moc zkontroluje a potvrdí. Za každou zastoupenou jednotku se hlasuje zvlášť.'],
+        ['new', 'U hlasování mimo zasedání web vlastníkovi plnou moc vyplní a podepsanou ji uloží k hlasování. Zapsat jde i papírový lístek, který podepsal zmocněnec.'],
+        ['fix', 'Protokol hlasování uvádí jméno zmocněnce. Zápis upozorní, když u zastoupené jednotky plná moc chybí.'],
+    ]],
+    ['version' => '2026.12.29.3', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Snazší web pro sousedy na telefonu', 'items' => [
         ['fix', 'Kdo má v domě víc bytů a hlasoval jen za jeden, toho web na druhý neupozornil. Teď výzva zmizí, až odpoví za všechny. Platí to i pro účast na shromáždění.'],
         ['fix', 'Po zapsání zmocněnce a potvrzení na klávesnici telefonu se mohlo uložit „Přijdu osobně“. Teď se uloží zastoupení.'],
         ['fix', 'Kdo znovu otevře pozvánku z e-mailu, dostane tlačítko pro přihlášení a pro nový odkaz. Dřív ho web poslal za výborem.'],
         ['fix', 'Nájemníkům web nepřipomíná účast na shromáždění, kterou potvrdit nemohou.'],
         ['fix', 'Hlasovací lístek má na telefonu větší volby a z pozvánky v Aktualitách vede tlačítko rovnou na potvrzení účasti.'],
     ]],
-    ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Snazší začátek a placení', 'items' => [
+    ['version' => '2026.12.29.2', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Snazší začátek a placení', 'items' => [
         ['fix', 'Po objednání edice přijdou údaje k platbě a odkaz na zálohovou fakturu i e-mailem. Dřív byly jen na obrazovce.'],
         ['fix', 'Kdo si edici zkouší a zaplatí dřív, o zbývající dny zdarma nepřijde. Zaplacený rok začne až po konci zkoušky.'],
         ['fix', 'Na telefonu si QR kód pro platbu za web uložíte jedním tlačítkem a načtete ho v aplikaci banky.'],
@@ -27,7 +32,7 @@ return [
         ['fix', 'Když soused odpoví na e-mail z webu, odpověď dostane správce webu domu. Dřív skončila ve schránce služby.'],
         ['fix', 'Správce webu, který v domě také bydlí, najde u hlasování tlačítko, kterým si k účtu přiřadí svůj byt a může hlasovat.'],
     ]],
-    ['version' => '2026.12.28.11', 'date' => '2026-12-28', 'pending' => true, 'title' => 'Stažení údajů na žádost člověka', 'items' => [
+    ['version' => '2026.12.29.1', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Stažení údajů na žádost člověka', 'items' => [
         ['fix', 'Soubor s údaji člověka, který výbor stahuje na jeho žádost, má jen to, co výbor k vyřízení potřebuje. Úplný soubor si každý stáhne sám ve svém účtu.'],
         ['fix', 'Kontrolní komise údaje jednotlivých lidí nestahuje, vyřizuje je jen správce webu.'],
     ]],

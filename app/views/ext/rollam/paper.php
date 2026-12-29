@@ -21,6 +21,14 @@
       <label>Lístek doručen dne <input type="date" name="received_on" value="<?= e($in['received_on']) ?>" required></label>
     </div>
     <label>Sken podepsaného lístku (PDF, JPG, PNG – nepovinné) <input type="file" name="scan" accept=".pdf,.jpg,.jpeg,.png"></label>
+    <?php if (grant_poll_ok($poll)): ?>
+    <details<?= $in['proxy_name'] !== '' ? ' open' : '' ?>><summary>Lístek podepsal zmocněnec</summary>
+      <label>Jméno zmocněnce <input type="text" name="proxy_name" maxlength="190" value="<?= e($in['proxy_name']) ?>"></label>
+      <label class="check"><input type="checkbox" name="proxy_ok"<?= $in['proxy_ok'] ? ' checked' : '' ?>> <span>Viděl(a) jsem písemnou plnou moc, která platí pro toto hlasování</span></label>
+      <label>Sken plné moci (PDF, JPG, PNG, nepovinné) <input type="file" name="proxy_scan" accept=".pdf,.jpg,.jpeg,.png"></label>
+      <p class="hint">Do protokolu se zapíše jméno zmocněnce i vlastník, za kterého hlasuje. <?= help_link('hlasovani-v-zastoupeni', 'Kdy může podepsat zmocněnec', 'papir') ?></p>
+    </details>
+    <?php endif ?>
     <label>Poznámka <input type="text" name="note" maxlength="255" value="<?= e($in['note']) ?>" placeholder="Např. doručeno do schránky SVJ"></label>
     <label class="check"><input type="checkbox" name="replace"<?= $in['replace'] ? ' checked' : '' ?>> <span>Nahradit dosavadní hlas jednotky <small>Jen když lístek opravdu nahrazuje dřívější hlas (např. vlastník hlasoval přes web a pak poslal lístek). Předchozí zápis zůstane v protokolu.</small></span></label>
     <p class="hint">Bez data a vlastnoručního podpisu na lístku s plným zněním návrhu hlas neplatí (§ 1212). Originál lístku uschovejte.</p>

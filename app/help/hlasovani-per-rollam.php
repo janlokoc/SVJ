@@ -59,6 +59,7 @@
     <?= help_fig('rollam-1-potvrzeni.jpg', 'Vlastník: volba k potvrzení a pole pro kód z e-mailu.') ?></li>
   <li><strong>Hlasovací lístky k tisku</strong> (u výsledků hlasování) vytisknou pro každou jednotku lístek s plným zněním návrhu, podílem, lhůtou a místem pro datum a podpis. Pošlete je vlastníkům, kteří na webu nehlasují.</li>
   <li>Vrácené lístky zapište v <strong>Zapsat listinný hlas</strong>: jednotka, volby, datum u podpisu, den doručení a nejlépe i sken podepsaného lístku. Lístek doručený po lhůtě web nepřijme. Originály uschovejte.</li>
+  <li>Vlastník může někoho písemně zmocnit. Zmocněnec hlasuje ze svého účtu, až plnou moc potvrdíte, nebo podepíše papírový lístek – viz <a href="<?= url('/admin/napoveda/hlasovani-v-zastoupeni') ?>">Hlasování v zastoupení</a>.</li>
   <li>Po skončení otevřete <strong>Protokol o hlasování</strong> a vytiskněte ho nebo uložte jako PDF. Obsahuje návrh, výsledek každého bodu (přijato / nepřijato), všechny hlasy s podíly, časem, způsobem ověření, adresou a zařízením a kontrolu neporušenosti záznamů.
     <?= help_fig('rollam-2-protokol.jpg', 'Protokol: výsledek bodů a záznamy hlasů s ověřením, adresou a zařízením.') ?></li>
   <li>Výsledek oznamte vlastníkům (§ 1213) – např. zprávou na webu a e-mailem s protokolem v příloze.</li>

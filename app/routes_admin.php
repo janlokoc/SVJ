@@ -431,6 +431,7 @@ $route('GET', '/admin/terminy/(\d+)', $eventForm);
 $route('POST', '/admin/terminy/(\d+)', $eventForm);
 $route('POST', '/admin/terminy/(\d+)/smazat', function (int $id) {
     require_admin();
+    grant_cleanup('event', $id);
     q('DELETE FROM events WHERE id = ?', [$id]);
     flash('Termín byl smazán.');
     redirect('/admin/terminy');
@@ -990,6 +991,7 @@ $route('POST', '/admin/terminy/(\d+)/ucast', function (int $id) {
     } else {
         q('DELETE FROM event_rsvp WHERE event_id = ? AND unit_id = ?', [$id, $unitId]);
     }
+    grant_event_sync($id, $unitId);
     redirect('/admin/terminy/' . $id . '/ucast#j' . $unitId);
 });
 
