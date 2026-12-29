@@ -92,19 +92,21 @@ final class NazorTest extends TestCase
         $this->assertStringContainsString('dum=Zahradn%C3%AD%2012', self::view('stranka', ['done' => ['house' => 'Zahradní 12', 'contact' => true], 'error' => '']));
     }
 
-    public function testGiftIsFiveMonthsOfPremiumWithValueFromPriceList(): void
+    public function testGiftIsPremiumAndAiCreditWithValueFromPriceList(): void
     {
         $prev = pset('price_premium');
         pset_save('price_premium', '1990');
-        $this->assertSame(829, opinion_gift_value());
+        $this->assertSame(547, opinion_gift_value());
         $html = str_replace("\u{a0}", ' ', self::view('stranka', ['done' => null, 'error' => '']));
-        $this->assertStringContainsString('5 měsíců Premium zdarma, v hodnotě 829 Kč', $html);
+        $this->assertStringContainsString('3 měsíce Premium zdarma a 50 Kč kreditu na AI', $html);
+        $this->assertStringContainsString('Hodnota 547 Kč', $html);
         pset_save('price_premium', '2400');
-        $this->assertSame(1000, opinion_gift_value(), 'hodnota jde podle ceníku');
+        $this->assertSame(650, opinion_gift_value(), 'hodnota jde podle ceníku');
         pset_save('price_premium', $prev);
         opinion_save(['time' => 'x']);
         $all = $html . self::view('console', ['rows' => opinions_all()]) . self::view('stranka', ['done' => ['house' => '', 'contact' => true], 'error' => '']);
         $this->assertStringContainsString('Předplatné → edice Premium', $all);
+        $this->assertStringContainsString('částka 50', $all);
         $this->assertStringNotContainsString('Standard', $all);
         $this->assertStringNotContainsString('60 dní', $all);
     }

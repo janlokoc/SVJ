@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * Názory výborů z papírových dopisů (12/2026): dopis odkazuje na krátkou stránku /nazor se třemi otázkami.
- * Odpověď jde bez přihlášení a bez kontaktu; kontakt je jen pro poděkování (OPINION_GIFT_MONTHS měsíců Premium) a jen s výslovným
+ * Odpověď jde bez přihlášení a bez kontaktu; kontakt je jen pro poděkování (opinion_gift_text()) a jen s výslovným
  * souhlasem pro novinky. Odpovědi vidí provozovatel v konzoli → Obchod a peníze → Odpovědi na dopisy.
  */
 const OPINION_QUESTIONS = ['time' => 'Co Vám ve výboru bere nejvíc času?', 'inform' => 'Jak dnes dáváte sousedům vědět, co se v domě děje?',
@@ -11,13 +11,19 @@ const OPINION_QUESTIONS = ['time' => 'Co Vám ve výboru bere nejvíc času?', '
 const OPINION_MAX = 1500;
 /** Nejvýš tolik odpovědí za den (ochrana proti zaplavení konzole a e-mailu). */
 const OPINIONS_PER_DAY = 100;
-/** Poděkování za odpověď: tolik měsíců edice Premium zdarma (rozhodnutí provozovatele 29. 12. 2026). Stejné číslo je v papírovém dopise. */
-const OPINION_GIFT_MONTHS = 5;
+/** Poděkování za odpověď (rozhodnutí provozovatele 29. 12. 2026): měsíce edice Premium a kredit na AI v Kč. Totéž stojí v papírovém dopise. */
+const OPINION_GIFT_MONTHS = 3;
+const OPINION_GIFT_CREDIT = 50;
 
-/** Hodnota poděkování podle aktuálního ceníku (paušál bez přirážky za velikost domu), zaokrouhlená na koruny. */
+/** „3 měsíce Premium zdarma a 50 Kč kreditu na AI“. */
+function opinion_gift_text(): string
+{
+    return OPINION_GIFT_MONTHS . "\u{a0}" . (OPINION_GIFT_MONTHS < 5 ? 'měsíce' : 'měsíců') . ' Premium zdarma a ' . money_czk(OPINION_GIFT_CREDIT) . ' kreditu na AI';
+}
+/** Hodnota poděkování: poměrná část roční ceny z ceníku (bez přirážky za velikost domu, dolů na celé koruny) a kredit. */
 function opinion_gift_value(): int
 {
-    return (int) round(edition_price('premium') * OPINION_GIFT_MONTHS / 12);
+    return intdiv(edition_price('premium') * OPINION_GIFT_MONTHS, 12) + OPINION_GIFT_CREDIT;
 }
 
 function opinions_schema(): void
