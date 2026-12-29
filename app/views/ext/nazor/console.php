@@ -12,6 +12,6 @@
     <form method="post" action="<?= url('/odpovedi/' . (int) $r['id'] . '/smazat') ?>" data-confirm="Smazat tuto odpověď? Vrátit to nejde."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form>
   </article>
   <?php endforeach ?>
-  <p class="hint"><?= OPINION_GIFT_MONTHS ?> měsíců Premium zapnete v konzoli: Weby domů → dům → Předplatné → edice Premium, „Platí do“ <?= cz_date(date('Y-m-d', strtotime('+' . OPINION_GIFT_MONTHS . ' months'))) ?> (počítáno ode dneška) a „Nastavit do zvoleného data“. Platba ani faktura tím nevznikne. Odpovědi se po 2 letech samy smažou.</p>
+  <p class="hint">Poděkování jsou dva kroky. Premium: Weby domů → dům → Předplatné → edice Premium, „Platí do“ <?= cz_date(date('Y-m-d', strtotime('+' . OPINION_GIFT_MONTHS . ' months'))) ?> (počítáno ode dneška) a „Nastavit do zvoleného data“. Kredit na AI: Obchod a peníze → <a href="<?= url('/kredit') ?>">Kredit služeb</a> → dům, částka <?= OPINION_GIFT_CREDIT ?>, poznámka „poděkování za odpověď“ a „Upravit kredit“. Platba ani faktura tím nevznikne. Odpovědi se po 2 letech samy smažou.</p>
   <?php endif ?>
 </div>
