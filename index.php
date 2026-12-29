@@ -390,6 +390,12 @@ if (user() && user()['must_change_password'] && !in_array($PATH, ['/muj-ucet', '
     redirect('/muj-ucet');
 }
 
+// Kdo do webu z dopisu vstoupil jen kódem a přístup si uložil někdo jiný, toho web odhlásí.
+if (letter_entry_ended()) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+    redirect('/prihlaseni');
+}
 // Web založený z papírového dopisu: dokud si ho někdo nepřevezme (jméno a e-mail), jde jen prohlížet (app/ext/dopisweb_lib.php).
 if (letter_unclaimed() && is_admin() && !letter_request_ok($METHOD, $PATH)) {
     if ($METHOD === 'POST') {

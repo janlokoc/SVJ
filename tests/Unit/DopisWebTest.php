@@ -252,8 +252,16 @@ final class DopisWebTest extends TestCase
             $this->assertNotSame('', letter_claim('Jana Zkušební', 'jana'));
             $this->assertNotSame('', letter_claim('Jana Zkušební', LETTER_NO_EMAIL));
             $this->assertTrue(letter_unclaimed(), 'chyba ve formuláři web nepřevezme');
+            letter_site_entry(tenant_row('dum'));
+            $_SESSION['letter'] = 1;
+            $this->assertFalse(letter_entry_ended());
             $this->assertSame('', letter_claim(' Jana  Zkušební ', 'jana.zkusebni@example.cz'));
             $this->assertFalse(letter_unclaimed());
+            $this->assertFalse(letter_entry_ended(), 'kdo web převzal, zůstává přihlášený');
+            $_SESSION['letter'] = 1;
+            $this->assertTrue(letter_entry_ended(), 'kdo vstoupil jen kódem, toho web po převzetí odhlásí');
+            unset($_SESSION['letter']);
+            $this->assertSame('', (string) (tenant_settings('dum')['signup_login'] ?? ''), 'nepoužitý vstup z dopisu po převzetí neplatí');
             $this->assertNotSame('', letter_claim('Petr Jiný', 'petr@example.cz'), 'převzít jde jen jednou');
             $u = one("SELECT * FROM users WHERE email = 'jana.zkusebni@example.cz'");
             $this->assertSame(['Jana Zkušební', 'predseda'], [$u['name'], $u['position']]);
