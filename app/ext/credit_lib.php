@@ -307,11 +307,6 @@ function credit_topup_link(string $label = 'Dobít kredit'): string
 {
     return shop_link(url('/admin/kredit') . '#dobit', $label, class: 'btn btn-small');
 }
-/** Věta o nedostatku kreditu s odkazem (HTML). */
-function credit_short_html(int $needH): string
-{
-    return 'Kredit služeb nestačí: potřeba ' . e(credit_money($needH)) . ', zůstatek ' . e(credit_money(credit_balance_h(TENANT))) . '. ' . credit_topup_link();
-}
 /** Položka menu: dům na platformě, který používá nebo může používat placenou službu, nebo kredit má. */
 function credit_nav_visible(): bool
 {
@@ -531,9 +526,4 @@ function credit_price_list(): array
             'h' => rej_price('rej_price_katastr_check') * 100, 'unit' => 'za každý list vlastnictví a kontrolu, z kreditu', 'credit' => true];
     }
     return $rows;
-}
-/** Cena s DPH (haléře) – stejný výpočet jako u plateb (vat_split). Neplátce: stejná částka. */
-function credit_gross_h(int $h): int
-{
-    return vat_payer() ? (int) round(vat_split($h / 100, vat_rate_now())['total'] * 100) : $h;
 }

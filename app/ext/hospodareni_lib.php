@@ -273,6 +273,9 @@ function hosp_report(int $y, ?string $today = null): array
     $debt = $over = 0.0;
     $debtors = $stale = $unknown = 0;
     if ($bank) {
+        // Platby po dni evidence do konce roku, za všechny jednotky najednou.
+        $paid = array_column(all("SELECT a.unit_id, SUM(t.amount) paid FROM unit_accounts a JOIN bank_tx t ON t.unit_id = a.unit_id AND t.tx_date > a.as_of
+            WHERE a.as_of <> '' AND a.as_of <= ? AND t.amount > 0 AND t.tx_date <= ? GROUP BY a.unit_id", [$to, $to]), 'paid', 'unit_id');
         foreach (all('SELECT un.*, a.prescribed, a.balance, a.as_of FROM units un LEFT JOIN unit_accounts a ON a.unit_id = un.id ORDER BY un.entrance, un.number + 0, un.number') as $u) {
             $asOf = (string) ($u['as_of'] ?? '');
             $row = ['name' => unit_name($u), 'prescribed' => (float) ($u['prescribed'] ?? 0), 'balance' => null, 'as_of' => $asOf, 'stale' => false];
@@ -280,9 +283,7 @@ function hosp_report(int $y, ?string $today = null): array
                 $unknown++;
             } else {
                 $bal = (float) $u['balance'];
-                if ($asOf <= $to) {
-                    $bal += (float) val('SELECT COALESCE(SUM(amount), 0) FROM bank_tx WHERE unit_id = ? AND amount > 0 AND tx_date > ? AND tx_date <= ?', [(int) $u['id'], $asOf, $to]);
-                }
+                $bal += (float) ($paid[(int) $u['id']] ?? 0);
                 // Stav je k 31. 12. jen tehdy, když evidence je z prosince nebo z 31. 12. (předpisy po dni evidence web nezná).
                 $row['stale'] = $asOf < sprintf('%04d-12-01', $y) || $asOf > $to;
                 $row['balance'] = round($bal, 2);

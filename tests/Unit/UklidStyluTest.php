@@ -36,7 +36,7 @@ final class UklidStyluTest extends TestCase
         $this->assertStringNotContainsString('function ui_set(', $lib);
         $this->assertStringNotContainsString('svj_ui', $lib, 'cookie stylu Glassy se už nenastavuje ani nečte');
         $this->assertFalse(function_exists('ui_set'));
-        $this->assertSame('', ui_style());
+        $this->assertFalse(function_exists('ui_style'));
     }
 
     /** Šedý text (--muted) musí být čitelný i na šedých plochách (--surface-2, --soft): kontrast aspoň 4,5 : 1. */

@@ -78,8 +78,14 @@ function meter_list(): array
         $map[$m['meter_no']] = $m;
     }
     $out = [];
-    foreach (all("SELECT meter_no, kind, COUNT(*) n, MAX(read_date) last_date FROM readings WHERE meter_no <> '' GROUP BY meter_no, kind ORDER BY meter_no") as $r) {
-        $last = one('SELECT unit_id, amount, read_date FROM readings WHERE meter_no = ? AND kind = ? ORDER BY read_date DESC, id DESC LIMIT 1', [$r['meter_no'], $r['kind']]);
+    $groups = "SELECT meter_no, kind, COUNT(*) n, MAX(read_date) last_date FROM readings WHERE meter_no <> '' GROUP BY meter_no, kind";
+    $lasts = [];   // poslední odečet každého měřidla najednou; při dvou ve stejný den platí později zapsaný (vyšší id)
+    foreach (all("SELECT g.meter_no, g.kind, r.unit_id, r.amount, r.read_date FROM ($groups) g JOIN readings r ON r.meter_no = g.meter_no AND r.kind = g.kind AND r.read_date = g.last_date ORDER BY r.id") as $r) {
+        $lasts[$r['meter_no'] . '|' . $r['kind']] = $r;
+    }
+    foreach (all("$groups ORDER BY meter_no") as $r) {
+        $last = $lasts[$r['meter_no'] . '|' . $r['kind']]
+            ?? one('SELECT unit_id, amount, read_date FROM readings WHERE meter_no = ? AND kind = ? ORDER BY read_date DESC, id DESC LIMIT 1', [$r['meter_no'], $r['kind']]);
         $m = $map[$r['meter_no']] ?? null;
         $out[$r['meter_no'] . '|' . $r['kind']] = ['meter_no' => $r['meter_no'], 'kind' => $r['kind'], 'unit_id' => $m ? (int) $m['unit_id'] : (int) $last['unit_id'], 'fixed' => (bool) $m,
             'note' => $m['note'] ?? '', 'count' => (int) $r['n'], 'last_date' => (string) $last['read_date'], 'last_amount' => (float) $last['amount'],
@@ -579,8 +585,6 @@ function meters_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $num = $mysql ? 'DECIMAL(14,4) NULL' : 'REAL';
@@ -597,7 +601,7 @@ function meters_ready(?PDO $pdo = null): void
         'reading_history' => "CREATE TABLE reading_history ($id, reading_id $int, unit_id $int, kind {$s(10)}, meter_no {$s(50)}, read_date {$s(10)}, old_amount $num, old_source {$s(10)}, new_amount $num, new_source {$s(10)}, changed_at {$s(19)}, user_id " . ($mysql ? 'INT NULL' : 'INTEGER') . ")$end",
     ];
     foreach ($tables as $name => $ddl) {
-        if (!in_array($name, $have, true)) {
+        if (!db_has_table($pdo, $name)) {
             $pdo->exec($ddl);
         }
     }

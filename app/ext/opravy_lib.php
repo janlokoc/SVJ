@@ -340,7 +340,8 @@ function opr_for_unit(int $unitId): array
 function opr_for_ticket(int $ticketId): ?array
 {
     opr_ready();
-    return one('SELECT * FROM opr_repairs WHERE ticket_id = ? ORDER BY id LIMIT 1', [$ticketId]);
+    // Seznam závad se ptá u každé závady: opravy se načtou najednou (nejstarší oprava závady přepíše mladší).
+    return db_once('opr_by_ticket', fn() => array_column(all('SELECT * FROM opr_repairs ORDER BY id DESC'), null, 'ticket_id'))[$ticketId] ?? null;
 }
 
 /** Založí opravu ze závady (název, popis, místo a dodavatel se převezmou); už založenou jen vrátí. Vrací id opravy. */

@@ -21,10 +21,6 @@ function chat_can_write(array $me, array $other): bool
     }
     return (bool) val('SELECT 1 FROM messages WHERE from_id = ? AND to_id = ? LIMIT 1', [$other['id'], $me['id']]);
 }
-function chat_unread(int $userId): int
-{
-    return (int) val('SELECT COUNT(*) FROM messages WHERE to_id = ? AND read_at IS NULL', [$userId]);
-}
 /** Zpráva pro odeslání do prohlížeče. */
 function chat_message_view(array $m, int $me): array
 {

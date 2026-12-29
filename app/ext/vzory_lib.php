@@ -55,11 +55,6 @@ const VZORY = [
         'Na webu domu se zápis sestaví sám z prezence a výsledků hlasování a rovnou se zveřejní vlastníkům.'],
 ];
 
-/** Odkaz na znění zákona, ze kterého vzory a články vycházejí (veřejně dostupné znění občanského zákoníku od 1. 1. 2026). */
-const VZORY_SOURCES = [
-    ['Občanský zákoník, § 1205–1210 (shromáždění)', 'https://businesscenter.podnikatel.cz/pravo/zakony/obcansky-zakonik/f4582773/'],
-    ['Občanský zákoník, § 1211–1214 (rozhodování mimo zasedání)', 'https://businesscenter.podnikatel.cz/pravo/zakony/obcansky-zakonik/f6774552/'],
-];
 
 // Administrace domu: stejné vzory předvyplněné údaji domu (app/ext/routes_vzory_dum.php).
 $GLOBALS['EXT_ADMIN_NAV']['/admin/vzory'] = ['Vzory dokumentů', 'Obsah webu'];

@@ -20,6 +20,10 @@ final class FormulareVyboruTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        if (!function_exists('help_link')) {
+            $route = fn() => null;
+            require_once dirname(__DIR__, 2) . '/app/routes_help.php';
+        }
         $GLOBALS['METHOD'] = 'GET';
         vyd_ready();
         q('DELETE FROM vyd_invoices');

@@ -33,7 +33,6 @@ function moder_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = array_map('strval', $pdo->query($mysql ? 'SHOW TABLES' : "SELECT name FROM sqlite_master WHERE type = 'table'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $text = $mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''";
@@ -47,7 +46,7 @@ function moder_ready(?PDO $pdo = null): void
         'content_rules' => "CREATE TABLE content_rules ($id, user_id $int, accepted_at {$s(19)}, UNIQUE (user_id))$end",
     ];
     foreach ($tables as $name => $ddl) {
-        if (!in_array($name, $have, true)) {
+        if (!db_has_table($pdo, $name)) {
             $pdo->exec($ddl);
         }
     }
@@ -116,8 +115,8 @@ function moder_between(array $a, array $b): bool
         return false;
     }
     moder_ready();
-    return (bool) val('SELECT 1 FROM user_blocks WHERE (user_id = ? AND blocked_id = ?) OR (user_id = ? AND blocked_id = ?) LIMIT 1',
-        [(int) $a['id'], (int) $b['id'], (int) $b['id'], (int) $a['id']]);
+    $blocks = db_once('user_blocks', fn() => array_flip(array_map(fn($r) => $r['user_id'] . '-' . $r['blocked_id'], all('SELECT user_id, blocked_id FROM user_blocks'))));
+    return isset($blocks[(int) $a['id'] . '-' . (int) $b['id']]) || isset($blocks[(int) $b['id'] . '-' . (int) $a['id']]);
 }
 function moder_block(array $me, array $other): bool
 {

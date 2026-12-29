@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.29.5', 'date' => '2026-12-29', 'pending' => true, 'title' => 'Rychlejší stránky ve větších domech', 'items' => [
+        ['fix', 'V domech s desítkami bytů se dlouho načítaly Odečty, Závady, Přehled a nová zpráva sousedům. Teď se otevřou rychleji.'],
+        ['fix', 'Stránka Odeslané e-maily a SMS po otevření neukázala skoro nic, dokud jste nezvolili období. Teď rovnou ukáže posledních 90 dní.'],
+    ]],
     ['version' => '2026.12.29.4', 'date' => '2026-12-29', 'title' => 'Zmocněnec hlasuje ze svého účtu', 'image' => ['help/zastoupeni-4-shromazdeni.jpg', 'Zmocněnec na shromáždění online: vlastní hlas a zvlášť hlas za zastoupenou jednotku.'], 'items' => [
         ['new', 'Koho vlastník zmocní, ten za něj hlasuje na webu ze svého účtu: mobilem v sále, na shromáždění online i mimo zasedání. Nejdřív výbor plnou moc zkontroluje a potvrdí. Za každou zastoupenou jednotku se hlasuje zvlášť.'],
         ['new', 'U hlasování mimo zasedání web vlastníkovi plnou moc vyplní a podepsanou ji uloží k hlasování. Zapsat jde i papírový lístek, který podepsal zmocněnec.'],

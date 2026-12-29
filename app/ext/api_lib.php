@@ -70,25 +70,23 @@ function api_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'api_%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'api_%'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $id = 'id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT');
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    if (!in_array('api_keys', $have, true)) {
+    if (!db_has_table($pdo, 'api_keys')) {
         $pdo->exec("CREATE TABLE api_keys ($id, name {$s(100)}, prefix {$s(12)}, hash {$s(64)}, scopes {$s(300)}, ips {$s(500)}, created_by $int, created_at {$s(19)}, last_used_at {$s(19)}, revoked_at {$s(19)}, expires_at {$s(19)})$end");
     }
     // Platnost klíče (11/2026): prázdné = bez omezení; ve formuláři je předvolený 1 rok (API_KEY_TTL_DEFAULT, 12/2026), bez volby platí 24 hodin.
-    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM api_keys')->fetchAll(), 'Field') : array_column($pdo->query('PRAGMA table_info(api_keys)')->fetchAll(), 'name');
-    if (in_array('api_keys', $have, true) && !in_array('expires_at', $cols, true)) {
+    $cols = db_columns($pdo, 'api_keys');
+    if (db_has_table($pdo, 'api_keys') && !in_array('expires_at', $cols, true)) {
         $pdo->exec("ALTER TABLE api_keys ADD COLUMN expires_at {$s(19)}");
     }
-    if (!in_array('api_refs', $have, true)) {
+    if (!db_has_table($pdo, 'api_refs')) {
         // Převod obsahu: ext_id z původního systému → záznam u nás; opakované volání nic nezdvojí.
         $pdo->exec("CREATE TABLE api_refs (kind {$s(20)}, ext_id {$s(100)}, local_id $int, created_at {$s(19)}, PRIMARY KEY (kind, ext_id))$end");
     }
-    if (!in_array('api_log', $have, true)) {
+    if (!db_has_table($pdo, 'api_log')) {
         // ok: 1 úspěch, 0 odmítnuto; key_id 0 = neplatný klíč.
         $pdo->exec("CREATE TABLE api_log ($id, at {$s(19)}, key_id $int, ip {$s(45)}, method {$s(8)}, path {$s(120)}, status $int, ok $int, note {$s(200)})$end");
         $pdo->exec('CREATE INDEX api_log_ip ON api_log (ip, ok, at)');

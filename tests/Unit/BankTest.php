@@ -363,11 +363,4 @@ final class BankTest extends TestCase
             self::setSetting('fio_token', $origToken['value'] ?? null);
         }
     }
-
-    public function testFioFetchRejectsMalformedTokenBeforeNetwork(): void
-    {
-        $this->assertSame('Token Fio API nemá správný tvar.', bank_fio_fetch(''));
-        $this->assertSame('Token Fio API nemá správný tvar.', bank_fio_fetch('short'));
-        $this->assertSame('Token Fio API nemá správný tvar.', bank_fio_fetch(str_repeat('a', 30) . '/../x'));
-    }
 }

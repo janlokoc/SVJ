@@ -237,9 +237,6 @@ final class AiTest extends TestCase
             $msg = (object) ['usage' => (object) ['inputTokens' => 10000, 'outputTokens' => 1000, 'cacheCreationInputTokens' => 0, 'cacheReadInputTokens' => 20000]];
             // 10 000 × 92 + 20 000 × 9,2 + 1 000 × 460 = 920 000 + 184 000 + 460 000 = 1 564 000 / 1 000 000 = 1,564 Kč
             $this->assertEqualsWithDelta(1.564, ai_message_cost_czk($msg), 0.0001);
-            $this->assertSame(5, ai_credits_for(1.564), '1,564 × 3 = 4,69 → 5');
-            $this->assertSame(1, ai_credits_for(0.0), 'aspoň 1 kredit');
-            $this->assertSame(3, ai_credits_for(1.0), 'přesně 3,00 → 3');
             $this->assertSame([100, 300, 1000, 2000], CREDIT_TOPUPS);
             $this->assertSame(470, ai_charge_h(1.564), 'na haléře: 1,564 × 3 = 4,692 → 4,70 Kč');
             $this->assertSame(20, ai_charge_h(0.0), 'aspoň nejnižší cena za použití (výchozí 0,20 Kč)');

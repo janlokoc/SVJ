@@ -15,11 +15,13 @@ function my_unit_ids(): array
 }
 function unit_options(): array
 {
-    $out = [];
-    foreach (all_units() as $un) {
-        $out[$un['id']] = unit_name($un);
-    }
-    return $out;
+    return db_once('unit_options', function () {
+        $out = [];
+        foreach (all_units() as $un) {
+            $out[$un['id']] = unit_name($un);
+        }
+        return $out;
+    });
 }
 // ---------- Výbor v Kontaktech z uživatelů s funkcí (12/2026) ----------
 // Skupina „Výbor SVJ“ na stránce Kontakty se sestaví z účtů s funkcí (users.position) – funkce platí ta z účtu.
@@ -40,7 +42,7 @@ function board_contacts_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'board_contacts'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'board_contacts'")->fetch();
+    $exists = db_has_table($pdo, 'board_contacts');
     if ($exists) {
         return;
     }

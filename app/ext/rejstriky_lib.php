@@ -37,15 +37,6 @@ function rej_price(string $key): int
     $v = pset($key);
     return ctype_digit($v) ? min(1000000, (int) $v) : $default;
 }
-/** Edice Premium, nebo web mimo předplatné. */
-function rej_premium(): bool
-{
-    return !function_exists('plan_managed') || !plan_managed() || rej_premium_for(plan_edition());
-}
-function rej_premium_for(string $edition): bool
-{
-    return (EDITION_RANK[$edition] ?? 0) >= EDITION_RANK['premium'];
-}
 /** Funkce modulu: 'katastr', 'insolvence' (fyzické osoby), 'exekuce'. Vidí ji správce tohoto domu? */
 function rej_visible(string $feature): bool
 {
@@ -97,7 +88,7 @@ function rej_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'rej_persons'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rej_persons'")->fetch();
+    $exists = db_has_table($pdo, 'rej_persons');
     if ($exists) {
         return;
     }

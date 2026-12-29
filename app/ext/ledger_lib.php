@@ -39,22 +39,20 @@ function ledger_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'ledger%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'ledger%'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $num = $mysql ? 'DECIMAL(14,2) NOT NULL DEFAULT 0' : 'REAL NOT NULL DEFAULT 0';
     $text = $mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''";
     $id = 'id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT');
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    if (!in_array('ledger_docs', $have, true)) {
+    if (!db_has_table($pdo, 'ledger_docs')) {
         // kind: receivable (pohledávka – předpis, vyúčtování…) | payment (přijatá platba); unit_id 0 = VS se nepřiřadil.
         $pdo->exec("CREATE TABLE ledger_docs ($id, unit_id $int, vs {$s(20)}, kind {$s(12)}, source {$s(12)}, ext_id {$s(60)}, number {$s(40)},
             doc_date {$s(10)}, due_date {$s(10)}, text {$s(255)}, amount $num, paid $num, items $text, imported_at {$s(19)})$end");
         $pdo->exec('CREATE UNIQUE INDEX ledger_docs_ext ON ledger_docs (source, kind, ext_id)');
         $pdo->exec('CREATE INDEX ledger_docs_unit ON ledger_docs (unit_id, kind, doc_date)');
     }
-    if (!in_array('ledger_imports', $have, true)) {
+    if (!db_has_table($pdo, 'ledger_imports')) {
         $pdo->exec("CREATE TABLE ledger_imports ($id, at {$s(19)}, source {$s(12)}, file {$s(200)}, receivables $int, payments $int, unmatched $int, user_id $int)$end");
     }
 }

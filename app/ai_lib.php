@@ -319,12 +319,6 @@ function ai_long_prompt_factor(string $model, int $promptTokens): float
     $r = AI_LONG_PROMPT[AI_MODELS[$model][1] ?? ''] ?? null;
     return $r && $promptTokens > $r[0] ? $r[1] : 1.0;
 }
-/** Kolik kreditů (1 kredit = 1 Kč) stojí volání: skutečná cena × přirážka z konzole (výchozí 3), nahoru na celé, aspoň 1. */
-function ai_credits_for(float $costCzk): int
-{
-    $markup = function_exists('pset') ? max(1.0, (float) str_replace(',', '.', pset('ai_markup') ?: '3')) : 3.0;
-    return max(1, (int) ceil(round($costCzk * $markup, 6)));
-}
 /** Platí se AI na tomto webu kredity? (jen na platformě; samostatná instalace má jen měsíční limit z config.php). */
 function ai_credits_mode(): bool
 {
@@ -453,8 +447,7 @@ function ai_log_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'ai_log'")->fetch()
-        : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'ai_log'")->fetch();
+    $exists = db_has_table($pdo, 'ai_log');
     if ($exists) {
         return;
     }

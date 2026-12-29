@@ -289,9 +289,9 @@ function modf_items_for_user(array $u): array
     if (($u['kind'] ?? '') !== 'owner') {
         return [];
     }
-    return all("SELECT i.*, s.title, s.period_from, s.period_to, un.entrance, un.number FROM modf_settlement_items i JOIN modf_settlements s ON s.id = i.settlement_id
+    return db_once('modf_items:' . (int) $u['id'], fn() => all("SELECT i.*, s.title, s.period_from, s.period_to, un.entrance, un.number FROM modf_settlement_items i JOIN modf_settlements s ON s.id = i.settlement_id
         JOIN units un ON un.id = i.unit_id JOIN user_units uu ON uu.unit_id = i.unit_id AND uu.user_id = ?
-        WHERE s.published_at <> '' AND i.delivered_on <> '' ORDER BY s.period_to DESC, un.entrance, un.number + 0, i.id", [(int) $u['id']]);
+        WHERE s.published_at <> '' AND i.delivered_on <> '' ORDER BY s.period_to DESC, un.entrance, un.number + 0, i.id", [(int) $u['id']]));
 }
 /** Smí uživatel vyúčtování otevřít? Správce vždy, vlastník jen doručené vyúčtování své jednotky. */
 function modf_can_view_item(array $u, array $item): bool

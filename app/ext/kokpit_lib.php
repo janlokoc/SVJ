@@ -81,6 +81,7 @@ function kokpit(?string $today = null): ?array
     }
     $today ??= date('Y-m-d');
     $items = ap_items($today);   // seřazené podle naléhavosti a termínu
+    $GLOBALS['KOKPIT_ITEMS'] = [TENANT, $today, $items];   // tatáž stránka je hned potřebuje i pro zvonek (kokpit_bell)
     return ['today' => $today, 'counts' => ap_counts($items), 'waiting' => array_slice($items, 0, KOKPIT_TOP), 'waitingMore' => max(0, count($items) - KOKPIT_TOP)];
 }
 
@@ -110,7 +111,11 @@ function kokpit_bell(bool $fresh = false, ?string $today = null): ?array
     if (!$fresh && $today === null && is_array($c) && time() - (int) ($c['at'] ?? 0) < KOKPIT_BELL_TTL && ($c['t'] ?? '') === TENANT && is_array($c['data'] ?? null)) {
         return $c['data'];
     }
-    $items = ap_items($today ?? date('Y-m-d'));
+    // Úvod administrace položky právě spočítal pro „Co čeká“ (kokpit); použijí se jednou, pak se počítá znovu.
+    $have = $GLOBALS['KOKPIT_ITEMS'] ?? null;
+    unset($GLOBALS['KOKPIT_ITEMS']);
+    $day = $today ?? date('Y-m-d');
+    $items = $have !== null && [$have[0], $have[1]] === [TENANT, $day] ? $have[2] : ap_items($day);
     $urgent = array_values(array_filter($items, fn($it) => $it['level'] !== 'soon'));
     $data = ['count' => count($urgent), 'late' => count(array_filter($urgent, fn($it) => $it['level'] === 'late')), 'more' => max(0, count($urgent) - 5), 'all' => count($items), 'menu' => ceka_by_path($urgent),
         'items' => array_map(fn($it) => ['title' => (string) $it['title'], 'why' => (string) $it['why'], 'href' => (string) $it['href'], 'level' => (string) $it['level'], 'due' => (string) $it['due']], array_slice($urgent, 0, 5))];

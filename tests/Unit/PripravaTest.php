@@ -43,13 +43,8 @@ final class PripravaTest extends TestCase
         $this->assertTrue(prep_workday('2027-03-30'));
     }
 
-    public function testOldWebAddressAndPublicServersOnly(): void
+    public function testPublicServersOnly(): void
     {
-        $this->assertSame('https://www.svj-zahradni.cz', prep_old_web_clean(' www.svj-zahradni.cz '));
-        $this->assertSame('http://svj.cz/dokumenty', prep_old_web_clean('http://svj.cz/dokumenty'));
-        foreach (['localhost', 'https://intranet', 'https://a.cz:8080', 'javascript:alert(1)', 'https://user:heslo@svj.cz', 'ftp://svj.cz'] as $bad) {
-            $this->assertSame('', prep_old_web_clean($bad), $bad);
-        }
         foreach (['127.0.0.1', '10.1.2.3', '192.168.0.10', '169.254.169.254', '0.0.0.0'] as $ip) {
             $this->assertNull(prep_public_ip($ip), $ip . ' se nestahuje');
         }

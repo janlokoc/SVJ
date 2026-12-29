@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/db_lib.php';
 
 date_default_timezone_set('Europe/Prague');
 putenv('TZ=Europe/Prague');   // stejný čas používá i SQLite pro výchozí hodnoty sloupců, ať je server v jakémkoli pásmu
@@ -24,19 +25,12 @@ if (PHP_SAPI === 'cli') {
 
 const LANGS = ['cs' => 'Čeština', 'sk' => 'Slovenčina', 'en' => 'English', 'uk' => 'Українська', 'vi' => 'Tiếng Việt'];
 /** Šablony zanikly (12/2026): web má jeden vzhled a deset barevných variant; Zdarma má Les, dalších devět je od edice Standard.
- *  Konstanty STYLES a PREMIUM_* zůstávají prázdné/jednoprvkové kvůli starším datům (sloupec tenants.style, nastavení site_style). */
+ *  Konstanta STYLES zůstává jednoprvková kvůli starším datům (sloupec tenants.style, nastavení site_style). */
 const STYLES = ['klasik' => 'Jednotný vzhled'];
-const PREMIUM_STYLES = [];
-const PREMIUM_LOOKS = [];
 const LOOK_COLORS = ['les' => '#1d5446', 'more' => '#1b4f72', 'cihla' => '#8c3b2a', 'grafit' => '#2f3a45', 'svestka' => '#5b2a6e',
     'nebe' => '#225f8a', 'oliva' => '#4a5a24', 'petrolej' => '#0e5a62', 'pulnoc' => '#1e2b5e', 'malina' => '#8b1d4d'];
 const LOOKS = ['les' => 'Les – lesní zelená', 'more' => 'Moře – tmavě modrá', 'cihla' => 'Cihla – cihlově červená', 'grafit' => 'Grafit – tmavě šedá', 'svestka' => 'Švestka – fialová',
     'nebe' => 'Nebe – modrá', 'oliva' => 'Oliva – olivově zelená', 'petrolej' => 'Petrolej – petrolejová', 'pulnoc' => 'Půlnoc – noční modrá', 'malina' => 'Malina – malinová'];
-/** Šablony zanikly (12/2026): web má jeden vzhled. */
-function site_style_used(): string
-{
-    return 'klasik';
-}
 /** Barevná varianta, kterou web skutečně použije: edice Zdarma má jen Les, ostatních devět je od edice Standard. */
 function site_look_used(): string
 {
@@ -257,11 +251,12 @@ function sql(string $sql): string
     $sql = preg_replace('/ON CONFLICT\\s*\\([^)]*\\)\\s*DO UPDATE SET/', 'ON DUPLICATE KEY UPDATE', $sql);
     return preg_replace('/\\bexcluded\\.(\\w+)/', 'VALUES($1)', $sql);
 }
-function db_mysql(string $tenant): PDO
+function db_mysql(string $tenant): SvjPdo
 {
     $c = app_config()['db'];
     $name = (string) ($c['name'] ?? '');
-    $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false];
+    $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_STATEMENT_CLASS => [SvjStatement::class]];
     $dsn = sprintf('mysql:host=%s;port=%d;charset=utf8mb4', $c['host'] ?? 'localhost', (int) ($c['port'] ?? 3306));
     if ($tenant !== '') {
         // Každé společenství má vlastní databázi; v názvu musí být zástupný text {tenant}, jinak by se data smíchala.
@@ -269,18 +264,26 @@ function db_mysql(string $tenant): PDO
             throw new RuntimeException('Pro provoz více SVJ na MySQL musí název databáze v storage/config.php obsahovat {tenant}, např. svj_{tenant}.');
         }
         $name = str_replace('{tenant}', str_replace('-', '_', $tenant), $name);
+    }
+    $connect = fn(string $dsn) => new SvjPdo($dsn, (string) ($c['user'] ?? ''), (string) ($c['password'] ?? ''), $options);
+    try {
+        $pdo = $connect($dsn . ';dbname=' . $name);
+    } catch (PDOException $e) {
+        // Databáze domu ještě neexistuje (1049; bez práv k ní hlásí server 1044): založí se. Dřív se zakládala při každém otevření stránky.
+        if ($tenant === '' || !in_array((int) ($e->errorInfo[1] ?? $e->getCode()), [1044, 1049], true)) {
+            throw $e;
+        }
         try {
-            (new PDO($dsn, (string) ($c['user'] ?? ''), (string) ($c['password'] ?? ''), $options))->exec("CREATE DATABASE IF NOT EXISTS `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $connect($dsn)->exec("CREATE DATABASE IF NOT EXISTS `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
         } catch (PDOException $e) {
             // Bez práva zakládat databáze ji musí předem založit správce serveru; připojení níže pak buď projde, nebo ohlásí chybu.
         }
+        $pdo = $connect($dsn . ';dbname=' . $name);
     }
-    $pdo = new PDO($dsn . ';dbname=' . $name, (string) ($c['user'] ?? ''), (string) ($c['password'] ?? ''), $options);
-    $pdo->exec("SET time_zone = '" . date('P') . "'");
     // Dotazy jsou psané pro SQLite: || spojuje texty (bez PIPES_AS_CONCAT by v MySQL znamenalo „nebo“ a tiše vrátilo 0/1)
     // a zpětné lomítko v textu je obyčejný znak (např. LIKE 'ai\_%' ESCAPE '\').
-    $pdo->exec("SET SESSION sql_mode = CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'PIPES_AS_CONCAT', 'NO_BACKSLASH_ESCAPES')");
-    if (!$pdo->query("SHOW TABLES LIKE 'users'")->fetch()) {
+    $pdo->exec("SET time_zone = '" . date('P') . "', SESSION sql_mode = CONCAT_WS(',', NULLIF(@@SESSION.sql_mode, ''), 'PIPES_AS_CONCAT', 'NO_BACKSLASH_ESCAPES')");
+    if (!$pdo->hasTable('users')) {
         foreach (array_filter(array_map('trim', explode(";\n", file_get_contents(__DIR__ . '/schema.mysql.sql')))) as $statement) {
             $pdo->exec($statement);
         }
@@ -385,7 +388,7 @@ function schema_v21(PDO $pdo, bool $mysql): void
 /** Dvacátá verze: druh jednotky zadaný ručně (1) – import z katastru ho pak nepřepíše; odhad z importu ano. */
 function schema_v20(PDO $pdo, bool $mysql): void
 {
-    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM units')->fetchAll(), 'Field') : array_column($pdo->query('PRAGMA table_info(units)')->fetchAll(), 'name');
+    $cols = db_columns($pdo, 'units');
     if (!in_array('kind_manual', $cols, true)) {
         $pdo->exec('ALTER TABLE units ADD COLUMN kind_manual ' . ($mysql ? 'TINYINT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0'));
     }
@@ -394,7 +397,7 @@ function schema_v20(PDO $pdo, bool $mysql): void
 /** Devatenáctá verze databáze: druh jednotky (byt, garáž, nebytový prostor; '' = nezadáno). */
 function schema_v19(PDO $pdo, bool $mysql): void
 {
-    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM units')->fetchAll(), 'Field') : array_column($pdo->query('PRAGMA table_info(units)')->fetchAll(), 'name');
+    $cols = db_columns($pdo, 'units');
     if (!in_array('kind', $cols, true)) {
         $pdo->exec('ALTER TABLE units ADD COLUMN kind ' . ($mysql ? "VARCHAR(20) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''"));
     }
@@ -549,13 +552,13 @@ function schema_v7(PDO $pdo, bool $mysql): void
     }
     $mysql ? $pdo->exec("UPDATE settings SET value = '7' WHERE `key` = 'schema_version'") : $pdo->exec('PRAGMA user_version = 7');
 }
-function db(): PDO
+function db(): SvjPdo
 {
     static $pdo = null;
     return $pdo ??= open_database(STORAGE_DIR, TENANT);
 }
 /** Otevře databázi jednoho společenství ve složce $storage; při prvním otevření ji založí a naplní, starší doplní. */
-function open_database(string $storage, string $tenant): PDO
+function open_database(string $storage, string $tenant): SvjPdo
 {
     if (!is_dir($storage . '/uploads')) {
         mkdir($storage . '/uploads', 0775, true);
@@ -575,9 +578,10 @@ function open_database(string $storage, string $tenant): PDO
     $found = glob($storage . '/svj-*.sqlite');
     $file = $found ? $found[0] : $storage . '/svj-' . bin2hex(random_bytes(12)) . '.sqlite';
     $fresh = !$found;
-    $pdo = new PDO('sqlite:' . $file, null, null, [
+    $pdo = new SvjPdo('sqlite:' . $file, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_STATEMENT_CLASS => [SvjStatement::class],
     ]);
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA busy_timeout = 5000');
@@ -996,11 +1000,6 @@ function theme_set(string $theme): void
         $opt['domain'] = $main;
     }
     setcookie('svj_theme', $theme, $opt);
-}
-/** Styl Glassy zanikl s novým vzhledem (12/2026); funkce zůstává kvůli volajícím a vrací vždy ''. */
-function ui_style(): string
-{
-    return '';   // styl Glassy zanikl s novým vzhledem (12/2026)
 }
 /** Atribut pro <html>; bez volby se vzhled řídí nastavením zařízení. */
 function theme_attr(): string
@@ -1524,8 +1523,7 @@ function owners_only_ready(?PDO $pdo = null): void
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     foreach (['posts', 'documents'] as $t) {
-        $cols = $mysql ? array_column($pdo->query("SHOW COLUMNS FROM $t")->fetchAll(PDO::FETCH_ASSOC), 'Field')
-            : array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+        $cols = db_columns($pdo, $t);
         if ($cols && !in_array('owners_only', $cols, true)) {
             $pdo->exec("ALTER TABLE $t ADD COLUMN owners_only " . ($mysql ? 'TINYINT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0'));
         }
@@ -2226,8 +2224,8 @@ function absolute_url(string $path = '/'): string
 function mail_recipients(string $audience): array
 {
     // Účty založené správcem dostávají zprávy i před prvním přihlášením; lidé pozvaní jiným obyvatelem až po přijetí pozvánky.
-    return all("SELECT id, name, email FROM users WHERE active = 1 AND email_notify = 1 AND (password_hash <> '!' OR invited_by IS NULL)"
-        . ($audience === 'owners' ? " AND kind = 'owner'" : '') . ' ORDER BY name');
+    return db_once('mail_recipients:' . TENANT . ':' . $audience, fn() => all("SELECT id, name, email FROM users WHERE active = 1 AND email_notify = 1 AND (password_hash <> '!' OR invited_by IS NULL)"
+        . ($audience === 'owners' ? " AND kind = 'owner'" : '') . ' ORDER BY name'));
 }
 /** Odešle jeden e-mail jako prostý text v UTF-8. Vrací, zda ho server přijal k odeslání. */
 function send_mail(string $to, string $subject, string $text, ?string $html = null, ?string $from = null, ?string $fromName = null, ?string $replyTo = null): bool
@@ -2435,7 +2433,14 @@ function unit_name(array $unit): string
 }
 function user_unit_ids(int $userId): array
 {
-    return array_map('intval', array_column(all('SELECT unit_id FROM user_units WHERE user_id = ?', [$userId]), 'unit_id'));
+    $map = db_once('user_units', function () {
+        $map = [];
+        foreach (all('SELECT user_id, unit_id FROM user_units ORDER BY user_id, unit_id') as $r) {
+            $map[(int) $r['user_id']][] = (int) $r['unit_id'];
+        }
+        return $map;
+    });
+    return $map[$userId] ?? [];
 }
 /** Plocha jednotky z formuláře nebo importu („54,3“, „54.3 m²“): číslo, null (prázdné), nebo false (nečitelné / mimo 1–10 000 m²). */
 function unit_area_parse(string $s): float|null|false
@@ -2713,7 +2718,7 @@ function admin_area_of(string $href): string
 
 function all_units(): array
 {
-    return all('SELECT * FROM units ORDER BY entrance, number + 0, number');
+    return db_once('all_units', fn() => all('SELECT * FROM units ORDER BY entrance, number + 0, number'));
 }
 
 // ---------- Nastavení, účast na shromáždění, sledování e-mailů ----------

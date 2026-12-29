@@ -2854,7 +2854,6 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await owner.goto(T + '/zadosti');
       const ol = await text(owner, 'main table');
       check(/Schváleno \d/.test(ol) && ol.includes('Vráceno'), 'obyvatel vidí stavy: ' + ol);
-      await shot(owner.locator('main section.card').last(), 'zadosti-4-seznam.jpg');
       await owner.click('main table a:has-text("Účet pro přeplatek")');
       check((await text(owner)).includes('Účet musí být na jméno vlastníka bytu.') && !!(await owner.$('a:has-text("Podat znovu")')), 'u vrácené žádosti poznámka a Podat znovu');
       step('Vlastník v Odeslaných žádostech vidí „Schváleno“ s datem a „Vráceno“; u vrácené žádosti poznámku výboru a tlačítko Podat znovu.');

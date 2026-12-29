@@ -38,15 +38,6 @@ final class ModERejstrikyTest extends TestCase
         $this->assertTrue(rej_nav_visible(), 'insolvency alone shows the summary page');
     }
 
-    public function testPremiumOnly(): void
-    {
-        $this->assertTrue(rej_premium_for('premium'));
-        $this->assertFalse(rej_premium_for('standard'));
-        $this->assertFalse(rej_premium_for('free'));
-        $this->assertFalse(rej_premium_for('nesmysl'));
-        $this->assertTrue(rej_premium(), 'demo house without billing has everything');
-    }
-
     public function testAdminMenuAndDailyHookRegistered(): void
     {
         $item = $GLOBALS['EXT_ADMIN_NAV']['/admin/rejstriky'] ?? null;

@@ -30,7 +30,7 @@ function adr_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    if ($mysql ? $pdo->query("SHOW TABLES LIKE 'owner_addresses'")->fetch() : $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'owner_addresses'")->fetch()) {
+    if (db_has_table($pdo, 'owner_addresses')) {
         return;
     }
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";

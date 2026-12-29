@@ -27,8 +27,6 @@ function modf_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'modf\\_%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'modf_%'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $money = $mysql ? 'DECIMAL(14,2) NOT NULL DEFAULT 0' : 'REAL NOT NULL DEFAULT 0';
@@ -51,12 +49,13 @@ function modf_ready(?PDO $pdo = null): void
         // Odeslané připomínky (aby každá odešla jen jednou).
         'modf_reminders' => "CREATE TABLE modf_reminders (rkey {$s(120)}, sent_at {$s(19)}, PRIMARY KEY (rkey))$end",
     ];
+    $new = !db_has_table($pdo, 'modf_settlement_items');
     foreach ($tables as $name => $ddl) {
-        if (!in_array($name, $have, true)) {
+        if (!db_has_table($pdo, $name)) {
             $pdo->exec($ddl);
         }
     }
-    if (!in_array('modf_settlement_items', $have, true)) {
+    if ($new) {
         $pdo->exec('CREATE INDEX modf_items_settlement ON modf_settlement_items (settlement_id, unit_id)');
         $pdo->exec('CREATE INDEX modf_objections_item ON modf_objections (item_id)');
     }

@@ -33,21 +33,19 @@ function oauth_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'api_oauth_%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'api_oauth_%'")->fetchAll(PDO::FETCH_COLUMN));
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $id = 'id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT');
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    if (!in_array('api_oauth_clients', $have, true)) {
+    if (!db_has_table($pdo, 'api_oauth_clients')) {
         $pdo->exec("CREATE TABLE api_oauth_clients ($id, client_id {$s(40)}, name {$s(100)}, redirect_uris " . ($mysql ? 'TEXT' : "TEXT NOT NULL DEFAULT ''") . ", ip {$s(45)}, created_at {$s(19)})$end");
         $pdo->exec('CREATE INDEX api_oauth_clients_cid ON api_oauth_clients (client_id)');
     }
-    if (!in_array('api_oauth_codes', $have, true)) {
+    if (!db_has_table($pdo, 'api_oauth_codes')) {
         $pdo->exec("CREATE TABLE api_oauth_codes ($id, hash {$s(64)}, client_id {$s(40)}, user_id $int, scopes {$s(400)}, redirect_uri {$s(500)}, challenge {$s(64)}, state {$s(500)}, expires_at {$s(19)}, used $int)$end");
         $pdo->exec('CREATE INDEX api_oauth_codes_hash ON api_oauth_codes (hash)');
     }
-    if (!in_array('api_oauth_grants', $have, true)) {
+    if (!db_has_table($pdo, 'api_oauth_grants')) {
         $pdo->exec("CREATE TABLE api_oauth_grants ($id, client_id {$s(40)}, client_name {$s(100)}, user_id $int, scopes {$s(400)}, access_hash {$s(64)}, access_expires {$s(19)}, refresh_hash {$s(64)}, prev_refresh_hash {$s(64)},"
             . " refresh_expires {$s(19)}, created_at {$s(19)}, last_used_at {$s(19)}, revoked_at {$s(19)})$end");
         $pdo->exec('CREATE INDEX api_oauth_grants_access ON api_oauth_grants (access_hash)');

@@ -207,7 +207,7 @@ function plan_ai_kept(): int
     if (!plan_managed() || !isset(PLAN_AI_OLD[$ed])) {
         return 0;
     }
-    $paid = (string) pq("SELECT MIN(paid_at) FROM payments WHERE tenant = ? AND kind = 'service' AND status = 'paid' AND item = ? AND period_to >= ?", [TENANT, $ed, date('Y-m-d')])->fetchColumn();
+    $paid = db_once('plan_ai_kept:' . $ed . date('Y-m-d'), fn() => (string) pq("SELECT MIN(paid_at) FROM payments WHERE tenant = ? AND kind = 'service' AND status = 'paid' AND item = ? AND period_to >= ?", [TENANT, $ed, date('Y-m-d')])->fetchColumn());
     return $paid !== '' && substr($paid, 0, 10) < PLAN_AI_OLD['since'] ? PLAN_AI_OLD[$ed] : 0;
 }
 /** Zkoušení funkcí tohoto webu: klíč => ['started' => …, 'ends' => …]. */

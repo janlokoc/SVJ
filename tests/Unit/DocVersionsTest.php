@@ -62,7 +62,6 @@ final class DocVersionsTest extends TestCase
         $this->assertCount(2, $list);
         $this->assertSame('rad-pampeliska.pdf', $list[0]['original_name']);
         $this->assertSame('Doplněn článek 5', $list[0]['note']);
-        $this->assertSame(2, docver_counts()[$id]);
     }
 
     public function testSearchSeesOnlyCurrentVersion(): void

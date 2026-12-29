@@ -25,8 +25,7 @@ function grant_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'proxy_grants'")->fetch()
-        : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'proxy_grants'")->fetch();
+    $exists = db_has_table($pdo, 'proxy_grants');
     if ($exists) {
         return;
     }

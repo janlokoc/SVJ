@@ -43,7 +43,7 @@ function vym_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'debt_events'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'debt_events'")->fetch();
+    $exists = db_has_table($pdo, 'debt_events');
     if ($exists) {
         return;
     }

@@ -23,12 +23,10 @@ function gallery_ready(?PDO $pdo = null): void
     $int = $mysql ? 'INT NOT NULL DEFAULT 0' : 'INTEGER NOT NULL DEFAULT 0';
     $id = 'id ' . ($mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT');
     $end = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    $have = $mysql ? array_map('strval', $pdo->query("SHOW TABLES LIKE 'gallery%'")->fetchAll(PDO::FETCH_COLUMN))
-        : array_map('strval', $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'gallery%'")->fetchAll(PDO::FETCH_COLUMN));
-    if (!in_array('gallery_albums', $have, true)) {
+    if (!db_has_table($pdo, 'gallery_albums')) {
         $pdo->exec("CREATE TABLE gallery_albums ($id, title {$s(150)}, note {$s(1000)}, visibility {$s(12)}, album_date {$s(10)}, created_at {$s(19)})$end");
     }
-    if (!in_array('gallery_photos', $have, true)) {
+    if (!db_has_table($pdo, 'gallery_photos')) {
         $pdo->exec("CREATE TABLE gallery_photos ($id, album_id $int, file {$s(40)}, caption {$s(200)}, width $int, height $int, created_at {$s(19)})$end");
         $pdo->exec('CREATE INDEX gallery_photos_album ON gallery_photos (album_id)');
     }

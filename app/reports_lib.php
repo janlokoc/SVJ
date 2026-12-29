@@ -72,7 +72,7 @@ function reports_ready(): void
     $done = true;
     $pdo = reports_pdo();
     $mysql = !reports_central() && db_driver() === 'mysql';
-    if ($mysql ? $pdo->query("SHOW TABLES LIKE 'reports'")->fetch() : $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'reports'")->fetch()) {
+    if (db_has_table($pdo, 'reports')) {
         return;
     }
     $text = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
@@ -185,7 +185,7 @@ function report_messages_ready(): void
     reports_ready();
     $pdo = reports_pdo();
     $mysql = !reports_central() && db_driver() === 'mysql';
-    if ($mysql ? $pdo->query("SHOW TABLES LIKE 'report_messages'")->fetch() : $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'report_messages'")->fetch()) {
+    if (db_has_table($pdo, 'report_messages')) {
         return;
     }
     $text = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";

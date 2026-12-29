@@ -182,7 +182,7 @@ function havarie_suppliers(array $kinds): array
 function havarie_get(int $ticketId): ?array
 {
     havarie_ready();
-    $r = one('SELECT * FROM ticket_urgency WHERE ticket_id = ?', [$ticketId]);
+    $r = db_once('ticket_urgency', fn() => array_column(all('SELECT * FROM ticket_urgency'), null, 'ticket_id'))[$ticketId] ?? null;
     return $r ? ['level' => $r['level'], 'kinds' => array_values(array_filter(explode(',', $r['kinds']))), 'auto' => (bool) $r['auto']] : null;
 }
 function havarie_urgent(int $ticketId): bool

@@ -42,10 +42,8 @@ function assembly_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $has = fn(string $t) => $mysql ? (bool) $pdo->query("SHOW TABLES LIKE '$t'")->fetch()
-        : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '$t'")->fetch();
-    $cols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM events')->fetchAll(PDO::FETCH_ASSOC), 'Field')
-        : array_column($pdo->query('PRAGMA table_info(events)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    $has = fn(string $t) => db_has_table($pdo, $t);
+    $cols = db_columns($pdo, 'events');
     if ($cols && !in_array('kind', $cols, true)) {
         $pdo->exec('ALTER TABLE events ADD COLUMN kind ' . ($mysql ? "VARCHAR(20) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''"));
         // Dosavadní shromáždění: sběr účasti vlastníků, návrhy k hlasování, prezence, hlasování přiřazené k termínu nebo název.
@@ -61,8 +59,7 @@ function assembly_ready(?PDO $pdo = null): void
     if (!$has('meeting_meta')) {
         $pdo->exec("CREATE TABLE meeting_meta (event_id $int PRIMARY KEY, notice_date {$s(10)}, notice_how {$s(200)}, updated_at {$s(19)})$end");
     }
-    $metaCols = $mysql ? array_column($pdo->query('SHOW COLUMNS FROM meeting_meta')->fetchAll(PDO::FETCH_ASSOC), 'Field')
-        : array_column($pdo->query('PRAGMA table_info(meeting_meta)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    $metaCols = db_columns($pdo, 'meeting_meta');
     if (!in_array('substitute_of', $metaCols, true)) {
         // Náhradní shromáždění (§ 1210 OZ): id původního shromáždění, které nebylo usnášeníschopné (návrh 33, 12/2026).
         $pdo->exec("ALTER TABLE meeting_meta ADD COLUMN substitute_of $int");

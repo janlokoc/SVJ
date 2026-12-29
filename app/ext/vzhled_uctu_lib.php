@@ -15,7 +15,7 @@ function user_looks_ready(?PDO $pdo = null): void
     }
     $done[spl_object_id($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'user_looks'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'user_looks'")->fetch();
+    $exists = db_has_table($pdo, 'user_looks');
     if ($exists) {
         return;
     }

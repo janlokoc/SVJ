@@ -33,7 +33,7 @@ function cm_ready(?PDO $pdo = null): void
     }
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $exists = $mysql ? (bool) $pdo->query("SHOW TABLES LIKE 'cm_meetings'")->fetch() : (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'cm_meetings'")->fetch();
+    $exists = db_has_table($pdo, 'cm_meetings');
     if ($exists) {
         return;
     }
