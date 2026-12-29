@@ -219,7 +219,7 @@ final class DopisWebTest extends TestCase
             $t = tenant_row('dum');
             $this->assertSame(['jana.zkusebni@example.cz', 'premium', date('Y-m-d', strtotime('+3 months')), 'premium'], [$t['owner_email'], $t['trial_plan'], $t['trial_ends'], tenant_edition($t)]);
             $this->assertSame('', $t['paid_until'], 'po zkoušce žádná faktura sama nevznikne');
-            $this->assertSame(OPINION_GIFT_CREDIT * 100, credit_balance_h('dum') - $credit);
+            $this->assertSame($credit, credit_balance_h('dum'), 'poděkování je bez kreditu');
             $this->assertSame('', letter_gift('dum'), 'poděkování jen jednou');
             $mail = json_encode($this->mails(), JSON_UNESCAPED_UNICODE);
             $this->assertStringContainsString('jana.zkusebni@example.cz', $mail);
@@ -236,7 +236,6 @@ final class DopisWebTest extends TestCase
             q("DELETE FROM settings WHERE `key` IN ('letter_claim', 'letter_question', 'verify_pending', 'webmaster_email')");
             tenant_set('dum', 'ico', $ico);
             setting('__reset');
-            pq("DELETE FROM credit_ledger WHERE tenant = 'dum' AND kind = 'gift'");
             pq('DELETE FROM committee_opinions');
             pq('UPDATE tenants SET trial_used = ?, trial_ends = ?, trial_plan = ?, billing = ?, owner_name = ?, owner_email = ?, terms_at = ? WHERE slug = ?',
                 [$before['trial_used'], $before['trial_ends'], $before['trial_plan'], 0, $before['owner_name'], $before['owner_email'], $before['terms_at'], 'dum']);

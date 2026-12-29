@@ -29,7 +29,7 @@
     <?php endif ?>
   </form>
   <?php endif ?>
-  <p><strong>Jako poděkování <?= e(opinion_gift_text()) ?>.</strong> Připíšeme je, jakmile si uložíte přístup.</p>
+  <p><strong>Jako poděkování <?= e(opinion_gift_text()) ?>.</strong> Začnou, jakmile si uložíte přístup.</p>
   <p class="muted">Není to Váš dům? <a href="<?= url('/registrace') ?>">Najít jiný</a><?php if ($demo && $state === 'new'): ?> · <a href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></p>
 <?php endif ?>
 </div>

@@ -209,15 +209,14 @@ function letter_claim(string $person, string $email): string
     }
     return '';
 }
-/** Poděkování za založení webu z dopisu: Premium na OPINION_GIFT_MONTHS měsíce a kredit, jednou za web. Vrací větu pro výbor, nebo ''. */
+/** Poděkování za založení webu z dopisu: Premium na OPINION_GIFT_MONTHS měsíce, jednou za web. Vrací větu pro výbor, nebo ''. */
 function letter_gift(string $slug): string
 {
     $ends = date('Y-m-d', strtotime('+' . OPINION_GIFT_MONTHS . ' months'));
     if (pq("UPDATE tenants SET trial_ends = ?, trial_plan = 'premium', trial_used = ? WHERE slug = ? AND trial_used = ''", [$ends, date('Y-m-d H:i:s'), $slug])->rowCount() !== 1) {
         return '';
     }
-    credit_add($slug, OPINION_GIFT_CREDIT * 100, 'gift', 'Poděkování za založení webu z dopisu', 'automaticky');
-    return 'Jako poděkování máte do ' . cz_date($ends) . ' zdarma edici Premium a na webu ' . money_czk(OPINION_GIFT_CREDIT) . ' kreditu na AI. Potom web sám přejde do edice Zdarma.';
+    return 'Jako poděkování máte do ' . cz_date($ends) . ' zdarma edici Premium. Potom web sám přejde do edice Zdarma.';
 }
 
 // ---------- Kód a název domu v PDF ----------
