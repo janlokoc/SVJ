@@ -116,6 +116,8 @@
 .uv-try .uv-tiny.is-error { color: var(--accent, var(--ink)); font-weight: 600; }
 .uv-try .ares-results { margin-top: .9rem; text-align: left; }
 .uv-try-preview { max-width: 36rem; margin: 1.5rem auto 0; text-align: left; }
+.letter-page .uv-try-preview { margin-inline: 0; }
+.letter-go { margin: 1.5rem 0; }
 .uv-try-preview .uv-win { border-radius: var(--radius, 18px); border: 1px solid var(--line); box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .35); }
 .uv-try-site { display: grid; gap: .5rem; padding: 1.1rem 1.25rem 1.3rem; }
 .uv-try-name { font-size: 1.3125rem; font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; }

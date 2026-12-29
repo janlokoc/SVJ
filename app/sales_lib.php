@@ -70,14 +70,14 @@ function migration_price(?array $t): int
 /**
  * Převod obsahu za Vás je od 12/2026 jen pro zaplacené edice Standard a Premium (rozhodnutí provozovatele: čas na převody
  * patří platícím domům). Zkouška edice nestačí. Edice Zdarma si obsah převede sama s AI asistentem (Převod ze starého webu).
- * Web bez placení (domluvený s provozovatelem) a ukázka převod mají.
+ * Web bez placení (domluvený s provozovatelem) a ukázka převod mají, web založený z dopisu výboru také (slibuje ho dopis, 29. 12. 2026).
  */
 function migration_allowed(?array $t): bool
 {
     if (!$t || empty($t['billing']) || !empty($t['demo'])) {
         return true;
     }
-    return tenant_edition(['trial_ends' => '', 'trial_plan' => ''] + $t) !== 'free';
+    return tenant_edition(['trial_ends' => '', 'trial_plan' => ''] + $t) !== 'free' || letter_origin((string) ($t['slug'] ?? ''));
 }
 /** Věta na stránce Převod ze starého webu (HTML): převod za Vás ve Standardu a Premium, v edici Zdarma sami s AI. */
 function migration_offer_note(?array $t): string

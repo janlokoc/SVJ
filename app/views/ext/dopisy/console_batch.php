@@ -2,6 +2,9 @@
 $draft = $batch['confirmed_at'] === '';
 $bad = count(array_filter($batch['letters'], fn($l) => $l['problem'] !== ''));
 $ok = count($batch['letters']) - $bad;
+$personal = (bool) array_filter(array_column($batch['letters'], 'code'));
+$noName = $personal ? count(array_filter($batch['letters'], fn($l) => $l['greeting'] === '')) : 0;
+$noIco = $personal ? count(array_filter($batch['letters'], fn($l) => $l['ico'] === '')) : 0;
 $waiting = count(array_filter($batch['letters'], fn($l) => in_array($l['status'], ['queued', 'sending', 'unsure'], true)));
 $zip = fn(string $z) => substr($z, 0, 3) . ' ' . substr($z, 3); ?>
 <div class="wrap page">
@@ -9,6 +12,7 @@ $zip = fn(string $z) => substr($z, 0, 3) . ' ' . substr($z, 3); ?>
   <section class="card">
     <p><a href="<?= url('/posta/' . (int) $batch['id'] . '/dopis') ?>" target="_blank" rel="noopener">Otevřít dopis</a> · <?= e(DOPIS_TYPES[$batch['type']][0]) ?> · <?= cz_plural((int) $batch['sheets'], 'list', 'listy', 'listů') ?>, tisk oboustranný a barevný</p>
     <p>Odesílatel na obálce: <strong><?= e($sender['name']) ?></strong>, <?= e($sender['street'] . ', ' . $zip($sender['zip']) . ' ' . $sender['city']) ?></p>
+    <p><?php if ($personal): ?><strong>Každý dům má v dopise vlastní QR kód</strong> na stránku se svým názvem, kde si web založí jedním klepnutím.<?= $noIco ? ' Bez IČO: ' . $noIco . '. U nich stránka ukáže jen název a adresu z obálky, bez výboru z rejstříku.' : '' ?><?= $noName ? ' Bez oslovení jménem: ' . $noName . '. Tyto dopisy osloví celý výbor.' : '' ?><?php else: ?>Dopis je pro všechny stejný, místo pro vlastní QR kód domu v něm není.<?php endif ?></p>
     <?php if ($draft): ?>
       <?php if ($bad): ?><p class="callout"><strong><?= cz_plural($bad, 'adresa má', 'adresy mají', 'adres má') ?> chybu a dopis na ni neodejde.</strong> Opravte ji v souboru a zásilku nahrajte znovu, nebo pošlete jen ostatní.</p><?php endif ?>
       <?php if ($ok && $ready): ?>
@@ -21,11 +25,12 @@ $zip = fn(string $z) => substr($z, 0, 3) . ' ' . substr($z, 3); ?>
     <?php endif ?>
   </section>
   <section class="card"><h2>Adresy na obálkách</h2>
-    <table class="table"><thead><tr><th>Komu</th><th>Adresa</th><th>Stav</th></tr></thead><tbody>
+    <table class="table"><thead><tr><th>Komu</th><th>Adresa</th><th>Stav</th><?php if ($personal): ?><th>Dopis a web</th><?php endif ?></tr></thead><tbody>
     <?php foreach ($batch['letters'] as $l): ?><tr<?= $l['problem'] !== '' || $l['status'] === 'failed' ? ' class="is-unmatched"' : '' ?>>
-      <td data-label="Komu"><strong><?= e($l['company']) ?></strong><?= $l['name'] !== '' ? '<br>' . e($l['name']) : '' ?></td>
+      <td data-label="Komu"><strong><?= e($l['company']) ?></strong><?= $l['name'] !== '' ? '<br>' . e($l['name']) : '' ?><?= $l['greeting'] !== '' ? '<br><small class="muted">' . e($l['greeting']) . '</small>' : '' ?></td>
       <td data-label="Adresa"><?= e($l['street']) ?><br><?= e($zip($l['zip']) . ' ' . $l['city']) ?></td>
       <td data-label="Stav"><?php if ($l['problem'] !== ''): ?><?= e($l['problem']) ?><?php elseif ($l['status'] === 'draft'): ?>v pořádku<?php else: ?><?= e($l['provider'] === 'log' && $l['status'] === 'sent' ? 'zkouška, neodesláno' : (DOPIS_STATUS[$l['status']] ?? $l['status'])) ?><?= $l['posted_on'] !== '' ? ' ' . cz_date($l['posted_on']) : '' ?><?= $l['tracking'] !== '' ? '<br>' . e($l['tracking']) : '' ?><?= $l['error'] !== '' ? '<br><small class="muted">' . e($l['error']) . '</small>' : '' ?><?php endif ?></td>
+      <?php if ($personal): ?><td data-label="Dopis a web"><a href="<?= url('/posta/' . (int) $batch['id'] . '/dopis?komu=' . (int) $l['id']) ?>" target="_blank" rel="noopener">Dopis</a> · <a href="<?= e(platform_url(letter_path($l))) ?>" target="_blank" rel="noopener">Stránka domu</a><?php if ($l['site'] !== ''): ?><br><?= letter_state($l)[0] === 'mine' ? 'web založen ' . cz_date(substr($l['site_at'], 0, 10)) . ', zatím bez e-mailu' : 'web založen ' . cz_date(substr($l['site_at'], 0, 10)) . ' a převzat' ?><?php endif ?></td><?php endif ?>
     </tr><?php endforeach ?></tbody></table>
   </section>
 </div>

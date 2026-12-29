@@ -16,7 +16,7 @@
     <label><?= e(OPINION_QUESTIONS['blocker']) ?> <textarea name="blocker" rows="2" maxlength="<?= OPINION_MAX ?>"><?= e(post('blocker')) ?></textarea></label>
     <p class="hint">Nejdřív se můžete <a href="<?= url('/registrace') ?>" target="_blank" rel="noopener">podívat na náhled webu Vašeho domu</a>. Nic se tím nezakládá.</p>
     <h2 class="h-small">Poděkování: <?= e(opinion_gift_text()) ?></h2>
-    <p class="hint">Hodnota <?= money_czk(opinion_gift_value()) ?>. AI Vám třeba navrhne oznámení o odstávce nebo odpověď sousedovi. Nechte nám kontakt, ať víme, komu poděkování připsat. Na tom, co napíšete, to nezávisí a nic se samo neobjedná.</p>
+    <p class="hint">Hodnota <?= money_czk(opinion_gift_value()) ?>. Nechte nám kontakt, ať víme, komu poděkování připsat. Na tom, co napíšete, to nezávisí a nic se samo neobjedná.</p>
     <div class="form-row">
       <label>Dům (nepovinné) <input type="text" name="house" value="<?= e(post('house')) ?>" maxlength="120" placeholder="např. Zahradní 12, Brno"></label>
       <label>E-mail nebo telefon (nepovinné) <input type="text" name="contact" value="<?= e(post('contact')) ?>" maxlength="120" autocomplete="email"></label>

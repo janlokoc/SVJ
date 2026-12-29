@@ -23,6 +23,17 @@ if (preg_match('~^/posta/(\d+)(/dopis)?$~', $PATH, $pm)) {
     $batch = posta_batch((int) $pm[1]);
     if ($batch && isset($pm[2]) && $METHOD === 'GET') {
         $path = UPLOAD_DIR . '/' . basename((string) $batch['file']);
+        // ?komu=číslo dopisu: přesně to, co dostane tento dům, i s jeho QR kódem.
+        $to = array_values(array_filter($batch['letters'], fn($l) => (string) $l['id'] === (string) ($_GET['komu'] ?? '')))[0] ?? null;
+        if (is_file($path) && $to) {
+            $pdf = letter_pdf($to, (string) file_get_contents($path));
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: inline; filename="dopis.pdf"');
+            header('Content-Length: ' . strlen($pdf));
+            header('Cache-Control: no-store');
+            echo $pdf;
+            exit;
+        }
         if (is_file($path)) {
             header('Content-Type: application/pdf');
             header('Content-Disposition: inline; filename="dopis.pdf"');

@@ -127,21 +127,16 @@ final class PdfDoc
         $this->add(self::rgb($color) . ' RG ' . self::n($w) . ' w ' . self::n($x1) . ' ' . self::n(self::H - $y1) . ' m ' . self::n($x2) . ' ' . self::n(self::H - $y2) . ' l S');
     }
 
-    public function output(): string
+    private static function stream(string $data, string $extra = ''): string
+    {
+        $z = gzcompress($data, 9);
+        return '<< /Filter /FlateDecode /Length ' . strlen($z) . $extra . " >>\nstream\n" . $z . "\nendstream";
+    }
+    /** Deset objektů s písmy: obyčejné od čísla $first, tučné od $first + 5. */
+    private function fontObjects(int $first): array
     {
         $obj = [];
-        $np = count($this->pages);
-        // 1 katalog, 2 strany, 3 údaje, 4–8 obyčejné písmo, 9–13 tučné, pak dvojice strana + obsah
-        $kids = implode(' ', array_map(fn($i) => (14 + 2 * $i) . ' 0 R', range(0, $np - 1)));
-        $str = fn(string $s) => '<FEFF' . strtoupper(bin2hex(mb_convert_encoding($s, 'UTF-16BE', 'UTF-8'))) . '>';
-        $obj[1] = '<< /Type /Catalog /Pages 2 0 R /Lang (cs-CZ) /ViewerPreferences << /DisplayDocTitle true >> >>';
-        $obj[2] = "<< /Type /Pages /Kids [$kids] /Count $np >>";
-        $obj[3] = '<< /Title ' . $str($this->title) . ' /Author ' . $str($this->author) . ' >>';
-        $stream = function (string $data, string $extra = ''): string {
-            $z = gzcompress($data, 9);
-            return '<< /Filter /FlateDecode /Length ' . strlen($z) . $extra . " >>\nstream\n" . $z . "\nendstream";
-        };
-        foreach (['regular' => 4, 'bold' => 9] as $f => $o) {
+        foreach (['regular' => $first, 'bold' => $first + 5] as $f => $o) {
             $m = self::font($f);
             $ttf = (string) file_get_contents(dirname(__DIR__) . "/fonts/inter-pdf-$f.ttf");
             $name = 'SVJPDF+Inter-' . ucfirst($f);
@@ -160,13 +155,36 @@ final class PdfDoc
             $obj[$o + 1] = "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /$name /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor " . ($o + 2) . " 0 R /CIDToGIDMap /Identity /DW 600 /W [$w] >>";
             $obj[$o + 2] = "<< /Type /FontDescriptor /FontName /$name /Flags 4 /FontBBox [" . implode(' ', $m['bbox']) . '] /ItalicAngle 0 /Ascent ' . $m['ascent'] . ' /Descent ' . $m['descent']
                 . ' /CapHeight 728 /StemV ' . ($f === 'bold' ? 140 : 80) . ' /FontFile2 ' . ($o + 3) . ' 0 R >>';
-            $obj[$o + 3] = $stream($ttf, ' /Length1 ' . strlen($ttf));
-            $obj[$o + 4] = $stream("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n"
+            $obj[$o + 3] = self::stream($ttf, ' /Length1 ' . strlen($ttf));
+            $obj[$o + 4] = self::stream("/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n"
                 . $ranges . "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend");
         }
+        return $obj;
+    }
+    /**
+     * První strana jako průhledná vrstva do jiného PDF (dopisweb_lib.php): 11 objektů od čísla $first,
+     * vrstva sama (Form XObject) je ta poslední.
+     */
+    public function overlayObjects(int $first): array
+    {
+        $form = ' /Type /XObject /Subtype /Form /BBox [0 0 595 842] /Resources << /Font << /F1 ' . $first . ' 0 R /F2 ' . ($first + 5) . ' 0 R >> >>';
+        return $this->fontObjects($first) + [$first + 10 => self::stream($this->pages[0], $form)];
+    }
+
+    public function output(): string
+    {
+        $obj = [];
+        $np = count($this->pages);
+        // 1 katalog, 2 strany, 3 údaje, 4–8 obyčejné písmo, 9–13 tučné, pak dvojice strana + obsah
+        $kids = implode(' ', array_map(fn($i) => (14 + 2 * $i) . ' 0 R', range(0, $np - 1)));
+        $str = fn(string $s) => '<FEFF' . strtoupper(bin2hex(mb_convert_encoding($s, 'UTF-16BE', 'UTF-8'))) . '>';
+        $obj[1] = '<< /Type /Catalog /Pages 2 0 R /Lang (cs-CZ) /ViewerPreferences << /DisplayDocTitle true >> >>';
+        $obj[2] = "<< /Type /Pages /Kids [$kids] /Count $np >>";
+        $obj[3] = '<< /Title ' . $str($this->title) . ' /Author ' . $str($this->author) . ' >>';
+        $obj += $this->fontObjects(4);
         foreach ($this->pages as $i => $content) {
             $obj[14 + 2 * $i] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 9 0 R >> >> /Contents ' . (15 + 2 * $i) . ' 0 R >>';
-            $obj[15 + 2 * $i] = $stream($content);
+            $obj[15 + 2 * $i] = self::stream($content);
         }
         ksort($obj);
         $pdf = "%PDF-1.5\n%\xE2\xE3\xCF\xD3\n";

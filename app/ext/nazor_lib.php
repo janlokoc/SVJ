@@ -11,19 +11,18 @@ const OPINION_QUESTIONS = ['time' => 'Co Vám ve výboru bere nejvíc času?', '
 const OPINION_MAX = 1500;
 /** Nejvýš tolik odpovědí za den (ochrana proti zaplavení konzole a e-mailu). */
 const OPINIONS_PER_DAY = 100;
-/** Poděkování za odpověď (rozhodnutí provozovatele 29. 12. 2026): měsíce edice Premium a kredit na AI v Kč. Totéž stojí v papírovém dopise. */
+/** Poděkování za odpověď (rozhodnutí provozovatele 29. 12. 2026, bez kreditu): měsíce edice Premium. Totéž stojí v papírovém dopise. */
 const OPINION_GIFT_MONTHS = 3;
-const OPINION_GIFT_CREDIT = 50;
 
-/** „3 měsíce Premium zdarma a 50 Kč kreditu na AI“. */
+/** „3 měsíce Premium zdarma“. */
 function opinion_gift_text(): string
 {
-    return OPINION_GIFT_MONTHS . "\u{a0}" . (OPINION_GIFT_MONTHS < 5 ? 'měsíce' : 'měsíců') . ' Premium zdarma a ' . money_czk(OPINION_GIFT_CREDIT) . ' kreditu na AI';
+    return OPINION_GIFT_MONTHS . "\u{a0}" . (OPINION_GIFT_MONTHS < 5 ? 'měsíce' : 'měsíců') . ' Premium zdarma';
 }
-/** Hodnota poděkování: poměrná část roční ceny z ceníku (bez přirážky za velikost domu, dolů na celé koruny) a kredit. */
+/** Hodnota poděkování: poměrná část roční ceny z ceníku (bez přirážky za velikost domu, dolů na celé koruny). */
 function opinion_gift_value(): int
 {
-    return intdiv(edition_price('premium') * OPINION_GIFT_MONTHS, 12) + OPINION_GIFT_CREDIT;
+    return intdiv(edition_price('premium') * OPINION_GIFT_MONTHS, 12);
 }
 
 function opinions_schema(): void

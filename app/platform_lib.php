@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'bankid', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory', 'aplikace', 'honebni-spolecenstva', 'zahradkarske-osady', 'spolky'];
+const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'bankid', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory', 'aplikace', 'honebni-spolecenstva', 'zahradkarske-osady', 'spolky', 'pro'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -1524,6 +1524,7 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, případný snímek obrazovky a kontakt, který uvedete.
 - **Když necháte kontakt v registraci („Ozvěte se mi“):** jméno, e-mail nebo telefon, dům a poznámku, které vyplníte – jen abychom se Vám ozvali. Důvod, proč v registraci nepokračujete, je anonymní.
 - **Když odpovíte na náš dopis (stránka Váš názor):** Vaše odpovědi a dům a kontakt, pokud je vyplníte. Kontakt použijeme jen kvůli poděkování; novinky e-mailem posíláme jen s Vaším souhlasem, který můžete kdykoli odvolat.
+- **Když Vám pošleme dopis s nabídkou webu:** název, adresu a IČO společenství a jméno a funkci předsedy nebo předsedkyně. Bereme je z veřejného rejstříku. Kdo stránku domu z dopisu otevřel, si nezapisujeme.
 - **Návštěvnost:** bez cookies. Ukládáme součty zobrazení stránek za den a anonymní záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže, takže z otisku nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
 - **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
@@ -1536,9 +1537,14 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - Aplikace neobsahuje reklamy ani sledování. Účet si smažete podle návodu na stránce Jak smazat své údaje.
 
 ## K čemu údaje slouží
-K poskytování služby (plnění smlouvy), k vystavení dokladů (právní povinnost) a k ochraně a zlepšování služby (oprávněný zájem). Údaje nepoužíváme k reklamě a neprodáváme je. Přístup k nim mají jen naši zpracovatelé: poskytovatel serverů a služba pro odesílání e-mailů. Text vložený do pomocníka s umělou inteligencí se odesílá poskytovateli této služby (jeho servery mohou být mimo EU); pomocníka lze v nastavení webu vypnout.
+K poskytování služby (plnění smlouvy), k vystavení dokladů (právní povinnost) a k ochraně a zlepšování služby (oprávněný zájem). Údaje neprodáváme a k reklamě je nepoužíváme, s výjimkou dopisu s nabídkou webu popsaného níže. Přístup k nim mají jen naši zpracovatelé: poskytovatel serverů a služba pro odesílání e-mailů. Text vložený do pomocníka s umělou inteligencí se odesílá poskytovateli této služby (jeho servery mohou být mimo EU); pomocníka lze v nastavení webu vypnout.
+
+## Dopis s nabídkou webu
+Výbor oslovujeme papírovým dopisem na adresu společenství. Právním důvodem je oprávněný zájem nabídnout službu těm, komu je určená (čl. 6 odst. 1 písm. f) GDPR). Jméno, funkci a adresu předáme České poště, která dopis vytiskne a doručí; objednávku si může podle svých podmínek uložit až na 10 let.
+**Proti tomu můžete kdykoli podat námitku**, stačí napsat na kontakt v záhlaví. Údaje pak k nabídkám přestaneme používat a další dopis nepošleme; necháme si jen poznámku, koho neoslovovat (čl. 21 GDPR).
 
 ## Jak dlouho
+- Údaje z dopisů s nabídkou webu 12 měsíců, nebo dokud nepodáte námitku.
 - Údaje webu společenství do jeho zrušení; nepoužívaný web v edici Zdarma mažeme po lhůtě uvedené v obchodních podmínkách, vždy s upozorněním předem. Web lze kdykoli zrušit v administraci.
 - Faktury po dobu, kterou ukládají účetní a daňové předpisy.
 - E-maily zájemců o připravované funkce do spuštění funkce, nebo dokud nepožádáte o výmaz.

@@ -390,6 +390,14 @@ if (user() && user()['must_change_password'] && !in_array($PATH, ['/muj-ucet', '
     redirect('/muj-ucet');
 }
 
+// Web založený z papírového dopisu: dokud si ho někdo nepřevezme (jméno a e-mail), jde jen prohlížet (app/ext/dopisweb_lib.php).
+if (letter_unclaimed() && is_admin() && !letter_request_ok($METHOD, $PATH)) {
+    if ($METHOD === 'POST') {
+        flash('Nejdřív si uložte přístup, potom už půjde na webu cokoli změnit.', 'info');
+    }
+    redirect('/prevzeti');
+}
+
 // Nově registrovaný web s nepotvrzeným e-mailem zakladatele vidí jen správce (bezpečnost 11/2026, viz signup_verify_token).
 if (TENANT !== '' && setting('verify_pending') !== '' && !is_admin() && !verify_pending_path_ok($PATH)) {
     header('X-Robots-Tag: noindex, nofollow');
