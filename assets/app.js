@@ -2748,3 +2748,12 @@ document.addEventListener('invalid', (e) => { const p = e.target.closest('.signu
   document.addEventListener('visibilitychange', wait);
   wait();
 })();
+
+// Průvodce ukázkou (app/ext/ukazka_lib.php): stránku posune pod pruh na místo, o kterém krok mluví.
+(() => {
+  const bar = document.querySelector('[data-tour-target]');
+  const el = bar && document.querySelector(bar.dataset.tourTarget);
+  if (!el) return;
+  const show = () => { if (window.scrollY < 5 || el.dataset.tourShown) { el.dataset.tourShown = '1'; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 24, behavior: 'instant' }); } };
+  if (document.readyState === 'complete') show(); else window.addEventListener('load', show, { once: true });
+})();

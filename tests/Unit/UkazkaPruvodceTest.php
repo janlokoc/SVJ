@@ -1,0 +1,167 @@
+<?php
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use Tests\TestCase;
+
+/** Jednodušší ukázka pro zájemce: průvodce shromážděním a krátké menu výboru (app/ext/ukazka_lib.php). */
+final class UkazkaPruvodceTest extends TestCase
+{
+    /** @var resource|null */
+    private static $server = null;
+    private static int $port = 0;
+    private static bool $admin = false;
+    /** @var array<string, string> */
+    private array $cookies = [];
+
+    public static function setUpBeforeClass(): void
+    {
+        demo_refresh();
+        tenant_pdo('demo');   // otevřené připojení nesmí obnově ukázky vadit
+        demo_refresh();
+        self::$admin = (int) pq('SELECT COUNT(*) FROM super_admins')->fetchColumn() === 0;
+        if (self::$admin) {
+            pq("INSERT INTO super_admins (email, name, password_hash, created_at) VALUES ('ukazka@example.cz', 'Zkouška', 'x', '2026-12-29 00:00:00')");
+        }
+        $probe = stream_socket_server('tcp://127.0.0.1:0');
+        self::$port = (int) substr((string) strrchr((string) stream_socket_get_name($probe, false), ':'), 1);
+        fclose($probe);
+        $env = array_diff_key(getenv(), ['SVJ_TENANT' => 1]);
+        self::$server = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . self::$port, 'index.php'], [['file', '/dev/null', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']], $pipes, dirname(__DIR__, 2), $env);
+        for ($i = 0; $i < 100 && !($c = @fsockopen('127.0.0.1', self::$port)); $i++) {
+            usleep(50000);
+        }
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        if (self::$server) {
+            proc_terminate(self::$server);
+            proc_close(self::$server);
+        }
+        pq("DELETE FROM super_admins WHERE email = 'ukazka@example.cz'");
+        tenant_delete_storage('demo');
+        pq("DELETE FROM tenants WHERE slug = 'demo'");
+    }
+
+    /** @return array{int, string, string} stav, přesměrování, tělo */
+    private function request(string $path, ?array $post = null, string $host = 'demo.test.invalid'): array
+    {
+        $head = "Host: $host\r\nX-Forwarded-Proto: https\r\nConnection: close\r\nUser-Agent: Mozilla/5.0 Chrome/140\r\nCookie: " . implode('; ', array_map(fn($k, $v) => "$k=$v", array_keys($this->cookies), $this->cookies)) . "\r\n";
+        if ($post !== null) {
+            $head .= "Content-Type: application/x-www-form-urlencoded\r\nOrigin: https://$host\r\n";
+        }
+        $body = (string) file_get_contents('http://127.0.0.1:' . self::$port . $path, false, stream_context_create(['http' => ['method' => $post === null ? 'GET' : 'POST', 'header' => $head,
+            'content' => http_build_query($post ?? []), 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 20]]));
+        $location = '';
+        foreach ($http_response_header as $h) {
+            if (preg_match('/^Set-Cookie: ([^=]+)=([^;]*)/i', $h, $m)) {
+                $this->cookies[$m[1]] = $m[2];
+            } elseif (preg_match('/^Location: (.+)$/i', $h, $m)) {
+                $location = trim($m[1]);
+            }
+        }
+        return [(int) explode(' ', $http_response_header[0])[1], $location, $body];
+    }
+
+    public function testEntryOffersMeetingFirst(): void
+    {
+        $html = $this->request('/vstup')[2];
+        $this->assertStringContainsString('Podívejte se, jak proběhne shromáždění', $html);
+        $this->assertStringContainsString('/ukazka/1"', $html);
+        foreach (['admin', 'resident'] as $role) {
+            $this->assertStringContainsString('name="jako" value="' . $role . '"', $html, 'rozhlédnout se jde i bez průvodce');
+        }
+        $this->assertStringContainsString('<option value="tenant"', $html, 'pohled nájemníka zůstává v liště');
+        $this->assertSame('/ukazka/1', $this->request('/vstup?jako=vybor')[1], '„Vyzkoušet bez registrace“ začne shromážděním');
+    }
+
+    public function testTourWalksThroughFourRealPages(): void
+    {
+        $want = [1 => ['~^/admin/shromazdeni/\d+/svolat/4$~', 'Text pozvánky'], 2 => ['~^/shromazdeni/\d+$~', 'Přijdu osobně'],
+            3 => ['~^/admin/terminy/\d+/prezence-na-miste$~', 'Shromáždění je usnášeníschopné'], 4 => ['~^/admin/terminy/\d+/zapis$~', 'bylo přijato']];
+        $pages = [];
+        foreach ($want as $n => [$url, $text]) {
+            $to = $this->request('/ukazka/' . $n)[1];
+            $this->assertMatchesRegularExpression($url, $to);
+            [$code, , $html] = $this->request($to);
+            $this->assertSame(200, $code, 'krok ' . $n);
+            $this->assertStringContainsString($text, $html);
+            $this->assertStringContainsString('data-tour="' . $n . '"', $html);
+            $this->assertStringNotContainsString('class="demo-bar"', $html, 'jen jeden pruh');
+            $this->assertStringNotContainsString('class="uvitani"', $html, 'průvodce nezdržuje uvítání');
+            $pages[$n] = $to;
+        }
+        $this->assertStringContainsString('76,0 %', $this->request($pages[3])[2]);
+        $this->assertStringContainsString('data-tour="3"', $this->request($pages[3])[2], 'Zpět v prohlížeči ukáže správný krok');
+        $other = $this->request('/admin/dokumenty')[2];
+        $this->assertStringContainsString('Zpět ke kroku 4', $other);
+        $this->assertStringNotContainsString('data-tour="', $other);
+        $this->assertSame('/admin', $this->request('/ukazka/konec')[1]);
+        $this->assertStringContainsString('class="demo-bar"', $this->request('/admin')[2]);
+    }
+
+    public function testShortMenuAndOverviewUntilVisitorAsksForAll(): void
+    {
+        $this->request('/ukazka/1');
+        $this->request('/ukazka/konec');
+        $short = $this->request('/admin')[2];
+        $this->assertSame(count(DEMO_MENU), preg_match_all('~<li><a~', substr($short, (int) strpos($short, 'class="demo-menu"'), (int) strpos($short, '</ul>', (int) strpos($short, 'class="demo-menu"')) - (int) strpos($short, 'class="demo-menu"'))), 'všechny položky krátkého menu existují');
+        $this->assertStringNotContainsString('Stav domu v číslech', $short);
+        $this->assertStringNotContainsString('data-admin-find', $short);
+        $this->assertSame(3, substr_count($short, 'class="kok-due"'));
+        $this->assertStringContainsString('/ukazka/vse', $short);
+
+        $this->assertSame('/admin', $this->request('/ukazka/vse')[1]);
+        $full = $this->request('/admin')[2];
+        $this->assertStringContainsString('Stav domu v číslech', $full);
+        $this->assertStringContainsString('/admin/revize"', $full);
+        $this->assertStringNotContainsString('class="demo-menu"', $full);
+        $this->request('/ukazka/2');
+        $this->request('/ukazka/3');
+        $this->assertStringNotContainsString('class="demo-menu"', $this->request('/admin')[2], 'celé menu vydrží i změnu pohledu');
+        $this->request('/ukazka/zaklad');
+        $this->assertStringContainsString('class="demo-menu"', $this->request('/admin')[2]);
+    }
+
+    public function testRealHouseHasNoTour(): void
+    {
+        [$code, , $html] = $this->request('/ukazka/1', null, 'dum.test.invalid');
+        $this->assertSame(404, $code);
+        $this->assertStringNotContainsString('tour-bar', $html);
+        $this->assertFalse(demo_visitor());
+        $this->assertFalse(demo_simple());
+        $this->assertNull(demo_tour_events());
+        $this->assertNull(demo_tour_now('/admin'));
+    }
+
+    public function testStoredResultsMatchWhatWebCalculates(): void
+    {
+        require_once dirname(__DIR__, 2) . '/app/seed_demo.php';
+        if (!function_exists('presence')) {
+            $route = function (): void {};
+            require_once dirname(__DIR__, 2) . '/app/routes_presence.php';
+        }
+        $ev = seed_demo_meeting(db());
+        try {
+            $p = presence($ev);
+            $this->assertTrue($p['quorate']);
+            $this->assertEqualsWithDelta(76.02, $p['percent'], 0.001);
+            $motions = all('SELECT * FROM meeting_motions WHERE event_id = ? ORDER BY sort', [$ev]);
+            $this->assertCount(3, $motions);
+            foreach ($motions as $m) {
+                $stored = json_decode($m['result'], true);
+                $live = json_decode((string) json_encode(motion_result(['status' => 'open'] + $m, $p)), true);
+                $this->assertSame(array_keys($live), array_keys($stored));
+                $this->assertEqualsWithDelta($live, $stored, 0.0001, $m['title']);
+            }
+        } finally {
+            q('DELETE FROM meeting_votes WHERE motion_id IN (SELECT id FROM meeting_motions WHERE event_id = ?)', [$ev]);
+            foreach (['meeting_motions', 'event_presence', 'event_documents'] as $t) {
+                q("DELETE FROM $t WHERE event_id = ?", [$ev]);
+            }
+            q('DELETE FROM events WHERE id = ?', [$ev]);
+        }
+    }
+}

@@ -16,6 +16,8 @@ const SIGNUP_ERRORS = [
     'podminky' => 'Nesouhlas s podmínkami', 'limit' => 'Limit 3 weby za den z jedné adresy', 'robot' => 'Zachycený robot',
 ];
 const SIGNUP_DEMO_ROLES = ['host' => 'jako návštěvník', 'resident' => 'jako obyvatel', 'admin' => 'jako výbor'];
+/** Průvodce shromážděním v ukázce: začátek a poslední krok. Do součtu vstupů se nepočítá (vstup už je započítaný). */
+const SIGNUP_DEMO_TOUR = ['pruvodce' => 'začali průvodce shromážděním', 'pruvodce-konec' => 'došli až k zápisu'];
 /**
  * Krok 1 registrace (návrh #57): kde lidé v „Najděte své SVJ“ končí. Jen součty za den (signup_stats „k1:…“),
  * bez hledaného textu a bez IČO. Otevření přijde s návštěvou (visit_beacon), hledání, náhled, výběr SVJ a odkaz pro výbor počítá server;
@@ -177,7 +179,7 @@ function signup_stats_summary(int $days = 30): array
     };
     $demo = $pick('ukazka:', SIGNUP_DEMO_ROLES);
     return [
-        'demo' => $demo, 'demo_total' => array_sum(array_column($demo, 'n')),
+        'demo' => $demo, 'demo_tour' => $pick('ukazka:', SIGNUP_DEMO_TOUR), 'demo_total' => array_sum(array_column($demo, 'n')),
         'leads' => $n['kontakt'] ?? 0,
         'previews' => $n['nahled'] ?? 0, 'preview_signups' => $n['nahled:registrace'] ?? 0, 'preview_demos' => $n['nahled:ukazka'] ?? 0,
         'offers' => array_map(fn($k, $label) => ['label' => $label, 'clicks' => $n['nabidka:' . $k . ':klik'] ?? 0, 'sites' => $n['nabidka:' . $k . ':web'] ?? 0], array_keys(SIGNUP_OFFERS), SIGNUP_OFFERS),

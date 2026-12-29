@@ -22,7 +22,7 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
   <?= $appPlus ?>
   <?php $appMid = isset($adminAreas['finance']) ? 'finance' : 'rozhodovani';   /* ukázky oborů nemusí mít finance */ ?>
   <?= $appItem($areaFirst($appMid), $adminAreas[$appMid][0], $appMid === 'finance' ? 'wallet' : 'vote', $areaCurrent === $appMid, $areaN($appMid)) ?>
-  <?= $appOpen('app-vse', 'Vše', 'grid', !in_array($areaCurrent, ['prehled', 'lide', $appMid], true), array_sum(array_map($areaN, array_diff(array_keys($adminAreas), ['prehled', 'lide', $appMid])))) ?>
+  <?= $appOpen('app-vse', 'Vše', 'grid', !in_array($areaCurrent, ['prehled', 'lide', $appMid], true), $demoSimple ? array_sum(array_map($hubN, array_diff(array_keys(DEMO_MENU), ['/admin', '/admin/uzivatele', '/admin/platby']))) : array_sum(array_map($areaN, array_diff(array_keys($adminAreas), ['prehled', 'lide', $appMid])))) ?>
 <?php elseif ($u): $appHome = isset($appGroups['Můj byt']['/muj-byt']) ? '/muj-byt' : (string) array_key_first($appGroups['Můj byt'] ?? []); ?>
   <?= $appItem('/', 'Domů', 'home', $path === '/', array_sum($residentN)) ?>
   <?= $appHome !== '' ? $appItem($appHome, 'Můj byt', 'key', (bool) array_filter(array_keys($appGroups['Můj byt']), $active), $appSum(array_keys($appGroups['Můj byt']))) : '' ?>
@@ -58,7 +58,10 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 <div class="app-sheet" id="app-vse" popover aria-label="Vše">
   <h2>Vše</h2>
   <?php if ($appCanAdmin): ?><nav class="app-seg" aria-label="Pohled"><a href="<?= url('/') ?>"<?= $inAdmin ? '' : ' aria-current="true"' ?>>Obyvatel</a><a href="<?= url('/admin') ?>"<?= $inAdmin ? ' aria-current="true"' : '' ?>><?= $u['role'] === 'kontrola' ? 'Kontrola' : 'Výbor' ?></a></nav><?php endif ?>
-  <?php if ($inAdmin): foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $aItems = array_filter($hrefs, fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true)); if (!$aItems) { continue; } ?>
+  <?php if ($inAdmin && $demoSimple): /* ukázka: krátké menu (app/ext/ukazka_lib.php) */ ?>
+  <section class="app-group"><div class="app-list app-list-2"><?php foreach (array_intersect_key(DEMO_MENU, $adminNav) as $h => $aLabel): ?><a class="app-link" href="<?= url($h) ?>"<?= $hubActive($h) ? ' aria-current="page"' : '' ?>><?= e($aLabel) ?><?= ceka_badge($h === '/admin' ? 0 : $hubN($h), 'app-n') ?></a><?php endforeach ?></div></section>
+  <p class="demo-menu-all"><a href="<?= url('/ukazka/vse') ?>">Zobrazit všechny funkce</a></p>
+  <?php elseif ($inAdmin): if (function_exists('demo_visitor') && demo_visitor()): ?><p class="demo-menu-all"><a href="<?= url('/ukazka/zaklad') ?>">Zobrazit jen základ</a></p><?php endif; foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $aItems = array_filter($hrefs, fn($h) => isset($adminNav[$h]) && !in_array($h, ADMIN_MENU_HIDDEN, true)); if (!$aItems) { continue; } ?>
   <section class="app-group"><h3><?= e($aLabel) ?></h3><div class="app-list app-list-2"><?php foreach ($aItems as $h): ?><a class="app-link" href="<?= url($h) ?>" data-find="<?= e(ADMIN_SEARCH_WORDS[$h] ?? '') ?>"<?= $adminActive($h) ? ' aria-current="page"' : '' ?>><?= e($adminNav[$h]) ?><?= $navTag($h) ?><?= ceka_badge($adminN[$h] ?? 0, 'app-n') ?></a><?php endforeach ?></div></section>
   <?php endforeach; else: foreach ($appGroups as $group => $items): ?>
   <section class="app-group"><h3><?= $group ?></h3><div class="app-tiles"><?php foreach ($items as $h => $aLabel): $aN = $residentN[$h] ?? 0; ?><a class="app-tile" href="<?= url($h) ?>"<?= $active($h) ? ' aria-current="page"' : '' ?>><span class="app-ico"><?= icon(APP_ICONS[$h] ?? 'doc') ?></span><span><?= $aLabel ?></span><?= $aN ? '<b class="app-n">' . $aN . '</b>' : '' ?></a><?php endforeach ?></div></section>
