@@ -22,6 +22,9 @@ const LETTER_NO_EMAIL = 'zatim-bez-emailu@web-z-dopisu.invalid';
 /** Místa v dopise: odkaz končící tímto textem => co na jeho plochu web vytiskne. */
 const LETTER_SPOTS = ['/pro/KOD-QR' => 'qr', '/pro/KOD-ADRESA' => 'url', '/pro/KOD-DUM' => 'house'];
 
+/** Hodnota převodu starého webu v Kč, stejně jako v dopise: hodina práce podle ceníku (rozhodnutí provozovatele 29. 12. 2026). */
+const LETTER_MIGRATION_VALUE = 900;
+
 // ---------- Kód a adresa ----------
 
 function letter_code_new(): string

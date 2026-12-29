@@ -30,7 +30,7 @@
   </form>
   <?php endif ?>
   <p><strong>Jako poděkování <?= e(opinion_gift_text()) ?>.</strong> Začnou, jakmile si uložíte přístup.</p>
-  <p>Máte už jiný web? Jeho obsah k nám převedeme za Vás, také zdarma.</p>
+  <p>Máte už jiný web? Jeho obsah převedeme za Vás zdarma. Ušetříte hodinu naší práce za <?= money_czk(LETTER_MIGRATION_VALUE) . bez_dph() ?>.</p>
   <p class="muted">Není to Váš dům? <a href="<?= url('/registrace') ?>">Najít jiný</a><?php if ($demo && $state === 'new'): ?> · <a href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></p>
 <?php endif ?>
 </div>

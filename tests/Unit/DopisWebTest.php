@@ -170,7 +170,22 @@ final class DopisWebTest extends TestCase
         $this->assertSame('free', tenant_edition($t));
         $this->assertTrue(migration_allowed($t), 'dopis slibuje převod starého webu zdarma');
         $this->assertSame(0, migration_price($t));
+        $this->assertStringContainsString((string) LETTER_MIGRATION_VALUE . ' Kč / hod', PLATFORM_DEFAULTS['pricelist'] ?? pset('pricelist'), 'hodina práce v ceníku');
         $this->assertFalse(migration_allowed(['slug' => 'jiny-dum'] + $t), 'dům bez dopisu v edici Zdarma ne');
+    }
+    public function testHousePageRepeatsLetterOffer(): void
+    {
+        $l = $this->letter($this->batch()['Společenství vlastníků ' . $this->house . ', Brno']);
+        $page = (static function (array $l): string {
+            [$h, $state, $site, $open, $path, $demo] = [letter_house($l), 'new', null, true, letter_path($l), null];
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/dopisweb/stranka.php';
+            return str_replace("\u{a0}", ' ', (string) ob_get_clean());
+        })($l);
+        foreach (['SVJ ' . $this->house . ', Brno', 'Založit web zdarma', '3 měsíce Premium zdarma', 'hodinu naší práce za 900 Kč', 'Jana Zkušební'] as $s) {
+            $this->assertStringContainsString($s, $page);
+        }
+        $this->assertStringNotContainsString('kredit', $page);
     }
     public function testExistingSiteIsNotCreatedAgain(): void
     {
