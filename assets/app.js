@@ -488,7 +488,7 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
   };
   addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]');
-    if (!a || e.defaultPrevented || !phone.matches || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download') || a.origin !== location.origin
+    if (!a || e.defaultPrevented || a.closest('.tour-bar') || !phone.matches || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download') || a.origin !== location.origin
       || !/^https?:$/.test(a.protocol) || (a.hash && a.pathname + a.search === location.pathname + location.search) || /\/(soubor|priloha|foto|export)(\/|$)|\.[a-z0-9]{2,5}$/i.test(a.pathname)) return;
     reset();
     if (a.parentElement === bar) { was = bar.querySelector('a[aria-current]'); now = a; if (was) was.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); }
@@ -2749,11 +2749,17 @@ document.addEventListener('invalid', (e) => { const p = e.target.closest('.signu
   wait();
 })();
 
-// Průvodce ukázkou (app/ext/ukazka_lib.php): stránku posune pod pruh na místo, o kterém krok mluví.
+// Průvodce ukázkou (app/ext/ukazka_lib.php): stránka se sama neposouvá; klepnuté tlačítko hned ukáže, že se další krok otevírá.
 (() => {
-  const bar = document.querySelector('[data-tour-target]');
-  const el = bar && document.querySelector(bar.dataset.tourTarget);
-  if (!el) return;
-  const show = () => { if (window.scrollY < 5 || el.dataset.tourShown) { el.dataset.tourShown = '1'; window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 24, behavior: 'instant' }); } };
-  if (document.readyState === 'complete') show(); else window.addEventListener('load', show, { once: true });
+  const bar = document.querySelector('.tour-bar');
+  if (!bar) return;
+  const free = () => bar.querySelectorAll('[aria-busy]').forEach((a) => a.removeAttribute('aria-busy'));
+  bar.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (a.hasAttribute('aria-busy')) { e.preventDefault(); return; }
+    a.setAttribute('aria-busy', 'true');
+    setTimeout(free, 12000);
+  });
+  addEventListener('pageshow', free);
 })();

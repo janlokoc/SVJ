@@ -3508,7 +3508,7 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .grant-board > .hint { margin-bottom: 1rem; }
 
 /* ===== Ukázka pro zájemce: průvodce shromážděním a krátké menu (app/ext/ukazka_lib.php) ===== */
-.tour-bar { position: sticky; top: 0; z-index: 60; background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
+.tour-bar { position: sticky; top: 0; padding-top: env(safe-area-inset-top, 0px); z-index: 60; background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--line); box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
 .tour-bar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; padding-block: .65rem; }
 .tour-text { flex: 1 1 16rem; min-width: 0; }
 .tour-text strong { display: block; line-height: 1.35; }
@@ -3534,6 +3534,17 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 .demo-tour-card { margin-top: 1rem; }
 .demo-tour-card h2, .demo-tour-card p:last-child { margin-bottom: 0; }
 /* V průvodci jen to, o čem krok mluví: bez návodů k zapisování a tlačítek pro úpravy; na stejné stránce mimo průvodce je vše. */
+/* Krok začíná hned nahoře tím, o čem mluví: nic nad ním, nic nevyjíždí a stránka se neposouvá */
+:is(.site-header, .admin-top, .festive-lights, .festive-chain):has(~ .tour-bar[data-tour]),
+.tour-bar[data-tour] ~ * :is(.crumbs, .page-head .hint, .admin-crumbs, .admin-tabs),
+.tour-bar[data-tour="1"] ~ .admin-shell :is(.page-head .lead, .svolani-steps, .svolani form > h2, .svolani form > label:has(textarea)),
+.tour-bar[data-tour="2"] ~ main .cal-actions,
+.tour-bar[data-tour="3"] ~ .admin-shell .page-head .lead { display: none; }
+.tour-bar[data-tour] ~ * .page, .tour-bar[data-tour] ~ * .page * { animation: none !important; }
+html:has(.tour-bar[data-tour]) * { view-transition-name: none !important; }
+.tour-bar a[aria-busy] { opacity: .6; cursor: progress; }
+.tour-bar a.btn[aria-busy]::after { content: ""; width: .9em; height: .9em; margin-left: .5em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: tour-busy .8s linear infinite; }
+@keyframes tour-busy { to { rotate: 1turn; } }
 .tour-bar[data-tour="3"] ~ .admin-shell :is(#navrhy > .hint, .motion .actions, .motion-program, .motion-new, .motions ~ *),
 .tour-bar[data-tour="4"] ~ .admin-shell :is(.minutes-ai, .zu-buttons, .minutes > .no-print) { display: none; }
 @media print { .tour-bar { display: none; } }

@@ -12,12 +12,12 @@ declare(strict_types=1);
 /** Krátké menu výboru v ukázce: stránka => název. */
 const DEMO_MENU = ['/admin' => 'Přehled', '/admin/shromazdeni' => 'Shromáždění', '/admin/hlasovani' => 'Hlasování a ankety', '/admin/zavady' => 'Závady a žádosti',
     '/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/platby' => 'Platby', '/admin/uzivatele' => 'Lidé v domě'];
-/** Kroky průvodce: [pohled, cesta (%d = shromáždění), připravované|proběhlé, věta v pruhu, tlačítko dál, kam stránku posunout]. */
+/** Kroky průvodce: [pohled, cesta (%d = shromáždění), připravované|proběhlé, věta v pruhu, tlačítko dál]. */
 const DEMO_TOUR = [
-    1 => ['admin', '/admin/shromazdeni/%d/svolat/4', 'next', 'Pozvánka je napsaná z programu. Výbor ji jen pošle.', 'Co uvidí vlastník', '.text-preview'],
-    2 => ['owner', '/shromazdeni/%d', 'next', 'Vlastník odpoví jedním klepnutím. Web počítá, kolik hlasů přijde.', 'Jak to šlo minule', '.rsvp'],
-    3 => ['admin', '/admin/terminy/%d/prezence-na-miste', 'past', 'Na schůzi web sečte podíly a řekne, zda se dá hlasovat.', 'Hotový zápis', '.presence-bar'],
-    4 => ['admin', '/admin/terminy/%d/zapis', 'past', 'Účast a výsledky doplnil do zápisu web. S průběhem pomůže AI.', '', '.minutes h1'],
+    1 => ['admin', '/admin/shromazdeni/%d/svolat/4', 'next', 'Pozvánka je napsaná z programu. Výbor ji jen pošle.', 'Co uvidí vlastník'],
+    2 => ['owner', '/shromazdeni/%d', 'next', 'Vlastník odpoví jedním klepnutím. Web počítá, kolik hlasů přijde.', 'Jak to šlo minule'],
+    3 => ['admin', '/admin/terminy/%d/prezence-na-miste', 'past', 'Na schůzi web sečte podíly a řekne, zda se dá hlasovat.', 'Hotový zápis'],
+    4 => ['admin', '/admin/terminy/%d/zapis', 'past', 'Účast a výsledky doplnil do zápisu web. S průběhem pomůže AI.', ''],
 ];
 
 /** Ukázka SVJ pro zájemce – ne ukázka jiného oboru, ukázkový dům partnera ani vstup z partnerského portálu. */
@@ -48,6 +48,20 @@ function demo_tour_events(): ?array
 function demo_tour_path(int $step, array $events): string
 {
     return sprintf(DEMO_TOUR[$step][1], $events[DEMO_TOUR[$step][2]]);
+}
+/** Odkaz na krok průvodce: rovnou na jeho stránku (?ukazka=N), bez přesměrování – na telefonu ušetří celou jednu cestu na server. */
+function demo_tour_link(int $step): string
+{
+    $ev = demo_tour_events();
+    return url($ev && isset(DEMO_TOUR[$step]) ? demo_tour_path($step, $ev) . '?ukazka=' . $step : '/ukazka/' . $step);
+}
+/** Počty průchodů pro Statistiky: začátek a konec průvodce, obnovení téže stránky se nepočítá. */
+function demo_tour_count(int $step): void
+{
+    $stat = [1 => 'ukazka:pruvodce', 4 => 'ukazka:pruvodce-konec'][$step] ?? '';
+    if ($stat !== '' && (int) ($_SESSION['demo_tour'] ?? 0) !== $step && function_exists('signup_stat')) {
+        signup_stat($stat);
+    }
 }
 /** Pruh průvodce na stránce $path: [krok, je na své stránce?], nebo null, když průvodce neběží. Krok určuje stránka, aby fungovalo i Zpět v prohlížeči. */
 function demo_tour_now(string $path): ?array

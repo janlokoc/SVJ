@@ -229,10 +229,10 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
 
 <?php $tour = function_exists('demo_tour_now') ? demo_tour_now($path) : null; ?>
 <?php if ($tour): [$tourN, $tourHere] = $tour; $tourStep = DEMO_TOUR[$tourN]; /* průvodce shromážděním místo lišty ukázky */ ?>
-<div class="tour-bar" role="region" aria-label="Průvodce shromážděním" translate="no"<?= $tourHere ? ' data-tour="' . $tourN . '"' : '' ?><?= $tourHere && $tourStep[5] !== '' ? ' data-tour-target="' . e($tourStep[5]) . '"' : '' ?>><div class="wrap">
+<div class="tour-bar" role="region" aria-label="Průvodce shromážděním" translate="no"<?= $tourHere ? ' data-tour="' . $tourN . '"' : '' ?>><div class="wrap">
   <div class="tour-text"><p class="tour-steps" role="img" aria-label="Krok <?= $tourN ?> ze <?= count(DEMO_TOUR) ?>"><?php foreach (array_keys(DEMO_TOUR) as $tn): ?><i<?= $tn <= $tourN ? ' class="is-done"' : '' ?>></i><?php endforeach ?></p>
     <strong><?= $tourHere ? $tourN . '. ' . e($tourStep[3]) : 'Shromáždění jste si zatím odložili.' ?></strong></div>
-  <div class="tour-actions"><?php if (!$tourHere): ?><a class="btn btn-small" href="<?= url('/ukazka/' . $tourN) ?>">Zpět ke kroku <?= $tourN ?></a><?php elseif ($tourStep[4] !== ''): ?><a class="btn btn-small" href="<?= url('/ukazka/' . ($tourN + 1)) ?>"><?= e($tourStep[4]) ?></a><?php elseif (shop_shown()): ?><a class="btn btn-small" href="<?= e(platform_url('/registrace' . (preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''))) ?>">Založit vlastní web</a><?php endif ?>
+  <div class="tour-actions"><?php if (!$tourHere): ?><a class="btn btn-small" href="<?= e(demo_tour_link($tourN)) ?>">Zpět ke kroku <?= $tourN ?></a><?php elseif ($tourStep[4] !== ''): ?><a class="btn btn-small" href="<?= e(demo_tour_link($tourN + 1)) ?>"><?= e($tourStep[4]) ?></a><?php elseif (shop_shown()): ?><a class="btn btn-small" href="<?= e(platform_url('/registrace' . (preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''))) ?>">Založit vlastní web</a><?php endif ?>
     <a class="tour-end" href="<?= url('/ukazka/konec') ?>"><?= $tourHere && $tourStep[4] === '' ? 'Rozhlédnout se' : 'Ukončit' ?></a></div>
 </div></div>
 <?php elseif (!empty($GLOBALS['DEMO'])): ?>

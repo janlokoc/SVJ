@@ -115,7 +115,8 @@ $action = $id ? url($base . $step) : url('/admin/shromazdeni/svolat') . ($_GET ?
     <?php if ($sentBefore): ?><p class="flash flash-info">Pozvánka už odešla <?= e(cz_date(substr((string) $sentBefore[0]['sent_at'], 0, 10))) ?> (<?= (int) $sentBefore[0]['sent_count'] ?> příjemců). Opětovným odesláním ji dostanou všichni znovu.</p><?php endif ?>
     <p><strong>Předmět:</strong> <?= e($subject) ?></p>
     <label>Text pozvánky <textarea name="body" rows="16" maxlength="20000" required><?= e($body) ?></textarea></label>
-    <div class="text-preview" data-preview-for="body" hidden><p class="h-small">Náhled – takhle pozvánku uvidí vlastníci</p><div class="prose" aria-live="polite"></div></div>
+    <?php $tourPreview = function_exists('demo_tour_now') && !empty($_SESSION['demo_tour']) && demo_visitor();   /* průvodce ukázkou: náhled hned ze serveru, stránka pak neposkočí */ ?>
+    <div class="text-preview" data-preview-for="body"<?= $tourPreview ? '' : ' hidden' ?>><p class="h-small">Náhled – takhle pozvánku uvidí vlastníci</p><div class="prose" aria-live="polite"><?= $tourPreview ? format_text($body) : '' ?></div></div>
     <?php $aiTarget = 'textarea[name=body]'; $aiTasks = ['invite', 'polish']; require __DIR__ . '/../../admin/_ai.php'; ?>
     <div class="svolani-check">
       <p class="h-small">Co pozvánka musí obsahovat (§ 249 odst. 1 občanského zákoníku, pro společenství přiměřeně podle § 1221)</p>
