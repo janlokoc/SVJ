@@ -241,16 +241,18 @@ if ($PATH === '/') {
     if (!$showDemo) {
         $tenants = array_values(array_filter($tenants, fn($x) => empty($x['demo'])));
     }
+    $total = count($tenants);
+    $list = domy_seznam($tenants, $_GET);   // výběr, hledání a stránkování; databáze domů se otevřou jen pro zobrazené řádky
+    $tenants = $list['rows'];
     foreach ($tenants as &$t) {
         $t['stats'] = tenant_stats($t['slug']);
-        $t['billing_state'] = billing_state($t);
         $t['trials'] = (int) pq('SELECT COUNT(*) FROM feature_trials WHERE tenant = ? AND ends >= ?', [$t['slug'], date('Y-m-d')])->fetchColumn();
         $t['delete_on'] = tenant_delete_date($t);
         $t['ai_used'] = (int) ($t['stats']['ai_used'] ?? 0);
         $t['last_notice'] = pq('SELECT * FROM tenant_notices WHERE tenant = ? ORDER BY id DESC LIMIT 1', [$t['slug']])->fetch() ?: null;
     }
     unset($t);
-    render('platform/dashboard', ['title' => 'Weby domů', 'tenants' => $tenants, 'hasDemo' => (bool) demo_tenant(), 'showDemo' => $showDemo, 'demoCount' => $demoCount]);
+    render('platform/dashboard', ['title' => 'Weby domů', 'tenants' => $tenants, 'hasDemo' => (bool) demo_tenant(), 'showDemo' => $showDemo, 'demoCount' => $demoCount, 'list' => $list, 'total' => $total]);
     exit;
 }
 if ($PATH === '/ares' && $METHOD === 'GET') {
@@ -689,7 +691,7 @@ if ($PATH === '/platby' || preg_match('~^/platby/(\d+)/(potvrdit|zrusit)$~', $PA
         redirect('/platby');
     }
     render('platform/payments', ['title' => 'Platby a faktury', 'canReset' => payments_reset_allowed(), 'rows' => pq("SELECT p.*, t.name AS tenant_name, pa.name AS partner_name FROM payments p LEFT JOIN tenants t ON t.slug = p.tenant LEFT JOIN partners pa ON pa.id = p.partner_id AND p.partner_id > 0
-        ORDER BY CASE p.status WHEN 'claimed' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, p.id DESC LIMIT 500")->fetchAll()]);
+        ORDER BY CASE p.status WHEN 'claimed' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END, p.id DESC")->fetchAll()]);
     exit;
 }
 // Nastavení služby (Provoz) a Ceník a edice (Obchod a peníze): každá část má vlastní formulář a ukládá jen svoje klíče
@@ -948,12 +950,12 @@ if ($PATH === '/zaznamy') {
 }
 // ---------- Partneři (správcovské firmy) ----------
 if ($PATH === '/vyuziti') {
+    $tenants = pq("SELECT * FROM tenants WHERE active = 1 AND demo = 0 ORDER BY name")->fetchAll();
+    $facts = tenant_facts(array_column($tenants, 'slug'));   // souhrn starý nejvýš den (app/ext/domy_lib.php)
     $rows = [];
-    foreach (pq("SELECT * FROM tenants WHERE active = 1 AND demo = 0 ORDER BY name")->fetchAll() as $t) {
-        try {
-            $rows[] = ['t' => $t, 'use' => tenant_usage($t['slug']), 'edition' => billing_state($t)['edition']];
-        } catch (Throwable $e) {
-            error_log('SVJ konzole, využití ' . $t['slug'] . ': ' . $e->getMessage());
+    foreach ($tenants as $t) {
+        if (isset($facts[$t['slug']]['use'])) {
+            $rows[] = ['t' => $t, 'use' => $facts[$t['slug']]['use'] + array_fill_keys(array_keys(USAGE_FEATURES), false), 'edition' => billing_state($t)['edition']];
         }
     }
     render('platform/usage', ['title' => 'Statistiky: využití funkcí', 'rows' => $rows]);

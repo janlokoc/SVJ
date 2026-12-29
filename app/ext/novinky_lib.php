@@ -171,6 +171,14 @@ function maintenance_bar(): string
 
 // ---------- Probíhající online shromáždění (do produkce se nenasazuje) ----------
 
+/** Poznamená, že se v tomto domě dnes někdo připojil ke shromáždění online – konzole pak nemusí otevírat databáze všech domů. */
+function meeting_live_mark(): void
+{
+    if (TENANT !== '') {
+        @mkdir(ROOT_STORAGE . '/live', 0700, true);
+        @touch(ROOT_STORAGE . '/live/' . TENANT);
+    }
+}
 /** Probíhá teď v některém domě online nebo hybridní shromáždění (někdo je připojený)? Jen ano/ne, bez údajů domu. */
 function meeting_live_anywhere(): bool
 {
@@ -178,7 +186,15 @@ function meeting_live_anywhere(): bool
         return false;
     }
     $today = date('Y-m-d');
-    foreach (pq('SELECT slug FROM tenants')->fetchAll(PDO::FETCH_COLUMN) as $slug) {
+    foreach (glob(ROOT_STORAGE . '/live/*') ?: [] as $file) {   // jen domy, kde se dnes někdo připojil (meeting_live_mark)
+        $slug = basename($file);
+        if (date('Y-m-d', (int) @filemtime($file)) !== $today) {
+            @unlink($file);
+            continue;
+        }
+        if (!tenant_row($slug)) {
+            continue;
+        }
         try {
             $pdo = tenant_pdo((string) $slug);
             if (!db_has_table($pdo, 'hybrid_attendance')) {

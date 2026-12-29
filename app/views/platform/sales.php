@@ -7,13 +7,7 @@ $steps = ['kontakt' => ['Ozvali se', 'ručně zapsané kontakty'], 'ukazka' => [
     'oznameno' => ['Oznámili web', 'poslali sousedům první e-mail'], 'zaplaceno' => ['Zaplatili', 'připsaná platba za edici']];
 $lf = $leadForm + ['house' => '', 'contact' => '', 'source' => 'skupina', 'stage' => 'kontakt', 'tenant' => '', 'note' => ''];
 $tf = $tForm + ['text' => '', 'who' => '', 'house' => '', 'consent' => '', 'visible' => '', 'sort' => 0];
-$houseOptions = function (string $sel) use ($houses): string {
-    $o = '<option value="">—</option>';
-    foreach ($houses as $h) {
-        $o .= '<option value="' . e($h['slug']) . '"' . ($h['slug'] === $sel ? ' selected' : '') . '>' . e($h['name']) . '</option>';
-    }
-    return $o;
-};
+$list = stranka($houses, (int) ($_GET['strana'] ?? 1));
 $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<option value="' . e($v) . '"' . ($v === $sel ? ' selected' : '') . '>' . e($l) . '</option>', array_keys($list), $list));
 ?>
 <div class="wrap page">
@@ -42,6 +36,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
     <h2>Kontakty</h2>
     <p class="muted">Kdo se ozval ze skupin, z fóra nebo na doporučení. Zapisujte jen to, co potřebujete k domluvě – jméno a e-mail nebo telefon kontaktu, nic víc.</p>
     <?php if ($leads): ?>
+    <datalist id="weby-domu"><?php foreach ($houses as $h): ?><option value="<?= e($h['slug']) ?>"><?= e($h['name']) ?></option><?php endforeach ?></datalist>
     <table class="table"><thead><tr><th>Dům</th><th>Odkud</th><th>Stav</th><th>Web</th><th>Naposledy</th><th></th></tr></thead><tbody>
       <?php foreach ($leads as $l): ?><tr>
         <td data-label="Dům"><strong><?= e($l['house']) ?></strong><?= $l['contact'] !== '' ? '<br><small class="muted">' . e($l['contact']) . '</small>' : '' ?><?= $l['note'] !== '' ? '<br><small>' . e($l['note']) . '</small>' : '' ?></td>
@@ -56,7 +51,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
             <div class="form-row"><label>Odkud <select name="source"><?= $opts(SALES_SOURCES, $l['source']) ?></select></label>
               <label>Stav <select name="stage"><?= $opts(SALES_STAGES, $l['stage']) ?></select></label></div>
             <label class="check"><input type="checkbox" name="demo_done" value="1"<?= $l['demo_done'] ? ' checked' : '' ?>> Ukázka proběhla</label>
-            <label>Založený web <select name="tenant"><?= $houseOptions($l['tenant']) ?></select></label>
+            <label>Založený web (adresa) <input type="text" name="tenant" value="<?= e($l['tenant']) ?>" list="weby-domu" autocomplete="off" placeholder="začněte psát název"></label>
             <label>Poznámka <textarea name="note" rows="2"><?= e($l['note']) ?></textarea></label>
             <button class="btn btn-small" type="submit">Uložit</button></form>
           <form method="post" onsubmit="return confirm('Smazat kontakt?')"><?= csrf_field() ?><input type="hidden" name="action" value="lead_delete"><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Smazat</button></form>
@@ -76,8 +71,8 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
     <h2>Weby domů</h2>
     <p class="muted">Všechny založené weby kromě ukázek. „Známý“ označte u domů, které Vás znají osobně – do cíle se nepočítají.</p>
     <?php if ($houses): ?>
-    <table class="table"><thead><tr><th>Dům</th><th>Založeno</th><th>Edice</th><th>Oznámeno</th><th>Zaplaceno</th><th>Známý</th><th>Zakládající</th></tr></thead><tbody>
-      <?php foreach ($houses as $h): ?><tr<?= $h['active'] ? '' : ' class="is-off"' ?>>
+    <table class="table"<?= $list['pages'] > 1 ? ' data-no-tools' : '' ?>><thead><tr><th>Dům</th><th>Založeno</th><th>Edice</th><th>Oznámeno</th><th>Zaplaceno</th><th>Známý</th><th>Zakládající</th></tr></thead><tbody>
+      <?php foreach ($list['rows'] as $h): ?><tr<?= $h['active'] ? '' : ' class="is-off"' ?>>
         <td data-label="Dům"><a href="<?= url('/svj/' . $h['slug']) ?>"><strong><?= e($h['name']) ?></strong></a></td>
         <td data-label="Založeno"><?= cz_date(substr($h['created_at'], 0, 10)) ?></td>
         <td data-label="Edice"><?= e(EDITIONS[$h['edition']] ?? $h['edition']) ?></td>
@@ -89,6 +84,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
           <input type="hidden" name="founding" value="<?= $h['founding'] !== '' ? '' : '1' ?>"><button class="btn btn-small<?= $h['founding'] !== '' ? '' : ' btn-ghost' ?>" type="submit"><?= $h['founding'] !== '' ? 'Ano, od ' . cz_date($h['founding']) : 'Označit' ?></button></form></td>
       </tr><?php endforeach ?>
     </tbody></table>
+    <?= strankovani($list, '/obchod', [], '#domy') ?>
     <?php else: ?><p class="empty">Zatím žádný web.</p><?php endif ?>
   </section>
 

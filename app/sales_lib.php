@@ -117,9 +117,12 @@ function sales_tenant_paid(string $slug): bool
 function sales_houses(): array
 {
     $rows = [];
-    foreach (pq('SELECT * FROM tenants WHERE demo = 0 ORDER BY created_at DESC')->fetchAll() as $t) {
+    $tenants = pq('SELECT * FROM tenants WHERE demo = 0 ORDER BY created_at DESC')->fetchAll();
+    $facts = tenant_facts(array_column($tenants, 'slug'));
+    $paid = array_flip(pq("SELECT DISTINCT tenant FROM payments WHERE status = 'paid' AND kind = 'service' AND amount > 0")->fetchAll(PDO::FETCH_COLUMN));
+    foreach ($tenants as $t) {
         $rows[] = ['slug' => $t['slug'], 'name' => $t['name'], 'created_at' => (string) $t['created_at'], 'active' => (int) $t['active'], 'known' => (int) $t['known'],
-            'founding' => (string) $t['founding'], 'edition' => billing_state($t)['edition'], 'launched' => sales_tenant_launched($t['slug']), 'paid' => sales_tenant_paid($t['slug'])];
+            'founding' => (string) $t['founding'], 'edition' => billing_state($t)['edition'], 'launched' => !empty($facts[$t['slug']]['launched']), 'paid' => isset($paid[$t['slug']])];
     }
     return $rows;
 }

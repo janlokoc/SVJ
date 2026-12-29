@@ -28,6 +28,7 @@
         'areas' => array_combine(array_keys(CONSOLE_AREAS), array_map(fn($ak) => [CONSOLE_AREAS[$ak][0], CONSOLE_AREAS[$ak][1], array_map(fn($i) => [$i[0], $i[1], $i[3] !== '' ? (int) ($counts[$i[3]] ?? 0) : 0], CONSOLE_AREAS[$ak][2]), $areaSum($ak)], array_keys(CONSOLE_AREAS)))];
     [$content, $pageCreate] = page_create($content);
     $pro['create'] = CONSOLE_CREATE;
+    $pro['find'] = ['/', 'Najít dům nebo stránku', 'Název domu, e-mail nebo stránka'];
     $content = pro_area_pick($content, $pro);
 ?>
 <header class="admin-top">
@@ -37,12 +38,13 @@
       <svg class="brand-mark" viewBox="0 0 44 32" aria-hidden="true"><rect x="1" y="9" width="9" height="22" rx="1.5"/><rect x="12" y="3" width="9" height="28" rx="1.5"/><rect x="23" y="9" width="9" height="22" rx="1.5"/><rect x="34" y="3" width="9" height="28" rx="1.5"/></svg>
       <span><strong><?= e(pset('service_name') !== '' ? pset('service_name') : 'Platforma SVJ') ?></strong><small>Konzole provozovatele</small></span>
     </a>
+    <form class="top-hledat" method="get" action="<?= url('/') ?>" role="search"><input type="search" name="hledat" maxlength="100" placeholder="Najít dům" aria-label="Najít dům"></form>
     <nav class="admin-top-links" aria-label="Konzole – účet">
       <a href="<?= e(platform_url('/')) ?>"><?= icon('home') ?><span>Web služby</span></a>
       <a class="admin-top-user" href="<?= url('/ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($super['name']) ?><small>hlavní správce</small></span></a>
       <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost admin-logout" type="submit" title="Odhlásit"><?= icon('logout') ?><span>Odhlásit</span></button></form>
     </nav>
-    <button class="app-set app-search" type="button" popovertarget="app-hledat" aria-label="Najít stránku" title="Najít stránku"><?= icon('search') ?></button>
+    <button class="app-set app-search" type="button" popovertarget="app-hledat" aria-label="Najít dům nebo stránku" title="Najít dům nebo stránku"><?= icon('search') ?></button>
     <button class="app-set" type="button" popovertarget="app-nastaveni" aria-label="Nastavení" title="Nastavení"><?= icon('gear') ?></button>
   </div>
 </header>

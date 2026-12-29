@@ -2,10 +2,17 @@
   <header class="page-head"><h1>Platby a faktury</h1></header>
   <p class="lead">Výzva k platbě vznikne, když si dům něco objedná, nebo sama před koncem zaplaceného roku. Objednávku i nahlášenou platbu Vám pošleme e-mailem. Po připsání platby na účet ji tady podle variabilního symbolu potvrďte – předplatné se tím prodlouží a vystaví se faktura. Zálohovou fakturu, fakturu i opravný doklad otevřete ve sloupci Doklad.</p>
   <?php if (!$rows): ?><p class="empty">Zatím tu nejsou žádné platby.</p><?php else: ?>
-  <label class="table-filter">Hledat <input type="search" data-filter="#payments tbody" data-filter-rows="tr" placeholder="Variabilní symbol, číslo faktury nebo název…"></label>
-  <table class="table" id="payments">
+  <?php $q = is_string($_GET['hledat'] ?? null) ? mb_substr(trim($_GET['hledat']), 0, 100) : '';
+    $found = $q === '' ? $rows : array_filter($rows, fn($p) => hledat_ok($q, (string) $p['vs'], (string) $p['invoice_no'], (string) ($p['storno_no'] ?? ''), (string) $p['tenant_name'], (string) $p['tenant'], (string) ($p['partner_name'] ?? '')));
+    $list = stranka($found, (int) ($_GET['strana'] ?? 1)); ?>
+  <form class="domy-hledat" method="get" action="<?= url('/platby') ?>" role="search">
+    <label>Hledat <input type="search" name="hledat" value="<?= e($q) ?>" maxlength="100" placeholder="Variabilní symbol, číslo faktury nebo název"></label>
+    <button class="btn" type="submit">Hledat</button>
+  </form>
+  <?php if (!$list['total']): ?><p class="empty">Nic neodpovídá. <a href="<?= url('/platby') ?>">Zobrazit všechny platby</a></p><?php endif ?>
+  <table class="table" id="payments"<?= $list['pages'] > 1 ? ' data-no-tools' : '' ?>>
     <thead><tr><th>Var. symbol</th><th>Dům</th><th>Částka</th><th>Období</th><th>Stav</th><th>Vytvořeno</th><th>Doklad</th></tr></thead>
-    <tbody><?php foreach ($rows as $p): $open = in_array($p['status'], ['pending', 'claimed'], true); ?>
+    <tbody><?php foreach ($list['rows'] as $p): $open = in_array($p['status'], ['pending', 'claimed'], true); ?>
       <tr<?= $p['status'] === 'cancelled' ? ' class="is-off"' : '' ?>>
         <td data-label="Var. symbol"><code><?= e($p['vs']) ?></code></td>
         <td data-label="Dům"><?php if (!empty($p['partner_name'])): ?><a href="<?= url('/partneri/' . (int) $p['partner_id']) ?>"><?= e($p['partner_name']) ?></a> <small class="muted">(správce, <?= count(partner_lines($p)) ?> domů)</small><?php elseif ($p['tenant_name']): ?><a href="<?= url('/svj/' . $p['tenant']) ?>"><?= e($p['tenant_name']) ?></a><?php else: ?><?= e($p['tenant']) ?> <small class="muted">(smazáno)</small><?php endif ?></td>
@@ -26,6 +33,7 @@
       </tr>
     <?php endforeach ?></tbody>
   </table>
+  <?= strankovani($list, '/platby', ['hledat' => $q]) ?>
   <?php if (!empty($canReset)): ?>
   <details class="card" id="smazat-stare"><summary><strong>Smazat staré platby a číslovat od začátku</strong></summary>
     <p>Všechny platby v seznamu jsou zrušené nebo stornované. Smažou se i s doklady (celkem <?= count($rows) ?>) a další platba i faktura dostane číslo od 1. Webů domů se to netýká.</p>

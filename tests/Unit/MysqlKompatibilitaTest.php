@@ -98,6 +98,7 @@ final class MysqlKompatibilitaTest extends TestCase
     {
         hybrid_ready();
         q("INSERT INTO hybrid_attendance (event_id, unit_id, user_id, joined_at, left_at, ip, verified) VALUES (999001, 1, 1, ?, '', '127.0.0.1', '')", [date('Y-m-d H:i:s')]);
+        meeting_live_mark();
         try {
             $this->assertTrue(meeting_live_anywhere());
         } finally {

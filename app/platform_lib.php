@@ -561,11 +561,23 @@ function tenant_storage(string $slug): string
 {
     return ROOT_STORAGE . '/tenants/' . $slug;
 }
-/** Otevře databázi společenství z konzole platformy (založí ji, pokud ještě neexistuje). */
+/** Kolik databází domů drží jeden požadavek otevřených. Hosting dovolí 40 spojení a server běžně 1 024 souborů na proces. */
+const TENANT_PDO_KEEP = 20;
+/**
+ * Otevře databázi společenství z konzole platformy (založí ji, pokud ještě neexistuje). Procházení všech domů (přihlášení na webu
+ * služby, konzole, plánovač) nejstarší spojení zavírá – jinak by od určitého počtu domů další nešly otevřít.
+ */
 function tenant_pdo(string $slug): SvjPdo
 {
     static $open = [];
-    return $open[$slug] ??= open_database(tenant_storage($slug), $slug);
+    if (!isset($open[$slug])) {
+        $pdo = open_database(tenant_storage($slug), $slug);
+        if (count($open) >= TENANT_PDO_KEEP) {
+            unset($open[array_key_first($open)]);
+        }
+        $open[$slug] = $pdo;
+    }
+    return $open[$slug];
 }
 /** Které funkce společenství používá (pro přehled Využití v konzoli): klíč => [název, SQL vracející > 0, když se používá]. */
 const USAGE_FEATURES = [
@@ -1441,6 +1453,8 @@ function platform_setup_code(): string
 /** Smaže složku společenství včetně obsahu (jen uvnitř storage/tenants). */
 function tenant_delete_storage(string $slug): void
 {
+    tenant_facts_ready();
+    pq('DELETE FROM tenant_facts WHERE slug = ?', [$slug]);
     $dir = realpath(tenant_storage($slug));
     $root = realpath(ROOT_STORAGE . '/tenants');
     if (!$dir || !$root || !str_starts_with($dir, $root . DIRECTORY_SEPARATOR)) {
@@ -2207,6 +2221,7 @@ function platform_daily(): void
     if (function_exists('posta_daily')) {
         posta_daily();   // dokončení potvrzených dopisů výborům (app/ext/posta_lib.php)
     }
+    sessions_sweep(ROOT_STORAGE . '/platform-sessions');
 }
 
 /** Denně: upozornění na konec předplatného a 14 dní předem faktura na další rok, když se předplatné prodlužuje (billing_renewal()). */

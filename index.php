@@ -159,7 +159,7 @@ ini_set('session.gc_maxlifetime', (string) SESSION_LIMIT);
 // Přihlášení se ukládají do složky daného společenství (ne do společné složky serveru): relace jednoho webu na jiném vůbec neexistuje.
 $sessionDir = ($IS_PLATFORM ? ROOT_STORAGE . '/platform-sessions' : STORAGE_DIR . '/sessions');
 if (!is_dir($sessionDir)) {
-    mkdir($sessionDir, 0700, true);
+    @mkdir($sessionDir, 0700, true);
 }
 session_save_path($sessionDir);
 ini_set('session.gc_probability', '1');

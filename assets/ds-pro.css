@@ -176,3 +176,15 @@
 .pro-shell .auth-card .card-soft h2 { font-size: 1.15rem; }
 .pro-shell .auth-card details { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .pro-shell .auth-card details > summary { cursor: pointer; font-weight: 600; }
+
+/* Konzole při stovkách domů (12/2026): hledání domu v horní liště, výběr a stránkování seznamů. */
+.pro-shell .top-hledat { margin: 0; flex: 0 1 15rem; }
+.pro-shell .top-hledat input { width: 100%; min-height: 2.3rem; padding: .35rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; }
+.pro-shell .domy-hledat { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; }
+.pro-shell .domy-hledat label { display: grid; gap: .3rem; font-weight: 500; font-size: .92rem; }
+.pro-shell .domy-hledat label:first-child { flex: 1 1 18rem; max-width: 420px; }
+.pro-shell .strankovani { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 1rem 0 1.5rem; }
+@media (max-width: 1000px) { .pro-shell .top-hledat { display: none; } }
+.pro-shell .misto-sum .usage-bar { grid-template-columns: 8rem 1fr max-content; }
+.pro-shell .misto-sum strong { white-space: nowrap; }
+@media (max-width: 600px) { .pro-shell .misto-sum .usage-bar { grid-template-columns: 1fr max-content; } }

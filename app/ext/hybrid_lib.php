@@ -357,6 +357,7 @@ function hybrid_join(int $eventId, array $user, string $verified = 'login', ?str
     }
     $joined = array_merge($joined, grant_join($eventId, $user, $verified, $ip));   // zastoupené jednotky
     if ($joined) {
+        meeting_live_mark();
         // Během shromáždění online web vlastníka neodhlásí pro nečinnost (do konce dne konání; index.php).
         $_SESSION['meeting_live'] = strtotime(date('Y-m-d 23:59:59'));
     }
