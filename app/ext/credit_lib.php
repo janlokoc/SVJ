@@ -23,7 +23,7 @@ declare(strict_types=1);
  */
 
 const CREDIT_KINDS = ['topup' => 'Dobití', 'sms' => 'SMS zprávy', 'exekuce' => 'Lustrace exekucí', 'bankid' => 'Hlasování s ověřením přes Bank iD', 'online' => 'Shromáždění online',
-    'ai' => 'AI', 'katastr' => 'Kontrola katastru', 'vote' => 'Jednorázové hlasování', 'dopis' => 'Dopisy poštou', 'bonus' => 'Odměna za doporučení',
+    'ai' => 'AI', 'katastr' => 'Kontrola katastru', 'vote' => 'Jednorázové hlasování', 'dopis' => 'Dopisy poštou', 'bonus' => 'Odměna za doporučení', 'gift' => 'Dárek k novému webu',
     'refund' => 'Vrácení zůstatku', 'fix' => 'Oprava', 'expire' => 'Propadnutí po době platnosti', 'migrate' => 'Převod dosavadního SMS kreditu'];
 /** Služby, které čerpají kredit (souhrn spotřeby). */
 const CREDIT_SERVICES = ['sms', 'exekuce', 'bankid', 'online', 'ai', 'katastr', 'vote', 'dopis'];
@@ -145,12 +145,12 @@ function credit_tx(callable $fn): mixed
     }
 }
 /**
- * Připíše kredit jako novou šarži (platí credit_valid_months měsíců). $kind: topup, migrate, fix.
+ * Připíše kredit jako novou šarži (platí credit_valid_months měsíců). $kind: topup, migrate, fix, bonus, gift.
  * Vrací id pohybu, nebo null (neplatná částka / dům neexistuje).
  */
 function credit_add(string $tenant, int $amountH, string $kind, string $note = '', string $by = ''): ?int
 {
-    if ($amountH <= 0 || !in_array($kind, ['topup', 'migrate', 'fix', 'bonus'], true) || !tenant_row($tenant)) {
+    if ($amountH <= 0 || !in_array($kind, ['topup', 'migrate', 'fix', 'bonus', 'gift'], true) || !tenant_row($tenant)) {
         return null;
     }
     $months = max(1, credit_setting('credit_valid_months'));

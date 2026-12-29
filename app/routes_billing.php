@@ -15,6 +15,9 @@ $route('GET', '/vitejte/([a-f0-9]{64})', function (string $token) {
     login_user($admin);
     q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$admin['id']]);
     audit('login', $admin['email'] . ' (první přihlášení po registraci)');
+    if (letter_unclaimed()) {   // web z dopisu: nejdřív ho ukázat
+        redirect('/');
+    }
     redirect('/admin/start');
 });
 
@@ -36,7 +39,7 @@ $route('GET', '/overit-email/([a-f0-9]{64})', function (string $token) {
 $route('POST', '/overit-email/znovu', function () {
     $u = require_admin();
     $pending = explode('|', setting('verify_pending') . '|');
-    if ($pending[0] === '' || !empty($_SESSION['prep'])) {   // při přípravě za výbor odkaz posílá konzole (Hotovo – poslat odkaz)
+    if (letter_unclaimed() || $pending[0] === '' || !empty($_SESSION['prep'])) {   // při přípravě za výbor odkaz posílá konzole (Hotovo – poslat odkaz)
         redirect('/admin');
     }
     $email = filter_var($pending[1], FILTER_VALIDATE_EMAIL) ? $pending[1] : $u['email'];

@@ -2231,7 +2231,7 @@ function mail_recipients(string $audience): array
 function send_mail(string $to, string $subject, string $text, ?string $html = null, ?string $from = null, ?string $fromName = null, ?string $replyTo = null): bool
 {
     $from ??= setting('mail_from');
-    if (!filter_var($from, FILTER_VALIDATE_EMAIL) || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($from, FILTER_VALIDATE_EMAIL) || !filter_var($to, FILTER_VALIDATE_EMAIL) || $to === LETTER_NO_EMAIL) {   // web z dopisu, který ještě nikdo nepřevzal
         return false;
     }
     $logTo = $to;
