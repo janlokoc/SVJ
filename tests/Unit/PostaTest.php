@@ -58,7 +58,7 @@ final class PostaTest extends TestCase
     {
         [$err, $rows] = posta_parse_csv(self::CSV);
         $this->assertSame(['', 2], [$err, count($rows)]);
-        $this->assertSame(['company' => 'Společenství vlastníků Zahradní 12', 'name' => 'Výbor společenství', 'street' => 'Zahradní 12', 'zip' => '60200', 'city' => 'Brno', 'ico' => '', 'problem' => ''], $rows[0]);
+        $this->assertSame(['company' => 'Společenství vlastníků Zahradní 12', 'name' => 'Výbor společenství', 'street' => 'Zahradní 12', 'zip' => '60200', 'city' => 'Brno', 'ico' => '', 'greeting' => '', 'problem' => ''], $rows[0]);
         $this->assertSame('SVJ Zahradní 12, 14, 16, Brno', posta_company('Společenství vlastníků jednotek domu Zahradní 12, 14, 16, Brno'));
         $this->assertSame('SVJ Zahradní 910/15, Brno-Střed', posta_company('Společenství vlastníků pro dům Zahradní 910/15, Brno-Střed'));
         $this->assertStringContainsString('sloupců', posta_parse_csv("a;b\n1;2\n")[0]);

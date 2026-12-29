@@ -55,15 +55,15 @@ final class DopisWebTest extends TestCase
     {
         $uri = fn(string $u, string $r) => "<</Type /Annot\n/Subtype /Link\n/Rect [$r]\n/A <</Type /Action\n/S /URI\n/URI (https://spolecnyweb.cz$u)>>>>\n";
         $obj = [1 => "<</Type /Catalog\n/Pages 2 0 R>>\n", "<</Type /Pages\n/Count 1\n/Kids [3 0 R]>>\n",
-            "<</Type /Page\n/Resources <</ProcSet [/PDF]>>\n/MediaBox [0 0 595 842]\n/Annots [5 0 R 6 0 R 7 0 R]\n/Contents 4 0 R\n/Parent 2 0 R>>\n",
-            "<</Length 8>> stream\n1 0 0 rg\nendstream\n", $uri('/pro/KOD-QR', '400 300 500 400'), $uri('/pro/KOD-ADRESA', '57 250 390 265'), $uri('/pro/KOD-DUM', '57 700 400 715')];
+            "<</Type /Page\n/Resources <</ProcSet [/PDF]>>\n/MediaBox [0 0 595 842]\n/Annots [5 0 R 6 0 R 7 0 R 8 0 R 9 0 R]\n/Contents 4 0 R\n/Parent 2 0 R>>\n",
+            "<</Length 8>> stream\n1 0 0 rg\nendstream\n", $uri('/pro/KOD-QR', '400 300 500 400'), $uri('/pro/KOD-ADRESA', '57 250 390 265'), $uri('/pro/KOD-DUM', '57 700 400 715'), $uri('/pro/KOD-OSOBA', '57 680 400 695'), $uri('/pro/KOD-OSLOVENI', '57 600 450 616')];
         $pdf = "%PDF-1.4\n";
         $x = '';
         foreach ($obj as $i => $o) {
             $x .= sprintf("%010d 00000 n \n", strlen($pdf));
             $pdf .= "$i 0 obj\n{$o}endobj\n";
         }
-        return $pdf . "xref\n0 8\n0000000000 65535 f \n{$x}trailer\n<</Size 8\n/Root 1 0 R>>\nstartxref\n" . strlen($pdf) . "\n%%EOF\n";
+        return $pdf . "xref\n0 10\n0000000000 65535 f \n{$x}trailer\n<</Size 10\n/Root 1 0 R>>\nstartxref\n" . strlen($pdf) . "\n%%EOF\n";
     }
     private function batch(bool $confirm = true): array
     {
@@ -113,10 +113,10 @@ final class DopisWebTest extends TestCase
     {
         $this->assertTrue(letter_personal(self::template()));
         $this->assertFalse(letter_personal(dopis_letter_pdf('Dopis', 'Text')->output()));
-        $pdf = letter_stamp(self::template(), 'https://spolecnyweb.cz/pro/zkusebni-99-abcdef', 'Společenství Žižkova 1');
+        $pdf = letter_stamp(self::template(), 'https://spolecnyweb.cz/pro/zkusebni-99-abcdef', ['house' => 'Společenství Žižkova 1']);
         $this->assertSame([1, ''], [dopis_pdf_pages($pdf), dopis_pdf_error($pdf)]);
         $this->assertStringNotContainsString('KOD-', $pdf, 'v dopise nezůstane odkaz ze šablony');
-        $this->assertSame(3, substr_count($pdf, '(https://spolecnyweb.cz/pro/zkusebni-99-abcdef)'));
+        $this->assertSame(5, substr_count($pdf, '(https://spolecnyweb.cz/pro/zkusebni-99-abcdef)'));
         [$obj] = letter_pdf_objects($pdf);
         $this->assertStringContainsString('/SvjDopis', $obj[3]);
         preg_match('~/SvjDopis (\d+) 0 R~', $obj[3], $m);
@@ -125,8 +125,20 @@ final class DopisWebTest extends TestCase
         $this->assertStringContainsString('BT /F2', $draw);
         $this->assertGreaterThan(200, substr_count($draw, ' re f'), 'QR kód je nakreslený');
         $plain = dopis_letter_pdf('Dopis', 'Text')->output();
-        $this->assertSame($plain, letter_stamp($plain, 'https://x', 'y'), 'společný dopis se nemění');
+        $this->assertSame($plain, letter_stamp($plain, 'https://x', []), 'společný dopis se nemění');
         $this->assertStringContainsString('/F1 4 0 R /F2 9 0 R', (new PdfDoc('a'))->output());
+    }
+    public function testLetterAddressesChairByNameElseWholeCommittee(): void
+    {
+        $csv = "Název;K rukám;Ulice;Město;PSČ;IČO;Oslovení\nSVJ Vzorová 1;Jana Vzorová, předsedkyně výboru;Vzorová 1;Brno;602 00;;Vážená paní předsedkyně Vzorová,\n"
+            . "SVJ Vzorová 2;Výbor společenství;Vzorová 2;Brno;602 00;;\nSVJ Vzorová 3;;Vzorová 3;Brno;602 00;;Vážený pane Vzorový\n";
+        [$err, $id] = posta_draft('Nábor', 'obyc', self::template(), $csv);
+        $this->assertSame('', $err);
+        [$c, $a, $b] = array_values(posta_batch($id)['letters']);   // chybné řádky jsou první
+        $this->assertSame(['house' => 'SVJ Vzorová 1', 'person' => 'K rukám: Jana Vzorová, předsedkyně výboru', 'greeting' => 'Vážená paní předsedkyně Vzorová,'], letter_texts($a));
+        $this->assertSame(['house' => 'SVJ Vzorová 2', 'person' => 'K rukám výboru', 'greeting' => 'Vážené členky, vážení členové výboru,'], letter_texts($b));
+        $this->assertStringContainsString('chybí jméno', $c['problem'], 'oslovení bez jména na obálce neodejde');
+        $this->assertNotSame(letter_pdf($a, self::template()), letter_pdf(['name' => 'Jiný Člověk'] + $a, self::template()), 'jméno se do dopisu tiskne');
     }
     public function testSentLetterCarriesItsOwnPdf(): void
     {

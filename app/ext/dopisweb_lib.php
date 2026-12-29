@@ -20,7 +20,7 @@ const LETTER_MISSES = 20;
 /** E-mail správce webu, který ještě nikdo nepřevzal: send_mail() na něj nic neposílá. */
 const LETTER_NO_EMAIL = 'zatim-bez-emailu@web-z-dopisu.invalid';
 /** Místa v dopise: odkaz končící tímto textem => co na jeho plochu web vytiskne. */
-const LETTER_SPOTS = ['/pro/KOD-QR' => 'qr', '/pro/KOD-ADRESA' => 'url', '/pro/KOD-DUM' => 'house'];
+const LETTER_SPOTS = ['/pro/KOD-QR' => 'qr', '/pro/KOD-ADRESA' => 'url', '/pro/KOD-DUM' => 'house', '/pro/KOD-OSOBA' => 'person', '/pro/KOD-OSLOVENI' => 'greeting'];
 
 /** Hodnota převodu starého webu v Kč, stejně jako v dopise: hodina práce podle ceníku (rozhodnutí provozovatele 29. 12. 2026). */
 const LETTER_MIGRATION_VALUE = 900;
@@ -293,7 +293,7 @@ function letter_personal(string $pdf): bool
     return $p !== null && in_array('qr', array_column(letter_spots($p[0]), 'what'), true);
 }
 /** Dopis pro jeden dům: na označená místa vytiskne QR kód, adresu a název domu. Bez označených míst vrátí PDF beze změny. */
-function letter_stamp(string $pdf, string $url, string $house): string
+function letter_stamp(string $pdf, string $url, array $texts): string
 {
     $p = letter_pdf_objects($pdf);
     if ($p === null || !($spots = letter_spots($p[0]))) {
@@ -326,11 +326,12 @@ function letter_stamp(string $pdf, string $url, string $house): string
                     }
                 }
             } else {
-                $text = $s['what'] === 'url' ? (string) preg_replace('~^https?://~', '', $url) : $house;
-                $size = min($h * 0.75, 11.0);
-                $width = PdfDoc::width($text, $size, true);
+                $text = $s['what'] === 'url' ? (string) preg_replace('~^https?://~', '', $url) : (string) ($texts[$s['what']] ?? '');
+                $bold = in_array($s['what'], ['url', 'house'], true);
+                $size = min($h * 0.75, $bold ? 11.0 : 12.0);
+                $width = PdfDoc::width($text, $size, $bold);
                 $size = $width > $w ? $size * $w / $width : $size;   // dlouhý název se zmenší, aby se vešel
-                $doc->text($x1, PdfDoc::H - $y1 - $h * 0.27, $text, $size, true, 'l', $s['what'] === 'url' ? '#234a3c' : '#1a1a1a');
+                $doc->text($x1, PdfDoc::H - $y1 - $h * 0.27, $text, $size, $bold, 'l', $s['what'] === 'url' ? '#234a3c' : '#1a1a1a');
             }
             $obj[$s['annot']] = (string) preg_replace('~/URI\s*\([^)]*\)~', '/URI (' . $url . ')', $obj[$s['annot']]);
         }
@@ -355,10 +356,16 @@ function letter_stamp(string $pdf, string $url, string $house): string
     }
     return $out . "xref\n0 $n\n" . implode('', $rows) . 'trailer ' . preg_replace('~/Size\s+\d+~', '/Size ' . $n, $trailer) . "\nstartxref\n" . strlen($out) . "\n%%EOF\n";
 }
+/** Texty jednoho dopisu: název domu, komu patří a oslovení. Bez oslovení v seznamu se dopis obrací na celý výbor. */
+function letter_texts(array $l): array
+{
+    $greeting = rtrim((string) ($l['greeting'] ?? ''), ' ,');
+    return ['house' => (string) $l['company'], 'person' => $greeting !== '' ? 'K rukám: ' . $l['name'] : 'K rukám výboru', 'greeting' => ($greeting !== '' ? $greeting : 'Vážené členky, vážení členové výboru') . ','];
+}
 /** PDF, které dostane jeden adresát (společný dopis beze změny). */
 function letter_pdf(array $l, string $pdf): string
 {
-    return ($l['code'] ?? '') !== '' ? letter_stamp($pdf, platform_url(letter_path($l)), (string) $l['company']) : $pdf;
+    return ($l['code'] ?? '') !== '' ? letter_stamp($pdf, platform_url(letter_path($l)), letter_texts($l)) : $pdf;
 }
 
 // ---------- Krátké otázky po založení ----------

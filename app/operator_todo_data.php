@@ -268,7 +268,7 @@ return [
         'V konzoli → Ceník a edice → Služby z kreditu zkontrolujte ceny dopisů.',
         'Smlouva o zpracování osobních údajů uvádí Českou poštu jako dalšího zpracovatele. Oznamte to správcům domů a funkci zapněte nejdřív 30 dní potom (článek 4 smlouvy). V oznámení uveďte i to, že pošta smí podle bodu 4.11 svých podmínek archivovat celou objednávku včetně dopisu 10 let. Dopisů výborům se tato lhůta netýká, ty posíláte Vy.',
         'V Beta programu zapněte „Dopisy poštou“ na beta a na vlastním zkušebním domě pošlete jeden dopis na svou adresu. Pošlete ho doporučeně a zkontrolujte, že web u něj sám ukáže „doručeno“. Teprve když dojde v pořádku, přepněte na spuštěno.',
-        'Dopisy výborům: na stránce Dopisy výborům nahrajte šablonu dopisu (PDF) a seznam domů s IČO (CSV). Název domu a jeho vlastní QR kód doplní do každého dopisu web sám. Nejdřív pošlete jeden na svou adresu a kód zkuste telefonem, potom celý seznam.',
+        'Dopisy výborům: na stránce Dopisy výborům nahrajte šablonu dopisu (PDF) a seznam domů s IČO a jménem předsedy (CSV). Název domu, oslovení a vlastní QR kód doplní do každého dopisu web sám. Nejdřív pošlete jeden na svou adresu a kód zkuste telefonem, potom celý seznam.',
         'Když u dopisu zůstane „ověřujeme u pošty“ déle než den, zkontrolujte objednávku po přihlášení na online.postservis.cz. Podmínky pošty to po chybě přenosu ukládají zákazníkovi (bod 6.3).',
     ], "'dopisonline' => ['user' => '…', 'password' => '…'],", 'bez paušálu, asi 30 až 115 Kč za dopis i s DPH', 'dopisy', ''],
     'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 120 Kč za list vlastnictví; ČÚZK účtuje 100 Kč).', [

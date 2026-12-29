@@ -9,7 +9,7 @@
     <label>Název zásilky <input name="title" required maxlength="120" value="<?= e($in['title']) ?>" placeholder="Žádost o názor, leden"></label>
     <label>Dopis (PDF, nejvýš <?= DOPIS_MAX_SHEETS ?> listů) <input type="file" name="pdf" accept="application/pdf,.pdf" required></label>
     <label>Adresy (CSV) <input type="file" name="csv" accept=".csv,text/csv" required></label>
-    <p class="hint">První řádek: Název; K rukám; Ulice; Město; PSČ; IČO. Adresa se vytiskne na obálku, do dopisu ji nedávejte. Podle IČO web pozná, který dům si otevřel svůj QR kód.</p>
+    <p class="hint">První řádek: Název; K rukám; Ulice; Město; PSČ; IČO; Oslovení. Adresa se vytiskne na obálku, do dopisu ji nedávejte. Podle IČO web pozná, který dům si otevřel svůj QR kód. Oslovení napište celé („Vážená paní předsedkyně Vzorová“). Kde bude prázdné, dopis osloví celý výbor.</p>
     <label>Druh dopisu <select name="type"><?php foreach (DOPIS_TYPES as $k => $t): ?><option value="<?= $k ?>"<?= $in['type'] === $k ? ' selected' : '' ?>><?= e($t[0]) ?></option><?php endforeach ?></select></label>
     <button class="btn" type="submit">Zkontrolovat adresy</button>
   </form>

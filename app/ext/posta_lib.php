@@ -11,7 +11,7 @@ declare(strict_types=1);
 const POSTA_MAX_ROWS = 500;
 const POSTA_KEEP_MONTHS = 12;
 /** Sloupce CSV: klíč => přijatelné názvy v prvním řádku. */
-const POSTA_COLUMNS = ['company' => ['název', 'firma', 'společnost'], 'name' => ['k rukám', 'jméno', 'osoba'], 'street' => ['ulice', 'ulice a číslo'], 'city' => ['město', 'obec'], 'zip' => ['psč'], 'country' => ['země', 'stát'], 'ico' => ['ičo', 'ico', 'ič']];
+const POSTA_COLUMNS = ['company' => ['název', 'firma', 'společnost'], 'name' => ['k rukám', 'jméno', 'osoba'], 'street' => ['ulice', 'ulice a číslo'], 'city' => ['město', 'obec'], 'zip' => ['psč'], 'country' => ['země', 'stát'], 'ico' => ['ičo', 'ico', 'ič'], 'greeting' => ['oslovení']];
 
 function posta_ready(): void
 {
@@ -25,7 +25,7 @@ function posta_ready(): void
             order_code TEXT NOT NULL DEFAULT '', tracking TEXT NOT NULL DEFAULT '', posted_on TEXT NOT NULL DEFAULT '', error TEXT NOT NULL DEFAULT '', claimed_at TEXT NOT NULL DEFAULT '')");
         // Vlastní QR kód a web domu z dopisu (dopisweb_lib.php).
         $have = array_column(platform_db()->query('PRAGMA table_info(operator_letters)')->fetchAll(PDO::FETCH_ASSOC), 'name');
-        foreach (['code', 'ico', 'site', 'site_at'] as $c) {
+        foreach (['code', 'ico', 'site', 'site_at', 'greeting'] as $c) {
             if (!in_array($c, $have, true)) {
                 platform_db()->exec("ALTER TABLE operator_letters ADD COLUMN $c TEXT NOT NULL DEFAULT ''");
             }
@@ -82,12 +82,14 @@ function posta_parse_csv(string $csv): array
             return ['V souboru je víc než ' . POSTA_MAX_ROWS . ' adres. Rozdělte ho.', []];
         }
         $f = fn(string $k) => trim((string) preg_replace('/\s+/u', ' ', (string) (isset($col[$k]) ? ($r[$col[$k]] ?? '') : '')));
-        $a = ['company' => posta_company($f('company')), 'name' => $f('name'), 'street' => $f('street'), 'zip' => str_replace(' ', '', $f('zip')), 'city' => $f('city'), 'ico' => (string) preg_replace('/\s+/', '', $f('ico'))];
+        $a = ['company' => posta_company($f('company')), 'name' => $f('name'), 'street' => $f('street'), 'zip' => str_replace(' ', '', $f('zip')), 'city' => $f('city'), 'ico' => (string) preg_replace('/\s+/', '', $f('ico')), 'greeting' => rtrim($f('greeting'), ' ,')];
         $country = mb_strtolower($f('country'));
         $key = posta_address_key($a);
         $a['problem'] = match (true) {
             mb_strlen($a['name']) > 50 => '„K rukám“ je delší než 50 znaků, zkraťte ho',
             $country !== '' && !str_starts_with($country, 'česk') && $country !== 'cz' && $country !== 'čr' => 'posílat jde jen po České republice',
+            mb_strlen($a['greeting']) > 80 => 'oslovení je delší než 80 znaků, zkraťte ho',
+            $a['greeting'] !== '' && $a['name'] === '' => 'k oslovení chybí jméno ve sloupci „K rukám“',
             $a['ico'] !== '' && ares_ico($a['ico']) === null => 'IČO není platné',
             isset($seen[$key]) => 'stejná adresa je v souboru dvakrát',
             default => adr_error(['name' => $a['company']] + $a),
@@ -140,8 +142,8 @@ function posta_draft(string $title, string $type, string $pdf, string $csv): arr
         foreach ($rows as $a) {
             $was = $sent[posta_address_key($a)] ?? null;
             $problem = $a['problem'] !== '' ? $a['problem'] : ($was !== null ? 'na tuto adresu už dopis šel' . ($was !== '' ? ' ' . cz_date($was) : '') : '');
-            pq('INSERT INTO operator_letters (batch_id, company, name, street, zip, city, problem, send_key, code, ico) VALUES (?,?,?,?,?,?,?,?,?,?)', [$id, $a['company'], $a['name'], $a['street'], $a['zip'], $a['city'], $problem, bin2hex(random_bytes(16)),
-                $personal ? letter_code_new() : '', $a['ico']]);
+            pq('INSERT INTO operator_letters (batch_id, company, name, street, zip, city, problem, send_key, code, ico, greeting) VALUES (?,?,?,?,?,?,?,?,?,?,?)', [$id, $a['company'], $a['name'], $a['street'], $a['zip'], $a['city'], $problem, bin2hex(random_bytes(16)),
+                $personal ? letter_code_new() : '', $a['ico'], $a['greeting']]);
         }
         $db->commit();
     } catch (Throwable $e) {
