@@ -93,6 +93,9 @@ function seed_after(PDO $pdo, string $tenant): void
         if (!empty($row['demo'])) {
             seed_demo_dash($pdo);   // grafy Přehledu jen na veřejné ukázce (ne v domech se stejným výchozím obsahem, např. testovacím)
         }
+        if ((int) ($row['demo'] ?? 0) === 1) {
+            seed_demo_meeting($pdo);   // proběhlé shromáždění pro průvodce ukázkou (app/ext/ukazka_lib.php)
+        }
     } elseif (function_exists('obor_of_tenant') && obor_of_tenant($row) !== '') {
         require_once __DIR__ . '/seed_obory.php';
         seed_obor_after($pdo, obor_of_tenant($row));

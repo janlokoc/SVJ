@@ -450,7 +450,7 @@ function seed_demo_repair(PDO $pdo, int $planId, string $today, callable $ins): 
 }
 
 /**
- * Proběhlé shromáždění s prezencí, hlasováním a zápisem – jen ukázka pro zájemce (demo_create), aby průvodce ukázal i schůzi
+ * Proběhlé shromáždění s prezencí, hlasováním a zápisem – jen ukázka pro zájemce (seed_after), aby průvodce ukázal i schůzi
  * a hotový zápis. Výsledek je uložený stejně jako po uzavření hlasování (motion_result); shodu hlídá UkazkaPruvodceTest.
  */
 function seed_demo_meeting(PDO $pdo): int
