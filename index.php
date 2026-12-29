@@ -435,19 +435,24 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/vstup') {
         $keep = demo_session_keep();
         login_user($who);
         $_SESSION += $keep;
-        redirect(demo_tour_events() ? '/ukazka/1' : '/admin');   // zájemce začne situací, kterou zná (rozhodnutí provozovatele 29. 12. 2026)
+        redirect(($tev = demo_tour_events()) ? demo_tour_path(1, $tev) . '?ukazka=1' : '/admin');   // zájemce začne situací, kterou zná (rozhodnutí provozovatele 29. 12. 2026)
     }
     render('demo_login', ['title' => 'Vstup do ukázky']);
     exit;
 }
 // Průvodce shromážděním a krátké, nebo celé menu ukázky (app/ext/ukazka_lib.php). Mění jen relaci návštěvníka.
 if ($GLOBALS['DEMO'] && $METHOD === 'GET' && preg_match('~^/ukazka/([1-4]|konec|vse|zaklad)$~', $PATH, $um) && !support_mode()) {
-    if ($um[1] === '1' && function_exists('signup_stat')) {
-        signup_stat('ukazka:pruvodce');
-    } elseif ($um[1] === '4' && function_exists('signup_stat')) {
-        signup_stat('ukazka:pruvodce-konec');
-    }
+    demo_tour_count((int) $um[1]);
     redirect(demo_tour_go($um[1]));
+}
+// Krok průvodce přímo na své stránce (?ukazka=2): přepne pohled a stránku vykreslí hned, bez přesměrování.
+if ($GLOBALS['DEMO'] && $METHOD === 'GET' && in_array($_GET['ukazka'] ?? '', ['1', '2', '3', '4'], true) && demo_tour_events() && !support_mode()) {
+    demo_tour_count((int) $_GET['ukazka']);
+    $to = demo_tour_go($_GET['ukazka']);
+    if ($to !== $PATH) {
+        redirect($to);   // starší odkaz: ukázka se mezitím založila znovu
+    }
+    user(true);
 }
 // Vstup z ukázky partnerského portálu: rovnou jako správce (ukázkový dům je jen pro čtení).
 if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/demo-vstup') {

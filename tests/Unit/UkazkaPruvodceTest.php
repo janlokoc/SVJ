@@ -67,12 +67,12 @@ final class UkazkaPruvodceTest extends TestCase
     {
         $html = $this->request('/vstup')[2];
         $this->assertStringContainsString('Podívejte se, jak proběhne shromáždění', $html);
-        $this->assertStringContainsString('/ukazka/1"', $html);
+        $this->assertMatchesRegularExpression('~href="[^"]*/svolat/4\?ukazka=1"~', $html, 'první krok se otevře bez přesměrování');
         foreach (['admin', 'resident'] as $role) {
             $this->assertStringContainsString('name="jako" value="' . $role . '"', $html, 'rozhlédnout se jde i bez průvodce');
         }
         $this->assertStringContainsString('<option value="tenant"', $html, 'pohled nájemníka zůstává v liště');
-        $this->assertSame('/ukazka/1', $this->request('/vstup?jako=vybor')[1], '„Vyzkoušet bez registrace“ začne shromážděním');
+        $this->assertMatchesRegularExpression('~^/admin/shromazdeni/\d+/svolat/4\?ukazka=1$~', $this->request('/vstup?jako=vybor')[1], '„Vyzkoušet bez registrace“ začne shromážděním');
     }
 
     public function testTourWalksThroughFourRealPages(): void
@@ -98,6 +98,26 @@ final class UkazkaPruvodceTest extends TestCase
         $this->assertStringNotContainsString('data-tour="', $other);
         $this->assertSame('/admin', $this->request('/ukazka/konec')[1]);
         $this->assertStringContainsString('class="demo-bar"', $this->request('/admin')[2]);
+    }
+
+    /** Zpětná vazba 29. 12. 2026: krok se otevíral dvěma cestami na server a stránka po načtení sama odskočila. */
+    public function testNextStepIsOnePageThatDoesNotScrollItself(): void
+    {
+        $next = '/vstup';
+        foreach ([1 => 'svolat/4', 2 => '/shromazdeni/', 3 => 'prezence-na-miste', 4 => '/zapis'] as $n => $part) {
+            $this->assertSame(1, preg_match('~href="([^"]*\?ukazka=' . $n . ')"~', $this->request($next)[2], $m), 'odkaz na krok ' . $n);
+            $next = (string) preg_replace('~^https?://[^/]+~', '', $m[1]);
+            $this->assertStringContainsString($part, $next);
+            [$code, $to, $html] = $this->request($next);
+            $this->assertSame([200, ''], [$code, $to], 'krok ' . $n . ' přijde na první dotaz, i když se mění pohled');
+            $this->assertStringContainsString('data-tour="' . $n . '"', $html);
+            $this->assertStringNotContainsString('data-tour-target', $html);
+            if ($n === 1) {
+                $this->assertMatchesRegularExpression('~<div class="text-preview" data-preview-for="body">.*?<div class="prose"[^>]*><~s', $html, 'náhled pozvánky je hotový ze serveru');
+            }
+        }
+        $this->assertStringNotContainsString('tourTarget', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/app.js'));
+        $this->assertStringStartsWith('/admin/shromazdeni/', $this->request('/shromazdeni/999999?ukazka=1')[1], 'starý odkaz vede na správnou stránku');
     }
 
     public function testShortMenuAndOverviewUntilVisitorAsksForAll(): void
@@ -128,6 +148,8 @@ final class UkazkaPruvodceTest extends TestCase
         [$code, , $html] = $this->request('/ukazka/1', null, 'dum.test.invalid');
         $this->assertSame(404, $code);
         $this->assertStringNotContainsString('tour-bar', $html);
+        $this->assertStringNotContainsString('tour-bar', $this->request('/shromazdeni?ukazka=1', null, 'dum.test.invalid')[2]);
+        $this->assertStringNotContainsString('tour-bar', $this->request('/admin?ukazka=1', null, 'dum.test.invalid')[2], 'parametr nikoho nepřihlásí');
         $this->assertFalse(demo_visitor());
         $this->assertFalse(demo_simple());
         $this->assertNull(demo_tour_events());

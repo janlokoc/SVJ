@@ -1,6 +1,6 @@
 <?php /* Vstup do ukázky SVJ: jedna věc k vyzkoušení – shromáždění od pozvánky po zápis (app/ext/ukazka_lib.php) */ ?>
   <div class="card tour-start">
-    <p><a class="btn btn-big" href="<?= url('/ukazka/1') ?>" rel="nofollow">Začít pozvánkou</a></p>
+    <p><a class="btn btn-big" href="<?= e(demo_tour_link(1)) ?>" rel="nofollow">Začít pozvánkou</a></p>
     <ol class="tour-list">
       <li><strong>Pozvánka</strong> <span class="muted">Výbor ji má předvyplněnou a pošle ji všem najednou.</span></li>
       <li><strong>Kdo přijde</strong> <span class="muted">Vlastník odpoví jedním klepnutím nebo dá plnou moc.</span></li>

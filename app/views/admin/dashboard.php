@@ -30,7 +30,7 @@
   <?php if (!$demoSimple): ?><h2 class="kok-stats-h">Stav domu v číslech</h2><?php endif ?>
   <?php endif ?>
   <?php if (!$demoSimple): require __DIR__ . '/_dash.php'; else: ?>
-  <?php if (demo_tour_events()): ?><div class="card demo-tour-card"><h2>Jak proběhne shromáždění</h2><p class="muted">Čtyři zastavení od pozvánky po hotový zápis.</p><p><a class="btn" href="<?= url('/ukazka/1') ?>">Ukázat</a></p></div><?php endif ?>
+  <?php if (demo_tour_events()): ?><div class="card demo-tour-card"><h2>Jak proběhne shromáždění</h2><p class="muted">Čtyři zastavení od pozvánky po hotový zápis.</p><p><a class="btn" href="<?= e(demo_tour_link(1)) ?>">Ukázat</a></p></div><?php endif ?>
   <p class="demo-menu-all"><a href="<?= url('/ukazka/vse') ?>">Zobrazit všechny funkce, čísla a grafy</a></p>
   <?php endif ?>
   <?php /* Průvodce nastavením je od 12/2026 jako sekce Nastavení webu na stránce Co je potřeba. */ ?>
