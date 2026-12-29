@@ -444,6 +444,14 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Předloha revize předvyplnila text a s nedoplněným místem ji web nepustil. Hotové PDF jde poslat i bez textu z webu.');
       // Úklid
       run('DELETE FROM letters'); run('DELETE FROM owner_addresses'); run(`DELETE FROM modf_settlement_items WHERE settlement_id = ${vy}`); run(`DELETE FROM modf_settlements WHERE id = ${vy}`); run(`DELETE FROM meeting_points WHERE event_id = ${ev}`); run(`DELETE FROM events WHERE id = ${ev}`); run("DELETE FROM settings WHERE key = 'dopisy_used'"); run(`UPDATE settings SET value = '${addr}' WHERE key = 'address'`);
+      // Hlídání cen pošty: návrh v konzoli, potvrzení a oznámení budoucí ceny domům i v ceníku služeb z kreditu.
+      pset('dopis_cost_new', JSON.stringify({ obyc: { h: 3427, on: day(0) } })); await s.goto(BASE + '/sprava/ceny-posty'); check((await s.inputValue('[name=price_obyc]')) === '44' && (await text(s)).replace(/\s/g, ' ').includes('Pošta teď účtuje 34,27 Kč'), 'konzole navrhne novou cenu dopisu');
+      if (process.env.OVERIT_CENY) await s.screenshot({ path: path.join(OUT, 'konzole-ceny-posty.png'), fullPage: true });
+      s.once('dialog', (d) => d.accept()); await s.click('button:has-text("Potvrdit ceny")'); const okBtn = s.locator('dialog[open] button:not(.btn-ghost), .confirm button:not(.btn-ghost)').first(); if (await okBtn.isVisible().catch(() => false)) await okBtn.click(); await s.waitForSelector('text=Ohlášená změna'); check((await text(s)).includes('Nová cena začne platit'), 'zdražení se ohlásí předem');
+      await s.goto(BASE + '/cenik#sluzby'); check((await text(s)).includes('Dopis poštou') && (await text(s)).replace(/\s/g, ' ').includes('se cena mění podle ceníku České pošty: obyčejný 44 Kč'), 'dopis je v ceníku služeb z kreditu i s ohlášenou cenou');
+      prun("DELETE FROM platform_settings WHERE key IN ('dopis_cost_new', 'dopis_price_next', 'dopis_cost_obyc_h')");
+      if (process.env.OVERIT_CENY) { await s.reload(); await s.locator('#sluzby').scrollIntoViewIfNeeded(); await s.locator('table.price-table', { hasText: 'Dopis poštou' }).screenshot({ path: path.join(OUT, 'cenik-sluzby.png') }); const v = s.viewportSize(); await s.setViewportSize({ width: 390, height: 844 }); await s.goto(BASE + '/sprava/ceny-posty'); check(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'ceny pošty bez posunu na telefonu'); await s.screenshot({ path: path.join(OUT, 'konzole-ceny-posty-telefon.png') }); await s.setViewportSize(v); }
+      step('Provozovatel v konzoli potvrdil návrh nové ceny. Domy ji vidí předem a do dne platnosti platí dosavadní.');
       old.forEach(([u, c, n]) => run(`UPDATE units SET owner_contact = '${c}', owner_note = '${n}' WHERE id = ${u}`)); prun(`DELETE FROM credit_ledger WHERE id > ${led}`); pset('beta_dopisy', before); posta.close(); delete cfg.dopisonline; writeConfig();
     };
 

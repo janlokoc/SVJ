@@ -12,7 +12,8 @@ foreach (planned_features(true) as $pk => $pf) {
         $crPlanned[$b] = true;
     }
 }
-$crRows = array_values(array_filter($crRows, fn($r) => !isset($crPlanned[$r['key']])));
+// Výjimka: dopisy poštou, ty provozovatel chce mezi službami z kreditu ukazovat už teď (29. 12. 2026), se štítkem.
+$crRows = array_values(array_filter($crRows, fn($r) => $r['key'] === 'dopisy' || !isset($crPlanned[$r['key']])));
 $crIncluded = array_values(array_filter($crIncluded, fn($r) => !isset($crPlanned[$r[0]])));
 ?>
   <h3 class="lp-sub" id="sluzby">Služby z kreditu a doplňky<?= bez_dph(' <small class="vat-tag">ceny bez DPH</small>') ?></h3>

@@ -52,6 +52,9 @@ function konzole_kokpit_items(array $o): array
         $it[] = konzole_kokpit_item('obchod', 'must', $n($c['claimed'], 'platba čeká', 'platby čekají', 'plateb čeká') . ' na potvrzení',
             'Dům nahlásil, že zaplatil. Po potvrzení se mu prodlouží předplatné nebo připíše kredit.', '/platby');
     }
+    if (($c['postcost'] ?? 0) > 0) {
+        $it[] = konzole_kokpit_item('obchod', 'must', 'Česká pošta změnila cenu dopisu', 'Zkontrolujte návrh nové ceny pro domy a potvrďte ho.', '/ceny-posty');
+    }
     if ($c['prep'] > 0) {
         $it[] = konzole_kokpit_item('zakaznici', 'must', $n($c['prep'], 'web čeká', 'weby čekají', 'webů čeká') . ' na přípravu za výbor',
             'Na webu slibujeme přípravu do jednoho pracovního dne.', '/priprava');

@@ -25,6 +25,7 @@ const CONSOLE_AREAS = [
         ['/kredit', 'Kredit služeb', [], '', ''],
         ['/cenik-edice', 'Ceník a edice', [], '', ''],
         ['/posta', 'Dopisy výborům', [], '', ''],
+        ['/ceny-posty', 'Ceny pošty', [], 'postcost', ''],
         ['/odpovedi', 'Odpovědi na dopisy', [], '', ''],
     ]],
     'podpora' => ['Podpora a vývoj', 'chat', [
@@ -136,6 +137,7 @@ function console_counts(): array
         'proposals' => function_exists('proposals_waiting') ? proposals_waiting() : 0,
         'agents' => function_exists('agents_waiting') ? agents_waiting() : 0,
         'law' => $law,
+        'postcost' => function_exists('dopis_cost_changes') ? count(dopis_cost_changes()) : 0,
         'partner_req' => (int) pq("SELECT COUNT(*) FROM partner_requests WHERE status = 'new'")->fetchColumn(),
     ];
 }

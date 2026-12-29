@@ -1,5 +1,5 @@
 <?php /** Detail připravované funkce. Vstup: $key, $back (adresa zpět), $notifyUrl, $notified (bool), $askEmail (bool) */
-[$name, $short, $price] = PLANNED_FEATURES[$key]; $d = PLANNED_DETAILS[$key]; $price = price_text($price); ?>
+[[$name, $short, $price], $d] = dopis_price_fill([PLANNED_FEATURES[$key], PLANNED_DETAILS[$key]]); $price = price_text($price); ?>
 <header class="page-head ds-pruh"><p class="crumbs"><a href="<?= e($back) ?>">← Zpět na přehled</a></p>
 <span class="tag"><?= e($d['state'][0] ?? 'zvažujeme') ?></span><h1><?= e($name) ?></h1><p class="lead"><?= e($d['lead']) ?></p></header>
 <div class="feature-detail">

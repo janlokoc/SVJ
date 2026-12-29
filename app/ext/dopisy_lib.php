@@ -147,7 +147,7 @@ function dopis_xml(array $l, array $sender, array $pdfs): string
     return $x->outputMemory();
 }
 /**
- * Odpověď pošty => ['state' => sent|failed|unsure|later, 'order', 'tracking', 'date', 'error'].
+ * Odpověď pošty => ['state' => sent|failed|unsure|later, 'order', 'tracking', 'date', 'error', u přijatého i 'cost' = cena pošty v haléřích s DPH].
  * later = pošta teď nepřijímá (přihlášení, příliš mnoho spojení): dopis zůstane ve frontě a běh se zastaví.
  */
 function dopis_parse_response(int $status, string $body): array
@@ -169,7 +169,7 @@ function dopis_parse_response(int $status, string $body): array
     $order = trim((string) $xml->kod_objednavky);
     if ($order !== '' && ((string) $xml->chyby['stav'] === '0' || in_array(-35, $codes, true))) {
         $d = trim((string) $xml->datum_podani);
-        return ['state' => 'sent', 'order' => mb_substr($order, 0, 40), 'tracking' => mb_substr(trim((string) $xml->podaci_cislo), 0, 30), 'date' => valid_date($d) ? $d : date('Y-m-d'), 'error' => ''];
+        return ['state' => 'sent', 'order' => mb_substr($order, 0, 40), 'tracking' => mb_substr(trim((string) $xml->podaci_cislo), 0, 30), 'date' => valid_date($d) ? $d : date('Y-m-d'), 'error' => '', 'cost' => dopis_cost_parse((string) $xml->cena)];
     }
     if (array_intersect($codes, [-8, -19])) {
         return ['state' => 'later', 'error' => in_array(-8, $codes, true) ? 'Pošta odmítla přihlášení služby.' : 'Pošta má teď příliš mnoho požadavků.'] + $out;
@@ -202,7 +202,15 @@ function dopis_transmit(array $l, ?array $sender = null): array
     }
     $body .= "--$b\r\nContent-Disposition: form-data; name=\"soubor\"; filename=\"dopis-{$l['send_key']}.xml\"\r\nContent-Type: text/xml\r\n\r\n" . dopis_xml($l, $sender ?? dopis_sender(), $pdfs) . "\r\n--$b--\r\n";
     $r = (dopis_transport())('POST', $c['url'] . '/dopisonline/donApi.php', ["Content-Type: multipart/form-data; boundary=$b", 'Content-Length: ' . strlen($body)], $body, 60);
-    return dopis_parse_response((int) $r['status'], (string) $r['body']);
+    $out = dopis_parse_response((int) $r['status'], (string) $r['body']);
+    if ($out['state'] === 'sent' && !str_contains($c['url'], '.test.')) {   // zkušební prostředí pošty vrací staré ceny
+        try {
+            dopis_cost_note((string) $l['type'], (int) $l['sheets'], $out['cost'], $out['date']);
+        } catch (Throwable $e) {
+            error_log('SVJ web, cena dopisu: ' . $e->getMessage());   // dopis odešel, hlídání ceny ho nesmí shodit
+        }
+    }
+    return $out;
 }
 /** Podací lístek doporučeného dopisu (PDF), nebo null. */
 function dopis_receipt(array $l): ?string

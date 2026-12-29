@@ -534,7 +534,7 @@ function credit_price_list(): array
         $rows[] = ['key' => 'katastr', 'name' => 'Kontrola změn v katastru', 'desc' => 'Ve všech edicích. Výbor si zvolí, jak často (měsíčně, čtvrtletně, pololetně, ročně), nebo kontroluje jen na vyžádání; bez ročního poplatku. Běžný dům má jeden list vlastnictví.',
             'h' => rej_price('rej_price_katastr_check') * 100, 'unit' => 'za každý list vlastnictví a kontrolu, z kreditu', 'credit' => true];
     }
-    $rows[] = ['key' => 'dopisy', 'name' => 'Dopis poštou', 'desc' => 'Pozvánka na shromáždění nebo vyúčtování vlastníkovi bez e-mailu. Vytiskne a doručí Česká pošta. Doporučený ' . credit_money(dopis_price_h('dop')) . ', s dodejkou ' . credit_money(dopis_price_h('dod')) . ', každý další list ' . credit_money(dopis_price_setting('dopis_price_list_h')) . '.',
+    $rows[] = ['key' => 'dopisy', 'name' => 'Dopis poštou', 'desc' => 'Pozvánka na shromáždění, vyúčtování nebo vlastní PDF vlastníkovi bez e-mailu. Vytiskne a doručí Česká pošta. Doporučený ' . credit_money(dopis_price_h('dop')) . ', s dodejkou ' . credit_money(dopis_price_h('dod')) . ', každý další list ' . credit_money(dopis_price_setting('dopis_price_list_h')) . '.' . (($nx = dopis_price_next_text()) !== '' ? ' ' . $nx : ''),
         'h' => dopis_price_h('obyc'), 'unit' => 'za obyčejný dopis s jedním listem, z kreditu', 'credit' => true];
     return $rows;
 }

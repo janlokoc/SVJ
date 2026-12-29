@@ -83,7 +83,7 @@ $ofLetters = fn(int $n) => cz_plural($n, 'dopis', 'dopisy', 'dopisů');
     <h2>Druh dopisu</h2>
     <p>Platí pro všechny. Jinému vlastníkovi ho změníte v tabulce nahoře.</p>
     <?php foreach (DOPIS_TYPES as $t => [$label, $why]): ?><label class="check"><input type="radio" name="type" value="<?= $t ?>"<?= $t === $type ? ' checked' : '' ?>> <span><?= e($label) ?>, <?= e(credit_money(dopis_price_h($t))) ?> <small><?= e($why) ?></small></span></label><?php endforeach ?>
-    <p class="hint">Cena je za jeden list<?= bez_dph() ?>, tiskne se oboustranně a barevně. Každý další list <?= e(credit_money(dopis_price_setting('dopis_price_list_h'))) ?>.<?= $managed ? ' Platí se z kreditu služeb, zůstatek ' . e(credit_money($balance)) . '.' : '' ?></p>
+    <p class="hint">Cena je za jeden list<?= bez_dph() ?>, tiskne se oboustranně a barevně. Každý další list <?= e(credit_money(dopis_price_setting('dopis_price_list_h'))) ?>.<?= $managed ? ' Platí se z kreditu služeb, zůstatek ' . e(credit_money($balance)) . '.' : '' ?><?= ($nx = dopis_price_next_text()) !== '' ? ' ' . e($nx) : '' ?></p>
     <?php if ($src['kind'] === 'vyuctovani'): ?><p class="callout">U vyúčtování rozhoduje den, kdy ho vlastník dostal, ne den odeslání (§ 7 zákona č. 67/2013 Sb.). Obyčejný dopis doručení nedoloží, proto je předvybraný doporučený.</p><?php endif ?>
 
     <?php if ($src['body'] !== null): ?>

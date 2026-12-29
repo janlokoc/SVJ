@@ -3145,7 +3145,7 @@ const PLANNED_FEATURES = [
     'spolky' => ['Web i pro jiné spolky', 'Honební společenstva, zahrádkářské osady a spolky. Ukázky si můžete prohlédnout už teď.', 'zatím bez ceníku', 'Web pro spolky'],
     'ai-zapis-nahravka' => ['Zápis ze shromáždění z nahrávky', 'Nahrajete zvukový záznam schůze a AI z něj připraví zápis. (Zápis z poznámek a z nahraného přepisu už funguje.)', 'všechny edice · z kreditu služeb', 'Zápis z nahrávky'],
     'sms' => ['SMS upozornění', 'Důležitá oznámení a pozvánky i vlastníkům, kteří nečtou e-mail.', 'z kreditu služeb · 1,50 Kč za SMS, v Premium 100 SMS ročně v ceně', 'SMS upozornění'],
-    'dopisy' => ['Dopisy poštou z webu', 'Pozvánku, hlasování nebo vyúčtování pošlete z webu jako papírový dopis tomu, kdo nechce e-mail.', 'všechny edice · z kreditu služeb · 39 Kč za obyčejný dopis, 95 Kč za doporučený', 'Dopisy poštou'],
+    'dopisy' => ['Dopisy poštou z webu', 'Pozvánku, hlasování nebo vyúčtování pošlete z webu jako papírový dopis tomu, kdo nechce e-mail.', 'všechny edice · z kreditu služeb · {dopis_obyc} za obyčejný dopis, {dopis_dop} za doporučený', 'Dopisy poštou'],
     'katastr' => ['Hlídání změn v katastru', 'Web sám pozná, že se u jednotky změnil vlastník, a upozorní výbor.', 'všechny edice · plánovaný způsob: hlídání zdarma, 120 Kč za výpis jen když u jednotky probíhá řízení · do jeho spuštění 120 Kč za každou kontrolu listu vlastnictví', 'Hlídání katastru'],
     'insolvence' => ['Hlídání insolvencí a exekucí', 'Upozornění, když se vlastník ocitne v insolvenčním rejstříku, aby výbor stihl přihlásit pohledávku.', 'Standard i Premium · v ceně', 'Hlídání insolvencí'],
     'bankid' => ['Hlasování s bankovní identitou', 'Ověření hlasujícího přes banku pro rozhodnutí, kde záleží na průkaznosti.', 'z kreditu služeb · 19 Kč za ověřený hlas', 'Bankovní identita'],
@@ -3182,7 +3182,7 @@ function planned_features(bool $public = false): array
             $out[$key] = $f;
         }
     }
-    return $out;
+    return function_exists('dopis_price_fill') ? dopis_price_fill($out) : $out;
 }
 /**
  * Podrobný popis připravovaných funkcí pro stránku s detailem:
@@ -3227,7 +3227,7 @@ const PLANNED_DETAILS = [
                 ['Přivítání nového vlastníka', 'Dopis s kontakty na výbor a pozvánkou na web domu.', 'Část lidí si potom e-mail sama doplní.', ''],
             ],
         ],
-        'note' => 'Ve všech edicích. Platí se z kreditu služeb za každý dopis: obyčejný 39 Kč, doporučený 95 Kč, s dodejkou 135 Kč bez DPH za jeden list. Dopis, který pošta nepřijme, se do kreditu vrátí.',
+        'note' => 'Ve všech edicích. Platí se z kreditu služeb za každý dopis: obyčejný {dopis_obyc}, doporučený {dopis_dop}, s dodejkou {dopis_dod} bez DPH za jeden list. Dopis, který pošta nepřijme, se do kreditu vrátí.',
     ],
     'katastr' => [
         'lead' => 'Web sám pozná, že byt změnil majitele.',
