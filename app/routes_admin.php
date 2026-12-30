@@ -2,7 +2,10 @@
 declare(strict_types=1);
 
 $route('GET', '/admin', function () {
-    require_admin();
+    if (is_accountant(require_admin())) {
+        render('ext/ucetni/prehled', ['title' => 'Přehled', 'todo' => accountant_todo()]);
+        return;
+    }
     // Dokud web není spuštěný (oznámený sousedům), přehled je cesta Spuštění webu – ne prázdné grafy (11/2026).
     if (!start_launched() && empty($_SESSION['partner'])) {
         redirect('/admin/start');
@@ -463,7 +466,7 @@ $userForm = function (int $id = 0) {
             'email_notify' => isset($_POST['email_notify']) ? 1 : 0,
         ]);
         // Správce webu bez bytu nemá jednotku; ostatní volby jednotky z formuláře (výbor a komise zaškrtávátkem „Vlastní byt v domě“).
-        $unitIds = $who === 'admin' ? [] : array_map('intval', (array) ($_POST['units'] ?? []));
+        $unitIds = $who === 'admin' || ($who === 'acct' && !isset($_POST['owns'])) ? [] : array_map('intval', (array) ($_POST['units'] ?? []));
         if ($u['name'] === '') {
             $errors[] = 'Vyplňte jméno.';
         }
@@ -476,6 +479,9 @@ $userForm = function (int $id = 0) {
             $errors[] = 'Zadejte platný e-mail – slouží jako přihlašovací jméno.';
         } elseif (val('SELECT 1 FROM users WHERE email = ? AND id <> ?', [$u['email'], $id])) {
             $errors[] = 'Účet s tímto e-mailem už existuje.';
+        }
+        if ($who === 'acct' && !accountant_offered() && ($u['id'] ? (string) val('SELECT role FROM users WHERE id = ?', [$id]) : '') !== 'ucetni') {
+            $errors[] = 'Účet pro účetní je součástí edice ' . EDITIONS[PLAN_FEATURES['ucet-ucetni'][0]] . '.';
         }
         if (!$id && ($limitError = plan_limit_error('users'))) {
             $errors[] = $limitError;

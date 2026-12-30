@@ -1,0 +1,54 @@
+# Denní sken zranitelností toho, co je v produkci (větev main): kód (Semgrep), knihovny (composer audit, OSV) a nastavení
+# webu zvenku (asi 20 čtení veřejných adres, bez přihlášení a bez dat domů). Skládá ho tools/sken/sken.php.
+#
+# Repozitář je veřejný a výpis běhu vidí kdokoli: nálezy se sem NEVYPISUJÍ ani neukládají jako artefakt. Jdou jen do konzole
+# (Provoz → Sken zranitelností); datum a výsledek bez podrobností ukazuje stránka /bezpecnost.
+#
+# GitHub Secret: CRON_URL (stejný jako pro Denní úlohy webů).
+name: Denní sken zranitelností
+
+on:
+  schedule:
+    - cron: '41 0 * * *'   # 1:41 / 2:41 českého času
+  workflow_dispatch:
+
+concurrency:
+  group: sken
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SEMGREP_VERSION: '1.190.0'
+
+jobs:
+  sken:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Nástroj skenu
+        uses: actions/checkout@v4
+        with:
+          path: nastroj
+          persist-credentials: false
+      - name: Kód, který běží v produkci
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: produkce
+          persist-credentials: false
+      # Když nástroj selže, soubor s výsledkem chybí a konzole ukáže, že část neproběhla.
+      - name: Kód a knihovny
+        run: |
+          python3 -m venv semgrep && semgrep/bin/pip install --quiet "semgrep==$SEMGREP_VERSION" || true
+          cd produkce
+          ../semgrep/bin/semgrep scan --metrics=off --quiet --config p/php --config p/security-audit --config p/javascript --config p/secrets --config p/github-actions \
+            --exclude tests --exclude mobile --json --output ../kod.json . > /dev/null 2>&1 || true
+          composer audit --locked --no-interaction --format=json > ../knihovny.json 2> /dev/null || true
+      - name: Web a odeslání do konzole
+        env:
+          CRON_URL: ${{ secrets.CRON_URL }}
+        run: |
+          echo "::add-mask::${CRON_URL##*/cron/}"
+          php nastroj/tools/sken/sken.php produkce kod.json knihovny.json

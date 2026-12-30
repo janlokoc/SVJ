@@ -75,13 +75,18 @@ if (isset($adminNav['/admin/rejstriky'])) {
 }
 $adminNav = $obor !== '' ? obor_admin_nav($obor) : $adminNav;
 $adminNav = array_filter($adminNav, fn($h) => !shop_blocked((string) $h), ARRAY_FILTER_USE_KEY);   // aplikace pro iPhone: bez Předplatného a Kreditu služeb
+$accountant = $obor === '' && is_accountant($u);   // účetní domu: jen svoje stránky (app/ext/ucetni_lib.php)
+$accountantOnly = $accountant && accountant_only($u);
+if ($accountant) {
+    $adminNav = array_intersect_key($adminNav, array_flip(ACCOUNTANT_NAV));
+}
 $billingNote = !is_admin() || $path === '/admin/predplatne' || !shop_shown() ? '' : match (true) {
     $billing['mode'] === 'grace' => 'Předplatné edice ' . EDITIONS[$billing['edition']] . ' skončilo. Bez platby web brzy přejde na edici Zdarma.',
     $billing['mode'] === 'trial' && $billing['days'] <= 7 => 'Edice ' . (EDITIONS[$billing['edition']] ?? 'Standard') . ' na zkoušku končí ' . cz_date($billing['until']) . ', potom web poběží v edici Zdarma.',
     $billing['mode'] === 'paid' && $billing['days'] <= 14 => 'Předplatné edice ' . EDITIONS[$billing['edition']] . ' končí ' . cz_date($billing['until']) . '.',
     default => '',
 };
-$inAdmin = str_starts_with($path, '/admin') && can_view_admin();
+$inAdmin = (str_starts_with($path, '/admin') && (can_view_admin() || $accountant)) || $accountantOnly;   // účetní bez bytu nemá web pro obyvatele, i Můj účet má v rozvržení administrace
 // Hláška se zobrazí jen na skutečné stránce; požadavek prohlížeče na neexistující soubor (např. /favicon.ico) ji nesmí spotřebovat.
 $nosigFetch = ($_SERVER['HTTP_X_NOSIG'] ?? '') === '1';   // web si na pozadí ukládá stránku pro čtení bez signálu: jednorázové hlášky a nabídky nechat pro člověka
 $flash = $nosigFetch || (http_response_code() >= 400 && http_response_code() !== 422) ? null : flash();
@@ -146,7 +151,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     </details>
     <?php else: ?>
     <a class="admin-brand" href="<?= url('/admin') ?>" aria-label="<?= e(site('name')) ?> – přehled administrace"><?= $brandMark ?>
-      <span><strong><?= e(site('title')) ?></strong><small>Administrace</small></span>
+      <span><strong><?= e(site('title')) ?></strong><small><?= $accountant ? 'Účetnictví domu' : 'Administrace' ?></small></span>
     </a>
     <?php endif ?>
     <nav class="admin-top-links" aria-label="Administrace – účet">
@@ -168,11 +173,11 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
       </details>
       <?php endif ?>
       <?php if ($obor === '' && is_admin() && function_exists('help_for_path')): ?><a href="<?= url('/admin/napoveda') ?>"><?= icon('chat') ?><span>Nápověda</span></a><?php endif ?>
-      <a href="<?= url('/') ?>"><?= icon('home') ?><span>Zobrazit web</span></a>
+      <?php if (!$accountantOnly): ?><a href="<?= url('/') ?>"><?= icon('home') ?><span>Zobrazit web</span></a><?php endif ?>
       <?php if ($u): ?><a class="admin-top-user" href="<?= url('/muj-ucet') ?>" title="Můj účet"><?= icon('user') ?><span><?= e($u['name']) ?><small><?= e(user_badge($u)) ?></small></span></a>
       <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost admin-logout" type="submit" title="Odhlásit"><?= icon('logout') ?><span>Odhlásit</span></button></form><?php endif ?>
     </nav>
-    <button class="app-set app-search" type="button" popovertarget="app-hledat" aria-label="Hledat na webu" title="Hledat na webu"><?= icon('search') ?></button>
+    <?php if (!$accountant): ?><button class="app-set app-search" type="button" popovertarget="app-hledat" aria-label="Hledat na webu" title="Hledat na webu"><?= icon('search') ?></button><?php endif ?>
     <button class="app-set" type="button" popovertarget="app-nastaveni" aria-label="Nastavení" title="Nastavení"><?= icon('gear') ?></button>
   </div>
 </header>
@@ -214,7 +219,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
       <div class="nav-user">
         <a class="search-link" href="<?= url('/hledat') ?>" title="Hledat na webu"><?= icon('search') ?><span>Hledat</span></a>
         <?php if ($u): ?>
-          <?php if (in_array($u['role'], ['admin', 'kontrola'], true)): ?><a class="btn btn-small" href="<?= url('/admin') ?>">Administrace</a><?php endif ?>
+          <?php if (in_array($u['role'], ['admin', 'kontrola'], true)): ?><a class="btn btn-small" href="<?= url('/admin') ?>">Administrace</a><?php elseif ($accountant): ?><a class="btn btn-small" href="<?= url('/admin') ?>"><?= 'Účetnictví' ?></a><?php endif ?>
           <a class="user-link" href="<?= url('/muj-ucet') ?>" aria-label="Můj účet" title="Můj účet"><?= icon('user') ?><span class="user-id"><strong><?= e($u['name']) ?></strong><small><?= e(user_badge($u)) ?></small></span></a>
           <form method="post" action="<?= url('/odhlaseni') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Odhlásit</button></form>
         <?php else: ?>
@@ -321,7 +326,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     <p class="demo-menu-all"><a href="<?= url('/ukazka/vse') ?>">Zobrazit všechny funkce</a></p>
     <?php else: ?>
     <?php if (function_exists('demo_visitor') && demo_visitor()): ?><p class="demo-menu-all"><a href="<?= url('/ukazka/zaklad') ?>">Zobrazit jen základ</a></p><?php endif ?>
-    <form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" title="Klávesa / skočí do hledání" autocomplete="off" data-admin-find></form>
+    <?php if (!$accountant): ?><form class="admin-find" method="get" action="<?= url('/hledat') ?>" role="search"><label class="sr-only" for="admin-find">Najít v administraci</label><input type="search" id="admin-find" name="q" placeholder="Najít v administraci…" title="Klávesa / skočí do hledání" autocomplete="off" data-admin-find></form><?php endif ?>
     <?php foreach ($adminAreas as $ak => [$aLabel, $aIcon, $hrefs]): $items = array_diff_key(array_intersect_key($adminNav, array_flip($hrefs)), array_flip(ADMIN_MENU_HIDDEN)); if (!$items) { continue; } ?>
       <details class="admin-group admin-area admin-area-<?= e($ak) ?>" open data-area="<?= e($ak) ?>" data-area-href="<?= e(url($areaFirst($ak))) ?>"<?= $ak === $areaCurrent ? ' data-area-current' : '' ?>><summary class="admin-label"><?= icon($aIcon) ?><span><?= e($aLabel) ?></span><?= ceka_badge($areaN($ak)) ?></summary>
         <ul><?php foreach ($hrefs as $href): if (!isset($items[$href])) { continue; } $isHub = isset($hubOf[$href]) && count($adminHubs[$hubOf[$href]][1]) > 1;
@@ -344,7 +349,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     <a class="btn btn-small" href="<?= url('/admin/start') ?>?z=<?= e($stStep['key']) ?>#krok-<?= e($stStep['key']) ?>"><?= $stStep['done'] ? 'Hotovo, pokračovat' : 'Zpět na spuštění webu' ?></a>
   </div></div>
   <?php endif ?>
-  <?php if ($inAdmin && $path !== '/admin'): ?>
+  <?php if ($inAdmin && $path !== '/admin' && str_starts_with($path, '/admin')): ?>
   <?php /* Drobečková navigace: oblast › položka menu – ať je vidět, kde správce je, i když stránka má jiný nadpis. */ ?>
   <div class="wrap"><nav class="admin-crumbs" aria-label="Kde jste"><a href="<?= url($areaFirst($areaCurrent)) ?>"><?= e($adminAreas[$areaCurrent][0]) ?></a><span aria-hidden="true">›</span><span aria-current="location"><?= e($adminCurrent) ?></span></nav></div>
   <?php endif ?>
@@ -392,11 +397,11 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
       <?php endif ?>
     </div>
     <nav class="footer-cols footer-cols-2" aria-label="Patička">
-      <div><h2 class="footer-head">Na webu</h2><ul>
+      <?php if (!$accountantOnly): ?><div><h2 class="footer-head">Na webu</h2><ul>
         <?php if (feature_on('aktuality')): ?><li><a href="<?= url('/aktuality') ?>">Aktuality</a></li><?php endif ?>
         <?php if (feature_on('dokumenty')): ?><li><a href="<?= url('/dokumenty') ?>">Dokumenty</a></li><?php endif ?>
         <?php if (feature_on('kontakty')): ?><li><a href="<?= url('/kontakty') ?>">Kontakty</a></li><?php endif ?>
-        <?php if ($u): ?><li><a href="<?= url('/hlaseni') ?>#moje">Moje hlášení chyb webu</a></li><?php endif ?></ul></div>
+        <?php if ($u): ?><li><a href="<?= url('/hlaseni') ?>#moje">Moje hlášení chyb webu</a></li><?php endif ?></ul></div><?php endif ?>
       <div><h2 class="footer-head">Informace</h2><ul>
         <?php if (app_store_links()): ?><li><a href="<?= url('/telefon') ?>">Aplikace do telefonu</a></li><?php endif ?>
         <li><a href="<?= $obor !== '' ? e(platform_url('/ochrana-udaju')) : url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>

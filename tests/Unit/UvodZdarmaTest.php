@@ -45,7 +45,7 @@ final class UvodZdarmaTest extends TestCase
         $this->assertLessThan(strpos($src, 'id="cenik"'), strpos($src, 'id="povinnosti"'));
         $this->assertLessThan(strpos($src, 'id="zacatek"'), strpos($src, 'id="povinnosti"'), 'výčet je hned pod úvodem, před kroky založení');
         $this->assertStringContainsString('landing_free_duties()', $src);
-        $this->assertStringContainsString('Účetnictví a daně za Vás nevede', $src, 'úvod neslibuje víc, než web dělá');
+        $this->assertStringContainsString('závěrku a daně udělá Vaše účetní', $src, 'úvod neslibuje víc, než web dělá');
     }
 
     public function testSearchResultSaysFreeForBoardsAndNamesDuties(): void

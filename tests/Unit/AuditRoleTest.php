@@ -64,7 +64,7 @@ final class AuditRoleTest extends TestCase
             $sql = (string) $pdo->query("SELECT sql FROM sqlite_master WHERE name = 'users'")->fetchColumn();
             $ver = (int) $pdo->query('PRAGMA schema_version')->fetchColumn();
             $pdo->exec('PRAGMA writable_schema = ON');
-            $pdo->prepare("UPDATE sqlite_master SET sql = ? WHERE name = 'users'")->execute([str_replace("'admin','resident','kontrola'", "'admin','resident'", $sql)]);
+            $pdo->prepare("UPDATE sqlite_master SET sql = ? WHERE name = 'users'")->execute([str_replace("'admin','resident','kontrola','ucetni'", "'admin','resident'", $sql)]);
             $pdo->exec('PRAGMA schema_version = ' . ($ver + 1));
             $pdo->exec('PRAGMA writable_schema = OFF');
             $pdo->exec('PRAGMA user_version = 17');

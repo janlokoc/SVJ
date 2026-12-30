@@ -37,6 +37,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
           <header><h3 class="h4"><?= e($it['name']) ?></h3><span class="cat-ed cat-ed-<?= e($it['edition']) ?>"><?= e($it['edition_label']) ?></span></header>
           <p class="cat-problem"><strong>Bez webu:</strong> <?= e($it['problem']) ?></p>
           <p class="cat-gain"><strong>S webem:</strong> <?= e($it['gain']) ?></p>
+          <?php if (($cm = catalog_more($it)) && $cm[0] !== '/funkce/' . $slug): ?><p class="cat-more"><a href="<?= url($cm[0]) ?>"><?= e($cm[1]) ?></a></p><?php endif ?>
         </article>
       <?php endforeach ?>
     </div>

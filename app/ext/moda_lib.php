@@ -314,7 +314,7 @@ function digest_text(array $u, array $d, string $token): string
 /** Komu se přehled posílá: aktivní účty s přijatou pozvánkou a platným e-mailem, které ho mají zapnutý. */
 function digest_recipients(): array
 {
-    return array_values(array_filter(all("SELECT * FROM users WHERE active = 1 AND password_hash <> ? ORDER BY id", [NO_PASSWORD]),
+    return array_values(array_filter(all("SELECT * FROM users WHERE active = 1 AND password_hash <> ? AND " . not_accountant_sql() . " ORDER BY id", [NO_PASSWORD]),
         fn($u) => filter_var($u['email'], FILTER_VALIDATE_EMAIL) && digest_enabled($u)));
 }
 /** Rozešle přehled všem příjemcům (prázdné přehledy vynechá). Vrací [odesláno, přeskočeno prázdných]. */

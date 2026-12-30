@@ -80,4 +80,9 @@ Co není z obrazovky intuitivní, dostane článek v nápovědě – a to **se s
 - Před každým nasazením do produkce (hlavní web i Kompas) projít změny bezpečnostní kontrolou (`/security-review`,
   nebo stejným postupem ručně): diff proti `origin/main` – SQL injection, XSS, obejití přihlášení a oprávnění, CSRF,
   nahrávání souborů, únik tajných či osobních údajů. Nálezy opravit před nasazením; výsledek kontroly uvést ve výčtu změn
-  u otázky „Nasadit do produkce“. Automatická kontrola v GitHub Actions zatím ne (rozhodnutí provozovatele 12/2026).
+  u otázky „Nasadit do produkce“. Tuto kontrolu nenahrazuje denní sken.
+- **Denní sken zranitelností** (rozhodnutí provozovatele 30. 12. 2026): workflow `sken.yml` každou noc projde produkci – kód
+  (Semgrep), knihovny (composer audit, OSV) a nastavení webu zvenku. Nálezy jdou jen do konzole (Provoz → Sken zranitelností),
+  do výpisů Actions ani do repozitáře nikdy (jsou veřejné). Planý poplach po posouzení zapsat s důvodem do
+  `tools/sken/posouzeno.php`; skutečný nález opravit, nezapisovat. Datum a výsledek ukazuje `/bezpecnost`. Není to audit
+  ani penetrační test a nikde se tak nesmí nazývat.

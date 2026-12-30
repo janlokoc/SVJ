@@ -8,7 +8,7 @@ declare(strict_types=1);
 $route('GET', '/platby/kniha/(\d+)', function (int $unitId) {
     $u = require_login();
     $unit = one('SELECT * FROM units WHERE id = ?', [$unitId]);
-    if (!$unit || !($u['role'] === 'admin' || (pay_state_visible($u) && in_array($unitId, array_map('intval', my_unit_ids()), true)))) {
+    if (!$unit || !($u['role'] === 'admin' || is_accountant($u) || (pay_state_visible($u) && in_array($unitId, array_map('intval', my_unit_ids()), true)))) {
         not_found();
     }
     $years = kniha_years($unitId);
@@ -16,7 +16,7 @@ $route('GET', '/platby/kniha/(\d+)', function (int $unitId) {
     if (!in_array($year, $years, true)) {
         $year = $years[0] ?? (int) date('Y');
     }
-    render('ext/ledger/kniha_unit', ['title' => 'Kniha pohledávek – ' . unit_name($unit), 'unit' => $unit, 'years' => $years, 'book' => kniha_unit($unitId, $year), 'admin' => $u['role'] === 'admin']);
+    render('ext/ledger/kniha_unit', ['title' => 'Kniha pohledávek – ' . unit_name($unit), 'unit' => $unit, 'years' => $years, 'book' => kniha_unit($unitId, $year), 'admin' => $u['role'] === 'admin' || is_accountant($u)]);
 });
 
 // Výbor – celý dům; ?csv=1 stáhne tabulku.

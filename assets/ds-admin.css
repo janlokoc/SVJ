@@ -338,3 +338,14 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .hlp-nalez h2 { margin: 0; }
 .in-admin .hlp-nalez details { margin-top: .75rem; }
 .in-admin .hlp-opis { margin-bottom: 1rem; }
+/* Přehled účetní domu (app/views/ext/ucetni/prehled.php): počet a co se s ním má udělat; celý řádek je odkaz. */
+.in-admin .ucp-list { list-style: none; margin: 0; padding: 0; }
+.in-admin .ucp-list li + li { border-top: 1px solid var(--hair); }
+.in-admin .ucp-list a { display: flex; align-items: center; gap: 1rem; min-height: 44px; padding: .85rem 0; color: var(--ink); text-decoration: none; }
+.in-admin .ucp-list a > span { flex: 1; min-width: 0; }
+.in-admin .ucp-list strong { display: block; font-weight: 600; }
+.in-admin .ucp-list small { display: block; color: var(--muted); font-size: .92rem; }
+.in-admin .ucp-list a:hover strong { text-decoration: underline; }
+.in-admin .ucp-list svg { flex: none; width: 1rem; height: 1rem; color: var(--muted); transform: rotate(-90deg); }
+.in-admin .ucp-n { flex: none; min-width: 2.2rem; text-align: right; font: 700 1.35rem var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.in-admin .ucp-n.is-late { color: var(--bad); }

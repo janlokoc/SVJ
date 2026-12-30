@@ -54,9 +54,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
     <?php require __DIR__ . '/_house_preview.php'; ?>
     <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
     <?php else: ?><p class="uv-tiny">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
-    <?php if (promo_video_ready('zalozeni')): /* Hlavní obraz úvodu (rozhodnutí provozovatele 23. 12. 2026): video o založení webu místo okna s Přehledem. */ ?>
-    <div class="uv-video uv-video-hero"><?php $videoName = 'zalozeni'; $videoLazy = true; include __DIR__ . '/_video.php'; ?></div>
-    <?php else: /* Bez videa: kokpit výboru v rámečku okna prohlížeče. Snímek pořizuje tools/napoveda/overit.js. */ ?>
+    <?php if (!promo_video_ready('zalozeni')): /* Bez videa: kokpit výboru v rámečku okna prohlížeče. Snímek pořizuje tools/napoveda/overit.js. */ ?>
     <div class="uv-win uv-hero-shot">
       <div class="uv-win-bar" aria-hidden="true"><i></i><i></i><i></i><?php if ($host !== ''): ?><span><?= e($host) ?></span><?php endif ?></div>
       <?= $anim('prehled', 'administrace.jpg', 'Přehled v administraci: stav domu v číslech – otevřené závady, fond oprav, platby a výdaje za rok', true) ?>
@@ -74,6 +72,8 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
     <?php endif ?>
   </div>
 </section>
+
+<?php require __DIR__ . '/_kolaz.php'; ?>
 
 <?php /* Situace z domu jsou hned pod úvodem, povinnosti až za nimi (rozhodnutí provozovatele 24. 12. 2026).
    Co web umí v dlaždicích (maketa 12/2026): dvě široké se snímkem z počítače, dvě úzké se snímkem telefonu a tmavá dlaždice AI.
@@ -107,7 +107,7 @@ $tiles = [
       <?php if (function_exists('ai_configured') && ai_configured()): /* AI v jedné tmavé dlaždici: je z kreditu, hlavní sdělení úvodu je „zdarma“. */ ?>
       <article class="uv-tile is-ai" id="ai">
         <h3>Zítra nepoteče voda a oznámení ještě nikdo nenapsal</h3>
-        <p>Umělá inteligence z pár poznámek napíše oznámení, pozvánku nebo zápis a sousedům odpoví podle dokumentů domu. Nic sama neodešle, vždy to schvaluje výbor. AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč<?= bez_dph() ?>), orientačně: <?= e(ai_price_examples()) ?>. Přehled autopilota se sestavuje bez AI a měsíční doporučení od AI je zdarma a kredit nečerpá. Text zpracuje služba Claude od společnosti Anthropic, nepoužívá se k trénování a AI jde v nastavení webu vypnout. <a href="<?= url('/umela-inteligence') ?>">Vše o AI ve webu domu</a></p>
+        <p>Umělá inteligence z pár poznámek napíše oznámení, pozvánku nebo zápis a sousedům odpoví podle dokumentů domu. Nic sama neodešle, vždy to schvaluje výbor. AI je ve všech edicích a platí se podle spotřeby z předplaceného kreditu služeb (1 kredit = 1 Kč<?= bez_dph() ?>). Jen měsíční doporučení od AI je zdarma a kredit nečerpá. Vložený text se nepoužívá k trénování a AI jde vypnout. <a href="<?= url('/umela-inteligence') ?>">Co AI umí a kolik stojí</a></p>
       </article>
       <?php endif ?>
     </div>
@@ -127,7 +127,7 @@ $tiles = [
         <small><?php if ($dLink !== ''): ?><a href="<?= url($dLink) ?>"><?= e($dLaw) ?></a><?php else: ?><?= e($dLaw) ?><?php endif ?></small></li>
       <?php endforeach ?>
     </ul>
-    <p class="uv-fine">Web povinnosti hlídá a připravuje, odpovědnost zůstává na výboru. Účetnictví a daně za Vás nevede. Znění předpisů jsme ověřili k <?= cz_date(LANDING_DUTIES_VERIFIED) ?>; přehled není právní rada, platí i stanovy Vašeho společenství. <a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru během roku</a></p>
+    <p class="uv-fine">Web povinnosti hlídá a připravuje, odpovědnost zůstává na výboru. Připraví účetní deník z plateb a faktur, závěrku a daně udělá Vaše účetní. Znění předpisů jsme ověřili k <?= cz_date(LANDING_DUTIES_VERIFIED) ?>; přehled není právní rada, platí i stanovy Vašeho společenství. <a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru během roku</a></p>
   </div>
 </section>
 
@@ -137,10 +137,13 @@ $tiles = [
 <?php /* Jak málo práce založení dá (12/2026): nejvíc lidí odchází před otevřením registrace. Každý krok říká jen to, co web opravdu dělá. */ ?>
 <section class="uv-sec uv-grey" id="zacatek">
   <div class="uv-in">
-    <h2>Založení zabere pár minut</h2>
+    <h2>Web založíte za pár minut</h2>
+    <?php if (promo_video_ready('zalozeni')): /* Video o založení je od koláže funkcí (12/2026) tady, u kroků, které ukazuje. */ ?>
+    <div class="uv-video uv-video-hero"><?php $videoName = 'zalozeni'; $videoLazy = true; include __DIR__ . '/_video.php'; ?></div>
+    <?php endif ?>
     <ol class="uv-steps">
       <li><h3>Najdete své SVJ</h3><p>Zadáte IČO nebo ulici a obec. Název, sídlo a výbor načteme z veřejného rejstříku.</p></li>
-      <li><h3>Web hned běží</h3><p>Nic se neinstaluje. Jednotky, vlastníky a podíly načtete z katastru najednou.</p></li>
+      <li><h3>Web hned běží</h3><p>Nic se neinstaluje. Byty, vlastníky a podíly pak na počítači načtete z katastru najednou.</p></li>
       <li><h3>Pozvete sousedy</h3><p>Pozvánku pošlete e-mailem, každý si nastaví vlastní heslo.</p></li>
     </ol>
     <?php if ($demo): ?><p class="uv-center"><a class="uv-link" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a></p><?php endif ?>
@@ -168,6 +171,7 @@ $tiles = [
         <h3><?= e(EDITIONS[$ek]) ?></h3>
         <p class="uv-amount"><?= money_czk(edition_price($ek)) ?> <small>ročně<?= bez_dph() ?></small></p>
         <p><?= e($editions[$ek][0]) ?> <?= e(implode(', ', array_slice($editions[$ek][1], 0, 2))) ?>.<?= isset($editions[$ek][2]) ? ' ' . e($editions[$ek][2]) : '' ?></p>
+        <p><?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez placení.</p>
         <?php [$wAmt, $wWho] = session_welcome($ek); echo welcome_price_html(edition_price($ek), $wAmt, $wWho); ?>
         <p class="uv-go"><a class="uv-link" href="<?= url('/cenik') ?>">Podrobné porovnání edic, limity a doplňky</a></p>
       </div>
@@ -181,7 +185,7 @@ $tiles = [
       <div><h3><?= $sizeNote !== '' ? 'Cena podle velikosti domu' : 'Jedna cena pro celý dům' ?></h3>
         <p><strong>Příklad: dům se 30 byty.</strong> U nás Zdarma 0 Kč, nebo Standard <?= money_czk(edition_price('standard', 30)) ?> ročně.<?= $sizeNote !== '' ? ' Standard: ' . e($sizeNote) . '.' : '' ?></p></div>
     </div>
-    <p class="uv-fine">Web začne v edici Zdarma; placenou edici si pak v administraci <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby. <?= $sizeNote !== '' ? 'Do ' . price_flat_units() . ' jednotek je cena pro celý dům stejná' : 'Cena je pro celý dům stejná' ?><?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>.</p>
+    <p class="uv-fine">Web začne v edici Zdarma, zkoušku placené edice zapnete v administraci. <?= $sizeNote !== '' ? 'Do ' . price_flat_units() . ' jednotek je cena pro celý dům stejná' : 'Cena je pro celý dům stejná' ?><?= landing_price_per_unit('standard') !== '' ? ': ' . e(EDITIONS['standard']) . ' vyjde dům s ' . LANDING_SAMPLE_UNITS . ' byty na ' . landing_price_per_unit('standard') . ' za byt měsíčně' : '' ?>.</p>
     <p class="uv-fine uv-partner-note"><strong>Spravujete víc domů?</strong> Partnerský portál pro správcovské firmy je zdarma – platíte jen za weby domů, a ty Vám platí jednotlivá SVJ. <a href="<?= url('/pro-spravce') ?>">Jak to funguje</a></p>
     <p class="vat-note"><?= e(vat_note()) ?></p>
   </div>
@@ -228,7 +232,7 @@ $tiles = [
     </ul>
     <?php endif ?>
     <ul class="uv-assure uv-trust" id="duvera">
-      <li>Data uložená v EU</li>
+      <li>Servery v Česku</li>
       <li>Každé SVJ má vlastní oddělenou databázi</li>
       <li>Úplnou zálohu webu stáhnete v každé edici, i ve Zdarma</li>
     </ul>

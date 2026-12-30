@@ -350,7 +350,7 @@ function report_who(): array
 {
     $u = defined('TENANT') && empty($GLOBALS['IS_PLATFORM']) ? user() : null;
     return ['tenant' => defined('TENANT') ? TENANT : '', 'user_id' => (int) ($u['id'] ?? 0), 'name' => (string) ($u['name'] ?? ''), 'email' => (string) ($u['email'] ?? ''),
-        'role' => $u ? ($u['role'] === 'admin' ? 'správce webu' : mb_strtolower(KINDS[$u['kind']] ?? '')) : 'nepřihlášený'];
+        'role' => $u ? ($u['role'] === 'admin' ? 'správce webu' : ($u['role'] === 'ucetni' ? 'účetní domu' : mb_strtolower(KINDS[$u['kind']] ?? ''))) : 'nepřihlášený'];
 }
 /** Seznam a detail hlášení pro toho, kdo je vyřizuje. $base je adresa seznamu (v konzoli /hlaseni, v administraci /admin/hlaseni). */
 function report_admin_page(string $base, string $rest, string $method, string $by): void

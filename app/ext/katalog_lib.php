@@ -44,3 +44,17 @@ function catalog_flat(bool $all = false): array
 {
     return array_merge(...array_values(catalog($all)));
 }
+
+/** Kam vede funkce pro další čtení: [adresa, popis odkazu], nebo null. Popis článku je jeho název v Průvodci. */
+function catalog_more(array $it): ?array
+{
+    $path = (string) ($it['more'] ?? '');
+    if ($path === '') {
+        return null;
+    }
+    $slug = str_starts_with($path, '/pruvodce/') ? substr($path, 10) : '';
+    if ($slug !== '') {
+        return isset(PRUVODCE[$slug]) ? [$path, PRUVODCE[$slug][0]] : null;
+    }
+    return [$path, 'Víc o tom, jak to funguje'];
+}

@@ -152,7 +152,7 @@ function push_admin_ids(): array
 /** Všichni aktivní uživatelé s alespoň jedním zařízením pro upozornění. */
 function push_all_user_ids(): array
 {
-    $web = array_column(all('SELECT DISTINCT s.user_id FROM push_subs s JOIN users u ON u.id = s.user_id WHERE u.active = 1'), 'user_id');
+    $web = array_column(all('SELECT DISTINCT s.user_id FROM push_subs s JOIN users u ON u.id = s.user_id WHERE u.active = 1 AND ' . not_accountant_sql('u')), 'user_id');
     return array_values(array_unique(array_map('intval', array_merge($web, apns_user_ids()))));
 }
 

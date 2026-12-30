@@ -6,8 +6,9 @@
   <input type="hidden" name="title" value="<?= e(post('title')) ?>" data-report-title>
   <input type="hidden" name="viewport" value="<?= e(post('viewport')) ?>" data-report-viewport>
   <?php if (empty($GLOBALS['IS_PLATFORM'])): $toFaults = user() && feature_on('zavady'); ?>
-  <div class="report-scope"><strong>Tohle hlášení se týká jen webu</strong> – dostane ho <?= reports_central() ? 'provozovatel webové služby (technická podpora)' : 'správce tohoto webu' ?>, ne výbor ani správa domu.
-    Závadu v domě (topení, výtah, světlo, úklid) sem prosím nepište: <a href="<?= url($toFaults ? '/zavady' : '/kontakty') ?>"><?= $toFaults ? 'nahlaste ji výboru v části Závady a požadavky' : 'kontakty na výbor a havarijní čísla najdete zde' ?></a>.</div>
+  <?php if (user() && accountant_only()): ?><p class="report-scope"><?= 'Tohle hlášení se týká jen webu a dostane ho ' . (reports_central() ? 'provozovatel webové služby (technická podpora)' : 'správce tohoto webu') . '. Věci domu řešte s výborem.' ?></p>
+  <?php else: ?><div class="report-scope"><strong>Tohle hlášení se týká jen webu</strong> – dostane ho <?= reports_central() ? 'provozovatel webové služby (technická podpora)' : 'správce tohoto webu' ?>, ne výbor ani správa domu.
+    Závadu v domě (topení, výtah, světlo, úklid) sem prosím nepište: <a href="<?= url($toFaults ? '/zavady' : '/kontakty') ?>"><?= $toFaults ? 'nahlaste ji výboru v části Závady a požadavky' : 'kontakty na výbor a havarijní čísla najdete zde' ?></a>.</div><?php endif ?>
   <?php endif ?>
   <div class="report-types" role="radiogroup" aria-label="Druh hlášení">
     <?php foreach (REPORT_TYPES as $k => $label): ?><label class="check"><input type="radio" name="type" value="<?= $k ?>"<?= post('type', isset(REPORT_TYPES[$_GET['type'] ?? '']) ? $_GET['type'] : 'bug') === $k ? ' checked' : '' ?>> <span><?= e($label) ?></span></label><?php endforeach ?>
