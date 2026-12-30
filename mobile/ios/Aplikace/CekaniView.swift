@@ -56,9 +56,9 @@ final class CekaniView: UIView {
             guard !UIAccessibility.isReduceMotionEnabled else { continue }
             let a = CAKeyframeAnimation(keyPath: "opacity")
             a.values = [1, 1, 0, 0, 1]
-            a.keyTimes = [0, 0.46, 0.52, 0.94, 1]
-            a.duration = 2.7 + Double(i * 7 % 5) * 0.45
-            a.timeOffset = Double(i * 13 % 11) * 0.37
+            a.keyTimes = [0, 0.42, 0.52, 0.9, 1]
+            a.duration = 4.6 + Double(i * 7 % 5) * 0.8
+            a.timeOffset = Double(i * 13 % 11) * 0.63
             a.repeatCount = .infinity
             s.add(a, forKey: "sviti")
         }

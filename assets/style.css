@@ -2938,19 +2938,19 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 @media (prefers-reduced-motion: no-preference) {
   .dum-okna .dum-blok { transform-box: fill-box; transform-origin: 50% 100%; animation: dum-roste .5s cubic-bezier(.2, .8, .3, 1) both; }
   .dum-okna .dum-blok:nth-child(2) { animation-delay: .06s; } .dum-okna .dum-blok:nth-child(3) { animation-delay: .12s; } .dum-okna .dum-blok:nth-child(4) { animation-delay: .18s; }
-  .dum-okna .dum-blok .dum-svetlo:nth-child(n) { opacity: 0; animation: dum-sviti 3.4s -.4s linear infinite; }
-  .dum-okna .dum-blok .dum-svetlo:nth-child(4n+1) { animation-delay: -2.1s; }
-  .dum-okna .dum-blok .dum-svetlo:nth-child(6n+3) { animation-duration: 4.3s; animation-delay: -1.2s; }
-  .dum-okna .dum-blok .dum-svetlo:nth-child(10n+7) { animation-duration: 2.9s; animation-delay: -2.6s; }
-  .dum-okna .dum-blok:nth-child(2) .dum-svetlo:nth-child(4n+3) { animation-duration: 3.9s; animation-delay: -3.1s; }
-  .dum-okna .dum-blok:nth-child(3) .dum-svetlo:nth-child(4n+1) { animation-duration: 3.1s; animation-delay: -.9s; }
-  .dum-okna .dum-blok:nth-child(3) .dum-svetlo:nth-child(4n+3) { animation-delay: -1.7s; }
-  .dum-okna .dum-blok:nth-child(4) .dum-svetlo:nth-child(6n+5) { animation-duration: 4.7s; animation-delay: -3.6s; }
-  .dum-okna .dum-blok:nth-child(4) .dum-svetlo:nth-child(8n+3) { animation-duration: 2.7s; animation-delay: -1.4s; }
+  .dum-okna .dum-blok .dum-svetlo:nth-child(n) { opacity: 0; animation: dum-sviti 5.8s -0.7s linear infinite; }
+  .dum-okna .dum-blok .dum-svetlo:nth-child(4n+1) { animation-delay: -3.6s; }
+  .dum-okna .dum-blok .dum-svetlo:nth-child(6n+3) { animation-duration: 7.3s; animation-delay: -2.0s; }
+  .dum-okna .dum-blok .dum-svetlo:nth-child(10n+7) { animation-duration: 4.9s; animation-delay: -4.4s; }
+  .dum-okna .dum-blok:nth-child(2) .dum-svetlo:nth-child(4n+3) { animation-duration: 6.6s; animation-delay: -5.3s; }
+  .dum-okna .dum-blok:nth-child(3) .dum-svetlo:nth-child(4n+1) { animation-duration: 5.3s; animation-delay: -1.5s; }
+  .dum-okna .dum-blok:nth-child(3) .dum-svetlo:nth-child(4n+3) { animation-delay: -2.9s; }
+  .dum-okna .dum-blok:nth-child(4) .dum-svetlo:nth-child(6n+5) { animation-duration: 8.0s; animation-delay: -6.1s; }
+  .dum-okna .dum-blok:nth-child(4) .dum-svetlo:nth-child(8n+3) { animation-duration: 4.6s; animation-delay: -2.4s; }
   .dum-znak .dum-blok { animation: dum-blika 1.2s ease-in-out infinite; }
   .dum-znak .dum-blok:nth-child(2) { animation-delay: .15s; } .dum-znak .dum-blok:nth-child(3) { animation-delay: .3s; } .dum-znak .dum-blok:nth-child(4) { animation-delay: .45s; }
   @keyframes dum-roste { from { transform: scaleY(.15); } }
-  @keyframes dum-sviti { 0%, 46% { opacity: 1; } 52%, 94% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes dum-sviti { 0%, 42% { opacity: 1; } 52%, 90% { opacity: 0; } 100% { opacity: 1; } }
   @keyframes dum-blika { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 }
 @media print { .cekani { display: none !important; } }
