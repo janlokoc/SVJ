@@ -12,6 +12,9 @@
   <li>Chybu opravíte v části <strong>Zápisy</strong> tlačítkem <strong>Změnit druh</strong>.</li>
 </ul>
 
+<h3>Pomoc AI</h3>
+<p>Platby, které web nepozná, může navrhnout AI. Přečte jen název příjemce a text odchozí platby. Smlouva o zpracování údajů to musí uvádět: rozbalte <strong>Zbylé platby může zařadit AI</strong> a doplnění odsouhlaste, nebo počkejte 30 dní od našeho oznámení. Souhlasit smí ten, kdo za společenství jedná. AI se platí z kreditu služeb.</p>
+
 <h2>3. Zkontrolujte a předejte</h2>
 <p>Část <strong>Co ještě zkontrolovat</strong> upozorní třeba na náklad, který by byl v deníku dvakrát. Pak klikněte na <strong>Stáhnout pro účetní (CSV)</strong>. Nezařazené platby jsou v tabulce označené.</p>
 <?= help_fig('denik-2-zapisy.jpg', 'Zápisy za měsíc s účty Má dáti a Dal.') ?>

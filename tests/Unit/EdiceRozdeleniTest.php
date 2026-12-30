@@ -88,6 +88,27 @@ final class EdiceRozdeleniTest extends TestCase
         $this->assertStringContainsString('Nové funkce na Vaše přání stavíme přednostně.', (string) file_get_contents($root . 'landing.php'));
     }
 
+    /** Nové funkce z 30. 12. 2026 jsou v ceníku i v krátkém výčtu na úvodu, každá ve své edici. */
+    public function testNewFeaturesAreInThePriceList(): void
+    {
+        foreach ([false, true] as $edCompact) {
+            $html = (static function () use ($edCompact): string {
+                $edView = 'landing';
+                ob_start();
+                require dirname(__DIR__, 2) . '/app/views/platform/_editions.php';
+                return (string) ob_get_clean();
+            })();
+            $cards = explode('<section class="edition', $html);
+            foreach ([1 => ['Papíry domu'], 2 => ['Úřední pošta'], 3 => ['Hlídač přeplatků', 'četní deník']] as $i => $names) {
+                foreach ($names as $name) {
+                    $this->assertStringContainsString($name, $cards[$i]);
+                    $this->assertSame(1, substr_count($html, $name), $name . ' je jen v jedné edici');
+                }
+            }
+            $edCompact || $this->assertStringContainsString('Prvních ' . HLP_FREE_DOCS . ' dokladů přečte AI zdarma', $cards[3]);
+        }
+    }
+
     /** Služby z kreditu nesmí být zamčené edicí (pravidlo v CLAUDE.md). */
     public function testCreditServicesAreInEveryEdition(): void
     {

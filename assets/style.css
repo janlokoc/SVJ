@@ -3034,6 +3034,7 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .ucd-open + .actions, .ucd-acc + .actions { margin-top: 1rem; }
 .ucd-ai { margin: 0 0 1rem; }
 .ucd-ai .hint { margin-top: .35rem; }
+.ucd-souhlas { margin: 0 0 1rem; }
 .ucd-open select { width: 100%; min-width: 12rem; }
 .ucd-why { display: block; margin-top: .25rem; }
 .ucd-open td, .ucd-journal td { overflow-wrap: anywhere; }

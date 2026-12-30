@@ -9,6 +9,7 @@ if ($PATH === '/nastaveni/smlouva-ai') {
         flash('Oznámení odešlo domům: ' . $n . '.' . ($left ? ' Zbývá ' . $left . ', klikněte na „Poslat zbývajícím“.' : ''), $left ? 'info' : 'ok');
         redirect('/nastaveni/smlouva-ai');
     }
-    render('ext/denik/console_smlouva', ['title' => 'Změna smlouvy kvůli AI', 'from' => dpaz_from(), 'sent' => count(dpaz_sent()), 'waiting' => dpaz_waiting()]);
+    render('ext/denik/console_smlouva', ['title' => 'Změna smlouvy kvůli AI', 'from' => dpaz_from(), 'sent' => count(dpaz_sent()), 'waiting' => dpaz_waiting(),
+        'agreed' => array_values(array_filter(pq('SELECT slug FROM tenants WHERE demo = 0 ORDER BY slug')->fetchAll(PDO::FETCH_COLUMN), fn($s) => dpaz_agreed((string) $s) !== ''))]);
     exit;
 }

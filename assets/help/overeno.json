@@ -534,7 +534,7 @@
       "Změnit druh vrátil platbu mezi nezařazené.",
       "Číslo účtu mimo účtovou osnovu web odmítl, vlastní číslo 518.100 v zápisech použil."
     ],
-    "note": "Platby a faktury běh vložil přímo do databáze (smyšlené), stažení z banky ověřují návody Fio banka a Účet u jiné banky. Správnost účtů pro konkrétní dům běh neověřuje, tu musí potvrdit účetní; vyhláška č. 504/2002 Sb. určuje jen účtové skupiny. Import tabulky do účetního programu jsme nezkoušeli. Návrh pomocí AI začne fungovat až od účinnosti změny smlouvy o zpracování; běh ověřil její oznámení a znění, skutečnou službu AI nevolal."
+    "note": "Platby a faktury běh vložil přímo do databáze (smyšlené), stažení z banky ověřují návody Fio banka a Účet u jiné banky. Správnost účtů pro konkrétní dům běh neověřuje, tu musí potvrdit účetní; vyhláška č. 504/2002 Sb. určuje jen účtové skupiny. Import tabulky do účetního programu jsme nezkoušeli. Návrh AI se zkouší s náhradní službou, která vrací připravenou odpověď; jak přesně ji navrhne skutečná AI, ověřené není."
   },
   "uredni-posta": {
     "date": "2026-12-30",
