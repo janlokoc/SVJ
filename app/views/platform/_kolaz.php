@@ -41,12 +41,14 @@ $kAi = isset($kAll['ai']) && function_exists('ai_configured') && ai_configured()
 ] : [];
 // Bezpečnost: jen to, co platí ve všech edicích a co je popsané na stránce /bezpecnost.
 $kSafe = [
-    ['Servery v Praze', 'data domu leží v Česku'],
+    ['Servery v Praze', 'běží na nich web i databáze domu'],
     ['Vlastní databáze', 'každý dům zvlášť'],
     ['Záloha každý den', 'zašifrovaná a mimo hosting'],
     ['Otisk prstu nebo obličej', 'přihlášení i bez hesla'],
-    ['Kdo co změnil', 'záznam nejde přepsat'],
+    ['Kdo co změnil', 'záznam nikdo ve webu nepřepíše'],
     ['Data patří Vám', 'vše si můžete stáhnout'],
+    // Bez čísla 99,5 %: cílová dostupnost platí jen pro placené edice, dlaždice mluví o všech.
+    ['Dostupnost pod dohledem', 'měří ji nezávislá služba a čísla zveřejňujeme'],
 ];
 $kBig = array_intersect_key($kBig, $kAll);
 $kTiles = array_intersect_key($kTiles, $kAll);
@@ -76,7 +78,7 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha
     </div>
     <a class="uk-ai uk-safe" href="<?= url('/bezpecnost') ?>">
       <span class="uk-big-text"><strong>Bezpečnost</strong><b>V každé edici, i ve Zdarma</b><span>Jak data Vašeho domu chráníme a kdo k nim smí.</span></span>
-      <span class="uk-ai-list"><?php foreach ($kSafe as [$kWhat, $kHow]): ?><span><strong><?= e($kWhat) ?></strong><small><?= e($kHow) ?></small></span><?php endforeach ?></span>
+      <span class="uk-ai-list"><?php foreach ($kSafe as $kN => [$kWhat, $kHow]): ?><span<?= $kN === count($kSafe) - 1 && count($kSafe) % 6 === 1 ? ' class="is-full"' : '' ?>><strong><?= e($kWhat) ?></strong><small><?= e($kHow) ?></small></span><?php endforeach ?></span>
     </a>
     <ul class="uk-rest">
       <?php foreach ($kRest as $kKey => $kIt): ?><li><a href="<?= $kLink($kKey) ?>"><?= e($kIt['name']) ?></a></li><?php endforeach ?>

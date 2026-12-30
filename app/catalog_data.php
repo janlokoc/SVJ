@@ -211,7 +211,7 @@ return [
             'gain' => 'Úplnou zálohu včetně dokumentů si stáhnete kdykoli – data patří domu.'],
         ['key' => 'zaznamy', 'name' => 'Záznamy o práci správců', 'for' => ['vybor'], 'admin' => ['/admin/zaznamy'],
             'problem' => 'Po sporu nelze doložit, kdo co v evidenci změnil.',
-            'gain' => 'Každá změna v administraci je zapsaná a záznam nejde dodatečně upravit.'],
+            'gain' => 'Každá změna v administraci je zapsaná a záznam nejde ve webu upravit ani smazat.'],
         ['key' => 'prihlaseni', 'help' => 'prihlaseni-sso', 'name' => 'Bezpečné přihlášení', 'for' => ['vybor', 'vlastnici', 'sprava'], 'admin' => [],
             'problem' => 'Sdílené heslo výboru koluje v e-mailech.',
             'gain' => 'Každý má vlastní účet, dvoufázové ověření a přihlášení firemním účtem pro správcovskou firmu.'],

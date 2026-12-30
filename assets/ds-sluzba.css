@@ -274,6 +274,7 @@
 .uk .uk-safe { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--primary); }
 .uk-safe .uk-big-text > span, .uk-safe .uk-ai-list small { color: var(--muted); }
 .uk-safe .uk-ai-list > span { border-top-color: var(--line); }
+.uk-safe .uk-ai-list > .is-full { grid-column: 1 / -1; }
 .uk-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(11.5rem, auto); gap: 1rem; margin-top: 1rem; }
 .uk .uk-tile { display: flex; flex-direction: column; min-width: 0; padding: 1.25rem 1.25rem 1.15rem; border-radius: 22px; background: var(--surface); }
 .uk .uk-tile.is-w { grid-column: span 2; }

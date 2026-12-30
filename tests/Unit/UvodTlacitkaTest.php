@@ -40,7 +40,7 @@ final class UvodTlacitkaTest extends TestCase
         $this->assertStringNotContainsString('s cenou za byt', $l);
         $this->assertStringNotContainsString('ceníků poskytovatelů', $l);
         $this->assertGreaterThan(strpos($l, 'id="otazky"'), strpos($l, 'id="duvera"'), 'řádek důvěry uzavírá stránku');
-        foreach (['Data uložená v EU', 'Každé SVJ má vlastní oddělenou databázi', 'Úplnou zálohu webu stáhnete v každé edici, i ve Zdarma'] as $t) {
+        foreach (['Servery v Česku', 'Každé SVJ má vlastní oddělenou databázi', 'Úplnou zálohu webu stáhnete v každé edici, i ve Zdarma'] as $t) {
             $this->assertStringContainsString($t, $l);
         }
         $this->assertGreaterThan(strpos($l, 'id="ukazka"'), strrpos($l, '_video.php'), 'video o shromáždění je v oddílu Co web umí (video o založení je nahoře)');

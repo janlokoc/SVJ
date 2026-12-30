@@ -231,7 +231,7 @@ $tiles = [
     </ul>
     <?php endif ?>
     <ul class="uv-assure uv-trust" id="duvera">
-      <li>Data uložená v EU</li>
+      <li>Servery v Česku</li>
       <li>Každé SVJ má vlastní oddělenou databázi</li>
       <li>Úplnou zálohu webu stáhnete v každé edici, i ve Zdarma</li>
     </ul>
