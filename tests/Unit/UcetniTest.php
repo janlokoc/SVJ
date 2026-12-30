@@ -306,6 +306,33 @@ final class UcetniTest extends TestCase
         }
     }
 
+    /** Účet, který u zaplacené faktury zapsala účetní, se nepřevezme do další faktury téhož dodavatele, dokud ho výbor neviděl. */
+    public function testAccountantCannotPlantSupplierAccount(): void
+    {
+        q("INSERT INTO users (name, email, password_hash, role) VALUES ('Účetní Zkušební', 'ucetni-ucet@example.cz', '!', 'ucetni')");
+        $by = one("SELECT * FROM users WHERE email = 'ucetni-ucet@example.cz'");
+        q("INSERT INTO suppliers (name, field, phone, email, note) VALUES ('Výtahy Vzorové', '', '', '', '')");
+        $sid = (int) val("SELECT id FROM suppliers WHERE name = 'Výtahy Vzorové'");
+        $good = '19-2000145399/0800';
+        [$d] = vyd_validate(['supplier_id' => $sid, 'number' => 'UC-3', 'issued_on' => date('Y-m-d'), 'due_on' => date('Y-m-d'), 'amount' => '700', 'category' => 'jine', 'status' => 'unpaid']);
+        $d['supplier_id'] = $sid;
+        $paid = ['status' => 'paid', 'paid_on' => date('Y-m-d')];
+        $ids = [];
+        try {
+            [$ids[]] = vyd_save(['pay_account' => '2000145399/0800'] + $paid + $d, 0, $by);
+            [$ids[]] = vyd_save(['pay_account' => ''] + $d, 0);
+            $this->assertSame('', vyd_get($ids[1])['pay_account'], 'neschválený účet od účetní se nepřevezme');
+            [$ids[]] = vyd_save(['pay_account' => $good] + $paid + $d, 0);
+            vyd_save(['pay_account' => '2000145399/0800'] + $paid + $d, $ids[2], $by);
+            [$ids[]] = vyd_save(['pay_account' => ''] + $d, 0);
+            $this->assertSame($good, vyd_get($ids[3])['pay_account'], 'účet od výboru se převezme a účetní ho u zaplacené nezmění');
+        } finally {
+            array_map('vyd_delete', $ids);
+            q('DELETE FROM suppliers WHERE id = ?', [$sid]);
+            q('DELETE FROM users WHERE id = ?', [$by['id']]);
+        }
+    }
+
     /** Migrace v22: databáze bez role ucetni ji po otevření zná a data zůstanou. */
     public function testOlderDatabaseAllowsRoleAfterUpgrade(): void
     {
