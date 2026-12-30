@@ -32,6 +32,7 @@ const HELP = [
     'sms-zpravy' => ['SMS zprávy vlastníkům', 'Kredit, výběr příjemců a odeslání SMS při havárii nebo odstávce.', false, ['/admin/sms'], ['sms']],
     'dopisy-postou' => ['Dopisy poštou', 'Pozvánka na shromáždění nebo vyúčtování jako papírový dopis vlastníkům bez e-mailu: adresy, cena a odeslání.', false, ['/admin/dopisy'], ['dopisy']],
     'katastr-a-rejstriky' => ['Katastr, insolvence a exekuce', 'Hlídání změn v katastru, insolvencí vlastníků a ověření v Centrální evidenci exekucí.', false, ['/admin/rejstriky'], ['katastr', 'insolvence', 'exekuce']],
+    'uredni-posta' => ['Úřední pošta a datová schránka', 'Jak nahrát zprávu z datové schránky nebo dopis od úřadu, nechat ji shrnout AI a hlídat lhůtu pro odpověď.', false, ['/admin/uredni-posta']],
     'data-a-smlouva' => ['Data domu a smlouva o zpracování', 'Export všech dat webu a smlouva o zpracování osobních údajů pro dokumentaci GDPR.', false, ['/admin/data-domu']],
     'pozvani-obyvatel' => ['Pozvání obyvatel na web', 'Import seznamu z tabulky s rozesláním pozvánek, odkaz s QR kódem pro přihlášení k jednotce, vlastník rovnou u jednotky, volba Kdo to je a výbor v Kontaktech.', false, ['/admin/uzivatele', '/admin/kontakty']],
     'kredit-sluzeb' => ['Kredit služeb: dobití a pohyby', 'Za co se kredit platí, jak ho dobít převodem s QR kódem a kde vidět, kdo a na co ho použil.', false, ['/admin/kredit']],
