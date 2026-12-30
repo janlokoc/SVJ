@@ -1,7 +1,7 @@
 <p>Zápis zajistí výbor <strong>do 30 dnů</strong> od shromáždění a každý vlastník do něj může nahlédnout. Je to doklad pro banku, rejstřík i příští výbor. Stačí jedna až dvě strany.</p>
 
 <h2>Kdo ho píše a do kdy</h2>
-<p>Zákon nemá pro společenství vlastní pravidlo o zápisu, použije se proto přiměřeně úprava spolku (§ 1221 odst. 1). Vyhotovení zápisu zajistí výbor nebo předseda do 30 dnů od ukončení. Když to není možné, vyhotoví ho ten, kdo zasedání předsedal nebo koho tím shromáždění pověřilo (§ 254 odst. 1).</p>
+<p>Zákon nemá pro společenství vlastní pravidlo o zápisu, použije se proto přiměřeně úprava spolku (§ 1221 odst. 1). Vyhotovení zápisu zajistí výbor nebo předseda do 30 dnů od ukončení shromáždění. Když to není možné, vyhotoví ho ten, kdo zasedání předsedal nebo koho tím shromáždění pověřilo (§ 254 odst. 1).</p>
 
 <h2>Co v něm musí být</h2>
 <p>Ze zápisu musí být patrné (§ 254 odst. 2):</p>
@@ -22,7 +22,7 @@
   <li>Námitku vlastníka, který o její zapsání požádá.</li>
   <li>Přílohy: pozvánku, prezenční listinu, plné moci a podklady, o kterých se hlasovalo.</li>
 </ul>
-<p>Diskuzi nepřepisujte. Kdo co řekl, většinou nikdo nepotřebuje a osobních údajů je v zápisu zbytečně moc.</p>
+<p>Diskuzi nepřepisujte. Kdo co řekl, většinou nikdo nepotřebuje a v zápisu by bylo zbytečně moc osobních údajů.</p>
 
 <h2>Vzor</h2>
 <div class="card card-soft">

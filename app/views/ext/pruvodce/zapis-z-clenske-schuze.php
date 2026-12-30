@@ -46,5 +46,5 @@
 <p>Změnu zapsaného údaje, například nového předsedu, navrhněte k zápisu <strong>bez zbytečného odkladu</strong> (§ 11 odst. 2 zákona o veřejných rejstřících). Rozhodnutí o volbě a nové znění stanov patří do sbírky listin (§ 66 téhož zákona).</p>
 
 <h2>Když člen s usnesením nesouhlasí</h2>
-<p>Může navrhnout soudu, aby rozhodl o neplatnosti usnesení, které odporuje zákonu nebo stanovám, pokud to nejde vyřešit u orgánů spolku. Lhůta je <strong>3 měsíce</strong> ode dne, kdy se o něm dozvěděl nebo mohl dozvědět, nejpozději 1 rok od přijetí (§ 258 a 259). Čím dřív zápis členům pošlete, tím dřív lhůta začne běžet.</p>
+<p>Může navrhnout soudu, aby rozhodl o neplatnosti usnesení, které odporuje zákonu nebo stanovám, pokud to nelze vyřešit u orgánů spolku. Lhůta je <strong>3 měsíce</strong> ode dne, kdy se o něm dozvěděl nebo mohl dozvědět, nejpozději 1 rok od přijetí (§ 258 a 259). Čím dřív zápis členům pošlete, tím dřív lhůta začne běžet.</p>
 <p>Jak schůzi svolat, popisuje článek <a href="<?= url('/pruvodce/svolani-clenske-schuze') ?>">Jak svolat členskou schůzi</a>.</p>

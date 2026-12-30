@@ -12,7 +12,7 @@
   <li>pořad.</li>
 </ul>
 <p>Zákon nepředepisuje dopis ani e-mail. Zvolte způsob, který určují stanovy nebo na který jsou členové zvyklí, a uschovejte si doklad o odeslání. Místo a čas mají členům co nejméně bránit v účasti (§ 249 odst. 3).</p>
-<p>Na pořadu si dejte záležet. O věci, která na něm není, jde rozhodnout <strong>jen za účasti a se souhlasem všech členů</strong>, kteří o ní smějí hlasovat (§ 253 odst. 3). Bod „Různé“ na hlasování nestačí.</p>
+<p>Na pořadu si dejte záležet. O věci, která na něm není, lze rozhodnout <strong>jen za účasti a se souhlasem všech členů</strong>, kteří o ní smějí hlasovat (§ 253 odst. 3). Bod „Různé“ na hlasování nestačí.</p>
 
 <h2>Kdy se může usnášet</h2>
 <p>Musí se účastnit <strong>většina všech členů</strong>. Usnesení přijímá většina členů přítomných při hlasování a každý člen má jeden hlas (§ 252 odst. 1).</p>
@@ -26,7 +26,7 @@
   <li>jedná se jen o bodech z původního pořadu;</li>
   <li>stačí <strong>jakýkoli počet členů</strong>, pokud stanovy neurčí jinak.</li>
 </ul>
-<p>Obě schůze najednou, například náhradní o půl hodiny později, zákon nepopisuje. Počítá s novou pozvánkou po schůzi, která se nesešla.</p>
+<p>Svolání obou schůzí najednou, například náhradní o půl hodiny později, zákon nepopisuje. Počítá s novou pozvánkou po schůzi, která se nesešla.</p>
 
 <h2>Lhůty na příkladu</h2>
 <table class="table">
@@ -44,7 +44,7 @@
 <p>Schůzi může odvolat nebo odložit ten, kdo ji svolal, a to stejným způsobem. Když to udělá <strong>méně než týden předem</strong>, nahradí spolek účelně vynaložené náklady členům, kteří přišli podle pozvánky (§ 250 odst. 1).</p>
 
 <h2>Hlasování bez schůze</h2>
-<p>Písemně nebo na dálku můžete rozhodovat, jen když to <strong>připouštějí stanovy</strong> (§ 158 odst. 2). Jestli to chcete využívat, doplňte do nich i postup a potřebný počet hlasů.</p>
+<p>Písemně nebo na dálku můžete rozhodovat, jen když to <strong>připouštějí stanovy</strong> (§ 158 odst. 2). Pokud to chcete využívat, doplňte do nich i postup a potřebný počet hlasů.</p>
 
 <h2>Postup v kostce</h2>
 <ol>

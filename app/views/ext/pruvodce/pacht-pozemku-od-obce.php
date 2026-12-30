@@ -39,7 +39,7 @@
 <ul>
   <li>Výpovědní doba je <strong>6 měsíců</strong> a pacht musí skončit ke konci kalendářního roku (§ 6 odst. 7).</li>
   <li>Když spolek přestane pozemek využívat k zahrádkaření, musí to bez zbytečného odkladu oznámit. Vlastník pozemku pak může dát výpověď s <strong>tříměsíční</strong> dobou (§ 6 odst. 8).</li>
-  <li>Bez výpovědní doby jde pacht ukončit jen z důvodů podle občanského zákoníku.</li>
+  <li>Bez výpovědní doby lze pacht ukončit jen z důvodů podle občanského zákoníku.</li>
 </ul>
 <p>Pravidla o výpovědi a vypořádání platí i pro smlouvy uzavřené před 1. prosincem 2021 (§ 9 odst. 2). Ostatní, například nejkratší doba, se u starých smluv posuzuje podle tehdejších předpisů.</p>
 

@@ -4,7 +4,7 @@
   <li>společenství je oprávněno sjednat smlouvu o <strong>pojištění domu</strong> (§ 10 odst. 1 písm. c) nařízení), dohlíží na její plnění a vymáhá nároky z ní (§ 10 odst. 2 nařízení);</li>
   <li>pojistné plnění ze smluv sjednaných společenstvím, které se týká společných částí, a bonifikace za příznivý škodní průběh jsou <strong>příjmem společenství</strong> (§ 16 odst. 1 písm. f) nařízení).</li>
 </ul>
-<p>Členové výboru vykonávají funkci s péčí řádného hospodáře (§ 159 odst. 1). Jestli je dům pojištěn a zda pojištění odpovídá jeho hodnotě, proto patří k věcem, které by výbor měl mít pod kontrolou. Pojištění může vyžadovat také banka v úvěrové smlouvě nebo stanovy – ověřte si to.</p>
+<p>Členové výboru vykonávají funkci s péčí řádného hospodáře (§ 159 odst. 1). Výbor by proto měl mít pod kontrolou i to, zda je dům pojištěn a zda pojištění odpovídá jeho hodnotě. Pojištění může vyžadovat také banka v úvěrové smlouvě nebo stanovy – ověřte si to.</p>
 
 <h2>Co se obvykle pojišťuje</h2>
 <p>Zákon rozsah pojištění neurčuje. Následující přehled je obecné vodítko; co přesně smlouva kryje, určují pojistné podmínky – projděte je s pojišťovnou nebo pojišťovacím makléřem.</p>
@@ -36,7 +36,7 @@
   <li><strong>Pojistná částka.</strong> Je-li v době pojistné události nižší než pojistná hodnota majetku, sníží se pojistné plnění ve stejném poměru, v jakém je pojistná částka k pojistné hodnotě – ledaže je ujednáno, že se plnění nesníží (§ 2854, podpojištění). Po větší opravě, zateplení nebo při růstu cen stavebních prací proto nechte pojistnou částku přepočítat. Je-li naopak vyšší než pojistná hodnota, lze druhé straně navrhnout její snížení i snížení pojistného (§ 2853).</li>
   <li><strong>Lhůta pro výpověď.</strong> Pojištění s běžným pojistným lze vypovědět ke konci pojistného období. Výpověď musí být druhé straně doručena <strong>nejpozději šest týdnů</strong> před jeho uplynutím; při pozdějším doručení zanikne pojištění až ke konci následujícího pojistného období (§ 2807).</li>
   <li><strong>Změna pojistného.</strong> Upraví-li pojistitel výši pojistného, sdělí ji nejpozději <strong>dva měsíce</strong> před splatností pojistného za období, ve kterém se má změnit. Nesouhlas lze projevit <strong>do jednoho měsíce</strong> ode dne, kdy se o změně pojistník dozvěděl; pojištění pak zanikne uplynutím pojistného období, na které bylo pojistné zaplaceno (§ 2786).</li>
-  <li><strong>Změny v domě.</strong> Zvýší-li se pojistné riziko, oznámí to pojistník pojistiteli bez zbytečného odkladu (§ 2790 odst. 2). Kdy se riziko zvyšuje – například při rozsáhlé stavební úpravě – se řídí smlouvou a dotazy pojistitele; zeptejte se ho předem.</li>
+  <li><strong>Změny v domě.</strong> Zvýší-li se pojistné riziko, oznámí to pojistník pojistiteli bez zbytečného odkladu (§ 2790 odst. 2). Kdy se riziko zvyšuje (například při rozsáhlé stavební úpravě), určují smlouva a dotazy pojistitele; zeptejte se ho předem.</li>
   <li><strong>Rozsah krytí.</strong> Která nebezpečí jsou pojištěna, jaké jsou limity, spoluúčast a výluky a kdo je v pojištění odpovědnosti pojištěným.</li>
   <li><strong>Placení.</strong> Upomene-li pojistitel o zaplacení pojistného a poučí o následcích, zanikne pojištění marným uplynutím dodatečné lhůty, která musí být nejméně jeden měsíc od doručení upomínky (§ 2804).</li>
 </ul>

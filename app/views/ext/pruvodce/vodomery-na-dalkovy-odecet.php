@@ -10,7 +10,7 @@
 <h2>Odkud povinnost plyne</h2>
 <p>Zákon mluví o přístrojích registrujících dodávku tepelné energie, slovo vodoměr v něm nenajdete. Proto se o tom v domech tolik diskutuje. Zákon ale odkazuje na vyhlášku a ta mezi tyto přístroje řadí i vodoměr na společně připravovanou teplou vodu:</p>
 <ul>
-  <li>stávající místa s měřidly musí být osazena dálkově odečitatelnými do 1. ledna 2027 (§ 7 odst. 11 zákona o hospodaření energií);</li>
+  <li>stávající místa s měřidly musí být osazena dálkově odečitatelnými přístroji do 1. ledna 2027 (§ 7 odst. 11 zákona o hospodaření energií);</li>
   <li>na vstup teplé vody do bytu patří vodoměr, podle kterého se dělí náklady (§ 7a odst. 3 vyhlášky č. 194/2007 Sb.);</li>
   <li>neplatí to tam, kde se náklady na teplo a teplou vodu nerozúčtovávají (§ 7a odst. 4 vyhlášky).</li>
 </ul>
@@ -36,7 +36,7 @@
 <h2>Co hrozí, když to nestihnete</h2>
 <ul>
   <li>Chybějící dálkový odečet: pokuta společenství až 200 000 Kč od Státní energetické inspekce (§ 12a zákona o hospodaření energií).</li>
-  <li>Měřidlo bez platného ověření: až 1 000 000 Kč (§ 23 zákona o metrologii). Jde o horní hranici, jaké pokuty se ukládají v praxi, nevíme.</li>
+  <li>Měřidlo bez platného ověření: až 1 000 000 Kč (§ 23 zákona o metrologii). Jde o horní hranici; jaké pokuty se ukládají v praxi, nevíme.</li>
 </ul>
 <p>Nestíháte-li termín, mějte aspoň objednávku, potvrzený termín montáže a výzvy vlastníkům. Povinnost tím nezmizí, doložíte ale, že jste jednali.</p>
 

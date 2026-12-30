@@ -108,7 +108,7 @@ const PRUVODCE = [
         [['Technická správa domu', '/funkce/technicka-sprava'], ['Komunikace s vlastníky', '/funkce/komunikace']],
         'Paragrafy v tabulce s hranicí mezi domem a bytem jsou z nařízení vlády č. 366/2013 Sb., není-li uvedeno jinak; ostatní paragrafy bez označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
     'zmena-spravcovske-firmy' => ['Změna správcovské firmy krok za krokem',
-        'Kdo o změně správce rozhoduje, jak ukončit smlouvu, kdy změnu načasovat, co si od staré firmy převzít a na co se při předání zapomíná.',
+        'Kdo o změně správce rozhoduje, jak ukončit smlouvu, na kdy změnu načasovat, co si od staré firmy převzít a na co se při předání zapomíná.',
         '2026-12-25', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['sluzby'], PRUVODCE_SRC['gdpr']],
         [['Lidé a jednotky', '/funkce/lide-a-jednotky'], ['Technická správa domu', '/funkce/technicka-sprava']]],
     'rekonstrukce-bytu' => ['Rekonstrukce bytu: co musí vlastník oznámit a co smí výbor chtít',
@@ -212,7 +212,7 @@ const PRUVODCE = [
         [['Technická správa domu', '/funkce/technicka-sprava']],
         'Paragrafy označené slovem „zákona“ jsou ze zákona č. 406/2000 Sb., o hospodaření energií, paragrafy označené slovem „vyhlášky“ z vyhlášky č. 38/2022 Sb.'],
     'povinne-revize-a-kontroly' => ['Povinné revize a kontroly v bytovém domě: co, jak často a kdo je smí provést',
-        'Přehled pravidelných revizí a kontrol společných zařízení domu – výtah, plyn, elektroinstalace a hromosvod, komíny, požární ochrana a vytápění – s lhůtami, které jsou přímo v předpisech.',
+        'Přehled pravidelných revizí a kontrol společných zařízení domu – výtah, plyn, elektroinstalace a hromosvod, komíny, požární ochrana a vytápění – se lhůtami, které jsou přímo v předpisech.',
         '2026-12-13', [PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['oz'], PRUVODCE_SRC['vtz'], PRUVODCE_SRC['nvzdvih'], PRUVODCE_SRC['nvplyn'], PRUVODCE_SRC['nvelektro'],
             PRUVODCE_SRC['pozar'], PRUVODCE_SRC['kominy'], PRUVODCE_SRC['pozarvyhl'], PRUVODCE_SRC['energie'], PRUVODCE_SRC['vytapeni']],
         [['Technická správa domu', '/funkce/technicka-sprava']],
@@ -270,7 +270,7 @@ const PRUVODCE = [
         '2026-12-28', [PRUVODCE_SRC['zahradkari'], PRUVODCE_SRC['vodovody'], PRUVODCE_SRC['elektrina'], PRUVODCE_SRC['eruRozuct'], PRUVODCE_SRC['oz']], [['Web pro zahrádkářskou osadu', '/zahradkarske-osady']],
         'U každého paragrafu je uvedeno, ze kterého zákona je.'],
     'pacht-pozemku-od-obce' => ['Pacht pozemku od obce pro zahrádkářskou osadu: smlouva, doba a výpověď',
-        'Co musí být ve smlouvě, proč obec pachtuje nejméně na 10 let, jak se pacht prodlužuje, kdy jde vypovědět a co se stane s chatkami a stromy.',
+        'Co musí být ve smlouvě, proč obec pachtuje nejméně na 10 let, jak se pacht prodlužuje, kdy ho lze vypovědět a co se stane s chatkami a stromy.',
         '2026-12-28', [PRUVODCE_SRC['zahradkari'], PRUVODCE_SRC['obce'], PRUVODCE_SRC['praha'], PRUVODCE_SRC['oz']], [['Web pro zahrádkářskou osadu', '/zahradkarske-osady']],
         'Paragrafy bez dalšího označení jsou ze zákona č. 221/2021 Sb., zahrádkářský zákon.'],
     'schuze-zahradkaru' => ['Členská schůze zahrádkářů: hlasy, pozvánka a kolik lidí musí přijít',
@@ -451,7 +451,7 @@ const PRUVODCE_TITULEK = [
     'domovni-rad-a-hluk' => 'Domovní řád SVJ a hluk v domě: co platí',
     'kamery-v-bytovem-dome' => 'Kamery v bytovém domě: co smí SVJ podle GDPR',
     'uver-na-opravu-domu' => 'Úvěr pro SVJ na opravu domu: souhlas a ručení',
-    'vodomery-na-dalkovy-odecet' => 'Vodoměry v SVJ: musí být od roku 2027 na dálku?',
+    'vodomery-na-dalkovy-odecet' => 'Vodoměry v SVJ: od roku 2027 s dálkovým odečtem?',
 ];
 
 /** Související články pod článkem: slug => další články téhož oboru (SVJ tři, ostatní obory dva). Na každý článek musí vést aspoň jeden odkaz. */

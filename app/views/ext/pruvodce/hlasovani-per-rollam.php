@@ -12,7 +12,7 @@
   <li>podklady potřebné k posouzení, nebo údaj, kde jsou uveřejněny;</li>
   <li>lhůtu, ve které se má vlastník vyjádřit. Neurčí-li stanovy delší, je to <strong>15 dnů</strong>.</li>
 </ol>
-<p>Pokud zákon nebo stanovy vyžadují, aby rozhodnutí bylo osvědčeno veřejnou listinou musí mít tuto formu i návrh a vlastníkům se zasílá jeho opis (§ 1211 odst. 2).</p>
+<p>Pokud zákon nebo stanovy vyžadují, aby rozhodnutí bylo osvědčeno veřejnou listinou, musí mít tuto formu i návrh a vlastníkům se zasílá jeho opis (§ 1211 odst. 2).</p>
 
 <h2>Kdy je hlas platný</h2>
 <p>Hlas vlastníka platí, jen když k němu připojí <strong>den, měsíc a rok</strong> a <strong>vlastní rukou ho podepíše</strong> na listině, která obsahuje plné znění návrhu (§ 1212). Lístek proto musí obsahovat celý text návrhu, ne jen odkaz na něj. Vyžaduje-li se osvědčení veřejnou listinou, musí být podpis úředně ověřený.</p>

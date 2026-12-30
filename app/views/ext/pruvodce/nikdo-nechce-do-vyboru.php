@@ -1,5 +1,5 @@
 <h2>Proč to nejde nechat být</h2>
-<p>Společenství musí mít statutární orgán: výbor, nebo předsedu společenství vlastníků, určí-li to stanovy (§ 1205 odst. 1). Bez něj nemá kdo podepsat smlouvu, ani dát příkaz bance. Shromáždění pak mohou svolat jen vlastníci s dostatkem hlasů, viz <a href="<?= url('/pruvodce/svolani-shromazdeni') ?>">Svolání shromáždění</a>.</p>
+<p>Společenství musí mít statutární orgán: výbor, nebo předsedu společenství vlastníků, určí-li to stanovy (§ 1205 odst. 1). Bez něj nemá kdo podepsat smlouvu ani dát příkaz bance. Shromáždění pak mohou svolat jen vlastníci s dostatkem hlasů, viz <a href="<?= url('/pruvodce/svolani-shromazdeni') ?>">Svolání shromáždění</a>.</p>
 <ul>
   <li>Odstoupí-li člen výboru, jeho funkce zaniká uplynutím <strong>dvou měsíců</strong> od dojití prohlášení společenství (§ 160). Tolik máte času najít náhradu.</li>
   <li>Klesne-li počet členů tak, že výbor nemůže rozhodovat, jmenuje chybějící členy <strong>soud</strong> na návrh toho, kdo osvědčí právní zájem. Jinak společenství jmenuje opatrovníka, a to i bez návrhu (§ 165 odst. 1).</li>

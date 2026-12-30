@@ -53,5 +53,5 @@
 
 <h2>Jak s tím pomůže web domu</h2>
 <p>Web u nás <a href="<?= url('/registrace') ?>">založíte zdarma</a> a obsah starého webu převedete ve všech edicích sami s AI asistentem, kterého už používáte, například Claude nebo ChatGPT. V administraci na stránce Převod ze starého webu vytvoříte dočasný klíč, zkopírujete hotové zadání a asistent aktuality, dokumenty, termíny a kontakty přenese. Nám za převod nic neplatíte. Zda připojení k webu umožňuje Váš tarif asistenta, ověřte u jeho poskytovatele.</p>
-<p>Klíč platí 24 hodin a jde kdykoli zrušit. Převedené dokumenty vidí nejdřív jen přihlášení a sousedům se při převodu nic neposílá. Zůstane-li některý dokument jen odkazem na starý web, administrace na to upozorní. Účty, hesla a vzhled starého webu se nepřevádějí.</p>
+<p>Klíč platí 24 hodin a lze ho kdykoli zrušit. Převedené dokumenty vidí nejdřív jen přihlášení a sousedům se při převodu nic neposílá. Zůstane-li některý dokument jen odkazem na starý web, administrace na to upozorní. Účty, hesla a vzhled starého webu se nepřevádějí.</p>
 <p>V zaplacených edicích Standard a Premium převod uděláme za Vás v ceně, obvykle do 5 pracovních dnů od platby a dodání podkladů. Kolik místa na dokumenty která edice má, najdete v <a href="<?= url('/cenik') ?>">ceníku</a>. Web domu běží na naší adrese ve tvaru nazev.spolecnyweb.cz; provoz na vlastní doméně nenabízíme.</p>

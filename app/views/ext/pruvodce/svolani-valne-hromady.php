@@ -23,7 +23,7 @@
 <p>Doporučujeme poslat pozvánku ještě před tímto dnem, aby členové věděli, že si návrhy mohou prohlédnout.</p>
 
 <h2>Kdy se může valná hromada usnášet</h2>
-<p>Přítomní členové nebo jejich zástupci musí mít <strong>alespoň polovinu všech hlasů</strong>. Když se tolik hlasů nesejde ani <strong>hodinu po stanoveném začátku</strong>, může se valná hromada usnášet s jakýmkoli počtem hlasů (§ 22 odst. 4). Do zápisu si proto poznamenejte, v kolik hodin se jednání zahájilo a kolik hlasů bylo přítomno.</p>
+<p>Přítomní členové nebo jejich zástupci musí mít <strong>alespoň polovinu všech hlasů</strong>. Když se tolik hlasů nesejde ani <strong>hodinu po stanoveném začátku</strong>, může se valná hromada usnášet s jakýmkoli počtem hlasů (§ 22 odst. 4). Do zápisu si proto poznamenejte, v kolik hodin jednání začalo a kolik hlasů bylo přítomno.</p>
 <p>Kolik hlasů má který člen a kolik jich stačí k rozhodnutí, vysvětluje článek <a href="<?= url('/pruvodce/hlasy-podle-hektaru') ?>">Hlasy podle hektarů</a>.</p>
 
 <h2>Zápis</h2>

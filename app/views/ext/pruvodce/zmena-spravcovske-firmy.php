@@ -1,5 +1,5 @@
 <h2>Kdo o změně rozhoduje</h2>
-<p>Určit osobu, která má zajišťovat některé činnosti správy domu, a rozhodnout o její změně patří <strong>shromáždění</strong> (§ 1208 písm. g). Výbor tedy změnu připraví, vybere nabídky a smlouvu podepíše, rozhodnutí ale potřebuje usnesení. Podívejte se také do stanov.</p>
+<p>Určit osobu, která má zajišťovat některé činnosti správy domu, a rozhodnout o její změně přísluší <strong>shromáždění</strong> (§ 1208 písm. g). Výbor tedy změnu připraví, vybere nabídky a smlouvu podepíše, rozhodnutí ale potřebuje usnesení. Podívejte se také do stanov.</p>
 <p>Odpovědnost za správu domu má pořád společenství (§ 1190). Správcovská firma pro něj jen vykonává to, co je ve smlouvě, a společenství na její plnění dohlíží (§ 10 odst. 2 nařízení vlády č. 366/2013 Sb.).</p>
 
 <h2>Jak smlouvu ukončit</h2>
@@ -9,7 +9,7 @@
   <li><strong>Výpověď doručte prokazatelně</strong> a rovnou v ní požádejte o předání podkladů v konkrétní den.</li>
 </ol>
 
-<h2>Kdy změnu načasovat</h2>
+<h2>Na kdy změnu načasovat</h2>
 <p>Nejsnáz se mění správce k 1. lednu, kdy začíná nový účetní i zúčtovací rok. Ve smlouvě s novou i starou firmou si vyjasněte, <strong>kdo udělá účetní závěrku a vyúčtování služeb za uplynulý rok</strong>. Vyúčtování musí být doručené do 4 měsíců od konce zúčtovacího období bez ohledu na to, kdo ho zpracuje – viz <a href="<?= url('/pruvodce/vyuctovani-sluzeb') ?>">Vyúčtování služeb</a>.</p>
 
 <h2>Co si od staré firmy převzít</h2>
@@ -19,7 +19,7 @@
   <li><strong>Služby:</strong> odečty, stavy měřidel ke dni předání, podklady k vyúčtování.</li>
   <li><strong>Smlouvy</strong> s dodavateli, pojišťovnou a bankou, s termíny výpovědí.</li>
   <li><strong>Technické podklady:</strong> projekty, revize, záruční listy, rozpracované reklamace a pojistné události.</li>
-  <li><strong>Data z portálu</strong> v podobě, kterou jde dál zpracovat (Excel, CSV), nejen v PDF.</li>
+  <li><strong>Data z portálu</strong> v podobě, kterou lze dál zpracovat (Excel, CSV), nejen v PDF.</li>
   <li><strong>Klíče, čipy a přístupy.</strong></li>
 </ul>
 <p>O předání sepište protokol se seznamem a podpisy. Chybí-li něco, napište do něj, co a do kdy firma dodá.</p>
@@ -34,7 +34,7 @@
 </ul>
 
 <h2>Jak vybrat novou firmu</h2>
-<p>Porovnávejte, co je v ceně a co za příplatek: vedení účetnictví, vyúčtování, účast na shromáždění, vymáhání dluhů, havarijní linka, tisk a poštovné. Zeptejte se, kolik domů má na starost jeden pracovník a v jaké podobě dostanete data, když jednou odejdete vy. Postup pro porovnání nabídek je v článku <a href="<?= url('/pruvodce/vyber-dodavatele-na-opravu') ?>">Jak vybrat dodavatele</a>.</p>
+<p>Porovnávejte, co je v ceně a co za příplatek: vedení účetnictví, vyúčtování, účast na shromáždění, vymáhání dluhů, havarijní linka, tisk a poštovné. Zeptejte se, kolik domů má na starost jeden pracovník a v jaké podobě dostanete data, když jednou odejdete Vy. Postup pro porovnání nabídek je v článku <a href="<?= url('/pruvodce/vyber-dodavatele-na-opravu') ?>">Jak vybrat dodavatele</a>.</p>
 
 <h2>Jak s tím pomůže web domu</h2>
 <p>Když má dům vlastní web, zůstávají dokumenty, kontakty a historie u společenství i po změně správce. Jednotky a obyvatele načtete z tabulky a export ze správcovského portálu převedete stejně jako <a href="<?= url('/pruvodce/zmena-webu-svj') ?>">obsah starého webu</a>. V edici Standard web připomene výpovědní lhůty smluv. Úplnou zálohu webu si stáhnete kdykoli, ve všech edicích.</p>

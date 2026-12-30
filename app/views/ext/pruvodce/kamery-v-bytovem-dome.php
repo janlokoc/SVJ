@@ -1,7 +1,7 @@
 <p>Kamery ve vchodu nebo u sklepů mít smíte a souhlas každého souseda k tomu nepotřebujete. Musíte ale předem písemně zdůvodnit, proč jsou nutné, označit je a záznam brzy mazat.</p>
 
 <h2>Souhlas všech není potřeba</h2>
-<p>Kamery se záznamem se v domech obvykle opírají o <strong>oprávněný zájem</strong> společenství, třeba ochranu majetku (čl. 6 odst. 1 písm. f) GDPR). Úřad pro ochranu osobních údajů stavět je na souhlasu nedoporučuje: stačilo by, aby ho jeden člověk odvolal, a kamery byste museli omezit nebo vypnout.</p>
+<p>Kamery se záznamem se v domech obvykle opírají o <strong>oprávněný zájem</strong> společenství, třeba ochranu majetku (čl. 6 odst. 1 písm. f) GDPR). Úřad pro ochranu osobních údajů nedoporučuje stavět je na souhlasu: stačilo by, aby ho jeden člověk odvolal, a kamery byste museli omezit nebo vypnout.</p>
 
 <h2>Kdo o nich rozhoduje v domě</h2>
 <p>Zpravidla shromáždění. Výbor smí sám koupit movité věci jen za méně než 10 000 Kč za rok a rozhodnout o opravě nebo stavební úpravě do 1 000 Kč v průměru na jednotku, neurčují-li stanovy něco jiného (§ 13 nařízení vlády č. 366/2013 Sb.). I u levnějšího systému doporučujeme hlasování, týká se soukromí všech.</p>
@@ -26,7 +26,7 @@
 <p>Zvuk nenahrávejte. Úřad předpokládá, že ho balanční test neobhájí.</p>
 
 <h2>Jak dlouho záznam nechat</h2>
-<p>Ve většině případů má stačit <strong>do 72 hodin</strong>. Delší dobu musíte jasně zdůvodnit, velikost disku důvod není. Záznam konkrétní události si můžete ponechat pro policii nebo pojišťovnu, dokud se nevyřídí.</p>
+<p>Ve většině případů má stačit <strong>do 72 hodin</strong>. Delší dobu musíte jasně zdůvodnit, velikost disku důvod není. Záznam konkrétní události si můžete ponechat pro policii nebo pojišťovnu, dokud se věc nevyřídí.</p>
 
 <h2>Co má být na cedulce</h2>
 <ul>
@@ -38,10 +38,10 @@
 <p>Cedulka musí být ve výšce očí a před vstupem do záběru.</p>
 
 <h2>Kdo smí záznam vidět</h2>
-<p>Jen určení lidé a jen kvůli události, pro kterou kamery máte. Neposílejte ho do skupiny sousedů ani na nástěnku. Člověk na záznamu může žádat o přístup ke svým údajům (čl. 15 GDPR), přitom ale chraňte ostatní, kdo jsou na něm vidět.</p>
+<p>Jen určení lidé a jen kvůli události, pro kterou kamery máte. Neposílejte ho do skupiny sousedů ani na nástěnku. Člověk na záznamu může žádat o přístup ke svým údajům (čl. 15 GDPR), přitom ale chraňte ostatní, kteří jsou na něm vidět.</p>
 
 <h2>Když si kameru pověsí soused</h2>
-<p>Na chodbu, fasádu nebo balkon zasahuje do společných částí, a ty spravuje společenství i tam, kde je užívá jen jeden vlastník (§ 1189 odst. 2). Nejdřív ho vyzvěte, ať ji odstraní nebo natočí jinam. V říjnu 2026 Nejvyšší soud rozhodl, že společenství může kvůli takové kameře žalovat i bez předchozího usnesení shromáždění (rozsudek sp. zn. 26 Cdo 2139/2026). Zda kamera sousedům opravdu vadila neoprávněně, v něm ještě neřešil.</p>
+<p>Na chodbu, fasádu nebo balkon zasahuje do společných částí, a ty spravuje společenství i tam, kde je užívá jen jeden vlastník (§ 1189 odst. 2). Nejdřív ho vyzvěte, ať ji odstraní nebo natočí jinam. V říjnu 2026 Nejvyšší soud rozhodl, že společenství může kvůli takové kameře žalovat i bez předchozího usnesení shromáždění (rozsudek sp. zn. 26 Cdo 2139/2026). Zda kamera opravdu neoprávněně zasahovala do práv sousedů, v něm ještě neřešil.</p>
 <p>Další pravidla pro údaje vlastníků najdete v článku <a href="<?= url('/pruvodce/osobni-udaje-v-svj') ?>">Osobní údaje ve společenství vlastníků</a>.</p>
 
 <h2>Jak s tím pomůže web domu</h2>
