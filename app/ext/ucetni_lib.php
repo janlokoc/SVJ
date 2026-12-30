@@ -81,7 +81,7 @@ const ACCOUNTANT_ACCOUNT_ROUTES = [
     '/push/odhlasit', '/push/aplikace/odebrat', '/push/aplikace/odhlasit',
 ];
 /** Menu účetní: tyto stránky administrace a žádné jiné. */
-const ACCOUNTANT_NAV = ['/admin', '/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/vyuctovani', '/admin/hospodareni', '/admin/dodavatele', '/admin/smlouvy'];
+const ACCOUNTANT_NAV = ['/admin', '/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/vydaje/denik', '/admin/vyuctovani', '/admin/hospodareni', '/admin/dodavatele', '/admin/smlouvy'];
 /** SQL podmínka „není to účetní bez bytu v domě“: do zpráv a přehledů pro obyvatele nepatří. Tabulka users musí mít alias, nebo jméno users. */
 function not_accountant_sql(string $alias = 'users'): string
 {
