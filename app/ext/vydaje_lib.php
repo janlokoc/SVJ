@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 
 $GLOBALS['EXT_ADMIN_NAV']['/admin/vydaje'] = ['Faktury a výdaje', 'Provoz domu'];
+$GLOBALS['EXT_ADMIN_NAV']['/admin/vydaje/denik'] = ['Účetní deník', 'Provoz domu'];
 $GLOBALS['EXT_DAILY'][] = 'vyd_daily';
 $GLOBALS['EXT_UPCOMING']['vydaje'] = 'vyd_upcoming';
 

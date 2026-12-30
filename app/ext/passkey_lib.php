@@ -299,6 +299,9 @@ function passkey_offer_html(string $path): string
         || support_mode() || !empty($_SESSION['partner']) || !empty($GLOBALS['DEMO']) || ($GLOBALS['METHOD'] ?? 'GET') !== 'GET') {
         return '';
     }
+    if (is_admin() && function_exists('start_launched') && !start_launched()) {
+        return '';   // nový správce má první vidět Spuštění webu; nabídka počká na přihlášení po spuštění
+    }
     unset($_SESSION['pk_offer']);   // jen jednou
     ob_start();
     require __DIR__ . '/../views/ext/passkey/_offer.php';

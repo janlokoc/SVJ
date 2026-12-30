@@ -24,8 +24,12 @@ $stepCard = function (array $s) { ?>
           <a class="btn btn-small btn-ghost" href="<?= url('/admin/plakat') ?>">Plakát s QR kódem</a>
           <form method="post" action="<?= url('/admin/start/spustit') ?>" data-confirm="Spustit web bez e-mailu? Sousedé se o něm dozví z plakátu ve vchodu."><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Spustit web bez e-mailu</button></form>
         <?php elseif ($s['key'] === 'lide'): ?>
-          <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/lide') ?>">Odkaz a QR kód pro sousedy</a>
+          <?php if (setting('join_on') === '1'): ?><a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/lide') ?>">Odkaz a QR kód pro sousedy</a>
+          <?php else: /* jedním klepnutím: zapne odkaz a ukáže ho i s QR kódem */ ?><form method="post" action="<?= url('/admin/uzivatele/zadosti/odkaz') ?>"><?= csrf_field() ?><input type="hidden" name="start" value="1"><button class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" name="do" value="on" type="submit">Odkaz a QR kód pro sousedy</button></form><?php endif ?>
           <a class="btn btn-small btn-ghost" href="<?= url('/admin/start/jdi/lide') ?>?k=import">Seznam z tabulky</a>
+        <?php elseif ($s['key'] === 'kontakty' && !val("SELECT COUNT(*) FROM contacts WHERE grp = 'havarie'")): ?>
+          <form method="post" action="<?= url('/admin/start/tisnova-cisla') ?>"><?= csrf_field() ?><button class="btn btn-small" type="submit">Vložit tísňová čísla</button></form>
+          <a class="btn btn-small btn-ghost" href="<?= url('/admin/start/jdi/kontakty') ?>">Přidat vlastní kontakt</a>
         <?php elseif ($s['key'] === 'plakat' && !$s['done']): ?>
           <a class="btn btn-small" href="<?= url('/admin/start/jdi/plakat') ?>"><?= e($s['label']) ?></a>
           <form method="post" action="<?= url('/admin/start/plakat-hotovo') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Plakáty visí</button></form>
@@ -37,7 +41,7 @@ $stepCard = function (array $s) { ?>
           <a class="btn btn-small no-phone" href="<?= url('/admin/start/jdi/jednotky') ?>"><?= e($s['label']) ?></a>
           <span class="only-phone">Tento krok udělejte na počítači, na adrese <?= e(preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/'))) ?>. Dalšími kroky pokračujte klidně tady.</span>
         <?php elseif (!$s['done'] || $s['problem'] !== ''): ?>
-          <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/' . $s['key']) ?>"><?= e($s['done'] ? 'Opravit' : $s['label']) ?></a>
+          <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/' . $s['key']) ?>"><?= e($s['done'] ? 'Doplnit' : $s['label']) ?></a>
         <?php else: ?>
           <a class="link" href="<?= url('/admin/start/jdi/' . $s['key']) ?>">Upravit</a>
         <?php endif ?>
@@ -79,10 +83,10 @@ $stepCard = function (array $s) { ?>
   <div class="flash flash-ok"><strong>Hotovo – web je spuštěný.</strong> Dál už web běží sám; přehled administrace ukazuje, co se v domě děje.</div>
   <?php endif ?>
 
-  <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; $open = !$st['launched'] && ($ph['key'] === $st['current'] || $ph['key'] === ($focus ?? '')); ?>
+  <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; $open = !$st['launched'] && ($ph['key'] === $st['current'] || $ph['key'] === $st['also'] || $ph['key'] === ($focus ?? '')); ?>
   <details class="card st-phase<?= $ph['done'] ? ' is-done' : '' ?>"<?= $open ? ' open' : '' ?> id="faze-<?= e($ph['key']) ?>">
     <summary><span class="st-num"><?= $ph['done'] ? '✓' : $i ?></span> <?= e($ph['label']) ?>
-      <small class="muted"><?= $ph['done'] ? e(implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps'])))) : ($open ? '' : 'čeká') ?></small></summary>
+      <small class="muted"><?= $ph['done'] ? e(implode(' · ', array_filter(array_map(fn($s) => $s['summary'], $ph['steps'])))) : ($open ? '' : ($st['launched'] ? 'zbývá: ' . e(implode(', ', array_map(fn($s) => $s['title'], array_filter($ph['steps'], fn($s) => !$s['done'])))) : 'čeká')) ?></small></summary>
     <?php if ($ph['key'] === 'spustit' && !$st['launched'] && $st['blocking']): ?>
       <p class="st-problem">Před oznámením ještě chybí: <?= e(implode(', ', array_map(fn($s) => $s['title'], $st['blocking']))) ?>. Oznámit web můžete i tak – ale sousedům na webu bude tato část chybět<?= in_array('email', array_column($st['blocking'], 'key'), true) ? ', a dokud nepotvrdíte e-mail, uvidí jen „Web se připravuje“' : '' ?>.</p>
     <?php endif ?>

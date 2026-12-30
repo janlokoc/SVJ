@@ -107,7 +107,7 @@
     <label class="check"><input type="checkbox" name="ai_off" value="1"<?= $v['ai_off'] === '1' ? ' checked' : '' ?>> <span>Vypnout AI všude <small>Hned po uložení se AI přestane volat na webech domů i v partnerském portálu. Texty jde psát dál ručně, kredit domů se nemění.</small></span></label>
     <label>Nejvýš za měsíc za AI, kterou platíte Vy, v Kč (0 = bez stropu) <input type="number" name="ai_op_cap" value="<?= e($v['ai_op_cap']) ?>" min="0" max="1000000" required></label>
     <p>Tento měsíc utraceno <strong><?= number_format(ai_op_spent(), 2, ',', "\u{a0}") ?> Kč</strong><?= ai_op_cap() ? ' z ' . ai_op_cap() . ' Kč' . (ai_op_blocked() ? ' – strop je vyčerpaný' : '') : '' ?>.</p>
-    <p class="hint">Počítá se měsíční doporučení, které mají domy zdarma, první rozbor v hlídači přeplatků (<?= HLP_FREE_DOCS ?> dokladů na dům), pomocník v partnerském portálu a návrhy legislativních novinek. V polovině a při dosažení stropu Vám přijde e-mail na kontaktní adresu. AI, kterou si domy platí z kreditu, strop neomezuje.</p>
+    <p class="hint">Počítá se měsíční doporučení, které mají domy zdarma, bezplatné čtení (<?= PAP_FREE_PAGES ?> stránek papírů a <?= HLP_FREE_DOCS ?> dokladů hlídače přeplatků na dům, denně nejvýš desetina stropu), pomocník v partnerském portálu a návrhy legislativních novinek. V polovině a při dosažení stropu Vám přijde e-mail na kontaktní adresu. AI, kterou si domy platí z kreditu, strop neomezuje.</p>
   <?= console_set_form_close('ai-pojistky') ?>
   <?= console_set_form_open('ai-model') ?>
     <label>Výchozí model pro domy, které si nevybraly (nevyplněno = podle config.php) <input type="text" name="ai_model" value="<?= e($v['ai_model']) ?>" placeholder="claude-opus-5-5" pattern="[a-z0-9.\-]*"></label>

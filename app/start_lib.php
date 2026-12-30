@@ -106,18 +106,18 @@ function start_steps(): array
     if (rzd_on() && !aif_demo()) {   // papíry z krabice: smlouvy, revize a termíny přečte AI (app/ext/papiry_lib.php)
         pap_ready();
         $papers = $n("SELECT COUNT(*) FROM pap_docs WHERE state <> 'navrh'");
-        $steps['papiry'] = ['obsah', 'Staré papíry', 'Vyfoťte smlouvy a revizní zprávy ze šanonu. AI z nich navrhne, co má web hlídat, a Vy to potvrdíte.',
+        $steps['papiry'] = ['obsah', 'Staré papíry', 'Vyfoťte smlouvy a revizní zprávy ze šanonu. AI z nich navrhne, co má web hlídat, a Vy to potvrdíte.' . (pap_free_left() ? ' Prvních ' . PAP_FREE_PAGES . ' stránek zdarma.' : ''),
             '/admin/papiry', 'Vyfotit papíry', $papers > 0, $papers ? $plural($papers, 'papír', 'papíry', 'papírů') : '', '', false];
     }
     $steps['aktualita'] = ['obsah', 'Uvítací aktualita', 'Pár vět sousedům: k čemu web je a co na něm najdou. Uvítací text z registrace stačí upravit.',
-        '/admin/aktuality', 'Upravit uvítání', $ownPost > 0 || setting('start_welcome_ok') === '1', $ownPost ? $plural($ownPost, 'aktualita', 'aktuality', 'aktualit') : (setting('start_welcome_ok') === '1' ? 'Uvítací text ponechán' : ''), '', false];
+        ($welcome = (int) val("SELECT id FROM posts WHERE title = 'Vítejte na novém webu' ORDER BY id LIMIT 1")) && !$ownPost ? '/admin/aktuality/' . $welcome : '/admin/aktuality', 'Upravit uvítání', $ownPost > 0 || setting('start_welcome_ok') === '1', $ownPost ? $plural($ownPost, 'aktualita', 'aktuality', 'aktualit') : (setting('start_welcome_ok') === '1' ? 'Uvítací text ponechán' : ''), '', false];
     $steps['lide'] = ['lide', 'Pozvat obyvatele', 'Dvě cesty, můžete i obě: seznam z tabulky (každý dostane e-mail a heslo si zvolí sám), nebo odkaz s QR kódem – sousedé se zaregistrují sami a Vy jen schválíte, že k domu patří. Odkaz pak přijde i do oznámení v kroku 5 a na plakát do vchodu.',
         '/admin/uzivatele/zadosti', 'Odkaz a QR kód pro sousedy', $people > 0 || $pending > 0 || $joinOn,
         trim(($people ? $plural($people, 'pozvaný obyvatel', 'pozvaní obyvatelé', 'pozvaných obyvatel') . ', přihlášeno ' . $loggedIn : '')
             . ($joinOn ? ($people ? ' · ' : '') . 'odkaz pro registraci zapnutý' : '') . ($pending ? ' · čeká na schválení ' . $pending : '')), '', true];
     $steps['email'] = ['kontrola', 'Potvrzený e-mail', 'Dokud nepotvrdíte e-mail z registrace, web vidíte jen Vy – sousedé uvidí „Web se připravuje“.',
         '/admin', 'Poslat odkaz znovu', setting('verify_pending') === '', setting('verify_pending') === '' ? 'Potvrzeno – web je veřejný' : '', '', true];
-    $steps['nahled'] = ['kontrola', 'Náhled očima souseda', 'Projděte si úvodní stránku tak, jak ji uvidí obyvatelé, než jim web oznámíte.',
+    $steps['nahled'] = ['kontrola', 'Prohlídka webu', 'Projděte si web, než ho sousedům oznámíte. Tlačítko Administrace a seznam Co na Vás čeká vidíte jen Vy.',
         '/admin/start/nahled', 'Zobrazit web', setting('start_preview') !== '', setting('start_preview') !== '' ? 'Prohlédnuto ' . cz_date(substr(setting('start_preview'), 0, 10)) : '', '', false];
     // Plakát „Zkoušíme nový web“ na nástěnku v každém vchodu (12/2026) – web vyvěšení nepozná, správce ho potvrdí.
     $ents = array_values(array_filter(entrances(), fn($e) => $e !== ''));
@@ -143,19 +143,31 @@ function start_summary(): array
         $in = array_filter($steps, fn($s) => $s['phase'] === $p);
         $phases[$p] = ['key' => $p, 'label' => $label, 'steps' => $in, 'done' => !array_filter($in, fn($s) => !$s['done'])];
     }
-    $current = array_key_first(array_filter($phases, fn($ph) => !$ph['done'])) ?? 'spustit';
+    // Chybí-li v Domě už jen jednotky (zakládají se na počítači), další fáze na ně nečeká; Dům zůstane na stránce otevřený také.
+    $left = array_filter($phases, fn($ph) => !$ph['done']);
+    $unitsLater = array_keys(array_filter($phases['dum']['steps'], fn($s) => !$s['done'])) === ['jednotky'] && count($left) > 1;
+    $current = array_key_first($unitsLater ? array_diff_key($left, ['dum' => 1]) : $left) ?? 'spustit';
     // Spustit až po potvrzeném e-mailu a povinných krocích; jinak tlačítko vysvětlí, co chybí.
     $blocking = array_values(array_filter($steps, fn($s) => $s['required'] && !$s['done'] && $s['key'] !== 'spustit'));
     return ['steps' => $steps, 'phases' => $phases, 'current' => $current, 'index' => array_search($current, array_keys(START_PHASES), true) + 1,
-        'total' => count(START_PHASES), 'from' => start_from(), 'launched' => start_launched(), 'blocking' => $blocking];
+        'total' => count(START_PHASES), 'from' => start_from(), 'launched' => start_launched(), 'blocking' => $blocking, 'also' => $unitsLater ? 'dum' : ''];
 }
-/** Krok, na kterém správce právě je (lišta „Spuštění webu“ na obrazovkách, kam krok vede), nebo null. */
-function start_active_step(): ?array
+/** Patří adresa ke kroku? Lišta kroku nemá co dělat na stránkách, kam správce odešel sám (12/2026: „Plakát“ svítil i nad Předplatným). */
+function start_step_page(array $step, string $path): bool
+{
+    if ($step['key'] === 'nahled') {
+        return !str_starts_with($path, '/admin');
+    }
+    $base = implode('/', array_slice(explode('/', (string) strtok($step['href'], '?#')), 0, 3));   // /admin/uzivatele/zadosti → /admin/uzivatele
+    return $path === $base || str_starts_with($path, $base . '/') || ($step['key'] === 'prevod' && str_starts_with($path, '/admin/api'));
+}
+/** Krok, na kterém správce právě je (lišta „Spuštění webu“ na obrazovkách, kam krok vede), nebo null. $path = '' stránku nehlídá. */
+function start_active_step(string $path = ''): ?array
 {
     $key = (string) ($_SESSION['start_step'] ?? '');
     if ($key === '' || start_launched()) {
         return null;
     }
-    $steps = start_steps();
-    return $steps[$key] ?? null;
+    $step = start_steps()[$key] ?? null;
+    return $step && ($path === '' || start_step_page($step, $path)) ? $step + ['index' => array_search($step['phase'], array_keys(START_PHASES), true) + 1] : null;
 }

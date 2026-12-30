@@ -342,9 +342,9 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
 <?php endif ?>
 
 <main id="obsah">
-  <?php if (is_admin() && function_exists('start_active_step') && $path !== '/admin/start' && ($stStep = start_active_step())): $stSum = start_summary(); ?>
+  <?php if (is_admin() && function_exists('start_active_step') && $path !== '/admin/start' && ($stStep = start_active_step($path))): ?>
   <div class="st-bar" role="region" aria-label="Spuštění webu"><div class="wrap st-bar-in">
-    <span><strong>Spuštění webu</strong> · krok <?= $stSum['index'] ?> z <?= $stSum['total'] ?>: <?= e($stStep['title']) ?>
+    <span><strong>Spuštění webu</strong> · krok <?= $stStep['index'] ?> z <?= count(START_PHASES) ?>: <?= e($stStep['title']) ?>
       <?= $stStep['done'] ? '<span class="st-bar-ok">✓ ' . e($stStep['summary'] !== '' ? $stStep['summary'] : 'hotovo') . '</span>' : '' ?></span>
     <a class="btn btn-small" href="<?= url('/admin/start') ?>?z=<?= e($stStep['key']) ?>#krok-<?= e($stStep['key']) ?>"><?= $stStep['done'] ? 'Hotovo, pokračovat' : 'Zpět na spuštění webu' ?></a>
   </div></div>

@@ -12,7 +12,7 @@ $papSend = function (array $data): never {
     exit;
 };
 /** Číst papíry smí jen správce, kde je AI zapnutá a je z čeho ji zaplatit. Vrací větu, proč to teď nejde, nebo null. */
-$papBlocked = fn(): ?string => !rzd_on() ? 'Čtení dokumentů pomocí AI není na tomto webu zapnuté.' : (aif_demo() ? 'Na ukázkovém webu se vlastní papíry nenahrávají.' : ai_quota_error());
+$papBlocked = fn(): ?string => !rzd_on() ? 'Čtení dokumentů pomocí AI není na tomto webu zapnuté.' : (aif_demo() ? 'Na ukázkovém webu se vlastní papíry nenahrávají.' : pap_quota_error());
 
 $papPage = function (array $errors = [], int $open = 0, ?array $in = null) {
     $docs = [];
