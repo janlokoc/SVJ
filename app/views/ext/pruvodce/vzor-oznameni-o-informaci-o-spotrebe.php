@@ -27,7 +27,7 @@ $vzory = [
 ];
 ?>
 <h2>Co musí oznámení splnit</h2>
-<p>Společenství může povinnost splnit tak, že informace o spotřebě <strong>zpřístupní způsobem umožňujícím dálkový přístup</strong> (například na webu domu) a vlastníka o tomto zpřístupnění <strong>prokazatelně vyrozumí</strong> (§ 8a odst. 5). Obě části platí zároveň: samotné vystavení dat nestačí, vlastník se o nich musí dozvědět a vy musíte umět doložit, že se to stalo.</p>
+<p>Společenství může povinnost splnit tak, že informace o spotřebě <strong>zpřístupní způsobem umožňujícím dálkový přístup</strong> (například na webu domu) a vlastníka o tomto zpřístupnění <strong>prokazatelně vyrozumí</strong> (§ 8a odst. 5). Obě části platí zároveň: samotné vystavení dat nestačí, vlastník se o nich musí dozvědět a Vy musíte umět doložit, že se to stalo.</p>
 <p>Výklad Ministerstva pro místní rozvoj k tomu uvádí:</p>
 <ul>
   <li>pouhé odeslání informace e-mailem <strong>nestačí, pokud nebylo předem dohodnuto</strong>; při zasílání do e-mailu má být předem písemně sjednáno, že jde o adresu, ke které má přístup jen příjemce;</li>

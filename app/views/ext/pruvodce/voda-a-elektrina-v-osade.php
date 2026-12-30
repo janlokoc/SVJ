@@ -5,7 +5,7 @@
 <ul>
   <li>kdo a ve který den měřidla odečítá;</li>
   <li>jak se rozdělí ztráta a společná spotřeba;</li>
-  <li>co se stane, když měřidlo nejde odečíst nebo je porouchané;</li>
+  <li>co se stane, když měřidlo nelze odečíst nebo je porouchané;</li>
   <li>kdy se platí zálohy a kdy doplatek.</li>
 </ul>
 
@@ -23,7 +23,7 @@
     <tr><td data-label="Měření">Ztráta</td><td data-label="Spotřeba">20 m³</td></tr>
   </tbody>
 </table>
-<p>Na parcelách se tedy nenaměřilo 28 m³ za 1 904 Kč. Rozdělit je jde dvěma obvyklými způsoby:</p>
+<p>Na parcelách se tedy nenaměřilo 28 m³ za 1 904 Kč. Rozdělit je lze dvěma obvyklými způsoby:</p>
 <table class="table">
   <thead><tr><th>Způsob</th><th>Parcela s 2 m³</th><th>Parcela s 12 m³</th></tr></thead>
   <tbody>
@@ -36,7 +36,7 @@
 <h2>Když je ztráta velká</h2>
 <ul>
   <li>Odečtěte hlavní i podružné vodoměry <strong>ve stejný den</strong>. Jinak srovnáváte různá období.</li>
-  <li>Zkuste hlavní vodoměr ve chvíli, kdy nikdo neodebírá. Když se točí, voda někde uniká.</li>
+  <li>Zkontrolujte hlavní vodoměr ve chvíli, kdy vodu nikdo neodebírá. Když se točí, voda někde uniká.</li>
   <li>Hledejte odběry bez vodoměru.</li>
 </ul>
 

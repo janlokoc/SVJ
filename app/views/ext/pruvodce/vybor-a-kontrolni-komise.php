@@ -4,8 +4,8 @@
 <h2>Kdo je volí a kdo může být zvolen</h2>
 <ul>
   <li>Volba a odvolávání členů volených orgánů a rozhodování o výši jejich odměn patří do působnosti <strong>shromáždění</strong> (§ 1208 písm. b). Výjimkou jsou první členové statutárního orgánu, které určují už stanovy při založení (§ 1200 odst. 2 písm. e).</li>
-  <li>Členem voleného orgánu může být jen ten, kdo je <strong>plně svéprávný a bezúhonný</strong> ve smyslu předpisu o živnostenském podnikání (§ 1205 odst. 2). Kdo je zvolen bez této způsobilosti, na jeho volbu se hledí, jako by se nestala (§ 155 odst. 1).</li>
-  <li>Kdo má osvědčený úpadek, se může stát členem voleného orgánu jen tehdy, když to předem oznámí (§ 153 odst. 1).</li>
+  <li>Členem voleného orgánu může být jen ten, kdo je <strong>plně svéprávný a bezúhonný</strong> ve smyslu předpisu o živnostenském podnikání (§ 1205 odst. 2). Na volbu člověka bez této způsobilosti se hledí, jako by se nestala (§ 155 odst. 1).</li>
+  <li>Ten, jehož úpadek byl osvědčen, se může stát členem voleného orgánu jen tehdy, když to předem oznámí (§ 153 odst. 1).</li>
 </ul>
 
 <h2>Funkční období</h2>

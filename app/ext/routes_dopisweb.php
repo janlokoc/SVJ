@@ -15,13 +15,14 @@ $route('POST', '/prevzeti', function () {
     if (!letter_unclaimed()) {
         redirect('/admin');
     }
-    $err = letter_claim(post('person'), post('email'));
+    $err = letter_claim(post('person'), post('email'), $sent, $gift);
     if ($err !== '') {
         http_response_code(422);
         render('ext/dopisweb/prevzeti', ['title' => 'Uložte si přístup', 'errors' => [$err], 'officers' => letter_officers(), 'person' => post('person'), 'email' => post('email')]);
         return;
     }
-    flash('Přístup je uložený. Poslali jsme Vám e-mail na ' . trim(post('email')) . ', otevřete odkaz a nastavte si heslo.');
+    // Kam odešel odkaz na heslo, říká upozornění hned pod tím (founder_notice_html).
+    $sent ? flash('Přístup je uložený.' . ($gift !== '' ? ' ' . $gift : '')) : flash('Přístup je uložený, ale e-mail s odkazem na heslo se nepodařilo odeslat. Zkontrolujte adresu a pošlete ho znovu.', 'error');
     redirect('/admin/start');
 });
 $route('POST', '/admin/otazka-vyboru', function () {

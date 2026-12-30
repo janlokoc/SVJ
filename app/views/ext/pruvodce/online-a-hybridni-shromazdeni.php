@@ -15,14 +15,14 @@
   <li>že se vlastník může zasedání účastnit a hlasovat s využitím technických prostředků;</li>
   <li>jak se ověří totožnost připojeného vlastníka a jeho podíl pro prezenci a usnášeníschopnost;</li>
   <li>jak se hlasuje a jak se hlasy zaznamenají do zápisu;</li>
-  <li>jak se v pozvánce oznámí, že a jak je účast na dálku možná.</li>
+  <li>jak se v pozvánce oznámí, že je účast na dálku možná a jak se připojit.</li>
 </ol>
 <p>Pokud stanovy o účasti na dálku mlčí, zákon sám jistotu nedává. Bezpečnější cestou je stanovy doplnit; změna stanov patří do působnosti shromáždění (§ 1208 písm. a) a forma veřejné listiny se u ní nevyžaduje (§ 1200 odst. 5). Výklad v konkrétním případě doporučujeme probrat s právníkem.</p>
 
 <h2>Co platí pro každé zasedání bez ohledu na formu</h2>
 <ul>
   <li>Usnášeníschopnost: přítomni musí být vlastníci s většinou všech hlasů; k přijetí rozhodnutí je potřeba většina hlasů přítomných, pokud zákon nebo stanovy nevyžadují víc (§ 1206 odst. 2).</li>
-  <li>Podklady k programu musí mít každý vlastník možnost včas poznat (§ 1207 odst. 2).</li>
+  <li>S podklady k programu musí mít každý vlastník možnost se včas seznámit (§ 1207 odst. 2).</li>
   <li>Přehlasovaný vlastník se může z důležitého důvodu obrátit na soud, a to do tří měsíců ode dne, kdy se o rozhodnutí dozvěděl nebo dozvědět mohl (§ 1209 odst. 1). Nejasný způsob hlasování takový spor usnadňuje – i proto se vyplatí mít pravidla ve stanovách přesně.</li>
   <li>Na společenství se přiměřeně použijí pravidla o spolku (§ 1221). Podle nich se místo a čas zasedání určí tak, aby co nejméně omezovaly možnost členů se ho účastnit (§ 249 odst. 3), a ze zápisu musí být patrné, kdo zasedání svolal a jak, kdy se konalo, kdo mu předsedal a jaká usnesení byla přijata (§ 254 odst. 2).</li>
 </ul>

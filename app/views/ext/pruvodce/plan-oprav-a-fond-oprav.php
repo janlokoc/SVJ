@@ -2,7 +2,7 @@
 <ul>
   <li>Vlastníci přispívají na správu domu a pozemku, tedy i na opravy, podle podílu na společných částech, neurčuje-li prohlášení něco jiného (§ 1180 odst. 1).</li>
   <li>Celkovou výši příspěvků pro příští období a rozpočet schvaluje <strong>shromáždění</strong> (§ 1208 písm. c).</li>
-  <li>Pojem „fond oprav“ zákon nepoužívá a <strong>nejmenší výši příspěvku ani povinnost mít plán oprav občanský zákoník neurčuje</strong>. Něco může předepisovat Vaše stanovy nebo smlouva o úvěru.</li>
+  <li>Pojem „fond oprav“ zákon nepoužívá a <strong>nejmenší výši příspěvku ani povinnost mít plán oprav občanský zákoník neurčuje</strong>. Něco ale mohou předepisovat Vaše stanovy nebo smlouva o úvěru.</li>
 </ul>
 <p>Rozhodnutí je tedy na Vás. O to víc se hodí mít pro něj čísla. Jak se příspěvky dělí mezi jednotky, vysvětluje článek <a href="<?= url('/pruvodce/prispevky-na-spravu-domu') ?>">Příspěvky na správu domu</a>.</p>
 
@@ -43,7 +43,7 @@
 
 <h2>Na co nezapomenout</h2>
 <ul>
-  <li>Peníze na opravy a zálohy na služby veďte odděleně, ať víte, kolik na opravy opravdu máte.</li>
+  <li>Peníze na opravy a zálohy na služby veďte odděleně, abyste věděli, kolik na opravy opravdu máte.</li>
   <li>Nechte si rezervu na havárie.</li>
   <li>Při prodeji bytu se příspěvky nevypořádávají (§ 1186 odst. 1), zaplacené peníze zůstávají domu.</li>
 </ul>

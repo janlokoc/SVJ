@@ -86,7 +86,7 @@ function migration_offer_note(?array $t): string
         return '';   // aplikace pro iPhone: bez nabídky edic
     }
     if (migration_allowed($t)) {
-        return 'Netroufáte si? Ve Vaší edici převod za Vás uděláme v ceně. <a href="' . e(url('/admin/predplatne#prevod')) . '">Požádat o převod</a>';
+        return 'Netroufáte si? ' . (letter_origin((string) ($t['slug'] ?? '')) ? 'Převod za Vás uděláme zdarma.' : 'Ve Vaší edici převod za Vás uděláme v ceně.') . ' <a href="' . e(url('/admin/predplatne#prevod')) . '">Požádat o převod</a>';
     }
     return 'Převod za Vás děláme v zaplacených edicích Standard a Premium. V edici Zdarma si obsah převedete sami s AI asistentem, kterého už používáte (např. Claude nebo ChatGPT), podle postupu výše. U nás za to nic neplatíte. <a href="'
         . e(url('/admin/predplatne')) . '">Edice a předplatné</a>';

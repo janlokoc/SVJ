@@ -12,7 +12,7 @@
 </ul>
 
 <h2>Co dát na pořad</h2>
-<p>Věc, která na pořadu není, jde rozhodnout jen tehdy, když jsou přítomni <strong>všichni členové</strong> a souhlasí s tím (§ 253 odst. 3). To se v osadě skoro nestane. Do pozvánky proto napište všechno, o čem chcete hlasovat:</p>
+<p>Věc, která na pořadu není, lze rozhodnout jen tehdy, když jsou přítomni <strong>všichni členové</strong> a souhlasí s tím (§ 253 odst. 3). To se v osadě skoro nestane. Do pozvánky proto napište všechno, o čem chcete hlasovat:</p>
 <ul>
   <li>hospodaření za minulý rok a rozpočet;</li>
   <li>členský příspěvek a pachtovné za m²;</li>

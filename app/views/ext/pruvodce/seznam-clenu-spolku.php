@@ -41,7 +41,7 @@
 <p>Každý člen, i bývalý, má na žádost dostat <strong>potvrzení s výpisem údajů o sobě</strong>, nebo potvrzení, že byly vymazány. Za zemřelého člena může požádat manžel, dítě nebo rodič, a není-li nikdo z nich, jiná blízká osoba nebo dědic, kteří prokáží důvod (§ 236 odst. 2).</p>
 
 <h2>Fotografie z akcí</h2>
-<p>Fotky se seznamem nesouvisí, řeší se ale spolu s ním. Šířit podobu člověka jde v zásadě <strong>jen s jeho svolením</strong> (§ 85). Ani tím nesmíte podmínit členství.</p>
+<p>Fotky se seznamem nesouvisí, řeší se ale spolu s ním. Šířit podobu člověka lze v zásadě <strong>jen s jeho svolením</strong> (§ 85). Ani tím nesmíte podmínit členství.</p>
 
 <h2>Na co se zapomíná</h2>
 <ul>

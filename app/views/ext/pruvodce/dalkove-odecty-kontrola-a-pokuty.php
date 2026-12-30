@@ -37,7 +37,7 @@
   <li><strong>Přehled měřidel</strong> v domě s datem instalace a technickou dokumentací, ze které je vidět dálkový odečet alespoň jednou měsíčně.</li>
   <li><strong>Výzvy vlastníkům</strong> k umožnění instalace nebo výměny a jejich odpovědi – u vlastníka, který přístup odmítá, doložíte, že společenství udělalo, co mělo.</li>
   <li><strong>Doklady o měsíčních informacích</strong>: kdy byla informace zpřístupněna a kdy a jak byli vlastníci vyrozuměni.</li>
-  <li><strong>Komunikaci s odečtovou firmou</strong>, pokud data přišla pozdě – pro posouzení, zda k zpoždění došlo bez zavinění společenství.</li>
+  <li><strong>Komunikaci s odečtovou firmou</strong>, pokud data přišla pozdě – pro posouzení, zda ke zpoždění došlo bez zavinění společenství.</li>
 </ol>
 <p>Jak informaci vlastníkům oznámit, ukazuje <a href="<?= url('/pruvodce/vzor-oznameni-o-informaci-o-spotrebe') ?>">vzor oznámení vlastníkům</a>; co dělat, když data nedodá firma, popisuje článek <a href="<?= url('/pruvodce/odectova-firma-neposila-data') ?>">Odečtová firma neposílá data o spotřebě</a>. Obsah a lhůty měsíční informace shrnuje článek <a href="<?= url('/pruvodce/informace-o-spotrebe-tepla-a-vody') ?>">Měsíční informace o spotřebě tepla a teplé vody od 1. 1. 2027</a>. Další povinnost podle zákona o hospodaření energií, kterou hlídá inspekce, je <a href="<?= url('/pruvodce/kontrola-systemu-vytapeni') ?>">kontrola systému vytápění nad 70 kW</a>.</p>
 

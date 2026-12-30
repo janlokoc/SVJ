@@ -32,6 +32,7 @@ $stepCard = function (array $s) { ?>
         <?php elseif ($s['key'] === 'prevod' && !$s['done']): ?>
           <a class="btn btn-small" href="<?= url('/admin/start/jdi/prevod') ?>"><?= e($s['label']) ?></a>
           <form method="post" action="<?= url('/admin/start/prevod-hotovo') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Převod je hotový</button></form>
+          <?php if (start_migration_by_us()): ?><a class="link" href="<?= url('/admin/prevod') ?>">Převést sami s AI asistentem</a><?php endif ?>
         <?php elseif (!$s['done'] || $s['problem'] !== ''): ?>
           <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/' . $s['key']) ?>"><?= e($s['done'] ? 'Opravit' : $s['label']) ?></a>
         <?php else: ?>
@@ -48,15 +49,16 @@ $stepCard = function (array $s) { ?>
     <p class="lead"><?= $st['launched'] ? 'Web je spuštěný – sousedé o něm vědí.' : 'Pět kroků, než web oznámíte sousedům. Hotové kroky web pozná sám a napíše, co v nich je. Kdykoli můžete odejít – tady najdete, kde jste skončili.' ?></p></header>
 
   <?php $vp = explode('|', setting('verify_pending') . '|'); if ($vp[0] !== '' && ($st['current'] !== 'kontrola' || $st['from'] === '')):   // ve fázi Kontrola je totéž jako krok „Potvrzený e-mail“ ?>
-  <div class="flash flash-info" translate="no"><strong>Potvrďte e-mail.</strong> Poslali jsme Vám e-mail na <?= e($vp[1]) ?>; potvrďte ho odkazem, který v něm najdete. Do té doby web vidíte jen Vy – návštěvníci uvidí „Web se připravuje“.
+  <?php $founderNote = founder_notice_html(); if ($founderNote !== ''): ?><div class="flash flash-info" translate="no"><?= $founderNote ?></div>
+  <?php else: ?><div class="flash flash-info" translate="no"><strong>Potvrďte e-mail.</strong> Poslali jsme Vám e-mail na <?= e($vp[1]) ?>; potvrďte ho odkazem, který v něm najdete. Do té doby web vidíte jen Vy – návštěvníci uvidí „Web se připravuje“.
     <form method="post" action="<?= url('/overit-email/znovu') ?>" class="inline-form"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Poslat znovu</button></form></div>
-  <?php endif ?>
+  <?php endif; endif ?>
   <?php if (!$st['launched'] && $st['from'] === ''): ?>
   <section class="card st-question" aria-labelledby="st-q">
     <h2 id="st-q">Odkud začínáte?</h2>
     <p>Podle odpovědi Vám průvodce nabídne jen to, co potřebujete.</p>
     <form method="post" action="<?= url('/admin/start/odkud') ?>" class="st-choices"><?= csrf_field() ?>
-      <button class="st-choice" name="from" value="prevod" type="submit"><strong>Máme starý web nebo export od správcovské firmy</strong><span>AI asistent obsah přenese – aktuality, dokumenty, kontakty, jednotky. Zdarma, za pár minut.</span></button>
+      <button class="st-choice" name="from" value="prevod" type="submit"><strong>Máme starý web nebo export od správcovské firmy</strong><span><?= start_migration_by_us() ? 'Obsah převedeme za Vás, zdarma.' : 'AI asistent obsah přenese – aktuality, dokumenty, kontakty, jednotky. Zdarma, za pár minut.' ?></span></button>
       <button class="st-choice" name="from" value="nula" type="submit"><strong>Začínáme od nuly</strong><span>Jednotky naráz z katastru, pak kontakty, dokumenty a pozvání sousedů.</span></button>
     </form>
   </section>

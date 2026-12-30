@@ -8,10 +8,10 @@
 
 <h2>Kolik nabídek chtít</h2>
 <p>Občanský zákoník společenství počet nabídek nepředepisuje. Člen výboru ale musí jednat s potřebnými znalostmi a pečlivostí, tedy s péčí řádného hospodáře (§ 159 odst. 1), a měl by umět vysvětlit, proč vybral právě tuto firmu.</p>
-<p><strong>Naše doporučení:</strong> u větší opravy získejte aspoň tři srovnatelné nabídky. Když odpoví jen jedna firma, zapište si, koho jste oslovili a kdy. Pravidla si může určit shromáždění nebo stanovy. Čerpáte-li dotaci, řiďte se podmínkami jejího poskytovatele, mohou být přísnější.</p>
+<p><strong>Naše doporučení:</strong> u větší opravy získejte aspoň tři srovnatelné nabídky. Když odpoví jen jedna firma, zapište si, koho jste oslovili a kdy. Pravidla může určit shromáždění nebo stanovy. Čerpáte-li dotaci, řiďte se podmínkami jejího poskytovatele, mohou být přísnější.</p>
 
 <h2>Poptávka, na kterou dostanete srovnatelné nabídky</h2>
-<p>Nabídky nejdou porovnat hlavně tehdy, když každá firma nacení něco jiného. Pošlete proto všem stejný text:</p>
+<p>Nabídky nelze porovnat hlavně tehdy, když každá firma nacení něco jiného. Pošlete proto všem stejný text:</p>
 <ol>
   <li>co se má opravit, s rozměry a fotografiemi; u větší akce s projektem nebo výkazem výměr;</li>
   <li>co má být v ceně: lešení, odvoz suti, úklid, zábory, revize po dokončení;</li>
@@ -48,12 +48,12 @@
 <h2>Převzetí a záruka</h2>
 <ul>
   <li><strong>Převzetí:</strong> dílo převezměte s výhradami, vidíte-li vady (§ 2605 odst. 1). Když ho převezmete bez výhrad a zjevnou vadu vytknete pozdě, soud Vám právo z ní nemusí přiznat (§ 2605 odst. 2).</li>
-  <li><strong>Drobné vady:</strong> stavbu nejde odmítnout převzít kvůli ojedinělým drobným vadám, které nebrání jejímu užívání ani ho podstatně neomezují (§ 2628). Zapište je do protokolu s termínem odstranění.</li>
+  <li><strong>Drobné vady:</strong> stavbu nelze odmítnout převzít kvůli ojedinělým drobným vadám, které nebrání jejímu užívání ani ho podstatně neomezují (§ 2628). Zapište je do protokolu s termínem odstranění.</li>
   <li><strong>Skryté vady stavby</strong> vytkněte bez zbytečného odkladu poté, co je můžete zjistit, nejpozději do pěti let od převzetí (§ 2629 odst. 1).</li>
   <li><strong>Konec záruky:</strong> poznamenejte si ho a asi dva měsíce předem dílo znovu projděte. Vady pak ještě stihnete vytknout.</li>
   <li><strong>Dokumenty:</strong> předávací protokol, revize, návody a záruční listy uložte tak, aby je našel i příští výbor.</li>
 </ul>
-<p>Odkud vzít peníze, řeší článek <a href="<?= url('/pruvodce/plan-oprav-a-fond-oprav') ?>">Plán oprav a fond oprav</a>. Hlasovat o opravě jde i mimo zasedání – viz <a href="<?= url('/pruvodce/hlasovani-per-rollam') ?>">Hlasování per rollam</a>.</p>
+<p>Odkud vzít peníze, řeší článek <a href="<?= url('/pruvodce/plan-oprav-a-fond-oprav') ?>">Plán oprav a fond oprav</a>. Hlasovat o opravě lze i mimo zasedání – viz <a href="<?= url('/pruvodce/hlasovani-per-rollam') ?>">Hlasování per rollam</a>.</p>
 
 <h2>Jak s tím pomůže web domu</h2>
-<p>V edici Standard Vás web provede opravou od odhadu ceny po konec záruky. Podle ceny a počtu jednotek ukáže, jestli stačí rozhodnutí výboru. Nahrané nabídky přečte AI, vypíše, co v které ceně chybí, a navrhne otázky pro firmy. Firmu vyberete Vy. Web pak připraví bod do programu shromáždění i předávací protokol a připomene termíny vad a konec záruky. AI se platí z kreditu služeb, nabídky jde zapsat i ručně.</p>
+<p>V edici Standard Vás web provede opravou od odhadu ceny po konec záruky. Podle ceny a počtu jednotek ukáže, jestli stačí rozhodnutí výboru. Nahrané nabídky přečte AI, vypíše, co v které ceně chybí, a navrhne otázky pro firmy. Firmu vyberete Vy. Web pak připraví bod do programu shromáždění i předávací protokol a připomene termíny vad a konec záruky. AI se platí z kreditu služeb, nabídky lze zapsat i ručně.</p>

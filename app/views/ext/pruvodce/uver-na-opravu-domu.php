@@ -40,7 +40,7 @@
 
 <h2>Na co se zeptat banky</h2>
 <ul>
-  <li>Jaký je úrok, na jak dlouho je pevný a co bude po něm?</li>
+  <li>Jaký je úrok, na jak dlouho je pevný a co bude potom?</li>
   <li>Kolik stojí sjednání, vedení úvěru a předčasné splacení?</li>
   <li>Chce zajištění? Jaké a proč?</li>
   <li>Jak velký dluh na příspěvcích a jakou rezervu bude u domu kontrolovat?</li>
@@ -50,11 +50,11 @@
 
 <h2>Než podepíšete</h2>
 <ol>
-  <li>Nabídky přiložte k pozvánce, ať je vlastníci vidí předem.</li>
+  <li>Nabídky přiložte k pozvánce, aby je vlastníci viděli předem.</li>
   <li>Usnesení opište do <a href="<?= url('/pruvodce/zapis-ze-shromazdeni') ?>">zápisu</a> přesně, i s částkou a podmínkami.</li>
-  <li>Smlouvu s firmou podepište, až když máte peníze jisté, nebo si v ní sjednejte, co se stane, když je banka nedá.</li>
+  <li>Smlouvu s firmou podepište, až budete mít peníze jisté, nebo si v ní sjednejte, co se stane, když je banka nedá.</li>
   <li>Změní-li banka podmínky nad rámec usnesení, vraťte se na shromáždění.</li>
 </ol>
 
 <h2>Jak s tím pomůže web domu</h2>
-<p>V edici Standard zvolíte u plánované opravy úvěr, jeho výši, úrok a dobu splácení. Výhled fondu započte splátky a ukáže, zda příspěvky stačí. Ten samý přehled můžete zveřejnit vlastníkům před hlasováním.</p>
+<p>V edici Standard zvolíte u plánované opravy úvěr, jeho výši, úrok a dobu splácení. Výhled fondu započte splátky a ukáže, zda příspěvky stačí. Stejný přehled můžete zveřejnit vlastníkům před hlasováním.</p>

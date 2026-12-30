@@ -12,6 +12,10 @@ function home_for_me(): array
         return [];
     }
     $out = [];
+    if ($u['role'] === 'admin' && empty($GLOBALS['DEMO']) && !letter_unclaimed() && !start_launched()) {
+        $st = start_summary();
+        $out[] = ['Dokončete spuštění webu', $st['from'] === '' ? 'Zatím o něm sousedé nevědí' : 'Krok ' . $st['index'] . ' z ' . $st['total'] . ': ' . START_PHASES[$st['current']], '/admin/start', false];
+    }
     $units = my_unit_ids();
     $in = $units ? implode(',', array_map('intval', $units)) : '0';
     $now = date('Y-m-d H:i:s');
@@ -336,12 +340,16 @@ $acceptInvite = function (string $token) {
                 q("DELETE FROM settings WHERE `key` = 'verify_pending'");
                 setting('__reset');
                 audit('signup_verified', $inv['email'] . ' (pozvánka po přípravě webu)');
+                if ($inv['role'] === 'admin' && !start_launched()) {   // zakladatel pokračuje tam, kde web připravuje; uvítání je pro sousedy
+                    flash(start_verified_message());
+                    redirect('/admin/start');
+                }
             }
             redirect('/vitejte');
         }
         http_response_code(422);
     }
-    render('invite', ['title' => 'Pozvánka', 'inv' => $inv, 'errors' => $errors, 'token' => $token,
+    render('invite', ['title' => 'Pozvánka', 'inv' => $inv, 'errors' => $errors, 'token' => $token, 'founder' => founder_pending($inv) !== null,
         'unitNames' => array_map('unit_name', all('SELECT un.* FROM units un JOIN user_units uu ON uu.unit_id = un.id WHERE uu.user_id = ?', [$inv['id']]))]);
 };
 $route('GET', '/pozvanka/([a-f0-9]{64})', $acceptInvite);

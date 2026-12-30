@@ -29,7 +29,7 @@
 
 <h2>Oznámení výsledku</h2>
 <p>Kdo návrh předložil, oznámí výsledek <strong>jednotlivým členům</strong> (§ 22 odst. 7). Doporučujeme uvést celé znění rozhodnutí a počty hlasů a uložit je k zápisům z valných hromad.</p>
-<p>I toto rozhodnutí může člen napadnout u soudu do 15 dnů ode dne, kdy se o něm dozvěděl. Zákon tu na pravidla pro valnou hromadu odkazuje obdobně (§ 22 odst. 8).</p>
+<p>I toto rozhodnutí může člen napadnout u soudu do 15 dnů ode dne, kdy se o něm dozvěděl. Pravidla pro valnou hromadu tu podle zákona platí obdobně (§ 22 odst. 8).</p>
 
 <h2>Postup v kostce</h2>
 <ol>

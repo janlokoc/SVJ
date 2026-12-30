@@ -188,9 +188,9 @@
     <h2>Převod obsahu ze starého webu</h2>
     <?php $mf = $_SESSION['migration_form'] ?? []; $price = function_exists('migration_price') ? migration_price(tenant_row(TENANT)) : pset_int('price_migration', 0, 1000000); ?>
     <?php if ($migration && $migration['status'] !== 'done'): $mp = $migrationPayment; ?>
-      <p>Objednávka převodu z <strong><?= e(migration_source($migration)) ?></strong> ze dne <?= cz_date($migration['created_at']) ?>: <span class="status status-<?= $migration['status'] === 'paid' ? 'in_progress' : 'new' ?>"><?= e(MIGRATION_STATUS[$migration['status']]) ?></span></p>
+      <p>Objednávka převodu z <strong><?= e(migration_source($migration)) ?></strong> ze dne <?= cz_date($migration['created_at']) ?>: <span class="status status-<?= $migration['status'] === 'paid' ? 'in_progress' : 'new' ?>"><?= $migration['status'] === 'paid' && !(int) ($mp['amount'] ?? 0) ? 'pracujeme na převodu' : e(MIGRATION_STATUS[$migration['status']]) ?></span></p>
       <p class="muted">Převádíme: <?= e(implode(', ', array_map(fn($k) => mb_strtolower(MIGRATION_SCOPE[$k] ?? $k), array_filter(explode(',', $migration['scope']))))) ?>. Kontakt: <?= e($migration['contact_name']) ?>, <?= e($migration['contact_email']) ?>.</p>
-      <?php if ($migration['status'] === 'paid'): ?><p>Platbu jsme přijali. Převod bývá hotový do 5 pracovních dnů; kdybychom něco potřebovali, ozveme se na uvedený e-mail. Starý web neměníme ani nerušíme.</p>
+      <?php if ($migration['status'] === 'paid'): ?><p><?= (int) ($mp['amount'] ?? 0) ? 'Platbu jsme přijali. ' : '' ?>Převod bývá hotový do 5 pracovních dnů; kdybychom něco potřebovali, ozveme se na uvedený e-mail. Starý web neměníme ani nerušíme.</p>
       <?php elseif ($mp): ?>
         <?php if ($mp['status'] === 'claimed'): ?><div class="flash flash-info">Platbu jste nahlásili jako odeslanou <?= cz_datetime($mp['claimed_at']) ?>. Čeká na potvrzení provozovatelem.</div><?php endif ?>
         <div class="pay">
@@ -219,7 +219,7 @@
           <li><strong>Kontaktní osobu</strong>, které se můžeme zeptat, když si nebudeme jistí.</li>
           <?php if ($price > 0): ?><li><strong>Úhradu <?= money_czk($price) ?></strong> převodem na zálohovou fakturu s QR kódem. Pracovat začneme po připsání platby.</li><?php endif ?>
         </ol>
-        <p class="hint">Převod bývá hotový do 5 pracovních dnů od připsání platby a dodání podkladů. Starý web neměníme ani nerušíme. Nepřevádíme účty uživatelů a hesla, diskuze, formuláře ani vzhled starého webu. Převedené dokumenty se počítají do limitu úložiště Vaší edice<?= plan_limit('storage') ? ' (' . plan_limit('storage') . ' MB)' : '' ?>.</p>
+        <p class="hint">Převod bývá hotový do 5 pracovních dnů od <?= $price > 0 ? 'připsání platby a ' : '' ?>dodání podkladů. Starý web neměníme ani nerušíme. Nepřevádíme účty uživatelů a hesla, diskuze, formuláře ani vzhled starého webu. Převedené dokumenty se počítají do limitu úložiště Vaší edice<?= plan_limit('storage') ? ' (' . plan_limit('storage') . ' MB)' : '' ?>.</p>
       </div>
       <form method="post" action="<?= url('/admin/predplatne/prevod') ?>" class="form" enctype="multipart/form-data">
         <?= csrf_field() ?><input type="hidden" name="action" value="order">

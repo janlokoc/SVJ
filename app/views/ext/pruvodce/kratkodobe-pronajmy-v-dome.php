@@ -1,5 +1,5 @@
 <h2>O co jde</h2>
-<p>Vlastník nabízí byt přes Airbnb, Booking nebo podobnou službu. V domě se střídají hosté, roste hluk a opotřebení společných částí. Vlastníci pak žádají výbor, ať to zakáže. Zakázat to společenství nemůže, bezmocné ale není.</p>
+<p>Vlastník nabízí byt přes Airbnb, Booking nebo podobnou službu. V domě se střídají hosté, roste hluk a opotřebení společných částí. Vlastníci pak žádají výbor, aby to zakázal. Zakázat to společenství nemůže, bezmocné ale není.</p>
 
 <h2>Stanovy ani shromáždění pronájem nezakážou</h2>
 <p>Nejvyšší soud v roce 2023 rozhodl, že společenství nemůže stanovami omezit vlastníka v užívání bytu, a to ani při opakovaném krátkodobém pronájmu (usnesení sp. zn. 26 Cdo 854/2022, č. 98/2023 Sbírky soudních rozhodnutí a stanovisek). Působnost společenství se týká správy domu, společných částí a pozemku. Na usnesení, které ji překročí, se hledí, jako by nebylo přijato (§ 245).</p>

@@ -1,4 +1,4 @@
-<p>Vlastník, který nemůže přijít, může poslat někoho za sebe. Pomáhá to i výboru: hlasy na plnou moc se počítají mezi přítomné, a bez <a href="<?= url('/pruvodce/usnasenischopnost-a-nahradni-shromazdeni') ?>">většiny všech hlasů</a> se shromáždění nemůže usnášet.</p>
+<p>Vlastník, který nemůže přijít, může poslat někoho za sebe. Pomáhá to i výboru: hlasy na plnou moc se počítají mezi přítomné a bez <a href="<?= url('/pruvodce/usnasenischopnost-a-nahradni-shromazdeni') ?>">většiny všech hlasů</a> se shromáždění nemůže usnášet.</p>
 
 <h2>Když o ní stanovy mlčí</h2>
 <p>Zastoupení je možné i tak. Nejvyšší soud rozhodl, že vlastník se smí nechat zastoupit jinou osobou, jestliže to stanovy nevylučují (usnesení sp. zn. 26 Cdo 1657/2018). Zmocněnec nemusí v domě nic vlastnit. Vlastník může přijít i společně s ním (usnesení sp. zn. 26 Cdo 1051/2019).</p>

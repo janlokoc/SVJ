@@ -31,6 +31,11 @@ function start_from(): string
     $v = setting('start_from');
     return isset(START_FROM[$v]) ? $v : '';
 }
+/** Dopis výboru slibuje převod starého webu od nás zdarma: průvodce vede na žádost, ne na postup s vlastním AI asistentem. V aplikaci pro iPhone stránka s žádostí není. */
+function start_migration_by_us(): bool
+{
+    return TENANT !== '' && letter_origin(TENANT) && shop_shown();
+}
 function start_setting(string $key, string $value): void
 {
     q('DELETE FROM settings WHERE `key` = ?', [$key]);
@@ -82,8 +87,10 @@ function start_steps(): array
     $plural = fn(int $c, string $one, string $few, string $many) => $c . ' ' . ($c === 1 ? $one : ($c >= 2 && $c <= 4 ? $few : $many));
     $steps = [];
     if ($from === 'prevod') {
-        $steps['prevod'] = ['dum', 'Převod ze starého webu', 'AI asistent přenese aktuality, dokumenty, kontakty, termíny a jednotky ze starého webu nebo z exportu správce. Zdarma, za pár minut; obyvatelům se nic neposílá.',
-            '/admin/prevod', 'Převést starý web', $imported, $imported ? 'Převedeno – zkontrolujte, co v dalších krocích chybí.' : '', '', true];
+        $byUs = start_migration_by_us();
+        $ordered = $byUs && in_array(migration_row(TENANT)['status'] ?? '', ['ordered', 'paid'], true);
+        $steps['prevod'] = ['dum', 'Převod ze starého webu', $ordered ? 'Žádost máme, na převodu pracujeme. Dáme Vám vědět e-mailem.' : ($byUs ? 'Obsah starého webu převedeme za Vás, zdarma. Stačí jeho adresa.' : 'AI asistent přenese aktuality, dokumenty, kontakty, termíny a jednotky ze starého webu nebo z exportu správce. Zdarma, za pár minut; obyvatelům se nic neposílá.'),
+            $byUs ? '/admin/predplatne#prevod' : '/admin/prevod', $ordered ? 'Zobrazit žádost' : ($byUs ? 'Požádat o převod zdarma' : 'Převést starý web'), $imported, $imported ? 'Převedeno – zkontrolujte, co v dalších krocích chybí.' : '', '', true];
     }
     $steps['udaje'] = ['dum', 'Údaje společenství', 'Celý název, adresa a IČO – ukazují se v patičce webu a v kontaktech.',
         '/admin/nastaveni', 'Doplnit údaje', setting('address') !== '' && setting('ico') !== '', trim(setting('address') . (setting('ico') !== '' ? ' · IČO ' . setting('ico') : '')), '', true];

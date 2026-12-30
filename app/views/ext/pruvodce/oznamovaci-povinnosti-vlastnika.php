@@ -9,7 +9,7 @@
 <p>Zákon nestanoví lhůtu ve dnech ani formu oznámení. „Bez zbytečného odkladu“ znamená co nejdříve, jakmile to jde. Podrobnosti – komu, jak a na jakém formuláři – mohou upravit stanovy; podívejte se do nich.</p>
 
 <h2>Změna vlastníka</h2>
-<p>Členství ve společenství je neoddělitelně spojeno s vlastnictvím jednotky (§ 1194 odst. 2) – nový vlastník se tedy stává členem nabytím jednotky, bez přihlášky. Podle § 1177 má své jméno a bydliště oznámit sám. Zákon ale neříká, že by o převodu musel společenství informovat prodávající, a oznámení se proto někdy nedostaví. Změnu vlastníka si můžete ověřit ve veřejně přístupném katastru nemovitostí.</p>
+<p>Členství ve společenství je neoddělitelně spojeno s vlastnictvím jednotky (§ 1194 odst. 2) – nový vlastník se tedy stává členem nabytím jednotky, bez přihlášky. Podle § 1177 má své jméno a bydliště oznámit sám. Zákon ale neříká, že by o převodu musel společenství informovat prodávající, a oznámení proto někdy nepřijde. Změnu vlastníka si můžete ověřit ve veřejně přístupném katastru nemovitostí.</p>
 <p>Patří-li jednotka více lidem (i manželům ve společném jmění), zmocní spoluvlastníci <strong>společného zástupce</strong>, který vůči společenství vykonává jejich práva (§ 1185 odst. 2). Zjistěte, kdo to je, a zapište si ho.</p>
 
 <h2>Počet osob a vyúčtování služeb</h2>
@@ -37,7 +37,7 @@
 <h2>Na co nezapomenout</h2>
 <ul>
   <li>Připravte vlastníkům jednoduchý formulář na oznámení změn a řekněte jim, komu ho odevzdat.</li>
-  <li>Před začátkem zúčtovacího období připomeňte, ať nahlásí aktuální počet osob – písemně.</li>
+  <li>Před začátkem zúčtovacího období připomeňte vlastníkům, aby nahlásili aktuální počet osob – písemně.</li>
   <li>Když se v katastru objeví nový vlastník, vyžádejte si od něj údaje podle § 1177 a u spoluvlastníků jméno společného zástupce.</li>
   <li>Změny zapisujte do seznamu s datem, od kdy platí – podle něj se počítá vyúčtování.</li>
 </ul>

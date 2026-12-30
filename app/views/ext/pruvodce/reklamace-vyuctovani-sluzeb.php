@@ -44,7 +44,7 @@
 <p>Vysvětlete to srozumitelně a přiložte doklad, ze kterého to plyne. Nedohodnete-li se, může spor rozhodnout soud. Nezaplacený nedoplatek se pak vymáhá stejně jako jiné dluhy – viz <a href="<?= url('/pruvodce/vlastnik-neplati-prispevky') ?>">Vlastník neplatí příspěvky</a>.</p>
 
 <h2>Pokuta za prodlení</h2>
-<p>Nevyřídí-li společenství námitky nebo nezpřístupní podklady včas, je povinno zaplatit vlastníkovi pokutu, ledaže by splnění ve lhůtě nebylo spravedlivé požadovat nebo prodlení zavinila druhá strana (§ 13 odst. 1). Výše je nejvýše 50 Kč za každý započatý den prodlení, a pokud o ní společenství nerozhodlo, právě 50 Kč (§ 13 odst. 2).</p>
+<p>Nevyřídí-li společenství námitky nebo nezpřístupní podklady včas, je povinno zaplatit vlastníkovi pokutu, ledaže by splnění ve lhůtě nebylo spravedlivé požadovat nebo prodlení zavinila druhá strana (§ 13 odst. 1). Činí nejvýše 50 Kč za každý započatý den prodlení, a pokud o ní společenství nerozhodlo, právě 50 Kč (§ 13 odst. 2).</p>
 
 <h2>A co nájemník?</h2>
 <p>Vyúčtování od společenství dostává vlastník jednotky. Pronajímá-li byt, vyúčtovává služby nájemníkovi vlastník a námitky nájemník podává jemu (§ 2 odst. 1). Výbor s nájemníkem vyúčtování neřeší.</p>
