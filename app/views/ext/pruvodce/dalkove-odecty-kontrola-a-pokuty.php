@@ -12,6 +12,7 @@
   <li>Všechna stávající místa osazená těmito měřidly nebo přístroji musí být osazena dálkově odečitatelnými přístroji <strong>do 1. ledna 2027</strong> (§ 7 odst. 11 zákona o hospodaření energií).</li>
   <li>Dálkově odečitatelný je přístroj, k jehož odečtu není nutný přístup do bytů. Přístroj instalovaný dříve, který sice tuto podmínku splňuje, ale není nastaven na dálkový odečet alespoň jednou měsíčně, se za dálkově odečitatelný nepovažuje; prokazuje se to technickou dokumentací přístroje (§ 7 odst. 12 zákona o hospodaření energií).</li>
   <li>Požadavky podle § 7 odst. 4 písm. e) nemusí být splněny například v budovách se sálavým (podlahovým, stropním, stěnovým) vytápěním, kde instalaci brání technické překážky, nebo s ústředním vytápěním z násypného kotle na tuhá paliva bez regulace. Úplný výčet výjimek je v § 7 odst. 10 zákona o hospodaření energií.</li>
+  <li>Jak je to s vodoměry na teplou a studenou vodu, vysvětluje článek <a href="<?= url('/pruvodce/vodomery-na-dalkovy-odecet') ?>">Musí dům vyměnit vodoměry za dálkově odečitatelné?</a></li>
 </ul>
 
 <h2>Kdo kontroluje měřidla a jaké jsou pokuty</h2>

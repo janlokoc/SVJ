@@ -21,7 +21,7 @@
 <h2>Když rušení nepřestává</h2>
 <ol>
   <li><strong>Písemně vyzvěte vlastníka</strong> a uveďte konkrétní události s daty.</li>
-  <li><strong>Jednotliví sousedé se mohou bránit sami.</strong> Zákon zakazuje nad míru přiměřenou poměrům závažně rušit práva jiných (§ 1012) a obtěžovat hlukem v míře nepřiměřené místním poměrům (§ 1013). Rušení nočního klidu lze oznámit obecní policii.</li>
+  <li><strong>Jednotliví sousedé se mohou bránit sami.</strong> Zákon zakazuje nad míru přiměřenou poměrům závažně rušit práva jiných (§ 1012) a obtěžovat hlukem v míře nepřiměřené místním poměrům (§ 1013). Rušení nočního klidu lze oznámit obecní policii. Víc v článku <a href="<?= url('/pruvodce/domovni-rad-a-hluk') ?>">Domovní řád a hluk v domě</a>.</li>
   <li><strong>Krajní možností je návrh na nucený prodej jednotky</strong> (§ 1184). Vyžaduje písemnou výstrahu se lhůtou nejméně 30 dnů, pokračující podstatné omezování práv ostatních a souhlas většiny všech vlastníků jednotek. Nejvyšší soud tuto cestu v uvedeném rozhodnutí připouští pro případ, že se byt užívá k jinému účelu, než plyne z prohlášení, a dlouhodobě se tím ruší klid a pořádek v domě. O prodeji rozhoduje soud podle okolností.</li>
 </ol>
 
