@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
-/** Pět článků z 30. 12. 2026: zápis, plná moc, domovní řád a hluk, kamery, úvěr. Tvrzení z předpisů, fotky, vnitřní odkazy a příklad výpočtu. */
+/** Šest článků z 30. 12. 2026: zápis, plná moc, domovní řád a hluk, kamery, úvěr, vodoměry. Tvrzení z předpisů, fotky, vnitřní odkazy a příklad výpočtu. */
 final class PruvodceShromazdeniAPravidlaTest extends TestCase
 {
     private const FACTS = [
@@ -12,6 +12,7 @@ final class PruvodceShromazdeniAPravidlaTest extends TestCase
         'domovni-rad-a-hluk' => ['§ 1200 odst. 2 písm. f)', '§ 1176', 'od 22 do 6 hodin', '10 000 Kč', '15 000 Kč', '§ 1013 odst. 1', '§ 1184 odst. 2', 'nejméně 30 dnů', 'Nespoléhejte na to'],
         'kamery-v-bytovem-dome' => ['čl. 6 odst. 1 písm. f)', '<strong>před zapnutím</strong>', '<strong>do 72 hodin</strong>', '1,5 až 2 metry', '§ 13 nařízení vlády', '26 Cdo 2139/2026', 'čl. 28 a 30'],
         'uver-na-opravu-domu' => ['§ 1208 písm. f) bod 3', '§ 1208 písm. f) bod 4', '§ 14 odst. 2', '§ 1194 odst. 2', '26 Cdo 1432/2019', '250 000 Kč', '750 000 Kč', '125 000 Kč', 'jen předpoklad'],
+        'vodomery-na-dalkovy-odecet' => ['§ 7 odst. 11', '§ 7a odst. 3', '§ 7a odst. 4', '§ 7 odst. 12', '<strong>5 let</strong>', '8 let', '§ 11 odst. 1', '§ 6 písm. d)', '1 000 Kč v průměru', '200 000 Kč', '1 000 000 Kč'],
     ];
 
     public function testArticlesRenderWithVerifiedFacts(): void

@@ -200,7 +200,7 @@ final class ServiceAreasTest extends TestCase
     public function testGuideArticlesFromDecember13(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertCount(40, pruvodce_poradi());
+        $this->assertCount(41, pruvodce_poradi());
         $this->assertCount(count(PRUVODCE), array_filter(array_keys(PLATFORM_SEO_PAGES), fn($p) => str_starts_with($p, '/pruvodce/')), 'každý článek je v mapě webu');
         // Klíčové lhůty a čísla z předpisů – při změně předpisu se článek i test upraví zároveň.
         $facts = [

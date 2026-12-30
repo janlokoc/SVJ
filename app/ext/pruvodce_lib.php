@@ -82,6 +82,9 @@ const PRUVODCE_SRC = [
     'prestupky' => ['Zákon č. 251/2016 Sb., o některých přestupcích', 'https://www.zakonyprolidi.cz/cs/2016-251'],
     'verejnezdravi' => ['Zákon č. 258/2000 Sb., o ochraně veřejného zdraví', 'https://www.zakonyprolidi.cz/cs/2000-258'],
     'nzu' => ['Nová zelená úsporám: bezúročný úvěr pro bytové domy', 'https://novazelenausporam.cz/bezurocny-uver/'],
+    'vyhl194' => ['Vyhláška č. 194/2007 Sb., pravidla pro vytápění a dodávku teplé vody a vybavení budov přístroji (§ 7a)', 'https://www.zakonyprolidi.cz/cs/2007-194'],
+    'metrologie' => ['Zákon č. 505/1990 Sb., o metrologii', 'https://www.zakonyprolidi.cz/cs/1990-505'],
+    'vyhl345' => ['Vyhláška č. 345/2002 Sb., měřidla k povinnému ověřování (příloha, položka 2.1.1)', 'https://www.zakonyprolidi.cz/cs/2002-345'],
 ];
 
 /** slug => [nadpis, popis (úvod a pro vyhledávače), ověřeno dne, zdroje [[název, adresa]], související funkce [[text, adresa]],
@@ -308,6 +311,11 @@ const PRUVODCE = [
         '2026-12-30', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['ns1432'], PRUVODCE_SRC['nzu']],
         [['Finance domu', '/funkce/finance'], ['Shromáždění a rozhodování', '/funkce/rozhodovani']],
         'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
+    'vodomery-na-dalkovy-odecet' => ['Musí dům vyměnit vodoměry za dálkově odečitatelné?',
+        'Teplá voda ano, studená ne. Které domy se to týká, jak dlouho platí ověření vodoměru, kdo výměnu schvaluje a platí a co s bytem, kam montéra nepustí.',
+        '2026-12-30', [PRUVODCE_SRC['energie2027'], PRUVODCE_SRC['vyhl194'], PRUVODCE_SRC['metrologie'], PRUVODCE_SRC['vyhl345'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['rozuctovani']],
+        [['Technická správa domu', '/funkce/technicka-sprava'], ['Finance domu', '/funkce/finance']],
+        'Zákon o hospodaření energií je zákon č. 406/2000 Sb. ve znění od 1. 1. 2027, zákon o metrologii je zákon č. 505/1990 Sb.'],
 ];
 
 /** Fotky k článkům průvodce (assets/pruvodce/{slug}.jpg) s popisem pro čtečky obrazovky. */
@@ -361,6 +369,7 @@ const PRUVODCE_FOTO = [
     'domovni-rad-a-hluk' => 'Rozsvícená okna bytového domu v noci',
     'kamery-v-bytovem-dome' => 'Bezpečnostní kamera na zdi budovy',
     'uver-na-opravu-domu' => 'Ruce s kalkulačkou nad papíry na stole',
+    'vodomery-na-dalkovy-odecet' => 'Ruce pod tekoucí vodou z kuchyňské baterie',
 ];
 
 /** Fotka článku průvodce, nebo null, když ji článek nemá. */
@@ -442,6 +451,7 @@ const PRUVODCE_TITULEK = [
     'domovni-rad-a-hluk' => 'Domovní řád SVJ a hluk v domě: co platí',
     'kamery-v-bytovem-dome' => 'Kamery v bytovém domě: co smí SVJ podle GDPR',
     'uver-na-opravu-domu' => 'Úvěr pro SVJ na opravu domu: souhlas a ručení',
+    'vodomery-na-dalkovy-odecet' => 'Vodoměry v SVJ: musí být od roku 2027 na dálku?',
 ];
 
 /** Související články pod článkem: slug => další články téhož oboru (SVJ tři, ostatní obory dva). Na každý článek musí vést aspoň jeden odkaz. */
@@ -465,7 +475,7 @@ const PRUVODCE_SOUVISI = [
     'informace-o-spotrebe-tepla-a-vody' => ['dalkove-odecty-kontrola-a-pokuty', 'vzor-oznameni-o-informaci-o-spotrebe', 'odectova-firma-neposila-data'],
     'odectova-firma-neposila-data' => ['informace-o-spotrebe-tepla-a-vody', 'dalkove-odecty-kontrola-a-pokuty', 'vyuctovani-sluzeb'],
     'vzor-oznameni-o-informaci-o-spotrebe' => ['informace-o-spotrebe-tepla-a-vody', 'odectova-firma-neposila-data', 'osobni-udaje-v-svj'],
-    'dalkove-odecty-kontrola-a-pokuty' => ['informace-o-spotrebe-tepla-a-vody', 'odectova-firma-neposila-data', 'kontrola-systemu-vytapeni'],
+    'dalkove-odecty-kontrola-a-pokuty' => ['vodomery-na-dalkovy-odecet', 'informace-o-spotrebe-tepla-a-vody', 'odectova-firma-neposila-data'],
     'vyuctovani-sluzeb' => ['reklamace-vyuctovani-sluzeb', 'informace-o-spotrebe-tepla-a-vody', 'oznamovaci-povinnosti-vlastnika'],
     'prispevky-na-spravu-domu' => ['plan-oprav-a-fond-oprav', 'vlastnik-neplati-prispevky', 'dluhy-pri-prodeji-bytu'],
     'dluhy-pri-prodeji-bytu' => ['vlastnik-neplati-prispevky', 'oznamovaci-povinnosti-vlastnika', 'prispevky-na-spravu-domu'],
@@ -495,6 +505,7 @@ const PRUVODCE_SOUVISI = [
     'domovni-rad-a-hluk' => ['kratkodobe-pronajmy-v-dome', 'zmena-stanov-svj', 'rekonstrukce-bytu'],
     'kamery-v-bytovem-dome' => ['osobni-udaje-v-svj', 'domovni-rad-a-hluk', 'svolani-shromazdeni'],
     'uver-na-opravu-domu' => ['plan-oprav-a-fond-oprav', 'vyber-dodavatele-na-opravu', 'prispevky-na-spravu-domu'],
+    'vodomery-na-dalkovy-odecet' => ['dalkove-odecty-kontrola-a-pokuty', 'informace-o-spotrebe-tepla-a-vody', 'vyuctovani-sluzeb'],
 ];
 
 /** Titulek článku do hlavičky stránky (výsledky hledání, záložka prohlížeče). */

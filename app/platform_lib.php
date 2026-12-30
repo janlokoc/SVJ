@@ -698,6 +698,7 @@ const PLATFORM_SEO_PAGES = [
     '/pruvodce/plna-moc-na-shromazdeni' => ['0.6', 'Plná moc na shromáždění SVJ: vzor, kdo může vlastníka zastoupit, zda je potřeba ověřený podpis a jak je to u manželů a spoluvlastníků.'],
     '/pruvodce/domovni-rad-a-hluk' => ['0.6', 'Domovní řád v SVJ: co do něj patří a koho zavazuje. Noční klid od 22 do 6 hodin, hluk přes den a postup výboru, když domluva nepomáhá.'],
     '/pruvodce/kamery-v-bytovem-dome' => ['0.6', 'Kamery v bytovém domě a GDPR: je potřeba souhlas všech, kdo rozhoduje, kam smí kamera mířit, jak dlouho nechat záznam a co patří na cedulku.'],
+    '/pruvodce/vodomery-na-dalkovy-odecet' => ['0.7', 'Musí SVJ do 1. 1. 2027 vyměnit vodoměry za dálkově odečitatelné? Teplá voda ano, studená ne. Platnost ověření, kdo výměnu schvaluje a platí a jaké hrozí pokuty.'],
     '/pruvodce/uver-na-opravu-domu' => ['0.6', 'Úvěr pro SVJ na opravu domu: co schvaluje shromáždění, kolik vychází splátka na byt, za co vlastníci ručí a bezúročný úvěr na úspory energie.'],
     '/podminky' => ['0.2', 'Obchodní podmínky služby.'],
     '/ochrana-udaju' => ['0.2', 'Zásady ochrany osobních údajů.'],
