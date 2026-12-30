@@ -99,13 +99,17 @@ final class EdiceRozdeleniTest extends TestCase
                 return (string) ob_get_clean();
             })();
             $cards = explode('<section class="edition', $html);
-            foreach ([1 => ['Papíry domu'], 2 => ['Úřední pošta'], 3 => ['Hlídač přeplatků', 'četní deník']] as $i => $names) {
+            foreach ([1 => ['Papíry domu'], 2 => ['Úřední pošta'], 3 => ['Hlídač přeplatků', 'Účetnictví: účetní deník']] as $i => $names) {
                 foreach ($names as $name) {
                     $this->assertStringContainsString($name, $cards[$i]);
                     $this->assertSame(1, substr_count($html, $name), $name . ' je jen v jedné edici');
                 }
             }
             $edCompact || $this->assertStringContainsString('Prvních ' . HLP_FREE_DOCS . ' dokladů přečte AI zdarma', $cards[3]);
+        }
+        $landing = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
+        foreach (['Papíry domu:', 'Úřední pošta', 'Hlídač přeplatků', 'Účetnictví: účetní deník'] as $name) {
+            $this->assertStringContainsString($name, $landing, 'úvodní stránka');
         }
     }
 
