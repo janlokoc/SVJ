@@ -41,7 +41,7 @@
     <h2>Import z účetnictví nebo programu správy domů</h2>
     <form method="post" enctype="multipart/form-data" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="upload">
       <fieldset class="checks"><legend>Co soubor obsahuje</legend>
-        <?php foreach (ACCT_TARGETS as $k => [$label]): $off = !$platby && $k === 'accounts'; ?><label class="check"><input type="radio" name="target" value="<?= e($k) ?>"<?= $k === ($platby ? 'accounts' : 'units') ? ' checked' : '' ?><?= $off ? ' disabled' : '' ?>> <span><?= e($label) ?><?= $off ? ' <small class="muted">(jen s funkcí Platby na jednotku)</small>' : '' ?></span></label><?php endforeach ?>
+        <?php foreach (ACCT_TARGETS as $k => [$label]): if ($k !== 'accounts' && is_accountant()) { continue; /* evidenci jednotek přepisuje jen výbor */ } $off = !$platby && $k === 'accounts'; ?><label class="check"><input type="radio" name="target" value="<?= e($k) ?>"<?= $k === ($platby ? 'accounts' : 'units') ? ' checked' : '' ?><?= $off ? ' disabled' : '' ?>> <span><?= e($label) ?><?= $off ? ' <small class="muted">(jen s funkcí Platby na jednotku)</small>' : '' ?></span></label><?php endforeach ?>
       </fieldset>
       <label>Soubor (CSV nebo XLSX, do 5 MB) <input type="file" name="file" accept=".csv,.txt,.xlsx" required></label>
       <p class="hint">Program, ze kterého soubor je, poznáme podle záhlaví sloupců – funguje pro jakýkoli program. Zkoušíme i obvyklé názvy sloupců z <?= e(implode(', ', array_column(ACCT_PRESETS, 0))) ?>; v náhledu před uložením uvidíte, co se poznalo, a přiřazení můžete opravit.</p>

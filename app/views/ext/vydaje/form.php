@@ -12,7 +12,7 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
     <?php else: ?><p class="hint">Schválit ji může: <?= e(implode(', ', array_column($approvers, 'name'))) ?>.</p><?php endif ?>
   </div>
   <?php elseif ($id && $v['approval'] === 'approved'): ?>
-  <p class="hint"><span class="status status-done">Schváleno</span> <?= e($v['approved_name']) ?>, <?= cz_datetime($v['approved_at']) ?>. Změna částky nebo dodavatele schválení zruší.</p>
+  <p class="hint"><span class="status status-done">Schváleno</span> <?= e($v['approved_name']) ?>, <?= cz_datetime($v['approved_at']) ?>. Změna částky, dodavatele nebo účtu pro platbu schválení zruší.</p>
   <?php endif ?>
   <?php if ($id && $v['status'] !== 'paid' && $v['approval'] !== 'pending'): ?>
   <form method="post" action="<?= url('/admin/vydaje/' . $id . '/zaplaceno') ?>" class="card form vyd-pay">
@@ -51,7 +51,7 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
       <?php if (!empty($aiFile)): ?><p class="hint"><input type="hidden" name="ai_file" value="1">K faktuře se přiloží soubor <strong><?= e((string) $aiFile[1]) ?></strong> (nahraný pro AI). Jiný soubor ho nahradí.</p><?php endif ?>
       <?php if ($v['filename'] !== ''): ?><p class="hint">Uloženo: <a href="<?= url('/admin/vydaje/' . $id . '/soubor') ?>" target="_blank" rel="noopener"><?= e($v['original_name']) ?></a>. Nový soubor ho nahradí.
         <label class="check"><input type="checkbox" name="remove_file" value="1"> odstranit soubor</label></p><?php endif ?>
-      <p class="hint"><?= !$id ? 'Soubor je nepovinný – údaje můžete vyplnit i ručně níže. ' : '' ?>Soubor faktury vidí jen správci webu a kontrolní komise.</p>
+      <p class="hint"><?= !$id ? 'Soubor je nepovinný – údaje můžete vyplnit i ručně níže. ' : '' ?>Soubor faktury vidí jen správci webu, účetní a kontrolní komise.</p>
     </fieldset>
     <?php $supLabel = vyd_supplier_label($v, $suppliers); ?>
     <label>Dodavatel <input type="text" name="supplier_name" value="<?= e($supLabel) ?>" maxlength="191"<?= $suppliers ? ' list="vyd-suppliers" autocomplete="off"' : '' ?>>
@@ -91,7 +91,7 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
       <label>Stav <select name="status"><?php foreach (VYD_STATUS as $k => $label): ?><option value="<?= $k ?>"<?= $v['status'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
       <label>Zaplaceno dne <input type="date" name="paid_on" value="<?= e($v['paid_on']) ?>"></label>
     </div>
-    <?php if (!$approvalLocked): ?><label class="check"><input type="checkbox" name="needs_approval" value="1"<?= !empty($v['needs_approval']) ? ' checked' : '' ?>> <span>Ke schválení výborem <small>Schvalovatelé (<?= e(implode(', ', array_column($approvers, 'name'))) ?>) dostanou e-mail; zapíše se, kdo a kdy fakturu schválil.</small></span></label><?php endif ?>
+    <?php if (!$approvalLocked && is_accountant()): ?><p class="hint">Nezaplacenou fakturu schvaluje výbor<?= $approvers ? ' (' . e(implode(', ', array_column($approvers, 'name'))) . ')' : '' ?>. Po uložení dostane e-mail.</p><?php elseif (!$approvalLocked): ?><label class="check"><input type="checkbox" name="needs_approval" value="1"<?= !empty($v['needs_approval']) ? ' checked' : '' ?>> <span>Ke schválení výborem <small>Schvalovatelé (<?= e(implode(', ', array_column($approvers, 'name'))) ?>) dostanou e-mail; zapíše se, kdo a kdy fakturu schválil.</small></span></label><?php endif ?>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit fakturu</button><a class="btn btn-ghost" href="<?= url('/admin/vydaje') ?>">Zpět na přehled</a></div>
   </form>
   <?php if ($id): ?><form method="post" action="<?= url('/admin/vydaje/' . $id . '/smazat') ?>" data-confirm="Smazat fakturu i se souborem?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat fakturu</button></form><?php endif ?>

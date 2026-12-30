@@ -387,6 +387,9 @@ function ai_budget_note(string $what): string
     if (ai_demo() || !ai_available() || !ai_credits_mode() || ai_has_budget()) {
         return '';
     }
+    if (is_accountant()) {
+        return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' Teď na ni není kredit, dobíjí ho výbor.</p>';
+    }
     if (!shop_shown()) {   // aplikace pro iPhone: bez ceny a bez výzvy k dobití
         return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' Teď ji použít nejde, kredit služeb je vyčerpaný.</p>';
     }
@@ -421,7 +424,7 @@ function ai_count_use($message = null, string $what = ''): void
             credit_charge(TENANT, $h, 'ai', $what !== '' ? $what : 'Použití AI', '', 1, (string) (user()['name'] ?? 'web'));
         }
         q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = value + ?", ['ai_credh_' . date('Y-m'), (string) $h, $h]);
-        if ((user()['role'] ?? '') !== 'admin') {   // útrata obyvatel – pro měsíční limit, který nastavuje výbor
+        if (!in_array(user()['role'] ?? '', ['admin', 'ucetni'], true)) {   // útrata obyvatel – pro měsíční limit, který nastavuje výbor
             q("INSERT INTO settings (`key`, value) VALUES (?, ?) ON CONFLICT(`key`) DO UPDATE SET value = value + ?", ['ai_resh_' . date('Y-m'), (string) $h, $h]);
         }
         setting('__reset');
@@ -636,7 +639,7 @@ function ai_resident_spent_h(?string $ym = null): int
 function ai_resident_cap_reached(?array $u = null): bool
 {
     $u ??= user();
-    if (!ai_credits_mode() || ($u['role'] ?? '') === 'admin') {
+    if (!ai_credits_mode() || in_array($u['role'] ?? '', ['admin', 'ucetni'], true)) {
         return false;
     }
     return ai_resident_spent_h() >= ai_resident_cap_kc() * 100;

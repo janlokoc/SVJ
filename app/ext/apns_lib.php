@@ -121,7 +121,7 @@ function apns_devices(int $userId): array
 /** Aktivní uživatelé, kteří mají upozornění zapnutá v aplikaci. */
 function apns_user_ids(): array
 {
-    return array_map('intval', array_column(apns_rows('SELECT DISTINCT d.user_id FROM apns_devices d JOIN users u ON u.id = d.user_id WHERE u.active = 1'), 'user_id'));
+    return array_map('intval', array_column(apns_rows('SELECT DISTINCT d.user_id FROM apns_devices d JOIN users u ON u.id = d.user_id WHERE u.active = 1 AND ' . not_accountant_sql('u')), 'user_id'));
 }
 /**
  * Číslo na ikoně se počítá jako u webu na ploše (/sw.js): základ je počet čekajících věcí z poslední otevřené stránky

@@ -180,7 +180,7 @@ $route('GET', '/vyuctovani/namitka/(\d+)/priloha', function (int $id) use ($modf
     $u = require_login();
     modf_ready();
     $o = one('SELECT * FROM modf_objections WHERE id = ?', [$id]) ?? not_found();
-    if ($u['role'] !== 'admin' && (int) $o['user_id'] !== (int) $u['id']) {
+    if ($u['role'] !== 'admin' && !is_accountant($u) && (int) $o['user_id'] !== (int) $u['id']) {
         not_found();
     }
     $modfSendFile($o['filename'], $o['original_name']);

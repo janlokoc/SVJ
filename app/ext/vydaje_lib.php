@@ -184,7 +184,7 @@ function vyd_validate(array $in, ?string $today = null): array
 
 /**
  * Uloží fakturu; vrací [id, chyba|null]. Nová faktura „ke schválení“ dostane stav pending a schvalovatelé e-mail.
- * Faktura čekající na schválení nemůže být zaplacená. U schválené faktury změna částky nebo dodavatele schválení zruší.
+ * Faktura čekající na schválení nemůže být zaplacená. U schválené faktury změna částky, dodavatele nebo účtu, na který se platí, schválení zruší.
  * $file = [filename, original_name, size] ze store_upload() (nahradí dosavadní soubor).
  */
 function vyd_save(array $d, int $id = 0, ?array $by = null, ?array $file = null): array
@@ -193,10 +193,19 @@ function vyd_save(array $d, int $id = 0, ?array $by = null, ?array $file = null)
     $old = $id ? vyd_get($id) : null;
     $approval = $old ? (string) $old['approval'] : '';
     $reset = false;
-    if ($old && $approval === 'approved' && (abs((float) $old['amount'] - $d['amount']) > 0.004 || (int) $old['supplier_id'] !== $d['supplier_id']
+    if ($old && $approval === 'approved' && (abs((float) $old['amount'] - $d['amount']) > 0.004 || ($old['status'] !== 'paid' && isset($d['pay_account']) && (string) $old['pay_account'] !== (string) $d['pay_account']) || (int) $old['supplier_id'] !== $d['supplier_id']
         || ((int) $d['supplier_id'] ? false : $old['supplier_name'] !== $d['supplier_name']))) {   // u dodavatele z evidence rozhoduje jen on (starší faktury mívají i text)
         $approval = 'pending';
         $reset = true;
+    }
+    // Faktury od účetní schvaluje výbor vždy: nová nezaplacená, změna peněz nebo příjemce, i když účetní zaplacenou vrátí mezi nezaplacené
+    // (jinak by šlo u zaplacené změnit účet a poslat ji do banky znovu). Dříve zaplacené faktury jen eviduje, peníze už odešly.
+    if (($by['role'] ?? '') === 'ucetni' && $approval !== 'pending') {
+        $changed = !$old || $old['status'] === 'paid' || abs((float) $old['amount'] - $d['amount']) > 0.004 || (int) $old['supplier_id'] !== (int) $d['supplier_id']
+            || (!(int) $d['supplier_id'] && (string) $old['supplier_name'] !== (string) $d['supplier_name']) || (string) $old['pay_account'] !== (string) ($d['pay_account'] ?? '');
+        $d['needs_approval'] = $d['status'] !== 'paid' && $changed ? 1 : 0;
+        $reset = $reset || ($d['needs_approval'] && $approval === 'approved');
+        $approval = $d['needs_approval'] ? '' : $approval;
     }
     if (!empty($d['needs_approval']) && $approval === '') {
         $approval = 'pending';

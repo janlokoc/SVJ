@@ -71,8 +71,8 @@ function start_steps(): array
     $havarie = $n("SELECT COUNT(*) FROM contacts WHERE grp = 'havarie'");
     $docs = $n('SELECT COUNT(*) FROM documents');
     $ownPost = $n("SELECT COUNT(*) FROM posts WHERE title <> 'Vítejte na novém webu'");
-    $people = $n("SELECT COUNT(*) FROM users WHERE active = 1 AND role <> 'admin'");
-    $loggedIn = $n("SELECT COUNT(*) FROM users WHERE active = 1 AND role <> 'admin' AND last_login_at IS NOT NULL AND last_login_at <> ''");
+    $people = $n("SELECT COUNT(*) FROM users WHERE active = 1 AND role NOT IN ('admin', 'ucetni')");
+    $loggedIn = $n("SELECT COUNT(*) FROM users WHERE active = 1 AND role NOT IN ('admin', 'ucetni') AND last_login_at IS NOT NULL AND last_login_at <> ''");
     $pending = (int) val("SELECT COUNT(*) FROM unit_requests WHERE status = 'pending'");
     $imported = false;
     if (function_exists('api_ready')) {

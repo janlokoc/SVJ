@@ -100,7 +100,7 @@ $vydForm = function (int $id = 0) {
                 }
                 $saved = vyd_get($newId);
                 audit($id ? 'Úprava faktury' : 'Nová faktura', vyd_supplier_label($saved) . ' · ' . modf_money((float) $saved['amount'], 2) . ($saved['approval'] === 'pending' ? ' · ke schválení' : ''));
-                flash('Uloženo.' . ($saved['approval'] === 'pending' ? ($v['approval'] === 'approved' ? ' Změnila se částka nebo dodavatel, faktura proto znovu čeká na schválení.' : ' Faktura čeká na schválení výborem; schvalovatelé dostali e-mail.') : ''));
+                flash('Uloženo.' . ($saved['approval'] === 'pending' ? ($v['approval'] === 'approved' ? ' Změnila se částka, dodavatel nebo účet pro platbu, faktura proto znovu čeká na schválení.' : ' Faktura čeká na schválení výborem; schvalovatelé dostali e-mail.') : ''));
                 redirect('/admin/vydaje/' . $newId);
             }
             if ($file && ($file[0] ?? '') !== ($_SESSION['vyd_ai_file'][0] ?? null)) {

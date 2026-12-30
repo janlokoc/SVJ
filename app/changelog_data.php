@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.4', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Účet pro účetní domu', 'image' => ['novinky/ucet-ucetni.jpg', 'Přehled účetní domu: platby k zařazení, faktury po splatnosti a jednotky s nedoplatkem.'], 'items' => [
+        ['new', 'Vaše účetní dostane vlastní přihlášení. Pracuje s platbami, fakturami, bankou, účetním deníkem a vyúčtováním. Zprávy, hlasování ani účty obyvatel nevidí. Založíte ho v Uživatelích volbou Účetní domu.'],
+        ['new', 'Příkazy do banky účetní připraví a podepíše je výbor v bankovnictví. Faktury dál schvaluje výbor.'],
+        ['fix', 'Když někdo u schválené faktury změní účet, na který se platí, musí ji výbor schválit znovu.'],
+    ]],
     ['version' => '2026.12.31.3', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],

@@ -296,7 +296,7 @@ function modf_items_for_user(array $u): array
 /** Smí uživatel vyúčtování otevřít? Správce vždy, vlastník jen doručené vyúčtování své jednotky. */
 function modf_can_view_item(array $u, array $item): bool
 {
-    return ($u['role'] ?? '') === 'admin' || modf_owns_item($u, (int) $item['id']);
+    return ($u['role'] ?? '') === 'admin' || is_accountant($u) || modf_owns_item($u, (int) $item['id']);
 }
 /** Je položka doručeným vyúčtováním jednotky, kterou uživatel vlastní? (Potvrdit a podat námitku smí jen vlastník, ne správce za něj.) */
 function modf_owns_item(array $u, int $itemId): bool

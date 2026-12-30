@@ -23,6 +23,7 @@ $today = date('Y-m-d'); ?>
     </tbody>
   </table>
   <?php endif ?>
+  <?php if (!is_accountant()): /* tajný odkaz platí i po zrušení účtu, proto ho účetní nedostane */ ?>
   <section class="card" id="kalendar" aria-labelledby="modf-cal-h">
     <h2 id="modf-cal-h">Termíny ve Vašem kalendáři</h2>
     <p>Výpovědní lhůty, konce smluv, lhůty pro doručení vyúčtování a pro vyřízení námitek můžete odebírat v Google Kalendáři, Outlooku nebo v telefonu. Vložte tento odkaz jako „kalendář z adresy URL“ (odběr):</p>
@@ -30,4 +31,5 @@ $today = date('Y-m-d'); ?>
     <p class="hint">Odkaz je tajný – kdo ho zná, vidí termíny bez přihlášení. Pokud se dostal k někomu nepovolanému, vytvořte nový.</p>
     <form method="post" action="<?= url('/admin/smlouvy/kalendar') ?>" data-confirm="Vytvořit nový odkaz? Ten současný přestane fungovat."><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Vytvořit nový odkaz</button></form>
   </section>
+  <?php endif ?>
 </div>

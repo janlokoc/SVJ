@@ -221,8 +221,8 @@ function oauth_code_issue(string $clientId, int $userId, array $scopes, string $
 /** Smí připojení tohoto uživatele platit? Správce webu vždy; obyvatel jen s osobním rozsahem (me:read). */
 function oauth_user_ok(int $userId, string $scopes = ''): bool
 {
-    $u = one('SELECT role FROM users WHERE id = ? AND active = 1', [$userId]);
-    if (!$u) {
+    $u = one('SELECT id, role FROM users WHERE id = ? AND active = 1', [$userId]);
+    if (!$u || accountant_only($u)) {   // účetní bez bytu v domě nemá přes API nic, ani osobní přístup
         return false;
     }
     if ($u['role'] === 'admin') {

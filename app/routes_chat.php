@@ -40,7 +40,7 @@ $route('GET', '/zpravy', function () {
         }
     }
     $people = [];
-    foreach (all('SELECT u.*, ' . units_sql('u') . " units FROM users u WHERE u.active = 1 AND u.password_hash <> ? AND u.id <> ? ORDER BY u.name", [NO_PASSWORD, $me]) as $p) {
+    foreach (all('SELECT u.*, ' . units_sql('u') . " units FROM users u WHERE u.active = 1 AND u.password_hash <> ? AND u.id <> ? AND " . not_accountant_sql('u') . " ORDER BY u.name", [NO_PASSWORD, $me]) as $p) {
         $people[(int) $p['id']] = $p;
     }
     $conversations = [];
