@@ -85,6 +85,12 @@ const PRUVODCE_SRC = [
     'vyhl194' => ['Vyhláška č. 194/2007 Sb., pravidla pro vytápění a dodávku teplé vody a vybavení budov přístroji (§ 7a)', 'https://www.zakonyprolidi.cz/cs/2007-194'],
     'metrologie' => ['Zákon č. 505/1990 Sb., o metrologii', 'https://www.zakonyprolidi.cz/cs/1990-505'],
     'vyhl345' => ['Vyhláška č. 345/2002 Sb., měřidla k povinnému ověřování (příloha, položka 2.1.1)', 'https://www.zakonyprolidi.cz/cs/2002-345'],
+    'ds' => ['Zákon č. 300/2008 Sb., o elektronických úkonech a autorizované konverzi dokumentů', 'https://www.zakonyprolidi.cz/cs/2008-300'],
+    'vyhl194ds' => ['Vyhláška č. 194/2009 Sb., o podrobnostech užívání datových schránek (§ 6)', 'https://www.zakonyprolidi.cz/cs/2009-194'],
+    'spravnirad' => ['Zákon č. 500/2004 Sb., správní řád', 'https://www.zakonyprolidi.cz/cs/2004-500'],
+    'danovyrad' => ['Zákon č. 280/2009 Sb., daňový řád (§ 109)', 'https://www.zakonyprolidi.cz/cs/2009-280'],
+    'registrsmluv' => ['Registr smluv: ceny servisu výtahů (vlastní výběr 23 smluv k 30. 12. 2026)', 'https://smlouvy.gov.cz/'],
+    'socialni' => ['Zákon č. 582/1991 Sb., o organizaci a provádění sociálního zabezpečení (§ 35a)', 'https://www.zakonyprolidi.cz/cs/1991-582'],
 ];
 
 /** slug => [nadpis, popis (úvod a pro vyhledávače), ověřeno dne, zdroje [[název, adresa]], související funkce [[text, adresa]],
@@ -316,6 +322,26 @@ const PRUVODCE = [
         '2026-12-30', [PRUVODCE_SRC['energie2027'], PRUVODCE_SRC['vyhl194'], PRUVODCE_SRC['metrologie'], PRUVODCE_SRC['vyhl345'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['rozuctovani']],
         [['Technická správa domu', '/funkce/technicka-sprava'], ['Finance domu', '/funkce/finance']],
         'Zákon o hospodaření energií je zákon č. 406/2000 Sb. ve znění od 1. 1. 2027, zákon o metrologii je zákon č. 505/1990 Sb.'],
+    'zprava-v-datove-schrance' => ['Do datové schránky SVJ přišla zpráva: kolik máte času',
+        'Lhůta běží, i když zprávu nikdo neotevřel. Kdy je doručená, jak spočítat poslední den, kdo se smí přihlásit a co dělat, když jste termín zmeškali.',
+        '2026-12-30', [PRUVODCE_SRC['ds'], PRUVODCE_SRC['vyhl194ds'], PRUVODCE_SRC['spravnirad'], PRUVODCE_SRC['danovyrad'], PRUVODCE_SRC['osr']],
+        [['Shromáždění a rozhodování', '/funkce/rozhodovani']],
+        'Paragrafy bez dalšího označení jsou ze zákona o datových schránkách (zákon č. 300/2008 Sb.).'],
+    'dodavatel-zdrazil' => ['Dodavatel zdražil nebo účtuje víc než ve smlouvě: co může výbor',
+        'Kdy firma smí zvýšit cenu, proč rozdíl neplatit mlčky, jak dlouho zpátky chtít přeplatek a kolik jinde stojí servis výtahu. Se vzorem dopisu.',
+        '2026-12-30', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['registrsmluv']],
+        [['Finance domu', '/funkce/finance']],
+        'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
+    'papiry-po-minulem-vyboru' => ['Krabice papírů po minulém výboru: co si nechat a co vyhodit',
+        'Čím začít, co si ze smluv a revizí vypsat, jak dlouho který papír uchovat, zda stačí sken a kde sehnat, co v krabici chybí.',
+        '2026-12-30', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['ucetnictvi2'], PRUVODCE_SRC['stavebni'], PRUVODCE_SRC['socialni'], PRUVODCE_SRC['gdpr']],
+        [['Technická správa domu', '/funkce/technicka-sprava']],
+        'Každá lhůta má v tabulce uvedený zákon, ze kterého vychází.'],
+    'ucetnictvi-svj' => ['Jaké účetnictví musí SVJ vést a co chce účetní od výboru',
+        'Proč společenství nesmí vést jednoduché účetnictví, kdy stačí zjednodušený rozsah, co účetní předávat každý měsíc a na co se jí zeptat.',
+        '2026-12-30', [PRUVODCE_SRC['ucetnictvi2'], PRUVODCE_SRC['vyhl504']],
+        [['Finance domu', '/funkce/finance']],
+        'Paragrafy bez dalšího označení jsou ze zákona o účetnictví (zákon č. 563/1991 Sb.).'],
 ];
 
 /** Fotky k článkům průvodce (assets/pruvodce/{slug}.jpg) s popisem pro čtečky obrazovky. */
@@ -370,6 +396,10 @@ const PRUVODCE_FOTO = [
     'kamery-v-bytovem-dome' => 'Bezpečnostní kamera na zdi budovy',
     'uver-na-opravu-domu' => 'Ruce s kalkulačkou nad papíry na stole',
     'vodomery-na-dalkovy-odecet' => 'Ruce pod tekoucí vodou z kuchyňské baterie',
+    'zprava-v-datove-schrance' => 'Ruce na klávesnici notebooku a kalkulačce nad papíry na stole',
+    'dodavatel-zdrazil' => 'Obálky s účty, tužka a telefon s kalkulačkou na stole',
+    'papiry-po-minulem-vyboru' => 'Harmonikové desky plné papírů, vedle volné papíry a obálky',
+    'ucetnictvi-svj' => 'Kalkulačka v telefonu na stránce se sloupci čísel',
 ];
 
 /** Fotka článku průvodce, nebo null, když ji článek nemá. */
@@ -381,7 +411,7 @@ function pruvodce_foto(string $slug): ?array
 }
 
 /** Hlavní články: v seznamu průvodce přes celou šířku stránky, proložené mezi ostatními (rozhodnutí provozovatele 25. 12. 2026). */
-const PRUVODCE_HLAVNI = ['zmena-webu-svj', 'informace-o-spotrebe-tepla-a-vody', 'evidence-trzeb-eet-svj', 'vyuctovani-sluzeb', 'usnasenischopnost-a-nahradni-shromazdeni'];
+const PRUVODCE_HLAVNI = ['zmena-webu-svj', 'informace-o-spotrebe-tepla-a-vody', 'evidence-trzeb-eet-svj', 'zprava-v-datove-schrance', 'vyuctovani-sluzeb', 'usnasenischopnost-a-nahradni-shromazdeni'];
 
 /**
  * Články pro jiný obor než SVJ: slug => klíč z OBORY. Co tu není, je pro výbory SVJ. Seznam /pruvodce ukazuje jen články pro SVJ,
@@ -452,6 +482,10 @@ const PRUVODCE_TITULEK = [
     'kamery-v-bytovem-dome' => 'Kamery v bytovém domě: co smí SVJ podle GDPR',
     'uver-na-opravu-domu' => 'Úvěr pro SVJ na opravu domu: souhlas a ručení',
     'vodomery-na-dalkovy-odecet' => 'Vodoměry v SVJ: od roku 2027 s dálkovým odečtem?',
+    'zprava-v-datove-schrance' => 'Datová schránka SVJ: kdy běží lhůta a kolik je času',
+    'dodavatel-zdrazil' => 'Dodavatel zdražil SVJ: kdy smí a jak chtít peníze zpět',
+    'papiry-po-minulem-vyboru' => 'Archivace dokumentů SVJ: co a jak dlouho uchovat',
+    'ucetnictvi-svj' => 'Účetnictví SVJ: podvojné, nebo zjednodušené?',
 ];
 
 /** Související články pod článkem: slug => další články téhož oboru (SVJ tři, ostatní obory dva). Na každý článek musí vést aspoň jeden odkaz. */
@@ -460,7 +494,7 @@ const PRUVODCE_SOUVISI = [
     'vyber-dodavatele-na-opravu' => ['plan-oprav-a-fond-oprav', 'havarie-v-dome', 'prispevky-na-spravu-domu'],
     'plan-oprav-a-fond-oprav' => ['prispevky-na-spravu-domu', 'uver-na-opravu-domu', 'vyber-dodavatele-na-opravu'],
     'havarie-v-dome' => ['pojisteni-bytoveho-domu', 'rekonstrukce-bytu', 'vyber-dodavatele-na-opravu'],
-    'zmena-spravcovske-firmy' => ['predani-agendy-novemu-vyboru', 'vyuctovani-sluzeb', 'zmena-webu-svj'],
+    'zmena-spravcovske-firmy' => ['dodavatel-zdrazil', 'predani-agendy-novemu-vyboru', 'zmena-webu-svj'],
     'rekonstrukce-bytu' => ['namitky-ve-stavebnim-rizeni', 'havarie-v-dome', 'oznamovaci-povinnosti-vlastnika'],
     'nikdo-nechce-do-vyboru' => ['vybor-a-kontrolni-komise', 'odmeny-vyboru-a-jmhz', 'predani-agendy-novemu-vyboru'],
     'evidence-trzeb-eet-svj' => ['prispevky-na-spravu-domu', 'ucetni-zaverka-a-sbirka-listin', 'odmeny-vyboru-a-jmhz'],
@@ -480,14 +514,14 @@ const PRUVODCE_SOUVISI = [
     'prispevky-na-spravu-domu' => ['plan-oprav-a-fond-oprav', 'vlastnik-neplati-prispevky', 'dluhy-pri-prodeji-bytu'],
     'dluhy-pri-prodeji-bytu' => ['vlastnik-neplati-prispevky', 'oznamovaci-povinnosti-vlastnika', 'prispevky-na-spravu-domu'],
     'odmeny-vyboru-a-jmhz' => ['vybor-a-kontrolni-komise', 'nikdo-nechce-do-vyboru', 'evidence-trzeb-eet-svj'],
-    'predani-agendy-novemu-vyboru' => ['zapis-zmen-do-rejstriku', 'vybor-a-kontrolni-komise', 'zmena-webu-svj'],
+    'predani-agendy-novemu-vyboru' => ['papiry-po-minulem-vyboru', 'zapis-zmen-do-rejstriku', 'zprava-v-datove-schrance'],
     'zapis-zmen-do-rejstriku' => ['predani-agendy-novemu-vyboru', 'ucetni-zaverka-a-sbirka-listin', 'zmena-stanov-svj'],
     'kontrola-systemu-vytapeni' => ['povinne-revize-a-kontroly', 'dalkove-odecty-kontrola-a-pokuty', 'rok-vyboru'],
     'povinne-revize-a-kontroly' => ['kontrola-systemu-vytapeni', 'pojisteni-bytoveho-domu', 'rok-vyboru'],
     'pojisteni-bytoveho-domu' => ['havarie-v-dome', 'povinne-revize-a-kontroly', 'kratkodobe-pronajmy-v-dome'],
-    'ucetni-zaverka-a-sbirka-listin' => ['zapis-zmen-do-rejstriku', 'rok-vyboru', 'evidence-trzeb-eet-svj'],
+    'ucetni-zaverka-a-sbirka-listin' => ['ucetnictvi-svj', 'zapis-zmen-do-rejstriku', 'evidence-trzeb-eet-svj'],
     'osobni-udaje-v-svj' => ['kamery-v-bytovem-dome', 'oznamovaci-povinnosti-vlastnika', 'zmena-webu-svj'],
-    'namitky-ve-stavebnim-rizeni' => ['rekonstrukce-bytu', 'hlasovani-per-rollam', 'vybor-a-kontrolni-komise'],
+    'namitky-ve-stavebnim-rizeni' => ['zprava-v-datove-schrance', 'rekonstrukce-bytu', 'vybor-a-kontrolni-komise'],
     'zmena-stanov-svj' => ['svolani-shromazdeni', 'zapis-zmen-do-rejstriku', 'usnasenischopnost-a-nahradni-shromazdeni'],
     'oznamovaci-povinnosti-vlastnika' => ['osobni-udaje-v-svj', 'vyuctovani-sluzeb', 'dluhy-pri-prodeji-bytu'],
     'vybor-a-kontrolni-komise' => ['nikdo-nechce-do-vyboru', 'predani-agendy-novemu-vyboru', 'zapis-zmen-do-rejstriku'],
@@ -506,6 +540,10 @@ const PRUVODCE_SOUVISI = [
     'kamery-v-bytovem-dome' => ['osobni-udaje-v-svj', 'domovni-rad-a-hluk', 'svolani-shromazdeni'],
     'uver-na-opravu-domu' => ['plan-oprav-a-fond-oprav', 'vyber-dodavatele-na-opravu', 'prispevky-na-spravu-domu'],
     'vodomery-na-dalkovy-odecet' => ['dalkove-odecty-kontrola-a-pokuty', 'informace-o-spotrebe-tepla-a-vody', 'vyuctovani-sluzeb'],
+    'zprava-v-datove-schrance' => ['namitky-ve-stavebnim-rizeni', 'predani-agendy-novemu-vyboru', 'vlastnik-neplati-prispevky'],
+    'dodavatel-zdrazil' => ['zmena-spravcovske-firmy', 'vyber-dodavatele-na-opravu', 'papiry-po-minulem-vyboru'],
+    'papiry-po-minulem-vyboru' => ['predani-agendy-novemu-vyboru', 'povinne-revize-a-kontroly', 'ucetnictvi-svj'],
+    'ucetnictvi-svj' => ['ucetni-zaverka-a-sbirka-listin', 'vyuctovani-sluzeb', 'prispevky-na-spravu-domu'],
 ];
 
 /** Titulek článku do hlavičky stránky (výsledky hledání, záložka prohlížeče). */

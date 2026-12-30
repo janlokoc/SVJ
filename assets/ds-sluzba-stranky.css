@@ -115,6 +115,8 @@
 .lp main:has(.ds-pruh, .page) .area-links small { font-size: .93rem; }
 .lp main:has(.ds-pruh, .page) .area-links svg { width: 24px; height: 24px; }
 .lp main:has(.ds-pruh, .page) .area-links .guide-thumb { width: 104px; height: 78px; border-radius: 14px; }
+/* Lichý počet článků: ve dvou sloupcích (tablet) poslední vyplní celou řadu. */
+@media (max-width: 1050px) { .guide-lichy > li:last-child { grid-column: 1 / -1; } }
 /* Průvodce: hlavní články přes celou šířku, proložené mezi ostatními; fotka střídavě vlevo a vpravo. */
 .lp main:has(.ds-pruh, .page) .guide-list .guide-main { grid-column: 1 / -1; }
 .lp main:has(.ds-pruh, .page) .guide-list .guide-main a { padding: 0; overflow: hidden; display: grid; gap: 0; }

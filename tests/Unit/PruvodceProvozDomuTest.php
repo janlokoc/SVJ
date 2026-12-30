@@ -55,10 +55,12 @@ final class PruvodceProvozDomuTest extends TestCase
         foreach (PRUVODCE_HLAVNI as $i => $slug) {
             $this->assertSame($i * 7, array_search($slug, $poradi, true), $slug);
         }
-        $this->assertSame(0, (count($poradi) - count(PRUVODCE_HLAVNI)) % 6, 'poslední řada seznamu je plná na počítači i tabletu');
+        $ostatni = count($poradi) - count(PRUVODCE_HLAVNI);
+        $this->assertSame(0, $ostatni % 3, 'poslední řada seznamu je plná na počítači');
         $GLOBALS['PLATFORM_JSONLD'] = [];
         $html = $this->view('index', []);
         $this->assertSame(count(PRUVODCE_HLAVNI), substr_count($html, 'class="guide-main"'));
+        $this->assertSame($ostatni % 2 === 1, str_contains($html, 'guide-lichy'), 'na tabletu lichý poslední článek vyplní celou řadu');
         $GLOBALS['PLATFORM_JSONLD'] = [];
     }
 
