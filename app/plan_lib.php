@@ -46,6 +46,7 @@ const PLAN_FEATURES = [
     'schuze-vyboru' => ['standard', 'Schůze výboru', 'Program, pozvánka členům výboru e-mailem, účast, hlasování o usneseních a zápis k tisku.', '~^/admin/schuze-vyboru(/|$)~'],
     'sablony' => ['standard', 'Barvy webu a logo', 'Deset barevných variant webu a vlastní logo. Edice Zdarma má jednu barvu (Les) bez vlastního loga.', null],
     'jazyky' => ['standard', 'Jazykové verze', 'Web i ve slovenštině, angličtině, ukrajinštině a vietnamštině.', null],
+    'uredni-posta' => ['standard', 'Úřední pošta', 'Zprávy z datové schránky a dopisy od úřadů pro celý výbor: přílohy na jednom místě, shrnutí od AI a hlídání lhůty pro odpověď.', '~^/admin/uredni-posta(/|$)~'],
     'smlouvy' => ['standard', 'Smlouvy a pojištění', 'Evidence smluv a pojištění s připomínkou výpovědní lhůty a konce smlouvy.', '~^/admin/smlouvy(/|$)~'],
     'opravy' => ['standard', 'Opravy a pojistné události', 'Oprava ze závady jedním tlačítkem: dodavatel, odhad a skutečná cena, stav, dotčené jednotky, nabídky a protokoly; postup velké opravy od odhadu po záruku: kdo rozhoduje, nabídky přečtené a srovnané pomocí AI, bod pro shromáždění, převzetí s vadami; pojistné události s plněním a spoluúčastí.', '~^/admin/opravy(/|$)~'],
     'plan-oprav' => ['standard', 'Plán oprav a fond oprav', 'Plánované opravy a výhled fondu oprav na 10–20 let s návrhem, o kolik zvýšit příspěvky.', '~^/(admin/)?plan-oprav(/|$)~'],

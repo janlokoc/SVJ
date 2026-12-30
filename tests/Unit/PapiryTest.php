@@ -144,6 +144,18 @@ final class PapiryTest extends TestCase
         q("DELETE FROM suppliers WHERE name = 'Zkušební úklid s.r.o.'");
     }
 
+    /** Smlouva na výtahy z papíru se s cenou a počtem výtahů dostane do srovnání v hlídači přeplatků. */
+    public function testLiftContractReachesOverpaymentCheck(): void
+    {
+        $d = $this->doc($this->contract(['subject' => 'Servis výtahů', 'number' => 'V-1', 'price' => 3000, 'lifts' => 2], ['firm' => ['name' => 'Zkušební výtahy s.r.o.']]));
+        self::assertSame([], pap_apply($d, pap_form($d['data'], self::TODAY), self::TODAY));
+        $l = array_values(array_filter(hlp_lifts(hlp_rows()), fn($x) => str_contains($x['row']['supplier'], 'Zkušební výtahy')));
+        q("DELETE FROM modf_contracts WHERE number = 'V-1'");
+        q("DELETE FROM suppliers WHERE name = 'Zkušební výtahy s.r.o.'");
+        self::assertCount(1, $l);
+        self::assertSame([2, 1500.0], [$l[0]['lifts'], (float) $l[0]['price']]);
+    }
+
     /** Skončená smlouva, dodatek a papír o konkrétním vlastníkovi zůstanou jen u výboru. */
     public function testOldAndPersonalPapersStayWithBoard(): void
     {

@@ -535,5 +535,15 @@
       "Číslo účtu mimo účtovou osnovu web odmítl, vlastní číslo 518.100 v zápisech použil."
     ],
     "note": "Platby a faktury běh vložil přímo do databáze (smyšlené), stažení z banky ověřují návody Fio banka a Účet u jiné banky. Správnost účtů pro konkrétní dům běh neověřuje, tu musí potvrdit účetní; vyhláška č. 504/2002 Sb. určuje jen účtové skupiny. Import tabulky do účetního programu jsme nezkoušeli. Návrh pomocí AI je zatím vypnutý a běh ho nezkoušel."
+  },
+  "uredni-posta": {
+    "date": "2026-12-30",
+    "checks": 9,
+    "steps": [
+      "Ze souboru .zfo web sám přečetl odesílatele, předmět, číslo jednací, den doručení a vyjmul přílohu.",
+      "AI našla lhůtu 10 dnů, web k ní dopočítal datum od doručení a začal ji hlídat až po potvrzení.",
+      "Stejná zpráva se podruhé nezaložila a vyřízená se přesunula mezi Vyřízené."
+    ],
+    "note": "Běh pracuje se smyšlenou zprávou, kterou si sám podepsal ve stejném formátu, jaký popisuje dokumentace datových schránek; se skutečnou zprávou ze schránky vyzkoušené to není. Názvy tlačítek v datové schránce ověřené nejsou. Čtení se zkouší s náhradní službou AI, která vrací připravenou odpověď."
   }
 }

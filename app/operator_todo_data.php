@@ -389,4 +389,13 @@ return [
         'Soubor předejte vývoji (ne do veřejného repozitáře). Podle něj se ověří import a postaví přehled sdílení.',
         'Klikněte na „Hotovo“, až vývoj ukázku dostane.',
     ], '', 'zdarma (čas)', '', ''],
+    'datova-schranka' => ['Datová schránka: automatické stahování zpráv', 'Zprávy teď výbor do Úřední pošty nahrává ručně. Aby si je web stahoval sám, musí se služba u datových schránek prokázat certifikátem „hostované spisové služby“. Heslo od výboru chtít nesmíme, předat ho webové aplikaci porušuje § 9 odst. 2 zákona č. 300/2008 Sb. Přístup k rozhraní je podle Provozního řádu ISDS z 26. 6. 2026 bez smlouvy a bez registrace. Stahování zatím naprogramované není: bez zkušebního přístupu ho nejde ověřit a vyzvednutí zprávy má právní účinky.', [
+        'Nejdřív zkušební přístup: po přihlášení do své datové schránky otevřete Nastavení → Pro vývojáře → Testovací schránky a požádejte o dvě (jedna bude služba, druhá zkušební dům).',
+        'U certifikační autority PostSignum nebo I.CA požádejte o zkušební komerční certifikát. Ten platí jen pro zkušební prostředí.',
+        'Napište vývoji, že zkušební schránky a certifikát máte. Heslo, soukromý klíč ani certifikát nikomu neposílejte a nedávejte do repozitáře. Kam na serveru patří, určí vývoj.',
+        'Až bude stahování vyzkoušené: kupte ostrý komerční certifikát na IČO provozovatele služby (PostSignum, I.CA, eIdentity nebo Národní certifikační autorita). Platí omezenou dobu a musí se obnovovat.',
+        'V datové schránce provozovatele otevřete Nastavení → Externí aplikace → Certifikát hostované spisové služby a certifikát nahrajte (soubor PEM, bez soukromého klíče).',
+        'Každý dům pak ve své schránce otevře Nastavení → Externí aplikace → Hostované spisové služby, zadá ID schránky provozovatele a povolí přístup. Návod pro výbory připraví vývoj.',
+        'Klikněte na „Hotovo“, až bude stahování zapnuté. Názvy nabídek jsou z nápovědy datových schránek k 30. 12. 2026, projít je odtud nešlo.',
+    ], '', 'rozhraní zdarma, certifikát podle ceníku autority (cenu jsme neověřili)', '', ''],
 ];

@@ -30,6 +30,7 @@ const KOKPIT_WATCH = [
     ['Závady a možné havárie', '', 'zavady', 'hlášení, která nikdo nepřevzal, a závady po termínu'],
     ['Faktury', 'vydaje', '', 'čekající na schválení a blížící se splatnost'],
     ['Přeplatky', 'preplatky', '', 'zdražení proti loňsku, faktury vyšší než smlouva a dvojí účtování'],
+    ['Úřední pošta', 'uredni-posta', '', 'termíny odpovědí úřadům do 30 dní a zprávy bez termínu'],
     ['Smlouvy', 'smlouvy', '', 'výpovědní lhůty a konce smluv do 60 dní'],
     ['Nedoplatky', 'platby', 'platby', 'jednotky s nedoplatkem a jejich součet'],
     ['Vyúčtování služeb', 'vyuctovani', '', 'zákonná lhůta doručení a námitky vlastníků'],
