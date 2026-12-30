@@ -541,10 +541,64 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await ctx.close();
     };
 
+    // Samostatná funkce (OVERIT_ONLY=import-z-katastru); v celém běhu jde až na konci, protože jednotky domu smaže.
+    const overitJednotky = async () => {
+      begin('import-z-katastru', 'Kopírování ze stránky Nahlížení do KN nešlo ověřit automaticky – web katastru strojové procházení blokuje. Ověřeno je vložení textu ve stejné podobě, v jaké ho stránka katastru zkopíruje.');
+      // Nové společenství zatím jednotky nemá – stejně jako při prvním importu.
+      run('DELETE FROM user_units; DELETE FROM units;');
+      await admin.goto(T + '/admin/jednotky');
+      // Nápověda k obrazovce: rámeček je na obrazovce zavřený a nabízí tento návod.
+      check(await admin.locator('details.page-help:not([open]) a[href$="/admin/napoveda/import-z-katastru"]').count() === 1, 'rámeček „Nápověda k této stránce“ s odkazem na návod');
+      step('Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.');
+      await admin.click('main a.btn:has-text("Import z katastru")');
+      // Při chybě (text bez vlastníků) je „?“ u nadpisu zvýrazněné („Nepovedlo se?“) a u chyby je odkaz na návod (12/2026: nápověda se sama neotevírá, překryla by formulář).
+      await admin.fill('#cadastre-text', 'Tohle není výpis z katastru.'); await admin.click('button[value=preview]');
+      check(await admin.locator('details.page-help-err:not([open]) .page-help-err-text').count() === 1 && await admin.locator('.flash-error .flash-help a[href*="/admin/napoveda/"]').count() === 1, 'při chybě je nápověda zvýrazněná a u chyby je odkaz na návod');
+      step('Když vložený text výpis z katastru neobsahuje, web napíše proč, nápověda „?“ u nadpisu se zvýrazní textem „Nepovedlo se?“ a u chyby je odkaz na tento návod.');
+      // Na telefonu se jednotky bez klíče k API nezakládají (odkaz na počítač); na počítači stačí počet bytů a pozdější import je doplní.
+      const tel = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'cs-CZ' })).newPage();
+      await login(tel, who.admin); run("DELETE FROM settings WHERE key = 'site_entrances'; INSERT INTO settings (key, value) VALUES ('site_entrances', 'A')");
+      run("DELETE FROM settings WHERE key IN ('launched_at', 'onb_hidden', 'start_from'); DELETE FROM mailings; INSERT INTO settings (key, value) VALUES ('start_from', 'nula')");
+      const sirka = () => tel.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      await tel.goto(T + '/admin/start');
+      check(await tel.locator('#krok-jednotky .only-phone').isVisible() && await tel.locator('#krok-jednotky a.btn').isHidden() && await sirka(), 'telefon, Spuštění webu: krok Jednotky odkáže na počítač, bez tlačítka');
+      await tel.goto(T + '/admin/jednotky/import');
+      check(await tel.locator('#na-pocitaci').isVisible() && await tel.locator('#podle-poctu').isHidden() && await tel.locator('#z-textu').isHidden() && await tel.locator('#z-katastru').count() === 0 && await sirka(), 'telefon: jednotky se bez klíče k API nezakládají, jen odkaz na počítač');
+      step('Na telefonu web u jednotek odkázal na počítač a nechal pokračovat dalšími kroky.');
+      setCfg('katastr_api', { key: 'zkouska' }); await tel.goto(T + '/admin/jednotky/import');
+      check(await tel.locator('#z-katastru').isVisible() && await tel.locator('#podle-poctu').isVisible() && await tel.locator('#z-textu').isHidden() && await sirka(), 'telefon s klíčem k API: načtení z katastru i počet bytů');
+      setCfg('katastr_api', undefined);
+      await admin.goto(T + '/admin/start/jdi/jednotky');
+      check(await admin.locator('#podle-poctu [name=count]').isVisible() && await admin.locator('#na-pocitaci').isHidden(), 'počítač: počet bytů');
+      await admin.fill('#podle-poctu [name=count]', '6');
+      await shot(admin.locator('#podle-poctu'), 'katastr-0-pocet.jpg');
+      await admin.click('#podle-poctu button[type=submit]');
+      check(admin.url().includes('/admin/start?z=jednotky') && sql('SELECT COUNT(*) FROM units') === '6', '6 bytů a návrat do Spuštění webu: ' + admin.url());
+      step('Na počítači ze Spuštění webu stačilo zadat počet bytů (6) a potvrdit. Web je založil a vrátil se do Spuštění webu.');
+      await tel.context().close();
+      await admin.goto(T + '/admin/jednotky/import');   // snímek prázdného formuláře, bez chyby
+      await shot(admin.locator('#z-textu'), 'katastr-1-vlozit.jpg');
+      await admin.fill('#cadastre-text', fs.readFileSync(path.join(__dirname, 'katastr-ukazka.txt'), 'utf8'));
+      await admin.click('button[value=preview]');
+      const pv = await text(admin);
+      check(pv.includes('Nalezeno jednotek: 6') && pv.includes('100,0 %') && pv.includes('sedí'), 'náhled: 6 jednotek, podíly 100 %'); step('Náhled našel 6 jednotek a součet podílů 100 %.');
+      await shot(admin.locator('main'), 'katastr-2-nahled.jpg', 1000);
+      await admin.click('button[value=save]');
+      const done = await text(admin, '.flash');
+      check(done.includes('nových jednotek 0, aktualizovaných 6'), 'doplněno 6 bytů založených podle počtu: ' + done); step('Po uložení dostalo 6 bytů založených podle počtu vlastníky a podíly, žádný nevznikl podruhé.');
+      check(sql("SELECT COUNT(*) FROM units WHERE share <> '' AND owner_note <> ''") === '6' && sql('SELECT COUNT(*) FROM units') === '6', 'jednotky v databázi: ' + sql("SELECT group_concat(entrance || '/' || number) FROM units"));
+      await shot(admin.locator('main'), 'katastr-3-hotovo.jpg', 700);
+      // Konec návodu: hlídání katastru je zatím vypnuté (beta „off“) – článek odkazuje na připravovanou funkci.
+      await admin.goto(T + '/admin/napoveda/import-z-katastru');
+      await admin.click('a:has-text("Více o připravované funkci")');
+      check(admin.url().endsWith('/admin/predplatne/funkce/katastr') && (await text(admin)).includes('Dejte mi vědět'), 'odkaz na připravované hlídání katastru: ' + admin.url());
+      step('Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu.');
+    };
+
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'hlasovani-v-zastoupeni': overitZastoupeni };
+      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -3204,35 +3258,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       wipe();
     }
 
-    begin('import-z-katastru', 'Kopírování ze stránky Nahlížení do KN nešlo ověřit automaticky – web katastru strojové procházení blokuje. Ověřeno je vložení textu ve stejné podobě, v jaké ho stránka katastru zkopíruje.');
-    // Nové společenství zatím jednotky nemá – stejně jako při prvním importu.
-    run('DELETE FROM user_units; DELETE FROM units;');
-    await admin.goto(T + '/admin/jednotky');
-    // Nápověda k obrazovce: rámeček je na obrazovce zavřený a nabízí tento návod.
-    check(await admin.locator('details.page-help:not([open]) a[href$="/admin/napoveda/import-z-katastru"]').count() === 1, 'rámeček „Nápověda k této stránce“ s odkazem na návod');
-    step('Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.');
-    await admin.click('a:has-text("Import z katastru")');
-    // Při chybě (text bez vlastníků) je „?“ u nadpisu zvýrazněné („Nepovedlo se?“) a u chyby je odkaz na návod (12/2026: nápověda se sama neotevírá, překryla by formulář).
-    await admin.fill('#cadastre-text', 'Tohle není výpis z katastru.'); await admin.click('button[value=preview]');
-    check(await admin.locator('details.page-help-err:not([open]) .page-help-err-text').count() === 1 && await admin.locator('.flash-error .flash-help a[href*="/admin/napoveda/"]').count() === 1, 'při chybě je nápověda zvýrazněná a u chyby je odkaz na návod');
-    step('Když vložený text výpis z katastru neobsahuje, web napíše proč, nápověda „?“ u nadpisu se zvýrazní textem „Nepovedlo se?“ a u chyby je odkaz na tento návod.');
-    await admin.goto(T + '/admin/jednotky/import');   // snímek prázdného formuláře, bez chyby
-    await shot(admin.locator('main form'), 'katastr-1-vlozit.jpg');
-    await admin.fill('#cadastre-text', fs.readFileSync(path.join(__dirname, 'katastr-ukazka.txt'), 'utf8'));
-    await admin.click('button[value=preview]');
-    const pv = await text(admin);
-    check(pv.includes('Nalezeno jednotek: 6') && pv.includes('100,0 %') && pv.includes('sedí'), 'náhled: 6 jednotek, podíly 100 %'); step('Náhled našel 6 jednotek a součet podílů 100 %.');
-    await shot(admin.locator('main'), 'katastr-2-nahled.jpg', 1000);
-    await admin.click('button[value=save]');
-    const done = await text(admin, '.flash');
-    check(done.includes('nových jednotek 6'), 'uloženo 6 nových jednotek: ' + done); step('Po uložení vzniklo 6 jednotek s vlastníky a podíly.');
-    check(sql('SELECT COUNT(*) FROM units') === '6', 'jednotky v databázi: ' + sql("SELECT group_concat(entrance || '/' || number) FROM units"));
-    await shot(admin.locator('main'), 'katastr-3-hotovo.jpg', 700);
-    // Konec návodu: hlídání katastru je zatím vypnuté (beta „off“) – článek odkazuje na připravovanou funkci.
-    await admin.goto(T + '/admin/napoveda/import-z-katastru');
-    await admin.click('a:has-text("Více o připravované funkci")');
-    check(admin.url().endsWith('/admin/predplatne/funkce/katastr') && (await text(admin)).includes('Dejte mi vědět'), 'odkaz na připravované hlídání katastru: ' + admin.url());
-    step('Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu.');
+    await overitJednotky();
     // ---------- Snímek pro stránku Pro správcovské firmy (assets/landing) – až na konci: založí ukázkový web a ukázkovou správcovskou firmu ----------
     await s.goto(BASE + '/sprava'); s.once('dialog', (d) => d.accept());
     await Promise.all([s.waitForNavigation(), s.click('form[action$="/demo"] button')]);

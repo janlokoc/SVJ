@@ -94,10 +94,10 @@ function start_steps(): array
     }
     $steps['udaje'] = ['dum', 'Údaje společenství', 'Celý název, adresa a IČO – ukazují se v patičce webu a v kontaktech.',
         '/admin/nastaveni', 'Doplnit údaje', setting('address') !== '' && setting('ico') !== '', trim(setting('address') . (setting('ico') !== '' ? ' · IČO ' . setting('ico') : '')), '', true];
-    $steps['jednotky'] = ['dum', 'Jednotky a podíly', 'Seznam bytů a nebytových prostor s vlastníky a podíly – naráz z výpisu z katastru. Bez nich nejde přiřadit obyvatele k bytům ani hlasovat podle podílů.',
-        '/admin/jednotky/import', 'Import z katastru', $units > 0,
+    $steps['jednotky'] = ['dum', 'Jednotky a podíly', 'Seznam bytů a nebytových prostor s vlastníky a podíly. Pro začátek stačí počet bytů, zbytek doplníte z katastru. Bez podílů nejde podle nich hlasovat.',
+        '/admin/jednotky/import', 'Založit jednotky', $units > 0,
         $units ? $plural($units, 'jednotka', 'jednotky', 'jednotek') . ($sharesSum > 0 ? ', podíly dávají ' . str_replace('.', ',', (string) $sharesPct) . ' %' : '') : '',
-        $units && abs($sharesPct - 100) > 0.5 ? 'Součet podílů není 100 % (' . str_replace('.', ',', (string) $sharesPct) . ' %) – zkontrolujte jednotky.' : '', true];
+        $units && !$sharesSum ? 'Zbývají podíly a vlastníci. Doplníte je z katastru, nejlépe na počítači. Ostatní kroky na to nečekají.' : ($units && abs($sharesPct - 100) > 0.5 ? 'Součet podílů není 100 % (' . str_replace('.', ',', (string) $sharesPct) . ' %) – zkontrolujte jednotky.' : ''), true];
     $steps['kontakty'] = ['dum', 'Kontakty a havarijní čísla', 'Na koho se obrátit: výbor, správce, havarijní služba. Nejčastější důvod, proč sousedé web otevřou.',
         $contacts ? '/admin/kontakty' : '/admin/kontakty/novy', 'Přidat kontakty', $contacts > 0, $contacts ? $plural($contacts, 'kontakt', 'kontakty', 'kontaktů') . ($havarie ? ', z toho havarijní ' . $havarie : '') : '',
         $contacts && !$havarie ? 'Chybí havarijní čísla (voda, plyn, výtah).' : '', true];

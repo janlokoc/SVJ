@@ -54,7 +54,7 @@ final class UnitKindShareTest extends TestCase
         $r = parse_cadastre($text);
         $this->assertSame(['garaz', 'byt'], [$r['units']['1200/104']['kind'], $r['units']['1200/9']['kind']], 'garáž v řadě 10x i když je uvedena první');
         $this->assertSame(['49/5000', '141/2500'], [$r['units']['1200/104']['share'], $r['units']['1200/9']['share']]);
-        $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_admin.php');
+        $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/cadastre_lib.php') . file_get_contents(dirname(__DIR__, 2) . '/app/routes_admin.php');
         $this->assertStringContainsString('AND kind_manual = 0', $routes, 'import přepíše jen odhad, ne ručně zadaný druh');
         $this->assertStringContainsString('UPDATE units SET kind_manual = 1', $routes);
     }

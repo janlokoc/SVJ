@@ -7,7 +7,7 @@
 
 /** Články: slug => [název, krátký popis, veřejný?, adresy administrace, u kterých se nabízí, (volitelně) funkce beta programu – článek je vidět, jen když je vidět aspoň jedna z nich]. */
 const HELP = [
-    'import-z-katastru' => ['Import jednotek z katastru', 'Jak z Nahlížení do katastru nemovitostí naráz založit jednotky s vlastníky a podíly.', false, ['/admin/jednotky']],
+    'import-z-katastru' => ['Jednotky domu a import z katastru', 'Jak založit byty podle počtu a z katastru doplnit vlastníky a podíly.', false, ['/admin/jednotky']],
     'shromazdeni' => ['Shromáždění od pozvánky po zápis', 'Svolání a program po bodech, přihlášky a plné moci, prezence, hlasování kartami po skupinách i mobilem v sále, zápis a jeho zveřejnění.', false, ['/admin/shromazdeni', '/admin/terminy']],
     'svolat-shromazdeni' => ['Svolat shromáždění ve čtyřech krocích', 'Průvodce od data po rozeslanou pozvánku: kdy a kde, program s obvyklými body, podklady a pozvánka e-mailem všem vlastníkům. Lhůta pozvánky a co musí pozvánka obsahovat.', false, ['/admin/shromazdeni/svolat']],
     'upozorneni-do-telefonu' => ['Web na ploše telefonu a upozornění', 'Jak si web přidat na plochu jako aplikaci a zapnout upozornění na displej (iPhone i Android).', true, ['/muj-ucet']],

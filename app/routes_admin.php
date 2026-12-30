@@ -1038,60 +1038,75 @@ $route('GET', '/admin/zaznamy', function () {
 
 // ---------- Import jednotek a vlastníků z katastru ----------
 
-$cadastreImport = function () {
+// Kdo přišel ze Spuštění webu, vrátí se po založení jednotek rovnou tam (o klepnutí méně).
+$unitsDone = function (string $hash = '') {
+    if ($hash === '' && ($_SESSION['start_step'] ?? '') === 'jednotky') {
+        redirect('/admin/start?z=jednotky#krok-jednotky');
+    }
+    redirect('/admin/jednotky' . $hash);
+};
+$cadastreImport = function () use ($unitsDone) {
     require_admin();
     $text = (string) ($_POST['text'] ?? '');
     $parsed = null;
+    $error = '';
     if ($GLOBALS['METHOD'] === 'POST') {
         if (strlen($text) > 500000) {
             flash('Vložený text je příliš dlouhý.', 'error');
             redirect('/admin/jednotky/import');
         }
-        $parsed = parse_cadastre($text);
-        if ($parsed['units'] && post('action') === 'save') {
-            $new = $updated = $removed = 0;
-            if ($parsed['by_cp']) {
-                // Vchody se označí čísly popisnými a jednotky se jmenují jako v katastru (bez společné předpony).
-                foreach (['site_entrances' => implode(',', $parsed['by_cp']), 'site_unit_prefix' => ''] as $k => $v) {
-                    q('DELETE FROM settings WHERE `key` = ?', [$k]);
-                    q('INSERT INTO settings (`key`, value) VALUES (?,?)', [$k, $v]);
-                }
+        if (post('source') === 'api') {
+            if (!cadastre_api_ready()) {
+                not_found();
             }
-            if (isset($_POST['remove_others'])) {
-                // Úklid po dřívějším chybném importu: jednotky, které ve výpisu nejsou a nikdo k nim není přiřazen.
-                $keep = array_map(fn($u) => $u['entrance'] . '/' . $u['number'], $parsed['units']);
-                foreach (all('SELECT u.id, u.entrance, u.number FROM units u WHERE NOT EXISTS (SELECT 1 FROM user_units uu WHERE uu.unit_id = u.id)') as $old) {
-                    if (!in_array($old['entrance'] . '/' . $old['number'], $keep, true)) {
-                        q('DELETE FROM units WHERE id = ?', [$old['id']]);
-                        $removed++;
-                    }
-                }
+            // Uložení bere to, co správce viděl v náhledu; katastru se podruhé neptá.
+            $parsed = post('action') === 'save' ? ($_SESSION['cadastre_api'] ?? null) : null;
+            if ($parsed === null) {
+                $r = cadastre_api_house(setting('ico'));
+                [$parsed, $error] = [$r['parsed'] ?? null, $r['error'] ?? ''];
+                $_SESSION['cadastre_api'] = $parsed;
+                $_POST['action'] = 'preview';
             }
-            foreach ($parsed['units'] as $u) {
-                $id = val('SELECT id FROM units WHERE entrance = ? AND number = ?', [$u['entrance'], $u['number']]);
-                if ($id) {
-                    q('UPDATE units SET share = ?, owner_note = ?, owner_contact = ? WHERE id = ?', [$u['share'], $u['owner_note'], $u['owner_contact'], $id]);
-                    q('UPDATE units SET kind = ? WHERE id = ? AND kind_manual = 0', [$u['kind'], $id]);   // druh zadaný výborem ručně se nepřepíše
-                    $updated++;
-                } else {
-                    q('INSERT INTO units (entrance, number, share, owner_note, owner_contact, kind) VALUES (?,?,?,?,?,?)', [$u['entrance'], $u['number'], $u['share'], $u['owner_note'], $u['owner_contact'], $u['kind']]);
-                    $new++;
-                }
-            }
-            cadastre_todo_save($parsed['warnings']);   // nový import nahradí upozornění z předchozího
-            cadastre_snapshot_save($parsed);
+        } else {
+            $parsed = parse_cadastre($text);
+        }
+        if ($parsed && $parsed['units'] && post('action') === 'save') {
+            ['new' => $new, 'updated' => $updated, 'removed' => $removed] = cadastre_units_save($parsed, isset($_POST['remove_others']));
+            unset($_SESSION['cadastre_api']);
             audit('units_imported', "nových $new, aktualizovaných $updated" . ($removed ? ", smazaných $removed" : ''));
-            setting('__reset');
             flash("Import hotov: nových jednotek $new, aktualizovaných $updated" . ($removed ? ", smazaných $removed" : '') . '. Účty přiřazené k jednotkám zůstaly beze změny.' . ($parsed['warnings'] ? ' Zbývá ověřit ' . count($parsed['warnings']) . ' věcí – najdete je nahoře.' : ''));
-            redirect('/admin/jednotky' . ($parsed['warnings'] ? '#k-overeni' : ''));
+            $unitsDone($parsed['warnings'] ? '#k-overeni' : '');
+        }
+        if ($error !== '' || !$parsed['units']) {
+            http_response_code(422);
         }
     }
     $existing = [];
     foreach (all_units() as $un) {
         $existing[$un['entrance'] . '/' . $un['number']] = $un;
     }
-    render('admin/units_import', ['title' => 'Import z katastru', 'text' => $text, 'parsed' => $parsed, 'existing' => $existing]);
+    render('admin/units_import', ['title' => 'Jednotky domu', 'text' => $text, 'parsed' => $parsed, 'existing' => $existing, 'apiError' => $error]);
 };
+// Stačí počet bytů: podíly a vlastníci se doplní později (12/2026).
+$route('POST', '/admin/jednotky/pocet', function () use ($unitsDone) {
+    require_admin();
+    $ranges = [];
+    if (isset($_POST['count'])) {
+        $ranges[array_values(array_filter(entrances()))[0] ?? ''] = ['1', post('count')];
+    } else {
+        foreach (array_filter(entrances()) as $en) {
+            $ranges[$en] = [is_string($f = $_POST['od'][$en] ?? '') ? $f : '', is_string($t = $_POST['do'][$en] ?? '') ? $t : ''];
+        }
+    }
+    $r = units_quick_create($ranges);
+    if (is_string($r)) {
+        flash($r, 'error');
+        redirect('/admin/jednotky/import');
+    }
+    audit('units_imported', "podle počtu, nových $r");
+    flash('Založené byty: ' . $r . '. Podíly a vlastníky doplníte později z katastru.');
+    $unitsDone();
+});
 $route('GET', '/admin/jednotky/import', $cadastreImport);
 $route('POST', '/admin/jednotky/import', $cadastreImport);
 
