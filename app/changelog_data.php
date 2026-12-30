@@ -14,8 +14,9 @@ declare(strict_types=1);
 return [
     ['version' => '2026.12.31.1', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Hlídač přeplatků', 'image' => ['novinky/preplatky.jpg', 'Hlídač přeplatků: nalezené zdražení úklidu a výtahu s částkou, kterou dům může ušetřit.'], 'items' => [
         ['new', 'Web projde faktury a smlouvy domu a řekne, kde možná platíte víc: zdražení proti loňsku, faktura vyšší než smlouva, dvakrát účtovaná služba.'],
-        ['new', 'Servis výtahu porovná s cenami, které platí obce, úřady a školy.'],
-        ['new', 'Fakturu nebo smlouvu stačí nahrát nebo vyfotit. AI opíše údaje, Vy je zkontrolujete a web k nálezu připraví dopis dodavateli.'],
+        ['new', 'Servis výtahu porovná s cenami, které platí obce, úřady, školy a další veřejné instituce.'],
+        ['new', 'Fakturu nebo smlouvu stačí nahrát nebo vyfotit. AI opíše údaje, Vy je zkontrolujete a web k nálezu připraví dopis dodavateli. Prvních 10 dokladů přečteme zdarma.'],
+        ['new', 'Máte vlastního AI asistenta, třeba Claude nebo ChatGPT? Připojte ho a doklady opíše on, bez kreditu.'],
     ]],
     ['version' => '2026.12.30.5', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Spolehlivější čtení dokladů pomocí AI', 'items' => [
         ['fix', 'Podklady k vyúčtování a nabídky k opravě čte AI po jednom a stránka pokračuje sama. Dřív mohlo nahrání víc souborů naráz skončit chybou.'],

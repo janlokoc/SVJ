@@ -57,7 +57,7 @@ $v = HLP_VYTAH; ?>
     <h2 id="hlp-lift-h">Kolik stojí servis výtahu jinde</h2>
     <?php foreach ($lifts as $l): ?><p><strong><?= e($l['row']['supplier']) ?>:</strong> platíte <?= modf_money($l['price']) ?> za výtah měsíčně bez DPH<?= $l['price'] > $v['q3'] ? ', víc než u tří čtvrtin srovnávaných výtahů.' : ($l['price'] < $v['q1'] ? ', to patří k nejnižším cenám.' : ', to je obvyklá cena.') ?></p><?php endforeach ?>
     <p>Polovina výtahů stojí <?= modf_money($v['q1']) ?> až <?= modf_money($v['q3']) ?> měsíčně bez DPH, prostřední cena je <?= modf_money($v['median']) ?>.</p>
-    <p class="hint">Vychází z <?= $v['n'] ?> cen v <?= $v['contracts'] ?> smlouvách obcí, úřadů a škol, které jsme přečetli ve státním <a href="https://smlouvy.gov.cz/" target="_blank" rel="noopener">registru smluv</a> (stav <?= cz_date($v['as_of']) ?>). Rozsah servisu se v nich liší, berte to jako orientaci.<?= $lifts ? '' : ' Pro srovnání nahrajte fakturu nebo smlouvu, kde je počet výtahů a cena bez DPH.' ?></p>
+    <p class="hint">Vychází z <?= $v['n'] ?> cen v <?= $v['contracts'] ?> smlouvách obcí, úřadů, škol a dalších veřejných institucí, které jsme přečetli ve státním <a href="https://smlouvy.gov.cz/" target="_blank" rel="noopener">registru smluv</a> (stav <?= cz_date($v['as_of']) ?>). Rozsah servisu se v nich liší, berte to jako orientaci.<?= $lifts ? '' : ' Pro srovnání nahrajte fakturu nebo smlouvu, kde je počet výtahů a cena bez DPH.' ?></p>
   </section>
 
   <?php if ($closed): ?>

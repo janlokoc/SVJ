@@ -33,7 +33,7 @@ $fields = function (array $d) use ($num) { $x = $d['data']; $n = 'd[' . $d['id']
   <?php if ($wait && !$ro) { require __DIR__ . '/../rozuct/_cteni.php'; } ?>
   <?php if ($by('navrh')): ?>
   <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="save">
-    <?php foreach ($by('navrh') as $d): ?><fieldset class="card form"<?= $ro ? ' disabled' : '' ?>><legend class="sr-only"><?= e($d['original_name']) ?></legend>
+    <?php foreach ($by('navrh') as $d): ?><fieldset class="card form hlp-opis"<?= $ro ? ' disabled' : '' ?>><legend class="sr-only"><?= e($d['original_name']) ?></legend>
       <p><strong><?= $link($d) ?></strong></p>
       <?php if ($m = hlp_missing($d['data'])): ?><p class="is-neg"><?= e($m) ?></p><?php endif ?>
       <?php if ($d['data']['note'] !== ''): ?><p class="hint">Poznámka AI: <?= e($d['data']['note']) ?></p><?php endif ?>

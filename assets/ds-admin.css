@@ -337,3 +337,4 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .hlp-nalez .hlp-castka small { font-size: .95rem; font-weight: 500; color: var(--muted); }
 .in-admin .hlp-nalez h2 { margin: 0; }
 .in-admin .hlp-nalez details { margin-top: .75rem; }
+.in-admin .hlp-opis { margin-bottom: 1rem; }
