@@ -2915,3 +2915,36 @@ document.addEventListener('invalid', (e) => { const p = e.target.closest('.signu
   });
   addEventListener('pageshow', free);
 })();
+
+// Podklad pro účetní (/pro-ucetni, app/ext/ucetnidotaz_lib.php): každá odpověď se uloží hned, bez tlačítka.
+document.querySelectorAll('form[data-udot]').forEach((form) => {
+  const csrf = form.querySelector('[name=_csrf]');
+  const state = form.querySelector('[data-udot-state]');
+  const count = form.querySelector('[data-udot-count]');
+  const timers = new Map();
+  const failed = new Set();
+  let queue = Promise.resolve();
+  const values = (box) => { const r = box.querySelector('input[type=radio]:checked'); return { item: box.dataset.udotItem, answer: r ? r.value : '', note: box.querySelector('textarea').value }; };
+  const send = (box) => fetch(form.action, { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ _csrf: csrf.value, ...values(box) }), headers: { Accept: 'application/json' } })
+    .then((r) => { if (!r.ok || r.redirected) throw new Error(String(r.status)); return r.json(); });
+  const save = async (box) => {
+    cekani.pis(state, 'Ukládám…');
+    try {
+      let d;
+      try { d = await send(box); } catch (e) {   // stránka otevřená přes noc: nový formulářový token a ještě jednou
+        const t = await (await fetch(form.dataset.udotCsrf, { credentials: 'same-origin', cache: 'no-store' })).json();
+        csrf.value = t.token;
+        d = await send(box);
+      }
+      failed.delete(box);
+      count.textContent = 'Zodpovězeno ' + d.done + ' z ' + d.total;
+    } catch (e) { failed.add(box); }
+    state.textContent = failed.size ? 'Neuložilo se. Zkontrolujte připojení, zkusíme to s další odpovědí.' : 'Uloženo';
+    state.classList.toggle('st-problem', failed.size > 0);
+  };
+  const plan = (box, ms) => { clearTimeout(timers.get(box)); timers.set(box, setTimeout(() => { timers.delete(box); [...new Set([box, ...failed])].forEach((b) => { queue = queue.then(() => save(b)); }); }, ms)); };
+  form.addEventListener('change', (ev) => { const box = ev.target.closest('[data-udot-item]'); if (box) plan(box, 0); });
+  form.addEventListener('input', (ev) => { const box = ev.target.closest('[data-udot-item]'); if (box && ev.target.tagName === 'TEXTAREA') plan(box, 1200); });
+  window.addEventListener('beforeunload', (ev) => { if (timers.size || failed.size) ev.preventDefault(); });
+  form.addEventListener('submit', () => { timers.forEach((t) => clearTimeout(t)); timers.clear(); failed.clear(); });
+});

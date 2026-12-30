@@ -9,6 +9,12 @@ declare(strict_types=1);
  * Údaje: key => [název, k čemu, kroky (pole vět), řádek do config.php ('' = nic), náklady, beta klíč ('' = bez bety), návratová adresa ('' = žádná)].
  */
 return [
+    'podklad-ucetni' => ['Poslat účetní podklad ke kontrole', 'Účetní na webu projde, jak účtujeme SVJ, a u každého bodu odpoví ano nebo ne. Co nepotvrdí, do produkce nepůjde.', [
+        'V konzoli otevřete Podpora a vývoj → Podklad pro účetní.',
+        'Klikněte na „Vytvořit odkaz“ a potom na „Zkopírovat odkaz“.',
+        'Odkaz pošlete účetní. Účet si nezakládá, odpovědi se ukládají samy.',
+        'Až účetní klikne na „Mám hotovo, odeslat“, přijde Vám e-mail a odpovědi najdete na stejné stránce.',
+    ], '', 'zdarma', '', ''],
     'smlouva-ai' => ['Oznámit domům změnu smlouvy kvůli AI', 'AI v účetním deníku bude číst název příjemce a text odchozích plateb. Smlouva o zpracování slibuje oznámit takovou změnu domům 30 dní předem. Dokud to neuděláte, AI v deníku neběží; deník sám funguje dál.', [
         'V konzoli otevřete Provoz → Nastavení služby → Obchodní podmínky a klikněte na „Změna smlouvy kvůli AI“, nebo použijte odkaz výše.',
         'Přečtěte si, co se do smlouvy doplní, a e-mail pro domy.',

@@ -3621,3 +3621,16 @@ html:has(.tour-bar[data-tour]) * { view-transition-name: none !important; }
   .pap-doc:not(:has(option[value="dokument"]:checked)) .pap-part[data-for="dokument"] { display: none; }
 }
 @media (max-width: 640px) { .pap-term { grid-template-columns: minmax(0, 1fr); } .pap-drop, .pap-drop .btn { justify-self: stretch; width: 100%; } }
+/* Podklad pro účetní (/pro-ucetni) */
+.udot { max-width: 56rem; }
+.udot-stav { position: sticky; top: 3.6rem; z-index: 5; margin: 0 0 1rem; padding: .6rem 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.udot-cast { scroll-margin-top: 8rem; }
+.udot-bod { margin-bottom: 1rem; scroll-margin-top: 8rem; }
+.udot-bod fieldset { border: 0; margin: 1rem 0 .5rem; padding: 0; }
+.udot-bod legend { font-weight: 700; margin-bottom: .35rem; padding: 0; }
+.udot-zapisy td { overflow-wrap: anywhere; }
+.udot-sporne { display: inline-block; margin-left: .35rem; padding: .1rem .6rem; border: 1px solid currentColor; border-radius: 999px; font-size: .8125rem; font-weight: 600; vertical-align: middle; }
+.udot-kpi { margin-top: 1rem; }
+@media (max-width: 700px) {
+  .table.udot-zapisy td:not(:first-child) { display: inline-block; width: auto; margin-right: 1.25rem; }
+}
