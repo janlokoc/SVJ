@@ -11,19 +11,21 @@ $rzdLoad = function (int $id, bool $write): array {
     }
     return [$s, $c, array_column(all_units(), null, 'id')];
 };
-/** Přečte čekající dokumenty a pošle výbor na návrh. */
+/** Přečte jeden čekající dokument a pošle výbor na návrh; dokud něco čeká a čtení postupuje, stránka návrhu pokračuje sama (?cteni=1). */
 $rzdRead = function (array $s, array $c, array $units, array $errors = []): never {
     $base = '/admin/vyuctovani/' . $s['id'] . '/vypocet';
+    $before = count(array_filter(rzd_docs((int) $s['id']), fn($d) => $d['state'] === 'ceka'));
     [$n, $left, $err] = rzd_read_waiting($s, $c, $units);
+    $more = $left > 0 && $left < $before;
     $errors = [...$errors, ...$err];
     if ($errors) {
         flash(implode(' ', array_slice($errors, 0, 5)) . (count($errors) > 5 ? ' A další (' . (count($errors) - 5) . ').' : ''), 'error');
     }
     if ($n) {
         audit('Čtení podkladů k vyúčtování (AI)', $s['title'] . ' · dokumentů: ' . $n);
-        flash('Přečtené dokumenty: ' . $n . '. Zkontrolujte návrh a vložte, co sedí.' . ($left ? ' Zbývá přečíst: ' . $left . '.' : ''));
+        $more || flash('Dokumenty jsou přečtené. Zkontrolujte návrh a vložte, co sedí.');
     }
-    redirect($n || $left ? $base . '/navrh' : $base . '#doklady');
+    redirect($more ? $base . '/navrh?cteni=1' : ($n || $left || $before > 1 ? $base . '/navrh' : $base . '#doklady'));
 };
 
 $route('POST', '/admin/vyuctovani/(\d+)/vypocet/doklady', function (int $id) use ($rzdLoad, $rzdRead) {

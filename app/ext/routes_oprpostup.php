@@ -124,16 +124,18 @@ $route('GET', '/admin/opravy/(\d+)/protokol', function (int $id) use ($oprLoad) 
 // ---------- Nabídky pomocí AI ----------
 
 $oprRead = function (array $r, array $errors = []): never {
+    $before = count(array_filter(opr_reads((int) $r['id']), fn($d) => $d['state'] === 'ceka'));
     [$n, $left, $err] = opr_read_waiting($r);
+    $more = $left > 0 && $left < $before;   // stránka nabídek pokračuje ve čtení sama
     $errors = [...$errors, ...$err];
     if ($errors) {
         flash(implode(' ', array_slice($errors, 0, 5)) . (count($errors) > 5 ? ' A další (' . (count($errors) - 5) . ').' : ''), 'error');
     }
     if ($n) {
         audit('Čtení nabídek k opravě (AI)', $r['title'] . ' · nabídek: ' . $n);
-        flash('Přečtené nabídky: ' . $n . '. Porovnejte je s dokumenty a uložte.' . ($left ? ' Zbývá přečíst: ' . $left . '.' : ''));
+        $more || flash('Nabídky jsou přečtené. Porovnejte je s dokumenty a uložte.');
     }
-    redirect('/admin/opravy/' . $r['id'] . ($n || $left ? '/nabidky' : '#vyber'));
+    redirect('/admin/opravy/' . $r['id'] . ($more ? '/nabidky?cteni=1' : ($n || $left ? '/nabidky' : '#vyber')));
 };
 $route('POST', '/admin/opravy/(\d+)/nabidky/nahrat', function (int $id) use ($oprLoad, $oprQuoting, $oprRead) {
     $r = $oprLoad($id);

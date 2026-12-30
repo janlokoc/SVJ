@@ -8,8 +8,7 @@ $wait = count(array_filter($docs, fn($d) => $d['state'] === 'ceka')); ?>
   <p class="crumbs"><a href="<?= url($base . '#vyber') ?>">← <?= e($r['title']) ?></a></p>
   <header class="page-head"><h1>Přečtené nabídky</h1>
     <p class="lead">AI údaje opsala z dokumentů. Porovnejte je s nabídkou a uložte, co sedí.</p><?= help_link('velka-oprava') ?></header>
-  <?php if ($wait && !$ro): ?><form method="post" class="callout"><?= csrf_field() ?><input type="hidden" name="action" value="read">
-    <p>Ještě nepřečtené nabídky: <?= $wait ?>.</p><div class="actions"><button class="btn btn-small" type="submit">Pokračovat ve čtení</button></div></form><?php endif ?>
+  <?php if ($wait && !$ro) { require __DIR__ . '/../rozuct/_cteni.php'; } ?>
   <?php if ($drafts): ?>
   <form method="post" class="opr-navrhy"><?= csrf_field() ?><input type="hidden" name="action" value="save">
     <?php foreach ($drafts as $docId => $f): $d = array_column($docs, null, 'id')[$docId]; $n = 'o[' . $docId . ']'; ?>
