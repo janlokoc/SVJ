@@ -213,9 +213,13 @@ function vyd_save(array $d, int $id = 0, ?array $by = null, ?array $file = null)
     if ($approval === 'pending' && $d['status'] === 'paid') {
         return [$id, 'Faktura čeká na schválení výborem – jako zaplacenou ji označte až po schválení.'];
     }
-    // Účet dodavatele se u nové faktury převezme z jeho poslední faktury, když ho výbor nevyplnil.
+    if ($old && $old['status'] === 'paid' && $d['status'] === 'paid' && ($by['role'] ?? '') === 'ucetni') {
+        $d['pay_account'] = (string) $old['pay_account'];   // u zaplacené faktury účetní účet nemění: převzaly by ho další faktury dodavatele
+    }
+    // Účet dodavatele se u nové faktury převezme z jeho poslední faktury, když ho výbor nevyplnil. Účet, který zapsala účetní a výbor ho neschválil, se nepřebírá.
     if (!$old && ($d['pay_account'] ?? '') === '' && (int) $d['supplier_id']) {
-        $d['pay_account'] = (string) val("SELECT pay_account FROM vyd_invoices WHERE supplier_id = ? AND pay_account <> '' ORDER BY id DESC LIMIT 1", [(int) $d['supplier_id']]);
+        $d['pay_account'] = (string) val("SELECT pay_account FROM vyd_invoices WHERE supplier_id = ? AND pay_account <> ''"
+            . " AND (approval = 'approved' OR created_by NOT IN (SELECT id FROM users WHERE role = 'ucetni')) ORDER BY id DESC LIMIT 1", [(int) $d['supplier_id']]);
     }
     if (!$old && ($d['supplier_dic'] ?? '') === '' && (int) $d['supplier_id']) {
         $d['supplier_dic'] = (string) val("SELECT supplier_dic FROM vyd_invoices WHERE supplier_id = ? AND supplier_dic <> '' ORDER BY id DESC LIMIT 1", [(int) $d['supplier_id']]);
