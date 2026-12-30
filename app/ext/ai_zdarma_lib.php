@@ -144,11 +144,16 @@ function ai_free_note(string $kind): string
     return ai_free_rest($kind) > 0 ? (string) ai_free_problem() : '';
 }
 
-/** Založí záznam domu (první čtení) nebo převezme záznam téhož IČO po smazaném webu. */
-function ai_free_claim(): bool
+/** Denně (platform_daily) i při každém novém čtení: otisk sítě zmizí po 30 dnech, otisk zakladatele po roce, jak slibují zásady ochrany údajů. */
+function ai_free_cleanup(): void
 {
     pq("UPDATE ai_free SET net = '' WHERE net <> '' AND at < ?", [date('Y-m-d H:i:s', strtotime('-30 days'))]);
     pq("UPDATE ai_free SET founder = '' WHERE founder <> '' AND at < ?", [date('Y-m-d H:i:s', strtotime('-1 year'))]);
+}
+/** Založí záznam domu (první čtení) nebo převezme záznam téhož IČO po smazaném webu. */
+function ai_free_claim(): bool
+{
+    ai_free_cleanup();
     if ($row = ai_free_row()) {
         $row['slug'] === TENANT || pq('UPDATE ai_free SET slug = ? WHERE ico = ?', [TENANT, $row['ico']]);
         return true;

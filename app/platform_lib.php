@@ -1537,6 +1537,7 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 
 ## Jaké údaje ukládáme
 - **Při založení webu:** název a adresu společenství, jméno a e-mail osoby, která web zakládá, čas souhlasu s podmínkami a IP adresu (kvůli ochraně před zneužitím registrace). Když při založení použijete hledání v ARES, pošleme do veřejného rejstříku ARES (Ministerstvo financí) jen to, co do hledání napíšete – IČO nebo část názvu společenství.
+- **Když AI přečte papíry nebo doklady domu zdarma:** IČO společenství, počet přečtených stránek a dokladů a otisk e-mailu toho, kdo web založil, a IP adresy, ze které přišlo první čtení. Podle nich poznáme, že někdo nezakládá weby jen kvůli čtení zdarma. Samotný e-mail ani IP adresu k tomu neukládáme a bez tajného klíče služby je z otisku zjistit nejde.
 - **Při platbě:** údaje na zálohové faktuře a faktuře, variabilní symbol a to, kdo platbu potvrdil.
 - **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, případný snímek obrazovky a kontakt, který uvedete.
 - **Když necháte kontakt v registraci („Ozvěte se mi“):** jméno, e-mail nebo telefon, dům a poznámku, které vyplníte – jen abychom se Vám ozvali. Důvod, proč v registraci nepokračujete, je anonymní.
@@ -1564,6 +1565,7 @@ Výbor oslovujeme papírovým dopisem na adresu společenství. Právním důvod
 - Údaje z dopisů s nabídkou webu 12 měsíců, nebo dokud nepodáte námitku.
 - Údaje webu společenství do jeho zrušení; nepoužívaný web v edici Zdarma mažeme po lhůtě uvedené v obchodních podmínkách, vždy s upozorněním předem. Web lze kdykoli zrušit v administraci.
 - Faktury po dobu, kterou ukládají účetní a daňové předpisy.
+- Otisk IP adresy u čtení zdarma 30 dní, otisk e-mailu 1 rok. IČO s počtem přečtených stránek a dokladů zůstává i po zrušení webu, čtení zdarma má každé společenství jen jednou.
 - E-maily zájemců o připravované funkce do spuštění funkce, nebo dokud nepožádáte o výmaz.
 - Kontakt z registrace („Ozvěte se mi“) po dobu domluvy o webu, nejdéle 2 roky, nebo dokud nepožádáte o výmaz.
 - Odpovědi na náš dopis 2 roky, nebo dokud nepožádáte o výmaz.
@@ -2236,6 +2238,7 @@ function platform_daily(): void
     tenant_requested_deletions();
     demo_auto_refresh();
     platform_cleanup();
+    ai_free_cleanup();   // otisky u bezplatného čtení (app/ext/ai_zdarma_lib.php)
     domain_renewals();
     cert_reminders();
     if (function_exists('credit_daily')) {

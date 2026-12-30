@@ -173,6 +173,23 @@ final class AiZdarmaTest extends TestCase
         $this->assertSame(ai_free_net('2001:db8:1:2:3::4'), ai_free_net('2001:db8:1:2:ffff::1'), 'IPv6 podle /64');
     }
 
+    /** Otisky se mažou každý den, i když mezitím nikdo zdarma nečte; lhůty odpovídají zásadám ochrany údajů. */
+    public function testFingerprintsExpireDaily(): void
+    {
+        foreach (['novy' => '-29 days', 'mesicni' => '-31 days', 'rocni' => '-13 months'] as $slug => $age) {
+            pq('INSERT INTO ai_free (slug, ico, founder, net, pages, at) VALUES (?,?,?,?,?,?)', [$slug, $slug, 'f', 'n', 3, date('Y-m-d H:i:s', strtotime($age))]);
+        }
+        $last = pset('last_daily');
+        pset_save('last_daily', '');
+        platform_daily();
+        pset_save('last_daily', $last);
+        $rows = array_column(pq('SELECT slug, founder, net, pages FROM ai_free')->fetchAll(\PDO::FETCH_ASSOC), null, 'slug');
+        $this->assertSame(['f', 'n'], [$rows['novy']['founder'], $rows['novy']['net']]);
+        $this->assertSame(['f', ''], [$rows['mesicni']['founder'], $rows['mesicni']['net']]);
+        $this->assertSame(['', '', 3], [$rows['rocni']['founder'], $rows['rocni']['net'], (int) $rows['rocni']['pages']]);
+        $this->assertStringContainsString('Otisk IP adresy u čtení zdarma 30 dní, otisk e-mailu 1 rok', PLATFORM_PRIVACY);
+    }
+
     /** Co dům v hlídači přečetl před zavedením evidence, zůstává započítané. */
     public function testOldCounterIsCarriedOver(): void
     {
