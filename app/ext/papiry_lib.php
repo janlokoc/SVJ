@@ -799,12 +799,9 @@ function pap_made_counts(array $docs): array
     }
     return $n;
 }
-/** Ukázkový web: pět smyšlených papírů, aby šla funkce vyzkoušet bez AI. Vrací počet přidaných návrhů. */
-function pap_demo_fill(): int
+/** Ukázkový web: pět smyšlených papírů, které AI jako by už přečetla. Vkládá je seed_demo_dash(), ukázka je jen pro čtení. */
+function pap_demo_docs(): array
 {
-    if (pap_docs('navrh')) {
-        return 0;
-    }
     $day = fn(string $rel) => date('Y-m-d', strtotime($rel));
     $docs = [
         ['kind' => 'smlouva', 'title' => 'Smlouva o úklidu', 'category' => 'zakladni', 'doc_date' => $day('-2 years'), 'summary' => 'Úklid společných prostor dvakrát týdně, okna čtyřikrát ročně.',
@@ -818,10 +815,5 @@ function pap_demo_fill(): int
         ['kind' => 'jine', 'title' => 'Průkaz energetické náročnosti', 'category' => 'technicke', 'doc_date' => $day('-9 years'), 'core' => 'penb', 'summary' => 'Průkaz platí deset let.', 'terms' => [['title' => 'Nechat vyhotovit nový průkaz energetické náročnosti', 'date' => $day('+1 year')]]],
         ['kind' => 'faktura', 'title' => 'Faktura za opravu čerpadla', 'category' => 'oznameni', 'doc_date' => $day('-14 months'), 'summary' => 'Výměna oběhového čerpadla v kotelně, záruka 24 měsíců.', 'firm' => ['name' => 'Topení Příklad s.r.o.'], 'terms' => [['title' => 'Končí záruka na oběhové čerpadlo', 'date' => $day('+10 months')]]],
     ];
-    foreach ($docs as $d) {
-        $c = pap_clean($d, 1);
-        unset($c['files']);
-        pap_doc_add([], $c);
-    }
-    return count($docs);
+    return array_map(fn(array $d) => array_diff_key(pap_clean($d, 1), ['files' => 1]), $docs);
 }

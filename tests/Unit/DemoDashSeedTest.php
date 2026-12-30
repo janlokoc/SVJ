@@ -9,6 +9,8 @@ use Tests\TestCase;
 /** Ukázkový web má data pro grafy Přehledu (seed_demo_dash): platby z banky, historie odečtů, vyřešené závady, faktury a fond oprav. */
 final class DemoDashSeedTest extends TestCase
 {
+    private static ?PDO $pdo = null;
+
     public function testSeedFillsDashboardData(): void
     {
         require_once dirname(__DIR__, 2) . '/app/seed_demo.php';
@@ -51,12 +53,16 @@ final class DemoDashSeedTest extends TestCase
             $this->assertSame(['2025-10-01', '2026-09-30', ''], [$s['period_from'], $s['period_to'], $s['published_at']], 'rozpracované vyúčtování, lhůta 4 měsíců ještě běží');
             $res = rzu_compute(json_decode($s['data'], true), array_column($pdo->query('SELECT * FROM units')->fetchAll(), null, 'id'));
             $this->assertSame([], $res['errors'], 'ukázka výpočtu je úplná');
+            // Nové části ukázky musí mít data hned po založení: ukázka je jen pro čtení, návštěvník si je sám nepřidá.
+            $this->assertSame(5, (int) $pdo->query("SELECT COUNT(*) FROM pap_docs WHERE state = 'navrh'")->fetchColumn(), 'papíry domu k potvrzení');
+            $this->assertSame(3, (int) $pdo->query('SELECT COUNT(*) FROM hlp_docs')->fetchColumn(), 'doklady hlídače přeplatků');
+            $this->assertSame(2, (int) $pdo->query('SELECT COUNT(*) FROM upo_msgs')->fetchColumn(), 'úřední pošta');
         } finally {
-            $pdo = null;
+            self::$pdo = $pdo;   // spojení zůstává otevřené: jeho číslo objektu by dostalo další a *_ready() by v něm nezaložily tabulky
             if ($copy !== '') {
                 @unlink($copy);
             }
         }
-        $this->assertGreaterThanOrEqual(8, DEMO_CONTENT_VERSION, 'ukázka se po nasazení založí znovu');
+        $this->assertGreaterThanOrEqual(15, DEMO_CONTENT_VERSION, 'ukázka se po nasazení založí znovu');
     }
 }
