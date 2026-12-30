@@ -26,7 +26,7 @@ $kTiles = [
     'jazyky' => ['Pět jazyků', '', '<strong>Dobrý den<br>Good day<br>Добрий день<br>Xin chào</strong>'],
     'hlasovani' => ['Hlasování per rollam', '', '<span>Pro</span>' . $kBar(78) . '<span>Proti</span>' . $kBar(14) . ''],
     'ai' => ['AI napíše oznámení', 'is-w is-x is-dark', '<strong>„Zítra 8 až 12 nepoteče voda, vchod A.“</strong><span>Z jedné věty je hotová zpráva pro sousedy. Odešlete ji Vy.</span>'],
-    'cinnosti' => ['Úklid s QR kódem', '', '<strong>Schodiště, vchod A</strong><em class="uk-ok">Potvrzeno 8:42</em>'],
+    'cinnosti' => ['Úklid s QR kódem', '', '<strong>Schodiště, vchod&nbsp;A</strong><em class="uk-ok">Potvrzeno 8:42</em>'],
     'ucetnictvi' => ['Účetní deník', 'is-x2', '<b>125 z 125</b><span>plateb zařazeno jako podklad pro účetní</span>'],
 ];
 $kOnly = array_intersect_key($kOnly, $kAll);
