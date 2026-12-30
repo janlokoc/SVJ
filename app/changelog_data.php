@@ -12,6 +12,12 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.4', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Čtyři nové články v Průvodci', 'image' => ['novinky/clanky-funkce.jpg', 'Průvodce: nové články o zdražení dodavatele, papírech domu a účetnictví.'], 'items' => [
+        ['new', 'Do datové schránky přišla zpráva: kdy začíná lhůta, kolik máte času a co dělat, když ji zmeškáte.'],
+        ['new', 'Dodavatel zdražil nebo účtuje víc než ve smlouvě: kdy smí, co s přeplatkem a vzor dopisu.'],
+        ['new', 'Krabice papírů po minulém výboru: co si vypsat, jak dlouho který papír uchovat a co vyhodit.'],
+        ['new', 'Jaké účetnictví musí dům vést, co předávat účetní a na co se jí zeptat.'],
+    ]],
     ['version' => '2026.12.31.2', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Papíry domu: termín revize daný jen měsícem', 'items' => [
         ['fix', 'Když je v revizní zprávě u příští revize jen měsíc a rok, web hlídá tento termín. Dřív ho přehlédl a počítal s obvyklou lhůtou.'],
     ]],
