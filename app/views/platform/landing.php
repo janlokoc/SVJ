@@ -27,7 +27,7 @@ $num = fn(int $n, string $unit) => $n === 0 ? 'bez omezení' : number_format($n,
 $editions = [
     'free' => ['Web domu a zákonné povinnosti výboru.', ['Veřejný web a část pro obyvatele', 'Kokpit výboru, revize, úkoly a zápis ze shromáždění', 'Měsíční informace o spotřebě z odečtů', $num($lim('free', 'users'), 'účtů') . ', ' . $num($lim('free', 'mails'), 'e-mailů měsíčně'), 'AI a další služby z kreditu (1 kredit = 1 Kč)']],
     'standard' => ['Pro výbor, který chce pohodlí.', ['Upozornění do telefonu, autopilot výboru', 'Schůze výboru, smlouvy, opravy a plán oprav', 'Automatické odečty s hlídáním úniku vody', 'Rezervace, skupiny příjemců, naplánované zprávy', 'Aktuality automaticky v 5 jazycích']],
-    'premium' => ['Napojení a peníze.', ['Neomezená hlasování', 'Platby na jednotku s upomínkami, napojení na Fio banku, faktury a výdaje', 'Účetnictví, API, MCP a webhooky']],
+    'premium' => ['Napojení a peníze.', ['Neomezená hlasování', 'Platby na jednotku s upomínkami, napojení na Fio banku, faktury a výdaje', 'Účetnictví, API, MCP a webhooky'], 'Nové funkce na Vaše přání stavíme přednostně.'],
 ];
 $host = $demo ? (string) parse_url(tenant_url($demo, '/'), PHP_URL_HOST) : '';
 $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
@@ -167,7 +167,7 @@ $tiles = [
       <div class="uv-price">
         <h3><?= e(EDITIONS[$ek]) ?></h3>
         <p class="uv-amount"><?= money_czk(edition_price($ek)) ?> <small>ročně<?= bez_dph() ?></small></p>
-        <p><?= e($editions[$ek][0]) ?> <?= e(implode(', ', array_slice($editions[$ek][1], 0, 2))) ?>.</p>
+        <p><?= e($editions[$ek][0]) ?> <?= e(implode(', ', array_slice($editions[$ek][1], 0, 2))) ?>.<?= isset($editions[$ek][2]) ? ' ' . e($editions[$ek][2]) : '' ?></p>
         <?php [$wAmt, $wWho] = session_welcome($ek); echo welcome_price_html(edition_price($ek), $wAmt, $wWho); ?>
         <p class="uv-go"><a class="uv-link" href="<?= url('/cenik') ?>">Podrobné porovnání edic, limity a doplňky</a></p>
       </div>

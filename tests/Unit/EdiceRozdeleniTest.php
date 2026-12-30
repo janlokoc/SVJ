@@ -65,6 +65,27 @@ final class EdiceRozdeleniTest extends TestCase
         $this->assertSame(['sablony', 'Barvy webu a logo'], [$cat['plan'], $cat['name']]);
     }
 
+    /** Nové funkce na přání (rozhodnutí provozovatele 30. 12. 2026): Premium přednostně, užitečné i dalším domům zdarma. */
+    public function testNewFeaturesOnRequestAreAPremiumBenefit(): void
+    {
+        foreach ([false, true] as $edCompact) {
+            $html = (static function () use ($edCompact): string {
+                $edView = 'landing';
+                ob_start();
+                require dirname(__DIR__, 2) . '/app/views/platform/_editions.php';
+                return (string) ob_get_clean();
+            })();
+            $cards = explode('<section class="edition', $html);
+            $this->assertCount(4, $cards);
+            $this->assertStringContainsString('Nové funkce na', $cards[3], 'výhoda je u Premium');
+            $this->assertStringContainsString('přednostně', $cards[3]);
+            $this->assertStringNotContainsString('Nové funkce na', $cards[1] . $cards[2], 'Zdarma a Standard ji neslibují');
+        }
+        $root = dirname(__DIR__, 2) . '/app/views/platform/';
+        $this->assertStringContainsString('Chybí nám na webu funkce. Přidáte ji?', (string) file_get_contents($root . 'pricing.php'));
+        $this->assertStringContainsString('Nové funkce na Vaše přání stavíme přednostně.', (string) file_get_contents($root . 'landing.php'));
+    }
+
     /** Služby z kreditu nesmí být zamčené edicí (pravidlo v CLAUDE.md). */
     public function testCreditServicesAreInEveryEdition(): void
     {
