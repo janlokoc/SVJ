@@ -11,8 +11,6 @@ on:
   schedule:
     - cron: '41 0 * * *'   # 1:41 / 2:41 českého času
   workflow_dispatch:
-  push:   # dočasně: zkušební běh před sloučením
-    branches: [claude/project-thread-6vfj38]
 
 concurrency:
   group: sken
