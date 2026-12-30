@@ -372,6 +372,13 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
     if (function_exists('upo_ready')) {
         seed_demo_posta($pdo, $today, $ins);
     }
+    // Papíry domu: pět přečtených papírů čeká na potvrzení (na ukázce se AI nevolá a nic se neukládá).
+    if (function_exists('pap_ready')) {
+        pap_ready($pdo);
+        foreach (pap_demo_docs() as $d) {
+            $ins('pap_docs', ['files' => '', 'state' => 'navrh', 'data' => json_encode($d, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), 'result' => '', 'created_at' => $today . ' 09:00:00', 'decided_at' => '']);
+        }
+    }
     // Fond oprav a plán oprav na dalších 10 let.
     if (function_exists('modf_ready')) {
         modf_ready($pdo);

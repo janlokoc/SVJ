@@ -2426,7 +2426,7 @@ function demo_refresh(): void
  * Verze ukázkového obsahu. Zvyšte ji při každé změně toho, co ukázka obsahuje (nové části webu, nová ukázková data):
  * ukázka založená starší verzí se pak sama založí znovu, aby v ní nic nechybělo.
  */
-const DEMO_CONTENT_VERSION = 14;   // 14 = proběhlé shromáždění pro průvodce ukázkou, 13 = velká oprava s anketou a postupem pro obyvatele (12/2026)
+const DEMO_CONTENT_VERSION = 15;   // 15 = papíry domu, hlídač přeplatků a úřední pošta, 14 = proběhlé shromáždění pro průvodce ukázkou, 13 = velká oprava s anketou a postupem pro obyvatele (12/2026)
 
 /** Ukázka vznikla ze staršího obsahu, než jaký web umí teď? Pak ji hned obnoví. */
 function demo_update_content(): void

@@ -228,9 +228,7 @@ final class PapiryTest extends TestCase
 
     public function testDemoPapersCoverAllTargets(): void
     {
-        self::assertSame(5, pap_demo_fill());
-        self::assertSame(0, pap_demo_fill());
-        $t = array_map(fn($d) => pap_form($d['data'])['target'], pap_docs('navrh'));
+        $t = array_map(fn($d) => pap_form($d)['target'], pap_demo_docs());
         self::assertSame(['smlouva', 'smlouva', 'revize', 'dokument', 'vybor'], $t);
     }
 }

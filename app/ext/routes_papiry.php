@@ -85,15 +85,6 @@ $route('POST', '/admin/papiry/cist', function () use ($papBlocked, $papJson, $pa
     redirect('/admin/papiry');
 });
 
-$route('POST', '/admin/papiry/ukazka', function () {
-    require_admin();
-    if (!aif_demo()) {
-        not_found();
-    }
-    pap_demo_fill();
-    redirect('/admin/papiry');
-});
-
 $route('POST', '/admin/papiry/vse', function () {
     require_admin();
     [$n, $err] = pap_apply_all();

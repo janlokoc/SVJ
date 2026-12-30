@@ -11,11 +11,9 @@ $made = pap_made_counts([...$done, ...$kept]); ?>
     <?= help_link('papiry-domu') ?></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
 
-  <?php if ($can && $demo): if (!$docs): ?>
-  <section class="card"><h2>Vyzkoušejte si to</h2>
-    <p>Na ukázkovém webu se AI nevolá. Připravili jsme pět smyšlených papírů, na kterých uvidíte, co z nich web udělá.</p>
-    <form method="post" action="<?= url('/admin/papiry/ukazka') ?>"><?= csrf_field() ?><button class="btn btn-big" type="submit">Otevřít ukázkovou krabici</button></form></section>
-  <?php endif; elseif ($can): ?>
+  <?php if ($can && $demo): ?>
+  <p class="note">Na ukázkovém webu se AI nevolá. Tyto papíry jsou smyšlené a ukazují, co z nich web připraví.</p>
+  <?php elseif ($can): ?>
   <section class="card" id="nahrat">
     <form method="post" enctype="multipart/form-data" class="form pap-up" action="<?= url('/admin/papiry/nahrat') ?>" data-papiry="<?= url('/admin/papiry/cist') ?>" data-left="<?= (int) $left ?>"><?= csrf_field() ?>
       <label class="pap-drop"><span class="btn btn-big"><?= icon('camera') ?> Vyfotit nebo vybrat papíry</span>
