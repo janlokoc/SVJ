@@ -66,7 +66,7 @@ jobs:
           git checkout --quiet --detach "$SHA"
 
       - name: PHP 8.4
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a   # v2; cizí akce připnutá na přesný commit
         with:
           php-version: '8.4'
           extensions: pdo_sqlite, pdo_mysql, mbstring, gd, intl, sodium

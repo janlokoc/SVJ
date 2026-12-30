@@ -271,6 +271,21 @@ if (preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})/pomale$~', $PATH, $cronKey) && 
     echo slow_log_report(48);
     exit;
 }
+// Denní sken zranitelností (workflow sken.yml, tools/sken): GitHub Actions sem pošle výsledek, ukáže ho konzole (app/ext/sken_lib.php).
+if ($IS_PLATFORM && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})/sken$~', $PATH, $cronKey)) {
+    $ck = (string) (app_config()['cron_key'] ?? '');
+    if ($ck === '' || !hash_equals($ck, $cronKey[1])) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: no-store');
+    if (!sken_receive((string) file_get_contents('php://input', false, null, 0, SKEN_MAX_BYTES + 1))) {
+        http_response_code(400);
+        exit("Neplatný výsledek skenu.\n");
+    }
+    exit("Uloženo.\n");
+}
 if (preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})$~', $PATH, $cronKey) && ($IS_PLATFORM || !platform_enabled())) {
     $ck = (string) (app_config()['cron_key'] ?? '');
     if ($ck === '' || !hash_equals($ck, $cronKey[1])) {

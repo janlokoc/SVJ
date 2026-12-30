@@ -26,6 +26,7 @@ $op = $s['operator']; ?>
     </div>
   </div>
 </section>
+<?php require __DIR__ . '/../sken/_verejne.php'; ?>
 <section class="lpx-section">
   <div class="wrap">
     <h2>Role podle GDPR</h2>

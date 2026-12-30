@@ -12,6 +12,9 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.3', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Denní sken zranitelností', 'image' => ['novinky/sken.jpg', 'Stránka Bezpečnost a ochrana dat: datum a výsledek posledního skenu.'], 'items' => [
+        ['new', 'Každou noc se program webu, jeho knihovny a nastavení automaticky zkontrolují na známé zranitelnosti. Datum a výsledek posledního skenu najdete na stránce Bezpečnost a ochrana dat.'],
+    ]],
     ['version' => '2026.12.31.2', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Kolik stojí servis výtahu', 'image' => ['novinky/cena-vytahu.jpg', 'Kalkulačka: cena servisu výtahu porovnaná s 30 cenami z veřejných smluv.'], 'items' => [
         ['new', 'Na webu služby si bez registrace porovnáte cenu servisu výtahu se smlouvami obcí, úřadů a škol. U každé ceny je odkaz na smlouvu.'],
     ]],
