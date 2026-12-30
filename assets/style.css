@@ -3634,3 +3634,5 @@ html:has(.tour-bar[data-tour]) * { view-transition-name: none !important; }
 @media (max-width: 700px) {
   .table.udot-zapisy td:not(:first-child) { display: inline-block; width: auto; margin-right: 1.25rem; }
 }
+/* Účetní deník: předpisy a počáteční stavy */
+.ucp-table input { width: 100%; min-width: 6rem; }
