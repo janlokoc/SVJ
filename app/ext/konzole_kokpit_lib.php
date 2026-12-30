@@ -48,6 +48,9 @@ function konzole_kokpit_items(array $o): array
         $it[] = konzole_kokpit_item('provoz', 'must', 'AI, kterou platíte Vy, dosáhla měsíčního stropu',
             'Do konce měsíce se nevolá. Strop ' . ai_op_cap() . ' Kč změníte v Nastavení služby.', '/nastaveni#ai-pojistky');
     }
+    if (($freeAlert = ai_free_alert_today()) !== '') {
+        $it[] = konzole_kokpit_item('provoz', 'must', 'Neobvyklé čerpání bezplatného čtení', $freeAlert . ' Zkontrolujte nejnovější weby.', '/');
+    }
     if ($c['claimed'] > 0) {
         $it[] = konzole_kokpit_item('obchod', 'must', $n($c['claimed'], 'platba čeká', 'platby čekají', 'plateb čeká') . ' na potvrzení',
             'Dům nahlásil, že zaplatil. Po potvrzení se mu prodlouží předplatné nebo připíše kredit.', '/platby');

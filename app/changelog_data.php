@@ -12,6 +12,13 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.3', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Snazší začátek pro nový výbor', 'image' => ['novinky/papiry-zdarma.jpg', 'Papíry domu: prvních 20 stránek přečte AI zdarma.'], 'items' => [
+        ['new', 'Prvních 20 stránek starých papírů přečte AI Vašemu domu zdarma. Vyfotíte smlouvy a revize a web z nich navrhne, co má hlídat.'],
+        ['new', 'Tísňová čísla vložíte do Kontaktů jedním klepnutím.'],
+        ['new', 'Účet u jiné banky než Fio založíte rovnou nahráním výpisu. Účetní deník najdete v menu u Faktur a výdajů.'],
+        ['fix', 'Průvodce spuštěním na telefonu pokračuje dál, i když jednotky založíte až na počítači.'],
+        ['fix', 'Lišta průvodce už nezůstává na stránkách, které s daným krokem nesouvisí.'],
+    ]],
     ['version' => '2026.12.31.2', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Kolik stojí servis výtahu', 'image' => ['novinky/cena-vytahu.jpg', 'Kalkulačka: cena servisu výtahu porovnaná s 30 cenami z veřejných smluv.'], 'items' => [
         ['new', 'Na webu služby si bez registrace porovnáte cenu servisu výtahu se smlouvami obcí, úřadů a škol. U každé ceny je odkaz na smlouvu.'],
     ]],

@@ -125,6 +125,13 @@ function prep_request(array $s, array $in, string $edition = ''): string
     return $slug;
 }
 
+/** Tísňová čísla a pohotovost plynu na stránku Kontakty (příprava webu i tlačítko ve Spuštění webu). */
+function contacts_add_emergency(PDO $pdo): void
+{
+    foreach (PREP_EMERGENCY as $i => [$role, $phone]) {
+        $pdo->prepare("INSERT INTO contacts (grp, role, name, phone, email, note, sort) VALUES ('havarie',?,'',?,'','',?)")->execute([$role, $phone, $i + 1]);
+    }
+}
 /** Automatická část přípravy: výbor z ARES na stránku Kontakty, havarijní čísla, úvodní aktualita. Opakované spuštění nic nezdvojí. */
 function prep_auto(string $slug, array $officers): void
 {
@@ -137,9 +144,7 @@ function prep_auto(string $slug, array $officers): void
         }
     }
     if (!$has('havarie')) {
-        foreach (PREP_EMERGENCY as $i => [$role, $phone]) {
-            $pdo->prepare("INSERT INTO contacts (grp, role, name, phone, email, note, sort) VALUES ('havarie',?,'',?,'','',?)")->execute([$role, $phone, $i + 1]);
-        }
+        contacts_add_emergency($pdo);
     }
     $name = (string) (tenant_row($slug)['name'] ?? '');
     $pdo->prepare("UPDATE posts SET body = ? WHERE title = 'Vítejte na novém webu' AND pinned = 1")->execute(['Vítejte na webu ' . $name . '. Výbor tu bude zveřejňovat oznámení, '

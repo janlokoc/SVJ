@@ -10,7 +10,7 @@ $uploadCard = function () use ($active) { ?>
     <?php $stmtAcc = array_filter($active, fn($a) => ($a['provider'] ?? '') === 'vypis'); if ($stmtAcc): ?><p class="hint">Výpis k účtu <?= e(implode(', ', array_column($stmtAcc, 'name'))) ?> nahrajte přímo u účtu nahoře (Nahrát výpis) – web z něj vezme i zůstatek a odchozí platby.</p><?php endif ?>
     <form method="post" action="<?= url('/admin/platby') ?>" enctype="multipart/form-data" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="bank_upload">
       <label>Soubor výpisu <input type="file" name="statement" accept=".xml,.gpc,.abo,.csv,.txt" required></label>
-      <p class="hint">Výpis ve formátu XML camt.053, GPC/ABO nebo CSV se sloupci Datum, Částka/Objem a VS. Z výpisu se berou jen příchozí platby v korunách. Stejnou platbu můžete nahrát i víckrát – podruhé se přeskočí. <a href="<?= asset(BANK_SAMPLE) ?>" download>Vzorový výpis CSV</a></p>
+      <p class="hint">Výpis ve formátu XML camt.053, GPC/ABO nebo CSV se sloupci Datum, Částka/Objem a VS. Z výpisu se tady berou jen příchozí platby v korunách. Pro faktury a účetní deník, kde jsou potřeba i odchozí, použijte <a href="#jina-banka">Účet u jiné banky</a>. Stejnou platbu můžete nahrát i víckrát – podruhé se přeskočí. <a href="<?= asset(BANK_SAMPLE) ?>" download>Vzorový výpis CSV</a></p>
       <div class="actions"><button class="btn" type="submit">Načíst výpis</button></div></form>
   </section>
 <?php }; ?>
@@ -70,14 +70,15 @@ $uploadCard = function () use ($active) { ?>
   <?php $uploadCard(); ?>
   <?php endif ?>
 
-  <form method="post" class="card form" id="jina-banka" action="<?= url('/admin/banka') ?>"><?= csrf_field() ?><input type="hidden" name="action" value="stmt_add">
+  <form method="post" class="card form" id="jina-banka" action="<?= url('/admin/banka') ?>" enctype="multipart/form-data"><?= csrf_field() ?><input type="hidden" name="action" value="stmt_add">
     <h2>Účet u jiné banky</h2>
-    <p>Máte účet u jiné banky než Fio? Založte ho tu a nahrávejte do něj výpis z internetového bankovnictví – třeba jednou za měsíc. Web z něj vezme příchozí i odchozí platby a zůstatek, spáruje zálohy s jednotkami a výdaje s fakturami a zahrne účet do hospodaření za rok. <?= help_link('ucet-jine-banky', 'Návod se snímky') ?></p>
+    <p>Máte účet u jiné banky než Fio? Založte ho tu rovnou z výpisu z internetového bankovnictví a další výpis nahrajte třeba jednou za měsíc. Web z něj vezme příchozí i odchozí platby a zůstatek, spáruje zálohy s jednotkami a výdaje s fakturami a zahrne účet do hospodaření za rok. <?= help_link('ucet-jine-banky', 'Návod se snímky') ?></p>
     <div class="form-row">
       <label>Název <input type="text" name="name" maxlength="100" placeholder="např. Fond oprav – Česká spořitelna"></label>
       <label>Účet slouží jako <select name="kind"><?php foreach (FIO_KINDS as $k => $label): ?><option value="<?= $k ?>"><?= e($label) ?></option><?php endforeach ?></select></label>
     </div>
-    <p class="hint">Formáty výpisu: <strong>CAMT.053</strong> (XML), <strong>MT940</strong>, <strong>GPC/ABO</strong> nebo <strong>CSV</strong> se sloupci Datum, Částka a VS. V bankovnictví ho najdete obvykle u výpisů nebo exportu pro účetnictví. Stejné pohyby se při opakovaném nahrání nezdvojí.
+    <label>Soubor výpisu <input type="file" name="statement" accept=".xml,.sta,.mt940,.txt,.gpc,.abo,.csv"></label>
+    <p class="hint">Výpis můžete nahrát i později u založeného účtu. Formáty: <strong>CAMT.053</strong> (XML), <strong>MT940</strong>, <strong>GPC/ABO</strong> nebo <strong>CSV</strong> se sloupci Datum, Částka a VS. V bankovnictví ho najdete obvykle u výpisů nebo exportu pro účetnictví. Stejné pohyby se při opakovaném nahrání nezdvojí.
       Přímé napojení dalších bank (<?= e(implode(', ', array_column(BANK_API_PLANNED, 0))) ?>) připravujeme – bez poplatků za jednotlivé platby.</p>
     <div class="actions"><button class="btn btn-ghost" type="submit">Založit účet z výpisu</button></div>
   </form>

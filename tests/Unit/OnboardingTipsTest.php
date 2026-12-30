@@ -251,4 +251,20 @@ final class OnboardingTipsTest extends TestCase
         }
         $this->assertArrayHasKey('ankety', $tips, 'ankety jsou od 12/2026 i v edici Zdarma');
     }
+
+    /** 12/2026: kdo na začátku odpoví „od nuly“ a web spustí, nesmí v Co je potřeba znovu číst „Obsah ze starého webu“ a „Dát vědět sousedům“. */
+    public function testStepsRespectAnswersFromLaunch(): void
+    {
+        $old = [setting('start_from'), setting('launched_at')];
+        start_setting('start_from', 'nula');
+        start_setting('launched_at', '2026-12-30 10:00:00');
+        try {
+            $steps = onboarding_steps();
+            $this->assertArrayNotHasKey('prevod', $steps);
+            $this->assertStringContainsString("setting('launched_at') !== ''", (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_onboarding.php'));
+        } finally {
+            start_setting('start_from', $old[0]);
+            start_setting('launched_at', $old[1]);
+        }
+    }
 }
