@@ -293,8 +293,8 @@ const BETA_FEATURES = [
     'dopisy' => ['Dopisy poštou vlastníkům bez e-mailu', '/admin/dopisy', '', 'off'],   // DopisOnline České pošty, placené z kreditu
     // 4. položka = výchozí stav, dokud ho provozovatel v konzoli nezmění (jinak vypnuto).
     'ai-faktury' => ['AI vytěžování faktur (Výdaje)', '/admin/vydaje/nova', '', 'beta'],
-    // Vypnuto, dokud smlouva o zpracování (PLATFORM_DPA) neuvádí předání textu odchozích plateb AI; deník sám funguje i bez ní.
-    'ai-denik' => ['AI návrh druhu plateb (Účetní deník)', '/admin/vydaje/denik', '', 'off'],
+    // Domu začne fungovat, až začne platit oznámená změna smlouvy o zpracování (beta_ready → dpaz_active); deník sám funguje i bez AI.
+    'ai-denik' => ['AI návrh druhu plateb (Účetní deník)', '/admin/vydaje/denik', '', 'beta'],
 ];
 const BETA_STAGES = ['off' => 'vypnuto', 'beta' => 'beta – jen Premium', 'on' => 'spuštěno'];
 
@@ -332,6 +332,7 @@ function beta_ready(string $key): bool
         'sso' => function_exists('sso_configured') && sso_configured() !== [],
         'bankid' => function_exists('bankid_config') && bankid_config() !== null,
         'dopisy' => function_exists('dopis_service_ready') && dopis_service_ready(),
+        'ai-denik' => function_exists('dpaz_active') && dpaz_active(),
         default => true,
     };
 }

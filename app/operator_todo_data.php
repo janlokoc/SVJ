@@ -9,6 +9,13 @@ declare(strict_types=1);
  * Údaje: key => [název, k čemu, kroky (pole vět), řádek do config.php ('' = nic), náklady, beta klíč ('' = bez bety), návratová adresa ('' = žádná)].
  */
 return [
+    'smlouva-ai' => ['Oznámit domům změnu smlouvy kvůli AI', 'AI v účetním deníku bude číst název příjemce a text odchozích plateb. Smlouva o zpracování slibuje oznámit takovou změnu domům 30 dní předem. Dokud to neuděláte, AI v deníku neběží; deník sám funguje dál.', [
+        'V konzoli otevřete Provoz → Nastavení služby → Obchodní podmínky a klikněte na „Změna smlouvy kvůli AI“, nebo použijte odkaz výše.',
+        'Přečtěte si, co se do smlouvy doplní, a e-mail pro domy.',
+        'Klikněte na „Odeslat oznámení“. E-mail dostanou správci všech zapnutých webů kromě ukázkových.',
+        'Když některým domům nedorazí, stránka je vypíše. Opravte adresu správce a klikněte na „Poslat zbývajícím“.',
+        'Za 30 dní se smlouva doplní a AI se domům v Premium zapne sama. Nic dalšího dělat nemusíte.',
+    ], '', 'zdarma', '', ''],
     'kompas' => ['Kompas: zapnout a rozeslat pozvánku', 'Vedlejší projekt – trénink na přijímačky (rodič a děti) na skryté adrese /kompas. Dokud ho nezapnete, jeho adresy odpovídají „stránka nenalezena“ a nikdo se nezaregistruje.', [
         'V konzoli otevřete Vedlejší projekty → Kompas.',
         'Klikněte na „Zapnout a vytvořit odkaz s pozvánkou“. Stránka ukáže odkaz – jen přes něj se dá založit účet rodiče.',
