@@ -14,6 +14,7 @@ const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi
  * (hlídá OperatorTodoTest).
  */
 const OPERATOR_TODO_ADDED = [
+    'podklad-ucetni' => '2026-12-30 23:05',
     'smlouva-ai' => '2026-12-30 21:55', 'datova-schranka' => '2026-12-30 22:00',
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
     'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13', 'ocr' => '2026-12-01 21:33',
@@ -48,6 +49,9 @@ function operator_todo(): array
             $missing = !in_array($prov, ['gosms', 'bulkgate'], true)
                 ? 'V konzoli → SMS ještě není vybraná brána (teď „Jen záznam“ – nic se neodešle). Vyberte GoSMS nebo BulkGate.'
                 : ($miss ? 'V config.php chybí pro ' . (SMS_PROVIDERS[$prov] ?? $prov) . ': ' . implode(', ', $miss) : '');
+        } elseif ($key === 'podklad-ucetni') {
+            $ready = pset('udot_done_at') !== '';
+            $missing = $ready ? '' : (udot_code() === '' ? 'Odkaz pro účetní ještě není vytvořený.' : 'Účetní zatím odpovědi neodeslala.');
         } elseif ($key === 'smlouva-ai') {
             $ready = dpaz_from() !== '' && !dpaz_waiting();
             $missing = $ready ? '' : (dpaz_from() === '' ? 'Oznámení domům ještě neodešlo.' : 'Některým domům oznámení neodešlo.');
