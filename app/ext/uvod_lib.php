@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 /** Datum, ke kterému jsme lhůty na úvodní stránce porovnali se zněním předpisů. */
 const LANDING_DUTIES_VERIFIED = '2026-12-12';
+const KOLAZ_OVERENO = '2026-12-30';   // kdy jsme naposledy prošli veřejné popisy jiných služeb pro SVJ (koláž funkcí na úvodu, _kolaz.php)
 
 /** Lhůty: [co, lhůta, předpis, co s tím dělá web, článek průvodce]. */
 const LANDING_DUTIES = [

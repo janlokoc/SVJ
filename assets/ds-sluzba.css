@@ -76,7 +76,7 @@
 .uv-sec { padding-block: clamp(4.75rem, 2.4rem + 7.4vw, 7.5rem); }
 .uv-grey { background: var(--bg); }
 .uv-dark { background: var(--uv-black); color: var(--uv-on-black); }
-.uv h1 { font-size: clamp(2.875rem, 8.8vw, 6rem); line-height: 1.02; letter-spacing: -.04em; }
+.uv h1 { font-size: clamp(2.875rem, 8.8vw, 5.375rem); line-height: 1.02; letter-spacing: -.04em; }
 .uv h1 span { display: block; color: var(--uv-quiet); }
 @media (max-width: 560px) { .uv-hero h1 { font-size: 2.5rem; } }   /* delší nadpis úvodu: čtyři řádky, pole pro dům zůstane na první obrazovce */
 .uv-sec h2 { max-width: 18ch; margin-inline: auto; text-align: center; font-size: clamp(2.125rem, 5.6vw, 4rem); line-height: 1.06; letter-spacing: -.035em; }
@@ -104,7 +104,7 @@
 @media (prefers-reduced-motion: no-preference) { .uv-btn { transition: background-color .15s; } }
 
 /* úvod */
-.uv-hero { padding-top: clamp(3.75rem, 1.5rem + 6vw, 5.75rem); text-align: center; overflow: hidden; background: linear-gradient(var(--surface) 58%, var(--bg)); }
+.uv-hero { padding-top: clamp(3rem, 1.5rem + 3vw, 4rem); text-align: center; overflow: hidden; background: linear-gradient(var(--surface) 58%, var(--bg)); }
 .uv-lead { max-width: 47.5rem; margin: 1.5rem auto 0; font-size: clamp(1.1875rem, 2.3vw, 1.625rem); line-height: 1.3; letter-spacing: -.01em; color: var(--muted); text-wrap: balance; }
 .uv-try { max-width: 36rem; margin: 2.25rem auto 0; }
 .uv-try label { display: block; margin: 0 0 .7rem; font-size: .9375rem; color: var(--muted); }
@@ -247,6 +247,63 @@
 .uv-faq .lp-faq[open] summary::after { content: "–"; }
 .uv-faq .lp-faq summary:hover { color: inherit; }
 .uv-faq .lp-faq p { max-width: 62ch; margin-top: .65rem; color: var(--muted); }
+
+/* koláž funkcí (_kolaz.php): dvě velké dlaždice, mozaika ukázek a výčet všech ostatních */
+.uk { padding-top: clamp(3rem, 1.5rem + 4vw, 5rem); }
+.uk-in { width: min(1120px, 100% - 44px); margin-inline: auto; }
+.uk h2 { max-width: none; }
+.uk a { color: inherit; text-decoration: none; }
+.uk .uv-fine a { text-decoration: underline; }
+.uk-only { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
+.uk .uk-big { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; min-height: 27rem; padding: 2.5rem 2.25rem 0; overflow: hidden; border-radius: var(--radius-lg, 28px); background: var(--primary); color: var(--on-primary); }
+.uk-big-text { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 2.25rem; }
+.uk-big small { padding: .3rem .8rem; border-radius: 999px; background: var(--on-primary); color: var(--primary); font-size: .8125rem; font-weight: 600; }
+.uk-big strong { margin-top: 1.1rem; font-size: 1.0625rem; font-weight: 600; }
+.uk-big b { margin-top: .35rem; font-size: clamp(1.625rem, 2.5vw, 2.125rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 600; text-wrap: balance; }
+.uk-big-text > span { margin-top: .9rem; }
+.uk-phone { position: relative; min-height: 20rem; }
+.uk-phone img { position: absolute; top: 0; left: 50%; width: 100%; max-width: 270px; height: auto; transform: translateX(-50%); border: 7px solid var(--uv-device); border-bottom: 0; border-radius: 32px 32px 0 0; }
+.uk-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(11.5rem, auto); gap: 1rem; margin-top: 1rem; }
+.uk .uk-tile { display: flex; flex-direction: column; min-width: 0; padding: 1.25rem 1.25rem 1.15rem; border-radius: 22px; background: var(--surface); }
+.uk .uk-tile.is-w { grid-column: span 2; }
+.uk .uk-tile.is-x { grid-column: span 3; }
+.uk .uk-tile.is-x2 { grid-column: span 2; }
+.uk .uk-tile.is-dark { background: var(--uv-card); color: var(--uv-on-black); }
+.uk-tile h3 { font-size: 1.0625rem; line-height: 1.2; letter-spacing: -.01em; }
+.uk-body { display: grid; gap: .3rem; justify-items: start; margin-top: auto; padding-top: 1rem; font-size: .9375rem; line-height: 1.35; }
+.uk-body b { font-size: 1.4375rem; line-height: 1.05; font-weight: 600; letter-spacing: -.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.uk-tile.is-w .uk-body b { font-size: 2.75rem; }
+.uk-body span { color: var(--muted); }
+.uk-tile.is-dark .uk-body span { color: var(--uv-on-black-muted); }
+.uk-body strong { font-weight: 600; }
+.uk-body em { margin-top: .2rem; padding: .2rem .7rem; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: .8125rem; font-style: normal; font-weight: 600; }
+.uk-body em.uk-ok { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); color: var(--ink); }
+.uk-bar { display: block; width: 100%; height: 9px; border-radius: 9px; fill: color-mix(in srgb, var(--ink) 10%, transparent); }
+.uk-bar rect:last-child { fill: var(--primary); }
+.uk-chart { display: block; width: 100%; height: auto; fill: color-mix(in srgb, var(--primary) 35%, var(--surface)); }
+.uk-chart rect:last-child { fill: var(--primary); }
+.uk-body ul { list-style: none; display: grid; width: 100%; }
+.uk-body li { display: flex; justify-content: space-between; gap: 1rem; padding: .38rem 0; border-top: 1px solid var(--line); }
+.uk-rest { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.75rem; }
+.uk-rest a { display: block; padding: .5rem .95rem; border-radius: 999px; background: var(--surface); font-size: .9375rem; line-height: 1.3; }
+.uk a:is(.uk-tile, .uk-big):hover h3, .uk-rest a:hover { text-decoration: underline; }
+.uk .uv-link { color: var(--primary); }
+.uk-all { margin-top: 1.5rem; }
+@media (max-width: 1000px) { .uk-only { grid-template-columns: minmax(0, 1fr); } .uk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .uk .uk-tile.is-x { grid-column: span 2; } .uk .uk-tile.is-x2 { grid-column: auto; } }
+@media (max-width: 760px) {
+  .uk-in { width: calc(100% - 32px); }
+  .uk-only { gap: .75rem; margin-top: 2rem; }
+  .uk .uk-big { display: block; min-height: 0; padding: 1.75rem 1.5rem 0; border-radius: 22px; }
+  .uk-big-text { padding-bottom: 1.5rem; }
+  .uk-phone { display: block; min-height: 0; height: 270px; }
+  .uk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(9.5rem, auto); gap: .75rem; margin-top: .75rem; }
+  .uk .uk-tile { padding: 1rem; border-radius: 18px; }
+  .uk-body b { font-size: 1.3125rem; }
+  .uk-tile.is-w .uk-body b { font-size: 2.25rem; }
+  .uk-rest { gap: .4rem; }
+  .uk-rest a { padding: .45rem .75rem; font-size: .8125rem; }
+  .uk-rest li:nth-child(n+21) { display: none; }   /* zbytek je na stránce s funkcemi, odkaz je hned pod výčtem */
+}
 
 /* černý závěr */
 .uv-end { text-align: center; }

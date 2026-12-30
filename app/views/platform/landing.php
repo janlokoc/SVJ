@@ -54,9 +54,7 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
     <?php require __DIR__ . '/_house_preview.php'; ?>
     <?php if ($refNote = referral_note()): ?><p class="lp-ref-banner" role="status"><?= $refNote ?></p><?php endif ?>
     <?php else: ?><p class="uv-tiny">Nová společenství teď zakládáme po domluvě<?= pset('contact_email') !== '' ? ', napište na ' . e(pset('contact_email')) : '' ?>.</p><?php endif ?>
-    <?php if (promo_video_ready('zalozeni')): /* Hlavní obraz úvodu (rozhodnutí provozovatele 23. 12. 2026): video o založení webu místo okna s Přehledem. */ ?>
-    <div class="uv-video uv-video-hero"><?php $videoName = 'zalozeni'; $videoLazy = true; include __DIR__ . '/_video.php'; ?></div>
-    <?php else: /* Bez videa: kokpit výboru v rámečku okna prohlížeče. Snímek pořizuje tools/napoveda/overit.js. */ ?>
+    <?php if (!promo_video_ready('zalozeni')): /* Bez videa: kokpit výboru v rámečku okna prohlížeče. Snímek pořizuje tools/napoveda/overit.js. */ ?>
     <div class="uv-win uv-hero-shot">
       <div class="uv-win-bar" aria-hidden="true"><i></i><i></i><i></i><?php if ($host !== ''): ?><span><?= e($host) ?></span><?php endif ?></div>
       <?= $anim('prehled', 'administrace.jpg', 'Přehled v administraci: stav domu v číslech – otevřené závady, fond oprav, platby a výdaje za rok', true) ?>
@@ -74,6 +72,8 @@ $cap = fn(string $t) => mb_strtoupper(mb_substr($t, 0, 1)) . mb_substr($t, 1);
     <?php endif ?>
   </div>
 </section>
+
+<?php require __DIR__ . '/_kolaz.php'; ?>
 
 <?php /* Situace z domu jsou hned pod úvodem, povinnosti až za nimi (rozhodnutí provozovatele 24. 12. 2026).
    Co web umí v dlaždicích (maketa 12/2026): dvě široké se snímkem z počítače, dvě úzké se snímkem telefonu a tmavá dlaždice AI.
@@ -138,6 +138,9 @@ $tiles = [
 <section class="uv-sec uv-grey" id="zacatek">
   <div class="uv-in">
     <h2>Založení zabere pár minut</h2>
+    <?php if (promo_video_ready('zalozeni')): /* Video o založení je od koláže funkcí (12/2026) tady, u kroků, které ukazuje. */ ?>
+    <div class="uv-video"><?php $videoName = 'zalozeni'; $videoLazy = true; include __DIR__ . '/_video.php'; ?></div>
+    <?php endif ?>
     <ol class="uv-steps">
       <li><h3>Najdete své SVJ</h3><p>Zadáte IČO nebo ulici a obec. Název, sídlo a výbor načteme z veřejného rejstříku.</p></li>
       <li><h3>Web hned běží</h3><p>Nic se neinstaluje. Jednotky, vlastníky a podíly načtete z katastru najednou.</p></li>
