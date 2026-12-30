@@ -226,4 +226,18 @@ final class KopieZalohTest extends TestCase
         $z->close();
         $this->assertGreaterThan(0, kopie_state()['excluded']);
     }
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testLeavesOutRemovedHousesAndSharedMail(): void
+    {
+        $leave = kopie_leave([]);
+        $this->assertFalse($leave('tenants/' . TENANT . '/a.sqlite'));
+        $this->assertTrue($leave('tenants/zruseny-dum/a.sqlite'), 'složka po zrušeném webu');
+        $this->assertFalse($leave('inbound/inbound-1.sqlite'));
+        $this->assertFalse($leave('config.php'));
+        $leave = kopie_leave([TENANT]);
+        $this->assertTrue($leave('tenants/' . TENANT . '/a.sqlite'));
+        $this->assertTrue($leave('inbound/inbound-1.sqlite'), 'schránka je společná všem domům');
+        $this->assertFalse($leave('config.php'));
+    }
 }

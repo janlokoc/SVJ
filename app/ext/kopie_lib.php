@@ -191,6 +191,15 @@ function kopie_excluded(): array
         return $from === '' || $from > date('Y-m-d');
     }));
 }
+/**
+ * Co se do kopie nedá: složky domů kromě těch, kterým změna platí (i zbytek po zrušeném webu, který v tabulce není),
+ * a dokud některý dům chybí, také společná schránka došlých e-mailů. Dostane cestu od storage/.
+ */
+function kopie_leave(array $skip): callable
+{
+    $ok = array_diff(array_map(strval(...), pq('SELECT slug FROM tenants')->fetchAll(PDO::FETCH_COLUMN)), $skip);
+    return fn(string $rel): bool => preg_match('~^tenants/([^/]+)/~', $rel, $m) ? !in_array($m[1], $ok, true) : ($skip && str_starts_with($rel, 'inbound/'));
+}
 /** Může se kopie dělat? Úložiště je nastavené a oznámená změna smlouvy už platí. */
 function kopie_on(): bool
 {
@@ -236,7 +245,7 @@ function kopie_step(float $seconds = KOPIE_SECONDS): string
                 return 'hotovo';
             }
             $skip = kopie_excluded();
-            $zip = backup_build(fn(string $rel) => (bool) preg_match('~^tenants/([^/]+)/~', $rel, $m) && in_array($m[1], $skip, true));
+            $zip = backup_build(kopie_leave($skip));
             $file = $dir . '/kopie-' . bin2hex(random_bytes(6)) . '.age';
             try {
                 age_encrypt_file($zip, $file, $c['age']);
