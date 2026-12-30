@@ -14,6 +14,7 @@ const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi
  * (hlídá OperatorTodoTest).
  */
 const OPERATOR_TODO_ADDED = [
+    'zkouska-zaloh' => '2026-12-31 00:10',
     'podklad-ucetni' => '2026-12-30 23:05',
     'smlouva-ai' => '2026-12-30 21:55', 'datova-schranka' => '2026-12-30 22:00',
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
@@ -55,6 +56,10 @@ function operator_todo(): array
         } elseif ($key === 'smlouva-ai') {
             $ready = dpaz_from() !== '' && !dpaz_waiting();
             $missing = $ready ? '' : (dpaz_from() === '' ? 'Oznámení domům ještě neodešlo.' : 'Některým domům oznámení neodešlo.');
+        } elseif ($key === 'zkouska-zaloh') {
+            $z = zalohy_state();
+            $ready = $z !== null && zalohy_ok($z);
+            $missing = $ready ? '' : ($z === null ? 'Záloha hostingu ještě nebyla zkontrolovaná.' : ($z['found'] ? 'Poslední kontrola našla nedostatky.' : 'Při poslední kontrole nebyla záloha připojená.'));
         } elseif ($key === 'dopisy') {
             $ready = dopis_configured();
             $missing = $ready ? '' : 'V config.php chybí část dopisonline (user, password).';

@@ -46,6 +46,7 @@ const CONSOLE_AREAS = [
         ['/nastaveni', 'Nastavení služby', [], '', ''],
         ['/ucet', 'Můj účet a správci', [], '', ''],
         ['/misto', 'Místo na hostingu', [], '', ''],
+        ['/zalohy', 'Kontrola záloh', [], '', ''],
         ['/pomale', 'Pomalé požadavky', [], '', ''],
         ['/zaznamy', 'Záznamy', [], '', ''],
     ]],
