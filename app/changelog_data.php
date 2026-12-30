@@ -12,18 +12,18 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.31.2', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Čtyři nové články v Průvodci', 'image' => ['novinky/clanky-funkce.jpg', 'Průvodce: nové články o zdražení dodavatele, papírech domu a účetnictví.'], 'items' => [
-        ['new', 'Do datové schránky přišla zpráva: kdy začíná lhůta, kolik máte času a co dělat, když ji zmeškáte.'],
-        ['new', 'Dodavatel zdražil nebo účtuje víc než ve smlouvě: kdy smí, co s přeplatkem a vzor dopisu.'],
-        ['new', 'Krabice papírů po minulém výboru: co si vypsat, jak dlouho který papír uchovat a co vyhodit.'],
-        ['new', 'Jaké účetnictví musí dům vést, co předávat účetní a na co se jí zeptat.'],
-    ]],
     ['version' => '2026.12.31.1', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
         ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
         ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
         ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
+    ]],
+    ['version' => '2026.12.30.13', 'date' => '2026-12-30', 'title' => 'Čtyři nové články v Průvodci', 'image' => ['novinky/clanky-funkce.jpg', 'Průvodce: nové články o zdražení dodavatele, papírech domu a účetnictví.'], 'items' => [
+        ['new', 'Do datové schránky přišla zpráva: kdy začíná lhůta, kolik máte času a co dělat, když ji zmeškáte.'],
+        ['new', 'Dodavatel zdražil nebo účtuje víc než ve smlouvě: kdy smí, co s přeplatkem a vzor dopisu.'],
+        ['new', 'Krabice papírů po minulém výboru: co si vypsat, jak dlouho který papír uchovat a co vyhodit.'],
+        ['new', 'Jaké účetnictví musí dům vést, co předávat účetní a na co se jí zeptat.'],
     ]],
     ['version' => '2026.12.30.12', 'date' => '2026-12-30', 'title' => 'AI v účetním deníku', 'image' => ['novinky/denik-ai.jpg', 'Účetní deník: souhlas s tím, že AI smí číst text plateb.'], 'items' => [
         ['new', 'Platby, které web v účetním deníku nepozná, umí navrhnout AI. Výbor nejdřív odsouhlasí doplnění smlouvy o zpracování údajů, jinak se AI zapne 30 dní po našem oznámení.'],
