@@ -15,7 +15,11 @@ const SIGNUP_ERRORS = [
     'ico-existuje' => 'Pro IČO už web existuje', 'jmeno-email' => 'Chybí jméno nebo platný e-mail', 'heslo' => 'Slabé heslo',
     'podminky' => 'Nesouhlas s podmínkami', 'limit' => 'Limit 3 weby za den z jedné adresy', 'robot' => 'Zachycený robot',
 ];
-const SIGNUP_DEMO_ROLES = ['host' => 'jako návštěvník', 'resident' => 'jako obyvatel', 'admin' => 'jako výbor'];
+const SIGNUP_DEMO_ROLES = ['host' => 'jako návštěvník', 'resident' => 'jako obyvatel', 'tenant' => 'jako nájemník', 'admin' => 'jako výbor'];
+/** Předpona počítadel ukázky. Dřívější „ukazka:“ počítal server i robotům a našim zkouškám, proto se do součtů nebere (návrh #62). */
+const SIGNUP_DEMO_KIND = 'demo:';
+/** Od kterého dne jsou čísla ukázky jen od lidí. */
+const SIGNUP_DEMO_SINCE = '2026-12-30';
 /** Průvodce shromážděním v ukázce: začátek a poslední krok. Do součtu vstupů se nepočítá (vstup už je započítaný). */
 const SIGNUP_DEMO_TOUR = ['pruvodce' => 'začali průvodce shromážděním', 'pruvodce-konec' => 'došli až k zápisu'];
 /**
@@ -42,7 +46,7 @@ function signup_stats_schema(): void
     }
 }
 
-/** Přičte jedničku k počítadlu (např. „chyba:heslo“, „ukazka:admin“, „proc:vybor“). Selhání nesmí shodit stránku. */
+/** Přičte jedničku k počítadlu (např. „chyba:heslo“, „demo:admin“, „proc:vybor“). Selhání nesmí shodit stránku. */
 function signup_stat(string $kind, ?string $day = null): void
 {
     try {
@@ -177,9 +181,9 @@ function signup_stats_summary(int $days = 30): array
         uasort($out, fn($a, $b) => $b['n'] <=> $a['n']);
         return $out;
     };
-    $demo = $pick('ukazka:', SIGNUP_DEMO_ROLES);
+    $demo = $pick(SIGNUP_DEMO_KIND, SIGNUP_DEMO_ROLES);
     return [
-        'demo' => $demo, 'demo_tour' => $pick('ukazka:', SIGNUP_DEMO_TOUR), 'demo_total' => array_sum(array_column($demo, 'n')),
+        'demo' => $demo, 'demo_tour' => $pick(SIGNUP_DEMO_KIND, SIGNUP_DEMO_TOUR), 'demo_since' => SIGNUP_DEMO_SINCE, 'demo_total' => array_sum(array_column($demo, 'n')),
         'leads' => $n['kontakt'] ?? 0,
         'previews' => $n['nahled'] ?? 0, 'preview_signups' => $n['nahled:registrace'] ?? 0, 'preview_demos' => $n['nahled:ukazka'] ?? 0,
         'offers' => array_map(fn($k, $label) => ['label' => $label, 'clicks' => $n['nabidka:' . $k . ':klik'] ?? 0, 'sites' => $n['nabidka:' . $k . ':web'] ?? 0], array_keys(SIGNUP_OFFERS), SIGNUP_OFFERS),

@@ -55,13 +55,46 @@ function demo_tour_link(int $step): string
     $ev = demo_tour_events();
     return url($ev && isset(DEMO_TOUR[$step]) ? demo_tour_path($step, $ev) . '?ukazka=' . $step : '/ukazka/' . $step);
 }
-/** Počty průchodů pro Statistiky: začátek a konec průvodce, obnovení téže stránky se nepočítá. */
+/**
+ * Vstup do ukázky pro Statistiky (návrh #62). Server si ho jen poznamená do relace návštěvníka; započítá se, až ho ohlásí prohlížeč
+ * člověka (demo_visit_attrs → assets/app.js → POST /navsteva → demo_beacon). Roboti a naše zkoušky se tak nepočítají.
+ * Každá událost jednou za návštěvu, takže obnovení stránky ani přepínání pohledů tam a zpět čísla nezvedá.
+ */
+function demo_count(string $event): void
+{
+    if (!support_mode() && !isset($_SESSION['demo_counts'][$event])) {
+        $_SESSION['demo_counts'][$event] = 0;   // 0 = čeká na ohlášení, 1 = započítáno
+    }
+}
+/** Začátek a konec průvodce. Konec jen u toho, kdo průvodce začal, aby konců nemohlo být víc než začátků. */
 function demo_tour_count(int $step): void
 {
-    $stat = [1 => 'ukazka:pruvodce', 4 => 'ukazka:pruvodce-konec'][$step] ?? '';
-    if ($stat !== '' && (int) ($_SESSION['demo_tour'] ?? 0) !== $step && function_exists('signup_stat')) {
-        signup_stat($stat);
+    if ($step === 1) {
+        demo_count('pruvodce');
+    } elseif ($step === 4 && isset($_SESSION['demo_counts']['pruvodce'])) {
+        demo_count('pruvodce-konec');
     }
+}
+/** Atribut <body> v ukázce, když něco čeká na započítání; jinak ''. */
+function demo_visit_attrs(): string
+{
+    return !empty($GLOBALS['DEMO']) && in_array(0, (array) ($_SESSION['demo_counts'] ?? []), true) ? ' data-visit="' . e(url('/navsteva')) . '" data-visit-csrf="' . csrf_token() . '"' : '';
+}
+/** Hlášení z prohlížeče: započítá, co v relaci čeká. Vrací počet započítaných událostí; robot a návštěva bez relace nezapočítá nic. */
+function demo_beacon(string $ua): int
+{
+    $n = 0;
+    if ($ua === '' || preg_match(VISIT_BOTS, $ua) || support_mode()) {
+        return 0;
+    }
+    foreach ((array) ($_SESSION['demo_counts'] ?? []) as $event => $done) {
+        if (!$done) {
+            signup_stat(SIGNUP_DEMO_KIND . $event);
+            $_SESSION['demo_counts'][$event] = 1;
+            $n++;
+        }
+    }
+    return $n;
 }
 /** Pruh průvodce na stránce $path: [krok, je na své stránce?], nebo null, když průvodce neběží. Krok určuje stránka, aby fungovalo i Zpět v prohlížeči. */
 function demo_tour_now(string $path): ?array

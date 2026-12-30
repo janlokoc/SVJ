@@ -171,6 +171,11 @@ session_set_cookie_params(['lifetime' => 0, 'path' => $BASE . '/', 'httponly' =>
 // (session_lazy_ok, app/lib.php) – robot tak nezaloží soubor relace a stránka smí na pět minut do mezipaměti.
 // Všude jinde, a kdykoli prohlížeč cookie relace poslal, vzniká relace hned jako dřív.
 $GLOBALS['SESSION_OWNER'] = $IS_PLATFORM ? '#platform' : TENANT;
+// Hlášení vstupu do ukázky smí dorazit až po přepnutí pohledu, kdy už jeho relace neplatí. Odpověď proto nikdy nenastaví cookie,
+// jinak by prázdná relace přepsala tu novou a návštěvník by z průvodce vypadl.
+if (!$IS_PLATFORM && $PATH === '/navsteva') {
+    header_register_callback(fn() => header_remove('Set-Cookie'));
+}
 if (app_find_request($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH)   // dotaz nativní aplikace: vždy bez relace a cookies
     || session_lazy_ok($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH, isset($_COOKIE[session_name()]), (string) ($_SERVER['QUERY_STRING'] ?? ''))) {
     $_SESSION = [];
@@ -431,7 +436,7 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/vstup') {
     }
     // „Vyzkoušet bez registrace“ na úvodu služby: rovnou do administrace ukázkového domu, bez výběru role (ta se přepne v liště nahoře).
     if (($_GET['jako'] ?? '') === 'vybor' && !support_mode() && ($who = one("SELECT * FROM users WHERE role = 'admin' AND active = 1 ORDER BY id LIMIT 1"))) {
-        function_exists('signup_stat') && signup_stat('ukazka:admin');
+        demo_count('admin');
         $keep = demo_session_keep();
         login_user($who);
         $_SESSION += $keep;
@@ -484,11 +489,15 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && (in_array($PATH, ['/prihlaseni', '/
 if ($GLOBALS['DEMO']) {
     unset($_SESSION['demo_edition']);
 }
+if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH === '/navsteva') {   // prohlížeč člověka hlásí vstup do ukázky: přičte jen součty, které na něj v relaci čekají
+    demo_beacon((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+    http_response_code(204);
+    header('Cache-Control: no-store');
+    exit;
+}
 if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni' && $PATH !== '/admin/ai') {
     if ($PATH === '/demo-prihlaseni') {
-        if (function_exists('signup_stat') && !support_mode()) {
-            signup_stat('ukazka:' . (in_array(post('jako'), ['host', 'admin', 'tenant'], true) ? post('jako') : 'resident'));   // vstupy do ukázky pro Statistiky
-        }
+        demo_count(in_array(post('jako'), ['host', 'admin', 'tenant'], true) ? post('jako') : 'resident');   // vstupy do ukázky pro Statistiky
         if (post('jako') === 'host') {
             // Návštěvník bez účtu: odhlásit a ukázat veřejnou část webu.
             $_SESSION = demo_session_keep();   // zvolená edice a dům návštěvníka zůstávají i po odhlášení

@@ -103,5 +103,5 @@ function demo_house_settings(): array
 /** Co z relace ukázky přežije přepnutí pohledu (návštěvník / obyvatel / správce): zvolená edice, dům návštěvníka a celé menu výboru. */
 function demo_session_keep(): array
 {
-    return array_intersect_key($_SESSION, ['demo_edition' => 1, 'demo_house' => 1, 'demo_full' => 1]);
+    return array_intersect_key($_SESSION, ['demo_edition' => 1, 'demo_house' => 1, 'demo_full' => 1, 'demo_counts' => 1]);
 }

@@ -73,9 +73,10 @@ final class OdchodyTest extends TestCase
         signup_stat('chyba:heslo');
         signup_stat('chyba:heslo');
         signup_stat('chyba:ico');
-        signup_stat('ukazka:admin');
-        signup_stat('ukazka:host');
-        signup_stat('ukazka:admin', date('Y-m-d', strtotime('-40 day')));
+        signup_stat('demo:admin');
+        signup_stat('demo:host');
+        signup_stat('demo:admin', date('Y-m-d', strtotime('-40 day')));
+        signup_stat('ukazka:admin');   // staré počítadlo i s roboty se do součtů nebere
         $o = signup_stats_summary(30);
         $this->assertSame(['vybor', 'divam'], array_keys($o['reasons']));
         $this->assertSame(2, $o['reasons']['vybor']['n']);
@@ -96,6 +97,7 @@ final class OdchodyTest extends TestCase
         $this->assertStringContainsString('Co se kolem registrace děje', $html);
         $this->assertStringContainsString('Musím se domluvit s výborem 2×', $html);
         $this->assertStringContainsString('Slabé heslo 2×', $html);
+        $this->assertStringContainsString('Jen lidé, od ' . cz_date(SIGNUP_DEMO_SINCE), $html);
         $this->assertStringContainsString('Musím to probrat na schůzi', $html);
     }
 
@@ -106,7 +108,7 @@ final class OdchodyTest extends TestCase
         foreach (["'/registrace/kontakt'", "'/registrace/proc'", "signup_stat('chyba:heslo')", "signup_stat('chyba:ico')"] as $needle) {
             $this->assertStringContainsString($needle, $site);
         }
-        $this->assertStringContainsString("signup_stat('ukazka:'", (string) file_get_contents($root . '/index.php'));
+        $this->assertStringNotContainsString("signup_stat('ukazka:", (string) file_get_contents($root . '/index.php'));
         $view = (string) file_get_contents($root . '/app/views/platform/signup.php');
         $this->assertStringContainsString('id="ozveme-se"', $view);
         $this->assertStringNotContainsString('signup-help-demo', $view);   // dlaždice ukázky v registraci zrušena 12/2026
