@@ -77,6 +77,25 @@ $route('POST', '/admin/preplatky/doklady', function () use ($hlpRead) {
     flash('Doklad „' . $d['original_name'] . '“ je smazaný.');
     redirect('/admin/preplatky/doklady');
 });
+// Druhá možnost bez kreditu: doklady opíše vlastní AI asistent výboru. Klíč smí jen poslat opis a platí 24 hodin.
+$route('GET', '/admin/preplatky/asistent', function () {
+    require_admin();
+    $new = $_SESSION['hlp_key'] ?? '';
+    unset($_SESSION['hlp_key']);
+    render('ext/preplatky/asistent', ['title' => 'Vlastní AI asistent', 'new' => $new, 'key' => api_task_key(API_COSTS_KEY), 'prompt' => array_column(api_prompts(), 2, 3)['faktury-pro-hlidac-preplatku']]);
+});
+$route('POST', '/admin/preplatky/asistent', function () {
+    $me = require_admin();
+    if ($old = api_task_key(API_COSTS_KEY)) {
+        api_key_revoke((int) $old['id']);
+    }
+    if (post('do') === 'key') {
+        [, $_SESSION['hlp_key']] = api_key_create(API_COSTS_KEY, API_ONE_TASK_KEYS[API_COSTS_KEY], '', (int) $me['id']);
+    } else {
+        flash('Asistent je odpojený.');
+    }
+    redirect('/admin/preplatky/asistent');
+});
 $route('GET', '/admin/preplatky/soubor/([a-f0-9]{16})', function (string $id) {
     require_admin();
     $d = hlp_doc($id) ?? not_found();

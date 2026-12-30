@@ -2,7 +2,8 @@
 $ro = is_audit();
 $total = hlp_total($open);
 $once = (float) array_sum(array_column($open, 'once'));
-$note = $ro ? '' : ai_budget_note('Z faktur a smluv opíše dodavatele, období a cenu.');
+$free = $ro ? 0 : hlp_free_left();
+$note = $ro || $free ? '' : ai_budget_note('Z faktur a smluv opíše dodavatele, období a cenu.');
 $v = HLP_VYTAH; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Hlídač přeplatků</h1>
@@ -42,11 +43,12 @@ $v = HLP_VYTAH; ?>
     <?php if ($note === '' && rzd_on()): ?>
     <form method="post" enctype="multipart/form-data" class="form" action="<?= url('/admin/preplatky/nahrat') ?>"><?= csrf_field() ?>
       <label>Soubory nebo fotky <input type="file" name="doc[]" multiple required accept=".<?= implode(',.', array_keys(RZD_TYPES)) ?>"></label>
-      <p class="hint">Nejvíc ukáže letošní a loňská faktura od stejné firmy a smlouva k nim. AI (Claude od Anthropic) z nich opíše údaje, Vy je zkontrolujete.<?= shop_shown() ? ' Platí se z kreditu služeb podle počtu stran.' : '' ?></p>
+      <p class="hint">Nejvíc ukáže letošní a loňská faktura od stejné firmy a smlouva k nim. AI (Claude od Anthropic) z nich opíše údaje, Vy je zkontrolujete.<?= $free ? ' <strong>Prvních ' . HLP_FREE_DOCS . ' dokladů přečteme zdarma</strong>, zbývá ' . $free . '.' : '' ?><?= shop_shown() ? ($free ? ' Další se platí' : ' Platí se') . ' z kreditu služeb podle počtu stran.' : '' ?></p>
       <div class="actions"><button class="btn" type="submit">Nahrát a přečíst</button></div>
     </form>
     <?php elseif ($note === ''): ?><p>Čtení nahraných dokladů je teď vypnuté. Nové faktury proto zapište do Faktur a výdajů.</p>
     <?php endif ?>
+    <p>Máte vlastního AI asistenta, třeba Claude nebo ChatGPT? <a href="<?= url('/admin/preplatky/asistent') ?>">Nechte doklady opsat jeho</a>, kredit k tomu nepotřebujete.</p>
     <p class="hint">Faktury z části <a href="<?= url('/admin/vydaje') ?>">Faktury a výdaje</a> a smlouvy z části <a href="<?= url('/admin/smlouvy') ?>">Smlouvy a pojištění</a> hlídač zná sám, znovu je nenahrávejte.<?php if ($docs): ?> <a href="<?= url('/admin/preplatky/doklady') ?>">Nahrané doklady (<?= $docs ?>)</a><?php endif ?></p>
   </section>
   <?php endif ?>

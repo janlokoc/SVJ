@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Pojistky útraty za AI (rozhodnutí provozovatele 25. 12. 2026):
  *  - hlavní vypínač v konzoli (ai_off): AI se nevolá na žádném webu domu ani v partnerském portálu,
  *  - měsíční strop pro AI, kterou platí provozovatel (ai_op_cap v Kč; 0 = bez stropu): měsíční doporučení domům zdarma,
- *    pomocník v partnerském portálu a návrhy legislativních novinek. E-mail v polovině a při dosažení,
+ *    první rozbor v hlídači přeplatků, pomocník v partnerském portálu a návrhy legislativních novinek. E-mail v polovině a při dosažení,
  *  - denní počet otázek asistentovi na jednoho obyvatele.
  * AI placená z kreditu domu se do stropu nepočítá – tu omezuje zůstatek kreditu.
  */
@@ -78,7 +78,7 @@ function ai_op_warn(): void
     }
     $sum = number_format($spent, 2, ',', "\u{a0}") . "\u{a0}Kč z\u{a0}" . $cap . "\u{a0}Kč";
     platform_mail($to, $level === 100 ? 'AI: měsíční strop je vyčerpaný' : 'AI: utracena polovina měsíčního stropu',
-        "Dobrý den,\n\nAI, kterou platíte za službu (měsíční doporučení domům, pomocník správcovských firem, legislativní novinky), stála tento měsíc " . $sum . ".\n\n"
+        "Dobrý den,\n\nAI, kterou platíte za službu (měsíční doporučení domům, první rozbor přeplatků, pomocník správcovských firem, legislativní novinky), stála tento měsíc " . $sum . ".\n\n"
         . ($level === 100 ? 'Do konce měsíce se už nevolá. AI, kterou si domy platí z kreditu, funguje dál.' : 'Po dosažení stropu se do konce měsíce přestane volat.')
         . "\nStrop změníte v konzoli → Provoz → Nastavení služby → AI: " . platform_url('/sprava/nastaveni#ai-pojistky') . "\n");
 }
@@ -106,6 +106,20 @@ function ai_with_model(string $model, callable $fn): mixed
         } else {
             $GLOBALS['AI_MODEL_FORCE'] = $old;
         }
+    }
+}
+
+/**
+ * Spustí $fn tak, že AI uvnitř platí provozovatel: nejlevnější model, bez kreditu a použití domu, jen do měsíčního stropu.
+ * Stačí pro každé volání, které se ptá ai_quota_error() a účtuje přes ai_count_use() (např. aif_call).
+ */
+function ai_operator_pays(callable $fn): mixed
+{
+    $GLOBALS['AI_OPERATOR_PAYS'] = true;
+    try {
+        return ai_with_model(AI_FREE_MODEL, $fn);
+    } finally {
+        unset($GLOBALS['AI_OPERATOR_PAYS']);
     }
 }
 

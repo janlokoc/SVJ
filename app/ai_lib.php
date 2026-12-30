@@ -345,6 +345,9 @@ function ai_quota_error(): ?string
     if (ai_demo()) {
         return null;
     }
+    if (!empty($GLOBALS['AI_OPERATOR_PAYS'])) {
+        return ai_op_error();
+    }
     $s = ai_settings();
     $limit = $s['limit'];
     if (!$s['credits']) {
@@ -403,6 +406,11 @@ function ai_buy_link(): array
  */
 function ai_count_use($message = null, string $what = ''): void
 {
+    if (!empty($GLOBALS['AI_OPERATOR_PAYS'])) {
+        ai_log_use($message, $what, 0, 'free');
+        $message !== null && ai_op_track($message);
+        return;
+    }
     $s = ai_settings();
     if ($s['credits'] && ai_used() >= $s['limit']) {
         $cost = $message !== null ? ai_message_cost_czk($message) : (float) ($GLOBALS['AI_LAST_COST'] ?? 0.0);

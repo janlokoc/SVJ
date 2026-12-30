@@ -24,6 +24,7 @@ const HLP_KINDS = ['dvakrat' => 'Účtováno dvakrát?', 'smlouva' => 'Víc než
 const HLP_RISE = 0.05;         // zdražení, které už stojí za dotaz
 const HLP_MIN_YEAR = 500;      // menší roční rozdíl se nehlásí
 const HLP_MAX_DOCS = 200;
+const HLP_FREE_DOCS = 10;      // první rozbor: tolik dokladů přečte každému domu AI zdarma, jednou provždy (rozhodnutí provozovatele 30. 12. 2026)
 const HLP_STATES = ['vyreseno' => 'Vyřešeno', 'vporadku' => 'V pořádku'];
 
 const HLP_SYSTEM = <<<'TXT'
@@ -86,6 +87,37 @@ function hlp_doc_add(string $orig, string $data): ?string
     q('INSERT INTO hlp_docs (id, filename, original_name, hash, state, data, note, created_at) VALUES (?,?,?,?,?,?,?,?)', [bin2hex(random_bytes(8)), $f[0], mb_substr($f[1], 0, 190), $hash, 'ceka', '', '', date('Y-m-d H:i:s')]);
     return null;
 }
+/**
+ * Doklady opsané vlastním AI asistentem výboru (MCP, API): uloží je ke kontrole stejně jako opis od naší AI. Vrací [uloženo, chyby].
+ * Stejný opis podruhé přeskočí, opakované odeslání nic nezdvojí.
+ */
+function hlp_docs_from_assistant(array $rows): array
+{
+    $have = array_flip(array_column(hlp_docs(), 'hash'));
+    $n = 0;
+    $err = [];
+    foreach (array_values(array_slice($rows, 0, 100)) as $i => $r) {
+        $d = hlp_clean(is_array($r) ? $r : []);
+        $hash = hash('sha256', 'opis|' . json_encode(['note' => ''] + $d));
+        $e = match (true) {
+            $d['kind'] === 'jine' => 'kind musí být faktura nebo smlouva',
+            $d['supplier'] === '' => 'Chybí dodavatel (supplier)',
+            !$d['net'] && !$d['gross'] => 'Chybí cena (net nebo gross)',
+            isset($have[$hash]) => 'Tento doklad už tu je',
+            count($have) >= HLP_MAX_DOCS => 'Web drží nejvýš ' . HLP_MAX_DOCS . ' dokladů, smažte nejdřív ty nejstarší',
+            default => '',
+        };
+        if ($e !== '') {
+            $err[] = ['row' => $i + 1, 'error' => $e];
+            continue;
+        }
+        $name = is_scalar($r['filename'] ?? null) ? trim((string) $r['filename']) : '';
+        q('INSERT INTO hlp_docs (id, filename, original_name, hash, state, data, note, created_at) VALUES (?,?,?,?,?,?,?,?)', [bin2hex(random_bytes(8)), '', mb_substr($name !== '' ? $name : trim($d['supplier'] . ' ' . $d['number']), 0, 190), $hash, 'navrh', json_encode($d, JSON_UNESCAPED_UNICODE), '', date('Y-m-d H:i:s')]);
+        $have[$hash] = 1;
+        $n++;
+    }
+    return [$n, $err];
+}
 function hlp_doc_delete(array $d): void
 {
     if ((string) $d['filename'] !== '') {
@@ -126,6 +158,33 @@ function hlp_missing(array $d): string
         default => '',
     };
 }
+/** Kolik dokladů prvního rozboru domu zbývá zdarma. Počítá se v databázi služby: smazání dokladu ani obnova zálohy domu ho nevrátí. */
+function hlp_free_left(): int
+{
+    if (!platform_enabled() || !defined('TENANT') || TENANT === '' || ai_demo() || ai_op_error() !== null) {
+        return 0;
+    }
+    return max(0, HLP_FREE_DOCS - (int) pset('hlp_free_' . TENANT));
+}
+function hlp_free_count(int $by): void
+{
+    pq('INSERT INTO platform_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = value + ?', ['hlp_free_' . TENANT, (string) max(0, $by), $by]);
+    pset('__reset');
+}
+/** Zavolá AI: nejdřív z prvního rozboru zdarma (platí provozovatel, do měsíčního stropu), potom z kreditu domu. */
+function hlp_ai(string $prompt, array $attach): array
+{
+    $call = fn() => aif_call(HLP_SYSTEM, $prompt, 1500, 'Hlídač přeplatků', $attach);
+    if (hlp_free_left() < 1) {
+        return $call();
+    }
+    hlp_free_count(1);   // předem, ať dvě okna naráz nepřečtou víc
+    $a = ai_operator_pays($call);
+    if (!isset($a['text'])) {
+        hlp_free_count(-1);
+    }
+    return $a;
+}
 /** Přečte jeden doklad a uloží návrh. Vrací null, nebo větu s chybou. */
 function hlp_read(array $doc): ?string
 {
@@ -137,7 +196,7 @@ function hlp_read(array $doc): ?string
     if (isset($in['error'])) {
         return $fail($in['error'], 'chyba');
     }
-    $a = aif_call(HLP_SYSTEM, HLP_PROMPT . $in['text'], 1500, 'Hlídač přeplatků', $in['attach']);
+    $a = hlp_ai(HLP_PROMPT . $in['text'], $in['attach']);
     if (!isset($a['text'])) {
         return $fail($a['error'] ?? 'Doklad se nepodařilo přečíst.', 'ceka');
     }
