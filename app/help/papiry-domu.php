@@ -7,7 +7,7 @@
   <li>Klikněte na <strong>Nahrát a přečíst</strong> a nechte stránku otevřenou. Když se čtení přeruší, dokončí ho tlačítko <strong>Pokračovat ve čtení</strong>.</li>
 </ol>
 <?= help_fig('papiry-1-nahrani.jpg', 'Vybrané papíry před nahráním.') ?>
-<p>Začněte tím, co platí: smlouvy, pojistky a poslední revizní zprávy.</p>
+<p>Začněte tím, co platí: smlouvy, pojistky a poslední revizní zprávy. Prvních <?= PAP_FREE_PAGES ?> stránek přečteme zdarma, další se platí z kreditu služeb.</p>
 <p class="callout">Obsah papírů posíláme ke čtení službě AI (Anthropic). Papíry o dluzích a bytech jednotlivých vlastníků proto nenahrávejte.</p>
 
 <h2>2. Zkontrolujte návrh a uložte ho</h2>
@@ -16,7 +16,7 @@
 <ul>
   <li>Žlutá věta říká, co si zkontrolovat: nečitelný údaj, chybějící stránku nebo smlouvu, kterou už v evidenci máte.</li>
   <li>Papíry bez takové věty uložíte najednou tlačítkem <strong>Uložit všechny</strong> nebo <strong>Uložit tyto najednou</strong>.</li>
-  <li>Rozdělila AI jeden papír na dva? V <strong>Upravit údaje</strong> u druhého klikněte na <strong>Je to další stránka předchozího papíru</strong>. Web je spojí a přečte znovu, což stojí další kredit.</li>
+  <li>Rozdělila AI jeden papír na dva? V <strong>Upravit údaje</strong> u druhého klikněte na <strong>Je to další stránka předchozího papíru</strong>. Web je spojí a přečte znovu, a stránky se tak počítají podruhé.</li>
 </ul>
 
 <h2>3. Kam se co uloží</h2>

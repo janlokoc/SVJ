@@ -115,6 +115,52 @@ final class StartTest extends TestCase
         $this->assertNull(start_active_step(), 'po spuštění už lišta není');
     }
 
+    /** 12/2026: lišta svítila i na stránkách, kam správce odešel sám, a ukazovala číslo jiné fáze. */
+    public function testBarStaysOnPagesOfItsStep(): void
+    {
+        $this->fresh();
+        $_SESSION['start_step'] = 'plakat';
+        $this->assertSame(5, start_active_step('/admin/plakat')['index'], 'číslo fáze kroku, ne první nehotové');
+        $this->assertNull(start_active_step('/admin/predplatne'));
+        $_SESSION['start_step'] = 'lide';
+        $this->assertNotNull(start_active_step('/admin/uzivatele/zadosti'));
+        $_SESSION['start_step'] = 'nahled';
+        $this->assertNotNull(start_active_step('/dokumenty'));
+        $this->assertNull(start_active_step('/admin/papiry'));
+    }
+
+    /** Na telefonu jednotky založit nejde: další fáze na ně nečeká a Dům zůstane otevřený také. */
+    public function testUnitsLeftForComputerDoNotBlockNextPhase(): void
+    {
+        $this->fresh();
+        start_setting('start_from', 'nula');
+        q('DELETE FROM units');
+        $s = start_summary();
+        $left = array_keys(array_filter($s['phases']['dum']['steps'], fn($x) => !$x['done']));
+        $this->assertSame(['jednotky'], $left);
+        $this->assertSame('dum', $s['also']);
+        $this->assertNotSame('dum', $s['current']);
+    }
+
+    public function testEmergencyNumbersInOneTap(): void
+    {
+        q('DELETE FROM contacts');
+        contacts_add_emergency(db());
+        $this->assertSame(count(PREP_EMERGENCY), (int) val("SELECT COUNT(*) FROM contacts WHERE grp = 'havarie'"));
+        $this->assertStringContainsString("if (!val(\"SELECT COUNT(*) FROM contacts WHERE grp = 'havarie'\"))", (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_onboarding.php'), 'podruhé nic nezdvojí');
+    }
+
+    /** Nabídka Face ID počká, dokud správce web nespustí. */
+    public function testPasskeyOfferWaitsForLaunch(): void
+    {
+        $this->fresh();
+        $this->loginAs('admin');
+        $_SESSION['pk_offer'] = 1;
+        $this->assertSame('', passkey_offer_html('/admin'));
+        $this->assertArrayHasKey('pk_offer', $_SESSION);
+        unset($_SESSION['pk_offer']);
+    }
+
     public function testPageShowsQuestionThenPhases(): void
     {
         $this->fresh();

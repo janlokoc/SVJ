@@ -19,7 +19,7 @@ const SHOP_NOTE = 'Předplatné a kredit spravujete na webu domu v prohlížeči
 /** Adresy webu domu s nákupem nebo jeho podklady (začátek adresy). */
 const SHOP_PATHS = ['/admin/predplatne', '/admin/kredit', '/admin/hlasovani/jednorazove', '/admin/napoveda/kredit-sluzeb'];
 /** Stránky hlavního webu služby, které nabízejí edice a ceny (začátek adresy; úvodní stránka zvlášť). */
-const SHOP_SITE_PATHS = ['/cenik', '/srovnani', '/funkce', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/doporuceni', '/pro-spravce', '/proc-my',
+const SHOP_SITE_PATHS = ['/cenik', '/srovnani', '/funkce', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/cena-servisu-vytahu', '/doporuceni', '/pro-spravce', '/proc-my',
     '/o-nas', '/povinnosti-vyboru', '/pruvodce', '/vzory', '/video', '/pripravujeme', '/zajem', '/napojeni', '/registrace', '/llms.txt', '/honebni-spolecenstva', '/zahradkarske-osady', '/spolky'];
 const APP_ANDROID_COOKIE = 'svj_obal';
 const APP_CHANGE_HOUSE = 'spolecnyweb://zmenit-dum';

@@ -260,7 +260,7 @@ const AASA_EXCLUDE = [
     '/cenik*' => 'Web služby.', '/podminky*' => 'Web služby.', '/pro-spravce*' => 'Web služby.', '/pruvodce*' => 'Web služby.',
     '/vzory*' => 'Web služby.', '/funkce*' => 'Web služby.', '/pripravujeme*' => 'Web služby.', '/napojeni*' => 'Web služby.',
     '/srovnani*' => 'Web služby.', '/doporuceni*' => 'Web služby.', '/novinky*' => 'Web služby.', '/jak-zacit*' => 'Web služby.',
-    '/proc-my*' => 'Web služby.', '/umela-inteligence*' => 'Web služby.', '/mesicni-informace-o-spotrebe*' => 'Web služby.',
+    '/proc-my*' => 'Web služby.', '/umela-inteligence*' => 'Web služby.', '/mesicni-informace-o-spotrebe*' => 'Web služby.', '/cena-servisu-vytahu*' => 'Web služby.',
 ];
 /**
  * Obsah /.well-known/apple-app-site-association: aplikace z App Store smí otevírat odkazy na web (z e-mailů i odjinud)

@@ -1,6 +1,7 @@
 <?php /* Dům z krabice papírů (app/ext/papiry_lib.php): $docs (návrhy s 'form' a 'notes'), $ready, $kept, $done, $left, $bad, $errors, $open, $in, $maintenance. */
 $demo = aif_demo();
-$can = !is_audit() && rzd_on() && ($demo || ai_has_budget());
+$can = !is_audit() && rzd_on() && ($demo || pap_quota_error() === null);
+$free = pap_free_left();
 $name = fn(array $d) => ($d['data']['title'] ?? '') !== '' ? $d['data']['title'] : 'Papír bez názvu';
 $n = fn(int $c, string $one, string $few, string $many) => $c . "\u{a0}" . ($c === 1 ? $one : ($c >= 2 && $c <= 4 ? $few : $many));
 $paper = fn(array $d) => $d['files'] !== '' ? '<a href="' . url('/admin/papiry/' . $d['id'] . '/soubor') . '" target="_blank" rel="noopener">Zobrazit papír</a>' : '';
@@ -15,13 +16,14 @@ $made = pap_made_counts([...$done, ...$kept]); ?>
   <p class="note">Na ukázkovém webu se AI nevolá. Tyto papíry jsou smyšlené a ukazují, co z nich web připraví.</p>
   <?php elseif ($can): ?>
   <section class="card" id="nahrat">
+    <?php if (($freeNote = ai_free_note('pages')) !== ''): ?><p class="note">Prvních <?= PAP_FREE_PAGES ?> stránek přečteme zdarma. <?= e($freeNote) ?></p><?php endif ?>
     <form method="post" enctype="multipart/form-data" class="form pap-up" action="<?= url('/admin/papiry/nahrat') ?>" data-papiry="<?= url('/admin/papiry/cist') ?>" data-left="<?= (int) $left ?>"><?= csrf_field() ?>
       <label class="pap-drop"><span class="btn btn-big"><?= icon('camera') ?> Vyfotit nebo vybrat papíry</span>
         <input class="sr-only" type="file" name="papir[]" multiple accept="image/jpeg,image/png,image/webp,.pdf,.docx,.odt" required></label>
       <ul class="pap-list" data-pap-list hidden></ul>
       <div class="actions" data-pap-send><button class="btn" type="submit">Nahrát a přečíst</button></div>
       <div class="pap-run" data-pap-run role="status" hidden><progress class="bar" max="100" value="0"></progress><p></p></div>
-      <p class="hint">Jde i PDF a Word. Stránky jednoho papíru foťte za sebou. Papíry pošleme ke čtení službě AI (Anthropic).<?php if (shop_shown()): ?> Platí se z kreditu služeb, jedna stránka asi <?= number_format(pap_page_price(), 2, ',', "\u{a0}") ?>&nbsp;Kč<?= bez_dph() ?>.<?php endif ?> Papíry o dluzích a bytech jednotlivých vlastníků sem nedávejte.</p>
+      <p class="hint">Jde i PDF a Word. Stránky jednoho papíru foťte za sebou. Papíry pošleme ke čtení službě AI (Anthropic).<?php if ($free): ?> <strong>Prvních <?= PAP_FREE_PAGES ?> stránek přečteme zdarma</strong>, zbývá <?= $free ?>.<?php endif ?><?php if (shop_shown()): ?> <?= $free ? 'Další se platí z kreditu služeb, stránka' : 'Platí se z kreditu služeb, jedna stránka' ?> asi <?= number_format(pap_page_price(), 2, ',', "\u{a0}") ?>&nbsp;Kč<?= bez_dph() ?>.<?php endif ?> Papíry o dluzích a bytech jednotlivých vlastníků sem nedávejte.</p>
     </form>
     <?php if ($left): ?>
     <form method="post" action="<?= url('/admin/papiry/cist') ?>" class="pap-more" data-pap-more><?= csrf_field() ?>
@@ -29,7 +31,7 @@ $made = pap_made_counts([...$done, ...$kept]); ?>
     <?php endif ?>
   </section>
   <?php else: ?>
-    <?php if (!is_audit()): ?><?= ai_budget_note('AI přečte staré papíry domu a navrhne z nich smlouvy, revize a termíny.') ?><?php endif ?>
+    <?php if (!is_audit()): ?><?= ai_budget_note('AI přečte staré papíry domu a navrhne z nich smlouvy, revize a termíny.') ?><?php if (($freeNote = ai_free_note('pages')) !== ''): ?><p class="note">Prvních <?= PAP_FREE_PAGES ?> stránek přečteme zdarma. <?= e($freeNote) ?></p><?php endif ?><?php endif ?>
     <?php if ($left): ?><p class="note">Na přečtení čeká souborů: <?= (int) $left ?>.</p><?php endif ?>
   <?php endif ?>
 

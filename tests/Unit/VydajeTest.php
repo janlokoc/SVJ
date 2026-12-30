@@ -235,7 +235,7 @@ final class VydajeTest extends TestCase
     public function testSeparateFromAccountingExport(): void
     {
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/vydaje/list.php');
-        $this->assertStringContainsString('nepřenáší se do exportu do účetnictví ani do konta bytu z POHODY', $src);
+        $this->assertStringContainsString('Do exportu předpisů a plateb vlastníků ani do konta bytu z POHODY nejdou', $src);
         foreach (['acct_lib.php', 'ledger_lib.php'] as $f) {
             $this->assertStringNotContainsString('vyd_invoices', (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/' . $f));
         }

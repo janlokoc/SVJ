@@ -49,8 +49,11 @@ function onboarding_steps(): array
         'zastup' => ['start', 'Zástup správce', 'Druhý účet správce se hodí při dovolené nebo nemoci. Web nesmí stát na jednom člověku.',
             '/admin/uzivatele', 'Přidat správce', $n("SELECT COUNT(*) FROM users WHERE role = 'admin' AND active = 1") > 1, false],
         'oznameni' => ['start', 'Dát vědět sousedům', 'Až je web připravený, pošlete všem e-mail s adresou webu a vyvěste ji na nástěnku ve vchodu. Teprve potom začne obyvatelům chodit týdenní přehled.',
-            '/admin/zpravy/nova', 'Napsat e-mail', $n('SELECT COUNT(*) FROM mailings') > 0, true],
+            '/admin/zpravy/nova', 'Napsat e-mail', $n('SELECT COUNT(*) FROM mailings') > 0 || setting('launched_at') !== '', true],
     ];
+    if (start_from() === 'nula') {
+        unset($steps['prevod']);   // na začátku odpověděli, že starý web nemají
+    }
     // Edice Zdarma: vzhled se nenastavuje a druhého správce edice nedovolí – takové kroky se nenabízejí.
     if (function_exists('plan_managed') && plan_managed() && !plan_has('sablony')) {
         unset($steps['vzhled']);
@@ -151,6 +154,16 @@ $route('POST', '/admin/start/spustit', function () {
     audit('Spuštění webu', 'bez e-mailu (plakát / QR kód)');
     flash('Web je spuštěný. Vyvěste plakát s QR kódem do vchodu – sousedé se zaregistrují sami a Vy jen schválíte žádosti.');
     redirect('/admin/start');
+});
+// Tísňová čísla a pohotovost plynu platí pro každý dům; vlastní služby (výtah, voda) správce přidá potom.
+$route('POST', '/admin/start/tisnova-cisla', function () {
+    require_admin();
+    if (!val("SELECT COUNT(*) FROM contacts WHERE grp = 'havarie'")) {
+        contacts_add_emergency(db());
+        audit('Kontakty: tísňová čísla', implode(', ', array_column(PREP_EMERGENCY, 1)));
+        flash('Tísňová čísla jsou v Kontaktech. Přidejte k nim svého správce, výtahy a havarijní službu.');
+    }
+    redirect('/admin/start?z=kontakty#krok-kontakty');
 });
 $route('POST', '/admin/start/uvitani', function () {
     require_admin();

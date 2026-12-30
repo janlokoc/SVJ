@@ -132,7 +132,7 @@ return [
         ['key' => 'vyuctovani-vypocet', 'plan' => 'vyuctovani-vypocet', 'help' => 'vypocet-vyuctovani', 'name' => 'Výpočet vyúčtování', 'for' => ['vybor'], 'admin' => ['/admin/vyuctovani'],
             'problem' => 'Roční vyúčtování se počítá v Excelu, nebo se za něj každý rok platí firmě.',
             'gain' => 'Nahrajete doklady, AI z nich opíše čísla a web náklady rozdělí mezi jednotky, zkontroluje součty a každé jednotce vytvoří PDF.'],
-        ['key' => 'vydaje', 'plan' => 'vydaje', 'name' => 'Faktury a výdaje', 'for' => ['vybor'], 'admin' => ['/admin/vydaje'],
+        ['key' => 'vydaje', 'plan' => 'vydaje', 'name' => 'Faktury a výdaje', 'for' => ['vybor'], 'admin' => ['/admin/vydaje', '/admin/vydaje/denik'],
             'problem' => 'Faktury leží v e-mailu jednoho člena výboru a splatnost se prošvihne.',
             'gain' => 'Přijaté faktury se schválením výborem, hlídáním splatnosti a přehledem nákladů za rok. Platby z banky web zařadí do účetního deníku pro Vaši účetní.'],
         ['key' => 'preplatky', 'more' => '/pruvodce/dodavatel-zdrazil', 'plan' => 'preplatky', 'name' => 'Hlídač přeplatků', 'for' => ['vybor'], 'admin' => ['/admin/preplatky'],

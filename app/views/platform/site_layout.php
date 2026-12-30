@@ -81,7 +81,8 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/pruvodce') ?>">Průvodce</a></li>
         <li><a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru</a></li>
         <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
-        <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li></ul></div><?php endif ?>
+        <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li>
+        <li><a href="<?= url('/cena-servisu-vytahu') ?>">Kolik stojí servis výtahu</a></li></ul></div><?php endif ?>
       <div><h2 class="footer-head">Nejste SVJ?</h2><ul>
         <?php foreach (OBORY as $fO): ?><li><a href="<?= url($fO['path']) ?>"><?= e($fO['nav']) ?></a></li><?php endforeach ?></ul></div>
       </div>

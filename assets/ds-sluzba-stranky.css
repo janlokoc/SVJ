@@ -313,3 +313,20 @@
 [data-site="sluzba"] .ds-pruh .tag + h1 { margin-top: .5rem; }
 .lp main:has(.ds-pruh, .page) .api-docs code { white-space: normal; overflow-wrap: anywhere; }
 .guide-body .table + p { margin-top: 1rem; } /* odstup textu pod tabulkou v článku */
+
+/* ── Kalkulačka ceny servisu výtahu (/cena-servisu-vytahu) ───────────────────────────────────────────────── */
+.kvy-pole { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: end; }
+.kvy-form .hint { margin: 0; }
+.kvy-vysledek { margin-top: 2.5rem; }
+.kvy-form, .kvy-vysledek { scroll-margin-top: 5rem; }
+@media (max-width: 480px) { .kvy-pole { gap: 1rem .6rem; } .lp main .kvy-pole select { padding-inline: .75rem .3rem; } }
+.kvy-cena strong { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); font-weight: 600; letter-spacing: -.035em; }
+.kvy-graf { margin: 1.5rem 0; }
+.kvy-graf svg { display: block; width: 100%; overflow: visible; }
+.kvy-graf circle { fill: var(--primary); stroke: var(--bg); stroke-width: 1; }
+.kvy-graf text { fill: var(--muted); font-size: .8125rem; }
+.kvy-graf figcaption { color: var(--muted); font-size: .9rem; margin-top: .25rem; }
+.kvy-pas { fill: var(--surface-2); }
+.kvy-osa { stroke: var(--line); }
+.kvy-vy { stroke: var(--ink); stroke-width: 2; }
+.kvy-graf .kvy-vy-text { fill: var(--ink); font-weight: 600; font-size: .9375rem; }

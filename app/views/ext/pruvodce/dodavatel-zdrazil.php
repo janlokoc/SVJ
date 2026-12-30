@@ -30,6 +30,7 @@
   <tr><td>Čtvrtina výtahů stojí aspoň</td><td data-label="Kč za měsíc bez DPH"><?= number_format(HLP_VYTAH['q3'], 0, ",", "&nbsp;") ?></td></tr>
 </tbody></table></div>
 <p>Je to malý vzorek k 30. prosinci 2026, ne ceník. Dražší smlouva může zahrnovat opravy nebo nepřetržitou pohotovost. Vyšší cena je proto důvod zeptat se, ne důkaz.</p>
+<p class="actions"><a class="btn btn-ghost" href="<?= url('/cena-servisu-vytahu') ?>">Porovnat naši cenu servisu výtahu</a></p>
 
 <h2>Dopis dodavateli</h2>
 <div class="card card-soft">

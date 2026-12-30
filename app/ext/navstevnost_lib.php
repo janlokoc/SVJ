@@ -275,7 +275,7 @@ const VISITOR_TRAIL_MAX = 12;
 /** Kroky registrace: 1 = otevřel registraci, 2 = vyplnil společenství, 3 = web vznikl. */
 const VISITOR_STEPS = ['/registrace' => 1, '/registrace/spravce' => 2];
 /** Kam může označený odkaz vést (stránka webu služby => popisek). */
-const CAMPAIGN_TARGETS = ['/' => 'Úvodní stránka', '/cenik' => 'Ceník', '/funkce' => 'Funkce', '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě',
+const CAMPAIGN_TARGETS = ['/' => 'Úvodní stránka', '/cenik' => 'Ceník', '/funkce' => 'Funkce', '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě', '/cena-servisu-vytahu' => 'Kalkulačka ceny servisu výtahu',
     '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/umela-inteligence' => 'Umělá inteligence', '/pro-spravce' => 'Pro správcovské firmy',
     '/honebni-spolecenstva' => 'Honební společenstva', '/zahradkarske-osady' => 'Zahrádkářské osady', '/spolky' => 'Spolky',
     '/pruvodce' => 'Průvodce pro výbory', '/jak-zacit' => 'Jak začít', '/registrace' => 'Rovnou registrace'];

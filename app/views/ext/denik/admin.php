@@ -13,7 +13,7 @@ $sumD = array_sum(array_column($ledger, 'd')); ?>
     <?php if ($txCount): ?><span class="muted">Zařazeno <?= $txCount - $openCount ?> z <?= $txCount ?> plateb</span><?php endif ?></form>
 
   <?php if (!$txCount): ?>
-  <p class="empty">Za rok <?= $y ?> web nemá žádné pohyby z banky. <a href="<?= url('/admin/banka') ?>">Připojte účet nebo nahrajte výpis</a> a platby se tu objeví.</p>
+  <p class="empty">Za rok <?= $y ?> web nemá žádné pohyby z banky. <a href="<?= url('/admin/banka') ?>#jina-banka">Nahrajte výpis z banky</a>, nebo <a href="<?= url('/admin/banka') ?>#ucet">připojte účet ve Fio</a>, a příchozí i odchozí platby se tu objeví.</p>
   <?php elseif ($open): ?>
   <section class="card" id="zaradit" aria-labelledby="ucd-open-h">
     <h2 id="ucd-open-h">Zařadit platby (<?= $openCount ?>)</h2>
