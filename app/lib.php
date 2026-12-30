@@ -122,7 +122,8 @@ function share_percent_cz(string $share): string
 const KINDS = ['owner' => 'Vlastník', 'tenant' => 'Nájemník'];
 const AUDIENCES = ['owners' => 'Vlastníci', 'all' => 'Všichni obyvatelé (vlastníci i nájemníci)'];
 const NO_PASSWORD = '!'; // účet čeká na přijetí pozvánky, přihlásit se zatím nejde
-const ROLES = ['resident' => 'Obyvatel domu', 'admin' => 'Správce webu', 'kontrola' => 'Kontrolní komise (administrace jen pro čtení)'];
+const ROLES = ['resident' => 'Obyvatel domu', 'admin' => 'Správce webu', 'kontrola' => 'Kontrolní komise (administrace jen pro čtení)',
+    'ucetni' => 'Účetní domu (jen platby, faktury, banka a vyúčtování)'];
 /** Kontrolní komise (11/2026): vidí celou administraci, ale nic v ní nezmění (každé odeslání formuláře se odmítne). */
 function is_audit(): bool
 {
@@ -141,21 +142,26 @@ const POSITIONS = ['' => '– bez funkce –', 'predseda_svj' => 'Předseda spol
 // Formulář uživatele nabízí jednu volbu; role (users.role), vztah k domu (users.kind) a funkce (users.position) se z ní
 // dopočítají a ukládají do stávajících sloupců. Stávající účty se zobrazí podle uložených hodnot (user_who).
 
-const WHO = ['owner' => 'Vlastník', 'tenant' => 'Nájemník', 'board' => 'Člen výboru', 'chair' => 'Předseda výboru', 'kk' => 'Člen kontrolní komise', 'admin' => 'Správce webu (bez bytu)'];
+const WHO = ['owner' => 'Vlastník', 'tenant' => 'Nájemník', 'board' => 'Člen výboru', 'chair' => 'Předseda výboru', 'kk' => 'Člen kontrolní komise', 'acct' => 'Účetní domu', 'admin' => 'Správce webu (bez bytu)'];
 const WHO_HINTS = ['owner' => 'má byt v domě (bydlí v něm, nebo ho pronajímá)', 'tenant' => 'bydlí v bytě v nájmu; zprávy jen pro vlastníky nedostává',
     'board' => 'spravuje dům; může zároveň vlastnit byt', 'chair' => 'vede výbor; může zároveň vlastnit byt', 'kk' => 'kontroluje výbor; administraci vidí jen pro čtení',
-    'admin' => 'např. správcovská firma nebo pomocník s webem'];
+    'acct' => 'platby, faktury, banka, deník a vyúčtování; zprávy, hlasování ani účty lidí nevidí', 'admin' => 'např. správcovská firma nebo pomocník s webem'];
 /** Funkce, které k volbě patří (users.position); první je výchozí, ostatní jsou v „Další možnosti“. */
 const WHO_POSITIONS = ['owner' => ['', 'spravce_domu'], 'tenant' => ['', 'spravce_domu'], 'board' => ['clen_vyboru', 'mistopredseda'], 'chair' => ['predseda', 'predseda_svj'],
-    'kk' => ['clen_kk', 'predseda_kk'], 'admin' => ['', 'spravce_domu']];
+    'kk' => ['clen_kk', 'predseda_kk'], 'acct' => [''], 'admin' => ['', 'spravce_domu']];
 /** Přístup do administrace (users.role) – v „Další možnosti“; u nového účtu se dopočítá z volby (WHO_ACCESS). */
 const ACCESS = ['resident' => 'Bez administrace (obyvatel)', 'kontrola' => 'Administrace jen pro čtení', 'admin' => 'Spravuje web (upravuje obsah a účty)'];
-const WHO_ACCESS = ['owner' => 'resident', 'tenant' => 'resident', 'board' => 'admin', 'chair' => 'admin', 'kk' => 'kontrola', 'admin' => 'admin'];
+const WHO_ACCESS = ['owner' => 'resident', 'tenant' => 'resident', 'board' => 'admin', 'chair' => 'admin', 'kk' => 'kontrola', 'acct' => 'ucetni', 'admin' => 'admin'];
+/** Volby s přístupem, který k nim patří napevno: „Další možnosti“ ho nemění a jiná volba ho dát nemůže. */
+const WHO_FIXED = ['acct', 'admin'];
 
 /** „Kdo to je“ podle uložených hodnot účtu. $hasUnits: má účet přiřazenou jednotku. */
 function user_who(array $u, bool $hasUnits): string
 {
     $pos = (string) ($u['position'] ?? '');
+    if (($u['role'] ?? '') === 'ucetni') {
+        return 'acct';
+    }
     foreach (['chair', 'board', 'kk'] as $who) {
         if ($pos !== '' && in_array($pos, WHO_POSITIONS[$who], true)) {
             return $who;
@@ -178,7 +184,7 @@ function user_who_fields(string $who, string $access, string $position, array $c
     $who = isset(WHO[$who]) ? $who : 'owner';
     $allowed = WHO_POSITIONS[$who];
     $pos = in_array($position, $allowed, true) ? $position : (in_array((string) ($current['position'] ?? '-'), $allowed, true) ? (string) $current['position'] : $allowed[0]);
-    $role = $who === 'admin' ? 'admin' : (isset(ACCESS[$access]) ? $access : WHO_ACCESS[$who]);
+    $role = in_array($who, WHO_FIXED, true) || !isset(ACCESS[$access]) ? WHO_ACCESS[$who] : $access;
     $kind = match ($who) {
         'owner', 'tenant' => $who,
         default => isset(KINDS[$current['kind'] ?? '']) ? (string) $current['kind'] : 'owner',
@@ -191,7 +197,7 @@ function user_who_label(array $u, bool $hasUnits): string
     $who = user_who($u, $hasUnits);
     $label = ($u['position'] ?? '') !== '' ? (POSITIONS[$u['position']] ?? WHO[$who]) : WHO[$who];
     $role = (string) ($u['role'] ?? 'resident');
-    if ($who === 'admin' || $role === WHO_ACCESS[$who]) {
+    if (in_array($who, WHO_FIXED, true) || $role === WHO_ACCESS[$who]) {
         return $label;
     }
     return $label . ' · ' . ['resident' => 'bez administrace', 'kontrola' => 'administrace jen pro čtení', 'admin' => 'spravuje web'][$role];
@@ -307,6 +313,7 @@ function db_mysql(string $tenant): SvjPdo
         schema_v19($pdo, true);
         schema_v20($pdo, true);
         schema_v21($pdo, true);
+        schema_v22($pdo, true);
         seed_after($pdo, $tenant);
         return $pdo;
     }
@@ -372,6 +379,9 @@ function db_mysql(string $tenant): SvjPdo
     if ($mysqlVersion < 21) {
         schema_v21($pdo, true);
     }
+    if ($mysqlVersion < 22) {
+        schema_v22($pdo, true);
+    }
     return $pdo;
 }
 /**
@@ -384,6 +394,28 @@ function schema_v21(PDO $pdo, bool $mysql): void
         $pdo->exec("ALTER TABLE units MODIFY entrance VARCHAR(20) NOT NULL DEFAULT '', MODIFY number VARCHAR(20) NOT NULL, MODIFY floor VARCHAR(20) NOT NULL DEFAULT ''");
     }
     $mysql ? $pdo->exec("UPDATE settings SET value = '21' WHERE `key` = 'schema_version'") : $pdo->exec('PRAGMA user_version = 21');
+}
+/**
+ * Dvacátá druhá verze: role „ucetni“ (účetní domu, app/ext/ucetni_lib.php). V SQLite se jen rozšíří podmínka CHECK u users.role
+ * (stejně jako u kontrolní komise ve verzi 18), data se nekopírují. V MySQL podmínka není.
+ */
+function schema_v22(PDO $pdo, bool $mysql): void
+{
+    if (!$mysql) {
+        $sql = (string) $pdo->query("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'")->fetchColumn();
+        $new = preg_replace("/CHECK\s*\(\s*role\s+IN\s*\('admin'\s*,\s*'resident'\s*,\s*'kontrola'\)\s*\)/i", "CHECK (role IN ('admin','resident','kontrola','ucetni'))", $sql);
+        if ($new !== null && $new !== $sql) {
+            $ver = (int) $pdo->query('PRAGMA schema_version')->fetchColumn();
+            $pdo->exec('PRAGMA writable_schema = ON');
+            $pdo->prepare("UPDATE sqlite_master SET sql = ? WHERE type = 'table' AND name = 'users'")->execute([$new]);
+            $pdo->exec('PRAGMA schema_version = ' . ($ver + 1));
+            $pdo->exec('PRAGMA writable_schema = OFF');
+            if ((string) $pdo->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') {
+                throw new RuntimeException('Databáze po rozšíření rolí neprošla kontrolou integrity.');
+            }
+        }
+    }
+    $mysql ? $pdo->exec("UPDATE settings SET value = '22' WHERE `key` = 'schema_version'") : $pdo->exec('PRAGMA user_version = 22');
 }
 /** Dvacátá verze: druh jednotky zadaný ručně (1) – import z katastru ho pak nepřepíše; odhad z importu ano. */
 function schema_v20(PDO $pdo, bool $mysql): void
@@ -607,6 +639,7 @@ function open_database(string $storage, string $tenant): SvjPdo
         schema_v19($pdo, false);
         schema_v20($pdo, false);
         schema_v21($pdo, false);
+        schema_v22($pdo, false);
         seed_after($pdo, $tenant);
         return $pdo;
     }
@@ -757,6 +790,9 @@ SQL);
     }
     if ($version < 21) {
         schema_v21($pdo, false);
+    }
+    if ($version < 22) {
+        schema_v22($pdo, false);
     }
     return $pdo;
 }
@@ -1219,6 +1255,9 @@ function render(string $view, array $data = []): void
     ob_start();
     require __DIR__ . '/views/' . $view . '.php';
     $content = ob_get_clean();
+    if (($viewer = user()) && is_accountant($viewer)) {
+        $content = accountant_clean_html($content, $viewer);
+    }
     $t1 = microtime(true);
     ob_start();
     require __DIR__ . '/views/' . ($GLOBALS['LAYOUT'] ?? 'layout') . '.php';
@@ -1477,6 +1516,10 @@ function require_admin(): array
         http_response_code(403);
         render('error', ['title' => 'Jen pro čtení', 'message' => 'Kontrolní komise má do administrace přístup jen pro čtení – změny může udělat správce webu (výbor).']);
         exit;
+    }
+    // Účetní domu: jen trasy, které před spuštěním obsluhy povolil accountant_gate() (app/ext/ucetni_lib.php).
+    if ($u['role'] === 'ucetni') {
+        return !empty($GLOBALS['ACCOUNTANT_OK']) ? $u : accountant_denied();
     }
     if ($u['role'] !== 'admin') {
         http_response_code(403);
@@ -2229,7 +2272,7 @@ function absolute_url(string $path = '/'): string
 function mail_recipients(string $audience): array
 {
     // Účty založené správcem dostávají zprávy i před prvním přihlášením; lidé pozvaní jiným obyvatelem až po přijetí pozvánky.
-    return db_once('mail_recipients:' . TENANT . ':' . $audience, fn() => all("SELECT id, name, email FROM users WHERE active = 1 AND email_notify = 1 AND (password_hash <> '!' OR invited_by IS NULL)"
+    return db_once('mail_recipients:' . TENANT . ':' . $audience, fn() => all("SELECT id, name, email FROM users WHERE active = 1 AND email_notify = 1 AND (password_hash <> '!' OR invited_by IS NULL) AND " . not_accountant_sql()
         . ($audience === 'owners' ? " AND kind = 'owner'" : '') . ' ORDER BY name'));
 }
 /** Odešle jeden e-mail jako prostý text v UTF-8. Vrací, zda ho server přijal k odeslání. */
@@ -2998,7 +3041,7 @@ function finish_login(array $u, mixed $after, string $method = 'password'): neve
     q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$u['id']]);
     q('DELETE FROM login_attempts WHERE ip = ? OR email = ?', [client_ip(), mb_strtolower($u['email'])]);
     audit('login', $u['email']);
-    redirect(is_string($after) && preg_match('~^/(?![/\\\\])~', $after) ? $after : ($u['role'] === 'admin' ? '/admin' : '/'));
+    redirect(is_string($after) && preg_match('~^/(?![/\\\\])~', $after) ? $after : (in_array($u['role'], ['admin', 'ucetni'], true) ? '/admin' : '/'));
 }
 /**
  * Po nastavení nového hesla z odkazu „Zapomenuté heslo“ (odkaz je jednorázový, už je zneplatněný): přihlásí uživatele
@@ -3018,7 +3061,7 @@ function password_reset_login(array $u): string
     q("UPDATE users SET last_login_at = datetime('now','localtime') WHERE id = ?", [$u['id']]);
     audit('login', $u['email'] . ' (po obnově hesla)');
     flash('Heslo je změněno a jste přihlášeni.');
-    return $u['role'] === 'admin' ? '/admin' : '/';
+    return in_array($u['role'], ['admin', 'ucetni'], true) ? '/admin' : '/';
 }
 /** Vrátí důvod, proč heslo nelze použít, nebo null, když je v pořádku. */
 function password_problem(string $pass, string $email = '', string $name = ''): ?string
@@ -3776,6 +3819,9 @@ function user_badge(array $u): string
 {
     $units = (string) val('SELECT ' . units_sql('u') . ' FROM users u WHERE u.id = ?', [$u['id']]);
     $position = position_label($u);
+    if ($u['role'] === 'ucetni') {
+        return 'účetní domu' . ($units !== '' ? ' · ' . $units : '');
+    }
     if (function_exists('obor') && obor() !== '') {
         return $u['role'] === 'admin' ? OBORY[obor()]['head'] : 'člen';
     }

@@ -650,7 +650,8 @@ foreach ($routes as [$m, $pattern, $handler]) {
     if ($m === $METHOD && preg_match('#^' . $pattern . '$#', $PATH, $mm)) {
         $args = array_map(fn($v) => ctype_digit($v) ? (int) $v : $v, array_slice($mm, 1));
         // Každá úspěšná změna provedená správcem v administraci se zapisuje do záznamů (kdo, co, co se změnilo).
-        if ($METHOD === 'POST' && str_starts_with($PATH, '/admin') && is_admin()) {
+        accountant_gate($METHOD, $pattern);   // účetní domu: jen vyjmenované stránky a akce (app/ext/ucetni_lib.php)
+        if ($METHOD === 'POST' && str_starts_with($PATH, '/admin') && (is_admin() || is_accountant())) {
             admin_audit_begin($pattern, $args);
         }
         $handler(...$args);

@@ -570,6 +570,57 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       run(`DELETE FROM bank_tx WHERE id > ${maxTx}`); run(`DELETE FROM vyd_invoices WHERE id > ${maxInv}`); run('DELETE FROM ucd_tx'); run('DELETE FROM ucd_rules'); run("DELETE FROM settings WHERE key = 'ucd_accounts'");
     };
 
+    // ---------- Účet pro účetní ----------
+    // Jen samostatně (OVERIT_ONLY=ucet-ucetni), bez článku v nápovědě: založení účtu, první přihlášení a co účetní neotevře. Snímek pro Novinky.
+    const overitUcetni = async () => {
+      begin('ucet-ucetni', 'Platby a faktury běh vložil přímo do databáze (smyšlené).');
+      const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }); const go = (p, sel) => Promise.all([p.waitForNavigation(), p.click(sel)]);
+      await admin.goto(T + '/admin/vydaje'); await admin.goto(T + '/admin/banka'); await admin.goto(T + '/admin/platby');   // založí tabulky
+      run(`INSERT INTO vyd_invoices (supplier_name, number, issued_on, due_on, amount, category, status, created_at) VALUES ('Úklid Vzorový s.r.o.', 'U-118', '${day}', '${day}', 6800, 'uklid', 'unpaid', '${day}'), ('Výtahy Příklad a.s.', 'V-2041', '${day}', '2026-01-05', 3630, 'revize', 'unpaid', '${day}')`);
+      const tx = (a, n, m) => run(`INSERT INTO bank_tx (tx_id, tx_date, amount, counter_account, counter_name, message, source, created_at) VALUES ('ucetni-${Math.random()}', '${day}', ${a}, '', '${n}', '${m}', 'soubor', '${day}')`);
+      tx(-6800, 'Úklid Vzorový', 'faktura U-118'); tx(-59, '', 'Poplatek za vedení účtu'); tx(3200, 'Jan Zkušební', 'záloha');
+      // Výbor založí účet, účetní si z e-mailu zvolí heslo.
+      const mail = 'ucetni@example.cz'; const mark = mailLen(); await admin.goto(T + '/admin/uzivatele/novy');
+      await admin.fill('[name=name]', 'Marie Vzorová'); await admin.fill('[name=email]', mail); await admin.check('[name=who][value=acct]');
+      check((await text(admin, '[data-who-summary]')).includes('jen účetnictví') && await admin.isHidden('[data-who-units]'), 'volba Účetní domu: přístup jen účetnictví, byt se nenabízí');
+      await shot(admin.locator('.who-pick'), 'ucetni-1-ucet.jpg', 900); await go(admin, 'main form button.btn-big');
+      check(sql(`SELECT role FROM users WHERE email = '${mail}'`) === 'ucetni', 'účet má roli účetní'); const link = /https?:\/\/\S+\/pozvanka\/[a-f0-9]{64}/.exec(mailsSince(mark, mail)[0]?.body || '')?.[0]; check(!!link, 'pozvánka e-mailem');
+      const c = await b.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, locale: 'cs-CZ' }); const p = await c.newPage(); p.setDefaultTimeout(10000); p.on('dialog', (d) => d.accept());
+      await p.goto(link); await p.fill('[name=password]', who.password); await p.fill('[name=password2]', who.password); await go(p, 'main form button[type=submit]');
+      check(new URL(p.url()).pathname === '/admin' && (await text(p)).includes('Čeká na zpracování'), 'po zvolení hesla je na svém přehledu: ' + p.url());
+      const menu = await p.$$eval('.admin-menu a', (x) => x.map((a) => new URL(a.href).pathname)); check(menu.length > 0 && menu.every((h) => /^\/admin(\/(platby|banka|ucetnictvi|vydaje|vyuctovani|hospodareni|dodavatele|smlouvy))?$/.test(h)), 'v menu jen účetnictví: ' + menu.join(' '));
+      await shot(p.locator('main'), 'ucetni-2-prehled.jpg', 760); if (!process.env.OVERIT_UCETNI) await shot(p.locator('main'), 'ucet-ucetni.jpg', 760, path.join(ROOT, 'assets/novinky')); step('Výbor založil účet volbou Účetní domu, účetní si z e-mailu zvolila heslo a otevřel se jí přehled.');
+      // Všechny stránky webu: co není na seznamu, skončí 403; co na seznamu je, nikdy.
+      const get = (u) => p.evaluate(async (x) => { const r = await fetch(x, { redirect: 'manual', headers: { Accept: 'text/html' } }); return r.type === 'opaqueredirect' ? 'redirect' : r.status; }, u);
+      const list = JSON.parse(execFileSync('php', ['-r', `require "app/lib.php"; echo json_encode([array_keys(array_filter(ACCOUNTANT_ROUTES, fn($r) => $r[0])), ACCOUNTANT_ACCOUNT_ROUTES]);`], { env, cwd: ROOT }).toString());
+      const src = [...fs.readdirSync(path.join(ROOT, 'app')).filter((x) => /^routes_.*\.php$/.test(x)).map((x) => 'app/' + x), ...fs.readdirSync(path.join(ROOT, 'app/ext')).filter((x) => /^routes_.*\.php$/.test(x)).map((x) => 'app/ext/' + x)].map((x) => fs.readFileSync(path.join(ROOT, x), 'utf8')).join('\n');
+      const pats = [...new Set([...src.matchAll(/\$route\('GET', '([^']+)'/g)].map((m) => m[1]))].filter((x) => !/odhlas|callback|sso|^\/admin\/hlaseni|\[a-f0-9\]\{/.test(x)); let denied = 0;
+      for (const pat of pats) {
+        const u = pat.replace(/\\\./g, '.').replace(/\(\\d\+\)|\(\\d\{4\}\)/g, '1').replace(/\([^)]*\)\??/g, 'x').replace(/\(\?:.*$/, ''); const st = await get(u);
+        if (list[0].includes(pat)) check(st !== 403 && st !== 500, `${u} má jít otevřít: ${st}`); else if (!list[1].includes(pat) && !['/', '/vitejte'].includes(pat)) { if (st === 404 && !new RegExp('^' + pat + '$').test(u)) continue; denied++; check(st === 403, `${u} má být zavřená: ${st}`); }   // 404: zkušební adresa vzoru neodpovídá
+      }
+      check(denied > 150, 'zavřených stránek: ' + denied); check(await get('/') === 'redirect', 'úvod webu vede na přehled'); step(`Účetní zkusila otevřít ${denied} stránek mimo účetnictví a všechny web odmítl.`);
+      const csrf = await p.getAttribute('input[name=_csrf]', 'value'); const send = (u, d) => p.evaluate(async ([x, y]) => { const r = await fetch(x, { method: 'POST', redirect: 'manual', body: new URLSearchParams(y) }); return r.type === 'opaqueredirect' ? 'redirect' : r.status; }, [u, { _csrf: csrf, ...d }]);
+      const inv = sql("SELECT id FROM vyd_invoices WHERE number = 'U-118'"); const users = sql('SELECT COUNT(*) FROM users');
+      for (const [u, d] of [[`/admin/vydaje/${inv}/schvalit`, {}], ['/admin/uzivatele/novy', { name: 'X', email: 'x@example.cz', who: 'admin' }], ['/admin/uzivatele/' + sql(`SELECT id FROM users WHERE email = '${mail}'`), { who: 'admin', name: 'X', email: mail, active: 1 }], ['/admin/nastaveni', { site_name: 'X' }], ['/admin/hospodareni', { do: 'publish' }], ['/admin/banka', { action: 'save', token: 'x' }], ['/admin/zpravy/nova', { subject: 'X' }], ['/admin/vydaje/denik', { do: 'souhlas', opravneni: 1 }]]) check(await send(u, d) === 403, 'odeslání má být odmítnuté: ' + u);
+      check(sql('SELECT COUNT(*) FROM users') === users && sql(`SELECT role FROM users WHERE email = '${mail}'`) === 'ucetni', 'role ani účty se nezměnily'); step('Schválení faktury, změnu vlastní role, nastavení webu, zveřejnění hospodaření a napojení banky web účetní odmítl.');
+      // Co dělat smí.
+      await p.goto(T + '/admin/vydaje/nova'); check(await p.isChecked('[name=needs_approval]'), 'faktura od účetní jde ke schválení'); await p.fill('[name=supplier_name]', 'Zahrada Zkušební'); await p.fill('[name=number]', 'Z-7'); await p.fill('[name=amount]', '900'); await go(p, 'main form button.btn-big');
+      check(sql("SELECT approval FROM vyd_invoices WHERE number = 'Z-7'") === 'pending', 'nová faktura čeká na schválení'); await p.goto(T + '/admin/vydaje/denik'); await go(p, 'button[value=confirm]'); check(sql('SELECT COUNT(*) FROM ucd_tx') !== '0', 'účetní zařadila platby'); step('Účetní zapsala fakturu, která čeká na schválení výborem, a zařadila platby do deníku.');
+      const errs = []; const known = new Set(); const pagesOk = ['/admin', '/admin/platby', '/admin/platby/kniha', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/vydaje/nova', '/admin/vydaje/' + inv, '/admin/vydaje/denik', '/admin/vyuctovani', '/admin/hospodareni', '/admin/hospodareni/rozpocet', '/admin/dodavatele', '/admin/dodavatele/novy', '/admin/smlouvy', '/muj-ucet', '/hlaseni', '/admin/uzivatele'];
+      for (const [n, w, dark] of [['pocitac', 1280, 0], ['telefon', 390, 0], ['telefon-tmavy', 390, 1], ['pocitac-tmavy', 1280, 1]]) {
+        const cx = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, isMobile: w < 500, hasTouch: w < 500, locale: 'cs-CZ', colorScheme: dark ? 'dark' : 'light', storageState: await c.storageState() }); const pg = await cx.newPage(); pg.on('pageerror', (e) => errs.push(n + ': ' + e.message));
+        for (const u of pagesOk) {
+          await pg.goto(T + u); const over = await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); check(over <= 0, `${n} ${u}: vodorovný posun ${over}`);
+          if (!dark && w > 500 && u !== '/admin/uzivatele') for (const h of await pg.$$eval('a[href]', (x) => [...new Set(x.filter((a) => a.origin === location.origin).map((a) => a.pathname + a.search))])) { if (known.has(h) || /odhlas|vzhled|\/assets\//.test(h)) continue; known.add(h); const st = await pg.evaluate(async (x) => (await fetch(x, { redirect: 'manual' })).status, h); check(st !== 403, `${u}: odkaz na odmítnutou stránku ${h}`); }
+          if (process.env.OVERIT_UCETNI) await pg.screenshot({ path: path.join(process.env.OVERIT_UCETNI, `${n}${u.replace(/\W+/g, '-')}.png`), fullPage: !process.env.OVERIT_VYREZ });
+        }
+        if (w < 500) for (const id of ['app-novy', 'app-vse', 'app-nastaveni']) { await pg.goto(T + '/admin'); await pg.click(`[popovertarget="${id}"]`); await pg.waitForTimeout(400); if (process.env.OVERIT_UCETNI) await pg.screenshot({ path: path.join(process.env.OVERIT_UCETNI, `${n}-${id}.png`) }); }
+        await cx.close();
+      }
+      check(!errs.length, 'chyby skriptu: ' + errs.join(' | ')); step('Všechny stránky účetní prošly na počítači i na telefonu, světlé i tmavé, bez vodorovného posunu a bez odkazů, které by web odmítl.'); await c.close();
+    };
+
     // ---------- Hlasování v zastoupení (plná moc) ----------
     // Samostatná funkce (OVERIT_ONLY=hlasovani-v-zastoupeni); založené hlasování i shromáždění na konci smaže.
     const overitZastoupeni = async () => {
@@ -713,7 +764,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
+      const SEKCE = { 'ucet-ucetni': overitUcetni, 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }

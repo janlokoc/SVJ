@@ -12,7 +12,7 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
     <?php else: ?><p class="hint">Schválit ji může: <?= e(implode(', ', array_column($approvers, 'name'))) ?>.</p><?php endif ?>
   </div>
   <?php elseif ($id && $v['approval'] === 'approved'): ?>
-  <p class="hint"><span class="status status-done">Schváleno</span> <?= e($v['approved_name']) ?>, <?= cz_datetime($v['approved_at']) ?>. Změna částky nebo dodavatele schválení zruší.</p>
+  <p class="hint"><span class="status status-done">Schváleno</span> <?= e($v['approved_name']) ?>, <?= cz_datetime($v['approved_at']) ?>. Změna částky, dodavatele nebo účtu pro platbu schválení zruší.</p>
   <?php endif ?>
   <?php if ($id && $v['status'] !== 'paid' && $v['approval'] !== 'pending'): ?>
   <form method="post" action="<?= url('/admin/vydaje/' . $id . '/zaplaceno') ?>" class="card form vyd-pay">
@@ -51,7 +51,7 @@ $approvalLocked = in_array($v['approval'], ['pending', 'approved'], true); ?>
       <?php if (!empty($aiFile)): ?><p class="hint"><input type="hidden" name="ai_file" value="1">K faktuře se přiloží soubor <strong><?= e((string) $aiFile[1]) ?></strong> (nahraný pro AI). Jiný soubor ho nahradí.</p><?php endif ?>
       <?php if ($v['filename'] !== ''): ?><p class="hint">Uloženo: <a href="<?= url('/admin/vydaje/' . $id . '/soubor') ?>" target="_blank" rel="noopener"><?= e($v['original_name']) ?></a>. Nový soubor ho nahradí.
         <label class="check"><input type="checkbox" name="remove_file" value="1"> odstranit soubor</label></p><?php endif ?>
-      <p class="hint"><?= !$id ? 'Soubor je nepovinný – údaje můžete vyplnit i ručně níže. ' : '' ?>Soubor faktury vidí jen správci webu a kontrolní komise.</p>
+      <p class="hint"><?= !$id ? 'Soubor je nepovinný – údaje můžete vyplnit i ručně níže. ' : '' ?>Soubor faktury vidí jen správci webu, účetní a kontrolní komise.</p>
     </fieldset>
     <?php $supLabel = vyd_supplier_label($v, $suppliers); ?>
     <label>Dodavatel <input type="text" name="supplier_name" value="<?= e($supLabel) ?>" maxlength="191"<?= $suppliers ? ' list="vyd-suppliers" autocomplete="off"' : '' ?>>

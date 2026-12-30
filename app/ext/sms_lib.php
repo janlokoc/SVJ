@@ -456,7 +456,7 @@ function sms_owner_recipients(?array $onlyIds = null): array
 {
     $ok = $bad = $seen = [];
     $only = $onlyIds === null ? null : array_flip(array_map('intval', $onlyIds));
-    foreach (all("SELECT id, name, phone FROM users WHERE active = 1 AND kind = 'owner' AND phone <> '' ORDER BY name") as $u) {
+    foreach (all("SELECT id, name, phone FROM users WHERE active = 1 AND kind = 'owner' AND phone <> '' AND " . not_accountant_sql() . ' ORDER BY name') as $u) {
         if ($only !== null && !isset($only[(int) $u['id']])) {
             continue;
         }

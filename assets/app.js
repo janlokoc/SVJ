@@ -2802,7 +2802,7 @@ document.querySelectorAll('[data-who]').forEach((box) => {
   const update = (changed) => {
     const r = box.querySelector('input[name=who]:checked');
     const who = r ? r.value : 'owner';
-    const body = ['board', 'chair', 'kk'].includes(who);
+    const body = ['board', 'chair', 'kk', 'acct'].includes(who);
     form.querySelectorAll('[data-who-only]').forEach((el) => { el.hidden = !el.dataset.whoOnly.split(' ').includes(who); });
     if (owns && changed === owns && !owns.checked && units) units.querySelectorAll('input[name="units[]"]').forEach((c) => { c.checked = false; });
     if (units) units.hidden = who === 'admin' || (body && owns && !owns.checked);
@@ -2811,7 +2811,11 @@ document.querySelectorAll('[data-who]').forEach((box) => {
       const def = [...pos.options].find((o) => o.dataset.default.split(' ').includes(who));
       if (def && (changed && changed.name === 'who' || (pos.selectedOptions[0] && pos.selectedOptions[0].disabled))) pos.value = def.value;
     }
-    if (summary && access) {
+    const more = box.querySelector('[data-who-more]');
+    if (more) more.hidden = who === 'acct';
+    if (summary && who === 'acct') {
+      summary.textContent = summary.parentElement.dataset.acct;
+    } else if (summary && access) {
       const role = who === 'admin' ? 'admin' : (access.value || (r ? r.dataset.access : 'resident'));
       const opt = access.querySelector('option[value="' + role + '"]');
       if (opt) summary.textContent = opt.textContent.toLowerCase();
