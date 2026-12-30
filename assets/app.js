@@ -1716,6 +1716,9 @@ document.addEventListener('click', (e) => {
   });
 })();
 
+// Čtení nahraných dokumentů po jednom: dokud nějaký čeká, stránka si o další řekne sama.
+document.querySelectorAll('form[data-autoread]').forEach((f) => { f.requestSubmit ? f.requestSubmit() : f.submit(); });
+
 // Výběr, který rovnou odešle svůj formulář (filtr seznamu).
 document.querySelectorAll('select[data-autosubmit]').forEach((s) => s.addEventListener('change', () => s.form.requestSubmit ? s.form.requestSubmit() : s.form.submit()));
 
@@ -2410,7 +2413,8 @@ document.addEventListener('click', (ev) => {
       f.classList.add('is-busy');
       if (btn && !btn.dataset.busyLabel) { btn.dataset.busyLabel = btn.innerHTML; btn.textContent = b.dataset.sending || 'Odesílám…'; btn.setAttribute('aria-busy', 'true'); }
     }, 400);
-    f._busyEnd = setTimeout(() => reset(f), 12000);   // stahování souboru stránku neopustí – formulář se zase uvolní
+    // Stahování souboru stránku neopustí – formulář se zase uvolní. Kde se nic nestahuje (data-busy-dlouho), svítí „Odesílám…“, dokud server neodpoví (hosting čekání utne po 64 s).
+    f._busyEnd = setTimeout(() => reset(f), f.hasAttribute('data-busy-dlouho') ? 70000 : 12000);
   });
   window.addEventListener('pageshow', () => document.querySelectorAll('form[data-busy]').forEach(reset));   // návrat tlačítkem Zpět
   if (document.querySelector('[data-offline-banner]')) return;   // shromáždění má vlastní pruh s frontou změn

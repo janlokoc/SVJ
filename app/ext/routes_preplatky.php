@@ -3,16 +3,18 @@
 // Kontrolní komise vše vidí (require_admin pustí jen GET), nahrává a vyřizuje správce.
 
 $hlpRead = function (array $errors = []): never {
+    $before = count(hlp_docs('ceka'));
     [$n, $left, $err] = hlp_read_waiting();
+    $more = $left > 0 && $left < $before;   // stránka dokladů pokračuje sama (?cteni=1)
     $errors = [...$errors, ...$err];
     if ($errors) {
         flash(implode(' ', array_slice($errors, 0, 5)) . (count($errors) > 5 ? ' A další (' . (count($errors) - 5) . ').' : ''), 'error');
     }
     if ($n) {
         audit('Čtení dokladů (AI), hlídač přeplatků', 'dokladů: ' . $n);
-        flash('Přečtené doklady: ' . $n . '. Zkontrolujte je a uložte.' . ($left ? ' Zbývá přečíst: ' . $left . '.' : ''));
+        $more || flash('Doklady jsou přečtené. Zkontrolujte je a uložte.');
     }
-    redirect('/admin/preplatky' . ($n || $left || hlp_docs('navrh') ? '/doklady' : ''));
+    redirect('/admin/preplatky' . ($more ? '/doklady?cteni=1' : (hlp_docs() ? '/doklady' : '')));
 };
 
 $route('GET', '/admin/preplatky', function () {

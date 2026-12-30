@@ -76,6 +76,7 @@ final class RozuctovaniDokumentyTest extends TestCase
         rzd_add((int) $this->s['id'], 'faktura.pdf', "%PDF-1.4\n%%EOF");
         $r = rzd_read_waiting($this->s, $this->c, $this->units);
         $this->assertSame('document', $this->calls[0][1][0]['type']);
+        $this->assertStringContainsString('Vodné i stočné patří ke stejné službě', $this->calls[0][0], 'zkouška se skutečnou AI 30. 12. 2026: stočné zůstávalo nepřiřazené');
         foreach (all('SELECT name FROM users') as $u) {
             $this->assertStringNotContainsString($u['name'], $this->calls[0][0]);
         }
@@ -92,6 +93,33 @@ final class RozuctovaniDokumentyTest extends TestCase
         [$n, $left] = rzd_read_waiting($this->s, $this->c, $this->units);
         $this->assertSame([0, 2], [$n, $left]);
         $this->assertCount(1, $this->calls);
+    }
+
+    /** Hosting dlouhý požadavek utne chybou 500 (30. 12. 2026): jedno odeslání přečte jeden dokument a stránka pokračuje sama. */
+    public function testOneDocumentPerRequestAndPageContinues(): void
+    {
+        $sid = (int) $this->s['id'];
+        $this->fake(['kind' => 'faktura', 'costs' => [['service' => 4, 'name' => 'Vodné', 'amount' => 100]]]);
+        foreach (['a', 'b', 'c'] as $x) {
+            rzd_add($sid, $x . '.csv', $x . ';1');
+        }
+        $this->assertSame([1, 2, []], rzd_read_waiting($this->s, $this->c, $this->units));
+        $this->assertCount(1, $this->calls);
+        $view = function (): string {
+            $wait = count(array_filter(rzd_docs((int) $this->s['id']), fn($d) => $d['state'] === 'ceka'));
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/rozuct/_cteni.php';
+            return (string) ob_get_clean();
+        };
+        $this->assertStringNotContainsString('data-autoread', $view(), 'po otevření stránky se nic neplatí samo');
+        $_GET['cteni'] = '1';
+        try {
+            $this->assertStringContainsString('data-autoread', $view());
+            rzd_read_waiting($this->s, $this->c, $this->units);
+            $this->assertSame([1, 0, []], rzd_read_waiting($this->s, $this->c, $this->units));
+        } finally {
+            unset($_GET['cteni']);
+        }
     }
 
     public function testUnitLabelsAreMatchedOnlyWhenUnambiguous(): void

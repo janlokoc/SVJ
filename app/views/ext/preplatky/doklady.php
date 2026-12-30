@@ -30,7 +30,7 @@ $fields = function (array $d) use ($num) { $x = $d['data']; $n = 'd[' . $d['id']
   <p class="crumbs"><a href="<?= url('/admin/preplatky') ?>">← Hlídač přeplatků</a></p>
   <header class="page-head"><h1>Nahrané doklady</h1><?php if ($by('navrh')): ?><p class="lead">AI údaje opsala z dokladů. Zkontrolujte hlavně cenu a období a uložte je.</p><?php endif ?></header>
   <?php if (!$docs): ?><p class="empty">Zatím tu žádný doklad není.</p><?php endif ?>
-  <?php if ($wait && !$ro): ?><form method="post" class="callout"><?= csrf_field() ?><input type="hidden" name="action" value="read"><p>Ještě nepřečtené doklady: <?= $wait ?>.</p><div class="actions"><button class="btn btn-small" type="submit">Pokračovat ve čtení</button></div></form><?php endif ?>
+  <?php if ($wait && !$ro) { require __DIR__ . '/../rozuct/_cteni.php'; } ?>
   <?php if ($by('navrh')): ?>
   <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="save">
     <?php foreach ($by('navrh') as $d): ?><fieldset class="card form"<?= $ro ? ' disabled' : '' ?>><legend class="sr-only"><?= e($d['original_name']) ?></legend>

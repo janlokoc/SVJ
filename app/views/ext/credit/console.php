@@ -15,16 +15,16 @@ $sum = ['h' => 0];
     </tbody></table>
     <?php endif ?>
     <div class="two-col">
-      <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="fix">
+      <form method="post" class="form" data-busy-dlouho><?= csrf_field() ?><input type="hidden" name="action" value="fix"><input type="hidden" name="once" value="<?= e(bin2hex(random_bytes(16))) ?>">
         <h3>Ruční oprava</h3>
-        <label>Dům <select name="tenant" required><?php foreach ($names as $slug => $n): ?><option value="<?= e($slug) ?>"><?= e($n) ?> (<?= e(credit_money((int) ($balances[$slug]['h'] ?? 0))) ?>)</option><?php endforeach ?></select></label>
+        <label>Dům <select name="tenant" required><option value="">Vyberte dům…</option><?php foreach ($names as $slug => $n): ?><option value="<?= e($slug) ?>"><?= e($n) ?> · <?= e($slug) ?> (<?= e(credit_money((int) ($balances[$slug]['h'] ?? 0))) ?>)</option><?php endforeach ?></select></label>
         <label>Částka v Kč <input type="text" name="amount" inputmode="decimal" required placeholder="např. 200, nebo -50 pro odečtení"></label>
         <label>Poznámka <input type="text" name="note" maxlength="200" required placeholder="např. kompenzace za výpadek brány"></label>
         <button class="btn" type="submit">Upravit kredit</button></form>
-      <form method="post" class="form" data-confirm="Odepsat celý zůstatek kreditu? Peníze pak pošlete převodem."><?= csrf_field() ?><input type="hidden" name="action" value="refund">
+      <form method="post" class="form" data-busy-dlouho data-confirm="Odepsat celý zůstatek kreditu? Peníze pak pošlete převodem."><?= csrf_field() ?><input type="hidden" name="action" value="refund">
         <h3>Vrátit zůstatek</h3>
         <p class="hint">Při zrušení služby: kredit domu se vynuluje (pohyb „Vrácení zůstatku“). Peníze pošlete převodem a k poslední faktuře za dobití vystavte opravný doklad.</p>
-        <label>Dům <select name="tenant" required><?php foreach ($balances as $slug => $b): if ((int) $b['h'] <= 0) { continue; } ?><option value="<?= e($slug) ?>"><?= e($names[$slug] ?? $slug) ?> (<?= e(credit_money((int) $b['h'])) ?>)</option><?php endforeach ?></select></label>
+        <label>Dům <select name="tenant" required><option value="">Vyberte dům…</option><?php foreach ($balances as $slug => $b): if ((int) $b['h'] <= 0) { continue; } ?><option value="<?= e($slug) ?>"><?= e($names[$slug] ?? $slug) ?> (<?= e(credit_money((int) $b['h'])) ?>)</option><?php endforeach ?></select></label>
         <label>Poznámka <input type="text" name="note" maxlength="200" placeholder="např. zrušení webu, účet 123/0100"></label>
         <button class="btn btn-ghost" type="submit">Vrátit zůstatek</button></form>
     </div>

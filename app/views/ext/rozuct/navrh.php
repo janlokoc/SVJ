@@ -9,8 +9,7 @@ $link = fn(array $d) => $d['filename'] !== '' ? '<a href="' . url($base . '/dokl
   <header class="page-head"><h1>Podklady z dokumentů</h1>
     <p class="lead">AI z dokumentů opsala čísla a web je přiřadil ke službám a jednotkám. Porovnejte je s dokumenty a vložte, co sedí.</p>
     <?= help_link('vypocet-vyuctovani') ?></header>
-  <?php if ($wait && !$ro): ?><form method="post" class="callout"><?= csrf_field() ?><input type="hidden" name="action" value="read">
-    <p>Ještě nepřečtené dokumenty: <?= $wait ?>.</p><div class="actions"><button class="btn btn-small" type="submit">Pokračovat ve čtení</button></div></form><?php endif ?>
+  <?php if ($wait && !$ro) { require __DIR__ . '/_cteni.php'; } ?>
 
   <?php if ($m['costs'] || $m['cols']): ?>
   <form method="post" class="rzd-form"><?= csrf_field() ?><input type="hidden" name="action" value="apply">
@@ -20,7 +19,7 @@ $link = fn(array $d) => $d['filename'] !== '' ? '<a href="' . url($base . '/dokl
     <p class="hint">Doklady u stejné služby se sečtou a součet přepíše její náklad ve výpočtu.</p>
     <table class="table" data-no-tools><thead><tr><th>Položka</th><th>Částka</th><th>Patří ke službě</th></tr></thead><tbody>
       <?php foreach ($m['costs'] as $k => $x): $w = rzd_warnings($s, $docs[$x['doc']], $docs); ?><tr>
-        <td data-label="Položka"><strong><?= e($x['name'] !== '' ? $x['name'] : 'Bez názvu') ?></strong><br><small class="muted"><?= $link($docs[$x['doc']]) ?></small><?php foreach ($w as $t): ?><br><small class="is-neg"><?= e($t) ?></small><?php endforeach ?></td>
+        <td data-label="Položka"><strong><?= e($x['name'] !== '' ? $x['name'] : 'Bez názvu') ?></strong><br><small class="muted"><?= $link($docs[$x['doc']]) ?></small><?php foreach ($w as $t): ?><br><small class="is-neg"><?= e($t) ?></small><?php endforeach ?><?php if (!$x['service'] && !$w && !$ro): ?><br><small class="is-neg">Web nepoznal, ke které službě patří. Vyberte ji, jinak se částka nezapočítá.</small><?php endif ?></td>
         <td data-label="Částka"><?= modf_money($x['amount'], 2) ?></td>
         <td data-label="Patří ke službě"><select name="cost[<?= e($k) ?>]" aria-label="Služba pro položku <?= e($x['name']) ?>"<?= $ro ? ' disabled' : '' ?>><option value="0">nezapočítat</option><?php foreach ($c['services'] as $sid => $o): ?><option value="<?= $sid ?>"<?= $x['service'] === $sid ? ' selected' : '' ?>><?= e($o['name']) ?></option><?php endforeach ?></select></td>
       </tr><?php endforeach ?>

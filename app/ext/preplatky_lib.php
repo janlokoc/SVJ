@@ -149,14 +149,13 @@ function hlp_read(array $doc): ?string
     q('UPDATE hlp_docs SET state = ?, data = ?, note = ? WHERE id = ?', ['navrh', json_encode($d, JSON_UNESCAPED_UNICODE), '', $doc['id']]);
     return null;
 }
-/** Přečte čekající doklady, dokud je čas. Vrací [přečteno, zbývá, chyby]. */
-function hlp_read_waiting(int $seconds = RZD_TIME): array
+/** Přečte nejvýš $max čekajících dokladů (hosting delší požadavek utne). Vrací [přečteno, zbývá, chyby]. */
+function hlp_read_waiting(int $max = RZD_PER_REQUEST): array
 {
-    $t = microtime(true);
     $n = 0;
     $err = [];
     foreach (hlp_docs('ceka') as $d) {
-        if (microtime(true) - $t > $seconds) {
+        if ($max-- < 1) {
             break;
         }
         if (($e = hlp_read($d)) === null) {

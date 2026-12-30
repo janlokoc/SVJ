@@ -125,8 +125,8 @@ final class PreplatkyTest extends TestCase
         $this->assertNull(hlp_doc_add('jedna.csv', 'Faktura jedna za úklid domu'));
         $this->assertNull(hlp_doc_add('dva.csv', 'Faktura dva za úklid domu'));
         $this->assertStringContainsString('už tu je', (string) hlp_doc_add('kopie.csv', 'Faktura dva za úklid domu'));
-        [$read, $left, $err] = hlp_read_waiting();
-        $this->assertSame([2, 0, []], [$read, $left, $err]);
+        $this->assertSame([1, 1, []], hlp_read_waiting(), 'jeden doklad na požadavek, delší hosting utne');
+        $this->assertSame([1, 0, []], hlp_read_waiting());
         $mine = fn() => array_values(array_filter(hlp_open(), fn($f) => $f['supplier'] === 'Úklid Ukázka'));
         $this->assertSame([], $mine(), 'nepotvrzený opis se neporovnává');
         $in = array_column(array_map(fn($d) => ['id' => $d['id'], 'd' => $d['data']], hlp_docs('navrh')), 'd', 'id');
