@@ -349,6 +349,11 @@ function meter_csv_rows(string $text): array|string
     }
     return array_slice($rows, 0, 5000);
 }
+/** Měsíc (RRRR-MM) před $n měsíci. Počítá se od prvního dne: 31. 12. minus 13 měsíců by jinak vyšlo na prosinec, protože 31. listopad není. */
+function meter_month_back(int $n, ?int $now = null): string
+{
+    return date('Y-m', strtotime(date('Y-m-01', $now ?? time()) . " -$n months"));
+}
 /**
  * Měsíční spotřeba: pro každé měřidlo poslední stav v měsíci minus poslední stav v předchozím měsíci.
  * Vrací [měsíc 'Y-m' => [[jednotka, druh, měřidlo, spotřeba, stav]]], nejnovější první.
@@ -370,7 +375,7 @@ function monthly_consumption(array $unitIds, int $months = 12): array
         $prev = null;
         foreach ($byMonth as $ym => $r) {
             // Jen uzavřené měsíce: rozpracovaný měsíc by ukazoval neúplnou spotřebu.
-            if ($prev !== null && $ym >= date('Y-m', strtotime('-' . ($months - 1) . ' months')) && $ym < date('Y-m')) {
+            if ($prev !== null && $ym >= meter_month_back($months - 1) && $ym < date('Y-m')) {
                 $out[$ym][] = [(int) $r['unit_id'], $r['kind'], $r['meter_no'], max(0, (float) $r['amount'] - (float) $prev['amount']), (float) $r['amount']];
             }
             $prev = $r;
