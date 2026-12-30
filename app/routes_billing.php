@@ -43,6 +43,24 @@ $route('POST', '/overit-email/znovu', function () {
     if (letter_unclaimed() || $pending[0] === '' || !empty($_SESSION['prep'])) {   // při přípravě za výbor odkaz posílá konzole (Hotovo – poslat odkaz)
         redirect('/admin');
     }
+    if (founder_pending($u)) {   // ještě nemá heslo: samotné potvrzení e-mailu by ho nechalo bez přístupu
+        q("DELETE FROM login_attempts WHERE email = '#founder' AND at < ?", [time() - 3600]);
+        if ((int) val("SELECT COUNT(*) FROM login_attempts WHERE email = '#founder'") >= 5) {   // adresu jde měnit, ať web neposílá e-maily cizím lidem dokola
+            flash('Odkaz jsme už poslali několikrát. Zkuste to prosím za hodinu.', 'error');
+            redirect('/admin/start');
+        }
+        q("INSERT INTO login_attempts (ip, at, email) VALUES (?,?,'#founder')", [client_ip(), time()]);
+        if (post('email') !== '' && strcasecmp(trim(post('email')), (string) $u['email']) !== 0) {
+            if (($err = founder_email_change($u, post('email'))) !== '') {
+                flash($err, 'error');
+                redirect('/admin/start');
+            }
+            $u = one('SELECT * FROM users WHERE id = ?', [$u['id']]);
+        }
+        $ok = founder_mail($u);
+        flash($ok ? 'Odkaz pro nastavení hesla jsme poslali na ' . $u['email'] . '.' : 'E-mail se nepodařilo odeslat.', $ok ? 'ok' : 'error');
+        redirect('/admin/start');
+    }
     $email = filter_var($pending[1], FILTER_VALIDATE_EMAIL) ? $pending[1] : $u['email'];
     $token = signup_verify_token(TENANT, $email);
     setting('__reset');

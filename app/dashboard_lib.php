@@ -24,7 +24,7 @@ const AUDIT_LABELS = [
     'event_repeated' => 'Založení opakovaných termínů', 'event_series_deleted' => 'Smazání opakovaných termínů', 'ledger_import' => 'Konto bytů: nahrání dat z účetnictví',
     'meter_api_block' => 'Odečty: zablokování adresy po neplatných pokusech', 'meter_map' => 'Odečty: přiřazení měřidla k jednotce', 'meter_missing' => 'Odečty: žádost o doplnění chybějících dat',
     'meter_pending' => 'Odečty: rozhodnutí o nahlášeném odečtu', 'potvrzeni_dluhy' => 'Vystavení potvrzení o dluzích jednotky', 'revize_katalog' => 'Přidání revizí z katalogu',
-    'signup_verified' => 'Potvrzení e-mailu při založení webu', 'signup_claimed' => 'Převzetí webu založeného z dopisu', 'unitcase_new' => 'Nová závada v bytě (nájemník a vlastník)',
+    'signup_verified' => 'Potvrzení e-mailu při založení webu', 'signup_email_changed' => 'Zakladatel opravil svůj e-mail', 'signup_claimed' => 'Převzetí webu založeného z dopisu', 'unitcase_new' => 'Nová závada v bytě (nájemník a vlastník)',
 ];
 /** Název události ze záznamů česky; neznámý kód aspoň čitelně (bez podtržítek), nikdy ne interní zkratka. */
 function audit_label(string $action): string
