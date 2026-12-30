@@ -347,11 +347,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
         { files: [4], kind: 'faktura', title: 'Faktura za opravu čerpadla', category: 'oznameni', doc_date: day(-300), summary: 'Výměna oběhového čerpadla.', firm: { name: 'Topení Příklad s.r.o.' }, terms: [{ title: 'Končí záruka na oběhové čerpadlo', date: day(300) }] }];
       let asked = 0; const aiSrv = http.createServer((req, res) => { req.on('data', () => {}); req.on('end', () => { if (req.url.startsWith('/ares')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ico: '00000019', obchodniJmeno: 'SVJ Zahradní 12', pravniForma: '145' })); } asked++; res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify({ docs: D }) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 9000, output_tokens: 900 } })); }); });
       await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
-      await admin.goto(T + '/admin/papiry'); check((await text(admin)).includes('AI přečte staré papíry domu') && !(await admin.locator('[data-papiry]').count()), 'dům bez kreditu vidí, co AI udělá, a nahrávat nemůže');
+      await admin.goto(T + '/admin/papiry'); /* v celém běhu už má dům kredit z dřívějších částí */ if (ONLY.length) check((await text(admin)).includes('AI přečte staré papíry domu') && !(await admin.locator('[data-papiry]').count()), 'dům bez kreditu vidí, co AI udělá, a nahrávat nemůže');
       const ico = sql("SELECT value FROM settings WHERE key = 'ico'"); const aresCfg = cfg.ares; setCfg('ares', { base_url: `http://127.0.0.1:${aiSrv.address().port}/ares` });
       check((await text(admin)).includes('platné IČO'), 'bez IČO web řekne, proč zdarma nečte'); run("DELETE FROM settings WHERE key = 'ico'"); run("INSERT INTO settings (key, value) VALUES ('ico', '00000019')");
       await admin.goto(T + '/admin/papiry');
-      check((await text(admin)).includes('Prvních 20 stránek přečteme zdarma, zbývá 20'), 'dům s IČO čte prvních 20 stránek zdarma i bez kreditu');
+      check((await text(admin)).includes('Prvních 20 stránek přečteme zdarma, zbývá 20'), 'dům s IČO čte prvních 20 stránek zdarma');
       const F = [['smlouva-1.jpg', ['SMLOUVA O ÚKLIDU č. U-17', 'Čistý vchod s.r.o.']], ['smlouva-2.jpg', ['Cena 4 500 Kč měsíčně bez DPH', 'Podpisy']], ['hromosvod.jpg', ['ZPRÁVA O REVIZI HROMOSVODU']], ['faktura.jpg', ['FAKTURA', 'oběhové čerpadlo']]];
       const pick = []; for (const [name, l] of F) pick.push({ name, mimeType: 'image/jpeg', buffer: await papir(l) });
       await admin.setInputFiles('.pap-drop input', pick.slice(0, 1)); await admin.setInputFiles('.pap-drop input', pick.slice(1)); check((await admin.locator('[data-pap-list] li').count()) === 4, 'fotky vybrané nadvakrát se sbírají do jednoho seznamu');
@@ -367,7 +367,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.locator('.pap details').evaluateAll((x) => x.forEach((y) => { y.open = true; })); await shot(admin.locator('section:has(h2:text-is("Uložené papíry"))'), 'papiry-3-ulozene.jpg', 700);
       step('Dva papíry bez upozornění se uložily najednou, třetí po kontrole. Vznikla smlouva, dodavatel, revize se závadou a termín záruky; faktura zůstala u výboru.');
       run("DELETE FROM modf_contracts WHERE number = 'U-17'"); run("DELETE FROM suppliers WHERE name = 'Čistý vchod s.r.o.'"); run("DELETE FROM tasks WHERE title = 'Končí záruka na oběhové čerpadlo'"); run("DELETE FROM maintenance WHERE title = 'Zkušební revize hromosvodu'"); run('DELETE FROM pap_docs'); run('DELETE FROM pap_files'); run("DELETE FROM settings WHERE key = 'ico'"); run(`INSERT INTO settings (key, value) VALUES ('ico', '${ico}')`);
-      check(psql('SELECT pages FROM ai_free') === '4', 'čtyři stránky odečtené ze čtení zdarma'); step('Dům bez kreditu četl zdarma: ze dvaceti stránek ubyly čtyři.');
+      check(psql('SELECT pages FROM ai_free') === '4', 'čtyři stránky odečtené ze čtení zdarma'); step('Čtení šlo nejdřív zdarma: ze dvaceti stránek ubyly čtyři.');
       aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; delete cfg.ares; if (aresCfg) cfg.ares = aresCfg; writeConfig();
     };
 
