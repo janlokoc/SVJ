@@ -280,10 +280,10 @@ function pap_prompt(int $files): string
         . '"personal": true jen když se papír týká konkrétního vlastníka nebo bytu (dluh, nájem, stížnost), "incomplete": true když zjevně chybí stránky, "unsure": ["údaj, který je nečitelný nebo nejasný"], '
         . '"firm": {"name": "druhá strana nebo firma (ne společenství)", "ico": "", "phone": "", "email": "", "field": "obor, např. Úklid"}, '
         . '"smlouva": {"subject": "předmět, např. Úklid společných prostor", "number": "", "start_date": "", "end_date": "konec doby určité nebo pojistného období", "notice_value": 0, "notice_unit": "d | w | m", '
-        . '"auto_renew": true když se sama prodlužuje, "renew_months": o kolik měsíců, "price": částka v Kč, "price_period": "month | quarter | year | once", "price_vat": "net bez DPH | gross s DPH | prázdné, když to v papíru není", "lifts": počet výtahů u servisu výtahů, '
+        . '"auto_renew": true když se sama prodlužuje, "renew_months": o kolik měsíců, "price": částka v Kč, "price_period": "month | quarter | year | once", "price_vat": "net bez DPH | gross s DPH | prázdné, když to v papíru není nebo firma není plátce DPH", "lifts": počet výtahů u servisu výtahů, '
         . '"amendment": true když je to jen dodatek nebo výpověď jiné smlouvy}, '
-        . '"revize": {"key": "klíč z katalogu níže, když úkon odpovídá, jinak prázdné", "subject": "co se kontrolovalo", "done_date": "", "next_date": "jen když je v papíru napsaný", "findings": ["každá zjištěná závada zvlášť"]}, '
-        . '"terms": [{"title": "co je potřeba udělat", "date": "do kdy"}]}]}' . "\n"
+        . '"revize": {"key": "klíč z katalogu níže, když úkon odpovídá, jinak prázdné", "subject": "co se kontrolovalo", "done_date": "", "next_date": "jen když je v papíru napsaný; samotný měsíc piš jako RRRR-MM", "findings": ["každá zjištěná závada zvlášť"]}, '
+        . '"terms": [{"title": "co je potřeba udělat", "date": "do kdy; samotný měsíc piš jako RRRR-MM"}]}]}' . "\n"
         . 'Objekt "smlouva" vyplň u druhu smlouva a pojisteni, "revize" jen u revize, ostatní vynech. "terms" jsou jiné budoucí termíny, které má výbor hlídat (konec platnosti průkazu, konec záruky, výměna měřidel); konec smlouvy ani příští revizi tam nedávej. '
         . "Katalog revizí (klíč: úkon): $rev";
 }
@@ -292,12 +292,17 @@ function pap_clean(array $d, int $n): array
 {
     $str = fn($v, int $max) => is_string($v) || is_int($v) || is_float($v) ? mb_substr(trim((string) $v), 0, $max) : '';
     $date = fn($v) => is_string($v) && valid_date(trim($v)) ? trim($v) : '';
+    // „Příští revize 05/2029“: hlídá se od prvního dne měsíce, aby připomínka nepřišla pozdě.
+    $month = fn($v) => is_string($v) && preg_match('/^\d{4}-\d{2}$/', trim($v)) ? trim($v) . '-01' : $v;
     $list = fn($v, int $max) => array_values(array_filter(array_map(fn($x) => $str($x, 200), array_slice(is_array($v) ? $v : [], 0, $max)), fn($x) => $x !== ''));
     $kind = isset(PAP_KINDS[$str($d['kind'] ?? '', 20)]) ? $str($d['kind'], 20) : 'jine';
     $sub = fn(string $k) => is_array($d[$k] ?? null) ? $d[$k] : [];
+    $rev = $sub('revize');
+    $next = $rev['next_date'] ?? '';
+    $rev['next_date'] = $month($next);
     $b = aidoc_clean(['title' => $d['title'] ?? '', 'category' => $str($d['category'] ?? '', 40), 'doc_date' => $d['doc_date'] ?? '', 'summary' => $d['summary'] ?? '', 'core' => $str($d['core'] ?? '', 40),
         'smlouva' => array_intersect_key($sub('smlouva'), array_flip(['subject', 'number', 'start_date', 'end_date', 'notice_value', 'notice_unit', 'auto_renew'])),
-        'revize' => array_intersect_key($sub('revize'), array_flip(['subject', 'done_date', 'next_date', 'findings']))]);
+        'revize' => array_intersect_key($rev, array_flip(['subject', 'done_date', 'next_date', 'findings']))]);
     $firm = $sub('firm');
     $mail = $str($firm['email'] ?? '', 191);
     $out = ['kind' => $kind, 'title' => $b['title'], 'category' => $b['category'], 'doc_date' => $b['doc_date'], 'summary' => $b['summary'], 'core' => $b['core'], 'pages' => $str($d['pages'] ?? '', 20),
@@ -307,7 +312,7 @@ function pap_clean(array $d, int $n): array
             'email' => filter_var($mail, FILTER_VALIDATE_EMAIL) ? $mail : '', 'field' => $str($firm['field'] ?? '', 191)],
         'terms' => []];
     foreach (array_slice($sub('terms'), 0, 6) as $t) {
-        if (is_array($t) && ($tt = $str($t['title'] ?? '', 200)) !== '' && ($td = $date($t['date'] ?? '')) !== '') {
+        if (is_array($t) && ($tt = $str($t['title'] ?? '', 200)) !== '' && ($td = $date($month($t['date'] ?? ''))) !== '') {
             $out['terms'][] = ['title' => $tt, 'date' => $td];
         }
     }
@@ -321,7 +326,7 @@ function pap_clean(array $d, int $n): array
             'renew_months' => $renew >= 1 && $renew <= 120 ? $renew : 12, 'amendment' => !empty($s['amendment'])];
     } elseif ($kind === 'revize') {
         $key = $str($sub('revize')['key'] ?? '', 40);
-        $out['revize'] = array_diff_key($b['revize'], ['contractor' => 1]) + ['key' => isset(revize_catalog()[$key]) ? $key : ''];
+        $out['revize'] = array_diff_key($b['revize'], ['contractor' => 1]) + ['key' => isset(revize_catalog()[$key]) ? $key : '', 'next_month' => $b['revize']['next_date'] !== '' && $b['revize']['next_date'] !== $next];
     }
     return $out;
 }
@@ -481,7 +486,7 @@ function pap_form(array $x, ?string $today = null): array
         $last = $mid ? (string) val('SELECT last_date FROM maintenance WHERE id = ?', [$mid]) : '';
         $newest = $last === '' || $done > $last;
         $f = ['target' => 'revize', 'maintenance_id' => $mid, 'subject' => $subject, 'done_date' => $done, 'interval_months' => $months, 'newest' => $newest,
-            'next_date' => $r['next_date'] !== '' ? $r['next_date'] : ($done !== '' && $months ? modf_add_months($done, $months) : ''), 'next_from' => $r['next_date'] !== '' ? 'papir' : ($done !== '' && $months ? 'katalog' : ''),
+            'next_date' => $r['next_date'] !== '' ? $r['next_date'] : ($done !== '' && $months ? modf_add_months($done, $months) : ''), 'next_from' => $r['next_date'] !== '' ? (!empty($r['next_month']) ? 'mesic' : 'papir') : ($done !== '' && $months ? 'katalog' : ''),
             'findings' => $newest ? implode("\n", $r['findings']) : '', 'severity' => 'zavazna'] + $f;
     } elseif ($x['core'] !== '') {
         $f['target'] = 'dokument';
@@ -544,6 +549,8 @@ function pap_notes(array $x, array $f, ?string $today = null): array
         }
         if ($f['newest'] && $f['next_from'] === 'katalog') {
             $n[] = ['Příští termín v papíru není, web ho spočítal z obvyklé lhůty.', false];
+        } elseif ($f['newest'] && $f['next_from'] === 'mesic') {
+            $n[] = ['U příští revize je v papíru jen měsíc, web hlídá jeho první den.', false];
         }
     }
     return $n;
