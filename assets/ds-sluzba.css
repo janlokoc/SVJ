@@ -292,6 +292,8 @@
 .uk-chart rect:last-child { fill: var(--primary); }
 .uk-body ul { list-style: none; display: grid; width: 100%; }
 .uk-body li { display: flex; justify-content: space-between; gap: 1rem; padding: .38rem 0; border-top: 1px solid var(--line); }
+.uk-body .uk-two { grid-template-columns: 1fr 1fr; column-gap: 1.25rem; }
+.uk-body .uk-two span { color: inherit; font-weight: 600; }
 .uk-rest { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.75rem; }
 .uk-rest a { display: block; padding: .5rem .95rem; border-radius: 999px; background: var(--surface); font-size: .9375rem; line-height: 1.3; }
 .uk a:is(.uk-tile, .uk-big):hover h3, .uk-rest a:hover { text-decoration: underline; }

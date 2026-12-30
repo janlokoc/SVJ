@@ -25,9 +25,10 @@ $kTiles = [
     'uredni-posta' => ['Úřední pošta', 'is-w', '<strong>Oznámení o zahájení řízení: nástavba sousedního domu</strong><span>Městský úřad Vzorov, stavební úřad</span><em>AI shrne dopis, web hlídá lhůtu</em>'],
     'jazyky' => ['Pět jazyků', '', '<strong>Dobrý den<br>Good day<br>Добрий день<br>Xin chào</strong>'],
     'hlasovani' => ['Hlasování per rollam', '', '<span>Pro</span>' . $kBar(78) . '<span>Proti</span>' . $kBar(14) . ''],
-    'smlouvy' => ['Smlouvy', 'is-w is-x', '<strong>Úklid společných prostor</strong><span>Poslední den pro výpověď 28. 2. 2027. Web připomene včas.</span>'],
+    // Účetnictví: jen to, co je v provozu. Další části (předpisy záloh, závěrka) doplnit, až budou v produkci.
+    'ucetnictvi' => ['Účetnictví', 'is-w is-x', '<ul class="uk-two"><li><span>Účetní deník</span></li><li><span>Platby z banky</span></li><li><span>Faktury a výdaje</span></li><li><span>Výpočet vyúčtování</span></li><li><span>Rozpočet a hospodaření</span></li><li><span>Export pro účetní</span></li></ul>'],
     'cinnosti' => ['Úklid s QR kódem', '', '<strong>Schodiště, vchod&nbsp;A</strong><em class="uk-ok">Potvrzeno 8:42</em>'],
-    'ucetnictvi' => ['Účetní deník', 'is-x2', '<b>125 z 125</b><span>plateb zařazeno jako podklad pro účetní</span>'],
+    'smlouvy' => ['Smlouvy', 'is-x2', '<strong>Úklid společných prostor</strong><span>Výpověď nejpozději 28. 2. Web připomene včas.</span>'],
 ];
 // AI v celém webu: z čeho vychází a co z toho výbor dostane. Jen to, co web opravdu umí (stránka /umela-inteligence).
 $kAi = isset($kAll['ai']) && function_exists('ai_configured') && ai_configured() ? [
