@@ -1,7 +1,7 @@
 <?php /** Převzetí webu založeného z dopisu: jméno a e-mail. @var array $errors @var array $officers @var string $person @var string $email */ ?>
 <div class="wrap page narrow">
   <h1>Uložte si přístup k webu</h1>
-  <p class="lead">Na e-mail Vám pošleme odkaz, kterým si nastavíte heslo.</p>
+  <p class="lead">Potom můžete web upravovat. Na e-mail Vám pošleme odkaz, kterým si nastavíte heslo.</p>
   <?php require __DIR__ . '/../../_errors.php'; ?>
   <form method="post" action="<?= url('/prevzeti') ?>" class="card form">
     <?= csrf_field() ?>

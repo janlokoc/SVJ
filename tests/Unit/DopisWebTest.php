@@ -205,6 +205,57 @@ final class DopisWebTest extends TestCase
         }
         $this->assertStringNotContainsString('kredit', $page);
     }
+    public function testStartGuideOffersPromisedMigration(): void
+    {
+        try {
+            start_setting('start_from', 'prevod');
+            $this->assertSame('/admin/prevod', start_steps()['prevod']['href'], 'dům bez dopisu převádí sám s AI');
+            $id = (int) array_values($this->batch())[0]['id'];
+            pq("UPDATE operator_letters SET site = 'dum' WHERE id = ?", [$id]);
+            $s = start_steps()['prevod'];
+            $this->assertSame(['/admin/predplatne#prevod', 'Požádat o převod zdarma'], [$s['href'], $s['label']]);
+            $this->assertStringContainsString('za Vás, zdarma', $s['why']);
+            $this->assertStringContainsString('uděláme zdarma', migration_offer_note(tenant_row('dum')));
+            migration_order(tenant_row('dum'), ['url' => 'https://stary.example.cz', 'scope' => 'aktuality', 'access' => 'public', 'note' => '', 'contact_name' => 'Jana', 'contact_email' => 'jana@example.cz', 'contact_phone' => '']);
+            $this->assertSame('Zobrazit žádost', start_steps()['prevod']['label']);
+        } finally {
+            pq("DELETE FROM migrations WHERE tenant = 'dum'");
+            pq("DELETE FROM payments WHERE tenant = 'dum' AND kind = 'migration'");
+            start_setting('start_from', '');
+        }
+    }
+    /** Zakladatel bez hesla: odkaz na heslo jde poslat znovu a překlep v e-mailu opravit, jinak by se na web už nedostal. */
+    public function testFounderWithoutPasswordCanFixEmail(): void
+    {
+        $before = tenant_row('dum');
+        q('INSERT INTO users (name, email, role, kind, password_hash) VALUES (?,?,?,?,?)', ['Jana Zkušební', 'preklep@example.cz', 'admin', 'owner', NO_PASSWORD]);
+        $get = fn() => one("SELECT * FROM users WHERE name = 'Jana Zkušební'");
+        try {
+            $this->assertNull(founder_pending($get()), 'web nečeká na potvrzení');
+            signup_verify_token('dum', 'preklep@example.cz');
+            setting('__reset');
+            pq("UPDATE tenants SET owner_email = 'preklep@example.cz' WHERE slug = 'dum'");
+            $this->assertNotNull(founder_pending($get()));
+            $this->assertNull(founder_pending(['password_hash' => 'x'] + $get()), 'kdo má heslo, jen potvrzuje e-mail');
+            $this->assertNull(founder_pending(['role' => 'user'] + $get()));
+            $this->assertNotSame('', founder_email_change($get(), 'spatne'));
+            $other = (string) val("SELECT email FROM users WHERE name <> 'Jana Zkušební' LIMIT 1");
+            $this->assertStringContainsString('jiný účet', founder_email_change($get(), $other));
+            $this->assertSame('', founder_email_change($get(), 'jana.spravne@example.cz'));
+            $u = $get();
+            $this->assertSame(['jana.spravne@example.cz', 'jana.spravne@example.cz'], [$u['email'], tenant_row('dum')['owner_email']]);
+            $this->assertNotNull(founder_pending($u), 'potvrzení čeká na nové adrese');
+            founder_mail($u);
+            $this->assertNotSame('', (string) $get()['invite_hash']);
+            $mail = json_encode($this->mails(), JSON_UNESCAPED_UNICODE);
+            $this->assertStringContainsString('jana.spravne@example.cz', $mail);
+        } finally {
+            q("DELETE FROM users WHERE name = 'Jana Zkušební'");
+            q("DELETE FROM settings WHERE `key` = 'verify_pending'");
+            setting('__reset');
+            pq('UPDATE tenants SET owner_email = ? WHERE slug = ?', [$before['owner_email'], 'dum']);
+        }
+    }
     public function testExistingSiteIsNotCreatedAgain(): void
     {
         [, $t] = $this->site();

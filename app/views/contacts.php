@@ -1,6 +1,6 @@
 <div class="wrap page">
   <header class="page-head"><h1>Kontakty</h1>
-    <p class="lead">Správu domu zajišťuje výbor SVJ. IČ <?= e(setting('ico')) ?>, číslo účtu <?= e(setting('account')) ?>.</p></header>
+    <p class="lead">Správu domu zajišťuje výbor SVJ.<?php $ids = array_filter([setting('ico') !== '' ? 'IČ ' . setting('ico') : '', setting('account') !== '' ? 'číslo účtu ' . setting('account') : '']); ?><?= $ids ? ' ' . e(implode(', ', $ids)) . '.' : '' ?></p></header>
   <?php /* Výbor jedním seznamem (contacts_board): lidé s funkcí i ruční kontakty výboru, každý člověk jednou. */
     $board = $board ?? ['board' => [], 'kk' => []]; ?>
   <?php if ($board['board'] || $board['kk']): ?>

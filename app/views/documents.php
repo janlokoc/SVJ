@@ -19,7 +19,7 @@
       <?php $docs = $own; require __DIR__ . '/_doclist.php'; ?>
     </section>
   <?php endif ?>
-  <?php if (!$groups && !$own): ?><p class="empty">Žádný dokument neodpovídá výběru.</p><?php endif ?>
+  <?php if (!$groups && !$own): ?><p class="empty"><?= $cat === '' && $search === '' ? 'Zatím tu není žádný dokument.' : 'Žádný dokument neodpovídá výběru.' ?></p><?php endif ?>
   <?php foreach (CATEGORIES as $k => $label): if (empty($groups[$k])) continue; ?>
     <section class="doc-group">
       <h2><?= $label ?> <span class="count"><?= count($groups[$k]) ?></span></h2>

@@ -186,8 +186,59 @@ function letter_request_ok(string $method, string $path): bool
     }
     return $method === 'GET' && !preg_match('~^/(muj-ucet|admin/start|oauth|sso)(/|$)~', $path);
 }
-/** Uloží správci jméno a e-mail, pošle odkaz na heslo a připíše poděkování. Vrací chybu, nebo ''. */
-function letter_claim(string $person, string $email): string
+/**
+ * Zakladatel, který ještě nemá heslo ani potvrzený e-mail (web z dopisu po uložení přístupu, web připravený za výbor), nebo null.
+ * E-mail s odkazem na heslo ho zároveň potvrzuje, samotné potvrzení by ho nechalo bez hesla.
+ */
+function founder_pending(?array $u): ?array
+{
+    $vp = explode('|', setting('verify_pending') . '|');
+    return $u && $u['role'] === 'admin' && $u['password_hash'] === NO_PASSWORD && $vp[0] !== '' && strcasecmp($vp[1], (string) $u['email']) === 0 ? $u : null;
+}
+/** Pošle zakladateli bez hesla odkaz, kterým si nastaví heslo a potvrdí e-mail; dřívější odkaz tím přestane platit. */
+function founder_mail(array $u, string $extra = ''): bool
+{
+    $token = bin2hex(random_bytes(32));
+    q('UPDATE users SET invite_hash = ?, invite_expires = ? WHERE id = ?', [hash('sha256', $token), date('Y-m-d H:i:s', time() + 14 * 86400), $u['id']]);
+    $t = tenant_row(TENANT);
+    return platform_mail((string) $u['email'], 'Nastavte si heslo – web ' . $t['name'], "Dobrý den,\n\nweb " . $t['name'] . ' je Váš. Najdete ho na adrese ' . rtrim(tenant_url($t), '/') . ".\n\n"
+        . "Nastavte si heslo, tím zároveň potvrdíte svůj e-mail (odkaz platí 14 dní):\n" . tenant_url($t, '/pozvanka/' . $token) . "\n\n"
+        . "Dokud e-mail nepotvrdíte, web vidíte jen Vy. Návštěvníci uvidí „Web se připravuje“.\n\n" . $extra);
+}
+/** Oprava překlepu v e-mailu zakladatele, dokud nemá heslo; bez ní by se na web už nedostal. Vrací chybu, nebo ''. */
+function founder_email_change(array $u, string $email): string
+{
+    $email = trim($email);
+    if (!founder_pending($u) || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190 || str_ends_with(strtolower($email), '.invalid')) {
+        return 'Zadejte platný e-mail.';
+    }
+    if (val('SELECT 1 FROM users WHERE email = ? AND id <> ?', [$email, $u['id']])) {
+        return 'Tento e-mail už na webu má jiný účet.';
+    }
+    q('UPDATE users SET email = ?, invite_hash = NULL WHERE id = ?', [$email, $u['id']]);
+    pq('UPDATE tenants SET owner_email = ? WHERE slug = ? AND owner_email = ?', [$email, TENANT, $u['email']]);
+    if (strcasecmp(setting('webmaster_email'), (string) $u['email']) === 0) {
+        tenant_set(TENANT, 'webmaster_email', $email);
+    }
+    signup_verify_token(TENANT, $email);
+    setting('__reset');
+    audit('signup_email_changed', $email);
+    return '';
+}
+/** Upozornění zakladateli bez hesla: kam odkaz odešel, poslat znovu, opravit e-mail. '' = netýká se ho. */
+function founder_notice_html(): string
+{
+    if (!($u = founder_pending(user()))) {
+        return '';
+    }
+    return '<strong>Nastavte si heslo.</strong> Odkaz jsme poslali na ' . e((string) $u['email']) . '. Do té doby web vidíte jen Vy. '
+        . '<form method="post" action="' . url('/overit-email/znovu') . '" class="inline-form">' . csrf_field() . '<button class="btn btn-small btn-ghost" type="submit">Poslat znovu</button></form>'
+        . '<details class="founder-mail"><summary>Je e-mail špatně?</summary><form method="post" action="' . url('/overit-email/znovu') . '" class="form">' . csrf_field()
+        . '<label>Správný e-mail <input type="email" name="email" value="' . e((string) $u['email']) . '" required maxlength="190" autocomplete="email"></label>'
+        . '<div class="actions"><button class="btn btn-small" type="submit">Uložit a poslat odkaz</button></div></form></details>';
+}
+/** Uloží správci jméno a e-mail, pošle odkaz na heslo a připíše poděkování. Vrací chybu, nebo ''; $sent = e-mail odešel, $gift = věta o poděkování. */
+function letter_claim(string $person, string $email, ?bool &$sent = null, ?string &$gift = null): string
 {
     $person = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $person)), 0, 120);
     $email = trim($email);
@@ -208,9 +259,7 @@ function letter_claim(string $person, string $email): string
             $position = (string) $m['position'];
         }
     }
-    $token = bin2hex(random_bytes(32));
-    q('UPDATE users SET name = ?, email = ?, position = ?, email_notify = 1, invite_hash = ?, invite_expires = ? WHERE id = ?',
-        [$person, $email, $position, hash('sha256', $token), date('Y-m-d H:i:s', time() + 14 * 86400), $u['id']]);
+    q('UPDATE users SET name = ?, email = ?, position = ?, email_notify = 1 WHERE id = ?', [$person, $email, $position, $u['id']]);
     pq('UPDATE tenants SET owner_name = ?, owner_email = ?, terms_at = ? WHERE slug = ?', [$person, $email, date('Y-m-d H:i:s'), TENANT]);
     tenant_set(TENANT, 'webmaster_email', $email);
     tenant_set(TENANT, 'letter_question', 'time');
@@ -220,10 +269,7 @@ function letter_claim(string $person, string $email): string
     $t = tenant_row(TENANT);
     audit('signup_claimed', $email);
     platform_log('Registrace z dopisu: web převzat', TENANT . ' · ' . $email);
-    platform_mail($email, 'Nastavte si heslo – web ' . $t['name'], "Dobrý den,\n\nweb " . $t['name'] . ' je Váš. Najdete ho na adrese ' . rtrim(tenant_url($t), '/') . ".\n\n"
-        . "Nastavte si heslo, tím zároveň potvrdíte svůj e-mail (odkaz platí 14 dní):\n" . tenant_url($t, '/pozvanka/' . $token) . "\n\n"
-        . "Dokud e-mail nepotvrdíte, web vidíte jen Vy. Návštěvníci uvidí „Web se připravuje“.\n\n"
-        . ($gift !== '' ? $gift . "\n\n" : '') . 'Základní edice je zdarma bez časového omezení a nic se samo neobjedná.');
+    $sent = founder_mail(['email' => $email] + $u, ($gift !== '' ? $gift . "\n\n" : '') . 'Základní edice je zdarma bez časového omezení a nic se samo neobjedná.');
     if (pset('contact_email') !== '') {
         platform_mail(pset('contact_email'), 'Web z dopisu: ' . $t['name'], 'Výbor si založil web z dopisu: ' . $t['name'] . ' (' . tenant_address(TENANT) . ").\nKontakt: " . $person . ', ' . $email, $email);
     }
