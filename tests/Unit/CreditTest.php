@@ -550,6 +550,9 @@ final class CreditTest extends TestCase
         $this->assertStringContainsString('Sledování změn v katastru (2 LV)', $html);
         $this->assertStringContainsString('2 480 Kč', $html);
         $this->assertStringContainsString("url('/cenik-edice#kredit')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/credit/console.php'), 'ceny jsou v Ceník a edice');
+        // Oprava 30. 12. 2026: s předvybraným prvním domem šlo omylem připsat kredit jinému domu – dům se vždy vybírá ručně.
+        $this->assertSame(2, preg_match_all('~<select name="tenant" required><option value="">Vyberte dům~', $html), 'žádný dům není předvybraný (oprava i vrácení)');
+        $this->assertNotNull(credit_fix('', 10000, 'bez vybraného domu', 'test'), 'bez vybraného domu se kredit nepřipíše');
         $this->assertStringContainsString('Vrátit zůstatek', $html);
         $html = $render('ext/credit/addons_card', ['t' => $t, 'iban' => null]);
         $this->assertStringContainsString('Doplňky k předplatnému', $html);
