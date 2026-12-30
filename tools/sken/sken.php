@@ -53,6 +53,8 @@ if ($print || $url === '') {
     echo $print ? json_encode($parts, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . "\n" : "Chybí secret CRON_URL, výsledek není kam poslat.\n";
     exit($print ? 0 : 1);
 }
+// Do veřejného výpisu jen rozsah a zda část proběhla celá, nikdy nálezy ani jejich počet.
+echo implode("\n", array_map(fn($k, $p) => "$k: zkontrolováno {$p['checked']}, " . ($p['ok'] ? 'proběhlo celé' : 'NEPROBĚHLO CELÉ'), array_keys($parts), $parts)) . "\n";
 $r = $http($url . '/sken', (string) json_encode(['parts' => $parts], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), 60);
 if ($r['code'] !== 200 && !is_file($root . '/app/ext/sken_lib.php')) {
     echo "Web v produkci příjem skenu ještě nemá (přijde s dalším nasazením).\n";
@@ -62,6 +64,5 @@ if ($r['code'] !== 200) {
     echo 'Výsledek se nepodařilo uložit (HTTP ' . $r['code'] . ").\n";
     exit(1);
 }
-$failed = array_keys(array_filter($parts, fn($p) => !$p['ok']));
-echo 'Výsledek je v konzoli → Provoz → Sken zranitelností.' . ($failed ? ' Neproběhlo celé: ' . implode(', ', $failed) . '.' : '') . "\n";
-exit($failed ? 1 : 0);
+echo "Výsledek je v konzoli → Provoz → Sken zranitelností.\n";
+exit(array_filter($parts, fn($p) => !$p['ok']) ? 1 : 0);
