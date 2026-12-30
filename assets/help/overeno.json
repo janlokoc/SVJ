@@ -522,5 +522,18 @@
       "Předloha revize předvyplnila text a s nedoplněným místem ji web nepustil. Hotové PDF jde poslat i bez textu z webu."
     ],
     "note": "Místo České pošty odpovídá místní server ve tvaru odpovědí jejího zkušebního prostředí. Skutečný tisk, doručení a účet u pošty tím ověřené nejsou. Stav doručení vrací stejný místní server ve tvaru veřejné služby pošty, na skutečném dopise ověřený není. Odkaz na sledování zásilky vede na web pošty, běh ho neotevírá."
+  },
+  "ucetni-denik": {
+    "date": "2026-12-30",
+    "checks": 17,
+    "steps": [
+      "Faktury a výdaje → Účetní deník: web navrhl fakturu, poplatek a úrok s důvodem návrhu a u platby, kterou nepoznal, nechal výběr prázdný.",
+      "Po výběru zbylých druhů a kliknutí na Potvrdit zařazení byly zařazené všechny platby a vybraná faktura se označila jako zaplacená.",
+      "Část Zápisy ukázala Má dáti a Dal za měsíc a tlačítko Stáhnout pro účetní (CSV) vydalo tytéž zápisy.",
+      "Další platbu na stejný protiúčet web navrhl stejně.",
+      "Změnit druh vrátil platbu mezi nezařazené.",
+      "Číslo účtu mimo účtovou osnovu web odmítl, vlastní číslo 518.100 v zápisech použil."
+    ],
+    "note": "Platby a faktury běh vložil přímo do databáze (smyšlené), stažení z banky ověřují návody Fio banka a Účet u jiné banky. Správnost účtů pro konkrétní dům běh neověřuje, tu musí potvrdit účetní; vyhláška č. 504/2002 Sb. určuje jen účtové skupiny. Import tabulky do účetního programu jsme nezkoušeli. Návrh pomocí AI je zatím vypnutý a běh ho nezkoušel."
   }
 }

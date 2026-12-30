@@ -488,6 +488,37 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       old.forEach(([u, c, n]) => run(`UPDATE units SET owner_contact = '${c}', owner_note = '${n}' WHERE id = ${u}`)); prun(`DELETE FROM credit_ledger WHERE id > ${led}`); pset('beta_dopisy', before); posta.close(); delete cfg.dopisonline; writeConfig();
     };
 
+    // ---------- Účetní deník ----------
+    // Samostatná funkce (OVERIT_ONLY=ucetni-denik); založené platby a faktury na konci smaže.
+    const overitDenik = async () => {
+      begin('ucetni-denik', 'Platby a faktury běh vložil přímo do databáze (smyšlené), stažení z banky ověřují návody Fio banka a Účet u jiné banky. Správnost účtů pro konkrétní dům běh neověřuje, tu musí potvrdit účetní; vyhláška č. 504/2002 Sb. určuje jen účtové skupiny. Import tabulky do účetního programu jsme nezkoušeli. Návrh pomocí AI je zatím vypnutý a běh ho nezkoušel.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const y = new Date().getFullYear(); const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }); const D = T + '/admin/vydaje/denik?rok=' + y;
+      await admin.goto(T + '/admin/vydaje'); await admin.goto(T + '/admin/banka');   // založí tabulky
+      const maxTx = sql('SELECT COALESCE(MAX(id), 0) FROM bank_tx'); const maxInv = sql('SELECT COALESCE(MAX(id), 0) FROM vyd_invoices');
+      const inv = (sup, no, amount, cat) => run(`INSERT INTO vyd_invoices (supplier_name, number, issued_on, due_on, amount, category, status, created_at) VALUES ('${sup}', '${no}', '${day}', '${day}', ${amount}, '${cat}', 'unpaid', '${day} 08:00:00')`);
+      const tx = (amount, name, msg, acc = '') => run(`INSERT INTO bank_tx (tx_id, tx_date, amount, counter_account, counter_name, message, source, created_at) VALUES ('denik-${Math.random()}', '${day}', ${amount}, '${acc}', '${name}', '${msg}', 'test', '${day} 08:00:00')`);
+      inv('Úklid Vzorový s.r.o.', 'U-118', 6800, 'uklid'); inv('Výtahy Příklad a.s.', 'V-2041', 3630, 'revize');
+      tx(-6800, 'Úklid Vzorový', 'faktura U-118', '19-2000145399/0800'); tx(-59, '', 'Poplatek za vedení účtu'); tx(-3630, 'V. Příklad', 'servis'); tx(-1450, 'Jan Zkušební', 'dle dohody', '2000145399/0800'); tx(12.4, '', 'Připsaný úrok');
+      await admin.goto(T + '/admin/vydaje'); await go('a:text-is("Účetní deník")'); await admin.goto(D);
+      check(await admin.$('main .page-head a.help-link[href$="/admin/napoveda/ucetni-denik"]') !== null, 'odkaz na nápovědu');
+      const row = (t) => admin.locator('.ucd-open tbody tr', { hasText: t }); const picked = (t) => row(t).locator('select').evaluate((e) => e.selectedOptions[0].textContent.trim());
+      check((await picked('U-118')).includes('U-118'), 'návrh faktury'); check((await picked('Poplatek za vedení')) === 'Poplatek banky' && (await picked('Připsaný úrok')) === 'Úrok od banky', 'návrh podle textu'); check((await picked('dle dohody')) === 'Vyberte', 'co web nepozná, nehádá');
+      check((await admin.$('button[value=ai]')) === null, 'AI je vypnutá, tlačítko není');
+      await shot(admin.locator('#zaradit'), 'denik-1-zarazeni.jpg', 1000); step('Faktury a výdaje → Účetní deník: web navrhl fakturu, poplatek a úrok s důvodem návrhu a u platby, kterou nepoznal, nechal výběr prázdný.');
+      if (process.env.OVERIT_DENIK) for (const [n, w, dark] of [['pocitac', 1280, 0], ['pocitac-tmavy', 1280, 1], ['telefon', 390, 0], ['telefon-tmavy', 390, 1]]) {
+        const errs = []; const c = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, isMobile: w < 500, hasTouch: w < 500, locale: 'cs-CZ', colorScheme: dark ? 'dark' : 'light', storageState: await admin.context().storageState() }); const pg = await c.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
+        await pg.goto(D); await pg.evaluate(() => { document.querySelector('#ucty').open = true; });
+        const over = await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); check(over <= 0 && !errs.length, n + ': posun ' + over + ', chyby ' + errs.join()); await pg.screenshot({ path: path.join(OUT, n + '.png'), fullPage: true }); await c.close(); }
+      await row('V. Příklad').locator('select').selectOption({ label: 'Výtahy Příklad a.s., č. V-2041' }); await row('dle dohody').locator('select').selectOption({ label: 'Opravy' }); await go('button[value=confirm]');
+      check((await text(admin)).includes('jsou zařazené'), 'vše zařazeno'); check(sql("SELECT status FROM vyd_invoices WHERE number = 'V-2041'") === 'paid', 'faktura zaplacená'); step('Po výběru zbylých druhů a kliknutí na Potvrdit zařazení byly zařazené všechny platby a vybraná faktura se označila jako zaplacená.');
+      const jt = await text(admin, '.ucd-journal'); check(jt.includes('518') && jt.includes('321') && jt.includes('221') && jt.includes('549'), 'zápisy s účty'); await shot(admin.locator('#denik'), 'denik-2-zapisy.jpg', 900);
+      const csv = await admin.evaluate(async (u) => (await fetch(u)).text(), '/admin/vydaje/denik/export?rok=' + y); check(csv.includes('U-118') && csv.includes('6800,00') && !csv.includes('NEZAŘAZENO'), 'CSV pro účetní'); step('Část Zápisy ukázala Má dáti a Dal za měsíc a tlačítko Stáhnout pro účetní (CSV) vydalo tytéž zápisy.');
+      tx(-1450, 'Jan Zkušební', 'únor', '2000145399/0800'); await admin.goto(D); check((await picked('únor')) === 'Opravy', 'zapamatovaný protiúčet'); step('Další platbu na stejný protiúčet web navrhl stejně.');
+      await Promise.all([admin.waitForNavigation(), admin.locator('.ucd-journal tr', { hasText: 'dle dohody' }).locator('button:has-text("Změnit druh")').click()]); check((await row('dle dohody').count()) === 1, 'platba se vrátila k zařazení'); step('Změnit druh vrátil platbu mezi nezařazené.');
+      await admin.locator('#ucty summary').click(); await admin.fill('[name="acc[uklid]"]', '400'); await go('button[value=accounts]'); check((await text(admin)).includes('v účtové osnově není'), 'neplatný účet'); await admin.locator('#ucty').evaluate((d) => { d.open = true; }); await admin.fill('[name="acc[uklid]"]', '518.100'); await go('button[value=accounts]'); check((await text(admin, '.ucd-journal')).includes('518.100'), 'vlastní účet'); step('Číslo účtu mimo účtovou osnovu web odmítl, vlastní číslo 518.100 v zápisech použil.');
+      run(`DELETE FROM bank_tx WHERE id > ${maxTx}`); run(`DELETE FROM vyd_invoices WHERE id > ${maxInv}`); run('DELETE FROM ucd_tx'); run('DELETE FROM ucd_rules'); run("DELETE FROM settings WHERE key = 'ucd_accounts'");
+    };
+
     // ---------- Hlasování v zastoupení (plná moc) ----------
     // Samostatná funkce (OVERIT_ONLY=hlasovani-v-zastoupeni); založené hlasování i shromáždění na konci smaže.
     const overitZastoupeni = async () => {
@@ -631,7 +662,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
+      const SEKCE = { 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -1885,6 +1916,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await overitPapiry();
     await overitOpravu();
     await overitDopisy();
+    await overitDenik();
     await overitZastoupeni();
     // ---------- Vyúčtování služeb ----------
     begin('vyuctovani-sluzeb', 'Jak soubory vyúčtování pojmenovává odečtová nebo správcovská firma, jsme ověřit nemohli – běh použil názvy podle návodu (A-1.pdf, vyuctovani_A_2.pdf …) a jeden soubor s názvem bez jednotky.');

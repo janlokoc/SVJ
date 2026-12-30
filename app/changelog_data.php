@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.2', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Účetní deník pro Vaši účetní', 'image' => ['help/denik-1-zarazeni.jpg', 'Účetní deník: platby z banky s návrhem druhu.'], 'items' => [
+        ['new', 'Web zařadí platby z banky a faktury do účetního deníku. Vy návrhy potvrdíte a účetní dostane hotovou tabulku.'],
+        ['new', 'K platbě web najde fakturu se stejnou částkou a po potvrzení ji označí jako zaplacenou.'],
+        ['new', 'Upozorní na náklad, který by byl v účetnictví dvakrát, a na platbu v jiné výši, než je faktura.'],
+    ]],
     ['version' => '2026.12.31.1', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dům z krabice papírů', 'image' => ['help/papiry-2-navrh.jpg', 'Papíry domu: návrh smlouvy přečtené z fotky, připravený k potvrzení.'], 'items' => [
         ['new', 'Vyfoťte nebo nahrajte staré papíry domu. AI v nich najde smlouvy, pojištění, revize a termíny, Vy je potvrdíte a web je začne hlídat.'],
         ['new', 'Co nikam nepatří, třeba staré smlouvy a faktury, zůstane uložené jen pro výbor.'],
