@@ -140,7 +140,7 @@
 .lp main:has(.ds-pruh, .page) .cat-card :is(h3, h4) { font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0; }
 .lp main:has(.ds-pruh, .page) .cat-card header { gap: .5rem; }
 /* Karta, na kterou vedl odkaz z úvodu: orámovaná a pod pevnou lištou. */
-.lp main:has(.ds-pruh, .page) .cat-card[id] { scroll-margin-top: 5.5rem; }
+.lp main:has(.ds-pruh, .page) .cat-card[id] { scroll-margin-top: 7rem; }
 .lp main:has(.ds-pruh, .page) .cat-card:target { box-shadow: 0 0 0 2px var(--primary); }
 .lp main:has(.ds-pruh, .page) .cat-ed { font-size: .8rem; font-weight: 600; padding: .2rem .65rem; background: var(--soft); color: var(--primary); }
 .lp main:has(.ds-pruh, .page) .cat-ed-standard { background: var(--surface-2); color: var(--ink); }
