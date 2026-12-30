@@ -23,10 +23,17 @@ const cekani = (() => {
     return svg;
   };
   const znak = () => dum('dum-znak', false);
+  const pis = (el, t) => { el.textContent = t; el.prepend(znak()); };   // text s malým logem; další zápis do textContent logo zase odebere
+  // Malé logo vedle prvku, dokud práce na pozadí neskončí (rychlé uložení neblikne). Vrací tutéž práci.
+  const vedle = (el, prace) => {
+    const z = znak(), t = setTimeout(() => el.append(z), 400), konec = () => { clearTimeout(t); z.remove(); };
+    prace.then(konec, konec);
+    return prace;
+  };
   const STAZENO = 'svj_stazeno';   // cookie, kterou server pošle se staženým souborem (index.php): stránka zůstává a čekat už není na co
-  let box = null, text = null, timers = [], konec = null;
+  let box = null, text = null, timers = [], hlidac = null;
   const skryj = () => {
-    timers.forEach(clearTimeout); timers = []; clearInterval(konec); konec = null;
+    timers.forEach(clearTimeout); timers = []; clearInterval(hlidac); hlidac = null;
     if (box) { if (box.matches(':popover-open')) box.hidePopover(); box.hidden = true; }
   };
   const postav = () => {
@@ -47,14 +54,14 @@ const cekani = (() => {
       if (box.popover === 'manual') box.showPopover();
     }, ms));
     timers.push(setTimeout(skryj, 70000));   // hosting čekání utne po 64 s
-    konec = setInterval(() => { if (document.cookie.includes(STAZENO + '=1')) window.dispatchEvent(new Event('stazeno')); }, 300);
+    hlidac = setInterval(() => { if (document.cookie.includes(STAZENO + '=1')) window.dispatchEvent(new Event('stazeno')); }, 300);
   };
   window.addEventListener('stazeno', skryj);   // posílá i aplikace pro iPhone (WebViewController.swift)
   window.addEventListener('pageshow', (e) => { if (e.persisted) skryj(); });   // návrat tlačítkem Zpět
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') skryj(); });
   const chvilku = d.cekaChvilku || 'Ještě chvilku, stále na tom pracujeme…';
   return {
-    znak, skryj,
+    znak, pis, vedle, skryj,
     odeslani: (t) => ukaz(t ? [[0, t]] : [[700, d.sending || 'Odesílám…'], [4000, d.cekaZpracovani || 'Zpracovávám…'], [15000, chvilku]]),
     odkaz: () => ukaz([[700, d.cekaNacitani || 'Načítám…'], [10000, chvilku]]),
   };
@@ -66,6 +73,11 @@ const vedeJinam = (e) => {
     || !/^https?:$/.test(a.protocol) || (a.hash && a.pathname + a.search === location.pathname + location.search) || /\/(soubor|priloha|foto|export)(\/|$)|\.[a-z0-9]{2,5}$/i.test(a.pathname) ? null : a;
 };
 window.addEventListener('click', (e) => { if (vedeJinam(e)) cekani.odkaz(); });
+// Hledání a filtry (formuláře GET); odeslání s uložením (POST) řeší posluchač níž spolu s tlačítkem.
+window.addEventListener('submit', (e) => {
+  const f = e.target;
+  if (!e.defaultPrevented && !f.target && !(e.submitter && e.submitter.getAttribute('formtarget')) && !/^(post|dialog)$/i.test(f.getAttribute('method') || '')) cekani.odkaz();
+});
 
 // Mobilní menu
 const toggle = document.querySelector('.nav-toggle');
@@ -239,7 +251,7 @@ const fileDownload = (() => {
       return;
     }
     e.preventDefault();
-    get(a).then(save).catch(() => { location.href = preview(a); });
+    cekani.vedle(a, get(a)).then(save).catch(() => { location.href = preview(a); });
   });
   return { get, save };
 })();
@@ -405,11 +417,11 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     form._token = needToken;
     form.addEventListener('submit', async (e) => {
       if (!dlg || !dlg.contains(form) || !window.fetch || !window.FormData) {
-        if (btn) setTimeout(() => { btn.disabled = true; btn.textContent = 'Odesílám…'; }, 0);
+        if (btn) setTimeout(() => { btn.disabled = true; cekani.pis(btn, 'Odesílám…'); }, 0);
         return;
       }
       e.preventDefault(); fill();
-      const label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Odesílám…'; }
+      const label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; cekani.pis(btn, 'Odesílám…'); }
       status.hidden = true;
       try {
         await shrinkDone; await needToken();
@@ -1170,8 +1182,8 @@ document.querySelectorAll('form[data-papiry]').forEach((form) => {
     if (!r.ok || !(r.headers.get('Content-Type') || '').includes('json')) throw new Error(String(r.status));
     return r.json();
   };
-  const say = (t, v) => { run.hidden = false; text.textContent = t; if (v === null) bar.removeAttribute('value'); else bar.value = v; };
-  const leave = (e) => { e.preventDefault(); };
+  const say = (t, v) => { run.hidden = false; if (v === 100) text.textContent = t; else cekani.pis(text, t); if (v === null) bar.removeAttribute('value'); else bar.value = v; };
+  const leave = (e) => { e.preventDefault(); setTimeout(cekani.skryj, 0); };   // kdo zůstane, nemá zakrytou stránku
   const work = async () => {
     if (working) return;
     working = true; window.addEventListener('beforeunload', leave);
@@ -1270,7 +1282,7 @@ document.querySelectorAll('.presence-form').forEach((form) => {
     proxy.hidden = mode !== 'proxy';
     if (phone) phone.hidden = !(mode === 'self' || (mode === 'proxy' && 'grant' in form.dataset));   // zmocněnec mobilem jen s potvrzenou plnou mocí
     const data = new FormData(form); data.append('ajax', '1');
-    state.textContent = 'ukládám…';
+    cekani.pis(state, 'ukládám…');
     try {
       const res = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' });
       const s = await res.json();
@@ -1322,7 +1334,7 @@ document.querySelectorAll('form.vote-form').forEach((form) => {
   const send = async () => {
     const data = new FormData(form); data.append('ajax', '1');
     try {
-      const res = await fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' });
+      const res = await cekani.vedle(form, fetch(form.action, { method: 'POST', body: data, credentials: 'same-origin' }));
       updateMotion(form.querySelector('[name=motion_id]').value, await res.json());
     } catch (e) {
       if (e instanceof TypeError) { offlineQ.add(form.action, data); form.classList.add('is-queued'); } else form.classList.add('is-error');
@@ -1355,13 +1367,15 @@ document.querySelectorAll('[data-push]').forEach(async (box) => {
     try {
       if ((await Notification.requestPermission()) !== 'granted') { say('Upozornění jste nepovolili.'); on.disabled = false; return; }
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      cekani.pis(state, 'Zapínám upozornění…');
       const res = await send(box.dataset.sub, { subscription: JSON.stringify(sub) });
       const data = await res.json();
-      if (!data.ok) { await sub.unsubscribe(); say(data.error || 'Nepodařilo se uložit.'); } else { location.reload(); return; }
+      if (!data.ok) { await sub.unsubscribe(); say(data.error || 'Nepodařilo se uložit.'); } else { cekani.odkaz(); location.reload(); return; }
     } catch (e) { say('Upozornění se nepodařilo zapnout: ' + e.message); }
     on.disabled = false;
   });
   off.addEventListener('click', async () => {
+    cekani.pis(state, 'Vypínám upozornění…');
     const sub = await reg.pushManager.getSubscription();
     if (sub) { await send(box.dataset.unsub, { endpoint: sub.endpoint }); await sub.unsubscribe(); }
     location.reload();
@@ -1437,7 +1451,7 @@ document.querySelectorAll('[data-push-switch]').forEach(async (sw) => {
 // AI asistent: ukázková otázka se vloží do pole
 document.querySelectorAll('[data-fill]').forEach((b) => b.addEventListener('click', () => { const t = document.querySelector(b.dataset.fill); if (t) { t.value = b.textContent.trim(); t.focus(); } }));
 // Odeslání otázky: tlačítko ukáže, že asistent přemýšlí
-document.querySelectorAll('.chat-form').forEach((f) => f.addEventListener('submit', (e) => { if (e.submitter && e.submitter.value === 'nova') return; const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Asistent přemýšlí…'; }));
+document.querySelectorAll('.chat-form').forEach((f) => f.addEventListener('submit', (e) => { if (e.submitter && e.submitter.value === 'nova') return; const b = f.querySelector('button[type=submit]'); b.disabled = true; cekani.pis(b, 'Asistent přemýšlí…'); }));
 
 // Plovoucí AI asistent
 document.querySelectorAll('[data-asst]').forEach((box) => {
@@ -1469,7 +1483,7 @@ document.querySelectorAll('[data-asst]').forEach((box) => {
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(ta.value); } });
   box.querySelectorAll('[data-asst-ask]').forEach((b) => b.addEventListener('click', () => ask(b.textContent)));
   box.querySelector('[data-asst-new]').addEventListener('click', async () => { const f = new FormData(); f.append('_csrf', box.dataset.csrf); f.append('ajax', '1'); f.append('do', 'nova');
-    await fetch(box.dataset.url, { method: 'POST', body: f, credentials: 'same-origin' }); log.querySelectorAll('li:not(.asst-hello)').forEach((li) => li.remove()); ex.hidden = false; ta.focus(); });
+    await cekani.vedle(box.querySelector('[data-asst-new]'), fetch(box.dataset.url, { method: 'POST', body: f, credentials: 'same-origin' })); log.querySelectorAll('li:not(.asst-hello)').forEach((li) => li.remove()); ex.hidden = false; ta.focus(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) open(false); });
 });
 
@@ -1503,7 +1517,7 @@ document.querySelectorAll('[data-ares]').forEach((box) => {
   };
   const run = async () => {
     const text = q.value.trim(); if (!text) { q.focus(); return; }
-    go.disabled = true; say('Hledám v ARES…');
+    go.disabled = true; cekani.pis(status, 'Hledám v ARES…');
     let sent = false;
     try {
       const r = await fetch(box.dataset.ares + (box.dataset.ares.includes('?') ? '&' : '?') + 'q=' + encodeURIComponent(text), { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
@@ -1576,7 +1590,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
   const forget = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nic */ } };
   const add = (u, params) => u + (u.includes('?') ? '&' : '?') + new URLSearchParams(params);
   const preview = async (ico, direct) => {
-    say('Načítám údaje z rejstříku…');
+    cekani.pis(status, 'Načítám údaje z rejstříku…');
     const d = await get(add(form.dataset.try, direct ? { ico, primo: '1' } : { ico }));
     if (!d.ok) { box.hidden = true; forget(); say(d.error || 'Údaje se nepodařilo načíst.', true); return; }
     show(d);
@@ -1603,7 +1617,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     try {
       const digits = text.replace(/\s+/g, '');
       if (/^\d{6,8}$/.test(digits)) { await preview(digits, true); return; }
-      say('Hledám v ARES…');
+      cekani.pis(status, 'Hledám v ARES…');
       const d = await get(add(form.dataset.trySearch, { q: text }));
       if (!d.ok || !d.results) { list.hidden = true; box.hidden = true; say(d.error || 'Nic jsme nenašli. Zkuste IČO.', true); return; }
       if (d.results.length === 1) { await preview(d.results[0].ico); return; }
@@ -1660,7 +1674,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) { window.open(d.dataset.areaHref, '_blank'); e.preventDefault(); return; }
     if (d.open) { closed = [...closed.filter((x) => x !== k), k]; store(); return; }   // sbalit (výchozí chování prvku)
     e.preventDefault(); d.open = true; closed = closed.filter((x) => x !== k); store();
-    location.href = d.dataset.areaHref;
+    cekani.odkaz(); location.href = d.dataset.areaHref;
   }));
 })();
 
@@ -1780,6 +1794,7 @@ document.addEventListener('click', (e) => {
     dlg.link = a; dlg.links = photos(a); dlg.file = null; dlg.share.hidden = true;
     dlg.nameEl.textContent = thumb ? thumb.alt.replace(/^Příloha: /, '') : '';
     dlg.body.replaceChildren(el('p', 'fv-msg', 'Načítám…'));
+    dlg.body.firstChild.prepend(cekani.znak());
     if (thumb) image(a.href, thumb.alt || 'Obrázek');
     if (!dlg.open) dlg.showModal();
     try {

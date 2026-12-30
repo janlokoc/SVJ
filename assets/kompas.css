@@ -144,7 +144,11 @@ details { margin: .4rem 0 .8rem; } summary { cursor: pointer; color: var(--k-pri
 .k-offline { position: sticky; top: 0; z-index: 20; margin: 0; padding: .6rem 1rem; background: #7c2d12; color: #fff; text-align: center; font-weight: 600; }
 .k-offline[hidden] { display: none; }
 .k-busy { opacity: .65; cursor: progress; pointer-events: none; }
-.k-busy::after { content: " …"; }
+/* Čekání: naše logo (čtyři domy), stejný pohyb jako malé logo na webech domů (.dum-znak v assets/style.css) */
+.k-busy::after { content: ""; display: inline-block; width: 1.35em; height: 1.1em; margin-left: .5em; vertical-align: -.18em;
+  background: linear-gradient(currentColor, currentColor) 0 100%/17% 75%, linear-gradient(currentColor, currentColor) 33.3% 100%/17% 100%, linear-gradient(currentColor, currentColor) 66.7% 100%/17% 75%, linear-gradient(currentColor, currentColor) 100% 100%/17% 100%;
+  background-repeat: no-repeat; }
+@media (prefers-reduced-motion: no-preference) { .k-busy::after { animation: k-ceka 1.2s ease-in-out infinite; } @keyframes k-ceka { 50% { opacity: .3; } } }
 .k-err { display: block; margin-top: .25rem; color: #a3271f; font-weight: 600; font-size: .92rem; }
 .k-form input[aria-invalid="true"], .kx-points input[aria-invalid="true"] { border-color: #a3271f; outline: 2px solid #a3271f; outline-offset: 1px; }
 .k-offline:not([hidden]) + .k-main .kx-timer { top: 4.4rem; }
