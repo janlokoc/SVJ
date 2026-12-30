@@ -6,7 +6,9 @@ $sumD = array_sum(array_column($ledger, 'd')); ?>
   <header class="page-head row"><h1>Účetní deník <?= $y ?></h1> <?= help_link('ucetni-denik') ?>
     <span class="actions"><?php if ($journal): ?><a class="btn" href="<?= url('/admin/vydaje/denik/export?rok=' . $y) ?>">Stáhnout pro účetní (CSV)</a><?php endif ?></span></header>
   <p class="lead">Web zařadí platby z banky a faktury do účetního deníku. Vy návrhy potvrdíte a hotový deník předáte účetní.</p>
-  <p class="hint">Deník je podklad, ne účetní závěrka. Nejsou v něm předpisy záloh, počáteční stavy ani pokladna, ty doplní účetní.</p>
+  <?php if (ucp_on()): ?><p class="hint">Deník je podklad, ne účetní závěrka. Není v něm pokladna, mzdy ani vyúčtování, ty doplní účetní.</p>
+  <p class="actions"><a class="btn btn-ghost btn-small" href="<?= url('/admin/vydaje/denik/predpisy?rok=' . $y) ?>">Předpisy záloh</a> <a class="btn btn-ghost btn-small" href="<?= url('/admin/vydaje/denik/pocatek?rok=' . $y) ?>">Počáteční stavy</a></p>
+  <?php else: ?><p class="hint">Deník je podklad, ne účetní závěrka. Nejsou v něm předpisy záloh, počáteční stavy ani pokladna, ty doplní účetní.</p><?php endif ?>
   <form class="hosp-years" method="get" action="<?= url('/admin/vydaje/denik') ?>"><label>Rok <select name="rok" data-autosubmit>
     <?php foreach ($years as $yy): ?><option value="<?= $yy ?>"<?= $yy === $y ? ' selected' : '' ?>><?= $yy ?></option><?php endforeach ?></select></label>
     <noscript><button class="btn btn-small">Zobrazit</button></noscript>
@@ -80,7 +82,8 @@ $sumD = array_sum(array_column($ledger, 'd')); ?>
   <details class="card" id="ucty"><summary>Čísla účtů</summary>
     <p>Web používá obvyklá čísla. Má-li Vaše účetní jiná, přepište je tady.</p>
     <form method="post" action="<?= url('/admin/vydaje/denik') ?>"><?= csrf_field() ?><input type="hidden" name="rok" value="<?= $y ?>">
-      <div class="ucd-acc"><?php foreach (['banka' => ['Bankovní účet']] + UCD_KINDS as $k => $def): ?><label><span><?= e($def[0]) ?></span> <input type="text" name="acc[<?= $k ?>]" value="<?= e($accounts[$k]) ?>" inputmode="decimal" maxlength="13"<?= $readonly ? ' disabled' : '' ?>></label><?php endforeach ?></div>
+      <div class="ucd-acc"><?php foreach (['banka' => ['Bankovní účet']] + UCD_KINDS + (ucp_on() ? UCP_ACCOUNTS : []) as $k => $def): ?><label><span><?= e($def[0]) ?></span> <input type="text" name="acc[<?= $k ?>]" value="<?= e($accounts[$k]) ?>" inputmode="decimal" maxlength="13"<?= $readonly ? ' disabled' : '' ?>></label><?php endforeach ?></div>
+      <?php if (ucp_on()): ?><label class="check"><input type="checkbox" name="cerpani" value="1"<?= ucp_draw_on() ? ' checked' : '' ?><?= $readonly ? ' disabled' : '' ?>> <span>S každou fakturou za opravu zúčtovat stejnou částku ze záloh na opravy</span></label><?php endif ?>
       <?php if (!$readonly): ?><p class="actions"><button class="btn btn-small" name="do" value="accounts">Uložit účty</button></p><?php endif ?>
     </form></details>
 </div>

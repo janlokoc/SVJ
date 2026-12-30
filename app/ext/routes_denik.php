@@ -66,6 +66,10 @@ $route('POST', '/admin/vydaje/denik', function () use ($ucdYear) {
         case 'accounts':
             $err = ucd_accounts_save((array) ($_POST['acc'] ?? []));
             if ($err === null) {
+                if (ucp_on()) {
+                    q("INSERT INTO settings (`key`, value) VALUES ('ucd_cerpani', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [post('cerpani') === '1' ? '1' : '0']);
+                    setting('__reset');
+                }
                 audit('Účetní deník: účty');
             }
             flash($err ?? 'Účty jsou uložené, deník se podle nich přepočítal.', $err !== null ? 'error' : 'ok');
@@ -84,4 +88,84 @@ $route('GET', '/admin/vydaje/denik/export', function () use ($ucdYear) {
     header('Content-Disposition: attachment; filename="ucetni-denik-' . $y . '.csv"');
     echo vyd_csv(ucd_csv_rows(ucd_journal($y)));
     exit;
+});
+
+// ---------- Předpisy a počáteční stavy (denikpredpis_lib.php): jen když je část zapnutá ----------
+
+$route('GET', '/admin/vydaje/denik/predpisy', function () use ($ucdYear) {
+    require_admin();
+    if (!ucp_on()) {
+        not_found();
+    }
+    $y = $ucdYear();
+    $num = fn(string $k) => trim((string) ($_GET[$k] ?? '')) === '' ? null : (rzu_num((string) $_GET[$k]) ?: 0.0);
+    $rows = ucp_draft($num('opravy'), $num('sprava'));
+    if (is_string($rows)) {
+        flash($rows, 'error');
+        redirect('/admin/vydaje/denik/predpisy?rok=' . $y);
+    }
+    render('ext/denik/predpisy', ['title' => 'Předpisy záloh ' . $y, 'y' => $y, 'months' => ucp_months($y), 'rows' => $rows, 'readonly' => is_audit(), 'split' => isset($_GET['opravy']) || isset($_GET['sprava'])]);
+});
+$route('POST', '/admin/vydaje/denik/predpisy', function () use ($ucdYear) {
+    require_admin();
+    if (!ucp_on()) {
+        not_found();
+    }
+    $y = $ucdYear();
+    $back = '/admin/vydaje/denik/predpisy?rok=' . $y;
+    if (post('do') === 'smazat') {
+        if (ucp_delete(post('mesic'))) {
+            audit('Účetní deník: předpis smazán', post('mesic'));
+            flash('Předpis za měsíc je smazaný.');
+        }
+        redirect($back);
+    }
+    if (post('konec') !== '1') {   // víc polí, než PHP přijme: nic neukládat napůl
+        flash('Formulář nedorazil celý, nic se neuložilo. Zkuste to prosím znovu.', 'error');
+        redirect($back);
+    }
+    $r = ucp_save(post('od'), post('do_mesice'), (array) ($_POST['u'] ?? []));
+    if (is_int($r)) {
+        audit('Účetní deník: předpisy', post('od') . ' až ' . post('do_mesice'));
+    }
+    flash(is_int($r) ? 'Předpis je zapsaný, počet měsíců: ' . $r . '.' : $r, is_int($r) ? 'ok' : 'error');
+    redirect($back);
+});
+$ucpOpening = function (int $y, ?array $posted = null): void {
+    $rows = $posted;
+    if ($rows === null) {
+        $have = ucp_opening($y);
+        $acc = ucd_accounts();
+        foreach (array_unique([$acc['banka'], $acc['vlastnik'], '314', '315', $acc['faktura'], $acc['predpis_sluzby'], $acc['predpis_sprava'], $acc['pronajem'], '389', '932', $acc['splatka'], $acc['predpis_opravy']]) as $a) {
+            $have += [$a => 0];
+        }
+        $f = fn(int $h) => $h ? number_format($h / 100, $h % 100 ? 2 : 0, ',', '') : '';
+        $rows = [];
+        ksort($have, SORT_STRING);
+        foreach ($have as $a => $h) {
+            $rows[] = ['account' => (string) $a, 'md' => $f(max(0, $h)), 'd' => $f(max(0, -$h))];
+        }
+        $rows = array_merge($rows, array_fill(0, 3, ['account' => '', 'md' => '', 'd' => '']));
+    }
+    render('ext/denik/pocatek', ['title' => 'Počáteční stavy ' . $y, 'y' => $y, 'rows' => $rows, 'readonly' => is_audit()]);
+};
+$route('GET', '/admin/vydaje/denik/pocatek', function () use ($ucdYear, $ucpOpening) {
+    require_admin();
+    ucp_on() ? $ucpOpening($ucdYear()) : not_found();
+});
+$route('POST', '/admin/vydaje/denik/pocatek', function () use ($ucdYear, $ucpOpening) {
+    require_admin();
+    if (!ucp_on()) {
+        not_found();
+    }
+    $y = $ucdYear();
+    $in = array_map(fn($r) => array_map(fn($k) => is_array($r) && is_string($r[$k] ?? null) ? $r[$k] : '', ['account' => 'account', 'md' => 'md', 'd' => 'd']), array_slice(array_values((array) ($_POST['r'] ?? [])), 0, 100));
+    if (($err = ucp_opening_save($y, $in)) !== null) {
+        flash($err, 'error');
+        $ucpOpening($y, $in);
+        return;
+    }
+    audit('Účetní deník: počáteční stavy', (string) $y);
+    flash('Počáteční stavy jsou uložené.');
+    redirect('/admin/vydaje/denik?rok=' . $y);
 });

@@ -97,11 +97,16 @@ function ucd_tables(): void
 
 // ---------- Účty ----------
 
+/** Výchozí účty: 'banka', druhy pohybů a po zapnutí předpisů i jejich účty (denikpredpis_lib.php). */
+function ucd_accounts_default(): array
+{
+    return ['banka' => UCD_BANK_ACCOUNT] + array_map(fn($k) => $k[2], UCD_KINDS) + (ucp_on() ? array_map(fn($k) => $k[1], UCP_ACCOUNTS) : []);
+}
 /** Účet proti bance pro každý druh pohybu a 'banka': výchozí hodnoty přepsané nastavením domu. */
 function ucd_accounts(): array
 {
     $own = json_decode(setting('ucd_accounts'), true);
-    $out = ['banka' => UCD_BANK_ACCOUNT] + array_map(fn($k) => $k[2], UCD_KINDS);
+    $out = ucd_accounts_default();
     foreach (is_array($own) ? $own : [] as $k => $v) {
         if (isset($out[$k]) && is_string($v) && ucd_account_ok($v)) {
             $out[$k] = $v;
@@ -117,7 +122,7 @@ function ucd_account_ok(string $a): bool
 /** Uloží účty z formuláře; prázdné pole = výchozí. Vrací null, nebo text chyby. */
 function ucd_accounts_save(array $in): ?string
 {
-    $def = ['banka' => UCD_BANK_ACCOUNT] + array_map(fn($k) => $k[2], UCD_KINDS);
+    $def = ucd_accounts_default();
     $out = [];
     foreach ($def as $k => $d) {
         $v = trim(is_string($in[$k] ?? null) ? $in[$k] : '');
@@ -417,7 +422,11 @@ function ucd_journal(int $year, ?array $txs = null): array
         $out[] = ['date' => (string) $t['tx_date'], 'doc' => 'B' . $t['id'], 'text' => $text, 'md' => $a > 0 ? $acc['banka'] : $other, 'd' => $a > 0 ? $other : $acc['banka'], 'amount' => abs($a),
             'bank' => (string) ($banks[(int) $t['account_id']] ?? ''), 'kind' => $k, 'by' => $t['by'], 'tx' => (int) $t['id'], 'invoice' => (int) $t['invoice_id']];
     }
-    usort($out, fn($x, $y) => [$x['date'], $x['doc'][0] === 'F' ? 0 : 1, (int) substr($x['doc'], 1)] <=> [$y['date'], $y['doc'][0] === 'F' ? 0 : 1, (int) substr($y['doc'], 1)]);
+    if (ucp_on()) {
+        $out = array_merge($out, ucp_journal($year, $out, $acc));
+    }
+    $key = fn(array $r) => [$r['date'], strpos('PZFCB', $r['doc'][0]), (int) substr($r['doc'], 1)];   // počáteční stavy, předpisy, faktury, zúčtování, banka
+    usort($out, fn($x, $y) => $key($x) <=> $key($y));
     return $out;
 }
 /** Obraty účtů ze zařazených zápisů: účet => ['md', 'd', 'balance', 'group']. Počítá se v haléřích. */
@@ -445,7 +454,7 @@ function ucd_ledger(array $journal): array
 /** Co v deníku nesedí: seznam ['text', 'link']. Nezařazené platby hlásí stránka zvlášť. */
 function ucd_checks(int $year, array $txs, array $journal): array
 {
-    $out = [];
+    $out = ucp_on() ? ucp_checks($year) : [];
     $hasOut = false;
     $from = $year . '-01-01';
     $to = $year . '-12-31';
@@ -480,7 +489,7 @@ function ucd_csv_rows(array $journal): array
 {
     $rows = [['Číslo zápisu', 'Datum', 'Doklad', 'Text', 'MD', 'D', 'Částka (Kč)', 'Bankovní účet', 'Druh', 'Zařadil(a)']];
     foreach ($journal as $i => $r) {
-        $rows[] = [(string) ($i + 1), cz_date($r['date']), $r['doc'], $r['text'], $r['md'], $r['d'], number_format($r['amount'], 2, ',', ''), $r['bank'], $r['kind'] === '' ? 'nezařazeno' : UCD_KINDS[$r['kind']][0], $r['by']];
+        $rows[] = [(string) ($i + 1), cz_date($r['date']), $r['doc'], $r['text'], $r['md'], $r['d'], number_format($r['amount'], 2, ',', ''), $r['bank'], $r['kind'] === '' ? 'nezařazeno' : (UCP_KINDS[$r['kind']] ?? UCD_KINDS[$r['kind']][0]), $r['by']];
     }
     return $rows;
 }
