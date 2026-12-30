@@ -128,7 +128,7 @@ final class CestyKWebuTest extends TestCase
         $this->assertStringContainsString('admin-area-<?= e($ak) ?>" open data-area="<?= e($ak) ?>" data-area-href="<?= e(url($areaFirst($ak))) ?>"', $layout);
         $js = self::view('assets/app.js');
         $this->assertStringContainsString("if (d.open) { closed = [...closed.filter((x) => x !== k), k]; store(); return; }", $js, 'rozbalená oblast se klepnutím sbalí');
-        $this->assertStringContainsString("e.preventDefault(); d.open = true; closed = closed.filter((x) => x !== k); store();\n    location.href = d.dataset.areaHref;", $js, 'sbalená se rozbalí a otevře první stránku');
+        $this->assertStringContainsString("e.preventDefault(); d.open = true; closed = closed.filter((x) => x !== k); store();\n    cekani.odkaz(); location.href = d.dataset.areaHref;", $js, 'sbalená se rozbalí a otevře první stránku');
         $this->assertStringContainsString("if (d.hasAttribute('data-area-current')) { closed = closed.filter((x) => x !== k); return; }", $js, 'aktuální oblast zůstává rozbalená');
     }
 }

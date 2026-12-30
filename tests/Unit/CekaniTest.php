@@ -65,4 +65,20 @@ final class CekaniTest extends TestCase
             }
         }
     }
+
+    /** „Všude, kde se něco ukládá nebo na něco čeká“ (přání provozovatele 30. 12. 2026): žádné čekání není jen holý text. */
+    public function testKazdeCekaniMaLogo(): void
+    {
+        $js = $this->src('assets/app.js');
+        preg_match_all("~^.*(?:textContent = |say\()'(?:Odesíl|Nahráv|Načít|Hledám|Ukládá|ukládá|Ověřuj|Zapín|Vypín|Asistent přem|Pomocník píše)[^']*…[^']*'.*$~mu", $js, $m);
+        foreach ($m[0] as $line) {
+            $this->assertStringContainsString('cekani.znak()', $line, 'čekání bez loga: použijte cekani.pis()');
+        }
+        $this->assertStringContainsString("/^(post|dialog)$/i.test(f.getAttribute('method') || '')) cekani.odkaz();", $js, 'hledání a filtry');
+        $this->assertStringContainsString('cekani.vedle(form, fetch(form.action', $js, 'hlasování na shromáždění');
+        $this->assertStringContainsString("cekani.pis(state, 'ukládám…');", $js, 'prezence');
+        $pk = $this->src('assets/passkey.js');
+        $this->assertSame(substr_count($pk, 'orm.submit();'), substr_count($pk, 'cekani.odeslani();'), 'form.submit() událost nevyvolá');
+        $this->assertStringContainsString('animation: k-ceka', $this->src('assets/kompas.css'));
+    }
 }

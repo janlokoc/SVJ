@@ -91,6 +91,7 @@
         return navigator.credentials.get({ publicKey: o }).then(function (c) { fillLogin(form, c); });
       }).then(function () {
         form.setAttribute('data-ready', '1');
+        if (typeof cekani !== 'undefined') cekani.odeslani();   // form.submit() událost nevyvolá, animaci čekání (app.js) je potřeba pustit ručně
         form.submit();
       }).catch(function (e) { fail(form, e); });
     });
@@ -110,6 +111,7 @@
           if (!c) return;
           fillLogin(loginForm, c);
           loginForm.setAttribute('data-ready', '1');
+          if (typeof cekani !== 'undefined') cekani.odeslani();
           loginForm.submit();
         });
       });
