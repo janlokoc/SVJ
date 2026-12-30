@@ -26,6 +26,8 @@ final class EdiceRozdeleniTest extends TestCase
             $this->assertSame('standard', PLAN_FEATURES[$f][0], "$f je pohodlí – Standard");
         }
         $this->assertNull(plan_feature_for('/admin/autopilot/rok'), 'Rok výboru na časové ose je i ve Zdarma');
+        $this->assertNull(plan_feature_for('/admin/papiry'), 'Papíry domu jsou ve všech edicích, čtení se platí z kreditu');
+        $this->assertStringContainsString('Papíry domu:', (string) file_get_contents(self::root() . '/app/views/platform/_editions.php'), 'a ceník to říká');
         $this->assertSame('autopilot', plan_feature_for('/admin/autopilot/kalendar'));
         $this->assertSame(['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 3], PLAN_LIMIT_DEFAULTS['free']);
         $this->assertSame(6, PLAN_LIMIT_DEFAULTS['standard']['polls'], 'Standard nesmí mít méně shromáždění a hlasování než Zdarma');
