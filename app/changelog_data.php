@@ -12,12 +12,15 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.31.5', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+    ['version' => '2026.12.31.6', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
         ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
         ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
         ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
+    ]],
+    ['version' => '2026.12.31.5', 'date' => '2026-12-31', 'title' => 'Srovnání spotřeby poslední den v měsíci', 'items' => [
+        ['fix', 'Srovnání spotřeby s loňskem už 31. den v měsíci nezmizí.'],
     ]],
     ['version' => '2026.12.31.4', 'date' => '2026-12-31', 'title' => 'Denní sken zranitelností', 'image' => ['novinky/sken.jpg', 'Stránka Bezpečnost a ochrana dat: datum a výsledek posledního skenu.'], 'items' => [
         ['new', 'Každou noc se program webu, jeho knihovny a nastavení automaticky zkontrolují na známé zranitelnosti. Datum a výsledek posledního skenu najdete na stránce Bezpečnost a ochrana dat.'],
