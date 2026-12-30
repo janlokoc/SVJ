@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 const BACKUP_SKIP = '~(^|/)([a-z-]*sessions|tmp)(/|$)|(^|/)mailq[.-]|\.lock$|\.tick$|\.pending$|(^|/)instalacni-kod|^obnova-2fa|^prevody(/|$)|^obnova-pristupu|^mail-staging\.log$|^inbound/files(/|$)|^inbound/pending-.*\.flag$|\.sqlite-(wal|shm|journal)$~';
 
-/** Sestaví ZIP se zálohou do dočasného souboru a vrátí jeho cestu (volající ho po odeslání smaže). */
 /** Neúspěšných pokusů o stažení zálohy z jedné adresy za hodinu, po kterých se adresa na hodinu zablokuje. */
 const BACKUP_FAIL_LIMIT = 5;
 
@@ -52,7 +51,8 @@ function backup_auth_ok(string $header, bool $keyInUrl, string $ip): bool
     }
     return $ok;
 }
-function backup_build(): string
+/** Sestaví ZIP se zálohou do dočasného souboru a vrátí jeho cestu (volající ho po odeslání smaže). $leave: co vynechat (dostane cestu od storage/). */
+function backup_build(?callable $leave = null): string
 {
     if (!class_exists('ZipArchive')) {
         throw new RuntimeException('Na serveru chybí rozšíření PHP zip.');
@@ -72,7 +72,7 @@ function backup_build(): string
     foreach ($it as $file) {
         $path = $file->getPathname();
         $rel = ltrim(substr($path, strlen($root)), '/');
-        if (!$file->isFile() || preg_match(BACKUP_SKIP, $rel)) {
+        if (!$file->isFile() || preg_match(BACKUP_SKIP, $rel) || ($leave && $leave($rel))) {
             continue;
         }
         if (str_ends_with($rel, '.sqlite')) {
@@ -97,6 +97,9 @@ function backup_build(): string
     // data.json v záloze domu; obnova: php tools/restore-backup.php storage/tenants/<dům>/data-mysql.json (s SVJ_TENANT=<dům>).
     if (db_driver() === 'mysql' && function_exists('tenant_pdo')) {
         foreach (pq('SELECT slug FROM tenants ORDER BY slug')->fetchAll(PDO::FETCH_COLUMN) as $slug) {
+            if ($leave && $leave('tenants/' . $slug . '/data-mysql.json')) {
+                continue;
+            }
             $pdo = tenant_pdo((string) $slug);
             $data = ['format' => 'svj-backup-1', 'created' => date('c'), 'tables' => []];
             $pdo->beginTransaction();

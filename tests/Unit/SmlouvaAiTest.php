@@ -61,7 +61,10 @@ final class SmlouvaAiTest extends TestCase
         $this->assertNotEmpty($m);
         $this->assertSame($this->in(0), dpaz_sent()[TENANT]);
         $this->assertFalse(dpaz_active(), 'před účinností AI neběží');
-        $this->assertStringContainsString('Změna od ' . cz_date($this->in(30)), dpaz_contract(PLATFORM_DPA));
+        $this->assertSame(2, substr_count(dpaz_contract(PLATFORM_DPA), 'Změna od ' . cz_date($this->in(30))), 'AI i zálohy');
+        $this->assertSame([$this->in(30), $this->in(0)], [dpaz_from('r2'), dpaz_sent('r2')[TENANT]]);
+        $mine = array_filter($m, fn($x) => str_contains(quoted_printable_decode($x['body']) . base64_decode($x['body']), 'Cloudflare'));
+        $this->assertCount(count($m), $mine, 'jeden e-mail s oběma změnami');
         $this->assertSame($left === 0, operator_todo()['smlouva-ai']['ready']);
         $count = count($this->mails());
         $this->assertSame(0, dpaz_announce()[0], 'podruhé už stejný dům nic nedostane');
@@ -146,5 +149,35 @@ final class SmlouvaAiTest extends TestCase
         $this->createdAt($this->in(-10) . ' 10:00:00');
         $this->assertTrue(dpaz_active());
         $this->assertNotContains(TENANT, dpaz_waiting());
+    }
+    /** Dům, který AI odsouhlasil sám nebo o ní už dostal oznámení, dostane jen část o zálohách; souhlas s AI se záloh netýká. */
+    public function testBackupNoticeIsSeparateFromAiConsent(): void
+    {
+        pset_save('dpaz_agreed_' . TENANT, $this->in(0));
+        $this->assertTrue(dpaz_active());
+        $this->assertFalse(dpaz_active('r2'));
+        $this->assertSame(['r2'], dpaz_waiting_all()[TENANT]);
+        $text = dpaz_mail_text($this->in(30), ['r2']);
+        $this->assertStringContainsString('Cloudflare', $text);
+        $this->assertStringNotContainsString('Claude', $text);
+        $this->assertStringNotContainsString('Cloudflare', dpaz_mail_text($this->in(30), ['ai']));
+        dpaz_announce();
+        $this->assertTrue(dpaz_active(), 'dřívější souhlas s AI platí dál');
+        $this->assertFalse(dpaz_active('r2'));
+        $this->assertArrayNotHasKey(TENANT, dpaz_sent());
+        $this->assertArrayNotHasKey(TENANT, dpaz_waiting_all());
+    }
+    public function testBackupCopyInContractAndPrivacyAfterThirtyDays(): void
+    {
+        $this->assertSame(PLATFORM_PRIVACY, dpaz_platform_privacy(PLATFORM_PRIVACY));
+        pset_save('dpaz_r2_from', $this->in(0));
+        pset_save('dpaz_r2_sent', (string) json_encode([TENANT => $this->in(-30)]));
+        $c = dpaz_contract(PLATFORM_DPA);
+        $this->assertStringContainsString('serverech v Evropské unii. ' . DPAZ_R2_TEXT, $c);
+        $this->assertSame($c, dpaz_contract($c));
+        $this->assertStringContainsString(DPAZ_R2_TEXT, dpaz_contract('Vlastní smlouva.'));
+        $this->assertStringContainsString('Cloudflare', dpaz_privacy(PRIVACY_DEFAULT));
+        $this->assertStringContainsString('Cloudflare', dpaz_platform_privacy(PLATFORM_PRIVACY));
+        $this->assertFalse(dpaz_active(), 'AI má vlastní lhůtu');
     }
 }

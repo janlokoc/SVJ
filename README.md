@@ -127,6 +127,15 @@ Jednorázové nastavení:
 
 ### Záloha
 
+Data jsou zálohovaná takto:
+
+- **Hosting** zálohuje web každou noc. Zálohu připojenou v klientské sekci zkontroluje konzole → Provoz → Kontrola záloh.
+- **Druhá kopie v Cloudflare R2** (oblast EU, `app/ext/kopie_lib.php`): server zálohu zašifruje veřejným klíčem age a po krocích
+  odešle; kroky spouští workflow Denní úlohy webů. Nastavení `'zaloha_r2'` v `storage/config.php`, postup v konzoli →
+  Co je potřeba zařídit. Začne 30 dní po oznámení domům. Drží se 30 dní, nejvýš 9 GB.
+  Obnovení: v Cloudflare stáhnout `zaloha-RRRR-MM-DD.zip.age` a dál jako níže.
+- **GitHub Actions** (dočasně, než se vyzkouší obnova ze záloh hostingu):
+
 Workflow `.github/workflows/zaloha.yml` každý den stáhne z webu úplnou zálohu
 (`/zaloha`, klíč v hlavičce `X-Backup-Key`: databáze, nahrané soubory, hlášení, `config.php`; bez
 přihlášení a fronty e-mailů), ověří ji, **zašifruje veřejným klíčem age**

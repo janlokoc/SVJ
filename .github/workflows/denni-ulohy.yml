@@ -30,7 +30,7 @@ permissions:
 jobs:
   cron:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Spuštění denních úloh
         env:
@@ -39,3 +39,16 @@ jobs:
           if [ -z "$CRON_URL" ]; then echo "Chybí secret CRON_URL – denní úlohy zatím spouští první návštěva dne."; exit 0; fi
           echo "::add-mask::${CRON_URL##*/cron/}"
           curl -fsS --retry 2 --retry-delay 15 --max-time 170 -A 'spolecnyweb-cron/1.0' "$CRON_URL"
+      # Záloha jde ze serveru rovnou do úložiště; sem se vrací jen slovo „dál“, „hotovo“ nebo „vypnuto“, žádná data.
+      - name: Druhá kopie záloh
+        env:
+          CRON_URL: ${{ secrets.CRON_URL }}
+        run: |
+          [ -n "$CRON_URL" ] || exit 0
+          echo "::add-mask::${CRON_URL##*/cron/}"
+          for i in $(seq 1 25); do
+            OUT=$(curl -fsS --retry 1 --retry-delay 10 --max-time 60 -A 'spolecnyweb-cron/1.0' "$CRON_URL/kopie") || { echo "Krok se nepovedl, podrobnosti jsou v konzoli (Provoz → Kontrola záloh)."; exit 1; }
+            echo "$OUT"
+            [ "$OUT" = "dál" ] || exit 0
+            sleep 1
+          done

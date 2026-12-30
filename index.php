@@ -271,6 +271,24 @@ if (preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})/pomale$~', $PATH, $cronKey) && 
     echo slow_log_report(48);
     exit;
 }
+// Druhá kopie záloh (app/ext/kopie_lib.php): jeden krok, workflow Denní úlohy webů volá, dokud odpověď je „dál“.
+if ($IS_PLATFORM && preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})/kopie$~', $PATH, $cronKey)) {
+    $ck = (string) (app_config()['cron_key'] ?? '');
+    if ($ck === '' || !hash_equals($ck, $cronKey[1])) {
+        http_response_code(404);
+        exit;
+    }
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: no-store');
+    @set_time_limit(150);
+    try {
+        exit(kopie_step() . "\n");
+    } catch (Throwable $e) {
+        error_log('SVJ web, druhá kopie záloh: ' . $e->getMessage());
+        http_response_code(500);
+        exit("chyba\n");   // podrobnosti jsou v konzoli, výpis GitHub Actions je veřejný
+    }
+}
 // Denní sken zranitelností (workflow sken.yml, tools/sken): GitHub Actions sem pošle výsledek, ukáže ho konzole (app/ext/sken_lib.php).
 if ($IS_PLATFORM && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && preg_match('~^/cron/([A-Za-z0-9_\-]{16,100})/sken$~', $PATH, $cronKey)) {
     $ck = (string) (app_config()['cron_key'] ?? '');
