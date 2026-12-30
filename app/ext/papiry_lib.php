@@ -8,7 +8,7 @@ declare(strict_types=1);
  * - Nic se nezaloží samo. Papíry bez potvrzení i ty, které nikam nepatří, vidí jen výbor.
  * - Jedno volání AI = jeden soubor PDF nebo Wordu, nebo až PAP_GROUP fotek za sebou: AI sama pozná, které fotky jsou stránky
  *   jednoho dokumentu. Každá skupina se čte vlastním požadavkem (skript na stránce), aby dlouhé čtení neukončil server.
- * - Čte se podle stejného nastavení jako ostatní dokumenty (rzd_on) a platí se z kreditu služeb.
+ * - Čte se podle stejného nastavení jako ostatní dokumenty (rzd_on). Prvních PAP_FREE_PAGES stránek platí provozovatel, další se platí z kreditu služeb.
  */
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'pap_ready', 'tables' => ['pap_files', 'pap_docs']];
 $GLOBALS['EXT_ADMIN_NAV']['/admin/papiry'] = ['Papíry domu', 'Provoz domu', fn() => pap_visible()];
@@ -24,6 +24,8 @@ const PAP_JOIN = 12;
 /** Naskenované PDF s více stranami se nečte: jedno čtení by stálo desítky korun a trvalo minuty. */
 const PAP_PDF_PAGES = 30;
 const PAP_TEXT_CHARS = 24000;
+/** Tolik stránek přečte AI každému domu zdarma, jednou provždy (rozhodnutí provozovatele 30. 12. 2026). */
+const PAP_FREE_PAGES = 20;
 /** Po kolika sekundách se nedokončené čtení (server ho ukončil) vrátí mezi čekající. */
 const PAP_STALE = 240;
 const PAP_TARGETS = ['smlouva' => 'Smlouvy a pojištění', 'revize' => 'Revize a údržba', 'dokument' => 'Dokumenty na webu', 'vybor' => 'Nechat jen u výboru'];
@@ -72,6 +74,21 @@ function pap_visible(): bool
 function pap_page_price(): float
 {
     return ai_model_use_czk(ai_settings()['model'], 3000, 400);
+}
+/** Kolik stránek teď přečteme domu zdarma (pravidla a ochrana proti zneužití: app/ext/ai_zdarma_lib.php). Kdo má aspoň jednu, dočte zdarma celou skupinu fotek nebo soubor. */
+function pap_free_left(): int
+{
+    return ai_free_left('pages');
+}
+/** Proč teď papíry číst nejde (kredit, limit), nebo null. Stránky zdarma mají přednost před kreditem. */
+function pap_quota_error(): ?string
+{
+    return pap_free_left() > 0 ? null : ai_quota_error();
+}
+/** Zavolá AI: nejdřív ze stránek zdarma, potom z kreditu domu. */
+function pap_ai(string $prompt, array $attach, int $pages): array
+{
+    return ai_free_call('pages', $pages, fn() => aif_call(PAP_SYSTEM, $prompt, 12000, 'Čtení papírů domu', $attach));
 }
 
 // ---------- Soubory ----------
@@ -232,12 +249,14 @@ function pap_next_group(array $waiting): array
     }
     return $out;
 }
-/** Soubory pro AI: ['text' => …, 'attach' => bloky], nebo ['error' => věta]. PDF s textem se posílá jako text, sken celý. */
+/** Soubory pro AI: ['text' => …, 'attach' => bloky, 'pages' => počet stránek], nebo ['error' => věta]. PDF s textem se posílá jako text, sken celý. */
 function pap_input(array $files): array
 {
     $attach = [];
     $text = '';
+    $total = 0;
     foreach ($files as $i => $f) {
+        $pages = 1;
         $path = UPLOAD_DIR . '/' . basename((string) $f['filename']);
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         if ($f['filename'] === '' || !is_file($path)) {
@@ -248,6 +267,7 @@ function pap_input(array $files): array
             $t = doc_text_extract($path, $ext);
             $letters = (int) preg_match_all('/\p{L}/u', $t);
             if ($letters >= 200 * max(1, $pages) || ($ext !== 'pdf' && $letters > 0)) {
+                $total += max(1, $pages);
                 $text .= "\n\n<papir cislo=\"" . ($i + 1) . "\">\n" . aidoc_excerpt($t, PAP_TEXT_CHARS) . "\n</papir>";
                 continue;
             }
@@ -262,9 +282,11 @@ function pap_input(array $files): array
         if (isset($in['error'])) {
             return $in;
         }
+        // Novější PDF počet stran neprozradí (komprimovaný seznam): odhad podle velikosti skenu, ať se dlouhý nepočítá jako jedna.
+        $total += $pages ?: max(1, (int) ceil(filesize($path) / 200000));
         $attach = [...$attach, ...$in['attach']];
     }
-    return ['text' => $text, 'attach' => $attach];
+    return ['text' => $text, 'attach' => $attach, 'pages' => $total];
 }
 function pap_prompt(int $files): string
 {
@@ -380,7 +402,7 @@ function pap_read_files(array $files): array
         return ['error' => $in['error'], 'again' => false];
     }
     $n = count($files);
-    $r = aif_call(PAP_SYSTEM, pap_prompt($n) . $in['text'], 12000, 'Čtení papírů domu', $in['attach']);
+    $r = pap_ai(pap_prompt($n) . $in['text'], $in['attach'], $in['pages']);
     if (!isset($r['text'])) {
         return ['error' => $r['error'] ?? 'Papíry se nepodařilo přečíst.', 'again' => true];
     }

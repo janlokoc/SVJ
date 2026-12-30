@@ -2,7 +2,21 @@
 // Bankovní účty ve Fio (app/ext/fio_lib.php): připojení účtů tokenem, zůstatky, pohyby, platební příkazy z Výdajů.
 // Edice: jako Platby na jednotku (plan_has('platby')); příkazy k fakturám jen s modulem Výdaje.
 
-$fioPage = function () {
+// Výpis k účtu u jiné banky: načte soubor z formuláře a řekne, jak to dopadlo.
+$stmtUpload = function (int $id, string $name): void {
+    $file = $_FILES['statement'] ?? null;
+    $problem = import_upload_problem($file, BANK_STMT_MAX_BYTES, '5 MB');
+    $data = $problem === '' ? (string) file_get_contents((string) $file['tmp_name']) : '';
+    if ($problem === '' && ($kind = import_file_kind($data)) !== '') {
+        $problem = "Soubor je $kind, ne výpis z banky.";
+    }
+    [$ok, $text] = $problem === '' ? bank_stmt_import($id, $data) : [false, $problem];
+    if ($ok) {
+        audit('Bankovní účty: výpis nahrán', $name);
+    }
+    flash($ok ? 'Načteno – ' . $text . '.' : $text . ' Podporované formáty: CAMT.053 (XML), MT940, GPC/ABO a CSV.', $ok ? 'ok' : 'error');
+};
+$fioPage = function () use ($stmtUpload) {
     $me = require_admin();
     if (function_exists('plan_has') && !plan_has('platby')) {
         redirect('/admin/platby');
@@ -35,7 +49,11 @@ $fioPage = function () {
             [$newId, $errors] = bank_stmt_account_save($_POST);
             if (!$errors) {
                 audit('Bankovní účty: účet z výpisu', (string) post('name'));
-                flash('Účet je založený. Teď k němu nahrajte výpis z bankovnictví.', 'ok');
+                if (($_FILES['statement']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    $stmtUpload($newId, (string) (fio_account($newId)['name'] ?? ''));
+                } else {
+                    flash('Účet je založený. Teď k němu nahrajte výpis z bankovnictví.', 'ok');
+                }
                 redirect('/admin/banka#vypis-' . $newId);
             }
         }
@@ -58,17 +76,7 @@ $fioPage = function () {
             redirect('/admin/banka');
         }
         if ($action === 'stmt_upload' && ($acc = fio_account($id)) && ($acc['provider'] ?? '') === 'vypis') {
-            $file = $_FILES['statement'] ?? null;
-            $problem = import_upload_problem($file, BANK_STMT_MAX_BYTES, '5 MB');
-            $data = $problem === '' ? (string) file_get_contents((string) $file['tmp_name']) : '';
-            if ($problem === '' && ($kind = import_file_kind($data)) !== '') {
-                $problem = "Soubor je $kind, ne výpis z banky.";
-            }
-            [$ok, $text] = $problem === '' ? bank_stmt_import($id, $data) : [false, $problem];
-            if ($ok) {
-                audit('Bankovní účty: výpis nahrán', $acc['name']);
-            }
-            flash($ok ? 'Načteno – ' . $text . '.' : $text . ' Podporované formáty: CAMT.053 (XML), MT940, GPC/ABO a CSV.', $ok ? 'ok' : 'error');
+            $stmtUpload($id, (string) $acc['name']);
             redirect('/admin/banka#vypis-' . $id);
         }
         // Starší historie než 90 dní: Fio ji vydá jen krátce po povolení v internetovém bankovnictví.

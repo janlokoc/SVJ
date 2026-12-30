@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 55;
+const PLATFORM_DB_VERSION = 56;
 function platform_db(): SvjPdo
 {
     static $pdo = null;
@@ -471,6 +471,12 @@ SQL);
         // 24. 12. 2026 (rozhodnutí provozovatele): Standard má 200 účtů obyvatel, víc než Zdarma (100). Mění jen dosavadní hodnoty; jinou, ručně nastavenou, nechá.
         $pdo->exec("UPDATE platform_settings SET value = '200' WHERE key = 'lim_standard_users' AND value IN ('100', '150');
             PRAGMA user_version = 55;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 56) {
+        // 12/2026: bezplatné čtení dokumentů jednou na IČO; founder a net jsou jen otisky (app/ext/ai_zdarma_lib.php).
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ai_free (slug TEXT NOT NULL PRIMARY KEY, ico TEXT NOT NULL UNIQUE, founder TEXT NOT NULL DEFAULT '', net TEXT NOT NULL DEFAULT '',
+            pages INTEGER NOT NULL DEFAULT 0, docs INTEGER NOT NULL DEFAULT 0, at TEXT NOT NULL);
+            PRAGMA user_version = 56;");
     }
     return $pdo;
 }
