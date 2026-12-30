@@ -15,7 +15,7 @@ final class LandingAiTest extends TestCase
         // Úvod je od 12/2026 kratší: AI má tři body a odkaz, podrobnosti jsou na stránce /umela-inteligence.
         $this->assertGreaterThan(strpos($s, 'id="ukazka"'), strpos($s, 'id="ai"'), 'AI je jedna věta pod dlaždicemi oddílu Co web umí');
         $this->assertStringNotContainsString('lpx-hero-steps', $s, 'video a kroky pod ním už na úvodu nejsou');
-        foreach (['Nic sama neodešle', 'nepoužívá se k trénování', '1 kredit = 1 Kč', 'AI je ve všech edicích', "url('/umela-inteligence')"] as $t) {
+        foreach (['Nic sama neodešle', 'se nepoužívá k trénování', '1 kredit = 1 Kč', 'AI je ve všech edicích', "url('/umela-inteligence')"] as $t) {
             $this->assertStringContainsString($t, $s);
         }
         $ai = (string) file_get_contents($root . '/app/views/ext/pricing/ai.php');

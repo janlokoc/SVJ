@@ -713,10 +713,56 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu.');
     };
 
+    // ---------- Koláž funkcí na úvodu webu služby ----------
+    // Samostatná funkce (OVERIT_ONLY=uvod-kolaz): snímky a krátké animace do dvou velkých dlaždic, z ukázkového domu v telefonu.
+    // Není to návod, do overeno.json se nezapisuje. Kreslí se jen to, co stránka opravdu ukazuje, prvky se jen postupně objeví.
+    const natocitKolaz = async () => {
+      const LAND = path.join(ROOT, 'assets/landing'); const AN = path.join(LAND, 'anim');
+      if (ONLY.length) { await s.goto(BASE + '/sprava'); s.once('dialog', (d) => d.accept()); await Promise.all([s.waitForNavigation(), s.click('form[action$="/demo"] button')]); }   // v celém běhu už ukázka je
+      const p = await (await b.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, isMobile: true, locale: 'cs-CZ', colorScheme: 'light' })).newPage();
+      await p.goto(`https://demo.${DOMAIN}/vzhled/bez-ozdob`); await p.goto(`https://demo.${DOMAIN}/vstup`);
+      await Promise.all([p.waitForNavigation(), p.locator('button', { hasText: /Jako výbor/ }).first().click()]);
+      await p.goto(`https://demo.${DOMAIN}/ukazka/vse`); await p.goto(`https://demo.${DOMAIN}/vzhled/barva-les`);   // zelená jako dlaždice, ve které snímek stojí
+      const open = async (url) => { await p.goto(`https://demo.${DOMAIN}${url}`); await p.evaluate(() => {
+        document.querySelectorAll('.demo-bar, .staging-bar, .asst, .asst-fab, [data-asst], .page-help, main .flash, .pap > .note').forEach((x) => x.remove());
+        const st = document.createElement('style'); st.textContent = '*{transition:none!important;animation:none!important}'; document.head.appendChild(st); window.scrollTo(0, 0); }); };
+      const still = (name) => p.screenshot({ path: path.join(LAND, name), type: 'jpeg', quality: 74 });
+      const film = async (name, prvky, krok) => {
+        try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); } catch (e) { console.log('pozor: ffmpeg není k dispozici, animace ' + name + ' se nepřetočila'); return; }
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'svj-anim-')); let n = 0;
+        const snap = async (k = 1) => { const f = await p.screenshot(); for (let i = 0; i < k; i++) fs.writeFileSync(path.join(dir, String(n++).padStart(3, '0') + '.png'), f); };
+        await p.evaluate((q) => q.forEach((sel, i) => { const e = document.querySelector(sel); e.setAttribute('data-film', i); e.style.opacity = 0; }), prvky);
+        await snap(8); if (krok) await krok(snap);
+        for (let i = 0; i < prvky.length; i++) { for (const o of [0.35, 0.7, 1]) { await p.evaluate(([i, o]) => { document.querySelector(`[data-film="${i}"]`).style.opacity = o; }, [i, o]); await snap(); } await snap(9); }
+        await snap(40);
+        const vf = 'scale=600:-2:flags=lanczos'; const mp4 = path.join(AN, name + '.mp4');
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '15', '-i', path.join(dir, '%03d.png'), '-vf', vf + ',format=yuv420p', '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-movflags', '+faststart', mp4]);
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, String(n - 1).padStart(3, '0') + '.png'), '-vf', vf, '-q:v', '4', path.join(AN, name + '.jpg')]);
+        const dim = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', mp4]).toString().trim().split(',').map(Number);
+        fs.writeFileSync(path.join(AN, name + '.json'), JSON.stringify({ w: dim[0], h: dim[1], snimku: n }) + '\n'); fs.rmSync(dir, { recursive: true, force: true });
+        if (fs.statSync(mp4).size >= 600000) failures.push('animace ' + name + ' má přes 600 kB');
+      };
+      // Hlídač přeplatků: částka možné úspory naskočí od nuly, pod ní se objeví první nález.
+      await open('/admin/preplatky');
+      if (await p.locator('.dash-tile .dash-num').count() < 1 || await p.locator('.hlp-nalez').count() < 1) failures.push('koláž: Hlídač přeplatků ukázkového domu nemá nález');
+      await still('kolaz-preplatky.jpg');
+      const cil = await p.evaluate(() => { const e = document.querySelector('.dash-tile .dash-num'); window.filmText = e.textContent; e.textContent = '0\u00a0Kč'; return parseInt(window.filmText.replace(/\D/g, ''), 10); });
+      await film('preplatky', ['.hlp-nalez'], async (snap) => {
+        for (let i = 0; i <= 18; i++) { await p.evaluate(([v, last]) => { document.querySelector('.dash-tile .dash-num').textContent = last ? window.filmText : v.toLocaleString('cs-CZ') + '\u00a0Kč'; }, [Math.round(cil * (1 - (1 - i / 18) ** 3)), i === 18]); await snap(); }
+        await snap(6);
+      });
+      // Papíry domu: co AI našla ve smlouvě, se objeví řádek po řádku.
+      await open('/admin/papiry');
+      if (await p.locator('.pap-docs .pap-doc .pap-facts').count() < 1) failures.push('koláž: Papíry domu ukázkového domu nemají přečtený papír');
+      await still('kolaz-papiry.jpg');
+      await film('papiry', ['.pap-docs > h2', '.pap-all', '.pap-doc', '.pap-doc .pap-facts']);
+      await p.context().close();
+    };
+
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
+      const SEKCE = { 'uvod-kolaz': natocitKolaz, 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -3404,6 +3450,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     check((await text(dm, 'main')).includes('Stav domu v číslech') && (await text(dm, 'main')).includes('Fond oprav'), 'Stav domu v číslech ukázkového domu pro snímek na úvodní stránce');
     await dm.evaluate(() => { document.querySelectorAll('.demo-bar, main .flash, main .plan-line, main .dsh-actions, .page-help, main .kok, main .page-head .lead, .asst, .asst-fab, [data-asst]').forEach((x) => x.remove()); window.scrollTo(0, 0); });
     await dm.screenshot({ path: path.join(ROOT, 'assets/landing/administrace.jpg'), type: 'jpeg', quality: 74 });
+
+    await natocitKolaz();
 
     // Animace dlaždic úvodu (rozhodnutí provozovatele 22. 12. 2026): Rok výboru a Odečty v telefonu, z ukázkového domu.
     // Snímky se pořizují po krocích přímo ze stránky a skládá je ffmpeg; bez něj zůstanou dosavadní soubory.

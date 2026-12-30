@@ -12,7 +12,7 @@ $kLink = fn(string $key) => url('/funkce') . '#funkce-' . $key;
 $kOpen = fn(string $key) => ($m = catalog_more($kAll[$key])) ? url($m[0]) : $kLink($key);
 $kBig = [
     'preplatky' => ['Neplatíte za výtah moc?', 'Web porovná Vaše faktury se smlouvou a s loňskem. Servis výtahu i s cenami jiných budov. A připraví dopis dodavateli.', 'kolaz-preplatky.jpg', 'Hlídač přeplatků v telefonu: možná úspora 39 816 Kč ročně, servis výtahu patří k dražším'],
-    'papiry' => ['Krabice papírů po minulém výboru?', 'Vyfotíte je telefonem. AI v nich najde smlouvy, pojištění, revize a termíny. Vy je potvrdíte a web je začne hlídat.', 'kolaz-papiry.jpg', 'Papíry domu v telefonu: z vyfocené smlouvy o úklidu web přečetl firmu, cenu a poslední den pro výpověď'],
+    'papiry' => ['Krabice papírů po minulém výboru?', 'Vyfotíte je telefonem. AI v nich najde smlouvy, pojištění, revize a termíny. Vy je potvrdíte a web je začne hlídat. Prvních 20 stránek je zdarma.', 'kolaz-papiry.jpg', 'Papíry domu v telefonu: z vyfocené smlouvy o úklidu web přečetl firmu, cenu a poslední den pro výpověď'],
 ];
 // Pruh kreslí SVG: šířku ve stylu přímo v HTML zakazuje zásada zabezpečení webu (CSP).
 $kBar = fn(float $pct) => '<svg class="uk-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="4"/><rect width="' . $pct . '" height="4"/></svg>';
@@ -22,7 +22,7 @@ $kTiles = [
     'odecty' => ['Odečty a spotřeba', '', '<svg class="uk-chart" viewBox="0 0 120 50" aria-hidden="true">' . implode('', array_map(fn($i, $h) => '<rect x="' . ($i * 10 + 1) . '" y="' . (50 - $h * .55) . '" width="7" height="' . ($h * .55) . '" rx="1.5"/>', array_keys($kBars), $kBars)) . '</svg><span>Teplá voda 2,4 m³</span>'],
     'platby' => ['Platby', '', '<b>8 670 Kč</b><span>dluží 2 jednotky</span><em>Poslat upomínku</em>'],
     'revize' => ['Revize', 'is-w', '<ul><li><span>Hasicí přístroje</span><strong>14. 1.</strong></li><li><span>Výtah</span><strong>22. 1.</strong></li><li><span>Plyn</span><strong>24. 1.</strong></li></ul>'],
-    'plan-oprav' => ['Fond oprav', 'is-dark', '<b>1,84 mil. Kč</b><span>výhled na 10 let</span>'],
+    'plan-oprav' => ['Fond oprav', 'is-dark', '<b>1,84 mil.</b><span>Kč, výhled na 10 let</span>'],
     'zavady' => ['Závady', '', '<strong>Kape radiátor v kočárkárně</strong><span>vchod A, přízemí</span><em class="uk-ok">Vyřešeno</em>'],
     'uredni-posta' => ['Úřední pošta', 'is-w', '<strong>Oznámení o zahájení řízení: nástavba sousedního domu</strong><span>Městský úřad Vzorov, stavební úřad</span><em>AI shrne dopis, web hlídá lhůtu</em>'],
     'jazyky' => ['Pět jazyků', '', '<strong>Dobrý den<br>Good day<br>Добрий день<br>Xin chào</strong>'],
@@ -63,7 +63,7 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha
       <?php foreach ($kBig as $kKey => [$kTitle, $kText, $kImg, $kAlt]): ?>
       <a class="uk-big" href="<?= $kOpen($kKey) ?>">
         <span class="uk-big-text"><strong><?= e($kAll[$kKey]['name']) ?></strong><b><?= e($kTitle) ?></b><span><?= e($kText) ?></span></span>
-        <span class="uk-phone"><?= $img($kImg, $kAlt) ?></span>
+        <span class="uk-phone"><?= $anim($kKey, $kImg, $kAlt) ?></span>
       </a>
       <?php endforeach ?>
     </div>

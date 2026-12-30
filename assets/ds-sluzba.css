@@ -216,7 +216,7 @@
 .uv-steps p { margin-top: .4rem; color: var(--muted); }
 
 /* kolik to stojí */
-.uv-prices { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 1.25rem; align-items: stretch; margin-top: 4rem; }
+.uv-prices { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: stretch; margin-top: 4rem; }
 .uv-price { display: flex; flex-direction: column; min-width: 0; padding: 2.25rem; border-radius: var(--radius-lg, 28px); background: var(--bg); }
 .uv-price h3 { font-size: 1.3125rem; letter-spacing: -.01em; }
 .uv-amount { margin-top: .6rem; font-size: 3.25rem; line-height: 1.05; font-weight: 600; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
@@ -261,7 +261,8 @@
 .uk-big b { margin-top: .35rem; font-size: clamp(1.625rem, 2.5vw, 2.125rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 600; text-wrap: balance; }
 .uk-big-text > span { margin-top: .9rem; }
 .uk-phone { position: relative; min-height: 20rem; }
-.uk-phone img { position: absolute; top: 0; left: 50%; width: 100%; max-width: 270px; height: auto; transform: translateX(-50%); border: 7px solid var(--uv-device); border-bottom: 0; border-radius: 32px 32px 0 0; }
+.uk-phone .uv-anim { position: absolute; top: 0; left: 50%; width: 100%; max-width: 270px; transform: translateX(-50%); border: 7px solid var(--uv-device); border-bottom: 0; border-radius: 32px 32px 0 0; }
+.uk-phone > img { position: absolute; top: 0; left: 50%; width: 100%; max-width: 270px; height: auto; transform: translateX(-50%); border: 7px solid var(--uv-device); border-bottom: 0; border-radius: 32px 32px 0 0; }
 .uk .uk-ai { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 1.5rem 3rem; align-items: center; margin-top: 1rem; padding: 2.5rem 2.25rem; border-radius: var(--radius-lg, 28px); background: var(--uv-card); color: var(--uv-on-black); }
 .uk-ai .uk-big-text { padding: 0; }
 .uk-ai .uk-big-text > strong { font-size: 1.0625rem; font-weight: 600; }
@@ -307,6 +308,7 @@
 @media (prefers-reduced-motion: reduce) { .uk a:is(.uk-tile, .uk-big, .uk-ai):hover { transform: none; } }
 .uk .uv-link { color: var(--primary); }
 .uk-all { margin-top: 1.5rem; }
+@media (max-width: 900px) { .uv-prices { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1000px) { .uk-bigs { grid-template-columns: minmax(0, 1fr); } .uk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .uk .uk-tile.is-x { grid-column: span 2; } .uk .uk-tile.is-x2 { grid-column: auto; } }
 @media (max-width: 760px) {
   .uk-in { width: calc(100% - 32px); }
@@ -316,7 +318,7 @@
   .uk .uk-ai { grid-template-columns: minmax(0, 1fr); margin-top: .75rem; padding: 1.75rem 1.5rem; border-radius: 22px; }
   .uk-ai-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1rem; }
   .uk-ai-list strong { font-size: 1rem; }
-  .uk-phone { display: block; min-height: 0; height: 270px; }
+  .uk-phone { display: block; min-height: 0; height: 350px; }
   .uk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(9.5rem, auto); gap: .75rem; margin-top: .75rem; }
   .uk .uk-tile { padding: 1rem; border-radius: 18px; }
   .uk-body b { font-size: 1.3125rem; }
