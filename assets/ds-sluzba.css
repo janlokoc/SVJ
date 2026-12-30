@@ -254,11 +254,10 @@
 .uk h2 { max-width: none; }
 .uk a { color: inherit; text-decoration: none; }
 .uk .uv-fine a { text-decoration: underline; }
-.uk-only { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
+.uk-bigs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 3rem; }
 .uk .uk-big { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; min-height: 27rem; padding: 2.5rem 2.25rem 0; overflow: hidden; border-radius: var(--radius-lg, 28px); background: var(--primary); color: var(--on-primary); }
 .uk-big-text { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 2.25rem; }
-.uk-big small { padding: .3rem .8rem; border-radius: 999px; background: var(--on-primary); color: var(--primary); font-size: .8125rem; font-weight: 600; }
-.uk-big strong { margin-top: 1.1rem; font-size: 1.0625rem; font-weight: 600; }
+.uk-big strong { font-size: 1.0625rem; font-weight: 600; }
 .uk-big b { margin-top: .35rem; font-size: clamp(1.625rem, 2.5vw, 2.125rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 600; text-wrap: balance; }
 .uk-big-text > span { margin-top: .9rem; }
 .uk-phone { position: relative; min-height: 20rem; }
@@ -289,10 +288,10 @@
 .uk a:is(.uk-tile, .uk-big):hover h3, .uk-rest a:hover { text-decoration: underline; }
 .uk .uv-link { color: var(--primary); }
 .uk-all { margin-top: 1.5rem; }
-@media (max-width: 1000px) { .uk-only { grid-template-columns: minmax(0, 1fr); } .uk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .uk .uk-tile.is-x { grid-column: span 2; } .uk .uk-tile.is-x2 { grid-column: auto; } }
+@media (max-width: 1000px) { .uk-bigs { grid-template-columns: minmax(0, 1fr); } .uk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .uk .uk-tile.is-x { grid-column: span 2; } .uk .uk-tile.is-x2 { grid-column: auto; } }
 @media (max-width: 760px) {
   .uk-in { width: calc(100% - 32px); }
-  .uk-only { gap: .75rem; margin-top: 2rem; }
+  .uk-bigs { gap: .75rem; margin-top: 2rem; }
   .uk .uk-big { display: block; min-height: 0; padding: 1.75rem 1.5rem 0; border-radius: 22px; }
   .uk-big-text { padding-bottom: 1.5rem; }
   .uk-phone { display: block; min-height: 0; height: 270px; }

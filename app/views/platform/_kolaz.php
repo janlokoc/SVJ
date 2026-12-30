@@ -1,15 +1,15 @@
 <?php
-/* Koláž funkcí na úvodu (12/2026, zadání provozovatele): na první pohled vidět, kolik toho web umí. Tři vrstvy: dvě věci, které jsme
-   u jiných služeb pro SVJ nenašli, dvanáct nejdůležitějších s ukázkou z obrazovky a pod nimi všechny ostatní z katalogu (app/catalog_data.php).
-   Počet i výčet se berou z katalogu, takže funkce, která v provozu není, se tu neukáže. Údaje v ukázkách jsou ze smyšleného domu.
-   „Nenašli jsme“ platí k datu KOLAZ_OVERENO: před změnou textu projít veřejné popisy jiných služeb znovu; nikoho nejmenovat. */
+/* Koláž funkcí na úvodu (12/2026, zadání provozovatele): na první pohled vidět, kolik toho web umí. Tři vrstvy: dvě velké dlaždice,
+   dvanáct důležitých funkcí s ukázkou z obrazovky a pod nimi všechny ostatní z katalogu (app/catalog_data.php). Počet i výčet se berou
+   z katalogu, takže funkce, která v provozu není, se tu neukáže. Údaje v ukázkách jsou ze smyšleného domu.
+   S jinými službami se tu nesrovnáváme (rozhodnutí provozovatele 30. 12. 2026). */
 $kAll = [];
 foreach (catalog() as $kItems) {
     foreach ($kItems as $kIt) { $kAll[$kIt['key']] = $kIt; }
 }
 $kLink = fn(string $key) => url('/funkce') . '#funkce-' . $key;
-$kOnly = [
-    'preplatky' => ['Neplatíte za výtah moc?', 'Web porovná Vaše faktury se smlouvou a s loňskem. Servis výtahu i se skutečnými cenami ze státního registru smluv. A připraví dopis dodavateli.', 'kolaz-preplatky.jpg', 'Hlídač přeplatků v telefonu: možná úspora 39 816 Kč ročně, servis výtahu patří k dražším'],
+$kBig = [
+    'preplatky' => ['Neplatíte za výtah moc?', 'Web porovná Vaše faktury se smlouvou a s loňskem. Servis výtahu i s cenami jiných budov. A připraví dopis dodavateli.', 'kolaz-preplatky.jpg', 'Hlídač přeplatků v telefonu: možná úspora 39 816 Kč ročně, servis výtahu patří k dražším'],
     'papiry' => ['Krabice papírů po minulém výboru?', 'Vyfotíte je telefonem. AI v nich najde smlouvy, pojištění, revize a termíny. Vy je potvrdíte a web je začne hlídat.', 'kolaz-papiry.jpg', 'Papíry domu v telefonu: z vyfocené smlouvy o úklidu web přečetl firmu, cenu a poslední den pro výpověď'],
 ];
 // Pruh kreslí SVG: šířku ve stylu přímo v HTML zakazuje zásada zabezpečení webu (CSP).
@@ -29,17 +29,17 @@ $kTiles = [
     'cinnosti' => ['Úklid s QR kódem', '', '<strong>Schodiště, vchod&nbsp;A</strong><em class="uk-ok">Potvrzeno 8:42</em>'],
     'ucetnictvi' => ['Účetní deník', 'is-x2', '<b>125 z 125</b><span>plateb zařazeno jako podklad pro účetní</span>'],
 ];
-$kOnly = array_intersect_key($kOnly, $kAll);
+$kBig = array_intersect_key($kBig, $kAll);
 $kTiles = array_intersect_key($kTiles, $kAll);
-$kRest = array_diff_key($kAll, $kOnly, $kTiles);
+$kRest = array_diff_key($kAll, $kBig, $kTiles);
 ?>
 <section class="uv-sec uv-grey uk" id="funkce">
   <div class="uk-in">
     <h2><?= count($kAll) ?> funkcí na jednom webu</h2>
-    <div class="uk-only">
-      <?php foreach ($kOnly as $kKey => [$kTitle, $kText, $kImg, $kAlt]): ?>
+    <div class="uk-bigs">
+      <?php foreach ($kBig as $kKey => [$kTitle, $kText, $kImg, $kAlt]): ?>
       <a class="uk-big" href="<?= $kLink($kKey) ?>">
-        <span class="uk-big-text"><small>Jinde jsme nenašli</small><strong><?= e($kAll[$kKey]['name']) ?></strong><b><?= e($kTitle) ?></b><span><?= e($kText) ?></span></span>
+        <span class="uk-big-text"><strong><?= e($kAll[$kKey]['name']) ?></strong><b><?= e($kTitle) ?></b><span><?= e($kText) ?></span></span>
         <span class="uk-phone"><?= $img($kImg, $kAlt) ?></span>
       </a>
       <?php endforeach ?>
@@ -53,6 +53,6 @@ $kRest = array_diff_key($kAll, $kOnly, $kTiles);
       <?php foreach ($kRest as $kKey => $kIt): ?><li><a href="<?= $kLink($kKey) ?>"><?= e($kIt['name']) ?></a></li><?php endforeach ?>
     </ul>
     <p class="uv-center uk-all"><a class="uv-link" href="<?= url('/funkce') ?>">Všech <?= count($kAll) ?> funkcí a co přinesou</a></p>
-    <p class="uv-fine">„Jinde jsme nenašli“ znamená, že jsme <?= cz_date(KOLAZ_OVERENO) ?> prošli veřejné popisy víc než dvaceti služeb pro SVJ. Ukázky jsou ze smyšleného domu. Co je v které edici, najdete <a href="<?= url('/cenik') ?>">v ceníku</a>.</p>
+    <p class="uv-fine">Ukázky jsou ze smyšleného domu. Co je v které edici, najdete <a href="<?= url('/cenik') ?>">v ceníku</a>.</p>
   </div>
 </section>
