@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\TestCase;
 
 /** Změna smlouvy o zpracování kvůli AI v účetním deníku: oznámení domům, 30 dní lhůta, znění před a po, zapnutí AI (app/ext/smlouva_ai_lib.php). */
@@ -12,6 +14,9 @@ final class SmlouvaAiTest extends TestCase
 
     protected function setUp(): void
     {
+        if (in_array($this->name(), ['testHouseMayAgreeAtOnce', 'testNoOfferWhenHouseTurnedAiReadingOff'], true)) {
+            self::writeConfig(['ai' => ['api_key' => 'zkouska']]);   // samostatný proces: klíč musí být dřív, než web načte nastavení
+        }
         parent::setUp();
         $this->created = (string) tenant_row(TENANT)['created_at'];
         $this->clean();
@@ -86,6 +91,54 @@ final class SmlouvaAiTest extends TestCase
         $this->assertSame($this->in(30), dpaz_house_from(TENANT), 'dodatečné oznámení má vlastní lhůtu');
         $this->assertSame($this->in(-5), dpaz_from());
         $this->assertFalse(dpaz_active());
+    }
+    /** @return array{0: array, 1: string} */
+    private function admin(): array
+    {
+        return [one("SELECT * FROM users WHERE role = 'admin' AND active = 1 LIMIT 1"), $this->in(0)];
+    }
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testHouseMayAgreeAtOnce(): void
+    {
+        [$me, $today] = $this->admin();
+        $this->assertTrue(dpaz_offer());
+        $this->assertStringContainsString('smíte jednat', (string) dpaz_agree($me, false));
+        $this->assertFalse(dpaz_active(), 'bez potvrzení oprávnění se nic nezmění');
+        $this->assertNull(dpaz_agree($me, true));
+        $this->assertTrue(dpaz_active());
+        $this->assertSame($today, dpaz_house_from(TENANT));
+        $this->assertStringContainsString(DPAZ_TEXT, dpaz_contract(PLATFORM_DPA));
+        $this->assertSame('', dpaz_from(), 'ostatních domů se to netýká');
+        $this->assertNotContains(TENANT, dpaz_waiting(), 'oznámení už nepotřebuje');
+        $this->assertNotEmpty(array_filter($this->mails(), fn($m) => str_contains(mb_decode_mimeheader($m['subject']), 'Potvrzení změny smlouvy')));
+        $this->assertSame(1, (int) val("SELECT COUNT(*) FROM audit_log WHERE action = 'Změna smlouvy o zpracování odsouhlasena'"));
+        $this->assertFalse(dpaz_offer());
+        $this->assertNotNull(dpaz_agree($me, true), 'podruhé už není co potvrzovat');
+    }
+    public function testAgreementOfADeletedHouseDoesNotPassToANewOne(): void
+    {
+        pset_save('dpaz_agreed_' . TENANT, $this->in(-10));
+        $this->assertTrue(dpaz_active());
+        $this->createdAt($this->in(-2) . ' 10:00:00');
+        $this->assertSame('', dpaz_agreed(TENANT));
+        $this->assertFalse(dpaz_active());
+    }
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function testNoOfferWhenHouseTurnedAiReadingOff(): void
+    {
+        q("INSERT INTO settings (`key`, value) VALUES ('ai_docread', '0') ON CONFLICT(`key`) DO UPDATE SET value = excluded.value");
+        setting('__reset');
+        try {
+            $this->assertTrue(ai_available());
+            $this->assertFalse(dpaz_offer());
+            $this->assertNotNull(dpaz_agree($this->admin()[0], true));
+            $this->assertSame('', dpaz_agreed(TENANT));
+        } finally {
+            q("DELETE FROM settings WHERE `key` = 'ai_docread'");
+            setting('__reset');
+        }
     }
     public function testNewHouseAcceptedTheChangedContract(): void
     {

@@ -1,8 +1,9 @@
-<?php /** Oznámení změny smlouvy o zpracování. @var string $from @var int $sent @var array $waiting */ ?>
+<?php /** Oznámení změny smlouvy o zpracování. @var string $from @var int $sent @var array $waiting @var array $agreed */ ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Změna smlouvy kvůli AI</h1></header>
   <p class="lead">AI v účetním deníku navrhne druh platby podle příjemce a textu. Smlouva to musí uvádět a domy o tom musí vědět <?= DPAZ_DAYS ?> dní předem.</p>
   <?php if ($from !== ''): ?><p class="callout"><strong><?= $from <= date('Y-m-d') ? 'Změna platí od ' : 'Změna začne platit ' ?><?= e(cz_date($from)) ?>.</strong> Oznámení dostalo domů: <?= $sent ?>.</p><?php endif ?>
+  <?php if ($agreed): ?><p>Souhlas dal dům sám předem: <strong><?= count($agreed) ?></strong> (<?= e(implode(', ', $agreed)) ?>).</p><?php endif ?>
   <section class="card">
     <h2>Co se do smlouvy doplní</h2>
     <p>Mezi údaje předávané AI: <?= e(DPAZ_TEXT) ?>.</p>

@@ -7,11 +7,15 @@ declare(strict_types=1);
  * a co tím dům získá. Jen nové funkce (new) a opravy chyb (fix) – ne rozhodnutí o cenách, edicích a způsobu provozu služby
  * (ta patří do ceníku a obchodních podmínek). Nasazení bez nové funkce a bez opravy zápis nemá a verze se nemění. 'pending' => true = zatím jen na stagingu
  * (na produkci se neukazuje; při nasazení se doplní verze a datum a 'pending' se smaže).
+ * 'launch' => true navíc = nasazené, ale funkce se ještě nespustila (dopisy poštou); jen takový čekající zápis smí být pod vydanými.
  * Snímek (od 24. 12. 2026 povinně u zápisu s novinkou): 'image' => ['help/soubor.jpg' nebo 'novinky/soubor.jpg', 'popis pro čtečky'] – cesta v assets/;
  * snímek obrazovky, kterou novinka přináší (nejlépe ten z nápovědy, obnovuje ho tools/napoveda/overit.js). Novinka bez viditelné
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.1', 'date' => '2026-12-31', 'pending' => true, 'title' => 'AI v účetním deníku', 'image' => ['novinky/denik-ai.jpg', 'Účetní deník: souhlas s tím, že AI smí číst text plateb.'], 'items' => [
+        ['new', 'Platby, které web v účetním deníku nepozná, umí navrhnout AI. Výbor nejdřív odsouhlasí doplnění smlouvy o zpracování údajů, jinak se AI zapne 30 dní po našem oznámení.'],
+    ]],
     ['version' => '2026.12.30.10', 'date' => '2026-12-30', 'title' => 'Hlídač přeplatků', 'image' => ['novinky/preplatky.jpg', 'Hlídač přeplatků: nalezené zdražení úklidu a výtahu s částkou, kterou dům může ušetřit.'], 'items' => [
         ['new', 'Web projde faktury a smlouvy domu a řekne, kde možná platíte víc: zdražení proti loňsku, faktura vyšší než smlouva, dvakrát účtovaná služba.'],
         ['new', 'Servis výtahu porovná s cenami, které platí obce, úřady, školy a další veřejné instituce.'],
@@ -47,7 +51,7 @@ return [
         ['fix', 'Pozdější import z katastru založené byty doplní, i když se vchody jmenují jinak. Dřív by je založil podruhé.'],
         ['fix', 'Návod na import říká, že jména vlastníků ukáže katastr jen po přihlášení.'],
     ]],
-    ['version' => '2026.12.30.3', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+    ['version' => '2026.12.30.3', 'date' => '2026-12-30', 'pending' => true, 'launch' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
         ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
