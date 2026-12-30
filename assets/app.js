@@ -1,5 +1,72 @@
 document.documentElement.classList.add('js');
 
+// Čekání na server (přání provozovatele 30. 12. 2026): naše logo jako dům, ve kterém se rozsvěcují a zhasínají byty.
+// cekani.ukaz() = přes stránku (odeslaný formulář, pomalý odkaz), cekani.znak() = malé logo do řádku textu nebo tlačítka.
+// Vzhled a pohyb jsou v assets/style.css (.cekani, .dum-okna); bez pohybu (nastavení zařízení) dům jen svítí.
+const cekani = (() => {
+  const NS = 'http://www.w3.org/2000/svg', d = document.body.dataset;
+  const BLOKY = [[5, 17, 24, 3], [15, 9, 32, 4], [25, 17, 24, 3], [35, 9, 32, 4]];   // x, y, výška, pater – rozměry z assets/favicon.svg
+  const tvar = (name, a) => { const el = document.createElementNS(NS, name); Object.entries(a).forEach(([k, v]) => el.setAttribute(k, v)); return el; };
+  const dum = (cls, okna) => {
+    const svg = tvar('svg', { viewBox: '4 8 40 34', class: cls, 'aria-hidden': 'true' });
+    BLOKY.forEach(([x, y, h, pater]) => {
+      const g = tvar('g', { class: 'dum-blok' });
+      g.append(tvar('rect', { x, y, width: 8, height: h, rx: 1.5 }));
+      for (let p = 0; okna && p < pater; p += 1) {
+        for (let o = 0; o < 2; o += 1) {
+          const misto = { x: x + 1.4 + o * 3.1, y: y + 2.6 + p * 8, width: 2.1, height: 3.6, rx: 0.4 };
+          g.append(tvar('rect', { ...misto, class: 'dum-okno' }), tvar('rect', { ...misto, class: 'dum-svetlo' }));
+        }
+      }
+      svg.append(g);
+    });
+    return svg;
+  };
+  const znak = () => dum('dum-znak', false);
+  const STAZENO = 'svj_stazeno';   // cookie, kterou server pošle se staženým souborem (index.php): stránka zůstává a čekat už není na co
+  let box = null, text = null, timers = [], konec = null;
+  const skryj = () => {
+    timers.forEach(clearTimeout); timers = []; clearInterval(konec); konec = null;
+    if (box) { if (box.matches(':popover-open')) box.hidePopover(); box.hidden = true; }
+  };
+  const postav = () => {
+    box = document.createElement('div'); box.className = 'cekani'; box.hidden = true;
+    text = document.createElement('p'); text.setAttribute('role', 'status');
+    box.append(dum('dum-okna', true), text); document.body.append(box);
+    if ('showPopover' in box) box.popover = 'manual'; else box.matches = () => false;   // popover je i nad otevřeným oknem (dialog)
+  };
+  // kroky = [[za kolik ms, text], …]; první krok animaci ukáže, další jen mění text. Rychlá odpověď tak neblikne.
+  const ukaz = (kroky) => {
+    skryj();
+    if (!box) postav();
+    document.cookie = STAZENO + '=; Max-Age=0; path=/';
+    timers = kroky.map(([ms, t], i) => setTimeout(() => {
+      text.textContent = t;
+      if (i) return;
+      box.hidden = false;
+      if (box.popover === 'manual') box.showPopover();
+    }, ms));
+    timers.push(setTimeout(skryj, 70000));   // hosting čekání utne po 64 s
+    konec = setInterval(() => { if (document.cookie.includes(STAZENO + '=1')) window.dispatchEvent(new Event('stazeno')); }, 300);
+  };
+  window.addEventListener('stazeno', skryj);   // posílá i aplikace pro iPhone (WebViewController.swift)
+  window.addEventListener('pageshow', (e) => { if (e.persisted) skryj(); });   // návrat tlačítkem Zpět
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') skryj(); });
+  const chvilku = d.cekaChvilku || 'Ještě chvilku, stále na tom pracujeme…';
+  return {
+    znak, skryj,
+    odeslani: (t) => ukaz(t ? [[0, t]] : [[700, d.sending || 'Odesílám…'], [4000, d.cekaZpracovani || 'Zpracovávám…'], [15000, chvilku]]),
+    odkaz: () => ukaz([[700, d.cekaNacitani || 'Načítám…'], [10000, chvilku]]),
+  };
+})();
+// Povede klepnutí na jinou stránku tohoto webu? (ne nová záložka, kotva, soubor ani odkaz, který obslouží skript)
+const vedeJinam = (e) => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  return !a || e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download') || a.origin !== location.origin
+    || !/^https?:$/.test(a.protocol) || (a.hash && a.pathname + a.search === location.pathname + location.search) || /\/(soubor|priloha|foto|export)(\/|$)|\.[a-z0-9]{2,5}$/i.test(a.pathname) ? null : a;
+};
+window.addEventListener('click', (e) => { if (vedeJinam(e)) cekani.odkaz(); });
+
 // Mobilní menu
 const toggle = document.querySelector('.nav-toggle');
 const nav = document.querySelector('.site-nav');
@@ -487,9 +554,8 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     document.body.append(k); root.classList.add('nacita');
   };
   addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a[href]');
-    if (!a || e.defaultPrevented || a.closest('.tour-bar') || !phone.matches || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download') || a.origin !== location.origin
-      || !/^https?:$/.test(a.protocol) || (a.hash && a.pathname + a.search === location.pathname + location.search) || /\/(soubor|priloha|foto|export)(\/|$)|\.[a-z0-9]{2,5}$/i.test(a.pathname)) return;
+    const a = phone.matches && vedeJinam(e);
+    if (!a || a.closest('.tour-bar')) return;
     reset();
     if (a.parentElement === bar) { was = bar.querySelector('a[aria-current]'); now = a; if (was) was.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); }
     timer = setTimeout(() => outline(a), 250);
@@ -813,7 +879,7 @@ document.querySelectorAll('.ai-box').forEach((box) => {
     const buttons = box.querySelectorAll('button');
     buttons.forEach((b) => { b.disabled = true; });
     status.className = 'ai-status';
-    status.textContent = 'Pomocník píše… může to trvat až minutu.';
+    status.textContent = 'Pomocník píše… může to trvat až minutu.'; status.prepend(cekani.znak());
     // Kontext z dalších polí formuláře (např. název, datum a místo termínu), jak je správce právě vyplnil.
     let context = box.dataset.aiContext || '';
     if (box.dataset.aiFields) {
@@ -872,7 +938,7 @@ document.querySelectorAll('[data-transcript-url]').forEach((input) => input.addE
   body.append('_csrf', form.querySelector('[name=_csrf]').value);
   body.append('file', input.files[0]);
   status.className = 'hint';
-  status.textContent = 'Načítáme přepis…';
+  status.textContent = 'Načítáme přepis…'; status.prepend(cekani.znak());
   try {
     const r = await fetch(input.dataset.transcriptUrl, { method: 'POST', body, headers: { Accept: 'application/json' } });
     const d = await r.json();
@@ -988,13 +1054,18 @@ document.querySelectorAll('[data-collapse-toggle]').forEach((btn) => btn.addEven
 }));
 
 // Zkopírování odkazu do schránky a označení celého textu při kliknutí do pole
-document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+// data-copy = text ke zkopírování, data-copy-from = pole, ze kterého se vezme až při klepnutí (text jde předtím upravit).
+document.querySelectorAll('[data-copy], [data-copy-from]').forEach((btn) => btn.addEventListener('click', async () => {
   const old = btn.textContent;
   // Texty v jazyce stránky posílá server (atributy na <body>, app/views/layout.php); bez nich česky.
   const say = document.body.dataset;
-  try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = say.copied || 'Zkopírováno'; }
+  try { await navigator.clipboard.writeText(btn.dataset.copyFrom ? document.querySelector(btn.dataset.copyFrom).value : btn.dataset.copy); btn.textContent = say.copied || 'Zkopírováno'; }
   catch (e) { const f = btn.closest('.card, form, div').querySelector('[data-select-all]'); if (f) { f.focus(); f.select(); } btn.textContent = say.copySelect || 'Označeno – zkopírujte'; }
   window.setTimeout(() => { btn.textContent = old; }, 2500);
+}));
+// Odkaz „Otevřít v e-mailu“ vezme text z pole tak, jak ho člověk upravil.
+document.querySelectorAll('a[data-mail-body]').forEach((a) => a.addEventListener('click', () => {
+  a.href = a.href.replace(/([?&]body=).*$/, (m, k) => k + encodeURIComponent(document.querySelector(a.dataset.mailBody).value));
 }));
 document.querySelectorAll('[data-select-all]').forEach((f) => f.addEventListener('focus', () => f.select()));
 // Platby a zálohy na telefonu: QR kód jako obrázek PNG. Na iPhonu nabídka Sdílet (Uložit obrázek do Fotek), jinde stažení –
@@ -1048,32 +1119,92 @@ document.querySelectorAll('[data-lst-outdoor]').forEach((sel) => {
   const sync = () => { if (area) area.hidden = sel.value === 'none'; };
   sel.addEventListener('change', sync); sync();
 });
+// Fotka z telefonu se před odesláním zmenší na JPEG do 2000 bodů; co prohlížeč neumí, odejde beze změny.
+const shrinkPhoto = async (f) => {
+  try {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || !window.createImageBitmap) return f;
+    const img = await createImageBitmap(f);
+    const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+    if (scale === 1 && f.size <= 1500 * 1024) return f;
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
+    return blob && blob.size < f.size ? new File([blob], (f.name.replace(/\.\w+$/, '') || 'fotka') + '.jpg', { type: 'image/jpeg' }) : f;
+  } catch (e) { return f; }
+};
 document.querySelectorAll('input[type=file][data-shrink-photos]').forEach((input) => {
   let busy = false;
   input.addEventListener('change', async () => {
     if (busy || typeof DataTransfer !== 'function' || !window.createImageBitmap) return;
     busy = true;
     const dt = new DataTransfer();
-    for (const f of Array.from(input.files)) {
-      let out = f;
-      try {
-        if (/^image\/(jpeg|png|webp)$/.test(f.type)) {
-          const img = await createImageBitmap(f);
-          const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
-          if (scale < 1 || f.size > 1500 * 1024) {
-            const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-            const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
-            const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
-            if (blob && blob.size < f.size) out = new File([blob], (f.name.replace(/\.\w+$/, '') || 'fotka') + '.jpg', { type: 'image/jpeg' });
-          }
-        }
-      } catch (e) { /* původní soubor */ }
-      dt.items.add(out);
-    }
+    for (const f of Array.from(input.files)) dt.items.add(await shrinkPhoto(f));
     input.files = dt.files; busy = false;
   });
 });
 
+// Papíry domu: fotky se sbírají po jedné i po víc, nahrávají se po jednom souboru a čtou po skupinách. Dlouhé čtení v jednom
+// požadavku by server ukončil a velká dávka fotek by se nevešla do jeho limitu.
+document.querySelectorAll('form[data-papiry]').forEach((form) => {
+  if (!window.fetch || !window.FormData) return;
+  const input = form.querySelector('input[type=file]'), list = form.querySelector('[data-pap-list]'), send = form.querySelector('[data-pap-send]');
+  const run = form.querySelector('[data-pap-run]'), bar = run.querySelector('progress'), text = run.querySelector('p'), more = document.querySelector('[data-pap-more]');
+  const csrf = form.querySelector('[name=_csrf]').value;
+  let files = [], working = false;
+  input.required = false;
+  const draw = () => {
+    list.replaceChildren(...files.map((f, i) => {
+      const li = document.createElement('li'), name = document.createElement('span'), del = document.createElement('button');
+      name.textContent = (i + 1) + '. ' + f.name; del.type = 'button'; del.className = 'link-danger'; del.textContent = 'Odebrat'; del.setAttribute('aria-label', 'Odebrat ' + f.name);
+      del.addEventListener('click', () => { files.splice(i, 1); draw(); });
+      li.append(name, del); return li;
+    }));
+    list.hidden = send.hidden = !files.length;
+    send.querySelector('button').textContent = 'Nahrát a přečíst (' + files.length + ')';
+  };
+  input.addEventListener('change', () => { files.push(...Array.from(input.files)); input.value = ''; draw(); });
+  draw();
+  const post = async (url, data) => {
+    data.append('_csrf', csrf);
+    const r = await fetch(url, { method: 'POST', body: data, credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!r.ok || !(r.headers.get('Content-Type') || '').includes('json')) throw new Error(String(r.status));
+    return r.json();
+  };
+  const say = (t, v) => { run.hidden = false; text.textContent = t; if (v === null) bar.removeAttribute('value'); else bar.value = v; };
+  const leave = (e) => { e.preventDefault(); };
+  const work = async () => {
+    if (working) return;
+    working = true; window.addEventListener('beforeunload', leave);
+    form.querySelector('.pap-drop').hidden = send.hidden = list.hidden = true; if (more) more.hidden = true;
+    const errors = []; let left = Number(form.dataset.left) || 0, docs = 0, failed = 0;
+    for (let i = 0; i < files.length; i++) {
+      say('Nahrávám ' + (i + 1) + ' z ' + files.length + '…', Math.round(30 * i / files.length));
+      const d = new FormData(); const f = await shrinkPhoto(files[i]); d.append('papir[]', f, f.name);
+      try { const r = await post(form.action, d); left = r.left; errors.push(...r.errors); } catch (e) { errors.push('Soubor „' + files[i].name + '“ se nepodařilo nahrát.'); }
+    }
+    const all = left;
+    while (left > 0) {
+      say('AI čte papíry, zbývá souborů: ' + left + '. Nechte stránku otevřenou.', all ? 30 + Math.round(70 * (all - left) / all) : null);
+      try {
+        const r = await post(form.dataset.papiry, new FormData());
+        docs += r.docs; left = r.left; failed = 0;
+        if (r.error) errors.push(r.error);
+        if (r.stop) break;
+      } catch (e) {   // výpadek spojení nebo server čtení ukončil: ještě jednou, pak nabídne pokračování
+        if (++failed > 1) { errors.push('Čtení se přerušilo. Pokračujte tlačítkem na stránce.'); break; }
+      }
+    }
+    window.removeEventListener('beforeunload', leave);
+    say('Hotovo. Nalezené papíry: ' + docs + '.', 100);
+    if (!errors.length) { location.reload(); return; }
+    // Chyby zůstanou na stránce, dokud je člověk nepřečte.
+    const box = document.createElement('div'), btn = document.createElement('a'); box.className = 'flash flash-error';
+    [...new Set(errors)].slice(0, 6).forEach((t) => { const p = document.createElement('div'); p.textContent = t; box.append(p); });
+    btn.className = 'btn'; btn.href = location.pathname; btn.textContent = 'Pokračovat'; run.append(box, btn);
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (files.length) work(); });
+  if (more) more.addEventListener('submit', (e) => { e.preventDefault(); work(); });
+});
 
 // Prezence a hlasování bez internetu: co se nepodaří odeslat, počká v tomto zařízení (localStorage) a odešle se samo po
 // obnovení spojení. Server zápis prezence i hlasu jen přepíše, takže opakované odeslání nevadí. Platný token formuláře
@@ -1327,7 +1458,7 @@ document.querySelectorAll('[data-asst]').forEach((box) => {
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ask = async (q) => {
     q = q.trim(); if (!q) return;
-    ex.hidden = true; add('chat-q', esc(q).replace(/\n/g, '<br>')); const wait = add('chat-a asst-wait', '<span class="asst-dots"><i></i><i></i><i></i></span> Asistent přemýšlí…');
+    ex.hidden = true; add('chat-q', esc(q).replace(/\n/g, '<br>')); const wait = add('chat-a asst-wait', 'Asistent přemýšlí…'); wait.prepend(cekani.znak());
     ta.value = ''; form.querySelector('button').disabled = true;
     const f = new FormData(); f.append('_csrf', box.dataset.csrf); f.append('ajax', '1'); f.append('q', q);
     try { const r = await (await fetch(box.dataset.url, { method: 'POST', body: f, credentials: 'same-origin' })).json(); wait.classList.remove('asst-wait'); wait.innerHTML = r.ok ? r.html : '<p class="asst-err">' + esc(r.error || 'Asistent teď neodpovídá.') + '</p>'; }
@@ -1712,7 +1843,7 @@ document.addEventListener('click', (e) => {
 })();
 
 // Čtení nahraných dokumentů po jednom: dokud nějaký čeká, stránka si o další řekne sama.
-document.querySelectorAll('form[data-autoread]').forEach((f) => { f.requestSubmit ? f.requestSubmit() : f.submit(); });
+document.querySelectorAll('form[data-autoread]').forEach((f) => { cekani.odeslani(f.dataset.autoread); f.requestSubmit ? f.requestSubmit() : f.submit(); });
 
 // Výběr, který rovnou odešle svůj formulář (filtr seznamu).
 document.querySelectorAll('select[data-autosubmit]').forEach((s) => s.addEventListener('change', () => s.form.requestSubmit ? s.form.requestSubmit() : s.form.submit()));
@@ -2406,12 +2537,13 @@ document.addEventListener('click', (ev) => {
     const btn = e.submitter && e.submitter.tagName === 'BUTTON' ? e.submitter : f.querySelector('button[type=submit], button:not([type])');
     f._busyT = setTimeout(() => {   // rychlé odeslání nebliká, pomalé dá najevo, že se něco děje
       f.classList.add('is-busy');
-      if (btn && !btn.dataset.busyLabel) { btn.dataset.busyLabel = btn.innerHTML; btn.textContent = b.dataset.sending || 'Odesílám…'; btn.setAttribute('aria-busy', 'true'); }
+      if (btn && !btn.dataset.busyLabel) { btn.dataset.busyLabel = btn.innerHTML; btn.textContent = b.dataset.sending || 'Odesílám…'; btn.prepend(cekani.znak()); btn.setAttribute('aria-busy', 'true'); }
     }, 400);
-    // Stahování souboru stránku neopustí – formulář se zase uvolní. Kde se nic nestahuje (data-busy-dlouho), svítí „Odesílám…“, dokud server neodpoví (hosting čekání utne po 64 s).
-    f._busyEnd = setTimeout(() => reset(f), f.hasAttribute('data-busy-dlouho') ? 70000 : 12000);
+    cekani.odeslani(f.dataset.autoread);
+    f._busyEnd = setTimeout(() => reset(f), 70000);   // svítí, dokud server neodpoví (hosting čekání utne po 64 s)
   });
-  window.addEventListener('pageshow', () => document.querySelectorAll('form[data-busy]').forEach(reset));   // návrat tlačítkem Zpět
+  // Návrat tlačítkem Zpět, nebo stažený soubor (stránku neopustí): formulář se zase uvolní.
+  ['pageshow', 'stazeno'].forEach((n) => window.addEventListener(n, (e) => { if (e.type === 'stazeno' || e.persisted) document.querySelectorAll('form[data-busy]').forEach(reset); }));
   if (document.querySelector('[data-offline-banner]')) return;   // shromáždění má vlastní pruh s frontou změn
   const bar = document.createElement('div');
   bar.className = 'net-bar'; bar.setAttribute('role', 'status'); bar.hidden = true;

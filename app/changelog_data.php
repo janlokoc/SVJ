@@ -12,6 +12,31 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.3', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Hlídač přeplatků', 'image' => ['novinky/preplatky.jpg', 'Hlídač přeplatků: nalezené zdražení úklidu a výtahu s částkou, kterou dům může ušetřit.'], 'items' => [
+        ['new', 'Web projde faktury a smlouvy domu a řekne, kde možná platíte víc: zdražení proti loňsku, faktura vyšší než smlouva, dvakrát účtovaná služba.'],
+        ['new', 'Servis výtahu porovná s cenami, které platí obce, úřady, školy a další veřejné instituce.'],
+        ['new', 'Fakturu nebo smlouvu stačí nahrát nebo vyfotit. AI opíše údaje, Vy je zkontrolujete a web k nálezu připraví dopis dodavateli. Prvních 10 dokladů přečteme zdarma.'],
+        ['new', 'Máte vlastního AI asistenta, třeba Claude nebo ChatGPT? Připojte ho a doklady opíše on, bez kreditu.'],
+    ]],
+    ['version' => '2026.12.31.2', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Účetní deník pro Vaši účetní', 'image' => ['help/denik-1-zarazeni.jpg', 'Účetní deník: platby z banky s návrhem druhu.'], 'items' => [
+        ['new', 'Web zařadí platby z banky a faktury do účetního deníku. Vy návrhy potvrdíte a účetní dostane hotovou tabulku.'],
+        ['new', 'K platbě web najde fakturu se stejnou částkou a po potvrzení ji označí jako zaplacenou.'],
+        ['new', 'Upozorní na náklad, který by byl v účetnictví dvakrát, a na platbu v jiné výši, než je faktura.'],
+    ]],
+    ['version' => '2026.12.31.1', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dům z krabice papírů', 'image' => ['help/papiry-2-navrh.jpg', 'Papíry domu: návrh smlouvy přečtené z fotky, připravený k potvrzení.'], 'items' => [
+        ['new', 'Vyfoťte nebo nahrajte staré papíry domu. AI v nich najde smlouvy, pojištění, revize a termíny, Vy je potvrdíte a web je začne hlídat.'],
+        ['new', 'Co nikam nepatří, třeba staré smlouvy a faktury, zůstane uložené jen pro výbor.'],
+        ['new', 'U smlouvy zapíšete, zda je cena s DPH, a u servisu výtahů i jejich počet.'],
+    ]],
+    ['version' => '2026.12.30.7', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Úřední pošta: zprávy z datové schránky s lhůtou', 'image' => ['help/posta-2-zprava.jpg', 'Úřední zpráva se shrnutím od AI a lhůtou k potvrzení.'], 'items' => [
+        ['new', 'Zprávu z datové schránky nebo vyfocený dopis od úřadu nahrajete na web a uvidí ji celý výbor. Odesílatele, den doručení a přílohy web ze zprávy přečte sám.'],
+        ['new', 'AI zprávu shrne, napíše, co udělat, a najde lhůtu. Platí se z kreditu služeb.'],
+        ['new', 'Potvrzenou lhůtu web hlídá a připomene ji e-mailem tři dny a den předem.'],
+    ]],
+    ['version' => '2026.12.30.6', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Je vidět, že web pracuje', 'image' => ['novinky/cekani.jpg', 'Dům s rozsvícenými okny a nápisem Odesílám, dokud web neodpoví.'], 'items' => [
+        ['new', 'Když web na něco čeká, ukáže dům, ve kterém se rozsvěcují a zhasínají byty. Stejně to vypadá na počítači, v telefonu i v aplikaci.'],
+        ['fix', 'U pomalého odeslání zůstává vidět, že se pracuje, dokud web neodpoví. Dřív to po 12 sekundách zmizelo.'],
+    ]],
     ['version' => '2026.12.30.5', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Spolehlivější čtení dokladů pomocí AI', 'items' => [
         ['fix', 'Podklady k vyúčtování a nabídky k opravě čte AI po jednom a stránka pokračuje sama. Dřív mohlo nahrání víc souborů naráz skončit chybou.'],
         ['fix', 'Stočné z faktury se přiřadí ke studené vodě. Když web službu nepozná, řekne to přímo u částky.'],

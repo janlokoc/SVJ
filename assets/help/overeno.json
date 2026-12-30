@@ -226,6 +226,15 @@
     ],
     "note": "Běh počítá s vymyšlenými náklady a odečty. Čtení dokumentů se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše doklady, proto ověřené není. Skutečný dokument odečtové firmy a otevření tabulky v Excelu jsme ověřit nemohli; tabulka se vyplnila a nahrála jako CSV."
   },
+  "papiry-domu": {
+    "date": "2026-12-30",
+    "checks": 9,
+    "steps": [
+      "Čtyři vyfocené stránky, vybrané nadvakrát, se nahrály a přečetly jako tři papíry; do potvrzení se neuložilo nic.",
+      "Dva papíry bez upozornění se uložily najednou, třetí po kontrole. Vznikla smlouva, dodavatel, revize se závadou a termín záruky; faktura zůstala u výboru."
+    ],
+    "note": "Čtení papírů se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše papíry, proto ověřené není. Fotoaparát telefonu a mobilní aplikaci běh nezkouší, soubory vybírá v prohlížeči."
+  },
   "velka-oprava": {
     "date": "2026-12-29",
     "checks": 25,
@@ -513,5 +522,28 @@
       "Předloha revize předvyplnila text a s nedoplněným místem ji web nepustil. Hotové PDF jde poslat i bez textu z webu."
     ],
     "note": "Místo České pošty odpovídá místní server ve tvaru odpovědí jejího zkušebního prostředí. Skutečný tisk, doručení a účet u pošty tím ověřené nejsou. Stav doručení vrací stejný místní server ve tvaru veřejné služby pošty, na skutečném dopise ověřený není. Odkaz na sledování zásilky vede na web pošty, běh ho neotevírá."
+  },
+  "ucetni-denik": {
+    "date": "2026-12-30",
+    "checks": 17,
+    "steps": [
+      "Faktury a výdaje → Účetní deník: web navrhl fakturu, poplatek a úrok s důvodem návrhu a u platby, kterou nepoznal, nechal výběr prázdný.",
+      "Po výběru zbylých druhů a kliknutí na Potvrdit zařazení byly zařazené všechny platby a vybraná faktura se označila jako zaplacená.",
+      "Část Zápisy ukázala Má dáti a Dal za měsíc a tlačítko Stáhnout pro účetní (CSV) vydalo tytéž zápisy.",
+      "Další platbu na stejný protiúčet web navrhl stejně.",
+      "Změnit druh vrátil platbu mezi nezařazené.",
+      "Číslo účtu mimo účtovou osnovu web odmítl, vlastní číslo 518.100 v zápisech použil."
+    ],
+    "note": "Platby a faktury běh vložil přímo do databáze (smyšlené), stažení z banky ověřují návody Fio banka a Účet u jiné banky. Správnost účtů pro konkrétní dům běh neověřuje, tu musí potvrdit účetní; vyhláška č. 504/2002 Sb. určuje jen účtové skupiny. Import tabulky do účetního programu jsme nezkoušeli. Návrh pomocí AI je zatím vypnutý a běh ho nezkoušel."
+  },
+  "uredni-posta": {
+    "date": "2026-12-30",
+    "checks": 9,
+    "steps": [
+      "Ze souboru .zfo web sám přečetl odesílatele, předmět, číslo jednací, den doručení a vyjmul přílohu.",
+      "AI našla lhůtu 10 dnů, web k ní dopočítal datum od doručení a začal ji hlídat až po potvrzení.",
+      "Stejná zpráva se podruhé nezaložila a vyřízená se přesunula mezi Vyřízené."
+    ],
+    "note": "Běh pracuje se smyšlenou zprávou, kterou si sám podepsal ve stejném formátu, jaký popisuje dokumentace datových schránek; se skutečnou zprávou ze schránky vyzkoušené to není. Názvy tlačítek v datové schránce ověřené nejsou. Čtení se zkouší s náhradní službou AI, která vrací připravenou odpověď."
   }
 }

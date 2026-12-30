@@ -45,7 +45,7 @@ function modf_ready(?PDO $pdo = null): void
         'modf_repairs' => "CREATE TABLE modf_repairs ($id, title {$s(191)}, year $int, cost $int, priority $int, status {$s(20)}, note $text, created_at {$s(19)})$end",
         'modf_contracts' => "CREATE TABLE modf_contracts ($id, kind {$s(20)}, supplier_id $int, party {$s(191)}, subject {$s(255)}, number {$s(80)}, start_date {$s(10)}, end_date {$s(10)},"
             . " notice_value $int, notice_unit {$s(1)}, auto_renew $int, renew_months $int, price $money, price_period {$s(10)}, remind_days $int, note $text,"
-            . " filename {$s(80)}, original_name {$s(255)}, size $int, created_at {$s(19)})$end",
+            . " filename {$s(80)}, original_name {$s(255)}, size $int, created_at {$s(19)}, price_vat {$s(5)}, lifts $int)$end",
         // Odeslané připomínky (aby každá odešla jen jednou).
         'modf_reminders' => "CREATE TABLE modf_reminders (rkey {$s(120)}, sent_at {$s(19)}, PRIMARY KEY (rkey))$end",
     ];
@@ -54,6 +54,13 @@ function modf_ready(?PDO $pdo = null): void
         if (!db_has_table($pdo, $name)) {
             $pdo->exec($ddl);
         }
+    }
+    // 12/2026: je cena smlouvy bez DPH (net), nebo s DPH (gross)? A počet výtahů u servisu výtahů (0 = neví se).
+    // Dříve zapsané ceny byly v poli „Cena bez DPH“.
+    if (!in_array('price_vat', db_columns($pdo, 'modf_contracts'), true)) {
+        schema_exec($pdo, "ALTER TABLE modf_contracts ADD COLUMN price_vat {$s(5)}");
+        schema_exec($pdo, "ALTER TABLE modf_contracts ADD COLUMN lifts $int");
+        schema_exec($pdo, "UPDATE modf_contracts SET price_vat = 'net' WHERE price > 0");
     }
     if ($new) {
         $pdo->exec('CREATE INDEX modf_items_settlement ON modf_settlement_items (settlement_id, unit_id)');

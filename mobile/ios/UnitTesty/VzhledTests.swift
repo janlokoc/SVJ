@@ -22,4 +22,17 @@ final class VzhledTests: XCTestCase {
             }
         }
     }
+
+    /// Dům při čekání: 28 bytů, okna se rozsvěcují jen během čekání.
+    @MainActor func testCekani() {
+        let v = CekaniView()
+        XCTAssertTrue(v.isHidden)
+        XCTAssertEqual(v.svetla.count, 28)
+        v.startAnimating()
+        XCTAssertFalse(v.isHidden)
+        if !UIAccessibility.isReduceMotionEnabled { XCTAssertNotNil(v.svetla[0].animation(forKey: "sviti")) }
+        v.stopAnimating()
+        XCTAssertTrue(v.isHidden)
+        XCTAssertNil(v.svetla[0].animation(forKey: "sviti"))
+    }
 }

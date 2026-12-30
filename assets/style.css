@@ -1464,10 +1464,6 @@ html.asst-lock { overflow: hidden; overscroll-behavior: none; }
 .asst-foot { padding: .3rem .9rem .7rem; font-size: .78rem; color: var(--muted); }
 .asst-foot a, .asst-foot .link-btn { font-size: .78rem; }
 .asst-err { color: #b42318; margin: 0; }
-.asst-dots { display: inline-flex; gap: 3px; margin-right: .3rem; } .asst-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: asst-dot 1s infinite ease-in-out; }
-.asst-dots i:nth-child(2) { animation-delay: .15s; } .asst-dots i:nth-child(3) { animation-delay: .3s; }
-@keyframes asst-dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .asst-dots i { animation: none; } }
 @media (max-width: 560px) { .asst-panel { width: calc(100vw - 1.5rem); height: calc(100dvh - 1.5rem); } .asst.is-open { right: .75rem; bottom: .75rem; } .asst.is-open .asst-fab { display: none; } .asst-fab span { display: none; } .asst-fab { padding: .85rem; } }
 @media print { .asst { display: none; } }
 /* místo pod obsahem, aby plovoucí tlačítko nezakrylo poslední tlačítka a patičku */
@@ -2923,6 +2919,41 @@ body.lp { position: relative; }
 
 /* Odesílání formuláře, ztracené připojení, vrácený text */
 form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
+
+/* Čekání na server: logo jako dům, ve kterém se rozsvěcují a zhasínají byty (assets/app.js, cekani). Hýbe se jen průhlednost
+   a transform, aby pohyb běžel plynule i ve chvíli, kdy prohlížeč čeká. Klepnutí závojem projde. */
+.cekani { position: fixed; inset: 0; z-index: 400; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 1rem; border: 0; pointer-events: none; overflow: hidden;
+  display: grid; place-content: center; justify-items: center; gap: 1.1rem; background: radial-gradient(circle, var(--bg) 8rem, color-mix(in srgb, var(--bg) 84%, transparent) 17rem); color: var(--ink); animation: cekani-in .25s ease-out both; }
+.cekani::backdrop { background: none; pointer-events: none; }
+.cekani p { margin: 0; font: 600 1.15rem/1.3 var(--font); text-align: center; text-wrap: balance; }
+.dum-okna { width: 132px; height: 112px; fill: var(--primary); --okno: rgb(0 0 0 / .26); --svetlo: #ffd978; }
+.dum-okna .dum-okno { fill: var(--okno); }
+.dum-okna .dum-svetlo { fill: var(--svetlo); opacity: 1; }
+.dum-okna .dum-blok:nth-child(even) .dum-svetlo:nth-child(4n+1), .dum-okna .dum-blok:nth-child(odd) .dum-svetlo:nth-child(6n+3) { opacity: 0; }
+.dum-znak { width: 1.35em; height: 1.15em; margin-right: .45em; vertical-align: -.18em; flex: none; fill: currentColor; }
+.btn > .dum-znak { margin-right: 0; }
+@keyframes cekani-in { from { opacity: 0; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dum-okna { fill: color-mix(in srgb, var(--primary) 48%, #000); --okno: rgb(0 0 0 / .42); } }
+:root[data-theme="dark"] .dum-okna { fill: color-mix(in srgb, var(--primary) 48%, #000); --okno: rgb(0 0 0 / .42); }
+@media (prefers-reduced-motion: no-preference) {
+  .dum-okna .dum-blok { transform-box: fill-box; transform-origin: 50% 100%; animation: dum-roste .5s cubic-bezier(.2, .8, .3, 1) both; }
+  .dum-okna .dum-blok:nth-child(2) { animation-delay: .06s; } .dum-okna .dum-blok:nth-child(3) { animation-delay: .12s; } .dum-okna .dum-blok:nth-child(4) { animation-delay: .18s; }
+  .dum-okna .dum-blok .dum-svetlo:nth-child(n) { opacity: 0; animation: dum-sviti 3.4s -.4s linear infinite; }
+  .dum-okna .dum-blok .dum-svetlo:nth-child(4n+1) { animation-delay: -2.1s; }
+  .dum-okna .dum-blok .dum-svetlo:nth-child(6n+3) { animation-duration: 4.3s; animation-delay: -1.2s; }
+  .dum-okna .dum-blok .dum-svetlo:nth-child(10n+7) { animation-duration: 2.9s; animation-delay: -2.6s; }
+  .dum-okna .dum-blok:nth-child(2) .dum-svetlo:nth-child(4n+3) { animation-duration: 3.9s; animation-delay: -3.1s; }
+  .dum-okna .dum-blok:nth-child(3) .dum-svetlo:nth-child(4n+1) { animation-duration: 3.1s; animation-delay: -.9s; }
+  .dum-okna .dum-blok:nth-child(3) .dum-svetlo:nth-child(4n+3) { animation-delay: -1.7s; }
+  .dum-okna .dum-blok:nth-child(4) .dum-svetlo:nth-child(6n+5) { animation-duration: 4.7s; animation-delay: -3.6s; }
+  .dum-okna .dum-blok:nth-child(4) .dum-svetlo:nth-child(8n+3) { animation-duration: 2.7s; animation-delay: -1.4s; }
+  .dum-znak .dum-blok { animation: dum-blika 1.2s ease-in-out infinite; }
+  .dum-znak .dum-blok:nth-child(2) { animation-delay: .15s; } .dum-znak .dum-blok:nth-child(3) { animation-delay: .3s; } .dum-znak .dum-blok:nth-child(4) { animation-delay: .45s; }
+  @keyframes dum-roste { from { transform: scaleY(.15); } }
+  @keyframes dum-sviti { 0%, 46% { opacity: 1; } 52%, 94% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes dum-blika { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+}
+@media print { .cekani { display: none !important; } }
 .net-bar { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 90; max-width: calc(100% - 2rem); padding: .6rem 1rem;
   background: var(--ink); color: var(--surface); border-radius: var(--radius, 8px); box-shadow: 0 4px 16px rgb(0 0 0 / .25); font-size: .95rem; }
 .net-bar[hidden] { display: none; }
@@ -2998,6 +3029,16 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .hosp-budget label { display: grid; grid-template-columns: 1fr 8rem auto; gap: .5rem; align-items: center; margin: .35rem 0; }
 .hosp-budget input { text-align: right; }
 @media print { .hosp .card { break-inside: avoid; } }
+
+/* Účetní deník (app/ext/denik_lib.php) */
+.ucd-open + .actions, .ucd-acc + .actions { margin-top: 1rem; }
+.ucd-ai { margin: 0 0 1rem; }
+.ucd-ai .hint { margin-top: .35rem; }
+.ucd-open select { width: 100%; min-width: 12rem; }
+.ucd-why { display: block; margin-top: .25rem; }
+.ucd-open td, .ucd-journal td { overflow-wrap: anywhere; }
+.ucd-acc { display: grid; gap: .5rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.ucd-acc label { display: grid; grid-template-columns: 1fr 7rem; gap: .5rem; align-items: center; margin: 0; }
 .zar-item { min-width: 0; }
 .zar-steps li, .zar-item p, .zar-item code { overflow-wrap: anywhere; }
 .zar-steps { padding-left: 1.2rem; }
@@ -3550,3 +3591,32 @@ html:has(.tour-bar[data-tour]) * { view-transition-name: none !important; }
 .tour-bar[data-tour="3"] ~ .admin-shell :is(#navrhy > .hint, .motion .actions, .motion-program, .motion-new, .motions ~ *),
 .tour-bar[data-tour="4"] ~ .admin-shell :is(.minutes-ai, .zu-buttons, .minutes > .no-print) { display: none; }
 @media print { .tour-bar { display: none; } }
+/* Dům z krabice papírů (/admin/papiry) */
+.pap-up { display: grid; gap: 1rem; }
+.pap-drop { justify-self: start; cursor: pointer; position: relative; }
+.pap-drop input.sr-only { width: 1px; min-width: 0; height: 1px; min-height: 0; padding: 0; border: 0; inset: 0 auto auto 0; }
+.pap-drop:has(:focus-visible) .btn { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pap-list, .pap-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.pap-list li, .pap-rows li { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: .5rem; min-width: 0; }
+.pap-list li > span, .pap-rows li > div { min-width: 0; overflow-wrap: anywhere; }
+.pap-rows small { display: block; color: var(--muted); } .pap-rows small.is-neg { color: var(--accent); }
+.pap-rows form { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+.pap-run .bar { width: 100%; height: .6rem; } .pap-run p { margin: .5rem 0 0; }
+.pap-more { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-top: 1rem; } .pap-more p { margin: 0; }
+.pap-docs { display: grid; gap: 1.25rem; margin: 1.25rem 0; } .pap-docs > * { margin: 0; min-width: 0; }
+.pap-all { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; } .pap-all p { margin: 0; }
+.pap-doc p { margin: 0; }
+.pap-head { display: flex; flex-wrap: wrap; gap: .35rem .75rem; align-items: center; } .pap-head h3 { margin: 0; overflow-wrap: anywhere; }
+.pap-facts { font-weight: 600; }
+.pap-warn { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius); padding: .5rem .8rem; font-weight: 600; }
+.pap-term { border: 0; margin: 0; padding: 0; display: grid; gap: .4rem .75rem; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-width: 0; }
+.pap-term .check { margin: 0; }
+.pap-edit > summary { cursor: pointer; color: var(--primary); font-weight: 600; padding: .35rem 0; }
+.pap-part { display: grid; gap: 1rem; margin-top: .75rem; }
+.pap-tools { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; } .pap-edit .pap-tools { margin-top: 1rem; }
+/* Pole jen k tomu, kam se papír ukládá. */
+@supports selector(:has(*)) {
+  .pap-doc:not(:has(option[value="smlouva"]:checked)) .pap-part[data-for="smlouva"], .pap-doc:not(:has(option[value="revize"]:checked)) .pap-part[data-for="revize"],
+  .pap-doc:not(:has(option[value="dokument"]:checked)) .pap-part[data-for="dokument"] { display: none; }
+}
+@media (max-width: 640px) { .pap-term { grid-template-columns: minmax(0, 1fr); } .pap-drop, .pap-drop .btn { justify-self: stretch; width: 100%; } }

@@ -301,6 +301,73 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(+sql('SELECT COUNT(*) FROM modf_settlement_items') === n0, 'nezveřejněné vyúčtování jde smazat i s PDF');
     };
 
+    // ---------- Úřední pošta ----------
+    // Samostatná funkce (OVERIT_ONLY=uredni-posta); nahrané zprávy na konci smaže.
+    const overitPostu = async () => {
+      begin('uredni-posta', 'Běh pracuje se smyšlenou zprávou, kterou si sám podepsal ve stejném formátu, jaký popisuje dokumentace datových schránek; se skutečnou zprávou ze schránky vyzkoušené to není. Názvy tlačítek v datové schránce ověřené nejsou. Čtení se zkouší s náhradní službou AI, která vrací připravenou odpověď.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+      const cz = (iso) => iso.split('-').reverse().map(Number).join('. ');
+      const quote = 'Námitky lze uplatnit do 10 dnů ode dne doručení tohoto oznámení.'; const priloha = Buffer.from(`Oznámení o zahájení řízení o nástavbě sousedního domu.\n${quote}\nK pozdějším námitkám úřad nepřihlédne.\n`);
+      const xml = `<?xml version="1.0" encoding="UTF-8"?><q:MessageDownloadResponse xmlns:q="http://isds.czechpoint.cz/v20/message"><q:dmReturnedMessage><p:dmDm xmlns:p="http://isds.czechpoint.cz/v20"><p:dmID>1234567</p:dmID><p:dmSender>Městský úřad Vzorov</p:dmSender><p:dmAnnotation>Oznámení o zahájení řízení</p:dmAnnotation><p:dmSenderRefNumber>MUV/77</p:dmSenderRefNumber><p:dmFiles><p:dmFile dmMimeType="text/csv" dmFileMetaType="main" dmFileDescr="oznameni.csv"><p:dmEncodedContent>${priloha.toString('base64')}</p:dmEncodedContent></p:dmFile></p:dmFiles></p:dmDm><q:dmDeliveryTime>${day(-3)}T09:00:00.000+01:00</q:dmDeliveryTime><q:dmAcceptanceTime>${day(-2)}T10:00:00.000+01:00</q:dmAcceptanceTime></q:dmReturnedMessage></q:MessageDownloadResponse>`;
+      const f = (n) => path.join(STORE, n); fs.writeFileSync(f('zprava.xml'), xml);
+      execFileSync('openssl', ['cms', '-sign', '-binary', '-nodetach', '-in', f('zprava.xml'), '-signer', f('tls.crt'), '-inkey', f('tls.key'), '-outform', 'DER', '-out', f('zprava.zfo')], { stdio: 'ignore' });
+      const aiSrv = http.createServer((req, res) => { req.resume(); req.on('end', () => { const d = { sender: 'Městský úřad Vzorov', subject: 'Nástavba sousedního domu', ref_no: 'MUV/77', summary: 'Stavební úřad oznamuje řízení o nástavbě sousedního domu a ptá se, jestli má společenství námitky.', steps: ['Nahlédněte do dokumentace stavby na úřadu.', 'Rozhodněte ve výboru, zda podáte námitky.'], risk: 'K pozdějším námitkám úřad nepřihlédne.', deadlines: [{ what: 'Podat námitky', date: '', count: 10, unit: 'd', from: 'doruceni', quote }] };
+        res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify(d) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 900, output_tokens: 200 } })); }); });
+      await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
+      await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '20'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
+      await admin.goto(T + '/admin/uredni-posta'); await admin.waitForTimeout(600); await shot(admin.locator('#nova'), 'posta-1-nahrat.jpg', 620);
+      await admin.setInputFiles('#nova [type=file]', { name: 'zprava.zfo', mimeType: 'application/octet-stream', buffer: fs.readFileSync(f('zprava.zfo')) }); await admin.click('#nova button[type=submit]');
+      await admin.waitForSelector('text=Hlídat tento termín'); const id = sql('SELECT MAX(id) FROM upo_msgs'); const U = T + '/admin/uredni-posta/' + id; const t = await text(admin);
+      check(t.includes('Oznámení o zahájení řízení') && t.includes('Městský úřad Vzorov') && t.includes('MUV/77') && t.includes('doručeno ' + cz(day(-2))) && t.includes('oznameni.csv'), 'ze souboru zfo web přečetl odesílatele, číslo jednací, den doručení a přílohu: ' + t.slice(0, 300));
+      step('Ze souboru .zfo web sám přečetl odesílatele, předmět, číslo jednací, den doručení a vyjmul přílohu.');
+      check(await admin.inputValue('[name=deadline] >> nth=0') === day(8) && t.includes(quote) && !t.includes('ve zprávě nenašel'), 'lhůta 10 dnů od doručení s ověřenou citací: ' + await admin.inputValue('[name=deadline] >> nth=0'));
+      check(sql(`SELECT deadline FROM upo_msgs WHERE id = ${id}`) === '', 'bez potvrzení se termín nehlídá');
+      await admin.goto(U); await admin.waitForTimeout(900); await shot(admin.locator('main'), 'posta-2-zprava.jpg', 820);
+      await go('button:has-text("Hlídat tento termín")'); check(sql(`SELECT deadline FROM upo_msgs WHERE id = ${id}`) === day(8), 'potvrzený termín: ' + await fl());
+      step('AI našla lhůtu 10 dnů, web k ní dopočítal datum od doručení a začal ji hlídat až po potvrzení.');
+      await admin.goto(T + '/admin/uredni-posta'); check((await text(admin)).includes('Odpovědět do ' + cz(day(8))), 'termín je v seznamu');
+      await admin.setInputFiles('#nova [type=file]', { name: 'znovu.zfo', mimeType: 'application/octet-stream', buffer: fs.readFileSync(f('zprava.zfo')) }); await go('#nova button[type=submit]'); check((await fl()).includes('už tu máte') && sql('SELECT MAX(id) FROM upo_msgs') === id, 'stejná zpráva se nezaloží dvakrát');
+      await go('button:has-text("Označit jako vyřízené")'); check((await text(admin)).includes('Vyřízené (') && sql(`SELECT status FROM upo_msgs WHERE id = ${id}`) === 'done', 'vyřízená zpráva se přesunula');
+      step('Stejná zpráva se podruhé nezaložila a vyřízená se přesunula mezi Vyřízené.');
+      await owner.goto(U); check(!(await text(owner, 'body')).includes('Městský úřad Vzorov'), 'obyvatel bez správy zprávu nevidí');
+      await admin.goto(U); await admin.locator('details:has([name=note])').evaluate((d) => { d.open = true; }); await go('button:has-text("Smazat zprávu")'); check(sql(`SELECT COUNT(*) FROM upo_files WHERE msg_id = ${id}`) === '0', 'smazaná zpráva i soubory');
+      aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; writeConfig();
+    };
+
+    // ---------- Papíry domu ----------
+    // Samostatná funkce (OVERIT_ONLY=papiry-domu); co z papírů vznikne, na konci smaže.
+    const overitPapiry = async () => {
+      begin('papiry-domu', 'Čtení papírů se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše papíry, proto ověřené není. Fotoaparát telefonu a mobilní aplikaci běh nezkouší, soubory vybírá v prohlížeči.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+      const papir = async (lines) => { const p = await admin.context().newPage(); await p.setViewportSize({ width: 700, height: 950 }); await p.setContent(`<body style="font:22px serif;padding:60px;background:#fff">${lines.map((l) => `<p>${l}</p>`).join('')}</body>`); const b = await p.screenshot({ type: 'jpeg' }); await p.close(); return b; };
+      const D = [{ files: [1, 2], kind: 'smlouva', title: 'Smlouva o úklidu', category: 'zakladni', doc_date: day(-700), summary: 'Úklid společných prostor dvakrát týdně, okna čtyřikrát ročně.', firm: { name: 'Čistý vchod s.r.o.', field: 'Úklid', email: 'uklid@example.com' }, smlouva: { subject: 'Úklid chodeb a schodiště', number: 'U-17', start_date: day(-700), end_date: day(200), notice_value: 3, notice_unit: 'm', auto_renew: true, renew_months: 12, price: 4500, price_period: 'month', price_vat: 'net' } },
+        { files: [3], kind: 'revize', title: 'Zpráva o revizi hromosvodu', category: 'technicke', doc_date: day(-400), summary: 'Hromosvod je schopný provozu.', firm: { name: 'Revize Vzorek' }, revize: { key: '', subject: 'Zkušební revize hromosvodu', done_date: day(-400), next_date: day(900), findings: ['Uvolněná svorka na svodu č. 2'] }, unsure: ['číslo zprávy'] },
+        { files: [4], kind: 'faktura', title: 'Faktura za opravu čerpadla', category: 'oznameni', doc_date: day(-300), summary: 'Výměna oběhového čerpadla.', firm: { name: 'Topení Příklad s.r.o.' }, terms: [{ title: 'Končí záruka na oběhové čerpadlo', date: day(300) }] }];
+      let asked = 0; const aiSrv = http.createServer((req, res) => { req.on('data', () => {}); req.on('end', () => { asked++; res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify({ docs: D }) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 9000, output_tokens: 900 } })); }); });
+      await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
+      await admin.goto(T + '/admin/papiry'); check((await text(admin)).includes('AI přečte staré papíry domu') && !(await admin.locator('[data-papiry]').count()), 'dům bez kreditu vidí, co AI udělá, a nahrávat nemůže');
+      await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '20'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
+      await admin.goto(T + '/admin/papiry');
+      const F = [['smlouva-1.jpg', ['SMLOUVA O ÚKLIDU č. U-17', 'Čistý vchod s.r.o.']], ['smlouva-2.jpg', ['Cena 4 500 Kč měsíčně bez DPH', 'Podpisy']], ['hromosvod.jpg', ['ZPRÁVA O REVIZI HROMOSVODU']], ['faktura.jpg', ['FAKTURA', 'oběhové čerpadlo']]];
+      const pick = []; for (const [name, l] of F) pick.push({ name, mimeType: 'image/jpeg', buffer: await papir(l) });
+      await admin.setInputFiles('.pap-drop input', pick.slice(0, 1)); await admin.setInputFiles('.pap-drop input', pick.slice(1)); check((await admin.locator('[data-pap-list] li').count()) === 4, 'fotky vybrané nadvakrát se sbírají do jednoho seznamu');
+      await shot(admin.locator('#nahrat'), 'papiry-1-nahrani.jpg', 700);
+      await Promise.all([admin.waitForNavigation({ timeout: 30000 }), admin.click('[data-pap-send] button')]); check(asked === 1 && (await admin.locator('.pap-doc').count()) === 3, `čtyři fotky přečtené jedním čtením jako tři papíry: ${asked}, ${await admin.locator('.pap-doc').count()}`);
+      check(+sql("SELECT COUNT(*) FROM modf_contracts WHERE number = 'U-17'") === 0, 'bez potvrzení se nic neuloží'); check((await admin.locator('.pap-doc.is-check .pap-warn').textContent()).includes('číslo zprávy'), 'nejistý údaj je zvýrazněný');
+      step('Čtyři vyfocené stránky, vybrané nadvakrát, se nahrály a přečetly jako tři papíry; do potvrzení se neuložilo nic.');
+      const doc = admin.locator('.pap-doc').first(); await doc.locator('summary').click(); await shot(doc, 'papiry-2-navrh.jpg', 900);
+      const typ = await doc.locator('a:has-text("Zobrazit papír")').evaluate(async (a) => (await fetch(a.href)).headers.get('content-type')); check(typ === 'application/pdf', 'dvě stránky smlouvy jsou jedno PDF: ' + typ);
+      await admin.click('.pap-all button'); const okBtn = admin.locator('dialog[open] button.btn:not(.btn-ghost)'); if (await okBtn.count()) await okBtn.first().click(); await admin.waitForSelector('.flash:has-text("uložených papírů: 2")'); check((await admin.locator('.pap-doc').count()) === 1, 'papír s upozorněním čeká na kontrolu: ' + await fl());
+      check(sql("SELECT price_vat || price FROM modf_contracts WHERE number = 'U-17'").startsWith('net4500') && +sql("SELECT COUNT(*) FROM tasks WHERE title = 'Končí záruka na oběhové čerpadlo'") === 1, 'smlouva s cenou a termín záruky jsou uložené');
+      await admin.locator('.pap-doc button[value=apply]').click(); await admin.waitForSelector('.flash:has-text("revize")'); check(sql("SELECT next_date FROM maintenance WHERE title = 'Zkušební revize hromosvodu'") === day(900), 'revize s příštím termínem: ' + await fl());
+      await admin.locator('.pap details').evaluateAll((x) => x.forEach((y) => { y.open = true; })); await shot(admin.locator('section:has(h2:text-is("Uložené papíry"))'), 'papiry-3-ulozene.jpg', 700);
+      step('Dva papíry bez upozornění se uložily najednou, třetí po kontrole. Vznikla smlouva, dodavatel, revize se závadou a termín záruky; faktura zůstala u výboru.');
+      run("DELETE FROM modf_contracts WHERE number = 'U-17'"); run("DELETE FROM suppliers WHERE name = 'Čistý vchod s.r.o.'"); run("DELETE FROM tasks WHERE title = 'Končí záruka na oběhové čerpadlo'"); run("DELETE FROM maintenance WHERE title = 'Zkušební revize hromosvodu'"); run('DELETE FROM pap_docs'); run('DELETE FROM pap_files');
+      aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; writeConfig();
+    };
+
     // ---------- Velká oprava ----------
     // Samostatná funkce (OVERIT_ONLY=velka-oprava); založenou opravu, shromáždění a aktualitu na konci smaže.
     const overitOpravu = async () => {
@@ -455,6 +522,37 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       old.forEach(([u, c, n]) => run(`UPDATE units SET owner_contact = '${c}', owner_note = '${n}' WHERE id = ${u}`)); prun(`DELETE FROM credit_ledger WHERE id > ${led}`); pset('beta_dopisy', before); posta.close(); delete cfg.dopisonline; writeConfig();
     };
 
+    // ---------- Účetní deník ----------
+    // Samostatná funkce (OVERIT_ONLY=ucetni-denik); založené platby a faktury na konci smaže.
+    const overitDenik = async () => {
+      begin('ucetni-denik', 'Platby a faktury běh vložil přímo do databáze (smyšlené), stažení z banky ověřují návody Fio banka a Účet u jiné banky. Správnost účtů pro konkrétní dům běh neověřuje, tu musí potvrdit účetní; vyhláška č. 504/2002 Sb. určuje jen účtové skupiny. Import tabulky do účetního programu jsme nezkoušeli. Návrh pomocí AI je zatím vypnutý a běh ho nezkoušel.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const y = new Date().getFullYear(); const day = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }); const D = T + '/admin/vydaje/denik?rok=' + y;
+      await admin.goto(T + '/admin/vydaje'); await admin.goto(T + '/admin/banka');   // založí tabulky
+      const maxTx = sql('SELECT COALESCE(MAX(id), 0) FROM bank_tx'); const maxInv = sql('SELECT COALESCE(MAX(id), 0) FROM vyd_invoices');
+      const inv = (sup, no, amount, cat) => run(`INSERT INTO vyd_invoices (supplier_name, number, issued_on, due_on, amount, category, status, created_at) VALUES ('${sup}', '${no}', '${day}', '${day}', ${amount}, '${cat}', 'unpaid', '${day} 08:00:00')`);
+      const tx = (amount, name, msg, acc = '') => run(`INSERT INTO bank_tx (tx_id, tx_date, amount, counter_account, counter_name, message, source, created_at) VALUES ('denik-${Math.random()}', '${day}', ${amount}, '${acc}', '${name}', '${msg}', 'test', '${day} 08:00:00')`);
+      inv('Úklid Vzorový s.r.o.', 'U-118', 6800, 'uklid'); inv('Výtahy Příklad a.s.', 'V-2041', 3630, 'revize');
+      tx(-6800, 'Úklid Vzorový', 'faktura U-118', '19-2000145399/0800'); tx(-59, '', 'Poplatek za vedení účtu'); tx(-3630, 'V. Příklad', 'servis'); tx(-1450, 'Jan Zkušební', 'dle dohody', '2000145399/0800'); tx(12.4, '', 'Připsaný úrok');
+      await admin.goto(T + '/admin/vydaje'); await go('a:text-is("Účetní deník")'); await admin.goto(D);
+      check(await admin.$('main .page-head a.help-link[href$="/admin/napoveda/ucetni-denik"]') !== null, 'odkaz na nápovědu');
+      const row = (t) => admin.locator('.ucd-open tbody tr', { hasText: t }); const picked = (t) => row(t).locator('select').evaluate((e) => e.selectedOptions[0].textContent.trim());
+      check((await picked('U-118')).includes('U-118'), 'návrh faktury'); check((await picked('Poplatek za vedení')) === 'Poplatek banky' && (await picked('Připsaný úrok')) === 'Úrok od banky', 'návrh podle textu'); check((await picked('dle dohody')) === 'Vyberte', 'co web nepozná, nehádá');
+      check((await admin.$('button[value=ai]')) === null, 'AI je vypnutá, tlačítko není');
+      await shot(admin.locator('#zaradit'), 'denik-1-zarazeni.jpg', 1000); step('Faktury a výdaje → Účetní deník: web navrhl fakturu, poplatek a úrok s důvodem návrhu a u platby, kterou nepoznal, nechal výběr prázdný.');
+      if (process.env.OVERIT_DENIK) for (const [n, w, dark] of [['pocitac', 1280, 0], ['pocitac-tmavy', 1280, 1], ['telefon', 390, 0], ['telefon-tmavy', 390, 1]]) {
+        const errs = []; const c = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, isMobile: w < 500, hasTouch: w < 500, locale: 'cs-CZ', colorScheme: dark ? 'dark' : 'light', storageState: await admin.context().storageState() }); const pg = await c.newPage(); pg.on('pageerror', (e) => errs.push(e.message));
+        await pg.goto(D); await pg.evaluate(() => { document.querySelector('#ucty').open = true; });
+        const over = await pg.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); check(over <= 0 && !errs.length, n + ': posun ' + over + ', chyby ' + errs.join()); await pg.screenshot({ path: path.join(OUT, n + '.png'), fullPage: true }); await c.close(); }
+      await row('V. Příklad').locator('select').selectOption({ label: 'Výtahy Příklad a.s., č. V-2041' }); await row('dle dohody').locator('select').selectOption({ label: 'Opravy' }); await go('button[value=confirm]');
+      check((await text(admin)).includes('jsou zařazené'), 'vše zařazeno'); check(sql("SELECT status FROM vyd_invoices WHERE number = 'V-2041'") === 'paid', 'faktura zaplacená'); step('Po výběru zbylých druhů a kliknutí na Potvrdit zařazení byly zařazené všechny platby a vybraná faktura se označila jako zaplacená.');
+      const jt = await text(admin, '.ucd-journal'); check(jt.includes('518') && jt.includes('321') && jt.includes('221') && jt.includes('549'), 'zápisy s účty'); await shot(admin.locator('#denik'), 'denik-2-zapisy.jpg', 900);
+      const csv = await admin.evaluate(async (u) => (await fetch(u)).text(), '/admin/vydaje/denik/export?rok=' + y); check(csv.includes('U-118') && csv.includes('6800,00') && !csv.includes('NEZAŘAZENO'), 'CSV pro účetní'); step('Část Zápisy ukázala Má dáti a Dal za měsíc a tlačítko Stáhnout pro účetní (CSV) vydalo tytéž zápisy.');
+      tx(-1450, 'Jan Zkušební', 'únor', '2000145399/0800'); await admin.goto(D); check((await picked('únor')) === 'Opravy', 'zapamatovaný protiúčet'); step('Další platbu na stejný protiúčet web navrhl stejně.');
+      await Promise.all([admin.waitForNavigation(), admin.locator('.ucd-journal tr', { hasText: 'dle dohody' }).locator('button:has-text("Změnit druh")').click()]); check((await row('dle dohody').count()) === 1, 'platba se vrátila k zařazení'); step('Změnit druh vrátil platbu mezi nezařazené.');
+      await admin.locator('#ucty summary').click(); await admin.fill('[name="acc[uklid]"]', '400'); await go('button[value=accounts]'); check((await text(admin)).includes('v účtové osnově není'), 'neplatný účet'); await admin.locator('#ucty').evaluate((d) => { d.open = true; }); await admin.fill('[name="acc[uklid]"]', '518.100'); await go('button[value=accounts]'); check((await text(admin, '.ucd-journal')).includes('518.100'), 'vlastní účet'); step('Číslo účtu mimo účtovou osnovu web odmítl, vlastní číslo 518.100 v zápisech použil.');
+      run(`DELETE FROM bank_tx WHERE id > ${maxTx}`); run(`DELETE FROM vyd_invoices WHERE id > ${maxInv}`); run('DELETE FROM ucd_tx'); run('DELETE FROM ucd_rules'); run("DELETE FROM settings WHERE key = 'ucd_accounts'");
+    };
+
     // ---------- Hlasování v zastoupení (plná moc) ----------
     // Samostatná funkce (OVERIT_ONLY=hlasovani-v-zastoupeni); založené hlasování i shromáždění na konci smaže.
     const overitZastoupeni = async () => {
@@ -598,7 +696,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
+      const SEKCE = { 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -1849,8 +1947,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     }
 
     await overitVypocet();
+    await overitPapiry();
+    await overitPostu();
     await overitOpravu();
     await overitDopisy();
+    await overitDenik();
     await overitZastoupeni();
     // ---------- Vyúčtování služeb ----------
     begin('vyuctovani-sluzeb', 'Jak soubory vyúčtování pojmenovává odečtová nebo správcovská firma, jsme ověřit nemohli – běh použil názvy podle návodu (A-1.pdf, vyuctovani_A_2.pdf …) a jeden soubor s názvem bez jednotky.');

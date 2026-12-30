@@ -297,6 +297,13 @@ $route('PUT', '/api/v1/maintenance', function () use ($apiAuth, $apiDone, $apiJs
     [$new, $upd, $err] = api_maintenance_save($apiRows($apiJson(), 'items'));
     $apiDone(200, ['ok' => true, 'created' => $new, 'updated' => $upd, 'errors' => array_slice($err, 0, 100)], "revize: nových $new, upravených $upd");
 });
+// Opis faktur a smluv od AI asistenta výboru do Hlídače přeplatků; výbor ho na webu zkontroluje a uloží.
+$route('POST', '/api/v1/cost-documents', function () use ($apiAuth, $apiDone, $apiJson, $apiRows, $apiPlan) {
+    $apiAuth('costs:write');
+    $apiPlan('preplatky', API_COSTS_PLAN);
+    [$n, $err] = hlp_docs_from_assistant($apiRows($apiJson(), 'documents'));
+    $apiDone(200, ['ok' => true, 'saved' => $n, 'errors' => $err, 'review_url' => absolute_url('/admin/preplatky/doklady')], "opis dokladů: $n");
+});
 // Starší aktuality ze starého webu: s datem v minulosti a bez upozornění obyvatelům; upsert podle ext_id.
 $route('PUT', '/api/v1/posts', function () use ($apiAuth, $apiDone, $apiJson, $apiRows) {
     $apiAuth('posts:write');

@@ -984,6 +984,11 @@ function look_visitor(): string
     $v = (string) ($_COOKIE['svj_look'] ?? '');
     return isset(LOOKS[$v]) && plan_has('sablony') ? $v : site_look_used();
 }
+/** Posílá odpověď soubor ke stažení? (hlavičky odpovědi) Prohlížeč pak zůstane na stránce a čekání musí skončit samo. */
+function sends_attachment(array $headers): bool
+{
+    return (bool) preg_grep('~^Content-Disposition:\s*attachment~i', $headers);
+}
 function theme(): string
 {
     $t = (string) ($_COOKIE['svj_theme'] ?? '');
@@ -2612,8 +2617,8 @@ const ADMIN_SEARCH_WORDS = [
     '/admin/zpravy' => 'email e-mail rozeslat zpráva obyvatelům', '/admin/uzivatele' => 'účty registrace pozvat obyvatele heslo přístup', '/admin/jednotky' => 'byty podíly vlastníci katastr štítky zvonky',
     '/admin/nastaveni' => 'logo barvy vzhled adresa číslo účtu', '/admin/odecty' => 'vodoměry teplo měřidla spotřeba dálkové', '/admin/shromazdeni' => 'schůze vlastníků prezence zápis plná moc program karty',
     '/admin/hlasovani' => 'per rollam lístky', '/admin/zaloha' => 'export stáhnout', '/admin/data-domu' => 'gdpr export smlouva osobní údaje', '/admin/predplatne' => 'edice cena faktura platba',
-    '/admin/kredit' => 'dobít sms bank id', '/admin/vydaje' => 'faktury náklady výdaje', '/admin/dokumenty' => 'stanovy soubory pdf', '/admin/zavady' => 'porucha havárie hlášení',
-    '/admin/revize' => 'revize kontrola výtah plyn elektro', '/admin/plan-oprav' => 'fond oprav dlouhodobá záloha', '/admin/kontakty' => 'telefon výbor havárie',
+    '/admin/kredit' => 'dobít sms bank id', '/admin/vydaje' => 'faktury náklady výdaje účetní deník zaúčtování účetnictví', '/admin/preplatky' => 'úspora ušetřit zdražení drahý dodavatel servis výtahu úklid porovnat cena', '/admin/dokumenty' => 'stanovy soubory pdf', '/admin/zavady' => 'porucha havárie hlášení',
+    '/admin/revize' => 'revize kontrola výtah plyn elektro', '/admin/papiry' => 'krabice šanon archiv sken vyfotit staré smlouvy faktury ai', '/admin/plan-oprav' => 'fond oprav dlouhodobá záloha', '/admin/kontakty' => 'telefon výbor havárie',
 ];
 const ADMIN_HUBS = [
     ['Shromáždění', ['/admin/shromazdeni', '/admin/shromazdeni-online']],
@@ -2623,7 +2628,7 @@ const ADMIN_HUBS = [
     ['Hlasování a ankety', ['/admin/hlasovani', '/admin/ankety']],
     ['Platby a účetnictví', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi']],
     ['Katastr a rejstříky', ['/admin/rejstriky', '/admin/insolvence']],
-    ['Agenda výboru', ['/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
+    ['Agenda výboru', ['/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/uredni-posta', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
     ['Revize a údržba', ['/admin/revize', '/admin/cinnosti']],
     ['Dodavatelé a smlouvy', ['/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni']],
     ['Odečty a vyúčtování', ['/admin/odecty', '/admin/vyuctovani']],
@@ -2643,9 +2648,9 @@ const ADMIN_HUBS = [
 const ADMIN_AREAS = [
     'prehled' => ['Přehled', 'home', ['/admin', '/admin/autopilot', '/admin/autopilot/rok', '/admin/prehled-spravy', '/admin/pruvodce', '/admin/novinky-legislativa']],
     'lide' => ['Lidé a jednotky', 'user', ['/admin/jednotky', '/admin/uzivatele', '/admin/rejstriky', '/admin/insolvence', '/admin/inzeraty']],
-    'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
-    'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/plan-oprav', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/rezervace', '/admin/klice']],
-    'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
+    'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/preplatky', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
+    'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/plan-oprav', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/papiry', '/admin/rezervace', '/admin/klice']],
+    'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/uredni-posta', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
     'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/nahlaseni', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/vzory', '/admin/kontakty', '/admin/preklady']],
     'nastaveni' => ['Nastavení', 'gear', ['/admin/nastaveni', '/admin/predplatne', '/admin/kredit', '/admin/data-domu', '/admin/zaloha', '/admin/zaznamy', '/admin/prevod', '/admin/api', '/admin/ai-pravidla', '/admin/spravce-domu', '/admin/hlaseni', '/admin/napoveda', '/admin/novinky']],
 ];
@@ -2657,7 +2662,7 @@ const APP_CREATE = [
     'obyvatel' => [['/zavady', '/zavady', 'Nahlásit závadu', 'Světlo, výtah, voda nebo závada v bytě', 'wrench'], ['/odecty', '/odecty', 'Zapsat odečet', 'Stav vodoměrů a dalších měřidel', 'drop'],
         ['/zpravy', '/zpravy', 'Napsat zprávu', 'Výboru nebo sousedovi', 'chat'], ['/rezervace', '/rezervace', 'Rezervovat prostor', 'Společné prostory domu', 'calendar']],
     'vybor' => [['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita', 'Na web a volitelně i e-mailem', 'megaphone'], ['/admin/zpravy/nova', '/admin/zpravy', 'Zpráva e-mailem', 'Obyvatelům nebo vybrané skupině', 'mail'],
-        ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'Název a kategorie se předvyplní', 'doc'], ['/admin/uzivatele/novy', '/admin/uzivatele', 'Přidat obyvatele', 'Založí účet pro přístup na web', 'user'], ['/admin/vydaje/nova', '/admin/vydaje', 'Nahrát fakturu', 'Zapíše výdaj domu', 'wallet'],
+        ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'Název a kategorie se předvyplní', 'doc'], ['/admin/papiry', '/admin/papiry', 'Vyfotit papíry domu', 'AI z nich navrhne smlouvy, revize a termíny', 'camera'], ['/admin/uzivatele/novy', '/admin/uzivatele', 'Přidat obyvatele', 'Založí účet pro přístup na web', 'user'], ['/admin/vydaje/nova', '/admin/vydaje', 'Nahrát fakturu', 'Zapíše výdaj domu', 'wallet'],
         ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění', 'Průvodce ve čtyřech krocích', 'calendar'], ['/admin/hlasovani/nove', '/admin/hlasovani', 'Nové hlasování', 'Mimo zasedání (per rollam)', 'vote']],
 ];
 /**

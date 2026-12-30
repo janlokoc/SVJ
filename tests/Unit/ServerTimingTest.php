@@ -11,7 +11,7 @@ final class ServerTimingTest extends TestCase
     public function testTimingOnlyOnStaging(): void
     {
         $idx = (string) file_get_contents(dirname(__DIR__, 2) . '/index.php');
-        $this->assertMatchesRegularExpression('~if \(is_staging\(\)\) \{\s+header_register_callback~', $idx);
+        $this->assertMatchesRegularExpression('~header_register_callback\(function \(\) use \(\$tmark\) \{.{0,500}?if \(is_staging\(\)\) \{\s+\$tmark\(.send.\);~s', $idx);
         foreach (['lib', 'boot', 'db', 'session', 'setup', 'routes', 'send'] as $m) {
             $this->assertStringContainsString("\$tmark('$m')", $idx, $m);
         }

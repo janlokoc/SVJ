@@ -19,13 +19,15 @@ final class EdiceRozdeleniTest extends TestCase
             $this->assertArrayNotHasKey($f, PLAN_FEATURES, "$f je ve všech edicích, i ve Zdarma");
         }
         $this->assertSame('standard', PLAN_FEATURES['jazyky'][0], 'jazykové verze jsou pohodlí pro obyvatele');
-        foreach (['api', 'ucetnictvi-export', 'platby', 'vydaje'] as $f) {
+        foreach (['api', 'ucetnictvi-export', 'platby', 'vydaje', 'preplatky'] as $f) {
             $this->assertSame('premium', PLAN_FEATURES[$f][0], "$f je napojení nebo peníze – Premium");
         }
         foreach (['push', 'autopilot', 'rezervace', 'schuze-vyboru', 'smlouvy', 'opravy', 'plan-oprav', 'skupiny', 'planovani'] as $f) {
             $this->assertSame('standard', PLAN_FEATURES[$f][0], "$f je pohodlí – Standard");
         }
         $this->assertNull(plan_feature_for('/admin/autopilot/rok'), 'Rok výboru na časové ose je i ve Zdarma');
+        $this->assertNull(plan_feature_for('/admin/papiry'), 'Papíry domu jsou ve všech edicích, čtení se platí z kreditu');
+        $this->assertStringContainsString('Papíry domu:', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_editions.php'), 'a ceník to říká');
         $this->assertSame('autopilot', plan_feature_for('/admin/autopilot/kalendar'));
         $this->assertSame(['admins' => 2, 'users' => 100, 'mails' => 150, 'storage' => 50, 'polls' => 3], PLAN_LIMIT_DEFAULTS['free']);
         $this->assertSame(6, PLAN_LIMIT_DEFAULTS['standard']['polls'], 'Standard nesmí mít méně shromáždění a hlasování než Zdarma');

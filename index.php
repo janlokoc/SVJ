@@ -18,8 +18,12 @@ require __DIR__ . '/app/slowlog_lib.php';
 if (PHP_SAPI !== 'cli') {
     slow_log_register();   // pomalé požadavky (přes 3 s) do storage/slow.log – i v produkci, bez osobních údajů
 }
-if (is_staging()) {
-    header_register_callback(function () use ($tmark) {
+header_register_callback(function () use ($tmark) {
+    // Stažený soubor stránku neopustí: krátká cookie dá prohlížeči vědět, že animace čekání má zhasnout (assets/app.js, cekani).
+    if (sends_attachment(headers_list())) {
+        header('Set-Cookie: svj_stazeno=1; Max-Age=30; Path=/; SameSite=Lax', false);
+    }
+    if (is_staging()) {
         $tmark('send');
         $parts = [];
         foreach ($GLOBALS['TIMING'] as $i => [$name, $t]) {
@@ -31,7 +35,9 @@ if (is_staging()) {
         $parts[] = 'opcache;desc=' . (is_array($op) && !empty($op['opcache_enabled']) ? 'on' : 'off');
         $parts[] = 'sapi;desc=' . PHP_SAPI;
         header('Server-Timing: ' . implode(', ', $parts));
-    });
+    }
+});
+if (is_staging()) {
     // Celkový čas až po vykreslení (hlavička odchází dřív): komentář na konec HTML stránky.
     register_shutdown_function(function () {
         $ct = implode(' ', array_filter(headers_list(), fn($h) => stripos($h, 'Content-Type:') === 0));

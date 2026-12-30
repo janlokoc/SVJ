@@ -18,7 +18,7 @@ final class WebViewController: UIViewController {
     private var sit: NWPathMonitor?
     private var byloBezSite = false
     private var sledovani: NSKeyValueObservation?
-    private let cekani = UIActivityIndicatorView(style: .large)
+    private let cekani = CekaniView()
 
     init(dum: Dum?, zacatek: URL) {
         self.dum = dum
@@ -54,8 +54,6 @@ final class WebViewController: UIViewController {
         #endif
         web.translatesAutoresizingMaskIntoConstraints = false
         cekani.translatesAutoresizingMaskIntoConstraints = false
-        cekani.hidesWhenStopped = true
-        cekani.accessibilityLabel = "Načítám"
         view.addSubview(web)
         view.addSubview(cekani)
         // Pod lištou s názvem (výběr domu, nové okno) začíná web až pod ní, jinak přes celou obrazovku; bezpečné okraje řeší web.
@@ -326,7 +324,11 @@ extension WebViewController: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
-    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self; cekani.stopAnimating() }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        download.delegate = self
+        cekani.stopAnimating()
+        webView.evaluateJavaScript("window.dispatchEvent(new Event('stazeno')); null")   // stránka zůstává: animace čekání na webu zhasne
+    }
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         cekani.stopAnimating()

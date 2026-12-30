@@ -16,7 +16,7 @@ $today = date('Y-m-d'); ?>
         <td data-label="Platnost"><?= $c['start_date'] !== '' ? 'od ' . cz_date($c['start_date']) . ' ' : '' ?><?= $c['end_date'] !== '' ? 'do ' . cz_date($c['end_date']) : 'na dobu neurčitou' ?><?= (int) $c['auto_renew'] ? '<br><small class="muted">prodlužuje se o ' . (int) $c['renew_months'] . ' měs.</small>' : '' ?></td>
         <td data-label="Výpovědní lhůta"><?= (int) $c['notice_value'] ? (int) $c['notice_value'] . ' ' . e(MODF_NOTICE_UNITS[$c['notice_unit']] ?? '') : '–' ?></td>
         <td data-label="Nejbližší termín"><?php if ($ev): ?><span class="<?= $soon ? 'status status-in_progress' : '' ?>"><?= cz_date($ev['date']) ?></span> <small class="muted"><?= e(mb_strtolower($ev['label'])) ?></small><?php else: ?>–<?php endif ?></td>
-        <td data-label="Cena"><?= (float) $c['price'] ? modf_money((float) $c['price']) . ' <small class="muted">' . e(MODF_PRICE_PERIODS[$c['price_period']] ?? '') . '</small>' : '–' ?></td>
+        <td data-label="Cena"><?= (float) $c['price'] ? modf_money((float) $c['price']) . ' <small class="muted">' . e((MODF_PRICE_PERIODS[$c['price_period']] ?? '') . (['net' => ' bez DPH', 'gross' => ' s DPH'][$c['price_vat']] ?? '')) . '</small>' : '–' ?></td>
         <td class="t-actions"><?php if ($c['filename'] !== ''): ?><a href="<?= url('/admin/smlouvy/' . $c['id'] . '/soubor') ?>" target="_blank" rel="noopener">Dokument</a><?php endif ?></td>
       </tr>
     <?php endforeach ?>

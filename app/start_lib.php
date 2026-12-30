@@ -103,6 +103,12 @@ function start_steps(): array
         $contacts && !$havarie ? 'Chybí havarijní čísla (voda, plyn, výtah).' : '', true];
     $steps['dokumenty'] = ['obsah', 'Základní dokumenty', 'Stanovy, domovní řád a poslední zápis ze shromáždění. Každý má na stránce své místo, stačí vybrat soubor.',
         '/admin/dokumenty/zakladni', 'Nahrát dokumenty', $docs > 0, $docs ? $plural($docs, 'dokument', 'dokumenty', 'dokumentů') : '', '', true];
+    if (rzd_on() && !aif_demo()) {   // papíry z krabice: smlouvy, revize a termíny přečte AI (app/ext/papiry_lib.php)
+        pap_ready();
+        $papers = $n("SELECT COUNT(*) FROM pap_docs WHERE state <> 'navrh'");
+        $steps['papiry'] = ['obsah', 'Staré papíry', 'Vyfoťte smlouvy a revizní zprávy ze šanonu. AI z nich navrhne, co má web hlídat, a Vy to potvrdíte.',
+            '/admin/papiry', 'Vyfotit papíry', $papers > 0, $papers ? $plural($papers, 'papír', 'papíry', 'papírů') : '', '', false];
+    }
     $steps['aktualita'] = ['obsah', 'Uvítací aktualita', 'Pár vět sousedům: k čemu web je a co na něm najdou. Uvítací text z registrace stačí upravit.',
         '/admin/aktuality', 'Upravit uvítání', $ownPost > 0 || setting('start_welcome_ok') === '1', $ownPost ? $plural($ownPost, 'aktualita', 'aktuality', 'aktualit') : (setting('start_welcome_ok') === '1' ? 'Uvítací text ponechán' : ''), '', false];
     $steps['lide'] = ['lide', 'Pozvat obyvatele', 'Dvě cesty, můžete i obě: seznam z tabulky (každý dostane e-mail a heslo si zvolí sám), nebo odkaz s QR kódem – sousedé se zaregistrují sami a Vy jen schválíte, že k domu patří. Odkaz pak přijde i do oznámení v kroku 5 a na plakát do vchodu.',
