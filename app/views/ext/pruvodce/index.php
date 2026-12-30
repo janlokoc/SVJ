@@ -8,7 +8,8 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
 </section>
 <section class="lpx-section">
   <div class="wrap">
-    <ul class="area-links guide-list">
+    <?php $lichy = (count(pruvodce_poradi()) - count(PRUVODCE_HLAVNI)) % 2 === 1; ?>
+    <ul class="area-links guide-list<?= $lichy ? ' guide-lichy' : '' ?>">
       <?php foreach (pruvodce_poradi() as $ps): $pa = PRUVODCE[$ps]; $hlavni = in_array($ps, PRUVODCE_HLAVNI, true); $fotoSeznam = pruvodce_foto($ps); ?>
       <li<?= $hlavni ? ' class="guide-main"' : '' ?>><a href="<?= url('/pruvodce/' . $ps) ?>"><?php if ($fotoSeznam): ?><img class="<?= $hlavni ? 'guide-main-foto' : 'guide-thumb' ?>" src="<?= e(asset($fotoSeznam['src'])) ?>" alt="" loading="lazy" decoding="async"><?php else: ?><?= icon('doc') ?><?php endif ?><span><strong><?= e($pa[0]) ?></strong><small><?= e($pa[1]) ?></small></span></a></li>
       <?php endforeach ?>
