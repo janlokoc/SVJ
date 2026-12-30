@@ -7,7 +7,7 @@
 <h2>2. Stáhněte výpis z banky a nahrajte ho</h2>
 <ol>
   <li>V internetovém bankovnictví stáhněte výpis nebo pohyby za zvolené období v některém z formátů <strong>CAMT.053</strong> (XML), <strong>MT940</strong>, <strong>GPC/ABO</strong> nebo <strong>CSV</strong>. Kde přesně je volba v bankovnictví vaší banky, se liší – hledejte „Výpisy“ nebo „Export pohybů“.</li>
-  <li>U účtu na webu vyberte stažený soubor výpisu a klikněte na <strong>Nahrát výpis</strong>.</li>
+  <li>U účtu na webu vyberte stažený soubor výpisu a klikněte na <strong>Nahrát výpis</strong>. První výpis můžete vybrat rovnou při zakládání účtu.</li>
 </ol>
 <p>Web vypíše, kolik pohybů načetl a kolik plateb spároval, a ukáže zůstatek k poslednímu dni výpisu. Výpis jiného účtu odmítne, stejný výpis nahraný podruhé nic nezdvojí. Zůstatek účtu označeného jako <strong>Fond oprav</strong> se zapíše do Plánu oprav.</p>
 <?= help_fig('jina-banka-2-vypis.jpg', 'Účet z nahraného výpisu se zůstatkem.') ?>

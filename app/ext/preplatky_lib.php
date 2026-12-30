@@ -158,32 +158,15 @@ function hlp_missing(array $d): string
         default => '',
     };
 }
-/** Kolik dokladů prvního rozboru domu zbývá zdarma. Počítá se v databázi služby: smazání dokladu ani obnova zálohy domu ho nevrátí. */
+/** Kolik dokladů teď přečteme domu zdarma (pravidla a ochrana proti zneužití: app/ext/ai_zdarma_lib.php). */
 function hlp_free_left(): int
 {
-    if (!platform_enabled() || !defined('TENANT') || TENANT === '' || ai_demo() || ai_op_error() !== null) {
-        return 0;
-    }
-    return max(0, HLP_FREE_DOCS - (int) pset('hlp_free_' . TENANT));
+    return ai_free_left('docs');
 }
-function hlp_free_count(int $by): void
-{
-    pq('INSERT INTO platform_settings (key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = value + ?', ['hlp_free_' . TENANT, (string) max(0, $by), $by]);
-    pset('__reset');
-}
-/** Zavolá AI: nejdřív z prvního rozboru zdarma (platí provozovatel, do měsíčního stropu), potom z kreditu domu. */
+/** Zavolá AI: nejdřív z prvního rozboru zdarma (platí provozovatel), potom z kreditu domu. */
 function hlp_ai(string $prompt, array $attach): array
 {
-    $call = fn() => aif_call(HLP_SYSTEM, $prompt, 1500, 'Hlídač přeplatků', $attach);
-    if (hlp_free_left() < 1) {
-        return $call();
-    }
-    hlp_free_count(1);   // předem, ať dvě okna naráz nepřečtou víc
-    $a = ai_operator_pays($call);
-    if (!isset($a['text'])) {
-        hlp_free_count(-1);
-    }
-    return $a;
+    return ai_free_call('docs', 1, fn() => aif_call(HLP_SYSTEM, $prompt, 1500, 'Hlídač přeplatků', $attach));
 }
 /** Přečte jeden doklad a uloží návrh. Vrací null, nebo větu s chybou. */
 function hlp_read(array $doc): ?string

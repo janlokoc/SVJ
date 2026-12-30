@@ -138,6 +138,9 @@ $route('POST', '/admin/uzivatele/zadosti/odkaz', function () {
             join_setting('join_token', bin2hex(random_bytes(12)));
         }
         join_setting('join_on', '1');
+        if (post('start') === '1') {
+            $_SESSION['start_step'] = 'lide';   // z průvodce Spuštění webu: na stránce s odkazem zůstane jeho lišta
+        }
         audit('join_link', $do === 'new' ? 'vytvořen nový odkaz, starý přestal platit' : 'odkaz zapnut');
         flash($do === 'new' ? 'Vytvořili jsme nový odkaz. Ten dosavadní už nefunguje.' : 'Odkaz je zapnutý. Pošlete ho obyvatelům nebo vyvěste QR kód.');
     } elseif ($do === 'off') {

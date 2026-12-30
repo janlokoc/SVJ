@@ -345,11 +345,13 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const D = [{ files: [1, 2], kind: 'smlouva', title: 'Smlouva o úklidu', category: 'zakladni', doc_date: day(-700), summary: 'Úklid společných prostor dvakrát týdně, okna čtyřikrát ročně.', firm: { name: 'Čistý vchod s.r.o.', field: 'Úklid', email: 'uklid@example.com' }, smlouva: { subject: 'Úklid chodeb a schodiště', number: 'U-17', start_date: day(-700), end_date: day(200), notice_value: 3, notice_unit: 'm', auto_renew: true, renew_months: 12, price: 4500, price_period: 'month', price_vat: 'net' } },
         { files: [3], kind: 'revize', title: 'Zpráva o revizi hromosvodu', category: 'technicke', doc_date: day(-400), summary: 'Hromosvod je schopný provozu.', firm: { name: 'Revize Vzorek' }, revize: { key: '', subject: 'Zkušební revize hromosvodu', done_date: day(-400), next_date: day(900), findings: ['Uvolněná svorka na svodu č. 2'] }, unsure: ['číslo zprávy'] },
         { files: [4], kind: 'faktura', title: 'Faktura za opravu čerpadla', category: 'oznameni', doc_date: day(-300), summary: 'Výměna oběhového čerpadla.', firm: { name: 'Topení Příklad s.r.o.' }, terms: [{ title: 'Končí záruka na oběhové čerpadlo', date: day(300) }] }];
-      let asked = 0; const aiSrv = http.createServer((req, res) => { req.on('data', () => {}); req.on('end', () => { asked++; res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify({ docs: D }) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 9000, output_tokens: 900 } })); }); });
+      let asked = 0; const aiSrv = http.createServer((req, res) => { req.on('data', () => {}); req.on('end', () => { if (req.url.startsWith('/ares')) { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ico: '00000019', obchodniJmeno: 'SVJ Zahradní 12', pravniForma: '145' })); } asked++; res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify({ docs: D }) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 9000, output_tokens: 900 } })); }); });
       await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
-      await admin.goto(T + '/admin/papiry'); check((await text(admin)).includes('AI přečte staré papíry domu') && !(await admin.locator('[data-papiry]').count()), 'dům bez kreditu vidí, co AI udělá, a nahrávat nemůže');
-      await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '20'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
+      await admin.goto(T + '/admin/papiry'); /* v celém běhu už má dům kredit z dřívějších částí */ if (ONLY.length) check((await text(admin)).includes('AI přečte staré papíry domu') && !(await admin.locator('[data-papiry]').count()), 'dům bez kreditu vidí, co AI udělá, a nahrávat nemůže');
+      const ico = sql("SELECT value FROM settings WHERE key = 'ico'"); const aresCfg = cfg.ares; setCfg('ares', { base_url: `http://127.0.0.1:${aiSrv.address().port}/ares` });
+      check((await text(admin)).includes('platné IČO'), 'bez IČO web řekne, proč zdarma nečte'); run("DELETE FROM settings WHERE key = 'ico'"); run("INSERT INTO settings (key, value) VALUES ('ico', '00000019')");
       await admin.goto(T + '/admin/papiry');
+      check((await text(admin)).includes('Prvních 20 stránek přečteme zdarma, zbývá 20'), 'dům s IČO čte prvních 20 stránek zdarma');
       const F = [['smlouva-1.jpg', ['SMLOUVA O ÚKLIDU č. U-17', 'Čistý vchod s.r.o.']], ['smlouva-2.jpg', ['Cena 4 500 Kč měsíčně bez DPH', 'Podpisy']], ['hromosvod.jpg', ['ZPRÁVA O REVIZI HROMOSVODU']], ['faktura.jpg', ['FAKTURA', 'oběhové čerpadlo']]];
       const pick = []; for (const [name, l] of F) pick.push({ name, mimeType: 'image/jpeg', buffer: await papir(l) });
       await admin.setInputFiles('.pap-drop input', pick.slice(0, 1)); await admin.setInputFiles('.pap-drop input', pick.slice(1)); check((await admin.locator('[data-pap-list] li').count()) === 4, 'fotky vybrané nadvakrát se sbírají do jednoho seznamu');
@@ -364,8 +366,9 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.locator('.pap-doc button[value=apply]').click(); await admin.waitForSelector('.flash:has-text("revize")'); check(sql("SELECT next_date FROM maintenance WHERE title = 'Zkušební revize hromosvodu'") === day(900), 'revize s příštím termínem: ' + await fl());
       await admin.locator('.pap details').evaluateAll((x) => x.forEach((y) => { y.open = true; })); await shot(admin.locator('section:has(h2:text-is("Uložené papíry"))'), 'papiry-3-ulozene.jpg', 700);
       step('Dva papíry bez upozornění se uložily najednou, třetí po kontrole. Vznikla smlouva, dodavatel, revize se závadou a termín záruky; faktura zůstala u výboru.');
-      run("DELETE FROM modf_contracts WHERE number = 'U-17'"); run("DELETE FROM suppliers WHERE name = 'Čistý vchod s.r.o.'"); run("DELETE FROM tasks WHERE title = 'Končí záruka na oběhové čerpadlo'"); run("DELETE FROM maintenance WHERE title = 'Zkušební revize hromosvodu'"); run('DELETE FROM pap_docs'); run('DELETE FROM pap_files');
-      aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; writeConfig();
+      run("DELETE FROM modf_contracts WHERE number = 'U-17'"); run("DELETE FROM suppliers WHERE name = 'Čistý vchod s.r.o.'"); run("DELETE FROM tasks WHERE title = 'Končí záruka na oběhové čerpadlo'"); run("DELETE FROM maintenance WHERE title = 'Zkušební revize hromosvodu'"); run('DELETE FROM pap_docs'); run('DELETE FROM pap_files'); run("DELETE FROM settings WHERE key = 'ico'"); run(`INSERT INTO settings (key, value) VALUES ('ico', '${ico}')`);
+      check(psql('SELECT pages FROM ai_free') === '4', 'čtyři stránky odečtené ze čtení zdarma'); step('Čtení šlo nejdřív zdarma: ze dvaceti stránek ubyly čtyři.');
+      aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; delete cfg.ares; if (aresCfg) cfg.ares = aresCfg; writeConfig();
     };
 
     // ---------- Velká oprava ----------
@@ -1377,7 +1380,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     const daily = async () => { run("DELETE FROM settings WHERE key = 'last_daily'"); await owner.goto(T + '/'); };
     const pdfFile = (name) => { const f = path.join(STORE, 'soubory', name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n'); return f; };
     const download = async (page, click) => { const [dl] = await Promise.all([page.waitForEvent('download'), click()]); const f = path.join(STORE, 'stazeno-' + dl.suggestedFilename()); await dl.saveAs(f); return f; };
-    const zipFiles = (f) => JSON.parse(execFileSync('php', ['-r', '$z = new ZipArchive(); $z->open($argv[1]); $o = []; for ($i = 0; $i < $z->numFiles; $i++) { $s = (string) $z->getFromIndex($i); $o[$z->getNameIndex($i)] = mb_check_encoding($s, "UTF-8") ? $s : (string) iconv("CP1250", "UTF-8//IGNORE", $s); } echo json_encode($o, JSON_INVALID_UTF8_SUBSTITUTE);', f]).toString());
+    const zipFiles = (f) => JSON.parse(execFileSync('php', ['-r', '$z = new ZipArchive(); $z->open($argv[1]); $o = []; for ($i = 0; $i < $z->numFiles; $i++) { $s = (string) $z->getFromIndex($i); $o[$z->getNameIndex($i)] = mb_check_encoding($s, "UTF-8") ? $s : (string) iconv("CP1250", "UTF-8//IGNORE", $s); } echo json_encode($o, JSON_INVALID_UTF8_SUBSTITUTE);', f], { maxBuffer: 256 * 1024 * 1024 }).toString());
 
     // Edice domu pro jednu kontrolu (předplatné v databázi služby); 'premium' = výchozí stav běhu (web bez placení).
     const edition = (ed, paid = ed !== 'premium') => prun(!paid ? "UPDATE tenants SET billing = 0, plan = '', paid_until = '', trial_ends = '' WHERE slug = 'dum'"
@@ -1477,12 +1480,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.fill('#jina-banka [name=name]', 'Fond oprav – Česká spořitelna');
       await admin.selectOption('#jina-banka [name=kind]', 'fond');
       await shot(admin.locator('#jina-banka'), 'jina-banka-1-ucet.jpg');
+      await admin.setInputFiles('#jina-banka input[type=file]', camt);
       await admin.click('#jina-banka button[type=submit]');
-      const accId = sql("SELECT id FROM bank_accounts WHERE name = 'Fond oprav – Česká spořitelna'");
-      check(accId !== '' && sql(`SELECT provider FROM bank_accounts WHERE id = ${accId}`) === 'vypis', 'účet z výpisu založen'); step('Účet u jiné banky jsme založili v části Účet u jiné banky – stačí název a k čemu slouží.');
-      await admin.setInputFiles(`#vypis-${accId} input[type=file]`, camt);
-      await admin.click(`#vypis-${accId} button`);
       const fl = await flash(admin);
+      const accId = sql("SELECT id FROM bank_accounts WHERE name = 'Fond oprav – Česká spořitelna'");
+      check(accId !== '' && sql(`SELECT provider FROM bank_accounts WHERE id = ${accId}`) === 'vypis', 'účet z výpisu založen'); step('Účet u jiné banky jsme založili v části Účet u jiné banky – stačí název, k čemu slouží a soubor výpisu.');
       check(fl.includes('CAMT.053') && fl.includes('412 300'), 'výpis načten: ' + fl); step('Nahraný výpis CAMT.053 web načetl: pohyby, spárování podle VS a zůstatek 412 300 Kč.');
       check(sql("SELECT unit_id FROM bank_tx WHERE tx_id LIKE 'camt:CS1:%'") !== '' && sql("SELECT unit_id FROM bank_tx WHERE tx_id LIKE 'camt:CS1:%'") !== '0', 'platba s VS spárována');
       check(sql(`SELECT number || '/' || bank_code FROM bank_accounts WHERE id = ${accId}`) === '19-2000145399/0800', 'číslo účtu z výpisu');

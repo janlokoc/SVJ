@@ -44,4 +44,4 @@
 <p>Teprve přebíráte funkci? Co si nechat předat, říká článek <a href="<?= url('/pruvodce/predani-agendy-novemu-vyboru') ?>">Předání agendy novému výboru</a>.</p>
 
 <h2>Jak s tím pomůže web domu</h2>
-<p>Do <a href="<?= url('/funkce/technicka-sprava') ?>">Papírů domu</a> vyfotíte jeden papír po druhém. AI v nich najde smlouvy, pojištění, revize a termíny, Vy je zkontrolujete a uložíte. Funguje to i v edici Zdarma, čtení se platí z kreditu služeb. Konec smlouvy a výpovědní dobu web hlídá od edice Standard. Papíry o dluzích a jednotlivých bytech do čtení nedávejte.</p>
+<p>Do <a href="<?= url('/funkce/technicka-sprava') ?>">Papírů domu</a> vyfotíte jeden papír po druhém. AI v nich najde smlouvy, pojištění, revize a termíny, Vy je zkontrolujete a uložíte. Funguje to i v edici Zdarma. Prvních <?= PAP_FREE_PAGES ?> stránek přečteme zdarma, další se platí z kreditu služeb. Konec smlouvy a výpovědní dobu web hlídá od edice Standard. Papíry o dluzích a jednotlivých bytech do čtení nedávejte.</p>
