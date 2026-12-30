@@ -988,13 +988,18 @@ document.querySelectorAll('[data-collapse-toggle]').forEach((btn) => btn.addEven
 }));
 
 // Zkopírování odkazu do schránky a označení celého textu při kliknutí do pole
-document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+// data-copy = text ke zkopírování, data-copy-from = pole, ze kterého se vezme až při klepnutí (text jde předtím upravit).
+document.querySelectorAll('[data-copy], [data-copy-from]').forEach((btn) => btn.addEventListener('click', async () => {
   const old = btn.textContent;
   // Texty v jazyce stránky posílá server (atributy na <body>, app/views/layout.php); bez nich česky.
   const say = document.body.dataset;
-  try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = say.copied || 'Zkopírováno'; }
+  try { await navigator.clipboard.writeText(btn.dataset.copyFrom ? document.querySelector(btn.dataset.copyFrom).value : btn.dataset.copy); btn.textContent = say.copied || 'Zkopírováno'; }
   catch (e) { const f = btn.closest('.card, form, div').querySelector('[data-select-all]'); if (f) { f.focus(); f.select(); } btn.textContent = say.copySelect || 'Označeno – zkopírujte'; }
   window.setTimeout(() => { btn.textContent = old; }, 2500);
+}));
+// Odkaz „Otevřít v e-mailu“ vezme text z pole tak, jak ho člověk upravil.
+document.querySelectorAll('a[data-mail-body]').forEach((a) => a.addEventListener('click', () => {
+  a.href = a.href.replace(/([?&]body=).*$/, (m, k) => k + encodeURIComponent(document.querySelector(a.dataset.mailBody).value));
 }));
 document.querySelectorAll('[data-select-all]').forEach((f) => f.addEventListener('focus', () => f.select()));
 // Platby a zálohy na telefonu: QR kód jako obrázek PNG. Na iPhonu nabídka Sdílet (Uložit obrázek do Fotek), jinde stažení –

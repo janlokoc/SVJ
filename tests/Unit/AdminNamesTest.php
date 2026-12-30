@@ -22,7 +22,7 @@ final class AdminNamesTest extends TestCase
         '/admin/zaznamy' => 'admin/audit', '/admin/zaloha' => 'admin/backup', '/admin/prehled-spravy' => 'admin/house_dashboard',
         '/admin/autopilot' => 'ext/autopilot/index', '/admin/banka' => 'ext/bank/fio', '/admin/cinnosti' => 'ext/cinnosti/admin', '/admin/data-domu' => 'ext/moda/data',
         '/admin/tisk' => 'ext/moda/print_hub', '/admin/plan-oprav' => 'ext/modf/fund', '/admin/smlouvy' => 'ext/modf/contracts', '/admin/vyuctovani' => 'ext/modf/settlements',
-        '/admin/opravy' => 'ext/opravy/list', '/admin/vydaje' => 'ext/vydaje/list', '/admin/schuze-vyboru' => 'ext/vybor/list', '/admin/ukoly' => 'ext/ukoly/list',
+        '/admin/opravy' => 'ext/opravy/list', '/admin/vydaje' => 'ext/vydaje/list', '/admin/preplatky' => 'ext/preplatky/page', '/admin/schuze-vyboru' => 'ext/vybor/list', '/admin/ukoly' => 'ext/ukoly/list',
         '/admin/predani' => 'ext/predani/page', '/admin/prevod' => 'ext/api/migration', '/admin/api' => 'ext/api/admin', '/admin/zadosti' => 'ext/zadosti/admin',
         '/admin/skupiny-prijemcu' => 'ext/komunikace/groups', '/admin/texty-emailu' => 'ext/komunikace/texts', '/admin/naplanovano' => 'ext/komunikace/scheduled',
         '/admin/odeslane' => 'ext/odeslane/list', '/admin/sms' => 'ext/sms/admin', '/admin/brigady' => 'ext/brigady/admin', '/admin/galerie' => 'ext/galerie/admin',

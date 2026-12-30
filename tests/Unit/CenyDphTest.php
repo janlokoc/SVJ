@@ -108,12 +108,12 @@ final class CenyDphTest extends TestCase
     }
 
     /**
-     * „bez DPH“ napevno smí být jen tam, kde nejde o naše ceny (nabídky řemeslníků, smlouvy domu, faktury správcovské firmy,
+     * „bez DPH“ napevno smí být jen tam, kde nejde o naše ceny (nabídky řemeslníků, smlouvy a faktury domu, faktury správcovské firmy,
      * srovnání s konkurencí), nebo kde to řídí sazba konkrétního dokladu. Nová šablona s naší cenou musí použít bez_dph().
      */
     public function testNoHardcodedVatSuffixInViews(): void
     {
-        $allowed = '~^(views/ext/opravy/|views/ext/modf/contract_form|views/ext/vydaje|views/ext/pruvodce/|views/ext/pricing/compare|views/partner/(company|svj_billing|svj_invoice)|views/billing_doc|views/platform/settings|help/velka-oprava)~';
+        $allowed = '~^(views/ext/opravy/|views/ext/modf/contract_form|views/ext/vydaje|views/ext/preplatky/|views/ext/pruvodce/|views/ext/pricing/compare|views/partner/(company|svj_billing|svj_invoice)|views/billing_doc|views/platform/settings|help/velka-oprava)~';
         $bad = [];
         foreach (['views', 'help'] as $dir) {
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::root() . '/app/' . $dir, \FilesystemIterator::SKIP_DOTS)) as $f) {
