@@ -177,7 +177,7 @@ function dpaz_mail_text(string $from, array $changes = ['ai', 'r2']): string
     $ai = in_array('ai', $changes, true);
     $r2 = in_array('r2', $changes, true);
     return "Dobrý den,\n\nod " . cz_date($from) . " doplníme smlouvu o zpracování osobních údajů, kterou s námi má Vaše společenství.\n\n"
-        . ($r2 ? ($ai ? "1. Druhá kopie záloh\n" : '') . DPAZ_R2_TEXT . " Kdyby selhal hosting, data domu z ní obnovíme.\n\n" : '')
+        . ($r2 ? ($ai ? "1. Zálohy\n" : '') . DPAZ_R2_TEXT . " Kdyby selhal hosting, data domu z ní obnovíme.\n\n" : '')
         . ($ai ? ($r2 ? "2. AI v účetním deníku\n" : '') . 'Umělá inteligence (služba Claude společnosti Anthropic) bude smět číst ' . DPAZ_TEXT . ".\n"
             . "V účetním deníku (edice Premium) pak navrhne, kam platba patří. Spustí se jen tehdy, když o to správce klikne, a návrh vždy potvrzuje člověk. "
             . "Chcete-li ji používat dřív, odsouhlaste ji přímo v deníku. Když ji nechcete, vypněte v administraci webu v Nastavení volbu „Číst nahrané dokumenty“, nebo celou AI.\n\n" : '')
