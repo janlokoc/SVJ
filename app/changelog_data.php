@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.30.5', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Spolehlivější čtení dokladů pomocí AI', 'items' => [
+        ['fix', 'Podklady k vyúčtování a nabídky k opravě čte AI po jednom a stránka pokračuje sama. Dřív mohlo nahrání víc souborů naráz skončit chybou.'],
+        ['fix', 'Stočné z faktury se přiřadí ke studené vodě. Když web službu nepozná, řekne to přímo u částky.'],
+    ]],
     ['version' => '2026.12.30.4', 'date' => '2026-12-30', 'title' => 'Rychlejší založení bytů', 'image' => ['help/katastr-0-pocet.jpg', 'Založení bytů: pro začátek stačí zadat jejich počet.'], 'items' => [
         ['new', 'Při spuštění webu stačí na počítači zadat, kolik je v domě bytů. Podíly a vlastníky doplníte z katastru později.'],
         ['fix', 'Na telefonu web u jednotek rovnou řekne, že tento krok patří na počítač, a nechá Vás pokračovat dalšími kroky.'],

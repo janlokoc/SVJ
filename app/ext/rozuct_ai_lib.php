@@ -14,8 +14,8 @@ $GLOBALS['EXT_BACKUP'][] = ['ready' => 'rzd_ready', 'tables' => ['rzu_docs']];
 const RZD_TYPES = ['pdf' => 'application/pdf', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'xlsx' => 'xlsx', 'csv' => 'csv'];
 const RZD_MAX_BYTES = 8 * 1024 * 1024;
 const RZD_MAX_DOCS = 60;
-/** Jak dlouho smí jedno odeslání stránky číst další dokumenty; zbytek přečte tlačítko „Pokračovat“. */
-const RZD_TIME = 40;
+/** Kolik dokumentů přečte jedno odeslání stránky. Hosting delší požadavek utne chybou 500 (30. 12. 2026), proto po jednom; stránka pak pokračuje sama. */
+const RZD_PER_REQUEST = 1;
 /** O kolik dnů smí doklad přesáhnout zúčtovací období bez výhrady (odečet se nedělá přesně na Nový rok). */
 const RZD_OVERLAP_DAYS = 15;
 const RZD_KINDS = ['faktura' => 'Faktura', 'teplo' => 'Rozúčtování tepla a vody', 'odecty' => 'Odečty měřidel', 'zalohy' => 'Přehled záloh', 'evidence' => 'Evidence jednotek', 'vyuctovani' => 'Vyúčtování', 'jine' => 'Jiný dokument'];
@@ -202,7 +202,7 @@ function rzd_prompt(array $s, array $c, array $units): string
         . '"cols": ["klíč sloupce"], "rows": [["označení jednotky", hodnota pro každý sloupec z cols nebo null]], '
         . '"totals": {"klíč sloupce": součet uvedený v dokumentu}, "note": "krátce česky, co je nejasné nebo co se nepodařilo přečíst"}' . "\n"
         . '"costs" jsou náklady celého domu: u faktury jednotlivé služby, u vyúčtování dodavatele celkové částky, zálohové platby dodavateli ne. '
-        . 'Službu urči podle věcného obsahu; když žádná nesedí, dej 0. "rows" vyplň jen z tabulky po jednotkách. Jednotku napiš tak, jak je v seznamu jednotek domu; když v něm není, opiš ji z dokumentu. U garáže a nebytového prostoru opiš i toto slovo („Garáž 3“), ať se nesplete s bytem. '
+        . 'Službu urči podle věcného obsahu; když žádná nesedí, dej 0. Vodné i stočné patří ke stejné službě (studená voda), pokud pro stočné není v seznamu vlastní. "rows" vyplň jen z tabulky po jednotkách. Jednotku napiš tak, jak je v seznamu jednotek domu; když v něm není, opiš ji z dokumentu. U garáže a nebytového prostoru opiš i toto slovo („Garáž 3“), ať se nesplete s bytem. '
         . 'Má-li jednotka víc měřidel, dej každé na vlastní řádek. Částky nákladů jednotky jsou před odečtením záloh. "totals" jen když je součet v dokumentu napsaný.';
 }
 /** Odpověď AI očištěná na známé služby, sloupce a čísla. Jednotky se zatím nepárují (na to je rzd_merge). */
@@ -264,17 +264,16 @@ function rzd_read(array $s, array $c, array $units, array $doc): ?string
     q('UPDATE rzu_docs SET state = ?, data = ?, note = ? WHERE id = ?', ['navrh', json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), '', $doc['id']]);
     return null;
 }
-/** Přečte čekající dokumenty, dokud je čas. Vrací [přečteno, zbývá, chyby]. */
-function rzd_read_waiting(array $s, array $c, array $units, int $seconds = RZD_TIME): array
+/** Přečte nejvýš $max čekajících dokumentů. Vrací [přečteno, zbývá, chyby]. */
+function rzd_read_waiting(array $s, array $c, array $units, int $max = RZD_PER_REQUEST): array
 {
-    $t = microtime(true);
     $n = 0;
     $err = [];
     foreach (rzd_docs((int) $s['id']) as $d) {
         if ($d['state'] !== 'ceka') {
             continue;
         }
-        if (microtime(true) - $t > $seconds) {
+        if ($max-- < 1) {
             break;
         }
         $e = rzd_read($s, $c, $units, $d);

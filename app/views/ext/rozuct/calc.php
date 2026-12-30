@@ -32,7 +32,7 @@ $fix = fn(string $k) => in_array($k, ['sluzby'], true) ? '#sluzby' : ($k === 'je
     <form method="post" enctype="multipart/form-data" class="form" action="<?= url($base . '/doklady') ?>"><?= csrf_field() ?>
       <label>Dokumenty <small class="muted">(PDF, fotka, XLSX nebo CSV, každý do 8 MB)</small> <input type="file" name="doc[]" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.csv" required></label>
       <div class="actions"><button class="btn" type="submit">Nahrát a přečíst</button><?php if ($docs): ?> <a class="btn btn-ghost" href="<?= url($base . '/navrh') ?>">Zobrazit návrh z dokumentů (<?= count($docs) ?>)</a><?php endif ?></div>
-      <p class="hint">Čtení trvá podle délky dokumentu desítky sekund. Dokument se pošle ke zpracování službě AI (Anthropic) a platí se z kreditu služeb podle počtu stran.</p>
+      <p class="hint">Jeden dokument trvá obvykle několik sekund. Dokument se pošle ke zpracování službě AI (Anthropic) a platí se z kreditu služeb podle počtu stran.</p>
     </form>
     <?php else: ?><?= ai_budget_note('AI přečte Vaše doklady a vyplní z nich náklady, odečty a zálohy.') ?><?php if ($docs): ?><p><a href="<?= url($base . '/navrh') ?>">Zobrazit návrh z dokumentů (<?= count($docs) ?>)</a></p><?php endif ?><?php endif ?>
   </section>
