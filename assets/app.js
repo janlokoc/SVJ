@@ -1711,6 +1711,9 @@ document.addEventListener('click', (e) => {
   });
 })();
 
+// Čtení nahraných dokumentů po jednom: dokud nějaký čeká, stránka si o další řekne sama.
+document.querySelectorAll('form[data-autoread]').forEach((f) => { f.requestSubmit ? f.requestSubmit() : f.submit(); });
+
 // Výběr, který rovnou odešle svůj formulář (filtr seznamu).
 document.querySelectorAll('select[data-autosubmit]').forEach((s) => s.addEventListener('change', () => s.form.requestSubmit ? s.form.requestSubmit() : s.form.submit()));
 

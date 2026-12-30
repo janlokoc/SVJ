@@ -14,7 +14,7 @@ if ($PATH === '/kredit') {
             if ($err === null) {
                 platform_log('Kredit služeb: oprava', $slug . ' ' . $czk . ' Kč · ' . post('note'));
             }
-            flash($err ?? 'Kredit je upravený.', $err ? 'error' : 'ok');
+            flash($err ?? 'Kredit je upravený: ' . (tenant_row($slug)['name'] ?? $slug) . ', nový zůstatek ' . credit_money(credit_balance_h($slug)) . '.', $err ? 'error' : 'ok');
             redirect('/kredit#domy');
         }
         if ($action === 'refund') {

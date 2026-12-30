@@ -263,7 +263,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.goto(S + '/vypocet'); check((await text(admin, '#doklady')).includes('AI z nich opíše čísla'), 'web nabídne nahrání podkladů');
       const doklad = path.join(STORE, 'uklid-faktura.pdf'); fs.writeFileSync(doklad, '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
       await admin.setInputFiles('#doklady input[type=file]', [{ name: 'uklid-faktura.pdf', mimeType: 'application/pdf', buffer: fs.readFileSync(doklad) }, { name: 'rozuctovani-tepla.csv', mimeType: 'text/csv', buffer: Buffer.from('Byt;Kč\n' + names.map((n) => n + ';18000').join('\n')) }]);
-      await go('button:has-text("Nahrát a přečíst")'); const nav = await text(admin);
+      await go('button:has-text("Nahrát a přečíst")'); await admin.waitForFunction(() => !location.search.includes('cteni') && document.readyState === 'complete'); const nav = await text(admin);
       check(asked.length === 2 && nav.includes('Podklady z dokumentů') && nav.includes(`${units} z ${units} jednotek`), 'dva dokumenty přečtené, jednotky spárované: ' + await fl());
       check((await admin.locator('select[name^="cost["] option:checked').textContent()) === 'Úklid společných prostor' && await admin.locator('input[name="col[]"]').isChecked(), 'faktura přiřazená ke službě a údaj jednotek předvybraný');
       await admin.waitForTimeout(900); await shot(admin.locator('.rzd-form'), 'vypocet-4-doklady.jpg', 620); await go('button:has-text("Vložit vybrané do výpočtu")');
@@ -324,7 +324,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
       await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '20'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
       await admin.goto(O); await admin.setInputFiles('#vyber input[name="doc[]"]', Object.keys(N).map((f, i) => ({ name: `nabidka-${i + 1}.csv`, mimeType: 'text/csv', buffer: Buffer.from(`Nabídka firmy ${f}\nPoložka;Kč\nKrytina;${N[f][0] - 80000}\nPráce;80000\n`) })));
-      await go('button:has-text("Nahrát a přečíst")'); check(asked.length === 3 && (await admin.locator('.opr-navrhy fieldset').count()) === 3, 'tři nabídky přečtené: ' + await fl());
+      await go('button:has-text("Nahrát a přečíst")'); await admin.waitForFunction(() => !location.search.includes('cteni') && document.readyState === 'complete'); check(asked.length === 3 && (await admin.locator('.opr-navrhy fieldset').count()) === 3, 'tři nabídky přečtené: ' + await fl());
       check(+sql(`SELECT COUNT(*) FROM opr_offers WHERE repair_id = ${id}`) === 0, 'bez potvrzení se nic neuloží');
       await admin.waitForTimeout(900); await shot(admin.locator('.opr-navrhy fieldset').nth(1), 'oprava-2-nabidky.jpg', 760); await go('button:has-text("Uložit vybrané nabídky")');
       check((await admin.locator('#vyber table').first().locator('tbody tr').count()) === 3 && +sql(`SELECT price FROM opr_offers WHERE repair_id = ${id} AND supplier_name = 'Klempířství Ukázka'`) === 262000, 'nabídky uložené s cenou bez DPH: ' + await fl());
