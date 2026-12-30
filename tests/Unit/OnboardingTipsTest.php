@@ -42,7 +42,7 @@ final class OnboardingTipsTest extends TestCase
             q('INSERT INTO settings (`key`, value) VALUES (?,?)', [$r['key'], $r['value']]);
         }
         setting('__reset');
-        pq("DELETE FROM platform_settings WHERE key = 'beta_ai-faktury'");
+        pq("DELETE FROM platform_settings WHERE key IN ('beta_ai-faktury', 'beta_ai-denik')");
         pset('__reset');
         if ($this->savedBeta === null) {
             pq("DELETE FROM platform_settings WHERE key = 'beta_insolvence'");
@@ -204,7 +204,8 @@ final class OnboardingTipsTest extends TestCase
         self::set('isir_ico', null);
         $this->assertSame('premium', plan_edition());
         $this->assertArrayNotHasKey('beta-insolvence', feature_tips(), 'feature off by default');
-        pset_save('beta_ai-faktury', 'off');   // jiná funkce s výchozí betou by tip předběhla
+        pset_save('beta_ai-faktury', 'off');   // jiné funkce s výchozí betou by tip předběhly
+        pset_save('beta_ai-denik', 'off');
 
         pset_save('beta_insolvence', 'beta');
         $tips = feature_tips();

@@ -237,7 +237,8 @@ function feature_tips(): array
     }
     // Funkce v betě (jen Premium): nabídnout jako první, dokud je dům nepoužil.
     $betaUsed = ['insolvence' => fn() => setting('isir_last') !== '' || setting('isir_ico') !== '',
-        'ai-faktury' => fn() => (int) val("SELECT COUNT(*) FROM audit_log WHERE action = 'AI vytěžení faktury'") > 0];
+        'ai-faktury' => fn() => (int) val("SELECT COUNT(*) FROM audit_log WHERE action = 'AI vytěžení faktury'") > 0,
+        'ai-denik' => fn() => (int) val("SELECT COUNT(*) FROM audit_log WHERE action = 'Účetní deník: návrh AI'") > 0];
     foreach (BETA_FEATURES as $bk => [$bn, $bhref]) {
         if (beta_is($bk) && beta_visible($bk) && !in_array('beta-' . $bk, $hidden, true) && !(($betaUsed[$bk] ?? fn() => false)())) {
             $out = ['beta-' . $bk => ['key' => 'beta-' . $bk, 'title' => $bn, 'why' => 'Nová funkce v betě – v edici Premium ji máte dřív než ostatní. Vyzkoušejte ji a napište nám, co jí chybí.', 'href' => $bhref, 'new' => true, 'beta' => true]] + $out;

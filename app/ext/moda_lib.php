@@ -729,7 +729,7 @@ function moda_dpa(): ?array
     $t = function_exists('plan_tenant') ? plan_tenant() : null;
     $text = pset('dpa');
     return ['svj' => ['name' => site('full') !== '' ? site('full') : site('name'), 'ico' => setting('ico'), 'address' => setting('address') !== '' ? setting('address') : (string) ($t['address'] ?? ''),
-        'web' => rtrim(absolute_url('/'), '/')], 'op' => $op, 'service' => pset('service_name'), 'text' => apns_privacy_dpa($text !== '' ? $text : PLATFORM_DPA),
+        'web' => rtrim(absolute_url('/'), '/')], 'op' => $op, 'service' => pset('service_name'), 'text' => dpaz_contract(apns_privacy_dpa($text !== '' ? $text : PLATFORM_DPA)),
         'since' => substr((string) ($t['created_at'] ?? ''), 0, 10)];
 }
 /** Údaje pro veřejnou stránku /bezpecnost: tvrdí jen to, co je na této instalaci skutečně nastavené. */

@@ -8,7 +8,7 @@ declare(strict_types=1);
  * platba je, člověk to potvrdí. Do účetní závěrky ani k úřadům nic neposílá a účetní závěrku nesestavuje.
  *
  * Pořadí návrhu: faktura se stejnou částkou → převod mezi účty domu → stejný protiúčet jako u dřív potvrzené platby → slova
- * v textu platby → AI (jen na tlačítko a jen odchozí platby, BETA_FEATURES 'ai-denik', výchozí stav vypnuto).
+ * v textu platby → AI (jen na tlačítko a jen odchozí platby, BETA_FEATURES 'ai-denik', až od účinnosti změny smlouvy, smlouva_ai_lib.php).
  * Platba spárovaná s jednotkou nebo s fakturou je zařazená sama.
  *
  * Předpisy (stav k 30. 12. 2026): společenství vlastníků nesmí vést jednoduché účetnictví (§ 1f odst. 1 písm. d) zákona
@@ -320,10 +320,10 @@ function ucd_reopen(int $txId): bool
 
 // ---------- AI ----------
 
-/** Smí AI navrhovat druh plateb? Vypnuté, dokud to provozovatel nespustí: smlouva o zpracování musí předání textu plateb AI uvádět. */
+/** Smí AI navrhovat druh plateb? Až když domu platí smlouva o zpracování, která předání textu plateb AI uvádí (smlouva_ai_lib.php). */
 function ucd_ai_on(): bool
 {
-    return beta_visible('ai-denik') && ai_available() && setting_on('ai_docread', true);
+    return dpaz_active() && beta_visible('ai-denik') && ai_available() && setting_on('ai_docread', true);
 }
 /** Text platby pro AI: bez čísel účtů, telefonů, dlouhých čísel a e-mailů. */
 function ucd_ai_text(string $s): string

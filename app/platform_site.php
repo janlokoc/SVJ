@@ -219,7 +219,7 @@ if ($METHOD === 'GET' && $PATH === '/smazani-udaju') {
 }
 if ($METHOD === 'GET' && ($PATH === '/podminky' || $PATH === '/zpracovani-udaju')) {
     $terms = $PATH === '/podminky';
-    render('platform/text', ['title' => $terms ? 'Obchodní podmínky' : 'Smlouva o zpracování osobních údajů', 'body' => $terms ? pset('terms') : apns_privacy_dpa(pset('dpa')),
+    render('platform/text', ['title' => $terms ? 'Obchodní podmínky' : 'Smlouva o zpracování osobních údajů', 'body' => $terms ? pset('terms') : dpaz_contract(apns_privacy_dpa(pset('dpa'))),
         'also' => $terms ? ['/zpracovani-udaju', 'Smlouva o zpracování osobních údajů'] : ['/podminky', 'Obchodní podmínky']]);
     exit;
 }

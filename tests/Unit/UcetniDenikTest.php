@@ -200,14 +200,6 @@ final class UcetniDenikTest extends TestCase
         $this->assertSame('518.200', ucd_accounts()['uklid'], 'chybný účet nic nepřepíše');
     }
 
-    public function testAiIsOffUntilTheContractCoversIt(): void
-    {
-        $this->assertSame('off', BETA_FEATURES['ai-denik'][3]);
-        if (!str_contains(PLATFORM_DPA, 'text odchozích plateb')) {
-            $this->assertFalse(ucd_ai_on());
-        }
-    }
-
     public function testAiGetsOnlyOutgoingTextAndOnlySuggests(): void
     {
         $prompts = [];

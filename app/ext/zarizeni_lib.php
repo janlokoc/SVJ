@@ -14,7 +14,7 @@ const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi
  * (hlídá OperatorTodoTest).
  */
 const OPERATOR_TODO_ADDED = [
-    'datova-schranka' => '2026-12-30 22:00',
+    'smlouva-ai' => '2026-12-30 21:55', 'datova-schranka' => '2026-12-30 22:00',
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
     'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13', 'ocr' => '2026-12-01 21:33',
     'mereni-navstevnosti' => '2026-12-15 08:00', 'rozhovory' => '2026-12-12 23:30', 'nasazeni-tlacitkem' => '2026-12-12 20:00', 'konzole-2fa' => '2026-12-12 21:00', 'test-odpovedi-emailem' => '2026-12-12 21:01', 'dmarc' => '2026-12-12 21:02', 'dns-caa' => '2026-12-22 09:00', 'search-dotazy' => '2026-12-12 21:03', 'ucetni-kredit' => '2026-12-12 21:04', 'pravnik' => '2026-12-12 21:05', 'ukazky-exportu' => '2026-12-12 21:06', 'pentest' => '2026-12-12 21:07', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00',
@@ -48,6 +48,9 @@ function operator_todo(): array
             $missing = !in_array($prov, ['gosms', 'bulkgate'], true)
                 ? 'V konzoli → SMS ještě není vybraná brána (teď „Jen záznam“ – nic se neodešle). Vyberte GoSMS nebo BulkGate.'
                 : ($miss ? 'V config.php chybí pro ' . (SMS_PROVIDERS[$prov] ?? $prov) . ': ' . implode(', ', $miss) : '');
+        } elseif ($key === 'smlouva-ai') {
+            $ready = dpaz_from() !== '' && !dpaz_waiting();
+            $missing = $ready ? '' : (dpaz_from() === '' ? 'Oznámení domům ještě neodešlo.' : 'Některým domům oznámení neodešlo.');
         } elseif ($key === 'dopisy') {
             $ready = dopis_configured();
             $missing = $ready ? '' : 'V config.php chybí část dopisonline (user, password).';
