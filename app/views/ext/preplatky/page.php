@@ -40,6 +40,7 @@ $v = HLP_VYTAH; ?>
   <section class="card" id="nahrat" aria-labelledby="hlp-up-h">
     <h2 id="hlp-up-h">Přidat faktury a smlouvy</h2>
     <?= $note ?>
+    <?php if (($freeNote = ai_free_note('docs')) !== ''): ?><p class="note">Prvních <?= HLP_FREE_DOCS ?> dokladů přečteme zdarma. <?= e($freeNote) ?></p><?php endif ?>
     <?php if ($note === '' && rzd_on()): ?>
     <form method="post" enctype="multipart/form-data" class="form" action="<?= url('/admin/preplatky/nahrat') ?>"><?= csrf_field() ?>
       <label>Soubory nebo fotky <input type="file" name="doc[]" multiple required accept=".<?= implode(',.', array_keys(RZD_TYPES)) ?>"></label>

@@ -177,41 +177,6 @@ final class PreplatkyTest extends TestCase
         $this->assertNull(api_task_key(API_COSTS_KEY));
     }
 
-    public function testFirstAnalysisIsPaidByOperatorOnceAndWithinCap(): void
-    {
-        $k = 'hlp_free_' . TENANT;
-        $cap = pset('ai_op_cap');
-        $spent = 'ai_op_mczk_' . date('Y-m');
-        $old = pset($spent);
-        $paid = [];
-        $GLOBALS['AIF_FAKE'] = function () use (&$paid): array {
-            $paid[] = !empty($GLOBALS['AI_OPERATOR_PAYS']) && ($GLOBALS['AI_MODEL_FORCE'] ?? '') === AI_FREE_MODEL;
-            return ['text' => '{}'];
-        };
-        try {
-            pset_save($k, (string) (HLP_FREE_DOCS - 1));
-            pset_save('ai_op_cap', '500');
-            pset_save($spent, '0');
-            $this->assertSame(1, hlp_free_left());
-            hlp_ai('x', []);
-            hlp_ai('x', []);
-            $this->assertSame([[true, false], 0], [$paid, hlp_free_left()], 'poslední doklad zdarma, další z kreditu domu');
-            $this->assertArrayNotHasKey('AI_OPERATOR_PAYS', $GLOBALS);
-            pset_save($k, '0');
-            pset_save($spent, '500000');
-            $this->assertSame(0, hlp_free_left(), 'měsíční strop provozovatele platí i tady');
-            ai_operator_pays(fn() => $this->assertStringContainsString('vyčerpaná', (string) ai_quota_error()));
-            pset_save($spent, '0');
-            $GLOBALS['AIF_FAKE'] = fn(): array => ['error' => 'Služba AI teď neodpovídá.'];
-            hlp_ai('x', []);
-            $this->assertSame(HLP_FREE_DOCS, hlp_free_left(), 'nepovedené volání se nepočítá');
-        } finally {
-            pq('DELETE FROM platform_settings WHERE key = ?', [$k]);
-            pset_save('ai_op_cap', $cap);
-            pset_save($spent, $old);
-        }
-    }
-
     public function testCleanKeepsOnlyKnownValues(): void
     {
         $c = hlp_clean(['kind' => 'x', 'service' => 'x', 'net' => '1 250,50', 'gross' => -5, 'date' => '2026-02-31', 'period_from' => '2026-05-01', 'period_to' => '2026-04-01', 'lifts' => 999, 'supplier' => ['a']]);

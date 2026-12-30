@@ -89,8 +89,8 @@
     <p class="vat-note"><?= e(vat_note()) ?></p>
   </div>
 
-  <div class="card" id="funkce">
-    <h2>Funkce vyšších edic</h2>
+  <details class="card" id="funkce">
+    <summary><h2>Funkce vyšších edic</h2></summary>
     <p class="muted">Každou funkci si můžete jednou na <?= PLAN_TRIAL_DAYS ?> dní zdarma vyzkoušet. Po skončení zkoušky zůstane vše, co jste do ní zapsali, uložené a viditelné – jen už nepůjde nic přidávat ani měnit, dokud nepřejdete na edici, která funkci obsahuje. Tlačítko „Vyzkoušet <?= PLAN_TRIAL_DAYS ?> dní“ tady zapne na zkoušku jen tu jednu funkci; „Vyzkoušet <?= PLAN_TRIAL_DAYS ?> dní zdarma“ u edice výše zapne na zkoušku celou edici se všemi jejími funkcemi.</p>
     <ul class="plan-features">
       <?php foreach (PLAN_FEATURES as $fk => [$min, $fname, $fdesc]): $st = plan_state($fk); $tr = plan_trials()[$fk] ?? null; ?>
@@ -101,7 +101,7 @@
         <?php else: ?><form method="post" action="<?= url('/admin/predplatne/zkusit') ?>"><?= csrf_field() ?><input type="hidden" name="feature" value="<?= e($fk) ?>"><button class="btn btn-small btn-ghost" type="submit">Vyzkoušet <?= PLAN_TRIAL_DAYS ?> dní</button></form><?php endif ?></li>
       <?php endforeach ?>
     </ul>
-  </div>
+  </details>
 
   <?php $rwd = pset_int('referral_reward', 0, 100000); if ($rwd && empty($t['demo'])): $rwdWelcome = pset_int('referral_welcome', 0, 100000); ?>
   <div class="card" id="doporuceni">
@@ -318,8 +318,8 @@
   </div>
   <?php endif ?>
 
-  <div class="card" id="pripravujeme">
-    <h2>Zvažujeme</h2>
+  <details class="card" id="pripravujeme">
+    <summary><h2>Zvažujeme</h2></summary>
     <p class="muted">Tyto funkce zvažujeme nebo připravujeme; na webu zatím nejsou a termín neslibujeme. Klikněte na tu, která Vás zajímá – dozvíte se, co přesně by dělala a jaký problém řeší. Pokud je některá pro Váš dům důležitá, dejte nám na její stránce vědět. Podle zájmu rozhodujeme, čemu se věnovat.</p>
     <ul class="planned">
       <?php foreach (planned_features() as $key => [$name, $desc, $price]): ?>
@@ -328,7 +328,7 @@
         <span class="planned-foot"><small class="muted"><?= e($price) ?></small><span class="planned-more">Více o funkci</span></span></a></li>
       <?php endforeach ?>
     </ul>
-  </div>
+  </details>
 
   <div class="card card-soft">
     <h2>Další služby</h2>
