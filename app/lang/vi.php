@@ -1923,4 +1923,8 @@ return [
     'Zmocněnec je zapsaný. Teď plnou moc vytiskněte, podepište a nahrajte.' => 'Đã lưu người được ủy quyền. Bây giờ hãy in giấy ủy quyền, ký và tải lên.',
     'O tomto návrhu se teď nehlasuje – hlasování ještě nezačalo, nebo už skončilo.' => 'Đề xuất này hiện không được biểu quyết – biểu quyết chưa bắt đầu hoặc đã kết thúc.',
     'Za tuto jednotku teď hlasovat nemůžete. Obraťte se prosím na výbor u prezence.' => 'Hiện bạn không thể biểu quyết cho căn hộ này. Vui lòng liên hệ ban quản trị tại bàn điểm danh.',
+    'Odesílám…' => 'Đang gửi…',
+    'Zpracovávám…' => 'Đang xử lý…',
+    'Načítám…' => 'Đang tải…',
+    'Ještě chvilku, stále na tom pracujeme…' => 'Xin chờ thêm một chút, chúng tôi vẫn đang xử lý…',
 ];

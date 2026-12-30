@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.30.6', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Je vidět, že web pracuje', 'image' => ['novinky/cekani.jpg', 'Dům s rozsvícenými okny a nápisem Odesílám, dokud web neodpoví.'], 'items' => [
+        ['new', 'Když web na něco čeká, ukáže dům, ve kterém se rozsvěcují a zhasínají byty. Stejně to vypadá na počítači, v telefonu i v aplikaci.'],
+        ['fix', 'U pomalého odeslání zůstává vidět, že se pracuje, dokud web neodpoví. Dřív to po 12 sekundách zmizelo.'],
+    ]],
     ['version' => '2026.12.30.5', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Spolehlivější čtení dokladů pomocí AI', 'items' => [
         ['fix', 'Podklady k vyúčtování a nabídky k opravě čte AI po jednom a stránka pokračuje sama. Dřív mohlo nahrání víc souborů naráz skončit chybou.'],
         ['fix', 'Stočné z faktury se přiřadí ke studené vodě. Když web službu nepozná, řekne to přímo u částky.'],

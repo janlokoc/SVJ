@@ -1,5 +1,72 @@
 document.documentElement.classList.add('js');
 
+// Čekání na server (přání provozovatele 30. 12. 2026): naše logo jako dům, ve kterém se rozsvěcují a zhasínají byty.
+// cekani.ukaz() = přes stránku (odeslaný formulář, pomalý odkaz), cekani.znak() = malé logo do řádku textu nebo tlačítka.
+// Vzhled a pohyb jsou v assets/style.css (.cekani, .dum-okna); bez pohybu (nastavení zařízení) dům jen svítí.
+const cekani = (() => {
+  const NS = 'http://www.w3.org/2000/svg', d = document.body.dataset;
+  const BLOKY = [[5, 17, 24, 3], [15, 9, 32, 4], [25, 17, 24, 3], [35, 9, 32, 4]];   // x, y, výška, pater – rozměry z assets/favicon.svg
+  const tvar = (name, a) => { const el = document.createElementNS(NS, name); Object.entries(a).forEach(([k, v]) => el.setAttribute(k, v)); return el; };
+  const dum = (cls, okna) => {
+    const svg = tvar('svg', { viewBox: '4 8 40 34', class: cls, 'aria-hidden': 'true' });
+    BLOKY.forEach(([x, y, h, pater]) => {
+      const g = tvar('g', { class: 'dum-blok' });
+      g.append(tvar('rect', { x, y, width: 8, height: h, rx: 1.5 }));
+      for (let p = 0; okna && p < pater; p += 1) {
+        for (let o = 0; o < 2; o += 1) {
+          const misto = { x: x + 1.4 + o * 3.1, y: y + 2.6 + p * 8, width: 2.1, height: 3.6, rx: 0.4 };
+          g.append(tvar('rect', { ...misto, class: 'dum-okno' }), tvar('rect', { ...misto, class: 'dum-svetlo' }));
+        }
+      }
+      svg.append(g);
+    });
+    return svg;
+  };
+  const znak = () => dum('dum-znak', false);
+  const STAZENO = 'svj_stazeno';   // cookie, kterou server pošle se staženým souborem (index.php): stránka zůstává a čekat už není na co
+  let box = null, text = null, timers = [], konec = null;
+  const skryj = () => {
+    timers.forEach(clearTimeout); timers = []; clearInterval(konec); konec = null;
+    if (box) { if (box.matches(':popover-open')) box.hidePopover(); box.hidden = true; }
+  };
+  const postav = () => {
+    box = document.createElement('div'); box.className = 'cekani'; box.hidden = true;
+    text = document.createElement('p'); text.setAttribute('role', 'status');
+    box.append(dum('dum-okna', true), text); document.body.append(box);
+    if ('showPopover' in box) box.popover = 'manual'; else box.matches = () => false;   // popover je i nad otevřeným oknem (dialog)
+  };
+  // kroky = [[za kolik ms, text], …]; první krok animaci ukáže, další jen mění text. Rychlá odpověď tak neblikne.
+  const ukaz = (kroky) => {
+    skryj();
+    if (!box) postav();
+    document.cookie = STAZENO + '=; Max-Age=0; path=/';
+    timers = kroky.map(([ms, t], i) => setTimeout(() => {
+      text.textContent = t;
+      if (i) return;
+      box.hidden = false;
+      if (box.popover === 'manual') box.showPopover();
+    }, ms));
+    timers.push(setTimeout(skryj, 70000));   // hosting čekání utne po 64 s
+    konec = setInterval(() => { if (document.cookie.includes(STAZENO + '=1')) window.dispatchEvent(new Event('stazeno')); }, 300);
+  };
+  window.addEventListener('stazeno', skryj);   // posílá i aplikace pro iPhone (WebViewController.swift)
+  window.addEventListener('pageshow', (e) => { if (e.persisted) skryj(); });   // návrat tlačítkem Zpět
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') skryj(); });
+  const chvilku = d.cekaChvilku || 'Ještě chvilku, stále na tom pracujeme…';
+  return {
+    znak, skryj,
+    odeslani: (t) => ukaz(t ? [[0, t]] : [[700, d.sending || 'Odesílám…'], [4000, d.cekaZpracovani || 'Zpracovávám…'], [15000, chvilku]]),
+    odkaz: () => ukaz([[700, d.cekaNacitani || 'Načítám…'], [10000, chvilku]]),
+  };
+})();
+// Povede klepnutí na jinou stránku tohoto webu? (ne nová záložka, kotva, soubor ani odkaz, který obslouží skript)
+const vedeJinam = (e) => {
+  const a = e.target.closest && e.target.closest('a[href]');
+  return !a || e.defaultPrevented || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download') || a.origin !== location.origin
+    || !/^https?:$/.test(a.protocol) || (a.hash && a.pathname + a.search === location.pathname + location.search) || /\/(soubor|priloha|foto|export)(\/|$)|\.[a-z0-9]{2,5}$/i.test(a.pathname) ? null : a;
+};
+window.addEventListener('click', (e) => { if (vedeJinam(e)) cekani.odkaz(); });
+
 // Mobilní menu
 const toggle = document.querySelector('.nav-toggle');
 const nav = document.querySelector('.site-nav');
@@ -487,9 +554,8 @@ document.querySelectorAll('input[data-slug-check]').forEach((slug) => {
     document.body.append(k); root.classList.add('nacita');
   };
   addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('a[href]');
-    if (!a || e.defaultPrevented || a.closest('.tour-bar') || !phone.matches || e.button > 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download') || a.origin !== location.origin
-      || !/^https?:$/.test(a.protocol) || (a.hash && a.pathname + a.search === location.pathname + location.search) || /\/(soubor|priloha|foto|export)(\/|$)|\.[a-z0-9]{2,5}$/i.test(a.pathname)) return;
+    const a = phone.matches && vedeJinam(e);
+    if (!a || a.closest('.tour-bar')) return;
     reset();
     if (a.parentElement === bar) { was = bar.querySelector('a[aria-current]'); now = a; if (was) was.removeAttribute('aria-current'); a.setAttribute('aria-current', 'page'); }
     timer = setTimeout(() => outline(a), 250);
@@ -813,7 +879,7 @@ document.querySelectorAll('.ai-box').forEach((box) => {
     const buttons = box.querySelectorAll('button');
     buttons.forEach((b) => { b.disabled = true; });
     status.className = 'ai-status';
-    status.textContent = 'Pomocník píše… může to trvat až minutu.';
+    status.textContent = 'Pomocník píše… může to trvat až minutu.'; status.prepend(cekani.znak());
     // Kontext z dalších polí formuláře (např. název, datum a místo termínu), jak je správce právě vyplnil.
     let context = box.dataset.aiContext || '';
     if (box.dataset.aiFields) {
@@ -872,7 +938,7 @@ document.querySelectorAll('[data-transcript-url]').forEach((input) => input.addE
   body.append('_csrf', form.querySelector('[name=_csrf]').value);
   body.append('file', input.files[0]);
   status.className = 'hint';
-  status.textContent = 'Načítáme přepis…';
+  status.textContent = 'Načítáme přepis…'; status.prepend(cekani.znak());
   try {
     const r = await fetch(input.dataset.transcriptUrl, { method: 'POST', body, headers: { Accept: 'application/json' } });
     const d = await r.json();
@@ -1327,7 +1393,7 @@ document.querySelectorAll('[data-asst]').forEach((box) => {
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const ask = async (q) => {
     q = q.trim(); if (!q) return;
-    ex.hidden = true; add('chat-q', esc(q).replace(/\n/g, '<br>')); const wait = add('chat-a asst-wait', '<span class="asst-dots"><i></i><i></i><i></i></span> Asistent přemýšlí…');
+    ex.hidden = true; add('chat-q', esc(q).replace(/\n/g, '<br>')); const wait = add('chat-a asst-wait', 'Asistent přemýšlí…'); wait.prepend(cekani.znak());
     ta.value = ''; form.querySelector('button').disabled = true;
     const f = new FormData(); f.append('_csrf', box.dataset.csrf); f.append('ajax', '1'); f.append('q', q);
     try { const r = await (await fetch(box.dataset.url, { method: 'POST', body: f, credentials: 'same-origin' })).json(); wait.classList.remove('asst-wait'); wait.innerHTML = r.ok ? r.html : '<p class="asst-err">' + esc(r.error || 'Asistent teď neodpovídá.') + '</p>'; }
@@ -1712,7 +1778,7 @@ document.addEventListener('click', (e) => {
 })();
 
 // Čtení nahraných dokumentů po jednom: dokud nějaký čeká, stránka si o další řekne sama.
-document.querySelectorAll('form[data-autoread]').forEach((f) => { f.requestSubmit ? f.requestSubmit() : f.submit(); });
+document.querySelectorAll('form[data-autoread]').forEach((f) => { cekani.odeslani(f.dataset.autoread); f.requestSubmit ? f.requestSubmit() : f.submit(); });
 
 // Výběr, který rovnou odešle svůj formulář (filtr seznamu).
 document.querySelectorAll('select[data-autosubmit]').forEach((s) => s.addEventListener('change', () => s.form.requestSubmit ? s.form.requestSubmit() : s.form.submit()));
@@ -2406,12 +2472,13 @@ document.addEventListener('click', (ev) => {
     const btn = e.submitter && e.submitter.tagName === 'BUTTON' ? e.submitter : f.querySelector('button[type=submit], button:not([type])');
     f._busyT = setTimeout(() => {   // rychlé odeslání nebliká, pomalé dá najevo, že se něco děje
       f.classList.add('is-busy');
-      if (btn && !btn.dataset.busyLabel) { btn.dataset.busyLabel = btn.innerHTML; btn.textContent = b.dataset.sending || 'Odesílám…'; btn.setAttribute('aria-busy', 'true'); }
+      if (btn && !btn.dataset.busyLabel) { btn.dataset.busyLabel = btn.innerHTML; btn.textContent = b.dataset.sending || 'Odesílám…'; btn.prepend(cekani.znak()); btn.setAttribute('aria-busy', 'true'); }
     }, 400);
-    // Stahování souboru stránku neopustí – formulář se zase uvolní. Kde se nic nestahuje (data-busy-dlouho), svítí „Odesílám…“, dokud server neodpoví (hosting čekání utne po 64 s).
-    f._busyEnd = setTimeout(() => reset(f), f.hasAttribute('data-busy-dlouho') ? 70000 : 12000);
+    cekani.odeslani(f.dataset.autoread);
+    f._busyEnd = setTimeout(() => reset(f), 70000);   // svítí, dokud server neodpoví (hosting čekání utne po 64 s)
   });
-  window.addEventListener('pageshow', () => document.querySelectorAll('form[data-busy]').forEach(reset));   // návrat tlačítkem Zpět
+  // Návrat tlačítkem Zpět, nebo stažený soubor (stránku neopustí): formulář se zase uvolní.
+  ['pageshow', 'stazeno'].forEach((n) => window.addEventListener(n, (e) => { if (e.type === 'stazeno' || e.persisted) document.querySelectorAll('form[data-busy]').forEach(reset); }));
   if (document.querySelector('[data-offline-banner]')) return;   // shromáždění má vlastní pruh s frontou změn
   const bar = document.createElement('div');
   bar.className = 'net-bar'; bar.setAttribute('role', 'status'); bar.hidden = true;

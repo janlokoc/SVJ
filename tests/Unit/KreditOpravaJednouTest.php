@@ -58,8 +58,6 @@ final class KreditOpravaJednouTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $this->assertMatchesRegularExpression('~value="fix"><input type="hidden" name="once" value="<\?= e\(bin2hex\(random_bytes\(16\)\)\) \?>">~', (string) file_get_contents($root . '/app/views/ext/credit/console.php'));
-        $this->assertSame(2, substr_count((string) file_get_contents($root . '/app/views/ext/credit/console.php'), 'data-busy-dlouho'), 'oprava i vrácení: „Odesílám…“ svítí, dokud server neodpoví');
-        $this->assertStringContainsString("hasAttribute('data-busy-dlouho') ? 70000 : 12000", (string) file_get_contents($root . '/assets/app.js'));
         $this->assertStringContainsString("post('once')", (string) file_get_contents($root . '/app/ext/console_kredit.php'));
     }
 }
