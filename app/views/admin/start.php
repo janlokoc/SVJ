@@ -8,7 +8,7 @@ $stepCard = function (array $s) { ?>
       <h3><?= e($s['title']) ?><?= !$s['required'] ? ' <small class="muted">nepovinné</small>' : '' ?></h3>
       <?php if ($s['done'] && $s['summary'] !== ''): ?><p class="st-summary"><?= e($s['summary']) ?></p>
       <?php elseif ($s['skipped']): ?><p class="st-summary muted">Přeskočeno</p>
-      <?php else: ?><p class="muted"><?= e($s['why']) ?></p><?php endif ?>
+      <?php else: ?><p class="muted<?= $s['key'] === 'jednotky' && !cadastre_api_ready() ? ' no-phone' : '' ?>"><?= e($s['why']) ?></p><?php endif ?>
       <?php if ($s['problem'] !== ''): ?><p class="st-problem"><?= e($s['problem']) ?></p><?php endif ?>
       <div class="st-actions">
         <?php if ($s['key'] === 'email' && !$s['done'] && !empty($_SESSION['prep'])): ?>
@@ -33,6 +33,9 @@ $stepCard = function (array $s) { ?>
           <a class="btn btn-small" href="<?= url('/admin/start/jdi/prevod') ?>"><?= e($s['label']) ?></a>
           <form method="post" action="<?= url('/admin/start/prevod-hotovo') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Převod je hotový</button></form>
           <?php if (start_migration_by_us()): ?><a class="link" href="<?= url('/admin/prevod') ?>">Převést sami s AI asistentem</a><?php endif ?>
+        <?php elseif ($s['key'] === 'jednotky' && !$s['done'] && !cadastre_api_ready()): /* bez klíče ke katastru jen na počítači */ ?>
+          <a class="btn btn-small no-phone" href="<?= url('/admin/start/jdi/jednotky') ?>"><?= e($s['label']) ?></a>
+          <span class="only-phone">Tento krok udělejte na počítači, na adrese <?= e(preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/'))) ?>. Dalšími kroky pokračujte klidně tady.</span>
         <?php elseif (!$s['done'] || $s['problem'] !== ''): ?>
           <a class="btn btn-small<?= $s['done'] ? ' btn-ghost' : '' ?>" href="<?= url('/admin/start/jdi/' . $s['key']) ?>"><?= e($s['done'] ? 'Opravit' : $s['label']) ?></a>
         <?php else: ?>
@@ -59,7 +62,7 @@ $stepCard = function (array $s) { ?>
     <p>Podle odpovědi Vám průvodce nabídne jen to, co potřebujete.</p>
     <form method="post" action="<?= url('/admin/start/odkud') ?>" class="st-choices"><?= csrf_field() ?>
       <button class="st-choice" name="from" value="prevod" type="submit"><strong>Máme starý web nebo export od správcovské firmy</strong><span><?= start_migration_by_us() ? 'Obsah převedeme za Vás, zdarma.' : 'AI asistent obsah přenese – aktuality, dokumenty, kontakty, jednotky. Zdarma, za pár minut.' ?></span></button>
-      <button class="st-choice" name="from" value="nula" type="submit"><strong>Začínáme od nuly</strong><span>Jednotky naráz z katastru, pak kontakty, dokumenty a pozvání sousedů.</span></button>
+      <button class="st-choice" name="from" value="nula" type="submit"><strong>Začínáme od nuly</strong><span>Byty, kontakty, dokumenty a pozvání sousedů.</span></button>
     </form>
   </section>
   <ol class="st-preview"><?php foreach (START_PHASES as $label): ?><li><?= e($label) ?></li><?php endforeach ?></ol>

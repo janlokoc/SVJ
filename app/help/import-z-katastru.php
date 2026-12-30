@@ -1,8 +1,19 @@
-<p>Jednotky, jejich vlastníky a spoluvlastnické podíly nemusíte opisovat. Web je načte z textu, který zkopírujete z veřejné služby <strong>Nahlížení do katastru nemovitostí</strong>. Je zdarma a nepotřebujete k ní žádný účet.</p>
+<p>Pro začátek stačí webu říct, kolik je v domě bytů. Vlastníky a spoluvlastnické podíly potom nemusíte opisovat, web je načte z veřejné služby <strong>Nahlížení do katastru nemovitostí</strong>. Je zdarma, jména vlastníků ale ukáže jen po přihlášení, třeba bankovní identitou.</p>
+<?php if (cadastre_api_ready()): ?>
+<h2>Jedním klepnutím, i na telefonu</h2>
+<p>Tlačítko <strong>Načíst jednotky</strong> založí jednotky i s podíly a druhem, stačí mít v nastavení IČO společenství. Před uložením uvidíte náhled. Jména vlastníků tudy katastr neposílá a dům s více čísly popisnými takto načíst nejde. Vlastníky doplníte na počítači.</p>
+<?php else: ?>
+<p><strong>Jednotky založte na počítači.</strong> Ostatní kroky Spuštění webu zvládnete i na telefonu.</p>
+<?php endif ?>
+
+<h2>Rychlý začátek: počet bytů</h2>
+<p>Ve Spuštění webu klikněte u jednotek na <strong>Založit jednotky</strong>, napište počet bytů a potvrďte. Má-li dům víc vchodů, zadejte u každého první a poslední číslo bytu.</p>
+<?= help_fig('katastr-0-pocet.jpg', 'Pro začátek stačí zadat počet bytů.') ?>
+<p>Sousedé se pak mohou registrovat a Vy je přiřadíte k bytům. Podle podílů se hlasovat nedá, dokud je nedoplníte.</p>
 
 <h2>1. Najděte dům v katastru</h2>
 <ol>
-  <li>Otevřete <a href="https://nahlizenidokn.cuzk.gov.cz/" target="_blank" rel="noopener noreferrer">nahlizenidokn.cuzk.gov.cz</a>.</li>
+  <li>Otevřete <a href="https://nahlizenidokn.cuzk.gov.cz/" target="_blank" rel="noopener noreferrer">nahlizenidokn.cuzk.gov.cz</a> a přihlaste se, třeba bankovní identitou. Bez přihlášení se vlastníci neukážou.</li>
   <li>Vyhledejte <strong>stavbu</strong> podle adresy nebo čísla popisného (ne parcelu ani jednotlivý byt).</li>
   <li>Otevře se stránka stavby. Dole na ní musí být oddíl <em>Vlastníci, jiní oprávnění</em> se seznamem vlastníků a řádky „Jednotka: …“.</li>
   <li>Označte celou stránku (<kbd>Ctrl</kbd>+<kbd>A</kbd>, na Macu <kbd>⌘</kbd>+<kbd>A</kbd>) a zkopírujte ji (<kbd>Ctrl</kbd>+<kbd>C</kbd>).</li>
@@ -29,6 +40,7 @@
 <h2>Dobré vědět</h2>
 <ul>
   <li><strong>Import můžete kdykoli zopakovat</strong>, třeba po prodeji bytu. Změní se jen to, co se v katastru změnilo.</li>
+  <li><strong>Byty založené podle počtu</strong> import doplní, nezaloží je podruhé. Platí to, když mají stejná čísla jako v katastru.</li>
   <li><strong>Dům s více čísly popisnými:</strong> vchody se pojmenují podle čísel popisných a jednotky stejně jako v katastru (např. 528/4).</li>
   <li><strong>Adresy vlastníků</strong> z katastru se uloží k jednotce pro seznam členů a doručování. Vidí je jen správci webu.</li>
   <li><strong>Účty obyvatel</strong> import nezakládá. Lidé se přidají sami přes odkaz pro přiřazení k jednotce, nebo jim účet založíte v Uživatelích.</li>

@@ -3797,6 +3797,7 @@ require_once __DIR__ . '/search_lib.php';
 require_once __DIR__ . '/assistant_lib.php';
 require_once __DIR__ . '/extra_lib.php';
 require_once __DIR__ . '/ares_lib.php';
+require_once __DIR__ . '/cadastre_lib.php';
 require_once __DIR__ . '/mailq_lib.php';
 require_once __DIR__ . '/backup_lib.php';
 require_once __DIR__ . '/bank_lib.php';

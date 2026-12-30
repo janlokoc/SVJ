@@ -30,7 +30,7 @@ final class CadastreTodoTest extends TestCase
     public function testWiring(): void
     {
         $root = dirname(__DIR__, 2);
-        $r = (string) file_get_contents($root . '/app/routes_admin.php');
+        $r = (string) file_get_contents($root . '/app/routes_admin.php') . file_get_contents($root . '/app/cadastre_lib.php');
         $this->assertStringContainsString("cadastre_todo_save(\$parsed['warnings']);", $r, 'uloží se při importu');
         $this->assertStringContainsString("\$route('POST', '/admin/jednotky/k-overeni'", $r);
         $this->assertStringContainsString('id="k-overeni"', (string) file_get_contents($root . '/app/views/admin/units.php'));

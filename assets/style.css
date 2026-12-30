@@ -648,7 +648,9 @@ div.stat:hover { border-color: var(--line); }
 .pay-phone .hint { margin: 0; }
 .callout + .pay-how { margin-top: 1rem; }
 .empty-plus, .only-phone { display: none; }
-@media (max-width: 720px) { .only-phone { display: block; } }
+@media (max-width: 720px) { .only-phone { display: block; } .no-phone { display: none !important; } }
+.units-range { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 1rem; border: 0; padding: 0; margin: 0; }
+.units-range legend { padding: 0; font-weight: 600; }
 @media (max-width: 720px), (hover: none) and (pointer: coarse) {
   .pay-phone { display: grid; order: 1; }   /* hned pod nadpisem platby, QR a jednotlivé údaje až pod tím */
   .pay-how h3 { order: 0; }
