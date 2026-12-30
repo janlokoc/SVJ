@@ -120,6 +120,69 @@ final class UkazkaPruvodceTest extends TestCase
         $this->assertStringStartsWith('/admin/shromazdeni/', $this->request('/shromazdeni/999999?ukazka=1')[1], 'starý odkaz vede na správnou stránku');
     }
 
+    /** @return array<string, int> */
+    private function demoCounts(): array
+    {
+        signup_stats_schema();
+        return array_map('intval', pq("SELECT kind, SUM(n) FROM signup_stats WHERE kind LIKE 'demo:%' OR kind LIKE 'ukazka:%' GROUP BY kind ORDER BY kind")->fetchAll(\PDO::FETCH_KEY_PAIR));
+    }
+
+    /** Návrh #62: vstupy do ukázky a průvodce počítal server i robotům a našim zkouškám. */
+    public function testOnlyVisitReportedByBrowserIsCounted(): void
+    {
+        signup_stats_schema();
+        pq('DELETE FROM signup_stats');
+        $entry = $this->request('/vstup?jako=vybor')[1];
+        $page = $this->request($entry)[2];
+        $this->assertMatchesRegularExpression('~<body[^>]* data-visit="[^"]*/navsteva"~', $page);
+        $token = preg_match('~ data-visit-csrf="([a-f0-9]{64})"~', $page, $m) ? $m[1] : '';
+        $this->request('/ukazka/4');
+        $this->request('/navsteva', []);
+        $this->assertSame([], $this->demoCounts(), 'samotné otevření stránek se nepočítá');
+
+        $this->assertSame(204, $this->request('/navsteva', ['_csrf' => $token])[0]);
+        $all = ['demo:admin' => 1, 'demo:pruvodce' => 1, 'demo:pruvodce-konec' => 1];
+        $this->assertSame($all, $this->demoCounts());
+        $this->request('/navsteva', ['_csrf' => $token]);
+        $this->request('/vstup?jako=vybor');
+        $this->request('/ukazka/1');
+        $this->assertStringNotContainsString(' data-visit=', $this->request('/admin')[2], 'nic dalšího nečeká');
+        $this->request('/navsteva', ['_csrf' => $token]);
+        $this->assertSame($all, $this->demoCounts(), 'každá událost jednou za návštěvu');
+
+        // Hlášení se starou relací (dorazilo po přepnutí pohledu) nesmí návštěvníkovi nastavit novou, prázdnou.
+        $this->cookies = ['svj_session' => str_repeat('a', 32)];
+        $this->request('/navsteva', ['_csrf' => $token]);
+        $this->assertSame(['svj_session' => str_repeat('a', 32)], $this->cookies);
+
+        $this->cookies = [];
+        $end = $this->request((string) $this->request('/ukazka/4')[1])[2];
+        $this->assertStringNotContainsString(' data-visit=', $end);
+        $this->request('/navsteva', ['_csrf' => preg_match('~name="_csrf" value="([a-f0-9]{64})"~', $end, $m) ? $m[1] : '']);
+        $this->assertSame($all, $this->demoCounts(), 'bez relace nic; konec bez začátku se nepočítá');
+    }
+
+    public function testRobotIsNotCounted(): void
+    {
+        signup_stats_schema();
+        pq('DELETE FROM signup_stats');
+        $keep = $_SESSION ?? [];
+        $_SESSION = [];
+        try {
+            demo_count('host');
+            $this->assertSame(0, demo_beacon('Googlebot/2.1'));
+            $this->assertSame(0, demo_beacon(''));
+            $this->assertSame([], $this->demoCounts());
+            $this->assertSame(1, demo_beacon('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1'));
+            $this->assertSame(['demo:host' => 1], $this->demoCounts());
+            $_SESSION = ['support' => 1];
+            demo_count('admin');
+            $this->assertArrayNotHasKey('demo_counts', $_SESSION, 'režim podpory se nepočítá');
+        } finally {
+            $_SESSION = $keep;
+        }
+    }
+
     public function testShortMenuAndOverviewUntilVisitorAsksForAll(): void
     {
         $this->request('/ukazka/1');

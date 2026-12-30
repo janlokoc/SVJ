@@ -2732,6 +2732,7 @@ document.addEventListener('invalid', (e) => { const p = e.target.closest('.signu
 
 // Návštěvnost webu služby: stránku započítá až prohlížeč člověka – po sekundě zobrazení nebo při prvním doteku. Prohlížeč
 // ovládaný programem (roboti, naši agenti) se nehlásí. Bez cookies, nic se neukládá (app/ext/navstevnost_lib.php).
+// V ukázce (bez data-visit-page) stejně hlásí vstup a průchod průvodcem; co započítat, ví relace ukázky (app/ext/ukazka_lib.php).
 (() => {
   const b = document.body.dataset;
   if (!b.visit || navigator.webdriver || !window.fetch) return;
@@ -2740,7 +2741,7 @@ document.addEventListener('invalid', (e) => { const p = e.target.closest('.signu
   const send = () => {
     if (done) return; done = true; clearTimeout(timer);
     events.forEach((n) => removeEventListener(n, send, true));
-    fetch(b.visit, { method: 'POST', credentials: 'omit', keepalive: true, body: new URLSearchParams({ p: b.visitPage, s: b.visitSign,
+    fetch(b.visit, { method: 'POST', credentials: b.visitPage ? 'omit' : 'same-origin', keepalive: true, body: new URLSearchParams({ p: b.visitPage || '', s: b.visitSign || '', _csrf: b.visitCsrf || '',
       r: document.referrer.split(/[?#]/)[0], u: new URLSearchParams(location.search).get('utm_source') || '' }) }).catch(() => {});
   };
   const wait = () => { clearTimeout(timer); if (!done && document.visibilityState === 'visible') timer = setTimeout(send, 1000); };
