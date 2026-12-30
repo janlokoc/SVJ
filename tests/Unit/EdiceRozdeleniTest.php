@@ -19,7 +19,7 @@ final class EdiceRozdeleniTest extends TestCase
             $this->assertArrayNotHasKey($f, PLAN_FEATURES, "$f je ve všech edicích, i ve Zdarma");
         }
         $this->assertSame('standard', PLAN_FEATURES['jazyky'][0], 'jazykové verze jsou pohodlí pro obyvatele');
-        foreach (['api', 'ucetnictvi-export', 'platby', 'vydaje'] as $f) {
+        foreach (['api', 'ucetnictvi-export', 'platby', 'vydaje', 'preplatky'] as $f) {
             $this->assertSame('premium', PLAN_FEATURES[$f][0], "$f je napojení nebo peníze – Premium");
         }
         foreach (['push', 'autopilot', 'rezervace', 'schuze-vyboru', 'smlouvy', 'opravy', 'plan-oprav', 'skupiny', 'planovani'] as $f) {

@@ -2612,7 +2612,7 @@ const ADMIN_SEARCH_WORDS = [
     '/admin/zpravy' => 'email e-mail rozeslat zpráva obyvatelům', '/admin/uzivatele' => 'účty registrace pozvat obyvatele heslo přístup', '/admin/jednotky' => 'byty podíly vlastníci katastr štítky zvonky',
     '/admin/nastaveni' => 'logo barvy vzhled adresa číslo účtu', '/admin/odecty' => 'vodoměry teplo měřidla spotřeba dálkové', '/admin/shromazdeni' => 'schůze vlastníků prezence zápis plná moc program karty',
     '/admin/hlasovani' => 'per rollam lístky', '/admin/zaloha' => 'export stáhnout', '/admin/data-domu' => 'gdpr export smlouva osobní údaje', '/admin/predplatne' => 'edice cena faktura platba',
-    '/admin/kredit' => 'dobít sms bank id', '/admin/vydaje' => 'faktury náklady výdaje účetní deník zaúčtování účetnictví', '/admin/dokumenty' => 'stanovy soubory pdf', '/admin/zavady' => 'porucha havárie hlášení',
+    '/admin/kredit' => 'dobít sms bank id', '/admin/vydaje' => 'faktury náklady výdaje účetní deník zaúčtování účetnictví', '/admin/preplatky' => 'úspora ušetřit zdražení drahý dodavatel servis výtahu úklid porovnat cena', '/admin/dokumenty' => 'stanovy soubory pdf', '/admin/zavady' => 'porucha havárie hlášení',
     '/admin/revize' => 'revize kontrola výtah plyn elektro', '/admin/papiry' => 'krabice šanon archiv sken vyfotit staré smlouvy faktury ai', '/admin/plan-oprav' => 'fond oprav dlouhodobá záloha', '/admin/kontakty' => 'telefon výbor havárie',
 ];
 const ADMIN_HUBS = [
@@ -2643,7 +2643,7 @@ const ADMIN_HUBS = [
 const ADMIN_AREAS = [
     'prehled' => ['Přehled', 'home', ['/admin', '/admin/autopilot', '/admin/autopilot/rok', '/admin/prehled-spravy', '/admin/pruvodce', '/admin/novinky-legislativa']],
     'lide' => ['Lidé a jednotky', 'user', ['/admin/jednotky', '/admin/uzivatele', '/admin/rejstriky', '/admin/insolvence', '/admin/inzeraty']],
-    'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
+    'finance' => ['Finance', 'wallet', ['/admin/platby', '/admin/banka', '/admin/ucetnictvi', '/admin/vydaje', '/admin/preplatky', '/admin/odecty', '/admin/vyuctovani', '/admin/hospodareni']],
     'technika' => ['Technická správa', 'wrench', ['/admin/zavady', '/admin/zadosti', '/admin/revize', '/admin/cinnosti', '/admin/plan-oprav', '/admin/opravy', '/admin/dodavatele', '/admin/smlouvy', '/admin/dodavatele/doporuceni', '/admin/papiry', '/admin/rezervace', '/admin/klice']],
     'rozhodovani' => ['Rozhodování', 'vote', ['/admin/shromazdeni', '/admin/shromazdeni-online', '/admin/hlasovani', '/admin/ankety', '/admin/schuze-vyboru', '/admin/ukoly', '/admin/predani', '/admin/zapis-v-rejstriku', '/admin/stavebni-rizeni', '/admin/stanovy-rozbor']],
     'komunikace' => ['Komunikace a web', 'megaphone', ['/admin/aktuality', '/admin/zpravy', '/admin/nahlaseni', '/admin/naplanovano', '/admin/skupiny-prijemcu', '/admin/texty-emailu', '/admin/sms', '/admin/odeslane', '/admin/dokumenty', '/admin/terminy', '/admin/brigady', '/admin/galerie', '/admin/tisk', '/admin/vyveska', '/admin/plakat', '/admin/vzory', '/admin/kontakty', '/admin/preklady']],

@@ -12,7 +12,7 @@ declare(strict_types=1);
 const KOKPIT_SOURCE_AREA = [
     'Revize' => 'technika', 'Nález z revize' => 'technika', 'Havárie' => 'technika', 'Závada' => 'technika', 'Dodavatelé' => 'technika',
     'Smlouva' => 'technika', 'Spotřeba' => 'technika', 'Pasport domu' => 'technika', 'Měřidla' => 'technika',
-    'Faktura' => 'finance', 'Platby' => 'finance', 'Odměny výboru' => 'finance',
+    'Faktura' => 'finance', 'Přeplatky' => 'finance', 'Platby' => 'finance', 'Odměny výboru' => 'finance',
     'Úkol' => 'rozhodovani', 'Schůze výboru' => 'rozhodovani',
     'Žádosti obyvatel' => 'lide', 'Kontakty' => 'lide', 'Jednotky' => 'lide', 'Katastr' => 'lide', 'Rejstříky' => 'lide',
 ];
@@ -29,6 +29,7 @@ const KOKPIT_WATCH = [
     ['Nálezy z revizí', 'revize', '', 'neodstraněné nálezy s termínem'],
     ['Závady a možné havárie', '', 'zavady', 'hlášení, která nikdo nepřevzal, a závady po termínu'],
     ['Faktury', 'vydaje', '', 'čekající na schválení a blížící se splatnost'],
+    ['Přeplatky', 'preplatky', '', 'zdražení proti loňsku, faktury vyšší než smlouva a dvojí účtování'],
     ['Smlouvy', 'smlouvy', '', 'výpovědní lhůty a konce smluv do 60 dní'],
     ['Nedoplatky', 'platby', 'platby', 'jednotky s nedoplatkem a jejich součet'],
     ['Vyúčtování služeb', 'vyuctovani', '', 'zákonná lhůta doručení a námitky vlastníků'],

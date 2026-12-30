@@ -100,7 +100,7 @@ function ap_collect(?string $today = null): array
 {
     $today ??= date('Y-m-d');
     $items = [];
-    $sources = ['ap_src_revize', 'ap_src_findings', 'ap_src_tickets', 'ap_src_invoices', 'ap_src_contracts', 'ap_src_cleaning', 'ap_src_requests', 'ap_src_water', 'ap_src_debts',
+    $sources = ['ap_src_revize', 'ap_src_findings', 'ap_src_tickets', 'ap_src_invoices', 'ap_src_preplatky', 'ap_src_contracts', 'ap_src_cleaning', 'ap_src_requests', 'ap_src_water', 'ap_src_debts',
         'ap_src_settlement', 'ap_src_meeting', 'ap_src_tasks', 'ap_src_committee', 'ap_src_jmhz', 'ap_src_profil', 'ap_src_pasport', 'ap_src_cejch', 'ap_src_stav', 'ap_src_vymahani', 'ap_src_vystraha', ...CEKA_SOURCES];
     foreach ($sources as $src) {
         try {
@@ -257,6 +257,16 @@ function ap_src_invoices(string $today): array
             (string) $v['due_on'], '/admin/vydaje/' . $v['id'], 'unpaid|' . $v['due_on'], $today);
     }
     return $out;
+}
+/** Hlídač přeplatků: jedna položka za všechny otevřené nálezy; změní-li se jejich počet nebo částka, vrátí se i po odložení. */
+function ap_src_preplatky(string $today): array
+{
+    if (!ap_has('preplatky') || !function_exists('hlp_open') || !($open = hlp_open())) {
+        return [];
+    }
+    [$year, $once] = [hlp_total($open), (float) array_sum(array_column($open, 'once'))];
+    return [ap_item('preplatky', 'Přeplatky', 'Možná přeplácíte ' . ($year ? modf_money($year) . ' ročně' : modf_money($once)), 'Hlídač přeplatků našel: ' . mb_strtolower(implode(', ', array_unique(array_map(fn($f) => rtrim(HLP_KINDS[$f['kind']], '?'), $open)))) . '.',
+        '', '/admin/preplatky', count($open) . '|' . $year . '|' . $once, $today)];
 }
 function ap_src_contracts(string $today): array
 {

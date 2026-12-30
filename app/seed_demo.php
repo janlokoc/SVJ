@@ -355,6 +355,20 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
         }
     }
 
+    // Hlídač přeplatků: úklid zdražil proti loňsku, servis výtahu patří k dražším (doklady jen jako údaje, bez souborů).
+    if (function_exists('hlp_ready')) {
+        hlp_ready($pdo);
+        $d = fn(string $shift) => date('Y-m-d', strtotime($today . ' ' . $shift));
+        foreach ([
+            ['Faktura úklid loni.pdf', ['supplier' => 'Úklid Čistý dům', 'number' => '25-0113', 'date' => $d('-368 days'), 'period_from' => $d('-398 days'), 'period_to' => $d('-369 days'), 'service' => 'uklid', 'gross' => 5900]],
+            ['Faktura úklid letos.pdf', ['supplier' => 'Úklid Čistý dům', 'number' => '26-0127', 'date' => $d('-3 days'), 'period_from' => $d('-33 days'), 'period_to' => $d('-4 days'), 'service' => 'uklid', 'gross' => 6800]],
+            ['Faktura servis výtahů.pdf', ['supplier' => 'Výtahy Morava s.r.o.', 'number' => 'S-4418', 'date' => $d('-12 days'), 'period_from' => $d('-104 days'), 'period_to' => $d('-13 days'), 'service' => 'vytah', 'net' => 16200, 'gross' => 18144, 'lifts' => 2]],
+        ] as $i => [$file, $data]) {
+            $pdo->prepare('INSERT INTO hlp_docs (id, filename, original_name, hash, state, data, note, created_at) VALUES (?,?,?,?,?,?,?,?)')
+                ->execute([str_pad(dechex($i + 1), 16, '0', STR_PAD_LEFT), '', $file, 'ukazka-' . $i, 'hotovo', json_encode(['kind' => 'faktura'] + $data, JSON_UNESCAPED_UNICODE), '', $today . ' 09:00:00']);
+        }
+    }
+
     // Fond oprav a plán oprav na dalších 10 let.
     if (function_exists('modf_ready')) {
         modf_ready($pdo);

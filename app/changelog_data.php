@@ -12,6 +12,12 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.3', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Hlídač přeplatků', 'image' => ['novinky/preplatky.jpg', 'Hlídač přeplatků: nalezené zdražení úklidu a výtahu s částkou, kterou dům může ušetřit.'], 'items' => [
+        ['new', 'Web projde faktury a smlouvy domu a řekne, kde možná platíte víc: zdražení proti loňsku, faktura vyšší než smlouva, dvakrát účtovaná služba.'],
+        ['new', 'Servis výtahu porovná s cenami, které platí obce, úřady, školy a další veřejné instituce.'],
+        ['new', 'Fakturu nebo smlouvu stačí nahrát nebo vyfotit. AI opíše údaje, Vy je zkontrolujete a web k nálezu připraví dopis dodavateli. Prvních 10 dokladů přečteme zdarma.'],
+        ['new', 'Máte vlastního AI asistenta, třeba Claude nebo ChatGPT? Připojte ho a doklady opíše on, bez kreditu.'],
+    ]],
     ['version' => '2026.12.31.2', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Účetní deník pro Vaši účetní', 'image' => ['help/denik-1-zarazeni.jpg', 'Účetní deník: platby z banky s návrhem druhu.'], 'items' => [
         ['new', 'Web zařadí platby z banky a faktury do účetního deníku. Vy návrhy potvrdíte a účetní dostane hotovou tabulku.'],
         ['new', 'K platbě web najde fakturu se stejnou částkou a po potvrzení ji označí jako zaplacenou.'],
