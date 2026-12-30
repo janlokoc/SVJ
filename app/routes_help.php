@@ -16,6 +16,7 @@ const HELP = [
     'kontrola-dodavatelu' => ['Kontrola dodavatelů', 'Co web ověřuje u faktury s DIČ: nespolehlivý plátce a zveřejněné účty v registru DPH, zánik, likvidace a insolvence v ARES.', false, ['/admin/vydaje']],
     'kokpit-vyboru' => ['Co čeká, zvonek a Rok výboru', 'Jeden seznam úkolů výboru: Co čeká na přehledu, stránka Co je potřeba s nastavením webu a tím, co web hlídá, zvonek v horní liště a časová osa roku.', false, ['/admin', '/admin/autopilot', '/admin/autopilot/rok']],
     'hospodareni-za-rok' => ['Hospodaření za rok', 'Zpráva o hospodaření z údajů webu, kontrola před uzavřením roku, zveřejnění vlastníkům a body do programu shromáždění.', false, ['/admin/hospodareni']],
+    'ucetni-denik' => ['Účetní deník pro účetní', 'Jak zařadit platby z banky, spárovat je s fakturami a předat účetní hotový deník.', false, ['/admin/vydaje/denik']],
     'parovani-plateb' => ['Párování plateb s bankou', 'Jak nahrát výpis z banky (nebo zapojit Fio API), aby se zálohy jednotek aktualizovaly samy.', false, ['/admin/platby']],
     'odecty-api' => ['Dálkové odečty: příjem dat od odečtové firmy', 'Technický popis pro odečtovou firmu – formát dat, ukázky a odpovědi.', true, ['/admin/odecty']],
     'hlasovani-per-rollam' => ['Hlasování mimo zasedání (per rollam)', 'Co říká zákon, ověření hlasu, papírové lístky a protokol s kontrolou neporušenosti.', false, ['/admin/hlasovani']],

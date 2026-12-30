@@ -2998,6 +2998,16 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .hosp-budget label { display: grid; grid-template-columns: 1fr 8rem auto; gap: .5rem; align-items: center; margin: .35rem 0; }
 .hosp-budget input { text-align: right; }
 @media print { .hosp .card { break-inside: avoid; } }
+
+/* Účetní deník (app/ext/denik_lib.php) */
+.ucd-open + .actions, .ucd-acc + .actions { margin-top: 1rem; }
+.ucd-ai { margin: 0 0 1rem; }
+.ucd-ai .hint { margin-top: .35rem; }
+.ucd-open select { width: 100%; min-width: 12rem; }
+.ucd-why { display: block; margin-top: .25rem; }
+.ucd-open td, .ucd-journal td { overflow-wrap: anywhere; }
+.ucd-acc { display: grid; gap: .5rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.ucd-acc label { display: grid; grid-template-columns: 1fr 7rem; gap: .5rem; align-items: center; margin: 0; }
 .zar-item { min-width: 0; }
 .zar-steps li, .zar-item p, .zar-item code { overflow-wrap: anywhere; }
 .zar-steps { padding-left: 1.2rem; }

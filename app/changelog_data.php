@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.1', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Účetní deník pro Vaši účetní', 'image' => ['help/denik-1-zarazeni.jpg', 'Účetní deník: platby z banky s návrhem druhu.'], 'items' => [
+        ['new', 'Web zařadí platby z banky a faktury do účetního deníku. Vy návrhy potvrdíte a účetní dostane hotovou tabulku.'],
+        ['new', 'K platbě web najde fakturu se stejnou částkou a po potvrzení ji označí jako zaplacenou.'],
+        ['new', 'Upozorní na náklad, který by byl v účetnictví dvakrát, a na platbu v jiné výši, než je faktura.'],
+    ]],
     ['version' => '2026.12.30.4', 'date' => '2026-12-30', 'title' => 'Rychlejší založení bytů', 'image' => ['help/katastr-0-pocet.jpg', 'Založení bytů: pro začátek stačí zadat jejich počet.'], 'items' => [
         ['new', 'Při spuštění webu stačí na počítači zadat, kolik je v domě bytů. Podíly a vlastníky doplníte z katastru později.'],
         ['fix', 'Na telefonu web u jednotek rovnou řekne, že tento krok patří na počítač, a nechá Vás pokračovat dalšími kroky.'],
