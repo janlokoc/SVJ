@@ -18,6 +18,6 @@
 <h2>Na co nezapomenout</h2>
 <ul>
   <li>Pozvánka by měla jasně uvádět datum, čas, místo a program.</li>
-  <li>Připravte prezenční listinu s podíly a vzor plné moci pro ty, kdo nemohou přijít.</li>
+  <li>Připravte prezenční listinu s podíly a vzor <a href="<?= url('/pruvodce/plna-moc-na-shromazdeni') ?>">plné moci</a> pro ty, kdo nemohou přijít.</li>
   <li>Myslete dopředu na situaci, kdy shromáždění nebude usnášeníschopné – viz článek <a href="<?= url('/pruvodce/usnasenischopnost-a-nahradni-shromazdeni') ?>">Usnášeníschopnost shromáždění</a>.</li>
 </ul>

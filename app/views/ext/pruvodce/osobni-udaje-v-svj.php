@@ -68,7 +68,7 @@
   <li>doba uchování záznamů musí být zdůvodněna a zdokumentována; ve většině případů by měla stačit doba <strong>do 72 hodin</strong>, delší dobu musí správce jasně odůvodnit;</li>
   <li>monitorovaný prostor se označuje informační tabulkou umístěnou tak, aby se o kamerách člověk dozvěděl dřív, než vstoupí do záběru; tabulka uvádí mimo jiné správce a místo, kde lze získat podrobnější informace.</li>
 </ul>
-<p>Kdo o pořízení kamer ve Vašem společenství rozhoduje, hledejte ve stanovách. Podrobnosti tento článek neřeší – před pořízením kamer si metodiku úřadu projděte celou.</p>
+<p>Kdo o pořízení kamer ve Vašem společenství rozhoduje, hledejte ve stanovách. Celý postup je v článku <a href="<?= url('/pruvodce/kamery-v-bytovem-dome') ?>">Kamery ve společných prostorách domu</a>.</p>
 
 <h2>Jak s tím pomůže web domu</h2>
 <p>Web domu vede evidenci jednotek a vlastníků; jména a adresy vlastníků podle katastru vidí jen správci webu. Dokumenty a zápisy lze zpřístupnit jen přihlášeným obyvatelům. V administraci je vzor záznamů o činnostech zpracování sestavený podle toho, co Váš web eviduje, informace pro obyvatele a postup ke kamerovému systému – vzory si před schválením nechte zkontrolovat. Každý uživatel si své údaje stáhne ve svém účtu.</p>

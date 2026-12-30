@@ -28,7 +28,7 @@
 <ul>
   <li><strong>Zvýšit příspěvky včas a po krocích.</strong> Malé zvýšení na deset let se schvaluje snáz než mimořádná platba.</li>
   <li><strong>Rozdělit opravu na etapy,</strong> pokud tím celkově nezdraží.</li>
-  <li><strong>Úvěr.</strong> Smlouvu o úvěru včetně výše a podmínek předem schvaluje shromáždění (§ 1208 písm. f) bod 3).</li>
+  <li><strong>Úvěr.</strong> Smlouvu o úvěru včetně výše a podmínek předem schvaluje shromáždění (§ 1208 písm. f) bod 3). Ručení a výpočet splátky vysvětluje článek <a href="<?= url('/pruvodce/uver-na-opravu-domu') ?>">Úvěr na opravu domu</a>.</li>
   <li><strong>Dotace.</strong> Podmínky ověřte dřív, než podepíšete smlouvu s dodavatelem.</li>
 </ul>
 

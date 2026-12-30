@@ -1,6 +1,6 @@
 <h2>Kolik hlasů musí být přítomno</h2>
 <p>Hlasy na shromáždění se nepočítají podle počtu lidí, ale podle podílů. Každý vlastník má tolik hlasů, kolik odpovídá jeho podílu na společných částech domu (§ 1206 odst. 1). Majitel velkého bytu tak má víc hlasů než majitel garáže.</p>
-<p>Shromáždění se může usnášet, jen když jsou přítomni vlastníci, kteří mají dohromady <strong>většinu všech hlasů</strong> v domě (§ 1206 odst. 2). Nestačí tedy většina z těch, kdo přišli – rozhoduje podíl přítomných na celém domě. Proto se na začátku shromáždění sčítají podíly z prezenční listiny, včetně vlastníků zastoupených na plnou moc.</p>
+<p>Shromáždění se může usnášet, jen když jsou přítomni vlastníci, kteří mají dohromady <strong>většinu všech hlasů</strong> v domě (§ 1206 odst. 2). Nestačí tedy většina z těch, kdo přišli – rozhoduje podíl přítomných na celém domě. Proto se na začátku shromáždění sčítají podíly z prezenční listiny, včetně vlastníků zastoupených na <a href="<?= url('/pruvodce/plna-moc-na-shromazdeni') ?>">plnou moc</a>.</p>
 <p>Je-li shromáždění usnášeníschopné, rozhoduje většinou hlasů přítomných vlastníků, pokud stanovy nebo zákon nevyžadují víc (§ 1206 odst. 2).</p>
 
 <h2>Když se nesejde dost vlastníků</h2>

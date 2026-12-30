@@ -130,7 +130,7 @@ return [
     ], '', 'zdarma', '', ''],
     'search-dotazy' => ['Search Console: na jaké dotazy se web zobrazuje', 'Po několika týdnech od odeslání mapy stránek uvidíte, na co se web zobrazuje a na co na něj lidé klikají. Podle toho se doladí titulky, popisy a obsah stránek (například články průvodce).', [
         'Otevřete Google Search Console → Výkon → Výsledky hledání → Dotazy (nastavte posledních 28 dní).',
-        'Snímek obrazovky (bez osobních údajů) s dotazy, zobrazeními, kliknutími a průměrnou pozicí předejte vývoji jako podklad pro úpravy textů. Totéž můžete udělat v Bing Webmaster (Search Performance).',
+        'Vpravo nahoře zvolte Exportovat, stáhněte Excel nebo CSV a soubor předejte vývoji jako podklad pro články a úpravy textů. Totéž můžete udělat v Bing Webmaster (Search Performance).',
         'Tady klikněte na „Hotovo“. Stejný postup se vyplatí opakovat jednou za měsíc.',
     ], '', 'zdarma', '', ''],
     'ucetni-kredit' => ['Účetní: kredit služeb a DPH', 'Kredit služeb je navržený jako jednoúčelový poukaz: DPH se platí při dobití, čerpání (SMS, AI, kontrola katastru) se znovu nefakturuje. Než kredit zapnete pro placené služby, ať to potvrdí účetní.', [
