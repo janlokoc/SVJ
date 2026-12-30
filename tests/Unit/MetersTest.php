@@ -368,6 +368,14 @@ final class MetersTest extends TestCase
         $this->assertNull(meter_house_average([$ym => $itn], $ym, 'itn', $areas), 'indikátory topení se mezi byty nesrovnávají');
     }
 
+    /** 31. 12. 2026: srovnání s loňskem poslední den měsíce zmizelo. */
+    public function testMonthBackOnTheLastDay(): void
+    {
+        $this->assertSame('2025-11', meter_month_back(13, strtotime('2026-12-31 12:00')));
+        $this->assertSame('2026-02', meter_month_back(1, strtotime('2026-03-31 12:00')));
+        $this->assertSame('2026-12', meter_month_back(0, strtotime('2026-12-31 12:00')));
+    }
+
     public function testOverviewSeriesYearAgoAndHouseComparison(): void
     {
         $this->remember('meter_compare');

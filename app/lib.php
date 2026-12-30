@@ -1483,7 +1483,7 @@ function user(bool $reload = false): ?array
             $u = null;
             unset($_SESSION['prep']);
         }
-        if (!$u) {
+        if (!$u && isset($_SESSION['uid'])) {   // bez uid patří 'pv' přihlášení do konzole, tomu se nesmí nic smazat
             unset($_SESSION['uid'], $_SESSION['pv']);
         }
     }
