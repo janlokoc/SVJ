@@ -175,15 +175,14 @@ function opr_read_run(array $r, array $doc): ?string
     q('UPDATE opr_offer_docs SET state = ?, data = ?, note = ? WHERE id = ?', ['navrh', json_encode($data, JSON_UNESCAPED_UNICODE), '', $doc['id']]);
     return null;
 }
-/** Přečte čekající nabídky, dokud je čas. Vrací [přečteno, zbývá, chyby]. */
-function opr_read_waiting(array $r, int $seconds = RZD_TIME): array
+/** Přečte nejvýš $max čekajících nabídek. Vrací [přečteno, zbývá, chyby]. */
+function opr_read_waiting(array $r, int $max = RZD_PER_REQUEST): array
 {
-    $t = microtime(true);
     $n = 0;
     $err = [];
     $waiting = fn() => array_filter(opr_reads((int) $r['id']), fn($d) => $d['state'] === 'ceka');
     foreach ($waiting() as $d) {
-        if (microtime(true) - $t > $seconds) {
+        if ($max-- < 1) {
             break;
         }
         $e = opr_read_run($r, $d);
