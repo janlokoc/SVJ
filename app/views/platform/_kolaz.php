@@ -25,13 +25,22 @@ $kTiles = [
     'uredni-posta' => ['Úřední pošta', 'is-w', '<strong>Oznámení o zahájení řízení: nástavba sousedního domu</strong><span>Městský úřad Vzorov, stavební úřad</span><em>AI shrne dopis, web hlídá lhůtu</em>'],
     'jazyky' => ['Pět jazyků', '', '<strong>Dobrý den<br>Good day<br>Добрий день<br>Xin chào</strong>'],
     'hlasovani' => ['Hlasování per rollam', '', '<span>Pro</span>' . $kBar(78) . '<span>Proti</span>' . $kBar(14) . ''],
-    'ai' => ['AI napíše oznámení', 'is-w is-x is-dark', '<strong>„Zítra 8 až 12 nepoteče voda, vchod A.“</strong><span>Z jedné věty je hotová zpráva pro sousedy. Odešlete ji Vy.</span>'],
+    'smlouvy' => ['Smlouvy', 'is-w is-x', '<strong>Úklid společných prostor</strong><span>Poslední den pro výpověď 28. 2. 2027. Web připomene včas.</span>'],
     'cinnosti' => ['Úklid s QR kódem', '', '<strong>Schodiště, vchod&nbsp;A</strong><em class="uk-ok">Potvrzeno 8:42</em>'],
     'ucetnictvi' => ['Účetní deník', 'is-x2', '<b>125 z 125</b><span>plateb zařazeno jako podklad pro účetní</span>'],
 ];
+// AI v celém webu: z čeho vychází a co z toho výbor dostane. Jen to, co web opravdu umí (stránka /umela-inteligence).
+$kAi = isset($kAll['ai']) && function_exists('ai_configured') && ai_configured() ? [
+    ['Pár poznámek', 'oznámení, pozvánka i zápis'],
+    ['Fotka smlouvy', 'cena a výpovědní lhůta'],
+    ['Dopis z úřadu', 'shrnutí a termín odpovědi'],
+    ['Doklady za služby', 'podklad pro vyúčtování'],
+    ['Dotaz souseda', 'odpověď podle stanov domu'],
+    ['Zpráva pro dům', 'překlad pro cizince'],
+] : [];
 $kBig = array_intersect_key($kBig, $kAll);
 $kTiles = array_intersect_key($kTiles, $kAll);
-$kRest = array_diff_key($kAll, $kBig, $kTiles);
+$kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : []);
 ?>
 <section class="uv-sec uv-grey uk" id="funkce">
   <div class="uk-in">
@@ -44,6 +53,12 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles);
       </a>
       <?php endforeach ?>
     </div>
+    <?php if ($kAi): ?>
+    <a class="uk-ai" href="<?= url('/umela-inteligence') ?>">
+      <span class="uk-big-text"><strong>AI v celém webu</strong><b>Méně papírování po večerech</b><span>Zná dokumenty a termíny Vašeho domu. Návrhy schvalujete Vy.</span></span>
+      <span class="uk-ai-list"><?php foreach ($kAi as [$kFrom, $kTo]): ?><span><small><?= e($kFrom) ?></small><strong><?= e($kTo) ?></strong></span><?php endforeach ?></span>
+    </a>
+    <?php endif ?>
     <div class="uk-grid">
       <?php foreach ($kTiles as $kKey => [$kName, $kCls, $kBody]): ?>
       <a class="uk-tile <?= $kCls ?>" href="<?= $kLink($kKey) ?>"><h3><?= e($kName) ?></h3><div class="uk-body"><?= $kBody ?></div></a>

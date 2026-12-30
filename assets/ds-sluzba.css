@@ -262,6 +262,15 @@
 .uk-big-text > span { margin-top: .9rem; }
 .uk-phone { position: relative; min-height: 20rem; }
 .uk-phone img { position: absolute; top: 0; left: 50%; width: 100%; max-width: 270px; height: auto; transform: translateX(-50%); border: 7px solid var(--uv-device); border-bottom: 0; border-radius: 32px 32px 0 0; }
+.uk .uk-ai { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 1.5rem 3rem; align-items: center; margin-top: 1rem; padding: 2.5rem 2.25rem; border-radius: var(--radius-lg, 28px); background: var(--uv-card); color: var(--uv-on-black); }
+.uk-ai .uk-big-text { padding: 0; }
+.uk-ai .uk-big-text > strong { font-size: 1.0625rem; font-weight: 600; }
+.uk-ai .uk-big-text > b { margin-top: .35rem; font-size: clamp(1.625rem, 2.5vw, 2.125rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 600; text-wrap: balance; }
+.uk-ai .uk-big-text > span { color: var(--uv-on-black-muted); }
+.uk-ai-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.uk-ai-list > span { display: grid; align-content: start; gap: .25rem; padding-top: .8rem; border-top: 1px solid color-mix(in srgb, var(--uv-on-black) 26%, transparent); }
+.uk-ai-list small { font-size: .875rem; color: var(--uv-on-black-muted); }
+.uk-ai-list strong { font-size: 1.0625rem; line-height: 1.25; font-weight: 600; }
 .uk-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(11.5rem, auto); gap: 1rem; margin-top: 1rem; }
 .uk .uk-tile { display: flex; flex-direction: column; min-width: 0; padding: 1.25rem 1.25rem 1.15rem; border-radius: 22px; background: var(--surface); }
 .uk .uk-tile.is-w { grid-column: span 2; }
@@ -294,6 +303,9 @@
   .uk-bigs { gap: .75rem; margin-top: 2rem; }
   .uk .uk-big { display: block; min-height: 0; padding: 1.75rem 1.5rem 0; border-radius: 22px; }
   .uk-big-text { padding-bottom: 1.5rem; }
+  .uk .uk-ai { grid-template-columns: minmax(0, 1fr); margin-top: .75rem; padding: 1.75rem 1.5rem; border-radius: 22px; }
+  .uk-ai-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1rem; }
+  .uk-ai-list strong { font-size: 1rem; }
   .uk-phone { display: block; min-height: 0; height: 270px; }
   .uk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(9.5rem, auto); gap: .75rem; margin-top: .75rem; }
   .uk .uk-tile { padding: 1rem; border-radius: 18px; }
