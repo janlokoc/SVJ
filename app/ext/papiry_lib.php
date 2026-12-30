@@ -507,7 +507,7 @@ function pap_notes(array $x, array $f, ?string $today = null): array
     $today ??= date('Y-m-d');
     $n = [];
     if ($x['unsure']) {
-        $n[] = ['AI si není jistá: ' . implode(', ', $x['unsure']) . '.', true];
+        $n[] = ['AI si není jistá: ' . implode(', ', array_map(fn($u) => rtrim($u, '. '), $x['unsure'])) . '.', true];
     }
     if ($x['incomplete']) {
         $n[] = ['Vypadá to, že chybí stránky.', true];

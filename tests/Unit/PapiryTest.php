@@ -180,6 +180,13 @@ final class PapiryTest extends TestCase
         self::assertStringContainsString('RRRR-MM', pap_prompt(1));
     }
 
+    /** AI píše nejasné údaje i celou větou; web nepřidá druhou tečku. */
+    public function testUnsureNoteHasSingleFullStop(): void
+    {
+        $x = pap_clean(['kind' => 'smlouva', 'title' => 'Smlouva', 'unsure' => ['číslo smlouvy', 'Datum je nutné ověřit.']], 1);
+        self::assertSame('AI si není jistá: číslo smlouvy, Datum je nutné ověřit.', pap_notes($x, pap_form($x, self::TODAY), self::TODAY)[0][0]);
+    }
+
     /** Revize se spojí s evidencí; starší zpráva nepřepíše novější termín ani nepřidá staré závady. */
     public function testOlderRevisionDoesNotOverwriteNewer(): void
     {
