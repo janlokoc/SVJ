@@ -25,7 +25,7 @@ $route('GET', '/admin/vydaje/export', function () {
 
 $vydForm = function (int $id = 0) {
     $me = require_admin();
-    $v = $id ? (vyd_get($id) ?? not_found()) : ['needs_approval' => (int) is_accountant($me)] + vyd_blank();   // fakturu od účetní schvaluje výbor, pokud to účetní nezruší
+    $v = $id ? (vyd_get($id) ?? not_found()) : vyd_blank();
     if (!$id && ($rid = (int) ($_GET['oprava'] ?? 0)) && isset(vyd_repairs()[$rid])) {
         // Faktura k opravě: kategorie Opravy a dodavatel z opravy.
         $r = opr_get($rid);

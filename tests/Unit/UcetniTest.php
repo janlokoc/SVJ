@@ -275,6 +275,37 @@ final class UcetniTest extends TestCase
         }
     }
 
+    /** Účetní schválení výborem neobejde: ani odeslaným formulářem bez zaškrtnutí, ani přes stav zaplaceno. */
+    public function testAccountantInvoiceAlwaysNeedsApproval(): void
+    {
+        $by = ['id' => 0, 'name' => 'Účetní Zkušební', 'role' => 'ucetni'];
+        [$d] = vyd_validate(['supplier_name' => 'Zahrada Vzorová', 'number' => 'UC-2', 'issued_on' => date('Y-m-d'), 'due_on' => date('Y-m-d'), 'amount' => '500', 'category' => 'uklid', 'pay_account' => '19-2000145399/0800', 'status' => 'unpaid']);
+        $other = ['pay_account' => '2000145399/0800'];
+        $paid = ['status' => 'paid', 'paid_on' => date('Y-m-d')];
+        $state = fn(int $id) => vyd_get($id)['approval'];
+        $ids = [];
+        try {
+            [$ids[]] = vyd_save(['needs_approval' => 0] + $d, 0, $by);
+            $this->assertSame('pending', $state($ids[0]), 'nová faktura');
+            [$ids[]] = vyd_save(['needs_approval' => 0] + $d, 0);
+            $this->assertSame('', $state($ids[1]), 'výbor si schvalování volí sám');
+            vyd_save(['description' => 'Poznámka'] + $d, $ids[1], $by);
+            $this->assertSame('', $state($ids[1]), 'změna poznámky schválení nepotřebuje');
+            vyd_save($other + $d, $ids[1], $by);
+            $this->assertSame('pending', $state($ids[1]), 'jiný účet pro platbu');
+            q("UPDATE vyd_invoices SET approval = 'approved', approved_name = 'Výbor', status = 'paid', pay_account = ? WHERE id = ?", [$d['pay_account'], $ids[1]]);
+            vyd_save($other + $paid + $d, $ids[1], $by);
+            vyd_save($other + $d, $ids[1], $by);
+            $v = vyd_get($ids[1]);
+            $this->assertSame(['pending', ''], [$v['approval'], $v['approved_name']], 'vrácená mezi nezaplacené');
+            [$ids[], $err] = vyd_save($paid + $d, 0, $by);
+            $this->assertNull($err, 'dříve zaplacenou fakturu účetní zapíše');
+            $this->assertSame('', $state($ids[2]));
+        } finally {
+            array_map('vyd_delete', $ids);
+        }
+    }
+
     /** Migrace v22: databáze bez role ucetni ji po otevření zná a data zůstanou. */
     public function testOlderDatabaseAllowsRoleAfterUpgrade(): void
     {

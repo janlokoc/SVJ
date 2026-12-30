@@ -198,6 +198,15 @@ function vyd_save(array $d, int $id = 0, ?array $by = null, ?array $file = null)
         $approval = 'pending';
         $reset = true;
     }
+    // Faktury od účetní schvaluje výbor vždy: nová nezaplacená, změna peněz nebo příjemce, i když účetní zaplacenou vrátí mezi nezaplacené
+    // (jinak by šlo u zaplacené změnit účet a poslat ji do banky znovu). Dříve zaplacené faktury jen eviduje, peníze už odešly.
+    if (($by['role'] ?? '') === 'ucetni' && $approval !== 'pending') {
+        $changed = !$old || $old['status'] === 'paid' || abs((float) $old['amount'] - $d['amount']) > 0.004 || (int) $old['supplier_id'] !== (int) $d['supplier_id']
+            || (!(int) $d['supplier_id'] && (string) $old['supplier_name'] !== (string) $d['supplier_name']) || (string) $old['pay_account'] !== (string) ($d['pay_account'] ?? '');
+        $d['needs_approval'] = $d['status'] !== 'paid' && $changed ? 1 : 0;
+        $reset = $reset || ($d['needs_approval'] && $approval === 'approved');
+        $approval = $d['needs_approval'] ? '' : $approval;
+    }
     if (!empty($d['needs_approval']) && $approval === '') {
         $approval = 'pending';
     }
