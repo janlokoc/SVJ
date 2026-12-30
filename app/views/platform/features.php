@@ -55,6 +55,7 @@ $unique = [
           <header><h4><?= e($it['name']) ?></h4><span class="cat-ed cat-ed-<?= e($it['edition']) ?>"><?= e($it['edition_label']) ?></span></header>
           <p class="cat-problem"><strong>Bez webu:</strong> <?= e($it['problem']) ?></p>
           <p class="cat-gain"><strong>S webem:</strong> <?= e($it['gain']) ?></p>
+          <?php if ($cm = catalog_more($it)): ?><p class="cat-more"><a href="<?= url($cm[0]) ?>"><?= e($cm[1]) ?></a></p><?php endif ?>
           <footer><span class="muted">Pro: <?= e(implode(', ', array_map(fn($f) => mb_strtolower(CATALOG_FOR[$f]), $it['for']))) ?></span></footer>
         </article>
       <?php endforeach ?>

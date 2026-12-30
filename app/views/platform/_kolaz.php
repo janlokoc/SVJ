@@ -8,6 +8,8 @@ foreach (catalog() as $kItems) {
     foreach ($kItems as $kIt) { $kAll[$kIt['key']] = $kIt; }
 }
 $kLink = fn(string $key) => url('/funkce') . '#funkce-' . $key;
+// Dlaždice vedou rovnou na článek nebo celou stránku, když k funkci je; jinak na její popis v katalogu.
+$kOpen = fn(string $key) => ($m = catalog_more($kAll[$key])) ? url($m[0]) : $kLink($key);
 $kBig = [
     'preplatky' => ['Neplatíte za výtah moc?', 'Web porovná Vaše faktury se smlouvou a s loňskem. Servis výtahu i s cenami jiných budov. A připraví dopis dodavateli.', 'kolaz-preplatky.jpg', 'Hlídač přeplatků v telefonu: možná úspora 39 816 Kč ročně, servis výtahu patří k dražším'],
     'papiry' => ['Krabice papírů po minulém výboru?', 'Vyfotíte je telefonem. AI v nich najde smlouvy, pojištění, revize a termíny. Vy je potvrdíte a web je začne hlídat.', 'kolaz-papiry.jpg', 'Papíry domu v telefonu: z vyfocené smlouvy o úklidu web přečetl firmu, cenu a poslední den pro výpověď'],
@@ -59,7 +61,7 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha
     <h2><?= count($kAll) ?> funkcí na jednom webu</h2>
     <div class="uk-bigs">
       <?php foreach ($kBig as $kKey => [$kTitle, $kText, $kImg, $kAlt]): ?>
-      <a class="uk-big" href="<?= $kLink($kKey) ?>">
+      <a class="uk-big" href="<?= $kOpen($kKey) ?>">
         <span class="uk-big-text"><strong><?= e($kAll[$kKey]['name']) ?></strong><b><?= e($kTitle) ?></b><span><?= e($kText) ?></span></span>
         <span class="uk-phone"><?= $img($kImg, $kAlt) ?></span>
       </a>
@@ -73,7 +75,7 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha
     <?php endif ?>
     <div class="uk-grid">
       <?php foreach ($kTiles as $kKey => [$kName, $kCls, $kBody]): ?>
-      <a class="uk-tile <?= $kCls ?>" href="<?= $kLink($kKey) ?>"><h3><?= e($kName) ?></h3><div class="uk-body"><?= $kBody ?></div></a>
+      <a class="uk-tile <?= $kCls ?>" href="<?= $kOpen($kKey) ?>"><h3><?= e($kName) ?></h3><div class="uk-body"><?= $kBody ?></div></a>
       <?php endforeach ?>
     </div>
     <a class="uk-ai uk-safe" href="<?= url('/bezpecnost') ?>">
