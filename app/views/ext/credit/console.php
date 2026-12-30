@@ -15,7 +15,7 @@ $sum = ['h' => 0];
     </tbody></table>
     <?php endif ?>
     <div class="two-col">
-      <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="fix">
+      <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="fix"><input type="hidden" name="once" value="<?= e(bin2hex(random_bytes(16))) ?>">
         <h3>Ruční oprava</h3>
         <label>Dům <select name="tenant" required><option value="">Vyberte dům…</option><?php foreach ($names as $slug => $n): ?><option value="<?= e($slug) ?>"><?= e($n) ?> · <?= e($slug) ?> (<?= e(credit_money((int) ($balances[$slug]['h'] ?? 0))) ?>)</option><?php endforeach ?></select></label>
         <label>Částka v Kč <input type="text" name="amount" inputmode="decimal" required placeholder="např. 200, nebo -50 pro odečtení"></label>

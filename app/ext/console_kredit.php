@@ -10,7 +10,7 @@ if ($PATH === '/kredit') {
         $slug = post('tenant');
         if ($action === 'fix') {
             $czk = str_replace([' ', ','], ['', '.'], post('amount'));
-            $err = is_numeric($czk) ? credit_fix($slug, (int) round((float) $czk * 100), post('note'), $super['email']) : 'Zadejte částku v Kč (záporná = odečíst).';
+            $err = is_numeric($czk) ? credit_fix($slug, (int) round((float) $czk * 100), post('note'), $super['email'], post('once')) : 'Zadejte částku v Kč (záporná = odečíst).';
             if ($err === null) {
                 platform_log('Kredit služeb: oprava', $slug . ' ' . $czk . ' Kč · ' . post('note'));
             }
