@@ -28,10 +28,14 @@ return [
         ['new', 'Co nikam nepatří, třeba staré smlouvy a faktury, zůstane uložené jen pro výbor.'],
         ['new', 'U smlouvy zapíšete, zda je cena s DPH, a u servisu výtahů i jejich počet.'],
     ]],
-    ['version' => '2026.12.30.6', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Úřední pošta: zprávy z datové schránky s lhůtou', 'image' => ['help/posta-2-zprava.jpg', 'Úřední zpráva se shrnutím od AI a lhůtou k potvrzení.'], 'items' => [
+    ['version' => '2026.12.30.7', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Úřední pošta: zprávy z datové schránky s lhůtou', 'image' => ['help/posta-2-zprava.jpg', 'Úřední zpráva se shrnutím od AI a lhůtou k potvrzení.'], 'items' => [
         ['new', 'Zprávu z datové schránky nebo vyfocený dopis od úřadu nahrajete na web a uvidí ji celý výbor. Odesílatele, den doručení a přílohy web ze zprávy přečte sám.'],
         ['new', 'AI zprávu shrne, napíše, co udělat, a najde lhůtu. Platí se z kreditu služeb.'],
         ['new', 'Potvrzenou lhůtu web hlídá a připomene ji e-mailem tři dny a den předem.'],
+    ]],
+    ['version' => '2026.12.30.6', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Je vidět, že web pracuje', 'image' => ['novinky/cekani.jpg', 'Dům s rozsvícenými okny a nápisem Odesílám, dokud web neodpoví.'], 'items' => [
+        ['new', 'Když web na něco čeká, ukáže dům, ve kterém se rozsvěcují a zhasínají byty. Stejně to vypadá na počítači, v telefonu i v aplikaci.'],
+        ['fix', 'U pomalého odeslání zůstává vidět, že se pracuje, dokud web neodpoví. Dřív to po 12 sekundách zmizelo.'],
     ]],
     ['version' => '2026.12.30.5', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Spolehlivější čtení dokladů pomocí AI', 'items' => [
         ['fix', 'Podklady k vyúčtování a nabídky k opravě čte AI po jednom a stránka pokračuje sama. Dřív mohlo nahrání víc souborů naráz skončit chybou.'],

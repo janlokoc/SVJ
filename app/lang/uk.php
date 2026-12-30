@@ -1923,4 +1923,8 @@ return [
     'Zmocněnec je zapsaný. Teď plnou moc vytiskněte, podepište a nahrajte.' => 'Довірену особу записано. Тепер роздрукуйте довіреність, підпишіть і завантажте.',
     'O tomto návrhu se teď nehlasuje – hlasování ještě nezačalo, nebo už skončilo.' => 'За цю пропозицію зараз не голосують – голосування ще не почалося або вже закінчилося.',
     'Za tuto jednotku teď hlasovat nemůžete. Obraťte se prosím na výbor u prezence.' => 'Зараз ви не можете голосувати за цю квартиру. Зверніться, будь ласка, до комітету під час реєстрації.',
+    'Odesílám…' => 'Надсилаємо…',
+    'Zpracovávám…' => 'Обробляємо…',
+    'Načítám…' => 'Завантажуємо…',
+    'Ještě chvilku, stále na tom pracujeme…' => 'Ще хвилинку, ми все ще працюємо над цим…',
 ];

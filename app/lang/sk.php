@@ -1923,4 +1923,8 @@ return [
     'Zmocněnec je zapsaný. Teď plnou moc vytiskněte, podepište a nahrajte.' => 'Splnomocnenec je zapísaný. Teraz plnú moc vytlačte, podpíšte a nahrajte.',
     'O tomto návrhu se teď nehlasuje – hlasování ještě nezačalo, nebo už skončilo.' => 'O tomto návrhu sa teraz nehlasuje – hlasovanie sa ešte nezačalo alebo už skončilo.',
     'Za tuto jednotku teď hlasovat nemůžete. Obraťte se prosím na výbor u prezence.' => 'Za túto jednotku teraz hlasovať nemôžete. Obráťte sa prosím na výbor pri prezencii.',
+    'Odesílám…' => 'Odosielam…',
+    'Zpracovávám…' => 'Spracúvam…',
+    'Načítám…' => 'Načítavam…',
+    'Ještě chvilku, stále na tom pracujeme…' => 'Ešte chvíľku, stále na tom pracujeme…',
 ];

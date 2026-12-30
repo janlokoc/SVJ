@@ -984,6 +984,11 @@ function look_visitor(): string
     $v = (string) ($_COOKIE['svj_look'] ?? '');
     return isset(LOOKS[$v]) && plan_has('sablony') ? $v : site_look_used();
 }
+/** Posílá odpověď soubor ke stažení? (hlavičky odpovědi) Prohlížeč pak zůstane na stránce a čekání musí skončit samo. */
+function sends_attachment(array $headers): bool
+{
+    return (bool) preg_grep('~^Content-Disposition:\s*attachment~i', $headers);
+}
 function theme(): string
 {
     $t = (string) ($_COOKIE['svj_theme'] ?? '');

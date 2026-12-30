@@ -1923,4 +1923,8 @@ return [
     'Zmocněnec je zapsaný. Teď plnou moc vytiskněte, podepište a nahrajte.' => 'The representative has been saved. Now print the power of attorney, sign it and upload it.',
     'O tomto návrhu se teď nehlasuje – hlasování ještě nezačalo, nebo už skončilo.' => 'This proposal is not being voted on now – voting has not started yet or has already ended.',
     'Za tuto jednotku teď hlasovat nemůžete. Obraťte se prosím na výbor u prezence.' => 'You cannot vote for this unit now. Please contact the committee at the registration desk.',
+    'Odesílám…' => 'Sending…',
+    'Zpracovávám…' => 'Processing…',
+    'Načítám…' => 'Loading…',
+    'Ještě chvilku, stále na tom pracujeme…' => 'Just a moment, we are still working on it…',
 ];
