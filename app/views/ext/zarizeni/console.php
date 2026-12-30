@@ -26,7 +26,7 @@ $list = $showParked ? $parked : ($showDone ? array_filter($items, fn($t) => !$t[
       <?php if ($t['stage'] !== ''): ?><span class="tag">funkce: <?= e($stageLabel[$t['stage']] ?? $t['stage']) ?></span><?php endif ?>
     </summary>
     <p><?= e($t['why']) ?> <span class="muted">Náklady: <?= e($t['cost']) ?>.</span></p>
-    <?php if ($t['missing'] !== ''): ?><p class="st-problem"><?= e($t['missing']) ?><?= $t['key'] === 'sms' ? ' <a href="' . e(url('/sms')) . '">Otevřít SMS</a>' : '' ?><?= $t['key'] === 'podklad-ucetni' ? ' <a href="' . e(url('/podklad-ucetni')) . '">Otevřít podklad</a>' : '' ?><?= $t['key'] === 'smlouva-ai' ? ' <a href="' . e(url('/nastaveni/smlouva-ai')) . '">Otevřít oznámení</a>' : '' ?></p><?php endif ?>
+    <?php if ($t['missing'] !== ''): ?><p class="st-problem"><?= e($t['missing']) ?><?= $t['key'] === 'sms' ? ' <a href="' . e(url('/sms')) . '">Otevřít SMS</a>' : '' ?><?= $t['key'] === 'podklad-ucetni' ? ' <a href="' . e(url('/podklad-ucetni')) . '">Otevřít podklad</a>' : '' ?><?= $t['key'] === 'smlouva-ai' ? ' <a href="' . e(url('/nastaveni/smlouva-ai')) . '">Otevřít oznámení</a>' : '' ?><?= $t['key'] === 'zkouska-zaloh' ? ' <a href="' . e(url('/zalohy')) . '">Otevřít kontrolu záloh</a>' : '' ?></p><?php endif ?>
     <ol class="zar-steps"><?php foreach ($t['steps'] as $s): ?><li><?= e($s) ?></li><?php endforeach ?></ol>
     <?php if ($t['callback'] !== ''): ?><p>Návratová adresa: <code><?= e(rtrim(platform_url('/'), '/') . $t['callback']) ?></code></p><?php endif ?>
     <?php if ($t['config'] !== ''): ?><p>Řádek do <code>storage/config.php</code> (místo … Vaše údaje):</p><pre class="zar-config"><?= e($t['config']) ?></pre><?php endif ?>

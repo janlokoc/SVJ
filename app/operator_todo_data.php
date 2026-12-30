@@ -22,6 +22,12 @@ return [
         'Když některým domům nedorazí, stránka je vypíše. Opravte adresu správce a klikněte na „Poslat zbývajícím“.',
         'Za 30 dní se smlouva doplní a AI se domům v Premium zapne sama. Nic dalšího dělat nemusíte.',
     ], '', 'zdarma', '', ''],
+    'zkouska-zaloh' => ['Vyzkoušet zálohu hostingu', 'Hosting zálohuje web každou noc. Než se na jeho zálohy spolehneme, web ověří, že je v nich všechno a že se databáze dají otevřít.', [
+        'V klientské sekci hostingu otevřete Domény a hosting, u domény spolecnyweb.cz záložku Zálohy.',
+        'Vyberte typ WWW prezentace a poslední zálohu a připojte ji. Zůstane připojená hodinu.',
+        'V konzoli otevřete Provoz → Kontrola záloh a klikněte na „Zkontrolovat“.',
+        'Když stránka napíše, že je záloha v pořádku, je hotovo.',
+    ], '', 'zdarma', '', ''],
     'kompas' => ['Kompas: zapnout a rozeslat pozvánku', 'Vedlejší projekt – trénink na přijímačky (rodič a děti) na skryté adrese /kompas. Dokud ho nezapnete, jeho adresy odpovídají „stránka nenalezena“ a nikdo se nezaregistruje.', [
         'V konzoli otevřete Vedlejší projekty → Kompas.',
         'Klikněte na „Zapnout a vytvořit odkaz s pozvánkou“. Stránka ukáže odkaz – jen přes něj se dá založit účet rodiče.',
