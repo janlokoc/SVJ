@@ -513,5 +513,15 @@
       "Předloha revize předvyplnila text a s nedoplněným místem ji web nepustil. Hotové PDF jde poslat i bez textu z webu."
     ],
     "note": "Místo České pošty odpovídá místní server ve tvaru odpovědí jejího zkušebního prostředí. Skutečný tisk, doručení a účet u pošty tím ověřené nejsou. Stav doručení vrací stejný místní server ve tvaru veřejné služby pošty, na skutečném dopise ověřený není. Odkaz na sledování zásilky vede na web pošty, běh ho neotevírá."
+  },
+  "uredni-posta": {
+    "date": "2026-12-30",
+    "checks": 9,
+    "steps": [
+      "Ze souboru .zfo web sám přečetl odesílatele, předmět, číslo jednací, den doručení a vyjmul přílohu.",
+      "AI našla lhůtu 10 dnů, web k ní dopočítal datum od doručení a začal ji hlídat až po potvrzení.",
+      "Stejná zpráva se podruhé nezaložila a vyřízená se přesunula mezi Vyřízené."
+    ],
+    "note": "Běh pracuje se smyšlenou zprávou, kterou si sám podepsal ve stejném formátu, jaký popisuje dokumentace datových schránek; se skutečnou zprávou ze schránky vyzkoušené to není. Názvy tlačítek v datové schránce ověřené nejsou. Čtení se zkouší s náhradní službou AI, která vrací připravenou odpověď."
   }
 }

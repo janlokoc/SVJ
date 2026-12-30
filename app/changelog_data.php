@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.30.6', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Úřední pošta: zprávy z datové schránky s lhůtou', 'image' => ['help/posta-2-zprava.jpg', 'Úřední zpráva se shrnutím od AI a lhůtou k potvrzení.'], 'items' => [
+        ['new', 'Zprávu z datové schránky nebo vyfocený dopis od úřadu nahrajete na web a uvidí ji celý výbor. Odesílatele, den doručení a přílohy web ze zprávy přečte sám.'],
+        ['new', 'AI zprávu shrne, napíše, co udělat, a najde lhůtu. Platí se z kreditu služeb.'],
+        ['new', 'Potvrzenou lhůtu web hlídá a připomene ji e-mailem tři dny a den předem.'],
+    ]],
     ['version' => '2026.12.30.5', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Spolehlivější čtení dokladů pomocí AI', 'items' => [
         ['fix', 'Podklady k vyúčtování a nabídky k opravě čte AI po jednom a stránka pokračuje sama. Dřív mohlo nahrání víc souborů naráz skončit chybou.'],
         ['fix', 'Stočné z faktury se přiřadí ke studené vodě. Když web službu nepozná, řekne to přímo u částky.'],

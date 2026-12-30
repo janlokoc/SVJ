@@ -22,9 +22,9 @@ const UPO_WATCH_DAYS = 30;
 const UPO_REMIND_DAYS = [3, 1];
 const UPO_ZFO_MAX = 30 * 1024 * 1024;
 const UPO_MAX_FILES = 20;
-/** Kolik souborů a bajtů dostane AI najednou (víc by se do jednoho dotazu nevešlo). */
-const UPO_AI_FILES = 6;
-const UPO_AI_BYTES = 16 * 1024 * 1024;
+/** Kolik souborů a bajtů dostane AI najednou. Víc by čtení protáhlo a hosting dlouhý požadavek utne; vynechané soubory stránka vyjmenuje. */
+const UPO_AI_FILES = 4;
+const UPO_AI_BYTES = 12 * 1024 * 1024;
 const UPO_AI_TEXT = 30000;
 const UPO_UNITS = ['d' => ['den', 'dny', 'dnů'], 'pd' => ['pracovní den', 'pracovní dny', 'pracovních dnů'], 't' => ['týden', 'týdny', 'týdnů'], 'm' => ['měsíc', 'měsíce', 'měsíců']];
 
@@ -226,7 +226,7 @@ function upo_file_add(int $msgId, string $orig, string $data): ?string
             return 'Soubor se nepodařilo uložit.';
         }
     } else {
-        $f = $ext === 'webp' ? rzd_file_store($orig, $data) : store_file_data($orig, $data);
+        $f = in_array($ext, ['webp', 'csv'], true) ? rzd_file_store($orig, $data) : store_file_data($orig, $data);
         if (is_string($f)) {
             return $f;
         }
@@ -347,7 +347,7 @@ function upo_ai_input(array $files): array
         if ($ext === 'zfo') {
             continue;   // přílohy z ní jsou v seznamu zvlášť
         }
-        $text = is_file($path) ? doc_text_extract($path, $ext) : '';
+        $text = in_array($ext, ['csv', 'xlsx'], true) ? (string) (rzd_file_input((string) $f['filename'])['text'] ?? '') : (is_file($path) ? doc_text_extract($path, $ext) : '');
         if (isset(RZD_TYPES[$ext]) && $ext !== 'xlsx' && $ext !== 'csv') {
             $size = is_file($path) ? (int) filesize($path) : 0;
             if (!$size || $size > RZD_MAX_BYTES || $bytes + $size > UPO_AI_BYTES || count($out['attach']) >= UPO_AI_FILES) {
@@ -414,14 +414,14 @@ function upo_ai_read(int $id): ?string
     if (!$m) {
         return 'Zpráva neexistuje.';
     }
-    if (!rzd_on()) {
+    if (!setting_on('ai_docread', true)) {   // zda AI běží a má kredit, řekne aif_call()
         return 'Čtení dokumentů pomocí AI je na tomto webu vypnuté.';
     }
     $in = upo_ai_input(upo_files($id));
     if (!$in['attach'] && $in['text'] === '') {
         return 'Zpráva nemá přílohu, kterou by AI uměla přečíst (PDF, fotka, Word nebo tabulka do 8 MB).';
     }
-    $r = aif_call(UPO_SYSTEM, upo_prompt($m) . $in['text'], 2500, 'Úřední pošta: ' . mb_substr($m['subject'], 0, 80), $in['attach']);
+    $r = aif_call(UPO_SYSTEM, upo_prompt($m) . $in['text'], 1800, 'Úřední pošta: ' . mb_substr($m['subject'], 0, 80), $in['attach']);
     if (isset($r['error'])) {
         return $r['error'];
     }

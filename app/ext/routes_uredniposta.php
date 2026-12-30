@@ -4,20 +4,20 @@ declare(strict_types=1);
 // Úřední pošta (app/ext/uredniposta_lib.php). Edici hlídá PLAN_FEATURES['uredni-posta']; kontrolní komise jen čte (POST odmítne require_admin).
 
 /** Přečte zprávu pomocí AI a řekne, jak to dopadlo. */
-$upoRead = function (int $id, string $warn = ''): void {
+$upoRead = function (int $id): void {
     if ($e = upo_ai_read($id)) {
-        flash(trim('Zpráva je uložená. ' . $e . ' ' . $warn), 'error');
+        flash('Zpráva je uložená. ' . $e, 'error');
         return;
     }
     audit('Úřední pošta: přečteno pomocí AI', '#' . $id);
-    flash(trim((upo_get($id)['ai']['deadlines'] ? 'Zpráva je přečtená. Zkontrolujte lhůtu a potvrďte, že ji má web hlídat.' : 'Zpráva je přečtená, AI v ní žádnou lhůtu nenašla. Zkontrolujte to v příloze.') . ' ' . $warn));
+    flash(upo_get($id)['ai']['deadlines'] ? 'Zpráva je přečtená. Zkontrolujte lhůtu a potvrďte, že ji má web hlídat.' : 'Zpráva je přečtená, AI v ní žádnou lhůtu nenašla. Zkontrolujte to v příloze.');
 };
 
 $route('GET', '/admin/uredni-posta', function () {
     require_admin();
     render('ext/uredniposta/list', ['title' => 'Úřední pošta', 'open' => upo_list('open'), 'done' => upo_list('done'), 'today' => date('Y-m-d')]);
 });
-$route('POST', '/admin/uredni-posta', function () use ($upoRead) {
+$route('POST', '/admin/uredni-posta', function () {
     $u = require_admin();
     $files = [];
     foreach (uploaded_list('soubor') as $f) {
@@ -39,8 +39,10 @@ $route('POST', '/admin/uredni-posta', function () use ($upoRead) {
     }
     audit('Úřední pošta: nahrána zpráva', '#' . $r['id']);
     $warn = implode(' ', $r['warn']);
+    // Čtení jde až z další stránky samostatným požadavkem: hosting dlouhý požadavek utne a zpráva musí zůstat uložená.
     if (post('ai') === '1' && rzd_on() && !aif_demo() && ai_has_budget()) {
-        $upoRead($r['id'], $warn);
+        $warn === '' || flash($warn, 'error');
+        redirect($to . '?cteni=1');
     } else {
         flash(trim('Zpráva je uložená. Zapište, do kdy na ni odpovědět. ' . $warn));
     }

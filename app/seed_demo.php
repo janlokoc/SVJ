@@ -355,6 +355,9 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
         }
     }
 
+    if (function_exists('upo_ready')) {
+        seed_demo_posta($pdo, $today, $ins);
+    }
     // Fond oprav a plán oprav na dalších 10 let.
     if (function_exists('modf_ready')) {
         modf_ready($pdo);
@@ -407,6 +410,21 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
         $doc('odecty-vody.pdf', ['kind' => 'odecty', 'rows' => array_map(fn($n, $i) => [$n, ['odecet-sv' => (float) (22 + ($i * 7) % 31), 'odecet-tv' => (float) (11 + ($i * 5) % 17)]], $names, array_keys($names))]);
         $pdo->prepare('INSERT INTO rzu_calc (settlement_id, data, updated_at, generated_at) VALUES (?,?,?,?)')->execute([$sid, json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), $today . ' 09:00:00', '']);
     }
+}
+
+/** Úřední pošta: jedna přečtená zpráva se lhůtou k potvrzení a jedna vyřízená. Na ukázce se AI nevolá, shrnutí je proto připravené. */
+function seed_demo_posta(PDO $pdo, string $today, callable $ins): void
+{
+    upo_ready($pdo);
+    $day = fn(string $shift) => date('Y-m-d', strtotime($today . ' ' . $shift));
+    $ai = upo_ai_clean(['summary' => 'Stavební úřad oznamuje sousedovi z vedlejšího domu zahájení řízení o nástavbě a posílá ho i Vašemu společenství jako účastníkovi. Chce vědět, jestli máte námitky.',
+        'steps' => ['Nahlédněte do dokumentace stavby na úřadu.', 'Rozhodněte ve výboru, zda podáte námitky.', 'Námitky pošlete písemně ze schránky společenství.'], 'risk' => 'K námitkám podaným po lhůtě úřad nepřihlédne.',
+        'deadlines' => [['what' => 'Podat námitky proti nástavbě', 'count' => 10, 'unit' => 'd', 'from' => 'doruceni', 'quote' => 'Námitky lze uplatnit do 10 dnů ode dne doručení tohoto oznámení.']]], 'Námitky lze uplatnit do 10 dnů ode dne doručení tohoto oznámení.');
+    $m = ['ds_id' => '', 'arrived_on' => $day('-5 days'), 'deadline' => '', 'deadline_what' => '', 'note' => '', 'reminded' => '', 'created_by' => 'Výbor', 'done_at' => '', 'done_by' => ''];
+    $ins('upo_msgs', ['subject' => 'Oznámení o zahájení řízení: nástavba sousedního domu', 'sender' => 'Městský úřad Vzorov, stavební úřad', 'ref_no' => 'MUV/1024/SU', 'delivered_on' => $day('-3 days'), 'status' => 'open',
+        'ai' => json_encode($ai + ['skipped' => []], JSON_UNESCAPED_UNICODE), 'created_at' => $day('-3 days') . ' 18:00:00'] + $m);
+    $ins('upo_msgs', ['subject' => 'Výzva k doplnění údajů v rejstříku', 'sender' => 'Krajský soud Vzorov', 'ref_no' => 'S 100/RV', 'delivered_on' => $day('-70 days'), 'status' => 'done', 'deadline' => $day('-40 days'), 'deadline_what' => 'Doplnit zápis ze shromáždění',
+        'ai' => '', 'note' => 'Zápis ze shromáždění odeslán soudu.', 'created_at' => $day('-69 days') . ' 10:00:00', 'done_at' => $day('-50 days') . ' 10:00:00', 'done_by' => 'Výbor'] + $m);
 }
 
 /** Velká oprava ve stavu poptávky: tři nabídky přečtené pomocí AI a jejich srovnání. Na ukázce se AI nevolá, výsledek je proto připravený. */

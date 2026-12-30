@@ -301,6 +301,40 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(+sql('SELECT COUNT(*) FROM modf_settlement_items') === n0, 'nezveřejněné vyúčtování jde smazat i s PDF');
     };
 
+    // ---------- Úřední pošta ----------
+    // Samostatná funkce (OVERIT_ONLY=uredni-posta); nahrané zprávy na konci smaže.
+    const overitPostu = async () => {
+      begin('uredni-posta', 'Běh pracuje se smyšlenou zprávou, kterou si sám podepsal ve stejném formátu, jaký popisuje dokumentace datových schránek; se skutečnou zprávou ze schránky vyzkoušené to není. Názvy tlačítek v datové schránce ověřené nejsou. Čtení se zkouší s náhradní službou AI, která vrací připravenou odpověď.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+      const cz = (iso) => iso.split('-').reverse().map(Number).join('. ');
+      const quote = 'Námitky lze uplatnit do 10 dnů ode dne doručení tohoto oznámení.'; const priloha = Buffer.from(`Oznámení o zahájení řízení o nástavbě sousedního domu.\n${quote}\nK pozdějším námitkám úřad nepřihlédne.\n`);
+      const xml = `<?xml version="1.0" encoding="UTF-8"?><q:MessageDownloadResponse xmlns:q="http://isds.czechpoint.cz/v20/message"><q:dmReturnedMessage><p:dmDm xmlns:p="http://isds.czechpoint.cz/v20"><p:dmID>1234567</p:dmID><p:dmSender>Městský úřad Vzorov</p:dmSender><p:dmAnnotation>Oznámení o zahájení řízení</p:dmAnnotation><p:dmSenderRefNumber>MUV/77</p:dmSenderRefNumber><p:dmFiles><p:dmFile dmMimeType="text/csv" dmFileMetaType="main" dmFileDescr="oznameni.csv"><p:dmEncodedContent>${priloha.toString('base64')}</p:dmEncodedContent></p:dmFile></p:dmFiles></p:dmDm><q:dmDeliveryTime>${day(-3)}T09:00:00.000+01:00</q:dmDeliveryTime><q:dmAcceptanceTime>${day(-2)}T10:00:00.000+01:00</q:dmAcceptanceTime></q:dmReturnedMessage></q:MessageDownloadResponse>`;
+      const f = (n) => path.join(STORE, n); fs.writeFileSync(f('zprava.xml'), xml);
+      execFileSync('openssl', ['cms', '-sign', '-binary', '-nodetach', '-in', f('zprava.xml'), '-signer', f('tls.crt'), '-inkey', f('tls.key'), '-outform', 'DER', '-out', f('zprava.zfo')], { stdio: 'ignore' });
+      const aiSrv = http.createServer((req, res) => { req.resume(); req.on('end', () => { const d = { sender: 'Městský úřad Vzorov', subject: 'Nástavba sousedního domu', ref_no: 'MUV/77', summary: 'Stavební úřad oznamuje řízení o nástavbě sousedního domu a ptá se, jestli má společenství námitky.', steps: ['Nahlédněte do dokumentace stavby na úřadu.', 'Rozhodněte ve výboru, zda podáte námitky.'], risk: 'K pozdějším námitkám úřad nepřihlédne.', deadlines: [{ what: 'Podat námitky', date: '', count: 10, unit: 'd', from: 'doruceni', quote }] };
+        res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify(d) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 900, output_tokens: 200 } })); }); });
+      await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
+      await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '20'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
+      await admin.goto(T + '/admin/uredni-posta'); await admin.waitForTimeout(600); await shot(admin.locator('#nova'), 'posta-1-nahrat.jpg', 620);
+      await admin.setInputFiles('#nova [type=file]', { name: 'zprava.zfo', mimeType: 'application/octet-stream', buffer: fs.readFileSync(f('zprava.zfo')) }); await admin.click('#nova button[type=submit]');
+      await admin.waitForSelector('text=Hlídat tento termín'); const id = sql('SELECT MAX(id) FROM upo_msgs'); const U = T + '/admin/uredni-posta/' + id; const t = await text(admin);
+      check(t.includes('Oznámení o zahájení řízení') && t.includes('Městský úřad Vzorov') && t.includes('MUV/77') && t.includes('doručeno ' + cz(day(-2))) && t.includes('oznameni.csv'), 'ze souboru zfo web přečetl odesílatele, číslo jednací, den doručení a přílohu: ' + t.slice(0, 300));
+      step('Ze souboru .zfo web sám přečetl odesílatele, předmět, číslo jednací, den doručení a vyjmul přílohu.');
+      check(await admin.inputValue('[name=deadline] >> nth=0') === day(8) && t.includes(quote) && !t.includes('ve zprávě nenašel'), 'lhůta 10 dnů od doručení s ověřenou citací: ' + await admin.inputValue('[name=deadline] >> nth=0'));
+      check(sql(`SELECT deadline FROM upo_msgs WHERE id = ${id}`) === '', 'bez potvrzení se termín nehlídá');
+      await admin.goto(U); await admin.waitForTimeout(900); await shot(admin.locator('main'), 'posta-2-zprava.jpg', 820);
+      await go('button:has-text("Hlídat tento termín")'); check(sql(`SELECT deadline FROM upo_msgs WHERE id = ${id}`) === day(8), 'potvrzený termín: ' + await fl());
+      step('AI našla lhůtu 10 dnů, web k ní dopočítal datum od doručení a začal ji hlídat až po potvrzení.');
+      await admin.goto(T + '/admin/uredni-posta'); check((await text(admin)).includes('Odpovědět do ' + cz(day(8))), 'termín je v seznamu');
+      await admin.setInputFiles('#nova [type=file]', { name: 'znovu.zfo', mimeType: 'application/octet-stream', buffer: fs.readFileSync(f('zprava.zfo')) }); await go('#nova button[type=submit]'); check((await fl()).includes('už tu máte') && sql('SELECT MAX(id) FROM upo_msgs') === id, 'stejná zpráva se nezaloží dvakrát');
+      await go('button:has-text("Označit jako vyřízené")'); check((await text(admin)).includes('Vyřízené (') && sql(`SELECT status FROM upo_msgs WHERE id = ${id}`) === 'done', 'vyřízená zpráva se přesunula');
+      step('Stejná zpráva se podruhé nezaložila a vyřízená se přesunula mezi Vyřízené.');
+      await owner.goto(U); check(!(await text(owner, 'body')).includes('Městský úřad Vzorov'), 'obyvatel bez správy zprávu nevidí');
+      await admin.goto(U); await admin.locator('details:has([name=note])').evaluate((d) => { d.open = true; }); await go('button:has-text("Smazat zprávu")'); check(sql(`SELECT COUNT(*) FROM upo_files WHERE msg_id = ${id}`) === '0', 'smazaná zpráva i soubory');
+      aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; writeConfig();
+    };
+
     // ---------- Velká oprava ----------
     // Samostatná funkce (OVERIT_ONLY=velka-oprava); založenou opravu, shromáždění a aktualitu na konci smaže.
     const overitOpravu = async () => {
@@ -598,7 +632,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
+      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'uredni-posta': overitPostu, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -1849,7 +1883,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     }
 
     await overitVypocet();
-    await overitOpravu();
+    await overitPostu(); await overitOpravu();
     await overitDopisy();
     await overitZastoupeni();
     // ---------- Vyúčtování služeb ----------

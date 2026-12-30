@@ -5,6 +5,7 @@ $post = url('/admin/uredni-posta/' . (int) $m['id']);
 $a = $m['ai'];
 $late = $open && $m['deadline'] !== '' && $m['deadline'] < $today;
 $note = ai_budget_note('AI zprávu shrne, napíše, co má výbor udělat, a najde lhůtu pro odpověď.');
+$auto = isset($_GET['cteni']) && !$a && !$ro;   // hned po nahrání si stránka o čtení řekne sama (assets/app.js)
 $fiction = $m['delivered_on'] === '' ? upo_fiction($m['arrived_on']) : ''; ?>
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/admin/uredni-posta') ?>">← Úřední pošta</a></p>
@@ -23,7 +24,7 @@ $fiction = $m['delivered_on'] === '' ? upo_fiction($m['arrived_on']) : ''; ?>
       <?php foreach ($proposals as $i => $p): ?>
       <form method="post" action="<?= $post ?>" class="form stav-item"><?= csrf_field() ?><input type="hidden" name="action" value="watch"><input type="hidden" name="what" value="<?= e($p['what']) ?>">
         <h3><?= e($p['what'] !== '' ? $p['what'] : 'Lhůta ze zprávy') ?></h3>
-        <?php if ($p['quote'] !== ''): ?><blockquote><?= e($p['quote']) ?></blockquote><?php endif ?>
+        <?php if ($p['quote'] !== ''): ?><p>Ve zprávě stojí: „<?= e(trim($p['quote'], '„“"')) ?>“</p><?php endif ?>
         <?php if ($p['found'] === false): ?><p class="is-neg">Tuto větu web ve zprávě nenašel. Lhůtu ověřte v příloze.</p><?php elseif ($p['found'] === null): ?><p class="hint">Zpráva je naskenovaná, citaci web ověřit neumí. Porovnejte ji s přílohou.</p><?php endif ?>
         <div class="form-row form-row-top"><label>Odpovědět do <input type="date" name="deadline" required value="<?= e($p['due']) ?>"><small><?= e(mb_strtoupper(mb_substr($p['how'], 0, 1)) . mb_substr($p['how'], 1)) ?>.</small></label></div>
         <div class="actions"><button class="btn<?= $i ? ' btn-ghost' : '' ?>" type="submit">Hlídat tento termín</button></div>
@@ -47,10 +48,11 @@ $fiction = $m['delivered_on'] === '' ? upo_fiction($m['arrived_on']) : ''; ?>
       <?php if (!empty($a['skipped'])): ?><p class="is-neg">AI nečetla: <?= e(implode(', ', $a['skipped'])) ?>.</p><?php endif ?>
       <p class="hint"><span class="ai-label">AI</span> Shrnutí se může mýlit a nenahrazuje právníka. Rozhoduje text v příloze.</p>
     <?php else: ?>
-      <p class="muted">Zprávu zatím AI nečetla. Přečtěte si přílohu.</p>
+      <?php if ($auto): ?><p class="callout" role="status">AI zprávu čte. Nechte prosím stránku otevřenou, trvá to obvykle několik sekund.</p>
+      <?php else: ?><p class="muted">Zprávu zatím AI nečetla. Přečtěte si přílohu.</p><?php endif ?>
       <?= $note ?>
     <?php endif ?>
-    <?php if (!$ro && $note === '' && rzd_on() && !aif_demo()): ?><form method="post" action="<?= $post ?>"><?= csrf_field() ?><input type="hidden" name="action" value="read">
+    <?php if (!$ro && $note === '' && rzd_on() && !aif_demo()): ?><form method="post" action="<?= $post ?>"<?= $auto ? ' data-autoread' : '' ?>><?= csrf_field() ?><input type="hidden" name="action" value="read">
       <div class="actions"><button class="btn btn-small btn-ghost" type="submit"><?= $a ? 'Přečíst znovu' : 'Přečíst pomocí AI' ?></button></div>
       <?php if (!$a && shop_shown()): ?><p class="hint">Platí se z kreditu služeb podle počtu stran.</p><?php endif ?></form><?php endif ?>
     <?php if ($files): ?><h3>Soubory</h3>
@@ -61,7 +63,7 @@ $fiction = $m['delivered_on'] === '' ? upo_fiction($m['arrived_on']) : ''; ?>
 
   <?php if ($ro): ?><?php if ($m['note'] !== ''): ?><section class="card"><h2>Poznámka výboru</h2><p><?= nl2br(e($m['note'])) ?></p></section><?php endif ?>
   <?php else: ?>
-  <form method="post" action="<?= $post ?>"><?= csrf_field() ?><input type="hidden" name="action" value="status"><input type="hidden" name="status" value="<?= $open ? 'done' : 'open' ?>">
+  <form method="post" action="<?= $post ?>" class="card"><?= csrf_field() ?><input type="hidden" name="action" value="status"><input type="hidden" name="status" value="<?= $open ? 'done' : 'open' ?>">
     <div class="actions"><button class="btn<?= $open ? '' : ' btn-ghost' ?>" type="submit"><?= $open ? 'Označit jako vyřízené' : 'Vrátit mezi nevyřízené' ?></button></div></form>
 
   <details class="card"<?= $m['note'] !== '' ? ' open' : '' ?>><summary>Upravit údaje a poznámka</summary>

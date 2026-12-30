@@ -3165,7 +3165,7 @@ const PLANNED_FEATURES = [
     'eudi' => ['Ověření totožnosti občankou v mobilu', 'Hlasující se ověří občanským průkazem v telefonu (eDoklady, evropská peněženka digitální identity) – i bez bankovní identity.', 'edici a cenu upřesníme podle podmínek, za kterých stát ověřování zpřístupní', 'Občanka v mobilu'],
     // Doplněno 28. 12. 2026: co je rozmyšlené nebo hotové a v oddílu chybělo.
     'exekuce' => ['Ověření vlastníka v evidenci exekucí', 'Než začnete vymáhat dluh, zjistíte, jestli vlastník nemá exekuce.', 'všechny edice · z kreditu služeb · 99 Kč za dotaz', 'Evidence exekucí'],
-    'datova-schranka' => ['Napojení datové schránky', 'Zprávy z datové schránky společenství na webu domu, s lhůtou, do kdy odpovědět.', 'předběžně Premium · cenu upřesníme', 'Datová schránka'],
+    'datova-schranka' => ['Napojení datové schránky', 'Zprávy z datové schránky se na webu objeví samy. Dnes je do Úřední pošty nahrajete ze souboru.', 'Premium', 'Datová schránka'],
     'spravcovske-programy' => ['Napojení na další programy správců', 'Předpisy a platby z programů DOMUS nebo INTEGRI rovnou u bytu, jako dnes z POHODY.', 'předběžně Premium · cenu upřesníme', 'Programy správců'],
     'odecty-firem' => ['Odečty stažené od odečtové firmy', 'Web si stavy vodoměrů a měřičů tepla stáhne sám. Dnes je firma musí poslat, nebo je nahrajete ze souboru.', 'edici a cenu upřesníme podle podmínek odečtových firem', 'Odečty od firem'],
     'sdileni-elektriny' => ['Sdílení elektřiny ze střechy domu', 'Kolik elektřiny ze solárních panelů dostal který byt a kolik ušetřil.', 'edici a cenu upřesníme', 'Sdílení elektřiny'],
@@ -3302,10 +3302,10 @@ const PLANNED_DETAILS = [
         'note' => 'Platí se z kreditu služeb, 99 Kč bez DPH za dotaz. Když se dotaz nepovede, nic se nestrhne. Výsledek nenahrazuje radu právníka.',
     ],
     'datova-schranka' => [
-        'lead' => 'Úřední zprávy uvidí celý výbor, ne jen ten, kdo má přístup do schránky.',
+        'lead' => 'Zprávy ze schránky se na webu objeví samy, bez stahování a nahrávání.',
         'problem' => 'Do datové schránky společenství chodí zprávy od úřadů a soudů, často s krátkou lhůtou. Přístup do ní mívá jeden člověk, a když je na dovolené nebo ve výboru skončí, zpráva zapadne.',
-        'how' => ['Výbor schránku jednou propojí s webem.', 'Nové zprávy se objeví v administraci a výbor dostane upozornění.', 'AI zprávu shrne a navrhne, do kdy a jak odpovědět. Termín potvrdí člověk.', 'Zpráva se uloží do Dokumentů, kde ji uvidí jen výbor.'],
-        'note' => 'Nejdřív musíme ověřit podmínky, za kterých se smí datová schránka propojit s jinou službou, a bezpečné uložení přístupu. Shrnutí od AI by se platilo z kreditu služeb.',
+        'how' => ['Výbor v nastavení své datové schránky jednou povolí přístup naší službě. Heslo nám nedává a povolení může kdykoli zrušit.', 'Web upozorní výbor, že ve schránce čeká nová zpráva.', 'Výbor ji převezme a zpráva se uloží do Úřední pošty. Převzetím je doručená a běží lhůta.', 'AI zprávu shrne a najde lhůtu. Termín potvrdí člověk.'],
+        'note' => 'Už dnes můžete zprávu ze schránky stáhnout a nahrát do Úřední pošty, web ji přečte a lhůtu pohlídá. Automatické napojení zákon dovoluje jen přes certifikát služby, ten zatím nemáme a napojení jsme nezkoušeli.',
     ],
     'spravcovske-programy' => [
         'lead' => 'Vlastník uvidí předpis záloh a platby, i když je správce vede v jiném programu.',
