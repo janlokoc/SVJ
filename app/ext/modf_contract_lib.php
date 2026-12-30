@@ -11,6 +11,7 @@ declare(strict_types=1);
 const MODF_CONTRACT_KINDS = ['contract' => 'Smlouva', 'insurance' => 'Pojištění'];
 const MODF_NOTICE_UNITS = ['d' => 'dní', 'w' => 'týdnů', 'm' => 'měsíců'];
 const MODF_PRICE_PERIODS = ['month' => 'měsíčně', 'quarter' => 'čtvrtletně', 'year' => 'ročně', 'once' => 'jednorázově'];
+const MODF_PRICE_VAT = ['net' => 'bez DPH', 'gross' => 's DPH', '' => 'nevím, zda s DPH'];
 const MODF_REMIND_AGAIN = 7;   // druhá připomínka týden předem
 
 /** Dodavatelé z evidence Dodavatelé (id => název); bez tabulky prázdné. */
@@ -31,6 +32,7 @@ function modf_contract_validate(array $in): array
         'start_date' => trim((string) ($in['start_date'] ?? '')), 'end_date' => trim((string) ($in['end_date'] ?? '')),
         'notice_value' => (int) ($in['notice_value'] ?? 0), 'notice_unit' => (string) ($in['notice_unit'] ?? 'm'), 'auto_renew' => !empty($in['auto_renew']) ? 1 : 0,
         'renew_months' => (int) ($in['renew_months'] ?? 12), 'price' => $price ?? 0.0, 'price_period' => (string) ($in['price_period'] ?? 'year'),
+        'price_vat' => (string) ($in['price_vat'] ?? 'net'), 'lifts' => max(0, min(99, (int) ($in['lifts'] ?? 0))),
         'remind_days' => (int) ($in['remind_days'] ?? 30), 'note' => mb_substr(trim((string) ($in['note'] ?? '')), 0, 3000),
     ];
     $err = [];
@@ -70,6 +72,9 @@ function modf_contract_validate(array $in): array
     if (!isset(MODF_PRICE_PERIODS[$d['price_period']])) {
         $d['price_period'] = 'year';
     }
+    if (!isset(MODF_PRICE_VAT[$d['price_vat']])) {
+        $d['price_vat'] = '';
+    }
     if ($d['remind_days'] < 1 || $d['remind_days'] > 365) {
         $err[] = 'Připomenout lze 1 až 365 dní předem.';
     }
@@ -78,7 +83,7 @@ function modf_contract_validate(array $in): array
 function modf_contract_save(array $d, int $id = 0, ?array $file = null): int
 {
     modf_ready();
-    $cols = ['kind', 'supplier_id', 'party', 'subject', 'number', 'start_date', 'end_date', 'notice_value', 'notice_unit', 'auto_renew', 'renew_months', 'price', 'price_period', 'remind_days', 'note'];
+    $cols = ['kind', 'supplier_id', 'party', 'subject', 'number', 'start_date', 'end_date', 'notice_value', 'notice_unit', 'auto_renew', 'renew_months', 'price', 'price_period', 'price_vat', 'lifts', 'remind_days', 'note'];
     $vals = array_map(fn($c) => $d[$c], $cols);
     if ($id) {
         q('UPDATE modf_contracts SET ' . implode(', ', array_map(fn($c) => "$c = ?", $cols)) . ' WHERE id = ?', [...$vals, $id]);

@@ -113,7 +113,7 @@ final class CenyDphTest extends TestCase
      */
     public function testNoHardcodedVatSuffixInViews(): void
     {
-        $allowed = '~^(views/ext/opravy/|views/ext/modf/contract_form|views/ext/vydaje|views/ext/pruvodce/|views/ext/pricing/compare|views/partner/(company|svj_billing|svj_invoice)|views/billing_doc|views/platform/settings|help/velka-oprava)~';
+        $allowed = '~^(views/ext/opravy/|views/ext/modf/contract(_form|s)|views/ext/vydaje|views/ext/pruvodce/|views/ext/pricing/compare|views/partner/(company|svj_billing|svj_invoice)|views/billing_doc|views/platform/settings|help/velka-oprava)~';
         $bad = [];
         foreach (['views', 'help'] as $dir) {
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::root() . '/app/' . $dir, \FilesystemIterator::SKIP_DOTS)) as $f) {

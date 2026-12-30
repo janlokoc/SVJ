@@ -301,6 +301,39 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(+sql('SELECT COUNT(*) FROM modf_settlement_items') === n0, 'nezveřejněné vyúčtování jde smazat i s PDF');
     };
 
+    // ---------- Papíry domu ----------
+    // Samostatná funkce (OVERIT_ONLY=papiry-domu); co z papírů vznikne, na konci smaže.
+    const overitPapiry = async () => {
+      begin('papiry-domu', 'Čtení papírů se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše papíry, proto ověřené není. Fotoaparát telefonu a mobilní aplikaci běh nezkouší, soubory vybírá v prohlížeči.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      const day = (n) => new Date(Date.now() + n * 86400000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+      const papir = async (lines) => { const p = await admin.context().newPage(); await p.setViewportSize({ width: 700, height: 950 }); await p.setContent(`<body style="font:22px serif;padding:60px;background:#fff">${lines.map((l) => `<p>${l}</p>`).join('')}</body>`); const b = await p.screenshot({ type: 'jpeg' }); await p.close(); return b; };
+      const D = [{ files: [1, 2], kind: 'smlouva', title: 'Smlouva o úklidu', category: 'zakladni', doc_date: day(-700), summary: 'Úklid společných prostor dvakrát týdně, okna čtyřikrát ročně.', firm: { name: 'Čistý vchod s.r.o.', field: 'Úklid', email: 'uklid@example.com' }, smlouva: { subject: 'Úklid chodeb a schodiště', number: 'U-17', start_date: day(-700), end_date: day(200), notice_value: 3, notice_unit: 'm', auto_renew: true, renew_months: 12, price: 4500, price_period: 'month', price_vat: 'net' } },
+        { files: [3], kind: 'revize', title: 'Zpráva o revizi hromosvodu', category: 'technicke', doc_date: day(-400), summary: 'Hromosvod je schopný provozu.', firm: { name: 'Revize Vzorek' }, revize: { key: '', subject: 'Zkušební revize hromosvodu', done_date: day(-400), next_date: day(900), findings: ['Uvolněná svorka na svodu č. 2'] }, unsure: ['číslo zprávy'] },
+        { files: [4], kind: 'faktura', title: 'Faktura za opravu čerpadla', category: 'oznameni', doc_date: day(-300), summary: 'Výměna oběhového čerpadla.', firm: { name: 'Topení Příklad s.r.o.' }, terms: [{ title: 'Končí záruka na oběhové čerpadlo', date: day(300) }] }];
+      let asked = 0; const aiSrv = http.createServer((req, res) => { req.on('data', () => {}); req.on('end', () => { asked++; res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ id: 'msg_1', type: 'message', role: 'assistant', model: 'zkouska', content: [{ type: 'text', text: JSON.stringify({ docs: D }) }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 9000, output_tokens: 900 } })); }); });
+      await new Promise((ok) => aiSrv.listen(0, '127.0.0.1', ok)); const aiCfg = cfg.ai; setCfg('ai', { api_key: 'zkouska', base_url: `http://127.0.0.1:${aiSrv.address().port}` });
+      await admin.goto(T + '/admin/papiry'); check((await text(admin)).includes('AI přečte staré papíry domu') && !(await admin.locator('[data-papiry]').count()), 'dům bez kreditu vidí, co AI udělá, a nahrávat nemůže');
+      await s.goto(BASE + '/sprava/kredit'); await s.selectOption('form:has([value=fix]) [name=tenant]', 'dum'); await s.fill('form:has([value=fix]) [name=amount]', '20'); await s.fill('form:has([value=fix]) [name=note]', 'ověření návodu'); await Promise.all([s.waitForNavigation(), s.click('form:has([value=fix]) button[type=submit]')]);
+      await admin.goto(T + '/admin/papiry');
+      const F = [['smlouva-1.jpg', ['SMLOUVA O ÚKLIDU č. U-17', 'Čistý vchod s.r.o.']], ['smlouva-2.jpg', ['Cena 4 500 Kč měsíčně bez DPH', 'Podpisy']], ['hromosvod.jpg', ['ZPRÁVA O REVIZI HROMOSVODU']], ['faktura.jpg', ['FAKTURA', 'oběhové čerpadlo']]];
+      const pick = []; for (const [name, l] of F) pick.push({ name, mimeType: 'image/jpeg', buffer: await papir(l) });
+      await admin.setInputFiles('.pap-drop input', pick.slice(0, 1)); await admin.setInputFiles('.pap-drop input', pick.slice(1)); check((await admin.locator('[data-pap-list] li').count()) === 4, 'fotky vybrané nadvakrát se sbírají do jednoho seznamu');
+      await shot(admin.locator('#nahrat'), 'papiry-1-nahrani.jpg', 700);
+      await Promise.all([admin.waitForNavigation({ timeout: 30000 }), admin.click('[data-pap-send] button')]); check(asked === 1 && (await admin.locator('.pap-doc').count()) === 3, `čtyři fotky přečtené jedním čtením jako tři papíry: ${asked}, ${await admin.locator('.pap-doc').count()}`);
+      check(+sql("SELECT COUNT(*) FROM modf_contracts WHERE number = 'U-17'") === 0, 'bez potvrzení se nic neuloží'); check((await admin.locator('.pap-doc.is-check .pap-warn').textContent()).includes('číslo zprávy'), 'nejistý údaj je zvýrazněný');
+      step('Čtyři vyfocené stránky, vybrané nadvakrát, se nahrály a přečetly jako tři papíry; do potvrzení se neuložilo nic.');
+      const doc = admin.locator('.pap-doc').first(); await doc.locator('summary').click(); await shot(doc, 'papiry-2-navrh.jpg', 900);
+      const typ = await doc.locator('a:has-text("Zobrazit papír")').evaluate(async (a) => (await fetch(a.href)).headers.get('content-type')); check(typ === 'application/pdf', 'dvě stránky smlouvy jsou jedno PDF: ' + typ);
+      await admin.click('.pap-all button'); const okBtn = admin.locator('dialog[open] button.btn:not(.btn-ghost)'); if (await okBtn.count()) await okBtn.first().click(); await admin.waitForSelector('.flash:has-text("uložených papírů: 2")'); check((await admin.locator('.pap-doc').count()) === 1, 'papír s upozorněním čeká na kontrolu: ' + await fl());
+      check(sql("SELECT price_vat || price FROM modf_contracts WHERE number = 'U-17'").startsWith('net4500') && +sql("SELECT COUNT(*) FROM tasks WHERE title = 'Končí záruka na oběhové čerpadlo'") === 1, 'smlouva s cenou a termín záruky jsou uložené');
+      await admin.locator('.pap-doc button[value=apply]').click(); await admin.waitForSelector('.flash:has-text("revize")'); check(sql("SELECT next_date FROM maintenance WHERE title = 'Zkušební revize hromosvodu'") === day(900), 'revize s příštím termínem: ' + await fl());
+      await admin.locator('.pap details').evaluateAll((x) => x.forEach((y) => { y.open = true; })); await shot(admin.locator('section:has(h2:text-is("Uložené papíry"))'), 'papiry-3-ulozene.jpg', 700);
+      step('Dva papíry bez upozornění se uložily najednou, třetí po kontrole. Vznikla smlouva, dodavatel, revize se závadou a termín záruky; faktura zůstala u výboru.');
+      run("DELETE FROM modf_contracts WHERE number = 'U-17'"); run("DELETE FROM suppliers WHERE name = 'Čistý vchod s.r.o.'"); run("DELETE FROM tasks WHERE title = 'Končí záruka na oběhové čerpadlo'"); run("DELETE FROM maintenance WHERE title = 'Zkušební revize hromosvodu'"); run('DELETE FROM pap_docs'); run('DELETE FROM pap_files');
+      aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; writeConfig();
+    };
+
     // ---------- Velká oprava ----------
     // Samostatná funkce (OVERIT_ONLY=velka-oprava); založenou opravu, shromáždění a aktualitu na konci smaže.
     const overitOpravu = async () => {
@@ -598,7 +631,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
+      const SEKCE = { 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -1849,6 +1882,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     }
 
     await overitVypocet();
+    await overitPapiry();
     await overitOpravu();
     await overitDopisy();
     await overitZastoupeni();

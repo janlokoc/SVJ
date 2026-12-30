@@ -12,7 +12,12 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.30.4', 'date' => '2026-12-30', 'title' => 'Rychlejší založení bytů', 'image' => ['help/katastr-0-pocet.jpg', 'Založení bytů: pro začátek stačí zadat jejich počet.'], 'items' => [
+    ['version' => '2026.12.31.1', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dům z krabice papírů', 'image' => ['help/papiry-2-navrh.jpg', 'Papíry domu: návrh smlouvy přečtené z fotky, připravený k potvrzení.'], 'items' => [
+        ['new', 'Vyfoťte nebo nahrajte staré papíry domu. AI v nich najde smlouvy, pojištění, revize a termíny, Vy je potvrdíte a web je začne hlídat.'],
+        ['new', 'Co nikam nepatří, třeba staré smlouvy a faktury, zůstane uložené jen pro výbor.'],
+        ['new', 'U smlouvy zapíšete, zda je cena s DPH, a u servisu výtahů i jejich počet.'],
+    ]],
+    ['version' => '2026.12.30.4', 'date' => '2026-12-30', 'pending' => true, 'title' => 'Rychlejší založení bytů', 'image' => ['help/katastr-0-pocet.jpg', 'Založení bytů: pro začátek stačí zadat jejich počet.'], 'items' => [
         ['new', 'Při spuštění webu stačí na počítači zadat, kolik je v domě bytů. Podíly a vlastníky doplníte z katastru později.'],
         ['fix', 'Na telefonu web u jednotek rovnou řekne, že tento krok patří na počítač, a nechá Vás pokračovat dalšími kroky.'],
         ['fix', 'Pozdější import z katastru založené byty doplní, i když se vchody jmenují jinak. Dřív by je založil podruhé.'],

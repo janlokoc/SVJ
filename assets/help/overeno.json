@@ -226,6 +226,15 @@
     ],
     "note": "Běh počítá s vymyšlenými náklady a odečty. Čtení dokumentů se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše doklady, proto ověřené není. Skutečný dokument odečtové firmy a otevření tabulky v Excelu jsme ověřit nemohli; tabulka se vyplnila a nahrála jako CSV."
   },
+  "papiry-domu": {
+    "date": "2026-12-30",
+    "checks": 9,
+    "steps": [
+      "Čtyři vyfocené stránky, vybrané nadvakrát, se nahrály a přečetly jako tři papíry; do potvrzení se neuložilo nic.",
+      "Dva papíry bez upozornění se uložily najednou, třetí po kontrole. Vznikla smlouva, dodavatel, revize se závadou a termín záruky; faktura zůstala u výboru."
+    ],
+    "note": "Čtení papírů se zkouší s náhradní službou AI, která vrací připravenou odpověď; jak přesně AI přečte Vaše papíry, proto ověřené není. Fotoaparát telefonu a mobilní aplikaci běh nezkouší, soubory vybírá v prohlížeči."
+  },
   "velka-oprava": {
     "date": "2026-12-29",
     "checks": 25,

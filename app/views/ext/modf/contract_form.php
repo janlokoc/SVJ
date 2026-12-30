@@ -27,10 +27,12 @@ $ins = $c['kind'] === 'insurance'; ?>
     </div>
     <?php if ($ins): ?><p class="hint">U pojištění bývá výpověď ke konci pojistného období s lhůtou 6 týdnů (§ 2157 občanského zákoníku), pokud smlouva neurčuje jinak.</p><?php endif ?>
     <div class="form-row">
-      <label>Cena bez DPH (Kč) <input type="text" name="price" inputmode="decimal" value="<?= e((float) $c['price'] ? str_replace('.', ',', (string) $c['price']) : '') ?>"></label>
+      <label>Cena (Kč) <input type="text" name="price" inputmode="decimal" value="<?= e((float) $c['price'] ? str_replace('.', ',', (string) $c['price']) : '') ?>"></label>
       <label>&nbsp;<select name="price_period" aria-label="Období ceny"><?php foreach (MODF_PRICE_PERIODS as $k => $label): ?><option value="<?= $k ?>"<?= $c['price_period'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
+      <label>&nbsp;<select name="price_vat" aria-label="Cena s DPH, nebo bez DPH"><?php foreach (MODF_PRICE_VAT as $k => $label): ?><option value="<?= $k ?>"<?= ($c['price_vat'] ?? 'net') === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
       <label>Připomenout dní předem <input type="number" name="remind_days" value="<?= (int) $c['remind_days'] ?>" min="1" max="365"></label>
     </div>
+    <?php if ((int) ($c['lifts'] ?? 0) || str_contains(search_norm((string) $c['subject']), 'vytah')): ?><label>Počet výtahů <input type="number" name="lifts" value="<?= (int) ($c['lifts'] ?? 0) ?: '' ?>" min="0" max="99"></label><?php endif ?>
     <label>Dokument (PDF, sken) <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>"></label>
     <?php if ($c['filename'] !== ''): ?><p class="hint">Uloženo: <a href="<?= url('/admin/smlouvy/' . $id . '/soubor') ?>" target="_blank" rel="noopener"><?= e($c['original_name']) ?></a>. Nový soubor ho nahradí.
       <label class="check"><input type="checkbox" name="remove_file" value="1"> odstranit dokument</label></p><?php endif ?>

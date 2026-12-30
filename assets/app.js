@@ -1048,32 +1048,92 @@ document.querySelectorAll('[data-lst-outdoor]').forEach((sel) => {
   const sync = () => { if (area) area.hidden = sel.value === 'none'; };
   sel.addEventListener('change', sync); sync();
 });
+// Fotka z telefonu se před odesláním zmenší na JPEG do 2000 bodů; co prohlížeč neumí, odejde beze změny.
+const shrinkPhoto = async (f) => {
+  try {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || !window.createImageBitmap) return f;
+    const img = await createImageBitmap(f);
+    const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+    if (scale === 1 && f.size <= 1500 * 1024) return f;
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
+    return blob && blob.size < f.size ? new File([blob], (f.name.replace(/\.\w+$/, '') || 'fotka') + '.jpg', { type: 'image/jpeg' }) : f;
+  } catch (e) { return f; }
+};
 document.querySelectorAll('input[type=file][data-shrink-photos]').forEach((input) => {
   let busy = false;
   input.addEventListener('change', async () => {
     if (busy || typeof DataTransfer !== 'function' || !window.createImageBitmap) return;
     busy = true;
     const dt = new DataTransfer();
-    for (const f of Array.from(input.files)) {
-      let out = f;
-      try {
-        if (/^image\/(jpeg|png|webp)$/.test(f.type)) {
-          const img = await createImageBitmap(f);
-          const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
-          if (scale < 1 || f.size > 1500 * 1024) {
-            const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-            const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
-            const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.86));
-            if (blob && blob.size < f.size) out = new File([blob], (f.name.replace(/\.\w+$/, '') || 'fotka') + '.jpg', { type: 'image/jpeg' });
-          }
-        }
-      } catch (e) { /* původní soubor */ }
-      dt.items.add(out);
-    }
+    for (const f of Array.from(input.files)) dt.items.add(await shrinkPhoto(f));
     input.files = dt.files; busy = false;
   });
 });
 
+// Papíry domu: fotky se sbírají po jedné i po víc, nahrávají se po jednom souboru a čtou po skupinách. Dlouhé čtení v jednom
+// požadavku by server ukončil a velká dávka fotek by se nevešla do jeho limitu.
+document.querySelectorAll('form[data-papiry]').forEach((form) => {
+  if (!window.fetch || !window.FormData) return;
+  const input = form.querySelector('input[type=file]'), list = form.querySelector('[data-pap-list]'), send = form.querySelector('[data-pap-send]');
+  const run = form.querySelector('[data-pap-run]'), bar = run.querySelector('progress'), text = run.querySelector('p'), more = document.querySelector('[data-pap-more]');
+  const csrf = form.querySelector('[name=_csrf]').value;
+  let files = [], working = false;
+  input.required = false;
+  const draw = () => {
+    list.replaceChildren(...files.map((f, i) => {
+      const li = document.createElement('li'), name = document.createElement('span'), del = document.createElement('button');
+      name.textContent = (i + 1) + '. ' + f.name; del.type = 'button'; del.className = 'link-danger'; del.textContent = 'Odebrat'; del.setAttribute('aria-label', 'Odebrat ' + f.name);
+      del.addEventListener('click', () => { files.splice(i, 1); draw(); });
+      li.append(name, del); return li;
+    }));
+    list.hidden = send.hidden = !files.length;
+    send.querySelector('button').textContent = 'Nahrát a přečíst (' + files.length + ')';
+  };
+  input.addEventListener('change', () => { files.push(...Array.from(input.files)); input.value = ''; draw(); });
+  draw();
+  const post = async (url, data) => {
+    data.append('_csrf', csrf);
+    const r = await fetch(url, { method: 'POST', body: data, credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (!r.ok || !(r.headers.get('Content-Type') || '').includes('json')) throw new Error(String(r.status));
+    return r.json();
+  };
+  const say = (t, v) => { run.hidden = false; text.textContent = t; if (v === null) bar.removeAttribute('value'); else bar.value = v; };
+  const leave = (e) => { e.preventDefault(); };
+  const work = async () => {
+    if (working) return;
+    working = true; window.addEventListener('beforeunload', leave);
+    form.querySelector('.pap-drop').hidden = send.hidden = list.hidden = true; if (more) more.hidden = true;
+    const errors = []; let left = Number(form.dataset.left) || 0, docs = 0, failed = 0;
+    for (let i = 0; i < files.length; i++) {
+      say('Nahrávám ' + (i + 1) + ' z ' + files.length + '…', Math.round(30 * i / files.length));
+      const d = new FormData(); const f = await shrinkPhoto(files[i]); d.append('papir[]', f, f.name);
+      try { const r = await post(form.action, d); left = r.left; errors.push(...r.errors); } catch (e) { errors.push('Soubor „' + files[i].name + '“ se nepodařilo nahrát.'); }
+    }
+    const all = left;
+    while (left > 0) {
+      say('AI čte papíry, zbývá souborů: ' + left + '. Nechte stránku otevřenou.', all ? 30 + Math.round(70 * (all - left) / all) : null);
+      try {
+        const r = await post(form.dataset.papiry, new FormData());
+        docs += r.docs; left = r.left; failed = 0;
+        if (r.error) errors.push(r.error);
+        if (r.stop) break;
+      } catch (e) {   // výpadek spojení nebo server čtení ukončil: ještě jednou, pak nabídne pokračování
+        if (++failed > 1) { errors.push('Čtení se přerušilo. Pokračujte tlačítkem na stránce.'); break; }
+      }
+    }
+    window.removeEventListener('beforeunload', leave);
+    say('Hotovo. Nalezené papíry: ' + docs + '.', 100);
+    if (!errors.length) { location.reload(); return; }
+    // Chyby zůstanou na stránce, dokud je člověk nepřečte.
+    const box = document.createElement('div'), btn = document.createElement('a'); box.className = 'flash flash-error';
+    [...new Set(errors)].slice(0, 6).forEach((t) => { const p = document.createElement('div'); p.textContent = t; box.append(p); });
+    btn.className = 'btn'; btn.href = location.pathname; btn.textContent = 'Pokračovat'; run.append(box, btn);
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (files.length) work(); });
+  if (more) more.addEventListener('submit', (e) => { e.preventDefault(); work(); });
+});
 
 // Prezence a hlasování bez internetu: co se nepodaří odeslat, počká v tomto zařízení (localStorage) a odešle se samo po
 // obnovení spojení. Server zápis prezence i hlasu jen přepíše, takže opakované odeslání nevadí. Platný token formuláře

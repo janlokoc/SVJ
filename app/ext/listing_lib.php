@@ -946,7 +946,7 @@ function listing_image_jpeg(\GdImage $img, int $quality): string
  * Zpracuje nahranou fotku: ověří typ podle obsahu (finfo), natočí ji podle EXIF a znovu uloží přes GD jako JPEG –
  * tím zmizí všechna metadata (EXIF, GPS poloha, model telefonu). Vrací ['large', 'thumb', 'width', 'height'] nebo text chyby.
  */
-function listing_photo_process(string $path): array|string
+function listing_photo_process(string $path, int $side = LISTING_PHOTO_SIDE): array|string
 {
     clearstatcache(true, $path);
     $size = (int) @filesize($path);
@@ -989,7 +989,7 @@ function listing_photo_process(string $path): array|string
             $img = imagerotate($img, $angle, 0) ?: $img;
         }
     }
-    $large = listing_image_fit($img, LISTING_PHOTO_SIDE);
+    $large = listing_image_fit($img, $side);
     $thumb = listing_image_fit($img, LISTING_THUMB_SIDE);
     return ['large' => listing_image_jpeg($large, 82), 'thumb' => listing_image_jpeg($thumb, 78), 'width' => imagesx($large), 'height' => imagesy($large)];
 }

@@ -183,6 +183,9 @@ return [
             'gain' => 'Stručné shrnutí změn předpisů pro SVJ a co z nich pro dům plyne.'],
     ],
     'AI a napojení' => [
+        ['key' => 'papiry', 'credit' => true, 'help' => 'papiry-domu', 'name' => 'Papíry domu', 'for' => ['vybor'], 'admin' => ['/admin/papiry'],
+            'problem' => 'Smlouvy a revizní zprávy leží v krabici po předchozím výboru a nikdo neví, co kdy končí.',
+            'gain' => 'Papíry vyfotíte, AI z nich navrhne smlouvy, revize a termíny a po Vašem potvrzení je web hlídá.'],
         ['key' => 'ai', 'credit' => true, 'name' => 'AI pomocník', 'for' => ['vybor'], 'admin' => ['/admin/ai-pravidla'],
             'problem' => 'Psaní oznámení a odpovědí zabere výboru večery.',
             'gain' => 'Z pár poznámek napíše oznámení, uhladí text, přečte dokument a navrhne odpověď; text vždy schvaluje výbor.'],
