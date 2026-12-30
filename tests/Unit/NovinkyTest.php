@@ -49,6 +49,10 @@ final class NovinkyTest extends TestCase
                 $this->assertArrayHasKey($kind, CHANGELOG_KINDS);
                 $this->assertGreaterThan(15, mb_strlen($text));
             }
+            if (!empty($r['launch'])) {   // čeká na spuštění funkce, ne na nasazení
+                $this->assertNotEmpty($r['pending'] ?? null);
+                continue;
+            }
             if (!empty($r['pending'])) {
                 $this->assertFalse($pendingSeen && $i > 0 && empty($all[$i - 1]['pending']), 'čekající verze jsou jen nahoře');
             }
