@@ -47,7 +47,7 @@ function tenant_address(string $slug): string
     return platform_main_paths() ? platform_main_domain() . '/' . $slug : $slug . '.' . platform_main_domain();
 }
 /** První části adresy, které na hlavní doméně patří platformě, a nemohou proto být adresou společenství. */
-const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'bankid', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory', 'aplikace', 'honebni-spolecenstva', 'zahradkarske-osady', 'spolky', 'pro'];
+const PLATFORM_PATHS = ['jak-zacit', 'ochrana-udaju', 'povinnosti-vyboru', 'funkce', 'vzhled', 'pripravujeme', 'napojeni', 'zajem', 'domena-povolena', 'sprava', 'registrace', 'podminky', 'zpracovani-udaju', 'hlaseni', 'assets', 'storage', 'app', 'tools', 'index', 'favicon', 'robots', 'sitemap', 'bankid', 'kontakt', 'cenik', 'api', 'static', 'cron', 'zaloha', 'partner', 'pro-spravce', 'srovnani', 'mesicni-informace-o-spotrebe', 'cena-servisu-vytahu', 'umela-inteligence', 'bezpecnost', 'sso', 'doporuceni', 'kdo-za-tim-stoji', 'smazani-udaju', 'stav', '.well-known', 'pristupnost', 'prihlaseni', 'proc-my', 'o-nas', 'pruvodce', 'vzory', 'aplikace', 'honebni-spolecenstva', 'zahradkarske-osady', 'spolky', 'pro'];
 function platform_enabled(): bool
 {
     return platform_domain() !== '';
@@ -631,6 +631,7 @@ const PLATFORM_SEO_PAGES = [
     '/pristupnost' => ['0.2', 'Prohlášení o přístupnosti webu služby a webů domů: jak testujeme podle WCAG 2.1 AA a jak nahlásit problém.'],
     '/stav' => ['0.3', 'Stav služby: ohlášená servisní okna, cílová dostupnost 99,5 %, verze a poslední změny.'],
     '/umela-inteligence' => ['0.7', 'Umělá inteligence pro SVJ: AI napíše oznámení, pozvánku i zápis ze schůze, přečte dokumenty, hlídá termíny a odpovídá obyvatelům podle stanov. Výbor schvaluje, ve všech edicích.'],
+    '/cena-servisu-vytahu' => ['0.7', 'Kolik stojí servis výtahu v domě? Zadejte svou cenu a porovnejte ji s 30 cenami z veřejných smluv. Bez registrace, se zdroji.'],
     '/mesicni-informace-o-spotrebe' => ['0.7', 'Měsíční informace o spotřebě tepla a teplé vody: co musí SVJ od roku 2027 splnit a jak to zařídí web domu s dálkovými odečty.'],
     '/funkce/komunikace' => ['0.7', 'Komunikace výboru SVJ se sousedy: aktuality, hromadné e-maily s přehledem čtení, dokumenty, upozornění do telefonu, vývěska a plakát do vchodu.'],
     '/funkce/rozhodovani' => ['0.7', 'Shromáždění vlastníků a hlasování v SVJ: prezence podle podílů, hlasování kartami i mobilem, online a hybridní shromáždění, per rollam, zápis a usnesení.'],
@@ -768,7 +769,7 @@ function platform_llms_txt(): string
         . "- Soused nerozumí česky: přeloží oznámení do ukrajinštiny, angličtiny nebo vietnamštiny. Text hlášení umí i uhladit.\n"
         . "- Připojení vlastního asistenta (Claude, ChatGPT) přes MCP server.\n\n## Stránky\n\n";
     foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ: podrobný popis', '/funkce/ai-a-napojeni' => 'AI a napojení na jiné systémy', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/pruvodce' => 'Průvodce pro výbory SVJ', '/bezpecnost' => 'Bezpečnost a data',
-        '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
+        '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/cena-servisu-vytahu' => 'Kolik stojí servis výtahu: porovnání s cenami z veřejných smluv', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
         $out .= "- [$label](" . platform_url($path) . ")\n";
     }
     $out .= "\n## Mimo SVJ (zatím ukázky, web se ještě nedá založit)\n\n";

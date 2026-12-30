@@ -1579,7 +1579,7 @@ function csrf_field_deferred(): string
 
 /** Veřejné stránky webu služby stejné pro každého nepřihlášeného: bez formuláře odesílaného POSTem a bez údajů návštěvníka. */
 const SESSION_FREE_PAGES = ['/', '/cenik', '/o-nas', '/proc-my', '/povinnosti-vyboru', '/pruvodce', '/stav', '/novinky', '/bezpecnost', '/pristupnost',
-    '/podminky', '/ochrana-udaju', '/smazani-udaju', '/zpracovani-udaju', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/srovnani',
+    '/podminky', '/ochrana-udaju', '/smazani-udaju', '/zpracovani-udaju', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/cena-servisu-vytahu', '/srovnani',
     '/doporuceni', '/pro-spravce/program', '/video', '/aplikace'];
 /** Podstránky oblastí funkcí a články průvodce. */
 const SESSION_FREE_PATTERN = '~^/(?:funkce|pruvodce)/[a-z][a-z-]{0,60}$~';

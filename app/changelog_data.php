@@ -12,6 +12,9 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.2', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Kolik stojí servis výtahu', 'image' => ['novinky/cena-vytahu.jpg', 'Kalkulačka: cena servisu výtahu porovnaná s 30 cenami z veřejných smluv.'], 'items' => [
+        ['new', 'Na webu služby si bez registrace porovnáte cenu servisu výtahu se smlouvami obcí, úřadů a škol. U každé ceny je odkaz na smlouvu.'],
+    ]],
     ['version' => '2026.12.31.1', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
