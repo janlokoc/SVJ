@@ -252,7 +252,8 @@ final class VelkaOpravaTest extends TestCase
         $this->assertStringContainsString('nepřečte', (string) opr_read_add($id, 'x.exe', 'MZ'));
         $this->assertNull(opr_read_add($id, 'c.csv', "Krytina;90000"));
         $this->fake(self::REPLY, ['supplier' => 'Jiná firma', 'price_net' => 120000, 'excludes' => []] + self::REPLY);
-        $this->assertSame([2, 0, []], opr_read_waiting($r));
+        $this->assertSame([1, 1, []], opr_read_waiting($r), 'jeden požadavek = jedna nabídka');
+        $this->assertSame([1, 0, []], opr_read_waiting($r));
         $this->assertStringContainsString('Krytina;70000', $this->prompts[0]);
         $this->assertSame(0.0, (float) opr_offer_get($id, $asked)['price'], 'bez potvrzení se nic neuloží');
 
@@ -314,6 +315,7 @@ final class VelkaOpravaTest extends TestCase
         [$n, $left, $err] = opr_read_waiting($r);
         $this->assertSame([0, 2, ['a.csv: Došel kredit.']], [$n, $left, $err], 'po chybě služby se další nabídky nezkouší');
         $this->fake(['supplier' => '', 'note' => 'Je to faktura.']);
+        opr_read_waiting($r);
         [, $left, $err] = opr_read_waiting($r);
         $this->assertSame(0, $left);
         $this->assertStringContainsString('není nabídka', $err[0]);

@@ -10,11 +10,11 @@ if ($PATH === '/kredit') {
         $slug = post('tenant');
         if ($action === 'fix') {
             $czk = str_replace([' ', ','], ['', '.'], post('amount'));
-            $err = is_numeric($czk) ? credit_fix($slug, (int) round((float) $czk * 100), post('note'), $super['email']) : 'Zadejte částku v Kč (záporná = odečíst).';
+            $err = is_numeric($czk) ? credit_fix($slug, (int) round((float) $czk * 100), post('note'), $super['email'], post('once')) : 'Zadejte částku v Kč (záporná = odečíst).';
             if ($err === null) {
                 platform_log('Kredit služeb: oprava', $slug . ' ' . $czk . ' Kč · ' . post('note'));
             }
-            flash($err ?? 'Kredit je upravený.', $err ? 'error' : 'ok');
+            flash($err ?? 'Kredit je upravený: ' . (tenant_row($slug)['name'] ?? $slug) . ', nový zůstatek ' . credit_money(credit_balance_h($slug)) . '.', $err ? 'error' : 'ok');
             redirect('/kredit#domy');
         }
         if ($action === 'refund') {

@@ -130,7 +130,7 @@ return [
             'gain' => 'Nahrajete doklady, AI z nich opíše čísla a web náklady rozdělí mezi jednotky, zkontroluje součty a každé jednotce vytvoří PDF.'],
         ['key' => 'vydaje', 'plan' => 'vydaje', 'name' => 'Faktury a výdaje', 'for' => ['vybor'], 'admin' => ['/admin/vydaje'],
             'problem' => 'Faktury leží v e-mailu jednoho člena výboru a splatnost se prošvihne.',
-            'gain' => 'Přijaté faktury se schválením výborem, hlídáním splatnosti a přehledem nákladů za rok.'],
+            'gain' => 'Přijaté faktury se schválením výborem, hlídáním splatnosti a přehledem nákladů za rok. Platby z banky web zařadí do účetního deníku pro Vaši účetní.'],
         ['key' => 'hospodareni', 'plan' => 'platby', 'name' => 'Hospodaření za rok a rozpočet', 'for' => ['vybor', 'vlastnici'], 'admin' => ['/admin/hospodareni'],
             'problem' => 'Zprávu o hospodaření pro shromáždění výbor skládá ručně z výpisů, faktur a tabulek a neví, jestli čísla sedí.',
             'gain' => 'Zpráva za rok z údajů webu s kontrolou, že čísla sedí, rozpočet s plněním a body do programu shromáždění s návrhem usnesení.'],

@@ -51,7 +51,7 @@ const PLAN_FEATURES = [
     'plan-oprav' => ['standard', 'Plán oprav a fond oprav', 'Plánované opravy a výhled fondu oprav na 10–20 let s návrhem, o kolik zvýšit příspěvky.', '~^/(admin/)?plan-oprav(/|$)~'],
     // Doručení vyúčtování je ve všech edicích (zákonná povinnost), Premium je jen jeho výpočet (app/ext/rozuct_lib.php).
     'vyuctovani-vypocet' => ['premium', 'Výpočet ročního vyúčtování', 'Náklady domu web rozdělí mezi jednotky podle zákona, odečte zálohy, zkontroluje součty a každé jednotce vytvoří vyúčtování v PDF. Doručení a námitky jsou ve všech edicích.', '~^/admin/vyuctovani/\d+/vypocet(/|$)~'],
-    'vydaje' => ['premium', 'Faktury a výdaje', 'Evidence přijatých faktur pro domy bez účetní: kategorie nákladů, schválení výborem, hlídání splatnosti, přehled za rok a export CSV pro účetní.', '~^/admin/vydaje(/|$)~'],
+    'vydaje' => ['premium', 'Faktury a výdaje', 'Evidence přijatých faktur pro domy bez účetní: kategorie nákladů, schválení výborem, hlídání splatnosti, přehled za rok a účetní deník: web zařadí platby z banky a účetní dostane hotovou tabulku.', '~^/admin/vydaje(/|$)~'],
     'stitky' => ['standard', 'Více šablon štítků na zvonky a schránky', 'Jmenovky do zvonkového tabla i na poštovní schránky v několika rozměrech – každý formát štítků jako vlastní šablona. Edice Zdarma má jednu šablonu.', null],   // Blok B: app/ext/stitky_lib.php
     'ucetnictvi-export' => ['premium', 'Export do účetnictví', 'Vlastníci, předpisy a platby jedním kliknutím do POHODY, Money S3, ABRA Flexi nebo CSV. Import jednotek z tabulky je ve všech edicích.', '~^/admin/ucetnictvi/export$~'],
     // Blok A – komunikace (app/ext/komunikace_lib.php, planovani_lib.php, textyemailu_lib.php)

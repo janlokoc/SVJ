@@ -148,13 +148,13 @@ function credit_tx(callable $fn): mixed
  * Připíše kredit jako novou šarži (platí credit_valid_months měsíců). $kind: topup, migrate, fix.
  * Vrací id pohybu, nebo null (neplatná částka / dům neexistuje).
  */
-function credit_add(string $tenant, int $amountH, string $kind, string $note = '', string $by = ''): ?int
+function credit_add(string $tenant, int $amountH, string $kind, string $note = '', string $by = '', string $ref = ''): ?int
 {
     if ($amountH <= 0 || !in_array($kind, ['topup', 'migrate', 'fix', 'bonus'], true) || !tenant_row($tenant)) {
         return null;
     }
     $months = max(1, credit_setting('credit_valid_months'));
-    $id = credit_row_add($tenant, $amountH, $kind, $note, $by, 0, date('Y-m-d', strtotime('+' . $months . ' month')));
+    $id = credit_row_add($tenant, $amountH, $kind, $note, $by, 0, date('Y-m-d', strtotime('+' . $months . ' month')), $ref);
     pq('UPDATE credit_ledger SET lot_id = ? WHERE id = ?', [$id, $id]);
     if (credit_balance_h($tenant) >= credit_setting('credit_low_h')) {
         credit_state_set($tenant, 'low_warned', '');   // po dobití zase upozorníme, až dojde
@@ -423,9 +423,17 @@ function credit_storno_take(string $tenant, int $amountH, string $note, string $
 
 // ---------- Konzole provozovatele ----------
 
-/** Ruční oprava (kladná = připsání nové šarže, záporná = odečtení). Vrací chybu, nebo null. */
-function credit_fix(string $tenant, int $deltaH, string $note, string $by): ?string
+/**
+ * Ruční oprava (kladná = připsání nové šarže, záporná = odečtení). Vrací chybu, nebo null.
+ * $once = jednorázová značka z formuláře: totéž odeslání podruhé (server se zasekl, druhé klepnutí) už nic nezapíše.
+ * Souběh dvou odeslání řeší zámek relace, značka proto stačí v pohybu samotném.
+ */
+function credit_fix(string $tenant, int $deltaH, string $note, string $by, string $once = ''): ?string
 {
+    $ref = preg_match('/^[a-f0-9]{16,64}$/', $once) ? 'oprava:' . $once : '';
+    if ($ref !== '' && pq('SELECT 1 FROM credit_ledger WHERE tenant = ? AND ref = ? LIMIT 1', [$tenant, $ref])->fetchColumn()) {
+        return 'Tato oprava už je zapsaná, podruhé se kredit nezměnil. Zůstatek je ' . credit_money(credit_balance_h($tenant)) . '. Další opravu zadejte znovu ve formuláři níže.';
+    }
     if (!tenant_row($tenant)) {
         return 'Společenství neexistuje.';
     }
@@ -436,9 +444,9 @@ function credit_fix(string $tenant, int $deltaH, string $note, string $by): ?str
         return 'Doplňte poznámku – proč se kredit upravuje.';
     }
     if ($deltaH > 0) {
-        return credit_add($tenant, $deltaH, 'fix', $note, $by) ? null : 'Kredit se nepodařilo připsat.';
+        return credit_add($tenant, $deltaH, 'fix', $note, $by, $ref) ? null : 'Kredit se nepodařilo připsat.';
     }
-    return credit_charge($tenant, -$deltaH, 'fix', $note, '', 0, $by) ? null : 'Opravou by kredit klesl pod nulu (zůstatek ' . credit_money(credit_balance_h($tenant)) . ').';
+    return credit_charge($tenant, -$deltaH, 'fix', $note, $ref, 0, $by) ? null : 'Opravou by kredit klesl pod nulu (zůstatek ' . credit_money(credit_balance_h($tenant)) . ').';
 }
 /** Vrácení zůstatku (zrušení služby): vynuluje kredit; peníze pošle provozovatel převodem. Vrací vrácenou částku. */
 function credit_refund_all(string $tenant, string $note, string $by): int
