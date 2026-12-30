@@ -95,10 +95,10 @@ final class UvodNahledTest extends TestCase
         $this->assertStringContainsString('data-try-demo', $preview);
         // Od 12/2026 je hlavní akcí založení webu (hledání domu je první krok registrace), ukázka je vedlejší odkaz.
         $this->assertStringContainsString('data-try-signup', $preview);
-        // Ukázka jedním klepnutím: druhé tlačítko mezi hledáním domu a videem, na úvodu jen jednou (rozhodnutí provozovatele 24. 12. 2026).
+        // Ukázka jedním klepnutím: druhé tlačítko hned pod hledáním domu, na úvodu jen jednou (rozhodnutí provozovatele 24. 12. 2026).
         $this->assertSame(1, substr_count($src, '?jako=vybor" rel="nofollow">Vyzkoušet bez registrace</a>'));
         $this->assertGreaterThan(strpos($src, 'data-hero-form'), strpos($src, 'Vyzkoušet bez registrace'));
-        $this->assertLessThan(strpos($src, 'uv-video-hero'), strpos($src, 'Vyzkoušet bez registrace'));
+        $this->assertLessThan(strpos($src, "require __DIR__ . '/_kolaz.php'"), strpos($src, 'Vyzkoušet bez registrace'), 'ukázka je ještě nad koláží funkcí');
         $this->assertStringNotContainsString('Prohlédnout ukázku webu', $src);
         $index = (string) file_get_contents($root . '/index.php');
         $entry = substr($index, (int) strpos($index, "=== '/vstup')"), 1500);

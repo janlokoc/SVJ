@@ -68,12 +68,13 @@ final class VideaPostupuTest extends TestCase
         $cons = (string) file_get_contents($this->root . '/app/views/ext/pricing/consumption.php');
         $this->assertStringContainsString("\$videoName = 'spotreba'; \$videoLazy = true;", $cons);
         $land = (string) file_get_contents($this->root . '/app/views/platform/landing.php');
-        $hero = substr($land, 0, (int) strpos($land, '</section>'));
-        $this->assertStringContainsString("\$videoName = 'zalozeni'; \$videoLazy = true;", $hero, 'video o založení je hlavní obraz úvodu, hned pod polem pro hledání domu');
-        $this->assertStringContainsString("\$anim('prehled', 'administrace.jpg'", $hero, 'bez videa zůstává okno s Přehledem');
+        // Od koláže funkcí (30. 12. 2026, schválil(a) provozovatel) je video u kroků založení, které ukazuje; pod hledáním domu je koláž.
+        $start = substr($land, (int) strpos($land, 'id="zacatek"'));
+        $start = substr($start, 0, (int) strpos($start, '</section>'));
+        $this->assertStringContainsString("\$videoName = 'zalozeni'; \$videoLazy = true;", $start, 'video o založení je u kroků založení');
         $this->assertSame(1, substr_count($land, "\$videoLazy = true"), 'video o založení je na úvodu jen jednou');
-        $this->assertGreaterThan(strpos($land, 'uv-video-hero'), strpos($land, 'class="uv-hero-links"'), 'odkazy na ukázku jsou až pod videem');
-        $this->assertGreaterThan(strpos($land, 'uv-video-hero'), strpos($land, 'class="uv-hero-person"'), 'kdo za službou stojí je až pod videem');
+        $hero = substr($land, 0, (int) strpos($land, '</section>'));
+        $this->assertStringContainsString("\$anim('prehled', 'administrace.jpg'", $hero, 'bez videa zůstává okno s Přehledem');
         $css = (string) file_get_contents(dirname(__DIR__, 2) . '/assets/ds-sluzba.css');
         $this->assertStringContainsString('.uv-video .lpx-video video { background: transparent; }', $css, 'video splývá se stránkou: žádný tmavý podklad v rozích, rámeček ani stín');
         $this->assertStringNotContainsString('.uv-video-hero .lpx-video video { border', $css);
