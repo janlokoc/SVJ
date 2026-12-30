@@ -75,6 +75,13 @@ const PRUVODCE_SRC = [
     'eetpokyn' => ['Generální finanční ředitelství: Metodický pokyn k EET 2.0, verze 1.0', 'https://eet.gov.cz/assets/cs/cmsmedia/Metodicky_pokyn_EET_2-0_verze_1-0.pdf'],
     'eetweb' => ['Finanční správa: Kdo musí evidovat tržby', 'https://eet.gov.cz/cs/koho-se-eet-tyka/kdo-musi-evidovat-trzby'],
     'uooukamery' => ['Úřad pro ochranu osobních údajů: Metodika k návrhu a provozování kamerových systémů', 'https://uoou.gov.cz/media/clanky/dokumenty/metodika-kamerove-systemy-webpdf.pdf'],
+    'ns1657' => ['Nejvyšší soud: usnesení ze dne 16. 10. 2019, sp. zn. 26 Cdo 1657/2018', 'https://www.zakonyprolidi.cz/judikat/nscr/26-cdo-1657-2018'],
+    'ns1051' => ['Nejvyšší soud: usnesení ze dne 6. 2. 2020, sp. zn. 26 Cdo 1051/2019', 'https://www.zakonyprolidi.cz/judikat/nscr/26-cdo-1051-2019'],
+    'ns1859' => ['Nejvyšší soud: usnesení ze dne 11. 3. 2020, sp. zn. 26 Cdo 1859/2019', 'https://www.zakonyprolidi.cz/judikat/nscr/26-cdo-1859-2019'],
+    'ns1432' => ['Nejvyšší soud: usnesení ze dne 27. 8. 2019, sp. zn. 26 Cdo 1432/2019', 'https://www.zakonyprolidi.cz/judikat/nscr/26-cdo-1432-2019'],
+    'prestupky' => ['Zákon č. 251/2016 Sb., o některých přestupcích', 'https://www.zakonyprolidi.cz/cs/2016-251'],
+    'verejnezdravi' => ['Zákon č. 258/2000 Sb., o ochraně veřejného zdraví', 'https://www.zakonyprolidi.cz/cs/2000-258'],
+    'nzu' => ['Nová zelená úsporám: bezúročný úvěr pro bytové domy', 'https://novazelenausporam.cz/bezurocny-uver/'],
 ];
 
 /** slug => [nadpis, popis (úvod a pro vyhledávače), ověřeno dne, zdroje [[název, adresa]], související funkce [[text, adresa]],
@@ -276,6 +283,31 @@ const PRUVODCE = [
     'seznam-clenu-spolku' => ['Seznam členů spolku: které údaje vést a kdo je smí vidět',
         'Zda spolek musí seznam vést, co do něj patří, kdy je potřeba souhlas, komu ho ukázat a co vydat členovi, který o to požádá.',
         '2026-12-28', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['gdpr'], PRUVODCE_SRC['uoouSpolek']], [['Web pro spolek', '/spolky']]],
+    'zapis-ze-shromazdeni' => ['Zápis ze shromáždění: co v něm musí být',
+        'Co zápis musí obsahovat, kdo a do kdy ho vyhotoví, kde ho sousedé najdou a jak dlouho se uchovává. Se vzorem.',
+        '2026-12-30', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['ns1657']],
+        [['Shromáždění a rozhodování', '/funkce/rozhodovani'], ['Lidé a jednotky', '/funkce/lide-a-jednotky']],
+        'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
+    'plna-moc-na-shromazdeni' => ['Plná moc na shromáždění vlastníků',
+        'Kdo může vlastníka zastoupit, co má v plné moci být, kdy stačí prostý podpis a co má zkontrolovat výbor. Se vzorem.',
+        '2026-12-30', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['ns1657'], PRUVODCE_SRC['ns1051'], PRUVODCE_SRC['ns1859']],
+        [['Shromáždění a rozhodování', '/funkce/rozhodovani'], ['Lidé a jednotky', '/funkce/lide-a-jednotky']],
+        'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
+    'domovni-rad-a-hluk' => ['Domovní řád a hluk v domě: co platí a jak postupovat',
+        'Co patří do domovního řádu, koho zavazuje, kdy volat policii a co může výbor udělat, když domluva nepomáhá.',
+        '2026-12-30', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['prestupky'], PRUVODCE_SRC['verejnezdravi'], PRUVODCE_SRC['ns854']],
+        [['Lidé a jednotky', '/funkce/lide-a-jednotky'], ['Komunikace s vlastníky', '/funkce/komunikace']],
+        'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
+    'kamery-v-bytovem-dome' => ['Kamery ve společných prostorách domu',
+        'Smí dům mít kamery bez souhlasu všech? Postup v pěti krocích, kam smí mířit, jak dlouho nechat záznam a co patří na cedulku.',
+        '2026-12-30', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['gdpr'], PRUVODCE_SRC['uooukamery'], PRUVODCE_SRC['ns2139']],
+        [['Shromáždění a rozhodování', '/funkce/rozhodovani'], ['Technická správa domu', '/funkce/technicka-sprava']],
+        'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
+    'uver-na-opravu-domu' => ['Úvěr na opravu domu: kdo rozhoduje a kdo ručí',
+        'Co musí schválit shromáždění, kolik úvěr dělá na byt, za co vlastníci ručí a na co se zeptat banky. S příkladem pro 24 bytů.',
+        '2026-12-30', [PRUVODCE_SRC['oz'], PRUVODCE_SRC['narizeni'], PRUVODCE_SRC['ns1432'], PRUVODCE_SRC['nzu']],
+        [['Finance domu', '/funkce/finance'], ['Shromáždění a rozhodování', '/funkce/rozhodovani']],
+        'Paragrafy bez dalšího označení jsou z občanského zákoníku (zákon č. 89/2012 Sb.).'],
 ];
 
 /** Fotky k článkům průvodce (assets/pruvodce/{slug}.jpg) s popisem pro čtečky obrazovky. */
@@ -324,6 +356,11 @@ const PRUVODCE_FOTO = [
     'zapis-z-clenske-schuze' => 'Otevřený diář s propisovací tužkou',
     'seznam-clenu-spolku' => 'Ruka odškrtává položky seznamu v sešitu',
     'vybor-a-kontrolni-komise' => 'Zápisník, pera a hrnek na psacím stole',
+    'zapis-ze-shromazdeni' => 'Ruka píše do zápisníku při schůzi u stolu',
+    'plna-moc-na-shromazdeni' => 'Ruka s perem nad listem papíru',
+    'domovni-rad-a-hluk' => 'Rozsvícená okna bytového domu v noci',
+    'kamery-v-bytovem-dome' => 'Bezpečnostní kamera na zdi budovy',
+    'uver-na-opravu-domu' => 'Ruce s kalkulačkou nad papíry na stole',
 ];
 
 /** Fotka článku průvodce, nebo null, když ji článek nemá. */
@@ -400,13 +437,18 @@ const PRUVODCE_TITULEK = [
     'voda-a-elektrina-v-osade' => 'Jak v zahrádkářské osadě rozdělit vodu a elektřinu',
     'pacht-pozemku-od-obce' => 'Pacht pozemku od obce pro zahrádkáře: smlouva a výpověď',
     'schuze-zahradkaru' => 'Členská schůze zahrádkářů: hlasy, pozvánka a účast',
+    'zapis-ze-shromazdeni' => 'Zápis ze shromáždění SVJ: vzor a co musí obsahovat',
+    'plna-moc-na-shromazdeni' => 'Plná moc na shromáždění SVJ: vzor a pravidla',
+    'domovni-rad-a-hluk' => 'Domovní řád SVJ a hluk v domě: co platí',
+    'kamery-v-bytovem-dome' => 'Kamery v bytovém domě: co smí SVJ podle GDPR',
+    'uver-na-opravu-domu' => 'Úvěr pro SVJ na opravu domu: souhlas a ručení',
 ];
 
 /** Související články pod článkem: slug => další články téhož oboru (SVJ tři, ostatní obory dva). Na každý článek musí vést aspoň jeden odkaz. */
 const PRUVODCE_SOUVISI = [
     'zmena-webu-svj' => ['predani-agendy-novemu-vyboru', 'osobni-udaje-v-svj', 'zmena-spravcovske-firmy'],
     'vyber-dodavatele-na-opravu' => ['plan-oprav-a-fond-oprav', 'havarie-v-dome', 'prispevky-na-spravu-domu'],
-    'plan-oprav-a-fond-oprav' => ['prispevky-na-spravu-domu', 'vyber-dodavatele-na-opravu', 'povinne-revize-a-kontroly'],
+    'plan-oprav-a-fond-oprav' => ['prispevky-na-spravu-domu', 'uver-na-opravu-domu', 'vyber-dodavatele-na-opravu'],
     'havarie-v-dome' => ['pojisteni-bytoveho-domu', 'rekonstrukce-bytu', 'vyber-dodavatele-na-opravu'],
     'zmena-spravcovske-firmy' => ['predani-agendy-novemu-vyboru', 'vyuctovani-sluzeb', 'zmena-webu-svj'],
     'rekonstrukce-bytu' => ['namitky-ve-stavebnim-rizeni', 'havarie-v-dome', 'oznamovaci-povinnosti-vlastnika'],
@@ -415,10 +457,10 @@ const PRUVODCE_SOUVISI = [
     'rok-vyboru' => ['svolani-shromazdeni', 'vyuctovani-sluzeb', 'povinne-revize-a-kontroly'],
     'vlastnik-neplati-prispevky' => ['dluhy-pri-prodeji-bytu', 'prispevky-na-spravu-domu', 'reklamace-vyuctovani-sluzeb'],
     'reklamace-vyuctovani-sluzeb' => ['vyuctovani-sluzeb', 'vlastnik-neplati-prispevky', 'informace-o-spotrebe-tepla-a-vody'],
-    'kratkodobe-pronajmy-v-dome' => ['oznamovaci-povinnosti-vlastnika', 'zmena-stanov-svj', 'osobni-udaje-v-svj'],
-    'usnasenischopnost-a-nahradni-shromazdeni' => ['svolani-shromazdeni', 'hlasovani-per-rollam', 'online-a-hybridni-shromazdeni'],
+    'kratkodobe-pronajmy-v-dome' => ['domovni-rad-a-hluk', 'oznamovaci-povinnosti-vlastnika', 'zmena-stanov-svj'],
+    'usnasenischopnost-a-nahradni-shromazdeni' => ['svolani-shromazdeni', 'plna-moc-na-shromazdeni', 'hlasovani-per-rollam'],
     'hlasovani-per-rollam' => ['usnasenischopnost-a-nahradni-shromazdeni', 'online-a-hybridni-shromazdeni', 'zmena-stanov-svj'],
-    'svolani-shromazdeni' => ['usnasenischopnost-a-nahradni-shromazdeni', 'hlasovani-per-rollam', 'rok-vyboru'],
+    'svolani-shromazdeni' => ['plna-moc-na-shromazdeni', 'zapis-ze-shromazdeni', 'usnasenischopnost-a-nahradni-shromazdeni'],
     'online-a-hybridni-shromazdeni' => ['hlasovani-per-rollam', 'svolani-shromazdeni', 'zmena-stanov-svj'],
     'informace-o-spotrebe-tepla-a-vody' => ['dalkove-odecty-kontrola-a-pokuty', 'vzor-oznameni-o-informaci-o-spotrebe', 'odectova-firma-neposila-data'],
     'odectova-firma-neposila-data' => ['informace-o-spotrebe-tepla-a-vody', 'dalkove-odecty-kontrola-a-pokuty', 'vyuctovani-sluzeb'],
@@ -434,7 +476,7 @@ const PRUVODCE_SOUVISI = [
     'povinne-revize-a-kontroly' => ['kontrola-systemu-vytapeni', 'pojisteni-bytoveho-domu', 'rok-vyboru'],
     'pojisteni-bytoveho-domu' => ['havarie-v-dome', 'povinne-revize-a-kontroly', 'kratkodobe-pronajmy-v-dome'],
     'ucetni-zaverka-a-sbirka-listin' => ['zapis-zmen-do-rejstriku', 'rok-vyboru', 'evidence-trzeb-eet-svj'],
-    'osobni-udaje-v-svj' => ['oznamovaci-povinnosti-vlastnika', 'kratkodobe-pronajmy-v-dome', 'zmena-webu-svj'],
+    'osobni-udaje-v-svj' => ['kamery-v-bytovem-dome', 'oznamovaci-povinnosti-vlastnika', 'zmena-webu-svj'],
     'namitky-ve-stavebnim-rizeni' => ['rekonstrukce-bytu', 'hlasovani-per-rollam', 'vybor-a-kontrolni-komise'],
     'zmena-stanov-svj' => ['svolani-shromazdeni', 'zapis-zmen-do-rejstriku', 'usnasenischopnost-a-nahradni-shromazdeni'],
     'oznamovaci-povinnosti-vlastnika' => ['osobni-udaje-v-svj', 'vyuctovani-sluzeb', 'dluhy-pri-prodeji-bytu'],
@@ -448,6 +490,11 @@ const PRUVODCE_SOUVISI = [
     'svolani-clenske-schuze' => ['zapis-z-clenske-schuze', 'seznam-clenu-spolku'],
     'zapis-z-clenske-schuze' => ['svolani-clenske-schuze', 'seznam-clenu-spolku'],
     'seznam-clenu-spolku' => ['svolani-clenske-schuze', 'zapis-z-clenske-schuze'],
+    'zapis-ze-shromazdeni' => ['plna-moc-na-shromazdeni', 'svolani-shromazdeni', 'usnasenischopnost-a-nahradni-shromazdeni'],
+    'plna-moc-na-shromazdeni' => ['zapis-ze-shromazdeni', 'usnasenischopnost-a-nahradni-shromazdeni', 'hlasovani-per-rollam'],
+    'domovni-rad-a-hluk' => ['kratkodobe-pronajmy-v-dome', 'zmena-stanov-svj', 'rekonstrukce-bytu'],
+    'kamery-v-bytovem-dome' => ['osobni-udaje-v-svj', 'domovni-rad-a-hluk', 'svolani-shromazdeni'],
+    'uver-na-opravu-domu' => ['plan-oprav-a-fond-oprav', 'vyber-dodavatele-na-opravu', 'prispevky-na-spravu-domu'],
 ];
 
 /** Titulek článku do hlavičky stránky (výsledky hledání, záložka prohlížeče). */
