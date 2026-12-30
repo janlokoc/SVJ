@@ -39,9 +39,18 @@ $kAi = isset($kAll['ai']) && function_exists('ai_configured') && ai_configured()
     ['Dotaz souseda', 'odpověď podle stanov domu'],
     ['Zpráva pro dům', 'překlad pro cizince'],
 ] : [];
+// Bezpečnost: jen to, co platí ve všech edicích a co je popsané na stránce /bezpecnost.
+$kSafe = [
+    ['Servery v Praze', 'data domu leží v Česku'],
+    ['Vlastní databáze', 'každý dům zvlášť'],
+    ['Záloha každý den', 'zašifrovaná a mimo hosting'],
+    ['Otisk prstu nebo obličej', 'přihlášení i bez hesla'],
+    ['Kdo co změnil', 'záznam nejde přepsat'],
+    ['Data patří Vám', 'vše si můžete stáhnout'],
+];
 $kBig = array_intersect_key($kBig, $kAll);
 $kTiles = array_intersect_key($kTiles, $kAll);
-$kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : []);
+$kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha' => 1, 'zaznamy' => 1, 'prihlaseni' => 1]);
 ?>
 <section class="uv-sec uv-grey uk" id="funkce">
   <div class="uk-in">
@@ -65,6 +74,10 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : []);
       <a class="uk-tile <?= $kCls ?>" href="<?= $kLink($kKey) ?>"><h3><?= e($kName) ?></h3><div class="uk-body"><?= $kBody ?></div></a>
       <?php endforeach ?>
     </div>
+    <a class="uk-ai uk-safe" href="<?= url('/bezpecnost') ?>">
+      <span class="uk-big-text"><strong>Bezpečnost</strong><b>V každé edici, i ve Zdarma</b><span>Jak data Vašeho domu chráníme a kdo k nim smí.</span></span>
+      <span class="uk-ai-list"><?php foreach ($kSafe as [$kWhat, $kHow]): ?><span><strong><?= e($kWhat) ?></strong><small><?= e($kHow) ?></small></span><?php endforeach ?></span>
+    </a>
     <ul class="uk-rest">
       <?php foreach ($kRest as $kKey => $kIt): ?><li><a href="<?= $kLink($kKey) ?>"><?= e($kIt['name']) ?></a></li><?php endforeach ?>
     </ul>
