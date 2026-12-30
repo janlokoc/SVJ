@@ -167,6 +167,19 @@ final class PapiryTest extends TestCase
         self::assertSame('vybor', pap_doc((int) $d['id'])['state']);
     }
 
+    /** „Příští revize: 05/2029“ (zkouška se skutečnou AI 30. 12. 2026): platí termín z papíru, ne obvyklá lhůta z katalogu. */
+    public function testNextRevisionGivenOnlyAsMonth(): void
+    {
+        $x = fn(string $next) => pap_clean(['kind' => 'revize', 'title' => 'Zpráva', 'revize' => ['key' => 'hromosvod-revize', 'done_date' => '2024-05-20', 'next_date' => $next], 'terms' => [['title' => 'Konec záruky', 'date' => '2030-04']]], 1);
+        $f = pap_form($x('2027-11'), self::TODAY);
+        self::assertSame(['2027-11-01', 'mesic'], [$f['next_date'], $f['next_from']]);
+        self::assertStringContainsString('jen měsíc', implode(' ', array_column(pap_notes($x('2027-11'), $f, self::TODAY), 0)));
+        self::assertSame('2030-04-01', $x('')['terms'][0]['date']);
+        self::assertSame('papir', pap_form($x('2027-11-15'), self::TODAY)['next_from']);
+        self::assertSame('katalog', pap_form($x('2027-13'), self::TODAY)['next_from'], 'neplatný měsíc se nebere');
+        self::assertStringContainsString('RRRR-MM', pap_prompt(1));
+    }
+
     /** Revize se spojí s evidencí; starší zpráva nepřepíše novější termín ani nepřidá staré závady. */
     public function testOlderRevisionDoesNotOverwriteNewer(): void
     {
