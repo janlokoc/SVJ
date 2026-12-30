@@ -363,7 +363,7 @@ function monthly_consumption(array $unitIds, int $months = 12): array
     if (!$unitIds) {
         return [];
     }
-    $since = date('Y-m-01', strtotime('-' . $months . ' months'));
+    $since = meter_month_back($months) . '-01';
     $rows = all('SELECT unit_id, kind, meter_no, amount, read_date FROM readings WHERE unit_id IN (' . implode(',', array_map('intval', $unitIds)) . ') AND read_date >= ? ORDER BY read_date, id', [$since]);
     $last = [];
     foreach ($rows as $r) {
