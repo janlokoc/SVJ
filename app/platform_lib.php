@@ -1894,8 +1894,31 @@ function billing_credit(array $t, string $edition): int
 function edition_trial_link(string $before = '', string $after = ''): string
 {
     $t = plan_managed() ? plan_tenant() : null;
-    return $t && !billing_by_partner($t) && !edition_trial_problem($t, 'standard')
+    return $t && !billing_by_partner($t) && !edition_trial_problem($t, 'standard') && !edition_trial_offered($t)
         ? shop_link(url('/admin/predplatne') . '#edice', 'Vyzkoušet edici Standard na ' . PLAN_TRIAL_DAYS . ' dní zdarma', $before, $after) : '';
+}
+/**
+ * Nabídnout velkým tlačítkem zkoušku Premium? Až po spuštění webu (oznámení sousedům) a jen domu v edici Zdarma, který zkoušku
+ * ještě neměl (rozhodnutí provozovatele 31. 12. 2026). V aplikaci ne: obchody nedovolují vést v ní ke koupi (shop_shown).
+ */
+function edition_trial_offered(array $t): bool
+{
+    return is_admin() && empty($_SESSION['partner']) && shop_shown() && start_launched() && !billing_by_partner($t)
+        && tenant_edition($t) === 'free' && !edition_trial_problem($t, 'premium');
+}
+/** Karta s nabídkou zkoušky: Přehled ($hide = jde skrýt) a stránka Spuštění webu; '' když se nenabízí. */
+function edition_trial_offer(?array $t, bool $hide = false): string
+{
+    if (!$t || !edition_trial_offered($t) || ($hide && dash_hidden('premium'))) {
+        return '';
+    }
+    return '<section class="card trial-offer"><h2>Vyzkoušejte Premium na ' . PLAN_TRIAL_DAYS . ' dní zdarma</h2>'
+        . '<p>Web pohlídá, kdo nezaplatil, srovná faktury se smlouvami a připraví podklady pro Vaši účetní.</p>'
+        . '<form method="post" action="' . url('/admin/predplatne/zkouska-edice') . '">' . csrf_field() . '<input type="hidden" name="edition" value="premium">'
+        . '<button class="btn btn-big" type="submit">Zapnout Premium</button></form>'
+        . '<p class="hint">Nic neplatíte. Po ' . PLAN_TRIAL_DAYS . ' dnech se web sám vrátí do edice Zdarma a co zapíšete, zůstane uložené. Vyzkoušet jde jednou. '
+        . '<a href="' . url('/admin/predplatne') . '#edice">Co je v Premium</a></p>'
+        . ($hide ? dash_hide_form('premium') : '') . '</section>';
 }
 /**
  * Zkouška edice na PLAN_TRIAL_DAYS dní: jednou za web, jen vyšší edice, než web má. Nic se neplatí a po skončení se web

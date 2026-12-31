@@ -3635,3 +3635,9 @@ html:has(.tour-bar[data-tour]) * { view-transition-name: none !important; }
 @media (max-width: 700px) {
   .table.udot-zapisy td:not(:first-child) { display: inline-block; width: auto; margin-right: 1.25rem; }
 }
+
+/* Nabídka zkoušky Premium po spuštění webu (edition_trial_offer). */
+.trial-offer { margin-block: 1rem; }
+.trial-offer h2 { margin-top: 0; }
+.trial-offer .hint { margin: .75rem 0 0; }
+.trial-offer .dash-hide { margin: .5rem 0 0; }
