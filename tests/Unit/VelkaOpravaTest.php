@@ -456,7 +456,8 @@ final class VelkaOpravaTest extends TestCase
     public function testResidentsSeeStepsWithoutPrices(): void
     {
         $this->loginAs('admin');
-        $r = $this->repair(['estimate' => 987654.0, 'description' => 'Tajný popis']);
+        // Pevný název: náhodná přípona z repair() občas obsahovala „876“ a test hledající ceny pak spadl.
+        $r = $this->repair(['title' => 'Oprava střechy bez cen', 'estimate' => 987654.0, 'description' => 'Tajný popis']);
         $rid = (int) $r['id'];
         $this->offer($rid, 'Neúspěšná firma', 876543);
         $ids = fn() => array_map(fn($x) => (int) $x['r']['id'], opr_public_list());

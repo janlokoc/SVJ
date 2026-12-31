@@ -45,6 +45,8 @@ $kAi = isset($kAll['ai']) && function_exists('ai_configured') && ai_configured()
 $kSafe = [
     ['Servery v Praze', 'běží na nich web i databáze domu'],
     ['Vlastní databáze', 'každý dům zvlášť'],
+    // OAuth 2 sem nepatří: dlaždice mluví o všech edicích, napojení přes OAuth 2 v každé není. Je na /bezpecnost#standardy.
+    ['Otevřené standardy', 'HTTPS, passkey, dvoufázové ověření'],
     ['Záloha každý den', 'zašifrovaná a mimo hosting'],
     // Bez výsledku: mění se každý den a je na stránce /bezpecnost#sken. Není to audit ani penetrační test, netvrdit to.
     ['Denní sken zranitelností', 'každý den projde web i knihovny'],
@@ -82,7 +84,7 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha
     </div>
     <a class="uk-ai uk-safe" href="<?= url('/bezpecnost') ?>">
       <span class="uk-big-text"><strong>Bezpečnost</strong><b>V každé edici, i ve Zdarma</b><span>Jak data Vašeho domu chráníme a kdo k nim smí.</span></span>
-      <span class="uk-ai-list"><?php foreach ($kSafe as $kN => [$kWhat, $kHow]): ?><span<?= $kN === count($kSafe) - 1 ? ' class="is-last"' : '' ?>><strong><?= e($kWhat) ?></strong><small><?= e($kHow) ?></small></span><?php endforeach ?></span>
+      <span class="uk-ai-list"><?php foreach ($kSafe as [$kWhat, $kHow]): ?><span><strong><?= e($kWhat) ?></strong><small><?= e($kHow) ?></small></span><?php endforeach ?></span>
     </a>
     <ul class="uk-rest">
       <?php foreach ($kRest as $kKey => $kIt): ?><li><a href="<?= $kLink($kKey) ?>"><?= e($kIt['name']) ?></a></li><?php endforeach ?>
