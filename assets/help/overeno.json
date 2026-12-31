@@ -550,5 +550,13 @@
       "Na konci návodu odkaz „Více o připravované funkci“ otevřel stránku hlídání změn v katastru, kde jde dát vědět o zájmu."
     ],
     "note": "Kopírování ze stránky Nahlížení do KN nešlo ověřit automaticky – web katastru strojové procházení blokuje. Ověřeno je vložení textu ve stejné podobě, v jaké ho stránka katastru zkopíruje."
+  },
+  "hledani-ve-skenech": {
+    "date": "2026-12-31",
+    "checks": 9,
+    "steps": [
+      "Dvoustránková naskenovaná smlouva a fotka vyhlášky se přečetly v prohlížeči a hledání je našlo podle slov uvnitř. Fotka bez textu nic nepřidala. Na telefonu čtení čeká na klepnutí."
+    ],
+    "note": "Čtení se zkouší skutečně, v prohlížeči Chromium na smyšlené smlouvě vytištěné písmem počítače, mírně pootočené a uložené jako obrázek. Safari, Firefox, skutečný telefon ani mobilní aplikaci běh nezkouší. Jak dobře se přečte Váš sken, záleží na jeho kvalitě."
   }
 }

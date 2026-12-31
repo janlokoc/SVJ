@@ -33,7 +33,7 @@ $route('POST', '/admin/dokumenty/analyzovat-znovu', function () use ($aidocGuard
     $aidocGuard();
     $doc = one('SELECT * FROM documents WHERE id = ?', [(int) post('document_id')]) ?? not_found();
     $r = aidoc_analyze($doc, true);
-    flash(isset($r['status']) ? ($r['status'] === 'notext' ? '„' . $doc['title'] . '“ neobsahuje text (sken).' : 'Návrh k „' . $doc['title'] . '“ je připravený.') : 'Ani napodruhé to nevyšlo: ' . ($r['error'] ?? 'chyba') . ' Údaje můžete doplnit ručně v úpravě dokumentu.', isset($r['status']) ? 'ok' : 'error');
+    flash(isset($r['status']) ? ($r['status'] === 'notext' ? '„' . $doc['title'] . '“ neobsahuje text (sken). Přečtete ho v Dokumentech v části Hledání ve skenech.' : 'Návrh k „' . $doc['title'] . '“ je připravený.') : 'Ani napodruhé to nevyšlo: ' . ($r['error'] ?? 'chyba') . ' Údaje můžete doplnit ručně v úpravě dokumentu.', isset($r['status']) ? 'ok' : 'error');
     redirect('/admin/dokumenty#ai-navrhy');
 });
 
@@ -144,6 +144,7 @@ $aidocPage = function (int $id) use ($aidocGuard) {
     } elseif ($GLOBALS['METHOD'] === 'POST' && isset(AIDOC_KINDS[post('do')])) {
         $kind = post('do');   // chyba ve formuláři: zůstane otevřený ten, který správce odeslal
     }
+    scan_csp();
     render('ext/aidoc/page', ['title' => 'Údaje z dokumentu', 'doc' => $doc, 'res' => $res, 'kind' => $kind, 'errors' => $errors, 'in' => $GLOBALS['METHOD'] === 'POST' ? $_POST : null,
         'maintenance' => plan_has('revize') ? array_column(all('SELECT id, title FROM maintenance ORDER BY title'), 'title', 'id') : []]);
 };

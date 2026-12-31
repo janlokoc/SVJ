@@ -129,7 +129,7 @@ final class BetaMarkersTest extends TestCase
 
     public function testPlannedFeaturesWaitingOnOperatorHaveDetails(): void
     {
-        foreach (['prihlaseni', 'banky-api', 'ocr', 'mobilni-aplikace', 'exekuce', 'datova-schranka', 'spravcovske-programy', 'odecty-firem', 'sdileni-elektriny', 'prihlaseni-dalsi'] as $k) {
+        foreach (['prihlaseni', 'banky-api', 'mobilni-aplikace', 'exekuce', 'datova-schranka', 'spravcovske-programy', 'odecty-firem', 'sdileni-elektriny', 'prihlaseni-dalsi'] as $k) {
             $this->assertArrayHasKey($k, PLANNED_FEATURES, $k);
             $this->assertCount(4, PLANNED_FEATURES[$k], $k);
             foreach (['lead', 'problem', 'how', 'note'] as $part) {

@@ -152,6 +152,12 @@ final class OborWebTest extends TestCase
         $this->assertStringContainsString('Kdo se do konce lhůty nevyjádří, souhlasí', $mails);
         $this->assertSame(0, preg_match(self::HOUSE_WORDS, $mails, $m), 'e-maily: ' . ($m[0] ?? ''));
 
+        // Naskenovaný dokument čeká na přečtení: nabídka čtení nesmí vést na návod psaný pro SVJ.
+        $db->exec("INSERT INTO documents (title, category, filename, content) VALUES ('Sken smlouvy', 'smlouvy', 'sken-ukazka.jpg', '')");
+        $docs = $this->request($host, '/admin/dokumenty')[2];
+        $this->assertStringContainsString('data-scan-start', $docs);
+        $this->assertStringNotContainsString('/napoveda', $docs);
+
         $this->assertNoHouseWords($host, ['/', '/clenstvi', '/aktuality', '/dokumenty', '/kontakty', '/terminy', '/hlasovani', '/hlasovani/' . $poll, '/muj-ucet', '/muj-ucet/moje-udaje', '/hledat', '/hledat?q=ukazka', '/vitejte', '/hlaseni',
             ...array_keys(obor_admin_nav('honebni')), '/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/nastaveni', '/admin/aktuality/nova', '/admin/dokumenty/novy', '/admin/kontakty/novy',
             '/admin/clenove/1', '/admin/clenove/novy', '/admin/clenove/vlozit', $to, $to . '/upravit', '/admin/schuze/nova', '/admin/schuze/nova?druh=akce', '/admin/rozhodovani/nove']);
