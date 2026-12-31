@@ -1,7 +1,7 @@
 <?php /* Oddíl na /bezpecnost: standardy, které web opravdu používá. $s (moda_security_facts()).
 Každý řádek musí mít oporu v kódu (hlídá BezpecnostStandardyTest) nebo v denním skenu webu. Verzi TLS neuvádět, dokud ji něco pravidelně neměří. */
 $std = [
-    ['Šifrované spojení', 'HTTPS (TLS) a HSTS', 'Na adresách pod ' . platform_domain() . ' se nešifrovaná adresa sama přepne na šifrovanou a prohlížeč si to na rok zapamatuje. Vlastní doména domu potřebuje svůj certifikát.'],
+    ['Šifrované spojení', 'HTTPS (TLS) a HSTS', 'Web domu běží na šifrované adrese. Nešifrovaná adresa se sama přepne na šifrovanou a prohlížeč si to na rok zapamatuje.'],
     ['Hesla', 'bcrypt', 'Ukládáme jen jejich otisk, ze kterého heslo nejde přečíst. Heslo má nejméně 10 znaků, snadno uhodnutelná web odmítne.'],
     ['Dvoufázové ověření', 'TOTP (RFC 6238)', 'Šestimístný kód z běžné ověřovací aplikace v telefonu. Každý kód platí jen jednou.'],
     ['Otisk prstu nebo obličej', 'WebAuthn (passkey)', 'Otisk ani obličej neopustí Vaše zařízení. Web dostane jen podpis, který jinde nefunguje.'],
