@@ -59,7 +59,8 @@ function ares_request(string $path, ?array $body = null): ?array
         $code = preg_match('~^HTTP/\S+ (\d{3})~', $http_response_header[0] ?? '', $m) ? (int) $m[1] : 0;
     }
     if ($raw === false || $code !== 200) {
-        return $code === 404 ? [] : null;
+        // Nad 1 000 nálezů ARES odmítne odpovědět (400). To není výpadek: hledající má dotaz upřesnit.
+        return $code === 404 ? [] : ($code === 400 && str_contains((string) $raw, 'PRILIS_MNOHO') ? ['moc' => true] : null);
     }
     $data = json_decode((string) $raw, true);
     return is_array($data) ? $data : null;
@@ -95,6 +96,8 @@ function ares_subject(array $s): array
         'form' => (string) ($s['pravniForma'] ?? ''),
     ];
 }
+
+const ARES_TOO_MANY = ['ok' => false, 'reason' => 'moc', 'error' => 'Takových názvů je v rejstříku moc. Připište obec, nebo zadejte IČO.'];
 
 /** Podle IČO. Vrací ['ok' => true, 'subject' => …] nebo ['ok' => false, 'error' => text pro člověka]. */
 function ares_by_ico(string $raw, bool $firm = false): array
@@ -144,9 +147,9 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
     $base = ['start' => 0, 'pocet' => $limit] + ($firm ? [] : ['pravniForma' => [ARES_SVJ_FORM]]);
     $found = [];   // IČO => subjekt, v pořadí nálezu
     $total = 0;
-    $down = false;
+    $down = $many = false;
     // Jeden dotaz na ARES; nalezené přidá k předchozím. Neodpoví-li ARES, další dotazy se neposílají (jen by se čekalo).
-    $ask = function (array $filter) use ($base, &$found, &$total, &$down): void {
+    $ask = function (array $filter) use ($base, &$found, &$total, &$down, &$many): void {
         if ($down) {
             return;
         }
@@ -155,6 +158,7 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
             $down = true;
             return;
         }
+        $many = $many || isset($data['moc']);
         foreach ($data['ekonomickeSubjekty'] ?? [] as $row) {
             $s = ares_subject($row);
             if (!$s['closed']) {
@@ -194,6 +198,9 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
     if (!$found && $down) {
         return ['ok' => false, 'reason' => 'neodpovida', 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
     }
+    if (!$found && $many) {
+        return ARES_TOO_MANY;
+    }
     if (!$found) {
         return ['ok' => false, 'reason' => 'nenalezeno', 'error' => $firm ? 'V ARES jsme nenašli žádnou firmu s „' . $needle . '“ v názvu. Zkuste IČO nebo jinou část názvu.'
             : 'V rejstříku jsme nenašli žádné SVJ podle „' . $needle . '“. Zkuste IČO, nebo jen ulici a obec.'];
@@ -216,13 +223,20 @@ function ares_search_obor(string $query, string $kind = '', int $limit = 12): ar
     if (preg_match('/^(.{3,}?)[\s,]+(\p{L}[\p{L}-]+)$/u', $query, $m)) {
         $asks[] = ['obchodniJmeno' => $m[1], 'sidlo' => ['textovaAdresa' => $m[2]]];
     }
+    // „Zahrádkáři Lhota“ se v rejstříku jmenují „Český zahrádkářský svaz, základní organizace Lhota“; ARES hledá celá slova.
+    if (preg_match('/^zahrádkáři\s+(\p{L}.+)$/iu', $query, $m)) {
+        $asks[] = ['obchodniJmeno' => 'zahrádkářský ' . $m[1]];
+        $asks[] = ['obchodniJmeno' => 'zahrádkářský', 'sidlo' => ['textovaAdresa' => $m[1]]];
+    }
     $found = [];
     $total = 0;
+    $many = false;
     foreach ($asks as $ask) {
         $data = ares_request('/ekonomicke-subjekty/vyhledat', $ask + ['start' => 0, 'pocet' => $limit, 'pravniForma' => obor_forms($kind)]);
         if ($data === null) {
             return ['ok' => false, 'reason' => 'neodpovida', 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
         }
+        $many = $many || isset($data['moc']);
         foreach ($data['ekonomickeSubjekty'] ?? [] as $row) {
             $s = ares_subject($row);
             if (!$s['closed'] && $s['obor'] !== '') {
@@ -235,7 +249,7 @@ function ares_search_obor(string $query, string $kind = '', int $limit = 12): ar
         }
     }
     return $found ? ['ok' => true, 'results' => array_slice(array_values($found), 0, $limit), 'total' => max($total, count($found)), 'spolky' => true]
-        : ['ok' => false, 'reason' => 'nenalezeno', 'error' => 'V rejstříku jsme podle „' . $query . '“ nic nenašli. Zkuste IČO, nebo jen část názvu.'];
+        : ($many ? ARES_TOO_MANY : ['ok' => false, 'reason' => 'nenalezeno', 'error' => 'V rejstříku jsme podle „' . $query . '“ nic nenašli. Zkuste IČO, nebo jen část názvu.']);
 }
 /** Hledání v registraci: nejdřív SVJ; když žádné není, honební společenstva a spolky. Ze stránky jiného oboru ($kind) rovnou v něm. */
 function ares_lookup_signup(string $q, string $kind = ''): array

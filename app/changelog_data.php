@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.01.1', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Přesnější hledání při založení webu', 'items' => [
+        ['fix', 'Když názvu v rejstříku odpovídají tisíce záznamů, web to teď řekne a poradí připsat obec. Dosud tvrdil, že rejstřík neodpovídá.'],
+        ['fix', 'Hledání „zahrádkáři“ s názvem obce najde i základní organizace zahrádkářského svazu.'],
+    ]],
     ['version' => '2026.12.31.11', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
