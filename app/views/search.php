@@ -32,5 +32,5 @@
       </section>
     <?php endforeach ?>
   <?php endif ?>
-  <p class="hint">Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice). Háčky a čárky psát nemusíte.</p>
+  <p class="hint">Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice a přečtené skeny). Háčky a čárky psát nemusíte.</p>
 </div>

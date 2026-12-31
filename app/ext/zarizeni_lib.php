@@ -18,7 +18,7 @@ const OPERATOR_TODO_ADDED = [
     'podklad-pravnik' => '2026-12-31 10:30', 'podklad-ucetni' => '2026-12-30 23:05',
     'smlouva-ai' => '2026-12-30 21:55', 'datova-schranka' => '2026-12-30 22:00',
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
-    'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13', 'ocr' => '2026-12-01 21:33',
+    'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13',
     'rozhovory' => '2026-12-12 23:30', 'nasazeni-tlacitkem' => '2026-12-12 20:00', 'konzole-2fa' => '2026-12-12 21:00', 'test-odpovedi-emailem' => '2026-12-12 21:01', 'dmarc' => '2026-12-12 21:02', 'dns-caa' => '2026-12-22 09:00', 'search-dotazy' => '2026-12-12 21:03', 'ucetni-kredit' => '2026-12-12 21:04', 'ukazky-exportu' => '2026-12-12 21:06', 'pentest' => '2026-12-12 21:07', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00',
     'bing-webmaster' => '2026-12-09 08:24', 'propagace' => '2026-12-01 18:00', 'reklama' => '2026-12-28 18:20', 'ai-limit' => '2026-12-25 12:00', 'api-klic' => '2026-12-01 17:24',
     'provozovatel' => '2026-12-01 17:24', 'sso-google' => '2026-12-01 08:36', 'sso-microsoft' => '2026-12-01 08:36',
@@ -74,10 +74,6 @@ function operator_todo(): array
             $missing = $ready ? '' : ((string) (app_config()['cron_key'] ?? '') === ''
                 ? 'V config.php chybí cron_key.'
                 : 'Klíč v config.php je, ale plánovač za posledních 26 hodin neběžel – zkontrolujte secret CRON_URL na GitHubu a spusťte „Denní úlohy webů“ ručně.');
-        } elseif ($key === 'ocr') {
-            $tools = function_exists('ocr_tools') ? ocr_tools() : ['tesseract' => '', 'pdftoppm' => ''];
-            $ready = $tools['tesseract'] !== '' && $tools['pdftoppm'] !== '';
-            $missing = $ready ? '' : 'Na serveru chybí: ' . implode(', ', array_keys(array_filter($tools, fn($p) => $p === ''))) . '.';
         } elseif ($key === 'priprava') {
             $ready = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) !== false;
         } elseif ($key === 'monitor') {

@@ -904,7 +904,7 @@ return [
     'Nic jsme nenašli. Přihlášení obyvatelé najdou víc – i v termínech, diskuzi a dokumentech pro obyvatele.' => 'Нічого не знайдено. Увійшовши, мешканці знайдуть більше – також у подіях, обговоренні та документах для мешканців.',
     'Skupiny výsledků' => 'Групи результатів',
     'Zobrazeno prvních # z # – zkuste dotaz upřesnit.' => 'Показано перші # з # – спробуйте уточнити запит.',
-    'Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice). Háčky a čárky psát nemusíte.' => 'Пошук ведеться в заголовках і тексті, а для документів – і всередині файлів (PDF, Word, Excel, OpenOffice). Чеські діакритичні знаки вводити не обов’язково.',
+    'Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice a přečtené skeny). Háčky a čárky psát nemusíte.' => 'Пошук ведеться в заголовках і тексті, а для документів – і всередині файлів (PDF, Word, Excel, OpenOffice та розпізнані скани). Чеські діакритичні знаки вводити не обов’язково.',
     'do {} · odpovědí: {} · anonymní' => 'до {} · відповідей: {} · анонімне',
     'do {} · odpovědí: {} · výbor vidí, kdo jak odpověděl' => 'до {} · відповідей: {} · комітет бачить, хто як відповів',
     'odpovědí: # · anonymní' => 'відповідей: # · анонімне',

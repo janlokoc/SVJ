@@ -78,6 +78,7 @@ $myDoors = $me ? array_values(array_intersect($doors, array_map(fn($x) => mb_str
       <?php foreach ($posts as $p): require __DIR__ . '/_postcard.php'; endforeach ?>
     </div>
   </div>
+  <?php if ($emergency || !(function_exists('obor') && obor() !== '' && obor_live())): /* web spolku bez důležitých čísel prázdný rámeček nemá */ ?>
   <div class="dum-tile dum-tile-alert">
     <h2><?= icon('alert') ?> Havárie</h2>
     <ul class="phone-list">
@@ -87,6 +88,7 @@ $myDoors = $me ? array_values(array_intersect($doors, array_map(fn($x) => mb_str
     </ul>
     <a class="more" href="<?= url('/kontakty') ?>#havarie">Pravidla pro objednání servisu</a>
   </div>
+  <?php endif ?>
   <div class="dum-tile dum-tile-quick">
     <h2>Rychlé odkazy</h2>
     <ul class="quick">

@@ -192,6 +192,9 @@ if ($METHOD === 'GET' && preg_match('~^/pripravujeme/([a-z0-9-]+)$~', $PATH, $fm
     render('platform/feature', ['title' => PLANNED_FEATURES[$fm[1]][0], 'key' => $fm[1], 'notified' => in_array($fm[1], $notified, true)]);
     exit;
 }
+if ($PATH === '/pripravujeme/ocr') {
+    redirect('/funkce');   // hledání ve skenech už je hotové, odkazy z vyhledávačů a e-mailů nekončí chybou
+}
 if ($PATH === '/zajem' && $METHOD === 'POST') {
     $feature = post('feature');
     if (!isset(PLANNED_FEATURES[$feature])) {
@@ -261,7 +264,8 @@ if ($PATH === '/registrace/ares' && $METHOD === 'GET') {
     if (!ares_rate_ok()) {
         $res = ['ok' => false, 'reason' => 'limit', 'error' => 'Hledali jste v ARES už mnohokrát. Údaje prosím vyplňte ručně, nebo to zkuste za hodinu.'];
     } else {
-        $res = ares_lookup(mb_substr((string) ($_GET['q'] ?? ''), 0, 120), !empty($_GET['firma']));
+        $aresQ = mb_substr((string) ($_GET['q'] ?? ''), 0, 120);
+        $res = !empty($_GET['firma']) ? ares_lookup($aresQ, true) : ares_lookup_signup($aresQ, is_string($_GET['druh'] ?? null) ? $_GET['druh'] : '');
     }
     if ($fromStep1) {
         signup_step1_ares($res);
@@ -429,8 +433,9 @@ if (isset($steps[$PATH])) {
     if ($METHOD === 'POST' && $step === 1) {
         // Krok 1 je jen o domě (ARES); adresu webu navrhne krok 2, kde ji jde ještě změnit.
         $name = mb_substr(post('name'), 0, 120);
+        $signupObor = isset(OBORY[post('obor')]) ? post('obor') : '';
         if (mb_strlen($name) < 3) {
-            $errors[] = 'Vyplňte název společenství.';
+            $errors[] = $signupObor === '' ? 'Vyplňte název společenství.' : 'Vyplňte název.';
             signup_stat('chyba:nazev');
         }
         $ico = preg_replace('/\s+/', '', post('ico'));
@@ -439,15 +444,21 @@ if (isset($steps[$PATH])) {
             signup_stat('chyba:ico');
         } elseif ($ico !== '' && ($dup = tenant_with_ico((string) ares_ico($ico)))) {
             // Bezpečnost 11/2026: jedno SVJ = jeden web; brání i podvodnému webu s cizím IČO.
-            $errors[] = 'Pro toto IČO už web společenství existuje (' . tenant_address($dup) . '). Pokud jde o Vaše SVJ, požádejte výbor o přístup' . (pset('contact_email') !== '' ? ', nebo nám napište na ' . pset('contact_email') : '') . '.';
+            $errors[] = 'Pro toto IČO už web společenství existuje (' . tenant_address($dup) . '). Pokud jde o Vaše ' . ($signupObor === '' ? 'SVJ' : 'společenství nebo spolek') . ', požádejte výbor o přístup' . (pset('contact_email') !== '' ? ', nebo nám napište na ' . pset('contact_email') : '') . '.';
             signup_stat('chyba:ico-existuje');
             platform_log('Registrace: IČO už má web', $ico . ' · ' . $dup . ' · ' . client_ip());
+        }
+        // IČO vyplněné ručně: druh podle rejstříku má přednost před volbou v seznamu (spolek a zahrádkáře rejstřík nerozliší, tam platí volba).
+        $aresObor = '';
+        if (!$errors && $ico !== '' && ares_rate_ok() && ($a = ares_by_ico($ico)) && $a['ok'] && ($a['subject']['svj'] || $a['subject']['obor'] !== '')) {
+            $aresObor = $a['subject']['obor'];
+            $signupObor = $aresObor !== '' && in_array($signupObor, obor_choices($aresObor), true) ? $signupObor : $aresObor;
         }
         // Celý úřední název z ARES platí, jen pokud název nezměnil člověk ručně na úplně jiný.
         $full = mb_substr(post('full'), 0, 200);
         $keepSlug = ($signup['name'] ?? '') === $name && !empty($signup['slug']) && slug_problem($signup['slug']) === null;
         $signup = ['name' => $name, 'slug' => $keepSlug ? $signup['slug'] : ($name !== '' ? prep_free_slug($name) : ''), 'address' => mb_substr(post('address'), 0, 200), 'ico' => $ico !== '' ? (string) ares_ico($ico) : '',
-            'full' => $full !== '' && $ico !== '' ? $full : '', 'look' => $signup['look'] ?? 'les'];
+            'full' => $full !== '' && $ico !== '' ? $full : '', 'look' => $signup['look'] ?? 'les', 'obor' => $signupObor, 'obor_ares' => $aresObor];
         if (!$errors) {
             $_SESSION['signup'] = $signup;
             redirect('/registrace/spravce');
@@ -457,7 +468,12 @@ if (isset($steps[$PATH])) {
         $email = post('email');
         $person = mb_substr(post('person'), 0, 120);
         // Od 12/2026 je hlavní cestou „Založit web hned“ (i odeslání Enterem); „Raději ho připravte za mě“ (mode=priprava) jen s IČO.
+        $kind = isset(OBORY[$signup['obor'] ?? '']) ? (string) $signup['obor'] : '';
+        if ($kind !== '' && in_array(post('obor'), obor_choices($kind), true)) {   // spolek × zahrádkáři: rozhodne zakladatel
+            $kind = $_SESSION['signup']['obor'] = $signup['obor'] = post('obor');
+        }
         $prep = post('mode') === 'priprava' && ($signup['ico'] ?? '') !== '';
+        $prep = $prep && $kind === '';   // příprava umí jen SVJ (katastr)
         $phone = mb_substr(post('phone'), 0, 30);
         // Převod starého webu za Vás je od 12/2026 jen v zaplacených edicích (migration_allowed); registrace vzniká ve Zdarma.
         $oldWeb = '';
@@ -525,10 +541,14 @@ if (isset($steps[$PATH])) {
             $slug = $signup['slug'];
             $title = trim(preg_replace('/^(SVJ|Společenství vlastníků( jednotek)?)\s+/iu', '', $signup['name'])) ?: $signup['name'];
             tenant_create(['slug' => $slug, 'name' => $signup['name'], 'title' => $title, 'full' => $signup['full'] ?? '', 'address' => $signup['address'], 'look' => isset(LOOKS[$signup['look'] ?? '']) ? $signup['look'] : 'les',
-                'billing' => 1, 'terms_at' => date('Y-m-d H:i:s'), 'trial_ends' => '', 'owner_name' => $person, 'owner_email' => $email, 'note' => 'registrace z webu']);
+                'billing' => 1, 'terms_at' => date('Y-m-d H:i:s'), 'trial_ends' => '', 'owner_name' => $person, 'owner_email' => $email, 'note' => 'registrace z webu']
+                + ($kind !== '' ? ['obor' => $kind, 'entrances' => '', 'tagline' => mb_strtoupper(mb_substr(OBORY[$kind]['one'], 0, 1)) . mb_substr(OBORY[$kind]['one'], 1)] : []));
+            if ($kind !== '') {   // slevy z předplatného a správcovské firmy jsou jen pro SVJ
+                unset($_SESSION['promo'], $_SESSION['ref'], $_SESSION['spartner']);
+            }
             signup_extras($slug, $signup['name'], $email);
             // Zvolená edice (Standard nebo Premium) běží rovnou na zkoušku.
-            if ($signupEdition !== '') {
+            if ($signupEdition !== '' && $kind === '') {
                 edition_trial_start(tenant_row($slug), $signupEdition);
                 unset($_SESSION['signup_edition']);
             }
@@ -536,7 +556,7 @@ if (isset($steps[$PATH])) {
             // Zakládající, který je zapsaný ve výboru, dostane i funkci (porovnává se jméno bez titulů).
             $norm = 'ares_name_key';
             $position = '';
-            foreach (signup_officers() as $o) {
+            foreach ($kind === '' ? signup_officers() : [] as $o) {   // funkce na webu jsou jen pro SVJ
                 if ($norm($o['name']) === $norm($person)) {
                     $position = $o['position'];
                 }
@@ -556,13 +576,13 @@ if (isset($steps[$PATH])) {
                 signup_stat('nabidka:' . $signupOffer . ':web');
                 unset($_SESSION['signup_offer']);
             }
-            platform_log('Registrace společenství', $slug . ' · ' . $signup['name'] . ' · ' . $email . ($signupOffer !== '' ? ' · nabídka ' . $signupOffer : ''));
+            platform_log($kind === '' ? 'Registrace společenství' : 'Registrace: ' . OBORY[$kind]['one'], $slug . ' · ' . $signup['name'] . ' · ' . $email . ($signupOffer !== '' ? ' · nabídka ' . $signupOffer : ''));
             $t = tenant_row($slug);
-            platform_mail($email, 'Potvrďte e-mail – web ' . $signup['name'], "Dobrý den,\n\nweb společenství " . $signup['name'] . " je založen na adrese " . rtrim(tenant_url($t), '/') . ".\n\n"
+            platform_mail($email, 'Potvrďte e-mail – web ' . $signup['name'], "Dobrý den,\n\nweb " . ($kind === '' ? 'společenství ' : '') . $signup['name'] . " je založen na adrese " . rtrim(tenant_url($t), '/') . ".\n\n"
                 . "Potvrďte prosím svůj e-mail na této adrese – dokud ho nepotvrdíte, web vidíte jen Vy, návštěvníci uvidí jen „Web se připravuje“:\n" . tenant_url($t, '/overit-email/' . $vtoken) . "\n\n"
-                . "Přihlásíte se e-mailem $email a heslem, které jste si zvolili při registraci.\n\n" . ($signupEdition !== ''
+                . "Přihlásíte se e-mailem $email a heslem, které jste si zvolili při registraci.\n\n" . ($kind !== '' ? 'Web je zdarma a nic se samo neobjedná. Začněte seznamem členů, provede Vás stránka Přehled.' : ($signupEdition !== ''
                     ? 'Web má edici ' . EDITIONS[$signupEdition] . ' na ' . PLAN_TRIAL_DAYS . ' dní na zkoušku zdarma (do ' . cz_date(date('Y-m-d', strtotime('+' . PLAN_TRIAL_DAYS . ' day'))) . '). Potom se sám vrátí do edice Zdarma, pokud edici v administraci v části Předplatné neobjednáte – nic se neplatí ani neprodlužuje automaticky.'
-                    : 'Web běží v edici Zdarma bez časového omezení. Vyšší edici si můžete na ' . PLAN_TRIAL_DAYS . ' dní vyzkoušet v administraci v části Předplatné.'));
+                    : 'Web běží v edici Zdarma bez časového omezení. Vyšší edici si můžete na ' . PLAN_TRIAL_DAYS . ' dní vyzkoušet v administraci v části Předplatné.')));
             unset($_SESSION['signup']);
             // Na web společenství (jiná adresa) se z formuláře nedá přesměrovat přímo – pravidla stránky to prohlížeči zakazují. Přechod obstará mezistránka.
             $_SESSION['signup_done'] = ['name' => $signup['name'], 'site' => rtrim(tenant_url($t), '/'), 'go' => tenant_url($t, '/vitejte/' . $token), 'email' => $email, 'slug' => $slug,
@@ -577,9 +597,10 @@ if (isset($steps[$PATH])) {
     // Text z formuláře dole na úvodní stránce (?dum=…), nebo hledání bez skriptu (?ico=ulice): krok 1 ho převezme a rovnou hledá.
     $find = $METHOD === 'GET' && $step === 1 ? $_GET['dum'] ?? $_GET['ico'] ?? '' : '';
     $find = is_string($find) ? mb_substr(trim($find), 0, 120) : '';
+    $druh = is_string($_GET['druh'] ?? null) && isset(OBORY[$_GET['druh']]) ? $_GET['druh'] : (string) ($signup['obor'] ?? '');
     // Poslední krok: členové výboru z veřejného rejstříku (jen jméno a funkce), načtené jednou za registraci.
     $officers = $step === 2 ? signup_officers() : [];
-    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'find' => $find, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'sam']]);
+    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'find' => $find, 'druh' => $druh, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'sam']]);
     exit;
 }
 // Rozšíření veřejného webu služby: app/ext/site_*.php (stránka, kterou modul obslouží, skončí exit).

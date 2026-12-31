@@ -12,17 +12,27 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2026.12.31.8', 'date' => '2026-12-31', 'title' => 'Kopírování adresy pro AI asistenta v návodu', 'items' => [
-        ['fix', 'V návodu k připojení AI asistenta je teď skutečná adresa Vašeho domu s tlačítkem, které ji zkopíruje. Dosud byla jen na obrázku a klepnutí na ni nic neudělalo.'],
-        ['fix', 'U každého obrázku v návodech je napsáno, že jde o ukázku obrazovky.'],
-        ['fix', 'Noční úlohy, které zpracovávají víc webů najednou, mohly u některého z nich skončit chybou. Opraveno.'],
+    ['version' => '2027.01.01.2', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Web i pro honební společenstva, zahrádkáře a spolky', 'image' => ['novinky/weby-spolku.jpg', 'Valná hromada honebního společenstva: přislíbené hlasy a kolik jich je potřeba.'], 'items' => [
+        ['new', 'Web si zdarma založí i honební společenstvo, zahrádkářská osada nebo spolek. Stačí IČO nebo název, druh pozná web z rejstříku.'],
+        ['new', 'Honební společenstvo má seznam členů s hlasy podle hektarů, valnou hromadu a rozhodování mimo ni. Zahrádkáři mají parcely, odečty a roční platby, spolek členské příspěvky a členskou schůzi.'],
+        ['fix', 'Připomínka hlasování na úvodní stránce zmizela už ráno posledního dne lhůty. Teď zůstává až do konce.'],
     ]],
-    ['version' => '2026.12.31.7', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+    ['version' => '2027.01.01.1', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Hledání v naskenovaných dokumentech', 'image' => ['help/skeny-2-hledani.jpg', 'Hledání: slovo nalezené uvnitř naskenované smlouvy.'], 'items' => [
+        ['new', 'Hledání najde slovo i uvnitř naskenované smlouvy nebo vyfocené vyhlášky a AI pomocník z nich umí odpovídat. Funguje ve všech edicích zdarma, i pro skeny, které na webu už máte.'],
+        ['new', 'Text se čte přímo ve Vašem počítači nebo telefonu, dokument se kvůli tomu nikam dál neposílá. Na počítači začne čtení samo, jakmile otevřete Dokumenty.'],
+        ['fix', 'Když dokument vyměnil připojený program nebo AI asistent, hledání dál nacházelo starý text. Teď si přečte nový.'],
+    ]],
+    ['version' => '2026.12.31.9', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
         ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
         ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
         ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
+    ]],
+    ['version' => '2026.12.31.8', 'date' => '2026-12-31', 'title' => 'Kopírování adresy pro AI asistenta v návodu', 'items' => [
+        ['fix', 'V návodu k připojení AI asistenta je teď skutečná adresa Vašeho domu s tlačítkem, které ji zkopíruje. Dosud byla jen na obrázku a klepnutí na ni nic neudělalo.'],
+        ['fix', 'U každého obrázku v návodech je napsáno, že jde o ukázku obrazovky.'],
+        ['fix', 'Noční úlohy, které zpracovávají víc webů najednou, mohly u některého z nich skončit chybou. Opraveno.'],
     ]],
     ['version' => '2026.12.31.6', 'date' => '2026-12-31', 'title' => 'Neveřejné soubory po odhlášení', 'items' => [
         ['fix', 'Dokumenty, přílohy a fotky jen pro obyvatele se už neukládají v prohlížeči. Na společném počítači je po odhlášení nikdo neotevře z paměti prohlížeče.'],

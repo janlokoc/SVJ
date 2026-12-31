@@ -904,7 +904,7 @@ return [
     'Nic jsme nenašli. Přihlášení obyvatelé najdou víc – i v termínech, diskuzi a dokumentech pro obyvatele.' => 'Nič sme nenašli. Prihlásení obyvatelia nájdu viac – aj v termínoch, diskusii a dokumentoch pre obyvateľov.',
     'Skupiny výsledků' => 'Skupiny výsledkov',
     'Zobrazeno prvních # z # – zkuste dotaz upřesnit.' => 'Zobrazených prvých # z # – skúste dopyt spresniť.',
-    'Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice). Háčky a čárky psát nemusíte.' => 'Hľadá sa v nadpisoch aj texte, pri dokumentoch aj vo vnútri súborov (PDF, Word, Excel, OpenOffice). Mäkčene a dĺžne písať nemusíte.',
+    'Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice a přečtené skeny). Háčky a čárky psát nemusíte.' => 'Hľadá sa v nadpisoch aj texte, pri dokumentoch aj vo vnútri súborov (PDF, Word, Excel, OpenOffice a prečítané skeny). Mäkčene a dĺžne písať nemusíte.',
     'do {} · odpovědí: {} · anonymní' => 'do {} · odpovedí: {} · anonymná',
     'do {} · odpovědí: {} · výbor vidí, kdo jak odpověděl' => 'do {} · odpovedí: {} · výbor vidí, kto ako odpovedal',
     'odpovědí: # · anonymní' => 'odpovedí: # · anonymná',

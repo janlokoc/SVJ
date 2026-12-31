@@ -55,6 +55,8 @@ function seed_for(PDO $pdo, string $tenant): void
     if (($row['seed'] ?? '') === 'demo') {
         require_once __DIR__ . '/seed_demo.php';
         seed_demo($pdo, tenant_storage($tenant) . '/uploads');
+    } elseif (function_exists('obor_of_tenant') && obor_of_tenant($row) !== '' && empty($row['demo'])) {
+        obor_web_seed($pdo, obor_of_tenant($row));   // skutečný web jiného oboru (app/ext/oborweb_lib.php)
     } elseif (function_exists('obor_of_tenant') && obor_of_tenant($row) !== '') {
         require_once __DIR__ . '/seed_obory.php';
         seed_obor($pdo, tenant_storage($tenant) . '/uploads', obor_of_tenant($row));
@@ -96,7 +98,7 @@ function seed_after(PDO $pdo, string $tenant): void
         if ((int) ($row['demo'] ?? 0) === 1) {
             seed_demo_meeting($pdo);   // proběhlé shromáždění pro průvodce ukázkou (app/ext/ukazka_lib.php)
         }
-    } elseif (function_exists('obor_of_tenant') && obor_of_tenant($row) !== '') {
+    } elseif (!empty($row['demo']) && function_exists('obor_of_tenant') && obor_of_tenant($row) !== '') {
         require_once __DIR__ . '/seed_obory.php';
         seed_obor_after($pdo, obor_of_tenant($row));
     }

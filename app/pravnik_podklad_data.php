@@ -35,6 +35,9 @@ return [
             'link' => ['/podminky', 'Obchodní podmínky'], 'law' => 'Nařízení (EU) 2016/679, čl. 28 odst. 3 písm. g).', 'question' => 'Stačí upozornění tomu, kdo web založil?'],
         'domena' => ['title' => 'Drobná oprava: vlastní doména', 'text' => ['Podmínky na webu uvádějí jako příklad doplňku vlastní doménu. Tu nenabízíme a chceme příklad vypustit.'],
             'link' => ['/podminky', 'Obchodní podmínky, článek 2'], 'law' => 'Zákon č. 89/2012 Sb., § 1752.', 'question' => 'Smíme to opravit hned, bez oznámení 30 dní předem?'],
+        'jine-obory' => ['title' => 'Weby pro honební společenstva a spolky', 'text' => ['Web si nově založí i honební společenstvo, zahrádkáři nebo spolek. Přijímají stejné podmínky a stejnou smlouvu o zpracování, které mluví o společenství vlastníků, domu a obyvatelích. U souhlasu proto píšeme, že se tím u nich rozumí spolek nebo honební společenstvo a jeho členové.'],
+            'disputed' => 'členství v některých spolcích může prozradit třeba náboženství nebo politické názory. To jsou zvláštní kategorie údajů a smlouva je neuvádí.', 'link' => ['/podminky', 'Obchodní podmínky'],
+            'law' => 'Zákon č. 89/2012 Sb., § 236. Nařízení (EU) 2016/679, čl. 9 a čl. 28 odst. 3.', 'question' => 'Stačí tato věta, nebo mají mít spolky vlastní znění?'],
     ]],
     ['id' => 'zpracovani', 'title' => 'Smlouva o zpracování osobních údajů', 'text' => ['Společenství je správcem údajů obyvatel, my zpracovatelem. Smlouva je součástí obchodních podmínek.'], 'items' => [
         'smlouva-cela' => ['title' => 'Dnešní znění smlouvy', 'text' => ['Prosíme o přečtení celého textu, má pět krátkých článků.'], 'link' => ['/zpracovani-udaju', 'Smlouva o zpracování osobních údajů'],

@@ -113,6 +113,8 @@ final class KdoToJeTest extends TestCase
             'app/partner_portal.php' => 1,    // partner zakládá dům se správcem
             'app/platform_site.php' => 1,     // zakladatel nového webu (registrace domu) je jeho první správce
             'app/ext/dopisweb_lib.php' => 1,  // web založený z dopisu: jeho první správce (jen kód z dopisu, dům ještě nemá web)
+            'app/ext/oborweb_lib.php' => 1,   // jen vypíná účet odebraného člena (role je v podmínce)
+            'app/ext/routes_oborweb.php' => 2,   // web spolku: správce dá nebo odebere správu členovi (require_admin)
             'app/ext/priprava_lib.php' => 1,  // příprava webu provozovatelem: předseda jako správce
             'app/routes_public.php' => 1,     // instalace: první správce webu
         ];

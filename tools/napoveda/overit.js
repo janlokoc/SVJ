@@ -7,7 +7,7 @@
 // snímky do assets/help/. Do assets/help/overeno.json zapíše datum a počet kontrol; když některá
 // kontrola selže, soubor nepřepíše a skončí chybou – návod pak neplatí a je potřeba ho opravit.
 // Potřebuje PHP a Playwright (npm i playwright; npx playwright install chromium).
-const { chromium } = require('playwright');
+const { chromium, devices } = require('playwright');
 const { spawn, execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -369,6 +369,43 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       run("DELETE FROM modf_contracts WHERE number = 'U-17'"); run("DELETE FROM suppliers WHERE name = 'Čistý vchod s.r.o.'"); run("DELETE FROM tasks WHERE title = 'Končí záruka na oběhové čerpadlo'"); run("DELETE FROM maintenance WHERE title = 'Zkušební revize hromosvodu'"); run('DELETE FROM pap_docs'); run('DELETE FROM pap_files'); run("DELETE FROM settings WHERE key = 'ico'"); run(`INSERT INTO settings (key, value) VALUES ('ico', '${ico}')`);
       check(psql('SELECT pages FROM ai_free') === '4', 'čtyři stránky odečtené ze čtení zdarma'); step('Čtení šlo nejdřív zdarma: ze dvaceti stránek ubyly čtyři.');
       aiSrv.close(); delete cfg.ai; if (aiCfg) cfg.ai = aiCfg; delete cfg.ares; if (aresCfg) cfg.ares = aresCfg; writeConfig();
+    };
+
+    // ---------- Hledání ve skenech ----------
+    // Samostatná funkce (OVERIT_ONLY=hledani-ve-skenech); nahrané dokumenty na konci smaže. Čte skutečná knihovna z assets/vendor/cteni-skenu.
+    const overitSkeny = async () => {
+      begin('hledani-ve-skenech', 'Čtení se zkouší skutečně, v prohlížeči Chromium na smyšlené smlouvě vytištěné písmem počítače, mírně pootočené a uložené jako obrázek. Safari, Firefox, skutečný telefon ani mobilní aplikaci běh nezkouší. Jak dobře se přečte Váš sken, záleží na jeho kvalitě.');
+      const sken = async (lines) => { const p = await admin.context().newPage(); await p.setViewportSize({ width: 800, height: 1130 }); await p.setContent(`<body style="margin:0;background:#f4f2ec"><div style="font:19px/1.7 serif;padding:80px 90px;color:#222;transform:rotate(.5deg)">${lines.map((x) => `<p>${x}</p>`).join('')}</div>`); const buf = await p.screenshot({ type: 'jpeg', quality: 70 }); await p.close(); return buf; };
+      // Sken jako ze skeneru: PDF, ve kterém je na každé stránce jen obrázek a žádný text.
+      const pdf = (imgs) => { const parts = [Buffer.from('%PDF-1.4\n')], at = []; const obj = (n, head, data) => { at[n] = parts.reduce((a, x) => a + x.length, 0); parts.push(Buffer.from(`${n} 0 obj\n${head}`), ...(data ? [Buffer.from('\nstream\n'), data, Buffer.from('\nendstream')] : []), Buffer.from('\nendobj\n')); };
+        obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, `<</Type/Pages/Count ${imgs.length}/Kids[${imgs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`);
+        imgs.forEach((im, i) => { const n = 3 + i * 3, c = Buffer.from('q 595 0 0 842 0 0 cm /I Do Q'); obj(n, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents ${n + 1} 0 R/Resources<</XObject<</I ${n + 2} 0 R>>>>>>`); obj(n + 1, `<</Length ${c.length}>>`, c); obj(n + 2, `<</Type/XObject/Subtype/Image/Width 1600/Height 2260/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${im.length}>>`, im); });
+        const x = parts.reduce((a, y) => a + y.length, 0); parts.push(Buffer.from(`xref\n0 ${at.length}\n0000000000 65535 f \n${at.slice(1).map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer<</Size ${at.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`)); return Buffer.concat(parts); };
+      const nahraj = async (page, title, file) => { await page.goto(T + '/admin/dokumenty/novy'); await page.setInputFiles('main form input[type=file]', file); await page.fill('main form [name=title]', title); await Promise.all([page.waitForNavigation(), page.click('main form button[type=submit]')]); return +sql('SELECT MAX(id) FROM documents'); };
+      const aiCfg = cfg.ai; delete cfg.ai; writeConfig(); const chyby = []; admin.on('pageerror', (e) => chyby.push(String(e))); admin.on('console', (m) => { if (m.type() === 'error') chyby.push(m.text()); });
+      const s1 = await sken(['SMLOUVA O ÚKLIDU', 'Společenství vlastníků Zahradní 12 a Čistý vchod s.r.o. uzavírají tuto smlouvu o pravidelném úklidu společných prostor.', 'Úklid schodiště proběhne každý čtvrtek, mytí oken čtyřikrát ročně.']);
+      const s2 = await sken(['Závěrečná ustanovení', 'Výpovědní lhůta činí tři měsíce a začíná prvním dnem následujícího měsíce.', 'Příloha: ceník mimořádných prací.']);
+      // Prohlížeč, který soubor nahraje, ho hned nečte: seznam se otevře až po nahrání všech.
+      await admin.route('**/admin/dokumenty/skeny*', (r) => r.fulfill({ json: { ok: true, docs: [] } }));
+      const id1 = await nahraj(admin, 'Smlouva 2019', { name: 'sken0001.pdf', mimeType: 'application/pdf', buffer: pdf([s1, s2]) });
+      const id2 = await nahraj(admin, 'Vyhláška ve výtahu', { name: 'foto.jpg', mimeType: 'image/jpeg', buffer: await sken(['UPOZORNĚNÍ', 'Kočárky odkládejte pouze do kočárkárny vedle sklepa.', 'Děkujeme, výbor společenství.']) });
+      const id3 = await nahraj(admin, 'Fotka domu', { name: 'dum.jpg', mimeType: 'image/jpeg', buffer: await (async () => { const p = await admin.context().newPage(); await p.setContent('<body style="margin:0;height:700px;background:linear-gradient(#9cf,#4a7)">'); const x = await p.screenshot({ type: 'jpeg' }); await p.close(); return x; })() });
+      await admin.unroute('**/admin/dokumenty/skeny*');
+      const hledej = async (page, q) => { await page.goto(T + '/hledat?q=' + encodeURIComponent(q)); return text(page); };
+      check(!(await hledej(admin, 'výpovědní lhůta tři měsíce')).includes('Smlouva 2019'), 'před čtením hledání sken nenajde');
+      // Telefon: samo nezačne, čeká na klepnutí.
+      const tel = await (await b.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined, locale: 'cs-CZ', storageState: await admin.context().storageState() })).newPage();
+      await tel.goto(T + '/admin/dokumenty'); await tel.waitForSelector('#skeny:not([hidden])'); await tel.waitForTimeout(800);
+      check(await tel.isVisible('[data-scan-start]') && (await tel.textContent('[data-scan-status]')).includes('3 dokumenty'), 'na telefonu čeká na klepnutí'); await tel.context().close();
+      const t0 = Date.now(); await admin.goto(T + '/admin/dokumenty'); await admin.waitForFunction(() => document.querySelector('[data-scan-status]').textContent.startsWith('Hotovo') || document.querySelector('[data-scan-status]').textContent.includes('nepovedlo'), null, { timeout: 90000 });
+      const stav = await admin.textContent('[data-scan-status]'); console.log('  čtení 4 stránek: ' + Math.round((Date.now() - t0) / 1000) + ' s; ' + stav);
+      check(stav.includes('Přečtené dokumenty: 2. Bez čitelného textu: 1.'), 'přečetl dva skeny: ' + stav); await shot(admin.locator('#skeny'), 'skeny-1-cteni.jpg', 500);
+      const c1 = sql('SELECT content FROM documents WHERE id = ' + id1), c2 = sql('SELECT content FROM documents WHERE id = ' + id2); if (process.env.SKENY_VYPIS) console.log(c1 + '\n---\n' + c2);
+      check(/Výpovědní lhůta činí tři měsíce/.test(c1) && /Čistý vchod s\.r\.o\./.test(c1) && /každý čtvrtek/.test(c1), 'obě stránky smlouvy s háčky a čárkami'); check(/kočárkárny vedle sklepa/.test(c2), 'fotka vyhlášky'); check(sql('SELECT content FROM documents WHERE id = ' + id3) === '', 'z fotky bez textu nic nevzniklo');
+      check((await hledej(admin, 'výpovědní lhůta tři měsíce')).includes('Smlouva 2019'), 'hledání najde sken podle slov uvnitř'); await shot(admin.locator('main'), 'skeny-2-hledani.jpg', 620);
+      await admin.goto(T + '/admin/dokumenty'); await admin.waitForLoadState('networkidle'); check(!(await admin.locator('#skeny:visible').count()), 'podruhé už se nic nečte'); check(!chyby.length, 'bez chyb skriptu: ' + chyby.join(' | '));
+      step('Dvoustránková naskenovaná smlouva a fotka vyhlášky se přečetly v prohlížeči a hledání je našlo podle slov uvnitř. Fotka bez textu nic nepřidala. Na telefonu čtení čeká na klepnutí.');
+      for (const id of [id1, id2, id3]) { run('DELETE FROM documents WHERE id = ' + id); run('DELETE FROM doc_scans WHERE document_id = ' + id); } if (aiCfg) cfg.ai = aiCfg; writeConfig();
     };
 
     // ---------- Velká oprava ----------
@@ -813,7 +850,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'uvod-kolaz': natocitKolaz, 'ucet-ucetni': overitUcetni, 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
+      const SEKCE = { 'uvod-kolaz': natocitKolaz, 'ucet-ucetni': overitUcetni, 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'hledani-ve-skenech': overitSkeny, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -2064,6 +2101,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
     await overitVypocet();
     await overitPapiry();
+    await overitSkeny();
     await overitPostu();
     await overitOpravu();
     await overitDopisy();

@@ -98,7 +98,7 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
 <div class="app-sheet" id="app-nastaveni" popover aria-label="Nastavení">
   <h2>Nastavení</h2>
   <div class="app-list">
-    <?= $u && $obor !== '' ? '' : ($u ? $appRow('/muj-ucet', e($u['name']), 'Můj účet a heslo', 'user') : $appRow(!empty($GLOBALS['DEMO']) ? '/vstup' : '/prihlaseni', !empty($GLOBALS['DEMO']) ? 'Vstoupit do ukázky' : 'Přihlásit se', 'Pro obyvatele domu a členy výboru', 'user')) ?>
+    <?= $u && $obor !== '' && !$oborLive ? '' : ($u ? $appRow('/muj-ucet', e($u['name']), 'Můj účet a heslo', 'user') : $appRow(!empty($GLOBALS['DEMO']) ? '/vstup' : '/prihlaseni', !empty($GLOBALS['DEMO']) ? 'Vstoupit do ukázky' : 'Přihlásit se', 'Pro obyvatele domu a členy výboru', 'user')) ?>
     <?php if ($appLang): ?><button class="app-row" type="button" popovertarget="app-jazyk"><span class="app-ico"><?= icon('globe') ?></span><span class="app-text"><strong>Jazyk</strong></span><span class="app-val" translate="no"><?= e(LANGS[current_lang()] ?? '') ?></span></button><?php endif ?>
     <?= app_change_house_row() ?>
     <?php if (app_shell() !== '' && $u && !$accountantOnly && plan_has('push') && empty($GLOBALS['DEMO'])): /* Aplikace pro iPhone: upozornění zapíná její obal (app.js); bez něj řádek zůstane skrytý. */ ?>
@@ -110,6 +110,7 @@ $appGroups = $u && !$inAdmin ? resident_nav_groups($nav + $more) : [];
       <span class="app-ico"><?= icon('bell') ?></span><span class="app-text"><strong>Upozornění do telefonu</strong><small data-push-text="ok">Zprávy z domu přijdou na displej</small><small data-push-text="plocha" hidden>Nejdřív přidejte web na plochu telefonu</small><small data-push-text="zakaz" hidden>Zakázaná v nastavení prohlížeče</small><small data-push-text="nejde" hidden>Tento prohlížeč upozornění neumí</small><small data-push-text="chyba" hidden>Nepodařilo se, klepnutím otevřete postup</small></span><span class="tset-sw" aria-hidden="true"></span>
     </a>
     <?php endif ?>
+    <?php if ($oborLive && $inAdmin && is_admin()): ?><?= $appRow('/admin/nastaveni', 'Nastavení webu', 'Název, adresa a účet', 'building') ?><?php endif ?>
     <?php if ($obor === '' && $inAdmin && is_admin()): ?><?= $appRow('/admin/nastaveni', 'Nastavení webu', 'Údaje domu a funkce pro všechny', 'building') ?><?= $appRow('/admin/napoveda', 'Nápověda', 'Návody krok za krokem', 'chat') ?><?php endif ?>
   </div>
   <div data-theme-menu><?= theme_panel(plan_has('sablony'), $u && empty($GLOBALS['DEMO'])) ?></div>

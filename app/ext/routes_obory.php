@@ -1,19 +1,24 @@
 <?php
 declare(strict_types=1);
 
-// Ukázky oborů mimo SVJ (app/ext/obory_lib.php). Na webech SVJ se nic z tohoto souboru neuplatní.
+// Weby oborů mimo SVJ a jejich ukázky (app/ext/obory_lib.php); změny na skutečném webu jsou v routes_oborweb.php. Na webech SVJ se nic z tohoto souboru neuplatní.
 if (function_exists('obor') && ($oborKind = obor()) !== '') {
     if (!obor_page_ok($oborKind, $PATH)) {
-        foreach (['/muj-ucet' => '/clenstvi', '/admin/terminy' => '/admin/schuze', '/admin/hlasovani' => '/admin/rozhodovani', '/admin/jednotky' => '/admin/clenove'] as $oborFrom => $oborTo) {   // odkazy ze společných částí webu
+        foreach (['/muj-ucet' => '/clenstvi', '/muj-byt' => '/clenstvi', '/admin/start' => '/admin', '/admin/terminy' => '/admin/schuze', '/admin/hlasovani' => '/admin/rozhodovani', '/admin/jednotky' => '/admin/clenove', '/admin/uzivatele' => '/admin/clenove',
+            '/admin/predplatne' => '/admin/nastaveni', '/admin/data-domu' => '/admin/nastaveni', '/admin/zaloha' => '/admin/nastaveni'] as $oborFrom => $oborTo) {   // odkazy ze společných částí webu
             str_starts_with($PATH, $oborFrom) && redirect($oborTo);
         }
-        flash('Tahle část v ukázce zatím není.', 'info');
+        obor_live() ? http_response_code(404) : flash('Tahle část v ukázce zatím není.', 'info');
+        if (obor_live()) {
+            render('error', ['title' => 'Stránka nenalezena', 'message' => 'Tuto část web nemá.']);
+            exit;
+        }
         redirect(str_starts_with($PATH, '/admin') && is_admin() ? '/admin' : '/');
     }
-    if ($METHOD === 'GET' && isset(obor_admin_nav($oborKind)[$PATH])) {
+    $oborView = $PATH === '/admin' ? 'prehled' : substr($PATH, 7);
+    if ($METHOD === 'GET' && in_array($oborView, ['prehled', 'clenove', 'parcely', 'prispevky', 'schuze', 'rozhodovani'], true) && isset(obor_admin_nav($oborKind)[$PATH])) {
         require_admin();
-        $oborView = $PATH === '/admin' ? 'prehled' : substr($PATH, 7);
-        render('ext/obory/' . $oborView, ['title' => obor_admin_nav($oborKind)[$PATH], 'kind' => $oborKind, 'o' => OBORY[$oborKind], 'members' => obor_members(), 'meeting' => obor_meeting()]);
+        render('ext/obory/' . $oborView, ['title' => obor_admin_nav($oborKind)[$PATH], 'kind' => $oborKind, 'o' => OBORY[$oborKind], 'members' => obor_members(), 'meeting' => obor_meeting(), 'live' => obor_live()]);
         exit;
     }
     if ($METHOD === 'GET' && preg_match('~^/terminy/(\d+)$~', $PATH, $oborM) && ($oborEv = one('SELECT * FROM events WHERE id = ? AND rsvp = 1', [(int) $oborM[1]]))) {
@@ -30,7 +35,7 @@ if (function_exists('obor') && ($oborKind = obor()) !== '') {
         $me = require_login();
         $mine = user_unit_ids((int) $me['id']);
         render('ext/obory/clenstvi', ['title' => 'Moje členství', 'kind' => $oborKind, 'o' => OBORY[$oborKind], 'members' => array_filter(obor_members(), fn($m) => in_array($m['id'], $mine, true)),
-            'total' => array_sum(array_column(obor_members(), 'votes'))]);
+            'total' => array_sum(array_column(obor_members(), 'votes')), 'live' => obor_live()]);
         exit;
     }
     unset($oborView, $oborM, $oborEv, $oborMeeting);

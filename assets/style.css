@@ -3493,6 +3493,10 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 /* Obory mimo SVJ (app/ext/obory_lib.php): poznámka hned pod tabulkou nebo kartou */
 .obor-after { margin-top: 1rem; }
 .obor-page .note { margin-bottom: 2rem; }
+.obor-ucast { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.obor-ucast select, .obor-ucast input[type=text] { width: auto; flex: 1 1 9rem; min-width: 0; max-width: 14rem; margin: 0; }
+.obor-steps { margin-bottom: 1.5rem; }
+.signup-druh .check small { display: block; color: var(--muted); }
 
 /* Nahlášení obsahu a zablokování (app/ext/moderace_lib.php) */
 .moder-quote { margin: 0 0 1rem; padding: .75rem 1rem; border-left: 3px solid var(--line); background: var(--soft); border-radius: var(--radius); overflow-wrap: anywhere; max-height: 20rem; overflow: auto; }
@@ -3652,3 +3656,10 @@ html:has(.tour-bar[data-tour]) * { view-transition-name: none !important; }
 .feature-tip-do { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .7rem 0 .4rem; }
 .feature-tip-do .link { min-height: 44px; }
 .feature-tip-do form { margin: 0; }
+
+/* Čtení skenů v prohlížeči (Dokumenty): stav, ukazatel a tlačítko. */
+.scan-card { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.scan-card h2, .scan-card p { margin: 0; }
+.scan-card .bar { max-width: none; margin: 0; }
+.scan-card .scan-text { display: grid; gap: .3rem; overflow-wrap: anywhere; }
+.scan-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }

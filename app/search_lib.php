@@ -513,7 +513,8 @@ function search_index_pending(int $limit = 15, float $seconds = 4.0): int
     // Verze čtení PDF a dostupnost OCR: když se změní (nová oprava, server dostal tesseract), PDF a obrázky se přečtou znovu.
     $ver = PDF_TEXT_VERSION . (ocr_tools()['tesseract'] !== '' ? '+ocr' : '');
     if (setting('pdf_text_v') !== $ver) {
-        q("UPDATE documents SET content = NULL WHERE filename IS NOT NULL AND filename <> '' AND (lower(original_name) LIKE '%.pdf' OR lower(filename) LIKE '%.pdf'"
+        scan_ready();   // text, který přečetl prohlížeč (app/ext/skeny_lib.php), zůstává – server by ho znovu nezískal
+        q("UPDATE documents SET content = NULL WHERE id NOT IN (SELECT document_id FROM doc_scans WHERE file_key = documents.filename) AND filename IS NOT NULL AND filename <> '' AND (lower(original_name) LIKE '%.pdf' OR lower(filename) LIKE '%.pdf'"
             . (str_ends_with($ver, '+ocr') ? " OR lower(filename) LIKE '%.jpg' OR lower(filename) LIKE '%.jpeg' OR lower(filename) LIKE '%.png'" : '') . ')');
         q('DELETE FROM settings WHERE `key` = ?', ['pdf_text_v']);
         q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['pdf_text_v', $ver]);

@@ -1580,6 +1580,10 @@ document.querySelectorAll('[data-try]').forEach((form) => {
       const li = document.createElement('li'), n = document.createElement('strong'), f = document.createElement('small');
       n.textContent = o.name; f.textContent = o.function ? ' · ' + o.function : ''; li.append(n, f); ul.append(li);
     });
+    // Honební společenstvo, zahrádkáři, spolek: jiné části webu a ukázka domu se jich netýká (app/ext/nahled_lib.php).
+    const nav = box.querySelector('[data-try-nav]');
+    if (nav) { if (!nav.dataset.svj) nav.dataset.svj = [...nav.children].map((x) => x.textContent).join('|'); nav.replaceChildren(...(d.nav || nav.dataset.svj.split('|')).map((t) => { const x = document.createElement('span'); x.textContent = t; return x; })); }
+    const lab = box.querySelector('[data-try-officers-label]'); if (lab) lab.textContent = (d.obor ? 'Vedení' : 'Výbor') + ' podle veřejného rejstříku';
     box.querySelector('[data-try-officers-box]').hidden = !(d.officers || []).length;
     // ukázka ponese název a sídlo nalezeného domu (předává se jen IČO, název si ukázka načte z rejstříku sama)
     // hlavní akce náhledu: založit web pro nalezený dům (adresa z odpovědi serveru, jen na tomto webu)
@@ -1587,10 +1591,11 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     if (signup && typeof d.go === 'string') { try { const u = new URL(d.go, location.href); if (u.origin === location.origin) signup.setAttribute('href', u.pathname + u.search); } catch (e) { /* zůstane obecná registrace */ } }
     const demo = box.querySelector('[data-try-demo]');
     if (demo) demo.setAttribute('href', demo.dataset.href + (/^\d{8}$/.test(d.ico || '') ? (demo.dataset.href.includes('?') ? '&' : '?') + 'dum=' + d.ico : ''));
+    if (demo) demo.hidden = !!d.obor;
     box.hidden = false;
     // s náhledem je hlavním tlačítkem ukázka s názvem domu; obecná tlačítka pod ním by se opakovala
     document.querySelectorAll('[data-try-hide]').forEach((b) => { b.hidden = true; });
-    say('Takhle by web Vašeho domu začínal. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
+    say(d.obor ? 'Podle rejstříku jste ' + d.druh + '. Takhle by Váš web začínal, nic jsme nezaložili.' : 'Takhle by web Vašeho domu začínal. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
     box.scrollIntoView({ block: 'nearest' });
   };
   // Nalezený dům si prohlížeč pamatuje jeden den, aby náhled nezmizel po návratu z ukázky nebo z jiné stránky.
@@ -1609,10 +1614,10 @@ document.querySelectorAll('[data-try]').forEach((form) => {
     if (!box.hidden) return;
     try {
       const m = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (!m || !m.d || !m.d.ok || m.d.exists || Date.now() - m.at > DAY || typeof m.d.go !== 'string' || !/^\/[^/]/.test(new URL(m.d.go, location.href).pathname) || new URL(m.d.go, location.href).origin !== location.origin) { if (m) forget(); return; }
+      if (!m || !m.d || !m.d.ok || m.d.exists || Date.now() - m.at > DAY || !!m.d.obor !== ('tryObor' in form.dataset) || typeof m.d.go !== 'string' || !/^\/[^/]/.test(new URL(m.d.go, location.href).pathname) || new URL(m.d.go, location.href).origin !== location.origin) { if (m) forget(); return; }
       if (!q.value) q.value = m.q || '';
       const y = scrollY; show(m.d); scrollTo(0, y);
-      say('Naposledy jste si prohlíželi tento dům. Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
+      say((m.d.obor ? 'Naposledy jste si prohlíželi tento web.' : 'Naposledy jste si prohlíželi tento dům.') + ' Údaje jsou z veřejného rejstříku, nic jsme nezaložili.');
     } catch (e) { forget(); }
   };
   // Kurzor do pole jen s myší a bez posunu stránky: na telefonu by autofocus odsunul nadpis a vysvětlení mimo obrazovku.
@@ -1640,7 +1645,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
         b.addEventListener('click', async () => { try { await preview(s.ico); } catch (e) { say('Rejstřík se teď nepodařilo zastihnout. Zkuste to za chvíli.', true); } });
         li.append(b); list.append(li);
       });
-      say((d.loose ? 'Přesné číslo domu jsme nenašli, tohle jsou SVJ ve stejné ulici. ' : '') + aresFoundText(d.total || d.results.length, d.results.length, false));
+      say(d.spolky ? 'V rejstříku jsme našli tyto spolky a společenstva. Klepněte na svůj:' : (d.loose ? 'Přesné číslo domu jsme nenašli, tohle jsou SVJ ve stejné ulici. ' : '') + aresFoundText(d.total || d.results.length, d.results.length, false));
     } catch (e) { say('Rejstřík se teď nepodařilo zastihnout. Zkuste to za chvíli.', true); }
     finally { go.disabled = false; }
   };
@@ -1652,7 +1657,7 @@ document.querySelectorAll('[data-try]').forEach((form) => {
   let ico = '';
   try {
     const m = JSON.parse(localStorage.getItem('svj-nahled-domu') || 'null');
-    if (m && m.d && m.d.ok && !m.d.exists && Date.now() - m.at <= 86400000 && /^\d{8}$/.test(m.d.ico || '')) ico = m.d.ico;
+    if (m && m.d && m.d.ok && !m.d.exists && !m.d.obor && Date.now() - m.at <= 86400000 && /^\d{8}$/.test(m.d.ico || '')) ico = m.d.ico;
   } catch (e) { /* bez úložiště se dům jen nepředá */ }
   if (!ico) return;
   document.querySelectorAll('a[href]').forEach((a) => {

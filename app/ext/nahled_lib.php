@@ -38,8 +38,9 @@ function landing_preview(string $raw, bool $withOfficers = true): array
         return ['ok' => false, 'error' => (string) ($r['error'] ?? 'ARES teď neodpovídá. Zkuste to za chvíli.')];
     }
     $s = $r['subject'];
-    if (!empty($s['closed']) || empty($s['svj'])) {
-        return ['ok' => false, 'error' => !empty($s['closed']) ? 'Podle ARES toto společenství zaniklo.' : (obor_register_hint((string) ($s['form'] ?? ''), (string) $s['name']) ?: 'Podle ARES to není společenství vlastníků jednotek. Zkontrolujte IČO.')];
+    $kind = (string) ($s['obor'] ?? '');
+    if (!empty($s['closed']) || (empty($s['svj']) && $kind === '')) {
+        return ['ok' => false, 'error' => !empty($s['closed']) ? ($kind === '' ? 'Podle ARES toto společenství zaniklo.' : 'Podle ARES tento spolek nebo společenství zaniklo.') : 'Podle ARES to není společenství vlastníků, honební společenstvo ani spolek. Zkontrolujte IČO.'];
     }
     if (tenant_with_ico($ico) !== '') {
         return ['ok' => true, 'exists' => true, 'name' => (string) $s['site_name']];
@@ -53,7 +54,8 @@ function landing_preview(string $raw, bool $withOfficers = true): array
         $officers[] = ['name' => (string) $m['name'], 'function' => (string) ($m['function'] !== '' ? $m['function'] : $m['body'])];
     }
     return ['ok' => true, 'name' => (string) $s['site_name'], 'full' => (string) $s['name'], 'address' => (string) $s['address'], 'ico' => $ico,
-        'web' => tenant_address(prep_free_slug((string) $s['site_name'])), 'officers' => $officers, 'go' => url('/registrace') . '?ico=' . $ico];
+        'web' => tenant_address(prep_free_slug((string) $s['site_name'])), 'officers' => $officers, 'go' => url('/registrace') . '?ico=' . $ico]
+        + ($kind !== '' ? ['obor' => $kind, 'druh' => OBORY[$kind]['one'], 'nav' => ['Aktuality', 'Dokumenty', 'Termíny', $kind === 'zahradky' ? 'Parcely' : 'Členové', 'Kontakty']] : []);
 }
 
 /**
@@ -67,7 +69,7 @@ function landing_preview_signup(string $raw): ?array
         return null;
     }
     return ['name' => mb_substr($p['name'], 0, 120), 'slug' => prep_free_slug($p['name']), 'address' => mb_substr($p['address'], 0, 200), 'ico' => $p['ico'],
-        'full' => mb_substr($p['full'], 0, 200), 'look' => 'les', 'style' => 'klasik'];
+        'full' => mb_substr($p['full'], 0, 200), 'look' => 'les', 'style' => 'klasik', 'obor' => $p['obor'] ?? '', 'obor_ares' => $p['obor'] ?? ''];
 }
 
 /*
@@ -81,7 +83,7 @@ function demo_house_pick(string $raw): bool
 {
     unset($_SESSION['demo_house']);
     $p = ares_ico((string) preg_replace('/\s+/', '', $raw)) !== null ? landing_preview($raw, false) : ['ok' => false];
-    if (empty($p['ok']) || !empty($p['exists'])) {
+    if (empty($p['ok']) || !empty($p['exists']) || !empty($p['obor'])) {   // ukázkový dům je SVJ, jiné obory mají vlastní ukázky
         return false;
     }
     $_SESSION['demo_house'] = ['ico' => $p['ico'], 'name' => mb_substr($p['name'], 0, 120), 'title' => mb_substr(ares_short_name($p['full']), 0, 120),

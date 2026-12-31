@@ -767,7 +767,7 @@ function api_document_save(array $m, ?array $file): array|string
             if ($old !== '') {
                 @unlink(UPLOAD_DIR . '/' . basename($old));
             }
-            q('UPDATE documents SET filename = ?, original_name = ?, size = ?, external_url = NULL WHERE id = ?', [$file[0], $file[1], $file[2], $id]);
+            q('UPDATE documents SET filename = ?, original_name = ?, size = ?, external_url = NULL, content = NULL WHERE id = ?', [$file[0], $file[1], $file[2], $id]);
         }
         return [$id, false, api_document_core($id, (string) ($m['core'] ?? ''))];
     }

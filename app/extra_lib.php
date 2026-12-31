@@ -526,6 +526,17 @@ function daily_tasks(float $indexBudget = 8.0): void
         return;
     }
     q("INSERT INTO settings (`key`, value) VALUES ('last_daily', ?) ON CONFLICT(`key`) DO UPDATE SET value = excluded.value", [date('Y-m-d')]);
+    if (function_exists('obor') && obor() !== '') {   // honební společenstvo, zahrádkáři, spolek: připomínky domu (revize, spotřeba, autopilot…) jim neposílat
+        search_index_pending(200, $indexBudget);
+        foreach (array_intersect((array) ($GLOBALS['EXT_DAILY'] ?? []), OBOR_WEB_DAILY) as $extDaily) {
+            try {
+                $extDaily();
+            } catch (Throwable $e) {
+                error_log('SVJ web, rozšíření ' . $extDaily . ': ' . $e->getMessage());
+            }
+        }
+        return;
+    }
     if (function_exists('meter_daily')) {
         meter_daily();   // měsíční informace o spotřebě (dálkové odečty)
     }

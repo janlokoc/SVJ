@@ -23,7 +23,7 @@ function start_launched(): bool
 function start_verified_message(): string
 {
     return 'Děkujeme, e-mail je potvrzený. Web už je vidět na adrese ' . preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/')) . ' každému, kdo ji zná.'
-        . (start_launched() ? '' : ' Sousedům ho oznámíte v posledním kroku Spuštění webu.');
+        . (start_launched() || (function_exists('obor') && obor() !== '') ? '' : ' Sousedům ho oznámíte v posledním kroku Spuštění webu.');
 }
 /** Odkud správce začíná: 'prevod', 'nula', nebo '' (ještě neodpověděl). */
 function start_from(): string

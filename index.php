@@ -576,10 +576,12 @@ if (support_mode()) {
     }
 }
 // Aplikace pro iPhone nenabízí nákup digitálních služeb: místo předplatného a kreditu neutrální stránka, platba se neprovede.
-if (TENANT !== '' && shop_blocked($PATH)) {
+// Web jiného oboru než SVJ předplatné ani placené funkce domu nemá; kam s takovou adresou, řeší app/ext/routes_obory.php.
+$oborWeb = TENANT !== '' && obor_live();
+if (TENANT !== '' && !$oborWeb && shop_blocked($PATH)) {
     shop_page(action: can_view_admin() ? ['/admin', 'Zpět na přehled'] : null);
 }
-if (TENANT !== '' && !$needsSetup && ($planFeature = plan_feature_for($PATH)) !== null && !plan_has($planFeature)) {
+if (TENANT !== '' && !$oborWeb && !$needsSetup && ($planFeature = plan_feature_for($PATH)) !== null && !plan_has($planFeature)) {
     $planState = plan_state($planFeature);
     $inAdminPath = str_starts_with($PATH, '/admin');
     if ($planState === 'available') {

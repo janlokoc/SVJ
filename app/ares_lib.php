@@ -79,12 +79,15 @@ function ares_subject(array $s): array
     $name = trim((string) ($s['obchodniJmeno'] ?? ''));
     $sidlo = $s['sidlo'] ?? [];
     $short = ares_short_name($name);
+    $form = (string) ($s['pravniForma'] ?? '');
+    $kind = function_exists('obor_from_register') ? obor_from_register($form, $name)[0] : '';   // honební společenstvo, zahrádkáři, spolek (app/ext/obory_lib.php)
     return [
         'ico' => (string) ($s['ico'] ?? ''),
         'dic' => (string) ($s['dic'] ?? ''),
         'name' => $name,
-        'short' => $short,
-        'site_name' => 'SVJ ' . $short,
+        'short' => $kind === '' ? $short : $name,
+        'site_name' => $kind === '' ? 'SVJ ' . $short : $name,
+        'obor' => $kind,
         'address' => trim((string) ($sidlo['textovaAdresa'] ?? '')),
         'founded' => (string) ($s['datumVzniku'] ?? ''),
         'svj' => (string) ($s['pravniForma'] ?? '') === ARES_SVJ_FORM,
@@ -108,7 +111,7 @@ function ares_by_ico(string $raw, bool $firm = false): array
         return ['ok' => false, 'reason' => 'nenalezeno', 'error' => 'V ARES není žádný subjekt s IČO ' . $ico . '.'];
     }
     $subject = ares_subject($data);
-    return ['ok' => true, 'subject' => $subject, 'warning' => $subject['closed'] ? 'Podle ARES tento subjekt zanikl.' : (!$firm && !$subject['svj'] ? (obor_register_hint($subject['form'], $subject['name']) ?: 'Podle ARES to není společenství vlastníků jednotek – zkontrolujte IČO.') : '')];
+    return ['ok' => true, 'subject' => $subject, 'warning' => $subject['closed'] ? 'Podle ARES tento subjekt zanikl.' : (!$firm && !$subject['svj'] ? ($subject['obor'] !== '' ? 'Podle ARES to není SVJ, ale ' . OBORY[$subject['obor']]['one'] . '.' : 'Podle ARES to není společenství vlastníků jednotek – zkontrolujte IČO.') : '')];
 }
 
 /**
@@ -128,6 +131,7 @@ function ares_split_address(string $q): ?array
  * Podle názvu nebo adresy, jen mezi SVJ ($firm = mezi všemi firmami podle názvu, např. správcovskými). Vrací až $limit nalezených.
  * Název SVJ často číslo domu ani obec nenese, sídlo ano – hledá se proto v obojím a výsledky se spojí (12/2026: na vzorku
  * 32 SVJ našlo hledání jen v názvu s číslem domu 19 z nich). 'loose' = přesné číslo se nenašlo, nabízí se SVJ v téže ulici.
+ * Honební společenstva a spolky hledá ares_search_obor().
  */
 function ares_search(string $query, int $limit = 8, bool $firm = false): array
 {
@@ -196,6 +200,58 @@ function ares_search(string $query, int $limit = 8, bool $firm = false): array
     }
     $list = array_slice(array_values($found), 0, $limit);
     return ['ok' => true, 'results' => $list, 'total' => max($total, count($found))] + ($loose ? ['loose' => true] : []);
+}
+
+/**
+ * Honební společenstva, zahrádkáře a spolky podle názvu; $kind omezí druh ('' = všechny). „Honební společenstvo Lhota“ hledá v názvu,
+ * a když nic nenajde, bere poslední slovo jako obec v sídle.
+ */
+function ares_search_obor(string $query, string $kind = '', int $limit = 12): array
+{
+    $query = trim((string) preg_replace('/\s+/u', ' ', $query));
+    if (mb_strlen($query) < 3) {
+        return ['ok' => false, 'reason' => 'kratky', 'error' => 'Napište IČO, nebo aspoň tři písmena z názvu.'];
+    }
+    $asks = [['obchodniJmeno' => $query]];
+    if (preg_match('/^(.{3,}?)[\s,]+(\p{L}[\p{L}-]+)$/u', $query, $m)) {
+        $asks[] = ['obchodniJmeno' => $m[1], 'sidlo' => ['textovaAdresa' => $m[2]]];
+    }
+    $found = [];
+    $total = 0;
+    foreach ($asks as $ask) {
+        $data = ares_request('/ekonomicke-subjekty/vyhledat', $ask + ['start' => 0, 'pocet' => $limit, 'pravniForma' => obor_forms($kind)]);
+        if ($data === null) {
+            return ['ok' => false, 'reason' => 'neodpovida', 'error' => 'ARES teď neodpovídá. Zkuste to za chvíli, nebo údaje vyplňte ručně.'];
+        }
+        foreach ($data['ekonomickeSubjekty'] ?? [] as $row) {
+            $s = ares_subject($row);
+            if (!$s['closed'] && $s['obor'] !== '') {
+                $found[$s['ico']] ??= $s;
+            }
+        }
+        if ($found) {
+            $total = (int) ($data['pocetCelkem'] ?? 0);
+            break;
+        }
+    }
+    return $found ? ['ok' => true, 'results' => array_slice(array_values($found), 0, $limit), 'total' => max($total, count($found)), 'spolky' => true]
+        : ['ok' => false, 'reason' => 'nenalezeno', 'error' => 'V rejstříku jsme podle „' . $query . '“ nic nenašli. Zkuste IČO, nebo jen část názvu.'];
+}
+/** Hledání v registraci: nejdřív SVJ; když žádné není, honební společenstva a spolky. Ze stránky jiného oboru ($kind) rovnou v něm. */
+function ares_lookup_signup(string $q, string $kind = ''): array
+{
+    if (preg_match('/^\d{6,8}$/', (string) preg_replace('/\s+/', '', $q))) {
+        return ares_lookup($q);
+    }
+    if (isset(OBORY[$kind])) {
+        return ares_search_obor($q, $kind);
+    }
+    $res = ares_lookup($q);
+    if (empty($res['ok']) && ($res['reason'] ?? '') === 'nenalezeno') {
+        $other = ares_search_obor($q);
+        return !empty($other['ok']) ? $other : $res;
+    }
+    return $res;
 }
 
 /** Dotaz z formuláře: IČO, nebo text k hledání. Výsledek jako JSON pro skript ve formuláři. */

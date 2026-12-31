@@ -11,7 +11,7 @@ foreach (OBORY as $oborKey => $oborDef) {
             flash('Děkujeme, ozveme se.');   // skryté pole vyplnil robot: nic neukládat
             redirect($oborDef['path']);
         }
-        $err = signup_lead_save(post('lead_name'), post('lead_contact'), post('lead_house'), 'zájem o web pro ' . $oborDef['for'] . (post('lead_note') !== '' ? '. ' . mb_substr(post('lead_note'), 0, 400) : ''));
+        $err = signup_lead_save(post('lead_name'), post('lead_contact'), post('lead_house'), 'web pro ' . $oborDef['for'] . (post('lead_note') !== '' ? '. ' . mb_substr(post('lead_note'), 0, 400) : ''));
         if ($err === '') {
             flash('Děkujeme, ozveme se Vám.');
             redirect($oborDef['path']);
