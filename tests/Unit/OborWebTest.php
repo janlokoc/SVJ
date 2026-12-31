@@ -157,6 +157,7 @@ final class OborWebTest extends TestCase
         $docs = $this->request($host, '/admin/dokumenty')[2];
         $this->assertStringContainsString('data-scan-start', $docs);
         $this->assertStringNotContainsString('/napoveda', $docs);
+        $this->assertStringContainsString('data-ai="0"', $docs);
 
         $this->assertNoHouseWords($host, ['/', '/clenstvi', '/aktuality', '/dokumenty', '/kontakty', '/terminy', '/hlasovani', '/hlasovani/' . $poll, '/muj-ucet', '/muj-ucet/moje-udaje', '/hledat', '/hledat?q=ukazka', '/vitejte', '/hlaseni',
             ...array_keys(obor_admin_nav('honebni')), '/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/nastaveni', '/admin/aktuality/nova', '/admin/dokumenty/novy', '/admin/kontakty/novy',

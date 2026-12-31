@@ -91,7 +91,7 @@
       else if (only) {
         if (found) { say('Přečteno, obnovuji stránku…', true); location.reload(); return; }
         say('V dokumentu jsme nenašli čitelný text. Údaje vyplňte ručně.');
-      } else say(found ? 'Hotovo. Přečtené dokumenty: ' + found + '.' + (done > found ? ' Bez čitelného textu: ' + (done - found) + '.' : '') + ' Teď je najde hledání i AI pomocník.' : 'Hotovo. Čitelný text jsme v nich nenašli.');
+      } else say(found ? 'Hotovo. Přečtené dokumenty: ' + found + '.' + (done > found ? ' Bez čitelného textu: ' + (done - found) + '.' : '') + (d.ai === '0' ? ' Teď je najde hledání.' : ' Teď je najde hledání i AI pomocník.') : 'Hotovo. Čitelný text jsme v nich nenašli.');
       if (stopped) queue = await load();
       start.hidden = !stopped;
     } catch (e) {
