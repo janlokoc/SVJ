@@ -17,9 +17,13 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
     <div class="area-hero-text">
       <h1><?= e($aTitle) ?></h1>
       <p class="lpx-lead"><?= e($aLead) ?></p>
+      <?php if ($slug === 'rozhodovani' && ($freePolls = pset_int('lim_free_polls', 0, 10000000)) > 0): /* reklama vede sem: limit edice Zdarma místo počtu funkcí */ ?>
+      <p class="area-free"><strong>V edici Zdarma <?= $freePolls ?> shromáždění nebo hlasování ročně.</strong> <a href="<?= url('/cenik') ?>">Ceník</a></p>
+      <?php else: ?>
       <p class="muted"><?= count($items) ?> funkcí · <?= $byEd['free'] ?> ve všech edicích včetně Zdarma<?= $byEd['standard'] ? ', ' . $byEd['standard'] . ' od edice Standard' : '' ?><?= $byEd['premium'] ? ', ' . $byEd['premium'] . ' v edici Premium' : '' ?></p>
-      <div class="actions"><?php if ($open): ?><a class="btn btn-big" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php endif ?>
-        <?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?></div>
+      <?php endif ?>
+      <?php if ($open) { require __DIR__ . '/../../platform/_hledani.php'; } ?>
+      <?php if ($demo): /* ukázka jedním klepnutím, stejně jako na úvodu */ ?><p class="actions" data-try-hide><a class="btn btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>?jako=vybor" rel="nofollow">Vyzkoušet bez registrace</a></p><?php endif ?>
     </div>
     <?php if ($areaVideo !== ''): ?>
     <?php $videoName = $areaVideo; include __DIR__ . '/../../platform/_video.php'; ?>

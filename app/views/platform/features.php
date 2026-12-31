@@ -66,6 +66,6 @@ $unique = [
 <?php require __DIR__ . '/_integrations.php'; ?>
 <section class="wrap lp-section narrow lp-outro">
   <p class="lpx-partner-note" id="ai-stranka"><strong>Umělá inteligence</strong> – ušetří výboru psaní, opisování z dokladů a odpovídání na stejné dotazy. Výbor schvaluje, ve všech edicích. <a href="<?= url('/umela-inteligence') ?>">S čím AI pomůže</a></p>
-  <p class="lpx-partner-note" id="spotreba"><strong>Měsíční informace o spotřebě tepla a teplé vody</strong> – povinná nejpozději od ledna 2027. Web ji obyvatelům zpřístupní z dálkových odečtů a upozorní je. <a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Jak to funguje</a></p>
+  <p class="lpx-partner-note" id="spotreba"><strong>Měsíční informace o spotřebě tepla a teplé vody</strong> – povinná od 1. 1. 2027. Web ji obyvatelům zpřístupní z dálkových odečtů a upozorní je. <a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Jak to funguje</a></p>
   <div class="actions lp-final"><?= $cta() ?><a class="btn btn-big btn-ghost" href="<?= url('/cenik') ?>">Ceník</a></div>
 </section>

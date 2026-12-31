@@ -18,8 +18,8 @@ const SERVICE_AREAS = [
     'komunikace' => ['komunikace', 'Komunikace s domem', 'Komunikace',
         'Ve čtvrtek nepoteče voda a dozvědět se to má celý dům. Aktuality, e-maily, dokumenty a vývěska na jednom místě. Výbor napíše zprávu jednou a web ji doručí e-mailem, do telefonu i na nástěnku ve vchodu – a u každé zprávy ukáže, kdo ji četl.',
         'push-2-zapnuto.jpg', 'Upozornění do telefonu zapnuté na webu domu'],
-    'rozhodovani' => ['rozhodovani', 'Shromáždění a rozhodování', 'Rozhodování',
-        'Vlastníci sedí v sušárně a čekají, jestli se jich sešlo dost. Pozvánka, prezence podle podílů, hlasování v sále i mobilem, per rollam a zápis. Web spočítá kvórum a výsledek každého bodu a rovnou ho propíše do zápisu a úkolů výboru.',
+    'rozhodovani' => ['rozhodovani', 'Shromáždění a hlasování SVJ', 'Rozhodování',
+        'Vlastníci sedí v sušárně a čekají, jestli se jich sešlo dost. Web sečte podíly, spočítá výsledek každého bodu a připraví zápis. Když se jich sejde málo, nabídne náhradní shromáždění nebo hlasování per rollam.',
         'shrom-3-prezence-soucet.jpg', 'Prezence na shromáždění se součtem podílů přítomných'],
     'finance' => ['finance', 'Finance domu', 'Finance',
         'Někdo nezaplatil a výbor to zjistí až na konci roku? Předpisy záloh, platby na jednotku, faktury, fond oprav, odečty a vyúčtování a hospodaření za rok. Platby se párují z Fio banky nebo z výpisu jakékoli banky a každý vlastník vidí stav svého účtu s QR kódem pro platbu.',
@@ -60,10 +60,16 @@ function service_area_for_item(array $it): string
     return 'ai-a-napojeni';
 }
 
+/** Funkce, kvůli kterým lidé na stránku oblasti přicházejí (reklama, vyhledávač): jsou v seznamu první. */
+const AREA_FIRST = ['rozhodovani' => ['shromazdeni', 'hlasovani', 'shromazdeni-online', 'zapis']];
+
 /** Funkce z katalogu, které patří na stránku oblasti (v pořadí katalogu). */
 function service_area_items(string $slug): array
 {
-    return array_values(array_filter(catalog_flat(), fn($it) => service_area_for_item($it) === $slug));
+    $items = array_values(array_filter(catalog_flat(), fn($it) => service_area_for_item($it) === $slug));
+    $first = array_flip(AREA_FIRST[$slug] ?? []);
+    usort($items, fn($a, $b) => ($first[$a['key']] ?? 99) <=> ($first[$b['key']] ?? 99));   // řazení je stabilní, zbytek zůstává v pořadí katalogu
+    return $items;
 }
 
 /**
