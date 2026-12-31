@@ -15,12 +15,12 @@ return [
         'Odkaz pošlete účetní. Účet si nezakládá, odpovědi se ukládají samy.',
         'Až účetní klikne na „Mám hotovo, odeslat“, přijde Vám e-mail a odpovědi najdete na stejné stránce.',
     ], '', 'zdarma', '', ''],
-    'smlouva-ai' => ['Oznámit domům změnu smlouvy kvůli AI', 'AI v účetním deníku bude číst název příjemce a text odchozích plateb. Smlouva o zpracování slibuje oznámit takovou změnu domům 30 dní předem. Dokud to neuděláte, AI v deníku neběží; deník sám funguje dál.', [
-        'V konzoli otevřete Provoz → Nastavení služby → Obchodní podmínky a klikněte na „Změna smlouvy kvůli AI“, nebo použijte odkaz výše.',
+    'smlouva-ai' => ['Oznámit domům změnu smlouvy (AI a zálohy)', 'Jeden e-mail ohlásí dvě změny: AI v účetním deníku a druhou kopii záloh u Cloudflare. Smlouva o zpracování slibuje oznámit je domům 30 dní předem. Do té doby neběží AI v deníku ani druhá kopie.', [
+        'V konzoli otevřete Provoz → Nastavení služby → Obchodní podmínky a klikněte na „Změna smlouvy“, nebo použijte odkaz výše.',
         'Přečtěte si, co se do smlouvy doplní, a e-mail pro domy.',
         'Klikněte na „Odeslat oznámení“. E-mail dostanou správci všech zapnutých webů kromě ukázkových.',
         'Když některým domům nedorazí, stránka je vypíše. Opravte adresu správce a klikněte na „Poslat zbývajícím“.',
-        'Za 30 dní se smlouva doplní a AI se domům v Premium zapne sama. Nic dalšího dělat nemusíte.',
+        'Za 30 dní se smlouva doplní, AI se domům v Premium zapne sama a začnou se ukládat kopie záloh. Nic dalšího dělat nemusíte.',
     ], '', 'zdarma', '', ''],
     'zkouska-zaloh' => ['Vyzkoušet zálohu hostingu', 'Hosting zálohuje web každou noc. Než se na jeho zálohy spolehneme, web ověří, že je v nich všechno a že se databáze dají otevřít.', [
         'V klientské sekci hostingu otevřete Domény a hosting, u domény spolecnyweb.cz záložku Zálohy.',
@@ -28,6 +28,16 @@ return [
         'V konzoli otevřete Provoz → Kontrola záloh a klikněte na „Zkontrolovat“.',
         'Když stránka napíše, že je záloha v pořádku, je hotovo.',
     ], '', 'zdarma', '', ''],
+    'zalohy-r2' => ['Založit úložiště pro druhou kopii záloh', 'Kopie záloh mimo hosting, v Evropské unii a zdarma do 10 GB. Server ji zašifruje dřív, než ji odešle. Začne se ukládat 30 dní po oznámení domům, úložiště ale můžete vyzkoušet hned.', [
+        'Na dash.cloudflare.com založte účet na provozovatele služby a zapněte dvoufázové ověření.',
+        'V menu otevřete R2 object storage a projděte objednávku. Do 10 GB se neplatí, Cloudflare ale nejspíš bude chtít platební kartu.',
+        'Klikněte na Create bucket, zadejte název (třeba spolecnyweb-zalohy) a v části Location zvolte Specify jurisdiction → European Union. Později to změnit nejde. Veřejný přístup nezapínejte.',
+        'Na přehledu R2 klikněte u API Tokens na Manage → Create Account API token. Zvolte Object Read & Write a jen toto úložiště.',
+        'Zkopírujte Access Key ID a Secret Access Key (ukáže se jen jednou) a na přehledu R2 také Account ID.',
+        'Veřejný klíč age1… najdete na GitHubu v Settings → Secrets and variables → Actions → Variables jako BACKUP_AGE_RECIPIENT. Soukromý klíč na server nikdy nedávejte.',
+        'Do storage/config.php na serveru vložte řádek níže s těmito údaji. Nikam jinam je neposílejte.',
+        'V konzoli otevřete Provoz → Kontrola záloh a klikněte na „Vyzkoušet úložiště“.',
+    ], "'zaloha_r2' => ['account' => '…', 'bucket' => 'spolecnyweb-zalohy', 'key_id' => '…', 'secret' => '…', 'age' => 'age1…'],", 'zdarma do 10 GB', '', ''],
     'kompas' => ['Kompas: zapnout a rozeslat pozvánku', 'Vedlejší projekt – trénink na přijímačky (rodič a děti) na skryté adrese /kompas. Dokud ho nezapnete, jeho adresy odpovídají „stránka nenalezena“ a nikdo se nezaregistruje.', [
         'V konzoli otevřete Vedlejší projekty → Kompas.',
         'Klikněte na „Zapnout a vytvořit odkaz s pozvánkou“. Stránka ukáže odkaz – jen přes něj se dá založit účet rodiče.',

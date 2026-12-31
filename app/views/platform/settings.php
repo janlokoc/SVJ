@@ -141,7 +141,7 @@
     <label class="check"><input type="checkbox" name="legal_checked"<?= $v['legal_checked'] === '1' ? ' checked' : '' ?>> <span>Obchodní podmínky a smlouvu o zpracování údajů jsme zkontrolovali <small>Texty níže jsou vzor; před spuštěním je nechte projít právníkem a upravte podle své situace.</small></span></label>
     <label>Obchodní podmínky <textarea name="terms" rows="12"><?= e($v['terms']) ?></textarea></label>
     <label>Smlouva o zpracování osobních údajů <textarea name="dpa" rows="12"><?= e($v['dpa']) ?></textarea></label>
-    <p class="hint"><a href="<?= url('/nastaveni/smlouva-ai') ?>">Změna smlouvy kvůli AI</a>: oznámení domům a den, od kterého platí.</p>
+    <p class="hint"><a href="<?= url('/nastaveni/smlouva-ai') ?>">Změna smlouvy</a>: oznámení domům a den, od kterého platí.</p>
   <?= console_set_form_close('podminky') ?>
   <section class="card set-part" data-group="funkce" id="isir">
     <h2>Insolvenční rejstřík</h2>

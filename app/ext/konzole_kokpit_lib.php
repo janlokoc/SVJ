@@ -84,6 +84,9 @@ function konzole_kokpit_items(array $o): array
     if ($sken = sken_problem()) {
         $it[] = konzole_kokpit_item('provoz', 'must', $sken[0], $sken[1], '/sken');
     }
+    if (($copy = kopie_problem()) !== '') {
+        $it[] = konzole_kokpit_item('provoz', 'must', 'Druhá kopie záloh nevzniká', $copy, '/zalohy');
+    }
     if (($space = misto_state()) && $space['pct'] >= MISTO_WARN) {
         $it[] = konzole_kokpit_item('provoz', 'must', 'Na hostingu dochází místo: ' . $space['pct'] . ' %',
             $space['files_pct'] >= $space['disk_pct'] ? 'Blíží se limit počtu souborů. Podívejte se, co je tvoří.' : 'Blíží se limit velikosti. Podívejte se, co místo zabírá, a objednejte navýšení.', '/misto');

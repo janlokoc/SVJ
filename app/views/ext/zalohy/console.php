@@ -1,4 +1,4 @@
-<?php /** Kontrola zálohy hostingu. @var ?array $r */ ?>
+<?php /** Kontrola zálohy hostingu. @var ?array $r @var ?array $copy @var bool $copyOn @var string $copyFrom @var bool $copySet @var string $copyProblem */ ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Kontrola záloh</h1></header>
   <p class="lead">Hosting každou noc zálohuje web i data domů. Tady ověříte, že se ze zálohy dá obnovit všechno. Živá data se nemění.</p>
@@ -24,5 +24,14 @@
       <li>Vraťte se sem a klikněte na Zkontrolovat.</li>
     </ol>
     <form method="post" action="<?= url('/zalohy') ?>"><?= csrf_field() ?><button class="btn" type="submit">Zkontrolovat</button></form>
+  </section>
+  <section class="card" id="kopie">
+    <h2>Druhá kopie mimo hosting</h2>
+    <?php if (!$copySet): ?><p>Úložiště ještě není nastavené. <a href="<?= url('/zarizeni') ?>#zalohy-r2">Postup</a></p>
+    <?php elseif ($copyProblem !== ''): ?><p class="st-problem"><?= e($copyProblem) ?></p>
+    <?php elseif (!$copyOn): ?><p><?= $copyFrom === '' ? 'Úložiště je nastavené. Kopie se začnou ukládat 30 dní po oznámení domům. <a href="' . e(url('/nastaveni/smlouva-ai')) . '">Oznámit</a>' : 'Úložiště je nastavené. Kopie se začnou ukládat ' . e(cz_date($copyFrom)) . ', do té doby běží lhůta z oznámení domům.' ?></p>
+    <?php elseif (!$copy): ?><p>První kopie vznikne nejbližší noc.</p><?php endif ?>
+    <?php if ($copy): ?><p>Poslední kopie <?= cz_datetime(date('Y-m-d H:i:s', (int) $copy['at'])) ?>, <?= misto_size((int) $copy['bytes']) ?>. V úložišti jich je <?= (int) $copy['count'] ?>, celkem <?= misto_size((int) $copy['total']) ?> z 10 GB zdarma.<?= $copy['excluded'] ? ' Bez domů, kterým změna smlouvy ještě neplatí: ' . (int) $copy['excluded'] . '.' : '' ?></p><?php endif ?>
+    <?php if ($copySet): ?><form method="post" action="<?= url('/zalohy') ?>"><?= csrf_field() ?><input type="hidden" name="co" value="uloziste"><button class="btn btn-ghost" type="submit">Vyzkoušet úložiště</button></form><?php endif ?>
   </section>
 </div>
