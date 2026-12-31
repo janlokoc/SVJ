@@ -151,7 +151,8 @@ final class VydajeTest extends TestCase
         $this->assertCount(2, vyd_list(['rok' => 2025, 'kategorie' => 'energie']));
         $this->assertCount(1, vyd_list(['rok' => 2025, 'stav' => 'paid']));
         $this->assertCount(4, vyd_list());
-        $this->assertSame([2026, 2025, 2024], array_values(array_filter(vyd_years(), fn($y) => $y >= 2024 && $y <= 2026)));
+        $this->assertSame([2025, 2024], array_values(array_filter(vyd_years(), fn($y) => $y === 2024 || $y === 2025)));
+        $this->assertContains((int) date('Y'), vyd_years(), 'letošní rok je v nabídce i bez faktur');
     }
 
     public function testCsvForAccountant(): void
