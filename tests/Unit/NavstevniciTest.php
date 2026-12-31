@@ -173,6 +173,6 @@ final class NavstevniciTest extends TestCase
         $this->assertStringContainsString('IP adresu neukládáme', PLATFORM_PRIVACY);
         $this->assertStringContainsString('po 90 dnech', PLATFORM_PRIVACY);
         $this->assertSame(90, VISITOR_KEEP_DAYS);
-        $this->assertContains('mereni-navstevnosti', OPERATOR_TODO_MANUAL);
+        $this->assertArrayHasKey('navstevnost', udot_items('pravnik'), 'měření bez souhlasu posoudí právník');
     }
 }

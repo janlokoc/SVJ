@@ -8,18 +8,18 @@ declare(strict_types=1);
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
-const OPERATOR_TODO_MANUAL = ['mereni-navstevnosti', 'rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'pravnik', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'reklama', 'api-klic', 'provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit', 'datova-schranka'];
+const OPERATOR_TODO_MANUAL = ['rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'reklama', 'api-klic', 'provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit', 'datova-schranka'];
 /**
  * Kdy úkol vznikl (řazení od nejnovějšího). Každý nový úkol v operator_todo_data.php sem musí dostat datum
  * (hlídá OperatorTodoTest).
  */
 const OPERATOR_TODO_ADDED = [
     'zkouska-zaloh' => '2026-12-31 00:10', 'zalohy-r2' => '2026-12-31 00:30',
-    'podklad-ucetni' => '2026-12-30 23:05',
+    'podklad-pravnik' => '2026-12-31 10:30', 'podklad-ucetni' => '2026-12-30 23:05',
     'smlouva-ai' => '2026-12-30 21:55', 'datova-schranka' => '2026-12-30 22:00',
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
     'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13', 'ocr' => '2026-12-01 21:33',
-    'mereni-navstevnosti' => '2026-12-15 08:00', 'rozhovory' => '2026-12-12 23:30', 'nasazeni-tlacitkem' => '2026-12-12 20:00', 'konzole-2fa' => '2026-12-12 21:00', 'test-odpovedi-emailem' => '2026-12-12 21:01', 'dmarc' => '2026-12-12 21:02', 'dns-caa' => '2026-12-22 09:00', 'search-dotazy' => '2026-12-12 21:03', 'ucetni-kredit' => '2026-12-12 21:04', 'pravnik' => '2026-12-12 21:05', 'ukazky-exportu' => '2026-12-12 21:06', 'pentest' => '2026-12-12 21:07', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00',
+    'rozhovory' => '2026-12-12 23:30', 'nasazeni-tlacitkem' => '2026-12-12 20:00', 'konzole-2fa' => '2026-12-12 21:00', 'test-odpovedi-emailem' => '2026-12-12 21:01', 'dmarc' => '2026-12-12 21:02', 'dns-caa' => '2026-12-22 09:00', 'search-dotazy' => '2026-12-12 21:03', 'ucetni-kredit' => '2026-12-12 21:04', 'ukazky-exportu' => '2026-12-12 21:06', 'pentest' => '2026-12-12 21:07', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00',
     'bing-webmaster' => '2026-12-09 08:24', 'propagace' => '2026-12-01 18:00', 'reklama' => '2026-12-28 18:20', 'ai-limit' => '2026-12-25 12:00', 'api-klic' => '2026-12-01 17:24',
     'provozovatel' => '2026-12-01 17:24', 'sso-google' => '2026-12-01 08:36', 'sso-microsoft' => '2026-12-01 08:36',
     'sso-facebook' => '2026-12-01 08:36', 'sso-apple' => '2026-12-23 18:00', 'sms' => '2026-12-01 08:36', 'dopisy' => '2026-12-28 19:00', 'katastr' => '2026-12-01 08:36', 'katastr-api' => '2026-12-01 19:20',
@@ -53,6 +53,9 @@ function operator_todo(): array
         } elseif ($key === 'podklad-ucetni') {
             $ready = pset('udot_done_at') !== '';
             $missing = $ready ? '' : (udot_code() === '' ? 'Odkaz pro účetní ještě není vytvořený.' : 'Účetní zatím odpovědi neodeslala.');
+        } elseif ($key === 'podklad-pravnik') {
+            $ready = pset('pdot_done_at') !== '';
+            $missing = $ready ? '' : (udot_code('pravnik') === '' ? 'Odkaz pro právníka ještě není vytvořený.' : 'Právník zatím odpovědi neodeslal.');
         } elseif ($key === 'smlouva-ai') {
             $ready = dpaz_from() !== '' && dpaz_from('r2') !== '' && !dpaz_waiting_all();
             $missing = $ready ? '' : (dpaz_from() === '' || dpaz_from('r2') === '' ? 'Oznámení domům ještě neodešlo.' : 'Některým domům oznámení neodešlo.');

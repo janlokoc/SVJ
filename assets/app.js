@@ -2920,7 +2920,7 @@ document.addEventListener('invalid', (e) => { const p = e.target.closest('.signu
   addEventListener('pageshow', free);
 })();
 
-// Podklad pro účetní (/pro-ucetni, app/ext/ucetnidotaz_lib.php): každá odpověď se uloží hned, bez tlačítka.
+// Podklad pro účetní a právníka (/pro-ucetni, /pro-pravnika, app/ext/ucetnidotaz_lib.php): každá odpověď se uloží hned, bez tlačítka.
 document.querySelectorAll('form[data-udot]').forEach((form) => {
   const csrf = form.querySelector('[name=_csrf]');
   const state = form.querySelector('[data-udot-state]');

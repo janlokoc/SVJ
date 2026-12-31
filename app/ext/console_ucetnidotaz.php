@@ -1,20 +1,23 @@
 <?php
 declare(strict_types=1);
 
-// Konzole provozovatele: odkaz pro účetní a její odpovědi (app/ext/ucetnidotaz_lib.php).
-if ($PATH === '/podklad-ucetni') {
+// Konzole provozovatele: odkaz pro účetní nebo právníka a odpovědi (app/ext/ucetnidotaz_lib.php).
+$udotKind = array_search($PATH, array_map(fn($c) => $c['console'], UDOT_KINDS), true);
+if ($udotKind !== false) {
+    $c = UDOT_KINDS[$udotKind];
     if ($METHOD === 'POST') {
         if (post('do') === 'odkaz') {
-            udot_code_new();
-            platform_log('Podklad pro účetní: nový odkaz', '');
-            flash('Odkaz je vytvořený. Zkopírujte ho a pošlete účetní.');
+            udot_code_new($udotKind);
+            platform_log($c['title'] . ': nový odkaz', '');
+            flash('Odkaz je vytvořený. Zkopírujte ho a pošlete ' . $c['send'] . '.');
         } elseif (post('do') === 'zrusit') {
-            pset_save('udot_code', '');
-            platform_log('Podklad pro účetní: odkaz zrušen', '');
+            pset_save($c['set'] . '_code', '');
+            platform_log($c['title'] . ': odkaz zrušen', '');
             flash('Odkaz přestal platit. Odpovědi zůstaly.');
         }
-        redirect('/podklad-ucetni');
+        redirect($c['console']);
     }
-    render('ext/podklad/console', ['title' => 'Podklad pro účetní', 'link' => udot_link(), 'sections' => udot_sections(), 'answers' => udot_answers(), 'p' => udot_progress(), 'doneAt' => pset('udot_done_at')]);
+    render('ext/podklad/console', ['title' => $c['title'], 'c' => $c, 'link' => udot_link($udotKind), 'sections' => udot_sections($udotKind), 'answers' => udot_answers($udotKind),
+        'p' => udot_progress(null, $udotKind), 'doneAt' => pset($c['set'] . '_done_at')]);
     exit;
 }
