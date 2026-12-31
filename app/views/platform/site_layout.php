@@ -6,7 +6,7 @@
 <?php /* Přechody mezi stránkami (ds-sluzba.css); stejný řádek jako v layout.php, CSP povoluje jeho otisk. */ ?>
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<?php $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $service : 'Web pro SVJ zdarma: zákonné povinnosti výboru na jednom místě · ' . $service; ?>
+<?php $pageTitle = ($title ?? '') !== '' ? $title . ' · ' . $service : 'Web pro SVJ zdarma: povinnosti výboru a pomoc AI'; /* bez názvu služby, delší titulek vyhledávače uříznou */ ?>
 <title><?= e($pageTitle) ?></title>
 <?php if (($faqLd = platform_faq_ld((string) ($content ?? ''))) !== null) { $GLOBALS['PLATFORM_JSONLD'][] = $faqLd; } ?>
 <?php /* Neutrální stránka v aplikaci pro iPhone: bez popisu s cenami (app/ext/app_shell_lib.php). */ ?>

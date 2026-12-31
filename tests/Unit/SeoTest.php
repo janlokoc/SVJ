@@ -59,7 +59,7 @@ final class SeoTest extends TestCase
         $data = json_decode($m[1], true);
         $this->assertSame('SoftwareApplication', $data['@type']);
         $this->assertSame(['0', (string) edition_price('standard'), (string) edition_price('premium')], array_column($data['offers'], 'price'), 'všechny edice s cenou');
-        $this->assertStringContainsString('zákonné povinnosti výboru', $h);
+        $this->assertStringContainsString('Pohlídá shromáždění, vyúčtování i revize', $h);
         $this->assertStringContainsString('zdarma a bez časového omezení', $h, 'popis pro výsledky hledání vede sdělením „zdarma“ (12/2026); ceny placených edic jsou v ceníku');
         $this->assertStringNotContainsString('{ceny}', $h);
     }
