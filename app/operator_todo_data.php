@@ -15,7 +15,8 @@ return [
         'Odkaz pošlete účetní. Účet si nezakládá, odpovědi se ukládají samy.',
         'Až účetní klikne na „Mám hotovo, odeslat“, přijde Vám e-mail a odpovědi najdete na stejné stránce.',
     ], '', 'zdarma', '', ''],
-    'smlouva-ai' => ['Oznámit domům změnu smlouvy (AI a zálohy)', 'Jeden e-mail ohlásí dvě změny: AI v účetním deníku a druhou kopii záloh u Cloudflare. Smlouva o zpracování slibuje oznámit je domům 30 dní předem. Do té doby neběží AI v deníku ani druhá kopie.', [
+    'smlouva-ai' => ['Oznámit domům změnu smlouvy', 'Zatím neposílejte, nejdřív ať znění potvrdí právník. Jeden e-mail pak ohlásí vše najednou: druhou kopii záloh, AI v účetním deníku a úplnější výčet údajů a zpracovatelů. Smlouva slibuje oznámit změny 30 dní předem.', [
+        'Počkejte na odpovědi právníka (úkol Podklad pro právníka). Když bude chtít znění změnit, upravíme ho dřív, než cokoli odejde.',
         'V konzoli otevřete Provoz → Nastavení služby → Obchodní podmínky a klikněte na „Změna smlouvy“, nebo použijte odkaz výše.',
         'Přečtěte si, co se do smlouvy doplní, a e-mail pro domy.',
         'Klikněte na „Odeslat oznámení“. E-mail dostanou správci všech zapnutých webů kromě ukázkových.',
