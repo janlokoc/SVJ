@@ -46,6 +46,9 @@ jobs:
         run: |
           [ -n "$CRON_URL" ] || exit 0
           echo "::add-mask::${CRON_URL##*/cron/}"
+          # Workflow běží z výchozí větve (staging), volá ale produkci: dokud v ní adresa není, web odpoví 404 a není co dělat.
+          # Špatný klíč by dal také 404, ten ale odhalí už předchozí krok.
+          if [ "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 -A 'spolecnyweb-cron/1.0' "$CRON_URL/kopie")" = "404" ]; then echo "V produkci druhá kopie záloh ještě není."; exit 0; fi
           for i in $(seq 1 25); do
             OUT=$(curl -fsS --retry 1 --retry-delay 10 --max-time 60 -A 'spolecnyweb-cron/1.0' "$CRON_URL/kopie") || { echo "Krok se nepovedl, podrobnosti jsou v konzoli (Provoz → Kontrola záloh)."; exit 1; }
             echo "$OUT"
