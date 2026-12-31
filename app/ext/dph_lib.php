@@ -18,10 +18,10 @@ function dph_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $pdo->exec("CREATE TABLE IF NOT EXISTS dph_cache (dic {$s(12)}, status {$s(10)}, since {$s(10)}, accounts " . ($mysql ? 'TEXT' : "TEXT NOT NULL DEFAULT ''")

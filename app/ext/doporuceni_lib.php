@@ -20,10 +20,10 @@ function suprate_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     aif_create($pdo, 'supplier_ratings', ['supplier_id' => 'i', 'ico' => 's', 'score' => 'i', 'on_time' => 'i', 'shared' => 'i', 'updated_at' => 's'], 'supplier_id');
 }
 function suprate_platform_ready(): void

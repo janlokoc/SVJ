@@ -82,7 +82,7 @@ function rej_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    $key = spl_object_id($pdo);
+    $key = pdo_key($pdo);
     if (isset($done[$key])) {
         return;
     }

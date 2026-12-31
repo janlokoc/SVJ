@@ -811,10 +811,10 @@ function sso_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     sso_table($pdo, 'user_sso', '');
 }
 /** Tabulka propojení v databázi služby (partneři a hlavní správci; kind = partner | super). */

@@ -38,10 +38,10 @@ function aidoc_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     // status: ok / notext (bez textu) / error; decision: '' (čeká na správce) / applied / dismissed.
     aif_create($pdo, 'docai_results', ['document_id' => 'i', 'file_key' => 's', 'status' => 's', 'data' => 't', 'error' => 's', 'decision' => 's', 'analyzed_at' => 's'], 'document_id');
 }

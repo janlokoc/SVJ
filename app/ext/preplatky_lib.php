@@ -45,10 +45,10 @@ function hlp_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     // state: ceka = nepřečtený, chyba = nejde přečíst, navrh = přečtený ke kontrole, hotovo = potvrzený výborem.
     aif_create($pdo, 'hlp_docs', ['id' => 's', 'filename' => 's', 'original_name' => 's', 'hash' => 's', 'state' => 's', 'data' => 't', 'note' => 's', 'created_at' => 's'], 'id');
     aif_create($pdo, 'hlp_states', ['fkey' => 's', 'state' => 's', 'saved' => 'i', 'title' => 's', 'updated_at' => 's'], 'fkey');

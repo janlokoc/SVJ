@@ -102,10 +102,10 @@ function aifak_ready(): void
 {
     static $done = [];
     $pdo = db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     aif_create($pdo, 'aifak_uploads', ['filename' => 's', 'created_at' => 's'], 'filename');
 }
 /** Zapamatuje soubor nahraný pro vytěžení (uložený název ze store_upload). */
