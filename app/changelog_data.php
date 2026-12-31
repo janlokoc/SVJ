@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.8', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Kopírování adresy pro AI asistenta v návodu', 'items' => [
+        ['fix', 'V návodu k připojení AI asistenta je teď skutečná adresa Vašeho domu s tlačítkem, které ji zkopíruje. Dosud byla jen na obrázku a klepnutí na ni nic neudělalo.'],
+        ['fix', 'U každého obrázku v návodech je napsáno, že jde o ukázku obrazovky.'],
+    ]],
     ['version' => '2026.12.31.7', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],

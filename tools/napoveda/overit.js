@@ -2478,6 +2478,16 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await owner.goto(T + '/muj-byt');
       const mbAddr = await owner.inputValue('#asistent .join-url');
       check(mbAddr === T + '/mcp' && (await text(owner, '#asistent')).includes('Zeptejte se AI asistenta'), 'Můj byt nabízí adresu pro AI asistenta: ' + mbAddr);
+      // Tlačítko Zkopírovat adresu opravdu kopíruje – na stránce Můj byt i přímo v návodu (tam bylo dřív jen na snímku).
+      for (const [pg, url, sel] of [[owner, T + '/muj-byt', '#asistent'], [admin, T + '/admin/napoveda/api-a-mcp', '.help-copy >> nth=0'], [admin, T + '/admin/napoveda/api-a-mcp', '.help-copy >> nth=1']]) {
+        await pg.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: T });
+        await pg.goto(url); await pg.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); return navigator.clipboard.writeText('nic'); });
+        await pg.locator(sel).locator('button[data-copy]').click();
+        await pg.waitForFunction(() => [...document.querySelectorAll('button[data-copy]')].some((x) => x.textContent === 'Zkopírováno'));
+        const got = await pg.evaluate(() => navigator.clipboard.readText());
+        check(got === T + '/mcp', 'tlačítko Zkopírovat adresu ' + url + ' ' + sel + ': ' + got);
+      }
+      step('Tlačítko „Zkopírovat adresu“ na stránce Můj byt i přímo v návodu zkopírovalo adresu domu končící /mcp.');
       const authUrl3 = asMeta.authorization_endpoint + '?' + new URLSearchParams({ response_type: 'code', client_id: client.client_id, redirect_uri: redirectUri, code_challenge: challenge, code_challenge_method: 'S256', state: 's3', scope: asMeta.scopes_supported.join(' '), resource: rm.resource });
       await owner.goto(authUrl3); await owner.waitForURL(/\/oauth\/authorize\/swq_/);
       const pScopes = await owner.locator('input[name="scopes[]"]').evaluateAll((els) => els.map((e) => e.value + (e.checked ? '' : '!')));
