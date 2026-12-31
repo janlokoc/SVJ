@@ -27,20 +27,35 @@ const LANDING_DUTIES = [
 ];
 
 /**
- * Sedmá povinnost na úvodu (mimo LANDING_DUTIES, jehož počet hlídá UvodLhutyTest): znění ověřeno k 19. 12. 2026,
+ * Sedmá povinnost (mimo LANDING_DUTIES, jehož počet hlídá UvodLhutyTest): znění ověřeno k 19. 12. 2026,
  * článek /pruvodce/namitky-ve-stavebnim-rizeni.
  */
 const LANDING_DUTY_BUILDING = ['Námitky ve stavebním řízení', 've lhůtě z vyrozumění stavebního úřadu, obvykle 10 dnů od doručení', '§ 188 odst. 1 zákona č. 283/2021 Sb.',
     'Zapíšete vyrozumění od stavebního úřadu a web lhůtu pro námitky připomíná.', '/pruvodce/namitky-ve-stavebnim-rizeni'];
 
 /**
- * Zákonné povinnosti výboru, které web pohlídá v edici Zdarma. Úvod je jmenuje výslovně (rozhodnutí provozovatele
- * 12/2026: hlavní sdělení webu je „zdarma pro výbory“). Každá položka musí být v edici Zdarma – hlídá UvodZdarmaTest.
+ * Zákonné povinnosti výboru, které web pohlídá v edici Zdarma. Úvod je označuje v koláži funkcí,
+ * podrobně jsou na /povinnosti-vyboru. Každá položka musí být v edici Zdarma – hlídá UvodZdarmaTest.
  */
 function landing_free_duties(): array
 {
     return array_merge(LANDING_DUTIES, [LANDING_DUTY_BUILDING]);
 }
+
+/**
+ * Kde jsou povinnosti z landing_free_duties() v koláži na úvodu: funkce katalogu => povinnost. Úvod je označí znakem §
+ * (rozhodnutí provozovatele 31. 12. 2026: místo samostatného oddílu). Povinnost bez vlastní funkce v katalogu má štítek
+ * LANDING_DUTY_EXTRA. Že žádná nechybí, hlídá UvodZdarmaTest.
+ */
+const LANDING_DUTY_FEATURES = [
+    'shromazdeni' => 'Shromáždění vlastníků',
+    'odecty' => 'Informace o spotřebě tepla a teplé vody',
+    'revize' => 'Kontrola systému vytápění nad 70 kW',
+    'vyuctovani' => 'Vyúčtování služeb',
+    'zapis-rejstrik' => 'Změna výboru v rejstříku',
+    'stavebni-rizeni' => 'Námitky ve stavebním řízení',
+];
+const LANDING_DUTY_EXTRA = ['Hlášení o odměnách výboru (JMHZ)', '/pruvodce/odmeny-vyboru-a-jmhz'];
 
 /** Případ od závady po fakturu: [krok, popis]. Poslední dva kroky jsou v edici Premium (faktury, párování plateb). */
 const LANDING_CASE = [

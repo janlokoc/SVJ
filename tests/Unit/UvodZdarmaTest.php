@@ -5,7 +5,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Úvod webu služby (rozhodnutí provozovatele 12/2026): hlavní sdělení je „web pro výbory zdarma“ a zákonné povinnosti
- * výboru jsou vyjmenované výslovně, dřív než placené edice. Stejné sdělení nese titulek a popis pro vyhledávače.
+ * výboru jsou v koláži funkcí označené znakem §, dřív než placené edice. Stejné sdělení nese titulek a popis pro vyhledávače.
  */
 final class UvodZdarmaTest extends TestCase
 {
@@ -33,19 +33,31 @@ final class UvodZdarmaTest extends TestCase
         $root = dirname(__DIR__, 2);
         $src = (string) file_get_contents($root . '/app/views/platform/landing.php');
         $this->assertStringContainsString('<section class="uv-hero">', $src);
-        $hero = substr($src, strpos($src, '<section class="uv-hero">'), strpos($src, 'id="povinnosti"') - strpos($src, '<section class="uv-hero">'));
+        $hero = substr($src, strpos($src, '<section class="uv-hero">'), strpos($src, 'id="zacatek"') - strpos($src, '<section class="uv-hero">'));
         $this->assertStringContainsString('<h1>Výbor děláte po práci. <span>Web Vám pomůže zdarma.</span></h1>', $hero);
         $this->assertStringContainsString('Proč je to zdarma?', $hero);
         $this->assertStringContainsString('Pohlídá zákonné povinnosti výboru', $src);
         $this->assertStringContainsString('Proč je to zdarma?', $src);
         $this->assertStringContainsString('Provoz platí domy', $src);
         $this->assertStringNotContainsString('hobby', $src, 'slovo „hobby“ na úvodu není (rozhodnutí provozovatele 12/2026)');
-        $this->assertStringNotContainsString("EDITIONS['standard']", $hero, 'placené edice až pod výčtem povinností');
+        $this->assertStringNotContainsString("EDITIONS['standard']", $hero, 'placené edice až v ceníku');
         $this->assertStringNotContainsString('edition_price(', $hero);
-        $this->assertLessThan(strpos($src, 'id="cenik"'), strpos($src, 'id="povinnosti"'));
-        $this->assertLessThan(strpos($src, 'id="zacatek"'), strpos($src, 'id="povinnosti"'), 'výčet je hned pod úvodem, před kroky založení');
-        $this->assertStringContainsString('landing_free_duties()', $src);
-        $this->assertStringContainsString('závěrku a daně udělá Vaše účetní', $src, 'úvod neslibuje víc, než web dělá');
+        $this->assertLessThan(strpos($src, 'id="cenik"'), strpos($src, "_kolaz.php"), 'označené povinnosti jsou nad ceníkem');
+        $this->assertStringNotContainsString('landing_free_duties()', $src, 'samostatný oddíl povinností na úvodu není (rozhodnutí provozovatele 31. 12. 2026)');
+    }
+
+    /** Žádná povinnost z úvodu nezmizela: každá má v koláži funkci z katalogu, nebo vlastní štítek; označené funkce jsou ve všech edicích. */
+    public function testEveryDutyIsMarkedInTheCollage(): void
+    {
+        $marked = array_merge(array_values(LANDING_DUTY_FEATURES), [LANDING_DUTY_EXTRA[0]]);
+        $this->assertEqualsCanonicalizing(array_column(landing_free_duties(), 0), $marked);
+        $this->assertContains(LANDING_DUTY_EXTRA[1], array_column(landing_free_duties(), 4));
+        $cat = array_column(catalog_flat(true), null, 'key');
+        foreach (LANDING_DUTY_FEATURES as $key => $what) {
+            $this->assertArrayHasKey($key, $cat, $what);
+            $this->assertArrayNotHasKey('plan', $cat[$key], $what . ': úvod slibuje zdarma');
+            $this->assertNotNull(catalog_more($cat[$key]), $what . ' vede na článek');
+        }
     }
 
     public function testSearchResultSaysFreeForBoardsAndNamesDuties(): void

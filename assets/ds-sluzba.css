@@ -145,14 +145,6 @@
 .uv-win img { width: 100%; }
 .uv-hero-shot { max-width: 1000px; margin: 4rem auto 0; border: 1px solid var(--line); border-bottom: 0; border-radius: 16px 16px 0 0; box-shadow: 0 40px 90px rgba(0, 0, 0, .18); }
 
-/* zákonné povinnosti na černé */
-.uv-duties { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; margin-top: 4.5rem; }
-.uv-duties li { min-width: 0; padding: 1.6rem 0 1.9rem; border-top: 1px solid var(--uv-black-line); }
-.uv-when { font-size: .8125rem; font-weight: 600; letter-spacing: .01em; color: var(--uv-on-black-accent); }
-.uv-duties h3 { margin-top: .4rem; font-size: 1.4375rem; line-height: 1.2; letter-spacing: -.015em; }
-.uv-duties li > p:not(.uv-when) { margin-top: .4rem; color: var(--uv-on-black-muted); }
-.uv-duties small { display: block; margin-top: .6rem; font-size: .8125rem; color: var(--uv-on-black-muted); }
-
 /* co web umí: dlaždice */
 .uv-video { max-width: 1000px; margin: 4rem auto 0; }
 .uv-video .lpx-video video { border-radius: var(--radius-lg, 28px); box-shadow: none; }
@@ -300,6 +292,11 @@
 .uk-body .uk-two span { color: inherit; font-weight: 600; }
 .uk-rest { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1.75rem; }
 .uk-rest a { display: block; padding: .5rem .95rem; border-radius: 999px; background: var(--surface); font-size: .9375rem; line-height: 1.3; }
+/* zákonné povinnosti: znak § v dlaždicích, ve výčtu plný štítek */
+.uk-law { display: inline-flex; align-items: center; justify-content: center; width: 1.45em; height: 1.45em; margin-right: .4em; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: .875em; line-height: 1; font-weight: 600; vertical-align: .06em; }
+.uk-legend .uk-law { margin-right: .15em; }
+.uk-rest .is-law { background: var(--primary); color: var(--on-primary); }
+.uk-rest .is-law .uk-law { width: auto; height: auto; background: none; vertical-align: baseline; }
 .uk a:is(.uk-tile, .uk-big):hover h3, .uk-rest a:hover { text-decoration: underline; }
 .uk-tile h3::after, .uk a > .uk-big-text > strong::after { content: " ›"; font-weight: 400; }
 .uk a:is(.uk-tile, .uk-big, .uk-ai) { transition: transform .2s; }
@@ -357,8 +354,7 @@
   .uv-hero-shot .uv-win-bar { height: 22px; }
   .uv-hero-shot .uv-win-bar i { width: 7px; height: 7px; }
   .uv-hero-shot .uv-win-bar span { display: none; }
-  .uv-duties, .uv-steps, .uv-prices, .uv-why { grid-template-columns: minmax(0, 1fr); }
-  .uv-duties { margin-top: 2.75rem; }
+  .uv-steps, .uv-prices, .uv-why { grid-template-columns: minmax(0, 1fr); }
   .uv-steps, .uv-prices, .uv-bento, .uv-video { margin-top: 2.5rem; }
   .uv-video + .uv-bento { margin-top: 1rem; }
   .uv-bento { display: block; }
