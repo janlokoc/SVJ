@@ -74,6 +74,24 @@ final class OborWebTest extends TestCase
         return ['ico' => $ico, 'obchodniJmeno' => $name, 'pravniForma' => $form, 'sidlo' => ['textovaAdresa' => 'Ukázková Lhota 1']];
     }
 
+    /** ARES nad 1 000 nálezů odmítne odpovědět; není to výpadek a hledající se má dozvědět, že má dotaz upřesnit. */
+    public function testTooManyResultsAreNotAnOutage(): void
+    {
+        $GLOBALS['ARES_FAKE'] = fn(string $path, ?array $body = null): array => isset($body['sidlo']) ? [] : ['moc' => true];
+        $this->assertSame('moc', ares_lookup_signup('spolek přátel', 'spolek')['reason']);
+        $this->assertSame('moc', ares_lookup('Zahradní')['reason']);
+        $GLOBALS['ARES_FAKE'] = fn(string $path, ?array $body = null): array => isset($body['sidlo']) ? ['pocetCelkem' => 1, 'ekonomickeSubjekty' => [self::subject('00000035', 'Spolek přátel', '706')]] : ['moc' => true];
+        $this->assertTrue(ares_lookup_signup('spolek přátel Lhota', 'spolek')['ok'], 'poslední slovo se zkusí jako obec');
+    }
+
+    /** Základní organizace svazu se nejmenují „zahrádkáři“, ale „zahrádkářský svaz“. */
+    public function testGardenersAreFoundUnderTheirRegisteredName(): void
+    {
+        $GLOBALS['ARES_FAKE'] = fn(string $path, ?array $body = null): array => ($body['obchodniJmeno'] ?? '') === 'zahrádkářský Ukázková Lhota'
+            ? ['pocetCelkem' => 1, 'ekonomickeSubjekty' => [self::subject('00000027', 'Zahrádkářský svaz, základní organizace Ukázková Lhota', '736')]] : [];
+        $this->assertSame('zahradky', ares_lookup_signup('Zahrádkáři Ukázková Lhota', 'zahradky')['results'][0]['obor']);
+    }
+
     public function testSearchTriesHousesFirstAndThenOtherForms(): void
     {
         $asked = [];
