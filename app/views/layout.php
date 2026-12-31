@@ -380,6 +380,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
   $pick = count($areaPages) > 1 && str_contains($content, 'page-head') ? '<button class="app-pick" type="button" popovertarget="app-oblast" aria-label="Další stránky: ' . e($adminAreas[$areaCurrent][0]) . '">' . icon('chevron')
       . ceka_badge($areaN($areaCurrent) - array_sum(array_map(fn($h) => $adminActive($h) ? ($adminN[$h] ?? 0) : 0, $areaPages)), 'app-n') . '</button>' : '';
   [$content, $pageCreate] = $inAdmin ? page_create($content) : [$content, is_admin() ? app_create_here($path, $adminNav) : []];
+  if ($inAdmin && $obor === '') { $content = feature_tip_attach($content, $path); }
   echo page_help_attach(chips_sheet($content), $pick . trim((string) ob_get_clean()));
   ?>
 </main>

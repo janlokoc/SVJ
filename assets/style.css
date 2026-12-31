@@ -3641,3 +3641,10 @@ html:has(.tour-bar[data-tour]) * { view-transition-name: none !important; }
 .trial-offer h2 { margin-top: 0; }
 .trial-offer .hint { margin: .75rem 0 0; }
 .trial-offer .dash-hide { margin: .5rem 0 0; }
+/* Nabídka funkce na zkoušku pod nadpisem stránky (app/ext/nabidka_lib.php) */
+.feature-tip { margin: 0 0 1.5rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.feature-tip h2 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.feature-tip p { margin: 0; max-width: 65ch; }
+.feature-tip-do { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .7rem 0 .4rem; }
+.feature-tip-do .link { min-height: 44px; }
+.feature-tip-do form { margin: 0; }
