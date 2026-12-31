@@ -741,6 +741,8 @@ function moda_security_facts(): array
         'hosting' => $hosting !== '' ? $hosting : 'Servery v České republice (Evropská unie).',
         'backup' => strlen((string) ($cfg['backup_key'] ?? '')) >= 32,
         'kopie' => function_exists('kopie_on') && platform_enabled() && kopie_on() && (kopie_state()['at'] ?? 0) > time() - KOPIE_LATE_HOURS * 3600,
+        'sso' => function_exists('sso_configured') && beta_stage('sso') !== 'off' ? array_values(array_diff_key(sso_configured(), ['facebook' => 1])) : [],
+        'sso_beta' => beta_is('sso'),
         'operator' => function_exists('operator') && platform_enabled() ? operator() : ['name' => '', 'ico' => '', 'address' => '', 'email' => ''],
         'service' => function_exists('pset') && platform_enabled() ? pset('service_name') : '',
     ];

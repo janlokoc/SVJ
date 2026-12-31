@@ -303,6 +303,11 @@
 .lp main:has(.ds-pruh, .page) .mgr-flow li { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 1.1rem 0 1.1rem 3rem; }
 .lp main:has(.ds-pruh, .page) .mgr-flow li:last-child { border-bottom: 1px solid var(--line); }
 .lp main:has(.ds-pruh, .page) .mgr-flow li::before { left: 0; top: 1.05rem; background: var(--soft); color: var(--primary); }
+.std-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 2.5rem; margin: 1.5rem 0 0; }
+.std-list > div { border-top: 1px solid var(--line); padding: 1.1rem 0; }
+.std-list dt { font-weight: 600; }
+.std-list dt span { display: block; margin-top: .1rem; font-weight: 500; font-size: .9rem; color: var(--primary); }
+.std-list dd { margin: .35rem 0 0; color: var(--muted); }
 .lp main:has(.ds-pruh, .page) .lpx-auto li::before { border: 0; background: var(--soft); color: var(--primary); font-weight: 600; }
 .lp main:has(.ds-pruh, .page) .lpx-facts dd { font-weight: 600; letter-spacing: -.035em; }
 .lp main:has(.ds-pruh, .page) .feature-detail h2 { font-size: 1.35rem; letter-spacing: -.02em; max-width: none; }

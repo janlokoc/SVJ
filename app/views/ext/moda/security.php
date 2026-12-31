@@ -26,6 +26,7 @@ $op = $s['operator']; ?>
     </div>
   </div>
 </section>
+<?php require __DIR__ . '/_standardy.php'; ?>
 <?php require __DIR__ . '/../sken/_verejne.php'; ?>
 <section class="lpx-section">
   <div class="wrap">
@@ -41,7 +42,7 @@ $op = $s['operator']; ?>
   <div class="wrap">
     <h2>Vaše data si kdykoli odnesete</h2>
     <ul class="mgr-flow">
-      <li><strong>Export všech dat domu:</strong> správce webu v administraci (Nastavení → Data a záloha) stáhne ZIP se všemi daty v otevřeném formátu JSON a se všemi nahranými soubory – v každé edici, v edici Zdarma jednou za 30 dní.</li>
+      <li><strong>Export všech dat domu:</strong> správce webu v administraci (Nastavení → Data a záloha) stáhne ZIP se všemi daty v otevřeném formátu JSON a se všemi nahranými soubory – kdykoli a v každé edici.</li>
       <li><strong>Vlastní údaje:</strong> každý uživatel si v Můj účet → Moje údaje a soukromí stáhne vše, co o něm web ukládá, a může účet zrušit.</li>
       <li><strong>Konec služby:</strong> web lze v administraci zrušit; před smazáním dostanete možnost stáhnout zálohu.</li>
     </ul>
