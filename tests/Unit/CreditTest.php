@@ -414,11 +414,12 @@ final class CreditTest extends TestCase
         $this->assertStringContainsString('za každý dotaz, z kreditu', $html, 'unit says per use');
         $this->assertStringNotContainsString('490 Kč</strong><br><small class="muted">za shromáždění', $html, 'online meeting has no price');
         $this->assertStringContainsString('1,50 Kč', $html);
-        $this->assertStringContainsString('Hlídání insolvencí vlastníků', $html);
+        // 31. 12. 2026: v tabulce jsou jen položky s cenou; co je v ceně edice, je na kartě edice.
+        $this->assertStringNotContainsString('v ceně –', $html);
+        foreach (['Hlídání insolvencí vlastníků', 'Shromáždění online', 'Přihlášení přes Google'] as $free) {
+            $this->assertStringNotContainsString($free, $html);
+        }
         $this->assertStringNotContainsString('PSD2', $html);
-        $this->assertMatchesRegularExpression('~Hlídání insolvencí vlastníků.*?v ceně – Standard i Premium~s', $html);
-        $this->assertMatchesRegularExpression('~Shromáždění online<.*?v ceně – všechny edice \(plně online i hybridně\), v rámci limitu shromáždění a hlasování za rok~s', $html);
-        $this->assertStringContainsString('v ceně – všechny edice', $html);
         $this->assertStringContainsString('od 100 Kč', $html, 'nejmenší dobití');
         // Spuštěná kontrola katastru se v tabulce ukáže s cenou za kontrolu.
         $this->pset('beta_katastr', 'on');

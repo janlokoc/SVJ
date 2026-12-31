@@ -173,7 +173,8 @@ final class CreditServicesTest extends TestCase
         ob_start();
         require dirname(__DIR__, 2) . '/app/views/ext/credit/pricing_rows.php';
         $html = (string) ob_get_clean();
-        $this->assertStringContainsString('všechny edice (plně online i hybridně), v rámci limitu shromáždění a hlasování za rok', $html);
+        $this->assertStringContainsString('Služby z kreditu a doplňky', $html);
+        $this->assertStringNotContainsString('Shromáždění online', $html);
         $this->assertStringNotContainsString('jedno v roce', $html);
     }
 
