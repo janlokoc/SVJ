@@ -2966,3 +2966,38 @@ document.querySelectorAll('form[data-udot]').forEach((form) => {
   window.addEventListener('beforeunload', (ev) => { if (timers.size || failed.size) ev.preventDefault(); });
   form.addEventListener('submit', () => { timers.forEach((t) => clearTimeout(t)); timers.clear(); failed.clear(); });
 });
+
+// Čtení souborů pomocí AI na webech spolků: posílá po jednom (hosting dlouhý požadavek utne) a výsledek jen doplní do formuláře, uloží ho člověk.
+document.querySelectorAll('form[data-ai-files]').forEach((form) => {
+  const target = document.querySelector(form.dataset.aiFiles), status = form.querySelector('.ai-status'), input = form.querySelector('input[type=file]'), btn = form.querySelector('button[type=submit]');
+  if (!target || !status || !window.fetch) return;
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const files = Array.from(input.files), max = +form.dataset.aiMax;
+    if (files.length > max) { status.className = 'ai-status is-bad'; status.textContent = 'Najednou jde přečíst nejvýš ' + max + ' souborů. Zbytek nahrajte potom.'; return; }
+    btn.disabled = true;
+    const notes = []; let done = 0;
+    for (let i = 0; i < files.length; i++) {
+      status.className = 'ai-status'; status.textContent = 'AI čte soubor ' + (i + 1) + ' z ' + files.length + '. Nechte stránku otevřenou.'; status.prepend(cekani.znak());
+      const body = new FormData(); body.append('_csrf', form.querySelector('[name=_csrf]').value); body.append('soubor[]', files[i], files[i].name);
+      let d;
+      try {
+        const r = await fetch(form.action, { method: 'POST', body, headers: { Accept: 'application/json' } });
+        try { d = await r.json(); } catch (e) { d = { error: r.status === 413 ? 'Soubor je moc velký.' : r.status === 403 || r.status === 419 ? 'Přihlášení vypršelo. Obnovte stránku.' : 'AI ho nestihla přečíst. Zkuste menší část.' }; }
+      } catch (e) { d = { error: 'Spojení se přerušilo. Zkuste to znovu.' }; }
+      if (d.error) { notes.push(files.length > 1 ? files[i].name + ': ' + d.error : d.error); continue; }
+      if (d.text) { target.value = (target.value.trim() ? target.value.trim() + '\n' : '') + d.text; target.dispatchEvent(new Event('input', { bubbles: true })); done += d.count; }
+      ['sv', 'el'].forEach((k) => Object.entries(d[k] || {}).forEach(([id, v]) => {
+        const f = target.querySelector('[name="' + k + '[' + id + ']"]');
+        if (!f) return;
+        if (f.value.trim() && f.value.trim() !== v) { notes.push(files[i].name + ': stav ' + v + ', ale ' + f.getAttribute('aria-label') + ' už je vyplněný'); return; }
+        f.value = v; f.dispatchEvent(new Event('input', { bubbles: true })); done++;
+      }));
+      Object.values(d.unknown || {}).forEach((x) => notes.push(x));
+    }
+    btn.disabled = false; if (done) input.value = '';
+    status.className = 'ai-status' + (notes.length ? (done ? ' is-warn' : ' is-bad') : '');
+    status.textContent = (done ? 'Doplněno do formuláře níže (' + done + '). Porovnejte to s předlohou a uložte. ' : '') + (notes.length ? (done ? 'Doplňte ručně: ' : '') + notes.join('; ') : '');
+    if (done) target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, true);
+});

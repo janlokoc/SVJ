@@ -40,6 +40,11 @@ $GLOBALS['EXT_ADMIN_NAV']['/admin/uredni-posta'] = ['Úřední pošta', 'Agenda 
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'upo_ready', 'tables' => ['upo_msgs', 'upo_files']];
 $GLOBALS['EXT_DAILY'][] = 'upo_daily';
 
+/** Smí tento web používat úřední poštu? Dům podle edice, web jiného oboru vždy (jen čtení pomocí AI se platí z kreditu). */
+function upo_on(): bool
+{
+    return obor_live() || plan_has('uredni-posta');
+}
 function upo_ready(?PDO $pdo = null): void
 {
     static $done = [];
@@ -404,8 +409,9 @@ function upo_prompt(array $m): string
         . '"risk": "co se podle zprávy stane, když výbor nic neudělá; když to ve zprávě není, prázdné", '
         . '"deadlines": [{"what": "co je potřeba do té doby udělat", "date": "RRRR-MM-DD, jen když je ve zprávě konkrétní datum", "count": délka lhůty jako číslo nebo 0, '
         . '"unit": "d dny | pd pracovní dny | t týdny | m měsíce", "from": "doruceni, když lhůta běží od doručení této zprávy, jinak jine", "quote": "doslovná citace věty s lhůtou"}]}' . "\n"
-        . 'Uveď jen lhůty, které běží společenství, ne lhůty úřadu. Lhůtu pro odvolání uveď také. '
-        . 'Předmět zprávy: ' . ($m['subject'] !== '' ? $m['subject'] : 'neuveden') . '. Odesílatel: ' . ($m['sender'] !== '' ? $m['sender'] : 'neuveden') . '. Společenství: ' . site('full') . '.';
+        . 'Uveď jen lhůty, které běží ' . (obor_live() ? 'nám' : 'společenství') . ', ne lhůty úřadu. Lhůtu pro odvolání uveď také. '
+        . (obor_live() ? trim(obor_ai_letter_extra(obor())) . ' ' : '')
+        . 'Předmět zprávy: ' . ($m['subject'] !== '' ? $m['subject'] : 'neuveden') . '. Odesílatel: ' . ($m['sender'] !== '' ? $m['sender'] : 'neuveden') . (obor_live() ? '. Název: ' : '. Společenství: ') . site('full') . '.';
 }
 /** Přečte zprávu pomocí AI a výsledek uloží. Vrací null, nebo větu s chybou. */
 function upo_ai_read(int $id): ?string
@@ -421,7 +427,7 @@ function upo_ai_read(int $id): ?string
     if (!$in['attach'] && $in['text'] === '') {
         return 'Zpráva nemá přílohu, kterou by AI uměla přečíst (PDF, fotka, Word nebo tabulka do 8 MB).';
     }
-    $r = aif_call(UPO_SYSTEM, upo_prompt($m) . $in['text'], 1800, 'Úřední pošta: ' . mb_substr($m['subject'], 0, 80), $in['attach']);
+    $r = aif_call(obor_live() ? obor_ai_letter_system(obor()) : UPO_SYSTEM, upo_prompt($m) . $in['text'], 1800, (obor_live() ? 'Dopisy a smlouvy: ' : 'Úřední pošta: ') . mb_substr($m['subject'], 0, 80), $in['attach']);
     if (isset($r['error'])) {
         return $r['error'];
     }
@@ -473,7 +479,7 @@ function ap_src_posta(string $today): array
 /** Denně: e-mail a upozornění správcům tři dny a den před potvrzeným termínem. Vrací počet připomenutých zpráv. */
 function upo_daily(?string $today = null): int
 {
-    if (!plan_has('uredni-posta')) {
+    if (!upo_on()) {
         return 0;
     }
     $today ??= date('Y-m-d');
@@ -493,12 +499,12 @@ function upo_daily(?string $today = null): int
         }
         q('UPDATE upo_msgs SET reminded = ? WHERE id = ?', [(string) $step, $m['id']]);
         $when = $left === 0 ? 'dnes' : ($left === 1 ? 'zítra' : cz_date($m['deadline']));
-        $text = "Dobrý den,\n\nna úřední zprávu „" . $m['subject'] . '“' . ($m['sender'] !== '' ? ' (' . $m['sender'] . ')' : '') . ' je potřeba odpovědět ' . ($left > 1 ? 'do ' . $when : $when . ' (' . cz_date($m['deadline']) . ')') . ".\n"
-            . ($m['deadline_what'] !== '' ? $m['deadline_what'] . "\n" : '') . "\nZpráva a její vyřízení: " . absolute_url('/admin/uredni-posta/' . $m['id']) . "\n";
+        $text = "Dobrý den,\n\n" . (obor_live() ? 'u dokumentu „' : 'na úřední zprávu „') . $m['subject'] . '“' . ($m['sender'] !== '' ? ' (' . $m['sender'] . ')' : '') . (obor_live() ? ' máte zapsaný termín ' : ' je potřeba odpovědět ') . ($left > 1 ? 'do ' . $when : $when . ' (' . cz_date($m['deadline']) . ')') . ".\n"
+            . ($m['deadline_what'] !== '' ? $m['deadline_what'] . "\n" : '') . "\n" . (obor_live() ? 'Podrobnosti: ' : 'Zpráva a její vyřízení: ') . absolute_url('/admin/uredni-posta/' . $m['id']) . "\n";
         foreach (all("SELECT email FROM users WHERE role = 'admin' AND active = 1") as $a) {
-            send_mail($a['email'], 'Blíží se úřední lhůta: ' . $m['subject'] . ' – ' . site('name'), $text);
+            send_mail($a['email'], (obor_live() ? 'Blíží se termín: ' : 'Blíží se úřední lhůta: ') . $m['subject'] . ' – ' . site('name'), $text);
         }
-        push_notify(push_admin_ids(), site('name'), 'Blíží se úřední lhůta: ' . mb_strimwidth($m['subject'], 0, 80, '…'), '/admin/uredni-posta/' . $m['id']);
+        push_notify(push_admin_ids(), site('name'), (obor_live() ? 'Blíží se termín: ' : 'Blíží se úřední lhůta: ') . mb_strimwidth($m['subject'], 0, 80, '…'), '/admin/uredni-posta/' . $m['id']);
         $n++;
     }
     return $n;

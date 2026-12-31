@@ -48,7 +48,7 @@ function aidoc_ready(?PDO $pdo = null): void
 /** Smí se na tomto webu číst dokumenty pomocí AI? */
 function aidoc_on(): bool
 {
-    return ai_available() && setting_on('ai_docread', true);
+    return ai_available() && setting_on('ai_docread', true) && obor() === '';   // revize, smlouvy a faktury domu; spolky mají Dopisy a smlouvy
 }
 /** Dokument jde analyzovat: nahraný soubor (ne odkaz na starý web) a ne dokument jedné jednotky. */
 function aidoc_eligible(array $doc): bool

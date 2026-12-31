@@ -15,6 +15,10 @@ if (function_exists('obor') && ($oborKind = obor()) !== '') {
         }
         redirect(str_starts_with($PATH, '/admin') && is_admin() ? '/admin' : '/');
     }
+    // Kredit služeb (jen na AI) se v aplikacích z obchodu nenabízí, stejně jako na webech domů.
+    if (obor_live() && shop_blocked($PATH)) {
+        shop_page(action: can_view_admin() ? ['/admin', 'Zpět na přehled'] : null);
+    }
     $oborView = $PATH === '/admin' ? 'prehled' : substr($PATH, 7);
     if ($METHOD === 'GET' && in_array($oborView, ['prehled', 'clenove', 'parcely', 'prispevky', 'schuze', 'rozhodovani'], true) && isset(obor_admin_nav($oborKind)[$PATH])) {
         require_admin();
