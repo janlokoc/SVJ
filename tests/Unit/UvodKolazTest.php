@@ -38,4 +38,15 @@ final class UvodKolazTest extends TestCase
             $this->assertStringContainsString('id="funkce-<?= e($it[\'key\']) ?>"', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/' . $f));
         }
     }
+
+    /** Bezpečnost: denní sken jen zmínit, výsledek se mění každou noc; audit, certifikát ani penetrační test nemáme. */
+    public function testSecurityTileDoesNotOverclaim(): void
+    {
+        $k = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_kolaz.php');
+        $tile = substr($k, (int) strpos($k, '$kSafe = ['), (int) strpos($k, '$kBig = array_intersect_key') - (int) strpos($k, '$kSafe = ['));
+        $tile = (string) preg_replace('~^\s*//.*$~m', '', $tile);
+        $this->assertStringContainsString('Denní sken zranitelností', $tile);
+        $this->assertDoesNotMatchRegularExpression('/audit|certifik|penetrační|bez nálezu|99,5/ui', $tile);
+        $this->assertStringContainsString('id="sken"', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/sken/_verejne.php'));
+    }
 }
