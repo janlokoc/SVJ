@@ -12,6 +12,9 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2026.12.31.7', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Neveřejné soubory po odhlášení', 'items' => [
+        ['fix', 'Dokumenty, přílohy a fotky jen pro obyvatele se už neukládají v prohlížeči. Na společném počítači je po odhlášení nikdo neotevře z paměti prohlížeče.'],
+    ]],
     ['version' => '2026.12.31.6', 'date' => '2026-12-31', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],

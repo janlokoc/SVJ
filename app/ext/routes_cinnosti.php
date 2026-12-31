@@ -84,7 +84,7 @@ $route('GET', '/admin/cinnosti/foto/(\d+)', function (int $cid) {
         not_found();
     }
     header('Content-Type: image/jpeg');
-    header('Cache-Control: private, max-age=3600');
+    file_cache(false);
     header('X-Content-Type-Options: nosniff');
     readfile($path);
     exit;

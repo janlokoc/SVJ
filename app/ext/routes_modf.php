@@ -16,7 +16,7 @@ $modfSendFile = function (string $filename, string $name): never {
     header('Content-Type: ' . ($inline[$ext] ?? 'application/octet-stream'));
     header('Content-Disposition: ' . (isset($inline[$ext]) ? 'inline' : 'attachment') . "; filename*=UTF-8''" . rawurlencode($name !== '' ? $name : 'soubor.' . $ext));
     header('Content-Length: ' . filesize($path));
-    header('Cache-Control: private, max-age=600');
+    file_cache(false);
     readfile($path);
     exit;
 };

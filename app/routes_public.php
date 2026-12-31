@@ -169,7 +169,7 @@ $route('GET', '/soubor/(\d+)', function (int $id) {
     header('X-Frame-Options: SAMEORIGIN');
     header('Content-Disposition: ' . (isset($inline[$ext]) && !isset($_GET['stahnout']) ? 'inline' : 'attachment') . "; filename*=UTF-8''" . rawurlencode($name));
     header('Content-Length: ' . filesize($file));
-    header('Cache-Control: private, max-age=3600');
+    file_cache($d['visibility'] === 'public' && !$d['unit_id']);
     readfile($file);
 });
 

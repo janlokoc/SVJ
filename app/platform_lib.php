@@ -656,6 +656,7 @@ const PLATFORM_SEO_PAGES = [
     '/doporuceni' => ['0.4', 'Doporučte web pro SVJ jinému výboru: odkaz k přeposlání a co za doporučení získáte. Web pro výbory je zdarma a bez časového omezení.'],
     '/proc-my' => ['0.5', 'Proč web SVJ právě u nás: základ zdarma bez časového omezení, ceny předem a bez poplatků z plateb, data domu kdykoli ke stažení, web připravíme za Vás. Každý důvod si ověříte sami.'],
     '/bezpecnost' => ['0.5', 'Bezpečnost a ochrana dat webů SVJ: kde jsou data uložena, zálohy, oddělení domů, přihlášení, záznamy o práci správců a export dat.'],
+    '/bezpecnost/protokol' => ['0.3', 'Protokol o omezené zkoušce zabezpečení ukázkového webu z 31. 12. 2026: co se zkoušelo, jak to dopadlo, co zkouška nepokryla a co jsme po ní udělali.'],
     '/pruvodce' => ['0.7', 'Průvodce pro výbory SVJ: shromáždění, usnášeníschopnost, hlasování per rollam a další povinnosti výboru srozumitelně a s odkazy na zákon.'],
     '/pruvodce/zmena-webu-svj' => ['0.7', 'Jak změnit web SVJ: co zjistit o doméně a přístupech, které dokumenty převést, jak převod zvládnout zdarma s AI a kdy starý web vypnout.'],
     '/pruvodce/vyber-dodavatele-na-opravu' => ['0.6', 'Výběr dodavatele na opravu bytového domu: limit 1 000 Kč na jednotku pro výbor, srovnatelné nabídky, záznam o výběru, smlouva a převzetí.'],
@@ -775,7 +776,7 @@ function platform_llms_txt(): string
         . "- Soused nerozumí česky: přeloží oznámení do ukrajinštiny, angličtiny nebo vietnamštiny. Text hlášení umí i uhladit.\n"
         . "- Připojení vlastního asistenta (Claude, ChatGPT) přes MCP server.\n\n## Stránky\n\n";
     foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ: podrobný popis', '/funkce/ai-a-napojeni' => 'AI a napojení na jiné systémy', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/pruvodce' => 'Průvodce pro výbory SVJ', '/bezpecnost' => 'Bezpečnost a data',
-        '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/cena-servisu-vytahu' => 'Kolik stojí servis výtahu: porovnání s cenami z veřejných smluv', '/pro-spravce' => 'Pro správcovské firmy', '/registrace' => 'Založení webu'] as $path => $label) {
+        '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/cena-servisu-vytahu' => 'Kolik stojí servis výtahu: porovnání s cenami z veřejných smluv', '/pro-spravce' => 'Pro správcovské firmy', '/bezpecnost' => 'Bezpečnost a ochrana dat', '/bezpecnost/protokol' => 'Protokol o omezené zkoušce zabezpečení ukázky', '/registrace' => 'Založení webu'] as $path => $label) {
         $out .= "- [$label](" . platform_url($path) . ")\n";
     }
     $out .= "\n## Mimo SVJ (zatím ukázky, web se ještě nedá založit)\n\n";
