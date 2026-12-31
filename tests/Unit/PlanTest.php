@@ -169,7 +169,10 @@ final class PlanTest extends TestCase
     {
         $this->assertSame((int) val('SELECT COUNT(*) FROM users WHERE active = 1'), plan_used('users'));
         $this->assertSame((int) val("SELECT COUNT(*) FROM users WHERE role = 'admin' AND active = 1"), plan_used('admins'));
-        $this->assertSame((int) val('SELECT COUNT(*) FROM polls WHERE opens_at >= ?', [date('Y-01-01')]), plan_used('polls'));
+        // Limit sčítá letošní shromáždění a hlasování mimo ně; podle dne spuštění může shromáždění ukázky spadnout do nového roku.
+        $assemblies = (int) val("SELECT COUNT(*) FROM events WHERE kind = 'shromazdeni' AND substr(event_date, 1, 4) = ? AND id NOT IN (SELECT event_id FROM meeting_meta WHERE substitute_of > 0)", [date('Y')]);
+        $polls = (int) val("SELECT COUNT(*) FROM polls WHERE opens_at >= ? AND (event_id IS NULL OR event_id NOT IN (SELECT id FROM events WHERE kind = 'shromazdeni'))", [date('Y-01-01')]);
+        $this->assertSame($assemblies + $polls, plan_used('polls'));
         $this->assertSame((int) ceil(plan_storage_mb()), plan_used('storage'));
         $this->assertGreaterThanOrEqual(0, plan_used('mails'));
         $this->assertSame(0, plan_used('neznamy-limit'));
