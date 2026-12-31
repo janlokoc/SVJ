@@ -9,7 +9,7 @@
 </section>
 <section class="lpx-section obor-page">
   <div class="wrap">
-    <p class="note"><strong>Web je zdarma.</strong> Napište IČO nebo název, údaje načteme z rejstříku a web je hotový za pár minut. Nic se samo neobjedná.<?php if ($gift): ?> <a href="#prispevek">Dobrovolný příspěvek</a> na provoz je vítaný.<?php endif ?></p>
+    <p class="note"><strong>Web je zdarma.</strong> Napište IČO nebo název, údaje načteme z rejstříku a web je hotový za pár minut. Nic se samo neobjedná. Kdo chce, může si dobít kredit na umělou inteligenci.<?php if ($gift): ?> <a href="#prispevek">Dobrovolný příspěvek</a> na provoz je vítaný.<?php endif ?></p>
     <h2>Co po Vás chtějí předpisy a s čím web pomůže</h2>
     <table class="table">
       <thead><tr><th>Co je potřeba</th><th>Předpis</th><th>Co udělá web</th></tr></thead>
@@ -43,6 +43,13 @@
   <div class="wrap">
     <h2>Časté otázky</h2>
     <?php foreach ($p['faq'] as [$q, $a]): ?><details class="lp-faq"><summary><?= e($q) ?></summary><p><?= e($a) ?></p></details><?php endforeach ?>
+  </div>
+</section>
+<section class="lpx-section" id="ai">
+  <div class="wrap">
+    <h2>S čím pomůže umělá inteligence</h2>
+    <ul><?php foreach ($p['ai'] as $x): ?><li><?= e($x) ?></li><?php endforeach ?></ul>
+    <p>AI jen navrhne, vedení zkontroluje a uloží. Je dobrovolná a platí se z předem dobitého kreditu, jen když ji použijete.<?php if (credit_shown()): ?> Jeden krátký text stojí<?= bez_dph() ?>: <?= e(ai_price_examples()) ?>. Fotky a delší dokumenty stojí víc, podle délky.<?php endif ?></p>
   </div>
 </section>
 <?php if ($gift): ?>

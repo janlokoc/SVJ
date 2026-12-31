@@ -179,7 +179,8 @@ const OBOR_PAGES_EXTRA = ['zahradky' => ['/odecty', '/platby'], 'spolek' => ['/p
 /** K tomu na skutečném webu: účet, přihlášení a pozvánky, správa obsahu. Platby, odečty a rezervace domu sem nepatří (mají edice a texty pro SVJ). */
 const OBOR_PAGES_LIVE = ['/muj-ucet', '/zapomenute-heslo', '/obnova-hesla', '/overit-email', '/pozvanka', '/vitejte', '/podpora-vstup', '/sso', '/push', '/kalendar', '/ochrana-udaju', '/nahlasit',
     '/e', '/telefon', '/odblokovat', '/navsteva', '/favicon.ico', '/admin/clenove', '/admin/schuze', '/admin/rozhodovani', '/admin/parcely', '/admin/prispevky', '/admin/aktuality',
-    '/admin/dokumenty', '/admin/kontakty', '/admin/nastaveni', '/admin/data-domu', '/admin/predplatne/zrusit-web'];
+    '/admin/dokumenty', '/admin/kontakty', '/admin/nastaveni', '/admin/data-domu', '/admin/predplatne/zrusit-web',
+    '/admin/ai', '/admin/uredni-posta', '/admin/kredit', '/admin/predplatne/doklad'];
 
 /** Části povolených stránek, které jsou jen pro domy: zvát další lidi ke svému záznamu smí na webu spolku jen vedení. */
 const OBOR_PAGES_OFF = ['/muj-ucet/pozvat', '/muj-ucet/adresa', '/muj-ucet/pozvanka', '/muj-ucet/tydenni-prehled', '/muj-ucet/zvonek', '/admin/dokumenty/zakladni', '/admin/dokumenty/hromadne', '/admin/kontakty/vybor', '/admin/kontakty/overeno'];
@@ -222,7 +223,10 @@ function obor_admin_nav(string $kind): array
     }
     if ($live) {   // skutečný web: k tomu obsah a nastavení
         $nav['/admin/schuze'] = OBORY[$kind]['meeting'] . ' a akce';
-        $nav += ['/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/kontakty' => 'Kontakty', '/admin/nastaveni' => 'Nastavení webu'];
+        $nav += ['/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/kontakty' => 'Kontakty', '/admin/uredni-posta' => 'Dopisy a smlouvy', '/admin/nastaveni' => 'Nastavení webu'];
+        if (credit_shown() && (obor_ai_on() || credit_balance_h(TENANT) > 0)) {
+            $nav['/admin/kredit'] = 'Kredit služeb';
+        }
     }
     return $nav;
 }
@@ -234,7 +238,7 @@ function obor_admin_areas(string $kind): array
     return ['prehled' => ['Přehled', 'home', ['/admin']], 'lide' => ['Členové', 'user', ['/admin/clenove']]]
         + ($money ? ['finance' => [$kind === 'zahradky' ? 'Parcely' : 'Příspěvky', 'wallet', $money]] : [])
         + ['rozhodovani' => ['Rozhodování', 'vote', ['/admin/schuze', '/admin/rozhodovani']]]
-        + (isset($nav['/admin/nastaveni']) ? ['komunikace' => ['Obsah webu', 'megaphone', ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty']], 'nastaveni' => ['Nastavení', 'building', ['/admin/nastaveni']]] : []);
+        + (isset($nav['/admin/nastaveni']) ? ['komunikace' => ['Obsah webu', 'megaphone', ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty', '/admin/uredni-posta']], 'nastaveni' => ['Nastavení', 'building', array_values(array_intersect(['/admin/nastaveni', '/admin/kredit'], array_keys($nav)))]] : []);
 }
 
 /** Členové ukázky: jméno, počet hlasů, výměra v hektarech (honební společenstvo) a účet, pokud ho mají. */
@@ -391,6 +395,9 @@ const OBORY_WORDS = [
         'Platby a zálohy' => 'Platby',
         'Měsíční záloha' => 'Na tento rok',
         'Jednotka' => 'Člen',
+        'Úřední pošta' => 'Dopisy a smlouvy',
+        'Zprávy z datové schránky a dopisy od úřadů pro celý výbor' => 'Dopisy od úřadů, zprávy z datové schránky a smlouvy pro celé vedení',
+        'Zpráva z datové schránky, PDF nebo fotka dopisu' => 'Dopis, smlouva nebo zpráva z datové schránky (PDF, fotka, Word)',
     ],
     'honebni' => ['výbor' => 'honební výbor', 'honební výbor' => 'honební výbor', 'Zápisy ze shromáždění' => 'Zápisy z valných hromad', 'pozvánky na shromáždění' => 'pozvánky na valnou hromadu'],
     'zahradky' => [

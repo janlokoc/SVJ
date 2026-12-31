@@ -15,7 +15,7 @@ $upoRead = function (int $id): void {
 
 $route('GET', '/admin/uredni-posta', function () {
     require_admin();
-    render('ext/uredniposta/list', ['title' => 'Úřední pošta', 'open' => upo_list('open'), 'done' => upo_list('done'), 'today' => date('Y-m-d')]);
+    render('ext/uredniposta/list', ['title' => obor_live() ? 'Dopisy a smlouvy' : 'Úřední pošta', 'open' => upo_list('open'), 'done' => upo_list('done'), 'today' => date('Y-m-d')]);
 });
 $route('POST', '/admin/uredni-posta', function () {
     $u = require_admin();
@@ -70,7 +70,7 @@ $route('POST', '/admin/uredni-posta/(\d+)', function (int $id) use ($upoRead) {
             if ($e === null) {
                 audit('Úřední pošta: termín', '#' . $id . ' → ' . post('deadline'));
             }
-            flash($e ?? 'Web hlídá termín ' . cz_date(post('deadline')) . '. Připomene ho v Co je potřeba a e-mailem správcům tři dny a den předem.', $e ? 'error' : 'ok');
+            flash($e ?? 'Web hlídá termín ' . cz_date(post('deadline')) . '. Připomene ho ' . (obor_live() ? 'na Přehledu' : 'v Co je potřeba') . ' a e-mailem správcům tři dny a den předem.', $e ? 'error' : 'ok');
             redirect($back);
         case 'unwatch':
             upo_watch($id, '', '');

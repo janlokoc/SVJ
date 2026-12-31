@@ -23,6 +23,14 @@ $n = fn(float $v) => number_format($v, 0, ',', "\u{a0}"); $sum = 0; ?>
   </table>
   <?php if ($live && $members): ?>
   <form method="post" action="<?= url('/admin/parcely/predepsat') ?>"<?= $accounts ? ' data-confirm="Předepsat znovu? Všechny platby se označí jako nezaplacené."' : '' ?>><?= csrf_field() ?><button class="btn" type="submit">Předepsat platby na rok <?= date('Y') ?></button><p class="hint">Člen pak částku uvidí v části Moje členství. Spotřeba je rozdíl dvou posledních odečtů.</p></form>
+  <?php $aiNote = ai_budget_note('AI přečte stavy vodoměrů a elektroměrů z fotek a doplní je do tabulky.'); ?>
+  <?php if ($aiNote !== ''): ?><?= $aiNote ?><?php elseif (obor_ai_on()): ?>
+  <form method="post" enctype="multipart/form-data" action="<?= url('/admin/parcely/fotky') ?>" class="card form" data-ai-files="#odecet" data-ai-max="<?= OBOR_AI_FILES ?>" id="fotky"><?= csrf_field() ?><h2 class="h3">Stavy z fotek</h2>
+    <label>Fotky měřidel nebo opsaného seznamu <input type="file" name="soubor[]" multiple required accept="image/jpeg,image/png,image/webp"><small>Nejvýš <?= OBOR_AI_FILES ?> najednou. Číslo parcely ať je na fotce nebo v názvu souboru.</small></label>
+    <div class="actions"><button class="btn btn-ghost" type="submit">Přečíst pomocí AI</button></div>
+    <p class="ai-status" role="status"></p>
+    <p class="hint">AI stavy jen doplní do tabulky, uložíte je Vy. Fotky pošleme službě Claude (Anthropic) a na webu je neukládáme. <?= credit_shown() ? 'Platí se z kreditu služeb.' : '' ?></p></form>
+  <?php endif ?>
   <form method="post" action="<?= url('/admin/parcely/odecet') ?>" class="card form" id="odecet"><?= csrf_field() ?><h2 class="h3">Nový odečet</h2>
     <label>Den odečtu <input type="date" name="read_date" value="<?= e($draft['date'] ?? date('Y-m-d')) ?>" max="<?= date('Y-m-d') ?>" required></label>
     <table class="table"><thead><tr><th>Parcela</th><th>Vodoměr (m³)</th><th>Elektroměr (kWh)</th></tr></thead><tbody><?php foreach ($members as $m): $last = []; foreach ($readings[$m['id']] ?? [] as $r) { $last[$r['kind']] = $dec((float) $r['amount']); } ?>
