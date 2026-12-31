@@ -28,6 +28,12 @@ $op = $s['operator']; ?>
 </section>
 <?php require __DIR__ . '/_standardy.php'; ?>
 <?php require __DIR__ . '/../sken/_verejne.php'; ?>
+<section class="lpx-section" id="protokol">
+  <div class="wrap">
+    <h2>Zkouška zabezpečení</h2>
+    <p>Ukázkový web zvenku vyzkoušel 31. prosince 2026 AI nástroj ChatGPT. Kritickou zranitelnost v omezeném rozsahu neprokázal. <a href="<?= url('/bezpecnost/protokol') ?>">Protokol: co se zkoušelo, co ne a co jsme po zkoušce udělali</a></p>
+  </div>
+</section>
 <section class="lpx-section">
   <div class="wrap">
     <h2>Role podle GDPR</h2>

@@ -25,7 +25,7 @@ $route('GET', '/galerie/foto/(\d+)(-t)?', function (int $id, string $thumb = '')
         not_found();
     }
     header('Content-Type: image/jpeg');
-    header('Cache-Control: ' . ($p['visibility'] === 'public' ? 'public' : 'private') . ', max-age=86400');
+    file_cache($p['visibility'] === 'public', 86400);
     header('Content-Length: ' . filesize($file));
     readfile($file);
     exit;

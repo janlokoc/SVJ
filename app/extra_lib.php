@@ -815,7 +815,7 @@ function send_ics(string $body, string $filename): never
 {
     header('Content-Type: text/calendar; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
-    header('Cache-Control: private, max-age=300');
+    file_cache(false);
     echo $body;
     exit;
 }

@@ -1621,7 +1621,7 @@ function csrf_field_deferred(): string
 // ---------- Relace až když je potřeba a krátká mezipaměť veřejných stránek webu služby (12/2026) ----------
 
 /** Veřejné stránky webu služby stejné pro každého nepřihlášeného: bez formuláře odesílaného POSTem a bez údajů návštěvníka. */
-const SESSION_FREE_PAGES = ['/', '/cenik', '/o-nas', '/proc-my', '/povinnosti-vyboru', '/pruvodce', '/stav', '/novinky', '/bezpecnost', '/pristupnost',
+const SESSION_FREE_PAGES = ['/', '/cenik', '/o-nas', '/proc-my', '/povinnosti-vyboru', '/pruvodce', '/stav', '/novinky', '/bezpecnost', '/bezpecnost/protokol', '/pristupnost',
     '/podminky', '/ochrana-udaju', '/smazani-udaju', '/zpracovani-udaju', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/cena-servisu-vytahu', '/srovnani',
     '/doporuceni', '/pro-spravce/program', '/video', '/aplikace'];
 /** Podstránky oblastí funkcí a články průvodce. */
@@ -1682,6 +1682,16 @@ function session_boot(): bool
     $_SESSION['t'] = $owner;
     $_SESSION += $pending;   // co si stránka bez relace mezitím zapsala, se neztratí
     return true;
+}
+/**
+ * Ukládání souboru v prohlížeči. Neveřejný soubor (dokument pro obyvatele, příloha, snímek) se neukládá vůbec: na společném
+ * počítači by šel otevřít i po odhlášení. Veřejný si prohlížeč návštěvníka smí nechat ($seconds), sdílené mezipaměti ne.
+ */
+function file_cache(bool $public, int $seconds = 3600): void
+{
+    header('Cache-Control: private, ' . ($public ? 'max-age=' . $seconds : 'no-store'));
+    header('Expires: ' . ($public ? gmdate('D, d M Y H:i:s', time() + $seconds) . ' GMT' : 'Thu, 19 Nov 1981 08:52:00 GMT'));   // jinak hosting doplní max-age=7200
+    header_remove('Pragma');
 }
 /**
  * Konec požadavku, který začal bez relace (index.php, výstup je v bufferu): zapsala-li si stránka něco do relace, založí

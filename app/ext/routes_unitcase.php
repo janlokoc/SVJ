@@ -104,6 +104,6 @@ $route('GET', '/byt/priloha/(\d+)', function (int $fileId) use ($unitcaseGuard) 
     header('Content-Type: ' . ($inline[$ext] ?? 'application/octet-stream'));
     header('Content-Disposition: ' . (isset($inline[$ext]) ? 'inline' : 'attachment') . "; filename*=UTF-8''" . rawurlencode($f['original_name'] ?: 'priloha.' . $ext));
     header('Content-Length: ' . filesize($path));
-    header('Cache-Control: private, max-age=3600');
+    file_cache(false);
     readfile($path);
 });

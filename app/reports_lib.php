@@ -341,7 +341,7 @@ function report_image(array $r, int $msgId = 0): never
     }
     header('Content-Type: ' . (str_ends_with($file, '.png') ? 'image/png' : 'image/jpeg'));
     header('Content-Length: ' . filesize($file));
-    header('Cache-Control: private, max-age=3600');
+    file_cache(false);
     header('X-Content-Type-Options: nosniff');
     readfile($file);
     exit;

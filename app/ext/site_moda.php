@@ -17,6 +17,10 @@ if ($METHOD === 'GET' && $PATH === '/.well-known/security.txt') {
     echo security_txt();
     exit;
 }
+if ($METHOD === 'GET' && $PATH === '/bezpecnost/protokol') {
+    render('ext/moda/protokol', ['title' => 'Protokol o zkoušce zabezpečení']);
+    exit;
+}
 if ($METHOD === 'GET' && $PATH === '/bezpecnost') {
     render('ext/moda/security', ['title' => 'Bezpečnost a ochrana dat', 's' => moda_security_facts()]);
     exit;

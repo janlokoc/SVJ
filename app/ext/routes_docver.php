@@ -70,7 +70,7 @@ $route('GET', '/soubor/(\d+)/verze/(\d+)', function (int $id, int $vid) {
     header('X-Frame-Options: SAMEORIGIN');
     header('Content-Disposition: ' . (isset($inline[$ext]) && !isset($_GET['stahnout']) ? 'inline' : 'attachment') . "; filename*=UTF-8''" . rawurlencode($name));
     header('Content-Length: ' . filesize($file));
-    header('Cache-Control: private, max-age=3600');
+    file_cache(false);
     readfile($file);
     exit;
 });
