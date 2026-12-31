@@ -240,4 +240,13 @@ final class KopieZalohTest extends TestCase
         $this->assertTrue($leave('inbound/inbound-1.sqlite'), 'schránka je společná všem domům');
         $this->assertFalse($leave('config.php'));
     }
+
+    /** Workflow běží ze stagingu a volá produkci: adresa, kterou produkce ještě nemá, nesmí shodit denní úlohy (31. 12. 2026). */
+    public function testWorkflowToleratesProductionWithoutCopy(): void
+    {
+        $w = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/denni-ulohy.yml');
+        $step = substr($w, (int) strpos($w, 'name: Druhá kopie záloh'));
+        $this->assertStringContainsString('= "404" ]; then', $step);
+        $this->assertLessThan(strpos($step, 'for i in'), strpos($step, '= "404" ]; then'));
+    }
 }
