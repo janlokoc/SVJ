@@ -308,7 +308,7 @@ function obor_roles(string $kind): array
     $o = OBORY[$kind];
     $member = ['honebni' => 'Vlastní honební pozemky: vidí svou výměru a hlasy, potvrdí účast na valné hromadě a hlasuje mimo ni.',
         'zahradky' => 'Vidí svou parcelu, zapíše stav vodoměru, zjistí, kolik má zaplatit, a potvrdí účast na schůzi.',
-        'spolek' => 'Vidí členský příspěvek, termíny a dokumenty, potvrdí účast na schůzi a rezervuje klubovnu.'][$kind];
+        'spolek' => 'Vidí členský příspěvek, termíny a dokumenty a potvrdí účast na schůzi.'][$kind];
     $board = ['honebni' => 'Seznam členů s hlasy podle hektarů, usnášeníschopnost valné hromady a rozhodnutí mimo ni.',
         'zahradky' => 'Seznam členů, parcely s odečty a platbami a příprava členské schůze.',
         'spolek' => 'Seznam členů, přehled příspěvků a příprava členské schůze.'][$kind];
