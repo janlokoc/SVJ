@@ -46,6 +46,8 @@ $kSafe = [
     ['Servery v Praze', 'běží na nich web i databáze domu'],
     ['Vlastní databáze', 'každý dům zvlášť'],
     ['Záloha každý den', 'zašifrovaná a mimo hosting'],
+    // Bez výsledku: mění se každou noc a je na stránce /bezpecnost#sken. Není to audit ani penetrační test, netvrdit to.
+    ['Denní sken zranitelností', 'každou noc projde web i knihovny'],
     ['Otisk prstu nebo obličej', 'přihlášení i bez hesla'],
     ['Kdo co změnil', 'záznam nikdo ve webu nepřepíše'],
     ['Data patří Vám', 'vše si můžete stáhnout'],
@@ -80,7 +82,7 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha
     </div>
     <a class="uk-ai uk-safe" href="<?= url('/bezpecnost') ?>">
       <span class="uk-big-text"><strong>Bezpečnost</strong><b>V každé edici, i ve Zdarma</b><span>Jak data Vašeho domu chráníme a kdo k nim smí.</span></span>
-      <span class="uk-ai-list"><?php foreach ($kSafe as $kN => [$kWhat, $kHow]): ?><span<?= $kN === count($kSafe) - 1 && count($kSafe) % 6 === 1 ? ' class="is-full"' : '' ?>><strong><?= e($kWhat) ?></strong><small><?= e($kHow) ?></small></span><?php endforeach ?></span>
+      <span class="uk-ai-list"><?php foreach ($kSafe as $kN => [$kWhat, $kHow]): ?><span<?= $kN === count($kSafe) - 1 ? ' class="is-last"' : '' ?>><strong><?= e($kWhat) ?></strong><small><?= e($kHow) ?></small></span><?php endforeach ?></span>
     </a>
     <ul class="uk-rest">
       <?php foreach ($kRest as $kKey => $kIt): ?><li><a href="<?= $kLink($kKey) ?>"><?= e($kIt['name']) ?></a></li><?php endforeach ?>
