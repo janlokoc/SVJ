@@ -57,8 +57,8 @@ function operator_todo(): array
             $ready = pset('pdot_done_at') !== '';
             $missing = $ready ? '' : (udot_code('pravnik') === '' ? 'Odkaz pro právníka ještě není vytvořený.' : 'Právník zatím odpovědi neodeslal.');
         } elseif ($key === 'smlouva-ai') {
-            $ready = dpaz_from() !== '' && dpaz_from('r2') !== '' && !dpaz_waiting_all();
-            $missing = $ready ? '' : (dpaz_from() === '' || dpaz_from('r2') === '' ? 'Oznámení domům ještě neodešlo.' : 'Některým domům oznámení neodešlo.');
+            $ready = dpaz_announced() && !dpaz_waiting_all();
+            $missing = $ready ? '' : (!dpaz_announced() ? 'Oznámení domům ještě neodešlo.' : 'Některým domům oznámení neodešlo.');
         } elseif ($key === 'zkouska-zaloh') {
             $z = zalohy_state();
             $ready = $z !== null && zalohy_ok($z);

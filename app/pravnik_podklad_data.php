@@ -52,7 +52,7 @@ return [
             'law' => 'Nařízení (EU) 2016/679, čl. 28 odst. 2 a 4, čl. 44 až 46.', 'question' => 'Je popis dostatečný?'],
         'ai-denik' => ['title' => 'Nové: AI v účetním deníku', 'text' => ['AI navrhne, do jakého druhu výdaje platba patří. Návrh vždy potvrzuje člověk. Mezi údaje předávané AI proto doplníme:'], 'quote' => [DPAZ_TEXT],
             'disputed' => 'příjemcem platby může být i člověk, třeba řemeslník nebo člen výboru.', 'law' => 'Nařízení (EU) 2016/679, čl. 5 odst. 1 písm. c) a čl. 28 odst. 3.', 'question' => 'Je popis dostatečný?'],
-        'oznameni' => ['title' => 'Oznámení obou změn domům', 'text' => ['Odejde e-mailem správcům webu každého domu 30 dní předem.'],
+        'oznameni' => ['title' => 'Oznámení změn domům', 'text' => ['Nové znění, zálohy i AI v deníku oznámíme jedním e-mailem správcům webu každého domu 30 dní předem. Odešleme ho až po Vašich odpovědích.'],
             'quote' => ['Nemusíte nic dělat. Proti změně můžete vznést námitku odpovědí na tento e-mail, a pokud nesouhlasíte, službu do dne účinnosti ukončit.'],
             'law' => 'Nařízení (EU) 2016/679, čl. 28 odst. 2.', 'question' => 'Stačí takové oznámení bez výslovného souhlasu domu?'],
         'souhlas-driv' => ['title' => 'Dřívější souhlas domu s AI v deníku', 'text' => ['Kdo nechce čekat 30 dní, odsouhlasí změnu v deníku sám. Zaškrtne, že za společenství smí jednat, a výbor dostane potvrzení e-mailem. Záloh se to netýká.'],

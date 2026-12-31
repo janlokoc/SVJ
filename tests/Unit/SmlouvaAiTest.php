@@ -30,7 +30,7 @@ final class SmlouvaAiTest extends TestCase
     }
     private function clean(): void
     {
-        pq("DELETE FROM platform_settings WHERE key LIKE 'dpaz_%'");
+        pq("DELETE FROM platform_settings WHERE key LIKE 'dpaz_%' OR key = 'dpa'");
         pset('__reset');
     }
     private function createdAt(string $at): void
@@ -69,7 +69,7 @@ final class SmlouvaAiTest extends TestCase
         $count = count($this->mails());
         $this->assertSame(0, dpaz_announce()[0], 'podruhé už stejný dům nic nedostane');
         $this->assertCount($count, $this->mails());
-        $this->assertStringContainsString('Číst nahrané dokumenty', dpaz_mail_text($this->in(30)));
+        $this->assertStringContainsString('Číst nahrané dokumenty', dpaz_mail_text($this->in(30), ['ai', 'r2']));
     }
     public function testAfterThirtyDaysTheContractAndAiFollow(): void
     {
@@ -179,5 +179,52 @@ final class SmlouvaAiTest extends TestCase
         $this->assertStringContainsString('Cloudflare', dpaz_privacy(PRIVACY_DEFAULT));
         $this->assertStringContainsString('Cloudflare', dpaz_platform_privacy(PLATFORM_PRIVACY));
         $this->assertFalse(dpaz_active(), 'AI má vlastní lhůtu');
+    }
+    /** Znění uložené v konzoli z listopadu 2026: starší články 2 a 4 a konce řádků z formuláře. */
+    private function oldText(): string
+    {
+        $t = preg_replace(['~(?<=^## 2\. Rozsah zpracování\n).*?(?=^## 3)~msu', '~(?<=^## 4\. Další zpracovatelé\n).*?(?=^## 5)~msu'], ["Starý rozsah.\n\n", "Poskytovatel serverů.\nÚdaje jsou uloženy na serverech v Evropské unii.\n\n"], PLATFORM_DPA);
+        return str_replace("\n", "\r\n", $t);
+    }
+    public function testOldTextIsReplacedOnlyThirtyDaysAfterNotice(): void
+    {
+        $this->assertNotContains('zneni', dpaz_changes(), 'úplné znění se neoznamuje');
+        pset_save('dpa', $old = $this->oldText());
+        $this->assertSame($old, pset('dpa'), 'uložené znění se nevymění potichu');
+        $this->assertSame($old, dpaz_contract($old));
+        $this->assertContains('zneni', dpaz_waiting_all()[TENANT]);
+        dpaz_announce();
+        $this->assertSame($this->in(30), dpaz_from('zneni'));
+        $this->assertSame($this->in(0), dpaz_sent('zneni')[TENANT]);
+        $before = dpaz_contract($old);
+        $this->assertStringContainsString('Starý rozsah.', $before);
+        $this->assertStringContainsString('## Nové znění článků 2 a 4 od ' . cz_date($this->in(30)), $before);
+        $this->assertStringContainsString('Česká pošta', $before, 'dům si budoucí znění může přečíst');
+        foreach (['dpaz', 'dpaz_r2', 'dpaz_zneni'] as $p) {
+            pset_save($p . '_from', $this->in(0));
+            pset_save($p . '_sent', (string) json_encode([TENANT => $this->in(-30)]));
+        }
+        $after = dpaz_contract($old);
+        $this->assertStringNotContainsString('Starý rozsah.', $after);
+        $this->assertStringNotContainsString('Změna od', $after);
+        $this->assertStringNotContainsString('Doplnění', $after, 'zálohy a AI se doplní do nových článků');
+        foreach (['Česká pošta', 'bránu pro', 'insolvenční rejstřík', DPAZ_R2_TEXT, DPAZ_TEXT, '## 5. Skončení zpracování'] as $x) {
+            $this->assertStringContainsString($x === 'bránu pro' ? 'brána pro odesílání SMS' : $x, $after);
+        }
+        $this->assertSame(5, preg_match_all('~^## ~m', $after));
+        $this->assertSame($after, dpaz_contract($after));
+    }
+    public function testOneMailNamesAllChanges(): void
+    {
+        pset_save('dpa', $this->oldText());
+        $this->assertSame(['ai', 'r2', 'zneni'], dpaz_preview());
+        $t = dpaz_mail_text($this->in(30), dpaz_preview());
+        foreach (['1. Zálohy', '2. AI v účetním deníku', '3. Úplnější výčet', 'Českou poštu', 'SMS', 'čtení nahraných dokumentů'] as $x) {
+            $this->assertStringContainsString($x, $t);
+        }
+        $this->assertStringNotContainsString('1. Úplnější', dpaz_mail_text($this->in(30), ['zneni']), 'jediná změna nemá číslo');
+        $this->assertFalse(operator_todo()['smlouva-ai']['ready']);
+        $todo = require dirname(__DIR__, 2) . '/app/operator_todo_data.php';
+        $this->assertStringContainsString('Zatím neposílejte', $todo['smlouva-ai'][1]);
     }
 }
