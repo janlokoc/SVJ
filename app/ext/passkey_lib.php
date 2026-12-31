@@ -27,10 +27,10 @@ function passkey_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     aif_create($pdo, 'passkeys', ['cred_id' => 's', 'user_id' => 'i', 'public_key' => 't', 'sign_count' => 'i', 'name' => 's', 'created_at' => 's', 'last_used' => 's'], 'cred_id');
 }
 

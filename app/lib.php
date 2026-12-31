@@ -584,6 +584,15 @@ function schema_v7(PDO $pdo, bool $mysql): void
     }
     $mysql ? $pdo->exec("UPDATE settings SET value = '7' WHERE `key` = 'schema_version'") : $pdo->exec('PRAGMA user_version = 7');
 }
+/**
+ * Číslo připojení pro poznámku „tabulky už tu jsou“ (funkce *_ready). Každé připojení má vlastní a nikdy se nepoužije znovu –
+ * spl_object_id() přidělí po zavření databáze stejné číslo další, a té by pak tabulky chyběly (úlohy, které jdou dům po domu).
+ */
+function pdo_key(PDO $pdo): int
+{
+    static $keys = new WeakMap(), $last = 0;
+    return $keys[$pdo] ??= ++$last;
+}
 function db(): SvjPdo
 {
     static $pdo = null;
@@ -1565,10 +1574,10 @@ function owners_only_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     foreach (['posts', 'documents'] as $t) {
         $cols = db_columns($pdo, $t);

@@ -115,10 +115,10 @@ function modf_funding_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     aif_create($pdo, 'modf_repair_funding', ['repair_id' => 'i', 'kind' => 's', 'amount' => 'i', 'years' => 'i', 'rate' => 's'], 'repair_id');
 }
 /** Roční splátka úvěru (anuita); bezúročný úvěr = rovnoměrně. */

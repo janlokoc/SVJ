@@ -287,7 +287,7 @@ function dash_czk(float $v): string
 // ---------- Skrytá upozornění („Příště nezobrazovat“) ----------
 
 /** Klíče upozornění, která jde na Přehledu skrýt. */
-const DASH_NOTICES = ['2fa' => 'dvoufázové ověření', 'revize' => 'blížící se revize'];
+const DASH_NOTICES = ['2fa' => 'dvoufázové ověření', 'revize' => 'blížící se revize', 'premium' => 'zkoušku Premium'];
 
 /** Skryl si tento správce upozornění $key? S podpisem: jen dokud se obsah ($sig) nezmění. */
 function dash_hidden(string $key, string $sig = ''): bool

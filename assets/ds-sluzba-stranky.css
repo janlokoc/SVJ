@@ -335,3 +335,19 @@
 .kvy-osa { stroke: var(--line); }
 .kvy-vy { stroke: var(--ink); stroke-width: 2; }
 .kvy-graf .kvy-vy-text { fill: var(--ink); font-weight: 600; font-size: .9375rem; }
+
+/* Hledání vlastního domu v záhlaví stránek, na které vedou reklamy (platform/_hledani.php): vlevo pod textem, čitelné na barevném pruhu. */
+.hero-hledani .uv-try, .hero-hledani .uv-try-preview { max-width: 34rem; margin: 1.5rem 0 0; }
+.hero-hledani .uv-try-row { justify-content: flex-start; }
+[data-site="sluzba"] .ds-pruh .hero-hledani .uv-try :is(label, .uv-tiny), [data-site="sluzba"] .ds-pruh .area-free { color: color-mix(in srgb, var(--pruh-ink) 88%, transparent); }
+[data-site="sluzba"] .ds-pruh .area-free a { color: inherit; }
+.hero-hledani .uv-tiny { font-size: .875rem; }
+.hero-hledani .uv-try-preview .uv-win { background: var(--surface); color: var(--ink); }
+[data-site="sluzba"] .ds-pruh .hero-hledani .uv-btn { background: var(--pruh-ink); color: var(--pruh-bg); text-decoration: none; }
+[data-site="sluzba"] .ds-pruh .hero-hledani .uv-btn:hover { background: color-mix(in srgb, var(--pruh-ink) 88%, var(--pruh-bg)); color: var(--pruh-bg); }
+[data-site="sluzba"] .ds-pruh .hero-hledani .uv-try-site { color: var(--ink); }
+[data-site="sluzba"] .ds-pruh .hero-hledani .uv-try-site :is(p, li, strong) { color: inherit; }
+[data-site="sluzba"] .ds-pruh .hero-hledani .uv-try-site :is(.uv-try-address, .uv-try-label, small) { color: var(--muted); }
+.hero-hledani .uv-try-site p { margin: 0; }
+.hero-hledani .uv-try-officers { margin: .25rem 0 0; padding: 0; }
+.hero-hledani .uv-try-next { justify-content: flex-start; }

@@ -32,10 +32,10 @@ function rzd_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     $my = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     $s = $my ? "VARCHAR(191) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     schema_exec($pdo, 'CREATE TABLE IF NOT EXISTS rzu_docs (id ' . ($my ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT') . ', settlement_id ' . ($my ? 'INT' : 'INTEGER') . " NOT NULL, filename $s, original_name $s, hash $s, state $s, data "

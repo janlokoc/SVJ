@@ -26,6 +26,7 @@
   <?php endif ?>
   <?php if (!$kokpit && ($ct = count(cadastre_todo()))): /* s Co čeká jsou tam */ ?><div class="flash flash-info">Po importu z katastru zbývá ověřit <?= $ct ?> <?= $ct === 1 ? 'věc' : ($ct < 5 ? 'věci' : 'věcí') ?> (společné podíly více jednotek). <a href="<?= url('/admin/jednotky') ?>#k-overeni">Zobrazit a ověřit</a></div><?php endif ?>
   <?php if (!$kokpit && ($jp = join_pending_count())): ?><div class="flash flash-info">Žádosti o přiřazení k jednotce čekají na schválení: <?= $jp ?>. <a href="<?= url('/admin/uzivatele/zadosti') ?>">Ověřit a schválit</a></div><?php endif ?>
+  <?= edition_trial_offer(plan_managed() ? plan_tenant() : null, true) ?>
   <?php if ($kokpit): require __DIR__ . '/_kokpit.php'; ?>
   <?php if (!$demoSimple): ?><h2 class="kok-stats-h">Stav domu v číslech</h2><?php endif ?>
   <?php endif ?>

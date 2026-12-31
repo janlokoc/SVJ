@@ -43,10 +43,10 @@ function pap_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     $my = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     $s = $my ? "VARCHAR(191) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $t = $my ? 'MEDIUMTEXT NULL' : "TEXT NOT NULL DEFAULT ''";

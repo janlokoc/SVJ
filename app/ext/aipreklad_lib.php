@@ -47,10 +47,10 @@ function aif_tr_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     // data = {"en": {"title": …, "body": …}, …}; manual = výbor překlad ručně upravil; error = poslední chyba překladu.
     aif_create($pdo, 'aif_translations', ['kind' => 's', 'item_id' => 'i', 'src_hash' => 's', 'data' => 't', 'manual' => 'i', 'error' => 's', 'updated_at' => 's'], 'kind, item_id');
 }

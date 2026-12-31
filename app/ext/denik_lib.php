@@ -80,10 +80,10 @@ function ucd_ready(?PDO $pdo = null): void
 {
     static $done = [];
     $pdo ??= db();
-    if (isset($done[spl_object_id($pdo)])) {
+    if (isset($done[pdo_key($pdo)])) {
         return;
     }
-    $done[spl_object_id($pdo)] = true;
+    $done[pdo_key($pdo)] = true;
     aif_create($pdo, 'ucd_tx', ['tx_id' => 'i', 'kind' => 's', 'source' => 's', 'reason' => 's', 'confirmed' => 'i', 'by_name' => 's', 'at' => 's'], 'tx_id');
     aif_create($pdo, 'ucd_rules', ['counter_account' => 's', 'dir' => 'i', 'kind' => 's', 'at' => 's'], 'counter_account, dir');
 }

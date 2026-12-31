@@ -81,6 +81,7 @@ $stepCard = function (array $s) { ?>
   <p class="st-where">Krok <?= $st['index'] ?> z <?= $st['total'] ?>: <strong><?= e(START_PHASES[$st['current']]) ?></strong></p>
   <?php else: ?>
   <div class="flash flash-ok"><strong>Hotovo – web je spuštěný.</strong> Dál už web běží sám; přehled administrace ukazuje, co se v domě děje.</div>
+  <?= edition_trial_offer(plan_managed() ? plan_tenant() : null) ?>
   <?php endif ?>
 
   <?php foreach ($st['phases'] as $ph): $i = array_search($ph['key'], $phaseKeys, true) + 1; $open = !$st['launched'] && ($ph['key'] === $st['current'] || $ph['key'] === $st['also'] || $ph['key'] === ($focus ?? '')); ?>

@@ -16,7 +16,7 @@ const POSTA_COLUMNS = ['company' => ['název', 'firma', 'společnost'], 'name' =
 function posta_ready(): void
 {
     static $done = [];
-    $key = spl_object_id(platform_db());
+    $key = pdo_key(platform_db());
     if (!isset($done[$key])) {
         platform_db()->exec("CREATE TABLE IF NOT EXISTS operator_batches (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, file TEXT NOT NULL, type TEXT NOT NULL, sheets INTEGER NOT NULL DEFAULT 1,
             created_at TEXT NOT NULL, confirmed_at TEXT NOT NULL DEFAULT '')");

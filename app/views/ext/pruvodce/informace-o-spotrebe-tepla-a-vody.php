@@ -32,7 +32,7 @@
 <h2>Kdo to platí</h2>
 <p>Náklady na poskytování těchto informací <strong>nelze zahrnout do nákladů na služby</strong> (§ 8a odst. 4). Nejsou tedy položkou vyúčtování služeb.</p>
 
-<h2>Co zkontrolovat ještě letos</h2>
+<h2>Co zkontrolovat</h2>
 <ol>
   <li>Jaké přístroje v domě máte a zda jsou podle technické dokumentace nastaveny na dálkový odečet alespoň jednou měsíčně.</li>
   <li>Kdo bude odečty každý měsíc dodávat a v jaké podobě.</li>

@@ -1,5 +1,5 @@
 <?php /* Modul G: kampaň „Měsíční informace o spotřebě“ (/mesicni-informace-o-spotrebe).
- * Právní údaje podle výkladu MMR (zdroj uveden na stránce, načteno 26. 11. 2026). Čísla paragrafů, která výklad neuvádí, na stránce nejsou. */
+ * Právní údaje podle výkladu MMR (zdroj uveden na stránce, načteno 26. 11. 2026). Výjimky podle § 7 odst. 10 zákona č. 406/2000 Sb. ověřené v článku Průvodce. */
 $mmr = 'https://mmr.gov.cz/getmedia/224540f8-975f-4c66-a2fc-3c980b37ad29/Vyklad-a-typicke-dotazy-k-problematice-povinneho-poskytovani-informaci-o-mereni-tepla-a-informaci-poskytovatelum-energetickych-sluzeb-v-bytovych-objektech_1.pdf.aspx?ext=.pdf';
 $open = pset('signup_open') === '1';
 $std = edition_price('standard');
@@ -8,10 +8,11 @@ $std = edition_price('standard');
 <section class="lpx-hero ds-pruh<?= $shots ? '' : ' lpx-hero-plain' ?>">
   <div class="wrap<?= $shots ? ' lpx-hero-grid' : '' ?>">
     <div class="lpx-hero-text">
-    <p class="lpx-eyebrow lpx-law">Povinnost nejpozději od ledna 2027</p>
-    <h1>Měsíční informace o spotřebě tepla a teplé vody – vyřešená webem domu</h1>
-    <p class="lpx-lead">Kde se teplo a teplá voda odečítají na dálku, musí každý vlastník a nájemník <strong>každý měsíc dostat informaci o své spotřebě</strong>. Do konce roku 2026 musí mít dálkově odečitatelná měřidla prakticky každý dům s ústředním topením. Web domu ji obyvatelům zpřístupní a upozorní je – automaticky.</p>
-    <div class="actions"><?php if ($open): ?><a class="btn btn-big" href="#zaridime">Zařídíme to za Vás</a><?php endif ?><a class="btn btn-big btn-ghost" href="#jak">Jak to funguje</a></div>
+    <p class="lpx-eyebrow lpx-law">Povinné od 1. 1. 2027</p>
+    <h1>Měsíční informace o spotřebě tepla a teplé vody</h1>
+    <p class="lpx-lead">Máte v domě dálkové odečty? Pak musí každý vlastník <strong>každý měsíc dostat informaci o své spotřebě</strong>, za leden zpravidla do konce února. Nahrajete soubor od odečtové firmy, každý uvidí jen svůj byt a web všechny upozorní.</p>
+    <?php if ($open) { require __DIR__ . '/../../platform/_hledani.php'; } ?>
+    <p class="actions" data-try-hide><?php if ($open): ?><a class="btn btn-ghost" href="#zaridime">Zařídíme to za Vás</a><?php endif ?><a class="btn btn-ghost" href="#jak">Jak to funguje</a></p>
     </div>
     <?php if ($shots): ?>
     <div class="lpx-row-media lpx-meter-media">
@@ -26,8 +27,8 @@ $std = edition_price('standard');
   <div class="wrap narrow">
     <h2>Co zákon ukládá</h2>
     <ul class="lp-check">
-      <li><strong>Dálkově odečitatelná měřidla do konce roku 2026.</strong> Měřiče tepla a teplé vody a indikátory topných nákladů musí jít odečíst bez vstupu do bytu (zákon č. 406/2000 Sb., o hospodaření energií). Za nesplnění hrozí od Státní energetické inspekce pokuta až 200 000 Kč.</li>
-      <li><strong>Informace o spotřebě každý měsíc.</strong> Jakmile se odečítá na dálku, musí poskytovatel služeb – u bytových domů společenství vlastníků – poskytovat obyvatelům informaci o zjištěné spotřebě tepla a teplé vody za každý kalendářní měsíc (zákon č. 67/2013 Sb., o službách, ve znění zákona č. 424/2022 Sb.). Kde už dálkové odečty jsou, platí to od ledna 2024; nejpozději od ledna 2027 všude.</li>
+      <li><strong>Dálkově odečitatelná měřidla.</strong> Měřiče tepla a teplé vody a indikátory topných nákladů musí jít od 1. 1. 2027 odečíst bez vstupu do bytu (zákon č. 406/2000 Sb., o hospodaření energií; výjimky pro některé budovy uvádí § 7 odst. 10). Za nesplnění hrozí od Státní energetické inspekce pokuta až 200 000 Kč.</li>
+      <li><strong>Informace o spotřebě každý měsíc.</strong> Jakmile se odečítá na dálku, musí poskytovatel služeb – u bytových domů společenství vlastníků – poskytovat obyvatelům informaci o zjištěné spotřebě tepla a teplé vody za každý kalendářní měsíc (zákon č. 67/2013 Sb., o službách, ve znění zákona č. 424/2022 Sb.).</li>
       <li><strong>Do konce následujícího měsíce.</strong> Společenství může rozhodnout o jiné lhůtě, nejpozději však do 25 pracovních dnů od konce měsíce; delší období než měsíc si dům odhlasovat nemůže. Mimo topné období se nulové zprávy posílat nemusí.</li>
       <li><strong>Prokazatelně a chráněně.</strong> Nestačí vyvěsit tabulku na nástěnku ani poslat obyčejný e-mail bez dohody. Vyhovuje chráněný přístup na web nebo do aplikace s vlastním přihlášením každého obyvatele – a obyvatel musí být o nové informaci aktivně vyrozuměn. Údaje o spotřebě jsou podle Úřadu pro ochranu osobních údajů citlivé.</li>
       <li><strong>Sankce:</strong> za neposkytnutí informace pokuta podle zákona o službách (výklad MMR uvádí 50 Kč za každý den).</li>
@@ -60,7 +61,7 @@ $std = edition_price('standard');
     <p>Nemusíte nic nastavovat. Pošlete nám IČO společenství a e-mail a do jednoho pracovního dne Vám připravíme web s výborem z rejstříku, jednotkami z katastru a stránkou spotřeby pro obyvatele. S napojením odečtové firmy Vám pomůžeme.</p>
     <ul class="lp-check">
       <li><strong>V edici Zdarma bez poplatku.</strong> Měsíční informace ze souboru od odečtové firmy v ní je. Automatický příjem odečtů a hlídání úniku vody jsou ve Standardu za <?= money_czk($std) ?> ročně<?= bez_dph() ?>; v administraci si ho <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby.</li>
-      <li><strong>Stihnete to do ledna.</strong> Odkaz na první přihlášení pošleme do jednoho pracovního dne od žádosti.</li>
+      <li><strong>Hotovo rychle.</strong> Odkaz na první přihlášení pošleme do jednoho pracovního dne od žádosti.</li>
       <li><strong>Bez závazku.</strong> Když se web nehodí, zrušíte ho v administraci v části Předplatné a všechna data se smažou.</li>
     </ul>
     <div class="actions"><a class="btn btn-big" href="<?= url('/registrace?nabidka=spotreba') ?>">Chci to zařídit</a></div>
@@ -79,5 +80,5 @@ $std = edition_price('standard');
 </section>
 
 <?php if ($open): ?>
-<section class="lpx-cta"><div class="wrap"><h2>Splňte povinnost dřív, než začne platit všude.</h2><a class="btn btn-big lpx-cta-btn" href="<?= url('/registrace') ?>">Založit web zdarma</a></div></section>
+<section class="lpx-cta"><div class="wrap"><h2>Informaci o spotřebě za Vás každý měsíc ohlídá web.</h2><a class="btn btn-big lpx-cta-btn" href="<?= url('/registrace') ?>">Založit web zdarma</a></div></section>
 <?php endif ?>
