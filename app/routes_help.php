@@ -146,7 +146,7 @@ function help_verified(string $slug): ?array
     }
     return $all[$slug] ?? null;
 }
-/** Obrázek do návodu: snímek obrazovky s popiskem. */
+/** Obrázek do návodu: snímek obrazovky s popiskem. Nad ním je napsáno, že je to ukázka – tlačítka na snímku vypadají jako skutečná. */
 function help_fig(string $file, string $caption): string
 {
     $path = __DIR__ . '/../assets/help/' . $file;
@@ -154,7 +154,18 @@ function help_fig(string $file, string $caption): string
         return '';
     }
     [$w, $h] = getimagesize($path) ?: [0, 0];
-    return '<figure class="help-fig"><img src="' . e(asset('help/' . $file)) . '" alt="' . e($caption) . '" width="' . (int) ($w / 2) . '" height="' . (int) ($h / 2) . '" loading="lazy"><figcaption>' . e($caption) . '</figcaption></figure>';
+    return '<figure class="help-fig"><span class="help-fig-tag">Ukázka obrazovky</span><img src="' . e(asset('help/' . $file)) . '" alt="' . e($caption) . '" width="' . (int) ($w / 2) . '" height="' . (int) ($h / 2) . '" loading="lazy"><figcaption>' . e($caption) . '</figcaption></figure>';
+}
+/** Skutečná adresa domu pro AI asistenta s funkčním tlačítkem přímo v návodu (na snímku je jen smyšlená). Kde napojení není, nic. */
+function help_mcp_address(bool $personal = false): string
+{
+    if (!function_exists('api_available') || !($personal ? api_personal_on() : api_available())) {
+        return '';
+    }
+    $url = absolute_url('/mcp');
+    return '<div class="help-copy"><p><strong>Adresa Vašeho domu pro AI asistenta</strong></p>'
+        . '<input type="text" class="join-url" value="' . e($url) . '" readonly data-select-all aria-label="Adresa Vašeho domu pro AI asistenta">'
+        . ' <button class="btn btn-small" type="button" data-copy="' . e($url) . '">Zkopírovat adresu</button></div>';
 }
 
 $helpRender = function (string $slug, bool $public) {
