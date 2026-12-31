@@ -3,8 +3,8 @@ $when = fn(array $r) => cz_datetime(date('Y-m-d H:i:s', (int) $r['at']));
 $result = fn(array $r) => $r['count'] > 0 ? 'Nálezy: ' . $r['count'] : ($r['ok'] ? 'Bez nálezu' : 'Neproběhl celý'); ?>
 <div class="wrap page">
   <header class="page-head"><h1>Sken zranitelností</h1></header>
-  <p class="lead">Každou noc se automaticky zkontroluje, co je v produkci: program, knihovny a nastavení webu zvenku.</p>
-  <?php if (!$runs): ?><p class="empty">Sken zatím neproběhl. První výsledek přijde v noci po nasazení do produkce.</p><?php else: ?>
+  <p class="lead">Každý den se automaticky zkontroluje, co je v produkci: program, knihovny a nastavení webu zvenku.</p>
+  <?php if (!$runs): ?><p class="empty">Sken zatím neproběhl. První výsledek přijde do dne po nasazení do produkce.</p><?php else: ?>
   <?php if ($problem): ?><div class="callout"><strong><?= e($problem[0]) ?>.</strong> <?= e($problem[1]) ?></div><?php endif ?>
   <h2>Poslední sken: <?= $when($runs[0]) ?></h2>
   <table class="table"><thead><tr><th>Co se kontroluje</th><th>Zkontrolováno</th><th>Výsledek</th></tr></thead><tbody>

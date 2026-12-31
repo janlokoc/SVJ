@@ -56,7 +56,7 @@ function sken_problem(?int $now = null): ?array
         $r === null => null,
         $r['count'] > 0 => ['Sken zranitelností něco našel (' . $r['count'] . ')', 'Nález je potřeba posoudit a opravit, nebo označit jako planý poplach.'],
         $r['at'] < ($now ?? time()) - SKEN_STALE => ['Sken zranitelností neběží', 'Naposledy proběhl ' . cz_datetime(date('Y-m-d H:i:s', $r['at'])) . '.'],
-        !$r['ok'] => ['Sken zranitelností neproběhl celý', 'Část kontroly se poslední noc nepovedla. Obvykle se spraví sama další nocí.'],
+        !$r['ok'] => ['Sken zranitelností neproběhl celý', 'Část kontroly se naposledy nepovedla. Obvykle se spraví sama další den.'],
         default => null,
     };
 }
