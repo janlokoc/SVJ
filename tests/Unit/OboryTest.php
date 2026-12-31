@@ -99,6 +99,29 @@ final class OboryTest extends TestCase
         }
     }
 
+    /** Příspěvek je dobrovolný, bez částky, a ukáže se až po potvrzení účtu provozovatelem; v aplikaci nikdy. */
+    public function testVoluntaryGift(): void
+    {
+        $old = [pset('account'), pset('todo_done_prispevek')];
+        try {
+            pset_save('account', '19-2000145399/0800');
+            pset_save('todo_done_prispevek', '');
+            $this->assertNull(obor_gift(), 'účet zatím nikdo nepotvrdil');
+            pset_save('todo_done_prispevek', '1');
+            $this->assertSame('19-2000145399/0800', obor_gift()['account']);
+            $this->assertStringNotContainsString('*AM:', spayd('CZ1', null, '', 'x'));
+            $_COOKIE[APP_ANDROID_COOKIE] = 'android';
+            $this->assertNull(obor_gift(), 'aplikace');
+            unset($_COOKIE[APP_ANDROID_COOKIE]);
+            pset_save('account', '');
+            $this->assertNull(obor_gift(), 'bez účtu');
+        } finally {
+            unset($_COOKIE[APP_ANDROID_COOKIE]);
+            pset_save('account', $old[0]);
+            pset_save('todo_done_prispevek', $old[1]);
+        }
+    }
+
     // ---------- Ukázkové weby v prohlížeči ----------
 
     /** Na žádné stránce ukázky nesmí zůstat slovo z bytového domu a žádná nesmí skončit chybou. */

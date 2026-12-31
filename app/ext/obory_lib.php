@@ -302,6 +302,21 @@ function obor_garden_bill(float $area, array $use, array $rates = OBOR_GARDEN_RA
     return $b + ['total' => array_sum($b)];
 }
 
+/**
+ * Dobrovolný příspěvek na provoz (rozhodnutí provozovatele 31. 12. 2026): weby oborů mimo SVJ jsou zdarma a příspěvek v jakékoli výši
+ * je vítaný. Nic neodemyká ani nepodmiňuje. Údaje se ukážou, až provozovatel v konzoli potvrdí číslo účtu (úkol 'prispevek');
+ * v aplikaci nikdy (pravidla obchodů). Vrací ['account', 'recipient', 'qr'], nebo null.
+ */
+function obor_gift(): ?array
+{
+    $iban = cz_iban(pset('account'));
+    if ($iban === null || pset('todo_done_prispevek') !== '1' || app_shell() !== '' || app_android()) {
+        return null;
+    }
+    return ['account' => str_starts_with(strtoupper(trim(pset('account'))), 'CZ') ? trim(chunk_split($iban, 4, ' ')) : trim(pset('account')), 'recipient' => pset('recipient'),
+        'qr' => qr_svg(spayd($iban, null, '', 'Prispevek na provoz webu', pset('recipient')), 'QR platba bez částky')];
+}
+
 /** Pohledy ukázky (výběr role): klíč => [název, popis, tlačítko]. */
 function obor_roles(string $kind): array
 {

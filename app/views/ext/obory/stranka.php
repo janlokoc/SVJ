@@ -1,4 +1,4 @@
-<?php /* Web služby: stránka oboru mimo SVJ. $kind, $o (OBORY), $p (app/obory_data.php), $demo, $error */ ?>
+<?php /* Web služby: stránka oboru mimo SVJ. $kind, $o (OBORY), $p (app/obory_data.php), $demo, $error */ $gift = obor_gift(); ?>
 <section class="wrap lp-section lp-page-head ds-pruh">
   <h1><?= e($p['h1']) ?></h1>
   <p class="lead"><?= e($p['lead']) ?></p>
@@ -9,7 +9,7 @@
 </section>
 <section class="lpx-section obor-page">
   <div class="wrap">
-    <p class="note"><strong>Web je zdarma.</strong> Napište IČO nebo název, údaje načteme z rejstříku a web je hotový za pár minut. Nic se samo neobjedná.</p>
+    <p class="note"><strong>Web je zdarma.</strong> Napište IČO nebo název, údaje načteme z rejstříku a web je hotový za pár minut. Nic se samo neobjedná.<?php if ($gift): ?> <a href="#prispevek">Dobrovolný příspěvek</a> na provoz je vítaný.<?php endif ?></p>
     <h2>Co po Vás chtějí předpisy a s čím web pomůže</h2>
     <table class="table">
       <thead><tr><th>Co je potřeba</th><th>Předpis</th><th>Co udělá web</th></tr></thead>
@@ -45,6 +45,22 @@
     <?php foreach ($p['faq'] as [$q, $a]): ?><details class="lp-faq"><summary><?= e($q) ?></summary><p><?= e($a) ?></p></details><?php endforeach ?>
   </div>
 </section>
+<?php if ($gift): ?>
+<section class="lpx-section" id="prispevek">
+  <div class="wrap">
+    <h2>Dobrovolný příspěvek na provoz</h2>
+    <p>Web je zdarma. Když Vám pomáhá, přispějte na provoz služby, kolik chcete. Bez příspěvku o nic nepřijdete a s ním nic navíc nezískáte.</p>
+    <div class="card pay-how">
+      <div class="pay pay-how-body">
+        <div class="pay-qr"><?= $gift['qr'] ?><small>Částku zadáte v bankovní aplikaci</small></div>
+        <dl class="pay-data"><dt>Číslo účtu</dt><dd><?= e($gift['account']) ?></dd><?php if ($gift['recipient'] !== ''): ?><dt>Příjemce</dt><dd><?= e($gift['recipient']) ?></dd><?php endif ?><dt>Zpráva</dt><dd>Příspěvek na provoz webu</dd></dl>
+      </div>
+      <div class="pay-phone"><button class="btn" type="button" data-pay-qr-save="qr-prispevek.png">Uložit QR kód do telefonu</button>
+        <button class="btn btn-ghost" type="button" data-copy="<?= e($gift['account']) ?>">Zkopírovat číslo účtu</button></div>
+    </div>
+  </div>
+</section>
+<?php endif ?>
 <section class="lpx-section" id="ozveme-se">
   <div class="wrap">
     <h2>Chybí Vám něco?</h2>

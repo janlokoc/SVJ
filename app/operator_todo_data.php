@@ -9,6 +9,12 @@ declare(strict_types=1);
  * Údaje: key => [název, k čemu, kroky (pole vět), řádek do config.php ('' = nic), náklady, beta klíč ('' = bez bety), návratová adresa ('' = žádná)].
  */
 return [
+    'prispevek' => ['Potvrdit účet pro dobrovolné příspěvky', 'Weby pro honební společenstva, zahrádkáře a spolky jsou zdarma a mohou přispět na provoz. Výzva s QR kódem se na nich ukáže, až potvrdíte, že peníze půjdou na správný účet.', [
+        'V konzoli otevřete Provoz → Nastavení služby → Platby a faktury.',
+        'Zkontrolujte číslo účtu a příjemce. Obojí bude veřejně na stránkách pro spolky.',
+        'Tady klikněte na „Hotovo“. Výzva se hned ukáže, vrácením úkolu mezi čekající ji zase skryjete.',
+        'Načtěte QR kód ze stránky spolecnyweb.cz/spolky v bankovní aplikaci a zkontrolujte účet. Částku zadává ten, kdo platí.',
+    ], '', 'zdarma', '', ''],
     'podklad-ucetni' => ['Poslat účetní podklad ke kontrole', 'Účetní na webu projde, jak účtujeme SVJ, a u každého bodu odpoví ano nebo ne. Co nepotvrdí, do produkce nepůjde.', [
         'V konzoli otevřete Podpora a vývoj → Podklad pro účetní.',
         'Klikněte na „Vytvořit odkaz“ a potom na „Zkopírovat odkaz“.',
