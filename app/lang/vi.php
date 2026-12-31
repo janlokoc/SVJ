@@ -904,7 +904,7 @@ return [
     'Nic jsme nenašli. Přihlášení obyvatelé najdou víc – i v termínech, diskuzi a dokumentech pro obyvatele.' => 'Không tìm thấy kết quả. Cư dân đã đăng nhập sẽ tìm được nhiều hơn – cả trong lịch, thảo luận và tài liệu dành cho cư dân.',
     'Skupiny výsledků' => 'Nhóm kết quả',
     'Zobrazeno prvních # z # – zkuste dotaz upřesnit.' => 'Đang hiển thị # đầu tiên trong số # – hãy thử tìm cụ thể hơn.',
-    'Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice). Háčky a čárky psát nemusíte.' => 'Tìm trong tiêu đề và nội dung, với tài liệu thì tìm cả bên trong tệp (PDF, Word, Excel, OpenOffice). Bạn không cần gõ dấu tiếng Séc.',
+    'Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice a přečtené skeny). Háčky a čárky psát nemusíte.' => 'Tìm trong tiêu đề và nội dung, với tài liệu thì tìm cả bên trong tệp (PDF, Word, Excel, OpenOffice và bản quét đã được đọc). Bạn không cần gõ dấu tiếng Séc.',
     'do {} · odpovědí: {} · anonymní' => 'đến {} · câu trả lời: {} · ẩn danh',
     'do {} · odpovědí: {} · výbor vidí, kdo jak odpověděl' => 'đến {} · câu trả lời: {} · ban quản trị thấy ai trả lời thế nào',
     'odpovědí: # · anonymní' => 'câu trả lời: # · ẩn danh',

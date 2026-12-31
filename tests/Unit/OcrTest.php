@@ -5,7 +5,7 @@ namespace Tests\Unit;
 
 use Tests\TestCase;
 
-/** Návrh #25: rozpoznání textu skenů programem tesseract, je-li na serveru; jinak nic nevymýšlí a v konzoli ukáže, co chybí. */
+/** Návrh #25: rozpoznání textu skenů programem tesseract, je-li na serveru; jinak nic nevymýšlí (skeny pak čte prohlížeč, viz SkenyTest). */
 final class OcrTest extends TestCase
 {
     public function testToolsAndFallback(): void
@@ -15,13 +15,7 @@ final class OcrTest extends TestCase
         $this->assertArrayHasKey('pdftoppm', $t);
         if ($t['tesseract'] === '') {
             $this->assertSame('', ocr_text(__FILE__, 'png'), 'bez tesseractu prázdný text');
-            $todo = operator_todo()['ocr'];
-            $this->assertFalse($todo['ready']);
-            $this->assertStringContainsString('tesseract', $todo['missing']);
         }
-        $steps = implode(' ', operator_todo()['ocr']['steps'] ?? []);
-        $this->assertStringContainsString('sdíleném webhostingu', $steps, 'úkol říká, že na sdíleném hostingu to nejde');
-        $this->assertStringContainsString('shell_exec', $steps);
         $src = (string) file_get_contents(dirname(__DIR__, 2) . '/app/search_lib.php');
         $this->assertStringContainsString("-l ces+eng", $src, 'čeština');
         $this->assertStringContainsString("PDF_TEXT_VERSION . (ocr_tools()['tesseract'] !== '' ? '+ocr' : '')", $src, 'po doplnění OCR se dokumenty přečtou znovu');

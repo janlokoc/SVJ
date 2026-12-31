@@ -13,6 +13,7 @@ $action = url('/admin/dokumenty/' . (int) $doc['id'] . '/z-dokumentu');
   <p class="lead">Soubor <a href="<?= url('/soubor/' . (int) $doc['id']) ?>" target="_blank" rel="noopener"><?= e($doc['original_name']) ?></a>. Návrh vždy jen předvyplní formulář – nic se neuloží, dokud ho nepotvrdíte.</p>
   <?php require __DIR__ . '/../../_errors.php'; ?>
 
+  <?php $scanOnly = (int) $doc['id']; require __DIR__ . '/_skeny.php'; ?>
   <?php if (!aidoc_eligible($doc)): ?>
     <p class="note">Dokument jedné jednotky ani odkaz na starý web se ke zpracování AI neposílá. Údaje vyplňte ručně.</p>
   <?php elseif (!$res || $res['status'] === 'error'): ?>

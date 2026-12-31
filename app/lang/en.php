@@ -904,7 +904,7 @@ return [
     'Nic jsme nenašli. Přihlášení obyvatelé najdou víc – i v termínech, diskuzi a dokumentech pro obyvatele.' => 'We found nothing. Signed-in residents find more – also in dates, the discussion and residents’ documents.',
     'Skupiny výsledků' => 'Result groups',
     'Zobrazeno prvních # z # – zkuste dotaz upřesnit.' => 'Showing the first # of # – try refining your search.',
-    'Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice). Háčky a čárky psát nemusíte.' => 'The search covers titles and text, and for documents also the content of files (PDF, Word, Excel, OpenOffice). You do not need to type Czech accents.',
+    'Hledá se v nadpisech i textu, u dokumentů i uvnitř souborů (PDF, Word, Excel, OpenOffice a přečtené skeny). Háčky a čárky psát nemusíte.' => 'The search covers titles and text, and for documents also the content of files (PDF, Word, Excel, OpenOffice and scans that have been read). You do not need to type Czech accents.',
     'do {} · odpovědí: {} · anonymní' => 'until {} · answers: {} · anonymous',
     'do {} · odpovědí: {} · výbor vidí, kdo jak odpověděl' => 'until {} · answers: {} · the committee sees who answered what',
     'odpovědí: # · anonymní' => 'answers: # · anonymous',

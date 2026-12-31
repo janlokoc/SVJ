@@ -192,6 +192,9 @@ if ($METHOD === 'GET' && preg_match('~^/pripravujeme/([a-z0-9-]+)$~', $PATH, $fm
     render('platform/feature', ['title' => PLANNED_FEATURES[$fm[1]][0], 'key' => $fm[1], 'notified' => in_array($fm[1], $notified, true)]);
     exit;
 }
+if ($PATH === '/pripravujeme/ocr') {
+    redirect('/funkce');   // hledání ve skenech už je hotové, odkazy z vyhledávačů a e-mailů nekončí chybou
+}
 if ($PATH === '/zajem' && $METHOD === 'POST') {
     $feature = post('feature');
     if (!isset(PLANNED_FEATURES[$feature])) {

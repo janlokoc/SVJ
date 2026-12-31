@@ -3198,7 +3198,6 @@ const PLANNED_FEATURES = [
     'bankid' => ['Hlasování s bankovní identitou', 'Ověření hlasujícího přes banku pro rozhodnutí, kde záleží na průkaznosti.', 'z kreditu služeb · 19 Kč za ověřený hlas', 'Bankovní identita'],
     'prihlaseni' => ['Přihlášení přes Google', 'Obyvatelé se přihlásí účtem, který už mají, a nemusí si pamatovat další heslo.', 'všechny edice · v ceně', 'Přihlášení přes Google'],
     'banky-api' => ['Přímé napojení dalších bank', 'Pohyby z účtu u České spořitelny, KB, ČSOB, Raiffeisenbank nebo MONETA se budou stahovat samy, jako dnes u Fio.', 'Premium · v ceně, bez poplatků za platbu', 'Napojení dalších bank'],
-    'ocr' => ['Hledání i v naskenovaných dokumentech', 'Web přečte text i z naskenovaných PDF a fotek, takže je najde hledání i AI pomocník.', 'všechny edice · v ceně', 'Hledání ve skenech'],
     // Návrh #21: druhý způsob ověření vedle bankovní identity – až stát ověřování přes svou peněženku otevře i soukromým službám.
     'eudi' => ['Ověření totožnosti občankou v mobilu', 'Hlasující se ověří občanským průkazem v telefonu (eDoklady, evropská peněženka digitální identity) – i bez bankovní identity.', 'edici a cenu upřesníme podle podmínek, za kterých stát ověřování zpřístupní', 'Občanka v mobilu'],
     // Doplněno 28. 12. 2026: co je rozmyšlené nebo hotové a v oddílu chybělo.
@@ -3311,12 +3310,6 @@ const PLANNED_DETAILS = [
         'problem' => 'S účtem u Fio web stahuje pohyby sám. Domy s účtem u jiné banky musí výpis jednou za čas stáhnout z bankovnictví a nahrát – a když na to výbor zapomene, přehled plateb a nedoplatků neodpovídá.',
         'how' => ['Účet u České spořitelny, Komerční banky, ČSOB, Raiffeisenbank nebo MONETA jednou propojíte s webem a schválíte přístup ve svém bankovnictví.', 'Web pak každý den stáhne nové pohyby a zůstatek.', 'Zálohy se spárují s jednotkami a odchozí platby s fakturami, jako dnes u Fio.', 'Účet se započítá do hospodaření za rok.'],
         'note' => 'V edici Premium v ceně. Napojení přes placené zprostředkovatele s poplatkem z každé platby jsme odmítli – připravujeme přímé napojení na rozhraní bank. Které banky půjdou jako první, záleží na jejich podmínkách. Do té doby funguje nahrání výpisu (CAMT.053, MT940, GPC, CSV).',
-    ],
-    'ocr' => [
-        'lead' => 'Hledání najde slovo i v naskenované smlouvě nebo vyfocené vyhlášce.',
-        'problem' => 'Starší stanovy, smlouvy, revizní zprávy a zápisy mají domy často jen jako sken. Web v nich dnes nic nenajde, takže výbor listuje dokument po dokumentu, a AI pomocník z nich neumí odpovědět.',
-        'how' => ['Po nahrání naskenovaného PDF nebo fotky web sám rozpozná text (česky).', 'Hledání na webu pak najde dokument podle slov uvnitř, ne jen podle názvu.', 'AI pomocník z rozpoznaného textu odpoví na otázky typu „Jakou výpovědní lhůtu má smlouva na úklid?“.'],
-        'note' => 'Ve všech edicích v ceně. Rozpoznání nemusí být bezchybné u špatně čitelných skenů a rukopisu.',
     ],
     'mobilni-aplikace' => [
         'lead' => 'Web domu jako aplikace z App Store a Google Play.',

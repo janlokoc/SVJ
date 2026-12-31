@@ -175,6 +175,7 @@ $route('GET', '/admin/dokumenty', function () {
     $cat = isset(CATEGORIES[$cat]) ? $cat : '';
     $docs = $cat ? all('SELECT * FROM documents WHERE category = ? ORDER BY doc_date IS NULL, doc_date DESC, title', [$cat])
         : all('SELECT * FROM documents ORDER BY created_at DESC, id DESC');
+    scan_csp();
     render('admin/documents', ['title' => 'Dokumenty', 'docs' => $docs, 'cat' => $cat]);
 });
 
