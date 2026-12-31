@@ -5,7 +5,9 @@ $iban = cz_iban(pset('account'));
 ?>
 <div class="wrap page">
   <header class="page-head"><h1>Kredit služeb</h1>
-    <p class="lead">Z předplaceného kreditu se platí služby podle skutečné spotřeby – AI (ve všech edicích podle spotřeby, 1 kredit = 1 Kč), kontroly katastru, SMS zprávy, lustrace exekucí, ověření hlasu přes Bank iD a shromáždění online. Ve výpisu je u každé položky, kdo ji použil a na co. Kredit platí <?= (int) $months ?> měsíců od dobití; zůstatek se dá vrátit při zrušení služby.</p></header>
+    <?php if (obor_live()): $prices = []; ?><p class="lead">Web je zdarma. Z kreditu se platí jen umělá inteligence, a to když ji použijete. Ve výpisu uvidíte, kdo ji použil a na co. Kredit platí <?= (int) $months ?> měsíců od dobití; zůstatek se dá vrátit při zrušení webu.</p>
+    <p class="hint">Orientační cena jednoho krátkého textu<?= bez_dph() ?>: <?= e(ai_price_examples()) ?>. Fotky a delší dokumenty stojí víc, podle délky.</p></header>
+    <?php else: ?><p class="lead">Z předplaceného kreditu se platí služby podle skutečné spotřeby – AI (ve všech edicích podle spotřeby, 1 kredit = 1 Kč), kontroly katastru, SMS zprávy, lustrace exekucí, ověření hlasu přes Bank iD a shromáždění online. Ve výpisu je u každé položky, kdo ji použil a na co. Kredit platí <?= (int) $months ?> měsíců od dobití; zůstatek se dá vrátit při zrušení služby.</p></header><?php endif ?>
 
   <div class="two-col">
     <section class="card">
@@ -64,7 +66,7 @@ $iban = cz_iban(pset('account'));
         <td data-label="Kdo"><?= $r['by_whom'] !== '' ? e($r['by_whom']) : '<span class="muted">—</span>' ?></td>
         <td data-label="Částka"><?= (int) $r['delta_h'] > 0 ? '+' : '' ?><?= e((int) $r['delta_h'] === 0 ? 'v ceně edice' : credit_money((int) $r['delta_h'])) ?></td></tr><?php endforeach ?>
     </tbody></table>
-    <p class="hint">Posledních 50 pohybů.<?= bez_dph(' Částky jsou bez DPH.') ?> Použití AI, která kredit nečerpala (měsíční doporučení autopilota, dříve zaplacená použití), najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.</p>
+    <p class="hint">Posledních 50 pohybů.<?= bez_dph(' Částky jsou bez DPH.') ?><?php if (!obor_live()): ?> Použití AI, která kredit nečerpala (měsíční doporučení autopilota, dříve zaplacená použití), najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.<?php endif ?></p>
     <?php endif ?>
   </section>
 </div>

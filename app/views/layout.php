@@ -286,7 +286,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
     // Funkce mimo edici: v menu šedá se zámkem (název edice v nápovědě myši), na zkoušku malý štítek.
     $navTag = function (string $href) use ($planAdmin): string {
         $pk = $planAdmin[$href] ?? (function_exists('plan_feature_for') ? plan_feature_for($href) : null);
-        if (!$pk || !isset(PLAN_FEATURES[$pk]) || ($ps = plan_state($pk)) === 'on') {
+        if (!$pk || obor_live() || !isset(PLAN_FEATURES[$pk]) || ($ps = plan_state($pk)) === 'on') {
             return '';
         }
         return $ps === 'trial' ? ' <span class="plan-tag">zkouška</span>'
@@ -406,7 +406,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
         <?php if ($u): ?><li><a href="<?= url('/hlaseni') ?>#moje">Moje hlášení chyb webu</a></li><?php endif ?></ul></div><?php endif ?>
       <div><h2 class="footer-head">Informace</h2><ul>
         <?php if (app_store_links()): ?><li><a href="<?= url('/telefon') ?>">Aplikace do telefonu</a></li><?php endif ?>
-        <li><a href="<?= $obor !== '' ? e(platform_url('/ochrana-udaju')) : url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
+        <li><a href="<?= $obor !== '' && !obor_live() ? e(platform_url('/ochrana-udaju')) : url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Chyba nebo nápad k webu</a></li>
         <?php if (setting('webmaster_email')): ?><li><a href="mailto:<?= e(setting('webmaster_email')) ?>">Napsat správci webu</a></li><?php endif ?>
         <?php if (app_shell() !== ''): ?><li><a href="<?= APP_CHANGE_HOUSE ?>">Změnit dům v aplikaci</a></li>

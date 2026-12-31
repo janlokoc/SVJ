@@ -12,7 +12,7 @@ declare(strict_types=1);
 /** Části webu domu, které skutečný web oboru nemá (jsou psané pro byty nebo patří do placených edic SVJ). */
 const OBOR_WEB_HIDDEN = ['diskuze', 'zavady', 'ankety', 'platby', 'zpravy', 'odecty', 'rezervace', 'asistent'];
 /** Co smí běžet v denních úlohách; ostatní připomínky (revize, spotřeba, autopilot…) jsou jen pro domy. */
-const OBOR_WEB_DAILY = ['tenant_facts_daily', 'sentlog_daily', 'sessions_daily', 'adr_cleanup'];
+const OBOR_WEB_DAILY = ['tenant_facts_daily', 'sentlog_daily', 'sessions_daily', 'adr_cleanup', 'upo_daily'];
 /** Nejvýš tolik členů v jednom vložení seznamu. */
 const OBOR_IMPORT_MAX = 300;
 
@@ -25,7 +25,6 @@ function obor_web_seed(PDO $pdo, string $kind): void
         'intro' => ['honebni' => 'Web našeho honebního společenstva.', 'zahradky' => 'Web naší zahrádkářské osady.', 'spolek' => 'Web našeho spolku.'][$kind] . ' Najdete tu aktuality, dokumenty a kontakty.',
         'address' => '', 'ico' => '', 'account' => '', 'webmaster_email' => '', 'emergency_note' => '', 'forum_note' => '',
         'hidden_features' => implode(',', OBOR_WEB_HIDDEN),
-        'ai_enabled' => '0',   // AI se platí z kreditu a ceník pro tyto weby zatím není
     ] as $k => $v) {
         $st->execute([$k, $v]);
     }
