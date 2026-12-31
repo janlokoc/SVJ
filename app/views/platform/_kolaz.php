@@ -59,10 +59,16 @@ $kSafe = [
 $kBig = array_intersect_key($kBig, $kAll);
 $kTiles = array_intersect_key($kTiles, $kAll);
 $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha' => 1, 'zaznamy' => 1, 'prihlaseni' => 1]);
+// Zákonné povinnosti jsou v dlaždicích i ve výčtu označené znakem § a ve výčtu stojí první (rozhodnutí provozovatele 31. 12. 2026).
+$kDuty = array_intersect_key(LANDING_DUTY_FEATURES, $kAll);
+$kRestDuty = array_intersect_key(array_replace($kDuty, $kAll), array_intersect_key($kRest, $kDuty));   // v pořadí povinností
+$kRest = array_diff_key($kRest, $kDuty);
+$kLaw = '<span class="uk-law"><span aria-hidden="true">§</span><span class="sr-only">Zákonná povinnost: </span></span>';
 ?>
 <section class="uv-sec uv-grey uk" id="funkce">
   <div class="uk-in">
     <h2><?= count($kAll) ?> funkcí na jednom webu</h2>
+    <p class="uv-sub uk-legend" id="povinnosti"><span class="uk-law" aria-hidden="true">§</span> označuje zákonné povinnosti výboru. Ty Vám web pohlídá zdarma. <a class="uv-link" href="<?= url('/povinnosti-vyboru') ?>">Lhůty a předpisy</a></p>
     <div class="uk-bigs">
       <?php foreach ($kBig as $kKey => [$kTitle, $kText, $kImg, $kAlt]): ?>
       <a class="uk-big" href="<?= $kOpen($kKey) ?>">
@@ -79,7 +85,7 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha
     <?php endif ?>
     <div class="uk-grid">
       <?php foreach ($kTiles as $kKey => [$kName, $kCls, $kBody]): ?>
-      <a class="uk-tile <?= $kCls ?>" href="<?= $kOpen($kKey) ?>"><h3><?= e($kName) ?></h3><div class="uk-body"><?= $kBody ?></div></a>
+      <a class="uk-tile <?= $kCls ?>" href="<?= $kOpen($kKey) ?>"><h3><?= isset($kDuty[$kKey]) ? $kLaw : '' ?><?= e($kName) ?></h3><div class="uk-body"><?= $kBody ?></div></a>
       <?php endforeach ?>
     </div>
     <a class="uk-ai uk-safe" href="<?= url('/bezpecnost') ?>">
@@ -87,9 +93,11 @@ $kRest = array_diff_key($kAll, $kBig, $kTiles, $kAi ? ['ai' => 1] : [], ['zaloha
       <span class="uk-ai-list"><?php foreach ($kSafe as [$kWhat, $kHow]): ?><span><strong><?= e($kWhat) ?></strong><small><?= e($kHow) ?></small></span><?php endforeach ?></span>
     </a>
     <ul class="uk-rest">
+      <?php foreach ($kRestDuty as $kKey => $kIt): ?><li><a class="is-law" href="<?= $kOpen($kKey) ?>"><?= $kLaw ?><?= e($kIt['name']) ?></a></li><?php endforeach ?>
+      <li><a class="is-law" href="<?= url(LANDING_DUTY_EXTRA[1]) ?>"><?= $kLaw ?><?= e(LANDING_DUTY_EXTRA[0]) ?></a></li>
       <?php foreach ($kRest as $kKey => $kIt): ?><li><a href="<?= $kLink($kKey) ?>"><?= e($kIt['name']) ?></a></li><?php endforeach ?>
     </ul>
     <p class="uv-center uk-all"><a class="uv-link" href="<?= url('/funkce') ?>">Všech <?= count($kAll) ?> funkcí a co přinesou</a></p>
-    <p class="uv-fine">Ukázky jsou ze smyšleného domu. Co je v které edici, najdete <a href="<?= url('/cenik') ?>">v ceníku</a>.</p>
+    <p class="uv-fine">Ukázky jsou ze smyšleného domu. Povinnosti web hlídá, odpovídá za ně výbor. Co je v které edici, najdete <a href="<?= url('/cenik') ?>">v ceníku</a>.</p>
   </div>
 </section>

@@ -3,9 +3,9 @@ $facts = landing_demo_facts($demo ?? null); ?>
 <section class="lpx-section lpx-duties" id="lhuty">
   <div class="wrap">
     <h2>Lhůty, které výbor hlídá</h2>
-    <p class="lpx-intro">Šest povinností, které se nejčastěji přehlédnou. U každé je předpis a to, co za Vás udělá web.</p>
+    <p class="lpx-intro">Sedm povinností, které se nejčastěji přehlédnou. U každé je předpis a to, co za Vás udělá web.</p>
     <div class="lpx-duty-grid">
-      <?php foreach (LANDING_DUTIES as [$dWhat, $dWhen, $dLaw, $dWeb, $dLink]): ?>
+      <?php foreach (landing_free_duties() as [$dWhat, $dWhen, $dLaw, $dWeb, $dLink]): ?>
       <article class="lpx-duty">
         <h3><?= e($dWhat) ?></h3>
         <p class="lpx-duty-when"><?= e($dWhen) ?></p>
@@ -15,7 +15,7 @@ $facts = landing_demo_facts($demo ?? null); ?>
       </article>
       <?php endforeach ?>
     </div>
-    <p class="lpx-duty-note">Znění předpisů jsme ověřili k <?= cz_date(LANDING_DUTIES_VERIFIED) ?>. Přehled není právní rada, platí i stanovy Vašeho společenství.</p>
+    <p class="lpx-duty-note">Web povinnosti hlídá a připravuje, odpovědnost zůstává na výboru. Připraví účetní deník z plateb a faktur, závěrku a daně udělá Vaše účetní. Znění předpisů jsme ověřili k <?= cz_date(LANDING_DUTIES_VERIFIED) ?>. Přehled není právní rada, platí i stanovy Vašeho společenství.</p>
   </div>
 </section>
 

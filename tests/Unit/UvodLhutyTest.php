@@ -30,6 +30,10 @@ final class UvodLhutyTest extends TestCase
         $this->assertStringContainsString('edici Premium', $src, 'případ říká, které kroky jsou v placené edici');
         // Od 12/2026 mají oddíly vlastní stránku; úvod na ni jen odkazuje.
         $this->assertStringContainsString("platform/_duties.php'", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/oblasti/duties.php'));
-        $this->assertStringContainsString("url('/povinnosti-vyboru')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php'));
+        $this->assertStringContainsString("url('/povinnosti-vyboru')", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_kolaz.php'));
+        // Stránka nese všech sedm povinností i upozornění, které bylo do 31. 12. 2026 na úvodu.
+        $this->assertStringContainsString('landing_free_duties()', $src);
+        $this->assertStringContainsString('Sedm povinností', $src);
+        $this->assertStringContainsString('závěrku a daně udělá Vaše účetní', $src, 'web neslibuje víc, než dělá');
     }
 }

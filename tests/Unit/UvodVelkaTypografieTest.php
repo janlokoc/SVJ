@@ -34,7 +34,7 @@ final class UvodVelkaTypografieTest extends TestCase
     public function testSectionsFollowTheApprovedOrder(): void
     {
         $src = self::file('app/views/platform/landing.php');
-        $order = ['class="uv-hero"', 'uv-hero-shot', 'id="ukazka"', 'id="povinnosti"', '_about.php', 'id="zacatek"', 'id="cenik"', 'id="otazky"', 'uv-end', 'data-sticky-cta'];
+        $order = ['class="uv-hero"', 'uv-hero-shot', '_kolaz.php', 'id="ukazka"', '_about.php', 'id="zacatek"', 'id="cenik"', 'id="otazky"', 'uv-end', 'data-sticky-cta'];
         $last = -1;
         foreach ($order as $mark) {
             $at = strpos($src, $mark);
@@ -43,8 +43,8 @@ final class UvodVelkaTypografieTest extends TestCase
             $last = $at;
         }
         $this->assertStringNotContainsString('lpx-', $src, 'staré třídy úvodu jsou pryč');
-        // Černé plochy: povinnosti a závěr; šikmý pruh úvod služby nemá.
-        $this->assertSame(2, substr_count($src, 'uv-sec uv-dark'));
+        // Černá plocha je jen závěr (povinnosti jsou od 31. 12. 2026 v koláži); šikmý pruh úvod služby nemá.
+        $this->assertSame(1, substr_count($src, 'uv-sec uv-dark'));
         $css = self::file('assets/ds-sluzba.css');
         $this->assertStringNotContainsString('skew', $css);
         $this->assertStringNotContainsString('clip-path', $css);
@@ -61,7 +61,10 @@ final class UvodVelkaTypografieTest extends TestCase
             $this->assertStringContainsString($attr, $html, $attr);
         }
         $this->assertStringContainsString('<label for="try-q">', $html, 'pole pro hledání má viditelný popisek');
-        $this->assertSame(7, substr_count($html, '<p class="uv-when">'), 'sedm zákonných povinností');
+        // Sedm zákonných povinností: tři dlaždice koláže a čtyři zvýrazněné štítky, které jsou ve výčtu první (telefon jich ukáže jen dvacet).
+        $this->assertSame(7, substr_count($html, 'Zákonná povinnost: '));
+        $this->assertSame(4, substr_count($html, 'class="is-law"'));
+        $this->assertMatchesRegularExpression('~<ul class="uk-rest">\s*(<li><a class="is-law"[^\n]*</li>\s*){4}<li><a href~u', $html);
         // Ceny se berou z funkcí; „bez DPH“ jen u plátce (CenyDphTest).
         foreach (['standard', 'premium'] as $ek) {
             $this->assertStringContainsString(money_czk(edition_price($ek)) . ' <small>ročně' . bez_dph() . '</small>', $html);

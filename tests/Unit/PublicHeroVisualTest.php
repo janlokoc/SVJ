@@ -38,7 +38,7 @@ final class PublicHeroVisualTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $s = (string) file_get_contents($root . '/app/views/platform/landing.php');
-        $hero = substr($s, (int) strpos($s, '<section class="uv-hero">'), (int) strpos($s, 'id="povinnosti"') - (int) strpos($s, '<section class="uv-hero">'));
+        $hero = substr($s, (int) strpos($s, '<section class="uv-hero">'), (int) strpos($s, '_kolaz.php') - (int) strpos($s, '<section class="uv-hero">'));
         $this->assertStringContainsString('class="uv-win uv-hero-shot"', $hero);
         $this->assertStringContainsString("\$anim('prehled', 'administrace.jpg'", $hero);
         $this->assertFileExists($root . '/assets/landing/administrace.jpg');

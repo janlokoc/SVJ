@@ -39,7 +39,7 @@ final class LandingToneTest extends TestCase
     {
         $src = $this->src();
         $price = substr($src, strpos($src, 'id="cenik"'));
-        $hero = substr($src, 0, strpos($src, 'id="povinnosti"'));
+        $hero = substr($src, 0, strpos($src, 'id="zacatek"'));
         $this->assertStringContainsString('<strong>Proč je to zdarma?</strong>', $hero);
         $this->assertStringContainsString('Provoz platí domy', $hero);
         $this->assertSame(1, substr_count($src, 'Proč je to zdarma?'));
@@ -59,7 +59,6 @@ final class LandingToneTest extends TestCase
         // Od 12/2026 (nový úvod schválený provozovatelem) je pod nadpisem jedna věta s povinnostmi a pak hned hledání SVJ.
         $this->assertSame(1, substr_count($src, 'class="uv-lead"'));
         $this->assertLessThan(strpos($src, 'data-hero-form'), strpos($src, 'class="uv-lead"'));
-        $this->assertLessThan(strpos($src, 'class="uv-sec uv-dark" id="povinnosti"'), strpos($src, '<h1>'));
         $this->assertStringContainsString('bez časového omezení', $src);
     }
 
@@ -83,7 +82,6 @@ final class LandingToneTest extends TestCase
         foreach (['web sečte podíly', 'Obyvatelé dostanou e-mail se svou spotřebou', 'Shromáždění a rozhodování podrobně', 'Co přesně musí SVJ splnit'] as $fact) {
             $this->assertStringContainsString($fact, $src, 'pod situací je vždy konkrétně, co web udělá');
         }
-        $this->assertLessThan(strpos($src, 'id="povinnosti"'), strpos($src, 'id="ukazka"'), 'nejdřív potíže z domu, pak zákonné povinnosti');
         $this->assertDoesNotMatchRegularExpression('~(příběh|zkušenost) (zákazníka|klienta)~ui', $src, 'vymyšlená doporučení nikdy');
     }
 }

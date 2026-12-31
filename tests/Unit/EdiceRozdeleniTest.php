@@ -147,13 +147,12 @@ final class EdiceRozdeleniTest extends TestCase
     public function testLandingSaysWhatFreeEditionDoes(): void
     {
         $s = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/landing.php');
-        // Od 12/2026 jsou zákonné povinnosti vyjmenované ve vlastním oddílu hned pod úvodem (nahoře začíná hledání SVJ).
-        $hero = mb_strtolower(substr($s, 0, (int) strpos($s, 'id="zacatek"')) . implode(' ', array_map(fn($d) => $d[0] . ' ' . $d[3], landing_free_duties())));
+        // Zákonné povinnosti jsou od 31. 12. 2026 označené v koláži funkcí, zbytek slibuje ceník a závěr úvodu.
+        $hero = mb_strtolower($s . implode(' ', array_map(fn($d) => $d[0] . ' ' . $d[3], landing_free_duties())));
         $this->assertStringContainsString('class="uv-try"', $s);
-        $this->assertLessThan(strpos($s, 'id="povinnosti"'), (int) strpos($s, 'class="uv-try"'), 'hledání v rejstříku je nad výčtem');
-        $this->assertStringContainsString('<h2>Zákonné povinnosti výboru, které web pohlídá</h2>', $s);
-        $this->assertStringNotContainsString('I to je zdarma', $s, 'že je to zdarma, říká nadpis úvodu; oddíl to neopakuje');
-        foreach (['revize' => 'revize', 'ukoly' => 'úkoly', 'vyuctovani' => 'vyúčtování služeb', 'zaloha' => 'úplná záloha'] as $f => $t) {
+        $this->assertLessThan(strpos($s, '_kolaz.php'), (int) strpos($s, 'class="uv-try"'), 'hledání v rejstříku je nad koláží');
+        $this->assertStringContainsString('označuje zákonné povinnosti výboru. Ty Vám web pohlídá zdarma.', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/_kolaz.php'));
+        foreach (['revize' => 'revize', 'ukoly' => 'úkoly', 'vyuctovani' => 'vyúčtování služeb', 'zaloha' => 'úplnou zálohu'] as $f => $t) {
             $this->assertStringContainsString($t, $hero);
             $this->assertArrayNotHasKey($f, PLAN_FEATURES, "úvod slibuje $f zdarma");
         }
