@@ -125,4 +125,33 @@ final class HelpScreensTest extends TestCase
         $this->assertNull(spot_check($rows([10, 11, 12, 18]), 3.0, 0.3), '4 odečty nestačí');
         $this->assertNotNull(spot_check($rows([10, 11, 12, 13, 19]), 3.0, 0.3), '5 odečtů stačí');
     }
+
+    public function testScreenshotIsMarkedAsExample(): void
+    {
+        // Hlášení 31. 12. 2026: správce klepal na tlačítko „Zkopírovat adresu“, které bylo jen na snímku.
+        $html = help_fig('api-6-muj-byt.jpg', 'Můj byt');
+        $this->assertMatchesRegularExpression('~<span class="help-fig-tag">Ukázka obrazovky</span><img ~', $html, 'označení je nad snímkem');
+    }
+
+    public function testApiArticleHasWorkingCopyButton(): void
+    {
+        $article = function (): string {
+            $public = false;
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/help/api-a-mcp.php';
+            return (string) ob_get_clean();
+        };
+        $button = 'data-copy="' . e(absolute_url('/mcp')) . '">Zkopírovat adresu</button>';
+        $this->assertTrue(api_personal_on());
+        $this->assertSame(2, substr_count($article(), $button), 'pro výbor i pro obyvatele');
+        q('DELETE FROM settings WHERE `key` = ?', ['api_personal']);
+        q('INSERT INTO settings (`key`, value) VALUES (?,?)', ['api_personal', '0']);
+        setting('__reset');
+        try {
+            $this->assertSame(1, substr_count($article(), $button), 'vypnutý osobní přístup adresu obyvatelům nenabízí');
+        } finally {
+            q('DELETE FROM settings WHERE `key` = ?', ['api_personal']);
+            setting('__reset');
+        }
+    }
 }

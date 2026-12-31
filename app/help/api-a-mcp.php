@@ -15,6 +15,7 @@
   <li>Zkontrolujte oprávnění. <strong>Čtení je předvybrané</strong> (závady, termíny, dokumenty domu, revize, úkoly…), <strong>zápis nezaškrtnutý</strong> – zaškrtněte ho jen tehdy, když má asistent na web opravdu zapisovat (např. zveřejnit aktualitu).</li>
   <li>Klikněte na <em>Povolit připojení</em>. Prohlížeč Vás vrátí do asistenta.</li>
 </ol>
+<?= help_mcp_address() ?>
 <?= help_fig('api-3-souhlas.jpg', 'Souhlas s připojením: název aplikace, kam se přístup předá a co smí. Zápis je nezaškrtnutý.') ?>
 <p>U aplikace, kterou web nezná, uvidíte varování s adresou, kam by se přístup předal – pokračujte jen tehdy, když jste připojení sami právě spustili. Aplikaci k datům domu může připojit jen správce webu; připojení platí, dokud jím jste. Obyvatel si může připojit asistenta jen ke svým vlastním údajům – viz <a href="#osobni">Osobní přístup obyvatel</a> níže.</p>
 <p>Připojené aplikace vidíte v <strong>API a napojení</strong> v části <em>Připojené aplikace (MCP)</em>: kdo je povolil, co smějí a kdy byly naposledy použity. Tlačítkem <em>Odpojit</em> přístup okamžitě končí.</p>
@@ -28,6 +29,7 @@
   <li>V asistentovi ji přidá jako vlastní konektor. Asistent ho pošle na web domu, kde se přihlásí.</li>
   <li>Ukáže se stránka <em>Připojit aplikaci k údajům o Vašem bytě?</em> s jediným oprávněním. Po kliknutí na <em>Povolit připojení</em> se vrátí do asistenta.</li>
 </ol>
+<?= help_mcp_address(true) ?>
 <?= help_fig('api-5-osobni-souhlas.jpg', 'Souhlas obyvatele: aplikace dostane jen údaje o jeho jednotkách.') ?>
 <p>Připojené aplikace vidí obyvatel na stránce Můj byt a tlačítkem <em>Odpojit</em> přístup ukončí.</p>
 <?= help_fig('api-6-muj-byt.jpg', 'Můj byt: adresa pro AI asistenta a připojené aplikace obyvatele.') ?>

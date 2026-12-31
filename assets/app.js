@@ -1067,11 +1067,20 @@ document.querySelectorAll('[data-collapse-toggle]').forEach((btn) => btn.addEven
 
 // Zkopírování odkazu do schránky a označení celého textu při kliknutí do pole
 // data-copy = text ke zkopírování, data-copy-from = pole, ze kterého se vezme až při klepnutí (text jde předtím upravit).
+// Některé aplikace (vestavěný prohlížeč) přímý zápis do schránky odmítnou – pak se zkopíruje přes označený text; až když selže i to, text se jen označí.
+const copyText = async (text, near) => {
+  try { await navigator.clipboard.writeText(text); return; } catch (e) { /* druhý pokus níž */ }
+  const t = document.createElement('textarea');
+  t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  near.parentElement.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  const ok = document.execCommand('copy'); t.remove(); near.focus({ preventScroll: true });
+  if (!ok) throw new Error('copy');
+};
 document.querySelectorAll('[data-copy], [data-copy-from]').forEach((btn) => btn.addEventListener('click', async () => {
   const old = btn.textContent;
   // Texty v jazyce stránky posílá server (atributy na <body>, app/views/layout.php); bez nich česky.
   const say = document.body.dataset;
-  try { await navigator.clipboard.writeText(btn.dataset.copyFrom ? document.querySelector(btn.dataset.copyFrom).value : btn.dataset.copy); btn.textContent = say.copied || 'Zkopírováno'; }
+  try { await copyText(btn.dataset.copyFrom ? document.querySelector(btn.dataset.copyFrom).value : btn.dataset.copy, btn); btn.textContent = say.copied || 'Zkopírováno'; }
   catch (e) { const f = btn.closest('.card, form, div').querySelector('[data-select-all]'); if (f) { f.focus(); f.select(); } btn.textContent = say.copySelect || 'Označeno – zkopírujte'; }
   window.setTimeout(() => { btn.textContent = old; }, 2500);
 }));
