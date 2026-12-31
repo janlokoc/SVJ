@@ -6,8 +6,8 @@
     <div class="uv-try-site">
       <p class="uv-try-name" data-try-name></p>
       <p class="uv-try-address" data-try-address></p>
-      <p class="uv-try-nav" aria-hidden="true"><span>Aktuality</span><span>Dokumenty</span><span>Odečty</span><span>Shromáždění</span><span>Kontakty</span></p>
-      <div data-try-officers-box hidden><p class="uv-try-label">Výbor podle veřejného rejstříku</p><ul class="uv-try-officers" data-try-officers></ul></div>
+      <p class="uv-try-nav" aria-hidden="true" data-try-nav><span>Aktuality</span><span>Dokumenty</span><span>Odečty</span><span>Shromáždění</span><span>Kontakty</span></p>
+      <div data-try-officers-box hidden><p class="uv-try-label" data-try-officers-label>Výbor podle veřejného rejstříku</p><ul class="uv-try-officers" data-try-officers></ul></div>
     </div>
   </div>
   <?php /* Hlavní akce je založení webu pro nalezený dům (odkaz nastaví skript z odpovědi náhledu), ukázka s názvem domu je vedle (12/2026). */ ?>

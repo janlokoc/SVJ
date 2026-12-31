@@ -1,7 +1,7 @@
-<?php $acctOnly = accountant_only($u); /* účetní bez bytu v domě: nic pro obyvatele (app/ext/ucetni_lib.php) */ ?>
+<?php $acctOnly = accountant_only($u); /* účetní bez bytu v domě: nic pro obyvatele (app/ext/ucetni_lib.php) */ $isObor = function_exists('obor') && obor() !== ''; /* web spolku: bez jednotek, domácnosti a inzerátů */ ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Můj účet</h1>
-    <p class="lead"><?= e($u['email']) ?> · <?= is_accountant($u) ? 'Účetní domu' : KINDS[$u['kind']] ?><?= $units ? ' · jednotka ' . e(implode(', ', array_map('unit_name', $units))) : '' ?></p>
+    <p class="lead"><?= e($u['email']) ?> · <?= $isObor ? 'Člen' : (is_accountant($u) ? 'Účetní domu' : KINDS[$u['kind']]) ?><?= $units && !$isObor ? ' · jednotka ' . e(implode(', ', array_map('unit_name', $units))) : '' ?></p>
     <p><?php if (feature_on('zavady') && !$acctOnly): ?><a href="<?= url('/zavady') ?>">Moje závady a požadavky</a> · <?php endif ?><a href="<?= url('/hlaseni') ?>#moje">Moje hlášení chyb webu</a> · <a href="<?= url('/muj-ucet/moje-udaje') ?>">Moje údaje a soukromí</a></p></header>
   <?= function_exists('modf_account_links') ? modf_account_links($u) : '' ?>
   <?php require __DIR__ . '/_errors.php'; ?>
@@ -11,10 +11,10 @@
       <?= csrf_field() ?><input type="hidden" name="action" value="profile">
       <label>Jméno a příjmení <input type="text" name="name" value="<?= e($u['name']) ?>" required></label>
       <label>Telefon <input type="tel" name="phone" value="<?= e($u['phone']) ?>" autocomplete="tel" placeholder="+420 777 123 456"></label>
-      <?php if ($acctOnly): ?><?= '<p class="hint">Telefon vidí jen výbor.</p>' ?><?php else: ?><p class="hint">Telefon vidí jen výbor – kvůli řešení závad a požadavků.</p><?php endif ?>
+      <?php if ($acctOnly): ?><?= '<p class="hint">Telefon vidí jen výbor.</p>' ?><?php else: ?><p class="hint"><?= $isObor ? 'Telefon vidí jen vedení.' : 'Telefon vidí jen výbor – kvůli řešení závad a požadavků.' ?></p><?php endif ?>
       <?php if ($acctOnly): foreach (['email_notify', 'push_notify', 'chat_off'] as $k): if (!empty($u[$k])): ?><input type="hidden" name="<?= $k ?>" value="1"><?php endif; endforeach; else: ?>
       <p class="h-small">Jak Vám máme dávat vědět</p>
-      <label class="check"><input type="checkbox" name="email_notify"<?= $u['email_notify'] ? ' checked' : '' ?>> <span>Posílat mi důležité zprávy výboru e-mailem <small>Například pozvánky na shromáždění nebo oznámení o odstávkách.</small></span></label>
+      <label class="check"><input type="checkbox" name="email_notify"<?= $u['email_notify'] ? ' checked' : '' ?>> <span><?= $isObor ? 'Posílat mi důležité zprávy e-mailem <small>Například pozvánky na schůze.</small>' : 'Posílat mi důležité zprávy výboru e-mailem <small>Například pozvánky na shromáždění nebo oznámení o odstávkách.</small>' ?></span></label>
       <?php if (plan_has('push')): ?><label class="check"><input type="checkbox" name="push_notify"<?= !isset($u['push_notify']) || $u['push_notify'] ? ' checked' : '' ?>> <span>Posílat upozornění do telefonu <small>Na zařízeních, kde jste je zapnuli (níže v části Upozornění do telefonu).</small></span></label><?php endif ?>
       <?php if (feature_on('zpravy')): ?><label class="check"><input type="checkbox" name="chat_off"<?= !empty($u['chat_off']) ? ' checked' : '' ?>> <span>Nechci dostávat zprávy od sousedů <small>Výbor, kontrolní komise a správci webu Vám napsat mohou vždy; Vy můžete psát komukoli.</small></span></label><?php endif ?>
       <?php endif ?>
@@ -29,7 +29,7 @@
       <button class="btn" type="submit">Změnit heslo</button>
     </form>
   </div>
-  <?php if (adr_can($u)): $adr = adr_mine((int) $u['id']); $adrIn = $_SESSION['adr_in'] ?? null; unset($_SESSION['adr_in']); ?>
+  <?php if (!$isObor && adr_can($u)): $adr = adr_mine((int) $u['id']); $adrIn = $_SESSION['adr_in'] ?? null; unset($_SESSION['adr_in']); ?>
   <section class="household" id="korespondencni-adresa">
     <h2>Korespondenční adresa</h2>
     <div class="card form"><p>Kam Vám má výbor posílat dopisy. Vyplňte ji, když nebydlíte na adrese, kterou máte v katastru. Uvidí ji jen výbor.</p>
@@ -40,7 +40,7 @@
       <?php if ($adr): ?><form method="post" action="<?= url('/muj-ucet/adresa') ?>" data-confirm="Smazat korespondenční adresu?"><?= csrf_field() ?><input type="hidden" name="do" value="delete"><button class="link-danger" type="submit">Smazat adresu</button></form><?php endif ?></div>
   </section>
   <?php endif ?>
-  <?php if (!$acctOnly): ?>
+  <?php if (!$acctOnly && !$isObor): ?>
   <section class="household" id="upozorneni">
     <h2>Upozornění do telefonu</h2>
     <div class="card form push-card">
@@ -99,10 +99,10 @@
       <?php endif ?>
     </div>
   </section>
-  <?= function_exists('stitky_pref_box') && !$acctOnly ? stitky_pref_box($u) : '' ?>
+  <?= function_exists('stitky_pref_box') && !$acctOnly && !$isObor ? stitky_pref_box($u) : '' ?>
   <?= function_exists('passkey_account_box') ? passkey_account_box($u) : '' ?>
   <?= function_exists('sso_account_box') && empty($_SESSION['partner']) ? sso_account_box('site', (int) $u['id']) : '' ?>
-  <?php if ($units): ?>
+  <?php if ($units && !$isObor): ?>
   <section class="household">
     <h2>Moje domácnost</h2>
     <?php if ($inviteLink): ?>

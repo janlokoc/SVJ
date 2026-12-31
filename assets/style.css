@@ -3493,6 +3493,10 @@ details.form-more[open] > summary { margin-bottom: .2rem; }
 /* Obory mimo SVJ (app/ext/obory_lib.php): poznámka hned pod tabulkou nebo kartou */
 .obor-after { margin-top: 1rem; }
 .obor-page .note { margin-bottom: 2rem; }
+.obor-ucast { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.obor-ucast select, .obor-ucast input[type=text] { width: auto; flex: 1 1 9rem; min-width: 0; max-width: 14rem; margin: 0; }
+.obor-steps { margin-bottom: 1.5rem; }
+.signup-druh .check small { display: block; color: var(--muted); }
 
 /* Nahlášení obsahu a zablokování (app/ext/moderace_lib.php) */
 .moder-quote { margin: 0 0 1rem; padding: .75rem 1rem; border-left: 3px solid var(--line); background: var(--soft); border-radius: var(--radius); overflow-wrap: anywhere; max-height: 20rem; overflow: auto; }

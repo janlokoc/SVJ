@@ -71,7 +71,7 @@ final class AresTest extends TestCase
         ]);
         $this->assertSame([
             'ico' => '27082440', 'dic' => 'CZ27082440', 'name' => 'Společenství vlastníků jednotek Zahradní 12, Brno', 'short' => 'Zahradní 12, Brno',
-            'site_name' => 'SVJ Zahradní 12, Brno', 'address' => 'Zahradní 1234/12, Černá Pole, 60200 Brno', 'founded' => '2004-05-01', 'svj' => true, 'closed' => false, 'form' => '145',
+            'site_name' => 'SVJ Zahradní 12, Brno', 'obor' => '', 'address' => 'Zahradní 1234/12, Černá Pole, 60200 Brno', 'founded' => '2004-05-01', 'svj' => true, 'closed' => false, 'form' => '145',
         ], $s);
     }
 

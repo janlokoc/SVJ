@@ -87,7 +87,7 @@ function app_shell_attr(): string
 /** Smí tato stránka nabízet předplatné, kredit a ceny? V aplikacích pro iPhone a Android ne. */
 function shop_shown(): bool
 {
-    return app_shell() !== 'ios' && !app_android();
+    return app_shell() !== 'ios' && !app_android() && !(function_exists('obor') && obor() !== '');   // jiný obor než SVJ zatím nemá ceník
 }
 /**
  * Založení webu otevřené tlačítkem „Můj dům web nemá“ z aplikace (/registrace?aplikace=1, Android i iPhone). Otevírá se v prohlížeči,

@@ -191,7 +191,7 @@ $tiles = [
 <section class="uv-sec" id="nejste-svj">
   <div class="uv-in">
     <h2>Nejste SVJ?</h2>
-    <p class="uv-sub">Připravili jsme ukázky i pro <?php $oLinks = array_map(fn($o) => '<a href="' . url($o['path']) . '">' . e($o['for']) . '</a>', array_values(OBORY)); echo implode(', ', array_slice($oLinks, 0, -1)) . ' a ' . end($oLinks); ?>.</p>
+    <p class="uv-sub">Web zdarma založí i <?php $oLinks = array_map(fn($o) => '<a href="' . url($o['path']) . '">' . e($o['for']) . '</a>', array_values(OBORY)); echo implode(', ', array_slice($oLinks, 0, -1)) . ' a ' . end($oLinks); ?>.</p>
   </div>
 </section>
 <?php endif ?>

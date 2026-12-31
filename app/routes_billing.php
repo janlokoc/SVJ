@@ -514,6 +514,8 @@ $route('POST', '/admin/predplatne/prodluzovani', function () {
 $route('POST', '/admin/predplatne/zrusit-web', function () {
     $u = require_admin();
     $t = tenant_row(TENANT);
+    $isObor = function_exists('obor') && obor() !== '';   // jiný obor než SVJ má zrušení webu i data v Nastavení
+    $backTo = $isObor ? '/admin/nastaveni#zrusit' : '/admin/predplatne#zrusit';
     if (!$t || !empty($t['demo']) || !empty($GLOBALS['DEMO'])) {
         flash('Ukázkový web zrušit nelze.', 'error');
         redirect('/admin/predplatne');
@@ -524,7 +526,7 @@ $route('POST', '/admin/predplatne/zrusit-web', function () {
             audit('Zrušení webu: žádost vzata zpět');
             flash('Žádost o smazání webu je zrušena. Web běží dál beze změny.');
         }
-        redirect(shop_shown() ? '/admin/predplatne#zrusit' : '/admin');
+        redirect($isObor || shop_shown() ? $backTo : '/admin');
     }
     $errors = [];
     if (!password_verify((string) ($_POST['password'] ?? ''), $u['password_hash'])) {
@@ -538,12 +540,12 @@ $route('POST', '/admin/predplatne/zrusit-web', function () {
     }
     if ($errors) {
         flash(implode(' ', $errors), 'error');
-        redirect('/admin/predplatne#zrusit');
+        redirect($backTo);
     }
     $on = tenant_delete_request($t, $u['name'] . ' <' . $u['email'] . '>');
     audit('Zrušení webu: žádost o smazání', 'smazat ' . $on);
     $text = "Dobrý den,\n\n" . $u['name'] . " požádal(a) o zrušení webu " . $t['name'] . " (" . tenant_address(TENANT) . ").\nWeb včetně všech účtů, dokumentů a dalších dat bude nenávratně smazán "
-        . cz_date($on) . ".\n\nDo té doby web běží normálně a kterýkoli správce může žádost vzít zpět: " . tenant_url($t, '/admin/predplatne') . "\nZálohu dat si stáhnete zde: " . tenant_url($t, '/admin/zaloha');
+        . cz_date($on) . ".\n\nDo té doby web běží normálně a kterýkoli správce může žádost vzít zpět: " . tenant_url($t, $isObor ? '/admin/nastaveni' : '/admin/predplatne') . "\nZálohu dat si stáhnete zde: " . tenant_url($t, $isObor ? '/admin/nastaveni' : '/admin/zaloha');
     $to = array_unique(array_filter(array_merge(array_column(all("SELECT email FROM users WHERE role = 'admin' AND active = 1"), 'email'), [$t['owner_email']])));
     foreach ($to as $email) {
         platform_mail($email, 'Web bude smazán ' . cz_date($on) . ' – ' . $t['name'], $text);
@@ -552,7 +554,7 @@ $route('POST', '/admin/predplatne/zrusit-web', function () {
         platform_mail(pset('contact_email'), 'Žádost o smazání webu: ' . $t['name'], 'Správce ' . $u['name'] . ' <' . $u['email'] . '> požádal o smazání webu ' . TENANT . '. Smaže se ' . cz_date($on) . ', pokud žádost nevezme zpět.');
     }
     flash('Web bude smazán ' . cz_date($on) . '. Do té doby můžete žádost vzít zpět. Všem správcům jsme poslali e-mail.', 'info');
-    redirect('/admin/predplatne#zrusit');
+    redirect($backTo);
 });
 $route('POST', '/admin/predplatne/zaplaceno', function () {
     require_admin();

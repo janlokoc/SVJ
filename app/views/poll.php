@@ -11,7 +11,7 @@
 
   <?php if ($poll['online'] && $state === 'open'): ?>
     <?php if (viewer_is_tenant() && !$represents): ?><p class="note">Hlasují vlastníci bytů. Jako nájemník hlasovat nemůžete, výsledky tu ale po skončení uvidíte.</p>
-    <?php elseif (!$mine && !$represents): ?><p class="note">Hlasuje vlastník za svou jednotku. K Vašemu účtu není přiřazena jednotka, nebo nejste vedeni jako vlastník – obraťte se na výbor.</p><?php if ($flatFor = start_own_flat()): ?><p><a class="btn btn-small" href="<?= url('/admin/uzivatele/' . $flatFor) ?>?byt=1">Přiřadit svůj byt k účtu</a></p><?php endif ?><?php endif ?>
+    <?php elseif (!$mine && !$represents): ?><p class="note"><?= function_exists('obor') && obor() !== '' ? 'Hlasují členové. K Vašemu účtu není v seznamu členů žádný záznam, napište vedení.' : 'Hlasuje vlastník za svou jednotku. K Vašemu účtu není přiřazena jednotka, nebo nejste vedeni jako vlastník – obraťte se na výbor.' ?></p><?php if (!(function_exists('obor') && obor() !== '') && $flatFor = start_own_flat()): ?><p><a class="btn btn-small" href="<?= url('/admin/uzivatele/' . $flatFor) ?>?byt=1">Přiřadit svůj byt k účtu</a></p><?php endif ?><?php endif ?>
     <?php /* Úvodní stránka odkazuje rovnou sem (#hlasovat): kotva je u první jednotky, za kterou ještě nikdo nehlasoval.
       Bez potvrzovacího okna: volby jsou vidět a upozornění, že hlas nejde změnit, je přímo u tlačítka (12/2026). */
       $pollAnchor = false;

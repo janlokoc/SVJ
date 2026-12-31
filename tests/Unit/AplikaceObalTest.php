@@ -388,7 +388,8 @@ final class AplikaceObalTest extends TestCase
     /** Nový odkaz na předplatné nebo kredit v šabloně musí projít přes shop_shown() / shop_link(). */
     public function testTemplatesUseGuard(): void
     {
-        $own = ['admin/billing.php', 'admin/feature.php', 'ext/credit/admin.php', 'ext/credit/addons_card.php', 'ext/pricing/vote_payment.php'];   // samy stránky nákupu – aplikace je neotevře
+        $own = ['admin/billing.php', 'admin/feature.php', 'ext/credit/admin.php', 'ext/credit/addons_card.php', 'ext/pricing/vote_payment.php',   // samy stránky nákupu – aplikace je neotevře
+            'ext/obory/nastaveni.php'];   // web spolku: jen zrušení webu, nic se nekupuje
         $skip = '~^(platform|partner)/|^ext/(credit|sms|rejstriky)/console\.php$~';   // konzole provozovatele a web služby (hlídá testServiceSite)
         $base = self::root() . '/app/views/';
         $n = 0;

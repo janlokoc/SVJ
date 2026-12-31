@@ -4,73 +4,27 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Tests\TestCase;
+use Tests\WebServer;
 
 /** Obory mimo SVJ: pravidla hlasování, poznání oboru z rejstříku, ukázkové weby a stránky služby (app/ext/obory_lib.php). */
 final class OboryTest extends TestCase
 {
-    /** @var resource|null */
-    private static $server = null;
-    private static int $port = 0;
-    private static bool $admin = false;
-    /** @var array<string, array<string, string>> */
-    private array $cookies = [];
+    use WebServer;
 
     public static function setUpBeforeClass(): void
     {
         obor_demos_create();
-        self::$admin = (int) pq('SELECT COUNT(*) FROM super_admins')->fetchColumn() === 0;
-        if (self::$admin) {   // bez účtu provozovatele web služby jen nabízí instalaci
-            pq("INSERT INTO super_admins (email, name, password_hash, created_at) VALUES ('obory@example.cz', 'Zkouška', 'x', '2026-12-27 00:00:00')");
-        }
-        $probe = stream_socket_server('tcp://127.0.0.1:0');
-        self::$port = (int) substr((string) strrchr((string) stream_socket_get_name($probe, false), ':'), 1);
-        fclose($probe);
-        $env = array_diff_key(getenv(), ['SVJ_TENANT' => 1]);
-        self::$server = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . self::$port, 'index.php'], [['file', '/dev/null', 'r'], ['file', '/dev/null', 'w'], ['file', '/dev/null', 'w']], $pipes, dirname(__DIR__, 2), $env);
-        for ($i = 0; $i < 100 && !($c = @fsockopen('127.0.0.1', self::$port)); $i++) {
-            usleep(50000);
-        }
+        self::serverStart();
     }
 
     public static function tearDownAfterClass(): void
     {
-        if (self::$server) {
-            proc_terminate(self::$server);
-            proc_close(self::$server);
-        }
-        pq("DELETE FROM super_admins WHERE email = 'obory@example.cz'");
+        self::serverStop();
         pq("DELETE FROM leads WHERE contact LIKE '%zajemce@example.cz%'");
         foreach (OBORY as $o) {
             tenant_delete_storage($o['demo']);
             pq('DELETE FROM tenants WHERE slug = ?', [$o['demo']]);
         }
-    }
-
-    /** @return array{int, string, string} stav, přesměrování, tělo */
-    private function request(string $host, string $path, ?array $post = null): array
-    {
-        $jar = $this->cookies[$host] ?? [];
-        $head = "Host: $host\r\nX-Forwarded-Proto: https\r\nConnection: close\r\nUser-Agent: Mozilla/5.0 Chrome/140\r\nCookie: " . implode('; ', array_map(fn($k, $v) => "$k=$v", array_keys($jar), $jar)) . "\r\n";
-        if ($post !== null) {
-            $head .= "Content-Type: application/x-www-form-urlencoded\r\nOrigin: https://$host\r\n";
-        }
-        $body = (string) file_get_contents('http://127.0.0.1:' . self::$port . $path, false, stream_context_create(['http' => ['method' => $post === null ? 'GET' : 'POST', 'header' => $head,
-            'content' => http_build_query($post ?? []), 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 20]]));
-        $location = '';
-        foreach ($http_response_header as $h) {
-            if (preg_match('/^Set-Cookie: ([^=]+)=([^;]*)/i', $h, $m)) {
-                $this->cookies[$host][$m[1]] = $m[2];
-            } elseif (preg_match('/^Location: (.+)$/i', $h, $m)) {
-                $location = trim($m[1]);
-            }
-        }
-        return [(int) explode(' ', $http_response_header[0])[1], $location, $body];
-    }
-
-    private function csrf(string $html): string
-    {
-        $this->assertSame(1, preg_match('/name="_?csrf[^"]*" value="([^"]+)"/', $html, $m));
-        return $m[1];
     }
 
     private function enter(string $kind, string $role): string
@@ -123,14 +77,16 @@ final class OboryTest extends TestCase
         $this->assertSame(['zahradky', false], obor_from_register('706', 'Zahrádkáři Ukázková Lhota'));
         $this->assertSame(['', true], obor_from_register(ARES_SVJ_FORM, 'SVJ Zahrádky 1'));
         $this->assertSame(['', false], obor_from_register('112', 'Ukázková s.r.o.'));
-        $this->assertStringContainsString('/honebni-spolecenstva', obor_register_hint('761', 'X'));
-        $this->assertSame('', obor_register_hint('112', 'X'));
+        $this->assertSame([['honebni'], ['zahradky', 'spolek'], ['zahradky', 'spolek'], []], array_map('obor_choices', ['honebni', 'zahradky', 'spolek', '']));
     }
 
     public function testHouseWebIsNotTouched(): void
     {
         $this->assertSame('', obor());
-        $this->assertSame('', obor_of_tenant(['demo' => 0, 'seed' => 'honebni']), 'obor mají zatím jen ukázky');
+        $this->assertSame('', obor_of_tenant(['demo' => 0, 'seed' => 'honebni']), 'seed platí jen u ukázky');
+        $this->assertSame('', obor_of_tenant(['demo' => 0, 'obor' => '']));
+        $this->assertSame('honebni', obor_of_tenant(['demo' => 0, 'obor' => 'honebni']));
+        $this->assertSame('', obor_of_tenant(['demo' => 1, 'obor' => 'honebni']));
     }
 
     public function testDemoSlugsAndPagesAreReserved(): void
@@ -186,7 +142,7 @@ final class OboryTest extends TestCase
             [$status, , $html] = $this->request('test.invalid', $o['path']);
             $this->assertSame(200, $status);
             $this->assertStringContainsString($o['demo'] . '.test.invalid', $html);
-            $this->assertStringContainsString('ještě nejde založit', $html);
+            $this->assertStringContainsString('Založit web zdarma', $html);
         }
         $this->assertStringContainsString('id="nejste-svj"', $this->request('test.invalid', '/')[2]);
         $html = $this->request('test.invalid', '/spolky')[2];

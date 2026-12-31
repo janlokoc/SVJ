@@ -115,11 +115,11 @@ function orw_store(array $records, string $court, string $today): int
     return $changed;
 }
 
-/** IČO domů na platformě (bez ukázkových a neaktivních). */
+/** IČO domů na platformě (bez ukázkových, neaktivních a webů jiných spolků). */
 function orw_platform_icos(): array
 {
     $out = [];
-    foreach (pq('SELECT slug FROM tenants WHERE active = 1 AND demo = 0')->fetchAll(PDO::FETCH_COLUMN) as $slug) {
+    foreach (pq("SELECT slug FROM tenants WHERE active = 1 AND demo = 0 AND obor = ''")->fetchAll(PDO::FETCH_COLUMN) as $slug) {
         try {
             $st = tenant_pdo((string) $slug)->prepare("SELECT value FROM settings WHERE `key` = 'ico'");
             $st->execute();

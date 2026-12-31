@@ -3,6 +3,10 @@ $ev = $meeting['event'] ?? null;
 $quorate = $meeting && obor_quorate($kind, $meeting['total'], $meeting['present']); ?>
 <div class="wrap page">
   <header class="page-head"><h1>Přehled</h1><p class="lead"><?= e(site('full')) ?> · <?= cz_plural(count($members), 'člen', 'členové', 'členů') ?></p></header>
+  <?php if (!empty($live) && ($steps = obor_first_steps($kind)) && ($todo = array_filter($steps, fn($s) => !$s[0]))): ?>
+  <section class="card obor-steps"><h2 class="h3">Než web ukážete členům</h2>
+    <ul class="for-me-list"><?php foreach ($steps as [$ok, $what, $href]): ?><li><?php if ($ok): ?><span class="status status-done">hotovo</span> <?= e($what) ?><?php else: ?><a href="<?= url($href) ?>"><strong><?= e($what) ?></strong></a><?php endif ?></li><?php endforeach ?></ul></section>
+  <?php endif ?>
   <div class="mgr-grid">
     <?php if ($ev): ?>
     <section class="card">
@@ -18,7 +22,7 @@ $quorate = $meeting && obor_quorate($kind, $meeting['total'], $meeting['present'
       <?php else: ?><p>Každý člen má jeden hlas.</p><?php endif ?>
       <p><a class="more" href="<?= url('/admin/clenove') ?>">Seznam členů</a></p>
     </section>
-    <?php if ($kind !== 'honebni'): $debt = all('SELECT balance FROM unit_accounts WHERE balance < 0'); ?>
+    <?php if ($kind !== 'honebni' && (empty($live) || (int) val('SELECT COUNT(*) FROM unit_accounts') > 0)): $debt = all('SELECT balance FROM unit_accounts WHERE balance < 0'); ?>
     <section class="card">
       <h2 class="h3"><?= $kind === 'zahradky' ? 'Platby za parcely' : 'Členské příspěvky' ?></h2>
       <p><?= $debt ? 'Nezaplaceno: ' . count($debt) . ' z ' . count($members) . ', celkem ' . money_czk((int) -array_sum(array_map('floatval', array_column($debt, 'balance')))) . '.' : 'Vše je zaplaceno.' ?></p>

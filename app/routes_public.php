@@ -12,16 +12,15 @@ function home_for_me(): array
         return [];
     }
     $out = [];
-    if ($u['role'] === 'admin' && empty($GLOBALS['DEMO']) && !letter_unclaimed() && !start_launched()) {
+    if ($u['role'] === 'admin' && empty($GLOBALS['DEMO']) && !letter_unclaimed() && !start_launched() && !(function_exists('obor') && obor() !== '')) {
         $st = start_summary();
         $out[] = ['Dokončete spuštění webu', $st['from'] === '' ? 'Zatím o něm sousedé nevědí' : 'Krok ' . $st['index'] . ' z ' . $st['total'] . ': ' . START_PHASES[$st['current']], '/admin/start', false];
     }
     $units = my_unit_ids();
     $in = $units ? implode(',', array_map('intval', $units)) : '0';
-    $now = date('Y-m-d H:i:s');
     if (feature_on('hlasovani') && $units && (user()['kind'] ?? 'owner') !== 'tenant') {   // nájemník hlasovat nemůže (hlasují vlastníci za své jednotky)
         foreach (all("SELECT p.id, p.title, p.closes_at FROM polls p WHERE p.published = 1 AND p.online = 1 AND p.opens_at <= ? AND p.closes_at >= ?
-            AND (SELECT COUNT(DISTINCT v.unit_id) FROM poll_items i JOIN poll_votes v ON v.item_id = i.id WHERE i.poll_id = p.id AND v.unit_id IN ($in)) < ? ORDER BY p.closes_at LIMIT 3", [$now, $now, count($units)]) as $p) {
+            AND (SELECT COUNT(DISTINCT v.unit_id) FROM poll_items i JOIN poll_votes v ON v.item_id = i.id WHERE i.poll_id = p.id AND v.unit_id IN ($in)) < ? ORDER BY p.closes_at LIMIT 3", [date('Y-m-d'), date('Y-m-d'), count($units)]) as $p) {
             $out[] = ['Hlasování čeká na Váš hlas', $p['title'] . ' · do ' . cz_date($p['closes_at']), '/hlasovani/' . $p['id'] . '#hlasovat', true];   // rovnou na formulář
         }
     }
@@ -32,6 +31,9 @@ function home_for_me(): array
     if ($units && ($u['kind'] ?? 'owner') !== 'tenant' && ($ev = one("SELECT * FROM events WHERE rsvp = 1 AND event_date >= date('now','localtime') ORDER BY event_date LIMIT 1"))
         && (int) val("SELECT COUNT(*) FROM event_rsvp WHERE event_id = ? AND unit_id IN ($in)", [$ev['id']]) < count($units)) {
         $out[] = ['Dejte vědět, zda přijdete', $ev['title'] . ' · ' . cz_date($ev['event_date']), '/terminy/' . $ev['id'], true];
+    }
+    if ($units && function_exists('obor') && obor_live() && ($due = (float) val("SELECT SUM(-balance) FROM unit_accounts WHERE balance < 0 AND unit_id IN ($in)")) > 0) {   // web spolku: roční platba v Moje členství
+        $out[] = [obor() === 'zahradky' ? 'Zaplaťte za parcelu' : 'Zaplaťte členský příspěvek', number_format($due, 0, ',', "\u{a0}") . "\u{a0}Kč", '/clenstvi', true];
     }
     if (feature_on('platby') && plan_has('platby') && $units && pay_debt_visible($u)) {   // nájemník výzvu k doplacení nedostává
         // Stav z účetnictví + platby z banky po dni stavu (jako na stránce Platby a zálohy).

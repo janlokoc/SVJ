@@ -1,4 +1,4 @@
-<?php /* Ukázka oboru: schůze očima člena. $kind, $o, $ev, $mine (moje záznamy s účastí), $docs, $quorum */ ?>
+<?php /* schůze očima člena. $kind, $o, $ev, $mine (moje záznamy s účastí), $docs, $quorum */ ?>
 <div class="wrap page narrow">
   <header class="page-head"><p class="crumbs"><a href="<?= url('/terminy') ?>">← Termíny</a></p>
     <h1><?= e($ev['title']) ?></h1><p class="lead"><?= e(cz_date($ev['event_date'], true) . ($ev['event_time'] !== '' ? ' v ' . $ev['event_time'] : '') . ', ' . $ev['place']) ?></p></header>
@@ -14,5 +14,5 @@
   <?php endforeach; endif ?>
   <?php if ($ev['program'] !== ''): ?><h2>Program</h2><div class="prose"><?= format_text($ev['program'], true) ?></div><?php endif ?>
   <?php if ($docs): ?><h2>Podklady</h2><?php require dirname(__DIR__, 2) . '/_doclist.php'; ?><?php endif ?>
-  <?php if (is_admin()): ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/schuze') ?>">Příprava schůze (<?= e($o['board']) ?>)</a></p><?php endif ?>
+  <?php if (is_admin()): ?><p><a class="btn btn-small btn-ghost" href="<?= url('/admin/schuze' . (obor_live() ? '/' . $ev['id'] : '')) ?>">Příprava schůze (<?= e($o['board']) ?>)</a></p><?php endif ?>
 </div>

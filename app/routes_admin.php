@@ -308,7 +308,7 @@ $contactForm = function (int $id = 0) {
     require_admin();
     $c = $id ? (one('SELECT * FROM contacts WHERE id = ?', [$id]) ?? not_found())
         : ['id' => 0, 'grp' => 'sprava', 'role' => '', 'name' => '', 'phone' => '', 'email' => '', 'note' => '', 'sort' => 100];
-    $wasVybor = $id && $c['grp'] === 'vybor';
+    $wasVybor = ($id && $c['grp'] === 'vybor') || (function_exists('obor') && obor() !== '');   // spolek zapisuje vedení mezi kontakty
     $errors = [];
     if ($GLOBALS['METHOD'] === 'POST') {
         // Výbor se sestavuje z účtů s funkcí – ruční kontakt výboru jde jen ponechat (dřívější nepárovaný), ne nově založit.

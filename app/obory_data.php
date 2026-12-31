@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /*
  * Texty stránek oborů na webu služby (app/ext/obory_lib.php, app/views/ext/obory/stranka.php).
- * „duties“: co, předpis, co s tím ukázka dělá. Tvrdit jen to, co ukázka opravdu má. Právní tvrzení ověřena ve znění předpisů 27. 12. 2026.
+ * „duties“: co, předpis, co s tím web dělá. Tvrdit jen to, co skutečný web opravdu má. Právní tvrzení ověřena ve znění předpisů 27. 12. 2026.
  */
 return [
     'honebni' => [
@@ -19,7 +19,7 @@ return [
         ],
         'law' => 'Paragrafy jsou ze zákona č. 449/2001 Sb., o myslivosti.',
         'faq' => [['Jak web počítá hlasy?', 'Podle výměry honebních pozemků. Za každý i započatý hektar je jeden hlas, takže 18,35 ha je 19 hlasů.'],
-            ['Vede web i mysliveckou evidenci a odlov?', 'Ne. Ukázka je pro vlastníky pozemků a honebního starostu, ne pro uživatele honitby.']],
+            ['Vede web i mysliveckou evidenci a odlov?', 'Ne. Web je pro vlastníky pozemků a honebního starostu, ne pro uživatele honitby.']],
     ],
     'zahradky' => [
         'h1' => 'Web pro zahrádkářskou osadu',
@@ -33,7 +33,7 @@ return [
         ],
         'law' => 'Zahrádkářský zákon je zákon č. 221/2021 Sb., občanský zákoník zákon č. 89/2012 Sb.',
         'faq' => [['Kdo má víc parcel, má víc hlasů?', 'Ne. Podle občanského zákoníku má každý člen jeden hlas (§ 252 odst. 1).'],
-            ['Kdo zapisuje stav vodoměru?', 'Člen sám na webu, nebo výbor za něj.']],
+            ['Kdo zapisuje stav vodoměru?', 'Výbor, pro všechny parcely najednou. Člen pak vidí svou spotřebu a kolik má zaplatit.']],
     ],
     'spolek' => [
         'h1' => 'Web pro spolek',
@@ -47,6 +47,6 @@ return [
         ],
         'law' => 'Paragrafy jsou z občanského zákoníku, zákona č. 89/2012 Sb. Stanovy mohou některá pravidla upravit.',
         'faq' => [['Můžeme hlasovat i mimo schůzi?', 'Ano, když to připouštějí Vaše stanovy (§ 158 odst. 2 občanského zákoníku).'],
-            ['Uvidí seznam členů každý?', 'V ukázce ho vidí jen vedení. Kdo ho smí vidět, mají určit stanovy (§ 236 odst. 1 občanského zákoníku).']],
+            ['Uvidí seznam členů každý?', 'Na webu ho vidí jen vedení. Kdo ho smí vidět, mají určit stanovy (§ 236 odst. 1 občanského zákoníku).']],
     ],
 ];

@@ -341,7 +341,7 @@ function mailing_deliver(array $m, int $authorId, bool $push = true): array
     });
     q('UPDATE mailings SET sent_count = ?, failed_count = ?, failed_list = ? WHERE id = ?', [$sent, count($failed), implode("\n", $failed), $mailingId]);
     if ($push) {
-        push_notify(array_column($recipients, 'id'), site('name'), 'Zpráva od výboru: ' . $m['subject'], '/');
+        push_notify(array_column($recipients, 'id'), site('name'), (function_exists('obor') && obor() !== '' ? '' : 'Zpráva od výboru: ') . $m['subject'], '/');
     }
     audit('mailing_sent', $m['subject'] . ' · ' . $sent . ' příjemců', $authorId ?: null);
     return ['id' => $mailingId, 'sent' => $sent, 'failed' => $failed];

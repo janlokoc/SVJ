@@ -56,6 +56,7 @@ require $root . '/vendor/autoload.php';
 require $root . '/app/lib.php';
 require_once $root . '/app/slowlog_lib.php';
 require __DIR__ . '/TestCase.php';
+require __DIR__ . '/WebServer.php';
 // Testy počítají s výchozím stavem beta programu „vypnuto“; každý test si funkce zapíná sám
 // (migrace platformy v29 je na nové databázi přepne do bety – ta má vlastní test v BetaMarkersTest).
 pq("DELETE FROM platform_settings WHERE key LIKE 'beta\\_%' ESCAPE '\\'");

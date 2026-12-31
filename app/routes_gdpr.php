@@ -16,6 +16,7 @@ function gdpr_export(int $userId, bool $own = true): array
     if (!$u) {
         return [];
     }
+    $isObor = function_exists('obor') && obor() !== '';
     $names = array_column(all('SELECT id, name FROM users'), 'name', 'id');
     $who = fn($id) => $names[(int) $id] ?? 'bývalý uživatel';
     $data = [
@@ -24,7 +25,8 @@ function gdpr_export(int $userId, bool $own = true): array
         'účet' => ['jméno' => $u['name'], 'e-mail' => $u['email'], 'telefon' => $u['phone'], 'vztah k domu' => KINDS[$u['kind']] ?? $u['kind'], 'role na webu' => ROLES[$u['role']] ?? $u['role'],
             'funkce ve společenství' => position_label($u), 'účet aktivní' => (bool) $u['active'], 'e-mailová upozornění' => (bool) $u['email_notify'], 'zprávy od sousedů vypnuté' => !empty($u['chat_off']),
             'dvoufázové ověření' => (bool) $u['totp_enabled'], 'účet založen' => $u['created_at'] ?? null, 'poslední přihlášení' => $u['last_login_at'] ?? null],
-        'jednotky' => array_map(fn($r) => ['jednotka' => unit_name($r), 'spoluvlastnický podíl' => $r['share'] ?? ''], all('SELECT un.* FROM units un JOIN user_units uu ON uu.unit_id = un.id WHERE uu.user_id = ?', [$userId])),
+        ($isObor ? 'záznamy v seznamu členů' : 'jednotky') => array_map(fn($r) => $isObor ? ['číslo' => $r['number'], 'jméno' => $r['owner_note'], 'adresa' => $r['owner_contact'], 'výměra' => $r['area'], 'hlasy' => $r['share']]
+            : ['jednotka' => unit_name($r), 'spoluvlastnický podíl' => $r['share'] ?? ''], all('SELECT un.* FROM units un JOIN user_units uu ON uu.unit_id = un.id WHERE uu.user_id = ?', [$userId])),
         'kontakt na stránce Kontakty' => (function () use ($userId) { board_contacts_ready(); return one('SELECT show_phone AS telefon_zverejnen, show_email AS email_zverejnen, phone AS jiny_telefon, email AS jiny_email, note AS poznamka FROM board_contacts WHERE user_id = ?', [$userId]); })(),
         'korespondenční adresa' => (function () use ($userId) { adr_ready(); return all("SELECT street AS ulice, zip AS psc, city AS obec, at AS zadano FROM owner_addresses WHERE user_id = ? AND source = 'vlastnik'", [$userId]); })(),
         'vzhled webu' => array_filter(look_prefs($userId) ?? []),

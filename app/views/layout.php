@@ -27,11 +27,12 @@ foreach ($planPublic as $pf => $pp) {
 }
 $nav = array_diff_key($nav, array_flip($hiddenPaths));
 $more = array_diff_key($more, array_flip($hiddenPaths), array_flip($planHidden));
-$obor = function_exists('obor') ? obor() : '';   // ukázka jiného oboru než SVJ (app/ext/obory_lib.php): jen stránky, které pro něj dávají smysl
+$obor = function_exists('obor') ? obor() : '';   // web nebo ukázka jiného oboru než SVJ (app/ext/obory_lib.php): jen stránky, které pro něj dávají smysl
 if ($obor !== '') {
     $nav = array_filter($nav, fn($h) => obor_page_ok($obor, (string) $h), ARRAY_FILTER_USE_KEY);
     $more = array_filter($more, fn($h) => obor_page_ok($obor, (string) $h), ARRAY_FILTER_USE_KEY) + ($u ? ['/clenstvi' => 'Moje členství'] : []);
 }
+$oborLive = $obor !== '' && obor_live();   // skutečný web oboru, ne ukázka
 $chatUnread = $u && isset($more['/zpravy']) ? (int) val('SELECT COUNT(*) FROM messages WHERE to_id = ? AND read_at IS NULL', [$u['id']]) : 0;
 // Závady v bytě (nájemník ↔ vlastník): nepřečtené zprávy u položky Nahlásit závadu, nebo u samostatné Závady v bytě (závady pro výbor vypnuté).
 $caseHref = isset($more['/byt']) ? '/byt' : '/zavady';
@@ -250,7 +251,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
       <select id="demo-as" name="jako" data-autosubmit><?php foreach ($obor !== '' ? ['host' => 'návštěvník', 'resident' => 'člen', 'admin' => OBORY[$obor]['head']] : ['host' => 'návštěvník', 'resident' => 'vlastník', 'tenant' => 'nájemník', 'admin' => 'správce (výbor)'] as $k => $l): ?><option value="<?= $k ?>"<?= $demoAs === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach ?></select>
       <noscript><button class="btn btn-small btn-ghost" type="submit">Přepnout</button></noscript></form>
     <?php $demoIco = preg_match('/^\d{8}$/', (string) ($_SESSION['demo_house']['ico'] ?? '')) ? '?ico=' . $_SESSION['demo_house']['ico'] : ''; ?>
-    <?php if ($obor !== ''): ?><a class="btn btn-small btn-accent" href="<?= e(platform_url(OBORY[$obor]['path'])) ?>#ozveme-se">Mám zájem o web</a><?php elseif (shop_shown()): ?><?php if ($demoAs !== 'admin'): /* Obyvatel nebo návštěvník web nezakládá – pošle výboru připravenou zprávu s odkazem (12/2026). */ ?><a class="btn btn-small btn-ghost" href="<?= e(platform_url('/registrace/pro-vybor' . $demoIco)) ?>">Poslat výboru</a><?php endif ?>
+    <?php if ($obor !== ''): ?><a class="btn btn-small btn-accent" href="<?= e(platform_url('/registrace?druh=' . $obor)) ?>">Založit vlastní web</a><?php elseif (shop_shown()): ?><?php if ($demoAs !== 'admin'): /* Obyvatel nebo návštěvník web nezakládá – pošle výboru připravenou zprávu s odkazem (12/2026). */ ?><a class="btn btn-small btn-ghost" href="<?= e(platform_url('/registrace/pro-vybor' . $demoIco)) ?>">Poslat výboru</a><?php endif ?>
     <a class="btn btn-small btn-accent" href="<?= e(platform_url('/registrace' . $demoIco)) ?>">Založit vlastní web</a><?php endif ?></span>
 </div></div>
 <?php endif ?>
@@ -409,7 +410,7 @@ $nosig = $u && empty($GLOBALS['DEMO']) && !support_mode() && empty($_SESSION['pa
         <li><a href="<?= url('/hlaseni') ?>?z=<?= e(rawurlencode(report_back($GLOBALS['PATH'] ?? '/'))) ?>" data-report-open>Chyba nebo nápad k webu</a></li>
         <?php if (setting('webmaster_email')): ?><li><a href="mailto:<?= e(setting('webmaster_email')) ?>">Napsat správci webu</a></li><?php endif ?>
         <?php if (app_shell() !== ''): ?><li><a href="<?= APP_CHANGE_HOUSE ?>">Změnit dům v aplikaci</a></li>
-        <?php elseif (plan_managed() && plan_edition() === 'free'): ?><li class="powered">Web pro SVJ zdarma: <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li>
+        <?php elseif (plan_managed() && plan_edition() === 'free'): ?><li class="powered"><?php if ($obor === ''): ?>Web pro SVJ zdarma: <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a><?php else: ?>Web zdarma: <a href="<?= e(platform_url(OBORY[$obor]['path'])) ?>"><?= e(pset('service_name')) ?></a><?php endif ?></li>
         <?php elseif (plan_managed() && setting('powered_hide') !== '1'): ?><li class="powered">Web <?= $obor === '' ? 'domu ' : '' ?>běží na službě <a href="<?= e(platform_url()) ?>"><?= e(pset('service_name')) ?></a></li><?php endif ?></ul></div>
     </nav>
   </div>

@@ -176,6 +176,9 @@ function plan_limit_error(string $key, int $add = 1): ?string
         'polls' => 'shromáždění a hlasování za rok',
         default => 'použití',
     };
+    if (function_exists('obor') && obor() !== '') {   // jiný obor než SVJ nemá ceník ani vyšší edici: říct jen limit a na koho se obrátit
+        return 'Web má limit ' . number_format($limit, 0, ',', "\u{a0}") . ' ' . $what . ' (využito ' . number_format(plan_used($key), 0, ',', "\u{a0}") . '). Nic se nemaže.' . (pset('contact_email') !== '' ? ' Potřebujete víc? Napište na ' . pset('contact_email') . '.' : '');
+    }
     $next = plan_edition() === 'free' ? 'Standard' : 'Premium';
     if ($key === 'storage') {
         return 'Úložiště je plné: využito ' . number_format(plan_used($key), 0, ',', "\u{a0}") . ' z ' . number_format($limit, 0, ',', "\u{a0}") . ' MB. Nic se nemaže a web běží dál – místo uvolníte smazáním starých souborů' . (shop_shown() ? ', nebo si v části Předplatné přikoupíte úložiště navíc či přejdete na vyšší edici.' : '.');

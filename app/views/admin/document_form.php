@@ -18,9 +18,11 @@
       <label>Datum dokumentu <input type="date" name="doc_date" value="<?= e($doc['doc_date']) ?>"></label>
     </div>
     <?php $current = $doc['visibility']; require __DIR__ . '/_vis.php'; ?>
+    <?php if (!(function_exists('obor') && obor() !== '')): /* web spolku jednotky nemá */ ?>
     <label>Jen pro jednotku (nepovinné)
       <select name="unit_id"><option value="">— pro všechny podle volby výše —</option><?php foreach (unit_options() as $uid => $uname): ?><option value="<?= $uid ?>"<?= (int) $doc['unit_id'] === (int) $uid ? ' selected' : '' ?>><?= e($uname) ?></option><?php endforeach ?></select></label>
     <p class="hint">Dokument přiřazený jednotce uvidí jen lidé z této jednotky a výbor – hodí se pro vyúčtování nebo předpis záloh.</p>
+    <?php endif ?>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit dokument</button><a class="btn btn-ghost" href="<?= url('/admin/dokumenty') ?>">Zrušit</a></div>
   </form>
   <?php if ($doc['id']) { require __DIR__ . '/../ext/docver/_panel.php'; } ?>

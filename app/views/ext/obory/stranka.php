@@ -3,13 +3,13 @@
   <h1><?= e($p['h1']) ?></h1>
   <p class="lead"><?= e($p['lead']) ?></p>
   <div class="actions">
-    <?php if ($demo): ?><a class="btn btn-big" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?>
-    <a class="btn btn-big btn-ghost" href="#ozveme-se">Mám zájem o web</a>
+    <a class="btn btn-big" href="<?= url('/registrace') ?>?druh=<?= e($kind) ?>">Založit web zdarma</a>
+    <?php if ($demo): ?><a class="btn btn-big btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>">Prohlédnout ukázku</a><?php endif ?>
   </div>
 </section>
 <section class="lpx-section obor-page">
   <div class="wrap">
-    <p class="note"><strong>Zatím je to ukázka.</strong> Web pro <?= e($o['for']) ?> ještě nejde založit a nemá ceník. Podle zájmu rozhodneme, jestli ho dokončíme.</p>
+    <p class="note"><strong>Web je zdarma.</strong> Napište IČO nebo název, údaje načteme z rejstříku a web je hotový za pár minut. Nic se samo neobjedná.</p>
     <h2>Co po Vás chtějí předpisy a s čím web pomůže</h2>
     <table class="table">
       <thead><tr><th>Co je potřeba</th><th>Předpis</th><th>Co udělá web</th></tr></thead>
@@ -47,11 +47,11 @@
 </section>
 <section class="lpx-section" id="ozveme-se">
   <div class="wrap">
-    <h2>Chcete takový web?</h2>
+    <h2>Chybí Vám něco?</h2>
     <form method="post" action="<?= url($o['path']) ?>#ozveme-se" class="card form">
       <?= csrf_field() ?>
       <?php if ($error !== ''): ?><p class="flash flash-error" role="alert"><?= e($error) ?></p><?php endif ?>
-      <p>Nechte nám kontakt. Ozveme se a zeptáme se, co by Vám pomohlo.</p>
+      <p>Napište nám, co by web pro <?= e($o['for']) ?> měl ještě umět. Ozveme se Vám.</p>
       <div class="form-row">
         <label>Jméno (nepovinné) <input type="text" name="lead_name" value="<?= e(post('lead_name')) ?>" maxlength="80" autocomplete="name"></label>
         <label>E-mail nebo telefon <input type="text" name="lead_contact" value="<?= e(post('lead_contact')) ?>" maxlength="120" required autocomplete="email"></label>

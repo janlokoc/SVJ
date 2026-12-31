@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 56;
+const PLATFORM_DB_VERSION = 57;
 function platform_db(): SvjPdo
 {
     static $pdo = null;
@@ -478,6 +478,10 @@ SQL);
             pages INTEGER NOT NULL DEFAULT 0, docs INTEGER NOT NULL DEFAULT 0, at TEXT NOT NULL);
             PRAGMA user_version = 56;");
     }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 57) {
+        // 1/2027: weby i pro jiné než SVJ. Klíč z OBORY (app/ext/obory_lib.php), '' = společenství vlastníků.
+        $pdo->exec("ALTER TABLE tenants ADD COLUMN obor TEXT NOT NULL DEFAULT ''; PRAGMA user_version = 57;");
+    }
     return $pdo;
 }
 /**
@@ -647,9 +651,9 @@ const PLATFORM_SEO_PAGES = [
     '/funkce/ai-a-napojeni' => ['0.7', 'Umělá inteligence, API a bezpečnost webu SVJ: AI pomocník výboru, napojení na účetnictví a vlastního AI asistenta, převod ze starého webu, zálohy a záznamy.'],
     '/o-nas' => ['0.4', 'Kdo stojí za službou Společný WEB, proč vznikla a kdo ji provozuje.'],
     '/povinnosti-vyboru' => ['0.6', 'Povinnosti a lhůty výboru SVJ: vyúčtování služeb, měsíční informace o spotřebě, shromáždění, revize a další. U každé lhůty předpis a to, co za výbor udělá web domu.'],
-    '/honebni-spolecenstva' => ['0.6', 'Web pro honební společenstvo: seznam členů s hlasy podle výměry, valná hromada, hlasování mimo ni a zápisy podle zákona o myslivosti. Ukázka bez registrace.'],
-    '/zahradkarske-osady' => ['0.6', 'Web pro zahrádkářskou osadu: parcely, odečty vody a elektřiny, pachtovné, platby členů a členská schůze. Ukázka bez registrace.'],
-    '/spolky' => ['0.6', 'Web pro spolek: seznam členů, členské příspěvky s QR platbou, členská schůze, hlasování, akce a dokumenty. Ukázka bez registrace.'],
+    '/honebni-spolecenstva' => ['0.6', 'Web pro honební společenstvo: seznam členů s hlasy podle výměry, valná hromada, hlasování mimo ni a zápisy podle zákona o myslivosti. Založení zdarma, ukázka bez registrace.'],
+    '/zahradkarske-osady' => ['0.6', 'Web pro zahrádkářskou osadu: parcely, odečty vody a elektřiny, pachtovné, platby členů a členská schůze. Založení zdarma, ukázka bez registrace.'],
+    '/spolky' => ['0.6', 'Web pro spolek: seznam členů, členské příspěvky s QR platbou, členská schůze, hlasování, akce a dokumenty. Založení zdarma, ukázka bez registrace.'],
     '/registrace' => ['0.7', 'Založení webu pro výbor SVJ zdarma: najdete dům podle IČO nebo adresy, údaje se načtou z rejstříku a web je hotový za pár minut. Bez platební karty a bez časového omezení.'],
     '/novinky' => ['0.4', 'Novinky webu pro SVJ: co nového web umí a co jsme opravili, s datem a verzí každé změny.'],
     '/aplikace' => ['0.4', 'Aplikace do telefonu pro obyvatele a výbory: výběr domu adresou nebo QR kódem, upozornění na displej a celý web domu na jednom místě.'],
@@ -779,7 +783,7 @@ function platform_llms_txt(): string
         '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/cena-servisu-vytahu' => 'Kolik stojí servis výtahu: porovnání s cenami z veřejných smluv', '/pro-spravce' => 'Pro správcovské firmy', '/bezpecnost' => 'Bezpečnost a ochrana dat', '/bezpecnost/protokol' => 'Protokol o omezené zkoušce zabezpečení ukázky', '/registrace' => 'Založení webu'] as $path => $label) {
         $out .= "- [$label](" . platform_url($path) . ")\n";
     }
-    $out .= "\n## Mimo SVJ (zatím ukázky, web se ještě nedá založit)\n\n";
+    $out .= "\n## Mimo SVJ (web zdarma, druh se pozná podle IČO)\n\n";
     foreach (OBORY as $o) {
         $out .= '- [' . $o['nav'] . '](' . platform_url($o['path']) . '): ' . PLATFORM_SEO_PAGES[$o['path']][1] . "\n";
     }
@@ -1758,13 +1762,13 @@ function signup_slug_problem(string $slug): ?string
 function tenant_create(array $t): void
 {
     $t += ['accent' => '', 'tagline' => 'Společenství vlastníků jednotek', 'full' => '', 'address' => '', 'unit_prefix' => '', 'entrances' => 'A', 'look' => 'les', 'lang' => 'cs', 'custom_domain' => '',
-        'seed' => '', 'note' => '', 'active' => 1, 'billing' => 0, 'trial_ends' => '', 'paid_until' => '', 'owner_name' => '', 'owner_email' => '', 'demo' => 0, 'terms_at' => '', 'style' => 'klasik'];
+        'seed' => '', 'note' => '', 'active' => 1, 'billing' => 0, 'trial_ends' => '', 'paid_until' => '', 'owner_name' => '', 'owner_email' => '', 'demo' => 0, 'terms_at' => '', 'style' => 'klasik', 'obor' => ''];
     if ($t['full'] === '') {
         $t['full'] = $t['name'];
     }
-    pq('INSERT INTO tenants (slug, name, title, accent, tagline, "full", address, unit_prefix, entrances, look, lang, custom_domain, seed, note, active, created_at, billing, trial_ends, paid_until, owner_name, owner_email, demo, terms_at, style) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    pq('INSERT INTO tenants (slug, name, title, accent, tagline, "full", address, unit_prefix, entrances, look, lang, custom_domain, seed, note, active, created_at, billing, trial_ends, paid_until, owner_name, owner_email, demo, terms_at, style, obor) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         [$t['slug'], $t['name'], $t['title'], $t['accent'], $t['tagline'], $t['full'], $t['address'], $t['unit_prefix'], $t['entrances'], $t['look'], $t['lang'], $t['custom_domain'], $t['seed'], $t['note'], $t['active'],
-            date('Y-m-d H:i:s'), $t['billing'], $t['trial_ends'], $t['paid_until'], $t['owner_name'], $t['owner_email'], $t['demo'], $t['terms_at'], $t['style']]);
+            date('Y-m-d H:i:s'), $t['billing'], $t['trial_ends'], $t['paid_until'], $t['owner_name'], $t['owner_email'], $t['demo'], $t['terms_at'], $t['style'], $t['obor']]);
     tenant_pdo($t['slug']);   // založí databázi a naplní ji výchozím obsahem
 }
 
@@ -3189,7 +3193,6 @@ function cert_reminders(): void
 const PLANNED_FEATURES = [
     // Nejdřív to, co je hotové a čeká jen na zájem (28. 12. 2026).
     'mobilni-aplikace' => ['Aplikace v App Store a Google Play', 'Web domu jako aplikace, kterou obyvatelé najdou v obchodě se svým telefonem.', 'aplikace zdarma ve všech edicích · upozornění do telefonu od edice Standard', 'Mobilní aplikace'],
-    'spolky' => ['Web i pro jiné spolky', 'Honební společenstva, zahrádkářské osady a spolky. Ukázky si můžete prohlédnout už teď.', 'zatím bez ceníku', 'Web pro spolky'],
     'ai-zapis-nahravka' => ['Zápis ze shromáždění z nahrávky', 'Nahrajete zvukový záznam schůze a AI z něj připraví zápis. (Zápis z poznámek a z nahraného přepisu už funguje.)', 'všechny edice · z kreditu služeb', 'Zápis z nahrávky'],
     'sms' => ['SMS upozornění', 'Důležitá oznámení a pozvánky i vlastníkům, kteří nečtou e-mail.', 'z kreditu služeb · 1,50 Kč za SMS, v Premium 100 SMS ročně v ceně', 'SMS upozornění'],
     'dopisy' => ['Dopisy poštou z webu', 'Pozvánku, hlasování nebo vyúčtování pošlete z webu jako papírový dopis tomu, kdo nechce e-mail.', 'všechny edice · z kreditu služeb · {dopis_obyc} za obyčejný dopis, {dopis_dop} za doporučený', 'Dopisy poštou'],
@@ -3324,14 +3327,6 @@ const PLANNED_DETAILS = [
         'how' => ['Obyvatelé si aplikaci stáhnou z App Store nebo Google Play.', 'Při prvním spuštění vyberou svůj dům: zadají adresu webu, nebo naskenují QR kód. Pak se přihlásí stejně jako na webu.', 'Upozornění do telefonu chodí přímo z aplikace, pokud je má dům ve své edici (od Standardu).', 'Obsah je stejný jako na webu domu – nic se nevyplňuje dvakrát.'],
         'note' => 'Stažení i používání aplikace je zdarma ve všech edicích; upozornění do telefonu mají domy od edice Standard, stejně jako dnes na webu.',
         'state' => ['hotové, čekáme na zájem SVJ', 'Aplikace pro Android i iPhone máme naprogramované. Do obchodů je dáme, až o ně společenství projeví zájem. Před spuštěním je ještě čeká zkouška na různých telefonech a schválení Googlem a Applem, proto termín neslibujeme.'],
-    ],
-    'spolky' => [
-        'lead' => 'Stejný web, jen podle pravidel honebního společenstva, zahrádkářské osady nebo spolku.',
-        'problem' => 'Výbor spolku řeší totéž co výbor SVJ: svolat schůzi, spočítat hlasy, napsat zápis a dát všem vědět. Hlasuje se ale podle jiných pravidel, třeba v honebním společenstvu podle hektarů, a web pro dům na to nestačí.',
-        'how' => ['Web používá názvy a pravidla podle toho, komu slouží: valná hromada, členská schůze, honební starosta.', 'Hlasy spočítá podle členů nebo podle výměry pozemků.', 'Pozvánka, prezence, hlasování a zápis fungují jako u SVJ.', 'Členové najdou na jednom místě oznámení, dokumenty a kontakty.'],
-        'note' => 'Ukázky jsou hotové, web pro spolek ale zatím nejde založit a nemá ceník.',
-        'state' => ['ukázky hotové, čekáme na zájem', 'Ukázky si můžete prohlédnout už teď. Jestli web pro spolky dokončíme, rozhodneme podle zájmu, termín neslibujeme.'],
-        'links' => ['/honebni-spolecenstva' => 'Honební společenstva', '/zahradkarske-osady' => 'Zahrádkářské osady', '/spolky' => 'Spolky'],
     ],
     'exekuce' => [
         'lead' => 'Jedno kliknutí ukáže, jestli má dlužník exekuce a kdo je vede.',

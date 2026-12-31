@@ -4,6 +4,7 @@
     $people = $people ?? [];
     $reviews = array_filter($people, fn($p) => trim((string) ($p['review'] ?? '')) !== '');
     $looseBoard = array_filter($contacts, fn($c) => $c['grp'] === 'vybor'); ?>
+  <?php $isObor = function_exists('obor') && obor() !== ''; if (!$isObor): /* spolek zapisuje vedení mezi kontakty, funkce v účtech nemá */ ?>
   <section class="card" id="vybor">
     <h2>Výbor a kontrolní komise</h2>
     <p class="hint">Seznam se sestavuje z uživatelů s funkcí. Člena přidáte nebo odeberete v <a href="<?= url('/admin/uzivatele') ?>">Uživatelích</a> volbou „Kdo to je“; funkce se bere z jeho účtu. Tady jen určíte, zda je na stránce Kontakty vidět jeho telefon a e-mail – bez zaškrtnutí se nezveřejní.</p>
@@ -39,10 +40,10 @@
     </form>
     <?php endif ?>
   </section>
-
   <h2>Ostatní kontakty</h2>
-  <?php if (!$contacts): ?><div class="empty"><p>Zatím tu není žádný další kontakt. Přidejte správce domu, účetní a havarijní služby – obyvatelé je najdou na stránce Kontakty.</p><p class="empty-new"><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Přidat první kontakt</a></p><p class="empty-plus hint">Přidáte ho tlačítkem + dole.</p></div><?php else: ?>
-  <?php if ($looseBoard): ?><p class="hint">Kontakty označené „ruční kontakt výboru“ se nepodařilo spárovat s žádným účtem s funkcí (jiné jméno i e-mail). Na stránce Kontakty jsou dál ve výboru. Má-li člověk účet, nastavte mu v Uživatelích funkci a upravte zde jméno nebo e-mail podle účtu – kontakt se pak převede sám. Pokud účet mít nebude, můžete kontakt ponechat.</p><?php endif ?>
+  <?php endif ?>
+  <?php if (!$contacts): ?><div class="empty"><p><?= $isObor ? 'Zatím tu není žádný kontakt. Přidejte ' . e(OBORY[obor()]['head']) . ' nebo jiného člena vedení, členové ho najdou na stránce Kontakty.' : 'Zatím tu není žádný další kontakt. Přidejte správce domu, účetní a havarijní služby – obyvatelé je najdou na stránce Kontakty.' ?></p><p class="empty-new"><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Přidat první kontakt</a></p><p class="empty-plus hint">Přidáte ho tlačítkem + dole.</p></div><?php else: ?>
+  <?php if ($looseBoard && !$isObor): ?><p class="hint">Kontakty označené „ruční kontakt výboru“ se nepodařilo spárovat s žádným účtem s funkcí (jiné jméno i e-mail). Na stránce Kontakty jsou dál ve výboru. Má-li člověk účet, nastavte mu v Uživatelích funkci a upravte zde jméno nebo e-mail podle účtu – kontakt se pak převede sám. Pokud účet mít nebude, můžete kontakt ponechat.</p><?php endif ?>
   <table class="table">
     <thead><tr><th>Jméno</th><th>Skupina</th><th>Funkce</th><th>Telefon</th><th>E-mail</th><th></th></tr></thead>
     <tbody>

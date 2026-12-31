@@ -1274,7 +1274,7 @@ function render(string $view, array $data = []): void
     $t2 = microtime(true);
     $out = page_translatable() ? translate_html($html, current_lang()) : $html;
     if (function_exists('obor') && obor() !== '') {
-        $out = obor_html($out, obor());   // ukázky oborů mimo SVJ mají vlastní názvy (app/ext/obory_lib.php)
+        $out = obor_html($out, obor(), obor_live());   // ukázky oborů mimo SVJ mají vlastní názvy (app/ext/obory_lib.php)
     }
     $GLOBALS['TIMING_RENDER'] = ['view' => $t1 - $t0, 'layout' => $t2 - $t1, 'translate' => microtime(true) - $t2];   // měření na stagingu (index.php)
     echo $out;
@@ -2372,7 +2372,7 @@ function mail_text_html(string $text): string
 function mail_deliver(array $msg): bool
 {
     // Testy: zprávy se jen zapíší do souboru (SVJ_MAIL_CAPTURE), nic se neodešle.
-    if (($capture = getenv('SVJ_MAIL_CAPTURE')) && PHP_SAPI === 'cli') {
+    if (($capture = getenv('SVJ_MAIL_CAPTURE')) && in_array(PHP_SAPI, ['cli', 'cli-server'], true)) {
         file_put_contents($capture, json_encode(['to' => $msg['to'], 'subject' => $msg['subject'], 'body' => $msg['body'], 'reply_to' => (string) ($msg['headers']['Reply-To'] ?? '')], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);
         $GLOBALS['MAIL_LAST'] = 'capture';
         return true;
@@ -2729,6 +2729,10 @@ const APP_CREATE = [
         ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'Název a kategorie se předvyplní', 'doc'], ['/admin/papiry', '/admin/papiry', 'Vyfotit papíry domu', 'AI z nich navrhne smlouvy, revize a termíny', 'camera'], ['/admin/uzivatele/novy', '/admin/uzivatele', 'Přidat obyvatele', 'Založí účet pro přístup na web', 'user'], ['/admin/vydaje/nova', '/admin/vydaje', 'Nahrát fakturu', 'Zapíše výdaj domu', 'wallet'],
         ['/admin/shromazdeni/svolat', '/admin/shromazdeni', 'Svolat shromáždění', 'Průvodce ve čtyřech krocích', 'calendar'], ['/admin/hlasovani/nove', '/admin/hlasovani', 'Nové hlasování', 'Mimo zasedání (per rollam)', 'vote']],
 ];
+/** Tlačítko + na skutečném webu jiného oboru než SVJ (app/ext/oborweb_lib.php). */
+const APP_CREATE_OBOR = [['/admin/aktuality/nova', '/admin/aktuality', 'Nová aktualita', 'Na web a volitelně i e-mailem', 'megaphone'], ['/admin/clenove/novy', '/admin/clenove', 'Přidat člena', 'S pozvánkou na web', 'user'],
+    ['/admin/schuze/nova', '/admin/schuze', 'Svolat schůzi', 'Pozvánka s pořadem jednání', 'calendar'], ['/admin/schuze/nova?druh=akce', '/admin/schuze', 'Nová akce', 'Brigáda, výlet nebo jiný termín', 'calendar'],
+    ['/admin/rozhodovani/nove', '/admin/rozhodovani', 'Rozhodnutí mimo schůzi', 'Členové hlasují na webu', 'vote'], ['/admin/dokumenty/novy', '/admin/dokumenty', 'Nahrát dokument', 'Stanovy, zápisy a smlouvy', 'doc']];
 /**
  * Totéž pro výbor na webu domu (hlášení 24. 12. 2026: „Jak přidám novou anketu na mobilu?“): na stránce obyvatel nabídne
  * tlačítko + jako první to, co se na ní vytváří v administraci: stránka => [adresa, stránka v menu administrace, název].
@@ -2755,7 +2759,8 @@ const APP_ICONS = ['/' => 'home', '/clenstvi' => 'user', '/muj-byt' => 'key', '/
 /** Položky tlačítka + pro daný pohled ('obyvatel' | 'vybor') podle stránek, které jsou v menu ($nav: adresa => název). */
 function app_create(string $view, array $nav): array
 {
-    return array_values(array_filter(APP_CREATE[$view] ?? [], fn(array $i) => isset($nav[$i[1]])));
+    $items = $view === 'vybor' && function_exists('obor') && obor() !== '' ? (obor_live() ? APP_CREATE_OBOR : []) : APP_CREATE[$view] ?? [];
+    return array_values(array_filter($items, fn(array $i) => isset($nav[$i[1]])));
 }
 /**
  * Stránky, které mají v administraci své místo (oblast, drobečková navigace), ale v menu nejsou samostatnou položkou
@@ -2943,8 +2948,9 @@ function build_mail(string $body, ?string $token): array
     $track = fn(string $url): string => $token === null ? $url
         : $base . '/e/' . $token . '?u=' . rawurlencode(substr($url, strlen($base)) ?: '/');
     $pattern = '~' . preg_quote($base, '~') . '(?:/[^\s<"]*[^\s<".,;:!?)])?~u';
-    $footer = 'Zprávu posílá výbor ' . site('name') . ' obyvatelům domu s účtem na webu.';
-    $notice = $token === null ? '' : ' Web eviduje otevření zprávy a odkazů v ní, aby výbor věděl, ke komu se informace dostala.';
+    $isObor = function_exists('obor') && obor() !== '';
+    $footer = $isObor ? 'Zprávu posílá ' . site('name') . ' členům s účtem na webu.' : 'Zprávu posílá výbor ' . site('name') . ' obyvatelům domu s účtem na webu.';
+    $notice = $token === null ? '' : ' Web eviduje otevření zprávy a odkazů v ní, aby ' . ($isObor ? 'vedení vědělo' : 'výbor věděl') . ', ke komu se informace dostala.';
     $text = preg_replace_callback($pattern, fn($m) => $track($m[0]), trim(str_replace('**', '', $body)))
         . "\n\n-- \n" . $footer . $notice . "\nZasílání zpráv si můžete vypnout ve svém účtu: " . absolute_url('/muj-ucet') . "\n";
     $html = preg_replace_callback('~href="(' . preg_quote(e($base), '~') . '[^"]*)"~u', fn($m) => 'href="' . e($track(html_entity_decode($m[1], ENT_QUOTES))) . '"', format_text($body));
@@ -3635,7 +3641,8 @@ function send_account_invite(array $user): array
     q('UPDATE users SET invite_hash = ?, invite_expires = ? WHERE id = ?', [hash('sha256', $token), date('Y-m-d H:i:s', time() + $days * 86400), $user['id']]);
     $link = absolute_url('/pozvanka/' . $token);
     // Úvod a závěr si výbor může upravit (app/ext/textyemailu_lib.php); odkaz a jeho platnost jsou povinné.
-    $text = mail_tpl_text('pozvanka-ucet', ['jmeno' => (string) ($user['name'] ?? '')], "Účet si aktivujete nastavením hesla na této adrese (platí $days dní):\n$link\n\nPřihlašovat se budete tímto e-mailem.");
+    $text = function_exists('obor') && obor() !== '' ? "Dobrý den,\n\n" . site('name') . " má nový web a máte na něm účet. Najdete tam aktuality, dokumenty a pozvánky na schůze.\n\nÚčet si aktivujete nastavením hesla na této adrese (platí $days dní):\n$link\n\nPřihlašovat se budete tímto e-mailem.\n\nPokud zprávu nečekáte, ignorujte ji prosím."
+        : mail_tpl_text('pozvanka-ucet', ['jmeno' => (string) ($user['name'] ?? '')], "Účet si aktivujete nastavením hesla na této adrese (platí $days dní):\n$link\n\nPřihlašovat se budete tímto e-mailem.");
     return [send_mail($user['email'], 'Váš účet na webu ' . site('name'), $text), $link];
 }
 
@@ -3844,7 +3851,7 @@ function user_badge(array $u): string
         return 'účetní domu' . ($units !== '' ? ' · ' . $units : '');
     }
     if (function_exists('obor') && obor() !== '') {
-        return $u['role'] === 'admin' ? OBORY[obor()]['head'] : 'člen';
+        return $u['role'] === 'admin' ? (obor_live() ? 'správa webu' : OBORY[obor()]['head']) : 'člen';
     }
     return ($position !== '' ? mb_strtolower($position) : mb_strtolower(KINDS[$u['kind']] ?? '')) . ($units !== '' ? ' · ' . $units : '');
 }

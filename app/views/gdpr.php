@@ -1,7 +1,7 @@
 <div class="wrap page narrow">
   <p class="crumbs"><a href="<?= url('/muj-ucet') ?>">← Můj účet</a></p>
   <header class="page-head"><h1>Moje údaje a soukromí</h1>
-    <p class="lead">Co o Vás tento web ukládá a jak s tím můžete naložit. Správcem údajů je společenství, kterému web patří; podrobnosti jsou na stránce <a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a>.</p></header>
+    <p class="lead">Co o Vás tento web ukládá a jak s tím můžete naložit. Správcem údajů je společenství, kterému web patří; podrobnosti jsou na stránce <a href="<?= function_exists('obor') && obor() !== '' ? e(platform_url('/ochrana-udaju')) : url('/ochrana-udaju') ?>">Ochrana osobních údajů</a>.</p></header>
 
   <section class="card">
     <h2>Co o Vás ukládáme</h2>

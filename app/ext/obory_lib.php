@@ -5,8 +5,9 @@ declare(strict_types=1);
  * Obory mimo SVJ (12/2026): honební společenstva, zahrádkářské osady a spolky. Společný základ je web domu; obor k němu přidává
  * názvy (OBORY_WORDS), pravidla hlasování, stránku na webu služby a ukázkový web.
  *
- * Zatím jen stránky a ukázky: web jiného oboru se nedá založit, registrace zájemce pošle na stránku jeho oboru. Obor webu se pozná
- * podle sloupce seed u ukázky (tenants.demo = OBOR_DEMO); weby SVJ nic z tohoto souboru neovlivní (obor() vrací '').
+ * Skutečný web oboru vzniká v registraci (od 1/2027): druh navrhne ARES a zakladatel ho potvrdí, uloží se do tenants.obor. U ukázky
+ * (tenants.demo = OBOR_DEMO) je obor ve sloupci seed. Weby SVJ nic z tohoto souboru neovlivní (obor() vrací '').
+ * Správa skutečného webu: app/ext/oborweb_lib.php a app/ext/routes_oborweb.php.
  *
  * Předpisy ověřené 27. 12. 2026: zákon č. 449/2001 Sb., o myslivosti (§ 18 až 23), zákon č. 89/2012 Sb., občanský zákoník
  * (§ 158, 158a, 236, 248 až 254), zákon č. 221/2021 Sb., zahrádkářský zákon (§ 3 až 6).
@@ -37,7 +38,13 @@ function obor(): string
 }
 function obor_of_tenant(?array $t): string
 {
-    return $t && (int) ($t['demo'] ?? 0) === OBOR_DEMO && isset(OBORY[$t['seed'] ?? '']) ? (string) $t['seed'] : '';
+    $kind = $t ? (string) match ((int) ($t['demo'] ?? 0)) { OBOR_DEMO => $t['seed'] ?? '', 0 => $t['obor'] ?? '', default => '' } : '';
+    return isset(OBORY[$kind]) ? $kind : '';
+}
+/** Skutečný web jiného oboru než SVJ (ne ukázka). */
+function obor_live(): bool
+{
+    return obor() !== '' && empty(tenant_row(TENANT)['demo']);
 }
 /**
  * Obor podle rejstříku: [klíč, jisté?]. Honební společenstvo a spolek mají vlastní právní formu. Zahrádkářské spolky mají stejnou
@@ -58,11 +65,15 @@ function obor_from_register(string $form, string $name): array
     }
     return ['', false];
 }
-/** Věta pro toho, kdo v registraci SVJ zadal IČO jiného oboru; '' když obor neznáme. */
-function obor_register_hint(string $form, string $name): string
+/** Které druhy může zakladatel zvolit, když rejstřík ukázal $kind: spolek a zahrádkáři mají stejnou právní formu, proto se dají zaměnit. */
+function obor_choices(string $kind): array
 {
-    [$key] = obor_from_register($form, $name);
-    return $key === '' ? '' : 'Podle ARES to není SVJ, ale ' . OBORY[$key]['one'] . '. Weby pro ' . OBORY[$key]['for'] . ' připravujeme, ukázka je na ' . preg_replace('~^https?://~', '', platform_url(OBORY[$key]['path'])) . '.';
+    return in_array($kind, ['zahradky', 'spolek'], true) ? ['zahradky', 'spolek'] : (isset(OBORY[$kind]) ? [$kind] : []);
+}
+/** Právní formy, mezi kterými registrace hledá podle názvu; '' = všechny mimo SVJ. */
+function obor_forms(string $kind = ''): array
+{
+    return $kind === 'honebni' ? OBORY['honebni']['forms'] : ($kind === '' ? [...OBORY['honebni']['forms'], ...OBORY['spolek']['forms']] : OBORY['spolek']['forms']);
 }
 
 // ---------- Hlasy a usnášeníschopnost ----------
@@ -162,14 +173,28 @@ function obor_demos_ensure(): void
 /** Stránky, které ukázka oboru má (začátek adresy); ostatní části webu domu jsou psané pro SVJ, a proto se v ní neukazují. */
 const OBOR_PAGES = ['/aktuality', '/dokumenty', '/kontakty', '/terminy', '/hlasovani', '/ankety', '/diskuze', '/clenstvi', '/vstup', '/demo-prihlaseni', '/odhlaseni', '/soubor',
     '/hledat', '/vzhled', '/manifest.webmanifest', '/sw.js', '/apple-touch-icon.png', '/icon', '/logo', '/robots.txt', '/sitemap.xml', '/hlaseni', '/prihlaseni', '/dokument'];
+/** Jen v ukázce. */
 const OBOR_PAGES_EXTRA = ['zahradky' => ['/odecty', '/platby'], 'spolek' => ['/platby', '/rezervace']];
+
+/** K tomu na skutečném webu: účet, přihlášení a pozvánky, správa obsahu. Platby, odečty a rezervace domu sem nepatří (mají edice a texty pro SVJ). */
+const OBOR_PAGES_LIVE = ['/muj-ucet', '/zapomenute-heslo', '/obnova-hesla', '/overit-email', '/pozvanka', '/vitejte', '/podpora-vstup', '/sso', '/push', '/kalendar', '/ochrana-udaju', '/nahlasit',
+    '/e', '/telefon', '/odblokovat', '/navsteva', '/favicon.ico', '/admin/clenove', '/admin/schuze', '/admin/rozhodovani', '/admin/parcely', '/admin/prispevky', '/admin/aktuality',
+    '/admin/dokumenty', '/admin/kontakty', '/admin/nastaveni', '/admin/data-domu', '/admin/predplatne/zrusit-web'];
+
+/** Části povolených stránek, které jsou jen pro domy: zvát další lidi ke svému záznamu smí na webu spolku jen vedení. */
+const OBOR_PAGES_OFF = ['/muj-ucet/pozvat', '/muj-ucet/adresa', '/muj-ucet/pozvanka', '/muj-ucet/tydenni-prehled', '/muj-ucet/zvonek', '/admin/dokumenty/zakladni', '/admin/dokumenty/hromadne', '/admin/kontakty/vybor', '/admin/kontakty/overeno'];
 
 function obor_page_ok(string $kind, string $path): bool
 {
+    foreach (OBOR_PAGES_OFF as $p) {
+        if ($path === $p || str_starts_with($path, $p . '/')) {
+            return false;
+        }
+    }
     if ($path === '/' || isset(obor_admin_nav($kind)[$path])) {
         return true;
     }
-    foreach ([...OBOR_PAGES, ...(OBOR_PAGES_EXTRA[$kind] ?? [])] as $p) {
+    foreach ([...OBOR_PAGES, ...(obor_live() ? OBOR_PAGES_LIVE : OBOR_PAGES_EXTRA[$kind] ?? [])] as $p) {
         if ($path === $p || str_starts_with($path, $p . '/') || ($p === '/icon' && str_starts_with($path, '/icon'))) {
             return true;
         }
@@ -182,6 +207,7 @@ function obor_admin_nav(string $kind): array
     if (!isset(OBORY[$kind])) {
         return [];
     }
+    $live = obor_live();
     $nav = ['/admin' => 'Přehled', '/admin/clenove' => $kind === 'honebni' ? 'Seznam členů a hlasy' : 'Seznam členů'];
     if ($kind === 'zahradky') {
         $nav['/admin/parcely'] = 'Parcely a odečty';
@@ -194,6 +220,10 @@ function obor_admin_nav(string $kind): array
     if ($kind === 'honebni') {
         $nav['/admin/rozhodovani'] = 'Mimo valnou hromadu';
     }
+    if ($live) {   // skutečný web: k tomu obsah a nastavení
+        $nav['/admin/schuze'] = OBORY[$kind]['meeting'] . ' a akce';
+        $nav += ['/admin/aktuality' => 'Aktuality', '/admin/dokumenty' => 'Dokumenty', '/admin/kontakty' => 'Kontakty', '/admin/nastaveni' => 'Nastavení webu'];
+    }
     return $nav;
 }
 /** Oblasti administrace pro rozvržení (stejný tvar jako ADMIN_AREAS). */
@@ -203,7 +233,8 @@ function obor_admin_areas(string $kind): array
     $money = array_values(array_intersect(['/admin/parcely', '/admin/prispevky'], array_keys($nav)));
     return ['prehled' => ['Přehled', 'home', ['/admin']], 'lide' => ['Členové', 'user', ['/admin/clenove']]]
         + ($money ? ['finance' => [$kind === 'zahradky' ? 'Parcely' : 'Příspěvky', 'wallet', $money]] : [])
-        + ['rozhodovani' => ['Rozhodování', 'vote', ['/admin/schuze', '/admin/rozhodovani']]];
+        + ['rozhodovani' => ['Rozhodování', 'vote', ['/admin/schuze', '/admin/rozhodovani']]]
+        + (isset($nav['/admin/nastaveni']) ? ['komunikace' => ['Obsah webu', 'megaphone', ['/admin/aktuality', '/admin/dokumenty', '/admin/kontakty']], 'nastaveni' => ['Nastavení', 'building', ['/admin/nastaveni']]] : []);
 }
 
 /** Členové ukázky: jméno, počet hlasů, výměra v hektarech (honební společenstvo) a účet, pokud ho mají. */
@@ -265,9 +296,9 @@ function obor_garden_use(array $readings): array
     return $out;
 }
 /** Roční platba za parcelu: pachtovné podle výměry, voda a elektřina podle spotřeby. */
-function obor_garden_bill(float $area, array $use): array
+function obor_garden_bill(float $area, array $use, array $rates = OBOR_GARDEN_RATES): array
 {
-    $b = ['lease' => round($area * OBOR_GARDEN_RATES['m2']), 'sv' => round(($use['sv'] ?? 0) * OBOR_GARDEN_RATES['sv']), 'el' => round(($use['el'] ?? 0) * OBOR_GARDEN_RATES['el'])];
+    $b = ['lease' => round($area * $rates['m2']), 'sv' => round(($use['sv'] ?? 0) * $rates['sv']), 'el' => round(($use['el'] ?? 0) * $rates['el'])];
     return $b + ['total' => array_sum($b)];
 }
 
@@ -281,7 +312,7 @@ function obor_roles(string $kind): array
     $board = ['honebni' => 'Seznam členů s hlasy podle hektarů, usnášeníschopnost valné hromady a rozhodnutí mimo ni.',
         'zahradky' => 'Seznam členů, parcely s odečty a platbami a příprava členské schůze.',
         'spolek' => 'Seznam členů, přehled příspěvků a příprava členské schůze.'][$kind];
-    return ['host' => ['Návštěvník bez účtu', 'Co uvidí kdokoli: aktuality, veřejné dokumenty, kontakty a termíny.', 'Prohlédnout jako návštěvník'],
+    return ['host' => ['Návštěvník bez účtu', 'Co uvidí kdokoli: aktuality, veřejné dokumenty, kontakty a nejbližší termín.', 'Prohlédnout jako návštěvník'],
         'resident' => ['Člen', $member, 'Vstoupit jako člen'],
         'admin' => [mb_strtoupper(mb_substr($o['head'], 0, 1)) . mb_substr($o['head'], 1) . ' a ' . $o['board'], $board, 'Vstoupit jako ' . $o['head']]];
 }
@@ -296,6 +327,11 @@ const OBORY_WORDS = [
     '*' => [
         'Pro obyvatele domu a členy výboru' => 'Pro členy a výbor',
         'Pro obyvatele domu' => 'Pro členy',
+        'Přístup Vám založí výbor SVJ' => 'Přístup Vám založí vedení',
+        'Správcem údajů je společenství, kterému web patří' => 'Správcem údajů je ten, komu web patří',
+        'E-mail a přiřazení k jednotce opraví výbor' => 'E-mail a zápis v seznamu členů opraví vedení',
+        'Smaže se Váš účet, kontaktní údaje, zprávy se sousedy, rezervace a přiřazení k jednotce' => 'Smaže se Váš účet a kontaktní údaje na webu. V seznamu členů zůstanete',
+        'příspěvky v diskuzi a nahlášené závady bez Vašeho jména, hlasy a potvrzení účasti Vaší jednotky (jsou součástí zápisů ze shromáždění, které společenství musí uchovávat), údaje o vlastníkovi jednotky z katastru nemovitostí a provozní záznamy' => 'záznam v seznamu členů, hlasy a potvrzení účasti (patří k zápisům ze schůzí) a provozní záznamy',
         'jen přihlášeným obyvatelům domu' => 'jen přihlášeným členům',
         'jen pro obyvatele domu' => 'jen pro členy',
         'Rychlé zjištění názoru obyvatel' => 'Rychlé zjištění názoru členů',
@@ -352,25 +388,39 @@ const OBORY_WORDS = [
     'spolek' => [],
 ];
 
-/** Přeloží texty a vybrané atributy hotové stránky do názvů oboru. */
-function obor_html(string $html, string $kind): string
+/**
+ * Přeloží texty a vybrané atributy hotové stránky do názvů oboru. Na skutečném webu ($live) se nesmí měnit, co napsali lidé: obsah
+ * polí zůstává a jednotlivá slova („Dům“, „vlastník“) se nahradí jen tam, kde jsou celým popiskem; uvnitř vět jen ustálená spojení.
+ */
+function obor_html(string $html, string $kind, bool $live = false): string
 {
     $words = array_merge(OBORY_WORDS['*'], OBORY_WORDS[$kind] ?? []);
     if (!$words) {
         return $html;
     }
     static $cache = [];
-    if (!isset($cache[$kind])) {
+    $ck = $kind . ($live ? '+' : '');
+    $kept = [];
+    if ($live) {
+        $html = (string) preg_replace_callback('~(<textarea\b[^>]*>)(.*?)(</textarea>)~su', function ($m) use (&$kept) {
+            $kept[] = $m[2];
+            return $m[1] . "\x02" . (count($kept) - 1) . "\x02" . $m[3];
+        }, $html);
+    }
+    if (!isset($cache[$ck])) {
         $map = [];
         foreach ($words as $from => $to) {
             $map[$from] = $to;
             $map[mb_strtoupper(mb_substr($from, 0, 1)) . mb_substr($from, 1)] ??= mb_strtoupper(mb_substr($to, 0, 1)) . mb_substr($to, 1);
         }
         uksort($map, fn($a, $b) => strlen((string) $b) <=> strlen((string) $a));
-        $cache[$kind] = [$map, '~(?<![\p{L}\p{N}])(?:' . implode('|', array_map(fn($w) => str_replace(' ', '\s+', preg_quote((string) $w, '~')), array_keys($map))) . ')(?![\p{L}\p{N}])~u'];
+        $alt = fn(array $keys) => implode('|', array_map(fn($w) => str_replace(' ', '\s+', preg_quote((string) $w, '~')), $keys));
+        $phrases = array_filter(array_keys($map), fn($w) => !$live || str_contains((string) $w, ' '));
+        $cache[$ck] = [$map, '~(?<![\p{L}\p{N}])(?:' . $alt($phrases) . ')(?![\p{L}\p{N}])' . ($live ? '|(?<=^|^\s)(?:' . $alt(array_diff(array_keys($map), $phrases)) . ')(?=\s*[:\d]*\s*$)' : '') . '~u'];
     }
-    [$map, $re] = $cache[$kind];
+    [$map, $re] = $cache[$ck];
     $swap = fn(string $s): string => (string) preg_replace_callback($re, fn($m) => $map[preg_replace('/\s+/u', ' ', $m[0])] ?? $m[0], $s);
     $html = (string) preg_replace_callback('~(\s(?:placeholder|aria-label|title|alt|content|data-label|data-confirm)=")([^"]*)(")~u', fn($m) => $m[1] . $swap($m[2]) . $m[3], $html);
-    return (string) preg_replace_callback('~(>)([^<>]+)(<)~u', fn($m) => $m[1] . $swap($m[2]) . $m[3], $html);
+    $html = (string) preg_replace_callback('~(>)([^<>]+)(<)~u', fn($m) => $m[1] . $swap($m[2]) . $m[3], $html);
+    return $kept ? (string) preg_replace_callback('~\x02(\d+)\x02~', fn($m) => $kept[(int) $m[1]] ?? '', $html) : $html;
 }
