@@ -23,7 +23,7 @@ return [
         ['fix', 'Srovnání spotřeby s loňskem už 31. den v měsíci nezmizí.'],
     ]],
     ['version' => '2026.12.31.4', 'date' => '2026-12-31', 'title' => 'Denní sken zranitelností', 'image' => ['novinky/sken.jpg', 'Stránka Bezpečnost a ochrana dat: datum a výsledek posledního skenu.'], 'items' => [
-        ['new', 'Každou noc se program webu, jeho knihovny a nastavení automaticky zkontrolují na známé zranitelnosti. Datum a výsledek posledního skenu najdete na stránce Bezpečnost a ochrana dat.'],
+        ['new', 'Každý den se program webu, jeho knihovny a nastavení automaticky zkontrolují na známé zranitelnosti. Datum a výsledek posledního skenu najdete na stránce Bezpečnost a ochrana dat.'],
     ]],
     ['version' => '2026.12.31.3', 'date' => '2026-12-31', 'title' => 'Účet pro účetní domu', 'image' => ['novinky/ucet-ucetni.jpg', 'Přehled účetní domu: platby k zařazení, faktury po splatnosti a jednotky s nedoplatkem.'], 'items' => [
         ['new', 'Vaše účetní dostane vlastní přihlášení. Pracuje s platbami, fakturami, bankou, účetním deníkem a vyúčtováním. Zprávy, hlasování ani účty obyvatel nevidí. Založíte ho v Uživatelích volbou Účetní domu.'],

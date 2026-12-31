@@ -35,6 +35,7 @@ final class SkenZranitelnostiTest extends TestCase
         $this->assertTrue(sken_receive($this->payload()));
         $html = $this->view('_verejne');
         $this->assertStringContainsString('bez otevřeného nálezu', $html);
+        $this->assertStringContainsString('Každý den', $html, 'GitHub běh zpožďuje, „každou noc“ by nebyla pravda');
         $this->assertStringContainsString(cz_date(date('Y-m-d')), $html);
         $this->assertStringContainsString('Není to penetrační test ani nezávislý audit', $html);
         $this->assertTrue(sken_receive($this->payload([['title' => 'tajny-nalez', 'where' => 'app/lib.php:1', 'detail' => 'popis <b>']])));

@@ -9,7 +9,7 @@ name: Denní sken zranitelností
 
 on:
   schedule:
-    - cron: '41 0 * * *'   # 1:41 / 2:41 českého času
+    - cron: '41 0 * * *'   # 1:41 / 2:41 českého času; GitHub ho umí zpozdit i o hodiny, proto web slibuje „každý den“, ne „každou noc“
   workflow_dispatch:
 
 concurrency:
