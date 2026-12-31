@@ -33,6 +33,7 @@ const CONSOLE_AREAS = [
         ['/zarizeni', 'Co je potřeba zařídit', [], 'todo', ''],
         ['/navrhy', 'Návrhy zlepšení', [], 'proposals', ''],
         ['/podklad-ucetni', 'Podklad pro účetní', [], '', ''],
+        ['/podklad-pravnik', 'Podklad pro právníka', [], '', ''],
         ['/agenti', 'Agenti', [], 'agents', ''],
         ['/pristup-ai', 'Přístup pro AI k hlášením', [], '', ''],
     ]],

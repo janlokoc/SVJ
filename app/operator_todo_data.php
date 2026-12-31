@@ -168,17 +168,11 @@ return [
         'Stanovisko účetní předejte vývoji: texty faktur a podmínek se podle něj upraví.',
         'Tady klikněte na „Hotovo“. Výklad daňových předpisů web neposoudí, rozhodne účetní.',
     ], '', 'dle účetní', '', ''],
-    'pravnik' => ['Právník: srovnání, stanovy a smlouva o zpracování', 'Tři texty by měl před širším používáním přečíst právník: srovnávací stránka s konkurencí (srovnávací reklama), vzorová ustanovení stanov pro online shromáždění a per rollam a smlouva o zpracování osobních údajů, kterou si domy stahují.', [
-        'Srovnávací stránka /srovnani je hotová a vypnutá (v konzoli → Provoz → Nastavení služby → Web a vyhledávače → Srovnání s konkurencí). Před zapnutím nechte právníka posoudit srovnávací reklamu a znovu ověřte ceny konkurence, jsou z 11/2026.',
-        'Vzorová ustanovení stanov (shromáždění online, hlasování per rollam): ukáže je aplikace v administraci domu u shromáždění. Ať je právník zkontroluje.',
-        'Smlouva o zpracování osobních údajů ke stažení v administraci domu: ať ji právník zkontroluje a doplní příjemce (SMS brána, poskytovatelé přihlášení, ČÚZK, Exekutorská komora, Bank iD, odpovědi e-mailem).',
-        'Připomínky předejte vývoji, texty se podle nich upraví. Tady klikněte na „Hotovo“. Texty na webu nejsou právně posouzené – to udělá jen právník.',
-    ], '', 'dle právníka', '', ''],
-    'mereni-navstevnosti' => ['Právník: měření návštěvnosti bez souhlasu', 'Web služby od 12/2026 počítá lidi, ne jen zobrazení stránek, a pozná, odkud přišel ten, kdo založil web. Nepoužívá cookies ani neukládá IP adresu, a proto nezobrazuje lištu se souhlasem. Zda to tak smí zůstat, by měl potvrdit právník.', [
-        'Pošlete právníkovi tento popis: návštěvu jednoho dne poznáme podle otisku (HMAC SHA-256) z IP adresy a prohlížeče s náhodným klíčem. Klíč se každý den vymění a starý se přepíše, IP adresa se neuloží. K otisku ukládáme zdroj návštěvy, první a poslední stránku, nejvýš 12 navštívených stránek a jak daleko člověk došel v registraci. Záznamy mažeme po 90 dnech. Když člověk týž den založí web, poznamenáme k webu zdroj a první stránku. Návštěvu ohlásí krátký skript na stránce po sekundě zobrazení nebo při prvním doteku; do prohlížeče nic neukládá, cookies neposílá a z prohlížeče čte jen to, zda ho neovládá program (kvůli vyřazení robotů).',
-        'Přiložte znění Ochrany osobních údajů (spolecnyweb.cz/ochrana-udaju, odstavec Návštěvnost) a zeptejte se: stačí oprávněný zájem bez souhlasu, nebo je potřeba lišta se souhlasem? Je text v zásadách dostatečný?',
-        'Kdyby byl potřeba souhlas, zadejte vývoji jednu z možností: vrátit měření zpět jen na součty zobrazení, nebo doplnit lištu se souhlasem.',
-        'Tady klikněte na „Hotovo“. Právně to posoudí jen právník; popis toho, jak měření funguje, je ověřený v kódu a testech.',
+    'podklad-pravnik' => ['Poslat právníkovi podklad ke kontrole', 'Právník na webu projde obchodní podmínky, smlouvu o zpracování, zásady, měření návštěvnosti, hlasování, vzory a srovnání s konkurencí. U každého bodu odpoví ano nebo ne. Texty zatím žádný právník nečetl.', [
+        'V konzoli otevřete Podpora a vývoj → Podklad pro právníka.',
+        'Klikněte na „Vytvořit odkaz“ a potom na „Zkopírovat odkaz“.',
+        'Odkaz pošlete právníkovi. Účet si nezakládá, odpovědi se ukládají samy.',
+        'Až právník klikne na „Mám hotovo, odeslat“, přijde Vám e-mail a odpovědi najdete na stejné stránce. Texty se podle nich upraví.',
     ], '', 'dle právníka', '', ''],
     'ukazky-exportu' => ['Ukázkové exporty z programů správců', 'Importy z účetních programů a z portálů správců jsou psané podle dokumentace, ale neprošly skutečným programem. Bez ukázkového souboru nelze doplnit ani import předpisu a salda po položkách (v plánu).', [
         'Požádejte správcovskou firmu, se kterou jednáte, o ukázkový export ze systému, který používá: Integri G5, DOMUS, POHODA, Money S3, ABRA Flexi, DOMSYS, MECOM nebo IDES.',
@@ -330,7 +324,7 @@ return [
         'Bankovní identita Vás prověří (compliance check), podepíšete rámcovou smlouvu a zaplatíte aktivační poplatek 30 000 Kč. Smlouvu uzavírejte na osobu, která bude službu provozovat i dál (úkol „Změna provozovatele služby“).',
         'Přijměte pozvánku do organizace na developerském portálu, zapněte si povinné dvoufázové přihlášení, připojte aplikaci a vyplňte produkční údaje (název, logo, adresy zásad ochrany údajů a podmínek).',
         'Do storage/config.php vložte produkční Client ID a secret a issuer změňte na „production“.',
-        'Právní mez: § 1212 občanského zákoníku chce u per rollam hlas podepsaný vlastní rukou na listině s plným zněním návrhu. Ověření přes banku je důkaz, kdo hlasoval, podpis nenahrazuje. Dům, který chce hlasovat jen online, by to měl mít upravené ve stanovách (vzor je v nápovědě Hlasování mimo zasedání); text nechte potvrdit právníkem (úkol „Právník“).',
+        'Právní mez: § 1212 občanského zákoníku chce u per rollam hlas podepsaný vlastní rukou na listině s plným zněním návrhu. Ověření přes banku je důkaz, kdo hlasoval, podpis nenahrazuje. Dům, který chce hlasovat jen online, by to měl mít upravené ve stanovách (vzor je v nápovědě Hlasování mimo zasedání); text nechte potvrdit právníkem (úkol „Poslat právníkovi podklad ke kontrole“).',
     ], "'bankid' => ['client_id' => '…', 'client_secret' => '…', 'issuer' => 'sandbox'],", '30 000 Kč jednorázově + 0,49 Kč za ověření', 'bankid', ''],
     'google-play' => ['Aplikace v Google Play (Android)', 'Aplikace pro Android je v repozitáři ve složce mobile/android. Do obchodu ji dostane až vývojářský účet, podpis Vaším klíčem a schválení Googlem. Texty, údaje o datech a rozměry snímků jsou připravené v mobile/obchody. Požadavky Googlu ověřeny v jeho dokumentaci 26. 12. 2026.', [
         'V souboru mobile/obchody/README.md projděte část „Co rozhodnout před odesláním ke schválení“. Nákup edic a kreditu je v aplikaci skrytý, protože Google nedovoluje prodávat digitální služby mimo svůj platební systém.',
