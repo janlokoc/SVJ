@@ -44,6 +44,5 @@ final class UvodTlacitkaTest extends TestCase
             $this->assertStringContainsString($t, $l);
         }
         $this->assertGreaterThan(strpos($l, 'id="ukazka"'), strrpos($l, '_video.php'), 'video o shromáždění je v oddílu Co web umí (video o založení je nahoře)');
-        $this->assertStringContainsString('Založte web zdarma.', PLATFORM_SEO_PAGES['/'][1]);
     }
 }

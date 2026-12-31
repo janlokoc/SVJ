@@ -60,12 +60,28 @@ final class UvodZdarmaTest extends TestCase
         }
     }
 
-    public function testSearchResultSaysFreeForBoardsAndNamesDuties(): void
+    /** Znění schválil provozovatel 31. 12. 2026: zdarma, povinnosti výboru, pomoc AI. Delší titulek Seznam uřízl. */
+    public function testSearchResultSaysFreeNamesDutiesAndAi(): void
     {
         $h = platform_seo_head('/', 'x');
-        $this->assertMatchesRegularExpression('~name="description" content="Web pro výbor SVJ zdarma[^"]*zákonné povinnosti výboru[^"]*shromáždění[^"]*vyúčtování služeb~u', $h);
-        $this->assertStringNotContainsString('{ceny}', $h);
-        $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php');
-        $this->assertStringContainsString("'Web pro SVJ zdarma: zákonné povinnosti výboru na jednom místě · '", $layout);
+        $desc = 'Web pro výbor SVJ zdarma a bez časového omezení. Pohlídá shromáždění, vyúčtování i revize. AI přečte smlouvy, faktury a dopisy z úřadu, výbor jen potvrdí.';
+        $this->assertStringContainsString('<meta name="description" content="' . $desc . '">', $h);
+        $this->assertStringContainsString('<meta property="og:description" content="' . $desc . '">', $h);
+        $this->assertLessThanOrEqual(160, mb_strlen($desc));
+
+        $page = $this->layout('');
+        $this->assertSame(1, preg_match('~<title>([^<]*)</title>~u', $page, $m));
+        $this->assertSame('Web pro SVJ zdarma: povinnosti výboru a pomoc AI', $m[1]);
+        $this->assertLessThanOrEqual(50, mb_strlen($m[1]));
+        $other = $this->layout('Ceník');
+        $this->assertStringContainsString('<title>Ceník · ' . e(pset('service_name')) . '</title>', $other, 'ostatní stránky mají název služby dál');
+    }
+
+    private function layout(string $title): string
+    {
+        $content = '';
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/platform/site_layout.php';
+        return (string) ob_get_clean();
     }
 }
