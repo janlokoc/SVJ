@@ -10,7 +10,7 @@
     <label>Úvodní věta na webu <textarea name="intro" rows="3" maxlength="600"><?= e($s['intro']) ?></textarea></label>
     <div class="actions"><button class="btn btn-big" type="submit">Uložit</button></div>
   </form>
-  <section class="card"><h2 class="h3">Kolik to stojí</h2><p>Web je zdarma. Placené funkce ani AI pro <?= e($o['for']) ?> zatím nenabízíme; kdyby se to změnilo, dáme Vám vědět předem a samo se nic neobjedná.</p></section>
+  <section class="card"><h2 class="h3">Kolik to stojí</h2><p>Web je zdarma. Placené funkce ani AI pro <?= e($o['for']) ?> zatím nenabízíme; kdyby se to změnilo, dáme Vám vědět předem a samo se nic neobjedná.</p><?php if (obor_gift()): ?><p>Dobrovolný příspěvek na provoz v jakékoli výši je vítaný. <a href="<?= e(platform_url($o['path'])) ?>#prispevek">Jak přispět</a></p><?php endif ?></section>
   <section class="card form"><h2 class="h3">Stáhnout všechna data</h2><p>Seznam členů, dokumenty, aktuality i výsledky rozhodnutí v jednom souboru ZIP.</p>
     <form method="post" action="<?= url('/admin/data-domu/export') ?>"><?= csrf_field() ?><label>Vaše heslo <input type="password" name="current_password" required autocomplete="current-password"></label><button class="btn btn-ghost" type="submit">Stáhnout</button></form></section>
   <section class="card form" id="zrusit"><h2 class="h3">Zrušit web</h2>

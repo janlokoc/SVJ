@@ -2240,11 +2240,12 @@ function cz_iban(string $account): ?string
     return 'CZ' . sprintf('%02d', 98 - $mod97($bban . '123500')) . $bban;
 }
 /** Text QR platby (český standard „QR Platba“, formát SPAYD), který přečte bankovní aplikace. */
+/** $amount null: částku doplní ten, kdo platí. */
 /** $instant: požádat o okamžitou platbu (pole PT:IP); banka, která ho nezná, provede běžný převod. */
-function spayd(string $iban, int|float $amount, string $vs, string $message, string $recipient = '', bool $instant = false): string
+function spayd(string $iban, int|float|null $amount, string $vs, string $message, string $recipient = '', bool $instant = false): string
 {
     $clean = fn(string $s, int $max) => substr(trim(str_replace('*', ' ', strtoupper(ascii_text($s)))), 0, $max);
-    return 'SPD*1.0*ACC:' . $iban . '*AM:' . number_format($amount, 2, '.', '') . '*CC:CZK' . ($vs !== '' ? '*X-VS:' . $vs : '')
+    return 'SPD*1.0*ACC:' . $iban . ($amount === null ? '' : '*AM:' . number_format($amount, 2, '.', '')) . '*CC:CZK' . ($vs !== '' ? '*X-VS:' . $vs : '')
         . ($instant ? '*PT:IP' : '')
         . '*MSG:' . $clean($message, 60) . ($recipient !== '' ? '*RN:' . $clean($recipient, 35) : '');
 }
