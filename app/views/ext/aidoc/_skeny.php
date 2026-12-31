@@ -5,7 +5,7 @@ if (!is_admin() || !($scanOnly ? scan_queue($scanOnly) : scan_pending_count())) 
     return;
 }
 ?>
-<section class="card scan-card" id="skeny" hidden data-scan data-scan-only="<?= $scanOnly ?>" data-csrf="<?= e(csrf_token()) ?>" data-pages="<?= SCAN_PAGES ?>"
+<section class="card scan-card" id="skeny" hidden data-scan data-ai="<?= function_exists('obor') && obor() !== '' ? 0 : 1 ?>" data-scan-only="<?= $scanOnly ?>" data-csrf="<?= e(csrf_token()) ?>" data-pages="<?= SCAN_PAGES ?>"
   data-queue="<?= url('/admin/dokumenty/skeny') . ($scanOnly ? '?dokument=' . $scanOnly : '') ?>" data-save="<?= url('/admin/dokumenty/ID/text-skenu') ?>" data-file="<?= url('/soubor/ID') ?>"
   data-lib="<?= e(json_encode(array_map(fn($f) => asset('vendor/cteni-skenu/' . $f), ['tess' => 'tesseract.js', 'worker' => 'tesseract-worker.js', 'core' => 'tesseract-core.js', 'pdf' => 'pdfjs.js', 'pdfWorker' => 'pdfjs-worker.js']), JSON_UNESCAPED_SLASHES)) ?>"
   data-lang="<?= e(dirname(strtok(asset('vendor/cteni-skenu/tesseract.js'), '?'))) ?>">
