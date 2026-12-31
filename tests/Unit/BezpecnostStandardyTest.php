@@ -23,6 +23,7 @@ final class BezpecnostStandardyTest extends TestCase
         $this->assertStringContainsString('Přihlášení přes Google', $on);
         $this->assertStringContainsString('zkušebním provozu', $on);
         $this->assertStringContainsString('X25519', $on);
+        $this->assertDoesNotMatchRegularExpression('/vlastní domén/ui', $on, 'vlastní domény se nenabízejí');
         $this->assertDoesNotMatchRegularExpression('/audit|certifikován|ISO|penetrační|TLS 1/u', $on);
     }
 
