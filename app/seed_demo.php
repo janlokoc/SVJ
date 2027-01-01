@@ -80,7 +80,7 @@ function seed_demo(PDO $pdo, string $uploads): void
         $file = bin2hex(random_bytes(16)) . '.pdf';
         // Stanovy s textem pro ukázku Rozboru stanov (app/ext/stanovy_lib.php): per rollam a e-mail ano, účast na dálku a ověření totožnosti chybí.
         file_put_contents($uploads . '/' . $file, demo_pdf($title, $key !== 'stanovy' ? [] : ['Článek 8 Shromáždění. Shromáždění svolává výbor pozvánkou vyvěšenou v domě nejméně 15 dnů předem.',
-            'Shromáždění je usnášeníschopné, jsou-li přítomni vlastníci s většinou hlasů.', 'Článek 9 Rozhodování. Shromáždění může rozhodovat i per rollam; návrh rozhodnutí zasílá výbor vlastníkům.',
+            'Shromáždění je usnášeníschopné, jsou-li přítomni vlastníci s většinou hlasů.', 'Článek 9 Rozhodování. Shromáždění může rozhodovat i per rollam; návrh rozhodnutí zasílá výbor vlastníkům. O běžných záležitostech lze hlasovat i na webu společenství.',
             'Článek 10 Doručování. Pozvánky a oznámení lze vlastníkům zasílat také na e-mailovou adresu, kterou sdělili.', 'Článek 12 Výbor. Výbor má tři členy, funkční období je pět let.']));
         $doc[$key] = $ins('documents', ['title' => $title, 'category' => $cat, 'visibility' => $vis, 'filename' => $file, 'original_name' => $key . '.pdf', 'size' => filesize($uploads . '/' . $file),
             'doc_date' => $day($days), 'unit_id' => $forUnit === null ? null : $unit[$forUnit]]);
@@ -118,6 +118,10 @@ function seed_demo(PDO $pdo, string $uploads): void
     }
     $poll = $ins('polls', ['title' => 'Výměna vstupních dveří a nové schránky', 'body' => 'Hlasování mimo zasedání (per rollam). Podklady a nabídky dodavatelů jsou v dokumentech.', 'opens_at' => $day(-7), 'closes_at' => $day(60),
         'threshold' => 50, 'online' => 1, 'published' => 1, 'created_by' => $uid[0]]);
+    if (function_exists('rollam_ready')) {   // hlasovat přes web jde jen s článkem stanov
+        rollam_ready($pdo);
+        $ins('rollam_polls', ['poll_id' => $poll, 'verify' => 'email', 'statutes_ref' => 'čl. 9', 'statutes_by' => 'Jana Výborová', 'statutes_at' => $at(-7)]);
+    }
     $q1 = $ins('poll_items', ['poll_id' => $poll, 'question' => 'Souhlasíte s výměnou vstupních dveří v obou vchodech za cenu do 280 000 Kč?', 'sort' => 1]);
     $q2 = $ins('poll_items', ['poll_id' => $poll, 'question' => 'Souhlasíte s pořízením nových poštovních schránek?', 'sort' => 2]);
     foreach ([[0, 0, 'yes', 'yes'], [1, 1, 'yes', 'no'], [3, 4, 'yes', 'yes'], [5, 6, 'no', 'abstain'], [6, 7, 'yes', 'yes']] as [$j, $u, $c1, $c2]) {

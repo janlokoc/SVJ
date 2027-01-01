@@ -134,7 +134,7 @@ final class UcetniDotazTest extends TestCase
     public function testPagesShowItemsAndEscapeNotes(): void
     {
         udot_save('oprava', 'ne', '<script>x</script>');
-        $data = ['c' => UDOT_KINDS['ucetni'], 'sections' => udot_sections(), 'answers' => udot_answers(), 'p' => udot_progress()];
+        $data = ['c' => UDOT_KINDS['ucetni'], 'sections' => udot_sections(), 'answers' => udot_answers(), 'p' => udot_progress(), 'general' => UDOT_GENERAL, 'archive' => []];
         $page = self::view('stranka', $data + ['action' => '/pro-ucetni/x']);
         $this->assertSame(count(udot_items()) + 1, substr_count($page, 'data-udot-item='));
         $this->assertStringContainsString('name="a[oprava]" value="ne" checked', $page);

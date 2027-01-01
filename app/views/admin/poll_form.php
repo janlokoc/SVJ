@@ -19,7 +19,7 @@
       <label>Přijato při více než (% všech hlasů) <input type="number" name="threshold" min="1" max="99" value="<?= (int) $poll['threshold'] ?>"></label>
     </div>
     <p class="hint">Předvyplněno podle zákona: lhůta 15 dní (§ 1211 odst. 3 OZ) a většina hlasů všech vlastníků (§ 1214). Určují-li Vaše stanovy delší lhůtu nebo vyšší většinu, hodnoty upravte.</p>
-    <label class="check"><input type="checkbox" name="online"<?= $poll['online'] ? ' checked' : '' ?>> <span>Vlastníci hlasují sami přes web <small>Když volbu vypnete, hlasy zapisuje jen výbor – hodí se pro hlasování na shromáždění nebo na papírových lístcích.</small></span></label>
+    <label class="check"><input type="checkbox" name="online"<?= $poll['online'] ? ' checked' : '' ?>> <span>Vlastníci hlasují sami přes web <small>Jen když to dovolují Vaše stanovy. Jinak nechte volbu vypnutou: web vytiskne hlasovací lístky a hlasy z nich zapíše výbor.</small></span></label>
     <?php if (function_exists('rollam_method')) { require __DIR__ . '/../ext/rollam/_form_fields.php'; } ?>
     <label class="check"><input type="checkbox" name="published"<?= $poll['published'] ? ' checked' : '' ?>> Po ukončení zveřejnit výsledky přihlášeným obyvatelům</label>
     <label>Patří ke shromáždění (nepovinné)

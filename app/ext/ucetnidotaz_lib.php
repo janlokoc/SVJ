@@ -12,7 +12,7 @@ declare(strict_types=1);
  * jako poslední parametr. Každý druh má vlastní odkaz, tabulku odpovědí i nastavení.
  */
 const UDOT_ANSWERS = ['ano' => 'Ano', 'ne' => 'Ne'];
-const UDOT_NOTE_MAX = 3000;
+const UDOT_NOTE_MAX = 20000;   // 3000 nestačilo, prohlížeč text bez upozornění uřízl (1/2027)
 const UDOT_GENERAL = 'celkem';   // poznámka k celému podkladu na konci stránky (bez ano / ne)
 
 /** Druh podkladu => adresa, stránka v konzoli, tabulka odpovědí, předpona nastavení, soubor s obsahem a texty. */
@@ -25,12 +25,14 @@ const UDOT_KINDS = [
         'question' => 'Souhlasí?', 'badge' => 'Zdroje se liší', 'why' => 'Jiná možnost:', 'more' => 'Cokoli dalšího, co má web u účetnictví SVJ umět nebo hlídat',
         'console_lead' => 'Účetní projde na webu, jak účtujeme, a u každého bodu odpoví ano nebo ne. Co nepotvrdí, do produkce nepůjde.'],
     'pravnik' => ['path' => '/pro-pravnika', 'console' => '/podklad-pravnik', 'table' => 'lawyer_answers', 'set' => 'pdot', 'file' => 'pravnik_podklad_data.php',
-        'title' => 'Podklad pro právníka', 'send' => 'právníkovi', 'who' => 'Právník', 'h1' => 'Právní texty a postupy Společného WEBu',
+        // Druhé kolo (1/2027, rozhodnutí provozovatele): stejný odkaz, jen body k potvrzení. Poznámka k celku a datum odeslání mají vlastní klíče, první kolo je v konzoli.
+        'general' => 'k2-celkem', 'done' => 'pdot2_done_at', 'archive' => 'pravnik_kolo1_data.php', 'archive_done' => 'pdot_done_at',
+        'title' => 'Podklad pro právníka', 'send' => 'právníkovi', 'who' => 'Právník', 'h1' => 'Právní texty Společného WEBu k potvrzení',
         'lead' => 'Prosíme o kontrolu. U každého bodu označte, jestli je v pořádku, a když ne, napište, co změnit.',
-        'intro' => ['Společný WEB je služba pro výbory domů. Texty připravila umělá inteligence, paragrafy jsme porovnali se zněním zákonů, ale žádný právník je zatím nečetl.',
-            'U bodů označených „Nejsme si jistí“ známe slabé místo a píšeme jaké. Na nich nám záleží nejvíc.'],
+        'intro' => ['Děkujeme za první odpovědi. Podle nich jsme texty upravili a zbylo jen to, co prosíme potvrdit v novém znění. K ostatním bodům se vracet nemusíte.',
+            'Texty připravila umělá inteligence, paragrafy jsme porovnali se zněním zákonů.'],
         'question' => 'Je to v pořádku?', 'badge' => 'Nejsme si jistí', 'why' => 'Proč si nejsme jistí:', 'more' => 'Cokoli dalšího, co by měl provozovatel nebo výbor domu ošetřit',
-        'console_lead' => 'Právník projde na webu naše smlouvy, zásady a vzory a u každého bodu odpoví ano nebo ne.'],
+        'console_lead' => 'Na stránce jsou jen body, které má právník ještě potvrdit. Odkaz je stejný jako dřív. Odpovědi z prvního kola jsou dole.'],
 ];
 
 function udot_schema(): void
@@ -48,15 +50,33 @@ function udot_sections(string $k = 'ucetni'): array
     static $data = [];
     return $data[$k] ??= require dirname(__DIR__) . '/' . UDOT_KINDS[$k]['file'];
 }
-/** Odstavec aktuálního výchozího znění smlouvy o zpracování podle začátku, bez značek tučného písma (citace pro právníka). */
-function pdot_dpa(string $start): string
+/** Klíč poznámky k celému podkladu a nastavení s datem odeslání (druhé kolo má vlastní, aby nevypadalo jako zodpovězené). */
+function udot_general(string $k = 'ucetni'): string
 {
-    foreach (explode("\n", PLATFORM_DPA) as $line) {
-        if (str_starts_with($line, $start)) {
-            return str_replace('**', '', $line);
-        }
+    return UDOT_KINDS[$k]['general'] ?? UDOT_GENERAL;
+}
+function udot_done_at(string $k = 'ucetni'): string
+{
+    return pset(UDOT_KINDS[$k]['done'] ?? UDOT_KINDS[$k]['set'] . '_done_at');
+}
+/** Odpovědi z předchozího kola pro konzoli: [[část, [[pořadí, název bodu, odpověď nebo null]…]]…]; [] = žádné předchozí kolo nebo bez odpovědí. */
+function udot_archive(string $k, array $answers): array
+{
+    if (!isset(UDOT_KINDS[$k]['archive'])) {
+        return [];
     }
-    return '';
+    $n = 0;
+    $any = false;
+    $out = [];
+    foreach (require dirname(__DIR__) . '/' . UDOT_KINDS[$k]['archive'] as [$title, $items]) {
+        $rows = [];
+        foreach ($items as $id => $name) {
+            $any = $any || isset($answers[$id]);
+            $rows[] = [++$n, $name, $answers[$id] ?? null];
+        }
+        $out[] = [$title, $rows];
+    }
+    return $any || isset($answers[UDOT_GENERAL]) ? $out : [];
 }
 /** Všechny body: id => bod. */
 function udot_items(string $k = 'ucetni'): array
@@ -90,12 +110,12 @@ function udot_answers(string $k = 'ucetni'): array
 /** Uloží odpověď k bodu; prázdná odpověď bez poznámky bod vrátí mezi nezodpovězené. Vrací false, když bod neexistuje. */
 function udot_save(string $item, string $answer, string $note, string $k = 'ucetni'): bool
 {
-    if ($item !== UDOT_GENERAL && !isset(udot_items($k)[$item])) {
+    if ($item !== udot_general($k) && !isset(udot_items($k)[$item])) {
         return false;
     }
     udot_schema();
     $table = UDOT_KINDS[$k]['table'];
-    $answer = $item !== UDOT_GENERAL && isset(UDOT_ANSWERS[$answer]) ? $answer : '';
+    $answer = $item !== udot_general($k) && isset(UDOT_ANSWERS[$answer]) ? $answer : '';
     $note = mb_substr(trim(str_replace("\r\n", "\n", $note)), 0, UDOT_NOTE_MAX);
     $old = pq("SELECT answer, note FROM $table WHERE item = ?", [$item])->fetch(PDO::FETCH_NUM);
     if ($old === [$answer, $note]) {
@@ -110,7 +130,7 @@ function udot_save(string $item, string $answer, string $note, string $k = 'ucet
 /** Uloží celý formulář (bez skriptu v prohlížeči, nebo tlačítko na konci). */
 function udot_save_all(array $answers, array $notes, string $k = 'ucetni'): void
 {
-    foreach ([...array_keys(udot_items($k)), UDOT_GENERAL] as $id) {
+    foreach ([...array_keys(udot_items($k)), udot_general($k)] as $id) {
         if (isset($answers[$id]) || isset($notes[$id])) {
             udot_save($id, is_string($answers[$id] ?? null) ? $answers[$id] : '', is_string($notes[$id] ?? null) ? $notes[$id] : '', $k);
         }
@@ -129,8 +149,8 @@ function udot_progress(?array $answers = null, string $k = 'ucetni'): array
 function udot_finish(string $k = 'ucetni'): void
 {
     $c = UDOT_KINDS[$k];
-    $last = pset($c['set'] . '_done_at');
-    pset_save($c['set'] . '_done_at', date('Y-m-d H:i:s'));
+    $last = udot_done_at($k);
+    pset_save($c['done'] ?? $c['set'] . '_done_at', date('Y-m-d H:i:s'));
     if (pset('contact_email') === '' || ($last !== '' && strtotime($last) > time() - 3600)) {
         return;
     }

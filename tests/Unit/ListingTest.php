@@ -200,7 +200,7 @@ final class ListingTest extends TestCase
     public function testEnergyClassFromBuildingOrOwner(): void
     {
         [, $errors] = listing_input($this->post(['energy' => '']), $this->unitRow('a'));
-        $this->assertContains('Vyberte energetickou třídu bytu, nebo „Průkaz nemám“.', $errors);
+        $this->assertContains('Vyberte energetickou třídu bytu, nebo „Průkaz zatím nemám“.', $errors);
         [$d] = listing_input($this->post(['energy' => 'nema']), $this->unitRow('a'));
         $this->assertSame(['', 'nema'], [$d['energy_class'], $d['energy_source']]);
         [$d] = listing_input($this->post(['energy' => 'E']), $this->unitRow('a'));

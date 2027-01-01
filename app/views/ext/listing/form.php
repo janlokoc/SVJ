@@ -121,11 +121,9 @@ $moveDate = isset($feat['nastehovani']) && $feat['nastehovani'] !== 'ihned' ? $f
         <label>Energetická třída bytu <select name="energy">
           <option value="">– vyberte –</option>
           <?php foreach (LISTING_CLASSES as $c): ?><option value="<?= $c ?>"<?= $l['energy_class'] === $c && $l['energy_source'] === 'vlastni' ? ' selected' : '' ?>><?= $c ?></option><?php endforeach ?>
-          <option value="nema"<?= $l['energy_source'] === 'nema' ? ' selected' : '' ?>>Průkaz nemám</option>
+          <option value="nema"<?= $l['energy_source'] === 'nema' ? ' selected' : '' ?>>Průkaz zatím nemám</option>
         </select></label>
-        <?php /* NEOVĚŘENO, ověřte s právníkem: povinnost podle zákona č. 406/2000 Sb. (§ 7a) – viz listing_input() v app/ext/listing_lib.php. */ ?>
-        <div class="callout"><p><strong>Inzerát by měl uvádět energetickou třídu.</strong> Zákon o hospodaření energií vyžaduje uvádět v inzerátech na prodej i pronájem ukazatel z průkazu energetické náročnosti (budovy nebo bytu).
-          Výbor zatím platný průkaz budovy na web nezadal – zeptejte se ho, nebo si nechte zpracovat průkaz bytu.</p></div>
+        <div class="callout"><p><strong>Inzerát musí uvádět energetickou třídu.</strong> Zákon o hospodaření energií to ukládá Vám jako vlastníkovi, u prodeje i pronájmu (§ 7a odst. 3, výjimky jsou v odst. 5). Výbor platný průkaz budovy na web zatím nezadal. Požádejte ho o něj písemně: má na to 30 dnů, a když průkaz ještě nemá, 60 dnů. Potom třídu do inzerátu doplňte.</p></div>
       <?php endif ?>
     </fieldset>
 

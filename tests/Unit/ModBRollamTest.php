@@ -25,6 +25,63 @@ final class ModBRollamTest extends TestCase
     private int $poll = 0;
     private array $items = [];
 
+    public function testFormWarnsThatWebVoteMayNotHold(): void
+    {
+        $form = function (array $poll): string {
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/rollam/_form_fields.php';
+            return (string) ob_get_clean();
+        };
+        $poll = one('SELECT * FROM polls WHERE id = ?', [$this->poll]);
+        $this->assertStringContainsString('může soud neuznat', $form($poll));
+        $help = (string) file_get_contents(dirname(__DIR__, 2) . '/app/help/hlasovani-per-rollam.php');
+        $this->assertStringNotContainsString('podle písm. b) nebo c) má stejné účinky', $help);
+    }
+    /** Hlasovat přes web jde jen s potvrzením a článkem stanov; i u hlasování navázaného na shromáždění. */
+    public function testWebVoteNeedsStatutesConfirmation(): void
+    {
+        $ok = ['rollam_statutes' => '1', 'rollam_statutes_ref' => ' čl. 9 odst. 3 '];
+        $this->assertCount(2, rollam_statutes_errors(0, true, false, []));
+        $this->assertCount(1, rollam_statutes_errors(0, true, false, ['rollam_statutes' => '1', 'rollam_statutes_ref' => ' ']));
+        $this->assertSame([], rollam_statutes_errors(0, true, false, $ok));
+        $this->assertSame([], rollam_statutes_errors(0, false, false, []), 'papírové lístky potvrzení nechtějí');
+        $this->assertCount(2, rollam_statutes_errors($this->poll, true, false, []), 'bez hlasů se potvrzení doplní');
+        $this->assertSame([], rollam_statutes_errors($this->poll, true, true, []), 'rozběhnuté hlasování s hlasy jde dál upravit');
+        q('UPDATE polls SET online = 0 WHERE id = ?', [$this->poll]);
+        $this->assertCount(2, rollam_statutes_errors($this->poll, true, true, []), 'papírové hlasování nejde přepnout na web bez potvrzení');
+        $this->assertSame(0, poll_defaults()['online']);
+        $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/routes_extra.php');
+        $this->assertStringContainsString('rollam_statutes_errors($id, (bool) $poll[\'online\'], $hasVotes, $_POST)', $routes);
+    }
+    public function testStatutesConfirmationIsStoredForProtocol(): void
+    {
+        rollam_set_method($this->poll, 'email');
+        $this->assertSame('', rollam_statutes($this->poll)['at']);
+        rollam_save_statutes($this->poll, ['rollam_statutes_ref' => 'čl. 9'], 'Jan');
+        $this->assertSame('', rollam_statutes($this->poll)['at'], 'bez zaškrtnutí se nic neuloží');
+        rollam_save_statutes($this->poll, ['rollam_statutes' => '1', 'rollam_statutes_ref' => ' čl. 9 '], 'Jan');
+        rollam_save_statutes($this->poll, ['rollam_statutes' => '1', 'rollam_statutes_ref' => 'čl. 9'], 'Eva');
+        $st = rollam_statutes($this->poll);
+        $this->assertSame(['čl. 9', 'Jan'], [$st['ref'], $st['by']], 'první potvrzení zůstává');
+        $this->assertSame('email', rollam_method($this->poll), 'způsob ověření se nezmění');
+        $this->assertSame('čl. 9', rollam_last_statutes_ref());
+        rollam_set_method($this->poll, 'none');
+        $this->assertSame('čl. 9', rollam_statutes($this->poll)['ref'], 'změna ověření potvrzení nesmaže');
+        $this->assertStringContainsString("rollam_statutes(", (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/ext/rollam/protocol.php'));
+    }
+    /** Domy založené dřív mají tabulku bez sloupců se stanovami – doplní se samy. */
+    public function testOlderTableGetsStatutesColumns(): void
+    {
+        $pdo = new \PDO('sqlite::memory:');
+        $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+        $pdo->exec("CREATE TABLE rollam_records (id INTEGER PRIMARY KEY)");
+        $pdo->exec("CREATE TABLE rollam_polls (poll_id INTEGER NOT NULL PRIMARY KEY, verify TEXT NOT NULL DEFAULT '')");
+        $pdo->exec("INSERT INTO rollam_polls VALUES (5, 'email')");
+        rollam_ready($pdo);
+        $row = $pdo->query('SELECT * FROM rollam_polls')->fetch(\PDO::FETCH_ASSOC);
+        $this->assertSame(['poll_id', 'verify', 'statutes_ref', 'statutes_by', 'statutes_at'], array_keys($row));
+        $this->assertSame('email', $row['verify']);
+    }
     protected function setUp(): void
     {
         parent::setUp();

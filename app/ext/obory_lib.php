@@ -178,7 +178,7 @@ const OBOR_PAGES_EXTRA = ['zahradky' => ['/odecty', '/platby'], 'spolek' => ['/p
 
 /** K tomu na skutečném webu: účet, přihlášení a pozvánky, správa obsahu. Platby, odečty a rezervace domu sem nepatří (mají edice a texty pro SVJ). */
 const OBOR_PAGES_LIVE = ['/muj-ucet', '/zapomenute-heslo', '/obnova-hesla', '/overit-email', '/pozvanka', '/vitejte', '/podpora-vstup', '/sso', '/push', '/kalendar', '/ochrana-udaju', '/nahlasit',
-    '/e', '/telefon', '/odblokovat', '/navsteva', '/favicon.ico', '/admin/clenove', '/admin/schuze', '/admin/rozhodovani', '/admin/parcely', '/admin/prispevky', '/admin/aktuality',
+    '/e', '/telefon', '/odblokovat', '/favicon.ico', '/admin/clenove', '/admin/schuze', '/admin/rozhodovani', '/admin/parcely', '/admin/prispevky', '/admin/aktuality',
     '/admin/dokumenty', '/admin/kontakty', '/admin/nastaveni', '/admin/data-domu', '/admin/predplatne/zrusit-web',
     '/admin/ai', '/admin/uredni-posta', '/admin/kredit', '/admin/predplatne/doklad'];
 

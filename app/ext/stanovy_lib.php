@@ -22,7 +22,7 @@ const STATUTE_CHECKS = [
     'perrollam' => ['Rozhodování mimo zasedání (per rollam)',
         'Umožní rozhodnout bez svolání schůze, například když shromáždění není usnášeníschopné.',
         '/per\s+rollam|mimo\s+zasedání|rozhodnutí\s+mimo/iu',
-        'Shromáždění může rozhodovat také mimo zasedání (per rollam). Návrh rozhodnutí s podklady zasílá výbor vlastníkům v listinné nebo elektronické podobě a stanoví lhůtu pro vyjádření, která nesmí být kratší než 15 dnů. Vlastník může hlasovat i elektronicky prostřednictvím internetových stránek společenství. Výsledek rozhodování oznámí výbor vlastníkům bez zbytečného odkladu.'],
+        'Shromáždění může rozhodovat také mimo zasedání (per rollam). Návrh rozhodnutí s podklady zasílá výbor vlastníkům v listinné nebo elektronické podobě a stanoví lhůtu pro vyjádření, která nesmí být kratší než 15 dnů. Vlastník může hlasovat i elektronicky prostřednictvím internetových stránek společenství; o úvěru, o změně stanov a o volbě členů orgánů se hlasuje jen na listině s vlastnoručním podpisem nebo s kvalifikovaným elektronickým podpisem. Výsledek rozhodování oznámí výbor vlastníkům bez zbytečného odkladu.'],
     'edoruceni' => ['Elektronické doručování',
         'Pozvánky a oznámení e-mailem nebo do datové schránky šetří čas i poštovné.',
         '/e-?mail|elektronick\w*\s+(?:pošt|doruč|adres|podob)|datov\w*\s+schránk/iu',
