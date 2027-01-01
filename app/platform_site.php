@@ -213,7 +213,7 @@ if ($PATH === '/napojeni' && $METHOD === 'POST') {
     redirect((in_array($back, ['/pro-spravce', '/funkce'], true) ? $back : '/pro-spravce') . '#napojeni');
 }
 if ($METHOD === 'GET' && $PATH === '/ochrana-udaju') {
-    render('platform/text', ['title' => 'Ochrana osobních údajů', 'body' => dpaz_platform_privacy(PLATFORM_PRIVACY), 'also' => ['/zpracovani-udaju', 'Smlouva o zpracování osobních údajů (pro weby společenství)']]);
+    render('platform/text', ['title' => 'Ochrana osobních údajů', 'body' => dpaz_platform_privacy(PLATFORM_PRIVACY), 'valid' => PLATFORM_PRIVACY_FROM, 'also' => ['/zpracovani-udaju', 'Smlouva o zpracování osobních údajů (pro weby společenství)']]);
     exit;
 }
 if ($METHOD === 'GET' && $PATH === '/smazani-udaju') {

@@ -171,6 +171,11 @@ final class NavstevniciTest extends TestCase
     {
         $this->assertStringContainsString('klíč se každý den vymění a starý se smaže', PLATFORM_PRIVACY);
         $this->assertStringContainsString('IP adresu neukládáme', PLATFORM_PRIVACY);
+        // Povinné údaje podle čl. 13 GDPR: příjemci, nutnost údajů, doby uložení, odvolání souhlasu, námitka proti nabídkám bez důvodu, datum znění.
+        foreach (['## Komu údaje předáváme', '## Které údaje potřebujeme', 'v tom za údaje odpovídá sama', 'Hlášení problémů a provozní záznamy', 'Souhlas můžete kdykoli odvolat', 'nemusíte ji zdůvodňovat'] as $s) {
+            $this->assertStringContainsString($s, PLATFORM_PRIVACY);
+        }
+        $this->assertTrue(valid_date(PLATFORM_PRIVACY_FROM));
         $this->assertStringContainsString('po 90 dnech', PLATFORM_PRIVACY);
         $this->assertSame(90, VISITOR_KEEP_DAYS);
         $this->assertArrayHasKey('navstevnost', udot_items('pravnik'), 'měření bez souhlasu posoudí právník');

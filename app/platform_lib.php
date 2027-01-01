@@ -1548,6 +1548,8 @@ O smazání účtu pracovníka správcovské firmy nebo celého webu domu požá
 Podrobnosti o tom, jaké údaje zpracováváme a jak dlouho, najdete v zásadách ochrany osobních údajů.
 TXT;
 
+/** Od kdy platí znění zásad níže. Při každé změně textu nastavit na den nasazení do produkce. */
+const PLATFORM_PRIVACY_FROM = '2027-01-02';
 const PLATFORM_PRIVACY = <<<'TXT'
 ## Kdo údaje zpracovává
 Tyto zásady se týkají webu služby a jejích zákazníků. Správcem údajů je provozovatel služby uvedený v záhlaví této stránky.
@@ -1557,12 +1559,12 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Při založení webu:** název a adresu společenství, jméno a e-mail osoby, která web zakládá, čas souhlasu s podmínkami a IP adresu (kvůli ochraně před zneužitím registrace). Když při založení použijete hledání v ARES, pošleme do veřejného rejstříku ARES (Ministerstvo financí) jen to, co do hledání napíšete – IČO nebo část názvu společenství.
 - **Když AI přečte papíry nebo doklady domu zdarma:** IČO společenství, počet přečtených stránek a dokladů a otisk e-mailu toho, kdo web založil, a IP adresy, ze které přišlo první čtení. Podle nich poznáme, že někdo nezakládá weby jen kvůli čtení zdarma. Samotný e-mail ani IP adresu k tomu neukládáme a bez tajného klíče služby je z otisku zjistit nejde.
 - **Při platbě:** údaje na zálohové faktuře a faktuře, variabilní symbol a to, kdo platbu potvrdil.
-- **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, případný snímek obrazovky a kontakt, který uvedete.
+- **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, IP adresu (ochrana před zneužitím formuláře), případný snímek obrazovky a kontakt, který uvedete.
 - **Když necháte kontakt v registraci („Ozvěte se mi“):** jméno, e-mail nebo telefon, dům a poznámku, které vyplníte – jen abychom se Vám ozvali. Důvod, proč v registraci nepokračujete, je anonymní.
 - **Když odpovíte na náš dopis (stránka Váš názor):** Vaše odpovědi a dům a kontakt, pokud je vyplníte. Kontakt použijeme jen kvůli poděkování; novinky e-mailem posíláme jen s Vaším souhlasem, který můžete kdykoli odvolat.
-- **Když Vám pošleme dopis s nabídkou webu:** název, adresu a IČO společenství a jméno a funkci předsedy nebo předsedkyně. Bereme je z veřejného rejstříku. Podle něj také ověřujeme, že oslovený v domě bydlí; adresu bydliště si neukládáme. Kdo stránku domu z dopisu otevřel, si nezapisujeme.
-- **Návštěvnost:** bez cookies. Ukládáme součty zobrazení stránek za den a anonymní záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže, takže z otisku nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
-- **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
+- **Když Vám pošleme dopis s nabídkou webu:** název, adresu a IČO společenství a jméno a funkci předsedy nebo předsedkyně. Bereme je z veřejného rejstříku. Podle něj také ověřujeme, že oslovený v domě bydlí, abychom psali jen lidem, kterých se dům týká; adresu bydliště si neukládáme. Kdo stránku domu z dopisu otevřel, si nezapisujeme.
+- **Návštěvnost:** bez cookies. Ukládáme součty zobrazení stránek za den a záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže. V den návštěvy je otisk osobní údaj, po smazání klíče už z něj nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
+- **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět, a IP adresu, abychom zájem od jednoho člověka nepočítali víckrát. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
 
 ## Mobilní aplikace Společný WEB
@@ -1572,6 +1574,9 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - Když zapnete upozornění, web domu si uloží označení Vašeho zařízení a upozornění doručí Google nebo Apple. U iPhonu může text upozornění technicky přečíst Apple.
 - Aplikace neobsahuje reklamy ani sledování. Účet si smažete podle návodu na stránce Jak smazat své údaje.
 
+## Které údaje potřebujeme
+K založení webu potřebujeme název společenství, jméno a e-mail zakladatele, k placené edici údaje na fakturu. Bez nich web nezaložíme nebo doklad nevystavíme. Všechno ostatní je dobrovolné.
+
 ## K čemu údaje slouží
 - **Založení a provoz webu, platby a podpora:** plnění smlouvy se společenstvím. U lidí, kteří za ně jednají, je to náš oprávněný zájem smlouvu s ním uzavřít a plnit (čl. 6 odst. 1 písm. f) GDPR).
 - **Účetní a daňové doklady:** právní povinnost (písm. c)).
@@ -1580,11 +1585,19 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Kontakt, který nám sami necháte** („Ozvěte se mi“, zájem o funkce, odpověď na dopis, novinky): Váš souhlas (písm. a)). Odvoláte ho kdykoli zprávou na kontakt v záhlaví.
 - **Dopis s nabídkou webu:** oprávněný zájem, popisujeme ho níže.
 
-Proti zpracování z oprávněného zájmu můžete podat námitku. Údaje neprodáváme a k reklamě je nepoužíváme, s výjimkou dopisu s nabídkou webu popsaného níže. Přístup k nim mají jen naši zpracovatelé: poskytovatel serverů a služba pro odesílání e-mailů. Text vložený do pomocníka s umělou inteligencí se odesílá společnosti Anthropic, která službu Claude poskytuje (její servery mohou být mimo EU, předání kryjí standardní smluvní doložky); pomocníka lze v nastavení webu vypnout.
+Proti zpracování z oprávněného zájmu můžete podat námitku. Údaje neprodáváme a k reklamě je nepoužíváme, s výjimkou dopisu s nabídkou webu popsaného níže.
+
+## Komu údaje předáváme
+- **Naši zpracovatelé:** poskytovatel serverů a služba pro odesílání e-mailů.
+- **Česká pošta, s. p.:** dopisy s nabídkou webu pro nás tiskne a doručuje. Objednávku si ukládá podle svých podmínek a v tom za údaje odpovídá sama.
+- **Google a Apple:** doručují upozornění do telefonu, když si je zapnete.
+- **Úřady,** když nám to ukládá zákon.
+
+Údaje z webů společenství a z funkcí s umělou inteligencí zpracováváme pro dané společenství. Komu je předáváme, včetně předání mimo Evropskou unii, popisuje smlouva o zpracování osobních údajů. Umělou inteligenci (služba Claude společnosti Anthropic) lze v nastavení webu vypnout.
 
 ## Dopis s nabídkou webu
 Výbor oslovujeme papírovým dopisem na adresu společenství. Právním důvodem je oprávněný zájem nabídnout službu těm, komu je určená (čl. 6 odst. 1 písm. f) GDPR). Jméno, funkci a adresu předáme České poště, která dopis vytiskne a doručí; objednávku si může podle svých podmínek uložit až na 10 let.
-**Proti tomu můžete kdykoli podat námitku**, stačí napsat na kontakt v záhlaví. Údaje pak k nabídkám přestaneme používat a další dopis nepošleme; necháme si jen poznámku, koho neoslovovat (čl. 21 GDPR).
+**Proti tomu můžete kdykoli podat námitku**, nemusíte ji zdůvodňovat a stačí napsat na kontakt v záhlaví. Údaje pak k nabídkám přestaneme používat a další dopis nepošleme; necháme si jen poznámku, koho neoslovovat (čl. 21 GDPR).
 
 ## Jak dlouho
 - Údaje z dopisů s nabídkou webu 12 měsíců, nebo dokud nepodáte námitku.
@@ -1594,12 +1607,16 @@ Výbor oslovujeme papírovým dopisem na adresu společenství. Právním důvod
 - E-maily zájemců o připravované funkce do spuštění funkce, nebo dokud nepožádáte o výmaz.
 - Kontakt z registrace („Ozvěte se mi“) po dobu domluvy o webu, nejdéle 2 roky, nebo dokud nepožádáte o výmaz.
 - Odpovědi na náš dopis 2 roky, nebo dokud nepožádáte o výmaz.
+- Novinky e-mailem posíláme, dokud souhlas neodvoláte.
+- IP adresa a čas souhlasu z registrace do zrušení webu, abychom doložili, kdo podmínky přijal.
+- Hlášení problémů a provozní záznamy po dobu provozu služby: podle hlášení poznáme vracející se chybu, záznamy dokládají, kdo do webů vstoupil a proč. Hlášení na žádost smažeme dřív.
+- Označení zařízení pro upozornění, dokud upozornění nevypnete nebo dokud zařízení neodpovídá.
 
 ## Cookies
 Používáme jen nezbytné cookies: přihlášení, průběh registrace, zvolený světlý nebo tmavý vzhled a v telefonu s Androidem označení, že web otevřela naše aplikace. Žádné reklamní ani sledovací cookies třetích stran, proto nezobrazujeme cookie lištu.
 
 ## Vaše práva
-Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a právo vznést námitku. Napište nám na kontakt uvedený v záhlaví; odpovíme do jednoho měsíce. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (www.uoou.cz).
+Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a právo vznést námitku. Souhlas můžete kdykoli odvolat. Napište nám na kontakt uvedený v záhlaví; odpovíme do jednoho měsíce. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (www.uoou.cz).
 Správce webu společenství si může v každé edici data svého webu stáhnout (Záloha) a celý web kdykoli zrušit (Předplatné → Zrušit web). Každý uživatel si své vlastní údaje stáhne v kterékoli edici.
 TXT;
 const PLATFORM_TERMS = <<<'TXT'
