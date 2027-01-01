@@ -228,6 +228,42 @@ final class PlatformTenantsTest extends TestCase
         $this->assertNull(tenant_delete_date($t), 'nahlášená platba mazání zastaví');
     }
 
+    public function testUnusedSiteWarnsAllAdminsBeforeDeletion(): void
+    {
+        $this->setPset('delete_days', '365');
+        $t = $this->newTenant(['billing' => 1, 'owner_email' => 'zakladatel@example.cz']);
+        $slug = $t['slug'];
+        tenant_pdo($slug)->prepare("INSERT INTO users (email, name, password_hash, role, active) VALUES ('predseda@example.cz', 'P', 'x', 'admin', 1)")->execute();
+        $age = fn(int $left) => pq('UPDATE tenants SET created_at = ? WHERE slug = ?', [date('Y-m-d', strtotime((-365 + $left) . ' day')) . ' 08:00:00', $slug]);
+        $kinds = fn() => pq('SELECT kind FROM tenant_notices WHERE tenant = ? ORDER BY id', [$slug])->fetchAll(\PDO::FETCH_COLUMN);
+
+        $age(61);
+        platform_cleanup();
+        $this->assertSame([], $kinds());
+        $age(59);
+        platform_cleanup();
+        platform_cleanup();
+        $this->assertSame(['del60'], $kinds(), 'jen jednou');
+        $to = (string) pq('SELECT email FROM tenant_notices WHERE tenant = ?', [$slug])->fetchColumn();
+        $this->assertStringContainsString('predseda@example.cz', $to);
+        $this->assertStringContainsString('zakladatel@example.cz', $to);
+        $age(10);
+        platform_cleanup();
+        $this->assertSame(['del60', 'del14'], $kinds());
+
+        // Samotné dvouměsíční upozornění ke smazání nestačí.
+        pq("DELETE FROM tenant_notices WHERE tenant = ? AND kind = 'del14'", [$slug]);
+        pq('UPDATE tenant_notices SET at = ? WHERE tenant = ?', [date('Y-m-d H:i:s', strtotime('-50 day')), $slug]);
+        $age(-1);
+        platform_cleanup();
+        $this->assertNotNull(tenant_row($slug));
+        pq("UPDATE tenant_notices SET at = ? WHERE tenant = ? AND kind = 'del14'", [date('Y-m-d H:i:s', strtotime('-5 day')), $slug]);
+        pq("INSERT INTO tenant_notices (tenant, at, kind, sent) VALUES (?, ?, 'del3', 1)", [$slug, date('Y-m-d H:i:s', strtotime('-4 day'))]);
+        platform_cleanup();
+        $this->assertNull(tenant_row($slug));
+        $this->assertStringContainsString('predseda@example.cz', (string) pq("SELECT email FROM tenant_notices WHERE tenant = ? AND kind = 'deleted'", [$slug])->fetchColumn());
+    }
+
     // ---------- Nastavení služby ----------
 
     public function testPsetDefaultsAndSave(): void

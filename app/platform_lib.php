@@ -1549,6 +1549,8 @@ O smazání účtu pracovníka správcovské firmy nebo celého webu domu požá
 Podrobnosti o tom, jaké údaje zpracováváme a jak dlouho, najdete v zásadách ochrany osobních údajů.
 TXT;
 
+/** Od kdy platí znění zásad níže. Při každé změně textu nastavit na den nasazení do produkce. */
+const PLATFORM_PRIVACY_FROM = '2027-01-02';
 const PLATFORM_PRIVACY = <<<'TXT'
 ## Kdo údaje zpracovává
 Tyto zásady se týkají webu služby a jejích zákazníků. Správcem údajů je provozovatel služby uvedený v záhlaví této stránky.
@@ -1558,12 +1560,12 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Při založení webu:** název a adresu společenství, jméno a e-mail osoby, která web zakládá, čas souhlasu s podmínkami a IP adresu (kvůli ochraně před zneužitím registrace). Když při založení použijete hledání v ARES, pošleme do veřejného rejstříku ARES (Ministerstvo financí) jen to, co do hledání napíšete – IČO nebo část názvu společenství.
 - **Když AI přečte papíry nebo doklady domu zdarma:** IČO společenství, počet přečtených stránek a dokladů a otisk e-mailu toho, kdo web založil, a IP adresy, ze které přišlo první čtení. Podle nich poznáme, že někdo nezakládá weby jen kvůli čtení zdarma. Samotný e-mail ani IP adresu k tomu neukládáme a bez tajného klíče služby je z otisku zjistit nejde.
 - **Při platbě:** údaje na zálohové faktuře a faktuře, variabilní symbol a to, kdo platbu potvrdil.
-- **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, případný snímek obrazovky a kontakt, který uvedete.
+- **Když nám napíšete nebo nahlásíte problém:** text hlášení, adresu stránky, typ prohlížeče, IP adresu (ochrana před zneužitím formuláře), případný snímek obrazovky a kontakt, který uvedete.
 - **Když necháte kontakt v registraci („Ozvěte se mi“):** jméno, e-mail nebo telefon, dům a poznámku, které vyplníte – jen abychom se Vám ozvali. Důvod, proč v registraci nepokračujete, je anonymní.
 - **Když odpovíte na náš dopis (stránka Váš názor):** Vaše odpovědi a dům a kontakt, pokud je vyplníte. Kontakt použijeme jen kvůli poděkování; novinky e-mailem posíláme jen s Vaším souhlasem, který můžete kdykoli odvolat.
-- **Když Vám pošleme dopis s nabídkou webu:** název, adresu a IČO společenství a jméno a funkci předsedy nebo předsedkyně. Bereme je z veřejného rejstříku. Podle něj také ověřujeme, že oslovený v domě bydlí; adresu bydliště si neukládáme. Kdo stránku domu z dopisu otevřel, si nezapisujeme.
-- **Návštěvnost:** bez cookies. Ukládáme součty zobrazení stránek za den a anonymní záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže, takže z otisku nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
-- **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
+- **Když Vám pošleme dopis s nabídkou webu:** název, adresu a IČO společenství a jméno a funkci předsedy nebo předsedkyně. Bereme je z veřejného rejstříku. Podle něj také ověřujeme, že oslovený v domě bydlí, abychom psali jen lidem, kterých se dům týká; adresu bydliště si neukládáme. Kdo stránku domu z dopisu otevřel, si nezapisujeme.
+- **Návštěvnost:** bez cookies a bez skriptu v prohlížeči. Náš server počítá jen z toho, co mu prohlížeč při otevření stránky posílá sám. Ukládáme součty zobrazení stránek za den a záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže. V den návštěvy je otisk osobní údaj, po smazání klíče už z něj nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
+- **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět, a IP adresu, abychom zájem od jednoho člověka nepočítali víckrát. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
 
 ## Mobilní aplikace Společný WEB
@@ -1573,12 +1575,30 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - Když zapnete upozornění, web domu si uloží označení Vašeho zařízení a upozornění doručí Google nebo Apple. U iPhonu může text upozornění technicky přečíst Apple.
 - Aplikace neobsahuje reklamy ani sledování. Účet si smažete podle návodu na stránce Jak smazat své údaje.
 
+## Které údaje potřebujeme
+K založení webu potřebujeme název společenství, jméno a e-mail zakladatele, k placené edici údaje na fakturu. Bez nich web nezaložíme nebo doklad nevystavíme. Všechno ostatní je dobrovolné.
+
 ## K čemu údaje slouží
-K poskytování služby (plnění smlouvy), k vystavení dokladů (právní povinnost) a k ochraně a zlepšování služby (oprávněný zájem). Údaje neprodáváme a k reklamě je nepoužíváme, s výjimkou dopisu s nabídkou webu popsaného níže. Přístup k nim mají jen naši zpracovatelé: poskytovatel serverů a služba pro odesílání e-mailů. Text vložený do pomocníka s umělou inteligencí se odesílá poskytovateli této služby (jeho servery mohou být mimo EU); pomocníka lze v nastavení webu vypnout.
+- **Založení a provoz webu, platby a podpora:** plnění smlouvy se společenstvím. U lidí, kteří za ně jednají, je to náš oprávněný zájem smlouvu s ním uzavřít a plnit (čl. 6 odst. 1 písm. f) GDPR).
+- **Účetní a daňové doklady:** právní povinnost (písm. c)).
+- **IP adresa při registraci, otisky u čtení zdarma a provozní záznamy:** oprávněný zájem chránit službu před zneužitím a doložit, kdo do ní vstoupil (písm. f)).
+- **Návštěvnost:** oprávněný zájem vědět, kolik lidí web čte a odkud přišli (písm. f)).
+- **Kontakt, který nám sami necháte** („Ozvěte se mi“, zájem o funkce, odpověď na dopis, novinky): Váš souhlas (písm. a)). Odvoláte ho kdykoli zprávou na kontakt v záhlaví.
+- **Dopis s nabídkou webu:** oprávněný zájem, popisujeme ho níže.
+
+Proti zpracování z oprávněného zájmu můžete podat námitku. Údaje neprodáváme a k reklamě je nepoužíváme, s výjimkou dopisu s nabídkou webu popsaného níže.
+
+## Komu údaje předáváme
+- **Naši zpracovatelé:** poskytovatel serverů a služba pro odesílání e-mailů.
+- **Česká pošta, s. p.:** dopisy s nabídkou webu pro nás tiskne a doručuje. Objednávku si ukládá podle svých podmínek a v tom za údaje odpovídá sama.
+- **Google a Apple:** doručují upozornění do telefonu, když si je zapnete.
+- **Úřady,** když nám to ukládá zákon.
+
+Údaje z webů společenství a z funkcí s umělou inteligencí zpracováváme pro dané společenství. Komu je předáváme, včetně předání mimo Evropskou unii, popisuje smlouva o zpracování osobních údajů. Umělou inteligenci (služba Claude společnosti Anthropic) lze v nastavení webu vypnout.
 
 ## Dopis s nabídkou webu
 Výbor oslovujeme papírovým dopisem na adresu společenství. Právním důvodem je oprávněný zájem nabídnout službu těm, komu je určená (čl. 6 odst. 1 písm. f) GDPR). Jméno, funkci a adresu předáme České poště, která dopis vytiskne a doručí; objednávku si může podle svých podmínek uložit až na 10 let.
-**Proti tomu můžete kdykoli podat námitku**, stačí napsat na kontakt v záhlaví. Údaje pak k nabídkám přestaneme používat a další dopis nepošleme; necháme si jen poznámku, koho neoslovovat (čl. 21 GDPR).
+**Proti tomu můžete kdykoli podat námitku**, nemusíte ji zdůvodňovat a stačí napsat na kontakt v záhlaví. Údaje pak k nabídkám přestaneme používat a další dopis nepošleme; necháme si jen poznámku, koho neoslovovat (čl. 21 GDPR).
 
 ## Jak dlouho
 - Údaje z dopisů s nabídkou webu 12 měsíců, nebo dokud nepodáte námitku.
@@ -1588,13 +1608,17 @@ Výbor oslovujeme papírovým dopisem na adresu společenství. Právním důvod
 - E-maily zájemců o připravované funkce do spuštění funkce, nebo dokud nepožádáte o výmaz.
 - Kontakt z registrace („Ozvěte se mi“) po dobu domluvy o webu, nejdéle 2 roky, nebo dokud nepožádáte o výmaz.
 - Odpovědi na náš dopis 2 roky, nebo dokud nepožádáte o výmaz.
+- Novinky e-mailem posíláme, dokud souhlas neodvoláte.
+- IP adresa a čas souhlasu z registrace do zrušení webu, abychom doložili, kdo podmínky přijal.
+- Hlášení problémů a provozní záznamy po dobu provozu služby: podle hlášení poznáme vracející se chybu, záznamy dokládají, kdo do webů vstoupil a proč. Hlášení na žádost smažeme dřív.
+- Označení zařízení pro upozornění, dokud upozornění nevypnete nebo dokud zařízení neodpovídá.
 
 ## Cookies
 Používáme jen nezbytné cookies: přihlášení, průběh registrace, zvolený světlý nebo tmavý vzhled a v telefonu s Androidem označení, že web otevřela naše aplikace. Žádné reklamní ani sledovací cookies třetích stran, proto nezobrazujeme cookie lištu.
 
 ## Vaše práva
-Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a právo vznést námitku. Napište nám na kontakt uvedený v záhlaví; odpovíme do jednoho měsíce. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (www.uoou.cz).
-Správce webu společenství si může v placené edici data svého webu stáhnout (Záloha) a celý web kdykoli zrušit (Předplatné → Zrušit web). Každý uživatel si své vlastní údaje stáhne v kterékoli edici.
+Máte právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování, přenositelnost a právo vznést námitku. Souhlas můžete kdykoli odvolat. Napište nám na kontakt uvedený v záhlaví; odpovíme do jednoho měsíce. Stížnost můžete podat u Úřadu pro ochranu osobních údajů (www.uoou.cz).
+Správce webu společenství si může v každé edici data svého webu stáhnout (Záloha) a celý web kdykoli zrušit (Předplatné → Zrušit web). Každý uživatel si své vlastní údaje stáhne v kterékoli edici.
 TXT;
 const PLATFORM_TERMS = <<<'TXT'
 
@@ -2493,7 +2517,7 @@ function demo_refresh(): void
  * Verze ukázkového obsahu. Zvyšte ji při každé změně toho, co ukázka obsahuje (nové části webu, nová ukázková data):
  * ukázka založená starší verzí se pak sama založí znovu, aby v ní nic nechybělo.
  */
-const DEMO_CONTENT_VERSION = 16;   // 16 = sdílení elektřiny, 15 = papíry domu, hlídač přeplatků a úřední pošta, 14 = proběhlé shromáždění pro průvodce ukázkou, 13 = velká oprava s anketou a postupem pro obyvatele (12/2026)
+const DEMO_CONTENT_VERSION = 17;   // 17 = hlasování přes web s článkem stanov, 16 = sdílení elektřiny, 15 = papíry domu, hlídač přeplatků a úřední pošta, 14 = proběhlé shromáždění pro průvodce ukázkou, 13 = velká oprava s anketou a postupem pro obyvatele (12/2026)
 
 /** Ukázka vznikla ze staršího obsahu, než jaký web umí teď? Pak ji hned obnoví. */
 function demo_update_content(): void
@@ -2535,10 +2559,14 @@ const NOTICE_KINDS = ['soon' => 'blíží se konec období', 'due' => 'období s
     'del3' => 'web bude smazán (poslední upozornění)', 'deleted' => 'web byl smazán', 'domain' => 'končí předplatné vlastní domény', 'cert' => 'končí platnost nahraného certifikátu'];
 
 /** Pošle upozornění kontaktní osobě společenství a zapíše, komu, kdy a zda se ho podařilo odeslat. */
-function tenant_notify(array $t, string $kind, string $subject, string $text): bool
+function tenant_notify(array $t, string $kind, string $subject, string $text, ?array $to = null): bool
 {
-    $ok = $t['owner_email'] !== '' && platform_mail($t['owner_email'], $subject, $text);
-    pq('INSERT INTO tenant_notices (tenant, tenant_name, at, kind, email, sent, subject) VALUES (?,?,?,?,?,?,?)', [$t['slug'], $t['name'], date('Y-m-d H:i:s'), $kind, $t['owner_email'], $ok ? 1 : 0, mb_substr($subject, 0, 200)]);
+    $to ??= $t['owner_email'] !== '' ? [$t['owner_email']] : [];
+    $ok = false;
+    foreach ($to as $email) {
+        $ok = platform_mail($email, $subject, $text) || $ok;
+    }
+    pq('INSERT INTO tenant_notices (tenant, tenant_name, at, kind, email, sent, subject) VALUES (?,?,?,?,?,?,?)', [$t['slug'], $t['name'], date('Y-m-d H:i:s'), $kind, mb_substr(implode(', ', $to), 0, 190), $ok ? 1 : 0, mb_substr($subject, 0, 200)]);
     return $ok;
 }
 /** Kdy byl web naposledy používán: poslední přihlášení kohokoli, jinak den založení. */
@@ -2560,34 +2588,41 @@ function tenant_delete_date(array $t): ?string
     return date('Y-m-d', strtotime(tenant_last_active($t) . ' +' . $days . ' day'));
 }
 /**
- * Smaže nepoužívané weby v edici Zdarma a předem na to upozorní: 14 a 3 dny před smazáním.
- * Bez prokazatelně odeslaného upozornění starého aspoň 3 dny se nic nemaže; přihlášení na web lhůtu vynuluje.
+ * Smaže nepoužívané weby v edici Zdarma a předem na to upozorní všechny správce webu: 60, 14 a 3 dny před smazáním
+ * (kdo web založil, už nemusí být ve výboru). Bez prokazatelně odeslaného pozdějšího upozornění (del14, del3) starého aspoň
+ * 3 dny se nic nemaže; přihlášení na web lhůtu vynuluje.
  */
 function platform_cleanup(): void
 {
     $today = date('Y-m-d');
     foreach (pq('SELECT * FROM tenants WHERE billing = 1 AND demo = 0')->fetchAll() as $t) {
         $on = tenant_delete_date($t);
-        if ($on === null || $today < date('Y-m-d', strtotime($on . ' -14 day'))) {
+        if ($on === null || $today < date('Y-m-d', strtotime($on . ' -60 day'))) {
             continue;
         }
         $since = tenant_last_active($t);
-        $sent = array_column(pq("SELECT kind, MIN(at) AS at FROM tenant_notices WHERE tenant = ? AND sent = 1 AND kind IN ('del14','del3') AND at >= ? GROUP BY kind", [$t['slug'], $since])->fetchAll(), 'at', 'kind');
-        $tried = array_column(pq("SELECT kind, MAX(at) AS at FROM tenant_notices WHERE tenant = ? AND kind IN ('del14','del3') AND at >= ? GROUP BY kind", [$t['slug'], $since])->fetchAll(), 'at', 'kind');
-        $warned = $sent ? min($sent) : null;
+        $sent = array_column(pq("SELECT kind, MIN(at) AS at FROM tenant_notices WHERE tenant = ? AND sent = 1 AND kind IN ('del60','del14','del3') AND at >= ? GROUP BY kind", [$t['slug'], $since])->fetchAll(), 'at', 'kind');
+        $tried = array_column(pq("SELECT kind, MAX(at) AS at FROM tenant_notices WHERE tenant = ? AND kind IN ('del60','del14','del3') AND at >= ? GROUP BY kind", [$t['slug'], $since])->fetchAll(), 'at', 'kind');
+        $late = array_diff_key($sent, ['del60' => 1]);
+        $warned = $late ? min($late) : null;
         if ($today >= $on && $warned !== null && substr($warned, 0, 10) <= date('Y-m-d', strtotime('-3 day'))) {
+            $admins = credit_admin_emails($t['slug']);   // po smazání už by je nebylo odkud vzít
             tenant_delete_storage($t['slug']);
             pq('DELETE FROM tenants WHERE slug = ?', [$t['slug']]);
             pq('DELETE FROM feature_trials WHERE tenant = ?', [$t['slug']]);
             pq("UPDATE payments SET status = 'cancelled', note = 'web smazán pro nečinnost' WHERE tenant = ? AND status = 'pending'", [$t['slug']]);
             pq('INSERT INTO platform_log (at, admin, ip, action, detail) VALUES (?,?,?,?,?)', [date('Y-m-d H:i:s'), '', '', 'Automatické smazání společenství',
-                $t['slug'] . ' · ' . $t['name'] . ' · bez přihlášení od ' . $since . ', upozorněno ' . substr($warned, 0, 10) . ' na ' . $t['owner_email']]);
+                $t['slug'] . ' · ' . $t['name'] . ' · bez přihlášení od ' . $since . ', upozorněno ' . substr($warned, 0, 10) . ' na ' . implode(', ', $admins)]);
             tenant_notify($t, 'deleted', 'Web byl smazán – ' . $t['name'], "Dobrý den,\n\nweb " . $t['name'] . " (" . tenant_address($t['slug']) . ") jsme smazali včetně všech dat, protože se na něj od "
-                . cz_date($since) . " nikdo nepřihlásil.\n\nKdykoli si můžete založit nový: " . platform_url('/registrace'));
+                . cz_date($since) . " nikdo nepřihlásil.\n\nKdykoli si můžete založit nový: " . platform_url('/registrace'), $admins);
             continue;
         }
         // Které upozornění je na řadě; každé se zkouší nejvýše jednou denně.
-        $kind = $today >= date('Y-m-d', strtotime($on . ' -3 day')) && isset($sent['del14']) && substr($sent['del14'], 0, 10) < $today ? 'del3' : 'del14';
+        $kind = $today >= date('Y-m-d', strtotime($on . ' -3 day')) && isset($sent['del14']) && substr($sent['del14'], 0, 10) < $today ? 'del3'
+            : ($today >= date('Y-m-d', strtotime($on . ' -14 day')) ? 'del14' : 'del60');
+        if ($kind === 'del60' && pset_int('delete_days', 0, 3650) <= 60) {
+            continue;   // u krátké lhůty by dvouměsíční upozornění přišlo hned po přihlášení
+        }
         if (isset($sent[$kind]) || substr($tried[$kind] ?? '', 0, 10) === $today) {
             continue;
         }
@@ -2595,7 +2630,7 @@ function platform_cleanup(): void
         tenant_notify($t, $kind, ($kind === 'del3' ? 'Poslední upozornění: web' : 'Web') . ' bude smazán – ' . $t['name'],
             "Dobrý den,\n\nna web " . $t['name'] . " se od " . cz_date($since) . " nikdo nepřihlásil. Nepoužívané weby v edici Zdarma mažeme, tento nejdříve "
             . cz_date($when) . ".\n\nChcete web zachovat? Stačí se přihlásit: " . tenant_url($t, '/prihlaseni')
-            . "\nChcete si jen odnést data? Úplnou zálohu ke stažení máte v každé edici, i ve Zdarma: " . tenant_url($t, '/admin/zaloha') . "\n\nPokud web nepotřebujete, nemusíte dělat nic.");
+            . "\nChcete si jen odnést data? Úplnou zálohu ke stažení máte v každé edici, i ve Zdarma: " . tenant_url($t, '/admin/zaloha') . "\n\nPokud web nepotřebujete, nemusíte dělat nic.", credit_admin_emails($t['slug']));
     }
 }
 const TENANT_DELETE_WAIT_DAYS = 7;

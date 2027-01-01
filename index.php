@@ -145,18 +145,6 @@ app_android_note($_GET);   // web otevřený v aplikaci pro Android (?aplikace=a
 // Ověření aplikací pro Android a iPhone (/.well-known/…): před relací i všemi branami níže, na webu služby i na webech domů.
 app_association_send((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH);
 
-// Návštěva webu služby ohlášená prohlížečem: jen součty, bez relace, cookies a formulářového tokenu (stránku ověřuje podpis).
-if ($IS_PLATFORM && $PATH === '/navsteva' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    try {
-        visit_beacon($_POST);
-    } catch (Throwable $e) {
-        error_log('SVJ web, návštěvnost: ' . $e->getMessage());
-    }
-    http_response_code(204);
-    header('Cache-Control: no-store');
-    exit;
-}
-
 $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
@@ -177,11 +165,6 @@ session_set_cookie_params(['lifetime' => 0, 'path' => $BASE . '/', 'httponly' =>
 // (session_lazy_ok, app/lib.php) – robot tak nezaloží soubor relace a stránka smí na pět minut do mezipaměti.
 // Všude jinde, a kdykoli prohlížeč cookie relace poslal, vzniká relace hned jako dřív.
 $GLOBALS['SESSION_OWNER'] = $IS_PLATFORM ? '#platform' : TENANT;
-// Hlášení vstupu do ukázky smí dorazit až po přepnutí pohledu, kdy už jeho relace neplatí. Odpověď proto nikdy nenastaví cookie,
-// jinak by prázdná relace přepsala tu novou a návštěvník by z průvodce vypadl.
-if (!$IS_PLATFORM && $PATH === '/navsteva') {
-    header_register_callback(fn() => header_remove('Set-Cookie'));
-}
 if (app_find_request($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH)   // dotaz nativní aplikace: vždy bez relace a cookies
     || session_lazy_ok($IS_PLATFORM, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $PATH, isset($_COOKIE[session_name()]), (string) ($_SERVER['QUERY_STRING'] ?? ''))) {
     $_SESSION = [];
@@ -537,12 +520,6 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && (in_array($PATH, ['/prihlaseni', '/
 // Ukázka běží vždy v edici Premium, aby byly vidět všechny funkce (rozhodnutí provozovatele 12/2026); přepínač edic v ukázce není.
 if ($GLOBALS['DEMO']) {
     unset($_SESSION['demo_edition']);
-}
-if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH === '/navsteva') {   // prohlížeč člověka hlásí vstup do ukázky: přičte jen součty, které na něj v relaci čekají
-    demo_beacon((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
-    http_response_code(204);
-    header('Cache-Control: no-store');
-    exit;
 }
 if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni' && $PATH !== '/admin/ai'
     && !preg_match(DEMO_READONLY_POST, $PATH)) {

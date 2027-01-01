@@ -6,10 +6,9 @@ declare(strict_types=1);
  * Bez cookies a bez uložených IP adres: součty za den, stránku a zdroj (doména, odkud návštěvník přišel, nebo ?utm_source).
  * Roboti, náhledy odkazů, přednačítání a přihlášený provozovatel se nepočítají. Záznamy starší než 400 dní se mažou.
  *
- * Stránku nezapočítá server při vykreslení, ale až prohlížeč, když ji člověk opravdu vidí (visit_attrs → assets/app.js → POST
- * /navsteva, visit_beacon). Dřív se počítali i roboti a naši agenti, kteří se hlásí jako běžný prohlížeč. Skript se nehlásí
- * v prohlížeči ovládaném programem (navigator.webdriver) a čeká na sekundu zobrazení nebo první dotek. Nic neukládá a cookies
- * neposílá. Od kterého dne jsou čísla bez robotů, říká visit_clean_since().
+ * Počítá jen server při vykreslení stránky (visit_page v site_layout.php) z toho, co prohlížeč posílá sám. Od 1/2027 bez skriptu v prohlížeči
+ * (rozhodnutí provozovatele): čtení údajů ze zařízení by podle pokynů EDPB 2/2023 chtělo souhlas a lištu. Roboty proto poznáváme jen
+ * podle hlaviček a část se jich započítá. Od 12/2026 do té doby započítával až prohlížeč; starší dny obsahují robotů víc (visit_clean_since).
  *
  * Od 12/2026 navíc jednodenní anonymní návštěvník (site_visitors): otisk = HMAC z IP adresy a prohlížeče s náhodnou solí,
  * která se každý den vymění a stará se přepíše (visit_salt). Otisk tedy nejde převést zpět na adresu ani spojit dva dny.
@@ -60,7 +59,7 @@ function visit_countable(string $method, string $path, string $ua, array $server
     if (strtolower((string) ($server['HTTP_PURPOSE'] ?? $server['HTTP_SEC_PURPOSE'] ?? '')) !== '' || !empty($session['sid'])) {
         return false;
     }
-    return (bool) preg_match('~^/[a-z0-9/-]{0,80}$~', $path) && !preg_match('~\.(ico|txt|xml|png|jpe?g|webp|svg|css|js)$|^/(kdo-za-tim-stoji/foto|registrace/(?!spravce$))~', $path);
+    return (bool) preg_match('~^/[a-z0-9/-]{0,80}$~', $path) && !preg_match('~\.(ico|txt|xml|png|jpe?g|webp|svg|css|js)$|^/(kdo-za-tim-stoji/foto|registrace/(?!spravce$))|/[0-9a-f]{32,}(/|$)~', $path);   // adresa s tajným kódem do statistik nepatří
 }
 
 function visit_record(string $path, string $source, ?string $day = null): void
@@ -73,56 +72,39 @@ function visit_record(string $path, string $source, ?string $day = null): void
     }
 }
 
-/** Podpis stránky pro hlášení návštěvy: započítat jde jen stránka, kterou web opravdu vykreslil (ne libovolný text). */
-function visit_sign(string $path): string
+/** Hlavičky jako od člověka, který otevřel stránku: jazyk prohlížeče a načtení celé stránky, ne dotaz skriptu nebo přednačtení. */
+function visit_humanlike(array $server): bool
 {
-    $key = pset('visit_key');
-    if (strlen($key) !== 64) {
-        $key = bin2hex(random_bytes(32));
-        pset_save('visit_key', $key);
-    }
-    return substr(hash_hmac('sha256', $path, $key), 0, 24);
+    return trim((string) ($server['HTTP_ACCEPT_LANGUAGE'] ?? '')) !== '' && in_array((string) ($server['HTTP_SEC_FETCH_MODE'] ?? 'navigate'), ['navigate', ''], true);
 }
 
-/** Atributy <body> stránky webu služby, podle kterých prohlížeč návštěvu ohlásí; '' = stránka se nepočítá. */
-function visit_attrs(string $method, string $path, int $status = 200): string
+/** Započítá zobrazení stránky webu služby (volá site_layout.php při vykreslení). Chyba počítání stránku nikdy nezastaví. */
+function visit_page(string $method, string $path, int $status = 200): bool
 {
-    if ($status !== 200 || !visit_countable($method, $path, (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), $_SERVER, $_SESSION ?? [])) {
-        return '';
-    }
-    return ' data-visit="' . e(url('/navsteva')) . '" data-visit-page="' . e($path) . '" data-visit-sign="' . visit_sign($path) . '"';
-}
-
-/**
- * Hlášení z prohlížeče (POST /navsteva, index.php – bez relace a cookies): p = stránka, s = podpis, r = odkud člověk přišel,
- * u = utm_source. Vrací, zda se návštěva započítala.
- */
-function visit_beacon(array $post): bool
-{
-    $in = fn(string $k, int $max) => is_string($post[$k] ?? null) ? mb_substr($post[$k], 0, $max) : '';
-    $path = $in('p', 100);
     $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
-    if (!visit_countable('GET', $path, $ua) || !hash_equals(visit_sign($path), $in('s', 64))) {
+    if ($status !== 200 || !visit_countable($method, $path, $ua, $_SERVER, $_SESSION ?? []) || !visit_humanlike($_SERVER)) {
         return false;
     }
-    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
-    $referer = $in('r', 500);
-    $source = visit_source($referer, $host, ['utm_source' => $in('u', 60)]);
-    if ((in_array($source, ['web', 'přímo'], true) || str_contains($source, '.')) && visit_house_referer($referer, $host)) {
-        $source = VISIT_HOUSE_SOURCE;
-    }
-    if (pset('visit_clean_from') === '') {
-        pset_save('visit_clean_from', date('Y-m-d', strtotime('+1 day')));   // dnešek ještě obsahuje i čísla počítaná po staru
-    }
-    visit_record($path, $source);
-    visitor_record(visit_vid(client_ip(), $ua), $path, $source);
-    if ($path === '/registrace') {
-        signup_stat('k1:otevreni');
+    try {
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        $referer = mb_substr((string) ($_SERVER['HTTP_REFERER'] ?? ''), 0, 500);
+        $source = visit_source($referer, $host, ['utm_source' => is_string($_GET['utm_source'] ?? null) ? $_GET['utm_source'] : '']);
+        if ((in_array($source, ['web', 'přímo'], true) || str_contains($source, '.')) && visit_house_referer($referer, $host)) {
+            $source = VISIT_HOUSE_SOURCE;
+        }
+        visit_record($path, $source);
+        visitor_record(visit_vid(client_ip(), $ua), $path, $source);
+        if ($path === '/registrace') {
+            signup_stat('k1:otevreni');
+        }
+    } catch (Throwable $e) {
+        error_log('SVJ web, návštěvnost: ' . $e->getMessage());
+        return false;
     }
     return true;
 }
 
-/** První celý den, od kterého se počítají jen lidé (bez robotů a našich agentů); '' = takový den ještě nezačal. */
+/** První celý den bez většiny robotů a našich agentů; '' = není známý (nastavilo ho měření v prohlížeči 12/2026). */
 function visit_clean_since(): string
 {
     $d = pset('visit_clean_from');

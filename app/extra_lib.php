@@ -284,7 +284,7 @@ function poll_defaults(?string $today = null): array
 {
     $today ??= date('Y-m-d');
     return ['id' => 0, 'title' => '', 'body' => '', 'opens_at' => $today, 'closes_at' => date('Y-m-d', strtotime($today . ' +' . POLL_LEGAL_DAYS . ' days')),
-        'threshold' => POLL_LEGAL_MAJORITY, 'online' => 1, 'published' => 1, 'event_id' => null, 'announce' => 1];
+        'threshold' => POLL_LEGAL_MAJORITY, 'online' => 0, 'published' => 1, 'event_id' => null, 'announce' => 1];
 }
 /** Body hlasování z textového pole: řádek = bod; odrážky, číslování a hvězdičky (z textu od AI nebo z Wordu) se odstraní. */
 function poll_questions(string $text): array

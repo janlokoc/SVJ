@@ -12,6 +12,19 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.02.2', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+        ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
+        ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
+        ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
+        ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
+        ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
+    ]],
+    ['version' => '2027.01.02.1', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Hlasování přes web podle stanov', 'image' => ['novinky/hlasovani-stanovy.jpg', 'Formulář hlasování: potvrzení, že ho stanovy přes web dovolují, a číslo článku.'], 'items' => [
+        ['new', 'Když vyhlásíte hlasování mimo zasedání přes web, potvrdíte, že ho stanovy dovolují, a napíšete článek. Objeví se i v protokolu.'],
+        ['new', 'Stanovy to neumožňují? Web vytiskne hlasovací lístky k podpisu a hlasy z nich zapíšete.'],
+        ['new', 'Než smažeme web zdarma, na který se dlouho nikdo nepřihlásil, dáme vědět všem jeho správcům. Poprvé 60 dní předem.'],
+        ['fix', 'U inzerátu na byt je jasně napsané, kdo odpovídá za energetickou třídu a jak si průkaz vyžádat.'],
+    ]],
     ['version' => '2027.01.01.7', 'date' => '2027-01-01', 'title' => 'Vzory vedou v ukázce na správné místo', 'items' => [
         ['fix', 'Tlačítko „Vyzkoušet v ukázce“ u vzoru dokumentu otevře rovnou místo, kde s ním web pracuje. Dosud vždy začínalo svoláním shromáždění.'],
         ['fix', 'Plná moc k tisku se na telefonu vejde na šířku obrazovky.'],
@@ -27,13 +40,6 @@ return [
         ['new', 'Sdílíte elektřinu ze solárních panelů? Nahrajte soubor z portálu EDC a každý byt uvidí, kolik jí dostal a kolik asi ušetřil.'],
         ['new', 'Web zkontroluje, že součty sedí. Dokud nesedí, obyvatelé čísla nevidí.'],
         ['new', 'Čtení souboru jsme zatím nezkoušeli na skutečných datech. Kdyby Váš soubor nešel nahrát, napište nám a doplníme ho.'],
-    ]],
-    ['version' => '2027.01.01.3', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
-        ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
-        ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
-        ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
-        ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
-        ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
     ]],
     ['version' => '2027.01.01.2', 'date' => '2027-01-01', 'title' => 'Vzory dokumentů ke stažení ve Wordu', 'image' => ['novinky/vzory-word.jpg', 'Vzor zápisu ze shromáždění s tlačítkem Stáhnout ve Wordu.'], 'items' => [
         ['new', 'Osm vzorů ke stažení ve Wordu, zdarma a bez registrace: pozvánka, plná moc, prezenční listina, zápis, hlasování per rollam, upomínka s výzvou, předávací protokol a oznámení o spotřebě.'],

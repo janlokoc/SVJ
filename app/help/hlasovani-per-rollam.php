@@ -42,16 +42,17 @@
       <li>elektronickým dokumentem s plným zněním návrhu, podepsaným kvalifikovaným elektronickým podpisem, nebo</li>
       <li>prostřednictvím internetového portálu společenství po přihlášení k osobnímu účtu vlastníka, kde hlas potvrdí jednorázovým kódem zaslaným na e-mailovou adresu nebo telefonní číslo, které společenství sdělil, případně ověřením totožnosti prostřednictvím bankovní identity; portál vlastníkovi zobrazí plné znění návrhu a datum hlasování zaznamená.</li>
     </ol></li>
-  <li>Vyjádření učiněné podle písm. b) nebo c) má stejné účinky jako vyjádření podepsané vlastní rukou. Vlastníci jednotek tímto ujednáním projevují vůli, aby požadavek podpisu podle § 1212 občanského zákoníku byl splněn i tímto způsobem.</li>
+  <li>Vlastníci jednotek připouštějí vyjádření podle písm. c) pro běžné záležitosti správy domu. O úvěru, o změně stanov a o volbě členů orgánů se lze vyjádřit jen podle písm. a) nebo b).</li>
   <li>U každého vyjádření podle písm. c) portál zaznamená datum a čas, způsob ověření, adresu a zařízení, z něhož bylo učiněno; záznamy jsou zabezpečeny proti dodatečné změně. Společenství je uchovává nejméně … let.</li>
   <li>Vyžaduje-li zákon nebo tyto stanovy pro rozhodnutí úředně ověřený podpis nebo veřejnou listinu, lze se vyjádřit jen způsobem, který tomuto požadavku vyhovuje.</li>
   <li>Výsledek hlasování a plné znění přijatého rozhodnutí oznámí statutární orgán vlastníkům e-mailem a zveřejněním na portálu společenství, vlastníkům bez e-mailu v listinné podobě.</li>
 </ol>
 </blockquote>
+<p class="callout"><strong>Ani s tímto článkem není hlas přes web jistý.</strong> Stanovy nemusí požadavek vlastnoručního podpisu (§ 1212) překonat a rozhodnutí soudu jsme k tomu nenašli. Kde by Vám spor vadil, sbírejte podepsané lístky.</p>
 
 <h2>4. Jak na to ve webu</h2>
 <ol>
-  <li><strong>Hlasování → Nové hlasování.</strong> Napište odůvodnění a body jako návrhy usnesení. Lhůta 15 dní a většina všech hlasů (více než 50 %) jsou předvyplněné podle zákona; určují-li Vaše stanovy delší lhůtu nebo vyšší většinu, upravte je. Nechte zaškrtnuté, že vlastníci hlasují přes web.</li>
+  <li><strong>Hlasování → Nové hlasování.</strong> Napište odůvodnění a body jako návrhy usnesení. Lhůta 15 dní a většina všech hlasů (více než 50 %) jsou předvyplněné podle zákona; určují-li Vaše stanovy delší lhůtu nebo vyšší většinu, upravte je. Dovolují-li Vaše stanovy hlasovat přes web, zaškrtněte <em>Vlastníci hlasují sami přes web</em>, potvrďte to u stanov a napište článek; uvede se v protokolu. Bez toho web hlasování přes web nespustí a hlasuje se na papírových lístcích.</li>
   <li>Tlačítkem <strong>Náhled pro vlastníka</strong> si v nové záložce prohlédnete, jak hlasování uvidí vlastník – nic se tím neuloží.</li>
   <li>Se zaškrtnutým <strong>Oznámit e-mailem vlastníkům</strong> (výchozí) tlačítko <strong>Uložit a spustit hlasování</strong> hlasování spustí a vlastníkům s účtem rovnou pošle e-mail s názvem, lhůtou a odkazem. Zpráva je pak v historii <strong>E-mailů</strong>. Kterým jednotkám e-mail nedojde, web napíše už ve formuláři – těm doručte hlasovací lístek na papíře.</li>
   <li>V poli <strong>Ověření hlasu</strong> zvolte, jak vlastník hlas potvrdí: <em>kód z e-mailu</em> (výchozí), <em>kód z SMS</em> (jen když má dům zapnuté SMS zprávy) nebo <em>Bank iD</em> (beta, jen když ho provozovatel zapnul; každý ověřený hlas stojí 19 Kč<?= bez_dph() ?> z kreditu služeb domu). Volba <em>žádné</em> uloží hlas hned po odeslání – pro hlasování per rollam ji nedoporučujeme.</li>

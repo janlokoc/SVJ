@@ -1,4 +1,4 @@
-<?php /** Podklad pro účetní nebo právníka. @var array $c druh podkladu @var array $sections @var array $answers @var array $p @var string $action */ $n = 0; $linkBase = $action; ?>
+<?php /** Podklad pro účetní nebo právníka. @var array $c druh podkladu @var array $sections @var array $answers @var array $p @var string $action @var string $general klíč poznámky k celku */ $n = 0; $linkBase = $action; ?>
 <div class="wrap page udot">
   <header class="page-head"><h1><?= e($c['h1']) ?></h1></header>
   <p class="lead"><?= e($c['lead']) ?></p>
@@ -20,8 +20,8 @@
       <?php endforeach ?>
     </section>
     <?php endforeach ?>
-    <section class="card" data-udot-item="<?= UDOT_GENERAL ?>"><h2>Na co jsme zapomněli?</h2>
-      <label><?= e($c['more']) ?> <textarea name="n[<?= UDOT_GENERAL ?>]" rows="4" maxlength="<?= UDOT_NOTE_MAX ?>"><?= e($answers[UDOT_GENERAL]['note'] ?? '') ?></textarea></label></section>
+    <section class="card" data-udot-item="<?= $general ?>"><h2>Na co jsme zapomněli?</h2>
+      <label><?= e($c['more']) ?> <textarea name="n[<?= $general ?>]" rows="4" maxlength="<?= UDOT_NOTE_MAX ?>"><?= e($answers[$general]['note'] ?? '') ?></textarea></label></section>
     <p class="actions"><button class="btn btn-big" name="do" value="hotovo">Mám hotovo, odeslat</button> <button class="btn btn-ghost" name="do" value="ulozit">Uložit a dokončit později</button></p>
   </form>
 </div>

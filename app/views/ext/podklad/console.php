@@ -1,4 +1,4 @@
-<?php /** Podklad pro účetní nebo právníka v konzoli. @var array $c druh podkladu @var string $link @var array $sections @var array $answers @var array $p @var string $doneAt */ $n = 0; $linkBase = $link; ?>
+<?php /** Podklad pro účetní nebo právníka v konzoli. @var array $c druh podkladu @var string $link @var array $sections @var array $answers @var array $p @var string $doneAt @var string $general @var array $archive první kolo */ $n = 0; $linkBase = $link; ?>
 <div class="wrap page">
   <header class="page-head"><h1><?= e($c['title']) ?></h1></header>
   <p class="lead"><?= e($c['console_lead']) ?></p>
@@ -13,7 +13,7 @@
   </section>
   <ul class="stats-kpi udot-kpi"><li><strong><?= $p['done'] ?></strong> z <?= $p['total'] ?> zodpovězeno</li><li><strong><?= $p['ano'] ?></strong> ano</li><li><strong><?= $p['ne'] ?></strong> ne</li><li><strong><?= $p['note'] ?></strong> jen poznámka</li></ul>
   <?php if ($doneAt !== ''): ?><p>Odpovědi přišly <?= cz_datetime($doneAt) ?>.</p><?php endif ?>
-  <?php if (($answers[UDOT_GENERAL]['note'] ?? '') !== ''): ?><section class="card"><h2>Poznámka k celku</h2><p><?= nl2br(e($answers[UDOT_GENERAL]['note'])) ?></p></section><?php endif ?>
+  <?php if (($answers[$general]['note'] ?? '') !== ''): ?><section class="card"><h2>Poznámka k celku</h2><p><?= nl2br(e($answers[$general]['note'])) ?></p></section><?php endif ?>
   <?php foreach ($sections as $s): ?>
   <section class="card"><h2><?= e($s['title']) ?></h2>
     <table class="table" data-no-tools><thead><tr><th>Bod</th><th>Odpověď</th><th>Poznámka</th></tr></thead><tbody>
@@ -23,4 +23,13 @@
       <td data-label="Poznámka"><?= $a !== null && $a['note'] !== '' ? nl2br(e($a['note'])) : '–' ?></td></tr><?php endforeach ?>
     </tbody></table></section>
   <?php endforeach ?>
+  <?php if ($archive): ?>
+  <details class="card"><summary>První kolo<?= ($old = pset($c['archive_done'])) !== '' ? ', odpovědi přišly ' . cz_datetime($old) : '' ?></summary>
+    <?php if (($answers[UDOT_GENERAL]['note'] ?? '') !== ''): ?><h3>Poznámka k celku</h3><p><?= nl2br(e($answers[UDOT_GENERAL]['note'])) ?></p><?php endif ?>
+    <?php foreach ($archive as [$title, $rows]): ?><h3><?= e($title) ?></h3>
+    <table class="table" data-no-tools><thead><tr><th>Bod</th><th>Odpověď</th><th>Poznámka</th></tr></thead><tbody>
+      <?php foreach ($rows as [$no, $name, $a]): ?><tr><td data-label="Bod"><?= $no ?>. <?= e($name) ?></td><td data-label="Odpověď"><?= isset(UDOT_ANSWERS[$a['answer'] ?? '']) ? '<strong>' . UDOT_ANSWERS[$a['answer']] . '</strong>' : '–' ?></td><td data-label="Poznámka"><?= ($a['note'] ?? '') !== '' ? nl2br(e($a['note'])) : '–' ?></td></tr><?php endforeach ?>
+    </tbody></table><?php endforeach ?>
+  </details>
+  <?php endif ?>
 </div>

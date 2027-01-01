@@ -80,7 +80,7 @@ function seed_demo(PDO $pdo, string $uploads): void
         $file = bin2hex(random_bytes(16)) . '.pdf';
         // Stanovy s textem pro ukázku Rozboru stanov (app/ext/stanovy_lib.php): per rollam a e-mail ano, účast na dálku a ověření totožnosti chybí.
         file_put_contents($uploads . '/' . $file, demo_pdf($title, $key !== 'stanovy' ? [] : ['Článek 8 Shromáždění. Shromáždění svolává výbor pozvánkou vyvěšenou v domě nejméně 15 dnů předem.',
-            'Shromáždění je usnášeníschopné, jsou-li přítomni vlastníci s většinou hlasů.', 'Článek 9 Rozhodování. Shromáždění může rozhodovat i per rollam; návrh rozhodnutí zasílá výbor vlastníkům.',
+            'Shromáždění je usnášeníschopné, jsou-li přítomni vlastníci s většinou hlasů.', 'Článek 9 Rozhodování. Shromáždění může rozhodovat i per rollam; návrh rozhodnutí zasílá výbor vlastníkům. O běžných záležitostech lze hlasovat i na webu společenství.',
             'Článek 10 Doručování. Pozvánky a oznámení lze vlastníkům zasílat také na e-mailovou adresu, kterou sdělili.', 'Článek 12 Výbor. Výbor má tři členy, funkční období je pět let.']));
         $doc[$key] = $ins('documents', ['title' => $title, 'category' => $cat, 'visibility' => $vis, 'filename' => $file, 'original_name' => $key . '.pdf', 'size' => filesize($uploads . '/' . $file),
             'doc_date' => $day($days), 'unit_id' => $forUnit === null ? null : $unit[$forUnit]]);
@@ -225,6 +225,11 @@ function seed_demo_more(PDO $pdo): void
         ['Správa domů Jih s.r.o.', 'Účetnictví a správa', '777 100 206', 'sprava@sprava-jih.example.cz', 'Vede účetnictví, předpisy záloh a roční vyúčtování.'],
     ] as [$name, $field, $phone, $email, $note]) {
         $sup[] = $ins('suppliers', ['name' => $name, 'field' => $field, 'phone' => $phone, 'email' => $email, 'note' => $note]);
+    }
+    if (function_exists('rollam_ready')) {   // hlasovat přes web jde jen s článkem stanov; až tady, protože založení tabulky v MySQL ukončí transakci základních dat
+        rollam_ready($pdo);
+        $poll = (int) $pdo->query("SELECT MIN(id) FROM polls WHERE online = 1")->fetchColumn();
+        $ins('rollam_polls', ['poll_id' => $poll, 'verify' => 'email', 'statutes_ref' => 'čl. 9', 'statutes_by' => 'Jana Výborová', 'statutes_at' => $at(-7)]);
     }
     if (function_exists('suprate_ready')) {
         // Hodnocení vlastních dodavatelů (návrh #16); ukázka na platformu nesdílí.

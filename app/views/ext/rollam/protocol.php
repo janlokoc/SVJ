@@ -7,6 +7,7 @@
     <tr><th>Hlasování</th><td><?= e($poll['title']) ?></td></tr>
     <tr><th>Lhůta pro vyjádření</th><td><?= cz_date($poll['opens_at']) ?> – <?= cz_date($poll['closes_at']) ?> (<?= e(POLL_STATES[$state]) ?>)</td></tr>
     <tr><th>Ověření hlasu přes web</th><td><?= e(ROLLAM_VERIFY[$method]) ?><?= $poll['online'] ? '' : ' (hlasování přes web vypnuto)' ?></td></tr>
+    <?php if ($poll['online']): $st = rollam_statutes((int) $poll['id']); ?><tr><th>Hlasování přes web ve stanovách</th><td><?= $st['at'] !== '' ? e($st['ref']) . ' (potvrzeno ' . cz_datetime($st['at']) . ($st['by'] !== '' ? ', ' . e($st['by']) : '') . ')' : 'nepotvrzeno' ?></td></tr><?php endif ?>
     <tr><th>Váha hlasu</th><td><?= $res['byShare'] ? 'spoluvlastnický podíl jednotky' : '1 hlas za jednotku (podíly nejsou vyplněné u všech jednotek)' ?></td></tr>
     <tr><th>Potřebná většina</th><td>více než <?= $need ?> % hlasů všech vlastníků (§ 1214)</td></tr>
     <tr><th>Vyhotoveno</th><td><?= cz_datetime($generated) ?> · <?= e(user()['name'] ?? '') ?></td></tr>

@@ -41,10 +41,12 @@ final class NavstevnostTest extends TestCase
         $this->assertFalse(visit_countable('GET', '/', $ua, ['HTTP_SEC_PURPOSE' => 'prefetch']), 'přednačtení není návštěva');
         $this->assertFalse(visit_countable('GET', '/', $ua, [], ['sid' => 1]), 'provozovatel se nepočítá');
         $this->assertFalse(visit_countable('GET', '/Neco?x', $ua));
+        $this->assertFalse(visit_countable('GET', '/pro-pravnika/' . str_repeat('a1', 16), $ua), 'tajný kód z adresy se do statistik nezapíše');
+        $this->assertFalse(visit_countable('GET', '/pro-pravnika/' . str_repeat('a1', 16) . '/smlouva', $ua));
     }
 
-    /** Započítá se jen podepsaná stránka ohlášená prohlížečem; roboti, provozovatel, chybové stránky a vymyšlené adresy ne. */
-    public function testBrowserReportsTheVisit(): void
+    /** Počítá server při vykreslení; roboti, chybové stránky a dotazy skriptů ne. */
+    public function testServerCountsTheVisit(): void
     {
         $server = $_SERVER;
         $keep = pset('visit_clean_from');
@@ -56,28 +58,29 @@ final class NavstevnostTest extends TestCase
             pset_save('visit_clean_from', '');
             $_SERVER['HTTP_HOST'] = 'spolecnyweb.cz';
             $_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1';
-            $attrs = visit_attrs('GET', '/cenik');
-            $this->assertStringContainsString('data-visit-page="/cenik" data-visit-sign="' . visit_sign('/cenik') . '"', $attrs);
-            $this->assertSame('', visit_attrs('GET', '/cenik', 404), 'neexistující stránka');
-            $this->assertSame('', visit_attrs('POST', '/registrace'), 'odeslaný formulář');
-            $this->assertSame(0, visits_summary(30)['total'], 'samotné vykreslení se nepočítá');
-
-            $post = ['p' => '/cenik', 's' => visit_sign('/cenik'), 'r' => 'https://www.lide.cz/', 'u' => ''];
-            $this->assertTrue(visit_beacon($post));
-            $this->assertFalse(visit_beacon(['s' => visit_sign('/')] + $post), 'podpis jiné stránky');
-            $this->assertFalse(visit_beacon(['p' => ['x']] + $post));
-            $this->assertFalse(visit_beacon([]));
-            $this->assertTrue(visit_beacon(['p' => '/registrace', 's' => visit_sign('/registrace'), 'r' => 'https://spolecnyweb.cz/cenik', 'u' => '']));
+            $_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'cs';
+            $_SERVER['HTTP_REFERER'] = 'https://www.lide.cz/';
+            unset($_SERVER['HTTP_SEC_FETCH_MODE'], $_SERVER['HTTP_PURPOSE'], $_SERVER['HTTP_SEC_PURPOSE']);
+            $this->assertFalse(visit_page('GET', '/cenik', 404), 'neexistující stránka');
+            $this->assertFalse(visit_page('POST', '/registrace'), 'odeslaný formulář');
+            $this->assertTrue(visit_page('GET', '/cenik'));
+            $_SERVER['HTTP_REFERER'] = 'https://spolecnyweb.cz/cenik';
+            $_SERVER['HTTP_SEC_FETCH_MODE'] = 'navigate';
+            $this->assertTrue(visit_page('GET', '/registrace'));
+            $_SERVER['HTTP_SEC_FETCH_MODE'] = 'cors';
+            $this->assertFalse(visit_page('GET', '/cenik'), 'dotaz skriptu');
+            unset($_SERVER['HTTP_SEC_FETCH_MODE'], $_SERVER['HTTP_ACCEPT_LANGUAGE']);
+            $this->assertFalse(visit_page('GET', '/cenik'), 'bez jazyka prohlížeče jde o robota');
+            $_SERVER['HTTP_ACCEPT_LANGUAGE'] = 'cs';
             $_SERVER['HTTP_USER_AGENT'] = 'Googlebot/2.1';
-            $this->assertFalse(visit_beacon($post), 'robot');
+            $this->assertFalse(visit_page('GET', '/cenik'), 'robot');
             $s = visits_summary(30);
             $this->assertSame(2, $s['total']);
             $this->assertSame(['lide.cz'], array_column($s['sources'], 'source'));
             $this->assertSame([1, 1], [(int) pq('SELECT COUNT(*) FROM site_visitors')->fetchColumn(), (int) pq('SELECT MAX(step) FROM site_visitors')->fetchColumn()], 'jeden člověk, otevřel registraci');
             $this->assertSame(1, (int) pq("SELECT SUM(n) FROM signup_stats WHERE kind = 'k1:otevreni'")->fetchColumn());
 
-            // Čistá čísla začínají zítřkem; pak trychtýř starší dny s roboty vynechá.
-            $this->assertSame(date('Y-m-d', strtotime('+1 day')), pset('visit_clean_from'));
+            // Trychtýř starší dny s větším podílem robotů vynechá.
             $this->assertSame('', visit_clean_since());
             visit_record('/', 'přímo', date('Y-m-d', strtotime('-5 day')));
             $this->assertSame(2, visits_funnel(30)['steps'][0]['n']);
@@ -132,12 +135,12 @@ final class NavstevnostTest extends TestCase
     public function testHookedIntoPublicSiteAndConsoleMenu(): void
     {
         $root = dirname(__DIR__, 2);
-        $this->assertStringContainsString('<?= visit_attrs(', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
-        $index = (string) file_get_contents($root . '/index.php');
-        $this->assertLessThan(strpos($index, 'session_save_path('), strpos($index, 'visit_beacon($_POST)'), 'hlášení návštěvy nezakládá relaci');
+        $this->assertStringContainsString('<?php visit_page(', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
+        // Bez skriptu v prohlížeči (rozhodnutí 1. 1. 2027): čtení údajů ze zařízení by chtělo souhlas.
         $js = (string) file_get_contents($root . '/assets/app.js');
-        $this->assertStringContainsString('navigator.webdriver', $js, 'prohlížeč ovládaný programem se nehlásí');
-        $this->assertStringContainsString("credentials: 'omit'", $js, 'bez cookies');
+        $this->assertStringNotContainsString('navigator.webdriver', $js);
+        $this->assertStringNotContainsString('dataset.visit', $js);
+        $this->assertStringNotContainsString('/navsteva', (string) file_get_contents($root . '/index.php'));
         $this->assertSame('statistiky', console_current('/navstevnost')[0]);
     }
 
