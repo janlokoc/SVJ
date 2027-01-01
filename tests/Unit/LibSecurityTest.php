@@ -104,11 +104,15 @@ final class LibSecurityTest extends TestCase
 
     public function testTotpVerifyAcceptsWindowAndRejectsReplay(): void
     {
-        $secret = totp_new_secret();
         if (time() % 30 >= 27) {
             sleep(4);   // avoid a step boundary in the middle of the test
         }
         $now = intdiv(time(), 30);
+        // Six-digit codes of two steps can be equal by chance; take a secret whose nearby codes all differ.
+        do {
+            $secret = totp_new_secret();
+            $codes = array_map(fn($d) => totp_code($secret, $now + $d), range(-3, 3));
+        } while (count(array_unique($codes)) < 7);
         $code = totp_code($secret, $now);
 
         $step = totp_verify($secret, $code);
