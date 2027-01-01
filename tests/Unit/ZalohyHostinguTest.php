@@ -127,6 +127,32 @@ final class ZalohyHostinguTest extends TestCase
         $this->assertSame(2, $r['db_left']);
         $this->assertFalse(zalohy_ok($r));
     }
+    /** První zkouška v produkci stihla 4 databáze ze 13; zbytek musí dokončit další požadavky. */
+    public function testContinuesUntilAllDatabasesAreChecked(): void
+    {
+        $at = $this->mount();
+        $r = zalohy_check($this->store, 0.0);
+        $this->assertCount(2, $r['todo']);
+        $r = zalohy_step(json_decode((string) json_encode($r), true), $this->store, 0.0);
+        $this->assertSame([1, 1], [$r['db_ok'], $r['db_left']], 'každý krok ověří aspoň jednu');
+        $this->assertFalse(zalohy_ok($r));
+        $r = zalohy_step($r, $this->store, 0.0);
+        $this->assertSame([2, 2, 0, []], [$r['db'], $r['db_ok'], $r['db_left'], $r['todo']]);
+        $this->assertSame(!self::isMysql(), zalohy_ok($r));
+        $this->assertNull(zalohy_step($r, $this->store), 'není co dokončit');
+        $half = zalohy_check($this->store, 0.0);
+        exec('rm -rf ' . escapeshellarg($at));
+        $this->assertNull(zalohy_step($half, $this->store), 'odpojená záloha');
+    }
+    public function testLiveDataUnderAnotherPathAreNotABackup(): void
+    {
+        mkdir($this->base . '/backups');
+        mkdir($this->base . '/backups/www');
+        symlink($this->store, $this->base . '/backups/www/storage');
+        $this->assertNotNull(zalohy_find($this->store));
+        $this->assertFalse(zalohy_check($this->store)['found'], 'kontrola živých dat by nic nedokázala');
+        $this->assertSame([], glob($this->store . '/tmp/kontrola-*'));
+    }
     public function testOperatorTaskIsDoneAfterGoodCheck(): void
     {
         $before = pset('zalohy_kontrola');
