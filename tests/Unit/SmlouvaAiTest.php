@@ -217,6 +217,23 @@ final class SmlouvaAiTest extends TestCase
         $this->assertNotContains(TENANT, kopie_excluded());
         $this->assertNotContains('r2', dpaz_waiting_all()[TENANT] ?? []);
     }
+    /** Zápis souhlasu je na stránce první a oznámení netvrdí, že bez něj dům kopii záloh mít nebude. */
+    public function testConsolePutsConsentFirst(): void
+    {
+        $page = function (): string {
+            ob_start();
+            (function () {
+                [$from, $sent, $waiting, $agreed, $aiFrom, $preview, $lawyer, $r2Missing, $r2Agreed] = ['', 0, array_keys(dpaz_waiting_all()), [], '', dpaz_preview(), false, dpaz_r2_missing(), dpaz_r2_agreed()];
+                require dirname(__DIR__, 2) . '/app/views/ext/denik/console_smlouva.php';
+            })();
+            return (string) ob_get_clean();
+        };
+        $html = $page();
+        $this->assertLessThan(strpos($html, 'Odeslat oznámení</button>'), strpos($html, 'Zapsat souhlas</button>'));
+        $this->assertStringContainsString('pokud s nimi nesouhlasil dřív', $html);
+        dpaz_r2_record(array_keys(dpaz_r2_missing()));
+        $this->assertStringContainsString('Kopie záloh se oznámení už netýká', $page());
+    }
     /** Dříve oznámená změna: zápis souhlasu ji uspíší, ale neubere ji webům založeným po oznámení ani nezkrátí lhůtu ostatním. */
     public function testConsentAfterAnnouncementKeepsOthersDeadlines(): void
     {
