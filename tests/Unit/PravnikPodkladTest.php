@@ -120,7 +120,8 @@ final class PravnikPodkladTest extends TestCase
         $draft = require $root . 'pravnik_navrh_smlouvy.php';
         $this->assertSame(6, preg_match_all('/^## \d\. /m', $draft));
         $this->assertStringContainsString(DPAZ_TEXT, $draft);
-        $this->assertStringContainsString(DPAZ_R2_TEXT, $draft);
+        $this->assertStringContainsString(strtok(DPAZ_R2_TEXT, '.') . '.', $draft);   // návrh odstavec zpřesňuje, platné znění se bez oznámení nemění
+        $this->assertStringContainsString('a kdyby pozbyl platnosti, standardními smluvními doložkami', $draft);
         $this->assertStringContainsString('Zatím neplatí', (string) file_get_contents($root . 'ext/site_ucetnidotaz.php'));
     }
 
