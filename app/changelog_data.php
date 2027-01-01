@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.01.4', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Vzory dokumentů ke stažení ve Wordu', 'image' => ['novinky/vzory-word.jpg', 'Vzor zápisu ze shromáždění s tlačítkem Stáhnout ve Wordu.'], 'items' => [
+        ['new', 'Osm vzorů ke stažení ve Wordu, zdarma a bez registrace: pozvánka, plná moc, prezenční listina, zápis, hlasování per rollam, upomínka s výzvou, předávací protokol a oznámení o spotřebě.'],
+        ['new', 'U každého vzoru je napsáno, na co si dát podle zákona pozor.'],
+        ['fix', 'Článek o svolání shromáždění teď správně říká, že bod do programu si mohou vynutit vlastníci s více než čtvrtinou hlasů, ne kterýkoli vlastník.'],
+    ]],
     ['version' => '2027.01.01.2', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],

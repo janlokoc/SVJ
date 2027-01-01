@@ -56,6 +56,22 @@ final class ServiceAreasTest extends TestCase
         $GLOBALS['PLATFORM_JSONLD'] = [];
     }
 
+    /** Titulek pro vyhledávače používá slova, která výbory hledají; nadpis na stránce se nemění. */
+    public function testSearchTitlesDifferFromHeadings(): void
+    {
+        $root = dirname(__DIR__, 2);
+        foreach (SERVICE_AREA_TITULEK as $slug => $t) {
+            $this->assertArrayHasKey($slug, SERVICE_AREAS);
+            $this->assertStringContainsString('SVJ', $t);
+            $this->assertLessThanOrEqual(60, mb_strlen($t));
+        }
+        $this->assertStringContainsString('SERVICE_AREA_TITULEK[$m[1]] ?? $a[1]', (string) file_get_contents($root . '/app/ext/site_oblasti.php'));
+        $site = (string) file_get_contents($root . '/app/platform_site.php');
+        foreach (['Aplikace pro SVJ: co všechno umí', 'Ceník webu a aplikace pro SVJ', 'Založit web SVJ zdarma'] as $t) {
+            $this->assertStringContainsString("'" . $t . "'", $site);
+        }
+    }
+
     public function testServiceMenuListsAreas(): void
     {
         $layout = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/platform/site_layout.php');
@@ -67,12 +83,11 @@ final class ServiceAreasTest extends TestCase
         $this->assertStringContainsString("url('/o-nas')", $layout);
     }
 
-    /** Vzory jsou jen v administraci domu (ne na webu služby, staré adresy vedou na registraci); průvodce je ve vyhledávačích se zdroji a datem ověření (12/2026). */
+    /** Vyplňovací vzory jsou v administraci domu, na webu služby je Word ke stažení (VzoryWordTest); průvodce je ve vyhledávačích se zdroji a datem ověření (12/2026). */
     public function testTemplatesAndGuide(): void
     {
         $root = dirname(__DIR__, 2);
         foreach (VZORY as $slug => [$name, $lead, $fields, $note]) {
-            $this->assertArrayNotHasKey('/vzory/' . $slug, PLATFORM_SEO_PAGES, $slug . ': vzor není veřejná stránka webu služby');
             $this->assertFileExists($root . '/app/views/ext/vzory/doc_' . str_replace('-', '_', $slug) . '.php');
             $this->assertMatchesRegularExpression('~§ \d{4}~u', $note, $slug . ': poznámka odkazuje na zákon');
             $GLOBALS['PLATFORM_JSONLD'] = [];
@@ -84,10 +99,6 @@ final class ServiceAreasTest extends TestCase
                 $this->assertStringContainsString('name="' . $fn . '"', $html);
             }
         }
-        $this->assertArrayNotHasKey('/vzory', PLATFORM_SEO_PAGES);
-        $site = (string) file_get_contents($root . '/app/ext/site_vzory.php');
-        $this->assertStringContainsString("url('/registrace'), true, 301", $site, 'staré veřejné adresy vzorů vedou na založení webu');
-        $this->assertStringNotContainsString('/vzory', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
         $this->assertStringContainsString('require_admin();', (string) file_get_contents($root . '/app/ext/routes_vzory_dum.php'));
         $this->assertStringNotContainsString('plan_', (string) file_get_contents($root . '/app/ext/routes_vzory_dum.php'), 'vzory jsou ve všech edicích, i Zdarma');
         $perRollam = VZORY['hlasovaci-listek-per-rollam'][3];
@@ -125,7 +136,7 @@ final class ServiceAreasTest extends TestCase
             $this->assertNotContains($title, $titles, $slug . ': nadpis se neopakuje');
             $titles[] = $title;
             $this->assertGreaterThan(60, mb_strlen($desc), $slug . ': popis');
-            $this->assertLessThanOrEqual('2026-12-31', $date, $slug);
+            $this->assertLessThanOrEqual((new \DateTime('now', new \DateTimeZone('Europe/Prague')))->format('Y-m-d'), $date, $slug . ': datum ověření není v budoucnosti');
             foreach ($sources as $src) {
                 $this->assertCount(2, $src, $slug . ': zdroj je [název, adresa]');
                 $this->assertNotSame('', trim($src[0]), $slug);

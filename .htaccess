@@ -4,6 +4,8 @@ AddDefaultCharset UTF-8
 AddType text/vtt .vtt
 AddType video/webm .webm
 AddType video/mp4 .mp4
+# Vzory ve Wordu (/vzory)
+AddType application/vnd.openxmlformats-officedocument.wordprocessingml.document .docx
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
