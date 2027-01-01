@@ -17,19 +17,19 @@ final class FestiveLandingTest extends TestCase
     public function testLandingFlagEnablesOnlyInPeriod(): void
     {
         $GLOBALS['FESTIVE_PAGE'] = true;
-        $this->assertTrue(festive_available('2026-12-15'));
-        $this->assertTrue(festive_available('2027-01-06'));
-        $this->assertFalse(festive_available('2027-01-07'));
+        $this->assertTrue(festive_available('2027-12-15'));
+        $this->assertTrue(festive_available('2028-01-06'));
+        $this->assertFalse(festive_available('2028-01-07'));
         unset($GLOBALS['FESTIVE_PAGE']);
-        $this->assertFalse(festive_available('2026-12-15') && !defined('TENANT'));
+        $this->assertFalse(festive_available('2027-12-15') && !defined('TENANT'));
     }
 
     public function testDemoSitesAlwaysFestiveInPeriod(): void
     {
         $GLOBALS['DEMO'] = true;
         try {
-            $this->assertTrue(festive_available('2026-12-24'));
-            $this->assertFalse(festive_available('2026-11-30'));
+            $this->assertTrue(festive_available('2027-12-24'));
+            $this->assertFalse(festive_available('2027-11-30'));
         } finally {
             $GLOBALS['DEMO'] = false;
         }

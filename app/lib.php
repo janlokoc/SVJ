@@ -1056,11 +1056,17 @@ function theme_attr(): string
 {
     return theme() !== '' ? ' data-theme="' . theme() . '"' : '';
 }
-/** Vánoční období (1. 12. – 6. 1.), kdy může běžet vánoční vzhled. */
+/**
+ * Od kdy se smí vánoční vzhled ukazovat a nabízet. Provozovatel ho 1. 1. 2027 vypnul všude do dalších Vánoc;
+ * od tohoto dne se v období sám vrátí domům, které ho mají zapnutý, webu služby i ukázkám.
+ */
+const FESTIVE_FROM = '2027-12-01';
+/** Vánoční období (1. 12. – 6. 1., nejdřív od FESTIVE_FROM), kdy může běžet vánoční vzhled. Mimo něj se ani nenabízí. */
 function festive_period(?string $today = null): bool
 {
-    $md = substr($today ?? date('Y-m-d'), 5);
-    return $md >= '12-01' || $md <= '01-06';
+    $today ??= date('Y-m-d');
+    $md = substr($today, 5);
+    return $today >= FESTIVE_FROM && ($md >= '12-01' || $md <= '01-06');
 }
 /** Vánoční vzhled webu domu: výbor ho zapnul (Nastavení → Vzhled) a je vánoční období. */
 function festive_available(?string $today = null): bool
