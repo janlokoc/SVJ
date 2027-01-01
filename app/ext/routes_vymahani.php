@@ -43,6 +43,9 @@ $route('POST', '/admin/platby/vymahani/(\d+)/vyzva', function (int $unitId) use 
     require_admin();
     $c = $vymCase($unitId);
     $text = mb_substr(trim(str_replace(["\r\n", "\r"], "\n", (string) ($_POST['text'] ?? ''))), 0, 8000);   // prohlížeč posílá konce řádků CRLF
+    if (isset($_POST['word'])) {
+        vzor_docx_send('vyzva-k-uhrade.docx', 'Výzva k úhradě dluhu', vzor_vyzva_blocks($text !== '' ? $text : vym_notice_text($c, VYM_NOTICE_DEFAULT_DAYS), (string) ($_POST['addressee'] ?? '')));
+    }
     render('ext/vymahani/notice_print', ['title' => 'Výzva k úhradě dluhu', 'c' => $c, 'text' => $text !== '' ? $text : vym_notice_text($c, VYM_NOTICE_DEFAULT_DAYS),
         'addressee' => mb_substr(trim(str_replace(["\r\n", "\r"], "\n", (string) ($_POST['addressee'] ?? ''))), 0, 500)]);
 });

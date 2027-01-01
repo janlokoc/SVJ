@@ -31,6 +31,7 @@
     </tbody></table></details><?php endif ?>
   </section>
   <?php endif ?>
+  <?php if (!empty($sdi)) { require __DIR__ . '/ext/sdileni/_byt.php'; } ?>
   <?php if ($manualKinds): ?>
   <form method="post" action="<?= url('/odecty') ?>" class="card form">
     <h2>Nový odečet</h2>

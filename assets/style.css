@@ -3202,6 +3202,22 @@ body.pro-shell .site-nav > ul > li > a[aria-current] { background: var(--soft); 
 .vzor-doc { background: #fff; color: #111; border: 1px solid var(--line); border-radius: 6px; padding: 2.2rem 2.4rem; box-shadow: var(--shadow); font-family: var(--font); line-height: 1.55; min-height: 30rem; }
 .vzor-doc h2 { font-size: 1.45rem; margin: .2rem 0 1rem; color: #111; }
 .vzor-doc h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; color: #111; }
+/* Náhled vzoru ke stažení (/vzory/…): bílý papír i v tmavém režimu. */
+.lp .guide-body .vzor-web { margin: 2rem 0 0; border-left: 0; }
+.lp .guide-body .vzor-web :is(h2, p) { margin: 0 0 .5rem; max-width: none; }
+.lp .guide-body .vzor-web .actions { margin: 1rem 0 0; }
+.vzor-nahled { min-height: 0; font-size: 1rem; }
+.lp .vzor-nahled.vzor-doc h3 { font-size: 1.35rem; margin: .8rem 0 1rem; }
+.lp .vzor-nahled.vzor-doc h4 { font-size: 1.08rem; margin: 1.3rem 0 .4rem; color: #111; }
+.vzor-nahled :is(p, li, strong, td, th) { color: #111; }
+.vzor-nahled .muted { color: #555; font-size: .9rem; }
+.vzor-nahled hr { border: 0; border-top: 2px dashed #999; margin: 2.5rem 0; }
+.vzor-nahled .sign-row { margin-top: 3.5rem; gap: 1.5rem; }
+.vzor-nahled .sign-row div { border-top: 1px solid #444; padding-top: .4rem; font-size: .92rem; overflow-wrap: anywhere; }
+.vzor-nahled .sign-row div:only-child { grid-column: 2; }
+.lp .vzor-nahled .table-wrap { border-radius: 0; }
+.vzor-nahled .vzor-table { min-width: 30rem; }
+.guide-sources + p { margin-top: 1.5rem; }
 .vzor-head { color: #444; font-size: .92rem; border-bottom: 1px solid #ccc; padding-bottom: .6rem; }
 .vzor-big { font-size: 1.15rem; }
 .vzor-sign { margin-top: 2rem; }

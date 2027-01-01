@@ -38,6 +38,7 @@ const PLAN_FEATURES = [
     // Odečty měřidel jsou od 12/2026 v základu ve všech edicích (import souboru od odečtové firmy, měsíční spotřeba na webu,
     // měsíční upozornění a doklad o doručení – povinná informace o spotřebě od 2027). Klíč 'odecty' hlídá jen rozšíření ve Standardu.
     'odecty' => ['standard', 'Odečty měřidel – automaticky a s hlídáním', 'Automatický příjem dat od odečtové firmy, upozornění na neobvyklou spotřebu (únik vody) a samoodečty: obyvatelé sami hlásí stav ostatních měřidel. Import souboru, měsíční spotřeba pro obyvatele a měsíční upozornění jsou ve všech edicích.', '~^/admin/odecty/upozorneni(/|$)~'],
+    'sdileni' => ['standard', 'Sdílení elektřiny ze střechy', 'Výbor nahraje data z portálu EDC a každý byt uvidí, kolik elektřiny ze solárních panelů dostal a kolik asi ušetřil.', '~^/admin/odecty/sdileni(/|$)~'],
     'rezervace' => ['standard', 'Rezervace', 'Rezervace společenské místnosti, sušárny nebo parkovacího místa.', '~^/(admin/)?(rezervace|prostory)(/|$)~'],
     // Převod ze starého webu (/admin/prevod: dočasný klíč jen pro zápis obsahu) je od 2027 ve všech edicích – doporučujeme ho místo placeného převodu.
     'api' => ['premium', 'API a napojení', 'Trvalé napojení dodavatelů (odečtová firma, účetní program, správce) a AI asistentů přes API a MCP. Převod obsahu ze starého webu je ve všech edicích.', '~^/admin/api(/|$)~'],

@@ -1,12 +1,15 @@
 <?php
 declare(strict_types=1);
 
-// Web služby: průvodce pro výbory (app/ext/pruvodce_lib.php).
+// Web služby: vzory ke stažení (app/ext/vzory_word_lib.php) a průvodce pro výbory (app/ext/pruvodce_lib.php).
 
-// Vzory dokumentů nejsou na webu služby (rozhodnutí provozovatele 12/2026): jsou v administraci webu domu ve všech edicích,
-// i v edici Zdarma (app/ext/routes_vzory_dum.php). Staré veřejné adresy vedou na založení webu.
-if ($METHOD === 'GET' && ($PATH === '/vzory' || preg_match('~^/vzory/[a-z-]+$~', $PATH))) {
-    header('Location: ' . url('/registrace'), true, 301);
+// Od 1. 1. 2027 zase veřejné (rozhodnutí provozovatele): soubor pro Word bez registrace. Vyplňování v prohlížeči zůstává v administraci domu.
+if ($METHOD === 'GET' && $PATH === '/vzory') {
+    render('ext/vzory/word_index', ['title' => 'Vzory pro SVJ ke stažení ve Wordu zdarma']);
+    exit;
+}
+if ($METHOD === 'GET' && preg_match('~^/vzory/([a-z-]+)$~', $PATH, $m) && isset(VZORY_WORD[$m[1]])) {
+    render('ext/vzory/word', ['title' => VZORY_WORD[$m[1]]['seo'], 'slug' => $m[1], 'v' => VZORY_WORD[$m[1]], 'demo' => demo_tenant()]);
     exit;
 }
 if ($METHOD === 'GET' && $PATH === '/pruvodce') {

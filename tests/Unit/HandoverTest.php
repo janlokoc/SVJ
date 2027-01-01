@@ -28,6 +28,6 @@ final class HandoverTest extends TestCase
         } finally {
             handover_set($old);
         }
-        $this->assertSame(2, substr_count((string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_predani.php'), 'require_admin();'));
+        $this->assertSame(3, substr_count((string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_predani.php'), 'require_admin();'));
     }
 }

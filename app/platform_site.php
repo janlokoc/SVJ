@@ -174,7 +174,7 @@ if ($METHOD === 'GET' && $PATH === '/pro-spravce') {
     exit;
 }
 if ($METHOD === 'GET' && ($PATH === '/funkce' || $PATH === '/cenik')) {
-    render($PATH === '/funkce' ? 'platform/features' : 'platform/pricing', ['title' => $PATH === '/funkce' ? 'Co web umí' : 'Ceník', 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
+    render($PATH === '/funkce' ? 'platform/features' : 'platform/pricing', ['title' => $PATH === '/funkce' ? 'Aplikace pro SVJ: co všechno umí' : 'Ceník webu a aplikace pro SVJ', 'open' => pset('signup_open') === '1', 'demo' => demo_tenant()]);
     exit;
 }
 // Dotaz webového serveru (např. Caddy, „on-demand TLS“): smí pro tuto doménu vystavit certifikát? Ano jen pro zprovozněné domény společenství.
@@ -600,7 +600,7 @@ if (isset($steps[$PATH])) {
     $druh = is_string($_GET['druh'] ?? null) && isset(OBORY[$_GET['druh']]) ? $_GET['druh'] : (string) ($signup['obor'] ?? '');
     // Poslední krok: členové výboru z veřejného rejstříku (jen jméno a funkce), načtené jednou za registraci.
     $officers = $step === 2 ? signup_officers() : [];
-    render('platform/signup', ['title' => 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'find' => $find, 'druh' => $druh, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'sam']]);
+    render('platform/signup', ['title' => $step === 1 && $druh === '' ? 'Založit web SVJ zdarma' : 'Založení webu', 'edition' => $signupEdition, 'officers' => $officers, 'errors' => $errors, 'find' => $find, 'druh' => $druh, 'step' => $step, 'steps' => $steps, 's' => $signup + ['name' => '', 'slug' => '', 'address' => '', 'look' => '', 'style' => 'klasik', 'person' => '', 'email' => '', 'phone' => '', 'old_web' => '', 'mode' => 'sam']]);
     exit;
 }
 // Rozšíření veřejného webu služby: app/ext/site_*.php (stránka, kterou modul obslouží, skončí exit).

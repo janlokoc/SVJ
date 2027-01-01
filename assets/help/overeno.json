@@ -558,5 +558,13 @@
       "Dvoustránková naskenovaná smlouva a fotka vyhlášky se přečetly v prohlížeči a hledání je našlo podle slov uvnitř. Fotka bez textu nic nepřidala. Na telefonu čtení čeká na klepnutí."
     ],
     "note": "Čtení se zkouší skutečně, v prohlížeči Chromium na smyšlené smlouvě vytištěné písmem počítače, mírně pootočené a uložené jako obrázek. Safari, Firefox, skutečný telefon ani mobilní aplikaci běh nezkouší. Jak dobře se přečte Váš sken, záleží na jeho kvalitě."
+  },
+  "sdileni-elektriny": {
+    "date": "2027-01-01",
+    "checks": 7,
+    "steps": [
+      "Cizí soubor web odmítl. Soubor, kde součty nesedí, uložil, ale obyvatelům ho neukázal. Po nahrání správného souboru se místa přiřadila k bytům a obyvatel uviděl svůj podíl s odhadem úspory."
+    ],
+    "note": "Běh zkouší nahrání na smyšleném souboru, který jsme sestavili podle veřejných popisů. Skutečný soubor z portálu EDC jsme neměli, jeho podoba proto ověřená není. Kroky v portálu EDC vycházejí z jeho uživatelského manuálu ze září 2026, běh je nezkouší."
   }
 }

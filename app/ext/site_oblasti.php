@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 if ($METHOD === 'GET' && preg_match('~^/funkce/([a-z-]+)$~', $PATH, $m) && isset(SERVICE_AREAS[$m[1]])) {
     $a = SERVICE_AREAS[$m[1]];
-    render('ext/oblasti/area', ['title' => $a[1], 'slug' => $m[1], 'area' => $a, 'items' => service_area_items($m[1]), 'demo' => demo_tenant()]);
+    render('ext/oblasti/area', ['title' => SERVICE_AREA_TITULEK[$m[1]] ?? $a[1], 'slug' => $m[1], 'area' => $a, 'items' => service_area_items($m[1]), 'demo' => demo_tenant()]);
     exit;
 }
 if ($METHOD === 'GET' && $PATH === '/o-nas') {

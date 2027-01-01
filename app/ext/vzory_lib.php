@@ -2,15 +2,15 @@
 declare(strict_types=1);
 
 /*
- * Vzory dokumentů v administraci webu domu, ve všech edicích i v edici Zdarma (/admin/vzory; na webu služby nejsou –
- * rozhodnutí provozovatele 12/2026): vyplní se v prohlížeči a vytisknou nebo uloží jako PDF.
- * Nic se neodesílá ani neukládá na server – vyplněné údaje zůstávají jen v prohlížeči (assets/app.js, [data-vzor]).
+ * Vzory dokumentů v administraci webu domu, ve všech edicích i v edici Zdarma (/admin/vzory; na webu služby jsou vzory
+ * ke stažení ve Wordu, vzory_word_lib.php): vyplní se v prohlížeči a vytisknou nebo uloží jako PDF.
+ * Nic se neukládá – vyplňuje se v prohlížeči (assets/app.js, [data-vzor]), jen pro Word se údaje odešlou a server z nich složí soubor.
  * Texty jsou vlastní a tvrdí jen to, co plyne ze zákona (zdroj a datum ověření u každého vzoru) – co zákon nechává
  * na stanovách, vzor výslovně říká. Neslouží jako právní rada.
  */
 
-/** Datum, ke kterému jsme znění zákona (občanský zákoník, znění od 1. 1. 2026) u vzorů a článků ověřili. */
-const VZORY_VERIFIED = '2026-12-11';
+/** Datum, ke kterému jsme znění zákona (občanský zákoník, znění účinné k tomu dni) u vzorů a článků ověřili. */
+const VZORY_VERIFIED = '2027-01-01';
 
 /**
  * slug => [název, úvod, pole formuláře, poznámka pod vzorem (s paragrafy), funkce aplikace, která totéž udělá sama]
@@ -31,7 +31,7 @@ const VZORY = [
         [['svj', 'Název společenství', 'text', '', ''], ['zmocnitel', 'Vlastník (zmocnitel)', 'text', '', 'jméno a příjmení'], ['jednotka', 'Číslo jednotky', 'text', '', ''],
             ['zmocnenec', 'Zástupce (zmocněnec)', 'text', '', 'jméno a příjmení'], ['datum', 'Datum shromáždění', 'date', '', 'nechte prázdné, má-li plná moc platit pro všechna shromáždění'],
             ['misto_podpisu', 'Místo podpisu', 'text', '', '']],
-        'Zákon pro plnou moc k zastoupení na shromáždění zvláštní formu nepředepisuje; podmínky (například úředně ověřený podpis nebo omezení, kdo může zastupovat) mohou určit stanovy – zkontrolujte je. Spoluvlastníci jedné jednotky vykonávají svá práva vůči osobě odpovědné za správu domu prostřednictvím společného zástupce (§ 1185 odst. 2 občanského zákoníku).',
+        'Plná moc na víc než jedno jednání, tedy i pro všechna shromáždění, musí být písemná (§ 441 odst. 2 občanského zákoníku). Další podmínky (například úředně ověřený podpis nebo omezení, kdo může zastupovat) mohou určit stanovy – zkontrolujte je. Spoluvlastníci jedné jednotky vykonávají svá práva vůči osobě odpovědné za správu domu prostřednictvím společného zástupce (§ 1185 odst. 2 občanského zákoníku).',
         'Na webu domu si vlastník plnou moc vyplní u pozvánky na shromáždění a výbor ji vidí v prezenci.'],
     'prezencni-listina' => ['Prezenční listina',
         'Prezenční listina k podpisu přítomných vlastníků nebo jejich zástupců, s podíly pro kontrolu usnášeníschopnosti.',
@@ -51,7 +51,7 @@ const VZORY = [
         [['svj', 'Název společenství', 'text', '', ''], ['datum', 'Datum shromáždění', 'date', '', ''], ['misto', 'Místo konání', 'text', '', ''],
             ['pritomno', 'Přítomno hlasů (%)', 'text', '', 'podle prezenční listiny'], ['predsedajici', 'Předsedající', 'text', '', ''], ['zapisovatel', 'Zapisovatel', 'text', '', ''],
             ['usneseni', 'Usnesení (každé na nový řádek, s výsledkem hlasování)', 'textarea', "Shromáždění schvaluje účetní závěrku za rok … (pro … %, proti … %, zdrželo se … %)", '']],
-        'Co musí zápis obsahovat, kdo ho podepisuje a jak se zveřejní, určují stanovy společenství. Usnesení se přijímá většinou hlasů přítomných vlastníků, nevyžadují-li stanovy nebo zákon vyšší počet (§ 1206 odst. 2 občanského zákoníku).',
+        'Ze zápisu musí být patrné, kdo shromáždění svolal a jak, kdy se konalo, kdo ho zahájil a kdo mu předsedal, koho dalšího zvolilo, jaká usnesení přijalo a kdy byl zápis vyhotoven; výbor ho zajistí do 30 dnů (§ 254 a § 1221 odst. 1 občanského zákoníku). Stanovy mohou chtít víc, třeba podpis ověřovatele. Usnesení se přijímá většinou hlasů přítomných vlastníků, nevyžadují-li stanovy nebo zákon vyšší počet (§ 1206 odst. 2).',
         'Na webu domu se zápis sestaví sám z prezence a výsledků hlasování a rovnou se zveřejní vlastníkům.'],
 ];
 
