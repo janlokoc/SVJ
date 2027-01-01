@@ -16,7 +16,8 @@ declare(strict_types=1);
  *
  * Od 30. 12. 2026 se stejným oznámením ohlašuje i druhá změna, kopie záloh v Cloudflare R2 (DPAZ_CHANGES, klíč 'r2'); má vlastní nastavení
  * dpaz_r2_from a dpaz_r2_sent. Dům s ní může souhlasit předem písemně, třeba e-mailem; den zapíše provozovatel v konzoli (dpaz_r2_agreed,
- * dpaz_r2_record()) a kopie se domu začne ukládat hned. Jakmile souhlasí všechny domy, platí změna i ve veřejném znění a pro nové weby.
+ * dpaz_r2_record()) a kopie se domu začne ukládat hned. Prvním zápisem začne změna platit i ve veřejném
+ * znění: nové weby ji přijmou při založení a nikdo se jich nemusí ptát. Ostatním dosavadním webům platí až po oznámení.
  *
  * Třetí změna (31. 12. 2026, klíč 'zneni'): v konzoli je uložené znění smlouvy z listopadu 2026, které neuvádí čtení dokumentů AI, SMS, Českou poštu
  * ani rejstříky. Články 2 a 4 se nahradí zněním z PLATFORM_DPA stejně jako ostatní změny, až 30 dní po oznámení. Kde už uložený text úplný je,
@@ -103,9 +104,10 @@ function dpaz_r2_record(array $slugs): array
         return [];
     }
     pset_save('dpaz_r2_agreed', (string) json_encode(array_fill_keys($new, $today) + dpaz_r2_agreed()));
-    if (!dpaz_r2_missing() && (dpaz_from('r2') === '' || dpaz_from('r2') > $today)) {
+    $from = dpaz_from('r2');
+    if ($from === '' || $from > $today) {   // kdo web založí po této chvíli, přijme už smlouvu s touto změnou
+        pset_save('dpaz_r2_announced', $from === '' ? date('Y-m-d H:i:s') : date('Y-m-d', strtotime($from . ' -' . DPAZ_DAYS . ' days')) . ' 23:59:59');
         pset_save('dpaz_r2_from', $today);
-        pset_save('dpaz_r2_announced', $today);   // kdo web založí po dnešku, přijal už smlouvu s touto změnou
     }
     $reply = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : null;
     foreach ($new as $slug) {
@@ -154,8 +156,8 @@ function dpaz_house_from(string $slug, string $c = 'ai'): string
     }
     $t = tenant_row($slug);
     $announced = pset(DPAZ_CHANGES[$c] . '_announced');
-    $announced = valid_date($announced) ? $announced : date('Y-m-d', strtotime($from . ' -' . DPAZ_DAYS . ' days'));
-    return $t && substr((string) $t['created_at'], 0, 10) > $announced ? $from : '';
+    $announced = $announced !== '' ? $announced : date('Y-m-d', strtotime($from . ' -' . DPAZ_DAYS . ' days')) . ' 23:59:59';
+    return $t && (string) $t['created_at'] >= $announced ? max($from, substr((string) $t['created_at'], 0, 10)) : '';
 }
 /** Platí už změna? V domě podle jeho lhůty, mimo dům podle veřejného znění. Samostatná instalace bez platformy smlouvu s námi nemá. */
 function dpaz_active(string $c = 'ai'): bool
@@ -200,8 +202,13 @@ function dpaz_contract_r2(string $text): string
     if ($from > date('Y-m-d')) {
         return '**Změna od ' . cz_date($from) . ':** do článku 4 se doplní další zpracovatel. ' . DPAZ_R2_TEXT . "\n\n" . $text;
     }
+    $add = DPAZ_R2_TEXT;
+    $since = pset('dpaz_r2_announced');
+    if ($since !== '' && !(defined('TENANT') && TENANT !== '') && dpaz_r2_missing()) {   // veřejné znění: dosavadním webům bez souhlasu se kopie ještě neukládá
+        $add .= ' U webů založených do ' . cz_date(substr($since, 0, 10)) . ', které s tím předem nesouhlasily, začne ukládání nejdříve ' . DPAZ_DAYS . ' dní po oznámení.';
+    }
     $find = 'Údaje jsou uloženy na serverech v Evropské unii.';
-    return str_contains($text, $find) ? str_replace($find, $find . ' ' . DPAZ_R2_TEXT, $text) : rtrim($text) . "\n\n## Doplnění: druhá kopie záloh\n" . DPAZ_R2_TEXT . "\n";
+    return str_contains($text, $find) ? str_replace($find, $find . ' ' . $add, $text) : rtrim($text) . "\n\n## Doplnění: druhá kopie záloh\n" . $add . "\n";
 }
 function dpaz_contract_ai(string $text): string
 {
@@ -258,7 +265,7 @@ function dpaz_privacy(string $text): string
 function dpaz_platform_privacy(string $text): string
 {
     $find = 'poskytovatel serverů a služba pro odesílání e-mailů.';
-    return dpaz_active('r2') || kopie_on() ? str_replace($find, 'poskytovatel serverů, služba pro odesílání e-mailů a společnost Cloudflare, u které je na serverech v Evropské unii zašifrovaná druhá kopie záloh.', $text) : $text;
+    return dpaz_active('r2') ? str_replace($find, 'poskytovatel serverů, služba pro odesílání e-mailů a společnost Cloudflare, u které je na serverech v Evropské unii zašifrovaná druhá kopie záloh.', $text) : $text;
 }
 /** Weby, kterým některé oznámení ještě neodešlo: [web => [klíče DPAZ_CHANGES]]. */
 function dpaz_waiting_all(): array

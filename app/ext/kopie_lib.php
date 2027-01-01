@@ -200,16 +200,10 @@ function kopie_leave(array $skip): callable
     $ok = array_diff(array_map(strval(...), pq('SELECT slug FROM tenants')->fetchAll(PDO::FETCH_COLUMN)), $skip);
     return fn(string $rel): bool => preg_match('~^tenants/([^/]+)/~', $rel, $m) ? !in_array($m[1], $ok, true) : ($skip && str_starts_with($rel, 'inbound/'));
 }
-/** Od kdy se kopie ukládají: den účinnosti oznámené změny, nebo první souhlas domu předem; '' = zatím nic. */
-function kopie_from(): string
-{
-    $days = array_filter([dpaz_from('r2'), ...array_map(fn($s) => dpaz_agreed((string) $s, 'r2'), array_keys(dpaz_r2_agreed()))], fn($d) => $d !== '');
-    return $days ? min($days) : '';
-}
 /** Může se kopie dělat? Úložiště je nastavené a změna smlouvy už aspoň jednomu domu platí. */
 function kopie_on(): bool
 {
-    return kopie_config() !== null && kopie_from() !== '' && kopie_from() <= date('Y-m-d');
+    return kopie_config() !== null && dpaz_from('r2') !== '' && dpaz_from('r2') <= date('Y-m-d');
 }
 /** Poslední hotová kopie: ['at', 'bytes', 'count', 'total', 'excluded'], nebo null. */
 function kopie_state(): ?array
@@ -223,7 +217,7 @@ function kopie_problem(): string
     if (!kopie_on()) {
         return '';
     }
-    $last = max((int) (kopie_state()['at'] ?? 0), (int) strtotime(kopie_from()));
+    $last = max((int) (kopie_state()['at'] ?? 0), (int) strtotime(dpaz_from('r2')));
     return $last > time() - KOPIE_LATE_HOURS * 3600 ? '' : (pset('kopie_error') !== '' ? pset('kopie_error') : 'Plánovač kopii nespustil, nebo ji nestihl dokončit.');
 }
 /**
