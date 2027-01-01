@@ -13,6 +13,7 @@ return [
     ['rule' => 'github-actions-mutable-action-tag', 'path' => '', 'code' => 'uses: actions/', 'why' => 'Akce přímo od GitHubu; cizí akce jsou připnuté na přesný commit.'],
     ['rule' => 'github-actions-mutable-action-tag', 'path' => '', 'code' => '- uses: actions/', 'why' => 'Akce přímo od GitHubu; cizí akce jsou připnuté na přesný commit.'],
     ['rule' => 'unsafe-add-mask-workflow-command', 'path' => '.github/workflows/denni-ulohy.yml', 'code' => 'echo "::add-mask::', 'why' => 'Část hodnoty ze secrets, kterou GitHub skrývá i sám.'],
+    ['rule' => 'unsafe-add-mask-workflow-command', 'path' => '.github/workflows/denni-ulohy.yml', 'code' => 'echo "::add-mask::', 'why' => 'Totéž v druhém kroku (kopie záloh).'],
     ['rule' => 'unsafe-add-mask-workflow-command', 'path' => '.github/workflows/diagnostika.yml', 'code' => 'echo "::add-mask::', 'why' => 'Část hodnoty ze secrets, kterou GitHub skrývá i sám.'],
     ['rule' => 'unsafe-add-mask-workflow-command', 'path' => '.github/workflows/zaloha.yml', 'code' => 'echo "::add-mask::', 'why' => 'Část hodnoty ze secrets, kterou GitHub skrývá i sám.'],
     ['rule' => 'unsafe-add-mask-workflow-command', 'path' => '.github/workflows/sken.yml', 'code' => 'echo "::add-mask::', 'why' => 'Část hodnoty ze secrets, kterou GitHub skrývá i sám.'],
