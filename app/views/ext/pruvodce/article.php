@@ -21,6 +21,7 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
   <figure class="guide-foto"><img src="<?= e(asset($foto['src'])) ?>" alt="<?= e($foto['alt']) ?>" width="<?= $foto['width'] ?>" height="<?= $foto['height'] ?>" fetchpriority="high"></figure>
   <?php endif ?>
   <p class="muted">Ověřeno k <?= cz_date($aDate) ?> podle znění zákona uvedeného dole. <?= e($aLaw) ?></p>
+  <?php if ($vzorWord = vzor_word_for_article($slug)): ?><p class="actions"><a class="btn btn-ghost" href="<?= url($vzorWord[0]) ?>">Vzor ve Wordu: <?= e(mb_strtolower(mb_substr($vzorWord[1], 0, 1)) . mb_substr($vzorWord[1], 1)) ?></a></p><?php endif ?>
   <?php require __DIR__ . '/' . $slug . '.php'; ?>
   <aside class="card card-soft guide-sources">
     <h2 class="h3">Zdroje</h2>

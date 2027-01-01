@@ -1637,10 +1637,10 @@ function csrf_field_deferred(): string
 
 /** Veřejné stránky webu služby stejné pro každého nepřihlášeného: bez formuláře odesílaného POSTem a bez údajů návštěvníka. */
 const SESSION_FREE_PAGES = ['/', '/cenik', '/o-nas', '/proc-my', '/povinnosti-vyboru', '/pruvodce', '/stav', '/novinky', '/bezpecnost', '/bezpecnost/protokol', '/pristupnost',
-    '/podminky', '/ochrana-udaju', '/smazani-udaju', '/zpracovani-udaju', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/cena-servisu-vytahu', '/srovnani',
+    '/podminky', '/ochrana-udaju', '/smazani-udaju', '/zpracovani-udaju', '/umela-inteligence', '/mesicni-informace-o-spotrebe', '/cena-servisu-vytahu', '/srovnani', '/vzory',
     '/doporuceni', '/pro-spravce/program', '/video', '/aplikace'];
-/** Podstránky oblastí funkcí a články průvodce. */
-const SESSION_FREE_PATTERN = '~^/(?:funkce|pruvodce)/[a-z][a-z-]{0,60}$~';
+/** Podstránky oblastí funkcí, články průvodce a vzory. */
+const SESSION_FREE_PATTERN = '~^/(?:funkce|pruvodce|vzory)/[a-z][a-z-]{0,60}$~';
 const PUBLIC_CACHE_SECONDS = 300;
 
 function session_free_page(string $path): bool

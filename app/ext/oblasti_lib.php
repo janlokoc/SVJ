@@ -34,6 +34,12 @@ const SERVICE_AREAS = [
         'Je deset večer a zápis ze schůze pořád není napsaný. AI pomocník v celé agendě výboru, napojení na účetnictví a vlastní nástroje přes API, převod ze starého webu, zálohy a záznamy o tom, kdo co v administraci udělal.',
         'api-4-pripojene.jpg', 'Napojení vlastního AI asistenta k webu domu'],
 ];
+/** Titulek stránky oblasti pro vyhledávače, kde se výbory ptají jinými slovy než nadpisem (nadpis na stránce se nemění). */
+const SERVICE_AREA_TITULEK = [
+    'finance' => 'Platby, fond oprav a vyúčtování SVJ',
+    'technicka-sprava' => 'Revize a hlášení závad v SVJ',
+    'lide-a-jednotky' => 'Evidence vlastníků a jednotek SVJ',
+];
 
 /** Funkce katalogu bez vlastní stránky administrace (používají ji obyvatelé nebo je ve více místech): kam patří na webu služby. */
 const SERVICE_AREA_OVERRIDE = ['push' => 'komunikace', 'diskuze' => 'komunikace', 'zapis' => 'rozhodovani', 'stitky' => 'lide-a-jednotky',
