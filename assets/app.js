@@ -2713,7 +2713,7 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
 });
 
 // Vzory dokumentů (/vzory): co návštěvník vyplní vlevo, se hned propíše do dokumentu k tisku vpravo.
-// Nic se neodesílá – formulář nemá kam odeslat a údaje zůstávají jen v prohlížeči.
+// Odešle se jen tlačítkem „Stáhnout ve Wordu“; server soubor složí a nic neuloží. Enter v poli nic neodesílá.
 (() => {
   const root = document.querySelector('[data-vzor]');
   if (!root) return;
@@ -2740,7 +2740,7 @@ document.querySelectorAll('[data-savings]').forEach((box) => {
       while (tb.children.length > n) tb.lastElementChild.remove();
     });
   };
-  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
   form.addEventListener('input', fill);
   fill();
 })();

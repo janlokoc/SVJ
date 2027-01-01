@@ -9,7 +9,7 @@ if ($METHOD === 'GET' && $PATH === '/vzory') {
     exit;
 }
 if ($METHOD === 'GET' && preg_match('~^/vzory/([a-z-]+)$~', $PATH, $m) && isset(VZORY_WORD[$m[1]])) {
-    render('ext/vzory/word', ['title' => VZORY_WORD[$m[1]]['seo'], 'slug' => $m[1], 'v' => VZORY_WORD[$m[1]]]);
+    render('ext/vzory/word', ['title' => VZORY_WORD[$m[1]]['seo'], 'slug' => $m[1], 'v' => VZORY_WORD[$m[1]], 'demo' => demo_tenant()]);
     exit;
 }
 if ($METHOD === 'GET' && $PATH === '/pruvodce') {

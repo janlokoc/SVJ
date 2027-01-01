@@ -13,6 +13,6 @@ $GLOBALS['PLATFORM_JSONLD'][] = ['@context' => 'https://schema.org', '@type' => 
       <?php foreach ($items as [$path, $name, $lead]): ?><li><a href="<?= url($path) ?>"><?= icon('doc') ?><span><strong><?= e($name) ?></strong><small><?= e($lead) ?></small></span></a></li><?php endforeach ?>
     </ul>
     <p class="muted">Vzory nejsou právní rada. Vždy platí i stanovy Vašeho společenství. Paragrafy jsme ověřili k <?= cz_date(VZORY_WORD_VERIFIED) ?>, u oznámení o spotřebě k <?= cz_date(PRUVODCE['vzor-oznameni-o-informaci-o-spotrebe'][2]) ?>.</p>
-    <p>Na webu domu jsou vzory pro shromáždění předvyplněné údaji Vašeho domu, i v edici Zdarma. <a href="<?= url('/registrace') ?>">Založit web zdarma</a></p>
+    <p><strong>S webem domu je máte předvyplněné.</strong> Týká se to všech kromě oznámení o spotřebě. <a href="<?= url('/registrace') ?>">Založit web zdarma</a></p>
   </div>
 </section>

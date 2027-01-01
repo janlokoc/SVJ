@@ -15,6 +15,7 @@ return [
     ['version' => '2027.01.01.4', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Vzory dokumentů ke stažení ve Wordu', 'image' => ['novinky/vzory-word.jpg', 'Vzor zápisu ze shromáždění s tlačítkem Stáhnout ve Wordu.'], 'items' => [
         ['new', 'Osm vzorů ke stažení ve Wordu, zdarma a bez registrace: pozvánka, plná moc, prezenční listina, zápis, hlasování per rollam, upomínka s výzvou, předávací protokol a oznámení o spotřebě.'],
         ['new', 'U každého vzoru je napsáno, na co si dát podle zákona pozor.'],
+        ['new', 'Ve Wordu si stáhnete i dokumenty, které Vám web v administraci předvyplní: vzory pro shromáždění, předávací protokol výboru a výzvu dlužníkovi.'],
         ['fix', 'Článek o svolání shromáždění teď správně říká, že bod do programu si mohou vynutit vlastníci s více než čtvrtinou hlasů, ne kterýkoli vlastník.'],
     ]],
     ['version' => '2027.01.01.2', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [

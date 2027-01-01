@@ -77,9 +77,10 @@ final class NavrhyMaleDavkaTest extends TestCase
             $html = $this->view('ext/vzory/admin', ['title' => VZORY[$slug][0], 'slug' => $slug, 'v' => VZORY[$slug], 'prefill' => ['svj' => 'SVJ <b>Test</b>']]);
             $this->assertStringContainsString('value="SVJ &lt;b&gt;Test&lt;/b&gt;"', $html, $slug . ': předvyplněný název je escapovaný');
             $this->assertStringContainsString('data-vzor', $html);
-            $this->assertStringNotContainsString('method="post"', $html, 'nic se neodesílá');
+            $this->assertSame(1, substr_count($html, 'method="post"'), 'jen stažení ve Wordu');
+            $this->assertStringContainsString('name="_csrf"', $html);
         }
         $routes = (string) file_get_contents(dirname(__DIR__, 2) . '/app/ext/routes_vzory_dum.php');
-        $this->assertSame(2, substr_count($routes, 'require_admin();'));
+        $this->assertSame(3, substr_count($routes, 'require_admin();'));
     }
 }

@@ -4,7 +4,7 @@ $val = fn(string $n) => '<span data-vz="' . e($n) . '" data-vz-empty="………�
 <?php if ($slug === ''): ?>
   <p class="crumbs no-print"><a href="<?= url('/admin/tisk') ?>">← Tisk a nástěnka</a></p>
   <header class="page-head"><h1>Vzory dokumentů</h1>
-  <p class="lead">Dokumenty ke shromáždění k tisku, předvyplněné údaji Vašeho domu. Nic se neukládá ani neodesílá – vyplníte, vytisknete nebo uložíte jako PDF.</p></header>
+  <p class="lead">Dokumenty ke shromáždění k tisku, předvyplněné údaji Vašeho domu. Vyplníte a vytisknete, uložíte jako PDF nebo stáhnete ve Wordu. Na webu se nic neukládá.</p></header>
   <div class="mgr-grid">
     <?php foreach (VZORY as $k => [$vName, $vLead]): ?>
     <a class="card card-link" href="<?= url('/admin/vzory/' . $k) ?>"><h2 class="h3"><?= e($vName) ?></h2><p><?= e($vLead) ?></p></a>
@@ -19,8 +19,8 @@ $val = fn(string $n) => '<span data-vz="' . e($n) . '" data-vz-empty="………�
       <p class="lead"><?= e($vLead) ?></p>
     </div>
     <div class="vzor-grid">
-      <form class="card vzor-form no-print" autocomplete="off">
-        <p class="hint">Název, adresu a IČO jsme vyplnili z nastavení webu. Údaje se nikam neodesílají.</p>
+      <form class="card vzor-form no-print" autocomplete="off" method="post" action="<?= url('/admin/vzory/' . $slug . '/word') ?>"><?= csrf_field() ?>
+        <p class="hint">Název, adresu a IČO jsme vyplnili z nastavení webu. Nic se neukládá, ani když si dokument stáhnete ve Wordu.</p>
         <?php foreach ($vFields as [$fn, $fl, $ft, $fd, $fh]): $fd = $prefill[$fn] ?? $fd; ?>
           <label><?= e($fl) ?>
             <?php if ($ft === 'textarea'): ?><textarea name="<?= e($fn) ?>" rows="5"><?= e($fd) ?></textarea>
@@ -28,7 +28,7 @@ $val = fn(string $n) => '<span data-vz="' . e($n) . '" data-vz-empty="………�
             <?php if ($fh !== ''): ?><small class="hint"><?= e($fh) ?></small><?php endif ?>
           </label>
         <?php endforeach ?>
-        <p class="actions"><button class="btn" type="button" data-print>Vytisknout nebo uložit jako PDF</button></p>
+        <p class="actions"><button class="btn" type="button" data-print>Vytisknout nebo uložit jako PDF</button> <button class="btn btn-ghost" type="submit">Stáhnout ve Wordu</button></p>
       </form>
       <article class="vzor-doc print-doc" aria-label="Náhled dokumentu">
         <?php require __DIR__ . '/doc_' . str_replace('-', '_', $slug) . '.php'; ?>
