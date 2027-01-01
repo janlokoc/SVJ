@@ -24,7 +24,7 @@ const SIGNUP_DEMO_SINCE = '2026-12-30';
 const SIGNUP_DEMO_TOUR = ['pruvodce' => 'začali průvodce shromážděním', 'pruvodce-konec' => 'došli až k zápisu'];
 /**
  * Krok 1 registrace (návrh #57): kde lidé v „Najděte své SVJ“ končí. Jen součty za den (signup_stats „k1:…“),
- * bez hledaného textu a bez IČO. Otevření přijde s návštěvou (visit_beacon), hledání, náhled, výběr SVJ a odkaz pro výbor počítá server;
+ * bez hledaného textu a bez IČO. Otevření přijde s návštěvou (visit_page), hledání, náhled, výběr SVJ a odkaz pro výbor počítá server;
  * „Moje SVJ v rejstříku není“ a „Teď ne“ (jen rozbalí část stránky) pošle prohlížeč (POST /registrace/krok1 s CSRF).
  */
 const SIGNUP_STEP1 = ['otevreni' => 'Otevřeli krok 1', 'hledani' => 'Odeslali hledání', 'nic' => 'Hledání bez výsledku', 'chyba' => 'Chyba nebo nedostupnost ARES',

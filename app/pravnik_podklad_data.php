@@ -66,8 +66,8 @@ return [
     ['id' => 'nase-udaje', 'title' => 'Údaje, které zpracováváme sami', 'text' => ['U návštěvníků a zákazníků webu služby jsme správcem my.'], 'items' => [
         'zasady' => ['title' => 'Zásady ochrany osobních údajů', 'text' => ['Prosíme o přečtení celého textu.'], 'link' => ['/ochrana-udaju', 'Ochrana osobních údajů'], 'law' => 'Nařízení (EU) 2016/679, čl. 13 a 14.', 'question' => 'Jsou zásady úplné?'],
         'navstevnost' => ['title' => 'Měření návštěvnosti bez souhlasu', 'text' => ['Nepoužíváme cookies ani neukládáme IP adresu, proto nemáme cookie lištu. Návštěvu jednoho dne poznáme podle otisku z IP adresy a prohlížeče s náhodným klíčem. Klíč se každý den vymění a starý se přepíše.',
-                'K otisku ukládáme zdroj návštěvy, první a poslední stránku, nejvýš 12 navštívených stránek a postup v registraci. Mažeme po 90 dnech. Krátký skript do prohlížeče nic neukládá a čte z něj jen to, jestli ho neovládá robot.'],
-            'disputed' => 'zákon chce souhlas i k získání přístupu k údajům v zařízení. Nevíme, jestli to platí i pro kontrolu proti robotům.', 'link' => ['/ochrana-udaju', 'Ochrana osobních údajů, odstavec Návštěvnost'],
+                'K otisku ukládáme zdroj návštěvy, první a poslední stránku, nejvýš 12 navštívených stránek a postup v registraci. Mažeme po 90 dnech. Počítá jen náš server z toho, co prohlížeč posílá sám. Skript v prohlížeči k tomu nepoužíváme.'],
+            'link' => ['/ochrana-udaju', 'Ochrana osobních údajů, odstavec Návštěvnost'],
             'law' => 'Zákon č. 127/2005 Sb., § 89 odst. 3. Nařízení (EU) 2016/679, čl. 6 odst. 1 písm. f).', 'question' => 'Obejdeme se bez souhlasu a lišty?'],
         'dopisy' => ['title' => 'Dopisy výborům s nabídkou', 'text' => ['Papírový dopis posíláme na adresu společenství k rukám předsedy. Jméno, funkci a adresu máme z veřejného rejstříku a podle něj také ověřujeme, že oslovený v domě bydlí. Bydliště neukládáme.',
                 'Dopis v patičce uvádí, odkud údaje máme, odkazuje na zásady a dává kontakt pro námitku. Kdo ji podá, další dopis nedostane.'], 'link' => ['/ochrana-udaju', 'Ochrana osobních údajů, část Dopis s nabídkou webu'],

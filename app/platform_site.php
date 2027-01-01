@@ -14,7 +14,7 @@ if ($METHOD === 'GET' && $PATH === '/bankid/navrat') {
     header('Location: ' . (bankid_relay_url($_GET) ?? platform_url('/')), true, 302);
     exit;
 }
-// Návštěvnost bez cookies a IP adres: stránku započítá až prohlížeč člověka (visit_attrs v site_layout.php, app/ext/navstevnost_lib.php).
+// Návštěvnost bez cookies, IP adres a skriptu: počítá server při vykreslení (visit_page v site_layout.php, app/ext/navstevnost_lib.php).
 $open = pset('signup_open') === '1';
 $signup = $_SESSION['signup'] ?? [];
 // Registrace ve dvou krocích (12/2026): krok Vzhled vypadl – web začne s barvou Les (v edici Zdarma

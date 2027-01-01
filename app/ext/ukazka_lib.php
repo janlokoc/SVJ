@@ -56,14 +56,14 @@ function demo_tour_link(int $step): string
     return url($ev && isset(DEMO_TOUR[$step]) ? demo_tour_path($step, $ev) . '?ukazka=' . $step : '/ukazka/' . $step);
 }
 /**
- * Vstup do ukázky pro Statistiky (návrh #62). Server si ho jen poznamená do relace návštěvníka; započítá se, až ho ohlásí prohlížeč
- * člověka (demo_visit_attrs → assets/app.js → POST /navsteva → demo_beacon). Roboti a naše zkoušky se tak nepočítají.
+ * Vstup do ukázky pro Statistiky (návrh #62). Server si ho poznamená do relace návštěvníka a započítá, až se mu v ní vykreslí další
+ * stránka (demo_visit v layout.php). Robot, který relaci nedrží nebo se hlásí jako robot, se tak nepočítá.
  * Každá událost jednou za návštěvu, takže obnovení stránky ani přepínání pohledů tam a zpět čísla nezvedá.
  */
 function demo_count(string $event): void
 {
     if (!support_mode() && !isset($_SESSION['demo_counts'][$event])) {
-        $_SESSION['demo_counts'][$event] = 0;   // 0 = čeká na ohlášení, 1 = započítáno
+        $_SESSION['demo_counts'][$event] = 0;   // 0 = čeká na vykreslení stránky, 1 = započítáno
     }
 }
 /** Začátek a konec průvodce. Konec jen u toho, kdo průvodce začal, aby konců nemohlo být víc než začátků. */
@@ -75,13 +75,8 @@ function demo_tour_count(int $step): void
         demo_count('pruvodce-konec');
     }
 }
-/** Atribut <body> v ukázce, když něco čeká na započítání; jinak ''. */
-function demo_visit_attrs(): string
-{
-    return !empty($GLOBALS['DEMO']) && in_array(0, (array) ($_SESSION['demo_counts'] ?? []), true) ? ' data-visit="' . e(url('/navsteva')) . '" data-visit-csrf="' . csrf_token() . '"' : '';
-}
-/** Hlášení z prohlížeče: započítá, co v relaci čeká. Vrací počet započítaných událostí; robot a návštěva bez relace nezapočítá nic. */
-function demo_beacon(string $ua): int
+/** Vykreslená stránka ukázky: započítá, co v relaci čeká. Vrací počet započítaných událostí; robot a návštěva bez relace nezapočítá nic. */
+function demo_visit(string $ua): int
 {
     $n = 0;
     if ($ua === '' || preg_match(VISIT_BOTS, $ua) || support_mode()) {

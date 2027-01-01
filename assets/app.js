@@ -2899,26 +2899,6 @@ document.querySelectorAll('[data-who]').forEach((box) => {
 // Pole ve schovaném panelu registrace, které prohlížeč při odeslání odmítne (adresa webu): panel se ukáže, ať je chyba vidět.
 document.addEventListener('invalid', (e) => { const p = e.target.closest('.signup-panel'); if (p) p.classList.add('is-open'); }, true);
 
-// Návštěvnost webu služby: stránku započítá až prohlížeč člověka – po sekundě zobrazení nebo při prvním doteku. Prohlížeč
-// ovládaný programem (roboti, naši agenti) se nehlásí. Bez cookies, nic se neukládá (app/ext/navstevnost_lib.php).
-// V ukázce (bez data-visit-page) stejně hlásí vstup a průchod průvodcem; co započítat, ví relace ukázky (app/ext/ukazka_lib.php).
-(() => {
-  const b = document.body.dataset;
-  if (!b.visit || navigator.webdriver || !window.fetch) return;
-  const events = ['pointerdown', 'keydown', 'touchstart'];
-  let timer = 0, done = false;
-  const send = () => {
-    if (done) return; done = true; clearTimeout(timer);
-    events.forEach((n) => removeEventListener(n, send, true));
-    fetch(b.visit, { method: 'POST', credentials: b.visitPage ? 'omit' : 'same-origin', keepalive: true, body: new URLSearchParams({ p: b.visitPage || '', s: b.visitSign || '', _csrf: b.visitCsrf || '',
-      r: document.referrer.split(/[?#]/)[0], u: new URLSearchParams(location.search).get('utm_source') || '' }) }).catch(() => {});
-  };
-  const wait = () => { clearTimeout(timer); if (!done && document.visibilityState === 'visible') timer = setTimeout(send, 1000); };
-  events.forEach((n) => addEventListener(n, send, { capture: true, passive: true }));
-  document.addEventListener('visibilitychange', wait);
-  wait();
-})();
-
 // Průvodce ukázkou (app/ext/ukazka_lib.php): stránka se sama neposouvá; klepnuté tlačítko hned ukáže, že se další krok otevírá.
 (() => {
   const bar = document.querySelector('.tour-bar');
