@@ -93,7 +93,7 @@ final class ServiceAreasTest extends TestCase
             $GLOBALS['PLATFORM_JSONLD'] = [];
             $html = $this->renderView('ext/vzory/admin', ['title' => $name, 'slug' => $slug, 'v' => VZORY[$slug], 'prefill' => []]);
             $this->assertStringContainsString('data-vzor', $html);
-            $this->assertStringNotContainsString('method="post"', $html, 'vzor se nikam neodesílá');
+            $this->assertSame(1, substr_count($html, 'action="/admin/vzory/' . $slug . '/word"'), 'odesílá se jen pro stažení ve Wordu');
             $this->assertStringNotContainsString('onsubmit=', $html, 'CSP: žádné vložené skripty');
             foreach ($fields as [$fn]) {
                 $this->assertStringContainsString('name="' . $fn . '"', $html);

@@ -16,6 +16,11 @@ $download = '<p class="actions"><a class="btn btn-big" href="' . e(asset('vzory/
 <div class="wrap lp-section narrow guide-body">
   <?= $download ?>
   <p class="muted">Zdarma a bez registrace. Co je v [závorkách], doplňte nebo smažte.</p>
+  <aside class="card vzor-web">
+    <h2 class="h3">S webem domu ho máte předvyplněný</h2>
+    <p><?= e($v['web']) ?></p>
+    <p class="actions"><a class="btn" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php if (!empty($demo)): ?> <a class="btn btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>?jako=vybor" rel="nofollow">Vyzkoušet v ukázce</a><?php endif ?></p>
+  </aside>
   <h2>Jak vzor vypadá</h2>
   <div class="vzor-doc vzor-nahled">
 <?= vzor_word_html($v['blocks']) ?>
@@ -24,9 +29,6 @@ $download = '<p class="actions"><a class="btn btn-big" href="' . e(asset('vzory/
   <h2>Na co si dát pozor</h2>
   <ul><?php foreach ($v['tips'] as $t): ?><li><?= vzor_word_inline($t) ?></li><?php endforeach ?></ul>
   <p>Postup krok za krokem je v článku <a href="<?= url('/pruvodce/' . $v['article']) ?>"><?= e(PRUVODCE[$v['article']][0]) ?></a>.</p>
-  <h2>S webem domu to jde samo</h2>
-  <p><?= e($v['web']) ?></p>
-  <p class="actions"><a class="btn btn-ghost" href="<?= url('/registrace') ?>">Založit web zdarma</a></p>
   <aside class="card card-soft guide-sources">
     <h2 class="h3">Zdroje</h2>
     <ul><?php foreach ($v['src'] as $k): ?><li><a href="<?= e(PRUVODCE_SRC[$k][1]) ?>" rel="noopener" target="_blank"><?= e(PRUVODCE_SRC[$k][0]) ?></a></li><?php endforeach ?></ul>

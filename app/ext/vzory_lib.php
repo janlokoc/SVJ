@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * Vzory dokumentů v administraci webu domu, ve všech edicích i v edici Zdarma (/admin/vzory; na webu služby jsou vzory
  * ke stažení ve Wordu, vzory_word_lib.php): vyplní se v prohlížeči a vytisknou nebo uloží jako PDF.
- * Nic se neodesílá ani neukládá na server – vyplněné údaje zůstávají jen v prohlížeči (assets/app.js, [data-vzor]).
+ * Nic se neukládá – vyplňuje se v prohlížeči (assets/app.js, [data-vzor]), jen pro Word se údaje odešlou a server z nich složí soubor.
  * Texty jsou vlastní a tvrdí jen to, co plyne ze zákona (zdroj a datum ověření u každého vzoru) – co zákon nechává
  * na stanovách, vzor výslovně říká. Neslouží jako právní rada.
  */

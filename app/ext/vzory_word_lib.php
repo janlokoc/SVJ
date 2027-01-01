@@ -43,7 +43,7 @@ const VZORY_WORD = [
             '**Body od vlastníků.** Když o to před rozesláním požádají vlastníci s více než čtvrtinou všech hlasů, nejméně dva, a připojí návrh usnesení nebo odůvodnění, musí výbor bod zařadit (§ 1207 odst. 3).',
         ],
         'src' => ['oz'], 'article' => 'svolani-shromazdeni',
-        'web' => 'Web domu pozvánku rozešle e-mailem, ukáže, kdo ji otevřel, a vlastníci na něm předem potvrdí účast. Návrhy usnesení umí připravit AI, platí se z kreditu služeb.',
+        'web' => 'Doplní údaje domu, nabídne obvyklé body programu a pozvánku rozešle e-mailem. Uvidíte, kdo ji otevřel. Ve všech edicích.',
     ],
     'plna-moc-na-shromazdeni' => [
         'name' => 'Plná moc na shromáždění vlastníků',
@@ -68,7 +68,7 @@ const VZORY_WORD = [
             '**Střet zájmů.** Zastupovat nemůže ten, jehož zájmy jsou v rozporu se zájmy vlastníka, ledaže o tom vlastník věděl nebo musel vědět (§ 437 odst. 1).',
         ],
         'src' => ['oz'], 'article' => 'plna-moc-na-shromazdeni',
-        'web' => 'Na webu domu si vlastník vytiskne předvyplněnou plnou moc a podepsanou ji nahraje. Výbor ji zkontroluje a zastoupení se propíše do prezence.',
+        'web' => 'Vlastník si vytiskne předvyplněnou plnou moc a podepsanou ji nahraje. Ve všech edicích.',
     ],
     'prezencni-listina' => [
         'name' => 'Prezenční listina na shromáždění',
@@ -91,7 +91,7 @@ const VZORY_WORD = [
             '**Kam s ní.** Uložte ji k zápisu, uchovává se po celou dobu, kdy společenství existuje (§ 158a odst. 1).',
         ],
         'src' => ['oz'], 'article' => 'usnasenischopnost-a-nahradni-shromazdeni',
-        'web' => 'Na webu domu se podíly sčítají samy, včetně plných mocí, a listinu s vyplněnými jmény vytisknete předem.',
+        'web' => 'Listinu vytisknete i se jmény a podíly a přítomné hlasy sečte web. Ve všech edicích.',
     ],
     'zapis-ze-shromazdeni' => [
         'name' => 'Zápis ze shromáždění vlastníků',
@@ -127,7 +127,7 @@ const VZORY_WORD = [
             '**Diskuzi nepřepisujte** a zápis nedávejte na veřejný web ani na nástěnku. Jsou v něm osobní údaje.',
         ],
         'src' => ['oz'], 'article' => 'zapis-ze-shromazdeni',
-        'web' => 'Web domu převezme do zápisu účast, program i výsledky hlasování. Průběh navrhne z Vašich poznámek AI, platí se z kreditu služeb.',
+        'web' => 'Do zápisu převezme účast, program i výsledky hlasování. Průběh z Vašich poznámek navrhne AI, platí se z kreditu služeb. Ve všech edicích.',
     ],
     'hlasovaci-listek-per-rollam' => [
         'name' => 'Hlasování per rollam: návrh, lístek a výsledek',
@@ -167,7 +167,7 @@ const VZORY_WORD = [
             '**Výsledek oznamte písemně všem** bez zbytečného odkladu, u přijatého rozhodnutí i s celým zněním (§ 1213).',
         ],
         'src' => ['oz'], 'article' => 'hlasovani-per-rollam',
-        'web' => 'Web domu návrh rozešle, hlídá lhůtu, počítá hlasy podle podílů a vystaví protokol.',
+        'web' => 'Vytiskne lístky pro všechny byty, pohlídá lhůtu a sečte hlasy podle podílů. Ve všech edicích.',
     ],
     'upominka-dluznikovi' => [
         'name' => 'Upomínka a výzva vlastníkovi, který dluží',
@@ -204,7 +204,7 @@ const VZORY_WORD = [
             '**Dluh se promlčí za tři roky** od splatnosti každé platby (§ 629 odst. 1 občanského zákoníku). Upomínka to nezastaví.',
         ],
         'src' => ['oz', 'osr', 'uroky'], 'article' => 'vlastnik-neplati-prispevky',
-        'web' => 'V edici Premium web upomínku i výzvu vyplní podle plateb a půl roku předem připomene promlčení.',
+        'web' => 'Upomínku pošle e-mailem a do výzvy doplní dluh, účet i lhůtu. V edici Premium.',
     ],
     'predavaci-protokol-vyboru' => [
         'name' => 'Předávací protokol mezi starým a novým výborem',
@@ -246,7 +246,7 @@ const VZORY_WORD = [
             '**Změnu výboru zapište do rejstříku** bez zbytečného odkladu (§ 11 odst. 2 zákona č. 304/2013 Sb.).',
         ],
         'src' => ['oz', 'narizeni', 'rejstriky'], 'article' => 'predani-agendy-novemu-vyboru',
-        'web' => 'Na webu domu zůstávají dokumenty, smlouvy, revize i termíny. Nový výbor dostane přístup a pokračuje tam, kde předchozí skončil.',
+        'web' => 'Do protokolu doplní správce webu, vydané klíče, smlouvy a rozdělanou práci. Ve všech edicích.',
     ],
 ];
 
@@ -388,7 +388,7 @@ function vzor_docx_document(array $blocks): string
                 foreach ($cells as $ci => $c) {
                     $x .= '<w:tc><w:tcPr><w:tcW w:w="' . $w[$ci] . '" w:type="dxa"/>' . ($c !== null ? '<w:tcBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="444444"/></w:tcBorders>' : '') . '</w:tcPr>' . vzor_docx_p((string) $c, '<w:spacing w:before="60" w:after="0"/><w:jc w:val="center"/>') . '</w:tc>';
                 }
-                $x .= '</w:tr></w:tbl>' . vzor_docx_p('', '<w:spacing w:after="0"/>');
+                $x .= '</w:tr></w:tbl>' . vzor_docx_p('', '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/>');   // povinný odstavec za tabulkou; nízký, aby nezaložil prázdnou stránku
                 break;
         }
     }
@@ -436,4 +436,118 @@ function vzor_docx_write(string $file, string $name, array $blocks): void
         $zip->setMtimeName($path, 1798761600);
     }
     $zip->close();
+}
+
+// ---------- Word v administraci domu: dokumenty předvyplněné údaji domu ----------
+
+/** Formuláře, které nic neukládají, jen vyrobí dokument: v ukázkovém domě se provedou (index.php). */
+const DEMO_READONLY_POST = '~^/admin/(vzory/[a-z-]+/word|platby/vymahani/\d+/vyzva)$~';
+
+/** Pošle .docx ke stažení. Soubor vzniká jen pro tuto odpověď, na serveru po něm nic nezůstane. */
+function vzor_docx_send(string $filename, string $name, array $blocks): never
+{
+    $tmp = (string) tempnam(sys_get_temp_dir(), 'vzor');
+    try {
+        vzor_docx_write($tmp, $name, $blocks);
+        $body = (string) file_get_contents($tmp);
+    } finally {
+        @unlink($tmp);
+    }
+    header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('Content-Length: ' . strlen($body));
+    header('Cache-Control: no-store');
+    echo $body;
+    exit;
+}
+/** Údaj z formuláře nebo domu do textu vzoru: bez ** (tučné písmo), zkrácený; prázdný = [co doplnit]. */
+function vzor_dum_value(array $in, string $key, string $empty, int $max = 300): string
+{
+    $v = is_string($in[$key] ?? null) ? trim(str_replace(["\r\n", "\r", '**'], ["\n", "\n", ''], $in[$key])) : '';
+    // Znaky, které XML nedovoluje (například z kopírování z jiného programu), by soubor poškodily.
+    $v = (string) preg_replace('/[^\x{9}\x{A}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', mb_scrub($v, 'UTF-8'));
+    $v = mb_substr($v, 0, $max);
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v)) {
+        $v = cz_date($v);
+    }
+    return $v === '' ? '[' . $empty . ']' : $v;
+}
+/** Vzor z administrace (VZORY) pro Word: stejný obsah jako náhled doc_*.php, nevyplněné údaje v [závorkách]. */
+function vzor_dum_blocks(string $slug, array $in): array
+{
+    $v = fn(string $k, string $empty, int $max = 300): string => vzor_dum_value($in, $k, $empty, $max);
+    $lines = fn(string $k, string $empty): array => array_slice(array_values(array_filter(array_map('trim', explode("\n", $v($k, $empty, 8000))), fn($l) => $l !== '')), 0, 100);
+    $svj = $v('svj', 'název společenství');
+    return match ($slug) {
+        'pozvanka-na-shromazdeni' => [
+            ['p', $svj . "\n" . $v('sidlo', 'sídlo') . ', IČO ' . $v('ico', 'IČO')],
+            ['title', 'Pozvánka na shromáždění vlastníků jednotek'],
+            ['p', 'Shromáždění vlastníků jednotek svolává ' . $v('svolava', 'kdo svolává') . '. Koná se'],
+            ['p', '**dne ' . $v('datum', 'datum') . ' v ' . $v('cas', 'čas') . " hodin**\n**" . $v('misto', 'místo konání') . '**'],
+            ['h', 'Program'], ['ol', $lines('program', 'body programu')],
+            ['p', 'Podklady k bodům programu: ' . $v('podklady', 'kde jsou') . '.'],
+            ['p', 'Nemůžete-li se zúčastnit, můžete se nechat zastoupit na základě plné moci.'],
+            ['p', 'V [místo] dne ' . $v('odeslano', 'datum')], ['sign', [$v('svolava', 'kdo svolává')]]],
+        'plna-moc-na-shromazdeni' => [
+            ['title', 'Plná moc'],
+            ['p', 'Já, **' . $v('zmocnitel', 'jméno a příjmení vlastníka') . '**, vlastník jednotky č. **' . $v('jednotka', 'číslo') . '** ve společenství ' . $svj . ','],
+            ['p', '**zmocňuji**'],
+            ['p', '**' . $v('zmocnenec', 'jméno a příjmení zástupce') . '**, datum narození [datum], bydliště [adresa],'],
+            ['p', 'aby mě zastupoval(a) na shromáždění vlastníků jednotek ' . ($v('datum', '') === '[]' ? 'a to na všech shromážděních až do odvolání' : 'konaném dne **' . $v('datum', '') . '**') . ' a hlasoval(a) za mě o všech bodech programu.'],
+            ['p', 'V ' . $v('misto_podpisu', 'místo') . ' dne [datum]'], ['sign', ['podpis vlastníka (zmocnitele)', 'plnou moc přijímám (zmocněnec)']]],
+        'prezencni-listina' => [
+            ['title', 'Prezenční listina'],
+            ['p', 'Shromáždění vlastníků jednotek ' . $svj . ' dne ' . $v('datum', 'datum')],
+            ['table', ['Jednotka' => 12, 'Vlastník' => 28, 'Podíl' => 12, 'Zastoupen(a) kým' => 24, 'Podpis' => 24], max(1, min(200, (int) $v('radku', '20') ?: 20))],
+            ['p', 'Přítomno celkem: [součet podílů] % všech hlasů. Shromáždění se může usnášet: [ano / ne]'], ['sign', ['zapsal(a)']]],
+        'hlasovaci-listek-per-rollam' => [
+            ['p', $svj], ['title', 'Návrh rozhodnutí mimo zasedání (per rollam)'],
+            ['p', '**Navrhovatel:** ' . $v('navrhovatel', 'kdo rozhodnutí navrhuje')],
+            ['h', 'Návrh rozhodnutí'], ['p', $v('navrh', 'celé přesné znění, o kterém se hlasuje', 8000)],
+            ['p', '**Podklady:** ' . $v('podklady', 'v příloze / kde jsou uveřejněny')],
+            ['p', '**Lhůta pro vyjádření:** do ' . $v('lhuta', 'datum, nejméně 15 dnů') . '. Vyplněný a podepsaný lístek odevzdejte: ' . $v('adresa', 'kam') . '.'],
+            ['h', 'Hlasovací lístek'], ['p', 'Vlastník: [jméno a příjmení], jednotka č. [číslo]'], ['p', "☐ s návrhem souhlasím\n☐ s návrhem nesouhlasím"],
+            ['p', 'Den, měsíc a rok podpisu: ………………………………'], ['sign', ['vlastnoruční podpis vlastníka']]],
+        'zapis-ze-shromazdeni' => [
+            ['p', $svj], ['title', 'Zápis ze shromáždění vlastníků jednotek'],
+            ['p', '**Datum a místo:** ' . $v('datum', 'datum') . ', ' . $v('misto', 'místo konání')],
+            ['p', '**Svolal a jak:** [výbor společenství, pozvánkou ze dne …]'], ['p', '**Zahájil(a):** [jméno a funkce]'],
+            ['p', '**Přítomno:** ' . $v('pritomno', 'součet') . ' % všech hlasů (podle prezenční listiny, která je přílohou zápisu)'],
+            ['p', '**Předsedající:** ' . $v('predsedajici', 'jméno') . ', **zapisovatel:** ' . $v('zapisovatel', 'jméno')],
+            ['h', 'Usnesení'], ['ol', $lines('usneseni', 'přesné znění usnesení a výsledek hlasování')],
+            ['p', 'Zápis vyhotoven dne [datum].'], ['sign', ['předsedající', 'zapisovatel']]],
+    };
+}
+/** Předávací protokol ve Wordu: to, co web ví (správci, klíče, smlouvy), a co doplní výbor. $f = handover_facts(), $done = handover_done(). */
+function vzor_predani_blocks(array $f, array $done): array
+{
+    $t = fn(mixed $s): string => vzor_dum_value(['x' => (string) $s], 'x', '…');
+    $list = fn(array $rows, callable $line, string $none): array => $rows ? ['ul', array_map($line, $rows)] : ['p', $none];
+    return [
+        ['p', $t(site('full')) . "\n" . vzor_dum_value(['x' => setting('address')], 'x', 'sídlo') . ', IČO ' . vzor_dum_value(['x' => setting('ico')], 'x', 'IČO')],
+        ['title', 'Protokol o předání agendy výboru'],
+        ['p', "**Předává:** [jméno a příjmení, dosavadní funkce]\n**Přebírá:** [jméno a příjmení, nová funkce]\n**Den předání:** [datum]"],
+        ['h', 'Správci webu domu'],
+        $list($f['admins'], fn($a) => $t($a['name']) . (($a['position'] ?? '') !== '' ? ', ' . $t(POSITIONS[$a['position']] ?? $a['position']) : '') . ' (' . $t($a['email']) . ')', '[doplňte]'),
+        ['h', 'Vydané klíče a čipy'],
+        $list($f['keys'], fn($k) => $t($k['label'] ?? '') . ': ' . $t($k['holder'] ?? $k['person'] ?? ''), 'Na webu nejsou zapsané žádné nevrácené klíče.'),
+        ['h', 'Smlouvy'],
+        $list($f['contracts'], fn($c) => $t($c['subject']) . ((string) $c['party'] !== '' ? ', ' . $t($c['party']) : '') . ((string) $c['end_date'] !== '' ? ' (do ' . $t($c['end_date']) . ')' : ''), 'Na webu nejsou zapsané smlouvy.'),
+        ['h', 'Rozpracované'], ['p', 'Otevřené úkoly: ' . (int) $f['tasks'] . ', nevyřešené závady: ' . (int) $f['tickets'] . '. Podrobnosti jsou na webu domu.'],
+        ['h', 'Kroky předání'],
+        ['table', ['Krok' => 60, 'Stav' => 40], array_map(fn($k, $s) => [$s[0], in_array($k, $done, true) ? 'hotovo' : ''], array_keys(HANDOVER_STEPS), HANDOVER_STEPS)],
+        ['p', 'V [místo] dne [datum]'], ['sign', ['předávající', 'přebírající']],
+    ];
+}
+/** Výzva dlužníkovi ve Wordu: text, který výbor upravil ve formuláři. První odstavec je nadpis. */
+function vzor_vyzva_blocks(string $text, string $addressee): array
+{
+    $clean = fn(string $s, string $empty, int $max): string => vzor_dum_value(['x' => $s], 'x', $empty, $max);
+    $paras = preg_split('/\n{2,}/', $clean($text, 'text výzvy', 8000)) ?: [];
+    return [
+        ['p', $clean(site('full'), 'název společenství', 300) . (setting('ico') !== '' ? "\nIČO " . $clean(setting('ico'), '', 40) : '') . (setting('address') !== '' ? "\n" . $clean(setting('address'), '', 300) : '')],
+        ['p', $clean($addressee, 'jméno a adresa pro doručování', 500)],
+        ['p', 'V [místo] dne [datum]'], ['title', (string) array_shift($paras)],
+        ...array_map(fn($p) => ['p', $p], $paras), ['sign', ['za společenství, člen výboru']],
+    ];
 }

@@ -522,6 +522,7 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && (in_array($PATH, ['/prihlaseni', '/
     render('demo_login', ['title' => 'Vstup do ukázky']);
     exit;
 }
+// Dokument ve Wordu ze vzoru a výzva dlužníkovi se jen vyrobí a nic se neuloží (DEMO_READONLY_POST), proto v ukázce fungují.
 // AI pomocník správce (/admin/ai) v ukázce nic neukládá ani neúčtuje – vrací ukázkový text (ai_demo_text), proto ho ukázka pustí.
 // Pomocník obyvatele (/ai-text) ne: počítá si denní použití do databáze domu.
 // Ukázka běží vždy v edici Premium, aby byly vidět všechny funkce (rozhodnutí provozovatele 12/2026); přepínač edic v ukázce není.
@@ -534,7 +535,8 @@ if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH === '/navsteva') {   // proh
     header('Cache-Control: no-store');
     exit;
 }
-if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni' && $PATH !== '/admin/ai') {
+if ($GLOBALS['DEMO'] && $METHOD === 'POST' && $PATH !== '/odhlaseni' && $PATH !== '/admin/ai'
+    && !preg_match(DEMO_READONLY_POST, $PATH)) {
     if ($PATH === '/demo-prihlaseni') {
         demo_count(in_array(post('jako'), ['host', 'admin', 'tenant'], true) ? post('jako') : 'resident');   // vstupy do ukázky pro Statistiky
         if (post('jako') === 'host') {

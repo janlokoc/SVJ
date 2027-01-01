@@ -93,6 +93,59 @@ final class VzoryWordTest extends TestCase
         $this->assertStringContainsString('§ 249 odst. 1 a § 1221 odst. 1', $clanek);
     }
 
+    /** U každého vzoru je nahoře vidět, že ho web předvyplní, i v jaké edici. */
+    public function testWebHelpIsVisibleAtTheTop(): void
+    {
+        foreach (VZORY_WORD as $slug => $v) {
+            $html = $this->renderView('ext/vzory/word', ['title' => 'x', 'slug' => $slug, 'v' => $v]);
+            $this->assertLessThan(strpos($html, 'Jak vzor vypadá'), strpos($html, 'S webem domu ho máte předvyplněný'), $slug);
+            $this->assertStringContainsString($slug === 'upominka-dluznikovi' ? 'V edici Premium.' : 'Ve všech edicích.', $v['web'], $slug);
+        }
+        $this->assertSame('premium', PLAN_FEATURES['platby'][0], 'upomínky a výzva patří k platbám');
+    }
+
+    /** Word v administraci: vyplněné údaje jsou v souboru, prázdné v závorkách a cizí znaky soubor nepoškodí. */
+    public function testHouseDocumentsArePrefilled(): void
+    {
+        $in = ['svj' => 'SVJ <Zahradní> & 12', 'datum' => '2027-04-15', 'program' => "První\r\nDruhý\n\n", 'usneseni' => 'Schvaluje **vše**', 'radku' => '3', 'zmocnitel' => ['pole'], 'misto' => "sál\x07\xff"];
+        foreach (array_keys(VZORY) as $slug) {
+            $xml = vzor_docx_document(vzor_dum_blocks($slug, $in));
+            $this->assertNotFalse(simplexml_load_string($xml), $slug);
+            $this->assertStringContainsString('SVJ &lt;Zahradní&gt; &amp; 12', $xml, $slug);
+            $this->assertNotFalse(simplexml_load_string(vzor_docx_document(vzor_dum_blocks($slug, []))), $slug . ': prázdný formulář');
+        }
+        $pozvanka = vzor_dum_blocks('pozvanka-na-shromazdeni', $in);
+        $this->assertContains(['ol', ['První', 'Druhý']], $pozvanka);
+        $this->assertStringContainsString('15. 4. 2027', vzor_docx_document($pozvanka));
+        $this->assertStringContainsString('[místo konání]', vzor_docx_document(vzor_dum_blocks('pozvanka-na-shromazdeni', [])));
+        $this->assertSame(3, vzor_dum_blocks('prezencni-listina', $in)[2][2]);
+        $this->assertStringContainsString('až do odvolání', vzor_docx_document(vzor_dum_blocks('plna-moc-na-shromazdeni', [])));
+    }
+
+    public function testHandoverAndNoticeInWord(): void
+    {
+        $xml = vzor_docx_document(vzor_predani_blocks(handover_facts(), ['banka']));
+        $this->assertNotFalse(simplexml_load_string($xml));
+        $this->assertStringContainsString('hotovo', $xml);
+        $blocks = vzor_vyzva_blocks("Nadpis výzvy\n\nDlužíte 1 000 Kč.", "Eva Králová\r\nZahradní 12");
+        $this->assertContains(['title', 'Nadpis výzvy'], $blocks);
+        $this->assertContains(['p', 'Dlužíte 1 000 Kč.'], $blocks);
+        $this->assertContains(['p', "Eva Králová\nZahradní 12"], $blocks);
+        foreach (['routes_predani', 'routes_vymahani', 'routes_vzory_dum'] as $r) {
+            $src = (string) file_get_contents(self::ROOT . '/app/ext/' . $r . '.php');
+            $this->assertSame(substr_count($src, '$route('), substr_count($src, 'require_admin();'), $r . ': každá adresa jen pro výbor');
+        }
+    }
+
+    /** Ukázka pustí jen formuláře, které nic neukládají. */
+    public function testDemoAllowsOnlyDocumentForms(): void
+    {
+        foreach (['/admin/vzory/plna-moc-na-shromazdeni/word' => 1, '/admin/platby/vymahani/3/vyzva' => 1, '/admin/platby/vymahani/3' => 0, '/admin/predani' => 0, '/admin/vzory/x/word/y' => 0] as $p => $ok) {
+            $this->assertSame($ok, preg_match(DEMO_READONLY_POST, $p), $p);
+        }
+        $this->assertStringContainsString('!preg_match(DEMO_READONLY_POST, $PATH)', (string) file_get_contents(self::ROOT . '/index.php'));
+    }
+
     public function testTextIsEscaped(): void
     {
         $this->assertSame('a &lt;b&gt; <strong>c</strong>', vzor_word_inline('a <b> **c**'));
