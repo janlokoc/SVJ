@@ -129,6 +129,10 @@ final class OborAiTest extends TestCase
         $this->assertSame(200, $this->request($host, '/admin/predplatne/doklad/' . $pay)[0], 'zálohová faktura');
 
         credit_add($slug, 10000, 'topup', 'zkouška');
+        credit_add($slug, 100, 'fix', 'zkouška', 'provoz@example.cz');
+        $ledger = $this->request($host, '/admin/kredit')[2];
+        $this->assertStringContainsString('provozovatel služby', $ledger);
+        $this->assertStringNotContainsString('provoz@example.cz', $ledger, 'e-mail z konzole web neukazuje');
         $this->assertStringContainsString('/admin/clenove/precist', $this->request($host, '/admin/clenove/vlozit')[2]);
         $this->assertStringContainsString('/admin/parcely/fotky', $this->request($host, '/admin/parcely')[2]);
         $this->assertStringContainsString('data-ai-task="program"', $this->request($host, '/admin/schuze/nova')[2]);
@@ -140,6 +144,7 @@ final class OborAiTest extends TestCase
         $in = ['convened' => 'výbor', 'opened' => 'Kim Ukázka', 'chaired' => '', 'written' => 'Alex Ukázka', 'present' => '1'];
         $this->assertSame(422, $this->submit($host, $minutes, $in + ['body' => 'Schválilo se [ověřit: kolik] Kč.'])[0], 'nedořešené místo');
         $this->assertSame('/admin/dokumenty', $this->submit($host, $minutes, $in + ['body' => 'Členové schválili cenu vody 68 Kč. Pro 1, proti 0.'])[1]);
+        $this->assertStringNotContainsString('**', obor_minutes_text('zahradky', ['event' => ['event_date' => '2027-01-01', 'event_time' => '', 'place' => '', 'program' => ''], 'total' => 2], $in + ['body' => '**Usnesení:** ano']));
         $doc = $db->query("SELECT * FROM documents WHERE category = 'zapisy'")->fetch();
         $this->assertSame('residents', $doc['visibility']);
 
