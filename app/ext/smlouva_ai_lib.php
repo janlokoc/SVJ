@@ -20,7 +20,7 @@ declare(strict_types=1);
  * znění: nové weby ji přijmou při založení a nikdo se jich nemusí ptát. Ostatním dosavadním webům platí až po oznámení.
  *
  * Třetí změna (31. 12. 2026, klíč 'zneni'): v konzoli je uložené znění smlouvy z listopadu 2026, které neuvádí čtení dokumentů AI, SMS, Českou poštu
- * ani rejstříky. Články 2 a 4 se nahradí zněním z PLATFORM_DPA stejně jako ostatní změny, až 30 dní po oznámení. Kde už uložený text úplný je,
+ * ani rejstříky. Celé se nahradí zněním z PLATFORM_DPA stejně jako ostatní změny, až 30 dní po oznámení. Kde už uložený text úplný je,
  * změna se neoznamuje (dpaz_changes()).
  *
  * Nastavení: dpaz_from (den účinnosti pro nové weby a veřejné znění), dpaz_sent (JSON: web => den, kdy mu odešlo oznámení),
@@ -36,27 +36,32 @@ const DPAZ_TEXT = 'název příjemce a text odchozích plateb z účtu domu, u k
 const DPAZ_CHANGES = ['ai' => 'dpaz', 'r2' => 'dpaz_r2', 'zneni' => 'dpaz_zneni'];
 /** Druhá kopie záloh v Cloudflare R2 (app/ext/kopie_lib.php). */
 const DPAZ_R2_TEXT = 'Druhá kopie záloh se ukládá u společnosti Cloudflare, Inc. (úložiště R2) na serverech v Evropské unii. Zálohu před odesláním zašifruje server služby a společnost Cloudflare k ní nemá klíč. Kopie se maže po 30 dnech, do té doby v ní mohou zůstat i data, která dům mezitím smazal. '
-    . 'Společnost sídlí v USA; pokud by při provozu úložiště došlo k předání údajů mimo Evropskou unii, řídí se Rámcem EU–USA pro ochranu osobních údajů nebo standardními smluvními doložkami.';
+    . 'Společnost sídlí v USA; pokud by při provozu úložiště došlo k předání údajů mimo Evropskou unii, řídí se Rámcem EU–USA pro ochranu osobních údajů, a kdyby pozbyl platnosti, standardními smluvními doložkami.';
 
 /** Co nového uvádí úplné znění smlouvy; stejná věta je v e-mailu domům i v konzoli. */
 const DPAZ_ZNENI_TEXT = 'Smlouva nově vyjmenuje i údaje a zpracovatele u funkcí, které na web postupně přibyly: čtení nahraných dokumentů a překlady umělou inteligencí (služba Claude společnosti Anthropic), '
-    . 'SMS, papírové dopisy přes Českou poštu, veřejné rejstříky a přihlášení přes Google, Microsoft, Apple nebo Facebook.';
+    . 'SMS, papírové dopisy přes Českou poštu, veřejné rejstříky a přihlášení přes Google, Microsoft, Apple nebo Facebook. Přibude seznam zpracovatelů se sídlem a účelem, kratší lhůta výmazu po skončení služby '
+    . 'a pravidlo, že nové účely platí až zapnutím funkce.';
+/** Kdy začala platit znění, která konzole neoznamovala: listopadové uložené v produkci a výchozí znění v kódu (PLATFORM_DPA). */
+const DPAZ_OLD_DATE = '2026-11-28';
+const DPAZ_NEW_DATE = '2027-01-02';
 
-/** Je ve smlouvě ještě starší znění článků 2 a 4? */
+/** Je ve smlouvě ještě starší znění? */
 function dpaz_old_text(string $text): bool
 {
-    return $text !== '' && !str_contains($text, 'Česká pošta');
+    return $text !== '' && !str_contains($text, 'čl. 82 GDPR');
 }
 /** Změny, které se na této instalaci oznamují. */
 function dpaz_changes(): array
 {
     return array_values(array_filter(array_keys(DPAZ_CHANGES), fn($c) => $c !== 'zneni' || dpaz_old_text(pset('dpa'))));
 }
-/** Články 2 a 4 úplného znění: ['2' => text, '4' => text]. */
-function dpaz_new_articles(): array
+/** Od kdy platí znění, které ukazuje dpaz_contract(): den poslední účinné změny, v domě podle jeho lhůty. */
+function dpaz_version(): string
 {
-    preg_match_all('~^## ([24])\..*?(?=^## |\z)~msu', apns_privacy_dpa(PLATFORM_DPA), $m);
-    return array_combine($m[1], $m[0]);
+    $house = defined('TENANT') && TENANT !== '';
+    $days = array_filter(array_map(fn($c) => $house ? dpaz_house_from(TENANT, $c) : dpaz_from($c), array_keys(DPAZ_CHANGES)), fn($d) => $d !== '' && $d <= date('Y-m-d'));
+    return max([dpaz_old_text(pset('dpa')) ? DPAZ_OLD_DATE : DPAZ_NEW_DATE, ...$days]);
 }
 
 /** Den, od kterého změna platí pro veřejné znění smlouvy, nebo '' (zatím neoznámeno). */
@@ -173,25 +178,16 @@ function dpaz_contract(string $text): string
 {
     return dpaz_contract_zneni(dpaz_contract_ai(dpaz_contract_r2(dpaz_contract_zneni($text, true))), false);
 }
-/** Úplné znění článků 2 a 4. $now: po účinnosti je vymění (dřív než ostatní změny, které doplňují nový text); jinak před účinností připojí upozornění a budoucí znění. */
+/** Úplné znění. $now: po účinnosti nahradí starší text (dřív než ostatní změny, které doplňují nový text); jinak před účinností připojí upozornění a budoucí znění. */
 function dpaz_contract_zneni(string $text, bool $now): string
 {
     $from = defined('TENANT') && TENANT !== '' ? dpaz_house_from(TENANT, 'zneni') : dpaz_from('zneni');
     if ($from === '' || !dpaz_old_text($text) || $now !== ($from <= date('Y-m-d'))) {
         return $text;
     }
-    $new = dpaz_new_articles();
-    if (!$now) {
-        return '**Změna od ' . cz_date($from) . ':** články 2 a 4 budou mít nové znění, najdete ho na konci stránky. ' . DPAZ_ZNENI_TEXT . "\n\n" . rtrim($text)
-            . "\n\n## Nové znění článků 2 a 4 od " . cz_date($from) . "\n" . preg_replace('~^## (\d)\. (.+)$~mu', '**Článek $1. $2**', rtrim($new['2']) . "\n\n" . rtrim($new['4'])) . "\n";
-    }
-    foreach ($new as $n => $article) {
-        $text = preg_replace_callback('~^## ' . $n . '\..*?(?=^## |\z)~msu', fn() => $article, $text, 1, $count);
-        if (!$count) {
-            $text = rtrim($text) . "\n\n" . $article;
-        }
-    }
-    return $text;
+    $new = apns_privacy_dpa(PLATFORM_DPA);
+    return $now ? $new : '**Změna od ' . cz_date($from) . ':** smlouva bude mít nové znění, najdete ho na konci stránky. ' . DPAZ_ZNENI_TEXT . "\n\n" . rtrim($text)
+        . "\n\n## Nové znění od " . cz_date($from) . "\n" . preg_replace('~^## (\d\. .+)$~mu', '**$1**', $new) . "\n";
 }
 function dpaz_contract_r2(string $text): string
 {
@@ -310,7 +306,7 @@ function dpaz_mail_text(string $from, array $changes = ['ai', 'r2', 'zneni']): s
         . $head('ai', 'AI v účetním deníku') . ($ai ? 'Umělá inteligence (služba Claude společnosti Anthropic) bude smět číst ' . DPAZ_TEXT . ".\n"
             . "V účetním deníku (edice Premium) pak navrhne, kam platba patří. Spustí se jen tehdy, když o to správce klikne, a návrh vždy potvrzuje člověk. "
             . "Chcete-li ji používat dřív, odsouhlaste ji přímo v deníku. Když ji nechcete, vypněte v administraci webu v Nastavení volbu „Číst nahrané dokumenty“, nebo celou AI.\n\n" : '')
-        . $head('zneni', 'Úplnější výčet') . (in_array('zneni', $changes, true) ? DPAZ_ZNENI_TEXT . " Nové znění článků 2 a 4 je na konci smlouvy.\n\n" : '')
+        . $head('zneni', 'Úplnější výčet') . (in_array('zneni', $changes, true) ? DPAZ_ZNENI_TEXT . " Nové znění je na konci smlouvy.\n\n" : '')
         . "Nemusíte nic dělat. Proti změně můžete vznést námitku odpovědí na tento e-mail, a pokud nesouhlasíte, službu do dne účinnosti ukončit.\n\n"
         . "Smlouva: " . platform_url('/zpracovani-udaju') . "\n";
 }

@@ -93,6 +93,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <li><a href="<?= url('/ochrana-udaju') ?>">Ochrana osobních údajů</a></li>
         <li><a href="<?= url('/smazani-udaju') ?>">Jak smazat své údaje</a></li>
         <li><a href="<?= url('/zpracovani-udaju') ?>">Smlouva o zpracování údajů</a></li>
+        <li><a href="<?= url('/zpracovatele') ?>">Kdo pro nás zpracovává údaje</a></li>
         <li><a href="<?= url('/bezpecnost') ?>">Bezpečnost a ochrana dat</a></li>
         <li><a href="<?= url('/stav') ?>">Stav služby</a></li>
         <li><a href="<?= url('/pristupnost') ?>">Přístupnost</a></li></ul></div>

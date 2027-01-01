@@ -29,7 +29,7 @@
     <p><strong>Zálohy:</strong> <?= e(DPAZ_R2_TEXT) ?></p>
     <p><strong>AI:</strong> mezi údaje předávané AI přibude <?= e(DPAZ_TEXT) ?>.</p>
     <?php if (in_array('zneni', $preview, true)): ?><p><strong>Úplnější výčet:</strong> <?= e(DPAZ_ZNENI_TEXT) ?></p>
-    <details><summary>Zobrazit nové znění článků 2 a 4</summary><div class="prose"><?= format_text(implode("\n", dpaz_new_articles())) ?></div></details><?php endif ?>
+    <details><summary>Nové znění smlouvy</summary><div class="prose"><?= format_text(apns_privacy_dpa(PLATFORM_DPA)) ?></div></details><?php endif ?>
     <details><summary>Zobrazit e-mail pro domy</summary><p class="pre-line"><?= nl2br(e(dpaz_mail_text(date('Y-m-d', strtotime('+' . DPAZ_DAYS . ' days')), $preview))) ?></p></details>
   </section>
   <?php if ($waiting || $from === ''): ?>

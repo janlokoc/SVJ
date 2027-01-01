@@ -19,7 +19,9 @@ $svj = $d['svj']; $op = $d['op']; $blank = '………………………………
         Sídlo: <?= $op['address'] !== '' ? e($op['address']) : $blank ?><?= $op['register'] !== '' ? '<br>' . e($op['register']) : '' ?><?= $op['email'] !== '' ? '<br>E-mail: ' . e($op['email']) : '' ?></p>
     </div>
   </div>
+  <p class="hint">Znění platné od <?= e(cz_date($d['valid'])) ?>.</p>
   <div class="prose legal"><?= format_text($d['text']) ?></div>
+  <div class="prose legal"><h3>Příloha: další zpracovatelé</h3><?= format_text(zpracovatele_text()) ?></div>
   <p>Smlouva je uzavřena elektronicky přijetím obchodních podmínek<?= $d['since'] !== '' ? ' při založení webu dne ' . e(cz_date($d['since'])) : '' ?> a platí po dobu poskytování služby. Tento výtisk slouží k založení do dokumentace společenství; podpisy nejsou podmínkou platnosti.</p>
   <div class="dpa-sign">
     <p>Za správce: ……………………………………<br><small>jméno, funkce, datum, podpis</small></p>

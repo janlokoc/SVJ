@@ -252,11 +252,11 @@ final class SmlouvaAiTest extends TestCase
             tenant_row('__reset');
         }
     }
-    /** Znění uložené v konzoli z listopadu 2026: starší články 2 a 4 a konce řádků z formuláře. */
+    /** Znění uložené v konzoli z listopadu 2026: starší text a konce řádků z formuláře. */
     private function oldText(): string
     {
-        $t = preg_replace(['~(?<=^## 2\. Rozsah zpracování\n).*?(?=^## 3)~msu', '~(?<=^## 4\. Další zpracovatelé\n).*?(?=^## 5)~msu'], ["Starý rozsah.\n\n", "Poskytovatel serverů.\nÚdaje jsou uloženy na serverech v Evropské unii.\n\n"], PLATFORM_DPA);
-        return str_replace("\n", "\r\n", $t);
+        return str_replace("\n", "\r\n", "## 1. Strany a předmět\nStarý úvod.\n\n## 2. Rozsah zpracování\nStarý rozsah.\n\n## 3. Povinnosti zpracovatele\nPovinnosti.\n\n"
+            . "## 4. Další zpracovatelé\nPoskytovatel serverů.\nÚdaje jsou uloženy na serverech v Evropské unii.\n\n## 5. Skončení zpracování\nDo 6 měsíců.\n");
     }
     public function testOldTextIsReplacedOnlyThirtyDaysAfterNotice(): void
     {
@@ -265,12 +265,14 @@ final class SmlouvaAiTest extends TestCase
         $this->assertSame($old, pset('dpa'), 'uložené znění se nevymění potichu');
         $this->assertSame($old, dpaz_contract($old));
         $this->assertContains('zneni', dpaz_waiting_all()[TENANT]);
+        $this->assertSame(DPAZ_OLD_DATE, dpaz_version());
         dpaz_announce();
+        $this->assertSame(DPAZ_OLD_DATE, dpaz_version(), 'ohlášené znění ještě neplatí');
         $this->assertSame($this->in(30), dpaz_from('zneni'));
         $this->assertSame($this->in(0), dpaz_sent('zneni')[TENANT]);
         $before = dpaz_contract($old);
         $this->assertStringContainsString('Starý rozsah.', $before);
-        $this->assertStringContainsString('## Nové znění článků 2 a 4 od ' . cz_date($this->in(30)), $before);
+        $this->assertStringContainsString('## Nové znění od ' . cz_date($this->in(30)), $before);
         $this->assertStringContainsString('Česká pošta', $before, 'dům si budoucí znění může přečíst');
         foreach (['dpaz', 'dpaz_r2', 'dpaz_zneni'] as $p) {
             pset_save($p . '_from', $this->in(0));
@@ -283,7 +285,9 @@ final class SmlouvaAiTest extends TestCase
         foreach (['Česká pošta', 'bránu pro', 'insolvenční rejstřík', DPAZ_R2_TEXT, DPAZ_TEXT, '## 5. Skončení zpracování'] as $x) {
             $this->assertStringContainsString($x === 'bránu pro' ? 'brána pro odesílání SMS' : $x, $after);
         }
-        $this->assertSame(5, preg_match_all('~^## ~m', $after));
+        $this->assertSame(6, preg_match_all('~^## ~m', $after));
+        $this->assertStringNotContainsString('6 měsíců', $after);
+        $this->assertSame($this->in(0), dpaz_version());
         $this->assertSame($after, dpaz_contract($after));
     }
     public function testOneMailNamesAllChanges(): void

@@ -730,7 +730,7 @@ function moda_dpa(): ?array
     $text = pset('dpa');
     return ['svj' => ['name' => site('full') !== '' ? site('full') : site('name'), 'ico' => setting('ico'), 'address' => setting('address') !== '' ? setting('address') : (string) ($t['address'] ?? ''),
         'web' => rtrim(absolute_url('/'), '/')], 'op' => $op, 'service' => pset('service_name'), 'text' => dpaz_contract(apns_privacy_dpa($text !== '' ? $text : PLATFORM_DPA)),
-        'since' => substr((string) ($t['created_at'] ?? ''), 0, 10)];
+        'valid' => dpaz_version(), 'since' => substr((string) ($t['created_at'] ?? ''), 0, 10)];
 }
 /** Údaje pro veřejnou stránku /bezpecnost: tvrdí jen to, co je na této instalaci skutečně nastavené. */
 function moda_security_facts(): array
