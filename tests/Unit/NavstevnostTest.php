@@ -41,6 +41,8 @@ final class NavstevnostTest extends TestCase
         $this->assertFalse(visit_countable('GET', '/', $ua, ['HTTP_SEC_PURPOSE' => 'prefetch']), 'přednačtení není návštěva');
         $this->assertFalse(visit_countable('GET', '/', $ua, [], ['sid' => 1]), 'provozovatel se nepočítá');
         $this->assertFalse(visit_countable('GET', '/Neco?x', $ua));
+        $this->assertFalse(visit_countable('GET', '/pro-pravnika/' . str_repeat('a1', 16), $ua), 'tajný kód z adresy se do statistik nezapíše');
+        $this->assertFalse(visit_countable('GET', '/pro-pravnika/' . str_repeat('a1', 16) . '/smlouva', $ua));
     }
 
     /** Počítá server při vykreslení; roboti, chybové stránky a dotazy skriptů ne. */

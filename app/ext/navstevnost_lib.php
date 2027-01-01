@@ -59,7 +59,7 @@ function visit_countable(string $method, string $path, string $ua, array $server
     if (strtolower((string) ($server['HTTP_PURPOSE'] ?? $server['HTTP_SEC_PURPOSE'] ?? '')) !== '' || !empty($session['sid'])) {
         return false;
     }
-    return (bool) preg_match('~^/[a-z0-9/-]{0,80}$~', $path) && !preg_match('~\.(ico|txt|xml|png|jpe?g|webp|svg|css|js)$|^/(kdo-za-tim-stoji/foto|registrace/(?!spravce$))~', $path);
+    return (bool) preg_match('~^/[a-z0-9/-]{0,80}$~', $path) && !preg_match('~\.(ico|txt|xml|png|jpe?g|webp|svg|css|js)$|^/(kdo-za-tim-stoji/foto|registrace/(?!spravce$))|/[0-9a-f]{32,}(/|$)~', $path);   // adresa s tajným kódem do statistik nepatří
 }
 
 function visit_record(string $path, string $source, ?string $day = null): void
