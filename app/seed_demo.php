@@ -372,6 +372,9 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
     if (function_exists('upo_ready')) {
         seed_demo_posta($pdo, $today, $ins);
     }
+    if (function_exists('sdi_ready')) {
+        seed_demo_sdileni($pdo, $today, $ins);
+    }
     // Papíry domu: pět přečtených papírů čeká na potvrzení (na ukázce se AI nevolá a nic se neukládá).
     if (function_exists('pap_ready')) {
         pap_ready($pdo);
@@ -431,6 +434,33 @@ function seed_demo_dash(PDO $pdo, ?string $today = null): void
         $doc('odecty-vody.pdf', ['kind' => 'odecty', 'rows' => array_map(fn($n, $i) => [$n, ['odecet-sv' => (float) (22 + ($i * 7) % 31), 'odecet-tv' => (float) (11 + ($i * 5) % 17)]], $names, array_keys($names))]);
         $pdo->prepare('INSERT INTO rzu_calc (settlement_id, data, updated_at, generated_at) VALUES (?,?,?,?)')->execute([$sid, json_encode($c, JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION), $today . ' 09:00:00', '']);
     }
+}
+
+/** Sdílení elektřiny: výrobna na střeše, devět bytů a společné prostory, půl roku uzavřených měsíců. Čísla odběrných míst jsou smyšlená. */
+function seed_demo_sdileni(PDO $pdo, string $today, callable $ins): void
+{
+    sdi_ready($pdo);
+    $plant = '859182400900000001';
+    $ins('sdi_eans', ['ean' => $plant, 'kind' => 'D', 'unit_id' => SDI_NO_UNIT]);
+    $places = [SDI_COMMON, ...array_map('intval', $pdo->query('SELECT id FROM units ORDER BY id LIMIT 9')->fetchAll(PDO::FETCH_COLUMN))];
+    foreach ($places as $i => $unit) {
+        $ins('sdi_eans', ['ean' => '8591824009000001' . sprintf('%02d', $i), 'kind' => 'O', 'unit_id' => $unit]);
+    }
+    for ($back = 1; $back <= 6; $back++) {
+        $t = (int) strtotime(substr($today, 0, 7) . '-15 -' . $back . ' month');
+        $ym = date('Y-m', $t);
+        $sun = .55 - .4 * cos(2 * M_PI * ((int) date('n', $t) - 1) / 12);   // v létě panely vyrobí několikrát víc než v zimě
+        $sum = 0;
+        foreach ($places as $i => $unit) {
+            $use = 130000 + ($i * 37 % 9) * 14000;
+            $shared = (int) round(min($use * .55, (52000 + ($i * 5 % 7) * 9000) * $sun));
+            $sum += $shared;
+            $ean = '8591824009000001' . sprintf('%02d', $i);
+            $ins('sdi_months', ['id' => $ean . '|' . $ym, 'ean' => $ean, 'ym' => $ym, 'days' => (int) date('t', $t), 'measured' => $use, 'shared' => $shared]);
+        }
+        $ins('sdi_months', ['id' => $plant . '|' . $ym, 'ean' => $plant, 'ym' => $ym, 'days' => (int) date('t', $t), 'measured' => (int) round($sum * 1.18), 'shared' => $sum]);
+    }
+    $ins('settings', ['key' => 'sdi_price', 'value' => '5.2']);
 }
 
 /** Úřední pošta: jedna přečtená zpráva se lhůtou k potvrzení a jedna vyřízená. Na ukázce se AI nevolá, shrnutí je proto připravené. */

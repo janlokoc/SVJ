@@ -114,7 +114,7 @@ $readingsPage = function () {
     $rows = $mine ? all('SELECT r.*, u.name author FROM readings r LEFT JOIN users u ON u.id = r.user_id WHERE r.unit_id IN (' . implode(',', $mine) . ') ORDER BY r.read_date DESC, r.id DESC LIMIT 100') : [];
     $manualKinds = meter_manual_fallback() ? READING_KINDS : array_diff_key(READING_KINDS, array_flip(remote_kinds()));
     render('readings', ['title' => 'Odečty měřidel', 'errors' => $errors, 'rows' => $rows, 'units' => array_intersect_key(unit_options(), array_flip($mine)),
-        'lower' => $lower, 'lastKnown' => $self ? readings_last_known($mine, array_keys($manualKinds)) : [], 'manualKinds' => !$self ? [] : $manualKinds, 'remote' => remote_kinds(), 'monthly' => monthly_consumption($mine), 'overview' => remote_kinds() ? meter_overview($mine) : [],
+        'lower' => $lower, 'lastKnown' => $self ? readings_last_known($mine, array_keys($manualKinds)) : [], 'manualKinds' => !$self ? [] : $manualKinds, 'remote' => remote_kinds(), 'sdi' => sdi_for_units($mine), 'monthly' => monthly_consumption($mine), 'overview' => remote_kinds() ? meter_overview($mine) : [],
         'lateMonth' => remote_kinds() && $mine && (int) date('j') >= METER_MISSING_DAY ? meter_late_month($mine) : '']);
 };
 $route('GET', '/odecty', function () use ($readingsPage) {

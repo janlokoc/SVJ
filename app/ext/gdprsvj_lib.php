@@ -26,6 +26,10 @@ function gdpr_activities(): array
         $out[] = ['Odečty a spotřeba', 'rozúčtování nákladů na teplo a vodu, měsíční informace o spotřebě', 'stavy měřidel a spotřeba jednotky po měsících',
             'vlastníci a uživatelé jednotek', 'plnění právní povinnosti (zákon č. 67/2013 Sb., vyhláška č. 269/2015 Sb.)', $proc . '; odečtová firma', 'po dobu rozúčtování a lhůt pro námitky'];
     }
+    if ($exists('sdi_months') && $has('SELECT 1 FROM sdi_months LIMIT 1')) {
+        $out[] = ['Sdílení elektřiny', 'přehled, kolik elektřiny ze střechy domu dostala která jednotka', 'číslo odběrného místa (EAN), jednotka, měsíční součty odběru a sdílené elektřiny',
+            'vlastníci a uživatelé jednotek zapojených do sdílení', 'oprávněný zájem na přehledu o společné výrobně (vzor, důvod ověří výbor)', $proc, 'po dobu sdílení; lhůtu stanoví výbor'];
+    }
     if ($has('SELECT 1 FROM polls LIMIT 1') || $has('SELECT 1 FROM events WHERE rsvp = 1 LIMIT 1')) {
         $out[] = ['Shromáždění a hlasování', 'svolání, prezence, hlasování a zápis', 'jméno, jednotka, podíl, účast, plná moc, hlas', 'vlastníci jednotek a zmocněnci',
             'plnění právní povinnosti (občanský zákoník – shromáždění, rozhodování per rollam)', $proc, 'trvale jako součást zápisů a dokumentace společenství'];
