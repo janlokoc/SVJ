@@ -7,6 +7,9 @@ $quorate = $meeting && obor_quorate($kind, $meeting['total'], $meeting['present'
   <section class="card obor-steps"><h2 class="h3">Než web ukážete členům</h2>
     <ul class="for-me-list"><?php foreach ($steps as [$ok, $what, $href]): ?><li><?php if ($ok): ?><span class="status status-done">hotovo</span> <?= e($what) ?><?php else: ?><a href="<?= url($href) ?>"><strong><?= e($what) ?></strong></a><?php endif ?></li><?php endforeach ?></ul></section>
   <?php endif ?>
+  <?php $due = !empty($live) ? array_filter(upo_list('open'), fn($m) => $m['deadline'] !== '' && $m['deadline'] <= date('Y-m-d', strtotime('+' . UPO_WATCH_DAYS . ' days'))) : []; if ($due): ?>
+  <section class="card"><h2 class="h3">Blíží se termín</h2><ul class="for-me-list"><?php foreach ($due as $m): ?><li><a href="<?= url('/admin/uredni-posta/' . (int) $m['id']) ?>"><strong><?= e(cz_date($m['deadline'])) ?></strong> <?= e($m['subject']) ?></a></li><?php endforeach ?></ul></section>
+  <?php endif ?>
   <div class="mgr-grid">
     <?php if ($ev): ?>
     <section class="card">

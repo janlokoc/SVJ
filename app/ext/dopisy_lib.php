@@ -345,7 +345,7 @@ function dopis_invite_body(array $ev): string
     return $out . "\n\nPokud nemůžete přijít, můžete se nechat zastoupit na základě písemné plné moci.";
 }
 /** Dopis společenství jako PDF. */
-function dopis_letter_pdf(string $title, string $body, ?string $date = null): PdfDoc
+function dopis_letter_pdf(string $title, string $body, ?string $date = null, ?string $sign = null): PdfDoc
 {
     $s = dopis_sender();
     $pdf = new PdfDoc($title, $s['name']);
@@ -382,7 +382,7 @@ function dopis_letter_pdf(string $title, string $body, ?string $date = null): Pd
         $pdf->addPage();
         $y = 60.0;
     }
-    $pdf->text($L, $y + 26, 'Výbor, ' . site('full'), 10.5, true);
+    $pdf->text($L, $y + 26, $sign ?? 'Výbor, ' . site('full'), 10.5, true);
     return $pdf;
 }
 

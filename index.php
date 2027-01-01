@@ -452,7 +452,7 @@ if (letter_unclaimed() && is_admin() && !letter_request_ok($METHOD, $PATH)) {
 if (TENANT !== '' && setting('verify_pending') !== '' && !is_admin() && !verify_pending_path_ok($PATH)) {
     header('X-Robots-Tag: noindex, nofollow');
     http_response_code(503);
-    render('error', ['title' => 'Web se připravuje', 'message' => 'Web společenství se právě připravuje a zatím není veřejný. Zkuste to prosím později.']);
+    render('error', ['title' => 'Web se připravuje', 'message' => 'Web se právě připravuje a zatím není veřejný. Zkuste to prosím později.']);
     exit;
 }
 

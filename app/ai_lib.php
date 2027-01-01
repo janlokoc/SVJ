@@ -224,7 +224,9 @@ function ai_off_reason(): string
 }
 function ai_available(): bool
 {
-    return ai_demo() ? setting_on('ai_enabled', true) : !ai_paused() && ai_settings()['key'] !== '' && setting_on('ai_enabled', true) && ai_sdk_ready();
+    // Weby jiných oborů měly do 1/2027 ai_enabled napevno vypnuté, volba vedení je proto pod vlastním klíčem.
+    $on = setting_on(function_exists('obor_live') && obor_live() ? 'obor_ai' : 'ai_enabled', true);
+    return ai_demo() ? $on : !ai_paused() && ai_settings()['key'] !== '' && $on && ai_sdk_ready();
 }
 /** Ukázková odpověď pomocníka sestavená bez AI z textu, který uživatel zadal. */
 function ai_demo_text(string $task, string $input): string
@@ -356,6 +358,9 @@ function ai_quota_error(): ?string
     if (ai_used() < $limit || ai_credits() > 0) {
         return null;
     }
+    if (function_exists('obor_live') && obor_live()) {
+        return shop_text('AI se platí z kreditu služeb a ten je teď prázdný. Dobijte ho v části Kredit služeb (1 kredit = 1 Kč).');
+    }
     return shop_text($limit === 0
         ? 'Měsíční limit AI: v edici ' . (function_exists('plan_edition') && defined('EDITIONS') ? EDITIONS[plan_edition()] : 'Zdarma') . ' není AI v ceně, platí se z kreditu služeb. Dobijte ho v části Kredit služeb (1 kredit = 1 Kč).'
         : 'Měsíční limit AI (' . $limit . ' použití v ceně edice) je vyčerpán. Další použití se platí z kreditu služeb – dobijte ho v části Kredit služeb, nebo počkejte na 1. den příštího měsíce.');
@@ -390,7 +395,7 @@ function ai_budget_note(string $what): string
     if (is_accountant()) {
         return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' Teď na ni není kredit, dobíjí ho výbor.</p>';
     }
-    if (!shop_shown()) {   // aplikace pro iPhone: bez ceny a bez výzvy k dobití
+    if (!credit_shown()) {   // aplikace pro iPhone: bez ceny a bez výzvy k dobití
         return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' Teď ji použít nejde, kredit služeb je vyčerpaný.</p>';
     }
     return '<p class="ai-box ai-upsell"><span class="ai-label">AI</span> ' . e($what) . ' AI se platí z kreditu služeb, ' . ai_credit_empty_text() . '. Jedno použití stojí podle zvoleného modelu haléře až koruny' . bez_dph() . ' ('
@@ -399,7 +404,7 @@ function ai_budget_note(string $what): string
 /** Odkaz na dokoupení AI kreditů pro správce (jen na platformě, kde se kredity prodávají). */
 function ai_buy_link(): array
 {
-    return function_exists('platform_enabled') && platform_enabled() && function_exists('is_admin') && is_admin() && shop_shown()
+    return function_exists('platform_enabled') && platform_enabled() && function_exists('is_admin') && is_admin() && credit_shown()
         ? ['buy' => url('/admin/kredit') . '#dobit'] : [];
 }
 /**
@@ -503,7 +508,9 @@ function ai_log_month(string $ym): array
 function ai_run(string $task, string $input, string $context = ''): array
 {
     $cfg = ai_settings();
-    if (!isset(AI_TASKS[$task])) {
+    $kind = function_exists('obor_live') && obor_live() ? obor() : '';   // jiný obor než SVJ má vlastní zadání (app/ext/oborai_lib.php)
+    $own = $kind !== '' && isset(AI_TASKS[$task]) ? obor_ai_task($kind, $task) : null;
+    if (!isset(AI_TASKS[$task]) || ($kind !== '' && $own === null)) {
         return ['error' => 'Neznámý úkol.'];
     }
     if (!ai_available()) {
@@ -535,8 +542,8 @@ function ai_run(string $task, string $input, string $context = ''): array
         $input = trim($cut);
     }
     // Kontext domu (app/ext/aictx_lib.php): statický blok do systémové zprávy (prompt caching), doplněk zadání podle úkolu.
-    $house = function_exists('aictx_for_task') ? aictx_for_task($task) : ['house' => '', 'extra' => ''];
-    $instruction = AI_TASKS[$task][1] . ($house['house'] === '' ? "\n\nSpolečenství: " . site('full') : '') . ($house['extra'] !== '' ? "\n\n" . $house['extra'] : '');
+    $house = $kind === '' && function_exists('aictx_for_task') ? aictx_for_task($task) : ['house' => '', 'extra' => ''];
+    $instruction = ($own ?? AI_TASKS[$task][1]) . ($house['house'] === '' ? "\n\n" . ($kind === '' ? 'Společenství: ' : 'Název: ') . site('full') : '') . ($house['extra'] !== '' ? "\n\n" . $house['extra'] : '');
     $result = ai_text_call($instruction, $task, $input, $context, $house['house']);
     if (isset($result['message'])) {
         ai_count_use($result['message'], AI_TASKS[$task][0] . (!empty($GLOBALS['AI_RESIDENT']) ? ' (obyvatel)' : ''));
@@ -581,13 +588,14 @@ function ai_text_call(string $instruction, string $task, string $input, string $
         return ['error' => 'AI je teď vypnutá provozovatelem služby.'];
     }
     $cfg = ai_settings();
+    $system = function_exists('obor_live') && obor_live() ? obor_ai_system(obor()) : AI_SYSTEM;
     $prompt = $instruction . ($context !== '' ? "\n\n<kontext>\n$context\n</kontext>" : '') . "\n\n<text>\n$input\n</text>";
     try {
         $client = new \Anthropic\Client(apiKey: $cfg['key'], baseUrl: $cfg['base_url'] !== '' ? $cfg['base_url'] : null);
         // Když model žádost z bezpečnostních důvodů odmítne, zkusí ji služba sama na náhradním modelu.
         // Krátké úpravy textu nepotřebují dlouhé přemýšlení: nízké úsilí = odpověď za pár sekund (hosting požadavek
         // po určité době utne). Zápis ze schůze je delší a náročnější, proto střední.
-        $message = $client->beta->messages->create(...ai_fallback_args($cfg['model']), maxTokens: 16000, messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'], system: $house !== '' ? ai_system_blocks(AI_SYSTEM, $house) : AI_SYSTEM,
+        $message = $client->beta->messages->create(...ai_fallback_args($cfg['model']), maxTokens: 16000, messages: [['role' => 'user', 'content' => $prompt]], model: $cfg['model'], system: $house !== '' ? ai_system_blocks($system, $house) : $system,
             outputConfig: ['effort' => $task === 'minutes' ? 'medium' : 'low'], requestOptions: ai_request_options($cfg));
     } catch (\Anthropic\Core\Exceptions\AuthenticationException | \Anthropic\Core\Exceptions\PermissionDeniedException $e) {
         error_log('SVJ web, AI: ' . $e->getMessage());

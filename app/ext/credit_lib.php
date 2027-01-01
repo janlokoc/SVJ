@@ -305,7 +305,7 @@ function credit_low_check(string $tenant, int $before, int $after): void
 /** Odkaz na dobití (HTML) – místo tlačítka placené služby, když kredit nestačí. */
 function credit_topup_link(string $label = 'Dobít kredit'): string
 {
-    return shop_link(url('/admin/kredit') . '#dobit', $label, class: 'btn btn-small');
+    return credit_shown() ? '<a class="btn btn-small" href="' . e(url('/admin/kredit')) . '#dobit">' . e($label) . '</a>' : '';
 }
 /** Položka menu: dům na platformě, který používá nebo může používat placenou službu, nebo kredit má. */
 function credit_nav_visible(): bool
@@ -540,4 +540,10 @@ function credit_price_list(): array
     $rows[] = ['key' => 'dopisy', 'name' => 'Dopis poštou', 'desc' => 'Pozvánka na shromáždění, vyúčtování nebo vlastní PDF vlastníkovi bez e-mailu. Vytiskne a doručí Česká pošta. Doporučený ' . credit_money(dopis_price_h('dop')) . ', s dodejkou ' . credit_money(dopis_price_h('dod')) . ', každý další list ' . credit_money(dopis_price_setting('dopis_price_list_h')) . '.' . (($nx = dopis_price_next_text()) !== '' ? ' ' . $nx : ''),
         'h' => dopis_price_h('obyc'), 'unit' => 'za obyčejný dopis s jedním listem, z kreditu', 'credit' => true];
     return $rows;
+}
+
+/** Kdo pohyb udělal, pro výpis na webu: lidé z webu jménem, zásah z konzole (zapisuje se e-mailem) jako provozovatel služby. */
+function credit_who(string $by): string
+{
+    return str_contains($by, '@') && !val('SELECT COUNT(*) FROM users WHERE email = ?', [$by]) ? 'provozovatel služby' : $by;
 }

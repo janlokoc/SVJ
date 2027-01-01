@@ -12,6 +12,13 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.01.6', 'date' => '2027-01-01', 'title' => 'AI pro honební společenstva, zahrádkáře a spolky', 'image' => ['novinky/ai-spolky.jpg', 'Pachtovní smlouva: shrnutí od AI a termín placení, který web pohlídá.'], 'items' => [
+        ['new', 'Seznam členů přepíše AI z fotky, PDF nebo tabulky. Vy ho zkontrolujete a uložíte.'],
+        ['new', 'Z poznámek ze schůze připraví zápis v PDF k podpisu.'],
+        ['new', 'Smlouvu nebo dopis od úřadu shrne a najde v nich termíny, které web pohlídá.'],
+        ['new', 'Zahrádkářům přečte stavy vodoměrů a elektroměrů z fotek.'],
+        ['new', 'Web zůstává zdarma. AI je dobrovolná a platí se z kreditu, jen když ji použijete.'],
+    ]],
     ['version' => '2027.01.01.5', 'date' => '2027-01-01', 'title' => 'Sdílení elektřiny ze střechy', 'image' => ['help/sdileni-2-byty.jpg', 'Přehled za měsíc: kolik elektřiny ze střechy dostal který byt.'], 'items' => [
         ['new', 'Sdílíte elektřinu ze solárních panelů? Nahrajte soubor z portálu EDC a každý byt uvidí, kolik jí dostal a kolik asi ušetřil.'],
         ['new', 'Web zkontroluje, že součty sedí. Dokud nesedí, obyvatelé čísla nevidí.'],

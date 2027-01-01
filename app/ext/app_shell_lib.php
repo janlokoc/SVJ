@@ -87,7 +87,12 @@ function app_shell_attr(): string
 /** Smí tato stránka nabízet předplatné, kredit a ceny? V aplikacích pro iPhone a Android ne. */
 function shop_shown(): bool
 {
-    return app_shell() !== 'ios' && !app_android() && !(function_exists('obor') && obor() !== '');   // jiný obor než SVJ zatím nemá ceník
+    return credit_shown() && !(function_exists('obor') && obor() !== '');   // jiný obor než SVJ nemá edice ani ceník
+}
+/** Smí tato stránka nabízet kredit služeb? Jako shop_shown(), ale i na webu jiného oboru: ten je zdarma a z kreditu platí jen AI. */
+function credit_shown(): bool
+{
+    return app_shell() !== 'ios' && !app_android() && !(function_exists('obor') && obor() !== '' && !obor_live());
 }
 /**
  * Založení webu otevřené tlačítkem „Můj dům web nemá“ z aplikace (/registrace?aplikace=1, Android i iPhone). Otevírá se v prohlížeči,
@@ -117,7 +122,7 @@ function shop_link(string $href, string $label, string $before = '', string $aft
  */
 function shop_text(string $text): string
 {
-    if (shop_shown()) {
+    if (shop_shown() || credit_shown()) {
         return $text;
     }
     return trim((string) preg_replace([
@@ -141,7 +146,8 @@ function shop_path_in(string $path, array $prefixes): bool
 /** Stránka webu domu, která se v této aplikaci neukáže. Žádost o smazání webu a její odvolání není nákup, projde. */
 function shop_blocked(string $path): bool
 {
-    return !shop_shown() && $path !== '/admin/predplatne/zrusit-web' && shop_path_in($path, SHOP_PATHS);
+    $ok = function_exists('obor_live') && obor_live() ? credit_shown() : shop_shown();
+    return !$ok && $path !== '/admin/predplatne/zrusit-web' && shop_path_in($path, SHOP_PATHS);
 }
 /** Stránka hlavního webu služby, která se v této aplikaci neukáže. Registraci otevírá aplikace pro Android v tomtéž prohlížeči: projde, bez cen. */
 function shop_site_blocked(string $path): bool

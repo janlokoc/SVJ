@@ -121,6 +121,40 @@ $owImport = function () use ($owKind, $owView) {
 $route('GET', '/admin/clenove/vlozit', $owImport);
 $route('POST', '/admin/clenove/vlozit', $owImport);
 
+/** Nahrané soubory z formuláře: [[název, data], …], nebo věta s chybou. */
+$owFiles = function (): array|string {
+    $files = [];
+    foreach (uploaded_list('soubor') as $f) {
+        if ($f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+            return 'Soubor „' . $f['name'] . '“ se nepodařilo nahrát, nejspíš je moc velký (limit serveru je ' . ini_get('upload_max_filesize') . ').';
+        }
+        $files[] = [basename(str_replace('\\', '/', (string) $f['name'])), (string) file_get_contents($f['tmp_name'])];
+    }
+    return $files;
+};
+/** Čtení po jednom souboru si stránka říká sama a chce JSON; bez skriptů přijde celá stránka. */
+$owJson = function (array $r): void {
+    if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(isset($r['error']) ? ['error' => shop_text($r['error'])] : $r, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR | JSON_FORCE_OBJECT);
+        exit;
+    }
+};
+$route('POST', '/admin/clenove/precist', function () use ($owKind, $owView, $owFiles, $owJson) {
+    require_admin();
+    @set_time_limit(120);
+    $files = $owFiles();
+    $r = is_string($files) ? ['error' => $files] : obor_ai_members($owKind, $files);
+    $owJson($r);
+    if (isset($r['error'])) {
+        flash(shop_text($r['error']), 'error');
+        redirect('/admin/clenove/vlozit');
+    }
+    $GLOBALS['OBOR_AI_READ'] = $r['count'];
+    $owView('clenove_import', ['title' => 'Vložit seznam členů', 'text' => $r['text'], 'rows' => obor_import_parse($owKind, $r['text'])]);
+});
+
 // ---------- Schůze a akce ----------
 
 $owEvent = function (int $id = 0) use ($owKind, $owView) {
@@ -201,6 +235,49 @@ $route('POST', '/admin/schuze/(\d+)/smazat', function (int $id) {
     flash('Smazáno. Členům, kteří už pozvánku dostali, dejte prosím vědět.');
     redirect('/admin/schuze');
 });
+
+// Zápis: údaje z pozvánky a prezence doplní web, průběh jednání napíše vedení (AI umí z poznámek). Uloží se jako PDF do Dokumentů.
+$owMinutes = function (int $id) use ($owKind, $owView) {
+    $me = require_admin();
+    $meeting = obor_meeting($id) ?? not_found();
+    $ev = $meeting['event'];
+    if ($ev['event_date'] > date('Y-m-d')) {
+        flash('Zápis půjde napsat v den schůze.', 'info');
+        redirect('/admin/schuze/' . $id);
+    }
+    $keys = ['convened', 'opened', 'chaired', 'written', 'present', 'body'];
+    $in = ['convened' => OBORY[$owKind]['board'] . ', pozvánkou na webu a e-mailem', 'opened' => '', 'chaired' => '', 'written' => (string) $me['name'], 'present' => (string) $meeting['present'], 'body' => ''];
+    $errors = [];
+    if ($GLOBALS['METHOD'] === 'POST') {
+        foreach ($keys as $k) {
+            $in[$k] = $k === 'body' ? mb_substr(trim((string) ($_POST['body'] ?? '')), 0, 60000) : mb_substr(post($k), 0, 190);
+        }
+        if (mb_strlen($in['body']) < 10) {
+            $errors[] = 'Napište průběh jednání a přijatá usnesení.';
+        }
+        if (preg_match('/\[(?:doplnit|ověřit):/u', $in['body'])) {
+            $errors[] = 'V textu zůstalo místo označené [doplnit: …] nebo [ověřit: …]. Opravte ho, než zápis uložíte.';
+        }
+        if ($in['present'] !== '' && (!ctype_digit($in['present']) || (int) $in['present'] > $meeting['total'])) {
+            $errors[] = 'Přítomné hlasy napište jako číslo, nejvýš ' . $meeting['total'] . '.';
+        }
+        if (!$errors) {
+            $title = 'Zápis: ' . $ev['title'] . ' ' . cz_date($ev['event_date']);
+            $f = store_file_data($title . '.pdf', dopis_letter_pdf($title, obor_minutes_text($owKind, $meeting, $in), null, 'Podpis: ______________________')->output());
+            if (is_string($f)) {
+                $errors[] = $f;
+            } else {
+                q("INSERT INTO documents (title, category, visibility, doc_date, filename, original_name, size) VALUES (?,'zapisy','residents',?,?,?,?)", [mb_substr($title, 0, 190), $ev['event_date'], $f[0], $f[1], $f[2]]);
+                flash('Zápis je v Dokumentech, vidí ho přihlášení členové.');
+                redirect('/admin/dokumenty');
+            }
+        }
+        http_response_code(422);
+    }
+    $owView('zapis', ['title' => 'Zápis: ' . $ev['title'], 'ev' => $ev, 'in' => $in, 'total' => $meeting['total'], 'errors' => $errors]);
+};
+$route('GET', '/admin/schuze/(\d+)/zapis', $owMinutes);
+$route('POST', '/admin/schuze/(\d+)/zapis', $owMinutes);
 
 // ---------- Rozhodnutí mimo schůzi ----------
 
@@ -287,6 +364,21 @@ if ($owKind !== 'honebni') {
     });
 }
 if ($owKind === 'zahradky') {
+    $route('POST', '/admin/parcely/fotky', function () use ($owFiles, $owJson) {
+        require_admin();
+        @set_time_limit(120);
+        $files = $owFiles();
+        $r = is_string($files) ? ['error' => $files] : obor_ai_meters($files, obor_members());
+        $owJson($r);
+        if (isset($r['error'])) {
+            flash(shop_text($r['error']), 'error');
+            redirect('/admin/parcely#fotky');
+        }
+        $n = count($r['sv']) + count($r['el']);
+        $_SESSION['obor_odecet'] = ['date' => date('Y-m-d'), 'sv' => $r['sv'], 'el' => $r['el']];
+        flash('Do tabulky jsme doplnili ' . cz_plural($n, 'stav', 'stavy', 'stavů') . '. Porovnejte je s fotkami a uložte.' . ($r['unknown'] ? ' Doplňte ručně: ' . implode('; ', array_slice($r['unknown'], 0, 8)) . '.' : ''), $r['unknown'] ? 'info' : 'ok');
+        redirect('/admin/parcely#odecet');
+    });
     $route('POST', '/admin/parcely/odecet', function () {
         $me = require_admin();
         $date = post('read_date');
@@ -358,4 +450,10 @@ $owSettings = function () use ($owKind, $owView) {
     }
     $owView('nastaveni', ['title' => 'Nastavení webu', 's' => $s, 'errors' => $errors, 't' => tenant_row(TENANT)]);
 };
+$route('POST', '/admin/nastaveni/ai', function () {
+    require_admin();
+    moda_setting('obor_ai', post('on') === '1' ? '1' : '0');
+    flash(post('on') === '1' ? 'AI je na tomto webu zapnutá.' : 'AI je na tomto webu vypnutá.');
+    redirect('/admin/nastaveni#ai');
+});
 array_unshift($routes, ['GET', '/admin/nastaveni', $owSettings], ['POST', '/admin/nastaveni', $owSettings]);   // před nastavením domu (app/routes_admin.php)
