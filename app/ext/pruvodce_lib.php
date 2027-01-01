@@ -159,7 +159,7 @@ const PRUVODCE = [
         [['Shromáždění a rozhodování na webu domu', '/funkce/rozhodovani']]],
     'svolani-shromazdeni' => ['Schůze SVJ: jak svolat shromáždění vlastníků, kdo, kdy a s jakými podklady',
         'Kdo shromáždění svolává, kdy ho mohou vynutit sami vlastníci, jak doplnit bod programu a proč se lhůta pro pozvánku hledá ve stanovách.',
-        '2026-12-11', PRUVODCE_LAW,
+        '2027-01-01', [PRUVODCE_SRC['oz'], ...PRUVODCE_LAW],
         [['Shromáždění a rozhodování na webu domu', '/funkce/rozhodovani']]],
     'online-a-hybridni-shromazdeni' => ['Online a hybridní shromáždění: co říká zákon a co musí být ve stanovách',
         'Občanský zákoník účast vlastníků na shromáždění na dálku výslovně neupravuje. Co z něj plyne, proč rozhodují stanovy a čím se online zasedání liší od hlasování per rollam.',

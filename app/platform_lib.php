@@ -661,6 +661,14 @@ const PLATFORM_SEO_PAGES = [
     '/proc-my' => ['0.5', 'Proč web SVJ právě u nás: základ zdarma bez časového omezení, ceny předem a bez poplatků z plateb, data domu kdykoli ke stažení, web připravíme za Vás. Každý důvod si ověříte sami.'],
     '/bezpecnost' => ['0.5', 'Bezpečnost a ochrana dat webů SVJ: kde jsou data uložena, zálohy, oddělení domů, přihlášení, záznamy o práci správců a export dat.'],
     '/bezpecnost/protokol' => ['0.3', 'Protokol o omezené zkoušce zabezpečení ukázkového webu z 31. 12. 2026: co se zkoušelo, jak to dopadlo, co zkouška nepokryla a co jsme po ní udělali.'],
+    '/vzory' => ['0.8', 'Vzory pro SVJ ke stažení ve Wordu: pozvánka na shromáždění, plná moc, zápis, prezenční listina, per rollam, upomínka a předávací protokol. Bez registrace.'],
+    '/vzory/pozvanka-na-shromazdeni' => ['0.7', 'Vzor pozvánky na shromáždění SVJ ke stažení ve Wordu, zdarma a bez registrace. S programem, podklady a tím, kdy ji musíte rozeslat.'],
+    '/vzory/plna-moc-na-shromazdeni' => ['0.7', 'Vzor plné moci k zastoupení na shromáždění SVJ ke stažení ve Wordu, zdarma a bez registrace. Kdy stačí podpis a co mají udělat spoluvlastníci.'],
+    '/vzory/prezencni-listina' => ['0.7', 'Vzor prezenční listiny na shromáždění SVJ ke stažení ve Wordu, zdarma a bez registrace. S podíly, zastoupením a výpočtem, zda se můžete usnášet.'],
+    '/vzory/zapis-ze-shromazdeni' => ['0.7', 'Vzor zápisu ze shromáždění SVJ ke stažení ve Wordu, zdarma a bez registrace. Obsahuje všechno, co musí být ze zápisu patrné podle zákona.'],
+    '/vzory/hlasovaci-listek-per-rollam' => ['0.7', 'Vzor hlasovacího lístku per rollam pro SVJ ke stažení ve Wordu, zdarma a bez registrace. S návrhem rozhodnutí a oznámením výsledku.'],
+    '/vzory/upominka-dluznikovi' => ['0.7', 'Vzor upomínky a předžalobní výzvy pro vlastníka, který dluží SVJ na příspěvcích nebo zálohách. Ke stažení ve Wordu, zdarma a bez registrace.'],
+    '/vzory/predavaci-protokol-vyboru' => ['0.7', 'Vzor protokolu o předání agendy novému výboru SVJ ke stažení ve Wordu, zdarma a bez registrace. Seznam dokladů, přístupů, klíčů a rozdělané práce.'],
     '/pruvodce' => ['0.7', 'Průvodce pro výbory SVJ: shromáždění, usnášeníschopnost, hlasování per rollam a další povinnosti výboru srozumitelně a s odkazy na zákon.'],
     '/pruvodce/zmena-webu-svj' => ['0.7', 'Jak změnit web SVJ: co zjistit o doméně a přístupech, které dokumenty převést, jak převod zvládnout zdarma s AI a kdy starý web vypnout.'],
     '/pruvodce/vyber-dodavatele-na-opravu' => ['0.6', 'Výběr dodavatele na opravu bytového domu: limit 1 000 Kč na jednotku pro výbor, srovnatelné nabídky, záznam o výběru, smlouva a převzetí.'],
@@ -779,7 +787,7 @@ function platform_llms_txt(): string
         . "- Sousedé se ptají pořád na totéž: asistent odpovídá podle stanov, domovního řádu a údajů vlastního bytu, s odkazem na zdroj; údaje sousedů nedostane.\n"
         . "- Soused nerozumí česky: přeloží oznámení do ukrajinštiny, angličtiny nebo vietnamštiny. Text hlášení umí i uhladit.\n"
         . "- Připojení vlastního asistenta (Claude, ChatGPT) přes MCP server.\n\n## Stránky\n\n";
-    foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ: podrobný popis', '/funkce/ai-a-napojeni' => 'AI a napojení na jiné systémy', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/pruvodce' => 'Průvodce pro výbory SVJ', '/bezpecnost' => 'Bezpečnost a data',
+    foreach (['/cenik' => 'Ceník a srovnání edic', '/funkce' => 'Co web umí', '/umela-inteligence' => 'Umělá inteligence pro SVJ: podrobný popis', '/funkce/ai-a-napojeni' => 'AI a napojení na jiné systémy', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru', '/pruvodce' => 'Průvodce pro výbory SVJ', '/vzory' => 'Vzory dokumentů pro SVJ ke stažení ve Wordu, bez registrace', '/bezpecnost' => 'Bezpečnost a data',
         '/mesicni-informace-o-spotrebe' => 'Měsíční informace o spotřebě od 1. 1. 2027', '/cena-servisu-vytahu' => 'Kolik stojí servis výtahu: porovnání s cenami z veřejných smluv', '/pro-spravce' => 'Pro správcovské firmy', '/bezpecnost' => 'Bezpečnost a ochrana dat', '/bezpecnost/protokol' => 'Protokol o omezené zkoušce zabezpečení ukázky', '/registrace' => 'Založení webu'] as $path => $label) {
         $out .= "- [$label](" . platform_url($path) . ")\n";
     }
@@ -787,6 +795,11 @@ function platform_llms_txt(): string
     foreach (OBORY as $o) {
         $out .= '- [' . $o['nav'] . '](' . platform_url($o['path']) . '): ' . PLATFORM_SEO_PAGES[$o['path']][1] . "\n";
     }
+    $out .= "\n## Vzory dokumentů pro SVJ (Word, zdarma, bez registrace)\n\n";
+    foreach (VZORY_WORD as $slug => $v) {
+        $out .= '- [' . $v['name'] . '](' . platform_url('/vzory/' . $slug) . '): ' . $v['lead'] . "\n";
+    }
+    $out .= '- [' . VZORY_WORD_SPOTREBA['name'] . '](' . platform_url(VZORY_WORD_SPOTREBA['path']) . '): ' . VZORY_WORD_SPOTREBA['lead'] . "\n";
     // Všechny články průvodce ze seznamu PRUVODCE – nový článek se tu objeví sám.
     $out .= "\n## Průvodce pro výbory SVJ (články s odkazy na předpisy)\n\n";
     foreach (pruvodce_poradi() as $slug) {
@@ -826,7 +839,7 @@ function platform_sitemap_xml(): string
         if (($path === '/video' && !promo_video_ready()) || ($path === '/aplikace' && !app_store_links())) {
             continue;
         }
-        $x .= '  <url><loc>' . htmlspecialchars(platform_url($path), ENT_XML1) . '</loc><lastmod>' . (PRUVODCE[substr($path, 10)][2] ?? $lastmod) . '</lastmod><priority>' . $prio . "</priority></url>\n";
+        $x .= '  <url><loc>' . htmlspecialchars(platform_url($path), ENT_XML1) . '</loc><lastmod>' . (PRUVODCE[substr($path, 10)][2] ?? (str_starts_with($path, '/vzory') ? VZORY_WORD_VERIFIED : $lastmod)) . '</lastmod><priority>' . $prio . "</priority></url>\n";
     }
     // Ukázkový dům (návrh 43): vstupní stránka ukázky, aby ji vyhledávače a AI našly jako ukázku webu SVJ.
     if ($demo = demo_tenant()) {

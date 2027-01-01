@@ -9,11 +9,11 @@
 <h2>Program a podklady</h2>
 <ul>
   <li>Podklady k jednotlivým bodům programu musí mít každý vlastník k dispozici <strong>včas</strong> (§ 1207 odst. 2). Pozvánka by proto měla uvádět, kde podklady najde – v příloze, ve schránce nebo na webu domu.</li>
-  <li>Vlastník může požádat o zařazení bodu do programu. Pokud o to požádá ještě před odesláním pozvánky a připojí návrh usnesení nebo zdůvodnění, výbor musí bod do programu zařadit (§ 1207).</li>
+  <li>Bod do programu si mohou vynutit vlastníci, kteří mají dohromady více než čtvrtinu všech hlasů, nejméně dva. Když o to požádají ještě před rozesláním pozvánky a připojí návrh usnesení nebo zdůvodnění, výbor musí bod zařadit (§ 1207 odst. 3).</li>
 </ul>
 
 <h2>Lhůta a forma pozvánky jsou ve stanovách</h2>
-<p>Občanský zákoník neurčuje, kolik dní předem se pozvánka posílá. Způsob svolávání shromáždění musí upravit <strong>stanovy</strong> (§ 1200) – tam najdete lhůtu, formu pozvánky (například doručení do schránky, e-mailem, vyvěšení v domě) i to, co má pozvánka obsahovat. Pokud stanovy nemáte po ruce, najdete je ve sbírce listin veřejného rejstříku.</p>
+<p>Kolik dní předem se pozvánka posílá, občanský zákoník pro společenství výslovně neurčuje. Způsob svolávání shromáždění musí upravit <strong>stanovy</strong> (§ 1200) – tam najdete lhůtu, formu pozvánky (například doručení do schránky, e-mailem, vyvěšení v domě) i to, co má pozvánka obsahovat. Když stanovy lhůtu neurčují, použije se přiměřeně pravidlo pro spolky: nejméně 30 dnů předem (§ 249 odst. 1 a § 1221 odst. 1). Pokud stanovy nemáte po ruce, najdete je ve sbírce listin veřejného rejstříku.</p>
 
 <h2>Na co nezapomenout</h2>
 <ul>

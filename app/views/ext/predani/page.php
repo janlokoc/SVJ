@@ -7,7 +7,7 @@
     <?php foreach (HANDOVER_STEPS as $k => [$t, $d]): ?>
       <label class="check"><input type="checkbox" name="done[]" value="<?= $k ?>"<?= in_array($k, $done, true) ? ' checked' : '' ?>> <span><strong><?= e($t) ?></strong> <small><?= e($d) ?></small></span></label>
     <?php endforeach ?>
-    <div class="actions"><button class="btn" type="submit">Uložit</button><a class="btn btn-ghost" href="<?= url('/admin/predani') ?>?protokol">Předávací protokol k tisku</a></div>
+    <div class="actions"><button class="btn" type="submit">Uložit</button><a class="btn btn-ghost" href="<?= url('/admin/predani') ?>?protokol">Předávací protokol k tisku</a><a class="btn btn-ghost" href="<?= url('/admin/predani/predavaci-protokol.docx') ?>" download>Protokol ve Wordu</a></div>
     <p class="hint">Lhůty a postupy u úřadů jsou obecné; konkrétní požadavky ověřte u rejstříkového soudu a v bance. Nejde o právní radu.</p>
   </form>
   <?php else: ?>

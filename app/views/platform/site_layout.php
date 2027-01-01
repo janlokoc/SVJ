@@ -42,7 +42,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
         <?php /* Právní články pro výbory (12/2026) pod jednou položkou. */
         /* Stránka nebo článek jiného oboru: články pro SVJ se tu nenabízejí. */
         $navObor = array_search($navPath, array_map(fn($o) => $o['path'], OBORY), true) ?: pruvodce_obor(str_starts_with($navPath, '/pruvodce/') ? substr($navPath, 10) : '');
-        $navLaw = ['/pruvodce' => 'Průvodce pro výbory SVJ', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru SVJ']; $navLawOn = (bool) array_filter(array_keys($navLaw), fn($h) => str_starts_with($navPath, $h)); ?>
+        $navLaw = ['/pruvodce' => 'Průvodce pro výbory SVJ', '/vzory' => 'Vzory dokumentů ve Wordu', '/povinnosti-vyboru' => 'Povinnosti a lhůty výboru SVJ']; $navLawOn = (bool) array_filter(array_keys($navLaw), fn($h) => str_starts_with($navPath, $h)); ?>
         <?php if ($navObor === ''): ?><li class="nav-more"><details<?= $navLawOn ? ' class="is-active"' : '' ?>><summary>Zákon a povinnosti</summary>
           <ul><?php foreach ($navLaw as $gh => $gl): ?><li><a href="<?= url($gh) ?>"<?= str_starts_with($navPath, $gh) ? ' aria-current="page"' : '' ?>><?= $gl ?></a></li><?php endforeach ?></ul></details></li><?php endif ?>
         <?php if ($navDemo): ?><li><a href="<?= e(tenant_url($navDemo, '/vstup')) ?>">Ukázka webu</a></li><?php endif ?>
@@ -79,6 +79,7 @@ if (festive_on()): ?><?php if (festive_lights_on()): ?><div class="festive-chain
       <div class="footer-stack">
       <?php if ($navObor === ''): ?><div><h2 class="footer-head">Pro výbory SVJ</h2><ul>
         <li><a href="<?= url('/pruvodce') ?>">Průvodce</a></li>
+        <li><a href="<?= url('/vzory') ?>">Vzory ke stažení</a></li>
         <li><a href="<?= url('/povinnosti-vyboru') ?>">Povinnosti a lhůty výboru</a></li>
         <li><a href="<?= url('/umela-inteligence') ?>">Umělá inteligence</a></li>
         <li><a href="<?= url('/mesicni-informace-o-spotrebe') ?>">Měsíční informace o spotřebě</a></li>

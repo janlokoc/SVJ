@@ -12,6 +12,12 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.01.4', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Vzory dokumentů ke stažení ve Wordu', 'image' => ['novinky/vzory-word.jpg', 'Vzor zápisu ze shromáždění s tlačítkem Stáhnout ve Wordu.'], 'items' => [
+        ['new', 'Osm vzorů ke stažení ve Wordu, zdarma a bez registrace: pozvánka, plná moc, prezenční listina, zápis, hlasování per rollam, upomínka s výzvou, předávací protokol a oznámení o spotřebě.'],
+        ['new', 'U každého vzoru je napsáno, na co si dát podle zákona pozor.'],
+        ['new', 'Ve Wordu si stáhnete i dokumenty, které Vám web v administraci předvyplní: vzory pro shromáždění, předávací protokol výboru a výzvu dlužníkovi.'],
+        ['fix', 'Článek o svolání shromáždění teď správně říká, že bod do programu si mohou vynutit vlastníci s více než čtvrtinou hlasů, ne kterýkoli vlastník.'],
+    ]],
     ['version' => '2027.01.01.3', 'date' => '2027-01-01', 'pending' => true, 'title' => 'AI pro honební společenstva, zahrádkáře a spolky', 'image' => ['novinky/ai-spolky.jpg', 'Pachtovní smlouva: shrnutí od AI a termín placení, který web pohlídá.'], 'items' => [
         ['new', 'Seznam členů přepíše AI z fotky, PDF nebo tabulky. Vy ho zkontrolujete a uložíte.'],
         ['new', 'Z poznámek ze schůze připraví zápis v PDF k podpisu.'],
