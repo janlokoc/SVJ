@@ -387,6 +387,8 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       const s2 = await sken(['Závěrečná ustanovení', 'Výpovědní lhůta činí tři měsíce a začíná prvním dnem následujícího měsíce.', 'Příloha: ceník mimořádných prací.']);
       // Prohlížeč, který soubor nahraje, ho hned nečte: seznam se otevře až po nahrání všech.
       await admin.route('**/admin/dokumenty/skeny*', (r) => r.fulfill({ json: { ok: true, docs: [] } }));
+      // V celém běhu zůstaly v domě dokumenty bez textu z dřívějších částí: označí se jako přečtené, ať se počítají jen ty nahrané tady.
+      await admin.goto(T + '/admin/dokumenty'); run("INSERT INTO doc_scans (document_id, file_key, read_at) SELECT id, filename, '2000-01-01 00:00:00' FROM documents WHERE filename <> '' AND id NOT IN (SELECT document_id FROM doc_scans)");
       const id1 = await nahraj(admin, 'Smlouva 2019', { name: 'sken0001.pdf', mimeType: 'application/pdf', buffer: pdf([s1, s2]) });
       const id2 = await nahraj(admin, 'Vyhláška ve výtahu', { name: 'foto.jpg', mimeType: 'image/jpeg', buffer: await sken(['UPOZORNĚNÍ', 'Kočárky odkládejte pouze do kočárkárny vedle sklepa.', 'Děkujeme, výbor společenství.']) });
       const id3 = await nahraj(admin, 'Fotka domu', { name: 'dum.jpg', mimeType: 'image/jpeg', buffer: await (async () => { const p = await admin.context().newPage(); await p.setContent('<body style="margin:0;height:700px;background:linear-gradient(#9cf,#4a7)">'); const x = await p.screenshot({ type: 'jpeg' }); await p.close(); return x; })() });
@@ -405,7 +407,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check((await hledej(admin, 'výpovědní lhůta tři měsíce')).includes('Smlouva 2019'), 'hledání najde sken podle slov uvnitř'); await shot(admin.locator('main'), 'skeny-2-hledani.jpg', 620);
       await admin.goto(T + '/admin/dokumenty'); await admin.waitForLoadState('networkidle'); check(!(await admin.locator('#skeny:visible').count()), 'podruhé už se nic nečte'); check(!chyby.length, 'bez chyb skriptu: ' + chyby.join(' | '));
       step('Dvoustránková naskenovaná smlouva a fotka vyhlášky se přečetly v prohlížeči a hledání je našlo podle slov uvnitř. Fotka bez textu nic nepřidala. Na telefonu čtení čeká na klepnutí.');
-      for (const id of [id1, id2, id3]) { run('DELETE FROM documents WHERE id = ' + id); run('DELETE FROM doc_scans WHERE document_id = ' + id); } if (aiCfg) cfg.ai = aiCfg; writeConfig();
+      for (const id of [id1, id2, id3]) { run('DELETE FROM documents WHERE id = ' + id); run('DELETE FROM doc_scans WHERE document_id = ' + id); } run("DELETE FROM doc_scans WHERE read_at = '2000-01-01 00:00:00'"); if (aiCfg) cfg.ai = aiCfg; writeConfig();
     };
 
     // ---------- Velká oprava ----------
@@ -1716,9 +1718,12 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.goto(T + '/admin/hospodareni?rok=' + y);
       await admin.click('#ucty-vlastnikum button[value=bank_public]');
       check((await text(admin, '#ucty-vlastnikum')).includes('Zapnuto'), 'výbor zapnul pohyby pro vlastníky');
-      const payer = sql("SELECT counter_name FROM bank_tx WHERE amount > 0 AND counter_name <> '' ORDER BY id DESC LIMIT 1");
+      // Stránka otevře nejnovější měsíc; začátkem měsíce v něm platby ještě nejsou, proto se vybere měsíc poslední platby.
+      const mesic = sql('SELECT substr(MAX(tx_date), 1, 7) FROM bank_tx WHERE account_id > 0 AND amount > 0');
+      const payer = sql(`SELECT counter_name FROM bank_tx WHERE account_id > 0 AND amount > 0 AND counter_name <> '' AND tx_date LIKE '${mesic}-%' ORDER BY id DESC LIMIT 1`);
       await owner.goto(T + '/hospodareni/' + y);
       await owner.click('a:has-text("Pohyby na účtech domu po měsících")');
+      if (await owner.inputValue('#ucty-mesic') !== mesic) await Promise.all([owner.waitForNavigation(), owner.selectOption('#ucty-mesic', mesic)]);
       const uc = await text(owner, 'main');
       check(uc.includes('Účty domu') && /Platba vlastníka|Ostatní příjem|Výdaj bez přiřazené faktury/.test(uc) && (payer === '' || !uc.includes(payer)), 'vlastník vidí pohyby bez jména plátce: ' + uc.slice(0, 300));
       await shot(owner.locator('main'), 'hospodareni-4-ucty.jpg', 1100);
