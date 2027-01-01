@@ -400,7 +400,7 @@ final class AplikaceObalTest extends TestCase
                 continue;
             }
             $n++;
-            $this->assertMatchesRegularExpression('~shop_shown\(\)|shop_link\(~', $src, $rel);
+            $this->assertMatchesRegularExpression('~shop_shown\(\)|credit_shown\(\)|shop_link\(~', $src, $rel);
         }
         $this->assertGreaterThan(10, $n);
     }

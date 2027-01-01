@@ -12,6 +12,7 @@
     <label>Místo <input type="text" name="place" value="<?= e($ev['place']) ?>" maxlength="200"<?= $ev['rsvp'] ? ' required' : '' ?>></label>
     <label>Poznámka (nepovinné) <input type="text" name="note" value="<?= e($ev['note']) ?>" maxlength="450"<?= $ev['rsvp'] ? ' placeholder="Prezence od 17:30."' : '' ?>></label>
     <?php if ($ev['rsvp']): ?><label>Pořad jednání <textarea name="program" rows="8" maxlength="4000"><?= e($ev['program']) ?></textarea></label>
+    <?php $aiTarget = 'textarea[name=program]'; $aiTasks = ['program', 'polish']; $aiContext = ''; $aiFields = []; require dirname(__DIR__, 2) . '/admin/_ai.php'; ?>
     <?php if ($documents): ?><details<?= $docs ? ' open' : '' ?>><summary>Přiložit podklady z Dokumentů</summary><?php foreach ($documents as $d): ?><label class="check"><input type="checkbox" name="documents[]" value="<?= (int) $d['id'] ?>"<?= in_array((int) $d['id'], $docs, true) ? ' checked' : '' ?>> <span><?= e($d['title']) ?></span></label><?php endforeach ?></details><?php endif ?>
     <?php endif ?>
     <?php if ($ev['rsvp'] || !$ev['id']): ?><label class="check"><input type="checkbox" name="mail" value="1"<?= !$ev['id'] && $ev['rsvp'] ? ' checked' : '' ?>> <span>Poslat členům e-mailem</span></label><?php endif ?>

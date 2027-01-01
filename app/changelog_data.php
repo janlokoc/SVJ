@@ -12,6 +12,13 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.01.4', 'date' => '2027-01-01', 'pending' => true, 'title' => 'AI pro honební společenstva, zahrádkáře a spolky', 'image' => ['novinky/ai-spolky.jpg', 'Pachtovní smlouva: shrnutí od AI a termín placení, který web pohlídá.'], 'items' => [
+        ['new', 'Seznam členů přepíše AI z fotky, PDF nebo tabulky. Vy ho zkontrolujete a uložíte.'],
+        ['new', 'Z poznámek ze schůze připraví zápis v PDF k podpisu.'],
+        ['new', 'Smlouvu nebo dopis od úřadu shrne a najde v nich termíny, které web pohlídá.'],
+        ['new', 'Zahrádkářům přečte stavy vodoměrů a elektroměrů z fotek.'],
+        ['new', 'Web zůstává zdarma. AI je dobrovolná a platí se z kreditu, jen když ji použijete.'],
+    ]],
     ['version' => '2027.01.01.3', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
