@@ -19,7 +19,7 @@ $download = '<p class="actions"><a class="btn btn-big" href="' . e(asset('vzory/
   <aside class="card vzor-web">
     <h2 class="h3">S webem domu ho máte předvyplněný</h2>
     <p><?= e($v['web']) ?></p>
-    <p class="actions"><a class="btn" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php if (!empty($demo)): ?> <a class="btn btn-ghost" href="<?= e(tenant_url($demo, '/vstup')) ?>?jako=vybor" rel="nofollow">Vyzkoušet v ukázce</a><?php endif ?></p>
+    <p class="actions"><a class="btn" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php if (!empty($demo)): ?> <a class="btn btn-ghost" href="<?= e(demo_vzor_url($demo, $slug)) ?>" rel="nofollow">Vyzkoušet v ukázce</a><?php endif ?></p>
   </aside>
   <h2>Jak vzor vypadá</h2>
   <div class="vzor-doc vzor-nahled">

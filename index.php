@@ -473,6 +473,15 @@ if ($GLOBALS['DEMO'] && $METHOD === 'GET' && $PATH === '/vstup') {
         }
         redirect('/vstup');
     }
+    // „Vyzkoušet v ukázce“ u vzoru dokumentu: rovnou tam, kde s ním web pracuje; průvodce shromážděním se nespustí.
+    if (isset($_GET['vzor']) && is_string($_GET['vzor']) && !support_mode() && ($vz = demo_vzor_target($_GET['vzor']))) {
+        demo_count($vz['who']['role'] === 'admin' ? 'admin' : 'resident');
+        $keep = demo_session_keep();
+        login_user($vz['who']);
+        unset($_SESSION['uvitani']);
+        $_SESSION += $keep;
+        redirect($vz['path']);
+    }
     // „Vyzkoušet bez registrace“ na úvodu služby: rovnou do administrace ukázkového domu, bez výběru role (ta se přepne v liště nahoře).
     if (($_GET['jako'] ?? '') === 'vybor' && !support_mode() && ($who = one("SELECT * FROM users WHERE role = 'admin' AND active = 1 ORDER BY id LIMIT 1"))) {
         demo_count('admin');

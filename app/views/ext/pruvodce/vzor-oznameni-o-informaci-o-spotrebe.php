@@ -42,4 +42,4 @@ $vzory = vzory_spotreba_texty();
 
 <h2>Jak s tím pomůže web domu</h2>
 <p>Na webu domu vidí každý vlastník po přihlášení jen spotřebu své jednotky po měsících. Když zapnete automatické upozorňování, web od 5. dne v měsíci pošle vlastníkům e-mail, že je informace za minulý měsíc na webu, a zapíše si, komu a kdy upozornění odešlo a kdo si informaci otevřel. Vlastník může na web pozvat i svého nájemníka. Je to ve všech edicích, i ve Zdarma – jde o zákonnou povinnost výboru.</p>
-<p class="actions"><a class="btn" href="<?= url('/registrace') ?>">Založit web zdarma</a> <a class="btn btn-ghost" href="<?= url('/mesicni-informace-o-spotrebe') ?>">Jak to funguje</a></p>
+<p class="actions"><a class="btn" href="<?= url('/registrace') ?>">Založit web zdarma</a><?php if ($vzDemo = demo_tenant()): ?> <a class="btn btn-ghost" href="<?= e(demo_vzor_url($vzDemo, 'oznameni-o-spotrebe')) ?>" rel="nofollow">Vyzkoušet v ukázce</a><?php endif ?> <a class="btn btn-ghost" href="<?= url('/mesicni-informace-o-spotrebe') ?>">Jak to funguje</a></p>

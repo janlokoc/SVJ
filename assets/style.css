@@ -457,6 +457,7 @@ div.stat:hover { border-color: var(--line); }
 .sign-cell { min-width: 9rem; height: 2.4rem; }
 .print-doc h1 { font-size: 2rem; }
 .print-doc p { line-height: 1.9; }
+.print-doc p, .print-doc .sign-row { overflow-wrap: anywhere; }   /* dlouhá tečkovaná linka na telefonu nerozšíří stránku */
 /* Tisk: běžné okraje stránky (tiskárna k okraji papíru netiskne); jen leták má vlastní stránku bez okrajů. */
 @page { size: A4; margin: 14mm 12mm; }
 @page leaflet { size: A4; margin: 0; }

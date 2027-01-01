@@ -139,3 +139,57 @@ function demo_tour_go(string $what): string
     $_SESSION['demo_tour'] = $step;
     return demo_tour_path($step, $ev);
 }
+
+// ---------- Ze vzoru dokumentu rovnou tam, kde s ním web pracuje (/vstup?vzor=…) ----------
+
+/** Vzor z /vzory => [pohled, cesta; %d = id, které najde demo_vzor_target()]. Přání provozovatele 1. 1. 2027: ne na začátek průvodce shromážděním. */
+const DEMO_VZORY = [
+    'pozvanka-na-shromazdeni' => ['admin', '/admin/shromazdeni/%d/svolat/4'],
+    'plna-moc-na-shromazdeni' => ['owner', '/terminy/%d/plna-moc?jednotka=%d'],
+    'prezencni-listina' => ['admin', '/admin/terminy/%d/prezence'],
+    'zapis-ze-shromazdeni' => ['admin', '/admin/terminy/%d/zapis'],
+    'hlasovaci-listek-per-rollam' => ['admin', '/admin/hlasovani/%d/vysledky'],
+    'upominka-dluznikovi' => ['admin', '/admin/platby/vymahani/%d'],
+    'predavaci-protokol-vyboru' => ['admin', '/admin/predani?protokol'],
+    'oznameni-o-spotrebe' => ['owner', '/odecty'],
+];
+/** Odkaz „Vyzkoušet v ukázce“ u vzoru. $demo = řádek ukázkového domu (demo_tenant()). */
+function demo_vzor_url(array $demo, string $slug): string
+{
+    return tenant_url($demo, '/vstup') . '?vzor=' . rawurlencode($slug);
+}
+/** Kam v ukázce vzor vede: ['who' => řádek účtu, 'path' => cesta], nebo null, když vzor neznáme nebo k němu ukázka nemá data. */
+function demo_vzor_target(string $slug): ?array
+{
+    if (!isset(DEMO_VZORY[$slug]) || !demo_visitor()) {
+        return null;
+    }
+    [$view, $path] = DEMO_VZORY[$slug];
+    $ev = demo_tour_events() ?? ['next' => 0, 'past' => 0];
+    $proxy = $slug === 'plna-moc-na-shromazdeni' ? one("SELECT r.user_id, r.unit_id FROM event_rsvp r JOIN user_units x ON x.user_id = r.user_id AND x.unit_id = r.unit_id JOIN users u ON u.id = r.user_id
+        WHERE r.event_id = ? AND r.status = 'proxy' AND r.proxy_name <> '' AND u.role = 'resident' AND u.active = 1 ORDER BY r.unit_id LIMIT 1", [$ev['next']]) : null;
+    $ids = match ($slug) {
+        'pozvanka-na-shromazdeni' => [$ev['next']],
+        'plna-moc-na-shromazdeni' => [$proxy ? $ev['next'] : 0, (int) ($proxy['unit_id'] ?? 0)],
+        'prezencni-listina', 'zapis-ze-shromazdeni' => [$ev['past']],
+        'hlasovaci-listek-per-rollam' => [(int) val('SELECT id FROM polls WHERE published = 1 AND event_id IS NULL ORDER BY closes_at DESC, id DESC LIMIT 1')],
+        'upominka-dluznikovi' => [demo_vzor_debtor()],
+        default => [],
+    };
+    $who = $proxy ? one('SELECT * FROM users WHERE id = ?', [$proxy['user_id']])
+        : ($view === 'admin' ? one("SELECT * FROM users WHERE role = 'admin' AND active = 1 ORDER BY id LIMIT 1")
+        : one("SELECT * FROM users WHERE role = 'resident' AND kind = 'owner' AND active = 1 ORDER BY id LIMIT 1"));
+    return $who && !in_array(0, $ids, true) ? ['who' => $who, 'path' => vsprintf($path, $ids)] : null;
+}
+/** Jednotka s nejvyšším dluhem v ukázce; 0 = nikdo nedluží. */
+function demo_vzor_debtor(): int
+{
+    $best = [0, 0.0];
+    foreach (all('SELECT id FROM units ORDER BY id') as $r) {
+        $debt = (float) (vym_case((int) $r['id'])['debt'] ?? 0);
+        if ($debt > $best[1]) {
+            $best = [(int) $r['id'], $debt];
+        }
+    }
+    return $best[0];
+}
