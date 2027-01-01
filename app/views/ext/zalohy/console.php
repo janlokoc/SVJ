@@ -28,7 +28,7 @@
       <li>Vyberte typ WWW prezentace a poslední zálohu a připojte ji. Zůstane připojená hodinu.</li>
       <li>Ve Webserver → Nastavení PHP u domény webu posuňte omezení open_basedir o úroveň výš. Web jinak složku se zálohou nevidí.</li>
       <li>Vraťte se sem a klikněte na Zkontrolovat.</li>
-      <li>Nastavení open_basedir hned vraťte zpět, ať web čte zase jen svou složku.</li>
+      <li>Až uvidíte konečný výsledek, vraťte nastavení open_basedir zpět, ať web čte zase jen svou složku.</li>
     </ol>
     <form method="post" action="<?= url('/zalohy') ?>"><?= csrf_field() ?><button class="btn" type="submit">Zkontrolovat</button></form>
   </section>
