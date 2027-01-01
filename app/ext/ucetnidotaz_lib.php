@@ -12,7 +12,7 @@ declare(strict_types=1);
  * jako poslední parametr. Každý druh má vlastní odkaz, tabulku odpovědí i nastavení.
  */
 const UDOT_ANSWERS = ['ano' => 'Ano', 'ne' => 'Ne'];
-const UDOT_NOTE_MAX = 3000;
+const UDOT_NOTE_MAX = 20000;   // 3000 nestačilo, prohlížeč text bez upozornění uřízl (1/2027)
 const UDOT_GENERAL = 'celkem';   // poznámka k celému podkladu na konci stránky (bez ano / ne)
 
 /** Druh podkladu => adresa, stránka v konzoli, tabulka odpovědí, předpona nastavení, soubor s obsahem a texty. */

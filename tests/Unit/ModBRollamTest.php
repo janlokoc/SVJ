@@ -25,6 +25,19 @@ final class ModBRollamTest extends TestCase
     private int $poll = 0;
     private array $items = [];
 
+    public function testFormWarnsThatWebVoteMayNotHold(): void
+    {
+        $form = function (array $poll): string {
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/rollam/_form_fields.php';
+            return (string) ob_get_clean();
+        };
+        $poll = one('SELECT * FROM polls WHERE id = ?', [$this->poll]);
+        $this->assertStringContainsString('může soud neuznat', $form($poll));
+        $this->assertStringNotContainsString('může soud neuznat', $form(['event_id' => 1] + $poll), 'na shromáždění se § 1212 nepoužije');
+        $help = (string) file_get_contents(dirname(__DIR__, 2) . '/app/help/hlasovani-per-rollam.php');
+        $this->assertStringNotContainsString('podle písm. b) nebo c) má stejné účinky', $help);
+    }
     protected function setUp(): void
     {
         parent::setUp();

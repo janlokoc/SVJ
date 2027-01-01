@@ -42,12 +42,13 @@
       <li>elektronickým dokumentem s plným zněním návrhu, podepsaným kvalifikovaným elektronickým podpisem, nebo</li>
       <li>prostřednictvím internetového portálu společenství po přihlášení k osobnímu účtu vlastníka, kde hlas potvrdí jednorázovým kódem zaslaným na e-mailovou adresu nebo telefonní číslo, které společenství sdělil, případně ověřením totožnosti prostřednictvím bankovní identity; portál vlastníkovi zobrazí plné znění návrhu a datum hlasování zaznamená.</li>
     </ol></li>
-  <li>Vyjádření učiněné podle písm. b) nebo c) má stejné účinky jako vyjádření podepsané vlastní rukou. Vlastníci jednotek tímto ujednáním projevují vůli, aby požadavek podpisu podle § 1212 občanského zákoníku byl splněn i tímto způsobem.</li>
+  <li>Vlastníci jednotek připouštějí vyjádření podle písm. c) pro běžné záležitosti správy domu. O úvěru, o změně stanov a o volbě členů orgánů se lze vyjádřit jen podle písm. a) nebo b).</li>
   <li>U každého vyjádření podle písm. c) portál zaznamená datum a čas, způsob ověření, adresu a zařízení, z něhož bylo učiněno; záznamy jsou zabezpečeny proti dodatečné změně. Společenství je uchovává nejméně … let.</li>
   <li>Vyžaduje-li zákon nebo tyto stanovy pro rozhodnutí úředně ověřený podpis nebo veřejnou listinu, lze se vyjádřit jen způsobem, který tomuto požadavku vyhovuje.</li>
   <li>Výsledek hlasování a plné znění přijatého rozhodnutí oznámí statutární orgán vlastníkům e-mailem a zveřejněním na portálu společenství, vlastníkům bez e-mailu v listinné podobě.</li>
 </ol>
 </blockquote>
+<p class="callout"><strong>Ani s tímto článkem není hlas přes web jistý.</strong> Stanovy nemusí požadavek vlastnoručního podpisu (§ 1212) překonat a rozhodnutí soudu jsme k tomu nenašli. Kde by Vám spor vadil, sbírejte podepsané lístky.</p>
 
 <h2>4. Jak na to ve webu</h2>
 <ol>

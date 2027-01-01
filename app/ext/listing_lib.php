@@ -756,8 +756,8 @@ function listing_input(array $post, array $unit, ?string $today = null): array
         $errors[] = 'Vyplňte jméno, které se u inzerátu zobrazí.';
     }
     // Energetická třída: s platným průkazem budovy se použije ten; jinak ji zvolí vlastník, nebo uvede, že průkaz nemá.
-    // NEOVĚŘENO, ověřte s právníkem: zákon č. 406/2000 Sb. (§ 7a) zřejmě ukládá uvádět v inzerci prodeje i pronájmu
-    // ukazatel energetické náročnosti z průkazu (budovy nebo jednotky); proto výrazné upozornění, když třída chybí.
+    // § 7a odst. 3 písm. c) zákona č. 406/2000 Sb.: třídu v inzerátu zajistí vlastník jednotky, průkaz si vyžádá od společenství
+    // a to ho podle odst. 2 písm. f) předá do 30 dnů, do 60 dnů, když ho ještě nemá. Výjimky jsou v odst. 5.
     $penb = listing_penb($today);
     if ($penb['valid']) {
         [$d['energy_class'], $d['energy_source']] = [$penb['class'], 'budova'];
@@ -767,7 +767,7 @@ function listing_input(array $post, array $unit, ?string $today = null): array
         [$d['energy_class'], $d['energy_source']] = ['', 'nema'];
     } else {
         [$d['energy_class'], $d['energy_source']] = ['', ''];
-        $errors[] = 'Vyberte energetickou třídu bytu, nebo „Průkaz nemám“.';
+        $errors[] = 'Vyberte energetickou třídu bytu, nebo „Průkaz zatím nemám“.';
     }
     return [$d, $errors];
 }

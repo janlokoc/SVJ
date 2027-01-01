@@ -13,7 +13,7 @@ foreach ($rejUnits as $ru) {
 ?>
 <section class="card" id="osoby">
   <h2>Fyzické osoby</h2>
-  <p>U vlastníků, kteří nejsou firmy, rejstřík hledá podle příjmení, jména a data narození. Datum narození doplňte jen u vlastníků, u kterých má hlídání smysl (např. dlužníci nebo pronajímané byty). Kontrola proběhne jednou týdně spolu s firmami.
+  <p>U vlastníků, kteří nejsou firmy, rejstřík hledá podle příjmení, jména a data narození. <strong>Přidávejte jen vlastníky, kteří dluží po splatnosti.</strong> Hlídat všechny by bylo nepřiměřené. Vlastníkovi dejte vědět, že ho hlídáte, a po zaplacení dluhu ho smažte. Kontrola proběhne jednou týdně spolu s firmami.
 </p>
   <p class="hint">Údaje vidí jen správci webu a slouží jen k ochraně pohledávek společenství (oprávněný zájem SVJ). Rodné číslo se nezadává ani neukládá. Když se v katastru převezme nový vlastník jednotky, údaje bývalého vlastníka se smažou. <?= help_link('katastr-a-rejstriky', 'Ochrana osobních údajů') ?></p>
   <?php if ($rejPersons): ?>
