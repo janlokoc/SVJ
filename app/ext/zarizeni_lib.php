@@ -63,7 +63,7 @@ function operator_todo(): array
         } elseif ($key === 'zkouska-zaloh') {
             $z = zalohy_state();
             $ready = $z !== null && zalohy_ok($z);
-            $missing = $ready ? '' : ($z === null ? 'Záloha hostingu ještě nebyla zkontrolovaná.' : ($z['found'] ? 'Poslední kontrola našla nedostatky.' : 'Při poslední kontrole nebyla záloha připojená.'));
+            $missing = $ready ? '' : ($z === null ? 'Záloha hostingu ještě nebyla zkontrolovaná.' : ($z['found'] ? 'Poslední kontrola našla nedostatky.' : (!empty($z['blocked']) ? 'Web nesměl číst složku se zálohou, povolte ji podle postupu.' : 'Při poslední kontrole web zálohu nenašel.')));
         } elseif ($key === 'zalohy-r2') {
             $ready = kopie_config() !== null && pset('kopie_zkouska') !== '';
             $missing = $ready ? '' : (kopie_config() === null ? 'V config.php chybí část zaloha_r2, nebo některý údaj nemá správný tvar.' : 'Spojení s úložištěm ještě nebylo vyzkoušené.');

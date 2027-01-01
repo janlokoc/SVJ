@@ -5,6 +5,8 @@ declare(strict_types=1);
  * Kontrola zálohy hostingu (konzole → Provoz → Kontrola záloh, 12/2026). Hosting každou noc zálohuje soubory webu a v klientské sekci
  * je na hodinu připojí jen pro čtení do složky backups v kořeni prostoru domény. Web v ní najde svou složku storage, každou databázi
  * zkopíruje do dočasné složky, otevře ji a zkontroluje, a porovná soubory s dnešními. Do živých dat nic nezapisuje.
+ * Hosting ve výchozím stavu pouští PHP jen do složky webu (open_basedir) a backups leží o úroveň výš: kontrola to pozná a řekne, co v klientské
+ * sekci na chvíli změnit (zalohy_blocked(), zjištěno 1. 1. 2027 při první skutečné zkoušce).
  * Ukládá a ukazuje jen počty, žádná data domů. Databáze MySQL v souborech webu nejsou, ty kontrola neumí a řekne to.
  */
 
@@ -45,11 +47,25 @@ function zalohy_find(?string $store = null): ?string
     }
     return null;
 }
+/** Zakazuje nastavení PHP (open_basedir) číst složku nad webem, kam hosting zálohu připojí? */
+function zalohy_blocked(?string $store = null, ?string $allowed = null): bool
+{
+    $space = dirname((string) realpath($store ?? ROOT_STORAGE), 2);
+    $allowed = array_filter(explode(PATH_SEPARATOR, $allowed ?? (string) ini_get('open_basedir')), fn($d) => $d !== '');
+    foreach ($allowed as $dir) {
+        $dir = rtrim($dir, '/');
+        if ($dir === '' || $space === $dir || str_starts_with($space . '/', $dir . '/')) {
+            return false;
+        }
+    }
+    return $allowed !== [];
+}
 /** Soubory, které mají v záloze být: cesta od storage/ => [velikost, čas změny]. Provozní a dočasné soubory vynechá (BACKUP_SKIP). */
 function zalohy_files(string $store): array
 {
     $out = [];
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($store, FilesystemIterator::SKIP_DOTS)) as $f) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($store, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD) as $f) {
         $rel = ltrim(substr($f->getPathname(), strlen($store)), '/');
         if ($f->isFile() && !preg_match(BACKUP_SKIP, $rel)) {
             $out[$rel] = [(int) $f->getSize(), (int) $f->getMTime()];
@@ -94,7 +110,7 @@ function zalohy_check(?string $store = null, float $seconds = ZALOHY_SECONDS): a
     $backup = zalohy_find($store);
     $r = ['at' => time(), 'found' => $backup !== null];
     if ($backup === null) {
-        return $r;
+        return $r + ['blocked' => zalohy_blocked($store)];
     }
     $old = zalohy_files($backup);
     $from = $old ? max(array_column($old, 1)) : 0;
@@ -123,7 +139,12 @@ function zalohy_check(?string $store = null, float $seconds = ZALOHY_SECONDS): a
 /** Je záloha v pořádku? Jen když web našel a otevřel všechno. */
 function zalohy_ok(array $r): bool
 {
-    return $r['found'] && $r['db_ok'] > 0 && $r['config'] && !$r['mysql'] && $r['db_bad'] + $r['db_left'] + $r['missing'] + $r['differ'] === 0;
+    return zalohy_files_ok($r) && !$r['mysql'];
+}
+/** Jsou v pořádku soubory webu? Databáze domů v MySQL v nich nejsou. */
+function zalohy_files_ok(array $r): bool
+{
+    return $r['found'] && $r['db_ok'] > 0 && $r['config'] && $r['db_bad'] + $r['db_left'] + $r['missing'] + $r['differ'] === 0;
 }
 /** Výsledek poslední kontroly, nebo null. */
 function zalohy_state(): ?array

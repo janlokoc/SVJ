@@ -13,7 +13,7 @@ if ($PATH === '/zalohy') {
     if ($METHOD === 'POST') {
         $r = zalohy_check();
         pset_save('zalohy_kontrola', (string) json_encode($r));
-        platform_log('Kontrola zálohy hostingu', !$r['found'] ? 'záloha není připojená' : (zalohy_ok($r) ? 'v pořádku' : 'nalezeny nedostatky'));
+        platform_log('Kontrola zálohy hostingu', !$r['found'] ? (!empty($r['blocked']) ? 'složku se zálohou nesmí číst (open_basedir)' : 'záloha není připojená') : (zalohy_ok($r) ? 'v pořádku' : 'nalezeny nedostatky'));
         redirect('/zalohy');
     }
     render('ext/zalohy/console', ['title' => 'Kontrola záloh', 'r' => zalohy_state(), 'copy' => kopie_state(), 'copyOn' => kopie_on(), 'copyFrom' => dpaz_from('r2'), 'copySet' => kopie_config() !== null, 'copyProblem' => kopie_problem()]);

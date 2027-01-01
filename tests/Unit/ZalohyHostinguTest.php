@@ -69,6 +69,30 @@ final class ZalohyHostinguTest extends TestCase
         $this->assertSame(!self::isMysql(), zalohy_ok($r), 'databáze MySQL kontrola neověří');
         $this->assertSame([], glob($this->store . '/tmp/kontrola-*'), 'dočasné kopie zmizí');
     }
+    /** Skutečná zkouška 1. 1. 2027: záloha byla připojená, ale hosting pouští PHP jen do složky webu. */
+    public function testHostingMayForbidTheBackupFolder(): void
+    {
+        $space = $this->base;
+        $this->assertTrue(zalohy_blocked($this->store, "$space/www:/home/www/tmp"), 'výchozí nastavení hostingu');
+        $this->assertFalse(zalohy_blocked($this->store, "$space:/home/www/tmp"), 'posunuté o úroveň výš');
+        $this->assertTrue(zalohy_blocked($this->store, $space . '-jiny'), 'podobný název nestačí');
+        $this->assertFalse(zalohy_blocked($this->store, ''), 'bez omezení');
+        $this->assertFalse(zalohy_check($this->store)['blocked']);
+        $at = $this->mount();
+        $code = 'require $argv[1]; $r = zalohy_check($argv[2]); echo json_encode([$r["found"], $r["blocked"] ?? null]);';
+        $run = fn(string $dirs) => (string) exec(PHP_BINARY . ' -d open_basedir=' . escapeshellarg($dirs . ':' . dirname(__DIR__, 2) . ':' . sys_get_temp_dir() . '/php-nic') . ' -r '
+            . escapeshellarg('const BACKUP_SKIP = "~(^|/)([a-z-]*sessions|tmp)(/|$)~"; const ROOT_STORAGE = ""; function db_driver() { return "sqlite"; } ' . $code) . ' ' . escapeshellarg(dirname(__DIR__, 2) . '/app/ext/zalohy_lib.php') . ' ' . escapeshellarg($this->store) . ' 2>&1');
+        $this->assertSame('[false,true]', $run($space . '/www'));
+        $this->assertSame('[true,null]', $run($space));
+        $this->assertDirectoryExists($at);
+    }
+    public function testFilesAreJudgedWithoutMysqlDatabases(): void
+    {
+        $this->mount();
+        $r = ['mysql' => true] + zalohy_check($this->store);
+        $this->assertTrue(zalohy_files_ok($r));
+        $this->assertFalse(zalohy_ok($r), 'bez ověřených databází záloha celá není');
+    }
     public function testBackupMayBeMountedDirectly(): void
     {
         $this->assertSame($this->mount('backups'), zalohy_find($this->store));
