@@ -170,11 +170,10 @@ return [
         'Stanovisko účetní předejte vývoji: texty faktur a podmínek se podle něj upraví.',
         'Tady klikněte na „Hotovo“. Výklad daňových předpisů web neposoudí, rozhodne účetní.',
     ], '', 'dle účetní', '', ''],
-    'podklad-pravnik' => ['Poslat právníkovi podklad ke kontrole', 'Právník na webu projde obchodní podmínky, smlouvu o zpracování, zásady, měření návštěvnosti, hlasování, vzory a srovnání s konkurencí. U každého bodu odpoví ano nebo ne. Texty zatím žádný právník nečetl.', [
-        'V konzoli otevřete Podpora a vývoj → Podklad pro právníka.',
-        'Klikněte na „Vytvořit odkaz“ a potom na „Zkopírovat odkaz“.',
-        'Odkaz pošlete právníkovi. Účet si nezakládá, odpovědi se ukládají samy.',
-        'Až právník klikne na „Mám hotovo, odeslat“, přijde Vám e-mail a odpovědi najdete na stejné stránce. Texty se podle nich upraví.',
+    'podklad-pravnik' => ['Dát právníkovi potvrdit nové znění', 'Na stránce pro právníka zůstalo jen několik bodů: nová smlouva o zpracování, zásady, tři body podmínek a potvrzení o dluzích. Domům změnu neoznamujte, dokud je právník nepotvrdí.', [
+        'Řekněte právníkovi, ať otevře odkaz, který už má. Je stejný, změnil se jen obsah.',
+        'Kdyby odkaz neměl, zkopírujte ho v konzoli: Podpora a vývoj → Podklad pro právníka.',
+        'Až právník klikne na „Mám hotovo, odeslat“, přijde Vám e-mail a odpovědi najdete na stejné stránce.',
     ], '', 'dle právníka', '', ''],
     'ukazky-exportu' => ['Ukázkové exporty z programů správců', 'Importy z účetních programů a z portálů správců jsou psané podle dokumentace, ale neprošly skutečným programem. Bez ukázkového souboru nelze doplnit ani import předpisu a salda po položkách (v plánu).', [
         'Požádejte správcovskou firmu, se kterou jednáte, o ukázkový export ze systému, který používá: Integri G5, DOMUS, POHODA, Money S3, ABRA Flexi, DOMSYS, MECOM nebo IDES.',

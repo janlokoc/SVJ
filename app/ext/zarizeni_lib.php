@@ -16,7 +16,7 @@ const OPERATOR_TODO_MANUAL = ['rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dn
 const OPERATOR_TODO_ADDED = [
     'prispevek' => '2026-12-31 23:50',
     'zkouska-zaloh' => '2026-12-31 00:10', 'zalohy-r2' => '2026-12-31 00:30',
-    'podklad-pravnik' => '2026-12-31 10:30', 'podklad-ucetni' => '2026-12-30 23:05',
+    'podklad-pravnik' => '2027-01-01 23:40', 'podklad-ucetni' => '2026-12-30 23:05',
     'smlouva-ai' => '2026-12-30 21:55', 'datova-schranka' => '2026-12-30 22:00',
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
     'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13',
@@ -55,7 +55,7 @@ function operator_todo(): array
             $ready = pset('udot_done_at') !== '';
             $missing = $ready ? '' : (udot_code() === '' ? 'Odkaz pro účetní ještě není vytvořený.' : 'Účetní zatím odpovědi neodeslala.');
         } elseif ($key === 'podklad-pravnik') {
-            $ready = pset('pdot_done_at') !== '';
+            $ready = udot_done_at('pravnik') !== '';
             $missing = $ready ? '' : (udot_code('pravnik') === '' ? 'Odkaz pro právníka ještě není vytvořený.' : 'Právník zatím odpovědi neodeslal.');
         } elseif ($key === 'smlouva-ai') {
             $ready = dpaz_announced() && !dpaz_waiting_all();

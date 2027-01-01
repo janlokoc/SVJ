@@ -18,6 +18,7 @@ final class PravnikPodkladTest extends TestCase
             pq('DELETE FROM ' . $c['table']);
             pset_save($c['set'] . '_code', '');
             pset_save($c['set'] . '_done_at', '');
+            pset_save($c['done'] ?? $c['set'] . '_done_at', '');
         }
     }
     private static function view(string $name, array $data): string
@@ -38,10 +39,10 @@ final class PravnikPodkladTest extends TestCase
         $this->assertFalse(udot_code_ok('', self::K));
         $this->assertSame('', udot_link());
 
-        $this->assertTrue(udot_save('per-rollam', 'ne', 'Jen s kvalifikovaným podpisem.', self::K));
-        $this->assertFalse(udot_save('per-rollam', 'ano', ''), 'účetní takový bod nemá');
+        $this->assertTrue(udot_save('k2-smlouva', 'ne', 'Smyšlená poznámka.', self::K));
+        $this->assertFalse(udot_save('k2-smlouva', 'ano', ''), 'účetní takový bod nemá');
         $this->assertFalse(udot_save('oprava', 'ano', '', self::K), 'právník nemá body účetní');
-        udot_save_all(['zmena' => 'ano'], [UDOT_GENERAL => 'Doplnit pojištění.'], self::K);
+        udot_save_all(['k2-zasady' => 'ano'], [udot_general(self::K) => 'Poznámka k celku.'], self::K);
         $this->assertSame(['total' => count(udot_items(self::K)), 'done' => 2, 'ano' => 1, 'ne' => 1, 'note' => 0], udot_progress(null, self::K));
         $this->assertSame([], udot_answers());
     }
@@ -69,7 +70,7 @@ final class PravnikPodkladTest extends TestCase
                 $this->assertMatchesRegularExpression('/^[a-z0-9-]+$/', $id);
                 $this->assertNotSame([], $it['text'], $id);
                 $this->assertStringEndsWith('?', $it['question'] ?? UDOT_KINDS[self::K]['question'], $id);
-                if (isset($it['link']) && $it['link'][0] !== 'srovnani') {
+                if (isset($it['link']) && $it['link'][0] !== 'smlouva') {
                     $this->assertTrue($it['link'][0] === '/pruvodce' || isset(PLATFORM_SEO_PAGES[$it['link'][0]]), "$id: veřejná stránka {$it['link'][0]}");
                 }
             }
@@ -78,41 +79,64 @@ final class PravnikPodkladTest extends TestCase
         $this->assertArrayNotHasKey(UDOT_GENERAL, udot_items(self::K));
     }
 
-    /** Právník posuzuje doslovné znění; když se text na webu změní, musí se změnit i tady. */
+    /** Druhé kolo (1/2027): stejný odkaz, nové body nesmí vypadat jako zodpovězené a první odpovědi zůstanou v konzoli. */
+    public function testSecondRoundKeepsLinkAndFirstAnswers(): void
+    {
+        udot_code_new(self::K);
+        $link = udot_link(self::K);
+        $now = date('Y-m-d H:i:s');
+        foreach ([['zasady', 'ne', 'Stará poznámka <b>x</b>'], [UDOT_GENERAL, '', 'Stará poznámka k celku']] as [$item, $answer, $note]) {
+            pq('INSERT INTO lawyer_answers (item, answer, note, updated_at) VALUES (?, ?, ?, ?)', [$item, $answer, $note, $now]);
+        }
+        pset_save('pdot_done_at', '2027-01-01 23:03:00');
+        $old = array_merge(...array_map(fn($s) => array_keys($s[1]), require dirname(__DIR__, 2) . '/app/pravnik_kolo1_data.php'));
+        $this->assertCount(40, array_unique($old));
+        $this->assertSame([], array_intersect($old, array_keys(udot_items(self::K))), 'nové body mají nové klíče');
+        $this->assertSame(0, udot_progress(null, self::K)['done']);
+        $this->assertSame('', udot_done_at(self::K));
+        $this->assertFalse(operator_todo()['podklad-pravnik']['ready'], 'úkol je znovu otevřený');
+        $this->assertSame($link, udot_link(self::K));
+        $answers = udot_answers(self::K);
+        $data = ['c' => UDOT_KINDS[self::K], 'sections' => udot_sections(self::K), 'answers' => $answers, 'p' => udot_progress(null, self::K), 'general' => udot_general(self::K), 'archive' => udot_archive(self::K, $answers)];
+        $this->assertStringNotContainsString('Stará poznámka', self::view('stranka', $data + ['action' => '/x']));
+        $console = self::view('console', $data + ['link' => $link, 'doneAt' => '']);
+        $this->assertStringContainsString('První kolo', $console);
+        $this->assertStringContainsString('20. Zásady ochrany osobních údajů', $console);
+        $this->assertStringContainsString('Stará poznámka &lt;b&gt;', $console);
+        $this->assertStringContainsString('Stará poznámka k celku', $console);
+        $this->assertSame([], udot_archive('ucetni', $answers));
+    }
+
+    /** Citace bez slova „Návrh“ v názvu musí být doslova na webu; návrh smlouvy se jako platný neukazuje. */
     public function testQuotesMatchTextsOnTheWeb(): void
     {
         $root = dirname(__DIR__, 2) . '/app/';
-        $plain = fn(string $f) => preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) preg_replace('/<\?.*?\?>/s', '', (string) file_get_contents($root . $f)))));
-        $sources = PLATFORM_TERMS . str_replace('**', '', PLATFORM_DPA) . DPAZ_R2_TEXT . DPAZ_TEXT . HYBRID_STATUTES_CLAUSE . STATUTE_CHECKS['edoruceni'][3] . dpaz_mail_text('2027-01-31')
-            . $plain('help/hlasovani-per-rollam.php') . $plain('views/ext/potvrzeni/print.php') . $plain('views/ext/dopisweb/stranka.php') . $plain('views/ext/zmocneni/poll_print.php') . file_get_contents($root . 'ext/vymahani_lib.php');
+        $sources = PLATFORM_TERMS . preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string) preg_replace('/<\?.*?\?>/s', '', (string) file_get_contents($root . 'views/ext/potvrzeni/print.php')))));
         foreach (udot_items(self::K) as $id => $it) {
-            foreach ($it['quote'] ?? [] as $q) {
-                $this->assertNotSame('', $q, $id);
-                if ($id === 'plna-moc') {   // jméno společenství a hlasování doplňuje web
-                    $q = 'aby za mě o všech bodech hlasoval(a), a to i podpisem hlasovacího lístku.';
-                }
-                foreach (preg_split('/\s*…\.?\s*/u', $q, -1, PREG_SPLIT_NO_EMPTY) as $part) {
-                    foreach ($id === 'vyzva' ? preg_split('/(?<=\.)\s/u', $part) : [$part] as $sentence) {
-                        $this->assertStringContainsString($sentence, $sources, $id);
-                    }
-                }
+            foreach (str_starts_with($it['title'], 'Návrh') ? [] : ($it['quote'] ?? []) as $q) {
+                $this->assertStringContainsString($q, $sources, $id);
             }
         }
+        $draft = require $root . 'pravnik_navrh_smlouvy.php';
+        $this->assertSame(6, preg_match_all('/^## \d\. /m', $draft));
+        $this->assertStringContainsString(DPAZ_TEXT, $draft);
+        $this->assertStringContainsString(DPAZ_R2_TEXT, $draft);
+        $this->assertStringContainsString('Zatím neplatí', (string) file_get_contents($root . 'ext/site_ucetnidotaz.php'));
     }
 
     public function testPagesShowItemsAndEscapeNotes(): void
     {
-        udot_save('vyzva', 'ne', '<script>x</script>', self::K);
-        $data = ['c' => UDOT_KINDS[self::K], 'sections' => udot_sections(self::K), 'answers' => udot_answers(self::K), 'p' => udot_progress(null, self::K)];
+        udot_save('k2-kredit', 'ne', '<script>x</script>', self::K);
+        $data = ['c' => UDOT_KINDS[self::K], 'sections' => udot_sections(self::K), 'answers' => udot_answers(self::K), 'p' => udot_progress(null, self::K), 'general' => udot_general(self::K), 'archive' => []];
         $page = self::view('stranka', $data + ['action' => '/pro-pravnika/x']);
         $this->assertSame(count(udot_items(self::K)) + 1, substr_count($page, 'data-udot-item='));
-        $this->assertStringContainsString('href="/pro-pravnika/x/srovnani"', $page);
+        $this->assertStringContainsString('href="/pro-pravnika/x/smlouva"', $page);
         $this->assertStringContainsString('Nejsme si jistí', $page);
         $this->assertStringNotContainsString('účetnictví SVJ', $page);
         $this->assertStringNotContainsString('<script>x', $page);
         $console = self::view('console', $data + ['link' => '', 'doneAt' => '']);
         $this->assertStringNotContainsString('<script>x', $console);
-        $this->assertStringNotContainsString('/srovnani"', $console, 'bez odkazu nejde srovnání otevřít');
+        $this->assertStringNotContainsString('/smlouva"', $console, 'bez odkazu nejde návrh otevřít');
         $this->assertSame('podpora', console_current('/podklad-pravnik')[0]);
         $this->assertArrayNotHasKey('/pro-pravnika', PLATFORM_SEO_PAGES);
     }

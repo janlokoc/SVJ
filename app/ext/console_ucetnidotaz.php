@@ -18,6 +18,6 @@ if ($udotKind !== false) {
         redirect($c['console']);
     }
     render('ext/podklad/console', ['title' => $c['title'], 'c' => $c, 'link' => udot_link($udotKind), 'sections' => udot_sections($udotKind), 'answers' => udot_answers($udotKind),
-        'p' => udot_progress(null, $udotKind), 'doneAt' => pset($c['set'] . '_done_at')]);
+        'p' => udot_progress(null, $udotKind), 'doneAt' => udot_done_at($udotKind), 'general' => udot_general($udotKind), 'archive' => udot_archive($udotKind, udot_answers($udotKind))]);
     exit;
 }

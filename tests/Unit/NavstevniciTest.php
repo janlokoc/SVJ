@@ -178,6 +178,5 @@ final class NavstevniciTest extends TestCase
         $this->assertTrue(valid_date(PLATFORM_PRIVACY_FROM));
         $this->assertStringContainsString('po 90 dnech', PLATFORM_PRIVACY);
         $this->assertSame(90, VISITOR_KEEP_DAYS);
-        $this->assertArrayHasKey('navstevnost', udot_items('pravnik'), 'měření bez souhlasu posoudí právník');
     }
 }

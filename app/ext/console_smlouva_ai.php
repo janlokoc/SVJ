@@ -20,7 +20,7 @@ if ($PATH === '/nastaveni/smlouva-ai') {
         redirect('/nastaveni/smlouva-ai');
     }
     render('ext/denik/console_smlouva', ['title' => 'Změna smlouvy', 'from' => dpaz_announced() ? max(array_map(dpaz_from(...), dpaz_changes())) : '', 'sent' => max(array_map(fn($c) => count(dpaz_sent($c)), dpaz_changes())),
-        'r2Missing' => dpaz_r2_missing(), 'r2Agreed' => dpaz_r2_agreed(), 'preview' => dpaz_preview(), 'lawyer' => pset('pdot_done_at') !== '', 'waiting' => array_keys(dpaz_waiting_all()), 'aiFrom' => dpaz_from(),
+        'r2Missing' => dpaz_r2_missing(), 'r2Agreed' => dpaz_r2_agreed(), 'preview' => dpaz_preview(), 'lawyer' => udot_done_at('pravnik') !== '', 'waiting' => array_keys(dpaz_waiting_all()), 'aiFrom' => dpaz_from(),
         'agreed' => array_values(array_filter(pq('SELECT slug FROM tenants WHERE demo = 0 ORDER BY slug')->fetchAll(PDO::FETCH_COLUMN), fn($s) => dpaz_agreed((string) $s) !== ''))]);
     exit;
 }
