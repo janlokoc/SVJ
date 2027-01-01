@@ -37,7 +37,7 @@ return [
         'Až uvidíte konečný výsledek, vraťte nastavení open_basedir zpět, ať web čte zase jen svou složku.',
         'Když stránka napíše, že je záloha v pořádku, je hotovo.',
     ], '', 'zdarma', '', ''],
-    'zalohy-r2' => ['Založit úložiště pro druhou kopii záloh', 'Kopie záloh mimo hosting, v Evropské unii a zdarma do 10 GB. Server ji zašifruje dřív, než ji odešle. Začne se ukládat 30 dní po oznámení domům, úložiště ale můžete vyzkoušet hned.', [
+    'zalohy-r2' => ['Založit úložiště pro druhou kopii záloh', 'Kopie záloh mimo hosting, v Evropské unii a zdarma do 10 GB. Server ji zašifruje dřív, než ji odešle. Začne se ukládat 30 dní po oznámení domům, nebo hned domům, které souhlasí předem (Změna smlouvy v Nastavení služby). Úložiště ale můžete vyzkoušet hned.', [
         'Na dash.cloudflare.com založte účet na provozovatele služby a zapněte dvoufázové ověření.',
         'V menu otevřete R2 object storage a projděte objednávku. Do 10 GB se neplatí, Cloudflare ale nejspíš bude chtít platební kartu.',
         'Klikněte na Create bucket, zadejte název (třeba spolecnyweb-zalohy) a v části Location zvolte Specify jurisdiction → European Union. Později to změnit nejde. Veřejný přístup nezapínejte.',

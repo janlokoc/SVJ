@@ -15,7 +15,8 @@ declare(strict_types=1);
  * (výbor nebo předseda, § 164 a § 1205), nebo koho k tomu pověřili – potvrzuje to zaškrtnutím.
  *
  * Od 30. 12. 2026 se stejným oznámením ohlašuje i druhá změna, kopie záloh v Cloudflare R2 (DPAZ_CHANGES, klíč 'r2'); má vlastní nastavení
- * dpaz_r2_from a dpaz_r2_sent a předem ji odsouhlasit nejde.
+ * dpaz_r2_from a dpaz_r2_sent. Dům s ní může souhlasit předem písemně, třeba e-mailem; den zapíše provozovatel v konzoli (dpaz_r2_agreed,
+ * dpaz_r2_record()) a kopie se domu začne ukládat hned. Jakmile souhlasí všechny domy, platí změna i ve veřejném znění a pro nové weby.
  *
  * Třetí změna (31. 12. 2026, klíč 'zneni'): v konzoli je uložené znění smlouvy z listopadu 2026, které neuvádí čtení dokumentů AI, SMS, Českou poštu
  * ani rejstříky. Články 2 a 4 se nahradí zněním z PLATFORM_DPA stejně jako ostatní změny, až 30 dní po oznámení. Kde už uložený text úplný je,
@@ -30,7 +31,7 @@ const DPAZ_DAYS = 30;
 const DPAZ_SECONDS = 10;
 const DPAZ_TEXT = 'název příjemce a text odchozích plateb z účtu domu, u kterých má AI navrhnout druh výdaje (bez částek a čísel účtů)';
 
-/** Oznamované změny smlouvy: klíč => předpona nastavení. Souhlas domu předem (dpaz_agreed_…) platí jen pro AI, ne pro zálohy. */
+/** Oznamované změny smlouvy: klíč => předpona nastavení. Souhlas předem se vede zvlášť: s AI dpaz_agreed_<web>, se zálohami dpaz_r2_agreed. */
 const DPAZ_CHANGES = ['ai' => 'dpaz', 'r2' => 'dpaz_r2', 'zneni' => 'dpaz_zneni'];
 /** Druhá kopie záloh v Cloudflare R2 (app/ext/kopie_lib.php). */
 const DPAZ_R2_TEXT = 'Druhá kopie záloh se ukládá u společnosti Cloudflare, Inc. (úložiště R2) na serverech v Evropské unii. Zálohu před odesláním zašifruje server služby a společnost Cloudflare k ní nemá klíč. Kopie se maže po 30 dnech. '
@@ -69,17 +70,78 @@ function dpaz_sent(string $c = 'ai'): array
     $d = json_decode(pset(DPAZ_CHANGES[$c] . '_sent'), true);
     return array_filter(is_array($d) ? $d : [], fn($v) => is_string($v) && valid_date($v));
 }
-/** Den, kdy dům změnu odsouhlasil sám, nebo ''. Souhlas zrušeného webu neplatí pro nový dům na stejné adrese. */
-function dpaz_agreed(string $slug): string
+/** Text, kterým se provozovatel domů ptá na souhlas s druhou kopií záloh předem. */
+function dpaz_r2_ask(): string
 {
-    $d = pset('dpaz_agreed_' . $slug);
+    return "Dobrý den,\n\nchceme hned začít ukládat druhou kopii záloh Vašeho webu mimo hosting. Kdyby hosting selhal, data z ní obnovíme.\n\n" . DPAZ_R2_TEXT
+        . "\n\nSmlouva o zpracování osobních údajů nám ukládá oznámit takovou změnu " . DPAZ_DAYS . " dní předem. Souhlasíte za společenství, aby platila hned? Stačí odpovědět „souhlasíme“.\n";
+}
+/** Souhlasy s druhou kopií záloh předem: [web => den zápisu]. */
+function dpaz_r2_agreed(): array
+{
+    $d = json_decode(pset('dpaz_r2_agreed'), true);
+    return array_filter(is_array($d) ? $d : [], fn($v) => is_string($v) && valid_date($v));
+}
+/** Zapnuté weby, kterým druhá kopie záloh ještě neplatí: [web => název]. */
+function dpaz_r2_missing(): array
+{
+    $out = [];
+    foreach (pq('SELECT slug, name FROM tenants WHERE active = 1 AND demo = 0 ORDER BY name')->fetchAll() as $t) {
+        $from = dpaz_house_from((string) $t['slug'], 'r2');
+        if ($from === '' || $from > date('Y-m-d')) {
+            $out[(string) $t['slug']] = (string) $t['name'];
+        }
+    }
+    return $out;
+}
+/** Zapíše písemný souhlas domů s druhou kopií záloh, platí ode dneška. Domům přijde potvrzení. Vrací zapsané weby. */
+function dpaz_r2_record(array $slugs): array
+{
+    $today = date('Y-m-d');
+    $new = array_values(array_intersect(array_map(strval(...), array_keys(dpaz_r2_missing())), array_filter($slugs, is_string(...))));
+    if (!$new) {
+        return [];
+    }
+    pset_save('dpaz_r2_agreed', (string) json_encode(array_fill_keys($new, $today) + dpaz_r2_agreed()));
+    if (!dpaz_r2_missing() && (dpaz_from('r2') === '' || dpaz_from('r2') > $today)) {
+        pset_save('dpaz_r2_from', $today);
+        pset_save('dpaz_r2_announced', $today);   // kdo web založí po dnešku, přijal už smlouvu s touto změnou
+    }
+    $reply = filter_var(pset('contact_email'), FILTER_VALIDATE_EMAIL) ? pset('contact_email') : null;
+    foreach ($new as $slug) {
+        platform_log('Zapsán souhlas s druhou kopií záloh', $slug);
+        foreach (credit_admin_emails($slug) as $to) {
+            platform_mail($to, 'Potvrzení: druhá kopie záloh', "Dobrý den,\n\nVaše společenství nám písemně odsouhlasilo změnu smlouvy o zpracování osobních údajů. Platí od " . cz_date($today) . ".\n\n"
+                . DPAZ_R2_TEXT . "\n\nPokud to není pravda nebo s tím nesouhlasíte, odpovězte prosím na tento e-mail.\n", $reply);
+        }
+    }
+    return $new;
+}
+/** Zruší omylem zapsaný souhlas; další kopie už data domu neobsahují. */
+function dpaz_r2_forget(string $slug): void
+{
+    $all = dpaz_r2_agreed();
+    if (isset($all[$slug])) {
+        unset($all[$slug]);
+        pset_save('dpaz_r2_agreed', (string) json_encode($all));
+        platform_log('Zrušen souhlas s druhou kopií záloh', $slug);
+    }
+}
+/** Den, kdy dům změnu odsouhlasil sám, nebo ''. Souhlas zrušeného webu neplatí pro nový dům na stejné adrese. */
+function dpaz_agreed(string $slug, string $c = 'ai'): string
+{
+    $d = match ($c) {
+        'ai' => pset('dpaz_agreed_' . $slug),
+        'r2' => dpaz_r2_agreed()[$slug] ?? '',
+        default => '',
+    };
     $t = tenant_row($slug);
     return valid_date($d) && $t && substr((string) $t['created_at'], 0, 10) <= $d ? $d : '';
 }
 /** Den účinnosti pro jeden dům, nebo '' (oznámení mu neodešlo a sám nesouhlasil). Dům založený po oznámení přijal smlouvu, která změnu uvádí. */
 function dpaz_house_from(string $slug, string $c = 'ai'): string
 {
-    if ($c === 'ai' && ($agreed = dpaz_agreed($slug)) !== '') {
+    if (($agreed = dpaz_agreed($slug, $c)) !== '') {
         return $agreed;
     }
     $from = dpaz_from($c);
@@ -91,7 +153,8 @@ function dpaz_house_from(string $slug, string $c = 'ai'): string
         return max($from, date('Y-m-d', strtotime($sent . ' +' . DPAZ_DAYS . ' days')));
     }
     $t = tenant_row($slug);
-    $announced = date('Y-m-d', strtotime($from . ' -' . DPAZ_DAYS . ' days'));
+    $announced = pset(DPAZ_CHANGES[$c] . '_announced');
+    $announced = valid_date($announced) ? $announced : date('Y-m-d', strtotime($from . ' -' . DPAZ_DAYS . ' days'));
     return $t && substr((string) $t['created_at'], 0, 10) > $announced ? $from : '';
 }
 /** Platí už změna? V domě podle jeho lhůty, mimo dům podle veřejného znění. Samostatná instalace bez platformy smlouvu s námi nemá. */
@@ -195,7 +258,7 @@ function dpaz_privacy(string $text): string
 function dpaz_platform_privacy(string $text): string
 {
     $find = 'poskytovatel serverů a služba pro odesílání e-mailů.';
-    return dpaz_active('r2') ? str_replace($find, 'poskytovatel serverů, služba pro odesílání e-mailů a společnost Cloudflare, u které je na serverech v Evropské unii zašifrovaná druhá kopie záloh.', $text) : $text;
+    return dpaz_active('r2') || kopie_on() ? str_replace($find, 'poskytovatel serverů, služba pro odesílání e-mailů a společnost Cloudflare, u které je na serverech v Evropské unii zašifrovaná druhá kopie záloh.', $text) : $text;
 }
 /** Weby, kterým některé oznámení ještě neodešlo: [web => [klíče DPAZ_CHANGES]]. */
 function dpaz_waiting_all(): array
