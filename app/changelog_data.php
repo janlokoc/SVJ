@@ -19,7 +19,7 @@ return [
         ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
         ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
     ]],
-    ['version' => '2027.01.02.1', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Hlasování přes web podle stanov', 'image' => ['novinky/hlasovani-stanovy.jpg', 'Formulář hlasování: potvrzení, že ho stanovy přes web dovolují, a číslo článku.'], 'items' => [
+    ['version' => '2027.01.02.1', 'date' => '2027-01-02', 'title' => 'Hlasování přes web podle stanov', 'image' => ['novinky/hlasovani-stanovy.jpg', 'Formulář hlasování: potvrzení, že ho stanovy přes web dovolují, a číslo článku.'], 'items' => [
         ['new', 'Když vyhlásíte hlasování mimo zasedání přes web, potvrdíte, že ho stanovy dovolují, a napíšete článek. Objeví se i v protokolu.'],
         ['new', 'Stanovy to neumožňují? Web vytiskne hlasovací lístky k podpisu a hlasy z nich zapíšete.'],
         ['new', 'Než smažeme web zdarma, na který se dlouho nikdo nepřihlásil, dáme vědět všem jeho správcům. Poprvé 60 dní předem.'],
