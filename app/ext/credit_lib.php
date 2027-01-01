@@ -541,3 +541,9 @@ function credit_price_list(): array
         'h' => dopis_price_h('obyc'), 'unit' => 'za obyčejný dopis s jedním listem, z kreditu', 'credit' => true];
     return $rows;
 }
+
+/** Kdo pohyb udělal, pro výpis na webu: lidé z webu jménem, zásah z konzole (zapisuje se e-mailem) jako provozovatel služby. */
+function credit_who(string $by): string
+{
+    return str_contains($by, '@') && !val('SELECT COUNT(*) FROM users WHERE email = ?', [$by]) ? 'provozovatel služby' : $by;
+}

@@ -63,7 +63,7 @@ $iban = cz_iban(pset('account'));
       <?php foreach ($rows as $r): ?><tr>
         <td data-label="Kdy"><?= e(cz_date(substr($r['at'], 0, 10))) ?> <small class="muted"><?= e(substr($r['at'], 11, 5)) ?></small></td>
         <td data-label="Co"><?= e(CREDIT_KINDS[$r['kind']] ?? $r['kind']) ?><?= (int) $r['qty'] && in_array($r['kind'], CREDIT_SERVICES, true) && !in_array($r['kind'], ['ai', 'katastr'], true) ? ' · ' . (int) $r['qty'] . ' ks' : '' ?><?= $r['note'] !== '' ? '<br><small class="muted">' . e($r['note']) . '</small>' : '' ?></td>
-        <td data-label="Kdo"><?= $r['by_whom'] !== '' ? e($r['by_whom']) : '<span class="muted">—</span>' ?></td>
+        <td data-label="Kdo"><?= $r['by_whom'] !== '' ? e(credit_who((string) $r['by_whom'])) : '<span class="muted">—</span>' ?></td>
         <td data-label="Částka"><?= (int) $r['delta_h'] > 0 ? '+' : '' ?><?= e((int) $r['delta_h'] === 0 ? 'v ceně edice' : credit_money((int) $r['delta_h'])) ?></td></tr><?php endforeach ?>
     </tbody></table>
     <p class="hint">Posledních 50 pohybů.<?= bez_dph(' Částky jsou bez DPH.') ?><?php if (!obor_live()): ?> Použití AI, která kredit nečerpala (měsíční doporučení autopilota, dříve zaplacená použití), najdete ve <a href="<?= url('/admin/ai-spotreba') ?>">Spotřebě AI</a>.<?php endif ?></p>

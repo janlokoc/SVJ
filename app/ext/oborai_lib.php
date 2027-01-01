@@ -42,7 +42,8 @@ function obor_ai_task(string $kind, string $task): ?string
         'draft' => 'Z poznámek níže napiš oznámení vedení pro členy.',
         'minutes' => 'Z poznámek nebo přepisu z ' . $meeting . ' níže napiš část zápisu „Průběh jednání“. Je to záznam, ne oznámení: piš ve třetí osobě, minulým časem a věcně. '
             . 'Postupuj podle pořadu jednání z kontextu, každý bod začni jeho názvem na samostatném řádku. Shrň, co zaznělo, kdo co navrhl (jména jen tak, jak jsou v poznámkách), kdo schůzi zahájil a předsedal jí a koho zvolila. '
-            . 'Přijatá usnesení napiš přesně a s výsledkem hlasování, pokud v poznámkách je. Neposuzuj, jestli počet hlasů stačil. Co v poznámkách není, nedoplňuj; nejasné místo označ [ověřit: …].',
+            . 'Přijatá usnesení napiš přesně a s výsledkem hlasování, pokud v poznámkách je. Neposuzuj, jestli počet hlasů stačil. Co v poznámkách není, nedoplňuj a neptej se na to. Částky bez měny jsou v Kč. K bodu bez poznámek napiš jen „Bez připomínek.“, k závěru jednu větu. '
+            . 'Značku [ověřit: …] použij nejvýš dvakrát, a jen když si poznámky odporují nebo není jasné, co se schválilo. Nepoužívej hvězdičky ani jiné formátování, text jde do PDF.',
         'program' => 'Z textu níže udělej pořad jednání ' . $meeting . '. Každý bod na samostatný řádek s číslem („1. “). Zahájení a zjištění přítomných dej na začátek, různé a závěr na konec, jinak pořadí neměň. '
             . 'U bodu, o kterém se hlasuje, stručně napiš, co se schvaluje. Oprav pravopis. Nepřidávej věcné body, částky ani jména, které v textu nejsou. Datum ani místo nepiš, web je ukazuje zvlášť.',
         'rationale' => 'Členové budou o věci z kontextu rozhodovat mimo schůzi. Napiš jim vysvětlení: proč se rozhoduje, co návrh obnáší a co se stane, když projde a když neprojde. Vycházej jen z poznámek níže a z kontextu. O tom, jak se hlasy počítají, nepiš, web to uvádí zvlášť.',
@@ -58,9 +59,9 @@ function obor_ai_letter_system(string $kind): string
 }
 function obor_ai_letter_extra(string $kind): string
 {
-    return ' Když je dokument smlouva, do summary napiš strany, předmět, cenu a kdy se platí, dobu trvání a výpověď'
+    return ' Piš úsporně: každá položka nejvýš jedna věta, citace nejvýš 25 slov. Když je dokument smlouva, do summary napiš nejvýš šesti krátkými větami strany, předmět, cenu a kdy se platí, dobu trvání a výpověď'
         . ['honebni' => '; u smlouvy o nájmu honitby také výměru honitby, nájemné a kdo hradí škody způsobené zvěří', 'zahradky' => '; u pachtovní smlouvy také výměru, pachtovné, jeho zvyšování a co se stane s chatkami a porosty na konci', 'spolek' => ''][$kind]
-        . '. Do deadlines dej konec smlouvy, poslední den pro výpověď nebo prodloužení a nejbližší platbu, ale jen když je ve smlouvě konkrétní datum.';
+        . '. Do deadlines dej nejvýš čtyři termíny: konec smlouvy, poslední den pro výpověď nebo prodloužení a nejbližší platbu, ale jen když je ve smlouvě konkrétní datum.';
 }
 
 /** Zapnutá AI na webu oboru (vypínač v Nastavení webu, výchozí zapnuto; bez kreditu se jen nabízí). */
@@ -226,7 +227,7 @@ function obor_minutes_text(string $kind, array $meeting, array $in): string
     return $row('Konání', cz_date($ev['event_date'], true) . ($ev['event_time'] !== '' ? ' v ' . $ev['event_time'] : '') . ($ev['place'] !== '' ? ', ' . $ev['place'] : ''))
         . $row('Svolal(a)', $in['convened']) . $row('Zahájil(a)', $in['opened']) . $row('Předsedal(a)', $in['chaired']) . $row('Zapsal(a)', $in['written'])
         . $row('Přítomné hlasy', $in['present'] !== '' ? $in['present'] . ' z ' . $meeting['total'] : '')
-        . ($ev['program'] !== '' ? "\nPořad jednání\n" . $ev['program'] . "\n" : '') . "\nPrůběh jednání a usnesení\n" . trim($in['body']) . "\n\nZápis vyhotoven " . cz_date(date('Y-m-d')) . '.';
+        . ($ev['program'] !== '' ? "\nPořad jednání\n" . $ev['program'] . "\n" : '') . "\nPrůběh jednání a usnesení\n" . trim(str_replace('**', '', $in['body'])) . "\n\nZápis vyhotoven " . cz_date(date('Y-m-d')) . '.';
 }
 
 /** Stránka Ochrana osobních údajů skutečného webu oboru: výchozí text (PRIVACY_DEFAULT) mluví o domě a obyvatelích. */
