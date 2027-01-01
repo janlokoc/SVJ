@@ -408,6 +408,31 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       for (const id of [id1, id2, id3]) { run('DELETE FROM documents WHERE id = ' + id); run('DELETE FROM doc_scans WHERE document_id = ' + id); } if (aiCfg) cfg.ai = aiCfg; writeConfig();
     };
 
+    // ---------- Sdílení elektřiny ----------
+    // Samostatná funkce (OVERIT_ONLY=sdileni-elektriny); data o sdílení na konci smaže.
+    const overitSdileni = async () => {
+      begin('sdileni-elektriny', 'Běh zkouší nahrání na smyšleném souboru, který jsme sestavili podle veřejných popisů. Skutečný soubor z portálu EDC jsme neměli, jeho podoba proto ověřená není. Kroky v portálu EDC vycházejí z jeho uživatelského manuálu ze září 2026, běh je nezkouší.');
+      const go = (sel) => Promise.all([admin.waitForNavigation(), admin.click(sel)]); const fl = async () => (await admin.locator('.flash').allTextContents()).join(' ').replace(/\s+/g, ' ');
+      const now = new Date(); const y = now.getMonth() ? now.getFullYear() : now.getFullYear() - 1, m = now.getMonth() || 12; const ym = `${y}-${String(m).padStart(2, '0')}`; const dni = new Date(y, m, 0).getDate();
+      const V = '859182400900000801', O = ['859182400900000811', '859182400900000812', '859182400900000813']; const cz = (v) => v.toFixed(2).replace('.', ',');
+      const csv = (chyba = 1) => { const r = ['Datum;Cas od;Cas do;' + [[V, 'D'], ...O.map((x) => [x, 'O'])].map(([e, k]) => `IN-${e}-${k};OUT-${e}-${k}`).join(';')];
+        for (let d = 1; d <= dni; d++) for (let q = 0; q < 96; q++) { const t = (n) => `${String(Math.floor(n / 4) % 24).padStart(2, '0')}:${String((n % 4) * 15).padStart(2, '0')}`; const s = q > 36 && q < 60 ? [.1, .05, .08] : [0, 0, 0]; const c = s.reduce((a, x) => a + x, 0);
+          r.push([`${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y}`, t(q), t(q + 1), cz(c * chyba * 1.2), cz(c * chyba * .2), ...s.flatMap((x) => [cz(-.15), cz(-.15 + x)])].join(';')); } return { name: 'sdileni.csv', mimeType: 'text/csv', buffer: Buffer.from('\uFEFF' + r.join('\r\n')) }; };
+      const nahraj = async (f) => { await admin.goto(T + '/admin/odecty/sdileni'); await admin.setInputFiles('#nahrat input[type=file]', f); await go('#nahrat button'); return fl(); };
+      await admin.goto(T + '/admin/odecty'); check(await admin.isVisible('.page-head a[href$="/admin/odecty/sdileni"]'), 'odkaz z odečtů');
+      let z = await nahraj({ name: 'platby.csv', mimeType: 'text/csv', buffer: Buffer.from('Datum;Platba\n01.01.2026;500') }); check(z.includes('nenašli sloupce'), 'cizí soubor odmítne: ' + z);
+      z = await nahraj(csv(3)); check(z.includes('Uloženo') && z.includes('Obyvatelům zatím neukazujeme') && z.includes('přiřaďte'), 'součty nesedí, web je neukáže: ' + z);
+      z = await nahraj(csv()); check(z.includes('Uloženo') && !z.includes('neukazujeme'), 'opravený soubor sedí: ' + z);
+      const unit = sql("SELECT uu.unit_id FROM user_units uu JOIN users u ON u.id = uu.user_id WHERE u.role = 'admin' LIMIT 1") || sql('SELECT MIN(id) FROM units'); const dalsi = sql(`SELECT MIN(id) FROM units WHERE id <> ${unit}`);
+      const pridal = +sql(`SELECT COUNT(*) FROM user_units WHERE unit_id = ${unit} AND user_id = (SELECT MIN(id) FROM users WHERE role = 'admin')`) === 0; if (pridal) run(`INSERT INTO user_units (user_id, unit_id) VALUES ((SELECT MIN(id) FROM users WHERE role = 'admin'), ${unit})`);
+      await admin.goto(T + '/admin/odecty/sdileni'); await admin.selectOption(`[name="unit[${O[0]}]"]`, unit); await admin.selectOption(`[name="unit[${O[1]}]"]`, dalsi); await admin.selectOption(`[name="unit[${O[2]}]"]`, '0'); await admin.fill('[name=price]', '5,20');
+      await shot(admin.locator('#mista'), 'sdileni-1-mista.jpg', 700); await go('#mista button[type=submit]'); check((await fl()).includes('Uloženo'), 'byty uložené');
+      check((await text(admin)).includes('součty sedí') && (await text(admin)).includes('Společné prostory'), 'měsíc sedí a byty mají čísla'); await shot(admin.locator('section[aria-labelledby=byty]'), 'sdileni-2-byty.jpg', 700);
+      const ceka = (.1 * 23 * dni).toFixed(1).replace('.', ','); await admin.goto(T + '/odecty'); const byt = (await text(admin, '#elektrina')).replace(/\s/g, ' '); check(byt.includes(ceka + ' kWh') && byt.includes('Odhad úspory'), `obyvatel vidí ${ceka} kWh: ` + byt.slice(0, 200));
+      step('Cizí soubor web odmítl. Soubor, kde součty nesedí, uložil, ale obyvatelům ho neukázal. Po nahrání správného souboru se místa přiřadila k bytům a obyvatel uviděl svůj podíl s odhadem úspory.');
+      for (const t of ['sdi_eans', 'sdi_months', 'sdi_ok']) run('DELETE FROM ' + t); run("DELETE FROM settings WHERE key = 'sdi_price'"); if (pridal) run(`DELETE FROM user_units WHERE unit_id = ${unit} AND user_id = (SELECT MIN(id) FROM users WHERE role = 'admin')`);
+    };
+
     // ---------- Velká oprava ----------
     // Samostatná funkce (OVERIT_ONLY=velka-oprava); založenou opravu, shromáždění a aktualitu na konci smaže.
     const overitOpravu = async () => {
@@ -850,7 +875,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     // OVERIT_ONLY=slug[,slug]: jen vybrané samostatné části (rychlé opakované ověření); jinak celý běh.
     celyBeh: {
     if (ONLY.length) {
-      const SEKCE = { 'uvod-kolaz': natocitKolaz, 'ucet-ucetni': overitUcetni, 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'hledani-ve-skenech': overitSkeny, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
+      const SEKCE = { 'uvod-kolaz': natocitKolaz, 'ucet-ucetni': overitUcetni, 'uredni-posta': overitPostu, 'papiry-domu': overitPapiry, 'hledani-ve-skenech': overitSkeny, 'sdileni-elektriny': overitSdileni, 'upozorneni-do-telefonu': overitUpozorneni, 'vypocet-vyuctovani': overitVypocet, 'velka-oprava': overitOpravu, 'dopisy-postou': overitDopisy, 'ucetni-denik': overitDenik, 'hlasovani-v-zastoupeni': overitZastoupeni, 'import-z-katastru': overitJednotky };
       for (const slug of ONLY) { if (!SEKCE[slug]) throw new Error('OVERIT_ONLY: neznámá samostatná část ' + slug + ' (umí: ' + Object.keys(SEKCE).join(', ') + ')'); await SEKCE[slug](); }
       break celyBeh;
     }
@@ -2102,6 +2127,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
     await overitVypocet();
     await overitPapiry();
     await overitSkeny();
+    await overitSdileni();
     await overitPostu();
     await overitOpravu();
     await overitDopisy();

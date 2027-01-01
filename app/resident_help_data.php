@@ -19,7 +19,7 @@ return [
     '/shromazdeni' => ['Shromáždění vlastníků: program a podklady, potvrďte účast nebo plnou moc předem. Na shromáždění můžete hlasovat mobilem (řekněte to u prezence), po něm tu najdete výsledky a zápis.', []],
     '/terminy' => ['Brigády, odečty, odstávky a další akce v domě; termín si přidáte do kalendáře v telefonu. Shromáždění mají vlastní stránku Shromáždění.', []],
     '/zpravy' => ['Zprávy mezi sousedy a s výborem – vidí je jen účastníci konverzace.', []],
-    '/odecty' => ['Stavy měřidel a měsíční spotřeba tepla a vody Vaší jednotky. Při neobvykle vysoké spotřebě (možný únik vody) dostane vlastník e-mail.', []],
+    '/odecty' => ['Stavy měřidel a měsíční spotřeba tepla a vody Vaší jednotky. Při neobvykle vysoké spotřebě (možný únik vody) dostane vlastník e-mail. Když dům sdílí elektřinu ze střechy, je tu i Váš podíl.', []],
     '/rezervace' => ['Rezervace společných prostor (sušárna, společenská místnost, parkování). Vidíte, kdy je volno, a rezervaci můžete zrušit.', []],
     '/zadosti' => ['Žádost výboru: změna telefonu, doručovací adresy, počtu osob, podnájem nebo účet pro přeplatek. Uvidíte, v jakém je stavu; po schválení se změna zapíše sama.', []],
     '/vyuctovani' => ['Vyúčtování služeb Vaší jednotky. Potvrďte převzetí; námitku podáte přímo tady, ve lhůtě uvedené u vyúčtování.', []],

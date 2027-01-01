@@ -12,6 +12,11 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.01.5', 'date' => '2027-01-01', 'title' => 'Sdílení elektřiny ze střechy', 'image' => ['help/sdileni-2-byty.jpg', 'Přehled za měsíc: kolik elektřiny ze střechy dostal který byt.'], 'items' => [
+        ['new', 'Sdílíte elektřinu ze solárních panelů? Nahrajte soubor z portálu EDC a každý byt uvidí, kolik jí dostal a kolik asi ušetřil.'],
+        ['new', 'Web zkontroluje, že součty sedí. Dokud nesedí, obyvatelé čísla nevidí.'],
+        ['new', 'Čtení souboru jsme zatím nezkoušeli na skutečných datech. Kdyby Váš soubor nešel nahrát, napište nám a doplníme ho.'],
+    ]],
     ['version' => '2027.01.01.2', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
