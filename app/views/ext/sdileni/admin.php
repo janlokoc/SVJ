@@ -13,7 +13,7 @@ $name = fn(int $id) => $id === SDI_COMMON ? 'Společné prostory' : ($units[$id]
     <h2>Nahrát data z portálu EDC</h2>
     <?= csrf_field() ?>
     <p>V <a href="https://www.edc-cr.cz/portal/" target="_blank" rel="noopener">portálu EDC</a> otevřete Správa dat → Zobrazení a export dat, zvolte svou skupinu sdílení a celý měsíc a klepněte na Export.</p>
-    <label>Soubor CSV <input type="file" name="soubor" accept=".csv,text/csv" required></label>
+    <label>Soubor CSV <input type="file" name="soubor" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain" required></label>
     <button class="btn" type="submit">Nahrát</button>
     <p class="hint">Čtení jsme připravili podle veřejných popisů, na skutečném souboru z portálu ho zatím nikdo nezkoušel. Když ho web nepřečte, řekne to a nic neuloží. Čtvrthodinová data neukládáme, jen součet za měsíc.</p>
   </form>
