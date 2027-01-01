@@ -111,6 +111,23 @@ final class SkenZranitelnostiTest extends TestCase
         }
     }
 
+    /** Zápis platí pro jeden výskyt: přibude-li v běhu další skrytí hodnoty, musí ho někdo posoudit hned, ne až po hlášení z produkce. */
+    public function testEveryMaskInWorkflowsIsReviewed(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $files = glob($root . '/.github/workflows/*.yml') ?: [];
+        if (!$files) {
+            $this->markTestSkipped('.github se na web nenahrává');
+        }
+        $reviewed = require $root . '/tools/sken/posouzeno.php';
+        foreach ($files as $f) {
+            $path = '.github/workflows/' . basename($f);
+            $lines = array_filter(array_map('trim', file($f)), fn($l) => str_starts_with($l, 'echo "::add-mask::'));
+            $entries = array_filter($reviewed, fn($a) => $a['rule'] === 'unsafe-add-mask-workflow-command' && $a['path'] === $path);
+            $this->assertCount(count($lines), $entries, $path);
+        }
+    }
+
     public function testLibraries(): void
     {
         $packages = sken_packages(dirname(__DIR__, 2));
