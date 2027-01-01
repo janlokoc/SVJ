@@ -118,10 +118,6 @@ function seed_demo(PDO $pdo, string $uploads): void
     }
     $poll = $ins('polls', ['title' => 'Výměna vstupních dveří a nové schránky', 'body' => 'Hlasování mimo zasedání (per rollam). Podklady a nabídky dodavatelů jsou v dokumentech.', 'opens_at' => $day(-7), 'closes_at' => $day(60),
         'threshold' => 50, 'online' => 1, 'published' => 1, 'created_by' => $uid[0]]);
-    if (function_exists('rollam_ready')) {   // hlasovat přes web jde jen s článkem stanov
-        rollam_ready($pdo);
-        $ins('rollam_polls', ['poll_id' => $poll, 'verify' => 'email', 'statutes_ref' => 'čl. 9', 'statutes_by' => 'Jana Výborová', 'statutes_at' => $at(-7)]);
-    }
     $q1 = $ins('poll_items', ['poll_id' => $poll, 'question' => 'Souhlasíte s výměnou vstupních dveří v obou vchodech za cenu do 280 000 Kč?', 'sort' => 1]);
     $q2 = $ins('poll_items', ['poll_id' => $poll, 'question' => 'Souhlasíte s pořízením nových poštovních schránek?', 'sort' => 2]);
     foreach ([[0, 0, 'yes', 'yes'], [1, 1, 'yes', 'no'], [3, 4, 'yes', 'yes'], [5, 6, 'no', 'abstain'], [6, 7, 'yes', 'yes']] as [$j, $u, $c1, $c2]) {
@@ -229,6 +225,11 @@ function seed_demo_more(PDO $pdo): void
         ['Správa domů Jih s.r.o.', 'Účetnictví a správa', '777 100 206', 'sprava@sprava-jih.example.cz', 'Vede účetnictví, předpisy záloh a roční vyúčtování.'],
     ] as [$name, $field, $phone, $email, $note]) {
         $sup[] = $ins('suppliers', ['name' => $name, 'field' => $field, 'phone' => $phone, 'email' => $email, 'note' => $note]);
+    }
+    if (function_exists('rollam_ready')) {   // hlasovat přes web jde jen s článkem stanov; až tady, protože založení tabulky v MySQL ukončí transakci základních dat
+        rollam_ready($pdo);
+        $poll = (int) $pdo->query("SELECT MIN(id) FROM polls WHERE online = 1")->fetchColumn();
+        $ins('rollam_polls', ['poll_id' => $poll, 'verify' => 'email', 'statutes_ref' => 'čl. 9', 'statutes_by' => 'Jana Výborová', 'statutes_at' => $at(-7)]);
     }
     if (function_exists('suprate_ready')) {
         // Hodnocení vlastních dodavatelů (návrh #16); ukázka na platformu nesdílí.
