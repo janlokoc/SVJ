@@ -142,7 +142,7 @@ function demo_tour_go(string $what): string
 
 // ---------- Ze vzoru dokumentu rovnou tam, kde s ním web pracuje (/vstup?vzor=…) ----------
 
-/** Vzor z /vzory => [pohled, cesta; %d = id, které najde demo_vzor_target()]. Přání provozovatele 1. 1. 2027: ne na začátek průvodce shromážděním. */
+/** Vzor z /vzory => [pohled, cesta; %d = id, které najde demo_vzor_target()]. Ne na začátek průvodce shromážděním. */
 const DEMO_VZORY = [
     'pozvanka-na-shromazdeni' => ['admin', '/admin/shromazdeni/%d/svolat/4'],
     'plna-moc-na-shromazdeni' => ['owner', '/terminy/%d/plna-moc?jednotka=%d'],
