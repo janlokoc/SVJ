@@ -60,6 +60,7 @@ final class OborAiTest extends TestCase
         $this->assertStringContainsString('honební starosta', obor_ai_system('honebni'));
         $this->assertStringContainsString('nájemné', obor_ai_letter_extra('honebni'));
         $this->assertStringContainsString('pachtovné', obor_ai_letter_extra('zahradky'));
+        $this->assertStringContainsString('opiš doslova', obor_ai_letter_extra('spolek'), 'převyprávěná podmínka prodloužení měla na zkoušce 1. 1. 2027 obrácený smysl');
     }
 
     /** Seznam členů: z odpovědi AI jsou jen řádky do formuláře, které web zkontroluje; nic se neuloží. */
