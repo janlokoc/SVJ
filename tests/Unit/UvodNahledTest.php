@@ -161,7 +161,7 @@ final class UvodNahledTest extends TestCase
         $block = substr($index, strpos($index, "isset(\$_GET['dum'])"), 400);
         $this->assertStringContainsString('ares_rate_ok()', $block);
         $this->assertStringContainsString("redirect('/vstup')", $block, 'IČO nezůstane v adrese');
-        $this->assertSame(4, substr_count($index, 'demo_session_keep()'));
+        $this->assertSame(5, substr_count($index, 'demo_session_keep()'));
         $this->assertStringContainsString('smyšlené', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/layout.php'));
     }
 

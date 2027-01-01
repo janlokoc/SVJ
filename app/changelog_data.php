@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.01.7', 'date' => '2027-01-01', 'title' => 'Vzory vedou v ukázce na správné místo', 'items' => [
+        ['fix', 'Tlačítko „Vyzkoušet v ukázce“ u vzoru dokumentu otevře rovnou místo, kde s ním web pracuje. Dosud vždy začínalo svoláním shromáždění.'],
+        ['fix', 'Plná moc k tisku se na telefonu vejde na šířku obrazovky.'],
+    ]],
     ['version' => '2027.01.01.6', 'date' => '2027-01-01', 'title' => 'AI pro honební společenstva, zahrádkáře a spolky', 'image' => ['novinky/ai-spolky.jpg', 'Pachtovní smlouva: shrnutí od AI a termín placení, který web pohlídá.'], 'items' => [
         ['new', 'Seznam členů přepíše AI z fotky, PDF nebo tabulky. Vy ho zkontrolujete a uložíte.'],
         ['new', 'Z poznámek ze schůze připraví zápis v PDF k podpisu.'],

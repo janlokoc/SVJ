@@ -120,6 +120,37 @@ final class UkazkaPruvodceTest extends TestCase
         $this->assertStringStartsWith('/admin/shromazdeni/', $this->request('/shromazdeni/999999?ukazka=1')[1], 'starý odkaz vede na správnou stránku');
     }
 
+    /** „Vyzkoušet v ukázce“ u vzoru otevřel vždy začátek průvodce shromážděním (hlášení provozovatele 1. 1. 2027). */
+    public function testTemplateOpensPlaceWhereWebWorksWithIt(): void
+    {
+        $this->assertSame([], array_diff(array_keys(VZORY_WORD), array_keys(DEMO_VZORY)), 'každý vzor má v ukázce své místo');
+        $seen = [];
+        foreach ([
+            'pozvanka-na-shromazdeni' => ['~^/admin/shromazdeni/\d+/svolat/4$~', 'Text pozvánky'],
+            'plna-moc-na-shromazdeni' => ['~^/terminy/\d+/plna-moc\?jednotka=\d+$~', 'zmocňuji'],
+            'prezencni-listina' => ['~^/admin/terminy/\d+/prezence$~', 'Prezenční listina'],
+            'zapis-ze-shromazdeni' => ['~^/admin/terminy/\d+/zapis$~', 'Zápis ze shromáždění'],
+            'hlasovaci-listek-per-rollam' => ['~^/admin/hlasovani/\d+/vysledky$~', 'Hlasovací lístky k tisku'],
+            'upominka-dluznikovi' => ['~^/admin/platby/vymahani/\d+$~', 'Připravit výzvu před podáním návrhu'],
+            'predavaci-protokol-vyboru' => ['~^/admin/predani\?protokol$~', 'Vydané klíče a čipy'],
+            'oznameni-o-spotrebe' => ['~^/odecty$~', 'Spotřeba po měsících'],
+        ] as $slug => [$path, $text]) {
+            $this->cookies = [];
+            $this->request('/vstup?jako=vybor');   // kdo měl rozběhnutého průvodce, toho vzor z něj vyvede
+            $to = (string) $this->request('/vstup?vzor=' . $slug)[1];
+            $this->assertMatchesRegularExpression($path, $to, $slug);
+            [$code, , $html] = $this->request($to);
+            $this->assertSame(200, $code, $slug);
+            $this->assertStringContainsString($text, $html, $slug);
+            $this->assertStringNotContainsString('Zpět ke kroku', $html, "$slug: pruh průvodce");
+            $seen[] = $to;
+        }
+        $this->assertCount(count(DEMO_VZORY), array_unique($seen));
+        $this->cookies = [];
+        $this->assertStringContainsString('.print-doc p, .print-doc .sign-row { overflow-wrap: anywhere; }', (string) file_get_contents(dirname(__DIR__, 2) . '/assets/style.css'), 'plná moc na telefonu nepřetéká');
+        $this->assertSame(200, $this->request('/vstup?vzor=https://example.invalid')[0], 'neznámý vzor ukáže výběr role');
+    }
+
     /** @return array<string, int> */
     private function demoCounts(): array
     {
