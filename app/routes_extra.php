@@ -385,6 +385,9 @@ $pollForm = function (int $id = 0) {
         : poll_defaults();   // lhůta 15 dní a většina všech hlasů podle zákona (§ 1211, § 1214)
     $itemsText = $id ? implode("\n", array_column(all('SELECT question FROM poll_items WHERE poll_id = ? ORDER BY sort, id', [$id]), 'question')) : '';
     $hasVotes = $id && (int) val('SELECT COUNT(*) FROM poll_votes v JOIN poll_items i ON i.id = v.item_id WHERE i.poll_id = ?', [$id]) > 0;
+    if (!$id && function_exists('rollam_last_statutes_ref') && rollam_last_statutes_ref() !== '') {
+        $poll['online'] = 1;   // dům už dřív potvrdil, že stanovy hlasování přes web dovolují
+    }
     // Po neusnášeníschopném shromáždění: hlasování mimo zasedání o týchž záležitostech, předvyplněné z programu (návrh 33).
     if (!$id && $GLOBALS['METHOD'] === 'GET' && ($fromEv = (int) ($_GET['ze-shromazdeni'] ?? 0)) && function_exists('assembly_rollam_prefill')
         && ($srcEv = one('SELECT * FROM events WHERE id = ?', [$fromEv])) && assembly_is($srcEv)) {
@@ -425,6 +428,9 @@ $pollForm = function (int $id = 0) {
         }
         if ($repair && ($unfilled = opr_poll_unfilled($poll['title'], $poll['body'], ...$questions)) !== '') {
             $errors[] = $unfilled;
+        }
+        if (function_exists('rollam_statutes_errors')) {   // hlasovat přes web jen se souhlasem stanov
+            array_push($errors, ...rollam_statutes_errors($id, (bool) $poll['online'], $hasVotes, $_POST));
         }
         if ($poll['event_id'] && !val('SELECT 1 FROM events WHERE id = ?', [$poll['event_id']])) {
             $poll['event_id'] = null;

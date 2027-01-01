@@ -36,15 +36,22 @@ function rollam_ready(?PDO $pdo = null): void
     $done[$key] = true;
     $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
     $exists = db_has_table($pdo, 'rollam_records');
+    $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     if ($exists) {
+        // 1/2027: potvrzení, že stanovy hlasování přes web dovolují (článek, kdo a kdy potvrdil).
+        $cols = db_columns($pdo, 'rollam_polls');
+        foreach (['statutes_ref' => 200, 'statutes_by' => 191, 'statutes_at' => 19] as $col => $len) {
+            if ($cols && !in_array($col, $cols, true)) {
+                $pdo->exec("ALTER TABLE rollam_polls ADD COLUMN $col {$s($len)}");
+            }
+        }
         return;
     }
-    $s = fn(int $n) => $mysql ? "VARCHAR($n) NOT NULL DEFAULT ''" : "TEXT NOT NULL DEFAULT ''";
     $text = $mysql ? 'TEXT NULL' : "TEXT NOT NULL DEFAULT ''";
     $int = $mysql ? 'INT' : 'INTEGER';
     $pk = $mysql ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
     $tail = $mysql ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci' : '';
-    $pdo->exec("CREATE TABLE rollam_polls (poll_id $int NOT NULL PRIMARY KEY, verify {$s(10)})$tail");
+    $pdo->exec("CREATE TABLE rollam_polls (poll_id $int NOT NULL PRIMARY KEY, verify {$s(10)}, statutes_ref {$s(200)}, statutes_by {$s(191)}, statutes_at {$s(19)})$tail");
     $pdo->exec("CREATE TABLE rollam_records (id $pk, poll_id $int NOT NULL, unit_id $int NOT NULL, user_id $int NOT NULL DEFAULT 0, voter_name {$s(191)},"
         . " choices $text, method {$s(10)}, verified {$s(255)}, ip {$s(45)}, ua {$s(255)}, entered_by $int NOT NULL DEFAULT 0, entered_name {$s(191)},"
         . " signed_on {$s(10)}, received_on {$s(10)}, scan_file {$s(64)}, scan_name {$s(255)}, note {$s(255)}, at {$s(19)}, hash {$s(64)})$tail");
@@ -86,9 +93,56 @@ function rollam_set_method(int $pollId, string $method): ?string
     q('INSERT INTO rollam_polls (poll_id, verify) VALUES (?,?) ON CONFLICT(poll_id) DO UPDATE SET verify = excluded.verify', [$pollId, isset(ROLLAM_VERIFY[$method]) ? $method : 'none']);
     return null;
 }
-/** Háček z formuláře hlasování (app/routes_extra.php, po uložení): uloží volbu „Ověření hlasu“; nedostupnou volbu ohlásí místo běžné zprávy. */
+/** Potvrzení, že stanovy hlasování přes web dovolují: ['ref' => článek, 'by' => kdo, 'at' => kdy]; 'at' je prázdné, dokud ho výbor nepotvrdil. */
+function rollam_statutes(int $pollId): array
+{
+    rollam_ready();
+    $r = one('SELECT statutes_ref, statutes_by, statutes_at FROM rollam_polls WHERE poll_id = ?', [$pollId]);
+    return ['ref' => (string) ($r['statutes_ref'] ?? ''), 'by' => (string) ($r['statutes_by'] ?? ''), 'at' => (string) ($r['statutes_at'] ?? '')];
+}
+/** Článek stanov z posledního potvrzeného hlasování – předvyplní se u dalšího ('' = dům ho ještě nepotvrdil). */
+function rollam_last_statutes_ref(): string
+{
+    rollam_ready();
+    return (string) val("SELECT statutes_ref FROM rollam_polls WHERE statutes_at <> '' ORDER BY poll_id DESC LIMIT 1");
+}
+/**
+ * Hlasovat přes web jde jen se souhlasem stanov (rozhodnutí provozovatele 1. 1. 2027; § 1212 o. z. chce vlastnoruční podpis).
+ * Vrací chyby formuláře. Hlasování, které přes web běželo už dřív a má odevzdané hlasy, jde upravit i bez potvrzení.
+ */
+function rollam_statutes_errors(int $pollId, bool $online, bool $hasVotes, array $in): array
+{
+    if (!$online || ($pollId && $hasVotes && (int) val('SELECT online FROM polls WHERE id = ?', [$pollId]) === 1 && rollam_statutes($pollId)['at'] === '')) {
+        return [];
+    }
+    $errors = [];
+    if (empty($in['rollam_statutes'])) {
+        $errors[] = 'Přes web jde hlasovat, jen když to dovolují Vaše stanovy. Potvrďte to zaškrtnutím, nebo hlasování přes web vypněte a sbírejte podepsané lístky.';
+    }
+    if (trim((string) ($in['rollam_statutes_ref'] ?? '')) === '') {
+        $errors[] = 'Doplňte článek stanov, který hlasování přes web dovoluje (např. „čl. 9 odst. 3“). Uvede se v protokolu.';
+    }
+    return $errors;
+}
+/** Uloží potvrzení stanov z formuláře; kdo a kdy potvrdil, zůstává z prvního potvrzení, dokud se článek nezmění. */
+function rollam_save_statutes(int $pollId, array $in, string $by): void
+{
+    rollam_ready();
+    $ref = mb_substr(trim((string) ($in['rollam_statutes_ref'] ?? '')), 0, 200);
+    $old = rollam_statutes($pollId);
+    if (empty($in['rollam_statutes']) || $ref === '' || ($old['at'] !== '' && $old['ref'] === $ref)) {
+        return;
+    }
+    q('INSERT INTO rollam_polls (poll_id, verify, statutes_ref, statutes_by, statutes_at) VALUES (?,?,?,?,?)
+        ON CONFLICT(poll_id) DO UPDATE SET statutes_ref = excluded.statutes_ref, statutes_by = excluded.statutes_by, statutes_at = excluded.statutes_at',
+        [$pollId, rollam_method($pollId), $ref, mb_substr($by, 0, 191), date('Y-m-d H:i:s')]);
+}
+/** Háček z formuláře hlasování (app/routes_extra.php, po uložení): uloží potvrzení stanov a volbu „Ověření hlasu“; nedostupnou volbu ohlásí místo běžné zprávy. */
 function rollam_poll_saved(int $pollId): void
 {
+    if (isset($_POST['online'])) {
+        rollam_save_statutes($pollId, $_POST, (string) (user()['name'] ?? ''));
+    }
     if (!isset($_POST['verify'])) {
         return;
     }

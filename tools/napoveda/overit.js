@@ -703,7 +703,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
 
       // Mimo zasedání: vlastník jednotky A/3 zmocní Petra Nováka (A/2).
       await admin.goto(T + '/admin/hlasovani/nove'); await admin.fill('[name=title]', 'Nátěr zábradlí'); await admin.fill('[name=body]', 'Zábradlí na schodišti rezaví.');
-      await admin.fill('[name=items]', 'Shromáždění schvaluje nátěr zábradlí za nejvýše 40 000 Kč z fondu oprav.'); await admin.uncheck('[name=announce]'); await go(admin, 'main form button:has-text("Uložit a spustit hlasování")');
+      await admin.fill('[name=items]', 'Shromáždění schvaluje nátěr zábradlí za nejvýše 40 000 Kč z fondu oprav.'); await admin.uncheck('[name=announce]'); await admin.check('[name=online]'); await admin.check('[name=rollam_statutes]'); await admin.fill('[name=rollam_statutes_ref]', 'čl. 9'); await go(admin, 'main form button:has-text("Uložit a spustit hlasování")');
       const poll = sql("SELECT id FROM polls WHERE title = 'Nátěr zábradlí'"); const P = T + '/hlasovani/' + poll;
       await owner.goto(P); check(!(await text(owner)).includes('v zastoupení'), 'bez plné moci cizí formulář není');
       await t.goto(P); await t.click(`#zmocneni-${a3} summary`); await t.fill(`#zmocneni-${a3} [name=proxy_name]`, 'Petr Novák'); await go(t, `#zmocneni-${a3} button[type=submit]`);
@@ -1859,7 +1859,11 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       step('Pole Ověření hlasu nabízí žádné / kód z e-mailu (výchozí) / kód z SMS; Bank iD bez nastavení u provozovatele web nenabídne.');
       await admin.fill('[name=title]', 'Výměna vchodových dveří'); await admin.fill('[name=body]', 'Dveře ve vchodu A i B dosluhují. Nabídky tří firem jsou v Dokumentech.');
       await admin.fill('[name=items]', 'Shromáždění schvaluje výměnu vchodových dveří za nejvýše 180 000 Kč z fondu oprav.\nShromáždění pověřuje výbor uzavřením smlouvy s vybraným dodavatelem.');
-      check(await admin.isChecked('[name=online]') && (await admin.inputValue('[name=closes_at]')) === plusDays(15), 'výchozí lhůta 15 dní a hlasování přes web');
+      check((await admin.inputValue('[name=closes_at]')) === plusDays(15), 'výchozí lhůta 15 dní');
+      await admin.check('[name=online]'); await admin.click('main form button[type=submit]:has-text("Uložit")');
+      check((await text(admin, 'main')).includes('jen když to dovolují Vaše stanovy') && sql("SELECT COUNT(*) FROM polls WHERE title = 'Výměna vchodových dveří'") === '0', 'bez potvrzení stanov web hlasování přes web nespustí');
+      await admin.check('[name=rollam_statutes]'); await admin.fill('[name=rollam_statutes_ref]', 'čl. 9');
+      step('Hlasování přes web šlo spustit, až když výbor potvrdil, že ho stanovy dovolují, a napsal článek.');
       check((await admin.inputValue('[name=threshold]')) === '50' && (await text(admin, 'main form')).includes('§ 1211 odst. 3'), 'výchozí většina všech hlasů (50 %) s odkazem na zákon');
       check(await admin.isChecked('[name=announce]'), 'Oznámit e-mailem vlastníkům je předem zaškrtnuté');
       const [preview] = await Promise.all([admin.context().waitForEvent('page'), admin.click('main form button:has-text("Náhled pro vlastníka")')]);

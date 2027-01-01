@@ -1681,6 +1681,8 @@ a.dash-tile:hover { border-color: var(--primary); }
 .sms-balance { font-size: 1.6rem; margin: .2rem 0 .6rem; }
 /* ---------- Modul H: shromáždění online a hybridně (app/ext/hybrid_lib.php) ---------- */
 .hybrid-fields { display: grid; gap: .5rem; }
+.rollam-web { display: grid; gap: .8rem; }
+#poll-form:has([name="online"]:not(:checked)) .rollam-web { display: none; }
 .hybrid-remote { display: grid; gap: .6rem; padding: .75rem 1rem; background: var(--surface-2); border-radius: var(--radius); }
 .hybrid-remote[hidden] { display: none; }
 .hybrid-box { margin: 1.25rem 0; }
