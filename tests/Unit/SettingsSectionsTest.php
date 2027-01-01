@@ -134,6 +134,10 @@ final class SettingsSectionsTest extends TestCase
                 if ($k === 'powered_hide' && !(plan_managed() && plan_edition() !== 'free')) {
                     continue;
                 }
+                if ($k === 'site_festive' && !festive_period()) {
+                    $this->assertStringNotContainsString('name="site_festive"', $form, 'vánoční výzdoba se mimo období nenabízí');
+                    continue;
+                }
                 $this->assertStringContainsString('name="' . $k . '"', $form, $k . ' je ve formuláři části ' . $part);
             }
         }
@@ -174,7 +178,8 @@ final class SettingsSectionsTest extends TestCase
             $this->assertSame(array_intersect_key($before, array_flip($others)), self::current($others), 'uložení části ' . $part . ' nezměnilo ostatní');
             foreach ($own as $k) {
                 if (in_array($k, BOOL_SETTINGS, true)) {
-                    $this->assertSame('0', setting($k), $k . ': nezaškrtnuté v ukládané části se vypne');
+                    $keeps = $k === 'site_festive' && !festive_period();   // mimo Vánoce volba ve formuláři není a zůstává uložená
+                    $this->assertSame($keeps ? $before[$k] : '0', setting($k), $k . ': nezaškrtnuté v ukládané části se vypne');
                 }
             }
             self::filled();   // další část zase od plného stavu
@@ -184,11 +189,12 @@ final class SettingsSectionsTest extends TestCase
     public function testCheckboxesAreSavedInTheirOwnPart(): void
     {
         $this->loginAs('admin');
+        $festive = festive_period() ? '1' : '0';   // mimo Vánoce se volba neukládá
         self::set(['site_festive' => '0', 'mail_tracking' => '0', 'invite_enabled' => '0']);
         house_settings_save(['sekce' => 'vzhled', 'site_look' => 'les', 'site_festive' => '1', 'site_lang' => 'cs'], [], 'vzhled');
-        $this->assertSame(['site_festive' => '1', 'mail_tracking' => '0', 'invite_enabled' => '0'], self::current(['site_festive', 'mail_tracking', 'invite_enabled']));
+        $this->assertSame(['site_festive' => $festive, 'mail_tracking' => '0', 'invite_enabled' => '0'], self::current(['site_festive', 'mail_tracking', 'invite_enabled']));
         house_settings_save(['sekce' => 'emaily', 'mail_from' => 'a@b.cz', 'mail_tracking' => 'on'], [], 'emaily');
-        $this->assertSame(['site_festive' => '1', 'mail_tracking' => '1', 'invite_enabled' => '0'], self::current(['site_festive', 'mail_tracking', 'invite_enabled']));
+        $this->assertSame(['site_festive' => $festive, 'mail_tracking' => '1', 'invite_enabled' => '0'], self::current(['site_festive', 'mail_tracking', 'invite_enabled']));
         $this->assertSame('a@b.cz', setting('mail_from'));
     }
 

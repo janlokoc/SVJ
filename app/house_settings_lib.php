@@ -28,7 +28,7 @@ const HOUSE_SETTINGS_PARTS = [
     'udaje' => ['dum', 'Údaje o domě a texty webu', 'Adresa webu a domu, IČ, číslo účtu, úvodní texty a e-mail správce webu.',
         ['site_url', 'intro', 'address', 'ico', 'account', 'forum_note', 'webmaster_email', 'powered_hide']],
     'jednotky' => ['dum', 'Značení jednotek', 'Číslo před označením jednotky a vchody domu.', ['site_unit_prefix', 'site_entrances']],
-    'vzhled' => ['vzhled', 'Vzhled webu', 'Barva webu, logo, vánoční výzdoba a jazyk webu.', ['site_look', 'site_festive', 'site_lang']],
+    'vzhled' => ['vzhled', 'Vzhled webu', 'Barva webu, logo a jazyk webu.', ['site_look', 'site_festive', 'site_lang']],
     'menu' => ['obyvatele', 'Menu – co se na webu zobrazuje', 'Které části webu obyvatelé a výbor uvidí.', []],
     'pozvanky' => ['obyvatele', 'Pozvánky členů domácnosti', 'Kdo smí zvát další členy domácnosti, kolik účtů na jednotku a platnost pozvánky.',
         ['invite_enabled', 'invite_by_tenants', 'invite_kind', 'invite_max', 'invite_days']],
@@ -155,6 +155,9 @@ function house_settings_save(array $post, array $files, ?string $part): array
     }
     $notes = [];
     foreach ($keys as $k) {
+        if ($k === 'site_festive' && !festive_period()) {
+            continue;   // mimo vánoční období volba ve formuláři není: co si výbor nastavil, zůstává na příští Vánoce
+        }
         $v = in_array($k, BOOL_SETTINGS, true) ? (isset($post[$k]) ? '1' : '0') : $p($k);
         if ($k === 'site_look') {
             // Deset barevných variant; edice Zdarma má jen Les (devět dalších je od edice Standard, i na zkoušku).
