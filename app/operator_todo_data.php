@@ -32,7 +32,9 @@ return [
     'zkouska-zaloh' => ['Vyzkoušet zálohu hostingu', 'Hosting zálohuje web každou noc. Než se na jeho zálohy spolehneme, web ověří, že je v nich všechno a že se databáze dají otevřít.', [
         'V klientské sekci hostingu otevřete Domény a hosting, u domény spolecnyweb.cz záložku Zálohy.',
         'Vyberte typ WWW prezentace a poslední zálohu a připojte ji. Zůstane připojená hodinu.',
+        'Ve Webserver → Nastavení PHP u spolecnyweb.cz (ne u stagingu) posuňte omezení open_basedir o úroveň výš. Web jinak složku se zálohou nevidí.',
         'V konzoli otevřete Provoz → Kontrola záloh a klikněte na „Zkontrolovat“.',
+        'Nastavení open_basedir hned vraťte zpět, ať web čte zase jen svou složku.',
         'Když stránka napíše, že je záloha v pořádku, je hotovo.',
     ], '', 'zdarma', '', ''],
     'zalohy-r2' => ['Založit úložiště pro druhou kopii záloh', 'Kopie záloh mimo hosting, v Evropské unii a zdarma do 10 GB. Server ji zašifruje dřív, než ji odešle. Začne se ukládat 30 dní po oznámení domům, úložiště ale můžete vyzkoušet hned.', [

@@ -1,10 +1,15 @@
-<?php /** Kontrola zálohy hostingu. @var ?array $r @var ?array $copy @var bool $copyOn @var string $copyFrom @var bool $copySet @var string $copyProblem */ ?>
+<?php /** Kontrola zálohy hostingu. @var ?array $r @var bool $auto @var ?array $copy @var bool $copyOn @var string $copyFrom @var bool $copySet @var string $copyProblem */ ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Kontrola záloh</h1></header>
   <p class="lead">Hosting každou noc zálohuje web i data domů. Tady ověříte, že se ze zálohy dá obnovit všechno. Živá data se nemění.</p>
-  <?php if ($r && !$r['found']): ?><p class="flash flash-error">Připojenou zálohu web nenašel. Připojte ji podle postupu níže a zkuste to znovu.</p>
+  <?php if ($r && !$r['found'] && !empty($r['blocked'])): ?><p class="flash flash-error">Web nesmí číst složku, kam hosting zálohu připojuje. Povolte mu ji podle kroku 3 níže a klikněte na Zkontrolovat znovu.</p>
+  <?php elseif ($r && !$r['found']): ?><p class="flash flash-error">Připojenou zálohu web nenašel. Připojte ji podle postupu níže a zkuste to znovu.</p>
   <?php elseif ($r): ?>
-  <p class="flash <?= zalohy_ok($r) ? 'flash-ok' : 'flash-error' ?>"><?= zalohy_ok($r) ? 'Záloha je v pořádku, web v ní našel a otevřel všechno.' : 'Záloha není úplná, nebo ji web neověřil celou.' ?></p>
+  <?php if (!empty($r['todo'])): ?><form method="post" action="<?= url('/zalohy') ?>" class="callout"<?= $auto ? ' data-autoread="Kontrola databází, zbývá: ' . count($r['todo']) . '"' : '' ?>><?= csrf_field() ?><input type="hidden" name="co" value="dal">
+    <p><strong>Ověřeno <?= (int) $r['db'] - count($r['todo']) ?> z <?= (int) $r['db'] ?> databází.</strong> Kontrola jde po částech a stránka pokračuje sama.</p>
+    <button class="btn" type="submit">Pokračovat v kontrole</button></form>
+  <?php elseif (zalohy_files_ok($r) && $r['mysql']): ?><p class="flash flash-info">Soubory jsou v záloze všechny. Databáze domů hosting zálohuje zvlášť a ty ověřené nejsou.</p>
+  <?php else: ?><p class="flash <?= zalohy_ok($r) ? 'flash-ok' : 'flash-error' ?>"><?= zalohy_ok($r) ? 'Záloha je v pořádku, web v ní našel a otevřel všechno.' : 'Záloha není úplná, nebo ji web neověřil celou.' ?></p><?php endif ?>
   <table class="table"><tbody>
     <tr><th>Nejnovější soubor v záloze</th><td><?= cz_datetime(date('Y-m-d H:i:s', (int) $r['from'])) ?></td></tr>
     <tr><th>Databáze v pořádku</th><td><?= (int) $r['db_ok'] ?> z <?= (int) $r['db'] ?><?= $r['db_left'] ? ', nestihlo se ' . (int) $r['db_left'] : '' ?></td></tr>
@@ -21,7 +26,9 @@
     <ol>
       <li>V klientské sekci hostingu otevřete Domény a hosting, u domény záložku Zálohy.</li>
       <li>Vyberte typ WWW prezentace a poslední zálohu a připojte ji. Zůstane připojená hodinu.</li>
+      <li>Ve Webserver → Nastavení PHP u domény webu posuňte omezení open_basedir o úroveň výš. Web jinak složku se zálohou nevidí.</li>
       <li>Vraťte se sem a klikněte na Zkontrolovat.</li>
+      <li>Nastavení open_basedir hned vraťte zpět, ať web čte zase jen svou složku.</li>
     </ol>
     <form method="post" action="<?= url('/zalohy') ?>"><?= csrf_field() ?><button class="btn" type="submit">Zkontrolovat</button></form>
   </section>

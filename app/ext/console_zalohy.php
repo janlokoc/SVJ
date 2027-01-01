@@ -11,11 +11,23 @@ if ($PATH === '/zalohy') {
         redirect('/zalohy#kopie');
     }
     if ($METHOD === 'POST') {
-        $r = zalohy_check();
+        $r = zalohy_state();
+        if (post('co') === 'dal') {
+            $r = $r ? zalohy_step($r) : null;
+            if ($r === null) {
+                flash('Záloha už není připojená, nebo na ni web nevidí. Připojte ji a spusťte kontrolu znovu.', 'error');
+                redirect('/zalohy');
+            }
+        } else {
+            $r = zalohy_check();
+        }
         pset_save('zalohy_kontrola', (string) json_encode($r));
-        platform_log('Kontrola zálohy hostingu', !$r['found'] ? 'záloha není připojená' : (zalohy_ok($r) ? 'v pořádku' : 'nalezeny nedostatky'));
+        if (!empty($r['todo'])) {
+            redirect('/zalohy?dal=1');
+        }
+        platform_log('Kontrola zálohy hostingu', !$r['found'] ? (!empty($r['blocked']) ? 'složku se zálohou nesmí číst (open_basedir)' : 'záloha není připojená') : (zalohy_ok($r) ? 'v pořádku' : 'nalezeny nedostatky'));
         redirect('/zalohy');
     }
-    render('ext/zalohy/console', ['title' => 'Kontrola záloh', 'r' => zalohy_state(), 'copy' => kopie_state(), 'copyOn' => kopie_on(), 'copyFrom' => dpaz_from('r2'), 'copySet' => kopie_config() !== null, 'copyProblem' => kopie_problem()]);
+    render('ext/zalohy/console', ['title' => 'Kontrola záloh', 'r' => zalohy_state(), 'auto' => ($_GET['dal'] ?? '') === '1' && (zalohy_state()['at'] ?? 0) > time() - 60, 'copy' => kopie_state(), 'copyOn' => kopie_on(), 'copyFrom' => dpaz_from('r2'), 'copySet' => kopie_config() !== null, 'copyProblem' => kopie_problem()]);
     exit;
 }

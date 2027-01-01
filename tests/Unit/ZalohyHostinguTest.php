@@ -69,6 +69,30 @@ final class ZalohyHostinguTest extends TestCase
         $this->assertSame(!self::isMysql(), zalohy_ok($r), 'databáze MySQL kontrola neověří');
         $this->assertSame([], glob($this->store . '/tmp/kontrola-*'), 'dočasné kopie zmizí');
     }
+    /** Skutečná zkouška 1. 1. 2027: záloha byla připojená, ale hosting pouští PHP jen do složky webu. */
+    public function testHostingMayForbidTheBackupFolder(): void
+    {
+        $space = $this->base;
+        $this->assertTrue(zalohy_blocked($this->store, "$space/www:/home/www/tmp"), 'výchozí nastavení hostingu');
+        $this->assertFalse(zalohy_blocked($this->store, "$space:/home/www/tmp"), 'posunuté o úroveň výš');
+        $this->assertTrue(zalohy_blocked($this->store, $space . '-jiny'), 'podobný název nestačí');
+        $this->assertFalse(zalohy_blocked($this->store, ''), 'bez omezení');
+        $this->assertFalse(zalohy_check($this->store)['blocked']);
+        $at = $this->mount();
+        $code = 'require $argv[1]; $r = zalohy_check($argv[2]); echo json_encode([$r["found"], $r["blocked"] ?? null]);';
+        $run = fn(string $dirs) => (string) exec(PHP_BINARY . ' -d open_basedir=' . escapeshellarg($dirs . ':' . dirname(__DIR__, 2) . ':' . sys_get_temp_dir() . '/php-nic') . ' -r '
+            . escapeshellarg('const BACKUP_SKIP = "~(^|/)([a-z-]*sessions|tmp)(/|$)~"; const ROOT_STORAGE = ""; function db_driver() { return "sqlite"; } ' . $code) . ' ' . escapeshellarg(dirname(__DIR__, 2) . '/app/ext/zalohy_lib.php') . ' ' . escapeshellarg($this->store) . ' 2>&1');
+        $this->assertSame('[false,true]', $run($space . '/www'));
+        $this->assertSame('[true,null]', $run($space));
+        $this->assertDirectoryExists($at);
+    }
+    public function testFilesAreJudgedWithoutMysqlDatabases(): void
+    {
+        $this->mount();
+        $r = ['mysql' => true] + zalohy_check($this->store);
+        $this->assertTrue(zalohy_files_ok($r));
+        $this->assertFalse(zalohy_ok($r), 'bez ověřených databází záloha celá není');
+    }
     public function testBackupMayBeMountedDirectly(): void
     {
         $this->assertSame($this->mount('backups'), zalohy_find($this->store));
@@ -102,6 +126,32 @@ final class ZalohyHostinguTest extends TestCase
         $r = zalohy_check($this->store, 0.0);
         $this->assertSame(2, $r['db_left']);
         $this->assertFalse(zalohy_ok($r));
+    }
+    /** První zkouška v produkci stihla 4 databáze ze 13; zbytek musí dokončit další požadavky. */
+    public function testContinuesUntilAllDatabasesAreChecked(): void
+    {
+        $at = $this->mount();
+        $r = zalohy_check($this->store, 0.0);
+        $this->assertCount(2, $r['todo']);
+        $r = zalohy_step(json_decode((string) json_encode($r), true), $this->store, 0.0);
+        $this->assertSame([1, 1], [$r['db_ok'], $r['db_left']], 'každý krok ověří aspoň jednu');
+        $this->assertFalse(zalohy_ok($r));
+        $r = zalohy_step($r, $this->store, 0.0);
+        $this->assertSame([2, 2, 0, []], [$r['db'], $r['db_ok'], $r['db_left'], $r['todo']]);
+        $this->assertSame(!self::isMysql(), zalohy_ok($r));
+        $this->assertNull(zalohy_step($r, $this->store), 'není co dokončit');
+        $half = zalohy_check($this->store, 0.0);
+        exec('rm -rf ' . escapeshellarg($at));
+        $this->assertNull(zalohy_step($half, $this->store), 'odpojená záloha');
+    }
+    public function testLiveDataUnderAnotherPathAreNotABackup(): void
+    {
+        mkdir($this->base . '/backups');
+        mkdir($this->base . '/backups/www');
+        symlink($this->store, $this->base . '/backups/www/storage');
+        $this->assertNotNull(zalohy_find($this->store));
+        $this->assertFalse(zalohy_check($this->store)['found'], 'kontrola živých dat by nic nedokázala');
+        $this->assertSame([], glob($this->store . '/tmp/kontrola-*'));
     }
     public function testOperatorTaskIsDoneAfterGoodCheck(): void
     {
