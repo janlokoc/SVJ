@@ -231,6 +231,8 @@ final class SmlouvaAiTest extends TestCase
         $html = $page();
         $this->assertLessThan(strpos($html, 'Odeslat oznámení</button>'), strpos($html, 'Zapsat souhlas</button>'));
         $this->assertStringContainsString('pokud s nimi nesouhlasil dřív', $html);
+        $this->assertStringContainsString('musí podle stanov nebo rejstříku jednat dva', $html);
+        $this->assertStringContainsString('data, která dům mezitím smazal', dpaz_r2_ask());
         dpaz_r2_record(array_keys(dpaz_r2_missing()));
         $this->assertStringContainsString('Kopie záloh se oznámení už netýká', $page());
     }

@@ -35,7 +35,7 @@ const DPAZ_TEXT = 'název příjemce a text odchozích plateb z účtu domu, u k
 /** Oznamované změny smlouvy: klíč => předpona nastavení. Souhlas předem se vede zvlášť: s AI dpaz_agreed_<web>, se zálohami dpaz_r2_agreed. */
 const DPAZ_CHANGES = ['ai' => 'dpaz', 'r2' => 'dpaz_r2', 'zneni' => 'dpaz_zneni'];
 /** Druhá kopie záloh v Cloudflare R2 (app/ext/kopie_lib.php). */
-const DPAZ_R2_TEXT = 'Druhá kopie záloh se ukládá u společnosti Cloudflare, Inc. (úložiště R2) na serverech v Evropské unii. Zálohu před odesláním zašifruje server služby a společnost Cloudflare k ní nemá klíč. Kopie se maže po 30 dnech. '
+const DPAZ_R2_TEXT = 'Druhá kopie záloh se ukládá u společnosti Cloudflare, Inc. (úložiště R2) na serverech v Evropské unii. Zálohu před odesláním zašifruje server služby a společnost Cloudflare k ní nemá klíč. Kopie se maže po 30 dnech, do té doby v ní mohou zůstat i data, která dům mezitím smazal. '
     . 'Společnost sídlí v USA; pokud by při provozu úložiště došlo k předání údajů mimo Evropskou unii, řídí se Rámcem EU–USA pro ochranu osobních údajů nebo standardními smluvními doložkami.';
 
 /** Co nového uvádí úplné znění smlouvy; stejná věta je v e-mailu domům i v konzoli. */
