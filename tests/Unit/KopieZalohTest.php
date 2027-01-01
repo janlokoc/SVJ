@@ -171,6 +171,21 @@ final class KopieZalohTest extends TestCase
     }
     #[RunInSeparateProcess]
     #[PreserveGlobalState(false)]
+    public function testStepStartsAtOnceWithRecordedConsent(): void
+    {
+        $this->assertSame('vypnuto', kopie_step());
+        dpaz_r2_record([TENANT]);
+        $this->assertTrue(kopie_on());
+        $this->assertNotContains(TENANT, kopie_excluded());
+        for ($i = 0; ($r = kopie_step()) === 'dál' && $i < 50; $i++);
+        $this->assertSame('hotovo', $r);
+        $this->assertSame('', kopie_problem());
+        $this->assertStringContainsString('Cloudflare', dpaz_platform_privacy(PLATFORM_PRIVACY));
+        dpaz_r2_forget(TENANT);
+        $this->assertContains(TENANT, kopie_excluded());
+    }
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testStepsMakeOneCopyADay(): void
     {
         $this->notice(31);

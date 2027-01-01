@@ -180,6 +180,46 @@ final class SmlouvaAiTest extends TestCase
         $this->assertStringContainsString('Cloudflare', dpaz_platform_privacy(PLATFORM_PRIVACY));
         $this->assertFalse(dpaz_active(), 'AI má vlastní lhůtu');
     }
+    /** Písemný souhlas s kopií záloh zkracuje lhůtu jen tomu domu; ostatní změny a ostatní domy čekají dál. */
+    public function testRecordedConsentAppliesToOneHouseAtOnce(): void
+    {
+        pq("INSERT INTO tenants (slug, name, title, active, demo, created_at) VALUES ('druhy-dum', 'Druhý dům', 'Druhý dům', 1, 0, '2026-01-01 10:00:00')");
+        try {
+            $this->assertSame([], dpaz_r2_record(['neexistuje', ['pole']]));
+            $this->assertSame([TENANT], dpaz_r2_record([TENANT]));
+            $this->assertTrue(dpaz_active('r2'));
+            $this->assertFalse(dpaz_active(), 'AI se souhlas netýká');
+            $this->assertStringContainsString(DPAZ_R2_TEXT, dpaz_contract(PLATFORM_DPA));
+            $this->assertSame('', dpaz_from('r2'), 'druhý dům ještě nesouhlasí, veřejné znění se nemění');
+            $this->assertArrayHasKey('druhy-dum', dpaz_r2_missing());
+            $this->assertNotContains('r2', dpaz_waiting_all()[TENANT], 'v oznámení už zálohy nedostane');
+            $mail = array_filter($this->mails(), fn($m) => str_contains(mb_decode_mimeheader($m['subject']), 'druhá kopie záloh'));
+            $this->assertNotEmpty($mail);
+            dpaz_r2_record(array_keys(dpaz_r2_missing()));
+            $this->assertSame($this->in(0), dpaz_from('r2'), 'souhlasí všichni, platí i pro nové weby');
+            dpaz_r2_forget('druhy-dum');
+            $this->assertArrayHasKey('druhy-dum', dpaz_r2_missing(), 'po zrušení dům zase čeká');
+        } finally {
+            pq("DELETE FROM tenants WHERE slug = 'druhy-dum'");
+            tenant_row('__reset');
+        }
+    }
+    /** Web založený krátce před souhlasem ostatních změnu nepřijal a nesmí se do ní svézt. */
+    public function testRecentHouseIsNotCoveredByOthersConsent(): void
+    {
+        pset_save('dpaz_r2_from', $this->in(0));
+        pset_save('dpaz_r2_announced', $this->in(0));
+        $this->createdAt($this->in(-5) . ' 10:00:00');
+        $this->assertSame('', dpaz_house_from(TENANT, 'r2'));
+        pset_save('dpaz_r2_announced', $this->in(-6));
+        $this->assertSame($this->in(0), dpaz_house_from(TENANT, 'r2'));
+    }
+    public function testConsentOfADeletedHouseDoesNotStartBackups(): void
+    {
+        pset_save('dpaz_r2_agreed', (string) json_encode(['zruseny' => $this->in(-1), TENANT => $this->in(-3)]));
+        $this->createdAt($this->in(-1) . ' 10:00:00');
+        $this->assertSame('', kopie_from());
+    }
     /** Znění uložené v konzoli z listopadu 2026: starší články 2 a 4 a konce řádků z formuláře. */
     private function oldText(): string
     {

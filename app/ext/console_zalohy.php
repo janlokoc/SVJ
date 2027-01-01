@@ -28,6 +28,6 @@ if ($PATH === '/zalohy') {
         platform_log('Kontrola zálohy hostingu', !$r['found'] ? (!empty($r['blocked']) ? 'složku se zálohou nesmí číst (open_basedir)' : 'záloha není připojená') : (zalohy_ok($r) ? 'v pořádku' : 'nalezeny nedostatky'));
         redirect('/zalohy');
     }
-    render('ext/zalohy/console', ['title' => 'Kontrola záloh', 'r' => zalohy_state(), 'auto' => ($_GET['dal'] ?? '') === '1' && (zalohy_state()['at'] ?? 0) > time() - 60, 'copy' => kopie_state(), 'copyOn' => kopie_on(), 'copyFrom' => dpaz_from('r2'), 'copySet' => kopie_config() !== null, 'copyProblem' => kopie_problem()]);
+    render('ext/zalohy/console', ['title' => 'Kontrola záloh', 'r' => zalohy_state(), 'auto' => ($_GET['dal'] ?? '') === '1' && (zalohy_state()['at'] ?? 0) > time() - 60, 'copy' => kopie_state(), 'copyOn' => kopie_on(), 'copyFrom' => kopie_from(), 'copySet' => kopie_config() !== null, 'copyProblem' => kopie_problem()]);
     exit;
 }

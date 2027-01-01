@@ -1,4 +1,4 @@
-<?php /** Oznámení změny smlouvy o zpracování. @var string $from @var int $sent @var array $waiting @var array $agreed @var string $aiFrom @var array $preview @var bool $lawyer */ ?>
+<?php /** Oznámení změny smlouvy o zpracování. @var string $from @var int $sent @var array $waiting @var array $agreed @var string $aiFrom @var array $preview @var bool $lawyer @var array $r2Missing @var array $r2Agreed */ ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Změna smlouvy</h1></header>
   <p class="lead">Domy dostanou o všech změnách jeden e-mail. Musí o nich vědět <?= DPAZ_DAYS ?> dní předem.</p>
@@ -21,5 +21,23 @@
     <?php if ($from !== '' && $waiting): ?><p class="hint"><?= e(implode(', ', $waiting)) ?>. Lhůta <?= DPAZ_DAYS ?> dní jim začne běžet dnem odeslání.</p><?php endif ?>
     <button class="btn" type="submit"><?= $from === '' ? 'Odeslat oznámení' : 'Poslat zbývajícím' ?></button>
   </form>
+  <?php endif ?>
+  <?php if ($r2Missing || $r2Agreed): ?>
+  <section class="card" id="souhlas">
+    <h2>Kopie záloh dřív, se souhlasem domu</h2>
+    <p>Dům, který s kopií v Cloudflare písemně souhlasí, nemusí čekat <?= DPAZ_DAYS ?> dní. Stačí odpověď e-mailem od výboru nebo předsedy. Odpověď si uložte.</p>
+    <details><summary>Text pro domy</summary><p class="pre-line"><?= nl2br(e(dpaz_r2_ask())) ?></p></details>
+    <?php foreach ($r2Agreed as $slug => $day): ?>
+    <form method="post" data-confirm="Zrušit zapsaný souhlas domu <?= e((string) $slug) ?>?"><?= csrf_field() ?><input type="hidden" name="co" value="zrusit"><input type="hidden" name="dum" value="<?= e((string) $slug) ?>">
+      <p><strong><?= e((string) $slug) ?></strong> souhlasí, zapsáno <?= e(cz_date($day)) ?>. <button class="btn btn-small btn-ghost" type="submit">Zrušit</button></p></form>
+    <?php endforeach ?>
+    <?php if ($r2Missing): ?>
+    <form method="post" class="form" data-confirm="Zapsat souhlas? Domům přijde potvrzení e-mailem a kopie jejich záloh se začnou ukládat do Cloudflare."><?= csrf_field() ?><input type="hidden" name="co" value="souhlas">
+      <?php foreach ($r2Missing as $slug => $name): ?><label class="check"><input type="checkbox" name="domy[]" value="<?= e((string) $slug) ?>"> <span><?= e($name) ?> <small><?= e((string) $slug) ?></small></span></label><?php endforeach ?>
+      <label class="check"><input type="checkbox" name="pisemne" value="1" required> <span>Mám písemný souhlas vybraných domů a výslovně se týká Cloudflare</span></label>
+      <button class="btn" type="submit">Zapsat souhlas</button>
+    </form>
+    <?php endif ?>
+  </section>
   <?php endif ?>
 </div>
