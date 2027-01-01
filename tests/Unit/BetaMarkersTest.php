@@ -129,7 +129,7 @@ final class BetaMarkersTest extends TestCase
 
     public function testPlannedFeaturesWaitingOnOperatorHaveDetails(): void
     {
-        foreach (['prihlaseni', 'banky-api', 'mobilni-aplikace', 'exekuce', 'datova-schranka', 'spravcovske-programy', 'odecty-firem', 'sdileni-elektriny', 'prihlaseni-dalsi'] as $k) {
+        foreach (['prihlaseni', 'banky-api', 'mobilni-aplikace', 'exekuce', 'datova-schranka', 'spravcovske-programy', 'odecty-firem', 'prihlaseni-dalsi'] as $k) {
             $this->assertArrayHasKey($k, PLANNED_FEATURES, $k);
             $this->assertCount(4, PLANNED_FEATURES[$k], $k);
             foreach (['lead', 'problem', 'how', 'note'] as $part) {
@@ -143,7 +143,7 @@ final class BetaMarkersTest extends TestCase
         $this->assertSame('hotové, čekáme na zájem SVJ', $app['state'][0], 'rozhodnutí provozovatele 28. 12. 2026');
         $this->assertStringContainsString('schválení Googlem a Applem', $app['state'][1]);
         $this->assertDoesNotMatchRegularExpression('/20\d\d|brzy|co nejdřív/u', implode(' ', [$app['lead'], $app['problem'], $app['note'], ...$app['how'], ...$app['state']]), 'žádný slib termínu');
-        foreach (['exekuce', 'datova-schranka', 'spravcovske-programy', 'odecty-firem', 'sdileni-elektriny', 'prihlaseni-dalsi'] as $k) {
+        foreach (['exekuce', 'datova-schranka', 'spravcovske-programy', 'odecty-firem', 'prihlaseni-dalsi'] as $k) {
             $d = PLANNED_DETAILS[$k];
             $this->assertDoesNotMatchRegularExpression('/20\d\d|brzy|co nejdřív/u', implode(' ', [...PLANNED_FEATURES[$k], $d['lead'], $d['problem'], $d['note'], ...$d['how'], ...($d['state'] ?? [])]), $k . ': žádný slib termínu');
         }

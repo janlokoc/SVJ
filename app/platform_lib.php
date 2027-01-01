@@ -2482,7 +2482,7 @@ function demo_refresh(): void
  * Verze ukázkového obsahu. Zvyšte ji při každé změně toho, co ukázka obsahuje (nové části webu, nová ukázková data):
  * ukázka založená starší verzí se pak sama založí znovu, aby v ní nic nechybělo.
  */
-const DEMO_CONTENT_VERSION = 15;   // 15 = papíry domu, hlídač přeplatků a úřední pošta, 14 = proběhlé shromáždění pro průvodce ukázkou, 13 = velká oprava s anketou a postupem pro obyvatele (12/2026)
+const DEMO_CONTENT_VERSION = 16;   // 16 = sdílení elektřiny, 15 = papíry domu, hlídač přeplatků a úřední pošta, 14 = proběhlé shromáždění pro průvodce ukázkou, 13 = velká oprava s anketou a postupem pro obyvatele (12/2026)
 
 /** Ukázka vznikla ze staršího obsahu, než jaký web umí teď? Pak ji hned obnoví. */
 function demo_update_content(): void
@@ -3222,7 +3222,6 @@ const PLANNED_FEATURES = [
     'datova-schranka' => ['Napojení datové schránky', 'Zprávy z datové schránky se na webu objeví samy. Dnes je do Úřední pošty nahrajete ze souboru.', 'Premium', 'Datová schránka'],
     'spravcovske-programy' => ['Napojení na další programy správců', 'Předpisy a platby z programů DOMUS nebo INTEGRI rovnou u bytu, jako dnes z POHODY.', 'předběžně Premium · cenu upřesníme', 'Programy správců'],
     'odecty-firem' => ['Odečty stažené od odečtové firmy', 'Web si stavy vodoměrů a měřičů tepla stáhne sám. Dnes je firma musí poslat, nebo je nahrajete ze souboru.', 'edici a cenu upřesníme podle podmínek odečtových firem', 'Odečty od firem'],
-    'sdileni-elektriny' => ['Sdílení elektřiny ze střechy domu', 'Kolik elektřiny ze solárních panelů dostal který byt a kolik ušetřil.', 'edici a cenu upřesníme', 'Sdílení elektřiny'],
     'prihlaseni-dalsi' => ['Přihlášení přes Apple, Microsoft a Facebook', 'Pro ty, kdo nemají účet Google a nechtějí si pamatovat další heslo.', 'předběžně všechny edice · v ceně', 'Další přihlášení'],
 ];
 /** Které funkce beta programu „připravovanou“ funkci nahrazují: jakmile je některá vidět, mezi připravovanými se už nenabízí. */
@@ -3359,12 +3358,6 @@ const PLANNED_DETAILS = [
         'problem' => 'Web dnes umí odečty přijmout, když je odečtová firma sama pošle, nebo když výbor nahraje soubor. Některé firmy ale data neposílají a výbor je každý měsíc stahuje z jejich portálu.',
         'how' => ['Výbor na webu vybere odečtovou firmu a jednou povolí přístup k datům domu.', 'Web si každý měsíc stáhne nové stavy.', 'Obyvatelé dostanou informaci o spotřebě a web upozorní na podezřelý odečet, jako dnes.'],
         'note' => 'Záleží na tom, která firma data takto zpřístupní. Napište nám, která firma odečítá u Vás. Odesílání dat odečtovou firmou a nahrání souboru fungují už dnes.',
-    ],
-    'sdileni-elektriny' => [
-        'lead' => 'Každý byt uvidí, kolik elektřiny ze střechy dostal a kolik tím ušetřil.',
-        'problem' => 'Dům se solárními panely může elektřinu rozdělovat mezi byty. Vlastníci pak chtějí vědět, jestli je rozdělení spravedlivé a jestli se investice vrací, a výbor to počítá v tabulce.',
-        'how' => ['Výbor zapíše zapojené byty a domluvené rozdělení.', 'Nahraje měsíční data o sdílení z Elektroenergetického datového centra.', 'Každý byt uvidí svůj podíl a odhad úspory, výbor přehled za celý dům.', 'O změně rozdělení může dům hlasovat přímo na webu.'],
-        'note' => 'Čekáme na ukázku dat z datového centra. Sdílíte už v domě elektřinu? Ozvěte se nám, pomůžete nám funkci postavit správně.',
     ],
     'prihlaseni-dalsi' => [
         'lead' => 'Přihlášení účtem, který už máte v telefonu nebo v počítači.',
