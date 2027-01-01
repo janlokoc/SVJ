@@ -25,7 +25,7 @@
   <?php if ($r2Missing || $r2Agreed): ?>
   <section class="card" id="souhlas">
     <h2>Kopie záloh dřív, se souhlasem domu</h2>
-    <p>Dům, který s kopií v Cloudflare písemně souhlasí, nemusí čekat <?= DPAZ_DAYS ?> dní. Stačí odpověď e-mailem od výboru nebo předsedy. Odpověď si uložte.</p>
+    <p>Dům, který s kopií v Cloudflare písemně souhlasí, nemusí čekat <?= DPAZ_DAYS ?> dní. Stačí odpověď e-mailem od výboru nebo předsedy. Odpověď si uložte. Nových webů se ptát nemusíte: od prvního zápisu je kopie ve smlouvě, kterou přijímají při založení.</p>
     <details><summary>Text pro domy</summary><p class="pre-line"><?= nl2br(e(dpaz_r2_ask())) ?></p></details>
     <?php foreach ($r2Agreed as $slug => $day): ?>
     <form method="post" data-confirm="Zrušit zapsaný souhlas domu <?= e((string) $slug) ?>?"><?= csrf_field() ?><input type="hidden" name="co" value="zrusit"><input type="hidden" name="dum" value="<?= e((string) $slug) ?>">
