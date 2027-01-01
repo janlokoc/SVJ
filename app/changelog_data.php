@@ -12,25 +12,25 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2027.01.01.4', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Vzory dokumentů ke stažení ve Wordu', 'image' => ['novinky/vzory-word.jpg', 'Vzor zápisu ze shromáždění s tlačítkem Stáhnout ve Wordu.'], 'items' => [
-        ['new', 'Osm vzorů ke stažení ve Wordu, zdarma a bez registrace: pozvánka, plná moc, prezenční listina, zápis, hlasování per rollam, upomínka s výzvou, předávací protokol a oznámení o spotřebě.'],
-        ['new', 'U každého vzoru je napsáno, na co si dát podle zákona pozor.'],
-        ['new', 'Ve Wordu si stáhnete i dokumenty, které Vám web v administraci předvyplní: vzory pro shromáždění, předávací protokol výboru a výzvu dlužníkovi.'],
-        ['fix', 'Článek o svolání shromáždění teď správně říká, že bod do programu si mohou vynutit vlastníci s více než čtvrtinou hlasů, ne kterýkoli vlastník.'],
-    ]],
-    ['version' => '2027.01.01.3', 'date' => '2027-01-01', 'pending' => true, 'title' => 'AI pro honební společenstva, zahrádkáře a spolky', 'image' => ['novinky/ai-spolky.jpg', 'Pachtovní smlouva: shrnutí od AI a termín placení, který web pohlídá.'], 'items' => [
+    ['version' => '2027.01.01.4', 'date' => '2027-01-01', 'pending' => true, 'title' => 'AI pro honební společenstva, zahrádkáře a spolky', 'image' => ['novinky/ai-spolky.jpg', 'Pachtovní smlouva: shrnutí od AI a termín placení, který web pohlídá.'], 'items' => [
         ['new', 'Seznam členů přepíše AI z fotky, PDF nebo tabulky. Vy ho zkontrolujete a uložíte.'],
         ['new', 'Z poznámek ze schůze připraví zápis v PDF k podpisu.'],
         ['new', 'Smlouvu nebo dopis od úřadu shrne a najde v nich termíny, které web pohlídá.'],
         ['new', 'Zahrádkářům přečte stavy vodoměrů a elektroměrů z fotek.'],
         ['new', 'Web zůstává zdarma. AI je dobrovolná a platí se z kreditu, jen když ji použijete.'],
     ]],
-    ['version' => '2027.01.01.2', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+    ['version' => '2027.01.01.3', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
         ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
         ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
         ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
+    ]],
+    ['version' => '2027.01.01.2', 'date' => '2027-01-01', 'title' => 'Vzory dokumentů ke stažení ve Wordu', 'image' => ['novinky/vzory-word.jpg', 'Vzor zápisu ze shromáždění s tlačítkem Stáhnout ve Wordu.'], 'items' => [
+        ['new', 'Osm vzorů ke stažení ve Wordu, zdarma a bez registrace: pozvánka, plná moc, prezenční listina, zápis, hlasování per rollam, upomínka s výzvou, předávací protokol a oznámení o spotřebě.'],
+        ['new', 'U každého vzoru je napsáno, na co si dát podle zákona pozor.'],
+        ['new', 'Ve Wordu si stáhnete i dokumenty, které Vám web v administraci předvyplní: vzory pro shromáždění, předávací protokol výboru a výzvu dlužníkovi.'],
+        ['fix', 'Článek o svolání shromáždění teď správně říká, že bod do programu si mohou vynutit vlastníci s více než čtvrtinou hlasů, ne kterýkoli vlastník.'],
     ]],
     ['version' => '2027.01.01.1', 'date' => '2027-01-01', 'title' => 'Přesnější hledání při založení webu', 'items' => [
         ['fix', 'Když názvu v rejstříku odpovídají tisíce záznamů, web to teď řekne a poradí připsat obec. Dosud tvrdil, že rejstřík neodpovídá.'],
