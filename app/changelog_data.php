@@ -12,7 +12,7 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2027.01.01.5', 'date' => '2027-01-01', 'pending' => true, 'title' => 'Sdílení elektřiny ze střechy', 'image' => ['help/sdileni-2-byty.jpg', 'Přehled za měsíc: kolik elektřiny ze střechy dostal který byt.'], 'items' => [
+    ['version' => '2027.01.01.5', 'date' => '2027-01-01', 'title' => 'Sdílení elektřiny ze střechy', 'image' => ['help/sdileni-2-byty.jpg', 'Přehled za měsíc: kolik elektřiny ze střechy dostal který byt.'], 'items' => [
         ['new', 'Sdílíte elektřinu ze solárních panelů? Nahrajte soubor z portálu EDC a každý byt uvidí, kolik jí dostal a kolik asi ušetřil.'],
         ['new', 'Web zkontroluje, že součty sedí. Dokud nesedí, obyvatelé čísla nevidí.'],
         ['new', 'Čtení souboru jsme zatím nezkoušeli na skutečných datech. Kdyby Váš soubor nešel nahrát, napište nám a doplníme ho.'],
