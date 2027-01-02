@@ -29,7 +29,7 @@
       <label>Sídlo <input type="text" name="address" data-ares-field="address" value="<?= e($pa['address']) ?>"></label>
       <div class="form-row"><label>Fakturační e-mail <input type="email" name="email" value="<?= e($pa['email']) ?>"></label><label>Telefon <input type="text" name="phone" value="<?= e($pa['phone']) ?>"></label></div>
       <label>Poznámka (vidíte jen Vy) <textarea name="note" rows="2"><?= e($pa['note']) ?></textarea></label>
-      <button class="btn" type="submit">Uložit</button></form>
+      <button class="btn" type="submit">Uložit firmu</button></form>
     <div class="card form"><h2>Pracovníci</h2>
       <ul class="plain-list"><?php foreach ($people as $u): ?><li><?= e($u['name']) ?> <small class="muted">· <?= e($u['email']) ?> · <?= $u['role'] === 'owner' ? 'správce účtu' : 'pracovník' ?><?= !$u['active'] ? ' · vypnuto' : ($u['invite_hash'] !== '' ? ' · čeká na pozvánku' : '') ?><?= $u['totp_enabled'] ? ' · 2FA' : '' ?></small></li><?php endforeach ?></ul>
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="invite">

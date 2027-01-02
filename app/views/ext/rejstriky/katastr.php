@@ -16,7 +16,7 @@
       <label>Kód katastrálního území <input type="text" name="ku" value="<?= e($target['ku']) ?>" inputmode="numeric" maxlength="6" required></label>
       <label>Číslo listu vlastnictví budovy <input type="text" name="lv" value="<?= e(implode(', ', $target['lv'])) ?>" required></label>
       <p class="hint">Obojí najdete v Nahlížení do katastru na stránce stavby (např. „Katastrální území: Veveří [610372]“, „List vlastnictví: 1234“). Má-li dům víc budov, oddělte LV čárkou.</p>
-      <button class="btn" type="submit">Uložit</button>
+      <button class="btn" type="submit">Uložit budovu</button>
     </form>
     <div class="card">
       <h2>Sledování</h2>

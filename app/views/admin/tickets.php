@@ -42,7 +42,7 @@
         <div class="form-row">
           <?php if ($suppliers): ?><label>Dodavatel <select name="supplier_id"><option value="">—</option><?php foreach ($suppliers as $sp): ?><option value="<?= $sp['id'] ?>"<?= (int) $t['supplier_id'] === (int) $sp['id'] ? ' selected' : '' ?>><?= e($sp['name'] . ($sp['field'] !== '' ? ' (' . $sp['field'] . ')' : '')) ?></option><?php endforeach ?></select></label><?php endif ?>
           <label>Stav <select name="status"><?php foreach (TICKET_STATUS as $k => $label): ?><option value="<?= $k ?>"<?= $t['status'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select></label>
-          <div class="actions"><button class="btn" type="submit">Uložit</button></div>
+          <div class="actions"><button class="btn" type="submit">Uložit hlášení</button></div>
         </div>
       </form>
       <?php if ($history): ?>

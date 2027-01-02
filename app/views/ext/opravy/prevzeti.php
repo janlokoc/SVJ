@@ -37,7 +37,7 @@ $rows = max(2, count($f['defect']) + 1); ?>
       </div><?php endfor ?>
       <p class="hint">Bez vad nechte prázdné. Další řádky přibudou po uložení.</p>
     </fieldset>
-    <div class="actions"><button class="btn btn-big" type="submit"><?= $s['handover_on'] !== '' ? 'Uložit' : 'Zapsat převzetí' ?></button><a class="btn btn-ghost" href="<?= url($base) ?>">Zpět na opravu</a></div>
+    <div class="actions"><button class="btn btn-big" type="submit"><?= $s['handover_on'] !== '' ? 'Uložit převzetí' : 'Zapsat převzetí' ?></button><a class="btn btn-ghost" href="<?= url($base) ?>">Zpět na opravu</a></div>
   </form>
   <?php endif ?>
 </div>

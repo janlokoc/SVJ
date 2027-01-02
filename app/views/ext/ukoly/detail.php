@@ -37,7 +37,7 @@
     <label>Popis <textarea name="note" rows="3" maxlength="5000"<?= $dis ?>><?= e((string) $task['note']) ?></textarea></label>
     <?php if (!$ro): $aiTarget = 'textarea[name=note]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; endif ?>
     <?php if ($id): ?><label class="check"><input type="checkbox" name="done" value="1"<?= (int) $task['done'] ? ' checked' : '' ?><?= $dis ?>> Hotovo</label><?php endif ?>
-    <?php if (!$ro): ?><div class="actions"><button class="btn btn-big" type="submit"><?= $id ? 'Uložit' : 'Založit úkol' ?></button><a class="btn btn-ghost" href="<?= url('/admin/ukoly') ?>">Zpět</a></div><?php endif ?>
+    <?php if (!$ro): ?><div class="actions"><button class="btn btn-big" type="submit"><?= $id ? 'Uložit úkol' : 'Založit úkol' ?></button><a class="btn btn-ghost" href="<?= url('/admin/ukoly') ?>">Zpět</a></div><?php endif ?>
   </form>
 
   <?php if ($id): ?>
@@ -60,7 +60,7 @@
     <?php if (!$ro): ?>
     <form method="post" action="<?= url($base) ?>" class="form-row task-add"><?= csrf_field() ?><input type="hidden" name="do" value="item-add">
       <label class="grow">Nový podúkol <input type="text" name="text" maxlength="300" required placeholder="např. Poptat tři nabídky"></label>
-      <div class="actions"><button class="btn btn-small" type="submit">Přidat</button></div></form>
+      <div class="actions"><button class="btn btn-small" type="submit">Přidat podúkol</button></div></form>
     <?php endif ?>
   </section>
 
@@ -77,7 +77,7 @@
     <?php if (!$ro): ?>
     <form method="post" action="<?= url($base) ?>" enctype="multipart/form-data" class="form-row task-add"><?= csrf_field() ?><input type="hidden" name="do" value="file-add">
       <label class="grow">Přidat soubory <input type="file" name="files[]" multiple accept=".<?= implode(',.', ALLOWED_EXT) ?>" required></label>
-      <div class="actions"><button class="btn btn-small" type="submit">Nahrát</button></div></form>
+      <div class="actions"><button class="btn btn-small" type="submit">Nahrát soubory</button></div></form>
     <?php endif ?>
   </section>
 

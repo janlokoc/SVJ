@@ -35,5 +35,5 @@ $penbFile = preg_match('/^[a-f0-9]{32}\.pdf$/', setting('penb_file')) ? setting(
     <label>Lokalita v inzerátech <input type="text" name="listing_locality" value="<?= e(setting('listing_locality')) ?>" maxlength="100" placeholder="<?= e(listing_locality_from(setting('address'))) ?>"></label>
     <p class="hint">Inzerát ukazuje jen ulici a město domu (nikdy číslo bytu ani vchod). Nevyplněno = podle adresy domu: <?= e(listing_locality_from(setting('address')) ?: '—') ?>.</p>
   </fieldset>
-  <div class="actions section-save"><button class="btn" type="submit">Uložit</button></div>
+  <div class="actions section-save"><button class="btn" type="submit">Uložit nastavení</button></div>
 </form>

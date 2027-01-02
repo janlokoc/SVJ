@@ -41,7 +41,7 @@ $primaries = array_flip(array_values($map)); ?>
         <label>Jednotka (např. garáž) <select name="unit_id" required><option value="">Vyberte…</option><?php foreach ($units as $u): if (isset($primaries[(int) $u['id']])) { continue; } ?><option value="<?= (int) $u['id'] ?>"><?= e(unit_name($u) . (($u['kind'] ?? '') !== '' ? ' · ' . explode(' (', UNIT_KINDS[$u['kind']] ?? $u['kind'])[0] : '') . ($u['owner_note'] !== '' ? ' · ' . mb_substr((string) $u['owner_note'], 0, 40) : '')) ?></option><?php endforeach ?></select></label>
         <label>hlasuje spolu s jednotkou <select name="primary_id" required><option value="">Vyberte…</option><?php foreach ($units as $u): if (isset($map[(int) $u['id']])) { continue; } ?><option value="<?= (int) $u['id'] ?>"><?= e(unit_name($u) . (($u['kind'] ?? '') !== '' ? ' · ' . explode(' (', UNIT_KINDS[$u['kind']] ?? $u['kind'])[0] : '') . ($u['owner_note'] !== '' ? ' · ' . mb_substr((string) $u['owner_note'], 0, 40) : '')) ?></option><?php endforeach ?></select></label>
       </div>
-      <div class="actions"><button class="btn" type="submit"<?= $locked ? ' disabled' : '' ?>>Sloučit</button></div>
+      <div class="actions"><button class="btn" type="submit"<?= $locked ? ' disabled' : '' ?>>Sloučit jednotky</button></div>
     </form>
     <p class="hint">Sloučit jde jen jednotky téhož vlastníka – hlasuje jedna osoba (nebo manželé) za obě. Kdo se k webu přihlašuje účtem u kterékoli z nich, hlasuje online a mobilem za obě najednou.</p>
   </section>

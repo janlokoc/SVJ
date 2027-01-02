@@ -1936,4 +1936,13 @@ return [
     'neúplný' => 'неповний',
     'Data jsou z Elektroenergetického datového centra a na web je nahrává výbor.' => 'Дані надходять з Центру даних електроенергетики (EDC), на сайт їх завантажує правління.',
     'Úsporu web počítá z ceny, kterou zadal výbor. Skutečnou částku najdete na faktuře od svého dodavatele.' => 'Економію сайт рахує за ціною, яку ввело правління. Фактичну суму знайдете в рахунку свого постачальника.',
+    'Uložit pro celý dům' => 'Зберегти для всього будинку',
+    'Smazat inzerát' => 'Видалити оголошення',
+    'Zrušit zapnutí' => 'Скасувати ввімкнення',
+    'Smazat odečet' => 'Видалити показник',
+    'Zrušit rezervaci' => 'Скасувати бронювання',
+    'Odeslat dotaz' => 'Надіслати запитання',
+    'Smazat příspěvek' => 'Видалити повідомлення',
+    'Uložit jmenovku' => 'Зберегти табличку',
+    'Odebrat passkey' => 'Вилучити passkey',
 ];

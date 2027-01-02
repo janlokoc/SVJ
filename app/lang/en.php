@@ -1936,4 +1936,13 @@ return [
     'neúplný' => 'incomplete',
     'Data jsou z Elektroenergetického datového centra a na web je nahrává výbor.' => 'Data comes from the Czech electricity data centre (EDC) and is uploaded by the committee.',
     'Úsporu web počítá z ceny, kterou zadal výbor. Skutečnou částku najdete na faktuře od svého dodavatele.' => 'The saving is calculated from the price entered by the committee. You will find the actual amount on the invoice from your supplier.',
+    'Uložit pro celý dům' => 'Save for the whole building',
+    'Smazat inzerát' => 'Delete listing',
+    'Zrušit zapnutí' => 'Cancel setup',
+    'Smazat odečet' => 'Delete reading',
+    'Zrušit rezervaci' => 'Cancel reservation',
+    'Odeslat dotaz' => 'Send question',
+    'Smazat příspěvek' => 'Delete post',
+    'Uložit jmenovku' => 'Save name label',
+    'Odebrat passkey' => 'Remove passkey',
 ];

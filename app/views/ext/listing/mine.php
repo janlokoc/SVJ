@@ -27,7 +27,7 @@
             <?php if ($l['status'] === 'draft'): ?><form method="post" action="<?= url('/inzeraty/' . $l['id'] . '/zverejnit') ?>"><?= csrf_field() ?><button class="btn btn-small" type="submit">Zveřejnit</button></form><?php endif ?>
             <?php if ($l['status'] === 'published' || ($l['status'] === 'expired' && !listing_active_for_unit((int) $un['id'], (int) $l['id']))): ?><form method="post" action="<?= url('/inzeraty/' . $l['id'] . '/prodlouzit') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Prodloužit o <?= LISTING_DAYS ?> dní</button></form><?php endif ?>
             <?php if ($l['status'] === 'published'): ?><form method="post" action="<?= url('/inzeraty/' . $l['id'] . '/prodano') ?>" data-confirm="Označit byt jako prodaný / pronajatý? Inzerát pak už nepůjde prodloužit."><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Prodáno / pronajato</button></form><?php endif ?>
-            <form method="post" action="<?= url('/inzeraty/' . $l['id'] . '/smazat') ?>" data-confirm="Smazat inzerát i s fotkami? Nejde to vrátit."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form>
+            <form method="post" action="<?= url('/inzeraty/' . $l['id'] . '/smazat') ?>" data-confirm="Smazat inzerát i s fotkami? Nejde to vrátit."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat inzerát</button></form>
           </div>
         </div>
       <?php endforeach ?>

@@ -6,7 +6,7 @@
     <?php if ($keys): ?>
       <ul>
         <?php foreach ($keys as $k): ?><li><strong><?= e($k['name']) ?></strong> <small class="muted">přidáno <?= cz_date(substr($k['created_at'], 0, 10)) ?><?= $k['last_used'] !== '' ? ', naposledy ' . cz_date(substr($k['last_used'], 0, 10)) : '' ?></small>
-          <form method="post" action="<?= url('/muj-ucet/passkey/odebrat') ?>" class="inline-form" data-confirm="Odebrat passkey „<?= e($k['name']) ?>“?"><?= csrf_field() ?><input type="hidden" name="cred" value="<?= e($k['cred_id']) ?>"><button class="link-danger" type="submit">Odebrat</button></form></li>
+          <form method="post" action="<?= url('/muj-ucet/passkey/odebrat') ?>" class="inline-form" data-confirm="Odebrat passkey „<?= e($k['name']) ?>“?"><?= csrf_field() ?><input type="hidden" name="cred" value="<?= e($k['cred_id']) ?>"><button class="link-danger" type="submit">Odebrat passkey</button></form></li>
         <?php endforeach ?>
       </ul>
     <?php endif ?>

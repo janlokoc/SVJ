@@ -25,7 +25,7 @@
       <?php foreach (REJ_PRICES as $key => [$default, $label]): if (!str_starts_with($key, 'rej_cost_')) { continue; } ?>
       <label><?= e($label) ?> <input type="text" name="<?= e($key) ?>" value="<?= rej_price($key) ?>" inputmode="numeric" maxlength="7"></label>
       <?php endforeach ?>
-      <button class="btn" type="submit">Uložit</button>
+      <button class="btn" type="submit">Uložit ceny</button>
     </form>
   </div>
   <section class="card">

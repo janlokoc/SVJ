@@ -65,7 +65,7 @@ $kindSelect = function (string $sel = '') : string {
                 <label>Přeřadit i odečty od (nepovinné) <input type="date" name="from"></label>
                 <p class="hint">Bez data se přeřadí jen další odečty. S datem se k nové jednotce přesunou i odečty od toho dne (oprava chybného přiřazení nebo přestěhované měřidlo).</p>
                 <label>Poznámka <input type="text" name="note" value="<?= e($m['note']) ?>" maxlength="200" placeholder="např. vyměněno 3/2026"></label>
-                <button class="btn btn-small" type="submit">Uložit</button></form>
+                <button class="btn btn-small" type="submit">Uložit přeřazení</button></form>
               <?php if ($m['fixed']): ?><form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="do" value="unassign"><input type="hidden" name="meter_no" value="<?= e($m['meter_no']) ?>"><button class="link" type="submit">Zrušit ruční přiřazení</button></form><?php endif ?>
             </details>
           </td>
@@ -82,6 +82,6 @@ $kindSelect = function (string $sel = '') : string {
     <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="assign">
       <div class="form-row"><label>Výrobní číslo měřidla <input type="text" name="meter_no" required maxlength="50"></label><label>Druh <?= $kindSelect('sv') ?></label><label>Jednotka <?= $unitSelect('unit_id') ?></label></div>
       <label>Poznámka (nepovinné) <input type="text" name="note" maxlength="200"></label>
-      <button class="btn" type="submit">Přidat</button></form>
+      <button class="btn" type="submit">Přidat měřidlo</button></form>
   </section>
 </div>

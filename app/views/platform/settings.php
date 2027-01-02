@@ -169,7 +169,7 @@
         <?php foreach (BETA_FEATURES as $bk => [$bn]): ?><tr><td data-label="Funkce"><?= e($bn) ?><?= beta_ready($bk) ? '' : '<br><small class="muted">Chybí přístupy ke službě (config.php nebo brána) – domy ji uvidí jen v Připravujeme, i když ji zapnete.</small>' ?></td>
           <td data-label="Stav"><select name="stage[<?= e($bk) ?>]" aria-label="Stav: <?= e($bn) ?>"><?php foreach (BETA_STAGES as $sk => $sl): ?><option value="<?= $sk ?>"<?= beta_stage($bk) === $sk ? ' selected' : '' ?>><?= e($sl) ?></option><?php endforeach ?></select></td></tr><?php endforeach ?>
       </tbody></table>
-      <div class="actions"><button class="btn" type="submit">Uložit</button></div></form>
+      <div class="actions"><button class="btn" type="submit">Uložit nové funkce</button></div></form>
   </section>
   <section class="card set-part" data-group="zaloha" id="prenos">
     <h2>Přenos nastavení na jiný web služby</h2>

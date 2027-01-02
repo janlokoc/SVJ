@@ -466,5 +466,5 @@ function letter_question_html(): string
     return '<form method="post" action="' . url('/admin/otazka-vyboru') . '" class="card form">' . csrf_field()
         . '<label>' . e(LETTER_QUESTIONS[$q]) . ' <textarea name="answer" rows="2" maxlength="' . OPINION_MAX . '"></textarea></label>'
         . '<p class="hint">Otázka ' . $n . ' ze ' . count(LETTER_QUESTIONS) . ', dobrovolná. Odpověď čtou lidé, kteří web tvoří.</p>'
-        . '<div class="actions"><button class="btn btn-small" type="submit">Odeslat</button> <button class="btn btn-small btn-ghost" type="submit" name="ne" value="1">Neptejte se</button></div></form>';
+        . '<div class="actions"><button class="btn btn-small" type="submit">Odeslat odpověď</button> <button class="btn btn-small btn-ghost" type="submit" name="ne" value="1">Neptejte se</button></div></form>';
 }

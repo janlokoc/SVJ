@@ -47,7 +47,7 @@ $fields = function (array $d) use ($num) { $x = $d['data']; $n = 'd[' . $d['id']
       <?php if ($d['note'] !== ''): ?><br><small class="is-neg"><?= e($d['note']) ?></small><?php endif ?>
       <?php if (!$ro): ?><br><?php if ($d['state'] === 'chyba' && rzd_on()): ?><form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="again"><input type="hidden" name="doc" value="<?= e($d['id']) ?>"><button class="link-btn" type="submit">přečíst znovu</button></form> <?php endif ?>
       <form method="post" class="inline-form" data-confirm="Smazat doklad „<?= e($d['original_name']) ?>“?"><?= csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="doc" value="<?= e($d['id']) ?>"><button class="link-danger" type="submit">smazat</button></form>
-      <?php if ($d['state'] === 'hotovo'): ?><details><summary>Opravit údaje</summary><form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="save"><?php $fields($d) ?><div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div></form></details><?php endif ?><?php endif ?></li><?php endforeach ?></ul>
+      <?php if ($d['state'] === 'hotovo'): ?><details><summary>Opravit údaje</summary><form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="save"><?php $fields($d) ?><div class="actions"><button class="btn btn-small" type="submit">Uložit údaje</button></div></form></details><?php endif ?><?php endif ?></li><?php endforeach ?></ul>
   </section>
   <?php endif ?>
 </div>

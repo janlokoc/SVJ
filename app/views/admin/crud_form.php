@@ -15,6 +15,6 @@
       <?php endif ?>
     <?php endforeach ?>
     <?php if ($slug === 'revize'): ?><p class="hint">Když příští termín nevyplníte, dopočítá se z data posledního provedení a intervalu.</p><?php endif ?>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit</button><a class="btn btn-ghost" href="<?= url("/admin/$slug") ?>">Zrušit</a></div>
+    <div class="actions"><button class="btn btn-big" type="submit">Uložit <?= e($def['one']) ?></button><a class="btn btn-ghost" href="<?= url("/admin/$slug") ?>">Zrušit</a></div>
   </form>
 </div>

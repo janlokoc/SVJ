@@ -22,7 +22,7 @@
         <label>Místo <input type="text" name="place" value="<?= e($m['place']) ?>" maxlength="200"></label>
         <label>Odkaz na online jednání <input type="url" name="online_url" value="<?= e($m['online_url']) ?>" maxlength="500" placeholder="https://"></label>
         <div class="form-row"><label>Předsedající <input type="text" name="chair" value="<?= e($m['chair']) ?>" maxlength="150"></label><label>Zapisovatel <input type="text" name="recorder" value="<?= e($m['recorder']) ?>" maxlength="150"></label></div>
-        <div class="actions"><button class="btn" type="submit">Uložit</button></div>
+        <div class="actions"><button class="btn" type="submit">Uložit údaje</button></div>
       </form>
     </details>
     <form method="post" action="<?= $act ?>" class="cm-invite"<?= $m['invited_at'] !== '' ? ' data-confirm="Pozvánka už jednou odešla. Poslat ji znovu?"' : '' ?>><?= csrf_field() ?><input type="hidden" name="do" value="invite">
@@ -129,7 +129,7 @@
       <label class="sr-only" for="cm-notes">Průběh jednání</label>
       <textarea id="cm-notes" name="notes" rows="5" placeholder="Zahájení, zprávy členů, diskuse, různé…"><?= e($m['notes']) ?></textarea>
       <?php $aiTarget = 'textarea[name=notes]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
-      <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div></form>
+      <div class="actions"><button class="btn btn-small" type="submit">Uložit průběh</button></div></form>
     <?php endif ?>
   </section>
 

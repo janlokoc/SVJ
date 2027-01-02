@@ -1936,4 +1936,13 @@ return [
     'neúplný' => 'chưa đủ',
     'Data jsou z Elektroenergetického datového centra a na web je nahrává výbor.' => 'Dữ liệu lấy từ Trung tâm dữ liệu điện lực (EDC) và do ban quản trị tải lên trang web.',
     'Úsporu web počítá z ceny, kterou zadal výbor. Skutečnou částku najdete na faktuře od svého dodavatele.' => 'Mức tiết kiệm được tính từ giá do ban quản trị nhập. Số tiền thực tế có trên hóa đơn của nhà cung cấp điện của bạn.',
+    'Uložit pro celý dům' => 'Lưu cho cả tòa nhà',
+    'Smazat inzerát' => 'Xóa tin đăng',
+    'Zrušit zapnutí' => 'Hủy thiết lập',
+    'Smazat odečet' => 'Xóa chỉ số',
+    'Zrušit rezervaci' => 'Hủy lượt đặt',
+    'Odeslat dotaz' => 'Gửi câu hỏi',
+    'Smazat příspěvek' => 'Xóa bài viết',
+    'Uložit jmenovku' => 'Lưu nhãn tên',
+    'Odebrat passkey' => 'Gỡ passkey',
 ];

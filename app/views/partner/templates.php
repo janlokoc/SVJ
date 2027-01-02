@@ -7,7 +7,7 @@
       <?php if (!$list): ?><p class="empty">Zatím žádné šablony.</p><?php else: ?>
       <ul class="plain-list tpl-list"><?php foreach ($list as $tp): ?><li><strong><?= e($tp['name']) ?></strong> <span class="tag"><?= e(PARTNER_TPL_KINDS[$tp['kind']] ?? $tp['kind']) ?></span><br><small class="muted"><?= e(mb_strimwidth($tp['title'] !== '' ? $tp['title'] : $tp['body'], 0, 90, '…')) ?></small>
         <span class="actions"><a class="btn btn-small btn-ghost" href="<?= url('/sablony?id=' . (int) $tp['id']) ?>">Upravit</a>
-        <form method="post" data-confirm="Smazat šablonu?"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $tp['id'] ?>"><button class="link-danger" type="submit">Smazat</button></form></span></li><?php endforeach ?></ul>
+        <form method="post" data-confirm="Smazat šablonu?"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $tp['id'] ?>"><button class="link-danger" type="submit">Smazat šablonu</button></form></span></li><?php endforeach ?></ul>
       <?php endif ?>
     </section>
     <form method="post" class="card form"><h2><?= $edit ? 'Upravit šablonu' : 'Nová šablona' ?></h2><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) ($edit['id'] ?? 0) ?>">

@@ -16,7 +16,7 @@ $dt = fn(string $v) => $v !== '' ? str_replace(' ', 'T', $v) : ''; ?>
       <label>Konec <input type="datetime-local" name="maint_to" value="<?= e($dt($w['to'])) ?>"></label>
     </div>
     <label>Poznámka pro uživatele <small class="muted">(nepovinné)</small> <input type="text" name="maint_note" maxlength="200" value="<?= e($w['note']) ?>" placeholder="Např. nasazujeme novou verzi vyúčtování."></label>
-    <div class="actions"><button class="btn" type="submit" name="action" value="save">Ohlásit servisní okno</button><?php if ($w['from'] !== ''): ?><button class="btn btn-ghost" type="submit" name="action" value="clear">Zrušit</button><?php endif ?></div>
+    <div class="actions"><button class="btn" type="submit" name="action" value="save">Ohlásit servisní okno</button><?php if ($w['from'] !== ''): ?><button class="btn btn-ghost" type="submit" name="action" value="clear">Zrušit servisní okno</button><?php endif ?></div>
     <p class="hint">Pruh „Servisní okno …“ se ukáže na webu služby, ve všech webech domů a v partnerském portálu 24 hodin před začátkem a zmizí po konci. Záznam o změnách patří do Novinek (soubor app/changelog_data.php, zapisuje se s každým nasazením do produkce).</p>
   </form>
   <?php $host = function_exists('hosting_current') ? hosting_current() : null; $hostErr = function_exists('hosting_data') ? pset('hosting_error') : ''; ?>

@@ -25,7 +25,7 @@ $dvList = docver_list((int) $doc['id']);
         <td data-label="Kdo"><?= e($v['uploaded_by']) ?></td>
         <td data-label="Poznámka"><?= e($v['note']) ?></td>
         <td class="t-actions"><a href="<?= url('/soubor/' . $doc['id'] . '/verze/' . $v['id'] . '?stahnout') ?>">Stáhnout</a>
-          <form method="post" action="<?= url('/admin/dokumenty/' . $doc['id'] . '/verze/' . $v['id'] . '/smazat') ?>" data-confirm="Smazat starší verzi „<?= e($v['original_name']) ?>“? Nejde to vrátit."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td></tr>
+          <form method="post" action="<?= url('/admin/dokumenty/' . $doc['id'] . '/verze/' . $v['id'] . '/smazat') ?>" data-confirm="Smazat starší verzi „<?= e($v['original_name']) ?>“? Nejde to vrátit."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat verzi</button></form></td></tr>
     <?php endforeach ?></tbody>
   </table>
   <?php endif ?>

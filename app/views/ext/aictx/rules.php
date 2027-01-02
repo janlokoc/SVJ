@@ -22,7 +22,7 @@ $value = $draft ?? $rules['text']; ?>
       <label>Pravidla (každé na samostatném řádku, nejlépe s článkem stanov)
         <textarea name="rules" rows="12" maxlength="3000"><?= e($value) ?></textarea></label>
       <p class="actions">
-        <button class="btn" name="action" value="save">Uložit</button>
+        <button class="btn" name="action" value="save">Uložit pravidla</button>
         <button class="btn btn-ghost" name="action" value="ai">Zestručnit pomocí AI</button>
         <button class="btn btn-ghost" name="action" value="reset" formnovalidate>Načíst znovu ze stanov</button>
       </p>

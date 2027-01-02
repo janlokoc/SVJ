@@ -43,7 +43,7 @@ $prevName = month_label($prev); ?>
       <label>E-mail odečtové firmy <input type="email" name="firm_email" value="<?= e(setting('meter_firm_email')) ?>" placeholder="odecty@firma.cz"></label>
       <label class="check"><input type="checkbox" name="firm_auto"<?= setting('meter_firm_auto') === '1' ? ' checked' : '' ?>> <span>Když data chybí, požádat firmu o doplnění automaticky <small>E-mail se seznamem chybějících měřidel, jednou za měsíc; odpověď půjde správcům webu.</small></span></label>
       <label class="check"><input type="checkbox" name="fallback"<?= meter_manual_fallback() ? ' checked' : '' ?>> <span>Dočasně povolit obyvatelům zadat stav i u měřidel odečítaných na dálku <small>Náhradní odečet při výpadku. Pozdější data od firmy ručně zadaný stav nepřepíšou bez Vašeho schválení.</small></span></label>
-      <button class="btn btn-small" type="submit">Uložit</button></form>
+      <button class="btn btn-small" type="submit">Uložit hlídání</button></form>
   </section>
 
   <form method="post" action="<?= url('/admin/odecty/dalkove') ?>" class="card form" id="nastaveni">
@@ -52,7 +52,7 @@ $prevName = month_label($prev); ?>
     <p class="hint">U těchto měřidel obyvatelé stav nezadávají – přijde od odečtové firmy. Podle zákona jde o teplou vodu, teplo a indikátory; studenou vodu, plyn a elektřinu můžete dál sbírat ručně, nebo je přidat, pokud je máte také na dálku.</p>
     <fieldset class="checks"><?php foreach (READING_KINDS as $k => $label): ?><label class="check"><input type="checkbox" name="kinds[]" value="<?= $k ?>"<?= in_array($k, $remote, true) ? ' checked' : '' ?>> <?= e($label) ?></label><?php endforeach ?></fieldset>
     <label class="check"><input type="checkbox" name="compare"<?= meter_compare_on() ? ' checked' : '' ?>> <span>Ukazovat obyvatelům srovnání s průměrem domu <small>Spotřeba na m² proti průměru domu – jen průměr, nikdy jednotlivé byty, a jen když má data aspoň <?= METER_COMPARE_MIN_UNITS ?> jednotek s vyplněnou plochou. Indikátory topení se mezi byty nesrovnávají.</small></span></label>
-    <button class="btn" type="submit">Uložit</button>
+    <button class="btn" type="submit">Uložit druhy měřidel</button>
   </form>
 
   <section class="card" id="import">
@@ -111,7 +111,7 @@ $prevName = month_label($prev); ?>
     <p>Obyvatelé vidí spotřebu po měsících na stránce Odečty měřidel (graf, srovnání s loňskem<?= meter_compare_on() ? ' a s průměrem domu' : '' ?>). Zákon (67/2013 Sb., § 8a) žádá, aby o ní každý měsíc prokazatelně věděli – proto jim web pošle e-mail s odkazem a upozornění do telefonu.</p>
     <form method="post" action="<?= url('/admin/odecty/dalkove') ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="auto">
       <label class="check"><input type="checkbox" name="auto"<?= $plan['on'] ? ' checked' : '' ?>> <span>Posílat automaticky každý měsíc <small>Od 5. dne v měsíci za předchozí měsíc, jakmile jsou data. Jednotkám, kterým data přijdou později, odejde upozornění dodatečně.</small></span></label>
-      <button class="btn btn-small" type="submit">Uložit</button></form>
+      <button class="btn btn-small" type="submit">Uložit rozesílání</button></form>
     <p class="meter-plan<?= $plan['on'] ? ' is-on' : '' ?>"><?php if (!$plan['on']): ?><strong>Automatika je vypnutá.</strong> Upozornění pošlete ručně tlačítkem níže.
       <?php elseif ($plan['waiting']): ?><strong>Čeká na data za <?= e(month_label($plan['month'])) ?>.</strong> Upozornění odejde samo, jakmile je pošle odečtová firma<?= $withData ? ' (zatím data má ' . $withData . ' z ' . $units . ' jednotek)' : '' ?>.
       <?php else: ?><strong>Zapnuto.</strong> Další upozornění odejde <?= e(cz_date($plan['date'])) ?> za <?= e(month_label($plan['month'])) ?>.<?php endif ?></p>

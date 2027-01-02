@@ -8,7 +8,7 @@
     <div class="space-head">
       <h2><a href="<?= url('/admin/prostory/' . $s['id']) ?>"><?= e($s['name']) ?></a> <?= $s['active'] ? '' : '<span class="status status-new">rezervace vypnuté</span>' ?></h2>
       <span class="actions"><a class="btn btn-small btn-ghost" href="<?= url('/admin/prostory/' . $s['id']) ?>">Upravit</a>
-        <form method="post" action="<?= url('/admin/prostory/' . $s['id'] . '/smazat') ?>" data-confirm="Smazat prostor „<?= e($s['name']) ?>“ i se všemi jeho rezervacemi?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></span>
+        <form method="post" action="<?= url('/admin/prostory/' . $s['id'] . '/smazat') ?>" data-confirm="Smazat prostor „<?= e($s['name']) ?>“ i se všemi jeho rezervacemi?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat prostor</button></form></span>
     </div>
     <?php if ($s['note'] !== '' && $s['note'] !== null): ?><p class="muted"><?= e($s['note']) ?></p><?php endif ?>
     <?php if (!$rows): ?><p class="empty">Žádná nadcházející rezervace.</p><?php else: ?>
@@ -20,7 +20,7 @@
           <td data-label="Čas"><?= e($r['time_from']) ?>–<?= e($r['time_to']) ?></td>
           <td data-label="Kdo"><?= e($r['author_name'] ?? '—') ?><?= !empty($r['author_units']) ? ' <small class="muted">' . e($r['author_units']) . '</small>' : '' ?></td>
           <td data-label="Poznámka"><?= e($r['note']) ?></td>
-          <td class="t-actions"><form method="post" action="<?= url('/admin/rezervace/' . $r['id'] . '/smazat') ?>" data-confirm="Zrušit tuto rezervaci?"><?= csrf_field() ?><button class="link-danger" type="submit">Zrušit</button></form></td></tr>
+          <td class="t-actions"><form method="post" action="<?= url('/admin/rezervace/' . $r['id'] . '/smazat') ?>" data-confirm="Zrušit tuto rezervaci?"><?= csrf_field() ?><button class="link-danger" type="submit">Zrušit rezervaci</button></form></td></tr>
       <?php endforeach ?>
       </tbody>
     </table>

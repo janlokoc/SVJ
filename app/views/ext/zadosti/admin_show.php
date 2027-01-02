@@ -18,7 +18,7 @@ $applies = ZADOST_TYPES[$z['type']][3]; ?>
   <form method="post" action="<?= url('/admin/zadosti/' . $z['id'] . '/jednotka') ?>" class="card form" id="tyka-se"><?= csrf_field() ?>
     <h2>Koho se hlášení týká</h2>
     <div class="form-row"><label>Jednotka <select name="unit_id"><option value="0">Zatím nepřiřazeno</option><?php foreach (unit_options() as $uid => $uname): ?><option value="<?= (int) $uid ?>"<?= $bUnit === (int) $uid ? ' selected' : '' ?> translate="no"><?= e($uname) ?></option><?php endforeach ?></select></label></div>
-    <div class="actions"><button class="btn btn-ghost" type="submit">Uložit</button><?php if ($bUnit): ?> <a class="btn btn-ghost" href="<?= url('/admin/jednotky/' . $bUnit) ?>#dodrzovani">Přehled u jednotky</a><?php endif ?></div>
+    <div class="actions"><button class="btn btn-ghost" type="submit">Uložit jednotku</button><?php if ($bUnit): ?> <a class="btn btn-ghost" href="<?= url('/admin/jednotky/' . $bUnit) ?>#dodrzovani">Přehled u jednotky</a><?php endif ?></div>
     <p class="hint">Přiřazení vidí jen výbor. U jednotky se hlášení sečtou a z nich jde připravit písemnou výstrahu (§ 1184 občanského zákoníku). Kdo hlášení podal, se dotčený vlastník nedozví.</p>
   </form>
   <?php endif ?>

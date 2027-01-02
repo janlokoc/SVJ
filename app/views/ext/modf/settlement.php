@@ -41,7 +41,7 @@ $act = fn(string $a) => csrf_field() . '<input type="hidden" name="action" value
       <?= $act('upload') ?>
       <label>Soubory PDF <input type="file" name="files[]" multiple required accept=".pdf,application/pdf"></label>
       <p class="hint">Jednotka se pozná z názvu souboru, např. <code>A-5.pdf</code>, <code><?= e(unit_prefix()) ?>B10.pdf</code> nebo <code>vyuctovani_A_3.pdf</code>. Ostatní soubory přiřadíte ručně. Najednou lze nahrát nejvýše <?= e(ini_get('max_file_uploads')) ?> souborů (celkem <?= e(ini_get('post_max_size')) ?>).<?= $published ? ' Vyúčtování je zveřejněné – nově přiřazené soubory se vlastníkům doručí hned (dnešním dnem).' : '' ?></p>
-      <div class="actions"><button class="btn" type="submit">Nahrát</button></div>
+      <div class="actions"><button class="btn" type="submit">Nahrát soubory</button></div>
     </form>
     <?php if (!$published): ?>
     <form method="post" class="card form" data-confirm="Zveřejnit vyúčtování? Vlastníci dostanou e-mail a od dne doručení běží lhůta 30 dnů pro námitky. Soubory pak už nepůjde smazat.">
@@ -65,7 +65,7 @@ $act = fn(string $a) => csrf_field() . '<input type="hidden" name="action" value
         <td data-label="Jednotka"><form method="post" class="inline-form"><?= $act('assign') ?><input type="hidden" name="item_id" value="<?= (int) $r['id'] ?>">
           <select name="unit_id" required aria-label="Jednotka pro soubor <?= e($r['original_name']) ?>"><option value="">– vyberte –</option><?php foreach ($units as $un): ?><option value="<?= (int) $un['id'] ?>"><?= e(unit_name($un)) ?></option><?php endforeach ?></select>
           <button class="btn btn-small" type="submit">Přiřadit</button></form></td>
-        <td class="t-actions"><form method="post" data-confirm="Smazat soubor <?= e($r['original_name']) ?>?"><?= $act('delete_item') ?><input type="hidden" name="item_id" value="<?= (int) $r['id'] ?>"><button class="link-danger" type="submit">Smazat</button></form></td>
+        <td class="t-actions"><form method="post" data-confirm="Smazat soubor <?= e($r['original_name']) ?>?"><?= $act('delete_item') ?><input type="hidden" name="item_id" value="<?= (int) $r['id'] ?>"><button class="link-danger" type="submit">Smazat soubor</button></form></td>
       </tr><?php endforeach ?>
     </tbody></table>
   </section>
@@ -82,7 +82,7 @@ $act = fn(string $a) => csrf_field() . '<input type="hidden" name="action" value
         <td data-label="Potvrzeno"><?= $r['confirmed_at'] !== '' ? e(cz_datetime($r['confirmed_at'])) . '<br><small class="muted">' . e($r['confirmed_name']) . '</small>' : '–' ?></td>
         <td data-label="Námitky do"><?= $r['objection_until'] !== '' ? '<span class="' . ($r['objection_until'] < $today ? 'muted' : '') . '">' . cz_date($r['objection_until']) . '</span>' : '–' ?></td>
         <td data-label="Soubor"><a href="<?= url('/vyuctovani/soubor/' . $r['id']) ?>" target="_blank" rel="noopener"><?= e(mb_strimwidth($r['original_name'], 0, 40, '…')) ?></a></td>
-        <td class="t-actions"><?php if ($r['delivered_on'] === ''): ?><form method="post" data-confirm="Smazat soubor <?= e($r['original_name']) ?>?"><?= $act('delete_item') ?><input type="hidden" name="item_id" value="<?= (int) $r['id'] ?>"><button class="link-danger" type="submit">Smazat</button></form><?php endif ?></td>
+        <td class="t-actions"><?php if ($r['delivered_on'] === ''): ?><form method="post" data-confirm="Smazat soubor <?= e($r['original_name']) ?>?"><?= $act('delete_item') ?><input type="hidden" name="item_id" value="<?= (int) $r['id'] ?>"><button class="link-danger" type="submit">Smazat soubor</button></form><?php endif ?></td>
       </tr><?php endforeach ?>
     </tbody></table>
     <?php endif ?>
@@ -125,7 +125,7 @@ $act = fn(string $a) => csrf_field() . '<input type="hidden" name="action" value
       </div><?php else: ?><p class="hint">Po zveřejnění nelze měnit období ani den doručení – podle nich běží zákonné lhůty.</p><?php endif ?>
       <label>Poznámka pro vlastníky <textarea name="note" rows="2" maxlength="2000"><?= e($s['note']) ?></textarea></label>
       <?php $aiTarget = 'textarea[name=note]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
-      <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div>
+      <div class="actions"><button class="btn btn-small" type="submit">Uložit údaje</button></div>
     </form>
     <?php if (!$published): ?><form method="post" data-confirm="Smazat celé vyúčtování včetně nahraných souborů?"><?= $act('delete') ?><button class="link-danger" type="submit">Smazat vyúčtování</button></form><?php endif ?>
   </details>

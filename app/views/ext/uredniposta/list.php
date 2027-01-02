@@ -23,7 +23,7 @@ $upoForm = function () use ($ro, $note, $ai, $today): void {
     <label class="check"><input type="checkbox" name="ai" value="1" checked> <span>Přečíst pomocí AI <small>Claude od firmy Anthropic zprávu shrne a najde lhůtu.<?= credit_shown() ? ' Platí se z kreditu služeb podle počtu stran.' : '' ?> Zprávu, kterou nechcete AI poslat, nahrajte bez zaškrtnutí.</small></span></label>
     <?php endif ?>
     <?= $note ?>
-    <div class="actions"><button class="btn" type="submit">Nahrát</button></div>
+    <div class="actions"><button class="btn" type="submit">Nahrát zprávu</button></div>
   </form>
 <?php }; ?>
 <div class="wrap page">

@@ -67,7 +67,7 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
         <td data-label=""><div class="actions">
           <?php if ($hOn): ?><form method="post" action="<?= url('/admin/api') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="hook_test"><input type="hidden" name="id" value="<?= (int) $h['id'] ?>"><button class="btn btn-small btn-ghost nowrap" type="submit">Poslat zkušební zprávu</button></form><?php endif ?>
           <form method="post" action="<?= url('/admin/api') ?>"><?= csrf_field() ?><input type="hidden" name="do" value="hook_toggle"><input type="hidden" name="id" value="<?= (int) $h['id'] ?>"><input type="hidden" name="on" value="<?= $hOn ? '0' : '1' ?>"><button class="btn btn-small btn-ghost nowrap" type="submit"><?= $hOn ? 'Vypnout' : 'Zapnout' ?></button></form>
-          <form method="post" action="<?= url('/admin/api') ?>" data-confirm="Smazat webhook „<?= e($h['name']) ?>“? Čekající zprávy se zahodí."><?= csrf_field() ?><input type="hidden" name="do" value="hook_delete"><input type="hidden" name="id" value="<?= (int) $h['id'] ?>"><button class="btn btn-small btn-ghost nowrap" type="submit">Smazat</button></form>
+          <form method="post" action="<?= url('/admin/api') ?>" data-confirm="Smazat webhook „<?= e($h['name']) ?>“? Čekající zprávy se zahodí."><?= csrf_field() ?><input type="hidden" name="do" value="hook_delete"><input type="hidden" name="id" value="<?= (int) $h['id'] ?>"><button class="btn btn-small btn-ghost nowrap" type="submit">Smazat webhook</button></form>
         </div></td>
       </tr><?php endforeach ?>
     </tbody></table>
@@ -138,7 +138,7 @@ $docs = function_exists('platform_url') ? platform_url('/api') : ''; ?>
               <label>Platnost <select name="ttl"><option value="keep">ponechat (<?= $k['expires_at'] !== '' ? 'do ' . e(cz_datetime($k['expires_at'])) : 'bez omezení' ?>)</option><?php foreach (API_KEY_TTL as $th => $tl): ?><option value="<?= $th ?>"><?= $th ? 'prodloužit: ' . e($tl) . ' od teď' : e($tl) ?></option><?php endforeach ?></select></label>
               <button class="btn btn-small" type="submit">Uložit oprávnění</button></form></details><?php endif ?></td>
         <td data-label="Naposledy použit"><?= $k['last_used_at'] !== '' ? e(cz_datetime($k['last_used_at'])) : '–' ?></td>
-        <td data-label=""><?php if ($k['revoked_at'] === ''): ?><form method="post" action="<?= url('/admin/api') ?>" data-confirm="Zrušit klíč „<?= e($k['name']) ?>“? Dodavatel přestane posílat data."><?= csrf_field() ?><input type="hidden" name="do" value="revoke"><input type="hidden" name="id" value="<?= (int) $k['id'] ?>"><button class="btn btn-small btn-ghost nowrap" type="submit">Zrušit</button></form><?php else: ?><small>zrušen <?= e(cz_date($k['revoked_at'])) ?></small><?php endif ?></td>
+        <td data-label=""><?php if ($k['revoked_at'] === ''): ?><form method="post" action="<?= url('/admin/api') ?>" data-confirm="Zrušit klíč „<?= e($k['name']) ?>“? Dodavatel přestane posílat data."><?= csrf_field() ?><input type="hidden" name="do" value="revoke"><input type="hidden" name="id" value="<?= (int) $k['id'] ?>"><button class="btn btn-small btn-ghost nowrap" type="submit">Zrušit klíč</button></form><?php else: ?><small>zrušen <?= e(cz_date($k['revoked_at'])) ?></small><?php endif ?></td>
       </tr><?php endforeach ?>
     </tbody></table><?php endif ?>
   </section>

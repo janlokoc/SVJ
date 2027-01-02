@@ -11,7 +11,7 @@
       <div class="form-row"><label>Telefon pro obyvatele <input type="text" name="phone" value="<?= e($partner['phone']) ?>"<?= $owner ? '' : ' disabled' ?>></label><label>E-mail pro obyvatele <input type="email" name="email" value="<?= e($partner['email']) ?>"<?= $owner ? '' : ' disabled' ?>></label></div>
       <?php if ($logo !== ''): ?><p><img src="<?= e($logo) ?>" alt="Logo firmy" class="partner-brand-logo"> <?php if ($owner): ?><label class="check"><input type="checkbox" name="logo_remove" value="1"> Odebrat logo</label><?php endif ?></p><?php endif ?>
       <?php if ($owner): ?><label>Logo <small class="muted">(PNG nebo JPG do 200 kB)</small> <input type="file" name="logo" accept="image/png,image/jpeg"></label>
-      <button class="btn" type="submit">Uložit</button><?php else: ?><p class="hint">Údaje mění správce účtu firmy.</p><?php endif ?>
+      <button class="btn" type="submit">Uložit značku</button><?php else: ?><p class="hint">Údaje mění správce účtu firmy.</p><?php endif ?>
     </form>
     <section class="card form"><h2>Odkaz pro nové domy</h2>
       <p class="muted">Pošlete ho společenstvím, která chtějí web. Při registraci výbor jedním zaškrtnutím potvrdí, že dům spravujete – nemusíte pak o přístup žádat a dům se Vám hned ukáže v portálu.</p>
@@ -25,7 +25,7 @@
       <label>IBAN <small class="muted">(pro QR platbu)</small> <input type="text" name="iban" value="<?= e($partner['iban'] ?? '') ?>" placeholder="CZ00 0800 0000 0001 2345 6789"<?= $owner ? '' : ' disabled' ?>></label></div>
     <div class="form-row"><label>Splatnost (dní) <input type="number" name="inv_due" value="<?= (int) ($partner['inv_due'] ?? 14) ?>" min="0" max="90"<?= $owner ? '' : ' disabled' ?>></label>
       <label class="check"><input type="checkbox" name="vat" value="1"<?= (int) ($partner['vat_rate'] ?? 0) ? ' checked' : '' ?><?= $owner ? '' : ' disabled' ?>> Jsme plátci DPH (21 %)</label></div>
-    <?php if ($owner): ?><button class="btn" type="submit">Uložit</button><?php endif ?></form>
+    <?php if ($owner): ?><button class="btn" type="submit">Uložit fakturační údaje</button><?php endif ?></form>
   <?php if (shop_shown()): ?><form method="post" class="card form" id="cena"><h2>Cena pro SVJ a Vaše marže</h2><?= csrf_field() ?><input type="hidden" name="action" value="resale">
     <p class="muted">Edice platíte na společné faktuře s množstevní slevou (teď <?= $disc ?> %). Portál je pro Vás zdarma: platíte jen za weby domů a ty Vám platí jednotlivá SVJ – Vaší cenou, třeba jako součást správy. Tady si cenu zapište a uvidíte, kolik na každém domě vyděláte; faktury společenstvím pak vystavíte v části <a href="<?= url('/fakturace/svj') ?>">Faktury společenstvím</a>. Ceny jsou bez DPH.</p>
     <label>Vaše roční cena za web pro SVJ <small class="muted">(výchozí pro všechny domy)</small> <input type="text" name="resale" value="<?= $def ?: '' ?>" inputmode="numeric" placeholder="např. 4 500"<?= $owner ? '' : ' disabled' ?>></label>

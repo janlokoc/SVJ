@@ -1746,7 +1746,7 @@ function session_lazy_finish(): void
  * nevypadá jako Upravit vedle něj – je schované v nabídce „…“ řádku a označené jako nebezpečná akce. Potvrzení zůstává
  * ($confirm v data-confirm), odesílá se POST s CSRF. $name pojmenuje řádek pro čtečky obrazovky.
  */
-function row_delete(string $action, string $confirm, string $name = '', string $label = 'Smazat'): string
+function row_delete(string $action, string $confirm, string $name, string $label): string
 {
     return '<details class="row-more" data-row-more><summary title="Další akce"><span aria-hidden="true">…</span><span class="sr-only">Další akce'
         . ($name !== '' ? ': ' . e($name) : '') . '</span></summary><div class="row-more-menu">'

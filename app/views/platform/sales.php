@@ -28,7 +28,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="action" value="settings">
         <div class="form-row"><label>Cíl – cizích platících domů <input type="number" name="sales_goal" min="1" value="<?= $goal ?>" required></label>
           <label>Do kdy <input type="date" name="sales_deadline" value="<?= e($funnel['deadline']) ?>" required></label></div>
-        <button class="btn" type="submit">Uložit</button></form>
+        <button class="btn" type="submit">Uložit cíl</button></form>
     </details>
   </section>
 
@@ -53,8 +53,8 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
             <label class="check"><input type="checkbox" name="demo_done" value="1"<?= $l['demo_done'] ? ' checked' : '' ?>> Ukázka proběhla</label>
             <label>Založený web (adresa) <input type="text" name="tenant" value="<?= e($l['tenant']) ?>" list="weby-domu" autocomplete="off" placeholder="začněte psát název"></label>
             <label>Poznámka <textarea name="note" rows="2"><?= e($l['note']) ?></textarea></label>
-            <button class="btn btn-small" type="submit">Uložit</button></form>
-          <form method="post" onsubmit="return confirm('Smazat kontakt?')"><?= csrf_field() ?><input type="hidden" name="action" value="lead_delete"><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Smazat</button></form>
+            <button class="btn btn-small" type="submit">Uložit kontakt</button></form>
+          <form method="post" onsubmit="return confirm('Smazat kontakt?')"><?= csrf_field() ?><input type="hidden" name="action" value="lead_delete"><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Smazat kontakt</button></form>
         </details></td></tr><?php endforeach ?>
     </tbody></table>
     <?php else: ?><p class="empty">Zatím žádný kontakt.</p><?php endif ?>
@@ -64,7 +64,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <div class="form-row"><label>Odkud <select name="source"><?= $opts(SALES_SOURCES, $lf['source']) ?></select></label>
         <label>Stav <select name="stage"><?= $opts(SALES_STAGES, $lf['stage']) ?></select></label></div>
       <label>Poznámka <textarea name="note" rows="2"><?= e($lf['note']) ?></textarea></label>
-      <button class="btn" type="submit">Zapsat</button></form>
+      <button class="btn" type="submit">Zapsat kontakt</button></form>
   </section>
 
   <section id="domy">
@@ -115,7 +115,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
         <label>Poznámka <input type="text" name="note" value="<?= e($p['note']) ?>" maxlength="500"></label>
         <label class="check"><input type="checkbox" name="active" value="1"<?= $p['active'] ? ' checked' : '' ?>> Odkaz platí (vypnutý odkaz slevu nedá, dosavadní weby ji mají dál)</label>
         <p class="hint">Změna kódu znamená nový odkaz – starý přestane fungovat.</p>
-        <button class="btn btn-small" type="submit">Uložit</button></form>
+        <button class="btn btn-small" type="submit">Uložit doporučitele</button></form>
     </details>
     <?php endforeach ?>
     <?php else: ?><p class="empty">Zatím žádný doporučitel.</p><?php endif ?>
@@ -126,7 +126,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <div class="form-row"><label>Sleva na první rok – Standard (Kč<?= bez_dph() ?>) <input type="number" name="discount" min="0" max="100000" value="<?= (int) ($pForm['discount'] ?? PROMOTER_DISCOUNT) ?>"></label>
         <label>Sleva na první rok – Premium (Kč<?= bez_dph() ?>) <input type="number" name="discount_premium" min="0" max="100000" value="<?= (int) ($pForm['discount_premium'] ?? PROMOTER_DISCOUNT_PREMIUM) ?>"></label></div>
       <label>Poznámka (nepovinné) <input type="text" name="note" value="<?= e($pForm['note'] ?? '') ?>" maxlength="500" placeholder="např. odkud ho známe, na čem jsme se domluvili"></label>
-      <button class="btn" type="submit">Přidat</button></form>
+      <button class="btn" type="submit">Přidat doporučitele</button></form>
   </section>
 
   <section id="kdo">
@@ -142,7 +142,7 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <label>Fotka (JPEG, PNG nebo WebP do 3 MB) <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
       <?php if (about_photo_file() !== ''): ?><p><img class="about-photo" src="<?= e(platform_url('/kdo-za-tim-stoji/foto')) ?>?v=<?= e(pset('about_photo_v')) ?>" alt="" width="96" height="96" style="width:96px;height:96px"></p>
         <label class="check"><input type="checkbox" name="photo_delete" value="1"> Smazat fotku</label><?php endif ?>
-      <button class="btn" type="submit">Uložit</button></form>
+      <button class="btn" type="submit">Uložit představení</button></form>
   </section>
 
   <section id="doporuceni">
@@ -154,8 +154,8 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <div class="form-row"><label>Kdo <input type="text" name="who" value="<?= e($r['who']) ?>" required></label><label>Dům <input type="text" name="house" value="<?= e($r['house']) ?>"></label></div>
       <div class="form-row"><label>Souhlas se zveřejněním ze dne <input type="date" name="consent" value="<?= e($r['consent']) ?>"></label><label>Pořadí <input type="number" name="sort" value="<?= (int) $r['sort'] ?>"></label></div>
       <label class="check"><input type="checkbox" name="visible" value="1"<?= $r['visible'] ? ' checked' : '' ?>> Zveřejnit</label>
-      <div class="actions"><button class="btn btn-small" type="submit">Uložit</button>
-        <button class="btn btn-small btn-ghost" type="submit" name="action" value="testimonial_delete" formnovalidate onclick="return confirm('Smazat doporučení?')">Smazat</button></div>
+      <div class="actions"><button class="btn btn-small" type="submit">Uložit doporučení</button>
+        <button class="btn btn-small btn-ghost" type="submit" name="action" value="testimonial_delete" formnovalidate onclick="return confirm('Smazat doporučení?')">Smazat doporučení</button></div>
     </form>
     <?php endforeach ?>
     <form method="post" class="card form"><h3>Přidat doporučení</h3><?= csrf_field() ?><input type="hidden" name="action" value="testimonial_add">
@@ -163,6 +163,6 @@ $opts = fn(array $list, string $sel) => implode('', array_map(fn($v, $l) => '<op
       <div class="form-row"><label>Kdo <input type="text" name="who" value="<?= e($tf['who']) ?>" placeholder="např. Petr, předseda výboru" required></label><label>Dům <input type="text" name="house" value="<?= e($tf['house']) ?>" placeholder="např. SVJ Lipová, 24 bytů, Brno"></label></div>
       <div class="form-row"><label>Souhlas se zveřejněním ze dne <input type="date" name="consent" value="<?= e($tf['consent']) ?>"></label><label>Pořadí <input type="number" name="sort" value="<?= (int) $tf['sort'] ?>"></label></div>
       <label class="check"><input type="checkbox" name="visible" value="1"<?= $tf['visible'] ? ' checked' : '' ?>> Zveřejnit</label>
-      <button class="btn" type="submit">Přidat</button></form>
+      <button class="btn" type="submit">Přidat doporučení</button></form>
   </section>
 </div>

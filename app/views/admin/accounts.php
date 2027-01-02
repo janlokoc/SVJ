@@ -18,7 +18,7 @@ $txTable = function (array $list) use ($unitOpts) { ?>
         <td data-label="Jednotka"><form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="bank_assign"><input type="hidden" name="tx" value="<?= (int) $t['id'] ?>">
           <select name="unit_id" aria-label="Jednotka pro platbu"><option value="0"><?= $t['unit_id'] ? 'zrušit přiřazení' : 'nespárováno – vyberte' ?></option><?php foreach ($unitOpts as $u): ?><option value="<?= (int) $u['id'] ?>"<?= (int) $t['unit_id'] === (int) $u['id'] ? ' selected' : '' ?>><?= e(unit_name($u)) ?></option><?php endforeach ?></select>
           <?php if ($t['counter_account'] !== '' && !(int) $t['unit_id']): ?><label class="check"><input type="checkbox" name="remember" value="1" checked> <small>i další platby z tohoto účtu</small></label><?php endif ?>
-          <button class="btn btn-small btn-ghost" type="submit">Uložit</button></form></td></tr><?php endforeach ?>
+          <button class="btn btn-small btn-ghost" type="submit">Uložit jednotku</button></form></td></tr><?php endforeach ?>
     </tbody></table></div>
 <?php }; ?>
 <div class="wrap page">
@@ -93,7 +93,7 @@ $txTable = function (array $list) use ($unitOpts) { ?>
         <label>Od dlužné částky (Kč) <input type="text" name="min" inputmode="numeric" value="<?= (int) $remind['min'] ?>"></label>
         <label>Znovu nejdřív po (dnech) <input type="number" name="every" min="7" max="365" value="<?= (int) $remind['every'] ?>"></label>
       </div>
-      <div class="actions"><button class="btn btn-ghost" type="submit">Uložit</button></div>
+      <div class="actions"><button class="btn btn-ghost" type="submit">Uložit upomínky</button></div>
     </form>
   </details>
   <?php endif ?>
