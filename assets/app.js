@@ -2882,6 +2882,16 @@ document.querySelectorAll('[data-who]').forEach((box) => {
   });
 })();
 
+// Co je potřeba zařídit (konzole): odkaz s kotvou rozbalí úkol, na který míří.
+(() => {
+  const openTask = () => {
+    const d = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (d && d.matches('details.zar-item')) { d.open = true; d.scrollIntoView(); }
+  };
+  window.addEventListener('hashchange', openTask);
+  openTask();
+})();
+
 // Novinky po měsících: odkaz z obsahu (nebo adresa s kotvou) rozbalí sbalený měsíc či den, na který míří.
 (() => {
   if (!document.querySelector('details.novinky-month')) return;

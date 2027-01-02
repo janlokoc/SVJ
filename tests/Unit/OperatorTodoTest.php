@@ -26,16 +26,41 @@ final class OperatorTodoTest extends TestCase
         $this->assertFalse($items['sso-apple']['ready'], 'bez údajů v config.php čeká');
     }
 
-    /** Reklamu web nepozná: úkol čeká, dokud ho provozovatel nepotvrdí, a připomene, že nahraná kampaň sama neutrácí. */
-    public function testAdTrialIsConfirmedByOperator(): void
+    /** Rozhodnutí provozovatele 2. 1. 2027: v konzoli je vše, co je na provozovateli, v pořadí podle naléhavosti a pod tím zbytek. */
+    public function testNextTasksComeFirstInGivenOrder(): void
     {
-        $t = operator_todo()['reklama'];
-        $this->assertTrue($t['manual']);
-        $this->assertFalse($t['ready']);
-        $this->assertNotSame('', $t['added']);
-        $this->assertStringContainsString('nic se neutratí', $t['why']);
+        $items = array_filter(operator_todo(), fn($t) => !$t['priority']);
+        $this->assertSame([], array_diff(OPERATOR_TODO_NEXT, array_keys(operator_todo())), 'na řadě je jen existující úkol');
+        $this->assertSame(OPERATOR_TODO_NEXT, array_slice(array_keys($items), 0, count(OPERATOR_TODO_NEXT)));
+        $this->assertArrayNotHasKey('reklama', $items, 'účet Sklik už běží');
+        foreach (['sklik-dotazy', 'zaloha-otevrit', 'jednani-domu', 'sms-smlouva', 'facebook-stranka', 'dopisy-vyborum'] as $k) {
+            $this->assertTrue($items[$k]['manual'], $k);
+            $this->assertFalse($items[$k]['ready'], $k);
+            $this->assertLessThanOrEqual(5, count($items[$k]['steps']), $k . ': krátký postup');
+        }
         // Reklama jde jen přes Sklik: Google účtuje ze zahraničí a neplátci DPH by tím vznikla registrace.
-        $this->assertStringNotContainsString('Google', json_encode($t, JSON_UNESCAPED_UNICODE));
+        $this->assertStringNotContainsString('Google Ads', json_encode($items, JSON_UNESCAPED_UNICODE));
+        $showDone = $showParked = false;
+        ob_start();
+        require dirname(__DIR__, 2) . '/app/views/ext/zarizeni/console.php';
+        $html = (string) ob_get_clean();
+        $this->assertSame(1, substr_count($html, '<h2>Na řadě teď</h2>'));
+        $this->assertSame(1, substr_count($html, '<h2>Později</h2>'));
+        $this->assertSame(1, preg_match_all('~<details class="card zar-item[^>]* open>~', $html), 'rozbalený je jen první úkol');
+    }
+
+    /** Měsíční úkol se po čtyřech týdnech vrátí; staré potvrzení „1“ už neplatí. */
+    public function testMonthlyTaskReturns(): void
+    {
+        $old = pset('todo_done_search-dotazy');
+        try {
+            foreach (['1' => false, date('Y-m-d') => true, date('Y-m-d', strtotime('-27 days')) => true, date('Y-m-d', strtotime('-28 days')) => false] as $v => $ready) {
+                pset_save('todo_done_search-dotazy', (string) $v);
+                $this->assertSame($ready, operator_todo()['search-dotazy']['ready'], (string) $v);
+            }
+        } finally {
+            pset_save('todo_done_search-dotazy', $old);
+        }
     }
 
     /** Převod hostingu a domény web nepozná: čeká na potvrzení a je mezi úkoly nahoře; jméno ani IČO ve veřejném kódu není. */
@@ -46,7 +71,7 @@ final class OperatorTodoTest extends TestCase
         $this->assertFalse($t['ready']);
         $this->assertFalse($t['parked']);
         $text = implode(' ', $t['steps']);
-        $this->assertStringContainsString('článek 8b', $text);
+        $this->assertStringContainsString('potvrdit ji musí oba', $text);
         $this->assertStringContainsString('DNS) neměňte', $text);
         $this->assertDoesNotMatchRegularExpression('/\\b\\d{8}\\b/', $text);
         try {
@@ -202,7 +227,7 @@ final class OperatorTodoTest extends TestCase
             $this->assertArrayHasKey($k, OPERATOR_TODO_ADDED, "Úkol $k nemá datum v OPERATOR_TODO_ADDED");
             $this->assertMatchesRegularExpression('~^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$~', OPERATOR_TODO_ADDED[$k]);
         }
-        $dates = array_column(array_filter(operator_todo(), fn($t) => !$t['priority']), 'added');   // prioritní úkoly jsou nad tím
+        $dates = array_column(array_filter(operator_todo(), fn($t) => !$t['priority'] && !$t['next']), 'added');   // naléhavé a na řadě jsou nad tím
         $sorted = $dates;
         rsort($sorted);
         $this->assertSame($sorted, $dates);
@@ -290,7 +315,7 @@ final class OperatorTodoTest extends TestCase
             pset_save('cron_last', $old);
         }
         $fb = implode(' ', operator_todo()['sso-facebook']['steps']);
-        $this->assertStringContainsString('firemní portfolio', $fb);
+        $this->assertStringContainsString('firemního portfolia', $fb);
         $this->assertStringContainsString('Teprve teď', $fb);
     }
 
