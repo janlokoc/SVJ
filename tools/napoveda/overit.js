@@ -3027,7 +3027,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       check(await helpLink(admin, 'uklid-a-udrzba-qr'), 'odkaz na návod u nadpisu');
       check(await navTab(admin, '/admin/cinnosti') === 'Technická správa / Revize a údržba', 'Práce dodavatelů (QR): Technická správa → Revize a údržba, záložka');
       await admin.goto(T + '/admin/cinnosti');
-      await admin.click('main a:has-text("+ Přidat činnost")');
+      await admin.click('main a:has-text("+ Přidat první činnost")');
       await admin.fill('[name=title]', 'Úklid schodiště'); await admin.fill('[name=place]', 'Vchod A, přízemí až 3. patro');
       const supId = sql("SELECT id FROM suppliers WHERE name = 'Úklid Čistý dům'");
       await admin.selectOption('[name=supplier_id]', supId); await admin.selectOption('[name=freq]', 'weekly'); await admin.selectOption('[name=weekday]', pWeekday);
