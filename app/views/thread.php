@@ -9,7 +9,7 @@ $item = function (array $p) use ($me, $blocked, $reported) {
       <time><?= cz_datetime($p['created_at']) ?></time>
       <?php if ($me['role'] === 'admin'): ?><a class="reply-edit" href="<?= url('/admin/diskuze/' . $p['id']) ?>">Upravit</a><?php endif ?>
       <?php if ($me['role'] === 'admin' || (int) $p['author_id'] === (int) $me['id']): ?>
-        <form method="post" action="<?= url('/diskuze/' . $p['id'] . '/smazat') ?>" data-confirm="Opravdu smazat tento příspěvek?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form>
+        <form method="post" action="<?= url('/diskuze/' . $p['id'] . '/smazat') ?>" data-confirm="Opravdu smazat tento příspěvek?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat příspěvek</button></form>
       <?php endif ?>
       <?php if (!$mine && $p['author_id'] && $me['role'] !== 'admin'): ?><a class="reply-edit" href="<?= url('/nahlasit/prispevek/' . $p['id']) ?>" rel="nofollow">Nahlásit</a><?php endif ?>
     </header>

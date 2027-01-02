@@ -80,7 +80,7 @@ $money = fn($v) => (float) $v ? str_replace('.', ',', (string) round((float) $v,
         <label>Soubory <input type="file" name="files[]" multiple required accept=".<?= implode(',.', ALLOWED_EXT) ?>"></label>
       </div>
       <p class="hint">Přílohy vidí jen správci webu a kontrolní komise.</p>
-      <div class="actions"><button class="btn btn-small" type="submit">Nahrát</button></div>
+      <div class="actions"><button class="btn btn-small" type="submit">Nahrát přílohy</button></div>
     </form>
   </section>
   <?php if ($invoices !== null): ?>

@@ -36,7 +36,7 @@ $previewTable = function (array $pv) use ($fields): void { ?>
     <div class="actions">
       <button class="btn btn-ghost" type="submit" name="action" value="check">Zkontrolovat znovu</button>
       <?php if (!$preview['missing'] && $preview['ok'] > 0): ?><button class="btn" type="submit" name="action" value="save">Uložit <?= (int) $preview['ok'] ?> <?= $preview['ok'] === 1 ? 'řádek' : ($preview['ok'] < 5 ? 'řádky' : 'řádků') ?></button><?php endif ?>
-      <button class="btn btn-ghost" type="submit" name="action" value="cancel" formnovalidate>Zrušit</button>
+      <button class="btn btn-ghost" type="submit" name="action" value="cancel" formnovalidate>Zrušit import</button>
     </div>
   </form>
 

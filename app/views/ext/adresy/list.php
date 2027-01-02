@@ -17,7 +17,7 @@ uasort($rows, fn($a, $b) => $a['has'] <=> $b['has']);   // nejdřív ti, komu ad
   <?php if ($o['lost']): ?><section class="card callout" id="nesedi"><h2>Jméno nesedí s evidencí</h2>
     <p>Tyto adresy zadal někdo, kdo u jednotky není vedený jako vlastník. Může mít v účtu jiné jméno, nebo byt prodal. Pokud je to vlastník, adresu zapište níže k jeho jménu.</p>
     <ul class="todo-list"><?php foreach ($o['lost'] as $l): ?><li><span><strong><?= e(unit_name($l['unit'])) ?></strong> <?= e($l['name'] . ': ' . adr_text($l)) ?> <small class="muted"><?= cz_date(substr($l['at'], 0, 10)) ?></small></span>
-      <form method="post" data-confirm="Smazat tuto adresu?"><?= csrf_field() ?><input type="hidden" name="do" value="drop"><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Smazat</button></form></li><?php endforeach ?></ul></section><?php endif ?>
+      <form method="post" data-confirm="Smazat tuto adresu?"><?= csrf_field() ?><input type="hidden" name="do" value="drop"><input type="hidden" name="id" value="<?= (int) $l['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Smazat adresu</button></form></li><?php endforeach ?></ul></section><?php endif ?>
   <table class="table" id="adresy-table"><thead><tr><th>Jednotka</th><th>Vlastník</th><th>Kam psát</th><th></th></tr></thead><tbody>
     <?php foreach ($rows as $k => $r): $k = (string) $k; $o1 = $r['options'][$r['adr']] ?? null; $v = $open === $k ? $in : null; ?>
     <tr>
@@ -29,8 +29,8 @@ uasort($rows, fn($a, $b) => $a['has'] <=> $b['has']);   // nejdřív ti, komu ad
         <form method="post" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="save"><input type="hidden" name="key" value="<?= e($k) ?>"><input type="hidden" name="name" value="<?= e($r['name']) ?>">
           <label>Ulice a číslo <input type="text" name="street" value="<?= e((string) ($v['street'] ?? ($r['has'] ? $r['street'] : ''))) ?>" maxlength="45" required></label>
           <label>PSČ a obec <input type="text" name="city" value="<?= e((string) ($v['city'] ?? ($r['has'] ? substr($r['zip'], 0, 3) . ' ' . substr($r['zip'], 3) . ' ' . $r['city'] : ''))) ?>" maxlength="60" placeholder="602 00 Brno" required></label>
-          <button class="btn btn-small" type="submit">Uložit</button></form>
-        <?php if ($r['has']): ?><form method="post" data-confirm="Smazat korespondenční adresu? Dopisy pak půjdou na adresu z katastru."><?= csrf_field() ?><input type="hidden" name="do" value="delete"><input type="hidden" name="key" value="<?= e($k) ?>"><input type="hidden" name="name" value="<?= e($r['name']) ?>"><button class="link-danger" type="submit">Smazat</button></form><?php endif ?>
+          <button class="btn btn-small" type="submit">Uložit adresu</button></form>
+        <?php if ($r['has']): ?><form method="post" data-confirm="Smazat korespondenční adresu? Dopisy pak půjdou na adresu z katastru."><?= csrf_field() ?><input type="hidden" name="do" value="delete"><input type="hidden" name="key" value="<?= e($k) ?>"><input type="hidden" name="name" value="<?= e($r['name']) ?>"><button class="link-danger" type="submit">Smazat adresu</button></form><?php endif ?>
       </details></td>
     </tr><?php endforeach ?>
   </tbody></table>

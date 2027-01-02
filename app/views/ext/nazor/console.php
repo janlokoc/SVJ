@@ -9,7 +9,7 @@
     <h2 class="h-small"><?= e($r['house'] !== '' ? $r['house'] : 'Dům neuvedený') ?></h2>
     <p class="muted"><?= cz_datetime($r['created_at']) ?><?= $r['contact'] !== '' ? ' · ' . e($r['contact']) : ' · bez kontaktu' ?><?= $r['news'] ? ' · souhlasí s novinkami e-mailem' : '' ?></p>
     <?php foreach (OPINION_QUESTIONS as $k => $q): if ($r[$k] === '') { continue; } ?><p><strong><?= e($q) ?></strong><br><?= nl2br(e($r[$k])) ?></p><?php endforeach ?>
-    <form method="post" action="<?= url('/odpovedi/' . (int) $r['id'] . '/smazat') ?>" data-confirm="Smazat tuto odpověď? Vrátit to nejde."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form>
+    <form method="post" action="<?= url('/odpovedi/' . (int) $r['id'] . '/smazat') ?>" data-confirm="Smazat tuto odpověď? Vrátit to nejde."><?= csrf_field() ?><button class="link-danger" type="submit">Smazat odpověď</button></form>
   </article>
   <?php endforeach ?>
   <p class="hint">Webu založenému z dopisu se poděkování připíše samo. Ručně ho dáte takto: Weby domů → dům → Předplatné → edice Premium, „Platí do“ <?= cz_date(date('Y-m-d', strtotime('+' . OPINION_GIFT_MONTHS . ' months'))) ?> (počítáno ode dneška) a „Nastavit do zvoleného data“. Platba ani faktura tím nevznikne. Odpovědi se po 2 letech samy smažou.</p>

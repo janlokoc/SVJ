@@ -45,7 +45,7 @@ $grantRemote = grant_remote_units((int) $ev['id']); ?>
               <label><span class="sr-only">Jméno zmocněnce</span><input type="text" name="proxy_name" value="<?= e($proxy) ?>" placeholder="jméno zmocněnce" maxlength="190"></label>
               <?php if (!$r['file_id']): ?><label class="check"><input type="checkbox" name="proxy_ok" value="1"<?= $r['proxy_ok'] ? ' checked' : '' ?>> plná moc předložena</label><?php endif ?>
             </div>
-            <button class="btn btn-small btn-ghost presence-save" type="submit">Uložit</button>
+            <button class="btn btn-small btn-ghost presence-save" type="submit">Uložit přítomnost</button>
             <span class="presence-state" aria-live="polite"></span><span class="tag hybrid-online-tag" data-online-badge<?= $mode === 'online' ? '' : ' hidden' ?>>online</span>
           </form><?php endif ?>
         </td>
@@ -95,7 +95,7 @@ $grantRemote = grant_remote_units((int) $ev['id']); ?>
                 <fieldset class="seg seg-small"><legend class="sr-only">Hlas jednotky <?= e(voter_name($u)) ?></legend>
                   <?php foreach (MOTION_CHOICES as $k => $label): ?><label><input type="radio" name="choice" value="<?= $k ?>"<?= $c === $k ? ' checked' : '' ?>><span><?= $label ?></span></label><?php endforeach ?>
                 </fieldset>
-                <button class="btn btn-small btn-ghost presence-save" type="submit">Uložit</button>
+                <button class="btn btn-small btn-ghost presence-save" type="submit">Uložit hlas</button>
               </form><?php endif ?></li>
           <?php endforeach ?>
           </ul>
@@ -109,7 +109,7 @@ $grantRemote = grant_remote_units((int) $ev['id']); ?>
             <form method="post" action="<?= url($base) ?>" class="form"><?= csrf_field() ?><input type="hidden" name="do" value="motion-edit"><input type="hidden" name="motion_id" value="<?= $m['id'] ?>">
               <label>Znění návrhu <input type="text" name="title" value="<?= e($m['title']) ?>" maxlength="300" required></label>
               <label>Potřebná většina <select name="majority"><?php foreach (MAJORITY as $k => $mj): ?><option value="<?= $k ?>"<?= $m['majority'] === $k ? ' selected' : '' ?>><?= e($mj[0]) ?></option><?php endforeach ?></select></label>
-              <button class="btn btn-small" type="submit">Uložit</button></form></details><?php endif ?>
+              <button class="btn btn-small" type="submit">Uložit znění</button></form></details><?php endif ?>
           <form method="post" action="<?= url($base) ?>" class="inline-form" data-confirm="Smazat návrh včetně hlasů?"><?= csrf_field() ?><input type="hidden" name="motion_id" value="<?= $m['id'] ?>"><button class="link-btn" name="do" value="motion-delete" type="submit">smazat návrh</button></form>
         </div>
       </article>

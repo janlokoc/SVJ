@@ -38,7 +38,7 @@ $made = pap_made_counts([...$done, ...$kept]); ?>
   <?php if ($bad): ?>
   <section class="card"><h2>Tyto soubory se nepodařilo přečíst</h2>
     <ul class="pap-rows"><?php foreach ($bad as $b): ?><li><div><strong><?= e($b['original_name']) ?></strong><small class="is-neg"><?= e($b['note']) ?></small></div>
-      <?php if (!is_audit()): ?><form method="post" action="<?= url('/admin/papiry/soubor/' . $b['id']) ?>"><?= csrf_field() ?><?php if ($can): ?><button class="link-btn" name="do" value="again" type="submit">Zkusit znovu</button><?php endif ?> <button class="link-danger" name="do" value="remove" type="submit">Smazat</button></form><?php endif ?></li><?php endforeach ?></ul>
+      <?php if (!is_audit()): ?><form method="post" action="<?= url('/admin/papiry/soubor/' . $b['id']) ?>"><?= csrf_field() ?><?php if ($can): ?><button class="link-btn" name="do" value="again" type="submit">Zkusit znovu</button><?php endif ?> <button class="link-danger" name="do" value="remove" type="submit">Smazat soubor</button></form><?php endif ?></li><?php endforeach ?></ul>
   </section>
   <?php endif ?>
 
@@ -106,7 +106,7 @@ $made = pap_made_counts([...$done, ...$kept]); ?>
         </div>
         <?php if (!is_audit()): ?><p class="pap-tools"><?php if ($i > 0 && $can && !$demo && $d['files'] !== ''): ?><button class="link-btn" name="do" value="join" type="submit" formnovalidate>Je to další stránka předchozího papíru</button> <?php endif ?><?php if ($can && !$demo && $d['files'] !== ''): ?><button class="link-btn" name="do" value="again" type="submit" formnovalidate>Přečíst znovu</button><?php endif ?></p><?php endif ?>
       </details>
-      <div class="actions"><?php if (!is_audit()): ?><button class="btn" name="do" value="apply" type="submit">Uložit</button><button class="btn btn-ghost" name="do" value="remove" type="submit" formnovalidate data-confirm="Smazat papír i jeho soubor?">Smazat papír</button><?php endif ?><?= $paper($d) ?></div>
+      <div class="actions"><?php if (!is_audit()): ?><button class="btn" name="do" value="apply" type="submit">Uložit údaje</button><button class="btn btn-ghost" name="do" value="remove" type="submit" formnovalidate data-confirm="Smazat papír i jeho soubor?">Smazat papír</button><?php endif ?><?= $paper($d) ?></div>
     </form>
     <?php endforeach ?>
   </section>
@@ -119,7 +119,7 @@ $made = pap_made_counts([...$done, ...$kept]); ?>
     <details<?= $label === 'Jen u výboru' && !$docs ? ' open' : '' ?>><summary><?= $label ?> (<?= count($rows) ?>)</summary>
       <ul class="pap-rows"><?php foreach ($rows as $d): ?><li><div><strong><?= e($name($d)) ?></strong>
         <small><?= e(implode(' · ', array_filter([PAP_KINDS[$d['data']['kind']] ?? '', ($d['data']['doc_date'] ?? '') !== '' ? cz_date($d['data']['doc_date']) : '']))) ?><?php foreach ($d['result'] as [$k, $t, $href]): ?> · <a href="<?= url($href) ?>"><?= e($k . ': ' . $t) ?></a><?php endforeach ?></small></div>
-        <?php if ($d['state'] === 'vybor'): ?><form method="post" action="<?= url('/admin/papiry/' . $d['id']) ?>" data-confirm="Smazat papír „<?= e($name($d)) ?>“?"><?= csrf_field() ?><?= $paper($d) ?><?php if (!is_audit()): ?> <button class="link-danger" name="do" value="remove" type="submit">Smazat</button><?php endif ?></form><?php endif ?></li><?php endforeach ?></ul>
+        <?php if ($d['state'] === 'vybor'): ?><form method="post" action="<?= url('/admin/papiry/' . $d['id']) ?>" data-confirm="Smazat papír „<?= e($name($d)) ?>“?"><?= csrf_field() ?><?= $paper($d) ?><?php if (!is_audit()): ?> <button class="link-danger" name="do" value="remove" type="submit">Smazat papír</button><?php endif ?></form><?php endif ?></li><?php endforeach ?></ul>
     </details>
     <?php endforeach ?>
   </section>

@@ -1956,4 +1956,13 @@ return [
     'Začněte tlačítkem' => 'Bắt đầu bằng nút',
     'plus' => 'cộng',
     'dole.' => 'ở dưới.',
+    'Uložit pro celý dům' => 'Lưu cho cả tòa nhà',
+    'Smazat inzerát' => 'Xóa tin đăng',
+    'Zrušit zapnutí' => 'Hủy thiết lập',
+    'Smazat odečet' => 'Xóa chỉ số',
+    'Zrušit rezervaci' => 'Hủy lượt đặt',
+    'Odeslat dotaz' => 'Gửi câu hỏi',
+    'Smazat příspěvek' => 'Xóa bài viết',
+    'Uložit jmenovku' => 'Lưu nhãn tên',
+    'Odebrat passkey' => 'Gỡ passkey',
 ];

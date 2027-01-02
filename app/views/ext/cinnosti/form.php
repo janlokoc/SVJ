@@ -47,7 +47,7 @@ $id = (int) $t['id']; ?>
     <label>Poznámka pro výbor <input type="text" name="note" value="<?= e($t['note']) ?>" maxlength="1000"></label>
     <label class="check"><input type="checkbox" name="public_last"<?= (int) $t['public_last'] ? ' checked' : '' ?>> <span>Ukázat obyvatelům, kdy se naposledy dělalo <small>Přihlášení obyvatelé uvidí v menu „Práce v domě“ datum posledního potvrzení a příští termín (ne poznámky ani fotky).</small></span></label>
     <label class="check"><input type="checkbox" name="active"<?= (int) $t['active'] ? ' checked' : '' ?>> <span>Činnost běží <small>Vypnutá činnost nehlídá termíny a QR kód nefunguje.</small></span></label>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit</button><a class="btn btn-ghost" href="<?= url('/admin/cinnosti') ?>">Zrušit</a></div>
+    <div class="actions"><button class="btn btn-big" type="submit">Uložit činnost</button><a class="btn btn-ghost" href="<?= url('/admin/cinnosti') ?>">Zrušit</a></div>
   </form>
 
   <?php if ($id): ?>

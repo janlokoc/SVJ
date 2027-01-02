@@ -29,6 +29,6 @@ $hints = ['plocha' => 'Plocha bytu z prohlášení vlastníka, bez balkonu a skl
       </tbody>
     </table>
     <?php if ($kind !== '' && $kind !== 'sv'): ?><p class="hint">„Bez odečtu“ zaškrtněte jen u bytu, který odečet přes opakované upozornění neumožnil. Zaplatí trojnásobek průměru ostatních na 1 m² (příloha č. 2 vyhlášky č. 269/2015 Sb.).</p><?php endif ?>
-    <?php if (!$ro): ?><div class="actions"><button class="btn" type="submit" name="next" value="1">Uložit a pokračovat</button> <button class="btn btn-ghost" type="submit">Uložit</button></div><?php endif ?>
+    <?php if (!$ro): ?><div class="actions"><button class="btn" type="submit" name="next" value="1">Uložit a pokračovat</button> <button class="btn btn-ghost" type="submit">Uložit hodnoty</button></div><?php endif ?>
   </form>
 </div>

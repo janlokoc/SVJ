@@ -1956,4 +1956,13 @@ return [
     'Začněte tlačítkem' => 'Start with the',
     'plus' => 'plus',
     'dole.' => 'button below.',
+    'Uložit pro celý dům' => 'Save for the whole building',
+    'Smazat inzerát' => 'Delete listing',
+    'Zrušit zapnutí' => 'Cancel setup',
+    'Smazat odečet' => 'Delete reading',
+    'Zrušit rezervaci' => 'Cancel reservation',
+    'Odeslat dotaz' => 'Send question',
+    'Smazat příspěvek' => 'Delete post',
+    'Uložit jmenovku' => 'Save name label',
+    'Odebrat passkey' => 'Remove passkey',
 ];

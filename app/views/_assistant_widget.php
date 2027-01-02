@@ -16,7 +16,7 @@
     <form class="asst-form" data-asst-form>
       <label class="sr-only" for="asst-q">Vaše otázka</label>
       <textarea id="asst-q" name="q" rows="2" maxlength="1000" placeholder="Napište otázku…" required></textarea>
-      <button class="btn btn-small" type="submit">Odeslat</button>
+      <button class="btn btn-small" type="submit">Odeslat dotaz</button>
     </form>
     <footer class="asst-foot"><a href="<?= url('/asistent') ?>">Na celou stránku</a> · <button type="button" class="link-btn" data-asst-new>Nový rozhovor</button> · <small>Odpovídá AI, může se splést.</small></footer>
   </section>

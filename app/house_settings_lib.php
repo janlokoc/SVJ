@@ -96,7 +96,7 @@ function house_set_form_open(string $part, bool $files = false): string
 function house_set_form_close(string $part, string $saved = ''): string
 {
     $name = HOUSE_SETTINGS_PARTS[$part][1];
-    return '<div class="actions set-save"><button class="btn" type="submit" aria-label="Uložit – ' . e($name) . '">Uložit</button>'
+    return '<div class="actions set-save"><button class="btn" type="submit" aria-label="Uložit nastavení – ' . e($name) . '">Uložit nastavení</button>'
         . ($saved === $part ? '<span class="saved-note">Uloženo</span>' : '')
         . '<small class="muted">Uloží jen část „' . e($name) . '“.</small></div></form>';
 }

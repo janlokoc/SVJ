@@ -28,7 +28,7 @@
               <button class="btn btn-small" type="submit">Stornovat opravným dokladem</button></form></details><?php endif ?>
           <?php if ($open): ?>
           <form method="post" action="<?= url('/platby/' . $p['id'] . '/potvrdit') ?>" class="inline-form" data-confirm="Potvrdit, že platba <?= pay_money($p) ?> s variabilním symbolem <?= e($p['vs']) ?> dorazila na účet?"><?= csrf_field() ?><button class="btn btn-small" type="submit">Platba dorazila</button></form>
-          <form method="post" action="<?= url('/platby/' . $p['id'] . '/zrusit') ?>" class="inline-form" data-confirm="Zrušit tuto výzvu k platbě?"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Zrušit</button></form>
+          <form method="post" action="<?= url('/platby/' . $p['id'] . '/zrusit') ?>" class="inline-form" data-confirm="Zrušit tuto výzvu k platbě?"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Zrušit výzvu</button></form>
         <?php endif ?></td>
       </tr>
     <?php endforeach ?></tbody>

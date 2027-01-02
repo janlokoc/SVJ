@@ -105,7 +105,7 @@ $act = $on && !$ro; ?>
       <?php if (function_exists('ai_available') && ai_available()): ?><input type="hidden" name="brief_shown" value="1"><label class="check"><input type="checkbox" name="brief" value="1"<?= $briefSet ? ' checked' : '' ?>> Měsíční doporučení od AI – co řešit a v jakém pořadí (vždy prvního dne v měsíci, zdarma; přehled se odešle ke zpracování službě Claude od Anthropic)</label><?php endif ?>
       <label class="check"><input type="checkbox" name="jmhz" value="1"<?= !empty($jmhz) ? ' checked' : '' ?>> SVJ vyplácí odměny členům výboru nebo kontrolní komise – každý měsíc připomenout jednotné měsíční hlášení (JMHZ) na ČSSZ do 20. dne</label>
       <label>Upozornit na nevyřízenou závadu starší než (dní) <input type="number" name="ticket_days" min="1" max="90" value="<?= (int) $ticketDays ?>"></label>
-      <button class="btn" type="submit">Uložit</button>
+      <button class="btn" type="submit">Uložit upozornění</button>
     </form>
     <p class="hint">Roční kalendář si můžete kdykoli <a href="<?= url('/admin/autopilot/kalendar') ?>">nabídnout znovu</a>. Shrnutí měsíce se připraví vždy 1. den v měsíci za předchozí měsíc.<?php if ($onbOpen && $onb['hidden']): ?> Průvodce nastavením je tu skrytý – <a href="<?= url('/admin/pruvodce') ?>">otevřít průvodce</a>.<?php endif ?></p>
   </section>

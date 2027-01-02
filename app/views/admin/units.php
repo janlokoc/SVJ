@@ -27,7 +27,7 @@
         <td data-label="Vlastník dle evidence"><?= e($un['owner_note']) ?></td>
         <td data-label="Účty na webu"><?php foreach ($people[$un['id']] ?? [] as $p): ?><div><a href="<?= url('/admin/uzivatele/' . $p['id']) ?>"><?= e($p['name']) ?></a> <small><?= mb_strtolower(KINDS[$p['kind']]) ?><?= $p['pending'] ? ', pozván(a)' : '' ?><?= $p['active'] ? '' : ', vypnutý' ?></small></div><?php endforeach ?></td>
         <td class="t-actions"><a href="<?= url('/admin/jednotky/' . $un['id']) ?>">Upravit</a>
-          <form method="post" action="<?= url('/admin/jednotky/' . $un['id'] . '/smazat') ?>" data-confirm="<?= e(unit_delete_confirm($un, $attached[$un['id']] ?? [], $sharesFull)) ?>"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
+          <form method="post" action="<?= url('/admin/jednotky/' . $un['id'] . '/smazat') ?>" data-confirm="<?= e(unit_delete_confirm($un, $attached[$un['id']] ?? [], $sharesFull)) ?>"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat jednotku</button></form></td>
       </tr>
     <?php endforeach ?>
     </tbody>
@@ -41,7 +41,7 @@
       <label>Vchod <select name="entrance" id="bulk-entrance"><?php foreach (entrances() as $en): if ($en === '') continue; ?><option value="<?= e($en) ?>"><?= e(unit_prefix() . ' ' . $en) ?></option><?php endforeach ?></select></label>
       <label>Čísla od <input type="number" name="from" id="bulk-from" min="1" required></label>
       <label>do <input type="number" name="to" id="bulk-to" min="1" required></label>
-      <div class="actions"><button class="btn" type="submit">Přidat</button></div>
+      <div class="actions"><button class="btn" type="submit">Přidat jednotky</button></div>
     </div>
     <p class="hint">Jednotky, které už existují, se přeskočí. Vlastníky doplníte úpravou jednotky.</p>
   </form>

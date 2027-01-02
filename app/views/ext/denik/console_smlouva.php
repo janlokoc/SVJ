@@ -9,7 +9,7 @@
     <details><summary>Text pro domy</summary><p class="pre-line"><?= nl2br(e(dpaz_r2_ask())) ?></p></details>
     <?php foreach ($r2Agreed as $slug => $day): ?>
     <form method="post" data-confirm="Zrušit zapsaný souhlas domu <?= e((string) $slug) ?>?"><?= csrf_field() ?><input type="hidden" name="co" value="zrusit"><input type="hidden" name="dum" value="<?= e((string) $slug) ?>">
-      <p><strong><?= e((string) $slug) ?></strong> souhlasí, zapsáno <?= e(cz_date($day)) ?>. <button class="btn btn-small btn-ghost" type="submit">Zrušit</button></p></form>
+      <p><strong><?= e((string) $slug) ?></strong> souhlasí, zapsáno <?= e(cz_date($day)) ?>. <button class="btn btn-small btn-ghost" type="submit">Zrušit zápis</button></p></form>
     <?php endforeach ?>
     <?php if ($r2Missing): ?>
     <form method="post" class="form" data-confirm="Zapsat souhlas? Domům přijde potvrzení e-mailem a kopie jejich záloh se začnou ukládat do Cloudflare."><?= csrf_field() ?><input type="hidden" name="co" value="souhlas">

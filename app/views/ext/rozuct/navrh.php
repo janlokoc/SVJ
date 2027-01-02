@@ -58,7 +58,7 @@ $link = fn(array $d) => $d['filename'] !== '' ? '<a href="' . url($base . '/dokl
           <?php if (($d['data']['note'] ?? '') !== ''): ?><br><small class="muted">Poznámka AI: <?= e($d['data']['note']) ?></small><?php endif ?>
           <?php if (!empty($m['unknown'][$id])): ?><br><small class="is-neg">Tyto jednotky v domě neznáme: <?= e(implode(', ', array_slice($m['unknown'][$id], 0, 12))) ?><?= count($m['unknown'][$id]) > 12 ? ' a další' : '' ?>.</small><?php endif ?></td>
         <td class="t-actions"><?php if (!$ro): ?><?php if ($d['state'] !== 'ceka' && $d['filename'] !== '' && rzd_on()): ?><form method="post" class="inline-form"><?= csrf_field() ?><input type="hidden" name="action" value="again"><input type="hidden" name="doc" value="<?= $id ?>"><button class="link-btn" type="submit">Přečíst znovu</button></form> <?php endif ?>
-          <form method="post" class="inline-form" data-confirm="Smazat dokument „<?= e($d['original_name']) ?>“?"><?= csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="doc" value="<?= $id ?>"><button class="link-danger" type="submit">Smazat</button></form><?php endif ?></td>
+          <form method="post" class="inline-form" data-confirm="Smazat dokument „<?= e($d['original_name']) ?>“?"><?= csrf_field() ?><input type="hidden" name="action" value="remove"><input type="hidden" name="doc" value="<?= $id ?>"><button class="link-danger" type="submit">Smazat dokument</button></form><?php endif ?></td>
       </tr><?php endforeach ?>
     </tbody></table>
   </section>

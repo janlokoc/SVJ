@@ -18,7 +18,7 @@ $targets = array_filter($units, fn($x) => $x['other'] > 0); ?>
     <label class="foto-pole" data-foto><span class="btn btn-ghost foto-btn"><?= icon('camera') ?> Vyfotit nebo přiložit</span> <small class="muted">(nepovinné, nejvýše 4 soubory)</small> <input class="foto-input" type="file" name="files[]" multiple accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf" data-shrink></label>
     <label>Stručně <input type="text" name="subject" maxlength="150" required value="<?= e(post('subject')) ?>" placeholder="např. Kape kohoutek v kuchyni"></label>
     <label>Popis <textarea data-koncept name="body" rows="6" maxlength="<?= UNITCASE_MAX ?>" required placeholder="Co se děje, odkdy, kdy jste doma k dispozici…"><?= e(post('body')) ?></textarea></label>
-    <div class="actions"><button class="btn" type="submit">Odeslat</button></div>
+    <div class="actions"><button class="btn" type="submit">Odeslat výboru</button></div>
     <p class="hint"><?= $side === 'tenant' ? 'Vlastník dostane e-mail a upozornění do telefonu. Výbor ani správa domu zprávu neuvidí.' : 'Nájemník dostane e-mail a upozornění do telefonu. Výbor ani správa domu zprávu neuvidí.' ?></p>
   </form>
   <?php endif ?>

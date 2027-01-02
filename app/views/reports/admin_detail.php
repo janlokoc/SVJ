@@ -23,6 +23,6 @@
     <p class="hint">Odpověď přibude do vlákna. Stav a odpovědi uvidí autor v části Moje hlášení<?= filter_var($r['user_email'], FILTER_VALIDATE_EMAIL) ? ' a odpověď (i vyřešení, zamítnutí nebo naplánování) mu přijde e-mailem na ' . e($r['user_email']) : '' ?>.<?php $byMail = function_exists('inbound_on') && inbound_on(); ?><?= (int) $r['user_id'] > 0 ? ' Autor může odpovědět přímo u hlášení' . ($byMail ? ' nebo odpovědí na e-mail' : '') . '; jeho odpověď vrátí hlášení mezi nová.' : ' Autor není přihlášený uživatel – odpovědět může jen e-mailem' . ($byMail ? ' (odpověď se sama připojí k hlášení)' : '') . '.' ?></p>
     <?php endif ?>
     <label>Interní poznámka (autor ji nevidí) <textarea name="note" rows="3" maxlength="5000"><?= e((string) $r['note']) ?></textarea></label>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit</button></div>
+    <div class="actions"><button class="btn btn-big" type="submit">Uložit vyřízení</button></div>
   </form>
 </div>

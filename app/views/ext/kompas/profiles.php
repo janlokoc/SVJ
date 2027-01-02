@@ -7,7 +7,7 @@
     <form method="post" action="/kompas/profily" class="k-form k-inline"><?= csrf_field() ?><input type="hidden" name="akce" value="upravit"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
       <label>Jméno <input type="text" name="jmeno" value="<?= e($c['name']) ?>" maxlength="30" required></label>
       <label>Cíl bodů ze 100 <input type="number" name="cil" value="<?= (int) $c['target'] ?>" min="1" max="100" required></label>
-      <button class="k-btn k-btn-2" type="submit">Uložit</button>
+      <button class="k-btn k-btn-2" type="submit">Uložit profil</button>
     </form>
     <details class="details-action"><summary>Smazat profil <?= e($c['name']) ?></summary>
       <form method="post" action="/kompas/profily" class="k-form"><?= csrf_field() ?><input type="hidden" name="akce" value="smazat"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
@@ -46,7 +46,7 @@
   <p>Pro Vaše přihlášení bez hesla: telefon nebo počítač Vás ověří otiskem, obličejem (Face ID) nebo svým PINem. Zapíná se na každém zařízení zvlášť.</p>
   <?php foreach ($passkeys as $pk): ?>
   <div class="kx-row"><div><strong><?= e($pk['name']) ?></strong><br><small class="k-muted">přidáno <?= e(cz_date(substr($pk['created_at'], 0, 10))) ?><?= $pk['last_used'] !== '' ? ', naposledy použito ' . e(cz_date(substr($pk['last_used'], 0, 10))) : '' ?></small></div>
-    <form method="post" action="/kompas/profily" class="kx-inlineform"><?= csrf_field() ?><input type="hidden" name="akce" value="otisk-smazat"><input type="hidden" name="id" value="<?= e($pk['cred_id']) ?>"><button class="k-link" type="submit">Odebrat</button></form></div>
+    <form method="post" action="/kompas/profily" class="kx-inlineform"><?= csrf_field() ?><input type="hidden" name="akce" value="otisk-smazat"><input type="hidden" name="id" value="<?= e($pk['cred_id']) ?>"><button class="k-link" type="submit">Odebrat přihlášení</button></form></div>
   <?php endforeach ?>
   <form method="post" action="/kompas/profily" class="k-form" data-kpk="register" data-options="/kompas/otisk/novy-volby" hidden><?= csrf_field() ?><input type="hidden" name="akce" value="otisk-pridat">
     <input type="hidden" name="client"><input type="hidden" name="attestation">

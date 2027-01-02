@@ -11,7 +11,7 @@
 <p class="callout">Obsah papírů posíláme ke čtení službě AI (Anthropic). Papíry o dluzích a bytech jednotlivých vlastníků proto nenahrávejte.</p>
 
 <h2>2. Zkontrolujte návrh a uložte ho</h2>
-<p>U každého papíru vidíte, co v něm AI našla a kam ho web uloží. Porovnejte údaje s papírem (<strong>Zobrazit papír</strong>). Co nesedí, opravte v <strong>Upravit údaje</strong> a klikněte na <strong>Uložit</strong>.</p>
+<p>U každého papíru vidíte, co v něm AI našla a kam ho web uloží. Porovnejte údaje s papírem (<strong>Zobrazit papír</strong>). Co nesedí, opravte v <strong>Upravit údaje</strong> a klikněte na <strong>Uložit údaje</strong>.</p>
 <?= help_fig('papiry-2-navrh.jpg', 'Návrh smlouvy přečtené z fotky.') ?>
 <ul>
   <li>Žlutá věta říká, co si zkontrolovat: nečitelný údaj, chybějící stránku nebo smlouvu, kterou už v evidenci máte.</li>

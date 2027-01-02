@@ -22,7 +22,7 @@
             <label class="report-file">Přiložit obrázek (nepovinné) <input type="file" name="screenshot" accept="image/png,image/jpeg" data-report-file></label>
             <div class="report-preview" data-report-preview hidden><span>Snímek je přiložen.</span> <button class="btn btn-small btn-ghost" type="button" data-report-clear>Odebrat snímek</button></div>
           </div>
-          <div class="actions"><button class="btn" type="submit">Odeslat</button></div>
+          <div class="actions"><button class="btn" type="submit">Odeslat odpověď</button></div>
         </form>
       </details>
     </article>

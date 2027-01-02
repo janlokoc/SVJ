@@ -232,7 +232,7 @@ function console_set_form_open(string $part, string $heading = '', string $attrs
 /** Konec formuláře části: vlastní tlačítko Uložit (uloží jen tuto část; hlášení po uložení ji jmenuje). */
 function console_set_form_close(string $part): string
 {
-    return '<div class="actions set-save"><button class="btn" type="submit" aria-label="Uložit – ' . e(CONSOLE_SETTINGS_PARTS[$part][2]) . '">Uložit</button>'
+    return '<div class="actions set-save"><button class="btn" type="submit" aria-label="Uložit nastavení – ' . e(CONSOLE_SETTINGS_PARTS[$part][2]) . '">Uložit nastavení</button>'
         . '<small class="muted">Uloží jen část „' . e(CONSOLE_SETTINGS_PARTS[$part][2]) . '“.</small></div></form>';
 }
 /** Řada záložek stránky (bez JS odkazy na části pod sebou). $open = část, která se má otevřít (po chybě při ukládání). */

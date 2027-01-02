@@ -10,7 +10,7 @@
       <td data-label="Odpovědí"><?= (int) $s['total'] ?></td>
       <td data-label="Vede"><?= $s['total'] && $top ? e($top[0]['label']) . ' (' . (int) round($top[0]['votes'] / $s['total'] * 100) . ' %)' : '—' ?></td>
       <td data-label="Stav"><?= !$s['published'] ? 'skrytá' : ($s['open'] ? 'probíhá' : 'ukončena') ?></td>
-      <td class="t-actions"><form method="post" action="<?= url('/admin/ankety/' . $s['id'] . '/smazat') ?>" data-confirm="Opravdu smazat anketu i s odpověďmi?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td>
+      <td class="t-actions"><form method="post" action="<?= url('/admin/ankety/' . $s['id'] . '/smazat') ?>" data-confirm="Opravdu smazat anketu i s odpověďmi?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat anketu</button></form></td>
     </tr>
     <?php endforeach ?>
   </tbody></table>

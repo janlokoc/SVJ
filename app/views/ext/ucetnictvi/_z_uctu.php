@@ -18,7 +18,7 @@ $example = $firstUnit ? unit_name($firstUnit) : '12A/1'; ?>
       <textarea name="text" rows="6" required placeholder="<?= e($example . ' ; 4 250 ; -1 200 ; 4801') ?>&#10;… záporný stav = nedoplatek, kladný = přeplatek"></textarea></label>
     <p class="hint">Zkopírujte sloupce z Excelu nebo exportu účetního programu (oddělené středníkem nebo tabulátorem). Jednotka se pozná podle označení (<?= e($example) ?>). Nahrané jednotky se přepíší, ostatní zůstanou.</p>
     <label>Stav platí ke dni <input type="date" name="as_of" value="<?= date('Y-m-d') ?>" required></label>
-    <div class="actions"><button class="btn" type="submit">Nahrát</button>
+    <div class="actions"><button class="btn" type="submit">Nahrát řádky</button>
       <a href="<?= asset(ACCOUNTS_SAMPLE) ?>" download>Stáhnout vzorový soubor (CSV)</a></div>
     <details class="acc-more"><summary>Co přesně má v řádcích být</summary>
       <ul>

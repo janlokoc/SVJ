@@ -1956,4 +1956,13 @@ return [
     'Začněte tlačítkem' => 'Začnite tlačidlom',
     'plus' => 'plus',
     'dole.' => 'dole.',
+    'Uložit pro celý dům' => 'Uložiť pre celý dom',
+    'Smazat inzerát' => 'Zmazať inzerát',
+    'Zrušit zapnutí' => 'Zrušiť zapnutie',
+    'Smazat odečet' => 'Zmazať odpočet',
+    'Zrušit rezervaci' => 'Zrušiť rezerváciu',
+    'Odeslat dotaz' => 'Odoslať otázku',
+    'Smazat příspěvek' => 'Zmazať príspevok',
+    'Uložit jmenovku' => 'Uložiť menovku',
+    'Odebrat passkey' => 'Odobrať passkey',
 ];

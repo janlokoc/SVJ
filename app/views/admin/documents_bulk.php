@@ -17,6 +17,6 @@
     </div>
     <label>Soubory <input type="file" name="files[]" multiple required accept=".<?= implode(',.', ALLOWED_EXT) ?>"></label>
     <p class="hint">Jednotka se pozná z názvu souboru: například <code>12A-5.pdf</code>, <code>B10.pdf</code> nebo <code>vyuctovani_12B_3.pdf</code>. Soubor, u kterého se jednotka nepozná, se nenahraje a vypíše se. Server přijme najednou nejvýše <?= e(ini_get('max_file_uploads')) ?> souborů o celkové velikosti <?= e(ini_get('post_max_size')) ?>.</p>
-    <div class="actions"><button class="btn btn-big" type="submit">Nahrát</button></div>
+    <div class="actions"><button class="btn btn-big" type="submit">Nahrát dokumenty</button></div>
   </form>
 </div>

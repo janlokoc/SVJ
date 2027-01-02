@@ -285,7 +285,7 @@ final class SettingsSectionsTest extends TestCase
         $_SESSION['settings_saved'] = 'emaily';
         $html = $this->page();
         $this->assertSame(1, substr_count($html, '<span class="saved-note">Uloženo</span>'));
-        $this->assertStringContainsString('aria-label="Uložit – Rozesílání e-mailů">Uložit</button><span class="saved-note">Uloženo</span>', $html);
+        $this->assertStringContainsString('aria-label="Uložit nastavení – Rozesílání e-mailů">Uložit nastavení</button><span class="saved-note">Uloženo</span>', $html);
         $this->assertArrayNotHasKey('settings_saved', $_SESSION);
     }
 

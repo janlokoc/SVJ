@@ -15,7 +15,7 @@
 <p>Měsíční data má EDC připravená sedmý pracovní den dalšího měsíce. Soubor před nahráním neotvírejte v Excelu, zkrátil by čísla odběrných míst.</p>
 
 <h2>2. Nahrajte soubor</h2>
-<p>Otevřete <strong>Odečty měřidel → Sdílení elektřiny</strong>, vyberte soubor a klepněte na <strong>Nahrát</strong>. Poprvé pak u každého odběrného místa vyberte byt. Web si to zapamatuje.</p>
+<p>Otevřete <strong>Odečty měřidel → Sdílení elektřiny</strong>, vyberte soubor a klepněte na <strong>Nahrát soubor</strong>. Poprvé pak u každého odběrného místa vyberte byt. Web si to zapamatuje.</p>
 <?= help_fig('sdileni-1-mista.jpg', 'Přiřazení odběrných míst k bytům.') ?>
 
 <h2>3. Zkontrolujte měsíc</h2>

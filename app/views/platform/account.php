@@ -31,5 +31,5 @@
   </tbody></table>
   <form method="post" class="card form"><h2>Přidat hlavního správce</h2><?= csrf_field() ?><input type="hidden" name="action" value="add_admin">
     <div class="form-row"><label>Jméno a příjmení <input type="text" name="name" id="sa-name" required></label><label>E-mail <input type="email" name="email" id="sa-email" required></label></div>
-    <button class="btn" type="submit">Přidat</button></form>
+    <button class="btn" type="submit">Přidat správce</button></form>
 </div>

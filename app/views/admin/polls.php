@@ -11,7 +11,7 @@
         <td data-label="Stav"><span class="status status-poll-<?= $st ?>"><?= POLL_STATES[$st] ?></span></td><td data-label="Bodů"><?= (int) $p['items'] ?></td>
         <td data-label="Způsob"><?= $p['online'] ? 'přes web' : 'zapisuje výbor' ?></td>
         <td class="t-actions"><a href="<?= url('/admin/hlasovani/' . $p['id'] . '/vysledky') ?>">Hlasy a výsledky</a>
-          <form method="post" action="<?= url('/admin/hlasovani/' . $p['id'] . '/smazat') ?>" data-confirm="Opravdu smazat hlasování „<?= e($p['title']) ?>“ včetně všech odevzdaných hlasů?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form></td></tr>
+          <form method="post" action="<?= url('/admin/hlasovani/' . $p['id'] . '/smazat') ?>" data-confirm="Opravdu smazat hlasování „<?= e($p['title']) ?>“ včetně všech odevzdaných hlasů?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat hlasování</button></form></td></tr>
     <?php endforeach ?></tbody>
   </table>
   <?php endif ?>

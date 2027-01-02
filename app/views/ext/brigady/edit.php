@@ -17,7 +17,7 @@
     <details<?= $b ? ' open' : '' ?>><summary>Poučení o bezpečnosti (předvyplněné)</summary>
       <label><span class="sr-only">Poučení o bezpečnosti</span><textarea name="safety" rows="7" maxlength="4000"><?= e($f['safety']) ?></textarea>
       <small class="muted">Obyvatel ho při přihlášení potvrdí. Vzor upravte podle prací (žebříky, chemie, elektro…). Připomeňte si i pojištění odpovědnosti domu v části Smlouvy a pojištění.</small></label></details>
-    <div class="actions"><button class="btn" type="submit"><?= $b ? 'Uložit' : 'Založit brigádu' ?></button>
+    <div class="actions"><button class="btn" type="submit"><?= $b ? 'Uložit brigádu' : 'Založit brigádu' ?></button>
       <?php if ($b): ?><a class="btn btn-ghost" href="<?= url('/admin/brigady/' . $id) ?>?tisk">Listina k tisku</a><a class="btn btn-ghost" href="<?= url('/terminy/' . $id) ?>#brigada">Jak to vidí obyvatelé</a><a class="btn btn-ghost" href="<?= url('/admin/aktuality/nova') ?>">Napsat o ní aktualitu</a><?php endif ?></div>
   </form>
   <?php if ($b): ?><form method="post" action="<?= url('/admin/brigady/' . $id) ?>" data-confirm="Zrušit brigádu i s přihláškami? Termín v kalendáři zůstane, smazat ho můžete v Termínech."><?= csrf_field() ?><input type="hidden" name="remove" value="1"><button class="link" type="submit">Zrušit brigádu</button></form><?php endif ?>

@@ -2,7 +2,7 @@
 <div class="wrap page">
   <header class="page-head"><h1>Členské příspěvky</h1><p class="lead">Kdo zaplatil a kdo ještě ne. Člen má na webu platební údaje a QR kód.</p></header>
   <?php if ($live): ?>
-  <form method="post" action="<?= url('/admin/prispevky/sazby') ?>" class="card form"><?= csrf_field() ?><label>Příspěvek na člena a rok (Kč) <input type="text" name="obor_fee" value="<?= e(str_replace('.', ',', setting('obor_fee'))) ?>" inputmode="decimal" placeholder="600"></label><div class="actions"><button class="btn btn-ghost" type="submit">Uložit</button></div></form>
+  <form method="post" action="<?= url('/admin/prispevky/sazby') ?>" class="card form"><?= csrf_field() ?><label>Příspěvek na člena a rok (Kč) <input type="text" name="obor_fee" value="<?= e(str_replace('.', ',', setting('obor_fee'))) ?>" inputmode="decimal" placeholder="600"></label><div class="actions"><button class="btn btn-ghost" type="submit">Uložit výši příspěvku</button></div></form>
   <?php if ((float) setting('obor_fee', '0') > 0 && $members): ?><form method="post" action="<?= url('/admin/prispevky/predepsat') ?>"<?= $acc ? ' data-confirm="Předepsat znovu? Všechny platby se označí jako nezaplacené."' : '' ?>><?= csrf_field() ?><button class="btn" type="submit">Předepsat všem na rok <?= date('Y') ?></button></form><?php endif ?>
   <?php if (setting('account') === ''): ?><p class="hint"><a href="<?= url('/admin/nastaveni') ?>">Doplňte číslo účtu</a>, členové pak uvidí i QR kód.</p><?php endif ?>
   <?php endif ?>

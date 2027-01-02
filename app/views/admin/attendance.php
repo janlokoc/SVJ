@@ -38,7 +38,7 @@
           <label class="sr-only" for="s<?= $r['id'] ?>">Účast jednotky <?= e(unit_name($r)) ?></label>
           <select name="status" id="s<?= $r['id'] ?>"><option value="">bez odpovědi</option><?php foreach (RSVP as $k => $label): ?><option value="<?= $k ?>"<?= $r['status'] === $k ? ' selected' : '' ?>><?= $label ?></option><?php endforeach ?></select>
           <label class="sr-only" for="px<?= $r['id'] ?>">Zmocněnec</label><input type="text" name="proxy_name" id="px<?= $r['id'] ?>" value="<?= e($r['proxy_name'] ?? '') ?>" placeholder="zmocněnec" maxlength="190">
-          <button class="btn btn-small btn-ghost" type="submit">Zapsat</button></form></td>
+          <button class="btn btn-small btn-ghost" type="submit">Zapsat účast</button></form></td>
       </tr>
     <?php endforeach ?>
     </tbody>

@@ -12,7 +12,7 @@ $cs = $cp['summary'] ?? null; ?>
     <?php if ($cp['errors']): ?><ul class="hint"><?php foreach ($cp['errors'] as [$line, $err]): ?><li>řádek <?= (int) $line ?>: <?= e($err) ?></li><?php endforeach ?></ul><?php endif ?>
     <div class="actions">
       <form method="post" action="<?= url('/admin/platby/tabulka') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="do" value="save"><button class="btn" type="submit">Uložit doklady</button></form>
-      <form method="post" action="<?= url('/admin/platby/tabulka') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="do" value="cancel"><button class="btn btn-ghost" type="submit">Zrušit</button></form>
+      <form method="post" action="<?= url('/admin/platby/tabulka') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="do" value="cancel"><button class="btn btn-ghost" type="submit">Zrušit import</button></form>
     </div>
   <?php else: ?>
     <form method="post" action="<?= url('/admin/platby/tabulka') ?>" enctype="multipart/form-data" class="form"><?= csrf_field() ?>

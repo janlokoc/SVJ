@@ -23,7 +23,7 @@
           <?php if ($x['password_hash'] !== NO_PASSWORD): ?><form method="post" action="<?= url('/admin/uzivatele/' . $x['id'] . '/heslo') ?>" data-confirm="Poslat uživateli „<?= e($x['name']) ?>“ e-mail s odkazem na nastavení nového hesla? Dosavadní heslo platí, dokud si nové nezvolí."><?= csrf_field() ?><button class="link" type="submit">Poslat odkaz na nové heslo</button></form><?php endif ?>
           <?php if ($x['totp_enabled'] && (int) $x['id'] !== (int) user()['id']): ?><form method="post" action="<?= url('/admin/uzivatele/' . $x['id'] . '/overeni') ?>" data-confirm="Vypnout dvoufázové ověření uživatele „<?= e($x['name']) ?>“? Udělejte to jen tehdy, když o to prokazatelně požádal on sám."><?= csrf_field() ?><button class="link" type="submit">Vypnout 2FA</button></form><?php endif ?>
           <?php if ((int) $x['id'] !== (int) user()['id']): ?>
-          <form method="post" action="<?= url('/admin/uzivatele/' . $x['id'] . '/smazat') ?>" data-confirm="Opravdu smazat účet „<?= e($x['name']) ?>“?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form>
+          <form method="post" action="<?= url('/admin/uzivatele/' . $x['id'] . '/smazat') ?>" data-confirm="Opravdu smazat účet „<?= e($x['name']) ?>“?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat účet</button></form>
           <?php endif ?>
         </td>
       </tr>

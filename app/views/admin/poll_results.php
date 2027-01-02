@@ -32,7 +32,7 @@
             <label class="sr-only" for="v<?= $un['id'] ?>-<?= $it['id'] ?>">Bod <?= $n + 1 ?></label>
             <select name="choice[<?= $it['id'] ?>]" id="v<?= $un['id'] ?>-<?= $it['id'] ?>" title="<?= e($it['question']) ?>"><option value=""><?= $n + 1 ?>. —</option><?php foreach (CHOICES as $k => $label): ?><option value="<?= $k ?>"<?= ($v['choice'] ?? '') === $k ? ' selected' : '' ?>><?= $n + 1 ?>. <?= $label ?></option><?php endforeach ?></select>
           <?php endforeach ?>
-          <button class="btn btn-small btn-ghost" type="submit">Zapsat</button></form></td>
+          <button class="btn btn-small btn-ghost" type="submit">Zapsat hlas</button></form></td>
         <td data-label="Zapsal(a)"><small><?= e(trim($who)) ?></small></td>
       </tr>
     <?php endforeach ?>

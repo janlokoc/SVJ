@@ -45,7 +45,7 @@
         <td data-label="Proč se nestáhl"><?= e($d['reason']) ?></td>
         <td data-label="Náhrada">
           <form method="post" action="<?= url('/svj/' . $t['slug'] . '/soubor-nahrat') ?>" enctype="multipart/form-data" class="ext-upload"><?= csrf_field() ?><input type="hidden" name="doc" value="<?= (int) $d['id'] ?>">
-            <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>" required aria-label="Soubor pro <?= e($d['title']) ?>"><button class="btn btn-small" type="submit">Nahrát</button></form>
+            <input type="file" name="file" accept=".<?= implode(',.', ALLOWED_EXT) ?>" required aria-label="Soubor pro <?= e($d['title']) ?>"><button class="btn btn-small" type="submit">Nahrát soubor</button></form>
           <form method="post" action="<?= url('/svj/' . $t['slug'] . '/soubor-smazat') ?>" class="inline-form" data-confirm="Odebrat dokument „<?= e($d['title']) ?>“? Soubor už neexistuje a na webu by byl jen nefunkční odkaz."><?= csrf_field() ?><input type="hidden" name="doc" value="<?= (int) $d['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Odebrat dokument</button></form>
         </td></tr><?php endforeach ?></tbody>
     </table>
@@ -122,7 +122,7 @@
       <label>E-mail pro připomenutí plateb <input type="email" name="owner_email" value="<?= e($t['owner_email']) ?>"></label>
     </div>
     <label class="check"><input type="checkbox" name="active"<?= $t['active'] ? ' checked' : '' ?>> <span>Web běží <small>Pozastavený web se návštěvníkům nezobrazí; data zůstávají.</small></span></label>
-    <div class="actions"><button class="btn btn-big" type="submit"><?= $new ? 'Založit web' : 'Uložit' ?></button><a class="btn btn-ghost" href="<?= url('/') ?>">Zrušit</a></div>
+    <div class="actions"><button class="btn btn-big" type="submit"><?= $new ? 'Založit web' : 'Uložit web' ?></button><a class="btn btn-ghost" href="<?= url('/') ?>">Zrušit</a></div>
   </form>
   <?php if (!$new): ?>
   <div class="card" id="predplatne">

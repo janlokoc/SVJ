@@ -30,7 +30,7 @@ $v = HLP_VYTAH; ?>
     <details><summary>Už je to vyřešené</summary>
       <form method="post" class="form" action="<?= url('/admin/preplatky/vyridit') ?>"><?= csrf_field() ?><input type="hidden" name="key" value="<?= e($f['key']) ?>"><input type="hidden" name="state" value="vyreseno">
         <label>Kolik dům ušetří za rok (Kč) <input type="text" name="saved" inputmode="numeric" maxlength="12" placeholder="nemusíte vyplnit"></label>
-        <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div></form></details>
+        <div class="actions"><button class="btn btn-small" type="submit">Uložit úsporu</button></div></form></details>
     <?php endif ?>
   </section>
   <?php endforeach ?>

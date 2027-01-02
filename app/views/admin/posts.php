@@ -13,7 +13,7 @@
         <td data-label="Viditelnost"><?= VISIBILITY[vis_key($p)] ?></td>
         <td data-label="Přílohy"><?= (int) $p['docs'] ?></td>
         <td class="t-actions"><a href="<?= url('/aktuality/' . $p['id']) ?>">Zobrazit</a> <a href="<?= url('/admin/zpravy/nova?aktualita=' . $p['id']) ?>">Poslat e-mailem</a>
-          <?= row_delete('/admin/aktuality/' . $p['id'] . '/smazat', 'Opravdu smazat aktualitu „' . $p['title'] . '“?', $p['title']) ?></td>
+          <?= row_delete('/admin/aktuality/' . $p['id'] . '/smazat', 'Opravdu smazat aktualitu „' . $p['title'] . '“?', $p['title'], 'Smazat aktualitu') ?></td>
       </tr>
     <?php endforeach ?>
     </tbody>
