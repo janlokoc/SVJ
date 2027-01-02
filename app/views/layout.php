@@ -103,6 +103,7 @@ $flash = $nosigFetch || (http_response_code() >= 400 && http_response_code() !==
 <title><?= e($demoSeo ? $demoSeo['title'] : (!empty($title) ? $title . ' · ' . site('name') : trim(site('name') . ' ' . site('accent')))) ?></title>
 <meta name="description" content="<?= e($GLOBALS['PAGE_META']['description'] ?? ($demoSeo ? $demoSeo['description'] : site('full') . ' – aktuality, dokumenty a kontakty.')) ?>">
 <?= page_meta_html((array) ($GLOBALS['PAGE_META'] ?? [])) ?>
+<?= $demoSeo && !isset($GLOBALS['PAGE_META']['og:image']) ? page_meta_html(demo_share_meta($demoSeo)) : '' /* náhled odkazu jen u ukázky, ne u skutečného domu */ ?>
 <?= favicon_links() ?>
 <link rel="manifest" href="<?= url('/manifest.webmanifest') ?>">
 <link rel="apple-touch-icon" href="<?= url('/apple-touch-icon.png') ?>?v=<?= e(substr(md5(site_look_used() . site_logo_used()), 0, 8)) ?>">

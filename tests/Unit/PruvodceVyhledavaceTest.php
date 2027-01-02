@@ -44,7 +44,7 @@ final class PruvodceVyhledavaceTest extends TestCase
         $this->assertStringContainsString('<meta property="og:image:width" content="' . $foto['width'] . '">', $hlava);
         $this->assertStringContainsString('<meta name="twitter:card" content="summary_large_image">', $hlava);
         $this->assertStringContainsString('<meta property="og:type" content="article">', $hlava);
-        $this->assertStringNotContainsString('og:image', platform_seo_head('/pruvodce', 'Průvodce'));
+        $this->assertStringContainsString('<meta property="og:image" content="' . platform_url('/assets/' . SHARE_IMAGE[0]) . '">', platform_seo_head('/pruvodce', 'Průvodce'), 'seznam článků má společný obrázek');
     }
 
     public function testStrankaClankuMaFotkuVDatechASouvisejiciClanky(): void

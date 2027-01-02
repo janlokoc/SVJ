@@ -869,6 +869,13 @@ function demo_seo(string $title): array
         'description' => 'Ukázkový web společenství vlastníků na službě ' . $service . ': aktuality, dokumenty, hlasování, platby a revize smyšleného domu. Projděte si ho jako návštěvník, obyvatel i člen výboru.',
     ];
 }
+/** Náhled odkazu na ukázku při sdílení (Facebook, WhatsApp). Jen ukázka: web skutečného domu obrázek služby nedostane. */
+function demo_share_meta(array $seo): array
+{
+    return ['og:type' => 'website', 'og:locale' => 'cs_CZ', 'og:site_name' => pset('service_name'), 'og:title' => $seo['title'], 'og:description' => $seo['description'],
+        'og:image' => platform_url('/assets/' . SHARE_IMAGE[0]), 'og:image:width' => (string) SHARE_IMAGE[1], 'og:image:height' => (string) SHARE_IMAGE[2],
+        'og:image:alt' => SHARE_IMAGE[3], 'twitter:card' => 'summary_large_image'];
+}
 /** sitemap.xml ukázkového domu: jen veřejné stránky, které jsou v ukázce zapnuté. */
 function demo_sitemap_xml(): string
 {
@@ -918,6 +925,8 @@ function platform_faq_ld(string $html): ?array
     }
     return $items ? ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $items] : null;
 }
+/** Obrázek k odkazu při sdílení (Facebook, WhatsApp) u stránek bez vlastního: soubor v assets/, šířka, výška, popis. */
+const SHARE_IMAGE = ['nahled-odkazu.jpg', 1200, 630, 'Výbor děláte po práci. Web Vám pomůže zdarma. Dvě obrazovky webu domu v telefonu.'];
 function platform_seo_head(string $path, string $title): string
 {
     $desc = str_replace('{ceny}', platform_price_line(), PLATFORM_SEO_PAGES[$path][1] ?? PLATFORM_SEO_PAGES['/'][1]);
@@ -933,7 +942,13 @@ function platform_seo_head(string $path, string $title): string
             $out .= '<meta property="og:image" content="' . e(platform_url('/assets/' . $clanek['src'])) . '"><meta property="og:image:width" content="' . $clanek['width'] . '"><meta property="og:image:height" content="' . $clanek['height'] . '">'
                 . '<meta property="og:image:alt" content="' . e($clanek['alt']) . '"><meta name="twitter:card" content="summary_large_image">' . "\n";
         }
-        if (($path === '/' || $path === '/video') && promo_video_ready()) {
+        $sVideem = ($path === '/' || $path === '/video') && promo_video_ready();
+        if ($clanek === null && !$sVideem) {   // každá jiná veřejná stránka: společný obrázek, ať odkaz poslaný přes Facebook či WhatsApp není bez náhledu
+            [$foto, $fw, $fh, $fAlt] = str_starts_with($path, '/pro-spravce') ? ['landing/partner-prehled.jpg', 1280, 800, 'Přehled domů ve správě v portálu pro správcovské firmy.'] : SHARE_IMAGE;
+            $out .= '<meta property="og:image" content="' . e(platform_url('/assets/' . $foto)) . '"><meta property="og:image:width" content="' . $fw . '"><meta property="og:image:height" content="' . $fh . '">'
+                . '<meta property="og:image:alt" content="' . e($fAlt) . '"><meta name="twitter:card" content="summary_large_image">' . "\n";
+        }
+        if ($sVideem) {
             // Náhled při sdílení odkazu: plakát videa; u /video i samotné video (přehraje se přímo ve zprávě, kde to aplikace umí).
             $out .= '<meta property="og:image" content="' . e(platform_url('/assets/landing/video/shromazdeni.jpg')) . '"><meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">'
                 . ($path === '/video' ? '<meta property="og:video" content="' . e(platform_url('/assets/landing/video/shromazdeni.mp4')) . '"><meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1920"><meta property="og:video:height" content="1080">' : '')

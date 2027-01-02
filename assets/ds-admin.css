@@ -26,7 +26,7 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 .in-admin .admin-nav { background: var(--surface); border-right: 1px solid var(--hair); padding: 0 .65rem; }
 .in-admin .admin-menu { top: 3.3rem; max-height: calc(100vh - 3.3rem); max-height: calc(100dvh - 3.3rem); gap: .1rem; padding-top: .85rem; }
 .in-admin .admin-find { margin: 0 0 .5rem; }
-.in-admin .admin-nav .admin-find input { min-height: 36px; padding: .3rem .9rem; border-radius: 999px; border: 1px solid transparent; background: var(--bg); font-size: .9rem; }
+.in-admin .admin-nav .admin-find input { min-height: 36px; padding: .3rem .9rem; border-radius: 999px; border: 1px solid var(--field-line); background: var(--bg); font-size: .9rem; }
 .in-admin .admin-nav .admin-find input:focus { background: var(--surface); border-color: var(--primary); }
 .in-admin .admin-nav a { padding: .3rem .7rem; border-radius: 10px; font-weight: 400; font-size: .9rem; line-height: 1.4; color: var(--ink); }
 .in-admin .admin-nav details.admin-area > ul a { font-size: .9rem; padding: .3rem .7rem; }
@@ -106,7 +106,7 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 /* Formuláře */
 .in-admin .form { gap: 1rem; }
 .in-admin .form label, .in-admin .filter-row label, .in-admin .table-filter { font-weight: 500; font-size: .92rem; gap: .3rem; }
-.in-admin input:not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=color]), .in-admin select, .in-admin textarea { min-height: 42px; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: .98rem; }
+.in-admin input:not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=color]), .in-admin select, .in-admin textarea { min-height: 42px; padding: .5rem .8rem; border: 1px solid var(--field-line); border-radius: 12px; background: var(--surface); font-size: .98rem; }
 .in-admin textarea { min-height: 6rem; }
 .in-admin input:focus, .in-admin select:focus, .in-admin textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
 .in-admin input::placeholder, .in-admin textarea::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }

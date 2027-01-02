@@ -179,7 +179,7 @@
 
 /* Konzole při stovkách domů (12/2026): hledání domu v horní liště, výběr a stránkování seznamů. */
 .pro-shell .top-hledat { margin: 0; flex: 0 1 15rem; }
-.pro-shell .top-hledat input { width: 100%; min-height: 2.3rem; padding: .35rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; }
+.pro-shell .top-hledat input { width: 100%; min-height: 2.3rem; padding: .35rem .85rem; border: 1px solid var(--field-line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem; }
 .pro-shell .domy-hledat { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; }
 .pro-shell .domy-hledat label { display: grid; gap: .3rem; font-weight: 500; font-size: .92rem; }
 .pro-shell .domy-hledat label:first-child { flex: 1 1 18rem; max-width: 420px; }
