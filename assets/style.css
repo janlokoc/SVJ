@@ -56,6 +56,29 @@ code { font: 600 1.05em ui-monospace, "Cascadia Mono", Menlo, monospace; backgro
 .skip:focus { position: fixed; top: .5rem; left: .5rem; z-index: 100; background: var(--surface); padding: .6rem 1rem; border-radius: 8px; }
 .icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; }
 .empty { color: var(--muted); padding: 1.5rem; border: 1px dashed var(--line); border-radius: var(--radius); text-align: center; }
+/* Stránka, na které ještě nic není (empty_state v app/prazdno_lib.php). Tři velikosti písma (.9, 1.0625 a 1.5rem), mezery 8, 16 a 24 px, jeden tvar rohů
+   a barva webu jen na prvním kroku. Příklad je náznak: přerušovaný okraj a čárky místo údajů, ať si ho nikdo nesplete se skutečným záznamem. */
+.empty-state { display: grid; justify-items: center; gap: 8px; max-width: 640px; margin: 24px auto; text-align: center; font-size: 1.0625rem; }
+.empty-state > * { margin: 0; }
+.empty-ico { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 8px; border-radius: var(--radius); background: var(--surface-2); color: var(--ink); }
+.empty-ico .icon { width: 24px; height: 24px; }
+main .empty-state h2 { font-size: 1.5rem; line-height: 1.2; margin: 0; }
+.empty-text { max-width: 46ch; color: var(--muted); text-wrap: pretty; }
+.empty-state :is(.empty-new, .empty-go, .empty-wait) { margin-top: 16px; }
+.empty-state .btn { min-height: 44px; }
+.empty-sample { display: grid; gap: 8px; width: 100%; margin-top: 24px; color: var(--muted); font-size: .9rem; text-align: left; }
+.empty-sample p { margin: 0; }
+.empty-row { display: grid; grid-template-columns: auto minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px; border: 1px dashed color-mix(in srgb, var(--muted) 55%, transparent); border-radius: var(--radius); }
+.empty-row:nth-of-type(2) { opacity: .75; }
+.empty-row:nth-of-type(3) { opacity: .55; }
+.empty-row i { height: 8px; border-radius: 999px; background: var(--line); }
+.empty-row:nth-of-type(2) i:first-of-type { width: 75%; }
+.empty-row:nth-of-type(3) i:first-of-type { width: 88%; }
+.empty-more { margin-top: 16px; font-size: .9rem; }
+.empty-more summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--muted); }
+.empty-more .actions { justify-content: center; margin: 8px 0 0; }
+/* První krok je na stránce jednou: totéž tlačítko v záhlaví počká na první záznam */
+.page:has(> .empty-state) > .page-head .btn-create { display: none; }
 .hint { font-size: .9rem; color: var(--muted); margin: -.25rem 0 0; }
 /* Poznámka pod formulářem, tlačítkem nebo tabulkou nesmí být nalepená (záporný okraj platí jen pod polem formuláře). */
 form + .hint, .form + .hint, .actions + .hint, .btn + .hint, button + .hint, table + .hint, .table-wrap + .hint, .card > form + p.hint { margin-top: 1rem; }

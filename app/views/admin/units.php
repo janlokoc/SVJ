@@ -1,6 +1,6 @@
 <div class="wrap page">
-  <header class="page-head row"><h1>Jednotky</h1><span class="actions"><a class="btn btn-ghost" href="<?= url('/admin/jednotky/stitky') ?>">Štítky na zvonky</a><a class="btn btn-ghost" href="<?= url('/admin/adresy') ?>">Korespondenční adresy</a><a class="btn btn-ghost" href="<?= url('/admin/jednotky/export') ?>">Seznam členů (CSV)</a><a class="btn btn-ghost" href="<?= url('/admin/jednotky/import') ?>">Import z katastru</a><a class="btn" href="<?= url('/admin/jednotky/nova') ?>">+ Nová jednotka</a></span></header>
-  <p class="lead">Seznam jednotek v domě, jejich vlastníci a účty, které k nim patří. Seznam vidí jen správci webu.</p>
+  <header class="page-head row"><h1>Jednotky</h1><span class="actions"><?php if ($units): ?><a class="btn btn-ghost" href="<?= url('/admin/jednotky/stitky') ?>">Štítky na zvonky</a><a class="btn btn-ghost" href="<?= url('/admin/adresy') ?>">Korespondenční adresy</a><a class="btn btn-ghost" href="<?= url('/admin/jednotky/export') ?>">Seznam členů (CSV)</a><a class="btn btn-ghost" href="<?= url('/admin/jednotky/import') ?>">Import z katastru</a><?php endif ?><a class="btn" href="<?= url('/admin/jednotky/nova') ?>">+ Nová jednotka</a></span></header>
+  <?php if ($units): ?><p class="lead">Seznam jednotek v domě, jejich vlastníci a účty, které k nim patří. Seznam vidí jen správci webu.</p><?php endif ?>
   <?php if ($todo = cadastre_todo()): ?>
   <section class="card callout" id="k-overeni">
     <h2>K ověření po importu z katastru (<?= count($todo) ?>)</h2>
@@ -12,7 +12,8 @@
     <?php if (count($todo) > 1): ?><form method="post" action="<?= url('/admin/jednotky/k-overeni') ?>" data-confirm="Označit všechny položky jako ověřené?"><?= csrf_field() ?><input type="hidden" name="all" value="1"><button class="btn btn-small btn-ghost" type="submit">Vše ověřeno</button></form><?php endif ?>
   </section>
   <?php endif ?>
-  <?php if (!$units): ?><p class="empty">Zatím tu není žádná jednotka. Přidejte je jednotlivě, nebo najednou formulářem níže.</p><?php else: ?>
+  <?php if (!$units): ?><?= empty_state(['icon' => 'key', 'title' => 'Tady budou všechny byty v domě', 'text' => 'Ke každému bytu uvidíte vlastníka a jeho podíl. Byty i podíly načtete z katastru najednou, nemusíte je opisovat.',
+    'rows' => ['Byt', 'Byt', 'Garáž'], 'href' => '/admin/jednotky/import', 'label' => 'Načíst byty z katastru', 'plus' => false, 'wait' => 'Byty zakládá výbor.']) ?><?php else: ?>
   <label class="table-filter">Hledat <input type="search" data-filter="#units-table tbody" data-filter-rows="tr" placeholder="Číslo jednotky nebo jméno…"></label>
   <table class="table" id="units-table">
     <thead><tr><th>Jednotka</th><th>Patro</th><th>Plocha</th><th>Podíl</th><th>Vlastník dle evidence</th><th>Účty na webu</th><th></th></tr></thead>
@@ -32,8 +33,9 @@
     </tbody>
   </table>
   <?php endif ?>
+  <?php if (!is_audit()): ?>
   <form method="post" action="<?= url('/admin/jednotky/hromadne') ?>" class="card form">
-    <h2>Přidat více jednotek najednou</h2>
+    <h2><?= $units ? 'Přidat více jednotek najednou' : 'Nebo zadejte jen čísla bytů' ?></h2>
     <?= csrf_field() ?>
     <div class="form-row">
       <label>Vchod <select name="entrance" id="bulk-entrance"><?php foreach (entrances() as $en): if ($en === '') continue; ?><option value="<?= e($en) ?>"><?= e(unit_prefix() . ' ' . $en) ?></option><?php endforeach ?></select></label>
@@ -43,4 +45,5 @@
     </div>
     <p class="hint">Jednotky, které už existují, se přeskočí. Vlastníky doplníte úpravou jednotky.</p>
   </form>
+  <?php endif ?>
 </div>

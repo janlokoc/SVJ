@@ -12,6 +12,10 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
+    ['version' => '2027.01.02.4', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Prázdná stránka poradí, čím začít', 'image' => ['novinky/prazdna-stranka.jpg', 'Revize a údržba v novém domě: k čemu stránka je, tlačítko Vybrat revize pro Váš dům a příklad seznamu.'], 'items' => [
+        ['new', 'Stránky, na kterých zatím nic nemáte, řeknou, k čemu jsou, ukážou příklad a nabídnou první krok. Začali jsme aktualitami, dokumenty, jednotkami, revizemi, dodavateli, klíči, odečty, závadami a hlasováním.'],
+        ['new', 'Byty v novém domě načtete z katastru a revize vyberete z katalogu rovnou z prázdné stránky.'],
+    ]],
     ['version' => '2027.01.02.3', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],

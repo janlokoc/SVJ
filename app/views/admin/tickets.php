@@ -1,13 +1,18 @@
 <div class="wrap page narrow">
   <header class="page-head"><h1>Závady a požadavky</h1>
     <?php if (is_admin()): ?><p><a class="btn" href="<?= url('/zavady?zpet=admin') ?>" title="Závadu, kterou Vám někdo nahlásil telefonem nebo osobně, zapíšete stejným formulářem jako obyvatel; kdo ji hlásil, napište do popisu.">+ Zapsat závadu</a></p><?php endif ?>
-    <p class="lead">Hlášení přiřaďte řešiteli a dejte mu termín. Obyvateli můžete napsat zprávu – přijde mu e-mailem a odpovědět může na webu. Nová hlášení a odpovědi chodí správcům webu e-mailem (přiřazená jen řešiteli).</p></header>
+    <?php if ($counts['vse']): ?><p class="lead">Hlášení přiřaďte řešiteli a dejte mu termín. Obyvateli můžete napsat zprávu – přijde mu e-mailem a odpovědět může na webu. Nová hlášení a odpovědi chodí správcům webu e-mailem (přiřazená jen řešiteli).</p><?php endif ?></header>
+  <?php if (!$counts['vse']): ?>
+  <?= empty_state(['icon' => 'wrench', 'title' => 'Tady uvidíte závady, které někdo nahlásí', 'text' => 'Obyvatelé je posílají z webu i s fotkou. Vy určíte, kdo závadu vyřeší a do kdy.',
+    'rows' => ['Nová', 'V řešení', 'Vyřešeno'], 'href' => '/zavady?zpet=admin', 'label' => 'Zapsat závadu za obyvatele']) ?>
+  <?php else: ?>
   <nav class="chips" aria-label="Filtr hlášení">
     <?php foreach (['otevrene' => 'Otevřená', 'moje' => 'Přiřazená mně', 'po-terminu' => 'Po termínu', 'vse' => 'Všechna'] as $k => $label): ?>
       <a href="<?= url('/admin/zavady' . ($k !== 'otevrene' ? '?f=' . $k : '')) ?>"<?= $filter === $k ? ' aria-current="page" class="is-active"' : '' ?>><?= $label ?> <small>(<?= $counts[$k] ?>)</small></a>
     <?php endforeach ?>
   </nav>
-  <?php if (!$tickets): ?><p class="empty"><?= $counts['vse'] ? 'V tomto výběru nic není.' : 'Zatím nikdo nenahlásil žádnou závadu ani požadavek.' ?></p><?php endif ?>
+  <?php if (!$tickets): ?><p class="empty">V tomto výběru nic není.</p><?php endif ?>
+  <?php endif ?>
   <div class="ticket-list">
   <?php foreach ($tickets as $t): $late = ticket_overdue($t); $history = $log[(int) $t['id']] ?? []; ?>
     <article class="ticket<?= $late ? ' is-late' : '' ?>" id="z<?= $t['id'] ?>" data-tah>

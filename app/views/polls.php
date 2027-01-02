@@ -1,6 +1,7 @@
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Hlasování</h1><p class="lead">Hlasování vlastníků mimo zasedání a výsledky hlasování ze shromáždění.</p></header>
-  <?php if (!$polls): ?><p class="empty">Zatím tu není žádné hlasování.</p><?php endif ?>
+  <header class="page-head"><h1>Hlasování</h1><?php if ($polls): ?><p class="lead">Hlasování vlastníků mimo zasedání a výsledky hlasování ze shromáždění.</p><?php endif ?></header>
+  <?php if (!$polls): ?><?= empty_state(['icon' => 'vote', 'title' => 'Tady budete hlasovat', 'text' => 'Až výbor vyhlásí hlasování, najdete ho tady i s výsledkem.',
+    'rows' => ['Probíhá', 'Přijato', 'Nepřijato'], 'href' => '/admin/hlasovani/nove', 'label' => 'Připravit první hlasování']) ?><?php endif ?>
   <div class="post-list">
     <?php foreach ($polls as $p): $st = poll_state($p); ?>
       <article class="post-card">

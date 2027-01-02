@@ -1,5 +1,11 @@
 <div class="wrap page">
-  <header class="page-head row"><h1>Dokumenty</h1><span class="actions"><?php if (!(function_exists('obor') && obor() !== '')): ?><a class="btn btn-ghost" href="<?= url('/admin/dokumenty/zakladni') ?>">Základní dokumenty</a><a class="btn btn-ghost" href="<?= url('/admin/dokumenty/hromadne') ?>">Dokumenty pro jednotky</a><?php endif ?><a class="btn" href="<?= url('/admin/dokumenty/novy') ?>">+ Nahrát dokument</a></span></header>
+  <header class="page-head row"><h1>Dokumenty</h1><span class="actions"><?php if (($docs || $cat !== '') && !(function_exists('obor') && obor() !== '')): ?><a class="btn btn-ghost" href="<?= url('/admin/dokumenty/zakladni') ?>">Základní dokumenty</a><a class="btn btn-ghost" href="<?= url('/admin/dokumenty/hromadne') ?>">Dokumenty pro jednotky</a><?php endif ?><a class="btn" href="<?= url('/admin/dokumenty/novy') ?>">+ Nahrát dokument</a></span></header>
+  <?php if (!$docs && $cat === ''): $docObor = function_exists('obor') && obor() !== ''; ?>
+  <?= empty_state(['icon' => 'doc', 'title' => 'Tady budou všechny dokumenty', 'text' => $docObor ? 'Stanovy, zápisy a smlouvy na jednom místě. U každého určíte, kdo ho uvidí.' : 'Stanovy, zápisy ze shromáždění a závěrky na jednom místě. U každého určíte, zda ho uvidí všichni, nebo jen obyvatelé.',
+    'rows' => ['Stanovy', 'Zápis', 'Závěrka'], 'href' => '/admin/dokumenty/novy', 'label' => 'Nahrát první dokument', 'wait' => 'Dokumenty nahrává výbor.',
+    'more' => $docObor ? '' : '<a class="btn btn-ghost" href="' . url('/admin/dokumenty/zakladni') . '">Základní dokumenty</a><a class="btn btn-ghost" href="' . url('/admin/dokumenty/hromadne') . '">Dokumenty pro jednotky</a>']) ?>
+</div>
+<?php return; endif ?>
   <nav class="chips" aria-label="Kategorie">
     <a href="<?= url('/admin/dokumenty') ?>"<?= $cat === '' ? ' aria-current="true"' : '' ?>>Naposledy přidané</a>
     <?php foreach (CATEGORIES as $k => $label): ?><a href="<?= url('/admin/dokumenty?kategorie=' . $k) ?>"<?= $cat === $k ? ' aria-current="true"' : '' ?>><?= $label ?></a><?php endforeach ?>
@@ -16,6 +22,7 @@
       <button class="btn btn-small btn-ghost" type="submit" name="visibility" value="residents" disabled><?= icon('lock') ?> Jen pro přihlášené</button></span>
   </form>
   <?php endif ?>
+  <?php if (!$docs): ?><p class="empty">V této kategorii zatím nic není.</p><?php else: ?>
   <table class="table">
     <thead><tr><th class="t-check"><span class="sr-only">Vybrat</span></th><th>Název</th><th>Kategorie</th><th>Datum</th><th>Viditelnost</th><th></th></tr></thead>
     <tbody>
@@ -35,4 +42,5 @@
     <?php endforeach ?>
     </tbody>
   </table>
+  <?php endif ?>
 </div>
