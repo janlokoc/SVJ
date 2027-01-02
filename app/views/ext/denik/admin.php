@@ -18,12 +18,8 @@ $sumD = array_sum(array_column($ledger, 'd')); ?>
   <section class="card" id="zaradit" aria-labelledby="ucd-open-h">
     <h2 id="ucd-open-h">Zařadit platby (<?= $openCount ?>)</h2>
     <?php if ($openCount > count($open)): ?><p class="hint">Zobrazuje se prvních <?= count($open) ?>, další přijdou po potvrzení.</p><?php endif ?>
-    <?php if (!$readonly && dpaz_offer() && ucd_ai_waiting($open)): $from = dpaz_house_from(TENANT); ?>
-    <details class="ucd-souhlas"><summary><strong>Zbylé platby může zařadit AI</strong></summary>
-      <form class="form" method="post" action="<?= url('/admin/vydaje/denik') ?>"><?= csrf_field() ?><input type="hidden" name="rok" value="<?= $y ?>">
-        <p>AI přečte jen název příjemce a text odchozích plateb, bez částek a čísel účtů. Platí se z kreditu služeb. Dnešní <a href="<?= url('/admin/data-domu/smlouva') ?>">smlouva o zpracování údajů</a> to neuvádí, proto ji nejdřív doplníme.<?= $from !== '' ? ' Bez Vašeho souhlasu začne změna platit ' . e(cz_date($from)) . '.' : '' ?></p>
-        <label class="check"><input type="checkbox" name="opravneni" value="1" required> <span>Souhlasím s doplněním smlouvy a smím za společenství jednat <small>jako předseda nebo člen výboru podle stanov, nebo mě tím výbor pověřil</small></span></label>
-        <button class="btn btn-ghost" name="do" value="souhlas">Souhlasit a použít AI hned</button></form></details>
+    <?php if (dpaz_offer() && ucd_ai_waiting($open)): ?>
+    <p class="ucd-souhlas"><strong>Zbylé platby může zařadit AI.</strong> <?= is_accountant() ? 'Nejdřív musí výbor odsouhlasit doplnění smlouvy, v administraci v části Data a smlouva.' : 'Stačí, když výbor odsouhlasí doplnění smlouvy. <a href="' . url('/admin/data-domu/souhlas#ai') . '">Co se změní</a>' ?></p>
     <?php endif ?>
     <?php if (!$readonly && $waiting): ?>
       <?php if ($note = ai_budget_note('AI navrhne druh u plateb, které web sám nepozná.')): ?><?= $note ?>

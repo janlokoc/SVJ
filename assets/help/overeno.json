@@ -411,13 +411,15 @@
   },
   "data-a-smlouva": {
     "date": "2026-12-31",
-    "checks": 9,
+    "checks": 29,
     "steps": [
       "Data a smlouva (Správa webu, odkaz i nahoře v Nastavení): se špatným heslem export nejde, se správným se stáhl ZIP s data.json a složkou uploads; stažení je v Záznamech.",
       "Smlouva o zpracování je předvyplněná názvem, IČO a adresou společenství z Nastavení a má tlačítko Vytisknout / uložit jako PDF.",
-      "Export i úplná záloha jsou ve všech edicích: v edici Zdarma web export nabídl hned, i po předchozím stažení."
+      "Export i úplná záloha jsou ve všech edicích: v edici Zdarma web export nabídl hned, i po předchozím stažení.",
+      "Dopisy poštou čekaly na souhlas. Kontrolní komise viděla, co se mění, ale potvrdit to nemohla. Předseda souhlasil, smlouva se hned doplnila a stránka Dopisy poštou se otevřela.",
+      "Kde podle stanov jednají dva, první souhlas nic nezměnil a druhý člen výboru dostal e-mail s odkazem. Po jeho souhlasu dopisy fungovaly."
     ],
-    "note": ""
+    "note": "Souhlas se změnou smlouvy (krok 4) ověřen samostatným během 2027-01-02, ostatní kroky v den uvedený výše. Účet u České pošty je jen zkušební údaj v nastavení, žádný dopis neodchází. Způsob jednání z veřejného rejstříku běh vložil přímo do databáze."
   },
   "katastr-a-rejstriky": {
     "date": "2026-12-31",

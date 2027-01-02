@@ -12,12 +12,17 @@ declare(strict_types=1);
  * obrazovky (logika, e-mail, výpočet) má 'image' => false. Hlídá NovinkyTest.
  */
 return [
-    ['version' => '2027.01.02.2', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
+    ['version' => '2027.01.02.3', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [
         ['new', 'Pozvánku na shromáždění nebo vyúčtování pošlete jako papírový dopis přímo z webu. Web vybere vlastníky bez e-mailu a jejich korespondenční adresy, dopisy vytiskne a doručí Česká pošta.'],
         ['new', 'Do obálky přidáte vlastní PDF, třeba pozvánku od družstva nebo správce, plnou moc k vyplnění a vyúčtování dané jednotky. Všechno odejde v jednom dopise.'],
         ['new', 'Pro odečty, revize a odstávky jsou připravené předlohy.'],
         ['new', 'U doporučeného dopisu uvidíte, jestli došel. Když se vrátí, web Vás upozorní e-mailem.'],
         ['new', 'U doporučeného dopisu zůstane na webu datum podání, podací číslo a podací lístek. Platí se z kreditu služeb.'],
+    ]],
+    ['version' => '2027.01.02.2', 'date' => '2027-01-02', 'title' => 'Změnu smlouvy odsouhlasíte na webu', 'image' => ['novinky/souhlas-hned.jpg', 'Souhlas se změnou smlouvy: co se mění, kdo údaje dostane a tlačítko Souhlasím, chci hned.'], 'items' => [
+        ['new', 'Když nová funkce potřebuje doplnit smlouvu o zpracování údajů, nemusíte čekat 30 dní. Výbor ji odsouhlasí tlačítkem a funkce začne fungovat hned.'],
+        ['new', 'Web předem ukáže, co se mění a kdo údaje dostane. Vidí to i kontrolní komise, potvrdit to může jen předseda nebo člen výboru.'],
+        ['new', 'Musí za dům podle stanov jednat dva? Web počká na souhlas druhého člena výboru a požádá ho e-mailem.'],
     ]],
     ['version' => '2027.01.02.1', 'date' => '2027-01-02', 'title' => 'Hlasování přes web podle stanov', 'image' => ['novinky/hlasovani-stanovy.jpg', 'Formulář hlasování: potvrzení, že ho stanovy přes web dovolují, a číslo článku.'], 'items' => [
         ['new', 'Když vyhlásíte hlasování mimo zasedání přes web, potvrdíte, že ho stanovy dovolují, a napíšete článek. Objeví se i v protokolu.'],
