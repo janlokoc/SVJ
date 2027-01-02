@@ -3047,7 +3047,7 @@ form.is-busy [aria-busy="true"] { cursor: progress; opacity: .75; }
 .ucd-open td, .ucd-journal td { overflow-wrap: anywhere; }
 .ucd-acc { display: grid; gap: .5rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .ucd-acc label { display: grid; grid-template-columns: 1fr 7rem; gap: .5rem; align-items: center; margin: 0; }
-.zar-item { min-width: 0; }
+.zar-item { min-width: 0; scroll-margin-top: 5rem; }
 .zar-steps li, .zar-item p, .zar-item code { overflow-wrap: anywhere; }
 .zar-steps { padding-left: 1.2rem; }
 

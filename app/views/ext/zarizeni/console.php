@@ -6,16 +6,19 @@ $showDone = !empty($showDone);
 $showParked = !empty($showParked);
 $doneCount = count(array_filter($items, fn($t) => $t['ready']));
 $urgent = count(array_filter($open, fn($t) => $t['priority']));   // totéž číslo jako odznak v menu (operator_todo_urgent)
+$nextCount = count(array_filter($open, fn($t) => $t['next'] && !$t['priority']));
 $list = $showParked ? $parked : ($showDone ? array_filter($items, fn($t) => !$t['parked']) : $open); ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Co je potřeba zařídit</h1>
-    <p class="lead">Všechno, co musíte zařídit Vy: účty a smlouvy u externích služeb a nastavení na serveru. Stav web zjistí sám (jakmile údaje vložíte do <code>storage/config.php</code>, položka se změní na „nastaveno“); co poznat nemůže, potvrdíte tlačítkem „Hotovo“. Přístupové údaje patří jen tam – ne do repozitáře, e-mailu ani chatu.</p></header>
-  <p><?php if ($urgent): ?><strong><?= $urgent ?> <?= $urgent === 1 ? 'naléhavý úkol' : ($urgent < 5 ? 'naléhavé úkoly' : 'naléhavých úkolů') ?></strong> · <?php endif ?><?= count($open) - $urgent ?> ve frontě<?= $doneCount ? ' · ' . $doneCount . ' hotovo' : '' ?>. V menu se počítají jen naléhavé. Po zařízení funkci zapnete v <a href="<?= url('/nastaveni') ?>#beta">Nastavení služby → Beta program</a> (beta = jen domy v edici Premium, spuštěno = všichni).</p>
-  <p class="hint">Postupy na cizích webech (Google, Microsoft, Meta, banky, úřady) jsou podle jejich dokumentace – vyzkoušet je odtud nešlo a jejich obrazovky se mění; když se popis neshoduje, řiďte se jejich průvodcem.</p>
-  <p class="zar-toggle">
-    <?php if ($showDone || $showParked): ?><a href="<?= url('/zarizeni') ?>">Zpět na čekající</a><?php endif ?>
-    <?php if ($doneCount > 0 && !$showDone): ?> · <a href="<?= url('/zarizeni?vse=1') ?>">Zobrazit splněné (<?= $doneCount ?>)</a><?php endif ?>
-    <?php if ($parked && !$showParked): ?> · <a href="<?= url('/zarizeni?parkovane=1') ?>">Zobrazit zaparkované (<?= count($parked) ?>)</a><?php endif ?></p>
+    <p class="lead">Všechno, co musíte zařídit Vy. Co web pozná sám, označí za splněné, zbytek potvrdíte tlačítkem „Hotovo“.</p></header>
+  <p class="zar-toggle"><?= implode(' · ', array_filter([
+      $urgent ? '<strong>' . $urgent . ' ' . ($urgent === 1 ? 'naléhavý úkol' : ($urgent < 5 ? 'naléhavé úkoly' : 'naléhavých úkolů')) . '</strong>' : '',
+      $nextCount ? $nextCount . ' na řadě' : '',
+      count($open) - $urgent - $nextCount . ' později',
+      $showDone || $showParked ? '<a href="' . url('/zarizeni') . '">Zpět na čekající</a>' : '',
+      $doneCount > 0 && !$showDone ? '<a href="' . url('/zarizeni?vse=1') . '">Zobrazit splněné (' . $doneCount . ')</a>' : '',
+      $parked && !$showParked ? '<a href="' . url('/zarizeni?parkovane=1') . '">Zobrazit zaparkované (' . count($parked) . ')</a>' : '',
+  ])) ?></p>
   <?php if (!$open && !$showDone && !$showParked): ?><p class="callout">Všechno je zařízené. Nic teď nečeká.</p><?php endif ?>
   <?php $group = null; $first = true; foreach ($list as $t):
     if (!$showDone && !$showParked && $group !== ($g = $t['priority'] || $t['next'] ? 'Na řadě teď' : 'Později')): $group = $g; ?>
@@ -23,7 +26,7 @@ $list = $showParked ? $parked : ($showDone ? array_filter($items, fn($t) => !$t[
   <?php endif ?>
   <details class="card zar-item<?= $t['ready'] ? ' is-ready' : '' ?>" id="<?= e($t['key']) ?>"<?= $first && !$t['ready'] && !$t['parked'] ? ' open' : '' ?>><?php $first = false ?>
     <summary><strong><?= e($t['title']) ?></strong>
-      <span class="status <?= $t['ready'] ? 'status-done' : ($t['parked'] ? 'status-wait' : 'status-new') ?>"><?= $t['ready'] ? 'nastaveno' : ($t['parked'] ? 'zaparkováno' : 'chybí') ?></span>
+      <span class="status <?= $t['ready'] ? 'status-done' : ($t['parked'] ? 'status-wait' : 'status-new') ?>"><?= $t['ready'] ? 'nastaveno' : ($t['parked'] ? 'zaparkováno' : 'čeká') ?></span>
       <?php if ($t['priority'] && !$t['ready']): ?><span class="tag tag-warn">nejvyšší priorita</span><?php endif ?>
       <?php if ($t['added'] !== ''): ?><span class="muted zar-added">přidáno <?= e(cz_date(substr($t['added'], 0, 10))) ?></span><?php endif ?>
       <?php if ($t['stage'] !== ''): ?><span class="tag">funkce: <?= e($stageLabel[$t['stage']] ?? $t['stage']) ?></span><?php endif ?>
@@ -38,4 +41,5 @@ $list = $showParked ? $parked : ($showDone ? array_filter($items, fn($t) => !$t[
     <?php if ($t['ready'] && $t['beta'] !== '' && $t['stage'] === 'off'): ?><p class="callout">Údaje jsou nastavené – funkci teď zapněte v <a href="<?= url('/nastaveni') ?>#beta">Beta programu</a>.</p><?php endif ?>
   </details>
   <?php endforeach ?>
+  <p class="hint">Přístupové údaje patří jen do <code>storage/config.php</code>, ne do repozitáře, e-mailu ani chatu. Novou funkci pak zapnete v <a href="<?= url('/nastaveni') ?>#beta">Nastavení služby → Beta program</a> (beta = jen domy v edici Premium, spuštěno = všichni). Postupy na cizích webech jsou podle jejich dokumentace; když se popis neshoduje, řiďte se jejich průvodcem.</p>
 </div>
