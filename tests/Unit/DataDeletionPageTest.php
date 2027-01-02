@@ -32,6 +32,19 @@ final class DataDeletionPageTest extends TestCase
         }
     }
 
+    /** Stránka služby na Facebooku: adresa je v kódu jen jednou, patička na ni odkazuje a zásady o ní mluví. */
+    public function testFacebookPageIsLinkedAndDescribed(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $this->assertStringStartsWith('https://www.facebook.com/', PLATFORM_FACEBOOK);
+        $this->assertStringContainsString('e(PLATFORM_FACEBOOK)', (string) file_get_contents($root . '/app/views/platform/site_layout.php'));
+        $this->assertSame(1, substr_count((string) file_get_contents($root . '/app/platform_lib.php'), PLATFORM_FACEBOOK));
+        $this->assertStringContainsString('"sameAs":["' . PLATFORM_FACEBOOK . '"]', platform_seo_head('/', 'Úvod'));
+        foreach (['Naše stránka na Facebooku', 'odpovídáme společně s Meta Platforms Ireland Limited', 'Stránka na Facebooku:** oprávněný zájem', 'komentáře na naší stránce na Facebooku, dokud'] as $s) {
+            $this->assertStringContainsString($s, PLATFORM_PRIVACY);
+        }
+    }
+
     /** Facebook chce před zapnutím návod ke smazání a zásady, které přihlášení popisují. */
     public function testFacebookIsDescribedBeforeLaunch(): void
     {
