@@ -113,6 +113,6 @@ $stepCard = function (array $s) { ?>
 
   <?= letter_question_html() /* web z dopisu: krátké otázky výboru */ ?>
   <form method="post" action="<?= url('/admin/start/odkud') ?>" class="st-from"><?= csrf_field() ?>
-    <span class="muted">Začínáte: <?= e(START_FROM[$st['from']] ?? '—') ?>.</span> <button class="link" name="from" value="" type="submit">Změnit</button></form>
+    <span class="muted">Začínáte: <?= e(START_FROM[$st['from']] ?? '—') ?>.</span> <button class="link" name="from" value="" type="submit">Změnit začátek</button></form>
   <?php endif ?>
 </div>

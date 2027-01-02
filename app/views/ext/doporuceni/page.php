@@ -35,7 +35,7 @@
           <label>Dodržel termín <select name="on_time"><?php foreach (SUPRATE_ON_TIME as $k => $label): ?><option value="<?= $k ?>"<?= (int) $r['on_time'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
         </div>
         <label class="check"><input type="checkbox" name="shared" value="1"<?= $r['shared'] ? ' checked' : '' ?>> <span>Sdílet s ostatními domy (jen IČO, název firmy, obor a hodnocení)</span></label>
-        <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div>
+        <div class="actions"><button class="btn btn-small" type="submit">Uložit hodnocení</button></div>
       </form>
     <?php endforeach ?>
     <?php endif ?>

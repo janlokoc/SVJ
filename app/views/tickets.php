@@ -43,7 +43,7 @@ $faultHref = fn(array $r) => $r['type'] === 'dum' ? '#z' . $r['id'] : url('/byt/
       <?php $aiShow = true; $aiUrl = url('/ai-text'); $aiTarget = 'textarea[name=body]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; require __DIR__ . '/_ai_mini.php'; ?>
     </details>
     <?php elseif ($forAdmin): ?><?= ai_budget_note('AI umí popis závady uhladit nebo zkrátit.') ?><?php endif ?>
-    <div class="actions"><button class="btn" type="submit">Odeslat</button></div>
+    <div class="actions"><button class="btn" type="submit">Odeslat hlášení</button></div>
     <p class="hint">Přílohy vidí jen ten, komu hlášení posíláte. Velké fotografie se před odesláním samy zmenší.</p>
   </form>
   <?php if ($inFlat): ?><p class="hint">Nejde o závadu? <a href="<?= url('/byt/novy?druh=zprava') ?>"><?= $side === 'tenant' ? 'Napsat zprávu vlastníkovi' : 'Napsat zprávu nájemníkovi' ?></a></p><?php endif ?>
@@ -71,7 +71,7 @@ $faultHref = fn(array $r) => $r['type'] === 'dum' ? '#z' . $r['id'] : url('/byt/
           <form method="post" action="<?= url('/zavady/' . $t['id'] . '/odpoved') ?>" class="form"><?= csrf_field() ?>
             <label>Zpráva <textarea name="message" rows="3" maxlength="5000" required></textarea></label>
             <?php $aiShow = user() && ai_resident_available(); $aiUrl = url('/ai-text'); $aiTarget = 'textarea[name=message]'; $aiTasks = ['polish', 'shorten']; $aiContext = ''; require __DIR__ . '/_ai_mini.php'; ?>
-            <button class="btn btn-small" type="submit">Odeslat</button></form></details>
+            <button class="btn btn-small" type="submit">Odeslat zprávu</button></form></details>
       </article>
     <?php endif; endforeach ?>
   </div>

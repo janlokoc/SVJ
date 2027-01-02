@@ -1,7 +1,7 @@
 <p>Web umí sám zjistit, kdo zálohy zaplatil: příchozí platby z výpisu účtu společenství přiřadí podle <strong>variabilního symbolu</strong> k jednotkám a připočte je ke stavu z účetnictví. Vlastníci pak vidí aktuální stav a upomínky dostanou jen ti, kdo opravdu dluží.</p>
 
 <h2>1. Stav z účetnictví a variabilní symboly</h2>
-<p>V administraci otevřete <strong>Platby na jednotku</strong>, klepněte na <strong>Aktualizovat stav plateb</strong> a zvolte <strong>Z účetnictví</strong>. V části <em>Řádky z tabulky</em> vložte stav účtů jednotek (jednotka ; měsíční záloha ; stav účtu ; variabilní symbol) a klikněte na <strong>Nahrát</strong>. Důležitý je <strong>variabilní symbol</strong> – podle něj se platby z banky přiřazují – a <strong>den, ke kterému stav platí</strong>.</p>
+<p>V administraci otevřete <strong>Platby na jednotku</strong>, klepněte na <strong>Aktualizovat stav plateb</strong> a zvolte <strong>Z účetnictví</strong>. V části <em>Řádky z tabulky</em> vložte stav účtů jednotek (jednotka ; měsíční záloha ; stav účtu ; variabilní symbol) a klikněte na <strong>Nahrát řádky</strong>. Důležitý je <strong>variabilní symbol</strong> – podle něj se platby z banky přiřazují – a <strong>den, ke kterému stav platí</strong>.</p>
 <p class="callout">Z banky se připočítají jen platby, které přišly <strong>po</strong> tomto dni. Ty starší už má v sobě stav z účetnictví, takže se nic nezapočítá dvakrát. Když příště nahrajete nový stav z účetnictví, počítá se zase od nového dne.</p>
 
 <h2>2. Nahrajte výpis z banky</h2>
@@ -15,7 +15,7 @@
 <p>Výpis můžete nahrát i opakovaně nebo se překrývajícím obdobím – platby, které už web má, přeskočí.</p>
 
 <h2>3. Přiřaďte nespárované platby</h2>
-<p>Platba bez variabilního symbolu nebo s neznámým symbolem je v části <strong>Příchozí platby z banky</strong> v tabulce <strong>Nespárované</strong> a je podbarvená. Vyberte u ní jednotku a klikněte na <strong>Uložit</strong>. Stav jednotky se hned přepočítá. Už spárované platby jsou sbalené pod <em>Spárované platby – změnit přiřazení</em>; tam přiřazení opravíte nebo zrušíte.</p>
+<p>Platba bez variabilního symbolu nebo s neznámým symbolem je v části <strong>Příchozí platby z banky</strong> v tabulce <strong>Nespárované</strong> a je podbarvená. Vyberte u ní jednotku a klikněte na <strong>Uložit jednotku</strong>. Stav jednotky se hned přepočítá. Už spárované platby jsou sbalené pod <em>Spárované platby – změnit přiřazení</em>; tam přiřazení opravíte nebo zrušíte.</p>
 <?= help_fig('banka-2-prirazeno.jpg', 'Ručně přiřazená platba se připočetla ke stavu jednotky.') ?>
 
 <h2>Automaticky z Fio banky</h2>

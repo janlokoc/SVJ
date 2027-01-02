@@ -12,7 +12,7 @@ $base = url('/admin/revize/' . (int) $m['id'] . '/nalezy'); ?>
     <?php if (!$protocols): ?><p class="empty">Zatím žádný protokol.</p><?php else: ?>
     <ul class="revf-protocols">
       <?php foreach ($protocols as $p): ?><li><a href="<?= url('/soubor/' . (int) $p['document_id'] . '?nahled') ?>"><?= e($p['title']) ?></a> <small class="muted"><?= e($p['original_name']) ?></small>
-        <form method="post" action="<?= $base ?>" class="inline-form" data-confirm="Smazat protokol i z Dokumentů? Zapsané nálezy zůstanou."><?= csrf_field() ?><input type="hidden" name="do" value="protocol_delete"><input type="hidden" name="protocol_id" value="<?= (int) $p['id'] ?>"><button class="link-danger" type="submit">Smazat</button></form></li><?php endforeach ?>
+        <form method="post" action="<?= $base ?>" class="inline-form" data-confirm="Smazat protokol i z Dokumentů? Zapsané nálezy zůstanou."><?= csrf_field() ?><input type="hidden" name="do" value="protocol_delete"><input type="hidden" name="protocol_id" value="<?= (int) $p['id'] ?>"><button class="link-danger" type="submit">Smazat protokol</button></form></li><?php endforeach ?>
     </ul>
     <?php endif ?>
     <form method="post" action="<?= $base ?>" enctype="multipart/form-data" class="form revf-upload">
@@ -41,7 +41,7 @@ $base = url('/admin/revize/' . (int) $m['id'] . '/nalezy'); ?>
           <td data-label="Stav"><?= $x['status'] === 'done' ? '<span class="status status-done">odstraněno ' . cz_date($x['done_date']) . '</span>' : '<span class="status status-in_progress">otevřený</span>' ?></td>
           <td class="t-actions"><a href="<?= $base ?>?upravit=<?= (int) $x['id'] ?>#nalez-form">Upravit</a>
             <?php if ($x['status'] === 'open'): ?><form method="post" action="<?= $base ?>" class="done-form"><?= csrf_field() ?><input type="hidden" name="do" value="close"><input type="hidden" name="finding_id" value="<?= (int) $x['id'] ?>"><label class="sr-only" for="fd-<?= (int) $x['id'] ?>">Kdy odstraněno</label><input type="date" id="fd-<?= (int) $x['id'] ?>" name="done_date" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" required><button class="link" type="submit">Odstraněno</button></form><?php endif ?>
-            <form method="post" action="<?= $base ?>" data-confirm="Opravdu smazat nález?"><?= csrf_field() ?><input type="hidden" name="do" value="delete"><input type="hidden" name="finding_id" value="<?= (int) $x['id'] ?>"><button class="link-danger" type="submit">Smazat</button></form></td>
+            <form method="post" action="<?= $base ?>" data-confirm="Opravdu smazat nález?"><?= csrf_field() ?><input type="hidden" name="do" value="delete"><input type="hidden" name="finding_id" value="<?= (int) $x['id'] ?>"><button class="link-danger" type="submit">Smazat nález</button></form></td>
         </tr>
       <?php endforeach ?>
       </tbody>

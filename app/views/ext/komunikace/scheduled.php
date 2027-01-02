@@ -28,7 +28,7 @@ $what = function (array $s): string {
         <td class="row-actions"><?php if ($s['status'] === 'waiting'): ?>
           <a class="btn btn-small btn-ghost" href="<?= url('/admin/naplanovano/' . $s['id']) ?>">Upravit</a>
           <form method="post" action="<?= url('/admin/naplanovano/' . $s['id'] . '/zrusit') ?>" data-confirm="Zrušit <?= $s['kind'] === 'post' ? 'zveřejnění aktuality' : 'odeslání zprávy' ?> „<?= e($s['title']) ?>“?" class="inline"><?= csrf_field() ?>
-            <button class="btn btn-small btn-ghost" type="submit">Zrušit</button></form>
+            <button class="btn btn-small btn-ghost" type="submit">Zrušit odeslání</button></form>
         <?php endif ?></td>
       </tr>
     <?php endforeach ?>

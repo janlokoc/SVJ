@@ -138,7 +138,7 @@ $fix = fn(string $k) => in_array($k, ['sluzby'], true) ? '#sluzby' : ($k === 'je
       </div>
       <label>Sdělení pro vlastníky (nepovinné) <textarea name="note" rows="3" maxlength="1500" placeholder="Např. kam poslat nedoplatek a kdy výbor vrátí přeplatky."<?= $ro ? ' readonly' : '' ?>><?= e($c['note']) ?></textarea></label>
       <?php if (!$ro): $aiTarget = 'textarea[name=note]'; $aiTasks = ['polish', 'shorten']; $aiContext = 'Sdělení výboru k ročnímu vyúčtování služeb'; $aiFields = []; $aiOutput = null; require __DIR__ . '/../../admin/_ai.php'; ?>
-      <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div><?php endif ?>
+      <div class="actions"><button class="btn btn-small" type="submit">Uložit údaje</button></div><?php endif ?>
     </form>
     <?php if (!$ro): ?><form method="post" data-confirm="Smazat celý výpočet včetně zadaných podkladů a nahraných dokladů? Hotová vyúčtování, která jste nahráli sami, zůstanou."><?= $act('reset') ?><button class="link-danger" type="submit">Smazat výpočet</button></form><?php endif ?>
   </section>

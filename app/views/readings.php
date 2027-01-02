@@ -69,7 +69,7 @@
       <tr><td data-label="Datum"><?= cz_date($r['read_date']) ?></td><td data-label="Jednotka"><?= e($units[$r['unit_id']] ?? '') ?></td>
         <td data-label="Měřidlo"><?= READING_KINDS[$r['kind']] ?? e($r['kind']) ?><?= $r['meter_no'] ? ' <small class="muted">č. ' . e($r['meter_no']) . '</small>' : '' ?></td>
         <td data-label="Stav"><strong><?= e(crud_display(['', 'decimal'], $r['amount'])) ?></strong></td><td data-label="Zdroj"><?= ($r['source'] ?? 'manual') === 'manual' ? e($r['author'] ?? 'ručně') : '<span class="muted">' . (($r['source'] ?? '') === 'api' ? 'dálkový odečet' : 'od odečtové firmy') . '</span>' ?></td>
-        <td class="t-actions"><?php if (reading_own_deletable($r, (int) (user()['id'] ?? 0))): ?><form method="post" action="<?= url('/odecty/' . $r['id'] . '/smazat') ?>" data-confirm="Smazat tento odečet?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat</button></form><?php endif ?></td></tr>
+        <td class="t-actions"><?php if (reading_own_deletable($r, (int) (user()['id'] ?? 0))): ?><form method="post" action="<?= url('/odecty/' . $r['id'] . '/smazat') ?>" data-confirm="Smazat tento odečet?"><?= csrf_field() ?><button class="link-danger" type="submit">Smazat odečet</button></form><?php endif ?></td></tr>
     <?php endforeach ?></tbody>
   </table>
   <?php endif; endif ?>

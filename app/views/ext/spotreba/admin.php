@@ -27,7 +27,7 @@ $num = fn(float $v) => rtrim(rtrim(number_format($v, 3, ',', ''), '0'), ','); ?>
     </div>
     <p class="hint">Výchozí: 3× víc než obvykle a aspoň 0,3 m³ (300 litrů) za den. Domácnost běžně spotřebuje 0,1–0,3 m³ za den; protékající splachovač až 1 m³.</p>
     <label class="check"><input type="checkbox" name="owner" value="1"<?= $cfg['owner'] ? ' checked' : '' ?>> <span>Upozornit i vlastníka jednotky <small>Jinak jde upozornění jen správcům webu.</small></span></label>
-    <button class="btn" type="submit">Uložit</button>
+    <button class="btn" type="submit">Uložit nastavení</button>
   </form>
 
   <h2>Poslední upozornění</h2>

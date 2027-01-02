@@ -14,7 +14,7 @@ $name = fn(int $id) => $id === SDI_COMMON ? 'Společné prostory' : ($units[$id]
     <?= csrf_field() ?>
     <p>V <a href="https://www.edc-cr.cz/portal/" target="_blank" rel="noopener">portálu EDC</a> otevřete Správa dat → Zobrazení a export dat, zvolte svou skupinu sdílení a celý měsíc a klepněte na Export.</p>
     <label>Soubor CSV <input type="file" name="soubor" accept=".csv,text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,text/plain" required></label>
-    <button class="btn" type="submit">Nahrát</button>
+    <button class="btn" type="submit">Nahrát soubor</button>
     <p class="hint">Čtení jsme připravili podle veřejných popisů, na skutečném souboru z portálu ho zatím nikdo nezkoušel. Když ho web nepřečte, řekne to a nic neuloží. Čtvrthodinová data neukládáme, jen součet za měsíc.</p>
   </form>
 
@@ -34,7 +34,7 @@ $name = fn(int $id) => $id === SDI_COMMON ? 'Společné prostory' : ($units[$id]
     </tbody></table></details>
     <label>Kolik Kč ušetří jedna sdílená kWh (nepovinné) <input type="text" name="price" inputmode="decimal" value="<?= $price > 0 ? e(number_format($price, 2, ',', '')) : '' ?>" placeholder="např. 5,20"></label>
     <p class="hint">Cena, kterou by byt za kWh zaplatil svému dodavateli, po odečtení toho, co za ni platí domu. Z ní web odhadne úsporu. Když pole necháte prázdné, úspora se neukáže.</p>
-    <button class="btn" type="submit">Uložit</button>
+    <button class="btn" type="submit">Uložit odběrná místa</button>
   </form>
   <?php endif ?>
 
@@ -49,7 +49,7 @@ $name = fn(int $id) => $id === SDI_COMMON ? 'Společné prostory' : ($units[$id]
         <td data-label="Dostala odběrná místa"><?= sdi_kwh($x['in']) ?></td>
         <td data-label="Stav"><?= $x['sits'] ? 'součty sedí' : ($x['plants'] ? '<strong>součty nesedí</strong>' : '<strong>chybí výrobna</strong>') ?><?= $x['sits'] ? '' : ($x['visible'] ? ', potvrzeno' : ', obyvatelé nevidí') ?></td>
         <td class="t-actions"><?php if (!$x['visible']): ?><form method="post" action="<?= url('/admin/odecty/sdileni/mesic') ?>" class="inline-form"><?= csrf_field() ?><input type="hidden" name="mesic" value="<?= e($m) ?>"><button class="link" name="action" value="show" type="submit">Přesto ukázat</button></form><?php endif ?>
-          <form method="post" action="<?= url('/admin/odecty/sdileni/mesic') ?>" class="inline-form" data-confirm="Smazat data za <?= e(month_label($m)) ?>?"><?= csrf_field() ?><input type="hidden" name="mesic" value="<?= e($m) ?>"><button class="link-danger" name="action" value="delete" type="submit">Smazat</button></form></td>
+          <form method="post" action="<?= url('/admin/odecty/sdileni/mesic') ?>" class="inline-form" data-confirm="Smazat data za <?= e(month_label($m)) ?>?"><?= csrf_field() ?><input type="hidden" name="mesic" value="<?= e($m) ?>"><button class="link-danger" name="action" value="delete" type="submit">Smazat měsíc</button></form></td>
       </tr><?php endforeach ?>
     </tbody></table>
     <?php if (array_filter($months, fn($x) => !$x['visible'])): ?><p class="hint">Co z výrobny odešlo, musí odběrná místa dostat. Když to nesedí, stáhněte v portálu znovu celou skupinu sdílení, i s výrobnou.</p><?php endif ?>

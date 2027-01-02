@@ -25,6 +25,6 @@ $ssoKeys = ['google' => "'google' => ['client_id' => '…', 'client_secret' => '
     <form method="post" action="<?= url('/nastaveni/sso') ?>" class="form"><?= csrf_field() ?>
       <label class="check"><input type="checkbox" name="sso_partner" value="1"<?= pset('sso_partner') !== '0' ? ' checked' : '' ?>> <span>Nabízet v partnerském portálu (/partner) <small>Platí, jen když není funkce v beta programu vypnutá.</small></span></label>
       <label class="check"><input type="checkbox" name="sso_console" value="1"<?= pset('sso_console') === '1' ? ' checked' : '' ?>> <span>Nabízet v konzoli provozovatele (/sprava) <small>Hlavní správce má přístup ke všemu – zapínejte jen se zapnutým dvoufázovým ověřením.</small></span></label>
-      <div class="actions"><button class="btn" type="submit">Uložit</button></div>
+      <div class="actions"><button class="btn" type="submit">Uložit nastavení</button></div>
     </form>
   </section>

@@ -76,7 +76,7 @@ $fiction = $m['delivered_on'] === '' ? upo_fiction($m['arrived_on']) : ''; ?>
         <label>Doručeno <input type="date" name="delivered_on" max="<?= e($today) ?>" value="<?= e($m['delivered_on']) ?>"></label>
       </div>
       <label>Poznámka výboru <textarea name="note" rows="4" maxlength="5000" placeholder="Kdo to řeší a jak to dopadlo"><?= e($m['note']) ?></textarea></label>
-      <div class="actions"><button class="btn btn-ghost" type="submit">Uložit</button></div>
+      <div class="actions"><button class="btn btn-ghost" type="submit">Uložit údaje</button></div>
     </form>
     <form method="post" action="<?= $post ?>" data-confirm="Smazat zprávu i se soubory? V datové schránce už být nemusí."><?= csrf_field() ?><input type="hidden" name="action" value="delete"><button class="link-danger" type="submit">Smazat zprávu</button></form>
   </details>

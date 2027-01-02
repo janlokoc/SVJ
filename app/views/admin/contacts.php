@@ -52,7 +52,7 @@
         <td data-label="Jméno"><a href="<?= url('/admin/kontakty/' . $c['id']) ?>"><strong><?= e($c['name']) ?></strong></a><?= $c['grp'] === 'vybor' ? ' <span class="tag tag-pin">ruční kontakt výboru – bez účtu</span>' : '' ?></td>
         <td data-label="Skupina"><?= CONTACT_GROUPS[$c['grp']] ?></td><td data-label="Funkce"><?= e($c['role']) ?></td>
         <td data-label="Telefon"><?= e($c['phone']) ?></td><td data-label="E-mail"><?= e($c['email']) ?></td>
-        <td class="t-actions"><a href="<?= url('/admin/kontakty/' . $c['id']) ?>">Upravit</a><?= row_delete('/admin/kontakty/' . $c['id'] . '/smazat', 'Opravdu smazat kontakt „' . $c['name'] . '“?', $c['name']) ?></td>
+        <td class="t-actions"><a href="<?= url('/admin/kontakty/' . $c['id']) ?>">Upravit</a><?= row_delete('/admin/kontakty/' . $c['id'] . '/smazat', 'Opravdu smazat kontakt „' . $c['name'] . '“?', $c['name'], 'Smazat kontakt') ?></td>
       </tr>
     <?php endforeach ?>
     </tbody>

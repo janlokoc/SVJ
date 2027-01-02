@@ -16,7 +16,7 @@
     <?php if ($documents): ?><details<?= $docs ? ' open' : '' ?>><summary>Přiložit podklady z Dokumentů</summary><?php foreach ($documents as $d): ?><label class="check"><input type="checkbox" name="documents[]" value="<?= (int) $d['id'] ?>"<?= in_array((int) $d['id'], $docs, true) ? ' checked' : '' ?>> <span><?= e($d['title']) ?></span></label><?php endforeach ?></details><?php endif ?>
     <?php endif ?>
     <?php if ($ev['rsvp'] || !$ev['id']): ?><label class="check"><input type="checkbox" name="mail" value="1"<?= !$ev['id'] && $ev['rsvp'] ? ' checked' : '' ?>> <span>Poslat členům e-mailem</span></label><?php endif ?>
-    <div class="actions"><button class="btn btn-big" type="submit"><?= $ev['id'] ? 'Uložit' : ($ev['rsvp'] ? 'Svolat' : 'Přidat') ?></button></div>
+    <div class="actions"><button class="btn btn-big" type="submit"><?= $ev['id'] ? ($ev['rsvp'] ? 'Uložit schůzi' : 'Uložit akci') : ($ev['rsvp'] ? 'Svolat schůzi' : 'Přidat akci') ?></button></div>
   </form>
-  <?php if ($ev['id']): ?><form method="post" action="<?= url('/admin/schuze/' . $ev['id'] . '/smazat') ?>" data-confirm="Smazat „<?= e($ev['title']) ?>“ i s potvrzenou účastí?"><?= csrf_field() ?><button class="btn btn-ghost btn-small btn-danger" type="submit">Smazat</button></form><?php endif ?>
+  <?php if ($ev['id']): ?><form method="post" action="<?= url('/admin/schuze/' . $ev['id'] . '/smazat') ?>" data-confirm="Smazat „<?= e($ev['title']) ?>“ i s potvrzenou účastí?"><?= csrf_field() ?><button class="btn btn-ghost btn-small btn-danger" type="submit"><?= $ev['rsvp'] ? 'Smazat schůzi' : 'Smazat akci' ?></button></form><?php endif ?>
 </div>

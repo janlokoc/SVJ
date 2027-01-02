@@ -9,7 +9,7 @@
       <span>Povolit shromáždění online a hybridní <small>U termínu pak zvolíte formu (prezenční / hybridní / online), vložíte odkaz na videohovor a potvrdíte, že to stanovy umožňují.</small></span></label>
     <label class="check"><input type="checkbox" name="hybrid_email_code" value="1"<?= $code ? ' checked' : '' ?>>
       <span>Při připojení ověřit vlastníka i kódem z e-mailu <small>Vedle přihlášení na web dostane vlastník šestimístný kód na e-mail. Hodí se, když stanovy vyžadují silnější ověření totožnosti.</small></span></label>
-    <div class="actions"><button class="btn" type="submit">Uložit</button></div>
+    <div class="actions"><button class="btn" type="submit">Uložit nastavení</button></div>
   </form>
 
   <h2>Jak to probíhá</h2>

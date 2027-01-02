@@ -8,7 +8,7 @@
 <ol>
   <li>Otevřete <strong>Úřední pošta</strong> a vyberte soubor. Odesílatele, předmět, číslo jednací, den doručení i přílohy web ze souboru .zfo přečte sám.</li>
   <li>Papírový dopis vyfoťte, víc stran vyberte najednou. V části <strong>Papírový dopis</strong> doplňte den, kdy přišel.</li>
-  <li>Klikněte na <strong>Nahrát</strong>.</li>
+  <li>Klikněte na <strong>Nahrát zprávu</strong>.</li>
 </ol>
 <?= help_fig('posta-1-nahrat.jpg', 'Nahrání zprávy z datové schránky, PDF nebo fotky dopisu.') ?>
 

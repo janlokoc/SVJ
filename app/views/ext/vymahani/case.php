@@ -26,7 +26,7 @@ $ro = is_audit(); ?>
     <ul class="vym-timeline">
       <?php foreach ($c['events'] as $ev): ?>
         <li><strong><?= e(cz_date($ev['at'])) ?></strong> – <?= e(VYM_KINDS[$ev['kind']] ?? $ev['kind']) ?><?= $ev['note'] !== '' ? '<br><span class="muted">' . nl2br(e($ev['note'])) . '</span>' : '' ?>
-          <?php if (!$ro): ?><form method="post" class="inline-form" data-confirm="Smazat tento záznam?"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $ev['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Smazat</button></form><?php endif ?></li>
+          <?php if (!$ro): ?><form method="post" class="inline-form" data-confirm="Smazat tento záznam?"><?= csrf_field() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $ev['id'] ?>"><button class="btn btn-small btn-ghost" type="submit">Smazat záznam</button></form><?php endif ?></li>
       <?php endforeach ?>
       <?php if ($c['reminded_at'] !== ''): ?><li><strong><?= e(cz_date($c['reminded_at'])) ?></strong> – Poslední upomínka e-mailem (z Plateb na jednotku)</li><?php endif ?>
       <?php if (!$c['events'] && $c['reminded_at'] === ''): ?><li class="muted">Zatím žádný krok.</li><?php endif ?>
@@ -40,7 +40,7 @@ $ro = is_audit(); ?>
         <label>Dne <input type="date" name="at" required value="<?= e($today) ?>"></label>
       </div>
       <label>Poznámka <textarea name="note" rows="3" maxlength="2000" placeholder="Např. č. j. soudu, advokát, výše splátek"></textarea></label>
-      <div class="actions"><button class="btn" type="submit">Zapsat</button></div>
+      <div class="actions"><button class="btn" type="submit">Zapsat krok</button></div>
     </form>
     <?php endif ?>
   </section>

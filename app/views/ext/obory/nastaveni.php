@@ -8,7 +8,7 @@
     <div class="form-row"><label>IČO <input type="text" name="ico" value="<?= e($s['ico']) ?>" inputmode="numeric" maxlength="10"></label>
       <label>Číslo účtu <input type="text" name="account" value="<?= e($s['account']) ?>" maxlength="40" placeholder="19-2000145399/0800"></label></div>
     <label>Úvodní věta na webu <textarea name="intro" rows="3" maxlength="600"><?= e($s['intro']) ?></textarea></label>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit</button></div>
+    <div class="actions"><button class="btn btn-big" type="submit">Uložit nastavení</button></div>
   </form>
   <section class="card"><h2 class="h3">Kolik to stojí</h2><p>Web je zdarma a nic se samo neobjedná. Jediné, za co se platí, je umělá inteligence, a to jen když ji sami použijete.<?php if (credit_shown()): ?> Platí se z kreditu, který si předem dobijete. <?= ai_configured() ? 'Orientační cena jednoho použití' . bez_dph() . ': ' . e(ai_price_examples()) . '. ' : '' ?><a href="<?= url('/admin/kredit') ?>">Kredit služeb</a><?php endif ?></p><?php if (obor_gift()): ?><p>Dobrovolný příspěvek na provoz v jakékoli výši je vítaný. <a href="<?= e(platform_url($o['path'])) ?>#prispevek">Jak přispět</a></p><?php endif ?></section>
   <?php if (ai_configured()): ?><section class="card" id="ai"><h2 class="h3">Umělá inteligence</h2>

@@ -22,7 +22,7 @@
     <h2>Ukázat revize vlastníkům</h2>
     <p class="hint">Přihlášení obyvatelé uvidí stránku Revize domu: název revize, kdy proběhla naposledy a další termín. Dodavatele, poznámky, protokoly ani nálezy neuvidí.</p>
     <label class="check"><input type="checkbox" name="revize_public" value="1"<?= revdom_on() ? ' checked' : '' ?>> <span>Obyvatelé vidí přehled revizí</span></label>
-    <p><button class="btn btn-ghost" type="submit">Uložit</button></p>
+    <p><button class="btn btn-ghost" type="submit">Uložit zobrazení</button></p>
   </form>
   <?php if ($missing): ?>
   <div class="card card-soft">

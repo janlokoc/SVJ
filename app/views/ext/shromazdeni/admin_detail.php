@@ -120,7 +120,7 @@ $numUnits = fn(int $x) => $x === 1 ? 'jednotka' : ($x >= 2 && $x <= 4 ? 'jednotk
         <form method="post" action="<?= url('/admin/shromazdeni/' . $id) ?>" class="form-row assembly-notice"><?= csrf_field() ?><input type="hidden" name="do" value="notice">
           <label>Dne <input type="date" name="notice_date" value="<?= e($o['meta']['notice_date']) ?>"></label>
           <label>Jak <input type="text" name="notice_how" value="<?= e($o['meta']['notice_how']) ?>" maxlength="200" placeholder="např. vyvěšeno na nástěnce, do schránek"></label>
-          <button class="btn btn-small btn-ghost" type="submit">Uložit</button></form>
+          <button class="btn btn-small btn-ghost" type="submit">Uložit doručení</button></form>
         <p class="hint">E-mail odeslaný přes web se sem zapíše sám. Zápis slouží jako doklad o svolání.</p></div></li>
       <?php if ($o['hybrid']): ?>
         <?php $step(true, 'Forma shromáždění', e(HYBRID_FORMS[$o['hybrid']['form']] ?? 'Prezenční') . '. Online nebo hybridní formu nastavíte v úpravě shromáždění, pokud ji stanovy umožňují.', [['Upravit formu', $t]]); ?>

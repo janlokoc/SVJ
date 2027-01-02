@@ -91,7 +91,7 @@
         <form method="post" action="<?= url('/muj-ucet/overeni') ?>" class="form">
           <?= csrf_field() ?><input type="hidden" name="action" value="confirm">
           <label><strong>3.</strong> Zadejte šestimístný kód, který aplikace ukazuje <input type="text" name="code" id="totp-confirm" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required></label>
-          <div class="actions"><button class="btn" type="submit">Zapnout</button><button class="btn btn-ghost" type="submit" name="action" value="cancel" formnovalidate>Zrušit</button></div>
+          <div class="actions"><button class="btn" type="submit">Zapnout</button><button class="btn btn-ghost" type="submit" name="action" value="cancel" formnovalidate>Zrušit zapnutí</button></div>
         </form>
       <?php else: ?>
         <p>Kromě hesla budete při přihlášení zadávat i krátký kód z aplikace v telefonu. Kdyby někdo Vaše heslo uhodl nebo ukradl, bez telefonu se nepřihlásí.<?= $u['role'] === 'admin' ? ' <strong>Správcům webu to důrazně doporučujeme.</strong>' : '' ?></p>

@@ -15,7 +15,7 @@
         <label class="sr-only" for="file-<?= e($key) ?>">Soubor – <?= e($s[0]) ?></label>
         <input type="file" name="file" id="file-<?= e($key) ?>" required accept=".<?= implode(',.', ALLOWED_EXT) ?>">
         <select name="visibility" aria-label="Kdo dokument uvidí"><?php foreach (VISIBILITY as $k => $label): ?><option value="<?= $k ?>"<?= ($d['visibility'] ?? $s[2]) === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select>
-        <button class="btn btn-small<?= $d ? ' btn-ghost' : '' ?>" type="submit"><?= $d ? 'Nahrát novou verzi' : 'Nahrát' ?></button>
+        <button class="btn btn-small<?= $d ? ' btn-ghost' : '' ?>" type="submit"><?= $d ? 'Nahrát novou verzi' : 'Nahrát dokument' ?></button>
       </form>
     </section>
     <?php endforeach ?>

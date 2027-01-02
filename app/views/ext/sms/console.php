@@ -14,7 +14,7 @@
         <p class="hint"><?= e(SMS_PROVIDERS[$p]) ?>: <?= $miss ? 'v storage/config.php chybí ' . implode(', ', array_map(fn($k) => '<code>' . e("sms.$k") . '</code>', $miss)) : '<span class="status status-done">klíče jsou v config.php</span>' ?></p>
       <?php endforeach ?>
       <p class="hint">Cena 1 SMS pro společenství: <strong><?= e(str_replace('.', ',', rtrim(rtrim(number_format($price / 100, 2, '.', ''), '0'), '.'))) ?> Kč</strong><?= bez_dph() ?> – změníte ji v <a href="<?= url('/cenik-edice#kredit') ?>">Ceník a edice → Služby z kreditu</a>.</p>
-      <button class="btn" type="submit">Uložit</button>
+      <button class="btn" type="submit">Uložit bránu</button>
     </form>
 
     <form method="post" class="card form" id="zkouska"><?= csrf_field() ?><input type="hidden" name="action" value="test">

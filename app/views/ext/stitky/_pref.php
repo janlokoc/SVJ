@@ -10,7 +10,7 @@
           <label class="check"><input type="radio" name="choice" value="<?= $k ?>"<?= $ch === $k ? ' checked' : '' ?> required> <span><?= e($label) ?><?= $k === 'name' && ($u['kind'] ?? '') !== 'tenant' && trim((string) $un['owner_note']) !== '' ? ' <small>(' . e(trim((string) $un['owner_note'])) . ')</small>' : '' ?></span></label>
         <?php endforeach ?>
         <label>Vlastní text (jen u volby „Vlastní text“) <input type="text" name="text" maxlength="60" value="<?= e((string) ($p['text'] ?? '')) ?>" placeholder="např. Novákovi"></label>
-        <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div>
+        <div class="actions"><button class="btn btn-small" type="submit">Uložit jmenovku</button></div>
       </form>
     <?php endforeach ?>
     <p class="hint">Jmenovky tiskne výbor; po změně chvíli trvá, než ji vymění.</p>

@@ -1936,4 +1936,13 @@ return [
     'neúplný' => 'neúplný',
     'Data jsou z Elektroenergetického datového centra a na web je nahrává výbor.' => 'Údaje sú z Elektroenergetického dátového centra a na web ich nahráva výbor.',
     'Úsporu web počítá z ceny, kterou zadal výbor. Skutečnou částku najdete na faktuře od svého dodavatele.' => 'Úsporu web počíta z ceny, ktorú zadal výbor. Skutočnú sumu nájdete na faktúre od svojho dodávateľa.',
+    'Uložit pro celý dům' => 'Uložiť pre celý dom',
+    'Smazat inzerát' => 'Zmazať inzerát',
+    'Zrušit zapnutí' => 'Zrušiť zapnutie',
+    'Smazat odečet' => 'Zmazať odpočet',
+    'Zrušit rezervaci' => 'Zrušiť rezerváciu',
+    'Odeslat dotaz' => 'Odoslať otázku',
+    'Smazat příspěvek' => 'Zmazať príspevok',
+    'Uložit jmenovku' => 'Uložiť menovku',
+    'Odebrat passkey' => 'Odobrať passkey',
 ];

@@ -117,7 +117,7 @@ $srcLabel = 'visit_source_label'; $p ??= visitors_summary($days); $links ??= cam
       <div class="stats-link-url"><input type="text" readonly value="<?= e($c['url']) ?>" data-select-all aria-label="Odkaz <?= e($c['label']) ?>"><button class="btn btn-small btn-ghost" type="button" data-copy="<?= e($c['url']) ?>">Zkopírovat</button></div>
       <p class="stats-link-n"><strong><?= $nfp($c['people']) ?></strong> <?= $lidi($c['people']) ?> za období · <strong><?= $nfp($c['reg']) ?></strong> otevřelo registraci · <strong><?= $nfp($c['webs']) ?></strong> <?= $c['webs'] === 1 ? 'založený web' : 'založených webů' ?> <small class="muted">(od vytvoření)</small></p>
       <details><summary>QR kód pro leták</summary><div class="stats-link-qr"><?= qr_svg($c['url'], 'QR kód: ' . $c['label']) ?></div></details>
-      <form method="post" action="<?= url('/navstevnost/odkazy') ?>"><?= csrf_field() ?><input type="hidden" name="akce" value="smazat"><input type="hidden" name="code" value="<?= e($c['code']) ?>"><button class="link-btn" type="submit" data-confirm="Smazat odkaz <?= e($c['label']) ?>? Lidé, kteří ho mají na letáku, se na web dostanou dál, jen se nezapočítají pod tímto názvem.">Smazat</button></form>
+      <form method="post" action="<?= url('/navstevnost/odkazy') ?>"><?= csrf_field() ?><input type="hidden" name="akce" value="smazat"><input type="hidden" name="code" value="<?= e($c['code']) ?>"><button class="link-btn" type="submit" data-confirm="Smazat odkaz <?= e($c['label']) ?>? Lidé, kteří ho mají na letáku, se na web dostanou dál, jen se nezapočítají pod tímto názvem.">Smazat odkaz</button></form>
     </li>
     <?php endforeach ?>
   </ul>

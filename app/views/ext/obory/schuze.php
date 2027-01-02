@@ -39,7 +39,7 @@ $ev = $meeting['event'] ?? null; $labels = ['yes' => 'přijde', 'proxy' => 'v za
     <?php foreach ($meeting['rows'] as $r): ?><tr><td data-label="Člen"><?= e($r['name']) ?></td><?php if ($kind === 'honebni'): ?><td data-label="Hlasy"><?= $r['votes'] ?></td><?php endif ?>
       <td data-label="Účast" id="c<?= $r['id'] ?>"><?php if ($live): ?><form method="post" action="<?= url('/admin/schuze/' . $ev['id'] . '/ucast') ?>" class="inline-form obor-ucast"><?= csrf_field() ?><input type="hidden" name="unit_id" value="<?= $r['id'] ?>">
         <select name="status" aria-label="Účast: <?= e($r['name']) ?>"><?php foreach (['none' => 'bez odpovědi', 'yes' => 'přijde', 'proxy' => 'v zastoupení', 'no' => 'nepřijde'] as $k => $l): ?><option value="<?= $k ?>"<?= $r['status'] === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach ?></select>
-        <input type="text" name="proxy_name" value="<?= e($r['proxy']) ?>" maxlength="190" placeholder="kdo zastupuje" aria-label="Zástupce: <?= e($r['name']) ?>"><button class="btn btn-small btn-ghost" type="submit">Zapsat</button></form>
+        <input type="text" name="proxy_name" value="<?= e($r['proxy']) ?>" maxlength="190" placeholder="kdo zastupuje" aria-label="Zástupce: <?= e($r['name']) ?>"><button class="btn btn-small btn-ghost" type="submit">Zapsat účast</button></form>
         <?php else: ?><?= $labels[$r['status']] ?><?= $r['status'] === 'proxy' ? ' ' . e($r['proxy']) : '' ?><?php endif ?></td></tr><?php endforeach ?>
   </tbody></table>
 <?php endif ?>

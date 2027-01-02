@@ -22,7 +22,7 @@
       <a class="btn btn-ghost" href="<?= url('/fakturace/doklad/' . $open['id']) ?>">Zálohová faktura k tisku</a>
       <?php if ($open['status'] === 'pending'): ?>
       <form method="post" class="inline-form"><?= csrf_field() ?><button class="btn" type="submit" name="action" value="claim">Zaplaceno – odeslali jsme platbu</button></form>
-      <form method="post" class="inline-form" data-confirm="Zrušit tuto zálohovou fakturu?"><?= csrf_field() ?><button class="btn btn-ghost" type="submit" name="action" value="cancel">Zrušit</button></form>
+      <form method="post" class="inline-form" data-confirm="Zrušit tuto zálohovou fakturu?"><?= csrf_field() ?><button class="btn btn-ghost" type="submit" name="action" value="cancel">Zrušit fakturu</button></form>
       <?php endif ?>
     </div>
     <?php if ($open['status'] === 'pending'): ?><p class="hint">Fakturu můžete ještě změnit: vyberte domy níže a vystavte ji znovu – nahradí tuto.</p><?php endif ?>

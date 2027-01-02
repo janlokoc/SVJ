@@ -14,7 +14,7 @@
 <h2>2. Založte vyúčtování a nahrajte soubory</h2>
 <ol>
   <li>V administraci otevřete <strong>Vyúčtování služeb</strong>, vyplňte název a zúčtovací období a klikněte na <strong>Založit vyúčtování</strong>.</li>
-  <li>V části <strong>Nahrát soubory jednotek</strong> vyberte všechny soubory najednou a klikněte na <strong>Nahrát</strong>.</li>
+  <li>V části <strong>Nahrát soubory jednotek</strong> vyberte všechny soubory najednou a klikněte na <strong>Nahrát soubory</strong>.</li>
   <li>Soubory, u kterých se jednotka z názvu nepoznala, jsou v části <strong>Soubory bez jednotky</strong> – otevřete je, vyberte jednotku a klikněte na <strong>Přiřadit</strong>.</li>
 </ol>
 <?= help_fig('vyuctovani-1-nahrano.jpg', 'Po nahrání: soubor, u kterého se jednotka z názvu nepoznala, přiřadíte ručně.') ?>

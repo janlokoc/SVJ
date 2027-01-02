@@ -53,7 +53,7 @@
     <p class="hint">Ověřeno 11/2026: RSS vrací Zákony pro lidi (nově vyhlášené předpisy Sbírky zákonů), MMR (novinky, tiskové zprávy) a ERÚ. Oficiální e-Sbírka veřejný kanál RSS nenabízí (adresa e-sbirka.gov.cz/rss/ odmítá přístup) a její strojové rozhraní se nepodařilo ověřit – až ho budete mít, zadejte adresu jako další zdroj.</p>
     <label>Klíčová slova (jedno na řádek; nezáleží na velikosti písmen ani diakritice, víceslovné musí obsahovat všechna slova)
       <textarea name="law_keywords" rows="6"><?= e(implode("\n", $keywords)) ?></textarea></label>
-    <div class="actions"><button class="btn" type="submit">Uložit</button></div>
+    <div class="actions"><button class="btn" type="submit">Uložit zdroje</button></div>
   </form>
   <form method="post" action="<?= url('/legislativa') ?>" class="law-scan"><?= csrf_field() ?><input type="hidden" name="action" value="scan">
     <button class="btn btn-ghost" type="submit">Projít zdroje teď</button> <small class="muted">Stáhne nastavené zdroje hned (i když je denní hlídání vypnuté).</small></form>

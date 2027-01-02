@@ -253,7 +253,7 @@ return [
     ], '', 'asi 30 Kč za obyčejný dopis i s DPH', '', ''],
     'api-klic' => ['Nový klíč API u domu, kde se importovala nástěnka', 'Při importu nástěnky (kontakty a termín z fotky) se klíč API toho domu dostal do konverzace s AI. Klíč je třeba vyměnit – starý pak nikdo nepoužije.', [
         'Přihlaste se do administrace toho domu → Napojení (API a MCP), adresa /admin/api.',
-        'U klíče použitého pro import zvolte „Zrušit“.',
+        'U klíče použitého pro import zvolte „Zrušit klíč“.',
         'Pokud klíč ještě potřebujete (AI asistent, převod obsahu), vytvořte nový a vložte ho jen do svého asistenta – ne do e-mailu ani zpráv.',
         'Tady klikněte na „Hotovo“ (web to sám nepozná).',
     ], '', 'zdarma', '', ''],

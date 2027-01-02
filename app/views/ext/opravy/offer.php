@@ -24,6 +24,6 @@ $money = fn($v) => (float) $v ? str_replace('.', ',', (string) round((float) $v,
     <?php if ($file): ?><p class="hint">Nahraná nabídka: <a href="<?= url('/admin/opravy/soubor/' . (int) $file['id']) ?>" target="_blank" rel="noopener"><?= e($file['original_name']) ?></a>. Nový soubor ji nahradí.</p>
     <?php else: ?><p class="hint">Soubor se uloží mezi přílohy opravy; vidí ho jen správci webu a kontrolní komise.</p><?php endif ?>
     <label>Poznámka <textarea name="note" rows="3" maxlength="2000" placeholder="Např. co nabídka neobsahuje, platební podmínky, dojem z prohlídky."><?= e($o['note']) ?></textarea></label>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit</button><a class="btn btn-ghost" href="<?= url('/admin/opravy/' . (int) $r['id'] . '#vyber') ?>">Zpět na opravu</a></div>
+    <div class="actions"><button class="btn btn-big" type="submit">Uložit nabídku</button><a class="btn btn-ghost" href="<?= url('/admin/opravy/' . (int) $r['id'] . '#vyber') ?>">Zpět na opravu</a></div>
   </form>
 </div>

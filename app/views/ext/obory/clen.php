@@ -16,7 +16,7 @@
     <label>E-mail (nepovinné) <input type="email" name="email" value="<?= e($m['email']) ?>" autocomplete="off"></label>
     <p class="hint">Na e-mail hned odejde pozvánka. Člen si zvolí heslo a uvidí dokumenty, pozvánky i svůj záznam.</p><?php endif ?>
     <label>Poznámka pro vedení (nepovinné) <input type="text" name="note" value="<?= e($m['note']) ?>" maxlength="250"></label>
-    <div class="actions"><button class="btn btn-big" type="submit">Uložit</button><?php if (!$id): ?><button class="btn btn-ghost" type="submit" name="dalsi" value="1">Uložit a přidat dalšího</button><?php endif ?></div>
+    <div class="actions"><button class="btn btn-big" type="submit">Uložit člena</button><?php if (!$id): ?><button class="btn btn-ghost" type="submit" name="dalsi" value="1">Uložit a přidat dalšího</button><?php endif ?></div>
   </form>
   <?php foreach ($accounts as $a): if (!$a['active']) { continue; } ?>
   <section class="card form"><h2 class="h3">Přístup: <?= e($a['name']) ?></h2>

@@ -13,7 +13,7 @@
     <label>Text <textarea name="body" rows="14" required><?= e($mail['body']) ?></textarea></label>
     <?= ai_budget_note('E-mail dodavateli Vám AI připraví z údajů o položce.') ?>
     <div class="actions">
-      <button class="btn" type="submit" name="do" value="send">Odeslat</button>
+      <button class="btn" type="submit" name="do" value="send">Odeslat e-mail</button>
       <?php if ($aiOk): ?><button class="btn btn-ghost" type="submit" name="do" value="ai">Připravit text pomocí AI</button><?php endif ?>
       <a class="btn btn-ghost" href="<?= url('/admin/autopilot') ?>">Zpět bez odeslání</a>
     </div>

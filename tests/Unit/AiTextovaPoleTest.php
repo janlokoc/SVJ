@@ -135,7 +135,7 @@ final class AiTextovaPoleTest extends TestCase
         $this->assertSame(1, substr_count($ukol, 'class="ai-box"'), 'jen u popisu úkolu');
         $this->assertStringContainsString('data-ai-target="textarea[name=note]"', $ukol);
         $this->assertStringContainsString('name="done" value="1"', $ukol);
-        $this->assertStringContainsString('>Uložit</button>', $ukol);
+        $this->assertStringContainsString('>Uložit úkol</button>', $ukol);
         $this->assertStringContainsString('name="do" value="note-add"', $ukol);
         $this->assertStringContainsString('Smazat úkol', $ukol);
 

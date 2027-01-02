@@ -32,7 +32,7 @@ $val = fn(string $k) => e((string) ($in[$k] ?? ''));
     </div>
     <label>Poznámka nebo text námitky <textarea name="note" rows="4" maxlength="5000"><?= $val('note') ?></textarea></label>
     <?php $aiTarget = '#nove textarea[name=note]'; $aiTasks = ['polish']; $aiContext = ''; $aiFields = ['subject' => 'Řízení']; $aiOutput = null; require dirname(__DIR__, 2) . '/admin/_ai.php'; ?>
-    <div class="actions"><button class="btn" type="submit">Uložit</button></div>
+    <div class="actions"><button class="btn" type="submit">Uložit vyrozumění</button></div>
   </form>
   <?php endif ?>
 
@@ -55,7 +55,7 @@ $val = fn(string $k) => e((string) ($in[$k] ?? ''));
         </form>
         <form method="post" action="<?= url('/admin/stavebni-rizeni') ?>" class="inline-form" data-confirm="Smazat záznam o řízení?"><?= csrf_field() ?>
           <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-          <button class="btn btn-small btn-ghost" type="submit">Smazat</button>
+          <button class="btn btn-small btn-ghost" type="submit">Smazat záznam</button>
         </form>
         <?php endif ?>
       </article>

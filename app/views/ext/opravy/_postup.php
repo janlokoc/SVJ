@@ -18,7 +18,7 @@ $oprOpen = $r['status'] !== 'hotovo' ? $p['dec']['large'] : $oprNow !== null; ?>
           <form method="post" class="form" action="<?= url($oprBase . '/rozhoduje') ?>"><?= csrf_field() ?>
             <label>O opravě rozhoduje <select name="decision"><?php foreach (OPR_DECISIONS as $k => $label): ?><option value="<?= $k ?>"<?= $p['s']['decision'] === $k ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach ?></select></label>
             <p class="hint">Limit výboru je v § 13 odst. 2 nařízení vlády č. 366/2013 Sb. Stanovy mohou určit jiný, podívejte se nejdřív do nich.</p>
-            <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div></form></details>
+            <div class="actions"><button class="btn btn-small" type="submit">Uložit, kdo rozhoduje</button></div></form></details>
       <?php elseif (in_array($x['key'], ['nabidky', 'vyber'], true) && $cur): ?><p><a class="btn btn-small btn-ghost" href="#vyber"><?= $x['key'] === 'nabidky' ? 'Přidat nabídky' : 'Vybrat firmu' ?></a></p>
       <?php elseif ($x['key'] === 'shromazdeni' && !$oprRo): $ap = $p['app']; $free = array_filter(opr_assemblies(), fn($a) => $a['open']); ?>
         <?php if ($ap['event']): ?><p><a href="<?= url('/admin/shromazdeni/' . (int) $ap['event']['id']) ?>">Otevřít shromáždění</a></p><?php endif ?>
@@ -37,7 +37,7 @@ $oprOpen = $r['status'] !== 'hotovo' ? $p['dec']['large'] : $oprNow !== null; ?>
         <?php if ($ap['state'] !== 'ano' || $p['s']['approved_on'] !== ''): ?><details><summary><?= $p['s']['approved_on'] !== '' ? 'Opravit datum schválení' : 'Už je schválená? Zapište to' ?></summary>
           <form method="post" class="form" action="<?= url($oprBase . '/schvaleno') ?>"><?= csrf_field() ?>
             <label>Schváleno dne <input type="date" name="approved_on" max="<?= date('Y-m-d') ?>" value="<?= e($p['s']['approved_on']) ?>"></label>
-            <div class="actions"><button class="btn btn-small" type="submit">Uložit</button></div></form></details><?php endif ?>
+            <div class="actions"><button class="btn btn-small" type="submit">Uložit schválení</button></div></form></details><?php endif ?>
       <?php elseif ($x['key'] === 'objednani'): ?>
         <?php if ($cur && !$oprRo): ?><form method="post" class="form opr-radek" action="<?= url($oprBase . '/objednano') ?>"><?= csrf_field() ?>
           <label>Objednáno dne <input type="date" name="ordered_on" value="<?= date('Y-m-d') ?>" required></label><button class="btn btn-small" type="submit">Označit jako objednané</button></form><?php endif ?>
