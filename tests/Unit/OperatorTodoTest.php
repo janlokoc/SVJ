@@ -79,7 +79,8 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString('Co je potřeba zařídit', $html);
         $this->assertStringContainsString('Meta', $html);
         $this->assertStringContainsString('/sso/callback/google', $html);
-        $this->assertStringNotContainsString('/sso/callback/facebook', $html, 'zaparkované úkoly nejsou mezi čekajícími');
+        $this->assertStringContainsString('/sso/callback/facebook', $html, 'Facebook se zařizuje od 2. 1. 2027');
+        $this->assertStringNotContainsString('/sso/callback/microsoft', $html, 'zaparkované úkoly nejsou mezi čekajícími');
         $this->assertSame(['podpora', '/zarizeni'], [console_current('/zarizeni')[0], console_current('/zarizeni')[1][0]]);
         $this->assertSame('obsah', console_current('/sms')[0], 'SMS brána je v menu konzole');
     }
@@ -90,13 +91,14 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringContainsString("INSERT INTO platform_settings (key, value) VALUES ('beta_sso', 'on');", (string) file_get_contents(dirname(__DIR__, 2) . '/app/platform_lib.php'));
         $this->assertSame(['google', 'apple', 'facebook', 'microsoft'], array_keys(SSO_PROVIDERS));
         $this->assertSame('Přihlášení přes Google', BETA_FEATURES['sso'][0]);
-        foreach (['sso-microsoft', 'sso-facebook', 'sso-apple'] as $k) {
+        foreach (['sso-microsoft', 'sso-apple'] as $k) {
             $this->assertTrue(operator_todo()[$k]['parked'], $k . ': přidá se, až o to bude zájem (25. 12. 2026)');
         }
         foreach (['google-play', 'app-store'] as $k) {
             $this->assertTrue(operator_todo()[$k]['parked'], $k . ': aplikace počkají na zájem SVJ (28. 12. 2026)');
         }
         $this->assertFalse(operator_todo()['sso-google']['parked']);
+        $this->assertFalse(operator_todo()['sso-facebook']['parked']);
         try {
             pset_save('todo_parked_sso-apple', '0');
             $this->assertFalse(operator_todo()['sso-apple']['parked'], 'tlačítko „Vrátit mezi čekající“ platí i pro ně');

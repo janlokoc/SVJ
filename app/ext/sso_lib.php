@@ -25,7 +25,7 @@ declare(strict_types=1);
  *   'sso' => [
  *     'google'    => ['client_id' => '…', 'client_secret' => '…'],
  *     'microsoft' => ['client_id' => '…', 'client_secret' => '…', 'tenant' => 'common'],   // common | organizations | consumers | ID tenanta
- *     'facebook'  => ['app_id' => '…', 'app_secret' => '…'],                              // nepovinně 'graph_version' => 'v23.0'
+ *     'facebook'  => ['app_id' => '…', 'app_secret' => '…'],                              // nepovinně 'graph_version' => 'v26.0'
  *     'apple'     => ['client_id' => 'cz.example.web' (Services ID), 'team_id' => '…', 'key_id' => '…', 'private_key_path' => '/cesta/AuthKey_XXXX.p8'],
  *     'secret'    => '…',          // nepovinné: klíč pro podpis state (jinak se vygeneruje do storage/sso/secret.key)
  *     'redirect_base' => '…',      // nepovinné: pevný začátek návratové adresy (např. https://spolecnyweb.cz)
@@ -89,7 +89,7 @@ function sso_missing(string $p): array
         $miss[] = 'tenant (common, organizations, consumers nebo ID tenanta)';
     }
     if ($p === 'facebook' && isset($c['graph_version']) && !preg_match('/^v\d{1,2}\.\d$/', (string) $c['graph_version'])) {
-        $miss[] = 'graph_version (např. v23.0)';
+        $miss[] = 'graph_version (např. v26.0)';
     }
     return $miss;
 }
@@ -113,7 +113,7 @@ function sso_provider_config(string $p): ?array
     $c = array_map(fn($v) => is_int($v) ? (string) $v : $v, (array) sso_config()[$p]);
     return match ($p) {
         'microsoft' => $c + ['tenant' => 'common'],
-        'facebook' => $c + ['graph_version' => 'v23.0', 'trust_email' => false],   // bezpečnost 11/2026: e-mailu z Facebooku nevěříme, jen propojenému účtu
+        'facebook' => $c + ['graph_version' => 'v26.0', 'trust_email' => false],   // bezpečnost 11/2026: e-mailu z Facebooku nevěříme, jen propojenému účtu
         default => $c,
     };
 }
@@ -974,6 +974,22 @@ function sso_logo(string $p): string
     };
     return '<span class="sso-logo">' . $svg . '</span>';
 }
+/** Facebook e-mail výslovně neověřuje, proto přihlásí jen propojený účet – říct to dřív, než na tlačítko někdo klepne. */
+const SSO_FACEBOOK_HINT = 'Facebook si nejdřív propojte v části Můj účet.';
+/**
+ * Zásady ochrany údajů na webu domu: odstavec o přihlášení přes další účty, jen když ho dům opravdu nabízí.
+ * Vlastní znění výboru (bez věty na konci výčtu) zůstává beze změny.
+ */
+function sso_privacy_house(string $text): string
+{
+    $list = sso_available('site');
+    $end = "\nÚdaje se nepředávají nikomu dalšímu";
+    if (!$list || !str_contains($text, $end)) {
+        return $text;
+    }
+    return str_replace($end, "\n- Když se přihlásíte účtem jiné služby (" . implode(', ', $list) . '), dozví se tato služba, že se na web přihlašujete, a nakládá s tím podle vlastních zásad.'
+        . ' Když si účet propojíte, web si uloží jen jeho identifikátor a e-mail. Propojení zrušíte v části Můj účet.' . $end, $text);
+}
 /** Tlačítka „Přihlásit přes …“ na přihlašovací stránce. $ctx = site | partner | console. */
 function sso_buttons(string $ctx): string
 {
@@ -992,6 +1008,9 @@ function sso_buttons(string $ctx): string
     }
     $hint = $ctx === 'site' ? 'Funguje jen pro e-mail, se kterým už na webu máte účet, nebo pro účet, který jste si propojili v části Můj účet.'
         : 'Funguje jen pro e-mail, se kterým už máte účet, nebo pro účet propojený v části Můj účet.';
+    if (isset($list['facebook']) && empty(sso_provider_config('facebook')['trust_email'])) {
+        $hint .= ' ' . SSO_FACEBOOK_HINT;
+    }
     return $out . '</div><p class="hint">' . e($hint) . '</p></div>';
 }
 /**
@@ -1007,7 +1026,7 @@ function sso_account_box(string $ctx, int $uid): string
     $links = $ctx === 'site' ? sso_links($uid) : sso_platform_links($ctx === 'partner' ? 'partner' : 'super', $uid);
     $base = $ctx === 'site' ? '/muj-ucet/sso/' : '/sso/';
     $out = '<section class="household" id="sso"><h2>Přihlášení přes další účty' . (function_exists('beta_is') && beta_is('sso') ? ' <span class="tag tag-beta">Beta</span>' : '') . '</h2><div class="card form">'
-        . '<p>Propojte si účet Google a přihlašujte se jedním kliknutím. Propojení se hodí hlavně tehdy, když '
+        . '<p>Propojte si účet ' . e(implode(' / ', $list)) . ' a přihlašujte se jedním kliknutím. Propojení se hodí hlavně tehdy, když '
         . 'u poskytovatele používáte jiný e-mail než tady. Heslo ani dvoufázové ověření se tím nemění.'
         . ($ctx === 'site' && defined('HELP') && isset(HELP['prihlaseni-sso']) ? ' <a href="' . e(url('/napoveda/prihlaseni-sso')) . '">Jak propojení funguje</a>' : '') . '</p><ul class="sso-links">';
     foreach ($list as $p => $label) {

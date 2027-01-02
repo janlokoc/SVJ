@@ -32,7 +32,7 @@ final class ModISsoFlowTest extends ModISsoCase
         $GLOBALS['SSO_CONFIG'] = self::config();
         unset($GLOBALS['SSO_CONFIG']['microsoft']['tenant']);
         $this->assertSame('common', sso_provider_config('microsoft')['tenant']);
-        $this->assertSame('v23.0', sso_provider_config('facebook')['graph_version']);
+        $this->assertSame('v26.0', sso_provider_config('facebook')['graph_version']);
         $this->assertFalse(sso_provider_config('facebook')['trust_email'], 'e-mailu z Facebooku se ve výchozím stavu nevěří (bezpečnost 11/2026)');
     }
 
@@ -151,7 +151,7 @@ final class ModISsoFlowTest extends ModISsoCase
         $GLOBALS['SSO_CONFIG'] = $keep;
 
         [$q] = $this->begin('facebook');
-        $this->assertStringStartsWith('https://www.facebook.com/v23.0/dialog/oauth?', $q['_url']);
+        $this->assertStringStartsWith('https://www.facebook.com/v26.0/dialog/oauth?', $q['_url']);
         $this->assertSame(['1234567890', 'email public_profile', 'S256'], [$q['client_id'], $q['scope'], $q['code_challenge_method']]);
 
         // Nebezpečná adresa „po přihlášení“ se zahodí.
@@ -318,8 +318,8 @@ final class ModISsoFlowTest extends ModISsoCase
     {
         [$q, $flow] = $this->begin('facebook');
         $this->fakeHttp([
-            'https://graph.facebook.com/v23.0/oauth/access_token' => self::ok(['access_token' => 'EAAB-token', 'token_type' => 'bearer']),
-            'https://graph.facebook.com/v23.0/me' => self::ok(['id' => '10220000', 'name' => 'Jana T', 'email' => 'jana@example.org']),
+            'https://graph.facebook.com/v26.0/oauth/access_token' => self::ok(['access_token' => 'EAAB-token', 'token_type' => 'bearer']),
+            'https://graph.facebook.com/v26.0/me' => self::ok(['id' => '10220000', 'name' => 'Jana T', 'email' => 'jana@example.org']),
         ]);
         $h = sso_handoff_take(sso_callback('facebook', ['state' => $q['state'], 'code' => 'fb-code'])['token'], 'site', 'dum');
         $this->assertSame(['10220000', 'jana@example.org', false], [$h['identity']['subject'], $h['identity']['email'], $h['identity']['email_verified']], 'výchozí: e-mailu z Facebooku nevěříme');

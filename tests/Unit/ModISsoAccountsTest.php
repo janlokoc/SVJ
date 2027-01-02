@@ -151,6 +151,35 @@ final class ModISsoAccountsTest extends ModISsoCase
         }
     }
 
+    /** Facebook přihlásí jen propojený účet: přihlašovací stránka to řekne předem, a to ve všech jazycích. */
+    public function testFacebookHintAndAccountBoxNameOfferedServices(): void
+    {
+        require_once dirname(__DIR__, 2) . '/app/i18n.php';
+        $buttons = sso_buttons('site');
+        $this->assertStringContainsString(SSO_FACEBOOK_HINT, $buttons);
+        $box = sso_account_box('site', 1);
+        $this->assertStringContainsString('Propojte si účet Google / Apple / Facebook / Microsoft a přihlašujte se', $box);
+        foreach (['en', 'sk', 'uk', 'vi'] as $lang) {
+            $this->assertStringNotContainsString(SSO_FACEBOOK_HINT, translate_html($buttons, $lang), $lang);
+            $this->assertStringNotContainsString('Propojte si účet', translate_html($box, $lang), $lang);
+        }
+        $GLOBALS['SSO_CONFIG']['facebook']['trust_email'] = true;
+        $this->assertStringNotContainsString(SSO_FACEBOOK_HINT, sso_buttons('site'));
+        unset($GLOBALS['SSO_CONFIG']['facebook']);
+        $this->assertStringNotContainsString('Facebook', sso_buttons('site') . sso_account_box('site', 1));
+    }
+
+    /** Zásady na webu domu jmenují jen služby, které dům opravdu nabízí; vlastní znění výboru se nemění. */
+    public function testHousePrivacyNamesOfferedServices(): void
+    {
+        $GLOBALS['SSO_CONFIG'] = array_intersect_key($GLOBALS['SSO_CONFIG'], ['google' => 1, 'facebook' => 1]);
+        $this->assertStringContainsString('účtem jiné služby (Google, Facebook)', sso_privacy_house(PRIVACY_DEFAULT));
+        $this->assertStringContainsString('účtem jiné služby (Google, Facebook)', sso_privacy_house(obor_privacy('spolek')));
+        $this->assertSame('Vlastní text výboru', sso_privacy_house('Vlastní text výboru'));
+        $GLOBALS['SSO_CONFIG'] = [];
+        $this->assertSame(PRIVACY_DEFAULT, sso_privacy_house(PRIVACY_DEFAULT));
+    }
+
     public function testConsoleSectionShowsStatusAndRedirectUrisButNoSecrets(): void
     {
         $GLOBALS['SSO_CONFIG']['facebook'] = [];
