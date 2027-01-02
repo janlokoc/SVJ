@@ -38,6 +38,26 @@ final class OperatorTodoTest extends TestCase
         $this->assertStringNotContainsString('Google', json_encode($t, JSON_UNESCAPED_UNICODE));
     }
 
+    /** Převod hostingu a domény web nepozná: čeká na potvrzení a je mezi úkoly nahoře; jméno ani IČO ve veřejném kódu není. */
+    public function testHostingTransferIsConfirmedByOperator(): void
+    {
+        $t = operator_todo()['hosting-provozovatel'];
+        $this->assertTrue($t['manual']);
+        $this->assertFalse($t['ready']);
+        $this->assertFalse($t['parked']);
+        $text = implode(' ', $t['steps']);
+        $this->assertStringContainsString('článek 8b', $text);
+        $this->assertStringContainsString('DNS) neměňte', $text);
+        $this->assertDoesNotMatchRegularExpression('/\\b\\d{8}\\b/', $text);
+        try {
+            pset_save('todo_done_hosting-provozovatel', '1');
+            $this->assertTrue(operator_todo()['hosting-provozovatel']['ready']);
+        } finally {
+            pq("DELETE FROM platform_settings WHERE key = 'todo_done_hosting-provozovatel'");
+            pset('__reset');
+        }
+    }
+
     /** Stav podle config.php: v testech není nic nastavené, kromě ISIR (nic se nezařizuje). */
     public function testStatusFromConfig(): void
     {

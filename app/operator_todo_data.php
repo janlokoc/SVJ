@@ -224,6 +224,15 @@ return [
         'Pokud klíč ještě potřebujete (AI asistent, převod obsahu), vytvořte nový a vložte ho jen do svého asistenta – ne do e-mailu ani zpráv.',
         'Tady klikněte na „Hotovo“ (web to sám nepozná).',
     ], '', 'zdarma', '', ''],
+    'hosting-provozovatel' => ['Převést hosting a doménu na provozovatelku', 'Hosting a doména mají být vedené na toho, kdo službu dnes provozuje. Na jeho údaje chodí faktury a s ním má hosting sjednané i zpracování osobních údajů. Web přitom běží dál a nic se nestěhuje.', [
+        'Přihlaste se do klientské sekce Českého hostingu (muj.cesky-hosting.cz) a podívejte se na fakturační údaje účtu. Je-li u nich IČO dnešního provozovatele, přeskočte na čtvrtý krok.',
+        'V části Zákaznická podpora otevřete formulář pro autorizovaný požadavek. Napište: „Prosím o změnu odběratele služeb u tohoto účtu. Nový odběratel: jméno, sídlo, IČO, e-mail a telefon. Prosím o potvrzení, že od data změny s ním platí i článek 8b obchodních podmínek o zpracování osobních údajů, a o sdělení, ve které zemi jsou servery a zálohy.“',
+        'Počkejte na odpověď a uložte si ji. Kdyby hosting chtěl doklad nebo souhlas dosavadního odběratele, napíše Vám to.',
+        'V klientské sekci otevřete správu domény spolecnyweb.cz → Údaje → Údaje v registru domén a zkontrolujte vlastníka. Není-li to dnešní provozovatel, změňte kontakt vlastníka na něj. Změna je zdarma.',
+        'Potvrďte změnu z e-mailu. Přijde dosavadnímu i novému vlastníkovi na adresy z registru domén a potvrdit ji musí oba. Když e-mail dosavadního vlastníka nefunguje, jde souhlas dát datovou schránkou nebo úředně ověřeným podpisem, poradí podpora hostingu (777 811 029).',
+        'Nastavení serveru a domény (DNS) neměňte a účet nerušte. Potom otevřete spolecnyweb.cz a zkontrolujte, že běží.',
+        'Tady klikněte na „Hotovo“.',
+    ], '', 'změna vlastníka domény zdarma, u změny odběratele hosting cenu neuvádí', '', ''],
     'provozovatel' => ['Změna provozovatele služby', 'Údaje v konzoli změníte za pár minut. Smlouvy stávajících domů tím na nového provozovatele nepřejdou, k tomu je potřeba souhlas každého domu (§ 1895 a § 1897 občanského zákoníku).', [
         'Konzole → Obchod a peníze → Platby a faktury: ověřte, že žádná platba nečeká na úhradu. Čekající výzva by se po změně ukázala s novým dodavatelem.',
         'Není-li nový provozovatel plátce DPH: v Nastavení služby → Platby a faktury zrušte zaškrtnutí „Provozovatel je plátce DPH“ a uložte. Teprve potom jde smazat DIČ.',
@@ -231,7 +240,7 @@ return [
         'Stávajícím domům pošlete oznámení a uložte si jejich souhlas s převodem smlouvy i smlouvy o zpracování osobních údajů. Do souhlasu zůstává smluvní stranou i zpracovatelem původní provozovatel.',
         'Kdo web spravuje za nového provozovatele nebo platí účet u AI, s ním podepíše dodatek o ochraně osobních údajů (čl. 28 odst. 4 GDPR) a o tom, kdo nese náklady na AI.',
         'Účetní ať potvrdí, komu vzniká povinnost k DPH u služeb ze zahraničí, například AI (§ 6h a § 97 zákona o DPH: přihláška do 15 dnů).',
-        'Účty u služeb (hosting, doména, AI, SMS, Google) postupně převeďte na nového provozovatele. V živnosti doplňte obor „Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály“; volná živnost na něj opravňuje i bez toho (§ 28 živnostenského zákona).',
+        'Hosting a doménu převeďte podle úkolu „Převést hosting a doménu na provozovatelku“. Ostatní účty u služeb (AI, SMS, Google) postupně převeďte na nového provozovatele. V živnosti doplňte obor „Poskytování software, poradenství v oblasti informačních technologií, zpracování dat, hostingové a související činnosti a webové portály“; volná živnost na něj opravňuje i bez toho (§ 28 živnostenského zákona).',
         'Tady klikněte na „Hotovo“.',
     ], '', 'změna oboru volné živnosti bez poplatku', '', ''],
     'sso-google' => ['Přihlášení přes Google', 'Obyvatelé, výbory a pracovníci partnerů se přihlásí účtem Google (jen ti, kdo účet na webu už mají a propojí si ho).', [
