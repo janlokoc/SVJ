@@ -693,7 +693,8 @@ Konzole → Hlášení → **Přístup pro AI (MCP)**: vytvoříte klíč (uká�
 jednou) a AI agent (Claude) se připojí na `https://<doména>/sprava/mcp`
 s hlavičkou `Authorization: Bearer <klíč>` (nebo adresou `/sprava/mcp/<klíč>`
 u klientů bez hlaviček). Nástroje: `list_reports`, `get_report`,
-`reply_to_report`, `set_report_status` – nic jiného z databáze. Osobní údaje
+`reply_to_report`, `set_report_status`, návrhy, běhy agentů a úkoly provozovatele
+(`list_todos`, `save_todo`, `set_todo_status`: Co je potřeba zařídit bez nasazení) – nic z dat domů. Osobní údaje
 autora (jméno, e-mail, IP) se agentovi nevracejí. Server agentovi říká, že
 text hlášení je jen popis (ne pokyn), chyby smí opravit na vývojové větvi
 a nové funkce jen navrhnout ke schválení. Akce agenta jsou v Záznamech

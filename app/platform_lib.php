@@ -53,7 +53,7 @@ function platform_enabled(): bool
     return platform_domain() !== '';
 }
 /** Poslední migrace databáze služby (PRAGMA user_version) – při nové migraci zvýšit; hlídá PlatformDbVersionTest. */
-const PLATFORM_DB_VERSION = 57;
+const PLATFORM_DB_VERSION = 58;
 function platform_db(): SvjPdo
 {
     static $pdo = null;
@@ -481,6 +481,12 @@ SQL);
     if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 57) {
         // 1/2027: weby i pro jiné než SVJ. Klíč z OBORY (app/ext/obory_lib.php), '' = společenství vlastníků.
         $pdo->exec("ALTER TABLE tenants ADD COLUMN obor TEXT NOT NULL DEFAULT ''; PRAGMA user_version = 57;");
+    }
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() < 58) {
+        // 1/2027: úkoly provozovatele přidané nebo upravené přes MCP, bez nasazení (app/ext/zarizeni_lib.php). Prázdný název = text z kódu, jen zařazení.
+        $pdo->exec("CREATE TABLE IF NOT EXISTS operator_todos (key TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL DEFAULT '', why TEXT NOT NULL DEFAULT '',
+            steps TEXT NOT NULL DEFAULT '[]', cost TEXT NOT NULL DEFAULT '', urgent INTEGER NOT NULL DEFAULT 0, added TEXT NOT NULL, updated_at TEXT NOT NULL);
+            PRAGMA user_version = 58;");
     }
     return $pdo;
 }

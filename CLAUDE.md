@@ -17,7 +17,8 @@
   (ověří schválený commit, testy, `composer audit`; `main` posune jen dopředu). Agent sám do `main` nepushuje nikdy.
 - **Co musí udělat provozovatel** (nastavení na serveru, účty u služeb, secrets na GitHubu, ruční kroky): vždy i jako úkol
   v konzoli → Co je potřeba zařídit (`app/operator_todo_data.php`) s podrobným postupem; stav web pozná sám, jinak
-  tlačítko „Hotovo“ (`OPERATOR_TODO_MANUAL`). Instrukce v chatu nestačí – úkol nesmí zapadnout. Před koncem práce
+  tlačítko „Hotovo“ (`OPERATOR_TODO_MANUAL`). Úkol, který nesouvisí se změnou kódu, přidat nebo upravit rovnou přes MCP konzole
+  (`list_todos`, `save_todo`, `set_todo_status`), bez nasazení (rozhodnutí provozovatele 2. 1. 2027). Instrukce v chatu nestačí – úkol nesmí zapadnout. Před koncem práce
   zkontrolovat, že každý požadavek na provozovatele tam je.
 - Ceny se uvádějí jen bez DPH (i na veřejném ceníku, rozhodnutí provozovatele 11/2026); DPH se dopočítá až na faktuře.
   Platí jen, dokud je provozovatel plátce DPH (Nastavení služby → Faktury a DPH). **U neplátce stojí cena sama**, bez „bez DPH“, a že

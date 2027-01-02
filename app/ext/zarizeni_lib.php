@@ -4,7 +4,7 @@ declare(strict_types=1);
 /*
  * Konzole → Co je potřeba zařídit: externí účty a smlouvy (data v app/operator_todo_data.php) s podrobným postupem
  * a stavem, který web pozná sám (údaje v storage/config.php, stav funkce v Beta programu). Nahrazuje čtení souboru
- * UKOLY-PROVOZOVATELE.md.
+ * UKOLY-PROVOZOVATELE.md. Od 1/2027 jdou úkoly přidávat a měnit i přes MCP konzole bez nasazení (operator_todo_save, tabulka operator_todos).
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
@@ -41,9 +41,20 @@ const OPERATOR_TODO_PARKED = ['sso-microsoft', 'sso-apple', 'google-play', 'app-
 function operator_todo(): array
 {
     $out = [];
-    foreach ((array) require __DIR__ . '/../operator_todo_data.php' as $key => [$title, $why, $steps, $config, $cost, $beta, $callback]) {
+    $data = (array) require __DIR__ . '/../operator_todo_data.php';
+    $saved = operator_todo_saved();
+    $order = operator_todo_next();
+    foreach ($data + array_map(fn() => ['', '', [], '', '', '', ''], $saved) as $key => [$title, $why, $steps, $config, $cost, $beta, $callback]) {
+        $key = (string) $key;
+        $own = !isset($data[$key]);   // úkol jen z databáze, v kódu není
+        $row = $saved[$key] ?? null;
+        if ($row && $row['title'] !== '') {
+            [$title, $why, $steps, $cost] = [$row['title'], $row['why'], (array) json_decode($row['steps'], true), $row['cost']];
+        }
         $missing = '';
-        if (str_starts_with($key, 'sso-')) {
+        if ($own) {
+            $ready = pset('todo_done_' . $key) === '1';
+        } elseif (str_starts_with($key, 'sso-')) {
             $p = substr($key, 4);
             $miss = function_exists('sso_missing') ? sso_missing($p) : ['client_id'];
             $ready = !$miss;
@@ -130,8 +141,9 @@ function operator_todo(): array
             $ready = function_exists('beta_ready') && beta_ready($key);
         }
         $stage = $beta !== '' && function_exists('beta_stage') ? beta_stage($beta) : '';
-        $manual = in_array($key, OPERATOR_TODO_MANUAL, true);
-        $added = OPERATOR_TODO_ADDED[$key] ?? '';
+        $manual = $own || in_array($key, OPERATOR_TODO_MANUAL, true);
+        $added = OPERATOR_TODO_ADDED[$key] ?? ($row['added'] ?? '');
+        $edited = $row['updated_at'] ?? '';
         $park = pset('todo_parked_' . $key);
         $letters = $key === 'prispevek-dopisy' && !$ready && posta_campaign_sent();   // do odeslání dopisů odložené, pak hned nahoře
         if ($key === 'prispevek-dopisy' && !$ready && !$letters) {
@@ -139,10 +151,10 @@ function operator_todo(): array
             $park = $park === '' ? '1' : $park;
         }
         $parked = !$ready && ($park === '1' || ($park === '' && in_array($key, OPERATOR_TODO_PARKED, true)));   // zaparkovaný úkol bez termínu, dokud ho provozovatel nevrátí
-        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual', 'added', 'parked')
-            + ['next' => in_array($key, OPERATOR_TODO_NEXT, true), 'priority' => $letters || in_array($key, OPERATOR_TODO_PRIORITY, true)];
+        $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual', 'added', 'parked', 'own', 'edited')
+            + ['next' => in_array($key, $order, true), 'priority' => $letters || !empty($row['urgent']) || in_array($key, OPERATOR_TODO_PRIORITY, true)];
     }
-    $rank = array_flip(OPERATOR_TODO_NEXT);
+    $rank = array_flip($order);
     $pos = fn(array $t): int => $t['priority'] ? -1 : ($rank[$t['key']] ?? count($rank));
     uasort($out, fn($a, $b) => [$pos($a), $b['added']] <=> [$pos($b), $a['added']]);   // priorita, na řadě podle pořadí, pak nejnovější nahoře
     return $out;
@@ -164,4 +176,141 @@ function operator_todo_urgent(?array $items = null): int
 function operator_todo_queue(): int
 {
     return count(array_filter(operator_todo(), fn($t) => !$t['ready'] && !$t['parked'] && !$t['priority']));
+}
+/** Úkoly uložené v databázi: [klíč => řádek]. */
+function operator_todo_saved(): array
+{
+    return array_column(pq('SELECT * FROM operator_todos ORDER BY key')->fetchAll(PDO::FETCH_ASSOC), null, 'key');
+}
+/** Pořadí „Na řadě teď“: uložené přes MCP, jinak z kódu. */
+function operator_todo_next(): array
+{
+    $saved = json_decode(pset('todo_next'), true);
+    return is_array($saved) ? array_values(array_filter($saved, 'is_string')) : OPERATOR_TODO_NEXT;
+}
+/**
+ * Přidá nebo upraví úkol bez nasazení. Vynechané údaje zůstanou. Řádek do config.php ani návratovou adresu takhle změnit nejde:
+ * kdo by získal klíč k MCP, nesmí provozovateli podstrčit, co má vložit na server. Vrátí chybu, nebo ''.
+ */
+function operator_todo_save(array $a): string
+{
+    $key = is_string($a['key'] ?? null) ? $a['key'] : '';
+    if (!preg_match('~^[a-z][a-z0-9]*(-[a-z0-9]+)*$~', $key) || strlen($key) > 40) {
+        return 'Klíč úkolu: malá písmena bez diakritiky, číslice a pomlčky, nejvýš 40 znaků.';
+    }
+    $old = operator_todo()[$key] ?? null;
+    $texts = array_intersect_key($a, array_flip(['title', 'why', 'steps', 'cost']));
+    if (!$old && array_diff(['title', 'why', 'steps'], array_keys($texts))) {
+        return 'Nový úkol potřebuje title, why a steps.';
+    }
+    $new = [];
+    foreach (['title' => 120, 'why' => 600, 'cost' => 120] as $f => $max) {
+        $v = $texts[$f] ?? ($old[$f] ?? 'zdarma');
+        $v = is_string($v) ? trim($v) : '';
+        if ($v === '' || mb_strlen($v) > $max) {
+            return "$f: vyplňte text, nejvýš $max znaků.";
+        }
+        $new[$f] = $v;
+    }
+    $steps = $texts['steps'] ?? ($old['steps'] ?? null);
+    if (!is_array($steps) || !$steps || count($steps) > 20) {
+        return 'steps: 1 až 20 kroků.';
+    }
+    foreach ($steps as $s) {
+        if (!is_string($s) || trim($s) === '' || mb_strlen($s) > 1000) {
+            return 'steps: každý krok je text, nejvýš 1000 znaků.';
+        }
+    }
+    $section = $a['section'] ?? ($old ? '' : 'later');
+    if (!in_array($section, ['', 'urgent', 'next', 'later'], true)) {
+        return 'section: urgent, next, nebo later.';
+    }
+    $position = $a['position'] ?? null;
+    if ($position !== null && (!is_int($position) || $position < 1 || $section !== 'next')) {
+        return 'position: pořadí od 1, jen se section next.';
+    }
+    $row = operator_todo_saved()[$key] ?? null;
+    $own = !$old || $old['own'];
+    $keep = !$texts && !$own && (!$row || $row['title'] === '');   // jen zařazení: text dál bere z kódu
+    $urgent = $section === '' ? (int) ($row['urgent'] ?? 0) : (int) ($section === 'urgent');
+    $now = date('Y-m-d H:i');
+    pq('INSERT OR REPLACE INTO operator_todos (key, title, why, steps, cost, urgent, added, updated_at) VALUES (?,?,?,?,?,?,?,?)', [$key,
+        $keep ? '' : $new['title'], $keep ? '' : $new['why'], $keep ? '[]' : (string) json_encode(array_map('trim', array_values($steps)), JSON_UNESCAPED_UNICODE),
+        $keep ? '' : $new['cost'], $urgent, $row['added'] ?? $now, $now]);
+    if ($section !== '') {
+        $order = array_values(array_diff(operator_todo_next(), [$key]));
+        if ($section === 'next') {
+            array_splice($order, $position === null ? count($order) : $position - 1, 0, [$key]);
+        }
+        pset_save('todo_next', (string) json_encode($order));
+    }
+    return '';
+}
+/** Potvrdit, vrátit mezi čekající, zaparkovat. Společné pro tlačítka v konzoli i MCP. Vrátí chybu, nebo ''. */
+function operator_todo_set(string $key, string $status): string
+{
+    $t = operator_todo()[$key] ?? null;
+    if (!$t) {
+        return 'Úkol neexistuje.';
+    }
+    if ($status === 'parked') {
+        if ($t['ready']) {
+            return 'Splněný úkol zaparkovat nejde.';
+        }
+        pset_save('todo_parked_' . $key, '1');
+        return '';
+    }
+    if (!in_array($status, ['done', 'open'], true)) {
+        return 'Stav: open, done, nebo parked.';
+    }
+    if ($status === 'done' && !$t['manual']) {
+        return 'Splnění tohoto úkolu pozná web sám, ručně ho potvrdit nejde.';
+    }
+    if ($t['manual']) {
+        pset_save('todo_done_' . $key, $status === 'open' ? '' : (in_array($key, OPERATOR_TODO_MONTHLY, true) ? date('Y-m-d') : '1'));
+    }
+    if ($status === 'open') {
+        pset_save('todo_parked_' . $key, '0');
+    }
+    return '';
+}
+/** Zahodí úpravu z databáze: úkol z kódu dostane původní znění, úkol jen z databáze zmizí. Vrátí chybu, nebo ''. */
+function operator_todo_revert(string $key): string
+{
+    $t = operator_todo()[$key] ?? null;
+    if (!$t || $t['edited'] === '') {
+        return 'Úkol nemá žádnou úpravu, kterou by šlo vrátit.';
+    }
+    pq('DELETE FROM operator_todos WHERE key = ?', [$key]);
+    if ($t['own']) {
+        pq('DELETE FROM platform_settings WHERE key IN (?,?)', ['todo_done_' . $key, 'todo_parked_' . $key]);
+        pset('__reset');
+        pset_save('todo_next', (string) json_encode(array_values(array_diff(operator_todo_next(), [$key]))));
+    }
+    return '';
+}
+/** Výpis pro MCP: jeden úkol celý, jinak seznam v pořadí, jak ho ukazuje konzole. */
+function operator_todo_text(string $key = '', string $status = 'open'): string
+{
+    $state = fn(array $t): string => $t['ready'] ? 'done' : ($t['parked'] ? 'parked' : 'open');
+    $section = fn(array $t): string => $t['priority'] ? 'urgent' : ($t['next'] ? 'next' : 'later');
+    $all = operator_todo();
+    if ($key !== '') {
+        if (!($t = $all[$key] ?? null)) {
+            return '';
+        }
+        $out = "$key [{$state($t)}, {$section($t)}] {$t['title']}\n\n{$t['why']}\nNáklady: {$t['cost']}";
+        foreach (array_values($t['steps']) as $i => $s) {
+            $out .= "\n" . ($i + 1) . '. ' . $s;
+        }
+        return $out . ($t['missing'] !== '' ? "\nChybí: " . $t['missing'] : '') . "\nPotvrzuje: " . ($t['manual'] ? 'provozovatel' : 'web sám')
+            . ($t['edited'] !== '' ? "\nUpraveno přes AI: " . $t['edited'] : '');
+    }
+    $lines = [];
+    foreach ($all as $k => $t) {
+        if ($status === 'all' || $state($t) === $status) {
+            $lines[] = "$k [{$state($t)}, {$section($t)}] {$t['title']}";
+        }
+    }
+    return $lines ? implode("\n", $lines) : 'Žádné úkoly.';
 }

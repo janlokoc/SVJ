@@ -54,7 +54,8 @@ a `git log origin/<vývojová větev>`, aby nenavazoval na rozdělanou práci ji
 `POST https://spolecnyweb.cz/sprava/mcp` (JSON-RPC 2.0: `initialize`, `tools/list`, `tools/call`), klíč přidává prostředí
 samo; agent ho nevypisuje ani neukládá. Nástroje: hlášení (`list_reports`, `get_report`, `reply_to_report`,
 `set_report_status`), návrhy (`list_proposals`, `get_proposal` – celý návrh, `add_proposal`, `set_proposal_status`) a agenti (`report_run`,
-`list_agent_runs`, `prepare_release`, `finish_release`, `list_releases`). Při chybě přístupu agent nic dalšího nedělá
+`list_agent_runs`, `prepare_release`, `finish_release`, `list_releases`) a úkoly provozovatele (`list_todos`, `save_todo`,
+`set_todo_status` – jen nový požadavek na provozovatele, nejdřív `list_todos`; `done` jen když to provozovatel sám řekl). Při chybě přístupu agent nic dalšího nedělá
 a napíše jen: „Agent se k webu nedostal – zkontrolujte klíč pro spolecnyweb.cz a Přístup pro AI v konzoli.“
 
 ## Co když se něco zasekne
