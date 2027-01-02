@@ -8,13 +8,13 @@ declare(strict_types=1);
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
-const OPERATOR_TODO_MANUAL = ['rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'reklama', 'api-klic', 'provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit', 'datova-schranka', 'prispevek'];
+const OPERATOR_TODO_MANUAL = ['rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'reklama', 'api-klic', 'provozovatel', 'hosting-provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit', 'datova-schranka', 'prispevek'];
 /**
  * Kdy úkol vznikl (řazení od nejnovějšího). Každý nový úkol v operator_todo_data.php sem musí dostat datum
  * (hlídá OperatorTodoTest).
  */
 const OPERATOR_TODO_ADDED = [
-    'prispevek' => '2026-12-31 23:50',
+    'hosting-provozovatel' => '2027-01-02 10:10', 'prispevek' => '2026-12-31 23:50',
     'zkouska-zaloh' => '2026-12-31 00:10', 'zalohy-r2' => '2026-12-31 00:30',
     'podklad-pravnik' => '2027-01-01 23:40', 'podklad-ucetni' => '2026-12-30 23:05',
     'smlouva-ai' => '2026-12-30 21:55', 'datova-schranka' => '2026-12-30 22:00',
