@@ -27,8 +27,20 @@ final class DataDeletionPageTest extends TestCase
             $this->assertStringContainsString($label, $box, 'tlačítko/nadpis z návodu existuje');
         }
         $this->assertStringContainsString('Smazat účet', (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/user_form.php'));
-        foreach (['Apple', 'Facebook', 'Microsoft'] as $p) {
-            $this->assertStringNotContainsString($p, PLATFORM_DELETION, 'nabízí se jen Google');
+        foreach (['Apple', 'Microsoft'] as $p) {
+            $this->assertStringNotContainsString($p, PLATFORM_DELETION, 'nabízí se jen Google a připravuje Facebook');
+        }
+    }
+
+    /** Facebook chce před zapnutím návod ke smazání a zásady, které přihlášení popisují. */
+    public function testFacebookIsDescribedBeforeLaunch(): void
+    {
+        $this->assertStringContainsString('přihlášení přes Google nebo Facebook', PLATFORM_DELETION);
+        $this->assertStringContainsString('Přihlášení přes Google nebo Facebook', PLATFORM_PRIVACY);
+        $this->assertStringContainsString('Meta Platforms Ireland Limited', PLATFORM_PRIVACY);
+        $fb = implode(' ', operator_todo()['sso-facebook']['steps']);
+        foreach (['/ochrana-udaju', '/podminky', '/smazani-udaju', 'staging.spolecnyweb.cz/sso/callback/facebook'] as $s) {
+            $this->assertStringContainsString($s, $fb);
         }
     }
 }

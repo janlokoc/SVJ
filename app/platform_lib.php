@@ -1505,8 +1505,8 @@ function tenant_delete_storage(string $slug): void
 
 // ---------- Nastavení služby, registrace a předplatné ----------
 
-/* Veřejná stránka /smazani-udaju – návod ke smazání údajů. Před zapnutím přihlášení přes Facebook sem doplnit i jeho postup (vyžaduje ho jako
-   „Data deletion instructions URL“; znění je v historii před 25. 12. 2026). */
+/* Veřejná stránka /smazani-udaju – návod ke smazání údajů. Její adresu chce Facebook v nastavení aplikace („Data deletion instructions URL“),
+   proto tu přihlášení přes Facebook musí být popsané dřív, než se zapne. */
 const PLATFORM_DELETION = <<<'TXT'
 Postup platí pro weby domů i pro mobilní aplikaci **Společný WEB**: účet je stejný a v aplikaci najdete tatáž tlačítka.
 
@@ -1518,7 +1518,7 @@ Postup platí pro weby domů i pro mobilní aplikaci **Společný WEB**: účet 
 
 Účet se smaže okamžitě a přijde Vám o tom potvrzení e-mailem. Vrátit to nejde. Účet platí vždy jen pro jeden dům; máte-li účty na webech více domů, smažte každý zvlášť.
 
-**Smaže se:** účet s heslem, jménem, e-mailem a telefonem, zprávy se sousedy, rezervace, přiřazení k jednotce, propojení s účtem Google, přihlášení otiskem nebo obličejem a zařízení pro upozornění.
+**Smaže se:** účet s heslem, jménem, e-mailem a telefonem, zprávy se sousedy, rezervace, přiřazení k jednotce, propojení s účtem Google nebo Facebook, přihlášení otiskem nebo obličejem a zařízení pro upozornění.
 
 **Zůstane:**
 - příspěvky v diskuzi a nahlášené závady, ale bez propojení s Vaším účtem; příspěvky můžete předem sami smazat v diskuzi,
@@ -1534,13 +1534,13 @@ Ze záloh údaje zmizí s jejich pravidelnou obměnou. O výmaz toho, co zůstal
 
 Údaje obyvatel webu domu spravuje společenství vlastníků (SVJ) – to je jejich správce, my jsme zpracovatel. Když výbor nereaguje, nebo nevíte, na koho se obrátit, napište nám na kontaktní e-mail uvedený nahoře. Uveďte dům a e-mail, kterým se přihlašujete. Žádost předáme společenství a dohlédneme na její vyřízení, nejpozději do 30 dnů.
 
-## Zrušení přihlášení přes Google bez smazání účtu
-Když se přihlašujete přes Google, web si uloží jen identifikátor Vašeho účtu u Googlu a e-mail, který Google poslal. Nic dalšího web nedostává.
+## Zrušení přihlášení přes Google nebo Facebook bez smazání účtu
+Když si účet Google nebo Facebook propojíte, web si uloží jen jeho identifikátor a e-mail, který služba poslala. Jméno z něj web dostane také, ale neukládá ho. Na Facebook web nic nepíše a nevidí tam Vaše přátele ani příspěvky. Přihlášení přes Facebook nabízejí jen weby, na kterých je zapnuté.
 
 Propojení zrušíte sami:
 1. Přihlaste se na web svého domu (nebo do partnerského portálu).
 2. Otevřete **Můj účet** a sjeďte k části **Přihlášení přes další účty**.
-3. U účtu Google klikněte na **Zrušit propojení**. Uložený identifikátor i e-mail se tím hned smažou.
+3. U účtu Google nebo Facebook klikněte na **Zrušit propojení**. Uložený identifikátor i e-mail se tím z Vašeho účtu hned smažou; v provozních záznamech webu zůstane, že jste účet propojili.
 
 ## Účet partnera nebo správce služby
 O smazání účtu pracovníka správcovské firmy nebo celého webu domu požádejte e-mailem na kontakt nahoře. Odpovíme do 30 dnů.
@@ -1565,6 +1565,7 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Když Vám pošleme dopis s nabídkou webu:** název, adresu a IČO společenství a jméno a funkci předsedy nebo předsedkyně. Bereme je z veřejného rejstříku. Podle něj také ověřujeme, že oslovený v domě bydlí, abychom psali jen lidem, kterých se dům týká; adresu bydliště si neukládáme. Kdo stránku domu z dopisu otevřel, si nezapisujeme.
 - **Návštěvnost:** bez cookies a bez skriptu v prohlížeči. Náš server počítá jen z toho, co mu prohlížeč při otevření stránky posílá sám. Ukládáme součty zobrazení stránek za den a záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže. V den návštěvy je otisk osobní údaj, po smazání klíče už z něj nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
 - **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět, a IP adresu, abychom zájem od jednoho člověka nepočítali víckrát. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
+- **Přihlášení přes Google nebo Facebook:** když tuto možnost použijete, pošle nám služba identifikátor Vašeho účtu, jméno a e-mail. Slouží jen k přihlášení. Když si účet propojíte, uložíme k němu identifikátor a e-mail; e-mail zůstane i v provozních záznamech o přihlášení. Jméno neukládáme. Propojení kdykoli zrušíte v části Můj účet, postup je na stránce Jak smazat své údaje.
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
 
 ## Mobilní aplikace Společný WEB
@@ -1591,6 +1592,7 @@ Proti zpracování z oprávněného zájmu můžete podat námitku. Údaje nepro
 - **Naši zpracovatelé:** poskytovatel serverů a služba pro odesílání e-mailů.
 - **Česká pošta, s. p.:** dopisy s nabídkou webu pro nás tiskne a doručuje. Objednávku si ukládá podle svých podmínek a v tom za údaje odpovídá sama.
 - **Google a Apple:** doručují upozornění do telefonu, když si je zapnete.
+- **Google a Facebook (Meta Platforms Ireland Limited):** když se přes ně přihlásíte, dozvědí se, že se přihlašujete k naší službě. Nakládají s tím podle vlastních zásad jako samostatní správci. Bez Vašeho klepnutí na tlačítko se jim nepošle nic.
 - **Úřady,** když nám to ukládá zákon.
 
 Údaje z webů společenství a z funkcí s umělou inteligencí zpracováváme pro dané společenství. Komu je předáváme, včetně předání mimo Evropskou unii, popisuje smlouva o zpracování osobních údajů. Umělou inteligenci (služba Claude společnosti Anthropic) lze v nastavení webu vypnout.
