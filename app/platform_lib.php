@@ -962,7 +962,7 @@ function platform_seo_head(string $path, string $title): string
     }
     if ($path === '/') {   // kdo web provozuje a jak se jmenuje (SEO 12/2026)
         $org = ['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => pset('service_name'), 'url' => platform_url('/'),
-            'logo' => platform_url('/assets/icon-512.png')];
+            'logo' => platform_url('/assets/icon-512.png'), 'sameAs' => [PLATFORM_FACEBOOK]];
         if (pset('contact_email') !== '') {
             $org['email'] = pset('contact_email');
         }
@@ -1550,6 +1550,8 @@ TXT;
 
 /** Od kdy platí znění zásad níže. Při každé změně textu nastavit na den nasazení do produkce. */
 const PLATFORM_PRIVACY_FROM = '2027-01-02';
+/** Stránka služby na Facebooku (patička a strukturovaná data); po změně adresy stačí upravit tady. */
+const PLATFORM_FACEBOOK = 'https://www.facebook.com/profile.php?id=61598075504130';
 const PLATFORM_PRIVACY = <<<'TXT'
 ## Kdo údaje zpracovává
 Tyto zásady se týkají webu služby a jejích zákazníků. Správcem údajů je provozovatel služby uvedený v záhlaví této stránky.
@@ -1566,6 +1568,7 @@ U webů jednotlivých společenství je správcem údajů vždy dané společens
 - **Návštěvnost:** bez cookies a bez skriptu v prohlížeči. Náš server počítá jen z toho, co mu prohlížeč při otevření stránky posílá sám. Ukládáme součty zobrazení stránek za den a záznam o návštěvě během jednoho dne: z jakého zdroje člověk přišel (například odkaz z letáku), kolik stránek a které si prohlédl a jak daleko došel v registraci. Návštěvy poznáme podle otisku, který se počítá z IP adresy a prohlížeče s náhodným klíčem; klíč se každý den vymění a starý se smaže. V den návštěvy je otisk osobní údaj, po smazání klíče už z něj nejde zjistit, kdo jste, ani spojit dva dny. IP adresu neukládáme. Záznamy o návštěvách mažeme po 90 dnech. Když si web založíte, poznamenáme si k němu, z jakého zdroje jste ten den přišli.
 - **Zájem o připravované funkce:** e-mail, pokud ho zadáte, abychom Vám dali vědět, a IP adresu, abychom zájem od jednoho člověka nepočítali víckrát. U prokliků na detail funkce jen anonymní denní otisk (nelze z něj zjistit, kdo jste).
 - **Přihlášení přes Google nebo Facebook:** když tuto možnost použijete, pošle nám služba identifikátor Vašeho účtu, jméno a e-mail. Slouží jen k přihlášení. Když si účet propojíte, uložíme k němu identifikátor a e-mail; e-mail zůstane i v provozních záznamech o přihlášení. Jméno neukládáme. Propojení kdykoli zrušíte v části Můj účet, postup je na stránce Jak smazat své údaje.
+- **Naše stránka na Facebooku:** když nám tam napíšete nebo něco okomentujete, vidíme Váš veřejný profil a to, co jste napsali. Od Facebooku dostáváme i souhrnné statistiky návštěvnosti stránky, podle kterých nikoho nepoznáme.
 - **Provozní záznamy:** přihlášení hlavních správců a úkony v konzoli, včetně vstupů podpory do webu společenství (kdo, kdy, za koho a proč).
 
 ## Mobilní aplikace Společný WEB
@@ -1584,6 +1587,7 @@ K založení webu potřebujeme název společenství, jméno a e-mail zakladatel
 - **IP adresa při registraci, otisky u čtení zdarma a provozní záznamy:** oprávněný zájem chránit službu před zneužitím a doložit, kdo do ní vstoupil (písm. f)).
 - **Návštěvnost:** oprávněný zájem vědět, kolik lidí web čte a odkud přišli (písm. f)).
 - **Kontakt, který nám sami necháte** („Ozvěte se mi“, zájem o funkce, odpověď na dopis, novinky): Váš souhlas (písm. a)). Odvoláte ho kdykoli zprávou na kontakt v záhlaví.
+- **Stránka na Facebooku:** oprávněný zájem představit službu a odpovídat na dotazy (písm. f)).
 - **Dopis s nabídkou webu:** oprávněný zájem, popisujeme ho níže.
 
 Proti zpracování z oprávněného zájmu můžete podat námitku. Údaje neprodáváme a k reklamě je nepoužíváme, s výjimkou dopisu s nabídkou webu popsaného níže.
@@ -1593,6 +1597,7 @@ Proti zpracování z oprávněného zájmu můžete podat námitku. Údaje nepro
 - **Česká pošta, s. p.:** dopisy s nabídkou webu pro nás tiskne a doručuje. Objednávku si ukládá podle svých podmínek a v tom za údaje odpovídá sama.
 - **Google a Apple:** doručují upozornění do telefonu, když si je zapnete.
 - **Google a Facebook (Meta Platforms Ireland Limited):** když se přes ně přihlásíte, dozvědí se, že se přihlašujete k naší službě. Nakládají s tím podle vlastních zásad jako samostatní správci. Bez Vašeho klepnutí na tlačítko se jim nepošle nic.
+- **Facebook při návštěvě naší stránky:** na webu je jen obyčejný odkaz, Facebook se z něj nic nedozví, dokud na něj neklepnete. Na samotné stránce zpracovává údaje Meta podle svých zásad. Za statistiky návštěvnosti stránky odpovídáme společně s Meta Platforms Ireland Limited; svá práva k nim můžete uplatnit u ní i u nás.
 - **Úřady,** když nám to ukládá zákon.
 
 Údaje z webů společenství a z funkcí s umělou inteligencí zpracováváme pro dané společenství. Komu je předáváme, včetně předání mimo Evropskou unii, popisuje smlouva o zpracování osobních údajů. Umělou inteligenci (služba Claude společnosti Anthropic) lze v nastavení webu vypnout.
@@ -1610,6 +1615,7 @@ Výbor oslovujeme papírovým dopisem na adresu společenství. Právním důvod
 - Kontakt z registrace („Ozvěte se mi“) po dobu domluvy o webu, nejdéle 2 roky, nebo dokud nepožádáte o výmaz.
 - Odpovědi na náš dopis 2 roky, nebo dokud nepožádáte o výmaz.
 - Novinky e-mailem posíláme, dokud souhlas neodvoláte.
+- Zprávy a komentáře na naší stránce na Facebooku, dokud je nesmažete Vy nebo my; na požádání je smažeme.
 - IP adresa a čas souhlasu z registrace do zrušení webu, abychom doložili, kdo podmínky přijal.
 - Hlášení problémů a provozní záznamy po dobu provozu služby: podle hlášení poznáme vracející se chybu, záznamy dokládají, kdo do webů vstoupil a proč. Hlášení na žádost smažeme dřív.
 - Označení zařízení pro upozornění, dokud upozornění nevypnete nebo dokud zařízení neodpovídá.
@@ -3259,7 +3265,7 @@ const PLANNED_FEATURES = [
     'datova-schranka' => ['Napojení datové schránky', 'Zprávy z datové schránky se na webu objeví samy. Dnes je do Úřední pošty nahrajete ze souboru.', 'Premium', 'Datová schránka'],
     'spravcovske-programy' => ['Napojení na další programy správců', 'Předpisy a platby z programů DOMUS nebo INTEGRI rovnou u bytu, jako dnes z POHODY.', 'předběžně Premium · cenu upřesníme', 'Programy správců'],
     'odecty-firem' => ['Odečty stažené od odečtové firmy', 'Web si stavy vodoměrů a měřičů tepla stáhne sám. Dnes je firma musí poslat, nebo je nahrajete ze souboru.', 'edici a cenu upřesníme podle podmínek odečtových firem', 'Odečty od firem'],
-    'prihlaseni-dalsi' => ['Přihlášení přes Apple, Microsoft a Facebook', 'Pro ty, kdo nemají účet Google a nechtějí si pamatovat další heslo.', 'předběžně všechny edice · v ceně', 'Další přihlášení'],
+    'prihlaseni-dalsi' => ['Přihlášení přes Apple a Microsoft', 'Pro ty, kdo nemají účet Google a nechtějí si pamatovat další heslo.', 'předběžně všechny edice · v ceně', 'Další přihlášení'],
 ];
 /** Které funkce beta programu „připravovanou“ funkci nahrazují: jakmile je některá vidět, mezi připravovanými se už nenabízí. */
 const PLANNED_BETA = ['sms' => ['sms'], 'dopisy' => ['dopisy'], 'katastr' => ['katastr'], 'insolvence' => ['insolvence'], 'exekuce' => ['exekuce'], 'bankid' => ['bankid'], 'prihlaseni' => ['sso']];
@@ -3399,7 +3405,7 @@ const PLANNED_DETAILS = [
     'prihlaseni-dalsi' => [
         'lead' => 'Přihlášení účtem, který už máte v telefonu nebo v počítači.',
         'problem' => 'Kdo nemá účet Google, přihlašuje se na web heslem nebo odkazem z e-mailu. Část lidí to odradí a přestanou web používat.',
-        'how' => ['Obyvatel si v Mém účtu jednou propojí svůj účet Apple, Microsoft nebo Facebook.', 'Příště na přihlašovací stránce klepne na jeho tlačítko a je přihlášený.', 'Propojit jde jen účet, který už na webu domu existuje, a propojení jde kdykoli zrušit.'],
+        'how' => ['Obyvatel si v Mém účtu jednou propojí svůj účet Apple nebo Microsoft.', 'Příště na přihlašovací stránce klepne na jeho tlačítko a je přihlášený.', 'Propojit jde jen účet, který už na webu domu existuje, a propojení jde kdykoli zrušit.'],
         'note' => 'Všechny edice, v ceně. Které přihlášení přidáme jako první, určí zájem.',
     ],
 ];

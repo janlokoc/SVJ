@@ -205,4 +205,31 @@ final class ModISsoAccountsTest extends ModISsoCase
         $this->assertContains('sso', PLATFORM_PATHS, 'adresa /sso na hlavní doméně nepatří žádnému domu');
         $this->assertNotNull(slug_problem('sso'));
     }
+
+    /** Nápověda i ceník o Facebooku mluví, až když jsou jeho klíče v nastavení serveru (nasazení klíče předchází). */
+    public function testTextsMentionFacebookOnlyOnceItIsConfigured(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $render = function (string $file): string {
+            $edView = 'landing';
+            ob_start();
+            require $file;
+            return (string) ob_get_clean();
+        };
+        $stage = pq("SELECT value FROM platform_settings WHERE key = 'beta_sso'")->fetchColumn();
+        pset_save('beta_sso', 'on');
+        try {
+            foreach ([['google' => 1, 'facebook' => 1], ['google' => 1]] as $keep) {
+                $GLOBALS['SSO_CONFIG'] = array_intersect_key(self::config(), $keep);
+                $on = isset($keep['facebook']);
+                $this->assertSame($on, str_contains($render($root . '/app/help/prihlaseni-sso.php'), 'Facebook'), 'nápověda');
+                $this->assertSame($on, str_contains($render($root . '/app/views/platform/_editions.php'), 'i účtem Google nebo Facebook'), 'ceník');
+                $this->assertStringContainsString('(i účtem Google', $render($root . '/app/views/platform/_editions.php'));
+            }
+        } finally {
+            $stage === false ? pq("DELETE FROM platform_settings WHERE key = 'beta_sso'") : pset_save('beta_sso', (string) $stage);
+            pset('__reset');
+        }
+        $this->assertStringNotContainsString('Facebook', implode(' ', PLANNED_FEATURES['prihlaseni-dalsi']) . implode(' ', PLANNED_DETAILS['prihlaseni-dalsi']['how']));
+    }
 }

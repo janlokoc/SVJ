@@ -19,6 +19,17 @@
 <?= help_fig('sso-2-ucet.jpg', 'Můj účet: propojený účet Google.') ?>
 <p>Od té doby Vás web pozná podle stálého identifikátoru, který mu Google posílá – e-mail už nehraje roli. Propojení zrušíte tamtéž tlačítkem <strong>Zrušit propojení</strong>; heslo ani dvoufázové ověření se tím nemění.</p>
 
+<?php if (isset(sso_configured()['facebook'])): ?>
+<h2>Přihlášení přes Facebook</h2>
+<p>Facebookem se přihlásíte, až si ho jednou propojíte. Facebook totiž webu nepotvrdí, že e-mail patří opravdu Vám, a podle e-mailu Vás proto web nepozná.</p>
+<ol>
+  <li>Přihlaste se e-mailem a heslem a otevřete <strong>Můj účet → Přihlášení přes další účty</strong>.</li>
+  <li>U Facebooku klepněte na <strong>Propojit účet</strong> a přihlaste se na stránce Facebooku.</li>
+  <li>Příště stačí na přihlašovací stránce klepnout na <strong>Facebook</strong>.</li>
+</ol>
+<p>Web si uloží jen identifikátor Vašeho účtu na Facebooku a e-mail. Na Vaši zeď nic nepíše a přátele ani fotky nevidí.</p>
+<?php endif ?>
+
 <h2>Dobré vědět</h2>
 <ul>
   <li><strong>Nepovedlo se?</strong> Web napíše proč: např. že s tímto e-mailem tu účet není, že Google e-mail nepotvrdil, nebo že účet ještě čeká na přijetí pozvánky.</li>
