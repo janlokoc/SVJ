@@ -30,6 +30,7 @@ $list = $showParked ? $parked : ($showDone ? array_filter($items, fn($t) => !$t[
       <?php if ($t['priority'] && !$t['ready']): ?><span class="tag tag-warn">nejvyšší priorita</span><?php endif ?>
       <?php if ($t['added'] !== ''): ?><span class="muted zar-added">přidáno <?= e(cz_date(substr($t['added'], 0, 10))) ?></span><?php endif ?>
       <?php if ($t['stage'] !== ''): ?><span class="tag">funkce: <?= e($stageLabel[$t['stage']] ?? $t['stage']) ?></span><?php endif ?>
+      <?php if ($t['edited'] !== ''): ?><span class="tag"><?= $t['own'] ? 'přidala' : 'upravila' ?> AI <?= e(cz_date(substr($t['edited'], 0, 10))) ?></span><?php endif ?>
     </summary>
     <p><?= e($t['why']) ?> <span class="muted">Náklady: <?= e($t['cost']) ?>.</span></p>
     <?php if ($t['missing'] !== ''): ?><p class="st-problem"><?= e($t['missing']) ?><?= $t['key'] === 'sms' ? ' <a href="' . e(url('/sms')) . '">Otevřít SMS</a>' : '' ?><?= in_array($t['key'], ['podklad-ucetni', 'podklad-pravnik'], true) ? ' <a href="' . e(url('/' . $t['key'])) . '">Otevřít podklad</a>' : '' ?><?= $t['key'] === 'smlouva-ai' ? ' <a href="' . e(url('/nastaveni/smlouva-ai')) . '">Otevřít oznámení</a>' : '' ?><?= in_array($t['key'], ['zkouska-zaloh', 'zalohy-r2'], true) ? ' <a href="' . e(url('/zalohy')) . '">Otevřít kontrolu záloh</a>' : '' ?></p><?php endif ?>
@@ -38,6 +39,7 @@ $list = $showParked ? $parked : ($showDone ? array_filter($items, fn($t) => !$t[
     <?php if ($t['config'] !== ''): ?><p><?= $t['key'] === 'zaloha-otevrit' ? 'Příkaz:' : 'Řádek do <code>storage/config.php</code> (místo … Vaše údaje):' ?></p><pre class="zar-config"><?= e($t['config']) ?></pre><?php endif ?>
     <?php if (!empty($t['manual'])): ?><form method="post" action="<?= url('/zarizeni/hotovo/' . $t['key']) ?>"><?= csrf_field() ?><?php if ($t['ready']): ?><input type="hidden" name="undo" value="1"><button class="btn btn-small btn-ghost" type="submit">Vrátit mezi čekající</button><?php else: ?><button class="btn btn-small" type="submit">Hotovo</button><?php endif ?></form><?php endif ?>
     <?php if (!$t['ready']): ?><form method="post" action="<?= url('/zarizeni/parkovat/' . $t['key']) ?>" class="zar-park"><?= csrf_field() ?><?php if ($t['parked']): ?><input type="hidden" name="undo" value="1"><button class="btn btn-small" type="submit">Vrátit mezi čekající</button><?php else: ?><button class="btn btn-small btn-ghost" type="submit">Zaparkovat</button> <span class="muted">Schová úkol, dokud ho nevrátíte.</span><?php endif ?></form><?php endif ?>
+    <?php if ($t['edited'] !== ''): ?><form method="post" action="<?= url('/zarizeni/vratit/' . $t['key']) ?>" class="zar-park" data-confirm="<?= $t['own'] ? 'Smazat tento úkol?' : 'Vrátit původní znění úkolu?' ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit"><?= $t['own'] ? 'Smazat úkol' : 'Vrátit původní znění' ?></button></form><?php endif ?>
     <?php if ($t['ready'] && $t['beta'] !== '' && $t['stage'] === 'off'): ?><p class="callout">Údaje jsou nastavené – funkci teď zapněte v <a href="<?= url('/nastaveni') ?>#beta">Beta programu</a>.</p><?php endif ?>
   </details>
   <?php endforeach ?>
