@@ -46,4 +46,5 @@ Co člověk na stránce hledá (částka, termín, stav), je nahoře a největš
 Neplatí jako pravidlo, dokud je provozovatel neschválí; potom přesunout nahoru.
 - Formulář neblokuje odeslání mlčky a řekne, co chybí.
 - Plocha pro prst nejméně 44 px (nové prázdné stránky ji už mají).
+- Okraj pole má proti pozadí kontrast aspoň 3 : 1, vždy přes proměnnou `--field-line`.
 - Číslice stejné šířky, kontrola pole až po jeho opuštění, menší mezery uvnitř skupiny než mezi skupinami.
