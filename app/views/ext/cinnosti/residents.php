@@ -1,8 +1,8 @@
 <?php /* Pro obyvatele: kdy dodavatelé naposledy potvrdili práci. $rows [['t', 'last' (potvrzení|null), 'next' ('Y-m-d'|'')]]. */ ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Práce v domě</h1>
-    <p class="lead">Kdy firma naposledy potvrdila hotovou práci a kdy přijde příště.</p></header>
-  <?php if (!$rows): ?><p class="empty">Zatím tu nic není.</p><?php else: ?>
+    <?php if ($rows): ?><p class="lead">Kdy firma naposledy potvrdila hotovou práci a kdy přijde příště.</p><?php endif ?></header>
+  <?php if (!$rows): ?><?= empty_state(['icon' => 'calendar', 'title' => 'Tady uvidíte, kdy se naposledy uklízelo', 'text' => 'Úklid, zeleň nebo kontrola výtahu. Firma tu potvrdí hotovou práci a uvidíte, kdy přijde příště.', 'rows' => ['Hotovo', 'Hotovo', 'Příště'], 'href' => '/admin/cinnosti/nova', 'label' => 'Přidat první činnost']) ?><?php else: ?>
   <ul class="cin-list">
     <?php foreach ($rows as $r): ?>
       <li class="card"><h2><?= e($r['t']['title']) ?></h2>

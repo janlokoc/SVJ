@@ -42,7 +42,8 @@
   </section>
   <h2>Ostatní kontakty</h2>
   <?php endif ?>
-  <?php if (!$contacts): ?><div class="empty"><p><?= $isObor ? 'Zatím tu není žádný kontakt. Přidejte ' . e(OBORY[obor()]['head']) . ' nebo jiného člena vedení, členové ho najdou na stránce Kontakty.' : 'Zatím tu není žádný další kontakt. Přidejte správce domu, účetní a havarijní služby – obyvatelé je najdou na stránce Kontakty.' ?></p><p class="empty-new"><a class="btn" href="<?= url('/admin/kontakty/novy') ?>">+ Přidat první kontakt</a></p><p class="empty-plus hint">Přidáte ho tlačítkem + dole.</p></div><?php else: ?>
+  <?php if (!$contacts): ?><?= empty_state(['icon' => 'phone', 'title' => $isObor ? 'Tady budou kontakty na vedení' : 'Tady budou další důležité kontakty', 'text' => $isObor ? 'Zapište ' . OBORY[obor()]['head'] . ' nebo jiného člena vedení. Členové je najdou na stránce Kontakty.' : 'Správce domu, účetní a havarijní služby. Obyvatelé je najdou na stránce Kontakty.',
+    'rows' => $isObor ? ['Předseda', 'Jednatel', 'Pokladník'] : ['Správce', 'Účetní', 'Havárie'], 'href' => '/admin/kontakty/novy', 'label' => 'Přidat první kontakt', 'wait' => 'Kontakty přidává výbor.']) ?><?php else: ?>
   <?php if ($looseBoard && !$isObor): ?><p class="hint">Kontakty označené „ruční kontakt výboru“ se nepodařilo spárovat s žádným účtem s funkcí (jiné jméno i e-mail). Na stránce Kontakty jsou dál ve výboru. Má-li člověk účet, nastavte mu v Uživatelích funkci a upravte zde jméno nebo e-mail podle účtu – kontakt se pak převede sám. Pokud účet mít nebude, můžete kontakt ponechat.</p><?php endif ?>
   <table class="table">
     <thead><tr><th>Jméno</th><th>Skupina</th><th>Funkce</th><th>Telefon</th><th>E-mail</th><th></th></tr></thead>

@@ -1,11 +1,12 @@
 <?php /* Administrace: seznam shromáždění. $upcoming, $past (s 'results', 'minutes', 'notice') */ ?>
 <div class="wrap page">
+  <?php $none = !$upcoming && !$past; ?>
   <header class="page-head"><h1>Shromáždění</h1>
-    <p class="lead">Shromáždění vlastníků od pozvánky po zápis. Běžné akce (úklid, odečty, brigády) zůstávají v <a href="<?= url('/admin/terminy') ?>">Termínech</a>. <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p>
-    <p class="actions"><a class="btn" href="<?= url('/admin/shromazdeni/svolat') ?>">+ Svolat shromáždění</a> <a class="btn btn-ghost" href="<?= url('/admin/terminy/novy?druh=shromazdeni') ?>">Jen zapsat termín</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/skupiny') ?>">Hlasovací karty po skupinách</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/slouceni') ?>">Sloučení jednotek (byt + garáž)</a></p></header>
+    <?php if (!$none): ?><p class="lead">Shromáždění vlastníků od pozvánky po zápis. Běžné akce (úklid, odečty, brigády) zůstávají v <a href="<?= url('/admin/terminy') ?>">Termínech</a>. <?= help_link('shromazdeni', 'Celý postup shromáždění') ?></p><?php endif ?>
+    <p class="actions"><a class="btn" href="<?= url('/admin/shromazdeni/svolat') ?>">+ Svolat shromáždění</a> <?php if (!$none): ?><a class="btn btn-ghost" href="<?= url('/admin/terminy/novy?druh=shromazdeni') ?>">Jen zapsat termín</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/skupiny') ?>">Hlasovací karty po skupinách</a> <a class="btn btn-ghost" href="<?= url('/admin/shromazdeni/slouceni') ?>">Sloučení jednotek (byt + garáž)</a><?php endif ?></p></header>
 
-  <h2>Připravovaná</h2>
-  <?php if (!$upcoming): ?><p class="empty">Žádné shromáždění není svolané. Shromáždění se má sejít alespoň jednou ročně.</p><?php endif ?>
+  <?php if ($none): ?><?= empty_state(['icon' => 'user', 'title' => 'Tady budou shromáždění vlastníků', 'text' => 'Web Vás provede od pozvánky přes prezenci a hlasování až po zápis. Shromáždění se má sejít alespoň jednou ročně.', 'rows' => ['Svolané', 'Zápis zveřejněn', 'Zápis zveřejněn'], 'href' => '/admin/shromazdeni/svolat', 'label' => 'Svolat první shromáždění', 'wait' => 'Shromáždění svolává výbor.', 'more' => help_link('shromazdeni', 'Celý postup shromáždění') . ' <a class="btn btn-ghost" href="' . url('/admin/terminy/novy?druh=shromazdeni') . '">Jen zapsat termín</a> <a class="btn btn-ghost" href="' . url('/admin/shromazdeni/skupiny') . '">Hlasovací karty po skupinách</a> <a class="btn btn-ghost" href="' . url('/admin/shromazdeni/slouceni') . '">Sloučení jednotek (byt + garáž)</a>']) ?><?php else: ?><h2>Připravovaná</h2><?php endif ?>
+  <?php if (!$none && !$upcoming): ?><p class="empty">Žádné shromáždění není svolané. Shromáždění se má sejít alespoň jednou ročně.</p><?php endif ?>
   <?php foreach ($upcoming as $ev): $n = $ev['notice']; $days = (int) round((strtotime($ev['event_date']) - strtotime(date('Y-m-d'))) / 86400); ?>
     <article class="card assembly-row">
       <h3><a href="<?= url('/admin/shromazdeni/' . $ev['id']) ?>"><?= e($ev['title']) ?></a></h3>

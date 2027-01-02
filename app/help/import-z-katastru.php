@@ -21,7 +21,7 @@
 <p class="callout">Tuto část jsme nemohli ověřit automaticky – web katastru strojové procházení blokuje. Když bude stránka katastru vypadat jinak, než píšeme, dejte nám prosím vědět přes Hlášení.</p>
 
 <h2>2. Vložte text do webu</h2>
-<p>V administraci otevřete <strong>Jednotky → Import z katastru</strong>, vložte zkopírovaný text (<kbd>Ctrl</kbd>+<kbd>V</kbd>) a klikněte na <strong>Zobrazit náhled</strong>. Nic se zatím neukládá.</p>
+<p>V administraci otevřete <strong>Jednotky → Import z katastru</strong> (v domě bez jednotek se tlačítko jmenuje <em>Načíst byty z katastru</em>), vložte zkopírovaný text (<kbd>Ctrl</kbd>+<kbd>V</kbd>) a klikněte na <strong>Zobrazit náhled</strong>. Nic se zatím neukládá.</p>
 <?= help_fig('katastr-1-vlozit.jpg', 'Import z katastru: sem vložíte celou zkopírovanou stránku stavby.') ?>
 
 <h2>3. Zkontrolujte náhled</h2>

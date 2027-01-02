@@ -8,7 +8,7 @@ $route('GET', '/admin/vydaje', function () {
         'stav' => in_array($_GET['stav'] ?? '', ['unpaid', 'paid', 'pending', 'late'], true) ? (string) $_GET['stav'] : ''];
     $year = $f['rok'] ?: (int) date('Y');
     $summary = vyd_summary($year);
-    render('ext/vydaje/list', ['title' => 'Faktury a výdaje', 'rows' => vyd_list($f), 'f' => $f, 'years' => vyd_years(), 'year' => $year, 'summary' => $summary,
+    render('ext/vydaje/list', ['title' => 'Faktury a výdaje', 'rows' => vyd_list($f), 'none' => !vyd_list(['rok' => 0, 'kategorie' => '', 'stav' => '']), 'f' => $f, 'years' => vyd_years(), 'year' => $year, 'summary' => $summary,
         'pending' => count(vyd_list(['stav' => 'pending'])), 'late' => count(vyd_list(['stav' => 'late'])), 'canApprove' => vyd_can_approve($me)]);
 });
 $route('GET', '/admin/vydaje/export', function () {

@@ -219,9 +219,9 @@ final class FormRecoveryTest extends TestCase
     public function testEmptyAdminListsLeadToFirstAction(): void
     {
         $v = dirname(__DIR__, 2) . '/app/views/admin/';
-        $this->assertStringContainsString('+ Napsat první aktualitu', file_get_contents($v . 'posts.php'));
-        $this->assertStringContainsString('+ Přidat první kontakt', file_get_contents($v . 'contacts.php'));
-        $this->assertStringContainsString('<div class="empty">', file_get_contents($v . 'crud_list.php'));
+        $this->assertStringContainsString('Napsat první aktualitu', file_get_contents($v . 'posts.php'));
+        $this->assertStringContainsString('Přidat první kontakt', file_get_contents($v . 'contacts.php'));
+        $this->assertStringContainsString('empty_crud($slug, $def, $links)', file_get_contents($v . 'crud_list.php'));
         // Prázdný seznam kontaktů nevypíše osiřelou hlavičku tabulky.
         $html = render_to_string_contacts([]);
         $this->assertStringNotContainsString('<th>Skupina</th>', $html);

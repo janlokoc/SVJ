@@ -1,7 +1,7 @@
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Rezervace</h1><p class="lead">Rezervace společných prostor a věcí v domě.</p></header>
+  <header class="page-head"><h1>Rezervace</h1><?php if ($resources): ?><p class="lead">Rezervace společných prostor a věcí v domě.</p><?php endif ?></header>
   <?php require __DIR__ . '/_errors.php'; ?>
-  <?php if (!$resources): ?><p class="empty">Výbor zatím nenabídl nic k rezervaci.</p><?php else: ?>
+  <?php if (!$resources): ?><?= empty_state(['icon' => 'calendar', 'title' => 'Tady si zamluvíte společné prostory', 'text' => 'Až výbor nabídne třeba sušárnu nebo společenskou místnost, vyberete si tu volný čas.', 'rows' => ['Volno', 'Rezervováno', 'Volno'], 'href' => '/admin/prostory/novy', 'label' => 'Přidat první prostor']) ?><?php else: ?>
   <form method="post" action="<?= url('/rezervace') ?>" class="card form">
     <h2>Nová rezervace</h2>
     <?= csrf_field() ?>
@@ -18,8 +18,8 @@
     <?php foreach ($resources as $r): if ($r['note']): ?><p class="hint"><strong><?= e($r['name']) ?>:</strong> <?= e($r['note']) ?></p><?php endif; endforeach ?>
   </form>
   <?php endif ?>
-  <h2>Nadcházející rezervace</h2>
-  <?php if (!$rows): ?><p class="empty">Žádná rezervace.</p><?php else: ?>
+  <?php if ($resources || $rows): ?><h2>Nadcházející rezervace</h2><?php endif ?>
+  <?php if (!$resources && !$rows): elseif (!$rows): ?><p class="empty">Žádná rezervace.</p><?php else: ?>
   <table class="table">
     <thead><tr><th>Den</th><th>Čas</th><th>Co</th><th>Kdo</th><th></th></tr></thead>
     <tbody><?php foreach ($rows as $r): ?>

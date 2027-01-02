@@ -2,12 +2,14 @@
 $planned = array_sum(array_column($proj['years'], 'cost'));
 $lowest = $proj['years'] ? min(array_column($proj['years'], 'end')) : 0;
 $thisYear = (int) date('Y'); ?>
+<?php $none = $s['balance_date'] === '' && !$repairs; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Plán oprav a fond</h1>
-    <p class="lead">Plánované opravy domu a výhled fondu oprav na <?= (int) $s['years'] ?> let: vystačí současné příspěvky, nebo bude potřeba je zvýšit?</p>
+    <?php if (!$none): ?><p class="lead">Plánované opravy domu a výhled fondu oprav na <?= (int) $s['years'] ?> let: vystačí současné příspěvky, nebo bude potřeba je zvýšit?</p><?php endif ?>
     <?= function_exists('help_link') ? help_link('plan-oprav') : '' ?></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
-  <?php if ($s['balance_date'] === ''): ?>
+  <?php if ($none): ?><?= empty_state(['icon' => 'wallet', 'title' => 'Tady uvidíte, zda fond oprav vystačí', 'text' => 'Zadáte stav fondu a měsíční příspěvky, přidáte plánované opravy a web spočítá výhled na 10 až 20 let.', 'rows' => ['Letos', 'Za 2 roky', 'Za 5 let'], 'href' => '/admin/plan-oprav#fond', 'label' => 'Nastavit fond oprav', 'plus' => false, 'wait' => 'Fond nastavuje výbor.']) ?>
+  <?php elseif ($s['balance_date'] === ''): ?>
     <div class="flash flash-info">Začněte nastavením fondu níže: současný stav fondu (z účetnictví) a měsíční příspěvky. Potom přidejte plánované opravy.</div>
   <?php elseif ($proj['first_negative'] !== null): ?>
     <div class="callout modf-alert"><p><strong>Fond by v roce <?= (int) $proj['first_negative'] ?> šel do mínusu.</strong>
@@ -23,6 +25,7 @@ $thisYear = (int) date('Y'); ?>
       <p><a href="#fond">Potvrdit v nastavení fondu</a> · <a href="<?= e(platform_url('/pruvodce/prispevky-na-spravu-domu')) ?>">Jak se příspěvky určují</a></p></div>
   <?php endif ?>
 
+  <?php if (!$none): ?>
   <div class="dash-tiles dash-tiles-4">
     <div class="dash-tile"><span class="dash-num"><?= modf_money($s['balance']) ?></span><span class="dash-label">stav fondu</span><span class="dash-sub"><?= $s['balance_date'] !== '' ? 'k ' . cz_date($s['balance_date']) : 'zatím nezadáno' ?></span></div>
     <div class="dash-tile"><span class="dash-num"><?= modf_money($proj['monthly']) ?></span><span class="dash-label">příspěvky měsíčně</span><span class="dash-sub"><?= modf_money($proj['monthly'] * 12) ?> ročně</span></div>
@@ -35,6 +38,7 @@ $thisYear = (int) date('Y'); ?>
     <?php require __DIR__ . '/_chart.php'; ?>
     <?php if ($proj['beyond']): ?><p class="hint">Za horizontem výhledu: <?= e(implode(', ', array_map(fn($r) => $r['title'] . ' (' . $r['year'] . ')', $proj['beyond']))) ?>.</p><?php endif ?>
   </section>
+  <?php endif ?>
 
   <section class="card" id="opravy" aria-labelledby="modf-rep-h">
     <h2 id="modf-rep-h">Plánované opravy</h2>

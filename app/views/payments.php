@@ -1,6 +1,6 @@
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Platby a zálohy</h1><p class="lead">Předpis záloh a stav plateb u Vašich jednotek podle účetnictví společenství.</p></header>
-  <?php if (!$rows): ?><p class="empty"><?= $hasUnits ? 'Výbor zatím přehled plateb k Vaší jednotce nezveřejnil.' : 'K Vašemu účtu není přiřazena žádná jednotka.' ?></p><?php endif ?>
+  <header class="page-head"><h1>Platby a zálohy</h1><?php if ($rows): ?><p class="lead">Předpis záloh a stav plateb u Vašich jednotek podle účetnictví společenství.</p><?php endif ?></header>
+  <?php if (!$rows && $hasUnits): ?><?= empty_state(['icon' => 'wallet', 'title' => 'Tady uvidíte své zálohy a platby', 'text' => 'Kolik máte platit, kolik je zaplaceno a QR kód pro platbu. Přehled sem nahrává výbor.', 'rows' => ['Zaplaceno', 'Zaplaceno', 'K úhradě']]) ?><?php elseif (!$rows): ?><p class="empty">K Vašemu účtu není přiřazena žádná jednotka.</p><?php endif ?>
   <?php foreach ($rows as $r): $bal = (float) $r['balance']; ?>
   <section class="card pay-unit">
     <h2 translate="no"><?= e(unit_name($r)) ?></h2>

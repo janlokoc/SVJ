@@ -3,7 +3,7 @@ $canWrite = (bool) array_filter($units, fn($x) => $x['other'] > 0);
 $names = array_column(array_map(fn($k, $v) => ['k' => $k, 'n' => $v['name']], array_keys($units), $units), 'n', 'k'); ?>
 <div class="wrap page narrow">
   <header class="page-head row"><h1>Závady v bytě</h1>
-    <?php if ($canWrite): ?><a class="btn" href="<?= url('/byt/novy') ?>"><?= $side === 'tenant' ? 'Napsat vlastníkovi' : 'Napsat nájemníkovi' ?></a><?php endif ?></header>
+    <?php if ($canWrite && $cases): ?><a class="btn" href="<?= url('/byt/novy') ?>"><?= $side === 'tenant' ? 'Napsat vlastníkovi' : 'Napsat nájemníkovi' ?></a><?php endif ?></header>
   <?php if ($side === 'tenant'): ?>
   <p class="lead">Závadu uvnitř bytu (spotřebič, vybavení, okna, kohoutky…) nebo jinou věc k nájmu napište tady vlastníkovi bytu. Dostane e-mail a upozornění; výbor ani správa domu zprávy nevidí.</p>
   <p class="hint">Závada ve společných prostorách domu (výtah, světlo na chodbě, topení v domě) patří výboru: <a href="<?= url('/zavady') ?>">Závady a požadavky</a>. Při havárii volejte rovnou <a href="<?= url('/kontakty') ?>#havarie">havarijní servis</a>.</p>
@@ -14,7 +14,7 @@ $names = array_column(array_map(fn($k, $v) => ['k' => $k, 'n' => $v['name']], ar
     <p class="callout"><?php if ($side === 'tenant'): ?>Vlastník bytu <?= e($x['name']) ?> zatím nemá na webu účet, proto mu tady napsat nejde. Požádejte ho, ať se na web přihlásí (pozvánku mu může poslat výbor).<?php else: ?>U bytu <?= e($x['name']) ?> teď není přihlášený žádný nájemník.<?php endif ?></p>
   <?php endif; endforeach ?>
   <?php if (!$cases): ?>
-    <p class="empty">Zatím tu nic není.</p>
+    <?= empty_state(['icon' => 'wrench', 'title' => $side === 'tenant' ? 'Tady si píšete s vlastníkem bytu' : 'Tady si píšete s nájemníkem', 'text' => 'Každá závada má vlastní rozhovor a uvidíte, jak dopadla.', 'rows' => ['Nové', 'Řeší se', 'Vyřešeno'], 'href' => '/byt/novy', 'label' => $side === 'tenant' ? 'Napsat vlastníkovi' : 'Napsat nájemníkovi', 'plus' => false, 'can' => $canWrite]) ?>
   <?php else: ?>
   <ul class="ucase-list">
     <?php foreach ($cases as $c): ?>

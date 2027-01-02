@@ -1,5 +1,7 @@
+<?php /* Dům zatím žádný dokument nemá (nebo jsou jen pro přihlášené): hledání a kategorie by neměly co ukázat. */ $docNone = $cat === '' && $search === '' && !array_filter($groups); ?>
 <div class="wrap page">
-  <header class="page-head"><h1>Dokumenty</h1><p class="lead">Stanovy, pozvánky, zápisy, účetní závěrky a formuláře společenství.</p></header>
+  <header class="page-head"><h1>Dokumenty</h1><?php if (!$docNone): ?><p class="lead">Stanovy, pozvánky, zápisy, účetní závěrky a formuláře společenství.</p><?php endif ?></header>
+  <?php if (!$docNone): ?>
   <form class="doc-filter<?= $search !== '' ? ' is-used' : '' ?>" method="get" action="<?= url('/dokumenty') ?>">
     <?php if ($cat): ?><input type="hidden" name="kategorie" value="<?= e($cat) ?>"><?php endif ?>
     <label class="sr-only" for="q">Hledat v dokumentech</label>
@@ -12,6 +14,9 @@
       <a href="<?= url('/dokumenty?kategorie=' . $k) ?>"<?= $cat === $k ? ' aria-current="true"' : '' ?>><?= $label ?></a>
     <?php endforeach ?>
   </nav>
+  <?php elseif (!$hidden): ?><?= empty_state(['icon' => 'doc', 'title' => 'Tady najdete všechny dokumenty', 'text' => 'Stanovy, zápisy a závěrky. Nahrává je výbor.',
+    'rows' => ['Stanovy', 'Zápis', 'Závěrka'], 'href' => '/admin/dokumenty/novy', 'label' => 'Nahrát první dokument']) ?>
+  <?php endif ?>
   <?php $own = []; foreach ($groups as $k => $list) { foreach ($list as $i => $d) { if ($d['unit_id'] && in_array((int) $d['unit_id'], my_unit_ids(), true)) { $own[] = $d; unset($groups[$k][$i]); } } } $groups = array_filter($groups); ?>
   <?php if ($own): ?>
     <section class="doc-group own-docs">
@@ -19,7 +24,7 @@
       <?php $docs = $own; require __DIR__ . '/_doclist.php'; ?>
     </section>
   <?php endif ?>
-  <?php if (!$groups && !$own): ?><p class="empty"><?= $cat === '' && $search === '' ? 'Zatím tu není žádný dokument.' : 'Žádný dokument neodpovídá výběru.' ?></p><?php endif ?>
+  <?php if (!$groups && !$own && !$docNone): ?><p class="empty">Žádný dokument neodpovídá výběru.</p><?php endif ?>
   <?php foreach (CATEGORIES as $k => $label): if (empty($groups[$k])) continue; ?>
     <section class="doc-group">
       <h2><?= $label ?> <span class="count"><?= count($groups[$k]) ?></span></h2>

@@ -57,6 +57,11 @@
   /* Sbalený formulář „+ Přidat…“ uvnitř stránky se na telefonu otevírá také tlačítkem +; otevřený zůstává vidět */
   body:has(.app-plus) :is(.add-form:not([open]), .add-plus, .empty-new) { display: none; }
   body:has(.app-plus) .empty-plus { display: block; }
+  /* Prázdná stránka: věta ukáže na tlačítko + a to se zvýrazní (přidává se jen tam) */
+  body:has(.app-plus) .empty-state .empty-plus { margin-top: 16px; }
+  .empty-plus-ico { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-inline: 4px; border-radius: 50%; background: var(--primary); color: var(--on-primary); vertical-align: middle; }
+  .empty-plus-ico .icon { width: 16px; height: 16px; }
+  body:has(.empty-state > .empty-plus) .app-bar .app-plus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 30%, transparent); }
   :is(.add-form, [data-create]) { scroll-margin-top: calc(76px + env(safe-area-inset-top, 0px)); }
   body:has(.app-plus) :is(.dsh-actions, .btn-create, .page-head :is(p, .actions):has(> .btn-create):not(:has(> :not(.btn-create)))) { display: none; }
 

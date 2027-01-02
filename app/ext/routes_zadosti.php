@@ -80,7 +80,7 @@ $route('GET', '/zadosti/priloha/(\d+)', function (int $fileId) use ($zadostGuard
 $route('GET', '/admin/zadosti', function () {
     require_admin();
     $f = in_array($_GET['f'] ?? '', ['vyrizene', 'vse'], true) ? $_GET['f'] : 'cekaji';
-    render('ext/zadosti/admin', ['title' => 'Žádosti obyvatel', 'rows' => zadost_admin_list($f), 'f' => $f, 'pending' => zadost_pending(), 'enabled' => zadost_enabled()]);
+    render('ext/zadosti/admin', ['title' => 'Žádosti obyvatel', 'rows' => zadost_admin_list($f), 'f' => $f, 'pending' => zadost_pending(), 'enabled' => zadost_enabled(), 'none' => !zadost_admin_list('vse')]);
 });
 $route('GET', '/admin/zadosti/(\d+)', function (int $id) {
     require_admin();

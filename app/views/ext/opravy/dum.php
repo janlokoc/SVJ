@@ -1,7 +1,7 @@
 <?php /* Opravy v domě pro obyvatele: $list = opr_public_list(). Bez cen, nabídek, vad a popisu. */ ?>
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Opravy v domě</h1><p class="lead">Co se v domě opravuje a v jakém kroku to je.</p></header>
-  <?php if (!$list): ?><p class="empty">Výbor tu teď žádnou opravu neukazuje.</p><?php endif ?>
+  <header class="page-head"><h1>Opravy v domě</h1><?php if ($list): ?><p class="lead">Co se v domě opravuje a v jakém kroku to je.</p><?php endif ?></header>
+  <?php if (!$list): ?><?= empty_state(['icon' => 'wrench', 'title' => 'Tady uvidíte, co se v domě opravuje', 'text' => 'U každé opravy najdete, v jakém je kroku a co bude dál. Opravy sem přidává výbor.', 'rows' => ['Vybíráme firmu', 'Objednáno', 'Hotovo']]) ?><?php endif ?>
   <?php foreach ($list as $x): ?>
   <section class="card opr-postup" aria-labelledby="o<?= (int) $x['r']['id'] ?>">
     <h2 id="o<?= (int) $x['r']['id'] ?>" translate="no"><?= e($x['r']['title']) ?></h2>

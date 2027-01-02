@@ -1,11 +1,13 @@
 <?php $f = $form + ['title' => 'Schůze výboru', 'meet_date' => '', 'meet_time' => '18:00', 'place' => '', 'online_url' => '', 'chair' => '', 'recorder' => '']; ?>
+<?php $none = !$upcoming && !$past; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Schůze výboru</h1>
-    <p class="lead">Jednání výboru – samostatně od shromáždění vlastníků (to je v <a href="<?= url('/admin/terminy') ?>">Termínech</a>). Program, pozvánka členům výboru, účast, hlasování o usneseních a zápis k tisku.</p></header>
+    <?php if (!$none): ?><p class="lead">Jednání výboru – samostatně od shromáždění vlastníků (to je v <a href="<?= url('/admin/terminy') ?>">Termínech</a>). Program, pozvánka členům výboru, účast, hlasování o usneseních a zápis k tisku.</p><?php endif ?></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
   <?php if ($ro): ?><p class="callout">Kontrolní komise vidí schůze výboru jen pro čtení.</p><?php endif ?>
   <?php if (!$members): ?><p class="callout">Zatím nikdo nemá funkci člena výboru. Funkci nastavíte u účtu v části <a href="<?= url('/admin/uzivatele') ?>">Uživatelé</a> – podle ní se sestaví účast a hlasování.</p><?php endif ?>
 
+  <?php if ($none): ?><?= empty_state(['icon' => 'user', 'title' => 'Tady budou schůze výboru', 'text' => 'Program, pozvánka, účast, usnesení a zápis k tisku. Domluvené úkoly pak web pohlídá.', 'rows' => ['Pozvánka odeslána', 'Zápis hotový', 'Zápis hotový'], 'href' => '/admin/schuze-vyboru#nova-schuze', 'label' => 'Založit první schůzi', 'wait' => 'Schůze zakládá výbor.']) ?><?php endif ?>
   <?php if ($upcoming): ?>
   <h2>Připravované</h2>
   <ul class="cm-list">
@@ -60,5 +62,5 @@
     <?php endforeach ?>
     </tbody>
   </table>
-  <?php elseif (!$upcoming): ?><p class="empty">Zatím tu nejsou žádné schůze výboru.</p><?php endif ?>
+  <?php endif ?>
 </div>

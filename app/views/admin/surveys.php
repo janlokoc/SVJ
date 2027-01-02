@@ -1,7 +1,7 @@
 <div class="wrap page">
   <header class="page-head row"><h1>Ankety</h1><a class="btn" href="<?= url('/admin/ankety/nova') ?>">+ Nová anketa</a></header>
-  <p class="lead">Nezávazné zjištění názoru: každý přihlášený obyvatel odpoví jednou. Pro rozhodnutí podle podílů použijte Hlasování.</p>
-  <?php if (!$surveys): ?><p class="empty">Zatím tu žádná anketa není.</p><?php else: ?>
+  <?php if ($surveys): ?><p class="lead">Nezávazné zjištění názoru: každý přihlášený obyvatel odpoví jednou. Pro rozhodnutí podle podílů použijte Hlasování.</p><?php endif ?>
+  <?php if (!$surveys): ?><?= empty_state(['icon' => 'vote', 'title' => 'Tady budou ankety', 'text' => 'Zjistíte, co si obyvatelé myslí, než o věci rozhodnete. Každý odpoví jednou, výsledek nikoho nezavazuje.', 'rows' => ['Probíhá', 'Probíhá', 'Ukončena'], 'href' => '/admin/ankety/nova', 'label' => 'Připravit první anketu', 'wait' => 'Ankety vyhlašuje výbor.']) ?><?php else: ?>
   <table class="table"><thead><tr><th>Otázka</th><th>Do</th><th>Odpovědí</th><th>Vede</th><th>Stav</th><th></th></tr></thead><tbody>
     <?php foreach ($surveys as $s): $top = $s['options']; usort($top, fn($a, $b) => $b['votes'] <=> $a['votes']); ?>
     <tr<?= $s['published'] ? '' : ' class="is-off"' ?>>

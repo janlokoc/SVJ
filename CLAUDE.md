@@ -37,6 +37,19 @@
   Edice Zdarma zůstává jen pro zákonné povinnosti výboru; novou hodnotu (pohodlí, napojení) přidávat do Standardu a Premium.
 - Měsíční doporučení AI na stránce Co je potřeba se připravuje vždy prvního dne v měsíci a je pro domy zdarma.
 
+## Standard vzhledu (od 2. 1. 2027 závazné, rozhodnutí provozovatele)
+
+Platí pro každou novou i upravovanou obrazovku webu domu, konzole i partnerského portálu. Podrobnosti, výjimky a co je zatím
+jen návrh: `docs/standard-vzhledu.md`. Hlídá `StandardVzhleduTest`, `PrazdneStrankyTest` a `TlacitkaTest`.
+
+- **Prázdná stránka** přes `empty_state()`: co tu bude a k čemu, řádky označené „Příklad“, jediný první krok. Bez hledání, filtrů,
+  nulových součtů a hlavičky tabulky. Kdo přidávat nesmí, tlačítko nemá; na telefonu se přidává pod +.
+- **Hlavní údaj první a největší.** Tři velikosti písma, mezery 8, 16 a 24 px, jeden tvar rohů (`--radius`).
+- **Výrazná barva jen na tom, na čem záleží.** Chyba, dluh a termín po lhůtě mají dál vlastní barvu a vždy i slovo.
+- **Tlačítko = sloveso a věc** („Uložit smlouvu“), nikdy samotné „Uložit“.
+- Výjimky: písmo pod 14 px se kvůli starším obyvatelům nově nepoužívá; při čekání zůstává animace loga, ne obrys stránky.
+- Starší stránky se sjednocují postupně, po náhledu provozovateli. Nová velikost písma, roh ani mezera do stylů nepřibývá.
+
 ## Novinky, verze a provoz (od 11/2026 závazné)
 
 - Nasazení do produkce, které přináší **novou funkci nebo opravu chyby**, má zápis v **Novinkách**

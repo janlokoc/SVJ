@@ -1,6 +1,6 @@
 <div class="wrap page narrow">
   <header class="page-head"><h1>Diskuze</h1><p class="lead"><?= e(setting('forum_note')) ?></p></header>
-  <?php if (!$threads): ?><p class="empty">Zatím tu není žádné téma. Založte první.</p><?php endif ?>
+  <?php if (!$threads): ?><?= empty_state(['icon' => 'chat', 'title' => 'Tady začíná diskuze', 'text' => 'Zeptejte se ostatních, nebo jim něco nabídněte. První téma založíte hned tady dole.', 'rows' => ['Otázka', 'Nabídka', 'Prosba']]) ?><?php endif ?>
   <ul class="thread-list">
     <?php foreach ($threads as $t): $hide = in_array((int) $t['author_id'], $blocked, true) ? 'Téma od člověka, kterého jste zablokovali' : (in_array((int) $t['id'], $reported, true) ? 'Téma, které jste nahlásili' : ''); ?>
       <li><a href="<?= url('/diskuze/' . $t['id']) ?>">

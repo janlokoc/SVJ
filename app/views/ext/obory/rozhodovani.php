@@ -3,7 +3,7 @@
   <header class="page-head"><h1><?= e(obor_admin_nav($kind)['/admin/rozhodovani']) ?></h1>
     <p class="lead"><?= $kind === 'honebni' ? 'Členové dostanou návrh a lhůtu. Kdo se ve lhůtě nevyjádří, souhlasí. Většina se počítá ze všech hlasů (§ 22 odst. 7 zákona o myslivosti).'
       : 'Spolek může rozhodnout i mimo schůzi, když to připouštějí stanovy (§ 158 odst. 2 občanského zákoníku).' ?></p></header>
-  <?php if ($live): ?><div class="actions"><a class="btn" href="<?= url('/admin/rozhodovani/nove') ?>">Nové rozhodnutí</a></div><?php if (!$polls): ?><p class="empty">Zatím žádné.</p><?php endif; endif ?>
+  <?php if ($live && $polls): ?><div class="actions"><a class="btn" href="<?= url('/admin/rozhodovani/nove') ?>">Nové rozhodnutí</a></div><?php elseif ($live): ?><?= empty_state(['icon' => 'vote', 'title' => 'Tady budou rozhodnutí bez schůze', 'text' => 'Členové dostanou návrh a lhůtu, odpovědí na webu a hlasy se sečtou samy.', 'rows' => ['Probíhá', 'Přijato', 'Nepřijato'], 'href' => '/admin/rozhodovani/nove', 'label' => 'Připravit první rozhodnutí', 'wait' => 'Rozhodnutí vyhlašuje vedení.']) ?><?php endif ?>
   <?php foreach ($polls as $p): $res = poll_results((int) $p['id']); $closed = poll_state($p) === 'closed'; ?>
   <section class="card" id="p<?= (int) $p['id'] ?>">
     <h2 class="h3"><?= e($p['title']) ?></h2>

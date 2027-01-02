@@ -66,9 +66,6 @@ final class BrigadeTest extends TestCase
     public function testEmptyListsHideSecondCreateButtonOnPhone(): void
     {
         $root = dirname(__DIR__, 2);
-        foreach (['contacts', 'posts', 'crud_list'] as $v) {
-            $this->assertStringContainsString('<p class="empty-new"><a class="btn"', (string) file_get_contents("$root/app/views/admin/$v.php"), $v);
-        }
         $this->assertStringContainsString('.empty-new) { display: none; }', (string) file_get_contents($root . '/assets/ds-app.css'));
     }
 

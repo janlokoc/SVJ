@@ -1,12 +1,15 @@
+<?php /* Odkazy evidence: u seznamu v záhlaví, dokud v něm nic není, sbalené pod prvním krokem (empty_crud). */ ob_start(); ?>
+<?php if ($slug === 'odecty'): if ($rows): ?><a class="btn" href="<?= url('/admin/odecty/dalkove') ?>">Dálkové odečty a import</a><?php endif ?><a class="btn btn-ghost" href="<?= url('/admin/odecty/meridla') ?>">Měřidla<?php meters_ready(); $umN = (int) val('SELECT COUNT(*) FROM reading_unmatched'); echo $umN ? ' (' . $umN . ' bez jednotky)' : ''; ?></a><a class="btn btn-ghost" href="<?= url('/admin/odecty/export') ?>">Export do Excelu (CSV)</a><?php if (function_exists('spot_settings')): ?><a class="btn btn-ghost" href="<?= url('/admin/odecty/upozorneni') ?>">Neobvyklá spotřeba</a><?php endif ?><a class="btn btn-ghost" href="<?= url('/admin/odecty/sdileni') ?>">Sdílení elektřiny</a><?php endif ?>
+      <?php if ($slug === 'dodavatele' && function_exists('suprate_rows')): ?><a class="btn btn-ghost" href="<?= url('/admin/dodavatele/doporuceni') ?>">Hodnocení a doporučení z jiných domů</a><?php endif ?>
+      <?php if ($slug === 'revize'): if ($rows): ?><a class="btn btn-ghost" href="<?= url('/admin/revize/katalog') ?>">Z katalogu zákonných revizí</a><?php endif ?><a class="btn btn-ghost" href="<?= url('/admin/revize/profil-domu') ?>">Profil domu</a><a class="btn btn-ghost" href="<?= url('/admin/revize/pasport-domu') ?>">Pasport domu</a><?php endif ?>
+      <?php if ($slug === 'revize' && function_exists('revf_open_by_revision')): $revfOpen = revf_open_by_revision(); ?><a class="btn btn-ghost" href="<?= url('/admin/revize/nalezy') ?>">Nálezy z revizí (<?= array_sum($revfOpen) ?>)</a><?php endif ?>
+<?php $links = trim((string) ob_get_clean()); ?>
 <div class="wrap page">
   <header class="page-head row"><h1><?= e($def['title']) ?></h1>
-    <span class="actions"><?php if ($slug === 'odecty'): ?><a class="btn" href="<?= url('/admin/odecty/dalkove') ?>">Dálkové odečty a import</a><a class="btn btn-ghost" href="<?= url('/admin/odecty/meridla') ?>">Měřidla<?php meters_ready(); $umN = (int) val('SELECT COUNT(*) FROM reading_unmatched'); echo $umN ? ' (' . $umN . ' bez jednotky)' : ''; ?></a><a class="btn btn-ghost" href="<?= url('/admin/odecty/export') ?>">Export do Excelu (CSV)</a><?php if (function_exists('spot_settings')): ?><a class="btn btn-ghost" href="<?= url('/admin/odecty/upozorneni') ?>">Neobvyklá spotřeba</a><?php endif ?><a class="btn btn-ghost" href="<?= url('/admin/odecty/sdileni') ?>">Sdílení elektřiny</a><?php endif ?>
-      <?php if ($slug === 'dodavatele' && function_exists('suprate_rows')): ?><a class="btn btn-ghost" href="<?= url('/admin/dodavatele/doporuceni') ?>">Hodnocení a doporučení z jiných domů</a><?php endif ?>
-      <?php if ($slug === 'revize'): ?><a class="btn btn-ghost" href="<?= url('/admin/revize/katalog') ?>">Z katalogu zákonných revizí</a><a class="btn btn-ghost" href="<?= url('/admin/revize/profil-domu') ?>">Profil domu</a><a class="btn btn-ghost" href="<?= url('/admin/revize/pasport-domu') ?>">Pasport domu</a><?php endif ?>
-      <?php if ($slug === 'revize' && function_exists('revf_open_by_revision')): $revfOpen = revf_open_by_revision(); ?><a class="btn btn-ghost" href="<?= url('/admin/revize/nalezy') ?>">Nálezy z revizí (<?= array_sum($revfOpen) ?>)</a><?php endif ?>
+    <span class="actions"><?= $rows ? $links : '' ?>
       <a class="btn" href="<?= url("/admin/$slug/novy") ?>">+ Přidat <?= e($def['one']) ?></a></span></header>
-  <p class="lead"><?= e($def['lead']) ?></p>
-  <?php if (!$rows): ?><div class="empty"><p>Zatím tu není nic zapsané. Začněte prvním záznamem – ostatní přidáte stejně.</p><p class="empty-new"><a class="btn" href="<?= url("/admin/$slug/novy") ?>">+ Přidat <?= e($def['one']) ?></a></p></div><?php else: ?>
+  <?php if ($rows): ?><p class="lead"><?= e($def['lead']) ?></p><?php endif ?>
+  <?php if (!$rows): ?><?= empty_crud($slug, $def, $links) ?><?php else: ?>
   <div class="table-wrap"><table class="table">
     <thead><tr><?php foreach ($def['fields'] as $f): ?><th><?= e(preg_replace('/\s*\(.*$/u', '', $f[0])) ?></th><?php endforeach ?><th></th></tr></thead>
     <tbody>

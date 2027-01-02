@@ -811,7 +811,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       // Nápověda k obrazovce: rámeček je na obrazovce zavřený a nabízí tento návod.
       check(await admin.locator('details.page-help:not([open]) a[href$="/admin/napoveda/import-z-katastru"]').count() === 1, 'rámeček „Nápověda k této stránce“ s odkazem na návod');
       step('Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.');
-      await admin.click('main a.btn:has-text("Import z katastru")');
+      await admin.click('main a.btn:has-text("Načíst byty z katastru")');
       // Při chybě (text bez vlastníků) je „?“ u nadpisu zvýrazněné („Nepovedlo se?“) a u chyby je odkaz na návod (12/2026: nápověda se sama neotevírá, překryla by formulář).
       await admin.fill('#cadastre-text', 'Tohle není výpis z katastru.'); await admin.click('button[value=preview]');
       check(await admin.locator('details.page-help-err:not([open]) .page-help-err-text').count() === 1 && await admin.locator('.flash-error .flash-help a[href*="/admin/napoveda/"]').count() === 1, 'při chybě je nápověda zvýrazněná a u chyby je odkaz na návod');
@@ -2717,7 +2717,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click('.admin-menu a[href$="/admin/plan-oprav"]');
       check(admin.url().endsWith('/admin/plan-oprav') && (await admin.locator('.admin-crumbs').innerText()).replace(/\s+/g, ' ').includes('Technická správa › Plán oprav a fond'), 'Technická správa → Plán oprav a fond, drobečky: ' + admin.url());
       step('Plán oprav a fond je v menu Technická správa, hned pod Revizemi a údržbou.');
-      check((await flash(admin)).includes('Začněte nastavením fondu'), 'výzva k nastavení fondu');
+      check((await text(admin, '.empty-state')).includes('Nastavit fond oprav'), 'prázdná stránka vede na nastavení fondu');
       const fund = async (monthly, mode = 'shares', publish = false) => {
         await admin.fill('#fond [name=balance]', '650000'); await admin.fill('#fond [name=balance_date]', `${Y}-10-31`); await admin.check(`#fond [name=mode][value=${mode}]`);
         await admin.fill('#fond [name=monthly]', String(monthly)); await admin.selectOption('#fond [name=years]', '15'); await admin.fill('#fond [name=inflation]', '3');

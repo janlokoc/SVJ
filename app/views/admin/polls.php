@@ -1,7 +1,8 @@
 <div class="wrap page">
   <header class="page-head row"><h1>Hlasování</h1><a class="btn" href="<?= url('/admin/hlasovani/nove') ?>">+ Nové hlasování</a></header>
-  <p class="lead">Hlasování vlastníků mimo zasedání (per rollam) a zápis hlasování ze shromáždění. Hlasy se počítají podle spoluvlastnických podílů jednotek.</p>
-  <?php if (!$polls): ?><p class="empty">Zatím žádné hlasování.</p><?php else: ?>
+  <?php if ($polls): ?><p class="lead">Hlasování vlastníků mimo zasedání (per rollam) a zápis hlasování ze shromáždění. Hlasy se počítají podle spoluvlastnických podílů jednotek.</p><?php endif ?>
+  <?php if (!$polls): ?><?= empty_state(['icon' => 'vote', 'title' => 'Tady budou hlasování vlastníků', 'text' => 'Vlastníci rozhodnou i bez svolání shromáždění. Hlasy podle spoluvlastnických podílů sečte web.',
+    'rows' => ['Probíhá', 'Přijato', 'Nepřijato'], 'href' => '/admin/hlasovani/nove', 'label' => 'Připravit první hlasování', 'wait' => 'Hlasování vyhlašuje výbor.']) ?><?php else: ?>
   <table class="table">
     <thead><tr><th>Název</th><th>Období</th><th>Stav</th><th>Bodů</th><th>Způsob</th><th></th></tr></thead>
     <tbody><?php foreach ($polls as $p): $st = poll_state($p); ?>

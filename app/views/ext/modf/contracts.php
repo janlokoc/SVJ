@@ -3,9 +3,9 @@ $today = date('Y-m-d'); ?>
 <div class="wrap page">
   <header class="page-head row"><h1>Smlouvy a pojištění</h1>
     <span class="actions"><a class="btn" href="<?= url('/admin/smlouvy/nova') ?>">+ Přidat smlouvu</a><a class="btn btn-ghost" href="<?= url('/admin/smlouvy/nova?druh=insurance') ?>">+ Přidat pojištění</a></span></header>
-  <p class="lead">Web hlídá, do kdy lze smlouvu vypovědět, než se sama prodlouží, a kdy smlouva nebo pojištění končí. Správcům webu přijde e-mail zadaný počet dní předem a znovu týden předem.</p>
-  <nav class="chips" aria-label="Druh"><?php foreach (['' => 'Vše'] + MODF_CONTRACT_KINDS as $k => $label): ?><a href="<?= url('/admin/smlouvy' . ($k !== '' ? '?druh=' . $k : '')) ?>"<?= $kind === $k ? ' aria-current="page"' : '' ?>><?= e($label) ?></a><?php endforeach ?></nav>
-  <?php if (!$rows): ?><p class="empty">Zatím tu nic není. Přidejte třeba smlouvu na úklid, výtah, energie nebo pojištění domu.</p><?php else: ?>
+  <?php if ($rows || $kind !== ''): ?><p class="lead">Web hlídá, do kdy lze smlouvu vypovědět, než se sama prodlouží, a kdy smlouva nebo pojištění končí. Správcům webu přijde e-mail zadaný počet dní předem a znovu týden předem.</p><?php endif ?>
+  <?php if ($rows || $kind !== ''): ?><nav class="chips" aria-label="Druh"><?php foreach (['' => 'Vše'] + MODF_CONTRACT_KINDS as $k => $label): ?><a href="<?= url('/admin/smlouvy' . ($k !== '' ? '?druh=' . $k : '')) ?>"<?= $kind === $k ? ' aria-current="page"' : '' ?>><?= e($label) ?></a><?php endforeach ?></nav><?php endif ?>
+  <?php if (!$rows && $kind !== ''): ?><p class="empty">V tomto výběru nic není.</p><?php elseif (!$rows): ?><?= empty_state(['icon' => 'doc', 'title' => 'Tady budou smlouvy a pojištění', 'text' => 'Úklid, výtah, energie i pojištění domu. Web připomene výpověď dřív, než se smlouva sama prodlouží.', 'rows' => ['Platí', 'Lze vypovědět', 'Končí'], 'href' => '/admin/smlouvy/nova', 'label' => 'Přidat první smlouvu', 'wait' => 'Smlouvy zapisuje výbor.', 'more' => empty_can_add('/admin/smlouvy/nova') ? '<a class="btn btn-ghost empty-new" href="' . url('/admin/smlouvy/nova?druh=insurance') . '">Přidat pojištění</a>' : '']) ?><?php else: ?>
   <table class="table">
     <thead><tr><th>Předmět</th><th>Platnost</th><th>Výpovědní lhůta</th><th>Nejbližší termín</th><th>Cena</th><th></th></tr></thead>
     <tbody>

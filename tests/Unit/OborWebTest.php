@@ -203,7 +203,7 @@ final class OborWebTest extends TestCase
         $this->assertSame(2, (int) $db->query('SELECT COUNT(*) FROM readings')->fetchColumn(), 'nižší stav se neuloží');
         $this->submit($host, '/admin/parcely', [], '/admin/parcely/predepsat');
         $this->assertEqualsWithDelta(300 * 6.5 + 5 * 68, (float) $db->query('SELECT prescribed FROM unit_accounts')->fetchColumn(), 0.01);
-        $this->assertNoHouseWords($host, ['/admin', '/admin/parcely', '/admin/clenove', '/admin/schuze']);
+        $this->assertNoHouseWords($host, ['/admin', '/admin/parcely', '/admin/clenove', '/admin/schuze', '/admin/aktuality', '/admin/dokumenty']);
 
         $this->submit($host, '/admin/kontakty/novy', ['grp' => 'vybor', 'role' => 'předseda', 'name' => 'Alex Ukázka', 'phone' => '', 'email' => '', 'note' => '', 'sort' => '1']);
         $this->assertStringContainsString('Alex Ukázka', $this->request($host, '/kontakty')[2]);

@@ -238,7 +238,7 @@ final class I18nHospShromTest extends TestCase
         }
         $this->assertSame($html, translate_html($html, 'cs'));
         $none = translate_html(self::render('ext/shromazdeni/resident_list', ['upcoming' => [], 'past' => []]), 'en');
-        $this->assertStringContainsString('No meeting is currently convened.', $none);
+        $this->assertStringContainsString('The invitation and agenda, attendance confirmation', $none);
         $this->assertSame([], self::czechLeft($none));
     }
 

@@ -32,7 +32,7 @@ final class NahledOdkazuAPoleTest extends TestCase
         $meta = page_meta_html(demo_share_meta(demo_seo('')));
         $this->assertStringContainsString('<meta property="og:image" content="' . platform_url('/assets/nahled-odkazu.jpg') . '">', $meta);
         $this->assertStringContainsString('Ukázkový web', $meta);
-        $this->assertStringContainsString('($demoSeo ? demo_share_meta($demoSeo) : [])', self::file('app/views/layout.php'), 'web skutečného domu obrázek služby nedostane');
+        $this->assertStringContainsString('$demoSeo && !isset($GLOBALS[\'PAGE_META\'][\'og:image\']) ? page_meta_html(demo_share_meta($demoSeo))', self::file('app/views/layout.php'), 'web skutečného domu obrázek služby nedostane');
     }
 
     /** Veřejný ceník: tři hlavní body a tlačítko; celý výčet zůstává na stránce. V administraci se nic neskrývá. */

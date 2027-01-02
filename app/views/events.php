@@ -1,7 +1,8 @@
+<?php $none = !$upcoming && !$past; ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Termíny</h1>
-    <p class="lead">Shromáždění, odečty, revize a další akce v domě. Každý termín si můžete uložit do svého kalendáře.</p></header>
-  <?php if (!$upcoming): ?><p class="empty">Žádný termín teď není naplánován.</p><?php endif ?>
+    <?php if (!$none): ?><p class="lead">Shromáždění, odečty, revize a další akce v domě. Každý termín si můžete uložit do svého kalendáře.</p><?php endif ?></header>
+  <?php if ($none): ?><?= empty_state(['icon' => 'calendar', 'title' => 'Tady najdete termíny', 'text' => 'Schůze, brigády a další akce. Každou si jedním klepnutím uložíte do svého kalendáře.', 'rows' => ['Za týden', 'Za měsíc', 'Proběhlo'], 'href' => obor() === '' ? '/admin/terminy/novy' : '/admin/schuze/nova', 'label' => 'Přidat první termín']) ?><?php elseif (!$upcoming): ?><p class="empty">Žádný termín teď není naplánován.</p><?php endif ?>
   <div class="ticket-list">
     <?php foreach ($upcoming as $ev): $t = strtotime($ev['event_date']); ?>
     <article class="ticket event-row">
@@ -20,6 +21,7 @@
     </article>
     <?php endforeach ?>
   </div>
+  <?php if (!$none): ?>
   <div class="card card-soft cal-feed">
     <h2>Odebírat všechny termíny</h2>
     <p>Přidejte si kalendář domu do telefonu nebo počítače jednou a nové termíny se v něm budou objevovat samy.</p>
@@ -30,6 +32,7 @@
         <a class="btn btn-small btn-ghost" href="<?= e(outlook_subscribe_url($feed, 'outlook.live.com')) ?>" target="_blank" rel="noopener noreferrer">Outlook – osobní účet (outlook.com, hotmail)</a></details></p>
     <p class="hint">Nebo v kalendářové aplikaci zvolte „přidat kalendář z adresy“ (v Outlooku: Přidat kalendář → Přihlásit se k odběru z webu) a vložte: <code translate="no"><?= e($feed) ?></code><br>Adresu nesdílejte mimo dům – kdo ji zná, vidí termíny bez přihlášení.</p>
   </div>
+  <?php endif ?>
   <?php if ($past): ?>
   <h2>Proběhlé termíny</h2>
   <ul class="thread-list"><?php foreach ($past as $ev): ?><li><a href="<?= url('/terminy/' . $ev['id']) ?>"><span class="thread-title"><?= e($ev['title']) ?></span><span class="thread-meta"><?= cz_date($ev['event_date'], true) ?><?= $ev['place'] ? ' · ' . e($ev['place']) : '' ?></span></a></li><?php endforeach ?></ul>

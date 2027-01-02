@@ -1,8 +1,9 @@
 <?php $tabs = ['open' => 'K vyřízení', 'done' => 'Vyřešeno', 'rejected' => 'Nebudeme řešit', 'auto' => 'Chyby webu', 'all' => 'Vše']; $openN = array_sum(array_map(fn($k) => (int) ($counts[$k] ?? 0), REPORT_OPEN)); ?>
+<?php $none = !array_sum($counts); ?>
 <div class="wrap page">
   <header class="page-head"><h1>Hlášení</h1><p class="lead">Problémy a nápady, které poslali uživatelé tlačítkem Nahlásit, a chyby, které web zachytil sám. Nových: <?= (int) ($counts['new'] ?? 0) ?>, k vyřízení celkem: <?= $openN ?>.<?php if (reports_central()): ?> <a href="<?= url('/pristup-ai') ?>">Přístup pro AI (MCP)<?= pset('mcp_token_hash') !== '' ? ' – zapnuto' : '' ?></a><?php endif ?></p></header>
-  <p class="chips"><?php foreach ($tabs as $k => $label): ?><a class="chip<?= $filter === $k ? ' is-active' : '' ?>" href="<?= url($base) ?>?stav=<?= $k ?>"<?= $filter === $k ? ' aria-current="true"' : '' ?>><?= e($label) ?></a> <?php endforeach ?></p>
-  <?php if (!$rows): ?><p class="empty">V tomto výběru nejsou žádná hlášení.</p><?php else: ?>
+  <?php if (!$none): ?><p class="chips"><?php foreach ($tabs as $k => $label): ?><a class="chip<?= $filter === $k ? ' is-active' : '' ?>" href="<?= url($base) ?>?stav=<?= $k ?>"<?= $filter === $k ? ' aria-current="true"' : '' ?>><?= e($label) ?></a> <?php endforeach ?></p><?php endif ?>
+  <?php if ($none): ?><?= empty_state(['icon' => 'flag', 'title' => 'Tady budou hlášení o webu', 'text' => 'Když někdo narazí na chybu nebo má nápad, pošle ho tlačítkem Nahlásit. Odpověď dostane tady.', 'rows' => ['Nové', 'Řešíme', 'Vyřešeno']]) ?><?php elseif (!$rows): ?><p class="empty">V tomto výběru nejsou žádná hlášení.</p><?php else: ?>
   <table class="table">
     <thead><tr><th>Č.</th><th>Druh</th><th>Hlášení</th><th>Kdo</th><th>Stránka</th><th>Přijato</th><th>Stav</th></tr></thead>
     <tbody><?php foreach ($rows as $r): $path = (string) parse_url($r['url'], PHP_URL_PATH); ?>

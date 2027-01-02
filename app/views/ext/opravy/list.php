@@ -1,9 +1,10 @@
 <?php /* Opravy a pojistné události – přehled. $rows, $f (filtr), $years, $totals (součty výběru), $yearTotals (součty celého roku nebo null). */
-$filtered = $f['stav'] !== '' || $f['pojistne'] || $f['q'] !== ''; ?>
+$filtered = $f['stav'] !== '' || $f['pojistne'] || $f['q'] !== ''; $none = $none ?? false; ?>
 <div class="wrap page">
   <header class="page-head row"><h1>Opravy a pojistné události</h1>
     <span class="actions"><a class="btn" href="<?= url('/admin/opravy/nova') ?>">+ Nová oprava</a></span></header>
-  <p class="lead">Opravy od poptávky přes objednávku po předání, s cenou, dodavatelem, dotčenými jednotkami a přílohami. Opravu založíte i přímo u závady tlačítkem „Založit opravu“. Pokud škodu hradí pojišťovna, označte opravu jako pojistnou událost.</p>
+  <?php if (!$none): ?><p class="lead">Opravy od poptávky přes objednávku po předání, s cenou, dodavatelem, dotčenými jednotkami a přílohami. Opravu založíte i přímo u závady tlačítkem „Založit opravu“. Pokud škodu hradí pojišťovna, označte opravu jako pojistnou událost.</p><?php endif ?>
+  <?php if (!$none): ?>
   <form method="get" action="<?= url('/admin/opravy') ?>" class="form opr-filter" role="search">
     <div class="form-row">
       <label>Rok <select name="rok"><option value="0"<?= !$f['rok'] ? ' selected' : '' ?>>Všechny roky</option><?php foreach ($years as $y): ?><option value="<?= $y ?>"<?= $f['rok'] === $y ? ' selected' : '' ?>><?= $y ?></option><?php endforeach ?></select></label>
@@ -21,7 +22,8 @@ $filtered = $f['stav'] !== '' || $f['pojistne'] || $f['q'] !== ''; ?>
     <div class="dash-tile"><span class="dash-num"><?= modf_money($t['net']) ?></span><span class="dash-label">čistý náklad domu</span><span class="dash-sub">náklady minus plnění</span></div>
   </div>
   <?php if ($yearTotals && $filtered): ?><p class="hint">Součty nahoře jsou za celý rok <?= $f['rok'] ?>; vybrané opravy níže stojí <?= modf_money($totals['cost']) ?> (<?= $totals['count'] ?>).</p><?php endif ?>
-  <?php if (!$rows): ?><p class="empty"><?= $filtered || $f['rok'] ? 'V tomto výběru žádná oprava není.' : 'Zatím tu žádná oprava není. Založte ji tlačítkem nahoře, nebo u závady.' ?></p><?php else: ?>
+  <?php endif ?>
+  <?php if ($none): ?><?= empty_state(['icon' => 'wrench', 'title' => 'Tady budou opravy domu', 'text' => 'Od první poptávky po předání na jednom místě: cena, dodavatel, přílohy i plnění pojišťovny.', 'rows' => ['Poptávka', 'Objednáno', 'Hotovo'], 'href' => '/admin/opravy/nova', 'label' => 'Zapsat první opravu', 'wait' => 'Opravy zapisuje výbor.']) ?><?php elseif (!$rows): ?><p class="empty">V tomto výběru žádná oprava není.</p><?php else: ?>
   <table class="table">
     <thead><tr><th>Oprava</th><th>Stav</th><th>Dodavatel</th><th>Jednotky</th><th>Odhad</th><th>Cena</th><th>Pojistná událost</th></tr></thead>
     <tbody>

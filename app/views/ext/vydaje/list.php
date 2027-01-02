@@ -1,12 +1,15 @@
 <?php /* Faktury a výdaje – přehled. $rows, $f, $years, $year, $summary = vyd_summary(), $pending, $late, $canApprove. */
-$filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
+$filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; $none = $none ?? false; ?>
 <div class="wrap page">
   <header class="page-head row"><h1>Faktury a výdaje</h1> <?= help_link('kontrola-dodavatelu', 'Kontrola dodavatelů') ?>
-    <span class="actions"><a class="btn" href="<?= url('/admin/vydaje/nova') ?>">+ Zapsat fakturu</a><a class="btn btn-ghost" href="<?= url('/admin/vydaje/export?rok=' . $year) ?>">Export pro účetní (CSV, <?= $year ?>)</a></span></header>
+    <span class="actions"><a class="btn" href="<?= url('/admin/vydaje/nova') ?>">+ Zapsat fakturu</a><?php if (!$none): ?><a class="btn btn-ghost" href="<?= url('/admin/vydaje/export?rok=' . $year) ?>">Export pro účetní (CSV, <?= $year ?>)</a><?php endif ?></span></header>
+  <?php if (!$none): ?>
   <p class="lead">Evidence přijatých faktur pro domy, které nemají účetní: kdo, kolik, za co a do kdy. Faktury lze nechat schválit výborem a správcům webu přijde upozornění, když se blíží splatnost.</p>
   <p class="hint">Faktury web zařadí i do <a href="<?= url('/admin/vydaje/denik') ?>">Účetního deníku</a>, který předáte účetní. Do exportu předpisů a plateb vlastníků ani do konta bytu z POHODY nejdou. Částky se ukládají tak, jak jsou na faktuře; DPH web nepočítá.</p>
+  <?php endif ?>
   <?php if ($pending || $late): ?><p class="flash flash-info vyd-alert"><?php if ($pending): ?><a href="<?= url('/admin/vydaje?rok=0&stav=pending') ?>"><?= $pending ?> <?= $pending === 1 ? 'faktura čeká' : ($pending < 5 ? 'faktury čekají' : 'faktur čeká') ?> na schválení</a><?= $canApprove ? '' : ' (schvaluje člen výboru)' ?><?php endif ?><?= $pending && $late ? ' · ' : '' ?><?php if ($late): ?><a href="<?= url('/admin/vydaje?rok=0&stav=late') ?>"><?= $late ?> po splatnosti</a><?php endif ?></p><?php endif ?>
 
+  <?php if (!$none): ?>
   <section class="card" aria-labelledby="vyd-sum-h">
     <h2 id="vyd-sum-h">Náklady za rok <?= $year ?></h2>
     <div class="dash-tiles">
@@ -29,6 +32,7 @@ $filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
     </div>
     <div class="actions"><button class="btn btn-small" type="submit">Zobrazit</button><?php if ($filtered || $f['rok'] !== (int) date('Y')): ?> <a href="<?= url('/admin/vydaje') ?>">Zrušit filtr</a><?php endif ?></div>
   </form>
+  <?php endif ?>
   <?php $fioOn = function_exists('fio_ready') && array_filter(fio_accounts(true), fn($a) => $a['number'] !== ''); $fioPayable = $fioOn ? array_filter($rows, fn($v) => fio_payable($v) === null) : []; ?>
   <?php if ($fioPayable): $fioAll = array_values(array_filter(fio_accounts(true), fn($a) => $a['number'] !== '')); ?>
   <form method="post" action="<?= url('/admin/vydaje/do-banky') ?>" id="pay-bulk" class="card form vyd-bulk"><?= csrf_field() ?>
@@ -37,7 +41,7 @@ $filtered = $f['kategorie'] !== '' || $f['stav'] !== ''; ?>
       <div class="actions"><?php if (fio_pay_accounts()): ?><button class="btn" name="do" value="send" type="submit">Poslat vybrané do Fio k podpisu</button><?php endif ?><button class="btn btn-ghost" name="do" value="file" type="submit">Stáhnout soubor příkazů (XML)</button></div></div>
   </form>
   <?php endif ?>
-  <?php if (!$rows): ?><p class="empty"><?= $filtered ? 'V tomto výběru žádná faktura není.' : 'Zatím tu žádná faktura není. Zapište první tlačítkem „Zapsat fakturu“.' ?></p><?php else: ?>
+  <?php if ($none): ?><?= empty_state(['icon' => 'wallet', 'title' => 'Tady budou faktury domu', 'text' => 'Kdo, kolik, za co a do kdy. Web připomene splatnost a fakturu může nechat schválit výborem.', 'rows' => ['Ke schválení', 'Nezaplaceno', 'Zaplaceno'], 'href' => '/admin/vydaje/nova', 'label' => 'Zapsat první fakturu', 'wait' => 'Faktury zapisuje výbor.']) ?><?php elseif (!$rows): ?><p class="empty">V tomto výběru žádná faktura není.</p><?php else: ?>
   <table class="table" data-no-filters>
     <thead><tr><th>Dodavatel</th><th>Kategorie</th><th>Vystaveno</th><th>Splatnost</th><th>Částka</th><th>Stav</th><th></th></tr></thead>
     <tbody>
