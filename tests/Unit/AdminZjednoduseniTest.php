@@ -58,7 +58,7 @@ final class AdminZjednoduseniTest extends TestCase
 
     public function testRowDeleteIsDangerActionBehindMenu(): void
     {
-        $html = row_delete('/admin/kontakty/5/smazat', 'Opravdu smazat kontakt „<b>Jana</b>“?', '<b>Jana</b>');
+        $html = row_delete('/admin/kontakty/5/smazat', 'Opravdu smazat kontakt „<b>Jana</b>“?', '<b>Jana</b>', 'Smazat kontakt');
         $this->assertStringStartsWith('<details class="row-more" data-row-more>', $html);
         $this->assertStringContainsString('<form method="post" action="' . url('/admin/kontakty/5/smazat') . '" data-confirm="Opravdu smazat kontakt „&lt;b&gt;Jana&lt;/b&gt;“?">', $html, 'potvrzení zůstává, escapované');
         $this->assertStringContainsString('name="_csrf"', $html);
