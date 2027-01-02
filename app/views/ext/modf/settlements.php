@@ -2,9 +2,9 @@
 $today = date('Y-m-d'); ?>
 <div class="wrap page">
   <header class="page-head"><h1>Vyúčtování služeb</h1>
-    <p class="lead">Vyúčtování jednotek na webu: vlastníci ho dostanou e-mailem, potvrdí převzetí a mohou podat námitku. Web hlídá lhůty podle zákona č.&nbsp;67/2013&nbsp;Sb.: doručení do 4 měsíců od konce období, námitky do 30 dnů od doručení a jejich vyřízení do 30 dnů.</p>
+    <?php if ($rows): ?><p class="lead">Vyúčtování jednotek na webu: vlastníci ho dostanou e-mailem, potvrdí převzetí a mohou podat námitku. Web hlídá lhůty podle zákona č.&nbsp;67/2013&nbsp;Sb.: doručení do 4 měsíců od konce období, námitky do 30 dnů od doručení a jejich vyřízení do 30 dnů.</p><?php endif ?>
     <?= function_exists('help_link') ? help_link('vyuctovani-sluzeb') : '' ?></header>
-  <?php if (!$rows): ?><p class="empty">Zatím tu žádné vyúčtování není.</p><?php else: ?>
+  <?php if (!$rows): ?><?= empty_state(['icon' => 'doc', 'title' => 'Tady budou vyúčtování služeb', 'text' => 'Každý vlastník dostane své vyúčtování e-mailem a potvrdí, že ho převzal. Zákonné lhůty hlídá web.', 'rows' => ['Připravuje se', 'Doručeno', 'Doručeno'], 'href' => '/admin/vyuctovani#nove-vyuctovani', 'label' => 'Založit první vyúčtování', 'wait' => 'Vyúčtování zakládá výbor.']) ?><?php else: ?>
   <table class="table">
     <thead><tr><th>Vyúčtování</th><th>Období</th><th>Doručení</th><th>Jednotky</th><th>Potvrzeno</th><th>Námitky</th></tr></thead>
     <tbody>

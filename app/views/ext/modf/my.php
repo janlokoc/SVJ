@@ -2,8 +2,8 @@
 $today = date('Y-m-d'); ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Moje vyúčtování</h1>
-    <p class="lead">Vyúčtování služeb Vašich jednotek. Po přečtení prosím potvrďte převzetí. Nesouhlasíte-li s ním, můžete do 30 dnů od doručení podat námitku – výbor ji musí vyřídit do 30 dnů.</p></header>
-  <?php if (!$items): ?><p class="empty"><?= (user()['kind'] ?? '') === 'owner' ? 'Zatím pro Vaše jednotky žádné vyúčtování není.' : 'Vyúčtování služeb dostávají vlastníci jednotek.' ?></p><?php endif ?>
+    <?php if ($items): ?><p class="lead">Vyúčtování služeb Vašich jednotek. Po přečtení prosím potvrďte převzetí. Nesouhlasíte-li s ním, můžete do 30 dnů od doručení podat námitku – výbor ji musí vyřídit do 30 dnů.</p><?php endif ?></header>
+  <?php if (!$items && (user()['kind'] ?? '') === 'owner'): ?><?= empty_state(['icon' => 'doc', 'title' => 'Tady najdete svá vyúčtování', 'text' => 'Až výbor vyúčtování zveřejní, přijde Vám e-mail. Tady si ho otevřete, potvrdíte převzetí nebo podáte námitku.', 'rows' => ['K potvrzení', 'Potvrzeno', 'Potvrzeno']]) ?><?php elseif (!$items): ?><p class="empty">Vyúčtování služeb dostávají vlastníci jednotek.</p><?php endif ?>
   <?php foreach ($items as $it): $obs = $objections[(int) $it['id']] ?? []; $until = modf_objection_deadline($it['delivered_on']); $open = modf_objection_open($it); ?>
     <article class="card modf-my" id="v<?= (int) $it['id'] ?>">
       <h2><?= e($it['title']) ?> <small class="muted">· jednotka <?= e(unit_name($it)) ?></small></h2>

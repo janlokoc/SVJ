@@ -3,10 +3,10 @@ $m = fn($v) => (float) $v > 0 ? ledger_money((float) $v) : '–';
 $t = $book['total']; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Kniha pohledávek</h1>
-    <p class="lead">Kolik která jednotka dluží podle účetnictví, kolik z toho je po splatnosti a jak dlouho. Řazeno od největšího dluhu po splatnosti.</p></header>
+    <?php if ($book['rows']): ?><p class="lead">Kolik která jednotka dluží podle účetnictví, kolik z toho je po splatnosti a jak dlouho. Řazeno od největšího dluhu po splatnosti.</p><?php endif ?></header>
   <p class="no-print"><a href="<?= url('/admin/platby') ?>">← Platby na jednotku</a></p>
   <?php if (!$book['rows']): ?>
-  <p class="empty">Z účetnictví zatím nejsou žádné doklady. Nahrajte je na stránce <a href="<?= url('/admin/ucetnictvi#tabulka') ?>">Účetnictví – export a import</a> – tabulkou z účetnictví správce nebo exportem z POHODY.</p>
+  <?= empty_state(['icon' => 'wallet', 'title' => 'Tady uvidíte, kdo domu dluží', 'text' => 'Kolik která jednotka dluží a jak dlouho. Čísla web vezme z účetnictví domu.', 'rows' => ['Po splatnosti', 'Zbývá uhradit', 'Uhrazeno'], 'href' => '/admin/ucetnictvi#tabulka', 'label' => 'Nahrát doklady z účetnictví', 'plus' => false, 'wait' => 'Doklady nahrává výbor nebo účetní.']) ?>
   <?php else: ?>
   <div class="stat-grid kniha-sum">
     <div class="stat"><span class="stat-num"><?= ledger_money($t['open']) ?></span> Zbývá uhradit <small>jednotek s doklady: <?= (int) $t['units'] ?></small></div>

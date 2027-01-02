@@ -13,7 +13,7 @@ declare(strict_types=1);
  */
 return [
     ['version' => '2027.01.02.4', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Prázdná stránka poradí, čím začít', 'image' => ['novinky/prazdna-stranka.jpg', 'Revize a údržba v novém domě: k čemu stránka je, tlačítko Vybrat revize pro Váš dům a příklad seznamu.'], 'items' => [
-        ['new', 'Stránky, na kterých zatím nic nemáte, řeknou, k čemu jsou, ukážou příklad a nabídnou první krok. Začali jsme aktualitami, dokumenty, jednotkami, revizemi, dodavateli, klíči, odečty, závadami a hlasováním.'],
+        ['new', 'Stránky, na kterých zatím nic nemáte, řeknou, k čemu jsou, ukážou příklad a nabídnou první krok. Platí to v administraci i na stránkách pro obyvatele, na počítači i na telefonu.'],
         ['new', 'Byty v novém domě načtete z katastru a revize vyberete z katalogu rovnou z prázdné stránky.'],
     ]],
     ['version' => '2027.01.02.3', 'date' => '2027-01-02', 'pending' => true, 'title' => 'Dopisy poštou pro vlastníky bez e-mailu', 'image' => ['help/dopisy-2-souhrn.jpg', 'Souhrn před odesláním: adresy na obálkách, druh dopisu a celková cena.'], 'items' => [

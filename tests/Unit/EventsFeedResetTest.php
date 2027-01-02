@@ -12,7 +12,7 @@ final class EventsFeedResetTest extends TestCase
     {
         $v = (string) file_get_contents(dirname(__DIR__, 2) . '/app/views/admin/events.php');
         $this->assertStringContainsString('<details class="cal-feed">', $v);
-        $this->assertGreaterThan(strpos($v, 'Žádný termín'), strpos($v, 'cal-feed'), 'až pod seznamem termínů');
+        $this->assertGreaterThan(strpos($v, 'Tady budou termíny v domě'), strpos($v, 'cal-feed'), 'až pod seznamem termínů');
         $this->assertStringNotContainsString('můžete ji vyměnit: <button', $v);
     }
 }

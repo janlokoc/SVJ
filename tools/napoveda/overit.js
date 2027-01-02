@@ -2717,7 +2717,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       await admin.click('.admin-menu a[href$="/admin/plan-oprav"]');
       check(admin.url().endsWith('/admin/plan-oprav') && (await admin.locator('.admin-crumbs').innerText()).replace(/\s+/g, ' ').includes('Technická správa › Plán oprav a fond'), 'Technická správa → Plán oprav a fond, drobečky: ' + admin.url());
       step('Plán oprav a fond je v menu Technická správa, hned pod Revizemi a údržbou.');
-      check((await flash(admin)).includes('Začněte nastavením fondu'), 'výzva k nastavení fondu');
+      check((await text(admin, '.empty-state')).includes('Nastavit fond oprav'), 'prázdná stránka vede na nastavení fondu');
       const fund = async (monthly, mode = 'shares', publish = false) => {
         await admin.fill('#fond [name=balance]', '650000'); await admin.fill('#fond [name=balance_date]', `${Y}-10-31`); await admin.check(`#fond [name=mode][value=${mode}]`);
         await admin.fill('#fond [name=monthly]', String(monthly)); await admin.selectOption('#fond [name=years]', '15'); await admin.fill('#fond [name=inflation]', '3');

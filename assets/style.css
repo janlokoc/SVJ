@@ -65,7 +65,7 @@ code { font: 600 1.05em ui-monospace, "Cascadia Mono", Menlo, monospace; backgro
 main .empty-state h2 { font-size: 1.5rem; line-height: 1.2; margin: 0; }
 .empty-text { max-width: 46ch; color: var(--muted); text-wrap: pretty; }
 .empty-state :is(.empty-new, .empty-go, .empty-wait) { margin-top: 16px; }
-.empty-state .btn { min-height: 44px; }
+.page .empty-state .btn { min-height: 44px; }
 .empty-sample { display: grid; gap: 8px; width: 100%; margin-top: 24px; color: var(--muted); font-size: .9rem; text-align: left; }
 .empty-sample p { margin: 0; }
 .empty-row { display: grid; grid-template-columns: auto minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px; border: 1px dashed color-mix(in srgb, var(--muted) 55%, transparent); border-radius: var(--radius); }

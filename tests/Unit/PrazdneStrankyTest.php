@@ -8,6 +8,15 @@ use Tests\TestCase;
 /** Stránka, na které ještě nic není (app/prazdno_lib.php): co tu bude, příklad a jediný první krok; bez hledání, filtrů a prázdné tabulky. */
 final class PrazdneStrankyTest extends TestCase
 {
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        if (!function_exists('help_link')) {   // odkaz do nápovědy v hlavičkách stránek
+            $route = function (): void {};
+            require_once dirname(__DIR__, 2) . '/app/routes_help.php';
+        }
+    }
+
     protected function tearDown(): void
     {
         unset($_SESSION['uid'], $_SESSION['pv'], $GLOBALS['PLAN_READONLY']);
@@ -19,8 +28,12 @@ final class PrazdneStrankyTest extends TestCase
     {
         extract($data);
         ob_start();
-        require dirname(__DIR__, 2) . '/app/views/' . $view . '.php';
-        return (string) ob_get_clean();
+        try {
+            require dirname(__DIR__, 2) . '/app/views/' . $view . '.php';
+            return (string) ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
     }
 
     /** @return array<string, array{string, array<string, mixed>, string}> šablona, data prázdného domu, první krok */
@@ -30,6 +43,20 @@ final class PrazdneStrankyTest extends TestCase
         $out = ['aktuality' => ['admin/posts', ['posts' => []], '/admin/aktuality/nova'], 'hlasování' => ['admin/polls', ['polls' => []], '/admin/hlasovani/nove'],
             'dokumenty' => ['admin/documents', ['docs' => [], 'cat' => ''], '/admin/dokumenty/novy'], 'jednotky' => ['admin/units', ['units' => [], 'people' => []], '/admin/jednotky/import'],
             'závady' => ['admin/tickets', ['tickets' => [], 'counts' => $none, 'filter' => 'otevrene', 'files' => [], 'log' => [], 'admins' => [], 'suppliers' => []], '/zavady?zpet=admin']];
+        $sum = ['count' => 0, 'cost' => 0, 'estimate_open' => 0, 'payout' => 0, 'claims' => 0, 'deductible' => 0, 'net' => 0];
+        $out += ['ankety' => ['admin/surveys', ['surveys' => []], '/admin/ankety/nova'], 'termíny' => ['admin/events', ['events' => [], 'assemblies' => 0], '/admin/terminy/novy'],
+            'prostory' => ['admin/spaces', ['resources' => [], 'byResource' => []], '/admin/prostory/novy'], 'e-maily' => ['admin/mailings', ['mailings' => []], '/admin/zpravy/nova'],
+            'práce dodavatelů' => ['ext/cinnosti/admin', ['tasks' => [], 'grid' => [], 'suppliers' => [], 'pins' => []], '/admin/cinnosti/nova'],
+            'shromáždění' => ['ext/shromazdeni/admin_list', ['upcoming' => [], 'past' => []], '/admin/shromazdeni/svolat'],
+            'smlouvy' => ['ext/modf/contracts', ['rows' => [], 'kind' => '', 'feed' => ''], '/admin/smlouvy/nova'],
+            'úkoly' => ['ext/ukoly/list', ['tasks' => [], 'counts' => $none, 'filter' => 'otevrene', 'ro' => false, 'proposals' => 0], '/admin/ukoly/novy'],
+            'opravy' => ['ext/opravy/list', ['rows' => [], 'f' => ['rok' => 2027, 'stav' => '', 'pojistne' => false, 'q' => ''], 'years' => [2027], 'totals' => $sum, 'yearTotals' => $sum, 'none' => true], '/admin/opravy/nova'],
+            'faktury' => ['ext/vydaje/list', ['rows' => [], 'f' => ['rok' => 2027, 'kategorie' => '', 'stav' => ''], 'years' => [2027], 'year' => 2027, 'summary' => [], 'pending' => 0, 'late' => 0, 'canApprove' => true, 'none' => true], '/admin/vydaje/nova'],
+            'brigády' => ['ext/brigady/admin', ['upcoming' => [], 'past' => [], 'others' => []], '/admin/brigady/nova'],
+            'adresy' => ['ext/adresy/list', ['o' => ['rows' => [], 'missing' => 0, 'people' => 0, 'lost' => []], 'ask' => 0, 'errors' => [], 'open' => '', 'in' => []], '/admin/jednotky/import'],
+            'nálezy' => ['ext/revize/findings', ['rows' => [], 'filter' => 'open', 'counts' => ['open' => 0, 'overdue' => 0], 'none' => true], '/admin/revize'],
+            'naplánované' => ['ext/komunikace/scheduled', ['waiting' => [], 'done' => []], '/admin/zpravy/nova'],
+            'pohledávky' => ['ext/ledger/kniha_house', ['book' => ['rows' => [], 'total' => []]], '/admin/ucetnictvi#tabulka']];
         foreach (['revize' => '/admin/revize/katalog', 'klice' => '/admin/klice/novy', 'dodavatele' => '/admin/dodavatele/novy', 'odecty' => '/admin/odecty/dalkove'] as $slug => $first) {
             $out[$slug] = ['admin/crud_list', ['slug' => $slug, 'rows' => []], $first];
         }
@@ -85,19 +112,49 @@ final class PrazdneStrankyTest extends TestCase
         $this->assertFalse(empty_can_add('/admin/aktuality/nova'));
     }
 
+    /** Stránky, kam záznamy přicházejí od lidí: výbor čeká, tlačítko nemá. */
+    public function testPagesFilledByOthersHaveNoStep(): void
+    {
+        $this->loginAs('admin');
+        foreach ([['ext/zadosti/admin', ['rows' => [], 'f' => 'cekaji', 'pending' => 0, 'enabled' => true, 'none' => true]], ['reports/admin_list', ['rows' => [], 'filter' => 'open', 'counts' => [], 'base' => '/admin/hlaseni']],
+            ['ext/listing/admin', ['rows' => [], 'reports' => [], 'penb' => ['valid' => true, 'class' => 'C']]]] as [$view, $data]) {
+            $html = $this->view($view, $data);
+            $this->assertStringContainsString('class="empty-state"', $html, $view);
+            $this->assertDoesNotMatchRegularExpression('~class="empty-(new|go|plus)"~', $html, $view);
+            $this->assertStringNotContainsString('class="chips"', $html, $view);
+        }
+    }
+
+    /** Obyvatel smí začít sám jen tam, kde jde o jeho věc: inzerát a zpráva k bytu. */
+    public function testResidentOwnFirstStep(): void
+    {
+        $this->loginAs('resident');
+        $ad = fn(bool $can) => $this->view('ext/listing/list', ['rows' => [], 'covers' => [], 'canCreate' => $can, 'mine' => []]);
+        $this->assertStringContainsString('Podat první inzerát', $ad(true));
+        $this->assertStringNotContainsString('Podat první inzerát', $ad(false));
+        $flat = fn(int $other) => $this->view('ext/unitcase/list', ['units' => [1 => ['name' => '101', 'other' => $other]], 'cases' => [], 'side' => 'tenant']);
+        $this->assertSame(1, substr_count($flat(1), '/byt/novy'), 'jediné tlačítko');
+        $this->assertStringNotContainsString('/byt/novy', $flat(0));
+    }
+
     public function testResidentPages(): void
     {
-        $pages = [['posts', ['posts' => []]], ['polls', ['polls' => []]], ['documents', ['groups' => [], 'cat' => '', 'search' => '', 'hidden' => 0]]];
+        $pages = [['posts', ['posts' => []]], ['polls', ['polls' => []]], ['documents', ['groups' => [], 'cat' => '', 'search' => '', 'hidden' => 0]], ['surveys', ['surveys' => []]],
+            ['events', ['upcoming' => [], 'past' => [], 'feed' => 'https://dum.example/kalendar.ics']], ['reservations', ['resources' => [], 'rows' => [], 'errors' => []]], ['ext/galerie/list', ['albums' => []]],
+            ['ext/cinnosti/residents', ['rows' => []]], ['ext/shromazdeni/resident_list', ['upcoming' => [], 'past' => []]], ['ext/revizedomu/page', ['rows' => []], 0],
+            ['payments', ['rows' => [], 'hasUnits' => true, 'showState' => true], 0], ['forum', ['threads' => [], 'blocked' => [], 'reported' => []], 0], ['ext/opravy/dum', ['list' => []], 0],
+            ['ext/listing/list', ['rows' => [], 'covers' => [], 'canCreate' => true, 'mine' => []], 0], ['ext/unitcase/list', ['units' => [1 => ['name' => '101', 'other' => 1]], 'cases' => [], 'side' => 'owner'], 0]];
         foreach ([['resident', 0], ['admin', 1]] as [$role, $steps]) {
             $this->loginAs($role);
-            foreach ($pages as [$view, $data]) {
+            foreach ($pages as $page) {
+                [$view, $data] = $page;
                 $html = $this->view($view, $data);
                 $this->assertStringContainsString('class="empty-state"', $html, $view);
-                $this->assertSame($steps, substr_count($html, 'class="empty-new"'), "$role · $view");
+                $this->assertSame($page[2] ?? $steps, substr_count($html, 'class="empty-new"'), "$role · $view");
                 $this->assertStringNotContainsString('class="chips"', $html);
                 $this->assertStringNotContainsString('type="search"', $html);
                 foreach (['en', 'sk', 'uk', 'vi'] as $lang) {
-                    preg_match_all('/>([^<>]*\p{L}{2}[^<>]*)</u', substr($html, (int) strpos($html, '<section class="empty-state"')), $m);
+                    preg_match_all('/>([^<>]*\p{L}{2}[^<>]*)</u', (string) strstr((string) strstr($html, '<section class="empty-state"'), '</section>', true) . '<', $m);
                     foreach (array_map('trim', $m[1]) as $text) {
                         $this->assertArrayHasKey($text, lang_dictionary($lang), "$lang: $text");
                     }

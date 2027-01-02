@@ -1,9 +1,9 @@
 <?php /* Seznam členů (ukázka i skutečný web). $kind, $o, $members, $live */ $accounts = $live ? obor_member_accounts() : []; $total = array_sum(array_column($members, 'votes')); $ha = fn(float $v) => str_replace('.', ',', (string) round($v, 2)); ?>
 <div class="wrap page">
   <header class="page-head"><h1>Seznam členů</h1>
-    <p class="lead"><?= $kind === 'honebni' ? 'Hlasy web počítá z výměry: jeden za každý i započatý hektar (§ 22 odst. 3 zákona o myslivosti).' : 'Každý člen má jeden hlas (§ 252 odst. 1 občanského zákoníku).' ?></p></header>
-  <?php if ($live): ?><div class="actions"><a class="btn" href="<?= url('/admin/clenove/novy') ?>">Přidat člena</a><a class="btn btn-ghost" href="<?= url('/admin/clenove/vlozit') ?>">Vložit celý seznam</a></div><?php endif ?>
-  <?php if (!$members): ?><p class="empty">Seznam je zatím prázdný.</p><?php else: ?>
+    <?php if ($members): ?><p class="lead"><?= $kind === 'honebni' ? 'Hlasy web počítá z výměry: jeden za každý i započatý hektar (§ 22 odst. 3 zákona o myslivosti).' : 'Každý člen má jeden hlas (§ 252 odst. 1 občanského zákoníku).' ?></p><?php endif ?></header>
+  <?php if ($live && $members): ?><div class="actions"><a class="btn" href="<?= url('/admin/clenove/novy') ?>">Přidat člena</a><a class="btn btn-ghost" href="<?= url('/admin/clenove/vlozit') ?>">Vložit celý seznam</a></div><?php endif ?>
+  <?php if (!$members): ?><?= empty_state(['icon' => 'user', 'title' => 'Tady bude seznam členů', 'text' => 'Hlasy, účast na schůzích i pozvánky web počítá podle něj. Stačí vložit seznam, který už máte v tabulce.', 'rows' => ['Má účet', 'Pozvaný', 'Bez účtu'], 'href' => '/admin/clenove/vlozit', 'label' => 'Vložit seznam členů', 'plus' => false, 'wait' => 'Členy zapisuje vedení.', 'more' => empty_can_add('/admin/clenove/novy') ? '<a class="btn btn-ghost" href="' . url('/admin/clenove/novy') . '">Přidat jednoho člena</a>' : '']) ?><?php else: ?>
   <table class="table">
     <thead><tr><th>Č.</th><th>Člen</th><th>Adresa</th><?php if ($kind === 'honebni'): ?><th>Výměra</th><th>Hlasy</th><th>Podíl hlasů</th><?php elseif ($kind === 'zahradky'): ?><th>Parcela</th><?php endif ?><?php if ($live): ?><th>Účet na webu</th><?php endif ?></tr></thead>
     <tbody><?php foreach ($members as $m): ?>

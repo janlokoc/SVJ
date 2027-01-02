@@ -3,8 +3,8 @@ $stateLabel = ['done' => 'hotovo', 'late' => 'hotovo pozdě', 'missing' => 'chyb
 <div class="wrap page">
   <header class="page-head row"><h1>Práce dodavatelů (QR)</h1>
     <span class="actions"><?= function_exists('help_link') ? help_link('uklid-a-udrzba-qr') : '' ?><a class="btn" href="<?= url('/admin/cinnosti/nova') ?>">+ Přidat činnost</a></span></header>
-  <p class="lead">Pravidelné práce jakékoli firmy v domě – úklid schodiště, údržba zeleně, mytí oken, kontrola kotelny nebo výtahu, zimní údržba chodníku… Na místo vyvěsíte list s QR kódem; pracovník ho po práci načte telefonem, zadá PIN své firmy a potvrdí „Hotovo“. Když potvrzení k termínu nepřijde, druhý den pošleme správcům webu e-mail.</p>
-  <?php if (!$tasks): ?><p class="empty">Zatím žádná činnost. Začněte tlačítkem „Přidat činnost“ – firmu vyberete z <a href="<?= url('/admin/dodavatele') ?>">evidence dodavatelů</a>.</p><?php else: ?>
+  <?php if ($tasks): ?><p class="lead">Pravidelné práce jakékoli firmy v domě – úklid schodiště, údržba zeleně, mytí oken, kontrola kotelny nebo výtahu, zimní údržba chodníku… Na místo vyvěsíte list s QR kódem; pracovník ho po práci načte telefonem, zadá PIN své firmy a potvrdí „Hotovo“. Když potvrzení k termínu nepřijde, druhý den pošleme správcům webu e-mail.</p><?php endif ?>
+  <?php if (!$tasks): ?><?= empty_state(['icon' => 'calendar', 'title' => 'Tady uvidíte, zda firma přišla', 'text' => 'Na místo vyvěsíte list s QR kódem. Pracovník ho po úklidu nebo kontrole načte telefonem, a když nepřijde, web Vám napíše.', 'rows' => ['Hotovo', 'Hotovo pozdě', 'Chybí'], 'href' => '/admin/cinnosti/nova', 'label' => 'Přidat první činnost', 'wait' => 'Činnosti přidává výbor.']) ?><?php else: ?>
   <h2>Přehled potvrzení</h2>
   <table class="table cin-table">
     <thead><tr><th>Činnost</th><th>Kdy</th><th>Posledních 6 termínů</th><th></th></tr></thead>

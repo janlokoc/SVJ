@@ -17,12 +17,13 @@ function empty_can_add(string $href): bool
  * $o: icon, title, text, rows = stavy v příkladu (slova, která ponese skutečný seznam; názvy a čísla jsou jen čárky, aby si je nikdo nespletl se svými údaji),
  *     href + label = první krok; kdo přidávat nesmí, tlačítko nemá a dostane větu 'wait',
  *     plus = true: krok je i pod tlačítkem + na telefonu, kde se přidává jen tam (tlačítko se tam skryje a nahradí ho věta); false: krok vede na průvodce, tlačítko zůstává i na telefonu,
+ *     can = smí krok udělat i obyvatel (vlastní inzerát, zpráva vlastníkovi bytu); jinak rozhoduje empty_can_add(),
  *     more = HTML odkazů na další cesty (vidí je i kontrolní komise), sbalené pod příkladem.
  */
 function empty_state(array $o): string
 {
-    $o += ['icon' => 'doc', 'rows' => [], 'href' => '', 'label' => '', 'wait' => '', 'plus' => true, 'more' => ''];
-    $can = empty_can_add($o['href']);
+    $o += ['icon' => 'doc', 'rows' => [], 'href' => '', 'label' => '', 'wait' => '', 'plus' => true, 'more' => '', 'can' => null];
+    $can = $o['can'] ?? empty_can_add($o['href']);
     $html = '<section class="empty-state" aria-labelledby="empty-h"><span class="empty-ico">' . icon($o['icon']) . '</span><h2 id="empty-h">' . e($o['title']) . '</h2><p class="empty-text">' . e($o['text']) . '</p>';
     if ($can) {
         $html .= '<p class="' . ($o['plus'] ? 'empty-new' : 'empty-go') . '"><a class="btn" href="' . url($o['href']) . '">' . ($o['plus'] ? '+ ' : '') . e($o['label']) . '</a></p>';

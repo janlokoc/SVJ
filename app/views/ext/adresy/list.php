@@ -4,9 +4,9 @@ uasort($rows, fn($a, $b) => $a['has'] <=> $b['has']);   // nejdřív ti, komu ad
 ?>
 <div class="wrap page">
   <header class="page-head"><h1>Korespondenční adresy</h1>
-    <p class="lead">V katastru bývá trvalá adresa a na té vlastník nemusí bydlet. Tady máte, kam mu opravdu psát.</p></header>
+    <?php if ($rows): ?><p class="lead">V katastru bývá trvalá adresa a na té vlastník nemusí bydlet. Tady máte, kam mu opravdu psát.</p><?php endif ?></header>
   <?php require __DIR__ . '/../../_errors.php'; ?>
-  <?php if (!$rows): ?><p class="empty">Zatím tu není žádný vlastník. Načtěte je <a href="<?= url('/admin/jednotky/import') ?>">z katastru</a>, nebo je zapište u <a href="<?= url('/admin/jednotky') ?>">jednotek</a>.</p><?php else: ?>
+  <?php if (!$rows): ?><?= empty_state(['icon' => 'mail', 'title' => 'Tady bude, kam vlastníkům psát', 'text' => 'Adresa z katastru často neplatí. U každého vlastníka uvidíte, kam mu dopis opravdu dojde.', 'rows' => ['Z katastru', 'Od vlastníka', 'Chybí'], 'href' => '/admin/jednotky/import', 'label' => 'Načíst vlastníky z katastru', 'plus' => false, 'wait' => 'Vlastníky zapisuje výbor.', 'more' => '<a class="btn btn-ghost" href="' . url('/admin/jednotky') . '">Zapsat vlastníky u jednotek</a>']) ?><?php else: ?>
   <section class="card adr-stav" id="stav">
     <h2><?= $o['missing'] ? 'Korespondenční adresu nemá ' . $o['missing'] . ' z ' . cz_plural($o['people'], 'vlastníka', 'vlastníků', 'vlastníků') : 'Korespondenční adresu mají všichni' ?></h2>
     <p>Kdo ji nemá, tomu dopisy půjdou na adresu z katastru. Vlastník ji zadá sám v části Můj účet, nebo ji zapíšete níže.</p>

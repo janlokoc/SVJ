@@ -1,8 +1,8 @@
 <div class="wrap page">
   <header class="page-head row"><h1>Prostory a rezervace</h1>
     <span class="actions"><a class="btn btn-ghost" href="<?= url('/admin/prostory/novy') ?>">+ Přidat prostor</a><?php if ($resources): ?><a class="btn" href="<?= url('/admin/rezervace/novy') ?>">+ Přidat rezervaci</a><?php endif ?></span></header>
-  <p class="lead">Prostory a věci, které si obyvatelé mohou rezervovat (sušárna, společenská místnost, vozík…), a u každého jeho nadcházející rezervace. Obyvatelé si rezervace zadávají sami; zde je můžete upravit nebo zrušit.</p>
-  <?php if (!$resources): ?><p class="empty">Zatím tu není žádný prostor. Přidejte první – potom si ho obyvatelé budou moci rezervovat.</p><?php endif ?>
+  <?php if ($resources): ?><p class="lead">Prostory a věci, které si obyvatelé mohou rezervovat (sušárna, společenská místnost, vozík…), a u každého jeho nadcházející rezervace. Obyvatelé si rezervace zadávají sami; zde je můžete upravit nebo zrušit.</p><?php endif ?>
+  <?php if (!$resources): ?><?= empty_state(['icon' => 'calendar', 'title' => 'Tady budou prostory k rezervaci', 'text' => 'Sušárna, společenská místnost nebo vozík. Obyvatelé si je zamluví sami a uvidí, kdy je volno.', 'rows' => ['Volno', 'Rezervováno', 'Volno'], 'href' => '/admin/prostory/novy', 'label' => 'Přidat první prostor', 'wait' => 'Prostory přidává výbor.']) ?><?php endif ?>
   <?php foreach ($resources as $s): $rows = $byResource[(int) $s['id']] ?? []; ?>
   <section class="card space-card">
     <div class="space-head">

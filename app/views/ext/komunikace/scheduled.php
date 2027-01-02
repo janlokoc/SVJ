@@ -9,13 +9,15 @@ $what = function (array $s): string {
     return 'Aktualita · ' . (VISIBILITY[$d['visibility'] ?? 'public'] ?? '') . (!empty($d['mail']) ? ' · rozešle se e-mailem' : '');
 };
 ?>
+<?php $none = !$waiting && !$done; ?>
 <div class="wrap page">
   <header class="page-head"><h1>Naplánované odeslání</h1>
+    <?php if (!$none): ?>
     <p class="lead">Zprávy e-mailem a aktuality, které odejdou později. Naplánujete je tlačítkem „Odeslat později“ u <a href="<?= url('/admin/zpravy/nova') ?>">nové zprávy</a> nebo „Zveřejnit později“ u <a href="<?= url('/admin/aktuality/nova') ?>">nové aktuality</a>.</p>
-    <p class="hint"><?= e(sched_delay_note()) ?> Velké rozesílky nad hodinový limit hostingu pak odcházejí postupně.</p></header>
+    <p class="hint"><?= e(sched_delay_note()) ?> Velké rozesílky nad hodinový limit hostingu pak odcházejí postupně.</p><?php endif ?></header>
 
-  <h2>Čeká na odeslání</h2>
-  <?php if (!$waiting): ?><p class="empty">Nic není naplánované.</p><?php else: ?>
+  <?php if ($none): ?><?= empty_state(['icon' => 'calendar', 'title' => 'Tady bude, co odejde později', 'text' => 'Zprávu nebo aktualitu napíšete teď a web ji odešle ve chvíli, kterou zvolíte. Do té doby ji můžete změnit i zrušit.', 'rows' => ['Zítra', 'Za týden', 'Odesláno'], 'href' => '/admin/zpravy/nova', 'label' => 'Napsat zprávu na později', 'plus' => false, 'wait' => 'Odeslání plánuje výbor.', 'more' => empty_can_add('/admin/aktuality/nova') ? '<a class="btn btn-ghost" href="' . url('/admin/aktuality/nova') . '">Napsat aktualitu na později</a>' : '']) ?><?php else: ?><h2>Čeká na odeslání</h2><?php endif ?>
+  <?php if ($none): elseif (!$waiting): ?><p class="empty">Nic není naplánované.</p><?php else: ?>
   <table class="table">
     <thead><tr><th>Kdy</th><th>Co</th><th>Komu / kde</th><th>Naplánoval(a)</th><th></th></tr></thead>
     <tbody>

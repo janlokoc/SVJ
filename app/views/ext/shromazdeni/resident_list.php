@@ -1,8 +1,8 @@
 <?php /* Shromáždění pro obyvatele: nejbližší (pozvánka, přihláška, plná moc) a archiv s výsledky a zápisy. $upcoming, $past (s 'results' a 'minutes') */ ?>
 <div class="wrap page narrow">
   <header class="page-head"><h1>Shromáždění</h1>
-    <p class="lead">Shromáždění vlastníků: pozvánka a program, potvrzení účasti nebo plná moc, na místě hlasování mobilem a po shromáždění výsledky a zápis.</p></header>
-  <?php if (!$upcoming): ?><p class="empty">Žádné shromáždění teď není svolané.</p><?php endif ?>
+    <?php if ($upcoming || $past): ?><p class="lead">Shromáždění vlastníků: pozvánka a program, potvrzení účasti nebo plná moc, na místě hlasování mobilem a po shromáždění výsledky a zápis.</p><?php endif ?></header>
+  <?php if (!$upcoming && !$past): ?><?= empty_state(['icon' => 'user', 'title' => 'Tady najdete shromáždění vlastníků', 'text' => 'Pozvánku a program, potvrzení účasti, plnou moc a potom i výsledky a zápis.', 'rows' => ['Svolané', 'Zápis', 'Zápis'], 'href' => '/admin/shromazdeni/svolat', 'label' => 'Svolat první shromáždění']) ?><?php elseif (!$upcoming): ?><p class="empty">Žádné shromáždění teď není svolané.</p><?php endif ?>
   <div class="ticket-list">
     <?php foreach ($upcoming as $ev): $t = strtotime($ev['event_date']); ?>
     <article class="ticket event-row">

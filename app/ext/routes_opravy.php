@@ -10,7 +10,7 @@ $route('GET', '/admin/opravy', function () {
         'pojistne' => ($_GET['pojistne'] ?? '') === '1', 'q' => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100)];
     $rows = opr_list($f);
     render('ext/opravy/list', ['title' => 'Opravy a pojistné události', 'rows' => $rows, 'f' => $f, 'years' => $years, 'totals' => opr_totals($rows),
-        'yearTotals' => $f['rok'] ? opr_totals(opr_list(['rok' => $f['rok']])) : null]);
+        'yearTotals' => $f['rok'] ? opr_totals(opr_list(['rok' => $f['rok']])) : null, 'none' => !$rows && !opr_list()]);
 });
 
 $oprForm = function (int $id = 0) {

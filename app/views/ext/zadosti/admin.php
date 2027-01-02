@@ -1,14 +1,15 @@
 <?php /* Žádosti obyvatel – výbor: $rows, $f (cekaji|vyrizene|vse), $pending, $enabled. */ ?>
+<?php $none = $none ?? false; ?>
 <div class="wrap page">
   <header class="page-head row"><h1>Žádosti obyvatel</h1><span class="actions"><?= function_exists('help_link') ? help_link('zadosti') : '' ?></span></header>
-  <p class="lead">Obyvatelé tu oznamují změny (telefon, doručovací adresa, počet osob, podnájem, účet pro přeplatek) a žádají o změnu zálohy nebo cokoli dalšího. Po schválení se změna sama zapíše do evidence; vrácená žádost jde zpět s Vaší poznámkou.</p>
+  <?php if (!$none): ?><p class="lead">Obyvatelé tu oznamují změny (telefon, doručovací adresa, počet osob, podnájem, účet pro přeplatek) a žádají o změnu zálohy nebo cokoli dalšího. Po schválení se změna sama zapíše do evidence; vrácená žádost jde zpět s Vaší poznámkou.</p><?php endif ?>
   <?php if (!$enabled): ?><p class="callout">Obyvatelé žádosti teď podat nemohou – položka Žádosti obyvatel je vypnutá v <a href="<?= url('/admin/nastaveni') ?>#menu">Nastavení → Obyvatelé a menu</a>.</p><?php endif ?>
-  <nav class="chips" aria-label="Filtr žádostí">
+  <?php if (!$none): ?><nav class="chips" aria-label="Filtr žádostí">
     <?php foreach (['cekaji' => 'Čekají (' . $pending . ')', 'vyrizene' => 'Vyřízené', 'vse' => 'Všechny'] as $k => $label): ?>
       <a href="<?= url('/admin/zadosti' . ($k !== 'cekaji' ? '?f=' . $k : '')) ?>"<?= $f === $k ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
     <?php endforeach ?>
-  </nav>
-  <?php if (!$rows): ?><p class="empty"><?= $f === 'cekaji' ? 'Žádná žádost nečeká na vyřízení.' : 'Zatím tu nic není.' ?></p><?php else: ?>
+  </nav><?php endif ?>
+  <?php if ($none): ?><?= empty_state(['icon' => 'edit', 'title' => 'Tady budou žádosti obyvatel', 'text' => 'Nový telefon, počet osob nebo změna zálohy. Žádost schválíte jedním klepnutím a web ji sám zapíše do evidence.', 'rows' => ['Čeká', 'Schváleno', 'Vráceno'], 'wait' => 'Žádost podává obyvatel, Vy nemusíte dělat nic.']) ?><?php elseif (!$rows): ?><p class="empty"><?= $f === 'cekaji' ? 'Žádná žádost nečeká na vyřízení.' : 'Zatím tu nic není.' ?></p><?php else: ?>
   <table class="table">
     <thead><tr><th>Žádost</th><th>Kdo</th><th>Jednotka</th><th>Odesláno</th><th>Stav</th><th></th></tr></thead>
     <tbody><?php foreach ($rows as $r): /* Co člověk žádá, je vidět v řádku – teprve pak jde schválit odsud. */ ?>

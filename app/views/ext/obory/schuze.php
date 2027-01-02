@@ -3,8 +3,8 @@ $ev = $meeting['event'] ?? null; $labels = ['yes' => 'přijde', 'proxy' => 'v za
 <div class="wrap page">
 <?php if ($live && empty($detail)): $list = all('SELECT * FROM events ORDER BY event_date DESC, id DESC LIMIT 60'); ?>
   <header class="page-head"><h1><?= e($o['meeting']) ?> a akce</h1></header>
-  <div class="actions"><a class="btn" href="<?= url('/admin/schuze/nova') ?>"><?= $kind === 'honebni' ? 'Svolat valnou hromadu' : 'Svolat členskou schůzi' ?></a><a class="btn btn-ghost" href="<?= url('/admin/schuze/nova') ?>?druh=akce">Přidat akci</a></div>
-  <?php if (!$list): ?><p class="empty">Zatím tu nic není.</p><?php else: ?>
+  <?php if ($list): ?><div class="actions"><a class="btn" href="<?= url('/admin/schuze/nova') ?>"><?= $kind === 'honebni' ? 'Svolat valnou hromadu' : 'Svolat členskou schůzi' ?></a><a class="btn btn-ghost" href="<?= url('/admin/schuze/nova') ?>?druh=akce">Přidat akci</a></div><?php endif ?>
+  <?php if (!$list): ?><?= empty_state(['icon' => 'calendar', 'title' => 'Tady budou schůze a akce', 'text' => 'Web rozešle pozvánku, spočítá účast a pohlídá lhůty. Členové odpovědí, zda přijdou.', 'rows' => ['Za měsíc', 'Proběhlo', 'Proběhlo'], 'href' => '/admin/schuze/nova', 'label' => $kind === 'honebni' ? 'Svolat první valnou hromadu' : 'Svolat první schůzi', 'wait' => 'Schůze svolává vedení.', 'more' => empty_can_add('/admin/schuze/nova') ? '<a class="btn btn-ghost empty-new" href="' . url('/admin/schuze/nova?druh=akce') . '">Přidat akci</a>' : '']) ?><?php else: ?>
   <table class="table"><thead><tr><th>Den</th><th>Co</th><th>Místo</th><th></th></tr></thead><tbody><?php foreach ($list as $x): ?>
     <tr><td data-label="Den"><?= cz_date($x['event_date']) ?><?= $x['event_time'] !== '' ? ' ' . e($x['event_time']) : '' ?></td><td data-label="Co"><strong><a href="<?= url('/admin/schuze/' . $x['id'] . ($x['rsvp'] ? '' : '/upravit')) ?>"><?= e($x['title']) ?></a></strong></td><td data-label="Místo"><?= e($x['place']) ?></td>
       <td data-label="Stav"><?= $x['event_date'] < date('Y-m-d') ? 'proběhlo' : ($x['rsvp'] ? 'členové potvrzují účast' : '') ?></td></tr><?php endforeach ?></tbody></table><?php endif ?>

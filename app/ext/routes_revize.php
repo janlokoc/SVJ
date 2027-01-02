@@ -6,7 +6,7 @@ declare(strict_types=1);
 $route('GET', '/admin/revize/nalezy', function () {
     require_admin();
     $filter = ($_GET['f'] ?? '') === 'vse' ? 'all' : 'open';
-    render('ext/revize/findings', ['title' => 'Nálezy z revizí', 'rows' => revf_findings($filter), 'filter' => $filter, 'counts' => revf_counts()]);
+    render('ext/revize/findings', ['title' => 'Nálezy z revizí', 'rows' => revf_findings($filter), 'filter' => $filter, 'counts' => revf_counts(), 'none' => !revf_findings('all')]);
 });
 
 $revfPage = function (int $id) {

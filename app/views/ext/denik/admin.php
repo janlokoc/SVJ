@@ -2,17 +2,21 @@
 $waiting = ucd_ai_on() ? count(ucd_ai_waiting($open)) : 0;
 $sumMd = array_sum(array_column($ledger, 'md'));
 $sumD = array_sum(array_column($ledger, 'd')); ?>
+<?php $none = !$txCount && !$journal; ?>
 <div class="wrap page ucd">
   <header class="page-head row"><h1>Účetní deník <?= $y ?></h1> <?= help_link('ucetni-denik') ?>
     <span class="actions"><?php if ($journal): ?><a class="btn" href="<?= url('/admin/vydaje/denik/export?rok=' . $y) ?>">Stáhnout pro účetní (CSV)</a><?php endif ?></span></header>
+  <?php if (!$none): ?>
   <p class="lead">Web zařadí platby z banky a faktury do účetního deníku. Vy návrhy potvrdíte a hotový deník předáte účetní.</p>
   <p class="hint">Deník je podklad, ne účetní závěrka. Nejsou v něm předpisy záloh, počáteční stavy ani pokladna, ty doplní účetní.</p>
+  <?php endif ?>
   <form class="hosp-years" method="get" action="<?= url('/admin/vydaje/denik') ?>"><label>Rok <select name="rok" data-autosubmit>
     <?php foreach ($years as $yy): ?><option value="<?= $yy ?>"<?= $yy === $y ? ' selected' : '' ?>><?= $yy ?></option><?php endforeach ?></select></label>
     <noscript><button class="btn btn-small">Zobrazit</button></noscript>
     <?php if ($txCount): ?><span class="muted">Zařazeno <?= $txCount - $openCount ?> z <?= $txCount ?> plateb</span><?php endif ?></form>
 
-  <?php if (!$txCount): ?>
+  <?php if ($none): ?><?= empty_state(['icon' => 'doc', 'title' => 'Tady bude účetní deník za rok ' . $y, 'text' => 'Web zařadí platby z banky a faktury, Vy návrhy potvrdíte a hotový deník předáte účetní.', 'rows' => ['Návrh', 'Zařazeno', 'Zařazeno'], 'href' => '/admin/banka#jina-banka', 'label' => 'Nahrát výpis z banky', 'plus' => false, 'wait' => 'Výpis z banky nahrává výbor.', 'more' => empty_can_add('/admin/banka') ? '<a class="btn btn-ghost" href="' . url('/admin/banka') . '#ucet">Připojit účet ve Fio</a>' : '']) ?>
+  <?php elseif (!$txCount): ?>
   <p class="empty">Za rok <?= $y ?> web nemá žádné pohyby z banky. <a href="<?= url('/admin/banka') ?>#jina-banka">Nahrajte výpis z banky</a>, nebo <a href="<?= url('/admin/banka') ?>#ucet">připojte účet ve Fio</a>, a příchozí i odchozí platby se tu objeví.</p>
   <?php elseif ($open): ?>
   <section class="card" id="zaradit" aria-labelledby="ucd-open-h">

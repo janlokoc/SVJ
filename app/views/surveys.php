@@ -1,6 +1,6 @@
 <div class="wrap page narrow">
-  <header class="page-head"><h1>Ankety</h1><p class="lead">Rychlé zjištění názoru obyvatel. Ankety nejsou závazné hlasování – to najdete v části Hlasování.</p></header>
-  <?php if (!$surveys): ?><p class="empty">Teď tu žádná anketa není.</p><?php endif ?>
+  <header class="page-head"><h1>Ankety</h1><?php if ($surveys): ?><p class="lead">Rychlé zjištění názoru obyvatel. Ankety nejsou závazné hlasování – to najdete v části Hlasování.</p><?php endif ?></header>
+  <?php if (!$surveys): ?><?= empty_state(['icon' => 'vote', 'title' => 'Tady řeknete svůj názor', 'text' => 'Až se výbor na něco zeptá, odpovíte tady. Výsledek uvidíte hned po odpovědi.', 'rows' => ['Probíhá', 'Probíhá', 'Ukončena'], 'href' => '/admin/ankety/nova', 'label' => 'Připravit první anketu']) ?><?php endif ?>
   <div class="ticket-list">
   <?php foreach ($surveys as $s): $showResults = $s['mine'] || !$s['open']; ?>
     <article class="ticket" id="a<?= $s['id'] ?>">
