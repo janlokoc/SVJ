@@ -8,12 +8,13 @@ declare(strict_types=1);
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
-const OPERATOR_TODO_MANUAL = ['rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'reklama', 'api-klic', 'provozovatel', 'hosting-provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit', 'datova-schranka', 'prispevek', 'prispevek-dopisy'];
+const OPERATOR_TODO_MANUAL = ['rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'sklik-dotazy', 'zaloha-otevrit', 'jednani-domu', 'sms-smlouva', 'facebook-stranka', 'dopisy-vyborum', 'api-klic', 'provozovatel', 'hosting-provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit', 'datova-schranka', 'prispevek', 'prispevek-dopisy'];
 /**
  * Kdy úkol vznikl (řazení od nejnovějšího). Každý nový úkol v operator_todo_data.php sem musí dostat datum
  * (hlídá OperatorTodoTest).
  */
 const OPERATOR_TODO_ADDED = [
+    'zaloha-otevrit' => '2027-01-02 15:00', 'jednani-domu' => '2027-01-02 15:00', 'sms-smlouva' => '2027-01-02 15:00', 'facebook-stranka' => '2027-01-02 15:00', 'dopisy-vyborum' => '2027-01-02 15:00',
     'prispevek-dopisy' => '2027-01-02 13:10', 'hosting-provozovatel' => '2027-01-02 10:10', 'prispevek' => '2026-12-31 23:50',
     'zkouska-zaloh' => '2026-12-31 00:10', 'zalohy-r2' => '2026-12-31 00:30',
     'podklad-pravnik' => '2027-01-01 23:40', 'podklad-ucetni' => '2026-12-30 23:05',
@@ -21,7 +22,7 @@ const OPERATOR_TODO_ADDED = [
     'kompas' => '2026-12-06 07:15', 'cron' => '2026-12-01 17:24', 'inbound' => '2026-12-01 19:41', 'priprava' => '2026-12-09 19:48',
     'monitor' => '2026-12-01 21:04', 'monitor-api' => '2026-12-04 18:31', 'katastr-cena' => '2026-12-05 07:13',
     'rozhovory' => '2026-12-12 23:30', 'nasazeni-tlacitkem' => '2026-12-12 20:00', 'konzole-2fa' => '2026-12-12 21:00', 'test-odpovedi-emailem' => '2026-12-12 21:01', 'dmarc' => '2026-12-12 21:02', 'dns-caa' => '2026-12-22 09:00', 'search-dotazy' => '2026-12-12 21:03', 'ucetni-kredit' => '2026-12-12 21:04', 'ukazky-exportu' => '2026-12-12 21:06', 'pentest' => '2026-12-12 21:07', 'google-search' => '2026-12-01 18:00', 'seznam-webmaster' => '2026-12-01 18:00',
-    'bing-webmaster' => '2026-12-09 08:24', 'propagace' => '2026-12-01 18:00', 'reklama' => '2026-12-28 18:20', 'ai-limit' => '2026-12-25 12:00', 'api-klic' => '2026-12-01 17:24',
+    'bing-webmaster' => '2026-12-09 08:24', 'propagace' => '2026-12-01 18:00', 'sklik-dotazy' => '2027-01-02 15:00', 'ai-limit' => '2026-12-25 12:00', 'api-klic' => '2026-12-01 17:24',
     'provozovatel' => '2026-12-01 17:24', 'sso-google' => '2026-12-01 08:36', 'sso-microsoft' => '2026-12-01 08:36',
     'sso-facebook' => '2026-12-01 08:36', 'sso-apple' => '2026-12-23 18:00', 'sms' => '2026-12-01 08:36', 'dopisy' => '2026-12-28 19:00', 'katastr' => '2026-12-01 08:36', 'katastr-api' => '2026-12-01 19:20',
     'exekuce' => '2026-12-01 08:36', 'bankid' => '2026-12-01 08:36', 'google-play' => '2026-12-01 08:36', 'app-store' => '2026-12-01 22:34',
@@ -30,6 +31,10 @@ const OPERATOR_TODO_ADDED = [
 ];
 /** Úkoly s nejvyšší prioritou (rozhodnutí provozovatele): v seznamu jsou vždy nahoře, se štítkem. */
 const OPERATOR_TODO_PRIORITY = [];
+/** Na řadě teď, v pořadí podle naléhavosti (rozhodnutí provozovatele 2. 1. 2027: mít v konzoli vše, co je na něm). Ostatní úkoly jsou pod nimi jako „Později“. */
+const OPERATOR_TODO_NEXT = ['hosting-provozovatel', 'sso-facebook', 'podklad-pravnik', 'sklik-dotazy', 'zaloha-otevrit', 'sms-smlouva', 'jednani-domu', 'prispevek', 'facebook-stranka', 'katastr-api', 'dopisy-vyborum', 'search-dotazy'];
+/** Opakované úkoly: „Hotovo“ platí čtyři týdny, pak se úkol sám vrátí (ukládá se datum). */
+const OPERATOR_TODO_MONTHLY = ['search-dotazy'];
 /** Zaparkované od začátku: další přihlašovací služby se přidají, až o ně bude zájem (rozhodnutí provozovatele 25. 12. 2026; Facebook se zařizuje od 2. 1. 2027). Vrátit jdou tlačítkem. */
 const OPERATOR_TODO_PARKED = ['sso-microsoft', 'sso-apple', 'google-play', 'app-store'];   // aplikace v obchodech: počkat na zájem SVJ (28. 12. 2026)
 /** Položky s vypočteným stavem: [key => data + 'ready' (údaje nastavené), 'stage' (off/beta/on/''), 'missing' (co chybí)]. */
@@ -110,6 +115,8 @@ function operator_todo(): array
             }
             $ready = $todo === '' && pset('todo_done_' . $key) === '1';
             $missing = $ready ? '' : ($todo !== '' ? $todo . ' Bez toho úkol nejde uzavřít.' : 'Nastavení na webu je hotové. Zbývá nahrání do obchodu a schválení, pak klikněte na „Hotovo“.');
+        } elseif (in_array($key, OPERATOR_TODO_MONTHLY, true)) {
+            $ready = pset('todo_done_' . $key) > date('Y-m-d', strtotime('-28 days'));   // starší potvrzení („1“) už neplatí
         } elseif (in_array($key, OPERATOR_TODO_MANUAL, true)) {
             $ready = pset('todo_done_' . $key) === '1';   // web to sám nepozná – provozovatel potvrdí tlačítkem
         } elseif ($key === 'kompas') {
@@ -133,9 +140,11 @@ function operator_todo(): array
         }
         $parked = !$ready && ($park === '1' || ($park === '' && in_array($key, OPERATOR_TODO_PARKED, true)));   // zaparkovaný úkol bez termínu, dokud ho provozovatel nevrátí
         $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual', 'added', 'parked')
-            + ['priority' => $letters || in_array($key, OPERATOR_TODO_PRIORITY, true)];
+            + ['next' => in_array($key, OPERATOR_TODO_NEXT, true), 'priority' => $letters || in_array($key, OPERATOR_TODO_PRIORITY, true)];
     }
-    uasort($out, fn($a, $b) => [$b['priority'], $b['added']] <=> [$a['priority'], $a['added']]);   // priorita, pak nejnovější nahoře
+    $rank = array_flip(OPERATOR_TODO_NEXT);
+    $pos = fn(array $t): int => $t['priority'] ? -1 : ($rank[$t['key']] ?? count($rank));
+    uasort($out, fn($a, $b) => [$pos($a), $b['added']] <=> [$pos($b), $a['added']]);   // priorita, na řadě podle pořadí, pak nejnovější nahoře
     return $out;
 }
 /** Kolik položek ještě čeká (údaje nenastavené, nezaparkované). */

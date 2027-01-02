@@ -10,7 +10,7 @@ if ($PATH === '/zarizeni' && $METHOD === 'GET') {
 }
 // Ruční potvrzení úkolu, který web sám nepozná (OPERATOR_TODO_MANUAL); undo=1 vrátí mezi čekající.
 if ($METHOD === 'POST' && preg_match('~^/zarizeni/hotovo/([a-z0-9-]+)$~', $PATH, $zm) && in_array($zm[1], OPERATOR_TODO_MANUAL, true)) {
-    pset_save('todo_done_' . $zm[1], post('undo') === '1' ? '' : '1');
+    pset_save('todo_done_' . $zm[1], post('undo') === '1' ? '' : (in_array($zm[1], OPERATOR_TODO_MONTHLY, true) ? date('Y-m-d') : '1'));
     redirect(post('undo') === '1' ? '/zarizeni#' . $zm[1] : '/zarizeni');   // splněný úkol se schová, kotva by nikam nevedla
 }
 // Zaparkovat (bez termínu) / vrátit mezi čekající; zaparkovaný úkol se nepočítá mezi čekající.

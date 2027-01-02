@@ -9,7 +9,7 @@ declare(strict_types=1);
  * Údaje: key => [název, k čemu, kroky (pole vět), řádek do config.php ('' = nic), náklady, beta klíč ('' = bez bety), návratová adresa ('' = žádná)].
  */
 return [
-    'prispevek' => ['Potvrdit účet pro dobrovolné příspěvky', 'Weby pro honební společenstva, zahrádkáře a spolky jsou zdarma a mohou přispět na provoz. Výzva s QR kódem se na nich ukáže, až potvrdíte, že peníze půjdou na správný účet.', [
+    'prispevek' => ['Zkontrolovat číslo účtu a příjemce', 'Na tento účet platí domy a mohou na něj přispět i spolky, které mají web zdarma. Výzva s QR kódem se spolkům ukáže, až účet potvrdíte.', [
         'V konzoli otevřete Provoz → Nastavení služby → Platby a faktury.',
         'Zkontrolujte číslo účtu a příjemce. Obojí bude veřejně na stránkách pro spolky.',
         'Tady klikněte na „Hotovo“. Výzva se hned ukáže, vrácením úkolu mezi čekající ji zase skryjete.',
@@ -165,10 +165,10 @@ return [
         'Do pěti minut po hovoru zapište bez jmen a adres: velikost domu a kdo ho spravuje, největší bolest jejich slovy, jak to řeší dnes, za co platí a kolik, kdo rozhoduje, na jaký další krok kývli.',
         'Záznamy předejte vývoji. Po pěti rozhovorech z nich vznikne přehled a návrh, co stavět, co změnit v nabídce a na koho ji mířit. Pak tady klikněte na „Hotovo“.',
     ], '', 'zdarma', '', ''],
-    'search-dotazy' => ['Search Console: na jaké dotazy se web zobrazuje', 'Po několika týdnech od odeslání mapy stránek uvidíte, na co se web zobrazuje a na co na něj lidé klikají. Podle toho se doladí titulky, popisy a obsah stránek (například články průvodce).', [
+    'search-dotazy' => ['Search Console: měsíční export dotazů', 'Ukáže, na co se web ve vyhledávání zobrazuje a na co lidé klikají. Podle toho se ladí titulky a články.', [
         'Otevřete Google Search Console → Výkon → Výsledky hledání → Dotazy (nastavte posledních 28 dní).',
         'Vpravo nahoře zvolte Exportovat, stáhněte Excel nebo CSV a soubor předejte vývoji jako podklad pro články a úpravy textů. Totéž můžete udělat v Bing Webmaster (Search Performance).',
-        'Tady klikněte na „Hotovo“. Stejný postup se vyplatí opakovat jednou za měsíc.',
+        'Tady klikněte na „Hotovo“. Za čtyři týdny se úkol sám vrátí.',
     ], '', 'zdarma', '', ''],
     'ucetni-kredit' => ['Účetní: kredit služeb a DPH', 'Kredit služeb je navržený jako jednoúčelový poukaz: DPH se platí při dobití, čerpání (SMS, AI, kontrola katastru) se znovu nefakturuje. Než kredit zapnete pro placené služby, ať to potvrdí účetní.', [
         'Pošlete účetní popis: zákazník dobije kredit (faktura s DPH), kredit se postupně čerpá a nevyčerpaný zůstatek lze vrátit.',
@@ -176,10 +176,10 @@ return [
         'Stanovisko účetní předejte vývoji: texty faktur a podmínek se podle něj upraví.',
         'Tady klikněte na „Hotovo“. Výklad daňových předpisů web neposoudí, rozhodne účetní.',
     ], '', 'dle účetní', '', ''],
-    'podklad-pravnik' => ['Dát právníkovi potvrdit nové znění', 'Na stránce pro právníka zůstalo jen několik bodů: nová smlouva o zpracování, zásady, tři body podmínek a potvrzení o dluzích. Domům změnu neoznamujte, dokud je právník nepotvrdí.', [
-        'Řekněte právníkovi, ať otevře odkaz, který už má. Je stejný, změnil se jen obsah.',
+    'podklad-pravnik' => ['Dát právníkovi potvrdit nové znění', 'Zbývá šest bodů: nová smlouva o zpracování, zásady, podmínky a potvrzení o dluzích. Dokud je nepotvrdí, domům změnu neoznamujte.', [
+        'Napište právníkovi, ať znovu otevře odkaz, který už má. Adresa je stejná, obsah nový.',
         'Kdyby odkaz neměl, zkopírujte ho v konzoli: Podpora a vývoj → Podklad pro právníka.',
-        'Až právník klikne na „Mám hotovo, odeslat“, přijde Vám e-mail a odpovědi najdete na stejné stránce.',
+        'Až klikne na „Mám hotovo, odeslat“, přijde Vám e-mail a úkol se sám splní. Odpovědi najdete na stejné stránce.',
     ], '', 'dle právníka', '', ''],
     'ukazky-exportu' => ['Ukázkové exporty z programů správců', 'Importy z účetních programů a z portálů správců jsou psané podle dokumentace, ale neprošly skutečným programem. Bez ukázkového souboru nelze doplnit ani import předpisu a salda po položkách (v plánu).', [
         'Požádejte správcovskou firmu, se kterou jednáte, o ukázkový export ze systému, který používá: Integri G5, DOMUS, POHODA, Money S3, ABRA Flexi, DOMSYS, MECOM nebo IDES.',
@@ -208,37 +208,62 @@ return [
         'V konzoli → Provoz → Nastavení služby → AI zkontrolujte i část „Pojistky útraty za AI“: strop pro AI, kterou platíte Vy, a vypínač pro všechny weby.',
         'Tady klikněte na „Hotovo“. Web limit u služby nevidí. Názvy položek v Claude Console jsme odtud neověřili, mohou se lišit.',
     ], '', 'zdarma', '', ''],
-    'propagace' => ['První zákazníci: kde dát o službě vědět', 'Bez zmínek jinde web nikdo nenajde ani přes vyhledávače. Postup bez placené reklamy, pak malý test reklamy.', [
-        'Facebookové skupiny výborů SVJ a bytových domů (hledejte „SVJ“, „výbor SVJ“, „společenství vlastníků“): pravidla skupiny přečíst, pak užitečný příspěvek – např. k povinným měsíčním informacím o spotřebě od 2027 s odkazem na náš návod. Ne reklama, ale pomoc.',
+    'propagace' => ['První zákazníci: kde dát o službě vědět', 'Bez zmínek jinde web nikdo nenajde ani přes vyhledávače. Postup bez placené reklamy.', [
         'Poradny a fóra o bydlení a SVJ (diskuze pod články, odborné portály pro SVJ): odpovídat na dotazy, kde služba opravdu pomůže.',
         'Správcovské firmy a účetní pro SVJ ve Vašem okolí: nabídněte partnerský program (stránka /pro-spravce) – jedna firma přivede desítky domů.',
         'Odečtové a revizní firmy, které chodí do domů: požádejte o doporučení výborům (dálkové odečty 2027 jsou společné téma).',
         'Známí ve výborech: osobní doporučení a první 3–5 domů jako reference (odměna za doporučení už ve službě je).',
-        'Až budou první domy: krátký test reklamy Sklik (Seznam) a Google Ads jen na hledání „web pro SVJ“, „aplikace SVJ“, „měsíční informace o spotřebě“ – rozpočet třeba 1–3 tis. Kč měsíčně, po měsíci vyhodnotit registrace.',
         'Tady klikněte na „Hotovo“, až budou první kroky za Vámi (úkol slouží jako připomínka).',
-    ], '', 'čas; reklama volitelně od 1 tis. Kč měsíčně', '', ''],
-    'reklama' => ['Zkouška reklamy: účet Sklik', 'Texty, výrazy a soubor k nahrání jsou připravené u Vás v projektu. Účet, platbu a spuštění může udělat jen provozovatel. Dokud kampaň sami nezapnete, nic se neutratí.', [
-        'Na sklik.cz založte účet a vyplňte fakturační údaje provozovatele, ověření trvá zpravidla do 2 pracovních dnů.',
-        'Podpory se zeptejte na kredit pro nové inzerenty, pak teprve dobijte první část rozpočtu. Zbytek dobijte až podle útraty. Automatické dobíjení nezapínejte.',
-        'Nástroje → Import kampaní: nahrajte připravený soubor (kódování UTF-16), kampaň se nahraje pozastavená. Vylučující slova z plánu vložte ručně v nastavení účtu. Automatické tagování adres vypněte.',
-        'Zkontrolujte denní rozpočet a nejvyšší cenu za proklik podle plánu. Na web nevkládejte žádný měřicí kód, výsledky ukáže konzole → Statistiky → Návštěvnost.',
-        'Zapněte kampaň a klikněte tady na „Hotovo“.',
+    ], '', 'jen čas', '', ''],
+    'sklik-dotazy' => ['Sklik: vyhodnotit zkoušku reklamy', 'Kampaň běží od 1. 1. 2027. Hledané dotazy ukážou, za která slova se platí zbytečně.', [
+        '4. 1.: ve Skliku otevřete kampaň → Vyhledávací dotazy, stáhněte je jako soubor a předejte ho vývoji. Podle něj se doplní vylučující slova.',
+        '8. 1.: zkontrolujte útratu a zbývající kredit. Automatické dobíjení nezapínejte.',
+        'Kolem 31. 1.: porovnejte útratu s počtem registrací v konzoli → Statistiky → Návštěvnost a rozhodněte, zda pokračovat.',
+        'Potom klikněte na „Hotovo“.',
     ], '', 'podle schváleného rozpočtu, ceny Skliku jsou bez DPH', '', ''],
+    'zaloha-otevrit' => ['Vyzkoušet, že jde otevřít kopie zálohy z Cloudflare', 'Kopie se ukládá každou noc, otevřít ji ale umíte jen Vy svým klíčem. Dokud to nevyzkoušíte, zůstávají zapnuté i zálohy na GitHubu.', [
+        'Na dash.cloudflare.com otevřete R2 object storage → úložiště záloh a stáhněte nejnovější soubor zaloha-RRRR-MM-DD.zip.age.',
+        'Na počítači, kde máte soukromý klíč, spusťte ve složce se souborem příkaz níže (místo RRRR-MM-DD datum ze souboru). Klíč nikam neposílejte.',
+        'Otevřete vzniklý zaloha.zip a zkontrolujte, že v něm jsou databáze webů. Pak ho smažte, obsahuje osobní údaje.',
+        'Klikněte na „Hotovo“ a dejte vědět vývoji, ať zálohy na GitHubu vypne a smaže.',
+    ], "age -d -i spolecnyweb-zaloha.key zaloha-RRRR-MM-DD.zip.age > zaloha.zip", 'zdarma', '', ''],
+    'jednani-domu' => ['Ověřit, kdo smí za domy jednat', 'Souhlas s kopií záloh dali předsedové. Kde podle rejstříku jednají dva členové výboru společně, chybí ještě souhlas druhého.', [
+        'Na or.justice.cz vyhledejte podle IČO každý dům, jehož souhlas máte zapsaný, a přečtěte si „Způsob jednání“.',
+        'Jedná-li předseda sám, není potřeba nic dalšího.',
+        'Jednají-li dva společně, požádejte druhého člena výboru o stejný souhlas e-mailem a odpověď si uložte.',
+        'Až budou všechny domy v pořádku, klikněte na „Hotovo“.',
+    ], '', 'zdarma', '', ''],
+    'sms-smlouva' => ['SMS: vypnout, dokud nejsou ve smlouvě', 'SMS jsou v ceníku, ale platná smlouva s domy bránu pro SMS jako zpracovatele neuvádí. Doplní ji až společné oznámení (úkol Oznámit domům změnu smlouvy).', [
+        'V konzoli otevřete Obchod a peníze → Kredit služeb a v části „Spotřeba za měsíc“ zkontrolujte, zda některý dům SMS posílá.',
+        'Neposílá-li je nikdo, v Provoz → Nastavení služby → Beta program přepněte „SMS zprávy vlastníkům“ na vypnuto.',
+        'Posílá-li je některý dům, nic nevypínejte a dejte vědět vývoji. Dům musí smlouvu nejdřív odsouhlasit.',
+        'Klikněte na „Hotovo“. Znovu SMS zapnete, až změna smlouvy začne platit.',
+    ], '', 'zdarma', '', ''],
+    'facebook-stranka' => ['Facebooková stránka: příspěvky a krátká adresa', 'Stránka slouží jako vizitka pro ty, kdo si nás ověřují. Pravidelné příspěvky nepotřebuje.', [
+        'Zveřejněte čtyři připravené příspěvky. Texty a obrázky máte u sebe v projektu. Představení připněte nahoru.',
+        'Kolem 16. 1. zkuste v nastavení stránky krátkou adresu (uživatelské jméno) spolecnyweb. U nové stránky ji Facebook nemusí hned dovolit.',
+        'Až ji budete mít, dejte vědět vývoji, ať změní odkaz v patičce webu. Pak klikněte na „Hotovo“.',
+    ], '', 'zdarma', '', ''],
+    'dopisy-vyborum' => ['Poslat dopisy výborům', 'Čeká se na přístupové údaje od České pošty, přijdou poštou. Potom nejdřív jeden dopis sobě a teprve pak celý seznam.', [
+        'Až údaje přijdou, vložte je do storage/config.php podle úkolu „Dopisy přes Českou poštu“.',
+        'V konzoli otevřete Obchod a peníze → Dopisy výborům a nahrajte dopis (PDF) a seznam domů s IČO a jménem předsedy (CSV). Název domu, oslovení a QR kód doplní web sám.',
+        'Pošlete jeden dopis na svou adresu. Až dorazí, zkontrolujte ho a kód načtěte telefonem.',
+        'Je-li v pořádku, odešlete celý seznam. Hned potom se tu ozve úkol zveřejnit příspěvek na Facebooku.',
+        'Klikněte na „Hotovo“.',
+    ], '', 'asi 30 Kč za obyčejný dopis i s DPH', '', ''],
     'api-klic' => ['Nový klíč API u domu, kde se importovala nástěnka', 'Při importu nástěnky (kontakty a termín z fotky) se klíč API toho domu dostal do konverzace s AI. Klíč je třeba vyměnit – starý pak nikdo nepoužije.', [
         'Přihlaste se do administrace toho domu → Napojení (API a MCP), adresa /admin/api.',
         'U klíče použitého pro import zvolte „Zrušit“.',
         'Pokud klíč ještě potřebujete (AI asistent, převod obsahu), vytvořte nový a vložte ho jen do svého asistenta – ne do e-mailu ani zpráv.',
         'Tady klikněte na „Hotovo“ (web to sám nepozná).',
     ], '', 'zdarma', '', ''],
-    'hosting-provozovatel' => ['Převést hosting a doménu na provozovatelku', 'Hosting a doména mají být vedené na toho, kdo službu dnes provozuje. Na jeho údaje chodí faktury a s ním má hosting sjednané i zpracování osobních údajů. Web přitom běží dál a nic se nestěhuje.', [
-        'Přihlaste se do klientské sekce Českého hostingu (muj.cesky-hosting.cz) a podívejte se na fakturační údaje účtu. Je-li u nich IČO dnešního provozovatele, přeskočte na čtvrtý krok.',
-        'V části Zákaznická podpora otevřete formulář pro autorizovaný požadavek. Napište: „Prosím o změnu odběratele služeb u tohoto účtu. Nový odběratel: jméno, sídlo, IČO, e-mail a telefon. Prosím o potvrzení, že od data změny s ním platí i článek 8b obchodních podmínek o zpracování osobních údajů, a o sdělení, ve které zemi jsou servery a zálohy.“',
-        'Počkejte na odpověď a uložte si ji. Kdyby hosting chtěl doklad nebo souhlas dosavadního odběratele, napíše Vám to.',
-        'V klientské sekci otevřete správu domény spolecnyweb.cz → Údaje → Údaje v registru domén a zkontrolujte vlastníka. Není-li to dnešní provozovatel, změňte kontakt vlastníka na něj. Změna je zdarma.',
-        'Potvrďte změnu z e-mailu. Přijde dosavadnímu i novému vlastníkovi na adresy z registru domén a potvrdit ji musí oba. Když e-mail dosavadního vlastníka nefunguje, jde souhlas dát datovou schránkou nebo úředně ověřeným podpisem, poradí podpora hostingu (777 811 029).',
-        'Nastavení serveru a domény (DNS) neměňte a účet nerušte. Potom otevřete spolecnyweb.cz a zkontrolujte, že běží.',
-        'Tady klikněte na „Hotovo“.',
-    ], '', 'změna vlastníka domény zdarma, u změny odběratele hosting cenu neuvádí', '', ''],
+    'hosting-provozovatel' => ['Dokončit převod hostingu a domény', 'Hosting už fakturační údaje změnil. Zbývá je zkontrolovat, změnit kontakt a převést doménu. Web přitom běží dál.', [
+        'Přihlaste se na muj.cesky-hosting.cz a zkontrolujte, že je ve fakturačních údajích jméno, IČO a adresa dnešního provozovatele.',
+        'Otevřete Osobní nastavení a změňte kontaktní e-mail a telefon. Zvolte adresu, do které se dostanete Vy i provozovatel, ne firemní. Chodí na ni upozornění a nejspíš i obnova hesla.',
+        'Otevřete správu domény spolecnyweb.cz → Údaje → Údaje v registru domén. Není-li vlastníkem dnešní provozovatel, změňte kontakt vlastníka na něj.',
+        'Potvrďte změnu z e-mailu. Přijde dosavadnímu i novému vlastníkovi a potvrdit ji musí oba. Když e-mail dosavadního vlastníka nefunguje, poradí podpora hostingu (777 811 029).',
+        'Nastavení domény (DNS) neměňte a účet nerušte. Nakonec otevřete spolecnyweb.cz, zkontrolujte, že běží, a klikněte na „Hotovo“.',
+    ], '', 'zdarma', '', ''],
     'provozovatel' => ['Změna provozovatele služby', 'Údaje v konzoli změníte za pár minut. Smlouvy stávajících domů tím na nového provozovatele nepřejdou, k tomu je potřeba souhlas každého domu (§ 1895 a § 1897 občanského zákoníku).', [
         'Konzole → Obchod a peníze → Platby a faktury: ověřte, že žádná platba nečeká na úhradu. Čekající výzva by se po změně ukázala s novým dodavatelem.',
         'Není-li nový provozovatel plátce DPH: v Nastavení služby → Platby a faktury zrušte zaškrtnutí „Provozovatel je plátce DPH“ a uložte. Teprve potom jde smazat DIČ.',
@@ -269,18 +294,15 @@ return [
         'Do storage/config.php vložte řádek \'microsoft\' níže dovnitř existující části \'sso\' => [ … ] (vedle Googlu, ne jako novou část sso).',
         'Obnovte tuto stránku a v Beta programu zapněte přihlášení (viz Google).',
     ], "'sso' => [\n    'google' => [ … ],   // co už tam máte\n    'microsoft' => ['client_id' => '…', 'client_secret' => '…'],\n],", 'zdarma', 'sso', '/sso/callback/microsoft'],
-    'sso-facebook' => ['Přihlášení přes Facebook', 'Přihlášení účtem Facebook. Podle e-mailu z Facebooku se k existujícímu účtu nepřihlašuje – jen účty, které si uživatel propojil sám.', [
-        'Otevřete developers.facebook.com/apps/creation a přihlaste se svým skutečným osobním účtem (Facebook chce vývojáře jako osobu; firmu zastupuje portfolio). Název aplikace „Společný WEB“ a kontaktní e-mail.',
-        'Případ použití: „Ověřování a vyžádání dat od uživatelů pomocí Facebook Login“ (anglicky „Authenticate and request data from users with Facebook Login“).',
-        'Firma: vyberte nebo založte firemní portfolio na dnešního provozovatele služby. Jde to přeskočit a připojit později.',
-        'V nastavení „Facebook Login“ vložte do „Platné URI pro přesměrování OAuth“ návratovou adresu níže a pro zkoušku i https://staging.spolecnyweb.cz/sso/callback/facebook. Uložte.',
-        'V „Nastavení aplikace → Základní“ vyplňte doménu aplikace spolecnyweb.cz, zásady ochrany osobních údajů https://spolecnyweb.cz/ochrana-udaju, podmínky https://spolecnyweb.cz/podminky, pokyny ke smazání údajů https://spolecnyweb.cz/smazani-udaju, ikonu a kategorii. Zkopírujte „ID aplikace“ a „Tajný klíč aplikace“.',
-        'U případu použití přidejte oprávnění email. Oprávnění public_profile tam už je.',
-        'Klíče nejdřív vložte jen do storage/config.php zkušebního webu (staging), který má vlastní složku i soubor. Když v něm část \'sso\' chybí, vložte ji celou podle ukázky níže, bez řádku google. Na stagingu si v části Můj účet Facebook propojte a zkuste se přes něj přihlásit. Dokud je aplikace v režimu vývoje, přihlásí se jen lidé, kteří v ní mají roli.',
-        'Pro veřejnost: u oprávnění public_profile zvolte „Zvýšit přístup“ (Increase access). Chce-li Facebook ověření firmy, projděte ho ve firemním portfoliu (IČO a výpis z rejstříku; může trvat dny). Hlásí-li „Platba je zablokovaná“, nejdřív to vyřešte na facebook.com/accountquality.',
-        'Aplikaci zveřejněte (režim „Živé“) a na stagingu zkuste přihlášení účtem někoho, kdo v aplikaci roli nemá.',
-        'Teprve teď vložte řádek \'facebook\' níže i do storage/config.php v produkci. Dřív ne: tlačítko „Přihlásit přes Facebook“ by se ukázalo všem, ale fungovalo jen Vám.',
-        'Obnovte tuto stránku – stav se změní na „nastaveno“. Kroky podle dokumentace Facebooku z 2. 1. 2027; na jeho stránkách jsme je neprošli, české názvy se mohou lišit.',
+    'sso-facebook' => ['Přihlášení přes Facebook', 'Na zkušebním webu funguje. Veřejně ho Facebook povolí, až provozovatel služby projde ověřením firmy.', [
+        'Počkejte na pozvánku do firemního portfolia „Společný WEB“, které zakládá provozovatel na business.facebook.com, a přijměte ji. Vlastní portfolio nezakládejte.',
+        'Na developers.facebook.com/apps otevřete aplikaci → „Zveřejnit“, u „Business verification“ klikněte na „Spustit ověření“ a vyberte toto portfolio.',
+        'V nastavení portfolia otevřete Ochrana značky → Domény, přidejte spolecnyweb.cz a zobrazený záznam TXT vložte do DNS u Českého hostingu. Stávající záznamy nechte být.',
+        'Pošlete provozovateli připravený druhý e-mail. Ověření vyplní sám v Centru zabezpečení: jméno a adresu přesně podle živnostenského rejstříku. Rozhodnutí trvá až 14 pracovních dnů.',
+        'Kdyby Facebook chtěl doklad, češtinu nebere. Zkuste nejdřív anglický výpis podnikatelského účtu z banky; placený překlad zatím neobjednávejte.',
+        'V „Nastavení aplikace → Základní“ uložte ikonu, bez ní aplikaci zveřejnit nejde. Když se neuloží, zkuste jiný prohlížeč. Zkontrolujte i adresy https://spolecnyweb.cz/ochrana-udaju, https://spolecnyweb.cz/podminky a https://spolecnyweb.cz/smazani-udaju a v přesměrování také https://staging.spolecnyweb.cz/sso/callback/facebook.',
+        'Aplikaci zveřejněte a na stagingu zkuste přihlášení účtem někoho, kdo v ní nemá roli.',
+        'Teprve teď vložte řádek \'facebook\' níže do storage/config.php v produkci. Dřív by se tlačítko ukázalo všem, ale fungovalo jen Vám. Stav se pak změní na „nastaveno“.',
     ], "'sso' => [\n    'google' => [ … ],   // co už tam máte\n    'facebook' => ['app_id' => '…', 'app_secret' => '…'],\n],", 'zdarma', 'sso', '/sso/callback/facebook'],
     'sso-apple' => ['Přihlášení přes Apple', 'Přihlášení účtem Apple. Tlačítko je připravené na webu i v aplikaci pro iPhone a ukáže se samo, až budou v config.php všechny údaje. Pro web nutné není. V aplikaci pro iPhone se do té doby nenabízí ani přihlášení přes Google, protože App Store chce obojí vedle sebe (pravidlo 4.8).', [
         'Potřebujete placené členství Apple Developer Program (developer.apple.com/programs; 99 USD ročně, ověřeno 24. 12. 2026). Vlastní aplikaci psát nemusíte. Bezplatný vývojářský účet nestačí a výjimka z poplatku je jen pro neziskové organizace, školy a úřady.',
@@ -300,8 +322,8 @@ return [
         'V konzoli → Obsah a napojení → SMS brána vyberte bránu (místo „Jen záznam“) a v Obchod a peníze → Ceník a edice → Služby z kreditu zkontrolujte cenu SMS pro domy.',
         'Obnovte tuto stránku a v Beta programu přepněte „SMS zprávy vlastníkům“ na beta.',
     ], "'sms' => ['gosms_client_id' => '…', 'gosms_client_secret' => '…', 'gosms_channel' => 123],", 'cca 1 Kč za SMS u brány', 'sms', ''],
-    'dopisy' => ['Dopisy přes Českou poštu', 'Papírové dopisy vlastníkům bez e-mailu (pozvánka, vyúčtování, vlastní PDF), domy je platí z kreditu služeb. Stejným účtem pošlete i dopisy výborům (Obchod a peníze → Dopisy výborům), ty platíte Vy. Funkce je vypnutá, dokud ji v Beta programu nezapnete.', [
-        'Na online.postservis.cz založte zákaznický účet na IČO provozovatele služby, s platbou na fakturu. Pošta 29. 12. 2026 potvrdila, že jeden účet stačí pro všechny domy a že na obálce smí být jako odesílatel vždy dané společenství. Podle podmínek pošty se registrace ověřuje dopisem do vlastních rukou nebo datovou schránkou a je potřeba číslo dokladu totožnosti. Registraci jsme neprošli.',
+    'dopisy' => ['Dopisy přes Českou poštu', 'Papírové dopisy vlastníkům bez e-mailu (pozvánka, vyúčtování, vlastní PDF), domy je platí z kreditu služeb. Stejný účet slouží i pro dopisy výborům (samostatný úkol). Funkce je vypnutá, dokud ji v Beta programu nezapnete.', [
+        'Registrace na online.postservis.cz je podaná, počkejte na přístupové údaje poštou. Jeden účet stačí pro všechny domy a odesílatelem na obálce smí být vždy dané společenství (pošta potvrdila 29. 12. 2026).',
         'Potvrzením registrace souhlasíte s obchodními podmínkami DopisOnline. Jejich článek 7.1 je zároveň smlouvou o zpracování osobních údajů, samostatnou pošta neuzavírá.',
         'Ceny pro domy vycházejí i u neplátce: pošta 29. 12. 2026 uvedla poštovné 26, 79 a 111,30 Kč (osvobozené od DPH) a tisk asi 3 Kč + 21 % DPH. Zda tyto ceny platí i od 1. 1. 2027, výslovně nenapsala. Web to pozná z prvního odeslaného dopisu a případný návrh nové ceny najdete v konzoli → Ceny pošty.',
         'Jen pokud jste plátce DPH: s účetní ověřte, jakou sazbu má dopis, který domu účtujete z kreditu (poštovné a tisk dohromady).',
@@ -309,7 +331,6 @@ return [
         'V konzoli → Ceník a edice → Služby z kreditu zkontrolujte ceny dopisů.',
         'Smlouva o zpracování osobních údajů uvádí Českou poštu jako dalšího zpracovatele. Domu, který ji ve smlouvě ještě nemá, se dopisy samy nezapnou: výbor je odsouhlasí tlačítkem „Souhlasím, chci hned“, nebo začnou fungovat 30 dní po společném oznámení (úkol Oznámit domům změnu smlouvy). Při souhlasu web uvede i to, že pošta smí podle bodu 4.11 svých podmínek archivovat celou objednávku včetně dopisu 10 let. Dopisů výborům se tato lhůta netýká, ty posíláte Vy.',
         'V Beta programu zapněte „Dopisy poštou“ na beta a na vlastním zkušebním domě pošlete jeden dopis na svou adresu. Pošlete ho doporučeně a zkontrolujte, že web u něj sám ukáže „doručeno“. Teprve když dojde v pořádku, přepněte na spuštěno.',
-        'Dopisy výborům: na stránce Dopisy výborům nahrajte šablonu dopisu (PDF) a seznam domů s IČO a jménem předsedy (CSV). Název domu, oslovení a vlastní QR kód doplní do každého dopisu web sám. Nejdřív pošlete jeden na svou adresu a kód zkuste telefonem, potom celý seznam.',
         'Když u dopisu zůstane „ověřujeme u pošty“ déle než den, zkontrolujte objednávku po přihlášení na online.postservis.cz. Podmínky pošty to po chybě přenosu ukládají zákazníkovi (bod 6.3).',
     ], "'dopisonline' => ['user' => '…', 'password' => '…'],", 'bez paušálu, asi 30 až 115 Kč za dopis i s DPH', 'dopisy', ''],
     'katastr' => ['Katastr – WSDP ČÚZK', 'Kontrola změn vlastníků v katastru (domy ji platí z kreditu, 120 Kč za list vlastnictví; ČÚZK účtuje 100 Kč).', [
