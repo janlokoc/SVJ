@@ -1064,7 +1064,7 @@ document.querySelectorAll('[data-collapse-toggle]').forEach((btn) => btn.addEven
     b.querySelector('[data-more]').hidden = open; b.querySelector('[data-less]').hidden = !open;
   });
   // Po sbalení dlouhého výčtu by člověk skončil o kus níž na stránce: vrátit ho na kartu, kterou sbalil.
-  if (!open && !group) { const card = btn.closest('.edition'); if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' }); }
+  if (!open && !group) { const card = btn.closest('.edition'); if (card && card.getBoundingClientRect().top < 70) card.scrollIntoView({ block: 'start' }); }
 }));
 
 // Zkopírování odkazu do schránky a označení celého textu při kliknutí do pole
