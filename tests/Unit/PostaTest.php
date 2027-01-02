@@ -111,6 +111,44 @@ final class PostaTest extends TestCase
         posta_daily();
         $this->assertSame(2, (int) posta_batches()[0]['sent']);
     }
+    /** Připomínka příspěvku: až po opravdové zásilce, ne po zkušebním dopisu sobě; „Hotovo“ ji schová na obou místech. */
+    public function testFacebookPostReminderAfterCampaign(): void
+    {
+        $todo = fn(): array => operator_todo()['prispevek-dopisy'];
+        $page = function (int $id): string {
+            [$batch, $sender, $ready] = [posta_batch($id), posta_sender(), true];
+            ob_start();
+            require dirname(__DIR__, 2) . '/app/views/ext/dopisy/console_batch.php';
+            return (string) ob_get_clean();
+        };
+        try {
+            $this->assertTrue($todo()['parked'], 'před odesláním nečeká');
+            $this->reply(200, self::OK);
+            $one = $this->draft(implode("\n", array_slice(explode("\n", self::CSV), 0, 2)) . "\n");
+            posta_confirm($one);
+            posta_run();
+            $this->assertSame(1, $this->calls);
+            $this->assertTrue($todo()['parked'], 'zkušební dopis sobě připomínku nespustí');
+            $this->assertStringNotContainsString('id="prispevek"', $page($one));
+
+            $all = $this->draft("Název;Ulice;Město;PSČ\nSVJ Vzorová 5;Vzorová 5;Brno;60200\nSVJ Vzorová 7;Vzorová 7;Brno;60200\n");
+            $this->assertStringNotContainsString('id="prispevek"', $page($all), 'návrh ještě neodešel');
+            posta_confirm($all);
+            posta_run();
+            $this->assertSame([false, true, false], [$todo()['parked'], $todo()['priority'], $todo()['ready']]);
+            $this->assertStringContainsString('Přišel Vám od nás dopis?', $page($all));
+            $this->assertStringNotContainsString('id="prispevek"', $page($one));
+            pset_save('todo_done_prispevek-dopisy', '1');
+            $this->assertTrue($todo()['ready']);
+            $this->assertStringNotContainsString('id="prispevek"', $page($all));
+            pset_save('todo_done_prispevek-dopisy', '');
+            pq("UPDATE operator_letters SET provider = 'log'");
+            $this->assertTrue($todo()['parked'], 'zkouška bez pošty se nepočítá');
+        } finally {
+            pq("DELETE FROM platform_settings WHERE key = 'todo_done_prispevek-dopisy'");
+            pset('__reset');
+        }
+    }
     public function testDeleteAndRetention(): void
     {
         $id = $this->draft();

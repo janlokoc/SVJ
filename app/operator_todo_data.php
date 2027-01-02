@@ -15,6 +15,12 @@ return [
         'Tady klikněte na „Hotovo“. Výzva se hned ukáže, vrácením úkolu mezi čekající ji zase skryjete.',
         'Načtěte QR kód ze stránky spolecnyweb.cz/spolky v bankovní aplikaci a zkontrolujte účet. Částku zadává ten, kdo platí.',
     ], '', 'zdarma', '', ''],
+    'prispevek-dopisy' => ['Zveřejnit příspěvek „Přišel Vám od nás dopis?“', 'V den, kdy odejdou dopisy výborům. Kdo dopis dostane, si na facebookové stránce ověří, že je od nás.', [
+        'V konzoli otevřete Obchod a peníze → Dopisy výborům a odeslanou zásilku. Nahoře je text příspěvku, klikněte na „Zkopírovat text“.',
+        'Na facebookové stránce vložte text jako nový příspěvek, bez obrázku.',
+        'Příspěvek připněte nahoru místo představení.',
+        'Klikněte na „Hotovo“.',
+    ], '', 'zdarma', '', ''],
     'podklad-ucetni' => ['Poslat účetní podklad ke kontrole', 'Účetní na webu projde, jak účtujeme SVJ, a u každého bodu odpoví ano nebo ne. Co nepotvrdí, do produkce nepůjde.', [
         'V konzoli otevřete Podpora a vývoj → Podklad pro účetní.',
         'Klikněte na „Vytvořit odkaz“ a potom na „Zkopírovat odkaz“.',

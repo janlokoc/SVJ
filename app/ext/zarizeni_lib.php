@@ -8,13 +8,13 @@ declare(strict_types=1);
  */
 
 /** Úkoly, jejichž splnění web nepozná – provozovatel je potvrdí tlačítkem „Hotovo“ (pset todo_done_<klíč>). */
-const OPERATOR_TODO_MANUAL = ['rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'reklama', 'api-klic', 'provozovatel', 'hosting-provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit', 'datova-schranka', 'prispevek'];
+const OPERATOR_TODO_MANUAL = ['rozhovory', 'test-odpovedi-emailem', 'dmarc', 'dns-caa', 'search-dotazy', 'ucetni-kredit', 'ukazky-exportu', 'pentest', 'google-search', 'seznam-webmaster', 'bing-webmaster', 'propagace', 'reklama', 'api-klic', 'provozovatel', 'hosting-provozovatel', 'google-play', 'app-store', 'bankid-sign', 'katastr-cena', 'hosting-vypadky', 'hlas-videa', 'banky-api', 'edc-podklady', 'ai-limit', 'datova-schranka', 'prispevek', 'prispevek-dopisy'];
 /**
  * Kdy úkol vznikl (řazení od nejnovějšího). Každý nový úkol v operator_todo_data.php sem musí dostat datum
  * (hlídá OperatorTodoTest).
  */
 const OPERATOR_TODO_ADDED = [
-    'hosting-provozovatel' => '2027-01-02 10:10', 'prispevek' => '2026-12-31 23:50',
+    'prispevek-dopisy' => '2027-01-02 13:10', 'hosting-provozovatel' => '2027-01-02 10:10', 'prispevek' => '2026-12-31 23:50',
     'zkouska-zaloh' => '2026-12-31 00:10', 'zalohy-r2' => '2026-12-31 00:30',
     'podklad-pravnik' => '2027-01-01 23:40', 'podklad-ucetni' => '2026-12-30 23:05',
     'smlouva-ai' => '2026-12-30 21:55', 'datova-schranka' => '2026-12-30 22:00',
@@ -126,9 +126,14 @@ function operator_todo(): array
         $manual = in_array($key, OPERATOR_TODO_MANUAL, true);
         $added = OPERATOR_TODO_ADDED[$key] ?? '';
         $park = pset('todo_parked_' . $key);
+        $letters = $key === 'prispevek-dopisy' && !$ready && posta_campaign_sent();   // do odeslání dopisů odložené, pak hned nahoře
+        if ($key === 'prispevek-dopisy' && !$ready && !$letters) {
+            $missing = 'Dopisy ještě neodešly. Úkol se sám ozve, až je odešlete; zkušební dopis na vlastní adresu se nepočítá.';
+            $park = $park === '' ? '1' : $park;
+        }
         $parked = !$ready && ($park === '1' || ($park === '' && in_array($key, OPERATOR_TODO_PARKED, true)));   // zaparkovaný úkol bez termínu, dokud ho provozovatel nevrátí
         $out[$key] = compact('key', 'title', 'why', 'steps', 'config', 'cost', 'beta', 'callback', 'ready', 'stage', 'missing', 'manual', 'added', 'parked')
-            + ['priority' => in_array($key, OPERATOR_TODO_PRIORITY, true)];
+            + ['priority' => $letters || in_array($key, OPERATOR_TODO_PRIORITY, true)];
     }
     uasort($out, fn($a, $b) => [$b['priority'], $b['added']] <=> [$a['priority'], $a['added']]);   // priorita, pak nejnovější nahoře
     return $out;

@@ -240,6 +240,20 @@ function posta_run(float $seconds = 20.0): array
     return $out;
 }
 /** Smaže nepotvrzený návrh i s dopisem. */
+/** Příspěvek na facebookovou stránku v den odeslání dopisů (rozhodnutí provozovatele 2. 1. 2027): kdo dopis dostal, si ověří, že je od nás. */
+const POSTA_FACEBOOK_POST = "Přišel Vám od nás dopis?\n\nPíšeme výborům SVJ, u kterých jsme web domu nenašli. Název domu a jméno předsedy jsou z veřejného rejstříku.\n\n"
+    . "Kód v dopise vede na spolecnyweb.cz. Prohlédnete si náhled a nic tím neobjednáváte. Další dopis nepošleme.\n\nNejste si jistí, že je dopis od nás? Napište na podpora@spolecnyweb.cz.";
+/** Odešla poště opravdová zásilka? Jeden dopis je zkouška na vlastní adresu, zápis bez pošty (log) se nepočítá. $batch = jen tato zásilka. */
+function posta_campaign_sent(int $batch = 0): bool
+{
+    posta_ready();
+    return (bool) pq("SELECT 1 FROM operator_letters WHERE status = 'sent' AND provider <> 'log'" . ($batch ? ' AND batch_id = ' . $batch : '') . ' GROUP BY batch_id HAVING COUNT(*) > 1 LIMIT 1')->fetchColumn();
+}
+/** Má se u zásilky připomenout příspěvek? Zmizí po „Hotovo“ tady i v Co je potřeba zařídit. */
+function posta_post_due(int $batch): bool
+{
+    return pset('todo_done_prispevek-dopisy') !== '1' && posta_campaign_sent($batch);
+}
 function posta_delete(int $id): bool
 {
     posta_ready();
