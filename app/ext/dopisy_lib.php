@@ -43,7 +43,7 @@ const DOPIS_STATUS = ['queued' => 'čeká na odeslání', 'sending' => 'odesíl�
 /** Záznamy se jmény a adresami se po této době mažou (promlčecí lhůta 3 roky a rezerva). */
 const DOPIS_KEEP_MONTHS = 48;
 
-$GLOBALS['EXT_ADMIN_NAV']['/admin/dopisy'] = ['Dopisy poštou', 'Komunikace', fn() => beta_visible('dopisy')];
+$GLOBALS['EXT_ADMIN_NAV']['/admin/dopisy'] = ['Dopisy poštou', 'Komunikace', fn() => beta_visible('dopisy') || souhlas_posta_offer()];
 $GLOBALS['EXT_BACKUP'][] = ['ready' => 'dopisy_ready', 'tables' => ['letters']];
 $GLOBALS['EXT_DAILY'][] = 'dopisy_daily';
 

@@ -20,6 +20,15 @@
 </ol>
 <?= help_fig('data-2-smlouva.jpg', 'Smlouva předvyplněná údaji společenství a provozovatele.') ?>
 
+<h2>4. Nová funkce hned, se souhlasem výboru</h2>
+<p>Některé nové funkce potřebují doplnit smlouvu, třeba návrhy AI v účetním deníku. Změnu oznamujeme 30 dní předem. Když s ní výbor souhlasí, čekat nemusíte.</p>
+<ol>
+  <li>Připravenou funkci najdete v <strong>Co je potřeba</strong> a na stránce <strong>Data a smlouva</strong>. Vidí ji i kontrolní komise, potvrdit ji ale může jen předseda nebo člen výboru.</li>
+  <li>Přečtěte si, co se mění a kdo údaje dostane. Vyberte, jestli za společenství můžete jednat samostatně, a klikněte na <strong>Souhlasím, chci hned</strong>.</li>
+  <li>Když podle stanov musí jednat dva, požádáme ostatní členy výboru e-mailem. Funkce se zapne až po druhém souhlasu.</li>
+</ol>
+<?= help_fig('data-3-souhlas.jpg', 'Souhlas se změnou smlouvy: co se mění, kdo údaje dostane a jak smíte jednat.') ?>
+
 <h2>Dobré vědět</h2>
 <ul>
   <li>Jak službu zabezpečujeme a kde jsou data uložena, popisuje veřejná stránka <strong>Bezpečnost a ochrana dat</strong> (odkaz je na stránce Data a smlouva).</li>

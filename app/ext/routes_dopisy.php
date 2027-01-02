@@ -6,6 +6,7 @@ declare(strict_types=1);
 $dopisyAdmin = function (): array {
     $me = require_admin();
     if (!beta_visible('dopisy')) {
+        souhlas_posta_offer() && redirect('/admin/data-domu/souhlas#posta');
         not_found();
     }
     dopisy_ready();

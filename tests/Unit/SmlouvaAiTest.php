@@ -106,9 +106,10 @@ final class SmlouvaAiTest extends TestCase
     {
         [$me, $today] = $this->admin();
         $this->assertTrue(dpaz_offer());
-        $this->assertStringContainsString('smíte jednat', (string) dpaz_agree($me, false));
+        $me['position'] = 'predseda';
+        $this->assertStringContainsString('samostatně', souhlas_give('ai', $me, '')['error']);
         $this->assertFalse(dpaz_active(), 'bez potvrzení oprávnění se nic nezmění');
-        $this->assertNull(dpaz_agree($me, true));
+        $this->assertSame(['state' => 'done'], souhlas_give('ai', $me, 'sam'));
         $this->assertTrue(dpaz_active());
         $this->assertSame($today, dpaz_house_from(TENANT));
         $this->assertStringContainsString(DPAZ_TEXT, dpaz_contract(PLATFORM_DPA));
@@ -117,7 +118,7 @@ final class SmlouvaAiTest extends TestCase
         $this->assertNotEmpty(array_filter($this->mails(), fn($m) => str_contains(mb_decode_mimeheader($m['subject']), 'Potvrzení změny smlouvy')));
         $this->assertSame(1, (int) val("SELECT COUNT(*) FROM audit_log WHERE action = 'Změna smlouvy o zpracování odsouhlasena'"));
         $this->assertFalse(dpaz_offer());
-        $this->assertNotNull(dpaz_agree($me, true), 'podruhé už není co potvrzovat');
+        $this->assertArrayHasKey('error', souhlas_give('ai', $me, 'sam'), 'podruhé už není co potvrzovat');
     }
     public function testAgreementOfADeletedHouseDoesNotPassToANewOne(): void
     {
@@ -136,7 +137,7 @@ final class SmlouvaAiTest extends TestCase
         try {
             $this->assertTrue(ai_available());
             $this->assertFalse(dpaz_offer());
-            $this->assertNotNull(dpaz_agree($this->admin()[0], true));
+            $this->assertArrayHasKey('error', souhlas_give('ai', ['position' => 'predseda'] + $this->admin()[0], 'sam'));
             $this->assertSame('', dpaz_agreed(TENANT));
         } finally {
             q("DELETE FROM settings WHERE `key` = 'ai_docread'");

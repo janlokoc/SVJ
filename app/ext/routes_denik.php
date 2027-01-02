@@ -59,10 +59,6 @@ $route('POST', '/admin/vydaje/denik', function () use ($ucdYear) {
                 flash($r['count'] ? 'AI navrhla druh u ' . $r['count'] . ' z ' . $r['asked'] . ' plateb. Zkontrolujte ho a potvrďte.' : 'AI z textu plateb druh nepoznala. Vyberte ho prosím sami.');
             }
             break;
-        case 'souhlas':
-            $err = dpaz_agree($me, post('opravneni') === '1');
-            flash($err ?? 'Hotovo, smlouva je doplněná. Potvrzení jsme poslali správcům webu e-mailem.', $err !== null ? 'error' : 'ok');
-            break;
         case 'accounts':
             $err = ucd_accounts_save((array) ($_POST['acc'] ?? []));
             if ($err === null) {

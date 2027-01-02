@@ -9,10 +9,9 @@ declare(strict_types=1);
  * i stránka Ochrana osobních údajů a AI v účetním deníku (BETA_FEATURES 'ai-denik') začne domu fungovat.
  * Dům, kterému oznámení neodešlo, AI nemá; po dodatečném odeslání mu běží vlastní lhůta.
  *
- * Dům nemusí čekat (rozhodnutí provozovatele 30. 12. 2026): správce webu může jménem společenství změnu odsouhlasit přímo
- * v účetním deníku a platí mu hned. Lhůta chrání dům, dohodou se strany mohou změnit kdykoli (§ 1901 občanského zákoníku);
- * souhlas je zároveň doložený pokyn správce údajů (čl. 28 odst. 3 písm. a) GDPR). Souhlasit smí ten, kdo za společenství jedná
- * (výbor nebo předseda, § 164 a § 1205), nebo koho k tomu pověřili – potvrzuje to zaškrtnutím.
+ * Dům nemusí čekat (rozhodnutí provozovatele 30. 12. 2026): výbor může změnu odsouhlasit na webu (souhlas_lib.php) a platí mu hned. Lhůta chrání dům, dohodou se strany mohou změnit kdykoli (§ 1901 občanského zákoníku);
+ * souhlas je zároveň doložený pokyn správce údajů (čl. 28 odst. 3 písm. a) GDPR).
+ * Kdo smí souhlasit, je popsané v souhlas_lib.php.
  *
  * Od 30. 12. 2026 se stejným oznámením ohlašuje i druhá změna, kopie záloh v Cloudflare R2 (DPAZ_CHANGES, klíč 'r2'); má vlastní nastavení
  * dpaz_r2_from a dpaz_r2_sent. Dům s ní může souhlasit předem písemně, třeba e-mailem; den zapíše provozovatel v konzoli (dpaz_r2_agreed,
@@ -135,7 +134,7 @@ function dpaz_agreed(string $slug, string $c = 'ai'): string
     $d = match ($c) {
         'ai' => pset('dpaz_agreed_' . $slug),
         'r2' => dpaz_r2_agreed()[$slug] ?? '',
-        default => '',
+        default => pset('dpaz_agreed_' . $c . ':' . $slug),   // souhlas_lib.php
     };
     $t = tenant_row($slug);
     return valid_date($d) && $t && substr((string) $t['created_at'], 0, 10) <= $d ? $d : '';
@@ -171,7 +170,7 @@ function dpaz_active(string $c = 'ai'): bool
 /** Smlouva o zpracování ve znění pro dnešek: před účinností s upozorněním na změnu, po ní s doplněným textem. */
 function dpaz_contract(string $text): string
 {
-    return dpaz_contract_zneni(dpaz_contract_ai(dpaz_contract_r2(dpaz_contract_zneni($text, true))), false);
+    return souhlas_contract(dpaz_contract_zneni(dpaz_contract_ai(dpaz_contract_r2(dpaz_contract_zneni($text, true))), false), $text);
 }
 /** Úplné znění článků 2 a 4. $now: po účinnosti je vymění (dřív než ostatní změny, které doplňují nový text); jinak před účinností připojí upozornění a budoucí znění. */
 function dpaz_contract_zneni(string $text, bool $now): string
@@ -230,32 +229,15 @@ function dpaz_offer(): bool
     return function_exists('platform_enabled') && platform_enabled() && defined('TENANT') && TENANT !== '' && !aif_demo() && !dpaz_active()
         && plan_has('vydaje') && beta_stage('ai-denik') !== 'off' && ai_available() && setting_on('ai_docread', true);
 }
-/** Správce $me odsouhlasil změnu smlouvy jménem společenství. Vrací chybu, nebo null. */
-function dpaz_agree(array $me, bool $authorized): ?string
-{
-    if (!dpaz_offer()) {
-        return 'Změnu smlouvy teď není potřeba potvrzovat.';
-    }
-    if (!$authorized) {
-        return 'Potvrďte prosím, že za společenství smíte jednat.';
-    }
-    $today = date('Y-m-d');
-    pset_save('dpaz_agreed_' . TENANT, $today);
-    audit('Změna smlouvy o zpracování odsouhlasena', 'AI v účetním deníku: ' . DPAZ_TEXT);
-    platform_log('Dům odsouhlasil změnu smlouvy o zpracování', TENANT);
-    foreach (credit_admin_emails(TENANT) as $to) {
-        platform_mail($to, 'Potvrzení změny smlouvy o zpracování údajů', "Dobrý den,\n\n" . $me['name'] . ' dnes (' . cz_date($today) . ") jménem Vašeho společenství odsouhlasil(a) doplnění smlouvy o zpracování osobních údajů.\n\n"
-            . 'Umělá inteligence (služba Claude společnosti Anthropic) smí nově číst ' . DPAZ_TEXT . ". Spustí se jen na kliknutí správce v účetním deníku.\n\n"
-            . "Pokud s tím nesouhlasíte, vypněte v administraci webu v Nastavení volbu „Číst nahrané dokumenty“, nebo celou AI.\n\nSmlouva: " . absolute_url('/admin/data-domu/smlouva') . "\n");
-    }
-    return null;
-}
 /** Stránka Ochrana osobních údajů domu: doplní druhou kopii záloh, a zařazení plateb, jakmile ho dům může používat. Vlastní text výboru se nemění. */
 function dpaz_privacy(string $text): string
 {
     $end = "\nÚdaje se nepředávají nikomu dalšímu";
     if (function_exists('platform_enabled') && platform_enabled() && dpaz_active('r2') && !str_contains($text, 'Cloudflare')) {
         $text = str_replace($end, "\n- Společnost Cloudflare ukládá na serverech v Evropské unii druhou kopii záloh. Je zašifrovaná a Cloudflare k ní nemá klíč." . $end, $text);
+    }
+    if (function_exists('platform_enabled') && platform_enabled() && beta_visible('dopisy') && !str_contains($text, 'Česká pošta')) {
+        $text = str_replace($end, "\n- Když výbor pošle papírový dopis, Česká pošta dostane jméno a adresu adresáta a obsah dopisu. Objednávku si může uchovat až 10 let." . $end, $text);
     }
     $find = 'návrh údajů z nahraného dokumentu';
     return dpaz_active() && plan_has('vydaje') && beta_visible('ai-denik') && !str_contains($text, 'odchozích plateb')

@@ -337,7 +337,7 @@ function beta_ready(string $key): bool
         'exekuce' => function_exists('rej_cee_configured') && rej_cee_configured(),
         'sso' => function_exists('sso_configured') && sso_configured() !== [],
         'bankid' => function_exists('bankid_config') && bankid_config() !== null,
-        'dopisy' => function_exists('dopis_service_ready') && dopis_service_ready(),
+        'dopisy' => function_exists('dopis_service_ready') && dopis_service_ready() && souhlas_posta_active(),   // dům musí mít poštu ve smlouvě
         'ai-denik' => function_exists('dpaz_active') && dpaz_active(),
         default => true,
     };

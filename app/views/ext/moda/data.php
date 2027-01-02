@@ -33,6 +33,7 @@
       <p>Společenství je správcem osobních údajů, provozovatel služby jejich zpracovatelem (čl. 28 GDPR). Smlouva je uzavřena přijetím obchodních podmínek; zde si ji stáhnete předvyplněnou údaji Vašeho společenství – k podpisu a založení do dokumentace GDPR.</p>
       <p class="actions"><a class="btn btn-small" href="<?= url('/admin/data-domu/smlouva') ?>">Zobrazit smlouvu k tisku</a>
         <a class="btn btn-small btn-ghost" href="<?= e(platform_url('/bezpecnost')) ?>">Bezpečnost a ochrana dat</a></p>
+      <?php if (souhlas_offers() || souhlas_done()): ?><p><a href="<?= url('/admin/data-domu/souhlas') ?>"><?= souhlas_offers() ? 'Odsouhlasit změnu smlouvy a mít novou funkci hned' : 'Odsouhlasené změny smlouvy' ?></a></p><?php endif ?>
       <?php if (setting('ico') === ''): ?><p class="hint">Ve smlouvě chybí IČO společenství – doplňte ho v <a href="<?= url('/admin/nastaveni') ?>">Nastavení</a>.</p><?php endif ?>
     <?php else: ?>
       <p>Web provozujete na vlastním serveru, takže žádný zpracovatel osobních údajů v této podobě není: správcem i provozovatelem je Vaše společenství (případně firma, která Vám server spravuje – s tou si smlouvu o zpracování uzavřete sami).</p>
