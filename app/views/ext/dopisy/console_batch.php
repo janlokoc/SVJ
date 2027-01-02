@@ -9,6 +9,15 @@ $waiting = count(array_filter($batch['letters'], fn($l) => in_array($l['status']
 $zip = fn(string $z) => substr($z, 0, 3) . ' ' . substr($z, 3); ?>
 <div class="wrap page">
   <header class="page-head"><p class="crumbs"><a href="<?= url('/posta') ?>">← Dopisy výborům</a></p><h1><?= e($batch['title']) ?></h1></header>
+  <?php if (posta_post_due((int) $batch['id'])): ?>
+  <section class="card" id="prispevek">
+    <h2>Dopisy odešly. Zveřejněte ještě dnes příspěvek</h2>
+    <p>Dejte ho na facebookovou stránku a připněte ho nahoru místo představení. Kdo dopis dostane, si tam ověří, že je od nás.</p>
+    <blockquote class="prose"><?= nl2br(e(POSTA_FACEBOOK_POST)) ?></blockquote>
+    <p class="actions"><button class="btn" type="button" data-copy="<?= e(POSTA_FACEBOOK_POST) ?>">Zkopírovat text</button></p>
+    <form method="post" action="<?= url('/zarizeni/hotovo/prispevek-dopisy') ?>"><?= csrf_field() ?><button class="btn btn-small btn-ghost" type="submit">Hotovo, je zveřejněný</button></form>
+  </section>
+  <?php endif ?>
   <section class="card">
     <p><a href="<?= url('/posta/' . (int) $batch['id'] . '/dopis') ?>" target="_blank" rel="noopener">Otevřít dopis</a> · <?= e(DOPIS_TYPES[$batch['type']][0]) ?> · <?= cz_plural((int) $batch['sheets'], 'list', 'listy', 'listů') ?>, tisk oboustranný a barevný</p>
     <p>Odesílatel na obálce: <strong><?= e($sender['name']) ?></strong>, <?= e($sender['street'] . ', ' . $zip($sender['zip']) . ' ' . $sender['city']) ?></p>
@@ -17,7 +26,7 @@ $zip = fn(string $z) => substr($z, 0, 3) . ' ' . substr($z, 3); ?>
       <?php if ($bad): ?><p class="callout"><strong><?= cz_plural($bad, 'adresa má', 'adresy mají', 'adres má') ?> chybu a dopis na ni neodejde.</strong> Opravte ji v souboru a zásilku nahrajte znovu, nebo pošlete jen ostatní.</p><?php endif ?>
       <?php if ($ok && $ready): ?>
       <form method="post" data-confirm="Odeslat <?= cz_plural($ok, 'dopis', 'dopisy', 'dopisů') ?>? Vrátit to nejde a pošta je naúčtuje."><?= csrf_field() ?><input type="hidden" name="do" value="send"><button class="btn" type="submit">Odeslat <?= cz_plural($ok, 'dopis', 'dopisy', 'dopisů') ?></button></form>
-      <p class="hint">Cenu naúčtuje Česká pošta podle svého ceníku. <?= is_staging() ? 'Tady na zkušebním webu se nic neposílá, dopisy se jen zapíšou.' : 'Nejdřív doporučujeme poslat jeden dopis na vlastní adresu.' ?></p>
+      <p class="hint">Cenu naúčtuje Česká pošta podle svého ceníku. <?= is_staging() ? 'Tady na zkušebním webu se nic neposílá, dopisy se jen zapíšou.' : 'Nejdřív doporučujeme poslat jeden dopis na vlastní adresu. Po odeslání celé zásilky Vám web připomene příspěvek na Facebook.' ?></p>
       <?php elseif ($ok): ?><p class="callout">Odeslat půjde, až bude nastavený účet u České pošty.</p><?php endif ?>
       <form method="post" data-confirm="Smazat návrh zásilky?"><?= csrf_field() ?><input type="hidden" name="do" value="delete"><button class="link-danger" type="submit">Smazat návrh</button></form>
     <?php elseif ($waiting): ?>
