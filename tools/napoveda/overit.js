@@ -811,7 +811,7 @@ const shot = async (locator, file, maxHeight = 900, dir = OUT) => {
       // Nápověda k obrazovce: rámeček je na obrazovce zavřený a nabízí tento návod.
       check(await admin.locator('details.page-help:not([open]) a[href$="/admin/napoveda/import-z-katastru"]').count() === 1, 'rámeček „Nápověda k této stránce“ s odkazem na návod');
       step('Na obrazovce Jednotky je rámeček „Nápověda k této stránce“ s odkazem na tento návod.');
-      await admin.click('main a.btn:has-text("Import z katastru")');
+      await admin.click('main a.btn:has-text("Načíst byty z katastru")');
       // Při chybě (text bez vlastníků) je „?“ u nadpisu zvýrazněné („Nepovedlo se?“) a u chyby je odkaz na návod (12/2026: nápověda se sama neotevírá, překryla by formulář).
       await admin.fill('#cadastre-text', 'Tohle není výpis z katastru.'); await admin.click('button[value=preview]');
       check(await admin.locator('details.page-help-err:not([open]) .page-help-err-text').count() === 1 && await admin.locator('.flash-error .flash-help a[href*="/admin/napoveda/"]').count() === 1, 'při chybě je nápověda zvýrazněná a u chyby je odkaz na návod');

@@ -37,7 +37,7 @@
   <?php if (!$fromApi): ?>
   <?php if (!$found): /* na telefonu se text z katastru nevkládá, web odkáže na počítač */ ?>
   <section class="card only-phone" id="na-pocitaci"><h2><?= $existing || cadastre_api_ready() ? 'Vlastníky doplňte na počítači' : 'Jednotky založte na počítači' ?></h2>
-    <p>Na počítači se přihlaste na <strong><?= e(preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/'))) ?></strong> a otevřete Jednotky → Import z katastru.<?= $existing || start_launched() ? '' : ' Ostatní kroky Spuštění webu na to nečekají, pokračovat můžete i tady.' ?></p>
+    <p>Na počítači se přihlaste na <strong><?= e(preg_replace('~^https?://~', '', rtrim(absolute_url('/'), '/'))) ?></strong> a otevřete Jednotky → <?= $existing ? 'Import z katastru' : 'Načíst byty z katastru' ?>.<?= $existing || start_launched() ? '' : ' Ostatní kroky Spuštění webu na to nečekají, pokračovat můžete i tady.' ?></p>
     <?php if (!start_launched()): ?><div class="actions"><a class="btn" href="<?= url('/admin/start') ?>">Zpět na Spuštění webu</a></div><?php endif ?></section>
   <?php endif ?>
   <form method="post" action="<?= url('/admin/jednotky/import') ?>" class="card form<?= $found ? '' : ' no-phone' ?>" id="z-textu">
