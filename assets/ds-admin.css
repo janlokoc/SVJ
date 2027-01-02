@@ -106,7 +106,7 @@ body.in-admin { --bad: #b3261e; --st-ok: #2e9a5f; --st-warn: #c98a00; --st-bad: 
 /* Formuláře */
 .in-admin .form { gap: 1rem; }
 .in-admin .form label, .in-admin .filter-row label, .in-admin .table-filter { font-weight: 500; font-size: .92rem; gap: .3rem; }
-.in-admin input:not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=color]), .in-admin select, .in-admin textarea { min-height: 42px; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: .98rem; }
+.in-admin input:not([type=checkbox], [type=radio], [type=file], [type=hidden], [type=range], [type=color]), .in-admin select, .in-admin textarea { min-height: 42px; padding: .5rem .8rem; border: 1px solid var(--field-line); border-radius: 12px; background: var(--surface); font-size: .98rem; }
 .in-admin textarea { min-height: 6rem; }
 .in-admin input:focus, .in-admin select:focus, .in-admin textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent); }
 .in-admin input::placeholder, .in-admin textarea::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }

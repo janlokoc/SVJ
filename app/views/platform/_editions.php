@@ -15,6 +15,12 @@ $edExtra = [
     'standard' => ['Vše z edice Zdarma', 'Upozornění do telefonu', 'Autopilot výboru: akce na klepnutí a týdenní e-mail', 'Skupiny příjemců a naplánované odeslání zpráv', $lim('standard', 'polls') . ' shromáždění a hlasování ročně, schůze výboru s pozvánkou a zápisem', 'Automatický příjem odečtů a upozornění na neobvyklou spotřebu, samoodečty', 'Sdílení elektřiny ze střechy: kolik dostal který byt', 'Úřední pošta: zprávy z datové schránky a dopisy od úřadů s hlídáním lhůty, shrnutí od AI z kreditu služeb', 'Smlouvy a pojištění, opravy, plán oprav a fond oprav', ...($edOn('insolvence') ? ['Hlídání insolvencí vlastníků'] : []), 'Rezervace prostor, klíče a čipy', 'Jazykové verze webu s automatickým překladem aktualit', '10 barev webu, vlastní logo, bez odkazu v patičce'],
     'premium' => ['Vše z edice Standard', 'Účetnictví: účetní deník z plateb a faktur, export a import pro POHODA, Money S3, ABRA Flexi a CSV. Závěrku připraví Vaše účetní', 'Účet pro účetní: vidí jen platby, faktury, banku a vyúčtování', 'Shromáždění a hlasování bez omezení počtu', 'Výpočet ročního vyúčtování služeb s PDF pro každou jednotku', 'Platby na jednotku s upomínkami, konto bytu a kniha pohledávek', 'Napojení na Fio banku: platby se stahují a párují s byty samy, zůstatek fondu oprav se propisuje', 'Hlídač přeplatků: zdražení, dvojí účtování a cena servisu výtahu proti jiným budovám. Prvních ' . HLP_FREE_DOCS . ' dokladů přečte AI zdarma, další z kreditu', 'Faktury a výdaje pro domy bez účetní, platební příkazy rovnou do Fio', 'API, MCP a webhooky: napojení odečtové firmy, správce, účetního programu a AI asistentů', 'Přednostní podpora: odpověď na hlášení do 4 hodin (8–20 h)', 'Nové funkce na Vaše přání stavíme přednostně, a když se hodí i dalším domům, neplatíte za ně nic navíc', 'Přístup k novým funkcím ještě před spuštěním (beta program)'],
 ];
+// Tři hlavní body na telefonu (veřejný ceník); celý výčet je pod „Zobrazit vše“.
+$edTop = [
+    'free' => ['Web domu pro sousedy', 'Hlídání revizí a povinností výboru', 'Shromáždění a hlasování se zápisem'],
+    'standard' => ['Upozornění do telefonu', 'Automatické odečty a hlídání spotřeby', 'Smlouvy, opravy a úřední pošta'],
+    'premium' => ['Platby bytů a napojení na Fio banku', 'Účetní deník pro Vaši účetní', 'Výpočet ročního vyúčtování služeb'],
+];
 $edCompact = !empty($edCompact);
 if ($edCompact) {
     // Krátký výčet toho, co edice přidává oproti nižší; počty (účty, e-maily…) jsou v limitech výše, tady se neopakují.
@@ -39,13 +45,17 @@ if ($edCompact) {
       <?php endforeach ?>
     </ul></div></div>
     <button class="edition-toggle" type="button" aria-expanded="false" aria-controls="edice-<?= $ek ?>" data-collapse-toggle><span data-more>Zobrazit limity</span><span data-less hidden>Skrýt limity</span> <?= icon('chevron') ?></button><?php endif ?>
-    <?php if (!$edCompact): ?><p class="muted"><?= e($edNotes[$ek]) ?></p>
+    <?php $edFold = $edView === 'landing'; if (!$edCompact): ?><p class="muted"><?= e($edNotes[$ek]) ?></p>
+    <?php if ($edFold): ?><div class="edition-full" id="edice-vse-<?= $ek ?>"><?php endif ?>
     <ul class="edition-limits">
       <?php foreach (PLAN_LIMITS as $lk => [$ln, $unit]): if ($lk === 'ai' && !ai_configured()) { continue; } $v = $lim($ek, $lk); ?>
       <li><span><?= e($ln) ?></span><strong><?= $limTxt($lk, $v, $unit) ?></strong></li>
       <?php endforeach ?>
     </ul><?php endif ?>
     <ul class="lp-check"><?php foreach ($edExtra[$ek] as $line): ?><li><?= e($line) ?></li><?php endforeach ?></ul>
+    <?php if ($edFold && !$edCompact): ?></div>
+    <ul class="lp-check edition-top"><?php foreach ($edTop[$ek] as $line): ?><li><?= e($line) ?></li><?php endforeach ?></ul>
+    <button class="edition-toggle edition-toggle-all" type="button" aria-expanded="false" aria-controls="edice-vse-<?= $ek ?>" data-collapse-toggle><span data-more>Zobrazit vše v edici <?= e($en) ?></span><span data-less hidden>Zobrazit jen hlavní</span> <?= icon('chevron') ?></button><?php endif ?>
     <?php if ($edView === 'landing'): ?>
       <a class="btn<?= $ek === 'free' ? '' : ' btn-ghost' ?>" href="<?= url('/registrace') ?>"><?= 'Založit web zdarma' ?></a><?php if ($ek !== 'free'): ?><p class="hint">Web začne v edici Zdarma; edici <?= e($en) ?> si pak v administraci <?= PLAN_TRIAL_DAYS ?> dní vyzkoušíte bez platby.</p><?php endif ?>
     <?php elseif ($ek !== 'free' && !empty($t['billing']) && billing_order_problem($t, $ek)): ?>

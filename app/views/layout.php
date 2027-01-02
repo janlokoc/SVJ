@@ -102,7 +102,7 @@ $flash = $nosigFetch || (http_response_code() >= 400 && http_response_code() !==
 <?php $demoSeo = !empty($GLOBALS['DEMO']) && function_exists('demo_seo') ? demo_seo($title ?? '') : null; ?>
 <title><?= e($demoSeo ? $demoSeo['title'] : (!empty($title) ? $title . ' · ' . site('name') : trim(site('name') . ' ' . site('accent')))) ?></title>
 <meta name="description" content="<?= e($GLOBALS['PAGE_META']['description'] ?? ($demoSeo ? $demoSeo['description'] : site('full') . ' – aktuality, dokumenty a kontakty.')) ?>">
-<?= page_meta_html((array) ($GLOBALS['PAGE_META'] ?? [])) ?>
+<?= page_meta_html((array) ($GLOBALS['PAGE_META'] ?? []) + ($demoSeo ? demo_share_meta($demoSeo) : [])) ?>
 <?= favicon_links() ?>
 <link rel="manifest" href="<?= url('/manifest.webmanifest') ?>">
 <link rel="apple-touch-icon" href="<?= url('/apple-touch-icon.png') ?>?v=<?= e(substr(md5(site_look_used() . site_logo_used()), 0, 8)) ?>">

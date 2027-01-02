@@ -1057,12 +1057,14 @@ document.querySelectorAll('input[type=file][data-shrink]').forEach((input) => in
 document.querySelectorAll('[data-collapse-toggle]').forEach((btn) => btn.addEventListener('click', () => {
   const open = btn.getAttribute('aria-expanded') !== 'true';
   // Karty vedle sebe (edice) se rozbalují společně, aby šly limity porovnat a karty zůstaly stejně vysoké.
-  const group = btn.closest('.editions');
+  const group = btn.closest('.editions-compact');   // veřejný ceník na telefonu má karty pod sebou, tam se otevře jen ta jedna
   (group ? group.querySelectorAll('[data-collapse-toggle]') : [btn]).forEach((b) => {
     b.setAttribute('aria-expanded', open ? 'true' : 'false');
     document.getElementById(b.getAttribute('aria-controls')).classList.toggle('is-open', open);
     b.querySelector('[data-more]').hidden = open; b.querySelector('[data-less]').hidden = !open;
   });
+  // Po sbalení dlouhého výčtu by člověk skončil o kus níž na stránce: vrátit ho na kartu, kterou sbalil.
+  if (!open && !group) { const card = btn.closest('.edition'); if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' }); }
 }));
 
 // Zkopírování odkazu do schránky a označení celého textu při kliknutí do pole
