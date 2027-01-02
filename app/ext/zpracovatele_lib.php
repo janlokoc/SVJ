@@ -20,7 +20,7 @@ function zpracovatele(): array
         ['THINline s.r.o. (Český hosting)', 'Jeseniova 1196/52, 130 00 Praha 3', 'Česko', 'servery, noční zálohy a odesílání e-mailů', 'Všechna data webů a odeslané e-maily.'],
         ['Anthropic Ireland, Limited (služba Claude)', '6th Floor, South Bank House, Barrow Street, Dublin 4', 'Irsko, servery i mimo Evropskou unii', 'funkce s umělou inteligencí',
             'Jen obsah, který funkce potřebuje, a jen když ji někdo spustí. Předání mimo Evropskou unii se řídí standardními smluvními doložkami. Obsah se maže do 30 dnů, pokud předpisy nebo ochrana před zneužitím nevyžadují déle.'],
-        ['Česká pošta, s.p. (služba DopisOnline)', 'Politických vězňů 909/4, 110 00 Praha 1', 'Česko', 'tisk a doručení dopisů', 'Jméno a adresa adresáta a obsah dopisu, jen když výbor dopis odešle.'],
+        ['Česká pošta, s.p. (služba DopisOnline)', 'Politických vězňů 909/4, 110 00 Praha 1', 'Česko', 'tisk a doručení dopisů', 'Jméno a adresa adresáta a obsah dopisu, jen když výbor dopis odešle. Objednávku si pošta může podle svých podmínek uchovat až 10 let.'],
     ];
     if (isset(ZPRACOVATELE_SMS[pset('sms_provider')])) {
         $out[] = [...ZPRACOVATELE_SMS[pset('sms_provider')], 'odesílání SMS', 'Telefonní číslo a text zprávy, jen když výbor SMS zapne.'];
